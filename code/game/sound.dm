@@ -40,6 +40,7 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
  * * floor_volume - what a FLOOR does, separately. Null attenuates and halves as usual.
  *   SOUND_FLOOR_NEVER does not cross and skips gathering the floors either side. A positive number
  *   caps the volume there. Forced to NEVER for LEAKING and CONTAINED.
+ * * heard_by - Optional list of mobs sent audible sound. The return value still includes all gathered listeners.
  * * erp - ERP audio: takes the ERP muffle timbre. playsound_erp and emote_erp set it, with CONTAINED
  *   or LEAKING.
  *
@@ -55,7 +56,7 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
  * Same-tile and orthogonally adjacent listeners skip the trace. Diagonal listeners still use it,
  * although the trace excludes its endpoints and does not test the two adjacent corner tiles.
  */
-/proc/playsound(atom/source, soundin, vol as num, vary, extrarange as num, falloff_exponent, frequency = null, channel = 0, pressure_affected = FALSE, ignore_walls = TRUE, falloff_distance = SOUND_DEFAULT_FALLOFF_DISTANCE, use_reverb = TRUE, soundping = FALSE, anthro_noise = FALSE, min_volume = SOUND_DEFAULT_MIN_VOLUME, travel = SOUND_TRAVEL_UNRESTRICTED, floor_volume = null, erp = FALSE)
+/proc/playsound(atom/source, soundin, vol as num, vary, extrarange as num, falloff_exponent, frequency = null, channel = 0, pressure_affected = FALSE, ignore_walls = TRUE, falloff_distance = SOUND_DEFAULT_FALLOFF_DISTANCE, use_reverb = TRUE, soundping = FALSE, anthro_noise = FALSE, min_volume = SOUND_DEFAULT_MIN_VOLUME, travel = SOUND_TRAVEL_UNRESTRICTED, floor_volume = null, erp = FALSE, list/heard_by = null)
 	if(isarea(source))
 		CRASH("playsound(): source is an area")
 	if(travel >= SOUND_TRAVEL_LEAKING)
@@ -156,8 +157,11 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 			if(isnull(muffled))
 				continue
 		var/delivered_volume = listening_mob.playsound_local(turf_source, soundin, vol, vary, frequency, falloff_exponent, channel, pressure_affected, S, maxdistance, falloff_distance, 1, use_reverb, muffled = muffled, min_volume = min_volume, travel = travel, floor_volume = floor_volume, erp = erp)
-		if(delivered_volume && is_audible && HAS_TRAIT(listening_mob, TRAIT_BLIND_SENSES))
-			SEND_SIGNAL(listening_mob, COMSIG_MOB_HEARD_SOUND, source, turf_source, vol, maxdistance, muffled)
+		if(delivered_volume && is_audible)
+			if(heard_by)
+				heard_by += listening_mob
+			if(HAS_TRAIT(listening_mob, TRAIT_BLIND_SENSES))
+				SEND_SIGNAL(listening_mob, COMSIG_MOB_HEARD_SOUND, source, turf_source, vol, maxdistance, muffled)
 
 	return listeners
 
