@@ -26,5 +26,7 @@ GLOBAL_LIST_INIT(mined_resource_loc, list())
 /datum/round_event/collapsing_earth/start()
 	. = ..()
 	for(var/i = 1 to rand(1, 25))
+		if(!length(GLOB.mined_resource_loc))
+			break
 		var/turf/open/turf = pick(GLOB.mined_resource_loc)
 		turf.try_respawn_mined_chunks(150, weighted_rocks)
