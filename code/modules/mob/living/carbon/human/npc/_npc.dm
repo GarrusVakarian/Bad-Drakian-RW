@@ -776,7 +776,7 @@
 	mode = NPC_AI_IDLE
 	m_intent = MOVE_INTENT_WALK
 	target = null
-	a_intent = INTENT_HELP
+	rog_intent_change(1)
 	frustration = 0
 	walk_to(src,0)
 
