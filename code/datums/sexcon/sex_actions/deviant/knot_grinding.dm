@@ -13,7 +13,8 @@
 		if(KNOTTED_AS_TOP)
 			return target == user.sexcon.knotted_recipient
 		if(KNOTTED_AS_BTM)
-			return user.sexcon.knotted_forced_by_bottom && target == user.sexcon.knotted_owner
+			var/datum/sex_controller/knot = user.sexcon.get_received_knot(target)
+			return !!knot?.knotted_forced_by_bottom
 		else
 			return FALSE
 
@@ -25,7 +26,8 @@
 			if(target != user.sexcon.knotted_recipient)
 				return FALSE
 		if(KNOTTED_AS_BTM)
-			if(!user.sexcon.knotted_forced_by_bottom || target != user.sexcon.knotted_owner)
+			var/datum/sex_controller/knot = user.sexcon.get_received_knot(target)
+			if(!knot?.knotted_forced_by_bottom)
 				return FALSE
 		else
 			return FALSE
@@ -64,6 +66,9 @@
 		if(SEX_PART_SLIT_SHEATH)
 			pleasure_target = 2
 			zone_text = "sheath"
+		if(SEX_PART_EARS)
+			pleasure_target = 2
+			zone_text = "ear"
 		else
 			pleasure_target = 2
 			zone_text = "holes"
