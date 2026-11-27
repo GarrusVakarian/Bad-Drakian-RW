@@ -109,6 +109,8 @@
 	var/knot_movement_restoring = FALSE /// Suppresses movement callbacks while restoring a blocked large attachment
 	var/mob/living/carbon/knotted_owner = null // whom has the knot
 	var/mob/living/carbon/knotted_recipient = null // whom took the knot
+	var/datum/sex_controller/second_ear_knot
+	var/knot_session = 0
 	/// Allow crotch to be exposed and bypass clothes check
 	var/bottom_exposed = FALSE
 	/// If TRUE, hide genital visuals only. The organs still function but are now a True/False toggle
@@ -137,6 +139,9 @@
 		action_controller.clear_panel_triumph_action()
 	panel_triumph_actions = null
 	//remove_from_target_receiving()
+	second_ear_knot?.knot_exit()
+	if(knotted_status)
+		knot_exit()
 	user = null
 	target = null
 	bed = null
@@ -144,8 +149,6 @@
 	grassy_knoll = null
 	collar_bell_user = FALSE
 	collar_bell_target = FALSE
-	if(knotted_status)
-		knot_exit()
 	//receiving = list()
 	. = ..()
 
