@@ -131,13 +131,14 @@
 		else
 			btm.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
 		btm.Stun(80) // stun for dramatic effect
+	var/message_range = (bottom_knotted_part & SEX_PART_EARS) && do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
 	if(btm_forced)
 		var/knot_word_force = user.sexcon.get_knot_synonym()
-		btm.visible_message(span_notice("[btm] forces [btm.p_them()]self down onto [user]'s [knot_word_force]!"), span_notice("I force myself down onto their [knot_word_force]!"))
+		btm.visible_message(span_notice("[btm] forces [btm.p_them()]self down onto [user]'s [knot_word_force]!"), span_notice("I force myself down onto their [knot_word_force]!"), vision_distance = message_range)
 		to_chat(user, span_notice("They forced themselves onto my [user.sexcon.get_knot_synonym()]!"))
 	else
 		var/knot_word_tie = user.sexcon.get_knot_synonym()
-		user.visible_message(span_notice("[user] ties their [knot_word_tie] inside of [btm]!"), span_notice("I tie my [knot_word_tie] inside of [btm]."))
+		user.visible_message(span_notice("[user] ties their [knot_word_tie] inside of [btm]!"), span_notice("I tie my [knot_word_tie] inside of [btm]."), vision_distance = message_range)
 	if(btm.stat != DEAD)
 		switch(BitCount(btm.sexcon.knotted_part & ALL_KNOTTABLE_SEX_PARTS) + !!btm_sexcon.second_ear_knot)
 			if(1)
@@ -451,6 +452,8 @@
 		return
 	if(ishuman(btm) && !QDELETED(btm) && ishuman(top) && !QDELETED(top))
 		var/knot_part = top_sexcon.knotted_part_partner
+		var/datum/sex_controller/remover_sexcon = btm_removed ? btm_sexcon : top_sexcon
+		var/message_range = (knot_part & SEX_PART_EARS) && remover_sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
 		var/load_color = top_sexcon.get_testicle_load_color()
 		if(forceful_removal)
 			var/head_knot = knot_part & (SEX_PART_JAWS | SEX_PART_EARS)
@@ -476,17 +479,17 @@
 			if(notify)
 				var/knot_word_yank = top.sexcon.get_knot_synonym()
 				if(btm_removed)
-					btm.visible_message(span_notice("[btm] yanks [btm.p_them()]self free from [top]'s [knot_word_yank]!"), span_notice("I yank myself free from [top]'s [knot_word_yank]!"))
+					btm.visible_message(span_notice("[btm] yanks [btm.p_them()]self free from [top]'s [knot_word_yank]!"), span_notice("I yank myself free from [top]'s [knot_word_yank]!"), vision_distance = message_range)
 				else
-					top.visible_message(span_notice("[top] yanks their [knot_word_yank] out of [btm]!"), span_notice("I yank my [knot_word_yank] out from [btm]."))
+					top.visible_message(span_notice("[top] yanks their [knot_word_yank] out of [btm]!"), span_notice("I yank my [knot_word_yank] out from [btm]."), vision_distance = message_range)
 			btm.sexcon.try_do_pain_effect(PAIN_HIGH_EFFECT, FALSE)
 		else if(notify)
 			playsound_erp(btm, 'sound/misc/mat/insert (1).ogg', 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 			var/knot_word_slip = top.sexcon.get_knot_synonym()
 			if(btm_removed)
-				btm.visible_message(span_notice("[btm] slips free from [top]'s [knot_word_slip]!"), span_notice("I slip free from [top]'s [knot_word_slip]."))
+				btm.visible_message(span_notice("[btm] slips free from [top]'s [knot_word_slip]!"), span_notice("I slip free from [top]'s [knot_word_slip]."), vision_distance = message_range)
 			else
-				top.visible_message(span_notice("[top] slips their [knot_word_slip] out of [btm]!"), span_notice("I slip my [knot_word_slip] out from [btm]."))
+				top.visible_message(span_notice("[top] slips their [knot_word_slip] out of [btm]!"), span_notice("I slip my [knot_word_slip] out from [btm]."), vision_distance = message_range)
 			btm.emote_erp("painmoan")
 			btm.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
 		add_cum_floor(get_turf(btm), load_color = load_color)

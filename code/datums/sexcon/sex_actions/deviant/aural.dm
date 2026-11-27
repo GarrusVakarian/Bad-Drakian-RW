@@ -22,7 +22,7 @@
 	return check_location_accessible(user, target, BODY_ZONE_PRECISE_EARS, grabs = TRUE)
 
 /datum/sex_action/aural/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.visible_message(span_warning("[user] shoves [user.p_their()] cock into [target]'s ear!"))
+	user.visible_message(span_warning("[user] shoves [user.p_their()] cock into [target]'s ear!"), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 	playsound(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, ignore_walls = FALSE)
 
 /datum/sex_action/aural/proc/apply_force_effects(mob/living/carbon/human/target, force)
@@ -72,7 +72,7 @@
 	
 	user.sexcon.perform_sex_action(user, 2, 0, TRUE)
 	if(user.sexcon.check_active_ejaculation())
-		user.visible_message(span_love("[user] cums into [target]'s ear!"))
+		user.visible_message(span_love("[user] cums into [target]'s ear!"), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 		for(var/i = 1; i <= user.sexcon.get_load_bursts(); i++)
 			user.sexcon.cum_into(splashed_user = target, orifice = SEX_PART_EARS, consume_charge = i == 1 ? TRUE : FALSE)
 			sleep(10)
@@ -86,7 +86,7 @@
 	target.sexcon.handle_passive_ejaculation() 
 
 /datum/sex_action/aural/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.visible_message(span_warning("[user] pulls [user.p_their()] cock out [target]'s ear."))
+	user.visible_message(span_warning("[user] pulls [user.p_their()] cock out [target]'s ear."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 
 /datum/sex_action/aural/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(user.sexcon.finished_check())

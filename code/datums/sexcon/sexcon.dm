@@ -554,7 +554,8 @@
 			if(oral)
 				splashed_user.visible_message(span_love("[splashed_user] takes a load down their throat!"), span_love("I take a load down my throat!"))
 			else
-				splashed_user.visible_message(span_love("[splashed_user] takes a load inside them!"), span_love("I take a load inside me!"))
+				var/message_range = (orifice & SEX_PART_EARS) && do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
+				splashed_user.visible_message(span_love("[splashed_user] takes a load inside them!"), span_love("I take a load inside me!"), vision_distance = message_range)
 		else
 			splashed_type.refresh_cum()
 			if(oral)
@@ -2542,7 +2543,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 					to_chat(target, span_danger("My... mind feels... fuzzy... [user] needs to... stop..."))
 					popwarning = TRUE
 				if(prob(1))
-					user.visible_message(span_userdanger("[user]'s shaft delves too deep into [target]'s ear; a horrible <i>SQLCH</i> is heard as [target] goes limp!"), ignored_mobs = excluded)
+					user.visible_message(span_userdanger("[user]'s shaft delves too deep into [target]'s ear; a horrible <i>SQLCH</i> is heard as [target] goes limp!"), vision_distance = (do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE), ignored_mobs = excluded)
 					target.apply_damage(300, OXY)
 					popwarning = FALSE
 
