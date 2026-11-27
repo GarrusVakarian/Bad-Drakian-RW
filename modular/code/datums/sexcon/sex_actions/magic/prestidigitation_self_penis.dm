@@ -4,21 +4,21 @@
 	user_sex_part = SEX_PART_COCK
 	solo = TRUE
 
-/datum/sex_action/magic/masturbate_penis_prestidigitation/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/magic/masturbate_penis_prestidigitation/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	user.visible_message(span_warning("[user] conjures arcyne hands to grip [user.p_their()] cock..."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
-	user.sexcon.show_progress = 0
+	action_controller.show_progress = 0
 
-/datum/sex_action/magic/masturbate_penis_prestidigitation/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/magic/masturbate_penis_prestidigitation/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	var/do_subtle = user.sexcon.do_subtle_action
-	user.sexcon.show_progress = !do_subtle
+	action_controller.show_progress = !do_subtle
 	user.sexcon.suppress_moan = do_subtle
 
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective(is_stealth = do_subtle)] jerks off [user.p_their()] cock with disembodied arcyne hands..."), vision_distance = (do_subtle ? 1 : DEFAULT_MESSAGE_RANGE))
+	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective(is_stealth = do_subtle)] jerks off [user.p_their()] cock with disembodied arcyne hands..."), vision_distance = (do_subtle ? 1 : DEFAULT_MESSAGE_RANGE), action_controller = action_controller)
 	if(!do_subtle)
-		user.sexcon.generic_sex_noise()
+		action_controller.generic_sex_noise()
 
 	var/skill_level = max(user.get_skill_level(/datum/skill/magic/arcane), 1)
-	user.sexcon.perform_sex_action(user, (2.5 * skill_level), 0, TRUE)
+	action_controller.perform_sex_action(user, (2.5 * skill_level), 0, TRUE)
 	user.sexcon.handle_passive_ejaculation()
 
 	user.sexcon.suppress_moan = FALSE

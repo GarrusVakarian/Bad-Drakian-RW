@@ -11,7 +11,7 @@
 	user.visible_message(span_warning("[user] presses [user.p_their()] cock against [target]'s, grinding the two together before [user.p_their()] tail maw blooms open and descends, engulfing both shafts in warm, feeler-lined flesh."))
 	playsound(user, 'sound/misc/mat/insert (1).ogg', 25, TRUE, ignore_walls = FALSE)
 
-/datum/sex_action/manticore_frot_engulf/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/manticore_frot_engulf/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	..()
 	var/message
 	switch(user.sexcon.force)
@@ -23,10 +23,10 @@
 			message = "[user]'s tail clenches both cocks together with crushing pressure, the feelers going wild, suctioning to every inch of flesh as the maw pumps in hard, rhythmic contractions."
 		if(SEX_FORCE_EXTREME to SEX_FORCE_LUDICROUS)
 			message = "[user]'s tail bears down on both cocks with bruising, desperate force, feelers writhing between the two shafts in frenzied knots, the maw's muscular walls spasming as it tries to milk both to completion simultaneously."
-	user.sexcon_action_message(user.sexcon.spanify_force(message))
-	user.sexcon.intercourse_noise(user, TRUE)
-	user.sexcon.perform_sex_action(user, 3, 0, TRUE)
-	user.sexcon.perform_sex_action(target, 3, 0, TRUE)
+	user.sexcon_action_message(user.sexcon.spanify_force(message), action_controller = action_controller)
+	action_controller.intercourse_noise(user, TRUE)
+	action_controller.perform_sex_action(user, 3, 0, TRUE)
+	action_controller.perform_sex_action(target, 3, 0, TRUE)
 	handle_tailmaw_ejaculation(user, target, target, user)
 	handle_tailmaw_ejaculation(user, target, user, user)
 

@@ -9,14 +9,14 @@
 	target_sex_part = SEX_PART_ANUS | SEX_PART_COCK
 	user_sex_part = SEX_PART_TAIL_MAW | SEX_PART_COCK
 
-/datum/sex_action/manticore_reacharound_anal/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon_action_message(span_notice("[user]'s tail curls around to the front of [target] before swallowing up their quivering dick. With arms wrapped tightly around [target.p_their()] waist, [user] eases [user.p_their()] partner down around [user.p_their()] length..."))
+/datum/sex_action/manticore_reacharound_anal/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	user.sexcon_action_message(span_notice("[user]'s tail curls around to the front of [target] before swallowing up their quivering dick. With arms wrapped tightly around [target.p_their()] waist, [user] eases [user.p_their()] partner down around [user.p_their()] length..."), action_controller = action_controller)
 
-/datum/sex_action/manticore_reacharound_anal/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/manticore_reacharound_anal/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	target.lose_anal_virginity(user)
 	..()
 	if(HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || user.STASTR > 12)
-		user.sexcon.try_pelvis_crush(target)
+		action_controller.try_pelvis_crush(target)
 	var/message
 	switch(user.sexcon.force)
 		if(SEX_FORCE_LOW)
@@ -27,10 +27,10 @@
 			message = "[user]'s cock [user.sexcon.get_generic_force_adjective()] tugs at [target]'s asshole with growing ease. Hundreds of feelers wriggle and grope [target]'s cock with the single-minded goal of wringing it of all it has."
 		if(SEX_FORCE_EXTREME to SEX_FORCE_LUDICROUS)
 			message = "[user] [user.sexcon.get_generic_force_adjective()] ruts [target]'s guts. [target.p_their(TRUE)] stomach bulges and guts bleed as the tail pussy painfully pumps [target.p_their()] tormented dick. Each two-pronged, fuck-hungry thrust produces a wet slap from the tailcunt and a meaty thwack from the sodomy."
-	user.sexcon_action_message(user.sexcon.spanify_force(message))
-	user.sexcon.intercourse_noise(target, TRUE)
-	user.sexcon.perform_sex_action(target, 4, 1, TRUE)
-	user.sexcon.perform_sex_action(user, 1, 0, TRUE)
+	user.sexcon_action_message(user.sexcon.spanify_force(message), action_controller = action_controller)
+	action_controller.intercourse_noise(target, TRUE)
+	action_controller.perform_sex_action(target, 4, 1, TRUE)
+	action_controller.perform_sex_action(user, 1, 0, TRUE)
 	if(user.sexcon.check_active_ejaculation())
 		for(var/i = 1; i <= user.sexcon.get_load_bursts(); i++)
 			user.sexcon.cum_into(splashed_user = target, orifice = SEX_PART_ANUS, skip_knot_try = TRUE, consume_charge = i == 1)

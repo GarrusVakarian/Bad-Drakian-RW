@@ -21,17 +21,17 @@
 /datum/sex_action/masturbate_container/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] starts masturbating over [user.get_active_held_item()]..."))
 
-/datum/sex_action/masturbate_container/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/masturbate_container/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	var/container_name = user.get_active_held_item()
 	if(!container_name)
 		container_name = "container"
 	var/chosen_verb = pick(list("pleasures themself over \the [container_name]", "sensually massages themself over \the [container_name]", "masturbates over \the [container_name]"))
 
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] [chosen_verb]."))
+	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] [chosen_verb]."), action_controller = action_controller)
 
-	user.sexcon.generic_sex_noise()
+	action_controller.generic_sex_noise()
 
-	user.sexcon.perform_sex_action(user, 2, 0, TRUE, apply_sensitivity = FALSE)
+	action_controller.perform_sex_action(user, 2, 0, TRUE, apply_sensitivity = FALSE)
 
 	user.sexcon.handle_container_ejaculation()
 

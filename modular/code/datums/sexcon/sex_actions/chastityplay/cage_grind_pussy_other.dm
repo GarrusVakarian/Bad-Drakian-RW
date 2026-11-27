@@ -8,13 +8,13 @@
 /datum/sex_action/chastityplay/cage_grind_pussy_other/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] rolls [user.p_their()] hips forward until [user.p_their()] [get_chastity_device_name(user)] settles against [target]'s bare pussy."))
 
-/datum/sex_action/chastityplay/cage_grind_pussy_other/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] rolls [user.p_their()] cage against [target]'s pussy in a slow, deliberate grind \u2014 bars pressing warm and unyielding..."))
-	user.sexcon.outercourse_noise(target, TRUE)
-	user.sexcon.do_thrust_animate(target)
+/datum/sex_action/chastityplay/cage_grind_pussy_other/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
+	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] rolls [user.p_their()] cage against [target]'s pussy in a slow, deliberate grind \u2014 bars pressing warm and unyielding..."), action_controller = action_controller)
+	action_controller.outercourse_noise(target, TRUE)
+	action_controller.do_thrust_animate(target)
 
-	user.sexcon.perform_sex_action(user, 1.2, 0, TRUE)
-	user.sexcon.perform_sex_action(target, 1.7, 1, TRUE)
+	action_controller.perform_sex_action(user, 1.2, 0, TRUE)
+	action_controller.perform_sex_action(target, 1.7, 1, TRUE)
 	user.sexcon.handle_passive_ejaculation()
 	target.sexcon.handle_passive_ejaculation(user)
 

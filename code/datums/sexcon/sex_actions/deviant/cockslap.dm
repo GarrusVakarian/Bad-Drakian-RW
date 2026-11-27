@@ -34,14 +34,14 @@
 /datum/sex_action/cockslap/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] hefts [user.p_their()] massive cock and lines it up with [target]'s face!"), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 
-/datum/sex_action/cockslap/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/cockslap/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	var/force = user.sexcon.force
 	var/do_subtle = user.sexcon.do_subtle_action
 	playsound(target, pick('sound/foley/slap.ogg', 'sound/foley/smackspecial.ogg'), 50, TRUE, -2, ignore_walls = FALSE)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective(is_stealth = do_subtle)] slaps [target] across the face with [user.p_their()] massive cock."), vision_distance = (do_subtle ? 1 : DEFAULT_MESSAGE_RANGE))
+	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective(is_stealth = do_subtle)] slaps [target] across the face with [user.p_their()] massive cock."), vision_distance = (do_subtle ? 1 : DEFAULT_MESSAGE_RANGE), action_controller = action_controller)
 
-	user.sexcon.perform_sex_action(user, 1, 0, TRUE)
-	user.sexcon.perform_sex_action(target, 1 + (0.3 * force), 0.5 * force, FALSE)
+	action_controller.perform_sex_action(user, 1, 0, TRUE)
+	action_controller.perform_sex_action(target, 1 + (0.3 * force), 0.5 * force, FALSE)
 	user.sexcon.handle_passive_ejaculation()
 	target.sexcon.handle_passive_ejaculation()
 

@@ -6,14 +6,14 @@
 /datum/sex_action/frotting/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] shoves [user.p_their()] cock against [target]'s own!"))
 
-/datum/sex_action/frotting/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] frots cocks together with [target]."))
-	user.sexcon.outercourse_noise(target, TRUE)
+/datum/sex_action/frotting/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
+	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] frots cocks together with [target]."), action_controller = action_controller)
+	action_controller.outercourse_noise(target, TRUE)
 
-	user.sexcon.perform_sex_action(user, 1, 4, TRUE)
+	action_controller.perform_sex_action(user, 1, 4, TRUE)
 	user.sexcon.handle_passive_ejaculation(target)
 
-	user.sexcon.perform_sex_action(target, 1, 4, TRUE)
+	action_controller.perform_sex_action(target, 1, 4, TRUE)
 	target.sexcon.handle_passive_ejaculation(user)
 
 /datum/sex_action/frotting/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)

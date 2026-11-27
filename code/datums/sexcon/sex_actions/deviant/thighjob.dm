@@ -11,12 +11,12 @@
 	else
 		user.visible_message(span_warning("[user] grabs [target]'s thighs and shoves [user.p_their()] cock inbetween!"))
 
-/datum/sex_action/thighjob/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] fucks [target]'s thighs."))
-	user.sexcon.outercourse_noise(target, TRUE)
-	user.sexcon.do_thrust_animate(target)
+/datum/sex_action/thighjob/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
+	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] fucks [target]'s thighs."), action_controller = action_controller)
+	action_controller.outercourse_noise(target, TRUE)
+	action_controller.do_thrust_animate(target)
 
-	user.sexcon.perform_sex_action(user, 2, 4, TRUE)
+	action_controller.perform_sex_action(user, 2, 4, TRUE)
 
 	user.sexcon.handle_passive_ejaculation(target)
 

@@ -46,7 +46,7 @@
 	var/handles_target_climax = FALSE
 	/// Minimum arousal accepted by this action's completion handler.
 	var/climax_arousal_threshold = ACTIVE_EJAC_THRESHOLD
-	/// TRUE for acts that use both cocks of a double pintle. Only used for wording.
+	/// TRUE for acts that use both parts of a paired pintle and occupy its full capacity.
 	var/uses_both_cocks = FALSE
 
 /// TRUE if this action penetrates with the user's cock, or with the target's cock when cock_on_target is set.
@@ -72,13 +72,13 @@
 		return FALSE
 	return has_accessible_needed_parts(user, target)
 
-/datum/sex_action/proc/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/proc/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	return
 
-/datum/sex_action/proc/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active)
+/datum/sex_action/proc/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	return
 
-/datum/sex_action/proc/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/proc/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	return
 
 /datum/sex_action/proc/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)

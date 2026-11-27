@@ -12,14 +12,14 @@
 	else
 		user.visible_message(span_warning("[user] grabs [target]'s [target.get_chest_word()] and shoves [user.p_their()] cock inbetween!"))
 
-/datum/sex_action/titjob/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/titjob/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	if(HAS_TRAIT(target, TRAIT_TINY) && !HAS_TRAIT(user, TRAIT_TINY))
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] rubs their cock against [target]'s body."))
+		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] rubs their cock against [target]'s body."), action_controller = action_controller)
 	else
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] fucks [target]'s [target.get_chest_word()]."))
-	user.sexcon.outercourse_noise(user)
+		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] fucks [target]'s [target.get_chest_word()]."), action_controller = action_controller)
+	action_controller.outercourse_noise(user)
 
-	user.sexcon.perform_sex_action(user, 2, 4, TRUE)
+	action_controller.perform_sex_action(user, 2, 4, TRUE)
 
 	user.sexcon.handle_passive_ejaculation(target)
 
