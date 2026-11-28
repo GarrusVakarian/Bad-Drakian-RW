@@ -432,8 +432,11 @@
 //Damage cannot go below zero.
 //Cannot remove negative damage (i.e. apply damage)
 /obj/item/bodypart/proc/heal_damage(brute, burn, stamina, required_status, updating_health = TRUE)
-	if((HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC)) && owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+	if(owner && ((HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC) && owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder)) || owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
 		return
+	if(required_status != BODYPART_ROBOTIC && (brute || burn) && is_repairable_prosthetic())
+		brute = 0
+		burn = 0
 	update_HP()
 	var/old_brute_dam = brute_dam
 	var/old_burn_dam = burn_dam
@@ -747,9 +750,27 @@
 				. += aux
 		else
 			limb.icon = species_icon
-			limb.icon_state = "[prosthetic_prefix]_[body_zone]"
+			var/state_prefix = prosthetic_prefix
+			var/list/limb_tint
+			if(is_repairable_prosthetic())
+				if(HARPY in species_flags_list)
+					state_prefix = limb_material == "wood" ? "pr_wood" : "pr_bronze"
+					switch(limb_material)
+						if("iron", "steel")
+							limb_tint = list(0.3, 0.3, 0.3, 0.59, 0.59, 0.59, 0.11, 0.11, 0.11)
+						if("gold")
+							limb_tint = list(0.6, 0.5, 0.15, 1.18, 0.98, 0.3, 0.22, 0.18, 0.06)
+				if(!check_state_in_icon("[state_prefix]_[body_zone]", limb.icon))
+					state_prefix = prosthetic_prefix
+					limb_tint = null
+					limb.icon = icon_gender == FEMALE ? 'icons/roguetown/mob/bodies/f/fcom.dmi' : 'icons/roguetown/mob/bodies/m/mem.dmi'
+				if(limb_material == "bronze" && state_prefix == prosthetic_prefix)
+					limb_tint = list(0.42, 0.3, 0.15, 0.83, 0.59, 0.3, 0.15, 0.11, 0.06)
+			limb.icon_state = "[state_prefix]_[body_zone]"
+			limb.color = limb_tint
 			if(aux_zone && !hideaux)
-				aux = image(limb.icon, "[prosthetic_prefix]_[aux_zone]", -aux_layer, image_dir)
+				aux = image(limb.icon, "[state_prefix]_[aux_zone]", -aux_layer, image_dir)
+				aux.color = limb_tint
 				. += aux
 
 		if(is_organic && should_draw_greyscale && !skeletonized)

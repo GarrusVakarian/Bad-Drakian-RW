@@ -2,26 +2,30 @@
 
 /obj/item/bodypart/get_mechanics_examine(mob/user)
 	. = ..()
-	if(is_organic_limb() || !anvilrepair || owner)
+	if(!is_repairable_prosthetic() || owner)
 		return
 	. += span_info("Target the matching missing limb and use this prosthetic on the patient to attach it.")
+	. += span_info("A heavy blow can jam the limb. Hammering, Mending, or removing it clears the jam.")
+	if((body_part & (ARM_LEFT | ARM_RIGHT)) && !fingers)
+		. += span_info("This arm can pick things up and punch. It cannot swing weapons.")
 
 /obj/item/bodypart/get_repair_mechanics_examine(mob/user)
-	if(is_organic_limb() || !anvilrepair)
+	if(!is_repairable_prosthetic())
 		return ..()
 	if(owner)
 		return list()
 	var/datum/skill/repair_skill = anvilrepair
-	return list(span_info("Use a hammer outside combat mode to repair it. [initial(repair_skill.name)] and an anvil speed up repairs."))
+	return list(span_info("Use a hammer outside combat mode or cast Mending to repair it. [initial(repair_skill.name)] and an anvil improve hammer repairs."))
 
 /mob/living/carbon/human/get_mechanics_examine(mob/user)
 	. = ..()
 	if(user != src)
 		return
 	for(var/obj/item/bodypart/limb as anything in bodyparts)
-		if(limb.is_organic_limb() || !limb.anvilrepair)
+		if(!limb.is_repairable_prosthetic())
 			continue
-		. += span_info("Grab your prosthetic and use Twist to remove it for hammer repair. Someone helping you can use Twist with Weak selected.")
+		. += span_info("Target the exposed prosthetic and use a hammer outside combat mode or cast Mending to repair it and clear jams.")
+		. += span_info("Grab your prosthetic and use Twist to remove it. Someone helping you can use Twist with Weak selected.")
 		break
 // Original tutorial author: Ollanius. Only help text is ported; gameplay is unchanged.
 

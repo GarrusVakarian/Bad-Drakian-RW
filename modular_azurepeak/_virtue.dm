@@ -11,6 +11,8 @@ GLOBAL_LIST_INIT(virtues, init_subtypes_assoc(/datum/virtue))
 	var/retired = FALSE
 
 /proc/apply_virtue(mob/living/carbon/human/recipient, datum/virtue/virtue_type)
+	if(!virtue_type.prosthetics_fit_character(recipient))
+		return
 	if (!virtue_type.check_triumphs(recipient))
 		return
 	virtue_type.apply_generic_effects(recipient)

@@ -4,6 +4,15 @@
 	/// List of virtue types that this pack grants
 	var/list/granted_virtues = list()
 
+/datum/virtue/pack/get_fitted_prosthetics()
+	. = ..()
+	if(length(.))
+		return
+	for(var/virtue_path as anything in granted_virtues)
+		var/datum/virtue/virtue = GLOB.virtues[virtue_path]
+		if(length(virtue?.fitted_prosthetics))
+			LAZYADD(., virtue.fitted_prosthetics)
+
 /datum/virtue/pack/apply_to_human(mob/living/carbon/human/recipient)
 	. = ..()
 	// Apply all virtues in the pack without checking triumphs (pack already cost triumphs)
@@ -105,21 +114,18 @@
 // Bronze Golem Pack: Both Bronze Arms and Legs
 // For those who have replaced both arms and legs with mechanical prosthetics
 /datum/virtue/pack/bronzegolem
-	name = "Bronze Golem (-6 TRI)"
-	desc = "Through wealth, misfortune, or perhaps experimentation, both of my arms and legs have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 6
-	granted_virtues = list(
-		/datum/virtue/utility/bronzearm_r,
-		/datum/virtue/utility/bronzearm_l,
-		/datum/virtue/utility/bronzeleg_r,
-		/datum/virtue/utility/bronzeleg_l
+	name = "Bronze Golem (-4 TRI)"
+	desc = "Through wealth, misfortune, or experimentation, all four of my limbs have been replaced with bronze prosthetics."
+	triumph_cost = 4
+	added_skills = list(list(/datum/skill/craft/engineering, 2, 6))
+	fitted_prosthetics = list(
+		/obj/item/bodypart/r_arm/prosthetic/bronzeright/fitted,
+		/obj/item/bodypart/l_arm/prosthetic/bronzeleft/fitted,
+		/obj/item/bodypart/r_leg/prosthetic/bronzeright/fitted,
+		/obj/item/bodypart/l_leg/prosthetic/bronzeleft/fitted,
 	)
-	custom_text = "Grants both Bronze Arm and Leg virtues:\n\
-	- Bronze Arm (R): Right arm replaced with bronze prosthetic\n\
-	- Bronze Arm (L): Left arm replaced with bronze prosthetic\n\
-	- Bronze Leg (R): Right leg replaced with bronze prosthetic\n\
-	- Bronze Leg (L): Left leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	incompatible_vices = list(/datum/charflaw/limbloss/arm_r, /datum/charflaw/limbloss/arm_l, /datum/charflaw/limbloss/leg_r, /datum/charflaw/limbloss/leg_l)
+	custom_text = "Replaces both arms and both legs with bronze prosthetics and grants +2 Engineering."
 
 // Enchanting Performer Pack: Socialite + Performer + Second Voice
 // For entertainers, bards, and charismatic performers

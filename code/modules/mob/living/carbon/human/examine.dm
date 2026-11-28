@@ -723,6 +723,11 @@
 
 	// Show especially large embedded objects at a glance
 	for(var/obj/item/bodypart/part as anything in bodyparts)
+		if(part.is_repairable_prosthetic() && (user == src || get_location_accessible(src, part.body_zone)))
+			if(user != src)
+				. += span_info("[m3] \a [part.name].")
+			if(part.has_wound(/datum/wound/jammed))
+				. += span_warning("[capitalize(part.name)] is jammed.")
 		if(LAZYLEN(part.embedded_objects))
 			for(var/obj/item/stuck_thing as anything in part.embedded_objects)
 				if(stuck_thing.w_class >= WEIGHT_CLASS_SMALL)

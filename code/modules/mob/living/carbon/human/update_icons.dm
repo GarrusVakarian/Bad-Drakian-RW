@@ -199,6 +199,7 @@ There are several things that need to be remembered:
 			needs_hair_update = TRUE
 
 		var/bleed_checker = FALSE
+		var/draw_flesh_damage = !BP.skeletonized && !BP.is_repairable_prosthetic()
 		var/body_zone = BP.body_zone
 		var/aux_zone = BP.aux_zone
 		var/damage_layer = body_zone == BODY_ZONE_CHEST ? chest_damage_layer : DAMAGE_LAYER
@@ -211,7 +212,7 @@ There are several things that need to be remembered:
 			offset_x = offset_data[1]
 			offset_y = offset_data[2]
 
-		if(!BP.skeletonized)
+		if(draw_flesh_damage)
 			if(BP.brutestate)
 				damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_[BP.brutestate]0", damage_layer, offset_x, offset_y)
 				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[body_zone]_[BP.brutestate]0", LEG_DAMAGE_LAYER, offset_x, offset_y)
@@ -244,7 +245,7 @@ There are several things that need to be remembered:
 			armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[body_zone]_b", ARM_DAMAGE_LAYER, offset_x, offset_y, bandage_color)
 
 		if(aux_zone && !((body_zone == BODY_ZONE_CHEST) && hidechest))
-			if(!BP.skeletonized)
+			if(draw_flesh_damage)
 				if(BP.brutestate)
 					damage_overlays += get_cached_damage_overlay(limb_icon, "[aux_zone]_[BP.brutestate]0", DAMAGE_LAYER, offset_x, offset_y)
 					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[aux_zone]_[BP.brutestate]0", LEG_DAMAGE_LAYER, offset_x, offset_y)

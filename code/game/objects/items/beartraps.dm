@@ -37,13 +37,10 @@
 		if(!BP)
 			return FALSE
 		if(C.badluck(5))
-			add_mob_blood(C)
-			if(!BP.is_object_embedded(src))
-				BP.add_embedded_object(src)
+			catch_limb(C, BP)
 			close_trap()
 			C.visible_message(span_boldwarning("[C] triggers \the [src]."), \
 					span_userdanger("I trigger \the [src]!"))
-			C.emote("agony")
 			C.Stun(80)
 			BP.add_wound(/datum/wound/fracture)
 			BP.update_disabled()
@@ -60,13 +57,10 @@
 						span_notice("I disarm \the [src]."))
 				return FALSE
 			else
-				add_mob_blood(C)
-				if(!BP.is_object_embedded(src))
-					BP.add_embedded_object(src)
+				catch_limb(C, BP)
 				close_trap()
 				C.visible_message(span_boldwarning("[C] triggers \the [src]."), \
 						span_userdanger("I trigger \the [src]!"))
-				C.emote("agony")
 				BP.add_wound(/datum/wound/fracture)
 				BP.update_disabled()
 				C.apply_damage(trap_damage, BRUTE, def_zone)
@@ -174,10 +168,7 @@
 					def_zone = pick(BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT)
 					var/obj/item/bodypart/BP = C.get_bodypart(def_zone)
 					if(BP)
-						add_mob_blood(C)
-						if(!BP.is_object_embedded(src))
-							BP.add_embedded_object(src)
-						C.emote("agony")
+						catch_limb(C, BP)
 				//BP.set_disabled(BODYPART_DISABLED_WOUND)
 				// BP.add_wound(/datum/wound/fracture)
 			else if(snap && isanimal(L))
@@ -191,6 +182,13 @@
 				if(L.apply_damage(trap_damage, BRUTE, def_zone, L.run_armor_check(def_zone, "stab", damage = trap_damage)))
 					L.Stun(80)
 	..()
+
+/obj/item/restraints/legcuffs/beartrap/proc/catch_limb(mob/living/carbon/victim, obj/item/bodypart/limb)
+	if(limb.is_organic_limb())
+		add_mob_blood(victim)
+		victim.emote("agony")
+	if(!limb.is_object_embedded(src))
+		limb.add_embedded_object(src)
 
 /obj/item/restraints/legcuffs/beartrap/dropped(mob/living/carbon/human/user)
 	..()
