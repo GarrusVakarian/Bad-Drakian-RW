@@ -79,6 +79,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	/// Flavor text path for collar string banks. Kept as a file-local define to avoid global pollution.
 	/// Full list entries live in modular/code/modules/slave_collar/strings/collar_flavor_text.json.
 	var/static/list/pet_sounds = strings("collar_flavor_text.json", "collar_pet_sounds", "modular/code/modules/slave_collar/strings")
+	var/static/list/arousal_messages = strings("collar_flavor_text.json", "collar_arousal_messages", "modular/code/modules/slave_collar/strings")
 	var/list/registered_pets = list()
 	var/list/speech_altered_pets = list()
 	var/list/denied_orgasm_pets = list()
@@ -579,6 +580,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 
 	// Visual feedback
 	to_chat(pet, span_userdanger("Your collar sends waves of arousal through your body!"))
+	to_chat(pet, span_love(pick(arousal_messages)))
 	pet.do_jitter_animation(20)
 	playsound(pet, 'sound/misc/vampirespell.ogg', 50, TRUE)
 	log_collar_command(pet, COLLAR_LOG_AROUSAL, "enabled=TRUE")
