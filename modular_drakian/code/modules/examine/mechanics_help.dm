@@ -1,4 +1,28 @@
 // Mechanics tutorials adapted for Bad Drakian from Azure Peak PRs #5743 and #6079.
+
+/obj/item/bodypart/get_mechanics_examine(mob/user)
+	. = ..()
+	if(is_organic_limb() || !anvilrepair || owner)
+		return
+	. += span_info("Target the matching missing limb and use this prosthetic on the patient to attach it.")
+
+/obj/item/bodypart/get_repair_mechanics_examine(mob/user)
+	if(is_organic_limb() || !anvilrepair)
+		return ..()
+	if(owner)
+		return list()
+	var/datum/skill/repair_skill = anvilrepair
+	return list(span_info("Use a hammer outside combat mode to repair it. [initial(repair_skill.name)] and an anvil speed up repairs."))
+
+/mob/living/carbon/human/get_mechanics_examine(mob/user)
+	. = ..()
+	if(user != src)
+		return
+	for(var/obj/item/bodypart/limb as anything in bodyparts)
+		if(limb.is_organic_limb() || !limb.anvilrepair)
+			continue
+		. += span_info("Grab your prosthetic and use Twist to remove it for hammer repair. Someone helping you can use Twist with Weak selected.")
+		break
 // Original tutorial author: Ollanius. Only help text is ported; gameplay is unchanged.
 
 /obj/effect/track/get_mechanics_examine(mob/user)
