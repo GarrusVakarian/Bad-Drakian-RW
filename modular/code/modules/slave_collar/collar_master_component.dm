@@ -79,7 +79,6 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	/// Flavor text path for collar string banks. Kept as a file-local define to avoid global pollution.
 	/// Full list entries live in modular/code/modules/slave_collar/strings/collar_flavor_text.json.
 	var/static/list/pet_sounds = strings("collar_flavor_text.json", "collar_pet_sounds", "modular/code/modules/slave_collar/strings")
-	var/static/list/arousal_messages = strings("collar_flavor_text.json", "collar_arousal_messages", "modular/code/modules/slave_collar/strings")
 	var/list/registered_pets = list()
 	var/list/speech_altered_pets = list()
 	var/list/denied_orgasm_pets = list()
@@ -604,9 +603,6 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	if(!high_pop_mode || high_pop_feedback_allowed(pet, "arousal_fullscreen", 2 SECONDS))
 		pet.flash_fullscreen("love", /atom/movable/screen/fullscreen/love)
 
-	// Visual feedback each tick
-	if(!high_pop_mode || high_pop_feedback_allowed(pet, "arousal_message", 4 SECONDS))
-		to_chat(pet, span_love(pick(arousal_messages)))
 	if(!high_pop_mode || high_pop_feedback_allowed(pet, "arousal_jitter", 3 SECONDS))
 		pet.do_jitter_animation(10)
 
