@@ -287,7 +287,7 @@
 	for(var/S in old_stats)
 		owner.change_stat(S, -(old_stats[S]))
 
-	apply_stat_modifiers()
+	apply_stats()
 
 /datum/status_effect/black_rot/tick()
 	if(world.time >= progression_timer && tier < 4)

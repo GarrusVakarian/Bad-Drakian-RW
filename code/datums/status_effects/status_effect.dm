@@ -128,33 +128,18 @@
 	apply_stats()
 	return TRUE
 
-/// Manages applied stats from effected stats
+/// Keep the full penalty so it still applies after other modifiers wear off.
+/// change_stat keeps the displayed stat within bounds and tracks the overflow.
 /datum/status_effect/proc/apply_stats()
 	for(var/S in effectedstats)
-		if(effectedstats[S] < 0)	//We only care about negative bonuses here
-			if((owner.get_stat(S) + effectedstats[S]) < 1)	//The status effect would reduce our stats beyond the limit of !1! Not 0.
-				for(var/i in 1 to abs(effectedstats[S]))
-					if((owner.get_stat(S) + (effectedstats[S] + i)) == 1)	//We keep incrementing the status effect until it will reduce it to 1.
-						effectedstats[S] = (effectedstats[S] + i)
-						break
-		else
-			if((owner.get_stat(S) + effectedstats[S]) > 20)	//We check for overflow as well.
-				effectedstats[S] = 20 - owner.get_stat(S)
+		if(effectedstats[S] > 0 && owner.get_stat(S) + effectedstats[S] > 20)
+			effectedstats[S] = 20 - owner.get_stat(S)
 		owner.change_stat(S, effectedstats[S])
 
 /// Removes applied stats
 /datum/status_effect/proc/remove_stats()
 	for(var/S in effectedstats)
 		owner.change_stat(S, -(effectedstats[S]))
-
-
-/// Keep penalties intact; change_stat retains underflow until other modifiers end.
-/// Preserve the existing positive-buff cap rather than banking extra status bonuses.
-/datum/status_effect/proc/apply_stat_modifiers()
-	for(var/S in effectedstats)
-		if(effectedstats[S] > 0 && owner.get_stat(S) + effectedstats[S] > 20)
-			effectedstats[S] = 20 - owner.get_stat(S)
-		owner.change_stat(S, effectedstats[S])
 
 /// Called every tick. wait is the processing subsystem's own wait, delta_time is how long it has really been since
 /// the last tick, which is at least tick_interval and more when the server is under load
