@@ -1384,5 +1384,10 @@
 2026-11-29:
   GarrusVakarian:
   - code_imp: DreamMaker compilation is fixed now. For realsies.
+  JackSage:
+  - qol: Allowed abyssor LEs to use all of their miracles
   _Rarity:
   - bugfix: Restored saved and temporary flavor text when examining Dragons.
+  mypingishuge:
+  - balance: Direvolf Beast Form now has Expert Tracking, matching Volf.
+  - bugfix: Overhead chat no longer cuts escaped punctuation in half.
