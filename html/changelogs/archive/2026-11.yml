@@ -1384,3 +1384,5 @@
 2026-11-29:
   GarrusVakarian:
   - code_imp: DreamMaker compilation is fixed now. For realsies.
+  _Rarity:
+  - bugfix: Restored saved and temporary flavor text when examining Dragons.
