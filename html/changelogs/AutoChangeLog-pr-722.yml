@@ -1,0 +1,4 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - rscadd: "Added a one-time-use transformation scroll that works just like the mirror transform spell on yourself."
