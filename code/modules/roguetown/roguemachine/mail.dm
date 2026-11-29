@@ -151,14 +151,7 @@
 		ui.open()
 
 /obj/structure/roguemachine/mail/ui_static_data(mob/user)
-	return list(
-		"paper_cost" = HERMES_PAPER_COST,
-		"quill_cost" = HERMES_QUILL_COST,
-		"letter_cost" = HERMES_LETTER_COST,
-		"letter_limit" = HERMES_LETTER_LIMIT,
-		"name_limit" = MAX_NAME_LEN,
-		"fax_destinations" = fax_destinations,
-	)
+	return list("paper_cost" = HERMES_PAPER_COST, "quill_cost" = HERMES_QUILL_COST, "letter_cost" = HERMES_LETTER_COST, "letter_limit" = HERMES_LETTER_LIMIT, "name_limit" = MAX_NAME_LEN)
 
 /obj/structure/roguemachine/mail/ui_data(mob/user)
 	return list("balance" = coin_loaded, "free_send_remaining_ds" = free_send_remaining(user), "marquette_in_use" = inqcoins > 0)

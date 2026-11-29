@@ -22,7 +22,6 @@ type Data = {
   name_limit: number;
   free_send_remaining_ds: number;
   marquette_in_use: boolean;
-  fax_destinations: string[];
 };
 
 const formatting = [
@@ -51,7 +50,6 @@ export const Hermes = () => {
     name_limit,
     free_send_remaining_ds,
     marquette_in_use,
-    fax_destinations,
   } = data;
   const [recipient, setRecipient] = useState('');
   const [sender, setSender] = useState('');
@@ -164,17 +162,6 @@ export const Hermes = () => {
                         />
                       </Stack.Item>
                     </Stack>
-                  </Stack.Item>
-                  <Stack.Item>
-                    {fax_destinations.map((destination) => (
-                      <Button
-                        key={destination}
-                        selected={recipient === destination}
-                        onClick={() => setRecipient(destination)}
-                      >
-                        {destination}
-                      </Button>
-                    ))}
                   </Stack.Item>
                   <Stack.Item grow>
                     <TextArea
