@@ -1388,6 +1388,8 @@
       set in the features menu. None of this renders, but it is usable in sexcon.
   JackSage:
   - qol: Allowed abyssor LEs to use all of their miracles
+  ProbablyCarl:
+  - rscadd: Eschaton and non-relic equivalent polehammers, for Inquisition.
   _Rarity:
   - bugfix: Restored saved and temporary flavor text when examining Dragons.
   - balance: Removed banked map votes. After two consecutive wins, a map that leads
