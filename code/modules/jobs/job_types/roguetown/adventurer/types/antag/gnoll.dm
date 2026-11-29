@@ -268,13 +268,9 @@
 	if(!gnoll_antag)
 		to_chat(src, span_warning(pick("What?", "Huh?", "How?")))
 		return
-	var/datum/weakref/tracked_target_ref = gnoll_antag.tracked_target_ref
-	if(!tracked_target_ref)
-		to_chat(src, span_warning("I can't remember anything. Did I forget to track my prey?"))
-		return
-	var/mob/living/carbon/human/tracked_target = tracked_target_ref.resolve()
+	var/mob/living/carbon/human/tracked_target = gnoll_antag.get_tracked_target()
 	if(!istype(tracked_target))
-		to_chat(src, span_warning("My prey is gone..."))
+		to_chat(src, span_warning("I can't remember any prey. Did I forget to track someone?"))
 		return
 
 	to_chat(src, span_warning("I recall my mark with blessed foreknowledge..."))
