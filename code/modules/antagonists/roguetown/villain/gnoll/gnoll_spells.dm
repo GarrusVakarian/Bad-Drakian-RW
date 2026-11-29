@@ -142,15 +142,18 @@
 	if(user_turf.z != target_turf.z)
 		to_chat(user, span_notice("The scent of [html_encode(tracked_target.real_name)] drifts from [describe_cross_level_tracking(user_turf, target_turf)]."))
 	else
-		var/dist = get_dist(user, tracked_target)
-		var/dir_text = dir2text(get_dir(user, tracked_target))
-
-		if(dist <= 1)
+		if(user_turf == target_turf)
 			to_chat(user, span_boldnotice("The prey is right here! Blood and steel!"))
+			return
+
+		var/dist = get_dist(user_turf, target_turf)
+		var/dir_text = dir2text(get_dir(user_turf, target_turf))
+		if(dist == 1)
+			to_chat(user, span_boldnotice("The prey is 1 tile to the [dir_text]! Blood and steel!"))
 		else if(dist < 10)
-			to_chat(user, span_notice("The scent is thick to the [dir_text]. They are very close."))
+			to_chat(user, span_notice("The scent is thick. They are [dist] tiles to the [dir_text]."))
 		else
-			to_chat(user, span_notice("You catch a faint whiff of [tracked_target.real_name] to the [dir_text]."))
+			to_chat(user, span_notice("You catch a faint whiff of [html_encode(tracked_target.real_name)], [dist] tiles to the [dir_text]."))
 
 /obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/notify_tracked_target(mob/living/target)
 	if(!is_valid_hunted(target))
