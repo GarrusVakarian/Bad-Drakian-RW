@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Stuffed and other stat debuffs keep their full penalties when they overlap, even if a stat reaches its minimum."

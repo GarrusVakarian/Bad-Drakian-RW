@@ -1507,3 +1507,5 @@
   - bugfix: In wolf form, werewolves use their wolf voice. Their chosen vocal bark
       returns when they revert.
   - rscadd: Werewolves can use the howl emote.
+  - bugfix: Stuffed and other stat debuffs keep their full penalties when they overlap,
+      even if a stat reaches its minimum.
