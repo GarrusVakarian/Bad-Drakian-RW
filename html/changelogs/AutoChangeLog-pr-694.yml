@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Blink and Dreamstep only spend release stamina and go on cooldown when the caster teleports."
-  - bugfix: "Into The Void and the Glimmer Hare's Blink stay ready when the teleport fails."

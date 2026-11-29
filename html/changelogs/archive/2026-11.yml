@@ -1388,6 +1388,9 @@
   - qol: Allowed abyssor LEs to use all of their miracles
   _Rarity:
   - bugfix: Restored saved and temporary flavor text when examining Dragons.
+  - balance: Removed banked map votes. After two consecutive wins, a map that leads
+      again gives way to the eligible runner-up if it has at least half as many votes
+      as the leader.
   mypingishuge:
   - balance: Direvolf Beast Form now has Expert Tracking, matching Volf.
   - bugfix: Overhead chat no longer cuts escaped punctuation in half.
@@ -1403,3 +1406,9 @@
       feet and use a third on one of them.
   - rscadd: Passively hold someone's hand and right-click them to dance. Both dancers
       must be out of combat mode.
+  - bugfix: Blink and Dreamstep only spend release stamina and go on cooldown when
+      the caster teleports.
+  - bugfix: Into The Void and the Glimmer Hare's Blink stay ready when the teleport
+      fails.
+  - qol: "Combat mode prevents item sprite nudges and treats tiny pickup drags onto\
+      \ the item\u2019s tile or rack as clicks."

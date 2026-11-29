@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Combat mode prevents item sprite nudges and treats tiny pickup drags onto the item’s tile or rack as clicks."
