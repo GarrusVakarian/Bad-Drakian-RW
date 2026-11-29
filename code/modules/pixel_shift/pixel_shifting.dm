@@ -133,12 +133,16 @@
 /mob/living/carbon/pixel_rotate(angle)
 	if(notransform || !isturf(loc))
 		return
-	if(buckled && (!isliving(buckled) || !buckled.GetComponent(/datum/component/riding)))
-		return
-	if(mobility_flags & MOBILITY_STAND)
-		// Stored angles wrap through 360; standing limits are relative to upright.
-		var/current_lean = pixel_rotation > 180 ? pixel_rotation - 360 : pixel_rotation
-		var/new_lean = clamp(current_lean + angle, -PIXEL_ROTATION_STANDING_LIMIT, PIXEL_ROTATION_STANDING_LIMIT)
+	var/rotation_limit = (mobility_flags & MOBILITY_STAND) ? PIXEL_ROTATION_STANDING_LIMIT : PIXEL_ROTATION_FULL_TURN
+	if(buckled)
+		if(buckled.buckled_pixel_rotation_limit)
+			rotation_limit = buckled.buckled_pixel_rotation_limit
+		else if(!isliving(buckled) || !buckled.GetComponent(/datum/component/riding))
+			return
+	if(rotation_limit < PIXEL_ROTATION_FULL_TURN)
+		// Stored angles wrap through 360. Limited poses lean relative to their base angle.
+		var/current_lean = pixel_rotation > 180 ? pixel_rotation - PIXEL_ROTATION_FULL_TURN : pixel_rotation
+		var/new_lean = clamp(current_lean + angle, -rotation_limit, rotation_limit)
 		angle = new_lean - current_lean
 	if(!angle)
 		return

@@ -15,6 +15,7 @@
 	anchored = TRUE
 	can_buckle = TRUE
 	buckle_lying = 90
+	buckled_pixel_rotation_limit = PIXEL_ROTATION_FULL_TURN
 	resistance_flags = FLAMMABLE
 	max_integrity = 100
 	integrity_failure = 0.35

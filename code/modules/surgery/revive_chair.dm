@@ -2,6 +2,7 @@
 
 // The immovable chair structure
 /obj/structure/chair/frankenstein
+	buckled_pixel_rotation_limit = 0
 	name = "Fulmenor chair"
 	desc = "A nightmarish contraption of pipes, and sparking electrodes. It seems permanently fixed to the ground. Affectionately known as the ZRONK device."
 	icon = 'icons/roguetown/misc/struc48x48.dmi'
