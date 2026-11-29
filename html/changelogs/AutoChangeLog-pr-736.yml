@@ -1,0 +1,7 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fixed the layout and controls of the image gallery."
+  - bugfix: "Fixed stray lines through volume and gallery sliders and restored the Audio Settings panel styling."
+  - bugfix: "The Character Gallery uses Edit Headshot in both layouts and shows loading when a replacement image has not arrived."
+  - bugfix: "Canceling the gallery opening animation also cancels its queued sounds."
