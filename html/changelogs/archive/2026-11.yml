@@ -1484,3 +1484,4 @@
       being moved after deletion.
   - bugfix: (Useroth) Fixed assorted issues with storage, sounds, projectiles, and
       other shared systems.
+  - bugfix: Characters reappear when their partner dance ends.
