@@ -160,6 +160,9 @@
 				return TRUE
 			// apply item to loadout
 			var/slot_var = (current_slot == 1) ? "loadout" : "loadout[current_slot]"
+			var/datum/loadout_item/previous = prefs.vars[slot_var]
+			if(previous?.type != item.type)
+				prefs.clear_loadout_detail_colors(current_slot)
 			prefs.vars[slot_var] = item
 			to_chat(usr, span_notice("Selected [item.name] for slot [current_slot]."))
 			prefs.temp_loadout_selection = null

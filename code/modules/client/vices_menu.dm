@@ -297,6 +297,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout11" = loadout11,
 		"loadout12" = loadout12,
 		"loadout_markdown_fields" = normalize_loadout_markdown_fields(loadout_markdown_fields),
+		"loadout_detail_colors" = loadout_detail_colors.Copy(),
 		"loadout_1_name" = loadout_1_name,
 		"loadout_2_name" = loadout_2_name,
 		"loadout_3_name" = loadout_3_name,
@@ -391,6 +392,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout11 = snapshot["loadout11"]
 	loadout12 = snapshot["loadout12"]
 	loadout_markdown_fields = normalize_loadout_markdown_fields(snapshot["loadout_markdown_fields"])
+	loadout_detail_colors = normalize_loadout_detail_colors(snapshot["loadout_detail_colors"])
 	loadout_1_name = snapshot["loadout_1_name"]
 	loadout_2_name = snapshot["loadout_2_name"]
 	loadout_3_name = snapshot["loadout_3_name"]
@@ -477,6 +479,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout11" = loadout11?.type,
 		"loadout12" = loadout12?.type,
 		"loadout_markdown_fields" = normalize_loadout_markdown_fields(loadout_markdown_fields),
+		"loadout_detail_colors" = loadout_detail_colors.Copy(),
 		"loadout_1_name" = loadout_1_name,
 		"loadout_2_name" = loadout_2_name,
 		"loadout_3_name" = loadout_3_name,
@@ -685,6 +688,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 	// Always restore all string values from preset (including null/empty values)
 	loadout_markdown_fields = normalize_loadout_markdown_fields(preset["loadout_markdown_fields"])
+	loadout_detail_colors = normalize_loadout_detail_colors(preset["loadout_detail_colors"])
 	loadout_1_name = preset["loadout_1_name"]
 	loadout_2_name = preset["loadout_2_name"]
 	loadout_3_name = preset["loadout_3_name"]
@@ -1760,6 +1764,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				usr << browse(null, "window=loadout_select")
 				return
 		
+		var/datum/loadout_item/previous = vars[slot_var]
+		if(previous?.type != selected.type)
+			clear_loadout_detail_colors(slot)
 		vars[slot_var] = selected
 		to_chat(usr, span_notice("Selected [selected.name] for slot [slot]."))
 		
@@ -2294,8 +2301,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			show_loadout_equipped_preview(usr, slot, slot_var)
 			return
 
-		// Only edits belong in the undo history.
-		save_to_history()
+		// Color records its undo entry only after the picker confirms a change.
+		if(action != "color")
+			save_to_history()
 
 		switch(action)
 			if("item")
@@ -2307,6 +2315,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				vars["loadout_[slot]_name"] = null
 				vars["loadout_[slot]_desc"] = null
 				vars["loadout_[slot]_hex"] = null
+				clear_loadout_detail_colors(slot)
 				loadout_markdown_fields -= "loadout_[slot]_name"
 				loadout_markdown_fields -= "loadout_[slot]_desc"
 				open_vices_menu(usr)
@@ -2336,25 +2345,47 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					return
 				var/mob/editor = usr
 				var/editing_slot = default_slot
-				var/field = "loadout_[slot]_hex"
-				var/original_color = vars[field]
-				var/choice = tgui_input_list(editor, "Choose how to color this item:", "Item Color", list("Custom Color", "Preset Color", "None"))
+				var/list/channels = loadout_color_channels(current.path)
+				var/channel = "Primary"
+				if(length(channels) > 1)
+					channel = tgui_input_list(editor, "Choose which part to color:", "Item Color", channels)
+					if(!(channel in channels) || editor?.client != parent || default_slot != editing_slot || vars[slot_var] != current)
+						return
+
+				var/primary = channel == "Primary"
+				var/field = primary ? "loadout_[slot]_hex" : "[slot]:[channel]"
+				var/original_color = primary ? vars[field] : loadout_detail_colors[field]
+				var/current_color = original_color
+				if(!current_color && !primary)
+					var/obj/item/clothing/clothing = current.path
+					current_color = channel == "Secondary" ? initial(clothing.detail_color) : initial(clothing.altdetail_color)
+
+				var/choice = tgui_input_list(editor, "Choose how to color this part:", "[channel] Color", list("Custom Color", "Preset Color", "Default"))
 				if(!choice)
 					return
 				var/new_color
 				if(choice == "Custom Color")
-					new_color = color_pick_sanitized(editor, "Choose your item color:", "Item Color", original_color || "#ffffff")
+					new_color = color_pick_sanitized(editor, "Choose your item color:", "[channel] Color", current_color || "#ffffff")
 					if(!new_color)
 						return
 					new_color = sanitize_hexcolor(new_color, 6, TRUE)
 				else if(choice == "Preset Color")
-					var/preset = tgui_input_list(editor, "Choose a color for this item:", "Item Color", GLOB.colorlist)
+					var/preset = tgui_input_list(editor, "Choose a color for this part:", "[channel] Color", GLOB.colorlist)
 					if(!preset)
 						return
 					new_color = GLOB.colorlist[preset]
-				if(!editor || editor.client != parent || default_slot != editing_slot || vars[slot_var] != current || vars[field] != original_color)
+
+				if(!editor || editor.client != parent || default_slot != editing_slot || vars[slot_var] != current)
 					return
-				vars[field] = new_color
+				if((primary ? vars[field] : loadout_detail_colors[field]) != original_color || new_color == original_color)
+					return
+				save_to_history()
+				if(primary)
+					vars[field] = new_color
+				else if(new_color)
+					loadout_detail_colors[field] = new_color
+				else
+					loadout_detail_colors -= field
 				open_vices_menu(editor)
 				return
 

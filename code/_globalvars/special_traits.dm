@@ -63,6 +63,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		while(character.mind.special_items[stash_key])
 			stash_key = "[display_name] ([suffix++])"
 		character.mind.special_items[stash_key] = item.path
+		LAZYSET(character.mind.special_item_loadout_colors, stash_key, player.prefs.get_loadout_palette(slot))
 	var/datum/job/assigned_job = SSjob.GetJob(character.mind?.assigned_role)
 	if(assigned_job)
 		assigned_job.clamp_stats(character)

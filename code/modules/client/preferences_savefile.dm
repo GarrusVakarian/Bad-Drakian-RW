@@ -763,6 +763,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			vars[field_key] = saved_value
 
 	var/list/loaded_markdown_fields
+	var/list/loaded_detail_colors
+	S["loadout_detail_colors"] >> loaded_detail_colors
+	loadout_detail_colors = normalize_loadout_detail_colors(loaded_detail_colors)
 	S["loadout_markdown_fields"] >> loaded_markdown_fields
 	loadout_markdown_fields = normalize_loadout_markdown_fields(loaded_markdown_fields)
 
@@ -775,6 +778,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			WRITE_FILE(S[field_key], vars[field_key])
 
 	WRITE_FILE(S["loadout_markdown_fields"], normalize_loadout_markdown_fields(loadout_markdown_fields))
+	WRITE_FILE(S["loadout_detail_colors"], loadout_detail_colors)
 
 /datum/preferences/proc/_load_loadout_presets(S)
 	var/preset1_json

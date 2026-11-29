@@ -94,6 +94,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/list/learned_recipes //List of learned recipe TYPES.
 
 	var/list/special_items = list()
+	/// Palettes captured per stash entry, including when two entries use the same item type.
+	var/list/special_item_loadout_colors
 
 	var/list/areas_entered = list()
 
@@ -156,6 +158,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	squire = null
 	enslaved_to = null
 	special_items.Cut()
+	special_item_loadout_colors = null
 	special_people.Cut()
 	return ..()
 
@@ -1048,6 +1051,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 				if(user.Adjacent(host_object))
 					if(user.mind.special_items[item])
 						var/path2item = user.mind.special_items[item]
+						var/list/loadout_palette = user.mind.special_item_loadout_colors?[item]
+						LAZYREMOVE(user.mind.special_item_loadout_colors, item)
 						user.mind.special_items -= item
 						var/obj/item/I = new path2item(user.loc)
 
@@ -1128,11 +1133,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 							if(!keep_weapon_stats && I.wdefense > 0)
 								I.wdefense = round(I.wdefense * 0.5)
 
-						// Apply custom color if set (for clothing and weapons) - BEFORE putting in hands
-						var/dye = user.client?.prefs.resolve_loadout_to_color(path2item)
-						if (dye)
-							I.add_atom_colour(dye, FIXED_COLOUR_PRIORITY)
-							I.update_icon()
+						if(loadout_palette)
+							apply_loadout_palette(I, loadout_palette)
+						else
+							// Older and non-loadout stash entries have no saved palette.
+							var/dye = user.client?.prefs.resolve_loadout_to_color(path2item)
+							if(dye)
+								apply_loadout_palette(I, list("Primary" = dye))
 
 						// Apply custom name if set
 						var/custom_name = user.client?.prefs.resolve_loadout_to_name(path2item)
