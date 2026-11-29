@@ -39257,7 +39257,6 @@
 /area/rogue/under/cavewet)
 "sal" = (
 /obj/structure/stairs/d,
-/obj/structure/stairs/d,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave)
 "sao" = (
