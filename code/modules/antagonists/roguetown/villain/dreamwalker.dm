@@ -448,6 +448,8 @@
 	var/mark_duration = 30 MINUTES
 	var/mark_start_time = 0
 	var/mark_minimum_duration = 10 MINUTES
+	var/body_revision = 0
+	var/datum/status_effect/dream_mark/mark_effect
 	var/obj/effect/proc_holder/spell/invoked/summon_marked/summon_spell = null
 
 /datum/component/dreamwalker_mark/Initialize()
@@ -456,37 +458,35 @@
 	RegisterSignal(parent, COMSIG_MOB_ITEM_ATTACK, PROC_REF(on_attack))
 
 /datum/component/dreamwalker_mark/Destroy()
-	if(marked_target)
-		UnregisterSignal(marked_target, COMSIG_LIVING_DEATH)
-		marked_target = null
-
-	if(summon_spell && ishuman(parent))
-		var/mob/living/carbon/human/H = parent
-		if(H.mind)
-			H.mind.RemoveSpell(summon_spell)
-		QDEL_NULL(summon_spell)
+	set_marked_target(null)
 	return ..()
 
-/datum/component/dreamwalker_mark/proc/set_marked_target(mob/living/target)
-	if(marked_target)
-		UnregisterSignal(marked_target, COMSIG_LIVING_DEATH)
-		if(marked_target.has_status_effect(/datum/status_effect/dream_mark))
-			marked_target.remove_status_effect(/datum/status_effect/dream_mark)
-
+/datum/component/dreamwalker_mark/proc/set_marked_target(mob/living/target, keep_summon_spell = FALSE)
+	QDEL_NULL(mark_effect)
+	if(!keep_summon_spell)
+		QDEL_NULL(summon_spell)
 	marked_target = target
+	body_revision++
 	hit_count = 0
 	mark_start_time = 0
 
 	if(marked_target)
-		RegisterSignal(marked_target, COMSIG_LIVING_DEATH, PROC_REF(on_target_death))
 		to_chat(parent, span_notice("You begin focusing your dream energy on [marked_target.real_name]."))
 
-		// Remove any existing summon spell
-		if(summon_spell && ishuman(parent))
-			var/mob/living/carbon/human/H = parent
-			if(H.mind)
-				H.mind.RemoveSpell(summon_spell)
-			QDEL_NULL(summon_spell)
+/// Move the visual bond without resetting hit progress or restarting either timer.
+/datum/component/dreamwalker_mark/proc/move_mark_to(mob/living/target)
+	marked_target = target
+	body_revision++
+	if(QDELETED(mark_effect))
+		return
+	var/time_left = mark_effect.duration - world.time
+	mark_effect.silent_transfer = TRUE
+	QDEL_NULL(mark_effect)
+	if(time_left <= 0)
+		return
+	var/datum/status_effect/dream_mark/moved_effect = target.apply_status_effect(/datum/status_effect/dream_mark, time_left, TRUE)
+	if(istype(moved_effect))
+		mark_effect = moved_effect
 
 /datum/component/dreamwalker_mark/proc/on_attack(mob/parent, mob/living/target, mob/user, obj/item/I)
 	SIGNAL_HANDLER
@@ -505,7 +505,10 @@
 
 	if(hit_count >= max_hits)
 		// Apply the mark status effect
-		marked_target.apply_status_effect(/datum/status_effect/dream_mark, mark_duration)
+		var/datum/status_effect/dream_mark/new_effect = marked_target.apply_status_effect(/datum/status_effect/dream_mark, mark_duration)
+		if(!istype(new_effect))
+			return
+		mark_effect = new_effect
 		mark_start_time = world.time
 		to_chat(user, span_warning("You've established a strong dream connection with [marked_target]! You'll be able to summon them in 10 minutes."))
 		to_chat(marked_target, span_userdanger("You feel an unnatural connection forming with [user]. Your very essence feels tethered to them."))
@@ -517,27 +520,19 @@
 		return
 
 	// Check if mark is still active
-	if(!marked_target.has_status_effect(/datum/status_effect/dream_mark))
+	if(QDELETED(mark_effect))
 		to_chat(parent, span_warning("Your connection with [marked_target] has faded before you could summon them!"))
 		return
 
 	// Create the summon spell
-	summon_spell = new()
 	var/mob/living/carbon/human/H = parent
-	if(H.mind)
+	if(H.mind && QDELETED(summon_spell))
+		summon_spell = new()
 		H.mind.AddSpell(summon_spell)
 		to_chat(H, span_warning("Your connection with [marked_target] is now strong enough to summon them!"))
 
-/datum/component/dreamwalker_mark/proc/on_target_death()
-	SIGNAL_HANDLER
-	to_chat(parent, span_warning("Your connection with [marked_target] has been severed by death."))
-	set_marked_target(null)
-
 /datum/component/dreamwalker_mark/proc/can_summon()
-	if(!marked_target)
-		return FALSE
-
-	if(!marked_target.has_status_effect(/datum/status_effect/dream_mark))
+	if(!can_continue_summon(marked_target, body_revision))
 		return FALSE
 
 	if(world.time < mark_start_time + mark_minimum_duration)
@@ -547,18 +542,31 @@
 
 	return TRUE
 
+/datum/component/dreamwalker_mark/proc/can_continue_summon(mob/living/target, started_revision)
+	return !QDELETED(target) && target == marked_target && target.stat != DEAD && body_revision == started_revision && !QDELETED(mark_effect) && mark_effect.duration > world.time
+
 // Status effect for marked targets
 /datum/status_effect/dream_mark
 	id = "dream_mark"
 	duration = 30 MINUTES // Increased to 30 minutes
 	alert_type = /atom/movable/screen/alert/status_effect/dream_mark
+	var/silent_transfer = FALSE
+
+/datum/status_effect/dream_mark/on_creation(mob/living/new_owner, remaining_duration, transferring = FALSE)
+	if(!isnull(remaining_duration))
+		duration = remaining_duration
+	silent_transfer = transferring
+	. = ..()
+	silent_transfer = FALSE
 
 /datum/status_effect/dream_mark/on_apply()
-	to_chat(owner, span_userdanger("You feel your essence being pulled toward another realm. You've been marked by a dreamwalker!"))
+	if(!silent_transfer)
+		to_chat(owner, span_userdanger("You feel your essence being pulled toward another realm. You've been marked by a dreamwalker!"))
 	return TRUE
 
 /datum/status_effect/dream_mark/on_remove()
-	to_chat(owner, span_notice("The connection to the dream realm fades."))
+	if(!silent_transfer)
+		to_chat(owner, span_notice("The connection to the dream realm fades."))
 
 /atom/movable/screen/alert/status_effect/dream_mark
 	name = "Dream Marked"
