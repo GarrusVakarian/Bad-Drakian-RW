@@ -735,7 +735,7 @@
 	force = 30
 	force_wielded = 35
 	wdefense = 9
-	throwforce = 35 
+	throwforce = 35
 	special = /datum/special_intent/polearm_backstep
 
 /obj/item/rogueweapon/spear/billhook/zizo/Initialize(mapload)
@@ -2315,3 +2315,52 @@
 	. = ..()
 	if(!used)
 		. += span_notice("The Special Manoeuvre of this weapon can be changed. Right-click it with a free hand to select one. This can only be done once.")
+
+//Corbin - Inquis related hammers. Just Eaglebeak sidegrades.
+/obj/item/rogueweapon/eaglebeak/corbin
+	force_wielded = 32//+2 over base.
+	name = "corbeau polehammer"
+	desc = "The 'Corbeau', a heavy maul-like polehammer. Designed to crush the rot and return heretical dissidents to oblivion. \
+	With a haft of silvered pine and a core of purified bone? It's typically seen in the hands of an Otavii Adjudicator, or their master's."
+	icon_state = "corb"
+	is_silver = TRUE
+	smeltresult = /obj/item/ingot/silverblessed
+	wdefense = 6//+1 over base. Goes to 8 with blessing, as opposed to 7.
+	special = /datum/special_intent/ground_smash
+	possible_item_intents = list(/datum/intent/spear/bash)//You have no funky pike head. You get bashing instead.
+	gripped_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak,
+	/datum/intent/mace/warhammer/pick/ranged)
+
+/obj/item/rogueweapon/eaglebeak/corbin/ComponentInitialize()
+	AddComponent(\
+		/datum/component/silverbless,\
+		pre_blessed = BLESSING_NONE,\
+		silver_type = SILVER_PSYDONIAN,\
+		added_force = 0,\
+		added_blade_int = 50,\
+		added_int = 50,\
+		added_def = 2,\
+	)
+
+/obj/item/rogueweapon/eaglebeak/corbin/relic
+	name = "Eschaton"
+	desc = "At the Throne's peak, there stood a contingent of Saint Malum's finest. \
+	Clad in blued plate, devoid of markings and knowing of their fate in advance. \
+	No finer men have since walked this land, for they had perished at its zenith. <br>\
+	<small><span class='bloody'>Rejoice, so says the Father. \
+	For with our fall, Judgement shall follow.</span></small>"
+	icon_state = "corbin"
+	possible_item_intents = list(/datum/intent/spear/thrust/eaglebeak/oneh)//You, however, get the pike proper.
+	gripped_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak,
+	/datum/intent/spear/thrust/eaglebeak, /datum/intent/mace/warhammer/pick/ranged)//Thrust is for THIS one. Not the other.
+
+/obj/item/rogueweapon/eaglebeak/corbin/relic/ComponentInitialize()
+	AddComponent(\
+		/datum/component/silverbless,\
+		pre_blessed = BLESSING_PSYDONIAN,\
+		silver_type = SILVER_PSYDONIAN,\
+		added_force = 0,\
+		added_blade_int = 100,\
+		added_int = 100,\
+		added_def = 2,\
+	)
