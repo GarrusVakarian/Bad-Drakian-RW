@@ -176,7 +176,7 @@
 /// Percent chance per eligible cycle that the receiver gets a thought at Rough or higher.
 #define MASSIVE_PENIS_ROUGH_LINE_CHANCE 20
 /// Minimum time between thoughts for the same receiver.
-#define MASSIVE_PENIS_LINE_COOLDOWN (20 SECONDS)
+#define MASSIVE_PENIS_LINE_COOLDOWN (30 SECONDS)
 /// Extra cum bursts a massive pintle adds on orgasm.
 #define MASSIVE_PENIS_EXTRA_LOAD_BURSTS 1
 
