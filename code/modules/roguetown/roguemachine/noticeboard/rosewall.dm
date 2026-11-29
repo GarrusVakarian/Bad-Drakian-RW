@@ -18,7 +18,6 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 #define ROSEWALL_STATUS_HIRED "Hired"
 #define ROSEWALL_STATUS_DND "Do not Disturb"
 
-GLOBAL_LIST_EMPTY(rosewall_detection_opt_ins)
 GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 
 /client
@@ -469,16 +468,15 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 		return
 
 /client/proc/change_rosewall_detection()
-	if(!ckey)
+	if(!prefs)
 		return FALSE
-	if(GLOB.rosewall_detection_opt_ins[ckey])
-		GLOB.rosewall_detection_opt_ins -= ckey
-		to_chat(src, "Rosewall detection is now disabled.")
-		clear_rosewall_company_readings()
-	else
-		GLOB.rosewall_detection_opt_ins[ckey] = TRUE
+	prefs.rosewall_detection = !prefs.rosewall_detection
+	if(prefs.rosewall_detection)
 		GLOB.rosewall_company_consent_revision++
-		to_chat(src, "Rosewall detection is now enabled.")
+	else
+		clear_rosewall_company_readings()
+	prefs.save_preferences()
+	to_chat(src, "Rosewall detection is now [prefs.rosewall_detection ? "enabled" : "disabled"].")
 	return TRUE
 
 /proc/clear_rosewall_company_readings()
@@ -516,7 +514,7 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 	var/eligible_count = 0
 	var/afk_timeout = CONFIG_GET(number/inactivity_period)
 	for(var/mob/living/player as anything in GLOB.player_list)
-		if(!isliving(player) || player.stat == DEAD || !player.client || !GLOB.rosewall_detection_opt_ins[player.client.ckey] || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING)
+		if(!isliving(player) || player.stat == DEAD || !player.client?.prefs?.rosewall_detection || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING)
 			continue
 		var/turf/tile = get_turf(player)
 		if(!tile || !main_map.contains(tile) || player.client.is_afk(afk_timeout))

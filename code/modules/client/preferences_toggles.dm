@@ -156,7 +156,7 @@
 	)
 
 	var/list/gameplay_entries = list(
-		list("id" = "rosewall_detection", "label" = "Rosewall Detection", "enabled" = !!GLOB.rosewall_detection_opt_ins[owner.ckey], "desc" = "Let other players use the Rosewall's Find Company tab to get directions to you. You may also count toward a gathering. This resets at the start of each round."),
+		list("id" = "rosewall_detection", "label" = "Rosewall Detection", "enabled" = !!owner.prefs.rosewall_detection, "desc" = "Let other players use the Rosewall's Find Company tab to get directions to you. You may also count toward a gathering."),
 		list("id" = "autoconsume", "label" = "AutoConsume", "enabled" = !!owner.prefs.autoconsume, "desc" = "Repeat consume/feed interactions automatically."),
 		list("id" = "autowoodcut", "label" = "AutoWoodcut", "enabled" = !!owner.prefs.autowoodcut, "desc" = "Automatically continue chopping a tree after the first swing."),
 		list("id" = "autopicking", "label" = "AutoPicking", "enabled" = !!owner.prefs.autopicking, "desc" = "Automatically continue mining after clicking or bumping a rock wall with a pickaxe in hand."),

@@ -159,6 +159,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/gnoll_drain_type = GNOLL_DRAIN_ENERGY
 	/// If manticore tail flavor messages are on by default
 	var/manticore_tail_messages = FALSE
+	var/rosewall_detection = FALSE
 	var/hypnosis_content = FALSE
 	var/cumflation_content = FALSE
 	var/voting_popup = TRUE
@@ -684,6 +685,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"pits",
 		"pubes",
 		"quiet_chastity",
+		"rosewall_detection",
 		"sensitive_brands",
 		"sexable",
 		"shake",
