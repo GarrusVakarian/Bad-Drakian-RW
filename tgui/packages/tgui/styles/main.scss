@@ -29,10 +29,13 @@
 // Interfaces
 @include meta.load-css('./interfaces/AlertModal.scss');
 @include meta.load-css('./interfaces/Changelog.scss');
+@include meta.load-css('./interfaces/CharacterGallery.scss');
 @include meta.load-css('./interfaces/ContestResponse.scss');
 @include meta.load-css('./interfaces/ContractLedger.scss');
 @include meta.load-css('./interfaces/CrewManifest.scss');
 @include meta.load-css('./interfaces/Emojipedia.scss');
+@include meta.load-css('./interfaces/ExamineGallery.scss');
+@include meta.load-css('./interfaces/ExamineGalleryArt.scss');
 @include meta.load-css('./interfaces/ExperimentConfigure.scss');
 @include meta.load-css('./interfaces/Fabricator.scss');
 @include meta.load-css('./interfaces/HellishRunes.scss');
