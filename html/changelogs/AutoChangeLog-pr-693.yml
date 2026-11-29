@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - balance: "Removed banked map votes. After two consecutive wins, a map that leads again gives way to the eligible runner-up if it has at least half as many votes as the leader."
