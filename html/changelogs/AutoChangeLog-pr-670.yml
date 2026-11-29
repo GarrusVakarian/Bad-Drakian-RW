@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - map: "Updates Lowtown inns, bathrooms and the Warden routes on Neuhill and Smollhill, and expands the Neuhill keep and Smollhill manor passages."
+  - rscadd: "Some roles can use Recall Passphrases to learn how to open hidden walls."
