@@ -1391,6 +1391,7 @@
   - map: Changed a singular rooftop to twig platforms for a roleplaying meme I wanna
       do.
   - code_imp: Fixed Smollhill and Neuhill so they can open in DreamMaker again.
+  - balance: 'Single-projectile firearms damage: 80 -> 120'
   JackSage:
   - qol: Allowed abyssor LEs to use all of their miracles
   ProbablyCarl:
