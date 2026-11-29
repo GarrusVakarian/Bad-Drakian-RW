@@ -81,7 +81,8 @@
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/watch_living_mark(mob/living/target)
 	RegisterSignal(target, COMSIG_MIND_TRANSFER, PROC_REF(on_living_mark_transferred))
-	RegisterSignal(target, list(COMSIG_LIVING_DEATH, COMSIG_QDELETING), PROC_REF(on_living_mark_died))
+	RegisterSignal(target, COMSIG_LIVING_DEATH, PROC_REF(on_living_mark_died))
+	RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_living_mark_deleted))
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_transferred(mob/living/previous_body, mob/new_body)
 	SIGNAL_HANDLER
@@ -104,6 +105,18 @@
 		living_mark_component.move_mark_to(new_target)
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_died(mob/living/target)
+	SIGNAL_HANDLER
+	if(QDELETED(tracking_spell) || tracking_spell.mark_lost)
+		return
+	// Temporary forms can return the mind to a living body after the death signal.
+	addtimer(CALLBACK(src, PROC_REF(resolve_living_mark_death), tracking_spell, tracking_spell.body_revision), 0)
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/resolve_living_mark_death(obj/effect/proc_holder/spell/invoked/track_mark/previous_spell, started_revision)
+	if(QDELETED(previous_spell) || tracking_spell != previous_spell || previous_spell.body_revision != started_revision)
+		return
+	lose_mark(living_mark_identity)
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_deleted(mob/living/target)
 	SIGNAL_HANDLER
 	lose_mark(living_mark_identity)
 
