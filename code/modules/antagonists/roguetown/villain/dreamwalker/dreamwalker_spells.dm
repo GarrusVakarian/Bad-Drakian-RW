@@ -35,6 +35,8 @@
 	var/mob/living/marked_target = null
 	var/obj/effect/proc_holder/spell/invoked/track_mark/tracking_spell = null
 	var/living_mark_identity
+	var/datum/mind/living_mark_mind
+	var/datum/component/dreamwalker_mark/living_mark_component
 	var/list/failed_corpse_marks
 
 /obj/effect/proc_holder/spell/invoked/mark_target/Destroy()
@@ -66,14 +68,40 @@
 	if(!mark_component)
 		mark_component = user.AddComponent(/datum/component/dreamwalker_mark)
 	if(tracking_spell.revival_mark)
-		mark_component.set_marked_target(null)
 		RegisterSignal(target, COMSIG_LIVING_BECAME_ALIVE, PROC_REF(on_corpse_mark_revived))
 	else
 		living_mark_identity = mark_identity(target)
-		mark_component.set_marked_target(target)
-		RegisterSignal(target, COMSIG_LIVING_DEATH, PROC_REF(on_living_mark_died))
+		living_mark_mind = target.mind
+		if(istype(mark_component))
+			living_mark_component = mark_component
+			mark_component.set_marked_target(target)
+		watch_living_mark(target)
 	to_chat(user, span_notice("You mark [target.real_name] for pursuit."))
 	return TRUE
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/watch_living_mark(mob/living/target)
+	RegisterSignal(target, COMSIG_MIND_TRANSFER, PROC_REF(on_living_mark_transferred))
+	RegisterSignal(target, list(COMSIG_LIVING_DEATH, COMSIG_QDELETING), PROC_REF(on_living_mark_died))
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_transferred(mob/living/previous_body, mob/new_body)
+	SIGNAL_HANDLER
+	if(previous_body != marked_target || QDELETED(tracking_spell) || tracking_spell.mark_lost || new_body == previous_body)
+		return
+	if(!isliving(new_body) || QDELETED(new_body) || !living_mark_mind || new_body.mind != living_mark_mind)
+		lose_mark(living_mark_identity)
+		return
+	var/mob/living/new_target = new_body
+	if(new_target.stat == DEAD)
+		lose_mark(living_mark_identity)
+		return
+
+	UnregisterSignal(previous_body, list(COMSIG_MIND_TRANSFER, COMSIG_LIVING_DEATH, COMSIG_QDELETING))
+	marked_target = new_target
+	tracking_spell.marked_target = new_target
+	tracking_spell.body_revision++
+	watch_living_mark(new_target)
+	if(!QDELETED(living_mark_component) && living_mark_component.marked_target == previous_body)
+		living_mark_component.move_mark_to(new_target)
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_died(mob/living/target)
 	SIGNAL_HANDLER
@@ -155,8 +183,12 @@
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/remove_mark(datum/mind/caster)
 	if(marked_target)
-		UnregisterSignal(marked_target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH))
+		UnregisterSignal(marked_target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH, COMSIG_MIND_TRANSFER, COMSIG_QDELETING))
 		marked_target = null
+	if(!QDELETED(living_mark_component))
+		living_mark_component.set_marked_target(null)
+	living_mark_component = null
+	living_mark_mind = null
 	living_mark_identity = null
 	if(!QDELETED(tracking_spell))
 		caster?.spell_list -= tracking_spell
@@ -171,6 +203,7 @@
 	var/revival_mark = FALSE
 	var/performing_revival = FALSE
 	var/mark_lost = FALSE
+	var/body_revision = 0
 	releasedrain = 75
 	chargedrain = 1
 	chargetime = 0
@@ -239,17 +272,16 @@
 			return
 		to_chat(user, span_notice("The target is vulnerable. You begin to pull metal from their mind..."))
 
-	var/completed = do_after(user, 10 SECONDS, target = mark)
+	var/started_revision = body_revision
+	var/datum/mind/casting_mind = user.mind
+	var/completed = do_after(user, 10 SECONDS, target = mark, extra_checks = CALLBACK(src, PROC_REF(can_continue_channel), user, mark, started_revision, casting_mind))
 	if(QDELETED(src) || QDELETED(user) || mark_lost)
 		return
 	if(revival_mark && (QDELETED(mark) || mark.mob_biotypes & MOB_UNDEAD))
 		parent_spell?.lose_mark()
 		return
-	if(!completed)
+	if(!completed || !can_continue_channel(user, mark, started_revision, casting_mind))
 		to_chat(user, span_warning("You were interrupted."))
-		return
-	if(marked_target != mark || QDELETED(mark))
-		to_chat(user, span_warning("The mark has faded!"))
 		return
 	if(revival_mark)
 		if(mark.stat != DEAD)
@@ -280,6 +312,9 @@
 		parent_spell.remove_mark(user.mind)
 	else
 		user.mind.RemoveSpell(src)
+
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/can_continue_channel(mob/user, mob/living/target, started_revision, datum/mind/casting_mind)
+	return !mark_lost && !QDELETED(user) && user.mind == casting_mind && !QDELETED(target) && marked_target == target && body_revision == started_revision && user.Adjacent(target)
 
 /obj/effect/proc_holder/spell/invoked/jaunt
 	name = "Dream Jaunt"
@@ -387,8 +422,13 @@
 		return
 
 	to_chat(target, span_userdanger("YOU CAN FEEL THE DREAMWALKER BEGIN TO SUMMON YOU BY FORCE."))
-	if(!do_after(user, 20 SECONDS, FALSE, user))
-		to_chat(user, span_warning("You must stand still to summon your target!"))
+	var/started_revision = mark_component.body_revision
+	var/datum/mind/casting_mind = user.mind
+	var/completed = do_after(user, 20 SECONDS, FALSE, user, extra_checks = CALLBACK(mark_component, TYPE_PROC_REF(/datum/component/dreamwalker_mark, can_continue_summon), target, started_revision))
+	if(QDELETED(src) || QDELETED(user) || QDELETED(mark_component))
+		return FALSE
+	if(!completed || user.mind != casting_mind || !mark_component.can_continue_summon(target, started_revision))
+		to_chat(user, span_warning("The summoning was interrupted."))
 		// Counts as a finished spellcast to make it impossible to spam your target with messages...
 		return TRUE
 
@@ -408,8 +448,7 @@
 		to_chat(user, span_warning("You summon [target] to your location!"))
 		to_chat(target, span_userdanger("You're violently pulled through the dream realm to [user]'s location!"))
 		// Reset mark after teleport.
-		target.remove_status_effect(/datum/status_effect/dream_mark)
-		mark_component.marked_target = null
+		mark_component.set_marked_target(null, keep_summon_spell = TRUE)
 		return TRUE
 
 	qdel(portal)
