@@ -109,7 +109,7 @@
 	name = "Orgasm Denier"
 	point_cost = 0
 	desc = "I know just when to hold back, leaving my partner wanting more."
-	custom_text = "Adds an Orgasm Denial toggle to your ERP panel, off by default. During paired panel actions, it can prevent your partner's climax and reset their arousal to 30, if they have Enable Edging Content turned on. Denial adds 6 stress for 5 minutes without stacking; a successful climax clears it."
+	custom_text = "Adds an Orgasm Denial toggle to your ERP panel, off by default. While it’s on, you can stop your partner from climaxing during paired panel actions and bring their arousal back to 30, as long as they’ve enabled Edging Content."
 	added_traits = list(TRAIT_ORGASM_DENIER)
 
 /datum/quirk/heightened_sensitivity
@@ -228,7 +228,7 @@
 /datum/quirk/resilientlover
 	name = "Resilient Lover"
 	desc = "My body is resilient during intimacy."
-	custom_text = "Take one third of oxygen and brute damage from ERP panel mechanics and prevent pelvis and jaw fractures from those actions. Automatic pain complaints are suppressed; critical pain sounds become softer groans while preserving sadomasochistic vices satisfaction."
+	custom_text = "You take only a third of the usual oxygen and brute damage from ERP panel actions, and those actions can’t break your pelvis or jaw. Your character stays quiet through ordinary pain and groans softly in critical pain."
 	point_cost = 0
 	added_traits = list(TRAIT_RESILIENT_LOVER)
 
