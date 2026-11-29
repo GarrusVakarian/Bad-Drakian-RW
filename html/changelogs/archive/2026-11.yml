@@ -1384,6 +1384,8 @@
 2026-11-29:
   GarrusVakarian:
   - code_imp: DreamMaker compilation is fixed now. For realsies.
+  - rscadd: Ancient Champion now retains the testicles, breasts, vagina and penis
+      set in the features menu. None of this renders, but it is usable in sexcon.
   JackSage:
   - qol: Allowed abyssor LEs to use all of their miracles
   _Rarity:
@@ -1433,3 +1435,9 @@
   - rscadd: Added the Serfstone to the Tools loadout category for 2 points.
   - qol: The Villains menu highlights roles you need more PQ to join and shows how
       much PQ they require.
+  - bugfix: Ranged right-click emotes and food beckons no longer reveal invisible
+      or fully transparent targets.
+  - bugfix: The Cursed Collar's Arousal toggle now shows a random flavor line once
+      when activated.
+  - bugfix: Fixed exposed breasts drawing behind Corpulent bellies and arm gear.
+  - bugfix: Fixed arm markings drawing over clothing.

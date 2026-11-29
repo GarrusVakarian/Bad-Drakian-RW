@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Ranged right-click emotes and food beckons no longer reveal invisible or fully transparent targets."
