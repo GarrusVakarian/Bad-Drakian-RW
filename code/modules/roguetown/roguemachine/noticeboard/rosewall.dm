@@ -18,8 +18,12 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 #define ROSEWALL_STATUS_HIRED "Hired"
 #define ROSEWALL_STATUS_DND "Do not Disturb"
 
+GLOBAL_LIST_EMPTY(rosewall_detection_opt_ins)
+GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
+
 /client
 	var/rosewall_next_company_query = 0
+	var/rosewall_company_reading_revision = -1
 	var/turf/rosewall_company_origin
 	var/list/rosewall_company_reading
 
@@ -464,16 +468,38 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 		responder.log_talk("offer response: [response_type]", LOG_SAY, tag="rosewall offer response (to [key_name(sender)])")
 		return
 
+/client/proc/change_rosewall_detection()
+	if(!ckey)
+		return FALSE
+	if(GLOB.rosewall_detection_opt_ins[ckey])
+		GLOB.rosewall_detection_opt_ins -= ckey
+		to_chat(src, "Rosewall detection is now disabled.")
+		clear_rosewall_company_readings()
+	else
+		GLOB.rosewall_detection_opt_ins[ckey] = TRUE
+		GLOB.rosewall_company_consent_revision++
+		to_chat(src, "Rosewall detection is now enabled.")
+	return TRUE
+
+/proc/clear_rosewall_company_readings()
+	GLOB.rosewall_company_consent_revision++
+	var/list/update = list("company" = list("unavailable" = "Reopen this tab for a fresh reading."))
+	for(var/obj/structure/roguemachine/rosewall/board as anything in SSroguemachine.rosewalls)
+		for(var/datum/tgui/ui as anything in board.open_uis)
+			if(ui.user?.client?.rosewall_company_reading)
+				ui.send_update(update, force = TRUE)
+
 /obj/structure/roguemachine/rosewall/proc/get_company_reading(mob/living/viewer)
 	var/client/reader = viewer.client
 	var/turf/origin = get_turf(viewer)
 	if(world.time < reader.rosewall_next_company_query)
-		if(origin == reader.rosewall_company_origin && reader.rosewall_company_reading)
+		if(origin == reader.rosewall_company_origin && reader.rosewall_company_reading_revision == GLOB.rosewall_company_consent_revision && reader.rosewall_company_reading)
 			return reader.rosewall_company_reading
 		return list("unavailable" = "The Rosewall is still listening. Reopen this tab in a moment.")
 
 	reader.rosewall_next_company_query = world.time + 2 SECONDS
 	reader.rosewall_company_origin = origin
+	reader.rosewall_company_reading_revision = GLOB.rosewall_company_consent_revision
 	reader.rosewall_company_reading = find_company(viewer)
 	return reader.rosewall_company_reading
 
@@ -490,7 +516,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	var/eligible_count = 0
 	var/afk_timeout = CONFIG_GET(number/inactivity_period)
 	for(var/mob/living/player as anything in GLOB.player_list)
-		if(!isliving(player) || player.stat == DEAD || !player.client || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING)
+		if(!isliving(player) || player.stat == DEAD || !player.client || !GLOB.rosewall_detection_opt_ins[player.client.ckey] || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING)
 			continue
 		var/turf/tile = get_turf(player)
 		if(!tile || !main_map.contains(tile) || player.client.is_afk(afk_timeout))

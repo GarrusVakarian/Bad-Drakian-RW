@@ -730,7 +730,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
-	revision = 3
+	revision = 4
 	label = "Content Toggles"
 	explanation = "New consent toggles are available. Open Content Toggles to review your content preferences."
 	location = "in the character sheet's upper-right corner, below Keybinds"
