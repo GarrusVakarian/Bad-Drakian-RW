@@ -1,4 +1,29 @@
 
+/// Names of absent organs expected by this patient's species and customized anatomy.
+/mob/living/carbon/human/proc/get_missing_organs()
+	var/list/missing_organs = list()
+	var/datum/species/species = dna?.species
+	if(!species)
+		return missing_organs
+	var/list/expected_organs = species.organs.Copy()
+	for(var/slot in dna.organ_dna)
+		var/datum/organ_dna/organ_dna = dna.organ_dna[slot]
+		expected_organs[slot] = organ_dna.can_create_organ() ? organ_dna.organ_type : null
+	// A detached Dullahan head stores its organs directly.
+	var/list/detached_head_slots
+	var/datum/species/dullahan/dullahan = species
+	if(istype(dullahan) && dullahan.headless && !QDELETED(dullahan.my_head))
+		for(var/obj/item/organ/organ in dullahan.my_head.contents)
+			LAZYSET(detached_head_slots, organ.slot, TRUE)
+	for(var/slot in expected_organs)
+		if(getorganslot(slot) || detached_head_slots?[slot] || !species.is_organ_slot_allowed(src, slot))
+			continue
+		var/obj/item/organ/organ_type = expected_organs[slot]
+		if(!organ_type)
+			continue
+		missing_organs += initial(organ_type.name)
+	return missing_organs
+
 /mob/living/carbon/human/proc/change_name(new_name)
 	real_name = new_name
 
@@ -44,13 +69,16 @@
 		return face_name
 	if(id_name)
 		return id_name
-	var/list/d_list = get_mob_descriptors()
-	var/trait_desc = "[capitalize(build_coalesce_description_nofluff(d_list, src, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%"))]"
-	var/stature_desc = "[capitalize(build_coalesce_description_nofluff(d_list, src, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%"))]"
-	var/descriptor_name = "[trait_desc] [stature_desc]"
-	if(descriptor_name != " ")
-		return descriptor_name
-	return "Unknown"
+	return get_anonymous_descriptor_name(get_mob_descriptors()) || "Unknown"
+
+/mob/living/carbon/human/proc/get_anonymous_descriptor_name(list/descriptors)
+	// The coalescer consumes descriptors, but the preview still needs its full list.
+	var/list/remaining_descriptors = descriptors.Copy()
+	var/trait_desc = capitalize(trim(build_coalesce_description_nofluff(remaining_descriptors, src, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%")))
+	var/stature_desc = capitalize(trim(build_coalesce_description_nofluff(remaining_descriptors, src, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%")))
+	if(trait_desc && stature_desc)
+		return "[trait_desc] [stature_desc]"
+	return trait_desc || stature_desc
 
 /mob/living/carbon/human/proc/has_active_ownership_mark()
 	for(var/obj/item/bodypart/bodypart as anything in bodyparts)

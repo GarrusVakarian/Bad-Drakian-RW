@@ -1121,26 +1121,34 @@
       on examine at four or more implanted eggs.
   - bugfix: Sanctified trees drop ritual rewards in front of their faces so players
       can see them.
-  - qol: Examining a handcart shows its installed upgrade.
-  - bugfix: "The EA Hasir-ian merchant\u2019s handcart now appears at their caravan\
-      \ spawn."
-  - rscadd: Steel, iron, and Oathmarked Lucernes gain Backstep.
-  - qol: Peddlers and peddler carts support bulk buying, stocking, and unloading in
-      a new shop window.
-  - bugfix: Broken peddler carts drop stored Mammon and sales proceeds.
-  - bugfix: Quenched items no longer disappear due to out-of-range quality.
-  - bugfix: Dwarvish Knowledge works for needle and hammer repairs.
-  - bugfix: Kabuto and Jingasa both appear in smithing recipes.
-  - bugfix: Incapacitated NPC deadites cannot bite, and net stat penalties end when
-      the net comes off.
-  - bugfix: Fencing shirts and jackets render correctly on feminine bodies. Footwear
-      can be snipped, and boot salvage returns any stowed tools.
-  - rscadd: Arachnids can select Crocs Cavalier, Crocs Assassin, and the Drow Adventurer
-      subclass.
-  - bugfix: Retainers can switch to the garrison SCOM line.
-  - bugfix: The Adjudicator Executioner keeps their starting shield.
-  - rscadd: Short elf ears are available, and Half-Elves can choose no ears.
-  - rscadd: The Spellsinger Robe and bronze wedding band are available in loadouts.
+  - qol: (ronfino) Examining a handcart shows its installed upgrade.
+  - bugfix: "(ronfino) The EA Hasir-ian merchant\u2019s handcart now appears at their\
+      \ caravan spawn."
+  - rscadd: (SirSwagmeyer) Steel, iron, and Oathmarked Lucernes gain Backstep.
+  - qol: (IronDragoon) Peddlers and peddler carts support bulk buying, stocking, and
+      unloading in a new shop window.
+  - bugfix: (IronDragoon) Broken peddler carts drop stored Mammon and sales proceeds.
+  - balance: (Xander3359, Nid4259) Craft bandages at Novice Medicine. Soilsons start
+      with Apprentice Cooking and can brew.
+  - bugfix: (Arturlang) Quenched items no longer disappear due to out-of-range quality.
+  - bugfix: (petwir1) Dwarvish Knowledge works for needle and hammer repairs.
+  - bugfix: (MrShibaa) Kabuto and Jingasa both appear in smithing recipes.
+  - bugfix: (ariaworld, CentralSmith) Incapacitated NPC deadites cannot bite, and
+      net stat penalties end when the net comes off.
+  - balance: (Xander3359) Padded fencing shirts are fireproof.
+  - bugfix: (eirenxiv, ronfino) Fencing shirts and jackets render correctly on feminine
+      bodies. Footwear can be snipped, and boot salvage returns any stowed tools.
+  - rscadd: (Kaolin1234, zVineatic) Arachnids can select Crocs Cavalier, Crocs Assassin,
+      and the Drow Adventurer subclass.
+  - bugfix: (CentralSmith) Retainers can switch to the garrison SCOM line.
+  - bugfix: (CentralSmith) The Adjudicator Executioner keeps their starting shield.
+  - balance: "(ronfino) Grenzel Foreigner crossbowmen start with the crossbow on their\
+      \ back. Grenzel mercenaries get steel gorgets, and the Armbrustsch\xFCtze starts\
+      \ with Expert Axes."
+  - rscadd: (coffeecoffeecoffee) Short elf ears are available, and Half-Elves can
+      choose no ears.
+  - rscadd: (vitoras228322-ai, Xander3359) The Spellsinger Robe and bronze wedding
+      band are available in loadouts.
   - bugfix: The Fit Clothing tooltip explains how to target the item, and the casting
       message shows the duration when using an Essence of Wilderness.
   - balance: "Defiled Keyholder and Volf In Sheep\u2019s Clothing require an Ascendant\
@@ -1151,6 +1159,16 @@
       anonymous bounty targets in its Outlaws tab.
   - bugfix: Hunted Man bounties list the correct reward, crime, and issuer.
 2026-11-27:
+  SMoto95:
+  - rscadd: Added recipes to turn regular sapling into rarer versions, requires expert
+      druidic trickery.
+  - rscadd: Timber's Tithe rite now have a chance to drop either ash, wild or wood
+      essence.
+  - balance: Trees take slightly less time to grow from 15 total mins to 10, grass
+      tiles skill level requirements drop from master to expert so druids can still
+      craft them at under 25% chance without having to grind the skill level.
+  - balance: Changes the requirements for Dendorite's Wild Revival to be something
+      they can handle more than forcing them to plant a bunch of herbs.
   _Rarity:
   - qol: Added a per-character Auto Egg Laying toggle to character creation.
   - bugfix: Aghosting no longer spends your body's dream check while you're away.
@@ -1158,3 +1176,274 @@
   - qol: Prosthetics you twist off yourself stay in your grabbing hand.
   - rscadd: Use WEAK intent to gently twist off another player's prosthetic. Make
       me your nugget.
+  mypingishuge:
+  - code_imp: The automatic changelog accepts tweak as an alias for balance.
+  - rscadd: Choose Classic or Small artwork for laid eggs and tint either style with
+      Egg color.
+  - bugfix: Apply the IC Climax Egg Count to implantation.
+  - balance: Open Werewolf slots can be claimed through the Villains menu regardless
+      of the roundstart Werewolf toggle.
+  - balance: Dreamwalker events that pick nobody and unfilled roundstart Assassin
+      spots can open latejoin slots in Villains.
+  - qol: The Villains menu links to forming villain migrant waves.
+  - balance: Lowered the Dreamwalker, roundstart Werewolf, Gnolls Migration, and the
+      storyteller's major, villain, and objective population minimums to 15.
+  - balance: Werewolf, Dreamwalker, Assassin, and Dragon now require 15 Player Quality
+      across their entry paths.
+  - rscadd: Added Monster Maw as a Face Detail with three customizable colors.
+  - bugfix: Mirrors can apply a Face Detail to a head without any existing details.
+  - bugfix: Hovering near the edge of the game view no longer makes it flicker between
+      sizes.
+  - rscadd: (CadenzaHyposelenia, Ketrai, Slav-ie) Added ear- and horn-slot headwings,
+      two Fennec ear options, two Raccoon tails, and Reckless Alt hair.
+  - rscadd: (Randumb-Phantomb, Ketrai) Added more Race Titles for Wild-Kin and Critterkin,
+      including Raccoon titles where available.
+  - rscadd: (Kaolin1234) Dark Elves can choose the Weaver spider body. Its updated
+      sprites keep bare hands visible.
+  - rscadd: (Kroto-Ker) Added Corpulent and the Plump belly option. Hunger lowers
+      Speed by 2 and halves stamina recovery. Twelve bites sate the vice, with good
+      food counting double. Winded characters with the vice can audibly pant, and
+      Pant is available in the Noises menu.
+  - bugfix: (Xander3359) Bad Eyesight puts starting spectacles in the stash so equipped
+      facewear stays in place.
+  - qol: (Xander3359) Borrowed Redolent scents can coexist and expire separately.
+      Fresh exposure renews that scent. Washing clears borrowed scents and keeps your
+      personal scent.
+  - balance: (AlucardHellsingChapel, SirSwagmeyer) Adventurer Duelists gain +2 Speed
+      instead of +1. Hedge Knight Speed is capped at 11.
+  - balance: (SirSwagmeyer) Nightmasters and Bath Attendants cannot take the four
+      crafting apprentice virtues.
+  - balance: (ceeetchell) Black Oak Pariahs start with hardened leather pants and
+      bracers. Elven boots and gloves now have leather armor protection, hardened
+      leather durability, and sewing repairs.
+  - bugfix: (Gug1234) Unarmed Lunacy Embracers start with monk bracers they can wear.
+  - balance: (Ripperserk) Vicious leggings count as medium armor.
+  - rscadd: (acssination, ariaworld) Rapiers gain the dagger punch. Training dummies
+      teach Unarmed up to Apprentice.
+  - bugfix: (CentralSmith) Dipped daggers deliver poison on eligible damaging blade
+      strikes. Misses, defended hits, fully blocked hits, and punches leave the coating
+      unused.
+  - bugfix: (CentralSmith) Silver melee hits can sunder silver-weak creatures, including
+      NPCs, when the hit deals damage. Quietus stays on the weapon when the target
+      has no reagent holder.
+  - balance: "(ariaworld) Player deadites rise with 16\u201318 Strength and keep breath\
+      \ immunity. Leaving the deadite form removes its Strength modifier."
+  - rscadd: (ophaq) Spellsingers can conjure an instrument. Conjuring another replaces
+      the current one.
+  - balance: (AlucardHellsingChapel) Shadowstep can be cast without a Naledi mask.
+  - balance: (Xander3359, SirSwagmeyer) Sylphs fire weaker frostbolts in volleys with
+      a six-second cooldown. Kneestingers created by Sylphs and Pioneer traps grow
+      in and fade away.
+  - balance: (SirSwagmeyer) Poison Gas drains stamina and removes medicine instead
+      of dealing toxin damage.
+  - bugfix: (Arturlang) Lickers drop their extra silver weakness. Vampire conversion
+      respects immunity, clan action icons load correctly, and rejected gifts stay
+      with the giver.
+  - bugfix: (Arturlang, wikimody) Lifting a curse restores the penalty that curse
+      actually applied and leaves other sources of the same trait intact. Divine curses
+      on Lux Abominations expire after 30 minutes.
+  - admin: (Arturlang) Admins can choose which divine curse to apply or lift.
+  - rscadd: "(vii-the-chariot) Ravox\u2019s Vow grants Willpower and gradually heals\
+      \ wounds."
+  - qol: (wikimody) Lux can revive excommunicated patients who meet its other requirements.
+  - bugfix: (CentralSmith) Only an accepted prayer starts the one-minute cooldown,
+      and early attempts show the remaining time. Martyrs get a recovery alert and
+      separate healing for their own and received prayers. Inhumen prayers do not
+      grant received-prayer healing.
+  - qol: "(Kaolin1234) Diagnose and Secular Diagnosis report missing organs and account\
+      \ for organs in a Dullahan\u2019s detached head."
+  - bugfix: (Kaolin1234) Resting or warming up by a fire leaves surgical incisions
+      open.
+  - balance: (wikimody) Cauteries can heat themselves with stored fuel. Fibers, thorns,
+      sticks, and coal dust replenish it. Cauteries stay hot longer and fire dust
+      extends the heat further.
+  - balance: (wikimody) Skilled cauterization burns less and a fumble can cause severe
+      burns. Master or better Medicine lets you cauterize through clothing while the
+      patient is out of combat mode.
+  - qol: "(remuluson2, Kaolin1234) Sneak-click a bedroll to hide underneath without\
+      \ folding it. Scrappers and rag-pickers empty at the keyholder\u2019s feet."
+  - bugfix: (ronfino) Use Sneak to smelt tongs. Ancient tongs replace the duplicate
+      decrepit version in smithing, loadouts, and Wretchfort.
+  - qol: (ronfino) Empty pouches use their empty sprite.
+  - balance: "(annikaRU) Golem Skill Exhibitors and gas belcher shells require bronze\
+      \ cogs. The cannon\u2019s extra materials are two steel bars, two bronze cogs,\
+      \ and two small logs. Cooling tables and autogrinders salvage bronze cogs."
+  - sound: (trueroguan) Ambient and combat music stream, and combat music plays forward
+      during Druqks.
+  - code_imp: (Kroto-Ker) Reuses cached sprites when drawing organ overlays.
+  - admin: (ronfino, IronDragoon) Renamed the GameMaster tab and simplified admin
+      verb labels. The Letter Panel archives letters and parcels, lists spawned parcel
+      contents, and routes named mail to the selected player when character names
+      match.
+  - image: (AlucardHellsingChapel) Restored Baothan light plate art.
+  - qol: "(UntoldTactics, SirSwagmeyer) Updated Baotha and Psydon lore, the Ferentian\
+      \ Calendar, and Fleshcraft\u2019s in-world roleplay guidance."
+  - rscadd: Werewolves can rise as deadites in their original body. The werewolf curse
+      stays dormant until they are cured and alive again.
+  - bugfix: Dying in wolf form returns you to your original body. Revival before the
+      deadite rise cancels it.
+  - bugfix: Raise Deadite no longer heals werewolves it cannot raise.
+2026-11-28:
+  _Rarity:
+  - admin: Added a private admin log for Defiled Keyholder entries to the Wretch Grotto
+  - rscadd: Werewolves can now use Thrash with their claws to knock enemies back and
+      slow them.
+  - bugfix: Tackled targets now appear prone immediately for the grabber instead of
+      requiring them to move
+  - config: Removed (Ratwood) Dun World from the map ballot. AP Dun World and Neuhill
+      no longer have a minimum pop requirement for vote. Complain to the maintainers
+      if you hate this free-dom.
+  mypingishuge:
+  - rscadd: (Gug1234) Added adjustable cloth, leather and mail masks, aventails, steel
+      barbutes and plumes, gilded armor, and plate-and-maille crafting.
+  - rscadd: (Gug1234, IronDragoon) Expanded Silverface armor stock and helmet choices
+      for knights and Black Oaks. Wardens and matching retainers can use the Rous-skull
+      helm.
+  - rscadd: (Guidesu) Added clothing from Azure Peak and Twilight Axis, including
+      new shoes, hats, masks, cloaks and shirts.
+  - bugfix: (Guidesu, Randumb-Phantomb) Fixed hat storage and bracer and cloak layering.
+      The aventailed hounskull hides snouts, and cat ears and feminine curly hair
+      render consistently across facings.
+  - balance: (Gug1234) Silver critical hits build Sunder stacks instead of relying
+      on an immediate kill. Updated Inquisition relic balance, including Eucharist
+      and the relic flail.
+  - rscadd: (Hyenh, MrShibaa) Added the silver tanto, kodachi and ssangsudo, steel
+      and western Nodachis, and a role-issued Nodachi sheath.
+  - balance: (eirenxiv) Hangyaku-Kouken can choose Ssangsudo and Bow together and
+      use heavy Samsibsa brigandine.
+  - balance: (wikimody) Two Pioneer slots are available. Pioneers gain stronger crafting,
+      improved building supplies and a demolition pick intent on the Saperka. Pioneer
+      and Skirmisher trap behavior has changed.
+  - balance: (SirSwagmeyer, spacemanfromspacestation-prog) Adjusted Wretch and Bandit
+      subclasses, Ferentian melee mercenary choices, and Zizo's existing Profane miracle.
+  - rscdel: (SirSwagmeyer) Removed Marauder from Wretch selection.
+  - rscadd: (AlucardHellsingChapel) Added Vicious heavy armor, the Vicious Tomahawk
+      and Targe, and new Graggar armament options.
+  - rscadd: (AlucardHellsingChapel) Added Roar of the Gorebound Star, Berserk Body
+      and Avatar of Rage. Updated Bloodrush and Break the Ranks.
+  - rscdel: (AlucardHellsingChapel) Removed Motive from Graggarite Lux plate.
+  - rscadd: (wikimody) Keepers can research and craft organs and limbs through the
+      Heartbeast.
+  - rscadd: (wikimody, MrShibaa) DEFY lets Psydonites stand and act briefly when near
+      death. Court Chaplains can follow Psydon and receive the miracle.
+  - rscadd: (Arturlang) Vampires can enter torpor voluntarily or after lethal injury.
+      Coffins and graves speed recovery. Staking or Embrace Necra can end it permanently.
+  - bugfix: (Arturlang) Living characters can resist out of graves. Silver fire blocks
+      vampire mending while it is actively burning.
+  - image: (IronDragoon) Updated antagonist HUD icons for vampires and added icons
+      for bandits, deadites, werewolves, skeletons and liches.
+  - bugfix: (wikimody) Cure Rot can cure a deadite without killing them. It is harder
+      to make.
+  - image: (DelineFortune) Updated the sprites on several church quest tokens.
+  - balance: (wikimody) Admonishment removes curses for Absolvers and transfers them
+      to Stigmata when they perform it. Psydonite conversion still clears apostasy
+      and excommunication.
+  - rscadd: (wikimody) Added Bestow for Absolvers and Stigmata to manage their own
+      Lux. Updated their equipment and Lux-extraction protections.
+  - bugfix: (wikimody) Absolution gives feedback to the person it heals when treating
+      an Inquisition member.
+  - rscadd: (Guidesu) Added Baker's Root and its cooking and brewing recipes.
+  - rscadd: (Guidesu) Added wooden campfire spits, leather tent walls and flaps, and
+      loadout bedrolls and small tent kits.
+  - qol: (Guidesu) Use tree stumps as work surfaces. Build tent pieces on open ground
+      or dismantle them with a stake from the side where they were built.
+  - balance: (Guidesu) Reduced the material cost of small tent, ger and yurt kits.
+  - bugfix: (Guidesu) Dismantling tent walls cleans up leftover flooring.
+  - rscadd: (Useroth) Wield a scythe and use Reap to harvest ripe plants in a three-by-two
+      area.
+  - rscadd: (CentralSmith) Sealed brewer's bottles have their own Navigator export
+      category with separate demand and saturation.
+  - map: (WitchLilly) Updated the keep, manor and nearby areas on the original Dun
+      World map.
+  - rscadd: (hugmeorelse) Edit character and gnoll galleries, frame chat headshots,
+      swap alternate image URLs, and resize or reorder gallery images.
+  - admin: (hugmeorelse, IronDragoon) Added original headshot viewing and framing
+      logs, as well as forensics, AFK management and preference refresh tools.
+  - rscadd: (Kaolin1234) Rotate with Pixel Shift using your hand-selection bindings.
+      Pose a grabbed character with your active hand empty, or use the optional rotation
+      reset.
+  - qol: (Kaolin1234) Player mounts can allow rider steering. Riders stay attached
+      on jumps and climbs, and the mount can release them with Dismount Rider.
+  - balance: (Kaolin1234) Riding a player mount neither uses nor grants Riding XP.
+      Knockdowns can dismount riders.
+  - qol: (IronDragoon) Send HERMES mail directly to Kingsfield. Admins get a notification
+      and can still read a saved copy after the original is gone.
+  - bugfix: (IronDragoon) HERMES deliveries preserve apostrophes in character names.
+  - sound: (hugmeorelse) Added positional point ambience, continuous river sound,
+      smoother fades, sound occlusion and revised distance falloff.
+  - sound: (hugmeorelse) Updated instruments, music boxes and other looping sounds.
+      Fixed sound settings carrying between listeners and several loop startup and
+      cleanup issues.
+  - bugfix: (hugmeorelse) Repaired windowed doors keep their transparency.
+  - qol: (hugmeorelse) Audio Settings separates Master, Instruments, Point Ambience,
+      admin sounds and streamed audio. Adjust Point Ambience independently.
+  - admin: (hugmeorelse) Added live audio diagnostics and point ambience controls.
+  - config: (hugmeorelse) Added documented sound and point ambience settings.
+  - server: (Arturlang) BYOND 516 is required to compile. CI now checks for missing
+      DME and test includes.
+2026-11-29:
+  GarrusVakarian:
+  - code_imp: DreamMaker compilation is fixed now. For realsies.
+  - rscadd: Ancient Champion now retains the testicles, breasts, vagina and penis
+      set in the features menu. None of this renders, but it is usable in sexcon.
+  JackSage:
+  - qol: Allowed abyssor LEs to use all of their miracles
+  _Rarity:
+  - bugfix: Restored saved and temporary flavor text when examining Dragons.
+  - balance: Removed banked map votes. After two consecutive wins, a map that leads
+      again gives way to the eligible runner-up if it has at least half as many votes
+      as the leader.
+  mypingishuge:
+  - balance: Direvolf Beast Form now has Expert Tracking, matching Volf.
+  - bugfix: Overhead chat no longer cuts escaped punctuation in half.
+  - bugfix: Arachnids can choose a Physical Descriptor. Anonymous names skip blank
+      descriptors in character setup and in-game.
+  - balance: Wake from the Dream now takes 30 seconds and can be interrupted by moving
+      or swapping hands. Forced waking is still instant.
+  - qol: Track Marked Target now names the marked character. Dreamwalker and Gnoll
+      tracking show horizontal distance and direction across floors.
+  - qol: Gnoll Track and Dreamwalker Track Marked Target now tell you when your quarry
+      is in another realm and name known destinations.
+  - balance: Empowered dream weapons now cost three Sylveric ingots. Put two at your
+      feet and use a third on one of them.
+  - rscadd: Passively hold someone's hand and right-click them to dance. Both dancers
+      must be out of combat mode.
+  - bugfix: Blink and Dreamstep only spend release stamina and go on cooldown when
+      the caster teleports.
+  - bugfix: Into The Void and the Glimmer Hare's Blink stay ready when the teleport
+      fails.
+  - qol: "Combat mode prevents item sprite nudges and treats tiny pickup drags onto\
+      \ the item\u2019s tile or rack as clicks."
+  - rscadd: (Slav-ie) Added the Librarian hairstyle.
+  - rscadd: (vii-the-chariot) Added eleven patron weapon choices for Templar Crusaders.
+  - bugfix: (CentralSmith) Remapped hold actions release when their key chord ends.
+  - balance: (ariaworld) Deadite bite infections normally start at three minutes,
+      and eligible corpses rise after about four minutes.
+  - balance: (Taliazure) Leper grants one quirk point and changes how the character
+      handles pain, movement, and injuries.
+  - qol: "(ronfino) Edit personal notes from IC \u2192 Notes."
+  - bugfix: Flavorless ingredients no longer cause blank taste messages or drown out
+      other flavors. This means zbane in food/drinks is now undetectable from taste.
+  - bugfix: The loadout zig box shows its own sprite in inventory and on the ground.
+  - spellcheck: Fixed punctuation in the pregnancy notification.
+  - rscadd: "(AlucardHellsingChapel) The Knave\u2019s Hoardmaster shop sells siege\
+      \ crossbows, heavy-bolt quivers, and heavy bolts."
+  - rscadd: "(eirenxiv) The Smithy\u2019s Silverface sells full chain coifs, and the\
+      \ Tailor\u2019s Silverface sells heavy leather boots."
+  - qol: You can take shoulder carry and piggyback passengers through secret passages
+      you can use.
+  - rscadd: Added the Serfstone to the Tools loadout category for 2 points.
+  - qol: The Villains menu highlights roles you need more PQ to join and shows how
+      much PQ they require.
+  - bugfix: Ranged right-click emotes and food beckons no longer reveal invisible
+      or fully transparent targets.
+  - bugfix: The Cursed Collar's Arousal toggle now shows a random flavor line once
+      when activated.
+  - bugfix: Fixed exposed breasts drawing behind Corpulent bellies and arm gear.
+  - bugfix: Fixed arm markings drawing over clothing.
+  - rscadd: Beast Form and Lesser Shapeshift now keep compatible quirks, including
+      custom scents and production settings.
+  - bugfix: Lesser Shapeshift now reverts through its own death handler, and both
+      beast transformations preserve the spells you had before shifting.
+  - bugfix: Gnoll Track follows prey through transformation, and the assassin hitlist
+      shows each marked character once under their original name.

@@ -31,17 +31,20 @@
 	if(stat == DEAD)
 		return
 
-	if(SScity_assembly?.is_alderman(src))
-		var/departing_name = real_name
-		var/departing_job = job
-		SScity_assembly.demote_alderman("Alderman has died")
-		SScity_assembly.notify_alderman_lost_ref(departing_name, departing_job, "died")
-
 	var/area/A = get_area(src)
 	dna?.species?.stop_wagging_tail(src)
 
 	if(dna?.species?.intercept_death(src, gibbed))
 		return
+
+	if(SEND_SIGNAL(src, COMSIG_LIVING_PRE_DEATH, gibbed) & COMPONENT_CANCEL_DEATH)
+		return
+
+	if(SScity_assembly?.is_alderman(src))
+		var/departing_name = real_name
+		var/departing_job = job
+		SScity_assembly.demote_alderman("Alderman has died")
+		SScity_assembly.notify_alderman_lost_ref(departing_name, departing_job, "died")
 
 	if(client)
 		SSdroning.kill_droning(client)
@@ -49,12 +52,6 @@
 		SSdroning.kill_rain(client)
 
 	if(mind)
-		if(!gibbed)
-			var/datum/antagonist/vampire/VD = mind.has_antag_datum(/datum/antagonist/vampire)
-			if(VD)
-				dust(just_ash=TRUE,drop_items=TRUE)
-				return
-
 		var/datum/antagonist/lich/L = mind.has_antag_datum(/datum/antagonist/lich)
 		if (L && !L.out_of_lives)
 			if(L.consume_phylactery())
@@ -91,7 +88,7 @@
 			ZOMBIFICATION BY DEATH BEGINS HERE
 		*/
 		if(!has_world_trait(/datum/world_trait/necra_requiem))
-			if(!zombie_check_can_convert()) //Gives the dead unit the zombie antag flag
+			if(!zombie_check_can_convert(from_death = TRUE)) //Gives the dead unit the zombie antag flag
 				to_chat(src, span_userdanger("..is this to be my end..?"))
 				to_chat(src, span_danger("The cold consumes the final flicker of warmth in your chest and begins to seep into your limbs..."))
 			else if(!(client?.prefs?.disabled_guidance & DISABLE_GUIDANCE_DEATH_RECOVERY))
@@ -196,6 +193,10 @@
 	. = ..()
 	if(!.)
 		return
+	if(mind?.has_antag_datum(/datum/antagonist/werewolf))
+		var/datum/antagonist/zombie/pending_rise = mind.has_antag_datum(/datum/antagonist/zombie)
+		if(pending_rise && !pending_rise.has_turned && pending_rise.deadite_body_ref?.resolve() == src)
+			cancel_deadite_rise(src)
 	if(needs_binding && mind?.player_card)
 		visible_message(span_danger("[src]'s flesh ripples and reshapes as the soul within claims it for its own!"))
 		mind.player_card.apply_identity_to(src)

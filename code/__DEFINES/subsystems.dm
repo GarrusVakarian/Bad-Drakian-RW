@@ -164,6 +164,8 @@
 // rolls cultural stock / victualling lines against SSmerchant.supply_packs at Initialize().
 #define INIT_ORDER_MERCHANT_TRADE	-23
 #define INIT_ORDER_MINOR_MAPPING	-40
+/// Initializes after map and template placement so river fill sees the completed terrain
+#define INIT_ORDER_POINT_AMBIENCE	-45
 #define INIT_ORDER_PATH				-50
 #define INIT_ORDER_DISCORD			-60
 #define INIT_ORDER_PERSISTENCE		-95
@@ -250,6 +252,9 @@
 #define VOTE_COUNT_METHOD_SINGLE 1
 /// Approval voting. Any number of selections per person, and the selection with the most votes wins.
 #define VOTE_COUNT_METHOD_MULTI 2
+
+#define MAP_VOTE_COOLDOWN_WINS 2
+#define MAP_VOTE_COOLDOWN_PERCENT 50
 
 /// The choice with the most votes wins. Ties are broken by the first choice to reach that number of votes.
 #define VOTE_WINNER_METHOD_SIMPLE "Simple"

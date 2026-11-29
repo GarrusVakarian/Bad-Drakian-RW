@@ -46,7 +46,7 @@
 			H.verbs |= /mob/living/carbon/human/proc/gnoll_view_tracked_char
 
 
-/mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE)
+/mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE, keep_name = FALSE)
 	if(!client?.prefs?.gnoll_prefs)
 		return FALSE
 
@@ -112,7 +112,9 @@
 		roll_stats()
 	refresh_live_vocal_preferences()
 
-	fully_replace_character_name(real_name, prefs.ensure_gnoll_name())
+	if(!keep_name)
+		fully_replace_character_name(real_name, prefs.ensure_gnoll_name())
+		pref_base_name = real_name
 
 	if(prefs.gnoll_pronouns)
 		pronouns = prefs.gnoll_pronouns
@@ -135,6 +137,7 @@
 
 	// Copy gnoll flavortext to gnoll mob
 	headshot_link = prefs.headshot_link
+	COPY_GALLERY_PRESENTATION(src, prefs)
 	flavortext = prefs.flavortext
 	ooc_notes = prefs.ooc_notes
 	rumour = prefs.rumour
@@ -265,13 +268,9 @@
 	if(!gnoll_antag)
 		to_chat(src, span_warning(pick("What?", "Huh?", "How?")))
 		return
-	var/datum/weakref/tracked_target_ref = gnoll_antag.tracked_target_ref
-	if(!tracked_target_ref)
-		to_chat(src, span_warning("I can't remember anything. Did I forget to track my prey?"))
-		return
-	var/mob/living/carbon/human/tracked_target = tracked_target_ref.resolve()
+	var/mob/living/carbon/human/tracked_target = gnoll_antag.get_tracked_target()
 	if(!istype(tracked_target))
-		to_chat(src, span_warning("My prey is gone..."))
+		to_chat(src, span_warning("I can't remember any prey. Did I forget to track someone?"))
 		return
 
 	to_chat(src, span_warning("I recall my mark with blessed foreknowledge..."))
