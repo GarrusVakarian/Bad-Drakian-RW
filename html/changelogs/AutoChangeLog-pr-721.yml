@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Jesters, Harlequins, and Heartfeltian Jesters can type *flip to do a cosmetic flip in place."
