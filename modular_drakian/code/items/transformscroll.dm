@@ -41,3 +41,4 @@
 	name = "Transform Scroll"
 	path = /obj/item/transformscroll
 	sort_category = "Toys"
+	triumph_cost = 3
