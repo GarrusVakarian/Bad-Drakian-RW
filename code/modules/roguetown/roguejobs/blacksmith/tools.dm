@@ -195,8 +195,6 @@
 		. = ..() //normal hit
 
 /obj/item/rogueweapon/hammer/proc/hammerheal(mob/living/M, mob/user)
-	if(!M.can_inject(user, TRUE))
-		return
 	if(!ishuman(M))
 		return
 	if(!isliving(user))
@@ -207,7 +205,12 @@
 	var/zone = check_zone(user.zone_selected)
 	var/obj/item/bodypart/prosthetic = patient.get_bodypart(zone)
 	if(prosthetic?.is_repairable_prosthetic())
+		if(!get_location_accessible(patient, zone))
+			to_chat(user, span_warning("I need to uncover [prosthetic] to repair it."))
+			return
 		repair_attached_prosthetic(prosthetic, patient, user)
+		return
+	if(!M.can_inject(user, TRUE))
 		return
 	if(M.construct)
 		var/mob/living/carbon/human/H = M
@@ -266,7 +269,7 @@
 			return
 		if(QDELETED(src) || QDELETED(patient) || QDELETED(repairer) || QDELETED(limb) || limb.owner != patient || !limb.is_repairable_prosthetic() || !repairer.is_holding(src) || repairer.cmode)
 			return
-		if((repairer != patient && !repairer.Adjacent(patient)) || !patient.can_inject(repairer, TRUE, limb.body_zone) || !limb.needs_prosthetic_repair())
+		if((repairer != patient && !repairer.Adjacent(patient)) || !get_location_accessible(patient, limb.body_zone) || !limb.needs_prosthetic_repair())
 			return
 		var/previous_damage = limb.get_damage()
 		var/datum/wound/jammed/jam = limb.has_wound(/datum/wound/jammed)

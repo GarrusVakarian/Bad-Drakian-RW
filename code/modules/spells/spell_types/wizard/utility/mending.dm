@@ -29,7 +29,7 @@
 	if(ishuman(target))
 		var/mob/living/carbon/human/patient = target
 		var/obj/item/bodypart/limb = patient.get_bodypart(check_zone(user.zone_selected))
-		if(!limb?.is_repairable_prosthetic() || !patient.can_inject(user, TRUE, limb.body_zone))
+		if(!limb?.is_repairable_prosthetic() || !get_location_accessible(patient, limb.body_zone))
 			to_chat(user, span_warning("I need an accessible prosthetic to mend."))
 			revert_cast(user)
 			return FALSE
@@ -97,7 +97,7 @@
 		return FALSE
 	if(QDELETED(src) || QDELETED(user))
 		return FALSE
-	if(QDELETED(repair_target) || QDELETED(limb) || limb.owner != patient || !limb.is_repairable_prosthetic() || (patient && !patient.can_inject(user, TRUE, limb.body_zone)))
+	if(QDELETED(repair_target) || QDELETED(limb) || limb.owner != patient || !limb.is_repairable_prosthetic() || (patient && !get_location_accessible(patient, limb.body_zone)))
 		revert_cast(user)
 		return FALSE
 	var/repair_fraction = repair_percent + user.STAINT * 0.01
