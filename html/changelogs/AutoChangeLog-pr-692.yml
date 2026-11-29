@@ -1,0 +1,17 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "(WolfOrion) Leatherworkers and smiths can craft leather and steel poleyns."
+  - qol: "(Ilmir037) Walking no longer lowers a raised hem."
+  - rscadd: "(Teragenic) Equestrians start with an apple alongside their saddle."
+  - image: "(Skuyno) Fixed the Australian Shepherd tail alignment."
+  - image: "(Ilmir037) Six more ear styles can flick, with sound on the generic voice packs."
+  - rscadd: "(annikaRU) Added more craftable dolabras and let Engineers take apprentices."
+  - balance: "(wikimody) Cautery stops bleeding and works on more wounds. Diagnose identifies patients with mechanical bodies or ooze anatomy."
+  - rscadd: "(Kroto-Ker) Added the Relationship Board, persistent relationships, and opt-in random matching."
+  - bugfix: "(Kroto-Ker) Saved relationship ads restore on startup. Crossed requests and old spouse links are handled correctly."
+  - bugfix: "(trueroguan) Dullahan neck fire updates when the head is removed or reattached and when life state changes."
+  - bugfix: "(Useroth) Projectile spells reject invalid targets and only throw held items after a successful launch. Fixed stale Mindlink targets, Shadowstep markers, and Dendor taming. Vicious Mockery only plays its insult and sound on a successful cast."
+  - bugfix: "(Useroth) Scabbards handle weapons that move or disappear while drawing or sheathing."
+  - bugfix: "(Useroth) Fixed kicks losing their original intent and embedded items being moved after deletion."
+  - bugfix: "(Useroth) Fixed assorted issues with storage, sounds, projectiles, and other shared systems."
