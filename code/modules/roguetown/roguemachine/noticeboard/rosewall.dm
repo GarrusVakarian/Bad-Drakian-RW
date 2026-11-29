@@ -18,7 +18,10 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 #define ROSEWALL_STATUS_HIRED "Hired"
 #define ROSEWALL_STATUS_DND "Do not Disturb"
 
-/client/var/rosewall_next_company_query = 0
+/client
+	var/rosewall_next_company_query = 0
+	var/turf/rosewall_company_origin
+	var/list/rosewall_company_reading
 
 /obj/structure/roguemachine/rosewall
 	name = "The Rosewall"
@@ -231,10 +234,8 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 		to_chat(H, span_warning("I need to be closer to the board."))
 		return
 	if(action == "find_company")
-		var/client/viewer = H.client
-		if(viewer && world.time >= viewer.rosewall_next_company_query)
-			viewer.rosewall_next_company_query = world.time + 2 SECONDS
-			ui.send_update(list("company" = find_company(H)))
+		if(H.client)
+			ui.send_update(list("company" = get_company_reading(H)))
 		return FALSE
 	if(action in list("view_personal_ads", "set_temporary_ad", "set_renewing_ad"))
 		return handle_personal_ad(H, action)
@@ -462,6 +463,19 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 
 		responder.log_talk("offer response: [response_type]", LOG_SAY, tag="rosewall offer response (to [key_name(sender)])")
 		return
+
+/obj/structure/roguemachine/rosewall/proc/get_company_reading(mob/living/viewer)
+	var/client/reader = viewer.client
+	var/turf/origin = get_turf(viewer)
+	if(world.time < reader.rosewall_next_company_query)
+		if(origin == reader.rosewall_company_origin && reader.rosewall_company_reading)
+			return reader.rosewall_company_reading
+		return list("unavailable" = "The Rosewall is still listening. Reopen this tab in a moment.")
+
+	reader.rosewall_next_company_query = world.time + 2 SECONDS
+	reader.rosewall_company_origin = origin
+	reader.rosewall_company_reading = find_company(viewer)
+	return reader.rosewall_company_reading
 
 /obj/structure/roguemachine/rosewall/proc/find_company(mob/living/viewer)
 	var/turf/origin = get_turf(viewer)
