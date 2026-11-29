@@ -120,7 +120,7 @@
 	description = "Reset cosmetic rotation while keeping your pixel position."
 
 /datum/keybinding/mob/pixel_rotate_reset/down(client/user)
-	var/mob/living/target = user.mob.get_pixel_shift_target()
+	var/mob/living/target = user.mob.get_pixel_shift_target(allow_buckled_rotation = TRUE)
 	if(isliving(target))
 		target.reset_pixel_rotation()
 		if(target != user.mob)
@@ -214,16 +214,16 @@
 	if(world.time < next_pixel_rotation)
 		return
 	next_pixel_rotation = world.time + world.tick_lag
-	var/mob/target = mob.get_pixel_shift_target()
+	var/mob/target = mob.get_pixel_shift_target(allow_buckled_rotation = TRUE)
 	target?.pixel_rotate(angle)
 	if(target && target != mob)
 		mob.update_vision_cone()
 
 /// Resolve the pose target afresh so hand swaps and released grabs take effect immediately.
-/mob/proc/get_pixel_shift_target()
+/mob/proc/get_pixel_shift_target(allow_buckled_rotation = FALSE)
 	return src
 
-/mob/living/carbon/get_pixel_shift_target()
+/mob/living/carbon/get_pixel_shift_target(allow_buckled_rotation = FALSE)
 	if(stat != CONSCIOUS || notransform)
 		return
 	if(get_active_held_item() || !has_active_hand())
@@ -234,6 +234,9 @@
 	if(QDELETED(grab) || grab.grabbee != src || !isliving(grab.grabbed))
 		return
 	var/mob/living/target = grab.grabbed
-	if(QDELETED(target) || !Adjacent(target) || target.notransform || target.buckled || !isturf(target.loc))
+	if(QDELETED(target) || !Adjacent(target) || target.notransform || !isturf(target.loc))
+		return
+	// Only angle changes may target a buckled occupant, and only on furniture that allows them.
+	if(target.buckled && !(allow_buckled_rotation && target.buckled.buckled_pixel_rotation_limit))
 		return
 	return target
