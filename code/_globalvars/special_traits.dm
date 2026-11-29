@@ -109,7 +109,9 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		else
 			to_chat(character, "Incorrect Virtue parameters! (Heretic virtue on a non-heretic) It will not be applied.")
 	if(virtuetwo_type && virtuous)
-		if(virtue_check(virtuetwo_type, heretic))
+		if(player.prefs.check_pick_virtue_conflict(virtuetwo_type.type, virtue_type?.type))
+			to_chat(character, span_warning("[virtuetwo_type.name] conflicts with your primary virtue, [virtue_type.name]. Your second virtue was skipped."))
+		else if(virtue_check(virtuetwo_type, heretic))
 			apply_virtue(character, virtuetwo_type)
 		else
 			to_chat(character, "Incorrect Second Virtue parameters! (Heretic virtue on a non-heretic) It will not be applied.")

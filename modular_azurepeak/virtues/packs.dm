@@ -206,6 +206,7 @@
 // Arcyne Worshiper Pack: Arcyne Potential + Devotee
 /datum/virtue/pack/arcyneworkship
 	name = "Arcyne Worshiper (-6 TRI)"
+	incompatible_virtues = list(/datum/virtue/combat/magical_potential)
 	desc = "I have found that not all things can be answered with magic, and that sometimes the unseen hands of the gods are needed. In devoting myself to both paths, i am great for the journey ahead."
 	triumph_cost = 6
 	granted_virtues = list(
