@@ -1,5 +1,0 @@
-author: "GarrusVakarian"
-delete-after: True
-changes:
-  - map: "Changed a singular rooftop to twig platforms for a roleplaying meme I wanna do."
-  - code_imp: "Fixed Smollhill and Neuhill so they can open in DreamMaker again."

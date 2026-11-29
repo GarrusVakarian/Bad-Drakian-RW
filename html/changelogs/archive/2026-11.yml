@@ -1388,6 +1388,9 @@
       set in the features menu. None of this renders, but it is usable in sexcon.
   - rscadd: Added a one-time-use transformation scroll that works just like the mirror
       transform spell on yourself.
+  - map: Changed a singular rooftop to twig platforms for a roleplaying meme I wanna
+      do.
+  - code_imp: Fixed Smollhill and Neuhill so they can open in DreamMaker again.
   JackSage:
   - qol: Allowed abyssor LEs to use all of their miracles
   ProbablyCarl:
@@ -1497,3 +1500,4 @@
   - bugfix: Gnolls can now wear cursed collars. Both direct application and the strip
       menu respect the wearer's consent settings, and failed attempts preserve the
       collar.
+  - spellcheck: Clarified the Resilient Lover and Orgasm Denier descriptions.
