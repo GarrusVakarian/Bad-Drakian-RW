@@ -459,6 +459,9 @@
 		return FALSE
 	if(user.client.prefs.edging == FALSE)
 		return FALSE
+	set_arousal(60)
+	if(user.IsSleeping())
+		return TRUE
 	var/resist_msg = pick(
 		"[user] trembles and hisses, \"With every broken bone, I swore I lyved... HE hath gifted me the strength to ENDURE!\"",
 		"[user] bows [user.p_their()] head and forces the urge back, clinging to faith as the night closes in.",
@@ -468,7 +471,6 @@
 	)
 	user.visible_message(span_boldwarning(resist_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
 	to_chat(user, span_notice("PSYDON, grant me silence and endurance; I will not yield."))
-	set_arousal(60)
 	user.emote_erp("groan")
 	return TRUE
 
