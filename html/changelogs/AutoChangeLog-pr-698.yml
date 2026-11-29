@@ -1,0 +1,9 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "(Slav-ie) Added the Librarian hairstyle."
+  - rscadd: "(vii-the-chariot) Added eleven patron weapon choices for Templar Crusaders."
+  - bugfix: "(CentralSmith) Remapped hold actions release when their key chord ends."
+  - balance: "(ariaworld) Deadite bite infections normally start at three minutes, and eligible corpses rise after about four minutes."
+  - balance: "(Taliazure) Leper grants one quirk point and changes how the character handles pain, movement, and injuries."
+  - qol: "(ronfino) Edit personal notes from IC → Notes."
