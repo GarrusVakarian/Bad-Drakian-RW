@@ -69,22 +69,19 @@
 
 // Proc for wretch to select a bounty
 /proc/wretch_select_bounty(mob/living/carbon/human/H)
-	if(QDELETED(H) || !H.client)
+	if(QDELETED(H) || !H.mind)
 		return
 	var/list/preset = H.bounty_presets?["Wretch"]
-	var/justiciary = character_bounty_issuer("justiciary")
-	var/issuer = preset ? preset["issuer"] : choose_character_bounty_issuer(H, "Wretch")
-	var/bounty_poster = character_bounty_issuer(issuer)
-	if(QDELETED(H) || !H.client || !bounty_poster)
+	var/issuer = choose_spawn_bounty_issuer(H, "Wretch", preset)
+	if(QDELETED(H))
 		return
-	var/bounty_severity = preset ? preset["tier"] : choose_character_bounty_tier(H, "Wretch")
-	var/bounty_total = roll_character_bounty_reward("Wretch", bounty_severity)
-	if(!bounty_total || QDELETED(H) || !H.client)
+	var/bounty_severity = choose_spawn_bounty_tier(H, "Wretch", preset)
+	if(QDELETED(H))
 		return
 	var/description_level = BOUNTY_DESCRIPTION_FULL
 	var/recognition = BOUNTY_RECOGNITION_FACE
 	if(bounty_severity == "Misdeed")
-		var/visibility = preset ? preset["visibility"] : choose_bounty_description(H, "Wretch")
+		var/visibility = preset ? preset["visibility"] : (H.client ? choose_bounty_description(H, "Wretch") : null)
 		if(visibility != "full")
 			description_level = BOUNTY_DESCRIPTION_BUILD
 			recognition = BOUNTY_RECOGNITION_NONE
@@ -92,18 +89,17 @@
 		recognition = preset ? preset["recognition"] : choose_bounty_recognition(H)
 		if(isnull(recognition))
 			recognition = BOUNTY_RECOGNITION_FACE
-	if(QDELETED(H) || !H.client)
-		return
-	var/my_crime = preset ? preset["crime"] : input(H, "What is your crime?", "Crime") as text|null
 	if(QDELETED(H))
 		return
-	if(!my_crime)
-		my_crime = "crimes against the Crown"
+	var/my_crime = choose_spawn_bounty_crime(H, preset)
+	if(QDELETED(H))
+		return
 	// Keep the existing legal or religious consequences of the highest tier.
 	if(bounty_severity == "Horrific atrocities")
-		if(bounty_poster == justiciary)
+		if(issuer == "justiciary")
 			GLOB.outlawed_players |= H.real_name
 		else
 			GLOB.excommunicated_players |= H.real_name
-	add_character_bounty(H, bounty_total, FALSE, my_crime, bounty_poster, description_level, recognition)
+	var/bounty_total = roll_character_bounty_reward("Wretch", bounty_severity)
+	add_character_bounty(H, bounty_total, FALSE, my_crime, character_bounty_issuer(issuer), description_level, recognition)
 	H.playsound_local(get_turf(H), 'sound/music/traitor.ogg', 60, FALSE, pressure_affected = FALSE)
