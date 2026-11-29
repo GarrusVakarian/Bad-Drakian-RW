@@ -22,15 +22,14 @@
 	used_up = TRUE
 	ADD_TRAIT(H, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
 	H.visible_message(span_notice("[H]'s reflection shimmers briefly."), span_notice("You feel a connection to mirrors forming..."))
-	addtimer(CALLBACK(src, PROC_REF(remove_mirror_magic), H), 3 MINUTES)
+	addtimer(CALLBACK(H, TYPE_PROC_REF(/mob/living/carbon/human, expire_transform_scroll)), 3 MINUTES)
 	icon_state = "scroll"
 	name = "spent transform scroll"
 	desc = "A used-up transform scroll. Worthless. Burn it or toss it out."
 
-/obj/item/transformscroll/proc/remove_mirror_magic(mob/living/carbon/human/H)
-	if(!QDELETED(H))
-		REMOVE_TRAIT(H, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
-		to_chat(H, span_warning("Your connection to mirrors fades away."))
+/mob/living/carbon/human/proc/expire_transform_scroll()
+	REMOVE_TRAIT(src, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
+	to_chat(src, span_warning("Your connection to mirrors fades away."))
 
 /obj/item/transformscroll/get_mechanics_examine(mob/user)
 	. = ..()
