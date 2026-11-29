@@ -1,0 +1,4 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - balance: "Single-projectile firearms damage: 80 -> 120"
