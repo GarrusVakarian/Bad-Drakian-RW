@@ -10,13 +10,15 @@
 		<ol>
 			<li>Have the patient lie down on a bed. Examine them and inspect the injured part. Select the precise target zone, such as <strong>Skull</strong>, <strong>Mouth</strong>, or an individual arm. Remove equipment covering the site.</li>
 			<li>Turn off combat mode and select <strong>Weak</strong>. Hold the tool for the next step and left-click the patient. Some steps use an empty hand. If several steps match, choose the one you need from the prompt.</li>
-			<li>Let the action finish before moving or switching tools. Leave clamps and retractors in place until the procedure is done. Recover them through the embedded-item links in examine, then close the wound. Use a threaded sewing needle on the site or a heated cautery iron on flesh. Sewing cannot close an Ooze's wounds.</li>
+			<li>Let the action finish before moving or switching tools. Leave clamps and retractors in place until the procedure is done. Remove them through the embedded-item links in examine. Close incisions with a threaded sewing needle or heated cautery. Use cautery on Oozes, whose wounds cannot be sewn.</li>
 		</ol>
-		<p>A step may be unavailable because the zone, tool, skill, or wound state is wrong. Turning on <strong>Show Rolls</strong> in Toggles shows the calculated chance when a step reports a failed roll. Strong intent can make tool steps fail deliberately.</p>
+		<p>If a step is missing, check the body zone, the tool, the patient's wound, and the skill listed for that step. For example, clamp bleeders with Apprentice Medicine or higher. Turning on <strong>Show Rolls</strong> in Toggles shows the calculated chance when a step reports a failed roll. Strong intent makes tool steps fail deliberately.</p>
 		<h3>What improves the odds</h3>
-		<p>Use the proper tool and have the patient lie on a bed. A bed uses the full chance, a table uses 80% of it, bare ground uses 70%, and a standing patient uses 60%. These multiply the tool's chance and the skill modifier. The minimum rank unlocks a step. Chances generally improve with skill, although different steps have different benchmarks. Expert, Master, and Legendary Medicine also speed up steps.</p>
+		<p>Use a purpose-made tool when you can. A scalpel is more reliable for an incision than a sharp item used in its place. Higher Medicine generally improves the odds, and Expert, Master, or Legendary Medicine also speeds up steps. For construct procedures, Engineering affects the odds.</p>
+		<p>Have the patient lie on a bed for the best chance. A bed applies no penalty. A patient lying on a table gets 80% of the chance they would have on a bed. That falls to 70% on the ground and 60% while standing. These percentages adjust your existing chance with the tool and skill you have.</p>
 		<h3>Infection and other risks</h3>
-		<p>Most ordinary steps can cause infection when they fail. The usual failure rule applies major infection at a calculated chance of 0–15%, standard infection at 16–50%, and minor infection at 51–70%. Some procedures have their own consequences, such as burns, disfigurement, or additional damage. Infection causes fever and toxin damage. Major infection can worsen and become fatal. A Pestran can use <strong>Diagnose</strong> to check for it.</p>
+		<p>Failed surgical steps can cause infection. For steps that follow the usual rule, failures at 0–15% success chance cause major infection, failures at 16–50% cause standard infection, and failures at 51–70% cause minor infection. Some steps instead cause burns, disfigurement, or other damage. Infection causes fever and toxin damage. Major infection can worsen and become fatal.</p>
+		<p><strong>Diagnose</strong> and <strong>Secular Diagnosis</strong> both report signs of infection, toxicity, and missing organs. Physicians, Apothecaries, and Barber Surgeons are among the roles with Secular Diagnosis. Both actions also identify constructs, dolls, and oozes.</p>
 		<p>Incisions and opened veins can keep bleeding until closed. Rest alone will not close a surgical incision. Use a threaded needle or a hot cautery to close it, and check the patient for other wounds and fractures before sending them away.</p>
 	"}
 
@@ -40,14 +42,16 @@
 			<thead><tr><th scope="col">Step</th><th scope="col">Medicine</th><th scope="col">Tool choices</th></tr></thead>
 			<tbody>
 				<tr><td>Incise</td><td>Novice</td><td>Scalpel, or a sharp item such as the improvised scalpel</td></tr>
-				<tr><td>Clamp bleeders</td><td>Apprentice</td><td>Forceps, improvised clamp, or wirecutters on an incised site</td></tr>
-				<tr><td>Retract incision</td><td>Apprentice</td><td>Speculum, improvised retractor, screwdriver, or wirecutters on an incised site</td></tr>
+				<tr><td>Clamp bleeders</td><td>Apprentice</td><td>Forceps or an improvised clamp on an incised site</td></tr>
+				<tr><td>Retract incision</td><td>Apprentice</td><td>Speculum or an improvised retractor on an incised site</td></tr>
 				<tr><td>Saw bone</td><td>Journeyman</td><td>Saw, improvised saw, shovel, or sharp item on an incised and retracted site</td></tr>
-				<tr><td>Drill bone</td><td>Journeyman</td><td>Drill or screwdriver on an incised and retracted site without a fracture</td></tr>
-				<tr><td>Cauterize wounds</td><td>Novice</td><td>Heated cautery iron, welder, or a sufficiently hot item</td></tr>
+				<tr><td>Cauterize wounds</td><td>Novice</td><td>Heated cautery iron, surgical multitool in Cautery mode, or a lit torch in a pinch</td></tr>
 			</tbody>
 		</table>
-		<p>Bring separate tools for clamping and retracting. Heat a cautery iron against a lit fire fixture on <strong>Use</strong> intent, or activate it in hand to use stored fuel. Refill it with fibers, thorns, sticks, or coal dust. Fire dust makes it stay hot longer. Even successful cautery can burn the patient, and a failed attempt can cause a severe burn. Higher Medicine reduces successful cautery burns. Master or better can cauterize through clothing when the patient is out of combat mode.</p>
+		<p>Bring separate tools for clamping and retracting. If you have a surgical multitool, activate it in hand to select a mode. Hemostat and Retractor modes place temporary staples. Cautery mode is already hot.</p>
+		<h3>Cauterizing wounds</h3>
+		<p>A regular cautery iron holds up to 10 units of fuel. Activate it in hand to spend one unit and heat it, or select <strong>Use</strong> and click a lit fire sconce. Refill the iron with fibers, thorns, sticks, or coal dust. Fire dust makes it stay hot longer. A lit torch works in an emergency, but it is much less reliable than a cautery iron.</p>
+		<p>Select the wounded body part. <strong>Cauterize wounds</strong> is available when that part has a wound that can be cauterized, including a surgical incision. A success closes incisions and stops the bleeding from treatable wounds. Check the site afterward for damage that still needs care. Even a success can burn the patient, but higher Medicine reduces the burn. A failure can cause a severe burn. Master or better can cauterize through clothing while the patient is out of combat mode.</p>
 	"}
 
 /datum/book_entry/surgery/wounds
@@ -68,7 +72,7 @@
 			<dt><strong>Debride frostbitten tissue · Journeyman</strong></dt>
 			<dd>Target the frostbitten part. Incise and retract, clamping as needed. Use a scalpel, improvised scalpel, or sharp item. Debridement removes the frostbite and deals a little damage. Remove the tools and close the site.</dd>
 			<dt><strong>Tend bruises, burns, or both · Apprentice</strong></dt>
-			<dd>Incise and clamp a part. Use a sewing needle, another set of forceps, an improvised clamp, or a screwdriver to select <strong>Tend bruises</strong>, <strong>Tend burns</strong>, or <strong>Tend damage</strong>. Advanced and Expert menu variants share the Apprentice minimum. Select an available step matching the patient's damage. Treatment repeats while the step remains available and can deal damage on a fumble. Remove the clamp and close the site.</dd>
+			<dd>Incise and clamp a part. Use a sewing needle, another set of forceps, or an improvised clamp to select <strong>Tend bruises</strong>, <strong>Tend burns</strong>, or <strong>Tend damage</strong>. Advanced and Expert menu variants share the Apprentice minimum. Select an available step matching the patient's damage. Treatment repeats while the step remains available and can deal damage on a fumble. Remove the clamp and close the site.</dd>
 			<dt><strong>Bloodletting · Journeyman</strong></dt>
 			<dd>Incise and clamp an arm or leg. Use a scalpel or sharp item to <strong>Cut vein</strong>, then click with an empty hand to <strong>Force out bad blood</strong>. This reduces toxin damage at the cost of blood. Remove the clamp and close the vein and incision. No extra reagent is required.</dd>
 		</dl>
@@ -81,17 +85,17 @@
 	return {"
 		<dl>
 			<dt><strong>Organ removal and transplant · Journeyman</strong></dt>
-			<dd>Target the organ's exact zone and incise, clamp as needed, and retract. For organs in the <strong>Skull</strong> or <strong>Chest</strong>, also saw the bone unless the site is already fractured. To remove an organ, use spare forceps, an improvised clamp, a crowbar, or an empty hand and choose the organ. To transplant, click with an intact organ that matches the zone and an empty organ slot. The eyes use one organ slot. Set any fracture before removing the tools and closing.</dd>
+			<dd>Target the organ's exact zone and incise, clamp as needed, and retract. For organs in the <strong>Skull</strong> or <strong>Chest</strong>, also saw the bone unless the site is already fractured. To remove an organ, use spare forceps, an improvised clamp, or an empty hand and choose the organ. To transplant, click with an intact organ that matches the zone and an empty organ slot. The eyes use one organ slot. Set any fracture before removing the tools and closing.</dd>
 			<dt><strong>Mold organs · Journeyman</strong></dt>
-			<dd>Prepare the site as for an organ transplant. At the chest or groin, use spare forceps, an improvised clamp, a crowbar, or an empty hand and choose <strong>Mold organs</strong>. This restores a missing organ supported by the patient's existing anatomy. It needs no donor organ. Set any fracture, remove the tools, and close.</dd>
+			<dd>Prepare the site as for an organ transplant. At the chest or groin, use spare forceps, an improvised clamp, or an empty hand and choose <strong>Mold organs</strong>. This restores a missing organ supported by the patient's existing anatomy. It needs no donor organ. Set any fracture, remove the tools, and close.</dd>
 			<dt><strong>Sever external organs · Novice</strong></dt>
 			<dd>Incise the exact zone. Use a scalpel, saw, improvised saw, or another sharp tool, then choose the external part to remove. The tongue is also eligible. Close the site afterward.</dd>
 			<dt><strong>Reshape face · Journeyman</strong></dt>
-			<dd>Target the head. Incise, clamp, and retract. Use a scalpel, improvised scalpel, wirecutters, or a sharp item. Success repairs an existing disfigurement or offers a new name if the face is intact. Failure can disfigure the face. Remove the tools and close.</dd>
+			<dd>Target the head. Incise, clamp, and retract. Use a scalpel, improvised scalpel, or a sharp item. Success repairs an existing disfigurement or offers a new name if the face is intact. Failure can disfigure the face. Remove the tools and close.</dd>
 			<dt><strong>Amputation · Apprentice with an existing fracture, otherwise Journeyman</strong></dt>
 			<dd>Target an arm, leg, or the head. Incise the site. If it is intact, clamp as needed, retract, and saw the bone first. Choose <strong>Amputate</strong> with a scalpel, saw, improvised saw, or sharp item. Treat the remaining wound and bleeding.</dd>
-			<dt><strong>Replace an existing limb with an augment · Journeyman</strong></dt>
-			<dd>Incise, retract, and open the bone on the existing organic part. Clamp as needed. Click with a matching robotic body part and choose <strong>Replace limb</strong>. The augment is required. Check the new part for wounds.</dd>
+			<dt><strong>Replace an attached limb with a prosthetic · Journeyman</strong></dt>
+			<dd>Target the attached arm or leg. Incise and retract, clamping as needed, then saw the bone if it is intact. Use a wooden or metal prosthetic for the same limb and side, and choose <strong>Replace limb</strong>. Check the new part for wounds.</dd>
 			<dt><strong>Implant a missing limb · Journeyman</strong></dt>
 			<dd>Target the missing arm, leg, or head. Click with a matching donor part or prosthetic and choose <strong>Implant limb</strong>. No incision is needed on a missing part. Necra's Vow requires the patient's own flesh, and Dullahan heads have additional compatibility checks.</dd>
 			<dt><strong>Implant a taur body · Journeyman</strong></dt>
@@ -99,6 +103,7 @@
 			<dt><strong>Remove a prosthetic · Journeyman</strong></dt>
 			<dd>Target the prosthetic arm or leg and use a saw, including the improvised saw. Choose <strong>Remove prosthetic</strong>. No incision is needed. A prosthetic can also be removed through a grab using Twist.</dd>
 		</dl>
+		<p>Wooden prosthetic arms and legs are made through Crafting. An artificer can make metal prosthetics. Activate an unshaped metal prosthetic in hand to pick the limb and side before attaching it. Prosthetic arms and legs also have their own direct attachment interaction on a matching missing limb.</p>
 	"}
 
 /datum/book_entry/surgery/chest
@@ -109,13 +114,13 @@
 		<p>Target the <strong>Chest</strong> for these procedures. To open the chest for Lux or a leechtick, incise, clamp, retract, then saw the ribs unless already fractured. When done, set any fracture, recover the tools, and close the wound.</p>
 		<dl>
 			<dt><strong>Burn rot · Apprentice</strong></dt>
-			<dd>Incise the chest. Use a hot cautery iron, psycross, welder, or sufficiently hot item and choose <strong>Burn rot</strong>. This treats deadite rot. It can burn the patient and does not revive a corpse. Close the incision afterward.</dd>
+			<dd>Incise the chest. Use a heated cautery iron, a surgical multitool in Cautery mode, a psycross, or a lit torch. Choose <strong>Burn rot</strong>. This treats deadite rot and can burn the patient. Close the incision afterward and revive the patient separately if needed.</dd>
 			<dt><strong>Excise black rot · Expert</strong></dt>
 			<dd>Incise the chest. Clamp and retract if needed, then choose <strong>Excise black rot</strong> with a proper scalpel. Excising active Black Rot damages the patient, with less damage at higher Medicine. Remove any tools and close afterward.</dd>
 			<dt><strong>Extract Lux · Expert</strong></dt>
 			<dd>Open the chest of a living patient, then use a scalpel, improvised scalpel, or sharp item. The step produces one dose of impure Lux and leaves the donor devitalised. A donor whose Lux is already depleted or who resists extraction cannot provide it.</dd>
 			<dt><strong>Infuse Lux · Expert</strong></dt>
-			<dd>Open the chest and use a dose of Lux on an eligible corpse. A successful infusion consumes the dose. Treat severe injuries before revival. The revived patient may still need treatment.</dd>
+			<dd>Open the chest and use Lux on an eligible corpse. Purify any impure Lux before trying to infuse it. A successful infusion consumes the dose. Treat severe injuries before revival. The revived patient may still need treatment.</dd>
 			<dt><strong>Infuse Leechtick · Apprentice if the ribs are already fractured, otherwise Journeyman</strong></dt>
 			<dd>Open the chest and use a bloated leech tick on an eligible corpse. Sawing intact ribs requires Journeyman. Success consumes the tick and leaves temporary aftereffects on the patient.</dd>
 		</dl>
@@ -135,7 +140,7 @@
 			<tbody>
 				<tr><td>Uncover</td><td>Novice</td><td>Use a scalpel or sharp item to open the outer hatch.</td></tr>
 				<tr><td>Secure cogs / Open inner-hatch</td><td>Apprentice</td><td>Use clamping tools to secure the cogs and retracting tools to open the inner hatch.</td></tr>
-				<tr><td>Saw support structure / Drill inner-structure</td><td>Journeyman</td><td>Uncover and open the hatch, then use the corresponding saw or drill tools from the field tool list.</td></tr>
+				<tr><td>Saw support structure</td><td>Journeyman</td><td>Uncover and open the hatch, then use one of the tools listed for sawing bone.</td></tr>
 				<tr><td>Resecure internal support structure</td><td>Apprentice</td><td>Use bone forceps or an empty hand on a dislocated part.</td></tr>
 				<tr><td>Set bones</td><td>Journeyman</td><td>Uncover and open the hatch over an unset fracture. Use bone forceps or an empty hand.</td></tr>
 				<tr><td>Manipulate internal components / Mold auxiliary components</td><td>Journeyman</td><td>Uncover and open the hatch. For the chest or skull, also saw the support structure. Remove or mold components with the same tools as organ surgery. Use the matching component itself to insert it into an empty slot.</td></tr>
@@ -144,7 +149,7 @@
 				<tr><td>Amputate</td><td>Apprentice if already fractured, otherwise Journeyman</td><td>Uncover the site and saw the support structure if intact. Use a scalpel, saw, or other sharp item for the amputation.</td></tr>
 				<tr><td>Implant limb / Remove prosthetic</td><td>Journeyman</td><td>Apply the matching body part directly to a missing slot, or saw off a prosthetic arm or leg.</td></tr>
 				<tr><td>Extract Lux</td><td>Expert</td><td>Uncover the chest, secure the cogs, open the hatch, and saw the support structure. Use the extraction tools from the previous page. Extracting Lux from a living construct kills it.</td></tr>
-				<tr><td>Infuse Lux</td><td>Expert</td><td>Prepare the chest as for extraction and apply a dose of Lux to the eligible corpse.</td></tr>
+				<tr><td>Infuse Lux</td><td>Expert</td><td>Prepare the chest as for extraction and apply Lux to the eligible corpse. Purify any impure Lux first.</td></tr>
 			</tbody>
 		</table>
 	"}
