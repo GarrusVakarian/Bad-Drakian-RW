@@ -1447,3 +1447,6 @@
       beast transformations preserve the spells you had before shifting.
   - bugfix: Gnoll Track follows prey through transformation, and the assassin hitlist
       shows each marked character once under their original name.
+  - map: Updates Lowtown inns, bathrooms and the Warden routes on Neuhill and Smollhill,
+      and expands the Neuhill keep and Smollhill manor passages.
+  - rscadd: Some roles can use Recall Passphrases to learn how to open hidden walls.
