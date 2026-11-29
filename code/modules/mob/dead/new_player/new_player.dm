@@ -705,7 +705,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		GLOB.respawncounts[character.ckey] = 1
 //	add_roundplayed(character.ckey)
 	if(humanc)
-		SSrole_class_handler.setup_class_handler(humanc)
+		SSrole_class_handler.setup_class_handler(humanc, at_spawn = TRUE)
 		try_apply_character_post_equipment(humanc)
 		if(humanc.latejoin_dreamwalker_pending && !SSrole_class_handler.class_select_handlers[humanc.ckey])
 			humanc.finish_latejoin_dreamwalker()
