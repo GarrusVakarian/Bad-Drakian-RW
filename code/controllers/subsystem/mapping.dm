@@ -18,6 +18,7 @@ SUBSYSTEM_DEF(mapping)
 	var/list/shared_z_stacks = list()
 	/// One footprint group per loaded map, even when it shares floors with another map.
 	var/list/datum/loaded_map_region/loaded_map_regions = list()
+	var/datum/loaded_map_region/main_map_region
 
 	var/list/ruins_templates = list()
 	var/datum/space_level/isolated_ruins_z //Created on demand during ruin loading.
@@ -132,13 +133,14 @@ SUBSYSTEM_DEF(mapping)
 
 	current_map = SSmapping.current_map
 	loaded_map_regions = SSmapping.loaded_map_regions
+	main_map_region = SSmapping.main_map_region
 
 	clearing_reserved_turfs = SSmapping.clearing_reserved_turfs
 
 	z_list = SSmapping.z_list
 
 #define INIT_ANNOUNCE(X) to_chat(world, "<span class='boldannounce'>[X]</span>"); log_world(X)
-/datum/controller/subsystem/mapping/proc/LoadGroup(list/errorList, name, path, files, map_folder, list/traits, list/default_traits, silent = FALSE, tracking_name)
+/datum/controller/subsystem/mapping/proc/LoadGroup(list/errorList, name, path, files, map_folder, list/traits, list/default_traits, silent = FALSE, tracking_name, primary_map = FALSE)
 	. = list()
 	var/start_time = REALTIMEOFDAY
 
@@ -200,6 +202,8 @@ SUBSYSTEM_DEF(mapping)
 
 	if(length(region.footprints))
 		loaded_map_regions += region
+		if(primary_map)
+			main_map_region = region
 	log_game("Loaded [name] in [(REALTIMEOFDAY - start_time)/10]s!")
 
 	return parsed_maps
@@ -357,7 +361,7 @@ SUBSYSTEM_DEF(mapping)
 	INIT_ANNOUNCE("Loading [current_map.map_name]...")
 	#endif
 
-	LoadGroup(FailedZs, "Station", current_map.map_path, current_map.map_file, current_map.map_folder, current_map.traits, ZTRAITS_STATION, tracking_name = "the main region")
+	LoadGroup(FailedZs, "Station", current_map.map_path, current_map.map_file, current_map.map_folder, current_map.traits, ZTRAITS_STATION, tracking_name = "the main region", primary_map = TRUE)
 
 	var/list/otherZ = list()
 
