@@ -677,6 +677,7 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_BEWINGED = span_notice("I flutter my wings during a leap, allowing me to jump farther!"),
 	TRAIT_OVERTHERETIC = span_bloody("I've played my cards. Hallowed ground is now my bane."),
 	TRAIT_DEATHBYSNUSNU = "With strong intent, I am a violent partner in bed. Breaking pelvis and spirit alike.",
+	TRAIT_MASSIVE_PINTLE = "One might think I am endowed by Baotha. With this massive size my partners feel increases pain and pelvic fracture risk. Getting it in can be a struggle but my loads are bigger.",
 	TRAIT_HUMEN_INGENUITY = span_notice("Like most of my people, I am blessed with knowledge. Learning comes easier."),
 	TRAIT_HELLSPAWN = span_warning("Ordinary flames cannot set me alight. I can still suffer burn damage and magical fire."),
 	TRAIT_WING_BOUND = span_info("The wings upon my back allow me to glide. Poorly. Falls will be less painful, but still not ideal."),
