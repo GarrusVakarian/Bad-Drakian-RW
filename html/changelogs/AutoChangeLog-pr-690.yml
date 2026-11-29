@@ -1,7 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "Wake from the Dream now takes 30 seconds and can be interrupted by moving or swapping hands. Forced waking is still instant."
-  - qol: "Track Marked Target now names the marked character. Dreamwalker and Gnoll tracking show horizontal distance and direction across floors."
-  - qol: "Gnoll Track and Dreamwalker Track Marked Target now tell you when your quarry is in another realm and name known destinations."
-  - balance: "Empowered dream weapons now cost three Sylveric ingots. Put two at your feet and use a third on one of them."
