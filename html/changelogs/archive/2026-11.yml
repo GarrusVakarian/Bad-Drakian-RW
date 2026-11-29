@@ -1412,3 +1412,15 @@
       fails.
   - qol: "Combat mode prevents item sprite nudges and treats tiny pickup drags onto\
       \ the item\u2019s tile or rack as clicks."
+  - rscadd: (Slav-ie) Added the Librarian hairstyle.
+  - rscadd: (vii-the-chariot) Added eleven patron weapon choices for Templar Crusaders.
+  - bugfix: (CentralSmith) Remapped hold actions release when their key chord ends.
+  - balance: (ariaworld) Deadite bite infections normally start at three minutes,
+      and eligible corpses rise after about four minutes.
+  - balance: (Taliazure) Leper grants one quirk point and changes how the character
+      handles pain, movement, and injuries.
+  - qol: "(ronfino) Edit personal notes from IC \u2192 Notes."
+  - bugfix: Flavorless ingredients no longer cause blank taste messages or drown out
+      other flavors. This means zbane in food/drinks is now undetectable from taste.
+  - bugfix: The loadout zig box shows its own sprite in inventory and on the ground.
+  - spellcheck: Fixed punctuation in the pregnancy notification.
