@@ -1,5 +1,9 @@
 // Massive pintle extras: insertion failure and receiver thoughts during penetration.
 
+/mob/living/carbon/human
+	/// Earliest time this receiver can get another massive pintle thought, across all partners.
+	var/tmp/next_massive_pintle_thought = 0
+
 GLOBAL_LIST_INIT(massive_pintle_lines, list(
 	"It's so big... I can feel it in my stomach...",
 	"How is this even fitting inside me?",
@@ -97,21 +101,22 @@ GLOBAL_LIST_INIT(massive_pintle_mouth_panic_lines, list(
 	log_combat(user, target, "Failed to start sex action (massive pintle too big): [action.name]")
 	return TRUE
 
-/// Each thrust, maybe gives the receiver of a massive pintle a private thought. The pool depends on our force and on whether it's their mouth.
+/// Rolls for a private thought after a completed cycle, with a shared cooldown on the receiver.
 /datum/sex_controller/proc/massive_pintle_receiver_line(datum/sex_action/action)
 	var/mob/living/carbon/human/receiver = get_massive_pintle_receiver(action)
-	if(!receiver)
+	if(!receiver || receiver.next_massive_pintle_thought > world.time)
 		return
 	// If we're riding/sucking and our partner is also thrusting a massive pintle into us, let their loop roll the lines so we don't get them twice.
 	if(receiver == user)
 		var/datum/sex_controller/partner_sexcon = target.sexcon
 		if(partner_sexcon?.get_massive_pintle_receiver(partner_sexcon.get_action_towards(user)) == user)
 			return
-	var/panic = force >= SEX_FORCE_HIGH
-	if(!prob(panic ? MASSIVE_PENIS_PANIC_LINE_CHANCE : MASSIVE_PENIS_LINE_CHANCE))
+	var/rough = force >= SEX_FORCE_HIGH
+	if(!prob(rough ? MASSIVE_PENIS_ROUGH_LINE_CHANCE : MASSIVE_PENIS_LINE_CHANCE))
 		return
 	var/mouth = get_receiver_part(action, receiver) & SEX_PART_JAWS
-	if(panic)
+	receiver.next_massive_pintle_thought = world.time + MASSIVE_PENIS_LINE_COOLDOWN
+	if(rough && HAS_TRAIT(receiver, TRAIT_POPPABLE))
 		to_chat(receiver, span_boldwarning(pick(mouth ? GLOB.massive_pintle_mouth_panic_lines : GLOB.massive_pintle_panic_lines)))
 	else
 		to_chat(receiver, span_love(pick(mouth ? GLOB.massive_pintle_mouth_lines : GLOB.massive_pintle_lines)))
