@@ -1485,3 +1485,4 @@
   - bugfix: (Useroth) Fixed assorted issues with storage, sounds, projectiles, and
       other shared systems.
   - bugfix: Characters reappear when their partner dance ends.
+  - rscadd: Werewolves now gain the effects of Endowed by Baotha while transformed.
