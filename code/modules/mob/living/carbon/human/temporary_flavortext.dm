@@ -20,7 +20,7 @@
 
 /mob/living/carbon/human/Topic(href, href_list)
 	. = ..()
-	if(href_list["task"] == "show_temp_ft" && !is_species(src, /datum/species/dragon))
+	if(href_list["task"] == "show_temp_ft")
 		if(!usr?.client)
 			return
 		update_temporary_flavortext_cache()

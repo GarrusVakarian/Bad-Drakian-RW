@@ -955,7 +955,7 @@
 	if(!isnull(trait_exam))
 		. += trait_exam
 
-	if(temporary_flavortext && !is_species(src, /datum/species/dragon)) //should be kept at the bottom always if possible, since someone could change the spans to trick people if it's on other places
+	if(temporary_flavortext) //should be kept at the bottom always if possible, since someone could change the spans to trick people if it's on other places
 		update_temporary_flavortext_cache()
 		if(!isnull(temporary_flavortext_preview))
 			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [temporary_flavortext_preview]</span>" + "<a href='?src=[REF(src)];task=show_temp_ft;'>...</a>"
