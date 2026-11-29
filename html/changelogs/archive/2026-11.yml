@@ -1490,3 +1490,6 @@
   - rscadd: Werewolves now gain the effects of Endowed by Baotha while transformed.
   - bugfix: Dreamwalker marks follow living targets through shapeshifting. A form
       change interrupts an ongoing extraction or summon.
+  - bugfix: Gnolls can now wear cursed collars. Both direct application and the strip
+      menu respect the wearer's consent settings, and failed attempts preserve the
+      collar.

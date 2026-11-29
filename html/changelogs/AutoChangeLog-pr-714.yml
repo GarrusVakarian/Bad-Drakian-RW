@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Gnolls can now wear cursed collars. Both direct application and the strip menu respect the wearer's consent settings, and failed attempts preserve the collar."
