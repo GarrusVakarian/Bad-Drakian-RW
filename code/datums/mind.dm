@@ -518,12 +518,24 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 /// output current targets to the player
 /datum/mind/proc/recall_targets(mob/recipient, window=1)
 	var/output = "<B>[recipient.real_name]'s Hitlist:</B><br>"
-	for(var/mob/living/carbon in GLOB.mob_living_list) // Iterate through all mobs in the world
-		if((carbon.real_name != recipient.real_name) && (HAS_TRAIT(carbon, TRAIT_ASSASSIN_TARGET)) && (!istype(carbon, /mob/living/carbon/human/dummy)))//To be on the list they must be hunted, not be the user and not be a dummy (There is a dummy that has all vices for some reason)
-			output += "<br>[carbon.real_name]"
-			output += "<br>[carbon.real_name]"
-			if (carbon.job)
-				output += " - [carbon.job]"
+	var/mob/living/carbon/recipient_identity = recipient
+	if(ishuman(recipient))
+		var/mob/living/carbon/human/human_recipient = recipient
+		recipient_identity = human_recipient.get_shapeshift_owner()
+	var/list/listed_targets = list()
+	for(var/mob/living/carbon/target in GLOB.mob_living_list)
+		if(QDELETED(target) || !HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
+			continue
+		var/mob/living/carbon/original = target
+		if(ishuman(target))
+			var/mob/living/carbon/human/human_target = target
+			original = human_target.get_shapeshift_owner()
+		if(!original || original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy) || (original in listed_targets))
+			continue
+		listed_targets += original
+		output += "<br>[original.real_name]"
+		if(original.job)
+			output += " - [original.job]"
 	output += "<br>Your creed is blood, your faith is steel. You will not rest until these souls are yours. Use the profane dagger to trap their souls for Graggar."
 
 	if(window)

@@ -86,7 +86,25 @@
 		tracked_target_ref = null
 		return
 
-	tracked_target_ref = WEAKREF(target)
+	tracked_target_ref = WEAKREF(gnoll_tracking_owner(target))
+
+/// Track the original body so a scent survives temporary forms and their deletion.
+/proc/gnoll_tracking_owner(mob/living/target)
+	if(ishuman(target))
+		var/mob/living/carbon/human/human = target
+		var/mob/living/carbon/human/original = human.get_shapeshift_owner()
+		return original ? original : human
+	return target
+
+/proc/gnoll_tracking_actor(mob/living/target)
+	if(QDELETED(target))
+		return null
+	if(ishuman(target))
+		var/mob/living/carbon/human/human = target
+		target = human.get_shapeshift_actor()
+	if(QDELETED(target) || target.stat == DEAD)
+		return null
+	return target
 
 /datum/antagonist/gnoll/proc/get_sniff_spell()
 	var/mob/living/current_mob = owner?.current
@@ -106,8 +124,8 @@
 	return null
 
 /datum/antagonist/gnoll/proc/get_tracked_target()
-	var/mob/living/cached_target = tracked_target_ref?.resolve()
-	if(cached_target && !QDELETED(cached_target) && cached_target.stat != DEAD)
+	var/mob/living/cached_target = gnoll_tracking_actor(tracked_target_ref?.resolve())
+	if(cached_target)
 		return cached_target
 	tracked_target_ref = null
 
@@ -131,9 +149,9 @@
 		if(!istype(sniff_spell_candidate, /obj/effect/proc_holder/spell/invoked/gnoll_sniff))
 			continue
 		var/obj/effect/proc_holder/spell/invoked/gnoll_sniff/sniff_spell = sniff_spell_candidate
-		var/mob/living/target = sniff_spell.tracked_target_ref?.resolve()
-		if(target && sniff_spell.is_valid_hunted(target))
-			tracked_target_ref = WEAKREF(target)
+		var/mob/living/target = gnoll_tracking_actor(sniff_spell.tracked_target_ref?.resolve())
+		if(target)
+			set_tracked_target(target)
 			return target
 
 	return null
