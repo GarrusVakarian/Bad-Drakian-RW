@@ -24,6 +24,22 @@
 	arrows.Cut()
 	return ..()
 
+/obj/item/quiver/Exited(atom/movable/gone, direction)
+	. = ..()
+	arrows -= gone
+	if(!QDELETED(src))
+		update_icon()
+
+/// Recover old stale entries as well as ammunition queued for deletion.
+/obj/item/quiver/proc/prune_arrows()
+	var/old_length = length(arrows)
+	for(var/index = length(arrows), index >= 1, index--)
+		var/obj/item/ammo = arrows[index]
+		if(QDELETED(ammo) || ammo.loc != src)
+			arrows.Cut(index, index + 1)
+	if(length(arrows) != old_length)
+		update_icon()
+
 /// Match each container's normal ammunition insertion rules.
 /obj/item/quiver/proc/can_store_ammo(obj/item/ammo_casing/ammo)
 	return istype(ammo, /obj/item/ammo_casing/caseless/rogue) && ammo.type != /obj/item/ammo_casing/caseless/rogue && !istype(ammo, /obj/item/ammo_casing/caseless/rogue/javelin)
@@ -72,6 +88,7 @@
 
 /// A round stays indexed until the weapon really moves it out of this container.
 /obj/item/quiver/proc/load_into_weapon(obj/item/gun/ballistic/weapon, mob/user, params)
+	prune_arrows()
 	if(!istype(weapon) || !istype(user) || weapon.chambered || !istype(weapon.magazine))
 		return FALSE
 	for(var/obj/item/ammo_casing/ammo in arrows)
@@ -89,20 +106,24 @@
 	return FALSE
 
 /obj/item/quiver/attack_turf(turf/T, mob/living/user)
+	prune_arrows()
 	if(arrows.len >= max_storage)
 		to_chat(user, span_warning("My [src.name] is full!"))
 		return
 	to_chat(user, span_notice("I begin to gather the ammunition..."))
 	for(var/obj/item/ammo_casing/caseless/rogue/arrow in T.contents)
 		if(do_after(user, 5))
-			if(!eatarrow(arrow))
+			if(!eatarrow(arrow, T))
 				break
 
-/obj/item/quiver/proc/eatarrow(obj/A)
-	if(A.type in subtypesof(/obj/item/ammo_casing/caseless/rogue))
+/obj/item/quiver/proc/eatarrow(obj/item/ammo_casing/A, turf/source_turf)
+	prune_arrows()
+	if(QDELETED(src) || QDELETED(A) || !source_turf || A.loc != source_turf)
+		return FALSE
+	if(can_store_ammo(A))
 		if(arrows.len < max_storage)
 			A.forceMove(src)
-			arrows += A
+			arrows |= A
 			update_icon()
 			return TRUE
 		else
@@ -114,15 +135,18 @@
 	if (!arrows.len)
 		return
 	to_chat(user, span_warning("I begin to take out the arrows from [src], one by one..."))
-	for(var/obj/item/ammo_casing/caseless/rogue/arrow in arrows)
+	for(var/obj/item/ammo_casing/caseless/rogue/arrow in arrows.Copy())
 		if(!do_after(user, 0.5 SECONDS))
 			return
+		if(QDELETED(arrow) || arrow.loc != src)
+			continue
 		arrow.forceMove(user.loc)
 		arrows -= arrow
 
 	update_icon()
 
 /obj/item/quiver/attackby(obj/A, loc, params)
+	prune_arrows()
 	if(A.type in subtypesof(/obj/item/ammo_casing/caseless/rogue))
 		if(A.type in subtypesof(/obj/item/ammo_casing/caseless/rogue/javelin))
 			to_chat(loc, span_warning("Javelins are too big to fit in a quiver, silly!"))
@@ -145,6 +169,7 @@
 	..()
 
 /obj/item/quiver/attack_right(mob/user)
+	prune_arrows()
 	if(arrows.len)
 		var/obj/O = arrows[arrows.len]
 		arrows -= O
@@ -154,6 +179,7 @@
 		return TRUE
 
 /obj/item/quiver/examine(mob/user)
+	prune_arrows()
 	. = ..()
 	if(arrows.len)
 		. += span_notice("[arrows.len] inside.")
@@ -297,16 +323,18 @@
 	dropshrink = 0.85
 
 /obj/item/quiver/javelin/attack_turf(turf/T, mob/living/user)
+	prune_arrows()
 	if(arrows.len >= max_storage)
 		to_chat(user, span_warning("My [src.name] is full!"))
 		return
 	to_chat(user, span_notice("I begin to gather the ammunition..."))
 	for(var/obj/item/ammo_casing/caseless/rogue/javelin in T.contents)
 		if(do_after(user, 5))
-			if(!eatarrow(javelin))
+			if(!eatarrow(javelin, T))
 				break
 
 /obj/item/quiver/javelin/attackby(obj/item/A, mob/user, params)
+	prune_arrows()
 	if(!istype(A, /obj/item/ammo_casing/caseless/rogue/javelin))
 		return ..()
 	if(length(arrows) >= max_storage)
@@ -330,6 +358,7 @@
 	return TRUE
 
 /obj/item/quiver/javelin/proc/draw_javelin(mob/user, active_only = FALSE)
+	prune_arrows()
 	if(!length(arrows))
 		to_chat(user, span_warning("[src] is empty!"))
 		return FALSE
@@ -350,9 +379,11 @@
 	return TRUE
 
 /obj/item/quiver/javelin/attack_right(mob/user)
+	prune_arrows()
 	return draw_javelin(user)
 
 /obj/item/quiver/javelin/examine(mob/user)
+	prune_arrows()
 	. = ..()
 	if(arrows.len)
 		. += span_notice("[arrows.len] inside.")
@@ -413,16 +444,18 @@
 	grid_width = 32
 
 /obj/item/quiver/sling/attack_turf(turf/T, mob/living/user)
+	prune_arrows()
 	if(arrows.len >= max_storage)
 		to_chat(user, span_warning("My [src.name] is full!"))
 		return
 	to_chat(user, span_notice("I begin to gather the ammunition..."))
 	for(var/obj/item/ammo_casing/caseless/rogue/sling_bullet in T.contents)
 		if(do_after(user, 5))
-			if(!eatarrow(sling_bullet))
+			if(!eatarrow(sling_bullet, T))
 				break
 
 /obj/item/quiver/sling/attackby(obj/A, loc, params)
+	prune_arrows()
 	if(A.type in subtypesof(/obj/item/ammo_casing/caseless/rogue/sling_bullet))
 		if(arrows.len < max_storage)
 			if(ismob(loc))
@@ -442,6 +475,7 @@
 	..()
 
 /obj/item/quiver/sling/attack_right(mob/user)
+	prune_arrows()
 	if(arrows.len)
 		var/obj/O = arrows[arrows.len]
 		arrows -= O
@@ -495,6 +529,7 @@
 	dropshrink = 0.5
 
 /obj/item/quiver/zigs/attackby(obj/A, loc, params)
+	prune_arrows()
 	if(A.type in subtypesof(/obj/item/clothing/mask/cigarette/rollie))
 		if(arrows.len < max_storage)
 			if(ismob(loc))
@@ -509,6 +544,7 @@
 	..()
 
 /obj/item/quiver/zigs/attack_right(mob/user)
+	prune_arrows()
 	if(arrows.len)
 		var/obj/O = arrows[arrows.len]
 		arrows -= O
