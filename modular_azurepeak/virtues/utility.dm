@@ -248,7 +248,7 @@
 
 /datum/virtue/utility/zchurch_keyholder
 	name = "Defiled Keyholder"
-	desc = "The 'Holy' See has their blood-stained grounds, and so do we. Underneath their noses, we pray to the true gods - I know the locations of the local heretic conclave and the bandit hideout.<br><i>For heretical characters. Keep the locations and entrances of both hideouts and the unholy things within them secret at all costs.</i>"
+	desc = "The 'Holy' See has their blood-stained grounds, and so do we. Underneath their noses, we pray to the true gods - I know the locations of the local heretic conclave and the bandit hideout.<br><i>For heretical characters. Keep both hideouts’ locations and entrances secret. Whatever unholy things you find inside must stay secret at all costs.</i>"
 	added_traits = list(TRAIT_ZURCH, TRAIT_BANDITCAMP)
 
 /datum/virtue/utility/mountable

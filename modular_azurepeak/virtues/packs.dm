@@ -258,7 +258,7 @@
 // Volf In Sheep's Clothing Pack: Resident + Defiled Keyholder
 /datum/virtue/pack/volfsheep
 	name = "Volf In Sheep's Clothing (-4 TRI)"
-	desc = "They let me into their businesses, their taverns, their homes, never knowing what lies behind this fake smile. But when the others come to bring down the Ten, they will have friends inside the walls.<br><i>For heretical characters. Keep the locations and entrances of both hideouts and the unholy things within them secret at all costs.</i>"
+	desc = "They let me into their businesses, their taverns, their homes, never knowing what lies behind this fake smile. But when the others come to bring down the Ten, they will have friends inside the walls.<br><i>For heretical characters. Keep both hideouts’ locations and entrances secret. Whatever unholy things you find inside must stay secret at all costs.</i>"
 	triumph_cost = 4
 	granted_virtues = list(
 		/datum/virtue/utility/resident,
