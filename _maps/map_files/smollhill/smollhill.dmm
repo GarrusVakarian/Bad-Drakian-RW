@@ -311,6 +311,9 @@
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/grove)
+"abc" = (
+/turf/open/floor/rogue/twig/platform,
+/area/rogue/outdoors/rtfield/rockhill/above)
 "abl" = (
 /obj/machinery/light/rogue/chand,
 /turf/open/transparent/openspace,
@@ -254643,7 +254646,7 @@ pOX
 xlA
 xlA
 qjU
-cSF
+abc
 fIY
 xlA
 xlA
@@ -254944,9 +254947,9 @@ jCh
 tgb
 xlA
 xlA
-xlA
-xlA
-xlA
+qjU
+abc
+fIY
 xlA
 xlA
 xlA
@@ -255246,9 +255249,9 @@ jCh
 pOX
 xlA
 xlA
-xlA
-xlA
-xlA
+qjU
+abc
+fIY
 xlA
 xlA
 xlA
@@ -255548,9 +255551,9 @@ wOD
 ryI
 xlA
 xlA
-xlA
-xlA
-xlA
+rBH
+eSZ
+hJx
 xlA
 xlA
 xlA
