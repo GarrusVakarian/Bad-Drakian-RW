@@ -580,6 +580,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 
 	// Visual feedback
 	to_chat(pet, span_userdanger("Your collar sends waves of arousal through your body!"))
+	to_chat(pet, span_love(pick(arousal_messages)))
 	pet.do_jitter_animation(20)
 	playsound(pet, 'sound/misc/vampirespell.ogg', 50, TRUE)
 	log_collar_command(pet, COLLAR_LOG_AROUSAL, "enabled=TRUE")
@@ -604,9 +605,6 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	if(!high_pop_mode || high_pop_feedback_allowed(pet, "arousal_fullscreen", 2 SECONDS))
 		pet.flash_fullscreen("love", /atom/movable/screen/fullscreen/love)
 
-	// Visual feedback each tick
-	if(!high_pop_mode || high_pop_feedback_allowed(pet, "arousal_message", 4 SECONDS))
-		to_chat(pet, span_love(pick(arousal_messages)))
 	if(!high_pop_mode || high_pop_feedback_allowed(pet, "arousal_jitter", 3 SECONDS))
 		pet.do_jitter_animation(10)
 
