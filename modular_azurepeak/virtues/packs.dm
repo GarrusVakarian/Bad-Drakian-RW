@@ -24,99 +24,81 @@
 // Bronze Biceps Pack: Both Bronze Arms
 // For those who have replaced both arms with mechanical prosthetics
 /datum/virtue/pack/bronzebiceps
-	name = "Bronze Biceps (-2 TRI)"
+	name = "Bronze Biceps"
 	desc = "Through wealth, misfortune, or perhaps experimentation, both of my arms have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzearm_r,
 		/datum/virtue/utility/bronzearm_l
 	)
-	custom_text = "Grants both Bronze Arm virtues:\n\
-	- Bronze Arm (R): Right arm replaced with bronze prosthetic\n\
-	- Bronze Arm (L): Left arm replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces both arms with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Heels Pack: Both Bronze Legs
 // For those who have replaced both legs with mechanical prosthetics
 /datum/virtue/pack/bronzeheel
-	name = "Bronze Heels (-2 TRI)"
+	name = "Bronze Heels"
 	desc = "Through wealth, misfortune, or perhaps experimentation, both of my legs have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzeleg_r,
 		/datum/virtue/utility/bronzeleg_l
 	)
-	custom_text = "Grants both Bronze Leg virtues:\n\
-	- Bronze Leg (R): Right leg replaced with bronze prosthetic\n\
-	- Bronze Leg (L): Left leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces both legs with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Southpaw Pack: Both Bronze Right Limbs
 // For those who have replaced both right limbs with mechanical prosthetics
 /datum/virtue/pack/bronzeright
-	name = "Bronze Southpaw (-2 TRI)"
+	name = "Bronze Southpaw"
 	desc = "Through wealth, misfortune, or perhaps experimentation, both of my right arm and leg have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzearm_r,
 		/datum/virtue/utility/bronzeleg_r
 	)
-	custom_text = "Grants both right Bronze limb virtues:\n\
-	- Bronze Arm (R): Right arm replaced with bronze prosthetic\n\
-	- Bronze Leg (R): Right leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces the right arm and right leg with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Orthodox Pack: Both Bronze Left Limbs
 // For those who have replaced both left limbs with mechanical prosthetics
 /datum/virtue/pack/bronzeleft
-	name = "Bronze Orthodox (-2 TRI)"
-	desc = "Through wealth, misfortune, or perhaps experimentation, both of my arms have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	name = "Bronze Orthodox"
+	desc = "Through wealth, misfortune, or perhaps experimentation, my left arm and leg have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzearm_l,
 		/datum/virtue/utility/bronzeleg_l
 	)
-	custom_text = "Grants both Left Bronze limb virtues:\n\
-	- Bronze Arm (L): Left arm replaced with bronze prosthetic\n\
-	- Bronze Leg (L): Left leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces the left arm and left leg with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Crosspaw Right Pack: One Bronze Right arm, One Bronze Left Leg
 // For those who have replaced right arm and left leg with prosthetics
 /datum/virtue/pack/bronzemixedr
-	name = "Bronze Crosspaw Right (-2 TRI)"
+	name = "Bronze Crosspaw Right"
 	desc = "Through wealth, misfortune, or perhaps experimentation, my right arm and left leg have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzearm_r,
 		/datum/virtue/utility/bronzeleg_l
 	)
-	custom_text = "Grants Bronze Arm Right and Brozne Leg Left virtues:\n\
-	- Bronze Arm (R): Right arm replaced with bronze prosthetic\n\
-	- Bronze Leg (L): Left leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces the right arm and left leg with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Crosspaw Left Pack: One Bronze Left arm, One Bronze Right Leg
 // For those who have replaced left arm and right leg with prosthetics
 /datum/virtue/pack/bronzemixedl
-	name = "Bronze Crosspaw Left (-2 TRI)"
+	name = "Bronze Crosspaw Left"
 	desc = "Through wealth, misfortune, or perhaps experimentation, my left arm and right leg been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzearm_l,
 		/datum/virtue/utility/bronzeleg_r
 	)
-	custom_text = "Grants Bronze Arm Left and Bronze Leg Right virtues:\n\
-	- Bronze Arm (L): Left arm replaced with bronze prosthetic\n\
-	- Bronze Leg (R): Right leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces the left arm and right leg with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Golem Pack: Both Bronze Arms and Legs
 // For those who have replaced both arms and legs with mechanical prosthetics
 /datum/virtue/pack/bronzegolem
-	name = "Bronze Golem (-4 TRI)"
+	name = "Bronze Golem (-2 TRI)"
 	desc = "Through wealth, misfortune, or experimentation, all four of my limbs have been replaced with bronze prosthetics."
-	triumph_cost = 4
+	triumph_cost = 2
 	added_skills = list(list(/datum/skill/craft/engineering, 2, 6))
 	fitted_prosthetics = list(
 		/obj/item/bodypart/r_arm/prosthetic/bronzeright/fitted,

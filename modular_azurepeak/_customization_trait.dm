@@ -46,6 +46,18 @@
 /datum/customization_trait/proc/get_fitted_prosthetics()
 	return fitted_prosthetics
 
+/datum/customization_trait/proc/shares_prosthetic_zone(datum/customization_trait/other)
+	var/list/limbs = get_fitted_prosthetics()
+	if(!length(limbs))
+		return FALSE
+	var/list/other_limbs = other.get_fitted_prosthetics()
+	for(var/limb_type as anything in limbs)
+		var/zone = prosthetic_zone(limb_type)
+		for(var/other_limb_type as anything in other_limbs)
+			if(zone == prosthetic_zone(other_limb_type))
+				return TRUE
+	return FALSE
+
 /datum/customization_trait/proc/prosthetics_fit_preferences(datum/preferences/prefs)
 	for(var/limb_type as anything in get_fitted_prosthetics())
 		if(!prefs.pref_species?.can_fit_prosthetic(prosthetic_zone(limb_type), !!prefs.taur_type))

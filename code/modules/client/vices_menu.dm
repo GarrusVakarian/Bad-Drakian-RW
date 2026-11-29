@@ -43,9 +43,7 @@
 	var/datum/customization_trait/existing = get_customization_pick(existing_type)
 	if(!pick || !existing)
 		return FALSE
-	var/list/pick_limbs = pick.get_fitted_prosthetics()
-	var/list/existing_limbs = existing.get_fitted_prosthetics()
-	if(length(pick_limbs) && length(existing_limbs) && length(pick_limbs & existing_limbs))
+	if(pick.shares_prosthetic_zone(existing))
 		if(show_message && user)
 			to_chat(user, span_warning("[pick.name] and [existing.name] replace the same limb."))
 		return TRUE
@@ -84,6 +82,10 @@
 	for(var/datum/quirk/Q in quirks)
 		if(!Q || Q.type == pick_type)
 			continue
+		if(pick.shares_prosthetic_zone(Q))
+			if(show_message && user)
+				to_chat(user, span_warning("[pick.name] and [Q.name] replace the same limb."))
+			return TRUE
 		if(length(pick.incompatible_quirks) && (Q.type in pick.incompatible_quirks))
 			if(show_message && user)
 				to_chat(user, span_warning("[pick.name] conflicts with [Q.name]!"))
@@ -1912,7 +1914,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				var/datum/virtue/selected = virtues_available[choice]
 				if(virtue && check_pick_virtue_conflict(selected.type, virtue.type, TRUE, usr))
 					return
-				if(length(selected.get_fitted_prosthetics()) && (!selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtue && check_pick_virtue_conflict(selected.type, virtue.type))))
+				if(length(selected.get_fitted_prosthetics()) && (statpack.name != "Virtuous" || !selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtue && check_pick_virtue_conflict(selected.type, virtue.type))))
 					return
 				virtuetwo = selected
 				to_chat(usr, span_notice("Selected [choice] as second virtue."))
@@ -2030,7 +2032,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				if(length(selected.fitted_prosthetics))
 					if(QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
 						return
-					if(!selected.prosthetics_fit_preferences(src) || check_quirk_virtue_conflict(selected.type) || check_pick_vice_conflict(selected.type))
+					if(!selected.prosthetics_fit_preferences(src) || check_quirk_virtue_conflict(selected.type) || check_pick_vice_conflict(selected.type) || check_pick_quirk_conflict(selected.type))
 						return
 				if(istype(selected, /datum/quirk/high_milk_production))
 					if(QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
