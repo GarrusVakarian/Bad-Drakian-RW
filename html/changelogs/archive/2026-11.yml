@@ -1381,3 +1381,6 @@
   - config: (hugmeorelse) Added documented sound and point ambience settings.
   - server: (Arturlang) BYOND 516 is required to compile. CI now checks for missing
       DME and test includes.
+2026-11-29:
+  GarrusVakarian:
+  - code_imp: DreamMaker compilation is fixed now. For realsies.
