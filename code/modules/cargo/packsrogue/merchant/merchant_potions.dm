@@ -8,9 +8,9 @@
 	crate_type = /obj/structure/closet/crate/chest/merchant
 
 /datum/supply_pack/rogue/potions/rotcure
-	name = "Rot Cure Potion"
+	name = "Rot-Cure Vial"
 	cost = 240
-	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure)
+	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure/single_dose)
 
 /datum/supply_pack/rogue/potions/healthpot
 	name = "Healing Potion"
