@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Dreamwalker marks follow living targets through shapeshifting. A form change interrupts an ongoing extraction or summon."
