@@ -470,6 +470,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 		return list("unavailable" = "The Rosewall gives no bearing this far from the realm.")
 
 	var/list/players_at = list()
+	var/list/local_tiles = list()
 	var/turf/nearest_person
 	var/person_distance = INFINITY
 	var/eligible_count = 0
@@ -482,18 +483,22 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 			continue
 		players_at[tile]++
 		eligible_count++
-		if(player != viewer)
+		// Normal speech and the default view reach seven tiles. Treat immediately
+		// adjacent floors as local too, since open floors can carry sight and sound.
+		if(abs(tile.z - origin.z) <= 1 && max(abs(tile.x - origin.x), abs(tile.y - origin.y)) <= DEFAULT_MESSAGE_RANGE)
+			local_tiles[tile] = TRUE
+		else if(player != viewer)
 			var/distance = company_distance(origin, tile)
 			if(distance < person_distance)
 				person_distance = distance
 				nearest_person = tile
 
 	var/list/results = list(
-		"nearest_person" = nearest_person ? describe_company_location(origin, nearest_person) : "No one else is nearby.",
+		"nearest_person" = nearest_person ? describe_company_location(origin, nearest_person) : "No one found beyond local range.",
 		"nearest_gathering" = "No gathering found.",
 		"largest_gathering" = "No gathering found.",
 	)
-	if(eligible_count < ROSEWALL_COMPANY_MINIMUM)
+	if(!nearest_person || eligible_count < ROSEWALL_COMPANY_MINIMUM)
 		return results
 
 	// Everyone in one bucket is within the gathering radius of each other.
@@ -501,6 +506,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	var/bucket_size = ROSEWALL_COMPANY_RADIUS + 1
 	var/list/buckets = list()
 	var/list/bucket_sizes = list()
+	var/list/local_buckets = list()
 	var/list/bucket_by_tile = list()
 	for(var/turf/tile as anything in players_at)
 		var/bucket_x = FLOOR((tile.x - 1) / bucket_size, 1)
@@ -512,6 +518,8 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 			buckets[key] = bucket = list()
 		bucket += tile
 		bucket_sizes[key] += players_at[tile]
+		if(local_tiles[tile])
+			local_buckets[key] = TRUE
 
 	var/turf/nearest_gathering
 	var/turf/largest_gathering
@@ -539,10 +547,15 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 
 	for(var/turf/center as anything in players_at)
 		var/key = bucket_by_tile[center]
+		if(local_buckets[key])
+			continue
 		var/count = bucket_sizes[key]
 		var/list/neighbor_tiles = neighbor_tiles_by_bucket[key]
 		for(var/turf/tile as anything in neighbor_tiles)
 			if(get_dist(center, tile) <= ROSEWALL_COMPANY_RADIUS)
+				if(local_tiles[tile])
+					count = 0
+					break
 				count += players_at[tile]
 		if(count < ROSEWALL_COMPANY_MINIMUM)
 			continue
@@ -556,19 +569,17 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 			largest_gathering = center
 
 	if(nearest_gathering)
-		results["nearest_gathering"] = describe_company_location(origin, nearest_gathering, ROSEWALL_COMPANY_RADIUS)
-		results["largest_gathering"] = largest_gathering == nearest_gathering ? "Same as the nearest gathering." : describe_company_location(origin, largest_gathering, ROSEWALL_COMPANY_RADIUS)
+		results["nearest_gathering"] = describe_company_location(origin, nearest_gathering)
+		results["largest_gathering"] = largest_gathering == nearest_gathering ? "Same as the nearest gathering." : describe_company_location(origin, largest_gathering)
 	return results
 
 /obj/structure/roguemachine/rosewall/proc/company_distance(turf/origin, turf/target)
 	return max(abs(target.x - origin.x), abs(target.y - origin.y)) + abs(target.z - origin.z) * ROSEWALL_COMPANY_FLOOR_WEIGHT
 
-/obj/structure/roguemachine/rosewall/proc/describe_company_location(turf/origin, turf/target, gathering_radius = 0)
+/obj/structure/roguemachine/rosewall/proc/describe_company_location(turf/origin, turf/target)
 	if(origin.z != target.z)
 		return "[capitalize(describe_cross_level_tracking(origin, target))]."
 	var/distance = get_dist(origin, target)
-	if(distance <= gathering_radius)
-		return gathering_radius ? "You're already at a gathering." : "Here."
 	return "[distance] tile\s to the [dir2text(get_dir(origin, target))], on this level."
 
 #undef ROSEWALL_COMPANY_RADIUS
