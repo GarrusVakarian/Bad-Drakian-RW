@@ -18,7 +18,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 #define ROSEWALL_STATUS_HIRED "Hired"
 #define ROSEWALL_STATUS_DND "Do not Disturb"
 
-GLOBAL_LIST_EMPTY(rosewall_detection_paused)
+GLOBAL_LIST_EMPTY(rosewall_detection_round_overrides)
 GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 
 /client
@@ -468,18 +468,28 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 		responder.log_talk("offer response: [response_type]", LOG_SAY, tag="rosewall offer response (to [key_name(sender)])")
 		return
 
+/client/proc/rosewall_detection_is_enabled()
+	if(!prefs)
+		return FALSE
+	var/round_override = GLOB.rosewall_detection_round_overrides[ckey]
+	return isnull(round_override) ? prefs.rosewall_detection : round_override
+
 /client/proc/change_rosewall_detection()
 	if(!prefs)
 		return FALSE
+	var/was_enabled = rosewall_detection_is_enabled()
 	prefs.rosewall_detection = !prefs.rosewall_detection
-	var/paused = GLOB.rosewall_detection_paused[ckey]
-	if(!paused)
-		if(prefs.rosewall_detection)
+	// An explicit account opt-out also ends a temporary opt-in.
+	if(!prefs.rosewall_detection && GLOB.rosewall_detection_round_overrides[ckey])
+		GLOB.rosewall_detection_round_overrides -= ckey
+	var/is_enabled = rosewall_detection_is_enabled()
+	if(is_enabled != was_enabled)
+		if(is_enabled)
 			GLOB.rosewall_company_consent_revision++
 		else
 			clear_rosewall_company_readings()
 	prefs.save_preferences()
-	if(prefs.rosewall_detection && paused)
+	if(prefs.rosewall_detection && !is_enabled)
 		to_chat(src, "Rosewall detection is enabled in Content Toggles. Rosewall Privacy is still on for this round.")
 	else
 		to_chat(src, "Rosewall detection is now [prefs.rosewall_detection ? "enabled" : "disabled"].")
@@ -488,17 +498,17 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 /client/proc/toggle_rosewall_round_privacy()
 	if(!prefs || !ckey)
 		return FALSE
-	if(!prefs.rosewall_detection)
-		to_chat(src, "Rosewall detection is disabled in Content Toggles.")
-		return FALSE
-	if(GLOB.rosewall_detection_paused[ckey])
-		GLOB.rosewall_detection_paused -= ckey
-		GLOB.rosewall_company_consent_revision++
-		to_chat(src, "Rosewall detection has resumed for this round.")
+	var/is_enabled = !rosewall_detection_is_enabled()
+	if(is_enabled == prefs.rosewall_detection)
+		GLOB.rosewall_detection_round_overrides -= ckey
 	else
-		GLOB.rosewall_detection_paused[ckey] = TRUE
+		GLOB.rosewall_detection_round_overrides[ckey] = is_enabled
+	if(is_enabled)
+		GLOB.rosewall_company_consent_revision++
+		to_chat(src, "Rosewall detection is now enabled for this round.")
+	else
 		clear_rosewall_company_readings()
-		to_chat(src, "Rosewall detection is now paused for this round.")
+		to_chat(src, "Rosewall detection is now disabled for this round.")
 	return TRUE
 
 /proc/clear_rosewall_company_readings()
@@ -536,7 +546,7 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 	var/eligible_count = 0
 	var/afk_timeout = CONFIG_GET(number/inactivity_period)
 	for(var/mob/living/player as anything in GLOB.player_list)
-		if(!isliving(player) || player.stat == DEAD || !player.client?.prefs?.rosewall_detection || GLOB.rosewall_detection_paused[player.client.ckey] || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING)
+		if(!isliving(player) || player.stat == DEAD || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING || !player.client?.rosewall_detection_is_enabled())
 			continue
 		var/turf/tile = get_turf(player)
 		if(!tile || !main_map.contains(tile) || player.client.is_afk(afk_timeout))

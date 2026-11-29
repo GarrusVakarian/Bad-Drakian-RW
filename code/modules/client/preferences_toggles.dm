@@ -155,7 +155,10 @@
 		list("id" = "xp_text", "label" = "Show XP Text", "enabled" = !!(owner.prefs.floating_text_toggles & XP_TEXT), "desc" = "Show floating XP gain popups."),
 	)
 
-	var/rosewall_label = owner.prefs.rosewall_detection && GLOB.rosewall_detection_paused[owner.ckey] ? "Rosewall Detection (Paused this round)" : "Rosewall Detection"
+	var/rosewall_label = "Rosewall Detection"
+	var/rosewall_effective = owner.rosewall_detection_is_enabled()
+	if(rosewall_effective != owner.prefs.rosewall_detection)
+		rosewall_label = rosewall_effective ? "Rosewall Detection (Active this round)" : "Rosewall Detection (Paused this round)"
 	var/list/gameplay_entries = list(
 		list("id" = "rosewall_detection", "label" = rosewall_label, "enabled" = !!owner.prefs.rosewall_detection, "desc" = "Let other players use the Rosewall's Find Company tab to get directions to you. You may also count toward a gathering."),
 		list("id" = "autoconsume", "label" = "AutoConsume", "enabled" = !!owner.prefs.autoconsume, "desc" = "Repeat consume/feed interactions automatically."),
@@ -645,7 +648,7 @@
 /client/verb/toggle_rosewall_privacy()
 	set category = "IC"
 	set name = "Toggle Rosewall Privacy"
-	set desc = "Pause or resume Rosewall detection for this round without changing your saved preference."
+	set desc = "Change whether the Rosewall can detect you this round without changing your saved preference."
 	if(toggle_rosewall_round_privacy() && toggles_menu)
 		SStgui.update_uis(toggles_menu)
 
