@@ -227,25 +227,22 @@
 	var/mob/living/carbon/human/recipient
 	var/obj/item/roguemachine/mastermail/master
 	var/destination_key = LOWER_TEXT(destination)
-	var/fax_destination
+	var/office_tag
 	for(var/office in fax_destinations)
 		if(destination_key == LOWER_TEXT(office))
-			fax_destination = office
+			office_tag = office
 			break
-	if(fax_destination)
-		if(!istype(parcel, /obj/item/paper))
-			to_chat(user, span_warning("[fax_destination] accepts letters only."))
-			return FALSE
-		destination = fax_destination
-	else if(destination_key == LOWER_TEXT(KINGSFIELD_MAILTAG))
+	if(destination_key == LOWER_TEXT(KINGSFIELD_MAILTAG))
+		office_tag = KINGSFIELD_MAILTAG
+	if(office_tag)
 		for(var/obj/structure/roguemachine/mail/machine as anything in SSroguemachine.hermailers)
-			if(machine.mailtag == KINGSFIELD_MAILTAG)
+			if(machine.mailtag == office_tag)
 				box = machine
 				break
 		if(!box)
-			to_chat(user, span_warning("The Kingsfield HERMES is unavailable."))
+			to_chat(user, span_warning("The [office_tag] HERMES is unavailable."))
 			return FALSE
-		destination = KINGSFIELD_MAILTAG
+		destination = office_tag
 	else if(copytext(destination, 1, 2) == "#")
 		var/static/regex/box_address = regex("^#\[0-9\]+$")
 		if(box_address.Find(destination))
@@ -257,6 +254,8 @@
 		if(!box)
 			to_chat(user, span_warning("No HERMES has that number."))
 			return FALSE
+		if(box.mailtag in fax_destinations)
+			destination = box.mailtag
 	else
 		for(var/mob/living/carbon/human/person as anything in GLOB.human_list)
 			if(LOWER_TEXT(person.real_name) == destination_key)
@@ -270,13 +269,14 @@
 		if(QDELETED(master))
 			to_chat(user, span_warning("The master of mails has perished?"))
 			return FALSE
-	if(fax_destination)
+	if(box)
+		var/atom/delivery_location = box.drop_location()
+		if(!delivery_location)
+			to_chat(user, span_warning("The destination HERMES is unavailable."))
+			return FALSE
 		if(hand_delivery && !user.temporarilyRemoveItemFromInventory(parcel))
 			return FALSE
-	else if(box)
-		if(hand_delivery && !user.temporarilyRemoveItemFromInventory(parcel))
-			return FALSE
-		parcel.forceMove(box.drop_location())
+		parcel.forceMove(delivery_location)
 	else
 		var/datum/component/storage/storage = master.GetComponent(/datum/component/storage)
 		if(!storage?.handle_item_insertion(parcel, TRUE, hand_delivery ? user : null))
@@ -299,12 +299,9 @@
 	if(letter != parcel)
 		parcel.update_icon()
 	GLOB.fax_panel.register_player_letter(sender, destination, letter?.info, user.ckey, recipient?.ckey, istype(parcel, /obj/item/smallDelivery) ? parcel : null)
-	if(fax_destination)
-		GLOB.fax_panel.notify_office_mail(parcel, user, fax_destination)
-		qdel(parcel)
-	else if(box)
-		if(box.mailtag == KINGSFIELD_MAILTAG)
-			GLOB.fax_panel.notify_office_mail(parcel, user, KINGSFIELD_MAILTAG)
+	if(box)
+		if(box.mailtag == KINGSFIELD_MAILTAG || (box.mailtag in fax_destinations))
+			GLOB.fax_panel.notify_office_mail(parcel, user, box.mailtag)
 		box.say("New mail!")
 		playsound(box, 'sound/misc/hiss.ogg', 100, FALSE, -1)
 	else
