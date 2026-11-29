@@ -2200,6 +2200,10 @@
 		if(target.compliance || target.surrendering)
 			surrender_mod = 0.5
 
+	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = what
+	if(final_where == SLOT_NECK && !where_list && istype(collar) && ishuman(who))
+		return collar.apply_to(who, src, via_strip_menu = TRUE)
+
 	who.visible_message(span_notice("[src] tries to put [what] on [who]."), span_notice("[src] tries to put [what] on you."), null, null, src)
 	to_chat(src, span_notice("I try to put [what] on [who]..."))
 	if(do_mob(src, who, what.equip_delay_other * surrender_mod))

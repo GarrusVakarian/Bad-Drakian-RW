@@ -228,7 +228,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 
 // Validates final control binding and re-emits gain signal to ensure listeners are synchronized.
 /datum/component/collar_master/proc/verify_control_binding(mob/living/carbon/human/pet, obj/item/control_item)
-	if(!pet || !control_item)
+	if(QDELETED(pet) || QDELETED(control_item) || !(pet in my_pets) || control_item.loc != pet)
 		return
 
 	var/datum/mind/master = get_control_item_master(control_item)
@@ -250,7 +250,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 
 // Final delayed signal pulse for robustness after equip/bind transitions.
 /datum/component/collar_master/proc/final_verify_binding(mob/living/carbon/human/pet, obj/item/control_item)
-	if(!pet || !control_item)
+	if(QDELETED(pet) || QDELETED(control_item) || !(pet in my_pets) || control_item.loc != pet)
 		return
 
 	var/datum/mind/master = get_control_item_master(control_item)
@@ -808,10 +808,8 @@ GLOBAL_LIST_EMPTY(collar_masters)
 		return FALSE
 
 	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = pet.get_item_by_slot(SLOT_NECK)
-	if(istype(collar))
-		SEND_SIGNAL(pet, COMSIG_CARBON_LOSE_COLLAR)
+	if(istype(collar) && collar.collar_master == mindparent && HAS_TRAIT_FROM(collar, TRAIT_NODROP, CURSED_ITEM_TRAIT))
 		pet.dropItemToGround(collar, force = TRUE)
-		REMOVE_TRAIT(collar, TRAIT_NODROP, CURSED_ITEM_TRAIT)
 
 	var/obj/item/chastity/device = pet.chastity_device
 	if(istype(device) && device.chastity_cursed && device.chastity_master == mindparent)

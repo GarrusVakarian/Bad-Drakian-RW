@@ -942,13 +942,13 @@
 		to_chat(src, "You can now be collared.")
 		return
 	to_chat(src, "You are no longer able to be collared")
-	if(!ishuman(usr))
+	if(!ishuman(mob))
 		return
-	var/mob/living/carbon/human/human_user = usr
+	var/mob/living/carbon/human/human_user = mob
 	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = human_user.wear_neck
 	if(!istype(collar))
 		return
-	collar.dropped(human_user)
+	human_user.dropItemToGround(collar, force = TRUE)
 
 /client/verb/toggle_milkable() // toggles being milked by players clicking the chest with a container to milk player breasts
 	set category = "Options"
