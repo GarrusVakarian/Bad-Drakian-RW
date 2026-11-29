@@ -105,6 +105,16 @@
 /datum/species/werewolf/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	. = ..()
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	RegisterSignal(C, COMSIG_MOVABLE_BARK, PROC_REF(cancel_default_bark))
+
+/datum/species/werewolf/on_species_loss(mob/living/carbon/C)
+	. = ..()
+	UnregisterSignal(C, COMSIG_MOB_SAY)
+	UnregisterSignal(C, COMSIG_MOVABLE_BARK)
+
+/datum/species/werewolf/proc/cancel_default_bark(datum/source, list/hearers, distance, volume, pitch)
+	SIGNAL_HANDLER
+	return TRUE
 
 /datum/species/werewolf/update_damage_overlays(mob/living/carbon/human/H)
 	H.remove_overlay(DAMAGE_LAYER)
