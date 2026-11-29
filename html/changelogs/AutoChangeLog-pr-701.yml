@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Flavorless ingredients no longer cause blank taste messages or drown out other flavors. This means zbane in food/drinks is now undetectable from taste."
