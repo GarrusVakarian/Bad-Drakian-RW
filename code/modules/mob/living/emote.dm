@@ -1210,9 +1210,11 @@
 /datum/emote/flip/can_run_emote(mob/user, status_check = TRUE, intentional = FALSE)
 	if(!..())
 		return FALSE
+	var/mob/living/carbon/human/flipper = user
+	if(flipper.job != "Jester" && flipper.advjob != "Harlequin" && flipper.advjob != "Heartfeltian Jester")
+		return FALSE
 	if(!status_check)
 		return TRUE
-	var/mob/living/carbon/human/flipper = user
 	return flipper.stat == CONSCIOUS && (flipper.mobility_flags & MOBILITY_STAND) && !flipper.IsImmobilized() && !flipper.buckled && !flipper.has_buckled_mobs() && isturf(flipper.loc)
 
 /datum/emote/flip/run_emote(mob/user, params, type_override, intentional)
