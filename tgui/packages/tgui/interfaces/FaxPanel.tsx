@@ -50,6 +50,7 @@ const STAMPS = [
   { key: 'none', label: 'None' },
   { key: 'royal', label: '✦ Royal Seal' },
   { key: 'inquisitor', label: '✠ Otavan Inquisition' },
+  { key: 'holy_see', label: '✦ Holy See' },
   { key: 'merchant', label: '⚖ Guild Merchant' },
   { key: 'steward', label: '❧ Steward of Roguetown' },
   { key: 'kingsfield', label: '⚜ Kingsfield' },
@@ -77,6 +78,21 @@ const STAMP_PREVIEW_STYLE: Record<string, React.CSSProperties> = {
     display: 'inline-block', width: '64px', height: '64px', borderRadius: '50%',
     border: '3px solid #6b0000', background: '#fff8f5', lineHeight: '58px',
     fontSize: '8px', fontWeight: 'bold', color: '#6b0000', textAlign: 'center',
+  },
+  holy_see: {
+    display: 'inline-flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '64px',
+    height: '64px',
+    borderRadius: '50%',
+    border: '3px double #8b6914',
+    background: '#fff9e8',
+    fontSize: '9px',
+    fontWeight: 'bold',
+    color: '#795712',
+    textAlign: 'center',
   },
   merchant: {
     display: 'inline-block', width: '64px', height: '64px', borderRadius: '50%',
@@ -125,6 +141,12 @@ const STAMP_PREVIEW_STYLE: Record<string, React.CSSProperties> = {
 const STAMP_LABELS: Record<string, React.ReactNode> = {
   royal: '✦ ROYAL ✦',
   inquisitor: '✠ OTAVAN ✠',
+  holy_see: (
+    <>
+      <span>✦</span>
+      <span>HOLY SEE</span>
+    </>
+  ),
   merchant: '⚖ GUILD ⚖',
   steward: '❧ STEWARD ❧',
   kingsfield: <><span>CITY OF</span><span>KINGSFIELD</span></>,

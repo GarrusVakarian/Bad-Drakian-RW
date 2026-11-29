@@ -15,6 +15,7 @@
 	pixel_y = 32
 	var/coin_loaded = 0
 	var/static/list/next_free_send = list()
+	var/static/list/fax_destinations = list("Otavian Inquisition", "Holy See")
 	var/inqcoins = 0
 	var/inqonly = FALSE // Has the Inquisitor locked Marque-spending for lessers?
 	var/keycontrol = "puritan"
@@ -150,7 +151,14 @@
 		ui.open()
 
 /obj/structure/roguemachine/mail/ui_static_data(mob/user)
-	return list("paper_cost" = HERMES_PAPER_COST, "quill_cost" = HERMES_QUILL_COST, "letter_cost" = HERMES_LETTER_COST, "letter_limit" = HERMES_LETTER_LIMIT, "name_limit" = MAX_NAME_LEN)
+	return list(
+		"paper_cost" = HERMES_PAPER_COST,
+		"quill_cost" = HERMES_QUILL_COST,
+		"letter_cost" = HERMES_LETTER_COST,
+		"letter_limit" = HERMES_LETTER_LIMIT,
+		"name_limit" = MAX_NAME_LEN,
+		"fax_destinations" = fax_destinations,
+	)
 
 /obj/structure/roguemachine/mail/ui_data(mob/user)
 	return list("balance" = coin_loaded, "free_send_remaining_ds" = free_send_remaining(user), "marquette_in_use" = inqcoins > 0)
@@ -213,12 +221,23 @@
 /obj/structure/roguemachine/mail/proc/send_mail(obj/item/parcel, destination, sender, mob/user, hand_delivery = FALSE)
 	destination = trim(destination)
 	if(!length(destination) || length_char(destination) > MAX_NAME_LEN)
-		to_chat(user, span_warning("Enter a character's name or a HERMES number."))
+		to_chat(user, span_warning("Enter a recipient or a HERMES number."))
 		return FALSE
 	var/obj/structure/roguemachine/mail/box
 	var/mob/living/carbon/human/recipient
 	var/obj/item/roguemachine/mastermail/master
-	if(LOWER_TEXT(destination) == LOWER_TEXT(KINGSFIELD_MAILTAG))
+	var/destination_key = LOWER_TEXT(destination)
+	var/fax_destination
+	for(var/office in fax_destinations)
+		if(destination_key == LOWER_TEXT(office))
+			fax_destination = office
+			break
+	if(fax_destination)
+		if(!istype(parcel, /obj/item/paper))
+			to_chat(user, span_warning("[fax_destination] accepts letters only."))
+			return FALSE
+		destination = fax_destination
+	else if(destination_key == LOWER_TEXT(KINGSFIELD_MAILTAG))
 		for(var/obj/structure/roguemachine/mail/machine as anything in SSroguemachine.hermailers)
 			if(machine.mailtag == KINGSFIELD_MAILTAG)
 				box = machine
@@ -240,7 +259,7 @@
 			return FALSE
 	else
 		for(var/mob/living/carbon/human/person as anything in GLOB.human_list)
-			if(LOWER_TEXT(person.real_name) == LOWER_TEXT(destination))
+			if(LOWER_TEXT(person.real_name) == destination_key)
 				recipient = person
 				break
 		if(!recipient)
@@ -251,7 +270,10 @@
 		if(QDELETED(master))
 			to_chat(user, span_warning("The master of mails has perished?"))
 			return FALSE
-	if(box)
+	if(fax_destination)
+		if(hand_delivery && !user.temporarilyRemoveItemFromInventory(parcel))
+			return FALSE
+	else if(box)
 		if(hand_delivery && !user.temporarilyRemoveItemFromInventory(parcel))
 			return FALSE
 		parcel.forceMove(box.drop_location())
@@ -277,9 +299,12 @@
 	if(letter != parcel)
 		parcel.update_icon()
 	GLOB.fax_panel.register_player_letter(sender, destination, letter?.info, user.ckey, recipient?.ckey, istype(parcel, /obj/item/smallDelivery) ? parcel : null)
-	if(box)
+	if(fax_destination)
+		GLOB.fax_panel.notify_office_mail(parcel, user, fax_destination)
+		qdel(parcel)
+	else if(box)
 		if(box.mailtag == KINGSFIELD_MAILTAG)
-			GLOB.fax_panel.notify_kingsfield_mail(parcel, user)
+			GLOB.fax_panel.notify_office_mail(parcel, user, KINGSFIELD_MAILTAG)
 		box.say("New mail!")
 		playsound(box, 'sound/misc/hiss.ogg', 100, FALSE, -1)
 	else
@@ -626,7 +651,7 @@
 			return
 		if(alert(user, "Send Mail?", "HERMES", "Yes", "No") != "Yes")
 			return
-		var/destination = input(user, "Where to? (Person or #number)", "HERMES") as null|text
+		var/destination = input(user, "Where to? Enter a name, a HERMES number, or an office ([jointext(fax_destinations, ", ")]).", "HERMES") as null|text
 		if(!destination)
 			return
 		var/sender = input(user, "Who is this from? (Leave blank to send anonymously)", "HERMES") as null|text

@@ -22,11 +22,11 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	var/player_cache_expires = 0
 	var/archive_count = 0
 
-	/// Copies of mail delivered to the Kingsfield HERMES, keyed by id, so admins can still read them if the original is gone.
-	var/list/kingsfield_mail = list()
-	var/kingsfield_mail_count = 0
-	/// Sender ckey -> world.time they can next trigger a Kingsfield popup.
-	var/list/kingsfield_popup_times = list()
+	/// Readable copies of mail to Kingsfield and other offices, keyed by id.
+	var/list/office_mail = list()
+	var/office_mail_count = 0
+	/// Sender ckey -> next time they can trigger an office mail popup.
+	var/list/office_popup_times = list()
 
 /datum/fax_panel/proc/refresh_ui_cache(force = FALSE)
 	if(force || world.time >= hermes_cache_expires)
@@ -126,27 +126,27 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 		"item_path" = item_path ? "[item_path]" : null,
 	))
 
-/// Called when mail lands at the Kingsfield HERMES. Saves a copy, posts to admin chat and prompts online admins.
-/datum/fax_panel/proc/notify_kingsfield_mail(obj/item/mail, mob/sender)
+/// Save a readable copy and notify staff when HERMES mail is addressed to an office.
+/datum/fax_panel/proc/notify_office_mail(obj/item/mail, mob/sender, destination)
 	var/kind = istype(mail, /obj/item/smallDelivery) ? "package" : "letter"
-	var/id = "[++kingsfield_mail_count]"
-	kingsfield_mail[id] = list("kind" = kind, "sender" = mail.mailer, "content" = kingsfield_mail_copy(mail))
-	if(kingsfield_mail.len > 200)
-		kingsfield_mail.Cut(1, 2)
+	var/id = "[++office_mail_count]"
+	office_mail[id] = list("kind" = kind, "sender" = mail.mailer, "destination" = destination, "content" = office_mail_copy(mail))
+	if(office_mail.len > LETTER_ARCHIVE_MAX)
+		office_mail.Cut(1, 2)
 
-	message_admins("New [kind] delivered to Kingsfield from '[mail.mailer]', sent by [key_name_admin(sender)]. <a href='?src=[REF(src)];open_kingsfield=[id]'>(OPEN)</a>")
-	log_admin("[key_name(sender)] sent a [kind] to Kingsfield from '[mail.mailer]'.")
+	message_admins("New [kind] delivered to [destination] from '[mail.mailer]', sent by [key_name_admin(sender)]. <a href='?src=[REF(src)];open_office_mail=[id]'>(OPEN)</a>")
+	log_admin("[key_name(sender)] sent a [kind] to [destination] from '[mail.mailer]'.")
 
 	var/sender_ckey = sender.ckey || "unknown"
-	if(world.time < kingsfield_popup_times[sender_ckey])
+	if(world.time < office_popup_times[sender_ckey])
 		return
-	kingsfield_popup_times[sender_ckey] = world.time + 1 MINUTES
+	office_popup_times[sender_ckey] = world.time + 1 MINUTES
 	var/message = "[capitalize(kind)] from [mail.mailer]<br>Sent by [sender.real_name] ([sender_ckey])"
 	for(var/client/C in GLOB.admins)
 		if(check_rights_for(C, R_ADMIN))
-			show_kingsfield_popup(C.mob, id, message)
+			show_office_mail_popup(C.mob, id, message, destination)
 
-/datum/fax_panel/proc/kingsfield_mail_copy(obj/item/mail)
+/datum/fax_panel/proc/office_mail_copy(obj/item/mail)
 	if(istype(mail, /obj/item/paper))
 		var/obj/item/paper/letter = mail
 		return letter.build_read_info(FALSE)
@@ -158,32 +158,34 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 			item_names += html_encode(contained.name)
 	return "[note_text]<hr><b>Package contents:</b> [item_names.len ? jointext(item_names, ", ") : "nothing"]"
 
-/datum/fax_panel/proc/show_kingsfield_popup(mob/admin, id, message)
+/datum/fax_panel/proc/show_office_mail_popup(mob/admin, id, message, destination)
 	set waitfor = FALSE
+	if(!check_rights_for(admin?.client, R_ADMIN))
+		return
 	SEND_SOUND(admin, 'sound/misc/mail.ogg')
 	window_flash(admin.client)
-	if(askuser(admin, message, "Message received at Kingsfield", "Okay", "Open now", StealFocus = FALSE, Width = 400, Height = 200) == 2)
-		open_kingsfield_mail(admin, id)
+	if(askuser(admin, message, "Message received at [destination]", "Okay", "Open now", StealFocus = FALSE, Width = 400, Height = 200) == 2)
+		open_office_mail(admin, id)
 
-/// Shows an admin the saved copy, leaving the real letter sealed, and opens the Letter Panel.
-/datum/fax_panel/proc/open_kingsfield_mail(mob/user, id)
+/// Open the saved copy and the Letter Panel without unsealing any physical mail.
+/datum/fax_panel/proc/open_office_mail(mob/user, id)
 	if(!check_rights_for(user?.client, R_ADMIN))
 		return
-	var/list/mail = kingsfield_mail[id]
+	var/list/mail = office_mail[id]
 	if(!mail)
-		to_chat(user, span_warning("That Kingsfield mail is no longer on record."))
+		to_chat(user, span_warning("That letter or package is no longer on record."))
 		return
-	message_admins("[key_name_admin(user)] has opened the [mail["kind"]] sent to Kingsfield from '[mail["sender"]]'.")
-	log_admin("[key_name(user)] opened the [mail["kind"]] sent to Kingsfield from '[mail["sender"]]'.")
+	message_admins("[key_name_admin(user)] has opened the [mail["kind"]] sent to [mail["destination"]] from '[mail["sender"]]'.")
+	log_admin("[key_name(user)] opened the [mail["kind"]] sent to [mail["destination"]] from '[mail["sender"]]'.")
 	user << browse_rsc('html/book.png')
-	user << browse("<html><head><meta charset='utf-8'><style type='text/css'>body { background-image:url('book.png');background-repeat: repeat; }</style></head><body scroll=yes>[mail["content"]]</body></html>", "window=kingsfield_mail;size=500x400;can_close=1;can_minimize=0;can_maximize=0;can_resize=1;titlebar=1;border=0")
+	user << browse("<html><head><meta charset='utf-8'><style type='text/css'>body { background-image:url('book.png');background-repeat: repeat; }</style></head><body scroll=yes>[mail["content"]]</body></html>", "window=office_mail;size=500x400;can_close=1;can_minimize=0;can_maximize=0;can_resize=1;titlebar=1;border=0")
 	ui_interact(user)
 
 /datum/fax_panel/Topic(href, href_list)
 	if(!check_rights(R_ADMIN))
 		return
-	if(href_list["open_kingsfield"])
-		open_kingsfield_mail(usr, href_list["open_kingsfield"])
+	if(href_list["open_office_mail"])
+		open_office_mail(usr, href_list["open_office_mail"])
 
 /datum/fax_panel/ui_data(mob/user)
 	var/list/data = list()
@@ -304,6 +306,8 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 			return "<div style='text-align:center;margin-top:12px;'><div style='display:inline-block;width:72px;height:72px;border-radius:50%;border:3px solid #4a1a6e;background:#f9f3e3;line-height:66px;font-size:9px;font-weight:bold;color:#4a1a6e;letter-spacing:1px;'>** ROYAL **</div></div>"
 		if("inquisitor")
 			return "<div style='text-align:center;margin-top:12px;'><div style='display:inline-block;width:72px;height:72px;border-radius:50%;border:3px solid #6b0000;background:#fff8f5;line-height:66px;font-size:9px;font-weight:bold;color:#6b0000;'>+ OTAVAN +</div></div>"
+		if("holy_see")
+			return "<div style='text-align:center;margin-top:12px;'><div style='display:inline-flex;width:72px;height:72px;border-radius:50%;border:3px double #8b6914;background:#fff9e8;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:bold;color:#795712;'><span>✦</span><span>HOLY SEE</span></div></div>"
 		if("merchant")
 			return "<div style='text-align:center;margin-top:12px;'><div style='display:inline-block;width:72px;height:72px;border-radius:50%;border:3px solid #8b6914;background:#fdfbe8;line-height:66px;font-size:9px;font-weight:bold;color:#8b6914;'>~ GUILD ~</div></div>"
 		if("steward")
