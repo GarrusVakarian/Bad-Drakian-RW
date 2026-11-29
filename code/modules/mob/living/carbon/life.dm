@@ -6,6 +6,9 @@
 /// Do not allocate wound/bodypart lists or recalculate health for fully healed deadites.
 /// Wounds can still need healing even when brute and burn damage are both zero.
 /mob/living/carbon/has_deadite_regeneration_work()
+	return has_wounds_or_brute_burn_damage()
+
+/mob/living/carbon/proc/has_wounds_or_brute_burn_damage()
 	if(length(simple_wounds))
 		return TRUE
 	for(var/obj/item/bodypart/bodypart as anything in bodyparts)
@@ -702,7 +705,8 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			energy_add(4)
 		return
 	//Healing while sleeping in a bed
-	if(IsSleeping())
+	var/datum/status_effect/incapacitating/sleeping/sleep_status = IsSleeping()
+	if(sleep_status)
 		SEND_SIGNAL(src, COMSIG_CARBON_HANDLE_SLEEP)
 		var/can_heal_critical_wounds = HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_DEATHLESS) || HAS_TRAIT(src, TRAIT_ZOMBIE_IMMUNE)
 		var/sleepy_mod = 0.5
@@ -760,10 +764,13 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			if(eyesclosed && !HAS_TRAIT(src, TRAIT_NOSLEEP))
 				teleport_to_dream(src, 10000, 2)
 				Sleeping(300)
+		if(client && stat != DEAD && !QDELETED(sleep_status) && sleep_status.consume_healed_notice())
+			to_chat(src, span_notice("Your wounds fully mended."))
+			SEND_SOUND(src, sound('sound/magic/heal.ogg', volume = overall_volume(src, 8)))
 		// handle_dreams() // this has no functionality currently
 		if(prob(10) && health > crit_threshold)
 			emote("snore", suppress_chat = TRUE)
-	else if(!IsSleeping() && !HAS_TRAIT(src, TRAIT_NOSLEEP))
+	else
 		// Resting on a bed or something
 		var/sleepy_mod = 0
 		if(buckled?.sleepy)

@@ -86,6 +86,8 @@
 	var/sleptonground = FALSE
 	/// Sleep applied by the unattended-body timer during Aghost.
 	var/aghost_unattended = FALSE
+	/// Only sleep that began with damage or wounds can send a recovery notice.
+	var/pending_healed_notice = FALSE
 
 /datum/status_effect/incapacitating/sleeping/on_creation(mob/living/new_owner, updating_canmove)
 	. = ..()
@@ -98,8 +100,18 @@
 		owner.clear_typing_indicator("fell asleep")
 		if(iscarbon(owner)) //to avoid repeated istypes
 			carbon_owner = owner
+			pending_healed_notice = has_unhealed_damage()
 		if(ishuman(owner))
 			human_owner = owner
+
+/datum/status_effect/incapacitating/sleeping/proc/has_unhealed_damage()
+	return carbon_owner.getToxLoss() > 0 || carbon_owner.has_wounds_or_brute_burn_damage()
+
+/datum/status_effect/incapacitating/sleeping/proc/consume_healed_notice()
+	if(!pending_healed_notice || aghost_unattended || has_unhealed_damage())
+		return FALSE
+	pending_healed_notice = FALSE
+	return TRUE
 
 /datum/status_effect/incapacitating/sleeping/on_remove()
 	if(human_owner && human_owner.client)
