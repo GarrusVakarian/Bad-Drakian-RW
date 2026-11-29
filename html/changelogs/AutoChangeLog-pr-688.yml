@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Arachnids can choose a Physical Descriptor. Anonymous names skip blank descriptors in character setup and in-game."
