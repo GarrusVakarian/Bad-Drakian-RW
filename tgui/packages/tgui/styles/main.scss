@@ -28,6 +28,7 @@
 
 // Interfaces
 @include meta.load-css('./interfaces/AlertModal.scss');
+@include meta.load-css('./interfaces/AudioSettings.scss');
 @include meta.load-css('./interfaces/Changelog.scss');
 @include meta.load-css('./interfaces/CharacterGallery.scss');
 @include meta.load-css('./interfaces/ContestResponse.scss');
@@ -63,6 +64,7 @@
 
 // Components
 @include meta.load-css('./components/CardBackground.scss');
+@include meta.load-css('./components/DragSlider.scss');
 
 // Layouts
 @include meta.load-css('./layouts/Layout.scss');
