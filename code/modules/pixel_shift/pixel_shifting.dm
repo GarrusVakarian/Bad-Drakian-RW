@@ -12,7 +12,7 @@
 	hold_binding = TRUE
 	name = "pixel_shift"
 	full_name = "Pixel Shift"
-	description = "Hold: movement keys shift and Q/E rotate. Use your empty hand with a grab in the other hand to pose the grabbed person."
+	description = "Hold to pose with your movement and Pixel Rotate keys. Use your empty hand with a grab in the other hand to pose the grabbed person."
 
 /datum/keybinding/mob/pixel_shift/down(client/user)
 	. = ..()
@@ -21,6 +21,9 @@
 	var/mob/M = user.mob
 	if(!M)
 		return FALSE
+	if(!M.shifting)
+		user.next_move_dir_add = NONE
+		user.next_move_dir_sub = NONE
 	M.shifting = TRUE
 	return TRUE
 
@@ -32,7 +35,22 @@
 	if(!M)
 		return FALSE
 	M.shifting = FALSE
+	user.next_move_dir_add = NONE
+	user.next_move_dir_sub = NONE
+	user.calculate_move_dir()
 	return TRUE
+
+/datum/keybinding/mob/pixel_rotate_left
+	hotkey_keys = list("Q")
+	name = KEYBIND_PIXEL_ROTATE_LEFT
+	full_name = "Pixel Rotate Left"
+	description = "Rotate left while holding Pixel Shift."
+
+/datum/keybinding/mob/pixel_rotate_right
+	hotkey_keys = list("E")
+	name = KEYBIND_PIXEL_ROTATE_RIGHT
+	full_name = "Pixel Rotate Right"
+	description = "Rotate right while holding Pixel Shift."
 
 /mob/proc/unpixel_shift()
 	return
@@ -146,26 +164,46 @@
 	/// Share one rotation step per tick between initial presses and held input.
 	var/next_pixel_rotation = 0
 
-/client/proc/pixel_rotation_key_angle(key)
-	switch(key)
-		if("Q")
-			return -5
-		if("E")
-			return 5
-	return 0
+/// null leaves a key available to movement. NONE reserves the active Pixel Shift chord.
+/client/proc/pixel_rotation_key_direction(key)
+	var/list/shift_chords = held_keybindings["pixel_shift"]
+	for(var/chord in shift_chords)
+		if(key in shift_chords[chord])
+			return NONE
+	var/direction = pixel_rotation_binding(get_held_key_chord(key))
+	if(direction)
+		return direction
+	// A modifier held to activate Pixel Shift also allows the plain rotation binding.
+	for(var/chord in shift_chords)
+		direction = pixel_rotation_binding(get_held_key_chord(key, shift_chords[chord]))
+		if(direction)
+			return direction
+	return null
+
+/client/proc/pixel_rotation_binding(chord)
+	var/list/bindings = prefs.key_bindings[chord]
+	var/direction = NONE
+	if(KEYBIND_PIXEL_ROTATE_LEFT in bindings)
+		direction |= WEST
+	if(KEYBIND_PIXEL_ROTATE_RIGHT in bindings)
+		direction |= EAST
+	return direction
 
 /// Repeat held rotations and return the directions still available for pixel movement.
 /client/proc/process_pixel_shift_input()
-	var/angle = 0
+	var/rotation_dir = NONE
 	var/movement_dir = NONE
 	for(var/key in keys_held)
-		var/key_angle = pixel_rotation_key_angle(key)
-		if(key_angle)
-			angle += key_angle
-		else
+		var/key_direction = pixel_rotation_key_direction(key)
+		if(isnull(key_direction))
 			movement_dir |= movement_keys[key]
-	if(angle)
-		step_pixel_rotation(clamp(angle, -5, 5))
+		else
+			rotation_dir |= key_direction
+			next_move_dir_add &= ~movement_keys[key]
+	if(rotation_dir == WEST)
+		step_pixel_rotation(-5)
+	else if(rotation_dir == EAST)
+		step_pixel_rotation(5)
 	return movement_dir
 
 /client/proc/step_pixel_rotation(angle)

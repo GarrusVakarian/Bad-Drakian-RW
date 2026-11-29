@@ -7,7 +7,7 @@
 //	where you would want the updater procs below to run
 
 //	This also works with decimals.
-#define SAVEFILE_VERSION_MAX 39
+#define SAVEFILE_VERSION_MAX 40
 
 /// Safely extract a type path from datums or type values. Returns null if unset or invalid
 /proc/preferences_typepath_or_null(value)
@@ -79,6 +79,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(current_version < 35)
 		patreon_say_color = "ff7a05"
 		patreon_say_color_enabled = FALSE
+	if(current_version < 40)
+		// Preserve existing assignments, including the usual hand swaps on Q/E.
+		key_bindings = sanitize_islist(key_bindings, list())
+		key_bindings["Q"] = sanitize_islist(key_bindings["Q"], list()) | list(KEYBIND_PIXEL_ROTATE_LEFT)
+		key_bindings["E"] = sanitize_islist(key_bindings["E"], list()) | list(KEYBIND_PIXEL_ROTATE_RIGHT)
 
 /datum/preferences/proc/update_character(current_version, savefile/S)
 	if(current_version < 19)
