@@ -1200,6 +1200,53 @@
 	if(.)
 		user.spin(4, 1)
 
+/datum/emote/flip
+	key = "flip"
+	key_third_person = "flips"
+	message = "does a flip."
+	restraint_check = TRUE
+	mob_type_allowed_typecache = /mob/living/carbon/human
+
+/datum/emote/flip/can_run_emote(mob/user, status_check = TRUE, intentional = FALSE)
+	if(!..())
+		return FALSE
+	var/mob/living/carbon/human/flipper = user
+	if(flipper.job != "Jester" && flipper.advjob != "Harlequin" && flipper.advjob != "Heartfeltian Jester")
+		return FALSE
+	if(!status_check)
+		return TRUE
+	return flipper.stat == CONSCIOUS && (flipper.mobility_flags & MOBILITY_STAND) && !flipper.IsImmobilized() && !flipper.buckled && !flipper.has_buckled_mobs() && isturf(flipper.loc)
+
+/datum/emote/flip/run_emote(mob/user, params, type_override, intentional)
+	. = ..()
+	if(!.)
+		return
+	var/mob/living/carbon/human/flipper = user
+	var/angle = flipper.dir & (SOUTH|WEST) ? -120 : 120
+	animate_flip(flipper, flipper.transform, flipper.pixel_z, angle)
+	animate_cone_copy(flipper.client, flipper, angle)
+	var/mob/living/puller = flipper.pulledby
+	if(istype(puller))
+		animate_cone_copy(puller.client, flipper, angle)
+
+// The cone uses an overriding copy of the sprite for the player and anyone pulling them.
+/datum/emote/flip/proc/animate_cone_copy(client/viewer, mob/flipper, angle)
+	for(var/image/body_image as anything in viewer?.hidden_images)
+		if(body_image.loc == flipper)
+			animate_flip(body_image, body_image.transform, body_image.pixel_z, angle)
+			return
+
+// Keep the sprite's scale and centering translation at every Azure-style hop keyframe.
+/datum/emote/flip/proc/animate_flip(target, matrix/transform, height, angle)
+	var/matrix/base = matrix(transform)
+	var/matrix/first_turn = matrix(base).Turn(angle)
+	first_turn.Translate(base.c - first_turn.c, base.f - first_turn.f)
+	var/matrix/second_turn = matrix(base).Turn(angle * 2)
+	second_turn.Translate(base.c - second_turn.c, base.f - second_turn.f)
+	animate(target, transform = first_turn, pixel_z = height + 6, time = 1, flags = ANIMATION_PARALLEL)
+	animate(transform = second_turn, time = 1)
+	animate(transform = base, pixel_z = height, time = 1)
+
 /datum/emote/living/pleased
 	key = "pleased"
 	message = "makes a pleased sound."

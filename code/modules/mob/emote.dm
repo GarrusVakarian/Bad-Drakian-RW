@@ -55,21 +55,6 @@
 //	if(intentional)
 //		to_chat(src, span_notice("Unusable emote '[act]'. Say *help for a list."))
 /*
-/datum/emote/flip
-	key = "flip"
-	key_third_person = "flips"
-	restraint_check = TRUE
-	mob_type_allowed_typecache = list(/mob/living, /mob/dead/observer)
-	mob_type_ignore_stat_typecache = list(/mob/dead/observer)
-
-/datum/emote/living/carbon/human/flip/can_run_emote(mob/user, status_check = TRUE , intentional)
-	return FALSE
-
-/datum/emote/flip/run_emote(mob/user, params, type_override, intentional)
-	. = ..()
-	if(.)
-		user.SpinAnimation(7,1)
-
 /datum/emote/spin
 	key = "spin"
 	key_third_person = "spins"
