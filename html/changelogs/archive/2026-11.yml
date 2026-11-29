@@ -1392,12 +1392,16 @@
   - qol: Allowed abyssor LEs to use all of their miracles
   ProbablyCarl:
   - rscadd: Eschaton and non-relic equivalent polehammers, for Inquisition.
+  Skyglazer:
+  - rscadd: Added the Extra-Nutritious Milk quirk, entering us into the fat cow meta.
   _Rarity:
   - bugfix: Restored saved and temporary flavor text when examining Dragons.
   - balance: Removed banked map votes. After two consecutive wins, a map that leads
       again gives way to the eligible runner-up if it has at least half as many votes
       as the leader.
   - qol: Dragons can move while changing z-level.
+  - rscadd: Dragons now gain Erotic Drainer and Endowed by Baotha.
+  - admin: Endowed by Baotha is now listed and described in the Modify Traits menu.
   mypingishuge:
   - balance: Direvolf Beast Form now has Expert Tracking, matching Volf.
   - bugfix: Overhead chat no longer cuts escaped punctuation in half.
