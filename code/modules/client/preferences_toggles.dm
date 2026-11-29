@@ -155,8 +155,9 @@
 		list("id" = "xp_text", "label" = "Show XP Text", "enabled" = !!(owner.prefs.floating_text_toggles & XP_TEXT), "desc" = "Show floating XP gain popups."),
 	)
 
+	var/rosewall_label = owner.prefs.rosewall_detection && GLOB.rosewall_detection_paused[owner.ckey] ? "Rosewall Detection (Paused this round)" : "Rosewall Detection"
 	var/list/gameplay_entries = list(
-		list("id" = "rosewall_detection", "label" = "Rosewall Detection", "enabled" = !!owner.prefs.rosewall_detection, "desc" = "Let other players use the Rosewall's Find Company tab to get directions to you. You may also count toward a gathering."),
+		list("id" = "rosewall_detection", "label" = rosewall_label, "enabled" = !!owner.prefs.rosewall_detection, "desc" = "Let other players use the Rosewall's Find Company tab to get directions to you. You may also count toward a gathering."),
 		list("id" = "autoconsume", "label" = "AutoConsume", "enabled" = !!owner.prefs.autoconsume, "desc" = "Repeat consume/feed interactions automatically."),
 		list("id" = "autowoodcut", "label" = "AutoWoodcut", "enabled" = !!owner.prefs.autowoodcut, "desc" = "Automatically continue chopping a tree after the first swing."),
 		list("id" = "autopicking", "label" = "AutoPicking", "enabled" = !!owner.prefs.autopicking, "desc" = "Automatically continue mining after clicking or bumping a rock wall with a pickaxe in hand."),
@@ -641,11 +642,11 @@
 		else
 			to_chat(src, "You will no longer try to repeatedly consume/feed food/drinks")
 
-/client/verb/toggle_rosewall_detection()
+/client/verb/toggle_rosewall_privacy()
 	set category = "IC"
-	set name = "Toggle Rosewall Detection"
-	set desc = "Allow or prevent the Rosewall from directing other players to you."
-	if(change_rosewall_detection() && toggles_menu)
+	set name = "Toggle Rosewall Privacy"
+	set desc = "Pause or resume Rosewall detection for this round without changing your saved preference."
+	if(toggle_rosewall_round_privacy() && toggles_menu)
 		SStgui.update_uis(toggles_menu)
 
 /client/verb/toggle_autowoodcut()

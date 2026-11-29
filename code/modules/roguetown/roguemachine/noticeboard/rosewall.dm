@@ -18,6 +18,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 #define ROSEWALL_STATUS_HIRED "Hired"
 #define ROSEWALL_STATUS_DND "Do not Disturb"
 
+GLOBAL_LIST_EMPTY(rosewall_detection_paused)
 GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 
 /client
@@ -471,12 +472,33 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 	if(!prefs)
 		return FALSE
 	prefs.rosewall_detection = !prefs.rosewall_detection
-	if(prefs.rosewall_detection)
-		GLOB.rosewall_company_consent_revision++
-	else
-		clear_rosewall_company_readings()
+	var/paused = GLOB.rosewall_detection_paused[ckey]
+	if(!paused)
+		if(prefs.rosewall_detection)
+			GLOB.rosewall_company_consent_revision++
+		else
+			clear_rosewall_company_readings()
 	prefs.save_preferences()
-	to_chat(src, "Rosewall detection is now [prefs.rosewall_detection ? "enabled" : "disabled"].")
+	if(prefs.rosewall_detection && paused)
+		to_chat(src, "Rosewall detection is enabled in Content Toggles. Rosewall Privacy is still on for this round.")
+	else
+		to_chat(src, "Rosewall detection is now [prefs.rosewall_detection ? "enabled" : "disabled"].")
+	return TRUE
+
+/client/proc/toggle_rosewall_round_privacy()
+	if(!prefs || !ckey)
+		return FALSE
+	if(!prefs.rosewall_detection)
+		to_chat(src, "Rosewall detection is disabled in Content Toggles.")
+		return FALSE
+	if(GLOB.rosewall_detection_paused[ckey])
+		GLOB.rosewall_detection_paused -= ckey
+		GLOB.rosewall_company_consent_revision++
+		to_chat(src, "Rosewall detection has resumed for this round.")
+	else
+		GLOB.rosewall_detection_paused[ckey] = TRUE
+		clear_rosewall_company_readings()
+		to_chat(src, "Rosewall detection is now paused for this round.")
 	return TRUE
 
 /proc/clear_rosewall_company_readings()
@@ -514,7 +536,7 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 	var/eligible_count = 0
 	var/afk_timeout = CONFIG_GET(number/inactivity_period)
 	for(var/mob/living/player as anything in GLOB.player_list)
-		if(!isliving(player) || player.stat == DEAD || !player.client?.prefs?.rosewall_detection || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING)
+		if(!isliving(player) || player.stat == DEAD || !player.client?.prefs?.rosewall_detection || GLOB.rosewall_detection_paused[player.client.ckey] || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING)
 			continue
 		var/turf/tile = get_turf(player)
 		if(!tile || !main_map.contains(tile) || player.client.is_afk(afk_timeout))
