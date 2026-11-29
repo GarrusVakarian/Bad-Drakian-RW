@@ -41,7 +41,8 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
  * @param force - shows even if src.typing_indcator_enabled is FALSE.
  */
 /mob/proc/display_typing_indicator(timeout_override = TYPING_INDICATOR_TIMEOUT, state_override = generate_typing_indicator(), force = FALSE)
-	if(((!typing_indicator_enabled || (stat != CONSCIOUS)) && !force) || typing_indicator_current)
+	var/can_show_indicator = stat == CONSCIOUS || (stat == UNCONSCIOUS && IsSleeping())
+	if(typing_indicator_current || (!force && (!typing_indicator_enabled || !can_show_indicator)))
 		return
 	typing_indicator_current = state_override
 	// panel context only, like its stop below. On disk it would bury the combat an admin is grepping for
