@@ -19,9 +19,13 @@
 		return
 	var/milk_to_add = min(breasts.get_milk_release_limit(), breasts.milk_stored)
 	if(prob(25))
-		user.reagents.add_reagent(/datum/reagent/consumable/milk, milk_to_add)
+		if(HAS_TRAIT(target, TRAIT_DELICIOUS_MILK))
+			user.reagents.add_reagent(/datum/reagent/consumable/deliciousmilk, milk_to_add)
+			to_chat(user, span_notice("This milk tastes delicious..."))
+		else
+			user.reagents.add_reagent(/datum/reagent/consumable/milk, milk_to_add)
+			to_chat(user, span_notice("I can taste milk."))
 		breasts.milk_stored -= milk_to_add
-		to_chat(user, span_notice("I can taste milk."))
 		to_chat(target, span_notice("I can feel milk leak from my buds."))
 
 /datum/sex_action/suck_nipples/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)

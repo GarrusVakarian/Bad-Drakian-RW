@@ -40,7 +40,7 @@ export const useOpeningDeal = ({
         : []),
     ];
     return () => timers.forEach(clearTimeout);
-  }, []);
+  }, [openingDeal]);
 
   return { delays: openingDeal, cancel: () => setOpeningDeal(null) };
 };

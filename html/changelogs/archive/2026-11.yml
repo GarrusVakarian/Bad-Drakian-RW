@@ -1386,13 +1386,22 @@
   - code_imp: DreamMaker compilation is fixed now. For realsies.
   - rscadd: Ancient Champion now retains the testicles, breasts, vagina and penis
       set in the features menu. None of this renders, but it is usable in sexcon.
+  - rscadd: Added a one-time-use transformation scroll that works just like the mirror
+      transform spell on yourself.
   JackSage:
   - qol: Allowed abyssor LEs to use all of their miracles
+  ProbablyCarl:
+  - rscadd: Eschaton and non-relic equivalent polehammers, for Inquisition.
+  Skyglazer:
+  - rscadd: Added the Extra-Nutritious Milk quirk, entering us into the fat cow meta.
   _Rarity:
   - bugfix: Restored saved and temporary flavor text when examining Dragons.
   - balance: Removed banked map votes. After two consecutive wins, a map that leads
       again gives way to the eligible runner-up if it has at least half as many votes
       as the leader.
+  - qol: Dragons can move while changing z-level.
+  - rscadd: Dragons now gain Erotic Drainer and Endowed by Baotha.
+  - admin: Endowed by Baotha is now listed and described in the Modify Traits menu.
   mypingishuge:
   - balance: Direvolf Beast Form now has Expert Tracking, matching Volf.
   - bugfix: Overhead chat no longer cuts escaped punctuation in half.
@@ -1447,3 +1456,44 @@
       beast transformations preserve the spells you had before shifting.
   - bugfix: Gnoll Track follows prey through transformation, and the assassin hitlist
       shows each marked character once under their original name.
+  - map: Updates Lowtown inns, bathrooms and the Warden routes on Neuhill and Smollhill,
+      and expands the Neuhill keep and Smollhill manor passages.
+  - rscadd: Some roles can use Recall Passphrases to learn how to open hidden walls.
+  - bugfix: Fixed the layout and controls of the image gallery.
+  - bugfix: Fixed stray lines through volume and gallery sliders and restored the
+      Audio Settings panel styling.
+  - bugfix: The Character Gallery uses Edit Headshot in both layouts and shows loading
+      when a replacement image has not arrived.
+  - bugfix: Canceling the gallery opening animation also cancels its queued sounds.
+  - rscadd: (WolfOrion) Leatherworkers and smiths can craft leather and steel poleyns.
+  - qol: (Ilmir037) Walking no longer lowers a raised hem.
+  - rscadd: (Teragenic) Equestrians start with an apple alongside their saddle.
+  - image: (Skuyno) Fixed the Australian Shepherd tail alignment.
+  - image: (Ilmir037) Six more ear styles can flick, with sound on the generic voice
+      packs.
+  - rscadd: (annikaRU) Added more craftable dolabras and let Engineers take apprentices.
+  - balance: (wikimody) Cautery stops bleeding and works on more wounds. Diagnose
+      identifies patients with mechanical bodies or ooze anatomy.
+  - rscadd: (Kroto-Ker) Added the Relationship Board, persistent relationships, and
+      opt-in random matching.
+  - bugfix: (Kroto-Ker) Saved relationship ads restore on startup. Crossed requests
+      and old spouse links are handled correctly.
+  - bugfix: (trueroguan) Dullahan neck fire updates when the head is removed or reattached
+      and when life state changes.
+  - bugfix: (Useroth) Projectile spells reject invalid targets and only throw held
+      items after a successful launch. Fixed stale Mindlink targets, Shadowstep markers,
+      and Dendor taming. Vicious Mockery only plays its insult and sound on a successful
+      cast.
+  - bugfix: (Useroth) Scabbards handle weapons that move or disappear while drawing
+      or sheathing.
+  - bugfix: (Useroth) Fixed kicks losing their original intent and embedded items
+      being moved after deletion.
+  - bugfix: (Useroth) Fixed assorted issues with storage, sounds, projectiles, and
+      other shared systems.
+  - bugfix: Characters reappear when their partner dance ends.
+  - rscadd: Werewolves now gain the effects of Endowed by Baotha while transformed.
+  - bugfix: Dreamwalker marks follow living targets through shapeshifting. A form
+      change interrupts an ongoing extraction or summon.
+  - bugfix: Gnolls can now wear cursed collars. Both direct application and the strip
+      menu respect the wearer's consent settings, and failed attempts preserve the
+      collar.

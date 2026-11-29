@@ -1,7 +1,6 @@
 // Adapted from Ochre Valley's Dancing! PR (#542).
 #define DANCE_TOTAL_TIME (2 SECONDS)
 #define DANCE_CLOSER_DISTANCE 8
-#define DANCE_HIDDEN_ALPHA 1
 
 /mob/living
 	var/datum/partner_dance/active_partner_dance
@@ -49,7 +48,7 @@
 	var/obj/item/grabbing/grip
 	var/swapping = FALSE
 	var/list/visuals
-	var/list/original_alpha
+	var/list/original_invisibility
 	var/end_timer
 	var/static/list/interrupt_signals = list(
 		COMSIG_MOVABLE_MOVED, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH, COMSIG_QDELETING,
@@ -89,7 +88,7 @@
 	offsets["partner_end"] = list(partner.pixel_x, partner.pixel_y)
 	var/alist/animation_data = partner_dance_animation(offsets, ccw, get_dir(leader, partner))
 	visuals = list()
-	original_alpha = list()
+	original_invisibility = list()
 	animate_dancer(leader, lead_start, animation_data["src_passes"])
 	animate_dancer(partner, follow_start, animation_data["partner_passes"])
 
@@ -150,15 +149,15 @@
 	var/obj/effect/partner_dance_visual/visual = new(start)
 	visuals += visual
 	visual.appearance = dancer.appearance
+	visual.invisibility = dancer.invisibility
 	visual.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/alist/start_pass = passes[1]
 	visual.dir = start_pass["dir"]
 	visual.layer = start_pass["layer"]
 	visual.pixel_x = start_pass["x"]
 	visual.pixel_y = start_pass["y"]
-	original_alpha[dancer] = dancer.alpha
-	// Keep existing zero-alpha stealth and avoid marking visible dancers as cloaked.
-	dancer.alpha = min(dancer.alpha, DANCE_HIDDEN_ALPHA)
+	original_invisibility[dancer] = dancer.invisibility
+	dancer.invisibility = INVISIBILITY_ABSTRACT
 
 	var/step_time = DANCE_TOTAL_TIME / (length(passes) - 1)
 	for(var/i in 2 to length(passes))
@@ -185,8 +184,9 @@
 		UnregisterSignal(dancer, interrupt_signals)
 		if(dancer.active_partner_dance == src)
 			dancer.active_partner_dance = null
-		if((dancer in original_alpha) && dancer.alpha == min(original_alpha[dancer], DANCE_HIDDEN_ALPHA))
-			dancer.alpha = original_alpha[dancer]
+		// A visibility effect applied during the turn takes precedence.
+		if((dancer in original_invisibility) && dancer.invisibility == INVISIBILITY_ABSTRACT)
+			dancer.invisibility = original_invisibility[dancer]
 	QDEL_LIST(visuals)
 	leader = null
 	partner = null
@@ -349,4 +349,3 @@
 
 #undef DANCE_TOTAL_TIME
 #undef DANCE_CLOSER_DISTANCE
-#undef DANCE_HIDDEN_ALPHA

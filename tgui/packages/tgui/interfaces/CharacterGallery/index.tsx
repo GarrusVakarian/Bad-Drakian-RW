@@ -402,7 +402,7 @@ const HeadshotSummary = (props: { form: ImageForm } & EditorToggle) => {
               // button is always as wide as the longer label. Rendering only the current label changes the button's width on
               // each expand or collapse and shifts the controls below it
               <span className="CharacterGallery__stableLabel">
-                <span aria-hidden={editorOpen}>Expand Headshot Editor</span>
+                <span aria-hidden={editorOpen}>Edit Headshot</span>
                 <span aria-hidden={!editorOpen}>Collapse Headshot Editor</span>
               </span>
             ) : (
