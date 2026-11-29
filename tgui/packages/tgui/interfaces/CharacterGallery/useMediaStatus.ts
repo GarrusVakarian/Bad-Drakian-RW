@@ -24,8 +24,8 @@ export const useMediaStatus = (url: string | null, artworkLimits = false) => {
     setBroken(false);
     setRetry(0);
   }, [url]);
-  const size = loaded?.size ?? null;
-  const ready = loaded?.url === url && !!size;
+  const size = loaded && loaded.url === url ? loaded.size : null;
+  const ready = !!size;
   const tooLarge =
     ready && !!size && !!url && !isVideoLink(url) && !fitsPixelCap(...size);
   return {
