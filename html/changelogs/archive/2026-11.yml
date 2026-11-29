@@ -1391,3 +1391,5 @@
   mypingishuge:
   - balance: Direvolf Beast Form now has Expert Tracking, matching Volf.
   - bugfix: Overhead chat no longer cuts escaped punctuation in half.
+  - bugfix: Arachnids can choose a Physical Descriptor. Anonymous names skip blank
+      descriptors in character setup and in-game.
