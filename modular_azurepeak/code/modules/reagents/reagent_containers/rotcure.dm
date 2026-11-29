@@ -2,6 +2,9 @@
 /obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure
 	list_reagents = list(/datum/reagent/rotcure = 30)	//Should be enough for 2 usages.
 
+/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure/single_dose
+	list_reagents = list(/datum/reagent/rotcure = 10)
+
 /datum/reagent/rotcure
 	name = "Rot-Cure"
 	description = "A putrid substance that appears to be in perpetual motion. It smells and looks of living-sludge."
