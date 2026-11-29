@@ -72,6 +72,13 @@
 		return LARGE_BREASTS_SIZE
 	return size
 
+/datum/quirk/deliciousmilk
+	name = "Extra-Nutritious Milk"
+	point_cost = 1
+	desc = "My milk is particularly packed full of nutrients and has a taste that's appealing to most palates."
+	custom_text = "Your breastmilk is extra nutritious and confers a small buff when drank."
+	added_traits = list(TRAIT_DELICIOUS_MILK)
+
 /datum/quirk/acquiredtastes
 	name = "Acquired Tastes"
 	desc = "Despite my unorthodox tastes, I'm always prepared to handle a guest with the toys, assorted gear and emberwine I keep stashed."
