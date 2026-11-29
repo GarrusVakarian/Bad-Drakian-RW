@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Beast Form and Lesser Shapeshift now keep compatible quirks, including custom scents and production settings."
+  - bugfix: "Lesser Shapeshift now reverts through its own death handler, and both beast transformations preserve the spells you had before shifting."
+  - bugfix: "Gnoll Track follows prey through transformation, and the assassin hitlist shows each marked character once under their original name."
