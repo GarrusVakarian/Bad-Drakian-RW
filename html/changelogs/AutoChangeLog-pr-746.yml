@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Both nipple actions now respect the milk donor's Breast Milking toggle. Rubbing your own chest and self-milking with a container remain available with the toggle off."
