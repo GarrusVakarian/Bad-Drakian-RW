@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "The Abyssal Curse reliably grants Confront Terror, including when Abyssal Strength is already known or the player returns to their body late."

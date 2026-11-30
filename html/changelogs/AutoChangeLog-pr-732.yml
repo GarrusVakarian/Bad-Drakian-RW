@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "HERMES can now send composed letters, handwritten letters, and parcels to the Otavian Inquisition and Holy See."
-  - admin: "The Admin Fax Panel identifies the destination of office mail and offers a Holy See wax stamp for outgoing letters."

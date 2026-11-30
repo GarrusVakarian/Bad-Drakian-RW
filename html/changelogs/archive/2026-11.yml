@@ -1510,6 +1510,11 @@
   - bugfix: Stuffed and other stat debuffs keep their full penalties when they overlap,
       even if a stat reaches its minimum.
 2026-11-30:
+  _Rarity:
+  - qol: Sucking nipples and rubbing chest is more likely to release milk after each
+      failed attempt.
+  - bugfix: Psydonian Grit no longer sends automatic messages while your character
+      is asleep.
   mypingishuge:
   - balance: Defiled Keyholder and Volf In Sheep's Clothing no longer require an Ascendant
       patron.
@@ -1520,3 +1525,11 @@
   - balance: Rot-Cure is back in potion shops for base 240 mammons per 10-dram vial.
       The Apothecary's Silverface offers one free dose of Rot-Cure each round.
   - qol: The Getting Started guide explains where to find and use Rot-Cure.
+  - rscadd: HERMES can now send composed letters, handwritten letters, and parcels
+      to the Otavian Inquisition and Holy See.
+  - admin: The Admin Fax Panel identifies the destination of office mail and offers
+      a Holy See wax stamp for outgoing letters.
+  - qol: Massive pintle thoughts can appear at most once every 30 seconds per receiver.
+      Panic thoughts require Size Sensitive.
+  - bugfix: The Abyssal Curse reliably grants Confront Terror, including when Abyssal
+      Strength is already known or the player returns to their body late.
