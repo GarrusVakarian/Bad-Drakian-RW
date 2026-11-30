@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - sound: "The sleep healing notification uses a short, softer sound."
