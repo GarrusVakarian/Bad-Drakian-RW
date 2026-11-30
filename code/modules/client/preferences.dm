@@ -734,8 +734,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	id = "hypnosis_consent"
 	revision = 3
 	label = "Content Toggles"
-	explanation = "New consent toggles are available. Open Content Toggles to review your content preferences."
-	location = "in the character sheet's upper-right corner, below Keybinds"
 
 /datum/character_sheet_feature/roleplay_ad
 	id = "roleplay_ad"
@@ -958,8 +956,12 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			continue
 		if(!character_sheet_feature_is_new(feature_id))
 			continue
+		var/dismiss_href = "?_src_=prefs;preference=dismiss_sheet_feature;feature=[url_encode(feature_id)]"
+		if(feature_id == "hypnosis_consent")
+			to_chat(user, span_notice("New consent toggles are available. Open to dismiss its NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
+			continue
 		var/datum/character_sheet_feature/feature = features[feature_id]
-		to_chat(user, span_notice("<b>[html_encode(feature.label)]</b> is [html_encode(feature.location)]. [html_encode(feature.explanation)] Open the button to dismiss its NEW badge, or <a href='?_src_=prefs;preference=dismiss_sheet_feature;feature=[url_encode(feature_id)]'>dismiss this reminder</a>."))
+		to_chat(user, span_notice("<b>[html_encode(feature.label)]</b> is [html_encode(feature.location)]. [html_encode(feature.explanation)] Open the button to dismiss its NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
 
 /datum/preferences/proc/refresh_character_sheet_if_open(mob/user)
 	if(parent && user?.client == parent && current_tab == 0 && winget(user, "preferencess_window", "is-visible") == "true")
