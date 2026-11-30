@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "Surgical incisions require Weak. Other intents can attack normally with incision tools."
-  - bugfix: "Solved issues with extra clicks when closing the surgery menu and switching tools, change target zones, or enter combat mode while the surgery menu is open."

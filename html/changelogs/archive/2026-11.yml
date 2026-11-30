@@ -1613,3 +1613,7 @@
   - bugfix: Restored the tackle-pin counterattack window before each renewal while
       the grip stays in place.
   - sound: The sleep healing notification uses a short, softer sound.
+  - balance: Surgical incisions require Weak. Other intents can attack normally with
+      incision tools.
+  - bugfix: Solved issues with extra clicks when closing the surgery menu and switching
+      tools, change target zones, or enter combat mode while the surgery menu is open.
