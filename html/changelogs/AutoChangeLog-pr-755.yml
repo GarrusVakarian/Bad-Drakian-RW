@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Tackle pins no longer disarm the pinned character, and pin restrictions end when the hold breaks. Polishes related code against edge cases and bugs."
