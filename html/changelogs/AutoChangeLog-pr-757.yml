@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - admin: "Kingsfield mail now alerts admins in chat without opening a popup."
