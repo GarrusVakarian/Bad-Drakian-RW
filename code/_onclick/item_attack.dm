@@ -56,6 +56,9 @@
 		var/obj/item/rogueweapon/weapon = src
 		if(istype(weapon) && !weapon.is_tool && force && !(item_flags & (NOBLUDGEON | SURGICAL_TOOL)) && !user.used_intent?.no_attack)
 			return
+		// Conjured blades use the touch item hierarchy and spend charges in afterattack.
+		if(istype(src, /obj/item/melee/touch_attack/rogueweapon))
+			return
 		if(istype(src, /obj/item/gun) && user.used_intent?.tranged)
 			return
 	if(target.attackby(src,user, params))
@@ -100,6 +103,9 @@
 	if(..())
 		return TRUE
 	user.changeNext_move(user.get_rmb_clickcd(user.used_intent.clickcd))
+	// Combat self-use still reaches utility overrides without counting as an incoming hit.
+	if(src == user && user.cmode)
+		return I.attack(src, user)
 	for(var/obj/item/clothing/worn_thing in get_equipped_items(include_pockets = TRUE))//checks clothing worn by src.
 	// Things that are supposed to be worn, being held = cannot block
 		if(isclothing(worn_thing))
