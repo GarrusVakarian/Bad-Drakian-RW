@@ -169,77 +169,35 @@
 
 /datum/virtue/utility/bronzearm_r
 	name = "Bronze Arm (R)"
-	desc = "Through connections or wealth, my arm had been replaced by one of bronze and gears, that can grip and hold onto things. I've learned just a bit of Engineering as a result."
-	custom_text = "Replaces your Right arm with a prosthetic Bronze one. Incompatible with Wood Arm (R) vice"
+	desc = "My right arm was replaced with a bronze prosthetic."
+	unlisted = TRUE
 	added_skills = list(list(/datum/skill/craft/engineering, 1, 6))
+	fitted_prosthetics = list(/obj/item/bodypart/r_arm/prosthetic/bronzeright/fitted)
 	incompatible_vices = list(/datum/charflaw/limbloss/arm_r)
-	incompatible_virtues = list(/datum/virtue/utility/bronzearm_l)
-
-/datum/virtue/utility/bronzearm_r/apply_to_human(mob/living/carbon/human/recipient)
-	. = ..()
-	var/obj/item/bodypart/O = recipient.get_bodypart(BODY_ZONE_R_ARM)
-	if(O)
-		O.drop_limb()
-		qdel(O)
-	if(recipient.charflaw)
-		if(recipient.charflaw.type == /datum/charflaw/limbloss/arm_r)
-			to_chat(recipient, span_info("In my foolishness I believed a sharlatan who wished to trade in my wooden arm for one of bronze. It fell apart. Now I've no arm at all."))
-		else
-			var/obj/item/bodypart/r_arm/prosthetic/bronzeright/L = new()
-			L.attach_limb(recipient)
 
 /datum/virtue/utility/bronzearm_l
 	name = "Bronze Arm (L)"
-	desc = "Through connections or wealth, my arm had been replaced by one of bronze and gears, that can grip and hold onto things. I've learned just a bit of Engineering as a result."
-	custom_text = "Replaces your Left arm with a prosthetic Bronze one. Incompatible with Wood Arm (L) vice"
+	desc = "My left arm was replaced with a bronze prosthetic."
+	unlisted = TRUE
 	added_skills = list(list(/datum/skill/craft/engineering, 1, 6))
+	fitted_prosthetics = list(/obj/item/bodypart/l_arm/prosthetic/bronzeleft/fitted)
 	incompatible_vices = list(/datum/charflaw/limbloss/arm_l)
-	incompatible_virtues = list(/datum/virtue/utility/bronzearm_r)
-
-/datum/virtue/utility/bronzearm_l/apply_to_human(mob/living/carbon/human/recipient)
-	. = ..()
-	var/obj/item/bodypart/O = recipient.get_bodypart(BODY_ZONE_L_ARM)
-	if(O)
-		O.drop_limb()
-		qdel(O)
-	if(recipient.charflaw)
-		if(recipient.charflaw.type == /datum/charflaw/limbloss/arm_l)
-			to_chat(recipient, span_info("In my foolishness I believed a sharlatan who wished to trade in my wooden arm for one of bronze. It fell apart. Now I've no arm at all."))
-		else
-			var/obj/item/bodypart/l_arm/prosthetic/bronzeleft/L = new()
-			L.attach_limb(recipient)
 
 /datum/virtue/utility/bronzeleg_r
 	name = "Bronze Leg (R)"
-	desc = "Through connections or wealth, my leg had been replaced by one of bronze and gears, that can move and hold your weight. I've learned just a bit of Engineering as a result."
-	custom_text = "Replaces your Right leg with a prosthetic Bronze one."
+	desc = "My right leg was replaced with a bronze prosthetic."
+	unlisted = TRUE
 	added_skills = list(list(/datum/skill/craft/engineering, 1, 6))
-	incompatible_virtues = list(/datum/virtue/utility/bronzearm_l, /datum/virtue/utility/bronzearm_r, /datum/virtue/utility/bronzeleg_l)
-
-/datum/virtue/utility/bronzeleg_r/apply_to_human(mob/living/carbon/human/recipient)
-	. = ..()
-	var/obj/item/bodypart/O = recipient.get_bodypart(BODY_ZONE_R_LEG)
-	if(O)
-		O.drop_limb()
-		qdel(O)
-	var/obj/item/bodypart/r_leg/prosthetic/bronzeright/L = new()
-	L.attach_limb(recipient)
+	fitted_prosthetics = list(/obj/item/bodypart/r_leg/prosthetic/bronzeright/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/leg_r)
 
 /datum/virtue/utility/bronzeleg_l
 	name = "Bronze Leg (L)"
-	desc = "Through connections or wealth, my leg had been replaced by one of bronze and gears, that can move and hold your weight. I've learned just a bit of Engineering as a result."
-	custom_text = "Replaces your Left leg with a prosthetic Bronze one."
+	desc = "My left leg was replaced with a bronze prosthetic."
+	unlisted = TRUE
 	added_skills = list(list(/datum/skill/craft/engineering, 1, 6))
-	incompatible_virtues = list(/datum/virtue/utility/bronzearm_l, /datum/virtue/utility/bronzearm_r, /datum/virtue/utility/bronzeleg_r)
-
-/datum/virtue/utility/bronzeleg_l/apply_to_human(mob/living/carbon/human/recipient)
-	. = ..()
-	var/obj/item/bodypart/O = recipient.get_bodypart(BODY_ZONE_L_LEG)
-	if(O)
-		O.drop_limb()
-		qdel(O)
-	var/obj/item/bodypart/l_leg/prosthetic/bronzeleft/L = new()
-	L.attach_limb(recipient)
+	fitted_prosthetics = list(/obj/item/bodypart/l_leg/prosthetic/bronzeleft/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/leg_l)
 
 /datum/virtue/utility/woodwalker
 	name = "Woodwalker"

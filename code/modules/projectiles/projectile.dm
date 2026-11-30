@@ -18,6 +18,8 @@
 	glide_size = 8
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	var/def_zone = ""	//Aiming at
+	/// Actual impact zone while the living hit callback runs.
+	var/resolved_hit_zone
 	var/atom/movable/firer = null//Who shot it
 	var/atom/fired_from = null // the atom that the projectile was fired from (gun, turret)
 	var/suppressed = FALSE	//Attack message
@@ -230,7 +232,8 @@
 		if(!saddleborn)
 			damage *= npc_simple_damage_mult // bonus damage against NPCs.
 	if(blocked != 100) // not completely blocked
-		if(damage && L.get_blood_volume() && damage_type == BRUTE)
+		var/obj/item/bodypart/hit_limb = resolved_hit_zone ? L.get_bodypart(resolved_hit_zone) : null
+		if(damage && L.get_blood_volume() && damage_type == BRUTE && (!hit_limb || hit_limb.is_organic_limb()))
 			var/splatter_dir = dir
 			if(starting)
 				splatter_dir = get_dir(starting, target_loca)

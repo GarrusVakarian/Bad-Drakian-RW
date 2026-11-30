@@ -62,6 +62,10 @@
 		healed_any = TRUE
 	return healed_any
 
+/obj/item/bodypart/proc/repair_jam(repair_amount)
+	var/datum/wound/jammed/jam = has_wound(/datum/wound/jammed)
+	jam?.work_loose(repair_amount)
+
 /// Adds a wound to this bodypart, applying any necessary effects
 /obj/item/bodypart/proc/add_wound(datum/wound/wound, silent = FALSE, crit_message = FALSE)
 	if(!wound || !owner || (owner.status_flags & GODMODE))
@@ -73,6 +77,8 @@
 			handle_ooze_wounds(wound, silent, crit_message)
 			return
 	if(ispath(wound, /datum/wound))
+		if(is_repairable_prosthetic() && (ispath(wound, /datum/wound/fracture) || ispath(wound, /datum/wound/dislocation)))
+			wound = /datum/wound/jammed
 		var/datum/wound/primordial_wound = GLOB.primordial_wounds[wound]
 		if(!primordial_wound.can_apply_to_bodypart(src))
 			return
@@ -201,19 +207,21 @@
 		playsound(owner, 'sound/combat/exposed_pop.ogg', 100, TRUE)
 		owner.remove_status_effect(/datum/status_effect/debuff/exposed)
 		visible_message(span_danger("[src] suffers a savage hit while exposed!"))
-		if(!do_crit)	//We aren't already screaming from a crit.
+		if(!do_crit && !is_repairable_prosthetic())
 			owner.emote("painmoan", forced = TRUE)
 	else if(owner?.has_status_effect(/datum/status_effect/debuff/vulnerable))
 		playsound(owner, 'sound/combat/vulnerable_pop.ogg', 100, TRUE)
 		owner.remove_status_effect(/datum/status_effect/debuff/vulnerable)
 		visible_message(span_danger("[src] is struck while vulnerable!"))
-		if(!do_crit)	//We aren't already screaming from a crit.
+		if(!do_crit && !is_repairable_prosthetic())
 			owner.emote("pain", forced = TRUE)
 
 	// Critical wounds and resisted crits must also consume the opening before returning.
 	return crit_attempt ? crit_attempt : dynwound
 
 /obj/item/bodypart/proc/manage_dynamic_wound(bclass, dam, armor)
+	if(is_repairable_prosthetic())
+		return
 	var/woundtype
 	if(isooze(owner)) //If the owner is an ooze, gives them a special dynamic wound instead.
 		woundtype = /datum/wound/dynamic/ooze
@@ -321,6 +329,12 @@
 		if(prob(used))
 			attempted_wounds += /datum/wound/burn
 
+
+	if(is_repairable_prosthetic())
+		var/would_jam = (/datum/wound/fracture in attempted_wounds) || (/datum/wound/dislocation in attempted_wounds)
+		if(!would_jam)
+			return FALSE
+		attempted_wounds = list(/datum/wound/jammed)
 
 	// Check if critical resistance applies
 	var/has_crit_attempt = length(attempted_wounds)
@@ -593,19 +607,25 @@
 	if(owner && ((owner.status_flags & GODMODE) || HAS_TRAIT(owner, TRAIT_PIERCEIMMUNE)))
 		return FALSE
 	if(istype(embedder, /obj/item/natural/worms/leech))
+		if(!is_organic_limb())
+			return FALSE
 		record_round_statistic(STATS_LEECHES_EMBEDDED)
 	LAZYADD(embedded_objects, embedder)
 	embedder.is_embedded = TRUE
 	embedder.forceMove(src)
 	if(owner)
-		embedder.add_mob_blood(owner)
+		var/prosthetic = is_repairable_prosthetic()
+		if(!prosthetic)
+			embedder.add_mob_blood(owner)
 		if (!silent)
 			playsound(owner, 'sound/combat/newstuck.ogg', 100, vary = TRUE)
-			if (owner.has_status_effect(/datum/status_effect/buff/ozium))
+			if(prosthetic)
+				to_chat(owner, span_warning("[embedder] sticks in my [name]."))
+			else if(owner.has_status_effect(/datum/status_effect/buff/ozium))
 				owner.emote ("exhales")
-			if (owner.has_status_effect(/datum/status_effect/buff/drunk) && !owner.has_status_effect(/datum/status_effect/buff/ozium))
+			else if(owner.has_status_effect(/datum/status_effect/buff/drunk))
 				owner.emote("pain")
-			if (!owner.has_status_effect(/datum/status_effect/buff/drunk) && !owner.has_status_effect(/datum/status_effect/buff/ozium))
+			else
 				owner.emote("embed")
 		if(crit_message)
 			owner.next_attack_msg += " <span class='userdanger'>[embedder] runs through [owner]'s [src]!</span>"
@@ -613,7 +633,7 @@
 		if(embedder.is_silver && HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC))
 			var/datum/component/silverbless/psyblessed = embedder.GetComponent(/datum/component/silverbless)
 			owner.adjust_fire_stacks(1, psyblessed?.is_blessed ? /datum/status_effect/fire_handler/fire_stacks/sunder/blessed : /datum/status_effect/fire_handler/fire_stacks/sunder)
-			to_chat(owner, span_danger("the [embedder] in your body painfully jostles!"))
+			to_chat(owner, span_danger(prosthetic ? "The [embedder] jostles and its silver sears the flesh at the fitting!" : "The [embedder] in your body painfully jostles!"))
 		owner.mark_zone_selector_hud_dirty()
 	return TRUE
 
@@ -654,7 +674,7 @@
 	var/obj/item/natural/cloth/cloth
 	if(istype(bandage, /obj/item/natural/cloth))
 		cloth = bandage
-	if(cloth.medicine_quality)
+	if(cloth && cloth.medicine_quality && !is_repairable_prosthetic())
 		if(cloth.medicine_amount >= 0)
 			heal_wounds(cloth.medicine_quality * 1)
 			heal_damage(cloth.medicine_quality * 1, cloth.medicine_quality * 1, 0, null, FALSE)

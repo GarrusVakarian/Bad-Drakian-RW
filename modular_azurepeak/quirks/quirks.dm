@@ -154,6 +154,38 @@
 	point_cost = 0
 	added_traits = list(TRAIT_COMICSANS)
 
+/datum/quirk/bronzearm_r
+	name = "Bronze Arm (R)"
+	desc = "My right arm was replaced with a bronze prosthetic."
+	custom_text = "Starts with a fitted bronze arm that can jam and can be repaired with a hammer or Mending."
+	point_cost = 1
+	fitted_prosthetics = list(/obj/item/bodypart/r_arm/prosthetic/bronzeright/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/arm_r)
+
+/datum/quirk/bronzearm_l
+	name = "Bronze Arm (L)"
+	desc = "My left arm was replaced with a bronze prosthetic."
+	custom_text = "Starts with a fitted bronze arm that can jam and can be repaired with a hammer or Mending."
+	point_cost = 1
+	fitted_prosthetics = list(/obj/item/bodypart/l_arm/prosthetic/bronzeleft/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/arm_l)
+
+/datum/quirk/bronzeleg_r
+	name = "Bronze Leg (R)"
+	desc = "My right leg was replaced with a bronze prosthetic."
+	custom_text = "Starts with a fitted bronze leg that can jam and can be repaired with a hammer or Mending."
+	point_cost = 1
+	fitted_prosthetics = list(/obj/item/bodypart/r_leg/prosthetic/bronzeright/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/leg_r)
+
+/datum/quirk/bronzeleg_l
+	name = "Bronze Leg (L)"
+	desc = "My left leg was replaced with a bronze prosthetic."
+	custom_text = "Starts with a fitted bronze leg that can jam and can be repaired with a hammer or Mending."
+	point_cost = 1
+	fitted_prosthetics = list(/obj/item/bodypart/l_leg/prosthetic/bronzeleft/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/leg_l)
+
 /datum/quirk/deadnose
 	carries_to_beast_form = TRUE
 	name = "Dead Nose"

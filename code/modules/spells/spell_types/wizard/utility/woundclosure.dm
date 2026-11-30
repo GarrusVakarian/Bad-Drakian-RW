@@ -37,6 +37,10 @@
 		if(!affecting)
 			revert_cast()
 			return FALSE
+		if(!affecting.is_organic_limb())
+			to_chat(user, span_warning("There is no flesh in this limb to mend!"))
+			revert_cast(user)
+			return FALSE
 		if(length(affecting.embedded_objects))
 			var/no_embeds = TRUE
 			for(var/object in affecting.embedded_objects)
@@ -49,6 +53,9 @@
 		if(!do_after(user, (delay - (0.5 SECONDS * HU.get_skill_level(associated_skill))), extra_checks = CALLBACK(src, PROC_REF(arcane_speech_allowed), HU)))
 			revert_cast()
 			to_chat(user, span_warning("We were interrupted!"))
+			return FALSE
+		if(QDELETED(affecting) || affecting.owner != target || !affecting.is_organic_limb())
+			revert_cast(user)
 			return FALSE
 		var/foundwound = FALSE
 		if(length(affecting.wounds))

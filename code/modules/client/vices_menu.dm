@@ -43,6 +43,10 @@
 	var/datum/customization_trait/existing = get_customization_pick(existing_type)
 	if(!pick || !existing)
 		return FALSE
+	if(pick.shares_prosthetic_zone(existing))
+		if(show_message && user)
+			to_chat(user, span_warning("[pick.name] and [existing.name] replace the same limb."))
+		return TRUE
 	var/list/pick_effective = get_virtue_effective_types(pick_type)
 	var/list/existing_effective = get_virtue_effective_types(existing_type)
 	if(length(pick.incompatible_virtues))
@@ -61,11 +65,11 @@
 
 /datum/preferences/proc/check_pick_vice_conflict(pick_type, show_message = FALSE, mob/user = null)
 	var/datum/customization_trait/pick = get_customization_pick(pick_type)
-	if(!pick || !length(pick.incompatible_vices))
+	if(!pick || (!length(pick.incompatible_vices) && !length(pick.get_fitted_prosthetics())))
 		return FALSE
 	for(var/i = 1 to 6)
 		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice && (vice.type in pick.incompatible_vices))
+		if(vice && ((vice.type in pick.incompatible_vices) || pick.fitted_prosthetic_conflicts_with_vice(vice.type)))
 			if(show_message && user)
 				to_chat(user, span_warning("[pick.name] conflicts with [vice.name] vice!"))
 			return TRUE
@@ -78,6 +82,10 @@
 	for(var/datum/quirk/Q in quirks)
 		if(!Q || Q.type == pick_type)
 			continue
+		if(pick.shares_prosthetic_zone(Q))
+			if(show_message && user)
+				to_chat(user, span_warning("[pick.name] and [Q.name] replace the same limb."))
+			return TRUE
 		if(length(pick.incompatible_quirks) && (Q.type in pick.incompatible_quirks))
 			if(show_message && user)
 				to_chat(user, span_warning("[pick.name] conflicts with [Q.name]!"))
@@ -93,6 +101,9 @@
 		return FALSE
 	if(vice_conflicts_with_species(vice_type, pref_species))
 		return TRUE
+	var/datum/charflaw/candidate_vice = GLOB.charflaw_singletons[vice_type]
+	if(candidate_vice && !candidate_vice.fits_prosthetic_preferences(src))
+		return TRUE
 	var/list/held = list()
 	if(virtue)
 		held += virtue
@@ -102,7 +113,7 @@
 		held += virtue_background
 	held += quirks
 	for(var/datum/customization_trait/pick in held)
-		if(length(pick.incompatible_vices) && (vice_type in pick.incompatible_vices))
+		if((vice_type in pick.incompatible_vices) || pick.fitted_prosthetic_conflicts_with_vice(vice_type))
 			if(show_message && user)
 				var/datum/charflaw/vice = GLOB.charflaw_singletons[vice_type]
 				to_chat(user, span_warning("[vice?.name || "This vice"] conflicts with [pick.name]!"))
@@ -1405,6 +1416,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	for(var/i = 1 to 6)
 		var/slot_var = "vice[i]"
 		var/datum/charflaw/current_vice = vars[slot_var]
+		var/vice_fits_body = !current_vice || current_vice.fits_prosthetic_preferences(src)
 		var/is_first_vice = (i == 1)
 		var/slot_locked = no_flaw_active && !is_first_vice
 
@@ -1417,7 +1429,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		else if(is_first_vice)
 			html += "<span class='slot-required'>REQUIRED (0 Q-Pts)</span>"
 		else if(current_vice)
-			var/quirk_points_from_slot = current_vice.point_value
+			var/quirk_points_from_slot = vice_fits_body ? current_vice.point_value : 0
 			html += "<span class='slot-cost'>+[quirk_points_from_slot] Q-Point[quirk_points_from_slot == 1 ? "" : "s"]</span>"
 
 		html += "</div>"
@@ -1430,6 +1442,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "<div class='vice-info'>"
 			html += "<div class='vice-name'>[current_vice.name]</div>"
 			html += "<div class='vice-desc'>[current_vice.desc]</div>"
+			if(!vice_fits_body)
+				html += "<div class='vice-desc'>This vice cannot be applied to your current body.</div>"
 			html += "</div>"
 			html += "</div>"
 
@@ -1824,6 +1838,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				// have their own list (see the change_background action below).
 				if(V.unlisted || V.retired || istype(V, /datum/virtue/background))
 					continue
+				if(!V.prosthetics_fit_preferences(src))
+					continue
 				// Skip if already selected as secondary virtue
 				if(virtuetwo && V.type == virtuetwo.type)
 					continue
@@ -1832,7 +1848,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				// Check for conflicting quirks
 				if(check_virtue_quirk_conflict(V.type, TRUE, usr))
 					continue
-				// Basic filtering can be added here if needed
+				if(length(V.get_fitted_prosthetics()) && (check_pick_vice_conflict(V.type, TRUE, usr) || (virtuetwo && check_pick_virtue_conflict(V.type, virtuetwo.type, TRUE, usr))))
+					continue
 				virtues_available[V.name] = V
 			
 			virtues_available = sort_list(virtues_available)
@@ -1842,6 +1859,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
 				if(virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type, TRUE, usr))
+					return
+				if(length(selected.get_fitted_prosthetics()) && (!selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type))))
 					return
 				virtue = selected
 				to_chat(usr, span_notice("Selected [choice] as primary virtue."))
@@ -1866,6 +1885,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				// Retired stubs resolve for old saves but never show up as a pick, and backgrounds
 				// have their own list (see the change_background action below).
 				if(V.unlisted || V.retired || istype(V, /datum/virtue/background))
+					continue
+				if(!V.prosthetics_fit_preferences(src))
 					continue
 				// Check if restricted by species
 				if(length(pref_species.restricted_virtues))
@@ -1892,6 +1913,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
 				if(virtue && check_pick_virtue_conflict(selected.type, virtue.type, TRUE, usr))
+					return
+				if(length(selected.get_fitted_prosthetics()) && (statpack.name != "Virtuous" || !selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtue && check_pick_virtue_conflict(selected.type, virtue.type))))
 					return
 				virtuetwo = selected
 				to_chat(usr, span_notice("Selected [choice] as second virtue."))
@@ -1971,7 +1994,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			var/list/quirks_available = list()
 			for(var/path as anything in GLOB.quirks)
 				var/datum/quirk/Q = GLOB.quirks[path]
-				if(!Q.name || istype(Q, /datum/quirk/none))
+				if(!Q.name || istype(Q, /datum/quirk/none) || !Q.prosthetics_fit_preferences(src))
 					continue
 				// Skip if already taken
 				if(Q.type in already_selected)
@@ -2006,6 +2029,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 			if(choice in quirks_available)
 				var/datum/quirk/selected = quirks_available[choice]
+				if(length(selected.fitted_prosthetics))
+					if(QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
+						return
+					if(!selected.prosthetics_fit_preferences(src) || check_quirk_virtue_conflict(selected.type) || check_pick_vice_conflict(selected.type) || check_pick_quirk_conflict(selected.type))
+						return
 				if(istype(selected, /datum/quirk/high_milk_production))
 					if(QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
 						return
@@ -2216,7 +2244,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					if(!editor || editor.client != parent || default_slot != editing_slot)
 						return
 					var/datum/charflaw/selected = vices_available[choice]
-					if(!ispath(selected, /datum/charflaw) || vice_conflicts_with_species(selected, pref_species))
+					if(!ispath(selected, /datum/charflaw) || check_vice_pick_conflict(selected))
 						return
 					// Create new vice and set in preferences
 					vars[slot_var] = new selected()

@@ -222,14 +222,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/points = 0
 	for(var/i = 2 to 6)
 		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice)
+		if(vice && vice.fits_prosthetic_preferences(src))
 			points += vice.point_value
 	return points
 
 /datum/preferences/proc/get_quirk_points_spent()
 	var/points = 0
 	for(var/datum/quirk/Q in quirks)
-		if(Q)
+		if(Q && Q.prosthetics_fit_preferences(src))
 			points += Q.point_cost
 	return points
 
@@ -3693,7 +3693,7 @@ function setJobPrefRedirect(link) {
 	var/datum/species/vice_species = character.dna ? character.dna.species : null
 	for(var/i = 1 to 6)
 		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice && !vice_conflicts_with_species(vice.type, vice_species))
+		if(vice && vice.fits_prosthetic_preferences(src) && !vice_conflicts_with_species(vice.type, vice_species))
 			var/datum/charflaw/new_vice = new vice.type()
 			character.vices += new_vice
 			new_vice.on_mob_creation(character)
@@ -3702,7 +3702,7 @@ function setJobPrefRedirect(link) {
 				character.charflaw = new_vice
 
 	// Legacy single vice support (if new system not used)
-	if(!length(character.vices) && charflaw && !vice_conflicts_with_species(charflaw.type, vice_species))
+	if(!length(character.vices) && charflaw && charflaw.fits_prosthetic_preferences(src) && !vice_conflicts_with_species(charflaw.type, vice_species))
 		character.charflaw = new charflaw.type()
 		character.charflaw.on_mob_creation(character)
 		character.vices += character.charflaw
