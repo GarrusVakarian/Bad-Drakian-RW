@@ -1168,7 +1168,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/list/race_keys_master = list(
 		"northern_human","dwarf","dark_elf","wood_elf","half_elf","half_orc",
 		"goblin","kobold","lizard","aasimar","tiefling","halfkin","wildkin",
-		"golem","doll","vermin","dracon","axian","tabaxi","vulp","lupian",
+		"critter","dracon","axian","tabaxi","vulp","lupian",
 		"moth","lamia"
 	)
 
@@ -1272,7 +1272,13 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		var/list/race_labels = list()
 		for(var/race_key in picked_races)
-			race_labels += race_key == "northern_human" ? "Humen" : uppertext(race_key)
+			switch(race_key)
+				if("northern_human")
+					race_labels += "Humen"
+				if("critter")
+					race_labels += "Critterkin"
+				else
+					race_labels += uppertext(race_key)
 
 		var/races_desc_txt = html_attr(jointext(race_labels, ", "))
 
