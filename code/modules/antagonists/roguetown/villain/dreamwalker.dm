@@ -68,7 +68,7 @@
 
 /datum/antagonist/dreamwalker/greet()
 	to_chat(owner.current, "<span style='color:#C8A4E0'>I feel a rare ability awaken within me. I am someone coveted as a champion by most gods. A dreamwalker. Not merely touched by Abyssor's dream, but able to pull materia and power from his realm effortlessly. I shall bring glory to my patron. My mind frays under the influence of dream entities, but surely my resolve is stronger than theirs.</span>")
-	to_chat(owner.current, span_notice("I manifest a piece of ritual chalk. I can draw a Rune of Stirring for armor and a basic dream weapon. My goal is to forge an empowered dream weapon."))
+	to_chat(owner.current, span_notice("<br>I manifest a piece of ritual chalk. I can draw a Rune of Stirring for armor and a basic dream weapon. My goal is to forge an empowered dream weapon."))
 	to_chat(owner.current, span_notice("Mark Target seeks a dead player of any job first. Stand next to a dead mark and cast Track Marked Target to revive them and gain Sylveric. If no dead players are eligible, Mark Target chooses a living mark. Stand next to the living mark and cast Track Marked Target while they are downed. They must survive the extraction."))
 	to_chat(owner.current, span_notice("Gather three Sylveric ingots. Place two at your feet, then use the third on one of them and choose a weapon to forge. All three ingots are consumed and the finished weapon is placed in your hands."))
 	to_chat(owner.current, span_notice("After forging your first empowered weapon, you can cast Wake from the Dream to return to your old life and keep the weapon as a trophy. You can also choose to remain a Dreamwalker. If you yield or fall into life-threatening critical condition, you wake automatically even if you have not forged a weapon."))
