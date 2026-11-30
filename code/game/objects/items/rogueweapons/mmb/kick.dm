@@ -34,8 +34,9 @@
 	// but the rest of the logic is pretty much mob-only
 	if(isliving(A))
 		var/mob/living/M = A
+		var/pin_sequence = tackle_pin_sequence
 		sleep(kick_intent.swingdelay)
-		if(QDELETED(src) || QDELETED(M) || QDELETED(kick_intent))
+		if(QDELETED(src) || QDELETED(M) || QDELETED(kick_intent) || tackle_pin_sequence != pin_sequence)
 			return FALSE
 		if(M.has_status_effect(/datum/status_effect/buff/clash) && ishuman(M))
 			var/mob/living/carbon/human/HT = M
