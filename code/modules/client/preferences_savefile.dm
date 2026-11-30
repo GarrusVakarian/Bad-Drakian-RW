@@ -691,6 +691,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	var/saved_milk_size
 	S["milk_production_size"] >> saved_milk_size
 	milk_production_size = sanitize_milk_production_size(saved_milk_size)
+	var/saved_milk_choice
+	S["breast_milk_choice"] >> saved_milk_choice
+	breast_milk_choice = sanitize_breast_milk_choice(saved_milk_choice)
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(hypnotic_presence_text)
 	hypnotic_presence_style = sanitize_hypnotic_gaze_style(hypnotic_presence_style)
 	if(isnull(redolent_type)) // legacy savefile key from when this was named malodorous
@@ -757,6 +760,16 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		if(virtue_background.retired)
 			to_chat(parent, span_boldwarning("This character's Background '[virtue_background.name]' has been retired and no longer grants anything - pick a replacement in character setup."))
 
+/datum/quirk/deliciousmilk
+	parent_type = /datum
+
+/datum/preferences/proc/add_saved_quirk(quirk_type)
+	if(quirk_type == /datum/quirk/deliciousmilk)
+		quirk_type = /datum/quirk/milk_variety
+		breast_milk_choice = "Rich Milk"
+	if(ispath(quirk_type, /datum/quirk))
+		quirks += new quirk_type()
+
 /datum/preferences/proc/_load_quirks(S)
 	virgin_attraction = list("Any")
 	S["virgin_attraction"] >> virgin_attraction
@@ -768,8 +781,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(!islist(quirk_types))
 		return
 	for(var/quirk_type in quirk_types)
-		if(ispath(quirk_type, /datum/quirk))
-			quirks += new quirk_type()
+		add_saved_quirk(quirk_type)
 	normalize_hypnotic_quirks()
 
 /datum/preferences/proc/_load_loadout_slots(savefile/S)
@@ -1318,6 +1330,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["hypnotic_presence_text"], hypnotic_presence_text)
 	WRITE_FILE(S["hypnotic_presence_style"], hypnotic_presence_style)
 	WRITE_FILE(S["milk_production_size"], milk_production_size)
+	WRITE_FILE(S["breast_milk_choice"], breast_milk_choice)
 	WRITE_FILE(S["feature_mcolor"]		, features["mcolor"])
 	WRITE_FILE(S["feature_mcolor2"]		, features["mcolor2"])
 	WRITE_FILE(S["feature_mcolor3"]		, features["mcolor3"])

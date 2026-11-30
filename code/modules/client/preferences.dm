@@ -233,7 +233,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/points = 0
 	for(var/datum/quirk/Q in quirks)
 		if(Q && Q.prosthetics_fit_preferences(src))
-			points += Q.point_cost
+			points += Q.get_point_cost(src)
 	return points
 
 /datum/preferences/proc/get_quirk_points_remaining()
@@ -389,6 +389,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/hypnotic_presence_text = "There is something strangely compelling about their presence."
 	var/hypnotic_presence_style = "Hypnotext"
 	var/milk_production_size = LARGE_BREASTS_SIZE
+	var/breast_milk_choice = "Regular Milk"
 
 	var/list/random_match = list()
 	var/random_match_on = FALSE
