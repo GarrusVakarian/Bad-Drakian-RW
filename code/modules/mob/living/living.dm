@@ -911,7 +911,10 @@
 //				to_chat(src, span_notice("I pull [AM] from [AM.pulledby]'s grip!"))
 //			log_combat(AM, AM.pulledby, "pulled from", src)
 //			AM.pulledby.stop_pulling() //an object can't be pulled by two mobs at once.
-	if(AM != src)
+	var/mob/living/pin_target = AM
+	var/obj/item/grabbing/previous_pin = istype(pin_target) ? pin_target.active_tackle_pin : null
+	var/replacing_pin = previous_pin && previous_pin.grabbee != src
+	if(AM != src && !replacing_pin)
 		pulling = AM
 		AM.pulledby = src
 	update_pull_hud_icon()
@@ -987,6 +990,13 @@
 			put_in_hands(O)
 			O.update_hands(src)
 			new_grab = O
+			if(replacing_pin)
+				if(QDELETED(O) || O.loc != src || !(O in held_items))
+					return FALSE
+				pulling = target
+				target.pulledby = src
+				update_pull_hud_icon()
+				previous_pin.cancel_tackle_pin()
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
 				C.grippedby(src, show_balloon = FALSE)
@@ -1153,6 +1163,8 @@
 		update_mobility()
 
 /mob/living/stop_pulling(forced = TRUE)
+	var/mob/living/pin_recipient = pulling
+	var/obj/item/grabbing/ending_pin = istype(pin_recipient) ? pin_recipient.active_tackle_pin : null
 	if(pulling)
 		if(ismob(pulling) && pulling.pulledby == src)
 			var/mob/living/M = pulling
@@ -1176,6 +1188,8 @@
 					dropItemToGround(I, silent = FALSE)
 
 	. = ..()
+	if(!QDELETED(ending_pin) && ending_pin.grabbee == src)
+		ending_pin.cancel_tackle_pin()
 
 	update_pull_movespeed()
 	update_pull_hud_icon()
@@ -1258,7 +1272,7 @@
 	death()
 
 /mob/living/incapacitated(ignore_restraints = FALSE, ignore_grab = TRUE, check_immobilized = FALSE, ignore_stasis = FALSE)
-	if(stat || IsUnconscious() || IsStun() || IsParalyzed() || (!ignore_restraints && restrained(ignore_grab)))
+	if(active_tackle_pin || stat || IsUnconscious() || IsStun() || IsParalyzed() || (!ignore_restraints && restrained(ignore_grab)))
 		return TRUE
 
 /mob/living/canUseStorage()
@@ -2530,7 +2544,7 @@
 	var/stun = IsStun()
 	var/knockdown = IsKnockdown()
 	var/ignore_legs = get_leg_ignore()
-	var/canmove = !IsImmobilized() && !stun && conscious && !paralyzed && !buckled && (!stat_softcrit || !pulledby) && !chokehold && !IsFrozen() && (has_arms || ignore_legs || has_legs)
+	var/canmove = !active_tackle_pin && !IsImmobilized() && !stun && conscious && !paralyzed && !buckled && (!stat_softcrit || !pulledby) && !chokehold && !IsFrozen() && (has_arms || ignore_legs || has_legs)
 	if(canmove)
 		mobility_flags |= MOBILITY_MOVE
 	else
@@ -2541,7 +2555,7 @@
 		if(I.walking_stick)
 			stickstand = TRUE
 
-	var/canstand_involuntary = conscious && !stat_softcrit && !knockdown && !chokehold && !paralyzed && ( ignore_legs || ((has_legs >= 2) || (has_legs == 1 && stickstand)) ) && !(buckled && buckled.buckle_lying)
+	var/canstand_involuntary = !active_tackle_pin && conscious && !stat_softcrit && !knockdown && !chokehold && !paralyzed && ( ignore_legs || ((has_legs >= 2) || (has_legs == 1 && stickstand)) ) && !(buckled && buckled.buckle_lying)
 
 	if(canstand_involuntary)
 		mobility_flags |= MOBILITY_CANSTAND
@@ -2592,17 +2606,22 @@
 		mobility_flags |= MOBILITY_PULL
 
 	var/canitem = !paralyzed && !stun && conscious && !chokehold && !restrained && has_arms && !surrendering
-	if(canitem)
+	if(canitem && !active_tackle_pin)
 		mobility_flags |= (MOBILITY_USE | MOBILITY_PICKUP | MOBILITY_STORAGE)
 	else
 		mobility_flags &= ~(MOBILITY_USE | MOBILITY_PICKUP | MOBILITY_STORAGE)
-	if(!(mobility_flags & MOBILITY_USE))
+	if(!canitem)
 		drop_all_held_items()
 	if(!(mobility_flags & MOBILITY_PULL))
 		if(pulling)
 			stop_pulling()
 	if(!(mobility_flags & MOBILITY_UI))
 		unset_machine()
+	if((buckled || !(mobility_flags & MOBILITY_STAND)) && isliving(pulling))
+		var/mob/living/pin_recipient = pulling
+		var/obj/item/grabbing/pin = pin_recipient.active_tackle_pin
+		if(pin?.grabbee == src)
+			pin.cancel_tackle_pin()
 	density = !lying
 	if(lying)
 		if(!lying_prev)
@@ -2638,7 +2657,7 @@
 			remove_movespeed_modifier(MOVESPEED_ID_LIVING_LIMBLESS, update=TRUE)
 
 /mob/living/proc/fall(forced)
-	if(!(mobility_flags & MOBILITY_USE))
+	if(!(mobility_flags & MOBILITY_USE) && !active_tackle_pin)
 		drop_all_held_items()
 
 /mob/living/proc/AddAbility(obj/effect/proc_holder/A)

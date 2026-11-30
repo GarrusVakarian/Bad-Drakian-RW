@@ -1864,9 +1864,9 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 /datum/sex_controller/proc/find_panel_tackle_pin()
 	if(QDELETED(user) || QDELETED(target) || user == target)
 		return null
-	for(var/obj/item/grabbing/pin in user.held_items)
-		if(pin.is_active_chest_pin(user, target))
-			return pin
+	var/obj/item/grabbing/pin = target.active_tackle_pin
+	if(!QDELETED(pin) && pin.is_active_chest_pin(user, target))
+		return pin
 	return null
 
 /datum/sex_controller/proc/panel_action_still_active(session)

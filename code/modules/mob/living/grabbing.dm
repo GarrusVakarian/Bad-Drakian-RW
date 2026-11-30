@@ -1,18 +1,10 @@
-/// Applies a pin's hold, returning how far it actually pushed the stun and immobilise timers out.
-/mob/living/proc/apply_pin_hold(stun_amount, immobilize_amount)
-	var/stun_before = AmountStun()
-	var/immobilize_before = AmountImmobilized()
-	Stun(stun_amount)
-	Immobilize(immobilize_amount)
-	return list(AmountStun() - stun_before, AmountImmobilized() - immobilize_before)
+/mob/living
+	var/tmp/obj/item/grabbing/active_tackle_pin
+	/// Prevents an attack already in its wind-up from resuming after a brief pin.
+	var/tmp/tackle_pin_sequence = 0
 
-/mob/living/proc/release_pin_hold(list/held)
-	if(!held)
-		return
-	if(held[1] > 0)
-		SetStun(max(0, AmountStun() - held[1]))
-	if(held[2] > 0)
-		SetImmobilized(max(0, AmountImmobilized() - held[2]))
+/mob/living/can_perform_combat_action(atom/target)
+	return !active_tackle_pin && ..()
 
 ///////////OFFHAND///////////////
 /obj/item/grabbing
@@ -39,14 +31,92 @@
 	var/tackle_pin_id = 0
 	var/tackle_pin_active = FALSE
 
+/obj/item/grabbing/proc/can_maintain_tackle_pin()
+	var/mob/living/recipient = grabbed
+	if(QDELETED(src) || QDELETED(grabbee) || !istype(recipient) || QDELETED(recipient) || grabbee == recipient)
+		return FALSE
+	if(grabbee.pulling != recipient || recipient.pulledby != grabbee || loc != grabbee || !(src in grabbee.held_items) || !(src in recipient.grabbedby))
+		return FALSE
+	if(!isturf(grabbee.loc) || grabbee.loc != recipient.loc || grabbee.buckled || grabbee.incapacitated())
+		return FALSE
+	return (grabbee.mobility_flags & MOBILITY_STAND) && !(recipient.mobility_flags & MOBILITY_STAND) && recipient.stat != DEAD
+
+/obj/item/grabbing/proc/begin_tackle_pin(mob/living/recipient, upkeep_cost = null)
+	if(recipient.active_tackle_pin || !can_maintain_tackle_pin())
+		return FALSE
+	var/mob/living/holder = grabbee
+	if(!isnull(upkeep_cost))
+		if(!holder.stamina_add(rand(1,3)) || !holder.stamina_add(rand(1,3) + upkeep_cost))
+			if(!QDELETED(holder) && holder.pulling == recipient)
+				holder.stop_pulling()
+			return FALSE
+		if(!can_maintain_tackle_pin())
+			return FALSE
+	tackle_pin_id++
+	tackle_pin_active = TRUE
+	recipient.active_tackle_pin = src
+	recipient.tackle_pin_sequence++
+	recipient.doing = FALSE
+	if(recipient.atkswinging || recipient.client?.charging)
+		recipient.stop_attack()
+	recipient.remove_status_effect(/datum/status_effect/buff/clash)
+	RegisterSignal(grabbee, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
+	RegisterSignal(recipient, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
+	RegisterSignal(grabbee, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
+	RegisterSignal(recipient, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
+	recipient.update_mobility()
+	return TRUE
+
+/obj/item/grabbing/proc/check_tackle_pin_movement()
+	SIGNAL_HANDLER
+	if(!can_maintain_tackle_pin())
+		cancel_tackle_pin()
+
+/obj/item/grabbing/Moved(atom/old_loc, movement_dir, forced)
+	. = ..()
+	if(tackle_pin_active && loc != grabbee)
+		cancel_tackle_pin()
+
+/obj/item/grabbing/proc/cancel_tackle_pin()
+	SIGNAL_HANDLER
+	if(!tackle_pin_active)
+		return
+	var/mob/living/holder = grabbee
+	var/mob/living/recipient = grabbed
+	clear_tackle_pin()
+	release_tackle_grips(holder, recipient)
+	if(!QDELETED(src))
+		qdel(src)
+
+/obj/item/grabbing/proc/release_tackle_grips(mob/living/holder, mob/living/recipient)
+	if(QDELETED(holder) || QDELETED(recipient))
+		return
+	for(var/obj/item/grabbing/remaining in holder.held_items)
+		if(remaining != src && !QDELETED(remaining) && remaining.grabbed == recipient)
+			holder.dropItemToGround(remaining)
+	if(holder.pulling == recipient)
+		holder.stop_pulling(FALSE)
+
+/obj/item/grabbing/proc/clear_tackle_pin()
+	if(!tackle_pin_active)
+		return
+	tackle_pin_active = FALSE
+	var/mob/living/recipient = grabbed
+	if(grabbee)
+		UnregisterSignal(grabbee, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH))
+	if(istype(recipient))
+		UnregisterSignal(recipient, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH))
+		if(recipient.active_tackle_pin == src)
+			recipient.active_tackle_pin = null
+			if(!QDELETED(recipient))
+				recipient.update_mobility()
+
 /obj/item/grabbing/proc/is_active_chest_pin(mob/living/carbon/human/holder, mob/living/carbon/human/recipient)
-	if(!tackle_pin_active || QDELETED(src) || QDELETED(holder) || QDELETED(recipient) || holder == recipient || grabbee != holder || grabbed != recipient)
+	if(!tackle_pin_active || QDELETED(holder) || QDELETED(recipient) || grabbee != holder || grabbed != recipient || recipient.active_tackle_pin != src)
 		return FALSE
 	if(grab_state < GRAB_AGGRESSIVE || limb_grabbed?.body_zone != BODY_ZONE_CHEST || isitem(sublimb_grabbed))
 		return FALSE
-	if(!(src in holder.held_items) || !(src in recipient.grabbedby) || !isturf(holder.loc) || holder.loc != recipient.loc)
-		return FALSE
-	return holder.stat == CONSCIOUS && recipient.stat == CONSCIOUS && (holder.mobility_flags & MOBILITY_STAND) && !(recipient.mobility_flags & MOBILITY_STAND) && !holder.buckled && !holder.incapacitated()
+	return recipient.stat == CONSCIOUS && can_maintain_tackle_pin()
 
 /obj/item/grabbing/proc/can_use_panel_while_pinned(mob/living/carbon/human/holder, mob/living/carbon/human/recipient)
 	return is_active_chest_pin(holder, recipient) && holder.erp_panel_enabled() && recipient.erp_panel_enabled()
@@ -140,7 +210,14 @@
 	C.update_action_buttons_icon()
 
 /obj/item/grabbing/Destroy()
-	tackle_pin_active = FALSE
+	var/mob/living/pin_holder
+	var/mob/living/pin_recipient
+	var/release_pin_pull = FALSE
+	if(tackle_pin_active)
+		pin_holder = grabbee
+		pin_recipient = grabbed
+		release_pin_pull = pin_holder?.pulling == pin_recipient && pin_recipient?.pulledby == pin_holder
+		clear_tackle_pin()
 	STOP_PROCESSING(SSfastprocess, src)
 	if(isobj(grabbed))
 		var/obj/I = grabbed
@@ -176,7 +253,10 @@
 		grabbee = null
 	for(var/datum/D in dependents)
 		D.grabdropped(src)
-	return ..()
+	. = ..()
+	// Unequipping the deleted item can clear the pull before releasing the other hand.
+	if(release_pin_pull)
+		release_tackle_grips(pin_holder, pin_recipient)
 
 /obj/item/grabbing/dropped(mob/living/user, show_message = TRUE)
 	SHOULD_CALL_PARENT(FALSE)
@@ -393,33 +473,18 @@
 				if(user.loc != M.loc)
 					to_chat(user, span_warning("I must be above them."))
 					return
-				if(tackle_pin_active)
+				var/upkeep_delay = max(((65 + (skill_diff * 10) + (user.STASTR * 5) - (M.STASTR * 5)) * combat_modifier), 20)
+				var/upkeep_cost = abs(skill_diff) + upkeep_delay / 1.5
+				if(user.doing || user.do_after_coefficent() <= 0 || !begin_tackle_pin(M, upkeep_cost))
 					return
-				tackle_pin_id++
-				var/stun_dur = max(((65 + (skill_diff * 10) + (user.STASTR * 5) - (M.STASTR * 5)) * combat_modifier), 20)
-				var/pincount = 0
-				var/list/pin_hold
-				user.stamina_add(rand(1,3))
-				while(M == grabbed && !(M.mobility_flags & MOBILITY_STAND) && (src in M.grabbedby))
-					if(M.IsStun())
-						if(!do_after(user, stun_dur + 1, needhand = 0, target = M) || !(src in M.grabbedby))
-							qdel(src)
-							break
-						pin_hold = M.apply_pin_hold(stun_dur - pincount * 2, stun_dur)	//Made immobile for the whole do_after duration, though
-						tackle_pin_active = TRUE
-						user.stamina_add(rand(1,3) + abs(skill_diff) + stun_dur / 1.5)
-						M.visible_message(span_danger("[user] keeps [M] pinned to the ground!"))
-						pincount += 2
-					else if(src in M.grabbedby)
-						pin_hold = M.apply_pin_hold(stun_dur - 10, stun_dur)
-						tackle_pin_active = TRUE
-						user.stamina_add(rand(1,3) + abs(skill_diff) + stun_dur / 1.5)
-						pincount += 2
-						M.visible_message(span_danger("[user] pins [M] to the ground!"), \
-							span_userdanger("[user] pins me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
-				tackle_pin_active = FALSE
-				if(!QDELETED(M))
-					M.release_pin_hold(pin_hold)
+				M.visible_message(span_danger("[user] pins [M] to the ground!"), \
+					span_userdanger("[user] pins me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
+				var/datum/callback/pin_check = CALLBACK(src, PROC_REF(can_maintain_tackle_pin))
+				while(tackle_pin_active && user.do_after_coefficent() > 0 && do_after(user, upkeep_delay + 1, needhand = FALSE, target = M, extra_checks = pin_check))
+					if(!can_maintain_tackle_pin() || !user.stamina_add(rand(1,3) + upkeep_cost))
+						break
+					M.visible_message(span_danger("[user] keeps [M] pinned to the ground!"))
+				cancel_tackle_pin()
 			else
 				user.stamina_add(rand(5,15))
 				if(M.compliance || prob(clamp((((4 + (((user.STASTR - M.STASTR)/2) + skill_diff)) * 10 + rand(-5, 5)) * combat_modifier), 5, 95)))
