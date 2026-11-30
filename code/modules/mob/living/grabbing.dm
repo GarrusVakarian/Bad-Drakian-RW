@@ -11,7 +11,9 @@
 
 /datum/status_effect/incapacitating/stun/tackle_pin
 	id = "tackle_pin_stun"
-	alert_type = null
+
+/datum/status_effect/incapacitating/immobilized/tackle_pin
+	id = "tackle_pin_immobilized"
 
 ///////////OFFHAND///////////////
 /obj/item/grabbing
@@ -48,7 +50,7 @@
 		return FALSE
 	return (grabbee.mobility_flags & MOBILITY_STAND) && !(recipient.mobility_flags & MOBILITY_STAND) && recipient.stat != DEAD
 
-/obj/item/grabbing/proc/begin_tackle_pin(mob/living/recipient, upkeep_cost, stun_duration)
+/obj/item/grabbing/proc/begin_tackle_pin(mob/living/recipient, upkeep_cost, stun_duration, immobilize_duration)
 	if(recipient.active_tackle_pin || !can_maintain_tackle_pin())
 		return FALSE
 	var/mob/living/holder = grabbee
@@ -66,18 +68,19 @@
 	RegisterSignal(recipient, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
 	RegisterSignal(grabbee, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
 	RegisterSignal(recipient, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
-	apply_tackle_pin_stun(recipient, stun_duration)
-	recipient.update_mobility()
+	apply_tackle_pin_hold(recipient, stun_duration, immobilize_duration)
 	return TRUE
 
-/obj/item/grabbing/proc/apply_tackle_pin_stun(mob/living/recipient, stun_duration)
-	if(stun_duration <= 0 || !recipient.Stun(stun_duration, stun_effect = /datum/status_effect/incapacitating/stun/tackle_pin))
-		return
-	recipient.tackle_pin_sequence++
-	recipient.doing = FALSE
-	if(recipient.atkswinging || recipient.client?.charging)
-		recipient.stop_attack()
-	recipient.remove_status_effect(/datum/status_effect/buff/clash)
+/obj/item/grabbing/proc/apply_tackle_pin_hold(mob/living/recipient, stun_duration, immobilize_duration)
+	if(stun_duration > 0 && recipient.Stun(stun_duration, updating = FALSE, stun_effect = /datum/status_effect/incapacitating/stun/tackle_pin))
+		recipient.tackle_pin_sequence++
+		recipient.doing = FALSE
+		if(recipient.atkswinging || recipient.client?.charging)
+			recipient.stop_attack()
+		recipient.remove_status_effect(/datum/status_effect/buff/clash)
+	if(immobilize_duration > 0)
+		recipient.Immobilize(immobilize_duration, updating = FALSE, immobilize_effect = /datum/status_effect/incapacitating/immobilized/tackle_pin)
+	recipient.update_mobility()
 
 /obj/item/grabbing/proc/check_tackle_pin_movement()
 	SIGNAL_HANDLER
@@ -120,8 +123,9 @@
 		UnregisterSignal(recipient, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH))
 		if(recipient.active_tackle_pin == src)
 			recipient.active_tackle_pin = null
-			if(!QDELETED(recipient) && !recipient.remove_status_effect(/datum/status_effect/incapacitating/stun/tackle_pin))
-				recipient.update_mobility()
+			if(!QDELETED(recipient))
+				recipient.remove_status_effect(/datum/status_effect/incapacitating/stun/tackle_pin)
+				recipient.remove_status_effect(/datum/status_effect/incapacitating/immobilized/tackle_pin)
 
 /obj/item/grabbing/proc/is_active_chest_pin(mob/living/carbon/human/holder, mob/living/carbon/human/recipient)
 	if(!tackle_pin_active || QDELETED(holder) || QDELETED(recipient) || grabbee != holder || grabbed != recipient || recipient.active_tackle_pin != src)
@@ -490,7 +494,8 @@
 				var/already_stunned = !!M.IsStun()
 				var/initial_stun = already_stunned ? 0 : upkeep_delay - 10
 				var/stun_reduction = already_stunned ? 0 : 4
-				if(user.doing || user.do_after_coefficent() <= 0 || !begin_tackle_pin(M, upkeep_cost, initial_stun))
+				var/initial_immobilize = already_stunned ? 0 : upkeep_delay
+				if(user.doing || user.do_after_coefficent() <= 0 || !begin_tackle_pin(M, upkeep_cost, initial_stun, initial_immobilize))
 					return
 				M.visible_message(span_danger("[user] pins [M] to the ground!"), \
 					span_userdanger("[user] pins me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
@@ -499,7 +504,7 @@
 					if(!can_maintain_tackle_pin() || !user.stamina_add(rand(1,3) + upkeep_cost) || !tackle_pin_active)
 						break
 					// The old pin reduced its stun by four more deciseconds with each renewal.
-					apply_tackle_pin_stun(M, upkeep_delay - stun_reduction)
+					apply_tackle_pin_hold(M, upkeep_delay - stun_reduction, upkeep_delay)
 					stun_reduction += 4
 					M.visible_message(span_danger("[user] keeps [M] pinned to the ground!"))
 				cancel_tackle_pin()
