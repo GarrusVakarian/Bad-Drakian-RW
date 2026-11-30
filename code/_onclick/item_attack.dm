@@ -52,10 +52,9 @@
 		return
 	if(pre_attack(target, user, params))
 		return
-	// Let tool and item-specific interactions handle themselves before blocking a weapon strike.
+	// Tool actions above still take precedence over an attack intent.
 	if(target == user && user.cmode)
-		var/obj/item/rogueweapon/weapon = src
-		if(istype(weapon) && !weapon.is_tool && force && !(item_flags & (NOBLUDGEON | SURGICAL_TOOL)) && !user.used_intent?.no_attack)
+		if((istype(src, /obj/item/rogueweapon) || istype(src, /obj/item/broom)) && force && !(item_flags & NOBLUDGEON) && !user.used_intent?.no_attack)
 			return TRUE
 		// Conjured blades use the touch item hierarchy and spend charges in afterattack.
 		if(istype(src, /obj/item/melee/touch_attack/rogueweapon))
