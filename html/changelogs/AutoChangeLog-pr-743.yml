@@ -1,5 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - qol: "Characters start with a full milk supply when they spawn lactating."
-  - balance: "High Milk Production now refills 5% of milk capacity per minute at 2.5× the normal nutrition cost."
