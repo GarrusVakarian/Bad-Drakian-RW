@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Restored the tackle-pin counterattack window before each renewal while the grip stays in place."
