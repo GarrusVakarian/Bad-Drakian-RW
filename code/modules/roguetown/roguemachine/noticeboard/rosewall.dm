@@ -648,9 +648,9 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 
 /obj/structure/roguemachine/rosewall/proc/describe_company_location(turf/origin, turf/target)
 	if(origin.z != target.z)
-		return "[capitalize(describe_cross_level_tracking(origin, target))]."
+		return "[capitalize(describe_cross_level_tracking(origin, target, "pace"))]."
 	var/distance = get_dist(origin, target)
-	return "[distance] tile\s to the [dir2text(get_dir(origin, target))], on this level."
+	return "[distance] pace\s to the [dir2text(get_dir(origin, target))], on this level."
 
 #undef ROSEWALL_COMPANY_RADIUS
 #undef ROSEWALL_COMPANY_MINIMUM
