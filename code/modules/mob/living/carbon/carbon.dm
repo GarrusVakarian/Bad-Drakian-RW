@@ -158,7 +158,9 @@
 			if(done_step?.try_op(user, src, user.zone_selected, I, user.used_intent, try_to_fail))
 				return TRUE
 		if(I.item_flags & SURGICAL_TOOL)
-			return TRUE
+			// Incision tools can attack outside Weak unless the user can only wield them for surgery.
+			if(istype(user.rmb_intent, /datum/rmb_intent/weak) || HAS_TRAIT(user, TRAIT_WEAPONLESS) || (I.tool_behaviour != TOOL_SCALPEL && I.tool_behaviour != TOOL_SHARP && !I.get_sharpness()))
+				return TRUE
 	/*
 	for(var/datum/surgery/S in surgeries)
 		if(!(mobility_flags & MOBILITY_STAND) || !S.lying_required)
