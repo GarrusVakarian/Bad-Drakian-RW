@@ -1617,3 +1617,7 @@
       incision tools.
   - bugfix: Solved issues with extra clicks when closing the surgery menu and switching
       tools, change target zones, or enter combat mode while the surgery menu is open.
+  - rscadd: The Rosewall has a Find Company tab with directions to the nearest person,
+      nearest gathering, and largest gathering beyond local range. Turn on Rosewall
+      Detection to appear in these hints. Use Toggle Rosewall Privacy to change detection
+      for the current round.

@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "The Rosewall has a Find Company tab with directions to the nearest person, nearest gathering, and largest gathering beyond local range. Turn on Rosewall Detection to appear in these hints. Use Toggle Rosewall Privacy to change detection for the current round."
