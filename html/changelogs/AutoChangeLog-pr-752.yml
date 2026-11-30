@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "Nearby players can now see a sleeping character's typing bubble."
