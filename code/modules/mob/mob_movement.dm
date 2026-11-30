@@ -117,6 +117,8 @@
 	mob.last_client_interact = world.time
 
 	var/mob/living/L = mob  //Already checked for isliving earlier
+	if(L.active_tackle_pin)
+		return FALSE // Don't leave the grab movement delay behind when the pin ends.
 	if(L.incorporeal_move)	//Move though walls
 		Process_Incorpmove(direct)
 		return FALSE
