@@ -1143,124 +1143,148 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		qdel(O)
 	personal_objectives.Cut()
 
+/// Keep the palette with the item, even if another stash grant replaces its display name.
+/datum/stashed_loadout_item
+	var/datum/loadout_item/selection
+	var/list/palette
+	var/custom_name
+	var/custom_desc
+
+/datum/stashed_loadout_item/New(datum/loadout_item/selection, datum/preferences/prefs, slot)
+	src.selection = selection
+	palette = prefs.get_loadout_palette(slot)
+	custom_name = prefs.get_loadout_text(slot, is_name = TRUE)
+	custom_desc = prefs.get_loadout_text(slot)
+	return ..()
+
 /proc/handle_special_items_retrieval(mob/user, atom/host_object)
 	// Attempts to retrieve an item from a player's stash, and applies any base colors, custom names, and descriptions.
-	if(user.mind && isliving(user))
+	if(user.mind && user.client && isliving(user))
 		var/area/rogue/user_area = get_area(user)
 		if(user_area?.no_special_item_retrieval) // area does not allow fetching special items, return
 			return
 		if(user.mind.special_items && user.mind.special_items.len)
-			var/item = input(user, "What will I take?", "STASH") as null|anything in user.mind.special_items
-			if(item)
+			var/datum/mind/stash_mind = user.mind
+			var/client/stash_viewer = user.client
+			var/list/offered_items = stash_mind.special_items.Copy()
+			var/item = input(user, "What will I take?", "STASH") as null|anything in offered_items
+			if(item && !QDELETED(user) && !QDELETED(host_object) && !QDELETED(stash_mind) && user.mind == stash_mind && stash_viewer && user.client == stash_viewer)
+				if(user.incapacitated(ignore_restraints = TRUE))
+					return
+				user_area = get_area(user)
+				if(user_area?.no_special_item_retrieval)
+					return
 				if(user.Adjacent(host_object))
-					if(user.mind.special_items[item])
-						var/path2item = user.mind.special_items[item]
-						user.mind.special_items -= item
-						var/obj/item/I = new path2item(user.loc)
+					stash_mind.retrieve_special_item(user, item, offered_items[item])
 
-						// Check if this is a loadout item and reduce armor if applicable
-						var/is_loadout_item = FALSE
-						var/is_loadout_armor = FALSE
-						var/keep_stats = FALSE
-						var/keep_weapon_stats = FALSE
-						if(user.client?.prefs)
-							for(var/i in 1 to LOADOUT_SLOT_COUNT)
-								var/slot = i == 1 ? "loadout" : "loadout[i]"
-								var/datum/loadout_item/loadout_datum = user.client.prefs.vars[slot]
-								if(loadout_datum && loadout_datum.path == path2item)
-									is_loadout_item = TRUE
-									is_loadout_armor = loadout_datum.sort_category == "Armor"
-									keep_stats = loadout_datum.keep_loadout_stats
-									keep_weapon_stats = loadout_datum.keep_loadout_weapon_stats
-									break
+/// Claim the selected entry if it is still the same one that was shown in the stash prompt.
+/datum/mind/proc/retrieve_special_item(mob/living/user, item, expected_entry)
+	var/entry = special_items[item]
+	if(!entry || entry != expected_entry)
+		return
+	var/datum/stashed_loadout_item/loadout_entry = istype(entry, /datum/stashed_loadout_item) ? entry : null
+	var/path2item = loadout_entry ? loadout_entry.selection.path : entry
+	if(!ispath(path2item, /obj/item))
+		return
+	special_items -= item
+	var/obj/item/I = new path2item(user.loc)
+	if(QDELETED(I))
+		return
 
-						// Apply modifications for loadout items (unless keep_loadout_stats is TRUE)
-						if(is_loadout_item && !keep_stats)
-							// Mark as loadout item to prevent crafting usage
-							I.loadout_item = TRUE
+	var/datum/loadout_item/loadout_datum = loadout_entry?.selection
+	if(!loadout_datum && user.client?.prefs)
+		// Keep the existing path-based handling for ordinary stash grants.
+		for(var/i in 1 to LOADOUT_SLOT_COUNT)
+			var/slot = i == 1 ? "loadout" : "loadout[i]"
+			var/datum/loadout_item/candidate = user.client.prefs.vars[slot]
+			if(candidate?.path == path2item)
+				loadout_datum = candidate
+				break
 
-							if(is_loadout_armor)
-								if(I.desc)
-									I.desc += " The overall look and feel of the item suggests this may be a mere reproduction."
-								else
-									I.desc = "The overall look and feel of the item suggests this may be a mere reproduction."
+	// Apply modifications for loadout items (unless keep_loadout_stats is TRUE)
+	if(loadout_datum && !loadout_datum.keep_loadout_stats)
+		// Mark as loadout item to prevent crafting usage
+		I.loadout_item = TRUE
 
-							// Set sellprice to 0
-							I.sellprice = 0
+		if(loadout_datum.sort_category == "Armor")
+			if(I.desc)
+				I.desc += " The overall look and feel of the item suggests this may be a mere reproduction."
+			else
+				I.desc = "The overall look and feel of the item suggests this may be a mere reproduction."
 
-							// Make items smelt to ash instead of original materials
-							I.smeltresult = /obj/item/ash
+		// Set sellprice to 0
+		I.sellprice = 0
 
-							// Only apply armor modifications to items that actually have armor values
-							// Check if this is clothing with any armor protection
-							if(istype(I, /obj/item/clothing))
-								var/obj/item/clothing/C = I
-								var/has_armor = FALSE
+		// Make items smelt to ash instead of original materials
+		I.smeltresult = /obj/item/ash
 
-								// Check if the item has any non-zero armor values by checking the datum properties directly
-								if(C.armor && istype(C.armor, /datum/armor))
-									if(C.armor.blunt > 0 || C.armor.slash > 0 || C.armor.stab > 0 || C.armor.piercing > 0 || C.armor.fire > 0 || C.armor.acid > 0)
-										has_armor = TRUE
+		// Only apply armor modifications to items that actually have armor values
+		// Check if this is clothing with any armor protection
+		if(istype(I, /obj/item/clothing))
+			var/obj/item/clothing/C = I
+			var/has_armor = FALSE
 
-								// Only modify items that actually have armor protection
-								if(has_armor)
-									C.prevent_crits = length(C.prevent_crits) ? (C.prevent_crits & list(BCLASS_CUT, BCLASS_BLUNT)) : null
-									// Set armor class to LIGHT for all loadout armor
-									if(C.armor_class != ARMOR_CLASS_NONE)
-										C.armor_class = ARMOR_CLASS_LIGHT
-									// Apply ARMOR_MIND_PROTECTION with slight randomization (±10%)
-									var/list/_baseArmor = ARMOR_MIND_PROTECTION
-									var/_percent = rand(-10, 10)
-									var/_scale = 1 + (_percent / 100)
-									var/_ab = round(_baseArmor["blunt"] * _scale)
-									var/_asl = round(_baseArmor["slash"] * _scale)
-									var/_ast = round(_baseArmor["stab"] * _scale)
-									var/_ap = round(_baseArmor["piercing"] * _scale)
-									var/_af = round(_baseArmor["fire"] * _scale)
-									var/_aa = round(_baseArmor["acid"] * _scale)
-									C.armor = getArmor(_ab, _asl, _ast, _ap, _af, _aa, 0)
-									// Randomize max integrity around light base by ±10% and ensure full integrity
-									var/_base_int = ARMOR_INT_CHEST_LIGHT_BASE
-									var/_variance = round(_base_int * 0.1)
-									C.max_integrity = _base_int + rand(-_variance, _variance)
-									C.obj_integrity = C.max_integrity
+			// Check if the item has any non-zero armor values by checking the datum properties directly
+			if(C.armor && istype(C.armor, /datum/armor))
+				if(C.armor.blunt > 0 || C.armor.slash > 0 || C.armor.stab > 0 || C.armor.piercing > 0 || C.armor.fire > 0 || C.armor.acid > 0)
+					has_armor = TRUE
 
-							// Reduce item force unless this loadout option preserves it.
-							if(!keep_weapon_stats && I.force > 0)
-								I.force = round(I.force * 0.7)
-							// Ensure non-clothing loadout items start at full integrity as well
-							I.obj_integrity = I.max_integrity
+			// Only modify items that actually have armor protection
+			if(has_armor)
+				C.prevent_crits = length(C.prevent_crits) ? (C.prevent_crits & list(BCLASS_CUT, BCLASS_BLUNT)) : null
+				// Set armor class to LIGHT for all loadout armor
+				if(C.armor_class != ARMOR_CLASS_NONE)
+					C.armor_class = ARMOR_CLASS_LIGHT
+				// Apply ARMOR_MIND_PROTECTION with slight randomization (±10%)
+				var/list/_baseArmor = ARMOR_MIND_PROTECTION
+				var/_percent = rand(-10, 10)
+				var/_scale = 1 + (_percent / 100)
+				var/_ab = round(_baseArmor["blunt"] * _scale)
+				var/_asl = round(_baseArmor["slash"] * _scale)
+				var/_ast = round(_baseArmor["stab"] * _scale)
+				var/_ap = round(_baseArmor["piercing"] * _scale)
+				var/_af = round(_baseArmor["fire"] * _scale)
+				var/_aa = round(_baseArmor["acid"] * _scale)
+				C.armor = getArmor(_ab, _asl, _ast, _ap, _af, _aa, 0)
+				// Randomize max integrity around light base by ±10% and ensure full integrity
+				var/_base_int = ARMOR_INT_CHEST_LIGHT_BASE
+				var/_variance = round(_base_int * 0.1)
+				C.max_integrity = _base_int + rand(-_variance, _variance)
+				C.obj_integrity = C.max_integrity
 
-							// Halve base weapon defense for other reproductions.
-							if(!keep_weapon_stats && I.wdefense > 0)
-								I.wdefense = round(I.wdefense * 0.5)
+		// Reduce item force unless this loadout option preserves it.
+		if(!loadout_datum.keep_loadout_weapon_stats && I.force > 0)
+			I.force = round(I.force * 0.7)
+		// Ensure non-clothing loadout items start at full integrity as well
+		I.obj_integrity = I.max_integrity
 
-						// Apply custom color if set (for clothing and weapons) - BEFORE putting in hands
-						var/dye = user.client?.prefs.resolve_loadout_to_color(path2item)
-						if (dye)
-							I.add_atom_colour(dye, FIXED_COLOUR_PRIORITY)
-							I.update_icon()
+		// Halve base weapon defense for other reproductions.
+		if(!loadout_datum.keep_loadout_weapon_stats && I.wdefense > 0)
+			I.wdefense = round(I.wdefense * 0.5)
 
-						// Apply custom name if set
-						var/custom_name = user.client?.prefs.resolve_loadout_to_name(path2item)
-						if (custom_name)
-							I.original_name = I.name // Store original name before renaming
-							I.name = custom_name // Resolved and escaped by the shared loadout formatter.
-							// Log to game log
-							log_game("[key_name(user)] retrieved loadout item with custom name: '[custom_name]' (original: '[I.original_name]')")
-						// Apply custom description if set
-						var/custom_desc = user.client?.prefs.resolve_loadout_to_desc(path2item)
-						if (custom_desc)
-							I.desc = custom_desc // Same safe markup as the customization preview.
-							I.loadout_desc_html = I.desc
+	if(loadout_entry)
+		apply_loadout_palette(I, loadout_entry.palette)
+	else
+		// Older and non-loadout stash entries have no saved palette.
+		var/dye = user.client?.prefs.resolve_loadout_to_color(path2item)
+		if(dye)
+			apply_loadout_palette(I, list("Primary" = dye))
 
-						user.put_in_hands(I)
+	// Apply custom name if set
+	var/custom_name = loadout_entry ? loadout_entry.custom_name : user.client?.prefs.resolve_loadout_to_name(path2item)
+	if (custom_name)
+		I.original_name = I.name // Store original name before renaming
+		I.name = custom_name // Resolved and escaped by the shared loadout formatter.
+		// Log to game log
+		log_game("[key_name(user)] retrieved loadout item with custom name: '[custom_name]' (original: '[I.original_name]')")
+	// Apply custom description if set
+	var/custom_desc = loadout_entry ? loadout_entry.custom_desc : user.client?.prefs.resolve_loadout_to_desc(path2item)
+	if (custom_desc)
+		I.desc = custom_desc // Same safe markup as the customization preview.
+		I.loadout_desc_html = I.desc
 
-						// Force update mob appearance to show colored item in hands
-						if(isliving(user))
-							var/mob/living/L = user
-							L.update_inv_hands()
-							L.update_icons() // Force full icon update
+	user.put_in_hands(I)
+	return I
 
 /datum/mind/proc/load_curses()
 	if(!key)

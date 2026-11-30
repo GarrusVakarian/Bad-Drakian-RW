@@ -147,6 +147,7 @@
 	body_parts_covered = CHEST|VITALS
 
 /obj/item/clothing/suit/roguetown/shirt/tunic/noblecoat
+	render_ground_detail_colors = TRUE
 	name = "fancy coat"
 	desc = "A fancy tunic and coat combo. How elegant."
 	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR|ITEM_SLOT_CLOAK
@@ -241,6 +242,7 @@
 // End royal clothes
 
 /obj/item/clothing/suit/roguetown/shirt/dress/winterdress_light
+	render_ground_detail_colors = TRUE
 	name = "cold dress"
 	icon = 'icons/roguetown/clothing/shirts_royalty.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/shirts_royalty.dmi'
@@ -292,6 +294,7 @@
 	return ..()
 
 /obj/item/clothing/suit/roguetown/shirt/dress/gown
+	render_ground_detail_colors = TRUE
 	icon = 'icons/roguetown/clothing/shirts_gown.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/onmob/shirts_gown.dmi'
 	hiked_base_icon = 'icons/roguetown/clothing/onmob/shirts_gown.dmi'
@@ -618,6 +621,13 @@
 			pic.color = get_detail_color()
 		add_overlay(pic)
 
+	if(get_altdetail_tag())
+		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][altdetail_tag]"))
+		pic.appearance_flags = RESET_COLOR
+		if(get_altdetail_color())
+			pic.color = get_altdetail_color()
+		add_overlay(pic)
+
 /obj/item/clothing/suit/roguetown/shirt/jester/lordcolor(primary,secondary)
 	detail_color = secondary
 	color = primary
@@ -725,6 +735,7 @@
 //Servant Clothing:
 //................ Maid Dress   ............... //
 /obj/item/clothing/suit/roguetown/shirt/dress/maid
+	render_ground_detail_colors = TRUE
 	name = "maid dress"
 	desc = "A dress befitting the housekeeper of a lord's staff. While not as intricate as a royal's, it is indicative of the house's status."
 	body_parts_covered = CHEST|GROIN|ARMS|VITALS
@@ -961,6 +972,7 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/shirts.dmi'
 
 /obj/item/clothing/suit/roguetown/shirt/dress/blue
+	render_ground_detail_colors = TRUE
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	name = "light blue dress"
 	desc = "A simple light blue dress, tailored to flatter the figure."
@@ -1036,6 +1048,7 @@
 		add_overlay(pic)
 
 /obj/item/clothing/suit/roguetown/shirt/dress/green
+	render_ground_detail_colors = TRUE
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	name = "light green dress"
 	desc = "A simple light green dress, tailored to flatter the figure."
@@ -1055,6 +1068,7 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/shirts.dmi'
 
 /obj/item/clothing/suit/roguetown/shirt/dress/maidfancy
+	render_ground_detail_colors = TRUE
 	name = "valorian maid dress"
 	desc = "A dress befitting the housekeeper of a lord's staff. While not as intricate as a royal's, it is indicative of the house's status."
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
@@ -1087,6 +1101,7 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/shirts.dmi'
 
 /obj/item/clothing/suit/roguetown/shirt/dress/saree
+	render_ground_detail_colors = TRUE
 	name = "saree"
 	slot_flags = ITEM_SLOT_SHIRT|ITEM_SLOT_ARMOR|ITEM_SLOT_CLOAK
 	desc	= "A delicate, unstitched garment that can be draped across the body. It is commonly worn amongst Ranesheni women."
@@ -1110,6 +1125,7 @@
 	sleeved = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi'
 
 /obj/item/clothing/suit/roguetown/shirt/dress/tavern
+	render_ground_detail_colors = TRUE
 	slot_flags = ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT
 	name = "tavern dress"
 	desc = "A simple green dress with a corset, its skirt has slits for easy movement."

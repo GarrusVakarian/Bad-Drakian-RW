@@ -477,6 +477,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	// Custom names for loadout items
 	var/list/loadout_markdown_fields = list()
+	var/list/loadout_detail_colors = list()
 	var/loadout_1_name
 	var/loadout_2_name
 	var/loadout_3_name
