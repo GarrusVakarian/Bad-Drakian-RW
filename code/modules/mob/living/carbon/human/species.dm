@@ -135,6 +135,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	var/list/species_traits = list()
 	///generic traits tied to having the species
 	var/list/inherent_traits = list()
+	/// Drain trait granted by the Villain drain preference for this species.
+	var/villain_drain_trait
 	///Associative list of skills to adjustments
 	var/list/inherent_skills = list()
 	///traits a species can't get given by jobs
@@ -519,6 +521,21 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	H.update_hair()
 	H.update_body_parts()
 
+
+/datum/species/proc/apply_villain_drain_preference(mob/living/carbon/character, datum/species/old_species, datum/preferences/pref_load, default_choice)
+	var/choice = pref_load?.gnoll_drain_type || character.client?.prefs?.gnoll_drain_type
+	if(!choice && old_species?.type == type && old_species.villain_drain_trait)
+		choice = old_species.villain_drain_trait == TRAIT_EVIL_DRAINER ? GNOLL_DRAIN_STAT : GNOLL_DRAIN_ENERGY
+	set_villain_drain_type(character, choice || default_choice)
+
+/datum/species/proc/set_villain_drain_type(mob/living/carbon/character, choice)
+	var/new_trait = choice == GNOLL_DRAIN_STAT ? TRAIT_EVIL_DRAINER : TRAIT_EROTIC_ENERGY_DRAINER
+	if(villain_drain_trait == new_trait && HAS_TRAIT_FROM(character, new_trait, VILLAIN_DRAIN_TRAIT))
+		return
+	if(villain_drain_trait)
+		REMOVE_TRAIT(character, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
+	villain_drain_trait = new_trait
+	ADD_TRAIT(character, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
 
 /datum/species/proc/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	// Drop the items the new species can't wear

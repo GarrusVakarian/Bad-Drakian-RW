@@ -3578,7 +3578,7 @@ function setJobPrefRedirect(link) {
 		// Set species to gnoll immediately so advclass check_requirements can read dna.species.type.
 		character.set_species(/datum/species/gnoll, icon_update = FALSE)
 		var/datum/species/gnoll/gnoll_species = character.dna.species
-		gnoll_species.set_drain_type(character, gnoll_drain_type)
+		gnoll_species.set_villain_drain_type(character, gnoll_drain_type)
 		// Set gender to MALE as a neutral default. Gnoll pronouns override the displayed pronoun
 		character.gender = MALE
 		if(gnoll_prefs?.gnoll_pronouns)

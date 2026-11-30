@@ -46,7 +46,6 @@
 		TRAIT_EXTREME_TEMPERATURE_IMMUNE,
 		TRAIT_UNLYCKERABLE, //Just stop
 		TRAIT_DEATHBYSNUSNU,
-		TRAIT_EVIL_DRAINER,
 		TRAIT_MASSIVE_PINTLE,
 		TRAIT_NOFIRE,
 		TRAIT_LAVA_IMMUNE
@@ -91,9 +90,10 @@
 	H.update_inv_armor_special()
 	return TRUE
 
-/datum/species/dragon/on_species_gain(mob/living/carbon/C, datum/species/old_species)
+/datum/species/dragon/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	C.dna?.body_markings?.Cut()
 	. = ..()
+	apply_villain_drain_preference(C, old_species, pref_load, GNOLL_DRAIN_STAT)
 	C.remove_status_effect(/datum/status_effect/buff/adrenaline_rush)
 	REMOVE_TRAIT(C, TRAIT_ADRENALINE_RUSH, INNATE_TRAIT)
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
@@ -111,6 +111,8 @@
 	H.RemoveSpell(/obj/effect/proc_holder/spell/self/dragon_flight)
 	H.RemoveSpell(/obj/effect/proc_holder/spell/self/dragon_tail_sweep)
 	. = ..()
+	if(villain_drain_trait)
+		REMOVE_TRAIT(C, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 
 /datum/species/dragon/update_damage_overlays(mob/living/carbon/human/H)
