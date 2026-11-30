@@ -1041,7 +1041,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 /proc/handle_special_items_retrieval(mob/user, atom/host_object)
 	// Attempts to retrieve an item from a player's stash, and applies any base colors, custom names, and descriptions.
-	if(user.mind && isliving(user))
+	if(user.mind && user.client && isliving(user))
 		var/area/rogue/user_area = get_area(user)
 		if(user_area?.no_special_item_retrieval) // area does not allow fetching special items, return
 			return
@@ -1050,6 +1050,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 			var/client/stash_viewer = user.client
 			var/item = input(user, "What will I take?", "STASH") as null|anything in stash_mind.special_items
 			if(item && !QDELETED(user) && !QDELETED(host_object) && !QDELETED(stash_mind) && user.mind == stash_mind && stash_viewer && user.client == stash_viewer)
+				if(user.incapacitated(ignore_restraints = TRUE))
+					return
+				user_area = get_area(user)
+				if(user_area?.no_special_item_retrieval)
+					return
 				if(user.Adjacent(host_object))
 					if(user.mind.special_items[item])
 						var/path2item = user.mind.special_items[item]

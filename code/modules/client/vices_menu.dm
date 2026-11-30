@@ -1732,8 +1732,6 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			usr << browse(null, "window=loadout_select")
 			return
 		
-		var/slot_var = (slot == 1) ? "loadout" : "loadout[slot]"
-		
 		// Check if this item is already selected in another slot
 		for(var/i = 1 to LOADOUT_SLOT_COUNT)
 			if(i == slot)
@@ -1764,10 +1762,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				usr << browse(null, "window=loadout_select")
 				return
 		
-		var/datum/loadout_item/previous = vars[slot_var]
-		if(previous?.type != selected.type)
-			clear_loadout_detail_colors(slot)
-		vars[slot_var] = selected
+		set_loadout_item(slot, selected)
 		to_chat(usr, span_notice("Selected [selected.name] for slot [slot]."))
 		
 		temp_loadout_selection = null
@@ -2301,8 +2296,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			show_loadout_equipped_preview(usr, slot, slot_var)
 			return
 
-		// Color records its undo entry only after the picker confirms a change.
-		if(action != "color")
+		// Pickers record their own undo entry when an edit is confirmed.
+		if(action == "clear")
 			save_to_history()
 
 		switch(action)

@@ -86,6 +86,16 @@
 /datum/preferences/proc/clear_loadout_detail_colors(slot)
 	loadout_detail_colors -= list("[slot]:Secondary", "[slot]:Tertiary")
 
+/// Save the previous selection and its palette together for undo.
+/datum/preferences/proc/set_loadout_item(slot, datum/loadout_item/item)
+	var/slot_var = slot == 1 ? "loadout" : "loadout[slot]"
+	var/datum/loadout_item/previous = vars[slot_var]
+	if(previous?.type == item.type)
+		return
+	save_to_history()
+	clear_loadout_detail_colors(slot)
+	vars[slot_var] = item
+
 /// Shared by the equipped preview and stash retrieval.
 /proc/apply_loadout_palette(obj/item/item, list/palette)
 	if(QDELETED(item) || !length(palette))
@@ -110,8 +120,9 @@
 	// Redirect to unified character customization menu
 	if(!loadout_menu)
 		loadout_menu = new(src)
-	loadout_menu.ui_interact(user)
 	loadout_menu.current_slot = slot
+	loadout_menu.character_slot = default_slot
+	loadout_menu.ui_interact(user)
 
 /datum/preferences/proc/generate_loadout_html(mob/user)
 	var/total_triumphs = usr.get_triumphs()
