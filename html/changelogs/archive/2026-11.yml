@@ -1536,6 +1536,7 @@
   - bugfix: Restored male werewolf sprite variants, by Rexton, for partial and full
       arousal.
   - qol: Nearby players can now see a sleeping character's typing bubble.
+  - admin: Kingsfield mail now alerts admins in chat without opening a popup.
   mypingishuge:
   - balance: Defiled Keyholder and Volf In Sheep's Clothing no longer require an Ascendant
       patron.
@@ -1600,3 +1601,19 @@
   - qol: Shift-click Unevadable Punch on any weapon that has it to see how it handles
       dodges, parries, and armor.
   - rscadd: Dragons gain Tail Sweep, which strikes in three expanding blunt waves.
+  - qol: Shortened the chat reminder for new consent toggles.
+  - qol: Villain drain now lets you choose Energy drain or Stat drain for both Gnolls
+      and Dragons.
+  - qol: Blood Research quests now use the race names from character creation and
+      label the shared Dwarf bloodline Dwarf or Gnome.
+  - bugfix: Blood Research accepts Critterkin blood and no longer asks for Golem or
+      Doll blood.
+  - balance: The dog clicker now looks odd on examine, with rumors about the effects
+      of its snap.
+  - bugfix: Restored the tackle-pin counterattack window before each renewal while
+      the grip stays in place.
+  - sound: The sleep healing notification uses a short, softer sound.
+  - balance: Surgical incisions require Weak. Other intents can attack normally with
+      incision tools.
+  - bugfix: Solved issues with extra clicks when closing the surgery menu and switching
+      tools, change target zones, or enter combat mode while the surgery menu is open.

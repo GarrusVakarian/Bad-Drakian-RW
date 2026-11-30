@@ -137,6 +137,9 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	message_admins("New [kind] delivered to [destination] from '[mail.mailer]', sent by [key_name_admin(sender)]. <a href='?src=[REF(src)];open_office_mail=[id]'>(OPEN)</a>")
 	log_admin("[key_name(sender)] sent a [kind] to [destination] from '[mail.mailer]'.")
 
+	if(destination == "Kingsfield")
+		return
+
 	var/sender_ckey = sender.ckey || "unknown"
 	if(world.time < office_popup_times[sender_ckey])
 		return

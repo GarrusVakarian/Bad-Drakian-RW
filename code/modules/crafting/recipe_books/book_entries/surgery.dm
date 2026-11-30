@@ -9,7 +9,7 @@
 	return {"
 		<ol>
 			<li>Have the patient lie down on a bed. Examine them and inspect the injured part. Select the precise target zone, such as <strong>Skull</strong>, <strong>Mouth</strong>, or an individual arm. Remove equipment covering the site.</li>
-			<li>Turn off combat mode and select <strong>Weak</strong>. Hold the tool for the next step and left-click the patient. Some steps use an empty hand. If several steps match, choose the one you need from the prompt.</li>
+			<li>Turn off combat mode and select <strong>Weak</strong> before making an incision. With other intents, an incision tool can attack the patient. Hold the tool for the next step and left-click the patient. Some steps use an empty hand. If several steps match, choose the one you need from the prompt.</li>
 			<li>Let the action finish before moving or switching tools. Leave clamps and retractors in place until the procedure is done. Remove them through the embedded-item links in examine. Close incisions with a threaded sewing needle or heated cautery. Use cautery on Oozes, whose wounds cannot be sewn.</li>
 		</ol>
 		<p>If a step is missing, check the body zone, the tool, the patient's wound, and the skill listed for that step. For example, clamp bleeders with Apprentice Medicine or higher. Turning on <strong>Show Rolls</strong> in Toggles shows the calculated chance when a step reports a failed roll. Strong intent makes tool steps fail deliberately.</p>

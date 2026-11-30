@@ -14,6 +14,9 @@
 	resistance_flags = FIRE_PROOF
 	var/click_cd = 0
 
+/obj/item/dogclicker/get_examine_highlight_status()
+	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ODD, "Rumor has it that the snap can bend the will. Some who hear it act strangely or start to crave the sound.")
+
 /obj/item/dogclicker/attack_self(mob/living/user)
 	if(world.time < click_cd + 30)
 		return

@@ -16,6 +16,9 @@
 	preop_sound = 'sound/surgery/scalpel1.ogg'
 	success_sound = 'sound/surgery/scalpel2.ogg'
 
+/datum/surgery_step/incise/validate_user(mob/user, mob/living/target, target_zone, datum/intent/intent)
+	return istype(user.rmb_intent, /datum/rmb_intent/weak) && ..()
+
 /datum/surgery_step/incise/preop(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
 	display_results(user, target, span_notice("I begin to make an incision in [target]'s [parse_zone(target_zone)]..."),
 		span_notice("[user] begins to make an incision in [target]'s [parse_zone(target_zone)]."),
