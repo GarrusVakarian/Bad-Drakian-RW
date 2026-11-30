@@ -68,6 +68,8 @@
 			return
 	if(!istype(user, /mob/living/carbon/spirit) && !HAS_TRAIT(user, TRAIT_SOUL_EXAMINE))
 		to_chat(user, span_warning("The carriageman does not acknowledge the living."))
+	if(!istype(user, /mob/living/carbon/spirit))
+		return
 	var/mob/living/carbon/spirit/ghost = user
 	if(istype(W, /obj/item/underworld/coin))
 		if(!ghost.paid)
@@ -119,6 +121,8 @@
 	set_light(5, 3, 30, l_color = LIGHT_COLOR_BLUE)
 
 /obj/structure/underworld/carriage/attack_hand(mob/living/carbon/spirit/user)
+	if(!istype(user))
+		return
 	if(user.paid)
 		switch(alert("Are you ready to be judged?",,"Yes","No"))
 			if("Yes")
