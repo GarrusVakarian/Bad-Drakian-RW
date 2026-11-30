@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "Rot-Cure is back in potion shops for base 240 mammons per 10-dram vial. The Apothecary's Silverface offers one free dose of Rot-Cure each round."
+  - qol: "The Getting Started guide explains where to find and use Rot-Cure."
