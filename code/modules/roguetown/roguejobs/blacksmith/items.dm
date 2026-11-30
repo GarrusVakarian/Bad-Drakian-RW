@@ -90,6 +90,8 @@
 
 /obj/item/var/polished = FALSE
 /obj/item/var/polish_bonus = 0
+/// Changes each time cream is applied, even when the replacement reaches the same stage.
+/obj/item/var/polish_application = 0
 /obj/item/var/pottery_quality = 0
 /obj/item/var/creator_skill = 0
 /obj/item/var/pottery_fragile = FALSE
@@ -159,17 +161,23 @@
 	if(!thing.anvilrepair)
 		return ..()
 	if((HAS_TRAIT(user, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE) || user.get_skill_level(thing.anvilrepair)) && (!thing.polished || (thing.polished == 4 && !thing.polish_bonus)) && obj_integrity <= max_integrity)//split polish 4 and polish_bonus so we can polish masterworks
+		var/starting_stage = thing.polished
+		var/starting_application = thing.polish_application
 		to_chat(user, span_info("I start applying some compound to \the [thing]..."))
-		if(do_after(user, 50 - user.STASPD*2, target = O))
-			thing.polished = 1
-			uses--
-			thing.add_atom_colour("#635e65", POLISH_COLOUR_PRIORITY)
-			thing.RegisterSignal(thing, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(remove_polish))
-			if(uses <= 8)
-				smeltresult = null
-				icon_state = "low_cream"
-			if(!uses)
-				icon_state = "empty_cream"
+		if(!do_after(user, 50 - user.STASPD*2, target = O) || QDELETED(src) || uses <= 0 || QDELETED(thing))
+			return
+		if(thing.polished != starting_stage || thing.polish_application != starting_application)
+			return
+		thing.polish_application++
+		thing.polished = 1
+		uses--
+		thing.add_atom_colour("#635e65", POLISH_COLOUR_PRIORITY)
+		thing.RegisterSignal(thing, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(remove_polish))
+		if(uses <= 8)
+			smeltresult = null
+			icon_state = "low_cream"
+		if(!uses)
+			icon_state = "empty_cream"
 
 /obj/item/armor_brush
 	icon = 'icons/roguetown/items/misc.dmi'
@@ -262,11 +270,12 @@
 	if(!isitem(O))
 		return ..()
 	var/obj/item/thing = O
+	var/starting_application = thing.polish_application
 	if(thing.polished == 1 && roughness)
 		if((HAS_TRAIT(user, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE) || user.get_skill_level(thing.anvilrepair)))
 			to_chat(user, span_info("I start roughly scrubbing the compound on \the [thing]..."))
 			playsound(loc,"sound/foley/scrubbing[pick(1,2)].ogg", 100, TRUE)
-			if(do_after(user, 50 - user.STASTR*1.5, target = O) && !QDELETED(thing) && thing.polished == 1)
+			if(do_after(user, 50 - user.STASTR*1.5, target = O) && !QDELETED(thing) && thing.polished == 1 && thing.polish_application == starting_application)
 				thing.polished = 2
 				thing.add_atom_colour("#9e9e9e", POLISH_COLOUR_PRIORITY)
 
@@ -274,7 +283,7 @@
 		if((HAS_TRAIT(user, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE) || user.get_skill_level(thing.anvilrepair)))
 			to_chat(user, span_info("I start gently scrubbing the edges of \the [thing]..."))
 			playsound(loc,"sound/foley/scrubbing[pick(1,2)].ogg", 100, TRUE)
-			if(do_after(user, 50 - user.STASTR*1.5, target = O) && !QDELETED(thing) && thing.polished == 2)
+			if(do_after(user, 50 - user.STASTR*1.5, target = O) && !QDELETED(thing) && thing.polished == 2 && thing.polish_application == starting_application)
 				thing.polished = 3
 				thing.add_atom_colour("#cccccc", POLISH_COLOUR_PRIORITY)
 
