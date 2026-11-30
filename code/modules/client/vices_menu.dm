@@ -1827,6 +1827,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				// Skip if already selected as secondary virtue
 				if(virtuetwo && V.type == virtuetwo.type)
 					continue
+				if(virtuetwo && check_pick_virtue_conflict(V.type, virtuetwo.type))
+					continue
 				// Check for conflicting quirks
 				if(check_virtue_quirk_conflict(V.type, TRUE, usr))
 					continue
@@ -1839,6 +1841,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
+				if(virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type, TRUE, usr))
+					return
 				virtue = selected
 				to_chat(usr, span_notice("Selected [choice] as primary virtue."))
 				to_chat(usr, "<span class='info'>[selected.desc]</span>")
@@ -1874,7 +1878,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				if(check_pick_vice_conflict(V.type, TRUE, usr))
 					continue
 				// Check for conflicting virtues (with primary virtue)
-				if(virtue && check_pick_virtue_conflict(V.type, virtue.type, TRUE, usr))
+				if(virtue && check_pick_virtue_conflict(V.type, virtue.type))
 					continue
 				// Check for conflicting quirks
 				if(check_virtue_quirk_conflict(V.type, TRUE, usr))
@@ -1887,6 +1891,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
+				if(virtue && check_pick_virtue_conflict(selected.type, virtue.type, TRUE, usr))
+					return
 				virtuetwo = selected
 				to_chat(usr, span_notice("Selected [choice] as second virtue."))
 				to_chat(usr, "<span class='info'>[selected.desc]</span>")
