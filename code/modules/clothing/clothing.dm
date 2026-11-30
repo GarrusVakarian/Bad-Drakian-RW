@@ -301,6 +301,28 @@
 			worn.lower_hem()
 
 
+/// Opt in for ground sprites with separate detail artwork and no custom overlay handling.
+/obj/item/clothing/var/render_ground_detail_colors = FALSE
+
+/obj/item/clothing/update_overlays()
+	. = ..()
+	if(!render_ground_detail_colors)
+		return
+	var/state = get_detail_state(icon_state)
+	add_ground_detail_overlay(., state, get_detail_tag(), get_detail_color())
+	add_ground_detail_overlay(., state, get_altdetail_tag(), get_altdetail_color())
+
+/obj/item/clothing/proc/add_ground_detail_overlay(list/item_overlays, base_state, tag, tint)
+	if(!tag || !tint)
+		return
+	var/state = "[base_state][tag]"
+	if(!icon_exists(icon, state))
+		return
+	var/mutable_appearance/detail = mutable_appearance(icon, state)
+	detail.appearance_flags = RESET_COLOR
+	detail.color = tint
+	item_overlays += detail
+
 ///Maps a worn state back onto the plain state its detail overlays are drawn for.
 /obj/item/proc/get_detail_state(base_state)
 	return base_state
@@ -442,6 +464,8 @@
 	. = ..()
 	if(ispath(pocket_storage_component_path))
 		LoadComponent(pocket_storage_component_path)
+	if(render_ground_detail_colors)
+		update_icon()
 
 /obj/item/clothing/MouseDrop(atom/over_object)
 	. = ..()

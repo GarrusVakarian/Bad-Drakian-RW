@@ -1963,6 +1963,7 @@
 	to_chat(H, span_warning("[name] rejects my grasp — only the Treefather's faithful may bear such a gift!"))
 
 /obj/item/clothing/cloak/poncho
+	render_ground_detail_colors = TRUE
 	name = "cloth poncho"
 	desc = "A loose garment that is usually draped across ones upper body. No one's quite sure of its cultural origin."
 	icon_state = "poncho"
@@ -2044,6 +2045,7 @@
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
 
 /obj/item/clothing/cloak/cotehardie
+	render_ground_detail_colors = TRUE
 	name = "fitted coat"
 	desc = "Also known as a cotehardie: a long-sleeved tunic worn by peasants and nobles alike. It's used by men and women, in both summer and winter. It won't drop any items inside when unequipped."
 	color = "#586849"
@@ -2428,6 +2430,7 @@
 		add_overlay(pic2)
 
 /obj/item/clothing/cloak/scaledcloak
+	render_ground_detail_colors = TRUE
 	name = "scaled cloak"
 	desc = "A light cloak covered in shimmering metal scales. Beautiful even if too light to protect it's wearer from more than other travel cloaks."
 	icon_state = "scalecloak"

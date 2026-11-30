@@ -86,6 +86,7 @@
 	sleeved = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_pants.dmi'
 
 /obj/item/clothing/under/roguetown/tights/dhoti
+	render_ground_detail_colors = TRUE
 	name = "dhoti"
 	icon_state = "dhoti"
 	item_state = "dhoti"

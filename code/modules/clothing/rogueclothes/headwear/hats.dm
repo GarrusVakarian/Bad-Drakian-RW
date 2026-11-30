@@ -387,6 +387,7 @@
 	nudist_approved = TRUE
 
 /obj/item/clothing/head/roguetown/duelhat //lifeweb sprite
+	render_ground_detail_colors = TRUE
 	name = "duelist's hat"
 	desc = "A feathered leather hat, to show them all your superiority."
 	icon_state = "duelhat"
@@ -478,6 +479,7 @@
 	return ..()
 
 /obj/item/clothing/head/roguetown/witchhat
+	render_ground_detail_colors = TRUE
 	name = "witch hat"
 	desc = ""
 	icon_state = "witch"
@@ -630,6 +632,7 @@
 
 // The exact same as the Grenzelhoft hat w/ the cap, but capless; no armor stats. Allows for drip with the helmet aesthetic PR
 /obj/item/clothing/head/roguetown/caplessgrenzelhofthat
+	render_ground_detail_colors = TRUE
 	name = "capless grenzelhoft plume hat"
 	desc = "Whether it's monsters or fair maidens, a true Grenzelhoftian slays both. This one lacks any protection beneath."
 	icon_state = "grenzelhat"
@@ -760,6 +763,7 @@
 	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/head.dmi'
 
 /obj/item/clothing/head/roguetown/doublehennin
+	render_ground_detail_colors = TRUE
 	name = "dual hennin"
 	desc = "A fancy hennin framed by two cones that sit atop ones head. Worn most commonly by the old-fashioned and elderly."
 	icon_state = "hennin_double"
@@ -867,6 +871,7 @@
 	salvage_result = /obj/item/natural/silk
 
 /obj/item/clothing/head/roguetown/longveil
+	render_ground_detail_colors = TRUE
 	name = "long veil"
 	desc = "A long, trailing veil made of cloth meant to conceal ones hair. Often worn by soilbrides and the devout."
 	icon_state = "headveil"
@@ -1077,6 +1082,7 @@
 	picked = FALSE
 
 /obj/item/clothing/head/roguetown/veiledhat
+	render_ground_detail_colors = TRUE
 	name = "veiled hat"
 	desc = "A luxurious, wide-brimmed hat defined by two flanking sheets of cloth sewn under the brim, it frames the face well."
 	icon_state = "veilhat"

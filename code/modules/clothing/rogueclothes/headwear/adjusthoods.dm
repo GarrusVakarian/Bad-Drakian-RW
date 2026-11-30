@@ -424,6 +424,7 @@
 	AddComponent(/datum/component/cursed_item, TRAIT_CHOSEN, "VISAGE")
 
 /obj/item/clothing/head/roguetown/roguehood/burgerhood
+	render_ground_detail_colors = TRUE
 	name = "noble hood"
 	desc = "A silk hood that shows its owner's high status. At the very least, it looks passable."
 	color = null

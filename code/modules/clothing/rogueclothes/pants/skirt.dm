@@ -70,6 +70,7 @@
 	sleeved = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_pants.dmi'
 
 /obj/item/clothing/under/roguetown/skirt/formal
+	render_ground_detail_colors = TRUE
 	name = "knee-high skirt"
 	desc = "A fitted skirt tailored to follow the line of the legs, narrowing toward the hem."
 	icon_state = "formalskirt"
