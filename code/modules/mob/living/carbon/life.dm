@@ -766,7 +766,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 				Sleeping(300)
 		if(client && stat != DEAD && !QDELETED(sleep_status) && sleep_status.consume_healed_notice())
 			to_chat(src, span_notice("Your wounds fully mended."))
-			SEND_SOUND(src, sound('sound/magic/heal.ogg', volume = overall_volume(src, 8)))
+			SEND_SOUND(src, sound('sound/misc/sleep_healed.ogg', volume = overall_volume(src, 70)))
 		// handle_dreams() // this has no functionality currently
 		if(prob(10) && health > crit_threshold)
 			emote("snore", suppress_chat = TRUE)
