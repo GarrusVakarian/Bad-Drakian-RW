@@ -266,7 +266,7 @@
 		if((HAS_TRAIT(user, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE) || user.get_skill_level(thing.anvilrepair)))
 			to_chat(user, span_info("I start roughly scrubbing the compound on \the [thing]..."))
 			playsound(loc,"sound/foley/scrubbing[pick(1,2)].ogg", 100, TRUE)
-			if(do_after(user, 50 - user.STASTR*1.5, target = O))
+			if(do_after(user, 50 - user.STASTR*1.5, target = O) && !QDELETED(thing) && thing.polished == 1)
 				thing.polished = 2
 				thing.add_atom_colour("#9e9e9e", POLISH_COLOUR_PRIORITY)
 
@@ -274,7 +274,7 @@
 		if((HAS_TRAIT(user, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE) || user.get_skill_level(thing.anvilrepair)))
 			to_chat(user, span_info("I start gently scrubbing the edges of \the [thing]..."))
 			playsound(loc,"sound/foley/scrubbing[pick(1,2)].ogg", 100, TRUE)
-			if(do_after(user, 50 - user.STASTR*1.5, target = O))
+			if(do_after(user, 50 - user.STASTR*1.5, target = O) && !QDELETED(thing) && thing.polished == 2)
 				thing.polished = 3
 				thing.add_atom_colour("#cccccc", POLISH_COLOUR_PRIORITY)
 
