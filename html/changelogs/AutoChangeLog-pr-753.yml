@@ -1,0 +1,8 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "The Dragon class info screen shows its combat traits."
+  - spellcheck: "Fixed two typos in the Dragon class description."
+  - balance: "Unevadable Punch replaces Claw on both Dragon claws."
+  - qol: "Shift-click Unevadable Punch on any weapon that has it to see how it handles dodges, parries, and armor."
+  - rscadd: "Dragons gain Tail Sweep, which strikes in three expanding blunt waves."
