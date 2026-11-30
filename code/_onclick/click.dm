@@ -151,7 +151,8 @@
 				return
 		if(used_intent.get_chargetime())
 			if(used_intent.no_early_release && client?.chargedprog < 100)
-				changeNext_move(get_rmb_clickcd(used_intent.clickcd), used_hand)
+				if(A != src || !cmode)
+					changeNext_move(get_rmb_clickcd(used_intent.clickcd), used_hand)
 				return
 	if(modifiers["right"] && oactive && atkswinging == "right")
 		if(active_hand_index == 1)
@@ -164,7 +165,8 @@
 				return
 		if(used_intent.get_chargetime())
 			if(used_intent.no_early_release && client?.chargedprog < 100)
-				changeNext_move(used_intent.clickcd,used_hand)
+				if(A != src || !cmode)
+					changeNext_move(used_intent.clickcd,used_hand)
 				return
 
 
@@ -377,7 +379,8 @@
 			if(user.try_cut_mouth_gag(A, W))
 				break_invisibility()
 				return
-		W.melee_attack_chain(src, A, params)
+		if(W.melee_attack_chain(src, A, params))
+			return
 		if((A != src || !cmode) && isliving(src))
 			var/mob/living/L = src
 			var/obj/item/offh = L.get_inactive_held_item()

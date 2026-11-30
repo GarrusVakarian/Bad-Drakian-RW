@@ -13,6 +13,7 @@
  *attackby on the target. If it returns TRUE, the chain will be stopped.
  *and lastly
  *afterattack. The return value does not matter.
+ *Returns TRUE when a combat self-strike is blocked before the hit path.
  */
 /obj/item/proc/melee_attack_chain(mob/user, atom/target, params)
 	if((force || isliving(target)) && !user.can_perform_combat_action(target))
@@ -55,12 +56,12 @@
 	if(target == user && user.cmode)
 		var/obj/item/rogueweapon/weapon = src
 		if(istype(weapon) && !weapon.is_tool && force && !(item_flags & (NOBLUDGEON | SURGICAL_TOOL)) && !user.used_intent?.no_attack)
-			return
+			return TRUE
 		// Conjured blades use the touch item hierarchy and spend charges in afterattack.
 		if(istype(src, /obj/item/melee/touch_attack/rogueweapon))
-			return
+			return TRUE
 		if(istype(src, /obj/item/gun) && user.used_intent?.tranged)
-			return
+			return TRUE
 	if(target.attackby(src,user, params))
 		return
 	if(QDELETED(src) || QDELETED(target))
