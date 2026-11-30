@@ -20,6 +20,8 @@
 		user.sexcon.perform_deepthroat_oxyloss(target, 0.6)
 	target.sexcon.handle_passive_ejaculation()
 
+	if(!user.client?.prefs?.milkable)
+		return
 	var/obj/item/organ/breasts/breasts = user.getorganslot(ORGAN_SLOT_BREASTS)
 	if(!istype(breasts) || !breasts.lactating || breasts.milk_stored <= 0)
 		return

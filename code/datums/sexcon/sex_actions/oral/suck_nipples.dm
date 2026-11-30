@@ -14,6 +14,8 @@
 	user.sexcon.perform_sex_action(target, 1, 3, TRUE)
 	target.sexcon.handle_passive_ejaculation()
 
+	if(!target.client?.prefs?.milkable)
+		return
 	var/obj/item/organ/breasts/breasts = target.getorganslot(ORGAN_SLOT_BREASTS)
 	if(!istype(breasts) || !breasts.lactating || breasts.milk_stored <= 0)
 		return
