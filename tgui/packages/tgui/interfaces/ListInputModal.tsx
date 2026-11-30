@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import {
@@ -30,6 +30,9 @@ type ListInputData = {
   message: string;
   previewing: boolean;
   stash_picker?: boolean;
+  stash_items?: string[];
+  stash_busy?: boolean;
+  can_equip_stash?: boolean;
   timeout: number;
   title: string;
   window_width?: number | null;
@@ -39,7 +42,7 @@ type ListInputData = {
 export const ListInputModal = (props) => {
   const { act, data } = useBackend<ListInputData>();
   const {
-    items = [],
+    items: staticItems = [],
     option_details = {},
     large_window = false,
     message = '',
@@ -50,16 +53,19 @@ export const ListInputModal = (props) => {
     enable_preview,
     previewing,
     stash_picker,
+    stash_items,
+    stash_busy,
+    can_equip_stash,
     window_width,
     window_height,
   } = data;
+  const items = stash_items ?? staticItems;
   const hasDetails = Object.keys(option_details).length > 0;
   const expandedWindow = hasDetails || large_window;
   const initialSelection = items.indexOf(init_value);
   const [selected, setSelected] = useState(initialSelection);
   const [searchBarVisible, setSearchBarVisible] = useState(items.length > 9);
   const [searchQuery, setSearchQuery] = useState('');
-  const stashSubmitted = useRef(false);
 
   useEffect(() => {
     if (initialSelection > 0) {
@@ -74,21 +80,28 @@ export const ListInputModal = (props) => {
 
   const onArrowKey = (key: KEY) => {
     const len = filteredItems.length - 1;
+    if (stash_picker && len < 0) {
+      return;
+    }
     if (key === KEY.Down) {
-      if (selected === null || selected === len) {
+      if (selectedIndex === null || selectedIndex === len) {
         setSelected(0);
         document!.getElementById('0')?.scrollIntoView();
       } else {
-        setSelected(selected + 1);
-        document!.getElementById((selected + 1).toString())?.scrollIntoView();
+        setSelected(selectedIndex + 1);
+        document!
+          .getElementById((selectedIndex + 1).toString())
+          ?.scrollIntoView();
       }
     } else if (key === KEY.Up) {
-      if (selected === null || selected === 0) {
+      if (selectedIndex === null || selectedIndex === 0) {
         setSelected(len);
         document!.getElementById(len.toString())?.scrollIntoView();
       } else {
-        setSelected(selected - 1);
-        document!.getElementById((selected - 1).toString())?.scrollIntoView();
+        setSelected(selectedIndex - 1);
+        document!
+          .getElementById((selectedIndex - 1).toString())
+          ?.scrollIntoView();
       }
     }
   };
@@ -134,6 +147,10 @@ export const ListInputModal = (props) => {
   const filteredItems = items.filter((item) =>
     item?.toLowerCase().includes(searchQuery.toLowerCase()),
   );
+  const selectedIndex = stash_picker
+    ? Math.min(selected, filteredItems.length - 1)
+    : selected;
+  const selectedEntry = filteredItems[selectedIndex];
   const windowWidth = window_width ?? (expandedWindow ? 900 : 325);
   const messageHeight = Math.ceil(message.length / 3) + (large_buttons ? 5 : 0);
   let windowHeight = 325 + messageHeight;
@@ -161,24 +178,17 @@ export const ListInputModal = (props) => {
   }
   // Grabs the cursor when no search bar is visible.
   if (!searchBarVisible) {
-    setTimeout(() => document!.getElementById(selected.toString())?.focus(), 1);
+    setTimeout(
+      () => document!.getElementById(selectedIndex.toString())?.focus(),
+      1,
+    );
   }
 
   const submit = (entry: string | undefined) => {
-    if (stash_picker) {
-      if (entry === undefined || stashSubmitted.current) {
-        return;
-      }
-      stashSubmitted.current = true;
+    if (stash_picker && (entry === undefined || stash_busy)) {
+      return;
     }
     act('submit', { entry });
-  };
-
-  const takeAll = () => {
-    if (!stashSubmitted.current) {
-      stashSubmitted.current = true;
-      act('take_all');
-    }
   };
 
   function handleKeyDown<T>(event: React.KeyboardEvent<T>) {
@@ -189,7 +199,9 @@ export const ListInputModal = (props) => {
     }
     if (key === KEY.Enter) {
       event.preventDefault();
-      submit(filteredItems[selected]);
+      if (!stash_picker || !event.repeat) {
+        submit(selectedEntry);
+      }
     }
     if (!searchBarVisible && (isAlphabetic(key) || isNumeric(key))) {
       event.preventDefault();
@@ -234,6 +246,9 @@ export const ListInputModal = (props) => {
         >
           <Stack fill vertical>
             <Stack.Item grow>
+              {stash_picker && !items.length && (
+                <Section>No items left in the stash.</Section>
+              )}
               <ListDisplay
                 optionDetails={option_details}
                 largeWindow={large_window}
@@ -242,7 +257,7 @@ export const ListInputModal = (props) => {
                 onSubmit={stash_picker ? submit : undefined}
                 onFocusSearch={onFocusSearch}
                 searchBarVisible={searchBarVisible}
-                selected={selected}
+                selected={selectedIndex}
               />
             </Stack.Item>
             {searchBarVisible && (
@@ -252,7 +267,9 @@ export const ListInputModal = (props) => {
                 fluid
                 expensive
                 onEnter={() => {
-                  submit(filteredItems[selected]);
+                  if (!stash_picker) {
+                    submit(selectedEntry);
+                  }
                 }}
                 onChange={onSearch}
                 placeholder="Search..."
@@ -290,21 +307,33 @@ export const ListInputModal = (props) => {
                 )}
                 <Stack.Item>
                   <InputButtons
-                    input={filteredItems[selected]}
+                    input={selectedEntry}
                     submitLabel={stash_picker ? 'Take' : undefined}
                     disabled={
-                      stash_picker && filteredItems[selected] === undefined
+                      stash_picker &&
+                      (stash_busy || selectedEntry === undefined)
                     }
                     on_submit={
-                      stash_picker
-                        ? () => submit(filteredItems[selected])
-                        : undefined
+                      stash_picker ? () => submit(selectedEntry) : undefined
                     }
                   />
                 </Stack.Item>
                 {!!stash_picker && (
                   <Stack.Item>
-                    <Button onClick={takeAll}>Take All</Button>
+                    <Button
+                      disabled={!items.length || stash_busy}
+                      onClick={() => act('take_all')}
+                    >
+                      Take All
+                    </Button>
+                    {!!can_equip_stash && (
+                      <Button
+                        disabled={!items.length || stash_busy}
+                        onClick={() => act('equip_or_store_all')}
+                      >
+                        Equip or Store All
+                      </Button>
+                    )}
                   </Stack.Item>
                 )}
               </Stack>
@@ -358,7 +387,7 @@ const ListDisplay = (props) => {
             color="transparent"
             fluid
             id={index}
-            key={index}
+            key={onSubmit ? item : index}
             onClick={() => onClick(index)}
             onDoubleClick={(event) => {
               event.preventDefault();

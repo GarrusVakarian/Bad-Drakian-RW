@@ -1168,21 +1168,21 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/datum/mind/stash_mind = user.mind
 	var/client/stash_viewer = user.client
 	var/list/offered_items = stash_mind.special_items.Copy()
-	var/datum/tgui_list_input/stash/picker = new(user, "What will I take?", "Stash", offered_items, ui_state = GLOB.tgui_always_state)
+	var/datum/tgui_list_input/stash/picker = new(user, "What will I take?", "Stash", offered_items, ui_state = GLOB.tgui_always_state, window_width = 440)
 	if(picker.invalid)
 		qdel(picker)
 		return
+	picker.stash_mind = stash_mind
+	picker.stash_viewer = stash_viewer
+	picker.host_object = host_object
+	picker.offered_items = offered_items
 	var/datum/tgui/ui = new(user, picker, "ListInputModal")
 	if(!ui.open())
 		qdel(ui)
 		qdel(picker)
 		return
 	picker.wait()
-	var/list/claims = picker.take_all ? offered_items : (picker.choice ? list(picker.choice) : null)
 	qdel(picker)
-
-	if(!QDELETED(stash_mind))
-		stash_mind.retrieve_offered_special_items(user, host_object, stash_viewer, offered_items, claims)
 
 /datum/mind/proc/retrieve_offered_special_items(mob/living/user, atom/host_object, client/stash_viewer, list/offered_items, list/claims)
 	for(var/item in claims)
@@ -1199,7 +1199,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	return !user_area?.no_special_item_retrieval
 
 /// Claim the selected entry if it is still the same one that was shown in the stash prompt.
-/datum/mind/proc/retrieve_special_item(mob/living/user, item, expected_entry)
+/datum/mind/proc/retrieve_special_item(mob/living/user, item, expected_entry, put_in_hands = TRUE)
 	var/entry = special_items[item]
 	if(!entry || entry != expected_entry)
 		return
@@ -1304,7 +1304,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		I.desc = custom_desc // Same safe markup as the customization preview.
 		I.loadout_desc_html = I.desc
 
-	user.put_in_hands(I)
+	if(put_in_hands)
+		user.put_in_hands(I)
 	return I
 
 /datum/mind/proc/load_curses()
