@@ -300,8 +300,8 @@
 #define TRAIT_CLICKER_TRAINED "Clicker Trained"
 #define TRAIT_HIGH_SEED_PRODUCTION "High Seed Production"
 #define TRAIT_QUICK_SEED_RECOVERY "Quick Seed Recovery"
+#define TRAIT_MILK_VARIETY "Milk Variety"
 #define TRAIT_HIGH_MILK_PRODUCTION "High Milk Production"
-#define TRAIT_DELICIOUS_MILK "Extra-Nutritious Milk"
 #define TRAIT_QUICK_EGG_PRODUCTION "Quick Egg Production"
 #define TRAIT_RESIDENT "Resident"
 #define TRAIT_COUNTERCOUNTERSPELL "Counter Counterspell"
@@ -709,7 +709,6 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_WHITE_STAG = span_info("The power of the white stag lives on inside of me!"),
 	TRAIT_BAOTHA_FERTILITY_BOON = span_info("I have been marked by Baotha. I am branded visibly on my groin and am able to be impregnated regardless of physical states that would usually prevent this."),
 	TRAIT_OVERLY_FERTILE = span_info("My exceptional fertility allows me to support pregnancy even without the usual reproductive anatomy, and increases my chance of pregnancy."),
-	TRAIT_DELICIOUS_MILK = span_info("My milk is rich, sweet, and especially nourishing."),
 	TRAIT_FUSILIER = span_suppradio("I've been trained in the safe use of smokepowder. Additionally, knowledge above <b><u>journeyman</u></b> status is attainable."),
 	TRAIT_HEMOPHAGE = span_bloody("Nothing but lyfeblood will keep me alive..."),
 	TRAIT_CHASTITY_FULL = span_info("My chastity device prevents me from engaging in most penetrative sex."),
