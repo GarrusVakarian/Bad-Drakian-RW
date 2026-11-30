@@ -33,7 +33,7 @@
 	var/mob/living/recipient = grabbed
 	if(QDELETED(src) || QDELETED(grabbee) || !istype(recipient) || QDELETED(recipient) || grabbee == recipient)
 		return FALSE
-	if(grabbee.pulling != recipient || recipient.pulledby != grabbee || !(src in grabbee.held_items) || !(src in recipient.grabbedby))
+	if(grabbee.pulling != recipient || recipient.pulledby != grabbee || loc != grabbee || !(src in grabbee.held_items) || !(src in recipient.grabbedby))
 		return FALSE
 	if(!isturf(grabbee.loc) || grabbee.loc != recipient.loc || grabbee.buckled || grabbee.incapacitated())
 		return FALSE
@@ -58,6 +58,11 @@
 	if(!can_maintain_tackle_pin())
 		cancel_tackle_pin()
 
+/obj/item/grabbing/Moved(atom/old_loc, movement_dir, forced)
+	. = ..()
+	if(tackle_pin_active && loc != grabbee)
+		cancel_tackle_pin()
+
 /obj/item/grabbing/proc/cancel_tackle_pin()
 	SIGNAL_HANDLER
 	if(!tackle_pin_active)
@@ -65,10 +70,18 @@
 	var/mob/living/holder = grabbee
 	var/mob/living/recipient = grabbed
 	clear_tackle_pin()
-	if(!QDELETED(holder) && holder.pulling == recipient)
-		holder.stop_pulling()
+	release_tackle_grips(holder, recipient)
 	if(!QDELETED(src))
 		qdel(src)
+
+/obj/item/grabbing/proc/release_tackle_grips(mob/living/holder, mob/living/recipient)
+	if(QDELETED(holder) || QDELETED(recipient))
+		return
+	for(var/obj/item/grabbing/remaining in holder.held_items)
+		if(remaining != src && !QDELETED(remaining) && remaining.grabbed == recipient)
+			holder.dropItemToGround(remaining)
+	if(holder.pulling == recipient)
+		holder.stop_pulling(FALSE)
 
 /obj/item/grabbing/proc/clear_tackle_pin()
 	if(!tackle_pin_active)
@@ -230,12 +243,8 @@
 		D.grabdropped(src)
 	. = ..()
 	// Unequipping the deleted item can clear the pull before releasing the other hand.
-	if(release_pin_pull && !QDELETED(pin_holder) && !QDELETED(pin_recipient))
-		for(var/obj/item/grabbing/remaining in pin_holder.held_items)
-			if(remaining.grabbed == pin_recipient)
-				pin_holder.dropItemToGround(remaining)
-		if(pin_holder.pulling == pin_recipient && pin_recipient.pulledby == pin_holder)
-			pin_holder.stop_pulling(FALSE)
+	if(release_pin_pull)
+		release_tackle_grips(pin_holder, pin_recipient)
 
 /obj/item/grabbing/dropped(mob/living/user, show_message = TRUE)
 	SHOULD_CALL_PARENT(FALSE)

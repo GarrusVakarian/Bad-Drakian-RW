@@ -911,16 +911,16 @@
 //				to_chat(src, span_notice("I pull [AM] from [AM.pulledby]'s grip!"))
 //			log_combat(AM, AM.pulledby, "pulled from", src)
 //			AM.pulledby.stop_pulling() //an object can't be pulled by two mobs at once.
-	if(AM != src)
+	var/mob/living/pin_target = AM
+	var/obj/item/grabbing/previous_pin = istype(pin_target) ? pin_target.active_tackle_pin : null
+	var/replacing_pin = previous_pin && previous_pin.grabbee != src
+	if(AM != src && !replacing_pin)
 		pulling = AM
 		AM.pulledby = src
 	update_pull_hud_icon()
 
 	if(isliving(AM))
 		var/mob/living/target = AM
-		var/obj/item/grabbing/previous_pin = target.active_tackle_pin
-		if(previous_pin && previous_pin.grabbee != src)
-			previous_pin.cancel_tackle_pin()
 		if(!iscarbon(src))
 			target.LAssailant = null
 		else
@@ -990,6 +990,13 @@
 			put_in_hands(O)
 			O.update_hands(src)
 			new_grab = O
+			if(replacing_pin)
+				if(QDELETED(O) || O.loc != src || !(O in held_items))
+					return FALSE
+				pulling = target
+				target.pulledby = src
+				update_pull_hud_icon()
+				previous_pin.cancel_tackle_pin()
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
 				C.grippedby(src, show_balloon = FALSE)
@@ -1156,6 +1163,8 @@
 		update_mobility()
 
 /mob/living/stop_pulling(forced = TRUE)
+	var/mob/living/pin_recipient = pulling
+	var/obj/item/grabbing/ending_pin = istype(pin_recipient) ? pin_recipient.active_tackle_pin : null
 	if(pulling)
 		if(ismob(pulling) && pulling.pulledby == src)
 			var/mob/living/M = pulling
@@ -1179,6 +1188,8 @@
 					dropItemToGround(I, silent = FALSE)
 
 	. = ..()
+	if(!QDELETED(ending_pin) && ending_pin.grabbee == src)
+		ending_pin.cancel_tackle_pin()
 
 	update_pull_movespeed()
 	update_pull_hud_icon()
