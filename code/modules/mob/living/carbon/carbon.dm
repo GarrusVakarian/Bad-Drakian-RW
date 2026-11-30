@@ -139,26 +139,29 @@
 	if(istype(I, /obj/item/leash))
 		return I.attack(src, user)
 	if(!user.cmode)
-		var/try_to_fail = istype(user.rmb_intent, /datum/rmb_intent/strong)
+		var/selected_zone = user.zone_selected
 		var/list/possible_steps = list()
 		for(var/datum/surgery_step/surgery_step as anything in GLOB.surgery_steps)
 			if(!surgery_step.name)
 				continue
-			if(surgery_step.can_do_step(user, src, user.zone_selected, I, user.used_intent))
+			if(surgery_step.can_do_step(user, src, selected_zone, I, user.used_intent))
 				possible_steps[surgery_step.name] = surgery_step
 		var/possible_len = length(possible_steps)
 		if(possible_len)
-			var/datum/surgery_step/done_step
+			var/datum/surgery_step/done_step = possible_steps[possible_steps[1]]
 			if(possible_len > 1)
+				var/tool_hand = user.get_held_index_of_item(I)
+				var/active_hand = user.active_hand_index
 				var/input = input(user, "Which surgery step do you want to perform?", "PESTRA", ) as null|anything in possible_steps
-				if(input)
-					done_step = possible_steps[input]
-			else
-				done_step = possible_steps[possible_steps[1]]
-			if(done_step?.try_op(user, src, user.zone_selected, I, user.used_intent, try_to_fail))
+				done_step = possible_steps[input]
+				if(!done_step || QDELETED(user) || QDELETED(src) || QDELETED(I) || user.cmode || user.zone_selected != selected_zone)
+					return TRUE
+				if(!tool_hand || user.get_held_index_of_item(I) != tool_hand || user.active_hand_index != active_hand)
+					return TRUE
+			var/try_to_fail = istype(user.rmb_intent, /datum/rmb_intent/strong)
+			if(done_step.try_op(user, src, selected_zone, I, user.used_intent, try_to_fail) || possible_len > 1)
 				return TRUE
 		if(I.item_flags & SURGICAL_TOOL)
-			// A canceled or stale surgery choice must never turn into a hit.
 			if(possible_len)
 				return TRUE
 			// Incision tools can attack outside Weak unless the user can only wield them for surgery.
