@@ -27,7 +27,21 @@ import {
 } from './common/parchment';
 
 type Roster = 'Bathhouse' | 'Slaves';
-type Tab = Roster | 'Personal Ads';
+type Tab = Roster | 'Personal Ads' | 'Find Company';
+
+type CompanyHints = {
+  nearest_person: string;
+  nearest_gathering: string;
+  largest_gathering: string;
+};
+
+type Company = CompanyHints | { unavailable: string };
+
+const COMPANY_FIELDS = [
+  ['nearest_person', 'Nearest Person'],
+  ['nearest_gathering', 'Nearest Gathering'],
+  ['largest_gathering', 'Largest Gathering'],
+] as const;
 
 type AdvertEntry = {
   key: string;
@@ -45,6 +59,7 @@ type Data = {
   message_char_limit: number;
   status_options: string[];
   adverts: AdvertEntry[];
+  company?: Company;
 };
 
 type ActFn = (action: string, params?: Record<string, unknown>) => void;
@@ -237,9 +252,34 @@ const PersonalAds = ({ act }: { act: ActFn }) => (
   </>
 );
 
+const FindCompany = ({ company }: { company?: Company }) => {
+  if (!company || 'unavailable' in company) {
+    return (
+      <div style={{ ...cardStyle, color: INK_SOFT }}>
+        {company?.unavailable ?? 'Seeking company…'}
+      </div>
+    );
+  }
+
+  return COMPANY_FIELDS.map(([field, label]) => (
+    <div key={field} style={{ ...cardStyle, marginBottom: '0.5rem' }}>
+      <div style={sectionHeaderStyle}>{label}</div>
+      <div style={{ padding: '0.3rem 0', color: INK_SOFT }}>
+        {company[field]}
+      </div>
+    </div>
+  ));
+};
+
 export const Rosewall = () => {
   const { act, data } = useBackend<Data>();
   const [activeTab, setActiveTab] = useState<Tab>(data.my_roster);
+  const openCompany = () => {
+    if (activeTab !== 'Find Company') {
+      setActiveTab('Find Company');
+      act('find_company');
+    }
+  };
   const adverts = data.adverts.filter((entry) => entry.roster === activeTab);
   const myEntry = adverts.find((e) => e.key === data.my_key);
   const sortedAdverts = [...adverts].sort(
@@ -255,7 +295,9 @@ export const Rosewall = () => {
           <div style={subtitleStyle}>
             {activeTab === 'Personal Ads'
               ? 'Browse personal notices and share what you are looking for.'
-              : 'Perfumed slips pinned by bathhouse workers and slaves. Peruse, and send an offer.'}
+              : activeTab === 'Find Company'
+                ? 'Find where people are gathering in the realm.'
+                : 'Perfumed slips pinned by bathhouse workers and slaves. Peruse, and send an offer.'}
           </div>
           <div style={rulerStyle} />
 
@@ -277,10 +319,18 @@ export const Rosewall = () => {
             >
               Personal Ads
             </div>
+            <div
+              style={tabStyle(activeTab === 'Find Company')}
+              onClick={openCompany}
+            >
+              Find Company
+            </div>
           </div>
 
           {activeTab === 'Personal Ads' ? (
             <PersonalAds act={act} />
+          ) : activeTab === 'Find Company' ? (
+            <FindCompany company={data.company} />
           ) : (
             <>
               {!!data.can_advertise && activeTab === data.my_roster && (
