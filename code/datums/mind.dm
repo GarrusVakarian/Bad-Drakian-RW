@@ -44,6 +44,9 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/memory
 	/// Plain-text notes written by the player through the IC tab.
 	var/player_notes
+	/// Cache the formatted view against its editable source.
+	var/cached_player_notes_source
+	var/cached_player_notes_html
 
 	var/datum/job/assigned_role
 	var/special_role
@@ -427,6 +430,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 /datum/mind/proc/wipe_memory()
 	memory = null
 	player_notes = null
+	cached_player_notes_source = null
+	cached_player_notes_html = null
 
 /datum/mind/proc/append_player_note(note)
 	var/notes = length(player_notes) ? "[player_notes]\n[note]" : note
@@ -522,9 +527,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 /// Format single-line spans, escaping all player text before emitting it.
 /datum/mind/proc/format_player_note_line(line)
 	var/static/regex/emphasis = regex(@"(?<!\*)\*\*(?!\s)([^*\r\n]+?)(?<!\s)\*\*(?!\*)|(?<!\*)\*(?!\s)([^*\r\n]+?)(?<!\s)\*(?!\*)|(?<!~)~~(?!\s)([^~\r\n]+?)(?<!\s)~~(?!~)")
-	var/list/html = list()
 	var/start = 1
 	var/match_at = emphasis.Find(line, start)
+	if(!match_at)
+		return html_encode(line)
+	var/list/html = list()
 	while(match_at)
 		html += html_encode(copytext(line, start, match_at))
 		if(emphasis.group[1])
@@ -540,6 +547,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 /// Format the Notes window from the unchanged, editable source.
 /datum/mind/proc/render_player_notes()
+	if(!length(player_notes))
+		return ""
+	if(cached_player_notes_source == player_notes)
+		return cached_player_notes_html
+
 	var/static/regex/carriage_return = regex(@"\r\n?", "g")
 	var/static/regex/line_prefix = regex(@"^(?:(#{1,6}) +|([-+*]) +(?:\[([ xX])\] +)?|([0-9]{1,9})[.] +|(>) ?)(.*)$")
 	var/list/lines = splittext(carriage_return.Replace(player_notes, "\n"), "\n")
@@ -588,7 +600,9 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 				html += "<br>"
 	if(open_block)
 		html += "</[open_block]>"
-	return html.Join()
+	cached_player_notes_source = player_notes
+	cached_player_notes_html = html.Join()
+	return cached_player_notes_html
 
 /datum/mind/proc/show_memory(mob/recipient, window=1)
 	if(!recipient)
