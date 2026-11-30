@@ -1,5 +1,5 @@
 
-/mob/living/carbon/human/Stun(amount, updating = TRUE, ignore_canstun = FALSE)
+/mob/living/carbon/human/Stun(amount, updating = TRUE, ignore_canstun = FALSE, stun_effect = STATUS_EFFECT_STUN)
 	amount = dna.species.spec_stun(src,amount)
 	return ..()
 
@@ -11,7 +11,7 @@
 	amount = dna.species.spec_stun(src, amount)
 	return ..()
 
-/mob/living/carbon/human/Immobilize(amount, updating = TRUE, ignore_canstun = FALSE)
+/mob/living/carbon/human/Immobilize(amount, updating = TRUE, ignore_canstun = FALSE, immobilize_effect = STATUS_EFFECT_IMMOBILIZED)
 	amount = dna.species.spec_stun(src, amount)
 	return ..()
 
