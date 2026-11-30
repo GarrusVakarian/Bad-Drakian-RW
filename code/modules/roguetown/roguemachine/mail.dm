@@ -3,8 +3,6 @@
 #define HERMES_LETTER_COST 1
 #define HERMES_LETTER_LIMIT 2000
 
-#define KINGSFIELD_MAILTAG "Kingsfield"
-
 /obj/structure/roguemachine/mail
 	name = "HERMES"
 	desc = "Carrier zads have fallen severely out of fashion ever since the advent of this hydropneumatic mail system. Write a free letter every five minutes, or insert coins for postage and writing supplies."
@@ -15,7 +13,7 @@
 	pixel_y = 32
 	var/coin_loaded = 0
 	var/static/list/next_free_send = list()
-	var/static/list/fax_destinations = list("Otavian Inquisition", "Holy See")
+	var/static/list/fax_destinations = list("Kingsfield", "Otavan Inquisition", "Holy See")
 	var/inqcoins = 0
 	var/inqonly = FALSE // Has the Inquisitor locked Marque-spending for lessers?
 	var/keycontrol = "puritan"
@@ -220,13 +218,13 @@
 	var/mob/living/carbon/human/recipient
 	var/obj/item/roguemachine/mastermail/master
 	var/destination_key = LOWER_TEXT(destination)
+	if(destination_key == "otavian inquisition")
+		destination_key = "otavan inquisition"
 	var/office_tag
 	for(var/office in fax_destinations)
 		if(destination_key == LOWER_TEXT(office))
 			office_tag = office
 			break
-	if(destination_key == LOWER_TEXT(KINGSFIELD_MAILTAG))
-		office_tag = KINGSFIELD_MAILTAG
 	if(office_tag)
 		for(var/obj/structure/roguemachine/mail/machine as anything in SSroguemachine.hermailers)
 			if(machine.mailtag == office_tag)
@@ -293,7 +291,7 @@
 		parcel.update_icon()
 	GLOB.fax_panel.register_player_letter(sender, destination, letter?.info, user.ckey, recipient?.ckey, istype(parcel, /obj/item/smallDelivery) ? parcel : null)
 	if(box)
-		if(box.mailtag == KINGSFIELD_MAILTAG || (box.mailtag in fax_destinations))
+		if(box.mailtag in fax_destinations)
 			GLOB.fax_panel.notify_office_mail(parcel, user, box.mailtag)
 		box.say("New mail!")
 		playsound(box, 'sound/misc/hiss.ogg', 100, FALSE, -1)

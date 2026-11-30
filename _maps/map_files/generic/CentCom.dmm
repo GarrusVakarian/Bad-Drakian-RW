@@ -2943,7 +2943,7 @@
 
 "zY" = (
 /obj/structure/roguemachine/mail{
-	mailtag = "Otavian Inquisition"
+	mailtag = "Otavan Inquisition"
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/outdoors)
