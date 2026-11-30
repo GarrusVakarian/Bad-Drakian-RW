@@ -158,6 +158,9 @@
 			if(done_step?.try_op(user, src, user.zone_selected, I, user.used_intent, try_to_fail))
 				return TRUE
 		if(I.item_flags & SURGICAL_TOOL)
+			// A canceled or stale surgery choice must never turn into a hit.
+			if(possible_len)
+				return TRUE
 			// Incision tools can attack outside Weak unless the user can only wield them for surgery.
 			if(istype(user.rmb_intent, /datum/rmb_intent/weak) || HAS_TRAIT(user, TRAIT_WEAPONLESS) || (I.tool_behaviour != TOOL_SCALPEL && I.tool_behaviour != TOOL_SHARP && !I.get_sharpness()))
 				return TRUE
