@@ -1105,11 +1105,15 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		var/obj/item/organ/breasts/breasts = H.has_breasts()
 		if(istype(breasts) && breasts.lactating)
 			if(H.nutrition > NUTRITION_LEVEL_HUNGRY)
-				var/milk_space = breasts.get_milk_capacity() - breasts.milk_stored
+				var/milk_capacity = breasts.get_milk_capacity()
+				var/milk_space = milk_capacity - breasts.milk_stored
 				if(milk_space > 0)
-					var/milk_to_make = min(hunger_rate, milk_space)
+					var/high_milk_production = HAS_TRAIT(H, TRAIT_HIGH_MILK_PRODUCTION)
+					var/milk_per_tick = high_milk_production ? milk_capacity * 0.05 * SSmobs.wait / (1 MINUTES) : hunger_rate
+					var/milk_to_make = min(milk_per_tick, milk_space)
+					var/nutrition_cost = high_milk_production ? hunger_rate * 2.5 * (milk_to_make / milk_per_tick) : milk_to_make
 					breasts.milk_stored += milk_to_make
-					H.adjust_nutrition(-milk_to_make)
+					H.adjust_nutrition(-nutrition_cost)
 
 			else if(H.nutrition < NUTRITION_LEVEL_STARVING) // Stored milk slows starvation.
 				var/milk_to_take = min(hunger_rate, breasts.milk_stored)

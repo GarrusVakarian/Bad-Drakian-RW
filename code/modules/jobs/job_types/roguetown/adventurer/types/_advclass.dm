@@ -157,6 +157,9 @@
 			apply_character_post_equipment(H)
 
 	if(!dummy)
+		if(H.starting_milk_pending)
+			H.starting_milk_pending = FALSE
+			H.fill_starting_milk()
 		var/obj/structure/roguemachine/talkstatue/mercenary/statue = SSroguemachine.mercenary_statue
 		if(!statue && length(SSroguemachine.mercenary_statues))
 			statue = SSroguemachine.mercenary_statues[1]

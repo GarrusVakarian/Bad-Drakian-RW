@@ -259,6 +259,7 @@
 		return
 	breasts.lactates_on_impregnation = FALSE
 	breasts.lactating = TRUE
+	breasts.milk_stored = breasts.get_milk_capacity()
 	to_chat(src, span_love("My breasts feel tender and heavy..."))
 
 /mob/living/carbon/human/proc/get_highest_grab_state_on(mob/living/carbon/human/victim)

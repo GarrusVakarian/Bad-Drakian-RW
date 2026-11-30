@@ -21,19 +21,22 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	var/datum/job/job
 	if(character.job)
 		job = SSjob.name_occupations[character.job]
-	if(!job)
-		// Apply the stuff if we dont have a job for some reason
-		apply_character_post_equipment(character, player)
-		character.schedule_getting_started_reminder()
-		character.add_credit()
+	if(job && length(job.advclass_cat_rolls))
+		// Adventurer classes finish spawn setup after class selection.
 		return
-	if(length(job.advclass_cat_rolls))
-		// Dont apply the stuff, let adv class handler do it later
-		return
-	// Apply the stuff if we have a job that has no adv classes
 	apply_character_post_equipment(character, player)
+	character.fill_starting_milk()
 	character.schedule_getting_started_reminder()
 	character.add_credit()
+
+/mob/living/carbon/human
+	/// Set for player spawns whose equipment and quirks are finalized by class selection.
+	var/starting_milk_pending = FALSE
+
+/mob/living/carbon/human/proc/fill_starting_milk()
+	var/obj/item/organ/breasts/breasts = has_breasts()
+	if(istype(breasts) && breasts.lactating)
+		breasts.milk_stored = breasts.get_milk_capacity()
 
 /proc/apply_character_post_equipment(mob/living/carbon/human/character, client/player)
 	if(!player)

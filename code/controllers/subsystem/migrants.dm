@@ -367,7 +367,7 @@ SUBSYSTEM_DEF(migrants)
 	role.after_spawn(character)
 
 	if(role.advclass_cat_rolls)
-		SSrole_class_handler.setup_class_handler(character, role.advclass_cat_rolls)
+		SSrole_class_handler.setup_class_handler(character, role.advclass_cat_rolls, at_spawn = TRUE)
 	else
 		// Apply a special if we're not applying an adv class, otherwise let the adv class apply it afterwards
 		try_apply_character_post_equipment(character, character.client)

@@ -80,7 +80,7 @@ SUBSYSTEM_DEF(role_class_handler)
 	We setup the class handler here, aka the menu
 	We will cache it per server session via an assc list with a ckey leading to the datum.
 */
-/datum/controller/subsystem/role_class_handler/proc/setup_class_handler(mob/living/carbon/human/H, advclass_rolls_override = null, register_id = null)
+/datum/controller/subsystem/role_class_handler/proc/setup_class_handler(mob/living/carbon/human/H, advclass_rolls_override = null, register_id = null, at_spawn = FALSE)
 	if(!H?.client)
 		return
 	var/client_ckey = H.client.ckey
@@ -120,6 +120,8 @@ SUBSYSTEM_DEF(role_class_handler)
 				XTRA_MEATY.special_session_queue += XTRA_SPECIAL
 
 	XTRA_MEATY.register_id = register_id
+	if(at_spawn)
+		H.starting_milk_pending = TRUE
 	if(!XTRA_MEATY.initial_setup())
 		return // There was just one advclass that got automatically selected
 	class_select_handlers[client_ckey] = XTRA_MEATY
