@@ -303,7 +303,8 @@
 	UnregisterSignal(user, COMSIG_MOB_SAY)
 	UnregisterSignal(user, COMSIG_MOB_SAY_POSTPROCESS)
 	UnregisterSignal(user, COMSIG_ERP_LOCATION_ACCESSIBLE)
-	if(my_head.owner ~= user)
+	UnregisterSignal(user, COMSIG_LIVING_REVIVE)
+	if(!QDELETED(my_head) && (my_head.owner ~= user))
 		// Give their head back instead?
 		// In TG Dullahan heads are always off, thus they give back heads.
 		// Warn that they're going to die?
@@ -315,11 +316,9 @@
 	soul_light_off()
 
 /datum/species/dullahan/proc/on_aheal(datum/source, full_heal, admin_revive)
-	if(!admin_revive)
+	if(!admin_revive || !headless || QDELETED(my_head))
 		return
 	var/mob/living/carbon/user = my_head.original_owner
-	if(!headless)
-		return
 
 	my_head.attach_limb(user)
 	headless = FALSE
