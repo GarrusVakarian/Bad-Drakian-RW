@@ -1534,18 +1534,30 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "</body>"
 
 
+	var/character_sheet = current_tab == 0
+	var/mob/dead/new_player/N = user
+	var/villains_link
+	if(istype(N))
+		villains_link = "<a href='byond://?src=[REF(N)];villains=1'><b><font color='red'>VILLAINS</font></b></a>"
+	var/close_link = "<a href='?_src_=prefs;preference=close_prefs'><b>CLOSE</b></a>"
+	var/undo_link
 	if(!IsGuestKey(user.key))
 		dat += "<a href='?_src_=prefs;preference=save'>Save</a><br>"
-		dat += "<a href='?_src_=prefs;preference=load'>Undo</a><br>"
+		undo_link = "<a href='?_src_=prefs;preference=load'>Undo</a>"
+	if(character_sheet && villains_link)
+		dat += "<div style='display:flex;align-items:baseline'>"
+		dat += "<div style='width:33.333%'>[undo_link]</div>"
+		dat += "<div style='width:33.334%;text-align:center'>[villains_link]</div>"
+		dat += "</div>"
+	else if(undo_link)
+		dat += "[undo_link]<br>"
 
-	// well.... one empty slot here for something I suppose lol
 	dat += "<table width='100%'>"
 	dat += "<tr>"
 	dat += "<td width='33%' align='left'>"
 	dat += "<b>Ambient Occlusion:</b> <a href='?_src_=prefs;preference=ambientocclusion'>[ambientocclusion ? "Enabled" : "Disabled"]</a><br>"
 	dat += "</td>"
 	dat += "<td width='33%' align='center'>"
-	var/mob/dead/new_player/N = user
 	if(istype(N))
 		//dat += "<a href='?_src_=prefs;preference=bespecial'><b>[next_special_trait ? "<font color='red'>SPECIAL</font>" : "Be Special"]</b></a><BR>"
 		if(SSticker.current_state <= GAME_STATE_PREGAME)
@@ -1555,7 +1567,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				if(PLAYER_READY_TO_PLAY)
 					dat += "<a href='byond://?src=[REF(N)];ready=[PLAYER_NOT_READY]'>UNREADY</a> <b>READY</b>"
 					log_game("([user || "NO KEY"]) readied as ([real_name])")
-			dat += "<br><a href='byond://?src=[REF(N)];villains=1'><b><font color='red'>VILLAINS</font></b></a>"
 		else
 			if(!is_active_migrant())
 				dat += "<a href='byond://?src=[REF(N)];late_join=1'>JOINLATE</a>"
@@ -1564,7 +1575,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += " - <a href='?_src_=prefs;preference=migrants'>MIGRATION</a>"
 			dat += "<br><a href='?_src_=prefs;preference=manifest'>ACTORS</a>"
 			dat += " - <a href='?_src_=prefs;preference=observe'>SPECTATE</a>"
-			dat += "<br><a href='byond://?src=[REF(N)];villains=1'><b><font color='red'>VILLAINS</font></b></a>"
+		if(!character_sheet)
+			dat += "<br>[villains_link]"
 	else
 		dat += "<a href='?_src_=prefs;preference=finished'>DONE</a>"
 
@@ -1572,14 +1584,16 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	dat += "<td width='33%' align='right'>"
 	dat += "<b>Be voice:</b> <a href='?_src_=prefs;preference=schizo_voice'>[(toggles & SCHIZO_VOICE) ? "Enabled":"Disabled"]</a>"
 	dat += "<br><b>Toggle Admin Sounds:</b> <a href='?_src_=prefs;preference=hear_midis'>[(toggles & SOUND_MIDI) ? "Enabled":"Disabled"]</a>"
-	dat += "<br><a href='?_src_=prefs;preference=close_prefs'><b>CLOSE</b></a>"
+	if(!character_sheet)
+		dat += "<br>[close_link]"
 	dat += "</td>"
 	dat += "</tr>"
 	dat += "</table>"
 //	dat += "<a href='?_src_=prefs;preference=reset_all'>Reset Setup</a>"
 
 
-	if(user.client?.is_new_player())
+	var/show_registration = user.client?.is_new_player()
+	if(show_registration)
 		dat = list("<center>REGISTER!</center>")
 
 	winshow(user, "preferencess_window", TRUE)
@@ -1587,7 +1601,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	winset(user, "preferencess_window", preview_enlarged ? "min-size=1560x850" : "min-size=820x650")
 	winset(user, "preferencess_window", preview_enlarged ? "size=1560x1000" : "size=820x850")
 	winset(user, "preferencess_window", "pos=280,80")
-	var/datum/browser/noclose/popup = new(user, "preferences_browser", "<div align='center'>[used_title]</div>")
+	var/sheet_title = "<div align='center'>[used_title]</div>"
+	if(character_sheet && !show_registration)
+		// The menu table adds 2px border spacing and 1px cell padding to the shared browser inset.
+		sheet_title = "<div align='center' style='position:relative'>[used_title]<span style='position:absolute;right:3px;top:50%;transform:translateY(-50%);font-size:14px'>[close_link]</span></div>"
+	var/datum/browser/noclose/popup = new(user, "preferences_browser", sheet_title)
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
