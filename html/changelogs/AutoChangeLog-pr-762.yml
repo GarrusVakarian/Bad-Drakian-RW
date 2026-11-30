@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Shortened the chat reminder for new consent toggles."
-  - qol: "Villain drain now lets you choose Energy drain or Stat drain for both Gnolls and Dragons."

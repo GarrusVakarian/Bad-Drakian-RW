@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Blood Research quests now use the race names from character creation and label the shared Dwarf bloodline Dwarf or Gnome."
-  - bugfix: "Blood Research accepts Critterkin blood and no longer asks for Golem or Doll blood."
