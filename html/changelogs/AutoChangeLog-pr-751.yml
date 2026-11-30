@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Restored male werewolf sprite variants, by Rexton, for partial and full arousal."
