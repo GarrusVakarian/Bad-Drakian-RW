@@ -342,7 +342,7 @@
 	if(!istype(breasts) || !breasts.lactating || breasts.milk_stored <= 0)
 		return
 	var/turf/location = get_turf(src)
-	if(!location || !prob(25))
+	if(!location || !breasts.roll_panel_milk_release())
 		return
 	var/milk_to_release = min(breasts.get_milk_release_limit(), breasts.milk_stored)
 	breasts.milk_stored -= milk_to_release

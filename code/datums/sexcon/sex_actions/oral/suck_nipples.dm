@@ -18,7 +18,7 @@
 	if(!istype(breasts) || !breasts.lactating || breasts.milk_stored <= 0)
 		return
 	var/milk_to_add = min(breasts.get_milk_release_limit(), breasts.milk_stored)
-	if(prob(25))
+	if(breasts.roll_panel_milk_release())
 		if(HAS_TRAIT(target, TRAIT_DELICIOUS_MILK))
 			user.reagents.add_reagent(/datum/reagent/consumable/deliciousmilk, milk_to_add)
 			to_chat(user, span_notice("This milk tastes delicious..."))

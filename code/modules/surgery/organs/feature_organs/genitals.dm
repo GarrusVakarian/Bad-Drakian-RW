@@ -246,6 +246,7 @@
 	var/lactates_on_impregnation = FALSE
 	var/milk_stored = 0
 	var/milk_max = 75
+	var/panel_milk_release_chance = 25
 	var/branded_writing = ""
 	var/body_writing = ""
 	var/can_jiggle = TRUE
@@ -293,6 +294,13 @@
 	if(istype(donor) && HAS_TRAIT(donor, TRAIT_HIGH_MILK_PRODUCTION))
 		return max(75, donor.milk_production_size * 100)
 	return milk_max
+
+/obj/item/organ/breasts/proc/roll_panel_milk_release()
+	if(!prob(panel_milk_release_chance))
+		panel_milk_release_chance = min(panel_milk_release_chance + 25, 100)
+		return FALSE
+	panel_milk_release_chance = 25
+	return TRUE
 
 /obj/item/organ/breasts/proc/get_milk_release_limit()
 	var/mob/living/carbon/human/donor = owner
