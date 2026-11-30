@@ -44,6 +44,9 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/memory
 	/// Plain-text notes written by the player through the IC tab.
 	var/player_notes
+	/// Cache the formatted view against its editable source.
+	var/cached_player_notes_source
+	var/cached_player_notes_html
 
 	var/datum/job/assigned_role
 	var/special_role
@@ -427,6 +430,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 /datum/mind/proc/wipe_memory()
 	memory = null
 	player_notes = null
+	cached_player_notes_source = null
+	cached_player_notes_html = null
 
 /datum/mind/proc/append_player_note(note)
 	var/notes = length(player_notes) ? "[player_notes]\n[note]" : note
@@ -519,15 +524,99 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		message_admins("[ADMIN_LOOKUPFLW(current)] has been created by [ADMIN_LOOKUPFLW(creator)], an antagonist.")
 		to_chat(current, span_danger("Despite my creators current allegiances, my true master remains [creator.real_name]. If their loyalties change, so do yours. This will never change unless my creator's body is destroyed."))
 
+/// Format single-line spans, escaping all player text before emitting it.
+/datum/mind/proc/format_player_note_line(line)
+	var/static/regex/emphasis = regex(@"(?<!\*)\*\*(?!\s)([^*\r\n]+?)(?<!\s)\*\*(?!\*)|(?<!\*)\*(?!\s)([^*\r\n]+?)(?<!\s)\*(?!\*)|(?<!~)~~(?!\s)([^~\r\n]+?)(?<!\s)~~(?!~)")
+	var/start = 1
+	var/match_at = emphasis.Find(line, start)
+	if(!match_at)
+		return html_encode(line)
+	var/list/html = list()
+	while(match_at)
+		html += html_encode(copytext(line, start, match_at))
+		if(emphasis.group[1])
+			html += "<strong>[html_encode(emphasis.group[1])]</strong>"
+		else if(emphasis.group[2])
+			html += "<em>[html_encode(emphasis.group[2])]</em>"
+		else
+			html += "<del>[html_encode(emphasis.group[3])]</del>"
+		start = match_at + length(emphasis.match)
+		match_at = emphasis.Find(line, start)
+	html += html_encode(copytext(line, start))
+	return html.Join()
+
+/// Format the Notes window from the unchanged, editable source.
+/datum/mind/proc/render_player_notes()
+	if(!length(player_notes))
+		return ""
+	if(cached_player_notes_source == player_notes)
+		return cached_player_notes_html
+
+	var/static/regex/carriage_return = regex(@"\r\n?", "g")
+	var/static/regex/line_prefix = regex(@"^(?:(#{1,6}) +|([-+*]) +(?:\[([ xX])\] +)?|([0-9]{1,9})[.] +|(>) ?)(.*)$")
+	var/list/lines = splittext(carriage_return.Replace(player_notes, "\n"), "\n")
+	var/list/html = list()
+	var/open_block
+	for(var/index in 1 to length(lines))
+		var/line = lines[index]
+		var/heading_level
+		var/list_start
+		var/checkmark
+		var/block
+		if(line_prefix.Find(line))
+			heading_level = length(line_prefix.group[1])
+			list_start = line_prefix.group[4]
+			if(line_prefix.group[2])
+				block = "ul"
+				var/task_state = line_prefix.group[3]
+				if(task_state)
+					checkmark = task_state == " " ? "&#9744;" : "&#9745;"
+			else if(list_start)
+				block = "ol"
+			else if(line_prefix.group[5])
+				block = "blockquote"
+			line = line_prefix.group[6]
+
+		var/continuing_block = block && open_block == block
+		if(block != open_block)
+			if(open_block)
+				html += "</[open_block]>"
+			if(block)
+				html += list_start ? "<ol start='[list_start]'>" : "<[block]>"
+			open_block = block
+
+		var/rendered_line = format_player_note_line(line)
+		if(heading_level)
+			html += "<h[heading_level]>[rendered_line]</h[heading_level]>"
+		else if(block == "blockquote")
+			if(continuing_block)
+				html += "<br>"
+			html += rendered_line
+		else if(block)
+			html += checkmark ? "<li style='list-style-type:none'>[checkmark] [rendered_line]</li>" : "<li>[rendered_line]</li>"
+		else
+			html += rendered_line
+			if(index < length(lines))
+				html += "<br>"
+	if(open_block)
+		html += "</[open_block]>"
+	cached_player_notes_source = player_notes
+	cached_player_notes_html = html.Join()
+	return cached_player_notes_html
+
 /datum/mind/proc/show_memory(mob/recipient, window=1)
 	if(!recipient)
 		recipient = current
 	var/output = "<B>[current.real_name]'s Memories:</B><br>"
 	output += memory
 	if(length(player_notes))
-		output += "<b>Personal Notes:</b><br>[sanitize_preserve_newlines(player_notes)]<br>"
+		var/rendered_notes = window ? render_player_notes() : sanitize_preserve_newlines(player_notes)
+		output += "<b>Personal Notes:</b><br>[rendered_notes]<br>"
 	if(window && recipient == current && recipient?.mind == src)
 		output += "<a href='?src=[REF(src)];edit_player_notes=1'>Edit Personal Notes</a><br>"
+		output += "<small>Formatting: <code>**bold**</code>, <code>*italics*</code>, <code>~~strikethrough~~</code><br>"
+		output += "At the start of a line: <code># Heading</code>, <code>- Bullet</code>, <code>1. Numbered item</code>, <code>&gt; Quote</code><br>"
+		output += "Checklist: <code>- \[ \] To do</code>, <code>- \[x\] Done</code></small><br>"
 
 	if(personal_objectives.len)
 		output += "<B>Personal Objectives:</B>"
