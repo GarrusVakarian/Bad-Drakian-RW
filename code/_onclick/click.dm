@@ -250,7 +250,7 @@
 		if(ismob(A))
 			if(CanReach(A, W))
 				var/turf/target_turf = get_turf(A)
-				if(get_dist(my_turf, target_turf) <= used_intent.reach)
+				if((A != src || !cmode) && get_dist(my_turf, target_turf) <= used_intent.reach)
 					if(!used_intent.noaa)
 						if(used_intent.cleave)
 							used_intent.cleave.show_cleave_visuals(src, target_turf)
@@ -378,7 +378,7 @@
 				break_invisibility()
 				return
 		W.melee_attack_chain(src, A, params)
-		if(isliving(src))
+		if((A != src || !cmode) && isliving(src))
 			var/mob/living/L = src
 			var/obj/item/offh = L.get_inactive_held_item()
 			if(offh && HAS_TRAIT(L, TRAIT_DUALWIELDER) && istype(offh, /obj/item/rogueweapon))//Check if theres even a weapon in the second hand
@@ -996,8 +996,11 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 	return SEND_SIGNAL(src, COMSIG_MOB_FLIGHT_MOVE, direction) & COMPONENT_HANDLED_FLIGHT_MOVE
 
 /mob/living/try_special_attack(atom/A, list/modifiers)
-	if(!rmb_intent || !cmode || A == src || A.loc == src || istype(A, /obj/item/clothing) || istype(A, /obj/item/quiver) || istype(A, /obj/item/storage) || istype(A, /obj/item/rogueweapon/scabbard))
+	if(!rmb_intent || !cmode || A.loc == src || istype(A, /obj/item/clothing) || istype(A, /obj/item/quiver) || istype(A, /obj/item/storage) || istype(A, /obj/item/rogueweapon/scabbard))
 		return FALSE
+	// Defend raises the user's own guard, regardless of the clicked target.
+	if(A == src && !istype(rmb_intent, /datum/rmb_intent/riposte))
+		return TRUE
 	if(!can_perform_combat_action(A))
 		return TRUE
 

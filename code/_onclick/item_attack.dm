@@ -51,6 +51,13 @@
 		return
 	if(pre_attack(target, user, params))
 		return
+	// Let tool and item-specific interactions handle themselves before blocking a weapon strike.
+	if(target == user && user.cmode)
+		var/obj/item/rogueweapon/weapon = src
+		if(istype(weapon) && !weapon.is_tool && force && !(item_flags & (NOBLUDGEON | SURGICAL_TOOL)) && !user.used_intent?.no_attack)
+			return
+		if(istype(src, /obj/item/gun) && user.used_intent?.tranged)
+			return
 	if(target.attackby(src,user, params))
 		return
 	if(QDELETED(src) || QDELETED(target))
