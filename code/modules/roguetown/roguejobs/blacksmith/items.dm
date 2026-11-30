@@ -163,8 +163,7 @@
 		if(do_after(user, 50 - user.STASPD*2, target = O))
 			thing.polished = 1
 			uses--
-			thing.remove_atom_colour(FIXED_COLOUR_PRIORITY)
-			thing.add_atom_colour("#635e65", FIXED_COLOUR_PRIORITY)
+			thing.add_atom_colour("#635e65", POLISH_COLOUR_PRIORITY)
 			thing.RegisterSignal(thing, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(remove_polish))
 			if(uses <= 8)
 				smeltresult = null
@@ -269,8 +268,7 @@
 			playsound(loc,"sound/foley/scrubbing[pick(1,2)].ogg", 100, TRUE)
 			if(do_after(user, 50 - user.STASTR*1.5, target = O))
 				thing.polished = 2
-				thing.remove_atom_colour(FIXED_COLOUR_PRIORITY)
-				thing.add_atom_colour("#9e9e9e", FIXED_COLOUR_PRIORITY)
+				thing.add_atom_colour("#9e9e9e", POLISH_COLOUR_PRIORITY)
 
 	else if(thing.polished == 2 && !roughness)
 		if((HAS_TRAIT(user, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE) || user.get_skill_level(thing.anvilrepair)))
@@ -278,8 +276,7 @@
 			playsound(loc,"sound/foley/scrubbing[pick(1,2)].ogg", 100, TRUE)
 			if(do_after(user, 50 - user.STASTR*1.5, target = O))
 				thing.polished = 3
-				thing.remove_atom_colour(FIXED_COLOUR_PRIORITY)
-				thing.add_atom_colour("#cccccc", FIXED_COLOUR_PRIORITY)
+				thing.add_atom_colour("#cccccc", POLISH_COLOUR_PRIORITY)
 
 /obj/item/proc/lose_polish()//called when item's break, if said item is polished, it proceeds.
 	if(!polished)
@@ -296,7 +293,7 @@
 
 	polished = 0
 	polish_bonus = 0
-	remove_atom_colour(FIXED_COLOUR_PRIORITY)
+	remove_atom_colour(POLISH_COLOUR_PRIORITY)
 	var/datum/component/silverbless/silver_blessing = GetComponent(/datum/component/silverbless)
 	var/datum/component/psyblessed/psy_blessing = GetComponent(/datum/component/psyblessed)
 //dont delete glint from blessed silver since it's inate unlike masterwork and polish cream
@@ -308,8 +305,7 @@
 /obj/item/proc/remove_polish(datum/source, strength) // kill polska
 	if(polished == 3 && obj_integrity >= max_integrity)
 		polished = 4
-		remove_atom_colour(FIXED_COLOUR_PRIORITY)
-		add_atom_colour("#ffffff", FIXED_COLOUR_PRIORITY)
+		remove_atom_colour(POLISH_COLOUR_PRIORITY)
 		polish_bonus = ceil(max_integrity * 0.10)
 		max_integrity += polish_bonus
 		obj_integrity += polish_bonus
@@ -322,7 +318,7 @@
 	else if(polished < 4)
 		polished = 0
 		polish_bonus = 0
-		remove_atom_colour(FIXED_COLOUR_PRIORITY)
+		remove_atom_colour(POLISH_COLOUR_PRIORITY)
 		UnregisterSignal(src, COMSIG_COMPONENT_CLEAN_ACT)
 
 /obj/effect/temp_visual/armor_glint
