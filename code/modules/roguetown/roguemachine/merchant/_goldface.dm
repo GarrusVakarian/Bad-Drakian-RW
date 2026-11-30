@@ -24,6 +24,9 @@
 
 #define UPGRADE_NOTAX		(1<<0)
 
+/// Apothecary Silverfaces share one free Rot-Cure claim for the round.
+GLOBAL_VAR_INIT(free_rot_cure_claimed, FALSE)
+
 /obj/structure/roguemachine/goldface
 	name = "GOLDFACE"
 	desc = "Gilded tombs do worms enfold."
@@ -164,6 +167,30 @@
 		"Potions",
 	)
 	categories_gamer = list()
+
+/obj/structure/roguemachine/goldface/public/apothecary/ui_data(mob/user)
+	. = ..()
+	.["free_rot_cure_available"] = !GLOB.free_rot_cure_claimed
+
+/obj/structure/roguemachine/goldface/public/apothecary/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(. || action != "claim_free_rot_cure")
+		return
+	var/mob/living/carbon/human/buyer = ui.user
+	if(claim_free_rot_cure(buyer))
+		playsound(loc, 'sound/misc/gold_misc.ogg', 70, FALSE, -1)
+	return TRUE
+
+/obj/structure/roguemachine/goldface/public/apothecary/proc/claim_free_rot_cure(mob/living/carbon/human/buyer)
+	if(GLOB.free_rot_cure_claimed || locked || obj_broken || !istype(buyer) || buyer.stat == DEAD || !buyer.Adjacent(src))
+		return FALSE
+	var/turf/delivery = get_turf(buyer)
+	if(!delivery)
+		return FALSE
+
+	GLOB.free_rot_cure_claimed = TRUE
+	new /obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure/single_dose(delivery)
+	return TRUE
 
 /obj/structure/roguemachine/goldface/public/wretch_cat
 	name = "Vile Vheslie"
