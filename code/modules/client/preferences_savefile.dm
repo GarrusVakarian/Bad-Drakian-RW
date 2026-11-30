@@ -1169,6 +1169,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	all_quirks = SANITIZE_LIST(all_quirks)
 
 	S["customizer_entries"] >> customizer_entries
+	sanitize_customizer_entries()
 
 	// Validation creates missing entries, so record what the slot actually saved first.
 	var/legacy_wing_accessory
