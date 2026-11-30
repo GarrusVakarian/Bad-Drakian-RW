@@ -1585,3 +1585,12 @@
       \ and strikethrough. Find the syntax guide in IC \u2192 Notes."
   - qol: Hear a quiet chime and get a chat message when your wounds finish healing
       while you sleep.
+  - bugfix: Tackle pins no longer disarm the pinned character, and pin restrictions
+      end when the hold breaks. Polishes related code against edge cases and bugs.
+  - qol: Loadout clothing with dyeable details can now have separate primary, secondary,
+      and tertiary colors.
+  - bugfix: Dropped clothing now shows its detail dyes where supported.
+  - balance: "Updated the Dreamwalker briefing with examples of how Abyssor\u2019\
+      s dream can change how you see your marks."
+  - qol: Close the Character Sheet from the top right. Open Villains from the center
+      of the Undo row.
