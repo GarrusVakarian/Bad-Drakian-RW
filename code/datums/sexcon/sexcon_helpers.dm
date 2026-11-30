@@ -335,9 +335,9 @@
 		add_cum_floor(location, do_big_puddle)
 	return collected
 
-/// Hand-panel lactation uses the same chance and volume as oral lactation, with donor consent.
-/mob/living/carbon/human/proc/drip_panel_milk(message_range = DEFAULT_MESSAGE_RANGE)
-	if(!client?.prefs?.milkable)
+/// Check donor consent when someone else causes milk to drip.
+/mob/living/carbon/human/proc/drip_panel_milk(mob/living/carbon/human/actor, message_range = DEFAULT_MESSAGE_RANGE)
+	if(!actor || (actor != src && !client?.prefs?.milkable))
 		return
 	var/obj/item/organ/breasts/breasts = getorganslot(ORGAN_SLOT_BREASTS)
 	if(!istype(breasts) || !breasts.lactating || breasts.milk_stored <= 0)
