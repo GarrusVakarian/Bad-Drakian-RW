@@ -18,11 +18,14 @@
 
 ////////////////////////////// STUN ////////////////////////////////////
 
-/mob/living/proc/IsStun() //If we're stunned
-	return has_status_effect(STATUS_EFFECT_STUN)
+/mob/living/proc/IsStun(include_tackle_pin = TRUE) //If we're stunned
+	var/datum/status_effect/incapacitating/stun/effect = has_status_effect(STATUS_EFFECT_STUN)
+	if(!effect && include_tackle_pin && active_tackle_pin)
+		effect = has_status_effect(/datum/status_effect/incapacitating/stun/tackle_pin)
+	return effect
 
-/mob/living/proc/AmountStun() //How many deciseconds remain in our stun
-	var/datum/status_effect/incapacitating/stun/S = IsStun()
+/mob/living/proc/AmountStun(include_tackle_pin = TRUE) //How many deciseconds remain in our stun
+	var/datum/status_effect/incapacitating/stun/S = IsStun(include_tackle_pin)
 	if(S)
 		return S.duration - world.time
 	return 0
@@ -44,7 +47,7 @@
 	if(SEND_SIGNAL(src, COMSIG_LIVING_STATUS_STUN, amount, updating, ignore_canstun) & COMPONENT_NO_STUN)
 		return
 	if(((status_flags & CANSTUN) && !HAS_TRAIT(src, TRAIT_STUNIMMUNE)) || ignore_canstun)
-		var/datum/status_effect/incapacitating/stun/S = IsStun()
+		var/datum/status_effect/incapacitating/stun/S = IsStun(include_tackle_pin = FALSE)
 		if(amount <= 0)
 			if(S)
 				qdel(S)
@@ -63,7 +66,7 @@
 	if(((status_flags & CANSTUN) && !HAS_TRAIT(src, TRAIT_STUNIMMUNE)) || ignore_canstun)
 		if(absorb_stun(amount, ignore_canstun))
 			return
-		var/datum/status_effect/incapacitating/stun/S = IsStun()
+		var/datum/status_effect/incapacitating/stun/S = IsStun(include_tackle_pin = FALSE)
 		if(S)
 			S.duration += amount
 		else if(amount > 0)
@@ -133,8 +136,8 @@
 		doing = 0
 	return effect
 
-/mob/living/proc/AmountImmobilized() //How many deciseconds remain in our Immobilized status effect
-	var/datum/status_effect/incapacitating/immobilized/I = IsImmobilized()
+/mob/living/proc/AmountImmobilized(include_tackle_pin = TRUE) //How many deciseconds remain in our Immobilized status effect
+	var/datum/status_effect/incapacitating/immobilized/I = IsImmobilized(include_tackle_pin)
 	if(I)
 		return I.duration - world.time
 	return 0
