@@ -918,6 +918,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(loc == user)
 		if(!allow_attack_hand_drop(user) || !user.temporarilyRemoveItemFromInventory(src))
 			return
+		if(QDELETED(src)) // Unequipping can delete attached items such as hoods.
+			return
 
 	pickup(user)
 	add_fingerprint(user)

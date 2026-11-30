@@ -154,9 +154,16 @@
 			return TRUE
 	return FALSE
 
+/// Run before legacy migration as well as ordinary validation.
+/datum/preferences/proc/sanitize_customizer_entries()
+	var/list/valid_entries = list()
+	for(var/datum/customizer_entry/entry in SANITIZE_LIST(customizer_entries))
+		if(!QDELETED(entry))
+			valid_entries += entry
+	customizer_entries = valid_entries
+
 /datum/preferences/proc/validate_customizer_entries()
-	customizer_entries = SANITIZE_LIST(customizer_entries)
-	listclearnulls(customizer_entries)
+	sanitize_customizer_entries()
 	var/datum/species/species = pref_species
 	var/list/customizers = species.customizers
 	// The enabled Wild-Kin snout previously overwrote the Lupian snout.
@@ -284,8 +291,8 @@
 
 /// We dont associate the entries just to be safer for save/load, so we can't lookup easily and we do this.
 /datum/preferences/proc/get_customizer_entry_for_customizer_type(customizer_type)
-	for(var/datum/customizer_entry/entry as anything in customizer_entries)
-		if(entry.customizer_type == customizer_type)
+	for(var/datum/customizer_entry/entry in customizer_entries)
+		if(!QDELETED(entry) && entry.customizer_type == customizer_type)
 			return entry
 
 /// Gets an associative list of organ slots to organ dna created from organ customization

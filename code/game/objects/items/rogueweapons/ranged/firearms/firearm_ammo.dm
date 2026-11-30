@@ -153,16 +153,18 @@ A reminder that staggered, at time of addition, is a slow of 50% (1.5 multiplica
 	return istype(ammo, /obj/item/ammo_casing/caseless/bullet) && ammo.type != /obj/item/ammo_casing/caseless/bullet
 
 /obj/item/quiver/bullet/attack_turf(turf/T, mob/living/user)
+	prune_arrows()
 	if(arrows.len >= max_storage)
 		to_chat(user, span_warning("My [src.name] is full!"))
 		return
 	to_chat(user, span_notice("I begin to gather the ammunition..."))
 	for(var/obj/item/ammo_casing/caseless/bullet in T.contents)
 		if(do_after(user, 5))
-			if(!eatarrow(bullet))
+			if(!eatarrow(bullet, T))
 				break
 
 /obj/item/quiver/bullet/attackby(obj/A, loc, params)
+	prune_arrows()
 	if(A.type in subtypesof(/obj/item/ammo_casing/caseless/bullet))
 		if(arrows.len < max_storage)
 			if(ismob(loc))
@@ -182,6 +184,7 @@ A reminder that staggered, at time of addition, is a slow of 50% (1.5 multiplica
 	..()
 
 /obj/item/quiver/bullet/attack_right(mob/user)
+	prune_arrows()
 	if(arrows.len)
 		var/obj/O = arrows[arrows.len]
 		arrows -= O

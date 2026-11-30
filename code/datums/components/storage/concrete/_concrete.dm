@@ -121,20 +121,22 @@
 	var/list/seeing_mobs = can_see_contents()
 	for(var/mob/M in seeing_mobs)
 		M.client.screen -= AM
-	if(ismob(parent.loc) && isitem(AM))
+	if(!QDELETED(AM) && ismob(parent.loc) && isitem(AM))
 		var/obj/item/I = AM
 		var/mob/M = parent.loc
 		I.dropped(M, TRUE)
 		I.item_flags &= ~IN_STORAGE
-	if(new_location)
-		//Reset the items values
-		_removal_reset(AM)
-		move_removed_item(AM, new_location, refresh_storage)
-		//We don't want to call this if the item is being destroyed
-		AM.on_exit_storage(src)
-	else
-		//Being destroyed, just move to nullspace now (so it's not in contents for the icon update)
-		AM.moveToNullspace()
+	if(!QDELETED(AM))
+		if(new_location)
+			//Reset the items values
+			_removal_reset(AM)
+			move_removed_item(AM, new_location, refresh_storage)
+			//We don't want to call this if the item is being destroyed
+			if(!QDELETED(AM))
+				AM.on_exit_storage(src)
+		else
+			//Being destroyed, just move to nullspace now (so it's not in contents for the icon update)
+			AM.moveToNullspace()
 	if(refresh_storage)
 		refresh_mob_views()
 		if(isobj(parent))

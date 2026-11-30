@@ -1,4 +1,11 @@
 /datum/preferences/proc/validate_descriptors()
+	// Keep valid saved selections, but never iterate null or deleted datum entries.
+	var/list/valid_entries = list()
+	for(var/datum/descriptor_entry/entry in SANITIZE_LIST(descriptor_entries))
+		if(!QDELETED(entry))
+			valid_entries += entry
+	descriptor_entries = valid_entries
+	custom_descriptors = SANITIZE_LIST(custom_descriptors)
 	for(var/choice_type in pref_species.descriptor_choices)
 		var/datum/descriptor_choice/choice = DESCRIPTOR_CHOICE(choice_type)
 		var/datum/descriptor_entry/entry = get_descriptor_entry_for_choice(choice_type)
@@ -25,6 +32,9 @@
 		custom_descriptors += custom_entry
 	for(var/i in 1 to CUSTOM_DESCRIPTOR_AMOUNT)
 		var/datum/custom_descriptor_entry/custom_entry = custom_descriptors[i]
+		if(!istype(custom_entry) || QDELETED(custom_entry))
+			custom_entry = new
+			custom_descriptors[i] = custom_entry
 		custom_entry.prefix_type = sanitize_integer(custom_entry.prefix_type, 1, CUSTOM_PREFIX_AMOUNT, CUSTOM_PREFIX_HAS_A)
 		custom_entry.content_text = STRIP_HTML_SIMPLE(LOWER_TEXT(custom_entry.content_text), CUSTOM_DESCRIPTOR_TEXT_LENGTH)
 
@@ -203,8 +213,8 @@
 
 /datum/preferences/proc/get_descriptor_entry_for_choice(choice_type)
 	if(length(descriptor_entries))
-		for(var/datum/descriptor_entry/entry as anything in descriptor_entries)
-			if(entry.descriptor_choice_type != choice_type)
+		for(var/datum/descriptor_entry/entry in descriptor_entries)
+			if(QDELETED(entry) || entry.descriptor_choice_type != choice_type)
 				continue
 			return entry
 	return null
