@@ -1,6 +1,8 @@
 /atom/movable
 	var/can_buckle = 0
 	var/buckle_lying = -1 //bed-like behaviour, forces mob.lying = buckle_lying if != -1
+	/// Maximum cosmetic lean of a buckled occupant. Zero locks the pose, while a full turn allows free rotation.
+	var/buckled_pixel_rotation_limit = 0
 	var/buckle_requires_restraints = 0 //require people to be handcuffed before being able to buckle. eg: pipes
 	var/list/mob/living/buckled_mobs = null //list()
 	var/max_buckled_mobs = 1
@@ -78,6 +80,8 @@
 
 	M.buckling = null
 	M.buckled = src
+	if(isobj(src))
+		M.reset_pixel_rotation()
 	M.setDir(dir)
 	buckled_mobs |= M
 	M.update_mobility()
@@ -100,6 +104,8 @@
 	if(istype(buckled_mob) && buckled_mob.buckled == src && (buckled_mob.can_unbuckle() || force))
 		. = buckled_mob
 		buckled_mob.buckled = null
+		if(buckled_pixel_rotation_limit)
+			buckled_mob.reset_pixel_rotation()
 		if(istype(src, /mob/living/simple_animal))
 			INVOKE_ASYNC(buckled_mob, TYPE_PROC_REF(/mob, toggle_rogmove_intent), MOVE_INTENT_WALK, TRUE)
 		buckled_mob.anchored = initial(buckled_mob.anchored)

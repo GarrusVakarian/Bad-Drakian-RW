@@ -46,46 +46,41 @@
 		release_inactive_keybindings()
 
 	keys_held[_key] = TRUE
-	// Consume rotation actions while posing; the input loop repeats them.
-	if(mob?.shifting)
-		var/rotation_angle = pixel_rotation_key_angle(_key)
-		if(rotation_angle)
-			step_pixel_rotation(rotation_angle)
-			return
+	var/full_key = get_held_key_chord(_key)
+	var/list/bindings = prefs.key_bindings[full_key]
+	var/posing = mob?.shifting
+	// Rotation takes precedence only while posing. A second Pixel Shift chord can still engage.
+	if(posing && !("pixel_shift" in bindings) && !isnull(pixel_rotation_key_direction(_key)))
+		if(!movement_blocked)
+			process_pixel_shift_input()
+		return
 
 	// Client-level keybindings are ones anyone should be able to do at any time
 	// Things like taking screenshots, hitting tab, and adminhelps.
-	var/AltMod = keys_held["Alt"] ? "Alt" : ""
-	var/CtrlMod = keys_held["Ctrl"] ? "Ctrl" : ""
-	var/ShiftMod = keys_held["Shift"] ? "Shift" : ""
-	var/full_key
-	switch(_key)
-		if("Alt", "Ctrl", "Shift")
-			full_key = "[AltMod][CtrlMod][ShiftMod]"
-		else
-			full_key = "[AltMod][CtrlMod][ShiftMod][_key]"
 	var/movement = movement_keys[_key]
 	if(movement)
 		calculate_move_dir()
-		if(!movement_locked && !(next_move_dir_sub & movement))
+		if((posing || !movement_locked) && !(next_move_dir_sub & movement))
 			next_move_dir_add |= movement
 		else if(movement_locked && mob)
 			SEND_SIGNAL(mob, COMSIG_MOB_MOVEMENT_LOCKED_KEY_PRESSED, camera_relative_dir(movement))
 
 	var/list/chord_keys
 	var/keycount = 0
-	for(var/kb_name in prefs.key_bindings[full_key])
+	for(var/kb_name in bindings)
+		if(kb_name == KEYBIND_PIXEL_ROTATE_LEFT || kb_name == KEYBIND_PIXEL_ROTATE_RIGHT)
+			continue
 		keycount++
 		var/datum/keybinding/kb = GLOB.keybindings_by_name[kb_name]
 		if(kb)
 			if(kb.hold_binding)
 				if(!chord_keys)
 					chord_keys = list(_key)
-					if(AltMod)
+					if(keys_held["Alt"])
 						chord_keys |= "Alt"
-					if(CtrlMod)
+					if(keys_held["Ctrl"])
 						chord_keys |= "Ctrl"
-					if(ShiftMod)
+					if(keys_held["Shift"])
 						chord_keys |= "Shift"
 				var/list/chords = held_keybindings[kb_name]
 				if(!chords)
@@ -135,13 +130,14 @@
 		qdel(src)
 		return
 
+	var/was_pose_key = mob?.shifting && !isnull(pixel_rotation_key_direction(_key))
 	keys_held -= _key
 	release_inactive_keybindings()
 
 	var/movement = movement_keys[_key]
 	if(movement)
 		calculate_move_dir()
-		if(!movement_locked && !(next_move_dir_add & movement) && !(mob?.shifting && pixel_rotation_key_angle(_key)))
+		if((mob?.shifting || !movement_locked) && !(next_move_dir_add & movement) && !was_pose_key)
 			next_move_dir_sub |= movement
 
 	// Preserve the bare-key release path for bindings that don't track an active chord.
@@ -153,6 +149,15 @@
 	holder?.key_up(_key, src)
 	mob?.focus?.key_up(_key, src)
 	mob?.update_mouse_pointer()
+
+/client/proc/get_held_key_chord(key, list/ignored_modifiers)
+	var/alt = keys_held["Alt"] && !("Alt" in ignored_modifiers) ? "Alt" : ""
+	var/ctrl = keys_held["Ctrl"] && !("Ctrl" in ignored_modifiers) ? "Ctrl" : ""
+	var/shift = keys_held["Shift"] && !("Shift" in ignored_modifiers) ? "Shift" : ""
+	switch(key)
+		if("Alt", "Ctrl", "Shift")
+			return "[alt][ctrl][shift]"
+	return "[alt][ctrl][shift][key]"
 
 /// End a hold action when none of the chords that started it are still held.
 /client/proc/release_inactive_keybindings()

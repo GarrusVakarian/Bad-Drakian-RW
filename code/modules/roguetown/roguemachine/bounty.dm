@@ -737,6 +737,7 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 	info = scroll_text
 
 /obj/structure/chair/freedomchair
+	buckled_pixel_rotation_limit = 0
 	name = "LIBERTAS"
 	desc = "A modified collaring machine that safely removes Castifico collars."
 	icon = 'icons/roguetown/misc/machines.dmi'
@@ -803,6 +804,7 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 		qdel(src)
 
 /obj/structure/chair/arrestchair
+	buckled_pixel_rotation_limit = 0
 	name = "CASTIFICO"
 	desc = "A chair-shaped machine that collects bounties, for a greater reward, in exchange for a penalty that some might consider worse than death."
 	icon = 'icons/roguetown/misc/machines.dmi'

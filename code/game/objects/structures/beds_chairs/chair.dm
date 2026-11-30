@@ -6,6 +6,7 @@
 	anchored = TRUE
 	can_buckle = 1
 	buckle_lying = 0 //you sit in a chair, not lay
+	buckled_pixel_rotation_limit = PIXEL_ROTATION_STANDING_LIMIT
 	resistance_flags = NONE
 	max_integrity = 250
 	integrity_failure = 0.1
@@ -342,6 +343,7 @@
 
 /obj/structure/chair/mime
 	name = "invisible chair"
+	buckled_pixel_rotation_limit = 0
 	desc = ""
 	anchored = FALSE
 	mouse_opacity = MOUSE_OPACITY_OPAQUE

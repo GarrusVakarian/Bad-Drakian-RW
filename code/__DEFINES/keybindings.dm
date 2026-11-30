@@ -10,6 +10,9 @@
 /// Max keys that can be held down at once by a client
 #define MAX_HELD_KEYS 15
 
+#define KEYBIND_PIXEL_ROTATE_LEFT "pixel_rotate_left"
+#define KEYBIND_PIXEL_ROTATE_RIGHT "pixel_rotate_right"
+
 /// Macroset name of hotkeys/keybind only/modern mode
 #define SKIN_MACROSET_HOTKEYS "hotkeys"
 /// Macroset name of classic hotkey mode
