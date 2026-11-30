@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Gnoll tracking now gives the exact tile distance and direction to prey on the same floor."

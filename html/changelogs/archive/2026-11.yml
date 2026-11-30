@@ -1533,3 +1533,5 @@
       Panic thoughts require Size Sensitive.
   - bugfix: The Abyssal Curse reliably grants Confront Terror, including when Abyssal
       Strength is already known or the player returns to their body late.
+  - qol: Gnoll tracking now gives the exact tile distance and direction to prey on
+      the same floor.
