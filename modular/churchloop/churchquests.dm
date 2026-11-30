@@ -1270,11 +1270,11 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		var/list/picked_races = _rt_pick_unique(race_keys_master, ccount3)
 		if(!picked_races.len) continue
 
-		var/list/races_upper = list()
-		for(var/R in picked_races)
-			races_upper += uppertext("[R]")
+		var/list/race_labels = list()
+		for(var/race_key in picked_races)
+			race_labels += race_key == "northern_human" ? "Humen" : uppertext(race_key)
 
-		var/races_desc_txt = html_attr(jointext(races_upper, ", "))
+		var/races_desc_txt = html_attr(jointext(race_labels, ", "))
 
 		blood_diffs[dn3] = list(
 			"diff"       = dn3,
