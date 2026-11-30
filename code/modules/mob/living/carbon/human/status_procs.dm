@@ -1,5 +1,5 @@
 
-/mob/living/carbon/human/Stun(amount, updating = TRUE, ignore_canstun = FALSE)
+/mob/living/carbon/human/Stun(amount, updating = TRUE, ignore_canstun = FALSE, stun_effect = STATUS_EFFECT_STUN)
 	amount = dna.species.spec_stun(src,amount)
 	return ..()
 
