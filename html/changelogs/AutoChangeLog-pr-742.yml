@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Psydonian Grit no longer sends automatic messages while your character is asleep."
