@@ -1,5 +1,7 @@
 /mob/living
 	var/tmp/obj/item/grabbing/active_tackle_pin
+	/// Prevents an attack already in its wind-up from resuming after a brief pin.
+	var/tmp/tackle_pin_sequence = 0
 
 /mob/living/can_perform_combat_action(atom/target)
 	return !active_tackle_pin && ..()
@@ -53,9 +55,11 @@
 	tackle_pin_id++
 	tackle_pin_active = TRUE
 	recipient.active_tackle_pin = src
+	recipient.tackle_pin_sequence++
 	recipient.doing = FALSE
 	if(recipient.atkswinging || recipient.client?.charging)
 		recipient.stop_attack()
+	recipient.remove_status_effect(/datum/status_effect/buff/clash)
 	RegisterSignal(grabbee, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
 	RegisterSignal(recipient, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
 	RegisterSignal(grabbee, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))

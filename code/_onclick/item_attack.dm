@@ -163,10 +163,13 @@
 
 	var/datum/intent/cached_intent = user.used_intent
 	if(swingdelay)
+		var/pin_sequence = user.tackle_pin_sequence
 		if(!user.used_intent.noaa && isnull(user.mind))
 			if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
 				user.do_attack_animation(M, user.used_intent.animname, user.used_intent.masteritem, used_intent = user.used_intent, simplified = TRUE)
 		sleep(swingdelay)
+		if(QDELETED(user) || user.tackle_pin_sequence != pin_sequence)
+			return
 	if(user.a_intent != cached_intent)
 		return
 	if(QDELETED(src) || QDELETED(M))

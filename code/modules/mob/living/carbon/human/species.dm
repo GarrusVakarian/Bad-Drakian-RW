@@ -1341,8 +1341,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 //				user.do_attack_animation(target, ATTACK_EFFECT_PUNCH)
 
 		var/cached_intent = user.used_intent
+		var/pin_sequence = user.tackle_pin_sequence
 		sleep(user.used_intent.swingdelay)
-		if(user.a_intent != cached_intent)
+		if(QDELETED(user) || user.tackle_pin_sequence != pin_sequence || user.a_intent != cached_intent)
 			return FALSE
 		if(!target.Adjacent(user))
 			return
