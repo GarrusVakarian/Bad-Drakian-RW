@@ -388,6 +388,8 @@
 						L.visible_message(span_warning("There's an opening! I strike with my off-hand weapon!"))
 						offh.melee_attack_chain(src, A, params)
 	else
+		if(cmode && A == src && used_intent?.unarmed && used_intent.type != INTENT_HELP && used_intent.type != INTENT_GRAB && used_intent.type != INTENT_DISARM)
+			return
 		if(ismob(A))
 			changeNext_move(get_rmb_clickcd(used_intent.clickcd))
 		UnarmedAttack(A,1,params)
@@ -994,7 +996,7 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 	return SEND_SIGNAL(src, COMSIG_MOB_FLIGHT_MOVE, direction) & COMPONENT_HANDLED_FLIGHT_MOVE
 
 /mob/living/try_special_attack(atom/A, list/modifiers)
-	if(!rmb_intent || !cmode || A.loc == src || istype(A, /obj/item/clothing) || istype(A, /obj/item/quiver) || istype(A, /obj/item/storage) || istype(A, /obj/item/rogueweapon/scabbard))
+	if(!rmb_intent || !cmode || A == src || A.loc == src || istype(A, /obj/item/clothing) || istype(A, /obj/item/quiver) || istype(A, /obj/item/storage) || istype(A, /obj/item/rogueweapon/scabbard))
 		return FALSE
 	if(!can_perform_combat_action(A))
 		return TRUE

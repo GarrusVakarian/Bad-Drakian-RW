@@ -107,6 +107,8 @@
 #define ATTACK_OVERRIDE_NODEFENSE 2
 
 /obj/item/proc/attack(mob/living/M, mob/living/user)
+	if(M == user && user.cmode && force && !(item_flags & NOBLUDGEON) && !user.used_intent?.no_attack)
+		return FALSE
 	if(!user.can_perform_combat_action(M))
 		return FALSE
 	var/override_status
