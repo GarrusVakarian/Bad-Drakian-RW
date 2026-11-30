@@ -1578,3 +1578,5 @@
   - bugfix: Polishing cream no longer strips the original finish from gilded or dyed
       gear.
   - bugfix: Washing polish off during a scrub keeps the compound off.
+  - qol: "Format personal notes with headings, lists, checklists, quotes, bold, italics,\
+      \ and strikethrough. Find the syntax guide in IC \u2192 Notes."
