@@ -1554,7 +1554,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	dat += "<table width='100%'>"
 	dat += "<tr>"
-	dat += "<td width='33%' align='left'>"
+	dat += "<td width='33%' align='left'[character_sheet ? " style='vertical-align:bottom'" : ""]>"
 	dat += "<b>Ambient Occlusion:</b> <a href='?_src_=prefs;preference=ambientocclusion'>[ambientocclusion ? "Enabled" : "Disabled"]</a><br>"
 	dat += "</td>"
 	dat += "<td width='33%' align='center'>"
