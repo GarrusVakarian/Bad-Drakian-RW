@@ -1574,3 +1574,7 @@
   - bugfix: Unanswered spawn bounty prompts now use the middle tier for Wretches,
       Wanted Vagabonds, Lawless, and Bandits who opt in.
   - bugfix: Masked Lunatics still receive a bounty if they close the archetype picker.
+  - sound: Lowered the volume of ordinary Werewolf speech.
+  - bugfix: Polishing cream no longer strips the original finish from gilded or dyed
+      gear.
+  - bugfix: Washing polish off during a scrub keeps the compound off.
