@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Loadout clothing with dyeable details can now have separate primary, secondary, and tertiary colors."
+  - bugfix: "Dropped clothing now shows its detail dyes where supported."
