@@ -492,7 +492,8 @@
 				top.visible_message(span_notice("[top] slips their [knot_word_slip] out of [btm]!"), span_notice("I slip my [knot_word_slip] out from [btm]."), vision_distance = message_range)
 			btm.emote_erp("painmoan")
 			btm.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
-		add_cum_floor(get_turf(btm), load_color = load_color)
+		if(knot_part != SEX_PART_EARS || get_location_accessible(btm, BODY_ZONE_PRECISE_EARS))
+			add_cum_floor(get_turf(btm), load_color = load_color)
 		// The climax already delivered the load. For an internal knot, only start the deferred leakage.
 		var/knot_orifice = knot_part & (SEX_PART_CUNT | SEX_PART_ANUS | SEX_PART_SLIT_SHEATH | SEX_PART_EARS)
 		if(knot_orifice & ~SEX_PART_EARS)

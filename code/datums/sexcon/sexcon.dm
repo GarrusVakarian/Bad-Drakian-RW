@@ -543,11 +543,17 @@
 	if(!skip_knot_try && consume_charge && (knot_btm || (user != effective_target && !isnull(effective_target) && istype(effective_target))))
 		knot_try(knot_action = knot_action, knot_swap_roles = knot_swap_roles, knot_btm = knot_btm)
 	var/datum/sex_controller/receiver_sexcon = splashed_user?.sexcon
-	var/is_receiver_actively_knotted_to_user = receiver_sexcon?.knotted_status == KNOTTED_AS_BTM && receiver_sexcon?.knotted_owner == user
-	if(receiver_sexcon && (oral || (orifice & SEX_PART_TAIL_MAW) || !receiver_sexcon.knotted_status || is_receiver_actively_knotted_to_user))
+	var/ear_delivery = !oral && orifice == SEX_PART_EARS
+	var/unoccupied_ear = ear_delivery && !receiver_sexcon?.second_ear_knot
+	var/datum/sex_controller/received_knot = receiver_sexcon?.get_received_knot(user)
+	var/is_receiver_actively_knotted_to_user = !!received_knot
+	var/defer_leak = received_knot && (!ear_delivery || (received_knot.knotted_part_partner & SEX_PART_EARS))
+	if(receiver_sexcon && (oral || (orifice & SEX_PART_TAIL_MAW) || !receiver_sexcon.knotted_status || is_receiver_actively_knotted_to_user || unoccupied_ear))
 		var/status_type = !oral ? /datum/status_effect/facial/internal : /datum/status_effect/facial
 		if(!oral && (orifice & SEX_PART_TAIL_MAW))
 			status_type = /datum/status_effect/facial/internal/tailmaw
+		else if(ear_delivery)
+			status_type = /datum/status_effect/facial/internal/ears
 		var/datum/status_effect/facial/splashed_type = splashed_user.has_status_effect(status_type)
 		if(!splashed_type)
 			splashed_user.apply_status_effect(status_type)
@@ -576,7 +582,7 @@
 			splashed_user.redolent_apply_contact_stink(user)
 		modular_record_collar_receive_event(splashed_user, user)
 		if(!oral)
-			if(consume_charge && ((orifice & SEX_PART_TAIL_MAW) || !is_receiver_actively_knotted_to_user))
+			if(consume_charge && ((orifice & SEX_PART_TAIL_MAW) || !defer_leak))
 				apply_creampie_drip(splashed_user, orifice, use_long = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, added_duration = get_leakage_duration(), load_color = (source_part & SEX_PART_TAIL_MAW) ? null : get_testicle_load_color())
 	if(consume_charge)
 		modular_try_oviposit(splashed_user, oral, orifice)
@@ -590,27 +596,35 @@
 	if(consume_charge)
 		after_intimate_climax(oral, splashed_user)
 
-/// Applies or accumulates a creampie drip status effect, correctly ORing new orifice flags onto an existing drip rather than silently dropping the second application.
 /proc/apply_creampie_drip(mob/living/carbon/human/target, orifice, use_long = FALSE, added_duration = 60 SECONDS, load_color, silent = FALSE)
 	if(!ishuman(target) || QDELETED(target) || !isnum(added_duration) || added_duration <= 0)
 		return FALSE
-	var/datum/status_effect/creampie_leak/existing = target.has_status_effect(/datum/status_effect/creampie_leak/long)
-	if(!istype(existing))
-		existing = target.has_status_effect(/datum/status_effect/creampie_leak)
+	if((orifice & SEX_PART_EARS) && orifice != SEX_PART_EARS)
+		apply_creampie_drip(target, SEX_PART_EARS, use_long, added_duration, load_color, silent)
+		orifice &= ~SEX_PART_EARS
+	var/ear_leak = orifice == SEX_PART_EARS
+	var/normal_type = ear_leak ? /datum/status_effect/creampie_leak/ears : /datum/status_effect/creampie_leak
+	var/long_type = ear_leak ? /datum/status_effect/creampie_leak/ears/long : /datum/status_effect/creampie_leak/long
+	var/datum/status_effect/creampie_leak/existing = target.has_status_effect(long_type) || target.has_status_effect(normal_type)
 	if(istype(existing))
 		existing.sync_leak_clock()
 		existing.orifice |= orifice
+		existing.next_clothing_check = 0
 		existing.load_color = load_color
 		if(!silent)
 			to_chat(target, span_love("I feel another warmth beginning to leak out of me."))
 		existing.duration = world.time + min(max(existing.duration - world.time, 0) + added_duration, 60 MINUTES)
-		target.check_stuffed_input(TRUE)
+		if(!ear_leak)
+			target.check_stuffed_input(TRUE)
 		return existing
-	var/leak_type = use_long ? /datum/status_effect/creampie_leak/long : /datum/status_effect/creampie_leak
-	var/datum/status_effect/creampie_leak/created = target.apply_status_effect(leak_type, orifice, min(added_duration, 60 MINUTES), load_color, silent)
-	if(istype(created))
+	var/datum/status_effect/creampie_leak/created = target.apply_status_effect(use_long ? long_type : normal_type, orifice, min(added_duration, 60 MINUTES), load_color, silent)
+	if(istype(created) && !ear_leak)
 		target.check_stuffed_input(TRUE)
 	return created
+
+/mob/living/carbon/human/proc/get_ear_leak()
+	RETURN_TYPE(/datum/status_effect/creampie_leak/ears)
+	return has_status_effect(/datum/status_effect/creampie_leak/ears/long) || has_status_effect(/datum/status_effect/creampie_leak/ears)
 
 /// Announce the incoming flavor directly so every successful intake has feedback.
 /datum/sex_controller/proc/add_oral_intake_reagent(mob/living/carbon/human/consumer, reagent_type, amount, repeat_intake = FALSE, extra_volume = null)
@@ -681,14 +695,14 @@
 	consumer.apply_status_effect(/datum/status_effect/buff/cum_consumed)
 	return TRUE
 
-/datum/sex_controller/proc/consume_oral_drips(mob/living/carbon/human/source)
+/datum/sex_controller/proc/consume_oral_drips(mob/living/carbon/human/source, target_part)
 	if(!source || !user || !source.sexcon)
 		return FALSE
 
 	var/datum/status_effect/creampie_leak/drip = source.has_status_effect(/datum/status_effect/creampie_leak/long)
 	if(!drip)
 		drip = source.has_status_effect(/datum/status_effect/creampie_leak)
-	if(!drip)
+	if(!drip || !(drip.orifice & target_part))
 		return FALSE
 
 	drip.sync_leak_clock()
@@ -732,6 +746,9 @@
 /datum/status_effect/facial/internal/tailmaw
 	id = "tailmaw_internal"
 
+/datum/status_effect/facial/internal/ears
+	id = "ear_internal"
+
 /datum/status_effect/facial/external
 	id = "cumshot"
 	alert_type = null // don't show an alert on screen
@@ -747,6 +764,7 @@
 	var/silent_on_apply = FALSE
 	var/orifice = SEX_PART_NULL
 	var/last_leak_clock
+	var/coverage_zone = BODY_ZONE_PRECISE_GROIN
 	var/next_clothing_check = 0
 	var/clothing_allows_dripping = FALSE
 
@@ -778,11 +796,11 @@
 	if(QDELETED(owner) || !isturf(get_turf(owner)))
 		return FALSE
 	var/tailmaw_leaking = (orifice & SEX_PART_TAIL_MAW) && get_manticore_tail(owner)
-	if(tailmaw_leaking || owner.sexcon?.bottom_exposed)
+	if(tailmaw_leaking || (coverage_zone == BODY_ZONE_PRECISE_GROIN && owner.sexcon?.bottom_exposed))
 		return TRUE
 	// Limit routine equipment scans; a real drip always requests a fresh check.
 	if(force_clothing_check || world.time >= next_clothing_check)
-		clothing_allows_dripping = get_location_accessible(owner, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE)
+		clothing_allows_dripping = get_location_accessible(owner, coverage_zone, skipundies = TRUE)
 		next_clothing_check = world.time + 1 SECONDS
 	return !!clothing_allows_dripping
 
@@ -790,6 +808,14 @@
 	id = "creampie_leak_long"
 	alert_type = null // don't show an alert on screen
 	tick_interval = 12 SECONDS
+	duration = 120 SECONDS
+
+/datum/status_effect/creampie_leak/ears
+	id = "creampie_leak_ears"
+	coverage_zone = BODY_ZONE_PRECISE_EARS
+
+/datum/status_effect/creampie_leak/ears/long
+	id = "creampie_leak_ears_long"
 	duration = 120 SECONDS
 
 /datum/status_effect/facial/on_apply()

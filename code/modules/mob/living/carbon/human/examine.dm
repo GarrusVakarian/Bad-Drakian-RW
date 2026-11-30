@@ -1131,15 +1131,16 @@
 		// Facial/Creampie/Body shot effect message
 		var/datum/status_effect/facial/facial = has_status_effect(/datum/status_effect/facial)
 		var/datum/status_effect/facial/external/external = has_status_effect(/datum/status_effect/facial/external)
-		var/datum/status_effect/facial/internal/creampie = null
-		var/datum/status_effect/creampie_leak/drip = null
-		if(observer_privilege || get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
-			creampie = has_status_effect(/datum/status_effect/facial/internal)
-			drip = has_status_effect(/datum/status_effect/creampie_leak/long)
-			if(!drip)
-				drip = has_status_effect(/datum/status_effect/creampie_leak)
+		var/groin_accessible = observer_privilege || get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE)
+		var/datum/status_effect/facial/internal/creampie = groin_accessible ? has_status_effect(/datum/status_effect/facial/internal) : null
+		var/datum/status_effect/creampie_leak/drip = has_status_effect(/datum/status_effect/creampie_leak/long)
+		if(!drip)
+			drip = has_status_effect(/datum/status_effect/creampie_leak)
+		var/datum/status_effect/creampie_leak/ears/ear_drip = get_ear_leak()
+		var/show_body_leak = drip && groin_accessible && drip.orifice != SEX_PART_TAIL_MAW
+		var/show_ear_leak = ear_drip && (observer_privilege || get_location_accessible(src, BODY_ZONE_PRECISE_EARS))
 		var/any_cum_effect = facial || external || creampie
-		if(any_cum_effect || drip)
+		if(any_cum_effect || show_body_leak || show_ear_leak)
 			var/show_detail = (user == src) || observer_privilege
 			if(!show_detail && isliving(user))
 				var/mob/living/L = user
@@ -1154,7 +1155,10 @@
 					. += span_aiprivradio("[capitalize(m2)] face is [!facial.has_dried_up ? "glazed with cum" : "plastered with dried cum"]!")
 				if(creampie && (!drip || !(drip.orifice & ~SEX_PART_TAIL_MAW)))
 					. += span_aiprivradio("[capitalize(m2)] crotch is [!creampie.has_dried_up ? "a cummy mess" : "stained with dried cum"]!")
-				if(drip && drip.orifice != SEX_PART_TAIL_MAW)
+				if(show_ear_leak)
+					var/is_long = istype(ear_drip, /datum/status_effect/creampie_leak/ears/long)
+					. += span_aiprivradio("[m1] [is_long ? "leaking heavily from [m2] ears" : "dripping cum from [m2] ears"]!")
+				if(show_body_leak)
 					var/is_long = istype(drip, /datum/status_effect/creampie_leak/long)
 					switch(drip.orifice & ~SEX_PART_TAIL_MAW)
 						if(SEX_PART_CUNT)
@@ -1165,8 +1169,6 @@
 							. += span_aiprivradio("[m1] [is_long ? "leaking heavily from [m2] slit" : "trickling cum from [m2] slit"]!")
 						if(SEX_PART_CUNT|SEX_PART_ANUS)
 							. += span_aiprivradio("[m1] [is_long ? "leaking heavily from both [m2] holes" : "dripping cum from both [m2] holes"]!")
-						if(SEX_PART_EARS)
-							. += span_aiprivradio("[m1] [is_long ? "leaking heavily from [m2] ears" : "dripping cum from [m2] ears"]!")
 						else
 							. += span_aiprivradio("[m1] [is_long ? "leaking a heavy load" : "dripping cum from [m2] nethers"]!")
 		var/list/modular_lines = human_modular_examine_lines(user, observer_privilege, m1, m2, m3)
