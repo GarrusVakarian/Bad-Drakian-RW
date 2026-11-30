@@ -1564,3 +1564,13 @@
       grant +2 Engineering.
   - bugfix: Character setup blocks overlapping prosthetic limb choices.
   - image: (IronDragoon) Added missing prosthetic sprites and bronze tinting.
+  - qol: You can now rebind the left and right rotation keys under Pixel Shift in
+      Keybinds.
+  - qol: Rotate on beds, bedrolls, ordinary seats, and gloryholes. A nearby grab can
+      also rotate the occupant or reset their angle.
+  - bugfix: Both nipple actions now respect the milk donor's Breast Milking toggle.
+      Rubbing your own chest and self-milking with a container remain available with
+      the toggle off.
+  - bugfix: Unanswered spawn bounty prompts now use the middle tier for Wretches,
+      Wanted Vagabonds, Lawless, and Bandits who opt in.
+  - bugfix: Masked Lunatics still receive a bounty if they close the archetype picker.

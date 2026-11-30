@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Unanswered spawn bounty prompts now use the middle tier for Wretches, Wanted Vagabonds, Lawless, and Bandits who opt in."
-  - bugfix: "Masked Lunatics still receive a bounty if they close the archetype picker."
