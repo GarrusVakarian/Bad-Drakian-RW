@@ -1518,6 +1518,7 @@
   - qol: Characters start with a full milk supply when they spawn lactating.
   - balance: "High Milk Production now refills 5% of milk capacity per minute at 2.5\xD7\
       \ the normal nutrition cost."
+  - bugfix: Arcyne Potential and Arcyne Worshiper can no longer be taken together.
   mypingishuge:
   - balance: Defiled Keyholder and Volf In Sheep's Clothing no longer require an Ascendant
       patron.
