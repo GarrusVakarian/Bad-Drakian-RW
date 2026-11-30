@@ -1046,8 +1046,10 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if(user_area?.no_special_item_retrieval) // area does not allow fetching special items, return
 			return
 		if(user.mind.special_items && user.mind.special_items.len)
-			var/item = input(user, "What will I take?", "STASH") as null|anything in user.mind.special_items
-			if(item)
+			var/datum/mind/stash_mind = user.mind
+			var/client/stash_viewer = user.client
+			var/item = input(user, "What will I take?", "STASH") as null|anything in stash_mind.special_items
+			if(item && !QDELETED(user) && !QDELETED(host_object) && !QDELETED(stash_mind) && user.mind == stash_mind && stash_viewer && user.client == stash_viewer)
 				if(user.Adjacent(host_object))
 					if(user.mind.special_items[item])
 						var/path2item = user.mind.special_items[item]

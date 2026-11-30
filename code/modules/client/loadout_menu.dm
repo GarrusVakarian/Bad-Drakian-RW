@@ -50,12 +50,16 @@
 /// Use the same channel eligibility as the Dye Station for existing detail layers.
 /proc/loadout_color_channels(item_type)
 	. = list("Primary")
-	if(!ispath(item_type, /obj/item/clothing))
+	if(!ispath(item_type, /obj/item))
 		return
-	var/obj/item/clothing/clothing = item_type
-	if(initial(clothing.detail_tag) && initial(clothing.detail_color))
+	var/obj/item/item = item_type
+	var/secondary = initial(item.detail_tag) && initial(item.detail_color)
+	var/tertiary = initial(item.altdetail_tag) && initial(item.altdetail_color)
+	if(!(secondary || tertiary) || !get_loadout_preview_wear_slots(initial(item.slot_flags)))
+		return
+	if(secondary)
 		. += "Secondary"
-	if(initial(clothing.altdetail_tag) && initial(clothing.altdetail_color))
+	if(tertiary)
 		. += "Tertiary"
 
 /// Keep JSON and savefile data limited to slot keys and six-digit hex colors.
@@ -64,8 +68,9 @@
 	if(!islist(colors))
 		return
 	var/static/regex/hex_color = regex("^#\[0-9a-fA-F]{6}$")
+	var/static/list/detail_channels = list("Secondary", "Tertiary")
 	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
-		for(var/channel in list("Secondary", "Tertiary"))
+		for(var/channel in detail_channels)
 			var/key = "[slot]:[channel]"
 			var/color = colors[key]
 			if(istext(color) && length(color) == 7 && hex_color.Find(color))
@@ -89,14 +94,12 @@
 	if(palette["Primary"])
 		item.add_atom_colour(palette["Primary"], FIXED_COLOUR_PRIORITY)
 		changed = TRUE
-	var/obj/item/clothing/clothing = item
-	if(istype(clothing))
-		if(palette["Secondary"] && clothing.detail_tag && clothing.detail_color)
-			clothing.detail_color = palette["Secondary"]
-			changed = TRUE
-		if(palette["Tertiary"] && clothing.altdetail_tag && clothing.altdetail_color)
-			clothing.altdetail_color = palette["Tertiary"]
-			changed = TRUE
+	if(palette["Secondary"] && item.detail_tag && item.detail_color)
+		item.detail_color = palette["Secondary"]
+		changed = TRUE
+	if(palette["Tertiary"] && item.altdetail_tag && item.altdetail_color)
+		item.altdetail_color = palette["Tertiary"]
+		changed = TRUE
 	if(changed)
 		item.update_icon()
 

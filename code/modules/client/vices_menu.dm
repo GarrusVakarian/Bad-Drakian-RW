@@ -2349,7 +2349,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				var/channel = "Primary"
 				if(length(channels) > 1)
 					channel = tgui_input_list(editor, "Choose which part to color:", "Item Color", channels)
-					if(!(channel in channels) || editor?.client != parent || default_slot != editing_slot || vars[slot_var] != current)
+					if(!(channel in channels) || QDELETED(editor) || !parent || editor.client != parent || parent.prefs != src || default_slot != editing_slot || vars[slot_var] != current)
 						return
 
 				var/primary = channel == "Primary"
@@ -2357,11 +2357,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				var/original_color = primary ? vars[field] : loadout_detail_colors[field]
 				var/current_color = original_color
 				if(!current_color && !primary)
-					var/obj/item/clothing/clothing = current.path
-					current_color = channel == "Secondary" ? initial(clothing.detail_color) : initial(clothing.altdetail_color)
+					var/obj/item/item_type = current.path
+					current_color = channel == "Secondary" ? initial(item_type.detail_color) : initial(item_type.altdetail_color)
 
 				var/choice = tgui_input_list(editor, "Choose how to color this part:", "[channel] Color", list("Custom Color", "Preset Color", "Default"))
-				if(!choice)
+				if(!choice || QDELETED(editor) || !parent || editor.client != parent || parent.prefs != src || default_slot != editing_slot || vars[slot_var] != current)
 					return
 				var/new_color
 				if(choice == "Custom Color")
@@ -2375,7 +2375,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 						return
 					new_color = GLOB.colorlist[preset]
 
-				if(!editor || editor.client != parent || default_slot != editing_slot || vars[slot_var] != current)
+				if(QDELETED(editor) || !parent || editor.client != parent || parent.prefs != src || default_slot != editing_slot || vars[slot_var] != current)
 					return
 				if((primary ? vars[field] : loadout_detail_colors[field]) != original_color || new_color == original_color)
 					return

@@ -618,6 +618,13 @@
 			pic.color = get_detail_color()
 		add_overlay(pic)
 
+	if(get_altdetail_tag())
+		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][altdetail_tag]"))
+		pic.appearance_flags = RESET_COLOR
+		if(get_altdetail_color())
+			pic.color = get_altdetail_color()
+		add_overlay(pic)
+
 /obj/item/clothing/suit/roguetown/shirt/jester/lordcolor(primary,secondary)
 	detail_color = secondary
 	color = primary
