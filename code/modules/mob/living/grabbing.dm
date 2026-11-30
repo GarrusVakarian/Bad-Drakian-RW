@@ -39,13 +39,23 @@
 		return FALSE
 	return (grabbee.mobility_flags & MOBILITY_STAND) && !(recipient.mobility_flags & MOBILITY_STAND) && recipient.stat != DEAD
 
-/obj/item/grabbing/proc/begin_tackle_pin(mob/living/recipient)
+/obj/item/grabbing/proc/begin_tackle_pin(mob/living/recipient, upkeep_cost = null)
 	if(recipient.active_tackle_pin || !can_maintain_tackle_pin())
 		return FALSE
+	var/mob/living/holder = grabbee
+	if(!isnull(upkeep_cost))
+		if(!holder.stamina_add(rand(1,3)) || !holder.stamina_add(rand(1,3) + upkeep_cost))
+			if(!QDELETED(holder) && holder.pulling == recipient)
+				holder.stop_pulling()
+			return FALSE
+		if(!can_maintain_tackle_pin())
+			return FALSE
 	tackle_pin_id++
 	tackle_pin_active = TRUE
 	recipient.active_tackle_pin = src
 	recipient.doing = FALSE
+	if(recipient.atkswinging || recipient.client?.charging)
+		recipient.stop_attack()
 	RegisterSignal(grabbee, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
 	RegisterSignal(recipient, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
 	RegisterSignal(grabbee, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
@@ -98,13 +108,11 @@
 				recipient.update_mobility()
 
 /obj/item/grabbing/proc/is_active_chest_pin(mob/living/carbon/human/holder, mob/living/carbon/human/recipient)
-	if(!tackle_pin_active || QDELETED(src) || QDELETED(holder) || QDELETED(recipient) || holder == recipient || grabbee != holder || grabbed != recipient)
+	if(!tackle_pin_active || QDELETED(holder) || QDELETED(recipient) || grabbee != holder || grabbed != recipient || recipient.active_tackle_pin != src)
 		return FALSE
 	if(grab_state < GRAB_AGGRESSIVE || limb_grabbed?.body_zone != BODY_ZONE_CHEST || isitem(sublimb_grabbed))
 		return FALSE
-	if(!(src in holder.held_items) || !(src in recipient.grabbedby) || !isturf(holder.loc) || holder.loc != recipient.loc)
-		return FALSE
-	return holder.stat == CONSCIOUS && recipient.stat == CONSCIOUS && (holder.mobility_flags & MOBILITY_STAND) && !(recipient.mobility_flags & MOBILITY_STAND) && !holder.buckled && !holder.incapacitated()
+	return recipient.stat == CONSCIOUS && can_maintain_tackle_pin()
 
 /obj/item/grabbing/proc/can_use_panel_while_pinned(mob/living/carbon/human/holder, mob/living/carbon/human/recipient)
 	return is_active_chest_pin(holder, recipient) && holder.erp_panel_enabled() && recipient.erp_panel_enabled()
@@ -462,16 +470,16 @@
 					to_chat(user, span_warning("I must be above them."))
 					return
 				var/upkeep_delay = max(((65 + (skill_diff * 10) + (user.STASTR * 5) - (M.STASTR * 5)) * combat_modifier), 20)
-				if(user.doing || !begin_tackle_pin(M))
+				var/upkeep_cost = abs(skill_diff) + upkeep_delay / 1.5
+				if(user.doing || user.do_after_coefficent() <= 0 || !begin_tackle_pin(M, upkeep_cost))
 					return
-				if(user.stamina_add(rand(1,3)) && user.stamina_add(rand(1,3) + abs(skill_diff) + upkeep_delay / 1.5))
-					M.visible_message(span_danger("[user] pins [M] to the ground!"), \
-						span_userdanger("[user] pins me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
-					var/datum/callback/pin_check = CALLBACK(src, PROC_REF(can_maintain_tackle_pin))
-					while(tackle_pin_active && do_after(user, upkeep_delay + 1, needhand = FALSE, target = M, extra_checks = pin_check))
-						if(!can_maintain_tackle_pin() || !user.stamina_add(rand(1,3) + abs(skill_diff) + upkeep_delay / 1.5))
-							break
-						M.visible_message(span_danger("[user] keeps [M] pinned to the ground!"))
+				M.visible_message(span_danger("[user] pins [M] to the ground!"), \
+					span_userdanger("[user] pins me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
+				var/datum/callback/pin_check = CALLBACK(src, PROC_REF(can_maintain_tackle_pin))
+				while(tackle_pin_active && user.do_after_coefficent() > 0 && do_after(user, upkeep_delay + 1, needhand = FALSE, target = M, extra_checks = pin_check))
+					if(!can_maintain_tackle_pin() || !user.stamina_add(rand(1,3) + upkeep_cost))
+						break
+					M.visible_message(span_danger("[user] keeps [M] pinned to the ground!"))
 				cancel_tackle_pin()
 			else
 				user.stamina_add(rand(5,15))

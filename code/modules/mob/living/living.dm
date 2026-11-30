@@ -2617,7 +2617,7 @@
 			stop_pulling()
 	if(!(mobility_flags & MOBILITY_UI))
 		unset_machine()
-	if(!(mobility_flags & MOBILITY_STAND) && isliving(pulling))
+	if((buckled || !(mobility_flags & MOBILITY_STAND)) && isliving(pulling))
 		var/mob/living/pin_recipient = pulling
 		var/obj/item/grabbing/pin = pin_recipient.active_tackle_pin
 		if(pin?.grabbee == src)
