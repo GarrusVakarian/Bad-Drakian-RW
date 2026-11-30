@@ -1,10 +1,15 @@
+#define TACKLE_PIN_RESPONSE_WINDOW (1 SECONDS)
+
 /mob/living
 	var/tmp/obj/item/grabbing/active_tackle_pin
 	/// Prevents an attack already in its wind-up from resuming after a brief pin.
 	var/tmp/tackle_pin_sequence = 0
 
 /mob/living/can_perform_combat_action(atom/target)
-	return !active_tackle_pin && ..()
+	return !tackle_pin_blocks_actions() && ..()
+
+/mob/living/proc/tackle_pin_blocks_actions()
+	return active_tackle_pin && !active_tackle_pin.tackle_pin_response_open
 
 ///////////OFFHAND///////////////
 /obj/item/grabbing
@@ -30,6 +35,8 @@
 	/// Changes every time this grab begins a new tackle pin.
 	var/tackle_pin_id = 0
 	var/tackle_pin_active = FALSE
+	var/tmp/tackle_pin_response_open = FALSE
+	var/tmp/tackle_pin_response_timer
 
 /obj/item/grabbing/proc/can_maintain_tackle_pin()
 	var/mob/living/recipient = grabbed
@@ -55,17 +62,29 @@
 	tackle_pin_id++
 	tackle_pin_active = TRUE
 	recipient.active_tackle_pin = src
+	RegisterSignal(grabbee, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
+	RegisterSignal(recipient, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
+	RegisterSignal(grabbee, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
+	RegisterSignal(recipient, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
+	lock_tackle_pin_actions(recipient)
+	return TRUE
+
+/obj/item/grabbing/proc/lock_tackle_pin_actions(mob/living/recipient)
+	tackle_pin_response_open = FALSE
 	recipient.tackle_pin_sequence++
 	recipient.doing = FALSE
 	if(recipient.atkswinging || recipient.client?.charging)
 		recipient.stop_attack()
 	recipient.remove_status_effect(/datum/status_effect/buff/clash)
-	RegisterSignal(grabbee, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
-	RegisterSignal(recipient, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
-	RegisterSignal(grabbee, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
-	RegisterSignal(recipient, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
 	recipient.update_mobility()
-	return TRUE
+
+/obj/item/grabbing/proc/open_tackle_pin_response()
+	tackle_pin_response_timer = null
+	if(!tackle_pin_active || !can_maintain_tackle_pin())
+		return
+	var/mob/living/recipient = grabbed
+	tackle_pin_response_open = TRUE
+	recipient.update_mobility()
 
 /obj/item/grabbing/proc/check_tackle_pin_movement()
 	SIGNAL_HANDLER
@@ -101,6 +120,10 @@
 	if(!tackle_pin_active)
 		return
 	tackle_pin_active = FALSE
+	tackle_pin_response_open = FALSE
+	if(tackle_pin_response_timer)
+		deltimer(tackle_pin_response_timer)
+		tackle_pin_response_timer = null
 	var/mob/living/recipient = grabbed
 	if(grabbee)
 		UnregisterSignal(grabbee, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH))
@@ -480,9 +503,21 @@
 				M.visible_message(span_danger("[user] pins [M] to the ground!"), \
 					span_userdanger("[user] pins me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
 				var/datum/callback/pin_check = CALLBACK(src, PROC_REF(can_maintain_tackle_pin))
-				while(tackle_pin_active && user.do_after_coefficent() > 0 && do_after(user, upkeep_delay + 1, needhand = FALSE, target = M, extra_checks = pin_check))
-					if(!can_maintain_tackle_pin() || !user.stamina_add(rand(1,3) + upkeep_cost))
+				while(tackle_pin_active)
+					var/action_speed = user.do_after_coefficent()
+					if(action_speed <= 0)
 						break
+					var/cycle_delay = upkeep_delay + 1
+					var/window_delay = max(world.tick_lag, cycle_delay * action_speed - TACKLE_PIN_RESPONSE_WINDOW)
+					tackle_pin_response_timer = addtimer(CALLBACK(src, PROC_REF(open_tackle_pin_response)), window_delay, TIMER_STOPPABLE)
+					if(!do_after(user, cycle_delay, needhand = FALSE, target = M, extra_checks = pin_check))
+						break
+					if(!can_maintain_tackle_pin() || !user.stamina_add(rand(1,3) + upkeep_cost) || !tackle_pin_active)
+						break
+					if(tackle_pin_response_timer)
+						deltimer(tackle_pin_response_timer)
+						tackle_pin_response_timer = null
+					lock_tackle_pin_actions(M)
 					M.visible_message(span_danger("[user] keeps [M] pinned to the ground!"))
 				cancel_tackle_pin()
 			else
@@ -949,3 +984,5 @@
 	desc = ""
 	icon_state = "inscruff"
 	clickcd = CLICK_CD_RESIST
+
+#undef TACKLE_PIN_RESPONSE_WINDOW
