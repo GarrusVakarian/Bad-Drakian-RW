@@ -124,6 +124,7 @@
 		H.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
 		H.AddSpell(new /obj/effect/proc_holder/spell/self/message)
 		H.AddSpell(new /obj/effect/proc_holder/spell/self/claws/dragon)
+		H.AddSpell(new /obj/effect/proc_holder/spell/self/dragon_tail_sweep)
 		H.AddSpell(new /obj/effect/proc_holder/spell/self/dragon_flight)
 		H.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/spitfire)
 		H.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/fireball)
@@ -149,8 +150,8 @@
 
 /datum/advclass/dragon
 	name = "Dragon"
-	tutorial = "You are a dragon who has decided to make the local duchy their home. Walk the fine line between self-enrichment and being hunted down for causing too much grief.\
-				Strike deals with locals who stumble upon your lair, and ensure the legacy of your brood will endure for millenia to come."
+	tutorial = "You are a dragon who has decided to make the local duchy their home. Walk the fine line between self-enrichment and being hunted down for causing too much grief. \
+				Strike deals with locals who stumble upon your lair, and ensure the legacy of your brood will endure for millennia to come."
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = list(/datum/species/dragon)
 	outfit = /datum/outfit/job/roguetown/dragon
@@ -180,6 +181,20 @@
 		/datum/skill/misc/tracking = SKILL_LEVEL_MASTER,
 		/datum/skill/misc/reading = SKILL_LEVEL_EXPERT,
 	)
+
+/datum/advclass/dragon/get_info_traits()
+	var/static/datum/species/dragon/dragon_species = new
+	var/static/list/combat_traits = list(
+		TRAIT_STRONGKICK,
+		TRAIT_STRONGBITE,
+		TRAIT_STRENGTH_UNCAPPED,
+		TRAIT_GRABIMMUNE,
+		TRAIT_CRITICAL_RESISTANCE,
+		TRAIT_HARDDISMEMBER,
+		TRAIT_PIERCEIMMUNE,
+		TRAIT_IGNOREDAMAGESLOWDOWN,
+	)
+	return combat_traits & dragon_species.inherent_traits
 
 /datum/outfit/job/roguetown/dragon/pre_equip(mob/living/carbon/human/H)
 	if(H.mind)
