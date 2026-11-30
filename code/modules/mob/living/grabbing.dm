@@ -35,10 +35,27 @@
 	var/handaction
 	var/bleed_suppressing = 0.75 //multiplier for how much we suppress bleeding, can accumulate so two grabs means 50% less bleeding; each grab being 25% basically.
 	var/chokehold = FALSE
+	/// Changes every time this grab begins a new tackle pin.
+	var/tackle_pin_id = 0
+	var/tackle_pin_active = FALSE
+
+/obj/item/grabbing/proc/is_active_chest_pin(mob/living/carbon/human/holder, mob/living/carbon/human/recipient)
+	if(!tackle_pin_active || QDELETED(src) || QDELETED(holder) || QDELETED(recipient) || holder == recipient || grabbee != holder || grabbed != recipient)
+		return FALSE
+	if(grab_state < GRAB_AGGRESSIVE || limb_grabbed?.body_zone != BODY_ZONE_CHEST || isitem(sublimb_grabbed))
+		return FALSE
+	if(!(src in holder.held_items) || !(src in recipient.grabbedby) || !isturf(holder.loc) || holder.loc != recipient.loc)
+		return FALSE
+	return holder.stat == CONSCIOUS && recipient.stat == CONSCIOUS && (holder.mobility_flags & MOBILITY_STAND) && !(recipient.mobility_flags & MOBILITY_STAND) && !holder.buckled && !holder.incapacitated()
+
+/obj/item/grabbing/proc/can_use_panel_while_pinned(mob/living/carbon/human/holder, mob/living/carbon/human/recipient)
+	return is_active_chest_pin(holder, recipient) && holder.erp_panel_enabled() && recipient.erp_panel_enabled()
 
 /// One private, viewer-specific balloon over the victim for each participant.
 /obj/item/grabbing/proc/show_grab_balloon()
-	if(QDELETED(src) || !isliving(grabbed) || !isliving(grabbee) || grabbed == grabbee || isitem(sublimb_grabbed) || !(src in grabbee.held_items))
+	if(QDELETED(src) || !isliving(grabbed) || !isliving(grabbee) || grabbed == grabbee || isitem(sublimb_grabbed))
+		return
+	if(!(src in grabbee.held_items) && !(istype(src, /obj/item/grabbing/bite) && grabbee.get_item_by_slot(SLOT_MOUTH) == src))
 		return
 	var/mob/living/victim = grabbed
 	var/label = grab_state >= GRAB_AGGRESSIVE ? "tight grab!" : "grabbed!"
@@ -123,6 +140,7 @@
 	C.update_action_buttons_icon()
 
 /obj/item/grabbing/Destroy()
+	tackle_pin_active = FALSE
 	STOP_PROCESSING(SSfastprocess, src)
 	if(isobj(grabbed))
 		var/obj/I = grabbed
@@ -190,6 +208,16 @@
 	hostagetaker.visible_message("<span class='danger'>\The [hostagetaker] attacks \the [src] reflexively!</span>")
 	hostagetaker.hostage = null
 	hostagetaker = null
+
+/obj/item/grabbing/melee_attack_chain(mob/user, atom/target, params)
+	if(grabbee == user && isliving(grabbed) && issimple(target))
+		if(user.used_intent.type == /datum/intent/grab/upgrade || user.used_intent.type == /datum/intent/grab/shove)
+			var/mob/living/rider = grabbed
+			if(rider.get_buckled_animal_mount() == target)
+				if(!user.CanReach(rider))
+					return
+				target = rider
+	return ..(user, target, params)
 
 /obj/item/grabbing/attack(mob/living/M, mob/living/user)
 	if(M != grabbed)
@@ -261,13 +289,8 @@
 				if(iscarbon(M) && M != user)
 					user.stamina_add(rand(1,3))
 					var/mob/living/carbon/C = M
-					var/obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/skin
-					if(ishuman(C))
-						var/mob/living/carbon/human/H = C
-						if(istype(H.skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor))
-							skin = H.skin_armor
-					var/protected_by_skin = skin && !skin.obj_broken && skin.obj_integrity > 0 && (skin.body_parts_covered_dynamic & NECK)
-					if(!protected_by_skin && get_location_accessible(C, BODY_ZONE_PRECISE_NECK))
+					var/damage_multiplier = C.get_neck_choke_damage_multiplier()
+					if(damage_multiplier)
 						if(prob(25))
 							C.emote("choke")
 						var/choke_damage
@@ -280,7 +303,7 @@
 						if(C.pulling == user && C.grab_state >= GRAB_AGGRESSIVE)
 							choke_damage *= 0.95	//Slight malice
 						cancel_deadite_grace(user)
-						C.adjustOxyLoss(choke_damage)
+						C.adjustOxyLoss(choke_damage * damage_multiplier)
 						C.visible_message(span_danger("[user] [pick("chokes", "strangles")] [C][chokehold ? " with a chokehold" : ""]!"), \
 								span_userdanger("[user] [pick("chokes", "strangles")] me[chokehold ? " with a chokehold" : ""]!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, user)
 						to_chat(user, span_danger("I [pick("choke", "strangle")] [C][chokehold ? " with a chokehold" : ""]!"))
@@ -330,7 +353,8 @@
 						else
 							to_chat(user, span_warning("[H]'s neck is covered!"))
 		if(/datum/intent/grab/twist)
-			if(HAS_TRAIT(user, TRAIT_PACIFISM))
+			var/assisted_removal = M != user && limb_grabbed?.status == BODYPART_ROBOTIC && istype(user.rmb_intent, /datum/rmb_intent/weak)
+			if(HAS_TRAIT(user, TRAIT_PACIFISM) && !assisted_removal)
 				to_chat(user, span_warning("I don't want to harm [src]!"))
 				return FALSE
 			if(user.buckled)
@@ -339,7 +363,7 @@
 			if(limb_grabbed && grab_state > 0) //this implies a carbon victim
 				if(iscarbon(M))
 					user.stamina_add(rand(3,8))
-					twistlimb(user)
+					twistlimb(user, assisted_removal)
 		if(/datum/intent/grab/twistitem)
 			if(user.buckled)
 				to_chat(user, span_warning("I can't do this while buckled!"))
@@ -364,10 +388,14 @@
 			if(!(user.mobility_flags & MOBILITY_STAND))
 				to_chat(user, span_warning("I must stand.."))
 				return
-			if(!(M.mobility_flags & MOBILITY_STAND))
+			var/mob/living/simple_animal/mount = M.get_buckled_animal_mount()
+			if(!mount && !(M.mobility_flags & MOBILITY_STAND))
 				if(user.loc != M.loc)
 					to_chat(user, span_warning("I must be above them."))
 					return
+				if(tackle_pin_active)
+					return
+				tackle_pin_id++
 				var/stun_dur = max(((65 + (skill_diff * 10) + (user.STASTR * 5) - (M.STASTR * 5)) * combat_modifier), 20)
 				var/pincount = 0
 				var/list/pin_hold
@@ -378,21 +406,31 @@
 							qdel(src)
 							break
 						pin_hold = M.apply_pin_hold(stun_dur - pincount * 2, stun_dur)	//Made immobile for the whole do_after duration, though
+						tackle_pin_active = TRUE
 						user.stamina_add(rand(1,3) + abs(skill_diff) + stun_dur / 1.5)
 						M.visible_message(span_danger("[user] keeps [M] pinned to the ground!"))
 						pincount += 2
 					else if(src in M.grabbedby)
 						pin_hold = M.apply_pin_hold(stun_dur - 10, stun_dur)
+						tackle_pin_active = TRUE
 						user.stamina_add(rand(1,3) + abs(skill_diff) + stun_dur / 1.5)
 						pincount += 2
 						M.visible_message(span_danger("[user] pins [M] to the ground!"), \
 							span_userdanger("[user] pins me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
-				M.release_pin_hold(pin_hold)
+				tackle_pin_active = FALSE
+				if(!QDELETED(M))
+					M.release_pin_hold(pin_hold)
 			else
 				user.stamina_add(rand(5,15))
 				if(M.compliance || prob(clamp((((4 + (((user.STASTR - M.STASTR)/2) + skill_diff)) * 10 + rand(-5, 5)) * combat_modifier), 5, 95)))
-					M.visible_message(span_danger("[user] shoves [M] to the ground!"), \
-									span_userdanger("[user] shoves me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
+					if(mount)
+						if(!mount.unbuckle_mob(M, force = TRUE))
+							return FALSE
+						M.visible_message(span_danger("[user] pulls [M] off [mount]!"), \
+										span_userdanger("[user] pulls me off [mount]!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
+					else
+						M.visible_message(span_danger("[user] shoves [M] to the ground!"), \
+										span_userdanger("[user] shoves me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
 					M.Knockdown(max(10 + (skill_diff * 2), 1))
 				else
 					M.visible_message(span_warning("[user] tries to shove [M]!"), \
@@ -438,23 +476,51 @@
 				to_chat(user, span_warning("They aren't holding anything on that hand!"))
 				return
 
+/// Uses the strongest intact worn layer covering the neck. Only intact Gnoll hide blocks the grip.
+/mob/living/carbon/proc/get_neck_choke_damage_multiplier()
+	if(ishuman(src))
+		var/mob/living/carbon/human/human = src
+		var/obj/item/clothing/skin = human.skin_armor
+		if(istype(skin, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor) && !skin.obj_broken && skin.obj_integrity > 0 && (skin.body_parts_covered_dynamic & NECK))
+			return 0
+
+	. = 1
+	for(var/obj/item/clothing/layer in get_equipped_items(include_beltslots = FALSE))
+		if(layer.neck_choke_damage_multiplier >= . || layer.obj_broken || layer.obj_integrity <= 0 || !(layer.body_parts_covered_dynamic & NECK))
+			continue
+		. = layer.neck_choke_damage_multiplier
+		if(. == 0.5)
+			break
+
 /obj/item/grabbing/proc/cancel_deadite_grace(mob/living/user)
 	var/mob/living/victim = grabbed
 	if(isliving(victim) && victim.mind && user.has_status_effect(/datum/status_effect/debuff/deadite_grace))
 		to_chat(user, span_warning("Ah, Lux... I calm down considerably, but my hunger only increases."))
 		user.remove_status_effect(/datum/status_effect/debuff/deadite_grace)
 
-/obj/item/grabbing/proc/twistlimb(mob/living/user) //implies limb_grabbed and sublimb are things
+/obj/item/grabbing/proc/twistlimb(mob/living/user, assisted_removal = FALSE) //implies limb_grabbed and sublimb are things
 	var/mob/living/carbon/C = grabbed
+	if(assisted_removal || (C == user && limb_grabbed.status == BODYPART_ROBOTIC))
+		var/obj/item/bodypart/prosthetic = limb_grabbed
+		C.visible_message(span_notice("[user] starts loosening [C]'s [prosthetic]."), assisted_removal ? span_notice("[user] starts loosening my [prosthetic].") : null, ignored_mobs = user)
+		to_chat(user, span_notice("I start loosening [prosthetic]."))
+		playsound(user, 'sound/misc/blackbag2.ogg', 100)
+		if(!do_after(user, 6 SECONDS, target = assisted_removal ? C : src))
+			return
+		if(QDELETED(src) || QDELETED(prosthetic) || prosthetic.owner != C || limb_grabbed != prosthetic)
+			return
+		var/grabbing_hand = user.get_held_index_of_item(src)
+		if(!grabbing_hand)
+			return
+		if(!prosthetic.drop_limb())
+			return
+		C.visible_message(span_notice("[user] removes [C]'s [prosthetic]."), assisted_removal ? span_notice("[user] removes my [prosthetic].") : null, ignored_mobs = user)
+		to_chat(user, span_notice("I remove [prosthetic]."))
+		if(!QDELETED(prosthetic) && user.get_item_for_held_index(grabbing_hand) == src && user.temporarilyRemoveItemFromInventory(src))
+			user.put_in_hand(prosthetic, grabbing_hand)
+		return
 	var/armor_block = C.run_armor_check(limb_grabbed, "slash")
 	var/damage = user.get_punch_dmg()
-	if(grabbed == user && limb_grabbed.status == BODYPART_ROBOTIC)	//removing ones own prosthetic should not be violent, nor damaging
-		C.visible_message(span_notice("[user] starts twisting [limb_grabbed] of [C], twisting it out of its socket!"), span_notice("I start twisting [limb_grabbed] from [src]."))
-		playsound(user, 'sound/misc/blackbag2.ogg', 100)
-		if(do_after(user, 60, target = src))
-			C.visible_message(span_notice("[user] twists [limb_grabbed] of [C], popping it out of the socket!"), span_notice("I pop [limb_grabbed] from [src]."))
-			limb_grabbed.drop_limb()
-			return
 	cancel_deadite_grace(user)
 	playsound(C.loc, "genblunt", 100, FALSE, -1)
 	C.next_attack_msg.Cut()

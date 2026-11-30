@@ -10,6 +10,8 @@
 	sewrepair = TRUE
 	dropshrink = 0.85
 	has_item_quality = TRUE
+	/// Unarmed choke damage taken while this intact piece covers the neck. Clothing defaults to full damage.
+	var/neck_choke_damage_multiplier = 1
 	///What level of bright light protection item has.
 	var/flash_protect = FLASH_PROTECTION_NONE
 	var/tint = 0				//Sets the item's level of visual impairment tint, normally set to the same as flash_protect
@@ -241,7 +243,7 @@
 	flags_inv &= ~HIDECROTCH
 	hem_coverage_restore = body_parts_covered_dynamic & GROIN
 	body_parts_covered_dynamic &= ~GROIN
-	RegisterSignal(user, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND), PROC_REF(on_hem_interrupt))
+	RegisterSignal(user, list(COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND), PROC_REF(on_hem_interrupt))
 	update_icon()
 	refresh_hem_visuals(user)
 	return TRUE
@@ -274,7 +276,7 @@
 		hem_coverage_restore = null
 	if(hem_holder)
 		if(!QDELETED(hem_holder))
-			UnregisterSignal(hem_holder, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND))
+			UnregisterSignal(hem_holder, list(COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND))
 		hem_holder = null
 	var/list/grips = hem_grips
 	hem_grips = null
@@ -514,10 +516,38 @@
 					user.vv_edit_var(variable, user_vars_to_edit[variable])
 		warn_armor_class(user)
 
+/mob/living/carbon/human
+	var/armor_warning_setup_depth = 0
+	var/armor_warning_pending = FALSE
+
+/mob/living/carbon/human/proc/begin_armor_warning_setup()
+	armor_warning_setup_depth++
+
+/mob/living/carbon/human/proc/end_armor_warning_setup(notify = TRUE, mob/recipient = src)
+	if(armor_warning_setup_depth <= 0)
+		return
+	armor_warning_setup_depth--
+	if(armor_warning_setup_depth)
+		return
+	var/check_pending = armor_warning_pending
+	armor_warning_pending = FALSE
+	if(!notify || !check_pending || istype(src, /mob/living/carbon/human/dummy))
+		return
+	if(!check_armor_skill())
+		send_untrained_armor_warning(recipient)
+
+/mob/living/carbon/human/proc/send_untrained_armor_warning(mob/recipient = src)
+	if(QDELETED(recipient))
+		recipient = src
+	to_chat(recipient, span_warning("I'm not trained to wear armor of this weight. My ability to parry, dodge, run and cast spells will be greatly impaired."))
+
 /obj/item/clothing/proc/warn_armor_class(mob/living/carbon/human/user, removed = FALSE)
 	if(armor_class <= ARMOR_CLASS_NONE)
 		return
 	if(!ishuman(user))
+		return
+	if(user.armor_warning_setup_depth)
+		user.armor_warning_pending = TRUE
 		return
 	// Was this item's armor class actually beyond the user's training?
 	var/dominated = FALSE
@@ -533,7 +563,7 @@
 		else
 			to_chat(user, span_info("I feel the weight lessens, but another piece of armor is still impairing my movements."))
 		return
-	to_chat(user, span_warning("I'm not trained to wear armor of this weight. My ability to parry, dodge, run and cast spells will be greatly impaired."))
+	user.send_untrained_armor_warning()
 
 /obj/item/clothing/examine(mob/user)
 	. = ..()
@@ -911,3 +941,7 @@ BLIND     // can't see anything
 			to_chat(user, build_examine_detail(user, TRUE))
 		return
 	..()
+
+/obj/item/clothing
+	var/base_icon_state
+	var/custom_design

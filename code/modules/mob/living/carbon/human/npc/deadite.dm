@@ -110,7 +110,7 @@
 	return FALSE
 
 /mob/living/carbon/human/proc/try_do_deadite_bite(mob/living/victim)
-	if(!src || stat >= DEAD)
+	if(!src || stat >= DEAD || HAS_TRAIT(src, TRAIT_NO_BITE) || src.incapacitated()) //incapacitated too so that even neck-fracture deadites can't "reach" to bite
 		return FALSE
 
 	var/obj/item/grabbing/bite/bite = get_item_by_slot(SLOT_MOUTH)
@@ -203,7 +203,7 @@
 	mob_timers["puke"] = world.time
 	vomit(1, blood = TRUE, stun = FALSE)
 	src.infected = TRUE //Is this in use? Just in case it is
-	apply_status_effect(/datum/status_effect/zombie_infection, 5 MINUTES, "wound")
+	apply_status_effect(/datum/status_effect/zombie_infection, ZOMBIE_INFECTION_TIME, TRUE)
 	return zombie_antag
 
 /mob/living/carbon/human/proc/wake_zombie()

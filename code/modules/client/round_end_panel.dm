@@ -2,6 +2,7 @@
 /client/proc/show_round_stats(featured_stat)
 	if(SSticker.current_state != GAME_STATE_FINISHED && !check_rights(R_ADMIN|R_DEBUG))
 		return
+	clear_wanted_poster_view(src, "azure_roundend")
 
 	var/list/data = list()
 
@@ -231,6 +232,8 @@
 /client/proc/show_chronicle(tab = "The Realm")
 	if(SSticker.current_state != GAME_STATE_FINISHED && !check_rights(R_ADMIN|R_DEBUG))
 		return
+	if(tab != "Outlaws")
+		clear_wanted_poster_view(src, "azure_roundend")
 
 	var/list/data = list()
 
@@ -394,6 +397,7 @@
 			data += "</div>"
 
 		if("The Realm")
+			var/list/realm_portraits = list()
 			data += "<div style='text-align: center;'>"
 			data += "<div style='color: #e6a962; font-size: 1.2em; margin-bottom: 15px; text-transform: uppercase;'>NOTABLE PEOPLE</div>"
 			data += "<div style='border-top: 1.5px solid #e6a962; margin: 0 auto 25px auto; width: 90%;'></div>"
@@ -409,7 +413,7 @@
 			data += "<div style='margin-bottom: 15px;'><font color='#bd1717'>STRONGMAN</font></div>"
 			data += "<div style='margin: 10px 0;'>"
 			if(strongest)
-				data += get_headshot_icon(strongest)
+				data += get_realm_headshot_html(strongest, realm_portraits)
 				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[strongest.real_name]</font><br><i>[strongest.job]</i><br>(with <font color='#bd1717'>[strongest.STASTR] strength</font>)</div>"
 			else
 				data += "Nobody"
@@ -420,7 +424,7 @@
 			data += "<div style='margin: 30px 0 15px 0;'><font color='#54d6c2'>SPEEDSTER</font></div>"
 			data += "<div style='margin: 10px 0;'>"
 			if(fastest)
-				data += get_headshot_icon(fastest)
+				data += get_realm_headshot_html(fastest, realm_portraits)
 				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[fastest.real_name]</font><br><i>[fastest.job]</i><br>(with <font color='#54d6c2'>[fastest.STASPD] speed</font>)</div>"
 			else
 				data += "Nobody"
@@ -434,7 +438,7 @@
 			data += "<div style='margin-bottom: 15px;'><font color='#5eb6e6'>GENIUS</font></div>"
 			data += "<div style='margin: 10px 0;'>"
 			if(wisest)
-				data += get_headshot_icon(wisest)
+				data += get_realm_headshot_html(wisest, realm_portraits)
 				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[wisest.real_name]</font><br><i>[wisest.job]</i><br>(with <font color='#5eb6e6'>[wisest.STAINT] intelligence</font>)</div>"
 			else
 				data += "Nobody"
@@ -445,7 +449,7 @@
 			data += "<div style='margin: 30px 0 15px 0;'><font color='#e67e22'>IDIOT</font></div>"
 			data += "<div style='margin: 10px 0;'>"
 			if(dumbest)
-				data += get_headshot_icon(dumbest)
+				data += get_realm_headshot_html(dumbest, realm_portraits)
 				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[dumbest.real_name]</font><br><i>[dumbest.job]</i><br>(with <font color='#e67e22'>[dumbest.STAINT] intelligence</font>)</div>"
 			else
 				data += "Nobody"
@@ -459,8 +463,8 @@
 			data += "<div style='margin-bottom: 15px;'><font color='#d8dd90'>MAGNATE</font></div>"
 			data += "<div style='margin: 10px 0;'>"
 			if(richest)
-				data += get_headshot_icon(richest)
-				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[richest.real_name]</font><br><i>[richest.job]</i><br>(with <font color='#d8dd90'>[get_mammons_in_atom(richest)] mammons</font>)</div>"
+				data += get_realm_headshot_html(richest, realm_portraits)
+				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[richest.real_name]</font><br><i>[richest.job]</i><br>(with <font color='#d8dd90'>[SSgamemode.magnate_wealth] mammons</font>)</div>"
 			else
 				data += "Nobody"
 			data += "</div>"
@@ -470,7 +474,7 @@
 			data += "<div style='margin: 30px 0 15px 0;'><font color='#a569bd'>TURTLE</font></div>"
 			data += "<div style='margin: 10px 0;'>"
 			if(slowest)
-				data += get_headshot_icon(slowest)
+				data += get_realm_headshot_html(slowest, realm_portraits)
 				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[slowest.real_name]</font><br><i>[slowest.job]</i><br>(with <font color='#a569bd'>[slowest.STASPD] speed</font>)</div>"
 			else
 				data += "Nobody"
@@ -484,7 +488,7 @@
 			data += "<div style='margin-bottom: 15px;'><font color='#54d666'>LUCKY DEVIL</font></div>"
 			data += "<div style='margin: 10px 0;'>"
 			if(luckiest)
-				data += get_headshot_icon(luckiest)
+				data += get_realm_headshot_html(luckiest, realm_portraits)
 				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[luckiest.real_name]</font><br><i>[luckiest.job]</i><br>(with <font color='#54d666'>[luckiest.STALUC] luck</font>)</div>"
 			else
 				data += "Nobody"
@@ -495,7 +499,7 @@
 			data += "<div style='margin: 30px 0 15px 0;'><font color='#e74c3c'>WALKING DISASTER</font></div>"
 			data += "<div style='margin: 10px 0;'>"
 			if(unluckiest)
-				data += get_headshot_icon(unluckiest)
+				data += get_realm_headshot_html(unluckiest, realm_portraits)
 				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[unluckiest.real_name]</font><br><i>[unluckiest.job]</i><br>(with <font color='#e74c3c'>[unluckiest.STALUC] luck</font>)</div>"
 			else
 				data += "Nobody"
@@ -743,122 +747,8 @@
 			data += "<div style='text-align: center; color: #ffd494; font-size: 1.2em; margin-bottom: 15px;'>WANTED OUTLAWS</div>"
 			data += "<div style='border-top: 1.5px solid #aa8a5a; margin: 0 auto 20px auto; width: 65%;'></div>"
 
-			var/list/outlaws = list()
-			for(var/mob/living/carbon/human/outlaw in GLOB.human_list)
-				if(outlaw.real_name in GLOB.outlawed_players)
-					var/icon/credit_icon = SScrediticons.get_credit_icon(outlaw, TRUE)
-					if(credit_icon)
-						outlaws += list(list(
-							"name" = outlaw.real_name,
-							"icon" = credit_icon
-						))
+			data += render_wanted_posters(collect_wanted_posters(include_hidden = SSticker.current_state == GAME_STATE_FINISHED), "The Realm is peaceful, its inhabitants kind", src, "azure_roundend")
 
-			if(!length(outlaws))
-				data += "<div style='text-align: center; color: #999; font-style: italic;'>The Realm is peaceful, its inhabitants kind</div>"
-			else
-				data += {"
-				<style>
-					.wanted-container {
-						display: flex;
-						flex-wrap: wrap;
-						justify-content: center;
-						gap: 20px;
-						padding: 15px;
-						max-width: calc(200px * 3 + 20px * 2);
-						margin: 0 auto;
-					}
-					.wanted-poster {
-						width: 175px;
-						height: 228px;
-						border: 3px double #5c2c0f;
-						background-color: #f5e7d0;
-						padding: 8px;
-						box-shadow: 3px 3px 5px rgba(0,0,0,0.3);
-						font-family: 'Times New Roman', serif;
-						display: flex;
-						flex-direction: column;
-					}
-					.wanted-header {
-						color: #c70404;
-						font-size: 28px;
-						font-weight: bold;
-						text-align: center;
-						margin-bottom: 5px;
-						text-transform: uppercase;
-					}
-					.wanted-divider {
-						border-bottom: 2px solid #8B0000;
-						margin: 5px 0;
-					}
-					.wanted-footer {
-						color: #8B0000;
-						font-size: 16px;
-						font-weight: bold;
-						text-align: center;
-						margin-bottom: 8px;
-						text-transform: uppercase;
-					}
-					.wanted-icon-container {
-						width: 120px;
-						height: 85px;
-						margin: 0 auto;
-						border: 2px solid #5c2c0f;
-						background-color: #ccac74;
-						padding: 3px;
-					}
-					.wanted-icon {
-						width: 100%;
-						height: 90%;
-						object-fit: cover;
-						image-rendering: pixelated;
-					}
-					.wanted-name-container {
-						flex-grow: 1;
-						display: flex;
-						flex-direction: column;
-						justify-content: center;
-						min-height: 65px;
-						margin-top: 5px;
-					}
-					.wanted-name {
-						color: #000000;
-						font-size: 18px;
-						font-weight: bold;
-						text-align: center;
-						padding: 0 5px;
-						text-transform: uppercase;
-						word-break: break-word;
-						overflow: hidden;
-						display: -webkit-box;
-						-webkit-line-clamp: 3;
-						-webkit-box-orient: vertical;
-					}
-				</style>
-				<div class='wanted-container'>
-				"}
-
-				for(var/list/outlaw_data in outlaws)
-					var/icon_html = ""
-					if(outlaw_data["icon"])
-						icon_html = "<img class='wanted-icon' src='data:image/png;base64,[icon2base64(outlaw_data["icon"])]'>"
-					else
-						icon_html = "<div class='wanted-icon' style='background:#8B4513;'></div>"
-
-					data += {"
-					<div class='wanted-poster'>
-						<div class='wanted-header'>WANTED</div>
-						<div class='wanted-divider'></div>
-						<div class='wanted-footer'>DEAD OR ALIVE</div>
-						<div class='wanted-icon-container'>
-							[icon_html]
-						</div>
-						<div class='wanted-name-container'>
-							<div class='wanted-name'>[outlaw_data["name"]]</div>
-						</div>
-					</div>
-					"}
-
-				data += "</div>"
 	data += "</div>"
 
 	src.mob << browse(null, "window=vanderlin_influences")

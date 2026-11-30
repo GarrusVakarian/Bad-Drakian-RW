@@ -296,10 +296,6 @@
 
 	return FALSE
 
-/obj/item/paper/examine()
-	. = ..()
-	. += span_info("Use a feather to write on it. You can create a two-page manuscript that can be turned into a book by writing on it and applying it to another piece of paper that also have something written on it.")
-
 /obj/item/paper/get_real_price()
 	if(info)
 		return 0
@@ -988,7 +984,7 @@
 		name = "[name] ([str])"
 
 /obj/item/proc/can_be_package_wrapped() //can the item be wrapped with package wrapper into a delivery package
-	return 1
+	return !(item_flags & ABSTRACT) // abstract items (spell hands, grabs) delete themselves when dropped
 
 /obj/item/storage/can_be_package_wrapped()
 	return 0

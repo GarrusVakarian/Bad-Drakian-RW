@@ -9,7 +9,7 @@
 //	This also works with decimals.
 #define SAVEFILE_VERSION_MAX 39
 
-// Safely extract a type path from datums or type values; returns null if unset/invalid.
+/// Safely extract a type path from datums or type values. Returns null if unset or invalid
 /proc/preferences_typepath_or_null(value)
 	if(isnull(value))
 		return null
@@ -243,17 +243,25 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["be_special"] 		>> be_special
 	S["triumphs"]			>> triumphs
 	S["musicvol"]			>> musicvol
+	S["adminmusicvol"]		>> adminmusicvol
+	S["streamedmusicvol"]	>> streamedmusicvol
 	S["combatmusicvol"]		>> combatmusicvol
 	S["lobbymusicvol"]		>> lobbymusicvol
 	S["ambiencevol"]		>> ambiencevol
+	S["pointambiencevol"]	>> pointambiencevol
+	S["pointambience_independent"] >> pointambience_independent
+	S["point_ambience_toggles"] >> point_ambience_toggles
+	S["overallvol"]		>> overallvol
+	S["instrumentvol"]	>> instrumentvol
 	S["anonymize"]			>> anonymize
 	S["ghost_protection"]	>> ghost_protection
 	S["masked_examine"]		>> masked_examine
 	S["top_examine"]		>> top_examine
 	S["show_mouseover_role"] >> show_mouseover_role
 	S["nsfw_examine_always"]>> nsfw_examine_always
+	load_gallery_toggles(S)
 	S["wildshape_name"]		>> wildshape_name
-	S["mute_animal_emotes"]	>> mute_animal_emotes
+	S["mute_animal_emotes"]	>> mute_anthro_noises
 	S["autoconsume"]		>> autoconsume
 	S["autowoodcut"]		>> autowoodcut
 	S["autopicking"]		>> autopicking
@@ -284,6 +292,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["descriptor_color"]	>> descriptor_color
 	S["cursed_collarable"] 	>> cursed_collarable
 	S["milkable"]			>> milkable
+	S["stat_drainable"] >> stat_drainable
+	stat_drainable = sanitize_integer(stat_drainable, 0, 1, FALSE)
+	S["stat_drain_max_loss"] >> stat_drain_max_loss
+	stat_drain_max_loss = sanitize_integer(stat_drain_max_loss, STAT_DRAIN_MIN_LOSS, STAT_DRAIN_MAX_LOSS, STAT_DRAIN_DEFAULT_LOSS)
+	S["gnoll_drain_type"] >> gnoll_drain_type
+	if(gnoll_drain_type != GNOLL_DRAIN_STAT)
+		gnoll_drain_type = GNOLL_DRAIN_ENERGY
 	S["manticore_tail_messages"]	>> manticore_tail_messages
 	S["hypnosis_content"] >> hypnosis_content
 	hypnosis_content = sanitize_integer(hypnosis_content, 0, 1, FALSE)
@@ -296,6 +311,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["runmode"]			>> runmode
 	S["compliance_notifs"]  >> compliance_notifs
 	S["skillcap_notifs"]	>> skillcap_notifs
+	S["disabled_guidance"] >> disabled_guidance
+	disabled_guidance = sanitize_integer(disabled_guidance, 0, DISABLE_GUIDANCE_ALL, initial(disabled_guidance))
 
 
 	S["default_slot"]		>> default_slot
@@ -308,6 +325,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["ghost_accs"]			>> ghost_accs
 	S["ghost_others"]		>> ghost_others
 	S["admin_ghost_icon"]	>> admin_ghost_icon
+	S["admin_ghost_name"]	>> admin_ghost_name
 	S["preferred_map"]		>> preferred_map
 	S["ignoring"]			>> ignoring
 	S["ghost_hud"]			>> ghost_hud
@@ -373,17 +391,30 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	ghost_others	= sanitize_inlist(ghost_others, GLOB.ghost_others_options, GHOST_OTHERS_DEFAULT_OPTION)
 	if(admin_ghost_icon && !isicon(admin_ghost_icon))
 		admin_ghost_icon = null
+	if(admin_ghost_name && !istext(admin_ghost_name))
+		admin_ghost_name = null
 	menuoptions		= SANITIZE_LIST(menuoptions)
 	be_special		= SANITIZE_LIST(be_special)
 	pda_style		= sanitize_inlist(pda_style, GLOB.pda_styles, initial(pda_style))
 	pda_color		= sanitize_hexcolor(pda_color, 6, 1, initial(pda_color))
 	key_bindings 	= sanitize_islist(key_bindings, list())
 	musicvol = sanitize_integer(musicvol, 0, 100, initial(musicvol))
+	// Initialize the new admin slider from the saved shared music level to preserve the listener's
+	// volume
+	if(!isnum(adminmusicvol))
+		adminmusicvol = musicvol
+	adminmusicvol = sanitize_integer(adminmusicvol, 0, 100, initial(adminmusicvol))
+	streamedmusicvol = sanitize_integer(streamedmusicvol, 0, 100, initial(streamedmusicvol))
 	if(!isnum(combatmusicvol))
 		combatmusicvol = musicvol
 	combatmusicvol = sanitize_integer(combatmusicvol, 0, 100, initial(combatmusicvol))
 	lobbymusicvol = sanitize_integer(lobbymusicvol, 0, 100, initial(lobbymusicvol))
 	ambiencevol = sanitize_integer(ambiencevol, 0, 100, initial(ambiencevol))
+	pointambiencevol = sanitize_integer(pointambiencevol, 0, 100, initial(pointambiencevol))
+	pointambience_independent = sanitize_integer(pointambience_independent, 0, 1, initial(pointambience_independent))
+	point_ambience_toggles = sanitize_integer(point_ambience_toggles, 0, SOUND_DISABLE_POINT_AMBIENCE | SOUND_DISABLE_TORCH_AMBIENCE, initial(point_ambience_toggles))
+	overallvol = sanitize_integer(overallvol, 0, 100, initial(overallvol))
+	instrumentvol = sanitize_integer(instrumentvol, 0, 100, initial(instrumentvol))
 	mastervol = sanitize_integer(mastervol, 0, 100, initial(mastervol))
 	hide_unavailable_emotes = sanitize_integer(hide_unavailable_emotes, 0, 1, initial(hide_unavailable_emotes))
 
@@ -451,16 +482,24 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["asaycolor"], asaycolor)
 	WRITE_FILE(S["triumphs"], triumphs)
 	WRITE_FILE(S["musicvol"], musicvol)
+	WRITE_FILE(S["adminmusicvol"], adminmusicvol)
+	WRITE_FILE(S["streamedmusicvol"], streamedmusicvol)
 	WRITE_FILE(S["combatmusicvol"], combatmusicvol)
 	WRITE_FILE(S["lobbymusicvol"], lobbymusicvol)
 	WRITE_FILE(S["ambiencevol"], ambiencevol)
+	WRITE_FILE(S["pointambiencevol"], pointambiencevol)
+	WRITE_FILE(S["pointambience_independent"], pointambience_independent)
+	WRITE_FILE(S["point_ambience_toggles"], point_ambience_toggles)
+	WRITE_FILE(S["overallvol"], overallvol)
+	WRITE_FILE(S["instrumentvol"], instrumentvol)
 	WRITE_FILE(S["anonymize"], anonymize)
 	WRITE_FILE(S["masked_examine"], masked_examine)
 	WRITE_FILE(S["top_examine"], top_examine)
 	WRITE_FILE(S["show_mouseover_role"], show_mouseover_role)
 	WRITE_FILE(S["nsfw_examine_always"], nsfw_examine_always)
+	save_gallery_toggles(S)
 	WRITE_FILE(S["wildshape_name"], wildshape_name)
-	WRITE_FILE(S["mute_animal_emotes"], mute_animal_emotes)
+	WRITE_FILE(S["mute_animal_emotes"], mute_anthro_noises)
 	WRITE_FILE(S["autoconsume"], autoconsume)
 	WRITE_FILE(S["autowoodcut"], autowoodcut)
 	WRITE_FILE(S["autopicking"], autopicking)
@@ -487,6 +526,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["descriptor_color"], descriptor_color)
 	WRITE_FILE(S["cursed_collarable"], cursed_collarable)
 	WRITE_FILE(S["milkable"], milkable)
+	WRITE_FILE(S["stat_drainable"], stat_drainable)
+	WRITE_FILE(S["stat_drain_max_loss"], stat_drain_max_loss)
+	WRITE_FILE(S["gnoll_drain_type"], gnoll_drain_type)
 	WRITE_FILE(S["manticore_tail_messages"], manticore_tail_messages)
 	WRITE_FILE(S["hypnosis_content"], hypnosis_content)
 	WRITE_FILE(S["cumflation_content"], cumflation_content)
@@ -522,6 +564,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["ghost_accs"], ghost_accs)
 	WRITE_FILE(S["ghost_others"], ghost_others)
 	WRITE_FILE(S["admin_ghost_icon"], admin_ghost_icon)
+	WRITE_FILE(S["admin_ghost_name"], admin_ghost_name)
 	WRITE_FILE(S["preferred_map"], preferred_map)
 	WRITE_FILE(S["ignoring"], ignoring)
 	WRITE_FILE(S["ghost_hud"], ghost_hud)
@@ -543,6 +586,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["patreon_say_color_enabled"], patreon_say_color_enabled)
 	WRITE_FILE(S["compliance_notifs"], compliance_notifs)
 	WRITE_FILE(S["skillcap_notifs"], skillcap_notifs)
+	WRITE_FILE(S["disabled_guidance"], disabled_guidance)
 
 	return TRUE
 
@@ -609,6 +653,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	fix_duplicate_vices()
 	S["redolent_type"] >> redolent_type
 	S["redolent_scent"] >> redolent_scent
+	var/redolent_scent_text_version
+	S["redolent_scent_text_version"] >> redolent_scent_text_version
 	S["hypnotic_gaze_text"] >> hypnotic_gaze_text
 	S["hypnotic_gaze_style"] >> hypnotic_gaze_style
 	var/hypnotic_gaze_text_version
@@ -619,11 +665,16 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	hypnotic_gaze_style = sanitize_hypnotic_gaze_style(hypnotic_gaze_style)
 	S["hypnotic_presence_text"] >> hypnotic_presence_text
 	S["hypnotic_presence_style"] >> hypnotic_presence_style
+	var/saved_milk_size
+	S["milk_production_size"] >> saved_milk_size
+	milk_production_size = sanitize_milk_production_size(saved_milk_size)
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(hypnotic_presence_text)
 	hypnotic_presence_style = sanitize_hypnotic_gaze_style(hypnotic_presence_style)
 	if(isnull(redolent_type)) // legacy savefile key from when this was named malodorous
 		S["malodorous_type"] >> redolent_type
 		S["malodorous_scent"] >> redolent_scent
+		redolent_scent_text_version = null
+	redolent_scent = load_redolent_scent_text(redolent_scent, redolent_scent_text_version)
 	if(redolent_type == "Positive")
 		redolent_type = "Pleasant"
 	if(!(redolent_type in list("Gross", "Neutral", "Pleasant")))
@@ -698,55 +749,32 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 			quirks += new quirk_type()
 	normalize_hypnotic_quirks()
 
-/datum/preferences/proc/_load_loadout(S)
-	var/loadout_type
-	S["loadout"] >> loadout_type
-	loadout = (loadout_type && ispath(loadout_type)) ? new loadout_type() : null
+/datum/preferences/proc/_load_loadout_slots(savefile/S)
+	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
+		// Slot 1 keeps its original unsuffixed save key.
+		var/item_key = slot == 1 ? "loadout" : "loadout[slot]"
+		var/item_type = null
+		S[item_key] >> item_type
+		vars[item_key] = ispath(item_type, /datum/loadout_item) ? new item_type() : null
+		for(var/field in list("hex", "name", "desc"))
+			var/field_key = "loadout_[slot]_[field]"
+			var/saved_value = null
+			S[field_key] >> saved_value
+			vars[field_key] = saved_value
 
-/datum/preferences/proc/_load_loadout2(S)
-	var/loadout_type2
-	S["loadout2"] >> loadout_type2
-	loadout2 = (loadout_type2 && ispath(loadout_type2)) ? new loadout_type2() : null
+	var/list/loaded_markdown_fields
+	S["loadout_markdown_fields"] >> loaded_markdown_fields
+	loadout_markdown_fields = normalize_loadout_markdown_fields(loaded_markdown_fields)
 
-/datum/preferences/proc/_load_loadout3(S)
-	var/loadout_type3
-	S["loadout3"] >> loadout_type3
-	loadout3 = (loadout_type3 && ispath(loadout_type3)) ? new loadout_type3() : null
+/datum/preferences/proc/_save_loadout_slots(savefile/S)
+	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
+		var/item_key = slot == 1 ? "loadout" : "loadout[slot]"
+		WRITE_FILE(S[item_key], preferences_typepath_or_null(vars[item_key]))
+		for(var/field in list("hex", "name", "desc"))
+			var/field_key = "loadout_[slot]_[field]"
+			WRITE_FILE(S[field_key], vars[field_key])
 
-/datum/preferences/proc/_load_loadout4(S)
-	var/loadout_type4
-	S["loadout4"] >> loadout_type4
-	loadout4 = (loadout_type4 && ispath(loadout_type4)) ? new loadout_type4() : null
-
-/datum/preferences/proc/_load_loadout5(S)
-	var/loadout_type5
-	S["loadout5"] >> loadout_type5
-	loadout5 = (loadout_type5 && ispath(loadout_type5)) ? new loadout_type5() : null
-
-/datum/preferences/proc/_load_loadout6(S)
-	var/loadout_type6
-	S["loadout6"] >> loadout_type6
-	loadout6 = (loadout_type6 && ispath(loadout_type6)) ? new loadout_type6() : null
-
-/datum/preferences/proc/_load_loadout7(S)
-	var/loadout_type7
-	S["loadout7"] >> loadout_type7
-	loadout7 = (loadout_type7 && ispath(loadout_type7)) ? new loadout_type7() : null
-
-/datum/preferences/proc/_load_loadout8(S)
-	var/loadout_type8
-	S["loadout8"] >> loadout_type8
-	loadout8 = (loadout_type8 && ispath(loadout_type8)) ? new loadout_type8() : null
-
-/datum/preferences/proc/_load_loadout9(S)
-	var/loadout_type9
-	S["loadout9"] >> loadout_type9
-	loadout9 = (loadout_type9 && ispath(loadout_type9)) ? new loadout_type9() : null
-
-/datum/preferences/proc/_load_loadout10(S)
-	var/loadout_type10
-	S["loadout10"] >> loadout_type10
-	loadout10 = (loadout_type10 && ispath(loadout_type10)) ? new loadout_type10() : null
+	WRITE_FILE(S["loadout_markdown_fields"], normalize_loadout_markdown_fields(loadout_markdown_fields))
 
 /datum/preferences/proc/_load_loadout_presets(S)
 	var/preset1_json
@@ -804,44 +832,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		WRITE_FILE(S["loadout_preset_3"], null)
 
 
-/datum/preferences/proc/_load_loadout_colours(S)
-	var/list/loaded_markdown_fields
-	S["loadout_markdown_fields"] >> loaded_markdown_fields
-	loadout_markdown_fields = normalize_loadout_markdown_fields(loaded_markdown_fields)
-	S["loadout_1_hex"] >> loadout_1_hex
-	S["loadout_2_hex"] >> loadout_2_hex
-	S["loadout_3_hex"] >> loadout_3_hex
-	S["loadout_4_hex"] >> loadout_4_hex
-	S["loadout_5_hex"] >> loadout_5_hex
-	S["loadout_6_hex"] >> loadout_6_hex
-	S["loadout_7_hex"] >> loadout_7_hex
-	S["loadout_8_hex"] >> loadout_8_hex
-	S["loadout_9_hex"] >> loadout_9_hex
-	S["loadout_10_hex"] >> loadout_10_hex
-	// Load custom names
-	S["loadout_1_name"] >> loadout_1_name
-	S["loadout_2_name"] >> loadout_2_name
-	S["loadout_3_name"] >> loadout_3_name
-	S["loadout_4_name"] >> loadout_4_name
-	S["loadout_5_name"] >> loadout_5_name
-	S["loadout_6_name"] >> loadout_6_name
-	S["loadout_7_name"] >> loadout_7_name
-	S["loadout_8_name"] >> loadout_8_name
-	S["loadout_9_name"] >> loadout_9_name
-	S["loadout_10_name"] >> loadout_10_name
-	// Load custom descriptions
-	S["loadout_1_desc"] >> loadout_1_desc
-	S["loadout_2_desc"] >> loadout_2_desc
-	S["loadout_3_desc"] >> loadout_3_desc
-	S["loadout_4_desc"] >> loadout_4_desc
-	S["loadout_5_desc"] >> loadout_5_desc
-	S["loadout_6_desc"] >> loadout_6_desc
-	S["loadout_7_desc"] >> loadout_7_desc
-	S["loadout_8_desc"] >> loadout_8_desc
-	S["loadout_9_desc"] >> loadout_9_desc
-	S["loadout_10_desc"] >> loadout_10_desc
-
-
 /datum/preferences/proc/_load_height(S)
 	var/preview_height
 	S["body_height"] >> preview_height
@@ -879,11 +869,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["hair_color"]			>> hair_color
 	S["facial_hair_color"]	>> facial_hair_color
 	S["eye_color"]			>> eye_color
-	S["family"]				>> family
 	S["gender_choice"] 		>> gender_choice
-	S["setspouse"] 			>> setspouse
-	S["xenophobe_pref"]		>> xenophobe_pref
-	S["restricted_species_pref"]	>> restricted_species_pref
+	S["random_match"]		>> random_match
+	S["random_match_on"]	>> random_match_on
+	S["take_house_name"]	>> take_house_name
+	S["species_filter"]		>> species_filter
+	S["species_blacklist"]	>> species_blacklist
 	S["extra_language"]		>> extra_language
 	S["origin"]				>> origin
 	S["selected_title"]		>> selected_title
@@ -919,6 +910,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 
 /datum/preferences/proc/load_character(slot)
+	bounty_preset_slot_revision++
+	automatic_egg_laying_default = initial(automatic_egg_laying_default)
 	// Invalidate queued portraits even if the player switches away and back.
 	credits_revision++
 	if(!path)
@@ -937,6 +930,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		WRITE_FILE(S["default_slot"] , slot)
 
 	S.cd = "/character[slot]"
+	bounty_presets = list()
 	var/needs_update = savefile_needs_update(S)
 	if(needs_update == -2)		//fatal, can't load any data
 		return FALSE
@@ -953,23 +947,16 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	natural_armor_desc = sanitize_natural_armor_text(saved_natural_armor_desc)
 	_load_quirks(S)
 	_load_flaw(S)
+	var/saved_bounty_presets
+	S["bounty_presets"] >> saved_bounty_presets
+	bounty_presets = sanitize_character_bounty_presets(saved_bounty_presets)
 
 	_load_culinary_preferences(S)
 
 	// LETHALSTONE edit: jank-ass load our statpack choice
 	_load_statpack(S)
 
-	_load_loadout(S)
-	_load_loadout2(S)
-	_load_loadout3(S)
-	_load_loadout4(S)
-	_load_loadout5(S)
-	_load_loadout6(S)
-	_load_loadout7(S)
-	_load_loadout8(S)
-	_load_loadout9(S)
-	_load_loadout10(S)
-	_load_loadout_colours(S)
+	_load_loadout_slots(S)
 	_load_loadout_presets(S)
 
 	_load_combat_music(S)
@@ -998,9 +985,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	else
 		to_chat(parent, span_warning("Couldn't load familiar prefs!"))
 
+	var/gnoll_gallery_loaded = FALSE
 	if(istype(gnoll_prefs))
 		if(!gnoll_prefs.load_gnoll_prefs(S))
 			to_chat(parent, span_warning("Couldn't load gnoll prefs!"))
+		else
+			gnoll_gallery_loaded = TRUE
 	else
 		to_chat(parent, span_warning("Couldn't load gnoll prefs!"))
 
@@ -1066,6 +1056,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["song_artist"]		>> song_artist
 	S["song_title"]			>> song_title
 	S["nsfwflavortext"]	>> nsfwflavortext
+	S["automatic_egg_laying_default"] >> automatic_egg_laying_default
+	automatic_egg_laying_default = sanitize_integer(automatic_egg_laying_default, FALSE, TRUE, initial(automatic_egg_laying_default))
 	S["nsfw_ooc_extra_img"]		>> nsfw_ooc_extra_img
 	S["nsfw_ooc_extra_img_link"]	>> nsfw_ooc_extra_img_link
 	if(!valid_headshot_link(null, nsfw_ooc_extra_img_link, FALSE, list("jpg", "jpeg", "png", "gif", "mp4")))
@@ -1124,12 +1116,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	age				= sanitize_inlist(age, pref_species.possible_ages)
 	eye_color		= sanitize_hexcolor(eye_color, 3, 0)
-	family 			= family
 	gender_choice 	= gender_choice
-	setspouse 		= setspouse
-	xenophobe_pref 	= xenophobe_pref
-	restricted_species_pref = restricted_species_pref
-	extra_language  = extra_language
+	random_match 	= SANITIZE_LIST(random_match)
+	if(isnull(species_blacklist))
+		species_blacklist = TRUE
+	species_filter 	= SANITIZE_LIST(species_filter)
+	extra_language  = string_to_typepath(extra_language) || "None"
 	selected_title  = selected_title
 	voice_color		= voice_color
 	voice_pitch		= voice_pitch
@@ -1208,6 +1200,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	validate_customizer_entries()
 	if(legacy_wing_accessory)
 		migrate_legacy_wing_fluff(legacy_wing_accessory)
+	finish_gallery_load(gnoll_gallery_loaded)
 
 	return TRUE
 
@@ -1230,6 +1223,21 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	fluff.accessory_type = fluff_sprite
 	fluff.accessory_colors = wings.wings_color
 	fluff.disabled = FALSE
+
+/// Persist the preset without writing unsaved character customization.
+/datum/preferences/proc/save_bounty_presets(list/presets, slot)
+	if(!path || !fexists(path) || slot != default_slot || slot < 1 || slot > max_save_slots)
+		return FALSE
+	var/savefile/S = new /savefile(path)
+	if(!S)
+		return FALSE
+	S.cd = "/character[slot]"
+	var/version
+	S["version"] >> version
+	if(!isnum(version) || version < SAVEFILE_VERSION_MIN)
+		return FALSE
+	WRITE_FILE(S["bounty_presets"], presets)
+	return TRUE
 
 /datum/preferences/proc/save_character()
 	if(!path)
@@ -1271,11 +1279,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["randomise"]			, randomise)
 	WRITE_FILE(S["species"]				, pref_species?.name)
 	WRITE_FILE(S["charflaw"]				, preferences_typepath_or_null(charflaw))
-	WRITE_FILE(S["family"], family)
+	WRITE_FILE(S["bounty_presets"], bounty_presets)
 	WRITE_FILE(S["gender_choice"], gender_choice)
-	WRITE_FILE(S["setspouse"], setspouse)
-	WRITE_FILE(S["xenophobe_pref"], xenophobe_pref)
-	WRITE_FILE(S["restricted_species_pref"], restricted_species_pref)
+	WRITE_FILE(S["random_match"], random_match)
+	WRITE_FILE(S["random_match_on"], random_match_on)
+	WRITE_FILE(S["take_house_name"], take_house_name)
+	WRITE_FILE(S["species_filter"], species_filter)
+	WRITE_FILE(S["species_blacklist"], species_blacklist)
 	// Save new vice system
 	WRITE_FILE(S["vice1"], preferences_typepath_or_null(vice1))
 	WRITE_FILE(S["vice2"], preferences_typepath_or_null(vice2))
@@ -1285,11 +1295,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["vice6"], preferences_typepath_or_null(vice6))
 	WRITE_FILE(S["redolent_type"], redolent_type)
 	WRITE_FILE(S["redolent_scent"], redolent_scent)
+	WRITE_FILE(S["redolent_scent_text_version"], 1)
 	WRITE_FILE(S["hypnotic_gaze_text"], hypnotic_gaze_text)
 	WRITE_FILE(S["hypnotic_gaze_style"], hypnotic_gaze_style)
 	WRITE_FILE(S["hypnotic_gaze_text_version"], 1)
 	WRITE_FILE(S["hypnotic_presence_text"], hypnotic_presence_text)
 	WRITE_FILE(S["hypnotic_presence_style"], hypnotic_presence_style)
+	WRITE_FILE(S["milk_production_size"], milk_production_size)
 	WRITE_FILE(S["feature_mcolor"]		, features["mcolor"])
 	WRITE_FILE(S["feature_mcolor2"]		, features["mcolor2"])
 	WRITE_FILE(S["feature_mcolor3"]		, features["mcolor3"])
@@ -1388,71 +1400,40 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["nsfw_ooc_extra_img"] , nsfw_ooc_extra_img)
 	WRITE_FILE(S["nsfw_ooc_extra_img_link"] , nsfw_ooc_extra_img_link)
 	WRITE_FILE(S["erpprefs"] , html_decode(erpprefs))
+	WRITE_FILE(S["automatic_egg_laying_default"], automatic_egg_laying_default)
 	WRITE_FILE(S["img_gallery"] , img_gallery)
 	WRITE_FILE(S["nsfw_img_gallery"] , nsfw_img_gallery)
-	WRITE_FILE(S["loadout"] , preferences_typepath_or_null(loadout))
-	WRITE_FILE(S["loadout2"] , preferences_typepath_or_null(loadout2))
-	WRITE_FILE(S["loadout3"] , preferences_typepath_or_null(loadout3))
-	WRITE_FILE(S["loadout4"] , preferences_typepath_or_null(loadout4))
-	WRITE_FILE(S["loadout5"] , preferences_typepath_or_null(loadout5))
-	WRITE_FILE(S["loadout6"] , preferences_typepath_or_null(loadout6))
-	WRITE_FILE(S["loadout7"] , preferences_typepath_or_null(loadout7))
-	WRITE_FILE(S["loadout8"] , preferences_typepath_or_null(loadout8))
-	WRITE_FILE(S["loadout9"] , preferences_typepath_or_null(loadout9))
-	WRITE_FILE(S["loadout10"] , preferences_typepath_or_null(loadout10))
-
+	_save_loadout_slots(S)
 	_save_loadout_presets(S)
-
-
-	WRITE_FILE(S["loadout_1_hex"], loadout_1_hex)
-	WRITE_FILE(S["loadout_2_hex"], loadout_2_hex)
-	WRITE_FILE(S["loadout_3_hex"], loadout_3_hex)
-	WRITE_FILE(S["loadout_4_hex"], loadout_4_hex)
-	WRITE_FILE(S["loadout_5_hex"], loadout_5_hex)
-	WRITE_FILE(S["loadout_6_hex"], loadout_6_hex)
-	WRITE_FILE(S["loadout_7_hex"], loadout_7_hex)
-	WRITE_FILE(S["loadout_8_hex"], loadout_8_hex)
-	WRITE_FILE(S["loadout_9_hex"], loadout_9_hex)
-	WRITE_FILE(S["loadout_10_hex"], loadout_10_hex)
-	WRITE_FILE(S["loadout_markdown_fields"], normalize_loadout_markdown_fields(loadout_markdown_fields))
-	// Save custom names
-	WRITE_FILE(S["loadout_1_name"], loadout_1_name)
-	WRITE_FILE(S["loadout_2_name"], loadout_2_name)
-	WRITE_FILE(S["loadout_3_name"], loadout_3_name)
-	WRITE_FILE(S["loadout_4_name"], loadout_4_name)
-	WRITE_FILE(S["loadout_5_name"], loadout_5_name)
-	WRITE_FILE(S["loadout_6_name"], loadout_6_name)
-	WRITE_FILE(S["loadout_7_name"], loadout_7_name)
-	WRITE_FILE(S["loadout_8_name"], loadout_8_name)
-	WRITE_FILE(S["loadout_9_name"], loadout_9_name)
-	WRITE_FILE(S["loadout_10_name"], loadout_10_name)
-	// Save custom descriptions
-	WRITE_FILE(S["loadout_1_desc"], loadout_1_desc)
-	WRITE_FILE(S["loadout_2_desc"], loadout_2_desc)
-	WRITE_FILE(S["loadout_3_desc"], loadout_3_desc)
-	WRITE_FILE(S["loadout_4_desc"], loadout_4_desc)
-	WRITE_FILE(S["loadout_5_desc"], loadout_5_desc)
-	WRITE_FILE(S["loadout_6_desc"], loadout_6_desc)
-	WRITE_FILE(S["loadout_7_desc"], loadout_7_desc)
-	WRITE_FILE(S["loadout_8_desc"], loadout_8_desc)
-	WRITE_FILE(S["loadout_9_desc"], loadout_9_desc)
-	WRITE_FILE(S["loadout_10_desc"], loadout_10_desc)
 
 	// External pref datums have their save/load moved to local procs, to avoid constant reference access
 
+	var/external_prefs_saved = TRUE
+	saved_character_gallery = character_gallery_state()
 	if(istype(familiar_prefs))
 		if(!familiar_prefs.save_familiar_prefs(S))
+			external_prefs_saved = FALSE
 			to_chat(parent, span_warning("Couldn't save familiar prefs!"))
 	else
+		external_prefs_saved = FALSE
 		to_chat(parent, span_warning("Couldn't save familiar prefs!"))
 
 	if(istype(gnoll_prefs))
 		if(!gnoll_prefs.save_gnoll_prefs(S))
+			external_prefs_saved = FALSE
 			to_chat(parent, span_warning("Couldn't save gnoll prefs!"))
+		else
+			saved_gnoll_gallery = gnoll_gallery_state()
 	else
+		external_prefs_saved = FALSE
 		to_chat(parent, span_warning("Couldn't save gnoll prefs!"))
 
-	return TRUE
+	// save_gallery_images() runs sync_gallery_alternates(), which can drop stale sources, so gallery_fingerprints taken
+	// before this save no longer match the values. Dropping them here stops the window showing unsaved changes right
+	// after a save, even though saved_character_gallery and saved_gnoll_gallery were just set
+	gallery_changed()
+	log_headshot_framing("saved")
+	return external_prefs_saved
 
 
 #undef SAVEFILE_VERSION_MAX

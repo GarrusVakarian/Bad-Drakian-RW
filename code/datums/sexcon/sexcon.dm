@@ -39,6 +39,10 @@
 	/// Identity and progress deadline of the current action loop.
 	var/panel_action_session = 0
 	var/panel_action_deadline = 0
+	var/obj/item/grabbing/panel_tackle_pin
+	var/panel_tackle_pin_id
+	var/mob/living/carbon/human/panel_pinned_target
+	var/next_pinned_action
 	/// Invalidates oxygen-healing callbacks when a make-out action stops or restarts.
 	var/kissing_oxygen_session = 0
 	/// Recipient-side cooldown shared by every initiator; base recovery cannot stack.
@@ -100,8 +104,6 @@
 	var/knotted_part_partner = SEX_PART_NULL // which orifice was knotted on partner (bitflag)
 	var/knotted_forced_by_bottom = FALSE
 	var/tugging_knot = FALSE
-	var/tugging_knot_check = 0
-	var/tugging_knot_blocked = FALSE
 	var/knot_movement_restoring = FALSE /// Suppresses movement callbacks while restoring a blocked large attachment
 	var/mob/living/carbon/knotted_owner = null // whom has the knot
 	var/mob/living/carbon/knotted_recipient = null // whom took the knot
@@ -126,6 +128,8 @@
 	charge = get_max_charge()
 
 /datum/sex_controller/Destroy()
+	next_panel_switch = null
+	panel_switch_target = null
 	clear_panel_triumph_action()
 	for(var/datum/sex_controller/action_controller in panel_triumph_actions?.Copy())
 		action_controller.clear_panel_triumph_action()
@@ -243,7 +247,7 @@
 		target_y = oldy-1
 		animate(target, pixel_y = target_y, time = time)
 		animate(pixel_y = oldy, time = time)
-		playsound(table_or_pillory, pick(list('sound/misc/mat/table (1).ogg','sound/misc/mat/table (2).ogg','sound/misc/mat/table (3).ogg','sound/misc/mat/table (4).ogg')), 30, TRUE, ignore_walls = FALSE)
+		playsound_erp(table_or_pillory, pick(list('sound/misc/mat/table (1).ogg','sound/misc/mat/table (2).ogg','sound/misc/mat/table (3).ogg','sound/misc/mat/table (4).ogg')), 30, TRUE, extrarange = 0, travel = SOUND_TRAVEL_LEAKING)
 	else if(grassy_knoll)
 		if(!istype(grassy_knoll) || QDELETED(grassy_knoll))
 			grassy_knoll = null
@@ -251,7 +255,7 @@
 		SEND_SIGNAL(grassy_knoll, COMSIG_MOVABLE_CROSSED, user)
 
 	if((collar_bell_user || collar_bell_target) && (force > SEX_FORCE_MID))
-		playsound(collar_bell_target && target ? target : user, collar_sounds, 50, TRUE, ignore_walls = FALSE)
+		playsound_erp(collar_bell_target && target ? target : user, collar_sounds, 50, TRUE, extrarange = 0)
 
 /datum/sex_controller/proc/is_spent()
 	if(charge < CHARGE_FOR_CLIMAX)
@@ -465,7 +469,7 @@
 	user.visible_message(span_boldwarning(resist_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
 	to_chat(user, span_notice("PSYDON, grant me silence and endurance; I will not yield."))
 	set_arousal(60)
-	user.emote("groan", forced = TRUE)
+	user.emote_erp("groan")
 	return TRUE
 
 /datum/sex_controller/proc/cum_onto(mob/living/carbon/human/splashed_user = null, cum_on_face = TRUE)
@@ -474,7 +478,7 @@
 	var/mob/living/carbon/human/effective_target = splashed_user || target
 	log_combat(user, effective_target, "Came onto the target")
 	if(effective_target)
-		playsound(effective_target, 'sound/misc/mat/endout.ogg', 50, TRUE, ignore_walls = FALSE)
+		playsound_erp(effective_target, 'sound/misc/mat/endout.ogg', 50, TRUE, extrarange = 0)
 	add_cum_floor(get_turf(effective_target || user), do_big_puddle = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE)
 	if(splashed_user)
 		if(cum_on_face)
@@ -515,9 +519,9 @@
 	log_combat(user, effective_target, "Came inside the target")
 	deadite_sex_infect_attempt(user, effective_target)
 	if(oral)
-		playsound(user, pick(list('sound/misc/mat/mouthend (1).ogg','sound/misc/mat/mouthend (2).ogg')), 100, FALSE, ignore_walls = FALSE)
+		playsound_erp(user, pick(list('sound/misc/mat/mouthend (1).ogg','sound/misc/mat/mouthend (2).ogg')), 100, FALSE, extrarange = 0)
 	else
-		playsound(user, 'sound/misc/mat/endin.ogg', 100, TRUE, ignore_walls = FALSE)
+		playsound_erp(user, 'sound/misc/mat/endin.ogg', 100, TRUE, extrarange = 0)
 	if(!skip_knot_try && consume_charge && (knot_btm || (user != effective_target && !isnull(effective_target) && istype(effective_target))))
 		knot_try(knot_action = knot_action, knot_swap_roles = knot_swap_roles, knot_btm = knot_btm)
 	var/datum/sex_controller/receiver_sexcon = splashed_user?.sexcon
@@ -589,7 +593,9 @@
 
 /// Announce the incoming flavor directly so every successful intake has feedback.
 /datum/sex_controller/proc/add_oral_intake_reagent(mob/living/carbon/human/consumer, reagent_type, amount, repeat_intake = FALSE, extra_volume = null)
-	if(!ishuman(consumer) || QDELETED(consumer) || !consumer.reagents || !ispath(reagent_type, /datum/reagent/erpjuice))
+	if(!ishuman(consumer) || QDELETED(consumer) || !consumer.reagents)
+		return FALSE
+	if(!ispath(reagent_type, /datum/reagent/erpjuice) && !find_key_by_value(GLOB.tailmaw_fluid_options, reagent_type))
 		return FALSE
 	if(!isnum(amount) || amount <= 0)
 		return FALSE
@@ -618,7 +624,7 @@
 	var/obj/item/organ/testicles/testes = user.getorganslot(ORGAN_SLOT_TESTICLES)
 	if(!istype(testes) || !isnum(testes.ball_size))
 		return null
-	return HAS_TRAIT(user, TRAIT_HIGH_PRODUCTION) ? MAX_TESTICLES_SIZE : testes.ball_size
+	return HAS_TRAIT(user, TRAIT_HIGH_SEED_PRODUCTION) ? MAX_TESTICLES_SIZE : testes.ball_size
 
 /// Size-based bonus shared with container collection; oral repeats grant half the amount.
 /datum/sex_controller/proc/get_oral_intake_extra_volume(repeat_intake = FALSE)
@@ -847,7 +853,7 @@
 	if(C && istype(C))
 		log_combat(user, user, "Ejaculated into a container")
 		user.visible_message(span_love("[user] spills into [C]!"))
-		playsound(user, 'sound/misc/mat/endout.ogg', 50, TRUE, ignore_walls = FALSE)
+		playsound_erp(user, 'sound/misc/mat/endout.ogg', 50, TRUE, extrarange = 0)
 		if(user.getorganslot(ORGAN_SLOT_PENIS))
 			C.reagents.add_reagent(/datum/reagent/erpjuice/cum, get_semen_volume() + floor(get_oral_intake_extra_volume()))
 		else
@@ -882,15 +888,18 @@
 /datum/sex_controller/proc/get_load_bursts()
 	switch(get_semen_volume())
 		if(3, 4)
-			return 2
+			. = 2
 		if(5, 6)
-			return 3
+			. = 3
 		if(7, 8)
-			return 4
+			. = 4
 		if(9 to INFINITY)
-			return 5
+			. = 5
 		else
-			return 1
+			. = 1
+	var/obj/item/organ/penis/pintle = user.getorganslot(ORGAN_SLOT_PENIS)
+	if(pintle?.is_massive())
+		. += MASSIVE_PENIS_EXTRA_LOAD_BURSTS
 
 /datum/sex_controller/proc/get_max_loads()
 	if(!ishuman(user) || QDELETED(user))
@@ -1014,7 +1023,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(user.has_flaw(/datum/charflaw/addiction/baothamarked))
 			user.sate_addiction(/datum/charflaw/addiction/baothamarked)
 	user.add_stress(/datum/stressevent/cumok)
-	user.emote("sexmoanhvy", forced = TRUE)
+	user.emote_erp("sexmoanhvy")
 	user.playsound_local(user, 'sound/misc/mat/end.ogg', 100)
 	try_xylix_confetti_climax()
 	last_ejaculation_time = world.time
@@ -1027,13 +1036,13 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return
 	if(user.get_skill_level(/datum/skill/magic/holy) < SKILL_LEVEL_NOVICE)
 		return
-	var/trigger_chance = user.has_status_effect(/datum/status_effect/debuff/emberwine) ? 2 : 1
+	var/trigger_chance = user.has_status_effect(/datum/status_effect/debuff/emberwine) ? 10 : 5
 	if(!prob(trigger_chance))
 		return
 	var/turf/center = get_turf(user)
 	if(!center)
 		return
-	playsound(user, 'sound/misc/xylixconfetti.ogg', 50, TRUE, ignore_walls = FALSE)
+	playsound_erp(user, 'sound/misc/xylixconfetti.ogg', 50, TRUE, extrarange = 0)
 	if(user.has_status_effect(/datum/status_effect/debuff/emberwine))
 		for(var/turf/T in RANGE_TURFS(1, center))
 			new /obj/effect/decal/cleanable/confetti/xylix(T)
@@ -1112,14 +1121,16 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	set_charge(charge + amount)
 
 /datum/sex_controller/proc/handle_charge(dt)
-	if(user.has_flaw(/datum/charflaw/addiction/lovefiend))
-		dt *= 2
-	adjust_charge(dt * CHARGE_RECHARGE_RATE)
+	var/has_lovefiend = user.has_flaw(/datum/charflaw/addiction/lovefiend)
+	var/recharge_multiplier = has_lovefiend ? 2 : 1
+	if(HAS_TRAIT(user, TRAIT_QUICK_SEED_RECOVERY))
+		recharge_multiplier = 4
+	adjust_charge(dt * CHARGE_RECHARGE_RATE * recharge_multiplier)
 	if(is_spent())
 		if(arousal > 60)
 			to_chat(user, span_warning("I'm too spent!"))
 			adjust_arousal(-20)
-		adjust_arousal(-dt * SPENT_AROUSAL_RATE)
+		adjust_arousal(-dt * SPENT_AROUSAL_RATE * (has_lovefiend ? 2 : 1))
 
 /datum/sex_controller/proc/set_arousal(amount)
 	if(amount > arousal)
@@ -1267,6 +1278,11 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || (user.STASTR > 12))
 		if(istype(user.rmb_intent, /datum/rmb_intent/strong))
 			pain_amt *= 2
+	var/obj/item/organ/penis/pintle = involved_penis || get_penetrating_pintle(action_target)
+	if(pintle?.is_massive())
+		pain_amt *= MASSIVE_PENIS_PAIN_MULTIPLIER
+		if(get_driving_force(action_target) >= SEX_FORCE_HIGH)
+			pain_amt *= MASSIVE_PENIS_PAIN_MULTIPLIER
 	var/list/modular_adjustments = modular_adjust_action_for_target_chastity(action_target, arousal_amt, pain_amt)
 	if(islist(modular_adjustments) && modular_adjustments.len >= 2)
 		arousal_amt = modular_adjustments[1]
@@ -1281,6 +1297,36 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	modular_emit_received_sex_action_signal(action_target, arousal_amt, pain_amt, giving)
 	if(modular_should_play_chastitycourse_noise(action_target))
 		chastitycourse_noise(action_target)
+
+/// Our current sex action if it targets partner, otherwise null.
+/datum/sex_controller/proc/get_action_towards(mob/living/carbon/human/partner)
+	if(!current_action || target != partner)
+		return null
+	return SEX_ACTION(current_action)
+
+/// Returns our pintle if it is penetrating partner, in our action or in theirs. Otherwise null.
+/datum/sex_controller/proc/get_penetrating_pintle(mob/living/carbon/human/partner)
+	if(!partner || partner == user)
+		return null
+	var/obj/item/organ/penis/pintle = user.getorganslot(ORGAN_SLOT_PENIS)
+	if(!pintle)
+		return null
+	var/datum/sex_action/own_act = get_action_towards(partner)
+	if(own_act?.is_cock_penetration())
+		return pintle
+	var/datum/sex_action/their_act = partner.sexcon?.get_action_towards(user)
+	if(their_act?.is_cock_penetration(cock_on_target = TRUE))
+		return pintle
+	return null
+
+/// The force setting of whoever drives the act with partner: ours if we have an action on them, else theirs if they have one on us.
+/datum/sex_controller/proc/get_driving_force(mob/living/carbon/human/partner)
+	if(get_action_towards(partner))
+		return force
+	var/datum/sex_controller/partner_sexcon = partner?.sexcon
+	if(partner_sexcon?.get_action_towards(user))
+		return partner_sexcon.force
+	return force
 
 /datum/sex_controller/proc/receive_sex_action(arousal_amt, pain_amt, giving, applied_force, applied_speed, apply_sensitivity = TRUE)
 	arousal_amt *= get_force_pleasure_multiplier(applied_force, giving)
@@ -1348,7 +1394,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 				chosen_emote = "painmoan"
 
 	last_moan = world.time
-	user.emote(chosen_emote, forced = TRUE)
+	user.emote_erp(chosen_emote)
 
 /datum/sex_controller/proc/is_masochist_in_spiked_chastity()
 	var/modular_result = modular_is_masochist_in_spiked_chastity()
@@ -1696,7 +1742,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		dat += "<center>Doing unto yourself</center>"
 	else
 		dat += "<center>Doing unto [target]'s</center>"
-	if(current_action && !desire_stop)
+	if((current_action && !desire_stop) || next_panel_switch)
 		dat += "<center><a href='?src=[REF(src)];task=stop'>Stop</a></center>"
 	else
 		dat += "<br>"
@@ -1721,7 +1767,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		var/link = ""
 		if(!can_perform_action(action_type, user_is_incapacitated))
 			link = "linkOff"
-		if(current_action == action_type)
+		if((next_panel_switch ? next_panel_switch["type"] : current_action) == action_type)
 			link = "linkOn"
 		dat += "<center><a class='[link]' href='?src=[REF(src)];task=action;action_type=[action_type]'>[action.get_display_name(user, target)]</a></center>"
 		dat += "</td>"
@@ -1745,7 +1791,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			var/datum/sex_action/action = SEX_ACTION(action_path)
 			if(!action)
 				return
-			try_start_action(action_path)
+			select_panel_action(action_path)
 		if("stop")
 			try_stop_current_action()
 		if("speed_up")
@@ -1806,15 +1852,32 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	show_ui()
 
 /datum/sex_controller/proc/try_stop_current_action()
+	next_panel_switch = null
 	clear_panel_triumph_action()
+	next_pinned_action = null
 	if(!current_action)
 		return
 	desire_stop = TRUE
-	user.doing = FALSE
+
+/datum/sex_controller/proc/find_panel_tackle_pin()
+	if(QDELETED(user) || QDELETED(target) || user == target)
+		return null
+	for(var/obj/item/grabbing/pin in user.held_items)
+		if(pin.is_active_chest_pin(user, target))
+			return pin
+	return null
+
+/datum/sex_controller/proc/panel_action_still_active(session)
+	if(QDELETED(src) || QDELETED(user) || QDELETED(target) || user.sexcon != src || session != panel_action_session || !current_action || desire_stop)
+		return FALSE
+	if(!panel_tackle_pin)
+		return TRUE
+	return !QDELETED(panel_tackle_pin) && target == panel_pinned_target && panel_tackle_pin.tackle_pin_id == panel_tackle_pin_id && panel_tackle_pin.can_use_panel_while_pinned(user, target)
 
 /// Recover abandoned loops even when no completion is currently pending.
 /datum/sex_controller/proc/expire_panel_action()
 	if(current_action && world.time >= panel_action_deadline)
+		next_panel_switch = null
 		stop_current_action()
 
 /datum/sex_controller/proc/stop_current_action(session = null)
@@ -1824,12 +1887,18 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(!current_action)
 		return
 	var/datum/sex_action/action = SEX_ACTION(current_action)
+	var/obj/item/grabbing/finished_pin = panel_tackle_pin
+	var/finished_pin_id = panel_tackle_pin_id
+	var/mob/living/carbon/human/finish_target = finished_pin ? panel_pinned_target : target
+	var/followup_action = next_pinned_action
 	panel_action_session++
 	panel_action_deadline = 0
+	panel_tackle_pin = null
+	panel_tackle_pin_id = null
+	panel_pinned_target = null
+	next_pinned_action = null
 	suppress_action_messages = FALSE
 	desire_stop = FALSE
-	if(ishuman(user) && !QDELETED(user))
-		user.doing = FALSE
 	orison_indulgence_notice_shown = FALSE
 	current_action = null
 	bed = null
@@ -1840,26 +1909,44 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	collar_bell_target = FALSE
 	popwarning = FALSE
 	using_zones = list()
+	if(!finished_pin && panel_switch_target)
+		finish_target = panel_switch_target
+	panel_switch_target = null
 	// Clear state first: a failed finish callback must not strand this session.
-	if(istype(action) && ishuman(user) && !QDELETED(user) && user.sexcon == src && !knotted_status && ishuman(target) && !QDELETED(target))
-		action.on_finish(user, target)
+	if(istype(action) && ishuman(user) && !QDELETED(user) && user.sexcon == src && !knotted_status && ishuman(finish_target) && !QDELETED(finish_target))
+		action.on_finish(user, finish_target)
+	if(followup_action && !current_action && !QDELETED(finished_pin) && target == finish_target && finished_pin.tackle_pin_id == finished_pin_id && finished_pin.can_use_panel_while_pinned(user, target))
+		try_start_action(followup_action)
 
 /datum/sex_controller/proc/try_start_action(action_type)
 	if(action_type == current_action)
 		try_stop_current_action()
 		return
 	if(current_action != null)
+		var/can_switch = panel_tackle_pin && (!desire_stop || next_pinned_action)
 		try_stop_current_action()
+		if(can_switch && action_type)
+			next_pinned_action = action_type
 		return
 	if(!action_type)
 		return
 	if(!can_perform_action(action_type, user.incapacitated()))
+		return
+	var/obj/item/grabbing/pin = find_panel_tackle_pin()
+	if(user.doing && !pin)
+		return
+	if(pin && !pin.can_use_panel_while_pinned(user, target))
+		return
+	if(try_massive_insertion_fail(SEX_ACTION(action_type)))
 		return
 	knot_check_remove(action_type)
 	// Set vars
 	desire_stop = FALSE
 	orison_indulgence_notice_shown = FALSE
 	current_action = action_type
+	panel_tackle_pin = pin
+	panel_tackle_pin_id = pin?.tackle_pin_id
+	panel_pinned_target = pin ? target : null
 	bed = null
 	target_on_bed = FALSE
 	table_or_pillory = null
@@ -1871,13 +1958,20 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		panel_triumph_target = target
 		LAZYOR(target.sexcon.panel_triumph_actions, src)
 	log_combat(user, target, "Started sex action: [action.name]")
+	panel_switch_target = panel_tackle_pin ? null : target
 	panel_action_deadline = world.time + SEX_ACTION_PROGRESS_GRACE
 	INVOKE_ASYNC(src, PROC_REF(sex_action_loop), ++panel_action_session)
 
 /datum/sex_controller/proc/sex_action_loop(session)
 	if(session != panel_action_session)
 		return
+	if(!panel_action_still_active(session))
+		stop_current_action(session)
+		return
 	// Do action loop
+	if(!panel_tackle_pin && !panel_switch_still_active(session))
+		finish_panel_switch(session)
+		return
 	var/performed_action_type = current_action
 	var/datum/sex_action/action = SEX_ACTION(current_action)
 	var/base_speed = -1
@@ -1886,29 +1980,43 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	var/subtle_message_tick_counter = 0
 	var/was_subtle_mode = do_subtle_action // By default, we set it to the same value as the panel toggle
 	var/virgin_reaction_checked = FALSE
+	var/energy_drain_start_pending = !action.solo
 	show_progress = 1
 	suppress_moan = FALSE
+	var/datum/callback/action_checks = CALLBACK(src, PROC_REF(panel_action_still_active), session)
+	var/datum/callback/pinned_action_checks = panel_tackle_pin ? action_checks : null
 	action.on_start(user, target)
+	if(!panel_tackle_pin)
+		action_checks = CALLBACK(src, PROC_REF(panel_switch_still_active), session)
+		pinned_action_checks = action_checks
 	find_occupying_furniture()
 	find_occupying_grass()
-	while(session == panel_action_session)
+	while(panel_action_still_active(session))
 		if(!target?.client?.prefs?.sexable) // no prefs/sexability means we should safely stop the loop
 			break
-		var/stamina_cost = action.stamina_cost * get_stamina_cost_multiplier()
 		var/athletics_xp = 0
-		// Supply normal Athletics XP when the shared stamina system won't award it.
-		if(stamina_cost > 0 && user.mind && !HAS_TRAIT(user, TRAIT_INFINITE_STAMINA) && !HAS_TRAIT(user, TRAIT_INFINITE_ENERGY))
-			if(!(user.m_intent == MOVE_INTENT_RUN && (user.mobility_flags & MOBILITY_STAND) && isnull(user.buckled)))
-				athletics_xp = user.STAINT * 0.02
-		// Bad Drakian adjustment: halve panel stamina costs.
-		if(!user.stamina_add(stamina_cost * 0.5, show_xp_popup = FALSE))
-			break
+		// Tackle upkeep already manages stamina and recovery for this pin.
+		if(!panel_tackle_pin)
+			var/stamina_cost = action.stamina_cost * get_stamina_cost_multiplier()
+			// Supply normal Athletics XP when the shared stamina system won't award it.
+			if(stamina_cost > 0 && user.mind && !HAS_TRAIT(user, TRAIT_INFINITE_STAMINA) && !HAS_TRAIT(user, TRAIT_INFINITE_ENERGY))
+				if(!(user.m_intent == MOVE_INTENT_RUN && (user.mobility_flags & MOBILITY_STAND) && isnull(user.buckled)))
+					athletics_xp = user.STAINT * 0.02
+			// Bad Drakian adjustment: halve panel stamina costs.
+			if(!user.stamina_add(stamina_cost * 0.5, show_xp_popup = FALSE))
+				break
+		if(energy_drain_start_pending)
+			energy_drain_start_pending = FALSE
+			notify_energy_drain_start(target)
 		var/action_delay = action.do_time / get_speed_multiplier()
 		panel_action_deadline = world.time + action_delay * user.do_after_coefficent() + SEX_ACTION_PROGRESS_GRACE
-		if(!do_after(user, action_delay, target = target, progress = show_progress))
+		var/mob/living/carbon/human/cycle_target = target
+		if(!do_after(user, action_delay, target = cycle_target, progress = show_progress, extra_checks = action_checks, use_action_lock = !panel_tackle_pin))
 			break
 		if(session != panel_action_session)
 			return
+		if(!panel_action_still_active(session))
+			break
 		if(current_action == null || performed_action_type != current_action)
 			break
 		if(!can_perform_action(current_action, user.incapacitated()))
@@ -1953,18 +2061,82 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 				target.react_to_virgin_affection(user)
 		// Existing delivery routines can sleep for up to ten one-second bursts.
 		panel_action_deadline = world.time + SEX_ACTION_PROGRESS_GRACE
-		action.on_perform(user, target)
+		action.on_perform(user, target, pinned_action_checks)
 		if(session != panel_action_session)
 			return
+		if(!panel_action_still_active(session))
+			break
 		refresh_completed_panel_effects(action)
+		if(!panel_tackle_pin && !action_checks.Invoke())
+			break
+		massive_pintle_receiver_line(action)
 		do_visual_effects(target, action)
 		suppress_action_messages = FALSE
+
+		if(!action.solo && cycle_target == target)
+			apply_completed_cycle_drain(cycle_target)
+
 		// It could want to finish afterwards the performed action
 		if(action.is_finished(user, target))
 			break
 		if(!action.continous)
 			break
-	stop_current_action(session)
+	finish_panel_switch(session)
+
+/datum/sex_controller/proc/can_drain_partner(mob/living/carbon/human/partner)
+	if(QDELETED(user) || QDELETED(partner) || user == partner)
+		return FALSE
+	return user.client?.prefs?.stat_drainable && partner.client?.prefs?.stat_drainable
+
+/datum/sex_controller/proc/notify_energy_drain_start(mob/living/carbon/human/partner)
+	if(!can_drain_partner(partner))
+		return
+	var/net_gain = get_net_cycle_energy_drain(partner)
+	if(!net_gain)
+		return
+	var/mob/living/carbon/human/drainer = net_gain > 0 ? user : partner
+	var/mob/living/carbon/human/drained = net_gain > 0 ? partner : user
+	to_chat(drained, span_love("I feel my body getting tired..."))
+	to_chat(drainer, span_love("My draining ability weakens them and restores my energy."))
+
+/datum/sex_controller/proc/apply_completed_cycle_drain(mob/living/carbon/human/partner)
+	if(!can_drain_partner(partner))
+		return
+	if(user.cmode && HAS_TRAIT(user, TRAIT_EVIL_DRAINER) && !HAS_TRAIT_FROM(user, TRAIT_EROTIC_ENERGY_DRAINER, GNOLL_DRAIN_TRAIT))
+		partner.advance_panel_stat_drain(user, partner.client.prefs.stat_drain_max_loss)
+	if(partner.cmode && HAS_TRAIT(partner, TRAIT_EVIL_DRAINER) && !HAS_TRAIT_FROM(partner, TRAIT_EROTIC_ENERGY_DRAINER, GNOLL_DRAIN_TRAIT))
+		user.advance_panel_stat_drain(partner, user.client.prefs.stat_drain_max_loss)
+
+	var/net_gain = get_net_cycle_energy_drain(partner)
+	if(net_gain > 0)
+		transfer_cycle_energy(partner, user, net_gain)
+	else if(net_gain < 0)
+		transfer_cycle_energy(user, partner, -net_gain)
+
+/datum/sex_controller/proc/get_net_cycle_energy_drain(mob/living/carbon/human/partner)
+	// Measure both offers before transferring either so the cycle initiator doesn't affect the result.
+	return get_cycle_energy_amount(partner, user) - get_cycle_energy_amount(user, partner)
+
+/datum/sex_controller/proc/get_cycle_energy_amount(mob/living/carbon/human/donor, mob/living/carbon/human/recipient)
+	if(!recipient.cmode || !HAS_TRAIT(recipient, TRAIT_EROTIC_ENERGY_DRAINER))
+		return 0
+	// The Gnoll's active species grant takes precedence over a personal quirk from a prior form.
+	if(HAS_TRAIT(recipient, TRAIT_EVIL_DRAINER) && !HAS_TRAIT_FROM(recipient, TRAIT_EROTIC_ENERGY_DRAINER, GNOLL_DRAIN_TRAIT))
+		return 0
+	if(HAS_TRAIT(donor, TRAIT_INFINITE_ENERGY) || HAS_TRAIT(donor, TRAIT_INFINITE_STAMINA) || HAS_TRAIT(recipient, TRAIT_INFINITE_ENERGY) || HAS_TRAIT(recipient, TRAIT_INFINITE_STAMINA))
+		return 0
+	// A change in max energy can temporarily leave the pool above its new maximum.
+	// Let the normal energy code settle it before measuring a transfer.
+	if(donor.energy > donor.max_energy)
+		return 0
+	return max(0, min(donor.max_energy * 0.01, donor.energy, recipient.max_energy - recipient.energy))
+
+/datum/sex_controller/proc/transfer_cycle_energy(mob/living/carbon/human/donor, mob/living/carbon/human/recipient, amount)
+	var/energy_before = donor.energy
+	donor.energy_add(-amount, award_athletics_xp = FALSE)
+	var/energy_lost = energy_before - donor.energy
+	if(energy_lost > 0)
+		recipient.energy_add(energy_lost, award_athletics_xp = FALSE)
 
 /datum/sex_controller/proc/can_perform_action(action_type, incapacitated)
 	if(!action_type)
@@ -2060,7 +2232,13 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 /datum/sex_controller/proc/set_target(mob/living/carbon/human/new_target)
 	if(new_target != target)
+		if(panel_tackle_pin)
+			try_stop_current_action()
 		clear_panel_triumph_action()
+	if(new_target != target)
+		next_panel_switch = null
+		if(current_action && !panel_tackle_pin)
+			try_stop_current_action()
 	//remove_from_target_receiving()
 	target = new_target
 	//var/datum/sex_controller/target_con = new_target.sexcon
@@ -2230,6 +2408,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	return TRUE
 
 /datum/sex_controller/proc/refresh_completed_panel_effects(datum/sex_action/action)
+	if(!panel_tackle_pin && !panel_switch_still_active(panel_action_session))
+		return
 	if(!istype(action) || !action.knot_on_finish || QDELETED(user) || QDELETED(target))
 		return
 	// Delivery callbacks can sleep; do not sustain an effect after the pair separates.
@@ -2265,7 +2445,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			// if(!target.has_wound(/datum/wound/fracture/groin))
 			// Protect only the fracture; the other effects of this action still apply.
 			if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER) && !target.has_wound(/datum/wound/fracture/groin))
-				if(prob(10))
+				var/obj/item/organ/penis/pintle = get_penetrating_pintle(target)
+				if(prob(pintle?.is_massive() ? PELVIS_CRUSH_CHANCE_MASSIVE : PELVIS_CRUSH_CHANCE))
 					var/obj/item/bodypart/groin = target.get_bodypart(check_zone(BODY_ZONE_PRECISE_GROIN))
 					groin.add_wound(/datum/wound/fracture)
 
@@ -2382,3 +2563,54 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 /datum/sex_controller/proc/get_tailmaw_fluid()
 	var/obj/item/organ/tail/manticore/tail = get_manticore_tail(user)
 	return istype(tail) ? tail.get_fluid_reagent() : /datum/reagent/erpjuice/femcum
+
+/datum/sex_controller
+	var/list/next_panel_switch
+	var/mob/living/carbon/human/panel_switch_target
+	var/panel_switch_finishing = FALSE
+
+/datum/sex_controller/proc/panel_switch_pair_available()
+	return !QDELETED(src) && !QDELETED(user) && !QDELETED(target) && user.sexcon == src && !QDELETED(target.sexcon) && user.erp_panel_enabled() && target.erp_panel_enabled()
+
+/datum/sex_controller/proc/panel_switch_still_active(session)
+	return session == panel_action_session && current_action && !desire_stop && target == panel_switch_target && panel_switch_pair_available()
+
+/datum/sex_controller/proc/select_panel_action(action_type)
+	if(action_type == current_action)
+		try_stop_current_action()
+		return
+	if(panel_switch_finishing || !SEX_ACTION(action_type) || !panel_switch_pair_available() || !can_perform_action(action_type, user.incapacitated()))
+		return
+	if(panel_tackle_pin)
+		try_start_action(action_type)
+		return
+	if(!current_action)
+		try_start_action(action_type)
+		return
+	if(target != panel_switch_target || (desire_stop && !next_panel_switch))
+		return
+	try_stop_current_action()
+	next_panel_switch = list("type" = action_type, "user_location" = user.loc, "target_location" = target.loc)
+
+/datum/sex_controller/proc/finish_panel_switch(session)
+	if(session != panel_action_session || !current_action)
+		return
+	if(panel_tackle_pin)
+		stop_current_action(session)
+		return
+	var/mob/living/carbon/human/previous_target = panel_switch_target
+	panel_switch_finishing = TRUE
+	try
+		stop_current_action(session)
+	catch(var/exception/error)
+		panel_switch_finishing = FALSE
+		panel_switch_target = null
+		next_panel_switch = null
+		throw error
+	panel_switch_finishing = FALSE
+	panel_switch_target = null
+	var/list/followup = next_panel_switch
+	next_panel_switch = null
+	if(!followup || target != previous_target || !panel_switch_pair_available() || user.doing || user.loc != followup["user_location"] || target.loc != followup["target_location"])
+		return
+	select_panel_action(followup["type"])

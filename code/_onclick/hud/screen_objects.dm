@@ -334,8 +334,37 @@
 		if(inv_item)
 			return inv_item.Click(location, control, params)
 
+	if(slot_id == SLOT_SHOES && usr == hud?.mymob && ishuman(usr))
+		if(handle_racial_footwear_click(usr, params2list(params)))
+			return TRUE
+
 	if(usr.attack_ui(slot_id, params))
 		usr.update_inv_hands()
+	return TRUE
+
+/atom/movable/screen/inventory/proc/handle_racial_footwear_click(mob/living/carbon/human/wearer, list/modifiers)
+	var/obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/racial/scales = wearer.skin_armor
+	if(!istype(scales) || QDELETED(scales))
+		return FALSE
+
+	if(modifiers["shift"] && modifiers["left"] && !modifiers["right"] && !modifiers["ctrl"] && !modifiers["alt"])
+		scales.ShiftClick(wearer)
+		return TRUE
+
+	var/datum/component/storage/concrete/roguetown/talon_decoration/storage = wearer.get_talon_decoration_storage()
+	if(!storage)
+		return FALSE
+	if(modifiers["shift"] && modifiers["right"])
+		storage.rmb_show(wearer)
+		return TRUE
+
+	var/obj/item/decoration = wearer.get_active_held_item()
+	if(!decoration || !modifiers["left"] || modifiers["shift"] || modifiers["ctrl"] || modifiers["alt"])
+		return FALSE
+	if(storage.can_be_inserted(decoration, TRUE, wearer))
+		storage.handle_item_insertion(decoration, FALSE, wearer)
+	else
+		to_chat(wearer, span_warning("Only one amulet or pair of anklets or footwraps fits over your talon scales."))
 	return TRUE
 
 /atom/movable/screen/inventory/MouseEntered(location, control, params)
@@ -386,7 +415,15 @@
 
 	if(hud)
 		hud.overlay_curloc = src
-	update_hover_overlay(holding, user.can_equip(holding, slot_id, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+	update_hover_overlay(holding, can_preview_equip(user, holding))
+
+/atom/movable/screen/inventory/proc/can_preview_equip(mob/user, obj/item/holding)
+	if(slot_id == SLOT_SHOES && ishuman(user))
+		var/mob/living/carbon/human/wearer = user
+		var/datum/component/storage/concrete/roguetown/talon_decoration/storage = wearer.get_talon_decoration_storage()
+		if(storage)
+			return storage.can_be_inserted(holding, TRUE, wearer)
+	return user.can_equip(holding, slot_id, disable_warning = TRUE, bypass_equip_delay_self = TRUE)
 
 
 /atom/movable/screen/inventory/hand
@@ -604,7 +641,8 @@
 			lol++
 			if(lol > length(intent_slots))
 				break
-			set_rogintent_slot(intent_slots[lol], intenty.icon_state, lol, 0.02, intenty.icon)
+			var/intent_icon_state = QDELETED(intenty.masteritem) ? intenty.icon_state : intenty.masteritem.get_intent_hud_icon_state(intenty)
+			set_rogintent_slot(intent_slots[lol], intent_icon_state, lol, 0.02, intenty.icon)
 		var/mob/living/owner = hud?.mymob
 		if(owner)
 			switch_intent(owner.r_index, owner.l_index, oactive)
@@ -858,15 +896,15 @@
 /atom/movable/screen/rogmove/proc/toggle(mob/user)
 	if(isobserver(user))
 		return
-	if(user.m_intent == MOVE_INTENT_SNEAK)
-		user.toggle_rogmove_intent(MOVE_INTENT_WALK)
+	if(user.get_controlled_movement_intent() == MOVE_INTENT_SNEAK)
+		user.request_movement_intent(MOVE_INTENT_WALK)
 	else
-		user.toggle_rogmove_intent(MOVE_INTENT_SNEAK)
+		user.request_movement_intent(MOVE_INTENT_SNEAK)
 	update_icon_state()
 	user.update_sneak_invis()
 
 /atom/movable/screen/rogmove/update_icon_state()
-	if(hud?.mymob?.m_intent == MOVE_INTENT_SNEAK)
+	if(hud?.mymob?.get_controlled_movement_intent() == MOVE_INTENT_SNEAK)
 		icon_state = "sneak1"
 	else
 		icon_state = "sneak0"
@@ -880,14 +918,14 @@
 /atom/movable/screen/rogmove/sprint/toggle(mob/user)
 	if(isobserver(user))
 		return
-	if(user.m_intent == MOVE_INTENT_RUN)
-		user.toggle_rogmove_intent(MOVE_INTENT_WALK)
+	if(user.get_controlled_movement_intent() == MOVE_INTENT_RUN)
+		user.request_movement_intent(MOVE_INTENT_WALK)
 	else
-		user.toggle_rogmove_intent(MOVE_INTENT_RUN)
+		user.request_movement_intent(MOVE_INTENT_RUN)
 	update_icon_state()
 
 /atom/movable/screen/rogmove/sprint/update_icon_state()
-	if(hud?.mymob?.m_intent == MOVE_INTENT_RUN)
+	if(hud?.mymob?.get_controlled_movement_intent() == MOVE_INTENT_RUN)
 		icon_state = "sprint1"
 	else
 		icon_state = "sprint0"
@@ -970,6 +1008,9 @@
 		L.look_around()
 
 /atom/movable/screen/eye_intent/proc/set_eyelids(mob/living/user, closed, keep_awake = FALSE)
+	var/was_closed = user.eyesclosed
+	if(was_closed && !closed && (SEND_SIGNAL(user, COMSIG_LIVING_TRY_OPEN_EYES) & COMPONENT_BLOCK_OPEN_EYES))
+		return FALSE
 	if(!closed || user.stay_awake != keep_awake)
 		user.fallingas = 0
 	user.eyesclosed = closed
@@ -978,12 +1019,17 @@
 		user.become_blind("eyelids")
 	else
 		user.cure_blind("eyelids")
+	if(closed && !was_closed && !keep_awake)
+		SEND_SIGNAL(user, COMSIG_LIVING_CLOSED_EYES)
+	return TRUE
 
 /atom/movable/screen/eye_intent/proc/toggle_eyelids(mob/living/user, keep_awake = FALSE)
-	if(user.stat != CONSCIOUS || user.IsSleeping())
+	var/waking_from_torpor = user.stat != DEAD && user.eyesclosed && HAS_TRAIT(user, TRAIT_TORPOR)
+	if(!waking_from_torpor && (user.stat != CONSCIOUS || user.IsSleeping()))
 		return
-	var/closed = !user.eyesclosed || user.stay_awake != keep_awake
-	set_eyelids(user, closed, closed && keep_awake)
+	var/closed = !waking_from_torpor && (!user.eyesclosed || user.stay_awake != keep_awake)
+	if(!set_eyelids(user, closed, closed && keep_awake))
+		return
 	if(keep_awake)
 		var/message = closed ? "I close my eyes and stay awake." : "I open my eyes."
 		to_chat(user, span_notice(message))
@@ -1536,7 +1582,9 @@
 		if(H.get_bodypart(BODY_ZONE_TAUR))
 			missing_bodyparts_zones -= BODY_ZONE_L_LEG
 			missing_bodyparts_zones -= BODY_ZONE_R_LEG
-		var/nopain = HAS_TRAIT(H, TRAIT_NOPAIN)
+		var/nopain = HAS_TRAIT(H, TRAIT_NOPAIN) \
+			&& !H.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) \
+			&& !H.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 		for(var/X in H.bodyparts)
 			var/obj/item/bodypart/BP = X
 			if(BP.body_zone in missing_bodyparts_zones)
@@ -2003,16 +2051,29 @@
 			already_printed = list()
 			to_chat(M, "*--------*")
 		if(modifiers["right"])
+			var/client/buyer = M.client
+			if(!buyer)
+				return
 			if(M.get_triumphs() <= 0)
 				to_chat(M, span_warning("I haven't TRIUMPHED."))
 				return
-			if(alert("Do you want to remember a TRIUMPH?", "", "Yes", "No") == "Yes")
-				M.add_stress(/datum/stressevent/triumph)
-				M.adjust_triumphs(-1)
-				M.playsound_local(M, 'sound/misc/notice (2).ogg', 100, FALSE)
-				if(M.sexcon)
-					var/datum/sex_controller/sexo = M.sexcon
-					sexo.set_charge(sexo.get_max_charge())
+			if(alert(M, "Do you want to remember a TRIUMPH?", "", "Yes", "No") != "Yes")
+				return
+			if(QDELETED(M) || M.client != buyer || buyer.mob != M)
+				return
+			M.remember_triumph()
+
+/mob/living/carbon/human/proc/remember_triumph()
+	if(get_triumphs() <= 0)
+		to_chat(src, span_warning("I haven't TRIUMPHED."))
+		return FALSE
+	adjust_triumphs(-1)
+	add_stress(/datum/stressevent/triumph)
+	playsound_local(src, 'sound/misc/notice (2).ogg', 100, FALSE)
+	if(sexcon)
+		sexcon.set_charge(sexcon.get_max_charge())
+	refill_egg_clutches()
+	return TRUE
 
 
 /atom/movable/screen/rmbintent

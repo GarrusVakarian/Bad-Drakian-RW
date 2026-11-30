@@ -57,7 +57,7 @@
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/inq
 	belt = /obj/item/storage/belt/rogue/leather/knifebelt/black/psydon
 	neck = /obj/item/clothing/neck/roguetown/gorget/steel
-	shoes = /obj/item/clothing/shoes/roguetown/boots/otavan/inqboots
+	shoes = (H.pronouns in list(HE_HIM, THEY_THEM)) ? /obj/item/clothing/shoes/roguetown/boots/otavan/inqboots : /obj/item/clothing/shoes/roguetown/boots/otavan/inqboots/heels
 	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants/otavan
 	backr =  /obj/item/storage/backpack/rogue/satchel/otavan
 	backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/slurbow
@@ -67,8 +67,8 @@
 	wrists = /obj/item/clothing/neck/roguetown/psicross/silver
 	id = /obj/item/clothing/ring/signet/silver/inqscomm
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/scale/inqcoat
+	belt_contents = list(/obj/item/storage/keyring/puritan = 1)
 	backpack_contents = list(
-		/obj/item/storage/keyring/puritan = 1,
 		/obj/item/lockpickring/mundane = 1,
 		/obj/item/rogueweapon/huntingknife/idagger/silver/psydagger,
 		/obj/item/clothing/head/inqarticles/blackbag = 1,

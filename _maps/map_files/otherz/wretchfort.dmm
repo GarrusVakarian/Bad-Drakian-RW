@@ -552,6 +552,7 @@
 /obj/item/chastity/chastity_cage/flat/spiked,
 /obj/item/chastity/chastity_cage/anal,
 /obj/item/capture_sack,
+/obj/item/dogclicker,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/wretch/gnollcavern)
 "fJ" = (
@@ -1651,6 +1652,7 @@
 /obj/item/chastity/chastity_cage,
 /obj/item/chastity/chastity_cage/flat/spiked,
 /obj/item/chastity/chastity_cage/anal,
+/obj/item/dogclicker,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/wretch/gnollcavern)
 "qC" = (
@@ -3623,7 +3625,7 @@
 "Kd" = (
 /obj/machinery/anvil,
 /obj/item/rogueweapon/hammer/ancient/decrepit,
-/obj/item/rogueweapon/tongs/ancient/decrepit,
+/obj/item/rogueweapon/tongs/ancient,
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/wretch)
 "Kf" = (

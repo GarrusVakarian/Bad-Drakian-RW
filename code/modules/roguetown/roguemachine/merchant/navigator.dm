@@ -29,17 +29,13 @@
 	/// Throttle for player-initiated market refresh actions; 5 seconds between refreshes per machine.
 	var/last_market_refresh = 0
 
-/obj/item/roguemachine/navigator/examine()
+/obj/item/roguemachine/navigator/examine(mob/user)
 	. = ..()
 	var/export_time = EXPORT_TIME
 	#ifdef LOCALTEST
 	export_time = EXPORT_TIME_TESTING
 	#endif
 	. += span_notice("This machine attracts trading balloons every [DisplayTimeText(export_time)]. Goods are sucked into the air and mammons are dropped after tax has been collected.")
-
-/obj/item/roguemachine/navigator/get_mechanics_examine(mob/user)
-	. = ..()
-	. += span_info("Drop items on the tiles around the navigator. Trading balloons arrive periodically and lift the goods away, leaving mammon in change on this tile.")
 	if(fixed_tax > 0)
 		. += span_info("This navigator charges a fixed handler's fee of [fixed_tax * 100]% before any Crown duty. Smuggler-grade.")
 	else
@@ -517,6 +513,7 @@
 		NAVIGATOR_BUCKET_ENCHANTMENTS,
 		NAVIGATOR_BUCKET_INSTRUMENTS,
 		NAVIGATOR_BUCKET_SEAFOOD,
+		NAVIGATOR_BUCKET_ALCOHOL,
 		NAVIGATOR_BUCKET_POTIONS_REAGENTS,
 		NAVIGATOR_BUCKET_MISCELLANEOUS,
 	)
@@ -551,6 +548,8 @@
 			return NAVIGATOR_BUCKET_POOL_INSTRUMENTS
 		if(NAVIGATOR_BUCKET_SEAFOOD)
 			return NAVIGATOR_BUCKET_POOL_SEAFOOD
+		if(NAVIGATOR_BUCKET_ALCOHOL)
+			return NAVIGATOR_BUCKET_POOL_ALCOHOL
 		if(NAVIGATOR_BUCKET_POTIONS_REAGENTS)
 			return NAVIGATOR_BUCKET_POOL_POTIONS_REAGENTS
 		if(NAVIGATOR_BUCKET_MISCELLANEOUS)
@@ -565,7 +564,7 @@
 			return MARKET_THEME_ARCYNE
 		if(NAVIGATOR_BUCKET_GARMENT_COMMON, NAVIGATOR_BUCKET_GARMENT_FINELUX)
 			return MARKET_THEME_GARMENTS
-		if(NAVIGATOR_BUCKET_SEAFOOD)
+		if(NAVIGATOR_BUCKET_SEAFOOD, NAVIGATOR_BUCKET_ALCOHOL)
 			return MARKET_THEME_FOODSTUFFS
 		if(NAVIGATOR_BUCKET_VALUABLES_CRAFTED, NAVIGATOR_BUCKET_VALUABLES_LOOTED, NAVIGATOR_BUCKET_CARVED, NAVIGATOR_BUCKET_POTTERY, NAVIGATOR_BUCKET_TROPHIES, NAVIGATOR_BUCKET_INSTRUMENTS)
 			return MARKET_THEME_LOOT
@@ -603,6 +602,10 @@
 	if(!isitem(O))
 		return NAVIGATOR_BUCKET_MISCELLANEOUS
 	var/obj/item/I = O
+	if(istype(I, /obj/item/reagent_containers/glass/bottle/brewing_bottle))
+		var/obj/item/reagent_containers/glass/bottle/brewing_bottle/bottle = I
+		if(bottle.sealed && (locate(/datum/reagent/consumable/ethanol) in bottle.reagents?.reagent_list))
+			return NAVIGATOR_BUCKET_ALCOHOL
 	if(I.is_carved)
 		return NAVIGATOR_BUCKET_CARVED
 	// crafted-valuables bucket refinements are dropped; armor still splits by class.
@@ -681,3 +684,7 @@
 	if(!length(parts))
 		return "Markets steady across the board."
 	return "This week: [jointext(parts, "; ")]."
+
+/obj/item/roguemachine/navigator/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Drop items on the tiles around the navigator. Trading balloons arrive periodically and lift the goods away, leaving mammon in change on this tile.")

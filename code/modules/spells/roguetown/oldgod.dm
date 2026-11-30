@@ -328,7 +328,7 @@
 	overlay_icon = 'icons/mob/actions/psydonmiracles.dmi'
 	action_icon = 'icons/mob/actions/psydonmiracles.dmi'
 	overlay_state = "ABSOLVE"
-	desc = "Absolve the target, taking their damage as your own, potentially even shouldering their death at the cost of your Lyfe."
+	desc = "Take another’s wounds upon yourself. To bring back the dead, stand beside the corpse and confirm the sacrifice. If they accept, you give your lyfe for theirs."
 	releasedrain = 20
 	chargedrain = 0
 	chargetime = 0
@@ -346,40 +346,43 @@
 
 /obj/effect/proc_holder/spell/invoked/psydonabsolve/cast(list/targets, mob/living/user)
 
-	if(!ishuman(targets[1]))
+	var/mob/living/patient = targets[1]
+	var/obj/shapeshift_holder/ooze_death/ooze
+	if(isliving(patient))
+		ooze = patient.get_ooze_revival_holder()
+	if(!ishuman(patient) && !ooze)
 		to_chat(user, span_warning("ABSOLUTION is for those who walk in HIS image!"))
-		revert_cast()
+		revert_cast(user)
 		return FALSE
 
-	var/mob/living/carbon/human/H = targets[1]
+	var/mob/living/carbon/human/H = ooze ? ooze.stored : patient
 
 	if(H == user)
 		to_chat(user, span_warning("You cannot ABSOLVE yourself!"))
-		revert_cast()
+		revert_cast(user)
 		return FALSE
 
 	// Special case for dead targets
-	if(H.stat >= DEAD)
-		if(!H.check_revive(user))
-			revert_cast()
+	if(H.stat >= DEAD || ooze)
+		if(!ooze && !H.check_revive(user))
+			revert_cast(user)
 			return FALSE
-		if(alert(user, "REACH OUT AND PULL?", "THERE'S NO LUX IN THERE", "NO", "YES") != "YES")
-			revert_cast()
+		if(!confirm_absolution(user, patient))
+			revert_cast(user)
 			return FALSE
-		to_chat(user, span_warning("You attempt to revive [H] by ABSOLVING them!"))
-		// Dramatic effect
-		user.visible_message(span_danger("[user] grabs [H] by the wrists, silvery lux thread pouring from their hands!"))
-
-		if(alert(H, "They want to ABSOLVE you. Will you let them?", "ABSOLUTION", "I'll allow it", "I refuse") != "I'll allow it")
-			H.visible_message(span_notice("Nothing happens."))
-			return FALSE
+		if(H != patient)
+			// Both prompts can yield; the blob may already have recovered or disappeared.
+			if(QDELETED(user) || user.stat == DEAD || QDELETED(ooze) || !ooze.revive_patient(targets))
+				revert_cast(user)
+				return FALSE
 		// Create visual effects
 		H.apply_status_effect(/datum/status_effect/buff/psyvived)
 		// Kill the caster
 		user.say("MY LYFE FOR YOURS! LYVE, AS DOES HE!", forced = TRUE, count_for_stats = FALSE)
 		user.death()
 		// Revive the target
-		H.revive(full_heal = TRUE, admin_revive = FALSE)
+		if(H == patient)
+			H.revive(full_heal = TRUE, admin_revive = FALSE)
 		H.adjustOxyLoss(-H.getOxyLoss())
 		H.grab_ghost(force = TRUE) // even suicides
 		H.emote("breathgasp")
@@ -390,7 +393,7 @@
 		H.apply_status_effect(/datum/status_effect/buff/psyvived)
 		user.apply_status_effect(/datum/status_effect/buff/psyvived)
 		H.visible_message(span_notice("[H] is ABSOLVED!"), span_green("I awake from the void, covered in inert silver threads."))
-		H.mind.remove_antag_datum(/datum/antagonist/zombie)
+		H.mind?.remove_antag_datum(/datum/antagonist/zombie)
 		H.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)	//Removes the rotted-zombie debuff if they have it - Failsafe for it.
 		H.apply_status_effect(/datum/status_effect/debuff/revived)	//Temp debuff on revive, your stats get hit temporarily. Doubly so if having rotted.
 		return TRUE
@@ -438,6 +441,18 @@
 	return TRUE
 
 // Weaker absolve for the Stigmata adventurer
+/obj/effect/proc_holder/spell/invoked/psydonabsolve/proc/confirm_absolution(mob/living/user, mob/living/patient)
+	if(alert(user, "REACH OUT AND PULL?", "THERE'S NO LUX IN THERE", "NO", "YES") != "YES")
+		return FALSE
+	if(QDELETED(user) || QDELETED(patient))
+		return FALSE
+	to_chat(user, span_warning("You attempt to revive [patient] by ABSOLVING them!"))
+	user.visible_message(span_danger("[user] grabs [patient] by the wrists, silvery lux thread pouring from their hands!"))
+	if(alert(patient, "They want to ABSOLVE you. Will you let them?", "ABSOLUTION", "I'll allow it", "I refuse") != "I'll allow it")
+		patient.visible_message(span_notice("Nothing happens."))
+		return FALSE
+	return TRUE
+
 /obj/effect/proc_holder/spell/invoked/psydonamend	
 	name = "AMEND"
 	overlay_icon = 'icons/mob/actions/psydonmiracles.dmi'
@@ -465,18 +480,18 @@
 		to_chat(user, span_warning("AMENDMENT is for those who walk in HIS image!"))
 		revert_cast()
 		return FALSE
-	
+
 	var/mob/living/carbon/human/H = targets[1]
-	
+
 	if(H == user)
 		to_chat(user, span_warning("You cannot AMEND yourself!"))
 		revert_cast()
 		return FALSE
 
 	// THE LESSER ART OF AMENDMENT CANNOT RETURN THE DEAD.
-	
+
 	// Transfer afflictions from the target to the caster
-	
+
 	// Transfer damage
 	var/brute_transfer = H.getBruteLoss()
 	var/burn_transfer = H.getFireLoss()
@@ -488,14 +503,14 @@
 		if (alert(user, "THEY ARE ASHEN WITH STILLED BREATH. AMENDMENT MAY INSTANTLY KILL YOU, STIGMATA. PROCEED?", "SELF-PRESERVATION", "YES", "NO") != "YES")
 			revert_cast()
 			return
-	
+
 	// Heal the target
 	H.adjustBruteLoss(-brute_transfer)
 	H.adjustFireLoss(-burn_transfer)
 	H.adjustToxLoss(-tox_transfer)
 	H.adjustOxyLoss(-oxy_transfer)
 	H.adjustCloneLoss(-clone_transfer)
-	
+
 	// Apply damage to the caster
 	user.adjustBruteLoss(brute_transfer)
 	user.adjustFireLoss(burn_transfer)
@@ -505,14 +520,14 @@
 
 	// Visual effects
 	user.visible_message(span_danger("Silvery thread of lux shoots from [user] and hits [H] AMENDING their suffering!"))
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717") 
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717") 
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717") 
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717")
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717")
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717")
 
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717") 
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717") 
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717") 
-	
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717")
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717")
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717")
+
 	// Notify the user and target
 	to_chat(user, span_warning("You pull on [H]'s lux, AMENDING their injuries!"))
 	if(HAS_TRAIT(H, TRAIT_INQUISITION)) // inqusition is used to it
@@ -520,5 +535,85 @@
 	else
 		to_chat(H, span_danger("You feel a terrible tear as a part of your soul is torn away by silver thread!")) // someone just torn away something from your lux, that isn't calm
 		to_chat(H, span_notice("Your wounds seem to mysteriously vanish and your burdens lighten."))
-	
+
 	return TRUE
+
+/obj/effect/proc_holder/spell/self/psydonluxextract
+	name = "BESTOWAL"
+	desc = "By carefully manipulating my lux I can extract some of my own, or affect Lux already outside of my body."
+	overlay_icon = 'icons/mob/actions/psydonmiracles.dmi'
+	action_icon = 'icons/mob/actions/psydonmiracles.dmi'
+	overlay_state = "INSPIRE"
+	releasedrain = 20
+	chargedrain = 0
+	chargetime = 0
+	range = 2
+	warnie = "sydwarning"
+	movement_interrupt = FALSE
+	sound = null
+	associated_skill = /datum/skill/magic/holy
+	antimagic_allowed = TRUE
+	recharge_time = 5 MINUTES
+	miracle = TRUE
+	devotion_cost = 100
+
+/obj/effect/proc_holder/spell/self/psydonluxextract/cast(mob/living/carbon/human/user) // It's a very tame self-heal. Nothing too special.
+	. = ..()
+	var/extractcast = FALSE
+	var/luxcast = FALSE
+	var/imluxcast = FALSE
+	if(!ishuman(user))
+		revert_cast()
+		return FALSE
+	var/mob/living/carbon/human/H = user
+
+	var/hand_item = H.get_active_held_item()
+	if(!hand_item)
+		extractcast = TRUE
+	else if (istype(hand_item, /obj/item/reagent_containers/lux))
+		luxcast = TRUE
+	else if (istype(hand_item, /obj/item/reagent_containers/lux_impure))
+		imluxcast = TRUE
+	else
+		to_chat(H, span_notice("You need an empty hand to extract pure lux, split impure lux or purify it."))
+		revert_cast()
+		return FALSE
+
+	if(extractcast)
+		if(H.has_status_effect(/datum/status_effect/debuff/devitalised) || H.has_status_effect(/datum/status_effect/debuff/devitalised/lux_ripped))
+			to_chat(H, span_notice("My lux is strained, I cannot extract more yet."))
+			revert_cast()
+			return FALSE
+		to_chat(H, span_silver("Strand after strand, move myself from the heart to the palm..."))
+
+	if(luxcast)
+		to_chat(H, span_silver("Plant a seed, let it call for more, imbue the will into what has none..."))
+	if(imluxcast)
+		to_chat(H, span_silver("Reach inside, expunge the impure, kill the will lingering..."))
+
+	if(!do_after(H, 5 SECONDS))
+		to_chat(H, span_notice("This is a very precise task, I need my focus."))
+		revert_cast()
+		return FALSE
+
+	if(extractcast)
+		to_chat(H, span_silver("Gather the strands in the hand and remove myself from them, may they serve another as they served me."))
+		H.apply_status_effect(/datum/status_effect/debuff/devitalised)
+		new /obj/item/reagent_containers/lux(H.loc)
+		return TRUE
+
+	if(luxcast)
+		to_chat(H, span_silver("GROW, COIL, DIVIDE, let the seed grow into another as my will transforms you."))
+		new /obj/item/reagent_containers/lux_impure(H.loc)
+		new /obj/item/reagent_containers/lux_impure(H.loc)
+		qdel(hand_item)
+		return TRUE
+
+	if(imluxcast)
+		to_chat(H, span_silver("Impurities removed, the lingering will is dead. This lux can now merge with another."))
+		new /obj/item/reagent_containers/lux(H.loc)
+		qdel(hand_item)
+		return TRUE
+
+	revert_cast()
+	return FALSE

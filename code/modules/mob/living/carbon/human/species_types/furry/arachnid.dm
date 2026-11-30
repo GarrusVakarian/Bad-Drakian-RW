@@ -4,9 +4,12 @@
 /datum/species/arachnid
 	name = "Arachnid"
 	id = "arachnid"
+	race_groups = list("Beastvolk")
 	clothes_id = "lamia"
 	desc = "<b>Arachnid</b><br>\
-	(+1 Strength, -1 Speed, Webwalk Trait, Longstrider Trait, Venomous Trait)"
+	Among shaded forests and quiet caverns, Arachnids weave homes of silk and patiently tend their broods. Many venture beyond these secluded places, seeking livelihoods among people who regard their many-legged neighbours with equal measures of curiosity and suspicion.<br>\
+	(+1 Strength, -1 Speed)<br>\
+	<a href='byond://winset?command=Racial-Features%20arachnid'>Racial Features: Arachnids</a><br>"
 
 	expanded_desc = ""
 
@@ -71,6 +74,7 @@
 		/datum/customizer/organ/snout/anthro,
 		/datum/customizer/organ/ears/anthro,
 		/datum/customizer/organ/frills/anthro,
+		/datum/customizer/organ/neck_feature/anthro,
 		/datum/customizer/organ/testicles/anthro,
 		/datum/customizer_choice/organ/horns/anthro,
 		/datum/customizer/organ/penis/anthro,
@@ -125,6 +129,7 @@
 		/datum/body_marking/bun,
 	)
 	descriptor_choices = list(
+		/datum/descriptor_choice/trait,
 		/datum/descriptor_choice/height,
 		/datum/descriptor_choice/body,
 		/datum/descriptor_choice/stature,
@@ -141,6 +146,8 @@
 	allowed_taur_types = list(
 		/obj/item/bodypart/taur/spider,
 		/obj/item/bodypart/taur/spider/weaver,
+		/obj/item/bodypart/taur/centipede,
+		/obj/item/bodypart/taur/insect,
 		/obj/item/bodypart/taur/ant,
 		/obj/item/bodypart/taur/wasp
 	)

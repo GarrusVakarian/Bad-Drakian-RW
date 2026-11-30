@@ -4,6 +4,17 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 /mob/living/carbon/human/Topic(href, href_list)
 	var/observer_privilege = isobserver(usr)
 
+	if(href_list["remove_mouth_gag"])
+		var/mob/living/carbon/human/user = usr
+		var/obj/item/natural/cloth/gag = mouth
+		if(!istype(user) || !istype(gag) || href_list["remove_mouth_gag"] != REF(gag) || !user.canUseTopic(src, BE_CLOSE))
+			return
+		var/obj/item/blade
+		if(user.a_intent?.blade_class == BCLASS_CUT || user.a_intent?.blade_class == BCLASS_CHOP)
+			blade = user.get_active_held_item()
+		gag.remove_mouth_gag(src, user, blade)
+		return
+
 	if(href_list["task"] == "bloodpoolinfo")
 		to_chat(usr, span_notice("Usable blood that yields Vitae and total blood is not the same thing. It takes some time for blood to become nourishing for us."))
 		return
@@ -114,8 +125,8 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 		var/is_clergy = FALSE
 		var/is_jester = FALSE
 		var/is_druid = FALSE
-		if(job)
-			var/datum/job/J = SSjob.GetJob(job)
+		var/datum/job/J = SSjob.GetJob(job)
+		if(J)
 			if(J.department_flag == CHURCHMEN) //There may be a better way to check who is clergy, but this will do for now
 				is_clergy = TRUE
 			if(J.title == "Jester")
@@ -153,17 +164,19 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 				to_chat(usr, span_notice("This person social standing is equivalent to <EM>[rank_name]</EM>, they are my equal."))
 			if(social_rank < examiner_rank)
 				to_chat(usr, span_notice("This person social standing is equivalent to <EM>[rank_name]</EM>, they are my lesser."))
-			if(family_datum)
-				var/datum/family_member/FM = family_datum.GetMemberForPerson(src)
-				var/spousetext = ""
-				if(FM && FM.spouses.len)
-					var/list/spouse_list = list()
-					for(var/datum/family_member/S in FM.spouses)
-						if(S.person)
-							spouse_list += S.person.real_name
-					if(spouse_list.len)
-						spousetext = jointext(spouse_list, ", ")
-				to_chat(usr, span_notice("They are a member of house[family_datum.housename].[spousetext ? " Married to [spousetext]." : ""]"))
+		if(family_datum && !HAS_TRAIT(src, TRAIT_OUTLANDER))
+			var/datum/family_member/FM = family_datum.GetMemberForPerson(src)
+			to_chat(usr, span_notice("They are a member of house [trim(family_datum.housename)]."))
+			if(FM)
+				var/list/relation_list = list()
+				for(var/datum/family_member/R in family_datum.members)
+					var/relation = FM.GetRelationshipTo(R)
+					if(R.person && relation && relation != "distant relative")
+						if(R.adoption_status && (relation in list("son", "daughter", "child", "brother", "sister")))
+							relation += ", adopted"
+						relation_list += "[R.person.real_name] ([relation])"
+				if(relation_list.len)
+					to_chat(usr, span_notice("Relations: [jointext(relation_list, ", ")]."))
 
 
 

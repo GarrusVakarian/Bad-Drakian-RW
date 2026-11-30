@@ -46,6 +46,13 @@
 	verbage_simple = "tie"
 	verbage = "ties"
 
+/datum/crafting_recipe/roguetown/survival/clothbelt/upgraded
+	name = "pouch-fitted cloth sash"
+	result = /obj/item/storage/belt/rogue/leather/cloth/upgraded
+	reqs = list(/obj/item/storage/belt/rogue/leather/cloth = 1,
+		/obj/item/storage/belt/rogue/pouch = 1)
+	craftdiff = 1
+
 /datum/crafting_recipe/roguetown/survival/unclothbelt
 	name = "untie cloth belt"
 	result = /obj/item/natural/cloth
@@ -68,6 +75,13 @@
 	craftdiff = 0
 	verbage_simple = "tie"
 	verbage = "ties"
+
+/datum/crafting_recipe/roguetown/survival/ropebelt/upgraded
+	name = "pouch-fitted rope belt"
+	result = /obj/item/storage/belt/rogue/leather/rope/upgraded
+	reqs = list(/obj/item/storage/belt/rogue/leather/rope = 1,
+		/obj/item/storage/belt/rogue/pouch = 1)
+	craftdiff = 1
 
 /datum/crafting_recipe/roguetown/survival/unropebelt
 	name = "untie rope belt"
@@ -264,6 +278,27 @@
 /datum/crafting_recipe/roguetown/survival/lumberjacking
 	skillcraft = /datum/skill/labor/lumberjacking
 	tools = list(/obj/item/rogueweapon/huntingknife = 1)
+
+/datum/crafting_recipe/roguetown/survival/lumberjacking/cart_upgrade
+	name = "woodcutters wheelbrace"
+	display_category = ITEM_CAT_ENG_MACHINERY
+	result = /obj/item/cart_upgrade/level_1
+	reqs = list(
+		/obj/item/grown/log/tree/small = 2,
+		/obj/item/natural/stone = 1,
+		)
+	craftdiff = 2
+
+/datum/crafting_recipe/roguetown/survival/lumberjacking/cart_upgrade2
+	name = "reinforced woodcutters wheelbrace"
+	display_category = ITEM_CAT_ENG_MACHINERY
+	result = /obj/item/cart_upgrade/level_2
+	reqs = list(
+		/obj/item/grown/log/tree/small = 4,
+		/obj/item/cart_upgrade/level_1 = 1,
+		/obj/item/ingot/iron = 1,
+		)
+	craftdiff = 4
 
 /datum/crafting_recipe/hair_dye
 	name = "hair dye cream"
@@ -507,7 +542,7 @@
 		/obj/item/natural/silk = 1,
 		/obj/item/ash = 1)
 	skillcraft = /datum/skill/misc/medicine
-	craftdiff = 2
+	craftdiff = SKILL_LEVEL_NOVICE
 
 /datum/crafting_recipe/roguetown/ironore
 	name = "iron ore"
@@ -591,3 +626,13 @@
 		)
 	skillcraft = /datum/skill/craft/sewing
 	craftdiff = 4 //Expert
+
+/datum/crafting_recipe/roguetown/survival/head_roguetown_onhelm_tw_d_basic
+	name = "helm's chaperon"
+	result = /obj/item/clothing/head/roguetown/onhelm/tw_d_basic
+	reqs = list(/obj/item/natural/cloth = 3)
+	tools = list(/obj/item/needle)
+	skillcraft = /datum/skill/craft/sewing
+	craftdiff = 2
+	verbage_simple = "sew"
+	verbage = "sews"

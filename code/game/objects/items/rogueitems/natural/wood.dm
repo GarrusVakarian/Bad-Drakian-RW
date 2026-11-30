@@ -38,7 +38,6 @@
 	. = ..()
 	if(blessed)
 		. += span_green("This log bears Dendor's blessing.")
-		. += span_info("Blessed timber has a big chance to yield 1 extra small log, and a smaller chance to yield 2 extra small logs when chopped.")
 
 /obj/item/grown/log/tree/Initialize(mapload)
 	. = ..()
@@ -66,6 +65,7 @@
 				new /obj/item/grown/log/tree/small(get_turf(src.loc))
 			if(prob(skill_level + user.goodluck(2)))	// same rate as chopping for lumber essence
 				new /obj/item/grown/log/tree/small/essence(get_turf(src.loc))
+			spawn_blessed_lumber(user)
 			if(user.is_holding(src))
 				user.dropItemToGround(src)
 			user.mind.add_sleep_experience(/datum/skill/labor/lumberjacking, (user.STAINT*0.5))
@@ -91,14 +91,7 @@
 					sound_played = TRUE
 					to_chat(user, span_warning("Dendor weeps..."))
 					playsound(src,pick('sound/items/gem.ogg'), 100, FALSE)
-		if(blessed)
-			if(prob(50))
-				to_chat(user, span_notice("Dendor's blessing preserves abundant timber, nearly doubling my yield."))
-				new /obj/item/grown/log/tree/small(get_turf(src))
-				new /obj/item/grown/log/tree/small(get_turf(src))
-			else if(prob(80))
-				to_chat(user, span_notice("Dendor's blessing preserves more usable timber for my efforts."))
-				new /obj/item/grown/log/tree/small(get_turf(src))
+		spawn_blessed_lumber(user)
 		if(!skill_level)
 			to_chat(user, span_info("Due to inexperience, I ruin some of the timber..."))
 		user.mind.add_sleep_experience(/datum/skill/labor/lumberjacking, (user.STAINT*0.5))
@@ -106,6 +99,17 @@
 		qdel(src)
 		return TRUE
 	..()
+
+/obj/item/grown/log/tree/proc/spawn_blessed_lumber(mob/living/user)
+	if(!blessed)
+		return
+	if(prob(50))
+		to_chat(user, span_notice("Dendor's blessing preserves abundant timber, nearly doubling my yield."))
+		new /obj/item/grown/log/tree/small(get_turf(src))
+		new /obj/item/grown/log/tree/small(get_turf(src))
+	else if(prob(80))
+		to_chat(user, span_notice("Dendor's blessing preserves more usable timber for my efforts."))
+		new /obj/item/grown/log/tree/small(get_turf(src))
 
 /obj/item/grown/log/tree/small
 	name = "small log"
@@ -282,9 +286,8 @@
 			prob2break = 0
 		if(L.m_intent == MOVE_INTENT_RUN)
 			prob2break = 100
-		if(prob(prob2break))
-			if(!(HAS_TRAIT(L, TRAIT_AZURENATIVE) || HAS_TRAIT(L, TRAIT_WOODWALKER) && L.m_intent != MOVE_INTENT_RUN))
-				playsound(src,'sound/items/seedextract.ogg', 100, FALSE)
+		if(prob(prob2break) && !L.treads_lightly())
+			playsound(src,'sound/items/seedextract.ogg', 100, FALSE)
 			qdel(src)
 			if (L.alpha == 0 && L.rogue_sneaking) // not anymore you're not
 				L.update_sneak_invis(TRUE)
@@ -407,6 +410,7 @@
 		/datum/element/slapcrafting,\
 		slapcraft_recipes = slapcraft_recipe_list,\
 		)
+	AddElement(/datum/element/heart_stake, 10 SECONDS)
 
 /obj/item/grown/log/tree/stake/attack_obj(obj/O, mob/living/user)
 	if(!isitem(O))

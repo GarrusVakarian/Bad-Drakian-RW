@@ -38,8 +38,12 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/ghostname			//replaces name for observers name if set
 	var/mob/living/current
 	var/active = 0
+	/// One critical-condition yielding tutorial per character, including across body transfers.
+	var/critical_yield_reminded = FALSE
 
 	var/memory
+	/// Plain-text notes written by the player through the IC tab.
+	var/player_notes
 
 	var/datum/job/assigned_role
 	var/special_role
@@ -198,6 +202,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if(H.dna && H.dna.species)
 			known_people[H.real_name]["FSPECIES"] = H.dna.species.name
 		known_people[H.real_name]["FAGE"] = H.age
+		known_people[H.real_name]["FRANK"] = H.social_rank_color()
+		known_people[H.real_name]["FMOB"] = WEAKREF(H)
 		if(H.family_datum)
 			known_people[H.real_name]["FHOUSE"] = H.family_datum.housename
 		if(ishuman(current))
@@ -237,6 +243,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 				M.known_people[H.real_name]["FGENDER"] = referred_gender
 				M.known_people[H.real_name]["FSPECIES"] = H.dna.species.name
 				M.known_people[H.real_name]["FAGE"] = H.age
+				M.known_people[H.real_name]["FRANK"] = H.social_rank_color()
+				M.known_people[H.real_name]["FMOB"] = WEAKREF(H)
 				if(H.family_datum)
 					M.known_people[H.real_name]["FHOUSE"] = H.family_datum.housename
 
@@ -277,7 +285,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		return
 	known_people = sortList(known_people)
 	var/contents = "<center>People that [name] knows:</center><BR>"
-	for(var/P in known_people)
+	for(var/P in known_people.Copy())
+		var/datum/weakref/fmob = known_people[P]["FMOB"]
+		if(fmob && !fmob.resolve())
+			known_people -= P
+			continue
 		var/fcolor = known_people[P]["VCOLOR"]
 		if(!fcolor)
 			continue
@@ -287,10 +299,20 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		var/fage = known_people[P]["FAGE"]
 		var/fhouse = known_people[P]["FHOUSE"]
 		var/fheresy = known_people[P]["FHERESY"]
+		var/frank = known_people[P]["FRANK"]
+		var/ficon = ""
+		if(frank && !HAS_TRAIT(user, TRAIT_OUTLANDER))
+			var/mob/living/carbon/human/target = fmob?.resolve()
+			var/glyph = "⛭"
+			if(fhouse)
+				glyph = "⛯"
+			ficon = " <font color='[frank]'>[glyph]</font>"
+			if(target)
+				ficon = " <a href='?src=[REF(target)];social_strata=1' style='color:[frank]'>[glyph]</a>"
 		if(fcolor && fjob)
 			if (fheresy)
 				contents +="<B><font color=#f1d669>[fheresy]</font></B> "
-			contents += "<B><font color=#[fcolor];text-shadow:0 0 10px #8d5958, 0 0 20px #8d5958, 0 0 30px #8d5958, 0 0 40px #8d5958, 0 0 50px #e60073, 0 0 60px #8d5958, 0 0 70px #8d5958;>[P]</font></B><BR>[fjob], [fspecies], [capitalize(fgender)], [fage][fhouse ? "<br><b>House [fhouse]</b>" : ""]"
+			contents += "<B><font color=#[fcolor];text-shadow:0 0 10px #8d5958, 0 0 20px #8d5958, 0 0 30px #8d5958, 0 0 40px #8d5958, 0 0 50px #e60073, 0 0 60px #8d5958, 0 0 70px #8d5958;>[P]</font></B>[ficon]<BR>[fjob],[fspecies], [capitalize(fgender)], [fage][fhouse ? "<br><b>House [fhouse]</b>" : ""]"
 			contents += "<BR>"
 	var/datum/browser/popup = new(user, "PEOPLEIKNOW", "", 260, 400)
 	popup.set_content(contents)
@@ -374,6 +396,14 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	if(active || force_key_move)
 		testing("dotransfer to [new_character]")
 		new_character.key = key		//now transfer the key to link the client to our new body
+		// A slumbering player carried into a new body (a werewolf at dawn, a shapeshift ending) gets no Login or Logout,
+		// so move the deep slumber over here or the body is never alerted on or listed.
+		if(isliving(new_character) && new_character.ckey && !new_character.client)
+			var/mob/living/slumbering = new_character
+			var/old_is_living = isliving(old_current)
+			slumbering.mark_disconnected(old_is_living && old_current.last_logout_time ? old_current.last_logout_time : world.time)
+			if(old_is_living && old_current != slumbering)
+				old_current.clear_disconnected()
 	new_character.update_fov_angles()
 	if(old_current)
 		SEND_SIGNAL(old_current, COMSIG_MIND_TRANSFER, new_character)
@@ -396,6 +426,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 /datum/mind/proc/wipe_memory()
 	memory = null
+	player_notes = null
+
+/datum/mind/proc/append_player_note(note)
+	var/notes = length(player_notes) ? "[player_notes]\n[note]" : note
+	var/limit = MAX_MESSAGE_LEN * 100
+	var/excess = length_char(notes) - limit
+	player_notes = excess > 0 ? copytext_char(notes, excess + 1) : notes
 
 // Datum antag mind procs
 /datum/mind/proc/add_antag_datum(datum_type_or_instance, team, admin_panel)
@@ -487,6 +524,10 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		recipient = current
 	var/output = "<B>[current.real_name]'s Memories:</B><br>"
 	output += memory
+	if(length(player_notes))
+		output += "<b>Personal Notes:</b><br>[sanitize_preserve_newlines(player_notes)]<br>"
+	if(window && recipient == current && recipient?.mind == src)
+		output += "<a href='?src=[REF(src)];edit_player_notes=1'>Edit Personal Notes</a><br>"
 
 	if(personal_objectives.len)
 		output += "<B>Personal Objectives:</B>"
@@ -510,18 +551,30 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 	if(window)
 		recipient << browse(output,"window=memory")
-	else if(all_objectives.len || memory || personal_objectives.len)
+	else if(all_objectives.len || memory || player_notes || personal_objectives.len)
 		to_chat(recipient, "<i>[output]</i>")
 
 /// output current targets to the player
 /datum/mind/proc/recall_targets(mob/recipient, window=1)
 	var/output = "<B>[recipient.real_name]'s Hitlist:</B><br>"
-	for(var/mob/living/carbon in GLOB.mob_living_list) // Iterate through all mobs in the world
-		if((carbon.real_name != recipient.real_name) && (HAS_TRAIT(carbon, TRAIT_ASSASSIN_TARGET)) && (!istype(carbon, /mob/living/carbon/human/dummy)))//To be on the list they must be hunted, not be the user and not be a dummy (There is a dummy that has all vices for some reason)
-			output += "<br>[carbon.real_name]"
-			output += "<br>[carbon.real_name]"
-			if (carbon.job)
-				output += " - [carbon.job]"
+	var/mob/living/carbon/recipient_identity = recipient
+	if(ishuman(recipient))
+		var/mob/living/carbon/human/human_recipient = recipient
+		recipient_identity = human_recipient.get_shapeshift_owner()
+	var/list/listed_targets = list()
+	for(var/mob/living/carbon/target in GLOB.mob_living_list)
+		if(QDELETED(target) || !HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
+			continue
+		var/mob/living/carbon/original = target
+		if(ishuman(target))
+			var/mob/living/carbon/human/human_target = target
+			original = human_target.get_shapeshift_owner()
+		if(!original || original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy) || (original in listed_targets))
+			continue
+		listed_targets += original
+		output += "<br>[original.real_name]"
+		if(original.job)
+			output += " - [original.job]"
 	output += "<br>Your creed is blood, your faith is steel. You will not rest until these souls are yours. Use the profane dagger to trap their souls for Graggar."
 
 	if(window)
@@ -590,6 +643,22 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		recipient << browse(output,"window=memory")
 
 /datum/mind/Topic(href, href_list)
+	if(href_list["edit_player_notes"])
+		var/mob/editor = usr
+		var/client/editor_client = editor?.client
+		if(!editor_client || editor != current || editor.mind != src)
+			return
+		var/original_notes = player_notes
+		var/updated_notes = input(editor, "Edit your personal notes.", "Personal Notes", original_notes) as null|message
+		if(isnull(updated_notes) || QDELETED(src) || QDELETED(editor) || editor.client != editor_client || editor != current || editor.mind != src)
+			return
+		if(player_notes != original_notes)
+			to_chat(editor, span_warning("Your notes changed while the editor was open. Open it again to edit the latest version."))
+			return
+		player_notes = copytext_char(updated_notes, 1, MAX_MESSAGE_LEN * 100 + 1)
+		show_memory(editor)
+		return
+
 	if(!check_rights(R_ADMIN))
 		return
 
@@ -856,6 +925,14 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 			A.Grant(new_character)
 	transfer_mindbound_actions(new_character)
 
+/// Preserve the active order of mind-owned spells when their buttons are granted again.
+/datum/mind/proc/sync_spell_order_from_actions()
+	var/list/sorted_spells = list()
+	for(var/datum/action/spell_action/A in current.actions)
+		if(A.target in spell_list)
+			sorted_spells += A.target
+	spell_list = sorted_spells | spell_list
+
 /datum/mind/proc/transfer_mindbound_actions(mob/living/new_character)
 	// a spell destroyed while its action had no owner cannot remove itself from spell_list, so drop it here
 	for(var/obj/effect/proc_holder/spell/S as anything in spell_list.Copy())
@@ -994,17 +1071,18 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 						// Check if this is a loadout item and reduce armor if applicable
 						var/is_loadout_item = FALSE
+						var/is_loadout_armor = FALSE
 						var/keep_stats = FALSE
+						var/keep_weapon_stats = FALSE
 						if(user.client?.prefs)
-							var/list/loadout_slots = list(
-								"loadout", "loadout2", "loadout3", "loadout4", "loadout5",
-								"loadout6", "loadout7", "loadout8", "loadout9", "loadout10",
-							)
-							for(var/slot in loadout_slots)
+							for(var/i in 1 to LOADOUT_SLOT_COUNT)
+								var/slot = i == 1 ? "loadout" : "loadout[i]"
 								var/datum/loadout_item/loadout_datum = user.client.prefs.vars[slot]
 								if(loadout_datum && loadout_datum.path == path2item)
 									is_loadout_item = TRUE
+									is_loadout_armor = loadout_datum.sort_category == "Armor"
 									keep_stats = loadout_datum.keep_loadout_stats
+									keep_weapon_stats = loadout_datum.keep_loadout_weapon_stats
 									break
 
 						// Apply modifications for loadout items (unless keep_loadout_stats is TRUE)
@@ -1012,11 +1090,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 							// Mark as loadout item to prevent crafting usage
 							I.loadout_item = TRUE
 
-							// Add subtle examination text to indicate this is a loadout reproduction
-							if(I.desc)
-								I.desc += " The overall look and feel of the item suggests this may be a mere reproduction."
-							else
-								I.desc = "The overall look and feel of the item suggests this may be a mere reproduction."
+							if(is_loadout_armor)
+								if(I.desc)
+									I.desc += " The overall look and feel of the item suggests this may be a mere reproduction."
+								else
+									I.desc = "The overall look and feel of the item suggests this may be a mere reproduction."
 
 							// Set sellprice to 0
 							I.sellprice = 0
@@ -1037,8 +1115,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 								// Only modify items that actually have armor protection
 								if(has_armor)
-									// Remove crit protection
-									C.prevent_crits = null
+									C.prevent_crits = length(C.prevent_crits) ? (C.prevent_crits & list(BCLASS_CUT, BCLASS_BLUNT)) : null
 									// Set armor class to LIGHT for all loadout armor
 									if(C.armor_class != ARMOR_CLASS_NONE)
 										C.armor_class = ARMOR_CLASS_LIGHT
@@ -1059,14 +1136,14 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 									C.max_integrity = _base_int + rand(-_variance, _variance)
 									C.obj_integrity = C.max_integrity
 
-							// Reduce weapon damage by 30% (rounded down)
-							if(I.force > 0)
+							// Reduce item force unless this loadout option preserves it.
+							if(!keep_weapon_stats && I.force > 0)
 								I.force = round(I.force * 0.7)
 							// Ensure non-clothing loadout items start at full integrity as well
 							I.obj_integrity = I.max_integrity
 
-							// Halve weapon defense (wdefense) values
-							if(I.wdefense > 0)
+							// Halve base weapon defense for other reproductions.
+							if(!keep_weapon_stats && I.wdefense > 0)
 								I.wdefense = round(I.wdefense * 0.5)
 
 						// Apply custom color if set (for clothing and weapons) - BEFORE putting in hands

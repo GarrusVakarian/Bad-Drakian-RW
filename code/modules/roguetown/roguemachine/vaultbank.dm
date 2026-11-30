@@ -208,7 +208,7 @@
 	if(drilltime >= drillgoal)
 		new /obj/item/coveter(loc)
 		loc.visible_message(span_warning("The [src] hisses open, <b>finally broken.</b>"))
-		playsound(src, 'sound/misc/DrillDone.ogg', 70, TRUE)
+		playsoundtoken(src, 'sound/misc/DrillDone.ogg', 70, SOUND_RANGE + 1, vary = TRUE, sample_rate = 48000)
 		icon_state = "[initial(icon_state)]_empty"
 		var/full_drain = F.balance
 		budget2change(full_drain, null)
@@ -240,7 +240,7 @@
 			send_ooc_note("A parasite of the Freefolk is breaking [src]! Location: [alert_location]", job = alert_jobs)
 			has_reported = TRUE
 
-	playsound(src, 'sound/misc/TheDrill.ogg', 50, TRUE)
+	playsoundtoken(src, 'sound/misc/TheDrill.ogg', 50, SOUND_RANGE + 1, vary = TRUE)
 	addtimer(CALLBACK(src, PROC_REF(drill_payout)), 100)
 
 /obj/structure/roguemachine/vaultbank/proc/drill_payout()
@@ -379,8 +379,6 @@
 			. += span_notice("[F.name]'s balance is sealed from afar. Step closer to count the coin.")
 	else
 		. += span_warning("This jawbank is unbound to any treasury. Notify staff.")
-	. += span_info("Only [get_authority_label()] may withdraw or draft writs of loan from this jawbank - through a NERVELOCK's Institutional tab, not the jawbank itself.")
-	. += span_info("Strike it with any weapon to throttle coins loose.")
 
 // ============================================================================
 // AUTHORITY / ACCESS PROCS

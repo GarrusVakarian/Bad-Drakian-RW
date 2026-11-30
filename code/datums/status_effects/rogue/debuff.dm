@@ -187,7 +187,7 @@
 
 /atom/movable/screen/alert/status_effect/debuff/netted
 	name = "Net"
-	desc = "A net was thrown on me.. how can I move?"
+	desc = "A net was thrown on me... My movment is hampered!"
 	icon_state = "muscles"
 
 /datum/status_effect/debuff/netted
@@ -220,6 +220,17 @@
 	name = "Muscle Soreness"
 	desc = "My muscles need some sleep to recover."
 	icon_state = "muscles"
+
+/datum/status_effect/debuff/sunder_stacks
+	id = "sundered"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/sunder_stacks
+	effectedstats = list(STATKEY_STR = -1, STATKEY_WIL = -1, STATKEY_CON = -1, STATKEY_SPD = -1, STATKEY_LCK = -1)	//Slightly punishing.
+	duration = 10 SECONDS	//Punishing and tied to the duration of your sundering stacks.
+
+/atom/movable/screen/alert/status_effect/debuff/sunder_stacks
+	name = "Sundered!"
+	desc = "Something has been taken from me, and it will take time to recover."
+	icon_state = "luxstrain"
 
 /datum/status_effect/debuff/devitalised
 	id = "devitalised"
@@ -963,7 +974,7 @@
 	ADD_TRAIT(harpy, TRAIT_SPELLCOCKBLOCK, TRAIT_STATUS_EFFECT(id))
 	harpy.flying = TRUE
 	init_signals()
-	if(isnull(harpy.buckled_mobs))
+	if(!length(harpy.buckled_mobs))
 		return
 	var/mob/buckled_rider = harpy.buckled_mobs[1]
 	buckled_mob = WEAKREF(buckled_rider)
@@ -1343,72 +1354,79 @@
 
 /datum/status_effect/debuff/stinky_contact
 	id = "stinky_contact"
-	duration = -1 // Remains until washed off.
+	// Each scent expires independently. One effect owns the alert and the tick for this character.
+	duration = -1
 	tick_interval = 5 SECONDS
-	status_type = STATUS_EFFECT_REFRESH
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/stinky_contact
-	var/scent_type = "Gross"
-	var/scent = ""
-	var/last_aura_tick = 0
+	var/list/scents = list()
+	COOLDOWN_DECLARE(scent_pulse)
 
-/datum/status_effect/debuff/stinky_contact/on_creation(mob/living/new_owner, inherited_scent_type = "Gross", inherited_scent = "")
-	set_inherited_scent(inherited_scent_type, inherited_scent)
-	return ..()
-
-/datum/status_effect/debuff/stinky_contact/refresh(mob/living/new_owner, inherited_scent_type = "Gross", inherited_scent = "")
-	set_inherited_scent(inherited_scent_type, inherited_scent)
-	if(owner)
-		process_inherited_scent(TRUE)
-	return ..()
-
-/datum/status_effect/debuff/stinky_contact/proc/set_inherited_scent(inherited_scent_type, inherited_scent)
-	scent_type = inherited_scent_type
-	scent = inherited_scent
-	last_aura_tick = 0
-
-/datum/status_effect/debuff/stinky_contact/on_apply()
-	. = ..()
-	if(scent_type == "Pleasant")
-		to_chat(owner, span_notice("I share someone else's pleasant scent now!"))
-	else if(scent_type == "Neutral")
-		to_chat(owner, span_notice("I stink of someone else now..."))
-	else
-		to_chat(owner, span_warning("I reek of someone else's stench now...ew..."))
-	process_inherited_scent(TRUE)
+/datum/status_effect/debuff/stinky_contact/proc/add_scent(scent_type, scent)
+	var/key = "[scent_type]:[scent]"
+	var/list/scent_data = scents[key]
+	if(scent_data)
+		scent_data[3] = world.time + 15 MINUTES
+		return
+	// New exposures take precedence over the earliest-expiring scent if the list fills.
+	if(length(scents) >= 8)
+		var/earliest_key = scents[1]
+		for(var/candidate in scents)
+			if(scents[candidate][3] < scents[earliest_key][3])
+				earliest_key = candidate
+		scents -= earliest_key
+	scents[key] = list(scent_type, scent, world.time + 15 MINUTES)
+	switch(scent_type)
+		if("Pleasant")
+			to_chat(owner, span_notice("I share someone else's pleasant scent now!"))
+		if("Neutral")
+			to_chat(owner, span_notice("I smell like someone else now."))
+		else
+			to_chat(owner, span_warning("I reek of someone else's stench now!"))
+	tick()
 
 /datum/status_effect/debuff/stinky_contact/tick()
-	process_inherited_scent()
-
-/datum/status_effect/debuff/stinky_contact/proc/process_inherited_scent(force = FALSE)
-	if(!ishuman(owner))
+	var/list/active_types = list()
+	for(var/index = length(scents), index >= 1, index--)
+		var/key = scents[index]
+		var/list/scent_data = scents[key]
+		if(scent_data[3] <= world.time)
+			scents -= key
+		else
+			active_types |= scent_data[1]
+	if(!length(scents) || !ishuman(owner))
+		qdel(src)
 		return
-	var/mob/living/carbon/human/H = owner
-	if(!H.can_smell())
-		H.remove_status_effect(/datum/status_effect/debuff/redolent_stink)
+	var/mob/living/carbon/human/wearer = owner
+	var/can_smell = wearer.can_smell()
+	var/visible = can_smell && (("Gross" in active_types) || ("Neutral" in active_types))
+	if(wearer.redolent_contact_visible != visible)
+		wearer.redolent_contact_visible = visible
+		wearer.handle_redolent_scent()
+	if(!can_smell || !COOLDOWN_FINISHED(src, scent_pulse))
 		return
-	if(scent_type != "Pleasant")
-		if(!H.has_status_effect(/datum/status_effect/debuff/redolent_stink))
-			H.apply_status_effect(/datum/status_effect/debuff/redolent_stink)
-	else if(H.has_status_effect(/datum/status_effect/debuff/redolent_stink))
-		H.remove_status_effect(/datum/status_effect/debuff/redolent_stink)
-	if(!force && world.time < last_aura_tick + redolent_aura_tick_delay(scent_type))
-		return
-	last_aura_tick = world.time
-	redolent_visual_effect(H, scent_type)
-	redolent_stink_aura(H, scent_type)
+	COOLDOWN_START(src, scent_pulse, 30 SECONDS)
+	for(var/scent_type in active_types)
+		redolent_visual_effect(wearer, scent_type)
+		redolent_stink_aura(wearer, scent_type)
 
 /datum/status_effect/debuff/stinky_contact/on_remove()
-	to_chat(owner, span_notice("The lingering scent finally fades off me."))
-	if(!HAS_TRAIT(owner, TRAIT_REDOLENT))
-		owner.remove_status_effect(/datum/status_effect/debuff/redolent_stink)
+	if(!QDELETED(owner) && ishuman(owner))
+		var/mob/living/carbon/human/wearer = owner
+		wearer.redolent_contact_visible = FALSE
+		wearer.handle_redolent_scent()
+		to_chat(wearer, span_notice("The borrowed scents have faded."))
 	return ..()
 
-/datum/status_effect/debuff/stinky_contact/proc/get_examine_text()
-	return redolent_examine_text(scent_type, scent)
+/datum/status_effect/debuff/stinky_contact/proc/get_examine_lines()
+	. = list()
+	for(var/key in scents)
+		var/list/scent_data = scents[key]
+		if(scent_data[3] > world.time)
+			. |= redolent_examine_text(scent_data[1], scent_data[2])
 
 /atom/movable/screen/alert/status_effect/debuff/stinky_contact
 	name = "Musked"
-	desc = "Someone's scent rubbed off on me. It will stay until I wash it off with soap and water"
+	desc = "Someone else's scent rubbed off on me. I can wash it off or wait for it to fade."
 	icon_state = "debuff"
 
 /datum/status_effect/debuff/enchantmenttriggered
@@ -1475,3 +1493,117 @@
 	. = ..()
 	owner.clear_fullscreen("sunlight")
 	owner.update_fov_angles()
+
+/// BAOTHA STAT DRAIN
+
+#define STAT_DRAIN_CYCLES_PER_RANK 18
+
+/atom/movable/screen/alert/status_effect/debuff/baothadrained
+	name = "Vitality Drain Warning"
+	desc = "My vitality is being drawn away. More completed cycles can weaken me."
+	icon_state = "baothadrained"
+
+/datum/status_effect/debuff/baothadrained
+	id = "baothadrained"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/baothadrained
+	duration = 15 MINUTES
+	status_type = STATUS_EFFECT_REFRESH
+	/// Progress is independent of the time left on the status effect.
+	var/completed_cycles = 1
+	/// Counts toward the next blocked step. A negative value means the cap notice has already been sent.
+	var/cycles_at_cap = 0
+	var/static/list/drain_stats = list(STATKEY_STR, STATKEY_PER, STATKEY_INT, STATKEY_CON, STATKEY_WIL, STATKEY_SPD)
+
+/mob/living/proc/advance_panel_stat_drain(mob/living/drainer, max_loss)
+	var/datum/status_effect/debuff/baothadrained/drain = has_status_effect(/datum/status_effect/debuff/baothadrained)
+	if(drain)
+		// Reuse the indexed effect without building an application argument list each cycle.
+		drain.refresh(src, drainer, max_loss)
+	else
+		apply_status_effect(/datum/status_effect/debuff/baothadrained, drainer)
+
+/datum/status_effect/debuff/baothadrained/on_creation(mob/living/new_owner, mob/living/drainer)
+	. = ..()
+	if(.)
+		notify_drain_start(drainer)
+
+/datum/status_effect/debuff/baothadrained/proc/notify_drain_start(mob/living/drainer)
+	if(!QDELETED(drainer))
+		to_chat(drainer, span_love("I shall weaken them soon..."))
+
+/datum/status_effect/debuff/baothadrained/refresh(mob/living/current_owner, mob/living/drainer, max_loss = STAT_DRAIN_DEFAULT_LOSS)
+	if(duration <= world.time)
+		limit_stat_loss(0)
+		notify_drain_start(drainer)
+	..()
+	var/max_cycles = max_loss * STAT_DRAIN_CYCLES_PER_RANK
+	if(completed_cycles >= max_cycles)
+		if(completed_cycles > max_cycles)
+			limit_stat_loss(max_loss)
+		if(cycles_at_cap >= 0 && ++cycles_at_cap == STAT_DRAIN_CYCLES_PER_RANK)
+			notify_if_cap_blocks_loss(drainer)
+		return
+	cycles_at_cap = 0
+	completed_cycles++
+	if(completed_cycles % STAT_DRAIN_CYCLES_PER_RANK)
+		return
+	apply_stat_loss_step(drainer, max_loss)
+
+/datum/status_effect/debuff/baothadrained/proc/notify_if_cap_blocks_loss(mob/living/drainer)
+	cycles_at_cap = 0
+	for(var/stat in drain_stats)
+		if(owner.get_stat_level(stat) <= 1)
+			continue
+		cycles_at_cap = -1
+		to_chat(owner, span_love("I can't get any weaker than this..."))
+		if(!QDELETED(drainer))
+			to_chat(drainer, span_love("They can't get any weaker than this..."))
+		return
+
+/datum/status_effect/debuff/baothadrained/proc/apply_stat_loss_step(mob/living/drainer, max_loss)
+	var/stat_dropped = FALSE
+	var/highest_loss = 0
+	for(var/stat in drain_stats)
+		var/prior_loss = -(effectedstats[stat] || 0)
+		// Seelie Strength is fixed. For other stats, change_stat keeps penalties below the visible floor.
+		if(prior_loss < max_loss && (stat != STATKEY_STR || !isseelie(owner)))
+			var/previous = stat_dropped ? 0 : owner.get_stat_level(stat)
+			owner.change_stat(stat, -1)
+			prior_loss++
+			effectedstats[stat] = -prior_loss
+			if(previous > 1 && owner.get_stat_level(stat) < previous)
+				stat_dropped = TRUE
+		highest_loss = max(highest_loss, prior_loss)
+	update_stat_drain_alert(highest_loss)
+	if(!stat_dropped)
+		return
+	owner.playsound_local(owner, 'sound/misc/mat/lvldown.ogg', 100)
+	to_chat(owner, span_love("I feel my vitality weaken."))
+	if(!QDELETED(drainer))
+		to_chat(drainer, span_love("My draining ability weakens them."))
+
+/datum/status_effect/debuff/baothadrained/proc/limit_stat_loss(max_loss)
+	var/max_cycles = max_loss * STAT_DRAIN_CYCLES_PER_RANK
+	if(completed_cycles <= max_cycles)
+		return
+	completed_cycles = max_cycles
+	cycles_at_cap = 0
+	var/highest_loss = 0
+	for(var/stat in effectedstats)
+		var/prior_loss = -effectedstats[stat]
+		var/retained_loss = min(prior_loss, max_loss)
+		var/restored = prior_loss - retained_loss
+		if(restored > 0)
+			owner.change_stat(stat, restored)
+			effectedstats[stat] = -retained_loss
+		highest_loss = max(highest_loss, retained_loss)
+	if(!highest_loss)
+		effectedstats.Cut()
+	update_stat_drain_alert(highest_loss)
+
+/datum/status_effect/debuff/baothadrained/proc/update_stat_drain_alert(highest_loss)
+	if(istype(linked_alert))
+		linked_alert.name = highest_loss ? "Vitality Drained (\Roman[CEILING(highest_loss, 1)])" : initial(linked_alert.name)
+		linked_alert.desc = highest_loss ? "I feel weakened by the drain." : initial(linked_alert.desc)
+
+#undef STAT_DRAIN_CYCLES_PER_RANK

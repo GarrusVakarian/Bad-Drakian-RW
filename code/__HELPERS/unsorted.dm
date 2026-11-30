@@ -674,6 +674,14 @@ will handle it, but:
 		((icon_dimensions["height"] / ICON_SIZE_Y) - 1) * (ICON_SIZE_Y * 0.5),
 	)
 
+// Other species keep their existing indicator placement.
+/proc/get_mob_indicator_offset(atom/target)
+	if(ishuman(target))
+		var/mob/living/carbon/human/human = target
+		if(human.dna?.species?.id == "dragon")
+			return get_icon_centering_offset(human)
+	return list(0, 0)
+
 //Finds the distance between two atoms, in pixels
 //centered = FALSE counts from turf edge to edge
 //centered = TRUE counts from turf center to turf center
@@ -760,6 +768,8 @@ will handle it, but:
 
 		if(ishuman(M))
 			var/mob/living/carbon/human/H = M
+			if(clean >= CLEAN_MEDIUM)
+				H.remove_status_effect(/datum/status_effect/debuff/stinky_contact)
 
 			if(H.wear_armor && wash_obj(H.wear_armor,clean))
 				H.update_inv_armor()

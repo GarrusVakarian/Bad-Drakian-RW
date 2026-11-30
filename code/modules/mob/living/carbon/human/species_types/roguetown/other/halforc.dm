@@ -4,6 +4,7 @@
 /datum/species/halforc
 	name = "Half Orc"
 	id = "halforc"
+	race_groups = list("Humen", "Ogroid")
 	desc = "<b>Half Orcs</b><br>\
 	With the Ironmask clan on a centuries-long warpath to consolidate all orcs beneath their banner, \
 	crushed orc tribes have lost their menfolk, and war-widows have been scattered to the hinterlands. \
@@ -14,7 +15,8 @@
 	people cannot decide between regarding you with either mere distrust or outright disgust. Yet \
 	somehow your wandering feet came to these lands, where half-orcs ply muscle and their hardiness \
 	in the rough underbelly or outer reaches of society.<br>\
-	(+1 Strength, Big Guy Trait, Bed Breaker Trait)"
+	(+1 Strength)<br>\
+	<a href='byond://winset?command=Racial-Features%20half_orc'>Racial Features: Half Orcs</a><br>"
 
 	skin_tone_wording = "Clan"
 

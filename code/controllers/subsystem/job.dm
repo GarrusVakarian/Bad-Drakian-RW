@@ -79,7 +79,13 @@ SUBSYSTEM_DEF(job)
 		var/datum/job/job = GetJob(rank)
 		if(!job)
 			return FALSE
+		var/datum/mind/join_mind = player.mind
+		var/client/join_client = player.client
 		if(is_banned_from(player.ckey, rank) || QDELETED(player))
+			return FALSE
+		if(latejoin && (!join_client || player.client != join_client || player.mind != join_mind))
+			return FALSE
+		if(!meets_antagonist_min_pq(player.ckey, rank))
 			return FALSE
 		if(!job.player_old_enough(player.client))
 			return FALSE
@@ -90,6 +96,8 @@ SUBSYSTEM_DEF(job)
 		var/position_limit = job.total_positions
 		if(!latejoin)
 			position_limit = job.spawn_positions
+		else if((rank == ROLE_ASSASSIN || rank == ROLE_DRAGON) && position_limit != -1 && job.current_positions >= position_limit)
+			return FALSE
 		JobDebug("Player: [player] is now Rank: [rank], JCP:[job.current_positions], JPL:[position_limit]")
 		if(player.mind.assigned_role)
 			var/datum/job/old_job = SSjob.GetJob(player.mind.assigned_role)
@@ -438,6 +446,8 @@ SUBSYSTEM_DEF(job)
 					continue
 				if(is_banned_from(player.ckey, job_title))
 					continue
+				if(!meets_antagonist_min_pq(player.ckey, job_title))
+					continue
 				SSgamemode.queued_villains[player.ckey] = job_title
 				unassigned -= player
 				player.ready = PLAYER_NOT_READY
@@ -706,6 +716,30 @@ SUBSYSTEM_DEF(job)
 
 //Gives the player the stuff he should have with his rank
 /datum/controller/subsystem/job/proc/EquipRank(mob/M, rank, joined_late = FALSE)
+	var/list/armor_setup_characters = list()
+	var/mob/living/carbon/human/setup_character
+	if(joined_late)
+		if(ishuman(M))
+			setup_character = M
+	else if(istype(M, /mob/dead/new_player))
+		var/mob/dead/new_player/player = M
+		if(ishuman(player.new_character))
+			setup_character = player.new_character
+	if(setup_character)
+		setup_character.begin_armor_warning_setup()
+		armor_setup_characters += setup_character
+	try
+		. = equip_rank_with_deferred_armor_warning(M, rank, joined_late, armor_setup_characters)
+	catch(var/exception/error)
+		for(var/mob/living/carbon/human/character in armor_setup_characters)
+			if(!QDELETED(character))
+				character.end_armor_warning_setup(FALSE)
+		throw error
+	for(var/mob/living/carbon/human/character in armor_setup_characters)
+		if(!QDELETED(character))
+			character.end_armor_warning_setup(TRUE, character.client ? character : M)
+
+/datum/controller/subsystem/job/proc/equip_rank_with_deferred_armor_warning(mob/M, rank, joined_late, list/armor_setup_characters)
 	var/mob/dead/new_player/N
 	var/mob/living/H
 	if(!joined_late)
@@ -775,6 +809,11 @@ SUBSYSTEM_DEF(job)
 		var/new_mob = job.equip(H, null, null, joined_late , null, M.client)
 		if(ismob(new_mob))
 			H = new_mob
+			if(ishuman(H) && !(H in armor_setup_characters))
+				var/mob/living/carbon/human/replacement_character = H
+				replacement_character.begin_armor_warning_setup()
+				replacement_character.armor_warning_pending = TRUE
+				armor_setup_characters += replacement_character
 			if(!joined_late)
 				N.new_character = H
 			else
@@ -1118,6 +1157,14 @@ SUBSYSTEM_DEF(job)
 			return FALSE
 	else if(map_name == "Dun World")
 		if(T.z != 3 || T.y <= 234)
+			return FALSE
+	else if(map_name == "AP Dun World")
+		var/public_spawn_turf = FALSE
+		for(var/obj/effect/landmark/start/public_spawn in GLOB.jobspawn_overrides["Towner"])
+			if(get_turf(public_spawn) == T)
+				public_spawn_turf = TRUE
+				break
+		if(!public_spawn_turf)
 			return FALSE
 
 	var/open_neighbors = 0

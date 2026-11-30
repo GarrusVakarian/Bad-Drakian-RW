@@ -220,9 +220,14 @@
 	if(!ishuman(H))
 		return
 
+	SSmapping.map_adjustment?.issue_spawn_key(type, H)
+
 	if(spells && H.mind)
 		for(var/S in spells)
 			H.mind.AddSpell(new S)
+
+	var/mob/living/carbon/human/human_mob = H
+	human_mob.check_secret_passphrases(M)
 
 	if(length(job_stats))
 		for(var/stat in job_stats)
@@ -283,8 +288,8 @@
 		H.social_rank = social_rank
 	if(istype(H, /mob/living/carbon/human))
 		var/mob/living/carbon/human/Hu = H
-		if(Hu.familytree_pref != FAMILY_NONE && !Hu.family_datum)
-			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H, Hu.familytree_pref), 5 SECONDS)
+		if(Hu.family_id && !Hu.family_datum)
+			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H), 5 SECONDS)
 
 	var/department = SSjob.bitflag_to_department(department_flag, obsfuscated_job)
 	if (!hidden_job)
@@ -433,6 +438,13 @@
 	var/datum/job/J = SSjob.GetJobType(jobtype)
 	if(!J)
 		J = SSjob.GetJob(H.job)
+
+	// Smollhill manor doors use a different lock from the standard court keyrings.
+	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/smollhill) && (H.job in list("Knight", "Squire", "Magicians Associate")))
+		var/obj/item/roguekey/baron/manor_key = new(get_turf(H))
+		var/obj/item/starting_belt = H.get_item_by_slot(SLOT_BELT)
+		if(!starting_belt || !SEND_SIGNAL(starting_belt, COMSIG_TRY_STORAGE_INSERT, manor_key, null, TRUE))
+			H.put_in_hands(manor_key)
 
 //Warden and regular officers add this result to their get_access()
 /datum/job/proc/check_config_for_sec_maint()

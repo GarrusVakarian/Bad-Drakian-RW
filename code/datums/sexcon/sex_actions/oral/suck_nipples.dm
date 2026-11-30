@@ -15,17 +15,23 @@
 	target.sexcon.handle_passive_ejaculation()
 
 	var/obj/item/organ/breasts/breasts = target.getorganslot(ORGAN_SLOT_BREASTS)
-	var/milk_to_add = min(max(breasts.breast_size, 1), breasts.milk_stored)
-	if(breasts.lactating && milk_to_add > 0 && prob(25))
-		user.reagents.add_reagent(/datum/reagent/consumable/milk, milk_to_add)
+	if(!istype(breasts) || !breasts.lactating || breasts.milk_stored <= 0)
+		return
+	var/milk_to_add = min(breasts.get_milk_release_limit(), breasts.milk_stored)
+	if(prob(25))
+		if(HAS_TRAIT(target, TRAIT_DELICIOUS_MILK))
+			user.reagents.add_reagent(/datum/reagent/consumable/deliciousmilk, milk_to_add)
+			to_chat(user, span_notice("This milk tastes delicious..."))
+		else
+			user.reagents.add_reagent(/datum/reagent/consumable/milk, milk_to_add)
+			to_chat(user, span_notice("I can taste milk."))
 		breasts.milk_stored -= milk_to_add
-		to_chat(user, span_notice("I can taste milk."))
 		to_chat(target, span_notice("I can feel milk leak from my buds."))
 
 /datum/sex_action/suck_nipples/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] stops sucking [target]'s nipples ..."))
 
 /datum/sex_action/suck_nipples/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(target.sexcon.finished_check())
+	if(user.sexcon.finished_check())
 		return TRUE
 	return FALSE

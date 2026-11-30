@@ -16,6 +16,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	var/desc
 	/// if alien colors are disabled, this is the color that will be used by that race
 	var/default_color = "#FFF"
+	var/list/race_groups
 	var/limbs_icon_m
 	var/limbs_icon_f
 	var/icon_override
@@ -78,6 +79,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	var/toxic_food = TOXIC
 	/// slots the race can't equip stuff to
 	var/list/no_equip = list()
+	/// Regenerating skin for species whose anatomy leaves specific areas unarmored.
+	var/natural_armor_type = null
 	/// this is sorta... weird. it basically lets you equip stuff that usually needs jumpsuits without one, like belts and pockets and ids
 	var/nojumpsuit = 0
 	/// affects the speech message
@@ -274,10 +277,14 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 /datum/species/New()
 	add_marking_sets_to_markings()
+	if(!length(race_groups))
+		race_groups = list(name)
 	if(!limbs_id)	//if we havent set a limbs id to use, just use our own id
 		limbs_id = name
 	if(!clothes_id)
 		clothes_id = id
+	if(customizers)
+		customizers += /datum/customizer/organ/belly
 	..()
 
 /datum/species/proc/after_creation(mob/living/carbon/human/H)
@@ -384,8 +391,12 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	//Note for future: Potentionally add a new C.dna.species() to build a template species for more accurate limb replacement
 
 	var/list/final_bodypart_overrides = new_species.bodypart_overrides.Copy()
+	var/mob/living/carbon/human/dummy/loadout_preview/preview = target
+	var/checkpoint = istype(preview) ? preview.render_checkpoint : null
 
 	for(var/obj/item/bodypart/old_part as anything in target.bodyparts)
+		if(checkpoint)
+			call(checkpoint)()
 
 		var/path = final_bodypart_overrides?[old_part.body_zone]
 		var/obj/item/bodypart/new_part
@@ -397,6 +408,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 //Will regenerate missing organs
 /datum/species/proc/regenerate_organs(mob/living/carbon/C, datum/species/old_species, replace_current=TRUE, list/excluded_zones, datum/preferences/pref_load)
+	var/mob/living/carbon/human/dummy/loadout_preview/preview = C
+	var/checkpoint = istype(preview) ? preview.render_checkpoint : null
 	/// Add DNA and create organs from prefs
 	if(pref_load)
 		/// Clear the dna
@@ -424,6 +437,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		QDEL_NULL(organ)
 	var/list/source_key_list = color_key_source_list_from_carbon(C)
 	for(var/slot in slots_to_iterate)
+		if(checkpoint)
+			call(checkpoint)()
 		var/obj/item/organ/oldorgan = C.getorganslot(slot) //used in removing
 		var/obj/item/organ/neworgan
 
@@ -594,10 +609,18 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 	SEND_SIGNAL(C, COMSIG_SPECIES_GAIN, src, old_species)
 
+	if(natural_armor_type && ishuman(C))
+		var/mob/living/carbon/human/H = C
+		if(!istype(H.skin_armor, natural_armor_type))
+			QDEL_NULL(H.skin_armor)
+			H.skin_armor = new natural_armor_type(H)
+
 	properly_gained = TRUE
 
 
 /datum/species/proc/on_species_loss(mob/living/carbon/human/C, datum/species/new_species, pref_load)
+	if(natural_armor_type && ishuman(C) && istype(C.skin_armor, natural_armor_type))
+		QDEL_NULL(C.skin_armor)
 	if(C.dna.species.exotic_bloodtype)
 		C.dna.blood_type = random_blood_type()
 	if(DIGITIGRADE in species_traits)
@@ -810,10 +833,6 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			if( !(I.slot_flags & ITEM_SLOT_SHOES) )
 				return FALSE
 			if(num_legs < 1)
-				return FALSE
-			if(DIGITIGRADE in species_traits)
-				if(!disable_warning)
-					to_chat(H, span_warning("The footwear around here isn't compatible with my feet!"))
 				return FALSE
 			return equip_delay_self_check(I, H, bypass_equip_delay_self)
 		if(SLOT_BELT)
@@ -1084,13 +1103,15 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			H.adjust_nutrition(-hunger_rate)
 
 		var/obj/item/organ/breasts/breasts = H.has_breasts()
-		if(breasts)
-			if(H.nutrition > NUTRITION_LEVEL_HUNGRY && breasts.lactating && breasts.milk_max > breasts.milk_stored) //Vrell - numbers may need to be tweaked for balance but hey this works for now.
-				var/milk_to_make = min(hunger_rate, breasts.milk_max - breasts.milk_stored)
-				breasts.milk_stored += milk_to_make
-				H.adjust_nutrition(-milk_to_make)
+		if(istype(breasts) && breasts.lactating)
+			if(H.nutrition > NUTRITION_LEVEL_HUNGRY)
+				var/milk_space = breasts.get_milk_capacity() - breasts.milk_stored
+				if(milk_space > 0)
+					var/milk_to_make = min(hunger_rate, milk_space)
+					breasts.milk_stored += milk_to_make
+					H.adjust_nutrition(-milk_to_make)
 
-			else if(H.nutrition < NUTRITION_LEVEL_STARVING && breasts.lactating) //Vrell - If starving, your milk drains automatically to slow your starvation.
+			else if(H.nutrition < NUTRITION_LEVEL_STARVING) // Stored milk slows starvation.
 				var/milk_to_take = min(hunger_rate, breasts.milk_stored)
 				breasts.milk_stored -= milk_to_take
 				H.adjust_nutrition(milk_to_take)
@@ -1195,19 +1216,21 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		if(HYDRATION_LEVEL_THIRSTY to HYDRATION_LEVEL_SMALLTHIRST)
 			H.add_stress(/datum/stressevent/drym)
 			H.remove_stress_list(list(/datum/stressevent/parched,/datum/stressevent/thirst))
+			H.remove_status_effect(/datum/status_effect/debuff/thirstyt2)
+			H.remove_status_effect(/datum/status_effect/debuff/thirstyt3)
 			H.apply_status_effect(/datum/status_effect/debuff/thirstyt1)
 		if(HYDRATION_LEVEL_DEHYDRATED to HYDRATION_LEVEL_THIRSTY)
 			H.add_stress(/datum/stressevent/thirst)
 			H.remove_stress_list(list(/datum/stressevent/parched,/datum/stressevent/drym))
-			H.apply_status_effect(/datum/status_effect/debuff/thirstyt2)
 			H.remove_status_effect(/datum/status_effect/debuff/thirstyt1)
 			H.remove_status_effect(/datum/status_effect/debuff/thirstyt3)
+			H.apply_status_effect(/datum/status_effect/debuff/thirstyt2)
 		if(0 to HYDRATION_LEVEL_DEHYDRATED)
 			H.add_stress(/datum/stressevent/parched)
 			H.remove_stress_list(list(/datum/stressevent/thirst,/datum/stressevent/drym))
-			H.apply_status_effect(/datum/status_effect/debuff/thirstyt3)
 			H.remove_status_effect(/datum/status_effect/debuff/thirstyt1)
 			H.remove_status_effect(/datum/status_effect/debuff/thirstyt2)
+			H.apply_status_effect(/datum/status_effect/debuff/thirstyt3)
 
 /datum/species/proc/update_health_hud(mob/living/carbon/human/H)
 	return 0
@@ -1400,6 +1423,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			SEND_SIGNAL(target, COMSIG_ATOM_ATTACK_HAND, user)
 			if(affecting.body_zone == BODY_ZONE_HEAD)
 				SEND_SIGNAL(user, COMSIG_HEAD_PUNCHED, target)
+			var/obj/item/clothing/gloves/worn_gloves = user.gloves
+			if(worn_gloves?.is_silver)
+				worn_gloves.do_special_attack_effect(user, affecting, user.used_intent, target, selzone)
 		log_combat(user, target, "punched", null, "(AIMED: [uppertext(parse_zone(user.zone_selected))])")
 		if(ishuman(user))
 			var/text = "[bodyzone2readablezone(selzone)]..."

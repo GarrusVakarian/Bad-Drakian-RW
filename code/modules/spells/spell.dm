@@ -49,6 +49,7 @@
 
 	/// Mobility spells that cannot escape an existing grab.
 	var/blocked_while_grabbed = FALSE
+	var/ignores_combat_action_restrictions = FALSE
 	var/skipcharge = FALSE
 
 /obj/effect/proc_holder/Initialize(mapload)
@@ -217,6 +218,8 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	var/devotion_cost = 0
 	var/ignore_cockblock = FALSE //whether or not to ignore TRAIT_SPELLCOCKBLOCK
 	var/mute_allowed = FALSE //Mostly for mimes and mute people in general. Since they have TRAIT_PERMAMUTE it will let them bypass the shout/whisper speech check
+	/// Characters with the Mute vice can skip the spoken invocation if nothing else blocks their speech.
+	var/silent_invocation_for_mute = FALSE
 
 	action_icon_state = "spell0"
 	action_icon = 'icons/mob/actions/roguespells.dmi'
@@ -285,6 +288,8 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 
 /// Rechecked during channels without testing or spending the reserved spell charge.
 /obj/effect/proc_holder/spell/proc/arcane_channel_allowed(mob/living/user)
+	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
+		return FALSE
 	return !QDELETED(src) && !grab_blocks_cast(user) && arcane_speech_allowed(user)
 
 /obj/effect/proc_holder/spell/proc/arcane_speech_allowed(mob/living/user, show_message = FALSE)
@@ -301,6 +306,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	var/static/list/utility_types = typecacheof(list(
 		/obj/effect/proc_holder/spell/self/lessershift,
 		/obj/effect/proc_holder/spell/self/magicians_brick,
+		/obj/effect/proc_holder/spell/self/conjure_instrument,
 		/obj/effect/proc_holder/spell/self/light,
 		/obj/effect/proc_holder/spell/self/message,
 		/obj/effect/proc_holder/spell/self/message_familiar,
@@ -496,8 +502,15 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 /obj/effect/proc_holder/spell/proc/cast_check(skipcharge, mob/user = usr)
 	return check_cast_requirements(skipcharge, user)
 
+/obj/effect/proc_holder/spell/proc/can_invoke_silently(mob/living/carbon/human/user)
+	if(!silent_invocation_for_mute || !ishuman(user) || !HAS_TRAIT(user, TRAIT_PERMAMUTE))
+		return FALSE
+	return user.can_speak_vocal(ignore_permanent_mute = TRUE) && !HAS_TRAIT(user, TRAIT_GARGLE_SPEECH) && !user.check_mouth_grabbed() && user.getorganslot(ORGAN_SLOT_TONGUE)
+
 /// Recheck a delayed cast without testing or spending its already-reserved charge.
 /obj/effect/proc_holder/spell/proc/check_cast_requirements(skipcharge, mob/user, check_charge = TRUE)
+	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
+		return FALSE
 	if(player_lock)
 		if(!user.mind || !(src in user.mind.spell_list) && !(src in user.mob_spell_list))
 			to_chat(user, span_warning("I shouldn't have this spell! Something's wrong..."))
@@ -548,11 +561,10 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		if((invocation_type == "whisper" || invocation_type == "shout") && (((!H.can_speak_vocal() || HAS_TRAIT(H, TRAIT_GARGLE_SPEECH)) && !(mute_allowed && HAS_TRAIT(H, TRAIT_PERMAMUTE) && !H.check_mouth_grabbed())) || !H.getorganslot(ORGAN_SLOT_TONGUE)))
-			to_chat(user, span_warning("I can't get the words out!"))
-			return FALSE
-		// Spells cannot be cast using sign language (check specifically for SIGNLANG flag)
-		if((invocation_type == "whisper" || invocation_type == "shout"))
+		if((invocation_type == "whisper" || invocation_type == "shout") && !can_invoke_silently(H))
+			if(((!H.can_speak_vocal() || HAS_TRAIT(H, TRAIT_GARGLE_SPEECH)) && !(mute_allowed && HAS_TRAIT(H, TRAIT_PERMAMUTE) && !H.check_mouth_grabbed())) || !H.getorganslot(ORGAN_SLOT_TONGUE))
+				to_chat(user, span_warning("I can't get the words out!"))
+				return FALSE
 			var/datum/language/default_lang = H.get_default_language()
 			if(default_lang && (initial(default_lang.flags) & SIGNLANG))
 				to_chat(user, span_warning("I cannot cast spells using [initial(default_lang.name)]! I need to speak the words aloud!"))
@@ -647,7 +659,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	return TRUE
 
 /obj/effect/proc_holder/spell/proc/invocation(mob/user = usr)
-	if(!invocations || !invocations.len)
+	if(!invocations || !invocations.len || can_invoke_silently(user))
 		return
 	var/chosen_invocation = pick(invocations)
 	switch(invocation_type)
@@ -764,6 +776,8 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 			action.button.update_maptext(recharge_time - charge_counter)
 
 /obj/effect/proc_holder/spell/proc/perform(list/targets, recharge = TRUE, mob/user = usr) //if recharge is started is important for the trigger spells
+	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
+		return FALSE
 	if(grab_blocks_cast(user, TRUE))
 		return FALSE
 	if(!arcane_speech_allowed(user, TRUE))
@@ -806,7 +820,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 				radius = 1
 			if(get_dist(targets[1], user) > radius)
 				to_chat(user, span_warning("It's too far!"))
-				revert_cast()
+				revert_cast(user)
 				return
 			var/atom/A = targets[1]
 			var/turf/target_turf = get_turf(A)
@@ -1120,7 +1134,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 
 	if((invocation_type == "whisper" || invocation_type == "shout") && isliving(user))
 		var/mob/living/living_user = user
-		if(!living_user.can_speak_vocal() || HAS_TRAIT(living_user, TRAIT_GARGLE_SPEECH))
+		if((!living_user.can_speak_vocal() || HAS_TRAIT(living_user, TRAIT_GARGLE_SPEECH)) && !can_invoke_silently(living_user))
 			if(!(mute_allowed && HAS_TRAIT(user, TRAIT_PERMAMUTE)))
 				return FALSE
 			if(ishuman(user))

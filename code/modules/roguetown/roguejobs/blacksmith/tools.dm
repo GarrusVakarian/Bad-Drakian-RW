@@ -31,6 +31,8 @@
 
 /obj/item/rogueweapon/hammer/get_mechanics_examine(mob/user)
 	. = ..()
+	. += span_info("Use a hammer on eligible damaged equipment to repair it. Some repairs require an anvil or table and the appropriate crafting skill.")
+	. += span_info("Damaged structures may also be repairable with a hammer; requirements depend on the structure.")
 	. += span_info("Twirling uses your highest Maces, Blacksmithing, Weaponsmithing, Armorsmithing or Carpentry skill.")
 
 /obj/item/rogueweapon/hammer/getonmobprop(tag)
@@ -111,9 +113,9 @@
 			return
 		var/repair_skill = blacksmith.get_skill_level(attacked_item.anvilrepair)
 		var/unskilled = repair_skill < SKILL_LEVEL_JOURNEYMAN
-		var/integrity_percentage = (attacked_item.obj_integrity / attacked_item.max_integrity) * 100
+		var/integrity_percentage = attacked_item.max_integrity ? (attacked_item.obj_integrity / attacked_item.max_integrity) * 100 : 100 // some items have no integrity
 
-		if(HAS_TRAIT(blacksmith, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE)) // squires are always considered skilled w/o other bonuses for the purposes of repair
+		if(HAS_TRAIT(blacksmith, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE) || HAS_TRAIT(user, TRAIT_DWARF_REPAIR)) // squires are always considered skilled w/o other bonuses for the purposes of repair
 			unskilled = FALSE
 
 		if(!attacked_item.ontable())
@@ -401,12 +403,12 @@
 /obj/item/rogueweapon/tongs/update_icon()
 	. = ..()
 	if(!hingot)
-		icon_state = "tongs"
+		icon_state = "[initial(icon_state)]"
 	else
 		if(hott)
-			icon_state = "tongsi1"
+			icon_state = "[initial(icon_state)]i1"
 		else
-			icon_state = "tongsi0"
+			icon_state = "[initial(icon_state)]i0"
 
 /obj/item/rogueweapon/tongs/proc/make_unhot(input)
 	if(hott == input)
@@ -459,34 +461,10 @@
 /obj/item/rogueweapon/tongs/ancient
 	name = "ancient tongs"
 	desc = "Wrought gilbranze pincers the molten alloy, putting it before the anvil and hammer. Soon, it will fashion a new legacy; one unmarred by this dogmatic millenia."
+	force = 5
+	max_integrity = 15
 	icon_state = "atongs"
 	smeltresult = /obj/item/ingot/aaslag
-
-/obj/item/rogueweapon/tongs/ancient/update_icon()
-	. = ..()
-	if(!hingot)
-		icon_state = "atongs"
-	else
-		if(hott)
-			icon_state = "atongsi1"
-		else
-			icon_state = "atongsi0"
-
-/obj/item/rogueweapon/tongs/ancient/decrepit
-	name = "decrepit tongs"
-	desc = "How many ingots of once-pure alloy have these rusted, falling-apart jaws handled? The lyves taken through proxy of weapons once pincered by this tool? Perhaps it's about time that tally incremented yet again."
-	force = 5
-	max_integrity = 10
-
-/obj/item/rogueweapon/tongs/ancient/decrepit/update_icon()
-	. = ..()
-	if(!hingot)
-		icon_state = "atongs"
-	else
-		if(hott)
-			icon_state = "atongsi1"
-		else
-			icon_state = "atongsi0"
 
 /obj/item/rogueweapon/tongs/blacksteel
 	name = "blacksteel tongs"

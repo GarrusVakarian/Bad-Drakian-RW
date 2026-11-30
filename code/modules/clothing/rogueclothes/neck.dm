@@ -13,8 +13,6 @@
 	. = ..()
 	if(bell)
 		. += span_info("It has a <a href='?src=[REF(src)];removebell=1'>bell</a> attached.")
-	if(is_snoutable())
-		. += span_notice("Alt+RMB makes room for a snout.")
 
 /obj/item/clothing/neck/roguetown/Topic(href, href_list)
 	..()
@@ -85,6 +83,7 @@
 	user.update_inv_shirt()
 
 /obj/item/clothing/neck/roguetown/coif
+	neck_choke_damage_multiplier = 0.75
 	name = "coif"
 	desc = "Cheap and easy to make. It's better than leaving your neck exposed."
 	icon_state = "coif"
@@ -136,7 +135,7 @@
 	return
 
 /obj/item/clothing/neck/roguetown/coif/heavypadding/AdjustClothes(mob/user)
-	if(loc == user)
+	if(is_worn_or_stored_by(user))
 		if(adjustable == CAN_CADJUST)
 			adjustable = CADJUSTED
 			if(toggle_icon_state)
@@ -169,6 +168,7 @@
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)
 
 /obj/item/clothing/neck/roguetown/leather
+	neck_choke_damage_multiplier = 0.75
 	name = "hardened leather gorget"
 	desc = "Sturdy. Durable. Will protect your neck from some good lumbering."
 	icon_state = "lgorget"
@@ -186,6 +186,7 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/clothing/neck/roguetown/chaincoif
+	neck_choke_damage_multiplier = 0.5
 	name = "chain coif"
 	desc = "Offers superior coverage to a simple gorget, though it sacrifices some protection in return."
 	icon_state = "chaincoif"
@@ -265,7 +266,7 @@
 	return
 
 /obj/item/clothing/neck/roguetown/chaincoif/full/AdjustClothes(mob/user)
-	if(loc == user)
+	if(is_worn_or_stored_by(user))
 		if(adjustable == CAN_CADJUST)
 			adjustable = CADJUSTED
 			if(toggle_icon_state)
@@ -297,6 +298,7 @@
 	color = "#323232"
 
 /obj/item/clothing/neck/roguetown/bevor
+	neck_choke_damage_multiplier = 0.5
 	name = "bevor"
 	desc = "A series of steel plates designed to protect the neck."
 	icon_state = "bevor"
@@ -332,6 +334,18 @@
 	. = ..()
 	AddComponent(/datum/component/cursed_item, TRAIT_CABAL, "ARMOR")
 
+/obj/item/clothing/neck/roguetown/gorget/steel/graggar
+	name = "vicious gorget"
+	desc = "Curled plate, cradling the neck. Once, they were chains - now, they've allowed you to break free."
+	icon_state = "graggargorget"
+	item_state = "graggargorget"
+	max_integrity = ARMOR_INT_SIDE_ANTAG
+	armor = ARMOR_PLATE_BSTEEL
+
+/obj/item/clothing/neck/roguetown/gorget/steel/graggar/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_HORDE, "ARMOR")
+
 /obj/item/clothing/neck/roguetown/bevor/iron
 	name = "iron bevor"
 	desc = "A series of iron plates designed to protect the neck."
@@ -349,6 +363,7 @@
 	anvilrepair = /datum/skill/craft/armorsmithing
 
 /obj/item/clothing/neck/roguetown/gorget
+	neck_choke_damage_multiplier = 0.5
 	name = "gorget"
 	desc = "A series of iron plates designed to protect the neck."
 	icon_state = "gorget"
@@ -373,6 +388,19 @@
 	smeltresult = /obj/item/ingot/steel
 	max_integrity = ARMOR_INT_SIDE_STEEL
 	icon_state = "sgorget"
+
+/obj/item/clothing/neck/roguetown/gorget/aventail
+	name = "aventail"
+	desc = "A thick garment of steel maille and padding, traditionally attached to bascinets. It's burdensome on the shoulders of those who aren't properly \
+	trained to wear knightly garments."
+	icon_state = "aventailbase"
+	body_parts_covered = NECK|MOUTH
+	slot_flags = ITEM_SLOT_NECK
+	max_integrity = ARMOR_INT_SIDE_STEEL + 50 //In essence, a chainmail gorget.
+	armor_class = ARMOR_CLASS_MEDIUM
+	armor = ARMOR_MAILLE
+	blocksound = CHAINHIT
+	smeltresult = /obj/item/ingot/steel
 
 /obj/item/clothing/neck/roguetown/gorget/steel/ancient
 	name = "ancient gorget"
@@ -424,6 +452,7 @@
 	smeltresult = /obj/item/ingot/copper
 
 /obj/item/clothing/neck/roguetown/fencerguard
+	neck_choke_damage_multiplier = 0.5
 	name = "fencing guard"
 	icon_state = "fencercollar"
 	armor = ARMOR_PLATE
@@ -451,7 +480,7 @@
 		detail_color = playerchoice
 		detail_tag = "_detail"
 		update_icon()
-		if(loc == user && ishuman(user))
+		if(is_worn_or_stored_by(user) && ishuman(user))
 			var/mob/living/carbon/H = user
 			H.update_inv_shirt()
 			H.update_icon()
@@ -484,6 +513,7 @@
 	icon_state = "kazengunneckguard"
 
 /obj/item/clothing/neck/roguetown/gorget/cursed_collar // minor flavor swap so people know it's a scam shitty knockoff.
+	neck_choke_damage_multiplier = 1
 	name = "lesser cursed collar"
 	desc = "A metal collar that seems to radiate an ominous aura. A pale imitation of its artificed counterpart. \nLooks like you'd need someone else's help to take it off."
 	icon_state = "cursed_collar"
@@ -522,37 +552,44 @@
 
 /obj/item/clothing/neck/roguetown/psicross/mob_can_equip(mob/living/M, mob/living/equipper, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE)
 	..()
+	set_wrist_sprite(slot == SLOT_WRISTS || (wrist_display && slot != SLOT_NECK))
+	return TRUE
 
-	if(slot == SLOT_WRISTS || (wrist_display && slot != SLOT_NECK))
+/obj/item/clothing/neck/roguetown/psicross/proc/set_wrist_sprite(display_on_wrist)
+	if(display_on_wrist)
 		mob_overlay_icon = 'icons/roguetown/clothing/onmob/wrists.dmi'
 		sleeved = 'icons/roguetown/clothing/onmob/wrists.dmi'
 	else
 		mob_overlay_icon = initial(mob_overlay_icon)
 		sleeved = initial(sleeved)
 
-	return TRUE
+/obj/item/clothing/neck/roguetown/psicross/proc/has_talon_wrist_sprite()
+	return icon_exists('icons/roguetown/clothing/onmob/wrists.dmi', icon_state)
+
+/obj/item/clothing/neck/roguetown/psicross/proc/uses_talon_wrist_sprite()
+	return (wrist_display || !icon_exists(initial(mob_overlay_icon), icon_state)) && has_talon_wrist_sprite()
 
 /obj/item/clothing/neck/roguetown/psicross/MiddleClick(mob/user, params)
-	if(loc != user || user.incapacitated())
+	if(!user || user.incapacitated())
 		return
+	var/mob/living/carbon/human/wearer = user
+	var/on_talons = istype(wearer) && loc == wearer.skin_armor && wearer.get_talon_decoration() == src
+	if(loc != user && (!on_talons || user.active_storage != wearer.get_talon_decoration_storage()))
+		return
+	if(on_talons && (!has_talon_wrist_sprite() || !icon_exists(initial(mob_overlay_icon), icon_state)))
+		to_chat(user, span_info("This amulet has only one appearance on the talons."))
+		return TRUE
 
 	wrist_display = !wrist_display
 	to_chat(user, span_info("You adjust \the [src] to [wrist_display ? "display on your wrists" : "display around your neck"]."))
-	if(wrist_display)
-		mob_overlay_icon = 'icons/roguetown/clothing/onmob/wrists.dmi'
-		sleeved = 'icons/roguetown/clothing/onmob/wrists.dmi'
-	else
-		mob_overlay_icon = initial(mob_overlay_icon)
-		sleeved = initial(sleeved)
+	set_wrist_sprite(wrist_display)
 
-	if(isliving(loc))
+	if(on_talons)
+		wearer.update_inv_shoes()
+	else if(isliving(loc))
 		var/mob/living/L = loc
 		L.regenerate_clothes()
 	return TRUE
-
-/obj/item/clothing/neck/roguetown/psicross/examine(mob/user)
-	. = ..()
-	. += span_info("Middle-click to adjust the amulet's wrist/neck display. Right-click to pray if you know how.")
 
 /obj/item/clothing/neck/roguetown/psicross/inhumen
 	name = "inverted psycross"
@@ -775,10 +812,6 @@
 	resistance_flags = FIRE_PROOF
 	sellprice = 80
 	anvilrepair = /datum/skill/craft/armorsmithing
-
-/obj/item/clothing/neck/roguetown/horus/examine(mob/user)
-	. = ..()
-	. += span_info("Click on a turf or an item to see how much it is worth. Avoid tables.")
 
 /obj/item/clothing/neck/roguetown/horus/afterattack(atom/A, mob/user, params)
 	. = ..()
@@ -1371,6 +1404,31 @@
 	desc = "Ward of silver, sigil of eternity; by the Ten, I command thee back to Hell!"
 	icon_state = "undivided_s"
 	sellprice = 50
+
+/obj/item/clothing/neck/roguetown/collar/fur
+	name = "fur collar"
+	desc = "A thick ruff of trapped fur, worn about the shoulders."
+	icon_state = "furscarf"
+	item_state = "furscarf"
+	salvage_result = /obj/item/natural/fur
+	salvage_amount = 1
+	sewrepair = TRUE
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/neck.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/neck.dmi'
+
+/obj/item/clothing/neck/roguetown/cravat
+	name = "cravat"
+	desc = "An otavan fashion, a strip of tied cloth that can be donned on the neck to make oneself look more sophisticated."
+	icon_state = "cravat"
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/neck.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/neck.dmi'
+
+/obj/item/clothing/neck/roguetown/ruffle
+	name = "ruffled collar"
+	desc = "A ridiculous lace collar typically worn by jesters."
+	icon_state = "ruffle"
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/neck.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/neck.dmi'
 
 /obj/item/clothing/neck/roguetown/cravat
 	name = "cravat"

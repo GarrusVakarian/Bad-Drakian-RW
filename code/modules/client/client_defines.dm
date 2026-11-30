@@ -45,6 +45,8 @@
 	var/datum/toggle_options_menu/toggles_menu = null
 	/// Single-instance Volume Power TGUI menu
 	var/datum/volume_power_menu/volume_power_menu = null
+	/// Everything point ambience keeps for this player, see /datum/point_ambience_listener
+	var/datum/point_ambience_listener/point_ambience
 	///Move delay of controlled mob, related to input handling
 	var/move_delay = 0
 	///Current area of the controlled mob
@@ -127,6 +129,8 @@
 
 	///these persist between logins/logouts during the same round.
 	var/datum/player_details/player_details
+	/// Cached badge eligibility. Refreshed at login and when PQ changes.
+	var/has_pq_sapling = FALSE
 
 	///Should only be a key-value list of north/south/east/west = atom/movable/screen.
 	var/list/char_render_holders
@@ -175,6 +179,8 @@
 	var/last_turn = 0
 	/// A rolling buffer of any keys held currently
 	var/list/keys_held = list()
+	/// Active hold bindings by name, with the physical keys for each active chord.
+	var/list/held_keybindings = list()
 	/// The direction we WANT to move, based off our keybinds
 	/// Will be udpated to be the actual direction later on
 	var/intended_direction = NONE

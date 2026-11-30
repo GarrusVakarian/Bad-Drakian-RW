@@ -15,6 +15,8 @@
  *afterattack. The return value does not matter.
  */
 /obj/item/proc/melee_attack_chain(mob/user, atom/target, params)
+	if((force || isliving(target)) && !user.can_perform_combat_action(target))
+		return
 	if(user.check_arm_grabbed(user.active_hand_index))
 		to_chat(user, span_notice("I can't move my arm!"))
 		return
@@ -100,6 +102,8 @@
 #define ATTACK_OVERRIDE_NODEFENSE 2
 
 /obj/item/proc/attack(mob/living/M, mob/living/user)
+	if(!user.can_perform_combat_action(M))
+		return FALSE
 	var/override_status
 	//Item signal for override
 	if(SEND_SIGNAL(src, COMSIG_ITEM_ATTACK, M, user) & COMPONENT_ITEM_NO_ATTACK)
@@ -259,6 +263,8 @@
 							span_boldwarning("I'm disarmed by [user]!"))
 			return
 
+	var/turf/enchantment_hit_origin = get_turf(M)
+	var/health_before_hit = M.health
 	if(M.attacked_by(src, user))
 		if(user.used_intent == cached_intent)
 			var/tempsound = user.used_intent.hitsound
@@ -267,9 +273,11 @@
 			else
 				playsound(M.loc,  "nodmg", 100, FALSE, -1)
 
+	if(!QDELETED(M) && M.health < health_before_hit)
+		SEND_SIGNAL(src, COMSIG_ITEM_ENCHANTMENT_HIT, M, user)
 	log_combat(user, M, "attacked", src.name, "(INTENT: [uppertext(user.used_intent.name)]) (DAMTYPE: [uppertext(damtype)]) (AIMED: [uppertext(parse_zone(user.zone_selected))])")
 
-	execute_cleave(user, get_turf(M), M)
+	execute_cleave(user, enchantment_hit_origin, M)
 
 	add_fingerprint(user)
 
@@ -333,12 +341,15 @@
 		if(L.mind)
 			L.mind.attackedme[user.real_name] = world.time
 
+		var/health_before_hit = L.health
 		if(L.attacked_by(src, user))
 			cleave_targets_hit++
 			var/tempsound = user.used_intent?.hitsound
 			if(tempsound)
 				playsound(L.loc, tempsound, 100, FALSE, -1)
 			log_combat(user, L, "cleaved", src.name, zone = user.zone_selected, intent = user.used_intent.name)
+		if(!QDELETED(L) && L.health < health_before_hit)
+			SEND_SIGNAL(src, COMSIG_ITEM_ENCHANTMENT_HIT, L, user)
 	cleave_sharpness_mult = 1
 
 /atom/movable/proc/attacked_by()
@@ -613,18 +624,18 @@
 /obj/item/proc/do_special_attack_effect(user, obj/item/bodypart/affecting, intent, mob/living/victim, selzone, thrown = FALSE)
 	SHOULD_CALL_PARENT(TRUE)
 	SEND_SIGNAL(victim, COMSIG_ITEM_ATTACK_EFFECT, user, affecting, intent, selzone, src)
-	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_EFFECT_SELF, user, affecting, intent, victim, selzone)
+	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_EFFECT_SELF, user, affecting, intent, victim, selzone, thrown)
 
 	if(is_silver && HAS_TRAIT(victim, TRAIT_SILVER_WEAK))
 		SEND_SIGNAL(victim, COMSIG_FORCE_UNDISGUISE)
 		var/datum/component/silverbless/blesscomp = GetComponent(/datum/component/silverbless)
 		if(blesscomp?.is_blessed)
 			if(!victim.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder))
-				to_chat(victim, span_danger("Silver rebukes my presence! My vitae smolders, and my powers wane!"))
+				to_chat(victim, span_silver("Silver rebukes my presence! My vitae smolders, and my powers wane!"))
 			victim.adjust_fire_stacks(thrown ? 1 : 3, /datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 		else
 			if(!victim.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
-				to_chat(victim, span_danger("Blessed silver rebukes my presence! These fires are lashing at my very soul!"))
+				to_chat(victim, span_silver("Blessed silver rebukes my presence! These fires are lashing at my very soul!"))
 			victim.adjust_fire_stacks(thrown ? 1 : 3, /datum/status_effect/fire_handler/fire_stacks/sunder)
 		victim.ignite_mob()
 
@@ -669,13 +680,6 @@
 	send_item_attack_message(I, user, hitlim)
 	if(I.force_dynamic)
 		return TRUE
-
-/mob/living/simple_animal/attacked_by(obj/item/I, mob/living/user)
-	if(I.force_dynamic < force_threshold || I.damtype == STAMINA)
-		playsound(loc, 'sound/blank.ogg', I.get_clamped_volume(), TRUE, -1)
-	else
-		. = ..()
-		I.do_special_attack_effect(user, null, null, src, null)
 
 // Proximity_flag is 1 if this afterattack was called on something adjacent, in your square, or on your person.
 // Click parameters is the params string from byond Click() code, see that documentation.

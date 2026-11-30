@@ -8,8 +8,6 @@
 /datum/sex_action/toy_other_oral/shows_on_menu(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(!(. = ..()))
 		return FALSE
-	if(HAS_TRAIT(target, TRAIT_TINY) && !HAS_TRAIT(user, TRAIT_TINY))
-		return FALSE
 	if(pegging)
 		return get_dildo_on_belt(user)
 	else
@@ -17,8 +15,6 @@
 
 /datum/sex_action/toy_other_oral/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(!(. = ..()))
-		return FALSE
-	if(HAS_TRAIT(target, TRAIT_TINY) && !HAS_TRAIT(user, TRAIT_TINY))
 		return FALSE
 	if(pegging)
 		return get_dildo_on_belt(user)
@@ -42,7 +38,7 @@
 	user.visible_message(span_warning("[user] pulls \the [dildo] from [target]'s mouth."))
 
 /datum/sex_action/toy_other_oral/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(target.sexcon.finished_check())
+	if(user.sexcon.finished_check())
 		return TRUE
 	return FALSE
 

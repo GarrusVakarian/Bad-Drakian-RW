@@ -18,6 +18,7 @@
 	round_contrib_points = 3
 	cmode_music = 'sound/music/cmode/nobility/combat_spymaster.ogg'
 	social_rank = SOCIAL_RANK_YEOMAN
+	virtue_restrictions = list(/datum/virtue/utility/blacksmith, /datum/virtue/utility/artificer, /datum/virtue/utility/tailor, /datum/virtue/utility/mining) //Mining virtue gives you smithing expert for... some reason.
 	job_traits = list(TRAIT_SEEPRICES,
 		TRAIT_CICERONE,
 		TRAIT_NUTCRACKER,
@@ -66,7 +67,7 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots
 	belt = /obj/item/storage/belt/rogue/leather/black
 	shirt = /obj/item/clothing/suit/roguetown/shirt/tunic/purple
-	wrists = /obj/item/storage/keyring/nightman
+	belt_contents = list(/obj/item/storage/keyring/nightman = 1)
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
 	pants = /obj/item/clothing/under/roguetown/trou/leather
 	beltl = /obj/item/rogueweapon/whip

@@ -42,6 +42,29 @@
 
 	toggles_menu.ui_interact(mob)
 
+/client/verb/close_all_windows()
+	set name = "Close All Windows"
+	set category = "Options"
+	set desc = "Close open popup windows while staying connected."
+
+	SStgui.close_user_uis(mob)
+	if(mob)
+		SStgui.force_close_all_windows(mob)
+
+	for(var/datum/browser/modal/modal as anything in waiting_browser_modals?.Copy())
+		modal.close()
+
+	// BYOND lists top-level windows separately from the embedded map and chat panes.
+	var/window_list = winget(src, null, "windows")
+	if(!window_list)
+		return
+	var/list/window_ids = splittext(window_list, ";")
+	for(var/window_id in window_ids)
+		if(!window_id || window_id == "mainwindow")
+			continue
+		winshow(src, window_id, FALSE)
+		src << browse(null, "window=[window_id]")
+
 /client/verb/keybindings_menu()
 	set name = "Keybindings"
 	set category = "Options"
@@ -54,12 +77,14 @@
 
 /datum/toggle_options_menu
 	var/client/owner
+	var/datum/guidance_notifications_menu/guidance_menu
 
 /datum/toggle_options_menu/New(client/C)
 	. = ..()
 	owner = C
 
 /datum/toggle_options_menu/Destroy(force)
+	QDEL_NULL(guidance_menu)
 	if(owner?.toggles_menu == src)
 		owner.toggles_menu = null
 	owner = null
@@ -107,6 +132,17 @@
 		list("id" = "nsfw_examine", "label" = "Always Show NSFW Examine", "enabled" = !!owner.prefs.nsfw_examine_always, "desc" = "Always display NSFW examine info, even when clothed."),
 	)
 
+	var/plain_note = owner.prefs.gallery_plain ? "off while Plain Gallery is on" : null
+	var/list/gallery_entries = list(
+		list("id" = "gallery_plain", "label" = "Plain Gallery", "enabled" = !!owner.prefs.gallery_plain, "desc" = "The I Hate Whimsy toggle or the My Poor Computer toggle. Shows only the artwork and basic navigation: no cards, frames, backdrops, gallery animations, sounds or candle flicker. Your appearance and effects settings are kept for when you turn it off."),
+		list("id" = "gallery_backdrop", "label" = "Gallery Backdrop", "enabled" = !!owner.prefs.gallery_backdrop, "desc" = "Show the backdrop each character's owner chose behind the art card in the examine Image Gallery. Turn it off if the gallery stutters.", "override_note" = plain_note),
+		list("id" = "gallery_card_deal", "label" = "Art Card Deal", "enabled" = !!owner.prefs.gallery_card_deal, "desc" = "Deal the art cards in like a hand of cards in the examine Image Gallery. Turned off, they fade instead.", "override_note" = plain_note),
+		list("id" = "gallery_image_sounds", "label" = "Art Card Sounds", "enabled" = !!owner.prefs.gallery_image_sounds, "desc" = "Play a sound when changing art cards in the examine Image Gallery.", "override_note" = plain_note),
+		list("id" = "gallery_image_tilt", "label" = "Art Card Tilt", "enabled" = !!owner.prefs.gallery_image_tilt, "desc" = "Lean the art card toward your mouse in the examine Image Gallery.", "override_note" = plain_note),
+		list("id" = "gallery_candle_flicker", "label" = "Candle Flicker", "enabled" = !!owner.prefs.gallery_candle_flicker, "desc" = "Make the candle glow flicker while your mouse moves over the examine Image Gallery, and anything in its backdrop blink now and then.", "override_note" = plain_note),
+		list("id" = "gallery_easter_eggs", "label" = "Easter Eggs", "enabled" = !!owner.prefs.gallery_easter_eggs, "desc" = "A few surprises hidden in the Image Gallery. Your other gallery settings stay as they are.", "override_note" = plain_note),
+	)
+
 	var/list/visual_entries = list(
 		list("id" = "screen_shake", "label" = "Screen Shake", "enabled" = !!owner.prefs.shake, "desc" = "Enable camera shake during impactful events."),
 		list("id" = "no_redflash", "label" = "Anti-Eyestrain Mode", "enabled" = !!owner.prefs.no_redflash, "desc" = "Disables red & white overlays flashing on screen from pain or other events."),
@@ -139,11 +175,10 @@
 
 	var/list/audio_entries = list(
 		list("id" = "lobby_music", "label" = "Lobby Music", "enabled" = !!(owner.prefs.toggles & SOUND_LOBBY), "desc" = "Play music while in the lobby."),
-		list("id" = "hear_instruments", "label" = "Hear Instruments", "enabled" = !!(owner.prefs.toggles & SOUND_INSTRUMENTS), "desc" = "Hear bard instruments, jukeboxes, and boomboxes."),
 	)
 
 	var/list/content_entries = list(
-		list("id" = "animal_emotes", "label" = "Animal Noise Emotes", "enabled" = !!(!owner.prefs.mute_animal_emotes), "desc" = "Play animal emote sound effects."),
+		list("id" = "anthro_noises", "label" = "Anthro Noise Emotes", "enabled" = !!(!owner.prefs.mute_anthro_noises), "desc" = "Play anthro noise emote sound effects."),
 		list("id" = "erp_panel", "label" = "Enable ERP Panel Interactions", "enabled" = !!owner.prefs.sexable, "desc" = "Allow others to use ERP panel interactions on you."),
 		list("id" = "erp_visuals", "label" = "Enable ERP Visual Effects", "enabled" = !!owner.prefs.erp_visuals, "desc" = "Enable visual effects like hearts and screen overlays during ERP."),
 		list("id" = "chastity", "label" = "Enable Chastity Content", "enabled" = !!owner.prefs.chastenable, "desc" = "Show and allow chastity-related content."),
@@ -160,6 +195,7 @@
 		list("id" = "descriptor_color", "label" = "Enable Colored Descriptors", "enabled" = !!owner.prefs.descriptor_color, "desc" = "Color genital descriptors based on arousal and body hair descriptors based on hair color."),
 		list("id" = "cursed_collars", "label" = "Enable Cursed Collars", "enabled" = !!owner.prefs.cursed_collarable, "desc" = "Allow others to equip a cursed collar on you."),
 		list("id" = "milkable", "label" = "Enable Breast Milking", "enabled" = !!owner.prefs.milkable, "desc" = "Allow other players to milk your breasts if lactating. Also allow milk release during the Hands actions \"Rub breasts\" and \"Rub their breasts\", including when used on yourself. Direct self-milking with a container remains available when disabled."),
+		list("id" = "stat_drainable", "label" = "Enable Erotic Stat and Energy Drain", "enabled" = !!owner.prefs.stat_drainable, "stat_loss_limit" = owner.prefs.stat_drainable ? owner.prefs.stat_drain_max_loss : null, "gnoll_drain_type" = owner.prefs.gnoll_drain_type, "desc" = "Allow giving and receiving stat or energy drain when both players enable it. Giving it requires the matching quirk or innate access. Turning it off clears active stat drain and stops future energy transfers."),
 		list("id" = "manticore_tail_messages", "label" = "Tailmaws", "enabled" = !!owner.prefs.manticore_tail_messages, "desc" = "Show flavor messages from your manticore tail when moving or during intimate actions, and see tail maw descriptions when examining others."),
 		list("id" = "hypnosis_content", "label" = "Enable Hypnosis Content", "enabled" = !!owner.prefs.hypnosis_content, "desc" = "Show hypnosis examine text and allow casting and receiving hypnotic spells. Disabling clears your current hypnosis effect."),
 		list("id" = "cumflation_content", "label" = "Enable Cumflation Content", "enabled" = !!owner.prefs.cumflation_content, "desc" = "Enable the Stuffed effect from accumulated leakage or Erotic Fluid, and see its examine text. Disabling clears your current Stuffed effect."),
@@ -169,6 +205,7 @@
 		list("name" = "Character", "entries" = character_entries),
 		list("name" = "Graphics", "entries" = graphics_entries, "selects" = graphics_selects),
 		list("name" = "Visuals", "entries" = visual_entries),
+		list("name" = "Character Gallery", "entries" = gallery_entries),
 		list("name" = "Gameplay", "entries" = gameplay_entries),
 		list("name" = "Audio", "entries" = audio_entries),
 		list("name" = "Content", "entries" = content_entries),
@@ -181,6 +218,20 @@
 
 	if(!owner?.prefs)
 		return FALSE
+
+	if(action == "set_stat_drain_max_loss")
+		return usr?.client == owner && owner.set_stat_drain_max_loss(params["value"])
+
+	if(action == "set_gnoll_drain_type")
+		return usr?.client == owner && owner.set_gnoll_drain_type(params["value"])
+
+	if(action == "guidance_notifications")
+		if(usr?.client != owner)
+			return FALSE
+		if(!guidance_menu)
+			guidance_menu = new(owner)
+		guidance_menu.ui_interact(owner.mob)
+		return TRUE
 
 	if(action == "toggle")
 		var/id = params["id"]
@@ -205,6 +256,20 @@
 				owner.toggle_topexamine()
 			if("mouseover_role")
 				owner.toggle_mouseover_role()
+			if("gallery_plain")
+				owner.toggle_gallery_plain()
+			if("gallery_backdrop")
+				owner.toggle_gallery_backdrop()
+			if("gallery_card_deal")
+				owner.toggle_gallery_card_deal()
+			if("gallery_image_sounds")
+				owner.toggle_gallery_image_sounds()
+			if("gallery_image_tilt")
+				owner.toggle_gallery_image_tilt()
+			if("gallery_candle_flicker")
+				owner.toggle_gallery_candle_flicker()
+			if("gallery_easter_eggs")
+				owner.toggle_gallery_easter_eggs()
 			if("nsfw_examine")
 				owner.nsfw_examine_always()
 			if("examine_blocks")
@@ -247,15 +312,8 @@
 				owner.toggle_roleplay_ads()
 			if("lobby_music")
 				owner.toggle_lobby_music()
-			if("hear_instruments")
-				owner.prefs.toggles ^= SOUND_INSTRUMENTS
-				owner.prefs.save_preferences()
-				for(var/datum/looping_sound/persistent_loop in GLOB.persistent_sound_loops)
-					owner.update_persistent_sound_loop(persistent_loop)
-				owner.update_sounds()
-				owner.sync_instrument_audio_toggle()
-			if("animal_emotes")
-				owner.mute_animal_emotes()
+			if("anthro_noises")
+				owner.mute_anthro_noises()
 			if("erp_panel")
 				owner.toggle_ERP()
 			if("erp_visuals")
@@ -288,6 +346,8 @@
 				owner.toggle_cursed_collars()
 			if("milkable")
 				owner.toggle_milkable()
+			if("stat_drainable")
+				owner.toggle_stat_drainable()
 			if("cumflation_content")
 				owner.toggle_cumflation_content()
 			if("hypnosis_content")
@@ -311,6 +371,82 @@
 		return TRUE
 
 	return FALSE
+
+/// The IDs are the only settings accepted from the guidance window.
+/proc/guidance_notification_options()
+	var/static/list/options = list(
+		"new_badges" = list("flag" = DISABLE_GUIDANCE_NEW_BADGES, "label" = "NEW badges", "desc" = "Hide NEW badges and highlights on character options and lobby buttons."),
+		"new_feature_chat" = list("flag" = DISABLE_GUIDANCE_NEW_FEATURE_CHAT, "label" = "New feature chat reminders", "desc" = "Hide chat reminders about unseen character options. NEW badges have their own setting."),
+		"getting_started" = list("flag" = DISABLE_GUIDANCE_GETTING_STARTED, "label" = "Getting Started reminder", "desc" = "Hide the beginner guide reminder after character setup, including its notification sound."),
+		"yield" = list("flag" = DISABLE_GUIDANCE_YIELD, "label" = "Yielding tip", "desc" = "Hide the instructions about yielding when you become critically injured."),
+		"critical_recovery" = list("flag" = DISABLE_GUIDANCE_CRITICAL_RECOVERY, "label" = "Critical condition recovery tip", "desc" = "Hide the Embrace Necra and deadite recovery reminder after prolonged critical injury."),
+		"death_recovery" = list("flag" = DISABLE_GUIDANCE_DEATH_RECOVERY, "label" = "After-death recovery tip", "desc" = "Hide instructions about rising as a deadite and seeking treatment after death."),
+	)
+	return options
+
+/datum/preferences/proc/toggle_guidance_notification(id)
+	if(id == "all")
+		disabled_guidance = disabled_guidance == DISABLE_GUIDANCE_ALL ? 0 : DISABLE_GUIDANCE_ALL
+	else
+		var/list/options = guidance_notification_options()
+		var/list/option = options[id]
+		if(!islist(option))
+			return FALSE
+		disabled_guidance ^= option["flag"]
+	save_preferences()
+	return TRUE
+
+/datum/guidance_notifications_menu
+	var/client/owner
+
+/datum/guidance_notifications_menu/New(client/C)
+	. = ..()
+	owner = C
+
+/datum/guidance_notifications_menu/Destroy(force)
+	owner = null
+	return ..()
+
+/datum/guidance_notifications_menu/ui_status(mob/user, datum/ui_state/state)
+	return owner?.prefs && user?.client == owner ? UI_INTERACTIVE : UI_CLOSE
+
+/datum/guidance_notifications_menu/ui_interact(mob/user, datum/tgui/ui)
+	if(!owner?.prefs || user?.client != owner)
+		return
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "GuidanceNotifications", "Guidance Notifications")
+		ui.set_state(GLOB.always_state)
+		ui.open()
+
+/datum/guidance_notifications_menu/ui_data(mob/user)
+	if(!owner?.prefs || user?.client != owner)
+		return list()
+	var/list/entries = list()
+	var/list/options = guidance_notification_options()
+	for(var/id in options)
+		var/list/option = options[id]
+		entries += list(list(
+			"id" = id,
+			"label" = option["label"],
+			"desc" = option["desc"],
+			"disabled" = !!(owner.prefs.disabled_guidance & option["flag"]),
+		))
+	return list("entries" = entries, "all_disabled" = owner.prefs.disabled_guidance == DISABLE_GUIDANCE_ALL)
+
+/datum/guidance_notifications_menu/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	if(..())
+		return TRUE
+	if(!owner?.prefs || usr?.client != owner || action != "toggle" || !istext(params["id"]))
+		return FALSE
+	var/previous_flags = owner.prefs.disabled_guidance
+	if(!owner.prefs.toggle_guidance_notification(params["id"]))
+		return FALSE
+	SStgui.update_uis(src)
+	if((previous_flags ^ owner.prefs.disabled_guidance) & DISABLE_GUIDANCE_NEW_BADGES)
+		// Refresh existing badges without blocking the preference update on winget().
+		INVOKE_ASYNC(owner.prefs, TYPE_PROC_REF(/datum/preferences, refresh_character_sheet_if_open), owner.mob)
+	return TRUE
 
 /client/verb/toggle_fullscreen()
 	set name = "ToggleFullscreen"
@@ -380,6 +516,90 @@
 		else
 			to_chat(src, "Role text will no longer be shown under player mouseover names.")
 
+/client/verb/toggle_gallery_plain()
+	set category = "Options"
+	set name = "Toggle Plain Gallery"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_plain = !prefs.gallery_plain
+		prefs.save_preferences()
+		if(prefs.gallery_plain)
+			to_chat(src, "The Image Gallery will show only artwork and basic navigation the next time you open it, with no cards, frames, backdrops, gallery animations or sounds.")
+		else
+			to_chat(src, "The Image Gallery will follow your other gallery settings the next time you open it.")
+
+/client/verb/toggle_gallery_backdrop()
+	set category = "Options"
+	set name = "Toggle Gallery Backdrop"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_backdrop = !prefs.gallery_backdrop
+		prefs.save_preferences()
+		if(prefs.gallery_backdrop)
+			to_chat(src, "Gallery backdrops enabled.")
+		else
+			to_chat(src, "Gallery backdrops disabled.")
+
+/client/verb/toggle_gallery_card_deal()
+	set category = "Options"
+	set name = "Toggle Art Card Deal"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_card_deal = !prefs.gallery_card_deal
+		prefs.save_preferences()
+		if(prefs.gallery_card_deal)
+			to_chat(src, "Art cards will now be dealt in.")
+		else
+			to_chat(src, "Art cards will now fade in.")
+
+/client/verb/toggle_gallery_image_sounds()
+	set category = "Options"
+	set name = "Toggle Art Card Sounds"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_image_sounds = !prefs.gallery_image_sounds
+		prefs.save_preferences()
+		if(prefs.gallery_image_sounds)
+			to_chat(src, "Art card sounds enabled.")
+		else
+			to_chat(src, "Art card sounds disabled.")
+
+/client/verb/toggle_gallery_image_tilt()
+	set category = "Options"
+	set name = "Toggle Art Card Tilt"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_image_tilt = !prefs.gallery_image_tilt
+		prefs.save_preferences()
+		if(prefs.gallery_image_tilt)
+			to_chat(src, "Art card tilt enabled.")
+		else
+			to_chat(src, "Art card tilt disabled.")
+
+/client/verb/toggle_gallery_candle_flicker()
+	set category = "Options"
+	set name = "Toggle Gallery Candle Flicker"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_candle_flicker = !prefs.gallery_candle_flicker
+		prefs.save_preferences()
+		if(prefs.gallery_candle_flicker)
+			to_chat(src, "Gallery candle flicker enabled.")
+		else
+			to_chat(src, "Gallery candle flicker disabled.")
+
+/client/verb/toggle_gallery_easter_eggs()
+	set category = "Options"
+	set name = "Toggle Gallery Easter Eggs"
+	set hidden = 1
+	if(prefs)
+		prefs.gallery_easter_eggs = !prefs.gallery_easter_eggs
+		prefs.save_preferences()
+		if(prefs.gallery_easter_eggs)
+			to_chat(src, "Gallery easter eggs enabled.")
+		else
+			to_chat(src, "Gallery easter eggs disabled.")
+
 /client/verb/nsfw_examine_always()
 	set category = "Options"
 	set name = "Toggle NSFW Examine"
@@ -392,17 +612,17 @@
 		else
 			to_chat(src, "Your character NSFW information will only be visible when nude.")
 
-/client/verb/mute_animal_emotes()
+/client/verb/mute_anthro_noises()
 	set category = "Options"
-	set name = "Toggle Animal Noise Emotes"
+	set name = "Toggle Anthro Noise Emotes"
 	set hidden = 1
 	if(prefs)
-		prefs.mute_animal_emotes = !prefs.mute_animal_emotes
+		prefs.mute_anthro_noises = !prefs.mute_anthro_noises
 		prefs.save_preferences()
-		if(prefs.mute_animal_emotes)
-			to_chat(src, "You can no longer hear animal sound emotes.")
+		if(prefs.mute_anthro_noises)
+			to_chat(src, "You can no longer hear anthro noise emotes.")
 		else
-			to_chat(src, "You will now hear animal sound emotes.")
+			to_chat(src, "You will now hear anthro noise emotes.")
 
 /client/verb/autoconsume()
 	set category = "Options"
@@ -722,13 +942,13 @@
 		to_chat(src, "You can now be collared.")
 		return
 	to_chat(src, "You are no longer able to be collared")
-	if(!ishuman(usr))
+	if(!ishuman(mob))
 		return
-	var/mob/living/carbon/human/human_user = usr
+	var/mob/living/carbon/human/human_user = mob
 	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = human_user.wear_neck
 	if(!istype(collar))
 		return
-	collar.dropped(human_user)
+	human_user.dropItemToGround(collar, force = TRUE)
 
 /client/verb/toggle_milkable() // toggles being milked by players clicking the chest with a container to milk player breasts
 	set category = "Options"
@@ -742,6 +962,45 @@
 		to_chat(src, "You can now be milked by other players.")
 		return
 	to_chat(src, "Other players can no longer milk you.")
+
+/client/verb/toggle_stat_drainable()
+	set category = "Options"
+	set name = "Toggle Stat and Energy Drain"
+	set hidden = 1
+	if(!prefs)
+		return
+	prefs.stat_drainable = !prefs.stat_drainable
+	prefs.save_preferences()
+	if(prefs.stat_drainable)
+		to_chat(src, "Stat and energy drain are now enabled for you.")
+		return
+	var/mob/living/character = isliving(mob) ? mob : mob?.mind?.current
+	if(isliving(character) && (!character.client || character.client == src))
+		character.remove_status_effect(/datum/status_effect/debuff/baothadrained)
+	to_chat(src, "Stat and energy drain are now disabled.")
+
+/client/proc/set_stat_drain_max_loss(value)
+	if(!prefs?.stat_drainable || !isnum(value) || value != round(value) || value < STAT_DRAIN_MIN_LOSS || value > STAT_DRAIN_MAX_LOSS)
+		return FALSE
+	var/old_limit = prefs.stat_drain_max_loss
+	if(value == old_limit)
+		return TRUE
+	prefs.stat_drain_max_loss = value
+	if(value < old_limit)
+		var/mob/living/character = isliving(mob) ? mob : mob?.mind?.current
+		if(isliving(character) && (!character.client || character.client == src))
+			var/datum/status_effect/debuff/baothadrained/drain = character.has_status_effect(/datum/status_effect/debuff/baothadrained)
+			drain?.limit_stat_loss(value)
+	prefs.save_preferences()
+	return TRUE
+
+/client/proc/set_gnoll_drain_type(value)
+	if(!prefs?.stat_drainable || (value != GNOLL_DRAIN_ENERGY && value != GNOLL_DRAIN_STAT))
+		return FALSE
+	if(value != prefs.gnoll_drain_type)
+		prefs.gnoll_drain_type = value
+		prefs.save_preferences()
+	return TRUE
 
 /client/verb/toggle_manticore_tail_messages_pref()
 	set category = "Options"
@@ -1066,24 +1325,6 @@ TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, togglemidis)()
 	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Toggle Hearing Midis", "[usr.client.prefs.toggles & SOUND_MIDI ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 /datum/verbs/menu/Settings/Sound/togglemidis/Get_checked(client/C)
 	return C.prefs.toggles & SOUND_MIDI
-
-
-TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, toggle_instruments)()
-	set name = "Hear/Silence Instruments"
-	set category = "Preferences"
-	set desc = ""
-	set hidden = 1
-	usr.client.prefs.toggles ^= SOUND_INSTRUMENTS
-	usr.client.prefs.save_preferences()
-	usr.client.update_sounds()
-	usr.client.sync_instrument_audio_toggle()
-	if(usr.client.prefs.toggles & SOUND_INSTRUMENTS)
-		to_chat(usr, "You will now hear people playing musical instruments.")
-	else
-		to_chat(usr, "You will no longer hear musical instruments.")
-	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Toggle Instruments", "[usr.client.prefs.toggles & SOUND_INSTRUMENTS ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
-/datum/verbs/menu/Settings/Sound/toggle_instruments/Get_checked(client/C)
-	return C.prefs.toggles & SOUND_INSTRUMENTS
 
 
 TOGGLE_CHECKBOX(/datum/verbs/menu/Settings/Sound, Toggle_Soundscape)()

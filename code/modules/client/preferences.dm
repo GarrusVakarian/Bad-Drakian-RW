@@ -5,6 +5,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 #define MAX_SONG_TITLE_LENGTH 60
 
 /datum/preferences
+	var/displayed_gallery_headshot
+	var/list/open_categories = list("Identity", "Origin", "Body", "Flavor Text")
+	var/skip_preview = FALSE
 	var/client/parent
 	//doohickeys for savefiles
 	var/path
@@ -17,7 +20,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/last_id
 
 	//game-preferences
-	var/lastchangelog = ""				//Saved changlog filesize to detect if there was a change
+	var/lastchangelog = ""				// Hash of the latest changelog opened by this player.
 	var/ooccolor = "#c43b23"
 	var/asaycolor = "#ff4500"			//This won't change the color for current admins, only incoming ones.
 	var/triumphs = 0
@@ -70,6 +73,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/ghost_accs = GHOST_ACCS_DEFAULT_OPTION
 	var/ghost_others = GHOST_OTHERS_DEFAULT_OPTION
 	var/icon/admin_ghost_icon
+	/// The name an admin's admin ghost takes instead of the name of the mob they left.
+	var/admin_ghost_name
 	var/ghost_hud = 1
 	var/inquisitive_ghost = 1
 	var/allow_midround_antag = 1
@@ -148,6 +153,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/cursed_collarable = FALSE
 	/// Allow container milking by others and lactation from the two hand-panel breast-rubbing actions.
 	var/milkable = FALSE
+	/// If we are participating in stat draining, requires both parties to have it enabled for it to work
+	var/stat_drainable = FALSE
+	var/stat_drain_max_loss = STAT_DRAIN_DEFAULT_LOSS
+	var/gnoll_drain_type = GNOLL_DRAIN_ENERGY
 	/// If manticore tail flavor messages are on by default
 	var/manticore_tail_messages = FALSE
 	var/hypnosis_content = FALSE
@@ -155,9 +164,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/voting_popup = TRUE
 	var/compliance_notifs = TRUE
 	var/skillcap_notifs = TRUE
-	var/restricted_species_pref = null
+	/// Account-wide opt-outs; unset flags leave guidance enabled.
+	var/disabled_guidance = 0
+	var/list/species_filter = list()
+	var/species_blacklist = TRUE
 	var/wildshape_name = TRUE
-	var/xenophobe_pref = 0
 
 	var/list/custom_names = list()
 	var/preferred_ai_core_display = "Blue"
@@ -179,6 +190,12 @@ GLOBAL_LIST_EMPTY(chosen_names)
 // Base points available to every character
 /datum/preferences/proc/get_base_points()
 	return 10
+
+/// Older editors stored HTML-escaped input. Decode one layer only for unversioned data.
+/proc/load_redolent_scent_text(scent, text_version)
+	if(!istext(scent))
+		return ""
+	return text_version == 1 ? scent : html_decode(scent)
 
 /datum/preferences/proc/get_default_redolent_scent(scent_type)
 	switch(scent_type)
@@ -242,7 +259,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 // Points spent on selected loadout items (uses triumph_cost as point cost)
 /datum/preferences/proc/get_loadout_points_spent()
 	var/spent = 0
-	for(var/i = 1 to 10)
+	for(var/i = 1 to LOADOUT_SLOT_COUNT)
 		var/datum/loadout_item/L = vars[i == 1 ? "loadout" : "loadout[i]"]
 		if(L && L.triumph_cost)
 			spent += L.triumph_cost
@@ -285,17 +302,43 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/widescreenpref = TRUE
 
 	var/musicvol = 50
+	/// Volume of admin-played files on CHANNEL_ADMIN, independent of world music
+	var/adminmusicvol = 50
+	/// Volume of streamed browser music. Sent to the panel after Master scaling because the browser
+	/// stores its own level
+	var/streamedmusicvol = 50
 	var/combatmusicvol = 50
 	var/lobbymusicvol = 50
 	var/ambiencevol = 50
+	/// Point ambience only, optionally scaled by overallvol and never by mastervol
+	var/pointambiencevol = 100
+	/// Keeps point ambience on its own slider instead of scaling it by overallvol
+	var/pointambience_independent = TRUE
+	/// SOUND_DISABLE_POINT_AMBIENCE and SOUND_DISABLE_TORCH_AMBIENCE, inverted so that unset is on
+	var/point_ambience_toggles = 0
+	/// Instruments, the music box and the wax music device, which play at this in place of Sound Effects
+	var/instrumentvol = 50
+	/// The Sound Effects slider: everything sent through playsound_local but instruments, which read
+	/// instrumentvol. Named mastervol for its savefile key
 	var/mastervol = 50
+	/// The Master slider, which scales every other one, point ambience only while
+	/// pointambience_independent is off. 100 plays each at its own value
+	var/overallvol = 100
 
 	var/anonymize = TRUE
 	var/masked_examine = FALSE
 	var/top_examine = FALSE
 	var/show_mouseover_role = FALSE
 	var/nsfw_examine_always = FALSE
-	var/mute_animal_emotes = FALSE
+	var/gallery_plain = FALSE
+	var/gallery_backdrop = TRUE
+	var/gallery_card_deal = TRUE
+	var/gallery_image_sounds = TRUE
+	var/gallery_image_tilt = TRUE
+	var/gallery_candle_flicker = TRUE
+	var/gallery_easter_eggs = TRUE
+	var/gallery_artwork_preview_layout = "popup"
+	var/mute_anthro_noises = FALSE
 	var/autoconsume = FALSE
 	var/autowoodcut = TRUE
 	var/autopicking = TRUE
@@ -325,6 +368,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/nickname = "Please Change Me"
 	var/highlight_color = "#FF0000"
 	var/datum/charflaw/charflaw
+	var/list/bounty_presets = list()
+	/// Invalidates preset dialogs when switching away from a character slot.
+	var/bounty_preset_slot_revision = 0
 	// Multiple vice selection (up to 6, slot 1 falls back to No Flaw if cleared)
 	var/datum/charflaw/vice1
 	var/datum/charflaw/vice2
@@ -338,15 +384,17 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/hypnotic_gaze_style = "Hypnotext"
 	var/hypnotic_presence_text = "There is something strangely compelling about their presence."
 	var/hypnotic_presence_style = "Hypnotext"
+	var/milk_production_size = LARGE_BREASTS_SIZE
 
-	var/setspouse = ""
+	var/list/random_match = list()
+	var/random_match_on = FALSE
+	var/take_house_name = FALSE
+	var/datum/family_board_menu/family_menu
 	var/gender_choice = ANY_GENDER
 
 	var/static/default_cmusic_type = /datum/combat_music/default
 	var/datum/combat_music/combat_music
 	var/combat_music_helptext_shown = FALSE
-
-	var/family = FAMILY_NONE
 
 	var/crt = FALSE
 	var/grain = TRUE
@@ -357,10 +405,22 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/update_mutant_colors = TRUE
 
 	var/headshot_link
+	var/list/gallery_alternates = list()
+	var/list/blocked_links = list()
+	var/headshot_zoom = HEADSHOT_ZOOM_MIN
+	var/headshot_x = HEADSHOT_X_DEFAULT
+	var/headshot_y = HEADSHOT_Y_DEFAULT
+	var/headshot_framed = FALSE
+	var/headshot_frame_chat = FALSE
+	var/image_backdrop = GALLERY_BACKDROP_TAVERN
+	var/list/card_backgrounds = list()
+	var/list/art_view_settings = list()
+	var/list/artwork_defaults
 	var/chatheadshot = FALSE
 	var/ooc_extra
 	var/ooc_extra_img
 	var/ooc_extra_img_link
+	var/ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
 	var/song_artist
 	var/song_title
 	var/list/descriptor_entries = list()
@@ -376,6 +436,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/bark_variance = 0.2
 	COOLDOWN_DECLARE(bark_previewing)
 	COOLDOWN_DECLARE(descriptor_preview)
+	/// Saves and Undo each open the whole savefile, which stalls the server for longer the more slots it holds
+	COOLDOWN_DECLARE(savefile_cooldown)
+	/// As savefile_cooldown for Change Character, apart from it so a save can be followed straight away by a change
+	COOLDOWN_DECLARE(slot_choice_cooldown)
 	var/hear_barks = TRUE
 
 	// PATREON
@@ -395,6 +459,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/loadout_item/loadout8
 	var/datum/loadout_item/loadout9
 	var/datum/loadout_item/loadout10
+	var/datum/loadout_item/loadout11
+	var/datum/loadout_item/loadout12
 
 	var/loadout_1_hex
 	var/loadout_2_hex
@@ -406,6 +472,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/loadout_8_hex
 	var/loadout_9_hex
 	var/loadout_10_hex
+	var/loadout_11_hex
+	var/loadout_12_hex
 
 	// Custom names for loadout items
 	var/list/loadout_markdown_fields = list()
@@ -419,6 +487,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/loadout_8_name
 	var/loadout_9_name
 	var/loadout_10_name
+	var/loadout_11_name
+	var/loadout_12_name
 
 	// Custom descriptions for loadout items
 	var/loadout_1_desc
@@ -431,6 +501,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/loadout_8_desc
 	var/loadout_9_desc
 	var/loadout_10_desc
+	var/loadout_11_desc
+	var/loadout_12_desc
 
 	var/flavortext
 	var/flavortext_display
@@ -455,8 +527,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/nsfw_ooc_extra_img
 	var/nsfw_ooc_extra_img_link
+	var/nsfw_ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
 
 	var/erpprefs
+	var/automatic_egg_laying_default = TRUE
 
 	var/list/img_gallery = list()
 
@@ -548,10 +622,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	real_name = pref_species.random_name(gender,1)
 	ResetJobs()
 	if(user)
-		if(pref_species.desc)
-			to_chat(user, "[pref_species.desc]")
+		var/race_info = pref_species.desc ? pref_species.desc : ""
+		// The card legend already names the race; remove its old standalone heading.
+		var/static/regex/race_heading = regex("^<b>.*?</b>\\s*</?br>\\s*", "i")
+		race_info = race_heading.Replace(race_info, "")
 		if(pref_species.expanded_desc)
-			to_chat(user, "<a href='?src=[REF(user)];view_species_info=[pref_species.expanded_desc]'>Read More</a>")
+			race_info += "<br><a href='?src=[REF(user)];view_species_info=[url_encode(pref_species.expanded_desc)]'>Read More</a>"
+		if(race_info)
+			to_chat(user, fieldset_block("Race: [pref_species.name]", race_info, "racedesc_block"))
 		to_chat(user, "<font color='red'>Classes reset.</font>")
 	random_character(gender, FALSE, FALSE)
 	accessory = "Nothing"
@@ -653,7 +731,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
-	revision = 2
+	revision = 3
 	label = "Content Toggles"
 	explanation = "New consent toggles are available. Open Content Toggles to review your content preferences."
 	location = "in the character sheet's upper-right corner, below Keybinds"
@@ -786,20 +864,20 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	return TRUE
 
 /datum/preferences/proc/content_toggles_are_new()
-	return character_sheet_feature_is_new("hypnosis_consent") || character_sheet_feature_is_new("content_toggles")
+	return !(disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES) && (character_sheet_feature_is_new("hypnosis_consent") || character_sheet_feature_is_new("content_toggles"))
 
 /datum/preferences/proc/content_toggles_feature_id()
 	return character_sheet_feature_is_new("hypnosis_consent") ? "hypnosis_consent" : "content_toggles"
 
 /datum/preferences/proc/roleplay_ad_is_new()
-	return character_sheet_feature_is_new("roleplay_ad")
+	return !(disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES) && character_sheet_feature_is_new("roleplay_ad")
 
 /datum/preferences/proc/character_sheet_feature_link(feature_id, href, tooltip, label_override, element_id)
 	var/list/features = get_character_sheet_features()
 	var/datum/character_sheet_feature/feature = features[feature_id]
 	if(!istype(feature))
 		return ""
-	var/is_new = character_sheet_feature_is_new(feature_id)
+	var/is_new = !(disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES) && character_sheet_feature_is_new(feature_id)
 	var/badge = is_new ? " <small style='margin-left:6px;border:1px solid currentColor;padding:0 3px;'>NEW</small>" : ""
 	var/label = isnull(label_override) ? feature.label : label_override
 	var/id_attribute = isnull(element_id) ? "" : " id='[html_encode(element_id)]'"
@@ -856,6 +934,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	return TRUE
 
 /datum/preferences/proc/notify_character_sheet_updates(mob/user, sheet_was_visible)
+	if(disabled_guidance & DISABLE_GUIDANCE_NEW_FEATURE_CHAT)
+		return
 	if(sheet_was_visible || current_tab != 0 || !parent || user?.client != parent || parent.is_new_player())
 		return
 	// Coalesce reopenings and let the normal login notices finish first.
@@ -865,6 +945,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			send_character_sheet_updates(user, FALSE)
 
 /datum/preferences/proc/send_character_sheet_updates(mob/user, sheet_was_visible)
+	// Recheck after the delay in case the player disabled reminders while one was queued.
+	if(disabled_guidance & DISABLE_GUIDANCE_NEW_FEATURE_CHAT)
+		return
 	if(sheet_was_visible || current_tab != 0 || !parent || user?.client != parent || parent.is_new_player())
 		return
 	var/list/features = get_character_sheet_features()
@@ -881,7 +964,37 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(parent && user?.client == parent && current_tab == 0 && winget(user, "preferencess_window", "is-visible") == "true")
 		ShowChoices(user)
 
-/datum/preferences/proc/ShowChoices(mob/user, tabchoice)
+/datum/preferences/proc/set_selected_patron(datum/patron/new_patron)
+	selected_patron = new_patron
+	clear_ineligible_patron_virtues()
+
+/datum/preferences/proc/get_ineligible_patron_virtue_slots()
+	if(istype(selected_patron, /datum/patron/inhumen))
+		return
+	var/list/ineligible_slots
+	var/static/list/virtue_slots = list("virtue", "virtuetwo")
+	for(var/slot in virtue_slots)
+		var/datum/virtue/selected = vars[slot]
+		if(selected && !virtue_check(selected, FALSE))
+			LAZYADD(ineligible_slots, slot)
+	return ineligible_slots
+
+/datum/preferences/proc/clear_ineligible_patron_virtues()
+	for(var/slot in get_ineligible_patron_virtue_slots())
+		var/datum/virtue/selected = vars[slot]
+		vars[slot] = GLOB.virtues[/datum/virtue/none]
+		to_chat(parent, span_warning("[selected.name] was deselected. It requires an Ascendant patron."))
+
+/datum/preferences/proc/can_join_with_patron_virtues()
+	var/list/ineligible_slots = get_ineligible_patron_virtue_slots()
+	if(!length(ineligible_slots))
+		return TRUE
+	for(var/slot in ineligible_slots)
+		var/datum/virtue/selected = vars[slot]
+		to_chat(parent, span_boldwarning("You can't join with [selected.name]. Remove it in Character Setup or choose an Ascendant patron."))
+	return FALSE
+
+/datum/preferences/proc/ShowChoices(mob/user, tabchoice, refresh_only = FALSE)
 	var/client/viewer = user?.client
 	if(!viewer)
 		return
@@ -1022,22 +1135,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			if(pref_species.use_titles)
 				var/display_title = selected_title ? selected_title : "None"
 				dat += "<b>Race Title:</b> <a href='?_src_=prefs;preference=race_title;task=input'>[display_title]</a><BR>"
-			dat += "<b>Family:</b> <a href='?_src_=prefs;preference=family'>[family ? family : "None"]</a><BR>"
-			if(family != FAMILY_NONE)
-				var/spousename = "Preferred Spouse"
-				if(family == FAMILY_PARTIAL)
-					spousename = "Preferred Parent"
-				dat += "<b>[spousename]:</b> <a href='?_src_=prefs;preference=setspouse'>[setspouse ? setspouse : "None"]</a><BR>"
-				if(family != FAMILY_NONE)
-					dat += "<b>Preferred Gender:</b> <a href='?_src_=prefs;preference=gender_choice'>[gender_choice ? gender_choice : "Any Gender"]</a><BR>"
-					var/species_text
-					if(xenophobe_pref == 1)
-						species_text = "<font color='#FFA500'>Same Race</font>"
-					else if(xenophobe_pref == 2 && restricted_species_pref)
-						species_text = "<font color='#aa0202'>[restricted_species_pref] Only</font>"
-					else
-						species_text = "<font color='#1cb308'>Unrestricted</font>"
-					dat += "<b>Restrict Species:</b> <a href='?_src_=prefs;preference=species_choice'>[species_text]</a><BR>"
+			dat += "<b>Relationships:</b> <a href='?_src_=prefs;preference=family_board'>Open Relationship Board</a><BR>"
 			if(length(pref_species.custom_selection))
 				var/race_bonus_display
 				if(race_bonus)
@@ -1076,7 +1174,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Tail" : "Taur Tertiary"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_tertiary];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_tertiary;task=input'>Change</a><BR>"
 
 			dat += "<b>Age:</b> <a href='?_src_=prefs;preference=age;task=input'>[age]</a><BR>"
-			dat += "<b>Origin:</b> <a href='?_src_=prefs;preference=origin;task=input'>[origin ? origin.name : "None"]</a><BR>"
+			if(origin)
+				dat += "<b>Origin:</b> <a href='?_src_=prefs;preference=origin;task=input' oncontextmenu='window.location.href=\"?_src_=prefs;preference=origin_reset\";return false;' title='Right-click to reset to None'>[origin.name]</a><BR>"
+			else
+				dat += "<b>Origin:</b> <a href='?_src_=prefs;preference=origin;task=input'>None</a><BR>"
 
 //			dat += "<br><b>Age:</b> <a href='?_src_=prefs;preference=age;task=input'>[age]</a>"
 //			if(randomise[RANDOM_BODY] || randomise[RANDOM_BODY_ANTAG]) //doesn't work unless random body
@@ -1216,9 +1317,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<br><b>Markings:</b> <a href='?_src_=prefs;preference=markings;task=menu'>Change</a>"
 			dat += "<br><b>Descriptors:</b> <a href='?_src_=prefs;preference=descriptors;task=menu'>Change</a>"
 
-			dat += "<br><b>Headshot:</b> <a href='?_src_=prefs;preference=headshot;task=input'>Change</a>"
-			if(headshot_link != null)
-				dat += "<br><img src='[headshot_link]' width='100px' height='100px'>"
+			dat += "<br><b>Character Gallery:</b> <a href='?_src_=prefs;preference=character_gallery;task=input'>Change</a>"
+			displayed_gallery_headshot = character_gallery_headshot_thumbnail()
+			dat += "<div id='preferences_gallery_headshot'>[displayed_gallery_headshot]</div>"
 
 			dat += "<br><b>[(length(flavortext) < MINIMUM_FLAVOR_TEXT) ? "<font color = '#802929'>" : ""]Flavortext:[(length(flavortext) < MINIMUM_FLAVOR_TEXT) ? "</font>" : ""]</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><a href='?_src_=prefs;preference=flavortext;task=input'>Change</a>"
 			dat += "<br><b>NSFW Flavortext:</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><a href='?_src_=prefs;preference=nsfwflavortext;task=input'>Change</a>"
@@ -1231,16 +1332,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<br><b>Song:</b> <a href='?_src_=prefs;preference=ooc_extra;task=input'>Change URL</a>"
 			dat += "<a href='?_src_=prefs;preference=change_title;task=input'>Change Title</a>"
 			dat += "<a href='?_src_=prefs;preference=change_artist;task=input'>Change Artist</a>"
-			dat += "<br><b>OOC Extra Image/Video/Gif (Flavor Text):</b> <a href='?_src_=prefs;preference=ooc_extra_img;task=input'>Change</a>"
-			if(ooc_extra_img_link != null)
-				dat += "<br><img src='[ooc_extra_img_link]' width='100px' height='100px'>"
-			dat += "<br><b>NSFW OOC Extra Image/Video/Gif (Flavor Text):</b> <a href='?_src_=prefs;preference=nsfw_ooc_extra_img;task=input'>Change</a>"
-			if(nsfw_ooc_extra_img_link != null)
-				dat += "<br><img src='[nsfw_ooc_extra_img_link]' width='100px' height='100px'>"
-			dat += "<br><B>Image Gallery:</b> <a href='?_src_=prefs;preference=img_gallery;task=input'>Add</a>"
-			dat+= "<a href='?_src_=prefs;preference=clear_gallery;task=input'>Clear Gallery</a>"
-			dat += "<br><B>Nsfw Image Gallery:</b> <a href='?_src_=prefs;preference=nsfw_img_gallery;task=input'>Add</a>"
-			dat+= "<a href='?_src_=prefs;preference=clear_nsfw_gallery;task=input'>Clear Nsfw Gallery</a>"
 			dat += "<br><a href='?_src_=prefs;preference=ooc_preview;task=input'><b>Preview Examine</b></a>"
 
 			dat += "</td>"
@@ -1571,267 +1662,185 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.open(FALSE)
 	onclose(user, "capturekeypress", src)
 
-/datum/preferences/proc/SetChoices(mob/user, limit = 14, list/splitJobs = list("Court Magician", "Knight Captain", "Bishop", "Merchant", "Archivist", "Towner", "Grenzelhoft Mercenary", "Beggar", "Prisoner", "Goblin King"), widthPerColumn = 295, height = 620) //295 620
+/datum/preferences/proc/SetChoices(mob/user)
 	if(!SSjob)
 		return
 
-	//limit - The amount of jobs allowed per column. Defaults to 17 to make it look nice.
-	//splitJobs - Allows you split the table by job. You can make different tables for each department by including their heads. Defaults to CE to make it look nice.
-	//widthPerColumn - Screen's width for every column.
-	//height - Screen's height.
-
-	var/width = widthPerColumn
-
-	var/HTML = "<center>"
-	if(SSjob.occupations.len <= 0)
-//		HTML += "The job SSticker is not yet finished creating jobs, please try again later"
-		HTML += "<center><a href='?_src_=prefs;preference=job;task=close'>Done</a></center><br>" // Easier to press up here.
-
-	else
-//		HTML += "<b>Choose class preferences</b><br>"
-//		HTML += "<div align='center'>Left-click to raise a class preference, right-click to lower it.<br></div>"
-		HTML += "<center><a href='?_src_=prefs;preference=job;task=close'>Done</a></center>" // Easier to press up here.
-		if(joblessrole != RETURNTOLOBBY && joblessrole != BERANDOMJOB) // this is to catch those that used the previous definition and reset.
-			joblessrole = RETURNTOLOBBY
-		HTML += "<i>Click on an unlocked Class to get more information</i><br>"
-		HTML += "<b>If Role Unavailable:</b><font color='purple'><a href='?_src_=prefs;preference=job;task=nojob'>[joblessrole]</a></font><BR>"
-		HTML += "<script type='text/javascript'>function setJobPrefRedirect(level, rank) { window.location.href='?_src_=prefs;preference=job;task=setJobLevel;level=' + level + ';text=' + encodeURIComponent(rank); return false; }</script>"
-		HTML += "<table width='100%' cellpadding='1' cellspacing='0'><tr><td width='20%'>" // Table within a table for alignment, also allows you to easily add more colomns.
-		HTML += "<table width='100%' cellpadding='1' cellspacing='0'>"
-		var/index = -1
-
-		//The job before the current job. I only use this to get the previous jobs color when I'm filling in blank rows.
-		var/datum/job/lastJob
-		for(var/datum/job/job in sortList(SSjob.occupations, GLOBAL_PROC_REF(cmp_job_display_asc)))
-			if(!job.spawn_positions)
-				continue
-			if(job.title in GLOB.villain_positions)
-				continue
-
-			index += 1
-//			if((index >= limit) || (job.title in splitJobs))
-			if(index >= limit)
-				width += widthPerColumn
-				if((index < limit) && (lastJob != null))
-					//If the cells were broken up by a job in the splitJob list then it will fill in the rest of the cells with
-					//the last job's selection color. Creating a rather nice effect.
-					for(var/i = 0, i < (limit - index), i += 1)
-						HTML += "<tr bgcolor='#000000'><td width='60%' align='right'>&nbsp</td><td>&nbsp</td></tr>"
-				HTML += "</table></td><td width='20%'><table width='100%' cellpadding='1' cellspacing='0'>"
-				index = 0
-
-			if(job.title in splitJobs)
-				HTML += "<tr bgcolor='#000000'><td width='60%' align='right'><hr></td></tr>"
-
-			HTML += "<tr bgcolor='#000000'><td width='60%' align='right'>"
-			var/rank = job.title
-			var/used_name = job.display_title || job.title
-			if((pronouns == SHE_HER || pronouns == THEY_THEM_F) && job.f_title)
-				used_name = "[job.f_title]"
-			lastJob = job
-			if(is_banned_from(user.ckey, rank))
-				HTML += "[used_name]</td> <td><a href='?_src_=prefs;bancheck=[rank]'> BANNED</a></td></tr>"
-				continue
-			var/required_playtime_remaining = job.required_playtime_remaining(user.client)
-			if(required_playtime_remaining)
-				HTML += "[used_name]</td> <td><font color=red> \[ [get_exp_format(required_playtime_remaining)] as [job.get_exp_req_type()] \] </font></td></tr>"
-				continue
-			if(!job.player_old_enough(user.client))
-				var/available_in_days = job.available_in_days(user.client)
-				HTML += "[used_name]</td> <td><font color=red> \[IN [(available_in_days)] DAYS\]</font></td></tr>"
-				continue
-			#ifdef USES_PQ
-			if(!job.required && !isnull(job.min_pq) && (get_playerquality(user.ckey) < job.min_pq))
-				HTML += "<font color=#a59461>[used_name] (Min PQ: [job.min_pq])</font></td> <td> </td></tr>"
-				continue
-			#endif
-			if(!job.required && !isnull(job.max_pq) && (get_playerquality(user.ckey) > job.max_pq))
-				HTML += "<font color=#a59461>[used_name] (Max PQ: [job.max_pq])</font></td> <td> </td></tr>"
-				continue
-			if(length(job.virtue_restrictions) && length(job.vice_restrictions))
-				var/name
-				if(virtue.type in job.virtue_restrictions)
-					name = virtue.name
-				if(virtuetwo?.type in job.virtue_restrictions)
-					if(name)
-						name += ", "
-						name += virtuetwo.name
-					else
-						name = virtuetwo.name
-				if(virtue_background?.type in job.virtue_restrictions)
-					if(name)
-						name += ", "
-						name += virtue_background.name
-					else
-						name = virtue_background.name
-				// Check all vices
-				for(var/datum/charflaw/vice in list(vice1, vice2, vice3, vice4, vice5, vice6, charflaw))
-					if(vice?.type in job.vice_restrictions)
-						if(name)
-							name += ", "
-							name += vice.name
-						else
-							name = vice.name
-				if(!isnull(name))
-					HTML += "<font color='#a561a5'>[used_name] (Disallowed by Virtues / Vice: [name])</font></td> <td> </td></tr>"
-			if(length(job.virtue_restrictions))
-				var/name
-				if(virtue.type in job.virtue_restrictions)
-					name = virtue.name
-				if(virtuetwo?.type in job.virtue_restrictions)
-					if(name)
-						name += ", "
-						name += virtuetwo.name
-					else
-						name = virtuetwo.name
-				if(virtue_background?.type in job.virtue_restrictions)
-					if(name)
-						name += ", "
-						name += virtue_background.name
-					else
-						name = virtue_background.name
-				if(!isnull(name))
-					HTML += "<font color='#a59461'>[used_name] (Disallowed by Virtue: [name])</font></td> <td> </td></tr>"
-					continue
-			if(length(job.vice_restrictions))
-				var/list/restricted_vices = list()
-				// Check all vices
-				for(var/datum/charflaw/vice in list(vice1, vice2, vice3, vice4, vice5, vice6, charflaw))
-					if(vice?.type in job.vice_restrictions)
-						restricted_vices += vice.name
-				if(length(restricted_vices))
-					HTML += "<font color='#a56161'>[used_name] (Disallowed by Vice: [restricted_vices.Join(", ")])</font></td> <td> </td></tr>"
-					continue
-			var/job_unavailable = JOB_AVAILABLE
-			if(isnewplayer(parent?.mob))
-				var/mob/dead/new_player/new_player = parent.mob
-				job_unavailable = new_player.IsJobUnavailable(job.title, latejoin = FALSE)
-			var/static/list/acceptable_unavailables = list(
-				JOB_AVAILABLE,
-				JOB_UNAVAILABLE_SLOTFULL,
-			)
-			if(!(job_unavailable in acceptable_unavailables))
-				HTML += "<font color=#a36c63>[used_name]</font></td> <td> </td></tr>"
-				continue
-
-			var/job_display = used_name
-			//job_display += " <a href='?src=[REF(job)];explainjob=1'>{?}</a></span>"
-//			if((job_preferences[SSjob.overflow_role] == JP_LOW) && (rank != SSjob.overflow_role) && !is_banned_from(user.ckey, SSjob.overflow_role))
-//				HTML += "<font color=orange>[rank]</font></td><td></td></tr>"
-//				continue
-/*			if((rank in GLOB.command_positions) || (rank == "AI"))//Bold head jobs
-				HTML += "<b><span class='dark'><a href='?_src_=prefs;preference=job;task=tutorial;tut='[job.tutorial]''>[used_name]</a></span></b>"
-			else
-				HTML += span_dark("<a href='?_src_=prefs;preference=job;task=tutorial;tut='[job.tutorial]''>[used_name]</a>")*/
-
-			HTML += {"
-
+	var/list/HTML = list({"
 <style>
-
-
-.tutorialhover {
-	position: relative;
-	display: inline-block;
-	border-bottom: 1px dotted black;
-}
-
-.tutorialhover .tutorial {
-
-	visibility: hidden;
-	width: 280px;
-	background-color: black;
-	color: #e3c06f;
-	text-align: center;
-	border-radius: 6px;
-	padding: 5px 0;
-
-	position: absolute;
-	z-index: 1;
-	top: 100%;
-	left: 50%;
-	margin-left: -140px;
-}
-
-.tutorialhover:hover .tutorial{
-	visibility: visible;
-}
-
+.job-menu { max-width: 1080px; margin: 0 auto; padding: 16px; color: #ead9ce; font-family: "Segoe UI", sans-serif; line-height: 1.45; }
+.job-menu a { color: #f0d5ac; font-family: inherit !important; }
+.job-menu a:focus { outline: 2px solid #ebbc71; }
+.job-toolbar, .job-footer { padding: 12px 14px; background: #211614; border: 1px solid #674735; }
+.job-toolbar { position: relative; margin-bottom: 14px; }
+.job-toolbar p { margin: 0 85px 5px 0; }
+.job-toolbar .job-done { position: absolute; right: 14px; top: 12px; }
+.job-menu .job-action { display: inline-block; padding: 3px 9px; border: 1px solid #8b6048; background: #35231d; border-radius: 3px; }
+.job-menu a:hover { color: #fff0d6; border-color: #b68256; }
+.job-groups { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 -6px; }
+.job-group { box-sizing: border-box; flex: 1 1 270px; min-width: 0; margin: 0 6px 12px; background: #211614; border: 1px solid #674735; }
+.job-group h2 { margin: 0; padding: 8px 12px; font: 16px "New Rocker", Georgia, serif; color: #f1cf95; background: #36231c; border-bottom: 1px solid #795136; }
+.job-row { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid #49332c; }
+.job-row:last-child { border-bottom: 0; }
+.job-row:hover { background: #30201b; z-index: 1; }
+.job-label { flex: 1; min-width: 0; margin-right: 10px; overflow-wrap: break-word; }
+.job-menu .job-name { padding: 0; margin: 0; border: 0; background: transparent; }
+.job-locked .job-name { color: #d0bdb2; }
+.job-requirement { min-width: 0; max-width: 60%; color: #dfb58c; font-size: 12px; text-align: right; overflow-wrap: break-word; }
+.job-menu .job-priority { display: inline-block; min-width: 55px; text-align: center; line-height: 1.2; padding: 0 5px; margin: 0; border: 1px solid #82695d; border-radius: 3px; }
+.job-menu .job-high { color: #e0d3ff; background: #483464; }
+.job-menu .job-medium { color: #d3e8c4; background: #30442c; }
+.job-menu .job-low { color: #ffdfaf; background: #523922; }
+.job-menu .job-never { color: #dccac2; background: #322725; }
+.job-info { display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 10px 12px; background: #211614; color: #ead9ce; border: 1px solid #9b704e; box-shadow: 0 4px 10px #100000; }
+.job-label:hover .job-info, .job-name:focus + .job-info { display: block; }
+.job-footer { margin-top: 2px; }
 </style>
+<script type='text/javascript'>
+function setJobPrefRedirect(link) {
+	window.location.href = link.getAttribute('data-lower');
+	return false;
+}
+</script>
+<div class='job-menu'>
+	<div class='job-toolbar'>
+		<a class='job-action job-done' href='?_src_=prefs;preference=job;task=close'>Done</a>
+"})
+	if(SSjob.occupations.len <= 0)
+		HTML += "<p>Classes are still loading.</p></div>"
+	else
+		if(joblessrole != RETURNTOLOBBY && joblessrole != BERANDOMJOB)
+			joblessrole = RETURNTOLOBBY
+		HTML += "<p>Left-click a priority to raise it. Right-click to lower it.</p>"
+		HTML += "<p>If your role is unavailable: <a class='job-action' href='?_src_=prefs;preference=job;task=nojob'>[html_encode(joblessrole)]</a></p></div>"
 
-<div class="tutorialhover"> [job.class_setup_examine ? "<a href='?src=[REF(job)];explainjob=1'><font>[job_display]</font></a>" : "<font>[job_display]</font>"]</span>
-<span class="tutorial">[job.tutorial]<br>
-Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contrib_points]" : ""]</span>
-</div>
+		var/list/departments = list()
+		for(var/datum/job/job in sortList(SSjob.occupations, GLOBAL_PROC_REF(cmp_job_display_asc)))
+			if(!job.spawn_positions || (job.title in GLOB.villain_positions))
+				continue
+			var/department = SSjob.bitflag_to_department(job.department_flag, job.obsfuscated_job)
+			if(!departments[department])
+				departments[department] = list()
+			var/list/jobs = departments[department]
+			jobs += render_job_preference(user, job)
 
-			"}
+		HTML += "<div class='job-groups'>"
+		for(var/department in departments)
+			var/list/rows = departments[department]
+			HTML += "<div class='job-group'><h2>[html_encode(department)]</h2>[rows.Join()]</div>"
+		HTML += "</div><div class='job-footer'>"
+		if(lastclass)
+			HTML += "<a class='job-action' href='?_src_=prefs;preference=job;task=triumphthing'>Play as [html_encode(lastclass)] again</a> "
+		HTML += "<a class='job-action' href='?_src_=prefs;preference=job;task=reset'>Reset preferences</a></div>"
+	HTML += "</div>"
 
-			HTML += "</td><td width='40%'>"
-
-			var/prefLevelLabel = "ERROR"
-			var/prefLevelColor = "pink"
-			var/prefUpperLevel = -1 // level to assign on left click
-			var/prefLowerLevel = -1 // level to assign on right click
-
-			switch(job_preferences[job.title])
-				if(JP_HIGH)
-					prefLevelLabel = "High"
-					prefLevelColor = "slateblue"
-					prefUpperLevel = 4
-					prefLowerLevel = 2
-					var/mob/dead/new_player/P = user
-					if(istype(P))
-						P.topjob = job.title
-				if(JP_MEDIUM)
-					prefLevelLabel = "Medium"
-					prefLevelColor = "green"
-					prefUpperLevel = 1
-					prefLowerLevel = 3
-				if(JP_LOW)
-					prefLevelLabel = "Low"
-					prefLevelColor = "orange"
-					prefUpperLevel = 2
-					prefLowerLevel = 4
-				else
-					prefLevelLabel = "NEVER"
-					prefLevelColor = "red"
-					prefUpperLevel = 3
-					prefLowerLevel = 1
-
-			HTML += "<a class='white' href='?_src_=prefs;preference=job;task=setJobLevel;level=[prefUpperLevel];text=[rank]' oncontextmenu='javascript:return setJobPrefRedirect([prefLowerLevel], \"[rank]\");'>"
-
-//			if(rank == SSjob.overflow_role)//Overflow is special
-//				if(job_preferences[SSjob.overflow_role] == JP_LOW)
-//					HTML += "<font color=green>Yes</font>"
-//				else
-//					HTML += "<font color=red>No</font>"
-//				HTML += "</a></td></tr>"
-//				continue
-
-			HTML += "<font color=[prefLevelColor]>[prefLevelLabel]</font>"
-			HTML += "</a></td></tr>"
-
-		for(var/i = 1, i < (limit - index), i += 1) // Finish the column so it is even
-			HTML += "<tr bgcolor='000000'><td width='60%' align='right'>&nbsp</td><td>&nbsp</td></tr>"
-
-		HTML += "</td'></tr></table>"
-		HTML += "</center></table><br>"
-
-//		var/message = "Be an [SSjob.overflow_role] if preferences unavailable"
-//		if(joblessrole == BERANDOMJOB)
-//			message = "Get random job if preferences unavailable"
-//		else if(joblessrole == RETURNTOLOBBY)
-//			message = "Return to lobby if preferences unavailable"
-//		HTML += "<center><br><a href='?_src_=prefs;preference=job;task=random'>[message]</a></center>"
-		if(user.client.prefs.lastclass)
-			HTML += "<center><a href='?_src_=prefs;preference=job;task=triumphthing'>PLAY AS [user.client.prefs.lastclass] AGAIN</a></center>"
-		else
-			HTML += "<br>"
-		HTML += "<center><a href='?_src_=prefs;preference=job;task=reset'>Reset</a></center>"
-
-	var/datum/browser/noclose/popup = new(user, "mob_occupation", "<div align='center'>Class Selection</div>", width, height)
+	var/datum/browser/noclose/popup = new(user, "mob_occupation", "<div align='center'>Class Selection</div>", 960, 660)
 	popup.set_window_options("can_close=0")
-	popup.set_content(HTML)
+	popup.set_content(HTML.Join())
 	popup.open(FALSE)
+
+/datum/preferences/proc/render_job_preference(mob/user, datum/job/job)
+	var/rank = job.title
+	var/used_name = job.display_title || rank
+	if((pronouns == SHE_HER || pronouns == THEY_THEM_F) && job.f_title)
+		used_name = job.f_title
+	used_name = html_encode(used_name)
+	var/rank_param = url_encode(rank)
+	var/requirement = job_preference_requirement(user, job)
+	if(requirement)
+		var/status = html_encode(requirement)
+		if(requirement == "Banned")
+			status = "<a href='?_src_=prefs;bancheck=[rank_param]'>[status]</a>"
+		return "<div class='job-row job-locked'><div class='job-label'><span class='job-name'>[used_name]</span></div><span class='job-requirement'>[status]</span></div>"
+
+	var/label = "Never"
+	var/style = "never"
+	var/upper_level = 3
+	var/lower_level = 1
+	switch(job_preferences[rank])
+		if(JP_HIGH)
+			label = "High"
+			style = "high"
+			upper_level = 4
+			lower_level = 2
+			var/mob/dead/new_player/player = user
+			if(istype(player))
+				player.topjob = rank
+		if(JP_MEDIUM)
+			label = "Medium"
+			style = "medium"
+			upper_level = 1
+			lower_level = 3
+		if(JP_LOW)
+			label = "Low"
+			style = "low"
+			upper_level = 2
+			lower_level = 4
+
+	var/name_control = "<span class='job-name' tabindex='0'>[used_name]</span>"
+	if(job.class_setup_examine)
+		name_control = "<a class='job-name' href='?src=[REF(job)];explainjob=1'>[used_name]</a>"
+	var/details = "Slots: [job.spawn_positions]"
+	if(job.round_contrib_points)
+		details += " &middot; RCP: +[job.round_contrib_points]"
+	return {"
+<div class='job-row'>
+	<div class='job-label'>[name_control]<div class='job-info'>[job.tutorial]<br>[details]</div></div>
+	<a class='job-priority job-[style]' href='?_src_=prefs;preference=job;task=setJobLevel;level=[upper_level];text=[rank_param]' data-lower='?_src_=prefs;preference=job;task=setJobLevel;level=[lower_level];text=[rank_param]' oncontextmenu='return setJobPrefRedirect(this);' aria-label='[used_name] priority: [label]'>[label]</a>
+</div>"}
+
+/datum/preferences/proc/job_preference_requirement(mob/user, datum/job/job)
+	if(is_banned_from(user.ckey, job.title))
+		return "Banned"
+	var/remaining = job.required_playtime_remaining(user.client)
+	if(remaining)
+		return "Requires [get_exp_format(remaining)] more as [job.get_exp_req_type()]"
+	if(!job.player_old_enough(user.client))
+		return "Available in [job.available_in_days(user.client)] days"
+	#ifdef USES_PQ
+	if(!job.required && !isnull(job.min_pq) && get_playerquality(user.ckey) < job.min_pq)
+		return "Min PQ: [job.min_pq]"
+	#endif
+	if(!job.required && !isnull(job.max_pq) && get_playerquality(user.ckey) > job.max_pq)
+		return "Max PQ: [job.max_pq]"
+
+	var/list/restrictions = list()
+	if(length(job.virtue_restrictions))
+		for(var/datum/virtue/chosen_virtue in list(virtue, virtuetwo, virtue_background))
+			if(chosen_virtue.type in job.virtue_restrictions)
+				restrictions |= chosen_virtue.name
+	if(length(job.vice_restrictions))
+		for(var/datum/charflaw/vice in list(vice1, vice2, vice3, vice4, vice5, vice6, charflaw))
+			if(vice.type in job.vice_restrictions)
+				restrictions |= vice.name
+	if(length(restrictions))
+		return "Restricted by [restrictions.Join(", ")]"
+
+	var/mob/dead/new_player/player = parent?.mob
+	if(istype(player))
+		switch(player.IsJobUnavailable(job.title, latejoin = FALSE))
+			if(JOB_AVAILABLE, JOB_UNAVAILABLE_SLOTFULL)
+				return null
+			if(JOB_UNAVAILABLE_RACE)
+				return "Species restriction"
+			if(JOB_UNAVAILABLE_PATRON)
+				var/list/patron_names = list()
+				for(var/patron_type in job.allowed_patrons)
+					var/datum/patron/patron = GLOB.patronlist[patron_type]
+					if(patron)
+						patron_names |= patron.name
+				if(length(patron_names))
+					return "Patron restriction: [english_list(patron_names, and_text = " or ")]"
+				return "Patron restriction"
+			if(JOB_UNAVAILABLE_SEX)
+				return "Sex restriction"
+			if(JOB_UNAVAILABLE_AGE)
+				return "Character age restriction"
+			if(JOB_UNAVAILABLE_LASTCLASS)
+				return "Played last round"
+			else
+				return "Unavailable"
+	return null
 
 /datum/preferences/proc/SetJobPreferenceLevel(datum/job/job, level)
 	if (!job)
@@ -1995,6 +2004,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 /datum/preferences/Topic(href, href_list, hsrc)			//yeah, gotta do this I guess..
 	. = ..()
+	if(usr?.client != parent)
+		return
 	if(href_list["close"])
 		var/client/C = usr.client
 		if(C)
@@ -2151,6 +2162,12 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		else
 			to_chat(usr, span_love("- You have been successfully <b>AGE-VERIFIED!</b>"))
 
+	else if(href_list["preference"] == "family_board")
+		if(!family_menu)
+			family_menu = new(src)
+		family_menu.handle_topic(user, href_list)
+		family_menu.show(user)
+		return
 	else if(href_list["preference"] == "culinary")
 		show_culinary_ui(user)
 		return
@@ -2165,6 +2182,13 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		if(mark_character_sheet_feature_seen("revenant_customization"))
 			refresh_character_sheet_if_open(user)
 		ShowCustomizers(user)
+		return
+	else if(href_list["preference"] == "origin_reset")
+		if(origin)
+			origin = null
+			save_character()
+			user << browse(null, "window=origin_map")
+			ShowChoices(user)
 		return
 	else if(href_list["preference"] == "origin_select")
 		select_origin(user, href_list["type"])
@@ -2352,7 +2376,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 				if("subclassoutfit")
 					var/list/choices = list("None")
-					var/datum/job/highest_pref = get_preview_job()
+					var/datum/job/highest_pref = get_highest_priority_job()
 					if(isnull(highest_pref))
 						to_chat(user, "<b>I don't have a Class set to High!</b>")
 					if(length(highest_pref?.job_subclasses))
@@ -2396,7 +2420,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 								to_chat(user, "In a place as lethal as PSYDONIA, the elderly are all but marvels... or beneficiaries of the habitually privileged. (-1 STR, -2 SPE, -1 PER, -2 CON, +3 INT, +1 FOR)")
 						// LETHALSTONE EDIT END
 						ResetJobs()
-						family = FAMILY_NONE
 						to_chat(user, "<font color='red'>Classes reset.</font>")
 
 				if("map_preference")
@@ -2515,10 +2538,10 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					var/faith_input = tgui_input_list(user, "The world rots. Which truth you bear?", "FAITH", faiths_named)
 					if(faith_input)
 						var/datum/faith/faith = faiths_named[faith_input]
-						to_chat(user, "<font color='yellow'>Faith: [faith.name]</font>")
-						to_chat(user, "Background: [faith.desc]")
-						to_chat(user, "<font color='purple'>Likely Worshippers: [faith.worshippers]</font>")
-						selected_patron = GLOB.patronlist[faith.godhead] || GLOB.patronlist[pick(GLOB.patrons_by_faith[faith_input])]
+						var/faith_info = "Background: [faith.desc]<br><br>"
+						faith_info += "<font color='#c58cff'>Likely Worshippers: [faith.worshippers]</font>"
+						to_chat(user, fieldset_block("Faith: [faith.name]", faith_info, "faithdesc_block"))
+						set_selected_patron(GLOB.patronlist[faith.godhead] || GLOB.patronlist[pick(GLOB.patrons_by_faith[faith_input])])
 
 				if("patron")
 					var/list/patrons_named = list()
@@ -2531,13 +2554,13 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						patrons_named[patron.name] = patron
 					var/god_input = tgui_input_list(user, "The first amongst many.", "PATRON", patrons_named)
 					if(god_input)
-						selected_patron = patrons_named[god_input]
-						to_chat(user, "<font color='yellow'>Patron: [selected_patron]</font>")
-						to_chat(user, "<font color='#FFA500'>Domain: [selected_patron.domain]</font>")
-						to_chat(user, "Background: [selected_patron.desc]")
-						to_chat(user, "<font color='purple'>Likely Worshippers: [selected_patron.worshippers]</font>")
-						to_chat(user, "<font color='white'>Considers these to be VIRTUES: [selected_patron.virtues]</font>")
-						to_chat(user, "<font color='red'>Considers these to be SINS: [selected_patron.sins]</font>")
+						set_selected_patron(patrons_named[god_input])
+						var/patron_info = "<font color='#FFA500'>Domain: [selected_patron.domain]</font><br><br>"
+						patron_info += "Background: [selected_patron.desc]<br><br>"
+						patron_info += "<font color='#c58cff'>Likely Worshippers: [selected_patron.worshippers]</font><br>"
+						patron_info += "<font color='white'>Considers these to be VIRTUES: [selected_patron.virtues]</font><br>"
+						patron_info += "<font color='red'>Considers these to be SINS: [selected_patron.sins]</font>"
+						to_chat(user, fieldset_block("Patron: [selected_patron.name]", patron_info, "patrondesc_block"))
 
 				if("polytheism")
 					var/list/polytheism_deities = list("NONE")
@@ -2707,24 +2730,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					if(new_color)
 						highlight_color = sanitize_hexcolor(new_color)
 
-				if("headshot")
-					to_chat(user, "<span class='notice'>Please use a relatively SFW image of the head and shoulder area to maintain immersion level. Lastly, ["<span class='bold'>do not use a real life photo or use any image that is less than serious.</span>"]</span>")
-					to_chat(user, "<span class='notice'>If the photo doesn't show up properly in-game, ensure that it's a direct image link that opens properly in a browser.</span>")
-					to_chat(user, "<span class='notice'>Keep in mind that the photo will be downsized to 325x325 pixels, so the more square the photo, the better it will look.</span>")
-					var/new_headshot_link = tgui_input_text(user, "Input the headshot link (https, hosts: gyazo, lensdump, imgbox, catbox, imgbb, filegarden):", "Headshot", headshot_link,  encode = FALSE)
-					if(new_headshot_link == null)
-						return
-					if(new_headshot_link == "")
-						headshot_link = null
-						ShowChoices(user)
-						return
-					if(!valid_headshot_link(user, new_headshot_link))
-						headshot_link = null
-						ShowChoices(user)
-						return
-					headshot_link = new_headshot_link
-					to_chat(user, "<span class='notice'>Successfully updated headshot picture</span>")
-					log_game("[user] has set their Headshot image to '[headshot_link]'.")
 				if("legacyhelp")
 					var/list/dat = list()
 					dat += "This slot was around since before major Flavortext / OOC changes.<br>"
@@ -2767,17 +2772,26 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					if(!edit_roleplay_ad(user))
 						return
 				if("flavortext")
+					skip_preview = FALSE
 					to_chat(user, "<span class='notice'>["<span class='bold'>Flavortext should not include nonphysical nonsensory attributes such as backstory or the character's internal thoughts.</span>"]</span>")
 					var/new_flavortext = tgui_input_text(user, "Input your character description:", "Flavortext", flavortext, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
-					if(new_flavortext == null)
+					if(isnull(new_flavortext))
 						return
+					var/previous_flavor_label = flavor_text_label()
 					if(new_flavortext == "")
 						flavortext = null
+					else
+						flavortext = new_flavortext
+						to_chat(user, "<span class='notice'>Successfully updated flavortext</span>")
+						log_game("[user] has set their flavortext'.")
+					if(slot_randomized)
+						skip_preview = TRUE
 						ShowChoices(user)
-						return
-					flavortext = new_flavortext
-					to_chat(user, "<span class='notice'>Successfully updated flavortext</span>")
-					log_game("[user] has set their flavortext'.")
+						return 1
+					var/current_flavor_label = flavor_text_label()
+					if(current_flavor_label != previous_flavor_label && current_tab == 0 && ("Flavor Text" in open_categories))
+						send_byjax(user, "preferences_browser", "preferences_flavortext_label", current_flavor_label)
+					return 1
 				if("ooc_notes")
 					to_chat(user, "<span class='notice'>["<span class='bold'>OOC notes should be used for roleplay hooks and general information about your character.</span>"]</span>")
 					var/new_ooc_notes = tgui_input_text(user, "Input your OOC preferences:", "OOC notes", ooc_notes, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
@@ -2826,20 +2840,23 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					log_game("[user] has set their noble gossip'.")
 
 				if("nsfwflavortext")
+					skip_preview = FALSE
 					to_chat(user, "<span class='notice'>["<span class='bold'>NSFW Flavortext can be used for setting things like body descriptions and other physical details that may be conisdered explicit.</span>"]</span>")
 					to_chat(user, "<font color = '#d6d6d6'>Leave blank to clear.</font>")
 					var/new_nsfwflavortext = tgui_input_text(user, "Input your character description:", "NSFW Flavortext", nsfwflavortext, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
 					if(new_nsfwflavortext == null)
 						return
 					if(new_nsfwflavortext == "")
-						new_nsfwflavortext = null
 						nsfwflavortext = null
 						to_chat(user, "<span class='notice'>Successfully deleted NSFW Flavor Text.</span>")
+					else
+						nsfwflavortext = new_nsfwflavortext
+						to_chat(user, "<span class='notice'>Successfully updated NSFW flavortext</span>")
+						log_game("[user] has set their NSFW flavortext'.")
+					if(slot_randomized)
+						skip_preview = TRUE
 						ShowChoices(user)
-						return
-					nsfwflavortext = new_nsfwflavortext
-					to_chat(user, "<span class='notice'>Successfully updated NSFW flavortext</span>")
-					log_game("[user] has set their NSFW flavortext'.")
+					return 1
 				if("erpprefs")
 					to_chat(user, "<span class='notice'>["<span class='bold'>Erotic Roleplay preferences. If you put 'anything goes' or 'no limits' here, do not be surprised if people take you up on it.</span>"]</span>")
 					to_chat(user, "<font color = '#d6d6d6'>Leave blank to clear.</font>")
@@ -2856,93 +2873,14 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					to_chat(user, "<span class='notice'>Successfully updated ERP Preferences.</span>")
 					log_game("[user] has set their ERP preferences'.")
 
-				if("img_gallery")
-
-					if(img_gallery.len >= 3)
-						to_chat(user, "You already have three images in your gallery!")
-						return
-
-					to_chat(user, "<span class='notice'>Please use an image ["<span class='bold'>of your character</span>"] to maintain immersion level. Lastly, ["<span class='bold'>do not use a real life photo or use any image that is less than serious.</span>"]</span>")
-					to_chat(user, "<span class='notice'>If the photo doesn't show up properly in-game, ensure that it's a direct image link that opens properly in a browser.</span>")
-					to_chat(user, "<span class='notice'>Keep in mind that all three images are displayed next to eachother and justified to fill a horizontal rectangle. As such, vertical images work best.</span>")
-					to_chat(user, "<span class='notice'>You can only have a maximum of ["<span class='bold'>THREE IMAGES</span>"] in your gallery at a time.</span>")
-
-					var/new_galleryimg = tgui_input_text(user, "Input the image link (https, hosts: gyazo, lensdump, imgbox, catbox, imgbb, filegarden):", "Gallery Image",  encode = FALSE)
-
-					if(new_galleryimg == null)
-						return
-					if(new_galleryimg == "")
-						new_galleryimg = null
-						ShowChoices(user)
-						return
-					if(!valid_headshot_link(user, new_galleryimg))
-						to_chat(user, "<span class='notice'>Invalid image link. Make sure it's a direct link from a valid host (gyazo, lensdump, imgbox, catbox, imgbb, filegarden).</span>")
-						new_galleryimg = null
-						ShowChoices(user)
-						return
-					img_gallery += new_galleryimg
-					to_chat(user, "<span class='notice'>Successfully added image to gallery.</span>")
-					log_game("[user] has added an image to their gallery: '[new_galleryimg]'.")
-
-				if("nsfw_img_gallery")
-
-					if(nsfw_img_gallery.len >= 3)
-						to_chat(user, "You already have three images in your gallery!")
-						return
-
-					to_chat(user, "<span class='notice'>Please use an image ["<span class='bold'>of your character</span>"] to maintain immersion level. Lastly, ["<span class='bold'>do not use a real life photo or use any image that is less than serious.</span>"]</span>")
-					to_chat(user, "<span class='notice'>If the photo doesn't show up properly in-game, ensure that it's a direct image link that opens properly in a browser.</span>")
-					to_chat(user, "<span class='notice'>Keep in mind that all three images are displayed next to eachother and justified to fill a horizontal rectangle. As such, vertical images work best.</span>")
-					to_chat(user, "<span class='notice'>You can only have a maximum of ["<span class='bold'>THREE IMAGES</span>"] in your gallery at a time.</span>")
-
-					var/new_galleryimg = tgui_input_text(user, "Input the image link (https, hosts: gyazo, lensdump, imgbox, catbox, imgbb, filegarden):", "Gallery Image",  encode = FALSE)
-
-					if(new_galleryimg == null)
-						return
-					if(new_galleryimg == "")
-						new_galleryimg = null
-						ShowChoices(user)
-						return
-					if(!valid_headshot_link(user, new_galleryimg))
-						to_chat(user, "<span class='notice'>Invalid image link. Make sure it's a direct link from a valid host (gyazo, lensdump, imgbox, catbox, imgbb, filegarden).</span>")
-						new_galleryimg = null
-						ShowChoices(user)
-						return
-					nsfw_img_gallery += new_galleryimg
-					to_chat(user, "<span class='notice'>Successfully added image to nsfw gallery.</span>")
-					log_game("[user] has added an image to their nsfw gallery: '[new_galleryimg]'.")
-
-				if("clear_gallery")
-					if(!img_gallery.len)
-						to_chat(user, "You don't have any images in your gallery to clear!")
-						return
-					var/dachoice = tgui_alert(user, "Do you really want to clear your image gallery?", "Clear Gallery", list("Yae", "Nae"))
-					if(dachoice == "Nae")
-						ShowChoices(user)
-						return
-					img_gallery = list()
-					to_chat(user, "<span class='notice'>Successfully cleared image gallery.</span>")
-					log_game("[user] has cleared their image gallery.")
-
-				if("clear_nsfw_gallery")
-					if(!nsfw_img_gallery.len)
-						to_chat(user, "You don't have any images in your nsfw gallery to clear!")
-						return
-					var/dachoice = tgui_alert(user, "Do you really want to clear your nsfw image gallery?", "Clear nsfw Gallery", list("Yae", "Nae"))
-					if(dachoice == "Nae")
-						ShowChoices(user)
-						return
-					nsfw_img_gallery = list()
-					to_chat(user, "<span class='notice'>Successfully cleared their nsfw image gallery.</span>")
-					log_game("[user] has cleared their nsfw image gallery.")
-
 				if("ooc_preview")
-					var/datum/examine_panel/preview_examine_panel = new(user)
-					preview_examine_panel.pref = src
-					preview_examine_panel.holder = user
-					preview_examine_panel.viewing = user
-					preview_examine_panel.previewing = "character"
-					preview_examine_panel.ui_interact(user)
+					open_examine_preview(user, GALLERY_FORM_CHARACTER)
+					return
+
+				if("character_gallery")
+					skip_preview = FALSE
+					open_character_gallery(user, GALLERY_FORM_CHARACTER)
+					return
 
 				if("rumour_preview")
 					var/msg = ""
@@ -3011,80 +2949,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 					song_title = new_title
 					to_chat(user, "<span class='notice'>Successfully updated song title.</span>")
 					log_game("[user] has set their song title.")
-
-				if("ooc_extra_img")
-					to_chat(user, "<span class='notice'>Add a link to images/videos (jpg, png, gif, mp4) that will be displayed in your Flavor Text.</span>")
-					to_chat(user, "<span class='notice'>Images/videos will be constrained by width but have limitless height. Suitable hosts: catbox, discord, gyazo, lensdump, imgbox, imgbb, filegarden.</span>")
-					to_chat(user, "<font color='#d6d6d6'>Leave a single space to delete it.</font>")
-					to_chat(user, "<font color='red'>Abuse of this will get you banned.</font>")
-					var/link = tgui_input_text(user, "Input the image/video link (https):", "OOC Extra Image", ooc_extra_img_link, encode = FALSE)
-					if(link == null)
-						return
-					if(link == "")
-						link = null
-						var/choice = tgui_alert(user, "Do you really want to clear your OOC Extra Image/Video/Gif?", "Clear OOC Extra Image/Video/Gif", list("Yae", "Nae"))
-						if(choice == "Nae")
-							ShowChoices(user)
-							return
-						ooc_extra_img = null
-						ooc_extra_img_link = null
-						to_chat(user, "<span class='notice'>Successfully deleted OOC Extra Image.</span>")
-						ShowChoices(user)
-						return
-					var/static/list/valid_ext = list("jpg", "jpeg", "png", "gif", "mp4")
-					if(!valid_headshot_link(user, link, FALSE, valid_ext))
-						link = null
-						ShowChoices(user)
-						return
-					ooc_extra_img_link = link
-					var/ext = LOWER_TEXT(splittext(link, ".")[length(splittext(link, "."))])
-					var/info
-					switch(ext)
-						if("jpg", "jpeg", "png", "gif")
-							ooc_extra_img = "<div align='center'><br><img src='[link]' style='max-width: 100%;'/></div>"
-							info = "an image."
-						if("mp4")
-							ooc_extra_img = "<div align='center'><br><video style='max-width: 100%;' controls><source src='[link]' type='video/mp4'></video></div>"
-							info = "a video."
-					to_chat(user, "<span class='notice'>Successfully updated OOC Extra Image with [info]</span>")
-					log_game("[user] has set their OOC Extra Image to '[link]'.")
-
-				if("nsfw_ooc_extra_img")
-					to_chat(user, "<span class='notice'>Add a link to NSFW images/videos (jpg, png, gif, mp4) that will be displayed in your NSFW Flavor Text.</span>")
-					to_chat(user, "<span class='notice'>Images/videos will be constrained by width but have limitless height. Suitable hosts: catbox, discord, gyazo, lensdump, imgbox, imgbb, filegarden.</span>")
-					to_chat(user, "<font color='#d6d6d6'>Leave a single space to delete it.</font>")
-					to_chat(user, "<font color='red'>Abuse of this will get you banned.</font>")
-					var/link = tgui_input_text(user, "Input the image/video link (https):", "NSFW OOC Extra Image", nsfw_ooc_extra_img_link, encode = FALSE)
-					if(link == null)
-						return
-					if(link == "")
-						link = null
-						var/choice = tgui_alert(user, "Do you really want to clear your NSFW OOC Extra Image/Video/Gif?", "Clear NSFW OOC Extra Image/Video/Gif", list("Yae", "Nae"))
-						if(choice == "Nae")
-							ShowChoices(user)
-							return
-						nsfw_ooc_extra_img = null
-						nsfw_ooc_extra_img_link = null
-						to_chat(user, "<span class='notice'>Successfully deleted NSFW OOC Extra Image.</span>")
-						ShowChoices(user)
-						return
-					var/static/list/valid_ext = list("jpg", "jpeg", "png", "gif", "mp4")
-					if(!valid_headshot_link(user, link, FALSE, valid_ext))
-						link = null
-						ShowChoices(user)
-						return
-					nsfw_ooc_extra_img_link = link
-					var/ext = LOWER_TEXT(splittext(link, ".")[length(splittext(link, "."))])
-					var/info
-					switch(ext)
-						if("jpg", "jpeg", "png", "gif")
-							nsfw_ooc_extra_img = "<div align='center'><br><img src='[link]' style='max-width: 100%;'/></div>"
-							info = "an image."
-						if("mp4")
-							nsfw_ooc_extra_img = "<div align='center'><br><video style='max-width: 100%;' controls><source src='[link]' type='video/mp4'></video></div>"
-							info = "a video."
-					to_chat(user, "<span class='notice'>Successfully updated NSFW OOC Extra Image with [info]</span>")
-					log_game("[user] has set their NSFW OOC Extra Image to '[link]'.")
 
 				if("familiar_prefs")
 					familiar_prefs.fam_show_ui()
@@ -3327,12 +3191,9 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						if(!VM.votable)
 							continue
 
-						var/friendlyname = "[VM.map_name] "
-						if (VM.voteweight <= 0)
-							friendlyname += " (disabled)"
-						maplist[friendlyname] = VM.map_name
+						maplist[VM.map_name] = VM.map_name
 					maplist[no_preference] = null
-					var/pickedmap = input(user, "Choose your preferred map. This will be used to help weight random map selection.", "Character Preference")  as null|anything in sortList(maplist)
+					var/pickedmap = input(user, "Choose a map to vote for automatically when you do not cast a ballot and auto-voting is enabled.", "Character Preference")  as null|anything in sortList(maplist)
 					if (pickedmap)
 						preferred_map = maplist[pickedmap]
 
@@ -3384,31 +3245,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						domhand = 2
 					else
 						domhand = 1
-				if("family")
-					var/list/famtree_options_list = list(FAMILY_NONE, FAMILY_PARTIAL, FAMILY_NEWLYWED, "EXPLAIN THIS TO ME")
-					if(age != AGE_ADULT)
-						famtree_options_list = list(FAMILY_NONE, FAMILY_PARTIAL, FAMILY_NEWLYWED, FAMILY_FULL, "EXPLAIN THIS TO ME")
-					var/new_family = tgui_input_list(user, "SELECT YOUR HERO'S BOND", "BLOOD IS THICKER THAN WATER", famtree_options_list, family)
-					if(new_family == "EXPLAIN THIS TO ME")
-						to_chat(user, span_purple("\
-						--[FAMILY_NONE] will disable this feature.<br>\
-						--[FAMILY_PARTIAL] will assign you as a progeny of a local house based on your species. This feature will instead assign you as a aunt or uncle to a local family if your older than ADULT.<br>\
-						--[FAMILY_NEWLYWED] assigns you a spouse without adding you to a family. Setspouse will prioritize pairing you with another newlywed with the same name as your setspouse.<br>\
-						--[FAMILY_FULL] will attempt to assign you as matriarch or patriarch of one of the local houses of the kingdom/town. Setspouse will will prevent \
-						players with the setspouse = None from matching with you unless their name equals your setspouse."))
-
-					else if(new_family)
-						family = new_family
-						setspouse = null
-						gender_choice = ANY_GENDER
-						xenophobe_pref = 0
 				//Setspouse is part of the family subsystem. It will check existing families for this character and attempt to place you in this family.
-				if("setspouse")
-					var/newspouse = tgui_input_text(user, "INPUT THE IDENTITY OF ANOTHER HERO", "TIL DEATH DO US PART")
-					if(newspouse)
-						setspouse = newspouse
-					else
-						setspouse = null
 				//Gender_choice is part of the family subsytem. It will check existing families members with the same preference of this character and attempt to place you in this family.
 				if("gender_choice")
 					// If pronouns are neutral, lock to ANY_GENDER
@@ -3420,26 +3257,6 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						var/new_gender_choice  = tgui_input_list(user, "SELECT YOUR HERO'S PREFERENCE", "TO LOVE AND TO CHERISH", gender_choice_option_list, gender_choice)
 						if(new_gender_choice)
 							gender_choice = new_gender_choice
-				if("species_choice")
-					var/list/restriction_options = list("Unrestricted", "Same Race", "Select Specific Race")
-					var/choice = tgui_input_list(user, "SELECT SPOUSE SPECIES RESTRICTION", "SPECIES RESTRICTION", restriction_options)
-					if(choice == "Unrestricted")
-						xenophobe_pref = 0
-						restricted_species_pref = null
-						to_chat(user, "Spouse species is unrestricted.")
-					else if(choice == "Same Race")
-						xenophobe_pref = 1
-						restricted_species_pref = null
-						to_chat(user, "Spouse species will be restricted to your race.")
-					else if(choice == "Select Specific Race")
-						var/list/available_races = list()
-						for(var/race_name in GLOB.roundstart_races)
-							available_races += race_name
-						var/selected_race = tgui_input_list(user, "SELECT ALLOWED SPOUSE RACE", "SPECIES SELECTION", available_races)
-						if(selected_race)
-							xenophobe_pref = 2
-							restricted_species_pref = selected_race
-							to_chat(user, "Spouse species will be restricted to [selected_race].")
 				if("hotkeys")
 					hotkeys = !hotkeys
 					if(hotkeys)
@@ -3681,15 +3498,24 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 							preview_erect_state = ERECT_STATE_NONE
 
 				if("save")
-					save_preferences()
-					save_character()
-					to_chat(user, span_notice("CHARACTER SAVED."))
+					if(savefile_ready(user, "saving"))
+						COOLDOWN_START(src, savefile_cooldown, SAVEFILE_COOLDOWN_TIME)
+						save_preferences()
+						save_character()
+						to_chat(user, span_notice("CHARACTER SAVED."))
 
 				if("load")
-					load_preferences()
-					load_character()
+					if(savefile_ready(user, "undoing"))
+						COOLDOWN_START(src, savefile_cooldown, SAVEFILE_COOLDOWN_TIME)
+						load_preferences()
+						load_character()
 
 				if("changeslot")
+					if(!COOLDOWN_FINISHED(src, slot_choice_cooldown))
+						to_chat(user, span_warning("Wait a moment before changing character again."))
+						ShowChoices(user)
+						return 1
+					COOLDOWN_START(src, slot_choice_cooldown, SAVEFILE_COOLDOWN_TIME)
 					var/list/choices = list()
 					if(path)
 						var/savefile/S = new /savefile(path)
@@ -3707,6 +3533,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 						if(!load_character(choice))
 							random_character(null, FALSE, FALSE)
 							save_character()
+						SSfamilytree.RestoreAd(src)
 
 				if("tab")
 					if (href_list["tab"])
@@ -3715,46 +3542,41 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	ShowChoices(user)
 	return 1
 
-/datum/preferences/proc/resolve_loadout_to_color(item_path)
-	if (loadout && (item_path == loadout.path) && loadout_1_hex && length(loadout_1_hex))
-		return loadout_1_hex
-	if (loadout2 && (item_path == loadout2.path) && loadout_2_hex && length(loadout_2_hex))
-		return loadout_2_hex
-	if (loadout3 && (item_path == loadout3.path) && loadout_3_hex && length(loadout_3_hex))
-		return loadout_3_hex
-	if (loadout4 && (item_path == loadout4.path) && loadout_4_hex && length(loadout_4_hex))
-		return loadout_4_hex
-	if (loadout5 && (item_path == loadout5.path) && loadout_5_hex && length(loadout_5_hex))
-		return loadout_5_hex
-	if (loadout6 && (item_path == loadout6.path) && loadout_6_hex && length(loadout_6_hex))
-		return loadout_6_hex
-	if (loadout7 && (item_path == loadout7.path) && loadout_7_hex && length(loadout_7_hex))
-		return loadout_7_hex
-	if (loadout8 && (item_path == loadout8.path) && loadout_8_hex && length(loadout_8_hex))
-		return loadout_8_hex
-	if (loadout9 && (item_path == loadout9.path) && loadout_9_hex && length(loadout_9_hex))
-		return loadout_9_hex
-	if (loadout10 && (item_path == loadout10.path) && loadout_10_hex && length(loadout_10_hex))
-		return loadout_10_hex
+/**
+ * Whether Save and Undo may open the savefile, warning the user while savefile_cooldown runs
+ *
+ * It never starts the cooldown, so each caller starts it once it goes ahead
+ */
+/datum/preferences/proc/savefile_ready(mob/user, action_text)
+	if(COOLDOWN_FINISHED(src, savefile_cooldown))
+		return TRUE
+	to_chat(user, span_warning("Wait a moment before [action_text] again."))
+	return FALSE
 
+/datum/preferences/proc/resolve_loadout_to_color(item_path)
+	for(var/i = 1 to LOADOUT_SLOT_COUNT)
+		var/datum/loadout_item/item = vars[i == 1 ? "loadout" : "loadout[i]"]
+		var/color = vars["loadout_[i]_hex"]
+		if(istype(item) && item.path == item_path && length(color))
+			return color
 	return FALSE
 
 /datum/preferences/proc/resolve_loadout_to_name(item_path)
-	for(var/i = 1 to 10)
+	for(var/i = 1 to LOADOUT_SLOT_COUNT)
 		var/datum/loadout_item/item = vars[i == 1 ? "loadout" : "loadout[i]"]
 		if(istype(item) && item.path == item_path && vars["loadout_[i]_name"])
 			return get_loadout_text(i, TRUE)
 	return FALSE
 
 /datum/preferences/proc/resolve_loadout_to_desc(item_path)
-	for(var/i = 1 to 10)
+	for(var/i = 1 to LOADOUT_SLOT_COUNT)
 		var/datum/loadout_item/item = vars[i == 1 ? "loadout" : "loadout[i]"]
 		if(istype(item) && item.path == item_path && vars["loadout_[i]_desc"])
 			return get_loadout_text(i)
 	return FALSE
 
 
-/datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, dragon_special_race = FALSE)
+/datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, dragon_special_race = FALSE, keep_name = FALSE)
 	if(skip_normal_prefs)
 		// Gnoll ads use the separate gnoll preferences, never the normal slot's ad.
 		character.roleplay_ad = gnoll_prefs?.roleplay_ad
@@ -3764,7 +3586,9 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		// For gnolls spawning from a non-gnoll base slot, we must not apply any base-slot state.
 		// Set species to gnoll immediately so advclass check_requirements can read dna.species.type.
 		character.set_species(/datum/species/gnoll, icon_update = FALSE)
-		// Set gender to MALE as a neutral default; gnoll pronouns override the displayed pronoun.
+		var/datum/species/gnoll/gnoll_species = character.dna.species
+		gnoll_species.set_drain_type(character, gnoll_drain_type)
+		// Set gender to MALE as a neutral default. Gnoll pronouns override the displayed pronoun
 		character.gender = MALE
 		if(gnoll_prefs?.gnoll_pronouns)
 			character.pronouns = gnoll_prefs.gnoll_pronouns
@@ -3772,6 +3596,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		character.real_name = gnoll_name
 		character.name = gnoll_name
 		character.dna.real_name = gnoll_name
+		character.pref_base_name = gnoll_name
 		return
 
 	if(randomise[RANDOM_SPECIES] && !character_setup)
@@ -3783,8 +3608,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 
 	fix_duplicate_vices()
 
-	// Bandaid to undo no arm flaw prosthesis
-	if(charflaw)
+	// A freshly allocated preview has no prosthesis left over from another character.
+	if(charflaw && !istype(character, /mob/living/carbon/human/dummy/loadout_preview))
 		var/obj/item/bodypart/O = character.get_bodypart(BODY_ZONE_R_ARM)
 		if(O)
 			O.drop_limb(TRUE)
@@ -3816,25 +3641,30 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		character.set_species(chosen_species, icon_update = FALSE, pref_load = src)
 	character.dna.update_body_size()
 
-	if((randomise[RANDOM_NAME] || randomise[RANDOM_NAME_ANTAG] && antagonist) && !character_setup)
-		slot_randomized = TRUE
-		real_name = pref_species.random_name(gender)
+	// keep_name is a live refresh of a character already in the round, whose own name is always in GLOB.chosen_names.
+	// /mob/living/carbon/human/proc/reapply_preferences() renames them itself
+	if(!keep_name)
+		if((randomise[RANDOM_NAME] || randomise[RANDOM_NAME_ANTAG] && antagonist) && !character_setup)
+			slot_randomized = TRUE
+			real_name = pref_species.random_name(gender)
 
-	if(roundstart_checks)
-		if(CONFIG_GET(flag/humans_need_surnames) && ((pref_species.id == "human") || (pref_species.id == "humen")))
-			var/firstspace = findtext(real_name, " ")
-			var/name_length = length(real_name)
-			if(!firstspace)	//we need a surname
-				real_name += " [pick(GLOB.last_names)]"
-			else if(firstspace == name_length)
-				real_name += "[pick(GLOB.last_names)]"
+		if(roundstart_checks)
+			if(CONFIG_GET(flag/humans_need_surnames) && ((pref_species.id == "human") || (pref_species.id == "humen")))
+				var/firstspace = findtext(real_name, " ")
+				var/name_length = length(real_name)
+				if(!firstspace)	//we need a surname
+					real_name += " [pick(GLOB.last_names)]"
+				else if(firstspace == name_length)
+					real_name += "[pick(GLOB.last_names)]"
 
-	if(real_name in GLOB.chosen_names)
-		character.real_name = pref_species.random_name(gender)
-	else
-		character.real_name = real_name
-	character.name = character.real_name
+		if(real_name in GLOB.chosen_names)
+			character.real_name = pref_species.random_name(gender)
+		else
+			character.real_name = real_name
+		character.name = character.real_name
+		character.pref_base_name = character.real_name
 	if(!character_setup)
+		character.automatic_egg_laying = automatic_egg_laying_default
 		character.set_background_stat_identity(parent?.ckey, real_name)
 
 	if((selected_title != "None" && pref_species.use_titles) && selected_title != null)
@@ -3875,13 +3705,18 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	character.set_patron(selected_patron)
 	character.backpack = backpack
 
-	character.familytree_pref = family
+	if(parent)
+		character.family_id = "[parent.ckey]/[default_slot]"
+	character.family_profile_name = real_name
+	character.random_match = random_match_on ? random_match.Copy() : list()
 	character.gender_choice_pref = gender_choice
-	character.setspouse = setspouse
-	character.xenophobe = xenophobe_pref
-	character.restricted_species = restricted_species_pref
+	character.species_filter = species_filter.Copy()
+	character.species_blacklist = species_blacklist
+	character.take_house_name = take_house_name
 
 	character.jumpsuit_style = jumpsuit_style
+	if(!character_setup)
+		character.bounty_presets = length(bounty_presets) ? sanitize_character_bounty_presets(bounty_presets) : null
 
 	// Apply multiple vices system
 	character.vices = list()
@@ -3905,6 +3740,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	character.dna.real_name = character.real_name
 
 	character.headshot_link = headshot_link
+	COPY_GALLERY_PRESENTATION(character, src)
+	character.headshot_frame_chat = headshot_frame_chat
 
 	character.origin = origin ? origin.name : "Unknown"
 	for(var/trait in origin?.origin_traits)
@@ -3956,6 +3793,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	character.vocal_speed = bark_speed
 	character.vocal_pitch = bark_pitch
 	character.vocal_pitch_range = bark_variance
+	character.apply_dragon_bark()
 
 	//if(parent)
 	//	var/list/L = get_player_curses(parent.ckey)
@@ -4051,6 +3889,7 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 		reset_all_customizer_accessory_colors()
 
 /proc/valid_headshot_link(mob/user, value, silent = FALSE, list/valid_extensions = list("jpg", "png", "jpeg"))
+	// IMAGE_LINK_HOSTS_TEXT must name the same hosts
 	var/static/link_regex = regex(@"i\.gyazo\.com/|.\.l3n\.co/|(images2|thumbs2)\.imgbox\.com/|files\.catbox\.moe/|i\.ibb\.co/|file\.garden/") //gyazo, lensdump, imgbox, catbox, imgbb, filegarden
 
 	if(!length(value))
@@ -4065,6 +3904,12 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	if(!findtext(value, ".") || findtext(value, "<") || findtext(value, ">") || findtext(value, "]") || findtext(value, "\[") || findtext(value, "'") || findtext(value, "\""))	//there is no link in the world that would ever need < or >
 		if(!silent)
 			to_chat(user, "<span class='warning'>Invalid link!</span>")
+		return FALSE
+
+	// Text after a ? or # would let the link end in an allowed extension that is not the file's own
+	if(findtext(value, "?") || findtext(value, "#"))
+		if(!silent)
+			to_chat(user, "<span class='warning'>The link must be a direct link to the file, without '?' or '#'!</span>")
 		return FALSE
 	var/list/value_split = splittext(value, ".")
 
@@ -4122,3 +3967,8 @@ Slots: [job.spawn_positions] [job.round_contrib_points ? "RCP: +[job.round_contr
 	return dat
 
 #undef MAX_SONG_TITLE_LENGTH
+
+/datum/preferences/proc/flavor_text_label()
+	if(length(flavortext) < MINIMUM_FLAVOR_TEXT)
+		return "<font color='#802929'>Flavortext</font>"
+	return "Flavortext"

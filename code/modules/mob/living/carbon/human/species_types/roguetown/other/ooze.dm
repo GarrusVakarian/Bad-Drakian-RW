@@ -1,6 +1,7 @@
 /datum/species/ooze
 	name = "Ooze"
 	id = "ooze"
+	race_groups = list("Construct")
 	desc = "<b>Ooze</b><br>\
 	In the dungeons and ruins of the duchy of Rockhill, corpses both ancient and fresh litter the ground. \
 	With the appearance of Rot in our realm there was a reactionary substance formed by the natural world, the Ooze. \
@@ -9,7 +10,7 @@
 	When an ooze consumes a corpse fresh, mummified, or skeletal, they retain the memories and skills of the fallen adventurers or commoners that litter the ruins. \
 	Taking on new life, they adopt the mannerisms of this formative meal even if they can realize and mentally separate from their template, although many think of themselves as these dead peoples, insisting this is but a second chance at life..<br>\
 	(+1 CON | +1 WIL | -1 INT) <br>\
-	Easy Dismember | Limb Regrowth | No Bones | No Blood</b></span><br><br>"
+	<a href='byond://winset?command=Racial-Features%20ooze'>Racial Features: Oozes</a><br>"
 
 
 	default_color = "79F299"
@@ -48,18 +49,34 @@
 						TRAIT_NASTY_EATER,
 						)
 	allowed_taur_types = list(
-		/obj/item/bodypart/taur/lamia,
-		/obj/item/bodypart/taur/spider,
-		/obj/item/bodypart/taur/horse,
-		/obj/item/bodypart/taur/tentacle,
-		/obj/item/bodypart/taur/feline,
-		/obj/item/bodypart/taur/drake,
-		/obj/item/bodypart/taur/otie,
-		/obj/item/bodypart/taur/deer,
-		/obj/item/bodypart/taur/wasp,
-		/obj/item/bodypart/taur/mermaid,
 		/obj/item/bodypart/taur/biglegs,
 		/obj/item/bodypart/taur/biglegsstanced,
+		/obj/item/bodypart/taur/otie,
+		/obj/item/bodypart/taur/canine,
+		/obj/item/bodypart/taur/venard,
+		/obj/item/bodypart/taur/drake,
+		/obj/item/bodypart/taur/dragon,
+		/obj/item/bodypart/taur/noodle,
+		/obj/item/bodypart/taur/horse,
+		/obj/item/bodypart/taur/goat,
+		/obj/item/bodypart/taur/deer,
+		/obj/item/bodypart/taur/redpanda,
+		/obj/item/bodypart/taur/rat,
+		/obj/item/bodypart/taur/skunk,
+		/obj/item/bodypart/taur/kitsune,
+		/obj/item/bodypart/taur/feline,
+		/obj/item/bodypart/taur/snep,
+		/obj/item/bodypart/taur/tiger,
+		/obj/item/bodypart/taur/spider,
+		/obj/item/bodypart/taur/centipede,
+		/obj/item/bodypart/taur/tentacle,
+		/obj/item/bodypart/taur/sloog,
+		/obj/item/bodypart/taur/ant,
+		/obj/item/bodypart/taur/wasp,
+		/obj/item/bodypart/taur/insect,
+		/obj/item/bodypart/taur/mermaid,
+		/obj/item/bodypart/taur/lamia,
+		/obj/item/bodypart/taur/lamiastriped
 	)
 	enflamed_icon = "widefire"
 	customizers = list(
@@ -254,9 +271,33 @@
 	STASPD = 2
 
 /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/revive(full_heal = FALSE, admin_revive = FALSE, bypass_foreign_brain_check = FALSE)
+	var/obj/shapeshift_holder/ooze_death/H = get_ooze_revival_holder()
+	if(!H)
+		return FALSE
+	var/mob/living/body = H.stored
+	H.restore(death = FALSE)
+	return !QDELETED(body) && body.loc != H && !body.notransform && body.stat != DEAD
+
+/// Restore a miracle's suffering patient and redirect its aftereffects to the humanoid.
+/obj/shapeshift_holder/ooze_death/proc/revive_patient(list/targets)
+	var/mob/living/patient = targets[1]
+	if(QDELETED(patient) || patient.get_ooze_revival_holder() != src)
+		return null
+	var/mob/living/body = stored
+	if(!patient.revive())
+		return null
+	targets[1] = body
+	return body
+
+/// Ordinary mobs and voluntary blob forms are not collapsed Ooze patients.
+/mob/living/proc/get_ooze_revival_holder()
+	return null
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/get_ooze_revival_holder()
 	var/obj/shapeshift_holder/ooze_death/H = locate() in src
-	if(H)
-		H.restore(death = FALSE)
+	if(QDELETED(H) || H.restoring || H.shape != src || QDELETED(H.stored) || !ishuman(H.stored) || H.stored.loc != H || !HAS_TRAIT(H.stored, TRAIT_OOZE_SUFFERING))
+		return null
+	return H
 
 /obj/effect/proc_holder/spell/targeted/shapeshift/ooze/Shapeshift(mob/living/caster)
 	if(locate(/obj/shapeshift_holder) in caster)
@@ -278,9 +319,14 @@
 		playsound(caster.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
 		caster.spawn_gibs(FALSE)
 
+/obj/shapeshift_holder/ooze_death
+	/// Collapse time for miracles that only restore a recently lost life.
+	var/collapsed_at
+
 /obj/shapeshift_holder/ooze_death/Initialize(mapload,mob/living/caster)
 	if(!caster)
 		return ..()
+	collapsed_at = world.time
 	shape = loc
 	if(!istype(shape))
 		CRASH("shapeshift holder created outside mob/living")

@@ -136,12 +136,15 @@
  */
 /proc/slur(n)
 	var/phrase = STRIP_HTML_SIMPLE(n, MAX_MESSAGE_LEN)
-	var/leng = length_char(phrase)
-	var/counter=length_char(phrase)
-	var/newphrase=""
-	var/newletter=""
-	while(counter>=1)
-		newletter=copytext_char(phrase,(leng-counter)+1,(leng-counter)+2)
+	var/phrase_length = length_char(phrase)
+	var/newphrase = ""
+	var/static/regex/html_entity = regex(@"^&(?:#[0-9]{1,7}|#[xX][0-9A-Fa-f]{1,6}|[A-Za-z][A-Za-z0-9]{0,30});")
+	for(var/index = 1; index <= phrase_length; index++)
+		var/newletter = copytext_char(phrase, index, index + 1)
+		if(newletter == "&" && html_entity.Find(copytext_char(phrase, index, index + 33)))
+			newphrase += html_entity.match
+			index += length(html_entity.match) - 1
+			continue
 		if(rand(1,3)==3)
 			if(LOWER_TEXT(newletter)=="o")
 				newletter="u"
@@ -167,10 +170,11 @@
 				newletter+="[newletter][newletter]"
 			else
 				;;
-		newphrase+="[newletter]";counter-=1
+		newphrase += newletter
 	return newphrase
 
 /// Makes you talk like you got cult stunned, which is slurring but with some dark messages
+// Except up, its Psyphied so this is what you get from being sundered instead, thank you whoever left this, I will cook.
 /proc/cultslur(n) // Inflicted on victims of a stun talisman
 	var/phrase = STRIP_HTML_SIMPLE(n,MAX_MESSAGE_LEN)
 	var/leng = length_char(phrase)
@@ -189,14 +193,13 @@
 			if(LOWER_TEXT(newletter)=="u")
 				newletter="oo"
 			if(LOWER_TEXT(newletter)=="c")
-				newletter=" NAR "
+				newletter="lr"
+			if(LOWER_TEXT(newletter)=="e")
+				newletter="do"
+			if(LOWER_TEXT(newletter)=="zizo") //YOU WISH
+				newletter="psy"
 			if(LOWER_TEXT(newletter)=="s")
-				newletter=" SIE "
-		if(prob(25))
-			if(newletter==" ")
-				newletter=" no hope... "
-			if(newletter=="H")
-				newletter=" IT COMES... "
+				newletter="zr"
 
 		switch(rand(1,15))
 			if(1)
@@ -206,9 +209,9 @@
 			if(3)
 				newletter="fth"
 			if(4)
-				newletter="nglu"
+				newletter="zghl"
 			if(5)
-				newletter="glor"
+				newletter="psyzl"
 			else
 				;;
 		newphrase+="[newletter]";counter-=1
@@ -655,6 +658,8 @@
 			cmode = FALSE
 			SSdroning.kill_droning(client)
 			SSdroning.play_area_sound(get_area(src), client)
+			// The area loop as well, which entering the area skipped in combat mode
+			SSdroning.play_loop(get_area(src), client)
 		if(hud_used)
 			if(hud_used.cmode_button)
 				hud_used.cmode_button.update_icon()
@@ -664,6 +669,8 @@
 		cmode = FALSE
 		SSdroning.kill_droning(client)
 		SSdroning.play_area_sound(get_area(src), client)
+		// The area loop as well, which entering the area skipped in combat mode
+		SSdroning.play_loop(get_area(src), client)
 		clear_fullscreen("CMODE")
 		if(client && HAS_TRAIT(src, TRAIT_SCREENSHAKE))
 			animate(client, pixel_y)
@@ -867,7 +874,7 @@
 			orbit_link = " <a href='?src=[REF(O)];follow=[REF(source)]'>(Orbit)</a>"
 		to_chat(O, span_ghostalert("[message][(enter_link) ? " [enter_link]" : ""][orbit_link]"))
 		if(ghost_sound)
-			SEND_SOUND(O, sound(ghost_sound, volume = notify_volume))
+			SEND_SOUND(O, sound(ghost_sound, volume = overall_volume(O, notify_volume)))
 		if(flashwindow)
 			window_flash(O.client)
 		if(source)

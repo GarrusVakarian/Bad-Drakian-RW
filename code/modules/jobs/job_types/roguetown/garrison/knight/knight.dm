@@ -62,8 +62,9 @@
 	belt = /obj/item/storage/belt/rogue/leather/steel
 	backr = /obj/item/storage/backpack/rogue/satchel/black
 	id = /obj/item/scomstone/bad/garrison
+	belt_contents = list(/obj/item/storage/keyring/guardknight = 1)
+	unique_belt_contents = list(/obj/item/storage/keyring/guardknight)
 	backpack_contents = list(
-		/obj/item/storage/keyring/guardknight = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,
 	)
 

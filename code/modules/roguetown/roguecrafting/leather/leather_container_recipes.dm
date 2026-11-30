@@ -77,6 +77,12 @@
 	reqs = list(/obj/item/natural/hide/cured = 2,
 				/obj/item/rope = 1)
 
+/datum/crafting_recipe/roguetown/leather/container/bandolier
+	name = "bandolier"
+	result = /obj/item/clothing/cloak/bandolier
+	reqs = list(/obj/item/natural/hide/cured = 2,
+				/obj/item/rope = 1)
+
 /datum/crafting_recipe/roguetown/leather/container/twstrap
 	name = "knife bandolier"
 	result = /obj/item/twstrap
@@ -166,3 +172,9 @@
 	reqs = list(
 		/obj/item/natural/hide/cured = 1)
 	craftdiff = 2
+
+/datum/crafting_recipe/roguetown/leather/container/backpack_rogue_backpack_trader
+	name = "trader's pack"
+	result = /obj/item/storage/backpack/rogue/backpack/trader
+	reqs = list(/obj/item/natural/hide/cured = 3, /obj/item/natural/fibers = 1)
+	craftdiff = 3

@@ -50,7 +50,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		apply_voicepacks(character, player)
 	if(player.prefs.dnr_pref)
 		apply_dnr_trait(character, player)
-	for(var/slot in 1 to 10)
+	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
 		var/datum/loadout_item/item = player.prefs.vars[slot == 1 ? "loadout" : "loadout[slot]"]
 		if(!item)
 			continue
@@ -69,6 +69,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 
 /proc/apply_voicepacks(mob/living/carbon/human/character, client/player)
 	if(!player?.prefs)
+		return
+	if(istype(character.dna?.species, /datum/species/dragon) || istype(character.dna?.species, /datum/species/gnoll))
 		return
 	if(player.prefs.voice_pack != "Default")
 		var/datum/voicepack/VP = GLOB.voice_packs_list[player.prefs.voice_pack]
@@ -160,7 +162,10 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 				continue
 			triumphs_spent += triumph_cost
 			available_points = 0
-		apply_quirk(character, Q)
+		if(!apply_quirk(character, Q))
+			continue
+		if(Q.carries_to_beast_form)
+			LAZYOR(character.beast_form_quirks, Q)
 		if(istype(Q, /datum/quirk/virgin))
 			var/datum/component/virgin_nerves/nerves = character.GetComponent(/datum/component/virgin_nerves)
 			if(istype(nerves))
@@ -207,7 +212,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 
 /proc/virtue_check(datum/virtue/V, heretic = FALSE)
 	if(V)
-		if(istype(V,/datum/virtue/heretic) && !heretic)
+		if((V.requires_ascendant_patron || istype(V, /datum/virtue/heretic)) && !heretic)
 			return FALSE
 		return TRUE
 	return FALSE

@@ -7,16 +7,6 @@
 	target_sex_part = SEX_PART_COCK
 	knot_on_finish = TRUE
 
-/datum/sex_action/blowjob/shows_on_menu(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(!(. = ..()))
-		return FALSE
-	return !HAS_TRAIT(target, TRAIT_TINY)
-
-/datum/sex_action/blowjob/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(!(. = ..()))
-		return FALSE
-	return !HAS_TRAIT(target, TRAIT_TINY)
-
 /datum/sex_action/blowjob/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(HAS_TRAIT(user, TRAIT_TINY) && !HAS_TRAIT(target, TRAIT_TINY))
 		user.visible_message(span_warning("[user] starts licking [target]'s cock..."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
@@ -24,7 +14,7 @@
 		user.visible_message(span_warning("[user] starts sucking [target]'s cock..."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 	user.sexcon.show_progress = FALSE
 
-/datum/sex_action/blowjob/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/blowjob/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active)
 	var/do_subtle = user.sexcon.do_subtle_action
 	user.sexcon.show_progress = !do_subtle
 	user.sexcon.suppress_moan = target.sexcon.suppress_moan = do_subtle
@@ -52,6 +42,8 @@
 		for(var/i = 1; i <= burst_count; i++)
 			target.sexcon.cum_into(oral = TRUE, splashed_user = user, knot_action = src, knot_swap_roles = TRUE, knot_btm = user, consume_charge = i == 1 ? TRUE : FALSE, oral_extra_volume = extra_per_burst)
 			sleep(10)
+			if(still_active && !still_active.Invoke())
+				break
 
 	user.sexcon.suppress_moan = target.sexcon.suppress_moan = FALSE
 
@@ -62,6 +54,6 @@
 		user.visible_message(span_warning("[user] stops sucking [target]'s cock ..."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 
 /datum/sex_action/blowjob/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(target.sexcon.finished_check())
+	if(user.sexcon.finished_check())
 		return TRUE
 	return FALSE

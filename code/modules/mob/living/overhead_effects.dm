@@ -33,7 +33,7 @@
 				vis_contents += new /obj/effect/temp_visual/stress_event/invisible(null, M, icon_path, overlay_name, offset_list)
 				if(soundin)
 					var/turf/T = get_turf(src)
-					M.playsound_local(T, soundin, 100, FALSE)
+					M.playsound_local(T, soundin, 100, FALSE, max_distance = world.view)
 
 		if(ispath(private, /datum/patron))	//Patron signs.
 			var/datum/patron/private_patron = private
@@ -52,7 +52,7 @@
 						pass = TRUE
 					if(soundin && pass)
 						var/turf/T = get_turf(src)
-						H.playsound_local(T, soundin, 100, FALSE)
+						H.playsound_local(T, soundin, 100, FALSE, max_distance = world.view)
 			else
 				for(var/mob/living/carbon/human/H in viewers(world.view, src))
 					if(H.patron?.type == private_patron ||(H.client?.prefs?.polytheist_patron != "NONE" && H.client?.prefs?.polytheist_patron?.type == private_patron))
@@ -62,14 +62,15 @@
 							vis_contents += new /obj/effect/temp_visual/stress_event/invisible(null, H, icon_path, "sign_[private_patron::name]", offset_list, y_offset, icon_plane)
 						if(soundin)
 							var/turf/T = get_turf(src)
-							H.playsound_local(T, soundin, 100, FALSE)
+							H.playsound_local(T, soundin, 100, FALSE, max_distance = world.view)
 
 ///A simplified version of the proc that adds an overlay to the src and returns a reference to the appearance.
-///Has no offset adjustment for bodies / sprite size. Make sure to account for that if using it on carbons!
+/// Only applies the shared indicator offset; callers supply any other body adjustments.
 /mob/living/proc/play_overhead_indicator_simple(icon_path, overlay_name, clear_time, overlay_layer = ABOVE_MOB_LAYER, soundin = null, y_offset = 0, x_offset = 0)
 	var/mutable_appearance/appearance = mutable_appearance(icon_path, overlay_name, overlay_layer)
-	appearance.pixel_x += x_offset
-	appearance.pixel_y += y_offset
+	var/list/indicator_offset = get_mob_indicator_offset(src)
+	appearance.pixel_x += x_offset + indicator_offset[1]
+	appearance.pixel_y += y_offset + indicator_offset[2]
 	appearance.appearance_flags = RESET_COLOR
 	overlays_standing[overlay_layer] = appearance
 	apply_overlay(overlay_layer)
@@ -82,8 +83,9 @@
 ///Flick variant that returns something that can be animated after being made.
 /mob/living/proc/play_overhead_indicator_flick(icon_path, overlay_name, clear_time, overlay_layer = ABOVE_MOB_LAYER, soundin = null, y_offset = 0, x_offset = 0)
 	var/mutable_appearance/appearance = mutable_appearance(icon_path, overlay_name, overlay_layer)
-	appearance.pixel_x += x_offset
-	appearance.pixel_y += y_offset
+	var/list/indicator_offset = get_mob_indicator_offset(src)
+	appearance.pixel_x += x_offset + indicator_offset[1]
+	appearance.pixel_y += y_offset + indicator_offset[2]
 	appearance.appearance_flags = RESET_COLOR
 	var/atom/visual = flick_overlay_view(appearance, clear_time)
 	if(soundin)

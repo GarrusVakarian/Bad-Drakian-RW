@@ -629,6 +629,9 @@
 
 /obj/structure/spider/stickyweb/mirespider/CanPass(atom/movable/mover, turf/target)
 	if(isliving(mover))
+		var/mob/living/passenger = mover
+		if(passenger.get_mountable_mount())
+			return TRUE
 		if(prob(25) && !HAS_TRAIT(mover, TRAIT_WEBWALK))
 			to_chat(mover, "<span class='danger'>I get stuck in \the [src] for a moment.</span>")
 			return FALSE
@@ -661,10 +664,6 @@
 	associated_skill = /datum/skill/combat/polearms
 	heavy_metal = FALSE						//Stops spin animation, maybe.
 	thrown_damage_flag = "piercing"			//Checks peircing protection.
-
-/obj/item/ammo_casing/caseless/rogue/javelin/examine(mob/user)
-	. = ..()
-	. += span_info("Right-click it in your hand, or use Alt-grip / Twirl (default Alt+G), to twirl it one-handed. Safe at Journeyman Polearms skill.")
 
 /obj/item/ammo_casing/caseless/rogue/javelin/getonmobprop(tag)
 	. = ..()

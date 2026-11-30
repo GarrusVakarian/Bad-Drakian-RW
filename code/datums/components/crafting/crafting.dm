@@ -181,6 +181,11 @@
 				if(AM.flags_1 & HOLOGRAM_1)
 					continue
 				. += AM
+				var/list/crafting_items = AM.get_crafting_contents()
+				if(islist(crafting_items))
+					for(var/obj/item/crafting_item in crafting_items)
+						if(!QDELETED(crafting_item) && !(crafting_item.flags_1 & HOLOGRAM_1))
+							. |= crafting_item
 	for(var/slot in list(SLOT_R_STORE, SLOT_L_STORE))
 		. += user.get_item_by_slot(slot)
 
@@ -353,11 +358,13 @@
 				to_chat(user, span_warning("Something is in the way."))
 				return
 		for(var/obj/machinery/M in T)
+			if(R.structurecraft && istype(M, R.structurecraft))
+				continue
 			if(M.density)
 				to_chat(user, span_warning("Something is in the way."))
 				return
 	if(R.req_table)
-		if(!(locate(/obj/structure/table) in T))
+		if(!(has_table_surface(T)))
 			to_chat(user, span_warning("I need to make this on a table."))
 			return
 	if(R.structurecraft)
@@ -521,6 +528,10 @@
 		for(var/A in R.reqs)
 			amt = R.reqs[A]
 			surroundings = get_environment(user)
+			// Apply the same ingredient eligibility check used by get_surroundings().
+			for(var/obj/item/ingredient in surroundings)
+				if(!ingredient.can_craft_with() || (ingredient.flags_1 & HOLOGRAM_1))
+					surroundings -= ingredient
 			for(var/atom/movable/IS in surroundings)
 				if(!R.subtype_reqs && (IS.type in subtypesof(A)))
 					surroundings.Remove(IS)
@@ -862,4 +873,3 @@
 
 /client
 	var/legacycraft = FALSE
-

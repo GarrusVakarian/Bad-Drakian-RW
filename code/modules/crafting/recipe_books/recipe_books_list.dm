@@ -27,7 +27,10 @@
 	icon_state = "book3_0"
 	base_icon_state = "book3"
 
-	types = list(/datum/anvil_recipe)
+	types = list(
+		/datum/book_entry/smelting,
+		/datum/anvil_recipe,
+	)
 
 /obj/item/recipe_book/engineering
 	name = "The Artificer's Handbook"
@@ -190,7 +193,7 @@
 	name = "Economy"
 	wiki_name = "Economy"
 	wiki_section = "Guides"
-	wiki_order = 1
+	wiki_order = 3
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/treasury_general, /datum/book_entry/treasury_realm, /datum/book_entry/treasury_merchant, /datum/book_entry/treasury_underground)
@@ -217,7 +220,16 @@
 	name = "Lands"
 	wiki_name = "Lands"
 	wiki_section = "Guides"
-	wiki_order = 3
+	wiki_order = 1
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/lands)
+
+/obj/item/recipe_book/racial_features
+	name = "Racial Features"
+	wiki_name = "Racial Features"
+	wiki_section = "Guides"
+	wiki_order = 0
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/racial_features)

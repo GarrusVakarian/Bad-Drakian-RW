@@ -124,7 +124,7 @@
 	)
 
 /datum/intent/Destroy()
-	if(chargedloop)
+	if(istype(chargedloop))
 		QDEL_NULL(chargedloop)
 	if(mob_light)
 		QDEL_NULL(mob_light)
@@ -139,9 +139,14 @@
 
 /datum/intent/proc/examine(mob/user)
 	var/list/inspec = list("----------------------")
-	inspec += "<br><span class='notice'><b>[name]</b> intent</span>"
-	if(desc)
-		inspec += "\n[desc]"
+	var/display_name = name
+	var/display_description = desc
+	if(!QDELETED(masteritem))
+		display_name = masteritem.get_intent_display_name(src)
+		display_description = masteritem.get_intent_display_description(src)
+	inspec += "<br><span class='notice'><b>[display_name]</b> intent</span>"
+	if(display_description)
+		inspec += "\n[display_description]"
 	if(reach != 1)
 		inspec += "\n<b>Reach:</b> [reach] paces"
 	if(effective_range)
@@ -321,6 +326,9 @@
 	if(glow_color && glow_intensity)
 		mob_light = mastermob.mob_light(glow_color, glow_intensity, FLASH_LIGHT_SPELLGLOW)
 	if(mob_charge_effect)
+		var/list/indicator_offset = get_mob_indicator_offset(mastermob)
+		mob_charge_effect.pixel_x = initial(mob_charge_effect.pixel_x) + indicator_offset[1]
+		mob_charge_effect.pixel_y = initial(mob_charge_effect.pixel_y) + indicator_offset[2]
 		mastermob.vis_contents += mob_charge_effect
 
 /datum/intent/proc/on_mouse_up()
@@ -361,35 +369,47 @@
 	noaa = TRUE
 	pointer = 'icons/effects/mousemice/human_give.dmi'
 
+/**
+ * Positional spell-charge loops, active from on_charge_start() until on_mouse_up().
+ *
+ * Tokens track movement during a charge. Native repeat keeps playback active when the charge
+ * outlasts its clip.
+ */
+
 /datum/looping_sound/invokegen
 	mid_sounds = list('sound/magic/charging.ogg')
 	mid_length = 130
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokefire
 	mid_sounds = list('sound/magic/charging_fire.ogg')
 	mid_length = 130
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokelightning
 	mid_sounds = list('sound/magic/charging_lightning.ogg')
 	mid_length = 130
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokeholy
 	mid_sounds = list('sound/magic/holycharging.ogg')
 	mid_length = 320
 	volume = 100
 	extra_range = 3
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/invokeascendant
 	mid_sounds = list('sound/magic/chargingold.ogg')
 	mid_length = 320
 	volume = 100
 	extra_range = 5
+	use_sound_tokens = TRUE
 
 /datum/looping_sound/flailswing
 	mid_sounds = list('sound/combat/wooshes/flail_swing.ogg')
