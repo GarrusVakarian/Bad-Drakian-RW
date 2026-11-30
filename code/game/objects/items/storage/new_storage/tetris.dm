@@ -20,6 +20,14 @@
 	var/grid_width
 	/// Height we occupy on the hud - Keep null to generate based on w_class
 	var/grid_height
+	var/mutable_appearance/storage_grid_underlay
+
+/obj/item/proc/set_storage_grid_underlay(mutable_appearance/new_underlay)
+	if(storage_grid_underlay)
+		underlays -= storage_grid_underlay
+	storage_grid_underlay = new_underlay
+	if(new_underlay)
+		underlays += new_underlay
 
 /obj/item/proc/inventory_flip(mob/user, force = FALSE)
 	if(!force && (user && ((!user.Adjacent(src) && !user.IsDirectlyAccessible(src)) || !isliving(user))))
@@ -102,7 +110,6 @@
 	var/datum/component/storage/master = master()
 	boxes.screen_loc = "[screen_start_x]:[screen_pixel_x],[screen_start_y]:[screen_pixel_y] to [screen_start_x+cols-1]:[screen_pixel_x],[screen_start_y-rows+1]:[screen_pixel_y]"
 	if(master.grid)
-		var/mutable_appearance/bound_underlay
 		var/screen_loc
 		var/screen_x
 		var/screen_y
@@ -116,11 +123,7 @@
 				var/used_gridheight = stored_item.grid_height
 
 				stored_item.mouse_opacity = MOUSE_OPACITY_OPAQUE
-				bound_underlay = get_bound_underlay(used_gridwidth, used_gridheight)
-				if(!bound_underlay)
-					bound_underlay = generate_bound_underlay(used_gridwidth, used_gridheight)
-					underlay_appearances_by_size["[used_gridwidth]x[used_gridheight]"] = bound_underlay
-				stored_item.underlays += bound_underlay
+				stored_item.set_storage_grid_underlay(get_bound_underlay(used_gridwidth, used_gridheight))
 				screen_loc = LAZYACCESSASSOC(master.item_to_grid_coordinates, stored_item, 1)
 				screen_loc = master.grid_coordinates_to_screen_loc(screen_loc)
 				screen_x = copytext(screen_loc, 1, findtext(screen_loc, ","))
@@ -142,11 +145,7 @@
 				stored_item.mouse_opacity = MOUSE_OPACITY_OPAQUE
 				var/used_gridwidth = stored_item.grid_width
 				var/used_gridheight = stored_item.grid_height
-				bound_underlay = get_bound_underlay(used_gridwidth, used_gridheight)
-				if(!bound_underlay)
-					bound_underlay = generate_bound_underlay(used_gridwidth, used_gridheight)
-					underlay_appearances_by_size["[used_gridwidth]x[used_gridheight]"] = bound_underlay
-				stored_item.underlays += bound_underlay
+				stored_item.set_storage_grid_underlay(get_bound_underlay(used_gridwidth, used_gridheight))
 				screen_loc = LAZYACCESSASSOC(master.item_to_grid_coordinates, stored_item, 1)
 				screen_loc = master.grid_coordinates_to_screen_loc(screen_loc)
 				screen_x = copytext(screen_loc, 1, findtext(screen_loc, ","))
@@ -536,8 +535,13 @@
 				testing("validate_grid_coordinates FAILED, coordinates already occupied, final_coordinates: ([final_coordinates])")
 				return FALSE
 	return TRUE
-/datum/component/storage/proc/get_bound_underlay(grid_width = world.icon_size, grid_height = world.icon_size, enchanted)
-	return LAZYACCESS(underlay_appearances_by_size, "[grid_width]x[grid_height]_[enchanted]")
+/datum/component/storage/proc/get_bound_underlay(grid_width = world.icon_size, grid_height = world.icon_size, enchanted = FALSE)
+	var/cache_key = "[grid_width]x[grid_height]_[enchanted]"
+	var/mutable_appearance/bound_underlay = underlay_appearances_by_size[cache_key]
+	if(!bound_underlay)
+		bound_underlay = generate_bound_underlay(grid_width, grid_height, enchanted)
+		underlay_appearances_by_size[cache_key] = bound_underlay
+	return bound_underlay
 
 /**
  * Generates and caches an underlay for the given width and height.
@@ -625,12 +629,13 @@
 	return TRUE
 
 /datum/component/storage/proc/grid_remove_item(obj/item/removed)
+	if(istype(removed))
+		removed.set_storage_grid_underlay(null)
 	first_coordinates_item -= removed
 	if(grid && LAZYACCESS(item_to_grid_coordinates, removed))
 		for(var/location in LAZYACCESS(item_to_grid_coordinates, removed))
 			LAZYREMOVE(grid_coordinates_to_item, location)
 		LAZYREMOVE(item_to_grid_coordinates, removed)
-		removed.underlays = null
 		return TRUE
 	return FALSE
 
@@ -745,7 +750,7 @@
 		if(grid_placement["rotate"])
 			storing.inventory_flip(null, TRUE)
 			// Physical insertion can draw the old outline while storage is open.
-			storing.underlays = null
+			storing.set_storage_grid_underlay(null)
 		grid_add_item(storing, grid_placement["coordinates"])
 	update_icon()
 	refresh_mob_views()
