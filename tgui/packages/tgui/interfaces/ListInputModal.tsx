@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import {
@@ -29,6 +29,7 @@ type ListInputData = {
   large_buttons: boolean;
   message: string;
   previewing: boolean;
+  stash_picker?: boolean;
   timeout: number;
   title: string;
   window_width?: number | null;
@@ -48,6 +49,7 @@ export const ListInputModal = (props) => {
     title,
     enable_preview,
     previewing,
+    stash_picker,
     window_width,
     window_height,
   } = data;
@@ -57,6 +59,7 @@ export const ListInputModal = (props) => {
   const [selected, setSelected] = useState(initialSelection);
   const [searchBarVisible, setSearchBarVisible] = useState(items.length > 9);
   const [searchQuery, setSearchQuery] = useState('');
+  const stashSubmitted = useRef(false);
 
   useEffect(() => {
     if (initialSelection > 0) {
@@ -161,6 +164,23 @@ export const ListInputModal = (props) => {
     setTimeout(() => document!.getElementById(selected.toString())?.focus(), 1);
   }
 
+  const submit = (entry: string | undefined) => {
+    if (stash_picker) {
+      if (entry === undefined || stashSubmitted.current) {
+        return;
+      }
+      stashSubmitted.current = true;
+    }
+    act('submit', { entry });
+  };
+
+  const takeAll = () => {
+    if (!stashSubmitted.current) {
+      stashSubmitted.current = true;
+      act('take_all');
+    }
+  };
+
   function handleKeyDown<T>(event: React.KeyboardEvent<T>) {
     const key = event.key;
     if (key === KEY.Down || key === KEY.Up) {
@@ -169,7 +189,7 @@ export const ListInputModal = (props) => {
     }
     if (key === KEY.Enter) {
       event.preventDefault();
-      act('submit', { entry: filteredItems[selected] });
+      submit(filteredItems[selected]);
     }
     if (!searchBarVisible && (isAlphabetic(key) || isNumeric(key))) {
       event.preventDefault();
@@ -219,6 +239,7 @@ export const ListInputModal = (props) => {
                 largeWindow={large_window}
                 filteredItems={filteredItems}
                 onClick={onClick}
+                onSubmit={stash_picker ? submit : undefined}
                 onFocusSearch={onFocusSearch}
                 searchBarVisible={searchBarVisible}
                 selected={selected}
@@ -231,7 +252,7 @@ export const ListInputModal = (props) => {
                 fluid
                 expensive
                 onEnter={() => {
-                  act('submit', { entry: filteredItems[selected] });
+                  submit(filteredItems[selected]);
                 }}
                 onChange={onSearch}
                 placeholder="Search..."
@@ -268,8 +289,24 @@ export const ListInputModal = (props) => {
                   </Stack.Item>
                 )}
                 <Stack.Item>
-                  <InputButtons input={filteredItems[selected]} />
+                  <InputButtons
+                    input={filteredItems[selected]}
+                    submitLabel={stash_picker ? 'Take' : undefined}
+                    disabled={
+                      stash_picker && filteredItems[selected] === undefined
+                    }
+                    on_submit={
+                      stash_picker
+                        ? () => submit(filteredItems[selected])
+                        : undefined
+                    }
+                  />
                 </Stack.Item>
+                {!!stash_picker && (
+                  <Stack.Item>
+                    <Button onClick={takeAll}>Take All</Button>
+                  </Stack.Item>
+                )}
               </Stack>
             </Stack.Item>
           </Stack>
@@ -288,6 +325,7 @@ const ListDisplay = (props) => {
   const {
     filteredItems,
     onClick,
+    onSubmit,
     onFocusSearch,
     searchBarVisible,
     selected,
@@ -324,6 +362,11 @@ const ListDisplay = (props) => {
             onClick={() => onClick(index)}
             onDoubleClick={(event) => {
               event.preventDefault();
+              if (onSubmit) {
+                event.stopPropagation();
+                onSubmit(item);
+                return;
+              }
               act('submit', { entry: filteredItems[selected] });
             }}
             onKeyDown={(event) => {

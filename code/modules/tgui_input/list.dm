@@ -217,3 +217,21 @@
 	preview_owner?.stop_combat_music_preview()
 	previewing = FALSE
 	current_preview_entry = null
+
+/datum/tgui_list_input/stash
+	var/take_all = FALSE
+
+/datum/tgui_list_input/stash/ui_static_data(mob/user)
+	. = ..()
+	.["stash_picker"] = TRUE
+
+/datum/tgui_list_input/stash/ui_act(action, list/params)
+	if(closed)
+		return TRUE
+	. = ..()
+	if(. || action != "take_all")
+		return
+	take_all = TRUE
+	closed = TRUE
+	SStgui.close_uis(src)
+	return TRUE
