@@ -675,7 +675,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"hypnosis_content",
 		"cumflation_content",
 		"masked_examine",
-		"mute_animal_emotes",
+		"mute_anthro_noises",
 		"no_autopunctuate",
 		"no_examine_blocks",
 		"no_language_fonts",
