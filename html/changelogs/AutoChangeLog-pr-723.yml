@@ -1,0 +1,10 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "(IronDragoon) Leeches and flesh treatments respect prosthetics, and removing a prosthetic no longer causes flesh pain or gore."
+  - qol: "Prosthetic Mechanics explains fitting, removal, and hammer repair."
+  - rscadd: "(IronDragoon) Prosthetics can jam and can be repaired with a hammer or Mending."
+  - rscadd: "(IronDragoon) Added wooden leg vices and individual bronze limb quirks at 1 quirk point each."
+  - balance: "Paired Bronze virtues are free and Bronze Golem costs 2 Triumphs. Both grant +2 Engineering."
+  - bugfix: "Character setup blocks overlapping prosthetic limb choices."
+  - image: "(IronDragoon) Added missing prosthetic sprites and bronze tinting."
