@@ -58,6 +58,7 @@
 
 /datum/intent/dagger/sucker_punch
 	name = "unevadable punch"
+	desc = "A close-range blunt punch that deals reduced damage. It bypasses dodges and parries, and armor can still absorb the hit."
 	icon_state = "inpunch"
 	attack_verb = list("punches", "jabs", "clocks", "swings past")
 	animname = "strike"

@@ -109,6 +109,7 @@
 	var/mob/living/carbon/human/H = C
 	H.remove_status_effect(/datum/status_effect/debuff/dragon_flight)
 	H.RemoveSpell(/obj/effect/proc_holder/spell/self/dragon_flight)
+	H.RemoveSpell(/obj/effect/proc_holder/spell/self/dragon_tail_sweep)
 	. = ..()
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 

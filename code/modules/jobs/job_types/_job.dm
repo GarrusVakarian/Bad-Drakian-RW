@@ -526,18 +526,21 @@
 				dat += "<table align='center'; width='100%'; height='100%';border: 1px solid white;border-collapse: collapse>"
 				dat += "<tr style='vertical-align:top'>"
 				dat += "<td width = 50%>"	//Table for SubClass Traits | Class Skills
-				if(length(adv_ref.traits_applied) || (!length(adv_ref.traits_applied) && length(job_traits)))
-					var/list/traitlist
-					if(length(adv_ref.traits_applied))
-						traitlist = adv_ref.traits_applied
+				var/list/traitlist = adv_ref.get_info_traits()
+				if(length(traitlist) || length(job_traits))
+					if(length(traitlist))
 						dat += "<font color ='#7a4d0a'><b>Sub</b>class Traits:</font> "
-					else if(!length(adv_ref.traits_applied) && length(job_traits))
+					else
 						traitlist = job_traits
 						show_job_traits = FALSE
 						dat += "<font color ='#7a4d0a'><b>Class</b> Traits:</font> "
 					for(var/trait in traitlist)
-						dat += "<details><summary><i><font color ='#ccbb82'>[trait]</font></i></summary>"
-						dat += "<i><font color = '#a3ffe0'>[GLOB.roguetraits[trait]]</font></i></details>"
+						var/description = GLOB.roguetraits[trait]
+						var/trait_label = "<i><font color ='#ccbb82'>[trait]</font></i>"
+						if(description)
+							dat += "<details><summary>[trait_label]</summary><i><font color = '#a3ffe0'>[description]</font></i></details>"
+						else
+							dat += "[trait_label]<br>"
 					dat += "</font>"
 					dat += "<br>"
 				if(length(adv_ref.subclass_stashed_items))
