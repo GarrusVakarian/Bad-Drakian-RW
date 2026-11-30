@@ -427,6 +427,24 @@ GLOBAL_LIST_EMPTY(castifico_penance_records)
 /proc/is_highest_character_bounty_tier(tier)
 	return tier == "Horrific atrocities" || tier == "Realm Boogeyman"
 
+/// Spawn defaults are resolved here so closing a lobby preset picker can still cancel the edit.
+/proc/choose_spawn_bounty_issuer(mob/user, profile, list/preset)
+	var/issuer = preset ? preset["issuer"] : (user.client ? choose_character_bounty_issuer(user, profile) : null)
+	return (issuer in character_bounty_issuer_keys(profile)) ? issuer : "justiciary"
+
+/proc/choose_spawn_bounty_tier(mob/user, profile, list/preset)
+	var/tier = preset ? preset["tier"] : (user.client ? choose_character_bounty_tier(user, profile) : null)
+	var/list/tiers = character_bounty_tiers(profile)
+	if(tier in tiers)
+		return tier
+	return length(tiers) ? tiers[ceil(length(tiers) / 2)] : null
+
+/proc/choose_spawn_bounty_crime(mob/user, list/preset, default_crime = "crimes against the Crown")
+	var/crime = preset?["crime"]
+	if(!preset && user.client)
+		crime = input(user, "What is your crime?", "Crime") as text|null
+	return crime ? crime : default_crime
+
 /proc/prompt_bounty_preset(mob/user, profile, list/previous)
 	if(profile == "Bandit")
 		var/choice = tgui_input_list(user, "Do you want a bounty when you spawn as a Bandit?", "Bandit Bounty", list("Set bounty", "No bounty"))
