@@ -292,13 +292,13 @@
 /obj/structure/mineral_door/get_mechanics_examine(mob/user)
 	. = ..()
 	if(has_usable_keyhole())
-		. += span_info("Stand directly beside the closed door and middle-click it with an empty hand to peek through the keyhole and count people up to seven paces away.")
+		. += span_info("With no middle-click intent selected, stand directly beside the closed door and middle-click with an empty hand to count people up to seven paces away through the keyhole.")
 
 /obj/structure/mineral_door/proc/has_usable_keyhole()
 	return keylock && !lockbroken && !brokenstate && !windowed && !istype(src, /obj/structure/mineral_door/wood/donjon)
 
 /obj/structure/mineral_door/proc/keyhole_direction(mob/user)
-	if(!user.client || user.stat || is_blind(user) || user.get_active_held_item() || !has_usable_keyhole() || door_opened || isSwitchingStates)
+	if(!user.client || user.stat || is_blind(user) || user.get_active_held_item() || !has_usable_keyhole() || !density || door_opened || isSwitchingStates)
 		return 0
 	var/turf/door_tile = get_turf(src)
 	var/turf/user_tile = get_turf(user)
@@ -311,7 +311,7 @@
 	var/direction = keyhole_direction(user)
 	if(!direction)
 		return ..()
-	if(!do_after(user, 1 SECONDS, target = src, same_direction = TRUE))
+	if(!do_after(user, 1 SECONDS, target = src, extra_checks = CALLBACK(src, PROC_REF(keyhole_direction), user), same_direction = TRUE))
 		return
 	if(QDELETED(src) || QDELETED(user) || keyhole_direction(user) != direction)
 		return
@@ -330,12 +330,23 @@
 	if(!far_side || far_side.opacity || far_side.opaque_atom_count)
 		return 0
 
+	var/const/radius = 7
+	var/list/nearby = view(radius, far_side)
+	var/list/closed_door_tiles
+	// BYOND view handles opacity. Closed doors also block the peek, even if transparent.
+	for(var/obj/structure/mineral_door/door in nearby)
+		if(door == src || door.door_opened || !door.density)
+			continue
+		LAZYSET(closed_door_tiles, get_turf(door), TRUE)
+
 	var/people = 0
-	var/radius = DEFAULT_MESSAGE_RANGE
-	for(var/mob/living/carbon/human/person in view(radius, far_side))
+	var/list/blocked_by_turf
+	for(var/mob/living/carbon/human/person in nearby)
 		if(person.stat == DEAD || !person.alpha || person.invisibility > user.see_invisible)
 			continue
-		var/turf/person_tile = get_turf(person)
+		if(!isturf(person.loc))
+			continue
+		var/turf/person_tile = person.loc
 		if(!(get_dir(door_tile, person_tile) & direction))
 			continue
 		var/dx = person_tile.x - door_tile.x
@@ -343,18 +354,21 @@
 		if(dx * dx + dy * dy > radius * radius || (user.lighting_alpha >= LIGHTING_PLANE_ALPHA_BASELINE && person_tile.is_softly_lit()))
 			continue
 
-		// BYOND view handles opacity. Other closed doors also block the peek, even if transparent.
-		var/blocked = FALSE
-		for(var/turf/path_tile as anything in get_line(far_side, person_tile))
-			for(var/obj/structure/mineral_door/door in path_tile)
-				if(!door.door_opened && door.density)
-					blocked = TRUE
-					break
+		if(closed_door_tiles)
+			var/blocked = LAZYACCESS(blocked_by_turf, person_tile)
+			if(isnull(blocked))
+				blocked = keyhole_path_blocked(far_side, person_tile, closed_door_tiles)
+				LAZYSET(blocked_by_turf, person_tile, blocked)
 			if(blocked)
-				break
-		if(!blocked)
-			people++
+				continue
+		people++
 	return people
+
+/obj/structure/mineral_door/proc/keyhole_path_blocked(turf/start, turf/target, list/closed_door_tiles)
+	for(var/turf/path_tile as anything in get_line(start, target))
+		if(closed_door_tiles[path_tile])
+			return TRUE
+	return FALSE
 
 /obj/structure/mineral_door/CanPass(atom/movable/mover, turf/target)
 	if(istype(mover, /obj/effect/beam))
