@@ -2224,3 +2224,7 @@ generate/load female uniform sprites matching all previously decided variables
 	. = ..()
 	if(dir != previous_dir)
 		dna?.update_body_center_offset()
+		if(has_buckled_mobs())
+			var/datum/component/riding/human/riding = GetComponent(/datum/component/riding/human)
+			if(riding?.piggyback_rider)
+				riding.refresh_piggyback_position()
