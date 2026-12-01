@@ -814,7 +814,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	
 	return summary
 
-/datum/preferences/proc/open_vices_menu(mob/user)
+/datum/preferences/proc/open_vices_menu(mob/user, focus_vice = FALSE)
 	if(!user || !user.client)
 		return
 	
@@ -822,7 +822,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	fix_duplicate_vices()
 	refresh_customization_size_preview()
 	
-	var/html_content = generate_vices_html(user)
+	var/html_content = generate_vices_html(user, focus_vice)
 	user << browse(html_content, "window=character_custom;size=750x500")
 
 /datum/preferences/proc/fix_duplicate_vices()
@@ -843,7 +843,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			else
 				seen_vices += vice.type
 
-/datum/preferences/proc/generate_vices_html(mob/user)
+/datum/preferences/proc/generate_vices_html(mob/user, focus_vice = FALSE)
 	// Use same colors as main character creation menu
 	var/list/theme = list(
 		"bg" = "#100000",
@@ -1109,9 +1109,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			
 			// Restore active tab on load
 			window.onload = function() {
+				var focusVice = [focus_vice ? "true" : "false"];
 				var cookies = document.cookie.split(';');
 				var activeTab = 'traits';
-				for(var i = 0; i < cookies.length; i++) {
+				for(var i = 0; !focusVice && i < cookies.length; i++) {
 					var cookie = cookies\[i\].trim();
 					if(cookie.indexOf('vices_menu_tab=') == 0) {
 						activeTab = cookie.substring('vices_menu_tab='.length);
@@ -1136,6 +1137,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					
 					document.getElementById(activeTab).classList.add('active');
 				}
+				if(focusVice)
+					document.getElementById('vice-selection').scrollIntoView();
 			};
 		</script>
 		<body>
@@ -1410,7 +1413,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			</div>
 		</div>
 		
-		<h2 style='color: [theme["text"]]; padding: 0 20px; margin: 20px 0 10px 0; border-bottom: 1px solid [theme["border"]]; padding-bottom: 10px;'>Vice Selection</h2>
+		<h2 id='vice-selection' style='color: [theme["text"]]; padding: 0 20px; margin: 20px 0 10px 0; border-bottom: 1px solid [theme["border"]]; padding-bottom: 10px;'>Vice Selection</h2>
 		<p style='color: [theme["label"]]; padding: 0 20px; margin: 0 0 15px 0; font-size: 0.9em;'>Select up to 6 vices. Each selected vice grants +1 loadout point <span style='color: #4CAF50;'>(you have [get_total_points()] total)</span>.<br>Your <b>first</b> vice is required but grants no Q-Points.<br>Additional vices after it grant at least one each.</p>			<div class="vices-grid">
 	"}
 	
@@ -2254,6 +2257,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					
 					// Clear legacy charflaw when using new vice system
 					charflaw = null
+					finish_vice_onboarding(editor)
 
 					// Vices are intentionally not hot-applied to a living in-round character.
 					// They are saved to preferences and applied on the next spawn.
