@@ -67,25 +67,42 @@ const loadChatFromStorage = async (
     }),
     storage.get('chat-messages'),
   ]);
-  // Discard incompatible versions
-  if (typeof state?.version === 'number' && state.version <= 4) {
-    store.dispatch(loadChat());
-    return;
-  }
-  if (messages) {
-    for (const message of messages) {
-      if (message.html) {
-        message.html = DOMPurify.sanitize(message.html, {
-          FORBID_TAGS,
-        });
-      }
+  if (messages != null) {
+    if (!Array.isArray(messages)) {
+      throw new TypeError('Saved chat history is not an array.');
     }
-    const batch = [
-      ...messages,
+    const batch = [];
+    const version4 = state?.version === 4;
+    for (const message of messages) {
+      if (!message || typeof message !== 'object' || Array.isArray(message)) {
+        continue;
+      }
+      const { type, text, html, times, createdAt } = message;
+      const plainText = typeof text === 'string' ? text : undefined;
+      // Version 4 stored markup in text. Version 5 split plain text and HTML.
+      const legacyHtml = version4 && typeof html !== 'string';
+      const savedHtml = legacyHtml ? plainText : html;
+      const restoredHtml =
+        typeof savedHtml === 'string' && savedHtml
+          ? DOMPurify.sanitize(savedHtml, { FORBID_TAGS })
+          : undefined;
+      const restoredText = legacyHtml ? undefined : plainText;
+      if (!restoredText && !restoredHtml && type !== 'internal/reconnected') {
+        continue;
+      }
+      batch.push({
+        type: typeof type === 'string' ? type : undefined,
+        text: restoredText,
+        html: restoredHtml,
+        times: Number.isSafeInteger(times) && times > 0 ? times : undefined,
+        createdAt: Number.isFinite(createdAt) ? createdAt : 0,
+      });
+    }
+    batch.push(
       createMessage({
         type: 'internal/reconnected',
       }),
-    ];
+    );
     chatRenderer.processBatch(batch, {
       prepend: true,
     });
