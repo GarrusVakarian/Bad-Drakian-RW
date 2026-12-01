@@ -3,6 +3,7 @@
   - map: Deleted the new lowtown inn on Smollhill and Neuhill, replaced it with the
       old one. I didn't like the new one. At all.
   - map: Fixed a couple of issues with the lowtown blacksmith on Smollhill.
+  - admin: Admins no longer see whenever anyone throws mammon.
   _Rarity:
   - image: Male/Female werewolves with a pintle now use a new directional sprite!
   - admin: HERMES office mail now alerts admins through chat and a sound without opening
@@ -15,3 +16,5 @@
   - bugfix: Padded coifs can be raised and lowered with right-click again.
   - balance: Raised implanted egg capacity to 12. The movement penalty still caps
       at 6 eggs.
+  - balance: Grand Dukes and Grand Duchesses can now be revived by default, including
+      after a mid-round coronation.
