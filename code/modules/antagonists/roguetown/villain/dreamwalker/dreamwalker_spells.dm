@@ -1,7 +1,7 @@
 
 /obj/effect/proc_holder/spell/invoked/mark_target
 	name = "Mark Target"
-	desc = "Seek a fallen player or a risen deadite, regardless of job. If neither is available, mark an eligible living player. Use Track Marked Target to recover Sylveric. Hit an ordinary living mark with a dream weapon to summon them later."
+	desc = "Favors fallen players and risen player deadites of any job before choosing a living mark. The mark stays if a corpse rises. Channel Track Marked Target for 10 seconds beside a downed or yielding deadite to cure them for one Sylveric. Hit an ordinary living mark with a dream weapon to summon them later."
 	releasedrain = 75
 	chargedrain = 1
 	chargetime = 1.5 SECONDS
