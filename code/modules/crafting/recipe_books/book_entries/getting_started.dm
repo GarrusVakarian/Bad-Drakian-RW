@@ -45,6 +45,9 @@
 			<li><strong>Subtle emotes:</strong> begin a Say message with <strong>@</strong> for an action visible only to nearby characters.</li>
 			<li><strong>Dedicated emote boxes:</strong> press <strong>M</strong> for an emote or <strong>, (comma)</strong> for a longer emote. These boxes do not need a leading *. These are the default bindings; check Keybinds if yours differ.</li>
 			<li><strong>Custom speech verbs:</strong> in Say, write a speech verb followed by <strong>*</strong> and the spoken words. For example, <code>murmurs*Good evening.</code> produces speech using “murmurs” in place of “says”.</li>
+			<li><strong>OOC chat:</strong> press <strong>T</strong> in the lobby, or select <strong>OOC → OOC</strong>. During the round, OOC is available in the lobby. After the round ends, everyone can use it.</li>
+			<li><strong>Dead chat:</strong> while dead or observing, press <strong>U</strong> or select <strong>OOC → DSAY</strong>. <strong>T</strong> also opens dead chat in either state.</li>
+			<li><strong>OOC anonymity:</strong> select <strong>OOC → Toggle OOC Anonymize</strong> to switch between a random handle and your BYOND account name in OOC chat. New accounts start with anonymity off.</li>
 		</ul>
 	"}
 
