@@ -1,7 +1,7 @@
 
 /obj/effect/proc_holder/spell/invoked/mark_target
 	name = "Mark Target"
-	desc = "Favors fallen players and risen player deadites of any job before choosing a living mark. The mark stays if a corpse rises. Channel Track Marked Target for 10 seconds beside a downed or yielding deadite to cure them for one Sylveric. Hit an ordinary living mark with a dream weapon to summon them later."
+	desc = "Favors fallen players and risen player deadites of any job before choosing a living mark. The mark stays if a corpse rises. Channel Track Marked Target for 10 seconds beside a downed deadite to cure them for one Sylveric. Hit an ordinary living mark with a dream weapon to summon them later."
 	releasedrain = 75
 	chargedrain = 1
 	chargetime = 1.5 SECONDS
@@ -240,7 +240,7 @@
 
 /obj/effect/proc_holder/spell/invoked/track_mark
 	name = "Track Marked Target"
-	desc = "Track your mark. Stand beside a corpse to revive them, or beside a deadite who is downed or has yielded to cure them. A downed ordinary living mark yields Sylveric through extraction."
+	desc = "Track your mark. Stand beside a corpse to revive them or beside a downed deadite to cure them. You can also extract Sylveric from a downed living mark."
 	recharge_time = 2 SECONDS
 	var/mob/living/marked_target = null
 	var/obj/effect/proc_holder/spell/invoked/mark_target/parent_spell = null
@@ -309,7 +309,7 @@
 	if(revival_mark)
 		if(curing_deadite)
 			if(!mark.surrendering && (mark.mobility_flags & MOBILITY_STAND))
-				to_chat(user, span_warning("My mark must be downed or yield before I can draw out the rot."))
+				to_chat(user, span_warning("My mark must be downed before I can draw out the rot."))
 				return
 			to_chat(user, span_notice("You reach into the dream to draw the rot from your mark."))
 		else
