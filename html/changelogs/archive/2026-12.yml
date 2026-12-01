@@ -3,3 +3,15 @@
   - map: Deleted the new lowtown inn on Smollhill and Neuhill, replaced it with the
       old one. I didn't like the new one. At all.
   - map: Fixed a couple of issues with the lowtown blacksmith on Smollhill.
+  _Rarity:
+  - image: Male/Female werewolves with a pintle now use a new directional sprite!
+  - admin: HERMES office mail now alerts admins through chat and a sound without opening
+      a popup.
+  mypingishuge:
+  - qol: The Getting Started guide now explains OOC chat, dead chat, and how to toggle
+      OOC anonymity.
+  - qol: OOC anonymity starts off for new accounts. Existing accounts keep their saved
+      setting.
+  - bugfix: Padded coifs can be raised and lowered with right-click again.
+  - balance: Raised implanted egg capacity to 12. The movement penalty still caps
+      at 6 eggs.

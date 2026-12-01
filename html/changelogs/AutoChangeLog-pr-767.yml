@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "The Getting Started guide now explains OOC chat, dead chat, and how to toggle OOC anonymity."
-  - qol: "OOC anonymity starts off for new accounts. Existing accounts keep their saved setting."
