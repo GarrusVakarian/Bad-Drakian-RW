@@ -39,8 +39,7 @@ import { selectChat, selectCurrentChatPage } from './selectors';
 // List of blacklisted tags
 const FORBID_TAGS = ['a', 'iframe', 'link', 'video'];
 
-const saveChatToStorage = async (store: Store) => {
-  const state = selectChat(store.getState());
+const saveChatToStorage = async (store: Store, saveTabSettings: boolean) => {
   const fromIndex = Math.max(
     0,
     chatRenderer.messages.length - MAX_CHAT_MESSAGES,
@@ -49,18 +48,27 @@ const saveChatToStorage = async (store: Store) => {
     .slice(fromIndex)
     .map((message) => serializeMessage(message));
   await Promise.all([
-    storage.set('chat-state', state),
+    ...(saveTabSettings
+      ? [storage.set('chat-state', selectChat(store.getState()))]
+      : []),
     storage.set('chat-messages', messages),
   ]);
 };
 
-const loadChatFromStorage = async (store: Store) => {
+const loadChatFromStorage = async (
+  store: Store,
+  onTabReadError: (error: unknown) => void,
+) => {
   const [state, messages] = await Promise.all([
-    storage.get('chat-state'),
+    storage.get('chat-state').catch((error) => {
+      console.warn('Could not restore chat tab settings.', error);
+      onTabReadError(error);
+      return undefined;
+    }),
     storage.get('chat-messages'),
   ]);
   // Discard incompatible versions
-  if (state && state.version <= 4) {
+  if (typeof state?.version === 'number' && state.version <= 4) {
     store.dispatch(loadChat());
     return;
   }
@@ -82,13 +90,38 @@ const loadChatFromStorage = async (store: Store) => {
       prepend: true,
     });
   }
-  store.dispatch(loadChat(state));
+  // A valid JSON value can still contain broken tab settings.
+  const pages = state?.pages;
+  const pageById = state?.pageById;
+  const validSettings =
+    Array.isArray(pages) &&
+    typeof state.currentPageId === 'string' &&
+    pages.includes(state.currentPageId) &&
+    pageById &&
+    typeof pageById === 'object' &&
+    !Array.isArray(pageById) &&
+    pages.every((id) => typeof id === 'string' && Object.hasOwn(pageById, id)) &&
+    Object.entries(pageById).every(
+      ([id, page]) =>
+        page &&
+        typeof page === 'object' &&
+        'id' in page &&
+        page.id === id &&
+        'name' in page &&
+        typeof page.name === 'string' &&
+        'acceptedTypes' in page &&
+        page.acceptedTypes &&
+        typeof page.acceptedTypes === 'object' &&
+        !Array.isArray(page.acceptedTypes),
+    );
+  store.dispatch(loadChat(validSettings ? state : undefined));
 };
 
 export const chatMiddleware = (store: Store) => {
   let initialized = false;
   let loaded = false;
   let restoreFailed = false;
+  let saveTabSettings = true;
   let savePending = false;
   const saveChat = () => {
     if (restoreFailed) {
@@ -99,10 +132,16 @@ export const chatMiddleware = (store: Store) => {
       return;
     }
     savePending = false;
-    saveChatToStorage(store).catch((error) => {
+    saveChatToStorage(store, saveTabSettings).catch((error) => {
       console.warn('Could not save chat history.', error);
     });
   };
+  const flushPendingSave = () => {
+    if (savePending) {
+      saveChat();
+    }
+  };
+  chatRenderer.events.on('mounted', flushPendingSave);
   const sequences: number[] = [];
   const sequences_requested: number[] = [];
   chatRenderer.events.on('batchProcessed', (countByType) => {
@@ -123,7 +162,10 @@ export const chatMiddleware = (store: Store) => {
     if (!initialized && settings.initialized) {
       initialized = true;
       setInterval(saveChat, MESSAGE_SAVE_INTERVAL);
-      loadChatFromStorage(store).catch((error) => {
+      loadChatFromStorage(store, (error) => {
+        // Repair corrupt JSON on save. Preserve settings after other read errors.
+        saveTabSettings = error instanceof SyntaxError;
+      }).catch((error) => {
         // Keep chat usable without replacing data we could not read.
         restoreFailed = true;
         console.warn('Could not restore chat history.', error);
@@ -177,9 +219,7 @@ export const chatMiddleware = (store: Store) => {
       chatRenderer.changePage(page);
       chatRenderer.onStateLoaded();
       loaded = true;
-      if (savePending) {
-        saveChat();
-      }
+      flushPendingSave();
       return;
     }
     if (
