@@ -55,6 +55,8 @@
 		bodypart_status += "[src] is fractured."
 	if(has_wound(/datum/wound/dislocation))
 		bodypart_status += "[src] is dislocated."
+	if(has_wound(/datum/wound/jammed))
+		bodypart_status += span_warning("[src] is jammed.")
 	var/location_accessible = TRUE
 	if(owner)
 		location_accessible = get_location_accessible(owner, body_zone)

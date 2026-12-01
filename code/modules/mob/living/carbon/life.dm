@@ -6,6 +6,9 @@
 /// Do not allocate wound/bodypart lists or recalculate health for fully healed deadites.
 /// Wounds can still need healing even when brute and burn damage are both zero.
 /mob/living/carbon/has_deadite_regeneration_work()
+	return has_wounds_or_brute_burn_damage()
+
+/mob/living/carbon/proc/has_wounds_or_brute_burn_damage()
 	if(length(simple_wounds))
 		return TRUE
 	for(var/obj/item/bodypart/bodypart as anything in bodyparts)
@@ -91,7 +94,10 @@
 
 /// NPCs only need the wound total when the cooldown allows a pain reaction.
 /mob/living/carbon/proc/handle_pain(track_stress = TRUE)
-	if(HAS_TRAIT(src, TRAIT_NOPAIN))
+	//Being sundered will shut off no_pain trait, until the sunder flames wear off.
+	if(HAS_TRAIT(src, TRAIT_NOPAIN) && \
+		!has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && \
+		!has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
 		return
 	if(!stat)
 		var/pain_roll_due = world.time > mob_timers["painstun"]
@@ -125,6 +131,15 @@
 							return
 					if(prob(probby) && !HAS_TRAIT(src, TRAIT_NOPAINSTUN) && !has_status_effect(/datum/status_effect/buff/psyhealing))
 						paincrit()
+						mob_timers["painstun"] = world.time + 160
+					else if(prob(probby) && HAS_TRAIT(src, TRAIT_NOPAINSTUN) && (has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
+						Immobilize(10)
+						emote("painscream")
+						to_chat(src, span_userdanger("THE SACRED FLAMES, I FEEL PAIN AGAIN!"))
+						stuttering += 5
+						cultslurring += 10 //To indicate this isn't a natural kind of agony
+						addtimer(CALLBACK(src, PROC_REF(Stun), 110), 10)
+						addtimer(CALLBACK(src, PROC_REF(Knockdown), 110), 10)
 						mob_timers["painstun"] = world.time + 160
 					else
 						emote("painmoan")
@@ -245,8 +260,8 @@
 	. = 0
 	var/has_adrenaline = HAS_TRAIT(src, TRAIT_ADRENALINE_RUSH)
 	for(var/obj/item/bodypart/limb as anything in bodyparts)
-		if(limb.status == BODYPART_ROBOTIC || limb.skeletonized)
-			continue
+		if(limb.status == BODYPART_ROBOTIC || limb.skeletonized && !has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && !has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+			continue //If we're not sundered, skeletonised limbs do not hurt.
 		var/bodypart_pain = ((limb.brute_dam + limb.burn_dam) / limb.max_damage) * limb.max_pain_damage
 		for(var/datum/wound/wound in limb.wounds)
 			bodypart_pain += wound.woundpain
@@ -291,7 +306,7 @@
 	for(var/obj/item/bodypart/bodypart as anything in bodyparts)
 		for(var/obj/item/embedded as anything in bodypart.embedded_objects)
 			if(embedded.item_flags & SURGICAL_TOOL)
-				if(prob(2))
+				if(prob(2) && !bodypart.is_repairable_prosthetic())
 					to_chat(src, span_danger("[embedded] in my [bodypart.name] hurts!"))
 				continue // surgical tools embedded as part of an ongoing operation shouldn't tick damage, This makes surgery hellish to do.
 			if(embedded.on_embed_life(src, bodypart))
@@ -299,7 +314,7 @@
 
 			if(prob(embedded.embedding.embedded_pain_chance))
 				bodypart.receive_damage(embedded.w_class*embedded.embedding.embedded_pain_multiplier)
-				to_chat(src, span_danger("[embedded] in my [bodypart.name] hurts!"))
+				to_chat(src, span_danger(bodypart.is_repairable_prosthetic() ? "[embedded] grinds against my [bodypart.name]." : "[embedded] in my [bodypart.name] hurts!"))
 
 			if(prob(embedded.embedding.embedded_fall_chance))
 				bodypart.receive_damage(embedded.w_class*embedded.embedding.embedded_fall_pain_multiplier)
@@ -461,6 +476,36 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 		if(drunkenness >= 101)
 			adjustToxLoss(5) //Let's be honest you shouldn't be alive by now
 
+//WE HANDLE SUNDERSTACKS HERE
+	if(sunder_stacks)
+		sunder_stacks = max(sunder_stacks - 1, 0) //Takes a bit to shrug off
+
+		apply_status_effect(/datum/status_effect/debuff/sunder_stacks) //You survived an EXTREMELY lethal blow, you might want to keep back for now
+
+		if(sunder_stacks >= 21)
+			if(cultslurring < 5) //Fucks up our ability to talk, completely until we're below 20 stacks
+				cultslurring += 1.2
+
+		if(sunder_stacks >= 31)
+			adjustBruteLoss(1)
+			if(prob(3)) //3% chance of blood vomiting
+				vomit(blood = TRUE, stun = FALSE) // vomiting blood, because you are actually pretty fucked up sire.
+				Dizzy(5) //Tiny bit of Dizzy
+
+		if(sunder_stacks >= 41) //At this point you've taken (2) blows (or are a vampire) or more and shouldn't be escaping death this easily.
+			adjustBruteLoss(1)
+			if(prob(12)) //12% chance to have random movement + stun + dizziness
+				confused += 8
+				vomit(blood = TRUE, stun = FALSE) // vomiting blood, because you are actually pretty fucked up sire.
+				Dizzy(5)
+
+		if(sunder_stacks >= 101) //We are beyond the point of lethal, somehow. This will cripple you severely.
+			adjustBruteLoss(1)
+			if(prob(50))
+				blur_eyes(5)
+				Knockdown(5) //can't stand at all hardly, mortality almost forced upon a form that cannot sustain it.
+			Dizzy(25)//You are completely fucked up at this point, any more stacks of SUNDER and you're DEAD.
+
 //used in human and monkey handle_environment()
 //Temperature system design note:
 //Unlike standard SS13, We don't want a 'realistic' homeostasis. Ideally we will have 5 main 'states' of temperature that are hit and have effects.
@@ -534,7 +579,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			if(limb.get_damage() >= limb.max_damage)
 				limb.cremation_progress += rand(2,5)
 				if(dna && dna.species && !(NOBLOOD in dna.species.species_traits))
-					blood_volume = max(blood_volume - 10, 0)
+					adjust_blood_volume(-10)
 				if(limb.cremation_progress >= 50)
 					if(limb.status == BODYPART_ORGANIC) //Non-organic limbs don't burn
 						limb.skeletonize()
@@ -579,7 +624,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 				should_update_body = TRUE
 				if(dna && dna.species)
 					if(dna && dna.species && !(NOBLOOD in dna.species.species_traits))
-						blood_volume = 0
+						set_blood_volume(0)
 					dna.species.species_traits |= NOBLOOD
 
 	if(should_update_body)
@@ -660,7 +705,8 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			energy_add(4)
 		return
 	//Healing while sleeping in a bed
-	if(IsSleeping())
+	var/datum/status_effect/incapacitating/sleeping/sleep_status = IsSleeping()
+	if(sleep_status)
 		SEND_SIGNAL(src, COMSIG_CARBON_HANDLE_SLEEP)
 		var/can_heal_critical_wounds = HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_DEATHLESS) || HAS_TRAIT(src, TRAIT_ZOMBIE_IMMUNE)
 		var/sleepy_mod = 0.5
@@ -695,7 +741,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			energy_add(sleepy_mod * 15)
 		if(hydration > 0 || doesnt_hunger)
 			if(!bleed_rate)
-				blood_volume = min(blood_volume + (4 * sleepy_mod), BLOOD_VOLUME_NORMAL)
+				set_blood_volume(min(blood_volume + (4 * sleepy_mod), BLOOD_VOLUME_NORMAL))
 			for (var/obj/item/bodypart/affecting in bodyparts)
 				if (!affecting)
 					continue
@@ -718,10 +764,13 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			if(eyesclosed && !HAS_TRAIT(src, TRAIT_NOSLEEP))
 				teleport_to_dream(src, 10000, 2)
 				Sleeping(300)
+		if(client && stat != DEAD && !QDELETED(sleep_status) && sleep_status.consume_healed_notice())
+			to_chat(src, span_notice("Your wounds fully mended."))
+			SEND_SOUND(src, sound('sound/misc/sleep_healed.ogg', volume = overall_volume(src, 70)))
 		// handle_dreams() // this has no functionality currently
 		if(prob(10) && health > crit_threshold)
 			emote("snore", suppress_chat = TRUE)
-	else if(!IsSleeping() && !HAS_TRAIT(src, TRAIT_NOSLEEP))
+	else
 		// Resting on a bed or something
 		var/sleepy_mod = 0
 		if(buckled?.sleepy)

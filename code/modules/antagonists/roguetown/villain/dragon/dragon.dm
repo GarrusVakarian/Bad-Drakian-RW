@@ -76,7 +76,12 @@
 	name = "Dragon Claw"
 	wdefense = 5
 	force = 40
-	possible_item_intents = list(/datum/intent/simple/gnoll_cut, /datum/intent/simple/werewolf/gnoll, /datum/intent/mace/smash/werewolf/gnoll, /datum/intent/mace/strike/gnoll)
+	possible_item_intents = list(
+		/datum/intent/simple/gnoll_cut,
+		/datum/intent/dagger/sucker_punch,
+		/datum/intent/mace/smash/werewolf/gnoll,
+		/datum/intent/mace/strike/gnoll,
+	)
 
 /obj/item/rogueweapon/werewolf_claw/dragon/right
 	icon_state = "claw_r"

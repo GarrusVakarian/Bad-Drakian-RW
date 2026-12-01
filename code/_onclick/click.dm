@@ -712,6 +712,13 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 
 /mob/proc/AltRightClickOn(atom/A, params)
 	SEND_SIGNAL(src, COMSIG_CLICK_ALT, A)
+	if(isclothing(A))
+		var/obj/item/clothing/stored = A
+		var/obj/item/clothing/head/hat = stored.get_storing_hat()
+		if(hat)
+			if(hat.loc == src)
+				hat.toggle_stored_visibility(stored, src)
+			return
 	A.AltRightClick(src)
 
 /atom/proc/AltRightClick(mob/user)
@@ -885,7 +892,9 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 		else
 			rmb_on(A, params)
 	else if(used_intent?.rmb_ranged)
-		used_intent.rmb_ranged(A, src) //get the message from the intent
+		// Ranged gestures must not name mobs the sender cannot see.
+		if(!ismob(A) || (A.invisibility <= see_invisible && A.alpha))
+			used_intent.rmb_ranged(A, src)
 	changeNext_move(CLICK_CD_RAPID)
 	if(isturf(A.loc))
 		face_atom(A)

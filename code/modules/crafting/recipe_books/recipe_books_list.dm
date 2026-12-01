@@ -157,7 +157,7 @@
 
 /obj/item/recipe_book/cooking_guide
 	name = "Guide to Cooking"
-	wiki_name = "Cooking Guide"
+	wiki_name = "Cooking"
 	wiki_section = "Guides"
 	wiki_order = 4
 	desc = "A handwritten guide to ordinary kitchen work and recipes."
@@ -165,6 +165,13 @@
 	base_icon_state = "book7"
 	types = list(/datum/book_entry/cooking)
 
+/obj/item/recipe_book/surgery
+	name = "Surgery"
+	wiki_section = "Guides"
+	wiki_order = 6
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/surgery)
 
 /obj/item/recipe_book/magic
 	name = "The Magister's Grimoire"

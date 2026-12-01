@@ -36,17 +36,13 @@
 
 	if (H.mind)
 		H.change_stat(STATKEY_LCK, rand(-2, 2))
-		if(!H.client)
-			return
 		var/list/preset = H.bounty_presets?["Wanted vagabond"]
-		var/my_crime = preset ? preset["crime"] : input(H, "What is your crime?", "Crime") as text|null
-		if(QDELETED(H) || !H.client)
+		var/my_crime = choose_spawn_bounty_crime(H, preset)
+		if(QDELETED(H))
 			return
-		if(!my_crime)
-			my_crime = "crimes against the Crown"
-		var/bounty_amount = preset ? preset["tier"] : choose_character_bounty_tier(H, "Wanted vagabond")
+		var/bounty_amount = choose_spawn_bounty_tier(H, "Wanted vagabond", preset)
+		if(QDELETED(H))
+			return
 		var/bounty_total = roll_character_bounty_reward("Wanted vagabond", bounty_amount)
-		if(!bounty_total || QDELETED(H) || !H.client)
-			return
 		add_character_bounty(H, bounty_total, FALSE, my_crime, character_bounty_issuer("justiciary"), bounty_amount == "Massive" ? BOUNTY_DESCRIPTION_FULL : BOUNTY_DESCRIPTION_BUILD, bounty_amount == "Meager" ? BOUNTY_RECOGNITION_NONE : BOUNTY_RECOGNITION_FACE)
 		to_chat(H, span_notice("I'm on the run from the law, and there's a [LOWER_TEXT(bounty_amount)] sum of mammons out on my head... better lay low."))

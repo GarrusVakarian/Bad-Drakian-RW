@@ -68,6 +68,10 @@
 	/// Set to FALSE to skip apply_character_post_equipment() which applies virtue, flaw, loadout
 	var/applies_post_equipment = TRUE
 
+/// Traits to show in the job information popup.
+/datum/advclass/proc/get_info_traits()
+	return traits_applied
+
 /datum/advclass/proc/equipme(mob/living/carbon/human/H, dummy = FALSE)
 	// input sleeps....
 	set waitfor = FALSE
@@ -157,6 +161,9 @@
 			apply_character_post_equipment(H)
 
 	if(!dummy)
+		if(H.starting_milk_pending)
+			H.starting_milk_pending = FALSE
+			H.fill_starting_milk()
 		var/obj/structure/roguemachine/talkstatue/mercenary/statue = SSroguemachine.mercenary_statue
 		if(!statue && length(SSroguemachine.mercenary_statues))
 			statue = SSroguemachine.mercenary_statues[1]

@@ -46,6 +46,21 @@
 			if("onbelt")
 				return list("shrink" = 0.5,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
 
+/obj/item/rogueweapon/hammer/proc/repair_detached_prosthetic(obj/item/bodypart/limb, mob/living/user, repair_percent)
+	if(!limb.needs_prosthetic_repair())
+		to_chat(user, span_warning("There is nothing to repair on [limb]."))
+		return
+	var/skill = user.get_skill_level(limb.anvilrepair)
+	var/repair_fraction = skill ? repair_percent * skill : repair_percent * 0.4
+	while(limb.needs_prosthetic_repair())
+		if(!do_after(user, 0.6 SECONDS, target = limb))
+			return
+		if(QDELETED(src) || QDELETED(limb) || QDELETED(user) || !user.is_holding(src) || user.cmode || !user.Adjacent(limb) || limb.owner || !limb.is_repairable_prosthetic())
+			return
+		var/restored = limb.repair_prosthetic(limb.max_integrity * repair_fraction, 10, 10, skill ? 20 : 10)
+		playsound(src, 'sound/items/bsmith3.ogg', 100, FALSE)
+		user.mind?.add_sleep_experience(limb.anvilrepair, restored / 2)
+
 /obj/item/rogueweapon/hammer/attack_hand(mob/living/user)
 	if(HAS_TRAIT(user, TRAIT_CURSE_MALUM))
 		to_chat(user, span_warning("Your cursed hands burn at the touch of the hammer!"))
@@ -67,57 +82,24 @@
 	var/exp_gained = 0
 
 	if(isbodypart(attacked_object) && !user.cmode)
-		var/obj/item/bodypart/attacked_prosthetic = attacked_object
-		if(!attacked_prosthetic.anvilrepair) //No hammering flesh limbs
-			return
-		if(attacked_prosthetic.obj_integrity >= attacked_prosthetic.max_integrity && attacked_prosthetic.brute_dam == 0 && attacked_prosthetic.burn_dam == 0 && attacked_prosthetic.wounds == null && attacked_prosthetic.disabled == BODYPART_NOT_DISABLED) //A mouthful
-			to_chat(user, span_warning("There is nothing to further repair on [attacked_prosthetic]."))
-			return
-		if(blacksmith.get_skill_level(attacked_prosthetic.anvilrepair) <= 0)
-			if(prob(30))
-				repair_percent = 0.01
-			else
-				repair_percent = 0
-		else
-			repair_percent *= blacksmith.get_skill_level(attacked_prosthetic.anvilrepair)
-		playsound(src,'sound/items/bsmith3.ogg', 100, FALSE)
-		if(repair_percent)
-			repair_percent *= attacked_prosthetic.max_integrity
-			exp_gained = min(attacked_prosthetic.obj_integrity + repair_percent, attacked_prosthetic.max_integrity) - attacked_prosthetic.obj_integrity
-			attacked_prosthetic.obj_integrity = min(attacked_prosthetic.obj_integrity + repair_percent, attacked_prosthetic.max_integrity)
-			attacked_prosthetic.brute_dam = max(attacked_prosthetic.brute_dam - 10, 0)
-			attacked_prosthetic.burn_dam = max(attacked_prosthetic.burn_dam - 10, 0)
-			attacked_prosthetic.wounds = null //Fixing fractures
-			attacked_prosthetic.disabled = BODYPART_NOT_DISABLED
-			if(repair_percent == 0.01) // If an inexperienced repair attempt has been successful
-				to_chat(user, span_warning("You fumble your way into slightly repairing [attacked_prosthetic]."))
-			else
-				user.visible_message(span_info("[user] repairs [attacked_prosthetic]!"))
-			blacksmith.mind.add_sleep_experience(attacked_prosthetic.anvilrepair, exp_gained/2) //We gain as much exp as we fix divided by 2
-			if(do_after(user, 0.6 SECONDS, target = attacked_object))
-				attack_obj(attacked_object, user)
-			return
-		else
-			user.visible_message(span_warning("[user] fumbles trying to repair [attacked_prosthetic]!"))
-			if(do_after(user, 0.6 SECONDS, target = attacked_object))
-				attack_obj(attacked_object, user)
-			return
-
+		var/obj/item/bodypart/limb = attacked_object
+		if(limb.is_repairable_prosthetic() && !limb.owner)
+			repair_detached_prosthetic(limb, user, repair_percent)
+		return
 
 	if(isitem(attacked_object) && !user.cmode)
 		// basic principles: everybody repairs now at old squire level
 		// however, if we're below journeyman, we can only field repair BROKEN objects to 60% integrity
 		// skilled craftsmen can repair to 100% as usual
 		var/obj/item/attacked_item = attacked_object
+		if(!attacked_item.anvilrepair || (attacked_item.obj_integrity >= attacked_item.max_integrity) || !isturf(attacked_item.loc))
+			return
 		var/repair_skill = blacksmith.get_skill_level(attacked_item.anvilrepair)
 		var/unskilled = repair_skill < SKILL_LEVEL_JOURNEYMAN
-		var/integrity_percentage = (attacked_item.obj_integrity / attacked_item.max_integrity) * 100
+		var/integrity_percentage = attacked_item.max_integrity ? (attacked_item.obj_integrity / attacked_item.max_integrity) * 100 : 100 // some items have no integrity
 
 		if(HAS_TRAIT(blacksmith, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE) || HAS_TRAIT(user, TRAIT_DWARF_REPAIR)) // squires are always considered skilled w/o other bonuses for the purposes of repair
 			unskilled = FALSE
-
-		if(!attacked_item.anvilrepair || (attacked_item.obj_integrity >= attacked_item.max_integrity) || !isturf(attacked_item.loc))
-			return
 
 		if(!attacked_item.ontable())
 			to_chat(user, span_warning("I should put this on a table or an anvil first."))
@@ -212,13 +194,22 @@
 		. = ..() //normal hit
 
 /obj/item/rogueweapon/hammer/proc/hammerheal(mob/living/M, mob/user)
-	if(!M.can_inject(user, TRUE))
-		return
 	if(!ishuman(M))
 		return
 	if(!isliving(user))
 		return
 	if(user.doing)
+		return
+	var/mob/living/carbon/human/patient = M
+	var/zone = check_zone(user.zone_selected)
+	var/obj/item/bodypart/prosthetic = patient.get_bodypart(zone)
+	if(prosthetic?.is_repairable_prosthetic())
+		if(!get_location_accessible(patient, zone))
+			to_chat(user, span_warning("I need to uncover [prosthetic] to repair it."))
+			return
+		repair_attached_prosthetic(prosthetic, patient, user)
+		return
+	if(!M.can_inject(user, TRUE))
 		return
 	if(M.construct)
 		var/mob/living/carbon/human/H = M
@@ -261,6 +252,33 @@
 			return
 	else //Non-construct.
 		to_chat(user, span_warning("I can't tinker on living flesh!"))
+
+/obj/item/rogueweapon/hammer/proc/repair_attached_prosthetic(obj/item/bodypart/limb, mob/living/carbon/human/patient, mob/living/repairer)
+	if(!limb.needs_prosthetic_repair())
+		to_chat(repairer, span_warning("[limb] is undamaged."))
+		return
+	var/skill = repairer.get_skill_level(limb.anvilrepair)
+	var/used_time = skill ? 7 SECONDS - skill * 1 SECONDS : 10 SECONDS
+	if(patient == repairer)
+		used_time += 3 SECONDS
+	to_chat(repairer, span_notice("I begin repairing [limb]."))
+	while(limb.needs_prosthetic_repair())
+		playsound(src, 'sound/items/bsmith1.ogg', 100, FALSE)
+		if(!do_mob(repairer, patient, used_time))
+			return
+		if(QDELETED(src) || QDELETED(patient) || QDELETED(repairer) || QDELETED(limb) || limb.owner != patient || !limb.is_repairable_prosthetic() || !repairer.is_holding(src) || repairer.cmode)
+			return
+		if((repairer != patient && !repairer.Adjacent(patient)) || !get_location_accessible(patient, limb.body_zone) || !limb.needs_prosthetic_repair())
+			return
+		var/previous_damage = limb.get_damage()
+		var/datum/wound/jammed/jam = limb.has_wound(/datum/wound/jammed)
+		var/restored = limb.repair_prosthetic(limb.max_integrity * 0.05, skill ? limb.brute_dam / 2 + 5 : 10, skill ? limb.burn_dam / 2 + 5 : 10, skill ? 20 : 5)
+		if(!restored && limb.get_damage() == previous_damage && !jam)
+			return
+		patient.update_damage_overlays()
+		playsound(src, 'sound/items/bsmith4.ogg', 100, FALSE)
+		repairer.visible_message(span_notice("[repairer] repairs [patient]'s [limb]."), span_notice("I repair [limb]."))
+
 
 /obj/item/rogueweapon/hammer/wood	// wood hammer (mallet)
 	name = "wooden mallet"
@@ -404,12 +422,12 @@
 /obj/item/rogueweapon/tongs/update_icon()
 	. = ..()
 	if(!hingot)
-		icon_state = "tongs"
+		icon_state = "[initial(icon_state)]"
 	else
 		if(hott)
-			icon_state = "tongsi1"
+			icon_state = "[initial(icon_state)]i1"
 		else
-			icon_state = "tongsi0"
+			icon_state = "[initial(icon_state)]i0"
 
 /obj/item/rogueweapon/tongs/proc/make_unhot(input)
 	if(hott == input)
@@ -462,34 +480,10 @@
 /obj/item/rogueweapon/tongs/ancient
 	name = "ancient tongs"
 	desc = "Wrought gilbranze pincers the molten alloy, putting it before the anvil and hammer. Soon, it will fashion a new legacy; one unmarred by this dogmatic millenia."
+	force = 5
+	max_integrity = 15
 	icon_state = "atongs"
 	smeltresult = /obj/item/ingot/aaslag
-
-/obj/item/rogueweapon/tongs/ancient/update_icon()
-	. = ..()
-	if(!hingot)
-		icon_state = "atongs"
-	else
-		if(hott)
-			icon_state = "atongsi1"
-		else
-			icon_state = "atongsi0"
-
-/obj/item/rogueweapon/tongs/ancient/decrepit
-	name = "decrepit tongs"
-	desc = "How many ingots of once-pure alloy have these rusted, falling-apart jaws handled? The lyves taken through proxy of weapons once pincered by this tool? Perhaps it's about time that tally incremented yet again."
-	force = 5
-	max_integrity = 10
-
-/obj/item/rogueweapon/tongs/ancient/decrepit/update_icon()
-	. = ..()
-	if(!hingot)
-		icon_state = "atongs"
-	else
-		if(hott)
-			icon_state = "atongsi1"
-		else
-			icon_state = "atongsi0"
 
 /obj/item/rogueweapon/tongs/blacksteel
 	name = "blacksteel tongs"

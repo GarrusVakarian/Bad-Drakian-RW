@@ -135,6 +135,9 @@
 		if(item)
 			. += span_notice("You get the feeling [m2] most valuable possession is \a [item].")
 
+	if(user != src && (HAS_TRAIT(user, TRAIT_PURITAN) || HAS_TRAIT(user, TRAIT_CHOSEN)) && HAS_TRAIT(src, TRAIT_CLERGYRADICAL) && HAS_TRAIT(src, TRAIT_FORBIDDEN_RESEARCH))
+		. += span_warning("[m1] clearly studying forbidden knowledge.")
+
 	. += get_redolent_examine_lines(user)
 	. += stuffed_examine_line(user)
 	. += implanted_eggs_examine_line(user)
@@ -720,6 +723,11 @@
 
 	// Show especially large embedded objects at a glance
 	for(var/obj/item/bodypart/part as anything in bodyparts)
+		if(part.is_repairable_prosthetic() && (user == src || get_location_accessible(src, part.body_zone)))
+			if(user != src)
+				. += span_info("[m3] \a [part.name].")
+			if(part.has_wound(/datum/wound/jammed))
+				. += span_warning("[capitalize(part.name)] is jammed.")
 		if(LAZYLEN(part.embedded_objects))
 			for(var/obj/item/stuck_thing as anything in part.embedded_objects)
 				if(stuck_thing.w_class >= WEIGHT_CLASS_SMALL)
@@ -952,12 +960,12 @@
 	if(!isnull(trait_exam))
 		. += trait_exam
 
-	if(temporary_flavortext && !is_species(src, /datum/species/dragon)) //should be kept at the bottom always if possible, since someone could change the spans to trick people if it's on other places
-		var/max_temp_ft_length = 100 //Proably a good idea to fine-tune this later
-		if(length_char(temporary_flavortext) > max_temp_ft_length)
-			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [copytext_char(temporary_flavortext, 1, max_temp_ft_length + 1)]</span>" + "<a href='?src=[REF(src)];task=show_temp_ft;'>...</a>"
+	if(temporary_flavortext) //should be kept at the bottom always if possible, since someone could change the spans to trick people if it's on other places
+		update_temporary_flavortext_cache()
+		if(!isnull(temporary_flavortext_preview))
+			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [temporary_flavortext_preview]</span>" + "<a href='?src=[REF(src)];task=show_temp_ft;'>...</a>"
 		else
-			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [temporary_flavortext]</span>"
+			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [temporary_flavortext_formatted]</span>"
 
 	if(!user.client?.prefs?.top_examine)
 		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, unknown_names, deadite_viewer)
@@ -1035,11 +1043,8 @@
 		// Scarred trait only hides the name, nothing else
 		if(HAS_TRAIT(src, TRAIT_SCARRED) && !observer_privilege)
 			// Use descriptor system like masked characters
-			var/list/d_list = get_mob_descriptors()
-			var/trait_desc = "[capitalize(build_coalesce_description_nofluff(d_list, src, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%"))]"
-			var/stature_desc = "[capitalize(build_coalesce_description_nofluff(d_list, src, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%"))]"
-			var/descriptor_name = "[trait_desc] [stature_desc]"
-			if(descriptor_name != " " && descriptor_name != "")
+			var/descriptor_name = get_anonymous_descriptor_name(get_mob_descriptors())
+			if(descriptor_name)
 				used_name = descriptor_name
 			else
 				// Fallback to gender-based unknown name
@@ -1062,25 +1067,12 @@
 				display_as_wanderer = TRUE
 			else if(J.lowlife_examine)
 				display_as_lowlife = TRUE
-		var/rank_color = "#725D4C"
-		if(HAS_TRAIT(src, TRAIT_NOBLE) && social_rank < 4)
-			social_rank = SOCIAL_RANK_MINOR_NOBLE
-		switch(social_rank)
-			if(SOCIAL_RANK_PEASANT)
-				rank_color = "#91733B"
-			if(SOCIAL_RANK_YEOMAN)
-				rank_color = "#B1892A"
-			if(SOCIAL_RANK_MINOR_NOBLE)
-				rank_color = "#D09F19"
-			if(SOCIAL_RANK_NOBLE)
-				rank_color = "#ECB20A"
-			if(SOCIAL_RANK_ROYAL)
-				rank_color = "#FFBF00"
-		var/social_strata = "<a href='?src=[REF(src)];social_strata=1'><font color='#[rank_color]'>⚜</font></A>"
+		var/rank_color = social_rank_color()
+		var/social_strata = "<a href='?src=[REF(src)];social_strata=1' style='color:[rank_color]'>⚜</a>"
 		if(family_datum)
-			social_strata = "<a href='?src=[REF(src)];social_strata=1'><font color='#[rank_color]'>⛯</font></A>"
+			social_strata = "<a href='?src=[REF(src)];social_strata=1' style='color:[rank_color]'>⛯</a>"
 		var/display1
-		var/display2 = "[(!HAS_TRAIT(user, TRAIT_OUTLANDER) && src.social_rank) ? "[social_strata]" : " "]"
+		var/display2 = "[(!HAS_TRAIT(user, TRAIT_OUTLANDER) && (src.social_rank || HAS_TRAIT(src, TRAIT_NOBLE))) ? "[social_strata]" : " "]"
 		if(migrant_type)
 			used_title = MIGRANT_ROLE(migrant_type)
 			display1 += span_info("This is <EM>[used_name]</EM>, the wandering [race_name] [used_title].")
@@ -1208,6 +1200,8 @@
 				. += span_info(pick("Where...", "Home...", "I remember...", "Where am I..."))
 			else
 				. += span_info("[capitalize(m2)] ancestry is [origin].")
+		if(HAS_TRAIT(src, TRAIT_OVERWEIGHT))
+			. += span_info(span_yellow("[m1] quite chubby."))
 
 		if(ishuman(user))
 			var/mob/living/carbon/human/H = user
@@ -1358,13 +1352,13 @@
 		// Shouldn't be able to tell they are unrevivable through a mask as a Necran
 		if(HAS_TRAIT(src, TRAIT_DNR) && src != user)
 			if(HAS_TRAIT(user, TRAIT_DEATHSIGHT))
-				. += span_danger("They extrude a pale aura. Their soul [stat == DEAD ? "was not" : "is not"] clean. This is it for them.")
-			else if(stat == DEAD)
+				. += span_danger("They extrude a pale aura. Their soul [looks_dead() ? "was not" : "is not"] clean. This is it for them.")
+			else if(looks_dead())
 				. += span_danger("This was their only chance at lyfe.")
 
 	// Real medical role can tell at a glance it is a waste of time, but only if the Necra message don't come first.
 
-	if(user.get_skill_level(/datum/skill/misc/medicine) >= SKILL_LEVEL_EXPERT && src.stat == DEAD)
+	if(user.get_skill_level(/datum/skill/misc/medicine) >= SKILL_LEVEL_EXPERT && looks_dead())
 		if(HAS_TRAIT(src, TRAIT_DNR) && src != user && !HAS_TRAIT(user, TRAIT_DEATHSIGHT)) // A lot of conditional to avoid a redundant message, but we also want unknown DNRs to be covered.
 			. += span_danger("Their body holds not even a glimmer of life. No medicine can bring them back.")
 
@@ -1504,6 +1498,9 @@
 			LAZYADD(status_lines, span_userdanger("HERETIC! SHAME!"))
 		if(HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
 			LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
+		var/mob/living/carbon/human/subject = src
+		if(istype(subject) && length(subject.curses))
+			LAZYADD(status_lines, span_userdanger("CURSED BY THE DIVINE!"))
 
 	if(!escaped_heretic && (bounty_outlaw || (face_recognizable && (name in GLOB.outlawed_players))))
 		var/label = record?.escaped ? "ESCAPED OUTLAW!" : "OUTLAW!"

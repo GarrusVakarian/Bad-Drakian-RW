@@ -50,6 +50,7 @@
 		TRAIT_NOSLEEP,
 		TRAIT_GRABIMMUNE,
 		TRAIT_STRONGBITE,
+		TRAIT_MASSIVE_PINTLE,
 		TRAIT_EXTREME_TEMPERATURE_IMMUNE,
 		TRAIT_UNLYCKERABLE //Literal archenemy
 	)
@@ -82,7 +83,7 @@
 	gibs_on_shapeshift = TRUE
 
 /datum/species/werewolf/send_voice(mob/living/carbon/human/H)
-	playsound(get_turf(H), pick('sound/vo/mobs/wwolf/wolftalk1.ogg','sound/vo/mobs/wwolf/wolftalk2.ogg'), 100, TRUE, -1)
+	playsound(get_turf(H), pick('sound/vo/mobs/wwolf/wolftalk1.ogg','sound/vo/mobs/wwolf/wolftalk2.ogg'), 50, TRUE, -1)
 
 /datum/species/werewolf/regenerate_icons(mob/living/carbon/human/H)
 	H.icon = 'icons/roguetown/mob/monster/werewolf.dmi'
@@ -90,10 +91,10 @@
 	if(H.gender == MALE)
 		if(!H.sexcon)
 			H.icon_state = "wwolf_m"
-		else if(H.sexcon.arousal >= 20 && H.sexcon.manual_arousal == 1 || H.sexcon.manual_arousal == 4)
-			H.icon_state = "wwolf_m"
-		else if(H.sexcon.arousal >= 10 && H.sexcon.manual_arousal == 1 || H.sexcon.manual_arousal == 3)
-			H.icon_state = "wwolf_m"
+		else if(H.sexcon.manual_arousal == SEX_MANUAL_AROUSAL_FULL || (H.sexcon.manual_arousal == SEX_MANUAL_AROUSAL_DEFAULT && H.sexcon.arousal >= 20))
+			H.icon_state = "wwolf_m-e"
+		else if(H.sexcon.manual_arousal == SEX_MANUAL_AROUSAL_PARTIAL || (H.sexcon.manual_arousal == SEX_MANUAL_AROUSAL_DEFAULT && H.sexcon.arousal >= 10))
+			H.icon_state = "wwolf_m-p"
 		else
 			H.icon_state = "wwolf_m"
 	else
@@ -104,6 +105,16 @@
 /datum/species/werewolf/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	. = ..()
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	RegisterSignal(C, COMSIG_MOVABLE_BARK, PROC_REF(cancel_default_bark))
+
+/datum/species/werewolf/on_species_loss(mob/living/carbon/C)
+	. = ..()
+	UnregisterSignal(C, COMSIG_MOB_SAY)
+	UnregisterSignal(C, COMSIG_MOVABLE_BARK)
+
+/datum/species/werewolf/proc/cancel_default_bark(datum/source, list/hearers, distance, volume, pitch)
+	SIGNAL_HANDLER
+	return TRUE
 
 /datum/species/werewolf/update_damage_overlays(mob/living/carbon/human/H)
 	H.remove_overlay(DAMAGE_LAYER)

@@ -199,6 +199,7 @@ export type VendingData = {
   dodging: BooleanLike;
   public_margin_pct?: number;
   public_margin_label?: string;
+  free_rot_cure_available?: BooleanLike;
   categories: string[];
   current_category: string;
   search: string;

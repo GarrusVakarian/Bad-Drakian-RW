@@ -67,10 +67,10 @@
 	return ..()
 
 /datum/antagonist/dreamwalker/greet()
-	to_chat(owner.current, "<span style='color:#C8A4E0'>I feel a rare ability awaken within me. I am someone coveted as a champion by most gods. A dreamwalker. Not merely touched by Abyssor's dream, but able to pull materia and power from his realm effortlessly. I shall bring glory to my patron. My mind frays under the influence of dream entities, but surely my resolve is stronger than theirs.</span>")
-	to_chat(owner.current, span_notice("I manifest a piece of ritual chalk. I can draw a Rune of Stirring for armor and a basic dream weapon. My goal is to forge an empowered dream weapon."))
+	to_chat(owner.current, "<span style='color:#C8A4E0'>I am trapped in Abyssor’s realm. I can still see the waking world, though it makes no more sense than a dream. I reach for familiar things to make sense of what I see. If I kept the peace, I might swear my marks were criminals fleeing justice. If I made cheese, I might see my marks as my fine wheels running off on their own. My mind frays under the influence of dream entities, but surely my resolve is stronger than theirs.<br><br>One thing feels certain: I can draw something from this dream and give it shape. If I can forge an artifact from it, I can find my way back.</span>")
+	to_chat(owner.current, span_notice("<br>I manifest a piece of ritual chalk. I can draw a Rune of Stirring for armor and a basic dream weapon. My goal is to forge an empowered dream weapon."))
 	to_chat(owner.current, span_notice("Mark Target seeks a dead player of any job first. Stand next to a dead mark and cast Track Marked Target to revive them and gain Sylveric. If no dead players are eligible, Mark Target chooses a living mark. Stand next to the living mark and cast Track Marked Target while they are downed. They must survive the extraction."))
-	to_chat(owner.current, span_notice("Gather two Sylveric ingots. Hold both and use one on the other, then choose a weapon to forge. The ingots are consumed and the finished weapon is placed in your hands."))
+	to_chat(owner.current, span_notice("Gather three Sylveric ingots. Place two at your feet, then use the third on one of them and choose a weapon to forge. All three ingots are consumed and the finished weapon is placed in your hands."))
 	to_chat(owner.current, span_notice("After forging your first empowered weapon, you can cast Wake from the Dream to return to your old life and keep the weapon as a trophy. You can also choose to remain a Dreamwalker. If you yield or fall into life-threatening critical condition, you wake automatically even if you have not forged a weapon."))
 	owner.announce_objectives()
 	..()
@@ -448,6 +448,8 @@
 	var/mark_duration = 30 MINUTES
 	var/mark_start_time = 0
 	var/mark_minimum_duration = 10 MINUTES
+	var/body_revision = 0
+	var/datum/status_effect/dream_mark/mark_effect
 	var/obj/effect/proc_holder/spell/invoked/summon_marked/summon_spell = null
 
 /datum/component/dreamwalker_mark/Initialize()
@@ -456,37 +458,35 @@
 	RegisterSignal(parent, COMSIG_MOB_ITEM_ATTACK, PROC_REF(on_attack))
 
 /datum/component/dreamwalker_mark/Destroy()
-	if(marked_target)
-		UnregisterSignal(marked_target, COMSIG_LIVING_DEATH)
-		marked_target = null
-
-	if(summon_spell && ishuman(parent))
-		var/mob/living/carbon/human/H = parent
-		if(H.mind)
-			H.mind.RemoveSpell(summon_spell)
-		QDEL_NULL(summon_spell)
+	set_marked_target(null)
 	return ..()
 
-/datum/component/dreamwalker_mark/proc/set_marked_target(mob/living/target)
-	if(marked_target)
-		UnregisterSignal(marked_target, COMSIG_LIVING_DEATH)
-		if(marked_target.has_status_effect(/datum/status_effect/dream_mark))
-			marked_target.remove_status_effect(/datum/status_effect/dream_mark)
-
+/datum/component/dreamwalker_mark/proc/set_marked_target(mob/living/target, keep_summon_spell = FALSE)
+	QDEL_NULL(mark_effect)
+	if(!keep_summon_spell)
+		QDEL_NULL(summon_spell)
 	marked_target = target
+	body_revision++
 	hit_count = 0
 	mark_start_time = 0
 
 	if(marked_target)
-		RegisterSignal(marked_target, COMSIG_LIVING_DEATH, PROC_REF(on_target_death))
 		to_chat(parent, span_notice("You begin focusing your dream energy on [marked_target.real_name]."))
 
-		// Remove any existing summon spell
-		if(summon_spell && ishuman(parent))
-			var/mob/living/carbon/human/H = parent
-			if(H.mind)
-				H.mind.RemoveSpell(summon_spell)
-			QDEL_NULL(summon_spell)
+/// Move the visual bond without resetting hit progress or restarting either timer.
+/datum/component/dreamwalker_mark/proc/move_mark_to(mob/living/target)
+	marked_target = target
+	body_revision++
+	if(QDELETED(mark_effect))
+		return
+	var/time_left = mark_effect.duration - world.time
+	mark_effect.silent_transfer = TRUE
+	QDEL_NULL(mark_effect)
+	if(time_left <= 0)
+		return
+	var/datum/status_effect/dream_mark/moved_effect = target.apply_status_effect(/datum/status_effect/dream_mark, time_left, TRUE)
+	if(istype(moved_effect))
+		mark_effect = moved_effect
 
 /datum/component/dreamwalker_mark/proc/on_attack(mob/parent, mob/living/target, mob/user, obj/item/I)
 	SIGNAL_HANDLER
@@ -505,7 +505,10 @@
 
 	if(hit_count >= max_hits)
 		// Apply the mark status effect
-		marked_target.apply_status_effect(/datum/status_effect/dream_mark, mark_duration)
+		var/datum/status_effect/dream_mark/new_effect = marked_target.apply_status_effect(/datum/status_effect/dream_mark, mark_duration)
+		if(!istype(new_effect))
+			return
+		mark_effect = new_effect
 		mark_start_time = world.time
 		to_chat(user, span_warning("You've established a strong dream connection with [marked_target]! You'll be able to summon them in 10 minutes."))
 		to_chat(marked_target, span_userdanger("You feel an unnatural connection forming with [user]. Your very essence feels tethered to them."))
@@ -517,27 +520,19 @@
 		return
 
 	// Check if mark is still active
-	if(!marked_target.has_status_effect(/datum/status_effect/dream_mark))
+	if(QDELETED(mark_effect))
 		to_chat(parent, span_warning("Your connection with [marked_target] has faded before you could summon them!"))
 		return
 
 	// Create the summon spell
-	summon_spell = new()
 	var/mob/living/carbon/human/H = parent
-	if(H.mind)
+	if(H.mind && QDELETED(summon_spell))
+		summon_spell = new()
 		H.mind.AddSpell(summon_spell)
 		to_chat(H, span_warning("Your connection with [marked_target] is now strong enough to summon them!"))
 
-/datum/component/dreamwalker_mark/proc/on_target_death()
-	SIGNAL_HANDLER
-	to_chat(parent, span_warning("Your connection with [marked_target] has been severed by death."))
-	set_marked_target(null)
-
 /datum/component/dreamwalker_mark/proc/can_summon()
-	if(!marked_target)
-		return FALSE
-
-	if(!marked_target.has_status_effect(/datum/status_effect/dream_mark))
+	if(!can_continue_summon(marked_target, body_revision))
 		return FALSE
 
 	if(world.time < mark_start_time + mark_minimum_duration)
@@ -547,18 +542,31 @@
 
 	return TRUE
 
+/datum/component/dreamwalker_mark/proc/can_continue_summon(mob/living/target, started_revision)
+	return !QDELETED(target) && target == marked_target && target.stat != DEAD && body_revision == started_revision && !QDELETED(mark_effect) && mark_effect.duration > world.time
+
 // Status effect for marked targets
 /datum/status_effect/dream_mark
 	id = "dream_mark"
 	duration = 30 MINUTES // Increased to 30 minutes
 	alert_type = /atom/movable/screen/alert/status_effect/dream_mark
+	var/silent_transfer = FALSE
+
+/datum/status_effect/dream_mark/on_creation(mob/living/new_owner, remaining_duration, transferring = FALSE)
+	if(!isnull(remaining_duration))
+		duration = remaining_duration
+	silent_transfer = transferring
+	. = ..()
+	silent_transfer = FALSE
 
 /datum/status_effect/dream_mark/on_apply()
-	to_chat(owner, span_userdanger("You feel your essence being pulled toward another realm. You've been marked by a dreamwalker!"))
+	if(!silent_transfer)
+		to_chat(owner, span_userdanger("You feel your essence being pulled toward another realm. You've been marked by a dreamwalker!"))
 	return TRUE
 
 /datum/status_effect/dream_mark/on_remove()
-	to_chat(owner, span_notice("The connection to the dream realm fades."))
+	if(!silent_transfer)
+		to_chat(owner, span_notice("The connection to the dream realm fades."))
 
 /atom/movable/screen/alert/status_effect/dream_mark
 	name = "Dream Marked"
@@ -571,19 +579,26 @@
 	icon_state = "ingotsylveric"
 	desc = "An impossibly light metal that seems to grow harder and heavier when pressured. Nothing seems to be able to shape this metal."
 
-// Add extra examine text for dreamwalkers
-// Handle attacking one sylveric ingot with another
+/obj/item/ingot/sylveric/examine(mob/user)
+	. = ..()
+	if(HAS_TRAIT(user, TRAIT_DREAMWALKER))
+		. += span_notice("To forge a dream weapon, place two Sylveric ingots at your feet and use a third on one of them.")
+
+/obj/item/ingot/sylveric/proc/can_use_forge_pair(obj/item/held_ingot, mob/living/user)
+	return !QDELETED(user) && !QDELETED(src) && !QDELETED(held_ingot) && HAS_TRAIT(user, TRAIT_DREAMWALKER) && isturf(user.loc) && held_ingot != src && held_ingot == user.get_active_held_item() && (loc == user || (isturf(loc) && in_range(src, user)))
 /obj/item/ingot/sylveric/attackby(obj/item/I, mob/living/user, params)
 	if(istype(I, /obj/item/ingot/sylveric))
-		if(!HAS_TRAIT(user, TRAIT_DREAMWALKER))
+		if(!can_use_forge_pair(I, user))
 			return ..()
 
-		// Check if both ingots are accessible
-		if(I != user.get_active_held_item())
-			return ..()
-
-		if(!(src in user.contents) && !(isturf(src.loc) && in_range(src, user)))
-			return ..()
+		var/obj/item/ingot/sylveric/third_ingot
+		for(var/obj/item/ingot/sylveric/ingot in user.loc)
+			if(ingot != src && !QDELETED(ingot))
+				third_ingot = ingot
+				break
+		if(!third_ingot)
+			to_chat(user, span_warning("I need a third Sylveric ingot on the ground at my feet."))
+			return
 
 		// Show weapon selection menu
 		var/list/weapon_options = list(
@@ -594,11 +609,11 @@
 		)
 
 		var/choice = show_radial_menu(user, src, weapon_options, require_near = TRUE, tooltips = TRUE)
-		if(!choice)
+		if(!choice || !can_use_forge_pair(I, user) || QDELETED(third_ingot) || third_ingot.loc != user.loc)
 			return
 
-		to_chat(user, span_notice("You begin focusing your dream energy to shape the sylveric ingots into a [choice]..."))
-		if(do_after(user, 10 SECONDS, target = src) && !QDELETED(I) && !QDELETED(src) && HAS_TRAIT(user, TRAIT_DREAMWALKER))
+		to_chat(user, span_notice("You begin focusing your dream energy to shape the three Sylveric ingots into a [choice]..."))
+		if(do_after(user, 10 SECONDS, target = src) && can_use_forge_pair(I, user) && !QDELETED(third_ingot) && third_ingot.loc == user.loc)
 			var/obj/item/new_weapon
 			switch(choice)
 				if("Dreamreaver Greataxe")
@@ -611,7 +626,8 @@
 					new_weapon = new /obj/item/rogueweapon/spear/dreamscape_trident/active(user.loc)
 
 			if(new_weapon)
-				to_chat(user, span_notice("You shape the sylveric ingots into a [choice]."))
+				to_chat(user, span_notice("You shape the three Sylveric ingots into a [choice]."))
+				qdel(third_ingot)
 				qdel(I)
 				user.put_in_hands(new_weapon)
 				var/datum/antagonist/dreamwalker/dreamwalker = user.mind?.has_antag_datum(/datum/antagonist/dreamwalker)

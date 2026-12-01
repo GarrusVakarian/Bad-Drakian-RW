@@ -58,6 +58,7 @@
 
 /datum/intent/dagger/sucker_punch
 	name = "unevadable punch"
+	desc = "A close-range blunt punch that deals reduced damage. It bypasses dodges and parries, and armor can still absorb the hit."
 	icon_state = "inpunch"
 	attack_verb = list("punches", "jabs", "clocks", "swings past")
 	animname = "strike"
@@ -590,6 +591,13 @@
 	force = 22 // 10% - This is a 8 clickCD weapon
 	max_integrity = 200
 
+/obj/item/rogueweapon/huntingknife/idagger/steel/noc
+	name = "twilight fang"
+	desc = "A large blade with the profile of a rondel dagger. A rondel is not oft thrown, but this blade is unnaturally light when hurled, yet heavy and stiff when wielded.\
+	Noc's faithful find it suits them well."
+	icon_state = "noc_dagger"
+	force = 23 // 15% extra, not dual-wield unlike Pestran Sickles
+
 /obj/item/rogueweapon/huntingknife/idagger/steel/pestrasickle/Initialize(mapload)
 	. = ..()
 	AddElement(/datum/element/tipped_item)	//Lets you tip your weapon in poison
@@ -663,6 +671,14 @@
 	sheathe_icon = "tanto"
 	picklvl = 1.2
 
+/obj/item/rogueweapon/huntingknife/idagger/silver/kazengun
+	name = "silver tanto"
+	desc = "A silver dagger imported from the Kazengunese archipelago. A sturdy blade bears a subtle curve, set into a decorated circular crossguard. A waxed \
+	wrapping of twisted cordage provides a secure grip."
+	icon_state = "silvereastdagger"
+	sheathe_icon = "silver_tanto"
+	picklvl = 1.2
+
 /obj/item/rogueweapon/huntingknife/idagger/steel/elvish
 	name = "elvish dirk"
 	desc = "A wave-bladed dagger of Elven design, whose elegant steel craftsmanship is only rivaled by its deceptive lethality."
@@ -707,6 +723,10 @@
 	equip_delay_self = 0 //No delay when stowing away, without a scabbard.
 	unequip_delay_self = 0 //No delay when drawing.
 	inv_storage_delay = 0 //No delay when retrieving from a storage slot.
+
+/obj/item/rogueweapon/huntingknife/idagger/silver/stake/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/heart_stake)
 
 /obj/item/rogueweapon/huntingknife/idagger/silver/stake/ComponentInitialize()
 	AddComponent(\

@@ -12,6 +12,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Clingy"=/datum/charflaw/clingy,
 	"Colorblind (+2 Q-Points)"=/datum/charflaw/colorblind,
 	"Compliant"=/datum/charflaw/compliant,
+	"Corpulent"=/datum/charflaw/addiction/corpulent,
 	"Critical Weakness (+2 Q-Points)"=/datum/charflaw/critweakness,
 	"Cyclops (L) (+2 Q-Points)"=/datum/charflaw/noeyel,
 	"Cyclops (R) (+2 Q-Points)"=/datum/charflaw/noeyer,
@@ -23,7 +24,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Junkie"=/datum/charflaw/addiction/junkie,
 	"Lawless"=/datum/charflaw/lawless,
 	"Marked by Baotha" =/datum/charflaw/marked_by_baotha,
-	"Leper (+2 Q-Points)"=/datum/charflaw/leprosy,
+	"Leper (+1 Q-Points)"=/datum/charflaw/leprosy,
 	"Loose Straps"=/datum/charflaw/loose_armor,
 	"Masochist"=/datum/charflaw/addiction/masochist,
 	"Missing Nose"=/datum/charflaw/missing_nose,
@@ -42,6 +43,8 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Unintelligible (+2 Q-Points)"=/datum/charflaw/unintelligible,
 	"Wood Arm (L) (+2 Q-Points)"=/datum/charflaw/limbloss/arm_l,
 	"Wood Arm (R) (+2 Q-Points)"=/datum/charflaw/limbloss/arm_r,
+	"Wood Leg (L) (+2 Q-Points)"=/datum/charflaw/limbloss/leg_l,
+	"Wood Leg (R) (+2 Q-Points)"=/datum/charflaw/limbloss/leg_r,
 	"Hemophage (+2 Q-Points)"=/datum/charflaw/hemophage,
 	"Feeble-bodied"=/datum/charflaw/weak,
 	"Frail"=/datum/charflaw/frail,
@@ -62,6 +65,9 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/proc/on_mob_creation(mob/user)
 	return
+
+/datum/charflaw/proc/fits_prosthetic_preferences(datum/preferences/prefs)
+	return TRUE
 
 /datum/charflaw/proc/apply_post_equipment(mob/user)
 	return
@@ -184,19 +190,16 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/badsight/on_mob_creation(mob/user)
 	..()
-	if(!ishuman(user))
-		return
-	var/mob/living/carbon/human/H = user
-	if(!H.wear_mask)
-		H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/spectacles(H), SLOT_WEAR_MASK)
-	else
-		new /obj/item/clothing/mask/rogue/spectacles(get_turf(H))
-
 	// we don't seem to have a mind when on_mob_creation fires, so set up a timer to check when we probably will
-	addtimer(CALLBACK(src, PROC_REF(apply_reading_skill), H), 5 SECONDS)
+	if(ishuman(user))
+		addtimer(CALLBACK(src, PROC_REF(apply_effects), user, user.mind), 10 SECONDS)
 
-/datum/charflaw/badsight/proc/apply_reading_skill(mob/living/carbon/human/H)
-	H.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
+/datum/charflaw/badsight/proc/apply_effects(mob/living/carbon/human/user, datum/mind/initial_mind)
+	if(QDELETED(user) || !user.mind || (initial_mind && user.mind != initial_mind) || !user.has_flaw(type))
+		return
+	user.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
+	if(!user.mind.special_items["Spectacles"])
+		user.mind.special_items["Spectacles"] = /obj/item/clothing/mask/rogue/spectacles
 
 /datum/charflaw/paranoid
 	name = "Paranoid"
@@ -729,20 +732,23 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/leprosy
 	name = "Leper"
-	desc = "I am cursed with leprosy! Too poor to afford treatment, my skin now lays violated by lesions, my extremities are numb, and my presence disturbs even the most stalwart men."
-	point_value = 2
+	desc = "Leprosy leaves me covered in lesions and unable to run. I feel no pain, and injuries do not slow me down. My presence disturbs even the most stalwart men."
+	point_value = 1
 
 /datum/charflaw/leprosy/apply_post_equipment(mob/user)
 	var/mob/living/carbon/human/H = user
 	to_chat(user, "I am afflicted. I am outcast and weak. I am a pox on this world.")
 	ADD_TRAIT(user, TRAIT_LEPROSY, TRAIT_GENERIC)
+	ADD_TRAIT(user, TRAIT_NOPAIN, TRAIT_GENERIC)
+	ADD_TRAIT(user, TRAIT_NORUN, TRAIT_GENERIC)
+	ADD_TRAIT(user, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
+	ADD_TRAIT(user, TRAIT_UNSEEMLY, TRAIT_GENERIC)
 	H.change_stat(STATKEY_STR, -1)
 	H.change_stat(STATKEY_INT, -1)
-	H.change_stat(STATKEY_PER, -1)
-	H.change_stat(STATKEY_CON, -1)
-	H.change_stat(STATKEY_WIL, -1)
-	H.change_stat(STATKEY_SPD, -1)
-	H.change_stat(STATKEY_LCK, -1)
+	H.change_stat(STATKEY_PER, -2)
+	H.change_stat(STATKEY_CON, 2)
+	H.change_stat(STATKEY_WIL, 2)
+	H.change_stat(STATKEY_SPD, -3)
 
 /datum/charflaw/mind_broken
 	name = "Asundered Mind"
@@ -811,7 +817,6 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	..()
 	REMOVE_TRAIT(user, TRAIT_HEMOPHAGE, TRAIT_GENERIC)
 	REMOVE_TRAIT(user, TRAIT_VAMPBITE, TRAIT_GENERIC)
-
 
 /datum/charflaw/weak
 	name = "Feeble-bodied"

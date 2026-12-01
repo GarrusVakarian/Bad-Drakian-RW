@@ -80,6 +80,7 @@
 	salvage_result = /obj/item/natural/hide/cured
 
 /obj/item/clothing/under/roguetown/trou/formal
+	render_ground_detail_colors = TRUE
 	name = "formal trousers"
 	desc = "A formal pair of trousers."
 	icon = 'icons/roguetown/clothing/pants.dmi'

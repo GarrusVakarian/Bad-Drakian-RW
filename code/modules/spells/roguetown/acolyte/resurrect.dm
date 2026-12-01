@@ -265,8 +265,11 @@
 /datum/status_effect/debuff/dreamfiend_curse
 	id = "dreamfiend_curse"
 	alert_type = /atom/movable/screen/alert/status_effect/dreamfiend_curse
+	on_remove_on_mob_delete = TRUE
 	/// Type of dreamfiend to summon
 	var/dreamfiend_type
+	/// The lockout starts with the curse, even if the player hasn't returned yet.
+	var/ready_at
 	var/obj/effect/proc_holder/spell/invoked/summon_dreamfiend_curse/curse_spell
 
 /datum/status_effect/debuff/dreamfiend_curse/on_creation(mob/living/new_owner)
@@ -285,14 +288,13 @@
 		STATKEY_PER = -5
 	)
 
-	// Add summoning spell to the victim
-	if(!new_owner.mind?.has_spell(/obj/effect/proc_holder/spell/invoked/abyssal_strength))
-		curse_spell = new(new_owner)
-		new_owner.mind?.AddSpell(curse_spell)
-		curse_spell.dreamfiend_type = dreamfiend_type
-		curse_spell.timed_cooldown = world.time + 5 MINUTES
-
+	ready_at = world.time + 5 MINUTES
 	. = ..()
+	if(!.)
+		return
+	grant_curse_spell()
+	if(!linked_alert)
+		return
 
 	switch(dreamfiend_type)
 		if(/mob/living/simple_animal/hostile/rogue/dreamfiend/ancient)
@@ -306,6 +308,21 @@
 		if(/mob/living/simple_animal/hostile/rogue/dreamfiend)
 			linked_alert.icon_state = "dreamfiend"
 
+/datum/status_effect/debuff/dreamfiend_curse/proc/grant_curse_spell()
+	if(QDELETED(owner) || !QDELETED(curse_spell))
+		return
+	// The curse is on the body, which can hold the action before its mind returns.
+	curse_spell = new
+	owner.AddSpell(curse_spell)
+
+/datum/status_effect/debuff/dreamfiend_curse/tick(wait, delta_time)
+	grant_curse_spell()
+
+/datum/status_effect/debuff/dreamfiend_curse/on_remove()
+	owner.mob_spell_list -= curse_spell
+	QDEL_NULL(curse_spell)
+	return ..()
+
 /atom/movable/screen/alert/status_effect/dreamfiend_curse
 	name = "Abyssal Curse"
 	desc = "A nightmare entity has revived you, but now it is draining your vitality. Summon it to confront it."
@@ -318,32 +335,36 @@
 	invocations = list(span_danger("begins to smell of saltwater. You can hear waves crashing nearby..."))
 	invocation_type = "emote"
 	sound = 'modular_azurepeak/sound/mobs/abyssal/abyssal_teleport.ogg'
-	/// Type of dreamfiend to summon
-	var/dreamfiend_type
 	recharge_time = 600 SECONDS
-	var/timed_cooldown
 
 /obj/effect/proc_holder/spell/invoked/summon_dreamfiend_curse/cast(list/targets, mob/living/user)
-	if (world.time < timed_cooldown)
+	var/datum/status_effect/debuff/dreamfiend_curse/curse = user.has_status_effect(/datum/status_effect/debuff/dreamfiend_curse)
+	if(!istype(curse) || curse.curse_spell != src)
+		revert_cast(user)
+		return FALSE
+	if(world.time < curse.ready_at)
 		to_chat(user, span_warning("You must gather your strength before you are ready to confront your terror!"))
-		to_chat(user, span_warning("Time remaining: [max(0, timed_cooldown - world.time)/10] seconds."))
-		revert_cast()
+		to_chat(user, span_warning("Time remaining: [(curse.ready_at - world.time) / 10] seconds."))
+		revert_cast(user)
 		return FALSE
 	// Summon the dreamfiend
 	if(summon_dreamfiend(
 		target = user,
 		user = user,
-		F = dreamfiend_type,
+		F = curse.dreamfiend_type,
 		outer_tele_radius = 6,
 		inner_tele_radius = 5
 	))
-		// Remove the curse after summoning
-		user.remove_status_effect(/datum/status_effect/debuff/dreamfiend_curse)
-		user.mind.RemoveSpell(src)
 		return TRUE
 
 	to_chat(user, span_warning("No valid space to manifest the nightmare!"))
+	revert_cast(user)
 	return FALSE
+
+/obj/effect/proc_holder/spell/invoked/summon_dreamfiend_curse/after_cast(list/targets, mob/living/user)
+	. = ..()
+	// Keep the spell alive for the invocation and cast bookkeeping.
+	user.remove_status_effect(/datum/status_effect/debuff/dreamfiend_curse)
 
 /obj/effect/proc_holder/spell/invoked/resurrect/pestra
 	name = "Putrid Revival"
@@ -583,17 +604,16 @@
 
 /obj/effect/proc_holder/spell/invoked/resurrect/dendor
 	name = "Wild Revival"
-	desc = "At a wise or sanctified tree, offer herbs and call the dead back to the living world. Those who rise are slower and frailer for a time. Beasts rise whole.<br><b>Cast on yourself to see the required offerings and where to perform the rite.</b>"
+	desc = "At a wise or sanctified tree, carve a wooden heart piled with blessed seed powders and call the dead back to the living world. Those who rise are slower and frailer for a time. Beasts rise whole.<br><b>Cast on yourself to see the required offerings and where to perform the rite.</b>"
 	ritual_site_name = "a wise tree or sanctified tree"
 	//Herbs that have to do with intelligence mostly. Easier to remember.
 	required_items = list(
-		/obj/item/reagent_containers/food/snacks/grown/manabloom = 3,
-		/obj/item/alch/mentha = 3,
-		/obj/item/reagent_containers/food/snacks/grown/rogue/swampweed = 3
+		/obj/item/carvedwood/heart = 1,
+		/obj/item/alch/blessedseedpowder = 4,
 	)
 	alt_required_items = list(
-		/obj/item/reagent_containers/food/snacks/grown/manabloom = 3,
-		/obj/item/reagent_containers/food/snacks/grown/rogue/swampweed = 1
+		/obj/item/carvedwood/heart = 1,
+		/obj/item/alch/blessedseedpowder = 2,
 	)
 	debuff_type = /datum/status_effect/debuff/dendor_revival
 	required_structure = /obj/structure/flora/roguetree/wise

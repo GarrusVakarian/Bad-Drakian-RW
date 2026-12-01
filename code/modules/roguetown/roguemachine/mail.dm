@@ -13,6 +13,7 @@
 	pixel_y = 32
 	var/coin_loaded = 0
 	var/static/list/next_free_send = list()
+	var/static/list/fax_destinations = list("Kingsfield", "Otavan Inquisition", "Holy See")
 	var/inqcoins = 0
 	var/inqonly = FALSE // Has the Inquisitor locked Marque-spending for lessers?
 	var/keycontrol = "puritan"
@@ -55,7 +56,7 @@
 		var/mob/living/carbon/human/H = user
 		var/addl_mail = FALSE
 		for(var/obj/item/I in M.contents)
-			if(I.mailedto == H.real_name)
+			if(is_mail_for(I, H))
 				if(!addl_mail)
 					I.forceMove(src.loc)
 					user.put_in_hands(I)
@@ -63,7 +64,7 @@
 				else
 					say("You have additional mail available.")
 					break
-		if(!any_additional_mail(M, H.real_name))
+		if(!any_additional_mail(M, H))
 			if(!addl_mail && H.has_status_effect(/datum/status_effect/ugotmail)) // we apparently got mail, but never got mail (hint: it was stolen by someone with access to the master mailer)
 				to_chat(user, span_notice("I look inside the machine and find no letter, how strange."))
 			H.remove_status_effect(/datum/status_effect/ugotmail)
@@ -211,12 +212,29 @@
 /obj/structure/roguemachine/mail/proc/send_mail(obj/item/parcel, destination, sender, mob/user, hand_delivery = FALSE)
 	destination = trim(destination)
 	if(!length(destination) || length_char(destination) > MAX_NAME_LEN)
-		to_chat(user, span_warning("Enter a character's name or a HERMES number."))
+		to_chat(user, span_warning("Enter a recipient or a HERMES number."))
 		return FALSE
 	var/obj/structure/roguemachine/mail/box
 	var/mob/living/carbon/human/recipient
 	var/obj/item/roguemachine/mastermail/master
-	if(copytext(destination, 1, 2) == "#")
+	var/destination_key = LOWER_TEXT(destination)
+	if(destination_key == "otavian inquisition")
+		destination_key = "otavan inquisition"
+	var/office_tag
+	for(var/office in fax_destinations)
+		if(destination_key == LOWER_TEXT(office))
+			office_tag = office
+			break
+	if(office_tag)
+		for(var/obj/structure/roguemachine/mail/machine as anything in SSroguemachine.hermailers)
+			if(machine.mailtag == office_tag)
+				box = machine
+				break
+		if(!box)
+			to_chat(user, span_warning("The [office_tag] HERMES is unavailable."))
+			return FALSE
+		destination = office_tag
+	else if(copytext(destination, 1, 2) == "#")
 		var/static/regex/box_address = regex("^#\[0-9\]+$")
 		if(box_address.Find(destination))
 			var/number = text2num(copytext(destination, 2))
@@ -227,9 +245,11 @@
 		if(!box)
 			to_chat(user, span_warning("No HERMES has that number."))
 			return FALSE
+		if(box.mailtag in fax_destinations)
+			destination = box.mailtag
 	else
 		for(var/mob/living/carbon/human/person as anything in GLOB.human_list)
-			if(LOWER_TEXT(person.real_name) == LOWER_TEXT(destination))
+			if(LOWER_TEXT(person.real_name) == destination_key)
 				recipient = person
 				break
 		if(!recipient)
@@ -241,9 +261,13 @@
 			to_chat(user, span_warning("The master of mails has perished?"))
 			return FALSE
 	if(box)
+		var/atom/delivery_location = box.drop_location()
+		if(!delivery_location)
+			to_chat(user, span_warning("The destination HERMES is unavailable."))
+			return FALSE
 		if(hand_delivery && !user.temporarilyRemoveItemFromInventory(parcel))
 			return FALSE
-		parcel.forceMove(box.drop_location())
+		parcel.forceMove(delivery_location)
 	else
 		var/datum/component/storage/storage = master.GetComponent(/datum/component/storage)
 		if(!storage?.handle_item_insertion(parcel, TRUE, hand_delivery ? user : null))
@@ -265,8 +289,10 @@
 		letter.update_icon()
 	if(letter != parcel)
 		parcel.update_icon()
-	GLOB.fax_panel.register_player_letter(sender, destination, letter?.info, user.ckey, recipient?.ckey)
+	GLOB.fax_panel.register_player_letter(sender, destination, letter?.info, user.ckey, recipient?.ckey, istype(parcel, /obj/item/smallDelivery) ? parcel : null)
 	if(box)
+		if(box.mailtag in fax_destinations)
+			GLOB.fax_panel.notify_office_mail(parcel, user, box.mailtag)
 		box.say("New mail!")
 		playsound(box, 'sound/misc/hiss.ogg', 100, FALSE, -1)
 	else
@@ -373,7 +399,7 @@
 				budget2change(2, user, "MARQUE")
 				qdel(I)
 				record_round_statistic(STATS_MARQUES_MADE, 2)
-				playsound(loc, 'sound/misc/otavanlament.ogg', 100, FALSE, -1)
+				playsoundtoken(src, 'sound/misc/otavanlament.ogg', 100, SOUND_RANGE - 1)
 				playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
 			else
 				if(!I.broken)
@@ -479,7 +505,7 @@
 						qdel(I.paired)
 					qdel(I)
 					visible_message(span_warning("[user] sends something."))
-					playsound(loc, 'sound/misc/otavanlament.ogg', 100, FALSE, -1)
+					playsoundtoken(src, 'sound/misc/otavanlament.ogg', 100, SOUND_RANGE - 1)
 					playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
 			return
 
@@ -500,7 +526,7 @@
 			record_round_statistic(STATS_MARQUES_MADE, I.marquevalue)
 			qdel(I)
 			visible_message(span_warning("[user] sends something."))
-			playsound(loc, 'sound/misc/otavasent.ogg', 100, FALSE, -1)
+			playsoundtoken(src, 'sound/misc/otavasent.ogg', 100, SOUND_RANGE - 1)
 			playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
 		return
 
@@ -594,7 +620,7 @@
 					qdel(I.paired)
 					qdel(I)
 					visible_message(span_warning("[user] sends something."))
-					playsound(loc, 'sound/misc/otavanlament.ogg', 100, FALSE, -1)
+					playsoundtoken(src, 'sound/misc/otavanlament.ogg', 100, SOUND_RANGE - 1)
 					playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
 					return
 			else
@@ -613,7 +639,7 @@
 			return
 		if(alert(user, "Send Mail?", "HERMES", "Yes", "No") != "Yes")
 			return
-		var/destination = input(user, "Where to? (Person or #number)", "HERMES") as null|text
+		var/destination = input(user, "Where to? Enter a name, a HERMES number, or an office ([jointext(fax_destinations, ", ")]).", "HERMES") as null|text
 		if(!destination)
 			return
 		var/sender = input(user, "Who is this from? (Leave blank to send anonymously)", "HERMES") as null|text
@@ -760,9 +786,14 @@
 			STR.remove_from_storage(I, get_turf(src))
 	return ..()
 
-/obj/structure/roguemachine/mail/proc/any_additional_mail(obj/item/roguemachine/mastermail/M, name)
+/obj/structure/roguemachine/mail/proc/is_mail_for(obj/item/item, mob/living/carbon/human/recipient)
+	if(item.admin_mail_recipient_ckey)
+		return item.admin_mail_recipient_ckey == recipient.ckey
+	return item.mailedto == recipient.real_name
+
+/obj/structure/roguemachine/mail/proc/any_additional_mail(obj/item/roguemachine/mastermail/M, mob/living/carbon/human/recipient)
 	for(var/obj/item/I in M.contents)
-		if(I.mailedto == name)
+		if(is_mail_for(I, recipient))
 			return TRUE
 	return FALSE
 

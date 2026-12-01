@@ -35,6 +35,8 @@
 	var/mob/living/marked_target = null
 	var/obj/effect/proc_holder/spell/invoked/track_mark/tracking_spell = null
 	var/living_mark_identity
+	var/datum/mind/living_mark_mind
+	var/datum/component/dreamwalker_mark/living_mark_component
 	var/list/failed_corpse_marks
 
 /obj/effect/proc_holder/spell/invoked/mark_target/Destroy()
@@ -66,16 +68,55 @@
 	if(!mark_component)
 		mark_component = user.AddComponent(/datum/component/dreamwalker_mark)
 	if(tracking_spell.revival_mark)
-		mark_component.set_marked_target(null)
 		RegisterSignal(target, COMSIG_LIVING_BECAME_ALIVE, PROC_REF(on_corpse_mark_revived))
 	else
 		living_mark_identity = mark_identity(target)
-		mark_component.set_marked_target(target)
-		RegisterSignal(target, COMSIG_LIVING_DEATH, PROC_REF(on_living_mark_died))
+		living_mark_mind = target.mind
+		if(istype(mark_component))
+			living_mark_component = mark_component
+			mark_component.set_marked_target(target)
+		watch_living_mark(target)
 	to_chat(user, span_notice("You mark [target.real_name] for pursuit."))
 	return TRUE
 
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/watch_living_mark(mob/living/target)
+	RegisterSignal(target, COMSIG_MIND_TRANSFER, PROC_REF(on_living_mark_transferred))
+	RegisterSignal(target, COMSIG_LIVING_DEATH, PROC_REF(on_living_mark_died))
+	RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_living_mark_deleted))
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_transferred(mob/living/previous_body, mob/new_body)
+	SIGNAL_HANDLER
+	if(previous_body != marked_target || QDELETED(tracking_spell) || tracking_spell.mark_lost || new_body == previous_body)
+		return
+	if(!isliving(new_body) || QDELETED(new_body) || !living_mark_mind || new_body.mind != living_mark_mind)
+		lose_mark(living_mark_identity)
+		return
+	var/mob/living/new_target = new_body
+	if(new_target.stat == DEAD)
+		lose_mark(living_mark_identity)
+		return
+
+	UnregisterSignal(previous_body, list(COMSIG_MIND_TRANSFER, COMSIG_LIVING_DEATH, COMSIG_QDELETING))
+	marked_target = new_target
+	tracking_spell.marked_target = new_target
+	tracking_spell.body_revision++
+	watch_living_mark(new_target)
+	if(!QDELETED(living_mark_component) && living_mark_component.marked_target == previous_body)
+		living_mark_component.move_mark_to(new_target)
+
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_died(mob/living/target)
+	SIGNAL_HANDLER
+	if(QDELETED(tracking_spell) || tracking_spell.mark_lost)
+		return
+	// Temporary forms can return the mind to a living body after the death signal.
+	addtimer(CALLBACK(src, PROC_REF(resolve_living_mark_death), tracking_spell, tracking_spell.body_revision), 0)
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/resolve_living_mark_death(obj/effect/proc_holder/spell/invoked/track_mark/previous_spell, started_revision)
+	if(QDELETED(previous_spell) || tracking_spell != previous_spell || previous_spell.body_revision != started_revision)
+		return
+	lose_mark(living_mark_identity)
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_deleted(mob/living/target)
 	SIGNAL_HANDLER
 	lose_mark(living_mark_identity)
 
@@ -155,8 +196,12 @@
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/remove_mark(datum/mind/caster)
 	if(marked_target)
-		UnregisterSignal(marked_target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH))
+		UnregisterSignal(marked_target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH, COMSIG_MIND_TRANSFER, COMSIG_QDELETING))
 		marked_target = null
+	if(!QDELETED(living_mark_component))
+		living_mark_component.set_marked_target(null)
+	living_mark_component = null
+	living_mark_mind = null
 	living_mark_identity = null
 	if(!QDELETED(tracking_spell))
 		caster?.spell_list -= tracking_spell
@@ -171,6 +216,7 @@
 	var/revival_mark = FALSE
 	var/performing_revival = FALSE
 	var/mark_lost = FALSE
+	var/body_revision = 0
 	releasedrain = 75
 	chargedrain = 1
 	chargetime = 0
@@ -203,25 +249,24 @@
 			parent_spell?.lose_mark()
 		return
 
-	if(user_turf.z != target_turf.z)
-		// Different z-level
-		var/z_direction = "unknown"
-		if(user_turf.z > target_turf.z)
-			z_direction = "below"
-		else
-			z_direction = "above"
+	var/mark_name = html_encode(mark.real_name)
+	var/destination = describe_cross_map_tracking(user_turf, target_turf)
+	if(destination)
+		to_chat(user, span_notice("[mark_name] is [destination]."))
+		return
 
-		to_chat(user, span_notice("The target is on a level [z_direction] you."))
+	if(user_turf.z != target_turf.z)
+		to_chat(user, span_notice("[mark_name] is [describe_cross_level_tracking(user_turf, target_turf)]."))
 	else
 		// Same z-level
 		var/distance = get_dist(user, mark)
 		var/direction = get_dir(user, mark)
 
 		if(distance == 0)
-			to_chat(user, span_notice("The target is here!"))
+			to_chat(user, span_notice("[mark_name] is here!"))
 		else
 			var/direction_text = dir2text(direction)
-			to_chat(user, span_notice("The target is [distance] tiles away to the [direction_text]."))
+			to_chat(user, span_notice("[mark_name] is [distance] tiles away to the [direction_text]."))
 
 	if(!user.Adjacent(mark))
 		return
@@ -240,17 +285,16 @@
 			return
 		to_chat(user, span_notice("The target is vulnerable. You begin to pull metal from their mind..."))
 
-	var/completed = do_after(user, 10 SECONDS, target = mark)
+	var/started_revision = body_revision
+	var/datum/mind/casting_mind = user.mind
+	var/completed = do_after(user, 10 SECONDS, target = mark, extra_checks = CALLBACK(src, PROC_REF(can_continue_channel), user, mark, started_revision, casting_mind))
 	if(QDELETED(src) || QDELETED(user) || mark_lost)
 		return
 	if(revival_mark && (QDELETED(mark) || mark.mob_biotypes & MOB_UNDEAD))
 		parent_spell?.lose_mark()
 		return
-	if(!completed)
+	if(!completed || !can_continue_channel(user, mark, started_revision, casting_mind))
 		to_chat(user, span_warning("You were interrupted."))
-		return
-	if(marked_target != mark || QDELETED(mark))
-		to_chat(user, span_warning("The mark has faded!"))
 		return
 	if(revival_mark)
 		if(mark.stat != DEAD)
@@ -281,6 +325,9 @@
 		parent_spell.remove_mark(user.mind)
 	else
 		user.mind.RemoveSpell(src)
+
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/can_continue_channel(mob/user, mob/living/target, started_revision, datum/mind/casting_mind)
+	return !mark_lost && !QDELETED(user) && user.mind == casting_mind && !QDELETED(target) && marked_target == target && body_revision == started_revision && user.Adjacent(target)
 
 /obj/effect/proc_holder/spell/invoked/jaunt
 	name = "Dream Jaunt"
@@ -388,8 +435,13 @@
 		return
 
 	to_chat(target, span_userdanger("YOU CAN FEEL THE DREAMWALKER BEGIN TO SUMMON YOU BY FORCE."))
-	if(!do_after(user, 20 SECONDS, FALSE, user))
-		to_chat(user, span_warning("You must stand still to summon your target!"))
+	var/started_revision = mark_component.body_revision
+	var/datum/mind/casting_mind = user.mind
+	var/completed = do_after(user, 20 SECONDS, FALSE, user, extra_checks = CALLBACK(mark_component, TYPE_PROC_REF(/datum/component/dreamwalker_mark, can_continue_summon), target, started_revision))
+	if(QDELETED(src) || QDELETED(user) || QDELETED(mark_component))
+		return FALSE
+	if(!completed || user.mind != casting_mind || !mark_component.can_continue_summon(target, started_revision))
+		to_chat(user, span_warning("The summoning was interrupted."))
 		// Counts as a finished spellcast to make it impossible to spam your target with messages...
 		return TRUE
 
@@ -409,8 +461,7 @@
 		to_chat(user, span_warning("You summon [target] to your location!"))
 		to_chat(target, span_userdanger("You're violently pulled through the dream realm to [user]'s location!"))
 		// Reset mark after teleport.
-		target.remove_status_effect(/datum/status_effect/dream_mark)
-		mark_component.marked_target = null
+		mark_component.set_marked_target(null, keep_summon_spell = TRUE)
 		return TRUE
 
 	qdel(portal)
@@ -494,7 +545,15 @@
 
 /obj/effect/proc_holder/spell/self/wake_from_dream
 	name = "Wake from the Dream"
-	desc = "Return to your old life. You cannot take up the Dreamwalker mantle again this round."
+	desc = "Channel for 30 seconds to return to your old life. Moving or swapping hands interrupts the cast. You cannot take up the Dreamwalker mantle again this round."
+	var/wake_interrupted = FALSE
+
+/obj/effect/proc_holder/spell/self/wake_from_dream/proc/on_wake_hand_swap()
+	SIGNAL_HANDLER
+	wake_interrupted = TRUE
+
+/obj/effect/proc_holder/spell/self/wake_from_dream/proc/can_continue_wake(mob/living/user, client/casting_client)
+	return !wake_interrupted && user.client == casting_client
 
 /obj/effect/proc_holder/spell/self/wake_from_dream/cast(list/targets, mob/living/user)
 	var/datum/antagonist/dreamwalker/dreamwalker = user.mind?.has_antag_datum(/datum/antagonist/dreamwalker)
@@ -505,6 +564,26 @@
 		to_chat(user, span_warning("I must be in my own body and finish what I am doing before I can wake."))
 		revert_cast(user)
 		return FALSE
+	var/coefficient = user.do_after_coefficent()
+	if(coefficient <= 0)
+		revert_cast(user)
+		return FALSE
+	var/client/casting_client = user.client
+	var/atom/start_location = user.loc
+	wake_interrupted = FALSE
+	// An active item check cannot distinguish two empty hands.
+	RegisterSignal(user, COMSIG_CARBON_SWAPHANDS, PROC_REF(on_wake_hand_swap))
+	to_chat(user, span_notice("I begin to wake from the dream. I must stay still and keep the same hand active."))
+	// Keep the 30-second channel independent of timed-action speed modifiers.
+	var/completed = do_after(user, (30 SECONDS) / coefficient, needhand = FALSE, extra_checks = CALLBACK(src, PROC_REF(can_continue_wake), user, casting_client))
+	if(QDELETED(src) || QDELETED(user))
+		return FALSE
+	UnregisterSignal(user, COMSIG_CARBON_SWAPHANDS)
+	if(!completed || !can_continue_wake(user, casting_client) || user.loc != start_location || user.stat || user.IsStun() || user.IsParalyzed() || QDELETED(dreamwalker) || user.mind != dreamwalker.owner || dreamwalker.dream_body != user || dreamwalker.has_awakened)
+		to_chat(user, span_warning("My attempt to wake is interrupted."))
+		revert_cast(user)
+		return FALSE
+
 	// The spell removes itself after the cast finishes.
 	addtimer(CALLBACK(dreamwalker, TYPE_PROC_REF(/datum/antagonist/dreamwalker, wake_from_dream), user), 0)
 	return TRUE

@@ -18,6 +18,8 @@
 	glide_size = 8
 	resistance_flags = LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	var/def_zone = ""	//Aiming at
+	/// Actual impact zone while the living hit callback runs.
+	var/resolved_hit_zone
 	var/atom/movable/firer = null//Who shot it
 	var/atom/fired_from = null // the atom that the projectile was fired from (gun, turret)
 	var/suppressed = FALSE	//Attack message
@@ -230,7 +232,8 @@
 		if(!saddleborn)
 			damage *= npc_simple_damage_mult // bonus damage against NPCs.
 	if(blocked != 100) // not completely blocked
-		if(damage && L.get_blood_volume() && damage_type == BRUTE)
+		var/obj/item/bodypart/hit_limb = resolved_hit_zone ? L.get_bodypart(resolved_hit_zone) : null
+		if(damage && L.get_blood_volume() && damage_type == BRUTE && (!hit_limb || hit_limb.is_organic_limb()))
 			var/splatter_dir = dir
 			if(starting)
 				splatter_dir = get_dir(starting, target_loca)
@@ -300,7 +303,7 @@
 				if(!CHECK_BITFIELD(movement_type, UNSTOPPABLE))
 					temporary_unstoppable_movement = TRUE
 					ENABLE_BITFIELD(movement_type, UNSTOPPABLE)
-				M.playsound_local(T, "whiz", 100, FALSE, pressure_affected = FALSE)
+				M.playsound_local(T, "whiz", 100, FALSE, pressure_affected = FALSE, max_distance = SOUND_RANGE)
 				return process_hit(T, qdel_self=2, hit_something=TRUE)
 		return process_hit(T, select_target(T, A))
 	else
@@ -419,8 +422,12 @@
 		pixel_move(1, FALSE)
 
 /obj/projectile/proc/fire(angle, atom/direct_target)
+	if(QDELETED(src))
+		return
 	if(fired_from)
 		SEND_SIGNAL(fired_from, COMSIG_PROJECTILE_BEFORE_FIRE, src, original)
+	if(QDELETED(src))
+		return
 	//If no angle needs to resolve it from xo/yo!
 	if(!log_override && firer && original)
 		log_combat(firer, original, "fired at", src, "from [get_area_name(src, TRUE)]")
@@ -428,18 +435,24 @@
 		if(prehit(direct_target))
 			direct_target.bullet_act(src, def_zone)
 			qdel(src)
-			return
+			return TRUE
+	var/turf/fire_turf = get_turf(src)
+	if(!fire_turf)
+		stack_trace("WARNING: Projectile [type] fired from nullspace!")
+		qdel(src)
+		return
+	if(!starting)
+		starting = fire_turf
 	if(isnum(angle))
 		setAngle(angle)
 	if(spread)
 		setAngle(Angle + ((rand() - 0.5) * spread))
-	var/turf/starting = get_turf(src)
 	if(isnull(Angle))	//Try to resolve through offsets if there's no angle set.
 		if(isnull(xo) || isnull(yo))
 			stack_trace("WARNING: Projectile [type] deleted due to being unable to resolve a target after angle was null!")
 			qdel(src)
 			return
-		var/turf/target = locate(CLAMP(starting + xo, 1, world.maxx), CLAMP(starting + yo, 1, world.maxy), starting.z)
+		var/turf/target = locate(CLAMP(fire_turf.x + xo, 1, world.maxx), CLAMP(fire_turf.y + yo, 1, world.maxy), fire_turf.z)
 		setAngle(Get_Angle(src, target))
 	original_angle = Angle
 	if(!nondirectional_sprite)
@@ -447,16 +460,18 @@
 		M.Turn(Angle)
 		transform = M
 	trajectory_ignore_forcemove = TRUE
-	forceMove(starting)
+	forceMove(fire_turf)
 	trajectory_ignore_forcemove = FALSE
-	trajectory = new(starting.x, starting.y, starting.z, pixel_x, pixel_y, Angle, SSprojectiles.global_pixel_speed)
+	trajectory = new(fire_turf.x, fire_turf.y, fire_turf.z, pixel_x, pixel_y, Angle, SSprojectiles.global_pixel_speed)
 	last_projectile_move = world.time
 	fired = TRUE
 	if(hitscan)
 		process_hitscan()
-	if(!(datum_flags & PROCESSING_PROJECTILE))
-		START_PROCESSING(SSprojectiles, src)
-	pixel_move(1, FALSE)	//move it now!
+	if(!QDELETED(src))
+		if(!(datum_flags & PROCESSING_PROJECTILE))
+			START_PROCESSING(SSprojectiles, src)
+		pixel_move(1, FALSE)	//move it now!
+	return TRUE
 
 /obj/projectile/proc/setAngle(new_angle)	//wrapper for overrides.
 	Angle = new_angle

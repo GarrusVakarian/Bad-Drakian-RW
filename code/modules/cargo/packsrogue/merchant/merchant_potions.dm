@@ -7,14 +7,10 @@
 	crate_name = "merchant guild's crate"
 	crate_type = /obj/structure/closet/crate/chest/merchant
 
-//Only two since that's 4 uses total; two sips each. You only need one sip for cure.
 /datum/supply_pack/rogue/potions/rotcure
-	name = "Rot Cure Potion"
-	cost = 300
-	contains = list(
-					/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure,
-					/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure,
-				)
+	name = "Rot-Cure Vial"
+	cost = 240
+	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure/single_dose)
 
 /datum/supply_pack/rogue/potions/healthpot
 	name = "Healing Potion"

@@ -154,6 +154,13 @@
 			pic.color = get_detail_color()
 		add_overlay(pic)
 
+	if(get_altdetail_tag())
+		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[get_detail_state(icon_state)][get_altdetail_tag()]"))
+		pic.appearance_flags = RESET_COLOR
+		if(get_altdetail_color())
+			pic.color = get_altdetail_color()
+		add_overlay(pic)
+
 /obj/item/clothing/head/roguetown/jester/lordcolor(primary,secondary)
 	detail_color = secondary
 	color = primary
@@ -172,13 +179,6 @@
 	return ..()
 
 /obj/item/clothing/head/roguetown/jester/MiddleClick(mob/user)
-	if(!ishuman(user))
-		return
-	if(flags_inv & HIDE_HEADTOP)
-		flags_inv &= ~HIDE_HEADTOP
-	else
-		flags_inv |= HIDE_HEADTOP
-	persist_inv_flags(HIDE_HEADTOP)
-	user.update_inv_head()
+	..()
 	user.update_fov_angles()
 	user.update_vision_cone()

@@ -1,3 +1,6 @@
+// This file needs to be alphabetically the last file in this folder,
+// or else opening the project in DreamMaker will cause compilation to fail.
+
 #undef CARD_TABLE_GAME_NONE
 #undef CARD_TABLE_GAME_BLACKJACK
 #undef CARD_TABLE_GAME_POKER

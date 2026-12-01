@@ -106,38 +106,46 @@
 	qdel(O)
 	return n
 
+/// Use the same species for donor matching and the name printed in the quest.
+/proc/_blood_research_species(key)
+	var/static/list/species_by_key = list(
+		"northern_human" = /datum/species/human/northern,
+		"dwarf" = /datum/species/dwarf,
+		"dwarf_mountain" = /datum/species/dwarf/mountain,
+		"elf" = /datum/species/elf,
+		"dark_elf" = /datum/species/elf/dark,
+		"wood_elf" = /datum/species/elf/wood,
+		"half_elf" = /datum/species/human/halfelf,
+		"tiefling" = /datum/species/tieberian,
+		"dullahan" = /datum/species/dullahan,
+		"half_orc" = /datum/species/halforc,
+		"lizard" = /datum/species/lizardfolk,
+		"goblin" = /datum/species/goblinp,
+		"kobold" = /datum/species/kobold,
+		"aasimar" = /datum/species/aasimar,
+		"halfkin" = /datum/species/demihuman,
+		"wildkin" = /datum/species/anthromorph,
+		"critter" = /datum/species/anthromorphsmall,
+		"axian" = /datum/species/akula,
+		"lamia" = /datum/species/lamia,
+		"dracon" = /datum/species/dracon,
+		"lupian" = /datum/species/lupian,
+		"moth" = /datum/species/moth,
+		"tabaxi" = /datum/species/tabaxi,
+		"vulp" = /datum/species/vulpkanin,
+		"harpy" = /datum/species/harpy,
+	)
+	return species_by_key[lowertext("[key]")]
+
 /proc/_race_satisfies(mob/living/carbon/human/H, key)
-	if(!istype(H, /mob/living/carbon/human)) return FALSE
+	var/species_type = _blood_research_species(key)
+	return species_type && is_species(H, species_type)
 
-	var/k = lowertext("[key]")
-
-	if(k == "northern_human") return is_species(H, /datum/species/human/northern)
-	if(k == "dwarf")          return is_species(H, /datum/species/dwarf)
-	if(k == "dwarf_mountain") return is_species(H, /datum/species/dwarf/mountain)
-	if(k == "elf")            return is_species(H, /datum/species/elf)
-	if(k == "dark_elf")       return is_species(H, /datum/species/elf/dark)
-	if(k == "wood_elf")       return is_species(H, /datum/species/elf/wood)
-	if(k == "half_elf")       return is_species(H, /datum/species/human/halfelf)
-	if(k == "tiefling")       return is_species(H, /datum/species/tieberian)
-	if(k == "dullahan")       return is_species(H, /datum/species/dullahan)
-	if(k == "half_orc")       return is_species(H, /datum/species/halforc)
-	if(k == "lizard")         return is_species(H, /datum/species/lizardfolk)
-	if(k == "goblin")         return is_species(H, /datum/species/goblinp)
-	if(k == "kobold")         return is_species(H, /datum/species/kobold)
-	if(k == "aasimar")        return is_species(H, /datum/species/aasimar)
-	if(k == "halfkin")        return is_species(H, /datum/species/demihuman)
-	if(k == "wildkin")        return is_species(H, /datum/species/anthromorph)
-	if(k == "critter")        return is_species(H, /datum/species/anthromorphsmall)
-	if(k == "axian")          return is_species(H, /datum/species/akula)
-	if(k == "lamia")          return is_species(H, /datum/species/lamia)
-	if(k == "dracon")         return is_species(H, /datum/species/dracon)
-	if(k == "lupian")         return is_species(H, /datum/species/lupian)
-	if(k == "moth")           return is_species(H, /datum/species/moth)
-	if(k == "tabaxi")         return is_species(H, /datum/species/tabaxi)
-	if(k == "vulp")           return is_species(H, /datum/species/vulpkanin)
-	if(k == "harpy")          return is_species(H, /datum/species/harpy)
-
-	return FALSE
+/proc/_blood_research_race_label(key)
+	var/datum/species/species_type = _blood_research_species(key)
+	if(species_type == /datum/species/dwarf)
+		return "Dwarf or Gnome"
+	return species_type ? initial(species_type.name) : uppertext("[key]")
 
 /proc/_rt_effect_type_name(T)
 	if(!ispath(T, /datum/status_effect))
@@ -648,7 +656,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 /obj/item/quest_token/skill_bless
 	name = "mark of craft"
 	desc = "Find a target who is expert in one of the listed skills. Peaceful use gives Boon, combat-mode use gives Scorn."
-	icon_state = "questflaw"
+	icon_state = "questbless"
 	var/list/required_skills = list()
 
 /obj/item/quest_token/skill_bless/attack(target, user)
@@ -730,7 +738,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 /obj/item/quest_token/coin_chest
 	name = "tithe chest"
 	desc = "Collect mammon for the tithe. At least one other player must contribute."
-	icon_state = "questbox"
+	icon_state = "questdonate"
 	var/sum = 0
 	var/required_sum = 250
 	var/has_outside_donation = FALSE
@@ -774,7 +782,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 /obj/item/quest_token/reliquary
 	name = "sealed reliquary"
 	desc = "Solve the code. It does not expire."
-	icon_state = "questbox"
+	icon_state = "questcode"
 
 	var/code = "0000"
 	var/list/bonus_patron_names = list()
@@ -977,7 +985,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 /obj/item/quest_token/sermon_minor
 	name = "sermon token"
 	desc = "Use on a follower of the listed patron(s). Peaceful use gives Boon, combat-mode use gives Scorn."
-	icon_state = "questflaw"
+	icon_state = "questbless"
 	var/list/required_patron_names = list()
 
 /obj/item/quest_token/sermon_minor/Initialize()
@@ -1168,7 +1176,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/list/race_keys_master = list(
 		"northern_human","dwarf","dark_elf","wood_elf","half_elf","half_orc",
 		"goblin","kobold","lizard","aasimar","tiefling","halfkin","wildkin",
-		"golem","doll","vermin","dracon","axian","tabaxi","vulp","lupian",
+		"critter","dracon","axian","tabaxi","vulp","lupian",
 		"moth","lamia"
 	)
 
@@ -1270,11 +1278,11 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		var/list/picked_races = _rt_pick_unique(race_keys_master, ccount3)
 		if(!picked_races.len) continue
 
-		var/list/races_upper = list()
-		for(var/R in picked_races)
-			races_upper += uppertext("[R]")
+		var/list/race_labels = list()
+		for(var/race_key in picked_races)
+			race_labels += _blood_research_race_label(race_key)
 
-		var/races_desc_txt = html_attr(jointext(races_upper, ", "))
+		var/races_desc_txt = html_attr(jointext(race_labels, ", "))
 
 		blood_diffs[dn3] = list(
 			"diff"       = dn3,

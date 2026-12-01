@@ -14,17 +14,17 @@
 
 /obj/projectile/bullet/firearm
 	name = "PARENT SMOKEPOWDER PROJECTILE"
-	damage = 80//Do you see how infrequently these things fire...
-	armor_penetration = 90//... and yet I need to explain?
-	range = 30//We want this to go a few screens. Regardless.
-	embedchance = 100//Yessir.
-	speed = 0.1//Take a guess.
-	npc_simple_damage_mult = 4//320, at 80 base.
-	accuracy = 90//Their point. Very slow firing. Yet powerful and accurate.
-	bonus_accuracy = 10//As opposed to using PER.
+	damage = 120 //Do you see how infrequently these things fire...
+	armor_penetration = 90 //... and yet I need to explain?
+	range = 30 //We want this to go a few screens. Regardless.
+	embedchance = 100 //Yessir.
+	speed = 0.1 //Take a guess.
+	npc_simple_damage_mult = 3 //360, at 120 base.
+	accuracy = 90 //Their point. Very slow firing. Yet powerful and accurate.
+	bonus_accuracy = 10 //As opposed to using PER.
 	damage_type = BRUTE
-	woundclass = BCLASS_PIERCE//This assures pen, similar to crossbows.
-	flag = "piercing"//Vestigial, but just in case we use another flag later.
+	woundclass = BCLASS_PIERCE //This assures pen, similar to crossbows.
+	flag = "piercing" //Vestigial, but just in case we use another flag later.
 	icon = 'icons/roguetown/weapons/ammo.dmi'
 	icon_state = "musketball_proj"
 	ammo_type = /obj/item/ammo_casing/caseless/bullet
@@ -153,16 +153,18 @@ A reminder that staggered, at time of addition, is a slow of 50% (1.5 multiplica
 	return istype(ammo, /obj/item/ammo_casing/caseless/bullet) && ammo.type != /obj/item/ammo_casing/caseless/bullet
 
 /obj/item/quiver/bullet/attack_turf(turf/T, mob/living/user)
+	prune_arrows()
 	if(arrows.len >= max_storage)
 		to_chat(user, span_warning("My [src.name] is full!"))
 		return
 	to_chat(user, span_notice("I begin to gather the ammunition..."))
 	for(var/obj/item/ammo_casing/caseless/bullet in T.contents)
 		if(do_after(user, 5))
-			if(!eatarrow(bullet))
+			if(!eatarrow(bullet, T))
 				break
 
 /obj/item/quiver/bullet/attackby(obj/A, loc, params)
+	prune_arrows()
 	if(A.type in subtypesof(/obj/item/ammo_casing/caseless/bullet))
 		if(arrows.len < max_storage)
 			if(ismob(loc))
@@ -182,6 +184,7 @@ A reminder that staggered, at time of addition, is a slow of 50% (1.5 multiplica
 	..()
 
 /obj/item/quiver/bullet/attack_right(mob/user)
+	prune_arrows()
 	if(arrows.len)
 		var/obj/O = arrows[arrows.len]
 		arrows -= O

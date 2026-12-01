@@ -7,13 +7,14 @@
 
 /*	........   Salting milk (for butter & cheesemaking)   ................ */
 /datum/reagent/consumable/milk/salted
+	name = "salted milk"
 	taste_description = "salty milk"
 
 /obj/item/reagent_containers/attackby(obj/item/I, mob/living/user, params) // add cook time to containers & salted milk for butter churning
 	..()
 	update_cooktime(user)
 	if(istype(I, /obj/item/reagent_containers/powder/salt))
-		if(!reagents.has_reagent(/datum/reagent/consumable/milk, 15))
+		if(!reagents.has_reagent(/datum/reagent/consumable/milk, 15)&&!reagents.has_reagent(/datum/reagent/consumable/deliciousmilk, 15))
 			to_chat(user, span_warning("Not enough milk."))
 			return
 		to_chat(user, span_warning("Adding salt to the milk."))
@@ -21,6 +22,7 @@
 		if(do_after(user,short_cooktime, target = src))
 			add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT)
 			reagents.remove_reagent(/datum/reagent/consumable/milk, 15)
+			reagents.remove_reagent(/datum/reagent/consumable/deliciousmilk, 15)
 			reagents.add_reagent(/datum/reagent/consumable/milk/salted, 15)
 			qdel(I)
 

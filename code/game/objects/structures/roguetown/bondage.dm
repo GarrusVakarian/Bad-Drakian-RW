@@ -137,6 +137,7 @@
 	plane = GAME_PLANE
 	buckleverb = "position"
 	buckle_blocks_spells = FALSE
+	buckled_pixel_rotation_limit = PIXEL_ROTATION_STANDING_LIMIT
 	var/buckle_offset_x = 0
 	var/buckle_offset_y = 1
 	var/obj/item/reagent_containers/glass/placed_container

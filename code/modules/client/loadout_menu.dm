@@ -47,6 +47,72 @@
 		loadout_markdown_fields += field
 	return TRUE
 
+/// Use the same channel eligibility as the Dye Station for existing detail layers.
+/proc/loadout_color_channels(item_type)
+	. = list("Primary")
+	if(!ispath(item_type, /obj/item))
+		return
+	var/obj/item/item = item_type
+	var/secondary = initial(item.detail_tag) && initial(item.detail_color)
+	var/tertiary = initial(item.altdetail_tag) && initial(item.altdetail_color)
+	if(!(secondary || tertiary) || !get_loadout_preview_wear_slots(initial(item.slot_flags)))
+		return
+	if(secondary)
+		. += "Secondary"
+	if(tertiary)
+		. += "Tertiary"
+
+/// Keep JSON and savefile data limited to slot keys and six-digit hex colors.
+/proc/normalize_loadout_detail_colors(colors)
+	. = list()
+	if(!islist(colors))
+		return
+	var/static/regex/hex_color = regex("^#\[0-9a-fA-F]{6}$")
+	var/static/list/detail_channels = list("Secondary", "Tertiary")
+	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
+		for(var/channel in detail_channels)
+			var/key = "[slot]:[channel]"
+			var/color = colors[key]
+			if(istext(color) && length(color) == 7 && hex_color.Find(color))
+				.[key] = color
+
+/datum/preferences/proc/get_loadout_palette(slot)
+	return list(
+		"Primary" = vars["loadout_[slot]_hex"],
+		"Secondary" = loadout_detail_colors["[slot]:Secondary"],
+		"Tertiary" = loadout_detail_colors["[slot]:Tertiary"],
+	)
+
+/datum/preferences/proc/clear_loadout_detail_colors(slot)
+	loadout_detail_colors -= list("[slot]:Secondary", "[slot]:Tertiary")
+
+/// Save the previous selection and its palette together for undo.
+/datum/preferences/proc/set_loadout_item(slot, datum/loadout_item/item)
+	var/slot_var = slot == 1 ? "loadout" : "loadout[slot]"
+	var/datum/loadout_item/previous = vars[slot_var]
+	if(previous?.type == item.type)
+		return
+	save_to_history()
+	clear_loadout_detail_colors(slot)
+	vars[slot_var] = item
+
+/// Shared by the equipped preview and stash retrieval.
+/proc/apply_loadout_palette(obj/item/item, list/palette)
+	if(QDELETED(item) || !length(palette))
+		return
+	var/changed = FALSE
+	if(palette["Primary"])
+		item.add_atom_colour(palette["Primary"], FIXED_COLOUR_PRIORITY)
+		changed = TRUE
+	if(palette["Secondary"] && item.detail_tag && item.detail_color)
+		item.detail_color = palette["Secondary"]
+		changed = TRUE
+	if(palette["Tertiary"] && item.altdetail_tag && item.altdetail_color)
+		item.altdetail_color = palette["Tertiary"]
+		changed = TRUE
+	if(changed)
+		item.update_icon()
+
 /datum/preferences/proc/open_loadout_menu(mob/user, slot = 1)
 	if(!user || !user.client)
 		return
@@ -54,8 +120,9 @@
 	// Redirect to unified character customization menu
 	if(!loadout_menu)
 		loadout_menu = new(src)
-	loadout_menu.ui_interact(user)
 	loadout_menu.current_slot = slot
+	loadout_menu.character_slot = default_slot
+	loadout_menu.ui_interact(user)
 
 /datum/preferences/proc/generate_loadout_html(mob/user)
 	var/total_triumphs = usr.get_triumphs()
@@ -439,8 +506,8 @@ SUBSYSTEM_DEF(loadout_previews)
 	var/character_slot
 	var/slot_var
 	var/datum/loadout_item/selected
-	var/color_field
-	var/dye
+	var/loadout_slot
+	var/list/palette
 	var/mob/living/carbon/human/dummy/loadout_preview/mannequin
 
 /datum/loadout_preview_request/New(datum/preferences/preferences, mob/user, slot, slot_var, datum/loadout_item/selected)
@@ -450,8 +517,8 @@ SUBSYSTEM_DEF(loadout_previews)
 	src.selected = selected
 	viewer = user.client
 	character_slot = preferences.default_slot
-	color_field = "loadout_[slot]_hex"
-	dye = preferences.vars[color_field]
+	loadout_slot = slot
+	palette = preferences.get_loadout_palette(slot)
 
 /datum/loadout_preview_request/Destroy()
 	QDEL_NULL(mannequin)
@@ -460,7 +527,10 @@ SUBSYSTEM_DEF(loadout_previews)
 	return ..()
 
 /datum/loadout_preview_request/proc/valid()
-	return !QDELETED(preferences) && !QDELETED(user) && viewer && user.client == viewer && viewer.prefs == preferences && preferences.loadout_preview_pending == src && preferences.default_slot == character_slot && preferences.vars[slot_var] == selected && preferences.vars[color_field] == dye
+	return !QDELETED(preferences) && !QDELETED(user) && viewer && user.client == viewer && viewer.prefs == preferences && preferences.loadout_preview_pending == src && preferences.default_slot == character_slot && preferences.vars[slot_var] == selected \
+		&& preferences.vars["loadout_[loadout_slot]_hex"] == palette["Primary"] \
+		&& preferences.loadout_detail_colors["[loadout_slot]:Secondary"] == palette["Secondary"] \
+		&& preferences.loadout_detail_colors["[loadout_slot]:Tertiary"] == palette["Tertiary"]
 
 /datum/loadout_preview_request/proc/generate()
 	if(!valid())
@@ -470,7 +540,7 @@ SUBSYSTEM_DEF(loadout_previews)
 	loadout_preview_next_tick()
 	if(!valid() || !preferences.spec_check(user))
 		return
-	var/list/rendered = preferences.render_loadout_equipped_preview(mannequin, selected.path, dye, preferences.get_preview_customization_scale(), src)
+	var/list/rendered = preferences.render_loadout_equipped_preview(mannequin, selected.path, palette, preferences.get_preview_customization_scale(), src)
 	if(!valid())
 		return
 	show_result(rendered)
@@ -493,7 +563,7 @@ SUBSYSTEM_DEF(loadout_previews)
 	popup.open(FALSE)
 
 /// Render only on request. The caller owns the mannequin and discards it even on failure.
-/datum/preferences/proc/render_loadout_equipped_preview(mob/living/carbon/human/dummy/loadout_preview/mannequin, obj/item/item_type, dye, size_multiplier, datum/loadout_preview_request/request)
+/datum/preferences/proc/render_loadout_equipped_preview(mob/living/carbon/human/dummy/loadout_preview/mannequin, obj/item/item_type, list/palette, size_multiplier, datum/loadout_preview_request/request)
 	mannequin.render_checkpoint = GLOBAL_PROC_REF(loadout_preview_check_tick)
 	copy_to(mannequin, FALSE, FALSE, TRUE)
 	loadout_preview_next_tick()
@@ -504,9 +574,7 @@ SUBSYSTEM_DEF(loadout_previews)
 	if(QDELETED(sample))
 		return
 
-	if(dye)
-		sample.add_atom_colour(dye, FIXED_COLOUR_PRIORITY)
-		sample.update_icon()
+	apply_loadout_palette(sample, palette)
 
 	var/equipped = FALSE
 	for(var/wear_slot in get_loadout_preview_wear_slots(sample.slot_flags))

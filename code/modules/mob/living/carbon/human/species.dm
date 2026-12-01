@@ -16,6 +16,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	var/desc
 	/// if alien colors are disabled, this is the color that will be used by that race
 	var/default_color = "#FFF"
+	var/list/race_groups
 	var/limbs_icon_m
 	var/limbs_icon_f
 	var/icon_override
@@ -134,6 +135,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	var/list/species_traits = list()
 	///generic traits tied to having the species
 	var/list/inherent_traits = list()
+	/// Drain trait granted by the Villain drain preference for this species.
+	var/villain_drain_trait
 	///Associative list of skills to adjustments
 	var/list/inherent_skills = list()
 	///traits a species can't get given by jobs
@@ -276,10 +279,14 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 /datum/species/New()
 	add_marking_sets_to_markings()
+	if(!length(race_groups))
+		race_groups = list(name)
 	if(!limbs_id)	//if we havent set a limbs id to use, just use our own id
 		limbs_id = name
 	if(!clothes_id)
 		clothes_id = id
+	if(customizers)
+		customizers += /datum/customizer/organ/belly
 	..()
 
 /datum/species/proc/after_creation(mob/living/carbon/human/H)
@@ -514,6 +521,21 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	H.update_hair()
 	H.update_body_parts()
 
+
+/datum/species/proc/apply_villain_drain_preference(mob/living/carbon/character, datum/species/old_species, datum/preferences/pref_load, default_choice)
+	var/choice = pref_load?.gnoll_drain_type || character.client?.prefs?.gnoll_drain_type
+	if(!choice && old_species?.type == type && old_species.villain_drain_trait)
+		choice = old_species.villain_drain_trait == TRAIT_EVIL_DRAINER ? GNOLL_DRAIN_STAT : GNOLL_DRAIN_ENERGY
+	set_villain_drain_type(character, choice || default_choice)
+
+/datum/species/proc/set_villain_drain_type(mob/living/carbon/character, choice)
+	var/new_trait = choice == GNOLL_DRAIN_STAT ? TRAIT_EVIL_DRAINER : TRAIT_EROTIC_ENERGY_DRAINER
+	if(villain_drain_trait == new_trait && HAS_TRAIT_FROM(character, new_trait, VILLAIN_DRAIN_TRAIT))
+		return
+	if(villain_drain_trait)
+		REMOVE_TRAIT(character, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
+	villain_drain_trait = new_trait
+	ADD_TRAIT(character, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
 
 /datum/species/proc/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	// Drop the items the new species can't wear
@@ -1100,11 +1122,15 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		var/obj/item/organ/breasts/breasts = H.has_breasts()
 		if(istype(breasts) && breasts.lactating)
 			if(H.nutrition > NUTRITION_LEVEL_HUNGRY)
-				var/milk_space = breasts.get_milk_capacity() - breasts.milk_stored
+				var/milk_capacity = breasts.get_milk_capacity()
+				var/milk_space = milk_capacity - breasts.milk_stored
 				if(milk_space > 0)
-					var/milk_to_make = min(hunger_rate, milk_space)
+					var/high_milk_production = HAS_TRAIT(H, TRAIT_HIGH_MILK_PRODUCTION)
+					var/milk_per_tick = high_milk_production ? milk_capacity * 0.05 * SSmobs.wait / (1 MINUTES) : hunger_rate
+					var/milk_to_make = min(milk_per_tick, milk_space)
+					var/nutrition_cost = high_milk_production ? hunger_rate * 2.5 * (milk_to_make / milk_per_tick) : milk_to_make
 					breasts.milk_stored += milk_to_make
-					H.adjust_nutrition(-milk_to_make)
+					H.adjust_nutrition(-nutrition_cost)
 
 			else if(H.nutrition < NUTRITION_LEVEL_STARVING) // Stored milk slows starvation.
 				var/milk_to_take = min(hunger_rate, breasts.milk_stored)
@@ -1332,8 +1358,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 //				user.do_attack_animation(target, ATTACK_EFFECT_PUNCH)
 
 		var/cached_intent = user.used_intent
+		var/pin_sequence = user.tackle_pin_sequence
 		sleep(user.used_intent.swingdelay)
-		if(user.a_intent != cached_intent)
+		if(QDELETED(user) || user.tackle_pin_sequence != pin_sequence || user.a_intent != cached_intent)
 			return FALSE
 		if(!target.Adjacent(user))
 			return
@@ -1418,6 +1445,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			SEND_SIGNAL(target, COMSIG_ATOM_ATTACK_HAND, user)
 			if(affecting.body_zone == BODY_ZONE_HEAD)
 				SEND_SIGNAL(user, COMSIG_HEAD_PUNCHED, target)
+			var/obj/item/clothing/gloves/worn_gloves = user.gloves
+			if(worn_gloves?.is_silver)
+				worn_gloves.do_special_attack_effect(user, affecting, user.used_intent, target, selzone)
 		log_combat(user, target, "punched", null, "(AIMED: [uppertext(parse_zone(user.zone_selected))])")
 		if(ishuman(user))
 			var/text = "[bodyzone2readablezone(selzone)]..."
@@ -2050,8 +2080,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if(martyr?.is_active)
 		dismember_damtype = BRUTE
 	if(affecting.brute_dam && prob(probability) && affecting.dismember(dismember_damtype, user.used_intent?.blade_class, user, selzone, vorpal = I.vorpal))
-		bloody = 1
-		I.add_mob_blood(H)
+		if(affecting.is_organic_limb())
+			bloody = 1
+			I.add_mob_blood(H)
 		user.update_inv_hands()
 		playsound(get_turf(H), I.get_dismember_sound(), 80, TRUE)
 

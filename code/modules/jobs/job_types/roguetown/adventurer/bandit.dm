@@ -67,40 +67,41 @@
 
 // Bandits may decline a bounty entirely.
 /proc/bandit_select_bounty(mob/living/carbon/human/H)
-	if(QDELETED(H) || !H.client)
+	if(QDELETED(H) || !H.mind)
 		return
 	var/list/preset = H.bounty_presets?["Bandit"]
-	var/wanted_choice = preset ? (preset["declined"] ? "No" : "Yes") : input(H, "Are you wanted by the kingdom?", "Bounty") as anything in list("Yes", "No")
+	var/wanted_choice
+	if(preset)
+		wanted_choice = preset["declined"] ? "No" : "Yes"
+	else if(H.client)
+		wanted_choice = input(H, "Are you wanted by the kingdom?", "Bounty") as anything in list("Yes", "No")
+	if(QDELETED(H))
+		return
 	if(wanted_choice != "Yes")
 		to_chat(H, span_warning("I am still relatively new to the gang. My crimes have gone unnoticed so far, but I lack experience."))
 		return
-	if(QDELETED(H) || !H.client)
+	var/issuer = choose_spawn_bounty_issuer(H, "Bandit", preset)
+	if(QDELETED(H))
 		return
-	var/issuer = preset ? preset["issuer"] : choose_character_bounty_issuer(H, "Bandit")
-	var/bounty_poster = character_bounty_issuer(issuer)
-	if(QDELETED(H) || !H.client || !bounty_poster)
-		return
-	var/bounty_severity = preset ? preset["tier"] : choose_character_bounty_tier(H, "Bandit")
-	var/bounty_total = roll_character_bounty_reward("Bandit", bounty_severity)
-	if(!bounty_total || QDELETED(H) || !H.client)
+	var/bounty_severity = choose_spawn_bounty_tier(H, "Bandit", preset)
+	if(QDELETED(H))
 		return
 	var/description_level = BOUNTY_DESCRIPTION_FULL
 	var/recognition = BOUNTY_RECOGNITION_FACE
 	if(bounty_severity == "Small Game")
-		var/visibility = preset ? preset["visibility"] : choose_bounty_description(H, "Bandit")
+		var/visibility = preset ? preset["visibility"] : (H.client ? choose_bounty_description(H, "Bandit") : null)
 		if(visibility != "full")
 			description_level = BOUNTY_DESCRIPTION_BUILD
 	else if(bounty_severity == "Realm Boogeyman")
 		recognition = preset ? preset["recognition"] : choose_bounty_recognition(H)
 		if(isnull(recognition))
 			recognition = BOUNTY_RECOGNITION_FACE
-	if(QDELETED(H) || !H.client)
-		return
-	var/my_crime = preset ? preset["crime"] : input(H, "What is your crime?", "Crime") as text|null
 	if(QDELETED(H))
 		return
-	if(!my_crime)
-		my_crime = "Brigandry"
+	var/my_crime = choose_spawn_bounty_crime(H, preset, "Brigandry")
+	if(QDELETED(H))
+		return
 	ADD_TRAIT(H, TRAIT_KNOWNCRIMINAL, TRAIT_GENERIC)
-	add_character_bounty(H, bounty_total, TRUE, my_crime, bounty_poster, description_level, recognition)
+	var/bounty_total = roll_character_bounty_reward("Bandit", bounty_severity)
+	add_character_bounty(H, bounty_total, TRUE, my_crime, character_bounty_issuer(issuer), description_level, recognition)
 	to_chat(H, span_danger("You are playing an Antagonist role. By choosing to spawn as a Bandit, you are expected to actively create conflict with other players regardless of bounty status. Failing to play this role with the appropriate gravitas may result in punishment for Low Roleplay standards."))

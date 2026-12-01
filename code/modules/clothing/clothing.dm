@@ -243,7 +243,7 @@
 	flags_inv &= ~HIDECROTCH
 	hem_coverage_restore = body_parts_covered_dynamic & GROIN
 	body_parts_covered_dynamic &= ~GROIN
-	RegisterSignal(user, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND), PROC_REF(on_hem_interrupt))
+	RegisterSignal(user, list(COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND), PROC_REF(on_hem_interrupt))
 	update_icon()
 	refresh_hem_visuals(user)
 	return TRUE
@@ -276,7 +276,7 @@
 		hem_coverage_restore = null
 	if(hem_holder)
 		if(!QDELETED(hem_holder))
-			UnregisterSignal(hem_holder, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND))
+			UnregisterSignal(hem_holder, list(COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND))
 		hem_holder = null
 	var/list/grips = hem_grips
 	hem_grips = null
@@ -300,6 +300,28 @@
 		if(worn.hiked)
 			worn.lower_hem()
 
+
+/// Opt in for ground sprites with separate detail artwork and no custom overlay handling.
+/obj/item/clothing/var/render_ground_detail_colors = FALSE
+
+/obj/item/clothing/update_overlays()
+	. = ..()
+	if(!render_ground_detail_colors)
+		return
+	var/state = get_detail_state(icon_state)
+	add_ground_detail_overlay(., state, get_detail_tag(), get_detail_color())
+	add_ground_detail_overlay(., state, get_altdetail_tag(), get_altdetail_color())
+
+/obj/item/clothing/proc/add_ground_detail_overlay(list/item_overlays, base_state, tag, tint)
+	if(!tag || !tint)
+		return
+	var/state = "[base_state][tag]"
+	if(!icon_exists(icon, state))
+		return
+	var/mutable_appearance/detail = mutable_appearance(icon, state)
+	detail.appearance_flags = RESET_COLOR
+	detail.color = tint
+	item_overlays += detail
 
 ///Maps a worn state back onto the plain state its detail overlays are drawn for.
 /obj/item/proc/get_detail_state(base_state)
@@ -442,6 +464,8 @@
 	. = ..()
 	if(ispath(pocket_storage_component_path))
 		LoadComponent(pocket_storage_component_path)
+	if(render_ground_detail_colors)
+		update_icon()
 
 /obj/item/clothing/MouseDrop(atom/over_object)
 	. = ..()
@@ -941,3 +965,7 @@ BLIND     // can't see anything
 			to_chat(user, build_examine_detail(user, TRUE))
 		return
 	..()
+
+/obj/item/clothing
+	var/base_icon_state
+	var/custom_design

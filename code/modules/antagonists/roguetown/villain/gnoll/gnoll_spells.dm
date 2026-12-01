@@ -41,20 +41,20 @@
 
 /obj/effect/proc_holder/spell/invoked/gnoll_sniff/cast(list/targets, mob/user)
 	var/mob/living/target = targets[1]
-	var/mob/living/tracked_target = tracked_target_ref?.resolve()
+	var/mob/living/tracked_target = gnoll_tracking_actor(tracked_target_ref?.resolve())
 
-	if(!tracked_target || QDELETED(tracked_target) || tracked_target.stat == DEAD || target == user)
+	if(!tracked_target || target == user)
 		select_new_target(user)
 	else
 		give_tracking_directions(user)
 
 	if(is_valid_hunted(target) && target != user)
-		tracked_target_ref = WEAKREF(target)
+		tracked_target_ref = WEAKREF(gnoll_tracking_owner(target))
 		sync_antag_tracked_target(user, target)
 		to_chat(user, span_notice("You catch the scent of <a href='?src=[REF(user)];task=gnoll_view_tracked;'>[target.real_name]</a>. The hunt begins!"))
 		notify_tracked_target(target)
 		user.playsound_local(get_turf(user), 'sound/vo/mobs/wwolf/sniff.ogg', 50, TRUE)
-	else if(!tracked_target_ref?.resolve())
+	else if(!gnoll_tracking_actor(tracked_target_ref?.resolve()))
 		sync_antag_tracked_target(user, null)
 		to_chat(user, span_warning("[target] isn't something you can hunt."))
 		revert_cast()
@@ -71,12 +71,13 @@
 	for(var/mob/living/carbon/human/human in GLOB.player_list)
 		if(human == user || QDELETED(human) || human.stat == DEAD || istype(human, /mob/living/carbon/human/dummy) || !human.mind)
 			continue
-		if(human.advsetup || !human.class_equip_finished) // they haven't gotten their true class name yet
+		var/mob/living/carbon/human/original = gnoll_tracking_owner(human)
+		if(original.advsetup || !original.class_equip_finished) // Check setup on the original body.
 			continue
 		if(HAS_TRAIT(human, TRAIT_GNOLL_HUNTED))
-			add_target_to_list(human, hunted_targets, name_counts)
-		else if(human.job in combat_roles)
-			add_target_to_list(human, combat_targets, name_counts)
+			add_target_to_list(original, hunted_targets, name_counts)
+		else if(original.job in combat_roles)
+			add_target_to_list(original, combat_targets, name_counts)
 
 	var/list/possible_targets = length(hunted_targets) ? hunted_targets : combat_targets
 
@@ -84,8 +85,9 @@
 		to_chat(user, span_warning("The air is stale. No worthy prey walks these lands."))
 		return
 
+	var/datum/mind/hunter = user.mind
 	var/selection = tgui_input_list(user, "Whose scent shall we follow?", "The Great Hunt", possible_targets, last_selection)
-	if(!selection)
+	if(!selection || QDELETED(src) || QDELETED(user) || user.mind != hunter)
 		return
 
 	if(!shown_hunt_disclaimer)
@@ -93,13 +95,14 @@
 									If not, you can always seek out another."))
 		shown_hunt_disclaimer = TRUE
 
-	var/mob/living/selected_target = possible_targets[selection]
-	if(!is_valid_hunted(selected_target))
+	var/mob/living/selected_owner = possible_targets[selection]
+	var/mob/living/selected_target = gnoll_tracking_actor(selected_owner)
+	if(!selected_target || selected_target == user)
 		to_chat(user, span_warning("That scent slips away before you can lock onto it."))
 		return
 
 
-	tracked_target_ref = WEAKREF(selected_target)
+	tracked_target_ref = WEAKREF(selected_owner)
 	sync_antag_tracked_target(user, selected_target)
 	notify_tracked_target(selected_target)
 	to_chat(user, "<span class='notice'>You focus your senses on [selected_target.real_name].</span> [selection != last_selection ? "(<a href='?src=[REF(user)];task=gnoll_view_tracked;'>View</a>)" : ""]")
@@ -118,8 +121,8 @@
 	return
 
 /obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/give_tracking_directions(mob/user)
-	var/mob/living/tracked_target = tracked_target_ref?.resolve()
-	if(!tracked_target || QDELETED(tracked_target) || tracked_target.stat == DEAD)
+	var/mob/living/tracked_target = gnoll_tracking_actor(tracked_target_ref?.resolve())
+	if(!tracked_target)
 		to_chat(user, span_warning("The scent has gone cold... your target is no more."))
 		tracked_target_ref = null
 		sync_antag_tracked_target(user, null)
@@ -128,24 +131,35 @@
 	var/turf/user_turf = get_turf(user)
 	var/turf/target_turf = get_turf(tracked_target)
 
-	if(user_turf.z != target_turf.z)
-		to_chat(user, span_notice("The scent of [tracked_target.real_name] drifts from [user_turf.z > target_turf.z ? "below" : "above"] you."))
-	else
-		var/dist = get_dist(user, tracked_target)
-		var/dir_text = dir2text(get_dir(user, tracked_target))
+	if(!user_turf || !target_turf)
+		return
 
-		if(dist <= 1)
+	var/destination = describe_cross_map_tracking(user_turf, target_turf)
+	if(destination)
+		to_chat(user, span_notice("I catch [html_encode(tracked_target.real_name)]'s scent [destination]."))
+		return
+
+	if(user_turf.z != target_turf.z)
+		to_chat(user, span_notice("The scent of [html_encode(tracked_target.real_name)] drifts from [describe_cross_level_tracking(user_turf, target_turf)]."))
+	else
+		if(user_turf == target_turf)
 			to_chat(user, span_boldnotice("The prey is right here! Blood and steel!"))
+			return
+
+		var/dist = get_dist(user_turf, target_turf)
+		var/dir_text = dir2text(get_dir(user_turf, target_turf))
+		if(dist == 1)
+			to_chat(user, span_boldnotice("The prey is 1 tile to the [dir_text]! Blood and steel!"))
 		else if(dist < 10)
-			to_chat(user, span_notice("The scent is thick to the [dir_text]. They are very close."))
+			to_chat(user, span_notice("The scent is thick. They are [dist] tiles to the [dir_text]."))
 		else
-			to_chat(user, span_notice("You catch a faint whiff of [tracked_target.real_name] to the [dir_text]."))
+			to_chat(user, span_notice("You catch a faint whiff of [html_encode(tracked_target.real_name)], [dist] tiles to the [dir_text]."))
 
 /obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/notify_tracked_target(mob/living/target)
 	if(!is_valid_hunted(target))
 		return
 
-	var/target_ref = "\ref[target]"
+	var/target_ref = REF(gnoll_tracking_owner(target))
 	var/next_warning_time = target_warning_next_by_ref[target_ref]
 	if(isnull(next_warning_time))
 		target_warning_next_by_ref[target_ref] = world.time + 10 MINUTES
