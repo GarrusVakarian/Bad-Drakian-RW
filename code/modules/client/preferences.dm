@@ -1961,7 +1961,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/preferences/proc/SetAntag(mob/user)
 	var/list/dat = list(
-		"<p>Enable the roles you are willing to play. Depending on the event, you may be picked at round start or in a mid-round lottery. For Gnoll and Dragon job slots, use the lobby's <b>Villains</b> menu.</p>",
+		"<p>Opt in for round-start picks or mid-round lotteries. Gnoll and Dragon toggles opt you into replacement polls. Sign up for regular slots in the lobby's <b>Villains</b> menu.</p>",
 		"<p>Click a role name to see what it plays like and which subroles it offers.</p>",
 		"<center><a href='?_src_=prefs;preference=antag;task=close'>Done</a></center>",
 	)
