@@ -720,7 +720,7 @@
 	. += span_info("Set the packed deck down and right-click it to set up a Blackjack or Poker table.")
 	. += span_info("Click a set-up deck with an empty hand to open the table. Choose <b>Sit</b> to play or <b>Watch</b> to spectate.")
 	. += span_info("The first player seated chooses the game, variant, and whether the dealer rotates, then presses <b>Start</b>. See the table's <b>Rules</b> panel for how to play.")
-	. += span_info("After a round, a seated player can choose <b>Reset</b> to return to the lobby. Once all players and spectators have left, right-click to pack up.")
+	. += span_info("When the game finishes, a seated player can choose <b>Reset</b> to return to the lobby. Use <b>Leave</b> to give up your seat or stop watching. Right-click to pack up once everyone has left.")
 
 /obj/item/reagent_containers/glass/bottle/claybottle/get_mechanics_examine(mob/user)
 	. = ..()

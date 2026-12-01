@@ -49,9 +49,9 @@
 	else
 		. += span_info("<b>Status:</b> No match set up.")
 	. += span_info("<b>Build your deck:</b> Between matches, use the deck in hand to view its cards, take one out, or change its faction or leader. Right-click a deck that has been set down to list its cards.")
-	. += span_info("Use a loose Arlette card on the deck to add it. A deck holds up to [CCG_DECK_SIZE] cards from its faction or the neutral pool. Changing faction drops incompatible cards.")
-	. += span_info("<b>Start a match:</b> Both decks need at least [CCG_MIN_DECK_SIZE] cards. Place your deck on a table and stay beside it. Have another player click your deck while holding theirs.")
-	. += span_info("<b>During a match:</b> Click either deck to reopen the match or watch. When the match ends, either player can select <b>Collect decks</b>.")
+	. += span_info("Use a loose Arlette card on the deck to add it. A deck holds up to [CCG_DECK_SIZE] cards from its faction or the neutral pool, subject to each card's copy limit. Changing faction drops incompatible cards.")
+	. += span_info("<b>Start a match:</b> Both decks need at least [CCG_MIN_DECK_SIZE] cards. Outside combat mode, click a table while holding your deck to place it, then stay beside it. Have another player click your deck with theirs in their active hand.")
+	. += span_info("<b>During a match:</b> Click either deck with an empty active hand to reopen the match or watch. When the match ends, either player can select <b>Collect decks</b>.")
 
 /obj/item/ccg_deck/proc/set_cards(list/new_cards)
 	card_ids = list()
