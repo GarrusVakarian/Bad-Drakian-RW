@@ -1961,11 +1961,12 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/preferences/proc/SetAntag(mob/user)
 	var/list/dat = list(
-		"<p>Enable the roles you are willing to play. Depending on the event, you may be picked at round start or in a mid-round lottery.</p>",
+		"<p>Enable the roles you are willing to play. Depending on the event, you may be picked at round start or in a mid-round lottery. For Gnoll and Dragon job slots, use the lobby's <b>Villains</b> menu.</p>",
 		"<p>Click a role name to see what it plays like and which subroles it offers.</p>",
 		"<center><a href='?_src_=prefs;preference=antag;task=close'>Done</a></center>",
 	)
 	var/antag_banned = is_banned_from(user.ckey, ROLE_SYNDICATE)
+	var/days_remaining = !antag_banned && CONFIG_GET(flag/use_age_restriction_for_jobs) ? get_remaining_days(user.client) : 0
 	if(antag_banned)
 		dat += "<font color=red><b>I am banned from antagonist roles.</b></font><br>"
 		be_special = list()
@@ -1978,14 +1979,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(antag_banned || is_banned_from(user.ckey, role))
 			var/ban_role = antag_banned ? url_encode(ROLE_SYNDICATE) : role_href
 			dat += "<a href='?_src_=prefs;bancheck=[ban_role]'>BANNED</a>"
+		else if(days_remaining && ispath(GLOB.special_roles_rogue[role]))
+			dat += "<font color=red>\[IN [days_remaining] DAYS]</font>"
 		else
-			var/days_remaining
-			if(ispath(GLOB.special_roles_rogue[role]) && CONFIG_GET(flag/use_age_restriction_for_jobs))
-				days_remaining = get_remaining_days(user.client)
-			if(days_remaining)
-				dat += "<font color=red>\[IN [days_remaining] DAYS]</font>"
-			else
-				dat += "<a href='?_src_=prefs;preference=antag;task=be_special;be_special_type=[role_href]'>[(role in be_special) ? "Enabled" : "Disabled"]</a>"
+			dat += "<a href='?_src_=prefs;preference=antag;task=be_special;be_special_type=[role_href]'>[(role in be_special) ? "Enabled" : "Disabled"]</a>"
 		dat += "</td></tr>"
 	dat += "</table>"
 
@@ -1993,6 +1990,17 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
+
+/datum/preferences/proc/toggle_villain_selection(mob/user, role)
+	var/antagonist_type = GLOB.special_roles_rogue[role]
+	if(!antagonist_type || is_banned_from(user.ckey, list(ROLE_SYNDICATE, role)))
+		return
+	if(ispath(antagonist_type) && CONFIG_GET(flag/use_age_restriction_for_jobs) && get_remaining_days(user.client))
+		return
+	if(role in be_special)
+		be_special -= role
+	else
+		be_special += role
 
 /datum/preferences/proc/villain_selection_details(role)
 	var/static/list/roles_with_job_details = list(ROLE_GNOLL, ROLE_DRAGON, ROLE_ASSASSIN)
@@ -2128,13 +2136,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				user << browse(null, "window=antag_setup")
 				ShowChoices(user)
 			if("be_special")
-				var/be_special_type = href_list["be_special_type"]
-				if(GLOB.special_roles_rogue[be_special_type] && !is_banned_from(user.ckey, list(ROLE_SYNDICATE, be_special_type)))
-					if(!CONFIG_GET(flag/use_age_restriction_for_jobs) || !ispath(GLOB.special_roles_rogue[be_special_type]) || !get_remaining_days(user.client))
-						if(be_special_type in be_special)
-							be_special -= be_special_type
-						else
-							be_special += be_special_type
+				toggle_villain_selection(user, href_list["be_special_type"])
 				SetAntag(user)
 			if("update")
 				SetAntag(user)
