@@ -9,7 +9,7 @@ type InputButtonsData = {
 type InputButtonsProps = {
   input: string | number | string[] | [string, number][];
 } & Partial<{
-  on_submit: () => void;
+  on_submit: (event: { repeat?: boolean }) => void;
   on_cancel: () => void;
   message: string;
   submitLabel: string;

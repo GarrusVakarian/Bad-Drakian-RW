@@ -221,12 +221,19 @@
 	previewing = FALSE
 	current_preview_entry = null
 
+/client/var/datum/tgui_list_input/stash/active_stash_picker
+
 /datum/tgui_list_input/stash
 	var/datum/mind/stash_mind
 	var/client/stash_viewer
 	var/atom/host_object
 	var/list/offered_items
 	var/busy = FALSE
+
+/datum/tgui_list_input/stash/Destroy()
+	if(stash_viewer?.active_stash_picker == src)
+		stash_viewer.active_stash_picker = null
+	return ..()
 
 /datum/tgui_list_input/stash/ui_static_data(mob/user)
 	. = ..()
@@ -266,7 +273,10 @@
 	switch(action)
 		if("take_all")
 			busy = TRUE
-			stash_mind.retrieve_offered_special_items(user, host_object, stash_viewer, offered_items, offered_items)
+			for(var/entry in offered_items)
+				if(!can_claim(user))
+					break
+				stash_mind.retrieve_special_item(user, entry, offered_items[entry])
 			busy = FALSE
 			return TRUE
 		if("equip_or_store_all")
@@ -279,7 +289,12 @@
 /datum/tgui_list_input/stash/proc/can_place_item(mob/living/carbon/human/user, obj/item/item, atom/origin, obj/item/storage_host, storage_slot)
 	if(!can_claim(user) || QDELETED(item) || item.loc != origin || !user.Adjacent(item))
 		return FALSE
-	return !storage_slot || (!QDELETED(storage_host) && user.canUseStorage() && user.get_item_by_slot(storage_slot) == storage_host)
+	if(!storage_host)
+		return TRUE
+	if(QDELETED(storage_host) || !user.canUseStorage())
+		return FALSE
+	var/obj/item/equipped_host = storage_slot ? user.get_item_by_slot(storage_slot) : user.skin_armor
+	return equipped_host == storage_host
 
 /datum/tgui_list_input/stash/proc/equip_or_store_all(mob/living/carbon/human/user)
 	distribute_stash_gear(user)
@@ -332,6 +347,13 @@
 			return
 		if(cosmetic_result)
 			continue
+		var/obj/item/scales = user.skin_armor
+		var/datum/component/storage/talons = scales?.GetComponent(/datum/component/storage/concrete/roguetown/talon_decoration)
+		var/talon_result = try_stash_container(user, item, origin, scales, null, talons)
+		if(!isnull(talon_result) && !talon_result)
+			return
+		if(talon_result)
+			continue
 		if(can_place_item(user, item, origin))
 			var/storage_result = try_stash_storage(user, item, origin, storage_slots)
 			if(!isnull(storage_result) && !storage_result)
@@ -351,24 +373,32 @@
 				storage = host.GetComponent(/datum/component/storage/concrete/roguetown/armor)
 		else
 			storage = host.GetComponent(/datum/component/storage)
-		if(!storage || !storage.can_be_inserted(item, TRUE, user, TRUE))
-			continue
-		var/datum/callback/still_available = CALLBACK(src, PROC_REF(can_place_item), user, item, origin, host, slot)
-		if(!still_available.Invoke())
-			return FALSE
-		// Tetris storage's insertion signal is immediate. Match its interactive storage delay before inserting.
-		if(item.inv_storage_delay && !move_after(user, item.inv_storage_delay, target = item, extra_checks = still_available))
-			return FALSE
-		if(QDELETED(storage) || !still_available.Invoke())
-			return FALSE
-		if(SEND_SIGNAL(host, COMSIG_TRY_STORAGE_INSERT, item, user, TRUE, FALSE, TRUE))
-			return TRUE
-		if(QDELETED(item))
-			return FALSE
-		// A failed insertion can hand the item back to the user. Overflow from this action belongs on the floor.
-		if(user.get_held_index_of_item(item))
-			user.dropItemToGround(item)
-		if(item.inv_storage_delay)
-			return FALSE
+		var/result = try_stash_container(user, item, origin, host, slot, storage)
+		if(!isnull(result))
+			return result
+	return null
+
+/datum/tgui_list_input/stash/proc/try_stash_container(mob/living/carbon/human/user, obj/item/item, atom/origin, obj/item/host, slot, datum/component/storage/storage)
+	if(QDELETED(storage))
+		return null
+	var/datum/callback/still_available = CALLBACK(src, PROC_REF(can_place_item), user, item, origin, host, slot)
+	if(!still_available.Invoke())
+		return FALSE
+	if(!storage.can_be_inserted(item, TRUE, user, TRUE))
+		return null
+	// Tetris storage's insertion signal is immediate. Match its interactive storage delay before inserting.
+	if(item.inv_storage_delay && !move_after(user, item.inv_storage_delay, target = item, extra_checks = still_available))
+		return FALSE
+	if(QDELETED(storage) || !still_available.Invoke())
+		return FALSE
+	if(SEND_SIGNAL(host, COMSIG_TRY_STORAGE_INSERT, item, user, TRUE, FALSE, TRUE))
+		return TRUE
+	if(QDELETED(item))
+		return FALSE
+	// A failed insertion can hand the item back to the user. Leave overflow on the floor.
+	if(user.get_held_index_of_item(item))
+		user.dropItemToGround(item)
+	if(item.inv_storage_delay)
+		return FALSE
 	// No compatible storage. Leave this item at its retrieval location.
 	return null

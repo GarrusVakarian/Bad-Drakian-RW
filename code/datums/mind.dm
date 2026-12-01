@@ -1167,6 +1167,14 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 	var/datum/mind/stash_mind = user.mind
 	var/client/stash_viewer = user.client
+	var/datum/tgui_list_input/stash/existing_picker = stash_viewer.active_stash_picker
+	if(!QDELETED(existing_picker))
+		if(existing_picker.can_claim(user))
+			var/datum/tgui/existing_ui = SStgui.try_update_ui(user, existing_picker)
+			if(existing_ui?.window)
+				winset(stash_viewer, existing_ui.window.id, list("focus" = TRUE))
+			return
+		qdel(existing_picker)
 	var/list/offered_items = stash_mind.special_items.Copy()
 	var/datum/tgui_list_input/stash/picker = new(user, "What will I take?", "Stash", offered_items, ui_state = GLOB.tgui_always_state, window_width = 440)
 	if(picker.invalid)
@@ -1176,6 +1184,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	picker.stash_viewer = stash_viewer
 	picker.host_object = host_object
 	picker.offered_items = offered_items
+	stash_viewer.active_stash_picker = picker
 	var/datum/tgui/ui = new(user, picker, "ListInputModal")
 	if(!ui.open())
 		qdel(ui)
@@ -1183,12 +1192,6 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		return
 	picker.wait()
 	qdel(picker)
-
-/datum/mind/proc/retrieve_offered_special_items(mob/living/user, atom/host_object, client/stash_viewer, list/offered_items, list/claims)
-	for(var/item in claims)
-		if(!can_retrieve_special_items(user, host_object, stash_viewer))
-			break
-		retrieve_special_item(user, item, offered_items[item])
 
 /datum/mind/proc/can_retrieve_special_items(mob/living/user, atom/host_object, client/stash_viewer)
 	if(QDELETED(user) || QDELETED(host_object) || user.mind != src || !stash_viewer || user.client != stash_viewer)

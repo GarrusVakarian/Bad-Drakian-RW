@@ -198,9 +198,20 @@ export const ListInputModal = (props) => {
       onArrowKey(key);
     }
     if (key === KEY.Enter) {
+      if (stash_picker && event.defaultPrevented) {
+        return;
+      }
       event.preventDefault();
       if (!stash_picker || !event.repeat) {
-        submit(selectedEntry);
+        if (
+          stash_picker &&
+          event.target instanceof Element &&
+          event.target.closest('.ListInput__SearchToggle')
+        ) {
+          onSearchBarToggle();
+        } else {
+          submit(selectedEntry);
+        }
       }
     }
     if (!searchBarVisible && (isAlphabetic(key) || isNumeric(key))) {
@@ -228,6 +239,7 @@ export const ListInputModal = (props) => {
         <Section
           buttons={
             <Button
+              className="ListInput__SearchToggle"
               compact
               icon={searchBarVisible ? 'search' : 'font'}
               selected
@@ -266,6 +278,15 @@ export const ListInputModal = (props) => {
                 autoSelect
                 fluid
                 expensive
+                onKeyDown={(event) => {
+                  if (
+                    stash_picker &&
+                    event.key === KEY.Enter &&
+                    !event.repeat
+                  ) {
+                    submit(selectedEntry);
+                  }
+                }}
                 onEnter={() => {
                   if (!stash_picker) {
                     submit(selectedEntry);
@@ -314,7 +335,13 @@ export const ListInputModal = (props) => {
                       (stash_busy || selectedEntry === undefined)
                     }
                     on_submit={
-                      stash_picker ? () => submit(selectedEntry) : undefined
+                      stash_picker
+                        ? (event) => {
+                            if (!event.repeat) {
+                              submit(selectedEntry);
+                            }
+                          }
+                        : undefined
                     }
                   />
                 </Stack.Item>
@@ -322,14 +349,22 @@ export const ListInputModal = (props) => {
                   <Stack.Item>
                     <Button
                       disabled={!items.length || stash_busy}
-                      onClick={() => act('take_all')}
+                      onClick={(event) => {
+                        if (!event.repeat) {
+                          act('take_all');
+                        }
+                      }}
                     >
                       Take All
                     </Button>
                     {!!can_equip_stash && (
                       <Button
                         disabled={!items.length || stash_busy}
-                        onClick={() => act('equip_or_store_all')}
+                        onClick={(event) => {
+                          if (!event.repeat) {
+                            act('equip_or_store_all');
+                          }
+                        }}
                       >
                         Equip or Store All
                       </Button>
@@ -385,6 +420,7 @@ const ListDisplay = (props) => {
                   : 'candystripe'
             }
             color="transparent"
+            captureKeys={!onSubmit}
             fluid
             id={index}
             key={onSubmit ? item : index}
