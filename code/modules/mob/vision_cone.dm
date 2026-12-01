@@ -119,9 +119,12 @@
 	I.layer = layer
 	I.pixel_x = 0
 	I.pixel_y = 0
+	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
+	if(ishuman(src))
+		var/mob/living/carbon/human/body = src
+		body.standardized_sprite?.apply_to_cone(I)
 	client.images += I
 	client.hidden_images += I
-	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
 	add_twirl_visuals(I)
 	if(buckled)
 		var/image/IB = image(buckled, buckled)

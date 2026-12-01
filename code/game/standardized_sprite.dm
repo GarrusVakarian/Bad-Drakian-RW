@@ -33,6 +33,17 @@
 	if(reset || sneak_faded != was_faded || invisibility != previous_invisibility)
 		standardized_sprite?.queue_refresh()
 
+/mob/living/carbon/human/set_invisibility_expiry(expiry)
+	if(!standardized_sprite)
+		return ..()
+	var/was_invisible = mob_timers[MT_INVISIBILITY] > world.time
+	. = ..()
+	if(was_invisible != (expiry > world.time))
+		standardized_sprite?.queue_refresh()
+
+/mob/living/carbon/human/on_pixel_pose_changed()
+	standardized_sprite?.queue_refresh()
+
 /// Scale the current frame to one tile at its unrotated size while keeping its actual rotation.
 /proc/standardized_sprite_scale(matrix/pose, frame_width, frame_height, tile_size)
 	var/scale_x = sqrt(pose.a * pose.a + pose.d * pose.d)
@@ -49,6 +60,7 @@
 
 /datum/atom_hud/alternate_appearance/basic/standardized_sprite
 	var/refresh_pending = TRUE
+	var/cone_suppressed = FALSE
 
 /datum/atom_hud/alternate_appearance/basic/standardized_sprite/New(key, image/I, options)
 	..()
@@ -64,6 +76,8 @@
 		UnregisterSignal(body, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_SPECIES_GAIN, COMSIG_SPECIES_LOSS, COMSIG_MOB_LOGOUT))
 		if(body.standardized_sprite == src)
 			body.standardized_sprite = null
+			if(body.client?.mob == body && (theImage.override || cone_suppressed))
+				body.update_vision_cone()
 	return ..()
 
 /datum/atom_hud/alternate_appearance/basic/standardized_sprite/proc/on_target_logout()
@@ -86,7 +100,9 @@
 	if(QDELETED(body) || !body.client?.standardizes_own_sprite())
 		return
 
-	if(body.icon && !body.invisibility && world.time >= body.mob_timers[MT_INVISIBILITY])
+	var/was_suppressed = cone_suppressed
+	cone_suppressed = body.invisibility || body.mob_timers[MT_INVISIBILITY] > world.time
+	if(body.icon && !cone_suppressed)
 		var/list/frame = get_icon_dimensions(body.icon)
 		var/matrix/pose = matrix(body.transform)
 		var/shrink = standardized_sprite_scale(pose, frame["width"], frame["height"], world.icon_size)
@@ -99,11 +115,29 @@
 			theImage.transform = pose
 			theImage.pixel_x = standardized_sprite_offset(body.pixel_x, frame["width"], world.icon_size, shrink)
 			theImage.pixel_y = standardized_sprite_offset(body.pixel_y, frame["height"], world.icon_size, shrink, !body.lying)
+			body.update_vision_cone()
 			return
 
 	// Let the real appearance handle unscaled bodies and visibility transitions.
-	if(theImage.override)
+	var/had_override = theImage.override
+	if(had_override)
 		theImage.override = FALSE
 		theImage.icon = null
 		theImage.overlays = null
 		theImage.underlays = null
+	if(had_override || was_suppressed != cone_suppressed)
+		body.update_vision_cone()
+
+/// Keep BD's upper-plane copy on the same footprint as the owner's normal view.
+/datum/atom_hud/alternate_appearance/basic/standardized_sprite/proc/apply_to_cone(image/cone_image)
+	var/mob/living/carbon/human/body = target
+	if(body.invisibility || body.mob_timers[MT_INVISIBILITY] > world.time)
+		cone_image.alpha = 0
+		cone_image.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+		return
+	if(!theImage.override)
+		return
+	cone_image.transform = theImage.transform
+	cone_image.pixel_x = theImage.pixel_x
+	cone_image.pixel_y = theImage.pixel_y
+	cone_image.mouse_opacity = theImage.mouse_opacity

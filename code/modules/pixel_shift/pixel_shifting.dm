@@ -63,6 +63,7 @@
 		is_shifted = FALSE
 		pixel_x = get_standard_pixel_x_offset()
 		pixel_y = get_standard_pixel_y_offset()
+		on_pixel_pose_changed()
 
 /mob/proc/pixel_shift(direction)
 	return
@@ -76,6 +77,8 @@
 	return ..()
 
 /mob/living/pixel_shift(direction)
+	var/previous_x = pixel_x
+	var/previous_y = pixel_y
 	passthroughable = NONE
 	if(CHECK_BITFIELD(direction, NORTH))
 		if(pixel_y <= PIXEL_SHIFT_MAXIMUM + base_pixel_y)
@@ -104,6 +107,11 @@
 		passthroughable |= NORTH | EAST | WEST
 	if(pixel_x < -PIXEL_SHIFT_PASSABLE_THRESHOLD)
 		passthroughable |= NORTH | EAST | SOUTH
+	if(pixel_x != previous_x || pixel_y != previous_y)
+		on_pixel_pose_changed()
+
+/mob/proc/on_pixel_pose_changed()
+	return
 
 /mob/living/CanPass(atom/movable/mover, turf/target)
 	if(!mover)	//On rare occasions, there isn't a mover present.
@@ -153,6 +161,7 @@
 	update_vision_cone()
 	pixel_rotation = ((pixel_rotation + angle) % 360 + 360) % 360
 	is_shifted = TRUE
+	on_pixel_pose_changed()
 
 /mob/living/proc/reset_pixel_rotation()
 	if(!pixel_rotation)
@@ -163,6 +172,7 @@
 	// Refresh the cached self-image used by the field-of-view system.
 	update_vision_cone()
 	pixel_rotation = 0
+	on_pixel_pose_changed()
 
 /client
 	/// Share one rotation step per tick between initial presses and held input.
