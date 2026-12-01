@@ -1,0 +1,4 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - admin: "Admins no longer see whenever anyone throws mammon."
