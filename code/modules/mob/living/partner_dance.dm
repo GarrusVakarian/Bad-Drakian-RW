@@ -16,12 +16,18 @@
 		return FALSE
 	if(grip.sublimb_grabbed != BODY_ZONE_PRECISE_L_HAND && grip.sublimb_grabbed != BODY_ZONE_PRECISE_R_HAND)
 		return FALSE
-	if(grip.grab_state != GRAB_PASSIVE || leader.grab_state != GRAB_PASSIVE || leader.pulling != partner || !(grip in partner.grabbedby))
+	if(leader.pulling != partner || !(grip in partner.grabbedby))
 		return FALSE
+	if(grip.grab_state != GRAB_PASSIVE || leader.grab_state != GRAB_PASSIVE)
+		to_chat(leader, span_warning("I can't dance with a grip this tight."))
+		return TRUE
 
 	if(leader.active_partner_dance || partner.active_partner_dance)
 		return TRUE
-	if(partner.cmode || !leader.can_partner_dance() || !partner.can_partner_dance())
+	if(partner.cmode)
+		to_chat(leader, span_warning("I can't dance while [partner] is in combat mode."))
+		return TRUE
+	if(!leader.can_partner_dance() || !partner.can_partner_dance())
 		to_chat(leader, span_warning("I can't dance with [partner] right now."))
 		return TRUE
 	if(!leader.Adjacent(partner) || get_dist(leader, partner) != 1 || !(get_dir(leader, partner) in GLOB.cardinals))
@@ -49,6 +55,7 @@
 	var/swapping = FALSE
 	var/list/visuals
 	var/list/original_invisibility
+	var/list/camera_eyes = list()
 	var/end_timer
 	var/static/list/interrupt_signals = list(
 		COMSIG_MOVABLE_MOVED, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH, COMSIG_QDELETING,
@@ -66,6 +73,9 @@
 	// Preflight both destinations without bumping blockers or ignoring anyone else on either tile.
 	if(!can_enter(leader, lead_start, follow_start, partner) || !can_enter(partner, follow_start, lead_start, leader))
 		return FALSE
+
+	leader.unpixel_shift()
+	partner.unpixel_shift()
 
 	var/alist/offsets = alist(
 		"src_base" = list(initial(leader.pixel_x), initial(leader.pixel_y)),
@@ -91,8 +101,11 @@
 	original_invisibility = list()
 	animate_dancer(leader, lead_start, animation_data["src_passes"])
 	animate_dancer(partner, follow_start, animation_data["partner_passes"])
+	animate_camera(leader, lead_start, animation_data["src_passes"])
+	animate_camera(partner, follow_start, animation_data["partner_passes"])
 
 	for(var/mob/living/carbon/dancer in list(leader, partner))
+		ADD_TRAIT(dancer, TRAIT_MOVEMENT_BLOCKED, "partner_dance")
 		RegisterSignal(dancer, interrupt_signals, PROC_REF(interrupt))
 	RegisterSignal(grip, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING), PROC_REF(interrupt))
 	end_timer = addtimer(CALLBACK(src, PROC_REF(finish)), DANCE_TOTAL_TIME, TIMER_STOPPABLE)
@@ -167,6 +180,32 @@
 			animate_args["layer"] = pass["layer"]
 		animate(visual, animate_args, time = step_time, flags = ANIMATION_CONTINUE)
 
+/datum/partner_dance/proc/animate_camera(mob/living/carbon/dancer, turf/origin, list/passes)
+	var/client/viewer = dancer.client
+	// Remote and offset views can belong to another feature.
+	if(!viewer || viewer.eye != dancer || viewer.perspective != MOB_PERSPECTIVE || viewer.pixel_x || viewer.pixel_y)
+		return
+
+	camera_eyes[viewer] = origin
+	viewer.perspective = EYE_PERSPECTIVE
+	viewer.eye = origin
+	dancer.hide_cone()
+	dancer.update_cone()
+
+	var/alist/start_pass = passes[1]
+	viewer.pixel_x = start_pass["x"]
+	viewer.pixel_y = start_pass["y"]
+	var/step_time = DANCE_TOTAL_TIME / (length(passes) - 1)
+	for(var/i in 2 to length(passes))
+		var/alist/pass = passes[i]
+		var/list/offset = list("pixel_x" = pass["x"], "pixel_y" = pass["y"])
+		animate(viewer, offset, time = step_time, flags = ANIMATION_CONTINUE)
+
+/// Only restore a camera if it is still using the eye installed by this dance.
+/datum/partner_dance/proc/owns_camera(mob/living/dancer)
+	var/client/viewer = dancer.client
+	return viewer && (viewer in camera_eyes) && viewer.perspective == EYE_PERSPECTIVE && viewer.eye == camera_eyes[viewer]
+
 /datum/partner_dance/proc/interrupt(datum/source)
 	SIGNAL_HANDLER
 	qdel(src)
@@ -182,11 +221,21 @@
 		UnregisterSignal(grip, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING))
 	for(var/mob/living/carbon/dancer in list(leader, partner))
 		UnregisterSignal(dancer, interrupt_signals)
-		if(dancer.active_partner_dance == src)
-			dancer.active_partner_dance = null
+		if(dancer.active_partner_dance != src)
+			continue
+		dancer.active_partner_dance = null
+		REMOVE_TRAIT(dancer, TRAIT_MOVEMENT_BLOCKED, "partner_dance")
 		// A visibility effect applied during the turn takes precedence.
 		if((dancer in original_invisibility) && dancer.invisibility == INVISIBILITY_ABSTRACT)
 			dancer.invisibility = original_invisibility[dancer]
+		if(owns_camera(dancer))
+			var/client/viewer = dancer.client
+			animate(viewer, pixel_x = 0, pixel_y = 0, time = 0)
+			viewer.pixel_x = 0
+			viewer.pixel_y = 0
+			dancer.reset_perspective()
+			dancer.update_cone_show()
+		dancer.update_vision_cone()
 	QDEL_LIST(visuals)
 	leader = null
 	partner = null

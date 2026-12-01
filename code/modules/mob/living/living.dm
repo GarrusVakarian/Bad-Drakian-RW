@@ -2747,6 +2747,9 @@
 	return TRUE
 
 /mob/living/reset_perspective(atom/A)
+	// Release the dance offsets before the caller installs a different viewpoint.
+	if(active_partner_dance?.owns_camera(src))
+		qdel(active_partner_dance)
 	if(..())
 		update_sight()
 		if(client.eye && client.eye != src)
@@ -3134,7 +3137,7 @@
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 
 /mob/living/proc/stop_looking()
-	if(!client)
+	if(!client || active_partner_dance?.owns_camera(src))
 		return
 	animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
 	if(client)
