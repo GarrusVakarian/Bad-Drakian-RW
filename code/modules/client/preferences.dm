@@ -960,7 +960,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			continue
 		var/dismiss_href = "?_src_=prefs;preference=dismiss_sheet_feature;feature=[url_encode(feature_id)]"
 		if(feature_id == "hypnosis_consent")
-			to_chat(user, span_notice("New consent toggles are available. Open to dismiss its NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
+			to_chat(user, span_notice("New content toggles are available. Open Content Toggles to clear the NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
 		var/datum/character_sheet_feature/feature = features[feature_id]
 		to_chat(user, span_notice("<b>[html_encode(feature.label)]</b> is [html_encode(feature.location)]. [html_encode(feature.explanation)] Open the button to dismiss its NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
