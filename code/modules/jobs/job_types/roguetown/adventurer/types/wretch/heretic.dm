@@ -194,6 +194,7 @@
 			H.cmode_music = 'sound/music/cmode/garrison/combat_warden.ogg'
 			H.adjust_skillrank(/datum/skill/labor/farming, 1, TRUE)
 			H.adjust_skillrank(/datum/skill/misc/climbing, 1, TRUE)
+			ADD_TRAIT(H, TRAIT_LONGSTRIDER, TRAIT_GENERIC)
 		if(/datum/patron/divine/necra)
 			H.change_stat(STATKEY_INT, 2)
 			H.change_stat(STATKEY_PER, 2)
