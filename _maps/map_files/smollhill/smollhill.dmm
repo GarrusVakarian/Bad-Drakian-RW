@@ -15703,7 +15703,7 @@
 /turf/closed/wall/mineral/rogue/stone{
 	max_integrity = 6000
 	},
-/area/rogue/under/cave)
+/area/rogue/indoors/town/manor/rockhill)
 "hfK" = (
 /obj/machinery/light/rogue/candle/red,
 /obj/structure/table/wood/fancy/purple,
@@ -28860,6 +28860,9 @@
 /obj/structure/fluff/railing/corner/north_east,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/mountains/decap/rockhill)
+"nnF" = (
+/turf/closed/wall/mineral/rogue/craftstone,
+/area/rogue/indoors/town/manor/rockhill)
 "nnM" = (
 /turf/closed/wall/mineral/rogue/stonebrick,
 /area/rogue/outdoors/bograt/sunken)
@@ -29730,15 +29733,6 @@
 /obj/machinery/light/rogue/firebowl/off,
 /turf/open/floor/rogue/ruinedwood/platform,
 /area/rogue/outdoors/woodsrat/above)
-"nIk" = (
-/obj/effect/mapping_helpers/secret_door_creator{
-	secret_door_access = list(/datum/job/roguetown/lord,/datum/job/roguetown/baron_retainer);
-	secret_door_locale = "retainer room escape tunnel"
-	},
-/turf/closed/wall/mineral/rogue/stone{
-	max_integrity = 6000
-	},
-/area/rogue/under/town/basement)
 "nIz" = (
 /obj/structure/vine,
 /obj/structure/vine,
@@ -165713,7 +165707,7 @@ czk
 etk
 bLB
 fQy
-nIk
+ooF
 len
 ljc
 aGW
@@ -165721,7 +165715,7 @@ xzh
 fWV
 lMx
 fWV
-vQc
+nnF
 gEr
 xvN
 gNu
@@ -166015,7 +166009,7 @@ fjw
 fjw
 bLB
 vHL
-gUu
+ooF
 bLB
 iso
 aGW
@@ -166023,7 +166017,7 @@ fWV
 lMx
 rWl
 iSY
-vQc
+nnF
 xSd
 fxx
 fxx
@@ -166325,7 +166319,7 @@ ueH
 mNN
 lLx
 aEQ
-vQc
+nnF
 xSd
 fxx
 sjP
@@ -166627,7 +166621,7 @@ fWV
 hnX
 xTs
 fWV
-vQc
+nnF
 gEr
 dsO
 fxx
