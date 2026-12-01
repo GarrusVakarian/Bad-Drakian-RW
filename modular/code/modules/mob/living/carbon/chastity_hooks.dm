@@ -102,12 +102,23 @@
 	if(!ishuman(mob))
 		return
 	var/mob/living/carbon/human/human_mob = mob
-	var/obj/item/chastity/device = human_mob.chastity_device || human_mob.suspended_chastity_device
-	if(!device || !(TRAIT_CHASTITY_SPIKED in GLOB.chastity_standard_traits[device.chastity_type + 1]))
+	human_mob.remove_extreme_chastity()
+
+/mob/living/carbon/human/proc/remove_extreme_chastity()
+	var/obj/item/chastity/device = chastity_device || suspended_chastity_device
+	if(QDELETED(device))
 		return
-	device.remove_chastity(human_mob)
-	device.forceMove(get_turf(human_mob))
-	human_mob.visible_message(span_notice("[human_mob]'s spiked chastity device falls away as the divine hand of Eora rejects the cruel ironwork."))
+	if(device.chastity_cursed)
+		if(device.cursed_spikes_on)
+			device.cursed_spikes_on = FALSE
+			if(device == chastity_device)
+				device.apply_cursed_state(src)
+		return
+	if(!(TRAIT_CHASTITY_SPIKED in GLOB.chastity_standard_traits[device.chastity_type + 1]))
+		return
+	device.remove_chastity(src)
+	device.forceMove(get_turf(src))
+	visible_message(span_notice("[src]'s spiked chastity device falls away as the divine hand of Eora rejects the cruel ironwork."))
 
 /client/proc/modular_handle_chastity_toggle_disable()
 	if(!ishuman(mob))

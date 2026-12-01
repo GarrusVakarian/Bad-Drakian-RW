@@ -174,6 +174,12 @@
 	if(istype(old_wearer, /mob/living/carbon/human/species/werewolf))
 		old_wearer.regenerate_icons()
 
+/// Revalidate the object and tools after the timed strike.
+/obj/item/chastity/proc/can_continue_forced_chastity_removal(mob/living/carbon/human/H, mob/user)
+	if(QDELETED(src) || QDELETED(H) || QDELETED(user) || H.chastity_device != src || loc != H || !locked || !user.Adjacent(H))
+		return FALSE
+	return (locate(/obj/item/rogueweapon/hammer) in user.held_items) && (locate(/obj/item/rogueweapon/chisel) in user.held_items)
+
 /**
  * Emergency physical removal for non-cursed locked devices using hammer & chisel.
  * A locked device can be opened with its original key or removed by force:
@@ -221,7 +227,7 @@
 
 	user.visible_message(span_warning("[user] braces a chisel against [H]'s chastity lock and starts hammering!"), span_warning("I brace a chisel against [H]'s chastity lock and start hammering!"))
 	while(H.chastity_device == src && locked)
-		if(!do_after(user, 60, needhand = 1, target = H))
+		if(!do_after(user, 60, needhand = 1, target = H) || !can_continue_forced_chastity_removal(H, user))
 			return TRUE
 		if(!get_location_accessible(H, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
 			to_chat(user, span_warning("I lose access to the lock and have to stop."))
@@ -233,10 +239,15 @@
 
 		playsound(get_turf(H), 'sound/combat/hits/bladed/genstab (1).ogg', 45, TRUE)
 		H.apply_damage(rand(8,16), BRUTE, BODY_ZONE_PRECISE_GROIN)
+		// Damage can force a reversion and move the device before the lock roll.
+		if(!can_continue_forced_chastity_removal(H, user))
+			return TRUE
 
 		if(prob(35) && ishuman(user))
 			var/mob/living/carbon/human/U = user
 			U.apply_damage(rand(2,6), BRUTE, pick(BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_PRECISE_L_HAND))
+			if(!can_continue_forced_chastity_removal(H, user))
+				return TRUE
 			to_chat(user, span_warning("The chisel slips and nicks my hand."))
 
 		if(prob(success_chance))
