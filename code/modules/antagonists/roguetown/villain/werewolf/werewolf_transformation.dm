@@ -328,7 +328,7 @@
 		curse.ready_to_untransform = FALSE
 		curse.tf_stage = 0
 	mind?.transfer_to(original_body)
-	transfer_chastity_to(original_body)
+	transfer_chastity_to(original_body, reverting = TRUE)
 
 	if(istype(wolf) && wolf.stored_language)
 		original_body.remove_all_languages()

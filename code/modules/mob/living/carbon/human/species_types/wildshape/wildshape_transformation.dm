@@ -258,7 +258,7 @@
 
 	W.forceMove(get_turf(src))
 	mind?.transfer_to(W)
-	transfer_chastity_to(W)
+	transfer_chastity_to(W, reverting = TRUE)
 
 	var/mob/living/carbon/human/species/wildshape/WA = src
 	W.copy_known_languages_from(WA.stored_language)

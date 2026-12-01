@@ -1,3 +1,7 @@
+/// A delayed removal may only finish on the same unlocked item at the same wearer.
+/mob/living/carbon/human/proc/can_finish_chastity_removal(mob/user, obj/item/chastity/device)
+	return !QDELETED(src) && !QDELETED(user) && !QDELETED(device) && chastity_device == device && device.loc == src && !device.locked && !HAS_TRAIT(src, TRAIT_CHASTITY_LOCKED) && user.Adjacent(src) && get_location_accessible(src, BODY_ZONE_PRECISE_GROIN)
+
 /mob/living/carbon/human/proc/modular_handle_chastitything(mob/user)
 	if(!user)
 		return TRUE
@@ -9,10 +13,10 @@
 	if(HAS_TRAIT(src, TRAIT_CHASTITY_LOCKED))
 		to_chat(user, span_warning("I can't remove [src]'s chastity device while it's locked!"))
 		return TRUE
-	user.visible_message(span_warning("[user] starts removing [src]'s [chastity_device.name]."),span_warning("I start removing [src]'s [chastity_device.name]..."))
+	var/obj/item/chastity/device = chastity_device
+	user.visible_message(span_warning("[user] starts removing [src]'s [device.name]."),span_warning("I start removing [src]'s [device.name]..."))
 	if(do_after(user, 50, needhand = 1, target = src))
-		var/obj/item/chastity/device = chastity_device
-		if(!device)
+		if(!can_finish_chastity_removal(user, device))
 			return TRUE
 		device.remove_chastity(src)
 		if(iscarbon(user))
@@ -41,16 +45,15 @@
 				locked_device.attempt_forced_removal(src, user)
 
 	if(chastity_device && !chastity_device.locked)
+		var/obj/item/chastity/device = chastity_device
 		if(src == user)
 			src.visible_message(span_notice("[user] begins to take off [chastity_device]..."))
 		else
 			src.visible_message(span_notice("[user] begins to take off [src]'s [chastity_device]..."))
-		if(do_after(user, 30, needhand = 1, target = src))
-			var/obj/item/chastity/device = chastity_device
-			if(device)
-				device.remove_chastity(src)
-				if(!user.put_in_hands(device))
-					device.forceMove(get_turf(src))
+		if(do_after(user, 30, needhand = 1, target = src) && can_finish_chastity_removal(user, device))
+			device.remove_chastity(src)
+			if(!user.put_in_hands(device))
+				device.forceMove(get_turf(src))
 
 	return TRUE
 
@@ -119,11 +122,15 @@
 	/// A worn device retained by a form that cannot use it.
 	var/obj/item/chastity/suspended_chastity_device
 
-/mob/living/carbon/human/proc/transfer_chastity_to(mob/living/carbon/human/recipient)
+/mob/living/carbon/human/proc/transfer_chastity_to(mob/living/carbon/human/recipient, reverting = FALSE)
 	var/obj/item/chastity/device = chastity_device || suspended_chastity_device
 	if(QDELETED(device) || device.loc != src || QDELETED(recipient) || recipient == src)
 		return FALSE
 	if(recipient.chastity_device || recipient.suspended_chastity_device)
+		// Reversion deletes this form. Put its device down if the returning body is already bound.
+		if(reverting)
+			device.remove_chastity(src)
+			device.forceMove(get_turf(recipient))
 		return FALSE
 	device.remove_chastity(src, preserve_binding = TRUE)
 	if(!recipient.dna?.species?.sexes || !device.chastity_genital_check(recipient) || (device.chastity_cursed && istype(recipient.wear_neck, /obj/item/clothing/neck/roguetown/cursed_collar)) || !device.attach_chastity_feature(recipient))
