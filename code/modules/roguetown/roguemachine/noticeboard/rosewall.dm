@@ -11,9 +11,21 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 - Icon state rises with the number of pinned adverts: noticeboardbh0 -> noticeboardbh3.
 */
 
+#define ROSEWALL_COMPANY_RADIUS 10
+#define ROSEWALL_COMPANY_MINIMUM 3
+#define ROSEWALL_COMPANY_FLOOR_WEIGHT 5
 #define ROSEWALL_STATUS_AVAILABLE "Available"
 #define ROSEWALL_STATUS_HIRED "Hired"
 #define ROSEWALL_STATUS_DND "Do not Disturb"
+
+GLOBAL_LIST_EMPTY(rosewall_detection_round_overrides)
+GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
+
+/client
+	var/rosewall_next_company_query = 0
+	var/rosewall_company_reading_revision = -1
+	var/turf/rosewall_company_origin
+	var/list/rosewall_company_reading
 
 /obj/structure/roguemachine/rosewall
 	name = "The Rosewall"
@@ -225,6 +237,10 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	if(!Adjacent(H))
 		to_chat(H, span_warning("I need to be closer to the board."))
 		return
+	if(action == "find_company")
+		if(H.client)
+			ui.send_update(list("company" = get_company_reading(H)))
+		return FALSE
 	if(action in list("view_personal_ads", "set_temporary_ad", "set_renewing_ad"))
 		return handle_personal_ad(H, action)
 	switch(action)
@@ -452,6 +468,193 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 		responder.log_talk("offer response: [response_type]", LOG_SAY, tag="rosewall offer response (to [key_name(sender)])")
 		return
 
+/client/proc/rosewall_detection_is_enabled()
+	if(!prefs)
+		return FALSE
+	var/round_override = GLOB.rosewall_detection_round_overrides[ckey]
+	return isnull(round_override) ? prefs.rosewall_detection : round_override
+
+/client/proc/change_rosewall_detection()
+	if(!prefs)
+		return FALSE
+	var/was_enabled = rosewall_detection_is_enabled()
+	prefs.rosewall_detection = !prefs.rosewall_detection
+	// An explicit account opt-out also ends a temporary opt-in.
+	if(!prefs.rosewall_detection && GLOB.rosewall_detection_round_overrides[ckey])
+		GLOB.rosewall_detection_round_overrides -= ckey
+	var/is_enabled = rosewall_detection_is_enabled()
+	if(is_enabled != was_enabled)
+		if(is_enabled)
+			GLOB.rosewall_company_consent_revision++
+		else
+			clear_rosewall_company_readings()
+	prefs.save_preferences()
+	if(prefs.rosewall_detection && !is_enabled)
+		to_chat(src, "Rosewall detection is enabled in Content Toggles. Rosewall Privacy is still on for this round.")
+	else
+		to_chat(src, "Rosewall detection is now [prefs.rosewall_detection ? "enabled" : "disabled"].")
+	return TRUE
+
+/client/proc/toggle_rosewall_round_privacy()
+	if(!prefs || !ckey)
+		return FALSE
+	var/is_enabled = !rosewall_detection_is_enabled()
+	if(is_enabled == prefs.rosewall_detection)
+		GLOB.rosewall_detection_round_overrides -= ckey
+	else
+		GLOB.rosewall_detection_round_overrides[ckey] = is_enabled
+	if(is_enabled)
+		GLOB.rosewall_company_consent_revision++
+		to_chat(src, "Rosewall detection is now enabled for this round.")
+	else
+		clear_rosewall_company_readings()
+		to_chat(src, "Rosewall detection is now disabled for this round.")
+	return TRUE
+
+/proc/clear_rosewall_company_readings()
+	GLOB.rosewall_company_consent_revision++
+	var/list/update = list("company" = list("unavailable" = "Reopen this tab for a fresh reading."))
+	for(var/obj/structure/roguemachine/rosewall/board as anything in SSroguemachine.rosewalls)
+		for(var/datum/tgui/ui as anything in board.open_uis)
+			if(ui.user?.client?.rosewall_company_reading)
+				ui.send_update(update, force = TRUE)
+
+/obj/structure/roguemachine/rosewall/proc/get_company_reading(mob/living/viewer)
+	var/client/reader = viewer.client
+	var/turf/origin = get_turf(viewer)
+	if(world.time < reader.rosewall_next_company_query)
+		if(origin == reader.rosewall_company_origin && reader.rosewall_company_reading_revision == GLOB.rosewall_company_consent_revision && reader.rosewall_company_reading)
+			return reader.rosewall_company_reading
+		return list("unavailable" = "The Rosewall is still listening. Reopen this tab in a moment.")
+
+	reader.rosewall_next_company_query = world.time + 2 SECONDS
+	reader.rosewall_company_origin = origin
+	reader.rosewall_company_reading_revision = GLOB.rosewall_company_consent_revision
+	reader.rosewall_company_reading = find_company(viewer)
+	return reader.rosewall_company_reading
+
+/obj/structure/roguemachine/rosewall/proc/find_company(mob/living/viewer)
+	var/turf/origin = get_turf(viewer)
+	var/datum/loaded_map_region/main_map = SSmapping.main_map_region
+	if(!origin || !main_map?.contains(origin))
+		return list("unavailable" = "The Rosewall gives no bearing this far from the realm.")
+
+	var/list/players_at = list()
+	var/list/local_tiles = list()
+	var/turf/nearest_person
+	var/person_distance = INFINITY
+	var/eligible_count = 0
+	var/afk_timeout = CONFIG_GET(number/inactivity_period)
+	for(var/mob/living/player as anything in GLOB.player_list)
+		if(!isliving(player) || player.stat == DEAD || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING || !player.client?.rosewall_detection_is_enabled())
+			continue
+		var/turf/tile = get_turf(player)
+		if(!tile || !main_map.contains(tile) || player.client.is_afk(afk_timeout))
+			continue
+		players_at[tile]++
+		eligible_count++
+		// Normal speech and the default view reach seven tiles. Treat immediately
+		// adjacent floors as local too, since open floors can carry sight and sound.
+		if(abs(tile.z - origin.z) <= 1 && max(abs(tile.x - origin.x), abs(tile.y - origin.y)) <= DEFAULT_MESSAGE_RANGE)
+			local_tiles[tile] = TRUE
+		else if(player != viewer)
+			var/distance = company_distance(origin, tile)
+			if(distance < person_distance)
+				person_distance = distance
+				nearest_person = tile
+
+	var/list/results = list(
+		"nearest_person" = nearest_person ? describe_company_location(origin, nearest_person) : "No one found beyond local range.",
+		"nearest_gathering" = "No gathering found.",
+		"largest_gathering" = "No gathering found.",
+	)
+	if(!nearest_person || eligible_count < ROSEWALL_COMPANY_MINIMUM)
+		return results
+
+	// Everyone in one bucket is within the gathering radius of each other.
+	// Only occupied tiles in neighboring buckets need distance checks.
+	var/bucket_size = ROSEWALL_COMPANY_RADIUS + 1
+	var/list/buckets = list()
+	var/list/bucket_sizes = list()
+	var/list/local_buckets = list()
+	var/list/bucket_by_tile = list()
+	for(var/turf/tile as anything in players_at)
+		var/bucket_x = FLOOR((tile.x - 1) / bucket_size, 1)
+		var/bucket_y = FLOOR((tile.y - 1) / bucket_size, 1)
+		var/key = "[tile.z]:[bucket_x]:[bucket_y]"
+		bucket_by_tile[tile] = key
+		var/list/bucket = buckets[key]
+		if(!bucket)
+			buckets[key] = bucket = list()
+		bucket += tile
+		bucket_sizes[key] += players_at[tile]
+		if(local_tiles[tile])
+			local_buckets[key] = TRUE
+
+	var/turf/nearest_gathering
+	var/turf/largest_gathering
+	var/nearest_distance = INFINITY
+	var/largest_distance = INFINITY
+	var/largest_count = 0
+	var/list/neighbor_tiles_by_bucket = list()
+	for(var/key in buckets)
+		var/list/centers = buckets[key]
+		var/turf/first = centers[1]
+		var/bucket_x = FLOOR((first.x - 1) / bucket_size, 1)
+		var/bucket_y = FLOOR((first.y - 1) / bucket_size, 1)
+		var/list/neighbor_tiles
+		for(var/x_offset in -1 to 1)
+			for(var/y_offset in -1 to 1)
+				if(!x_offset && !y_offset)
+					continue
+				var/list/neighbor_bucket = buckets["[first.z]:[bucket_x + x_offset]:[bucket_y + y_offset]"]
+				if(neighbor_bucket)
+					if(!neighbor_tiles)
+						neighbor_tiles = list()
+					neighbor_tiles += neighbor_bucket
+		if(neighbor_tiles)
+			neighbor_tiles_by_bucket[key] = neighbor_tiles
+
+	for(var/turf/center as anything in players_at)
+		var/key = bucket_by_tile[center]
+		if(local_buckets[key])
+			continue
+		var/count = bucket_sizes[key]
+		var/list/neighbor_tiles = neighbor_tiles_by_bucket[key]
+		for(var/turf/tile as anything in neighbor_tiles)
+			if(get_dist(center, tile) <= ROSEWALL_COMPANY_RADIUS)
+				if(local_tiles[tile])
+					count = 0
+					break
+				count += players_at[tile]
+		if(count < ROSEWALL_COMPANY_MINIMUM)
+			continue
+		var/distance = company_distance(origin, center)
+		if(distance < nearest_distance)
+			nearest_distance = distance
+			nearest_gathering = center
+		if(count > largest_count || (count == largest_count && distance < largest_distance))
+			largest_count = count
+			largest_distance = distance
+			largest_gathering = center
+
+	if(nearest_gathering)
+		results["nearest_gathering"] = describe_company_location(origin, nearest_gathering)
+		results["largest_gathering"] = largest_gathering == nearest_gathering ? "Same as the nearest gathering." : describe_company_location(origin, largest_gathering)
+	return results
+
+/obj/structure/roguemachine/rosewall/proc/company_distance(turf/origin, turf/target)
+	return max(abs(target.x - origin.x), abs(target.y - origin.y)) + abs(target.z - origin.z) * ROSEWALL_COMPANY_FLOOR_WEIGHT
+
+/obj/structure/roguemachine/rosewall/proc/describe_company_location(turf/origin, turf/target)
+	if(origin.z != target.z)
+		return "[capitalize(describe_cross_level_tracking(origin, target, "pace"))]."
+	var/distance = get_dist(origin, target)
+	return "[distance] pace\s to the [dir2text(get_dir(origin, target))], on this level."
+
+#undef ROSEWALL_COMPANY_RADIUS
+#undef ROSEWALL_COMPANY_MINIMUM
+#undef ROSEWALL_COMPANY_FLOOR_WEIGHT
 #undef ROSEWALL_STATUS_AVAILABLE
 #undef ROSEWALL_STATUS_HIRED
 #undef ROSEWALL_STATUS_DND
