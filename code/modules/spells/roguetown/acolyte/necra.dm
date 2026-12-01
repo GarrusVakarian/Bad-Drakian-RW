@@ -386,7 +386,7 @@
 
 /obj/effect/proc_holder/spell/targeted/locate_dead
 	name = "Locate Corpse"
-	desc = "Call upon the Undermaiden to guide you to a corpse or a risen deadite."
+	desc = "Call upon the Undermaiden to guide you to a lost soul's corpse or find them after they rise as a deadite."
 	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
 	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	overlay_state = "locatecorpse"
@@ -499,7 +499,7 @@
 	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] [location_text] <b>[area_text]</b>."))
 
 /obj/effect/proc_holder/spell/targeted/locate_dead/proc/can_locate_body(mob/living/body)
-	if(QDELETED(body) || !body.mind || body.contract_spawned)
+	if(QDELETED(body) || !body.mind?.key || body.contract_spawned)
 		return FALSE
 	if(body.stat != DEAD && !HAS_TRAIT(body, TRAIT_DEADITE))
 		return FALSE
