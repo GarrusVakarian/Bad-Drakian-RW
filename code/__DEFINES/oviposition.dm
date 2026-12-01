@@ -12,7 +12,7 @@
 /// Nutrition spent forming a single egg.
 #define OVI_EGG_NUTRITION_COST 40
 /// Most implanted eggs a host can carry at once.
-#define OVI_HOST_MAX_EGGS 6
+#define OVI_HOST_MAX_EGGS 12
 /// Time an implanted egg takes to become ready to lay.
 #define OVI_INCUBATION_TIME (10 MINUTES)
 /// Nutrition drained per minute for each egg still incubating in a host.
