@@ -25,8 +25,6 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	/// Readable copies of mail to Kingsfield and other offices, keyed by id.
 	var/list/office_mail = list()
 	var/office_mail_count = 0
-	/// Sender ckey -> next time they can trigger an office mail popup.
-	var/list/office_popup_times = list()
 
 /datum/fax_panel/proc/refresh_ui_cache(force = FALSE)
 	if(force || world.time >= hermes_cache_expires)
@@ -134,20 +132,8 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 	if(office_mail.len > LETTER_ARCHIVE_MAX)
 		office_mail.Cut(1, 2)
 
-	message_admins("New [kind] delivered to [destination] from '[mail.mailer]', sent by [key_name_admin(sender)]. <a href='?src=[REF(src)];open_office_mail=[id]'>(OPEN)</a>")
+	message_admins("New [kind] delivered to [destination] from '[mail.mailer]', sent by [key_name_admin(sender)]. <a href='?src=[REF(src)];open_office_mail=[id]'>(OPEN)</a>", alert_sound = 'sound/misc/mail.ogg')
 	log_admin("[key_name(sender)] sent a [kind] to [destination] from '[mail.mailer]'.")
-
-	if(destination == "Kingsfield")
-		return
-
-	var/sender_ckey = sender.ckey || "unknown"
-	if(world.time < office_popup_times[sender_ckey])
-		return
-	office_popup_times[sender_ckey] = world.time + 1 MINUTES
-	var/message = "[capitalize(kind)] from [mail.mailer]<br>Sent by [sender.real_name] ([sender_ckey])"
-	for(var/client/C in GLOB.admins)
-		if(check_rights_for(C, R_ADMIN))
-			show_office_mail_popup(C.mob, id, message, destination)
 
 /datum/fax_panel/proc/office_mail_copy(obj/item/mail)
 	if(istype(mail, /obj/item/paper))
@@ -160,15 +146,6 @@ GLOBAL_LIST_EMPTY(player_letter_history)
 		if(contained != package.note)
 			item_names += html_encode(contained.name)
 	return "[note_text]<hr><b>Package contents:</b> [item_names.len ? jointext(item_names, ", ") : "nothing"]"
-
-/datum/fax_panel/proc/show_office_mail_popup(mob/admin, id, message, destination)
-	set waitfor = FALSE
-	if(!check_rights_for(admin?.client, R_ADMIN))
-		return
-	SEND_SOUND(admin, 'sound/misc/mail.ogg')
-	window_flash(admin.client)
-	if(askuser(admin, message, "Message received at [destination]", "Okay", "Open now", StealFocus = FALSE, Width = 400, Height = 200) == 2)
-		open_office_mail(admin, id)
 
 /// Open the saved copy and the Letter Panel without unsealing any physical mail.
 /datum/fax_panel/proc/open_office_mail(mob/user, id)

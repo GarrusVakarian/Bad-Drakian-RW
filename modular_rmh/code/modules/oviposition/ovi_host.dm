@@ -22,7 +22,7 @@
 	var/list/eggs = list()
 	/// Whether the host has been told their eggs are ready.
 	var/announced_ripe = FALSE
-	/// The applied movement tier, with one tier for every pair of eggs.
+	/// The applied movement tier, with one tier for every pair of eggs up to six.
 	var/slowdown_tier = 0
 
 /datum/component/implanted_eggs/Initialize()
@@ -49,7 +49,7 @@
 	update_slowdown()
 
 /datum/component/implanted_eggs/proc/update_slowdown()
-	var/tier = FLOOR(length(eggs) / 2, 1)
+	var/tier = min(3, FLOOR(length(eggs) / 2, 1))
 	if(tier == slowdown_tier)
 		return
 	slowdown_tier = tier

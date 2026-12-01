@@ -88,17 +88,15 @@
 /datum/species/werewolf/regenerate_icons(mob/living/carbon/human/H)
 	H.icon = 'icons/roguetown/mob/monster/werewolf.dmi'
 	H.base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB)
-	if(H.gender == MALE)
-		if(!H.sexcon)
-			H.icon_state = "wwolf_m"
-		else if(H.sexcon.manual_arousal == SEX_MANUAL_AROUSAL_FULL || (H.sexcon.manual_arousal == SEX_MANUAL_AROUSAL_DEFAULT && H.sexcon.arousal >= 20))
-			H.icon_state = "wwolf_m-e"
-		else if(H.sexcon.manual_arousal == SEX_MANUAL_AROUSAL_PARTIAL || (H.sexcon.manual_arousal == SEX_MANUAL_AROUSAL_DEFAULT && H.sexcon.arousal >= 10))
-			H.icon_state = "wwolf_m-p"
-		else
-			H.icon_state = "wwolf_m"
-	else
-		H.icon_state = "wwolf_f"
+	H.icon_state = H.gender == MALE ? "wwolf_m" : "wwolf_f"
+
+	H.remove_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
+	var/datum/sex_controller/sexcon = H.sexcon
+	if(sexcon && !sexcon.hide_pintle_visuals && H.getorganslot(ORGAN_SLOT_PENIS))
+		if(sexcon.manual_arousal == SEX_MANUAL_AROUSAL_PARTIAL || sexcon.manual_arousal == SEX_MANUAL_AROUSAL_FULL || (sexcon.manual_arousal == SEX_MANUAL_AROUSAL_DEFAULT && sexcon.arousal >= 10))
+			H.overlays_standing[BODY_FRONT_LAYER] = mutable_appearance(H.icon, "werewolf_dick", layer = -BODY_LAYER)
+			H.apply_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
+
 	H.update_damage_overlays()
 	return TRUE
 
@@ -108,6 +106,7 @@
 	RegisterSignal(C, COMSIG_MOVABLE_BARK, PROC_REF(cancel_default_bark))
 
 /datum/species/werewolf/on_species_loss(mob/living/carbon/C)
+	C.remove_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
 	. = ..()
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 	UnregisterSignal(C, COMSIG_MOVABLE_BARK)
