@@ -398,7 +398,5 @@
 	// A failed insertion can hand the item back to the user. Leave overflow on the floor.
 	if(user.get_held_index_of_item(item))
 		user.dropItemToGround(item)
-	if(item.inv_storage_delay)
-		return FALSE
-	// No compatible storage. Leave this item at its retrieval location.
+	// The item is still available, but this container may have filled up during the delay. Try the next one.
 	return null

@@ -1159,7 +1159,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 /proc/handle_special_items_retrieval(mob/user, atom/host_object)
 	// Attempts to retrieve an item from a player's stash, and applies any base colors, custom names, and descriptions.
-	if(!isliving(user) || !user.client || !length(user.mind?.special_items))
+	if(!isliving(user) || !user.client)
 		return
 	var/area/rogue/user_area = get_area(user)
 	if(user_area?.no_special_item_retrieval)
@@ -1175,6 +1175,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 				winset(stash_viewer, existing_ui.window.id, list("focus" = TRUE))
 			return
 		qdel(existing_picker)
+	if(!length(stash_mind?.special_items))
+		return
 	var/list/offered_items = stash_mind.special_items.Copy()
 	var/datum/tgui_list_input/stash/picker = new(user, "What will I take?", "Stash", offered_items, ui_state = GLOB.tgui_always_state, window_width = 440)
 	if(picker.invalid)

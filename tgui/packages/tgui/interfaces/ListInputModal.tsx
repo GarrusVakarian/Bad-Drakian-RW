@@ -277,7 +277,7 @@ export const ListInputModal = (props) => {
                 autoFocus
                 autoSelect
                 fluid
-                expensive
+                expensive={!stash_picker}
                 onKeyDown={(event) => {
                   if (
                     stash_picker &&
