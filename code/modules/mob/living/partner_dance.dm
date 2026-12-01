@@ -1,6 +1,7 @@
 // Adapted from Ochre Valley's Dancing! PR (#542).
 #define DANCE_TOTAL_TIME (2 SECONDS)
 #define DANCE_CLOSER_DISTANCE 8
+#define DANCE_RENDER_MASK "partner_dance_render_mask"
 
 /mob/living
 	var/datum/partner_dance/active_partner_dance
@@ -48,7 +49,6 @@
 	var/obj/item/grabbing/grip
 	var/swapping = FALSE
 	var/list/visuals
-	var/list/original_invisibility
 	var/end_timer
 	var/static/list/interrupt_signals = list(
 		COMSIG_MOVABLE_MOVED, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH, COMSIG_QDELETING,
@@ -88,7 +88,6 @@
 	offsets["partner_end"] = list(partner.pixel_x, partner.pixel_y)
 	var/alist/animation_data = partner_dance_animation(offsets, ccw, get_dir(leader, partner))
 	visuals = list()
-	original_invisibility = list()
 	animate_dancer(leader, lead_start, animation_data["src_passes"])
 	animate_dancer(partner, follow_start, animation_data["partner_passes"])
 
@@ -156,8 +155,14 @@
 	visual.layer = start_pass["layer"]
 	visual.pixel_x = start_pass["x"]
 	visual.pixel_y = start_pass["y"]
-	original_invisibility[dancer] = dancer.invisibility
-	dancer.invisibility = INVISIBILITY_ABSTRACT
+	// The real body can still be drawn by its own client when hidden by invisibility.
+	dancer.add_filter(DANCE_RENDER_MASK, INFINITY, color_matrix_filter(list(
+		0, 0, 0, 0,
+		0, 0, 0, 0,
+		0, 0, 0, 0,
+		0, 0, 0, 0,
+		0, 0, 0, 0,
+	)))
 
 	var/step_time = DANCE_TOTAL_TIME / (length(passes) - 1)
 	for(var/i in 2 to length(passes))
@@ -183,10 +188,8 @@
 	for(var/mob/living/carbon/dancer in list(leader, partner))
 		UnregisterSignal(dancer, interrupt_signals)
 		if(dancer.active_partner_dance == src)
+			dancer.remove_filter(DANCE_RENDER_MASK)
 			dancer.active_partner_dance = null
-		// A visibility effect applied during the turn takes precedence.
-		if((dancer in original_invisibility) && dancer.invisibility == INVISIBILITY_ABSTRACT)
-			dancer.invisibility = original_invisibility[dancer]
 	QDEL_LIST(visuals)
 	leader = null
 	partner = null
@@ -349,3 +352,4 @@
 
 #undef DANCE_TOTAL_TIME
 #undef DANCE_CLOSER_DISTANCE
+#undef DANCE_RENDER_MASK
