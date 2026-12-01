@@ -8,6 +8,11 @@ import {
   viewLocked,
   zoomLocked,
 } from '../interfaces/common/artViewSettings';
+import {
+  artworkLimitText,
+  fitsPixelCap,
+  opensOnlyInScrolling,
+} from '../interfaces/common/pictureSize';
 import type { GalleryEffects } from '../interfaces/ExamineGallery/effects';
 import {
   createGallerySession,
@@ -40,6 +45,13 @@ it('opens artwork without saved settings in Card with unlocked controls', () => 
   expect(tall.state.view).toBe('scroll');
   expect(viewLocked(tall.owner)).toBe(true);
   expect(zoomLocked(tall.owner)).toBe(false);
+});
+
+it('allows artwork beyond 10 MP with the pixel cap disabled', () => {
+  expect(fitsPixelCap(3000, 4000)).toBe(true);
+  expect(artworkLimitText(3000, 4000)).toBeNull();
+  expect(opensOnlyInScrolling(1000, 12000)).toBe(true);
+  expect(artworkLimitText(1000, 21000)).toContain('size is too large');
 });
 
 it('shows loading while a replacement Gallery image has no dimensions', () => {

@@ -259,12 +259,15 @@ export const UrlEditor = (props: {
     </Stack>
   );
   const guidelines = <ImageGuidelines scope={guidelineScope(editor.image)} />;
+  const pixelLimit = PICTURE_PIXELS_MAX
+    ? `${PICTURE_PIXELS_MAX / 1_000_000} MP, `
+    : '';
   const linkRequirements = (
     <Box color="label" mb={1}>
       Direct HTTPS links from {data.link_hosts}.{' '}
       {extensionList(editor.extensions)}
       {isArt &&
-        ` Artwork can be up to ${PICTURE_PIXELS_MAX / 1_000_000} MP, 1:${ARTWORK_RATIO_TALL_MAX} tall or ${PICTURE_RATIO_WIDE_MAX}:1 wide. Past 1:${PICTURE_RATIO_TALL_MAX} tall it opens in ${ART_VIEW_LABELS.scroll} only.`}
+        ` Artwork can be up to ${pixelLimit}1:${ARTWORK_RATIO_TALL_MAX} tall or ${PICTURE_RATIO_WIDE_MAX}:1 wide. Past 1:${PICTURE_RATIO_TALL_MAX} tall it opens in ${ART_VIEW_LABELS.scroll} only.`}
     </Box>
   );
   // Sits in the alternate's row, which would otherwise take the framing column on press or focus

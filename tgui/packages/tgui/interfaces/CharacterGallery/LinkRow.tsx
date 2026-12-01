@@ -112,7 +112,7 @@ type MoveControls = {
   onMove: (direction: -1 | 1) => void;
 };
 
-const SHAPE_WARNING = `This picture's shape is too extreme to show: 1:${PICTURE_RATIO_TALL_MAX} tall or ${PICTURE_RATIO_WIDE_MAX}:1 wide at most`;
+const SHAPE_WARNING = `This picture's size is too large to show: 1:${PICTURE_RATIO_TALL_MAX} tall or ${PICTURE_RATIO_WIDE_MAX}:1 wide at most`;
 
 type LinkRowProps = PropsWithChildren<
   LinkControlsProps & {

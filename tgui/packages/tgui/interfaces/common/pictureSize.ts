@@ -2,11 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 
 import { resolveAsset } from '../../assets';
 
-/** The most pixels a picture may have and still be drawn, as decoding a bigger one can take gigabytes. */
-export const PICTURE_PIXELS_MAX = 10_000_000;
+/** Maximum decoded pixels per image. Set to 0 to disable the cap. Example 10 MP: 10_000_000 */
+export const PICTURE_PIXELS_MAX = 0;
 
 export const fitsPixelCap = (width: number, height: number) =>
-  width * height <= PICTURE_PIXELS_MAX;
+  PICTURE_PIXELS_MAX === 0 || width * height <= PICTURE_PIXELS_MAX;
 
 const RATIO_SIDE_MAX = 99;
 
@@ -110,7 +110,7 @@ export const ARTWORK_RATIO_TALL_MAX = 20;
 export const PICTURE_RATIO_WIDE_MAX = 12;
 
 export const PICTURE_SHAPE_TEXT =
-  "This picture's shape is too extreme to show.";
+  "This picture's size is too large to show.";
 
 export const pictureShapeTooExtreme = (width: number, height: number) =>
   height > width * PICTURE_RATIO_TALL_MAX ||
