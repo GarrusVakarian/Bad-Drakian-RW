@@ -113,6 +113,7 @@
 		list("id" = "fullscreen", "label" = "Fullscreen", "enabled" = !!(owner.prefs.toggles & TOGGLE_FULLSCREEN), "desc" = "Use fullscreen mode for the game window."),
 		list("id" = "crt", "label" = "CRT Effect", "enabled" = !!owner.prefs.crt, "desc" = "Apply CRT-style blur/scanline look to the map."),
 		list("id" = "grain", "label" = "Grain Effect", "enabled" = !!owner.prefs.grain, "desc" = "Overlay a subtle film grain effect."),
+		list("id" = "standardize_own_sprite", "label" = "Standardize Own Sprite", "enabled" = !!owner.prefs.standardize_own_sprite, "desc" = "Shrink your oversized sprite on your screen so you can see and click more of what is behind you."),
 		list("id" = "tgui_multiline", "label" = "TGUI Multiline", "enabled" = !!owner.mob?.tgui_multiline, "desc" = "Use multiline TGUI input where supported."),
 	)
 	var/list/graphics_selects = list(
@@ -247,6 +248,14 @@
 				owner.crtmode()
 			if("grain")
 				owner.grainfilter()
+			if("standardize_own_sprite")
+				if(ui.user?.client != owner)
+					return FALSE
+				owner.prefs.standardize_own_sprite = !owner.prefs.standardize_own_sprite
+				owner.prefs.save_preferences()
+				if(ishuman(owner.mob))
+					var/mob/living/carbon/human/body = owner.mob
+					body.sync_standardized_sprite()
 			if("tgui_multiline")
 				owner.mob?.toggle_tgui_multiline()
 			if("screen_shake")

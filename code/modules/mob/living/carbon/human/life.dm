@@ -48,7 +48,9 @@
 		if(sleeping?.aghost_unattended)
 			qdel(sleeping)
 			set_resting(FALSE, TRUE)
-	return ..()
+	. = ..()
+	if(client?.prefs?.standardize_own_sprite)
+		sync_standardized_sprite()
 
 /mob/living/carbon/human/Life()
 	if (notransform)

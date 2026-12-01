@@ -278,6 +278,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["hide_tongue_noise_warnings"] >> hide_tongue_noise_warnings
 	S["crt"]				>> crt
 	S["grain"]				>> grain
+	S["standardize_own_sprite"] >> standardize_own_sprite
+	standardize_own_sprite = sanitize_integer(standardize_own_sprite, 0, 1, initial(standardize_own_sprite))
 	S["sexable"]			>> sexable
 	S["erp_visuals"]		>> erp_visuals
 	S["chastenable"]		>> chastenable
@@ -517,6 +519,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["hide_unavailable_emotes"], hide_unavailable_emotes)
 	WRITE_FILE(S["hide_tongue_noise_warnings"], hide_tongue_noise_warnings)
 	WRITE_FILE(S["crt"], crt)
+	WRITE_FILE(S["standardize_own_sprite"], standardize_own_sprite)
 	WRITE_FILE(S["sexable"], sexable)
 	WRITE_FILE(S["erp_visuals"], erp_visuals)
 	WRITE_FILE(S["chastenable"], chastenable)

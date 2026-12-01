@@ -286,6 +286,9 @@
 		holder.transform = holder.transform.Scale(change_multiplier, change_multiplier)
 		holder.transform = holder.transform.Translate(0, translate)
 		current_body_size = desired_size
+		if(ishuman(holder))
+			var/mob/living/carbon/human/body = holder
+			body.standardized_sprite?.queue_refresh()
 	update_body_center_offset()
 
 /proc/next_sprite_center_mode(mode)

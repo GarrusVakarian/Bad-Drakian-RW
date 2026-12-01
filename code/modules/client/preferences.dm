@@ -399,6 +399,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/crt = FALSE
 	var/grain = TRUE
+	var/standardize_own_sprite = FALSE
 	var/dnr_pref = FALSE
 
 	var/list/customizer_entries = list()
@@ -672,6 +673,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"facial_brands",
 		"free_use_default",
 		"grain",
+		"standardize_own_sprite",
 		"hear_barks",
 		"hide_unavailable_emotes",
 		"hypnosis_content",
