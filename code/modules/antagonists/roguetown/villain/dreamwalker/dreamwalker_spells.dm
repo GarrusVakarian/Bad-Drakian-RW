@@ -145,7 +145,8 @@
 	lose_mark()
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/lose_mark(excluded_identity)
-	if(!QDELETED(tracking_spell) && tracking_spell.revival_mark && !tracking_spell.mark_lost && !QDELETED(marked_target))
+	var/mob/living/carbon/human/revival_body = marked_target
+	if(!QDELETED(tracking_spell) && tracking_spell.revival_mark && !tracking_spell.mark_lost && istype(revival_body) && !QDELETED(revival_body) && !revival_body.buried)
 		LAZYSET(failed_corpse_marks, marked_target, TRUE)
 	queue_mark_reroll("My mark is grasped by Necra. The dream seeks another.", excluded_identity)
 
@@ -178,10 +179,7 @@
 			continue
 		if(ishuman(player))
 			if(player != user && player != marked_target && player.stat != DEAD && is_valid_target(player, excluded_identity = excluded_identity))
-				if(is_player_deadite(player))
-					revival_targets += player
-				else
-					living_targets += player
+				living_targets += player
 			continue
 		if(!player.client)
 			continue
@@ -199,6 +197,13 @@
 	for(var/mob/living/carbon/human/corpse in GLOB.dead_mob_list)
 		if(corpse != user && corpse != marked_target && is_valid_target(corpse, returnable_bodies, spirit_keys, excluded_identity))
 			revival_targets += corpse
+	// Logged-out characters are removed from player_list but their bodies can still be cured.
+	for(var/mob/living/carbon/human/deadite as anything in GLOB.human_list)
+		if(deadite == user || deadite == marked_target || !is_player_deadite(deadite))
+			continue
+		if(deadite.buried || failed_corpse_marks?[deadite] || !get_turf(deadite) || (excluded_identity && excluded_identity == mark_identity(deadite)))
+			continue
+		revival_targets += deadite
 	return length(revival_targets) ? revival_targets : living_targets
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/is_player_deadite(mob/living/carbon/human/target)
@@ -210,10 +215,8 @@
 	if(QDELETED(target) || !target.mind || (excluded_identity && excluded_identity == mark_identity(target)))
 		return FALSE
 	if(target.stat != DEAD)
-		if(target.is_risen_deadite())
-			return is_player_deadite(target) && !failed_corpse_marks?[target] && get_turf(target) && has_target_player(target)
-		return (target.mind.assigned_role in valid_target_roles) && has_target_player(target)
-	if(failed_corpse_marks?[target] || !get_turf(target) || target.mob_biotypes & MOB_UNDEAD || HAS_TRAIT(target, TRAIT_DNR) || HAS_TRAIT(target, TRAIT_NECRAS_VOW))
+		return (target.mind.assigned_role in valid_target_roles) && has_target_player(target) && !HAS_TRAIT(target, TRAIT_DEADITE) && !target.is_risen_deadite()
+	if(target.buried || failed_corpse_marks?[target] || !get_turf(target) || target.mob_biotypes & MOB_UNDEAD || HAS_TRAIT(target, TRAIT_DNR) || HAS_TRAIT(target, TRAIT_NECRAS_VOW))
 		return FALSE
 	if(!target.get_bodypart(BODY_ZONE_HEAD) || !target.getorganslot(ORGAN_SLOT_BRAIN) || !target.getorganslot(ORGAN_SLOT_HEART) || target.has_foreign_brain())
 		return FALSE
@@ -368,8 +371,8 @@
 /obj/effect/proc_holder/spell/invoked/track_mark/proc/is_risen_mark(mob/living/carbon/human/target)
 	return parent_spell && parent_spell.is_player_deadite(target)
 
-/obj/effect/proc_holder/spell/invoked/track_mark/proc/can_track_revival_target(mob/living/target)
-	if(QDELETED(target) || !revival_mind || target.mind != revival_mind)
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/can_track_revival_target(mob/living/carbon/human/target)
+	if(!istype(target) || QDELETED(target) || target.buried || !revival_mind || target.mind != revival_mind)
 		return FALSE
 	return target.stat == DEAD ? !(target.mob_biotypes & MOB_UNDEAD) : is_risen_mark(target)
 
