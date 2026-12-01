@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "Grand Dukes and Grand Duchesses can now be revived by default, including after a mid-round coronation."
