@@ -784,7 +784,8 @@
 		prefs.save_preferences()
 		if(ishuman(mob))
 			var/mob/living/carbon/human/H = mob
-			H.chastity_device?.sync_generated_key_metadata(H, mob)
+			var/obj/item/chastity/device = H.chastity_device || H.suspended_chastity_device
+			device?.sync_generated_key_metadata(H, mob)
 		to_chat(src, span_boldwarning("You have accepted the terms of PERMANENT BINDING. Only keys shall grant freedom."))
 		log_game("[key_name(src)] enabled permanent chastity binding.")
 		message_admins("[key_name_admin(src)] enabled permanent chastity binding.")
@@ -815,7 +816,8 @@
 		prefs.save_preferences()
 		if(ishuman(mob))
 			var/mob/living/carbon/human/H = mob
-			H.chastity_device?.sync_generated_key_metadata(H)
+			var/obj/item/chastity/device = H.chastity_device || H.suspended_chastity_device
+			device?.sync_generated_key_metadata(H)
 		to_chat(src, span_boldnotice("Eora hears your pathetic plea and takes pity upon you. The permanent binding is lifted."))
 		to_chat(src, span_notice("You have revoked the permanent binding. Mortal means may now test the lock once more."))
 		log_game("[key_name(src)] disabled permanent chastity binding via humiliation prayer.")

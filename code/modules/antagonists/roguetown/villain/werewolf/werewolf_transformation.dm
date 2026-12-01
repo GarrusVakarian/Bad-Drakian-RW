@@ -159,8 +159,11 @@
 /mob/living/carbon/human/proc/werewolf_transform()
 	if(!mind)
 		log_runtime("NO MIND ON [src.name] WHEN TRANSFORMING")
+		return
 	Paralyze(1, ignore_canstun = TRUE)
 	for(var/obj/item/W in src)
+		if(W == chastity_device || W == suspended_chastity_device)
+			continue
 		dropItemToGround(W)
 	regenerate_icons()
 	icon = null
@@ -240,6 +243,7 @@
 		new_vagina.fertility = original_vagina.fertility
 		new_vagina.Insert(W, special = TRUE, drop_if_replaced = FALSE)
 
+	transfer_chastity_to(W)
 	W.adjust_skillrank(/datum/skill/combat/wrestling, 5, TRUE)
 	W.adjust_skillrank(/datum/skill/combat/unarmed, 5, TRUE)
 	W.adjust_skillrank(/datum/skill/misc/climbing, 6, TRUE)
@@ -303,6 +307,8 @@
 		qdel(vice)
 	Paralyze(1, ignore_canstun = TRUE)
 	for(var/obj/item/item in src)
+		if(item == chastity_device || item == suspended_chastity_device)
+			continue
 		dropItemToGround(item)
 	icon = null
 	invisibility = INVISIBILITY_MAXIMUM
@@ -322,6 +328,7 @@
 		curse.ready_to_untransform = FALSE
 		curse.tf_stage = 0
 	mind?.transfer_to(original_body)
+	transfer_chastity_to(original_body)
 
 	if(istype(wolf) && wolf.stored_language)
 		original_body.remove_all_languages()

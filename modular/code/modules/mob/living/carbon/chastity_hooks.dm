@@ -99,7 +99,7 @@
 	if(!ishuman(mob))
 		return
 	var/mob/living/carbon/human/human_mob = mob
-	var/obj/item/chastity/device = human_mob.chastity_device
+	var/obj/item/chastity/device = human_mob.chastity_device || human_mob.suspended_chastity_device
 	if(!device || !(TRAIT_CHASTITY_SPIKED in GLOB.chastity_standard_traits[device.chastity_type + 1]))
 		return
 	device.remove_chastity(human_mob)
@@ -110,8 +110,35 @@
 	if(!ishuman(mob))
 		return
 	var/mob/living/carbon/human/human_mob = mob
-	var/obj/item/chastity/device = human_mob.chastity_device
+	var/obj/item/chastity/device = human_mob.chastity_device || human_mob.suspended_chastity_device
 	if(device)
 		device.remove_chastity(human_mob)
 		device.forceMove(get_turf(human_mob))
 		human_mob.visible_message(span_notice("the divine hand of Eora slipped [device] free from [human_mob]'s loins!"))
+/mob/living/carbon/human
+	/// A worn device retained by a form that cannot use it.
+	var/obj/item/chastity/suspended_chastity_device
+
+/mob/living/carbon/human/proc/transfer_chastity_to(mob/living/carbon/human/recipient)
+	var/obj/item/chastity/device = chastity_device || suspended_chastity_device
+	if(QDELETED(device) || device.loc != src || QDELETED(recipient) || recipient == src)
+		return FALSE
+	if(recipient.chastity_device || recipient.suspended_chastity_device)
+		return FALSE
+	device.remove_chastity(src, preserve_binding = TRUE)
+	if(!recipient.dna?.species?.sexes || !device.chastity_genital_check(recipient) || (device.chastity_cursed && istype(recipient.wear_neck, /obj/item/clothing/neck/roguetown/cursed_collar)) || !device.attach_chastity_feature(recipient))
+		device.forceMove(recipient)
+		device.chastity_victim = recipient
+		recipient.suspended_chastity_device = device
+		return TRUE
+	device.finalize_chastity_equip(recipient)
+	if(device.chastity_cursed)
+		var/datum/component/collar_master/controller = device.get_cursed_master_component()
+		controller?.add_pet(recipient)
+		device.apply_cursed_state(recipient)
+	else
+		device.apply_standard_chastity_traits(recipient)
+		device.set_chastity_locked_state(recipient, device.locked)
+		if(istype(recipient, /mob/living/carbon/human/species/werewolf))
+			recipient.regenerate_icons()
+	return TRUE
