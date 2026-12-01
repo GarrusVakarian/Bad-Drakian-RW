@@ -14,7 +14,8 @@
 /obj/effect/decal/cleanable/coom/Initialize(mapload, load_color)
 	. = ..()
 	if(load_color)
-		color = load_color
+		// Keep black spills readable against dark floors without lightening the liquid itself.
+		color = load_color == GLOB.testicle_load_colors["Black"] ? "#817b89" : load_color
 	pixel_x = rand(-8, 8)
 	pixel_y = rand(-8, 8)
 	if(prob(75))
