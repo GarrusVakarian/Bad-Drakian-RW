@@ -104,8 +104,16 @@
 	cone_suppressed = body.invisibility || body.mob_timers[MT_INVISIBILITY] > world.time
 	if(body.icon && !cone_suppressed)
 		var/list/frame = get_icon_dimensions(body.icon)
+		var/width = frame["width"]
+		var/height = frame["height"]
+		var/obj/item/bodypart/taur/taur = body.bodyparts_by_zone[BODY_ZONE_TAUR]
+		if(istype(taur) && taur.icon)
+			var/list/taur_frame = get_icon_dimensions(taur.icon)
+			// Measure the lower body's offset canvas, but keep the base sprite as the placement anchor.
+			width = max(width, taur.offset_x + taur_frame["width"]) - min(0, taur.offset_x)
+			height = max(height, taur_frame["height"])
 		var/matrix/pose = matrix(body.transform)
-		var/shrink = standardized_sprite_scale(pose, frame["width"], frame["height"], world.icon_size)
+		var/shrink = standardized_sprite_scale(pose, width, height, world.icon_size)
 		if(shrink < 0.999)
 			theImage.appearance = body.appearance
 			theImage.loc = body
