@@ -394,8 +394,6 @@
 	sound = 'sound/magic/whiteflame.ogg'
 	releasedrain = 30
 	chargedrain = 0.5
-	max_targets = 0
-	cast_without_targets = TRUE
 	miracle = TRUE
 	associated_skill = /datum/skill/magic/holy
 	req_items = list(/obj/item/clothing/neck/roguetown/psicross)
@@ -404,23 +402,28 @@
 	recharge_time = 15 SECONDS
 	devotion_cost = 35
 
+/obj/effect/proc_holder/spell/targeted/locate_dead/choose_targets(mob/user = usr)
+	perform(null, user = user)
+
 /obj/effect/proc_holder/spell/targeted/locate_dead/cast(list/targets, mob/living/user = usr)
 	. = ..()
 	var/list/bodies = list()
 	var/list/used_labels = list()
 	for(var/mob/living/body in GLOB.dead_mob_list)
 		add_locatable_body(body, bodies, used_labels)
-	for(var/mob/living/carbon/body in GLOB.alive_mob_list)
-		add_locatable_body(body, bodies, used_labels)
+	for(var/mob/living/carbon/human/body as anything in GLOB.human_list)
+		if(body.stat != DEAD && HAS_TRAIT(body, TRAIT_DEADITE))
+			add_locatable_body(body, bodies, used_labels)
 
 	if(!length(bodies))
 		to_chat(user, span_warning("The Undermaiden's grasp lets slip."))
-		revert_cast()
-		return .
+		revert_cast(user)
+		return FALSE
 
+	var/client/casting_client = user.client
 	var/selected = tgui_input_list(user, "Which body shall I seek?", "Available Bodies", bodies)
-	if(QDELETED(src) || QDELETED(user))
-		return .
+	if(QDELETED(src) || QDELETED(user) || user.stat == DEAD || (casting_client && user.client != casting_client))
+		return FALSE
 	var/mob/living/chosen_body = bodies[selected]
 
 	if(!can_locate_body(chosen_body))
