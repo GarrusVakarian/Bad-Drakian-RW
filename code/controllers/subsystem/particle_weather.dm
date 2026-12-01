@@ -77,7 +77,9 @@ SUBSYSTEM_DEF(ParticleWeather)
 	if(force)
 		runningWeather.start(color)
 	else
-		var/randTime = rand(0, 6000) + initial(runningWeather.weather_duration_upper)
+		var/forecast_delay = initial(runningWeather.forecast_base_delay)
+		var/base_delay = isnull(forecast_delay) ? initial(runningWeather.weather_duration_upper) : forecast_delay
+		var/randTime = rand(0, 6000) + base_delay
 
 		queued_weather = runningWeather
 		queued_weather_start_time = world.time + randTime

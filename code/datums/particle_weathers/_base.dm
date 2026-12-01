@@ -79,6 +79,8 @@
 	var/weather_duration_lower = 1 MINUTES
 	/// See above - this is the highest possible duration
 	var/weather_duration_upper = 3 MINUTES
+	/// Base delay before forecast weather starts. Defaults to the maximum weather duration.
+	var/forecast_base_delay
 
 	// Keep this between 1 and 100
 	// Gentle rain shouldn't use the max rain wind speed, nor should a storm be a gentle breeze

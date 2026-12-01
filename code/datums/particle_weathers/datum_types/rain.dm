@@ -24,6 +24,9 @@
 	weather_sounds = list(/datum/looping_sound/rain)
 	indoor_weather_sounds = list(/datum/looping_sound/indoor_rain)
 
+	weather_duration_lower = 3 MINUTES
+	weather_duration_upper = 5 MINUTES
+	forecast_base_delay = 3 MINUTES
 	minSeverity = 1
 	maxSeverity = 15
 	maxSeverityChange = 2
@@ -55,6 +58,7 @@
 	weather_sounds = list(/datum/looping_sound/storm)
 	indoor_weather_sounds = list(/datum/looping_sound/indoor_rain)
 
+	weather_duration_lower = 2 MINUTES
 	minSeverity = 4
 	maxSeverity = 100
 	maxSeverityChange = 50
