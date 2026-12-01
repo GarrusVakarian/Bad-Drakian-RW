@@ -67,8 +67,7 @@
 	user.mind.AddSpell(tracking_spell)
 
 	if(tracking_spell.revival_mark)
-		RegisterSignal(target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH, SIGNAL_REMOVETRAIT(TRAIT_DEADITE)), PROC_REF(on_revival_mark_changed))
-		RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_revival_mark_deleted))
+		watch_revival_mark(target)
 	else
 		var/datum/component/dreamwalker_mark/mark_component = user.GetComponent(/datum/component/dreamwalker_mark)
 		if(!mark_component)
@@ -86,6 +85,36 @@
 	RegisterSignal(target, COMSIG_MIND_TRANSFER, PROC_REF(on_living_mark_transferred))
 	RegisterSignal(target, COMSIG_LIVING_DEATH, PROC_REF(on_living_mark_died))
 	RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_living_mark_deleted))
+	RegisterSignal(target, COMSIG_HUMAN_BECAME_DEADITE, PROC_REF(on_living_mark_became_deadite))
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/unwatch_living_mark(mob/living/target)
+	UnregisterSignal(target, list(COMSIG_MIND_TRANSFER, COMSIG_LIVING_DEATH, COMSIG_QDELETING, COMSIG_HUMAN_BECAME_DEADITE))
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/watch_revival_mark(mob/living/target)
+	RegisterSignal(target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH, SIGNAL_REMOVETRAIT(TRAIT_DEADITE)), PROC_REF(on_revival_mark_changed))
+	RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_revival_mark_deleted))
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_became_deadite(mob/living/target)
+	SIGNAL_HANDLER
+	promote_deadite_mark(target)
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/promote_deadite_mark(mob/living/target)
+	if(QDELETED(target) || target != marked_target || QDELETED(tracking_spell) || tracking_spell.mark_lost || tracking_spell.revival_mark)
+		return FALSE
+	if(target.mind != living_mark_mind || !is_player_deadite(target))
+		return FALSE
+	unwatch_living_mark(target)
+	tracking_spell.revival_mark = TRUE
+	tracking_spell.revival_mind = living_mark_mind
+	tracking_spell.body_revision++
+	watch_revival_mark(target)
+	if(!QDELETED(living_mark_component))
+		living_mark_component.set_marked_target(null)
+	living_mark_component = null
+	living_mark_mind = null
+	living_mark_identity = null
+	to_chat(action?.owner, span_notice("My mark has risen as a deadite. I can still draw out the rot."))
+	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_transferred(mob/living/previous_body, mob/new_body)
 	SIGNAL_HANDLER
@@ -99,11 +128,13 @@
 		lose_mark(living_mark_identity)
 		return
 
-	UnregisterSignal(previous_body, list(COMSIG_MIND_TRANSFER, COMSIG_LIVING_DEATH, COMSIG_QDELETING))
+	unwatch_living_mark(previous_body)
 	marked_target = new_target
 	tracking_spell.marked_target = new_target
 	tracking_spell.body_revision++
 	watch_living_mark(new_target)
+	if(promote_deadite_mark(new_target))
+		return
 	if(!QDELETED(living_mark_component) && living_mark_component.marked_target == previous_body)
 		living_mark_component.move_mark_to(new_target)
 
@@ -227,7 +258,7 @@
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/remove_mark(datum/mind/caster)
 	if(marked_target)
-		UnregisterSignal(marked_target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH, COMSIG_MIND_TRANSFER, COMSIG_QDELETING, SIGNAL_REMOVETRAIT(TRAIT_DEADITE)))
+		UnregisterSignal(marked_target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH, COMSIG_MIND_TRANSFER, COMSIG_QDELETING, COMSIG_HUMAN_BECAME_DEADITE, SIGNAL_REMOVETRAIT(TRAIT_DEADITE)))
 		marked_target = null
 	if(!QDELETED(living_mark_component))
 		living_mark_component.set_marked_target(null)
@@ -380,7 +411,7 @@
 	if(mark_lost || performing_revival || QDELETED(user) || user.mind != casting_mind || QDELETED(target) || marked_target != target || body_revision != started_revision || !user.Adjacent(target))
 		return FALSE
 	if(!revival_mark)
-		return TRUE
+		return !HAS_TRAIT(target, TRAIT_DEADITE)
 	if(!can_track_revival_target(target))
 		return FALSE
 	return curing_deadite ? (target.stat != DEAD && (target.surrendering || !(target.mobility_flags & MOBILITY_STAND))) : target.stat == DEAD

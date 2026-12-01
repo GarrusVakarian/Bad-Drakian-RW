@@ -491,7 +491,7 @@
 /datum/component/dreamwalker_mark/proc/on_attack(mob/parent, mob/living/target, mob/user, obj/item/I)
 	SIGNAL_HANDLER
 
-	if(!marked_target || target != marked_target)
+	if(!marked_target || target != marked_target || HAS_TRAIT(target, TRAIT_DEADITE))
 		return
 
 	if(!(I.item_flags & DREAM_ITEM))
@@ -543,7 +543,7 @@
 	return TRUE
 
 /datum/component/dreamwalker_mark/proc/can_continue_summon(mob/living/target, started_revision)
-	return !QDELETED(target) && target == marked_target && target.stat != DEAD && body_revision == started_revision && !QDELETED(mark_effect) && mark_effect.duration > world.time
+	return !QDELETED(target) && target == marked_target && target.stat != DEAD && !HAS_TRAIT(target, TRAIT_DEADITE) && body_revision == started_revision && !QDELETED(mark_effect) && mark_effect.duration > world.time
 
 // Status effect for marked targets
 /datum/status_effect/dream_mark
