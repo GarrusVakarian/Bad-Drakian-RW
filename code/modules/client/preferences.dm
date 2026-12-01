@@ -856,14 +856,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	save_preferences()
 
 /datum/preferences/proc/show_vice_onboarding(mob/dead/new_player/user)
-	if(vice_onboarding != "pending" || !istype(user) || !parent || user.client != parent || parent.mob != user)
+	if(vice_onboarding != "pending" || !istype(user) || !parent || user.client != parent || parent.mob != user || parent.prefs != src)
 		return
 	vice_onboarding = "shown"
 	save_preferences()
 	to_chat(user, span_notice("Your character hasn't chosen a vice yet. Pick one to decide what flaw they'll bring into the round. <a href='?_src_=prefs;preference=vices_menu;task=input;focus_vice=1'><b>Choose a vice</b></a> · <a href='?_src_=prefs;preference=dismiss_vice_onboarding'>Dismiss</a>"))
 
 /datum/preferences/proc/finish_vice_onboarding(mob/user)
-	if(!vice_onboarding || !parent || user?.client != parent || parent.mob != user)
+	if(!vice_onboarding || !parent || user?.client != parent || parent.mob != user || parent.prefs != src)
 		return
 	vice_onboarding = null
 	save_preferences()
