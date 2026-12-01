@@ -116,7 +116,8 @@
 	var/pelt_type = "firepelt" // default
 	if(H.client?.prefs?.gnoll_prefs)
 		pelt_type = H.client.prefs.gnoll_prefs.pelt_type || "firepelt"
-	C.icon_state = pelt_type
+	custom_base_icon = pelt_type
+	C.icon_state = get_custom_posture_icon(C.lying)
 	C.base_pixel_x = -8
 	C.base_pixel_y = -4
 	H.set_mob_offsets("protected_gnoll_offset", _x = -8, _y = -4)

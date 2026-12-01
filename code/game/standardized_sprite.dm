@@ -2,8 +2,23 @@
 /mob/living/carbon/human
 	var/tmp/datum/atom_hud/alternate_appearance/basic/standardized_sprite/standardized_sprite
 
+/client/proc/standardizes_own_sprite()
+	var/round_override = player_details?.standardize_own_sprite_override
+	return isnull(round_override) ? !!prefs?.standardize_own_sprite : round_override
+
+/mob/living/carbon/human/verb/toggle_round_sprite_standardization()
+	set name = "Toggle Own Sprite Size"
+	set category = "IC"
+	set desc = "Toggle sprite standardization for this round."
+	if(!client?.player_details)
+		return
+	var/enabled = !client.standardizes_own_sprite()
+	client.player_details.standardize_own_sprite_override = enabled
+	sync_standardized_sprite()
+	to_chat(src, span_notice(enabled ? "My sprite is standardized for this round." : "My sprite uses its normal size for this round."))
+
 /mob/living/carbon/human/proc/sync_standardized_sprite()
-	if(!client?.prefs?.standardize_own_sprite)
+	if(!client?.standardizes_own_sprite())
 		QDEL_NULL(standardized_sprite)
 		return
 	if(!standardized_sprite)
@@ -68,10 +83,10 @@
 /datum/atom_hud/alternate_appearance/basic/standardized_sprite/proc/refresh()
 	refresh_pending = FALSE
 	var/mob/living/carbon/human/body = target
-	if(QDELETED(body) || !body.client?.prefs?.standardize_own_sprite)
+	if(QDELETED(body) || !body.client?.standardizes_own_sprite())
 		return
 
-	if(body.icon && !body.invisibility && !body.sneak_faded && world.time >= body.mob_timers[MT_INVISIBILITY])
+	if(body.icon && !body.invisibility && world.time >= body.mob_timers[MT_INVISIBILITY])
 		var/list/frame = get_icon_dimensions(body.icon)
 		var/matrix/pose = matrix(body.transform)
 		var/shrink = standardized_sprite_scale(pose, frame["width"], frame["height"], world.icon_size)

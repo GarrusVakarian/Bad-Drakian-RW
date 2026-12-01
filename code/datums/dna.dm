@@ -195,7 +195,14 @@
 	if(pref_load)
 		skin_tone = pref_load.skin_tone
 		mutant_skin = pref_load.mutant_skin
+	var/used_down_sprite = !!dna?.species?.custom_rotation_icon
 	..()
+	if(lying && lying_prev && rotate_on_lying && used_down_sprite != !!dna?.species?.custom_rotation_icon)
+		// A form using a down sprite must lose the old matrix rotation, or vice versa.
+		dna.update_body_center_offset(TRUE)
+		transform = matrix(transform).Turn(used_down_sprite ? lying_prev : -lying_prev)
+		dna.update_body_center_offset()
+		standardized_sprite?.queue_refresh()
 	if(icon_update)
 		update_body()
 		update_hair()

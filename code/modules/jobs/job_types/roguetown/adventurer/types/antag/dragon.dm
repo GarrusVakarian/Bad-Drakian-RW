@@ -84,8 +84,9 @@
 	REMOVE_TRAIT(src, TRAIT_LAMIAN_TAIL, TRAIT_VIRTUE)
 	REMOVE_TRAIT(src, TRAIT_LAMIAN_TAIL, TRAIT_GENERIC)
 
-	dna?.species?.custom_base_icon = "dragon"
-	icon_state = "dragon"
+	var/datum/species/dragon/dragon_species = dna?.species
+	if(istype(dragon_species))
+		icon_state = dragon_species.get_custom_posture_icon(lying)
 	hairstyle = "Bald"
 	facial_hairstyle = "Shaved"
 	update_body()

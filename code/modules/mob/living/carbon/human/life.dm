@@ -49,7 +49,7 @@
 			qdel(sleeping)
 			set_resting(FALSE, TRUE)
 	. = ..()
-	if(client?.prefs?.standardize_own_sprite)
+	if(client?.standardizes_own_sprite())
 		sync_standardized_sprite()
 
 /mob/living/carbon/human/Life()
