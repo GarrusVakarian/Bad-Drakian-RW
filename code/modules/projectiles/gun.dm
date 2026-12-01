@@ -87,7 +87,7 @@
 		return
 	if(!user?.used_intent.tranged) //melee attack
 		return
-	if(target == user && user.cmode)
+	if(target == user && user.blocks_combat_self_hits())
 		return
 	if(flag) //It's adjacent, is the user, or is on the user's person
 		if(target in user.contents) //can't shoot stuff inside us.
