@@ -860,7 +860,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		return
 	vice_onboarding = "shown"
 	save_preferences()
-	to_chat(user, span_notice("Your character hasn't chosen a vice yet. Pick one to decide what flaw they'll bring into the round. <a href='?_src_=prefs;preference=vices_menu;task=input;focus_vice=1'><b>Choose a vice</b></a> · <a href='?_src_=prefs;preference=dismiss_vice_onboarding'>Dismiss</a>"))
+	to_chat(user, span_notice("Your character hasn't chosen a vice yet. Pick one under Vice Selection in Traits &amp; Virtues. <a href='?_src_=prefs;preference=vices_menu;task=input'><b>Choose a vice</b></a> · <a href='?_src_=prefs;preference=dismiss_vice_onboarding'>Dismiss</a>"))
 
 /datum/preferences/proc/finish_vice_onboarding(mob/user)
 	if(!vice_onboarding || !parent || user?.client != parent || parent.mob != user || parent.prefs != src)
@@ -1192,7 +1192,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				virtuetwo = GLOB.virtues[/datum/virtue/none]
 			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>Configure All</a>"
 			if(vice_onboarding)
-				dat += " <a href='?_src_=prefs;preference=vices_menu;task=input;focus_vice=1' style='color:#f1d669;font-weight:bold;'><small style='margin-left:6px;border:1px solid currentColor;padding:0 3px;'>PICK A VICE</small></a>"
+				dat += " <a href='?_src_=prefs;preference=vices_menu;task=input' style='color:#f1d669;font-weight:bold;'><small style='margin-left:6px;border:1px solid currentColor;padding:0 3px;'>PICK A VICE</small></a>"
 			dat += "<BR>"
 			var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
 			dat += "<b>Faith:</b> <a href='?_src_=prefs;preference=faith;task=input'>[selected_faith?.name || "FUCK!"]</a><BR>"
@@ -3020,7 +3020,7 @@ function setJobPrefRedirect(link) {
 							to_chat(user, "<span class='info'>[charflaw.desc]</span>")
 
 				if("vices_menu")
-					open_vices_menu(user, focus_vice = href_list["focus_vice"] == "1")
+					open_vices_menu(user)
 					return
 
 				if("race_bonus_select")
