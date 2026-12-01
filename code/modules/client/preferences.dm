@@ -326,7 +326,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	/// pointambience_independent is off. 100 plays each at its own value
 	var/overallvol = 100
 
-	var/anonymize = TRUE
+	var/anonymize = FALSE
 	var/masked_examine = FALSE
 	var/top_examine = FALSE
 	var/show_mouseover_role = FALSE
