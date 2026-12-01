@@ -41,9 +41,17 @@
 
 /obj/item/ccg_deck/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Use the deck in hand to look through it, take a card out, or change its faction or leader.")
-	. += span_info("Hit the deck with a loose card to slot it in. Right-click the deck in hand to take a card out.")
-	. += span_info("To play, set your deck down on a table, then have another player hit it with their own deck.")
+	var/datum/ccg_match/active_match = get_active_match()
+	if(active_match)
+		. += span_info(active_match.result_text ? "<b>Status:</b> Match finished." : "<b>Status:</b> Match in progress.")
+	else if(inviter_ckey && is_on_table())
+		. += span_info("<b>Status:</b> Offering a match.")
+	else
+		. += span_info("<b>Status:</b> No match set up.")
+	. += span_info("<b>Build your deck:</b> Use the deck in hand to view its cards or change its faction or leader. Right-click a held deck to take out a card. Right-click a deck you aren't holding to list its cards.")
+	. += span_info("Use a loose Arlette card on the deck to add it. A deck holds up to [CCG_DECK_SIZE] cards from its faction or the neutral pool. Changing faction drops incompatible cards.")
+	. += span_info("<b>Start a match:</b> Both decks need at least [CCG_MIN_DECK_SIZE] cards. Place your deck on a table and stay beside it. Have another player click your deck while holding theirs.")
+	. += span_info("<b>During a match:</b> Click either deck to reopen the match or watch. When the match ends, either player can select <b>Collect decks</b>.")
 
 /obj/item/ccg_deck/proc/set_cards(list/new_cards)
 	card_ids = list()

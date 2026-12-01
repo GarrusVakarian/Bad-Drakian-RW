@@ -713,6 +713,13 @@
 /obj/item/toy/cards/deck/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Use the deck in your hand to shuffle the cards. Draw a card by clicking on it with an empty hand.")
+	if(istype(src, /obj/item/toy/cards/deck/tarot))
+		return
+	. += span_info(card_table_mode ? "<b>Status:</b> Card table set up." : "<b>Status:</b> Deck packed.")
+	. += span_info("Right-click a packed deck to set up a Blackjack or Poker table. If you're holding it, the deck goes down at your feet.")
+	. += span_info("Click a set-up deck with an empty hand to open the table. Choose <b>Sit</b> to play or <b>Watch</b> to spectate.")
+	. += span_info("The first player seated chooses the game, variant, and whether the dealer rotates, then presses <b>Start</b>. See the table's <b>Rules</b> panel for how to play.")
+	. += span_info("After a round, a seated player can choose <b>Reset</b> to return to the lobby. Once all players and spectators have left, right-click to pack up.")
 
 /obj/item/reagent_containers/glass/bottle/claybottle/get_mechanics_examine(mob/user)
 	. = ..()
