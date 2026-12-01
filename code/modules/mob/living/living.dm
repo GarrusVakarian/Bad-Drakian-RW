@@ -2095,7 +2095,7 @@
 	if(taken)
 		to_chat(src, span_notice("I take [taken] thing\s from [target]."))
 	if(!QDELETED(target) && Adjacent(target))
-		target.show_inv(src)
+		target.show_inv(src, TRUE)
 	else
 		src << browse(null,"window=mob[REF(target)]")
 
@@ -2106,7 +2106,7 @@
 		var/obj/item/natural/cloth/gag = what
 		gag.remove_mouth_gag(who, src)
 		if(!QDELETED(who) && Adjacent(who))
-			who.show_inv(src)
+			who.show_inv(src, TRUE)
 		return
 	if(!what.canStrip(who))
 		to_chat(src, span_warning("I can't remove \the [what.name], it appears to be stuck!"))
@@ -2168,7 +2168,7 @@
 					log_combat(src, who, "stripped [what] off")
 
 	if(Adjacent(who)) //update inventory window
-		who.show_inv(src)
+		who.show_inv(src, TRUE)
 	else
 		src << browse(null,"window=mob[REF(who)]")
 
@@ -2178,7 +2178,7 @@
 	if(!try_equip_item_on(get_active_held_item(), who, where))
 		return
 	if(!QDELETED(who) && Adjacent(who))
-		who.show_inv(src)
+		who.show_inv(src, TRUE)
 	else if(!QDELETED(who))
 		src << browse(null,"window=mob[REF(who)]")
 

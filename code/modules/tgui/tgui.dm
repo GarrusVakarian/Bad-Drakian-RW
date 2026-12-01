@@ -243,6 +243,12 @@
 		custom_data,
 		with_data = should_update_data))
 
+/// Send current window settings while keeping the interface data in place.
+/datum/tgui/proc/send_config_update()
+	if(!user?.client || closing || QDELETED(window) || QDELETED(src_object))
+		return
+	window.send_message("update", get_payload())
+
 /**
  * private
  *
@@ -320,7 +326,7 @@
 		close()
 		return
 	if(needs_update)
-		window.send_message("update", get_payload())
+		send_config_update()
 
 /**
  * private
