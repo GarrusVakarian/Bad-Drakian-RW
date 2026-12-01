@@ -419,9 +419,11 @@
 		return .
 
 	var/selected = tgui_input_list(user, "Which body shall I seek?", "Available Bodies", bodies)
+	if(QDELETED(src) || QDELETED(user))
+		return .
 	var/mob/living/chosen_body = bodies[selected]
 
-	if(!selected || QDELETED(src) || QDELETED(user) || !can_locate_body(chosen_body))
+	if(!can_locate_body(chosen_body))
 		to_chat(user, span_warning("The Undermaiden's grasp lets slip."))
 		return .
 
@@ -474,6 +476,8 @@
 		distance_text = "You feel the [body_label] is not far now."
 	else if(dist > 0)
 		distance_text = "The [body_label] is very near."
+	else if(vertical_text)
+		distance_text = "It is directly [turf_corpse.z > turf_user.z ? "above" : "below"] you."
 	else
 		distance_text = "It is here."
 
@@ -497,14 +501,13 @@
 /obj/effect/proc_holder/spell/targeted/locate_dead/proc/can_locate_body(mob/living/body)
 	if(QDELETED(body) || !body.mind || body.contract_spawned)
 		return FALSE
+	if(body.stat != DEAD && !HAS_TRAIT(body, TRAIT_DEADITE))
+		return FALSE
 	if(ishuman(body))
 		var/mob/living/carbon/human/human_body = body
 		if(human_body.buried)
 			return FALSE
-	if(body.stat == DEAD)
-		return TRUE
-	var/mob/living/carbon/risen_body = body
-	return istype(risen_body) && risen_body.is_risen_deadite()
+	return TRUE
 
 /obj/effect/proc_holder/spell/targeted/locate_dead/proc/add_locatable_body(mob/living/body, list/bodies, list/used_labels)
 	if(!can_locate_body(body))
