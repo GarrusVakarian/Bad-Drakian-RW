@@ -1960,38 +1960,68 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.open(FALSE)
 
 /datum/preferences/proc/SetAntag(mob/user)
-	var/list/dat = list()
-
-	dat += "<style>label { display: inline-block; width: 200px; }</style><body>"
-
-	dat += "<center><a href='?_src_=prefs;preference=antag;task=close'>Done</a></center><br>"
-
-
-	if(is_banned_from(user.ckey, ROLE_SYNDICATE))
+	var/list/dat = list(
+		"<p>Enable the roles you are willing to play. Depending on the event, you may be picked at round start or in a mid-round lottery.</p>",
+		"<p>Click a role name to see what it plays like and which subroles it offers.</p>",
+		"<center><a href='?_src_=prefs;preference=antag;task=close'>Done</a></center>",
+	)
+	var/antag_banned = is_banned_from(user.ckey, ROLE_SYNDICATE)
+	if(antag_banned)
 		dat += "<font color=red><b>I am banned from antagonist roles.</b></font><br>"
-		src.be_special = list()
+		be_special = list()
 
-
-	for (var/i in GLOB.special_roles_rogue)
-		if(is_banned_from(user.ckey, i))
-			dat += "<b>[capitalize(i)]:</b> <a href='?_src_=prefs;bancheck=[i]'>BANNED</a><br>"
+	dat += "<table style='width:100%'>"
+	for(var/role in GLOB.special_roles_rogue)
+		var/role_href = url_encode(role)
+		dat += "<tr><td style='vertical-align:top'><details><summary style='cursor:pointer'><b>[html_encode(capitalize(role))]</b></summary>[villain_selection_details(role)]</details></td>"
+		dat += "<td style='width:1%; white-space:nowrap; text-align:right; vertical-align:top'>"
+		if(antag_banned || is_banned_from(user.ckey, role))
+			var/ban_role = antag_banned ? url_encode(ROLE_SYNDICATE) : role_href
+			dat += "<a href='?_src_=prefs;bancheck=[ban_role]'>BANNED</a>"
 		else
-			var/days_remaining = null
-			if(ispath(GLOB.special_roles_rogue[i]) && CONFIG_GET(flag/use_age_restriction_for_jobs)) //If it's a game mode antag, check if the player meets the minimum age
+			var/days_remaining
+			if(ispath(GLOB.special_roles_rogue[role]) && CONFIG_GET(flag/use_age_restriction_for_jobs))
 				days_remaining = get_remaining_days(user.client)
-
 			if(days_remaining)
-				dat += "<b>[capitalize(i)]:</b> <font color=red> \[IN [days_remaining] DAYS]</font><br>"
+				dat += "<font color=red>\[IN [days_remaining] DAYS]</font>"
 			else
-				dat += "<b>[capitalize(i)]:</b> <a href='?_src_=prefs;preference=antag;task=be_special;be_special_type=[i]'>[(i in be_special) ? "Enabled" : "Disabled"]</a><br>"
+				dat += "<a href='?_src_=prefs;preference=antag;task=be_special;be_special_type=[role_href]'>[(role in be_special) ? "Enabled" : "Disabled"]</a>"
+		dat += "</td></tr>"
+	dat += "</table>"
 
-
-	dat += "</body>"
-
-	var/datum/browser/noclose/popup = new(user, "antag_setup", "<div align='center'>Special Role</div>", 250, 300) //no reason not to reuse the occupation window, as it's cleaner that way
+	var/datum/browser/noclose/popup = new(user, "antag_setup", "<div align='center'>Villain Selection</div>", 450, 510)
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
+
+/datum/preferences/proc/villain_selection_details(role)
+	var/static/list/descriptions = list(
+		ROLE_PREBEL = "Organize a rebellion against the ruling family. A Head Rebel recruits allies and leads the uprising.",
+		ROLE_ASPIRANT = "Plot to take the throne as an Aspirant. Supporters back a claimant and Loyalists defend the ruler.",
+		ROLE_WEREWOLF = "Carry Dendor's curse and transform into a Verevolf. A voluntary bite can pass on a lesser form of the curse.",
+		ROLE_NBEAST = "Play a Methuselah, an ancient vampire with greater power who can demand submission from other vampires.",
+		ROLE_VAMPIRE = "Feed on blood and learn powers through covens. Choose an existing clan or create your own when the role offers clan selection.",
+		ROLE_DREAMWALKER = "Enter Abyssor's dream, gather Sylveric from marked targets, and forge a weapon you can bring back to your old life.",
+		ROLE_GNOLL = "Hunt worthy opponents as one of Graggar's gnolls. Check the lobby's Villains menu for Gnoll job slots and round-start priorities.",
+		ROLE_DRAGON = "Guard your hoard, strike deals with mortals, and protect your brood. Check the lobby's Villains menu for Dragon job slots and round-start priorities.",
+		ROLE_THIEVESGUILD = "Work for a secret criminal guild and carry out an assignment. Your orders can involve stealing a particular item or gathering mammon.",
+		ROLE_ASSASSIN = "Serve Graggar as an assassin. An event can assign you a target, and the Assassin job has several combat specialties.",
+	)
+	var/description = descriptions[role]
+	var/list/info = list()
+	if(description)
+		info += "<p>[html_encode(description)]</p>"
+	if(role in list(ROLE_GNOLL, ROLE_DRAGON, ROLE_ASSASSIN))
+		var/datum/job/job = SSjob.GetJob(role)
+		if(job)
+			var/list/subclass_names = list()
+			for(var/class_type in job.get_all_subclass_types())
+				var/datum/advclass/subclass = SSrole_class_handler.classes_by_type[class_type]
+				if(subclass)
+					subclass_names += html_encode(subclass.name)
+			if(length(subclass_names))
+				info += "<p><b>Subclasses</b><br>[subclass_names.Join(", ")]<br><a href='?src=[REF(job)];explainjob=1'>View subclass details</a></p>"
+	return info.Join()
 
 
 /datum/preferences/Topic(href, href_list, hsrc)			//yeah, gotta do this I guess..
@@ -2095,10 +2125,12 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				ShowChoices(user)
 			if("be_special")
 				var/be_special_type = href_list["be_special_type"]
-				if(be_special_type in be_special)
-					be_special -= be_special_type
-				else
-					be_special += be_special_type
+				if(GLOB.special_roles_rogue[be_special_type] && !is_banned_from(user.ckey, list(ROLE_SYNDICATE, be_special_type)))
+					if(!CONFIG_GET(flag/use_age_restriction_for_jobs) || !ispath(GLOB.special_roles_rogue[be_special_type]) || !get_remaining_days(user.client))
+						if(be_special_type in be_special)
+							be_special -= be_special_type
+						else
+							be_special += be_special_type
 				SetAntag(user)
 			if("update")
 				SetAntag(user)
