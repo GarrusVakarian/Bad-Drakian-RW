@@ -292,7 +292,7 @@
 /obj/structure/mineral_door/get_mechanics_examine(mob/user)
 	. = ..()
 	if(has_usable_keyhole())
-		. += span_info("With no middle-click intent selected, stand directly beside the closed door and middle-click with an empty hand to count people up to seven paces away through the keyhole.")
+		. += span_info("With no middle-click intent selected, stand directly beside the closed door and middle-click with an empty hand to count people up to ten paces away through the keyhole.")
 
 /obj/structure/mineral_door/proc/has_usable_keyhole()
 	return keylock && !lockbroken && !brokenstate && !windowed && !istype(src, /obj/structure/mineral_door/wood/donjon)
@@ -330,7 +330,7 @@
 	if(!far_side || far_side.opacity || far_side.opaque_atom_count)
 		return 0
 
-	var/const/radius = 7
+	var/const/radius = 10
 	var/list/nearby = view(radius, far_side)
 	var/list/closed_door_tiles
 	// BYOND view handles opacity. Closed doors also block the peek, even if transparent.
