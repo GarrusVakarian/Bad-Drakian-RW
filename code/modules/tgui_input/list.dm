@@ -235,6 +235,12 @@
 		stash_viewer.active_stash_picker = null
 	return ..()
 
+/datum/tgui_list_input/stash/ui_close(mob/user)
+	. = ..()
+	// Allow TGUI to finish removing the window before deleting its source.
+	if(!QDELETED(src))
+		QDEL_IN(src, world.tick_lag)
+
 /datum/tgui_list_input/stash/ui_static_data(mob/user)
 	. = ..()
 	.["stash_picker"] = TRUE
@@ -314,23 +320,22 @@
 		var/datum/callback/still_available = CALLBACK(src, PROC_REF(can_place_item), user, item, origin)
 		if(!still_available.Invoke())
 			continue
+		var/list/slots = list()
 		for(var/priority_slot in user.equipment_slot_priority(item))
-			var/slot = priority_slot
-			// The shared back slot aliases both sides. Check a real slot so a failed fit can't strand an item in the mob.
-			if(slot == SLOT_BACK)
-				if((item.slot_flags & ITEM_SLOT_BACK_L) && !user.get_item_by_slot(SLOT_BACK_L))
-					slot = SLOT_BACK_L
-				else if(item.slot_flags & ITEM_SLOT_BACK_R)
-					slot = SLOT_BACK_R
-				else
-					continue
+			// Expand the shared back slot into the real slots, even for custom priority lists.
+			if(priority_slot == SLOT_BACK)
+				slots |= list(SLOT_BACK_L, SLOT_BACK_R)
+			else
+				slots |= priority_slot
+		for(var/slot in slots)
 			if(user.get_item_by_slot(slot) || !user.dna?.species?.can_equip(item, slot, TRUE, user, TRUE) || !item.mob_can_equip(user, null, slot, TRUE, TRUE))
 				continue
 			if(!user.dna.species.can_equip(item, slot, TRUE, user, FALSE, still_available))
 				return
-			if(still_available.Invoke() && !user.get_item_by_slot(slot))
-				user.equip_to_slot_if_possible(item, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE)
-			break
+			if(!still_available.Invoke())
+				return
+			if(!user.get_item_by_slot(slot) && user.equip_to_slot_if_possible(item, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+				break
 		if(!QDELETED(item) && item.loc == origin)
 			ground_items[item] = origin
 

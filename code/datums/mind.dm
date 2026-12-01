@@ -1188,12 +1188,10 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	picker.offered_items = offered_items
 	stash_viewer.active_stash_picker = picker
 	var/datum/tgui/ui = new(user, picker, "ListInputModal")
+	ui.set_autoupdate(FALSE)
 	if(!ui.open())
 		qdel(ui)
 		qdel(picker)
-		return
-	picker.wait()
-	qdel(picker)
 
 /datum/mind/proc/can_retrieve_special_items(mob/living/user, atom/host_object, client/stash_viewer)
 	if(QDELETED(user) || QDELETED(host_object) || user.mind != src || !stash_viewer || user.client != stash_viewer)

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import {
@@ -151,6 +151,21 @@ export const ListInputModal = (props) => {
     ? Math.min(selected, filteredItems.length - 1)
     : selected;
   const selectedEntry = filteredItems[selectedIndex];
+  useLayoutEffect(() => {
+    if (!stash_picker || searchBarVisible) {
+      return;
+    }
+    const focused = document.activeElement;
+    if (
+      focused === document.body ||
+      focused?.classList.contains('ListInput__StashRow')
+    ) {
+      const nextFocus = selectedEntry
+        ? document.getElementById(selectedIndex.toString())
+        : document.querySelector<HTMLElement>('.input-button__cancel');
+      nextFocus?.focus();
+    }
+  }, [stash_picker, searchBarVisible, selectedIndex, selectedEntry]);
   const windowWidth = window_width ?? (expandedWindow ? 900 : 325);
   const messageHeight = Math.ceil(message.length / 3) + (large_buttons ? 5 : 0);
   let windowHeight = 325 + messageHeight;
@@ -177,7 +192,7 @@ export const ListInputModal = (props) => {
     windowHeight = Math.min(900, Math.max(275, windowHeight));
   }
   // Grabs the cursor when no search bar is visible.
-  if (!searchBarVisible) {
+  if (!searchBarVisible && !stash_picker) {
     setTimeout(
       () => document!.getElementById(selectedIndex.toString())?.focus(),
       1,
@@ -408,16 +423,18 @@ const ListDisplay = (props) => {
 
   return (
     <Section fill scrollable>
-      <Autofocus />
+      {!onSubmit && <Autofocus />}
       {filteredItems.map((item, index) => {
         return (
           <Button
             className={
-              hasDetails
-                ? 'candystripe ListInput__DetailedRow'
-                : largeWindow
-                  ? 'candystripe ListInput__PlainExpandedRow'
-                  : 'candystripe'
+              onSubmit
+                ? 'candystripe ListInput__StashRow'
+                : hasDetails
+                  ? 'candystripe ListInput__DetailedRow'
+                  : largeWindow
+                    ? 'candystripe ListInput__PlainExpandedRow'
+                    : 'candystripe'
             }
             color="transparent"
             captureKeys={!onSubmit}
