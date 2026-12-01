@@ -1995,32 +1995,36 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.open(FALSE)
 
 /datum/preferences/proc/villain_selection_details(role)
-	var/static/list/descriptions = list(
-		ROLE_PREBEL = "Organize a rebellion against the ruling family. A Head Rebel recruits allies and leads the uprising.",
-		ROLE_ASPIRANT = "Plot to take the throne as an Aspirant. Supporters back a claimant and Loyalists defend the ruler.",
-		ROLE_WEREWOLF = "Carry Dendor's curse and transform into a Verevolf. A voluntary bite can pass on a lesser form of the curse.",
-		ROLE_NBEAST = "Play a Methuselah, an ancient vampire with greater power who can demand submission from other vampires.",
-		ROLE_VAMPIRE = "Feed on blood and learn powers through covens. Choose an existing clan or create your own when the role offers clan selection.",
-		ROLE_DREAMWALKER = "Enter Abyssor's dream, gather Sylveric from marked targets, and forge a weapon you can bring back to your old life.",
-		ROLE_GNOLL = "Hunt worthy opponents as one of Graggar's gnolls. Check the lobby's Villains menu for Gnoll job slots and round-start priorities.",
-		ROLE_DRAGON = "Guard your hoard, strike deals with mortals, and protect your brood. Check the lobby's Villains menu for Dragon job slots and round-start priorities.",
-		ROLE_THIEVESGUILD = "Work for a secret criminal guild and carry out an assignment. Your orders can involve stealing a particular item or gathering mammon.",
-		ROLE_ASSASSIN = "Serve Graggar as an assassin. An event can assign you a target, and the Assassin job has several combat specialties.",
+	var/static/list/roles_with_job_details = list(ROLE_GNOLL, ROLE_DRAGON, ROLE_ASSASSIN)
+	var/static/list/variants = list(
+		ROLE_PREBEL = list(/datum/antagonist/prebel/head),
+		ROLE_ASPIRANT = list(/datum/antagonist/aspirant/supporter, /datum/antagonist/aspirant/loyalist),
+		ROLE_WEREWOLF = list(/datum/antagonist/werewolf/lesser),
 	)
-	var/description = descriptions[role]
+	var/datum/antagonist/antagonist = GLOB.special_roles_rogue[role]
+	var/datum/job/job
+	if(role in roles_with_job_details)
+		job = SSjob.GetJob(role)
+	var/description = initial(antagonist.role_selection_intro)
+	if(!description && job)
+		description = job.tutorial
 	var/list/info = list()
 	if(description)
-		info += "<p>[html_encode(description)]</p>"
-	if(role in list(ROLE_GNOLL, ROLE_DRAGON, ROLE_ASSASSIN))
-		var/datum/job/job = SSjob.GetJob(role)
-		if(job)
-			var/list/subclass_names = list()
-			for(var/class_type in job.get_all_subclass_types())
-				var/datum/advclass/subclass = SSrole_class_handler.classes_by_type[class_type]
-				if(subclass)
-					subclass_names += html_encode(subclass.name)
-			if(length(subclass_names))
-				info += "<p><b>Subclasses</b><br>[subclass_names.Join(", ")]<br><a href='?src=[REF(job)];explainjob=1'>View subclass details</a></p>"
+		info += "<p>[description]</p>"
+	if(job)
+		var/list/subclass_names = list()
+		for(var/class_type in job.get_all_subclass_types())
+			var/datum/advclass/subclass = SSrole_class_handler.classes_by_type[class_type]
+			if(subclass)
+				subclass_names += html_encode(subclass.name)
+		if(length(subclass_names))
+			info += "<p><b>Subclasses</b><br>[subclass_names.Join(", ")]<br><a href='?src=[REF(job)];explainjob=1'>View subclass details</a></p>"
+	var/list/variant_names = list()
+	for(var/variant_type in variants[role])
+		var/datum/antagonist/variant = variant_type
+		variant_names += html_encode(initial(variant.name))
+	if(length(variant_names))
+		info += "<p><b>Subroles</b><br>[variant_names.Join(", ")]</p>"
 	return info.Join()
 
 

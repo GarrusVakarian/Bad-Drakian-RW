@@ -3,6 +3,7 @@
 
 /datum/antagonist/aspirant
 	name = "Aspirant"
+	role_selection_intro = "I have grown weary of being near the throne, but never on it. I have decided that it is time I ruled Enigma."
 	roundend_category = "aspirant"
 	antagpanel_category = "Aspirant"
 	job_rank = ROLE_ASPIRANT
@@ -54,7 +55,7 @@
 	addtimer(CALLBACK(src, PROC_REF(give_equipment_prompt)), 5 SECONDS)
 
 /datum/antagonist/aspirant/greet()
-	to_chat(owner, span_danger("I have grown weary of being near the throne, but never on it. I have decided that it is time I ruled Enigma."))
+	to_chat(owner, span_danger(role_selection_intro))
 	..()
 
 /datum/antagonist/aspirant/loyalist/greet()
