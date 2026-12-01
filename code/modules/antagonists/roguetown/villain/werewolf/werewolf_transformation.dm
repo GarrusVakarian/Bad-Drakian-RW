@@ -230,6 +230,7 @@
 	if(original_testicles)
 		var/obj/item/organ/testicles/new_testicles = new /obj/item/organ/testicles()
 		new_testicles.virility = original_testicles.virility
+		new_testicles.load_color = original_testicles.load_color
 		new_testicles.Insert(W, special = TRUE, drop_if_replaced = FALSE)
 	if(getorganslot(ORGAN_SLOT_BREASTS))
 		var/obj/item/organ/breasts/new_breasts = new /obj/item/organ/breasts()

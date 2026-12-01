@@ -11,8 +11,10 @@
 	appearance_flags = NO_CLIENT_COLOR
 	mergeable_decal = FALSE
 
-/obj/effect/decal/cleanable/coom/Initialize(mapload)
+/obj/effect/decal/cleanable/coom/Initialize(mapload, load_color)
 	. = ..()
+	if(load_color)
+		color = load_color
 	pixel_x = rand(-8, 8)
 	pixel_y = rand(-8, 8)
 	if(prob(75))
