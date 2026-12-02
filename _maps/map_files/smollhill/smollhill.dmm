@@ -148,8 +148,8 @@
 /area/rogue/outdoors/bograt/north)
 "aaB" = (
 /obj/effect/landmark/start/knight{
-	delete_after_roundstart = 0;
-	jobspawn_override = list("Knight")
+	jobspawn_override = list("Knight");
+	delete_after_roundstart = 0
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/manor/rockhill)
@@ -257,8 +257,8 @@
 /area/rogue/outdoors/bograt/west)
 "aaS" = (
 /obj/effect/landmark/start/squire{
-	delete_after_roundstart = 0;
-	jobspawn_override = list("Squire")
+	jobspawn_override = list("Squire");
+	delete_after_roundstart = 0
 	},
 /obj/structure/curtain/red,
 /turf/open/floor/rogue/ruinedwood/spiral,
@@ -299,15 +299,15 @@
 /area/rogue/outdoors/rtfield/rockhill)
 "aba" = (
 /obj/effect/landmark/start/wapprentice{
-	delete_after_roundstart = 0;
-	jobspawn_override = list("Magicians Associate")
+	jobspawn_override = list("Magicians Associate");
+	delete_after_roundstart = 0
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/manor/rockhill)
 "abb" = (
 /obj/effect/landmark/start/nightmaiden{
-	delete_after_roundstart = 0;
-	jobspawn_override = list("Bathhouse Attendant")
+	jobspawn_override = list("Bathhouse Attendant");
+	delete_after_roundstart = 0
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/town/grove)
@@ -674,9 +674,9 @@
 "ajT" = (
 /obj/structure/mineral_door/wood{
 	name = "Room #3";
-	lockid = "foodshoproom3";
 	pixel_x = 0;
-	pixel_y = 0
+	pixel_y = 0;
+	lockid = "foodshoproom3"
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
@@ -1413,16 +1413,16 @@
 /obj/structure/chair/stool/rogue,
 /obj/structure/rack/rogue/shelf,
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = 36;
-	pixel_x = -9
+	pixel_x = -9;
+	pixel_y = 36
 	},
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = 36;
-	pixel_x = 6
+	pixel_x = 6;
+	pixel_y = 36
 	},
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = 36;
-	pixel_x = -1
+	pixel_x = -1;
+	pixel_y = 36
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/cell/warden)
@@ -4428,8 +4428,8 @@
 /obj/item/paper/scroll,
 /obj/item/paper/scroll,
 /obj/structure/table/wood{
-	dir = 1;
-	icon_state = "longtable_mid"
+	icon_state = "longtable_mid";
+	dir = 1
 	},
 /obj/structure/roguemachine/scomm/receive_only,
 /turf/open/floor/rogue/cobblerock,
@@ -6789,9 +6789,9 @@
 /area/rogue/indoors)
 "dcy" = (
 /obj/structure/closet/crate/roguecloset/inn{
+	pixel_y = 5;
 	keylock = 1;
-	lockid = "sergeant";
-	pixel_y = 5
+	lockid = "sergeant"
 	},
 /obj/item/roguekey/walls,
 /obj/item/roguekey/walls,
@@ -6947,11 +6947,11 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet/dragon_lair)
 "dfS" = (
+/mob/living/carbon/human/species/human/northern/highwayman/dk_goon,
 /obj/machinery/light/rogue/candle{
 	pixel_x = 32;
 	pixel_y = -32
 	},
-/mob/living/carbon/human/species/human/northern/highwayman/dk_goon,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cavewet)
 "dfY" = (
@@ -13115,12 +13115,12 @@
 "fYa" = (
 /obj/structure/table/vtable,
 /obj/item/toy/cards/deck{
-	pixel_y = 3;
-	pixel_x = -3
+	pixel_x = -3;
+	pixel_y = 3
 	},
 /obj/effect/decal/carpet/square{
-	pixel_y = 8;
-	pixel_x = 16
+	pixel_x = 16;
+	pixel_y = 8
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/cell/warden)
@@ -14199,9 +14199,9 @@
 	dir = 8
 	},
 /obj/effect/landmark/start/bogguardsman{
+	name = "Warden";
 	dir = 1;
-	jobspawn_override = list("Warden");
-	name = "Warden"
+	jobspawn_override = list("Warden")
 	},
 /obj/machinery/light/rogue/candle/r,
 /turf/open/floor/rogue/cobble,
@@ -18273,16 +18273,16 @@
 /obj/structure/chair/stool/rogue,
 /obj/structure/rack/rogue/shelf,
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = 36;
-	pixel_x = -1
+	pixel_x = -1;
+	pixel_y = 36
 	},
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = 36;
-	pixel_x = 6
+	pixel_x = 6;
+	pixel_y = 36
 	},
 /obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = 36;
-	pixel_x = -9
+	pixel_x = -9;
+	pixel_y = 36
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/cell/warden)
@@ -24465,13 +24465,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/physician)
-"llE" = (
-/turf/closed/wall/mineral/rogue/roofwall/outercorner{
-	dir = 1;
-	max_integrity = 1600;
-	name = "reinforced roofing"
-	},
-/area/rogue/outdoors/rtfield/rockhill/above)
 "llL" = (
 /obj/structure/composter/full,
 /turf/open/floor/rogue/dirt,
@@ -28699,12 +28692,12 @@
 /area/rogue/indoors/shelter/woods)
 "niA" = (
 /obj/item/grown/log/tree/small{
-	pixel_y = 32;
-	pixel_x = -8
+	pixel_x = -8;
+	pixel_y = 32
 	},
 /obj/item/grown/log/tree/small{
-	pixel_y = 32;
-	pixel_x = 5
+	pixel_x = 5;
+	pixel_y = 32
 	},
 /obj/item/grown/log/tree/stick{
 	pixel_y = 32
@@ -31380,9 +31373,9 @@
 /area/rogue/under/cave)
 "oyt" = (
 /obj/structure/mineral_door/wood/donjon{
+	name = "Nook Bunks";
 	locked = 1;
-	lockid = "walls";
-	name = "Nook Bunks"
+	lockid = "walls"
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/cell/warden)
@@ -38998,8 +38991,8 @@
 	desc = "This old key opens the peddler for the local lowtown eatery.";
 	icon_state = "brownkey";
 	pixel_x = -7;
-	lockid = "foodshop";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshop"
 	},
 /obj/item/roguekey{
 	name = "Inn Room #1";
@@ -39045,8 +39038,8 @@
 	desc = "This old key opens the peddler for the local lowtown eatery.";
 	icon_state = "brownkey";
 	pixel_x = -7;
-	lockid = "foodshop";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshop"
 	},
 /obj/item/storage/keyring{
 	pixel_y = 32
@@ -39057,56 +39050,56 @@
 /obj/item/roguekey{
 	name = "Inn Room #3";
 	icon_state = "brownkey";
-	lockid = "foodshoproom3";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshoproom3"
 	},
 /obj/item/roguekey{
 	name = "Inn Room #3";
 	icon_state = "brownkey";
-	lockid = "foodshoproom3";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshoproom3"
 	},
 /obj/item/roguekey{
 	name = "Inn Room #3";
 	icon_state = "brownkey";
-	lockid = "foodshoproom3";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshoproom3"
 	},
 /obj/item/roguekey{
 	name = "Inn Room #4";
 	icon_state = "brownkey";
-	lockid = "foodshoproom4";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshoproom4"
 	},
 /obj/item/roguekey{
 	name = "Inn Room #4";
 	icon_state = "brownkey";
-	lockid = "foodshoproom4";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshoproom4"
 	},
 /obj/item/roguekey{
 	name = "Inn Room #4";
 	icon_state = "brownkey";
-	lockid = "foodshoproom4";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshoproom4"
 	},
 /obj/item/roguekey{
 	name = "Inn Room #5";
 	icon_state = "brownkey";
-	lockid = "foodshoproom5";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshoproom5"
 	},
 /obj/item/roguekey{
 	name = "Inn Room #5";
 	icon_state = "brownkey";
-	lockid = "foodshoproom5";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshoproom5"
 	},
 /obj/item/roguekey{
 	name = "Inn Room #5";
 	icon_state = "brownkey";
-	lockid = "foodshoproom5";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshoproom5"
 	},
 /obj/item/storage/keyring{
 	pixel_y = 32
@@ -39120,8 +39113,8 @@
 /obj/item/roguekey{
 	name = "Inn Underground Entrance";
 	icon_state = "brownkey";
-	lockid = "foodshopug";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshopug"
 	},
 /obj/item/storage/keyring{
 	pixel_y = 32
@@ -39129,8 +39122,8 @@
 /obj/item/roguekey{
 	name = "Inn Underground Entrance";
 	icon_state = "brownkey";
-	lockid = "foodshopug";
-	pixel_y = 32
+	pixel_y = 32;
+	lockid = "foodshopug"
 	},
 /obj/structure/rack/rogue/shelf,
 /turf/open/floor/rogue/tile,
@@ -41966,8 +41959,8 @@
 /area/rogue/under/dungeon/wizarddungeon)
 "tnH" = (
 /obj/structure/table/wood{
-	dir = 1;
-	icon_state = "longtable"
+	icon_state = "longtable";
+	dir = 1
 	},
 /obj/structure/roguemachine/noticeboard/wall,
 /turf/open/floor/rogue/cobble,
@@ -42421,9 +42414,9 @@
 	dir = 4
 	},
 /obj/effect/landmark/start/bogguardsman{
+	name = "Warden";
 	dir = 1;
-	jobspawn_override = list("Warden");
-	name = "Warden"
+	jobspawn_override = list("Warden")
 	},
 /obj/machinery/light/rogue/candle/l,
 /turf/open/floor/rogue/cobble,
@@ -45294,9 +45287,9 @@
 /area/rogue/outdoors/rtfield/rockhill)
 "uQk" = (
 /obj/structure/lever/wall{
+	name = "exit";
 	dir = 8;
 	pixel_x = -16;
-	name = "exit";
 	redstone_id = "wardennook"
 	},
 /turf/open/floor/rogue/metal,
@@ -45881,9 +45874,9 @@
 /area/rogue/under/cavewet)
 "vdV" = (
 /obj/structure/mineral_door/wood/donjon{
+	name = "Nook";
 	locked = 1;
-	lockid = "walls";
-	name = "Nook"
+	lockid = "walls"
 	},
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/town/cell/warden)
@@ -47923,12 +47916,12 @@
 "wde" = (
 /obj/structure/table/vtable/v2,
 /obj/item/storage/pill_bottle/dice{
-	pixel_y = 7;
-	pixel_x = 9
+	pixel_x = 9;
+	pixel_y = 7
 	},
 /obj/item/candle/yellow{
-	pixel_y = 11;
-	pixel_x = -9
+	pixel_x = -9;
+	pixel_y = 11
 	},
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/cell/warden)
@@ -52842,6 +52835,7 @@
 /obj/machinery/light/rogue/candle/r,
 /obj/item/storage/keyring/baronretainer,
 /obj/item/storage/keyring/baronretainer,
+/obj/item/storage/backpack/rogue/satchel,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town/manor/rockhill)
 "yhx" = (
@@ -327334,7 +327328,7 @@ vRu
 vRu
 vRu
 vRu
-llE
+wCz
 cxG
 cxG
 cxG
