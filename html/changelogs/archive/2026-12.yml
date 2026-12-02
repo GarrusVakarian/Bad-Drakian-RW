@@ -24,6 +24,9 @@
       this heresy).
   _Rarity:
   - bugfix: The Chronicle now only shows the top 10, not 14 quirks and vices.
+  - qol: Allow ERP actions between a piggyback rider and carrier while moving.
+  - bugfix: Characters appear only once in the end-of-round credits. Returning as
+      the same character after Far Travel replaces the old headshot.
   mypingishuge:
   - spellcheck: Clarified the Content Toggles NEW reminder.
   - rscadd: Middle-click a closed keyed door with an empty hand to peek through its

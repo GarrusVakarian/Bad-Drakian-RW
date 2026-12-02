@@ -1,4 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Characters appear only once in the end-of-round credits. Returning as the same character after Far Travel replaces the old headshot."
