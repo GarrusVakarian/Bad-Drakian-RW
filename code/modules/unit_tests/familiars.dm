@@ -75,3 +75,36 @@
 	TEST_ASSERT(preferences.get_free_spawn_block_reason(bystander), "A player already in the round could spawn as a familiar")
 	TEST_ASSERT_NULL(awaken_familiar(bystander, spawn_turf), "A mob with no client was turned into a familiar")
 	qdel(preferences)
+
+/// Free familiars can manually make a summoner-summon bond.
+/datum/unit_test/familiar_bond/Run()
+	var/turf/spawn_at = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/consistent/summoner = allocate(/mob/living/carbon/human/consistent, spawn_at)
+	var/mob/living/carbon/human/species/familiar/rune_rat/familiar = allocate(/mob/living/carbon/human/species/familiar/rune_rat, spawn_at)
+	familiar.free_spawn_ckey = "unit_test"
+
+	var/datum/mind/summoner_mind = new
+	summoner_mind.transfer_to(summoner)
+	var/datum/mind/familiar_mind = new
+	familiar_mind.transfer_to(familiar)
+	grant_free_familiar_bond_spells(familiar)
+
+	TEST_ASSERT(!familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/message_summoner), "A free familiar received summoner communication before binding")
+	TEST_ASSERT(bind_familiar_to_summoner(familiar, summoner), "A free familiar could not bind to an eligible person")
+	TEST_ASSERT_EQUAL(get_familiar_summoner(familiar), summoner, "The familiar's summoner was not set")
+	TEST_ASSERT(summoner.has_status_effect(familiar.buff_given), "The summoner did not receive the familiar's buff")
+	TEST_ASSERT(summoner.mind.has_spell(/obj/effect/proc_holder/spell/self/message_familiar), "The summoner did not receive familiar communication")
+	TEST_ASSERT(familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/message_summoner), "The familiar did not receive summoner communication")
+
+	var/mob/living/carbon/human/species/familiar/pondstone_toad/second_familiar = allocate(/mob/living/carbon/human/species/familiar/pondstone_toad, spawn_at)
+	second_familiar.free_spawn_ckey = "unit_test_2"
+	var/datum/mind/second_familiar_mind = new
+	second_familiar_mind.transfer_to(second_familiar)
+	TEST_ASSERT(!bind_familiar_to_summoner(second_familiar, summoner), "A person with an existing familiar accepted a second bond")
+
+	free_familiar(familiar, summoner)
+	TEST_ASSERT_NULL(get_familiar_summoner(familiar), "The familiar's bond was not cleared")
+	TEST_ASSERT(!summoner.has_status_effect(familiar.buff_given), "The familiar's buff remained after the bond ended")
+	TEST_ASSERT(!summoner.mind.has_spell(/obj/effect/proc_holder/spell/self/message_familiar), "The summoner retained familiar communication after release")
+	TEST_ASSERT(!familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/message_summoner), "An unbound familiar retained summoner communication")
+	TEST_ASSERT(familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/familiar_bond), "The independent familiar could not form another bond")

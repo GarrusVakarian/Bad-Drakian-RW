@@ -284,6 +284,42 @@
 		var/mob/living/carbon/human/species/familiar/human_familiar = fam
 		return human_familiar.buff_given
 
+/proc/get_familiar_for_summoner(mob/living/summoner)
+	for(var/mob/living/familiar in GLOB.alive_mob_list + GLOB.dead_mob_list)
+		if(get_familiar_summoner(familiar) == summoner)
+			return familiar
+
+/proc/can_bind_familiar(mob/living/carbon/human/species/familiar/familiar, mob/living/carbon/human/summoner)
+	if(QDELETED(familiar) || QDELETED(summoner) || !familiar.free_spawn_ckey || familiar.familiar_summoner)
+		return FALSE
+	if(familiar.stat == DEAD || summoner.stat == DEAD || !familiar.mind || !summoner.mind)
+		return FALSE
+	if(istype(summoner, /mob/living/carbon/human/species/familiar))
+		return FALSE
+	if(get_familiar_for_summoner(summoner))
+		return FALSE
+	return TRUE
+
+/proc/bind_familiar_to_summoner(mob/living/carbon/human/species/familiar/familiar, mob/living/carbon/human/summoner)
+	if(!can_bind_familiar(familiar, summoner))
+		return FALSE
+
+	set_familiar_summoner(familiar, summoner)
+	if(familiar.buff_given)
+		summoner.apply_status_effect(familiar.buff_given)
+	if(!summoner.mind.has_spell(/obj/effect/proc_holder/spell/self/message_familiar))
+		summoner.mind.AddSpell(new /obj/effect/proc_holder/spell/self/message_familiar)
+	if(!familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/message_summoner))
+		familiar.mind.AddSpell(new /obj/effect/proc_holder/spell/self/message_summoner)
+
+	var/faction_to_add = "[summoner.real_name]_faction"
+	familiar.faction |= faction_to_add
+	familiar.visible_message(span_notice("[familiar.summoning_emote]"))
+	to_chat(summoner, span_notice("A bond forms between you and [familiar.real_name]."))
+	to_chat(familiar, span_notice("You are now bonded to [summoner.real_name] as their familiar."))
+	log_game("[key_name(summoner)] has bound free familiar [key_name(familiar)] ([familiar.type]).")
+	return TRUE
+
 ///Used to free a familiar from its summoner.
 /proc/free_familiar(mob/living/fam, mob/living/carbon/user)
 	if (QDELETED(fam))
@@ -293,12 +329,17 @@
 	to_chat(fam, span_warning("You feel your link with [user.name] break, you are free."))
 
 	var/buff = get_familiar_buff(fam)
+	fam.faction -= "[user.real_name]_faction"
 	set_familiar_summoner(fam, null)
 	if (buff)
 		user.remove_status_effect(buff)
 
 	user.mind?.RemoveSpell(/obj/effect/proc_holder/spell/self/message_familiar)
 	fam.mind?.RemoveSpell(/obj/effect/proc_holder/spell/self/message_summoner)
+	if(istype(fam, /mob/living/carbon/human/species/familiar))
+		var/mob/living/carbon/human/species/familiar/player_familiar = fam
+		if(player_familiar.free_spawn_ckey)
+			grant_free_familiar_bond_spells(player_familiar)
 
 	if (!fam.mind)
 		var/exit_msg
@@ -382,9 +423,13 @@
 
 	// Clear existing spells, then grant familiar communication
 	mind_datum.RemoveAllSpells()
-	mind_datum.AddSpell(new /obj/effect/proc_holder/spell/self/message_summoner)
+	if(summoner)
+		mind_datum.AddSpell(new /obj/effect/proc_holder/spell/self/message_summoner)
 	mind_datum.AddSpell(new /obj/effect/proc_holder/spell/self/familiar_nighteyes)
-	user.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/message_familiar)
+	if(summoner?.mind && !summoner.mind.has_spell(/obj/effect/proc_holder/spell/self/message_familiar))
+		summoner.mind.AddSpell(new /obj/effect/proc_holder/spell/self/message_familiar)
+	if(!summoner)
+		grant_free_familiar_bond_spells(awakener)
 
 	// Add familiar's inherent spells
 	if (awakener.inherent_spell)
@@ -404,6 +449,13 @@
 	else
 		log_game("[key_name(awakener)] has spawned as familiar '[awakener.name]' ([awakener.type]) without a summoner.")
 	return awakener
+
+/// Adds bonding actions to familiars that entered the round independently.
+/proc/grant_free_familiar_bond_spells(mob/living/carbon/human/species/familiar/familiar)
+	if(!familiar?.mind || !familiar.free_spawn_ckey)
+		return
+	if(!familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/familiar_bond))
+		familiar.mind.AddSpell(new /obj/effect/proc_holder/spell/self/familiar_bond)
 
 /// Finds an open tile near a random mana fountain, or null if there is no fountain with room around it.
 /proc/get_familiar_fountain_spawn_turf()
@@ -447,6 +499,73 @@
 	user.whisper(message)
 	log_game("[key_name(user)] sent a message to [key_name(familiar)] with contents [message]")
 	return TRUE
+
+/obj/effect/proc_holder/spell/self/familiar_bond
+	name = "Familiar Bond"
+	desc = "Ask a nearby person to accept you as their familiar, or dissolve your current bond."
+
+/obj/effect/proc_holder/spell/self/familiar_bond/cast(list/targets, mob/living/carbon/human/species/familiar/user)
+	. = ..()
+	if(QDELETED(user))
+		return FALSE
+	if(!user.free_spawn_ckey || user.stat == DEAD)
+		to_chat(user, span_warning("Only a familiar who entered the world independently can form a bond this way."))
+		revert_cast(user)
+		return FALSE
+
+	if(user.familiar_summoner)
+		var/mob/living/carbon/human/summoner = user.familiar_summoner
+		var/confirm_unbind = alert(user, "Do you want to end your bond with [summoner.real_name]?", "Familiar Bond", "Yes", "No")
+		if(confirm_unbind != "Yes" || QDELETED(user) || QDELETED(summoner) || user.familiar_summoner != summoner)
+			if(!QDELETED(user))
+				revert_cast(user)
+			return FALSE
+		free_familiar(user, summoner)
+		log_game("[key_name(user)] has ended their familiar bond with [key_name(summoner)].")
+		return TRUE
+
+	var/list/nearby_people = list()
+	for(var/mob/living/carbon/human/target in GLOB.player_list)
+		if(target == user || !target.client || !target.mind || target.stat == DEAD)
+			continue
+		if(istype(target, /mob/living/carbon/human/species/familiar))
+			continue
+		if(target.z != user.z || get_dist(user, target) > 7 || get_familiar_for_summoner(target))
+			continue
+		nearby_people["[target.real_name] ([target.ckey])"] = target
+
+	if(!length(nearby_people))
+		to_chat(user, span_notice("There is no eligible person nearby to bond with."))
+		revert_cast(user)
+		return FALSE
+
+	var/selected_name = input(user, "Who do you want to ask for a familiar bond?") as null|anything in nearby_people
+	if(!selected_name || QDELETED(user))
+		if(!QDELETED(user))
+			revert_cast(user)
+		return FALSE
+
+	var/mob/living/carbon/human/target = nearby_people[selected_name]
+	if(!can_bind_familiar(user, target) || target.z != user.z || get_dist(user, target) > 7)
+		to_chat(user, span_warning("That person is no longer available for a familiar bond."))
+		revert_cast(user)
+		return FALSE
+
+	var/target_name = target.real_name
+	switch(askuser(target, "[user.real_name] asks to become your familiar. Do you accept?", "Please answer in [DisplayTimeText(200)]!", "Yes", "No", StealFocus=0, Timeout=200))
+		if(1)
+			if(QDELETED(user) || !can_bind_familiar(user, target) || target.z != user.z || get_dist(user, target) > 7)
+				if(!QDELETED(user))
+					to_chat(user, span_warning("The bond could not be formed; one of you is no longer available."))
+					revert_cast(user)
+				return FALSE
+			return bind_familiar_to_summoner(user, target)
+		if(2)
+			to_chat(user, span_notice("[target_name] declined your request."))
+		else
+			to_chat(user, span_notice("[target_name] did not answer in time."))
+	revert_cast(user)
+	return FALSE
 
 /proc/revive_familiar(obj/item/natural/stone/magic_stone, mob/living/fam, mob/living/carbon/user)
 	// Consume the stone
