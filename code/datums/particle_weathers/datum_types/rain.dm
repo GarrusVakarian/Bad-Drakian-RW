@@ -118,10 +118,9 @@
 	var/min_spawn_distance = 8
 	var/max_spawn_distance = 20
 	var/max_attempts = 3
-	// Count active rain tornadoes
-	var/list/active_tornadoes = GLOB.active_tornadoes.len
+	var/list/active_tornadoes = GLOB.active_tornadoes
 
-	if(active_tornadoes >= max_tornadoes)
+	if(active_tornadoes.len >= max_tornadoes)
 		return
 
 	if(!prob(5))	// Small spawn chance for tornadoes
@@ -166,7 +165,7 @@
 
 		var/too_close = FALSE
 		for(var/obj/effect/weather/tornado/Other in active_tornadoes)
-			if(get_dist(T, Other) < min_distance_between)
+			if(T.z == Other.z && get_dist(T, Other) < min_distance_between)
 				too_close = TRUE
 				break
 
@@ -280,10 +279,9 @@
 	var/min_spawn_distance = 8
 	var/max_spawn_distance = 20
 	var/max_attempts = 5
-	// Count active rain tornadoes
-	var/list/active_tornadoes = GLOB.active_abyssors_rage.len
+	var/list/active_tornadoes = GLOB.active_abyssors_rage
 
-	if(active_tornadoes >= max_tornadoes)
+	if(active_tornadoes.len >= max_tornadoes)
 		return
 
 	// Small spawn chance each tick (prevents instant double spawn)
@@ -329,7 +327,7 @@
 
 		var/too_close = FALSE
 		for(var/obj/effect/weather/tornado/abyssors_rage/Other in active_tornadoes)
-			if(get_dist(T, Other) < min_distance_between)
+			if(T.z == Other.z && get_dist(T, Other) < min_distance_between)
 				too_close = TRUE
 				break
 
