@@ -1047,6 +1047,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	update_mutant_colors = sanitize_integer(update_mutant_colors, FALSE, TRUE, initial(update_mutant_colors))
 
 	load_gallery_images(S, src, "")
+	var/saved_headshot_frame_chat
+	S["headshot_frame_chat"] >> saved_headshot_frame_chat
+	headshot_frame_chat = sanitize_integer(saved_headshot_frame_chat, FALSE, TRUE, initial(headshot_frame_chat))
 
 	S["flavortext"]			>> flavortext
 	S["ooc_notes"]			>> ooc_notes
@@ -1357,6 +1360,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["dnr"] , dnr_pref)
 	WRITE_FILE(S["update_mutant_colors"] , update_mutant_colors)
 	save_gallery_images(S, src, "")
+	WRITE_FILE(S["headshot_frame_chat"], headshot_frame_chat)
 	WRITE_FILE(S["flavortext"] , html_decode(flavortext))
 	WRITE_FILE(S["ooc_notes"] , html_decode(ooc_notes))
 	WRITE_FILE(S["roleplay_ad"] , roleplay_ad)
