@@ -61,7 +61,7 @@ export const zoomLocked = (owner: ArtViewSettings) => locksZoom(owner.lock);
 
 export const DEFAULT_ART_VIEW = Object.freeze({
   opening_view: 'whole',
-  lock: 'zoom',
+  lock: 'none',
 } satisfies ArtViewSettings);
 
 /**
