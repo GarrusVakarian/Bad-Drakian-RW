@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Middle-click a closed keyed door with an empty hand to peek through its keyhole and count people on the other side."
