@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "Character Strip and Class Selection now keep your place when you use them."
