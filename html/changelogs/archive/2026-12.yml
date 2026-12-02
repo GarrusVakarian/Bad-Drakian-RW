@@ -45,3 +45,6 @@
       find the vice picker.
   - qol: "Necra\u2019s Locate Corpse now finds player characters who have risen as\
       \ deadites, alongside player corpses."
+  - bugfix: Lesser and greater werewolves keep their chosen Silver Weakness flaw when
+      returning to their original body.
+  - balance: Regular milk is half as filling.
