@@ -518,6 +518,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	/// Null for existing accounts, otherwise "pending" or "shown" for the first-login tip.
 	var/content_toggles_intro
+	/// Account-level onboarding. Null means ineligible or finished.
+	var/vice_onboarding
 	var/tmp/character_sheet_notice_generation = 0
 	var/revenant_customization_eligible
 
@@ -582,6 +584,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(is_new_preferences_account && !loaded_preferences_successfully)
 		if(path)
 			content_toggles_intro = "pending"
+			vice_onboarding = "pending"
 		acknowledge_current_character_sheet_features()
 	if(loaded_preferences_successfully)
 		if(load_character())
@@ -851,6 +854,20 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	content_toggles_intro = "shown"
 	to_chat(parent, span_notice("Open <a href='byond://winset?command=Toggles'><b>Content Toggles</b></a> below Keybinds in the upper-right corner of the character sheet to adjust your gameplay, display, sound, and content/consent preferences. The <a href='byond://winset?command=Getting-Started'><b>Getting Started</b></a> guide in the Encyclopedia covers choosing your first role, essential controls, some basic lore, and more!"))
 	save_preferences()
+
+/datum/preferences/proc/show_vice_onboarding(mob/dead/new_player/user)
+	if(vice_onboarding != "pending" || !istype(user) || !parent || user.client != parent || parent.mob != user || parent.prefs != src)
+		return
+	vice_onboarding = "shown"
+	save_preferences()
+	to_chat(user, span_notice("Your character hasn't chosen a vice yet. Pick one under Vice Selection in Traits &amp; Virtues. <a href='?_src_=prefs;preference=vices_menu;task=input'><b>Choose a vice</b></a> · <a href='?_src_=prefs;preference=dismiss_vice_onboarding'>Dismiss</a>"))
+
+/datum/preferences/proc/finish_vice_onboarding(mob/user)
+	if(!vice_onboarding || !parent || user?.client != parent || parent.mob != user || parent.prefs != src)
+		return
+	vice_onboarding = null
+	save_preferences()
+	refresh_character_sheet_if_open(user)
 
 /datum/preferences/proc/character_sheet_feature_is_new(feature_id)
 	if(!istext(feature_id))
@@ -1173,7 +1190,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						quirks -= Q
 			if(statpack.name != "Virtuous")
 				virtuetwo = GLOB.virtues[/datum/virtue/none]
-			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>Configure All</a><BR>"
+			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>Configure All</a>"
+			if(vice_onboarding)
+				dat += " <a href='?_src_=prefs;preference=vices_menu;task=input' style='color:#f1d669;font-weight:bold;'><small style='margin-left:6px;border:1px solid currentColor;padding:0 3px;'>PICK A VICE</small></a>"
+			dat += "<BR>"
 			var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
 			dat += "<b>Faith:</b> <a href='?_src_=prefs;preference=faith;task=input'>[selected_faith?.name || "FUCK!"]</a><BR>"
 			dat += "<b>Patron:</b> <a href='?_src_=prefs;preference=patron;task=input'>[selected_patron?.name || "FUCK!"]</a><BR>"
@@ -1614,6 +1634,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
+	if(character_sheet && !show_registration)
+		show_vice_onboarding(user)
 	notify_character_sheet_updates(user, sheet_was_visible)
 	update_preview_icon()
 //	onclose(user, "preferencess_window", src)
@@ -2055,6 +2077,9 @@ function setJobPrefRedirect(link) {
 	return TRUE
 
 /datum/preferences/proc/process_link(mob/user, list/href_list)
+	if(href_list["preference"] == "dismiss_vice_onboarding")
+		finish_vice_onboarding(user)
+		return
 	if(href_list["preference"] == "dismiss_sheet_feature")
 		dismiss_character_sheet_feature(user, href_list["feature"])
 		return
