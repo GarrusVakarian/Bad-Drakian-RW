@@ -574,7 +574,7 @@
 		after_intimate_climax(oral, splashed_user)
 
 /// Applies or accumulates a creampie drip status effect, correctly ORing new orifice flags onto an existing drip rather than silently dropping the second application.
-/proc/apply_creampie_drip(mob/living/carbon/human/target, orifice, use_long = FALSE, added_duration = 60 SECONDS, load_color)
+/proc/apply_creampie_drip(mob/living/carbon/human/target, orifice, use_long = FALSE, added_duration = 60 SECONDS, load_color, silent = FALSE)
 	if(!ishuman(target) || QDELETED(target) || !isnum(added_duration) || added_duration <= 0)
 		return FALSE
 	var/datum/status_effect/creampie_leak/existing = target.has_status_effect(/datum/status_effect/creampie_leak/long)
@@ -584,12 +584,13 @@
 		existing.sync_leak_clock()
 		existing.orifice |= orifice
 		existing.load_color = load_color
-		to_chat(target, span_love("I feel another warmth beginning to leak out of me."))
+		if(!silent)
+			to_chat(target, span_love("I feel another warmth beginning to leak out of me."))
 		existing.duration = world.time + min(max(existing.duration - world.time, 0) + added_duration, 60 MINUTES)
 		target.check_stuffed_input(TRUE)
 		return existing
 	var/leak_type = use_long ? /datum/status_effect/creampie_leak/long : /datum/status_effect/creampie_leak
-	var/datum/status_effect/creampie_leak/created = target.apply_status_effect(leak_type, orifice, min(added_duration, 60 MINUTES), load_color)
+	var/datum/status_effect/creampie_leak/created = target.apply_status_effect(leak_type, orifice, min(added_duration, 60 MINUTES), load_color, silent)
 	if(istype(created))
 		target.check_stuffed_input(TRUE)
 	return created
@@ -726,14 +727,16 @@
 	duration = 60 SECONDS
 	var/contents_to_drip = /datum/reagent/erpjuice/cum
 	var/load_color
+	var/silent_on_apply = FALSE
 	var/orifice = SEX_PART_NULL
 	var/last_leak_clock
 	var/next_clothing_check = 0
 	var/clothing_allows_dripping = FALSE
 
-/datum/status_effect/creampie_leak/on_creation(mob/living/new_owner, orifice_in = SEX_PART_NULL, added_duration = null, new_load_color)
+/datum/status_effect/creampie_leak/on_creation(mob/living/new_owner, orifice_in = SEX_PART_NULL, added_duration = null, new_load_color, silent = FALSE)
 	orifice = orifice_in
 	load_color = new_load_color
+	silent_on_apply = silent
 	if(isnum(added_duration))
 		duration = clamp(added_duration, 1, 60 MINUTES)
 	last_leak_clock = world.time
@@ -798,7 +801,8 @@
 
 /datum/status_effect/creampie_leak/on_apply()
 	RegisterSignal(owner, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(clean_up))
-	to_chat(owner, span_love("I feel a warmth beginning to leak out of me."))
+	if(!silent_on_apply)
+		to_chat(owner, span_love("I feel a warmth beginning to leak out of me."))
 	return ..()
 
 /datum/status_effect/creampie_leak/on_remove()

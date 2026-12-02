@@ -1,11 +1,18 @@
 // Eggs laid by ovipositors, egg-laying wombs and implanted hosts.
-// Built on the chicken egg so they can be eaten, fried and cracked like any other.
+// Built on the chicken egg so they can share its usual food interactions.
 
 /obj/item/reagent_containers/food/snacks/egg/laid
 	name = "soft egg"
 	desc = "A warm, smooth egg with a faintly yielding shell."
 	/// Real name of whoever formed this egg.
 	var/mother_name
+
+/obj/item/reagent_containers/food/snacks/egg/laid/maneater_seed
+	rotprocess = FALSE
+	uncrushable_underfoot = TRUE
+
+/obj/item/reagent_containers/food/snacks/egg/laid/maneater_seed/become_rotten(to_color, to_rename)
+	return FALSE
 
 /obj/item/reagent_containers/food/snacks/egg/laid/examine(mob/user)
 	. = ..()
@@ -70,7 +77,8 @@
 	if(!T)
 		return 0
 	for(var/list/appearance as anything in appearances)
-		var/obj/item/reagent_containers/food/snacks/egg/laid/egg = new(T)
+		var/egg_type = appearance["maneater_seed"] ? /obj/item/reagent_containers/food/snacks/egg/laid/maneater_seed : /obj/item/reagent_containers/food/snacks/egg/laid
+		var/obj/item/reagent_containers/food/snacks/egg/laid/egg = new egg_type(T)
 		egg.apply_egg_appearance(appearance)
 		egg.pixel_x = rand(-6, 6)
 		egg.pixel_y = rand(-6, 6)
