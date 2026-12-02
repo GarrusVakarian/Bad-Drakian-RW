@@ -65,6 +65,9 @@
 		return FALSE
 	return ..()
 
+/mob/living/carbon/human/species/familiar/get_emote_pitch()
+	return clamp(voice_pitch, 0.5, 2)
+
 /mob/living/carbon/human/species/familiar/proc/apply_familiar_anatomy(datum/familiar_prefs/preferences)
 	if(!preferences)
 		return FALSE
@@ -185,6 +188,7 @@
 	name = "familiar"
 	id = "familiar"
 	species_traits = list(NO_UNDERWEAR, NO_ORGAN_FEATURES, NO_BODYPART_FEATURES)
+	enflamed_icon = "Generic_mob_burning"
 	inherent_traits = list(
 		TRAIT_NOFALLDAMAGE1,
 		TRAIT_INFINITE_STAMINA,
