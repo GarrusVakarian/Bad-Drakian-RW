@@ -13,6 +13,11 @@
 	var/familiar_ooc_extra
 	var/familiar_ooc_extra_link
 	var/familiar_pronouns = THEY_THEM // Default pronouns
+	var/list/genitals = list(
+		"penis" = FALSE,
+		"vagina" = FALSE,
+		"breasts" = FALSE
+	)
 
 /datum/familiar_prefs/New(datum/preferences/passed_prefs)
 	. = ..()
@@ -115,8 +120,8 @@
 	flat_preview.Scale(flat_preview.Width() * 4, flat_preview.Height() * 4)
 	return "<div align='center'><img src='data:image/png;base64, [icon2base64(flat_preview)]' width='256px' height='256px' style='image-rendering: pixelated; image-rendering: crisp-edges;'></div>"
 
-/datum/familiar_prefs/proc/fam_show_ui()
-	var/client/client = prefs?.parent
+/datum/familiar_prefs/proc/fam_show_ui(mob/user)
+	var/client/client = user?.client || prefs?.parent
 	if (!client)
 		return
 
@@ -156,6 +161,18 @@
 			display_name = name
 			break
 	dat += "<br><b>Selected Familiar Type:</b> <a href='?_src_=familiar_prefs;preference=familiar_specie;task=select'>[display_name]</a>"
+	dat += "<br><b>Genitals:</b><br>"
+	var/list/genital_options = list(
+		"Penis" = "penis",
+		"Vagina" = "vagina",
+		"Breasts" = "breasts"
+	)
+	for (var/genital_label in genital_options)
+		var/genital_id = genital_options[genital_label]
+		var/status = genitals[genital_id] ? "Yes" : "No"
+		var/toggle_action = genitals[genital_id] ? "disable" : "enable"
+		dat += "&nbsp;&nbsp;[genital_label]: [status] "
+		dat += "<a href='?_src_=familiar_prefs;action=toggle_genital;genital=[genital_id];toggle=[toggle_action]'>[toggle_action == "enable" ? "Enable" : "Disable"]</a><br>"
 	dat += "<br><b>Familiar Color:</b> <span style='border: 1px solid #161616; background-color: #[familiar_color];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=familiar_prefs;preference=familiar_color;task=input'>Change</a>"
 	if (familiar_specie)
 		var/lore_blurb = GLOB.familiar_lore_blurbs[familiar_specie]
@@ -184,10 +201,18 @@
 	var/datum/browser/popup = new(client?.mob, "Be a Familiar", "<center>Be a Familiar</center>", 700, 500)
 	popup.set_window_options("can_close=1")
 	popup.set_content(dat.Join())
-	popup.open(FALSE)
+	popup.open()
 
 /datum/familiar_prefs/proc/fam_process_link(mob/user, list/href_list)
 	if(!user)
+		return
+
+	if(href_list["action"] == "toggle_genital")
+		var/genital = href_list["genital"]
+		var/toggle = href_list["toggle"]
+		if((genital in genitals) && (toggle in list("enable", "disable")))
+			genitals[genital] = (toggle == "enable")
+			fam_show_ui(user)
 		return
 
 	var/task = href_list["task"]
@@ -350,7 +375,7 @@
 				return
 
 	if(user.client)
-		fam_show_ui()
+		fam_show_ui(user)
 
 /datum/familiar_prefs/proc/load_familiar_prefs(savefile/S)
 	S["familiar_name"]					>> familiar_name
@@ -363,6 +388,12 @@
 	S["familiar_ooc_notes"]				>> familiar_ooc_notes
 	S["familiar_ooc_extra"]				>> familiar_ooc_extra
 	S["familiar_ooc_extra_link"]		>> familiar_ooc_extra_link
+	S["familiar_genitals_penis"]		>> genitals["penis"]
+	S["familiar_genitals_vagina"]		>> genitals["vagina"]
+	S["familiar_genitals_breasts"]		>> genitals["breasts"]
+	genitals["penis"] = !!genitals["penis"]
+	genitals["vagina"] = !!genitals["vagina"]
+	genitals["breasts"] = !!genitals["breasts"]
 	return TRUE
 
 /datum/familiar_prefs/proc/save_familiar_prefs(savefile/S)
@@ -376,6 +407,9 @@
 		WRITE_FILE(S["familiar_ooc_notes"] , familiar_ooc_notes)
 		WRITE_FILE(S["familiar_ooc_extra"] , familiar_ooc_extra)
 		WRITE_FILE(S["familiar_ooc_extra_link"] , familiar_ooc_extra_link)
+		WRITE_FILE(S["familiar_genitals_penis"] , genitals["penis"])
+		WRITE_FILE(S["familiar_genitals_vagina"] , genitals["vagina"])
+		WRITE_FILE(S["familiar_genitals_breasts"] , genitals["breasts"])
 	return TRUE
 
 

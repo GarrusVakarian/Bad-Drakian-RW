@@ -65,6 +65,65 @@
 		return FALSE
 	return ..()
 
+/mob/living/carbon/human/species/familiar/proc/apply_familiar_anatomy(datum/familiar_prefs/preferences)
+	if(!preferences)
+		return FALSE
+
+	var/wants_penis = !!preferences.genitals["penis"]
+	var/wants_vagina = !!preferences.genitals["vagina"]
+	var/wants_breasts = !!preferences.genitals["breasts"]
+
+	var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
+	var/obj/item/organ/testicles/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
+	if(wants_penis)
+		if(penis && penis.type != /obj/item/organ/penis/knotted/big)
+			penis.Remove(src)
+			qdel(penis)
+			penis = null
+		if(!penis)
+			penis = new /obj/item/organ/penis/knotted/big()
+			penis.Insert(src, TRUE, FALSE)
+		if(!testicles)
+			testicles = new()
+			testicles.ball_size = MAX_TESTICLES_SIZE
+			testicles.Insert(src, TRUE, FALSE)
+	else
+		if(penis)
+			penis.Remove(src)
+			qdel(penis)
+		if(testicles)
+			testicles.Remove(src)
+			qdel(testicles)
+
+	var/obj/item/organ/vagina/vagina = getorganslot(ORGAN_SLOT_VAGINA)
+	if(wants_vagina)
+		if(!vagina)
+			vagina = new /obj/item/organ/vagina()
+			vagina.accessory_type = /datum/sprite_accessory/vagina/furred
+			vagina.Insert(src, TRUE, FALSE)
+	else if(vagina)
+		vagina.Remove(src)
+		qdel(vagina)
+
+	var/obj/item/organ/breasts/breasts = getorganslot(ORGAN_SLOT_BREASTS)
+	if(wants_breasts)
+		if(!breasts)
+			breasts = new()
+			breasts.Insert(src, TRUE, FALSE)
+	else if(breasts)
+		breasts.Remove(src)
+		qdel(breasts)
+
+	for(var/slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_TESTICLES, ORGAN_SLOT_VAGINA, ORGAN_SLOT_BREASTS))
+		var/obj/item/organ/organ = getorganslot(slot)
+		if(organ)
+			dna.organ_dna[slot] = organ.create_organ_dna()
+		else
+			dna.organ_dna -= slot
+
+	update_body()
+	return TRUE
+
 /mob/living/carbon/human/species/familiar/examine(mob/user)
 	. = ..()
 	var/datum/familiar_prefs/familiar_preferences = client?.prefs?.familiar_prefs

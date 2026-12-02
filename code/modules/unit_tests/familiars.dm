@@ -20,6 +20,40 @@
 		set_familiar_summoner(familiar_mob, null)
 		TEST_ASSERT_NULL(get_familiar_summoner(familiar_mob), "[familiar_name] summoner was not cleared")
 
+/datum/unit_test/familiar_anatomy/Run()
+	var/mob/living/carbon/human/species/familiar/rune_rat/familiar = allocate(/mob/living/carbon/human/species/familiar/rune_rat, run_loc_floor_bottom_left)
+	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	var/datum/familiar_prefs/preferences = new
+	TEST_ASSERT(!preferences.genitals["penis"] && !preferences.genitals["vagina"] && !preferences.genitals["breasts"], "Familiar genital preferences should default off")
+
+	preferences.fam_process_link(user, list("action" = "toggle_genital", "genital" = "penis", "toggle" = "enable"))
+	TEST_ASSERT(preferences.genitals["penis"], "Familiar genital toggle link did not enable the penis preference")
+	preferences.fam_process_link(user, list("action" = "toggle_genital", "genital" = "penis", "toggle" = "disable"))
+	TEST_ASSERT(!preferences.genitals["penis"], "Familiar genital toggle link did not disable the penis preference")
+
+	preferences.genitals["penis"] = TRUE
+	preferences.genitals["vagina"] = TRUE
+	preferences.genitals["breasts"] = TRUE
+	TEST_ASSERT(familiar.apply_familiar_anatomy(preferences), "Familiar anatomy preferences were not applied")
+
+	var/obj/item/organ/penis/penis = familiar.getorganslot(ORGAN_SLOT_PENIS)
+	TEST_ASSERT(istype(penis, /obj/item/organ/penis/knotted/big), "Penis preference did not create the familiar's configured penis")
+	var/obj/item/organ/testicles/testicles = familiar.getorganslot(ORGAN_SLOT_TESTICLES)
+	TEST_ASSERT(testicles && testicles.ball_size == MAX_TESTICLES_SIZE, "Penis preference did not create max-size testicles")
+	var/obj/item/organ/vagina/vagina = familiar.getorganslot(ORGAN_SLOT_VAGINA)
+	TEST_ASSERT(vagina && vagina.accessory_type == /datum/sprite_accessory/vagina/furred, "Vagina preference did not create a furred vagina")
+	TEST_ASSERT(istype(familiar.getorganslot(ORGAN_SLOT_BREASTS), /obj/item/organ/breasts), "Breasts preference did not create breasts")
+
+	preferences.genitals["penis"] = FALSE
+	preferences.genitals["vagina"] = FALSE
+	preferences.genitals["breasts"] = FALSE
+	familiar.apply_familiar_anatomy(preferences)
+	TEST_ASSERT_NULL(familiar.getorganslot(ORGAN_SLOT_PENIS), "Disabled penis preference left a penis")
+	TEST_ASSERT_NULL(familiar.getorganslot(ORGAN_SLOT_TESTICLES), "Disabled penis preference left testicles")
+	TEST_ASSERT_NULL(familiar.getorganslot(ORGAN_SLOT_VAGINA), "Disabled vagina preference left a vagina")
+	TEST_ASSERT_NULL(familiar.getorganslot(ORGAN_SLOT_BREASTS), "Disabled breasts preference left breasts")
+	qdel(preferences)
+
 /datum/unit_test/familiar_stoneform/Run()
 	var/mob/living/carbon/human/species/familiar/pondstone_toad/toad = allocate(/mob/living/carbon/human/species/familiar/pondstone_toad, run_loc_floor_bottom_left)
 	var/obj/effect/proc_holder/spell/self/stillness_of_stone/spell = new

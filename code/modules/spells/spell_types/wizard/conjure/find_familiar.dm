@@ -418,6 +418,7 @@
 		to_chat(notify, span_warning("Familiar summoning failed: Mind transfer failed."))
 		qdel(awakener)
 		return null
+	awakener.apply_familiar_anatomy(prefs)
 	if (from_lobby)
 		awakener.stop_sound_channel(CHANNEL_LOBBYMUSIC)
 
