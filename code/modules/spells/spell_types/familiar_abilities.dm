@@ -3,6 +3,33 @@
 #define STARSEERS_CRY_RANGE 7
 #define SOOTHING_BLOOM_RANGE 5
 
+// Familiar bodies have no night-vision eye organ, so adjust their lighting plane directly.
+/obj/effect/proc_holder/spell/self/familiar_nighteyes
+	name = "Nighteyes"
+	desc = "Cycle through four levels of darkness visibility."
+	action_icon_state = "darkvision"
+	recharge_time = 1 SECONDS
+	antimagic_allowed = TRUE
+	breaks_invisibility = FALSE
+
+/obj/effect/proc_holder/spell/self/familiar_nighteyes/cast(list/targets, mob/living/user)
+	if(!istype(user, /mob/living/simple_animal/pet/familiar))
+		// revert_cast requires a real actor; never fall back to usr here.
+		if(isliving(user))
+			revert_cast(user)
+		return FALSE
+	switch(user.lighting_alpha)
+		if(LIGHTING_PLANE_ALPHA_VISIBLE)
+			user.lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE
+		if(LIGHTING_PLANE_ALPHA_MOSTLY_VISIBLE)
+			user.lighting_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
+		if(LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE)
+			user.lighting_alpha = LIGHTING_PLANE_ALPHA_INVISIBLE
+		else
+			user.lighting_alpha = LIGHTING_PLANE_ALPHA_VISIBLE
+	user.update_sight()
+	return TRUE
+
 /obj/effect/proc_holder/spell/self/message_summoner
 	name = "Message Summoner"
 	recharge_time = 1 SECONDS
@@ -14,16 +41,23 @@
 
 	if(!summoner || !isliving(summoner) || !summoner.mind)
 		to_chat(user, span_warning("You cannot sense your summoner's mind."))
-		revert_cast()
+		revert_cast(user)
 		return FALSE
 
-	var/message = sanitize(input(user, "You make a connection. What are you trying to say?"))
+	var/raw_message = input(user, "You make a connection. What are you trying to say?") as text|null
+	var/message = sanitize(raw_message)
+	if(QDELETED(user))
+		return FALSE
 	if(!message)
-		revert_cast()
+		revert_cast(user)
+		return FALSE
+	if(QDELETED(summoner) || user.familiar_summoner != summoner || !summoner.mind)
+		to_chat(user, span_warning("You cannot sense your summoner's mind."))
+		revert_cast(user)
 		return FALSE
 	to_chat_immediate(summoner, "Arcane whispers fill the back of my head, resolving into [user.real_name]'s voice: <font color=#7246ff>[message]</font>")
 	user.visible_message("[user.name] mutters an incantation and their mouth briefly flashes white.")
-	user.whisper(message)
+	user.whisper(raw_message)
 	log_game("[key_name(user)] sent a message to [key_name(summoner)] with contents [message]")
 	return TRUE
 

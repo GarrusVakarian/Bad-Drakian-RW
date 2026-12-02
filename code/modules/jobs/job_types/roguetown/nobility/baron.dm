@@ -16,7 +16,7 @@
 	tutorial = "Through birthright, favors or intrigue you have landed yourself in the position of being the baron of the outer reaches of the duchy. You swore fealty to the duke and are given significant independence to run lowtown as you see fit, you hold sway in its dealings and in absence of higher authority the local garrison will answer to you. You hold command over the lowtown garrison, although upon request the crown can call upon your men to join their greater army."
 	whitelist_req = FALSE
 	give_bank_account = 40
-	min_pq = 9
+	min_pq = 10
 	max_pq = null
 	round_contrib_points = 3
 	cmode_music = 'sound/music/combat_noble.ogg'
@@ -35,7 +35,8 @@
 		addtimer(CALLBACK(L, TYPE_PROC_REF(/mob, baron_color_choice)), 50)
 
 /datum/outfit/job/roguetown/baron
-	neck = /obj/item/roguekey/manor
+	belt_contents = list(/obj/item/roguekey/manor = 1)
+	unique_belt_contents = list(/obj/item/roguekey/manor)
 	id = /obj/item/scomstone/bad/garrison
 	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/formal
 	pants = /obj/item/clothing/under/roguetown/trou/formal
@@ -79,7 +80,12 @@
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
 	backr = /obj/item/storage/backpack/rogue/satchel
-	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baronretainer = 1)
+	belt_contents = list(
+		/obj/item/roguekey/manor = 1,
+		/obj/item/roguekey/baron = 1,
+		/obj/item/storage/keyring/baronretainer = 1,
+	)
+	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1)
 
 /datum/advclass/baron/landed_knight
 	parent_type = /datum/advclass
@@ -114,4 +120,9 @@
 	r_hand = /obj/item/rogueweapon/sword/sabre/dec
 	backl = /obj/item/rogueweapon/shield/iron
 	backr = /obj/item/storage/backpack/rogue/satchel
-	backpack_contents = list(/obj/item/roguekey/baron = 1, /obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1, /obj/item/storage/keyring/baronretainer = 1)
+	belt_contents = list(
+		/obj/item/roguekey/manor = 1,
+		/obj/item/roguekey/baron = 1,
+		/obj/item/storage/keyring/baronretainer = 1,
+	)
+	backpack_contents = list(/obj/item/rogueweapon/huntingknife/idagger/steel = 1, /obj/item/rogueweapon/scabbard/sheath/royal = 1)

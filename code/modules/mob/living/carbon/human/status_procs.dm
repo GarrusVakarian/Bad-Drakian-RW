@@ -1,5 +1,5 @@
 
-/mob/living/carbon/human/Stun(amount, updating = TRUE, ignore_canstun = FALSE)
+/mob/living/carbon/human/Stun(amount, updating = TRUE, ignore_canstun = FALSE, stun_effect = STATUS_EFFECT_STUN)
 	amount = dna.species.spec_stun(src,amount)
 	return ..()
 
@@ -11,7 +11,7 @@
 	amount = dna.species.spec_stun(src, amount)
 	return ..()
 
-/mob/living/carbon/human/Immobilize(amount, updating = TRUE, ignore_canstun = FALSE)
+/mob/living/carbon/human/Immobilize(amount, updating = TRUE, ignore_canstun = FALSE, immobilize_effect = STATUS_EFFECT_IMMOBILIZED)
 	amount = dna.species.spec_stun(src, amount)
 	return ..()
 
@@ -22,7 +22,7 @@
 		amount *= rand(1.25, 1.3)
 	return ..()
 
-/mob/living/carbon/human/Sleeping(amount, updating = 1, ignore_canstun = 0)
+/mob/living/carbon/human/Sleeping(amount, updating = 1, ignore_canstun = 0, aghost_unattended = FALSE)
 	if(HAS_TRAIT(src, TRAIT_HEAVY_SLEEPER))
 		amount *= rand(1.25, 1.3)
 	return ..()

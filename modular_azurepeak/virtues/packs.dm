@@ -4,6 +4,15 @@
 	/// List of virtue types that this pack grants
 	var/list/granted_virtues = list()
 
+/datum/virtue/pack/get_fitted_prosthetics()
+	. = ..()
+	if(length(.))
+		return
+	for(var/virtue_path as anything in granted_virtues)
+		var/datum/virtue/virtue = GLOB.virtues[virtue_path]
+		if(length(virtue?.fitted_prosthetics))
+			LAZYADD(., virtue.fitted_prosthetics)
+
 /datum/virtue/pack/apply_to_human(mob/living/carbon/human/recipient)
 	. = ..()
 	// Apply all virtues in the pack without checking triumphs (pack already cost triumphs)
@@ -15,111 +24,90 @@
 // Bronze Biceps Pack: Both Bronze Arms
 // For those who have replaced both arms with mechanical prosthetics
 /datum/virtue/pack/bronzebiceps
-	name = "Bronze Biceps (-2 TRI)"
+	name = "Bronze Biceps"
 	desc = "Through wealth, misfortune, or perhaps experimentation, both of my arms have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzearm_r,
 		/datum/virtue/utility/bronzearm_l
 	)
-	custom_text = "Grants both Bronze Arm virtues:\n\
-	- Bronze Arm (R): Right arm replaced with bronze prosthetic\n\
-	- Bronze Arm (L): Left arm replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces both arms with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Heels Pack: Both Bronze Legs
 // For those who have replaced both legs with mechanical prosthetics
 /datum/virtue/pack/bronzeheel
-	name = "Bronze Heels (-2 TRI)"
+	name = "Bronze Heels"
 	desc = "Through wealth, misfortune, or perhaps experimentation, both of my legs have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzeleg_r,
 		/datum/virtue/utility/bronzeleg_l
 	)
-	custom_text = "Grants both Bronze Leg virtues:\n\
-	- Bronze Leg (R): Right leg replaced with bronze prosthetic\n\
-	- Bronze Leg (L): Left leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces both legs with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Southpaw Pack: Both Bronze Right Limbs
 // For those who have replaced both right limbs with mechanical prosthetics
 /datum/virtue/pack/bronzeright
-	name = "Bronze Southpaw (-2 TRI)"
+	name = "Bronze Southpaw"
 	desc = "Through wealth, misfortune, or perhaps experimentation, both of my right arm and leg have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzearm_r,
 		/datum/virtue/utility/bronzeleg_r
 	)
-	custom_text = "Grants both right Bronze limb virtues:\n\
-	- Bronze Arm (R): Right arm replaced with bronze prosthetic\n\
-	- Bronze Leg (R): Right leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces the right arm and right leg with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Orthodox Pack: Both Bronze Left Limbs
 // For those who have replaced both left limbs with mechanical prosthetics
 /datum/virtue/pack/bronzeleft
-	name = "Bronze Orthodox (-2 TRI)"
-	desc = "Through wealth, misfortune, or perhaps experimentation, both of my arms have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	name = "Bronze Orthodox"
+	desc = "Through wealth, misfortune, or perhaps experimentation, my left arm and leg have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzearm_l,
 		/datum/virtue/utility/bronzeleg_l
 	)
-	custom_text = "Grants both Left Bronze limb virtues:\n\
-	- Bronze Arm (L): Left arm replaced with bronze prosthetic\n\
-	- Bronze Leg (L): Left leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces the left arm and left leg with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Crosspaw Right Pack: One Bronze Right arm, One Bronze Left Leg
 // For those who have replaced right arm and left leg with prosthetics
 /datum/virtue/pack/bronzemixedr
-	name = "Bronze Crosspaw Right (-2 TRI)"
+	name = "Bronze Crosspaw Right"
 	desc = "Through wealth, misfortune, or perhaps experimentation, my right arm and left leg have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzearm_r,
 		/datum/virtue/utility/bronzeleg_l
 	)
-	custom_text = "Grants Bronze Arm Right and Brozne Leg Left virtues:\n\
-	- Bronze Arm (R): Right arm replaced with bronze prosthetic\n\
-	- Bronze Leg (L): Left leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces the right arm and left leg with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Crosspaw Left Pack: One Bronze Left arm, One Bronze Right Leg
 // For those who have replaced left arm and right leg with prosthetics
 /datum/virtue/pack/bronzemixedl
-	name = "Bronze Crosspaw Left (-2 TRI)"
+	name = "Bronze Crosspaw Left"
 	desc = "Through wealth, misfortune, or perhaps experimentation, my left arm and right leg been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 2
+	triumph_cost = 0
 	granted_virtues = list(
 		/datum/virtue/utility/bronzearm_l,
 		/datum/virtue/utility/bronzeleg_r
 	)
-	custom_text = "Grants Bronze Arm Left and Bronze Leg Right virtues:\n\
-	- Bronze Arm (L): Left arm replaced with bronze prosthetic\n\
-	- Bronze Leg (R): Right leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	custom_text = "Replaces the left arm and right leg with bronze prosthetics and grants +2 Engineering."
 
 // Bronze Golem Pack: Both Bronze Arms and Legs
 // For those who have replaced both arms and legs with mechanical prosthetics
 /datum/virtue/pack/bronzegolem
-	name = "Bronze Golem (-6 TRI)"
-	desc = "Through wealth, misfortune, or perhaps experimentation, both of my arms and legs have been replaced with bronze prosthetics. I am part man, part machine - a walking testament to artifice."
-	triumph_cost = 6
-	granted_virtues = list(
-		/datum/virtue/utility/bronzearm_r,
-		/datum/virtue/utility/bronzearm_l,
-		/datum/virtue/utility/bronzeleg_r,
-		/datum/virtue/utility/bronzeleg_l
+	name = "Bronze Golem (-2 TRI)"
+	desc = "Through wealth, misfortune, or experimentation, all four of my limbs have been replaced with bronze prosthetics."
+	triumph_cost = 2
+	added_skills = list(list(/datum/skill/craft/engineering, 2, 6))
+	fitted_prosthetics = list(
+		/obj/item/bodypart/r_arm/prosthetic/bronzeright/fitted,
+		/obj/item/bodypart/l_arm/prosthetic/bronzeleft/fitted,
+		/obj/item/bodypart/r_leg/prosthetic/bronzeright/fitted,
+		/obj/item/bodypart/l_leg/prosthetic/bronzeleft/fitted,
 	)
-	custom_text = "Grants both Bronze Arm and Leg virtues:\n\
-	- Bronze Arm (R): Right arm replaced with bronze prosthetic\n\
-	- Bronze Arm (L): Left arm replaced with bronze prosthetic\n\
-	- Bronze Leg (R): Right leg replaced with bronze prosthetic\n\
-	- Bronze Leg (L): Left leg replaced with bronze prosthetic\n\
-	- +1 Engineering skill from studying the mechanisms"
+	incompatible_vices = list(/datum/charflaw/limbloss/arm_r, /datum/charflaw/limbloss/arm_l, /datum/charflaw/limbloss/leg_r, /datum/charflaw/limbloss/leg_l)
+	custom_text = "Replaces both arms and both legs with bronze prosthetics and grants +2 Engineering."
 
 // Enchanting Performer Pack: Socialite + Performer + Second Voice
 // For entertainers, bards, and charismatic performers
@@ -175,7 +163,7 @@
 	)
 	custom_text = "Grants two virtues for the city servant:\n\
 	- Resident: City residency, treasury account, home in the city\n\
-	- Cunning Provisioner: Cooking & Fishing skills, chef's or fisher's cooling backpack stashed (HOMESTEAD_EXPERT)"
+	- Cunning Provisioner: Cooking, Fishing, and Butchering skills, chef's or fisher's cooling backpack stashed (HOMESTEAD_EXPERT)"
 
 // Man in The Pub Pack: Resident + Pilgrim
 /datum/virtue/pack/pubman
@@ -206,6 +194,7 @@
 // Arcyne Worshiper Pack: Arcyne Potential + Devotee
 /datum/virtue/pack/arcyneworkship
 	name = "Arcyne Worshiper (-6 TRI)"
+	incompatible_virtues = list(/datum/virtue/combat/magical_potential)
 	desc = "I have found that not all things can be answered with magic, and that sometimes the unseen hands of the gods are needed. In devoting myself to both paths, i am great for the journey ahead."
 	triumph_cost = 6
 	granted_virtues = list(
@@ -258,7 +247,7 @@
 // Volf In Sheep's Clothing Pack: Resident + Defiled Keyholder
 /datum/virtue/pack/volfsheep
 	name = "Volf In Sheep's Clothing (-4 TRI)"
-	desc = "They let me into their businesses, their taverns, their homes, never knowing what lies behind this fake smile. But when the others come to bring down the 10, they will have friends inside the walls."
+	desc = "They let me into their businesses, their taverns, their homes, never knowing what lies behind this fake smile. But when the others come to bring down the Ten, they will have friends inside the walls.<br><i>For heretical characters. Keep both hideouts’ locations and entrances secret. Whatever unholy things you find inside must stay secret at all costs.</i>"
 	triumph_cost = 4
 	granted_virtues = list(
 		/datum/virtue/utility/resident,
@@ -266,7 +255,7 @@
 	)
 	custom_text = "Grants two virtues for the Volf In Sheep's Clothing:\n\
 	- Resident: City residency, treasury account, home in the city\n\
-	- Defiled Keyholder: Know the location of the local heretic conclave"
+	- Defiled Keyholder: Knows the location of the local heretic conclave and the bandit hideout"
 
 // Street Fencer Pack: Resident + Duelist
 /datum/virtue/pack/streetfencer

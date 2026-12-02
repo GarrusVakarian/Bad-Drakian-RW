@@ -3,6 +3,7 @@
 // The baseline point_cost is one.
 
 /datum/quirk/blooddrinker
+	carries_to_beast_form = TRUE
 	name = "Blood Drinker"
 	point_cost = 1
 	desc = "Blood quenches my thirst without turning my stomach."
@@ -16,6 +17,68 @@
 		return "Licker"
 	return ..()
 
+/datum/quirk/amphibious
+	carries_to_beast_form = TRUE
+	name = "Amphibious"
+	point_cost = 1
+	desc = "Through some quirk of my heritage, I can breathe in water just as readily as in air."
+	custom_text = "Allows breathing underwater."
+	added_traits = list(TRAIT_WATERBREATHING)
+
+/datum/quirk/fat_knot
+	carries_to_beast_form = TRUE
+	name = "Fat Knot"
+	point_cost = 0
+	desc = "My knot is thick enough to always keep partners stuck on it."
+	custom_text = "Counts as Large cock size for movement retention. This lets you always drag knotted people behind you hands-free."
+	added_traits = list(TRAIT_FAT_KNOT)
+
+/datum/quirk/high_production
+	carries_to_beast_form = TRUE
+	name = "High Seed Production"
+	point_cost = 0
+	desc = "My body produces a larger volume of seed than average."
+	custom_text = "Counts as having Large testicle size for how much cum you can store and release."
+	added_traits = list(TRAIT_HIGH_SEED_PRODUCTION)
+
+/datum/quirk/quick_load_recovery
+	carries_to_beast_form = TRUE
+	name = "Quick Seed Recovery"
+	point_cost = 0
+	desc = "I recover quickly after being spent."
+	custom_text = "Recover spent loads four times as fast."
+	added_traits = list(TRAIT_QUICK_SEED_RECOVERY)
+
+/datum/quirk/high_milk_production
+	carries_to_beast_form = TRUE
+	name = "High Milk Production"
+	point_cost = 0
+	desc = "I can store and release more milk when lactating."
+	custom_text = "I refill 5% of my milk capacity per minute at 2.5 times the normal nutrition cost per tick. Use the button below to choose which chest size counts for milk storage and release."
+	added_traits = list(TRAIT_HIGH_MILK_PRODUCTION)
+
+/datum/quirk/high_milk_production/apply_to_human(mob/living/carbon/human/recipient)
+	recipient.milk_production_size = sanitize_milk_production_size(recipient.client?.prefs?.milk_production_size)
+
+/datum/quirk/high_milk_production/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
+	form.milk_production_size = original.milk_production_size
+
+/mob/living/carbon/human
+	/// Snapshot from character setup so changing slots does not change a spawned character.
+	var/milk_production_size = LARGE_BREASTS_SIZE
+
+/proc/sanitize_milk_production_size(size)
+	if(!is_valid_breast_size(size))
+		return LARGE_BREASTS_SIZE
+	return size
+
+/datum/quirk/deliciousmilk
+	name = "Extra-Nutritious Milk"
+	point_cost = 1
+	desc = "My milk is particularly packed full of nutrients and has a taste that's appealing to most palates."
+	custom_text = "Your breastmilk is extra nutritious and confers a small buff when drank."
+	added_traits = list(TRAIT_DELICIOUS_MILK)
+
 /datum/quirk/acquiredtastes
 	name = "Acquired Tastes"
 	desc = "Despite my unorthodox tastes, I'm always prepared to handle a guest with the toys, assorted gear and emberwine I keep stashed."
@@ -28,6 +91,13 @@
 	custom_text = "Adds a Bag of Cursed Fetish Gear containing a cursed collar and chastity cage, a blindfold, a rope leash, emberwine, a wooden dildo, cloth, a chain, a whip, and a branding iron to your stash."
 	added_stashed_items = list("Bag of Cursed Fetish Gear" = /obj/item/storage/roguebag/cursed_keepsakes)
 	incompatible_quirks = list(/datum/quirk/acquiredtastes)
+
+/datum/quirk/saccharine_keepsake
+	name = "Saccharine Keepsake"
+	point_cost = 1
+	desc = "I keep a pink crayon imbued with Baotha's saccharine blessing."
+	custom_text = "Adds a reusable magical crayon to your stash. Any holder can use it to draw Baotha's fertility mark on a character's exposed lower abdomen. It enables pregnancy without the usual reproductive anatomy."
+	added_stashed_items = list("Saccharine Crayon" = /obj/item/baotha_crayon)
 
 /datum/quirk/dream_dust
 	name = "Dream Dust"
@@ -55,10 +125,11 @@
 	name = "Orgasm Denier"
 	point_cost = 0
 	desc = "I know just when to hold back, leaving my partner wanting more."
-	custom_text = "Adds an Orgasm Denial toggle to your ERP panel, off by default. During paired panel actions, it can prevent your partner's climax and reset their arousal to 30, if they have Enable Edging Content turned on. Denial adds 6 stress for 5 minutes without stacking; a successful climax clears it."
+	custom_text = "Adds an Orgasm Denial toggle to your ERP panel, off by default. While it’s on, you can stop your partner from climaxing during paired panel actions and bring their arousal back to 30, as long as they’ve enabled Edging Content."
 	added_traits = list(TRAIT_ORGASM_DENIER)
 
 /datum/quirk/heightened_sensitivity
+	carries_to_beast_form = TRUE
 	name = "Heightened Sensitivity"
 	point_cost = 0
 	desc = "Even the slightest stimulation sends a shiver through me."
@@ -68,6 +139,7 @@
 	incompatible_traits = list(TRAIT_DULLED_SENSITIVITY)
 
 /datum/quirk/dulled_sensitivity
+	carries_to_beast_form = TRUE
 	name = "Dulled Sensitivity"
 	point_cost = 0
 	desc = "It takes more stimulation to stir my senses."
@@ -82,7 +154,40 @@
 	point_cost = 0
 	added_traits = list(TRAIT_COMICSANS)
 
+/datum/quirk/bronzearm_r
+	name = "Bronze Arm (R)"
+	desc = "My right arm was replaced with a bronze prosthetic."
+	custom_text = "Starts with a fitted bronze arm that can jam and can be repaired with a hammer or Mending."
+	point_cost = 1
+	fitted_prosthetics = list(/obj/item/bodypart/r_arm/prosthetic/bronzeright/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/arm_r)
+
+/datum/quirk/bronzearm_l
+	name = "Bronze Arm (L)"
+	desc = "My left arm was replaced with a bronze prosthetic."
+	custom_text = "Starts with a fitted bronze arm that can jam and can be repaired with a hammer or Mending."
+	point_cost = 1
+	fitted_prosthetics = list(/obj/item/bodypart/l_arm/prosthetic/bronzeleft/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/arm_l)
+
+/datum/quirk/bronzeleg_r
+	name = "Bronze Leg (R)"
+	desc = "My right leg was replaced with a bronze prosthetic."
+	custom_text = "Starts with a fitted bronze leg that can jam and can be repaired with a hammer or Mending."
+	point_cost = 1
+	fitted_prosthetics = list(/obj/item/bodypart/r_leg/prosthetic/bronzeright/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/leg_r)
+
+/datum/quirk/bronzeleg_l
+	name = "Bronze Leg (L)"
+	desc = "My left leg was replaced with a bronze prosthetic."
+	custom_text = "Starts with a fitted bronze leg that can jam and can be repaired with a hammer or Mending."
+	point_cost = 1
+	fitted_prosthetics = list(/obj/item/bodypart/l_leg/prosthetic/bronzeleft/fitted)
+	incompatible_vices = list(/datum/charflaw/limbloss/leg_l)
+
 /datum/quirk/deadnose
+	carries_to_beast_form = TRUE
 	name = "Dead Nose"
 	desc = "My nose is numb to the smell of decay."
 	warning_text = "This quirk costs nothing and does not apply if you are playing a role that already has a dead nose!"
@@ -105,6 +210,7 @@
 	added_traits = list(TRAIT_DWARVEN_CHEF)
 
 /datum/quirk/empath
+	carries_to_beast_form = TRUE
 	name = "Empath"
 	desc = "I can notice when people are in pain."
 	warning_text = "This quirk costs nothing and does not apply if you are playing a role that is already an empath!"
@@ -112,7 +218,26 @@
 	incompatible_virtues = list(/datum/virtue/utility/socialite)
 	incompatible_traits = list(TRAIT_EMPATH)
 
+/datum/quirk/erotic_drainer
+	name = TRAIT_EVIL_DRAINER
+	desc = "I can slowly drain my partner's vitality."
+	point_cost = 1
+	custom_text = "Erotic actions in combat mode severely reduce your partner's attributes for up to 15 minutes. Cannot be combined with Erotic Energy Drainer."
+	added_traits = list(TRAIT_EVIL_DRAINER)
+	incompatible_quirks = list(/datum/quirk/erotic_energy_drainer)
+	incompatible_traits = list(TRAIT_EVIL_DRAINER, TRAIT_EROTIC_ENERGY_DRAINER)
+
+/datum/quirk/erotic_energy_drainer
+	name = TRAIT_EROTIC_ENERGY_DRAINER
+	desc = "I can draw on my partner's energy to replenish my own."
+	point_cost = 1
+	custom_text = "Erotic actions in combat mode drain your partner's energy to restore your own. Cannot be combined with Erotic Drainer."
+	added_traits = list(TRAIT_EROTIC_ENERGY_DRAINER)
+	incompatible_quirks = list(/datum/quirk/erotic_drainer)
+	incompatible_traits = list(TRAIT_EVIL_DRAINER, TRAIT_EROTIC_ENERGY_DRAINER)
+
 /datum/quirk/fabledlover
+	carries_to_beast_form = TRUE
 	name = "Fabled Lover"
 	desc = "It's a lucky thing to share my bed."
 	warning_text = "This quirk does not apply if you are playing a role that is already a fabled lover!"
@@ -141,6 +266,7 @@
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/customization_trait, pick_stashed_instrument), recipient), 50)
 
 /datum/quirk/largeframe
+	added_traits = list(TRAIT_LARGE_FRAME)
 	name = "Large Frame"
 	desc = "I'm simply built bigger than most. My strength and hardiness has nothing to show for my size, though."
 	custom_text = "This quirk increases your sprite size. Incompatible with the Giant virtue."
@@ -153,13 +279,15 @@
 	recipient.update_transform()
 
 /datum/quirk/resilientlover
+	carries_to_beast_form = TRUE
 	name = "Resilient Lover"
 	desc = "My body is resilient during intimacy."
-	custom_text = "Take one third of oxygen and brute damage from ERP panel mechanics and prevent pelvis and jaw fractures from those actions. Automatic pain complaints are suppressed; critical pain sounds become softer groans while preserving sadomasochistic vices satisfaction."
+	custom_text = "You take only a third of the usual oxygen and brute damage from ERP panel actions, and those actions can’t break your pelvis or jaw. Your character stays quiet through ordinary pain and groans softly in critical pain."
 	point_cost = 0
 	added_traits = list(TRAIT_RESILIENT_LOVER)
 
 /datum/quirk/poppable
+	carries_to_beast_form = TRUE
 	name = "Size Sensitive"
 	desc = "My body is fragile during intimacy."
 	custom_text = "Run the risk of being seriously, fatally injured during rough intimacy."
@@ -167,14 +295,20 @@
 	added_traits = list(TRAIT_POPPABLE)
 
 /datum/quirk/redolent
+	carries_to_beast_form = TRUE
 	name = "Redolent"
-	desc = "My body odor is strong and distinct. Without regular baths, others will notice..."
+	desc = "My body odor is strong and distinct."
 	point_cost = 1
 	added_traits = list(TRAIT_REDOLENT)
 
 /datum/quirk/redolent/apply_to_human(mob/living/carbon/human/recipient)
 	recipient.redolent_scent_type = recipient.client?.prefs?.redolent_type || "Neutral"
 	recipient.redolent_scent = recipient.client?.prefs?.redolent_scent || ""
+
+/datum/quirk/redolent/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
+	form.redolent_scent_type = original.redolent_scent_type
+	form.redolent_scent = original.redolent_scent
+	form.redolent_last_aura_tick = original.redolent_last_aura_tick
 
 // Redolent scent state and behavior. This is purely quirk-driven now: the quirk applies
 // TRAIT_REDOLENT, the mob holds the scent state, and life.dm drives handle_redolent_scent().
@@ -183,21 +317,22 @@
 	var/redolent_scent_type = "Neutral"
 	/// Player-written description of our scent.
 	var/redolent_scent = ""
-	/// Bathing suppresses our scent until this world.time.
-	var/redolent_suppressed_until = 0
+	/// Whether a borrowed scent currently needs the shared scent indicator.
+	var/redolent_contact_visible = FALSE
 	/// The last time our scent aura pulsed.
 	var/redolent_last_aura_tick = 0
 
 /mob/living/carbon/human/proc/is_redolent_reeking()
-	return HAS_TRAIT(src, TRAIT_REDOLENT) && world.time >= redolent_suppressed_until
-
-/mob/living/carbon/human/proc/redolent_on_bath()
-	redolent_suppressed_until = world.time + 30 MINUTES
-	remove_status_effect(/datum/status_effect/debuff/redolent_stink)
-	to_chat(src, span_notice("I scrub the stink away. I should stay fresh for a while."))
+	return HAS_TRAIT(src, TRAIT_REDOLENT)
 
 /mob/living/carbon/human/proc/redolent_apply_contact_stink(mob/living/carbon/human/target)
-	target.apply_status_effect(/datum/status_effect/debuff/stinky_contact, redolent_scent_type, redolent_scent)
+	if(QDELETED(target) || target == src)
+		return
+	var/datum/status_effect/debuff/stinky_contact/contact = target.has_status_effect(/datum/status_effect/debuff/stinky_contact)
+	if(!contact)
+		contact = target.apply_status_effect(/datum/status_effect/debuff/stinky_contact)
+	if(contact)
+		contact.add_scent(redolent_scent_type, redolent_scent)
 
 /mob/living/carbon/human/proc/handle_redolent_scent()
 	var/should_reek = is_redolent_reeking() && can_smell()
@@ -208,7 +343,7 @@
 				should_reek = FALSE
 				break
 
-	if(should_reek && redolent_scent_type != "Pleasant")
+	if(redolent_contact_visible || (should_reek && redolent_scent_type != "Pleasant"))
 		apply_status_effect(/datum/status_effect/debuff/redolent_stink)
 	else
 		remove_status_effect(/datum/status_effect/debuff/redolent_stink)
@@ -238,20 +373,24 @@
 		lines += redolent_examine_text(redolent_scent_type, redolent_scent)
 	var/datum/status_effect/debuff/stinky_contact/contact_stink = has_status_effect(/datum/status_effect/debuff/stinky_contact)
 	if(contact_stink)
-		lines |= contact_stink.get_examine_text()
+		lines |= contact_stink.get_examine_lines()
 	return lines
 
 /proc/redolent_aura_tick_delay(scent_type)
 	return 30 SECONDS
 
 /proc/redolent_examine_text(scent_type, scent)
-	var/scent_text = html_encode(scent || "an unusual scent")
+	var/scent_text = trim(scent) || "an unusual scent"
+	var/static/list/sentence_endings = list(".", "!", "?", "…", "。", "！", "？")
+	if(!(copytext_char(scent_text, -1) in sentence_endings))
+		scent_text += "."
+	scent_text = html_encode(scent_text)
 	switch(scent_type)
 		if("Gross")
-			return span_greentext("They reek of [scent_text].")
+			return span_greentext("They reek of [scent_text]")
 		if("Pleasant")
-			return "<span style='color:#FFB6C1'>They smell of [scent_text].</span>"
-	return "<span style='color:#d8cf8a'>They smell of [scent_text].</span>"
+			return "<span style='color:#FFB6C1'>They smell of [scent_text]</span>"
+	return "<span style='color:#d8cf8a'>They smell of [scent_text]</span>"
 
 /proc/redolent_visual_effect(mob/living/carbon/human/H, scent_type)
 	switch(scent_type)
@@ -287,6 +426,7 @@
 					nearby.add_stress(/datum/stressevent/pleasant_scent)
 
 /datum/quirk/hunted
+	carries_to_beast_form = TRUE
 	name = "Marked by Gnolls"
 	desc = "For one reason or another, I have been deemed a target worthy of Graggar's champions. I hear their cackles anywhere I go."
 	warning_text = "<span style='font-size:120%;'>THIS QUIRK ENCOURAGES GNOLLS TO HUNT YOU DOWN!</span><br>\
@@ -316,6 +456,7 @@
 	log_hunted("[H.ckey] playing as [H.name] had the hunted trait by quirk.")
 
 /datum/quirk/assassintarget
+	carries_to_beast_form = TRUE
 	name = "Marked for Death"
 	desc = "Something in my past has made me a target. I'm always looking over my shoulder."
 	warning_text = "<span style='font-size:120%;'>THIS QUIRK ENCOURAGES ASSASSINS TO HUNT YOU DOWN!</span><br>\
@@ -324,6 +465,7 @@
 	added_traits = list(TRAIT_ASSASSIN_TARGET)
 
 /datum/quirk/nightowl
+	carries_to_beast_form = TRUE
 	name = "Night Owl"
 	desc = "I've always preferred Noc over his other half."
 	added_traits = list(TRAIT_NIGHT_OWL)
@@ -351,6 +493,7 @@
 	recipient.social_rank = max(recipient.social_rank, SOCIAL_RANK_MINOR_NOBLE)
 
 /datum/quirk/outdoorsy
+	carries_to_beast_form = TRUE
 	name = "Outdoorsy"
 	desc = "My experience in the wilds allows me to fall asleep on surfaces like treebranches as if they were beds."
 	custom_text = "This does not make branches effective beds or allow you to walk on them, simply that you can sleep on them easily."
@@ -368,6 +511,7 @@
 	incompatible_traits = list(TRAIT_BEAUTIFUL)
 
 /datum/quirk/rawdiet
+	carries_to_beast_form = TRUE
 	name = "Raw Diet"
 	desc = "Be it from unnatural anatomy or simply a bizarre tolerance, I can eat raw meat and uncooked food as if it were natural."
 	custom_text = "Lets you eat raw meat and uncooked food without getting poisoned. Rotten food, organs, and dirty water will still poison you."
@@ -424,6 +568,7 @@
 	incompatible_quirks = list(/datum/quirk/ugly, /datum/quirk/pretty)
 
 /datum/quirk/selfaware
+	carries_to_beast_form = TRUE
 	name = "Self Aware"
 	desc = "I've always been conscious about how hurt my body can get."
 	warning_text = "This quirk costs nothing and does not apply if you are playing a role that already has self aware!"

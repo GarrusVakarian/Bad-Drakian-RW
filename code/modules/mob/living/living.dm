@@ -100,6 +100,8 @@
 	if(HAS_TRAIT(src, TRAIT_NOFALLDAMAGE2) && !HAS_TRAIT(src, TRAIT_DEADITE))
 		return
 	if(HAS_TRAIT(src, TRAIT_NOFALLDAMAGE1) && !HAS_TRAIT(src, TRAIT_DEADITE))
+		if(isseelie(src))
+			return
 		if(levels <= 2)
 			Immobilize(10)
 			if(m_intent == MOVE_INTENT_RUN)
@@ -169,6 +171,8 @@
 
 //Generic Bump(). Override MobBump() and ObjBump() instead of this.
 /mob/living/Bump(atom/A)
+	if(active_partner_dance?.swapping)
+		return
 	if(..()) //we are thrown onto something
 		return
 	if (buckled || now_pushing)
@@ -877,11 +881,15 @@
 	return TRUE
 
 /mob/living/start_pulling(atom/movable/AM, state, force = pull_force, supress_message = FALSE, obj/item/item_override)
+	var/obj/item/grabbing/new_grab
 	if(!AM || !src)
 		return FALSE
 	if(!(AM.can_be_pulled(src, state, force)))
 		return FALSE
 	if(throwing || !(mobility_flags & MOBILITY_PULL))
+		return FALSE
+	if(!(isliving(AM)) && isseelie(src))	//Seelie grabbing non living object
+		to_chat(src, span_warning("My hands are too small to grab that."))
 		return FALSE
 
 	AM.add_fingerprint(src)
@@ -903,7 +911,10 @@
 //				to_chat(src, span_notice("I pull [AM] from [AM.pulledby]'s grip!"))
 //			log_combat(AM, AM.pulledby, "pulled from", src)
 //			AM.pulledby.stop_pulling() //an object can't be pulled by two mobs at once.
-	if(AM != src)
+	var/mob/living/pin_target = AM
+	var/obj/item/grabbing/previous_pin = istype(pin_target) ? pin_target.active_tackle_pin : null
+	var/replacing_pin = previous_pin && previous_pin.grabbee != src
+	if(AM != src && !replacing_pin)
 		pulling = AM
 		AM.pulledby = src
 	update_pull_hud_icon()
@@ -978,9 +989,17 @@
 				C.mark_zone_selector_hud_dirty()
 			put_in_hands(O)
 			O.update_hands(src)
+			new_grab = O
+			if(replacing_pin)
+				if(QDELETED(O) || O.loc != src || !(O in held_items))
+					return FALSE
+				pulling = target
+				target.pulledby = src
+				update_pull_hud_icon()
+				previous_pin.cancel_tackle_pin()
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
-				C.grippedby(src)
+				C.grippedby(src, show_balloon = FALSE)
 			if(!supress_message)
 				send_pull_message(target)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, used_limb)
@@ -997,9 +1016,10 @@
 				O.sublimb_grabbed = target.simple_limb_hit(zone_selected)
 			put_in_hands(O)
 			O.update_hands(src)
+			new_grab = O
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
-				target.grippedby(src)
+				target.grippedby(src, show_balloon = FALSE)
 			if(!supress_message)
 				send_pull_message(target)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, zone_selected)
@@ -1033,6 +1053,8 @@
 			if(M.cmode && M.stat == CONSCIOUS && !M.restrained(ignore_grab = TRUE))
 				if(M.get_skill_level(/datum/skill/combat/wrestling) >= 5 || src.get_skill_level(/datum/skill/combat/wrestling) <= 3)
 					M.resist_grab(freeresist = TRUE) //Automatically attempt to break a passive grab if defender's combat mode is on. Anti-grabspam measure.
+	if(!QDELETED(new_grab))
+		new_grab.show_grab_balloon()
 
 /mob/living/proc/is_limb_covered(obj/item/bodypart/limb)
 	if(!limb)
@@ -1117,9 +1139,34 @@
 	else
 		stop_pulling()
 
+/// Repair a broken incoming pull before it can block client movement.
+/mob/living/proc/recover_stale_pull()
+	var/mob/puller = pulledby
+	if(!puller || puller == src)
+		return
+
+	if(!QDELETED(puller) && puller.pulling == src)
+		var/turf/our_turf = get_turf(src)
+		var/turf/puller_turf = get_turf(puller)
+		// A buckled rider can briefly be on a different floor from their carrier.
+		if(our_turf && puller_turf && (our_turf.z == puller_turf.z || buckled == puller))
+			return
+		puller.stop_pulling()
+
+	// The normal release may already have cleared this grip.
+	if(pulledby == puller)
+		pulledby = null
+		if(mob_offsets["pulledby"])
+			reset_offsets("pulledby")
+			if(!is_shifted && !buckled)
+				layer = MOB_LAYER
+		update_mobility()
+
 /mob/living/stop_pulling(forced = TRUE)
+	var/mob/living/pin_recipient = pulling
+	var/obj/item/grabbing/ending_pin = istype(pin_recipient) ? pin_recipient.active_tackle_pin : null
 	if(pulling)
-		if(ismob(pulling))
+		if(ismob(pulling) && pulling.pulledby == src)
 			var/mob/living/M = pulling
 			M.reset_offsets("pulledby")
 			if(!M.is_shifted)
@@ -1141,6 +1188,8 @@
 					dropItemToGround(I, silent = FALSE)
 
 	. = ..()
+	if(!QDELETED(ending_pin) && ending_pin.grabbee == src)
+		ending_pin.cancel_tackle_pin()
 
 	update_pull_movespeed()
 	update_pull_hud_icon()
@@ -1171,27 +1220,56 @@
 	visible_message(span_notice(span_name("[src]") + " points at [A]."), span_notice("I point at [A]."))
 	return TRUE
 
+/mob/living/var/necra_embrace_pending = FALSE
+
+/// Keep the existing succumb requirements shared by the verb and delayed prompts.
+/mob/living/proc/can_succumb()
+	return stat != DEAD && (InCritical() || health <= 0 || blood_volume < BLOOD_VOLUME_SURVIVE || HAS_TRAIT(src, TRAIT_DEATHS_DOOR))
+
+/mob/living/verb/welcome_necras_embrace()
+	set name = "Embrace Necra"
+	set category = "IC"
+	set desc = "Give up and die while in critical condition."
+	if(!client || client.mob != src || necra_embrace_pending)
+		return
+	if(!can_succumb())
+		to_chat(src, span_warning("I can only welcome Necra's embrace while dying."))
+		return
+	var/client/requester = client
+	var/datum/mind/original_mind = mind
+	necra_embrace_pending = TRUE
+	var/list/warnings = list("Give up and die?")
+	SEND_SIGNAL(src, COMSIG_LIVING_GET_SUCCUMB_WARNINGS, warnings)
+	var/confirmation = alert(src, jointext(warnings, "\n\n"), "Embrace Necra", "No", "Yes")
+	if(QDELETED(src))
+		return
+	if(confirmation == "Yes" && requester && client == requester && requester.mob == src && mind == original_mind && can_succumb())
+		succumb(reaper = TRUE)
+	if(!QDELETED(src))
+		necra_embrace_pending = FALSE
+
 /mob/living/verb/succumb(whispered as null, reaper as null)
 	set hidden = TRUE
-	if(stat == DEAD)
+	if(!reaper || !can_succumb())
 		return
-	if(!reaper)
+	var/client/requester = client
+	var/datum/mind/original_mind = mind
+	var/word_input = stripped_input(src, "Your parting words? Leave empty if you will.", "Last Words")
+	if(QDELETED(src) || !can_succumb())
 		return
-	if (InCritical() || health <= 0 || (blood_volume < BLOOD_VOLUME_SURVIVE))
-		log_message("Has [whispered ? "whispered his final words" : "succumbed to death"] while in [InFullCritical() ? "hard":"soft"] critical with [round(health, 0.1)] points of health!", LOG_ATTACK)
+	if(client != requester || (requester && requester.mob != src) || mind != original_mind)
+		return
+	log_message("Has [whispered ? "whispered his final words" : "succumbed to death"] while in [InFullCritical() ? "hard":"soft"] critical with [round(health, 0.1)] points of health!", LOG_ATTACK)
 
-		if(istype(src.loc, /turf/open/water) && !HAS_TRAIT(src, TRAIT_NOBREATH) && lying && client)
-			record_round_statistic(STATS_PEOPLE_DROWNED)
+	if(istype(loc, /turf/open/water) && !HAS_TRAIT(src, TRAIT_NOBREATH) && lying && client)
+		record_round_statistic(STATS_PEOPLE_DROWNED)
 
-		adjustOxyLoss(201)
-		updatehealth()
-//		if(!whispered)
-//			to_chat(src, span_userdanger("I have given up life and succumbed to death."))
-
-		var/word_input = stripped_input(src, "Your parting words? Leave empty if you will.", "Last Words")
-		if(word_input)
-			say(word_input)
-		death()
+	SEND_SIGNAL(src, COMSIG_LIVING_SUCCUMBED)
+	adjustOxyLoss(201)
+	updatehealth()
+	if(word_input)
+		say(word_input)
+	death()
 
 /mob/living/incapacitated(ignore_restraints = FALSE, ignore_grab = TRUE, check_immobilized = FALSE, ignore_stasis = FALSE)
 	if(stat || IsUnconscious() || IsStun() || IsParalyzed() || (!ignore_restraints && restrained(ignore_grab)))
@@ -1259,6 +1337,11 @@
 		to_chat(src, span_warning("I'm grabbed!"))
 		return
 	if(resting)
+		if(isseelie(src))
+			var/obj/item/organ/wings/Wing = src.getorganslot(ORGAN_SLOT_WINGS)
+			if(Wing == null)
+				to_chat(src, span_warning("I can't stand without my wings!"))
+				return
 		if(!IsKnockdown() && !IsStun() && !IsParalyzed())
 			src.visible_message(span_notice("[src] stands up."))
 			if(move_after(src, 20, target = src))
@@ -1278,6 +1361,11 @@
 		to_chat(src, span_warning("I'm grabbed!"))
 		return
 	if(resting)
+		if(isseelie(src))
+			var/obj/item/organ/wings/Wing = src.getorganslot(ORGAN_SLOT_WINGS)
+			if(Wing == null)
+				to_chat(src, span_warning("I can't stand without my wings!"))
+				return
 		if(!IsKnockdown() && !IsStun() && !IsParalyzed())
 			src.visible_message(span_info("[src] begins to stand up."))
 			if(move_after(src, 20, target = src))
@@ -1297,10 +1385,18 @@
 	if(!silent)
 		if(rest == resting)
 			if(resting)
-				playsound(src, 'sound/foley/toggledown.ogg', 100, FALSE)
+				if(isseelie(src))
+					//Quiet the falling and rising sound for fairies. Possibly replace the ogg outright
+					playsound(src, 'sound/foley/toggledown.ogg', 30, FALSE)
+				else
+					playsound(src, 'sound/foley/toggledown.ogg', 100, FALSE)
 				src.visible_message(span_info("[src] lays down."))
 			else
-				playsound(src, 'sound/foley/toggleup.ogg', 100, FALSE)
+				if(isseelie(src))
+					//Quiet the falling and rising sound for fairies. Possibly replace the ogg outright
+					playsound(src, 'sound/foley/toggleup.ogg', 30, FALSE)
+				else
+					playsound(src, 'sound/foley/toggleup.ogg', 100, FALSE)
 		else
 			to_chat(src, span_warning("I fail to get up!"))
 	update_cone_show()
@@ -1341,11 +1437,18 @@
 	update_stat()
 	SEND_SIGNAL(src, COMSIG_LIVING_HEALTH_UPDATE)
 
+/mob/living/proc/is_burning_with(status_type)
+	var/datum/status_effect/fire_handler/fire_stacks/fire = has_status_effect(status_type)
+	return fire?.on_fire
+
+/mob/living/proc/looks_dead()
+	return stat == DEAD || HAS_TRAIT(src, TRAIT_FAKEDEATH)
+
 /mob/living/proc/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE)
 	if(src == user)
 		return FALSE
 	if(stat < DEAD)
-		to_chat(user, span_warning("Nothing happens."))
+		to_chat(user, span_warning(looks_dead() ? "They are unresponsive to my attempts. For now." : "Nothing happens."))
 		return FALSE
 	if(!mind)
 		return FALSE
@@ -1404,6 +1507,8 @@
 	update_mobility()
 	update_sight()
 	reload_fullscreen()
+	if(!QDELETED(src) && stat != DEAD)
+		SEND_SIGNAL(src, COMSIG_LIVING_BECAME_ALIVE)
 	return TRUE // death() already re-swapped the lists if the updatehealth above re-killed us
 
 //Proc used to resuscitate a mob, for full_heal see fully_heal()
@@ -1420,6 +1525,7 @@
 		set_suicide(FALSE)
 		clear_alert("not_enough_oxy")
 		remove_client_colour(/datum/client_colour/monochrome)
+		set_sunder(0) //Just in case we didn't
 		. = (stat < DEAD) // The flip happened, but only report success if they actually stayed alive
 		if(.)
 			// Add message about struggling to recall death circumstances
@@ -1443,6 +1549,7 @@
 	SetParalyzed(0, FALSE)
 	SetSleeping(0, FALSE)
 	setStaminaLoss(0)
+	set_sunder(0)
 	SetUnconscious(0, FALSE)
 	if(should_update_mobility)
 		update_mobility()
@@ -1461,6 +1568,7 @@
 	setCloneLoss(0, 0)
 	remove_CC(FALSE)
 	set_disgust(0)
+	set_sunder(0)
 	set_nutrition(NUTRITION_LEVEL_FED + 50)
 	bodytemperature = BODYTEMP_NORMAL
 	set_blindness(0)
@@ -1488,6 +1596,7 @@
 	slowdown = 0
 	update_mobility()
 	stop_sound_channel(CHANNEL_HEARTBEAT)
+	SEND_SIGNAL(src, COMSIG_LIVING_FULLY_HEALED, admin_revive)
 
 //proc called by revive(), to check if we can actually ressuscitate the mob (we don't want to revive him and have him instantly die again)
 /mob/living/proc/can_be_revived()
@@ -1582,7 +1691,8 @@
 	var/olddir = dir
 	..()
 	if(olddir != dir)
-		stop_looking()
+		if(!active_partner_dance?.swapping)
+			stop_looking()
 		if(client)
 			update_vision_cone()
 
@@ -1596,7 +1706,7 @@
 		if(trail_type)
 			var/brute_ratio = round(getBruteLoss() / maxHealth, 0.1)
 			if(blood_volume && blood_volume > max(BLOOD_VOLUME_NORMAL*(1 - brute_ratio * 0.25), 0))//don't leave trail if blood volume below a threshold
-				blood_volume = max(blood_volume - max(1, brute_ratio * 2), 0) 					//that depends on our brute damage.
+				adjust_blood_volume(-max(1, brute_ratio * 2)) 					//that depends on our brute damage.
 				var/newdir = get_dir(target_turf, start)
 				if(newdir != direction)
 					newdir = newdir | direction
@@ -1688,13 +1798,10 @@
 			if(restrained() && !prob(5))
 				return
 			var/datum/component/riding/human/riding_datum = GetComponent(/datum/component/riding/human)
-			if(riding_datum && has_buckled_mobs())
+			if(riding_datum && has_buckled_mobs() && !HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE) && !buckle_lying)
 				for(var/mob/living/M in buckled_mobs.Copy())
-					if(HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE))
-						riding_datum.force_dismount(M)
-					else if(!buckle_lying)
-						if(user_unbuckle_mob(M, src))
-							M.Knockdown(1 SECONDS)
+					if(user_unbuckle_mob(M, src))
+						M.Knockdown(1 SECONDS)
 			return
 
 /mob/living/proc/submit(instant = FALSE)
@@ -1704,9 +1811,10 @@
 	if(surrendering || stat == DEAD)
 		return
 	if(!instant)
-		if(alert(src, "Do you yield?", "SURRENDER", "Yes", "No") == "No")
+		if(alert(src, "Do you yield?", "SURRENDER", "Yes", "No") != "Yes" || surrendering || stat == DEAD)
 			return
 	surrendering = 1
+	SEND_SIGNAL(src, COMSIG_LIVING_YIELDED)
 	record_round_statistic(STATS_YIELDS)
 	toggle_cmode()
 	changeNext_move(CLICK_CD_EXHAUSTED)
@@ -1762,12 +1870,15 @@
 	if(client)
 		client.charging = 0
 		client.chargedprog = 0
+		client.progress = 0
+		client.goal = 0
+		client.charging_spell = null
 		client.tcompare = null //so we don't shoot the attack off
 		client.mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
 		STOP_PROCESSING(SSmousecharge, client)
-	if(used_intent)
+	if(istype(used_intent))
 		used_intent.on_mouse_up()
-	if(mmb_intent)
+	if(istype(mmb_intent))
 		mmb_intent.on_mouse_up()
 	update_warning()
 
@@ -1984,13 +2095,19 @@
 	if(taken)
 		to_chat(src, span_notice("I take [taken] thing\s from [target]."))
 	if(!QDELETED(target) && Adjacent(target))
-		target.show_inv(src)
+		target.show_inv(src, TRUE)
 	else
 		src << browse(null,"window=mob[REF(target)]")
 
 // The src mob is trying to strip an item from someone
 // Override if a certain type of mob should be behave differently when stripping items (can't, for example)
 /mob/living/stripPanelUnequip(obj/item/what, mob/who, where)
+	if(where == SLOT_MOUTH && ishuman(src) && ishuman(who) && istype(what, /obj/item/natural/cloth))
+		var/obj/item/natural/cloth/gag = what
+		gag.remove_mouth_gag(who, src)
+		if(!QDELETED(who) && Adjacent(who))
+			who.show_inv(src, TRUE)
+		return
 	if(!what.canStrip(who))
 		to_chat(src, span_warning("I can't remove \the [what.name], it appears to be stuck!"))
 		return
@@ -2051,57 +2168,72 @@
 					log_combat(src, who, "stripped [what] off")
 
 	if(Adjacent(who)) //update inventory window
-		who.show_inv(src)
+		who.show_inv(src, TRUE)
 	else
 		src << browse(null,"window=mob[REF(who)]")
 
 // The src mob is trying to place an item on someone
 // Override if a certain mob should be behave differently when placing items (can't, for example)
 /mob/living/stripPanelEquip(obj/item/what, mob/who, where)
-	what = src.get_active_held_item()
-	if(what && (HAS_TRAIT(what, TRAIT_NODROP)))
-		to_chat(src, span_warning("I can't put \the [what.name] on [who], it's stuck to my hand!"))
+	if(!try_equip_item_on(get_active_held_item(), who, where))
 		return
-	if(what)
-		var/list/where_list
-		var/final_where
+	if(!QDELETED(who) && Adjacent(who))
+		who.show_inv(src, TRUE)
+	else if(!QDELETED(who))
+		src << browse(null,"window=mob[REF(who)]")
 
-		if(islist(where))
-			where_list = where
-			final_where = where[1]
-		else
-			final_where = where
+/// Start the timed equip action without opening the inventory panel. Returns TRUE if an attempt started.
+/mob/living/proc/try_equip_item_on(obj/item/what, mob/who, where)
+	if(QDELETED(what) || QDELETED(who) || what != get_active_held_item() || !Adjacent(who) || incapacitated())
+		return FALSE
+	if(HAS_TRAIT(what, TRAIT_NODROP))
+		to_chat(src, span_warning("I can't put \the [what.name] on [who], it's stuck to my hand!"))
+		return FALSE
 
-		if(!what.mob_can_equip(who, src, final_where, TRUE, TRUE))
-			to_chat(src, span_warning("\The [what.name] doesn't fit in that place!"))
-			return
+	var/list/where_list
+	var/final_where = where
+	if(islist(where))
+		where_list = where
+		final_where = where_list[1]
 
-		var/surrender_mod = 1
+	var/obj/item/natural/cloth/gag
+	if(final_where == SLOT_MOUTH && istype(what, /obj/item/natural/cloth))
+		gag = what
+		if(gag.mouth_gag_is_blocked(who, src))
+			return FALSE
+	if(!what.mob_can_equip(who, src, final_where, TRUE, TRUE))
+		to_chat(src, span_warning("\The [what.name] doesn't fit in that place!"))
+		return FALSE
 
-		if(isliving(who))
-			var/mob/living/L = who
-			if(L.cmode && L.mobility_flags & MOBILITY_STAND)
-				to_chat(src, span_warning("I can't put \the [what] on them, they are too tense!"))
-				return
-			if(L.compliance || L.surrendering)
-				surrender_mod = 0.5
+	var/surrender_mod = 1
+	var/mob/living/target = who
+	if(istype(target))
+		if(target.cmode && (target.mobility_flags & MOBILITY_STAND))
+			to_chat(src, span_warning("I can't put \the [what] on them, they are too tense!"))
+			return FALSE
+		if(target.compliance || target.surrendering)
+			surrender_mod = 0.5
 
-		who.visible_message(span_notice("[src] tries to put [what] on [who]."), \
-						span_notice("[src] tries to put [what] on you."), null, null, src)
-		to_chat(src, span_notice("I try to put [what] on [who]..."))
-		if(do_mob(src, who, what.equip_delay_other * surrender_mod))
-			if(what && Adjacent(who) && what.mob_can_equip(who, src, final_where, TRUE, TRUE))
-				if(temporarilyRemoveItemFromInventory(what))
-					if(where_list)
-						if(!who.put_in_hand(what, where_list[2]))
-							what.forceMove(get_turf(who))
-					else
-						who.equip_to_slot(what, where, TRUE)
+	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = what
+	if(final_where == SLOT_NECK && !where_list && istype(collar) && ishuman(who))
+		return collar.apply_to(who, src, via_strip_menu = TRUE)
 
-		if(Adjacent(who)) //update inventory window
-			who.show_inv(src)
-		else
-			src << browse(null,"window=mob[REF(who)]")
+	who.visible_message(span_notice("[src] tries to put [what] on [who]."), span_notice("[src] tries to put [what] on you."), null, null, src)
+	to_chat(src, span_notice("I try to put [what] on [who]..."))
+	if(do_mob(src, who, what.equip_delay_other * surrender_mod))
+		if(QDELETED(what) || QDELETED(who) || what != get_active_held_item() || !Adjacent(who) || incapacitated())
+			return TRUE
+		if(istype(target) && target.cmode && (target.mobility_flags & MOBILITY_STAND))
+			return TRUE
+		if(gag && gag.mouth_gag_is_blocked(who, src))
+			return TRUE
+		if(what.mob_can_equip(who, src, final_where, TRUE, TRUE) && temporarilyRemoveItemFromInventory(what))
+			if(where_list)
+				if(!who.put_in_hand(what, where_list[2]))
+					what.forceMove(get_turf(who))
+			else
+				who.equip_to_slot(what, where, TRUE)
+	return TRUE
 
 /mob/living/proc/do_jitter_animation(jitteriness)
 	var/amplitude = min(4, (jitteriness/100) + 1)
@@ -2202,9 +2334,11 @@
 /mob/living/proc/check_weakness(obj/item/weapon, mob/living/attacker)
 	return 1 //This is not a boolean, it's the multiplier for the damage the weapon does.
 
-/mob/living/throw_at(atom/target, range, speed, mob/thrower, spin=1, diagonals_first = 0, datum/callback/callback, force, extra = FALSE, jumping = FALSE)
-	stop_pulling()
-	. = ..()
+/mob/living/throw_at(atom/target, range, speed, mob/thrower, spin=1, diagonals_first = 0, datum/callback/callback, force, extra = FALSE, jumping = FALSE, mob/living/preserve_pull = null)
+	// Spell knockback may carry its caster along using ordinary collision-aware pulling.
+	if(!preserve_pull || QDELETED(preserve_pull) || preserve_pull == src || pulling != preserve_pull || preserve_pull.pulledby != src)
+		stop_pulling()
+	. = ..(target, range, speed, thrower, spin, diagonals_first, callback, force, extra, jumping)
 
 // Called when we are hit by a bolt of polymorph and changed
 // Generally the mob we are currently in is about to be deleted
@@ -2398,6 +2532,7 @@
 //Updates canmove, lying and icons. Could perhaps do with a rename but I can't think of anything to describe it.
 //Robots, animals and brains have their own version so don't worry about them
 /mob/living/proc/update_mobility()
+	var/previous_lying = lying
 	var/stat_softcrit = stat == SOFT_CRIT
 	var/stat_conscious = (stat == CONSCIOUS) || stat_softcrit
 	var/conscious = !IsUnconscious() && stat_conscious && !HAS_TRAIT(src, TRAIT_DEATHCOMA)
@@ -2406,10 +2541,11 @@
 	var/has_legs = get_num_legs()
 	var/has_arms = get_num_arms()
 	var/paralyzed = IsParalyzed()
-	var/stun = IsStun()
+	var/stun = IsStun(include_tackle_pin = FALSE)
+	var/pin_stun = tackle_pin_blocks_actions()
 	var/knockdown = IsKnockdown()
 	var/ignore_legs = get_leg_ignore()
-	var/canmove = !IsImmobilized() && !stun && conscious && !paralyzed && !buckled && (!stat_softcrit || !pulledby) && !chokehold && !IsFrozen() && (has_arms || ignore_legs || has_legs)
+	var/canmove = !IsImmobilized() && !stun && !pin_stun && conscious && !paralyzed && !buckled && (!stat_softcrit || !pulledby) && !chokehold && !IsFrozen() && (has_arms || ignore_legs || has_legs)
 	if(canmove)
 		mobility_flags |= MOBILITY_MOVE
 	else
@@ -2431,6 +2567,8 @@
 
 	var/should_be_lying = !canstand
 	if(buckled)
+		if(isseelie(src))
+			src.reset_offsets("pixie_hover")
 		if(buckled.buckle_lying != -1)
 			should_be_lying = buckled.buckle_lying
 
@@ -2441,8 +2579,14 @@
 			if(buckled.buckle_lying != -1)
 				lying = buckled.buckle_lying
 		if(!lying) //force them on the ground
+			//If Seelie then they need to 'fall' to the ground by resetting position
+			if(isseelie(src))
+				src.reset_offsets("pixie_hover")
 			lying = 90
 	else
+		//Shift Seelie back 'up' from lying down on the ground
+		if(isseelie(src) && !buckled)
+			src.set_mob_offsets("pixie_hover", _x = 0, _y = 10)
 		mobility_flags |= MOBILITY_STAND
 		lying = 0
 
@@ -2463,17 +2607,22 @@
 		mobility_flags |= MOBILITY_PULL
 
 	var/canitem = !paralyzed && !stun && conscious && !chokehold && !restrained && has_arms && !surrendering
-	if(canitem)
+	if(canitem && !pin_stun)
 		mobility_flags |= (MOBILITY_USE | MOBILITY_PICKUP | MOBILITY_STORAGE)
 	else
 		mobility_flags &= ~(MOBILITY_USE | MOBILITY_PICKUP | MOBILITY_STORAGE)
-	if(!(mobility_flags & MOBILITY_USE))
+	if(!canitem)
 		drop_all_held_items()
 	if(!(mobility_flags & MOBILITY_PULL))
 		if(pulling)
 			stop_pulling()
 	if(!(mobility_flags & MOBILITY_UI))
 		unset_machine()
+	if((buckled || !(mobility_flags & MOBILITY_STAND)) && isliving(pulling))
+		var/mob/living/pin_recipient = pulling
+		var/obj/item/grabbing/pin = pin_recipient.active_tackle_pin
+		if(pin?.grabbee == src)
+			pin.cancel_tackle_pin()
 	density = !lying
 	if(lying)
 		if(!lying_prev)
@@ -2487,6 +2636,11 @@
 	update_cone_show()
 	update_transform()
 	lying_prev = lying
+
+	// The grabber's field of view contains a copy of the pulled mob's pose.
+	var/mob/living/puller = pulledby
+	if(lying != previous_lying && istype(puller) && puller.pulling == src)
+		puller.request_overlay_vision_update()
 
 	// Movespeed mods based on arms/legs quantity
 	if(!get_leg_ignore())
@@ -2504,7 +2658,7 @@
 			remove_movespeed_modifier(MOVESPEED_ID_LIVING_LIMBLESS, update=TRUE)
 
 /mob/living/proc/fall(forced)
-	if(!(mobility_flags & MOBILITY_USE))
+	if(!(mobility_flags & MOBILITY_USE) && !active_tackle_pin)
 		drop_all_held_items()
 
 /mob/living/proc/AddAbility(obj/effect/proc_holder/A)
@@ -2593,6 +2747,9 @@
 	return TRUE
 
 /mob/living/reset_perspective(atom/A)
+	// Release the dance offsets before the caller installs a different viewpoint.
+	if(active_partner_dance?.owns_camera(src))
+		qdel(active_partner_dance)
 	if(..())
 		update_sight()
 		if(client.eye && client.eye != src)
@@ -2980,7 +3137,7 @@
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 
 /mob/living/proc/stop_looking()
-	if(!client)
+	if(!client || active_partner_dance?.owns_camera(src))
 		return
 	animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
 	if(client)
@@ -3088,7 +3245,10 @@
 
 /mob/living/proc/accept_offered_item(mob/living/offerer, obj/offered_item, stealthy)
 	transferItemToLoc(offered_item, src)
-	put_in_active_hand(offered_item)
+	if(!put_in_active_hand(offered_item))
+		offered_item.forceMove(drop_location())
+		offerer.stop_offering_item()
+		return
 	if(stealthy)
 		to_chat(offerer, span_notice("[src] takes the secretly offered [offered_item]."))
 		to_chat(src, span_notice("I take the secretly offered [offered_item] from [offerer]."))

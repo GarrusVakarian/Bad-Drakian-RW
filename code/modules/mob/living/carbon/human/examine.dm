@@ -57,6 +57,23 @@
 		label = "<u><font color='#add8e6'>[display_name]</font></u>"
 	return "<span data-component=\"TooltipHTML\" data-position=\"bottom-start\" data-html=\"[html_encode(tooltip_html)]\">[label]</span>"
 
+/// A visible bodily mark, independent of genital anatomy or recognition of the bearer.
+/mob/living/carbon/human/proc/get_baotha_mark_examine_line(mob/user)
+	if(!HAS_TRAIT(src, TRAIT_BAOTHA_FERTILITY_BOON) && !has_flaw(/datum/charflaw/marked_by_baotha))
+		return null
+	// Match explicit crotch exposure, but otherwise check visual coverage, not surgical access.
+	if(!sexcon?.bottom_exposed)
+		if(underwear || !is_human_part_visible(src, HIDECROTCH))
+			return null
+		for(var/obj/item/covering in get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))
+			if(!istype(covering) || (covering in held_items))
+				continue
+			if(covering.body_parts_covered_dynamic & GROIN)
+				return null
+	var/mark_label = "<font color='[COLOR_HERESYSEVERITY_SUSPICIOUS]'>[EXAMINEHIGHLIGHT_SYMBOL_HERESYSEVERITY_SUSPICIOUS] mark of Baotha [EXAMINEHIGHLIGHT_SYMBOL_HERESYSEVERITY_SUSPICIOUS]</font>"
+	var/mark_tooltip = "<font color='[COLOR_HERESYSEVERITY_SUSPICIOUS]'><b>HERETICAL: IT BEARS THE MARK OF BAOTHA.</b></font><br>A supernatural brand associated with Baotha's fertility blessing. Its presence does not reveal whether the bearer accepted it willingly."
+	return span_info("[p_they(TRUE)] [p_have()] a [SPAN_TOOLTIP_DANGEROUS_HTML(mark_tooltip, mark_label)] adorning [p_their()] lower abdomen.")
+
 /mob/living/carbon/human/examine(mob/user)
 	. = list()
 	var/observer_privilege = isobserver(user)
@@ -118,7 +135,14 @@
 		if(item)
 			. += span_notice("You get the feeling [m2] most valuable possession is \a [item].")
 
+	if(user != src && (HAS_TRAIT(user, TRAIT_PURITAN) || HAS_TRAIT(user, TRAIT_CHOSEN)) && HAS_TRAIT(src, TRAIT_CLERGYRADICAL) && HAS_TRAIT(src, TRAIT_FORBIDDEN_RESEARCH))
+		. += span_warning("[m1] clearly studying forbidden knowledge.")
+
 	. += get_redolent_examine_lines(user)
+	. += stuffed_examine_line(user)
+	. += implanted_eggs_examine_line(user)
+	if(has_status_effect(/datum/status_effect/quivering) || has_status_effect(/datum/status_effect/knot_gaped) || has_status_effect(/datum/status_effect/knot_fucked_stupid))
+		. += "<span style='color:#d8cf8a'>They are walking funny, their legs shaky.</span>"
 	var/gaze_examine = hypnotic_gaze_examine(user)
 	if(gaze_examine)
 		. += gaze_examine
@@ -358,6 +382,11 @@
 			str = "[m3] some shoes on [m2] feet!"
 		. += str
 
+	else if(!(SLOT_SHOES in obscured))
+		var/obj/item/clothing/decoration = get_talon_decoration()
+		if(decoration)
+			. += "[m3] [get_examine_item_name_with_hover(user, decoration)] decorating [m2] talons."
+
 	//mask
 	if(wear_mask && !(SLOT_WEAR_MASK in obscured))
 		var/str = "[m3] [get_examine_item_name_with_hover(user, wear_mask)] on [m2] face. "
@@ -367,7 +396,11 @@
 		. += str
 
 	//mouth
-	if(mouth && !(SLOT_MOUTH in obscured))
+	if(istype(mouth, /obj/item/natural/cloth))
+		var/gag_tooltip = mouth.get_hover_examine_html(user, src == user)
+		var/gag_name = "<span data-component='TooltipHTML' data-position='bottom-start' data-html=\"[html_encode(gag_tooltip)]\">[html_encode(mouth.name)]</span>"
+		. += "<a href='?src=[REF(src)];remove_mouth_gag=[REF(mouth)]'><span class='warning'>[m3] a [gag_name] gagging [m2] mouth!</span></a>"
+	else if(mouth && !(SLOT_MOUTH in obscured))
 		var/str
 		if(istype(mouth, /obj/item/clothing))
 			var/obj/item/clothing/CM = mouth
@@ -690,6 +723,11 @@
 
 	// Show especially large embedded objects at a glance
 	for(var/obj/item/bodypart/part as anything in bodyparts)
+		if(part.is_repairable_prosthetic() && (user == src || get_location_accessible(src, part.body_zone)))
+			if(user != src)
+				. += span_info("[m3] \a [part.name].")
+			if(part.has_wound(/datum/wound/jammed))
+				. += span_warning("[capitalize(part.name)] is jammed.")
 		if(LAZYLEN(part.embedded_objects))
 			for(var/obj/item/stuck_thing as anything in part.embedded_objects)
 				if(stuck_thing.w_class >= WEIGHT_CLASS_SMALL)
@@ -799,6 +837,10 @@
 	for(var/line in lines)
 		. += span_info(line)
 
+	var/baotha_mark_line = get_baotha_mark_examine_line(user)
+	if(baotha_mark_line)
+		. += baotha_mark_line
+
 	// Keep covered self-examine feedback, and describe exposed devices without an inline genital note.
 	var/chastity_exposed = modular_chastity_exposed(src)
 	var/show_chastity_fallback = user == src && !chastity_exposed
@@ -837,8 +879,11 @@
 					brand_text = "[brand_text], a mark of ownership"
 			else if(branded_bodypart.enslavement_mark && !is_surface_handled_separately)
 				brand_text = "a mark of ownership"
-			if(length(brand_text) && get_location_accessible(src, branded_bodypart.body_zone))
-				. += span_info("[capitalize(m2)] [LOWER_TEXT(branded_bodypart.name)] has been branded with ") + "[span_boldwarning(brand_text)]."
+			if(length(brand_text))
+				// Head brands are facial: use current concealment, not surgical head access.
+				var/brand_visible = branded_bodypart.body_zone == BODY_ZONE_HEAD ? (!skipface && !(wear_neck && (wear_neck.flags_inv & HIDEFACE))) : get_location_accessible(src, branded_bodypart.body_zone)
+				if(brand_visible)
+					. += span_info("[capitalize(m2)] [LOWER_TEXT(branded_bodypart.name)] has been branded with ") + "[span_boldwarning(brand_text)][descriptor_sentence_period(mob_descriptor_visible_text(brand_text))]"
 			if(istype(branded_bodypart, /obj/item/bodypart/chest))
 				var/obj/item/bodypart/chest/chest = branded_bodypart
 				var/chest_brand_text = ""
@@ -847,14 +892,14 @@
 					if(chest.enslavement_mark)
 						chest_brand_text = "[chest_brand_text], a mark of ownership"
 				if(length(chest_brand_text) && get_location_accessible(src, BODY_ZONE_PRECISE_GROIN))
-					. += span_info("[capitalize(m2)] hindquarters have been branded with ") + "[span_boldwarning(chest_brand_text)]."
+					. += span_info("[capitalize(m2)] hindquarters have been branded with ") + "[span_boldwarning(chest_brand_text)][descriptor_sentence_period(mob_descriptor_visible_text(chest_brand_text))]"
 				var/stomach_brand_text = ""
 				if(length(chest.branded_writing_on_stomach))
 					stomach_brand_text = chest.branded_writing_on_stomach
 					if(chest.enslavement_mark)
 						stomach_brand_text = "[stomach_brand_text], a mark of ownership"
 				if(length(stomach_brand_text) && get_location_accessible(src, BODY_ZONE_PRECISE_STOMACH))
-					. += span_info("[capitalize(m2)] stomach has been branded with ") + "[span_boldwarning(stomach_brand_text)]."
+					. += span_info("[capitalize(m2)] stomach has been branded with ") + "[span_boldwarning(stomach_brand_text)][descriptor_sentence_period(mob_descriptor_visible_text(stomach_brand_text))]"
 			else if(istype(branded_bodypart, /obj/item/bodypart/head))
 				var/obj/item/bodypart/head/neck = branded_bodypart
 				var/neck_brand_text = ""
@@ -865,39 +910,39 @@
 				else if(neck.enslavement_mark)
 					neck_brand_text = "a mark of ownership"
 				if(length(neck_brand_text) && get_location_accessible(src, BODY_ZONE_PRECISE_NECK))
-					. += span_info("[capitalize(m2)] neck has been branded with ") + "[span_boldwarning(neck_brand_text)]."
+					. += span_info("[capitalize(m2)] neck has been branded with ") + "[span_boldwarning(neck_brand_text)][descriptor_sentence_period(mob_descriptor_visible_text(neck_brand_text))]"
 
 	if(bodywritten) // our body has been written on, now check what body-writings we've got. genital body-writings handled separately.
 		for(var/obj/item/bodypart/branded_bodypart as anything in bodyparts)
 			var/brand_text = ""
 			if(length(branded_bodypart.body_writing))
 				brand_text = branded_bodypart.body_writing
-			if(length(brand_text) && get_location_accessible(src, branded_bodypart.body_zone))
-				. += span_info("[capitalize(m2)] [LOWER_TEXT(branded_bodypart.name)] has been written on: ") + "[span_beautiful_fem(brand_text)]."
+			if(length(brand_text) && get_location_accessible(src, branded_bodypart.body_zone, ignored_item = branded_bodypart.body_zone == BODY_ZONE_HEAD ? mouth : null))
+				. += span_info("[capitalize(m2)] [LOWER_TEXT(branded_bodypart.name)] has been written on: ") + span_beautiful_fem(brand_text)
 			if(istype(branded_bodypart, /obj/item/bodypart/chest))
 				var/obj/item/bodypart/chest/chest = branded_bodypart
 				var/chest_brand_text = ""
 				if(length(chest.body_writing_on_buttocks))
 					chest_brand_text = chest.body_writing_on_buttocks
 				if(length(chest_brand_text) && get_location_accessible(src, BODY_ZONE_PRECISE_GROIN))
-					. += span_info("[capitalize(m2)] hindquarters have been written on: ") + "[span_beautiful_fem(chest_brand_text)]."
+					. += span_info("[capitalize(m2)] hindquarters have been written on: ") + span_beautiful_fem(chest_brand_text)
 				var/stomach_brand_text = ""
 				if(length(chest.body_writing_on_stomach))
 					stomach_brand_text = chest.body_writing_on_stomach
 				if(length(stomach_brand_text) && get_location_accessible(src, BODY_ZONE_PRECISE_STOMACH))
-					. += span_info("[capitalize(m2)] stomach has been written on: ") + "[span_beautiful_fem(stomach_brand_text)]."
+					. += span_info("[capitalize(m2)] stomach has been written on: ") + span_beautiful_fem(stomach_brand_text)
 			else if(istype(branded_bodypart, /obj/item/bodypart/head))
 				var/obj/item/bodypart/head/head = branded_bodypart
 				var/neck_brand_text = ""
 				if(length(head.body_writing_on_neck))
 					neck_brand_text = head.body_writing_on_neck
 				if(length(neck_brand_text) && get_location_accessible(src, BODY_ZONE_PRECISE_NECK))
-					. += span_info("[capitalize(m2)] neck has been written on: ") + "[span_beautiful_fem(neck_brand_text)]."
+					. += span_info("[capitalize(m2)] neck has been written on: ") + span_beautiful_fem(neck_brand_text)
 				var/mouth_brand_text = ""
 				if(length(head.body_writing_on_mouth))
 					mouth_brand_text = head.body_writing_on_mouth
 				if(length(mouth_brand_text) && get_location_accessible(src, BODY_ZONE_PRECISE_MOUTH))
-					. += span_info("[capitalize(m2)] mouth has been written on: ") + "[span_beautiful_fem(mouth_brand_text)]."
+					. += span_info("[capitalize(m2)] mouth has been written on: ") + span_beautiful_fem(mouth_brand_text)
 
 	// Characters with the marked for death flaw will freak out if they can't see someone's face.
 	if(!appears_dead)
@@ -916,11 +961,11 @@
 		. += trait_exam
 
 	if(temporary_flavortext) //should be kept at the bottom always if possible, since someone could change the spans to trick people if it's on other places
-		var/max_temp_ft_length = 100 //Proably a good idea to fine-tune this later
-		if(length_char(temporary_flavortext) > max_temp_ft_length)
-			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [copytext_char(temporary_flavortext, 1, max_temp_ft_length + 1)]</span>" + "<a href='?src=[REF(src)];task=show_temp_ft;'>...</a>"
+		update_temporary_flavortext_cache()
+		if(!isnull(temporary_flavortext_preview))
+			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [temporary_flavortext_preview]</span>" + "<a href='?src=[REF(src)];task=show_temp_ft;'>...</a>"
 		else
-			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [temporary_flavortext]</span>"
+			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [temporary_flavortext_formatted]</span>"
 
 	if(!user.client?.prefs?.top_examine)
 		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, unknown_names, deadite_viewer)
@@ -975,6 +1020,11 @@
 		else
 			. += "ø ------------ ø"
 
+	var/face_recognizable = !obscure_name && !(name in unknown_names)
+	var/list/wanted_status_lines = get_wanted_status_lines(face_recognizable)
+	if(!face_recognizable && length(wanted_status_lines))
+		. += wanted_status_lines
+
 	if(name in unknown_names)
 		. += span_info("This is <EM>[name]</EM>.")
 		if(HAS_TRAIT(user, TRAIT_HERETIC_SEER))
@@ -993,11 +1043,8 @@
 		// Scarred trait only hides the name, nothing else
 		if(HAS_TRAIT(src, TRAIT_SCARRED) && !observer_privilege)
 			// Use descriptor system like masked characters
-			var/list/d_list = get_mob_descriptors()
-			var/trait_desc = "[capitalize(build_coalesce_description_nofluff(d_list, src, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%"))]"
-			var/stature_desc = "[capitalize(build_coalesce_description_nofluff(d_list, src, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%"))]"
-			var/descriptor_name = "[trait_desc] [stature_desc]"
-			if(descriptor_name != " " && descriptor_name != "")
+			var/descriptor_name = get_anonymous_descriptor_name(get_mob_descriptors())
+			if(descriptor_name)
 				used_name = descriptor_name
 			else
 				// Fallback to gender-based unknown name
@@ -1020,25 +1067,12 @@
 				display_as_wanderer = TRUE
 			else if(J.lowlife_examine)
 				display_as_lowlife = TRUE
-		var/rank_color = "#725D4C"
-		if(HAS_TRAIT(src, TRAIT_NOBLE) && social_rank < 4)
-			social_rank = SOCIAL_RANK_MINOR_NOBLE
-		switch(social_rank)
-			if(SOCIAL_RANK_PEASANT)
-				rank_color = "#91733B"
-			if(SOCIAL_RANK_YEOMAN)
-				rank_color = "#B1892A"
-			if(SOCIAL_RANK_MINOR_NOBLE)
-				rank_color = "#D09F19"
-			if(SOCIAL_RANK_NOBLE)
-				rank_color = "#ECB20A"
-			if(SOCIAL_RANK_ROYAL)
-				rank_color = "#FFBF00"
-		var/social_strata = "<a href='?src=[REF(src)];social_strata=1'><font color='#[rank_color]'>⚜</font></A>"
+		var/rank_color = social_rank_color()
+		var/social_strata = "<a href='?src=[REF(src)];social_strata=1' style='color:[rank_color]'>⚜</a>"
 		if(family_datum)
-			social_strata = "<a href='?src=[REF(src)];social_strata=1'><font color='#[rank_color]'>⛯</font></A>"
+			social_strata = "<a href='?src=[REF(src)];social_strata=1' style='color:[rank_color]'>⛯</a>"
 		var/display1
-		var/display2 = "[(!HAS_TRAIT(usr, TRAIT_OUTLANDER) && src.social_rank) ? "[social_strata]" : " "]"
+		var/display2 = "[(!HAS_TRAIT(user, TRAIT_OUTLANDER) && (src.social_rank || HAS_TRAIT(src, TRAIT_NOBLE))) ? "[social_strata]" : " "]"
 		if(migrant_type)
 			used_title = MIGRANT_ROLE(migrant_type)
 			display1 += span_info("This is <EM>[used_name]</EM>, the wandering [race_name] [used_title].")
@@ -1050,6 +1084,11 @@
 			display1 = span_info("This is <EM>[used_name]</EM>, the [race_name] [used_title].")
 		else
 			display1 = span_info("This is the <EM>[used_name]</EM>, the [race_name].")
+		if(can_show_pq_sapling(user) && user.client)
+			var/datum/asset/badge = get_asset_datum(/datum/asset/simple/pq_sapling)
+			badge.send(user.client)
+			var/sapling_asset = SSassets.transport.get_asset_url("pq-sapling.png")
+			display2 += {" <img data-examine-icon src="[sapling_asset]" width="24" height="24" style="vertical-align:middle" title="They're new to these lands." alt="They're new to these lands.">"}
 		. += "[display1] [display2]"
 
 		if(HAS_TRAIT(src, TRAIT_WITCH))
@@ -1161,6 +1200,8 @@
 				. += span_info(pick("Where...", "Home...", "I remember...", "Where am I..."))
 			else
 				. += span_info("[capitalize(m2)] ancestry is [origin].")
+		if(HAS_TRAIT(src, TRAIT_OVERWEIGHT))
+			. += span_info(span_yellow("[m1] quite chubby."))
 
 		if(ishuman(user))
 			var/mob/living/carbon/human/H = user
@@ -1171,24 +1212,8 @@
 		if (gang_message)
 			. += gang_message
 
-		if(name in GLOB.excommunicated_players)
-			. += span_userdanger("HERETIC! SHAME!")
-
-		if(HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
-			. += span_userdanger("EXCOMMUNICATED! SHAME!")//Temporary, probably going to get rid of the trait since it doesn't fit for us.
-/*
-		if(name in GLOB.excommunicated_players)
-			var/mob/living/carbon/human/H = src
-			switch (H.patron)
-				if (istype(H.patron, /datum/patron/divine))
-					. += span_userdanger("EXCOMMUNICATED! SHAME!")
-				if (istype(H.patron, /datum/patron/inhumen))
-					. += span_userdanger("HERETIC! SHAME!")
-				if (istype(H.patron, /datum/patron/old_god))
-					. += span_userdanger("HEATHEN! SHAME!")
-*/
-		if(name in GLOB.outlawed_players)
-			. += span_userdanger("OUTLAW!")
+		if(length(wanted_status_lines))
+			. += wanted_status_lines
 
 		if(HAS_TRAIT(user, TRAIT_JUSTICARSIGHT) && !HAS_TRAIT(src, TRAIT_DECEIVING_MEEKNESS))
 			for(var/datum/bounty/b in GLOB.head_bounties) //I hate this.
@@ -1247,6 +1272,12 @@
 		var/heretic_text = get_heretic_text(user)
 		if(heretic_text)
 			. += span_notice(heretic_text)
+		if(user != src && ishuman(user) && HAS_TRAIT(user, TRAIT_CLERGYRADICAL) && HAS_TRAIT(src, TRAIT_CLERGYRADICAL))
+			var/mob/living/carbon/human/examiner = user
+			if(istype(patron, /datum/patron/divine) && istype(examiner.patron, /datum/patron/divine))
+				. += span_notice("A fellow Tennite Eclectic. I recognize the signs.")
+			else if(istype(patron, /datum/patron/inhumen) && istype(examiner.patron, /datum/patron/inhumen))
+				. += span_notice("A fellow Ascendant Eclectic. I recognize the signs.")
 		var/inquisition_text = get_inquisition_text(user)
 		if(inquisition_text)
 			. +=span_notice(inquisition_text)
@@ -1321,13 +1352,13 @@
 		// Shouldn't be able to tell they are unrevivable through a mask as a Necran
 		if(HAS_TRAIT(src, TRAIT_DNR) && src != user)
 			if(HAS_TRAIT(user, TRAIT_DEATHSIGHT))
-				. += span_danger("They extrude a pale aura. Their soul [stat == DEAD ? "was not" : "is not"] clean. This is it for them.")
-			else if(stat == DEAD)
+				. += span_danger("They extrude a pale aura. Their soul [looks_dead() ? "was not" : "is not"] clean. This is it for them.")
+			else if(looks_dead())
 				. += span_danger("This was their only chance at lyfe.")
 
 	// Real medical role can tell at a glance it is a waste of time, but only if the Necra message don't come first.
 
-	if(user.get_skill_level(/datum/skill/misc/medicine) >= SKILL_LEVEL_EXPERT && src.stat == DEAD)
+	if(user.get_skill_level(/datum/skill/misc/medicine) >= SKILL_LEVEL_EXPERT && looks_dead())
 		if(HAS_TRAIT(src, TRAIT_DNR) && src != user && !HAS_TRAIT(user, TRAIT_DEATHSIGHT)) // A lot of conditional to avoid a redundant message, but we also want unknown DNRs to be covered.
 			. += span_danger("Their body holds not even a glimmer of life. No medicine can bring them back.")
 
@@ -1430,6 +1461,52 @@
 
 	return inquisition_text
 
+/// A worn, active Castifico collar is the authoritative penance state.
+/mob/living/proc/is_serving_penance()
+	var/obj/item/clothing/neck/roguetown/collar/prisoner/collar = get_item_by_slot(SLOT_NECK)
+	return istype(collar) && !QDELETED(collar) && collar.active_item && collar.collar_wearer == src
+
+/mob/living/proc/get_wanted_status_lines(face_recognizable)
+	var/required_recognition = face_recognizable ? BOUNTY_RECOGNITION_FACE : BOUNTY_RECOGNITION_ALWAYS
+	var/bounty_outlaw = FALSE
+	var/bounty_heretic = FALSE
+	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
+		if(QDELETED(bounty) || bounty.target != real_name || bounty.recognition < required_recognition)
+			continue
+		if(bounty.church_issued)
+			bounty_heretic = TRUE
+		else
+			bounty_outlaw = TRUE
+		if(bounty_outlaw && bounty_heretic)
+			break
+
+	var/datum/castifico_penance_record/record = get_castifico_penance_record()
+	var/recognized_heretic_sentence = record && record.heretic_recognition >= required_recognition
+	if(is_serving_penance())
+		if(face_recognizable || bounty_heretic || recognized_heretic_sentence)
+			return list(span_notice("SERVING PENANCE"))
+		return
+
+	var/list/status_lines
+	var/escaped_heretic = recognized_heretic_sentence && record.escaped
+	if(escaped_heretic)
+		LAZYADD(status_lines, span_userdanger("ESCAPED HERETIC!"))
+	else if(bounty_heretic)
+		LAZYADD(status_lines, span_userdanger("HERETIC!"))
+	else if(face_recognizable)
+		if(name in GLOB.excommunicated_players)
+			LAZYADD(status_lines, span_userdanger("HERETIC! SHAME!"))
+		if(HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
+			LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
+		var/mob/living/carbon/human/subject = src
+		if(istype(subject) && length(subject.curses))
+			LAZYADD(status_lines, span_userdanger("CURSED BY THE DIVINE!"))
+
+	if(!escaped_heretic && (bounty_outlaw || (face_recognizable && (name in GLOB.outlawed_players))))
+		var/label = record?.escaped ? "ESCAPED OUTLAW!" : "OUTLAW!"
+		LAZYADD(status_lines, span_userdanger(label))
+	return status_lines
+
 /// Returns antagonist-related examine text for the mob, if any. Can return null.
 /mob/living/proc/get_villain_text(mob/examiner)
 	var/villain_text
@@ -1437,8 +1514,6 @@
 		if(mind.special_role == "Bandit")
 			if(HAS_TRAIT(examiner, TRAIT_COMMIE))
 				villain_text = span_notice("Free man!")
-			if(HAS_TRAIT(src,TRAIT_KNOWNCRIMINAL))
-				villain_text = span_userdanger("OUTLAW!")
 		if(mind.special_role == "Vampire Lord")
 			var/datum/antagonist/vampire/VD = mind.has_antag_datum(/datum/antagonist/vampire)
 			if(!SEND_SIGNAL(VD.owner, COMSIG_DISGUISE_STATUS))

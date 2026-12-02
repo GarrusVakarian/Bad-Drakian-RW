@@ -629,6 +629,9 @@
 
 /obj/structure/spider/stickyweb/mirespider/CanPass(atom/movable/mover, turf/target)
 	if(isliving(mover))
+		var/mob/living/passenger = mover
+		if(passenger.get_mountable_mount())
+			return TRUE
 		if(prob(25) && !HAS_TRAIT(mover, TRAIT_WEBWALK))
 			to_chat(mover, "<span class='danger'>I get stuck in \the [src] for a moment.</span>")
 			return FALSE
@@ -639,6 +642,8 @@
 //Javelins - Basically spears, but to get them working as proper javelins and able to fit in a bag, they are 'ammo'. (Maybe make an atlatl later?)
 //Only ammo casing, no 'projectiles'. You throw the casing, as weird as it is.
 /obj/item/ammo_casing/caseless/rogue/javelin
+	twirly = SKILL_LEVEL_JOURNEYMAN
+	twirl_speed = 6
 	force = 14
 	throw_speed = 3		//1 lower than throwing knives, it hits harder + embeds more.
 	name = "iron javelin"

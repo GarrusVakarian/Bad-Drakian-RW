@@ -13,6 +13,7 @@
 	body_parts_covered = NECK|HAIR|EARS|HEAD
 	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDEFACIALHAIR
 	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
+	mask_override = TRUE
 	sleevetype = null
 	sleeved = null
 	dynamic_hair_suffix = ""
@@ -36,17 +37,41 @@
 	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/cloak (3).ogg', null, (UPD_HEAD|UPD_MASK))	//Standard hood
 
 /obj/item/clothing/head/roguetown/roguehood/MiddleClick(mob/user)
-	overarmor = !overarmor
+	if(!ishuman(user))
+		return
+	// Only persist revealing hair; hiding it restores the hood's current raised/lowered state.
+	overarmor = !(adjusted_inv_mask & HIDE_HEADTOP)
 	to_chat(user, span_info("I [overarmor ? "wear \the [src] under my hair" : "wear \the [src] over my hair"]."))
 	if(overarmor)
 		alternate_worn_layer = HOOD_LAYER //Below Hair Layer
+		flags_inv &= ~HIDE_HEADTOP
+		persist_inv_flags(HIDE_HEADTOP)
 	else
 		alternate_worn_layer = BACK_LAYER //Above Hair Layer
+		adjusted_inv_mask &= ~HIDE_HEADTOP
+		var/datum/component/adjustable_clothing/hood_adjustment = GetComponent(/datum/component/adjustable_clothing)
+		var/base_flags = (hood_adjustment && hood_adjustment.toggled_open) ? hood_adjustment.flags_inv_open : initial(flags_inv)
+		// A hair toggle must never restore HIDEFACE or alter other visibility flags.
+		flags_inv = (flags_inv & ~HIDE_HEADTOP) | (base_flags & HIDE_HEADTOP)
 	user.update_inv_wear_mask()
 	user.update_inv_head()
+	var/mob/living/carbon/human/wearer = user
+	if(wearer.wear_neck == src)
+		wearer.update_inv_neck()
 
 /obj/item/clothing/head/roguetown/roguehood/red
 	color = CLOTHING_RED
+
+/obj/item/clothing/head/roguetown/roguehood/bogman
+	name = "bogman's hood"
+	desc = "A head's best friend, worn and proven by aeon's grip, its once-vibrant colors long worn out after its former owner deserted their post."
+	color = "#7a8138"
+
+/obj/item/clothing/head/roguetown/roguehood/bogman/black
+	color = CLOTHING_BLACK
+
+/obj/item/clothing/head/roguetown/roguehood/bogman/brown
+	color = "#997C4F"
 
 /obj/item/clothing/head/roguetown/roguehood/black
 	color = CLOTHING_BLACK
@@ -63,6 +88,7 @@
 	return ..()
 
 /obj/item/clothing/head/roguetown/roguehood/reinforced
+	neck_choke_damage_multiplier = 0.75
 	name = "reinforced hood"
 	armor = ARMOR_REINFORCED_HOOD
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_TWIST)
@@ -90,7 +116,6 @@
 	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	blocksound = SOFTHIT
-	mask_override = TRUE
 	overarmor = FALSE
 	salvage_result = /obj/item/natural/cloth
 	salvage_amount = 1
@@ -116,6 +141,7 @@
 	block2add = null
 
 /obj/item/clothing/head/roguetown/roguehood/shalal/hijab/zyb
+	neck_choke_damage_multiplier = 0.75
 	name = "padded headscarf"
 	desc = "A common sight amongst those travelling the long desert routes, it offers protection from the heat and a modicum of it against the beasts that prowl its more comfortable nites."
 	max_integrity = 100
@@ -283,6 +309,7 @@
 //Psydonite hoods.
 
 /obj/item/clothing/head/roguetown/roguehood/psydon
+	neck_choke_damage_multiplier = 0.75
 	name = "psydonian hood"
 	desc = "A hood worn by Psydon's disciples, oft-worn in conjunction with its matching tabard. Made with spell-laced fabric to provide some protection."
 	icon_state = "psydonhood"
@@ -324,6 +351,7 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/clothing/head/roguetown/roguehood/hierophant
+	neck_choke_damage_multiplier = 0.75
 	name = "hierophant's pashmina"
 	desc = "A thick hood that covers one's entire head, should they desire, or merely acts as a scarf otherwise. Made with spell-laced fabric to provide some protection against daemons and mortals alike."
 	max_integrity = 100
@@ -338,6 +366,7 @@
 	salvage_amount = 1
 
 /obj/item/clothing/head/roguetown/roguehood/pontifex
+	neck_choke_damage_multiplier = 0.75
 	name = "pontifex's pashmina"
 	desc = "A slim hood with thin, yet dense fabric. Stretchy and malleable, allowing for full flexibility and mobility. Made with spell-laced fabric to provide some protection against daemons and mortals alike."
 	max_integrity = 100
@@ -370,3 +399,108 @@
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_TWIST)
 	blocksound = SOFTHIT
 	nudist_approved = FALSE // armored
+
+/obj/item/clothing/head/roguetown/roguehood/bishop
+	name = "bishop hood"
+	desc = ""
+	color = null
+	icon_state = "bishop_hood"
+	item_state = "bishop_hood"
+	icon = 'modular_twilight_axis/icons/roguetown/clothing/head.dmi'
+	mob_overlay_icon = 'modular_twilight_axis/icons/roguetown/clothing/onmob/head.dmi'
+	body_parts_covered = NECK
+	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
+	dynamic_hair_suffix = ""
+	edelay_type = 1
+	adjustable = CAN_CADJUST
+	toggle_icon_state = TRUE
+	max_integrity = 180
+	resistance_flags = FIRE_PROOF
+	salvage_result = /obj/item/natural/cloth
+	salvage_amount = 1
+
+/obj/item/clothing/head/roguetown/roguehood/bishop/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_CHOSEN, "VISAGE")
+
+/obj/item/clothing/head/roguetown/roguehood/burgerhood
+	render_ground_detail_colors = TRUE
+	name = "noble hood"
+	desc = "A silk hood that shows its owner's high status. At the very least, it looks passable."
+	color = null
+	icon_state = "burgerhood"
+	item_state = "burgerhood"
+	icon = 'modular_twilight_axis/icons/clothing/kazengun_n_burger.dmi'
+	mob_overlay_icon = 'modular_twilight_axis/icons/clothing/onmob/kazengun_n_burger.dmi'
+	body_parts_covered = NECK
+	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
+	detail_tag = "_detail"
+	dynamic_hair_suffix = ""
+	edelay_type = 1
+	adjustable = CAN_CADJUST
+	color = "#de5013"
+	detail_color = "#e3ab12"
+	toggle_icon_state = TRUE
+	max_integrity = 180
+	salvage_result = /obj/item/natural/cloth
+	salvage_amount = 1
+
+/obj/item/clothing/head/roguetown/roguehood/eorahood
+	name = "opera hood"
+	desc = "An opera mask worn by the faithful of Eora, usually during their rituals. Comes with a hood that can be pulled up for warmth."
+	color = null
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/head.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/64x64/head.dmi'
+	icon_state = "eorahood"
+	bloody_icon = 'icons/effects/blood64.dmi'
+	bloody_icon_state = "helmetblood"
+	worn_x_dimension = 64
+	worn_y_dimension = 64
+	resistance_flags = FIRE_PROOF
+	dynamic_hair_suffix = ""
+	edelay_type = 1
+	adjustable = CAN_CADJUST
+	toggle_icon_state = TRUE
+	max_integrity = 180
+	salvage_result = /obj/item/natural/cloth
+	salvage_amount = 1
+
+/obj/item/clothing/head/roguetown/roguehood/ravox
+	name = "ravox hood"
+	desc = "A hood of those devoted to upholding Justicar's will. Justice might be blind but not it's servants."
+	color = null
+	icon_state = "ravoxhood"
+	item_state = "ravoxhood"
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/head.dmi'
+	body_parts_covered = NECK
+	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
+	flags_inv = HIDEEARS|HIDEHAIR|HIDEFACIALHAIR
+	block2add = null
+	dynamic_hair_suffix = ""
+	edelay_type = 1
+	adjustable = CAN_CADJUST
+	toggle_icon_state = TRUE
+	max_integrity = 180
+	salvage_result = /obj/item/natural/cloth
+	salvage_amount = 1
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/head.dmi'
+
+/obj/item/clothing/head/roguetown/roguehood/see
+	name = "see hood"
+	desc = "A hood of those devoted to upholding the Ten in their dae to dae duties."
+	color = null
+	icon_state = "undividedhood"
+	item_state = "undividedhood"
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/head.dmi'
+	body_parts_covered = NECK
+	slot_flags = ITEM_SLOT_HEAD|ITEM_SLOT_MASK
+	flags_inv = HIDEEARS|HIDEHAIR|HIDEFACIALHAIR
+	block2add = null
+	dynamic_hair_suffix = ""
+	edelay_type = 1
+	adjustable = CAN_CADJUST
+	toggle_icon_state = TRUE
+	max_integrity = 180
+	salvage_result = /obj/item/natural/cloth
+	salvage_amount = 1
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/head.dmi'

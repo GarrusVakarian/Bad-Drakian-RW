@@ -59,7 +59,7 @@
 		return wound
 
 /// Loops through our list of wounds healing them until we run out of healing or all wounds are healed
-/mob/living/proc/heal_wounds(heal_amount, list/specific_types)
+/mob/living/proc/heal_wounds(heal_amount, list/specific_types, list/excluded_types)
 	var/healed_any = FALSE
 	if(has_status_effect(/datum/status_effect/buff/fortify))
 		heal_amount *= 1.5
@@ -68,6 +68,8 @@
 			continue
 		if(heal_amount <= 0)
 			break
+		if(is_type_in_list(wound, excluded_types))
+			continue
 		if(length(specific_types))
 			var/found = FALSE
 			for(var/woundtype in specific_types)
@@ -252,10 +254,11 @@
 	LAZYREMOVE(simple_embedded_objects, embedder)
 	embedder.is_embedded = FALSE
 	var/drop_location = drop_location()
-	if(drop_location)
-		embedder.forceMove(drop_location)
-	else
-		qdel(embedder)
+	if(!QDELETED(embedder))
+		if(drop_location)
+			embedder.forceMove(drop_location)
+		else
+			qdel(embedder)
 	if(!has_embedded_objects())
 		clear_alert("embeddedobject")
 	return TRUE

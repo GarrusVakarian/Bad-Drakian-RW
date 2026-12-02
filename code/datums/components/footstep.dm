@@ -50,7 +50,8 @@
 
 	if(iscarbon(LM))
 		var/mob/living/carbon/C = LM
-		if(!C.get_bodypart(BODY_ZONE_L_LEG) && !C.get_bodypart(BODY_ZONE_R_LEG))
+		// Horse Body replaces both humanoid legs but still walks on hooves.
+		if(!C.get_bodypart(BODY_ZONE_L_LEG) && !C.get_bodypart(BODY_ZONE_R_LEG) && !istype(C.get_taur_tail(), /obj/item/bodypart/taur/equine))
 			return
 		if(C.m_intent == MOVE_INTENT_SNEAK && !T.footstepstealth)
 			return// stealth
@@ -98,6 +99,9 @@
 	if(HAS_TRAIT(parent, TRAIT_SILENT_FOOTSTEPS))
 		return
 	var/mob/living/carbon/human/human_parent = parent
+	//TODO: Look into implementing soft fluttering sounds instead, and prevent this check that will happen for every footstep ever
+	if(is_seelie_hovering(human_parent))
+		return
 	var/feetCover = (human_parent.wear_armor?.body_parts_covered | human_parent.wear_pants?.body_parts_covered) & FEET
 	var/used_sound
 	var/list/used_footsteps
@@ -105,7 +109,28 @@
 	var/used_volume = 0
 	var/used_extra_range = 0
 	var/do_vary = FALSE
-	if(islamia(human_parent))
+	if(istype(human_parent.dna.species, /datum/species/dragon))
+		var/list/step_data = GLOB.heavyfootstep[step_location.heavyfootstep]
+		if(!step_data)
+			return
+		used_footsteps = step_data[1]
+		used_volume = step_data[2]
+		used_extra_range = step_data[3]
+	else if(istype(human_parent.get_taur_tail(), /obj/item/bodypart/taur/equine))
+		var/static/list/horse_walk_footsteps = list(
+			'sound/foley/footsteps/hoof/horsewalk (1).ogg',
+			'sound/foley/footsteps/hoof/horsewalk (2).ogg',
+			'sound/foley/footsteps/hoof/horsewalk (3).ogg',
+		)
+		var/static/list/horse_run_footsteps = list(
+			'sound/foley/footsteps/hoof/horserun (1).ogg',
+			'sound/foley/footsteps/hoof/horserun (2).ogg',
+			'sound/foley/footsteps/hoof/horserun (3).ogg',
+		)
+		used_footsteps = human_parent.m_intent == MOVE_INTENT_RUN ? horse_run_footsteps : horse_walk_footsteps
+		used_volume = 75
+		do_vary = TRUE
+	else if(islamia(human_parent))
 		var/static/lamia_footsteps = list(
 			'sound/foley/footsteps/lamia_slither (1).ogg',
 			'sound/foley/footsteps/lamia_slither (2).ogg',
@@ -128,11 +153,29 @@
 		used_volume = step_data[2]
 		used_extra_range = step_data[3]
 		do_vary = !feet_covered // only barefoot gets the pitch variation
+		// Azure Peak's heels click on hard surfaces; softer terrain keeps its normal sound.
+		if(humshoes?.heel_footsteps && !humshoes.is_barefoot)
+			switch(turf_used_step)
+				if(FOOTSTEP_FLOOR, FOOTSTEP_STONE, FOOTSTEP_PLATING, FOOTSTEP_WOOD, FOOTSTEP_LAVA)
+					var/static/list/heel_sounds = list(
+						'sound/foley/footsteps/highheel1.ogg',
+						'sound/foley/footsteps/highheel2.ogg',
+						'sound/foley/footsteps/highheel3.ogg',
+						'sound/foley/footsteps/highheel4.ogg',
+					)
+					used_footsteps = heel_sounds
 	if(HAS_TRAIT(human_parent, TRAIT_SOFT_FOOTED))
 		used_volume *= 0.7
 		used_extra_range -= 1
-	// this is fine without an explicit copy because it doesn't mutate the existing list
-	used_sound = pick(used_footsteps - last_sound) || last_sound
+	// Exclude the previous footstep by index, avoiding a temporary list while keeping other choices equally likely
+	var/count = length(used_footsteps)
+	if(!count)
+		return
+	var/last_index = (count > 1) ? used_footsteps.Find(last_sound) : 0
+	var/index = rand(1, last_index ? count - 1 : count)
+	if(last_index && index >= last_index)
+		index++
+	used_sound = used_footsteps[index]
 	last_sound = used_sound
 	playsound(step_location, used_sound,
 		volume * used_volume,

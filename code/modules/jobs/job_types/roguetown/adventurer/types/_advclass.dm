@@ -7,6 +7,8 @@
 	var/list/allowed_sexes
 	var/list/allowed_races = RACES_ALL_KINDS
 	var/list/disallowed_races = null
+	/// Dedicated combat subclasses use the shared species blacklist.
+	var/combat_role = FALSE
 	var/list/allowed_patrons
 	var/list/allowed_ages
 	var/pickprob = 100
@@ -66,11 +68,28 @@
 	/// Set to FALSE to skip apply_character_post_equipment() which applies virtue, flaw, loadout
 	var/applies_post_equipment = TRUE
 
+/// Traits to show in the job information popup.
+/datum/advclass/proc/get_info_traits()
+	return traits_applied
+
 /datum/advclass/proc/equipme(mob/living/carbon/human/H, dummy = FALSE)
 	// input sleeps....
 	set waitfor = FALSE
 	if(!H)
 		return FALSE
+	H.begin_armor_warning_setup()
+	try
+		. = equipme_with_deferred_armor_warning(H, dummy)
+	catch(var/exception/error)
+		if(!QDELETED(H))
+			H.end_armor_warning_setup(FALSE)
+		throw error
+	if(!QDELETED(H))
+		H.end_armor_warning_setup(!dummy)
+
+/datum/advclass/proc/equipme_with_deferred_armor_warning(mob/living/carbon/human/H, dummy = FALSE)
+	if(!dummy)
+		H.begin_credits_setup()
 
 	if(outfit)
 		H.equipOutfit(outfit, dummy)
@@ -135,10 +154,16 @@
 		if(H.dna?.species?.id == "gnoll")
 			// Gnolls should be built only from gnoll-specific prefs, not base-slot virtue/flaw/race bonus state.
 			H.apply_gnoll_preferences(FALSE)
+		else if(H.dna?.species?.id == "dragon")
+			// Dragons should also be built only from dragon-specific prefs, not base-slot virtue/flaw/race bonus state.
+			H.apply_dragon_preferences(FALSE)
 		else
 			apply_character_post_equipment(H)
 
 	if(!dummy)
+		if(H.starting_milk_pending)
+			H.starting_milk_pending = FALSE
+			H.fill_starting_milk()
 		var/obj/structure/roguemachine/talkstatue/mercenary/statue = SSroguemachine.mercenary_statue
 		if(!statue && length(SSroguemachine.mercenary_statues))
 			statue = SSroguemachine.mercenary_statues[1]
@@ -151,9 +176,9 @@
 
 	if(!dummy)
 		H.schedule_getting_started_reminder()
+		H.add_credit()
 
 /datum/advclass/proc/post_equip(mob/living/carbon/human/H)
-	addtimer(CALLBACK(H,TYPE_PROC_REF(/mob/living/carbon/human, add_credit), TRUE), 20)
 	if(cmode_music)
 		H.cmode_music = cmode_music
 
@@ -181,6 +206,9 @@
 			local_allowed_sexes -= FEMALE
 			local_allowed_sexes += MALE
 	if(length(local_allowed_sexes) && !(H.gender in local_allowed_sexes))
+		return FALSE
+
+	if(combat_role && (H.dna.species.type in NO_COMBAT_RACES))
 		return FALSE
 
 	if(length(allowed_races) && !(H.dna.species.type in allowed_races))

@@ -27,6 +27,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	//Dimensions of the icon file used when this item is worn, eg: hats.dmi
 	//eg: 32x32 sprite, 64x64 sprite, etc.
 	//allows inhands/worn sprites to be of any size, but still centered on a mob properly
+	///Forces MALE or FEMALE worn sprites for items drawn in only one version, whoever wears them.
+	var/worn_sprite_sex
 	var/worn_x_dimension = 32
 	var/worn_y_dimension = 32
 	//Same as above but for inhands, uses the lefthand_ and righthand_ file vars
@@ -229,6 +231,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	var/mailer = null
 	var/mailedto = null
+	/// Account selected when sending named mail from the admin panel.
+	var/admin_mail_recipient_ckey
 
 	var/picklvl = 0
 
@@ -850,6 +854,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		return
 
 	if(twohands_required)
+		if(HAS_TRAIT(user, TRAIT_TINY))
+			to_chat(user, span_warning("[src] is too big for me to carry."))
+			return
 		if(user.get_num_arms() < 2)
 			to_chat(user, span_warning("[src] is too bulky to carry in one hand!"))
 			return
@@ -911,6 +918,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(loc == user)
 		if(!allow_attack_hand_drop(user) || !user.temporarilyRemoveItemFromInventory(src))
 			return
+		if(QDELETED(src)) // Unequipping can delete attached items such as hoods.
+			return
 
 	pickup(user)
 	add_fingerprint(user)
@@ -965,6 +974,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	pixel_x = initial(pixel_x)
 	pixel_y = initial(pixel_y)
 	if(isturf(loc))
+		// Only drops that land it in the world, so swapping it between slots or into a bag records nothing.
+		// Untouched gear is skipped, so a death or transform dropping a whole outfit stays free
+		add_forensic_action(user, "dropped", routine = TRUE, only_if_tracked = TRUE)
 		if(!ontable())
 			var/oldy = pixel_y
 			pixel_y = pixel_y+5
@@ -1069,7 +1081,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		if(V_lord && V_lord.generation >= GENERATION_METHUSELAH)
 			return
 
-		to_chat(M, span_userdanger("I can't pick up the silver, it is my BANE!"))
+		to_chat(M, span_silver("I can't pick up the silver, it is my BANE!"))
 		M.Knockdown(10)
 		M.Paralyze(10)
 		M.adjustFireLoss(25)
@@ -1294,6 +1306,18 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 ///Returns the temperature of src. If you want to know if an item is hot use this proc.
 /obj/item/proc/get_temperature()
 	return heat
+
+/** Display name used when inspecting one of this item's intents. */
+/obj/item/proc/get_intent_display_name(datum/intent/intent)
+	return intent.name
+
+/// Description used when inspecting one of this item's intents.
+/obj/item/proc/get_intent_display_description(datum/intent/intent)
+	return intent.desc
+
+/// Icon state drawn for this item's intent button.
+/obj/item/proc/get_intent_hud_icon_state(datum/intent/intent)
+	return intent.icon_state
 
 ///Returns the sharpness of src. If you want to get the sharpness of an item use this.
 /obj/item/proc/get_sharpness()
@@ -1682,6 +1706,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 			sharpness = IS_BLUNT
 
 /obj/item/proc/wield(mob/living/carbon/user, show_message = TRUE)
+	if(HAS_TRAIT(user, TRAIT_TINY))
+		to_chat(user, span_warning("[src] is too big for me to carry."))
+		return
 	if(wielded)
 		return
 	if(user.get_inactive_held_item())
@@ -1979,21 +2006,6 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	// Show original name if item was renamed
 	if(original_name && original_name != name)
 		. += "<span style='font-size:0.8em;color:#888'>Originally: [original_name]</span>"
-	if(isliving(user))
-		var/mob/living/L = user
-		if(L.STAINT < 9)
-			return .
-	if(isnull(anvilrepair) && isnull(sewrepair))
-		return .
-	else
-		var/str = "This object can be repaired using "
-		if(anvilrepair)
-			var/datum/skill/S = anvilrepair		//Should only ever be a skill or null
-			str += "<b>[initial(S.name)]</b> and a hammer."
-		if(sewrepair)
-			str += "<b>Sewing</b> and a needle."
-		str = span_info(str)
-		. += str
 
 /obj/item/proc/step_action() //this was made to rewrite clown shoes squeaking, moved here to avoid throwing runtimes with non-/clothing wearables
 	SEND_SIGNAL(src, COMSIG_CLOTHING_STEP_ACTION)
@@ -2119,9 +2131,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/turf/T = get_turf(src)
 	if(fiber_salvage)
 		new /obj/item/natural/fibers(T)
-	if(istype(src, /obj/item/storage))
-		var/obj/item/storage/bag = src
-		bag.emptyStorage()
+	empty_for_salvage()
 	user.mind?.add_sleep_experience(/datum/skill/craft/sewing, user.STAINT)
 	if(prob(50 - fail_skill * 10))
 		to_chat(user, span_info("I ruined some of the materials due to my lack of skill..."))
@@ -2135,3 +2145,10 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	playsound(T, 'sound/items/flint.ogg', 100, TRUE)
 	qdel(src)
 	return TRUE
+
+/// Releases any items held inside this item before salvage destroys it.
+/obj/item/proc/empty_for_salvage()
+	return
+
+/obj/item/storage/empty_for_salvage()
+	emptyStorage()

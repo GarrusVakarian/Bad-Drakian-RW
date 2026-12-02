@@ -224,7 +224,7 @@
 /datum/virtue/background/artificer
 	name = "Artificer's Apprentice"
 	desc = "In my youth, I worked under a skilled artificer, studying construction and engineering."
-	background_desc = "Tinkerer comes with cogs and bronze ingots. Mason comes with a blowrod and bricks."
+	background_desc = "Tinkerer comes with cogs and bronze ingots. Mason comes with a blowrod, a chisel, and bricks."
 	added_traits = list(TRAIT_SMITHING_EXPERT)
 	added_skills = list(list(/datum/skill/craft/crafting, 2, 2),
 						list(/datum/skill/craft/carpentry, 2, 2),
@@ -324,7 +324,7 @@
 	name = "Enchanter's Apprentice"
 	desc = "In my youth, I worked under a skilled enchanter, learning to bind lux to matter."
 	background_desc = "Ritualist comes with chalk, mortar, pestle and writing supplies. Brewster comes with alchemical vials and reagents."
-	added_traits = list(TRAIT_ALCHEMY_EXPERT, TRAIT_ARCYNE_T2)
+	added_traits = list(TRAIT_ALCHEMY_EXPERT)
 	added_skills = list(list(/datum/skill/craft/alchemy, 2, 2),
 						list(/datum/skill/craft/blacksmithing, 2, 2),
 						list(/datum/skill/craft/engineering, 2, 2),
@@ -563,11 +563,12 @@
 
 /datum/virtue/background/granary
 	name = "Cunning Provisioner"
-	desc = "You've worked in or around the docks enough to steal away a sack of supplies that no one would surely miss, just in case. You've picked up on some cooking and fishing tips in your spare time, as well."
+	desc = "You worked the docks long enough to know which sacks of supplies would go unmissed. Between shifts, you learned to catch fish, butcher game for meat, and cook whatever you could bring home."
 	background_desc = "Both come with a cooling backpack. Chef is equipped with a variety of foods + pan for cooking (and a chef's knife). Fisher has a fishing rod, bait, and supplies for making fishing traps."
 	added_traits = list(TRAIT_HOMESTEAD_EXPERT)
 	added_skills = list(list(/datum/skill/craft/cooking, 3, 6),
-						list(/datum/skill/labor/fishing, 2, 6))
+						list(/datum/skill/labor/fishing, 2, 6),
+						list(/datum/skill/labor/butchering, 2, 6))
 
 /datum/virtue/background/granary/apply_to_human(mob/living/carbon/human/H)
 	var/equip_choice = tgui_input_list(H, "My lyfe before, STASHed away ...", "TREES and STATUES hold my things.", list("Chef", "Fisher"))
@@ -678,6 +679,7 @@
 /obj/item/storage/roguebag/artificermason
 	populate_contents = list(
 		/obj/item/rogueweapon/blowrod,
+		/obj/item/rogueweapon/chisel,
 		/obj/item/natural/bundle/brick,
 		/obj/item/natural/bundle/brick,
 		/obj/item/natural/bundle/brick,

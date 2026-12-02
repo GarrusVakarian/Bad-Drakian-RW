@@ -17,7 +17,7 @@
 	advclass_cat_rolls = list(CTAG_COURTPHYS = 2)
 	social_rank = SOCIAL_RANK_NOBLE
 	give_bank_account = 30
-	min_pq = 3 //Please don't kill the duke by operating on strong intent. Play apothecary until you're deserving of the great white beak of doom
+	min_pq = 5
 	max_pq = null
 	round_contrib_points = 5
 
@@ -98,20 +98,20 @@
 	shirt = /obj/item/clothing/suit/roguetown/shirt/tunic/black
 	gloves = /obj/item/clothing/gloves/roguetown/leather
 	pants = /obj/item/clothing/under/roguetown/trou/leather/mourning
-	shoes = /obj/item/clothing/shoes/roguetown/boots/leather
+	shoes = (H.pronouns in list(HE_HIM, THEY_THEM)) ? /obj/item/clothing/shoes/roguetown/courtphysician : /obj/item/clothing/shoes/roguetown/boots/courtphysician
 	belt = /obj/item/storage/belt/rogue/leather/black
 	beltl = /obj/item/storage/belt/rogue/surgery_bag/full/physician
 	beltr = /obj/item/rogueweapon/scabbard/sheath/courtphysician
 	id = /obj/item/scomstone/bad
 	r_hand = /obj/item/rogueweapon/sword/rapier/courtphysician
 	backl = /obj/item/storage/backpack/rogue/satchel/black
+	belt_contents = list(/obj/item/storage/keyring/physician = 1)
 	backpack_contents = list(
 		/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 2,
 		/obj/item/natural/worms/leech/cheele = 1, //little buddy
 		/obj/item/reagent_containers/glass/bottle/waterskin = 1,
 		/obj/item/recipe_book/alchemy = 1,
 		/obj/item/mini_flagpole/apothecary = 1,
-		/obj/item/storage/keyring/physician = 1,
 	)
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/diagnose/secular)

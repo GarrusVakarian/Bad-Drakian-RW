@@ -137,6 +137,16 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 	jobspawn_override = list("Mercenary")
 	delete_after_roundstart = FALSE
 
+/obj/effect/landmark/start/seelie
+	name = "Town Seelie"
+	icon_state = "arrow"
+
+/obj/effect/landmark/start/seelielate
+	name = "Seelielate"
+	icon_state = "arrow"
+	jobspawn_override = list("Town Seelie")
+	delete_after_roundstart = FALSE
+
 /obj/effect/landmark/start/villagerlate
 	name = "Townerlate"
 	icon_state = "arrow"
@@ -153,6 +163,12 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 	name = "Servantlate"
 	icon_state = "arrow"
 	jobspawn_override = list("Servant")
+	delete_after_roundstart = FALSE
+
+/obj/effect/landmark/start/lordlate
+	name = "Grand Dukelate"
+	icon_state = "arrow"
+	jobspawn_override = list("Grand Duke")
 	delete_after_roundstart = FALSE
 
 /obj/effect/landmark/start/lord
@@ -615,6 +631,17 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 	icon_state = "arrow"
 	delete_after_roundstart = FALSE
 	jobspawn_override = list("Gnoll")
+
+/obj/effect/landmark/start/dragon
+	name = "dragon"
+	icon_state = "arrow"
+	jobspawn_override = list("Dragon")
+
+/obj/effect/landmark/start/dragonlate
+	name = "dragonlate"
+	icon_state = "arrow"
+	delete_after_roundstart = FALSE
+	jobspawn_override = list("Dragon")
 
 /obj/effect/landmark/start/nukeop_leader
 	name = "nukeop leader"

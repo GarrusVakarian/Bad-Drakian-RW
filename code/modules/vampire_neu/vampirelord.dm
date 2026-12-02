@@ -6,7 +6,7 @@
 	generation = GENERATION_METHUSELAH
 	show_in_antagpanel = TRUE
 	antag_hud_type = ANTAG_HUD_VAMPIRE
-	antag_hud_name = "vamplord"
+	antag_hud_name = "vamp_lord_ancient_hud"
 	confess_lines = list(
 		"I AM ANCIENT!",
 		"I AM THE LAND!",
@@ -17,6 +17,10 @@
 
 /datum/antagonist/vampire/lord/get_antag_cap_weight()
 	return 3
+
+// The ancient lord keeps its own icon whether or not it leads a clan
+/datum/antagonist/vampire/lord/get_hud_icon()
+	return "vamp_lord_ancient_hud"
 
 /datum/antagonist/vampire/lord/on_gain()
 	. = ..()
@@ -30,6 +34,7 @@
 		owner.person_knows_me(MF)
 
 	var/mob/living/carbon/human/H = owner.current
+	H.begin_credits_setup()
 	H.equipOutfit(/datum/outfit/job/vamplord)
 	H.set_patron(/datum/patron/inhumen/zizo)
 	H.verbs |= /mob/living/carbon/human/proc/demand_submission
@@ -38,6 +43,7 @@
 	for(var/S in MOBSTATS)
 		H.change_stat(S, 2)
 	H.forceMove(pick(GLOB.vlord_starts))
+	H.add_credit()
 
 /datum/antagonist/vampire/lord/greet()
 	to_chat(owner.current, span_userdanger("I am ancient. I am the Land. And I am now awoken to trespassers upon my domain."))

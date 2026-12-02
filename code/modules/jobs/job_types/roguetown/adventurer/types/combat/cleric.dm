@@ -3,7 +3,7 @@
 	name = "Monk"
 	tutorial = "You are a wandering acolyte, versed in both miracles and martial arts. You forego the hauberk that paladins wear in favor of humbling your foes through bloodless strikes. Your satchel hangs heavy, too, with ample provisions for the pilgrimage you're upon."
 	allowed_sexes = list(MALE, FEMALE)
-	allowed_races = RACES_ALL_KINDS
+	allowed_races = list(RACES_DESPISED, RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE, /datum/species/seelie)
 	vampcompat = FALSE
 	outfit = /datum/outfit/job/roguetown/adventurer/cleric
 	category_tags = list(CTAG_ADVENTURER, CTAG_COURTAGENT)
@@ -57,7 +57,7 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots/footwraps/padded
 	backl = /obj/item/storage/backpack/rogue/satchel
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/cloth/monk
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	beltr = /obj/item/flashlight/flare/torch/lantern
 	backpack_contents = list(
 		/obj/item/storage/belt/rogue/pouch/coins/poor = 1,
@@ -77,7 +77,10 @@
 		if(/datum/patron/inhumen/baotha)
 			backpack_contents[/obj/item/clothing/neck/roguetown/psicross/inhumen/baotha] = 1
 
+	if(H.mind && !choose_miracle_doctrine(H, "Monk Doctrine"))
+		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
+	C.miracle_learning_tier_limit = CLERIC_T1
 	C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_DEVOTEE, devotion_limit = CLERIC_REQ_1)
 
 	if(H.mind)
@@ -179,6 +182,7 @@
 
 /datum/advclass/cleric/paladin
 	name = "Paladin"
+	allowed_races = RACES_ALL_KINDS
 	tutorial = "You are a holy knight, clad in maille and armed with steel. \
 	Where others of the clergy may have spent their free time studying scriptures, you devoted yourself towards fighting Psydonia's evils \
 	- a longsword in one hand, and a clenched psycross in the other."
@@ -328,7 +332,10 @@
 			ADD_TRAIT(H, TRAIT_HERESIARCH, TRAIT_GENERIC)
 
 	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
+	if(H.mind && !choose_miracle_doctrine(H, "Paladin Doctrine"))
+		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
+	C.miracle_learning_tier_limit = CLERIC_T1
 	if(H.mind)
 		if(!istype(H?.patron, /datum/patron/old_god)) //Psydonics are special.
 			C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_WEAK, devotion_limit = CLERIC_REQ_1) //Capped to T1 miracles.
@@ -372,6 +379,7 @@
 			var/denomination_choice = input("Choose your DENOMINATION.", "YOUR FAITH IN HIM.") as anything in denominations
 			switch(denomination_choice)
 				if("ENDURING, AS HE DOES - FAITH")
+					C.miracle_learning_tier_limit = CLERIC_T2
 					C.grant_miracles(H, cleric_tier = CLERIC_T2, passive_gain = CLERIC_REGEN_MINOR, devotion_limit = CLERIC_REQ_2)
 					H.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_JOURNEYMAN, TRUE)
 					H.adjust_skillrank_up_to(/datum/skill/misc/medicine, SKILL_LEVEL_NOVICE, TRUE)
@@ -422,8 +430,33 @@
 			r_hand = /obj/item/rogueweapon/stoneaxe/woodcut
 	H.set_blindness(0)
 
+/datum/outfit/job/roguetown/proc/choose_miracle_doctrine(mob/living/carbon/human/H, doctrine_title)
+	if(!istype(H) || QDELETED(H) || !H.mind || !H.patron)
+		return FALSE
+	if(!istype(H.patron, /datum/patron/divine) && !istype(H.patron, /datum/patron/inhumen))
+		return TRUE
+	// Clientless characters keep the existing automatic miracle path.
+	if(!H.client)
+		return TRUE
+	var/client/setup_client = H.client
+	var/datum/mind/setup_mind = H.mind
+	var/datum/patron/setup_patron = H.patron
+	var/choice = alert(H, CLERGY_DOCTRINE_PROMPT, doctrine_title, "Orthodox", "Eclectic")
+	if(QDELETED(H) || H.client != setup_client || H.mind != setup_mind || H.patron != setup_patron)
+		return FALSE
+	if(choice == "Eclectic")
+		if(!HAS_TRAIT(H, TRAIT_CLERGYRADICAL))
+			H.church_favor += 1200
+		ADD_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
+		to_chat(H, span_notice("I follow the Eclectic path."))
+	else
+		REMOVE_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
+		to_chat(H, span_notice("I follow the Orthodox path."))
+	return TRUE
+
 /datum/advclass/cleric/cantor
 	name = "Cantor"
+	allowed_races = RACES_ALL_KINDS
 	tutorial = "You were a bard once - but you've found a new calling. Your eyes have been opened to the divine, now you wander from city to city singing songs and telling tales of your patron's greatness."
 	outfit = /datum/outfit/job/roguetown/adventurer/cantor
 	traits_applied = list(TRAIT_DODGEEXPERT, TRAIT_EMPATH)
@@ -464,7 +497,10 @@
 	belt = /obj/item/storage/belt/rogue/leather/knifebelt/iron
 	beltr = /obj/item/rogueweapon/huntingknife/idagger/steel/special
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/poor
+	if(H.mind && !choose_miracle_doctrine(H, "Cantor Doctrine"))
+		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
+	C.miracle_learning_tier_limit = CLERIC_T2
 	C.grant_miracles(H, cleric_tier = CLERIC_T2, passive_gain = CLERIC_REGEN_MINOR, devotion_limit = CLERIC_REQ_2)//Capped to T2 miracles. Devotion at T2.
 	var/datum/inspiration/I = new /datum/inspiration(H)
 	I.grant_inspiration(H, bard_tier = BARD_T2)
@@ -576,6 +612,7 @@
 
 /datum/advclass/cleric/missionary
 	name = "Missionary"
+	allowed_races = RACES_ALL_KINDS
 	tutorial = "You are a devout worshipper of the divine with a strong connection to your patron god. You've spent years studying scriptures and serving your deity - now you wander into foreign lands, spreading the word of your faith. Preachers focus on homesteading while Shepards preach through example and protecting their would-be flock."
 	outfit = /datum/outfit/job/roguetown/adventurer/missionary
 	traits_applied = list(TRAIT_EMPATH)
@@ -701,7 +738,10 @@
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
 			ADD_TRAIT(H, TRAIT_HERESIARCH, TRAIT_GENERIC)
 
+	if(H.mind && !choose_miracle_doctrine(H, "Missionary Doctrine"))
+		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
+	C.miracle_learning_tier_limit = CLERIC_T4
 	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_MAJOR, devotion_limit = CLERIC_REQ_3)//Only T4 NOT to start maxed, with a devotion cap.
 	C.update_devotion(C.max_devotion / 4 - 50, C.max_devotion / 4 - 50, silent = TRUE) // Start at ~25% of devotion cap
 	if(H.mind)
@@ -739,6 +779,7 @@
 		TRAIT_STEELHEARTED,
 		TRAIT_SELF_AWARE,
 		TRAIT_LUX_FREAK,
+		TRAIT_MEDICINE_EXPERT,
 		TRAIT_RITUALIST
 	)
 	subclass_stats = list(
@@ -778,6 +819,7 @@
 	backl = /obj/item/storage/backpack/rogue/satchel
 	belt = /obj/item/storage/belt/rogue/leather
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/poor
+	beltr = /obj/item/storage/belt/rogue/surgery_bag/full
 	backpack_contents = list(
 		/obj/item/flashlight/flare/torch = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,

@@ -1,4 +1,4 @@
-#define COURTCHAPLAIN_PATRONS list(/datum/patron/divine/astrata, /datum/patron/divine/noc, /datum/patron/divine/dendor, /datum/patron/divine/abyssor, /datum/patron/divine/ravox, /datum/patron/divine/necra, /datum/patron/divine/malum, /datum/patron/divine/eora)
+#define COURTCHAPLAIN_PATRONS list(/datum/patron/divine/astrata, /datum/patron/divine/noc, /datum/patron/divine/dendor, /datum/patron/divine/abyssor, /datum/patron/divine/ravox, /datum/patron/divine/necra, /datum/patron/divine/malum, /datum/patron/divine/eora, /datum/patron/old_god)
 
 /obj/item/storage/keyring/chaplain
 	keys = list(/obj/item/roguekey/church, /obj/item/roguekey/graveyard,  /obj/item/roguekey/manor)
@@ -60,6 +60,7 @@
 /datum/outfit/job/roguetown/chaplain
 	name = "Court Chaplain"
 	jobtype = /datum/job/roguetown/chaplain
+	unique_belt_contents = list(/obj/item/storage/keyring/chaplain)
 	has_loadout = TRUE
 	job_bitflag = BITFLAG_HOLY_WARRIOR
 
@@ -68,7 +69,7 @@
 	H.adjust_blindness(-3)
 	belt = /obj/item/storage/belt/rogue/leather/rope
 	beltr = /obj/item/storage/belt/rogue/pouch/coins/mid//court money
-	beltl = /obj/item/storage/keyring/chaplain
+	belt_contents = list(/obj/item/storage/keyring/chaplain = 1)
 	backl = /obj/item/storage/backpack/rogue/satchel
 	backr = /obj/item/rogueweapon/woodstaff/quarterstaff
 	// backpack_contents = list(/obj/item/ritechalk)
@@ -138,6 +139,13 @@
 			shoes = /obj/item/clothing/shoes/roguetown/boots
 			armor = /obj/item/clothing/suit/roguetown/shirt/robe
 			backpack_contents = list(/obj/item/book/rogue/law)
+		if(/datum/patron/old_god)
+			mask = /obj/item/clothing/head/roguetown/roguehood/psydon
+			neck = /obj/item/clothing/neck/roguetown/psicross
+			cloak = /obj/item/clothing/cloak/absolutionistrobe/black
+			wrists = /obj/item/clothing/wrists/roguetown/wrappings
+			shoes = /obj/item/clothing/shoes/roguetown/boots
+			armor = /obj/item/clothing/cloak/psydontabard
 		// if(/datum/patron/divine/xylix)
 		// 	head = /obj/item/clothing/head/roguetown/roguehood
 		// 	neck = /obj/item/clothing/neck/roguetown/psicross/xylix // no more good luck charm,  you wanna cheat gambling? Xylix weeps
@@ -154,7 +162,10 @@
 			wrists = /obj/item/clothing/wrists/roguetown/wrappings
 			shoes = /obj/item/clothing/shoes/roguetown/sandals
 			armor = /obj/item/clothing/suit/roguetown/shirt/robe/astrata
+	if(H.mind && !choose_miracle_doctrine(H, "Court Chaplain Doctrine"))
+		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
+	C.miracle_learning_tier_limit = CLERIC_T1
 	C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_MINOR, devotion_limit = CLERIC_REQ_1)
 
 /datum/outfit/job/roguetown/chaplain/choose_loadout(mob/living/carbon/human/H)
@@ -217,3 +228,10 @@
 	// 	H.adjust_skillrank(/datum/skill/misc/climbing, 3, TRUE)
 	// 	H.adjust_skillrank(/datum/skill/misc/lockpicking, 1, TRUE)
 	// 	H.adjust_skillrank(/datum/skill/misc/music, 2, TRUE)
+	if(H.patron?.type == /datum/patron/old_god) // Same as Ravox, since if Psydonites cant use miracles well, they can atleast enhance their psydon granted body..
+		H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 4, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, 4, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/misc/athletics, 3, TRUE)
+		H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 3, TRUE)
+		H.change_stat(STATKEY_CON, 1) // In exchange for literally no effective miralces, they get rid of con malice.
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/psydefy) // PSYDON WILLS THE DUKE TO GET OFF HIS ASS!! (Psydonites literally have like no method of healing people with divine healing or like blood transfusion so uh.. This should help.. Can be removed if too strong.) //

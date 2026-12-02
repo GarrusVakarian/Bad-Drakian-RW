@@ -20,7 +20,46 @@
 	sewrepair = TRUE
 	dropshrink = 0.9
 
+/obj/item/quiver/Destroy()
+	arrows.Cut()
+	return ..()
+
+/obj/item/quiver/Exited(atom/movable/gone, direction)
+	. = ..()
+	arrows -= gone
+	if(!QDELETED(src))
+		update_icon()
+
+/// Recover old stale entries as well as ammunition queued for deletion.
+/obj/item/quiver/proc/prune_arrows()
+	var/old_length = length(arrows)
+	for(var/index = length(arrows), index >= 1, index--)
+		var/obj/item/ammo = arrows[index]
+		if(QDELETED(ammo) || ammo.loc != src)
+			arrows.Cut(index, index + 1)
+	if(length(arrows) != old_length)
+		update_icon()
+
+/// Match each container's normal ammunition insertion rules.
+/obj/item/quiver/proc/can_store_ammo(obj/item/ammo_casing/ammo)
+	return istype(ammo, /obj/item/ammo_casing/caseless/rogue) && ammo.type != /obj/item/ammo_casing/caseless/rogue && !istype(ammo, /obj/item/ammo_casing/caseless/rogue/javelin)
+
+/obj/item/quiver/sling/can_store_ammo(obj/item/ammo_casing/ammo)
+	return istype(ammo, /obj/item/ammo_casing/caseless/rogue/sling_bullet) && ammo.type != /obj/item/ammo_casing/caseless/rogue/sling_bullet
+
+/obj/item/quiver/javelin/can_store_ammo(obj/item/ammo_casing/ammo)
+	return istype(ammo, /obj/item/ammo_casing/caseless/rogue/javelin)
+
+/obj/item/quiver/zigs/can_store_ammo(obj/item/ammo_casing/ammo)
+	return FALSE
+
 /obj/item/quiver/quickdraw_interact(mob/living/user, obj/item/held_item)
+	if(istype(held_item, /obj/item/ammo_casing))
+		if(!can_store_ammo(held_item))
+			to_chat(user, span_warning("That ammunition does not fit in [src]."))
+			return TRUE
+		attackby(held_item, user)
+		return TRUE // Full/rejected insertion must not fall through into ordinary storage.
 	if(!istype(held_item, /obj/item/gun/ballistic/revolver/grenadelauncher/bow) && !istype(held_item, /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow) && !istype(held_item, /obj/item/gun/ballistic/revolver/grenadelauncher/sling))
 		return FALSE
 	var/obj/item/gun/ballistic/revolver/grenadelauncher/launcher = held_item
@@ -39,37 +78,52 @@
 	if(!length(arrows))
 		to_chat(user, span_warning("[src] is empty!"))
 		return TRUE
-	for(var/obj/item/ammo_casing/caseless/rogue/ammo in arrows)
-		if(!launcher.magazine || ammo.caliber != launcher.magazine.caliber)
+	launcher.quiver_loading = TRUE
+	var/handled = load_into_weapon(launcher, user)
+	launcher.quiver_loading = FALSE
+	if(handled)
+		return TRUE
+	to_chat(user, span_warning("Nothing in [src] fits [launcher]."))
+	return TRUE
+
+/// A round stays indexed until the weapon really moves it out of this container.
+/obj/item/quiver/proc/load_into_weapon(obj/item/gun/ballistic/weapon, mob/user, params)
+	prune_arrows()
+	if(!istype(weapon) || !istype(user) || weapon.chambered || !istype(weapon.magazine))
+		return FALSE
+	for(var/obj/item/ammo_casing/ammo in arrows)
+		if(QDELETED(ammo) || ammo.loc != src)
 			continue
-		launcher.quiver_loading = TRUE
-		launcher.attackby(ammo, user)
-		launcher.quiver_loading = FALSE
-		// Only remove ammunition that the weapon actually accepted.
-		if(ammo.loc != src)
+		if(weapon.magazine.caliber ? ammo.caliber != weapon.magazine.caliber : ammo.type != weapon.magazine.ammo_type)
+			continue
+		weapon.attackby(ammo, user, params)
+		if(!QDELETED(ammo) && ammo.loc != src)
 			arrows -= ammo
 			update_icon()
 			if(HAS_TRAIT(user, TRAIT_COMBAT_AWARE))
 				user.balloon_alert(user, "[length(arrows)] left...")
 		return TRUE
-	to_chat(user, span_warning("Nothing in [src] fits [launcher]."))
-	return TRUE
+	return FALSE
 
 /obj/item/quiver/attack_turf(turf/T, mob/living/user)
+	prune_arrows()
 	if(arrows.len >= max_storage)
 		to_chat(user, span_warning("My [src.name] is full!"))
 		return
 	to_chat(user, span_notice("I begin to gather the ammunition..."))
 	for(var/obj/item/ammo_casing/caseless/rogue/arrow in T.contents)
 		if(do_after(user, 5))
-			if(!eatarrow(arrow))
+			if(!eatarrow(arrow, T))
 				break
 
-/obj/item/quiver/proc/eatarrow(obj/A)
-	if(A.type in subtypesof(/obj/item/ammo_casing/caseless/rogue))
+/obj/item/quiver/proc/eatarrow(obj/item/ammo_casing/A, turf/source_turf)
+	prune_arrows()
+	if(QDELETED(src) || QDELETED(A) || !source_turf || A.loc != source_turf)
+		return FALSE
+	if(can_store_ammo(A))
 		if(arrows.len < max_storage)
 			A.forceMove(src)
-			arrows += A
+			arrows |= A
 			update_icon()
 			return TRUE
 		else
@@ -81,15 +135,18 @@
 	if (!arrows.len)
 		return
 	to_chat(user, span_warning("I begin to take out the arrows from [src], one by one..."))
-	for(var/obj/item/ammo_casing/caseless/rogue/arrow in arrows)
+	for(var/obj/item/ammo_casing/caseless/rogue/arrow in arrows.Copy())
 		if(!do_after(user, 0.5 SECONDS))
 			return
+		if(QDELETED(arrow) || arrow.loc != src)
+			continue
 		arrow.forceMove(user.loc)
 		arrows -= arrow
 
 	update_icon()
 
 /obj/item/quiver/attackby(obj/A, loc, params)
+	prune_arrows()
 	if(A.type in subtypesof(/obj/item/ammo_casing/caseless/rogue))
 		if(A.type in subtypesof(/obj/item/ammo_casing/caseless/rogue/javelin))
 			to_chat(loc, span_warning("Javelins are too big to fit in a quiver, silly!"))
@@ -97,30 +154,22 @@
 		else if(arrows.len < max_storage)
 			if(ismob(loc))
 				var/mob/M = loc
-				M.doUnEquip(A, TRUE, src, TRUE, silent = TRUE)
+				if(!M.doUnEquip(A, TRUE, src, FALSE, silent = TRUE))
+					return TRUE
 			else
 				A.forceMove(src)
-			arrows += A
+			arrows |= A
 			update_icon()
 		else
 			to_chat(loc, span_warning("Full!"))
 		return
 	if(istype(A, /obj/item/gun/ballistic/revolver/grenadelauncher/bow))
-		var/obj/item/gun/ballistic/revolver/grenadelauncher/bow/B = A
-		if(arrows.len && !B.chambered)
-			for(var/AR in arrows)
-				if(istype(AR, /obj/item/ammo_casing/caseless/rogue/arrow))
-					arrows -= AR
-					B.attackby(AR, loc, params)
-					if(ismob(loc))
-						var/mob/M = loc
-						if(HAS_TRAIT(M, TRAIT_COMBAT_AWARE))
-							M.balloon_alert(M, "[length(arrows)] left...")
-					break
-		return
+		load_into_weapon(A, loc, params)
+		return TRUE
 	..()
 
 /obj/item/quiver/attack_right(mob/user)
+	prune_arrows()
 	if(arrows.len)
 		var/obj/O = arrows[arrows.len]
 		arrows -= O
@@ -130,10 +179,10 @@
 		return TRUE
 
 /obj/item/quiver/examine(mob/user)
+	prune_arrows()
 	. = ..()
 	if(arrows.len)
 		. += span_notice("[arrows.len] inside.")
-	. += span_notice("Click on the ground to pick up ammos on the floor.")
 
 /obj/item/quiver/update_icon()
 	if(arrows.len)
@@ -144,70 +193,70 @@
 /obj/item/quiver/arrows/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/arrow/iron/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/arrow/iron/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/bluntarrows/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/arrow/blunt/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/arrow/blunt/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/bolts/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/bolt/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/bolt/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/bolt/bronze/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/bolt/bronze/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/bolt/bronze/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/bluntbolts/Initialize(mapload)
 	. = ..()
 	for(var/i in  1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/bolt/blunt/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/bolt/blunt/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/heavybluntbolts/Initialize(mapload)
 	. = ..()
 	for(var/i in  1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/bolt/heavyblunt/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/bolt/heavyblunt/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/holybolts/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/bolt/holy/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/bolt/holy/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/heavybolts/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/heavy_bolt/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/heavy_bolt/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/Wbolts/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/bolt/water/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/bolt/water/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/pyrobolts/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/bolt/pyro/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/bolt/pyro/A = new(src)
 		arrows += A
 	update_icon()
 
@@ -215,14 +264,14 @@
 /obj/item/quiver/poisonarrows/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/arrow/poison/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/arrow/poison/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/pyroarrows/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/arrow/pyro/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/arrow/pyro/A = new(src)
 		arrows += A
 	update_icon()
 
@@ -232,35 +281,35 @@
 /obj/item/quiver/boltsancient/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/bolt/ancient/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/bolt/ancient/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/Warrows/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/arrow/water/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/arrow/water/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/bodkin/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/arrow/steel/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/arrow/steel/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/ancient/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/arrow/steel/ancient/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/arrow/steel/ancient/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/bronzearrows/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/arrow/bronze/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/arrow/bronze/A = new(src)
 		arrows += A
 	update_icon()
 
@@ -273,16 +322,18 @@
 	dropshrink = 0.85
 
 /obj/item/quiver/javelin/attack_turf(turf/T, mob/living/user)
+	prune_arrows()
 	if(arrows.len >= max_storage)
 		to_chat(user, span_warning("My [src.name] is full!"))
 		return
 	to_chat(user, span_notice("I begin to gather the ammunition..."))
 	for(var/obj/item/ammo_casing/caseless/rogue/javelin in T.contents)
 		if(do_after(user, 5))
-			if(!eatarrow(javelin))
+			if(!eatarrow(javelin, T))
 				break
 
 /obj/item/quiver/javelin/attackby(obj/item/A, mob/user, params)
+	prune_arrows()
 	if(!istype(A, /obj/item/ammo_casing/caseless/rogue/javelin))
 		return ..()
 	if(length(arrows) >= max_storage)
@@ -306,6 +357,7 @@
 	return TRUE
 
 /obj/item/quiver/javelin/proc/draw_javelin(mob/user, active_only = FALSE)
+	prune_arrows()
 	if(!length(arrows))
 		to_chat(user, span_warning("[src] is empty!"))
 		return FALSE
@@ -326,9 +378,11 @@
 	return TRUE
 
 /obj/item/quiver/javelin/attack_right(mob/user)
+	prune_arrows()
 	return draw_javelin(user)
 
 /obj/item/quiver/javelin/examine(mob/user)
+	prune_arrows()
 	. = ..()
 	if(arrows.len)
 		. += span_notice("[arrows.len] inside.")
@@ -389,40 +443,38 @@
 	grid_width = 32
 
 /obj/item/quiver/sling/attack_turf(turf/T, mob/living/user)
+	prune_arrows()
 	if(arrows.len >= max_storage)
 		to_chat(user, span_warning("My [src.name] is full!"))
 		return
 	to_chat(user, span_notice("I begin to gather the ammunition..."))
 	for(var/obj/item/ammo_casing/caseless/rogue/sling_bullet in T.contents)
 		if(do_after(user, 5))
-			if(!eatarrow(sling_bullet))
+			if(!eatarrow(sling_bullet, T))
 				break
 
 /obj/item/quiver/sling/attackby(obj/A, loc, params)
+	prune_arrows()
 	if(A.type in subtypesof(/obj/item/ammo_casing/caseless/rogue/sling_bullet))
 		if(arrows.len < max_storage)
 			if(ismob(loc))
 				var/mob/M = loc
-				M.doUnEquip(A, TRUE, src, TRUE, silent = TRUE)
+				if(!M.doUnEquip(A, TRUE, src, FALSE, silent = TRUE))
+					return TRUE
 			else
 				A.forceMove(src)
-			arrows += A
+			arrows |= A
 			update_icon()
 		else
 			to_chat(loc, span_warning("Full!"))
 		return
 	if(istype(A, /obj/item/gun/ballistic/revolver/grenadelauncher/sling))
-		var/obj/item/gun/ballistic/revolver/grenadelauncher/sling/B = A
-		if(arrows.len && !B.chambered)
-			for(var/AR in arrows)
-				if(istype(AR, /obj/item/ammo_casing/caseless/rogue/sling_bullet))
-					arrows -= AR
-					B.attackby(AR, loc, params)
-					break
-		return
+		load_into_weapon(A, loc, params)
+		return TRUE
 	..()
 
 /obj/item/quiver/sling/attack_right(mob/user)
+	prune_arrows()
 	if(arrows.len)
 		var/obj/O = arrows[arrows.len]
 		arrows -= O
@@ -437,28 +489,28 @@
 /obj/item/quiver/sling/iron/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/sling_bullet/iron/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/sling_bullet/iron/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/sling/steel/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/sling_bullet/steel/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/sling_bullet/steel/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/sling/ancient/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/sling_bullet/ancient/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/sling_bullet/ancient/A = new(src)
 		arrows += A
 	update_icon()
 
 /obj/item/quiver/sling/bronze/Initialize(mapload)
 	. = ..()
 	for(var/i in 1 to max_storage)
-		var/obj/item/ammo_casing/caseless/rogue/sling_bullet/bronze/A = new()
+		var/obj/item/ammo_casing/caseless/rogue/sling_bullet/bronze/A = new(src)
 		arrows += A
 	update_icon()
 
@@ -476,6 +528,7 @@
 	dropshrink = 0.5
 
 /obj/item/quiver/zigs/attackby(obj/A, loc, params)
+	prune_arrows()
 	if(A.type in subtypesof(/obj/item/clothing/mask/cigarette/rollie))
 		if(arrows.len < max_storage)
 			if(ismob(loc))
@@ -490,6 +543,7 @@
 	..()
 
 /obj/item/quiver/zigs/attack_right(mob/user)
+	prune_arrows()
 	if(arrows.len)
 		var/obj/O = arrows[arrows.len]
 		arrows -= O

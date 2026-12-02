@@ -5,8 +5,16 @@
 /mob/living/carbon/human
 	/// Whether climax and overdue implanted eggs can cause automatic laying this round.
 	var/automatic_egg_laying = TRUE
-	/// Maximum total stored eggs to lay at one climax.
+	/// Maximum total stored eggs to lay or implant at one climax.
 	var/climax_egg_count = OVI_EGG_DEFAULT_CLUTCH
+
+/mob/living/carbon/human/proc/implanted_eggs_examine_line(mob/viewer)
+	if(!viewer?.client?.prefs?.accept_oviposition)
+		return null
+	var/datum/component/implanted_eggs/carried = GetComponent(/datum/component/implanted_eggs)
+	if(length(carried?.eggs) < 4)
+		return null
+	return "<span style='color:#d8cf8a'>Their stomach is bloated with round shapes...</span>"
 
 /datum/component/implanted_eggs
 	dupe_mode = COMPONENT_DUPE_UNIQUE
@@ -14,6 +22,8 @@
 	var/list/eggs = list()
 	/// Whether the host has been told their eggs are ready.
 	var/announced_ripe = FALSE
+	/// The applied movement tier, with one tier for every pair of eggs up to six.
+	var/slowdown_tier = 0
 
 /datum/component/implanted_eggs/Initialize()
 	if(!ishuman(parent))
@@ -23,14 +33,32 @@
 
 /datum/component/implanted_eggs/RegisterWithParent()
 	RegisterSignal(parent, COMSIG_LIVING_LIFE, PROC_REF(handle_life))
+	update_slowdown()
 
 /datum/component/implanted_eggs/UnregisterFromParent()
 	UnregisterSignal(parent, COMSIG_LIVING_LIFE)
+	var/mob/living/carbon/human/host = parent
+	if(slowdown_tier && !QDELETED(host))
+		host.remove_movespeed_modifier(MOVESPEED_ID_IMPLANTED_EGGS)
+	slowdown_tier = 0
 
 /datum/component/implanted_eggs/proc/add_egg(list/appearance)
 	appearance["ripe_at"] = world.time + OVI_INCUBATION_TIME
 	eggs += list(appearance)
 	announced_ripe = FALSE
+	update_slowdown()
+
+/datum/component/implanted_eggs/proc/update_slowdown()
+	var/tier = min(3, FLOOR(length(eggs) / 2, 1))
+	if(tier == slowdown_tier)
+		return
+	slowdown_tier = tier
+	var/mob/living/carbon/human/host = parent
+	if(tier)
+		// Movement delay equivalent to losing 2, 3, or 4 Speed.
+		host.add_movespeed_modifier(MOVESPEED_ID_IMPLANTED_EGGS, override = TRUE, multiplicative_slowdown = (tier + 1) * MOVESPEED_DELAY_PER_SPEED_POINT)
+	else
+		host.remove_movespeed_modifier(MOVESPEED_ID_IMPLANTED_EGGS)
 
 /datum/component/implanted_eggs/proc/get_ripe_eggs()
 	. = list()
@@ -44,6 +72,15 @@
 	var/mob/living/carbon/human/host = parent
 	if(host.stat == DEAD)
 		return
+	var/now = world.time
+	var/interval_start = now - seconds SECONDS
+	var/incubation_time = 0
+	for(var/list/egg as anything in eggs)
+		var/ripe_at = egg["ripe_at"]
+		// Only charge for the part of this Life interval the egg spent incubating.
+		incubation_time += max(0, min(now, ripe_at) - max(interval_start, ripe_at - OVI_INCUBATION_TIME))
+	if(incubation_time)
+		host.adjust_nutrition(-OVI_INCUBATION_NUTRITION_PER_MINUTE * incubation_time / (1 MINUTES))
 	var/list/ripe = get_ripe_eggs()
 	if(!length(ripe))
 		return
@@ -69,6 +106,8 @@
 	. = spawn_oviposition_eggs(parent, ripe)
 	if(!length(eggs))
 		qdel(src)
+	else
+		update_slowdown()
 
 /mob/living/carbon/human/proc/grant_egg_verbs()
 	if(/mob/living/carbon/human/proc/lay_eggs in verbs)
@@ -81,13 +120,13 @@
 /mob/living/carbon/human/proc/configure_climax_egg_count()
 	set name = "Climax Egg Count"
 	set category = "IC"
-	set desc = "Choose how many stored eggs to lay at climax, from 1 to 6."
+	set desc = "Choose how many stored eggs to lay or implant at climax, from 1 to 6."
 
-	var/count = tgui_input_number(src, "Maximum eggs to lay per climax (1-6). Any remaining eggs stay stored.", "Climax Egg Count", climax_egg_count, max_value = OVI_EGG_MAX_CLUTCH, min_value = 1)
+	var/count = tgui_input_number(src, "Maximum eggs to lay or implant per climax (1-6). Any remaining eggs stay stored.", "Climax Egg Count", climax_egg_count, max_value = OVI_EGG_MAX_CLUTCH, min_value = 1)
 	if(isnull(count))
 		return
 	climax_egg_count = clamp(round(count), 1, OVI_EGG_MAX_CLUTCH)
-	to_chat(src, span_notice("I will lay up to [climax_egg_count] egg\s at climax when automatic egg laying is enabled."))
+	to_chat(src, span_notice("I can lay or implant up to [climax_egg_count] egg\s per climax."))
 
 /mob/living/carbon/human/proc/toggle_automatic_egg_laying()
 	set name = "Automatic Egg Laying"

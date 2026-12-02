@@ -6,8 +6,12 @@
 	var/maximum_antags = 3
 	/// For this many players we'll add 1 up to the maximum antag amount
 	var/denominator = 20
+	/// Events with latejoin slots can run with fewer conversion candidates.
+	var/allow_unfilled_candidates = FALSE
 	/// The antag flag to be used
 	var/antag_flag
+	/// Role bans to check when this event can assign several antagonist roles.
+	var/list/candidate_role_bans
 	/// The antag datum to be applied
 	var/antag_datum
 	/// Prompt players for consent to turn them into antags before doing so. Dont allow this for roundstart.
@@ -28,7 +32,7 @@
 
 /datum/round_event_control/antagonist/solo/canSpawnEvent(players_amt, gamemode, fake_check)
 	. = ..()
-	if(!.)
+	if(!. || allow_unfilled_candidates)
 		return
 	var/antag_amt = get_antag_amount()
 	var/list/candidates = get_candidates()
@@ -46,7 +50,7 @@
 	var/living_players_arg = round_started ? TRUE : FALSE
 	var/midround_antag_pref_arg = round_started ? FALSE : TRUE
 
-	var/list/candidates = SSgamemode.get_candidates(antag_flag, antag_flag, FALSE, new_players_arg, living_players_arg, midround_antag_pref = midround_antag_pref_arg, \
+	var/list/candidates = SSgamemode.get_candidates(antag_flag, candidate_role_bans || antag_flag, FALSE, new_players_arg, living_players_arg, midround_antag_pref = midround_antag_pref_arg, \
 													restricted_roles = restricted_roles, required_roles = exclusive_roles)
 	candidates = trim_candidates(candidates)
 	return candidates
@@ -54,6 +58,8 @@
 
 /datum/round_event_control/antagonist/solo/return_failure_string(players_amt)
 	. =..()
+	if(allow_unfilled_candidates)
+		return
 
 	var/antag_amt = get_antag_amount()
 	var/list/candidates = get_candidates() //we should optimize this
@@ -110,8 +116,11 @@
 			if(!antag_mind.current)
 				log_storyteller("Roundstart antagonist setup error: antag_mind([antag_mind]) in roundstart_antag_minds without a set mob")
 				continue
-			candidates += antag_mind.current
 			SSgamemode.roundstart_antag_minds -= antag_mind
+			if(!meets_antagonist_min_pq(antag_mind.current.ckey || antag_mind.key, antag_flag))
+				antag_mind.picking = FALSE
+				continue
+			candidates += antag_mind.current
 			log_storyteller("Roundstart antag_mind, [antag_mind]")
 
 	//guh
@@ -120,9 +129,9 @@
 		cliented_list += mob.client
 
 	while(length(possible_candidates) && length(candidates) < antag_count) //both of these pick_n_take from weighted_candidates so this should be fine
-		var/mob/picked_ckey = pick_n_take(possible_candidates)
-		var/client/picked_client = picked_ckey.client
-		if(QDELETED(picked_client))
+		var/mob/picked_candidate = pick_n_take(possible_candidates)
+		var/client/picked_client = picked_candidate?.client
+		if(QDELETED(picked_client) || QDELETED(picked_client.mob) || !meets_antagonist_min_pq(picked_client.ckey, antag_flag))
 			continue
 		var/mob/picked_mob = picked_client.mob
 		picked_mob?.mind?.picking = TRUE
@@ -158,9 +167,16 @@
 /datum/round_event/antagonist/solo/start()
 	for(var/datum/mind/antag_mind as anything in setup_minds)
 		add_datum_to_mind(antag_mind, antag_mind.current)
+		if(ishuman(antag_mind.current))
+			var/mob/living/carbon/human/character = antag_mind.current
+			character.add_credit()
 
 /datum/round_event/antagonist/solo/proc/add_datum_to_mind(datum/mind/antag_mind)
-	antag_mind.add_antag_datum(antag_datum)
+	if(!antag_mind.add_antag_datum(antag_datum))
+		antag_mind.picking = FALSE
+		if(antag_mind.special_role == antag_flag)
+			antag_mind.special_role = null
+			antag_mind.restricted_roles = null
 
 /datum/round_event/antagonist/solo/proc/spawn_extra_events()
 	if(!LAZYLEN(extra_spawned_events))
@@ -186,6 +202,9 @@
 /datum/round_event/antagonist/solo/ghost/start()
 	for(var/datum/mind/antag_mind as anything in setup_minds)
 		add_datum_to_mind(antag_mind)
+		if(ishuman(antag_mind.current))
+			var/mob/living/carbon/human/character = antag_mind.current
+			character.add_credit()
 
 /datum/round_event/antagonist/solo/ghost/setup()
 	var/datum/round_event_control/antagonist/solo/cast_control = control
@@ -217,9 +236,9 @@
 
 	var/selected_count = 0
 	while(length(candidates) && selected_count < antag_count)
-		var/mob/candidate_ckey = pick_n_take(candidates)
-		var/client/candidate_client = candidate_ckey.client
-		if(QDELETED(candidate_client) || QDELETED(candidate_client.mob))
+		var/mob/picked_candidate = pick_n_take(candidates)
+		var/client/candidate_client = picked_candidate?.client
+		if(QDELETED(candidate_client) || QDELETED(candidate_client.mob) || !meets_antagonist_min_pq(candidate_client.ckey, antag_flag))
 			continue
 		var/mob/candidate = candidate_client.mob
 

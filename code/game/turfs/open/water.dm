@@ -97,6 +97,10 @@
 
 /turf/open/water/Exited(atom/movable/AM, atom/newloc)
 	. = ..()
+	var/mob/living/carbon/human/FM = AM
+	if(is_seelie_hovering(FM))
+		return
+
 	if(!isliving(AM))
 		return
 	if(AM.throwing)
@@ -206,6 +210,10 @@
 
 /turf/open/water/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
+	var/mob/living/carbon/human/FM = AM
+	if(is_seelie_hovering(FM))
+		return
+
 	if(platform_atom_count > 0)
 		return
 
@@ -316,12 +324,12 @@
 				if(istype(src,/turf/open/water/sewer) || istype(src,/turf/open/water/swamp) || istype(src, /turf/open/water/sewer))
 					if (istype(src, /turf/open/water/sewer))
 						user.add_stress(/datum/stressevent/sewertouched)
-					if (!HAS_TRAIT(L,TRAIT_LEECHIMMUNE)) // cleaning yourself in nasty water is a wonderful way to get leeches.
+					if (!HAS_TRAIT(L,TRAIT_LEECHIMMUNE) && !HAS_TRAIT(L,TRAIT_BOGWALKER)) // cleaning yourself in nasty water is a wonderful way to get leeches.
 						if (prob(20)) // 1 in 5 chance of getting leeched if you wash up in gross water.
 							var/list/zones = list(BODY_ZONE_CHEST, BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_PRECISE_NECK, BODY_ZONE_HEAD)
 							var/zone = pick(zones)
 							var/obj/item/bodypart/BP = L.get_bodypart(zone)
-							if (BP && !(BP.skeletonized))
+							if(BP && !BP.skeletonized && BP.is_organic_limb())
 								var/obj/item/natural/worms/leech/I = new(L)
 								BP.add_embedded_object(I, silent = TRUE)
 /*				if(water_reagent == /datum/reagent/water) //become shittified, checks so bath water can be naturally gross but not discolored
@@ -403,6 +411,10 @@
 	O.extinguish()
 
 /turf/open/water/get_slowdown(mob/user)
+	var/mob/living/carbon/human/FM = user
+	if(is_seelie_hovering(FM))
+		return 0
+
 	var/returned = slowdown
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
@@ -416,9 +428,6 @@
 			returned -= 1
 	return max(returned, 0.5)
 
-//turf/open/water/Initialize()
-//	dir = pick(NORTH,SOUTH,WEST,EAST)
-//	. = ..()
 
 
 /turf/open/water/bath
@@ -508,6 +517,9 @@
 
 /turf/open/water/swamp/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
+	var/mob/living/carbon/human/FM = AM
+	if(is_seelie_hovering(FM))
+		return
 	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE))
 		return
 	if(isliving(AM) && !AM.throwing)
@@ -531,7 +543,7 @@
 				var/obj/item/bodypart/BP = C.get_bodypart(zone)
 				if(!BP)
 					continue
-				if(BP.skeletonized)
+				if(BP.skeletonized || !BP.is_organic_limb())
 					continue
 				var/obj/item/natural/worms/leech/I = new(C)
 				BP.add_embedded_object(I, silent = TRUE)
@@ -548,6 +560,9 @@
 
 /turf/open/water/swamp/deep/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
+	var/mob/living/carbon/human/FM = AM
+	if(is_seelie_hovering(FM))
+		return
 	if(HAS_TRAIT(AM, TRAIT_LEECHIMMUNE))
 		return
 	if(isliving(AM) && !AM.throwing)
@@ -571,7 +586,7 @@
 				var/obj/item/bodypart/BP = C.get_bodypart(zone)
 				if(!BP)
 					continue
-				if(BP.skeletonized)
+				if(BP.skeletonized || !BP.is_organic_limb())
 					continue
 				var/obj/item/natural/worms/leech/I = new(C)
 				BP.add_embedded_object(I, silent = TRUE)
@@ -602,6 +617,8 @@
 	wash_in = TRUE
 	swim_skill = TRUE
 	swimdir = TRUE
+	/// Whether this turf is registered as a river ambience seed
+	var/river_fill_source = FALSE
 
 /turf/open/water/river/muddy
 	water_color = "#705a43"
@@ -634,10 +651,18 @@
 
 /turf/open/water/river/Initialize(mapload)
 	icon_state = "rock"
-	.  = ..()
+	. = ..()
+	// Scenery water can opt out by area. Other water types do not seed this fill
+	var/area/our_area = loc
+	if(our_area?.river_ambience)
+		river_fill_source = TRUE
+		SSpoint_ambience.river_fill.tile_added(src)
 
 /turf/open/water/river/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
+	var/mob/living/carbon/human/FM = AM
+	if(is_seelie_hovering(FM))
+		return
 	if(platform_atom_count <= 0)
 		START_PROCESSING(SSrivers, src)
 
@@ -672,8 +697,9 @@
 			if(istype(Living.buckled, /obj/vehicle/ridden))
 				continue
 		if(!A.anchored)
+			// Keep processing while an item is in flight so it can drift after landing.
 			found_movable = TRUE
-			if(A.loc == src)
+			if(A.loc == src && !(A.throwing && isitem(A)))
 				A.ConveyorMove(dir)
 	if(!found_movable)
 		STOP_PROCESSING(SSrivers, src)

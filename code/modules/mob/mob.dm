@@ -151,7 +151,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 /**
  * Show a message to this mob (visual or audible)
  */
-/mob/proc/show_message(msg, type, alt_msg, alt_type, allow_sleeping = FALSE)//Message, type of message (1 or 2), alternative message, alt message type (1 or 2)
+/mob/proc/show_message(msg, type, alt_msg, alt_type, allow_unconscious = FALSE)//Message, type of message (1 or 2), alternative message, alt message type (1 or 2)
 	if(!client)
 		return
 
@@ -174,7 +174,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 				if(type & MSG_VISUAL && eye_blind)
 					return
 	// voice muffling
-	if(stat == UNCONSCIOUS && !(allow_sleeping && IsSleeping()))
+	if(stat == UNCONSCIOUS && !allow_unconscious)
 		if(type & MSG_AUDIBLE) //audio
 			if(findtext(msg, "snores.")) //No spamming people with their own snoring.
 				return
@@ -247,7 +247,7 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * deaf_message (optional) is what deaf people will see.
  * * hearing_distance (optional) is the range, how many tiles away the message can be heard.
  */
-/atom/proc/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, allow_sleeping = FALSE)
+/atom/proc/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, allow_unconscious = FALSE)
 	var/list/hearers = hearers(hearing_distance, src) // get_hearers_in_view is slower because we don't care about SCOMs and etc here
 	if(!islist(ignored_mobs))
 		ignored_mobs = list(ignored_mobs)
@@ -255,7 +255,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 	if(self_message)
 		hearers -= src
 	for(var/mob/M in hearers)
-		M.show_message(message, MSG_AUDIBLE, deaf_message, MSG_VISUAL, allow_sleeping = allow_sleeping)
+		M.show_message(message, MSG_AUDIBLE, deaf_message, MSG_VISUAL, allow_unconscious = allow_unconscious)
 		if(runechat_message && M.can_see_runechat(src) && M.can_hear())
 			M.create_chat_message(src, raw_message = runechat_message, spans = list("emote"))
 	if(log_seen)
@@ -331,10 +331,10 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * deaf_message (optional) is what deaf people will see.
  * * hearing_distance (optional) is the range, how many tiles away the message can be heard.
  */
-/mob/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, allow_sleeping = FALSE)
-	. = ..(message, deaf_message, hearing_distance, self_message, runechat_message, log_seen, log_seen_msg, ignored_mobs, allow_sleeping)
+/mob/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, allow_unconscious = FALSE)
+	. = ..(message, deaf_message, hearing_distance, self_message, runechat_message, log_seen, log_seen_msg, ignored_mobs, allow_unconscious)
 	if(self_message)
-		show_message(self_message, MSG_AUDIBLE, deaf_message, MSG_VISUAL, allow_sleeping = allow_sleeping)
+		show_message(self_message, MSG_AUDIBLE, deaf_message, MSG_VISUAL, allow_unconscious = allow_unconscious)
 
 ///Get the item on the mob in the storage slot identified by the id passed in
 /mob/proc/get_item_by_slot(slot_id)
@@ -488,8 +488,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 				client.eye = loc
 		return 1
 
-/// Show the mob's inventory to another mob
-/mob/proc/show_inv(mob/user)
+/// Show the mob's inventory to another mob. Refresh updates an already open panel where supported.
+/mob/proc/show_inv(mob/user, refresh = FALSE)
 	return
 
 /**
@@ -504,6 +504,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 	set category = "IC"
 	set hidden = 1
 
+	if(!istype(A) || QDELETED(A))
+		return
 	if(isturf(A) && !(sight & SEE_TURFS) && !(A in view(client ? client.view : world.view, src)))
 		// shift-click catcher may issue examinate() calls for out-of-sight turfs
 		return
@@ -521,7 +523,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 				target = "themselves"
 			if(A.loc == src)
 				target = "[src.p_their()] [A.name]"
-			if(A.loc.loc == src)
+			if(A.loc && A.loc.loc == src)
 				message = "[src] looks into"
 				target = "[src.p_their()] [A.loc.name]"
 			if(isliving(A))
@@ -559,9 +561,10 @@ GLOBAL_VAR_INIT(mobids, 1)
 						target = "[T]'s [parse_zone_fancy(zone_selected, cmode, T.cmode, Adjacent(T), behind, T.resting, grabbing, fixedeye, uncovered, penised, pussied, strcheck)]"
 			visible_message(span_emote("[message] [target]."))
 
-	var/list/result = A.examine(src)
-	if(result)
-		to_chat(src, usr.client.prefs.no_examine_blocks ? result.Join("\n") : examine_block(result.Join("\n")))
+	var/list/result = A.examine_with_mechanics(src)
+	if(length(result))
+		var/hide_blocks = client && istype(client.prefs, /datum/preferences) && client.prefs.no_examine_blocks
+		to_chat(src, hide_blocks ? result.Join("\n") : examine_block(result.Join("\n")))
 	SEND_SIGNAL(src, COMSIG_MOB_EXAMINATE, A)
 
 ///Can this mob resist (default FALSE)
@@ -638,10 +641,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 		if (world.time < memory_throttle_time)
 			return
 		memory_throttle_time = world.time + 5 SECONDS
-		msg = copytext(msg, 1, MAX_MESSAGE_LEN)
-		msg = sanitize(msg)
-
-		mind.store_memory(msg)
+		mind.append_player_note(copytext_char(msg, 1, MAX_MESSAGE_LEN + 1))
 //	else
 //		to_chat(src, "You don't have a mind datum for some reason, so you can't add a note to it.")
 
@@ -753,7 +753,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 
 	if(usr.machine == src)
 		if(Adjacent(usr))
-			show_inv(usr)
+			show_inv(usr, TRUE)
 		else
 			usr << browse(null,"window=mob[REF(src)]")
 
@@ -1490,6 +1490,15 @@ GLOBAL_VAR_INIT(mobids, 1)
 	if(customsayverb)
 		input = capitalize(copytext(input, customsayverb+1))
 	return "[message_spans_start(spans)][input]</span>"
+
+/mob/proc/haswings(mob/living/carbon/human/Target)
+	if(!ishuman(Target))
+		return FALSE
+	var/obj/item/organ/wings/Wing = Target.getorganslot(ORGAN_SLOT_WINGS)
+	if(Wing == null)
+		return FALSE
+	else
+		return TRUE
 
 /mob/living/proc/can_smell()
 	if(HAS_TRAIT(src, TRAIT_MISSING_NOSE))

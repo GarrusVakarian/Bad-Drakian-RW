@@ -8,7 +8,7 @@
 	spawn_positions = 5
 
 	allowed_sexes = list(MALE, FEMALE)
-	allowed_races = ACCEPTED_RACES
+	allowed_races = list(RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE, /datum/species/seelie)
 	allowed_ages = list(AGE_ADULT, AGE_MIDDLEAGED)
 
 
@@ -24,6 +24,7 @@
 	round_contrib_points = 2
 	advjob_examine = TRUE
 	cmode_music = 'sound/music/cmode/towner/combat_towner.ogg'
+	virtue_restrictions = list(/datum/virtue/utility/blacksmith, /datum/virtue/utility/artificer, /datum/virtue/utility/tailor, /datum/virtue/utility/mining) //Mining virtue gives you smithing expert for... some reason.
 	social_rank = SOCIAL_RANK_PEASANT
 	job_traits = list(TRAIT_EMPATH, TRAIT_GOODLOVER, TRAIT_HOMESTEAD_EXPERT, TRAIT_BATHHOUSE_DANCER)
 	job_subclasses = list(
@@ -37,6 +38,7 @@
 	// This is just a base outfit, the actual outfits are defined in the advclasses
 
 /datum/advclass/nightmaiden
+	allowed_races = list(RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE, /datum/species/seelie)
 	name = "Bath Attendant"
 	tutorial = "A fresh initiate, most would decry the humble bath maid as a desperate fool tempting others into bedsheets for money--only sometimes, you say! You work underneath your betters in the communal bathhouse, keeping it and the guests in turn as tidy as they please. Wash laundry, tend mild wounds, and deftly wash your patrons with soap, for this is your craft."
 	outfit = /datum/outfit/job/roguetown/nightmaiden/attendant
@@ -69,7 +71,7 @@
 	..()
 	head = /obj/item/clothing/head/roguetown/armingcap
 	neck = /obj/item/clothing/neck/roguetown/collar/leather
-	beltl = /obj/item/roguekey/nightmaiden
+	belt_contents = list(/obj/item/roguekey/nightmaiden = 1)
 	beltr = /obj/item/storage/belt/rogue/pouch/coins/poor
 	backl = /obj/item/storage/backpack/rogue/satchel
 	shoes = /obj/item/clothing/shoes/roguetown/sandals
@@ -116,7 +118,7 @@
 
 /datum/outfit/job/roguetown/nightmaiden/concubine/pre_equip(mob/living/carbon/human/H)
 	..()
-	beltl = /obj/item/roguekey/nightmaiden
+	belt_contents = list(/obj/item/roguekey/nightmaiden = 1)
 	beltr = /obj/item/storage/belt/rogue/pouch/coins/poor
 	backl = /obj/item/storage/backpack/rogue/satchel
 	backpack_contents = list(
@@ -199,7 +201,7 @@
 	beltl = /obj/item/rogueweapon/whip
 	backl = /obj/item/storage/backpack/rogue/satchel
 	head = /obj/item/clothing/head/roguetown/menacing
-	neck = /obj/item/roguekey/nightmaiden
+	belt_contents = list(/obj/item/roguekey/nightmaiden = 1)
 	backpack_contents = list(
 		/obj/item/rope = 1,
 		/obj/item/clothing/mask/rogue/blindfold = 1,
@@ -272,7 +274,7 @@
 			id = /obj/item/clothing/ring/silver
 		if(96 to 100)
 			id = /obj/item/clothing/ring/diamond
-	beltl = /obj/item/roguekey/nightmaiden
+	belt_contents = list(/obj/item/roguekey/nightmaiden = 1)
 	beltr = /obj/item/storage/belt/rogue/pouch/coins/poor
 	backl = /obj/item/storage/backpack/rogue/satchel
 	backpack_contents = list(

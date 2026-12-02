@@ -766,6 +766,8 @@
 	max_blade_int = 250
 	icon = 'icons/roguetown/weapons/64.dmi'
 
+	special = /datum/special_intent/graggar_break_the_ranks
+
 /obj/item/rogueweapon/greataxe/steel/doublehead/graggar/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/cursed_item, TRAIT_HORDE, "AXE", "RENDERED ASUNDER")
@@ -811,7 +813,7 @@
 /obj/item/rogueweapon/stoneaxe/woodcut/steel/woodcutter/dolabra/pioneer
 	name = "guilded eleonora"
 	icon = 'icons/roguetown/weapons/64.dmi'
-	icon_state = "pdolabra"
+	icon_state = "eleonora"
 	gripsprite = TRUE
 	desc = "A long handled dolabra axe-pick with a carved grip made of hardened maple wood. This one has an axe-blade of frayed blacksteel, having lost its varnish long ago with a long pick-head behind the blade, this dolabra is decorated with golden reinforced bracers along the shaft and a heavy gold mace head at the top."
 	dropshrink = 0.75
@@ -836,7 +838,7 @@
 /obj/item/rogueweapon/stoneaxe/woodcut/steel/woodcutter/dolabra/blacksteel
 	name = "blacksteel dolabra"
 	icon = 'icons/roguetown/weapons/64.dmi'
-	icon_state = "edolabra"
+	icon_state = "blacksteeldolabra"
 	gripsprite = TRUE
 	desc = "A long-handled dolabra axe-pick with a carved grip made of hardened maple wood. Fitted with an axe-blade of polished blacksteel and a long pick-head behind the blade."
 	dropshrink = 0.70
@@ -861,7 +863,7 @@
 /obj/item/rogueweapon/stoneaxe/woodcut/steel/woodcutter/dolabra/albranze
 	name = "albranze dolabra"
 	icon = 'icons/roguetown/weapons/64.dmi'
-	icon_state = "bdolabra" // albranze is a bronze aluminium mix, aluminium was traditionally more expensive than even silver and gold combined
+	icon_state = "bronzedolabra" // albranze is a bronze aluminium mix, aluminium was traditionally more expensive than even silver and gold combined
 	gripsprite = TRUE
 	desc = "a long handled dolabra axe-pick with a long shaft of treated oak. Fitted with an axe-head made of polished albranze with a fitted pick-head behind the blade."
 	dropshrink = 0.70
@@ -893,3 +895,19 @@
 				return list("shrink" = 0.6,"sx" = 5,"sy" = -3,"nx" = -5,"ny" = -2,"wx" = -5,"wy" = -1,"ex" = 5,"ey" = -2,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0,"nturn" = 7,"sturn" = -7,"wturn" = 16,"eturn" = -22,"nflip" = 8,"sflip" = 0,"wflip" = 8,"eflip" = 0)
 			if("onbelt")
 				return list("shrink" = 0.3,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
+
+/obj/item/rogueweapon/stoneaxe/woodcut/steel/graggar
+	name = "vicious tomahawk"
+	icon_state = "graggartomahawk"
+	desc = "A handaxe of greater stature, intricately decorated with the Sinistar's heraldry. Worshippers wield it to strengthen their soul's connection \
+	to the force of violence; a blessing, before they pursue the most dangerous game of all."
+	possible_item_intents = list(/datum/intent/axe/cut, /datum/intent/axe/chop, /datum/intent/axe/bash)
+	force = 30
+	force_wielded = 35
+	throwforce = 30 // Hey it's a throwing axe
+	wdefense = 5
+	unenchantable = TRUE
+
+/obj/item/rogueweapon/stoneaxe/woodcut/steel/graggar/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_HORDE, "AXE", "RENDERED ASUNDER")

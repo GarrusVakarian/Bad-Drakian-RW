@@ -97,14 +97,24 @@
 		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,
 	)
 
-/datum/outfit/job/roguetown/adventurer/thief/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/adventurer/thief/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	to_chat(H, span_warning("You are a scoundrel and a thief. A master in getting into places you shouldn't be and taking things that aren't rightfully yours."))
+
 	armor = /obj/item/clothing/suit/roguetown/armor/leather
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
+	pants = /obj/item/clothing/under/roguetown/trou/leather
+
+	if(!visualsOnly && H.client)
+		var/list/armor_options = list("Classic", "Skimpy studded leather")
+		var/armor_choice = tgui_input_list(H, "Choose your armor.", "CHOOSE YOUR ARMOR", armor_options)
+		if(armor_choice == "Skimpy studded leather")
+			armor = /obj/item/clothing/suit/roguetown/armor/leather/studded/bikini
+			shirt = null
+			pants = null
+
 	backl = /obj/item/storage/backpack/rogue/backpack
 	backr = /obj/item/gun/ballistic/revolver/grenadelauncher/bow
-	pants = /obj/item/clothing/under/roguetown/trou/leather
 	shoes = /obj/item/clothing/shoes/roguetown/boots
 	neck = /obj/item/storage/belt/rogue/pouch/coins/poor
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather
@@ -125,6 +135,7 @@
 	name = "Bard"
 	tutorial = "You make your fortune in brothels, flop houses, and taverns – gaining fame for your songs and legends. If there is any truth to them, that is."
 	outfit = /datum/outfit/job/roguetown/adventurer/bard
+	allowed_races = list(RACES_DESPISED, RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE, /datum/species/seelie)
 	cmode_music = 'sound/music/cmode/adventurer/combat_outlander3.ogg'
 	traits_applied = list(TRAIT_DODGEEXPERT, TRAIT_GOODLOVER, TRAIT_EMPATH)
 	subclass_stats = list(

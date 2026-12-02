@@ -55,6 +55,7 @@
 	return ..()
 
 /obj/item/clothing/armor/gambeson/tailcoat
+	render_ground_detail_colors = TRUE
 	name = "tailcoat"
 	desc = "A finely-sewn tailcoat often worn by those on the brink of the upper echelons of Astratan caste."
 	icon = 'icons/roguetown/clothing/armor.dmi'
@@ -246,6 +247,7 @@
 	detail_tag = "_detail"
 	color = "#5E4440"
 	detail_color = "#c08955"
+	boobed = FALSE
 	heat_protection = CHEST
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
 

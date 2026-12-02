@@ -4,11 +4,10 @@
 	appro_skill = /datum/skill/craft/engineering
 	req_trait = TRAIT_ENGINEER
 	craftdiff = 4
-	hides_from_books = TRUE
 
 /datum/anvil_recipe/cannon/cannon
-	name = "Cannon"
-	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/grown/log/tree/small, /obj/item/grown/log/tree/small,)
+	name = "Cannon (+2 Steel, +2 Bronze Cogs, +2 Small Logs)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/roguegear/bronze, /obj/item/roguegear/bronze, /obj/item/grown/log/tree/small, /obj/item/grown/log/tree/small)
 	req_bar = /obj/item/ingot/steel
 	created_item = /obj/structure/cannon
 

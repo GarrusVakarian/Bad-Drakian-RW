@@ -18,6 +18,8 @@
 	/// While processing, this becomes the world.time when the next tick will occur.
 	/// -1 = will prevent ticks, and if duration is also unlimited (-1), stop processing wholesale.
 	var/tick_interval = 1 SECONDS
+	/// world.time of the last [proc/tick], so it can be told how long it's really been, ticks run late under load
+	var/last_tick_time
 	/// The mob affected by the status effect.
 	var/mob/living/owner
 	/// How many of the effect can be on one mob, and/or what happens when you try to add a duplicate.
@@ -67,7 +69,10 @@
 	if(!owner || !on_apply())
 		qdel(src)
 		return
-	if(QDELETED(src) || !owner)
+	if(QDELETED(src))
+		return
+	if(!owner)
+		qdel(src)
 		return
 
 	if(mob_effect_icon_state)
@@ -78,6 +83,7 @@
 	if(duration != -1)
 		duration = world.time + duration
 	tick_interval = world.time + tick_interval
+	last_tick_time = world.time
 	if(alert_type)
 		var/atom/movable/screen/alert/status_effect/A = owner.throw_alert(id, alert_type)
 		A?.attached_effect = src //so the alert can reference us, if it needs to
@@ -112,7 +118,8 @@
 		qdel(src)
 		return
 	if(tick_interval < world.time)
-		tick(wait)
+		tick(wait, world.time - last_tick_time)
+		last_tick_time = world.time
 		tick_interval = world.time + initial(tick_interval)
 	if(duration != -1 && duration < world.time)
 		qdel(src)
@@ -121,28 +128,33 @@
 		linked_alert.update_countdown(max(duration - world.time, 0))
 
 /datum/status_effect/proc/on_apply() //Called whenever the buff is applied; returning FALSE will cause it to autoremove itself.
-	for(var/S in effectedstats)
-		if(effectedstats[S] < 0)	//We only care about negative bonuses here
-			if((owner.get_stat(S) + effectedstats[S]) < 1)	//The status effect would reduce our stats beyond the limit of !1! Not 0.
-				for(var/i in 1 to abs(effectedstats[S]))
-					if((owner.get_stat(S) + (effectedstats[S] + i)) == 1)	//We keep incrementing the status effect until it will reduce it to 1.
-						effectedstats[S] = (effectedstats[S] + i)
-						break
-		else
-			if((owner.get_stat(S) + effectedstats[S]) > 20)	//We check for overflow as well.
-				effectedstats[S] = 20 - owner.get_stat(S)
-		owner.change_stat(S, effectedstats[S])
+	apply_stats()
 	return TRUE
 
-/datum/status_effect/proc/tick() //Called every tick.
+/// Keep the full penalty so it still applies after other modifiers wear off.
+/// change_stat keeps the displayed stat within bounds and tracks the overflow.
+/datum/status_effect/proc/apply_stats()
+	for(var/S in effectedstats)
+		if(effectedstats[S] > 0 && owner.get_stat(S) + effectedstats[S] > 20)
+			effectedstats[S] = 20 - owner.get_stat(S)
+		owner.change_stat(S, effectedstats[S])
+
+/// Removes applied stats
+/datum/status_effect/proc/remove_stats()
+	for(var/S in effectedstats)
+		owner.change_stat(S, -(effectedstats[S]))
+
+/// Called every tick. wait is the processing subsystem's own wait, delta_time is how long it has really been since
+/// the last tick, which is at least tick_interval and more when the server is under load
+/datum/status_effect/proc/tick(wait, delta_time)
 
 /datum/status_effect/proc/on_remove() //Called whenever the buff expires or is removed; do note that at the point this is called, it is out of the owner's status_effects but owner is not yet null
-	for(var/S in effectedstats)
-		owner.change_stat(S, -(effectedstats[S]))
+	remove_stats()
+	if(mob_effect)
+		owner.clear_overhead_indicator(mob_effect, mob_effect_layer)
 
 /datum/status_effect/proc/be_replaced() //Called instead of on_remove when a status effect is replaced by itself or when a status effect with on_remove_on_mob_delete = FALSE has its mob deleted
-	for(var/S in effectedstats)
-		owner.change_stat(S, -(effectedstats[S]))
+	remove_stats()
 	owner.clear_alert(id)
 
 	if(owner)
@@ -383,5 +395,5 @@
 	if(owner)
 		owner.cut_overlay(status_overlay)
 		owner.underlays -= status_underlay
-	QDEL_NULL(status_overlay)
+	status_overlay = null
 	return ..()

@@ -206,8 +206,9 @@ GLOBAL_VAR(restart_counter)
 	start_log(GLOB.tgui_log)
 	start_log(GLOB.character_list_log)
 
-	var/latest_changelog = file("[global.config.directory]/../html/changelogs/archive/" + time2text(world.timeofday, "YYYY-MM", TIMEZONE_UTC) + ".yml")
-	GLOB.changelog_hash = fexists(latest_changelog) ? md5(latest_changelog) : 0 //for telling if the changelog has changed recently
+	var/list/archive_files = changelog_archive_files()
+	if(length(archive_files))
+		GLOB.changelog_hash = md5(file("html/changelogs/archive/[archive_files[1]]"))
 
 	if(fexists(GLOB.config_error_log))
 		fcopy(GLOB.config_error_log, "[GLOB.log_directory]/config_error.log")
@@ -297,7 +298,7 @@ GLOBAL_VAR(restart_counter)
 	for(var/client/thing in GLOB.clients)
 		if(!thing)
 			continue
-		thing << sound(round_end_sound)
+		thing << sound(round_end_sound, volume = overall_volume(thing))
 
 	to_chat(world, "Please be patient as the server restarts. You will be automatically reconnected in about 60 seconds.")
 	Master.Shutdown()	//run SS shutdowns? rtchange

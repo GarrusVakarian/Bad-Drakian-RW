@@ -1,3 +1,9 @@
+/proc/sanitize_natural_armor_text(value)
+	return trim(copytext_char(sanitize_text(value), 1, 201))
+
+/datum/preferences/proc/has_natural_armor_virtue()
+	return istype(virtue, /datum/virtue/combat/tough_hide) || (statpack?.name == "Virtuous" && istype(virtuetwo, /datum/virtue/combat/tough_hide))
+
 /// Old/edited presets must not grant or charge for both hypnosis alternatives.
 /// Preserve the first selected variant and leave every unrelated quirk alone.
 /datum/preferences/proc/normalize_hypnotic_quirks()
@@ -37,6 +43,10 @@
 	var/datum/customization_trait/existing = get_customization_pick(existing_type)
 	if(!pick || !existing)
 		return FALSE
+	if(pick.shares_prosthetic_zone(existing))
+		if(show_message && user)
+			to_chat(user, span_warning("[pick.name] and [existing.name] replace the same limb."))
+		return TRUE
 	var/list/pick_effective = get_virtue_effective_types(pick_type)
 	var/list/existing_effective = get_virtue_effective_types(existing_type)
 	if(length(pick.incompatible_virtues))
@@ -55,11 +65,11 @@
 
 /datum/preferences/proc/check_pick_vice_conflict(pick_type, show_message = FALSE, mob/user = null)
 	var/datum/customization_trait/pick = get_customization_pick(pick_type)
-	if(!pick || !length(pick.incompatible_vices))
+	if(!pick || (!length(pick.incompatible_vices) && !length(pick.get_fitted_prosthetics())))
 		return FALSE
 	for(var/i = 1 to 6)
 		var/datum/charflaw/vice = vars["vice[i]"]
-		if(vice && (vice.type in pick.incompatible_vices))
+		if(vice && ((vice.type in pick.incompatible_vices) || pick.fitted_prosthetic_conflicts_with_vice(vice.type)))
 			if(show_message && user)
 				to_chat(user, span_warning("[pick.name] conflicts with [vice.name] vice!"))
 			return TRUE
@@ -72,6 +82,10 @@
 	for(var/datum/quirk/Q in quirks)
 		if(!Q || Q.type == pick_type)
 			continue
+		if(pick.shares_prosthetic_zone(Q))
+			if(show_message && user)
+				to_chat(user, span_warning("[pick.name] and [Q.name] replace the same limb."))
+			return TRUE
 		if(length(pick.incompatible_quirks) && (Q.type in pick.incompatible_quirks))
 			if(show_message && user)
 				to_chat(user, span_warning("[pick.name] conflicts with [Q.name]!"))
@@ -85,6 +99,11 @@
 /datum/preferences/proc/check_vice_pick_conflict(vice_type, show_message = FALSE, mob/user = null)
 	if(!vice_type)
 		return FALSE
+	if(vice_conflicts_with_species(vice_type, pref_species))
+		return TRUE
+	var/datum/charflaw/candidate_vice = GLOB.charflaw_singletons[vice_type]
+	if(candidate_vice && !candidate_vice.fits_prosthetic_preferences(src))
+		return TRUE
 	var/list/held = list()
 	if(virtue)
 		held += virtue
@@ -94,7 +113,7 @@
 		held += virtue_background
 	held += quirks
 	for(var/datum/customization_trait/pick in held)
-		if(length(pick.incompatible_vices) && (vice_type in pick.incompatible_vices))
+		if((vice_type in pick.incompatible_vices) || pick.fitted_prosthetic_conflicts_with_vice(vice_type))
 			if(show_message && user)
 				var/datum/charflaw/vice = GLOB.charflaw_singletons[vice_type]
 				to_chat(user, span_warning("[vice?.name || "This vice"] conflicts with [pick.name]!"))
@@ -258,6 +277,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"virtue" = virtue,
 		"virtuetwo" = virtuetwo,
 		"virtue_background" = virtue_background,
+		"natural_armor_name" = natural_armor_name,
+		"natural_armor_desc" = natural_armor_desc,
 		"quirks" = quirks.Copy(),
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
 		"vice1" = vice1,
@@ -273,6 +294,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"hypnotic_gaze_style" = hypnotic_gaze_style,
 		"hypnotic_presence_text" = hypnotic_presence_text,
 		"hypnotic_presence_style" = hypnotic_presence_style,
+		"milk_production_size" = milk_production_size,
 		"loadout" = loadout,
 		"loadout2" = loadout2,
 		"loadout3" = loadout3,
@@ -283,6 +305,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout8" = loadout8,
 		"loadout9" = loadout9,
 		"loadout10" = loadout10,
+		"loadout11" = loadout11,
+		"loadout12" = loadout12,
+		"loadout_markdown_fields" = normalize_loadout_markdown_fields(loadout_markdown_fields),
+		"loadout_detail_colors" = loadout_detail_colors.Copy(),
 		"loadout_1_name" = loadout_1_name,
 		"loadout_2_name" = loadout_2_name,
 		"loadout_3_name" = loadout_3_name,
@@ -293,6 +319,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout_8_name" = loadout_8_name,
 		"loadout_9_name" = loadout_9_name,
 		"loadout_10_name" = loadout_10_name,
+		"loadout_11_name" = loadout_11_name,
+		"loadout_12_name" = loadout_12_name,
 		"loadout_1_desc" = loadout_1_desc,
 		"loadout_2_desc" = loadout_2_desc,
 		"loadout_3_desc" = loadout_3_desc,
@@ -303,6 +331,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout_8_desc" = loadout_8_desc,
 		"loadout_9_desc" = loadout_9_desc,
 		"loadout_10_desc" = loadout_10_desc,
+		"loadout_11_desc" = loadout_11_desc,
+		"loadout_12_desc" = loadout_12_desc,
 		"loadout_1_hex" = loadout_1_hex,
 		"loadout_2_hex" = loadout_2_hex,
 		"loadout_3_hex" = loadout_3_hex,
@@ -313,6 +343,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout_8_hex" = loadout_8_hex,
 		"loadout_9_hex" = loadout_9_hex,
 		"loadout_10_hex" = loadout_10_hex,
+		"loadout_11_hex" = loadout_11_hex,
+		"loadout_12_hex" = loadout_12_hex,
 		"extra_language" = extra_language,
 		"extra_language_1" = extra_language_1,
 		"extra_language_2" = extra_language_2
@@ -337,6 +369,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	virtue = snapshot["virtue"]
 	virtuetwo = snapshot["virtuetwo"]
 	virtue_background = snapshot["virtue_background"]
+	natural_armor_name = snapshot["natural_armor_name"]
+	natural_armor_desc = snapshot["natural_armor_desc"]
 	var/list/quirks_snapshot = snapshot["quirks"]
 	quirks = quirks_snapshot ? quirks_snapshot.Copy() : list()
 	normalize_hypnotic_quirks()
@@ -347,12 +381,14 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	vice4 = snapshot["vice4"]
 	vice5 = snapshot["vice5"]
 	vice6 = snapshot["vice6"]
+	fix_duplicate_vices()
 	redolent_type = snapshot["redolent_type"]
 	redolent_scent = snapshot["redolent_scent"]
 	hypnotic_gaze_text = sanitize_hypnotic_gaze_text(snapshot["hypnotic_gaze_text"])
 	hypnotic_gaze_style = sanitize_hypnotic_gaze_style(snapshot["hypnotic_gaze_style"])
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(snapshot["hypnotic_presence_text"])
 	hypnotic_presence_style = sanitize_hypnotic_gaze_style(snapshot["hypnotic_presence_style"])
+	milk_production_size = sanitize_milk_production_size(snapshot["milk_production_size"])
 	loadout = snapshot["loadout"]
 	loadout2 = snapshot["loadout2"]
 	loadout3 = snapshot["loadout3"]
@@ -363,6 +399,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout8 = snapshot["loadout8"]
 	loadout9 = snapshot["loadout9"]
 	loadout10 = snapshot["loadout10"]
+	loadout11 = snapshot["loadout11"]
+	loadout12 = snapshot["loadout12"]
+	loadout_markdown_fields = normalize_loadout_markdown_fields(snapshot["loadout_markdown_fields"])
+	loadout_detail_colors = normalize_loadout_detail_colors(snapshot["loadout_detail_colors"])
 	loadout_1_name = snapshot["loadout_1_name"]
 	loadout_2_name = snapshot["loadout_2_name"]
 	loadout_3_name = snapshot["loadout_3_name"]
@@ -373,6 +413,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout_8_name = snapshot["loadout_8_name"]
 	loadout_9_name = snapshot["loadout_9_name"]
 	loadout_10_name = snapshot["loadout_10_name"]
+	loadout_11_name = snapshot["loadout_11_name"]
+	loadout_12_name = snapshot["loadout_12_name"]
 	loadout_1_desc = snapshot["loadout_1_desc"]
 	loadout_2_desc = snapshot["loadout_2_desc"]
 	loadout_3_desc = snapshot["loadout_3_desc"]
@@ -383,6 +425,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout_8_desc = snapshot["loadout_8_desc"]
 	loadout_9_desc = snapshot["loadout_9_desc"]
 	loadout_10_desc = snapshot["loadout_10_desc"]
+	loadout_11_desc = snapshot["loadout_11_desc"]
+	loadout_12_desc = snapshot["loadout_12_desc"]
 	loadout_1_hex = snapshot["loadout_1_hex"]
 	loadout_2_hex = snapshot["loadout_2_hex"]
 	loadout_3_hex = snapshot["loadout_3_hex"]
@@ -393,6 +437,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout_8_hex = snapshot["loadout_8_hex"]
 	loadout_9_hex = snapshot["loadout_9_hex"]
 	loadout_10_hex = snapshot["loadout_10_hex"]
+	loadout_11_hex = snapshot["loadout_11_hex"]
+	loadout_12_hex = snapshot["loadout_12_hex"]
 	extra_language = snapshot["extra_language"]
 	extra_language_1 = snapshot["extra_language_1"]
 	extra_language_2 = snapshot["extra_language_2"]
@@ -411,6 +457,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"virtue" = virtue?.type,
 		"virtuetwo" = virtuetwo?.type,
 		"virtue_background" = virtue_background?.type,
+		"natural_armor_name" = natural_armor_name,
+		"natural_armor_desc" = natural_armor_desc,
 		"quirks" = get_quirk_typepaths(),
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
 		"vice1" = vice1?.type,
@@ -421,11 +469,13 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"vice6" = vice6?.type,
 		"redolent_type" = redolent_type,
 		"redolent_scent" = redolent_scent,
+		"redolent_scent_text_version" = 1,
 		"hypnotic_gaze_text" = hypnotic_gaze_text,
 		"hypnotic_gaze_text_version" = 1,
 		"hypnotic_gaze_style" = hypnotic_gaze_style,
 		"hypnotic_presence_text" = hypnotic_presence_text,
 		"hypnotic_presence_style" = hypnotic_presence_style,
+		"milk_production_size" = milk_production_size,
 		"loadout" = loadout?.type,
 		"loadout2" = loadout2?.type,
 		"loadout3" = loadout3?.type,
@@ -436,6 +486,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout8" = loadout8?.type,
 		"loadout9" = loadout9?.type,
 		"loadout10" = loadout10?.type,
+		"loadout11" = loadout11?.type,
+		"loadout12" = loadout12?.type,
+		"loadout_markdown_fields" = normalize_loadout_markdown_fields(loadout_markdown_fields),
+		"loadout_detail_colors" = loadout_detail_colors.Copy(),
 		"loadout_1_name" = loadout_1_name,
 		"loadout_2_name" = loadout_2_name,
 		"loadout_3_name" = loadout_3_name,
@@ -446,6 +500,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout_8_name" = loadout_8_name,
 		"loadout_9_name" = loadout_9_name,
 		"loadout_10_name" = loadout_10_name,
+		"loadout_11_name" = loadout_11_name,
+		"loadout_12_name" = loadout_12_name,
 		"loadout_1_desc" = loadout_1_desc,
 		"loadout_2_desc" = loadout_2_desc,
 		"loadout_3_desc" = loadout_3_desc,
@@ -456,6 +512,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout_8_desc" = loadout_8_desc,
 		"loadout_9_desc" = loadout_9_desc,
 		"loadout_10_desc" = loadout_10_desc,
+		"loadout_11_desc" = loadout_11_desc,
+		"loadout_12_desc" = loadout_12_desc,
 		"loadout_1_hex" = loadout_1_hex,
 		"loadout_2_hex" = loadout_2_hex,
 		"loadout_3_hex" = loadout_3_hex,
@@ -466,6 +524,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout_8_hex" = loadout_8_hex,
 		"loadout_9_hex" = loadout_9_hex,
 		"loadout_10_hex" = loadout_10_hex,
+		"loadout_11_hex" = loadout_11_hex,
+		"loadout_12_hex" = loadout_12_hex,
 		"extra_language" = extra_language,
 		"extra_language_1" = extra_language_1,
 		"extra_language_2" = extra_language_2
@@ -512,6 +572,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		virtue_background = new background_type()
 	else
 		virtue_background = new /datum/virtue/background/none()
+	natural_armor_name = sanitize_natural_armor_text(preset["natural_armor_name"])
+	natural_armor_desc = sanitize_natural_armor_text(preset["natural_armor_desc"])
 
 	quirks = list()
 	virgin_attraction = sanitize_virgin_attraction(preset["virgin_attraction"])
@@ -557,8 +619,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		vice6 = new vice6_type()
 	else
 		vice6 = null
+	fix_duplicate_vices()
 	redolent_type = preset["redolent_type"] || "Neutral"
-	redolent_scent = preset["redolent_scent"] || ""
+	redolent_scent = load_redolent_scent_text(preset["redolent_scent"], preset["redolent_scent_text_version"])
 	var/gaze_text = preset["hypnotic_gaze_text"]
 	if(preset["hypnotic_gaze_text_version"] != 1 && istext(gaze_text))
 		gaze_text = html_decode(gaze_text)
@@ -566,6 +629,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	hypnotic_gaze_style = sanitize_hypnotic_gaze_style(preset["hypnotic_gaze_style"])
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(preset["hypnotic_presence_text"])
 	hypnotic_presence_style = sanitize_hypnotic_gaze_style(preset["hypnotic_presence_style"])
+	milk_production_size = sanitize_milk_production_size(preset["milk_production_size"])
 	
 	// Load loadout types and instantiate them if valid
 	var/loadout_type = string_to_typepath(preset["loadout"])
@@ -623,12 +687,17 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		loadout9 = null
 	
 	var/loadout_type10 = string_to_typepath(preset["loadout10"])
-	if(loadout_type10 && ispath(loadout_type10, /datum/loadout_item))
-		loadout10 = new loadout_type10()
-	else
-		loadout10 = null
-	
+	loadout10 = ispath(loadout_type10, /datum/loadout_item) ? new loadout_type10() : null
+
+	var/loadout_type11 = string_to_typepath(preset["loadout11"])
+	loadout11 = ispath(loadout_type11, /datum/loadout_item) ? new loadout_type11() : null
+
+	var/loadout_type12 = string_to_typepath(preset["loadout12"])
+	loadout12 = ispath(loadout_type12, /datum/loadout_item) ? new loadout_type12() : null
+
 	// Always restore all string values from preset (including null/empty values)
+	loadout_markdown_fields = normalize_loadout_markdown_fields(preset["loadout_markdown_fields"])
+	loadout_detail_colors = normalize_loadout_detail_colors(preset["loadout_detail_colors"])
 	loadout_1_name = preset["loadout_1_name"]
 	loadout_2_name = preset["loadout_2_name"]
 	loadout_3_name = preset["loadout_3_name"]
@@ -639,6 +708,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout_8_name = preset["loadout_8_name"]
 	loadout_9_name = preset["loadout_9_name"]
 	loadout_10_name = preset["loadout_10_name"]
+	loadout_11_name = preset["loadout_11_name"]
+	loadout_12_name = preset["loadout_12_name"]
 	
 	loadout_1_desc = preset["loadout_1_desc"]
 	loadout_2_desc = preset["loadout_2_desc"]
@@ -650,6 +721,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout_8_desc = preset["loadout_8_desc"]
 	loadout_9_desc = preset["loadout_9_desc"]
 	loadout_10_desc = preset["loadout_10_desc"]
+	loadout_11_desc = preset["loadout_11_desc"]
+	loadout_12_desc = preset["loadout_12_desc"]
 	
 	loadout_1_hex = preset["loadout_1_hex"]
 	loadout_2_hex = preset["loadout_2_hex"]
@@ -661,6 +734,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout_8_hex = preset["loadout_8_hex"]
 	loadout_9_hex = preset["loadout_9_hex"]
 	loadout_10_hex = preset["loadout_10_hex"]
+	loadout_11_hex = preset["loadout_11_hex"]
+	loadout_12_hex = preset["loadout_12_hex"]
 	
 	// JSON turns type paths into strings; restore and validate every language slot.
 	for(var/language_slot in list("extra_language", "extra_language_1", "extra_language_2"))
@@ -729,7 +804,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	
 	// Count loadout items
 	var/loadout_count = 0
-	for(var/i = 1 to 10)
+	for(var/i = 1 to LOADOUT_SLOT_COUNT)
 		var/loadout_var = i == 1 ? "loadout" : "loadout[i]"
 		var/loadout_path = string_to_typepath(preset[loadout_var])
 		if(ispath(loadout_path, /datum/loadout_item))
@@ -739,30 +814,36 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	
 	return summary
 
-/datum/preferences/proc/open_vices_menu(mob/user)
+/datum/preferences/proc/open_vices_menu(mob/user, focus_vice = FALSE)
 	if(!user || !user.client)
 		return
 	
-	// Clean up duplicate vices/virtues (one-time fix for existing characters)
+	// Normalize saved vices before displaying their points.
 	fix_duplicate_vices()
 	refresh_customization_size_preview()
 	
-	var/html_content = generate_vices_html(user)
+	var/html_content = generate_vices_html(user, focus_vice)
 	user << browse(html_content, "window=character_custom;size=750x500")
 
 /datum/preferences/proc/fix_duplicate_vices()
-	// Remove duplicate vices across slots
+	// Clear redundant racial flaws as well as duplicate vice slots.
+	var/innate_weakness = istype(pref_species) && (TRAIT_CRITICAL_WEAKNESS in pref_species.inherent_traits)
+	if(innate_weakness && istype(charflaw, /datum/charflaw/critweakness))
+		charflaw = null
 	var/list/seen_vices = list()
 	for(var/i = 1 to 6)
 		var/datum/charflaw/vice = vars["vice[i]"]
 		if(vice)
+			if(innate_weakness && istype(vice, /datum/charflaw/critweakness))
+				vars["vice[i]"] = (i == 1) ? new /datum/charflaw/eznoflaw() : null
+				continue
 			if(vice.type in seen_vices)
 				// Duplicate found, clear this slot
 				vars["vice[i]"] = null
 			else
 				seen_vices += vice.type
 
-/datum/preferences/proc/generate_vices_html(mob/user)
+/datum/preferences/proc/generate_vices_html(mob/user, focus_vice = FALSE)
 	// Use same colors as main character creation menu
 	var/list/theme = list(
 		"bg" = "#100000",
@@ -957,6 +1038,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				flex-wrap: wrap;
 				gap: 3px;
 			}
+			.loadout-actions .btn {
+				padding: 3px 4px;
+				margin: 0;
+				white-space: nowrap;
+			}
 			.statpack-section {
 				background: [theme["button_hover"]];
 				border: 2px solid [theme["border"]];
@@ -1023,9 +1109,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			
 			// Restore active tab on load
 			window.onload = function() {
+				var focusVice = [focus_vice ? "true" : "false"];
 				var cookies = document.cookie.split(';');
 				var activeTab = 'traits';
-				for(var i = 0; i < cookies.length; i++) {
+				for(var i = 0; !focusVice && i < cookies.length; i++) {
 					var cookie = cookies\[i\].trim();
 					if(cookie.indexOf('vices_menu_tab=') == 0) {
 						activeTab = cookie.substring('vices_menu_tab='.length);
@@ -1050,6 +1137,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					
 					document.getElementById(activeTab).classList.add('active');
 				}
+				if(focusVice)
+					document.getElementById('vice-selection').scrollIntoView();
 			};
 		</script>
 		<body>
@@ -1183,8 +1272,17 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(!istype(virtuetwo, /datum/virtue/none))
 			html += "<a class='btn btn-clear' href='byond://?src=\ref[src];virtue_action=clear_secondary'>Clear Second Virtue</a>"
 
+	var/show_natural_armor = has_natural_armor_virtue()
+	if(show_natural_armor)
+		html += "<a class='btn btn-customize' href='byond://?src=\ref[src];edit_natural_armor=name'>Edit Natural Armor Name</a>"
+		html += "<a class='btn btn-customize' href='byond://?src=\ref[src];edit_natural_armor=description'>Edit Natural Armor Description</a>"
+	html += "</div>"
+	if(show_natural_armor && natural_armor_name)
+		html += "<div class='statpack-desc'><b>Natural Armor Name:</b> [html_encode(natural_armor_name)]</div>"
+	if(show_natural_armor && natural_armor_desc)
+		html += "<div class='statpack-desc'><b>Natural Armor Description:</b> [html_encode(natural_armor_desc)]</div>"
+
 	html += {"
-			</div>
 		</div>
 		<div class="statpack-section">
 			<h2>Background Selection</h2>
@@ -1251,7 +1349,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 		if(istype(current_quirk, /datum/quirk/redolent))
 			var/scent_display = redolent_scent || get_default_redolent_scent(redolent_type)
-			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>[redolent_type]</b>: [scent_display]</div>"
+			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>[redolent_type]</b>: [html_encode(scent_display)]</div>"
 
 		if(istype(current_quirk, /datum/quirk/hypnotic_gaze))
 			var/datum/quirk/hypnotic_gaze/hypnosis_quirk = current_quirk
@@ -1300,6 +1398,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(istype(current_quirk, /datum/quirk/hypnotic_gaze))
 			var/presence = istype(current_quirk, /datum/quirk/hypnotic_presence)
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];hypnotic_gaze_action=configure;presence=[presence]'>Configure [presence ? "Presence" : "Gaze"]</a>"
+		if(istype(current_quirk, /datum/quirk/high_milk_production))
+			var/milk_size_name = find_key_by_value(GLOB.named_breast_sizes, milk_production_size) || "Size [milk_production_size]"
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_production_action=configure'>Configure Milk Size ([milk_size_name])</a>"
 		if(istype(current_quirk, /datum/quirk/virgin))
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];virgin_action=configure'>Configure Attraction</a>"
 		html += "<a class='btn btn-clear' href='byond://?src=\ref[src];quirk_action=remove;index=[i]'>Remove</a>"
@@ -1312,7 +1413,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			</div>
 		</div>
 		
-		<h2 style='color: [theme["text"]]; padding: 0 20px; margin: 20px 0 10px 0; border-bottom: 1px solid [theme["border"]]; padding-bottom: 10px;'>Vice Selection</h2>
+		<h2 id='vice-selection' style='color: [theme["text"]]; padding: 0 20px; margin: 20px 0 10px 0; border-bottom: 1px solid [theme["border"]]; padding-bottom: 10px;'>Vice Selection</h2>
 		<p style='color: [theme["label"]]; padding: 0 20px; margin: 0 0 15px 0; font-size: 0.9em;'>Select up to 6 vices. Each selected vice grants +1 loadout point <span style='color: #4CAF50;'>(you have [get_total_points()] total)</span>.<br>Your <b>first</b> vice is required but grants no Q-Points.<br>Additional vices after it grant at least one each.</p>			<div class="vices-grid">
 	"}
 	
@@ -1322,6 +1423,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	for(var/i = 1 to 6)
 		var/slot_var = "vice[i]"
 		var/datum/charflaw/current_vice = vars[slot_var]
+		var/vice_fits_body = !current_vice || current_vice.fits_prosthetic_preferences(src)
 		var/is_first_vice = (i == 1)
 		var/slot_locked = no_flaw_active && !is_first_vice
 
@@ -1334,7 +1436,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		else if(is_first_vice)
 			html += "<span class='slot-required'>REQUIRED (0 Q-Pts)</span>"
 		else if(current_vice)
-			var/quirk_points_from_slot = current_vice.point_value
+			var/quirk_points_from_slot = vice_fits_body ? current_vice.point_value : 0
 			html += "<span class='slot-cost'>+[quirk_points_from_slot] Q-Point[quirk_points_from_slot == 1 ? "" : "s"]</span>"
 
 		html += "</div>"
@@ -1347,6 +1449,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "<div class='vice-info'>"
 			html += "<div class='vice-name'>[current_vice.name]</div>"
 			html += "<div class='vice-desc'>[current_vice.desc]</div>"
+			if(!vice_fits_body)
+				html += "<div class='vice-desc'>This vice cannot be applied to your current body.</div>"
 			html += "</div>"
 			html += "</div>"
 
@@ -1379,7 +1483,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	// Calculate point costs for loadout
 	var/total_points = get_total_points()
 	var/loadout_spent = 0
-	for(var/i = 1 to 10)
+	for(var/i = 1 to LOADOUT_SLOT_COUNT)
 		var/datum/loadout_item/loadout_slot = vars[i == 1 ? "loadout" : "loadout[i]"]
 		if(loadout_slot && loadout_slot.triumph_cost)
 			loadout_spent += loadout_slot.triumph_cost
@@ -1397,9 +1501,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				<div style='background: rgba(123, 83, 83, 0.2); border: 1px solid [theme["border"]]; padding: 8px; margin-top: 8px; font-size: 0.7em;'>
 					<div style='font-weight: bold; color: [theme["text"]]; margin-bottom: 4px;'>⚠ Loadout Item Modifications:</div>
 					<div style='color: [theme["label"]]; line-height: 1.4;'>
-						<b>ARMOR:</b> Set to armour minor protection (15 armor to all damage types) • Crit prevention removed • Armor class set to Light<br>
-						<b>WEAPONS:</b> Damage reduced by 30% • Weapon defense reduced by 50%<br>
-						<b>ALL ITEMS:</b> Sell price set to 0
+						<b>ARMOR:</b> Loadout armor has 25 blunt, 25 slash, 15 stab and 5 pierce resistance before slight random variation. Armor with a class becomes Light. It costs 1 point with neither cut nor blunt crit protection, 2 with either one, or 3 with both. Reproductions only keep those crit protections if the original had them.<br>
+						<b>WEAPONS:</b> Dedicated weapons keep their normal damage and defense.<br>
+						<b>ALL ITEMS:</b> Sell price set to 0.
 					</div>
 				</div>
 			</div>
@@ -1407,7 +1511,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	"}
 	
 	// Generate loadout slots with original styling
-	for(var/i = 1 to 10)
+	for(var/i = 1 to LOADOUT_SLOT_COUNT)
 		var/slot_var = i == 1 ? "loadout" : "loadout[i]"
 		var/datum/loadout_item/current_item = vars[slot_var]
 		var/custom_name = vars["loadout_[i]_name"]
@@ -1446,8 +1550,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			
 			html += "</div>"
 			html += "<div style='flex: 1;'>"
-			html += "<div class='vice-name'>[custom_name ? custom_name : current_item.name]</div>"
-			html += "<div class='vice-desc'>[custom_desc ? custom_desc : (item_desc ? item_desc : current_item.desc)]</div>"
+			html += "<div class='vice-name'>[custom_name ? get_loadout_text(i, TRUE, TRUE) : current_item.name]</div>"
+			html += "<div class='vice-desc'>[custom_desc ? get_loadout_text(i, FALSE, TRUE) : (item_desc ? item_desc : current_item.desc)]</div>"
 			
 			if(custom_name || custom_desc)
 				html += "<div style='margin-top: 3px; font-size: 0.7em; color: [theme["label"]];'>✎ Customized</div>"
@@ -1459,11 +1563,13 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "</div>"
 			html += "</div>"
 			
-			html += "<div class='actions'>"
+			html += "<div class='actions loadout-actions'>"
 			html += "<a class='btn btn-select' href='byond://?src=\ref[src];loadout_action=item;slot=[i]'>Change Item</a>"
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];loadout_action=rename;slot=[i]'>Rename</a>"
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];loadout_action=describe;slot=[i]'>Description</a>"
 			html += "<a class='btn btn-color' href='byond://?src=\ref[src];loadout_action=color;slot=[i]'>Color</a>"
+			if(get_loadout_preview_wear_slots(initial(sample.slot_flags)))
+				html += "<a class='btn btn-customize' href='byond://?src=\ref[src];loadout_action=preview;slot=[i]'>Preview</a>"
 			html += "<a class='btn btn-clear' href='byond://?src=\ref[src];loadout_action=clear;slot=[i]'>Clear</a>"
 			html += "</div>"
 		else
@@ -1636,15 +1742,13 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		var/list/items = selection_data["items"]
 		var/datum/loadout_item/selected = items[item_id]
 		
-		if(!selected || !slot)
+		if(!selected || slot < 1 || slot > LOADOUT_SLOT_COUNT || slot != round(slot))
 			temp_loadout_selection = null
 			usr << browse(null, "window=loadout_select")
 			return
 		
-		var/slot_var = (slot == 1) ? "loadout" : "loadout[slot]"
-		
 		// Check if this item is already selected in another slot
-		for(var/i = 1 to 10)
+		for(var/i = 1 to LOADOUT_SLOT_COUNT)
 			if(i == slot)
 				continue
 			var/datum/loadout_item/other_item = vars[i == 1 ? "loadout" : "loadout[i]"]
@@ -1660,7 +1764,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			var/spent_points = 0
 			
 			// Calculate current loadout spent (excluding this slot if changing)
-			for(var/i = 1 to 10)
+			for(var/i = 1 to LOADOUT_SLOT_COUNT)
 				if(i == slot)
 					continue
 				var/datum/loadout_item/other_slot = vars[i == 1 ? "loadout" : "loadout[i]"]
@@ -1673,7 +1777,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				usr << browse(null, "window=loadout_select")
 				return
 		
-		vars[slot_var] = selected
+		set_loadout_item(slot, selected)
 		to_chat(usr, span_notice("Selected [selected.name] for slot [slot]."))
 		
 		temp_loadout_selection = null
@@ -1739,20 +1843,30 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				// have their own list (see the change_background action below).
 				if(V.unlisted || V.retired || istype(V, /datum/virtue/background))
 					continue
+				if(!V.prosthetics_fit_preferences(src))
+					continue
 				// Skip if already selected as secondary virtue
 				if(virtuetwo && V.type == virtuetwo.type)
+					continue
+				if(virtuetwo && check_pick_virtue_conflict(V.type, virtuetwo.type))
 					continue
 				// Check for conflicting quirks
 				if(check_virtue_quirk_conflict(V.type, TRUE, usr))
 					continue
-				// Basic filtering can be added here if needed
+				if(length(V.get_fitted_prosthetics()) && (check_pick_vice_conflict(V.type, TRUE, usr) || (virtuetwo && check_pick_virtue_conflict(V.type, virtuetwo.type, TRUE, usr))))
+					continue
 				virtues_available[V.name] = V
 			
 			virtues_available = sort_list(virtues_available)
-			var/choice = tgui_input_list(usr, "Choose your primary virtue:", "Virtue Selection", virtues_available, option_details = get_customization_picker_details(virtues_available))
+			var/current_choice = get_customization_picker_default(virtues_available, virtue)
+			var/choice = tgui_input_list(usr, "Choose your primary virtue:", "Virtue Selection", virtues_available, default = current_choice, option_details = get_customization_picker_details(virtues_available))
 			
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
+				if(virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type, TRUE, usr))
+					return
+				if(length(selected.get_fitted_prosthetics()) && (!selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type))))
+					return
 				virtue = selected
 				to_chat(usr, span_notice("Selected [choice] as primary virtue."))
 				to_chat(usr, "<span class='info'>[selected.desc]</span>")
@@ -1777,6 +1891,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				// have their own list (see the change_background action below).
 				if(V.unlisted || V.retired || istype(V, /datum/virtue/background))
 					continue
+				if(!V.prosthetics_fit_preferences(src))
+					continue
 				// Check if restricted by species
 				if(length(pref_species.restricted_virtues))
 					if(V.type in pref_species.restricted_virtues)
@@ -1788,7 +1904,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				if(check_pick_vice_conflict(V.type, TRUE, usr))
 					continue
 				// Check for conflicting virtues (with primary virtue)
-				if(virtue && check_pick_virtue_conflict(V.type, virtue.type, TRUE, usr))
+				if(virtue && check_pick_virtue_conflict(V.type, virtue.type))
 					continue
 				// Check for conflicting quirks
 				if(check_virtue_quirk_conflict(V.type, TRUE, usr))
@@ -1796,10 +1912,15 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				virtues_available[V.name] = V
 			
 			virtues_available = sort_list(virtues_available)
-			var/choice = tgui_input_list(usr, "Choose your second virtue:", "Second Virtue Selection", virtues_available, option_details = get_customization_picker_details(virtues_available))
+			var/current_choice = get_customization_picker_default(virtues_available, virtuetwo)
+			var/choice = tgui_input_list(usr, "Choose your second virtue:", "Second Virtue Selection", virtues_available, default = current_choice, option_details = get_customization_picker_details(virtues_available))
 			
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
+				if(virtue && check_pick_virtue_conflict(selected.type, virtue.type, TRUE, usr))
+					return
+				if(length(selected.get_fitted_prosthetics()) && (statpack.name != "Virtuous" || !selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtue && check_pick_virtue_conflict(selected.type, virtue.type))))
+					return
 				virtuetwo = selected
 				to_chat(usr, span_notice("Selected [choice] as second virtue."))
 				to_chat(usr, "<span class='info'>[selected.desc]</span>")
@@ -1845,7 +1966,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				return
 
 			backgrounds_available = sort_list(backgrounds_available)
-			var/choice = tgui_input_list(usr, "What was my lyfe before?", "Background Selection (loadouts are placed within thy stash)", backgrounds_available, option_details = get_customization_picker_details(backgrounds_available))
+			var/current_choice = get_customization_picker_default(backgrounds_available, virtue_background)
+			var/choice = tgui_input_list(usr, "What was my lyfe before?", "Background Selection (loadouts are placed within thy stash)", backgrounds_available, default = current_choice, option_details = get_customization_picker_details(backgrounds_available))
 
 			if(choice)
 				var/datum/virtue/background/selected = backgrounds_available[choice]
@@ -1877,7 +1999,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			var/list/quirks_available = list()
 			for(var/path as anything in GLOB.quirks)
 				var/datum/quirk/Q = GLOB.quirks[path]
-				if(!Q.name || istype(Q, /datum/quirk/none))
+				if(!Q.name || istype(Q, /datum/quirk/none) || !Q.prosthetics_fit_preferences(src))
 					continue
 				// Skip if already taken
 				if(Q.type in already_selected)
@@ -1906,10 +2028,21 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			var/triumph_collateral = get_triumph_collateral()
 			if(triumph_collateral)
 				prompt_text += "\n(Costs [triumph_collateral] TRIUMPHS)"
-			var/choice = tgui_input_list(usr, prompt_text, "Quirk Selection", quirks_available, option_details = get_customization_picker_details(quirks_available))
+			var/mob/quirk_editor = usr
+			var/quirk_editing_slot = default_slot
+			var/choice = tgui_input_list(quirk_editor, prompt_text, "Quirk Selection", quirks_available, option_details = get_customization_picker_details(quirks_available))
 
-			if(choice)
+			if(choice in quirks_available)
 				var/datum/quirk/selected = quirks_available[choice]
+				if(length(selected.fitted_prosthetics))
+					if(QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
+						return
+					if(!selected.prosthetics_fit_preferences(src) || check_quirk_virtue_conflict(selected.type) || check_pick_vice_conflict(selected.type) || check_pick_quirk_conflict(selected.type))
+						return
+				if(istype(selected, /datum/quirk/high_milk_production))
+					if(QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
+						return
+					milk_production_size = LARGE_BREASTS_SIZE
 				quirks += new selected.type()
 				if(istype(selected, /datum/quirk/virgin))
 					configure_virgin_attraction(usr)
@@ -1947,7 +2080,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				statpacks_available[display_name] = SP
 			
 			statpacks_available = sort_list(statpacks_available)
-			var/choice = tgui_input_list(usr, "Choose your statpack:", "Statpack Selection", statpacks_available, large_window = TRUE)
+			var/current_choice = get_customization_picker_default(statpacks_available, statpack)
+			var/choice = tgui_input_list(usr, "Choose your statpack:", "Statpack Selection", statpacks_available, default = current_choice, large_window = TRUE)
 			
 			if(choice)
 				var/datum/statpack/selected = statpacks_available[choice]
@@ -1999,6 +2133,28 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		open_vices_menu(editor)
 		return
 
+	if(href_list["milk_production_action"])
+		var/quirk_type = /datum/quirk/high_milk_production
+		if(href_list["milk_production_action"] != "configure" || !has_quirk(quirk_type))
+			return
+		var/mob/editor = usr
+		if(!editor || !parent || editor.client != parent)
+			return
+		var/editing_slot = default_slot
+		var/previous_size = milk_production_size
+		var/size_name = find_key_by_value(GLOB.named_breast_sizes, previous_size)
+		var/choice = tgui_input_list(editor, "Choose the size used for milk storage and release.", "High Milk Production", GLOB.named_breast_sizes, size_name)
+		if(!(choice in GLOB.named_breast_sizes) || QDELETED(editor) || !parent || editor.client != parent || editing_slot != default_slot || !has_quirk(quirk_type) || milk_production_size != previous_size)
+			return
+		var/new_size = GLOB.named_breast_sizes[choice]
+		if(new_size == previous_size)
+			return
+		save_to_history()
+		milk_production_size = new_size
+		save_character()
+		open_vices_menu(editor)
+		return
+
 	if(href_list["redolent_action"])
 		if(href_list["redolent_action"] != "configure")
 			return
@@ -2024,10 +2180,12 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		else
 			var/scent_leadin = redolent_scent_leadin(new_scent_type)
 			var/scent_prompt = "Describe the scent - a preview of the output in game is shown below:"
-			new_scent = tgui_input_text(usr, scent_prompt, "Redolent", redolent_scent, max_length = 100, multiline = TRUE, preview_leadin = scent_leadin)
+			new_scent = tgui_input_text(usr, scent_prompt, "Redolent", redolent_scent, max_length = 100, multiline = TRUE, encode = FALSE, preview_leadin = scent_leadin)
 			if(isnull(new_scent))
 				return
-			if(!length(trim(new_scent)))
+			// Native input does not enforce the TGUI length limit.
+			new_scent = trim(copytext_char(trim(new_scent), 1, 101))
+			if(!length(new_scent))
 				new_scent = get_default_redolent_scent(new_scent_type)
 
 		save_to_history()
@@ -2052,9 +2210,6 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					to_chat(usr, span_warning("Clear Vice Slot 1's No Flaw pick before selecting other vices."))
 					return
 
-				// Save state before change
-				save_to_history()
-
 				// Show vice selection menu
 				var/list/vices_available = list()
 
@@ -2070,7 +2225,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					
 					// Skip if already selected in another slot
 					var/datum/charflaw/current_vice = vars[slot_var]
-					if(vice_type in selected_vices && current_vice?.type != vice_type)
+					if((vice_type in selected_vices) && current_vice?.type != vice_type)
 						continue
 					
 					if(check_vice_pick_conflict(vice_type, TRUE, usr))
@@ -2083,28 +2238,52 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					vices_available[vice_name] = vice_type
 				
 				vices_available = sort_list(vices_available)
-				var/choice = tgui_input_list(usr, "Select a vice for slot [slot]:", "Vice Selection", vices_available, option_details = get_customization_picker_details(vices_available, slot))
+				var/mob/editor = usr
+				var/client/editing_client = editor?.client
+				var/editing_slot = default_slot
+				var/editing_revision = bounty_preset_slot_revision
+				var/datum/charflaw/previous_vice = vars[slot_var]
+				var/choice = tgui_input_list(editor, "Select a vice for slot [slot]:", "Vice Selection", vices_available, option_details = get_customization_picker_details(vices_available, slot))
 			
 				if(choice)
+					if(QDELETED(editor) || !editing_client || editor.client != editing_client || parent != editing_client || editing_client.prefs != src || editing_client.mob != editor)
+						return
+					if(default_slot != editing_slot || bounty_preset_slot_revision != editing_revision || vars[slot_var] != previous_vice)
+						return
 					var/datum/charflaw/selected = vices_available[choice]
+					if(!ispath(selected, /datum/charflaw) || check_vice_pick_conflict(selected))
+						return
+					if(slot > 1 && istype(vice1, /datum/charflaw/noflaw))
+						return
+					var/list/other_vices = list()
+					for(var/i in 1 to 6)
+						if(i == slot)
+							continue
+						var/datum/charflaw/other_vice = vars["vice[i]"]
+						if(other_vice)
+							other_vices += other_vice.type
+					if((selected in other_vices) || check_vice_vice_conflict(selected, other_vices))
+						return
 					// Create new vice and set in preferences
+					save_to_history()
 					vars[slot_var] = new selected()
 					var/datum/charflaw/new_vice = vars[slot_var]
 					
 					// Clear legacy charflaw when using new vice system
 					charflaw = null
+					finish_vice_onboarding(editor)
 
 					// Vices are intentionally not hot-applied to a living in-round character.
 					// They are saved to preferences and applied on the next spawn.
-					if(usr && ishuman(usr))
-						var/mob/living/carbon/human/H = usr
+					if(ishuman(editor))
+						var/mob/living/carbon/human/H = editor
 						if(H.real_name == real_name)
-							to_chat(usr, span_notice("Vice changes saved. They will apply next time you spawn."))
+							to_chat(editor, span_notice("Vice changes saved. They will apply next time you spawn."))
 					
-					to_chat(usr, span_notice("Selected [choice] for vice slot [slot]."))
+					to_chat(editor, span_notice("Selected [choice] for vice slot [slot]."))
 					if(new_vice.desc)
-						to_chat(usr, "<span class='info'>[new_vice.desc]</span>")
-					open_vices_menu(usr)
+						to_chat(editor, "<span class='info'>[new_vice.desc]</span>")
+					open_vices_menu(editor, focus_vice = TRUE)
 			
 			if("clear")
 				// Clearing slot 1 falls back to No Flaw rather than leaving it empty.
@@ -2123,17 +2302,42 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 				open_vices_menu(usr)
 	
-	if(href_list["loadout_action"])
-		// Save state before any loadout change
+	var/armor_field = href_list["edit_natural_armor"]
+	if(armor_field == "name" || armor_field == "description")
+		var/mob/editor = usr
+		if(!editor || editor.client != parent || !has_natural_armor_virtue())
+			return
+		var/editing_slot = default_slot
+		var/field_var = armor_field == "name" ? NAMEOF(src, natural_armor_name) : NAMEOF(src, natural_armor_desc)
+		var/previous_value = vars[field_var]
+		var/title = armor_field == "name" ? "Natural Armor Name" : "Natural Armor Description"
+		var/new_value = tgui_input_text(editor, "Enter a [armor_field] for your Natural Armor. Leave blank to choose one at spawn.", title, previous_value, max_length = 200, encode = FALSE)
+		if(isnull(new_value) || editor.client != parent || default_slot != editing_slot || vars[field_var] != previous_value || !has_natural_armor_virtue())
+			return
 		save_to_history()
-		
+		vars[field_var] = sanitize_natural_armor_text(new_value)
+		open_vices_menu(editor)
+		return
+
+	if(href_list["loadout_action"])
+		if(usr?.client != parent)
+			return
+
 		var/action = href_list["loadout_action"]
 		var/slot = text2num(href_list["slot"])
 		
-		if(!slot || slot < 1 || slot > 10)
+		if(!slot || slot < 1 || slot > LOADOUT_SLOT_COUNT || slot != round(slot))
 			return
 		
 		var/slot_var = (slot == 1) ? "loadout" : "loadout[slot]"
+
+		if(action == "preview")
+			show_loadout_equipped_preview(usr, slot, slot_var)
+			return
+
+		// Pickers record their own undo entry when an edit is confirmed.
+		if(action == "clear")
+			save_to_history()
 
 		switch(action)
 			if("item")
@@ -2145,54 +2349,80 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				vars["loadout_[slot]_name"] = null
 				vars["loadout_[slot]_desc"] = null
 				vars["loadout_[slot]_hex"] = null
+				clear_loadout_detail_colors(slot)
+				loadout_markdown_fields -= "loadout_[slot]_name"
+				loadout_markdown_fields -= "loadout_[slot]_desc"
 				open_vices_menu(usr)
 				return
 			
-			if("rename")
+			if("rename", "describe")
 				var/datum/loadout_item/current = vars[slot_var]
-				if(!current)
+				if(!istype(current))
 					return
-				
-				var/new_name = tgui_input_text(usr, "Enter a custom name for this item (leave blank to use default):", "Rename Item", html_decode(vars["loadout_[slot]_name"]), MAX_NAME_LEN)
-				
-				if(new_name != null) // Allow empty string to clear
-					vars["loadout_[slot]_name"] = new_name
-					open_vices_menu(usr)
-				return
-			
-			if("describe")
-				var/datum/loadout_item/current = vars[slot_var]
-				if(!current)
+				var/mob/editor = usr
+				var/editing_slot = default_slot
+				var/is_name = action == "rename"
+				var/field = "loadout_[slot]_[is_name ? "name" : "desc"]"
+				var/original_text = vars[field]
+				var/prompt = is_name ? "Enter a custom name (Markdown supported: *italics*, **bold**, -=ffcc00colored text=-. Start a name with \\improper to enable articles. leave blank for default):" : "Enter a custom description (Markdown supported: *italics*, **bold**, -=ffcc00colored text=-):"
+				var/new_text = tgui_input_text(editor, prompt, is_name ? "Rename Item" : "Describe Item", html_decode(original_text), max_length = is_name ? MAX_NAME_LEN : 500, multiline = !is_name, encode = FALSE)
+				// Dialogs can outlive their character, selected item, editor or original field.
+				if(!editor || editor.client != parent || default_slot != editing_slot || vars[slot_var] != current || vars[field] != original_text)
 					return
-				
-				var/new_desc = tgui_input_text(usr, "Enter a custom description for this item (leave blank to use default):", "Describe Item", html_decode(vars["loadout_[slot]_desc"]), max_length = 500, multiline = TRUE)
-				
-				if(new_desc != null) // Allow empty string to clear
-					vars["loadout_[slot]_desc"] = new_desc
-					open_vices_menu(usr)
+				if(set_loadout_custom_text(slot, is_name, new_text))
+					open_vices_menu(editor)
 				return
 			
 			if("color")
 				var/datum/loadout_item/current = vars[slot_var]
-				if(!current)
+				if(!istype(current))
 					return
-				
-				// Use dye bin colors for more variety
-				var/list/color_choices = list("None")
-				for(var/color_name in GLOB.colorlist)
-					color_choices += color_name
-				
-				var/new_color = tgui_input_list(usr, "Choose a color for this item:", "Item Color", color_choices, vars["loadout_[slot]_hex"])
-				
-				if(new_color)
-					if(new_color == "None")
-						vars["loadout_[slot]_hex"] = null
-					else
-						// Look up the hex value from GLOB.colorlist
-						vars["loadout_[slot]_hex"] = GLOB.colorlist[new_color]
-					open_vices_menu(usr)
+				var/mob/editor = usr
+				var/editing_slot = default_slot
+				var/list/channels = loadout_color_channels(current.path)
+				var/channel = "Primary"
+				if(length(channels) > 1)
+					channel = tgui_input_list(editor, "Choose which part to color:", "Item Color", channels)
+					if(!(channel in channels) || QDELETED(editor) || !parent || editor.client != parent || parent.prefs != src || default_slot != editing_slot || vars[slot_var] != current)
+						return
+
+				var/primary = channel == "Primary"
+				var/field = primary ? "loadout_[slot]_hex" : "[slot]:[channel]"
+				var/original_color = primary ? vars[field] : loadout_detail_colors[field]
+				var/current_color = original_color
+				if(!current_color && !primary)
+					var/obj/item/item_type = current.path
+					current_color = channel == "Secondary" ? initial(item_type.detail_color) : initial(item_type.altdetail_color)
+
+				var/choice = tgui_input_list(editor, "Choose how to color this part:", "[channel] Color", list("Custom Color", "Preset Color", "Default"))
+				if(!choice || QDELETED(editor) || !parent || editor.client != parent || parent.prefs != src || default_slot != editing_slot || vars[slot_var] != current)
+					return
+				var/new_color
+				if(choice == "Custom Color")
+					new_color = color_pick_sanitized(editor, "Choose your item color:", "[channel] Color", current_color || "#ffffff")
+					if(!new_color)
+						return
+					new_color = sanitize_hexcolor(new_color, 6, TRUE)
+				else if(choice == "Preset Color")
+					var/preset = tgui_input_list(editor, "Choose a color for this part:", "[channel] Color", GLOB.colorlist)
+					if(!preset)
+						return
+					new_color = GLOB.colorlist[preset]
+
+				if(QDELETED(editor) || !parent || editor.client != parent || parent.prefs != src || default_slot != editing_slot || vars[slot_var] != current)
+					return
+				if((primary ? vars[field] : loadout_detail_colors[field]) != original_color || new_color == original_color)
+					return
+				save_to_history()
+				if(primary)
+					vars[field] = new_color
+				else if(new_color)
+					loadout_detail_colors[field] = new_color
+				else
+					loadout_detail_colors -= field
+				open_vices_menu(editor)
 				return
-	
+
 	if(href_list["language_action"])
 		// Save state before any language change
 		save_to_history()
@@ -2323,6 +2553,16 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		return
 	save_to_history()
 	virgin_attraction = sanitize_virgin_attraction(choice)
+
+/// Find the option label for the saved pick, which may be a separate instance.
+/datum/preferences/proc/get_customization_picker_default(list/options, datum/current_pick)
+	if(!current_pick)
+		return null
+	for(var/option in options)
+		var/datum/pick = options[option]
+		if(pick.type == current_pick.type)
+			return option
+	return null
 
 /// Display metadata only; original names remain the authoritative return values.
 /datum/preferences/proc/get_customization_picker_details(list/options, vice_slot = 0)

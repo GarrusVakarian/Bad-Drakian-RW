@@ -21,8 +21,9 @@ with light edits to work with roguecode */
 	var/sound_vary = TRUE
 	///extra-range for this component's sound.
 	var/sound_extra_range = -1
-	///sound exponent for the rustle.
-	var/sound_falloff_exponent = 5
+	/// Optional rustle falloff override. Null selects Ratwood's range-based curve instead of a
+	/// fixed exponent
+	var/sound_falloff_exponent = null
 	///when sounds start falling off for the rustle rustle.
 	var/sound_falloff_distance = 1
 
@@ -39,6 +40,9 @@ with light edits to work with roguecode */
 		volume = volume_override
 	if(isnum(move_delay_override))
 		move_delay = move_delay_override
+	// Metal armor clanks once per twelve steps instead of four; leave bells and wood unchanged.
+	if(rustle_sounds == SFX_CHAIN_STEP || rustle_sounds == SFX_PLATE_STEP || rustle_sounds == SFX_PLATE_COAT_STEP)
+		move_delay *= 3
 	if(isnum(extrarange))
 		sound_extra_range = extrarange
 	if(isnum(falloff_exponent))
@@ -68,5 +72,8 @@ with light edits to work with roguecode */
 		play_rustle_sound(source)
 		move_counter = 0
 
-/datum/component/item_equipped_movement_rustle/proc/play_rustle_sound(obj/item/clothing/source)//(mob/source)
-	playsound(source, rustle_sounds, volume, sound_vary, sound_extra_range, sound_falloff_exponent, falloff = sound_falloff_distance)
+/datum/component/item_equipped_movement_rustle/proc/play_rustle_sound(mob/source)
+	var/obj/item/clothing/shoes/footwear = parent
+	if(istype(footwear) && footwear.heel_footsteps && source.get_item_by_slot(SLOT_SHOES) == footwear)
+		return
+	playsound(source, rustle_sounds, volume, sound_vary, sound_extra_range, sound_falloff_exponent, falloff_distance = sound_falloff_distance)

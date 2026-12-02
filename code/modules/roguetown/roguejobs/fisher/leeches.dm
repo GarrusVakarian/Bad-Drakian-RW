@@ -158,13 +158,16 @@
 		var/obj/item/bodypart/affecting = H.get_bodypart(check_zone(user.zone_selected))
 		if(!affecting)
 			return
+		if(!affecting.is_organic_limb())
+			to_chat(user, span_warning("There is no blood in [affecting] for [src] to latch onto."))
+			return
 		if(!get_location_accessible(H, check_zone(user.zone_selected)))
 			to_chat(user, span_warning("Something in the way."))
 			return
 		var/used_time = (70 - (user.get_skill_level(/datum/skill/misc/medicine) * 10))/2
 		if(!do_mob(user, H, used_time))
 			return
-		if(!H)
+		if(QDELETED(H) || QDELETED(affecting) || affecting.owner != H || !affecting.is_organic_limb() || QDELETED(src))
 			return
 		user.dropItemToGround(src)
 		src.forceMove(H)

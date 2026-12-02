@@ -1,6 +1,6 @@
 /obj/effect/proc_holder/spell/invoked/mending
 	name = "Mending"
-	desc = "Uses arcyne energy to mend an item. Effect of repair scales off of your Intelligence."
+	desc = "Mends an item or a targeted prosthetic and clears jams. Repair strength scales with Intelligence."
 	overlay_state = "mending"
 	releasedrain = 50
 	chargetime = 5
@@ -25,6 +25,20 @@
 	var/int_bonus = 0.00
 
 /obj/effect/proc_holder/spell/invoked/mending/cast(list/targets, mob/living/user)
+	var/atom/target = targets[1]
+	if(ishuman(target))
+		var/mob/living/carbon/human/patient = target
+		var/obj/item/bodypart/limb = patient.get_bodypart(check_zone(user.zone_selected))
+		if(!limb?.is_repairable_prosthetic() || !get_location_accessible(patient, limb.body_zone))
+			to_chat(user, span_warning("I need an accessible prosthetic to mend."))
+			revert_cast(user)
+			return FALSE
+		return mend_prosthetic(limb, patient, user)
+	if(istype(target, /obj/item/bodypart))
+		var/obj/item/bodypart/limb = target
+		if(limb.is_repairable_prosthetic() && !limb.owner)
+			return mend_prosthetic(limb, null, user)
+
 	if(!istype(targets[1], /obj/item))
 		to_chat(user, span_warning("There is no item here!"))
 		revert_cast()
@@ -45,7 +59,7 @@
 			span_warning("[user] begins to concentrate on [I]!"),
 			span_notice("I begin to concentrate on [I]..")
 	)
-	if(!do_after(user, 4 SECONDS, TRUE, I, TRUE))
+	if(!do_after(user, 4 SECONDS, TRUE, I, TRUE, extra_checks = CALLBACK(src, PROC_REF(arcane_speech_allowed), user)))
 		to_chat(user, span_warning("My concentration breaks! I could not repair [I]."))
 		revert_cast()
 		return
@@ -69,6 +83,30 @@
 	
 	return TRUE
 
+
+/obj/effect/proc_holder/spell/invoked/mending/proc/mend_prosthetic(obj/item/bodypart/limb, mob/living/carbon/human/patient, mob/living/user)
+	if(!limb.needs_prosthetic_repair())
+		to_chat(user, span_info("[limb] is undamaged."))
+		revert_cast(user)
+		return FALSE
+	var/atom/repair_target = patient || limb
+	to_chat(user, span_notice("I begin mending [limb]."))
+	if(!do_after(user, 4 SECONDS, TRUE, repair_target, TRUE, extra_checks = CALLBACK(src, PROC_REF(arcane_speech_allowed), user)))
+		if(!QDELETED(src) && !QDELETED(user))
+			revert_cast(user)
+		return FALSE
+	if(QDELETED(src) || QDELETED(user))
+		return FALSE
+	if(QDELETED(repair_target) || QDELETED(limb) || limb.owner != patient || !limb.is_repairable_prosthetic() || (patient && !get_location_accessible(patient, limb.body_zone)))
+		revert_cast(user)
+		return FALSE
+	var/repair_fraction = repair_percent + user.STAINT * 0.01
+	var/limb_repair = limb.max_damage * repair_fraction
+	limb.repair_prosthetic(limb.max_integrity * repair_fraction, limb_repair, limb_repair, INFINITY)
+	patient?.update_damage_overlays()
+	user.visible_message(span_info("[limb] glows in a faint mending light."))
+	playsound(repair_target, 'sound/foley/sewflesh.ogg', 50, TRUE, -2)
+	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/mending/lesser
 	name = "Lesser Mending"

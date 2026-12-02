@@ -4,6 +4,7 @@
 /datum/species/human/northern
 	name = "Humen"
 	id = "humen"
+	race_groups = list("Humen")
 	desc = "<b>Humen</b><br>\
 	Humens (or \"Humans\") are the eldest of the Weeping God's creations. Noted for their \
 	tenacity and overwhelming population, humens are the most commonly seen race across the lands, \
@@ -12,7 +13,8 @@
 	have historically been at odds with one another. Being the eldest creations of the Weeping God, humens \
 	tend to find fortune easier than the other races, and are so diverse that no other racial traits \
 	are dominant in their species.<br>\
-	(+1 Willpower, +1 Intelligence, Humen Ingenuity Trait)"
+	(+1 Willpower, +1 Intelligence)<br>\
+	<a href='byond://winset?command=Racial-Features%20humen'>Racial Features: Humens</a><br>"
 
 	skin_tone_wording = "Ancestry"
 
@@ -134,3 +136,15 @@
 	"red - blood" = "822b2b"
 
 	))
+
+
+/mob/living/carbon/human/species/human/northern/torso // i need to spawn chest as mob. HACKS FOR LIFE!!!
+
+/mob/living/carbon/human/species/human/northern/torso/Initialize(mapload)
+	. = ..()
+	for(var/obj/item/bodypart/B in bodyparts)
+		if(!istype(B,  /obj/item/bodypart/chest))
+			if(B)
+				B.drop_limb()
+				qdel(B)
+	update_body()

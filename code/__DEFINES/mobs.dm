@@ -503,6 +503,15 @@
 #define SKIN_COLOR_NECRAL "23130c"
 #define SKIN_COLOR_ABYSSAL "22577a"
 
+
+//SEELIE SKIN TONES
+#define SKIN_COLOR_WATER "abcbff"
+#define SKIN_COLOR_SOIL "ad7c58"
+#define SKIN_COLOR_ROCK "594638"
+#define SKIN_COLOR_AIR "fce5c2"
+#define SKIN_COLOR_FIRE "ff6e6e"
+#define SKIN_COLOR_FLORA "6afc74"
+#define SKIN_COLOR_ELECTRIC "faec8e"
 //HALF ELF SKIN TONES
 #define SKIN_COLOR_GRENZEL_AVAR "fff0e9"
 #define SKIN_COLOR_TIMBER_GRONN "ffe0d1"
@@ -653,4 +662,11 @@
 
 /// Rot accumulated before a corpse rises as a deadite. Lives here rather than in rotting.dm because
 /// the ghost lock in observer.dm uses it too
-#define DEAD_TO_ZOMBIE_TIME (5 MINUTES)
+#define DEAD_TO_ZOMBIE_TIME (4 MINUTES)
+/// Starting delay for a fresh living deadite infection, before resistance or repeat bites.
+#define ZOMBIE_INFECTION_TIME (3 MINUTES)
+/// Chance for a qualifying deadite bite to infect.
+#define ZOMBIE_INFECTION_PROBABILITY 20
+
+#define PIXEL_ROTATION_STANDING_LIMIT 30
+#define PIXEL_ROTATION_FULL_TURN 360

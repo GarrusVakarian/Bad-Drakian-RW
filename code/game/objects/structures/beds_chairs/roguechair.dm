@@ -133,11 +133,6 @@
 	destroy_sound = 'sound/combat/hits/onwood/destroyfurniture.ogg'
 	attacked_sound = "woodimpact"
 
-/obj/structure/chair/wood/rogue/Initialize(mapload)
-	. = ..()
-	var/static/list/loc_connections = list(COMSIG_ATOM_EXIT = PROC_REF(on_exit))
-	AddElement(/datum/element/connect_loc, loc_connections)
-
 /obj/structure/chair/wood/rogue/chair3
 	icon_state = "chair3"
 	icon = 'icons/roguetown/misc/structure.dmi'
@@ -199,22 +194,6 @@
 				return list("shrink" = 0.7,"sx" = 2,"sy" = 1,"nx" = -17,"ny" = 0,"wx" = -11,"wy" = 0,"ex" = 2,"ey" = 0,"westabove" = 1,"eastbehind" = 0,"nturn" = 9,"sturn" = -42,"wturn" = 21,"eturn" = -27,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,)
 	..()
 
-/obj/structure/chair/wood/rogue/CanPass(atom/movable/mover, turf/target)
-	if(isliving(mover))
-		var/mob/living/M = mover
-		if((M.mobility_flags & MOBILITY_STAND))
-			if(isturf(loc))
-				var/movefrom = get_dir(M.loc, loc)
-				if(movefrom == dir && item_chair)
-					playsound(loc, 'sound/foley/chairfall.ogg', 100, FALSE)
-					var/obj/item/I = new item_chair(loc)
-					item_chair = null
-					I.dir = dir
-					qdel(src)
-					return FALSE
-	return ..()
-
-
 /obj/structure/chair/wood/rogue/onkick(mob/user)
 	if(!user)
 		return
@@ -225,21 +204,6 @@
 		I.dir = dir
 		qdel(src)
 		return FALSE
-
-/obj/structure/chair/wood/rogue/proc/on_exit(datum/source, atom/movable/leaving, atom/new_location)
-	SIGNAL_HANDLER
-	if(!isliving(leaving))
-		return
-	var/mob/living/M = leaving
-	if(!(M.mobility_flags & MOBILITY_STAND))
-		return
-	if(item_chair && get_dir(leaving.loc, new_location) == REVERSE_DIR(dir))
-		playsound(loc, 'sound/foley/chairfall.ogg', 100, FALSE)
-		var/obj/item/I = new item_chair(loc)
-		item_chair = null
-		I.dir = dir
-		qdel(src)
-		return COMPONENT_ATOM_BLOCK_EXIT
 
 /obj/structure/chair/wood/rogue/take_damage(damage_amount, damage_type = BRUTE, damage_flag = 0, sound_effect = 1)
 	if(damage_amount > 5 && item_chair != null)
@@ -341,7 +305,7 @@
 
 /obj/structure/bed/rogue/proc/damage_bed(dam_value)
 	if(broken_matress)
-		playsound(src, pick(list('sound/misc/mat/table (1).ogg','sound/misc/mat/table (2).ogg','sound/misc/mat/table (3).ogg','sound/misc/mat/table (4).ogg')), 30, TRUE, ignore_walls = FALSE)
+		playsound_erp(src, pick(list('sound/misc/mat/table (1).ogg','sound/misc/mat/table (2).ogg','sound/misc/mat/table (3).ogg','sound/misc/mat/table (4).ogg')), 30, TRUE, travel = SOUND_TRAVEL_LEAKING)
 		return
 	if(sleepy <= 2) // the bed is already pretty awful and broken (i.e: straw bed/bedroll), so don't break it even further
 		return
@@ -351,12 +315,12 @@
 		broken_matress = TRUE
 		sleepy = 1 //Worse than a bedroll, better than nothing
 		visible_message(span_warning("\The [src] gives an violent snap. It looks broken!"))
-		playsound(src, 'sound/misc/mat/bed break.ogg', 50, TRUE, ignore_walls = FALSE)
+		playsound_erp(src, 'sound/misc/mat/bed break.ogg', 50, TRUE, travel = SOUND_TRAVEL_LEAKING)
 		desc += " The bed looks stained and has seen better daes."
 	else
-		playsound(src, pick(list('sound/misc/mat/bed squeak (1).ogg','sound/misc/mat/bed squeak (2).ogg','sound/misc/mat/bed squeak (3).ogg')), 25, TRUE, ignore_walls = FALSE)
+		playsound_erp(src, pick(list('sound/misc/mat/bed squeak (1).ogg','sound/misc/mat/bed squeak (2).ogg','sound/misc/mat/bed squeak (3).ogg')), 25, TRUE, travel = SOUND_TRAVEL_LEAKING)
 		if(broken_percentage > 10)
-			playsound(src, 'sound/misc/mat/bed damage.ogg', broken_percentage>>2, TRUE, ignore_walls = FALSE)
+			playsound_erp(src, 'sound/misc/mat/bed damage.ogg', broken_percentage>>2, TRUE, travel = SOUND_TRAVEL_LEAKING)
 
 /obj/structure/bed/rogue/OnCrafted(dirin)
 	dirin = turn(dirin, 180)
@@ -391,11 +355,14 @@
 	break_sound = 'sound/foley/cloth_rip.ogg'
 	sleepy = 2
 	metalizer_result = null
+	interaction_flags_atom = INTERACT_ATOM_UI_INTERACT
 
 /obj/structure/bed/rogue/bedroll/attack_hand(mob/user, params)
-	..()
+	. = ..()
+	if(.)
+		return
 	user.visible_message(span_notice("[user] begins rolling up \the [src]."))
-	if(do_after(user, 2 SECONDS, TRUE, src))
+	if(do_after(user, 2 SECONDS, TRUE, src) && !QDELETED(src) && Adjacent(user) && !length(buckled_mobs) && !length(contents))
 		var/obj/item/bedroll/new_bedroll = new /obj/item/bedroll(get_turf(src))
 		new_bedroll.color = src.color
 		qdel(src)

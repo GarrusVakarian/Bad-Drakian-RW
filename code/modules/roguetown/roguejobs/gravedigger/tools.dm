@@ -1,4 +1,9 @@
+#define MODE_HOLE 1
+#define MODE_SOLIDS 2
+#define MODE_BAIT 3
+
 /obj/item/rogueweapon/shovel
+	twirly = SKILL_LEVEL_EXPERT
 	force = 21
 	possible_item_intents = list(/datum/intent/shovelscoop, /datum/intent/mace/strike/shovel)
 	gripped_intents = list(/datum/intent/shovelscoop, /datum/intent/mace/strike/shovel, /datum/intent/axe/chop/stone)
@@ -22,6 +27,42 @@
 	grid_width = 32
 	grid_height = 96
 	is_tool = TRUE
+	var/curr_mode_index = MODE_HOLE
+
+/obj/item/rogueweapon/shovel/examine(mob/user)
+	. = ..()
+	var/str = "The shovel is set to dig: "
+	switch(curr_mode_index)
+		if(MODE_HOLE)
+			str += "a hole."
+		if(MODE_SOLIDS)
+			str += "solids (clay & stone)."
+		if(MODE_BAIT)
+			str += "bait."
+	. += span_notice(str)
+
+/obj/item/rogueweapon/shovel/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Right-click the shovel in your inactive hand to cycle between digging holes, sifting for clay and stone, and digging for bait. Switch back to the shovel and use SCOOP on a patch of dirt.")
+	. += span_info("Muddy dirt tends to yield clay and more bait. Dry dirt tends to yield stone.")
+
+/obj/item/rogueweapon/shovel/attack_right(mob/user, params)
+	if(!(src in user.held_items))
+		return ..()
+	if(curr_mode_index < MODE_BAIT)
+		curr_mode_index++
+	else
+		curr_mode_index = MODE_HOLE
+	var/str = "The shovel will now "
+	switch(curr_mode_index)
+		if(MODE_HOLE)
+			str += "dig a hole."
+		if(MODE_SOLIDS)
+			str += "sift for rocks and clay."
+		if(MODE_BAIT)
+			str += "sift for bait."
+	user.playsound_local(get_turf(user), 'sound/misc/click.ogg', 100, TRUE)
+	to_chat(user, span_notice(str))
 
 /obj/item/rogueweapon/shovel/Destroy()
 	if(heldclod)
@@ -64,6 +105,10 @@
 	user.changeNext_move(user.used_intent.clickcd)
 
 	if(user.used_intent.type == /datum/intent/shovelscoop)
+		if(curr_mode_index != MODE_HOLE)
+			sift_dirt(T, user)
+			return
+
 		if(istype(T, /turf/open/floor/rogue/dirt) || istype(T, /turf/open/floor/rogue/grass) || istype(T, /turf/open/floor/rogue/grassred) || istype(T, /turf/open/floor/rogue/grassyel) || istype(T, /turf/open/floor/rogue/grasscold) || istype(T, /turf/open/floor/rogue/grasspurple) || istype(T, /turf/open/floor/rogue/grassgrey))
 			var/turf/open/floor/rogue/dirt/D = T
 
@@ -302,6 +347,61 @@
 			break
 
 	return TRUE
+
+/obj/item/rogueweapon/shovel/proc/sift_dirt(turf/open/floor/rogue/dirt/TD, mob/living/user)
+	if(!istype(TD))
+		to_chat(user, span_warning("I need a patch of dirt to sift."))
+		return
+
+	var/mode = curr_mode_index
+	switch(mode)
+		if(MODE_SOLIDS)
+			var/min_loot = 1
+			var/skill_influence = min(user.get_skill_level(/datum/skill/craft/ceramics) + user.get_skill_level(/datum/skill/labor/mining), 6)
+			playsound(TD,'sound/items/dig_shovel.ogg', 100, TRUE)
+			to_chat(user, span_notice("I start digging up solids..."))
+			if(do_after(user, max((4 - (skill_influence / 2)), 1) SECONDS, target = TD) && !QDELETED(TD) && user.get_active_held_item() == src && curr_mode_index == mode)	// 4 seconds, down to 1 if our skills are high enough.
+				min_loot += skill_influence
+				min_loot += (user.STALUC - 10)
+				min_loot += rand(0, 2)
+				for(var/i in 1 to min_loot)
+					if(TD.muddy)
+						if(prob(80))
+							new /obj/item/natural/clay(TD)
+						else
+							new /obj/item/natural/stone(TD)
+					else
+						if(prob(80))
+							new /obj/item/natural/stone(TD)
+						else
+							new /obj/item/natural/clay(TD)
+				playsound(TD,'sound/items/empty_shovel.ogg', 100, TRUE)
+
+		if(MODE_BAIT)
+			var/min_loot = 1
+			var/skill_influence = min(user.get_skill_level(/datum/skill/labor/fishing) + user.get_skill_level(/datum/skill/misc/medicine), 6)
+			playsound(TD,'sound/items/dig_shovel.ogg', 100, TRUE)
+			to_chat(user, span_notice("I start digging up bait..."))
+			if(do_after(user, max((4 - (skill_influence / 2)), 1) SECONDS, target = TD) && !QDELETED(TD) && user.get_active_held_item() == src && curr_mode_index == mode)	// 4 seconds, down to 1 if our skills are high enough.
+				min_loot += skill_influence
+				min_loot += (user.STALUC - 10)
+				min_loot += rand(0, 2)
+				for(var/i in 1 to min_loot)
+					if(TD.muddy)
+						if(prob(5))
+							new /obj/item/natural/worms/grubs(TD)
+						else if(prob(20))
+							new /obj/item/natural/worms/leech(TD)
+						else
+							new /obj/item/natural/worms(TD)
+					else
+						if(prob(50))
+							new /obj/item/natural/worms(TD)
+				playsound(TD,'sound/items/empty_shovel.ogg', 100, TRUE)
+
+#undef MODE_HOLE
+#undef MODE_SOLIDS
+#undef MODE_BAIT
 
 /obj/item/rogueweapon/shovel/getonmobprop(tag)
 	. = ..()
@@ -613,17 +713,16 @@
 	name = "Saperka"
 	desc = "A compact, steel-headed spade favored by pioneers. \
 	Scarred by a hundred fieldworks, its socket is nicked from prying and the edge has been honed to bite through roots-or armor-in a pinch."
-	force = 12//It has a gripped state. USE IT!!!!!
-	force_wielded = 28//It's not just a better battleaxe, now. God I hate this thing.
-	possible_item_intents = list(/datum/intent/axe/cut/battle, /datum/intent/axe/chop/battle, /datum/intent/mace/smash, /datum/intent/shovelscoop)
-	gripped_intents = list(/datum/intent/axe/cut/battle, /datum/intent/axe/chop/battle, /datum/intent/mace/smash)
-	icon_state = "saperka"//Temp sprite. Why was this just the shovel icon? I HATE YOU!!!!
+	force = 24
+	force_wielded = 28
+	possible_item_intents = list(/datum/intent/axe/cut/demolition, /datum/intent/axe/chop/demolition, /datum/intent/mace/smash, /datum/intent/shovelscoop)
+	gripped_intents = list(/datum/intent/axe/cut/demolition, /datum/intent/axe/chop/demolition, /datum/intent/mace/smash, /datum/intent/pick/demolition)
+	icon_state = "saperka"
 	icon = 'icons/roguetown/weapons/tools.dmi'
-	sharpness = 100
-	max_blade_int = 260
-	blade_dulling = DULLING_SHAFT_WOOD
+	sharpness = IS_SHARP
+	max_blade_int = 500
+	max_integrity = 500
 	wlength = WLENGTH_SHORT
-	gripped_intents = null
 	slot_flags = ITEM_SLOT_BACK
 	w_class = WEIGHT_CLASS_NORMAL
 	smeltresult = /obj/item/ingot/steel
@@ -631,8 +730,16 @@
 	wdefense = 5
 	swingsound = BLADEWOOSH_MED
 	associated_skill = /datum/skill/combat/axes
-	resistance_flags = FLAMMABLE
 	pickup_sound = 'modular_helmsguard/sound/sheath_sounds/draw_polearm.ogg'
+
+/datum/intent/axe/cut/demolition
+	demolition_mod = 7
+
+/datum/intent/axe/chop/demolition // special intends for anti building specialised
+	demolition_mod = 7
+
+/datum/intent/pick/demolition
+	demolition_mod = 4
 
 /obj/item/rogueweapon/shovel/saperka/getonmobprop(tag)
 	. = ..()

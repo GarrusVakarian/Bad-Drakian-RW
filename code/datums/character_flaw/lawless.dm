@@ -9,53 +9,60 @@
 	addtimer(CALLBACK(src, PROC_REF(set_up), H), 30 SECONDS)
 
 /datum/charflaw/lawless/proc/set_up(mob/living/carbon/human/H)
+	if(QDELETED(H) || !H.mind)
+		return
 	if (has_bounty(H) || (H.job && H.job == "Wretch") || (H.advjob && H.advjob == "Wanted") || (H.job && H.job == "Bandit"))
-		// no doubling up on this stuff, you just get a random flaw instead.
-		var/list/flaws_without_random = GLOB.character_flaws.Copy()
-		flaws_without_random -= "Random or No Flaw"
-		var/datum/charflaw/our_new_flaw = GLOB.character_flaws[pick(flaws_without_random)]
-		H.charflaw = new our_new_flaw()
-		H.charflaw.on_mob_creation(H)
-		to_chat(H, span_warning("The thrill of lawlessness is not enough anymore... fate renders my flaw to be: <b>[H.charflaw.name]</b>."))
+		replace_flaw(H)
 		return
 
-	// if our mob has no client, input will runtime
-	if(!H.client) // if our player somehow disconnected, give them another shot
-		if(attempts_left <= 0)
-			return // give up
+	var/list/preset = H.bounty_presets?["Lawless"]
+	// Give a disconnected player time to return if they haven't saved choices.
+	if(!preset && !H.client && attempts_left > 0)
 		attempts_left--
 		addtimer(CALLBACK(src, PROC_REF(set_up), H), 30 SECONDS)
 		return
-	var/face_known = input(H, "Is your face known to the authorities?", "Visbility Status") as anything in list ("They know my face", "They know only my features")
-	var/bounty_poster = input(H, "Who placed a bounty on you?", "Bounty Poster") as anything in list("The Justiciary of [SSmapping.map_adjustment.realm_name]", "The Grenzelhoftian Holy See", "The Otavan Orthodoxy")
-	var/bounty_severity = input(H, "How severe are your crimes?", "Bounty Amount") as anything in list("Misdeed", "Harm towards lyfe", "Horrific atrocities")
-	var/race = H.dna.species
-	var/gender = H.gender
-	var/list/d_list = H.get_mob_descriptors()
-	var/descriptor_height = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_HEIGHT), "%DESC1%")
-	var/descriptor_body = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
-	var/descriptor_voice = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
-	var/bounty_total = rand(100, 200)
-	switch(bounty_severity)
-		if("Misdeed")
-			bounty_total = rand(50, 100)
-		if("Harm towards lyfe")
-			bounty_total = rand(100, 150)
-		if("Horrific atrocities")
-			bounty_total = rand(150, 200)
-	var/my_crime = input(H, "What is your crime?", "Crime") as text|null
-	if (!my_crime)
-		my_crime = "crimes against the Crown"
-	add_bounty(H.real_name, race, gender, descriptor_height, descriptor_body, descriptor_voice, bounty_total, FALSE, my_crime, bounty_poster)
+	var/visibility = preset ? preset["visibility"] : (H.client ? choose_lawless_bounty_visibility(H) : null)
+	if(QDELETED(H))
+		return
+	if(!visibility)
+		visibility = "build"
+	var/issuer = choose_spawn_bounty_issuer(H, "Lawless", preset)
+	if(QDELETED(H))
+		return
+	var/bounty_size = choose_spawn_bounty_tier(H, "Lawless", preset)
+	if(QDELETED(H))
+		return
+	var/my_crime = choose_spawn_bounty_crime(H, preset)
+	if(QDELETED(H))
+		return
+	// Another bounty can be issued while a spawn picker is open.
+	if(has_bounty(H))
+		replace_flaw(H)
+		return
+
+	var/bounty_total = roll_character_bounty_reward("Lawless", bounty_size)
+	var/description_level = visibility == "build" ? BOUNTY_DESCRIPTION_BUILD : BOUNTY_DESCRIPTION_FULL
+	var/recognition = BOUNTY_RECOGNITION_NONE
+	if(visibility == "face")
+		recognition = BOUNTY_RECOGNITION_FACE
+	add_character_bounty(H, bounty_total, FALSE, my_crime, character_bounty_issuer(issuer), description_level, recognition)
 	if(HAS_TRAIT(H, TRAIT_NOBLE))
 		REMOVE_TRAIT(H, TRAIT_NOBLE, JOB_TRAIT)
 		REMOVE_TRAIT(H, TRAIT_NOBLE, TRAIT_GENERIC)
 		REMOVE_TRAIT(H, TRAIT_NOBLE, ADVENTURER_TRAIT)
 		ADD_TRAIT(H, TRAIT_DISGRACED_NOBLE, TRAIT_GENERIC)
 		H.is_noble()
-	if (face_known == "They know my face")
-		if(bounty_poster == "The Justiciary of [SSmapping.map_adjustment.realm_name]")
+	if (visibility == "face")
+		if(issuer == "justiciary")
 			GLOB.outlawed_players += H.real_name
 		else
 			GLOB.excommunicated_players += H.real_name
 	to_chat(H, span_notice("There's a sum of mammons on my head... better lay low."))
+
+/datum/charflaw/lawless/proc/replace_flaw(mob/living/carbon/human/H)
+	var/list/flaws_without_random = GLOB.character_flaws.Copy()
+	flaws_without_random -= "Random or No Flaw"
+	var/datum/charflaw/our_new_flaw = flaws_without_random[pick(flaws_without_random)]
+	H.charflaw = new our_new_flaw()
+	H.charflaw.on_mob_creation(H)
+	to_chat(H, span_warning("The thrill of lawlessness is not enough anymore... fate renders my flaw to be: <b>[H.charflaw.name]</b>."))

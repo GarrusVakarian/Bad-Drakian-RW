@@ -581,18 +581,54 @@ SPECIALS START HERE
 		L.apply_status_effect(/datum/status_effect/debuff/vulnerable, vulnerable_dur)
 	..()
 
+// These sweeps commit to timed hits instead of holding a do_after open.
+/datum/special_intent/committed_sweep
+	var/commit_duration
+	var/pending_callbacks = 0
+
+/datum/special_intent/committed_sweep/apply_cost(mob/living/user)
+	if(pending_callbacks)
+		return FALSE
+	return ..()
+
+/datum/special_intent/committed_sweep/deploy(mob/living/user, atom/parent, atom/target)
+	// Cooldowns belong to the actor; also prevent a handed-over weapon from
+	// redirecting pending callbacks to a different actor before the sweep finishes.
+	if(pending_callbacks)
+		return
+	pending_callbacks = 1
+	return ..()
+
+/datum/special_intent/committed_sweep/_manage_grid()
+	// Count callbacks rather than elapsed time so reuse is safe even under timer lag.
+	pending_callbacks = length(affected_turfs)
+	return ..()
+
+/datum/special_intent/committed_sweep/on_create()
+	. = ..()
+	if(QDELETED(howner))
+		return
+	howner.Immobilize(commit_duration)
+	howner.apply_status_effect(/datum/status_effect/debuff/clickcd, commit_duration)
+
+/datum/special_intent/committed_sweep/post_delay(list/turfs)
+	if(!QDELETED(howner) && !QDELETED(iparent) && howner.stat != DEAD)
+		. = ..()
+	pending_callbacks = max(pending_callbacks - 1, 0)
+
 /datum/special_intent/flail_sweep
+	parent_type = /datum/special_intent/committed_sweep
 	name = "Flail Sweep"
 	desc = "Swings in a perfect circle all around you, pushing people aside. The more are struck, the more powerful the effect."
 	tile_coordinates = SPECIAL_AOE_AROUND_ORIGIN
 	post_icon_state = "sweep_fx"
 	pre_icon_state = "trap"
 	sfx_pre_delay = 'sound/combat/flail_sweep.ogg'
-	use_doafter = TRUE
 	respect_adjacency = FALSE
 	delay = 0.7 SECONDS
+	commit_duration = 0.7 SECONDS
 	cooldown = 25 SECONDS
-	var/victim_count = 0
+	var/list/victims
 	var/slow_init = 2
 	var/exposed_init = 3 SECONDS
 	var/offbalanced_init = 1.5 SECONDS
@@ -600,20 +636,29 @@ SPECIALS START HERE
 	var/immobilize_init = 1 SECONDS
 	var/dam = 20
 
-/datum/special_intent/flail_sweep/on_create()
+/datum/special_intent/flail_sweep/post_delay(list/turfs)
+	victims = list()
+	// Keep ownership locked until the collected victims have all been processed.
+	pending_callbacks++
 	. = ..()
-	victim_count = initial(victim_count)
+	for(var/mob/living/victim as anything in victims)
+		apply_effect(victim)
+	victims = null
+	pending_callbacks = max(pending_callbacks - 1, 0)
 
 /datum/special_intent/flail_sweep/apply_hit(turf/T)
-	for(var/mob/living/L in get_hearers_in_view(0, T))
-		if(L != howner)
-			if(L.mobility_flags & MOBILITY_STAND)
-				victim_count++
-				addtimer(CALLBACK(src, PROC_REF(apply_effect), L), 0.1 SECONDS)	//We need to count them all up first so this is an unfortunate (& janky) requirement.
-	..()																		//An alternative could be a spatial grid count from howner called once.
+	for(var/mob/living/L in T)
+		if(L != howner && (L.mobility_flags & MOBILITY_STAND))
+			victims |= L
+	..()
 
 ///This will apply the actual effect, as we need some way to count all the mobs in the zone first.
 /datum/special_intent/flail_sweep/proc/apply_effect(mob/living/victim)
+	if(QDELETED(howner) || QDELETED(iparent) || QDELETED(victim) || howner.stat == DEAD)
+		return
+	var/victim_count = length(victims)
+	if(!victim_count)
+		return
 	var/newslow = slow_init + victim_count	//Slows take an int and applies its own logic in the Slowdown proc itself. Do NOT use SECONDS for slows.
 	var/newexposed = exposed_init + (victim_count SECONDS)
 	var/newoffb = offbalanced_init + (victim_count SECONDS)
@@ -622,45 +667,37 @@ SPECIALS START HERE
 	var/throwtarget = get_edge_target_turf(howner, get_dir(howner, get_step_away(victim, howner)))
 
 	apply_generic_weapon_damage(victim, dam * victim_count, "blunt", BODY_ZONE_CHEST, bclass = BCLASS_BLUNT, no_pen = TRUE)
-	switch(victim_count)
-		if(1)
-			victim.Slowdown(newslow)
-		if(2)
-			victim.Slowdown(newslow)
-			victim.Immobilize(newimmob)
-			victim.apply_status_effect(/datum/status_effect/debuff/exposed, newexposed)
-		if(3 to 5)
-			victim.Slowdown(newslow)
-			victim.Immobilize(newimmob)
-			victim.apply_status_effect(/datum/status_effect/debuff/exposed, newexposed)
-			victim.Knockdown(knockdown)
-			victim.drop_all_held_items()
-		if(5 to 9)
-			victim.Slowdown(newslow)
-			victim.Immobilize(newimmob)
-			victim.apply_status_effect(/datum/status_effect/debuff/exposed, newexposed)
-			victim.Knockdown(knockdown)
-			victim.drop_all_held_items()
-			victim.OffBalance(newoffb)
-			victim.Stun(5 SECONDS)
+	if(QDELETED(victim)) // Some NPCs delete themselves when the damage kills them.
+		return
+	victim.Slowdown(newslow)
+	if(victim_count >= 2)
+		victim.Immobilize(newimmob)
+		victim.apply_status_effect(/datum/status_effect/debuff/exposed, newexposed)
+	if(victim_count >= 3)
+		victim.Knockdown(knockdown)
+		victim.drop_all_held_items()
+	if(victim_count >= 6)
+		victim.OffBalance(newoffb)
+		victim.Stun(5 SECONDS)
 	if(victim_count < 3)
 		playsound(howner, 'sound/combat/flail_sweep_hit_minor.ogg', 100, TRUE)
 	else
 		playsound(howner, 'sound/combat/flail_sweep_hit_major.ogg', 100, TRUE)
-	victim.safe_throw_at(throwtarget, CLAMP(1, 5, victim_count), 1, howner, force = MOVE_FORCE_EXTREMELY_STRONG)
+	victim.safe_throw_at(throwtarget, CLAMP(victim_count, 1, 5), 1, howner, force = MOVE_FORCE_EXTREMELY_STRONG)
 
 #define AXE_SWING_GRID_DEFAULT 	list(list(-1,0), list(0,0, 0.2 SECONDS), list(1,0, 0.4 SECONDS))
 #define AXE_SWING_GRID_MIRROR	list(list(-1,0, 0.4 SECONDS), list(0,0, 0.2 SECONDS), list(1,0))
 
 /datum/special_intent/axe_swing
+	parent_type = /datum/special_intent/committed_sweep
 	name = "Hefty Swing"
 	desc = "Swings from left to right. Anyone caught in the swing get immobilized and exposed."
 	tile_coordinates = AXE_SWING_GRID_DEFAULT
 	post_icon_state = "sweep_fx"
 	pre_icon_state = "trap"
-	use_doafter = TRUE
 	respect_adjacency = FALSE
 	delay = 0.5 SECONDS
+	commit_duration = 0.9 SECONDS
 	cooldown = 25 SECONDS
 	stamcost = 15
 	var/immob_dur = 3.5 SECONDS
@@ -1268,4 +1305,48 @@ tile_coordinates = list(list(1,1), list(-1,1), list(-1,-1), list(1,-1),list(0,0)
 
 //Example of a sweeping line from left to right from the clicked turf. The second tile and the line will only appear after 1.1 seconds (the first delay).
 //tile_coordinates = list(list(0,0), list(1,0, 1.1 SECONDS), list(2,0, 1.2 SECONDS), list(3,0,1.3 SECONDS), list(4,0,1.4 SECONDS), list(5,0,1.5 SECONDS))
+
+#define GRAGGAR_BREAK_RANKS_WAVE2_DELAY 1 SECONDS
+
+/datum/special_intent/graggar_break_the_ranks
+	name = "Break the Ranks"
+	desc = "Two powerful swings of the axe forward in a semicircle. The second wave deals double damage."
+	tile_coordinates = list(
+		list(-1,-1), list(1,-1), list(-1,0), list(0,0), list(1,0),
+		list(-2,-1, GRAGGAR_BREAK_RANKS_WAVE2_DELAY), list(-2,0, GRAGGAR_BREAK_RANKS_WAVE2_DELAY), list(-1,1, GRAGGAR_BREAK_RANKS_WAVE2_DELAY),
+		list(0,1, GRAGGAR_BREAK_RANKS_WAVE2_DELAY), list(1,1, GRAGGAR_BREAK_RANKS_WAVE2_DELAY), list(2,0, GRAGGAR_BREAK_RANKS_WAVE2_DELAY), list(2,-1, GRAGGAR_BREAK_RANKS_WAVE2_DELAY)
+	)
+	use_clickloc = FALSE
+	respect_adjacency = TRUE
+	respect_dir = TRUE
+	delay = 0.7 SECONDS
+	fade_delay = 0.5 SECONDS
+	pre_icon_state = "trap"
+	post_icon_state = "sweep_fx"
+	sfx_pre_delay = 'sound/combat/wooshes/bladed/wooshlarge (1).ogg'
+	sfx_post_delay = 'sound/combat/sp_axe_swing1.ogg'
+	cooldown = 50 SECONDS
+	stamcost = 25
+	var/self_immob_dur = 1 SECONDS
+
+/datum/special_intent/graggar_break_the_ranks/on_create()
+	. = ..()
+	howner.Immobilize(self_immob_dur)
+	howner.say("BREAK THEIR RANKS!", forced = "Break the Ranks")
+
+/datum/special_intent/graggar_break_the_ranks/apply_hit(turf/T)
+	var/hit_damage = 75
+	if(T in affected_turfs[GRAGGAR_BREAK_RANKS_WAVE2_DELAY])
+		hit_damage = 150
+	for(var/mob/living/L in get_hearers_in_view(0, T))
+		if(L != howner)
+			if(L.mobility_flags & MOBILITY_STAND)
+				apply_generic_weapon_damage(L, hit_damage, "slash", BODY_ZONE_CHEST, bclass = BCLASS_CHOP)
+			var/turf/throwtarget = get_ranged_target_turf(get_turf(L), get_dir(howner, L), 2)
+			if(throwtarget)
+				L.safe_throw_at(throwtarget, 2, 1, howner, force = MOVE_FORCE_EXTREMELY_STRONG)
+	playsound(T, sfx_post_delay, 100, TRUE)
+	..()
+
+#undef GRAGGAR_BREAK_RANKS_WAVE2_DELAY
 

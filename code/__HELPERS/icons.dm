@@ -712,7 +712,8 @@ world
 /// appearance system (overlays/underlays, etc.) is not available.
 ///
 /// Only the first argument is required.
-/proc/getFlatIcon(image/appearance, defdir, deficon, defstate, defblend, start = TRUE, no_anim = FALSE)
+/// Private off-map previews may pass a proc path to yield between layers.
+/proc/getFlatIcon(image/appearance, defdir, deficon, defstate, defblend, start = TRUE, no_anim = FALSE, between_layers, fit_canvas = FALSE)
 	// Loop through the underlays, then overlays, sorting them into the layers list
 	#define PROCESS_OVERLAYS_OR_UNDERLAYS(flat, process, base_layer) \
 		for (var/i in 1 to process.len) { \
@@ -825,12 +826,14 @@ world
 		for(var/image/layer_image as anything in layers)
 			if(layer_image.alpha == 0)
 				continue
+			if(between_layers)
+				call(between_layers)()
 
 			if(layer_image == copy) // 'layer_image' is an /image based on the object being flattened.
 				curblend = BLEND_OVERLAY
 				add = icon(layer_image.icon, layer_image.icon_state, base_icon_dir)
 			else // 'I' is an appearance object.
-				add = getFlatIcon(image(layer_image), curdir, curicon, curstate, curblend, FALSE, no_anim)
+				add = getFlatIcon(image(layer_image), curdir, curicon, curstate, curblend, FALSE, no_anim, between_layers, fit_canvas)
 			if(!add)
 				continue
 
@@ -840,12 +843,14 @@ world
 			addY1 = min(flatY1, layer_image.pixel_y + 1)
 			addY2 = max(flatY2, layer_image.pixel_y + add.Height())
 
-			if (
+			// Opt-in previews include overhangs on any edge of the canvas.
+			var/fit_changed_bounds = fit_canvas && (addX1 != flatX1 || addX2 != flatX2 || addY1 != flatY1 || addY2 != flatY2)
+			if (fit_changed_bounds || (
 				addX1 != flatX1 \
 				&& addX2 != flatX2 \
 				&& addY1 != flatY1 \
 				&& addY2 != flatY2 \
-			)
+			))
 				// Resize the flattened icon so the new icon fits
 				flat.Crop(
 					addX1 - flatX1 + 1,
@@ -855,8 +860,8 @@ world
 				)
 
 				flatX1 = addX1
-				flatX2 = addY1
-				flatY1 = addX2
+				flatX2 = fit_canvas ? addX2 : addY1
+				flatY1 = fit_canvas ? addY1 : addX2
 				flatY2 = addY2
 
 			// Blend the overlay into the flattened icon
@@ -872,6 +877,8 @@ world
 			flat.Blend(rgb(255, 255, 255, appearance.alpha), ICON_MULTIPLY)
 
 		if(no_anim)
+			if(fit_canvas)
+				return icon(flat, frame = 1)
 			//Clean up repeated frames
 			var/icon/cleaned = new /icon()
 			cleaned.Insert(flat, "", SOUTH, 1, 0)
@@ -1028,59 +1035,95 @@ GLOBAL_LIST_EMPTY(friendly_animal_types)
 	return 0
 
 //For creating consistent icons for human looking simple animals
-/proc/get_flat_human_icon(icon_id, datum/job/J, datum/preferences/prefs, dummy_key, showDirs = GLOB.cardinals, outfit_override = null, mob/living/carbon/human/human_gear_override, copy_appearance = FALSE)
+/proc/get_flat_human_icon(icon_id, datum/job/J, datum/preferences/prefs, dummy_key, showDirs = GLOB.cardinals, outfit_override = null, mob/living/carbon/human/human_gear_override, copy_appearance = FALSE, hide_portrait_headgear = FALSE)
 	var/static/list/humanoid_icon_cache = list()
-	if(!icon_id || !humanoid_icon_cache[icon_id])
+	var/static/list/portrait_icon_cache = list()
+	var/list/selected_icon_cache = hide_portrait_headgear ? portrait_icon_cache : humanoid_icon_cache
+	if(!icon_id || !selected_icon_cache[icon_id])
+		var/had_gear_override = !!human_gear_override
 		var/mob/living/carbon/human/dummy/body = generate_or_wait_for_human_dummy(dummy_key)
+		if(had_gear_override && QDELETED(human_gear_override))
+			dummy_key? unset_busy_human_dummy(dummy_key) : qdel(body)
+			return null
+		var/icon/out_icon
 
-		if(prefs)
-			prefs.copy_to(body,TRUE,FALSE)
-		if(human_gear_override) //EVIL CODE!!
-			var/static/list/all_item_slots = ALL_ITEM_SLOTS
-			for(var/slot in all_item_slots)
-				var/obj/item/item = human_gear_override.get_item_by_slot(slot)
-				if(!item)
-					continue
-				var/obj/item/new_item
-				if(item.visual_replacement)
-					new_item = new item.visual_replacement(body)
-				else
-					new_item = new item.type(body)
-				new_item.icon_state = item.icon_state
-				new_item.flags_inv = item.flags_inv
-				new_item.body_parts_covered = item.body_parts_covered
-				new_item.color = item.color
-				body.equip_to_slot_if_possible(new_item, slot)
+		try
+			if(prefs)
+				prefs.copy_to(body, TRUE, FALSE, character_setup = hide_portrait_headgear)
+			if(human_gear_override) //EVIL CODE!!
+				var/static/list/all_item_slots = ALL_ITEM_SLOTS
+				for(var/slot in all_item_slots)
+					var/obj/item/item = human_gear_override.get_item_by_slot(slot)
+					if(!item)
+						continue
+					var/obj/item/new_item
+					if(item.visual_replacement)
+						new_item = new item.visual_replacement(body)
+					else
+						new_item = new item.type(body)
+					new_item.icon_state = item.icon_state
+					new_item.flags_inv = item.flags_inv
+					new_item.body_parts_covered = item.body_parts_covered
+					new_item.color = item.color
+					body.equip_to_slot_if_possible(new_item, slot)
 
-			if(copy_appearance)
-				human_gear_override.dna.transfer_identity(body)
-				body.updateappearance(icon_update=1, mutcolor_update=1)
-		else if(J)
-			J.equip(body, TRUE, FALSE, outfit_override = outfit_override)
-		else if (outfit_override)
-			body.equipOutfit(outfit_override,visualsOnly = TRUE)
+				if(copy_appearance)
+					human_gear_override.dna.transfer_identity(body)
+					if(hide_portrait_headgear)
+						// DNA transfer creates a fresh species datum; retain the live custom pelt.
+						body.dna.species.custom_base_icon = human_gear_override.dna.species.custom_base_icon
+						if(body.dna.species.custom_base_icon)
+							body.icon_state = body.dna.species.custom_base_icon
+						// Portraits follow the actual character, even if another preference slot is open.
+						// Legacy DNA blocks do not encode all current skin/eye formats or hairstyles.
+						var/static/list/portrait_fields = list("gender", "pronouns", "skin_tone", "mutant_skin", "eye_color", "hair_color", "facial_hair_color", "hairstyle", "facial_hairstyle", "detail", "detail_color", "lip_style", "lip_color", "age")
+						for(var/field in portrait_fields)
+							body.vars[field] = human_gear_override.vars[field]
+						body.update_body()
+						body.update_hair()
+						body.update_body_parts()
+					else
+						body.updateappearance(icon_update=1, mutcolor_update=1)
+			else if(J)
+				J.equip(body, TRUE, FALSE, outfit_override = outfit_override)
+			else if (outfit_override)
+				body.equipOutfit(outfit_override,visualsOnly = TRUE)
 
-		body.update_inv_hands(hide_experimental = TRUE)
-		body.update_inv_belt(hide_experimental = TRUE)
-		body.update_inv_back(hide_experimental = TRUE)
-		body.update_inv_head(hide_nonstandard = TRUE)
+			if(hide_portrait_headgear)
+				// Remove only the mannequin's copies, never equipment on the real character.
+				for(var/slot in list(SLOT_HEAD, SLOT_WEAR_MASK, SLOT_NECK))
+					var/obj/item/covering = body.get_item_by_slot(slot)
+					if(covering)
+						qdel(covering)
+				body.update_inv_wear_mask()
+				body.update_inv_neck()
+				body.update_hair()
 
-		var/icon/out_icon = icon('icons/effects/effects.dmi', "nothing")
-		for(var/D in showDirs)
-			body.setDir(D)
-			var/icon/partial = getFlatIcon(body)
-			out_icon.Insert(partial,dir=D)
+			body.update_inv_hands(hide_experimental = TRUE)
+			body.update_inv_belt(hide_experimental = TRUE)
+			body.update_inv_back(hide_experimental = TRUE)
+			body.update_inv_head(hide_nonstandard = TRUE)
 
-		body.update_inv_hands()
-		body.update_inv_belt()
-		body.update_inv_back()
-		body.update_inv_head()
+			out_icon = icon('icons/effects/effects.dmi', "nothing")
+			for(var/D in showDirs)
+				body.setDir(D)
+				var/icon/partial = getFlatIcon(body)
+				out_icon.Insert(partial,dir=D)
 
-		humanoid_icon_cache[icon_id] = out_icon
+			body.update_inv_hands()
+			body.update_inv_belt()
+			body.update_inv_back()
+			body.update_inv_head()
+		catch(var/exception/error)
+			dummy_key? unset_busy_human_dummy(dummy_key) : qdel(body)
+			throw error
+
 		dummy_key? unset_busy_human_dummy(dummy_key) : qdel(body)
+		if(icon_id)
+			selected_icon_cache[icon_id] = out_icon
 		return out_icon
 	else
-		return humanoid_icon_cache[icon_id]
+		return selected_icon_cache[icon_id]
 
 /**
  * A simpler version of get_flat_human_icon() that uses an existing human as a base to create the icon.
@@ -1510,61 +1553,6 @@ GLOBAL_LIST_INIT(freon_color_matrix, list("#2E5E69", "#60A2A8", "#A1AFB1", rgb(0
 		return
 
 	hud_used.vis_holder.vis_contents -= container
-
-GLOBAL_LIST_EMPTY(headshot_cache)
-
-/proc/get_headshot_icon(mob/living/carbon/human/target, size = 64, crop_height = 32)
-	if(!target || !istype(target))
-		return ""
-
-	var/datum/weakref/weak_target = WEAKREF(target)
-	var/cache_key = weak_target
-	var/appearance_signature = "[target.icon]-[target.icon_state]-[length(target.overlays)]-[length(target.underlays)]-[target.color]"
-
-	var/list/cache_entry = GLOB.headshot_cache[cache_key]
-	if(cache_entry)
-		var/mob/living/cached_target = weak_target.resolve()
-		if(cached_target && cache_entry["signature"] == appearance_signature)
-			return cache_entry["html"]
-		else
-			GLOB.headshot_cache -= cache_key
-
-	target.update_inv_hands()
-	target.update_inv_belt()
-	target.update_inv_back()
-	target.update_inv_head()
-	// Better include this later uh oh!
-	// var/was_typing = target.typing
-	// if(was_typing)
-	// 	target.set_typing_indicator(FALSE)
-
-	var/image/dummy = image(target.icon, target, target.icon_state, target.layer, target.dir)
-	dummy.appearance = target.appearance
-	dummy.dir = SOUTH
-
-	target.update_inv_hands()
-	target.update_inv_belt()
-	target.update_inv_back()
-	target.update_inv_head()
-	// if(was_typing)
-	// 	target.set_typing_indicator(TRUE)
-
-	var/icon/headshot = getFlatIcon(dummy, SOUTH, no_anim = TRUE)
-	headshot.Scale(size, size)
-	headshot.Crop(1, size - crop_height + 1, size, size)
-
-	var/icon_html = "<img src='data:image/png;base64,[icon2base64(headshot)]' style='width:[size]px;height:[crop_height]px;image-rendering:pixelated;'>"
-
-	if(length(GLOB.headshot_cache) >= 200)
-		var/num_to_remove = round(200 * 0.15)
-		for(var/i in 1 to num_to_remove)
-			GLOB.headshot_cache.Cut(1, 2)
-
-	GLOB.headshot_cache[cache_key] = list(
-		"signature" = appearance_signature,
-		"html" = icon_html
-	)
-	return icon_html
 
 /proc/get_cached_damage_overlay(icon, icon_state, layer, pixel_x = 0, pixel_y = 0, overlay_color)
 	var/key = "[icon]|[icon_state]|[layer]|[pixel_x]|[pixel_y]|[overlay_color]"

@@ -130,14 +130,16 @@
 /obj/item/bodypart/proc/adjust_marking_overlays(list/appearance_list)
 	return
 
-/obj/item/bodypart/proc/get_specific_markings_overlays(list/specific_markings, aux = FALSE, mob/living/carbon/human/human_owner, override_color, image/raised_skin)
+/obj/item/bodypart/proc/get_specific_markings_overlays(list/specific_markings, aux = FALSE, mob/living/carbon/human/human_owner, override_color, image/raised_skin, base_layer = -BODYPARTS_LAYER)
 	var/list/appearance_list = list()
-	var/specific_layer = aux ? aux_layer : BODYPARTS_LAYER
+	var/specific_layer = aux ? -aux_layer : base_layer
 	var/specific_render_zone = aux ? aux_zone : body_zone
 	var/static/list/raised_marking_icons = list()
 	for(var/key in specific_markings)
 		var/color = specific_markings[key]
 		var/datum/body_marking/BM = GLOB.body_markings[key]
+		if(BM.taur_body_type)
+			continue
 
 		var/render_limb_string = specific_render_zone
 		if(BM.gendered && (!BM.gender_only_chest || specific_render_zone == BODY_ZONE_CHEST))
@@ -159,7 +161,7 @@
 				raised_marking_icons[cache_key] = raised_marking
 			accessory_overlay = mutable_appearance(raised_marking, layer = -aux_layer)
 		else
-			accessory_overlay = mutable_appearance(BM.icon, marking_state, -specific_layer)
+			accessory_overlay = mutable_appearance(BM.icon, marking_state, specific_layer)
 		if(override_color)
 			accessory_overlay.color = "#[override_color]"
 		else
@@ -167,13 +169,13 @@
 		appearance_list += accessory_overlay
 	return appearance_list
 
-/obj/item/bodypart/proc/get_markings_overlays(override_color, hideaux = FALSE, image/raised_skin)
+/obj/item/bodypart/proc/get_markings_overlays(override_color, hideaux = FALSE, image/raised_skin, base_layer = -BODYPARTS_LAYER)
 	if((!markings && !aux_markings) || !owner || !ishuman(owner))
 		return
 	var/mob/living/carbon/human/human_owner = owner
 	var/list/appearance_list = list()
 	if(markings)
-		appearance_list += get_specific_markings_overlays(markings, FALSE, human_owner, override_color)
+		appearance_list += get_specific_markings_overlays(markings, FALSE, human_owner, override_color, base_layer = base_layer)
 		if(raised_skin && !hideaux)
 			appearance_list += get_specific_markings_overlays(markings, FALSE, human_owner, override_color, raised_skin)
 	if(aux_markings && !hideaux)
@@ -223,7 +225,7 @@
 
 /obj/item/bodypart/onbite(mob/living/carbon/human/user)
 	if((user.mind && user.mind.has_antag_datum(/datum/antagonist/zombie)) || istype(user.dna.species, /datum/species/werewolf))
-		if(owner.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || owner.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+		if(owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
 			to_chat(user, span_notice("My power is weakened, I cannot heal!"))
 			return
 		if(do_after(user, 50, target = src))
@@ -430,8 +432,11 @@
 //Damage cannot go below zero.
 //Cannot remove negative damage (i.e. apply damage)
 /obj/item/bodypart/proc/heal_damage(brute, burn, stamina, required_status, updating_health = TRUE)
-	if((HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC)) && owner.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || owner.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+	if(owner && ((HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC) && owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder)) || owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
 		return
+	if(required_status != BODYPART_ROBOTIC && (brute || burn) && is_repairable_prosthetic())
+		brute = 0
+		burn = 0
 	update_HP()
 	var/old_brute_dam = brute_dam
 	var/old_burn_dam = burn_dam
@@ -672,8 +677,8 @@
 	// Organ overlays
 	if(!skeletonized && draw_organ_features)
 		// i don't know if this will actually work since these aren't sorted?
-		for(var/obj/item/organ/organ as anything in get_organs())
-			if(organ.is_visible())
+		for(var/obj/item/organ/organ as anything in owner?.internal_organs)
+			if(organ.zone_checked == body_zone && organ.is_visible())
 				var/extra_keys = organ.get_icon_cache_key(src)
 				key_parts += extra_keys
 
@@ -703,8 +708,15 @@
 		icon_state = initial(icon_state)
 		return
 
+	// Weaver hands share the arm sprite in front and rear views.
+	var/limb_layer = -BODYPARTS_LAYER
+	if(!dropped && (body_part == ARM_LEFT || body_part == ARM_RIGHT) && ishuman(owner) && istype(owner.get_taur_tail(), /obj/item/bodypart/taur/spider/weaver))
+		limb_layer = -BODY_ADJ_LAYER + 0.1
+
 	// Check cache for base appearances
 	var/new_cache_key = generate_limb_cache_key(dropped, hideaux)
+	if(limb_layer != -BODYPARTS_LAYER)
+		new_cache_key += "-layer[limb_layer]"
 	if(limb_appearance_cache_key == new_cache_key && cached_base_appearances)
 		. = cached_base_appearances.Copy()
 	else
@@ -715,7 +727,7 @@
 			if(burnstate)
 				. += image('icons/mob/dam_mob.dmi', "[dmg_overlay_type]_[body_zone]_0[burnstate]_[icon_gender]", -DAMAGE_LAYER, image_dir)
 
-		var/image/limb = image(layer = -BODYPARTS_LAYER, dir = image_dir)
+		var/image/limb = image(layer = limb_layer, dir = image_dir)
 		var/image/aux
 		. += limb
 
@@ -738,9 +750,27 @@
 				. += aux
 		else
 			limb.icon = species_icon
-			limb.icon_state = "[prosthetic_prefix]_[body_zone]"
+			var/state_prefix = prosthetic_prefix
+			var/list/limb_tint
+			if(is_repairable_prosthetic())
+				if(HARPY in species_flags_list)
+					state_prefix = limb_material == "wood" ? "pr_wood" : "pr_bronze"
+					switch(limb_material)
+						if("iron", "steel")
+							limb_tint = list(0.3, 0.3, 0.3, 0.59, 0.59, 0.59, 0.11, 0.11, 0.11)
+						if("gold")
+							limb_tint = list(0.6, 0.5, 0.15, 1.18, 0.98, 0.3, 0.22, 0.18, 0.06)
+				if(!check_state_in_icon("[state_prefix]_[body_zone]", limb.icon))
+					state_prefix = prosthetic_prefix
+					limb_tint = null
+					limb.icon = icon_gender == FEMALE ? 'icons/roguetown/mob/bodies/f/fcom.dmi' : 'icons/roguetown/mob/bodies/m/mem.dmi'
+				if(limb_material == "bronze" && state_prefix == prosthetic_prefix)
+					limb_tint = list(0.42, 0.3, 0.15, 0.83, 0.59, 0.3, 0.15, 0.11, 0.06)
+			limb.icon_state = "[state_prefix]_[body_zone]"
+			limb.color = limb_tint
 			if(aux_zone && !hideaux)
-				aux = image(limb.icon, "[prosthetic_prefix]_[aux_zone]", -aux_layer, image_dir)
+				aux = image(limb.icon, "[state_prefix]_[aux_zone]", -aux_layer, image_dir)
+				aux.color = limb_tint
 				. += aux
 
 		if(is_organic && should_draw_greyscale && !skeletonized)
@@ -764,7 +794,7 @@
 				if(base_appearance.layer == -aux_layer)
 					raised_skin = base_appearance
 					break
-		var/list/marking_overlays = get_markings_overlays(override_color, hideaux, raised_skin)
+		var/list/marking_overlays = get_markings_overlays(override_color, hideaux, raised_skin, limb_layer)
 		if(marking_overlays)
 			. += marking_overlays
 
@@ -850,7 +880,7 @@
 	body_zone = BODY_ZONE_L_ARM
 	body_part = ARM_LEFT
 	aux_zone = BODY_ZONE_PRECISE_L_HAND
-	aux_layer = HANDS_PART_LAYER
+	aux_layer = ARM_SKIN_LAYER
 	body_damage_coeff = 1
 	held_index = 1
 	px_x = -6
@@ -894,7 +924,7 @@
 	body_zone = BODY_ZONE_R_ARM
 	body_part = ARM_RIGHT
 	aux_zone = BODY_ZONE_PRECISE_R_HAND
-	aux_layer = HANDS_PART_LAYER
+	aux_layer = ARM_SKIN_LAYER
 	body_damage_coeff = 1
 	held_index = 2
 	px_x = 6

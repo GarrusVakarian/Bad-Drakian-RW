@@ -5,6 +5,7 @@
 /datum/keybinding/mob/prevent_movement
 	hotkey_keys = list("Ctrl")
 	classic_keys = list("Ctrl")
+	hold_binding = TRUE
 	name = "block_movement"
 	full_name = "Block movement"
 	description = "Holds you in place so you can turn"
@@ -25,6 +26,7 @@
 /datum/keybinding/mob/block_movement
 	hotkey_keys = list("Unbound")
 	classic_keys = list("Unbound")
+	hold_binding = TRUE
 	name = "prevent_movement"
 	full_name = "Prevent Movement"
 	description = "Prevents you from moving completely"
@@ -185,6 +187,8 @@
 /datum/keybinding/mob/fly_up/down(client/user)
 	. = TRUE
 	var/mob/flyer = user.mob
+	if(flyer.try_flight_move(UP))
+		return
 	if(!flyer.flying)
 		to_chat(flyer, span_red("I'm not flying!"))
 		return
@@ -244,6 +248,8 @@
 /datum/keybinding/mob/fly_down/down(client/user)
 	. = TRUE
 	var/mob/flyer = user.mob
+	if(flyer.try_flight_move(DOWN))
+		return
 	if(!flyer.flying)
 		to_chat(flyer, span_red("I'm not flying!"))
 		return

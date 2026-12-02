@@ -1,6 +1,3 @@
-#define ZOMBIE_FIRST_BITE_CHANCE 15
-#define ZOMBIE_BITE_CONVERSION_TIME 1.5 MINUTES
-
 /datum/antagonist/zombie
 	name = "Deadite"
 	antag_hud_type = ANTAG_HUD_ZOMBIE
@@ -116,13 +113,13 @@
 
 	Initial bite is: rogueweapons/mmb/bite.dm, /mob/living/carbon/onbite(mob/living/carbon/human/user) ->
 	bite_victim.zombie_infect_attempt() ->
-	attempt_zombie_infection(src, "bite", ZOMBIE_BITE_CONVERSION_TIME) -> rng check here
+	rolls for infection and applies the standard infection timer
 	time passes ->
 	wake_zombie.
 
 	Wound transformation goes: rogueweapons/mmb/bite.dm, /obj/item/grabbing/bite/proc/bitelimb(mob/living/carbon/human/user) ->
 	/datum/wound/proc/zombie_infect_attempt() ->
-	human_owner.attempt_zombie_infection(src, "wound", zombie_infection_time) ->
+	human_owner.attempt_zombie_infection(source, "wound") ->
 	time passes ->
 	wake_zombie
 
@@ -161,6 +158,7 @@
 */
 ///Remove zombification - cure rot, surgical rot remove
 /datum/antagonist/zombie/on_removal()
+	remove_own_antag_hud()
 	// Restore the body we deadified, not whatever mob the mind now occupies
 	var/mob/living/carbon/human/zombie = deadite_body_ref?.resolve()
 	if(!ishuman(zombie))
@@ -193,12 +191,12 @@
 				zombie.charflaw = null
 			else
 				zombie.charflaw.ephemeral = FALSE
-		
+
 		// Also clean up ephemeral vices from the vices list
 		for(var/datum/charflaw/vice in zombie.vices)
 			if(vice.ephemeral)
 				zombie.vices -= vice
-		
+
 		zombie.update_body()
 
 		// Rising swaps the lists in become_alive, this only covers admins curing someone already alive.
@@ -208,6 +206,7 @@
 			GLOB.alive_mob_list |= zombie
 
 		zombie.cmode_music = cmode_music
+		zombie.change_stat(STATKEY_STR, 0, REF(src))
 
 		for(var/trait in traits_zombie)
 			REMOVE_TRAIT(zombie, trait, "[type]")
@@ -315,6 +314,8 @@
 	zombie.playsound_local(get_turf(zombie), 'sound/music/wolfintro.ogg', 80, FALSE, pressure_affected = FALSE)
 	to_chat(zombie, span_cult(pick("SO... HUNGRY... CRAVE FLESH!", "FLESH... MUST HAVE FLESH!", "HUNGER... KILL... FLESH!")))
 	zombie.cmode_music = 'sound/music/combat_weird.ogg'
+	// Apply the transformed Strength as a reversible stat change, including any existing overflow.
+	zombie.change_stat(STATKEY_STR, rand(16, 18) - zombie.STASTR - zombie.BUFSTR, REF(src))
 	zombie.apply_status_effect(/datum/status_effect/debuff/deadite_grace)
 	has_turned = TRUE
 	zombie.dropItemToGround(zombie.get_item_by_slot(SLOT_MOUTH), TRUE)
@@ -356,6 +357,9 @@
 /datum/antagonist/zombie/proc/wake_zombie(infected_wake = FALSE)
 	var/mob/living/carbon/human/zombie = owner?.current
 	if(!ishuman(zombie))
+		return
+	// Werewolves can rise through corpse rot only, never a forced infection or a spell.
+	if(owner.has_antag_datum(/datum/antagonist/werewolf))
 		return
 	var/obj/item/bodypart/head = zombie.get_bodypart(BODY_ZONE_HEAD)
 	if(!head)
@@ -415,14 +419,15 @@
 	Proc for our newly infected to wake up as a zombie
 */
 /proc/wake_zombie(mob/living/carbon/zombie, infected_wake = FALSE, converted = FALSE)
-	if(!zombie.infected) //Ensure they werent cured
+	var/mob/living/carbon/human/body = zombie
+	if(!istype(body) || QDELETED(body) || !body.infected)
 		return
-
-	if (!zombie || QDELETED(zombie))
-		return
-
-	if (!istype(zombie, /mob/living/carbon/human)) // Ensure the zombie is human
-		return
+	if(body.mind?.has_antag_datum(/datum/antagonist/werewolf))
+		if(!infected_wake || converted || body.stat != DEAD || !body.is_werewolf_recovery_body())
+			return
+		var/datum/antagonist/zombie/pending_rise = body.mind.has_antag_datum(/datum/antagonist/zombie)
+		if(!pending_rise || pending_rise.deadite_body_ref?.resolve() != body)
+			return
 
 	var/obj/item/bodypart/head = zombie.get_bodypart(BODY_ZONE_HEAD)
 	if (!head) // Missing head
@@ -478,22 +483,34 @@
 	if (zombie.stat >= DEAD) // Turned and died anyway. The corpse keeps its datum so it can still be cured
 		return
 
-///Making sure they're not any other antag as well as adding the zombie datum to their mind
-/mob/living/carbon/human/proc/zombie_check_can_convert()
+/// The werewolf's mind must be back in its normal body, and the body must be out of any temporary form.
+/mob/living/carbon/human/proc/is_werewolf_recovery_body()
+	return mind?.current == src && !is_shapeshift_shell() && get_shapeshift_actor() == src
+
+/// Side-effect-free eligibility shared by conversion and recovery guidance.
+/mob/living/carbon/human/proc/zombie_can_convert(from_death = FALSE)
 	if(!mind)
-		return
+		return FALSE
 	if(mind.has_antag_datum(/datum/antagonist/vampire))
-		return
-	if(mind.has_antag_datum(/datum/antagonist/werewolf))
-		return
+		return FALSE
+	if(mind.has_antag_datum(/datum/antagonist/werewolf) && (!from_death || !is_werewolf_recovery_body()))
+		return FALSE
 	if(mind.has_antag_datum(/datum/antagonist/zombie))
-		return
+		return FALSE
 	if(mind.has_antag_datum(/datum/antagonist/skeleton))
-		return
+		return FALSE
 	if(mind.has_antag_datum(/datum/antagonist/gnoll))
 		return FALSE
+	if(mind.has_antag_datum(/datum/antagonist/dragon))
+		return FALSE
 	if(HAS_TRAIT(src, TRAIT_ZOMBIE_IMMUNE))
-		return
+		return FALSE
+	return TRUE
+
+/// Add the deadite antagonist only after its eligibility checks pass.
+/mob/living/carbon/human/proc/zombie_check_can_convert(from_death = FALSE)
+	if(!zombie_can_convert(from_death))
+		return FALSE
 	return mind.add_antag_datum(/datum/antagonist/zombie)
 
 /atom/movable/screen/alert/status_effect/debuff/deadite_grace

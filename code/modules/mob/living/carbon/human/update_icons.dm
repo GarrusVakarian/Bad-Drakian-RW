@@ -57,6 +57,15 @@ There are several things that need to be remembered:
 			jazz += 2
 	return jazz
 
+/// Choose clothing variants per wearer without mutating shared species settings.
+/mob/living/carbon/proc/get_custom_clothing_id()
+	var/datum/species/species = dna?.species
+	if(!istype(species) || !species.custom_clothes)
+		return null
+	if(istype(species, /datum/species/arachnid) && !bodyparts_by_zone[BODY_ZONE_TAUR])
+		return null
+	return species.clothes_id
+
 /mob/living/carbon/human/update_body()
 	var/obj/item/bodypart/head/HD = get_bodypart(BODY_ZONE_HEAD)
 	var/new_cache_key = "[HD ? HD.skeletonized : "nohead"]|[HAS_TRAIT(src, TRAIT_HUSK)]|[lip_style]|[lip_color]|[gender]|[dna?.species?.hairyness]|[hair_color]"
@@ -94,6 +103,8 @@ There are several things that need to be remembered:
 		return ..("Generic_mob_burning")
 	else
 		var/burning = dna.species.enflamed_icon
+		if(isarachnid(src) && !bodyparts_by_zone[BODY_ZONE_TAUR])
+			burning = "Standing"
 		if(!burning)
 			return ..("widefire")
 		return ..(burning)
@@ -103,9 +114,21 @@ There are several things that need to be remembered:
 /mob/living/carbon/human/update_damage_overlays()
 	START_PROCESSING(SSdamoverlays,src)
 
+/// Preserve wound and bandage visibility on the exposed chest artwork.
+/mob/living/carbon/human/proc/get_chest_damage_layer()
+	if(!dna?.species || (NO_ORGAN_FEATURES in dna.species.species_traits))
+		return DAMAGE_LAYER
+	var/obj/item/organ/breasts/breasts = getorganslot(ORGAN_SLOT_BREASTS)
+	if(!breasts?.is_visible() || !breasts.accessory_type)
+		return DAMAGE_LAYER
+	var/datum/sprite_accessory/breasts/accessory = SPRITE_ACCESSORY(breasts.accessory_type)
+	if(istype(accessory) && accessory.is_visible(breasts, null, src))
+		return EXPOSED_CHEST_LAYER - 0.1
+	return DAMAGE_LAYER
+
 /// Generates a cache key for current damage overlay state
-/mob/living/carbon/human/proc/generate_damage_overlay_key()
-	var/key = "[gender]|[dna?.species?.type]|"
+/mob/living/carbon/human/proc/generate_damage_overlay_key(chest_damage_layer)
+	var/key = "[gender]|[dna?.species?.type]|[chest_damage_layer]|"
 
 	if(gender == FEMALE || dna?.species?.use_f)
 		key += wear_armor?.flags_inv & HIDEBOOB ? "1" : "0"
@@ -137,7 +160,8 @@ There are several things that need to be remembered:
 		return
 
 	// Check if damage overlay state has changed - skip rebuild if unchanged
-	var/new_cache_key = generate_damage_overlay_key()
+	var/chest_damage_layer = get_chest_damage_layer()
+	var/new_cache_key = generate_damage_overlay_key(chest_damage_layer)
 	if(damage_overlay_cache_key == new_cache_key)
 		return
 	damage_overlay_cache_key = new_cache_key
@@ -175,8 +199,10 @@ There are several things that need to be remembered:
 			needs_hair_update = TRUE
 
 		var/bleed_checker = FALSE
+		var/draw_flesh_damage = !BP.skeletonized && !BP.is_repairable_prosthetic()
 		var/body_zone = BP.body_zone
 		var/aux_zone = BP.aux_zone
+		var/damage_layer = body_zone == BODY_ZONE_CHEST ? chest_damage_layer : DAMAGE_LAYER
 
 		var/used_offset = use_female_icon ? BP.offset_f : BP.offset
 		var/offset_x = 0
@@ -186,13 +212,13 @@ There are several things that need to be remembered:
 			offset_x = offset_data[1]
 			offset_y = offset_data[2]
 
-		if(!BP.skeletonized)
+		if(draw_flesh_damage)
 			if(BP.brutestate)
-				damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_[BP.brutestate]0", DAMAGE_LAYER, offset_x, offset_y)
+				damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_[BP.brutestate]0", damage_layer, offset_x, offset_y)
 				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[body_zone]_[BP.brutestate]0", LEG_DAMAGE_LAYER, offset_x, offset_y)
 				armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[body_zone]_[BP.brutestate]0", ARM_DAMAGE_LAYER, offset_x, offset_y)
 			if(BP.burnstate)
-				damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_0[BP.burnstate]", DAMAGE_LAYER, offset_x, offset_y)
+				damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_0[BP.burnstate]", damage_layer, offset_x, offset_y)
 				legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[body_zone]_0[BP.burnstate]", LEG_DAMAGE_LAYER, offset_x, offset_y)
 				armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[body_zone]_0[BP.burnstate]", ARM_DAMAGE_LAYER, offset_x, offset_y)
 			if(BP.bandage)
@@ -200,7 +226,7 @@ There are several things that need to be remembered:
 				if(BP.bleeding || length(BP.embedded_objects))
 					bleed_checker = TRUE
 					var/bandage_color = BP.bandage.color
-					damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_b", DAMAGE_LAYER, offset_x, offset_y, bandage_color)
+					damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_b", damage_layer, offset_x, offset_y, bandage_color)
 					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[body_zone]_b", LEG_DAMAGE_LAYER, offset_x, offset_y, bandage_color)
 					armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[body_zone]_b", ARM_DAMAGE_LAYER, offset_x, offset_y, bandage_color)
 
@@ -208,18 +234,18 @@ There are several things that need to be remembered:
 				for(var/datum/wound/wound in BP.wounds)
 					if(wound.mob_overlay)
 						var/wound_overlay = wound.mob_overlay
-						damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_[wound_overlay]", DAMAGE_LAYER, offset_x, offset_y)
+						damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_[wound_overlay]", damage_layer, offset_x, offset_y)
 						legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[body_zone]_[wound_overlay]", LEG_DAMAGE_LAYER, offset_x, offset_y)
 						armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[body_zone]_[wound_overlay]", ARM_DAMAGE_LAYER, offset_x, offset_y)
 
 		if(!bleed_checker && BP.bandage)
 			var/bandage_color = BP.bandage.color
-			damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_b", DAMAGE_LAYER, offset_x, offset_y, bandage_color)
+			damage_overlays += get_cached_damage_overlay(limb_icon, "[body_zone]_b", damage_layer, offset_x, offset_y, bandage_color)
 			legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[body_zone]_b", LEG_DAMAGE_LAYER, offset_x, offset_y, bandage_color)
 			armdam_overlays += get_cached_damage_overlay(limb_icon, "armdam_[body_zone]_b", ARM_DAMAGE_LAYER, offset_x, offset_y, bandage_color)
 
 		if(aux_zone && !((body_zone == BODY_ZONE_CHEST) && hidechest))
-			if(!BP.skeletonized)
+			if(draw_flesh_damage)
 				if(BP.brutestate)
 					damage_overlays += get_cached_damage_overlay(limb_icon, "[aux_zone]_[BP.brutestate]0", DAMAGE_LAYER, offset_x, offset_y)
 					legdam_overlays += get_cached_damage_overlay(limb_icon, "legdam_[aux_zone]_[BP.brutestate]0", LEG_DAMAGE_LAYER, offset_x, offset_y)
@@ -442,7 +468,7 @@ There are several things that need to be remembered:
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_GLOVES]
 		inv.update_icon()
 
-	if(!gloves && bloody_hands)
+	if(!gloves && bloody_hands && dna?.species?.id != "dragon")
 		var/mutable_appearance/bloody_overlay = mutable_appearance('icons/effects/blood.dmi', "bloodyhands", -GLOVES_LAYER)
 		if(get_num_arms(FALSE) < 2)
 			if(has_left_hand(FALSE))
@@ -465,8 +491,7 @@ There are several things that need to be remembered:
 		if(dna && dna.species.sexes)
 			var/racecustom
 			var/mutable_appearance/gloves_overlay
-			if(dna.species.custom_clothes)
-				racecustom = dna.species.clothes_id
+			racecustom = get_custom_clothing_id()
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
 			if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
 				gloves_overlay = gloves.build_worn_icon(default_layer = GLOVES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, sleeveindex = armsindex)
@@ -519,8 +544,7 @@ There are several things that need to be remembered:
 		update_observer_view(wear_wrists,1)
 		if(dna && dna.species.sexes)
 			var/racecustom
-			if(dna.species.custom_clothes)
-				racecustom = dna.species.clothes_id
+			racecustom = get_custom_clothing_id()
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
 			var/mutable_appearance/wrists_overlay
 			if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
@@ -540,8 +564,9 @@ There are several things that need to be remembered:
 
 			//add sleeve overlays, then offset
 			var/list/sleeves = list()
-			if(wear_wrists.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(WRISTSLEEVE_LAYER))
-				sleeves = get_sleeves_layer(wear_wrists,armsindex,WRISTSLEEVE_LAYER)
+			var/wristsleevelayer = (wear_wrists.alternate_worn_layer == OVER_ARMOR_LAYER) ? OVER_GLOVES_LAYER : WRISTSLEEVE_LAYER
+			if(wear_wrists.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(wristsleevelayer))
+				sleeves = get_sleeves_layer(wear_wrists,armsindex,wristsleevelayer)
 
 			if(sleeves)
 				for(var/mutable_appearance/S as anything in sleeves)
@@ -636,37 +661,95 @@ There are several things that need to be remembered:
 			if(hud_used.inventory_shown)			//if the inventory is open
 				client.screen += shoes					//add it to client's screen
 		update_observer_view(shoes,1)
-		if(dna && dna.species.sexes)
-			var/footindex = get_limbloss_index(LEG_RIGHT, LEG_LEFT)
-			var/racecustom
-			var/mutable_appearance/shoes_overlay
-			if(dna.species.custom_clothes)
-				racecustom = dna.species.clothes_id
-			if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
-				shoes_overlay = shoes.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
-			else
-				shoes_overlay = shoes.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = footindex, clip_mask = c_mask)
+	var/obj/item/clothing/decoration = get_talon_decoration()
+	var/obj/item/clothing/shoes/visible_footwear = istype(decoration, /obj/item/clothing/shoes) ? decoration : null
+	if(shoes && dna && !(DIGITIGRADE in dna.species.species_traits))
+		visible_footwear = shoes
+	if(visible_footwear && dna && dna.species.sexes)
+		var/footindex = get_limbloss_index(LEG_RIGHT, LEG_LEFT)
+		var/racecustom
+		var/mutable_appearance/shoes_overlay
+		racecustom = get_custom_clothing_id()
+		if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
+			shoes_overlay = visible_footwear.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
+		else
+			shoes_overlay = visible_footwear.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = footindex, clip_mask = c_mask)
 
-			if(OFFSET_SHOES in dna.species.offset_features)
-				shoes_overlay.pixel_x += dna.species.offset_features[OFFSET_SHOES][1]
-				shoes_overlay.pixel_y += dna.species.offset_features[OFFSET_SHOES][2]
+		if(OFFSET_SHOES in dna.species.offset_features)
+			shoes_overlay.pixel_x += dna.species.offset_features[OFFSET_SHOES][1]
+			shoes_overlay.pixel_y += dna.species.offset_features[OFFSET_SHOES][2]
+		var/datum/status_effect/tied_laces/laces
+		if(visible_footwear == shoes)
+			laces = has_status_effect(/datum/status_effect/tied_laces)
+		if(laces)
+			overlays_standing[SHOES_LAYER] = list(shoes_overlay, laces.get_overlay())
+		else
 			overlays_standing[SHOES_LAYER] = shoes_overlay
 
-			//add sleeve overlays, then offset
-			var/list/sleeves = list()
-			if(shoes.sleeved && footindex > 0 && !should_hide_sleeves_for_layer(SHOESLEEVE_LAYER))
-				sleeves = get_sleeves_layer(shoes,footindex,SHOESLEEVE_LAYER)
-			if(sleeves)
-				for(var/mutable_appearance/S as anything in sleeves)
-					if(OFFSET_SHOES in dna.species.offset_features)
-						S.pixel_x += dna.species.offset_features[OFFSET_SHOES][1]
-						S.pixel_y += dna.species.offset_features[OFFSET_SHOES][2]
+		//add sleeve overlays, then offset
+		var/list/sleeves = list()
+		if(visible_footwear.sleeved && footindex > 0 && !should_hide_sleeves_for_layer(SHOESLEEVE_LAYER))
+			sleeves = get_sleeves_layer(visible_footwear,footindex,SHOESLEEVE_LAYER)
+		if(sleeves)
+			for(var/mutable_appearance/S as anything in sleeves)
+				if(OFFSET_SHOES in dna.species.offset_features)
+					S.pixel_x += dna.species.offset_features[OFFSET_SHOES][1]
+					S.pixel_y += dna.species.offset_features[OFFSET_SHOES][2]
 
-				overlays_standing[SHOESLEEVE_LAYER] = sleeves
+			overlays_standing[SHOESLEEVE_LAYER] = sleeves
+	else if(istype(decoration, /obj/item/clothing/neck/roguetown) && dna?.species?.sexes)
+		overlays_standing[SHOES_LAYER] = build_talon_amulet_overlays(decoration)
 
 	rebuild_obscured_flags()
 	apply_overlay(SHOES_LAYER)
 	apply_overlay(SHOESLEEVE_LAYER)
+
+/mob/living/carbon/human/proc/update_talon_amulet_for_arm_change()
+	var/obj/item/clothing/neck/roguetown/psicross/amulet = get_talon_decoration()
+	if(istype(amulet) && amulet.uses_talon_wrist_sprite())
+		update_inv_shoes()
+
+/// Cache the decoration with the footwear overlays so removing it also clears its visible sprite.
+/mob/living/carbon/human/proc/build_talon_amulet_overlays(obj/item/clothing/neck/roguetown/amulet)
+	var/obj/item/clothing/neck/roguetown/psicross/cross = amulet
+	var/on_wrist = istype(cross) && cross.uses_talon_wrist_sprite()
+	if(istype(cross))
+		cross.set_wrist_sprite(on_wrist)
+
+	var/mutable_appearance/jewelry
+	var/list/sleeves
+	var/offset
+	if(on_wrist)
+		var/arms = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
+		if(arms == 1) // The limb index starts at one even when no limbs remain.
+			return null
+		var/female_sprite = ((gender == FEMALE && !dna.species.use_m) || dna.species.use_f) && icon_exists(amulet.mob_overlay_icon, "[amulet.icon_state]_f")
+		var/wrist_state
+		if(arms < 4)
+			var/side = arms == 2 ? "r" : "l"
+			wrist_state = "[side]_[amulet.icon_state]"
+			if(female_sprite && icon_exists(amulet.mob_overlay_icon, "[wrist_state]_f"))
+				wrist_state += "_f"
+			if(!icon_exists(amulet.mob_overlay_icon, wrist_state))
+				return null
+		jewelry = amulet.build_worn_icon(default_layer = WRISTS_LAYER, override_state = wrist_state, female = female_sprite, sleeveindex = arms)
+		jewelry.layer = -WRISTS_LAYER
+		if(amulet.sleeved && !should_hide_sleeves_for_layer(WRISTSLEEVE_LAYER))
+			sleeves = get_sleeves_layer(amulet, arms, WRISTSLEEVE_LAYER)
+		offset = gender == MALE ? OFFSET_WRISTS : OFFSET_WRISTS_F
+	else
+		jewelry = amulet.build_worn_icon(default_layer = NECK_LAYER)
+		offset = gender == MALE ? OFFSET_NECK : OFFSET_NECK_F
+
+	var/list/appearance_parts = list(jewelry)
+	if(length(sleeves))
+		appearance_parts += sleeves
+	var/list/position = dna.species.offset_features[offset]
+	if(position)
+		for(var/mutable_appearance/part as anything in appearance_parts)
+			part.pixel_x += position[1]
+			part.pixel_y += position[2]
+	return appearance_parts
 
 /mob/living/carbon/human/update_inv_s_store()
 /*
@@ -719,6 +802,8 @@ There are several things that need to be remembered:
 		overlays_standing[HEAD_LAYER] = head.build_worn_icon(default_layer = HEAD_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/head.dmi', female = FALSE)
 		var/mutable_appearance/head_overlay = overlays_standing[HEAD_LAYER]
 		if(head_overlay)
+			var/hat_center_x = head_overlay.pixel_x
+			var/hat_center_y = head_overlay.pixel_y
 			if(gender == MALE)
 				if(OFFSET_HEAD in dna.species.offset_features)
 					head_overlay.pixel_x += dna.species.offset_features[OFFSET_HEAD][1]
@@ -728,6 +813,14 @@ There are several things that need to be remembered:
 					head_overlay.pixel_x += dna.species.offset_features[OFFSET_HEAD_F][1]
 					head_overlay.pixel_y += dna.species.offset_features[OFFSET_HEAD_F][2]
 			overlays_standing[HEAD_LAYER] = head_overlay
+			var/obj/item/clothing/head/worn_hat = head
+			if(istype(worn_hat))
+				var/list/layered_icons = worn_hat.build_layered_stored_icons(HEAD_LAYER, 'icons/roguetown/clothing/onmob/head.dmi')
+				if(length(layered_icons))
+					for(var/mutable_appearance/layered_icon as anything in layered_icons)
+						layered_icon.pixel_x += head_overlay.pixel_x - hat_center_x
+						layered_icon.pixel_y += head_overlay.pixel_y - hat_center_y
+					overlays_standing[HEAD_LAYER] = list(head_overlay) + layered_icons
 		apply_overlay(HEAD_LAYER)
 
 	rebuild_obscured_flags()
@@ -883,13 +976,12 @@ There are several things that need to be remembered:
 			if(dna && dna.species.sexes)
 				var/racecustom
 				var/mutable_appearance/mbeltoverlay
-				if(dna.species.custom_clothes)
-					racecustom = dna.species.clothes_id
+				racecustom = get_custom_clothing_id()
 				if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
 					mbeltoverlay = belt.build_worn_icon(default_layer = BELT_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/belts.dmi', female = TRUE, customi = racecustom, boobed_overlay = has_boobed_overlay())
 				else
 					mbeltoverlay = belt.build_worn_icon(default_layer = BELT_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/belts.dmi', female = FALSE, customi = racecustom)
-				if(mbeltoverlay && !dna.species.custom_clothes)
+				if(mbeltoverlay && !racecustom)
 					if(gender == MALE)
 						if(OFFSET_BELT in dna.species.offset_features)
 							mbeltoverlay.pixel_x += dna.species.offset_features[OFFSET_BELT][1]
@@ -909,6 +1001,11 @@ There are several things that need to be remembered:
 						mbeltoverlaydildo.pixel_x = mbeltoverlay.pixel_x
 						mbeltoverlaydildo.pixel_y = mbeltoverlay.pixel_y
 						standing_front += mbeltoverlaydildo
+
+	var/obj/item/bodypart/taur/equine/horse = get_taur_tail()
+	if(istype(horse))
+		horse.occlude_north_clothing(standing_front)
+		horse.occlude_north_clothing(standing_behind)
 
 	var/mutable_appearance/chastity_overlay = chastity_attached_toy_overlay()
 	if(chastity_overlay)
@@ -1127,14 +1224,14 @@ There are several things that need to be remembered:
 
 	var/obj/item/bodypart/taur/taur_back = get_taur_tail()
 	if(taur_back?.taur_clothing_category && (istype(backr, /obj/item/storage) || istype(backl, /obj/item/storage)))
-		var/mutable_appearance/saddlebag_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "saddlebag_[taur_back.taur_clothing_category]", -BACK_LAYER)
+		var/mutable_appearance/saddlebag_ov = mutable_appearance(taur_back.taur_clothing_icon, "saddlebag_[taur_back.taur_clothing_category]", -BACK_LAYER)
 		saddlebag_ov.pixel_x = taur_back.offset_x
 		overcloaks += saddlebag_ov
 		overlays_standing[BACK_LAYER] = overcloaks
 
-	if(taur_back?.taur_clothing_category == "s" && (istype(backr, /obj/item/natural/saddle) || istype(backl, /obj/item/natural/saddle)))
+	if((taur_back?.taur_clothing_category in list("s", "h")) && (istype(backr, /obj/item/natural/saddle) || istype(backl, /obj/item/natural/saddle)))
 		// Keep the saddle below hair and saddlebags, but above worn clothing.
-		var/mutable_appearance/saddle_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "saddle_s", -(HAIR_LAYER + 0.1))
+		var/mutable_appearance/saddle_ov = mutable_appearance(taur_back.taur_clothing_icon, "saddle_[taur_back.taur_clothing_category]", -(HAIR_LAYER + 0.1))
 		saddle_ov.pixel_x = taur_back.offset_x
 		overcloaks += saddle_ov
 		overlays_standing[BACK_LAYER] = overcloaks
@@ -1151,10 +1248,16 @@ There are several things that need to be remembered:
 	remove_overlay(CLOAK_LAYER)
 	remove_overlay(CLOAK_BEHIND_LAYER)
 	remove_overlay(TABARD_LAYER)
-	remove_overlay(UNDER_ARMOR_LAYER)
+	remove_overlay(UNDER_ARMOR_CACHE_INDEX)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/icon/c_mask = taur?.clip_mask
+	var/obj/item/clothing/cloak/worn_cloak = istype(cloak, /obj/item/clothing/cloak) ? cloak : null
+	var/draped_over_taur = taur && worn_cloak?.wear_over_taur
+	var/icon/worn_cloak_mask = draped_over_taur ? null : c_mask
+	var/obj/item/bodypart/taur/equine/horse
+	if(istype(taur, /obj/item/bodypart/taur/equine))
+		horse = taur
 
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_CLOAK]
@@ -1171,15 +1274,14 @@ There are several things that need to be remembered:
 		if(dna && dna.species.sexes)
 			var/racecustom
 			var/mutable_appearance/cloak_overlay
-			if(dna.species.custom_clothes)
-				racecustom = dna.species.clothes_id
+			racecustom = get_custom_clothing_id()
 			if(gender == FEMALE && !dna.species.use_m)
-				cloak_overlay = cloak.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
+				cloak_overlay = cloak.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, boobed_overlay = has_boobed_overlay(), clip_mask = worn_cloak_mask)
 			else
 				if(dna.species.use_f)
-					cloak_overlay = cloak.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
+					cloak_overlay = cloak.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, boobed_overlay = has_boobed_overlay(), clip_mask = worn_cloak_mask)
 				else
-					cloak_overlay = cloak.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, clip_mask = c_mask)
+					cloak_overlay = cloak.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, clip_mask = worn_cloak_mask)
 
 			if(gender == MALE)
 				if(OFFSET_CLOAK in dna.species.offset_features)
@@ -1189,6 +1291,10 @@ There are several things that need to be remembered:
 				if(OFFSET_CLOAK_F in dna.species.offset_features)
 					cloak_overlay.pixel_x += dna.species.offset_features[OFFSET_CLOAK_F][1]
 					cloak_overlay.pixel_y += dna.species.offset_features[OFFSET_CLOAK_F][2]
+			if(horse && !draped_over_taur)
+				var/list/humanoid_cloak = list(cloak_overlay)
+				horse.occlude_north_clothing(humanoid_cloak)
+				cloak_overlay = humanoid_cloak[1]
 			if(cloak.alternate_worn_layer == TABARD_LAYER)
 				var/mutable_appearance/taur_tabard_ov = taur?.get_barding_overlay(cloak, TABARD_LAYER)
 				if(taur_tabard_ov)
@@ -1196,16 +1302,23 @@ There are several things that need to be remembered:
 				else
 					overlays_standing[TABARD_LAYER] = cloak_overlay
 			if(cloak.alternate_worn_layer == UNDER_ARMOR_LAYER)
-				overlays_standing[UNDER_ARMOR_LAYER] = cloak_overlay	
+				// Keep the wide cloth below both the shirt padding and armor.
+				var/mutable_appearance/tucked_barding = taur?.get_barding_overlay(cloak, SHIRT_LAYER + 0.1)
+				overlays_standing[UNDER_ARMOR_CACHE_INDEX] = tucked_barding ? list(cloak_overlay, tucked_barding) : cloak_overlay
 			if(cloak.alternate_worn_layer == CLOAK_BEHIND_LAYER)
 				overlays_standing[CLOAK_BEHIND_LAYER] = cloak_overlay
 			if(!cloak.alternate_worn_layer)
 				cloaklays += cloak_overlay
+			if(draped_over_taur && cloak.alternate_worn_layer != TABARD_LAYER)
+				var/mutable_appearance/draped_cloth = taur.get_barding_overlay(cloak, TABARD_LAYER)
+				if(draped_cloth)
+					overlays_standing[TABARD_LAYER] = draped_cloth
 
 			//add sleeve overlays, then offset
 			var/list/cloaksleeves = list()
 			if(cloak.sleeved)
-				cloaksleeves = get_sleeves_layer(cloak,0,CLOAK_LAYER)
+				var/sleeve_layer = (taur && cloak.alternate_worn_layer == UNDER_ARMOR_LAYER) ? UNDER_ARMOR_LAYER : CLOAK_LAYER
+				cloaksleeves = get_sleeves_layer(cloak, 0, sleeve_layer)
 
 			if(length(cloaksleeves))
 				for(var/mutable_appearance/S as anything in cloaksleeves)
@@ -1217,14 +1330,15 @@ There are several things that need to be remembered:
 						if(OFFSET_SHIRT_F in dna.species.offset_features)
 							S.pixel_x += dna.species.offset_features[OFFSET_CLOAK_F][1]
 							S.pixel_y += dna.species.offset_features[OFFSET_CLOAK_F][2]
-					cloaklays += S
+				if(horse && !draped_over_taur)
+					horse.occlude_north_clothing(cloaksleeves)
+				cloaklays += cloaksleeves
 	if(backr && backr.alternate_worn_layer == CLOAK_BEHIND_LAYER)
 		update_hud_backr(backr)
 		if(dna && dna.species.sexes)
 			var/racecustom
 			var/mutable_appearance/cloak_overlay
-			if(dna.species.custom_clothes)
-				racecustom = dna.species.clothes_id
+			racecustom = get_custom_clothing_id()
 			if(gender == FEMALE && !dna.species.use_m)
 				cloak_overlay = backr.build_worn_icon(default_layer = CLOAK_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 			else
@@ -1263,15 +1377,17 @@ There are several things that need to be remembered:
 						if(OFFSET_SHIRT_F in dna.species.offset_features)
 							S.pixel_x += dna.species.offset_features[OFFSET_CLOAK_F][1]
 							S.pixel_y += dna.species.offset_features[OFFSET_CLOAK_F][2]
-					cloaklays += S
+				if(horse)
+					horse.occlude_north_clothing(cloaksleeves)
+				cloaklays += cloaksleeves
 
 	overlays_standing[CLOAK_LAYER] = cloaklays
 	rebuild_obscured_flags()
 	update_inv_armor() //fixboob
 	apply_overlay(TABARD_LAYER)
 	apply_overlay(CLOAK_BEHIND_LAYER)
+	apply_overlay(UNDER_ARMOR_CACHE_INDEX)
 	apply_overlay(CLOAK_LAYER)
-	apply_overlay(UNDER_ARMOR_LAYER)
 
 /mob/living/carbon/human/update_inv_shirt()
 	queue_icon_update(PENDING_UPDATE_INV_SHIRT)
@@ -1282,6 +1398,9 @@ There are several things that need to be remembered:
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/icon/c_mask = taur?.clip_mask
+	var/obj/item/bodypart/taur/equine/horse
+	if(istype(taur, /obj/item/bodypart/taur/equine))
+		horse = taur
 
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_SHIRT]
@@ -1297,8 +1416,7 @@ There are several things that need to be remembered:
 			var/mutable_appearance/shirt_overlay
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
 			var/racecustom
-			if(dna.species.custom_clothes)
-				racecustom = dna.species.clothes_id
+			racecustom = get_custom_clothing_id()
 			if(dna.species.use_f || (gender == FEMALE && !dna.species.use_m))
 				shirt_overlay = wear_shirt.build_worn_icon(default_layer = SHIRT_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = armsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 			else
@@ -1312,6 +1430,10 @@ There are several things that need to be remembered:
 				if(OFFSET_SHIRT_F in dna.species.offset_features)
 					shirt_overlay.pixel_x += dna.species.offset_features[OFFSET_SHIRT_F][1]
 					shirt_overlay.pixel_y += dna.species.offset_features[OFFSET_SHIRT_F][2]
+			if(horse)
+				var/list/human_clothing = list(shirt_overlay)
+				horse.occlude_north_clothing(human_clothing)
+				shirt_overlay = human_clothing[1]
 			// Taur barding overlay for shirt slot
 			if(taur?.taur_clothing_category)
 				var/mutable_appearance/taur_ov = taur.get_barding_overlay(wear_shirt, SHIRT_LAYER)
@@ -1319,13 +1441,13 @@ There are several things that need to be remembered:
 					var/list/all_shirt = list(shirt_overlay, taur_ov)
 					// Colorable tasset overlays for heavy armor
 					if(wear_shirt.armor_class == ARMOR_CLASS_HEAVY && taur.has_barding_tassets)
-						var/mutable_appearance/tasset1_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "plate-tasset1_[taur.taur_clothing_category]", -SHIRT_LAYER)
+						var/mutable_appearance/tasset1_ov = mutable_appearance(taur.taur_clothing_icon, taur.get_tasset_state(1), -SHIRT_LAYER)
 						tasset1_ov.pixel_x = taur.offset_x
 						tasset1_ov.appearance_flags = RESET_COLOR
 						if(taur.tasset1_color)
 							tasset1_ov.color = taur.tasset1_color
 						all_shirt += tasset1_ov
-						var/mutable_appearance/tasset2_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "plate-tasset2_[taur.taur_clothing_category]", -SHIRT_LAYER)
+						var/mutable_appearance/tasset2_ov = mutable_appearance(taur.taur_clothing_icon, taur.get_tasset_state(2), -SHIRT_LAYER)
 						tasset2_ov.pixel_x = taur.offset_x
 						tasset2_ov.appearance_flags = RESET_COLOR
 						if(taur.tasset2_color)
@@ -1352,6 +1474,7 @@ There are several things that need to be remembered:
 						if(OFFSET_SHIRT_F in dna.species.offset_features)
 							S.pixel_x += dna.species.offset_features[OFFSET_SHIRT_F][1]
 							S.pixel_y += dna.species.offset_features[OFFSET_SHIRT_F][2]
+				horse?.occlude_north_clothing(sleeves)
 				overlays_standing[SHIRTSLEEVE_LAYER] = sleeves
 
 	rebuild_obscured_flags()
@@ -1373,6 +1496,9 @@ There are several things that need to be remembered:
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/icon/c_mask = taur?.clip_mask
+	var/obj/item/bodypart/taur/equine/horse
+	if(istype(taur, /obj/item/bodypart/taur/equine))
+		horse = taur
 
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_ARMOR]
@@ -1388,8 +1514,7 @@ There are several things that need to be remembered:
 			var/racecustom
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
 			var/mutable_appearance/armor_overlay
-			if(dna.species.custom_clothes)
-				racecustom = dna.species.clothes_id
+			racecustom = get_custom_clothing_id()
 			var/desired_gender_render = gender
 			if(dna.species.use_f)
 				desired_gender_render = FEMALE
@@ -1408,6 +1533,10 @@ There are several things that need to be remembered:
 				if(OFFSET_ARMOR_F in dna.species.offset_features)
 					armor_overlay.pixel_x += dna.species.offset_features[OFFSET_ARMOR_F][1]
 					armor_overlay.pixel_y += dna.species.offset_features[OFFSET_ARMOR_F][2]
+			if(horse)
+				var/list/human_clothing = list(armor_overlay)
+				horse.occlude_north_clothing(human_clothing)
+				armor_overlay = human_clothing[1]
 			// Taur barding overlay for armor slot
 			if(taur?.taur_clothing_category)
 				var/mutable_appearance/taur_ov = taur.get_barding_overlay(wear_armor, ARMOR_LAYER)
@@ -1415,13 +1544,13 @@ There are several things that need to be remembered:
 					var/list/all_armor = list(armor_overlay, taur_ov)
 					// Colorable tasset overlays for heavy armor
 					if(wear_armor.armor_class == ARMOR_CLASS_HEAVY && taur.has_barding_tassets)
-						var/mutable_appearance/tasset1_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "plate-tasset1_[taur.taur_clothing_category]", -ARMOR_LAYER)
+						var/mutable_appearance/tasset1_ov = mutable_appearance(taur.taur_clothing_icon, taur.get_tasset_state(1), -ARMOR_LAYER)
 						tasset1_ov.pixel_x = taur.offset_x
 						tasset1_ov.appearance_flags = RESET_COLOR
 						if(taur.tasset1_color)
 							tasset1_ov.color = taur.tasset1_color
 						all_armor += tasset1_ov
-						var/mutable_appearance/tasset2_ov = mutable_appearance('icons/roguetown/clothing/special/onmob/taur_clothing.dmi', "plate-tasset2_[taur.taur_clothing_category]", -ARMOR_LAYER)
+						var/mutable_appearance/tasset2_ov = mutable_appearance(taur.taur_clothing_icon, taur.get_tasset_state(2), -ARMOR_LAYER)
 						tasset2_ov.pixel_x = taur.offset_x
 						tasset2_ov.appearance_flags = RESET_COLOR
 						if(taur.tasset2_color)
@@ -1448,6 +1577,7 @@ There are several things that need to be remembered:
 						if(OFFSET_ARMOR_F in dna.species.offset_features)
 							S.pixel_x += dna.species.offset_features[OFFSET_ARMOR_F][1]
 							S.pixel_y += dna.species.offset_features[OFFSET_ARMOR_F][2]
+				horse?.occlude_north_clothing(sleeves)
 				overlays_standing[ARMORSLEEVE_LAYER] = sleeves
 
 	rebuild_obscured_flags()
@@ -1486,8 +1616,7 @@ There are several things that need to be remembered:
 			if(isharpy(src))
 				clip_mask_init = icon(icon = 'icons/roguetown/mob/bodies/f/harpy.dmi', icon_state = "harpy_clipmask")
 				c_mask = clip_mask_init
-			if(dna.species.custom_clothes) // should prolly make it a separate limb or just use clipmask then
-				racecustom = dna.species.clothes_id
+			racecustom = get_custom_clothing_id()
 			if(gender == FEMALE && !dna.species.use_m)
 				pants_overlay = wear_pants.build_worn_icon(default_layer = PANTS_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = legsindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 			else
@@ -1545,7 +1674,8 @@ There are several things that need to be remembered:
 
 	if(mouth)
 		if(!(SLOT_MOUTH in check_obscured_slots()))
-			overlays_standing[MOUTH_LAYER] = mouth.build_worn_icon(default_layer = MOUTH_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/mouth_items.dmi')
+			var/gag_state = istype(mouth, /obj/item/natural/cloth) ? "cloth" : null
+			overlays_standing[MOUTH_LAYER] = mouth.build_worn_icon(default_layer = MOUTH_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/mouth_items.dmi', override_state = gag_state)
 		update_hud_mouth(mouth)
 
 	var/mutable_appearance/mouth_overlay = overlays_standing[MOUTH_LAYER]
@@ -1702,6 +1832,8 @@ generate/load female uniform sprites matching all previously decided variables
 /obj/item/proc/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null)
 	var/t_state
 	var/sleevejazz = sleevetype
+	if(worn_sprite_sex)
+		female = (worn_sprite_sex == FEMALE)
 	if(override_state)
 		t_state = override_state
 	else
@@ -1872,8 +2004,7 @@ generate/load female uniform sprites matching all previously decided variables
 			sleeveindex -= 2
 
 	var/racecustom
-	if(dna.species.custom_clothes)
-		racecustom = dna.species.clothes_id
+	racecustom = get_custom_clothing_id()
 	var/index = "[I.icon_state][((gender == FEMALE && !dna.species.use_m)|| dna.species.use_f) ? "_f" : ""][racecustom ? "_[racecustom]" : ""]"
 	var/static/list/bloody_r = list()
 	var/static/list/bloody_l = list()
@@ -1990,10 +2121,18 @@ generate/load female uniform sprites matching all previously decided variables
 
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
 		. += BP.generate_limb_cache_key(hideaux = should_hide_bodypart_aux(BP))
+		// Full-body appearances include markings, while the per-limb base cache does not.
+		if(length(BP.markings) || length(BP.aux_markings))
+			. += json_encode(list(BP.markings, BP.aux_markings))
+
+	// Tail organs and tail features both select their sprite from this state.
+	var/obj/item/organ/tail/tail = getorganslot(ORGAN_SLOT_TAIL)
+	. += "tail-wag:[!!tail?.wagging]"
 
 	. += "[obscured_flags]"	//features are drawn through is_visible(), which reads this
 	// These change organ visibility/layers without changing clothing or organ appearance keys.
 	. += "crotch:[sexcon?.bottom_exposed]-sprites:[sexcon?.hide_pintle_visuals]-underwear:[!!underwear]"
+	. += "chest-cover:[!!underwear?.covers_breasts]"
 
 	if(HAS_TRAIT(src, TRAIT_HUSK))
 		. += "husk"
@@ -2034,6 +2173,7 @@ generate/load female uniform sprites matching all previously decided variables
 
 	if(!redraw && limb_icon_cache[icon_render_key])
 		load_limb_from_cache()
+		update_damage_overlays()
 		resume_overlay_vision_updates()
 		return
 
@@ -2050,6 +2190,7 @@ generate/load female uniform sprites matching all previously decided variables
 	if(length(new_limbs))
 		overlays_standing[BODYPARTS_LAYER] = new_limbs
 		limb_icon_cache[icon_render_key] = new_limbs
+		trim_cache(limb_icon_cache, LIMB_ICON_CACHE_LEN)
 
 	apply_overlay(BODYPARTS_LAYER)
 	update_damage_overlays()

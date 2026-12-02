@@ -97,11 +97,11 @@
 					qdel(G) //we lose the organs in the missing limbs
 		qdel(BP)
 
-	//transfer stuns
+	// Transfer independent effects. A tackle pin ends with the old body's grip.
 	if(tr_flags & TR_KEEPSTUNS)
-		O.Stun(AmountStun(), ignore_canstun = TRUE)
+		O.Stun(AmountStun(include_tackle_pin = FALSE), ignore_canstun = TRUE)
 		O.Knockdown(AmountKnockdown(), ignore_canstun = TRUE)
-		O.Immobilize(AmountImmobilized(), ignore_canstun = TRUE)
+		O.Immobilize(AmountImmobilized(include_tackle_pin = FALSE), ignore_canstun = TRUE)
 		O.Paralyze(AmountParalyzed(), ignore_canstun = TRUE)
 		O.Unconscious(AmountUnconscious(), ignore_canstun = TRUE)
 		O.Sleeping(AmountSleeping(), ignore_canstun = TRUE)

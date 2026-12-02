@@ -33,28 +33,28 @@
 
 /obj/effect/proc_holder/spell/invoked/projectile/cast(list/targets, mob/living/user)
 	. = ..()
-	if(ishuman(user))
+	if(. && ishuman(user))
 		var/mob/living/carbon/human/H = user
 		var/proj = H.get_active_held_item()
 		if(isobj(proj))
 			var/obj/I = proj
 			if(I && H.in_throw_mode)
 				var/atom/throw_target = get_edge_target_turf(H, get_dir(user,get_step(user,user.dir)))
-				if(throw_target)
-					H.dropItemToGround(I)
-					if(I)	//In case it's something that gets qdel'd on drop
-						I.throw_at(throw_target, 7, 4)
-						H.throw_mode_off()
+				if(throw_target && H.dropItemToGround(I) && !QDELETED(I))
+					I.throw_at(throw_target, 7, 4)
+					H.throw_mode_off()
 
 /obj/projectile/magic/repel/on_hit(target)
 
+	if(QDELETED(firer) || !isturf(get_turf(firer)))
+		return BULLET_ACT_BLOCK
 	var/atom/throw_target = get_edge_target_turf(firer, get_dir(firer, target)) //ill be real I got no idea why this worked.
 	if(isliving(target))
 		var/mob/living/L = target
 		if(L.anti_magic_check() || !firer)
 			L.visible_message(span_warning("[src] vanishes on contact with [target]!"))
 			return BULLET_ACT_BLOCK
-		L.throw_at(throw_target, 7, 4)
+		L.throw_at(throw_target, 7, 4, preserve_pull = isliving(firer) ? firer : null)
 		new /datum/magic_throw_slip_watcher(L)
 	else
 		if(isitem(target))

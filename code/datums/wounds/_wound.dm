@@ -53,6 +53,8 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	var/sewn_woundpain = 0
 	/// Sewing progress, because sewing wounds is snowflakey
 	var/sew_progress = 0
+	/// Prevents repeated sewing bonuses when this wound reopens or treatment resumes.
+	var/sewing_bonus_awarded = FALSE
 	/// When sew_progress reaches this, the wound is sewn
 	var/sew_threshold = 100
 
@@ -149,6 +151,8 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 /datum/wound/proc/can_apply_to_bodypart(obj/item/bodypart/affected)
 	if(bodypart_owner || owner || QDELETED(affected) || QDELETED(affected.owner))
 		return FALSE
+	if(affected.is_repairable_prosthetic() != istype(src, /datum/wound/jammed))
+		return FALSE
 	if(!isnull(bleed_rate) && !affected.can_bloody_wound() && !bypass_bloody_wound_check)
 		return FALSE
 	for(var/datum/wound/other_wound as anything in affected.wounds)
@@ -163,6 +167,8 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 /// Adds this wound to a given bodypart
 /datum/wound/proc/apply_to_bodypart(obj/item/bodypart/affected, silent = FALSE, crit_message = FALSE)
 	if(QDELETED(affected) || QDELETED(affected.owner))
+		return FALSE
+	if(affected.is_repairable_prosthetic() != istype(src, /datum/wound/jammed))
 		return FALSE
 	if(bodypart_owner)
 		remove_from_bodypart()
@@ -393,8 +399,7 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 /datum/wound/proc/cauterize_wound()
 	if(!can_cauterize)
 		return FALSE
-	if(!isnull(clotting_threshold) && bleed_rate > clotting_threshold)
-		set_bleed_rate(clotting_threshold)
+	set_bleed_rate(0)
 	heal_wound(40)
 	return TRUE
 

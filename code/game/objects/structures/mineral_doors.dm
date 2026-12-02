@@ -6,6 +6,8 @@
 	density = TRUE
 	anchored = TRUE
 	opacity = TRUE
+	sound_door = TRUE
+	sound_opening = TRUE
 	layer = CLOSED_DOOR_LAYER
 
 	icon = 'icons/roguetown/misc/doors.dmi'
@@ -63,12 +65,6 @@
 	//a door name a skilled artisan can make
 	var/doorname = null
 
-/obj/structure/mineral_door/take_damage(damage_amount, damage_type = BRUTE, damage_flag = "", sound_effect = TRUE, attack_dir, armor_penetration = 0)
-	var/was_broken = obj_broken
-	. = ..()
-	if(obj_broken && !was_broken)
-		log_breakin(null, "was broken open")
-
 /obj/structure/mineral_door/onkick(mob/user)
 	if(isSwitchingStates)
 		return
@@ -80,6 +76,7 @@
 		else
 			user.visible_message(span_warning("[user] kicks [src] shut!"), \
 				span_notice("I kick [src] shut!"))
+		add_forensic_action(user, "kicked shut")
 		force_closed()
 	else
 		if(locked)
@@ -95,18 +92,18 @@
 					else
 						user.visible_message(span_warning("[user] kicks open [src]!"), \
 							span_notice("I kick open [src]!"))
+					add_forensic_action(user, "kicked open, breaking the lock")
 					locked = 0
-					log_breakin(user, "kicked open a locked door")
 					force_open()
 				else
 					playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
-					log_breakin(user, "kicked a locked door")
 					if(HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 						user.visible_message(span_warning("[user] tailslams [src]!"), \
 							span_notice("I slam [src] with my tail!"))
 					else
 						user.visible_message(span_warning("[user] kicks [src]!"), \
 							span_notice("I kick [src]!"))
+					add_forensic_action(user, "kicked while locked")
 			//try to kick open, destroy lock
 		else
 			playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
@@ -116,6 +113,7 @@
 			else
 				user.visible_message(span_warning("[user] kicks open [src]!"), \
 					span_notice("I kick open [src]!"))
+			add_forensic_action(user, "kicked open")
 			force_open()
 
 /obj/structure/mineral_door/proc/force_open()
@@ -245,10 +243,11 @@
 			user.break_invisibility()
 			if(locked)
 				user.visible_message(span_warning("[user] bashes into [src]!"))
-				log_breakin(user, "bashed into a locked door")
-				take_damage(200, "brute", "blunt", 1)
+				add_forensic_action(user, "bashed into while locked")
+				take_damage_from(user, 200, "brute", "blunt", 1)
 			else
 				playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
+				add_forensic_action(user, "smashed through")
 				force_open()
 				user.visible_message(span_warning("[user] smashes through [src]!"))
 			return
@@ -290,6 +289,87 @@
 		return
 	return TryToSwitchState(user)
 
+/obj/structure/mineral_door/get_mechanics_examine(mob/user)
+	. = ..()
+	if(has_usable_keyhole())
+		. += span_info("With no middle-click intent selected, stand directly beside the closed door and middle-click with an empty hand to count people up to ten paces away through the keyhole.")
+
+/obj/structure/mineral_door/proc/has_usable_keyhole()
+	return keylock && !lockbroken && !brokenstate && !windowed && !istype(src, /obj/structure/mineral_door/wood/donjon)
+
+/obj/structure/mineral_door/proc/keyhole_direction(mob/user)
+	if(!user.client || user.stat || is_blind(user) || user.get_active_held_item() || !has_usable_keyhole() || !density || door_opened || isSwitchingStates)
+		return 0
+	var/turf/door_tile = get_turf(src)
+	var/turf/user_tile = get_turf(user)
+	if(!door_tile || !user_tile || !isturf(user.loc) || door_tile.z != user_tile.z || get_dist(door_tile, user_tile) != 1)
+		return 0
+	var/direction = get_dir(user_tile, door_tile)
+	return ISDIAGONALDIR(direction) ? 0 : direction
+
+/obj/structure/mineral_door/MiddleClick(mob/user, params)
+	var/direction = keyhole_direction(user)
+	if(!direction)
+		return ..()
+	if(!do_after(user, 1 SECONDS, target = src, extra_checks = CALLBACK(src, PROC_REF(keyhole_direction), user), same_direction = TRUE))
+		return
+	if(QDELETED(src) || QDELETED(user) || keyhole_direction(user) != direction)
+		return
+
+	var/people = keyhole_headcount(direction, user)
+	if(!people)
+		to_chat(user, span_notice("I can’t see anyone through the keyhole."))
+	else if(people == 1)
+		to_chat(user, span_notice("I can see one person through the keyhole."))
+	else
+		to_chat(user, span_notice("I can see [people] people through the keyhole."))
+
+/obj/structure/mineral_door/proc/keyhole_headcount(direction, mob/user)
+	var/turf/door_tile = get_turf(src)
+	var/turf/far_side = get_step(door_tile, direction)
+	if(!far_side || far_side.opacity || far_side.opaque_atom_count)
+		return 0
+
+	var/const/radius = 10
+	var/list/nearby = view(radius, far_side)
+	var/list/closed_door_tiles
+	// BYOND view handles opacity. Closed doors also block the peek, even if transparent.
+	for(var/obj/structure/mineral_door/door in nearby)
+		if(door == src || door.door_opened || !door.density)
+			continue
+		LAZYSET(closed_door_tiles, get_turf(door), TRUE)
+
+	var/people = 0
+	var/list/blocked_by_turf
+	for(var/mob/living/carbon/human/person in nearby)
+		if(person.stat == DEAD || !person.alpha || person.invisibility > user.see_invisible)
+			continue
+		if(!isturf(person.loc))
+			continue
+		var/turf/person_tile = person.loc
+		if(!(get_dir(door_tile, person_tile) & direction))
+			continue
+		var/dx = person_tile.x - door_tile.x
+		var/dy = person_tile.y - door_tile.y
+		if(dx * dx + dy * dy > radius * radius || (user.lighting_alpha >= LIGHTING_PLANE_ALPHA_BASELINE && person_tile.is_softly_lit()))
+			continue
+
+		if(closed_door_tiles)
+			var/blocked = LAZYACCESS(blocked_by_turf, person_tile)
+			if(isnull(blocked))
+				blocked = keyhole_path_blocked(far_side, person_tile, closed_door_tiles)
+				LAZYSET(blocked_by_turf, person_tile, blocked)
+			if(blocked)
+				continue
+		people++
+	return people
+
+/obj/structure/mineral_door/proc/keyhole_path_blocked(turf/start, turf/target, list/closed_door_tiles)
+	for(var/turf/path_tile as anything in get_line(start, target))
+		if(closed_door_tiles[path_tile])
+			return TRUE
+	return FALSE
+
 /obj/structure/mineral_door/CanPass(atom/movable/mover, turf/target)
 	if(istype(mover, /obj/effect/beam))
 		return !opacity
@@ -318,7 +398,11 @@
 			return FALSE
 	else if(!user.client) // simplemobs aren't allowed to pathfind through doors, currently
 		return FALSE
+	var/was_open = door_opened
 	SwitchState(user.m_intent == MOVE_INTENT_SNEAK) // silent when sneaking
+	// Close() refuses while anyone stands in the doorway, so only log what actually happened
+	if(door_opened != was_open)
+		add_forensic_action(user, door_opened ? "opened" : "closed", routine = TRUE)
 	return TRUE
 
 /obj/structure/mineral_door/proc/SwitchState(silent = FALSE)
@@ -371,20 +455,6 @@
 
 /obj/structure/mineral_door/update_icon()
 	icon_state = "[base_state][door_opened ? "open":""]"
-
-/obj/structure/mineral_door/examine(mob/user)
-	. = ..()
-	if(repairable)
-		var/obj/cast_repair_cost_first = repair_cost_first
-		var/obj/cast_repair_cost_second = repair_cost_second
-		if((repair_state == 0) && (obj_integrity < max_integrity))
-			. += span_notice("A [initial(cast_repair_cost_first.name)] can be used to repair it.")
-			if(brokenstate)
-				. += span_notice("An additional [initial(cast_repair_cost_second.name)] is needed to finish repairs.")
-		if(repair_state == 1)
-			. += span_notice("An additional [initial(cast_repair_cost_second.name)] is needed to finish repairs.")
-
-
 
 /obj/structure/mineral_door/proc/door_rattle()
 	playsound(src, rattlesound, 100)
@@ -442,10 +512,11 @@
 		else
 			return ..()
 
-/obj/structure/mineral_door/attacked_by(obj/item/item, mob/living/user)
+/obj/structure/mineral_door/attacked_by(obj/item/I, mob/living/user)
 	var/turf/hit_turf = get_turf(src)
+	// Not returned, as door hits have always ended the attack chain here
 	if(..())
-		log_breakin(user, "struck the door with \a [item.name]")
+		add_forensic_action(user, "hit with [format_text(I.name)]")
 	if(obj_broken || obj_destroyed)
 		var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, hit_turf)
 		new_track.handle_creation(user)
@@ -474,7 +545,8 @@
 						playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
 						icon_state = "[base_state]"
 						density = TRUE
-						opacity = TRUE
+						// Repair must preserve the transparency of barred and windowed doors
+						set_opacity(!windowed)
 						brokenstate = FALSE
 						obj_broken = FALSE
 						obj_integrity = max_integrity
@@ -623,6 +695,7 @@
 				lock_toggle(user)
 				if(autobump && !locked)
 					src.Open()
+					add_forensic_action(user, "opened", routine = TRUE)
 					addtimer(CALLBACK(src, PROC_REF(Close), FALSE, TRUE), 25)
 					src.last_bumper = user
 				return
@@ -638,6 +711,7 @@
 			lock_toggle(user)
 			if(autobump)
 				src.Open()
+				add_forensic_action(user, "opened", routine = TRUE)
 				addtimer(CALLBACK(src, PROC_REF(Close), FALSE, TRUE), 25)
 				src.last_bumper = user
 			return
@@ -692,7 +766,6 @@
 
 		var/picked = FALSE
 		user.log_message("attempting to lockpick door \"[src.name]\" (currently [locked ? "locked" : "unlocked"]).", LOG_ATTACK)
-		log_breakin(user, "started picking the lock with \a [I.name]")
 
 		while(!QDELETED(I) &&(lockprogress < locktreshold))
 			if(!do_after(user, picktime, target = src))
@@ -706,7 +779,6 @@
 				if(lockprogress >= locktreshold)
 					picked = TRUE
 					to_chat(user, "<span class='deadsay'>The locking mechanism gives.</span>")
-					log_breakin(user, "picked the lock and [locked ? "unlocked" : "locked"] the door")
 					if(ishuman(user))
 						var/mob/living/carbon/human/H = user
 						message_admins("[H.real_name]([key_name(user)]) successfully lockpicked [src.name] & [locked ? "unlocked" : "locked"] it. [ADMIN_JMP(src)]")
@@ -715,6 +787,7 @@
 						record_round_statistic(STATS_LOCKS_PICKED)
 						var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, get_turf(src))
 						new_track.handle_creation(user)
+					add_forensic_action(user, "lockpicked")
 					lock_toggle(user)
 					break
 				else
@@ -726,8 +799,8 @@
 				add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/4)
 				continue
 		if(!picked)
+			add_forensic_action(user, "tried to lockpick")
 			user.log_message("stopped/failed lockpicking door \"[src.name]\" (remains [locked ? "locked" : "unlocked"]).", LOG_ATTACK)
-			log_breakin(user, "gave up picking the lock (still [locked ? "locked" : "unlocked"])")
 		return
 
 /obj/structure/mineral_door/proc/tryskeletonlock(mob/user)
@@ -738,13 +811,13 @@
 	if(lockbroken)
 		to_chat(user, span_warning("The lock to this door is broken."))
 		return
-	log_breakin(user, "used a skeleton key and [locked ? "unlocked" : "locked"] the door")
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 		message_admins("[H.real_name]([key_name(user)]) successfully skeletonkey'd [src.name] & [locked ? "unlocked" : "locked"] it. [ADMIN_JMP(src)]")
 		log_admin("[H.real_name]([key_name(user)]) successfully used a skeleton key on [src.name].")
 	do_sparks(3, FALSE, src)
 	playsound(user, 'sound/items/skeleton_key.ogg', 100)
+	add_forensic_action(user, "used a skeleton key")
 	lock_toggle(user) //All That It Does.
 	user.changeNext_move(CLICK_CD_INTENTCAP)
 	return
@@ -752,6 +825,8 @@
 /obj/structure/mineral_door/proc/lock_toggle(mob/user)
 	if(isSwitchingStates || door_opened)
 		return
+	// Routine, so a keyholder coming and going cannot push lockpicks and breaks out. Picks log their own evidence entry
+	add_forensic_action(user, locked ? "unlocked" : "locked", routine = TRUE)
 	if(locked)
 		user?.visible_message(span_warning("[user] unlocks [src]."), \
 			span_notice("I unlock [src]."))
@@ -778,8 +853,9 @@
 	if(!brokenstate)
 		icon_state = "[base_state]br"
 		density = FALSE
-		opacity = FALSE
+		set_opacity(FALSE)
 		brokenstate = TRUE
+		on_forced_break(damage_flag)
 	..()
 
 /obj/structure/mineral_door/OnCrafted(dirin, user)
@@ -1119,12 +1195,10 @@
 	set_opacity(window_closed)
 	playsound(src, 'sound/foley/doors/windowup.ogg', 100, FALSE)
 
+/// Keeps the door transparent while its viewport is open, reporting only the final opacity to the
+/// parent
 /obj/structure/mineral_door/wood/donjon/set_opacity(setter)
-	..()
-	if(!window_closed) //Keeps it non-opaque when the door shuts.
-		opacity = FALSE
-	else
-		opacity = setter
+	return ..(window_closed && setter)
 
 /obj/structure/mineral_door/wood/donjon/stone/broken
 	desc = "A broken stone door from an era bygone. A new one must be constructed in its place."
@@ -1292,6 +1366,17 @@
 	keylock = TRUE
 	grant_resident_key = TRUE
 	resident_key_type = /obj/item/roguekey/townie// should be every wretch class - ideally we can get resident_role to accept lists but until then this'll do
-	resident_advclass = list(/datum/advclass/witch, /datum/advclass/wretch/licker, /datum/advclass/wretch/deserter, /datum/advclass/wretch/deserter/maa, /datum/advclass/wretch/berserker, /datum/advclass/wretch/hedgemage, /datum/advclass/wretch/necromancer, /datum/advclass/wretch/heretic, /datum/advclass/wretch/heretic/spy, /datum/advclass/wretch/outlaw, /datum/advclass/wretch/poacher, /datum/advclass/wretch/plaguebearer, /datum/advclass/wretch/pyromaniac, /datum/advclass/wretch/vigilante, /datum/advclass/wretch/blackoakwyrm, /datum/advclass/wretch/antipope, /datum/advclass/wretch/ancientchampion)
+	resident_advclass = list(/datum/advclass/witch, /datum/advclass/wretch/wildwitch, /datum/advclass/wretch/wretchedtoiler, /datum/advclass/wretch/licker, /datum/advclass/wretch/deserter, /datum/advclass/wretch/buccaneer, /datum/advclass/wretch/deserter/maa, /datum/advclass/wretch/berserker, /datum/advclass/wretch/hedgemage, /datum/advclass/wretch/necromancer, /datum/advclass/wretch/heretic, /datum/advclass/wretch/heretic/spy, /datum/advclass/wretch/outlaw, /datum/advclass/wretch/poacher, /datum/advclass/wretch/plaguebearer, /datum/advclass/wretch/pyromaniac, /datum/advclass/wretch/vigilante, /datum/advclass/wretch/blackoakwyrm, /datum/advclass/wretch/antipope, /datum/advclass/wretch/ancientchampion)
 	lockid = null //Will be randomized
 
+/obj/structure/mineral_door/examine(mob/user)
+	. = ..()
+	if(repairable)
+		var/obj/cast_repair_cost_first = repair_cost_first
+		var/obj/cast_repair_cost_second = repair_cost_second
+		if((repair_state == 0) && (obj_integrity < max_integrity))
+			. += span_notice("A [initial(cast_repair_cost_first.name)] can be used to repair it.")
+			if(brokenstate)
+				. += span_notice("An additional [initial(cast_repair_cost_second.name)] is needed to finish repairs.")
+		if(repair_state == 1)
+			. += span_notice("An additional [initial(cast_repair_cost_second.name)] is needed to finish repairs.")

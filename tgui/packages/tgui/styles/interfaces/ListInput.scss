@@ -14,6 +14,20 @@
   font-size: 1rem;
 }
 
+.ListInput__Section .Button.Button--color--transparent.Button--selected {
+  background-color: var(
+    --list-input-selected-background,
+    var(--button-background-selected, #526579)
+  );
+  color: #fff;
+
+  .ListInput__OptionName,
+  .ListInput__OptionDescription,
+  &.ListInput__PlainExpandedRow > .Button__content {
+    color: inherit;
+  }
+}
+
 .ListInput__Loader {
   position: relative;
   width: 100%;

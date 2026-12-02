@@ -74,6 +74,8 @@
 	var/intercept_parent_attack = TRUE
 	var/intercept_parent_mousedrop = TRUE
 
+	/// An explicit bulk removal will refresh views once after the batch.
+	var/defer_exit_refresh = FALSE
 	var/does_not_spill = FALSE						// Suppresses liquid spilling behavior for reagent containers held within
 
 /datum/component/storage/Initialize(datum/component/storage/concrete/master)
@@ -487,8 +489,10 @@
 	return master._removal_reset(thing)
 
 /datum/component/storage/proc/_remove_and_refresh(datum/source, atom/movable/thing)
+	grid_remove_item(thing)
 	_removal_reset(thing)
-	refresh_mob_views()
+	if(!defer_exit_refresh)
+		refresh_mob_views()
 
 //Call this proc to handle the removal of an item from the storage item. The item will be moved to the new_location target, if that is null it's being deleted
 /datum/component/storage/proc/remove_from_storage(atom/movable/AM, atom/new_location)
@@ -659,7 +663,7 @@
 		if(iscarbon(M))
 			var/mob/living/L = M
 			if(!L.incapacitated() && I == L.get_active_held_item())
-				if(!SEND_SIGNAL(I, COMSIG_CONTAINS_STORAGE) && can_be_inserted(I, FALSE))	//If it has storage it should be trying to dump, not insert.
+				if(!SEND_SIGNAL(I, COMSIG_CONTAINS_STORAGE) && can_be_inserted(I, FALSE, M))	//If it has storage it should be trying to dump, not insert.
 					handle_item_insertion(I, FALSE, L)
 
 /obj/item/proc/StorageBlock(obj/item/I, mob/user)

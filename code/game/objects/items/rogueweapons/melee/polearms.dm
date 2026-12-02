@@ -457,6 +457,10 @@
 				to_chat(user, span_danger("The target must have a Nervelock account!")) //no stunlocking antags sorry buddy
 				return
 
+			if(HAS_TRAIT(H, TRAIT_LUX_FREAK) || HAS_TRAIT(H, TRAIT_INQUISITION) || HAS_TRAIT(H, TRAIT_HERESIARCH))
+				to_chat(user, span_warning("[H] is protected from divine punishment."))
+				return
+
 			if(istype(user.used_intent, /datum/intent/priest_smite))
 				HU.visible_message(span_warning("[HU] smites [H] with the [src]!"))
 				user.Beam(target,icon_state="lightning[rand(1,12)]",time=5)
@@ -731,7 +735,7 @@
 	force = 30
 	force_wielded = 35
 	wdefense = 9
-	throwforce = 35 
+	throwforce = 35
 	special = /datum/special_intent/polearm_backstep
 
 /obj/item/rogueweapon/spear/billhook/zizo/Initialize(mapload)
@@ -984,6 +988,11 @@
 			if("onbelt")
 				return list("shrink" = 0.3,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
 
+/obj/item/rogueweapon/halberd/pestran
+	name = "\"Lance of Boils\""
+	desc = "For when a scalpel is too short, and you still need to perform Pestra's holy work."
+	icon_state = "pestranhalberd"
+
 /obj/item/rogueweapon/spear/holysee
 	name = "see spear"
 	desc = "A blessed spear, wielded by the Holy See's templars to keep the forces of evil at bay. The design is remarkably well-balanced, allowing it for effective off-handed use with a shield. The prongs seem to catch even the tiniest glimmer of daelight, magnifying it into a blinding glare. </br>'I fear no evil, my Gods, for thou art with me!'"
@@ -1064,11 +1073,6 @@
 		/datum/special_intent/axe_swing,
 		/datum/special_intent/greatsword_swing,
 		)
-
-/obj/item/rogueweapon/halberd/blacksteel/examine(mob/user)
-	. = ..()
-	if(!used)
-		. += span_notice("The Special Manoeuvre of this weapon can be changed. Right-click it with a free hand to select one. This can only be done once.")
 
 /obj/item/rogueweapon/halberd/blacksteel/attack_right(mob/user)
 	. = ..()
@@ -1181,6 +1185,8 @@
 				return list("shrink" = 0.5,"sx" = -1,"sy" = 2,"nx" = 0,"ny" = 2,"wx" = 2,"wy" = 1,"ex" = 0,"ey" = 1,"nturn" = 0,"sturn" = 0,"wturn" = 70,"eturn" = 15,"nflip" = 1,"sflip" = 1,"wflip" = 1,"eflip" = 1,"northabove" = 1,"southabove" = 0,"eastabove" = 0,"westabove" = 0)
 
 /obj/item/rogueweapon/eaglebeak
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 	force = 15
 	force_wielded = 30
 	possible_item_intents = list(/datum/intent/spear/thrust/eaglebeak/oneh)
@@ -1205,6 +1211,7 @@
 	walking_stick = TRUE
 	wdefense = 5
 	wbalance = WBALANCE_HEAVY
+	special = /datum/special_intent/polearm_backstep
 
 /obj/item/rogueweapon/eaglebeak/getonmobprop(tag)
 	. = ..()
@@ -1219,6 +1226,7 @@
 
 /obj/item/rogueweapon/eaglebeak/blacksteel
 	name = "blacksteel lucerne"
+	special = null // Set by the manoeuvre picker.
 	desc = "A magnificent lucerne of blacksteel. Purpose-made for killing plate-armored opponents, it features a maillebreaker's point and a \
 	flared macehead; excellent for piercing and shattering alloys, respectively. Wrap a length of cloth around the shaft to bear your heraldry."
 	possible_item_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak, /datum/intent/spear/thrust/eaglebeak/oneh)
@@ -1236,11 +1244,6 @@
 		/datum/special_intent/flail_sweep,
 		/datum/special_intent/ground_smash
 		)
-
-/obj/item/rogueweapon/eaglebeak/blacksteel/examine(mob/user)
-	. = ..()
-	if(!used)
-		. += span_notice("The Special Manoeuvre of this weapon can be changed. Right-click it with a free hand to select one. This can only be done once.")
 
 /obj/item/rogueweapon/eaglebeak/blacksteel/attack_right(mob/user)
 	. = ..()
@@ -1543,6 +1546,15 @@
 	max_blade_int = 240
 	wdefense = 7//You are truly unique, m'lord.
 
+/obj/item/rogueweapon/greatsword/grenz/flamberge/malum
+	name = "forgefiend flamberge"
+	desc = "This sword's creation took a riddle in its own making. A great sacrifice was made for a blade of perfect quality."
+	icon = 'icons/roguetown/weapons/swords64.dmi'
+	icon_state = "malumflamberge"
+	max_integrity = 240
+	max_blade_int = 240
+	wdefense = 7 //Same stats as Ravox
+
 /obj/item/rogueweapon/greatsword/grenz/flamberge/blacksteel
 	name = "blacksteel flamberge"
 	desc = "An uncommon kind of sword with a characteristically undulating style of blade, made with an equally rare metal. \
@@ -1797,6 +1809,20 @@
 	icon_state = "quarterstaff_steel"
 	max_integrity = 200
 
+/obj/item/rogueweapon/woodstaff/quarterstaff/steel/astrata
+	name = "solar scepter"
+	desc = "A quarterstaff bearing the symbol of Astrata, Her rule given form in a scepter atop a reinforced shaft."
+	icon = 'icons/roguetown/weapons/polearms64.dmi'
+	icon_state = "quarterstaff_astrata"
+	max_integrity = 230
+
+/obj/item/rogueweapon/woodstaff/quarterstaff/steel/noc
+	name = "lunar crescent"
+	desc = "A quarterstaff bearing the symbol of Noc, His moonlight taken form atop a reinforced shaft."
+	icon = 'icons/roguetown/weapons/polearms64.dmi'
+	icon_state = "quarterstaff_noc"
+	max_integrity = 230
+
 /obj/item/rogueweapon/woodstaff/quarterstaff/blacksteel
 	name = "blacksteel quarterstaff"
 	desc = "A quarterstaff reinforced with blacksteel tips. One might imagine that the elegance of such a design hardly befits the people \
@@ -1890,6 +1916,12 @@
 	wdefense = 6 // A little bit extra
 	max_blade_int = 200
 	smeltresult = /obj/item/ingot/steel
+
+/obj/item/rogueweapon/spear/boar/noc
+	name = "moonlight spear"
+	desc = "A spear with a wide head and a pair of wings below the head. The wings are designed to prevent a boar from charging past the spearhead. \
+	It is also useful for parrying and stopping a charging opponent. This one in particular is made of blued steel."
+	icon_state = "nocspear"
 
 /obj/item/rogueweapon/spear/blacksteel
 	name = "blacksteel spear"
@@ -2273,3 +2305,62 @@
 	gripped_intents = list(/datum/intent/rend/reach, /datum/intent/spear/cut/naginata, PARTIZAN_PEEL, SPEAR_BASH) // Better peeling than a Naginata
 	max_blade_int = 200 // Elven design makes it sharper than Kazengunese stuff
 	sellprice = 60
+
+/obj/item/rogueweapon/halberd/blacksteel/examine(mob/user)
+	. = ..()
+	if(!used)
+		. += span_notice("The Special Manoeuvre of this weapon can be changed. Right-click it with a free hand to select one. This can only be done once.")
+
+/obj/item/rogueweapon/eaglebeak/blacksteel/examine(mob/user)
+	. = ..()
+	if(!used)
+		. += span_notice("The Special Manoeuvre of this weapon can be changed. Right-click it with a free hand to select one. This can only be done once.")
+
+//Corbin - Inquis related hammers. Just Eaglebeak sidegrades.
+/obj/item/rogueweapon/eaglebeak/corbin
+	force_wielded = 32//+2 over base.
+	name = "corbeau polehammer"
+	desc = "The 'Corbeau', a heavy maul-like polehammer. Designed to crush the rot and return heretical dissidents to oblivion. \
+	With a haft of silvered pine and a core of purified bone? It's typically seen in the hands of an Otavii Adjudicator, or their master's."
+	icon_state = "corb"
+	is_silver = TRUE
+	smeltresult = /obj/item/ingot/silverblessed
+	wdefense = 6//+1 over base. Goes to 8 with blessing, as opposed to 7.
+	special = /datum/special_intent/ground_smash
+	possible_item_intents = list(/datum/intent/spear/bash)//You have no funky pike head. You get bashing instead.
+	gripped_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak,
+	/datum/intent/mace/warhammer/pick/ranged)
+
+/obj/item/rogueweapon/eaglebeak/corbin/ComponentInitialize()
+	AddComponent(\
+		/datum/component/silverbless,\
+		pre_blessed = BLESSING_NONE,\
+		silver_type = SILVER_PSYDONIAN,\
+		added_force = 0,\
+		added_blade_int = 50,\
+		added_int = 50,\
+		added_def = 2,\
+	)
+
+/obj/item/rogueweapon/eaglebeak/corbin/relic
+	name = "Eschaton"
+	desc = "At the Throne's peak, there stood a contingent of Saint Malum's finest. \
+	Clad in blued plate, devoid of markings and knowing of their fate in advance. \
+	No finer men have since walked this land, for they had perished at its zenith. <br>\
+	<small><span class='bloody'>Rejoice, so says the Father. \
+	For with our fall, Judgement shall follow.</span></small>"
+	icon_state = "corbin"
+	possible_item_intents = list(/datum/intent/spear/thrust/eaglebeak/oneh)//You, however, get the pike proper.
+	gripped_intents = list(/datum/intent/spear/bash/eaglebeak, /datum/intent/mace/smash/eaglebeak,
+	/datum/intent/spear/thrust/eaglebeak, /datum/intent/mace/warhammer/pick/ranged)//Thrust is for THIS one. Not the other.
+
+/obj/item/rogueweapon/eaglebeak/corbin/relic/ComponentInitialize()
+	AddComponent(\
+		/datum/component/silverbless,\
+		pre_blessed = BLESSING_PSYDONIAN,\
+		silver_type = SILVER_PSYDONIAN,\
+		added_force = 0,\
+		added_blade_int = 100,\
+		added_int = 100,\
+		added_def = 2,\
+	)

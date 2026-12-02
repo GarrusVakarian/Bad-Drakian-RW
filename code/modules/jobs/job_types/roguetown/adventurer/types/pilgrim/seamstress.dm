@@ -2,11 +2,11 @@
 	name = "Seamster"
 	tutorial = "You know your trade by the passage of a needle through cloth and leather alike. Mend and sew garments for the townsfolk - Coats, pants, hats, hoods, and so much more. So what if you overcharge? You're the reason everyone looks good in the first place."
 	allowed_sexes = list(MALE, FEMALE)
-	allowed_races = RACES_ALL_KINDS
+	allowed_races = list(RACES_DESPISED, RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE, /datum/species/seelie)
 	outfit = /datum/outfit/job/roguetown/adventurer/seamstress
 	subclass_social_rank = SOCIAL_RANK_YEOMAN
 	maximum_possible_slots = 20 // Should never fill, for the purpose of players to know what types towners are in round at the menu
-	traits_applied = list(TRAIT_SEWING_EXPERT,TRAIT_DYES)
+	traits_applied = list(TRAIT_SEWING_EXPERT)
 	category_tags = list(CTAG_PILGRIM, CTAG_TOWNER)
 	subclass_stats = list(
 		STATKEY_SPD = 2,

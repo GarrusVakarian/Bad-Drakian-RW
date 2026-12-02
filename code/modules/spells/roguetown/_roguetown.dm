@@ -64,11 +64,25 @@
 	var/percentage_progress = client?.chargedprog
 	var/charge_progress = client?.progress // This is in seconds, same unit as chargetime
 	var/goal = get_chargetime() //if we have no chargetime then we can freely cast (and no early release flag was not set)
-	if(no_early_release) //This is to stop half-channeled spells from casting as the repeated-casts somehow bypass into this function.
+	var/minimum = get_minimum_cast_time()
+	// A fizzle consumes the click so the middle-mouse handler cannot retry it.
+	if((goal || minimum) && (!client || client.charging_spell != src))
+		to_chat(caller, span_warning("[name] was not finished charging! It fizzles."))
+		revert_cast(caller)
+		return TRUE
+	if(minimum)
+		// Preserve early-release spells above the floor, but never permit an instant cast.
+		// Mouse progress is capped at the goal captured when this charge started.
+		var/required_charge = no_early_release ? max(client?.goal, minimum) : minimum
+		if(!client || charge_progress < required_charge)
+			to_chat(caller, span_warning("[name] was not finished charging! It fizzles."))
+			revert_cast(caller)
+			return TRUE
+	else if(no_early_release) //This is to stop half-channeled spells from casting as the repeated-casts somehow bypass into this function.
 		if(percentage_progress < 100 && charge_progress < goal)//Conditions for failure: a) not 100% progress, b) charge progress less than goal
 			to_chat(usr, span_warning("[name] was not finished charging! It fizzles."))
 			revert_cast(caller)
-			return FALSE
+			return TRUE
 	if(perform(list(target), TRUE, user = ranged_ability_user))
 		return TRUE
 
@@ -83,19 +97,34 @@
 /obj/effect/proc_holder/spell/invoked/projectile/proc/ready_projectile(obj/projectile/P, atom/target, mob/user, iteration)
 	return
 
-/obj/effect/proc_holder/spell/invoked/projectile/cast(list/targets, mob/living/user)
-	. = ..()
-	var/target = targets[1]
-	var/turf/T = user.loc
-	var/turf/U = get_step(user, user.dir) // Get the tile infront of the move, based on their direction
-	if(!isturf(U) || !isturf(T))
+/obj/effect/proc_holder/spell/invoked/projectile/perform(list/targets, recharge = TRUE, mob/user = usr)
+	if(QDELETED(user))
 		return FALSE
-	fire_projectile(user, target)
+	var/atom/target = length(targets) ? targets[1] : null
+	if(QDELETED(target) || !get_turf(target))
+		revert_cast(user)
+		return FALSE
+	return ..()
+
+/obj/effect/proc_holder/spell/invoked/projectile/cast(list/targets, mob/living/user)
+	var/atom/target = length(targets) ? targets[1] : null
+	if(QDELETED(user))
+		return FALSE
+	var/turf/T = user.loc
+	var/turf/U = get_step(user, user.dir)
+	if(QDELETED(target) || !get_turf(target) || !isturf(U) || !isturf(T))
+		revert_cast(user)
+		return FALSE
+	. = ..()
+	if(!fire_projectile(user, target))
+		revert_cast(user)
+		return FALSE
 	update_icon()
 	start_recharge()
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/projectile/proc/fire_projectile(mob/living/user, atom/target)
+	var/launched = FALSE
 	current_amount--
 	for(var/i in 1 to projectiles_per_fire)
 		var/obj/projectile/P = new projectile_type(user.loc)
@@ -104,18 +133,23 @@
 			B.sender = user
 		P.def_zone = user.zone_selected
 		// Accuracy modification code, same as bow rebalance PR
-		P.accuracy += (user.STAINT - 9) * 4
-		P.bonus_accuracy += (user.STAINT - 8) * 3
+		P.accuracy += (user.STAPER - 9) * 4
+		P.bonus_accuracy += (user.STAPER - 8) * 3
 		if(user.mind)
 			P.bonus_accuracy += (user.get_skill_level(associated_skill) * 5) // +5% per level
 		P.firer = user
 		P.preparePixelProjectile(target, user)
+		if(QDELETED(P))
+			continue
 		for(var/V in projectile_var_overrides)
 			if(P.vars[V])
 				P.vv_edit_var(V, projectile_var_overrides[V])
 		ready_projectile(P, target, user, i)
-		P.fire()
-	return TRUE
+		if(!QDELETED(P) && P.fire())
+			launched = TRUE
+	if(!launched)
+		current_amount++
+	return launched
 
 /obj/effect/proc_holder/spell/invoked/projectile/get_spell_statistics(mob/living/user)
 	var/list/stats = ..(user)

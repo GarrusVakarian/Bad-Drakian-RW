@@ -65,6 +65,8 @@
 
 /// The normal route for first use of this list. Returns TRUE if there is more than one advclass (need user input), FALSE - if just one (no need for select menu)
 /datum/class_select_handler/proc/initial_setup()
+	if(linked_client && class_cat_alloc_attempts?[CTAG_WRETCH])
+		to_chat(linked_client, span_danger(ANTAGONIST_CONFLICT_GUIDANCE))
 	if(register_id)
 		SSrole_class_handler.add_class_register_listener(register_id, linked_client.mob)
 	if(!assemble_the_CLASSES())
@@ -213,10 +215,6 @@
 		<head>
 			<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
 			<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-			<style>
-				@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
-				@import url('https://fonts.googleapis.com/css2?family=Jacquarda+Bastarda+9&display=swap');
-			</style>
 			<link rel='stylesheet' type='text/css' href='slop_menustyle2.css'>
 		</head>
 	"}
@@ -316,11 +314,6 @@
 		<head>
 			<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
 			<meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
-			<style>
-				@import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
-				@import url('https://fonts.googleapis.com/css2?family=Jacquarda+Bastarda+9&display=swap');
-				@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&display=swap');
-			</style>
 			<link rel='stylesheet' type='text/css' href='slop_menustyle2.css'>
 		</head>
 		<body>

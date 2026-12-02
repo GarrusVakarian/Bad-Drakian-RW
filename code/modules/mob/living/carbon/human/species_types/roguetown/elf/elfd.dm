@@ -4,6 +4,7 @@
 /datum/species/elf/dark
 	name = "Dark Elf"
 	id = "elfd"
+	race_groups = list("Elf")
 	desc = "<b>Dark Elf</b><br>\
 	\"Elf\" is a catch-all term used for tall, pointy-eared humanoids who can trace their \
 	heritage to the ancient and mysterious Snow Elves. This species of elf, less frequently \
@@ -20,7 +21,8 @@
 	individual, such as a kinder heart fleeing from a brutal society that scorns them for their \
 	less cruel nature. However, not every dark elf seen on the surface can be safely assumed as \
 	kind, for some leave the Underdark simply to find their own greater heights of power.<br>\
-	(+1 Intellect, +1 Perception, Webwalker and Dark Vision Traits)"
+	(+1 Intellect, +1 Perception)<br>\
+	<a href='byond://winset?command=Racial-Features%20dark_elf'>Racial Features: Dark Elves</a><br>"
 
 /*
 	Former RT Desc: These guys were undead which doesn't really fit considering now you have a ton of them walking around.
@@ -42,6 +44,7 @@
 	species_traits = list(EYECOLOR,HAIR,FACEHAIR,LIPS,OLDGREY)
 	allowed_taur_types = list(
 		/obj/item/bodypart/taur/spider,
+		/obj/item/bodypart/taur/spider/weaver,
 	)
 	default_features = MANDATORY_FEATURE_LIST
 	use_skintones = 1

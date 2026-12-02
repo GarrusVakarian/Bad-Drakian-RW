@@ -52,7 +52,7 @@
 				if(!istype(wound, /datum/wound/slash/incision))
 					wound.heal_wound(0.4)
 
-	if(!stat && HAS_TRAIT(src, TRAIT_DEADITE))
+	if(!stat && HAS_TRAIT(src, TRAIT_DEADITE) && has_deadite_regeneration_work())
 		if(!has_status_effect(/datum/status_effect/fire_handler/fire_stacks) && \
 			!has_status_effect(/datum/status_effect/fire_handler/fire_stacks/divine) && \
 			!has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) && \
@@ -61,7 +61,7 @@
 			for(var/datum/wound/wound as anything in get_wounds())
 				wound.heal_wound(0.5)
 
-	if(blood_volume <= BLOOD_VOLUME_SURVIVE && stat)
+	if(blood_volume <= BLOOD_VOLUME_SURVIVE && stat && !HAS_TRAIT(src, TRAIT_NO_BLOOD_REGEN))
 		handle_passive_blood()
 
 	if(QDELETED(src)) // diseases can qdel the mob via transformations
@@ -88,6 +88,10 @@
 			handle_random_events(15) // pain stun, vomitting, etc
 			update_sneak_invis()
 			handle_traits(3) // eye, ear, brain damages
+		else if(ishuman(src))
+			var/mob/living/carbon/human/human = src
+			if(human.mode != NPC_AI_OFF && human.mode != NPC_AI_SLEEP)
+				human.handle_pain(track_stress = FALSE)
 	else
 		handle_status_effects() //all special effects, stun, knockdown, jitteryness, hallucination, sleeping, etc
 		handle_environment()
@@ -121,7 +125,7 @@
 
 	passive_regen_rate = CLAMP(passive_regen_rate, MIN_PASSIVE_BLOOD_HEAL, MAX_PASSIVE_BLOOD_HEAL)
 
-	blood_volume += passive_regen_rate
+	adjust_blood_volume(passive_regen_rate)
 
 	#undef MAX_PASSIVE_BLOOD_HEAL
 	#undef MIN_PASSIVE_BLOOD_HEAL
@@ -144,6 +148,10 @@
 				extinguish_mob()
 			return
 	. =..()
+
+/// Non-carbon healing overrides retain their existing behavior.
+/mob/living/proc/has_deadite_regeneration_work()
+	return TRUE
 
 /mob/living/proc/DeadLife()
 	set invisibility = 0

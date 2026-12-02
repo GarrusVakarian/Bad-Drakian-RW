@@ -372,6 +372,11 @@
 	if(!A)
 		return
 	if(W)
+		if(ishuman(src))
+			var/mob/living/carbon/human/user = src
+			if(user.try_cut_mouth_gag(A, W))
+				break_invisibility()
+				return
 		W.melee_attack_chain(src, A, params)
 		if(isliving(src))
 			var/mob/living/L = src
@@ -707,6 +712,13 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 
 /mob/proc/AltRightClickOn(atom/A, params)
 	SEND_SIGNAL(src, COMSIG_CLICK_ALT, A)
+	if(isclothing(A))
+		var/obj/item/clothing/stored = A
+		var/obj/item/clothing/head/hat = stored.get_storing_hat()
+		if(hat)
+			if(hat.loc == src)
+				hat.toggle_stored_visibility(stored, src)
+			return
 	A.AltRightClick(src)
 
 /atom/proc/AltRightClick(mob/user)
@@ -766,6 +778,8 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 			setDir(WEST)
 
 /mob/living/face_atom(atom/A)
+	if(active_partner_dance)
+		return
 	var/olddir = dir
 	..()
 	if(dir != olddir)
@@ -880,7 +894,9 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 		else
 			rmb_on(A, params)
 	else if(used_intent?.rmb_ranged)
-		used_intent.rmb_ranged(A, src) //get the message from the intent
+		// Ranged gestures must not name mobs the sender cannot see.
+		if(!ismob(A) || (A.invisibility <= see_invisible && A.alpha))
+			used_intent.rmb_ranged(A, src)
 	changeNext_move(CLICK_CD_RAPID)
 	if(isturf(A.loc))
 		face_atom(A)
@@ -967,9 +983,17 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 /mob/proc/try_special_attack(atom/A, list/modifiers)
 	return FALSE
 
+/mob/proc/can_perform_combat_action(atom/target)
+	return !(SEND_SIGNAL(src, COMSIG_MOB_CHECK_COMBAT_ACTION, target) & COMPONENT_BLOCK_COMBAT_ACTION)
+
+/mob/proc/try_flight_move(direction)
+	return SEND_SIGNAL(src, COMSIG_MOB_FLIGHT_MOVE, direction) & COMPONENT_HANDLED_FLIGHT_MOVE
+
 /mob/living/try_special_attack(atom/A, list/modifiers)
 	if(!rmb_intent || !cmode || A.loc == src || istype(A, /obj/item/clothing) || istype(A, /obj/item/quiver) || istype(A, /obj/item/storage) || istype(A, /obj/item/rogueweapon/scabbard))
 		return FALSE
+	if(!can_perform_combat_action(A))
+		return TRUE
 
 	if(next_move > world.time && !rmb_intent?.bypasses_click_cd)
 		return FALSE

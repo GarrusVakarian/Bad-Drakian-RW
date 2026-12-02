@@ -139,26 +139,34 @@
 	if(istype(I, /obj/item/leash))
 		return I.attack(src, user)
 	if(!user.cmode)
-		var/try_to_fail = istype(user.rmb_intent, /datum/rmb_intent/strong)
+		var/selected_zone = user.zone_selected
 		var/list/possible_steps = list()
 		for(var/datum/surgery_step/surgery_step as anything in GLOB.surgery_steps)
 			if(!surgery_step.name)
 				continue
-			if(surgery_step.can_do_step(user, src, user.zone_selected, I, user.used_intent))
+			if(surgery_step.can_do_step(user, src, selected_zone, I, user.used_intent))
 				possible_steps[surgery_step.name] = surgery_step
 		var/possible_len = length(possible_steps)
 		if(possible_len)
-			var/datum/surgery_step/done_step
+			var/datum/surgery_step/done_step = possible_steps[possible_steps[1]]
 			if(possible_len > 1)
+				var/tool_hand = user.get_held_index_of_item(I)
+				var/active_hand = user.active_hand_index
 				var/input = input(user, "Which surgery step do you want to perform?", "PESTRA", ) as null|anything in possible_steps
-				if(input)
-					done_step = possible_steps[input]
-			else
-				done_step = possible_steps[possible_steps[1]]
-			if(done_step?.try_op(user, src, user.zone_selected, I, user.used_intent, try_to_fail))
+				done_step = possible_steps[input]
+				if(!done_step || QDELETED(user) || QDELETED(src) || QDELETED(I) || user.cmode || user.zone_selected != selected_zone)
+					return TRUE
+				if(!tool_hand || user.get_held_index_of_item(I) != tool_hand || user.active_hand_index != active_hand)
+					return TRUE
+			var/try_to_fail = istype(user.rmb_intent, /datum/rmb_intent/strong)
+			if(done_step.try_op(user, src, selected_zone, I, user.used_intent, try_to_fail) || possible_len > 1)
 				return TRUE
 		if(I.item_flags & SURGICAL_TOOL)
-			return TRUE
+			if(possible_len)
+				return TRUE
+			// Incision tools can attack outside Weak unless the user can only wield them for surgery.
+			if(istype(user.rmb_intent, /datum/rmb_intent/weak) || HAS_TRAIT(user, TRAIT_WEAPONLESS) || (I.tool_behaviour != TOOL_SCALPEL && I.tool_behaviour != TOOL_SHARP && !I.get_sharpness()))
+				return TRUE
 	/*
 	for(var/datum/surgery/S in surgeries)
 		if(!(mobility_flags & MOBILITY_STAND) || !S.lying_required)
@@ -282,12 +290,6 @@
 		if(src in thrown_thing.buckled_mobs) //Buckling to a chair and then grab-throwing the chair
 			to_chat(src, span_notice("I am not tricky enough to throw [thrown_thing] while I am buckled to it."))
 			return
-		// Admin alert for coin throws
-		if(istype(thrown_thing, /obj/item/roguecoin))
-			var/obj/item/roguecoin/coin = thrown_thing
-			var/coin_text = coin.quantity > 1 ? "[coin.quantity] [coin.name]" : coin.name
-			message_admins("[ADMIN_LOOKUPFLW(src)] has thrown [coin_text] at [target] ([AREACOORD(target)])")
-			log_admin("[key_name(src)] has thrown [coin_text] at [target] ([AREACOORD(target)])")
 
 		if(!thrown_speed)
 			thrown_speed = thrown_thing.throw_speed
@@ -511,7 +513,6 @@
 	I.item_flags &= ~BEING_REMOVED
 
 //drops both cuffs to the floor. This is from SS13, not Roguetown.
-//predates nets, so it needs netted status cleanup before anything calls it again
 /mob/living/carbon/proc/uncuff()
 	if (handcuffed)
 		var/obj/item/W = handcuffed
@@ -553,10 +554,6 @@
 	if(cuff_break)
 		playsound(src, 'sound/misc/chain_snap.ogg', 100, FALSE, 10)
 	to_chat(src, "<span class='notice'>I [cuff_break ? "break" : "slip"] out of [I]!</span>")
-
-	if(istype(I, /obj/item/net))
-		if(has_status_effect(/datum/status_effect/debuff/netted))
-			remove_status_effect(/datum/status_effect/debuff/netted)
 
 	if(cuff_break)
 		. = !((I == handcuffed) || (I == legcuffed))
@@ -763,7 +760,7 @@
 				if(vomitrelay && blood_volume > 0)
 					var/mob/living/carbon/human/parent = vomitrelay.loc
 					var/amt = 5 * parent.physiology.bleed_mod
-					blood_volume = max(blood_volume - amt, 0)
+					adjust_blood_volume(-amt)
 					GLOB.azure_round_stats[STATS_BLOOD_SPILT] += amt
 					if(isturf(vomit_source.loc))
 						add_drip_floor(vomit_source.loc, amt)
@@ -877,6 +874,8 @@
 	if(lightning_flashing)
 		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_INVISIBLE)
 
+	lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_BASELINE)
+
 	if(client.eye != src)
 		var/atom/A = client.eye
 		if(A)
@@ -896,6 +895,10 @@
 
 	if(HAS_TRAIT(src, TRAIT_DARKVISION))
 		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_DARKVISION)
+		see_in_dark = max(see_in_dark, 12)
+
+	if(HAS_TRAIT(src, TRAIT_BLIND_NITE_VISION))
+		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE)
 		see_in_dark = max(see_in_dark, 12)
 
 	if(HAS_TRAIT(src, TRAIT_LIGHT_SENSITIVITY))
@@ -995,7 +998,7 @@
 	else
 		clear_fullscreen("CMODE")
 
-	if(health <= crit_threshold || ((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE)))
+	if(health <= crit_threshold || ((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS)) || HAS_TRAIT(src, TRAIT_DEATHS_DOOR))
 		var/severity = 0
 		switch(health)
 			if(-20 to -10)
@@ -1149,9 +1152,9 @@
 			death()
 			cure_blind(UNCONSCIOUS_BLIND)
 			return
-		if(((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE)) || IsUnconscious() || IsSleeping() || getOxyLoss() > 75 || (HAS_TRAIT(src, TRAIT_DEATHCOMA)) || (health <= HEALTH_THRESHOLD_FULLCRIT && !HAS_TRAIT(src, TRAIT_NOHARDCRIT)))
+		if(((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS)) || IsUnconscious() || IsSleeping() || getOxyLoss() > 75 || (HAS_TRAIT(src, TRAIT_DEATHCOMA)) || (health <= HEALTH_THRESHOLD_FULLCRIT && !HAS_TRAIT(src, TRAIT_NOHARDCRIT)))
 			if(stat != UNCONSCIOUS) // Transition into hardcrit - announce once
-				var/bled_out = (blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE)
+				var/bled_out = (blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS)
 				var/suffocating = getOxyLoss() > 75
 				var/poisoned = health <= HEALTH_THRESHOLD_FULLCRIT && getToxLoss() >= getFireLoss() && getToxLoss() >= getBruteLoss()
 				var/burned = health <= HEALTH_THRESHOLD_FULLCRIT && getFireLoss() >= getBruteLoss()
@@ -1198,6 +1201,7 @@
 	update_spd()
 	if(stat != old_stat)
 		update_action_buttons_icon()
+		SEND_SIGNAL(src, COMSIG_LIVING_CONSCIOUSNESS_CHANGED, old_stat, stat)
 	update_critical_alert()
 
 /// Repeat the active collapse balloon while its cause still applies.
@@ -1205,7 +1209,7 @@
 	var/cause
 	var/message
 	if(stat == UNCONSCIOUS && !(status_flags & GODMODE))
-		if((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE))
+		if((blood_volume in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
 			cause = "bloodloss"
 			message = "<font color='#bb2b2b'>bled out!</font>"
 		else if(getOxyLoss() > 75)
@@ -1256,15 +1260,15 @@
 	update_mobility()
 
 // sole owner of legcuffed, every path that changes the slot comes through here
-// There are three states that must be maintained consistently with the slot:
-// the movespeed slowdown, the alert, and the overlay!
-// Otherwise, it will keep breaking. If we know it's always true,
-// encapsulate instead of writing it directly every time you need itz`
+// Keep the restraint's slowdown, net debuff, alert, and overlay in sync with the slot.
 /mob/living/carbon/proc/set_legcuffed(obj/item/cuffs, mob/user)
 	if(legcuffed == cuffs)
 		return
 	var/obj/item/old_cuffs = legcuffed
 	legcuffed = cuffs
+	// Inventory removal can move the net before the slot is cleared.
+	if(istype(old_cuffs, /obj/item/net))
+		remove_status_effect(/datum/status_effect/debuff/netted)
 	//must hold: the movespeed slowdown is applied exactly when the slot holds a slowing item
 	remove_movespeed_modifier(MOVESPEED_ID_CUFFED_LEG_SLOWDOWN)
 	if(legcuffed)
@@ -1506,7 +1510,7 @@
 	if(HAS_TRAIT(src, TRAIT_DUMB))
 		return TRUE
 
-/mob/living/carbon/can_speak_vocal()
+/mob/living/carbon/can_speak_vocal(message, ignore_permanent_mute = FALSE)
 	. = ..()
 	if(!.)
 		return

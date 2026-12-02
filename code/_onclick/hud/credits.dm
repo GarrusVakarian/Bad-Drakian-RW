@@ -12,12 +12,18 @@
 	LAZYINITLIST(credits)
 	var/list/_credits = credits
 	verbs += /client/proc/ClearCredits
-	var/list/coomer = GLOB.credits_icons.Copy()
+	var/list/portrait_records = GLOB.credits_icons.Copy()
+	var/list/shown_characters = list()
 	sleep(50)
-	for(var/I in coomer)
+	for(var/mind_id in portrait_records)
 		if(!credits)
 			return
-		_credits += new /atom/movable/screen/credit(null, I, src, coomer[I]["icon"])
+		var/list/portrait_record = portrait_records[mind_id]
+		var/character_id = portrait_record["character_id"] || mind_id
+		if(character_id in shown_characters)
+			continue
+		shown_characters += character_id
+		_credits += new /atom/movable/screen/credit(null, mind_id, src, portrait_record)
 		sleep(CREDIT_SPAWN_SPEED)
 	sleep(CREDIT_ROLL_SPEED - CREDIT_SPAWN_SPEED)
 	verbs -= /client/proc/ClearCredits
@@ -59,21 +65,19 @@
 				animate(IR, pixel_y = 64, alpha = 0, time = 18, flags = ANIMATION_PARALLEL)
 				CR.add_overlay(IR)
 
-/atom/movable/screen/credit/Initialize(mapload, credited, client/P, icon/I)
+/atom/movable/screen/credit/Initialize(mapload, credited, client/P, list/portrait_record)
 	. = ..()
 	testing("spawned credit [credited]")
-	icon = I
+	icon = portrait_record["icon"]
 	parent = P
-	var/voicecolor = "dc0174"
-	var/credited_title = GLOB.credits_icons[credited]["title"]
-	if(GLOB.credits_icons[credited])
-		if(GLOB.credits_icons[credited]["vc"])
-			voicecolor=GLOB.credits_icons[credited]["vc"]
+	var/voicecolor = portrait_record["vc"] || "dc0174"
+	var/credited_name = portrait_record["name"]
+	var/credited_title = portrait_record["title"]
 	icon_state = credited
 	maptext = {"<span style='vertical-align:top; text-align:center;
 				color: #[voicecolor]; font-size: 100%;
 				text-shadow: 1px 1px 2px black, 0 0 1em black, 0 0 0.2em black;
-				font-family: "Pterra";'>[credited] the [credited_title]</span>"}
+				font-family: "Pterra";'>[credited_name] the [credited_title]</span>"}
 	creditee = credited
 	maptext_x = -32
 	maptext_y = 8

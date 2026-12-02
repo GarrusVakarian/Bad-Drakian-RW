@@ -16,6 +16,9 @@ SUBSYSTEM_DEF(gamemode)
 	///world.time of our last devotion check we add 2 minutes to this to determine if we should switch storytellers
 	var/last_devotion_check = 0
 
+	/// Carried wealth recorded when the Chronicle's Magnate was selected.
+	var/magnate_wealth = 0
+
 	/// List of our event tracks for fast access during for loops.
 	var/list/event_tracks = EVENT_TRACKS
 	/// Our storyteller. They progresses our trackboards and picks out events
@@ -316,6 +319,7 @@ SUBSYSTEM_DEF(gamemode)
 /datum/controller/subsystem/gamemode/proc/get_candidates(be_special, job_ban, observers, ready_newplayers, living_players, required_time, inherit_required_time = TRUE, midround_antag_pref, no_antags = TRUE, list/restricted_roles, list/required_roles)
 	var/list/candidates = list()
 	var/list/candidate_candidates = list() //lol
+	var/list/banned_roles = list(ROLE_SYNDICATE) + job_ban
 
 	for(var/mob/player as anything in GLOB.player_list)
 		if(QDELETED(player) || player.mind?.picking)
@@ -332,6 +336,10 @@ SUBSYSTEM_DEF(gamemode)
 			candidate_candidates += player
 
 	for(var/mob/candidate as anything in candidate_candidates)
+		if(QDELETED(candidate) || !candidate.key || !candidate.client || (!observers && !candidate.mind))
+			continue
+		if(is_banned_from(candidate.ckey, banned_roles))
+			continue
 		if(QDELETED(candidate) || !candidate.key || !candidate.client || (!observers && !candidate.mind))
 			continue
 		if(!observers)
@@ -352,6 +360,8 @@ SUBSYSTEM_DEF(gamemode)
 
 		if(be_special)
 			if(!(candidate.client.prefs) || !(be_special in candidate.client.prefs.be_special))
+				continue
+			if(!meets_antagonist_min_pq(candidate.ckey, be_special))
 				continue
 
 		//if(midround_antag_pref)
@@ -1325,6 +1335,7 @@ SUBSYSTEM_DEF(gamemode)
 			total_wealth += wealth
 			if(wealth > highest_wealth)
 				highest_wealth = wealth
+				magnate_wealth = wealth
 				set_chronicle_stat(CHRONICLE_STATS_RICHEST_PERSON, human_mob)
 
 			if(!lowest_intelligence)
@@ -1349,6 +1360,10 @@ SUBSYSTEM_DEF(gamemode)
 				set_chronicle_stat(CHRONICLE_STATS_UNLUCKIEST_PERSON, human_mob)
 
 			force_set_round_statistic(STATS_MAMMONS_HELD, total_wealth)
+
+	if(highest_wealth < 0)
+		magnate_wealth = 0
+		GLOB.chronicle_stats -= CHRONICLE_STATS_RICHEST_PERSON
 
 /// Returns total follower influence for the given storyteller
 /datum/controller/subsystem/gamemode/proc/get_follower_influence(datum/storyteller/chosen_storyteller)

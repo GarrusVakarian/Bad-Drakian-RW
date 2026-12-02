@@ -157,10 +157,31 @@
  * * /turf/Initialize
  * * /turf/open/space/Initialize
  */
-/// Mechanics help lines for the extended examine of machines (ported roguemachines override this).
-/// Not yet surfaced anywhere in Ratwood's examine flow; overrides compile and can be wired later.
+/// Optional usage instructions displayed in the collapsed Mechanics section of examine.
 /atom/proc/get_mechanics_examine(mob/user)
 	return list()
+
+/// Build a private examine list; do not mutate lists cached by an examine override.
+/atom/proc/examine_with_mechanics(mob/user)
+	if(QDELETED(src) || !istype(user) || QDELETED(user))
+		return list()
+	var/list/result = examine(user)
+	if(!islist(result) || !length(result))
+		return list()
+	if(QDELETED(src) || QDELETED(user))
+		return result
+	var/list/mechanics = get_mechanics_examine(user)
+	if(!islist(mechanics) || !length(mechanics))
+		return result
+	var/list/lines = list()
+	for(var/line in mechanics)
+		if(istext(line) && length(line))
+			lines += "<span class='smallnotice'> - </span>[line]"
+	if(!length(lines))
+		return result
+	result = result.Copy()
+	result += "<details class='examine-mechanics'><summary><span class='smallnotice'>Mechanics</span></summary>[lines.Join("<br>")]</details>"
+	return result
 
 /atom/proc/Initialize(mapload, ...)
 	SHOULD_NOT_SLEEP(TRUE)
@@ -391,6 +412,8 @@
 	if(icon && (icon_state in icon_states(icon)))
 		var/icon_html = icon2base64html(src)
 		if(icon_html)
+			// Keep live sprites, but let saved chat omit their embedded image data.
+			icon_html = replacetext(icon_html, "<img ", "<img data-examine-icon ")
 			. = "[icon_html] [.]"
 
 ///Generate the full examine string of this atom (including icon for goonchat)
@@ -746,7 +769,7 @@
 /atom/proc/add_atom_colour(coloration, colour_priority)
 	if(!atom_colours || !atom_colours.len)
 		atom_colours = list()
-		atom_colours.len = COLOUR_PRIORITY_AMOUNT //four priority levels currently.
+		atom_colours.len = COLOUR_PRIORITY_AMOUNT
 	if(!coloration)
 		return
 	if(colour_priority > atom_colours.len)
@@ -759,7 +782,7 @@
 /atom/proc/remove_atom_colour(colour_priority, coloration)
 	if(!atom_colours)
 		atom_colours = list()
-		atom_colours.len = COLOUR_PRIORITY_AMOUNT //four priority levels currently.
+		atom_colours.len = COLOUR_PRIORITY_AMOUNT
 	if(colour_priority > atom_colours.len)
 		return
 	if(coloration && atom_colours[colour_priority] != coloration)
@@ -772,7 +795,7 @@
 /atom/proc/update_atom_colour()
 	if(!atom_colours)
 		atom_colours = list()
-		atom_colours.len = COLOUR_PRIORITY_AMOUNT //four priority levels currently.
+		atom_colours.len = COLOUR_PRIORITY_AMOUNT
 	color = null
 	for(var/C in atom_colours)
 		if(islist(C))

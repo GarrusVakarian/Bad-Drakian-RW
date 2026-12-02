@@ -10,36 +10,55 @@
 	user.get_looc()
 	return TRUE
 
+/client/var/looc_input_generation = 0
+
+/client/proc/get_looc_input(title = "looc")
+	var/generation = ++looc_input_generation
+	var/mob/typing_mob = mob
+	var/mutable_appearance/indicator = typing_mob?.display_looc_typing_indicator()
+	var/msg = input(src, "", title) as text|null
+	if(generation == looc_input_generation && !QDELETED(typing_mob) && indicator && typing_mob.typing_indicator_current == indicator)
+		typing_mob.clear_typing_indicator(length(msg) ? "sent" : "closed input")
+	if(QDELETED(typing_mob) || mob != typing_mob)
+		return
+	return msg
+
 /client/proc/get_looc()
-	var/msg = input(src, "", "looc") as text|null
-	do_looc(msg, FALSE)
+	do_looc(get_looc_input(), FALSE)
 
 
-/client/verb/looc(msg as text)
+/client/verb/looc(msg = null as text|null)
 	set name = "LOOC"
 	set desc = "Local OOC, seen only by those in view."
 	set category = "OOC"
 
+	if(isnull(msg))
+		msg = get_looc_input("looc")
 	do_looc(msg, FALSE)
 
-/client/verb/loocwp(msg as text)
+/client/verb/loocwp(msg = null as text|null)
 	set name = "LOOC (Wall Pierce)"
 	set desc = "Local OOC, seen by all in range."
 	set category = "OOC"
 
+	if(isnull(msg))
+		msg = get_looc_input("looc (wall pierce)")
 	do_looc(msg, TRUE)
 
 // Subtle LOOC verb
-/client/verb/subtlelooc(msg as text)
+/client/verb/subtlelooc(msg = null as text|null)
 	set name = "LOOC (Subtle)"
 	set desc = "Local OOC only for a specific target or 1 tile range."
 	set category = "OOC"
+	if(isnull(msg))
+		msg = get_looc_input("looc (subtle)")
 	do_subtlelooc(msg)
 
 /// Takes raw text and sanitizes it on the first line, before anything else in here can read it.
 /// Callers must pass the message unsanitized, encoding it twice turns apostrophes into a
 /// literal &#39; in chat.
 /client/proc/do_subtlelooc(msg as text)
+	mob?.clear_looc_typing_indicator("submitted LOOC")
 
 	// Sanitizes here. IDK why it was just randomly all the way down there.
 	msg = copytext_char(sanitize(msg), 1, MAX_MESSAGE_LEN)
@@ -83,12 +102,12 @@
 
 	// L.client, so NPCs and disconnected bodies stay out of the picker
 	for(var/mob/living/L in hearers)
-		if(L.client && (L.stat == CONSCIOUS || (L.stat == UNCONSCIOUS && L.IsSleeping())) && L != S)
+		if(L.client && L.stat < DEAD && L != S)
 			if(!L.rogue_sneaking && L.name != "Unknown")
 				recipient_choices += L
 
 	var/recipient_choice = input(src, "Pick a target?", "SLOOC") in recipient_choices
-	if(!recipient_choice)
+	if(!recipient_choice || QDELETED(S) || mob != S)
 		return
 
 	mob.log_talk(msg, LOG_LOOC)
@@ -102,7 +121,10 @@
 		recipient_label = "Same Tile"
 		recipient_admin_label = recipient_label
 	else
-		var/mob/target = recipient_choice
+		var/mob/living/target = recipient_choice
+		if(!istype(target) || QDELETED(target) || target.stat == DEAD || !target.client)
+			to_chat(src, span_boldwarning("The subtle LOOC target is no longer available, try again."))
+			return
 		recipient_label = target.name
 		if(target.ckey)
 			recipient_admin_label = "[recipient_label] ([target.ckey])"
@@ -136,7 +158,7 @@
 			to_chat(C, outgoing_msg)
 	else
 		var/mob/target = recipient_choice
-		if(get_dist(get_turf(target), get_turf(S)) > distance)
+		if(target.z != S.z || get_dist(get_turf(target), get_turf(S)) > distance)
 			to_chat(src, span_boldwarning("The subtle LOOC target moved out of view, try again."))
 			return
 		var/client/target_client = target?.client
@@ -159,6 +181,7 @@
 		to_chat(C, msg_rem)
 
 /client/proc/do_looc(msg as text, wp)
+	mob?.clear_looc_typing_indicator("submitted LOOC")
 	if(!msg)
 		return
 
@@ -183,8 +206,11 @@
 		to_chat(src, span_danger("I cannot use LOOC (temp muted)."))
 		return
 
+	var/mob/S = mob
 	if(is_banned_from(ckey, "LOOC"))
 		to_chat(src, span_danger("I cannot use LOOC (perma muted)."))
+		return
+	if(QDELETED(S) || mob != S)
 		return
 
 	// Lobby restriction: disable LOOC for normal players still in the lobby (new_player)
@@ -193,12 +219,11 @@
 			to_chat(src, span_danger("I cannot use LOOC while in the lobby. Join the round or observe first."))
 			return
 
-	else if((mob?.stat == DEAD || isobserver(mob)) && !(holder && istype(mob, /mob/dead/observer/admin)))
-		var/refusal = isobserver(mob) ? "I cannot use LOOC while ghosted." : "I cannot use LOOC while dead, only SLOOC."
-		to_chat(src, span_danger(refusal))
+	else if(istype(mob, /mob/dead/observer/screye))
+		to_chat(src, span_danger("I cannot use LOOC while scrying."))
 		return
-
-	if(!mob)
+	else if(wp && (mob?.stat == DEAD || isobserver(mob)) && !(holder && istype(mob, /mob/dead/observer/admin)))
+		to_chat(src, span_danger("I cannot use Wall Pierce LOOC while dead."))
 		return
 
 	if(!(prefs.chat_toggles & CHAT_OOC))
@@ -213,7 +238,6 @@
 
 	//msg = emoji_parse(msg)
 
-	var/mob/S = mob
 	var/s_name = S.name
 	var/s_ckey = ckey
 	var/pfx = wp ? "LOOC (WP)" : "LOOC"

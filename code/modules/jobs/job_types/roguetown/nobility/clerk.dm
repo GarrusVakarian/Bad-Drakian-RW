@@ -15,7 +15,7 @@
 	outfit = /datum/outfit/job/roguetown/clerk
 	display_order = JDO_CLERK
 	give_bank_account = TRUE
-	min_pq = -10
+	min_pq = 0
 	max_pq = null
 	round_contrib_points = 2
 	advclass_cat_rolls = list(CTAG_CLERK = 2)
@@ -66,7 +66,7 @@
 	shoes = /obj/item/clothing/shoes/roguetown/simpleshoes
 	belt = /obj/item/storage/belt/rogue/leather
 	beltr = /obj/item/storage/belt/rogue/pouch/coins/poor
-	beltl = /obj/item/storage/keyring/steward //serously doubt this is gonna be an issue, but if it is, i'll change it
+	belt_contents = list(/obj/item/storage/keyring/steward = 1) //serously doubt this is gonna be an issue, but if it is, i'll change it
 	backr = /obj/item/storage/backpack/rogue/satchel
 	backpack_contents = list(
 		/obj/item/mini_flagpole/steward = 1,

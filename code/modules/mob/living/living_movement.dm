@@ -1,6 +1,16 @@
+/// A real carried passenger, including the one-tile gap during normal Move.
+/mob/living/proc/get_mountable_mount()
+	if(!ishuman(buckled) || !isturf(loc) || !isturf(buckled.loc))
+		return null
+	if(HAS_TRAIT(buckled, TRAIT_PONYGIRL_RIDEABLE) && (src in buckled.buckled_mobs) && z == buckled.z && get_dist(src, buckled) <= 1)
+		return buckled
+	return null
+
 /mob/living/Moved()
 	. = ..()
-	stop_looking()
+	// A dance swaps the occupied turfs without taking control of either camera.
+	if(!active_partner_dance?.swapping)
+		stop_looking()
 	update_turf_movespeed(loc)
 	update_pixel_shifting(TRUE)
 //	if(m_intent == MOVE_INTENT_RUN)
@@ -20,16 +30,17 @@
 		return ..()
 	if((mover.pass_flags & PASSMOB))
 		return TRUE
+	if(active_partner_dance?.swapping && (mover == active_partner_dance.leader || mover == active_partner_dance.partner))
+		return TRUE
 	if(istype(mover, /obj/projectile))
 		var/obj/projectile/P = mover
 		return !P.can_hit_target(src, P.permutated, src == P.original, TRUE)
+	// Riders and their mount must pass each other even during a jump/throw.
+	if(buckled == mover || (mover in buckled_mobs))
+		return TRUE
 	if(mover?.throwing)
 		return (!density || !(mobility_flags & MOBILITY_STAND) || wallpressed || (mover.throwing.thrower == src && !ismob(mover)))
-	if(buckled == mover)
-		return TRUE
 	if(ismob(mover))
-		if(mover in buckled_mobs)
-			return TRUE
 		if(isliving(mover))
 			var/mob/living/M = mover
 			if(M.wallpressed)
@@ -43,6 +54,9 @@
 /mob/living/toggle_rogmove_intent()
 	. = ..()
 	update_move_intent_slowdown()
+	if(HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE))
+		for(var/mob/living/rider in buckled_mobs)
+			rider.refresh_movement_buttons()
 /*
 /mob/living/update_sneak_invis()
 	if(m_intent = MOVE_INTENT_SNEAK)
@@ -79,7 +93,7 @@
 			mod = min(default_delay, skill_delay)
 
 
-	var/spdchange = (10-STASPD)*0.1
+	var/spdchange = (10 - STASPD) * MOVESPEED_DELAY_PER_SPEED_POINT
 	var/speed_limit = HAS_TRAIT(src, TRAIT_UNCAPPED_SPEED) ? -2 : -0.5
 	spdchange = clamp(spdchange, speed_limit, 1)  //if this is not clamped, maniacs will run at unfathomable speed
 	mod = max(mod+spdchange, 0.1)
@@ -120,7 +134,7 @@
 		if(pulling != src)
 			if(isliving(pulling))
 				var/mob/living/L = pulling
-				if(!slowed_by_drag || (L.mobility_flags & MOBILITY_STAND) || L.buckled || grab_state >= GRAB_AGGRESSIVE)
+				if((!slowed_by_drag || (L.mobility_flags & MOBILITY_STAND) || L.buckled || grab_state >= GRAB_AGGRESSIVE) && !(isseelie(src)))
 					remove_movespeed_modifier(MOVESPEED_ID_BULKY_DRAGGING)
 					return
 				add_movespeed_modifier(MOVESPEED_ID_BULKY_DRAGGING, multiplicative_slowdown = PULL_PRONE_SLOWDOWN)
@@ -136,6 +150,10 @@
 	remove_movespeed_modifier(MOVESPEED_ID_BULKY_DRAGGING)
 
 /mob/living/can_zFall(turf/T, levels)
+	// A passenger shares the mount's fall; do not start a separate fall while
+	// the mount is jumping or holding onto a wall.
+	if(ishuman(buckled) && HAS_TRAIT(buckled, TRAIT_PONYGIRL_RIDEABLE) && loc == buckled.loc && (src in buckled.buckled_mobs))
+		return FALSE
 	if(HAS_TRAIT(src, TRAIT_WOODWALKER) && !HAS_TRAIT(src, TRAIT_DEADITE)) //Zombies just fall through leaves, we're not doing that. Stop.
 		for(var/leaf in T.contents)
 			if(istype(leaf, /obj/structure/flora/newleaf))

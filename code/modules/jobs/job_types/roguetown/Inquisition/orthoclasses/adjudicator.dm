@@ -55,7 +55,8 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots/psydonboots
 	belt = /obj/item/storage/belt/rogue/leather/black
 	id = /obj/item/clothing/neck/roguetown/psicross/silver
-	backpack_contents = list(/obj/item/roguekey/inquisition = 1,
+	belt_contents = list(/obj/item/roguekey/inquisition = 1)
+	backpack_contents = list(
 	/obj/item/paper/inqslip/arrival/adju = 1,
 	/obj/item/storage/belt/rogue/pouch/coins/mid = 1,
 	/obj/item/clothing/ring/signet/silver/inqscomm = 1)
@@ -103,7 +104,7 @@
 
 	var/weapons = list("Psydonic Longsword + Shield", "Psydonic Executioner Sword + Shield", "Psydonic War Axe + Shield", "Psydonic Whip + Shield",
 		"Psydonic Urumi + Shield","Psydonic Flail + Shield", "Psydonic Grand Mace + Shortsword", "Psydonic Spear + Handmace", "Psydonic Poleaxe + Shortsword",
-		"Psydonic Halberd + Shortsword", "Psydonic Greatsword + Handmace")
+		"Psydonic Halberd + Shortsword", "Psydonic Greatsword + Handmace", "Psydonic Polehammer + Shortsword")
 	var/weapon_choice = input(H,"CHOOSE YOUR WEAPON.", "TAKE UP PSYDON'S ARMS.") as anything in weapons
 	switch(weapon_choice)
 		//Typical arms and such.
@@ -114,7 +115,7 @@
 			H.adjust_skillrank_up_to(/datum/skill/combat/swords, 4, TRUE)
 		if("Psydonic Executioner Sword + Shield")
 			H.put_in_hands(new /obj/item/rogueweapon/sword/long/exe/psy(H))
-			H.equip_to_slot_or_del(new /obj/item/rogueweapon/shield/tower/metal, SLOT_BACK_R, TRUE)
+			H.equip_to_slot_or_del(new /obj/item/rogueweapon/shield/tower/metal, SLOT_BACK_L, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/swords, 4, TRUE)
 		if("Psydonic War Axe + Shield")
 			H.put_in_hands(new /obj/item/rogueweapon/stoneaxe/battle/psyaxe(H), TRUE)
@@ -161,3 +162,9 @@
 			H.put_in_hands(new /obj/item/rogueweapon/mace/cudgel/psy(H), TRUE)
 			H.equip_to_slot_or_del(new /obj/item/rogueweapon/scabbard/gwstrap, SLOT_BACK_L, TRUE)
 			H.adjust_skillrank_up_to(/datum/skill/combat/swords, 4, TRUE)
+		if("Psydonic Polehammer + Shortsword")
+			H.put_in_hands(new /obj/item/rogueweapon/eaglebeak/corbin(H), TRUE)
+			H.put_in_hands(new /obj/item/rogueweapon/sword/short/psy(H), TRUE)
+			H.equip_to_slot_or_del(new /obj/item/rogueweapon/scabbard/gwstrap, SLOT_BACK_L, TRUE)
+			H.equip_to_slot_or_del(new /obj/item/rogueweapon/scabbard/sword, SLOT_BELT_L, TRUE)
+			H.adjust_skillrank_up_to(/datum/skill/combat/polearms, 4, TRUE)

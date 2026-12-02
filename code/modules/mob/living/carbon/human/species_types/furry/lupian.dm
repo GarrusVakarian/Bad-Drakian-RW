@@ -8,6 +8,7 @@
 	)
 	name = "Lupian"
 	id = "lupian"
+	race_groups = list("Beastvolk")
 	desc = "<b>Lupian</b><br>\
 	Lupians are the sons and daughters of Noc. They are a volf-like people hailing from the Northern Regions of the world. \
 	They are resilient, cunning and fight ready creachures capable of surviving the north thanks to their rugged pelts, \
@@ -15,7 +16,8 @@
 	warriors to those who earn their loyalty. Thanks to their pack minded nature they are slow to trust the other races \
 	but form deep connections with those they do. In recent years they have been driven from the forests by unrest and the \
 	inevitable spread of the rot and pressed into cohabitation with races they'd deem lesser.<br>\
-	(+1 Constitution, +1 Intelligence, Sleuth Trait)"
+	(+1 Constitution, +1 Intelligence)<br>\
+	<a href='byond://winset?command=Racial-Features%20lupian'>Racial Features: Lupians</a><br>"
 
 	expanded_desc = "Lupians live under elective monarchies, forms of feudalism where the king of a pack is chosen from, and by, the military council. \
 	The leader of the pack is a philosopher king, a paragon of virtue and one who should inspire awe and loyalty among the population \
@@ -99,7 +101,6 @@
 		/datum/customizer/organ/tail/anthro,
 		/datum/customizer/organ/tail/manticore/tailed,
 		/datum/customizer/organ/snout/lupian,
-		/datum/customizer/organ/snout/anthro,
 		/datum/customizer/organ/ears/lupian,
 		/datum/customizer/organ/horns/anthro,
 		/datum/customizer/organ/neck_feature/anthro,

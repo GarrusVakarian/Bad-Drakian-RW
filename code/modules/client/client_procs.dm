@@ -165,6 +165,10 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		chronicle.ui_interact(mob)
 		return
 
+	if(href_list["wanted_posters_ready"])
+		wanted_poster_page_ready(src, href_list["wanted_posters_ready"])
+		return
+
 	if(href_list["viewchronicle"])
 		var/tab = href_list["chronicletab"] || "The Realm"
 		show_chronicle(tab)
@@ -308,8 +312,11 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(connection != "seeker" && connection != "web")//Invalid connection type.
 		return null
 
+	// Before GLOB.clients, which is where point ambience first finds a client
+	point_ambience = new
 	GLOB.clients += src
 	GLOB.directory[ckey] = src
+	has_pq_sapling = qualifies_for_pq_sapling(get_playerquality(ckey))
 
 	initialize_commandbar_spy()
 
@@ -358,6 +365,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	prefs.last_ip = address				//these are gonna be used for banning
 	prefs.last_id = computer_id			//these are gonna be used for banning
 	fps = prefs.clientfps
+	SSfamilytree.RestoreAd(prefs)
 
 	// Instantiate tgui panel
 	tgui_panel = new(src, "browseroutput")
@@ -529,7 +537,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	generate_clickcatcher()
 	apply_clickcatcher()
 
-	if(prefs.lastchangelog != GLOB.changelog_hash) //bolds the changelog button on the interface so we know there are updates.
+	if(has_unread_changelog())
 		to_chat(src, span_info("You have unread updates in the changelog."))
 		if(CONFIG_GET(flag/aggressive_changelog))
 			changelog()
@@ -598,6 +606,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 /client/Del()
 	log_access("Logout: [key_name(src)]")
+	clear_wanted_poster_view(src)
 
 	if(holder)
 		for(var/I in GLOB.clients)
@@ -644,6 +653,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 /client/Destroy()
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	QDEL_NULL(droning_sound)
+	QDEL_NULL(point_ambience?.head_watch)
 	last_droning_sound = null
 	if(mob)
 		mob.become_uncliented()

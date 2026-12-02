@@ -72,6 +72,8 @@
 	var/list/allowed_sexes = list(MALE, FEMALE)
 	var/list/allowed_races = RACES_ALL_KINDS
 	var/list/disallowed_races = null
+	/// Apply NO_COMBAT_RACES in addition to this job's existing race restrictions.
+	var/combat_role = FALSE
 	var/list/allowed_patrons
 	var/list/allowed_ages = ALL_AGES_LIST
 
@@ -218,9 +220,14 @@
 	if(!ishuman(H))
 		return
 
+	SSmapping.map_adjustment?.issue_spawn_key(type, H)
+
 	if(spells && H.mind)
 		for(var/S in spells)
 			H.mind.AddSpell(new S)
+
+	var/mob/living/carbon/human/human_mob = H
+	human_mob.check_secret_passphrases(M)
 
 	if(length(job_stats))
 		for(var/stat in job_stats)
@@ -274,9 +281,6 @@
 			SStreasury.noble_incomes[H] = noble_income
 			SStreasury.grant_estate_income(H, noble_income, TRUE)
 
-	if(show_in_credits)
-		SScrediticons.processing += H
-
 	if(cmode_music)
 		H.cmode_music = cmode_music
 
@@ -284,8 +288,8 @@
 		H.social_rank = social_rank
 	if(istype(H, /mob/living/carbon/human))
 		var/mob/living/carbon/human/Hu = H
-		if(Hu.familytree_pref != FAMILY_NONE && !Hu.family_datum)
-			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H, Hu.familytree_pref), 5 SECONDS)
+		if(Hu.family_id && !Hu.family_datum)
+			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H), 5 SECONDS)
 
 	var/department = SSjob.bitflag_to_department(department_flag, obsfuscated_job)
 	if (!hidden_job)
@@ -305,29 +309,6 @@
 		hugboxify_for_class_selection(H)
 
 	log_admin("[department] >> [H.key]/([H.real_name]) has joined as [H.mind.assigned_role].")
-
-/mob/living/carbon/human/proc/add_credit(generate_for_adv_class = FALSE) //Evil code to get the proper image for adv classes after they spawn in.
-	if(!mind || !client)
-		return
-	var/thename = "[real_name]"
-	var/datum/job/J = SSjob.GetJob(mind.assigned_role)
-	var/used_title = get_role_title()
-
-	GLOB.credits_icons[thename] = list()
-	var/client/C = client
-	var/datum/preferences/P = C.prefs
-	var/icon/I
-	if(generate_for_adv_class)
-		I = get_flat_human_icon(null, J, P, DUMMY_HUMAN_SLOT_MANIFEST, list(SOUTH), human_gear_override = src)
-	else if (P)
-		I = get_flat_human_icon(null, J, P, DUMMY_HUMAN_SLOT_MANIFEST, list(SOUTH))
-	if(I)
-		var/icon/female_s = icon("icon"='icons/mob/clothing/under/masking_helpers.dmi', "icon_state"="credits")
-		I.Blend(female_s, ICON_MULTIPLY)
-		I.Scale(96,96)
-		GLOB.credits_icons[thename]["title"] = used_title
-		GLOB.credits_icons[thename]["icon"] = I
-		GLOB.credits_icons[thename]["vc"] = voice_color
 
 /datum/job/proc/announce(mob/living/carbon/human/H)
 
@@ -458,6 +439,13 @@
 	if(!J)
 		J = SSjob.GetJob(H.job)
 
+	// Smollhill manor doors use a different lock from the standard court keyrings.
+	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/smollhill) && (H.job in list("Knight", "Squire", "Magicians Associate")))
+		var/obj/item/roguekey/baron/manor_key = new(get_turf(H))
+		var/obj/item/starting_belt = H.get_item_by_slot(SLOT_BELT)
+		if(!starting_belt || !SEND_SIGNAL(starting_belt, COMSIG_TRY_STORAGE_INSERT, manor_key, null, TRUE))
+			H.put_in_hands(manor_key)
+
 //Warden and regular officers add this result to their get_access()
 /datum/job/proc/check_config_for_sec_maint()
 	if(CONFIG_GET(flag/security_has_maint_access))
@@ -538,18 +526,21 @@
 				dat += "<table align='center'; width='100%'; height='100%';border: 1px solid white;border-collapse: collapse>"
 				dat += "<tr style='vertical-align:top'>"
 				dat += "<td width = 50%>"	//Table for SubClass Traits | Class Skills
-				if(length(adv_ref.traits_applied) || (!length(adv_ref.traits_applied) && length(job_traits)))
-					var/list/traitlist
-					if(length(adv_ref.traits_applied))
-						traitlist = adv_ref.traits_applied
+				var/list/traitlist = adv_ref.get_info_traits()
+				if(length(traitlist) || length(job_traits))
+					if(length(traitlist))
 						dat += "<font color ='#7a4d0a'><b>Sub</b>class Traits:</font> "
-					else if(!length(adv_ref.traits_applied) && length(job_traits))
+					else
 						traitlist = job_traits
 						show_job_traits = FALSE
 						dat += "<font color ='#7a4d0a'><b>Class</b> Traits:</font> "
 					for(var/trait in traitlist)
-						dat += "<details><summary><i><font color ='#ccbb82'>[trait]</font></i></summary>"
-						dat += "<i><font color = '#a3ffe0'>[GLOB.roguetraits[trait]]</font></i></details>"
+						var/description = GLOB.roguetraits[trait]
+						var/trait_label = "<i><font color ='#ccbb82'>[trait]</font></i>"
+						if(description)
+							dat += "<details><summary>[trait_label]</summary><i><font color = '#a3ffe0'>[description]</font></i></details>"
+						else
+							dat += "[trait_label]<br>"
 					dat += "</font>"
 					dat += "<br>"
 				if(length(adv_ref.subclass_stashed_items))
@@ -687,3 +678,13 @@
 		if(initial(subclass.maximum_possible_slots) != -1)
 			return TRUE
 	return FALSE
+
+/// One race eligibility check for roundstart, latejoin, and final assignment.
+/datum/job/proc/is_species_allowed(species_type)
+	if(combat_role && (species_type in NO_COMBAT_RACES))
+		return FALSE
+	if(length(allowed_races) && !(species_type in allowed_races))
+		return FALSE
+	if(length(disallowed_races) && (species_type in disallowed_races))
+		return FALSE
+	return TRUE

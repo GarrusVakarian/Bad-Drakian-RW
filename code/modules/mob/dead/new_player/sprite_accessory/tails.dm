@@ -314,6 +314,20 @@
 	color_key_names = list("Tail", "Stripes")
 	can_wag = TRUE
 
+/datum/sprite_accessory/tail/raccoon_new
+	name = "Raccoon (messy)"
+	icon_state = "racc2"
+	color_keys = 2
+	color_key_names = list("Tail", "Stripes")
+	can_wag = FALSE
+
+/datum/sprite_accessory/tail/raccoon_newer
+	name = "Raccoon (clean)"
+	icon_state = "racc3"
+	color_keys = 2
+	color_key_names = list("Tail", "Stripes")
+	can_wag = FALSE
+
 /datum/sprite_accessory/tail/sabresune
 	name = "Sabresune"
 	icon_state = "sabresune"
@@ -446,7 +460,7 @@
 
 /datum/sprite_accessory/tail/scorpian
 	icon = 'modular/icons/mob/tails/manticore_tail.dmi'
-	name = "Scorpian"
+	name = "Scorpion"
 	icon_state = "scorpian"
 	color_keys = 2
 	color_key_names = list("Tail", "Stinger")

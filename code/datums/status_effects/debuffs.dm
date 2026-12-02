@@ -11,6 +11,9 @@
 		duration = set_duration
 	. = ..()
 	if(.)
+		if(ishuman(owner) && (istype(src, /datum/status_effect/incapacitating/knockdown) || istype(src, /datum/status_effect/incapacitating/paralyzed)))
+			var/mob/living/carbon/human/mount = owner
+			mount.dismount_on_forced_fall()
 		if(updating_canmove)
 			owner.update_mobility()
 			if(needs_update_stat)
@@ -81,6 +84,10 @@
 	var/mob/living/carbon/carbon_owner
 	var/mob/living/carbon/human/human_owner
 	var/sleptonground = FALSE
+	/// Sleep applied by the unattended-body timer during Aghost.
+	var/aghost_unattended = FALSE
+	/// Only sleep that began with damage or wounds can send a recovery notice.
+	var/pending_healed_notice = FALSE
 
 /datum/status_effect/incapacitating/sleeping/on_creation(mob/living/new_owner, updating_canmove)
 	. = ..()
@@ -90,11 +97,20 @@
 		SSdroning.kill_droning(owner.client)
 		SSdroning.kill_loop(owner.client)
 		SSdroning.kill_rain(owner.client)
-		owner.clear_typing_indicator("fell asleep")
 		if(iscarbon(owner)) //to avoid repeated istypes
 			carbon_owner = owner
+			pending_healed_notice = has_unhealed_damage()
 		if(ishuman(owner))
 			human_owner = owner
+
+/datum/status_effect/incapacitating/sleeping/proc/has_unhealed_damage()
+	return carbon_owner.getToxLoss() > 0 || carbon_owner.has_wounds_or_brute_burn_damage()
+
+/datum/status_effect/incapacitating/sleeping/proc/consume_healed_notice()
+	if(!pending_healed_notice || aghost_unattended || has_unhealed_damage())
+		return FALSE
+	pending_healed_notice = FALSE
+	return TRUE
 
 /datum/status_effect/incapacitating/sleeping/on_remove()
 	if(human_owner && human_owner.client)
@@ -131,13 +147,6 @@
 			carbon_owner.handle_dreams()
 			if(prob(10) && owner.health > owner.crit_threshold)
 				owner.emote("snore", suppress_chat = TRUE)
-	if(isharpy(owner))
-		var/obj/item/clothing/suit/roguetown/armor/skin_armor/harpy_skin = human_owner.skin_armor
-		if(harpy_skin.obj_integrity < harpy_skin.max_integrity)
-			harpy_skin.obj_integrity += 10
-			to_chat(human_owner, "I can feel the skin on my feet mend...")
-		else if((harpy_skin.obj_integrity >= harpy_skin.max_integrity) && harpy_skin.obj_broken)
-			harpy_skin.obj_broken = FALSE
 
 /atom/movable/screen/alert/status_effect/asleep
 	name = "Asleep"

@@ -3,6 +3,11 @@
 #define PRESTI_MOTE    "presti_mote"
 #define PRESTI_SPLASH  "presti_splash"
 
+#define PRESTI_CLEAN_DESCRIPTION "Use your arcyne powers to scrub an object or something clean, like using soap. Also known as the Apprentice's Woe."
+#define PRESTI_SPARK_DESCRIPTION "Will forth a spark on an item of your choosing (or in front of you, if used on the ground) to ignite flammable items and things like torches, lanterns or campfires."
+#define PRESTI_LIGHT_DESCRIPTION "Conjure forth an orbiting mote of magelight to light your way. Middle-click this hand to set the mote's color. Alt-right-click to reset it."
+#define PRESTI_SPLASH_DESCRIPTION "Conjure a harmless bolt of water at your target, extinguishing any flames upon them. When aimed at the head, it may distress those of feline nature or noble bearing."
+
 /obj/effect/proc_holder/spell/targeted/touch/prestidigitation
 	name = "Prestidigitation"
 	desc = "A few basic tricks many apprentices use to practice basic manipulation of the arcyne."
@@ -18,6 +23,7 @@
 	chargedloop = /datum/looping_sound/invokegen
 	associated_skill = /datum/skill/magic/arcane
 	hand_path = /obj/item/melee/touch_attack/prestidigitation
+	show_hand_intent_descriptions = TRUE
 	var/mote_color = null
 
 // Re-apply saved prestidigitation color when the touch hand is summoned again.
@@ -36,10 +42,10 @@
 /obj/item/melee/touch_attack/prestidigitation
 	name = "\improper prestidigitating touch"
 	desc = "You recall the following incantations you've learned:\n \
-	<b>Touch</b>: Use your arcyne powers to scrub an object or something clean, like using soap. Also known as the Apprentice's Woe.\n \
-	<b>Shove</b>: Will forth a spark on an item of your choosing (or in front of you, if used on the ground) to ignite flammable items and things like torches, lanterns or campfires. \n \
-	<b>Use</b>: Conjure forth an orbiting mote of magelight to light your way. Middle-click this hand to set the mote's color. Alt-right-click to reset it.\n \
-	<b>Punch</b>: Conjure a harmless bolt of water at your target, extinguishing any flames upon them. When aimed at the head, it may distress those of feline nature or noble bearing."
+	<b>Clean</b>: " + PRESTI_CLEAN_DESCRIPTION + "\n \
+	<b>Spark</b>: " + PRESTI_SPARK_DESCRIPTION + "\n \
+	<b>Light</b>: " + PRESTI_LIGHT_DESCRIPTION + "\n \
+	<b>Splash</b>: " + PRESTI_SPLASH_DESCRIPTION
 	catchphrase = null
 	no_effect = TRUE
 	possible_item_intents = list(INTENT_HELP, INTENT_DISARM, /datum/intent/use, INTENT_HARM)
@@ -54,6 +60,42 @@
 	var/sparkspeed = 30 // spark summoning speed
 	var/spark_cd = 0
 	var/gatherspeed = 35
+
+/obj/item/melee/touch_attack/prestidigitation/get_intent_display_name(datum/intent/intent)
+	switch(intent.type)
+		if(INTENT_HELP)
+			return "Clean"
+		if(INTENT_DISARM)
+			return "Spark"
+		if(/datum/intent/use)
+			return "Light"
+		if(INTENT_HARM)
+			return "Splash"
+	return ..()
+
+/obj/item/melee/touch_attack/prestidigitation/get_intent_display_description(datum/intent/intent)
+	switch(intent.type)
+		if(INTENT_HELP)
+			return PRESTI_CLEAN_DESCRIPTION
+		if(INTENT_DISARM)
+			return PRESTI_SPARK_DESCRIPTION
+		if(/datum/intent/use)
+			return PRESTI_LIGHT_DESCRIPTION
+		if(INTENT_HARM)
+			return PRESTI_SPLASH_DESCRIPTION
+	return ..()
+
+/obj/item/melee/touch_attack/prestidigitation/get_intent_hud_icon_state(datum/intent/intent)
+	switch(intent.type)
+		if(INTENT_HELP)
+			return "inclean"
+		if(INTENT_DISARM)
+			return "inspark"
+		if(/datum/intent/use)
+			return "inlight"
+		if(INTENT_HARM)
+			return "insplash"
+	return ..()
 
 /obj/item/melee/touch_attack/prestidigitation/Initialize(mapload)
 	. = ..()
@@ -127,6 +169,8 @@
 		mote.update_light()
 
 /obj/item/melee/touch_attack/prestidigitation/afterattack(atom/target, mob/living/carbon/user, proximity)
+	if(!can_channel_arcane(user, TRUE))
+		return
 	switch (user.used_intent.type)
 		if (INTENT_HELP) // Clean something like a bar of soap
 			if(istype(target, /obj/structure/well/fountain/mana) || istype(target, /turf/open/lava))
@@ -144,6 +188,9 @@
 		if (INTENT_HARM) // Fire a harmless water bolt — douses fire, distresses felines and nobles when targering the head
 			if(shoot_water_bolt(user, target))
 				handle_cost(user, PRESTI_SPLASH)
+
+/obj/item/melee/touch_attack/prestidigitation/proc/can_channel_arcane(mob/living/user, show_message = FALSE)
+	return !QDELETED(attached_spell) && attached_spell.arcane_speech_allowed(user, show_message)
 
 /obj/item/melee/touch_attack/prestidigitation/proc/handle_cost(mob/living/carbon/human/user, action)
 	// handles fatigue/stamina deduction, this stuff isn't free - also returns the cost we took to use for xp calculations
@@ -187,7 +234,7 @@
 
 	if (mote.loc == src)
 		user.visible_message(span_notice("[user] holds open the palm of [user.p_their()] hand and concentrates..."), span_notice("I hold open the palm of my hand and concentrate on my arcyne power..."))
-		if (do_after(user, src.motespeed, target = user))
+		if (do_after(user, src.motespeed, target = user, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
 			mote.orbit(user, 1, TRUE, 0, 48, TRUE)
 			return TRUE
 		return FALSE
@@ -228,21 +275,21 @@
 
 	if (istype(target, /obj/structure/roguewindow))
 		user.visible_message(span_notice("[user] gestures at \the [target.name]. Tiny motes of arcyne power dance across its surface..."), span_notice("I begin to clean \the [target.name] with my arcyne power..."))
-		if (do_after(user, src.cleanspeed, target = target))
+		if (do_after(user, src.cleanspeed, target = target, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
 			wash_atom(target,CLEAN_MEDIUM)
 			to_chat(user, span_notice("I render \the [target.name] clean."))
 			return TRUE
 		return FALSE
 	else if (istype(target, /obj/effect/decal/cleanable))
 		user.visible_message(span_notice("[user] gestures at \the [target.name]. Arcyne power slowly scours it away..."), span_notice("I begin to scour \the [target.name] away with my arcyne power..."))
-		if (do_after(user, src.cleanspeed, target = target))
+		if (do_after(user, src.cleanspeed, target = target, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
 			wash_atom(get_turf(target),CLEAN_MEDIUM)
 			to_chat(user, span_notice("I expunge \the [target.name] with my mana."))
 			return TRUE
 		return FALSE
 	else
 		user.visible_message(span_notice("[user] gestures at \the [target.name]. Tiny motes of arcyne power surge over [target.p_them()]..."), span_notice("I begin to clean \the [target.name] with my arcyne power..."))
-		if (do_after(user, src.cleanspeed, target = target))
+		if (do_after(user, src.cleanspeed, target = target, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
 			wash_atom(target,CLEAN_MEDIUM)
 			to_chat(user, span_notice("I render \the [target.name] clean."))
 			return TRUE
@@ -255,12 +302,12 @@
 	var/turf/Turf = get_turf(target)
 	if (istype(target, /obj/structure/well/fountain/mana))
 		user.visible_message(span_notice("[user] begins crystalizing liquid mana..."))
-		while(do_after(user, speed, target = target))
+		while(do_after(user, speed, target = target, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
 			to_chat(user, span_notice("I mold the liquid mana in \the [target.name] with my arcane power, crystalizing it!"))
 			new /obj/item/magic/manacrystal(Turf)
 	if (istype(target, /turf/open/lava))
 		user.visible_message(span_notice("[user] begins molding the oozing lava..."))
-		while(do_after(user, speed, target = target))
+		while(do_after(user, speed, target = target, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
 			to_chat(user, span_notice("I mold a handful of oozing lava  with my arcane power, rapidly hardening it!"))
 			new /obj/item/magic/obsidian(user.loc)
 
@@ -358,3 +405,8 @@
 #undef PRESTI_SPARK
 #undef PRESTI_MOTE
 #undef PRESTI_SPLASH
+
+#undef PRESTI_CLEAN_DESCRIPTION
+#undef PRESTI_SPARK_DESCRIPTION
+#undef PRESTI_LIGHT_DESCRIPTION
+#undef PRESTI_SPLASH_DESCRIPTION

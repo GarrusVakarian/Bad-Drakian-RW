@@ -11,9 +11,21 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 - Icon state rises with the number of pinned adverts: noticeboardbh0 -> noticeboardbh3.
 */
 
+#define ROSEWALL_COMPANY_RADIUS 10
+#define ROSEWALL_COMPANY_MINIMUM 3
+#define ROSEWALL_COMPANY_FLOOR_WEIGHT 5
 #define ROSEWALL_STATUS_AVAILABLE "Available"
 #define ROSEWALL_STATUS_HIRED "Hired"
 #define ROSEWALL_STATUS_DND "Do not Disturb"
+
+GLOBAL_LIST_EMPTY(rosewall_detection_round_overrides)
+GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
+
+/client
+	var/rosewall_next_company_query = 0
+	var/rosewall_company_reading_revision = -1
+	var/turf/rosewall_company_origin
+	var/list/rosewall_company_reading
 
 /obj/structure/roguemachine/rosewall
 	name = "The Rosewall"
@@ -67,11 +79,17 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 		board.update_icon()
 
 /obj/structure/roguemachine/rosewall/proc/can_advertise(mob/living/carbon/human/H)
+	if(!istype(H) || QDELETED(H))
+		return FALSE
+	H = H.get_shapeshift_owner()
 	return istype(H) && ((H.job in list("Slave", "Enslaved Adventurer")) || (H.job in GLOB.bathhouse_positions) || HAS_TRAIT(H, TRAIT_AGENT_BATHHOUSE))
 
 /// Slave characters stay separate even if they are also bathhouse agents.
 /obj/structure/roguemachine/rosewall/proc/get_roster(mob/living/carbon/human/H)
-	return (H.job in list("Slave", "Enslaved Adventurer")) ? "Slaves" : "Bathhouse"
+	if(!istype(H) || QDELETED(H))
+		return "Bathhouse"
+	H = H.get_shapeshift_owner()
+	return H && (H.job in list("Slave", "Enslaved Adventurer")) ? "Slaves" : "Bathhouse"
 
 /obj/structure/roguemachine/rosewall/proc/auto_register(mob/living/carbon/human/H)
 	if(QDELETED(H) || !H.mind || !H.advjob || H.stat == DEAD || !can_advertise(H))
@@ -86,14 +104,17 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	return TRUE
 
 /obj/structure/roguemachine/rosewall/proc/send_spawn_ad_link(mob/living/carbon/human/H, expected_key)
-	if(QDELETED(H) || H.stat == DEAD || H.key != expected_key || !can_advertise(H))
+	if(QDELETED(H) || !can_advertise(H))
+		return
+	var/mob/living/carbon/human/actor = H.get_shapeshift_actor()
+	if(!actor?.client || actor.stat == DEAD || actor.key != expected_key)
 		return
 	var/list/data = rosewall_adverts[H.real_name]
 	if(!data || data["mob"] != H)
 		return
-	pending_spawn_links[H.key] = H
-	addtimer(CALLBACK(src, PROC_REF(expire_spawn_link), H.key, H), 5 MINUTES)
-	to_chat(H, span_notice("I am listed on the [get_roster(H)] roster at the Rosewall. <a href='?src=[REF(src)];edit_spawn_ad=[REF(H)]'>Set my status and advertisement for this round</a> (one use, expires in 5 minutes). I can visit the Rosewall later to make further changes."))
+	pending_spawn_links[actor.key] = H
+	addtimer(CALLBACK(src, PROC_REF(expire_spawn_link), actor.key, H), 5 MINUTES)
+	to_chat(actor, span_notice("I am listed on the [get_roster(H)] roster at the Rosewall. <a href='?src=[REF(src)];edit_spawn_ad=[REF(H)]'>Set my status and advertisement for this round</a> (one use, expires in 5 minutes). I can visit the Rosewall later to make further changes."))
 
 /obj/structure/roguemachine/rosewall/proc/expire_spawn_link(key, mob/expected_user)
 	if(pending_spawn_links[key] == expected_user)
@@ -134,7 +155,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	for(var/advert_key in rosewall_adverts)
 		var/list/advert_data = rosewall_adverts[advert_key]
 		var/mob/living/carbon/human/worker = advert_data["mob"]
-		if(!worker || QDELETED(worker) || !worker.ckey || !can_advertise(worker))
+		if(!worker || QDELETED(worker) || !worker.get_shapeshift_actor()?.client || !can_advertise(worker))
 			stale_keys += advert_key
 	if(!length(stale_keys))
 		return FALSE
@@ -149,7 +170,8 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	var/mob/living/carbon/human/H = user
 	data["can_advertise"] = can_advertise(H)
 	data["my_roster"] = can_advertise(H) ? get_roster(H) : "Bathhouse"
-	data["my_key"] = istype(H) ? H.real_name : ""
+	var/mob/living/carbon/human/owner = istype(H) ? H.get_shapeshift_owner() : null
+	data["my_key"] = owner ? owner.real_name : ""
 	data["message_char_limit"] = message_char_limit
 	data["status_options"] = list(ROSEWALL_STATUS_AVAILABLE, ROSEWALL_STATUS_HIRED, ROSEWALL_STATUS_DND)
 	var/list/adverts = list()
@@ -161,11 +183,19 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 			"name" = worker.real_name,
 			"roster" = get_roster(worker),
 			"status" = advert_data["status"] || ROSEWALL_STATUS_AVAILABLE,
-			"message" = advert_data["message"] || "",
+			// Rosewall renders this field as a text node.
+			"message" = html_decode(advert_data["message"] || ""),
 			"advjob" = worker.advjob || "",
 		))
 	data["adverts"] = adverts
 	return data
+
+/obj/structure/roguemachine/rosewall/proc/prompt_advert_message(mob/user, prompt, encoded_message)
+	var/message = input(user, prompt, "Rosewall Advert", html_decode(encoded_message || "")) as text|null
+	if(isnull(message))
+		return null
+	// Apply the limit before encoding so it cannot cut an entity in half.
+	return html_encode(trim(copytext_char(message, 1, message_char_limit + 1)))
 
 /// Personal ads use the same editors as the OOC and character-customization menus.
 /obj/structure/roguemachine/rosewall/proc/handle_personal_ad(mob/living/carbon/human/H, action)
@@ -180,10 +210,11 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 			var/datum/preferences/P = H.client.prefs
 			if(!P)
 				return FALSE
-			if(H.roleplay_ad_owner != H.ckey || H.roleplay_ad_slot != P.default_slot)
+			var/mob/living/carbon/human/owner = H.get_shapeshift_owner()
+			if(!owner || owner.roleplay_ad_owner != H.ckey || owner.roleplay_ad_slot != P.default_slot)
 				to_chat(H, span_warning("Select this character's slot in Character Setup before changing its renewing ad."))
 				return FALSE
-			if(H.roleplay_ad_is_gnoll)
+			if(owner.roleplay_ad_is_gnoll)
 				if(!P.gnoll_prefs)
 					return FALSE
 				P.gnoll_prefs.edit_roleplay_ad(H)
@@ -200,9 +231,16 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	if(!ishuman(ui?.user))
 		return
 	var/mob/living/carbon/human/H = ui.user
+	var/mob/living/carbon/human/owner = H.get_shapeshift_owner()
+	if(!owner)
+		return
 	if(!Adjacent(H))
 		to_chat(H, span_warning("I need to be closer to the board."))
 		return
+	if(action == "find_company")
+		if(H.client)
+			ui.send_update(list("company" = get_company_reading(H)))
+		return FALSE
 	if(action in list("view_personal_ads", "set_temporary_ad", "set_renewing_ad"))
 		return handle_personal_ad(H, action)
 	switch(action)
@@ -212,12 +250,12 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 			var/new_status = params["status"]
 			if(!(new_status in list(ROSEWALL_STATUS_AVAILABLE, ROSEWALL_STATUS_HIRED, ROSEWALL_STATUS_DND)))
 				return
-			var/list/advert_data = rosewall_adverts[H.real_name]
+			var/list/advert_data = rosewall_adverts[owner.real_name]
 			if(!advert_data)
-				advert_data = list("status" = ROSEWALL_STATUS_AVAILABLE, "mob" = H, "message" = "")
-				rosewall_adverts[H.real_name] = advert_data
+				advert_data = list("status" = ROSEWALL_STATUS_AVAILABLE, "mob" = owner, "message" = "")
+				rosewall_adverts[owner.real_name] = advert_data
 			advert_data["status"] = new_status
-			advert_data["mob"] = H
+			advert_data["mob"] = owner
 			to_chat(H, span_notice("I set my Rosewall status to: <b>[new_status]</b>"))
 			playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
 			log_admin_private("[key_name(H)] set Rosewall status to [new_status]")
@@ -226,15 +264,15 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 		if("edit_advert")
 			if(!can_advertise(H))
 				return
-			var/list/advert_data = rosewall_adverts[H.real_name]
+			var/list/advert_data = rosewall_adverts[owner.real_name]
 			if(!advert_data)
-				advert_data = list("status" = ROSEWALL_STATUS_AVAILABLE, "mob" = H, "message" = "")
-				rosewall_adverts[H.real_name] = advert_data
-			var/current_msg = advert_data["message"] || ""
-			var/new_msg = stripped_input(H, "Compose my advert for the Rosewall (max [message_char_limit] characters):", "Rosewall Advert", current_msg, message_char_limit)
+				advert_data = list("status" = ROSEWALL_STATUS_AVAILABLE, "mob" = owner, "message" = "")
+				rosewall_adverts[owner.real_name] = advert_data
+			var/client/editor = H.client
+			var/new_msg = prompt_advert_message(H, "Compose my advert for the Rosewall (max [message_char_limit] characters):", advert_data["message"])
 			if(new_msg == null)
 				return
-			if(!can_advertise(H))
+			if(QDELETED(src) || QDELETED(H) || QDELETED(owner) || !editor || H.client != editor || editor.mob != H || H.get_shapeshift_owner() != owner || !can_advertise(H) || rosewall_adverts[owner.real_name] != advert_data)
 				if(prune_stale_adverts())
 					update_all_boards()
 				to_chat(H, span_warning("I no longer have permission to advertise here."))
@@ -243,7 +281,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 				to_chat(H, span_warning("I moved too far from the board."))
 				return
 			advert_data["message"] = new_msg
-			advert_data["mob"] = H
+			advert_data["mob"] = owner
 			to_chat(H, span_notice("My advert has been pinned to the Rosewall."))
 			playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
 			log_admin_private("[key_name(H)] set Rosewall advert: \"[new_msg]\"")
@@ -252,10 +290,10 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 		if("remove_advert")
 			if(!can_advertise(H))
 				return
-			if(!rosewall_adverts[H.real_name])
+			if(!rosewall_adverts[owner.real_name])
 				to_chat(H, span_warning("I have no advert pinned here."))
 				return
-			rosewall_adverts -= H.real_name
+			rosewall_adverts -= owner.real_name
 			to_chat(H, span_notice("I take my advert down from the Rosewall."))
 			playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
 			log_admin_private("[key_name(H)] removed their Rosewall advert")
@@ -263,7 +301,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 			return TRUE
 		if("send_offer")
 			var/target_key = params["key"]
-			if(!target_key || target_key == H.real_name)
+			if(!target_key || target_key == owner.real_name)
 				return
 			send_offer(H, target_key)
 			return TRUE
@@ -298,15 +336,18 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 		to_chat(sender, span_warning("That advert is no longer pinned here."))
 		return
 	var/mob/living/carbon/human/worker = advert_data["mob"]
-	if(!worker || QDELETED(worker) || worker.stat == DEAD || !worker.ckey || !can_advertise(worker))
+	if(!worker || QDELETED(worker) || worker.stat == DEAD || !worker.get_shapeshift_actor()?.client || !can_advertise(worker))
 		rosewall_adverts -= target_key
 		update_all_boards()
 		to_chat(sender, span_warning("My offer cannot be delivered for some reason."))
 		return
+	var/mob/living/carbon/human/sender_owner = sender.get_shapeshift_owner()
+	if(!sender_owner || sender_owner == worker)
+		return
 	if(advert_data["status"] == ROSEWALL_STATUS_DND)
 		to_chat(sender, span_warning("[worker.real_name] is not to be disturbed."))
 		return
-	var/cooldown_key = "rosewall_[sender.real_name]_[worker.real_name]"
+	var/cooldown_key = "rosewall_[sender_owner.real_name]_[worker.real_name]"
 	if(sender_cooldowns[cooldown_key])
 		var/time_left = sender_cooldowns[cooldown_key] + offer_cooldown - world.time
 		if(time_left > 0)
@@ -316,16 +357,22 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	if(!Adjacent(sender))
 		to_chat(sender, span_warning("I need to stay close to the board."))
 		return
+	var/client/offer_client = sender.client
 	var/message = stripped_input(sender, "What offer do I wish to send? (Max [message_char_limit] characters)", "Rosewall Offer", "", message_char_limit)
 	if(!message)
+		return
+	if(QDELETED(src) || QDELETED(sender) || !offer_client || sender.client != offer_client || offer_client.mob != sender)
 		return
 	if(!Adjacent(sender))
 		to_chat(sender, span_warning("I moved too far from the board."))
 		return
-	if(!can_advertise(worker))
+	if(QDELETED(sender) || !sender.client || sender.get_shapeshift_owner() != sender_owner || QDELETED(worker) || !can_advertise(worker) || rosewall_adverts[target_key] != advert_data || advert_data["status"] == ROSEWALL_STATUS_DND)
 		if(prune_stale_adverts())
 			update_all_boards()
 		to_chat(sender, span_warning("That advert is no longer pinned here."))
+		return
+	var/mob/living/carbon/human/recipient = worker.get_shapeshift_actor()
+	if(!recipient?.client || recipient.stat == DEAD)
 		return
 	sender_cooldowns[cooldown_key] = world.time
 	response_id_counter++
@@ -333,10 +380,10 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	if(!QDELETED(worker) && !QDELETED(sender))
 		// Tracked by expiry time rather than an addtimer bound to this board, so the
 		// entry cannot leak (holding refs to both mobs) if this board is destroyed.
-		pending_offer_responses[response_id] = list("responder" = worker, "sender" = sender, "expires" = world.time + response_timeout)
-	to_chat(worker, span_boldnotice("A perfumed slip finds its way to me from the Rosewall: <i>[message]</i> - [sender.real_name]<br><a href='?src=[REF(src)];offer_response=yae;response_id=[response_id]'>\[YAE\]</a> | <a href='?src=[REF(src)];offer_response=nae;response_id=[response_id]'>\[NAE\]</a>"))
+		pending_offer_responses[response_id] = list("responder" = worker, "sender" = sender_owner, "expires" = world.time + response_timeout)
+	to_chat(recipient, span_boldnotice("A perfumed slip finds its way to me from the Rosewall: <i>[message]</i> - [sender_owner.real_name]<br><a href='?src=[REF(src)];offer_response=yae;response_id=[response_id]'>\[YAE\]</a> | <a href='?src=[REF(src)];offer_response=nae;response_id=[response_id]'>\[NAE\]</a>"))
 	to_chat(sender, span_notice("My offer has been sent to [worker.real_name]."))
-	playsound(worker.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+	playsound(recipient.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
 	sender.log_talk(message, LOG_SAY, tag="rosewall offer (to [key_name(worker)])")
 	worker.log_talk(message, LOG_SAY, tag="rosewall offer (from [key_name(sender)])", log_globally=FALSE)
 
@@ -344,33 +391,35 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 	. = ..()
 	if(href_list["edit_spawn_ad"])
 		var/mob/living/carbon/human/H = locate(href_list["edit_spawn_ad"])
-		if(!H || usr != H)
+		var/mob/living/carbon/human/actor = usr
+		if(!istype(H) || QDELETED(H) || !istype(actor) || actor.get_shapeshift_owner() != H || !actor.client)
 			return
-		if(pending_spawn_links[H.key] != H)
-			to_chat(H, span_warning("That Rosewall link has expired."))
+		if(pending_spawn_links[actor.key] != H)
+			to_chat(actor, span_warning("That Rosewall link has expired."))
 			return
+		var/client/editor = actor.client
 		var/list/data = rosewall_adverts[H.real_name]
-		if(!data || data["mob"] != H || H.stat == DEAD || !can_advertise(H))
+		if(!data || data["mob"] != H || actor.stat == DEAD || !can_advertise(H))
 			return
-		pending_spawn_links -= H.key
+		pending_spawn_links -= actor.key
 		var/list/status_options = list(ROSEWALL_STATUS_AVAILABLE, ROSEWALL_STATUS_HIRED, ROSEWALL_STATUS_DND)
-		var/new_status = input(H, "Choose my status for this round. Afterwards, I can edit my advertisement.", "Rosewall Status", data["status"]) as null|anything in status_options
-		if(!(new_status in status_options) || QDELETED(H) || usr != H || H.stat == DEAD)
+		var/new_status = input(actor, "Choose my status for this round. Afterwards, I can edit my advertisement.", "Rosewall Status", data["status"]) as null|anything in status_options
+		if(!(new_status in status_options) || QDELETED(src) || QDELETED(H) || QDELETED(actor) || !editor || actor.client != editor || editor.mob != actor || actor.get_shapeshift_owner() != H || actor.stat == DEAD)
 			return
 		if(!can_advertise(H) || rosewall_adverts[H.real_name] != data || data["mob"] != H)
 			return
 		data["status"] = new_status
 		update_all_boards()
-		to_chat(H, span_notice("I set my Rosewall status to: <b>[new_status]</b>"))
+		to_chat(actor, span_notice("I set my Rosewall status to: <b>[new_status]</b>"))
 		log_admin_private("[key_name(H)] set Rosewall status to [new_status]")
-		var/new_msg = stripped_input(H, "Compose my advert for this round (max [message_char_limit] characters):", "Rosewall Advert", data["message"] || "", message_char_limit)
-		if(new_msg == null || QDELETED(H) || usr != H || H.stat == DEAD)
+		var/new_msg = prompt_advert_message(actor, "Compose my advert for this round (max [message_char_limit] characters):", data["message"])
+		if(new_msg == null || QDELETED(src) || QDELETED(H) || QDELETED(actor) || !editor || actor.client != editor || editor.mob != actor || actor.get_shapeshift_owner() != H || actor.stat == DEAD)
 			return
 		if(!can_advertise(H) || rosewall_adverts[H.real_name] != data || data["mob"] != H)
 			return
 		data["message"] = new_msg
 		update_all_boards()
-		to_chat(H, span_notice("My Rosewall advertisement has been updated. I can visit the Rosewall to make further changes."))
+		to_chat(actor, span_notice("My Rosewall advertisement has been updated. I can visit the Rosewall to make further changes."))
 		log_admin_private("[key_name(H)] set Rosewall advert: \"[new_msg]\"")
 		return
 	if(href_list["offer_response"])
@@ -392,7 +441,7 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 		var/mob/living/carbon/human/stored_responder = response_data["responder"]
 		var/mob/living/carbon/human/sender = response_data["sender"]
 
-		if(responder != stored_responder)
+		if(QDELETED(stored_responder) || responder.get_shapeshift_owner() != stored_responder)
 			to_chat(responder, span_warning("That response link is not for me."))
 			return
 
@@ -401,21 +450,211 @@ passerby may peruse the board, examine a worker's headshot, or send them an offe
 			pending_offer_responses -= response_id
 			return
 
+		var/mob/living/carbon/human/sender_actor = sender.get_shapeshift_actor()
+		if(!sender_actor?.client)
+			return
 		pending_offer_responses -= response_id
 
 		if(response_type == "yae")
-			to_chat(sender, span_notice("[responder.real_name] responded in affirmation to my offer."))
+			to_chat(sender_actor, span_notice("[stored_responder.real_name] responded in affirmation to my offer."))
 			to_chat(responder, span_notice("I responded in affirmation to [sender.real_name]."))
 		else
-			to_chat(sender, span_notice("[responder.real_name] responded negatively to my offer."))
+			to_chat(sender_actor, span_notice("[stored_responder.real_name] responded negatively to my offer."))
 			to_chat(responder, span_notice("I responded negatively to [sender.real_name]."))
 
-		playsound(sender.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
+		playsound(sender_actor.loc, 'sound/misc/notice (2).ogg', 100, FALSE, -1)
 		playsound(responder.loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
 
 		responder.log_talk("offer response: [response_type]", LOG_SAY, tag="rosewall offer response (to [key_name(sender)])")
 		return
 
+/client/proc/rosewall_detection_is_enabled()
+	if(!prefs)
+		return FALSE
+	var/round_override = GLOB.rosewall_detection_round_overrides[ckey]
+	return isnull(round_override) ? prefs.rosewall_detection : round_override
+
+/client/proc/change_rosewall_detection()
+	if(!prefs)
+		return FALSE
+	var/was_enabled = rosewall_detection_is_enabled()
+	prefs.rosewall_detection = !prefs.rosewall_detection
+	// An explicit account opt-out also ends a temporary opt-in.
+	if(!prefs.rosewall_detection && GLOB.rosewall_detection_round_overrides[ckey])
+		GLOB.rosewall_detection_round_overrides -= ckey
+	var/is_enabled = rosewall_detection_is_enabled()
+	if(is_enabled != was_enabled)
+		if(is_enabled)
+			GLOB.rosewall_company_consent_revision++
+		else
+			clear_rosewall_company_readings()
+	prefs.save_preferences()
+	if(prefs.rosewall_detection && !is_enabled)
+		to_chat(src, "Rosewall detection is enabled in Content Toggles. Rosewall Privacy is still on for this round.")
+	else
+		to_chat(src, "Rosewall detection is now [prefs.rosewall_detection ? "enabled" : "disabled"].")
+	return TRUE
+
+/client/proc/toggle_rosewall_round_privacy()
+	if(!prefs || !ckey)
+		return FALSE
+	var/is_enabled = !rosewall_detection_is_enabled()
+	if(is_enabled == prefs.rosewall_detection)
+		GLOB.rosewall_detection_round_overrides -= ckey
+	else
+		GLOB.rosewall_detection_round_overrides[ckey] = is_enabled
+	if(is_enabled)
+		GLOB.rosewall_company_consent_revision++
+		to_chat(src, "Rosewall detection is now enabled for this round.")
+	else
+		clear_rosewall_company_readings()
+		to_chat(src, "Rosewall detection is now disabled for this round.")
+	return TRUE
+
+/proc/clear_rosewall_company_readings()
+	GLOB.rosewall_company_consent_revision++
+	var/list/update = list("company" = list("unavailable" = "Reopen this tab for a fresh reading."))
+	for(var/obj/structure/roguemachine/rosewall/board as anything in SSroguemachine.rosewalls)
+		for(var/datum/tgui/ui as anything in board.open_uis)
+			if(ui.user?.client?.rosewall_company_reading)
+				ui.send_update(update, force = TRUE)
+
+/obj/structure/roguemachine/rosewall/proc/get_company_reading(mob/living/viewer)
+	var/client/reader = viewer.client
+	var/turf/origin = get_turf(viewer)
+	if(world.time < reader.rosewall_next_company_query)
+		if(origin == reader.rosewall_company_origin && reader.rosewall_company_reading_revision == GLOB.rosewall_company_consent_revision && reader.rosewall_company_reading)
+			return reader.rosewall_company_reading
+		return list("unavailable" = "The Rosewall is still listening. Reopen this tab in a moment.")
+
+	reader.rosewall_next_company_query = world.time + 2 SECONDS
+	reader.rosewall_company_origin = origin
+	reader.rosewall_company_reading_revision = GLOB.rosewall_company_consent_revision
+	reader.rosewall_company_reading = find_company(viewer)
+	return reader.rosewall_company_reading
+
+/obj/structure/roguemachine/rosewall/proc/find_company(mob/living/viewer)
+	var/turf/origin = get_turf(viewer)
+	var/datum/loaded_map_region/main_map = SSmapping.main_map_region
+	if(!origin || !main_map?.contains(origin))
+		return list("unavailable" = "The Rosewall gives no bearing this far from the realm.")
+
+	var/list/players_at = list()
+	var/list/local_tiles = list()
+	var/turf/nearest_person
+	var/person_distance = INFINITY
+	var/eligible_count = 0
+	var/afk_timeout = CONFIG_GET(number/inactivity_period)
+	for(var/mob/living/player as anything in GLOB.player_list)
+		if(!isliving(player) || player.stat == DEAD || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING || !player.client?.rosewall_detection_is_enabled())
+			continue
+		var/turf/tile = get_turf(player)
+		if(!tile || !main_map.contains(tile) || player.client.is_afk(afk_timeout))
+			continue
+		players_at[tile]++
+		eligible_count++
+		// Normal speech and the default view reach seven tiles. Treat immediately
+		// adjacent floors as local too, since open floors can carry sight and sound.
+		if(abs(tile.z - origin.z) <= 1 && max(abs(tile.x - origin.x), abs(tile.y - origin.y)) <= DEFAULT_MESSAGE_RANGE)
+			local_tiles[tile] = TRUE
+		else if(player != viewer)
+			var/distance = company_distance(origin, tile)
+			if(distance < person_distance)
+				person_distance = distance
+				nearest_person = tile
+
+	var/list/results = list(
+		"nearest_person" = nearest_person ? describe_company_location(origin, nearest_person) : "No one found beyond local range.",
+		"nearest_gathering" = "No gathering found.",
+		"largest_gathering" = "No gathering found.",
+	)
+	if(!nearest_person || eligible_count < ROSEWALL_COMPANY_MINIMUM)
+		return results
+
+	// Everyone in one bucket is within the gathering radius of each other.
+	// Only occupied tiles in neighboring buckets need distance checks.
+	var/bucket_size = ROSEWALL_COMPANY_RADIUS + 1
+	var/list/buckets = list()
+	var/list/bucket_sizes = list()
+	var/list/local_buckets = list()
+	var/list/bucket_by_tile = list()
+	for(var/turf/tile as anything in players_at)
+		var/bucket_x = FLOOR((tile.x - 1) / bucket_size, 1)
+		var/bucket_y = FLOOR((tile.y - 1) / bucket_size, 1)
+		var/key = "[tile.z]:[bucket_x]:[bucket_y]"
+		bucket_by_tile[tile] = key
+		var/list/bucket = buckets[key]
+		if(!bucket)
+			buckets[key] = bucket = list()
+		bucket += tile
+		bucket_sizes[key] += players_at[tile]
+		if(local_tiles[tile])
+			local_buckets[key] = TRUE
+
+	var/turf/nearest_gathering
+	var/turf/largest_gathering
+	var/nearest_distance = INFINITY
+	var/largest_distance = INFINITY
+	var/largest_count = 0
+	var/list/neighbor_tiles_by_bucket = list()
+	for(var/key in buckets)
+		var/list/centers = buckets[key]
+		var/turf/first = centers[1]
+		var/bucket_x = FLOOR((first.x - 1) / bucket_size, 1)
+		var/bucket_y = FLOOR((first.y - 1) / bucket_size, 1)
+		var/list/neighbor_tiles
+		for(var/x_offset in -1 to 1)
+			for(var/y_offset in -1 to 1)
+				if(!x_offset && !y_offset)
+					continue
+				var/list/neighbor_bucket = buckets["[first.z]:[bucket_x + x_offset]:[bucket_y + y_offset]"]
+				if(neighbor_bucket)
+					if(!neighbor_tiles)
+						neighbor_tiles = list()
+					neighbor_tiles += neighbor_bucket
+		if(neighbor_tiles)
+			neighbor_tiles_by_bucket[key] = neighbor_tiles
+
+	for(var/turf/center as anything in players_at)
+		var/key = bucket_by_tile[center]
+		if(local_buckets[key])
+			continue
+		var/count = bucket_sizes[key]
+		var/list/neighbor_tiles = neighbor_tiles_by_bucket[key]
+		for(var/turf/tile as anything in neighbor_tiles)
+			if(get_dist(center, tile) <= ROSEWALL_COMPANY_RADIUS)
+				if(local_tiles[tile])
+					count = 0
+					break
+				count += players_at[tile]
+		if(count < ROSEWALL_COMPANY_MINIMUM)
+			continue
+		var/distance = company_distance(origin, center)
+		if(distance < nearest_distance)
+			nearest_distance = distance
+			nearest_gathering = center
+		if(count > largest_count || (count == largest_count && distance < largest_distance))
+			largest_count = count
+			largest_distance = distance
+			largest_gathering = center
+
+	if(nearest_gathering)
+		results["nearest_gathering"] = describe_company_location(origin, nearest_gathering)
+		results["largest_gathering"] = largest_gathering == nearest_gathering ? "Same as the nearest gathering." : describe_company_location(origin, largest_gathering)
+	return results
+
+/obj/structure/roguemachine/rosewall/proc/company_distance(turf/origin, turf/target)
+	return max(abs(target.x - origin.x), abs(target.y - origin.y)) + abs(target.z - origin.z) * ROSEWALL_COMPANY_FLOOR_WEIGHT
+
+/obj/structure/roguemachine/rosewall/proc/describe_company_location(turf/origin, turf/target)
+	if(origin.z != target.z)
+		return "[capitalize(describe_cross_level_tracking(origin, target, "pace"))]."
+	var/distance = get_dist(origin, target)
+	return "[distance] pace\s to the [dir2text(get_dir(origin, target))], on this level."
+
+#undef ROSEWALL_COMPANY_RADIUS
+#undef ROSEWALL_COMPANY_MINIMUM
+#undef ROSEWALL_COMPANY_FLOOR_WEIGHT
 #undef ROSEWALL_STATUS_AVAILABLE
 #undef ROSEWALL_STATUS_HIRED
 #undef ROSEWALL_STATUS_DND

@@ -29,7 +29,7 @@
 	var/obj/item/organ/ears/organ_ears = getorgan(/obj/item/organ/ears)
 	var/list/deadite_firstnames = world.file2list("strings/rt/names/other/deaditenpcfirst.txt")
 	var/list/deadite_lastnames  = world.file2list("strings/rt/names/other/deaditenpclast.txt")
-	
+
 	if(organ_ears)
 		organ_ears.accessory_colors = "#868e79"
 
@@ -110,9 +110,9 @@
 	return FALSE
 
 /mob/living/carbon/human/proc/try_do_deadite_bite(mob/living/victim)
-	if(!src || stat >= DEAD)
+	if(!src || stat >= DEAD || HAS_TRAIT(src, TRAIT_NO_BITE) || src.incapacitated()) //incapacitated too so that even neck-fracture deadites can't "reach" to bite
 		return FALSE
-	
+
 	var/obj/item/grabbing/bite/bite = get_item_by_slot(SLOT_MOUTH)
 	if(istype(bite))
 		// 50% chance to continue biting if already started
@@ -175,6 +175,8 @@
 		return
 	if(mind.has_antag_datum(/datum/antagonist/gnoll))
 		return
+	if(mind.has_antag_datum(/datum/antagonist/dragon))
+		return
 	if(mind.has_antag_datum(/datum/antagonist/skeleton))
 		return
 	if(HAS_TRAIT(src, TRAIT_ZOMBIE_IMMUNE))
@@ -201,7 +203,7 @@
 	mob_timers["puke"] = world.time
 	vomit(1, blood = TRUE, stun = FALSE)
 	src.infected = TRUE //Is this in use? Just in case it is
-	apply_status_effect(/datum/status_effect/zombie_infection, 5 MINUTES, "wound")
+	apply_status_effect(/datum/status_effect/zombie_infection, ZOMBIE_INFECTION_TIME, TRUE)
 	return zombie_antag
 
 /mob/living/carbon/human/proc/wake_zombie()

@@ -8,6 +8,8 @@
 	var/list/allowed_races
 	/// Restricts species on the list
 	var/list/disallowed_races
+	/// Apply the shared combat species blacklist before admitting a migrant.
+	var/combat_role = FALSE
 	/// Restricts sexes if list is not null
 	var/list/allowed_sexes
 	/// Restricts ages if list is not null
@@ -34,6 +36,10 @@
 			new horse(TU)
 
 	return
+
+/datum/migrant_role/proc/get_antagonist_rank()
+	var/datum/antagonist/antag_type = antag_datum
+	return antag_type ? initial(antag_type.job_rank) : null
 
 /datum/migrant_role/pilgrim
 	name = "Pilgrim"

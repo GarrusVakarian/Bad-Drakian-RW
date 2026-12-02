@@ -21,7 +21,7 @@
 	subclass_skills = list(
 		/datum/skill/combat/swords = SKILL_LEVEL_EXPERT, //Master if any of the sword options picked
 		/datum/skill/magic/arcane = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/knives = SKILL_LEVEL_EXPERT, //ZIZO KNIFE.
 		/datum/skill/combat/polearms = SKILL_LEVEL_JOURNEYMAN, // MASTER if billhook picked
 		/datum/skill/combat/maces = SKILL_LEVEL_EXPERT, //Can side-spec into maces, but not desirable.
 		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
@@ -42,10 +42,53 @@
 	..()
 
 	if(H.mind)
+		var/obj/item/organ/testicles/testicles = H.getorganslot(ORGAN_SLOT_TESTICLES)
+		var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
+		var/obj/item/organ/vagina/vagina = H.getorganslot(ORGAN_SLOT_VAGINA)
+		var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
+
+		var/datum/organ_dna/testicles_dna = null
+		var/datum/organ_dna/breasts_dna = null
+		var/datum/organ_dna/vagina_dna = null
+		var/datum/organ_dna/penis_dna = null
+
+		if(testicles)
+			testicles_dna = testicles.create_organ_dna()
+		if(breasts)
+			breasts_dna = breasts.create_organ_dna()
+		if(vagina)
+			vagina_dna = vagina.create_organ_dna()
+		if(penis)
+			penis_dna = penis.create_organ_dna()
+
 		H.become_skeleton()
 		H.set_patron(/datum/patron/inhumen/zizo) //Your entire purpose.
 		H.adjust_blindness(-3)
 		H.mind.add_antag_datum(new /datum/antagonist/skeleton())
+
+		if(testicles_dna)
+			H.dna.organ_dna[ORGAN_SLOT_TESTICLES] = testicles_dna
+			var/obj/item/organ/testicles/testicles_new = new testicles_dna.organ_type
+			testicles_dna.imprint_organ(testicles_new)
+			testicles_new.Insert(H, TRUE, FALSE)
+		if(breasts_dna)
+			H.dna.organ_dna[ORGAN_SLOT_BREASTS] = breasts_dna
+			var/obj/item/organ/breasts/breasts_new = new breasts_dna.organ_type
+			breasts_dna.imprint_organ(breasts_new)
+			breasts_new.Insert(H, TRUE, FALSE)
+		if(vagina_dna)
+			H.dna.organ_dna[ORGAN_SLOT_VAGINA] = vagina_dna
+			var/obj/item/organ/vagina/vagina_new = new vagina_dna.organ_type
+			vagina_dna.imprint_organ(vagina_new)
+			vagina_new.Insert(H, TRUE, FALSE)
+		if(penis_dna)
+			H.dna.organ_dna[ORGAN_SLOT_PENIS] = penis_dna
+			var/obj/item/organ/vagina/penis_new = new penis_dna.organ_type
+			penis_dna.imprint_organ(penis_new)
+			penis_new.Insert(H, TRUE, FALSE)
+
+		H.update_body(TRUE)
+
 	mask = /obj/item/flowercrown/rosa //Worn by Her champions. Bring death to bring forth new life.
 	cloak = /obj/item/clothing/cloak/half
 	belt = /obj/item/storage/belt/rogue/leather/black
@@ -55,7 +98,7 @@
 	backpack_contents = list(
 		/obj/item/flashlight/flare/torch/lantern/prelit = 1,
 		/obj/item/rope/chain = 1,
-		/obj/item/rogueweapon/huntingknife = 1,
+		/obj/item/rogueweapon/huntingknife/idagger/steel/kris/zizo = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1
 		)
 	if(H.mind)
@@ -132,7 +175,7 @@
 		if("Devotio - (arming sword)")
 			r_hand = /obj/item/rogueweapon/sword/arming/zizo
 			l_hand = /obj/item/rogueweapon/shield/tower/metal/zizo
-			H.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)	
+			H.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
 
 /datum/outfit/job/roguetown/wretch/ancientchampion/choose_loadout(mob/living/carbon/human/H)
 	if(H.mind)

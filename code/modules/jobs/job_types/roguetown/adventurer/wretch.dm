@@ -12,7 +12,7 @@
 	outfit_female = null
 	display_order = JDO_WRETCH
 	show_in_credits = FALSE
-	min_pq = 30//60>50>30. What a world. Fingers crossed that folks aren't as bad with it now.
+	min_pq = 5
 	max_pq = null
 	quirk_restrictions = list(/datum/quirk/assassintarget)
 
@@ -31,10 +31,10 @@
 	same_job_respawn_delay = 1 MINUTES
 	virtue_restrictions = list(/datum/virtue/utility/zchurch_keyholder) //all wretch classes automatically get this
 	carebox_table = /datum/carebox_table/wretch
-	job_traits = list(TRAIT_STEELHEARTED, TRAIT_OUTLAW, TRAIT_HERESIARCH, TRAIT_SELF_SUSTENANCE, TRAIT_ZURCH)
+	job_traits = list(TRAIT_STEELHEARTED, TRAIT_OUTLAW, TRAIT_HERESIARCH, TRAIT_SELF_SUSTENANCE, TRAIT_ZURCH, TRAIT_BANDITCAMP)
 	job_subclasses = list(
 		/datum/advclass/wretch/licker,
-		/datum/advclass/wretch/deserter,
+		/datum/advclass/wretch/deserter_knight,
 		/datum/advclass/wretch/deserter/maa,
 		/datum/advclass/wretch/berserker,
 		/datum/advclass/wretch/hedgemage,
@@ -43,7 +43,8 @@
 		/datum/advclass/wretch/heretic/spy,
 		/datum/advclass/wretch/heretic/monk,
 		/datum/advclass/wretch/outlaw,
-		/datum/advclass/wretch/outlaw/marauder,
+		/datum/advclass/wretch/buccaneer,
+		/datum/advclass/wretch/wildwitch,
 		/datum/advclass/wretch/lunacyembracer,
 		/datum/advclass/wretch/poacher,
 		/datum/advclass/wretch/plaguebearer,
@@ -68,38 +69,37 @@
 
 // Proc for wretch to select a bounty
 /proc/wretch_select_bounty(mob/living/carbon/human/H)
-	var/bounty_poster = input(H, "Who placed a bounty on you?", "Bounty Poster") as anything in list("The Justiciary of [SSmapping.map_adjustment.realm_name]", "The Grenzelhoftian Holy See", "The Otavan Orthodoxy")
-	// Felinid said we should gate it at 100 or so on at the lowest, so that wretch cannot ezmode it.
-	var/bounty_severity = input(H, "How severe are your crimes?", "Bounty Amount") as anything in list("Misdeed", "Harm towards lyfe (+1 FOR)", "Horrific atrocities (+1 ALL STATS)")
-	var/race = H.dna.species
-	var/gender = H.gender
-	var/list/d_list = H.get_mob_descriptors()
-	var/descriptor_height = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_HEIGHT), "%DESC1%")
-	var/descriptor_body = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
-	var/descriptor_voice = build_coalesce_description_nofluff(d_list, H, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
-	var/bounty_total = rand(100, 400) // Just in case
-	switch(bounty_severity)
-		if("Misdeed")
-			bounty_total = rand(100, 200)
-		if("Harm towards lyfe (+1 FOR)")
-			bounty_total = rand(200, 300)
-			H.change_stat("fortune", 1)
-		if("Horrific atrocities (+1 ALL STATS)")
-			bounty_total = rand(300, 400) // Let's not make it TOO profitable
-			H.change_stat("strength", 1)
-			H.change_stat("perception", 1)
-			H.change_stat("intelligence", 1)
-			H.change_stat("constitution", 1)
-			H.change_stat("willpower", 1)
-			H.change_stat("speed", 1)
-			H.change_stat("fortune", 1)
-			if(bounty_poster == "The Justiciary of [SSmapping.map_adjustment.realm_name]")
-				GLOB.outlawed_players += H.real_name
-			else
-				GLOB.excommunicated_players += H.real_name
-	var/my_crime = input(H, "What is your crime?", "Crime") as text|null
-	if (!my_crime)
-		my_crime = "crimes against the Crown"
-	add_bounty(H.real_name, race, gender, descriptor_height, descriptor_body, descriptor_voice, bounty_total, FALSE, my_crime, bounty_poster)
-	to_chat(H, span_danger("You are playing an Antagonist role. By choosing to spawn as a Wretch, you are expected to actively create conflict with other players. Failing to play this role with the appropriate gravitas may result in punishment for Low Roleplay standards."))
+	if(QDELETED(H) || !H.mind)
+		return
+	var/list/preset = H.bounty_presets?["Wretch"]
+	var/issuer = choose_spawn_bounty_issuer(H, "Wretch", preset)
+	if(QDELETED(H))
+		return
+	var/bounty_severity = choose_spawn_bounty_tier(H, "Wretch", preset)
+	if(QDELETED(H))
+		return
+	var/description_level = BOUNTY_DESCRIPTION_FULL
+	var/recognition = BOUNTY_RECOGNITION_FACE
+	if(bounty_severity == "Misdeed")
+		var/visibility = preset ? preset["visibility"] : (H.client ? choose_bounty_description(H, "Wretch") : null)
+		if(visibility != "full")
+			description_level = BOUNTY_DESCRIPTION_BUILD
+			recognition = BOUNTY_RECOGNITION_NONE
+	else if(bounty_severity == "Horrific atrocities")
+		recognition = preset ? preset["recognition"] : choose_bounty_recognition(H)
+		if(isnull(recognition))
+			recognition = BOUNTY_RECOGNITION_FACE
+	if(QDELETED(H))
+		return
+	var/my_crime = choose_spawn_bounty_crime(H, preset)
+	if(QDELETED(H))
+		return
+	// Keep the existing legal or religious consequences of the highest tier.
+	if(bounty_severity == "Horrific atrocities")
+		if(issuer == "justiciary")
+			GLOB.outlawed_players |= H.real_name
+		else
+			GLOB.excommunicated_players |= H.real_name
+	var/bounty_total = roll_character_bounty_reward("Wretch", bounty_severity)
+	add_character_bounty(H, bounty_total, FALSE, my_crime, character_bounty_issuer(issuer), description_level, recognition)
 	H.playsound_local(get_turf(H), 'sound/music/traitor.ogg', 60, FALSE, pressure_affected = FALSE)

@@ -151,8 +151,8 @@
 	flags_1 = null
 	possible_item_intents = list(/datum/intent/use, /datum/intent/hit)
 	slot_flags = ITEM_SLOT_HIP
-	//remove the = null to re-add the torch crackle sounds. (???? what the fuck)
-	var/datum/looping_sound/torchloop/soundloop = null
+	/// Mob receiving this torch's carried ambience
+	var/mob/last_carrier
 	//added for torch burnout
 	var/should_self_destruct = TRUE
 	max_integrity = 50
@@ -171,15 +171,31 @@
 			if("onbelt")
 				return list("shrink" = 0.3,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
 
-/obj/item/flashlight/flare/torch/Initialize(mapload)
-//	GLOB.weather_act_upon_list += src
-	. = ..()
-	if(soundloop)
-		soundloop = new(src, FALSE)
-
 /obj/item/flashlight/flare/torch/Destroy()
-//	GLOB.weather_act_upon_list -= src
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/torch)
 	. = ..()
+
+/**
+ * Updates the torch's private ambience source for its carrier.
+ *
+ * Loose torches are never indexed. A torch placed in a sconce is heard through the sconce's source
+ * instead.
+ */
+/obj/item/flashlight/flare/torch/proc/update_point_ambience()
+	var/lit = on && !QDELETED(src)
+	var/mob/carrier = (lit && ismob(loc)) ? loc : null
+	if(last_carrier && last_carrier != carrier)
+		SSpoint_ambience.clear_self_source(last_carrier, src, lit)
+	last_carrier = carrier
+	if(carrier)
+		SSpoint_ambience.set_self_source(carrier, src)
+	// The carrier or sconce supplies the sound. The torch itself must not remain in the source
+	// index
+	SSpoint_ambience.unregister_source(src, /datum/point_ambience_category/torch)
+
+/obj/item/flashlight/flare/torch/Moved(atom/OldLoc, Dir)
+	. = ..()
+	update_point_ambience()
 
 /obj/item/flashlight/flare/torch/process()
 	open_flame(heat)
@@ -233,10 +249,9 @@
 
 /obj/item/flashlight/flare/torch/turn_off()
 	playsound(src.loc, 'sound/items/firesnuff.ogg', 100)
-	if(soundloop)
-		soundloop.stop()
 	STOP_PROCESSING(SSobj, src)
 	..()
+	update_point_ambience()
 	if(ismob(loc))
 		var/mob/M = loc
 		M.update_inv_hands()
@@ -251,8 +266,7 @@
 			damtype = BURN
 			update_brightness()
 			force = on_damage
-			if(soundloop)
-				soundloop.start()
+			update_point_ambience()
 			if(ismob(loc))
 				var/mob/M = loc
 				M.update_inv_hands()
@@ -430,6 +444,15 @@
 	weather_resistant = TRUE
 	metalizer_result = null
 	dropshrink = 0.8
+	var/open = TRUE
+	var/list/occupants = list()
+	var/max_occupants = 2
+
+/// Lampterns do not use the torch crackle when lit or carried
+/obj/item/flashlight/flare/torch/lantern/update_point_ambience()
+	if(last_carrier)
+		SSpoint_ambience.clear_self_source(last_carrier, src)
+		last_carrier = null
 
 /obj/item/flashlight/flare/torch/lantern/afterattack(atom/movable/A, mob/user, proximity)
 	. = ..()
@@ -442,11 +465,16 @@
 			A.fire_act(3,3)
 
 /obj/item/flashlight/flare/torch/lantern/process()
+	if(!on)
+		return PROCESS_KILL
 	open_flame(heat)
 	fuel = max(fuel - 1, 0)
-	if(!fuel || !on)
+	if(!fuel)
 		turn_off()
-		STOP_PROCESSING(SSobj, src)
+
+/obj/item/flashlight/flare/torch/lantern/attack_self(mob/user)
+	if(on)
+		turn_off()
 
 /obj/item/flashlight/flare/torch/lantern/getonmobprop(tag)
 	. = ..()
@@ -456,6 +484,179 @@
 				return list("shrink" = 0.4,"sx" = -2,"sy" = -4,"nx" = 9,"ny" = -4,"wx" = -3,"wy" = -4,"ex" = 2,"ey" = -4,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0)
 			if("onbelt")
 				return list("shrink" = 0.3,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
+
+//------------BEGIN LANTERN SEELIE CARRYING CODE--------------//
+
+/obj/item/flashlight/flare/torch/lantern/Destroy()
+	if(locate(/mob/living) in contents)
+		var/turf/eject_turf = get_turf(drop_location()) || find_safe_turf(extended_safety_checks = TRUE)
+		if(eject_turf)
+			for(var/mob/living/occupant in contents.Copy())
+				occupant.forceMove(eject_turf)
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/obj/item/flashlight/flare/torch/lantern/fire_act(added, maxstacks)
+	if(occupants.len)
+		to_chat(loc, span_warning("There is an occupant, you'll burn them!"))
+		return FALSE
+	return ..()
+
+//On exiting the lantern
+/obj/item/flashlight/flare/torch/lantern/Exited(atom/movable/occupant)
+	. = ..()
+	if(!(occupant in occupants))
+		return
+	occupants -= occupant
+	if(occupants.len || QDELETED(src))
+		return
+	icon_state = initial(icon_state)
+	item_state = initial(item_state)
+	set_light_color(initial(light_color))
+	set_light_on(FALSE)
+	if(ismob(loc))
+		var/mob/holder = loc
+		holder.update_inv_hands()
+		holder.update_inv_belt()
+
+//On being examined
+/obj/item/flashlight/flare/torch/lantern/examine(mob/user)
+	. = ..()
+	if(occupants.len)
+		for(var/V in occupants)
+			var/mob/living/L = V
+			. += span_notice("It has [L] inside.")
+	else
+		. += span_notice("It has nothing inside.")
+
+//Door closing and opening proc
+/obj/item/flashlight/flare/torch/lantern/rmb_self(mob/living/user)
+	if(open)
+		to_chat(user, span_notice("I close [src]'s door."))
+		playsound(user, 'sound/blank.ogg', 50, TRUE)
+		open = FALSE
+	else
+		to_chat(user, span_notice("I open [src]'s door."))
+		playsound(user, 'sound/blank.ogg', 50, TRUE)
+		open = TRUE
+
+//Handles loading of lantern via "attacking" (clicking) on mob with it
+/obj/item/flashlight/flare/torch/lantern/attack(mob/living/target, mob/living/user)
+	if(!(istype(user.rmb_intent, /datum/rmb_intent/weak)))	//Only allow caging seelie via weak intent rmb
+		return ..()
+	if(!HAS_TRAIT(target, TRAIT_TINY))
+		to_chat(user, span_warning("How could they possibly fit?"))
+		return
+	if(target.buckled)	//Seelie is buckled
+		to_chat(user, span_warning("Unbuckle them first."))
+		return
+	if((isseelie(user)) && HAS_TRAIT(target, TRAIT_TINY))	//Left this one as a seelie check since they shrink items
+		to_chat(user, span_warning("You shrink the [src] by holding it, they cant fit!"))
+		return
+	load_occupant(user, target)
+
+//Gets called when movement allows mob out of lantern
+/obj/item/flashlight/flare/torch/lantern/relaymove(mob/living/user, direction)
+	if(open)
+		loc.visible_message(span_notice("[user] climbs out of [src]!"), \
+		span_warning("[user] jumps out of [src]!"))
+		remove_occupant(user)
+		return
+
+//Allows seelie held in the lantern the opportunity to unlock it from inside
+/obj/item/flashlight/flare/torch/lantern/container_resist(mob/living/user)	//This spams messages while movement key is held down
+	user.changeNext_move(CLICK_CD_BREAKOUT)
+	user.last_special = world.time + CLICK_CD_BREAKOUT
+	loc.visible_message(span_warning("[src] starts rattling as something pushes against the door!"), null, null, null, user)
+	to_chat(user, span_notice("I start pushing against the door of the [src]..."))
+	if(do_after(user, 200, target = src) && !open && (user in occupants))
+		loc.visible_message(span_warning("[user] shoves out of [src]!"), null, null, null, user)
+		to_chat(user, span_notice("I force open the [src]'s door and fall out!"))
+		open = TRUE
+		remove_occupant(user)
+	else
+		to_chat(user, span_notice("I fail to break out of [src]..."))
+
+//Handle something (O) drag dropped onto lamp by (user)
+/obj/item/flashlight/flare/torch/lantern/MouseDrop_T(atom/movable/O, mob/living/user)
+	if(isliving(O))
+		var/mob/living/l_object = O
+		if(l_object == user && can_accept_occupant(l_object, user))
+			loc.visible_message(span_notice("[user] starts climbing into [src]!"), \
+			span_warning("[user] starts climbing into [src]!"))
+			if(do_after(user, 120, target = src))
+				add_occupant(l_object)
+
+//Unloads via click-dragging onto an empty tile
+/obj/item/flashlight/flare/torch/lantern/MouseDrop(atom/over_atom)
+	. = ..()
+	if(usr && Adjacent(usr) && isopenturf(over_atom) && over_atom.Adjacent(usr) && open && occupants.len)
+		usr.visible_message(span_notice("[usr] unloads [src]."), \
+		span_notice("I unload [src] onto [over_atom]."))
+		for(var/mob/living/occupant in occupants.Copy())
+			remove_occupant(occupant, over_atom)
+
+/obj/item/flashlight/flare/torch/lantern/proc/can_accept_occupant(mob/living/occupant, mob/living/user)
+	if(QDELETED(src) || !istype(occupant) || QDELETED(occupant) || (occupant in occupants))
+		return FALSE
+	if(!HAS_TRAIT(occupant, TRAIT_TINY) || occupant.buckled)
+		return FALSE
+	if(!open)
+		to_chat(user, span_warning("I need to open [src]'s door!"))
+		return FALSE
+	if(on)
+		to_chat(user, span_warning("[src] is lit!"))
+		return FALSE
+	if(occupants.len >= max_occupants)
+		to_chat(user, span_warning("[src] is full!"))
+		return FALSE
+	return TRUE
+
+//Handle the actual loading of the seelie
+/obj/item/flashlight/flare/torch/lantern/proc/load_occupant(mob/living/user, mob/living/target)
+	if(!can_accept_occupant(target, user))
+		return
+	user.visible_message(span_notice("[user] starts loading [target] into [src]."), \
+	span_notice("I start loading [target] into [src]..."), null, null, target)
+	to_chat(target, span_danger("[user] starts loading you into [user.p_their()] [name]!"))
+	if(!do_mob(user, target, 30))
+		return
+	if(!user.is_holding(src) || !target.Adjacent(user))
+		return
+	if(!add_occupant(target, user))
+		return
+	user.visible_message(span_notice("[user] loads [target] into [src]!"), \
+	span_notice("I load [target] into [src]."), null, null, target)
+	to_chat(target, span_danger("[user] loads you into [user.p_their()] [name]!"))
+
+//Adds the seelie to the list of occupants
+/obj/item/flashlight/flare/torch/lantern/proc/add_occupant(mob/living/occupant, mob/living/user = occupant)
+	if(!can_accept_occupant(occupant, user))
+		return FALSE
+	if(!occupant.forceMove(src))
+		return FALSE
+	occupants += occupant
+	if(occupants.len > 1)
+		return TRUE
+	// Only a flame sets on and registers for fuel processing.
+	icon_state = "lantern_wisp"
+	set_light_color("#6e55fc")
+	set_light_on(TRUE)
+	if(ismob(src.loc))
+		var/mob/M = src.loc
+		M.update_inv_hands()
+		M.update_inv_belt()
+	return TRUE
+
+//Removes the seelie from the list of occupants
+/obj/item/flashlight/flare/torch/lantern/proc/remove_occupant(mob/living/occupant, turf/new_turf)
+	if(!istype(occupant) || !(occupant in occupants))
+		return
+	var/atom/destination = new_turf || drop_location()
+	if(destination && occupant.forceMove(destination))
+		occupant.setDir(SOUTH)
+
+//------------END LANTERN SEELIE CARRYING CODE--------------//
 
 /obj/item/flashlight/flare/torch/lantern/prelit/Initialize(mapload) //Prelit version
 	. = ..()
@@ -564,8 +765,7 @@
 			playsound(get_turf(user), 'sound/foley/dropsound/food_drop.ogg', 60, TRUE, -1)
 			fuel += 120 MINUTES
 			if(istype(I, /obj/item/candle/yellow/lit))
-				on = TRUE
-				update_brightness()
+				fire_act()
 			qdel(I)
 	return ..()
 

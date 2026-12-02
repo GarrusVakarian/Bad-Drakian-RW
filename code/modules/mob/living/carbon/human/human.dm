@@ -79,12 +79,6 @@
 			return
 		if(!buckle_mob(user, TRUE, FALSE))
 			return
-		var/datum/component/riding/human/riding_datum = LoadComponent(/datum/component/riding/human)
-		riding_datum.vehicle_move_delay = 4
-		if(user.mind)
-			var/riding_skill = user.get_skill_level(/datum/skill/misc/riding)
-			if(riding_skill)
-				riding_datum.vehicle_move_delay = max(1, 3 - (riding_skill * 0.2))
 		return TRUE
 #endif
 
@@ -93,6 +87,8 @@
 	sexcon = new /datum/sex_controller(src)
 #endif
 	verbs += /mob/living/proc/lay_down
+	RegisterSignal(src, list(SIGNAL_ADDTRAIT(TRAIT_PONYGIRL_RIDEABLE), SIGNAL_REMOVETRAIT(TRAIT_PONYGIRL_RIDEABLE)), PROC_REF(update_rider_steering_verb))
+	update_rider_steering_verb()
 
 	icon_state = ""		//Remove the inherent human icon that is visible on the map editor. We're rendering ourselves limb by limb, having it still be there results in a bug where the basic human icon appears below as south in all directions and generally looks nasty.
 
@@ -144,6 +140,15 @@
 	set name = "Toggle Keen Ears"
 	set category = "IC"
 	toggle_keen_ears()
+
+/mob/living/carbon/human/verb/relationship_board()
+	set name = "Relationship Board"
+	set category = "IC"
+	if(!client)
+		return
+	if(!client.prefs.family_menu)
+		client.prefs.family_menu = new(client.prefs)
+	client.prefs.family_menu.show(src)
 
 /mob/living/carbon/human/ZImpactDamage(turf/T, levels)
 	var/obj/item/bodypart/affecting
@@ -197,6 +202,7 @@
 	QDEL_NULL(sunder_light_obj)
 	QDEL_NULL(devotion)
 	GLOB.human_list -= src
+	SSfamilytree.viable_spouses -= src
 	if(current_fellowship)
 		current_fellowship.remove_member(src, reason = FELLOWSHIP_REASON_DESTROYED)
 		current_fellowship = null
@@ -223,171 +229,218 @@
 
 	return //RTchange
 
-/mob/living/carbon/human/show_inv(mob/user)
-	user.set_machine(src)
-	var/list/obscured = check_obscured_slots()
-	var/list/dat = list()
+/mob/living/carbon/human/show_inv(mob/user, refresh = FALSE)
+	if(refresh)
+		SStgui.update_uis(src)
+	else
+		ui_interact(user)
 
-	dat += "<table>"
+/mob/living/carbon/human/ui_status(mob/user, datum/ui_state/state)
+	if(!user?.client || !in_range(src, user))
+		return UI_CLOSE
+	if(isobserver(user))
+		return IsAdminGhost(user) ? UI_INTERACTIVE : UI_UPDATE
+	if(!isliving(user))
+		return UI_CLOSE
+	return user.shared_ui_interaction(src)
 
+/mob/living/carbon/human/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "CharacterStrip", "Character Strip")
+		ui.open()
+
+/// The displayed slots are also the allowlist used by the strip actions.
+/mob/living/carbon/human/proc/strip_panel_equipment()
+	var/static/list/equipment = list(
+		"Head and neck" = list(
+			list(SLOT_HEAD, "Head"),
+			list(SLOT_WEAR_MASK, "Mask"),
+			list(SLOT_MOUTH, "Mouth"),
+			list(SLOT_NECK, "Neck"),
+		),
+		"Back" = list(
+			list(SLOT_CLOAK, "Cloak"),
+			list(SLOT_BACK_R, "Right back"),
+			list(SLOT_BACK_L, "Left back"),
+		),
+		"Torso" = list(
+			list(SLOT_ARMOR, "Armor"),
+			list(SLOT_SHIRT, "Shirt"),
+			list(SLOT_GLOVES, "Gloves"),
+			list(SLOT_RING, "Ring"),
+			list(SLOT_WRISTS, "Wrists"),
+		),
+		"Waist" = list(
+			list(SLOT_BELT, "Belt"),
+			list(SLOT_BELT_R, "Right hip"),
+			list(SLOT_BELT_L, "Left hip"),
+		),
+		"Legs" = list(
+			list(SLOT_PANTS, "Trousers"),
+			list(SLOT_SHOES, "Boots"),
+		),
+	)
+	return equipment
+
+/mob/living/carbon/human/proc/strip_panel_row(slot, label, obj/item/item, obscured = FALSE, hand_index = 0)
+	return list(
+		"slot" = slot,
+		"hand" = hand_index,
+		"label" = label,
+		"item" = (item && !obscured && !(item.item_flags & ABSTRACT)) ? "[item]" : null,
+		"obscured" = obscured,
+	)
+
+/mob/living/carbon/human/ui_data(mob/user)
+	var/list/groups = list()
+	var/list/loot = list()
+	var/list/data = list("target" = "[src]", "groups" = groups, "loot" = loot)
 	if(is_unclaimed_corpse())
+		loot += list(list("id" = LOOT_FILTER_ALL, "label" = "Loot Everything"))
 		var/has_fabric = FALSE
 		var/has_smelt = FALSE
-		for(var/obj/item/I in (get_equipped_items(TRUE) | held_items))
-			if((I.item_flags & ABSTRACT) || !I.canStrip(user, src))
+		for(var/obj/item/item in (get_equipped_items(TRUE) | held_items))
+			if((item.item_flags & ABSTRACT) || !item.canStrip(user, src))
 				continue
-			if(I.is_salvageable())
-				has_fabric = TRUE
-			if(I.is_smeltable())
-				has_smelt = TRUE
+			has_fabric ||= item.is_salvageable()
+			has_smelt ||= item.is_smeltable()
 			if(has_fabric && has_smelt)
 				break
-		dat += "<tr><td><A href='?src=[REF(src)];strip_all=[LOOT_FILTER_ALL]'><B>Loot Everything</B></A></td></tr>"
 		if(has_fabric)
-			dat += "<tr><td><A href='?src=[REF(src)];strip_all=[LOOT_FILTER_FABRIC]'>Loot Fabric</A></td></tr>"
+			loot += list(list("id" = LOOT_FILTER_FABRIC, "label" = "Loot Fabric"))
 		if(has_smelt)
-			dat += "<tr><td><A href='?src=[REF(src)];strip_all=[LOOT_FILTER_SMELT]'>Loot Smeltable</A></td></tr>"
-		dat += "<tr><td><hr></td></tr>"
+			loot += list(list("id" = LOOT_FILTER_SMELT, "label" = "Loot Smeltable"))
 
+	var/list/restraints = list()
 	if(handcuffed)
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_HANDCUFFED]'>Remove [handcuffed]</A></td></tr>"
+		restraints += list(strip_panel_row(SLOT_HANDCUFFED, "Hand restraints", handcuffed))
 	if(legcuffed)
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_LEGCUFFED]'>Remove [legcuffed]</A></td></tr>"
+		restraints += list(strip_panel_row(SLOT_LEGCUFFED, "Leg restraints", legcuffed))
+	if(length(restraints))
+		groups += list(list("name" = "Restraints", "rows" = restraints))
 
-	dat += "<tr><td><hr></td></tr>"
+	var/list/hands = list()
+	for(var/index in 1 to length(held_items))
+		hands += list(strip_panel_row(SLOT_HANDS, get_held_index_name(index), get_item_for_held_index(index), hand_index = index))
+	groups += list(list("name" = "Hands", "rows" = hands))
 
-	for(var/i in 1 to held_items.len)
-		var/obj/item/I = get_item_for_held_index(i)
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_HANDS];hand_index=[i]'>[(I && !(I.item_flags & ABSTRACT)) ? I : "<font color=grey>[get_held_index_name(i)]</font>"]</a></td></tr>"
-
-	dat += "<tr><td><hr></td></tr>"
-
-//	if(has_breathable_mask && istype(back, /obj/item/tank))
-//		dat += "&nbsp;<A href='?src=[REF(src)];internal=[SLOT_BACK]'>[internal ? "Disable Internals" : "Set Internals"]</A>"
-
-//	dat += "<tr><td><B>HEAD</B></td></tr>"
-
-	//head
-	if(SLOT_HEAD in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_HEAD]'>[(head && !(head.item_flags & ABSTRACT)) ? head : "<font color=grey>Head</font>"]</A></td></tr>"
-
-	if(SLOT_WEAR_MASK in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_WEAR_MASK]'>[(wear_mask && !(wear_mask.item_flags & ABSTRACT)) ? wear_mask : "<font color=grey>Mask</font>"]</A></td></tr>"
-
-	if(SLOT_MOUTH in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_MOUTH]'>[(mouth && !(mouth.item_flags & ABSTRACT)) ? mouth : "<font color=grey>Mouth</font>"]</A></td></tr>"
-
-	if(SLOT_NECK in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_NECK]'>[(wear_neck && !(wear_neck.item_flags & ABSTRACT)) ? wear_neck : "<font color=grey>Neck</font>"]</A></td></tr>"
-
-	dat += "<tr><td><hr></td></tr>"
-
-//	dat += "<tr><td><B>BACK</B></td></tr>"
-
-	if(SLOT_CLOAK in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_CLOAK]'>[(cloak && !(cloak.item_flags & ABSTRACT)) ? cloak : "<font color=grey>Cloak</font>"]</A></td></tr>"
-
-	if(SLOT_BACK_R in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_BACK_R]'>[(backr && !(backr.item_flags & ABSTRACT)) ? backr : "<font color=grey>Back</font>"]</A></td></tr>"
-
-	if(SLOT_BACK_L in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_BACK_L]'>[(backl && !(backl.item_flags & ABSTRACT)) ? backl : "<font color=grey>Back</font>"]</A></td></tr>"
-
-	dat += "<tr><td><hr></td></tr>"
-
-//	dat += "<tr><td><B>TORSO</B></td></tr>"
-
-	if(SLOT_ARMOR in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_ARMOR]'>[(wear_armor && !(wear_armor.item_flags & ABSTRACT)) ? wear_armor : "<font color=grey>Armor</font>"]</A></td></tr>"
-
-	if(SLOT_SHIRT in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_SHIRT]'>[(wear_shirt && !(wear_shirt.item_flags & ABSTRACT)) ? wear_shirt : "<font color=grey>Shirt</font>"]</A></td></tr>"
-
-	if(SLOT_GLOVES in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_GLOVES]'>[(gloves && !(gloves.item_flags & ABSTRACT)) ? gloves : "<font color=grey>Gloves</font>"]</A></td></tr>"
-
-	if(SLOT_RING in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_RING]'>[(wear_ring && !(wear_ring.item_flags & ABSTRACT)) ? wear_ring : "<font color=grey>Ring</font>"]</A></td></tr>"
-
-	if(SLOT_WRISTS in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_WRISTS]'>[(wear_wrists && !(wear_wrists.item_flags & ABSTRACT)) ? wear_wrists : "<font color=grey>Wrists</font>"]</A></td></tr>"
-
-	dat += "<tr><td><hr></td></tr>"
-
-//	dat += "<tr><td><B>WAIST</B></td></tr>"
-
-	if(SLOT_BELT in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_BELT]'>[(belt && !(belt.item_flags & ABSTRACT)) ? belt : "<font color=grey>Belt</font>"]</A></td></tr>"
-
-	if(SLOT_BELT_R in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_BELT_R]'>[(beltr && !(beltr.item_flags & ABSTRACT)) ? beltr : "<font color=grey>Hip</font>"]</A></td></tr>"
-
-	if(SLOT_BELT_L in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_BELT_L]'>[(beltl && !(beltl.item_flags & ABSTRACT)) ? beltl : "<font color=grey>Hip</font>"]</A></td></tr>"
-
-	dat += "<tr><td><hr></td></tr>"
-
-//	dat += "<tr><td><B>LEGS</B></td></tr>"
-
-	if(SLOT_PANTS in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_PANTS]'>[(wear_pants && !(wear_pants.item_flags & ABSTRACT)) ? wear_pants : "<font color=grey>Trousers</font>"]</A></td></tr>"
-
-	if(SLOT_SHOES in obscured)
-		dat += "<tr><td><font color=grey>Obscured</font></td></tr>"
-	else
-		dat += "<tr><td><A href='?src=[REF(src)];item=[SLOT_SHOES]'>[(shoes && !(shoes.item_flags & ABSTRACT)) ? shoes : "<font color=grey>Boots</font>"]</A></td></tr>"
-
-	dat += "<tr><td><hr></td></tr>"
-
+	var/list/obscured = check_obscured_slots()
+	var/list/equipment = strip_panel_equipment()
+	for(var/group in equipment)
+		var/list/rows = list()
+		for(var/list/slot_spec as anything in equipment[group])
+			var/slot = slot_spec[1]
+			rows += list(strip_panel_row(slot, slot_spec[2], get_item_by_slot(slot), slot in obscured))
+		groups += list(list("name" = group, "rows" = rows))
 #ifdef MATURESERVER
 	if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
-		dat += "<tr><td><BR><B>Underwear:</B> <A href='?src=[REF(src)];undiesthing=1'>[!underwear ? "Nothing" : "Remove"]</A></td></tr>"
-	dat += "<tr><td><hr></td></tr>"
-	if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
-		dat += "<tr><td><BR><B>Legwear:</B> <A href='?src=[REF(src)];legwearsthing=1'>[!legwear_socks ? "Nothing" : "Remove"]</A></td></tr>"
-		var/chastity_row = modular_strippanel_chastity_row()
-		if(chastity_row)
-			dat += "<tr><td><hr></td></tr>"
-			dat += chastity_row
+		data["clothing"] = list(
+			list("id" = "underwear", "label" = "Underwear", "status" = underwear ? "Remove" : "Nothing"),
+			list("id" = "legwear", "label" = "Legwear", "status" = legwear_socks ? "Remove" : "Nothing"),
+			list("id" = "chastity", "label" = "Chastity", "status" = chastity_device ? (HAS_TRAIT(src, TRAIT_CHASTITY_LOCKED) ? "Locked" : "Remove") : "Nothing"),
+		)
 #endif
+	return data
 
-	dat += {"</table>"}
+/mob/living/carbon/human/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+	var/mob/user = ui.user
+	if(!user?.canUseTopic(src, BE_CLOSE, NO_DEXTERITY))
+		return FALSE
+	switch(action)
+		if("loot")
+			var/filter = params["filter"]
+			if(!(filter in list(LOOT_FILTER_ALL, LOOT_FILTER_FABRIC, LOOT_FILTER_SMELT)))
+				return FALSE
+			user.stripPanelUnequipAll(src, filter)
+			return TRUE
+		if("slot")
+			return strip_panel_use_slot(user, params["slot"], params["hand"])
+#ifdef MATURESERVER
+		if("underwear")
+			return strip_panel_remove_underwear(user)
+		if("legwear")
+			return strip_panel_remove_legwear(user)
+		if("chastity")
+			return modular_handle_chastitything(user)
+#endif
+	return FALSE
 
-	var/datum/browser/popup = new(user, "mob[REF(src)]", "[src]", 220, 690)
-	popup.set_content(dat.Join())
-	popup.open()
+/mob/living/carbon/human/proc/strip_panel_use_slot(mob/user, slot, hand_index)
+	if(!isnum(slot) || !isnum(hand_index))
+		return FALSE
+	var/obj/item/item
+	var/where = slot
+	if(slot == SLOT_HANDS)
+		if(hand_index < 1 || hand_index > length(held_items) || round(hand_index) != hand_index)
+			return FALSE
+		item = get_item_for_held_index(hand_index)
+		where = list(slot, hand_index)
+	else
+		if(hand_index || (slot in check_obscured_slots()))
+			return FALSE
+		var/list/equipment = strip_panel_equipment()
+		var/allowed = slot == SLOT_HANDCUFFED || slot == SLOT_LEGCUFFED
+		for(var/group in equipment)
+			for(var/list/slot_spec as anything in equipment[group])
+				if(slot == slot_spec[1])
+					allowed = TRUE
+					break
+			if(allowed)
+				break
+		if(!allowed)
+			return FALSE
+		item = get_item_by_slot(slot)
+		if(!item && (slot == SLOT_HANDCUFFED || slot == SLOT_LEGCUFFED))
+			return FALSE
+	if(item)
+		if(item.item_flags & ABSTRACT)
+			return FALSE
+		user.stripPanelUnequip(item, src, where)
+	else
+		user.stripPanelEquip(null, src, where)
+	return TRUE
+
+/mob/living/carbon/human/proc/strip_panel_remove_underwear(mob/user)
+	if(!get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, grabs = FALSE, skipundies = TRUE))
+		to_chat(user, span_warning("I can't reach that! Something is covering it."))
+		return FALSE
+	if(!underwear)
+		return FALSE
+	var/obj/item/original = underwear
+	user.visible_message(span_warning("[user] starts taking off [src]'s [underwear.name]."),span_warning("I start taking off [src]'s [underwear.name]..."))
+	if(do_after(user, 50, needhand = 1, target = src) && underwear == original && !QDELETED(original))
+		var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
+		chest?.remove_bodypart_feature(underwear.undies_feature)
+		underwear.forceMove(get_turf(src))
+		if(iscarbon(user))
+			var/mob/living/carbon/C = user
+			C.put_in_hands(underwear)
+		underwear = null
+		return TRUE
+	return FALSE
+
+/mob/living/carbon/human/proc/strip_panel_remove_legwear(mob/user)
+	if(!get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, grabs = FALSE, skipundies = TRUE))
+		to_chat(user, span_warning("I can't reach that! Something is covering it."))
+		return FALSE
+	if(!legwear_socks)
+		return FALSE
+	var/obj/item/original = legwear_socks
+	user.visible_message(span_warning("[user] starts taking off [src]'s [legwear_socks.name]."),span_warning("I start taking off [src]'s [legwear_socks.name]..."))
+	if(do_after(user, 50, needhand = 1, target = src) && legwear_socks == original && !QDELETED(original))
+		var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
+		chest?.remove_bodypart_feature(legwear_socks.legwears_feature)
+		legwear_socks.forceMove(get_turf(src))
+		if(iscarbon(user))
+			var/mob/living/carbon/C = user
+			C.put_in_hands(legwear_socks)
+		legwear_socks = null
+		return TRUE
+	return FALSE
 
 // called when something steps onto a human
 // this could be made more general, but for now just handle mulebot
@@ -714,6 +767,7 @@
 	spill_embedded_objects()
 	set_heartattack(FALSE)
 	drunkenness = 0
+	sunder_stacks = 0
 	. = ..()
 	mark_zone_selector_hud_dirty()
 
@@ -730,7 +784,45 @@
  * out of one or stamped onto one, see [/datum/mind/proc/transfer_to].
  */
 /mob/living/carbon/human/proc/is_shapeshift_shell()
-	return istype(src, /mob/living/carbon/human/species/wildshape) || istype(src, /mob/living/carbon/human/species/werewolf)
+	return istype(src, /mob/living/carbon/human/species/lessershift) || istype(src, /mob/living/carbon/human/species/wildshape) || istype(src, /mob/living/carbon/human/species/werewolf)
+
+/// The original character owns listings; temporary forms only borrow the connection.
+/mob/living/carbon/human/proc/get_shapeshift_owner()
+	RETURN_TYPE(/mob/living/carbon/human)
+	if(QDELETED(src))
+		return null
+	if(!is_shapeshift_shell())
+		return src
+	var/mob/living/carbon/human/owner = src
+	var/list/visited = list()
+	while(owner.is_shapeshift_shell())
+		if(owner in visited)
+			return null
+		visited += owner
+		var/mob/living/carbon/human/original = owner.stored_mob
+		if(!istype(original) || QDELETED(original) || original.loc != owner)
+			return null
+		owner = original
+	return QDELETED(owner) ? null : owner
+
+/// Resolve a stored character to its outermost form without trusting last_mind.
+/mob/living/carbon/human/proc/get_shapeshift_actor()
+	RETURN_TYPE(/mob/living/carbon/human)
+	if(QDELETED(src))
+		return null
+	if(!ishuman(loc))
+		return src
+	var/mob/living/carbon/human/actor = src
+	var/list/visited = list()
+	while(ishuman(actor.loc))
+		var/mob/living/carbon/human/shell = actor.loc
+		if(!shell.is_shapeshift_shell() || shell.stored_mob != actor)
+			break
+		if(QDELETED(shell) || (shell in visited))
+			return null
+		visited += shell
+		actor = shell
+	return actor
 
 /mob/living/carbon/human/is_literate()
 	if(mind)
@@ -744,10 +836,13 @@
 	return TRUE
 
 /mob/living/carbon/human/vomit(lost_nutrition = 10, blood = 0, stun = 1, distance = 0, message = 1, toxic = 0)
+	if(mind?.has_antag_datum(/datum/antagonist/skeleton)) // Skeletons don't have stomachs.
+		return 0
+
 	if(blood && (NOBLOOD in dna.species.species_traits) && !HAS_TRAIT(src, TRAIT_TOXINLOVER))
 		if(message)
 			visible_message(span_warning("[src] dry heaves!"), \
-							span_danger("I try to throw up, but there's nothing in your stomach!"))
+							span_danger("I try to throw up, but there's nothing in my stomach!"))
 		if(stun)
 			Immobilize(200)
 		return 1
@@ -802,10 +897,12 @@
 							nsfw_img_gallery = list()
 							client.prefs?.img_gallery = list()
 							client.prefs?.nsfw_img_gallery = list()
+							client.prefs?.blocked_links = list()
 						else
 							return
 					client.prefs?.save_preferences()
 					client.prefs?.save_character()
+					client.prefs?.refresh_character_gallery()
 
 	if(href_list[VV_HK_PURGE_SLOT])
 		if(!check_rights(R_SPAWN))
@@ -843,24 +940,17 @@
 					client.prefs?.song_title = null
 					client.prefs?.img_gallery = list()
 					client.prefs?.nsfw_img_gallery = list()
+					client.prefs?.blocked_links = list()
 					client.prefs?.save_preferences()
 					client.prefs?.save_character()
+					client.prefs?.refresh_character_gallery()
 					to_chat(usr, span_warn("Slot purged successfully."))
 				else
 					to_chat(usr, span_warn("Slot purged partially. (Client inaccessible -- likely disconnected)"))
 	if(href_list[VV_HK_REAPPLY_PREFS])
 		if(!check_rights(R_SPAWN))
 			return
-		if(!client || !client.prefs)
-			return
-		//make reapply prefs work for gnolls
-		if(dna?.species?.id == "gnoll")
-			if(!apply_gnoll_preferences(FALSE))
-				reapply_live_preferences()
-			set_blindness(0)
-			regenerate_icons()
-		else
-			reapply_live_preferences()
+		admin_pref_refresh(usr)
 	if(href_list[VV_HK_SET_SPECIES])
 		if(!check_rights(R_SPAWN))
 			return
@@ -871,6 +961,11 @@
 			set_species(newtype)
 
 /mob/living/carbon/human/MouseDrop_T(atom/dragged, mob/living/user)
+	if(isseelie(dragged) && !HAS_TRAIT(src, TRAIT_TINY) && istype(user.rmb_intent, /datum/rmb_intent/weak))
+		var/mob/living/carbon/seelie_target = dragged
+		if(can_piggyback(seelie_target))
+			shoulder_ride(seelie_target)
+			return TRUE
 	if(istype(dragged, /mob/living))
 		var/mob/living/target = dragged
 		if(pulling == target && stat == CONSCIOUS)
@@ -922,6 +1017,10 @@
 	piggyback(target)
 	return TRUE
 
+/mob/living/carbon/human/proc/shoulder_ride(mob/living/carbon/target)
+	buckle_mob(target, TRUE, TRUE)
+	visible_message(span_notice("[target] gently sits on [src]'s shoulder."))
+
 //src is the user that will be carrying, target is the mob to be carried
 /mob/living/carbon/human/proc/can_piggyback(mob/living/carbon/target)
 	return (istype(target) && target.stat == CONSCIOUS && !cmode && !target.cmode && Adjacent(target))
@@ -938,6 +1037,10 @@
 
 /mob/living/carbon/human/proc/fireman_carry(mob/living/carbon/target)
 	var/carrydelay = 50 //if you have latex you are faster at grabbing
+
+	if(HAS_TRAIT(src, TRAIT_TINY))
+		to_chat(src, span_warning("I'm too small to carry [target]."))
+		return
 
 	var/backnotshoulder = FALSE
 	if(r_grab && l_grab)
@@ -975,6 +1078,8 @@
 	if(!is_type_in_typecache(target, can_ride_typecache))
 		target.visible_message(span_warning("[target] really can't seem to mount [src]..."))
 		return
+	if(HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE) && (IsKnockdown() || IsParalyzed() || IsUnconscious() || stat != CONSCIOUS))
+		return FALSE
 	buckle_lying = lying_buckle
 	var/datum/component/riding/human/riding_datum = LoadComponent(/datum/component/riding/human)
 	if(target_hands_needed)
@@ -1099,8 +1204,8 @@
 	shavelevel = target.shavelevel
 	socks = target.socks
 	has_stubble = target.has_stubble
-	headshot_link = target.headshot_link
 	flavortext = target.flavortext
+	clear_gallery_images()
 
 	var/obj/item/bodypart/head/target_head = target.get_bodypart(BODY_ZONE_HEAD)
 	if(!isnull(target_head))
@@ -1108,6 +1213,25 @@
 		user_head.bodypart_features = target_head.bodypart_features
 
 	regenerate_icons()
+
+/mob/living/carbon/human/proc/clear_gallery_images()
+	headshot_link = null
+	reset_gallery_frame(src)
+	headshot_frame_chat = FALSE
+	image_backdrop = GALLERY_BACKDROP_TAVERN
+	ooc_extra_img = null
+	ooc_extra_img_link = null
+	nsfw_ooc_extra_img = null
+	nsfw_ooc_extra_img_link = null
+	img_gallery = list()
+	nsfw_img_gallery = list()
+	card_backgrounds = list()
+	art_view_settings = list()
+
+/mob/living/carbon/human/proc/chat_headshot_markup()
+	if(!headshot_frame_chat)
+		return chat_headshot(GALLERY_ATTRIBUTE_LINK(headshot_link))
+	return "<div class='chat_headshot'><div class='chat_headshot_frame'><img src='[GALLERY_ATTRIBUTE_LINK(headshot_link)]' style='[headshot_picture_style(headshot_zoom, headshot_x, headshot_y)]'/></div></div>"
 
 
 /mob/living/carbon/human/proc/copy_bodyparts(mob/living/carbon/human/target)
@@ -1333,6 +1457,115 @@
 		verbs -= /mob/living/carbon/human/verb/show_heretics
 		verbs -= /mob/living/carbon/human/verb/bad_omen*/
 
+/// Reapplies the player's saved preferences to this character, as the VV "Reapply Preferences" option does.
+/// admin is told if their saved name could not be applied.
+/mob/living/carbon/human/proc/reapply_preferences(mob/admin)
+	if(!client?.prefs)
+		return FALSE
+	var/saved_name = get_saved_name()
+	//make reapply prefs work for gnolls
+	if(dna?.species?.id == "gnoll")
+		if(!apply_gnoll_preferences(FALSE, keep_name = TRUE))
+			reapply_live_preferences()
+		set_blindness(0)
+		regenerate_icons()
+	else
+		reapply_live_preferences()
+	take_saved_name(saved_name, admin)
+	return TRUE
+
+/// The name this character's player has saved for them: their gnoll name as a gnoll, otherwise their slot's name.
+/mob/living/carbon/human/proc/get_saved_name()
+	if(dna?.species?.id == "gnoll" && client.prefs.gnoll_prefs)
+		return client.prefs.gnoll_prefs.ensure_gnoll_name()
+	return client.prefs.real_name
+
+/// real_name with saved_name in place of the saved name it was built from, keeping what roles added around it,
+/// so "Ser John" becomes "Ser Jon". Null if the name was replaced outright, as by a villain's chosen name or a marriage.
+/mob/living/carbon/human/proc/get_refreshed_name(saved_name)
+	// Padded so the old name only matches as whole words
+	var/base_at = findtextEx(" [real_name] ", " [pref_base_name] ")
+	if(!base_at)
+		return null
+	return copytext(real_name, 1, base_at) + saved_name + copytext(real_name, base_at + length(pref_base_name))
+
+/// Renames a character already in the round to their saved name, keeping any title or surname a role gave them. Returns TRUE if it did.
+/mob/living/carbon/human/proc/take_saved_name(saved_name, mob/admin)
+	if(!saved_name || saved_name == pref_base_name)
+		return FALSE
+	// Not spawned from their preferences, such as an admin-made character, so the name is not theirs to replace
+	if(!pref_base_name)
+		to_chat(admin, span_warning("[real_name] was not spawned from a saved character, so they keep their name."))
+		return FALSE
+	var/list/randomise = client.prefs.randomise
+	if(randomise[RANDOM_NAME] || (randomise[RANDOM_NAME_ANTAG] && mind?.special_role))
+		to_chat(admin, span_warning("[ckey] has random names on, so [real_name] keeps their name."))
+		return FALSE
+	var/new_name = get_refreshed_name(saved_name)
+	if(!new_name)
+		to_chat(admin, span_warning("[real_name] was renamed in the round, so they keep that name rather than their saved [saved_name]."))
+		return FALSE
+	// Spawning refuses a saved name already in the round, so this does too
+	if((new_name in GLOB.chosen_names) || (saved_name in GLOB.chosen_names))
+		to_chat(admin, span_warning("Another character is already named [saved_name], so [real_name] keeps their name."))
+		return FALSE
+	var/old_name = real_name
+	// Roles that add a title do not all update this, so it holds either the full name or the saved name it was built from
+	var/name_index = GLOB.chosen_names.Find(old_name)
+	if(name_index)
+		GLOB.chosen_names[name_index] = new_name
+	else
+		name_index = GLOB.chosen_names.Find(pref_base_name)
+		if(name_index)
+			GLOB.chosen_names[name_index] = saved_name
+	fully_replace_character_name(old_name, new_name)
+	pref_base_name = saved_name
+	rename_character_records(old_name, new_name)
+	log_admin("[key_name(admin)]'s preferences refresh renamed [old_name] to [new_name].")
+	to_chat(admin, span_notice("[old_name] now goes by [new_name]."))
+	return TRUE
+
+/// Moves everything kept under a character's name over to their new one, so a rename cannot lift an outlawry,
+/// excommunication or bounty, or make everyone who knew them forget them.
+/proc/rename_character_records(old_name, new_name)
+	for(var/list/names as anything in list(GLOB.outlawed_players, GLOB.excommunicated_players, GLOB.apostasy_players, GLOB.court_agents))
+		var/index = names.Find(old_name)
+		if(index)
+			names[index] = new_name
+	if(old_name in GLOB.lord_titles)
+		GLOB.lord_titles[new_name] = GLOB.lord_titles[old_name]
+		GLOB.lord_titles -= old_name
+	// Kept under both, as logs from before the rename name them the old way
+	if(old_name in GLOB.character_ckey_list)
+		GLOB.character_ckey_list[new_name] = GLOB.character_ckey_list[old_name]
+	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
+		if(bounty.target == old_name)
+			bounty.target = new_name
+		if(bounty.target_hidden == old_name)
+			bounty.target_hidden = new_name
+	for(var/datum/mind/knower as anything in SSticker.minds)
+		var/list/known = knower.known_people
+		if(known && (old_name in known))
+			known[new_name] = known[old_name]
+			known -= old_name
+
+/// Admin preferences refresh from VV, the player panel and the ticket window.
+/mob/living/carbon/human/proc/admin_pref_refresh(mob/admin)
+	if(!client?.prefs)
+		to_chat(admin, span_warning("[src] has no connected player whose preferences can be reapplied."))
+		return FALSE
+	// copy_to would set_species the saved species onto the wildshape or werewolf form itself
+	if(is_shapeshift_shell())
+		to_chat(admin, span_warning("[src] is shapeshifted. Wait until they return to their own body."))
+		return FALSE
+	// Logged before acting so the record survives a runtime partway through copy_to
+	log_admin("[key_name(admin)] refreshed the preferences of [key_name(src)].")
+	message_admins(span_adminnotice("[key_name_admin(admin)] refreshed the preferences of [key_name_admin(src)]."))
+	admin_ticket_log(src, "<font color='green'>[key_name_admin(admin)] refreshed the preferences of [key_name_admin(src)].</font>")
+	reapply_preferences(admin)
+	return TRUE
+
+/// Everything but the name, which reapply_preferences() sets. copy_to would hand them a random one, as theirs is always in GLOB.chosen_names mid-round
 /mob/living/carbon/human/proc/reapply_live_preferences()
 	if(!client?.prefs)
 		return FALSE
@@ -1341,7 +1574,7 @@
 	var/list/preserved_languages = language_holder?.languages?.Copy()
 	var/selected_default_language = language_holder?.selected_default_language
 
-	client.prefs.copy_to(src, TRUE, FALSE)
+	client.prefs.copy_to(src, TRUE, FALSE, keep_name = TRUE)
 	refresh_live_vocal_preferences()
 
 	if(language_holder && length(preserved_languages))
@@ -1371,6 +1604,7 @@
 	vocal_pitch = client.prefs.bark_pitch
 	vocal_pitch_range = client.prefs.bark_variance
 	apply_voicepacks(src, client)
+	apply_dragon_bark()
 	return TRUE
 
 /mob/living/carbon/human/Topic(href, href_list)

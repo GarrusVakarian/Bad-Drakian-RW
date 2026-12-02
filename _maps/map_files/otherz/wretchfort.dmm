@@ -537,6 +537,7 @@
 /area/rogue/outdoors/wretch)
 "fu" = (
 /obj/structure/closet/crate/chest,
+/obj/item/baotha_crayon,
 /obj/item/leash/chain,
 /obj/item/leash/chain,
 /obj/item/clothing/neck/roguetown/collar/leather,
@@ -551,6 +552,7 @@
 /obj/item/chastity/chastity_cage/flat/spiked,
 /obj/item/chastity/chastity_cage/anal,
 /obj/item/capture_sack,
+/obj/item/dogclicker,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/wretch/gnollcavern)
 "fJ" = (
@@ -1400,6 +1402,7 @@
 /turf/open/floor/rogue/hexstone,
 /area/rogue/under/wretch)
 "nX" = (
+/obj/item/baotha_crayon,
 /obj/structure/fluff/pillow/magenta{
 	dir = 8;
 	color = "#5232a8"
@@ -1635,6 +1638,7 @@
 /area/rogue/under/wretch/temple)
 "qz" = (
 /obj/structure/closet/crate/chest,
+/obj/item/baotha_crayon,
 /obj/item/leash/chain,
 /obj/item/leash/chain,
 /obj/item/clothing/neck/roguetown/collar/leather,
@@ -1648,6 +1652,7 @@
 /obj/item/chastity/chastity_cage,
 /obj/item/chastity/chastity_cage/flat/spiked,
 /obj/item/chastity/chastity_cage/anal,
+/obj/item/dogclicker,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/wretch/gnollcavern)
 "qC" = (
@@ -3620,7 +3625,7 @@
 "Kd" = (
 /obj/machinery/anvil,
 /obj/item/rogueweapon/hammer/ancient/decrepit,
-/obj/item/rogueweapon/tongs/ancient/decrepit,
+/obj/item/rogueweapon/tongs/ancient,
 /turf/open/floor/rogue/concrete,
 /area/rogue/under/wretch)
 "Kf" = (
@@ -4657,6 +4662,7 @@
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue/outdoors/wretch)
 "SV" = (
+/obj/item/baotha_crayon,
 /obj/structure/fluff/pillow/magenta{
 	color = "#5232a8"
 	},

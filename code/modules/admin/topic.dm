@@ -311,6 +311,7 @@
 		if(M && BP && ishuman(M))
 			var/list/wound_types = list(
 				"Fracture" = /datum/wound/fracture,
+				"Jammed mechanism" = /datum/wound/jammed,
 				"Slash" = /datum/wound/slash,
 				"Puncture" = /datum/wound/puncture,
 				"Burn" = /datum/wound/burn,

@@ -7,7 +7,11 @@
 	// But the move of one mob might poke the client of another, so we do this
 	if(!user)
 		return FALSE
-	var/movement_dir = user.intended_direction | user.next_move_dir_add
+	var/movement_dir = user.intended_direction
+	var/posing = src == user.mob && user.mob.shifting
+	if(posing && !user.movement_blocked)
+		movement_dir = user.process_pixel_shift_input()
+	movement_dir |= user.next_move_dir_add
 	// If we're not movin anywhere, we aren't movin anywhere
 	// Safe because nothing adds to movement_dir after this moment
 	if(!movement_dir)
@@ -30,7 +34,7 @@
 	if(user.movement_blocked)
 		return FALSE
 	//turn without moving while using the movement lock key, unless something wants to ignore it and move anyway
-	if(user.movement_locked && !(SEND_SIGNAL(src, COMSIG_MOVABLE_KEYBIND_FACE_DIR, movement_dir) & COMSIG_IGNORE_MOVEMENT_LOCK))
+	if(!posing && user.movement_locked && !(SEND_SIGNAL(src, COMSIG_MOVABLE_KEYBIND_FACE_DIR, movement_dir) & COMSIG_IGNORE_MOVEMENT_LOCK))
 		keybind_face_direction(movement_dir)
 	// Null check cause of the signal above
 	else if(user)

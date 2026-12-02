@@ -11,7 +11,7 @@
 	outfit_female = null
 	display_order = JDO_GNOLL
 	show_in_credits = TRUE
-	min_pq = 30 //Same as wretches for now
+	min_pq = 5
 	max_pq = null
 
 	obsfuscated_job = TRUE
@@ -46,7 +46,7 @@
 			H.verbs |= /mob/living/carbon/human/proc/gnoll_view_tracked_char
 
 
-/mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE)
+/mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE, keep_name = FALSE)
 	if(!client?.prefs?.gnoll_prefs)
 		return FALSE
 
@@ -112,7 +112,9 @@
 		roll_stats()
 	refresh_live_vocal_preferences()
 
-	fully_replace_character_name(real_name, prefs.ensure_gnoll_name())
+	if(!keep_name)
+		fully_replace_character_name(real_name, prefs.ensure_gnoll_name())
+		pref_base_name = real_name
 
 	if(prefs.gnoll_pronouns)
 		pronouns = prefs.gnoll_pronouns
@@ -122,24 +124,63 @@
 	icon_state = prefs.pelt_type || "firepelt"
 	dna?.species?.custom_base_icon = prefs.pelt_type || "firepelt"
 
+	apply_gnoll_anatomy(prefs)
+	ambushable = FALSE
+	clear_mob_descriptors()
+	add_mob_descriptor(/datum/mob_descriptor/stature/gnoll)
+	add_mob_descriptor(prefs.descriptor_height || /datum/mob_descriptor/height/moderate)
+	add_mob_descriptor(prefs.descriptor_body || /datum/mob_descriptor/body/muscular)
+	add_mob_descriptor(prefs.descriptor_fur || /datum/mob_descriptor/fur/coarse)
+	add_mob_descriptor(prefs.descriptor_voice || /datum/mob_descriptor/voice/growly)
+	add_mob_descriptor(prefs.descriptor_muzzle || /datum/mob_descriptor/face/gnoll/long_muzzle)
+	add_mob_descriptor(prefs.descriptor_expression || /datum/mob_descriptor/face_exp/gnoll/alert)
+
+	// Copy gnoll flavortext to gnoll mob
+	headshot_link = prefs.headshot_link
+	COPY_GALLERY_PRESENTATION(src, prefs)
+	flavortext = prefs.flavortext
+	ooc_notes = prefs.ooc_notes
+	rumour = prefs.rumour
+	noble_gossip = prefs.noble_gossip
+	nsfwflavortext = prefs.nsfwflavortext
+	nsfw_ooc_extra_img = prefs.nsfw_ooc_extra_img
+	nsfw_ooc_extra_img_link = prefs.nsfw_ooc_extra_img_link
+	song_artist = prefs.song_artist
+	song_title = prefs.song_title
+	erpprefs = prefs.erpprefs
+	img_gallery = prefs.img_gallery
+	nsfw_img_gallery = prefs.nsfw_img_gallery
+	ooc_extra = prefs.ooc_extra
+	ooc_extra_img = prefs.ooc_extra_img
+	ooc_extra_img_link = prefs.ooc_extra_img_link
+
+	return TRUE
+
+/mob/living/carbon/human/proc/apply_gnoll_anatomy(datum/gnoll_prefs/prefs)
 	var/wants_penis = !!prefs.genitals["penis"]
 	var/wants_vagina = !!prefs.genitals["vagina"]
 	var/wants_breasts = !!prefs.genitals["breasts"]
 
 	var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
+	var/obj/item/organ/testicles/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
 	if(wants_penis)
+		// The Gnoll species trait grants the gameplay effects to a Large pintle.
+		// A carried-over pintle of any other kind is swapped out.
+		if(penis && penis.type != /obj/item/organ/penis/knotted/big)
+			penis.Remove(src)
+			qdel(penis)
+			penis = null
 		if(!penis)
 			penis = new /obj/item/organ/penis/knotted/big()
 			penis.Insert(src, TRUE, FALSE)
-		var/obj/item/organ/testicles/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
 		if(!testicles)
 			testicles = new()
 			testicles.ball_size = MAX_TESTICLES_SIZE
 			testicles.Insert(src, TRUE, FALSE)
-	else if(penis)
-		penis.Remove(src)
-		qdel(penis)
-		var/obj/item/organ/testicles/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
+	else
+		if(penis)
+			penis.Remove(src)
+			qdel(penis)
 		if(testicles)
 			testicles.Remove(src)
 			qdel(testicles)
@@ -163,36 +204,14 @@
 		breasts.Remove(src)
 		qdel(breasts)
 
+	for(var/slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_TESTICLES, ORGAN_SLOT_VAGINA, ORGAN_SLOT_BREASTS))
+		var/obj/item/organ/organ = getorganslot(slot)
+		if(organ)
+			dna.organ_dna[slot] = organ.create_organ_dna()
+		else
+			dna.organ_dna -= slot
+
 	update_body()
-	ambushable = FALSE
-	clear_mob_descriptors()
-	add_mob_descriptor(/datum/mob_descriptor/stature/gnoll)
-	add_mob_descriptor(prefs.descriptor_height || /datum/mob_descriptor/height/moderate)
-	add_mob_descriptor(prefs.descriptor_body || /datum/mob_descriptor/body/muscular)
-	add_mob_descriptor(prefs.descriptor_fur || /datum/mob_descriptor/fur/coarse)
-	add_mob_descriptor(prefs.descriptor_voice || /datum/mob_descriptor/voice/growly)
-	add_mob_descriptor(prefs.descriptor_muzzle || /datum/mob_descriptor/face/gnoll/long_muzzle)
-	add_mob_descriptor(prefs.descriptor_expression || /datum/mob_descriptor/face_exp/gnoll/alert)
-
-	// Copy gnoll flavortext to gnoll mob
-	headshot_link = prefs.headshot_link
-	flavortext = prefs.flavortext
-	ooc_notes = prefs.ooc_notes
-	rumour = prefs.rumour
-	noble_gossip = prefs.noble_gossip
-	nsfwflavortext = prefs.nsfwflavortext
-	nsfw_ooc_extra_img = prefs.nsfw_ooc_extra_img
-	nsfw_ooc_extra_img_link = prefs.nsfw_ooc_extra_img_link
-	song_artist = prefs.song_artist
-	song_title = prefs.song_title
-	erpprefs = prefs.erpprefs
-	img_gallery = prefs.img_gallery
-	nsfw_img_gallery = prefs.nsfw_img_gallery
-	ooc_extra = prefs.ooc_extra
-	ooc_extra_img = prefs.ooc_extra_img
-	ooc_extra_img_link = prefs.ooc_extra_img_link
-
-	return TRUE
 
 /mob/living/carbon/human/proc/reset_gnoll_sprite_scale()
 	if(!dna?.features)
@@ -249,13 +268,9 @@
 	if(!gnoll_antag)
 		to_chat(src, span_warning(pick("What?", "Huh?", "How?")))
 		return
-	var/datum/weakref/tracked_target_ref = gnoll_antag.tracked_target_ref
-	if(!tracked_target_ref)
-		to_chat(src, span_warning("I can't remember anything. Did I forget to track my prey?"))
-		return
-	var/mob/living/carbon/human/tracked_target = tracked_target_ref.resolve()
+	var/mob/living/carbon/human/tracked_target = gnoll_antag.get_tracked_target()
 	if(!istype(tracked_target))
-		to_chat(src, span_warning("My prey is gone..."))
+		to_chat(src, span_warning("I can't remember any prey. Did I forget to track someone?"))
 		return
 
 	to_chat(src, span_warning("I recall my mark with blessed foreknowledge..."))

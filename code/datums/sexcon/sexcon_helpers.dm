@@ -1,39 +1,3 @@
-/datum/looping_sound/femhornylite
-	mid_sounds = list('sound/vo/female/gen/se/horny1loop (1).ogg')
-	mid_length = 470
-	volume = 20
-	extra_range = -4
-
-/datum/looping_sound/femhornylitealt
-	mid_sounds = list('sound/vo/female/gen/se/horny1loop (2).ogg')
-	mid_length = 360
-	volume = 20
-	extra_range = -4
-
-/datum/looping_sound/femhornymed
-	mid_sounds = list('sound/vo/female/gen/se/horny2loop (1).ogg')
-	mid_length = 420
-	volume = 20
-	extra_range = -4
-
-/datum/looping_sound/femhornymedalt
-	mid_sounds = list('sound/vo/female/gen/se/horny2loop (2).ogg')
-	mid_length = 350
-	volume = 20
-	extra_range = -4
-
-/datum/looping_sound/femhornyhvy
-	mid_sounds = list('sound/vo/female/gen/se/horny3loop (1).ogg')
-	mid_length = 440
-	volume = 20
-	extra_range = -4
-
-/datum/looping_sound/femhornyhvyalt
-	mid_sounds = list('sound/vo/female/gen/se/horny3loop (2).ogg')
-	mid_length = 390
-	volume = 20
-	extra_range = -4
-
 /mob/living
 	var/can_do_sex = TRUE
 	var/virginity = FALSE
@@ -73,6 +37,57 @@
 		return
 	user.sexcon.start(target)
 
+/// An on-demand shortcut to the existing panel. Native input needs no polling loop.
+/mob/living/carbon/human/verb/open_erp_panel()
+	set name = "Open ERP panel"
+	set category = "IC"
+
+	if(!can_open_erp_panel())
+		to_chat(src, span_warning("I can't open the ERP panel right now. Check that ERP panel interactions are enabled in Content Toggles."))
+		return
+	var/list/targets = get_erp_panel_targets()
+	if(!length(targets))
+		to_chat(src, span_warning("There are no available targets nearby."))
+		return
+	var/client/picker_client = client
+	var/selection = input(src, "Choose a nearby character.", "ERP Panel") as null|anything in targets
+	if(isnull(selection) || QDELETED(src))
+		return
+	var/mob/living/carbon/human/target = targets[selection]
+	// Input yields. Repeat visibility, reach and consent checks before opening anything.
+	if(client != picker_client || !can_open_erp_panel() || !is_erp_panel_target(target, view(1, src)))
+		to_chat(src, span_warning("That character is no longer available."))
+		return
+	sexcon.start(target)
+
+/mob/living/carbon/human/proc/erp_panel_enabled()
+	return !!client?.prefs?.sexable
+
+/mob/living/carbon/human/proc/can_open_erp_panel()
+	return !QDELETED(src) && erp_panel_enabled() && sexcon && !QDELETED(sexcon) && stat == CONSCIOUS && !IsSleeping() && can_do_sex()
+
+/mob/living/carbon/human/proc/is_erp_panel_target(mob/living/carbon/human/target, list/visible_targets)
+	if(!istype(target) || QDELETED(target) || !target.sexcon || QDELETED(target.sexcon))
+		return FALSE
+	if(!isturf(loc) || !isturf(target.loc) || z != target.z)
+		return FALSE
+	if(target != src && is_blind(src))
+		return FALSE
+	return target.alpha > 0 && (target in visible_targets) && Adjacent(target) && target.erp_panel_enabled() && target.can_do_sex()
+
+/mob/living/carbon/human/proc/get_erp_panel_targets()
+	var/list/targets = list()
+	if(!can_open_erp_panel())
+		return targets
+	var/list/visible_targets = view(1, src)
+	for(var/mob/living/carbon/human/target in visible_targets)
+		if(!is_erp_panel_target(target, visible_targets))
+			continue
+		// Numbered labels keep identical names distinct without exposing real names or ckeys.
+		var/label = "[length(targets) + 1]. [target == src ? "Yourself" : target.get_visible_name()]"
+		targets[label] = target
+	return targets
+
 /mob/living/proc/can_do_sex()
 	return TRUE
 
@@ -94,67 +109,67 @@
 	if (!user || QDELETED(user) || !istype(user))
 		return
 	if(user.gender == FEMALE)
-		playsound(user, pick('sound/misc/mat/girlmouth (1).ogg','sound/misc/mat/girlmouth (2).ogg'), 25, TRUE, ignore_walls = FALSE)
+		playsound_erp(user, pick('sound/misc/mat/girlmouth (1).ogg','sound/misc/mat/girlmouth (2).ogg'), 25, TRUE, extrarange = 0)
 	else
-		playsound(user, pick('sound/misc/mat/guymouth (1).ogg','sound/misc/mat/guymouth (2).ogg','sound/misc/mat/guymouth (3).ogg','sound/misc/mat/guymouth (4).ogg','sound/misc/mat/guymouth (5).ogg'), 35, TRUE, ignore_walls = FALSE)
+		playsound_erp(user, pick('sound/misc/mat/guymouth (1).ogg','sound/misc/mat/guymouth (2).ogg','sound/misc/mat/guymouth (3).ogg','sound/misc/mat/guymouth (4).ogg','sound/misc/mat/guymouth (5).ogg'), 35, TRUE, extrarange = 0)
 
 /datum/sex_controller/proc/generic_sex_noise()
 	if (!user || QDELETED(user) || !istype(user))
 		return
-	playsound(user, 'sound/misc/mat/fingering.ogg', 30, TRUE, -2, ignore_walls = FALSE)
+	playsound_erp(user, 'sound/misc/mat/fingering.ogg', 30, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_controller/proc/intercourse_noise(atom/movable/target)
 	if(!user || QDELETED(user) || !istype(user))
 		return
 	switch(force)
 		if(SEX_FORCE_LOW)
-			playsound(target, pick('sound/misc/mat/intercourse/gentle (1).ogg','sound/misc/mat/intercourse/gentle (2).ogg','sound/misc/mat/intercourse/gentle (3).ogg'), 50, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, pick('sound/misc/mat/intercourse/gentle (1).ogg','sound/misc/mat/intercourse/gentle (2).ogg','sound/misc/mat/intercourse/gentle (3).ogg'), 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_MID)
-			playsound(target, pick('sound/misc/mat/intercourse/plap layer (1).ogg','sound/misc/mat/intercourse/plap layer (2).ogg','sound/misc/mat/intercourse/plap layer (3).ogg','sound/misc/mat/intercourse/plap layer (4).ogg'), 10, TRUE, -2, ignore_walls = FALSE)
-			playsound(target, pick('sound/misc/mat/intercourse/firm (1).ogg','sound/misc/mat/intercourse/firm (2).ogg','sound/misc/mat/intercourse/firm (3).ogg'), 50, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, pick('sound/misc/mat/intercourse/plap layer (1).ogg','sound/misc/mat/intercourse/plap layer (2).ogg','sound/misc/mat/intercourse/plap layer (3).ogg','sound/misc/mat/intercourse/plap layer (4).ogg'), 10, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
+			playsound_erp(target, pick('sound/misc/mat/intercourse/firm (1).ogg','sound/misc/mat/intercourse/firm (2).ogg','sound/misc/mat/intercourse/firm (3).ogg'), 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_HIGH)
-			playsound(target, pick('sound/misc/mat/intercourse/plap layer (1).ogg','sound/misc/mat/intercourse/plap layer (2).ogg','sound/misc/mat/intercourse/plap layer (3).ogg','sound/misc/mat/intercourse/plap layer (4).ogg'), 30, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, pick('sound/misc/mat/intercourse/plap layer (1).ogg','sound/misc/mat/intercourse/plap layer (2).ogg','sound/misc/mat/intercourse/plap layer (3).ogg','sound/misc/mat/intercourse/plap layer (4).ogg'), 30, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 			var/datum/sex_action/action = SEX_ACTION(current_action)
 			if(do_knot_action && action?.knot_on_finish)
-				playsound(target, pick('sound/misc/mat/intercourse/knotfuck (1).ogg','sound/misc/mat/intercourse/knotfuck (2).ogg','sound/misc/mat/intercourse/knotfuck (3).ogg','sound/misc/mat/intercourse/knotfuck (4).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('sound/misc/mat/intercourse/knotfuck (1).ogg','sound/misc/mat/intercourse/knotfuck (2).ogg','sound/misc/mat/intercourse/knotfuck (3).ogg','sound/misc/mat/intercourse/knotfuck (4).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 			else
-				playsound(target, pick('sound/misc/mat/intercourse/rough (1).ogg','sound/misc/mat/intercourse/rough (2).ogg','sound/misc/mat/intercourse/rough (3).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('sound/misc/mat/intercourse/rough (1).ogg','sound/misc/mat/intercourse/rough (2).ogg','sound/misc/mat/intercourse/rough (3).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
-			playsound(target, pick('sound/misc/mat/intercourse/plap layer (1).ogg','sound/misc/mat/intercourse/plap layer (2).ogg','sound/misc/mat/intercourse/plap layer (3).ogg','sound/misc/mat/intercourse/plap layer (4).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, pick('sound/misc/mat/intercourse/plap layer (1).ogg','sound/misc/mat/intercourse/plap layer (2).ogg','sound/misc/mat/intercourse/plap layer (3).ogg','sound/misc/mat/intercourse/plap layer (4).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 			var/datum/sex_action/action = SEX_ACTION(current_action)
 			if(do_knot_action && action?.knot_on_finish)
-				playsound(target, pick('sound/misc/mat/intercourse/knotfuck (1).ogg','sound/misc/mat/intercourse/knotfuck (2).ogg','sound/misc/mat/intercourse/knotfuck (3).ogg','sound/misc/mat/intercourse/knotfuck (4).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('sound/misc/mat/intercourse/knotfuck (1).ogg','sound/misc/mat/intercourse/knotfuck (2).ogg','sound/misc/mat/intercourse/knotfuck (3).ogg','sound/misc/mat/intercourse/knotfuck (4).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 			else
-				playsound(target, pick('sound/misc/mat/intercourse/brutal (1).ogg','sound/misc/mat/intercourse/brutal (2).ogg','sound/misc/mat/intercourse/brutal (3).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('sound/misc/mat/intercourse/brutal (1).ogg','sound/misc/mat/intercourse/brutal (2).ogg','sound/misc/mat/intercourse/brutal (3).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		else
-			playsound(target, 'sound/misc/mat/segso.ogg', 50, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, 'sound/misc/mat/segso.ogg', 50, TRUE, -2)
 
 /datum/sex_controller/proc/outercourse_noise(atom/movable/target, wetness_layer = FALSE)
 	if(!user || QDELETED(user) || !istype(user))
 		return
 	switch(force)
 		if(SEX_FORCE_LOW)
-			playsound(target, pick('sound/misc/mat/outercourse/gentle (1).ogg','sound/misc/mat/outercourse/gentle (2).ogg','sound/misc/mat/outercourse/gentle (3).ogg'), 10, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, pick('sound/misc/mat/outercourse/gentle (1).ogg','sound/misc/mat/outercourse/gentle (2).ogg','sound/misc/mat/outercourse/gentle (3).ogg'), 10, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_MID)
 			if(wetness_layer)
-				playsound(target, pick('sound/misc/mat/outercourse/wetness (1).ogg','sound/misc/mat/outercourse/wetness (2).ogg','sound/misc/mat/outercourse/wetness (3).ogg'), 10, TRUE, -2, ignore_walls = FALSE)
-			playsound(target, pick('sound/misc/mat/outercourse/firm (1).ogg','sound/misc/mat/outercourse/firm (2).ogg','sound/misc/mat/outercourse/firm (3).ogg'), 30, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('sound/misc/mat/outercourse/wetness (1).ogg','sound/misc/mat/outercourse/wetness (2).ogg','sound/misc/mat/outercourse/wetness (3).ogg'), 10, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
+			playsound_erp(target, pick('sound/misc/mat/outercourse/firm (1).ogg','sound/misc/mat/outercourse/firm (2).ogg','sound/misc/mat/outercourse/firm (3).ogg'), 30, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_HIGH)
 			if(wetness_layer)
-				playsound(target, pick('sound/misc/mat/outercourse/wetness (1).ogg','sound/misc/mat/outercourse/wetness (2).ogg','sound/misc/mat/outercourse/wetness (3).ogg'), 20, TRUE, -2, ignore_walls = FALSE)
-			playsound(target, pick('sound/misc/mat/outercourse/rough (1).ogg','sound/misc/mat/outercourse/rough (2).ogg','sound/misc/mat/outercourse/rough (3).ogg'), 50, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('sound/misc/mat/outercourse/wetness (1).ogg','sound/misc/mat/outercourse/wetness (2).ogg','sound/misc/mat/outercourse/wetness (3).ogg'), 20, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
+			playsound_erp(target, pick('sound/misc/mat/outercourse/rough (1).ogg','sound/misc/mat/outercourse/rough (2).ogg','sound/misc/mat/outercourse/rough (3).ogg'), 50, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
 			if(wetness_layer)
-				playsound(target, pick('sound/misc/mat/outercourse/wetness (1).ogg','sound/misc/mat/outercourse/wetness (2).ogg','sound/misc/mat/outercourse/wetness (3).ogg'), 30, TRUE, -2, ignore_walls = FALSE)
-			playsound(target, pick('sound/misc/mat/intercourse/plap layer (1).ogg','sound/misc/mat/intercourse/plap layer (2).ogg','sound/misc/mat/intercourse/plap layer (3).ogg','sound/misc/mat/intercourse/plap layer (4).ogg'), 30, TRUE, -2, ignore_walls = FALSE)
-			playsound(target, pick('sound/misc/mat/outercourse/brutal (1).ogg','sound/misc/mat/outercourse/brutal (2).ogg'), 60, TRUE, -2, ignore_walls = FALSE)
+				playsound_erp(target, pick('sound/misc/mat/outercourse/wetness (1).ogg','sound/misc/mat/outercourse/wetness (2).ogg','sound/misc/mat/outercourse/wetness (3).ogg'), 30, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
+			playsound_erp(target, pick('sound/misc/mat/intercourse/plap layer (1).ogg','sound/misc/mat/intercourse/plap layer (2).ogg','sound/misc/mat/intercourse/plap layer (3).ogg','sound/misc/mat/intercourse/plap layer (4).ogg'), 30, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
+			playsound_erp(target, pick('sound/misc/mat/outercourse/brutal (1).ogg','sound/misc/mat/outercourse/brutal (2).ogg'), 60, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 		else
-			playsound(target, 'sound/misc/mat/segso.ogg', 50, TRUE, -2, ignore_walls = FALSE)
+			playsound_erp(target, 'sound/misc/mat/segso.ogg', 50, TRUE, -2)
 
 /datum/sex_controller/proc/oralcourse_noise(atom/movable/target)
 	if(!user || QDELETED(user) || !istype(user))
 		return
-	playsound(target, pick('sound/misc/mat/oral (1).ogg','sound/misc/mat/oral (2).ogg','sound/misc/mat/oral (3).ogg','sound/misc/mat/oral (4).ogg','sound/misc/mat/oral (5).ogg','sound/misc/mat/oral (6).ogg','sound/misc/mat/oral (7).ogg'), 40, TRUE, -2, ignore_walls = FALSE)
+	playsound_erp(target, pick('sound/misc/mat/oral (1).ogg','sound/misc/mat/oral (2).ogg','sound/misc/mat/oral (3).ogg','sound/misc/mat/oral (4).ogg','sound/misc/mat/oral (5).ogg','sound/misc/mat/oral (6).ogg','sound/misc/mat/oral (7).ogg'), 40, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 	var/volume_layer = 1
 	switch(force)
 		if(SEX_FORCE_LOW)
@@ -164,7 +179,7 @@
 		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
 			volume_layer = 3
 	volume_layer *= speed // speed is always between 1-5 (SEX_SPEED_MIN-SEX_SPEED_MAX)
-	playsound(target, pick('sound/misc/mat/saliva (1).ogg','sound/misc/mat/saliva (2).ogg','sound/misc/mat/saliva (3).ogg'), volume_layer, TRUE, -2, ignore_walls = FALSE)
+	playsound_erp(target, pick('sound/misc/mat/saliva (1).ogg','sound/misc/mat/saliva (2).ogg','sound/misc/mat/saliva (3).ogg'), volume_layer, TRUE, -2, travel = SOUND_TRAVEL_LEAKING)
 
 /datum/sex_controller/proc/try_do_pain_scream(mob/living/carbon/human/action_target, pain_amt) // for spiked chastity and other high-pain actions, try to make the target scream in pain. Chance increases with pain amount and action force.
 	if(!action_target || QDELETED(action_target))
@@ -184,9 +199,9 @@
 	// Male masochists moan in pleasure rather than screaming in pure agony.
 	// Masochism is a charflaw addiction, not a trait — use has_flaw() instead of HAS_TRAIT().
 	if(action_target.has_flaw(/datum/charflaw/addiction/masochist) && action_target.gender == MALE)
-		playsound(get_turf(action_target), pick('modular/sound/masomoans/masomoan1.ogg', 'modular/sound/masomoans/masomoan2.ogg', 'modular/sound/masomoans/masomoan3.ogg', 'modular/sound/masomoans/masomoan4.ogg', 'modular/sound/masomoans/masomoan5.ogg', 'modular/sound/masomoans/masomoan6.ogg'), 70, TRUE, 1)
+		playsound_erp(get_turf(action_target), pick('modular/sound/masomoans/masomoan1.ogg', 'modular/sound/masomoans/masomoan2.ogg', 'modular/sound/masomoans/masomoan3.ogg', 'modular/sound/masomoans/masomoan4.ogg', 'modular/sound/masomoans/masomoan5.ogg', 'modular/sound/masomoans/masomoan6.ogg'), 70, TRUE, 0, travel = SOUND_TRAVEL_LEAKING) // extrarange 0 is SOUND_RANGE. It stands in for a scream, so it carries like one
 		return
-	action_target.emote("scream", forced = TRUE)
+	action_target.emote_erp("scream", travel = SOUND_TRAVEL_LEAKING)
 	
 /mob/living/carbon/human/proc/try_impregnate(mob/living/carbon/human/wife, orifice = SEX_PART_CUNT)
 	var/obj/item/organ/testicles/testes = getorganslot(ORGAN_SLOT_TESTICLES)
@@ -211,7 +226,7 @@
 			if(wife.mpreg)
 				to_chat(wife, span_love("I feel a surge of warmth inside me again..."))
 				return
-			to_chat(wife, span_love("I feel a strange surge of warmth inside me... Am I pregnant?.."))
+			to_chat(wife, span_love("I feel a strange surge of warmth inside me... Am I pregnant?"))
 			wife.mpreg = TRUE
 			record_round_statistic(STATS_IMPREGNATIONS)
 			wife.start_impregnation_lactation()
@@ -244,6 +259,7 @@
 		return
 	breasts.lactates_on_impregnation = FALSE
 	breasts.lactating = TRUE
+	breasts.milk_stored = breasts.get_milk_capacity()
 	to_chat(src, span_love("My breasts feel tender and heavy..."))
 
 /mob/living/carbon/human/proc/get_highest_grab_state_on(mob/living/carbon/human/victim)
@@ -293,3 +309,43 @@
 		if(puddle_big && puddle) // inherit pixel offset from first puddle
 			puddle_big.pixel_x = puddle.pixel_x
 			puddle_big.pixel_y = puddle.pixel_y
+
+/// Collect floor spills into open liquid containers on this tile. Returns the amount collected.
+/proc/collect_floor_fluid(turf/location, reagent_type, amount)
+	if(!isturf(location) || amount <= 0)
+		return 0
+	var/remaining = amount
+	for(var/obj/item/reagent_containers/container in location)
+		if(!container.is_open_container())
+			continue
+		var/to_collect = min(remaining, container.reagents.maximum_volume - container.reagents.total_volume)
+		if(to_collect <= 0 || !container.reagents.add_reagent(reagent_type, to_collect))
+			continue
+		remaining -= to_collect
+		if(remaining <= 0)
+			break
+	return amount - remaining
+
+/// Only uncollected fluid leaves a floor decal.
+/proc/spill_floor_fluid(turf/location, reagent_type, amount, do_big_puddle = FALSE)
+	if(!isturf(location) || amount <= 0)
+		return 0
+	var/collected = collect_floor_fluid(location, reagent_type, amount)
+	if(collected < amount)
+		add_cum_floor(location, do_big_puddle)
+	return collected
+
+/// Check donor consent when someone else causes milk to drip.
+/mob/living/carbon/human/proc/drip_panel_milk(mob/living/carbon/human/actor, message_range = DEFAULT_MESSAGE_RANGE)
+	if(!actor || (actor != src && !client?.prefs?.milkable))
+		return
+	var/obj/item/organ/breasts/breasts = getorganslot(ORGAN_SLOT_BREASTS)
+	if(!istype(breasts) || !breasts.lactating || breasts.milk_stored <= 0)
+		return
+	var/turf/location = get_turf(src)
+	if(!location || !breasts.roll_panel_milk_release())
+		return
+	var/milk_to_release = min(breasts.get_milk_release_limit(), breasts.milk_stored)
+	breasts.milk_stored -= milk_to_release
+	spill_floor_fluid(location, /datum/reagent/consumable/milk, milk_to_release)
+	visible_message(span_notice("Milk drips from [src]'s [get_chest_word()]."), span_notice("I can feel milk drip from my [get_chest_word()]."), vision_distance = message_range)

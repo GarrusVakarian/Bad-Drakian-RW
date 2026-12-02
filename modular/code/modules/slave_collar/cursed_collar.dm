@@ -17,8 +17,14 @@
 	var/datum/mind/collar_master = null
 	var/silenced = FALSE
 	var/applying = FALSE
+	/// Invalidates a deferred binding prompt if the collar is equipped again.
+	var/equip_generation = 0
 	/// Round-persistent counter for non-self ejaculation events received by the current wearer.
 	var/received_cum_count = 0
+
+/obj/item/clothing/neck/roguetown/cursed_collar/Initialize(mapload)
+	allowed_race = allowed_race + list(/datum/species/gnoll)
+	return ..()
 
 /obj/item/clothing/neck/roguetown/cursed_collar/show_examine_hover_tooltip()
 	return TRUE
@@ -63,80 +69,117 @@
 	if(!istype(target))
 		return ..()
 
-	if(!target.client?.prefs?.cursed_collarable)
-		to_chat(user, span_warning("[target] has cursed collars disabled in their prefs!"))
-		return
+	apply_to(target, user)
 
-	if(target.get_item_by_slot(SLOT_NECK))
-		to_chat(user, span_warning("[target] is already wearing something around their neck!"))
-		return
+/obj/item/clothing/neck/roguetown/cursed_collar/proc/can_bind_to(mob/living/carbon/human/target, datum/mind/master, mob/recipient)
+	if(QDELETED(target) || target.stat == DEAD)
+		return FALSE
+	if(!target.client?.prefs?.cursed_collarable)
+		to_chat(recipient, span_warning("[target] has cursed collars disabled in their prefs!"))
+		return FALSE
+	if(!target.mind || QDELETED(master))
+		to_chat(recipient, span_warning("The collar rejects binding without a wearer and an imprinted master."))
+		return FALSE
+	if(target.mind == master)
+		to_chat(recipient, span_warning("The collar rejects self-binding. It must be fastened by another master."))
+		return FALSE
 
 	var/obj/item/chastity/existing_chastity = target.chastity_device
 	if(istype(existing_chastity) && existing_chastity.chastity_cursed)
-		to_chat(user, span_warning("[target] is already bound by cursed chastity."))
-		return
+		to_chat(recipient, span_warning("[target] is already bound by cursed chastity."))
+		return FALSE
+	var/datum/component/collar_master/owner = master.GetComponent(/datum/component/collar_master)
+	if(owner && (target in owner.my_pets))
+		to_chat(recipient, span_warning("[target] is already bound to this master."))
+		return FALSE
+	return TRUE
 
-	var/datum/mind/master_mind = collar_master
-	if(!master_mind)
-		master_mind = user?.mind
-		collar_master = master_mind
-	if(!master_mind)
-		to_chat(user, span_warning("The collar rejects binding without an imprinted master."))
-		return
+/obj/item/clothing/neck/roguetown/cursed_collar/proc/can_apply_to(mob/living/carbon/human/target, mob/living/user, datum/mind/master, via_strip_menu)
+	if(QDELETED(src) || QDELETED(user) || QDELETED(target) || loc != user || user.get_active_held_item() != src || !user.Adjacent(target) || user.incapacitated() || HAS_TRAIT(src, TRAIT_NODROP))
+		return FALSE
+	if(via_strip_menu && target.cmode && (target.mobility_flags & MOBILITY_STAND))
+		to_chat(user, span_warning("I can't put the collar on them, they are too tense!"))
+		return FALSE
+	if(!can_bind_to(target, master, user))
+		return FALSE
+	if(target.get_item_by_slot(SLOT_NECK))
+		to_chat(user, span_warning("[target] is already wearing something around their neck!"))
+		return FALSE
+	if(!mob_can_equip(target, user, SLOT_NECK, TRUE, TRUE))
+		to_chat(user, span_warning("The collar doesn't fit around [target]'s neck!"))
+		return FALSE
+	return TRUE
 
-	if(applying)
-		return
+/obj/item/clothing/neck/roguetown/cursed_collar/proc/apply_to(mob/living/carbon/human/target, mob/living/user, via_strip_menu = FALSE)
+	var/datum/mind/master = collar_master ? collar_master : user?.mind
+	if(applying || !can_apply_to(target, user, master, via_strip_menu))
+		return FALSE
 
 	var/surrender_mod = 1
 	if(target.surrendering || target.compliance)
 		surrender_mod = 0.5
-
+	var/equip_time = via_strip_menu ? equip_delay_other : 5 SECONDS
 	applying = TRUE
-	if(!do_mob(user, target, 50 * surrender_mod))
-		applying = FALSE
-		return
+	finish_application(target, user, master, equip_time * surrender_mod, via_strip_menu)
+	applying = FALSE
+	return TRUE
 
-	if(tgui_alert(target, "Submit to the collar's control?", "Cursed Collar", list("Yes!", "No")) != "Yes!")
+/obj/item/clothing/neck/roguetown/cursed_collar/proc/finish_application(mob/living/carbon/human/target, mob/living/user, datum/mind/master, equip_time, via_strip_menu)
+	if(!do_mob(user, target, equip_time) || !can_apply_to(target, user, master, via_strip_menu))
+		return
+	var/client/wearer_client = target.client
+	var/datum/mind/wearer_mind = target.mind
+	var/accepted = tgui_alert(target, "Submit to the collar's control?", "Cursed Collar", list("No", "Yes!")) == "Yes!"
+	if(!can_apply_to(target, user, master, via_strip_menu) || target.client != wearer_client || target.mind != wearer_mind || (collar_master ? collar_master : user.mind) != master)
+		return
+	if(!accepted)
 		user.visible_message(span_warning("[target] resists the collar's control."))
 		to_chat(target, span_warning("Your defiant will prevents the collar from binding to you!"))
-		applying = FALSE
+		return
+
+	// The equip check above uses the actual applier. Transfer just as the strip menu does.
+	if(SEND_SIGNAL(target, COMSIG_CARBON_COLLAR_BIND_ATTEMPT, master, src) & COMPONENT_COLLAR_BIND_BLOCK)
+		to_chat(user, span_warning("The collar resists binding right now."))
+		return
+	if(!user.temporarilyRemoveItemFromInventory(src))
+		return
+	target.equip_to_slot(src, SLOT_NECK, TRUE)
+	if(target.get_item_by_slot(SLOT_NECK) != src)
+		if(loc == user)
+			user.put_in_hands(src)
+		to_chat(user, span_warning("You fail to lock the collar around [target]'s neck!"))
+		return
+	if(!bind_to(target, master))
+		to_chat(user, span_warning("The collar fails to bind [target]."))
+		target.dropItemToGround(src, force = TRUE)
 		return
 
 	playsound(loc, 'sound/foley/equip/equip_armor_plate.ogg', 30, TRUE, -2)
-
-	// Get or create collar master datum first
-	var/datum/component/collar_master/CM = master_mind.GetComponent(/datum/component/collar_master)
-	if(!CM)
-		CM = master_mind.AddComponent(/datum/component/collar_master)
-
-	// Try to equip
-	if(!target.equip_to_slot_if_possible(src, SLOT_NECK, TRUE, TRUE))
-		to_chat(user, span_warning("You fail to lock the collar around [target]'s neck!"))
-		applying = FALSE
-		return
-
-	// Add pet to the master's list before sending collar signals
-	if(!CM.add_pet(target))
-		to_chat(user, span_warning("The collar fails to bind [target]."))
-		target.dropItemToGround(src, force = TRUE)
-		applying = FALSE
-		return
-
-	SEND_SIGNAL(target, COMSIG_CARBON_COLLAR_BOUND, collar_master, src)
-	ADD_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
 	log_combat(user, target, "tried to collar", addition="with [src]")
-	applying = FALSE
+
+/obj/item/clothing/neck/roguetown/cursed_collar/proc/bind_to(mob/living/carbon/human/target, datum/mind/master)
+	var/datum/component/collar_master/owner = master.GetComponent(/datum/component/collar_master)
+	if(!owner)
+		owner = master.AddComponent(/datum/component/collar_master)
+	if(!owner || !owner.add_pet(target))
+		return FALSE
+	ADD_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
+	SEND_SIGNAL(target, COMSIG_CARBON_COLLAR_BOUND, master, src)
+	return TRUE
 
 /obj/item/clothing/neck/roguetown/cursed_collar/attack_self(mob/user)
 	. = ..()
-	if(!user?.mind)
+	var/datum/mind/imprinter = user?.mind
+	if(applying || !imprinter)
 		return
 	if(tgui_alert(user, "Become the master of this collar?", "Cursed Collar", list("Yes", "No")) != "Yes")
 		return
-	var/datum/component/collar_master/CM = user.mind.GetComponent(/datum/component/collar_master)
+	if(QDELETED(src) || QDELETED(user) || applying || loc != user || user.get_active_held_item() != src || user.mind != imprinter)
+		return
+	var/datum/component/collar_master/CM = imprinter.GetComponent(/datum/component/collar_master)
 	if(!CM)
-		user.mind.AddComponent(/datum/component/collar_master)
-	collar_master = user.mind
+		imprinter.AddComponent(/datum/component/collar_master)
+	collar_master = imprinter
 	to_chat(user, span_userdanger("You feel the collar being imprinted with your will."))
 
 
@@ -145,6 +188,7 @@
 	if(slot != SLOT_NECK)
 		return
 
+	equip_generation++
 	if(applying)
 		return
 
@@ -152,61 +196,50 @@
 		return
 
 	// Defer one tick so equip state is fully settled before prompt/lock logic.
-	addtimer(CALLBACK(src, PROC_REF(handle_equip), user), 0.1 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(handle_equip), user, equip_generation), 0.1 SECONDS)
 
-/obj/item/clothing/neck/roguetown/cursed_collar/proc/handle_equip(mob/living/carbon/human/user)
-	if(istype(user, /mob/living/carbon/human/dummy))
+/obj/item/clothing/neck/roguetown/cursed_collar/proc/handle_equip(mob/living/carbon/human/user, generation)
+	if(QDELETED(user) || loc != user || user.wear_neck != src || generation != equip_generation || istype(user, /mob/living/carbon/human/dummy))
 		return
 
-	if(user?.mind && collar_master && user.mind == collar_master)
-		to_chat(user, span_warning("The collar rejects self-binding. It must be fastened by another master."))
+	var/datum/mind/master = collar_master
+	if(!can_bind_to(user, master, user))
 		user.dropItemToGround(src, force = TRUE)
 		return
 
-	if(!user.mind)
-		user.visible_message(span_warning("\The [src] fails to lock around [user]'s neck."))
-		user.dropItemToGround(src, force = TRUE)
-		return
-
-	var/obj/item/chastity/existing_chastity = user.chastity_device
-	if(istype(existing_chastity) && existing_chastity.chastity_cursed)
-		to_chat(user, span_warning("The collar recoils from the cursed chastity already binding you."))
-		user.dropItemToGround(src, force = TRUE)
-		return
-
-	if(SEND_SIGNAL(user, COMSIG_CARBON_COLLAR_BIND_ATTEMPT, collar_master, src) & COMPONENT_COLLAR_BIND_BLOCK)
+	if(SEND_SIGNAL(user, COMSIG_CARBON_COLLAR_BIND_ATTEMPT, master, src) & COMPONENT_COLLAR_BIND_BLOCK)
 		to_chat(user, span_warning("The collar resists binding right now."))
 		user.dropItemToGround(src, force = TRUE)
 		return
 
-	if(tgui_alert(user, "Submit to the collar's control?", "Cursed Collar", list("Yes!", "No")) != "Yes!")
+	var/client/wearer_client = user.client
+	var/datum/mind/wearer_mind = user.mind
+	var/accepted = tgui_alert(user, "Submit to the collar's control?", "Cursed Collar", list("No", "Yes!")) == "Yes!"
+	if(QDELETED(src) || QDELETED(user) || loc != user || user.wear_neck != src || generation != equip_generation)
+		return
+	if(user.client != wearer_client || user.mind != wearer_mind || collar_master != master || !can_bind_to(user, master, user))
+		user.dropItemToGround(src, force = TRUE)
+		return
+	if(!accepted)
 		user.visible_message(span_warning("[user] resists the collar's control."))
 		to_chat(user, span_warning("Your defiant will prevents the collar from binding to you!"))
 		user.dropItemToGround(src, force = TRUE)
 		return
 
-	var/datum/component/collar_master/CM = collar_master.GetComponent(/datum/component/collar_master)
-	if(!CM)
-		CM = collar_master.AddComponent(/datum/component/collar_master)
-	if(!CM || !CM.add_pet(user))
+	if(!bind_to(user, master))
 		to_chat(user, span_warning("The collar fails to bind to you."))
 		user.dropItemToGround(src, force = TRUE)
 		return
-
-	SEND_SIGNAL(user, COMSIG_CARBON_COLLAR_BOUND, collar_master, src)
-	ADD_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
 
 	user.visible_message(span_warning("Cursed collar around [user]'s neck clicks shut!"), \
 							span_userdanger("Cursed collar around your neck clicks shut!"))
 	playsound(loc, 'sound/foley/equip/equip_armor_plate.ogg', 30, TRUE, -2)
 
-	// Only send the gain signal once master is set
-	addtimer(CALLBACK(src, PROC_REF(send_collar_signal), user), 2)
-
 /obj/item/clothing/neck/roguetown/cursed_collar/dropped(mob/living/carbon/human/user)
 	. = ..()
-	if(!user)
+	if(!user || !HAS_TRAIT_FROM(src, TRAIT_NODROP, CURSED_ITEM_TRAIT))
 		return
+	REMOVE_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
 	SEND_SIGNAL(user, COMSIG_CARBON_LOSE_COLLAR)
 
 	// Use the stored collar_master reference directly instead of iterating the entire global list.
@@ -215,8 +248,6 @@
 		var/datum/component/collar_master/CM = collar_master.GetComponent(/datum/component/collar_master)
 		if(CM && (user in CM.my_pets))
 			CM.remove_pet(user)
-
-	REMOVE_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
 
 /obj/item/clothing/neck/roguetown/cursed_collar/canStrip(mob/living/carbon/human/stripper, mob/living/carbon/human/owner)
 	// Some strip call sites may not pass owner; infer from loc when possible.
@@ -233,15 +264,6 @@
 		owner = loc
 
 	if(stripper?.mind == collar_master)
-		REMOVE_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
-		if(owner)
-			SEND_SIGNAL(owner, COMSIG_CARBON_LOSE_COLLAR)
 		return owner ? owner.dropItemToGround(src, force = TRUE) : FALSE
 
 	return ..()
-
-/obj/item/clothing/neck/roguetown/cursed_collar/proc/send_collar_signal(mob/living/carbon/human/user)
-	if(!collar_master) // Don't send signal if no master
-		SEND_SIGNAL(user, COMSIG_CARBON_LOSE_COLLAR)
-		return
-	SEND_SIGNAL(user, COMSIG_CARBON_GAIN_COLLAR, src)

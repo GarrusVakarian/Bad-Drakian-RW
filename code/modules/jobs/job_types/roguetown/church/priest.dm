@@ -2,13 +2,11 @@ GLOBAL_LIST_EMPTY(apostasy_players)
 GLOBAL_LIST_EMPTY(cursed_players)
 GLOBAL_LIST_EMPTY(excommunicated_players)
 GLOBAL_LIST_EMPTY(heretical_players)
-GLOBAL_LIST_EMPTY(priest_swap_timers)
 #define PRIEST_ANNOUNCEMENT_COOLDOWN (2 MINUTES)
 #define PRIEST_SERMON_COOLDOWN (30 MINUTES)
 #define PRIEST_APOSTASY_COOLDOWN (10 MINUTES)
 #define PRIEST_EXCOMMUNICATION_COOLDOWN (10 MINUTES)
 #define PRIEST_CURSE_COOLDOWN (15 MINUTES)
-#define PRIEST_SWAP_COOLDOWN (20 MINUTES)
 
 
 /datum/job/roguetown/priest
@@ -33,7 +31,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 	outfit = /datum/outfit/job/roguetown/priest
 	display_order = JDO_PRIEST
 	give_bank_account = 115
-	min_pq = 5 // You should know the basics of things if you're going to lead the town's entire religious sector
+	min_pq = 10
 	max_pq = null
 	round_contrib_points = 5
 	social_rank = SOCIAL_RANK_ROYAL
@@ -67,7 +65,7 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 		H.real_name = "[title] [prev_real_name]"
 		H.name = "[title] [prev_name]"
 
-		addtimer(CALLBACK(src, PROC_REF(_delayed_path_choice), H), 50)
+		addtimer(CALLBACK(src, PROC_REF(grant_orthodox_path), H), 50)
 
 /datum/advclass/bishop
 	name = "Bishop"
@@ -114,8 +112,8 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/priest
 	pants = /obj/item/clothing/under/roguetown/tights/black
 	shoes = /obj/item/clothing/shoes/roguetown/shortboots
-	beltl = /obj/item/storage/keyring/priest
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt_contents = list(/obj/item/storage/keyring/priest = 1)
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	beltr = /obj/item/storage/belt/rogue/pouch/coins/rich
 	id = /obj/item/clothing/ring/active/nomag
 	armor = /obj/item/clothing/suit/roguetown/shirt/robe/priest
@@ -173,49 +171,14 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 			t3.Remove(t3_choice)
 			t3_count--
 
-/datum/job/roguetown/priest/proc/_delayed_path_choice(mob/living/carbon/human/H)
-	if(!H || !H.client || !H.mind)
-		return
-
-	var/choice = alert(H, "Choose your path.", "Bishop Doctrine", "Loyalist", "Radical")
-
-	if(choice == "Radical")
-		src.grant_radical_path(H)
-	else
-		src.grant_old_path(H)
-
-/datum/job/roguetown/priest/proc/grant_old_path(mob/living/carbon/human/H)
+/datum/job/roguetown/priest/proc/grant_orthodox_path(mob/living/carbon/human/H)
 	if(!H || !H.mind || !H.patron)
 		return
 	REMOVE_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
-	H.verbs -= /mob/living/carbon/human/proc/change_patron
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
-	_pick_loyalist_miracles(H)
-	to_chat(H, span_notice("I remain on the old path of devotion."))
-
-/datum/job/roguetown/priest/proc/grant_radical_path(mob/living/carbon/human/H)
-	if(!H || !H.mind || !H.patron)
-		return
-	ADD_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
-	H.church_favor += 2400
-	H.miracle_points += 8
-	H.verbs |= /mob/living/carbon/human/proc/change_patron
-	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
-	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/convert_heretic_priest))
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/convert_heretic_priest, H)
-	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/cure_rot))
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/cure_rot, H)
-	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/self/convertrole/templar))
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/convertrole/templar, H)
-	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/self/convertrole/monk))
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/convertrole/monk, H)
-	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/projectile/divineblast))
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
-	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/wound_heal))
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/wound_heal, H)
-	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/takeapprentice))
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/takeapprentice, H)
-	to_chat(H, span_notice("I embrace the radical path."))
+	if(H.client)
+		_pick_loyalist_miracles(H)
+	to_chat(H, span_notice("I follow the Orthodox path."))
 
 /datum/job/priest/vice //just used to change the priest title
 	title = "Vice Priest"
@@ -228,7 +191,6 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 /mob/living/carbon/human/proc/coronate_lord()
 	set name = "Coronate"
 	set category = "Priest"
-	to_chat (src, span_warning("The process of crowning a new ruler, and binding his soul to the Throne of the Realm takes a most heavy toil. Any newly coronated Noble Liege will not be able to be revived. You should probably mention this."))
 	if(!mind)
 		return
 	if(world.time < 30 MINUTES)
@@ -259,7 +221,6 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 		//Coronate new King (or Queen)
 		HU.mind.assigned_role = "Grand Duke"
 		HU.job = "Grand Duke"
-		ADD_TRAIT(HU, TRAIT_DNR, JOB_TRAIT)
 		SSticker.set_ruler_mob(HU)
 		SSticker.regentmob = null
 		var/dispjob = mind.assigned_role
@@ -364,6 +325,14 @@ GLOBAL_LIST_EMPTY(priest_swap_timers)
 /mob/living/carbon/human/proc/churchecancurse(mob/living/carbon/human/H, apostasy = FALSE)
 	if (!H.devotion && apostasy)
 		to_chat(src, span_warning("This one's connection to the ten is too shallow."))
+		return FALSE
+
+	if(HAS_TRAIT(H, TRAIT_LUX_FREAK))
+		to_chat(src, span_warning("The curse is undone before it could take root in [H] lux!"))
+		return
+
+	if(HAS_TRAIT(H, TRAIT_INQUISITION))
+		to_chat(src, span_warning("Dammed octavian's runic arrays dampen divine punishment directed against their agents!"))
 		return FALSE
 
 	//Let's not curse heretical antags.
@@ -555,10 +524,8 @@ code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep 
 	var/curse_type = curse_choices[curse_pick]
 
 	if (H.real_name == target_name)
-		var/datum/curse/temp = new curse_type()
-
-		if (H.is_cursed(temp))
-			H.remove_curse(temp)
+		if (H.is_cursed(curse_type))
+			H.remove_curse(curse_type)
 			priority_announce("[real_name] has lifted [curse_pick] from [H.real_name]! They are once again part of the flock!", title = "REDEMPTION", sound = 'sound/misc/bell.ogg')
 			message_admins("DIVINE CURSE: [real_name] ([ckey]) has removed [curse_pick] from [H.real_name]) ") //[ADMIN_LOOKUPFLW(user)] Maybe add this here if desirable but dunno.
 			log_game("DIVINE CURSE: [real_name] ([ckey]) has removed [curse_pick] from [H.real_name])")
@@ -585,56 +552,6 @@ code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep 
 			log_game("DIVINE CURSE: [real_name] ([ckey]) has stricken [H.real_name] ([H.ckey] with [curse_pick])")
 
 		return
-
-/mob/living/carbon/human/proc/change_patron()
-	set name = "Change Patron"
-	set category = "Priest"
-
-	if(!mind)
-		return
-
-	if(!HAS_TRAIT(src, TRAIT_CLERGYRADICAL))
-		to_chat(src, span_warning("Only a radical bishop may abandon the old doctrine."))
-		return
-
-	var/key = REF(src)
-	var/next_swap = GLOB.priest_swap_timers[key]
-	if(!isnum(next_swap))
-		next_swap = 0
-
-	if(world.time < next_swap)
-		to_chat(src, span_warning("You must wait before changing patron again."))
-		return
-
-	var/list/god_choice = list()
-	var/list/god_type = list()
-
-	for(var/path as anything in GLOB.patrons_by_faith[/datum/faith/divine])
-		var/datum/patron/patron_choice = GLOB.patronlist[path]
-		if(!patron_choice || !patron_choice.name)
-			continue
-
-		god_choice += list("[patron_choice.name]" = icon(icon = 'icons/mob/overhead_effects.dmi', icon_state = "sign_[patron_choice.name]"))
-		god_type[patron_choice.name] = patron_choice.type
-
-	var/string_choice = show_radial_menu(src, src, god_choice, require_near = FALSE)
-	if(!string_choice)
-		return
-	var/new_patron_type = god_type[string_choice]
-	if(!new_patron_type)
-		return
-	if(patron && istype(patron, new_patron_type))
-		to_chat(src, span_info("You already follow [string_choice]."))
-		return
-	patron = new new_patron_type()
-	if(devotion && ("patron" in devotion.vars))
-		devotion.patron = patron
-	GLOB.priest_swap_timers[key] = world.time + PRIEST_SWAP_COOLDOWN
-	if(string_choice == "Astrata")
-		to_chat(src, "<font color='yellow'>HEAVEN SHALL THEE RECOMPENSE. THOU BEAREST MY POWER ONCE MORE.</font>")
-	else
-		to_chat(src, "<font color='yellow'>Thou now professes faith in [string_choice].</font>")
-	to_chat(src, "<font color='yellow'>Your miracles remain unchanged.</font>")
 
 /obj/effect/proc_holder/spell/invoked/convert_heretic_priest
 	name = "Absolve the Heretic"

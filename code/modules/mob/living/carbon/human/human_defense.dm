@@ -236,7 +236,8 @@
 				//throw_alert("embeddedobject", /atom/movable/screen/alert/embeddedobject)
 				var/obj/item/bodypart/L = pick(bodyparts)
 				L.add_embedded_object(I, silent = FALSE, crit_message = TRUE)
-				emote("embed")
+				if(L.is_organic_limb())
+					emote("embed")
 				L.receive_damage(I.w_class*I.embedding.embedded_impact_pain_multiplier)
 //					visible_message("<span class='danger'>[I] embeds itself in [src]'s [L.name]!</span>","<span class='danger'>[I] embeds itself in my [L.name]!</span>")
 				hitpush = FALSE
@@ -244,7 +245,7 @@
 
 	return ..()
 
-/mob/living/carbon/human/grippedby(mob/living/user, instant = FALSE)
+/mob/living/carbon/human/grippedby(mob/living/user, instant = FALSE, show_balloon = TRUE)
 	if(wear_pants)
 		wear_pants.add_fingerprint(user)
 	retaliate(user)
@@ -288,6 +289,9 @@
 			var/stealthy = (m_intent == MOVE_INTENT_SNEAK)
 			if(H.try_accept_offered_item(src, offered_item, stealthy))
 				return TRUE
+
+	if(try_free_laces(user))
+		return TRUE
 
 	if(..())	//to allow surgery to return properly.
 		return
@@ -628,12 +632,12 @@
 			user.visible_message(span_notice("[user] examines [src]."), \
 				span_notice("I check [src] for injuries."))
 
-	if(stat < DEAD)
+	if(stat == DEAD || (user != src && looks_dead()))
+		examination += span_dead("[m1] dead.")
+	else
 		examination += "[m1] still alive."
 		if(stat >= UNCONSCIOUS)
 			examination += "[m1] [IsSleeping() ? "asleep" : "unconscious"]."
-	else
-		examination += span_dead("[m1] dead.")
 	switch(bodytemperature)
 		if(0 to BODYTEMP_COLD_LEVEL_ONE_MAX)
 			if(!HAS_TRAIT(src, TRAIT_COLD_RESISTANCE))

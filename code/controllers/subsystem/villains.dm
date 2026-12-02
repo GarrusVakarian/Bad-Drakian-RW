@@ -1,6 +1,7 @@
 /datum/controller/subsystem/gamemode
 	var/list/rolled_villain_events = list()
 	var/list/queued_villains = list()
+	var/list/latejoin_villain_slots = list()
 
 /datum/controller/subsystem/gamemode/proc/count_queued_villains(job_title)
 	. = 0
@@ -28,15 +29,51 @@
 		player.AttemptLateSpawn(job_title)
 	queued_villains = list()
 
+/datum/controller/subsystem/gamemode/proc/offer_werewolf_latejoin(datum/round_event/antagonist/solo/werewolf/event)
+	if(!(event.control in rolled_villain_events) || length(event.setup_minds))
+		return
+	offer_latejoin_villain_slots(ROLE_WEREWOLF, event.antag_count)
+
+/datum/controller/subsystem/gamemode/proc/offer_latejoin_villain_slots(role, slots)
+	latejoin_villain_slots[role] = max(latejoin_villain_slots[role], slots)
+
+/datum/controller/subsystem/gamemode/proc/latejoin_villain_open(role)
+	if(!(role in list(ROLE_WEREWOLF, ROLE_DREAMWALKER)) || latejoin_villain_slots[role] <= 0)
+		return FALSE
+	if(!SSticker.IsRoundInProgress() || SSticker.late_join_disabled || !GLOB.enter_allowed)
+		return FALSE
+	return !has_world_trait(/datum/world_trait/skeleton_siege) && !has_world_trait(/datum/world_trait/goblin_siege)
+
 /mob/dead/new_player/proc/VillainChoices()
+	if(!client)
+		return
 	var/list/dat = list()
 
 	if(!SSgamemode.modifiers_rolled)
 		dat += "Wait."
 	else
+		var/player_pq = get_playerquality(client.ckey)
 		dat += "<b>Greater Villains:</b><br>"
-		if(!length(SSgamemode.rolled_villain_events))
+		var/list/open_villains = list()
+		for(var/role in SSgamemode.latejoin_villain_slots)
+			if(SSgamemode.latejoin_villain_open(role))
+				var/slots = SSgamemode.latejoin_villain_slots[role]
+				var/minimum_pq = get_antagonist_min_pq(role)
+				var/below_minimum = minimum_pq > 0 && player_pq < minimum_pq
+				var/pq_class = below_minimum ? " class='job-unavailable'" : ""
+				open_villains += "<a[pq_class] href='byond://?src=[REF(src)];villain_latejoin=[role]'>Join as a [role]</a> ([slots] open)[villain_pq_requirement(below_minimum, minimum_pq)]<br>"
+		for(var/track in SSmigrants.track_forming)
+			var/datum/migrant_wave/wave = MIGRANT_WAVE(SSmigrants.track_forming[track])
+			if(!wave || wave.hidden)
+				continue
+			for(var/role_type in wave.required_roles + wave.optional_roles)
+				var/datum/migrant_role/migrant_role = MIGRANT_ROLE(role_type)
+				if(migrant_role?.antag_datum)
+					open_villains += "<a href='?src=[REF(SSmigrants)];open_panel=1'>Sign up for [html_encode(wave.name)]</a><br>"
+					break
+		if(!length(SSgamemode.rolled_villain_events) && !length(open_villains))
 			dat += "None.<br>"
+		dat += open_villains
 		for(var/datum/round_event_control/antagonist/event in SSgamemode.rolled_villain_events)
 			var/slots = 1
 			if(istype(event, /datum/round_event_control/antagonist/solo))
@@ -53,6 +90,13 @@
 			if(!J || !J.total_positions)
 				continue
 			found = TRUE
+			var/minimum_pq = get_antagonist_min_pq(J.title)
+			#ifdef USES_PQ
+			minimum_pq = max(minimum_pq, J.min_pq || 0)
+			#endif
+			var/below_minimum = minimum_pq > 0 && player_pq < minimum_pq
+			var/pq_class = below_minimum ? " class='job-unavailable'" : ""
+			var/pq_requirement = villain_pq_requirement(below_minimum, minimum_pq)
 			if(SSticker.current_state <= GAME_STATE_PREGAME)
 				var/pref_label = "NEVER"
 				var/pref_color = "red"
@@ -70,17 +114,95 @@
 						pref_label = "Low"
 						pref_color = "orange"
 						next_level = 2
-				dat += "<a href='?src=[REF(J)];explainjob=1'><font>[J.title]</font></a>([J.total_positions] slots) - <a href='byond://?src=[REF(src)];villain_pref=[J.title];level=[next_level]'><font color=[pref_color]>[pref_label]</font></a><br>"
+				dat += "<a[pq_class] href='?src=[REF(J)];explainjob=1'><font>[J.title]</font></a>([J.total_positions] slots) - <a href='byond://?src=[REF(src)];villain_pref=[J.title];level=[next_level]'><font color=[pref_color]>[pref_label]</font></a>[pq_requirement]<br>"
 			else
-				dat += "<a href='?src=[REF(J)];explainjob=1'><font>[J.title]</font></a><a href='byond://?src=[REF(src)];SelectedJob=[J.title]'>([J.current_positions]/[J.total_positions])</a><a href='?src=[REF(J)];jobsubclassinfo=1'><b><font color = '#6b6743'>(!)</font></b></a><br>"
+				dat += "<a[pq_class] href='?src=[REF(J)];explainjob=1'><font>[J.title]</font></a><a[pq_class] href='byond://?src=[REF(src)];SelectedJob=[J.title]'>([J.current_positions]/[J.total_positions])</a><a href='?src=[REF(J)];jobsubclassinfo=1'><b><font color = '#6b6743'>(!)</font></b></a>[pq_requirement]<br>"
 
 		if(!found)
 			dat += "No villain roles this round."
+
+	if(can_edit_bounty_presets())
+		dat += bounty_preset_menu()
 
 	var/datum/browser/popup = new(src, "villainchoices", "Villains", 340, 400)
 	popup.add_stylesheet("playeroptions", 'html/browser/playeroptions.css')
 	popup.set_content(jointext(dat, ""))
 	popup.open(FALSE)
+
+/proc/villain_pq_requirement(below_minimum, minimum_pq)
+	return below_minimum ? " <span class='job-unavailable'>Requires [minimum_pq] PQ</span>" : ""
+
+/mob/dead/new_player/var/editing_bounty_preset = FALSE
+
+/mob/dead/new_player/proc/can_edit_bounty_presets()
+	return !QDELETED(src) && client?.prefs && !spawning && SSticker.current_state < GAME_STATE_FINISHED
+
+/mob/dead/new_player/proc/bounty_preset_menu()
+	var/list/html = list("<br><b>Bounty Presets:</b><br>")
+	var/list/presets = client.prefs.bounty_presets
+	for(var/profile in GLOB.bounty_preset_labels)
+		var/label = GLOB.bounty_preset_labels[profile]
+		var/list/preset = presets[profile]
+		html += "<div style='margin-bottom:0.5em; word-wrap:break-word; overflow-wrap:anywhere'><a href='byond://?src=[REF(src)];bounty_presets=[url_encode(profile)]'><b>[label]</b></a>"
+		if(!preset)
+			html += " &nbsp; Ask at spawn</div>"
+			continue
+		if(preset["declined"])
+			html += " &nbsp; No bounty</div>"
+			continue
+		var/issuer = html_encode(character_bounty_issuer(preset["issuer"]))
+		html += " &nbsp; [html_encode(preset["tier"])]<br>[issuer]"
+		var/visibility = bounty_preset_visibility(profile, preset["visibility"])
+		if(visibility)
+			html += "<br>[visibility]"
+		switch(preset["recognition"])
+			if(BOUNTY_RECOGNITION_FACE)
+				html += "<br>Recognized only with face exposed"
+			if(BOUNTY_RECOGNITION_ALWAYS)
+				html += "<br>Recognized even while masked"
+		var/crime = preset["crime"]
+		var/reason = crime ? html_encode(crime) : "Default reason"
+		html += "<br>Reason: [reason]</div>"
+	return jointext(html, "")
+
+/mob/dead/new_player/proc/open_bounty_presets(profile)
+	if(editing_bounty_preset || !can_edit_bounty_presets() || !GLOB.bounty_preset_labels[profile])
+		return
+	var/datum/preferences/prefs = client.prefs
+	var/slot = prefs.default_slot
+	var/revision = prefs.bounty_preset_slot_revision
+	editing_bounty_preset = TRUE
+	edit_bounty_preset(prefs, slot, revision, profile)
+	editing_bounty_preset = FALSE
+	if(can_edit_bounty_presets())
+		VillainChoices()
+
+/mob/dead/new_player/proc/edit_bounty_preset(datum/preferences/prefs, slot, revision, profile)
+	var/label = GLOB.bounty_preset_labels[profile]
+	var/mode = tgui_input_list(src, "How should [prefs.real_name]'s [label] bounty be set?", "[label] Bounty Preset", list("Set preset", "Ask at spawn"))
+	if(!mode || !can_save_bounty_preset(prefs, slot, revision))
+		return
+
+	var/list/updated = prefs.bounty_presets.Copy()
+	if(mode == "Ask at spawn")
+		updated -= profile
+	else
+		var/list/preset = prompt_bounty_preset(src, profile, updated[profile])
+		if(!preset || !can_save_bounty_preset(prefs, slot, revision))
+			return
+		updated[profile] = preset
+		updated = sanitize_character_bounty_presets(updated)
+		if(!updated[profile])
+			return
+
+	if(!prefs.save_bounty_presets(updated, slot))
+		to_chat(src, span_warning("Your bounty preset could not be saved."))
+		return
+	prefs.bounty_presets = updated
+	to_chat(src, span_notice(mode == "Ask at spawn" ? "[profile] bounty choices will be asked at spawn." : "[profile] bounty preset saved."))
+
+/mob/dead/new_player/proc/can_save_bounty_preset(datum/preferences/prefs, slot, revision)
+	return can_edit_bounty_presets() && client.prefs == prefs && prefs.default_slot == slot && prefs.bounty_preset_slot_revision == revision
 
 // this menu allows players 2 boost their stats to wretch tier (+12 weight) & choose between DE / Heavy Armor
 /mob/living/carbon/human/var/datum/antag_setup/antag_setup

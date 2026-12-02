@@ -38,6 +38,17 @@
 		</li>
 		</ul>
 		<p>Right-click and middle-click have context-sensitive actions. Examine an unfamiliar item or intent before experimenting on another person.</p>
+		<h3>Communicating with other players</h3>
+		<ul>
+			<li><strong>Speech:</strong> press <strong>T</strong> to open Say and type what your character says.</li>
+			<li><strong>Emotes:</strong> begin a Say message with <strong>*</strong> to describe an action, such as <code>*waves hello.</code></li>
+			<li><strong>Subtle emotes:</strong> begin a Say message with <strong>@</strong> for an action visible only to nearby characters.</li>
+			<li><strong>Dedicated emote boxes:</strong> press <strong>M</strong> for an emote or <strong>, (comma)</strong> for a longer emote. These boxes do not need a leading *. These are the default bindings; check Keybinds if yours differ.</li>
+			<li><strong>Custom speech verbs:</strong> in Say, write a speech verb followed by <strong>*</strong> and the spoken words. For example, <code>murmurs*Good evening.</code> produces speech using “murmurs” in place of “says”.</li>
+			<li><strong>OOC chat:</strong> press <strong>T</strong> in the lobby, or select <strong>OOC → OOC</strong>. During the round, OOC is available in the lobby. After the round ends, everyone can use it.</li>
+			<li><strong>Dead chat:</strong> while dead or observing, press <strong>U</strong> or select <strong>OOC → DSAY</strong>. <strong>T</strong> also opens dead chat in either state.</li>
+			<li><strong>OOC anonymity:</strong> select <strong>OOC → Toggle OOC Anonymize</strong> to switch between a random handle and your BYOND account name in OOC chat. New accounts start with anonymity off.</li>
+		</ul>
 	"}
 
 /datum/book_entry/getting_started/equipment
@@ -46,9 +57,10 @@
 /datum/book_entry/getting_started/equipment/inner_book_html(mob/user)
 	return {"
 		<p>Select the hand you want to use, click to pick up an item, then click a compatible equipment slot to wear it. Not every item fits every slot.</p>
-		<p>Storage differs by container. Satchels can be accessed while worn with RMB; backpacks generally need taking off first, and swapping to an empty hand.</p>
+		<p>To light up a torch or lamptern (this is essential to your survival if you can't see in the dark), first check your bag. Right-click your satchel, then click the torch or lamptern if it's inside. Some classes start with them equipped by their belt: click them to pick them up. Then, click on a source of light, like a fire sconce nearby.</p>
+		<p>Storage differs by container. Satchels can be accessed while worn with RMB; backpacks generally need taking off first, and swapping to an empty hand, before using RMB on them.</p>
 		<p>Clicking a wieldable weapon in your active hand can grip it with both hands when the other hand is free.</p>
-		<p>Use the appropriate draw/stow binding for a weapon&#39;s equipment slot. Slot bindings and the weapon&#39;s own interactions are listed in <strong>Keybinds</strong>.</p>
+		<p>Use the appropriate draw/stow binding for a weapon’s equipment slot. Slot bindings and the weapon’s own interactions are listed in <strong>Keybinds</strong>.</p>
 		<p>Bows, crossbows and slings need matching ammunition. Compatible quivers and pouches support quick loading; examine the weapon and ammunition container for their controls. A crossbow must also be cocked before loading.</p>
 	"}
 
@@ -83,6 +95,7 @@
 		<p>For a bleeding wound, select the injured body zone on the aiming doll and apply a bandage by clicking the character while holding the bandage roll.<br><br>Grabbing (empty hand, swap to Grab intent) a bleeding body part slows down blood loss. Doing it again for a tight grab slows down bleeding to an almost stop.</p>
 		<p>A sewing needle can close suitable wounds, with Medicine skill affecting treatment.<br><br>Running out of blood is the most common way of dying. Keep your blood at all costs!<br><br>Bandaging or sewing one wound does not repair a fracture or replace lost blood.<br><br>To replace lost blood, you must drink water, or sleep. Even dirty water will do in a pinch, but not more than a couple gulps, or you’ll be poisoned instead.</p>
 		<p>If you are badly hurt, get to safety, call for medical help. Click the heart icon in the top left of the HUD to examine your wounds, and tell them where your wounds are.</p>
+		<p>Helping someone with rot? See <strong>Death &amp; Getting Help</strong> for where to find Rot-Cure and when to use it.</p>
 	"}
 
 /datum/book_entry/getting_started/safety
@@ -130,6 +143,8 @@
 	return {"
 		<p><strong>Read the instructions in chat when you die.</strong> Death does not end your round.</p>
 		<p>You will rise as a <strong>deadite</strong> after about [DEAD_TO_ZOMBIE_TIME / (1 MINUTES)] minutes. Follow the instructions in chat, using your spells to find players (Alt-1~9 to select, then hold MMB to cast).</p>
+		<p>Rot-Cure can turn someone who has already risen as a deadite back into a living person. If they’re still dead, they’ll need to be revived first.</p>
+		<p>Open the Apothecary’s Silverface and choose <strong>Claim free Rot-Cure</strong>. There’s one free dose each round, shared by everyone. If it’s already been claimed, you can buy a vial under <strong>Potions</strong> or ask an alchemist to brew one.</p>
 		<p>Revival usually involves lux-based surgery or a religious ritual.</p>
 	"}
 
@@ -152,4 +167,22 @@
 		</li>
 		</ul>
 		<p>Always ask questions in LOOC, it’s your best tool for learning!</p>
+	"}
+
+/datum/book_entry/getting_started/canonicity
+	name = "10. Setting Canonicity"
+
+/datum/book_entry/getting_started/canonicity/inner_book_html(mob/user)
+	return {"
+		<p>These are the expectations for roleplaying within the setting and deciding what carries over between rounds.</p>
+		<ul>
+		<li><p><strong>Rounds are weeks.</strong> Each full round is referred to as a week. When talking about the previous round in character, call it &#39;last week&#39;.</p></li>
+		<li><p><strong>The Duke has always been the Duke.</strong> Whoever holds the title this week has always held it. There is not canonically a different Duke every week.</p></li>
+		<li><p><strong>Dungeons do not regenerate.</strong> Treat each dungeon run as the discovery of a new dungeon, rather than the same dungeon regenerating every week.</p></li>
+		<li><p><strong>Personal canon is a choice.</strong> You choose which events are canon for your character. Other players make that choice for their own characters.</p></li>
+		<li><p><strong>Past crimes do not carry over by default.</strong> Crimes from previous weeks never happened, and the criminals were never caught, unless the criminal&#39;s player chooses otherwise.</p></li>
+		<li><p><strong>PvP outcomes require agreement.</strong> The results of player-versus-player conflict are canon only as agreed by both parties.</p></li>
+		<li><p><strong>Other characters have always held their current roles.</strong> If someone was an adventurer last round but is the Guildmaster this round, treat them as having always been the Guildmaster, unless agreed otherwise.</p></li>
+		<li><p><strong>Player-controlled deadites can be saved.</strong> These are player characters who have died and become zombie-like creatures. They may still be saved and revived, so capture them and bring them to the church or an apothecary.</p></li>
+		</ul>
 	"}

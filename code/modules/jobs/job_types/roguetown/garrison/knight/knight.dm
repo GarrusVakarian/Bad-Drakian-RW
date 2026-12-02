@@ -18,7 +18,7 @@
 	job_traits = list(TRAIT_NOBLE, TRAIT_STEELHEARTED, TRAIT_GUARDSMAN, TRAIT_EXPERT_HUNTER)
 	give_bank_account = 22
 	noble_income = 10
-	min_pq = 8
+	min_pq = 5
 	max_pq = null
 	round_contrib_points = 2
 
@@ -62,8 +62,9 @@
 	belt = /obj/item/storage/belt/rogue/leather/steel
 	backr = /obj/item/storage/backpack/rogue/satchel/black
 	id = /obj/item/scomstone/bad/garrison
+	belt_contents = list(/obj/item/storage/keyring/guardknight = 1)
+	unique_belt_contents = list(/obj/item/storage/keyring/guardknight)
 	backpack_contents = list(
-		/obj/item/storage/keyring/guardknight = 1,
 		/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,
 	)
 

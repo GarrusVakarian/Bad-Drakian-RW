@@ -422,6 +422,10 @@ SUBSYSTEM_DEF(ticker)
 //	SEND_SOUND(world, sound('sound/misc/roundstart.ogg'))
 	current_state = GAME_STATE_PLAYING
 
+	// The lobby subsystem stops refreshing once gameplay begins.
+	for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)
+		if(player.client)
+			player.client << browse(null, "window=lobby_window")
 
 	Master.SetRunLevel(RUNLEVEL_GAME)
 /*
@@ -509,9 +513,9 @@ SUBSYSTEM_DEF(ticker)
 			GLOB.joined_player_list += player.ckey
 			setup_watchdog?.track("character creation", player)
 			player.create_character(FALSE)
-		else
-			setup_watchdog?.track("lobby-panel refresh", player)
-			player.new_player_panel()
+		else if(player.client)
+			// Refresh separately so a client-side window query cannot hold up roundstart.
+			addtimer(CALLBACK(player, TYPE_PROC_REF(/mob/dead/new_player, new_player_panel)), 0)
 		setup_watchdog?.track("creation-loop tick-budget wait", player)
 		CHECK_TICK
 
@@ -597,7 +601,7 @@ SUBSYSTEM_DEF(ticker)
 				S.Fade(TRUE)
 			livings += living
 			if(ishuman(living))
-				SSrole_class_handler.setup_class_handler(living)
+				SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
 				try_apply_character_post_equipment(living)
 		else
 			continue

@@ -9,17 +9,25 @@
 	knot_on_finish = TRUE
 
 /datum/sex_action/anal_sex/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.visible_message(span_warning("[user] slides [user.p_their()] cock into [target]'s butt!"))
+	if(can_apply_tiny_injury(user, target))
+		user.visible_message(span_warning("[user] forces [user.p_their()] cock into [target]'s tiny butt!"), ignored_mobs = get_extreme_content_excluded_mobs(user))
+		apply_tiny_start_injury(user, target)
+	else
+		user.visible_message(span_warning("[user] slides [user.p_their()] cock into [target]'s butt!"))
 	playsound(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, ignore_walls = FALSE)
 
-/datum/sex_action/anal_sex/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	target.lose_anal_virginity(user)
+/datum/sex_action/anal_sex/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active)
 	if(!user.sexcon.do_knot_action)
 		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] fucks [target]'s ass."))
 	else
 		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] knot-fucks [target]'s ass."))
+	target.lose_anal_virginity(user)
 	user.sexcon.intercourse_noise(target)
 	user.sexcon.do_thrust_animate(target)
+
+	if(can_apply_tiny_injury(user, target))
+		target.apply_damage(10, BRUTE, target.get_bodypart(BODY_ZONE_CHEST))
+		target.apply_damage(3, BRUTE, target.get_bodypart(BODY_ZONE_PRECISE_GROIN))
 
 	if(HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || (user.STASTR > 12))
 		if(istype(user.rmb_intent, /datum/rmb_intent/strong))
@@ -37,6 +45,8 @@
 			else if(HAS_TRAIT(target, TRAIT_OVERLY_FERTILE) && !target.getorganslot(ORGAN_SLOT_VAGINA))
 				user.try_impregnate(target)
 			sleep(10)
+			if(still_active && !still_active.Invoke())
+				return
 		user.lose_virginity(target)
 
 	if(user.sexcon.considered_limp())
@@ -55,6 +65,7 @@
 
 /datum/sex_action/anal_sex/double
 	name = "Sodomize them with both cocks"
+	uses_both_cocks = TRUE
 
 /datum/sex_action/anal_sex/double/shows_on_menu(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(!user.sexcon.double_penis_type())
@@ -67,17 +78,25 @@
 	return ..()
 
 /datum/sex_action/anal_sex/double/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.visible_message(span_warning("[user] slides [user.p_their()] cocks into [target]'s butt!"))
+	if(can_apply_tiny_injury(user, target))
+		user.visible_message(span_warning("[user] forces [user.p_their()] cocks into [target]'s tiny butt!"), ignored_mobs = get_extreme_content_excluded_mobs(user))
+		apply_tiny_start_injury(user, target)
+	else
+		user.visible_message(span_warning("[user] slides [user.p_their()] cocks into [target]'s butt!"))
 	playsound(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, ignore_walls = FALSE)
 
-/datum/sex_action/anal_sex/double/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	target.lose_anal_virginity(user)
+/datum/sex_action/anal_sex/double/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active)
 	if(!user.sexcon.do_knot_action)
 		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] double-fucks [target]'s ass."))
 	else
 		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] double-knots [target]'s ass."))
+	target.lose_anal_virginity(user)
 	user.sexcon.intercourse_noise(target)
 	user.sexcon.do_thrust_animate(target)
+
+	if(can_apply_tiny_injury(user, target))
+		target.apply_damage(10, BRUTE, target.get_bodypart(BODY_ZONE_CHEST))
+		target.apply_damage(3, BRUTE, target.get_bodypart(BODY_ZONE_PRECISE_GROIN))
 
 	if(HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU))
 		user.sexcon.try_pelvis_crush(target)
@@ -94,6 +113,8 @@
 			else if(HAS_TRAIT(target, TRAIT_OVERLY_FERTILE) && !target.getorganslot(ORGAN_SLOT_VAGINA))
 				user.try_impregnate(target)
 			sleep(10)
+			if(still_active && !still_active.Invoke())
+				return
 		user.lose_virginity(target)
 
 	if(user.sexcon.considered_limp())

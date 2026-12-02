@@ -4,13 +4,14 @@
 /datum/species/demihuman
 	name = "Half-Kin"
 	id = "demihuman"
+	race_groups = list("Humen", "Beastvolk")
 	desc = "<b>Half-kin</b><br>\
 	Half-kins are a highly diversified people. Half-kins are primarily \
 	a consequence of Beastling races mixing with a Humens and Elves, although some have \
 	acquired their Beastling traits due to magical curses or blessings from a god, typically \
 	Dendor. Half-kins can reproduce with one another, and their children will inherit features \
 	from both parents. Half-kin genes are dominant when mixing with Humens or Elves.<br>\
-	(+1 Endurance, +1 Perception)"
+	(+1 Willpower, +1 Perception)"
 
 	expanded_desc = "Half-kins are a highly diversified people. Half-kins are primarily \
 	a consequence of Beastling races mixing with a Humens and Elves, although some have \
@@ -35,7 +36,7 @@
 	"Half-Hyena", "Half-Deer", "Half-Bear", "Half-Panda", "Half-Coyote",
 	"Half-Moose", "Half-Jackal", "Half-Panther", "Half-Lynx", "Half-Leopard",
 	"Half-Monkey", "Half-Bird", "Half-Seal", "Half-Frog", "Half-Bat", "Half-Otter", "Half-Cow",
-	"Half-Bull", "Half-Bee", "Half-Lizard", "Half-Insect", "Half-Spider", "Half-Monster", "Half-Drakian"
+	"Half-Bull", "Half-Bee", "Half-Lizard", "Half-Insect", "Half-Spider", "Half-Monster", "Half-Drakian", "Half-Raccoon"
 	)
 
 	species_traits = list(EYECOLOR,HAIR,FACEHAIR,LIPS,STUBBLE,OLDGREY,MUTCOLORS_PARTSONLY)

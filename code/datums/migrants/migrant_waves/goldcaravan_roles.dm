@@ -60,7 +60,14 @@
 		shoes = /obj/item/clothing/shoes/roguetown/gladiator
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/appraise/secular)
-	new /obj/structure/handcart/ea_hasir(src)
+
+/datum/outfit/job/roguetown/merchant/ea_hasir/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
+	. = ..()
+	if(visualsOnly || QDELETED(H))
+		return
+	var/turf/spawn_turf = get_turf(H)
+	if(spawn_turf)
+		new /obj/structure/handcart/ea_hasir(spawn_turf)
 
 /datum/migrant_role/ea_hasir/guard
 	name = "EA Hasir-ian Guard"
@@ -116,6 +123,7 @@
 /obj/structure/handcart/ea_hasir
 	upgrade_level = 2
 	maximum_capacity = 120
+	installed_upgrade_name = /obj/item/roguegear/wood/reliable::name
 	// Random loot pool
 	var/list/possible_loot = list(
 	/obj/item/clothing/neck/roguetown/ornateamulet,
@@ -165,11 +173,9 @@
 /obj/structure/handcart/ea_hasir/proc/spawn_random_loot()
 	for(var/typepath in guaranteed_loot)
 		var/obj/item/I = new typepath(src)
+		recalculate_capacity()
 		if(isitem(I))
-			if((current_capacity + I.w_class) <= maximum_capacity)
-				stuff_shit += I
-				current_capacity += I.w_class
-			else
+			if(current_capacity > maximum_capacity)
 				qdel(I)
 				break
 
@@ -180,17 +186,15 @@
 
 		var/type_to_spawn = pick(possible_loot)
 		var/obj/item/I = new type_to_spawn(src)
+		recalculate_capacity()
 
 		if(!isitem(I))
 			continue
 
 		// weight check (uses same logic as put_in)
-		if((current_capacity + I.w_class) > maximum_capacity)
+		if(current_capacity > maximum_capacity)
 			qdel(I)
 			break
-
-		stuff_shit += I
-		current_capacity += I.w_class
 
 	update_icon()
 

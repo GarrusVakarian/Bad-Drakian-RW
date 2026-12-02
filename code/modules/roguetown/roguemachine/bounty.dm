@@ -1,3 +1,76 @@
+/// Paid crime records are never part of the payable head_bounties list.
+GLOBAL_LIST_EMPTY(castifico_penance_records)
+
+/datum/castifico_penance_record
+	var/subject_name
+	var/list/crime_banners = list()
+	var/list/public_wanted_crimes
+	var/list/hidden_wanted_crimes
+	var/paid_amount = 0
+	var/remaining_duration = 0
+	var/escaped = FALSE
+	var/heretic_recognition = BOUNTY_RECOGNITION_NONE
+	var/obj/item/clothing/neck/roguetown/collar/prisoner/active_collar
+
+/datum/castifico_penance_record/Destroy()
+	if(subject_name && GLOB.castifico_penance_records[subject_name] == src)
+		GLOB.castifico_penance_records -= subject_name
+	crime_banners = null
+	public_wanted_crimes = null
+	hidden_wanted_crimes = null
+	active_collar = null
+	return ..()
+
+/// Retain the public identification of the claimed crimes while their sentence is pending.
+/datum/castifico_penance_record/proc/archive_bounties(mob/living/subject, list/bounties)
+	if((subject.real_name in GLOB.excommunicated_players) || HAS_TRAIT(subject, TRAIT_EXCOMMUNICATED))
+		heretic_recognition = max(heretic_recognition, BOUNTY_RECOGNITION_FACE)
+	for(var/datum/bounty/claimed_bounty as anything in bounties)
+		crime_banners += claimed_bounty.banner
+		if(claimed_bounty.target)
+			LAZYINITLIST(public_wanted_crimes)
+			if(claimed_bounty.reason)
+				public_wanted_crimes |= claimed_bounty.reason
+		else if(claimed_bounty.target_hidden)
+			LAZYINITLIST(hidden_wanted_crimes)
+			if(claimed_bounty.reason)
+				hidden_wanted_crimes |= claimed_bounty.reason
+		if(claimed_bounty.church_issued)
+			heretic_recognition = max(heretic_recognition, claimed_bounty.recognition)
+
+/proc/is_church_bounty_issuer(issuer)
+	return issuer == "The Grenzelhoftian Holy See" || issuer == "The Otavan Orthodoxy"
+
+/proc/get_incomplete_penance_listings()
+	var/list/entries = list()
+	for(var/subject_name in GLOB.castifico_penance_records)
+		var/datum/castifico_penance_record/record = GLOB.castifico_penance_records[subject_name]
+		if(!istype(record) || QDELETED(record))
+			continue
+		var/status = "PENANCE INCOMPLETE"
+		if(!QDELETED(record.active_collar))
+			status = "PENANCE ONGOING"
+		else if(record.escaped && record.heretic_recognition)
+			status = "ESCAPED HERETIC &mdash; PENANCE INCOMPLETE"
+		for(var/banner in record.crime_banners)
+			entries += "<b>REWARD CLAIMED &mdash; [status]</b><br>[banner]<br>"
+	return jointext(entries, "")
+
+/mob/living/proc/get_castifico_penance_record()
+	if(!real_name)
+		return
+	var/datum/castifico_penance_record/record = GLOB.castifico_penance_records[real_name]
+	if(istype(record) && !QDELETED(record))
+		return record
+
+/mob/living/proc/has_current_bounty()
+	if(!real_name)
+		return FALSE
+	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
+		if(!QDELETED(bounty) && (bounty.target == real_name || bounty.target_hidden == real_name))
+			return TRUE
+	return FALSE
+
 /obj/structure/roguemachine/bounty
 	name = "EXCIDIUM"
 	desc = "Created by a fanatical sect of devout followers of Ravox, this machine sets bounties."
@@ -30,6 +103,11 @@
 	var/banner
 	///Is this a bandit bounty?
 	var/bandit
+	/// How much of the target description appears on the notice.
+	var/description_level = BOUNTY_DESCRIPTION_FULL
+	/// Whether an active bounty identifies its target on examine.
+	var/recognition = BOUNTY_RECOGNITION_NONE
+	var/church_issued = FALSE
 
 /obj/structure/roguemachine/bounty/attack_hand(mob/user)
 
@@ -76,13 +154,17 @@
 	for(var/datum/bounty/saved_bounty in GLOB.head_bounties)
 		consult_menu += saved_bounty.banner
 		bounty_found = TRUE
+	var/incomplete_penance = get_incomplete_penance_listings()
+	if(length(incomplete_penance))
+		consult_menu += incomplete_penance
+		bounty_found = TRUE
 
 	if(bounty_found)
 		var/datum/browser/popup = new(user, "BOUNTIES", "", 500, 300, src)
 		popup.set_content(consult_menu)
 		popup.open()
 		UnregisterSignal(user, COMSIG_MOVABLE_MOVED)
-		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(user_moved))
+		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(user_moved), override = TRUE)
 	else
 		say("No bounties are currently active.")
 
@@ -107,7 +189,7 @@
 		popup.set_content(consult_menu)
 		popup.open()
 		UnregisterSignal(user, COMSIG_MOVABLE_MOVED)
-		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(user_moved))
+		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(user_moved), override = TRUE)
 	else
 		say("No unpaid taxes are currently recorded.")
 
@@ -210,7 +292,7 @@
 	var/descriptor_voice = build_coalesce_description_nofluff(d_list, target, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
 
 	// Finally create bounty
-	add_bounty(target.real_name, race, gender, descriptor_height, descriptor_body, descriptor_voice, amount, FALSE, reason, user.real_name)
+	add_bounty(target.real_name, race, gender, descriptor_height, descriptor_body, descriptor_voice, amount, FALSE, reason, user.real_name, portrait_target = target)
 
 	//Announce it locally and on scomm
 	playsound(src, 'sound/misc/machinetalk.ogg', 100, FALSE, -1)
@@ -220,34 +302,283 @@
 
 	message_admins("[ADMIN_LOOKUPFLW(user)] has set a bounty on [ADMIN_LOOKUPFLW(target)] with the reason of: '[reason]'")
 
-/proc/add_bounty(target_realname, race, gender, descriptor_height, descriptor_body, descriptor_voice, amount, bandit_status, reason, employer_name)
+/// Character bounty presets store issuer keys so the Justiciary follows the current map.
+/proc/character_bounty_issuer(issuer)
+	switch(issuer)
+		if("justiciary")
+			var/realm = SSmapping?.map_adjustment?.realm_name
+			return realm ? "The Justiciary of [realm]" : "The local Justiciary"
+		if("holy_see")
+			return "The Grenzelhoftian Holy See"
+		if("orthodoxy")
+			return "The Otavan Orthodoxy"
+
+/proc/character_bounty_issuer_keys(profile)
+	if(profile == "Wanted vagabond")
+		return list("justiciary")
+	if(profile == "Bandit")
+		return list("justiciary", "holy_see")
+	return list("justiciary", "holy_see", "orthodoxy")
+
+/proc/choose_character_bounty_issuer(mob/user, profile)
+	var/list/choices = list()
+	for(var/issuer in character_bounty_issuer_keys(profile))
+		choices[character_bounty_issuer(issuer)] = issuer
+	var/prompt = "Who placed a bounty on you?\n\nThe Justiciary marks recognized characters OUTLAW! Church bounties mark them HERETIC!"
+	var/choice = input(user, prompt, "Bounty Poster") as null|anything in choices
+	return choices[choice]
+
+/proc/character_bounty_tiers(profile)
+	switch(profile)
+		if("Wretch")
+			return list("Misdeed", "Harm towards lyfe", "Horrific atrocities")
+		if("Bandit")
+			return list("Small Game", "Highwayman", "Realm Boogeyman")
+		if("Wanted vagabond", "Lawless")
+			return list("Meager", "Moderate", "Massive")
+	return list()
+
+/proc/character_bounty_reward_range(profile, tier)
+	var/list/tiers = character_bounty_tiers(profile)
+	var/index = tiers.Find(tier)
+	if(!index)
+		return null
+	var/static/list/large_rewards = list(list(100, 200), list(200, 300), list(300, 400))
+	var/static/list/wanted_rewards = list(list(51, 100), list(101, 150), list(150, 200))
+	var/static/list/lawless_rewards = list(list(50, 100), list(100, 150), list(150, 200))
+	switch(profile)
+		if("Wanted vagabond")
+			return wanted_rewards[index]
+		if("Lawless")
+			return lawless_rewards[index]
+	return large_rewards[index]
+
+/proc/roll_character_bounty_reward(profile, tier)
+	var/list/reward = character_bounty_reward_range(profile, tier)
+	return reward ? rand(reward[1], reward[2]) : null
+
+/// Show the same tier details in character setup, at spawn and in the classic input fallback.
+/proc/choose_character_bounty_tier(mob/user, profile)
+	if(!user.client)
+		return
+	var/list/tiers = character_bounty_tiers(profile)
+	var/prompt
+	var/title = "Bounty Amount"
+	var/list/descriptions
+	switch(profile)
+		if("Wanted vagabond")
+			prompt = "How ample is your bounty?"
+			title = "Blooded Gold"
+			descriptions = list(
+				"Bounty lists your name and build. No face recognition.",
+				"Bounty lists your name and build. Recognized only with face exposed.",
+				"Bounty lists a full description, including voice. Recognized only with face exposed.",
+			)
+		if("Lawless")
+			prompt = "How ample is your bounty?"
+			var/description = "Your visibility choice controls the description and whether you are recognized. Masks hide any examine alert."
+			descriptions = list(description, description, description)
+		else
+			prompt = profile == "Wretch" ? "How severe are your crimes?" : "How notorious are you?"
+			var/minor_recognition = profile == "Wretch" ? "Recognized only if body features are listed." : "Recognized only with face exposed."
+			descriptions = list(
+				"Bounty lists your name and build. You can opt to also list body features. [minor_recognition]",
+				"Bounty lists a full description, including voice. Recognized only with face exposed.",
+				"Bounty lists a full description, including voice. Choose whether you are recognized while masked.",
+			)
+
+	var/list/details = list()
+	var/classic_input = !user.client.prefs.tgui_pref
+	for(var/i in 1 to length(tiers))
+		var/tier = tiers[i]
+		var/list/reward = character_bounty_reward_range(profile, tier)
+		var/reward_text = "[reward[1]]–[reward[2]] mammons"
+		if(classic_input)
+			prompt += "\n\n[tier] ([reward_text])\n[descriptions[i]]"
+		else
+			details[tier] = list("description" = descriptions[i], "cost" = reward_text)
+	return tgui_input_list(user, prompt, title, tiers, option_details = details, window_width = 620, window_height = 378)
+
+/// Return the chosen recognition level, or null if the picker is closed.
+/proc/choose_bounty_recognition(mob/user)
+	if(QDELETED(user) || !user.client)
+		return null
+	var/list/choices = list("Only with my face exposed" = BOUNTY_RECOGNITION_FACE, "Even while masked" = BOUNTY_RECOGNITION_ALWAYS)
+	var/choice = input(user, "When should people recognize you from this bounty?", "Bounty Recognition") as null|anything in choices
+	return choices[choice]
+
+/// Ask whether the law has more than a name and overall build for a minor bounty.
+/proc/choose_bounty_description(mob/user, profile)
+	var/list/choices = list("They know only my name and overall build" = "build", "They know my body features and voice" = "full")
+	var/prompt = "What does the law know about your appearance and voice?"
+	if(profile == "Wretch")
+		prompt += "\n\nListing body features and voice also lets people recognize your exposed face."
+	else
+		prompt += "\n\nAn exposed face is recognizable with either listing."
+	var/choice = input(user, prompt, "Bounty Description") as null|anything in choices
+	return choices[choice]
+
+/proc/choose_lawless_bounty_visibility(mob/user)
+	var/list/choices = list("They know my face" = "face", "They know only my features" = "full", "They know only my name and overall build" = "build")
+	var/prompt = "Is your face known to the authorities?\n\nThey know my face: Full description, including voice. Recognized only with face exposed.\nThey know only my features: Full description, including voice. No face recognition.\nThey know only my name and overall build: No face recognition."
+	var/choice = input(user, prompt, "Visibility Status") as null|anything in choices
+	return choices[choice]
+
+/proc/is_highest_character_bounty_tier(tier)
+	return tier == "Horrific atrocities" || tier == "Realm Boogeyman"
+
+/// Spawn defaults are resolved here so closing a lobby preset picker can still cancel the edit.
+/proc/choose_spawn_bounty_issuer(mob/user, profile, list/preset)
+	var/issuer = preset ? preset["issuer"] : (user.client ? choose_character_bounty_issuer(user, profile) : null)
+	return (issuer in character_bounty_issuer_keys(profile)) ? issuer : "justiciary"
+
+/proc/choose_spawn_bounty_tier(mob/user, profile, list/preset)
+	var/tier = preset ? preset["tier"] : (user.client ? choose_character_bounty_tier(user, profile) : null)
+	var/list/tiers = character_bounty_tiers(profile)
+	if(tier in tiers)
+		return tier
+	return length(tiers) ? tiers[ceil(length(tiers) / 2)] : null
+
+/proc/choose_spawn_bounty_crime(mob/user, list/preset, default_crime = "crimes against the Crown")
+	var/crime = preset?["crime"]
+	if(!preset && user.client)
+		crime = input(user, "What is your crime?", "Crime") as text|null
+	return crime ? crime : default_crime
+
+/proc/prompt_bounty_preset(mob/user, profile, list/previous)
+	if(profile == "Bandit")
+		var/choice = tgui_input_list(user, "Do you want a bounty when you spawn as a Bandit?", "Bandit Bounty", list("Set bounty", "No bounty"))
+		if(choice == "No bounty")
+			return list("declined" = TRUE)
+		if(choice != "Set bounty" || !user.client)
+			return null
+
+	var/issuer = profile == "Wanted vagabond" ? "justiciary" : choose_character_bounty_issuer(user, profile)
+	if(!issuer || !user.client)
+		return null
+
+	var/visibility
+	if(profile == "Lawless")
+		visibility = choose_lawless_bounty_visibility(user)
+		if(!visibility || !user.client)
+			return null
+
+	var/tier = choose_character_bounty_tier(user, profile)
+	if(!tier || !user.client)
+		return null
+	var/recognition
+	if(tier == "Misdeed" || tier == "Small Game")
+		visibility = choose_bounty_description(user, profile)
+		if(!visibility || !user.client)
+			return null
+	else if(is_highest_character_bounty_tier(tier))
+		recognition = choose_bounty_recognition(user)
+		if(isnull(recognition) || !user.client)
+			return null
+
+	var/old_crime = previous ? previous["crime"] : ""
+	var/crime = input(user, "What is your crime? Leave blank to use the default. The notice shows up to 200 characters.", "Crime", old_crime) as null|text
+	if(isnull(crime))
+		return null
+	return list("issuer" = issuer, "tier" = tier, "visibility" = visibility, "recognition" = recognition, "crime" = crime)
+
+GLOBAL_LIST_INIT(bounty_preset_labels, list(
+	"Wretch" = "Wretch",
+	"Lawless" = "Lawless vice",
+	"Wanted vagabond" = "Wanted vagabond",
+	"Bandit" = "Bandit",
+))
+
+/proc/bounty_preset_visibility(profile, visibility)
+	switch(visibility)
+		if("build")
+			return "Name and overall build only"
+		if("full")
+			return profile == "Lawless" ? "They know only my features" : "Body features and voice"
+		if("face")
+			return "They know my face"
+
+/// Validate each role separately so an invalid preset falls back to the spawn prompts.
+/proc/sanitize_character_bounty_presets(raw_presets)
+	var/list/result = list()
+	if(!islist(raw_presets))
+		return result
+	var/list/presets = raw_presets
+	for(var/profile in GLOB.bounty_preset_labels)
+		var/list/preset = presets[profile]
+		if(!islist(preset))
+			continue
+		if(profile == "Bandit" && preset["declined"] == TRUE)
+			result[profile] = list("declined" = TRUE)
+			continue
+		var/tier = preset["tier"]
+		var/issuer = preset["issuer"]
+		var/visibility = preset["visibility"]
+		if(!(tier in character_bounty_tiers(profile)) || !(issuer in character_bounty_issuer_keys(profile)))
+			continue
+		if(profile == "Lawless" && !(visibility in list("face", "full", "build")))
+			continue
+		if((tier == "Misdeed" || tier == "Small Game") && !(visibility in list("full", "build")))
+			continue
+		var/recognition
+		if(is_highest_character_bounty_tier(tier))
+			recognition = preset["recognition"]
+			// Presets saved before this choice identified the character through masks.
+			if(isnull(recognition))
+				recognition = BOUNTY_RECOGNITION_ALWAYS
+			if(!(recognition in list(BOUNTY_RECOGNITION_FACE, BOUNTY_RECOGNITION_ALWAYS)))
+				continue
+		var/crime = preset["crime"]
+		result[profile] = list("tier" = tier, "issuer" = issuer, "visibility" = visibility, "recognition" = recognition, "crime" = istext(crime) ? copytext_char(crime, 1, 201) : null)
+	return result
+
+/mob/living/carbon/human/var/list/bounty_presets
+
+/// Record a character bounty, taking a snapshot of any publicly listed features.
+/proc/add_character_bounty(mob/living/carbon/human/target, amount, bandit_status, reason, employer_name, description_level = BOUNTY_DESCRIPTION_FULL, recognition = BOUNTY_RECOGNITION_FACE)
+	var/descriptor_height
+	var/descriptor_body
+	var/descriptor_voice
+	if(description_level == BOUNTY_DESCRIPTION_FULL)
+		var/list/descriptors = target.get_mob_descriptors()
+		descriptor_height = build_coalesce_description_nofluff(descriptors, target, list(MOB_DESCRIPTOR_SLOT_HEIGHT), "%DESC1%")
+		descriptor_body = build_coalesce_description_nofluff(descriptors, target, list(MOB_DESCRIPTOR_SLOT_BODY), "%DESC1%")
+		descriptor_voice = build_coalesce_description_nofluff(descriptors, target, list(MOB_DESCRIPTOR_SLOT_VOICE), "%DESC1%")
+	add_bounty(target.real_name, target.dna.species, target.gender, descriptor_height, descriptor_body, descriptor_voice, amount, bandit_status, reason, employer_name, description_level, recognition, is_church_bounty_issuer(employer_name), target)
+
+/proc/add_bounty(target_realname, race, gender, descriptor_height, descriptor_body, descriptor_voice, amount, bandit_status, reason, employer_name, description_level = BOUNTY_DESCRIPTION_FULL, recognition = BOUNTY_RECOGNITION_NONE, church_issued = FALSE, mob/living/carbon/human/portrait_target)
 	var/datum/bounty/new_bounty = new /datum/bounty
 	new_bounty.amount = amount
+	new_bounty.description_level = description_level
+	new_bounty.recognition = recognition
+	new_bounty.church_issued = church_issued
 	new_bounty.target = target_realname
 	new_bounty.bandit = bandit_status
 	new_bounty.reason = html_encode(reason)
 	new_bounty.employer = employer_name
-	new_bounty.target_race = race
-	new_bounty.target_height = LOWER_TEXT(descriptor_height)
-	new_bounty.target_body = LOWER_TEXT(descriptor_body)
-	if(descriptor_body == "Average" || descriptor_body == "Athletic")
-		var/bro_unreal = "an "
-		new_bounty.target_body_prefix = LOWER_TEXT(bro_unreal += descriptor_body)
-	else
-		var/bro_real = "a "
-		new_bounty.target_body_prefix = LOWER_TEXT(bro_real += descriptor_body)
-	if(descriptor_voice == "Ordinary" || descriptor_voice == "Androgynous")
-		var/bro_unreal = "an "
-		new_bounty.target_voice_prefix = LOWER_TEXT(bro_unreal += descriptor_voice)
-	else
-		var/bro_real = "a "
-		new_bounty.target_voice_prefix = LOWER_TEXT(bro_real += descriptor_voice)
+	if(description_level == BOUNTY_DESCRIPTION_FULL)
+		new_bounty.target_race = race
+		new_bounty.target_height = LOWER_TEXT(descriptor_height)
+		new_bounty.target_body = LOWER_TEXT(descriptor_body)
+		if(descriptor_body == "Average" || descriptor_body == "Athletic")
+			var/bro_unreal = "an "
+			new_bounty.target_body_prefix = LOWER_TEXT(bro_unreal += descriptor_body)
+		else
+			var/bro_real = "a "
+			new_bounty.target_body_prefix = LOWER_TEXT(bro_real += descriptor_body)
+		if(descriptor_voice == "Ordinary" || descriptor_voice == "Androgynous")
+			var/bro_unreal = "an "
+			new_bounty.target_voice_prefix = LOWER_TEXT(bro_unreal += descriptor_voice)
+		else
+			var/bro_real = "a "
+			new_bounty.target_voice_prefix = LOWER_TEXT(bro_real += descriptor_voice)
 	if(gender == MALE)
 		new_bounty.target_body_type = "masculine"
 	else
 		new_bounty.target_body_type = "feminine"
 	compose_bounty(new_bounty)
 	GLOB.head_bounties += new_bounty
+	SScrediticons.queue_wanted_portrait(target_realname, portrait_target)
 
 /proc/add_bounty_noface(target_realname, race, gender, descriptor_height, descriptor_body, descriptor_voice, amount, bandit_status, reason, employer_name)
 	var/datum/bounty/new_bounty_noface = new /datum/bounty
@@ -275,11 +606,12 @@
 	new_bounty_noface.target_body = LOWER_TEXT(descriptor_body)
 	//new_bounty_noface.target_voice = LOWER_TEXT(descriptor_voice)
 	new_bounty_noface.bandit = bandit_status
-	new_bounty_noface.reason = reason
+	new_bounty_noface.reason = html_encode(reason)
 	new_bounty_noface.employer = employer_name
 	//var/list/lines = build_cool_description(get_mob_descriptors(obscure_name, user), target)
 	compose_bounty_noface(new_bounty_noface)
 	GLOB.head_bounties += new_bounty_noface
+	SScrediticons.queue_wanted_portrait(target_realname)
 
 /proc/add_bounty_obscure(target_realname, race, gender, descriptor_height, descriptor_body, descriptor_voice, amount, bandit_status, reason, employer_name)
 	var/datum/bounty/new_bounty_obscure = new /datum/bounty
@@ -307,28 +639,42 @@
 	new_bounty_obscure.target_body = LOWER_TEXT(descriptor_body)
 	//new_bounty_obscure.target_voice = LOWER_TEXT(descriptor_voice)
 	new_bounty_obscure.bandit = bandit_status
-	new_bounty_obscure.reason = reason
+	new_bounty_obscure.reason = html_encode(reason)
 	new_bounty_obscure.employer = employer_name
 	//var/list/lines = build_cool_description(get_mob_descriptors(obscure_name, user), target)
 	compose_bounty_obscure(new_bounty_obscure)
 	GLOB.head_bounties += new_bounty_obscure
+	SScrediticons.queue_wanted_portrait(target_realname)
 
 ///Composes a random bounty banner based on the given bounty info.
 ///@param new_bounty:  The bounty datum.
 /proc/compose_bounty(datum/bounty/new_bounty)
+	var/short_description = "They are of a [new_bounty.target_body_type] build.<BR>"
 	switch(rand(1, 3))
 		if(1)
 			new_bounty.banner += "A dire bounty hangs upon the capture of [new_bounty.target], for '[new_bounty.reason]'.<BR>"
-			new_bounty.banner += "They are a criminal belonging to the [new_bounty.target_race] race, going by the following description: they are [new_bounty.target_height], of a [new_bounty.target_body_type] build and they have [new_bounty.target_body_prefix] physique. They speak with [new_bounty.target_voice_prefix] voice.'.<BR>"
+			if(new_bounty.description_level == BOUNTY_DESCRIPTION_FULL)
+				new_bounty.banner += "They are a criminal belonging to the [new_bounty.target_race] race, going by the following description: they are [new_bounty.target_height], of a [new_bounty.target_body_type] build and they have [new_bounty.target_body_prefix] physique. They speak with [new_bounty.target_voice_prefix] voice.'.<BR>"
+			else
+				new_bounty.banner += short_description
 			new_bounty.banner += "The patron, [new_bounty.employer], offers [new_bounty.amount] mammons for the task.<BR>"
 		if(2)
-			new_bounty.banner += "The capture of [new_bounty.target] is wanted for '[new_bounty.reason]''.<BR>"
-			new_bounty.banner += "They are a reprobate belonging to the [new_bounty.target_race] race, going by the following description: they are [new_bounty.target_height], of a [new_bounty.target_body_type] build and they have [new_bounty.target_body_prefix] physique. They speak with [new_bounty.target_voice_prefix] voice.'.<BR>"
+			if(new_bounty.description_level == BOUNTY_DESCRIPTION_FULL)
+				new_bounty.banner += "The capture of [new_bounty.target] is wanted for '[new_bounty.reason]''.<BR>"
+			else
+				new_bounty.banner += "The capture of [new_bounty.target] is wanted for '[new_bounty.reason]'.<BR>"
+			if(new_bounty.description_level == BOUNTY_DESCRIPTION_FULL)
+				new_bounty.banner += "They are a reprobate belonging to the [new_bounty.target_race] race, going by the following description: they are [new_bounty.target_height], of a [new_bounty.target_body_type] build and they have [new_bounty.target_body_prefix] physique. They speak with [new_bounty.target_voice_prefix] voice.'.<BR>"
+			else
+				new_bounty.banner += short_description
 			new_bounty.banner += "The employer, [new_bounty.employer], offers [new_bounty.amount] mammons for the deed.<BR>"
 		if(3)
 			new_bounty.banner += "[new_bounty.employer] hath offered to pay [new_bounty.amount] mammons for the capture of [new_bounty.target].<BR>"
 			new_bounty.banner += "By reason of the following: '[new_bounty.reason]'.<BR>"
-			new_bounty.banner += "They are a heathen belonging to the [new_bounty.target_race] race, going by the following description: they are [new_bounty.target_height], of a [new_bounty.target_body_type] build and they have [new_bounty.target_body_prefix] physique. They speak with [new_bounty.target_voice_prefix] voice.'.<BR>"
+			if(new_bounty.description_level == BOUNTY_DESCRIPTION_FULL)
+				new_bounty.banner += "They are a heathen belonging to the [new_bounty.target_race] race, going by the following description: they are [new_bounty.target_height], of a [new_bounty.target_body_type] build and they have [new_bounty.target_body_prefix] physique. They speak with [new_bounty.target_voice_prefix] voice.'.<BR>"
+			else
+				new_bounty.banner += short_description
 	new_bounty.banner += "--------------<BR>"
 
 /proc/compose_bounty_noface(datum/bounty/new_bounty_noface)
@@ -358,12 +704,12 @@
 	new_bounty_obscure.banner += "--------------<BR>"
 
 /obj/structure/roguemachine/bounty/proc/print_bounty_scroll(mob/living/carbon/human/user)
-	if(!GLOB.head_bounties.len)
+	if(!length(GLOB.head_bounties) && !length(GLOB.castifico_penance_records))
 		say("No bounties are currently active.")
 		return
 
 	var/cost = (user.job in GLOB.garrison_positions) ? 10 : 50
-	var/choice = alert(user, "Print a continously updated list of active bounties for [cost] mammons?", "Print Bounty Scroll", "Yes", "No")
+	var/choice = alert(user, "Print an enchanted list of bounties and incomplete penances for [cost] mammons?", "Print Bounty Scroll", "Yes", "No")
 	if(choice != "Yes")
 		return
 
@@ -394,89 +740,89 @@
 	if(open)
 		update_bounty_text()
 
+/obj/item/paper/scroll/bounty/read(mob/user)
+	update_bounty_text()
+	return ..()
+
 /obj/item/paper/scroll/bounty/proc/update_bounty_text()
 	var/scroll_text = "<center>WANTED BY THE EXCIDIUM</center><br><br>"
 
 	for(var/datum/bounty/saved_bounty in GLOB.head_bounties)
 		scroll_text += saved_bounty.banner
 		scroll_text += "<br>"
+	scroll_text += get_incomplete_penance_listings()
 
 	info = scroll_text
 
 /obj/structure/chair/freedomchair
+	buckled_pixel_rotation_limit = 0
 	name = "LIBERTAS"
-	desc = "A chair-shaped machine normally used to place cursed collars onto a prisoner's neck. \
-	This one's been tampered with, and now does the opposite - re-purposed to remove those wretched iron collars."
+	desc = "A modified collaring machine that safely removes Castifico collars."
 	icon = 'icons/roguetown/misc/machines.dmi'
 	icon_state = "evilchair"
 	blade_dulling = DULLING_BASH
 	color = "#F75D59"
 	item_chair = null
 	anchored = TRUE
+	var/processing = FALSE
+	var/mob/living/processing_subject
+	var/break_after_use = FALSE
 
 /obj/structure/chair/freedomchair/crafted
-	desc = "A chair-shaped machine normally used to place cursed collars onto a prisoner's neck. This one's clearly been tampered with, and looks suspicious."
+	desc = "A crafted collar-removal machine. It removes one Castifico collar before falling apart."
+	break_after_use = TRUE
 
-/obj/structure/chair/freedomchair/crafted/attack_right(mob/living/carbon/human/A)
-	var/mob/living/carbon/human/M = null
-	for(var/l in buckled_mobs)
-		M = l
-	if(!ismob(M))
-		say("CANNOT BEGIN WITHOUT SUBJECT BUCKLED.")
-		return
-	if(!ishuman(M))
-		say("NON-HUMAN ENTITY. ABORT. ABORT.")
-		return
-	if(!M.buckled)
-		say("SUBJECT... NOT PROPERLY SECURED...")
-		return
-	if(!do_after(A, 3 SECONDS, TRUE, M))
-		return
-
-	playsound(src.loc, 'sound/items/pickgood1.ogg', 100, TRUE, -1)
-	M.Paralyze(3 SECONDS)
-
-	var/obj/item/clothing/neck/old_mask = M.get_item_by_slot(SLOT_NECK)
-	if(old_mask)
-		if(istype(old_mask, /obj/item/clothing/neck/roguetown/collar/prisoner))
-			say("ERROR: UNLAWFUL SYSTEM TAMPERING DETECTED... ENGAGING SELF DESTRUCT...")
-			sleep(1 SECONDS)
-			explosion(src, light_impact_range = 1, flame_range = 1)
-			M.dropItemToGround(old_mask, TRUE)
-			qdel(src)
-	else
-		say("ANALYSIS COMPLETE. NO CURSED COLLAR FOUND. ABORT.")
-		return
+/obj/structure/chair/freedomchair/post_unbuckle_mob(mob/living/M)
+	. = ..()
+	if(processing_subject == M)
+		processing_subject = null
 
 /obj/structure/chair/freedomchair/attack_right(mob/living/carbon/human/A)
-	var/mob/living/carbon/human/M = null
-	for(var/l in buckled_mobs)
-		M = l
-	if(!ismob(M))
+	. = ..()
+	if(.)
+		return
+	if(!ishuman(A) || QDELETED(A) || !A.Adjacent(src) || A.incapacitated())
+		return
+	if(processing)
+		to_chat(A, span_notice("A RECKONING IS ALREADY UNDERWAY. WAIT YOUR TURN."))
+		return
+	processing = TRUE
+	remove_collar(A)
+	if(!QDELETED(src))
+		processing_subject = null
+		processing = FALSE
+
+/obj/structure/chair/freedomchair/proc/remove_collar(mob/living/carbon/human/A)
+	var/mob/living/carbon/human/M = LAZYLEN(buckled_mobs) ? buckled_mobs[1] : null
+	if(!ishuman(M) || QDELETED(M) || M.buckled != src)
 		say("CANNOT BEGIN WITHOUT SUBJECT BUCKLED.")
 		return
-	if(!ishuman(M))
-		say("NON-HUMAN ENTITY. ABORT. ABORT.")
+	var/obj/item/clothing/neck/roguetown/collar/prisoner/collar = M.get_item_by_slot(SLOT_NECK)
+	if(!istype(collar))
+		say("NO CURSED COLLAR FOUND. ABORT.")
 		return
-	if(!M.buckled)
-		say("SUBJECT... NOT PROPERLY SECURED...")
-		return
+	processing_subject = M
 	if(!do_after(A, 3 SECONDS, TRUE, M))
 		return
-
-	playsound(src.loc, 'sound/items/pickgood1.ogg', 100, TRUE, -1)
-	M.Paralyze(3 SECONDS)
-
-	var/obj/item/clothing/neck/old_mask = M.get_item_by_slot(SLOT_NECK)
-	if(old_mask)
-		if(istype(old_mask, /obj/item/clothing/neck/roguetown/collar/prisoner))
-			say("COLLAR DISCARDED. FREEDOM, AT LAST...")
-			M.dropItemToGround(old_mask, TRUE)
-	else
-		say("ANALYSIS COMPLETE. NO CURSED COLLAR FOUND. ABORT.")
+	if(QDELETED(src) || QDELETED(A) || QDELETED(M) || QDELETED(collar))
 		return
+	if(processing_subject != M || M.buckled != src || !A.Adjacent(src) || A.incapacitated() || M.get_item_by_slot(SLOT_NECK) != collar)
+		return
+	var/datum/castifico_penance_record/record = collar.penance_record
+	if(!M.dropItemToGround(collar, TRUE))
+		say("COLLAR REMOVAL FAILED. TRY AGAIN.")
+		return
+	if(!QDELETED(record))
+		record.escaped = TRUE
+	playsound(src, 'sound/items/pickgood1.ogg', 50, TRUE, -1)
+	say("COLLAR DISCARDED. FREEDOM, AT LAST...")
+	unbuckle_mob(M, TRUE)
+	if(!QDELETED(src) && break_after_use)
+		visible_message(span_notice("[src] shudders and falls apart, its work complete."))
+		qdel(src)
 
 /obj/structure/chair/arrestchair
+	buckled_pixel_rotation_limit = 0
 	name = "CASTIFICO"
 	desc = "A chair-shaped machine that collects bounties, for a greater reward, in exchange for a penalty that some might consider worse than death."
 	icon = 'icons/roguetown/misc/machines.dmi'
@@ -484,120 +830,141 @@
 	blade_dulling = DULLING_BASH
 	item_chair = null
 	anchored = TRUE
-	var/submission = TRUE
+	var/processing = FALSE
+	var/mob/living/processing_subject
 	max_integrity = 999999
+
+/obj/structure/chair/arrestchair/post_unbuckle_mob(mob/living/M)
+	. = ..()
+	// Leaving the seat invalidates this procedure even if the same person sits again.
+	if(processing_subject == M)
+		processing_subject = null
 
 /obj/structure/chair/arrestchair/attack_right(mob/living/carbon/human/A)
 	. = ..()
-	submission = TRUE
-	var/mob/living/carbon/human/M = null
-	for(var/l in buckled_mobs)
-		M = l
-		if(HAS_TRAIT(A, TRAIT_OUTLAW)) // TRAIT_OUTLAW_NOFACE
-			var/def_zone = "[(A.active_hand_index == 2) ? "r" : "l" ]_arm"
-			playsound(A, 'sound/combat/hits/bladed/genstab (1).ogg', 100, FALSE, -1)
-			loc.visible_message(span_warning("The castifico snaps at [A]'s hand!"))
-			to_chat(A, span_danger("The machine wants YOU!"))
-			A.fullscreen_redflash("redflash3")
-			A.Stun(10)
-			A.apply_damage(10, BRUTE, def_zone)
-			A.emote("whimper")
-			return
-	if(!ismob(M))
-		say("Cannot begin skull structure analysis without a subject buckled to the Castifico.")
-		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+	if(.)
 		return
-	if(!ishuman(M))
-		say("Subject is non-human entity. Aborting...")
-		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+	if(!ishuman(A) || QDELETED(A) || !A.Adjacent(src) || A.incapacitated())
 		return
-	if(!M.buckled)
-		say("Subject is not properly secured for analysis.")
-		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+	if(processing)
+		to_chat(A, span_notice("A RECKONING IS ALREADY UNDERWAY. WAIT YOUR TURN."))
 		return
-	var/obj/item/bodypart/head/headcheck
-	headcheck = M.get_bodypart(check_zone(BODY_ZONE_HEAD))
-	if(!headcheck)
-		say("Subject is missing cranium. Aborting...")
-		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
+	if(HAS_TRAIT(A, TRAIT_OUTLAW))
+		to_chat(A, span_warning("THE MACHINE WANTS YOU."))
 		return
-	if(!do_after(A, 5 SECONDS, TRUE, M))
-		return
+	processing = TRUE
+	fit_collar(A)
+	if(!QDELETED(src))
+		processing_subject = null
+		processing = FALSE
 
-	playsound(src.loc, 'sound/items/beartrap.ogg', 100, TRUE, -1)
-	M.Paralyze(3 SECONDS)
+/obj/structure/chair/arrestchair/proc/get_subject_bounties(mob/living/carbon/human/M)
+	var/list/matching_bounties = list()
+	if(!M.real_name)
+		return matching_bounties
+	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
+		if(!QDELETED(bounty) && (bounty.target == M.real_name || bounty.target_hidden == M.real_name))
+			matching_bounties += bounty
+	return matching_bounties
 
-	var/correct_head = FALSE
-	var/reward_amount = 0
-
-	for(var/datum/bounty/b in GLOB.head_bounties)
-		if(b.target == M.real_name || b.target_hidden == M.real_name) // oh goodness gracious   || b.target_race == M.dna.species
-			correct_head = TRUE
-			reward_amount += b.amount
-			GLOB.head_bounties -= b
-
-	say(pick(list("Performing intra-cranial inspection...", "Analyzing skull structure...", "Commencing cephalic dissection...")))
-
-	sleep(1 SECONDS)
-
+/obj/structure/chair/arrestchair/proc/get_subject_reward(mob/living/carbon/human/M, list/bounties)
+	var/reward = 0
+	for(var/datum/bounty/bounty as anything in bounties)
+		reward += bounty.amount
 	if(M.stat == DEAD)
-		reward_amount = reward_amount / 2
-		say("Subject is deceased. Rewarding half of posted bounty amount.")
-		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
-		sleep(1 SECONDS)
+		reward /= 2
+	return reward
 
-	INVOKE_ASYNC(src, PROC_REF(giveup), M)
-	say("Assessing value of lyfe...")
-	sleep(10 SECONDS)
-
-	var/list/headcrush = list('sound/combat/fracture/headcrush (2).ogg', 'sound/combat/fracture/headcrush (3).ogg', 'sound/combat/fracture/headcrush (4).ogg')
-	playsound(src, pick_n_take(headcrush), 100, FALSE, -1)
-	M.emote("scream")
-	M.apply_damage(50, BRUTE, BODY_ZONE_HEAD, FALSE)
-	sleep(1 SECONDS)
-	playsound(src, pick(headcrush), 100, FALSE, -1)
-	M.emote("agony")
-	M.apply_damage(50, BRUTE, BODY_ZONE_HEAD, FALSE)
-
-	sleep(2 SECONDS)
-
-	if(correct_head)
-		say("A bounty has been sated.")
-		budget2change((reward_amount))
-
-		var/obj/item/clothing/neck/old_mask = M.get_item_by_slot(SLOT_NECK)
-		if(old_mask)
-			M.dropItemToGround(old_mask, TRUE)
-		var/obj/item/clothing/neck/roguetown/collar/prisoner/prisonmask = new(get_turf(M))
-		prisonmask.bounty_amount = reward_amount
-		M.equip_to_slot_or_del(prisonmask, SLOT_NECK, TRUE)
-		playsound(src.loc, 'sound/items/beartrap.ogg', 100, TRUE, -1)
-	else
-		say("This skull carries no reward, you fool.")
-		playsound(src, 'sound/misc/machineno.ogg', 100, FALSE, -1)
-
-	if(!submission)
-		if(M.Adjacent(src))
-			say("Resistance detected...")
-			src.Shake()
-			var/obj/item/bodypart/head/victim_head = M.get_bodypart(BODY_ZONE_HEAD)
-			message_admins("[M.real_name] was killed by the Excidium.")
-			log_admin("[M.real_name] was killed by the Excidium.")
-			playsound(src, 'sound/combat/vite.ogg', 100, FALSE, -1)
-			victim_head.skeletonize()
-			submission = TRUE
-	else
-		M.Unconscious(15 SECONDS)
-		sleep(2 SECONDS)
-		playsound(src, 'sound/combat/vite.ogg', 100, FALSE, -1)
-	unbuckle_all_mobs()
-
-/obj/structure/chair/arrestchair/proc/giveup(mob/living/carbon/human/M)
-	if(alert(M, "Do you submit to the Mask, or do you die? You have 10 seconds to decide.", "CHOICE OF LYFE", "Submit", "Perish") == "Perish")
-		message_admins("[M.real_name] chose to die to the Excidium.")
-		log_admin("[M.real_name] opted to die to the Excidium.")
-		if(M.Adjacent(src))	//No buffering this for later
-			submission = FALSE
+/obj/structure/chair/arrestchair/proc/fit_collar(mob/living/carbon/human/A)
+	var/mob/living/carbon/human/M = LAZYLEN(buckled_mobs) ? buckled_mobs[1] : null
+	if(!ishuman(M) || QDELETED(M) || M.buckled != src)
+		say(ismob(M) ? "SUBJECT UNRECOGNIZED. RECKONING ABORTED." : "NO SUBJECT SEATED. NOTHING TO RECKON.")
+		return
+	var/list/bounties = get_subject_bounties(M)
+	var/datum/castifico_penance_record/record = M.get_castifico_penance_record()
+	if(!length(bounties) && !record)
+		say("NO BOUNTY UPON THIS ONE. RELEASED.")
+		unbuckle_mob(M, TRUE)
+		return
+	if(!M.get_bodypart(BODY_ZONE_HEAD))
+		say("COLLAR CANNOT BE FITTED. RECKONING ABORTED.")
+		return
+	if(istype(M.get_item_by_slot(SLOT_NECK), /obj/item/clothing/neck/roguetown/collar/prisoner))
+		say("THIS ONE ALREADY BEARS THEIR PENANCE.")
+		return
+	if(record && !QDELETED(record.active_collar))
+		say("THIS ONE ALREADY BEARS THEIR PENANCE.")
+		return
+	processing_subject = M
+	var/list/stage_messages = list("COMMENCING RECKONING...", "ASSESSING VALUE OF LYFE...", "PENANCE DECREED. PREPARING THE COLLAR...")
+	var/list/stage_delays = list(4 SECONDS, 4 SECONDS, 4 SECONDS)
+	for(var/stage in 1 to length(stage_messages))
+		say(stage_messages[stage])
+		if(!do_after(A, stage_delays[stage], TRUE, M))
+			return
+		if(QDELETED(src) || QDELETED(A) || QDELETED(M))
+			return
+		if(processing_subject != M || M.buckled != src || !A.Adjacent(src) || A.incapacitated() || HAS_TRAIT(A, TRAIT_OUTLAW) || !M.get_bodypart(BODY_ZONE_HEAD))
+			return
+	// Bounties may have been cleared or changed during preparation.
+	bounties = get_subject_bounties(M)
+	record = M.get_castifico_penance_record()
+	if(!length(bounties) && !record)
+		say("NO BOUNTY UPON THIS ONE. RELEASED.")
+		unbuckle_mob(M, TRUE)
+		return
+	var/reward = get_subject_reward(M, bounties)
+	if(record && !QDELETED(record.active_collar))
+		say("THIS ONE ALREADY BEARS THEIR PENANCE.")
+		return
+	var/obj/item/old_neck_item = M.get_item_by_slot(SLOT_NECK)
+	if(istype(old_neck_item, /obj/item/clothing/neck/roguetown/collar/prisoner))
+		say("THIS ONE ALREADY BEARS THEIR PENANCE.")
+		return
+	if(old_neck_item && !M.dropItemToGround(old_neck_item, TRUE))
+		say("COLLARING FAILED. THE BOUNTY REMAINS.")
+		return
+	// Inventory callbacks may have moved the occupant or changed their sentence.
+	if(QDELETED(src) || QDELETED(A) || QDELETED(M) || processing_subject != M || M.buckled != src || !A.Adjacent(src) || A.incapacitated() || M.get_castifico_penance_record() != record)
+		return
+	bounties = get_subject_bounties(M)
+	if(!length(bounties) && !record)
+		say("NO BOUNTY UPON THIS ONE. RELEASED.")
+		unbuckle_mob(M, TRUE)
+		return
+	if(record && !QDELETED(record.active_collar))
+		return
+	reward = get_subject_reward(M, bounties)
+	var/obj/item/clothing/neck/roguetown/collar/prisoner/collar = new(get_turf(M))
+	collar.bounty_amount = reward
+	if(record)
+		// Resume unserved time. Only newly claimed crimes can add to the sentence.
+		collar.sentence_duration = record.remaining_duration + max(0, get_castifico_sentence_duration(record.paid_amount + reward) - get_castifico_sentence_duration(record.paid_amount))
+	if(!M.equip_to_slot_or_del(collar, SLOT_NECK, TRUE))
+		say("COLLARING FAILED. THE BOUNTY REMAINS.")
+		return
+	if(QDELETED(collar) || M.get_item_by_slot(SLOT_NECK) != collar)
+		if(!QDELETED(collar))
+			qdel(collar)
+		say("COLLARING FAILED. THE BOUNTY REMAINS.")
+		return
+	// Commit the paid archive only after successful fitting; no delays precede payment.
+	if(!record)
+		record = new
+		record.subject_name = M.real_name
+	record.archive_bounties(M, bounties)
+	record.paid_amount += reward
+	record.remaining_duration = max(1, collar.sentence_end_time - world.time)
+	record.escaped = FALSE
+	record.active_collar = collar
+	collar.penance_record = record
+	GLOB.castifico_penance_records[record.subject_name] = record
+	GLOB.head_bounties -= bounties
+	budget2change(reward)
+	playsound(src, 'sound/items/pickgood1.ogg', 50, TRUE, -1)
+	M.visible_message(span_notice("The Castifico fastens a collar around [M]'s neck."))
+	say(length(bounties) ? "A BOUNTY HAS BEEN SATED." : "PENANCE RESUMED.")
+	unbuckle_mob(M, TRUE)
 
 /obj/structure/chair/arrestchair/proc/budget2change(budget, mob/user, specify)
 	var/turf/T

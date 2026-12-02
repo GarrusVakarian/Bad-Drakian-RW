@@ -6,10 +6,11 @@
 	return !!participant?.client?.prefs?.hypnosis_content
 
 /// Speech arrives HTML-encoded, with optional renderer-inserted formatting tags.
-/// Strip only actual markup, decode exactly once, and encode only at display time.
+/// Render speech markdown before stripping tags, decode once, and encode at display time.
 /proc/hypnotic_speech_plaintext(text)
-	if(!istext(text))
+	if(!istext(text) || !length(text))
 		return ""
+	text = parsemarkdown_basic(text, limited = TRUE, barebones = TRUE)
 	var/static/regex/markup = regex(@"<[^>]*>", "g")
 	return trim(copytext_char(html_decode(markup.Replace(text, "")), 1, MAX_MESSAGE_LEN))
 
@@ -53,7 +54,7 @@
 	desc = "My gaze draws others in, leaving my words lingering deep within their thoughts."
 	point_cost = 1
 	incompatible_quirks = list(/datum/quirk/hypnotic_presence)
-	custom_text = "Grants Hypnotic Gaze: a two-tile, ten-second stationary channel. The next words the target hears from me become a lasting suggestion. Recasting releases them."
+	custom_text = "Grants Hypnotic Gaze. The next words the target hears from me become a lasting suggestion. Recasting releases them. Customize the examine text on the button below."
 	var/is_presence = FALSE
 	var/hypnotic_spell_type = /obj/effect/proc_holder/spell/invoked/hypnotic_gaze
 
@@ -61,7 +62,7 @@
 	parent_type = /datum/quirk/hypnotic_gaze
 	name = "Hypnotic Presence"
 	desc = "Something about my presence draws others in, leaving my words lingering deep within their thoughts."
-	custom_text = "Grants Hypnotic Presence: a two-tile, ten-second stationary channel that does not require exposed eyes. The next words the target hears from me become a lasting suggestion. Recasting releases them."
+	custom_text = "Grants Hypnotic Presence, which does not require exposed eyes. The next words the target hears from me become a lasting suggestion. Recasting releases them. Customize the examine text on the button below."
 	incompatible_quirks = list(/datum/quirk/hypnotic_gaze)
 	is_presence = TRUE
 	hypnotic_spell_type = /obj/effect/proc_holder/spell/invoked/hypnotic_gaze/presence

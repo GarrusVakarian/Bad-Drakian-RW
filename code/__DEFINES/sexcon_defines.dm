@@ -2,6 +2,13 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 
 #define SEX_ACTION(sex_action_type) GLOB.sex_actions[sex_action_type]
 
+#define STAT_DRAIN_MIN_LOSS 1
+#define STAT_DRAIN_DEFAULT_LOSS 3
+#define STAT_DRAIN_MAX_LOSS 19
+#define GNOLL_DRAIN_ENERGY "Energy drain"
+#define GNOLL_DRAIN_STAT "Stat drain"
+#define VILLAIN_DRAIN_TRAIT "villain_drain"
+
 #define MAX_AROUSAL 150
 #define PASSIVE_EJAC_THRESHOLD 108
 #define ACTIVE_EJAC_THRESHOLD 100
@@ -51,6 +58,10 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 #define PAIN_HIGH_EFFECT 30
 #define PAIN_MINIMUM_FOR_DAMAGE PAIN_MED_EFFECT
 #define PAIN_DAMAGE_DIVISOR 50
+
+/// Percent chance per strong thrust to fracture the pelvis (extreme ERP only).
+#define PELVIS_CRUSH_CHANCE 10
+#define PELVIS_CRUSH_CHANCE_MASSIVE 20
 
 #define IMPREG_PROB_DEFAULT 25
 #define IMPREG_PROB_INCREMENT 10

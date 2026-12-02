@@ -54,20 +54,6 @@
 
 	return TRUE
 
-/mob/living/carbon/human/proc/modular_strippanel_chastity_row()
-	if(!get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
-		return null
-	var/chastity_action = "Nothing"
-	if(chastity_device)
-		if(HAS_TRAIT(src, TRAIT_CHASTITY_LOCKED))
-			chastity_action = "Locked"
-		else
-			chastity_action = "Remove"
-	var/chastity_row = "<tr><td><BR><B>Chastity:</B> <A href='?src=[REF(src)];chastitything=1'>"
-	chastity_row += chastity_action
-	chastity_row += "</A></td></tr>"
-	return chastity_row
-
 /mob/living/carbon/human/proc/chastity_attached_toy_overlay()
 	if(!istype(chastity_device?.attached_toy, /obj/item/dildo))
 		return null

@@ -1,11 +1,11 @@
 /obj/item/storage/belt/rogue/pouch
 	name = "pouch"
-	desc = "A small sack with a drawstring that allows it to be worn around the neck. Or at the hips, provided you have a belt."
+	desc = "A small sack with a drawstring, worn around the neck, on the back or wrist, or at the hips with a belt."
 	icon = 'icons/roguetown/clothing/storage.dmi'
 	mob_overlay_icon = null
 	icon_state = "pouch"
 	item_state = "pouch"
-	slot_flags = ITEM_SLOT_HIP|ITEM_SLOT_NECK|ITEM_SLOT_CLOAK
+	slot_flags = ITEM_SLOT_HIP|ITEM_SLOT_NECK|ITEM_SLOT_CLOAK|ITEM_SLOT_BACK|ITEM_SLOT_WRISTS
 	w_class = WEIGHT_CLASS_NORMAL
 	attack_verb = list("whips", "lashes")
 	max_integrity = 300
@@ -19,6 +19,29 @@
 	component_type = /datum/component/storage/concrete/roguetown/coin_pouch
 	salvage_amount = 1
 	salvage_result = /obj/item/natural/fibers
+
+/obj/item/storage/belt/rogue/pouch/Initialize(mapload)
+	. = ..()
+	update_icon()
+
+/obj/item/storage/belt/rogue/pouch/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
+	. = ..()
+	if(icon_state == "pouch_e")
+		update_icon()
+
+/obj/item/storage/belt/rogue/pouch/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(icon_state == "pouch" && !length(contents))
+		update_icon()
+
+/obj/item/storage/belt/rogue/pouch/update_icon_state()
+	. = ..()
+	if(initial(icon_state) == "pouch")
+		icon_state = length(contents) ? "pouch" : "pouch_e"
+
+/obj/item/storage/belt/rogue/pouch/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null)
+	// The empty sprite only exists in the inventory and ground icon sheet.
+	return ..(default_layer, default_icon_file, isinhands, femaleuniform, override_state || (female && !isinhands ? "pouch_f" : "pouch"), female, customi, sleeveindex, boobed_overlay, clip_mask)
 
 /obj/item/storage/belt/rogue/pouch/coins/poor/Initialize(mapload)
 	. = ..()

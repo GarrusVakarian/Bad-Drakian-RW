@@ -4,6 +4,9 @@
 	if(user == src)
 		bad_guard(span_warning("I hit myself."))
 		return
+	if(!IM)
+		bad_guard()
+		return
 	var/mob/living/carbon/human/H = user
 	if(!IU)	//The opponent is trying to rawdog us with their bare hands while we have Guard up. We get a free attack on their active hand.
 		var/obj/item/bodypart/affecting = H.get_bodypart("[(user.active_hand_index % 2 == 0) ? "r" : "l" ]_arm")

@@ -4,6 +4,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 /mob/dead/new_player
 	var/ready = 0
 	var/spawning = 0//Referenced when you want to delete the new_player later on in the code.
+	var/tmp/latejoin_in_progress = FALSE
 	var/topjob = "Hero!"
 	flags_1 = NONE
 
@@ -161,11 +162,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		return 1
 
 	if(href_list["open_changelog"])
-		var/datum/changelog/changelog_ui = GLOB.changelog_tgui
-		if(!changelog_ui)
-			changelog_ui = new /datum/changelog
-			GLOB.changelog_tgui = changelog_ui
-		changelog_ui.ui_interact(src)
+		client.changelog()
 		return 1
 
 	if(href_list["ready"])
@@ -186,9 +183,11 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 					return
 
 			if(ready != tready)
+				if(tready == PLAYER_READY_TO_PLAY)
+					warn_triumph_shortfall()
 				ready = tready
 		//if it's post initialisation and they're trying to observe we do the needful
-		
+
 		if(!SSticker.current_state < GAME_STATE_PREGAME && tready == PLAYER_READY_TO_OBSERVE)
 			ready = tready
 			make_me_an_observer()
@@ -261,6 +260,20 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		VillainChoices()
 		return
 
+	if(href_list["villain_latejoin"])
+		var/role = href_list["villain_latejoin"]
+		if(!SSgamemode.latejoin_villain_open(role))
+			to_chat(src, span_warning("That villain slot is no longer available."))
+		else if(!meets_antagonist_min_pq(client.ckey, role))
+			to_chat(src, span_warning("You need [get_antagonist_min_pq(role)] Player Quality to join as [role]."))
+		else
+			LateChoices(latejoin_villain = role)
+		return
+
+	if(href_list["bounty_presets"] && usr == src)
+		open_bounty_presets(href_list["bounty_presets"])
+		return
+
 	if(href_list["villain_pref"])
 		if(SSticker.current_state > GAME_STATE_PREGAME)
 			return
@@ -308,7 +321,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			to_chat(src, span_boldwarning("You need at least a few words in your OOC notes in order to play."))
 			return
 
-		AttemptLateSpawn(href_list["SelectedJob"])
+		AttemptLateSpawn(href_list["SelectedJob"], latejoin_villain = href_list["latejoin_villain"])
 		return
 
 	if(!ready && href_list["preference"])
@@ -347,6 +360,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 	var/this_is_like_playing_right = alert(src,"Are you sure you wish to observe? Playing is a lot more fun.","SPECTATE","Yes","No")
 
+	if(latejoin_in_progress || spawning)
+		return FALSE
 	if(QDELETED(src) || !src.client || this_is_like_playing_right != "Yes")
 		ready = PLAYER_NOT_READY
 		src << browse(null, "window=playersetup") //closes the player setup window
@@ -377,13 +392,16 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	if(observer.client && observer.client.prefs)
 		observer.real_name = observer.client.prefs.real_name
 		observer.name = observer.real_name
+	var/mob/dead/observer/admin/admin_observer = observer
+	if(istype(admin_observer))
+		admin_observer.apply_admin_ghost_name()
 	observer.update_icon()
 	observer.stop_sound_channel(CHANNEL_LOBBYMUSIC)
 	QDEL_NULL(mind)
 	qdel(src)
 	return TRUE
 
-/proc/get_job_unavailable_error_message(retval, jobtitle)
+/proc/get_job_unavailable_error_message(retval, jobtitle, mob/player)
 	switch(retval)
 		if(JOB_AVAILABLE)
 			return "[jobtitle] is available."
@@ -408,20 +426,23 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		if(JOB_UNAVAILABLE_LASTCLASS)
 			return "You have played [jobtitle] recently."
 		if(JOB_UNAVAILABLE_JOB_COOLDOWN)
-			if(usr.ckey in GLOB.job_respawn_delays)
-				var/remaining_time = round((GLOB.job_respawn_delays[usr.ckey] - world.time) / 10)
+			if(player?.ckey in GLOB.job_respawn_delays)
+				var/remaining_time = round((GLOB.job_respawn_delays[player.ckey] - world.time) / 10)
 				return "You must wait [remaining_time] seconds before playing as an [jobtitle] again."
 		if(JOB_UNAVAILABLE_VIRTUESVICE)
 			return "[jobtitle] is restricted by your Virtues or Vices."
 		if(JOB_UNAVAILABLE_PQ)
 			var/datum/job/job = SSjob.GetJob(jobtitle)
-			if(job && !isnull(job.min_pq))
-				var/player_pq = get_playerquality(usr?.ckey)
-				return "You do not meet the Player Quality requirement for [jobtitle]. (Required: [job.min_pq], Your PQ: [player_pq])"
-			else if(job && !isnull(job.max_pq))
-				var/player_pq = get_playerquality(usr?.ckey)
+			var/player_pq = get_playerquality(player?.ckey)
+			var/pq_help = "You can earn PQ by playing roles that award round contribution points or by being commended by other players."
+			if(job && !isnull(job.min_pq) && isnum(player_pq) && player_pq < job.min_pq)
+				var/message = "You do not meet the Player Quality requirement for [jobtitle]. (Required: [job.min_pq], Your PQ: [player_pq]) [pq_help]"
+				if(player_pq == 0)
+					message += " Try the Towner role to get started."
+				return message
+			if(job && !isnull(job.max_pq) && isnum(player_pq) && player_pq > job.max_pq)
 				return "You exceed the Player Quality requirement for [jobtitle]. (Maximum: [job.max_pq], Your PQ: [player_pq])"
-			return "You do not meet the Player Quality requirement for [jobtitle]."
+			return "You do not meet the Player Quality requirement for [jobtitle]. [pq_help]"
 	return "Error: Unknown job availability."
 
 //used for latejoining
@@ -453,7 +474,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		if(job.whitelist_req && !client.whitelisted())
 			return JOB_UNAVAILABLE_GENERIC
 	if(!job.bypass_jobban)
-		if(is_banned_from(ckey, rank))
+		var/ban_roles = latejoin && rank == ROLE_ASSASSIN ? list(ROLE_ASSASSIN, ROLE_SYNDICATE) : rank
+		if(is_banned_from(ckey, ban_roles))
 			return JOB_UNAVAILABLE_BANNED
 		if(client.blacklisted())
 			return JOB_UNAVAILABLE_BANNED
@@ -472,9 +494,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			return JOB_UNAVAILABLE_PQ
 	#endif
 	var/datum/species/pref_species = client.prefs.pref_species
-	if(length(job.allowed_races) && !(pref_species.type in job.allowed_races))
-		return JOB_UNAVAILABLE_RACE
-	if(length(job.disallowed_races) && (pref_species.type in job.disallowed_races))
+	if(!job.is_species_allowed(pref_species.type))
 		return JOB_UNAVAILABLE_RACE
 	var/list/allowed_sexes = list()
 	if(length(job.allowed_sexes))
@@ -520,19 +540,50 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		return JOB_UNAVAILABLE_GENERIC
 	return JOB_AVAILABLE
 
-/mob/dead/new_player/proc/AttemptLateSpawn(rank)
+/mob/dead/new_player/proc/AttemptLateSpawn(rank, latejoin_villain = null)
+	if(spawning || latejoin_in_progress || !client || !mind)
+		return FALSE
+	var/client/join_client = client
+	var/datum/mind/join_mind = mind
 	if(rank == "Enslaved Adventurer" && istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/rockhill))
 		to_chat(src, span_warning("Enslaved Adventurer is roundstart-only on Rockhill."))
 		return FALSE
 
-	var/error = IsJobUnavailable(rank)
+	var/error = IsJobUnavailable(rank, TRUE)
 	if(error != JOB_AVAILABLE)
-		to_chat(src, span_warning("[get_job_unavailable_error_message(error, rank)]"))
+		to_chat(src, span_warning("[get_job_unavailable_error_message(error, rank, src)]"))
 		return FALSE
 
 	if(SSticker.late_join_disabled)
 		alert(src, "Something went bad.")
 		return FALSE
+
+	var/datum/job/job = SSjob.GetJob(rank)
+	if(latejoin_villain)
+		if(!SSgamemode.latejoin_villain_open(latejoin_villain))
+			to_chat(src, span_warning("That villain slot is no longer available."))
+			return FALSE
+		if(!SSgamemode.is_latejoin_villain_job(job))
+			to_chat(src, span_warning("You cannot join as [latejoin_villain] with this job."))
+			return FALSE
+		if(QDELETED(join_client) || client != join_client)
+			return FALSE
+		if(!meets_antagonist_min_pq(join_client.ckey, latejoin_villain))
+			to_chat(src, span_warning("You need [get_antagonist_min_pq(latejoin_villain)] Player Quality to join as [latejoin_villain]."))
+			return FALSE
+		if(is_banned_from(join_client.ckey, list(ROLE_SYNDICATE, latejoin_villain)))
+			to_chat(src, span_warning("You are banned from joining as [latejoin_villain]."))
+			return FALSE
+
+	// Eligibility lookups can yield while another player joins or this client leaves the lobby.
+	if(QDELETED(src) || spawning || latejoin_in_progress || client != join_client || mind != join_mind || join_client.mob != src)
+		return FALSE
+	if(latejoin_villain)
+		if(!SSgamemode.latejoin_villain_open(latejoin_villain))
+			to_chat(src, span_warning("That villain slot is no longer available."))
+			return FALSE
+		SSgamemode.latejoin_villain_slots[latejoin_villain]--
+	latejoin_in_progress = TRUE
 /*
 	var/arrivals_docked = TRUE
 	if(SSshuttle.arrivals)
@@ -552,9 +603,24 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 	testing("basedtest 1")
 
-	SSjob.AssignRole(src, rank, 1)
+	var/previous_rank = join_mind.assigned_role
+	if(!SSjob.AssignRole(src, rank, TRUE))
+		if(latejoin_villain)
+			SSgamemode.latejoin_villain_slots[latejoin_villain]++
+		latejoin_in_progress = FALSE
+		return FALSE
+	if(QDELETED(src) || client != join_client || mind != join_mind)
+		if(latejoin_villain)
+			SSgamemode.latejoin_villain_slots[latejoin_villain]++
+		reset_failed_latejoin(rank, previous_rank)
+		return FALSE
 	testing("basedtest 2")
 	var/mob/living/character = create_character(TRUE)	//creates the human and transfers vars and mind
+	if(QDELETED(character))
+		if(latejoin_villain)
+			SSgamemode.latejoin_villain_slots[latejoin_villain]++
+		reset_failed_latejoin(rank, previous_rank)
+		return FALSE
 	testing("basedtest 3")
 	character.islatejoin = TRUE
 	var/equip = SSjob.EquipRank(character, rank, TRUE)
@@ -563,7 +629,6 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	if(isliving(equip))	//Borgs get borged in the equip, so we need to make sure we handle the new mob.
 		character = equip
 
-	var/datum/job/job = SSjob.GetJob(rank)
 	testing("basedtest 5")
 
 	if(job && !job.override_latejoin_spawn(character))
@@ -581,6 +646,14 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	var/mob/living/carbon/human/humanc
 	if(ishuman(character))
 		humanc = character	//Let's retypecast the var to be human,
+	if(latejoin_villain == ROLE_WEREWOLF && !SSgamemode.assign_latejoin_werewolf(humanc, job, join_client, join_mind))
+		SSgamemode.latejoin_villain_slots[latejoin_villain]++
+		to_chat(character, span_warning("Your Werewolf assignment failed. You joined as your chosen job."))
+	if(latejoin_villain == ROLE_DREAMWALKER)
+		if(humanc && humanc.client == join_client && humanc.mind == join_mind)
+			humanc.queue_latejoin_dreamwalker()
+		else
+			SSgamemode.latejoin_villain_slots[latejoin_villain]++
 /*
 	if(humanc)	//These procs all expect humans
 		GLOB.data_core.manifest_inject(humanc)
@@ -628,14 +701,53 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		GLOB.respawncounts[character.ckey] = 1
 //	add_roundplayed(character.ckey)
 	if(humanc)
-		SSrole_class_handler.setup_class_handler(humanc)
+		SSrole_class_handler.setup_class_handler(humanc, at_spawn = TRUE)
 		try_apply_character_post_equipment(humanc)
+		if(humanc.latejoin_dreamwalker_pending && !SSrole_class_handler.class_select_handlers[humanc.ckey])
+			humanc.finish_latejoin_dreamwalker()
 	log_manifest(character.mind.key,character.mind,character,latejoin = TRUE)
 	if(character.client)
 		character.client.update_ooc_verb_visibility()
 
-/mob/dead/new_player/proc/LateChoices()
+/mob/dead/new_player/proc/warn_triumph_shortfall()
+	var/datum/preferences/prefs = client?.prefs
+	if(!prefs)
+		return
+
+	// Estimate the cost of the saved build before role and trait restrictions are applied.
+	var/required_triumphs = prefs.get_triumph_collateral()
+	var/heretic = istype(prefs.selected_patron, /datum/patron/inhumen)
+	if(virtue_check(prefs.virtue, heretic))
+		required_triumphs += prefs.virtue.triumph_cost
+	if(prefs.statpack?.name == "Virtuous" && virtue_check(prefs.virtuetwo, heretic))
+		required_triumphs += prefs.virtuetwo.triumph_cost
+	if(background_check(prefs.virtue_background))
+		required_triumphs += prefs.virtue_background.triumph_cost
+
+	var/list/vices = list()
+	for(var/i = 1 to 6)
+		var/datum/charflaw/vice = prefs.vars["vice[i]"]
+		if(vice)
+			vices += vice
+	if(!length(vices) && prefs.charflaw)
+		vices += prefs.charflaw
+	for(var/datum/charflaw/noflaw/no_flaw in vices)
+		required_triumphs += NO_FLAW_TRIUMPH_COST
+
+	if(required_triumphs <= 0)
+		return
+	var/available_triumphs = get_triumphs()
+	if(available_triumphs < required_triumphs)
+		to_chat(src, span_boldwarning("Your character setup costs [required_triumphs] Triumphs, and you have [available_triumphs]. You can still play, but some paid choices may be skipped. You can change them in Character Setup."))
+
+/mob/dead/new_player/proc/LateChoices(latejoin_villain = null)
+	if(!client)
+		return
+	warn_triumph_shortfall()
 	var/list/dat = list("<div class='notice' style='font-style: normal; font-size: 14px; margin-bottom: 2px; padding-bottom: 0px'>Round Duration: [DisplayTimeText(world.time - SSticker.round_start_time, 1)]</div>")
+	var/job_link_suffix = latejoin_villain ? ";latejoin_villain=[latejoin_villain]" : ""
+	if(latejoin_villain)
+		dat += "<div class='notice'>Choose the job you want to play as a [latejoin_villain].</div>"
 	for(var/datum/job/prioritized_job in SSjob.prioritized_jobs)
 		if(prioritized_job.current_positions >= prioritized_job.total_positions)
 			SSjob.prioritized_jobs -= prioritized_job
@@ -659,19 +771,18 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			testing("HELP NO THING FOUND FOR [category[1]]")
 			continue
 
-		var/list/available_jobs = list()
+		var/list/listed_jobs = list()
 		for(var/job in category)
 			var/datum/job/job_datum = SSjob.name_occupations[job]
-			if(!job_datum)
+			if(!job_datum || job_datum.total_positions == 0)
 				continue
-			// Make sure hiv+ jobs always appear on list, even if unavailable
-			var/is_job_available = (IsJobUnavailable(job_datum.title, TRUE) == JOB_AVAILABLE)
-			if(job_datum.always_show_on_latechoices)
-				is_job_available = TRUE
-			if(is_job_available)
-				available_jobs += job
+			if(latejoin_villain && !SSgamemode.is_latejoin_villain_job(job_datum))
+				continue
+			var/availability = IsJobUnavailable(job_datum.title, TRUE)
+			if(availability == JOB_AVAILABLE || availability == JOB_UNAVAILABLE_PQ)
+				listed_jobs[job] = availability
 
-		if (length(available_jobs))
+		if (length(listed_jobs))
 			var/cat_color = SSjob.name_occupations[category[1]].selection_color //use the color of the first job in the category (the department head) as the category color
 			var/cat_name = ""
 			switch (SSjob.name_occupations[category[1]].department_flag)
@@ -715,8 +826,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			if(has_world_trait(/datum/world_trait/skeleton_siege)|| has_world_trait(/datum/world_trait/goblin_siege))
 				break
 
-			for(var/job in available_jobs)
+			for(var/job in listed_jobs)
 				var/datum/job/job_datum = SSjob.name_occupations[job]
+				var/availability_class = listed_jobs[job] == JOB_UNAVAILABLE_PQ ? " job-unavailable" : ""
 				var/do_elaborate = job_datum.has_limited_subclasses()
 				var/incompatible_href = length(job_datum.get_blocked_subclasses(client)) ? "<a href='?src=[REF(job_datum)];jobadvincomp=1'><b><font color = '#df1919'>(!!)</font></b></a>" : ""
 				if(job_datum)
@@ -727,9 +839,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 					if(client.prefs.pronouns == SHE_HER && job_datum.f_title)
 						used_name = job_datum.f_title
 					if(job_datum in SSjob.prioritized_jobs)
-						dat += "<a class='job[command_bold]' href='byond://?src=[REF(src)];SelectedJob=[job_datum.title]'><span class='priority'>[used_name] ([job_datum.current_positions])</span></a>"
+						dat += "<a class='job[command_bold][availability_class]' href='byond://?src=[REF(src)];SelectedJob=[job_datum.title][job_link_suffix]'><span class='priority'>[used_name] ([job_datum.current_positions])</span></a>"
 					else
-						dat += "<font size = 3>[incompatible_href][do_elaborate ? "<a href='?src=[REF(job_datum)];jobsubclassinfo=1'><b><font color = '#6b6743'>(!)</font></b></a>" : ""]<a href='byond://?src=[REF(src)];SelectedJob=[job_datum.title]'>[command_bold ? "<b>" : ""][used_name] ([job_datum.current_positions]/[job_datum.total_positions])[command_bold ? "</b>" : ""]</a></font>"
+						dat += "<font size = 3>[incompatible_href][do_elaborate ? "<a href='?src=[REF(job_datum)];jobsubclassinfo=1'><b><font color = '#6b6743'>(!)</font></b></a>" : ""]<a class='[availability_class]' href='byond://?src=[REF(src)];SelectedJob=[job_datum.title][job_link_suffix]'>[command_bold ? "<b>" : ""][used_name] ([job_datum.current_positions]/[job_datum.total_positions])[command_bold ? "</b>" : ""]</a></font>"
 						dat += "<br>"
 
 			dat += "</fieldset><br>"
@@ -738,31 +850,49 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 				dat += "</td><td valign='top'>"
 	dat += "</td></tr></table></center>"
 	dat += "</div></div>"
-	var/datum/browser/popup = new(src, "latechoices", "Choose Class", 720, 580)
+	var/datum/browser/popup = new(src, "latechoices", latejoin_villain ? "Choose Class as a [latejoin_villain]" : "Choose Class", 720, 580)
 	popup.add_stylesheet("playeroptions", 'html/browser/playeroptions.css')
 	popup.set_content(jointext(dat, ""))
 	popup.open(FALSE) // 0 is passed to open so that it doesn't use the onclose() proc
 
-/mob/dead/new_player/proc/create_character(transfer_after)
+/mob/dead/new_player/proc/reset_failed_latejoin(rank, previous_rank)
+	if(rank != previous_rank)
+		var/datum/job/job = SSjob.GetJob(rank)
+		job.current_positions = max(job.current_positions - 1, 0)
+		var/datum/job/previous_job = previous_rank ? SSjob.GetJob(previous_rank) : null
+		if(previous_job)
+			previous_job.current_positions++
+		if(mind?.assigned_role == rank)
+			mind.assigned_role = previous_rank
+	if(QDELETED(src))
+		return
+	spawning = FALSE
+	latejoin_in_progress = FALSE
+	if(!client)
+		key = null
+		qdel(src)
+
+/mob/dead/new_player/proc/create_character(transfer_after, gnoll_migrant = FALSE)
 	spawning = 1
 	close_spawn_windows()
 
-	var/mob/living/carbon/human/H = new(loc)
-
+	var/client/spawn_client = client
 	var/frn = CONFIG_GET(flag/force_random_names)
 	if(!frn)
 		frn = is_banned_from(ckey, "Appearance")
-		if(QDELETED(src))
-			return
+	if(QDELETED(src) || !spawn_client || client != spawn_client)
+		return
+	var/mob/living/carbon/human/H = new(loc)
 	if(frn)
 		client.prefs.random_character()
 
 	var/is_antag
 	if(mind in GLOB.pre_setup_antags)
 		is_antag = TRUE
-	var/is_gnoll = (mind?.assigned_role == "Gnoll")
+	var/is_gnoll = gnoll_migrant || (mind?.assigned_role == "Gnoll")
+	var/is_dragon = (mind?.assigned_role == "Dragon")
 
-	client.prefs.copy_to(H, antagonist = is_antag, skip_normal_prefs = is_gnoll)
+	client.prefs.copy_to(H, antagonist = is_antag, skip_normal_prefs = is_gnoll, dragon_special_race = is_dragon)
 	H.dna.update_dna_identity()
 	if(mind)
 		if(transfer_after)
@@ -800,6 +930,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	. = new_character
 	if(.)
 		new_character.key = key		//Manually transfer the key to log them in
+		record_character_spawn(new_character.ckey)
 		new_character.stop_sound_channel(CHANNEL_LOBBYMUSIC)
 		var/area/joined_area = get_area(new_character.loc)
 		if(joined_area)
@@ -828,9 +959,11 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 /mob/dead/new_player/proc/close_spawn_windows()
 
 	src << browse(null, "window=latechoices") //closes late choices window
+	src << browse(null, "window=villainchoices") //closes villain selection
 	src << browse(null, "window=playersetup") //closes the player setup window
 	src << browse(null, "window=preferences") //closes job selection
-	src << browse(null, "window=mob_occupation")
+	if(client?.prefs)
+		SStgui.close_user_uis(src, client.prefs)
 	src << browse(null, "window=latechoices") //closes late job selection
 	if(client?.prefs?.migrant)
 		client.prefs.migrant.hide_ui() // Closes migrant menu
@@ -864,5 +997,5 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			log_admin("[src.ckey] just got booted back to lobby with no jobs, but antags enabled.")
 			message_admins("[src.ckey] just got booted back to lobby with no jobs enabled, but antag rolling enabled. Likely antag rolling abuse.")
 
-		return FALSE //This is the only case someone should actually be completely blocked from antag rolling as well
+		return FALSE
 	return TRUE

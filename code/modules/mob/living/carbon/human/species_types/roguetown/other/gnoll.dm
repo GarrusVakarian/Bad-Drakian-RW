@@ -45,7 +45,9 @@
 		TRAIT_EXTREME_TEMPERATURE_IMMUNE,
 		TRAIT_UNLYCKERABLE, //Just stop
 		TRAIT_DEATHBYSNUSNU,
-		TRAIT_MASTERFUL_HUNTER
+		TRAIT_MASTERFUL_HUNTER,
+		TRAIT_MASSIVE_PINTLE,
+		TRAIT_QUICK_SEED_RECOVERY,
 	)
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | RACE_SWAP | SLIME_EXTRACT
 	inherent_biotypes = MOB_HUMANOID
@@ -101,8 +103,9 @@
 	H.update_inv_armor_special()
 	return TRUE
 
-/datum/species/gnoll/on_species_gain(mob/living/carbon/C, datum/species/old_species)
+/datum/species/gnoll/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	. = ..()
+	apply_villain_drain_preference(C, old_species, pref_load, GNOLL_DRAIN_ENERGY)
 	C.remove_status_effect(/datum/status_effect/buff/adrenaline_rush)
 	REMOVE_TRAIT(C, TRAIT_ADRENALINE_RUSH, INNATE_TRAIT)
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
@@ -115,12 +118,13 @@
 		pelt_type = H.client.prefs.gnoll_prefs.pelt_type || "firepelt"
 	C.icon_state = pelt_type
 	C.base_pixel_x = -8
-	C.pixel_x = -8
 	C.base_pixel_y = -4
-	C.pixel_y = -4
+	H.set_mob_offsets("protected_gnoll_offset", _x = -8, _y = -4)
 
 /datum/species/gnoll/on_species_loss(mob/living/carbon/C)
 	. = ..()
+	if(villain_drain_trait)
+		REMOVE_TRAIT(C, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 	UnregisterSignal(C, COMSIG_MOVABLE_BARK)
 

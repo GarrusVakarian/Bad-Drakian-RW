@@ -88,6 +88,9 @@
 	// Use Implant taur instead, which actually works correctly
 	if(istype(tool, /obj/item/bodypart/taur))
 		return FALSE
+	var/obj/item/bodypart/limb = tool
+	if(istype(limb) && limb.is_repairable_prosthetic())
+		return FALSE
 	. = ..()
 
 /datum/surgery_step/add_prosthetic/preop(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
