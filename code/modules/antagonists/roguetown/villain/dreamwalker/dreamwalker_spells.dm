@@ -379,6 +379,7 @@
 			return
 		if(curing_deadite)
 			mark.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)
+			mark.apply_status_effect(/datum/status_effect/debuff/dreamfiend_curse)
 			mark.visible_message(span_notice("The rot leaves [mark]'s body!"), span_green("I feel the rot leave my body!"))
 		playsound(mark, 'sound/magic/whale.ogg', 50, TRUE)
 	else
