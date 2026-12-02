@@ -322,6 +322,8 @@
 			continue
 		var/list/slots = list()
 		for(var/priority_slot in user.equipment_slot_priority(item))
+			if(priority_slot == SLOT_MOUTH)
+				continue
 			// Expand the shared back slot into the real slots, even for custom priority lists.
 			if(priority_slot == SLOT_BACK)
 				slots |= list(SLOT_BACK_L, SLOT_BACK_R)

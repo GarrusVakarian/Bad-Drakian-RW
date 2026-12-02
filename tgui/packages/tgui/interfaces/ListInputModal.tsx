@@ -345,6 +345,7 @@ export const ListInputModal = (props) => {
                   <InputButtons
                     input={selectedEntry}
                     submitLabel={stash_picker ? 'Take' : undefined}
+                    cancelLabel={stash_picker ? 'Close' : undefined}
                     disabled={
                       stash_picker &&
                       (stash_busy || selectedEntry === undefined)
@@ -362,28 +363,36 @@ export const ListInputModal = (props) => {
                 </Stack.Item>
                 {!!stash_picker && (
                   <Stack.Item>
-                    <Button
-                      disabled={!items.length || stash_busy}
-                      onClick={(event) => {
-                        if (!event.repeat) {
-                          act('take_all');
-                        }
-                      }}
-                    >
-                      Take All
-                    </Button>
-                    {!!can_equip_stash && (
-                      <Button
-                        disabled={!items.length || stash_busy}
-                        onClick={(event) => {
-                          if (!event.repeat) {
-                            act('equip_or_store_all');
-                          }
-                        }}
-                      >
-                        Equip or Store All
-                      </Button>
-                    )}
+                    <Stack align="center">
+                      <Stack.Item>
+                        <Button
+                          m={0.5}
+                          disabled={!items.length || stash_busy}
+                          onClick={(event) => {
+                            if (!event.repeat) {
+                              act('take_all');
+                            }
+                          }}
+                        >
+                          Take All
+                        </Button>
+                      </Stack.Item>
+                      {!!can_equip_stash && (
+                        <Stack.Item>
+                          <Button
+                            m={0.5}
+                            disabled={!items.length || stash_busy}
+                            onClick={(event) => {
+                              if (!event.repeat) {
+                                act('equip_or_store_all');
+                              }
+                            }}
+                          >
+                            Equip or Store All
+                          </Button>
+                        </Stack.Item>
+                      )}
+                    </Stack>
                   </Stack.Item>
                 )}
               </Stack>
