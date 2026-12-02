@@ -114,7 +114,6 @@
 			H.change_stat(STATKEY_WIL, 1)
 			H.change_stat(STATKEY_SPD, 1)
 
-
 	var/ranged_weapons = list("Slurbow - Small and Nimble", "Sauterelle - Big and Strong")
 	var/ranged_weapon_choice = input(H,"TOOLS OF THE TRADE.", "PSYDON GUIDE YOUR AIM.") as anything in ranged_weapons
 	switch(ranged_weapon_choice)
