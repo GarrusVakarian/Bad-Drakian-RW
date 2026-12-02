@@ -22,9 +22,17 @@
   GarrusVakarian:
   - rscdel: Removed self-lux-extraction from Stigmata and Absolver (they consider
       this heresy).
+  _Rarity:
+  - bugfix: The Chronicle now only shows the top 10, not 14 quirks and vices.
   mypingishuge:
   - spellcheck: Clarified the Content Toggles NEW reminder.
   - rscadd: Middle-click a closed keyed door with an empty hand to peek through its
       keyhole and count people on the other side.
   - rscadd: Existing snouts now offer a Nose color field. Default preserves the original
       appearance and all saved snout colors.
+  - qol: The Mechanics button on playing-card and Arlette decks explains how to set
+      up, play, and wrap up card games.
+  - qol: New players get a one-time reminder and character-sheet badge to help them
+      find the vice picker.
+  - qol: "Necra\u2019s Locate Corpse now finds player characters who have risen as\
+      \ deadites, alongside player corpses."
