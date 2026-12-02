@@ -117,6 +117,7 @@
 		if(shrink < 0.999)
 			theImage.appearance = body.appearance
 			theImage.loc = body
+			theImage.dir = body.dir
 			theImage.override = TRUE
 			theImage.mouse_opacity = body.mouse_opacity ? MOUSE_OPACITY_ICON : MOUSE_OPACITY_TRANSPARENT
 			pose.Scale(shrink, shrink)
