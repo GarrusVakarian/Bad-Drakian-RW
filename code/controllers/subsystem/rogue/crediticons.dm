@@ -104,6 +104,10 @@ SUBSYSTEM_DEF(crediticons)
 	else if(character.credits_auto_complete || (owner.credits_auto_pending && owner.credits_auto_pending.valid()) || (owner.credits_manual_pending && owner.credits_manual_pending.valid()) || owner.credits_manual_updates)
 		return FALSE
 	var/datum/credit_portrait_request/request = new(character, manual)
+	var/mind_id = REF(owner)
+	for(var/previous_mind_id in GLOB.credits_icons.Copy())
+		if(previous_mind_id != mind_id && GLOB.credits_icons[previous_mind_id]["character_id"] == request.character_id)
+			GLOB.credits_icons -= previous_mind_id
 	if(manual)
 		owner.credits_manual_pending = request
 		to_chat(character, span_notice("Credits mugshot update queued ([owner.credits_manual_updates]/2 successful updates used). Your equipment will be captured when generation starts."))
@@ -140,6 +144,7 @@ SUBSYSTEM_DEF(crediticons)
 	var/preference_revision
 	var/owner_revision
 	var/character_name
+	var/character_id
 	var/role_title
 	var/manual = FALSE
 	var/invalidated = FALSE
@@ -155,6 +160,7 @@ SUBSYSTEM_DEF(crediticons)
 	preference_revision = preferences.credits_revision
 	owner_revision = owner.credits_revision
 	character_name = target.real_name
+	character_id = target.background_stat_identity || json_encode(list(player.ckey, character_name))
 	role_title = target.get_role_title()
 	manual = is_manual
 	RegisterSignal(character, list(COMSIG_MOB_LOGOUT, COMSIG_MIND_TRANSFER, COMSIG_QDELETING), PROC_REF(invalidate))
@@ -179,7 +185,7 @@ SUBSYSTEM_DEF(crediticons)
 	portrait = crop_credit_headshot(portrait, character)
 	if(!portrait)
 		return
-	GLOB.credits_icons[REF(owner)] = list("name" = character_name, "title" = role_title, "icon" = portrait, "vc" = character.voice_color)
+	GLOB.credits_icons[REF(owner)] = list("name" = character_name, "title" = role_title, "icon" = portrait, "vc" = character.voice_color, "character_id" = character_id)
 	succeeded = TRUE
 	if(manual)
 		owner.credits_manual_updates++

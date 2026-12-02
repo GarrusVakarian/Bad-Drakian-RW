@@ -1987,9 +1987,12 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	suppress_moan = FALSE
 	var/datum/callback/action_checks = CALLBACK(src, PROC_REF(panel_action_still_active), session)
 	var/datum/callback/pinned_action_checks = panel_tackle_pin ? action_checks : null
+	var/mob/living/carbon/human/piggyback_rider
+	if(!panel_tackle_pin)
+		piggyback_rider = get_panel_piggyback_rider()
 	action.on_start(user, target)
 	if(!panel_tackle_pin)
-		action_checks = CALLBACK(src, PROC_REF(panel_switch_still_active), session)
+		action_checks = CALLBACK(src, PROC_REF(panel_switch_still_active), session, piggyback_rider)
 		pinned_action_checks = action_checks
 	find_occupying_furniture()
 	find_occupying_grass()
@@ -2013,7 +2016,12 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		var/action_delay = action.do_time / get_speed_multiplier()
 		panel_action_deadline = world.time + action_delay * user.do_after_coefficent() + SEX_ACTION_PROGRESS_GRACE
 		var/mob/living/carbon/human/cycle_target = target
-		if(!do_after(user, action_delay, target = cycle_target, progress = show_progress, extra_checks = action_checks, use_action_lock = !panel_tackle_pin))
+		var/completed_wait
+		if(piggyback_rider)
+			completed_wait = move_after(user, action_delay, target = cycle_target, progress = show_progress, extra_checks = action_checks)
+		else
+			completed_wait = do_after(user, action_delay, target = cycle_target, progress = show_progress, extra_checks = action_checks, use_action_lock = !panel_tackle_pin)
+		if(!completed_wait || (piggyback_rider && !action_checks.Invoke()))
 			break
 		if(session != panel_action_session)
 			return
@@ -2068,9 +2076,9 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			return
 		if(!panel_action_still_active(session))
 			break
-		refresh_completed_panel_effects(action)
 		if(!panel_tackle_pin && !action_checks.Invoke())
 			break
+		refresh_completed_panel_effects(action)
 		massive_pintle_receiver_line(action)
 		do_visual_effects(target, action)
 		suppress_action_messages = FALSE
@@ -2574,8 +2582,19 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 /datum/sex_controller/proc/panel_switch_pair_available()
 	return !QDELETED(src) && !QDELETED(user) && !QDELETED(target) && user.sexcon == src && !QDELETED(target.sexcon) && user.erp_panel_enabled() && target.erp_panel_enabled()
 
-/datum/sex_controller/proc/panel_switch_still_active(session)
-	return session == panel_action_session && current_action && !desire_stop && target == panel_switch_target && panel_switch_pair_available()
+/datum/sex_controller/proc/get_panel_piggyback_rider()
+	if(user == target || !isturf(user.loc) || user.loc != target.loc)
+		return null
+	if(user.buckled == target && !target.buckle_lying)
+		return user
+	if(target.buckled == user && !user.buckle_lying)
+		return target
+	return null
+
+/datum/sex_controller/proc/panel_switch_still_active(session, mob/living/carbon/human/piggyback_rider = null)
+	if(session != panel_action_session || !current_action || desire_stop || target != panel_switch_target || !panel_switch_pair_available())
+		return FALSE
+	return !piggyback_rider || get_panel_piggyback_rider() == piggyback_rider
 
 /datum/sex_controller/proc/select_panel_action(action_type)
 	if(action_type == current_action)
