@@ -18,3 +18,9 @@
       at 6 eggs.
   - balance: Grand Dukes and Grand Duchesses can now be revived by default, including
       after a mid-round coronation.
+2026-12-02:
+  GarrusVakarian:
+  - rscdel: Removed self-lux-extraction from Stigmata and Absolver (they consider
+      this heresy).
+  mypingishuge:
+  - spellcheck: Clarified the Content Toggles NEW reminder.
