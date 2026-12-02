@@ -43,6 +43,7 @@
 	var/list/dream_spells = list()
 	var/list/removed_arcyne_traits = list()
 	var/list/dreamcraft_experience = list()
+	var/datum/weakref/dream_skill_holder_ref
 	var/list/forged_weapons = list()
 	var/datum/devotion/original_devotion
 	var/devotion_was_processing = FALSE
@@ -96,7 +97,8 @@
 	RegisterSignal(body, list(COMSIG_LIVING_CONSCIOUSNESS_CHANGED, COMSIG_LIVING_HEALTH_UPDATE), PROC_REF(on_dreamwalker_critical))
 	var/list/dream_stats = list(STATKEY_STR = STASTR, STATKEY_PER = STAPER, STATKEY_INT = STAINT, STATKEY_CON = STACON, STATKEY_WIL = STAWIL, STATKEY_SPD = STASPD, STATKEY_LCK = STALUC)
 	for(var/stat in dream_stats)
-		body.change_stat(stat, dream_stats[stat] - body.get_stat(stat), "[REF(src)]_[stat]")
+		body.change_stat(stat, dream_stats[stat] - body.get_stat(stat, include_overflow = TRUE), "[REF(src)]_[stat]")
+	dream_skill_holder_ref = WEAKREF(body.ensure_skills())
 	for(var/skill in dream_skill_ranks)
 		grant_dreamcraft_skill(body, skill, dream_skill_ranks[skill])
 
@@ -178,7 +180,7 @@
 	to_chat(body, span_notice("The dream releases you. You return to your old self."))
 
 /datum/antagonist/dreamwalker/on_removal()
-	if(dream_body)
+	if(dream_body || dream_skill_holder_ref)
 		SSmapping.retainer.dreamwalkers -= owner
 		restore_character(dream_body)
 	return ..()
@@ -210,6 +212,13 @@
 		if(!QDELETED(spell) && !(spell in owner.spell_list))
 			owner.AddSpell(spell)
 	original_spells.Cut()
+	// The skill holder can follow the mind to another body before the dream ends.
+	var/datum/skill_holder/dream_skills = dream_skill_holder_ref?.resolve()
+	dream_skill_holder_ref = null
+	if(!QDELETED(dream_skills))
+		for(var/skill in dreamcraft_experience)
+			dream_skills.adjust_experience(skill, -dreamcraft_experience[skill], silent = TRUE)
+	dreamcraft_experience.Cut()
 	if(QDELETED(body))
 		return
 
@@ -220,9 +229,6 @@
 	for(var/trait in removed_arcyne_traits)
 		ADD_TRAIT(body, trait, TRAIT_GENERIC)
 	removed_arcyne_traits.Cut()
-	for(var/skill in dreamcraft_experience)
-		body.ensure_skills().adjust_experience(skill, -dreamcraft_experience[skill], silent = TRUE)
-	dreamcraft_experience.Cut()
 	if(!had_dream_faction)
 		body.faction -= "dream"
 	body.ambushable = original_ambushable
