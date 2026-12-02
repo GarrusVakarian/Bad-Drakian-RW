@@ -1,5 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Fixed vision disappearing after partner dances."
-  - qol: "Restored the camera spin during partner dances."
