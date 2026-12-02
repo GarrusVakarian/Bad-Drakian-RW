@@ -24,3 +24,7 @@
       this heresy).
   mypingishuge:
   - spellcheck: Clarified the Content Toggles NEW reminder.
+  - rscadd: Middle-click a closed keyed door with an empty hand to peek through its
+      keyhole and count people on the other side.
+  - rscadd: Existing snouts now offer a Nose color field. Default preserves the original
+      appearance and all saved snout colors.

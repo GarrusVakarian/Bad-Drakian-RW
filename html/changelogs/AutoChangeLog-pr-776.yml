@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Existing snouts now offer a Nose color field. Default preserves the original appearance and all saved snout colors."
