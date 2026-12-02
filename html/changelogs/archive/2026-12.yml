@@ -29,6 +29,7 @@
       the same character after Far Travel replaces the old headshot.
   - bugfix: Fixed vision disappearing after partner dances.
   - qol: Restored the camera spin during partner dances.
+  - qol: Character Strip and Class Selection now keep your place when you use them.
   mypingishuge:
   - spellcheck: Clarified the Content Toggles NEW reminder.
   - rscadd: Middle-click a closed keyed door with an empty hand to peek through its
