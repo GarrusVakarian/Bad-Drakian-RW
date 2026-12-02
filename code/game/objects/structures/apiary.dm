@@ -379,7 +379,8 @@
 		pollen = 0
 
 /obj/structure/apiary/proc/process_bee_objects()
-	if(SSParticleWeather.runningWeather?.target_trait == PARTICLEWEATHER_RAIN || SSParticleWeather.runningWeather?.target_trait == PARTICLEWEATHER_SNOW)
+	var/weather_trait = SSParticleWeather.active_weather_trait()
+	if(weather_trait == PARTICLEWEATHER_RAIN || weather_trait == PARTICLEWEATHER_SNOW)
 		for(var/obj/effect/bees/bee in bee_objects)
 			bee.return_to_hive()
 		return
@@ -501,10 +502,8 @@
 
 /obj/structure/apiary/proc/try_send_bees_out()
 	// Don't send bees out in poor conditions
-	if(SSParticleWeather.runningWeather?.target_trait == PARTICLEWEATHER_RAIN)
-		return
-
-	if(SSParticleWeather.runningWeather?.target_trait == PARTICLEWEATHER_SNOW)
+	var/weather_trait = SSParticleWeather.active_weather_trait()
+	if(weather_trait == PARTICLEWEATHER_RAIN || weather_trait == PARTICLEWEATHER_SNOW)
 		return
 
 	if(pollen && stored_combs < 5)
@@ -1019,7 +1018,8 @@
 		addtimer(CALLBACK(src, PROC_REF(send_out_bees)), rand(100, 300))
 		return
 
-	if(SSParticleWeather.runningWeather?.target_trait == PARTICLEWEATHER_RAIN || SSParticleWeather.runningWeather?.target_trait == PARTICLEWEATHER_SNOW)
+	var/weather_trait = SSParticleWeather.active_weather_trait()
+	if(weather_trait == PARTICLEWEATHER_RAIN || weather_trait == PARTICLEWEATHER_SNOW)
 		addtimer(CALLBACK(src, PROC_REF(send_out_bees)), rand(100, 300))
 		return
 

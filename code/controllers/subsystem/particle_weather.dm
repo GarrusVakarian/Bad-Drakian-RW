@@ -98,6 +98,12 @@ SUBSYSTEM_DEF(ParticleWeather)
 	elligble_weather = possible_weather
 // 	next_hit = null
 
+/// The weather trait that can currently affect gameplay.
+/datum/controller/subsystem/ParticleWeather/proc/active_weather_trait()
+	if(runningWeather?.running)
+		return runningWeather.target_trait
+	return null
+
 /datum/controller/subsystem/ParticleWeather/proc/getweatherEffect()
 	if(!weatherEffect)
 		weatherEffect = new /obj()

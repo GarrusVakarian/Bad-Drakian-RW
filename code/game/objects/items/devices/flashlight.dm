@@ -224,7 +224,7 @@
 		return
 	if(obj_turf.outdoor_effect?.weatherproof)
 		return
-	if(SSParticleWeather?.runningWeather?.target_trait == PARTICLEWEATHER_RAIN && !weather_resistant)
+	if(!weather_resistant && SSParticleWeather?.active_weather_trait() == PARTICLEWEATHER_RAIN)
 		extinguish()
 
 /obj/item/flashlight/flare/torch/attack_self(mob/user)
