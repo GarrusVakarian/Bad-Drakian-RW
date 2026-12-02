@@ -518,6 +518,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	/// Null for existing accounts, otherwise "pending" or "shown" for the first-login tip.
 	var/content_toggles_intro
+	/// Account-level onboarding. Null means ineligible or finished.
+	var/vice_onboarding
 	var/tmp/character_sheet_notice_generation = 0
 	var/revenant_customization_eligible
 
@@ -582,6 +584,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(is_new_preferences_account && !loaded_preferences_successfully)
 		if(path)
 			content_toggles_intro = "pending"
+			vice_onboarding = "pending"
 		acknowledge_current_character_sheet_features()
 	if(loaded_preferences_successfully)
 		if(load_character())
@@ -852,6 +855,20 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	to_chat(parent, span_notice("Open <a href='byond://winset?command=Toggles'><b>Content Toggles</b></a> below Keybinds in the upper-right corner of the character sheet to adjust your gameplay, display, sound, and content/consent preferences. The <a href='byond://winset?command=Getting-Started'><b>Getting Started</b></a> guide in the Encyclopedia covers choosing your first role, essential controls, some basic lore, and more!"))
 	save_preferences()
 
+/datum/preferences/proc/show_vice_onboarding(mob/dead/new_player/user)
+	if(vice_onboarding != "pending" || !istype(user) || !parent || user.client != parent || parent.mob != user || parent.prefs != src)
+		return
+	vice_onboarding = "shown"
+	save_preferences()
+	to_chat(user, span_notice("Your character hasn't chosen a vice yet. Pick one under Vice Selection in Traits &amp; Virtues. <a href='?_src_=prefs;preference=vices_menu;task=input'><b>Choose a vice</b></a> · <a href='?_src_=prefs;preference=dismiss_vice_onboarding'>Dismiss</a>"))
+
+/datum/preferences/proc/finish_vice_onboarding(mob/user)
+	if(!vice_onboarding || !parent || user?.client != parent || parent.mob != user || parent.prefs != src)
+		return
+	vice_onboarding = null
+	save_preferences()
+	refresh_character_sheet_if_open(user)
+
 /datum/preferences/proc/character_sheet_feature_is_new(feature_id)
 	if(!istext(feature_id))
 		return FALSE
@@ -960,7 +977,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			continue
 		var/dismiss_href = "?_src_=prefs;preference=dismiss_sheet_feature;feature=[url_encode(feature_id)]"
 		if(feature_id == "hypnosis_consent")
-			to_chat(user, span_notice("New consent toggles are available. Open to dismiss its NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
+			to_chat(user, span_notice("New content toggles are available. Open Content Toggles to clear the NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
 		var/datum/character_sheet_feature/feature = features[feature_id]
 		to_chat(user, span_notice("<b>[html_encode(feature.label)]</b> is [html_encode(feature.location)]. [html_encode(feature.explanation)] Open the button to dismiss its NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
@@ -1173,7 +1190,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						quirks -= Q
 			if(statpack.name != "Virtuous")
 				virtuetwo = GLOB.virtues[/datum/virtue/none]
-			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>Configure All</a><BR>"
+			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>Configure All</a>"
+			if(vice_onboarding)
+				dat += " <a href='?_src_=prefs;preference=vices_menu;task=input' style='color:#f1d669;font-weight:bold;'><small style='margin-left:6px;border:1px solid currentColor;padding:0 3px;'>PICK A VICE</small></a>"
+			dat += "<BR>"
 			var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
 			dat += "<b>Faith:</b> <a href='?_src_=prefs;preference=faith;task=input'>[selected_faith?.name || "FUCK!"]</a><BR>"
 			dat += "<b>Patron:</b> <a href='?_src_=prefs;preference=patron;task=input'>[selected_patron?.name || "FUCK!"]</a><BR>"
@@ -1614,6 +1634,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
+	if(character_sheet && !show_registration)
+		show_vice_onboarding(user)
 	notify_character_sheet_updates(user, sheet_was_visible)
 	update_preview_icon()
 //	onclose(user, "preferencess_window", src)
@@ -1655,132 +1677,126 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.open(FALSE)
 	onclose(user, "capturekeypress", src)
 
-/datum/preferences/proc/SetChoices(mob/user)
-	if(!SSjob)
-		return
+/datum/preferences/ui_status(mob/user, datum/ui_state/state)
+	if(user?.client && user.client == parent && parent.prefs == src && parent.mob == user)
+		return UI_INTERACTIVE
+	return UI_CLOSE
 
-	var/list/HTML = list({"
-<style>
-.job-menu { max-width: 1080px; margin: 0 auto; padding: 16px; color: #ead9ce; font-family: "Segoe UI", sans-serif; line-height: 1.45; }
-.job-menu a { color: #f0d5ac; font-family: inherit !important; }
-.job-menu a:focus { outline: 2px solid #ebbc71; }
-.job-toolbar, .job-footer { padding: 12px 14px; background: #211614; border: 1px solid #674735; }
-.job-toolbar { position: relative; margin-bottom: 14px; }
-.job-toolbar p { margin: 0 85px 5px 0; }
-.job-toolbar .job-done { position: absolute; right: 14px; top: 12px; }
-.job-menu .job-action { display: inline-block; padding: 3px 9px; border: 1px solid #8b6048; background: #35231d; border-radius: 3px; }
-.job-menu a:hover { color: #fff0d6; border-color: #b68256; }
-.job-groups { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 0 -6px; }
-.job-group { box-sizing: border-box; flex: 1 1 270px; min-width: 0; margin: 0 6px 12px; background: #211614; border: 1px solid #674735; }
-.job-group h2 { margin: 0; padding: 8px 12px; font: 16px "New Rocker", Georgia, serif; color: #f1cf95; background: #36231c; border-bottom: 1px solid #795136; }
-.job-row { position: relative; display: flex; align-items: center; justify-content: space-between; padding: 6px 12px; border-bottom: 1px solid #49332c; }
-.job-row:last-child { border-bottom: 0; }
-.job-row:hover { background: #30201b; z-index: 1; }
-.job-label { flex: 1; min-width: 0; margin-right: 10px; overflow-wrap: break-word; }
-.job-menu .job-name { padding: 0; margin: 0; border: 0; background: transparent; }
-.job-locked .job-name { color: #d0bdb2; }
-.job-requirement { min-width: 0; max-width: 60%; color: #dfb58c; font-size: 12px; text-align: right; overflow-wrap: break-word; }
-.job-menu .job-priority { display: inline-block; min-width: 55px; text-align: center; line-height: 1.2; padding: 0 5px; margin: 0; border: 1px solid #82695d; border-radius: 3px; }
-.job-menu .job-high { color: #e0d3ff; background: #483464; }
-.job-menu .job-medium { color: #d3e8c4; background: #30442c; }
-.job-menu .job-low { color: #ffdfaf; background: #523922; }
-.job-menu .job-never { color: #dccac2; background: #322725; }
-.job-info { display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 10px 12px; background: #211614; color: #ead9ce; border: 1px solid #9b704e; box-shadow: 0 4px 10px #100000; }
-.job-label:hover .job-info, .job-name:focus + .job-info { display: block; }
-.job-footer { margin-top: 2px; }
-</style>
-<script type='text/javascript'>
-function setJobPrefRedirect(link) {
-	window.location.href = link.getAttribute('data-lower');
-	return false;
-}
-</script>
-<div class='job-menu'>
-	<div class='job-toolbar'>
-		<a class='job-action job-done' href='?_src_=prefs;preference=job;task=close'>Done</a>
-"})
-	if(SSjob.occupations.len <= 0)
-		HTML += "<p>Classes are still loading.</p></div>"
-	else
-		if(joblessrole != RETURNTOLOBBY && joblessrole != BERANDOMJOB)
-			joblessrole = RETURNTOLOBBY
-		HTML += "<p>Left-click a priority to raise it. Right-click to lower it.</p>"
-		HTML += "<p>If your role is unavailable: <a class='job-action' href='?_src_=prefs;preference=job;task=nojob'>[html_encode(joblessrole)]</a></p></div>"
+/datum/preferences/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "ClassSelection", "Class Selection")
+		ui.set_autoupdate(FALSE)
+		ui.open()
 
-		var/list/departments = list()
-		for(var/datum/job/job in sortList(SSjob.occupations, GLOBAL_PROC_REF(cmp_job_display_asc)))
-			if(!job.spawn_positions || (job.title in GLOB.villain_positions))
-				continue
-			var/department = SSjob.bitflag_to_department(job.department_flag, job.obsfuscated_job)
-			if(!departments[department])
-				departments[department] = list()
-			var/list/jobs = departments[department]
-			jobs += render_job_preference(user, job)
+/datum/preferences/ui_data(mob/user)
+	var/list/groups = list()
+	var/list/data = list(
+		"groups" = groups,
+		"loading" = !length(SSjob?.occupations),
+		"locked" = SSticker.job_change_locked,
+		"jobless_role" = joblessrole,
+		"last_class" = lastclass,
+	)
+	if(data["loading"])
+		return data
+	if(joblessrole != RETURNTOLOBBY && joblessrole != BERANDOMJOB)
+		joblessrole = RETURNTOLOBBY
+		data["jobless_role"] = joblessrole
 
-		HTML += "<div class='job-groups'>"
-		for(var/department in departments)
-			var/list/rows = departments[department]
-			HTML += "<div class='job-group'><h2>[html_encode(department)]</h2>[rows.Join()]</div>"
-		HTML += "</div><div class='job-footer'>"
-		if(lastclass)
-			HTML += "<a class='job-action' href='?_src_=prefs;preference=job;task=triumphthing'>Play as [html_encode(lastclass)] again</a> "
-		HTML += "<a class='job-action' href='?_src_=prefs;preference=job;task=reset'>Reset preferences</a></div>"
-	HTML += "</div>"
+	var/list/departments = list()
+	for(var/datum/job/job in sortList(SSjob.occupations, GLOBAL_PROC_REF(cmp_job_display_asc)))
+		if(!job.spawn_positions || (job.title in GLOB.villain_positions))
+			continue
+		var/department = SSjob.bitflag_to_department(job.department_flag, job.obsfuscated_job)
+		if(!departments[department])
+			departments[department] = list()
+		var/list/jobs = departments[department]
+		jobs += list(class_selection_row(user, job))
+	for(var/department in departments)
+		groups += list(list("name" = department, "jobs" = departments[department]))
+	return data
 
-	var/datum/browser/noclose/popup = new(user, "mob_occupation", "<div align='center'>Class Selection</div>", 960, 660)
-	popup.set_window_options("can_close=0")
-	popup.set_content(HTML.Join())
-	popup.open(FALSE)
-
-/datum/preferences/proc/render_job_preference(mob/user, datum/job/job)
+/datum/preferences/proc/class_selection_row(mob/user, datum/job/job)
 	var/rank = job.title
 	var/used_name = job.display_title || rank
 	if((pronouns == SHE_HER || pronouns == THEY_THEM_F) && job.f_title)
 		used_name = job.f_title
-	used_name = html_encode(used_name)
-	var/rank_param = url_encode(rank)
 	var/requirement = job_preference_requirement(user, job)
+	var/list/row = list("id" = rank, "name" = used_name, "requirement" = requirement)
 	if(requirement)
-		var/status = html_encode(requirement)
-		if(requirement == "Banned")
-			status = "<a href='?_src_=prefs;bancheck=[rank_param]'>[status]</a>"
-		return "<div class='job-row job-locked'><div class='job-label'><span class='job-name'>[used_name]</span></div><span class='job-requirement'>[status]</span></div>"
+		return row
 
-	var/label = "Never"
-	var/style = "never"
+	var/priority = "Never"
 	var/upper_level = 3
 	var/lower_level = 1
 	switch(job_preferences[rank])
 		if(JP_HIGH)
-			label = "High"
-			style = "high"
+			priority = "High"
 			upper_level = 4
 			lower_level = 2
 			var/mob/dead/new_player/player = user
 			if(istype(player))
 				player.topjob = rank
 		if(JP_MEDIUM)
-			label = "Medium"
-			style = "medium"
+			priority = "Medium"
 			upper_level = 1
 			lower_level = 3
 		if(JP_LOW)
-			label = "Low"
-			style = "low"
+			priority = "Low"
 			upper_level = 2
 			lower_level = 4
+	row["priority"] = priority
+	row["raise"] = upper_level
+	row["lower"] = lower_level
+	row["description"] = job.tutorial
+	row["slots"] = job.spawn_positions
+	row["round_contrib_points"] = job.round_contrib_points
+	row["has_details"] = job.class_setup_examine
+	return row
 
-	var/name_control = "<span class='job-name' tabindex='0'>[used_name]</span>"
-	if(job.class_setup_examine)
-		name_control = "<a class='job-name' href='?src=[REF(job)];explainjob=1'>[used_name]</a>"
-	var/details = "Slots: [job.spawn_positions]"
-	if(job.round_contrib_points)
-		details += " &middot; RCP: +[job.round_contrib_points]"
-	return {"
-<div class='job-row'>
-	<div class='job-label'>[name_control]<div class='job-info'>[job.tutorial]<br>[details]</div></div>
-	<a class='job-priority job-[style]' href='?_src_=prefs;preference=job;task=setJobLevel;level=[upper_level];text=[rank_param]' data-lower='?_src_=prefs;preference=job;task=setJobLevel;level=[lower_level];text=[rank_param]' oncontextmenu='return setJobPrefRedirect(this);' aria-label='[used_name] priority: [label]'>[label]</a>
-</div>"}
+/datum/preferences/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+	var/mob/user = ui.user
+	if(ui_status(user, state) != UI_INTERACTIVE)
+		return FALSE
+	switch(action)
+		if("done")
+			ui.close()
+			ShowChoices(user, 4)
+			return TRUE
+		if("reset")
+			ResetJobs()
+			return TRUE
+		if("jobless_role")
+			joblessrole = joblessrole == RETURNTOLOBBY ? BERANDOMJOB : RETURNTOLOBBY
+			return TRUE
+		if("replay")
+			ResetLastClass(user)
+			return TRUE
+		if("priority", "details", "ban_details")
+			if(!istext(params["job"]) || !SSjob)
+				return FALSE
+			var/datum/job/job = SSjob.GetJob(params["job"])
+			if(!job?.spawn_positions || (job.title in GLOB.villain_positions))
+				return FALSE
+			var/requirement = job_preference_requirement(user, job)
+			if(action == "ban_details")
+				if(requirement == "Banned")
+					process_link(user, list("bancheck" = job.title))
+				return FALSE
+			if(requirement)
+				return FALSE
+			if(action == "details")
+				if(job.class_setup_examine)
+					job.Topic(null, list("explainjob" = TRUE))
+				return FALSE
+			if(SSticker.job_change_locked || !(params["level"] in list(1, 2, 3, 4)))
+				return FALSE
+			return UpdateJobPreference(user, job, params["level"])
+	return FALSE
 
 /datum/preferences/proc/job_preference_requirement(mob/user, datum/job/job)
 	if(is_banned_from(user.ckey, job.title))
@@ -1849,21 +1865,7 @@ function setJobPrefRedirect(link) {
 	job_preferences[job.title] = level
 	return TRUE
 
-/datum/preferences/proc/UpdateJobPreference(mob/user, role, desiredLvl)
-	if(!SSjob || SSjob.occupations.len <= 0)
-		return
-	var/datum/job/job = SSjob.GetJob(role)
-
-	if(!job)
-		user << browse(null, "window=mob_occupation")
-		ShowChoices(user,4)
-		return
-
-	if (!isnum(desiredLvl))
-		to_chat(user, span_danger("UpdateJobPreference - desired level was not a number. Please notify coders!"))
-		ShowChoices(user,4)
-		return
-
+/datum/preferences/proc/UpdateJobPreference(mob/user, datum/job/job, desiredLvl)
 	var/jpval = null
 	switch(desiredLvl)
 		if(3)
@@ -1885,10 +1887,7 @@ function setJobPrefRedirect(link) {
 			jpval = JP_LOW
 	#endif
 
-	SetJobPreferenceLevel(job, jpval)
-	SetChoices(user)
-
-	return 1
+	return SetJobPreferenceLevel(job, jpval)
 
 
 /datum/preferences/proc/ResetJobs()
@@ -2055,6 +2054,9 @@ function setJobPrefRedirect(link) {
 	return TRUE
 
 /datum/preferences/proc/process_link(mob/user, list/href_list)
+	if(href_list["preference"] == "dismiss_vice_onboarding")
+		finish_vice_onboarding(user)
+		return
 	if(href_list["preference"] == "dismiss_sheet_feature")
 		dismiss_character_sheet_feature(user, href_list["feature"])
 		return
@@ -2083,47 +2085,8 @@ function setJobPrefRedirect(link) {
 			to_chat(user, span_danger("You, or another user of this computer or connection ([ban_details["key"]]) is banned from playing [href_list["bancheck"]].<br>The ban reason is: [ban_details["reason"]]<br>This ban (BanID #[ban_details["id"]]) was applied by [ban_details["admin_key"]] on [ban_details["bantime"]] during round ID [ban_details["round_id"]].<br>[expires]"))
 			return
 	if(href_list["preference"] == "job")
-		switch(href_list["task"])
-			if("close")
-				user << browse(null, "window=mob_occupation")
-				ShowChoices(user,4)
-			if("reset")
-				ResetJobs()
-				SetChoices(user)
-			if("triumphthing")
-				ResetLastClass(user)
-			if("nojob")
-				switch(joblessrole)
-					if(RETURNTOLOBBY)
-						joblessrole = BERANDOMJOB
-					if(BERANDOMJOB)
-						joblessrole = RETURNTOLOBBY
-				SetChoices(user)
-			if("tutorial")
-				if(href_list["tut"])
-					testing("[href_list["tut"]]")
-					to_chat(user, span_info("* ----------------------- *"))
-					to_chat(user, href_list["tut"])
-					to_chat(user, span_info("* ----------------------- *"))
-			if("random")
-				switch(joblessrole)
-					if(RETURNTOLOBBY)
-						if(is_banned_from(user.ckey, SSjob.overflow_role))
-							joblessrole = BERANDOMJOB
-						else
-							joblessrole = BERANDOMJOB
-					if(BEOVERFLOW)
-						joblessrole = BERANDOMJOB
-					if(BERANDOMJOB)
-						joblessrole = BERANDOMJOB
-				SetChoices(user)
-			if("setJobLevel")
-				if(SSticker.job_change_locked)
-					return 1
-				UpdateJobPreference(user, href_list["text"], text2num(href_list["level"]))
-			else
-				SetChoices(user)
-		return 1
+		ui_interact(user)
+		return TRUE
 
 	else if(href_list["preference"] == "antag")
 		switch(href_list["task"])
@@ -3332,7 +3295,7 @@ function setJobPrefRedirect(link) {
 				if("tgui_lock")
 					tgui_lock = !tgui_lock
 				if("tgui_theme")
-					setTguiStyle()
+					setTguiStyle(user)
 				if("parchment_skin")
 					cycle_parchment_skin()
 				if("winflash")
@@ -3470,7 +3433,7 @@ function setJobPrefRedirect(link) {
 					user << browse(null, "window=latechoices") //closes late choices window
 					user << browse(null, "window=playersetup") //closes the player setup window
 					user << browse(null, "window=preferences") //closes job selection
-					user << browse(null, "window=mob_occupation")
+					SStgui.close_user_uis(user, src)
 					user << browse(null, "window=latechoices") //closes late job selection
 					migrant.hide_ui() // Closes migrant menu
 

@@ -962,7 +962,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	src << browse(null, "window=villainchoices") //closes villain selection
 	src << browse(null, "window=playersetup") //closes the player setup window
 	src << browse(null, "window=preferences") //closes job selection
-	src << browse(null, "window=mob_occupation")
+	if(client?.prefs)
+		SStgui.close_user_uis(src, client.prefs)
 	src << browse(null, "window=latechoices") //closes late job selection
 	if(client?.prefs?.migrant)
 		client.prefs.migrant.hide_ui() // Closes migrant menu

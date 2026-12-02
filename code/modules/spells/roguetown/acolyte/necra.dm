@@ -386,7 +386,7 @@
 
 /obj/effect/proc_holder/spell/targeted/locate_dead
 	name = "Locate Corpse"
-	desc = "Call upon the Undermaiden to guide you to a lost soul."
+	desc = "Call upon the Undermaiden to guide you to a lost soul's corpse or find them after they rise as a deadite."
 	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
 	action_icon = 'icons/mob/actions/necramiracles.dmi'
 	overlay_state = "locatecorpse"
@@ -394,8 +394,6 @@
 	sound = 'sound/magic/whiteflame.ogg'
 	releasedrain = 30
 	chargedrain = 0.5
-	max_targets = 0
-	cast_without_targets = TRUE
 	miracle = TRUE
 	associated_skill = /datum/skill/magic/holy
 	req_items = list(/obj/item/clothing/neck/roguetown/psicross)
@@ -404,60 +402,36 @@
 	recharge_time = 15 SECONDS
 	devotion_cost = 35
 
+/obj/effect/proc_holder/spell/targeted/locate_dead/choose_targets(mob/user = usr)
+	perform(null, user = user)
+
 /obj/effect/proc_holder/spell/targeted/locate_dead/cast(list/targets, mob/living/user = usr)
 	. = ..()
-	var/list/mob/corpses = list()
+	var/list/bodies = list()
+	var/list/used_labels = list()
+	for(var/mob/living/body in GLOB.dead_mob_list)
+		add_locatable_body(body, bodies, used_labels)
+	for(var/mob/living/carbon/human/body as anything in GLOB.human_list)
+		if(body.stat != DEAD && HAS_TRAIT(body, TRAIT_DEADITE))
+			add_locatable_body(body, bodies, used_labels)
 
-	for(var/mob/living/C in GLOB.dead_mob_list)
-		if(!C.mind || C.contract_spawned)
-			continue
-
-		if(istype(C, /mob/living/carbon/human))
-			var/mob/living/carbon/human/B = C
-			if(B.buried)
-				continue
-
-		var/time_dead = 0
-		if(C.timeofdeath)
-			time_dead = world.time - C.timeofdeath
-
-		var/corpse_name
-
-		if(time_dead < 5 MINUTES)
-			corpse_name = "Fresh corpse "
-		else if(time_dead < 10 MINUTES)
-			corpse_name = "Recently deceased "
-		else if(time_dead < 30 MINUTES)
-			corpse_name = "Long dead "
-		else
-			corpse_name = "Forgotten remains of "
-
-		var/list/d_list = C.get_mob_descriptors()
-		var/trait_desc = "[capitalize(build_coalesce_description_nofluff(d_list, C, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%"))]"
-		var/stature_desc = "[capitalize(build_coalesce_description_nofluff(d_list, C, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%"))]"
-		var/descriptor_name = "[trait_desc] [stature_desc]"
-
-		if(descriptor_name == " ")
-			descriptor_name = "Unknown"
-
-		corpse_name += " of \a [descriptor_name]..."
-		corpses[corpse_name] = C
-
-	if(!length(corpses))
+	if(!length(bodies))
 		to_chat(user, span_warning("The Undermaiden's grasp lets slip."))
-		revert_cast()
-		return .
+		revert_cast(user)
+		return FALSE
 
-	var/selected = tgui_input_list(user, "Which body shall I seek?", "Available Bodies", corpses)
+	var/client/casting_client = user.client
+	var/selected = tgui_input_list(user, "Which body shall I seek?", "Available Bodies", bodies)
+	if(QDELETED(src) || QDELETED(user) || user.stat == DEAD || (casting_client && user.client != casting_client))
+		return FALSE
+	var/mob/living/chosen_body = bodies[selected]
 
-	if(!selected || QDELETED(src) || QDELETED(user) || QDELETED(corpses[selected]))
+	if(!can_locate_body(chosen_body))
 		to_chat(user, span_warning("The Undermaiden's grasp lets slip."))
 		return .
-
-	var/mob/living/corpse = corpses[selected]
 
 	var/turf/turf_user = get_turf(user)
-	var/turf/turf_corpse = get_turf(corpse)
+	var/turf/turf_corpse = get_turf(chosen_body)
 
 	if(!turf_user || !turf_corpse)
 		to_chat(user, span_warning("The Undermaiden's grasp lets slip."))
@@ -493,6 +467,8 @@
 			if(SOUTHWEST)  horizontal_text = "southwest"
 
 	var/dist = get_dist(turf_user, turf_corpse)
+	var/seeking_deadite = chosen_body.stat != DEAD
+	var/body_label = seeking_deadite ? "deadite" : "corpse"
 	var/distance_text
 
 	if(dist > 100)
@@ -500,9 +476,11 @@
 	else if(dist > 50)
 		distance_text = "The pull grows stronger, yet remains far."
 	else if(dist > 20)
-		distance_text = "You feel the corpse is not far now."
+		distance_text = "You feel the [body_label] is not far now."
 	else if(dist > 0)
-		distance_text = "The corpse is very near."
+		distance_text = "The [body_label] is very near."
+	else if(vertical_text)
+		distance_text = "It is directly [turf_corpse.z > turf_user.z ? "above" : "below"] you."
 	else
 		distance_text = "It is here."
 
@@ -520,4 +498,40 @@
 	var/area/corpse_area = get_area(turf_corpse)
 	var/area_text = corpse_area ? corpse_area.name : "an unknown place"
 
-	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] Its resting place lies within <b>[area_text]</b>."))
+	var/location_text = seeking_deadite ? "It lurks within" : "Its resting place lies within"
+	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] [location_text] <b>[area_text]</b>."))
+
+/obj/effect/proc_holder/spell/targeted/locate_dead/proc/can_locate_body(mob/living/body)
+	if(QDELETED(body) || !body.mind?.key || body.contract_spawned)
+		return FALSE
+	if(body.stat != DEAD && !HAS_TRAIT(body, TRAIT_DEADITE))
+		return FALSE
+	if(ishuman(body))
+		var/mob/living/carbon/human/human_body = body
+		if(human_body.buried)
+			return FALSE
+	return TRUE
+
+/obj/effect/proc_holder/spell/targeted/locate_dead/proc/add_locatable_body(mob/living/body, list/bodies, list/used_labels)
+	if(!can_locate_body(body))
+		return
+	var/body_label = "Risen deadite"
+	if(body.stat == DEAD)
+		var/time_dead = body.timeofdeath ? world.time - body.timeofdeath : 0
+		if(time_dead < 5 MINUTES)
+			body_label = "Fresh corpse"
+		else if(time_dead < 10 MINUTES)
+			body_label = "Recently deceased"
+		else if(time_dead < 30 MINUTES)
+			body_label = "Long dead"
+		else
+			body_label = "Forgotten remains"
+
+	var/list/descriptors = body.get_mob_descriptors()
+	var/trait_desc = capitalize(build_coalesce_description_nofluff(descriptors, body, list(MOB_DESCRIPTOR_SLOT_TRAIT), "%DESC1%"))
+	var/stature_desc = capitalize(build_coalesce_description_nofluff(descriptors, body, list(MOB_DESCRIPTOR_SLOT_STATURE), "%DESC1%"))
+	var/descriptor_name = "[trait_desc] [stature_desc]"
+	if(descriptor_name == " ")
+		descriptor_name = "Unknown"
+	var/label = avoid_assoc_duplicate_keys("[body_label] of \a [descriptor_name]...", used_labels)
+	bodies[label] = body
