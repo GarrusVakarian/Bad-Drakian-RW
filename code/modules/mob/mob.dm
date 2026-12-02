@@ -487,8 +487,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 				client.eye = loc
 		return 1
 
-/// Show the mob's inventory to another mob
-/mob/proc/show_inv(mob/user)
+/// Show the mob's inventory to another mob. Refresh updates an already open panel where supported.
+/mob/proc/show_inv(mob/user, refresh = FALSE)
 	return
 
 /**
@@ -752,7 +752,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 
 	if(usr.machine == src)
 		if(Adjacent(usr))
-			show_inv(usr)
+			show_inv(usr, TRUE)
 		else
 			usr << browse(null,"window=mob[REF(src)]")
 

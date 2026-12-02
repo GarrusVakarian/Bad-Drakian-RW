@@ -17,7 +17,9 @@
 		current_index = 1
 	var/next_index = (current_index % styles.len) + 1
 	tgui_theme = styles[next_index]
-	to_chat(usr, "<span class='notice'>TGUI style set to [get_tgui_theme_display_name()].</span>")
+	for(var/datum/tgui/ui as anything in user?.tgui_open_uis)
+		ui.send_config_update()
+	to_chat(user, "<span class='notice'>TGUI style set to [get_tgui_theme_display_name()].</span>")
 	save_preferences()
 	
 
