@@ -340,7 +340,7 @@
 	RegisterSignal(rider, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_piggyback_rider_turn))
 	rider.verbs |= /mob/living/proc/switch_piggyback_position
 	refresh_piggyback_position()
-	to_chat(rider, span_notice("Use Switch Piggyback Position in the IC menu to move between front and back."))
+	to_chat(rider, span_notice("Right-click your carrier with an empty active hand to switch between front and back. You can also use Switch Piggyback Position in the IC menu."))
 
 /datum/component/riding/human/proc/on_piggyback_rider_turn(mob/living/rider, old_dir, new_dir)
 	SIGNAL_HANDLER
@@ -365,11 +365,11 @@
 	set category = "IC"
 
 	var/mob/living/carbon/human/carrier = buckled
-	if(!istype(carrier) || carrier.buckle_lying || incapacitated(FALSE, TRUE) || carrier.incapacitated(FALSE, TRUE))
-		return
+	if(!istype(carrier) || QDELETED(carrier) || carrier.buckle_lying || incapacitated(FALSE, TRUE) || carrier.incapacitated(FALSE, TRUE))
+		return FALSE
 	var/datum/component/riding/human/riding = carrier.GetComponent(/datum/component/riding/human)
 	if(riding?.piggyback_rider != src)
-		return
+		return FALSE
 
 	riding.piggyback_in_front = !riding.piggyback_in_front
 	riding.refresh_piggyback_position()
@@ -377,6 +377,7 @@
 		visible_message(span_notice("[src] shifts around to [carrier]'s front."), span_notice("I shift around to [carrier]'s front."))
 	else
 		visible_message(span_notice("[src] shifts back onto [carrier]'s back."), span_notice("I shift back onto [carrier]'s back."))
+	return TRUE
 
 /datum/component/riding/human/Initialize()
 	. = ..()

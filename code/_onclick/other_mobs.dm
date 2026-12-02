@@ -121,6 +121,9 @@
 	if(try_partner_dance(A))
 		return
 
+	if(A == buckled && !get_active_held_item() && switch_piggyback_position())
+		return TRUE // The switch sets the rider's facing.
+
 	A.attack_right(src, params)
 	//Toggling something on a hat changes how the hat is drawn, whichever slot the item's own proc refreshed.
 	if(isclothing(A))
