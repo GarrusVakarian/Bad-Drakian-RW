@@ -25,10 +25,15 @@
 		return
 	if(!istype(src, /obj/item/grabbing) && !istype(src, /obj/item/rogueweapon/werewolf_claw) && !istype(src, /obj/item/bodypart))
 		if(HAS_TRAIT(user, TRAIT_CHUNKYFINGERS))
-			to_chat(user, span_warning("...What?"))
-			if(HAS_TRAIT(user, TRAIT_DEADITE))
-				user.drop_all_held_items()
-			return
+			var/self_drinking = target == user \
+				&& user.used_intent?.type == INTENT_POUR \
+				&& HAS_TRAIT(user, TRAIT_DEADITE) \
+				&& istype(src, /obj/item/reagent_containers/glass)
+			if(!self_drinking)
+				to_chat(user, span_warning("...What?"))
+				if(HAS_TRAIT(user, TRAIT_DEADITE))
+					user.drop_all_held_items()
+				return
 		// FAR less aggressive version of chunkyfingers, designed to be used with nudist. Shrimply lets the user still use neat stuff like orison without letting them weaponize.
 		if(HAS_TRAIT(user, TRAIT_GNARLYDIGITS))
 			if(istype(src, /obj/item/rogueweapon) && !istype(src, /obj/item/rogueweapon/werewolf_claw) && !istype(src, /obj/item/rogueweapon/surgery/cautery/branding))
