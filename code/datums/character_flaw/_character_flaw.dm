@@ -805,8 +805,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/hemophage
 	name = "Hemophage"
-	desc = "By an unknown zizonic curse, blood is the only thing to keep me alive. Normal sources of nutrition and hydration will make me ill. <br>\
-	<small>Any element of a virtue that modifies eating will be canceled out by Hemophage.</small>"
+	desc = "Only blood satisfies my hunger and thirst."
 	point_value = 2
 
 /datum/charflaw/hemophage/on_mob_creation(mob/living/carbon/human/vamp_wannabe)
