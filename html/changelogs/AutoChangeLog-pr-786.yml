@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "Allow ERP actions between a piggyback rider and carrier while moving."
