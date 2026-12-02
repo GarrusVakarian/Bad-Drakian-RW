@@ -781,6 +781,8 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 			setDir(WEST)
 
 /mob/living/face_atom(atom/A)
+	if(active_partner_dance)
+		return
 	var/olddir = dir
 	..()
 	if(dir != olddir)

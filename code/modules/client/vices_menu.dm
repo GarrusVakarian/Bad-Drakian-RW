@@ -814,7 +814,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	
 	return summary
 
-/datum/preferences/proc/open_vices_menu(mob/user)
+/datum/preferences/proc/open_vices_menu(mob/user, focus_vice = FALSE)
 	if(!user || !user.client)
 		return
 	
@@ -822,7 +822,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	fix_duplicate_vices()
 	refresh_customization_size_preview()
 	
-	var/html_content = generate_vices_html(user)
+	var/html_content = generate_vices_html(user, focus_vice)
 	user << browse(html_content, "window=character_custom;size=750x500")
 
 /datum/preferences/proc/fix_duplicate_vices()
@@ -843,7 +843,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			else
 				seen_vices += vice.type
 
-/datum/preferences/proc/generate_vices_html(mob/user)
+/datum/preferences/proc/generate_vices_html(mob/user, focus_vice = FALSE)
 	// Use same colors as main character creation menu
 	var/list/theme = list(
 		"bg" = "#100000",
@@ -1109,9 +1109,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			
 			// Restore active tab on load
 			window.onload = function() {
+				var focusVice = [focus_vice ? "true" : "false"];
 				var cookies = document.cookie.split(';');
 				var activeTab = 'traits';
-				for(var i = 0; i < cookies.length; i++) {
+				for(var i = 0; !focusVice && i < cookies.length; i++) {
 					var cookie = cookies\[i\].trim();
 					if(cookie.indexOf('vices_menu_tab=') == 0) {
 						activeTab = cookie.substring('vices_menu_tab='.length);
@@ -1136,6 +1137,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					
 					document.getElementById(activeTab).classList.add('active');
 				}
+				if(focusVice)
+					document.getElementById('vice-selection').scrollIntoView();
 			};
 		</script>
 		<body>
@@ -1410,7 +1413,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			</div>
 		</div>
 		
-		<h2 style='color: [theme["text"]]; padding: 0 20px; margin: 20px 0 10px 0; border-bottom: 1px solid [theme["border"]]; padding-bottom: 10px;'>Vice Selection</h2>
+		<h2 id='vice-selection' style='color: [theme["text"]]; padding: 0 20px; margin: 20px 0 10px 0; border-bottom: 1px solid [theme["border"]]; padding-bottom: 10px;'>Vice Selection</h2>
 		<p style='color: [theme["label"]]; padding: 0 20px; margin: 0 0 15px 0; font-size: 0.9em;'>Select up to 6 vices. Each selected vice grants +1 loadout point <span style='color: #4CAF50;'>(you have [get_total_points()] total)</span>.<br>Your <b>first</b> vice is required but grants no Q-Points.<br>Additional vices after it grant at least one each.</p>			<div class="vices-grid">
 	"}
 	
@@ -2207,9 +2210,6 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					to_chat(usr, span_warning("Clear Vice Slot 1's No Flaw pick before selecting other vices."))
 					return
 
-				// Save state before change
-				save_to_history()
-
 				// Show vice selection menu
 				var/list/vices_available = list()
 
@@ -2225,7 +2225,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					
 					// Skip if already selected in another slot
 					var/datum/charflaw/current_vice = vars[slot_var]
-					if(vice_type in selected_vices && current_vice?.type != vice_type)
+					if((vice_type in selected_vices) && current_vice?.type != vice_type)
 						continue
 					
 					if(check_vice_pick_conflict(vice_type, TRUE, usr))
@@ -2239,33 +2239,51 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				
 				vices_available = sort_list(vices_available)
 				var/mob/editor = usr
+				var/client/editing_client = editor?.client
 				var/editing_slot = default_slot
+				var/editing_revision = bounty_preset_slot_revision
+				var/datum/charflaw/previous_vice = vars[slot_var]
 				var/choice = tgui_input_list(editor, "Select a vice for slot [slot]:", "Vice Selection", vices_available, option_details = get_customization_picker_details(vices_available, slot))
 			
 				if(choice)
-					if(!editor || editor.client != parent || default_slot != editing_slot)
+					if(QDELETED(editor) || !editing_client || editor.client != editing_client || parent != editing_client || editing_client.prefs != src || editing_client.mob != editor)
+						return
+					if(default_slot != editing_slot || bounty_preset_slot_revision != editing_revision || vars[slot_var] != previous_vice)
 						return
 					var/datum/charflaw/selected = vices_available[choice]
 					if(!ispath(selected, /datum/charflaw) || check_vice_pick_conflict(selected))
 						return
+					if(slot > 1 && istype(vice1, /datum/charflaw/noflaw))
+						return
+					var/list/other_vices = list()
+					for(var/i in 1 to 6)
+						if(i == slot)
+							continue
+						var/datum/charflaw/other_vice = vars["vice[i]"]
+						if(other_vice)
+							other_vices += other_vice.type
+					if((selected in other_vices) || check_vice_vice_conflict(selected, other_vices))
+						return
 					// Create new vice and set in preferences
+					save_to_history()
 					vars[slot_var] = new selected()
 					var/datum/charflaw/new_vice = vars[slot_var]
 					
 					// Clear legacy charflaw when using new vice system
 					charflaw = null
+					finish_vice_onboarding(editor)
 
 					// Vices are intentionally not hot-applied to a living in-round character.
 					// They are saved to preferences and applied on the next spawn.
-					if(usr && ishuman(usr))
-						var/mob/living/carbon/human/H = usr
+					if(ishuman(editor))
+						var/mob/living/carbon/human/H = editor
 						if(H.real_name == real_name)
-							to_chat(usr, span_notice("Vice changes saved. They will apply next time you spawn."))
+							to_chat(editor, span_notice("Vice changes saved. They will apply next time you spawn."))
 					
-					to_chat(usr, span_notice("Selected [choice] for vice slot [slot]."))
+					to_chat(editor, span_notice("Selected [choice] for vice slot [slot]."))
 					if(new_vice.desc)
-						to_chat(usr, "<span class='info'>[new_vice.desc]</span>")
-					open_vices_menu(usr)
+						to_chat(editor, "<span class='info'>[new_vice.desc]</span>")
+					open_vices_menu(editor, focus_vice = TRUE)
 			
 			if("clear")
 				// Clearing slot 1 falls back to No Flaw rather than leaving it empty.

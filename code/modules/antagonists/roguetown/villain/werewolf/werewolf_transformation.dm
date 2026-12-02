@@ -312,7 +312,6 @@
 	original_body.forceMove(destination)
 
 	REMOVE_TRAIT(original_body, TRAIT_NOMOOD, TRAIT_GENERIC)
-	REMOVE_TRAIT(original_body, TRAIT_SILVER_WEAK, TRAIT_GENERIC)
 
 	var/datum/antagonist/werewolf/curse = mind?.has_antag_datum(/datum/antagonist/werewolf)
 	if(curse)

@@ -22,6 +22,10 @@
 	var/color_key_name = "Accessory"
 	/// List of names for color keys, required if you use more than 1. This is to present the user with how every color will affect the accessory.
 	var/list/color_key_names
+	/// Optional last color. With no value, the original sprite is rendered as-is.
+	var/optional_color_key_name
+	/// Icon file with the optional color's masks, using the base layer state names.
+	var/optional_color_icon
 	/// List of defines for determining which color to use for which key as a default.
 	var/list/color_key_defaults
 	/// List of explicitly defined default colors which dont derrive from a variable key. A null entry means it will read a color from a key for that index.
@@ -65,13 +69,16 @@
 	if(!color_keys)
 		return colors
 	var/list/color_list = color_string_to_list(colors)
-	if(color_list && color_list.len == color_keys)
+	if(accepts_color_count(length(color_list)))
 		return colors
 
 	if(!owner)
 		return colors
 	colors = get_default_colors(color_key_source_list_from_carbon(owner))
 	return colors
+
+/datum/sprite_accessory/proc/accepts_color_count(count)
+	return count == color_keys || (optional_color_icon && count == color_keys + 1)
 
 /datum/sprite_accessory/proc/adjust_appearance_list(list/appearance_list, obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	return
@@ -133,10 +140,11 @@
 		color_list = list()
 	while(color_list.len < color_keys)
 		color_list += "#FFFFFF"
-	if(color_list.len > color_keys)
+	var/max_colors = color_keys + !!optional_color_icon
+	if(color_list.len > max_colors)
 		// Truncate by index. Removing by value here would drop every entry matching the last
 		// colour, leaving fewer colours than color_keys and runtimeing in generate_icon_state().
-		color_list.Cut(color_keys + 1)
+		color_list.Cut(max_colors + 1)
 	return color_list_to_string(color_list)
 
 /datum/sprite_accessory/proc/generate_icon_states(overlay_icon_state, color_string)
@@ -150,7 +158,7 @@
 		state_list[overlay_icon_state] = generate_icon_state(overlay_icon_state, color_list, layer)
 	return state_list
 
-/datum/sprite_accessory/proc/generate_icon_state(overlay_icon_state, color_list, passed_layer, suffix)
+/datum/sprite_accessory/proc/generate_icon_state(overlay_icon_state, list/color_list, passed_layer, suffix)
 	var/one_color = (color_keys == 1)
 	if(suffix)
 		overlay_icon_state += "_[suffix]"
@@ -169,6 +177,11 @@
 	if(extra_state)
 		var/icon/extra_icon = icon(icon, "[overlay_icon_state]_extra")
 		result_icon.Blend(extra_icon, ICON_OVERLAY)
+
+	if(optional_color_icon && color_list.len > color_keys)
+		var/icon/optional_mask = icon(optional_color_icon, overlay_icon_state)
+		optional_mask.Blend(color_list[color_keys + 1], ICON_MULTIPLY)
+		result_icon.Blend(optional_mask, ICON_OVERLAY)
 
 	// Apparently new icons can do weird stuff unless you try and "read" something from it like this before using it.
 	result_icon.GetPixel(1, 1)

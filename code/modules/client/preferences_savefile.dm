@@ -228,6 +228,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	//general preferences
 	load_character_sheet_feature_state(S)
 	S["content_toggles_intro"] >> content_toggles_intro
+	S["vice_onboarding"] >> vice_onboarding
+	if(vice_onboarding != "pending" && vice_onboarding != "shown")
+		vice_onboarding = null
 	S["asaycolor"]			>> asaycolor
 	S["ooccolor"]			>> ooccolor
 	S["lastchangelog"]		>> lastchangelog
@@ -488,6 +491,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["revenant_customization_eligible"], revenant_customization_eligible)
 	S.cd = "/"
 	WRITE_FILE(S["content_toggles_intro"], content_toggles_intro)
+	WRITE_FILE(S["vice_onboarding"], vice_onboarding)
 	WRITE_FILE(S["asaycolor"], asaycolor)
 	WRITE_FILE(S["triumphs"], triumphs)
 	WRITE_FILE(S["musicvol"], musicvol)
