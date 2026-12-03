@@ -314,7 +314,7 @@
 
 			if(prob(embedded.embedding.embedded_pain_chance))
 				bodypart.receive_damage(embedded.w_class*embedded.embedding.embedded_pain_multiplier)
-				to_chat(src, span_danger(bodypart.is_repairable_prosthetic() ? "[embedded] grinds against my [bodypart.name]." : "[embedded] in my [bodypart.name] hurts!"))
+				to_chat(src, span_danger((bodypart.is_repairable_prosthetic() ? "[embedded] grinds against my [bodypart.name]." : "[embedded] in my [bodypart.name] hurts!")))
 
 			if(prob(embedded.embedding.embedded_fall_chance))
 				bodypart.receive_damage(embedded.w_class*embedded.embedding.embedded_fall_pain_multiplier)
