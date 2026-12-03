@@ -183,6 +183,8 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	var/human_req = FALSE //spell can only be cast by humans
 	var/nonabstract_req = FALSE //spell can only be cast by mobs that are physical entities
 	var/stat_allowed = FALSE //see if it requires being conscious/alive, need to set to 1 for ghostpells
+	/// Allows an awake caster to invoke this spell through stuns or paralysis.
+	var/allow_incapacitated_cast = FALSE
 	var/phase_allowed = FALSE // If true, the spell can be cast while phased, eg. blood crawling, ethereal jaunting
 	var/antimagic_allowed = FALSE // If false, the spell cannot be cast while under the effect of antimagic
 	var/list/invocations = list() //what is uttered when the wizard casts the spell
@@ -502,6 +504,10 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 /obj/effect/proc_holder/spell/proc/cast_check(skipcharge, mob/user = usr)
 	return check_cast_requirements(skipcharge, user)
 
+/// Exceptional spells can be used by an incapacitated caster.
+/obj/effect/proc_holder/spell/proc/can_cast_while_incapacitated(mob/living/user)
+	return allow_incapacitated_cast && isliving(user) && user.stat <= SOFT_CRIT && !user.IsUnconscious() && !user.IsSleeping() && !user.restrained()
+
 /obj/effect/proc_holder/spell/proc/can_invoke_silently(mob/living/carbon/human/user)
 	if(!silent_invocation_for_mute || !ishuman(user) || !HAS_TRAIT(user, TRAIT_PERMAMUTE))
 		return FALSE
@@ -534,7 +540,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	if(check_charge && !charge_check(user))
 		return FALSE
 
-	if(user.stat && !stat_allowed)
+	if(user.stat && !stat_allowed && !can_cast_while_incapacitated(user))
 		to_chat(user, span_warning("Not when I am incapacitated!"))
 		return FALSE
 
@@ -570,7 +576,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 				to_chat(user, span_warning("I cannot cast spells using [initial(default_lang.name)]! I need to speak the words aloud!"))
 				return FALSE
 
-		if(HAS_TRAIT(H, TRAIT_PARALYSIS) && !stat_allowed)
+		if(HAS_TRAIT(H, TRAIT_PARALYSIS) && !stat_allowed && !can_cast_while_incapacitated(H))
 			to_chat(user, span_warning("My body is paralyzed!"))
 			return FALSE
 
@@ -1106,7 +1112,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	if(!charge_check(user, TRUE))
 		return FALSE
 
-	if(user.stat && !stat_allowed)
+	if(user.stat && !stat_allowed && !can_cast_while_incapacitated(user))
 		return FALSE
 
 	if(!ignore_cockblock && HAS_TRAIT(user, TRAIT_SPELLCOCKBLOCK))
@@ -1144,7 +1150,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		if(ishuman(user) && !living_user.getorganslot(ORGAN_SLOT_TONGUE)) // Shapeshifter has no tongue yeah
 			return FALSE
 
-	if(HAS_TRAIT(user, TRAIT_PARALYSIS) && !stat_allowed)
+	if(HAS_TRAIT(user, TRAIT_PARALYSIS) && !stat_allowed && !can_cast_while_incapacitated(user))
 		return FALSE
 
 	return TRUE
