@@ -2578,7 +2578,6 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 					skull.add_wound(/datum/wound/fracture/head)
 
 /datum/sex_controller/proc/try_brain_crush(mob/living/carbon/human/target)
-	var/list/excluded = get_extreme_content_excluded_mobs(user)
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && force == SEX_FORCE_LUDICROUS)
 		if(user?.client?.prefs?.extreme_erp && target?.client?.prefs?.extreme_erp)
 			if(prob(10) && !target.has_status_effect(/datum/status_effect/quivering))
@@ -2591,6 +2590,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 					to_chat(target, span_danger("My... mind feels... fuzzy... [user] needs to... stop..."))
 					popwarning = TRUE
 				if(prob(1))
+					var/list/excluded = get_extreme_content_excluded_mobs(user)
 					user.visible_message(span_userdanger("[user]'s shaft delves too deep into [target]'s ear; a horrible <i>SQLCH</i> is heard as [target] goes limp!"), vision_distance = (do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE), ignored_mobs = excluded)
 					target.apply_damage(300, OXY)
 					popwarning = FALSE
