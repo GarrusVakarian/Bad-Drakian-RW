@@ -746,7 +746,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	// handles the equipping of species-specific gear
 	return
 
-/datum/species/proc/can_equip(obj/item/I, slot, disable_warning, mob/living/carbon/human/H, bypass_equip_delay_self = FALSE)
+/datum/species/proc/can_equip(obj/item/I, slot, disable_warning, mob/living/carbon/human/H, bypass_equip_delay_self = FALSE, datum/callback/extra_checks)
 	if(slot in no_equip)
 		if(!I.species_exception || !is_type_in_list(src, I.species_exception))
 			return FALSE
@@ -772,7 +772,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(!H.get_bodypart(BODY_ZONE_HEAD))
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_MOUTH)
 			if(H.mouth)
 				return FALSE
@@ -780,7 +780,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(!H.get_bodypart(BODY_ZONE_HEAD))
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_NECK)
 			if(H.wear_neck)
 				return FALSE
@@ -792,7 +792,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_BACK) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_BACK_R)
 			if(H.backr)
 				return FALSE
@@ -802,13 +802,13 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_BACK_R) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_BACK_L)
 			if(H.backl)
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_BACK_L) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_ARMOR)
 			if(H.wear_armor)
 				return FALSE
@@ -829,7 +829,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_ARMOR) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_GLOVES)
 			if(H.gloves)
 				return FALSE
@@ -839,7 +839,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(num_arms < 1)
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_SHOES)
 			if(H.shoes)
 				return FALSE
@@ -851,13 +851,13 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(num_legs < 1)
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_BELT)
 			if(H.belt)
 				return FALSE
 			if(!(I.slot_flags & ITEM_SLOT_BELT))
 				return
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_BELT_R)
 			if(H.beltr)
 				return FALSE
@@ -865,7 +865,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(!(I.slot_flags & ITEM_SLOT_HIP))
 				return
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_BELT_L)
 			if(H.beltl)
 				return FALSE
@@ -873,7 +873,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(!(I.slot_flags & ITEM_SLOT_HIP))
 				return
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_HEAD)
 			if(H.head)
 				return FALSE
@@ -883,7 +883,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(!H.get_bodypart(BODY_ZONE_HEAD))
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_PANTS)
 			if(H.wear_pants)
 				return FALSE
@@ -891,7 +891,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_PANTS) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_SHIRT)
 			if(H.wear_shirt)
 				return FALSE
@@ -910,7 +910,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_SHIRT) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_CLOAK)
 			if(H.cloak)
 				return FALSE
@@ -930,13 +930,13 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 					return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_CLOAK) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_RING)
 			if(H.wear_ring)
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_RING) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_WRISTS)
 			if(H.wear_wrists)
 				return FALSE
@@ -944,7 +944,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_WRISTS) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_L_STORE)
 			if(HAS_TRAIT(I, TRAIT_NODROP)) //Pockets aren't visible, so you can't move TRAIT_NODROP items into them.
 				return FALSE
@@ -1033,17 +1033,17 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			return FALSE
 	return FALSE //Unsupported slot
 
-/datum/species/proc/equip_delay_self_check(obj/item/I, mob/living/carbon/human/H, bypass_equip_delay_self)
+/datum/species/proc/equip_delay_self_check(obj/item/I, mob/living/carbon/human/H, bypass_equip_delay_self, datum/callback/extra_checks)
 	if(!I.equip_delay_self || bypass_equip_delay_self)
 		return TRUE
 	if(HAS_TRAIT(H, TRAIT_CHUNKYFINGERS))
-		return do_after(H, 5 MINUTES, target = H)
+		return do_after(H, 5 MINUTES, target = H, extra_checks = extra_checks)
 	if(I.equip_delay_self > 10)
 		H.visible_message(span_smallnotice("[H] start putting on [I]..."), span_smallnotice("I start putting on [I]..."))
 	if(I.edelay_type)
-		return move_after(H, minone(I.equip_delay_self-H.STASPD), target = H)
+		return move_after(H, minone(I.equip_delay_self-H.STASPD), target = H, extra_checks = extra_checks)
 	else
-		return do_after(H, minone(I.equip_delay_self-H.STASPD), target = H)
+		return do_after(H, minone(I.equip_delay_self-H.STASPD), target = H, extra_checks = extra_checks)
 
 /datum/species/proc/before_equip_job(datum/job/J, mob/living/carbon/human/H)
 	return

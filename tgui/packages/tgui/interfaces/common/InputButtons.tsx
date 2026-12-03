@@ -9,9 +9,11 @@ type InputButtonsData = {
 type InputButtonsProps = {
   input: string | number | string[] | [string, number][];
 } & Partial<{
-  on_submit: () => void;
+  on_submit: (event: { repeat?: boolean }) => void;
   on_cancel: () => void;
   message: string;
+  submitLabel: string;
+  cancelLabel: string;
   /** Disables the submit button */
   disabled: boolean;
 }>;
@@ -19,7 +21,15 @@ type InputButtonsProps = {
 export const InputButtons = (props: InputButtonsProps) => {
   const { act, data } = useBackend<InputButtonsData>();
   const { large_buttons, swapped_buttons } = data;
-  const { input, message, on_submit, on_cancel, disabled } = props;
+  const {
+    input,
+    message,
+    on_submit,
+    on_cancel,
+    disabled,
+    submitLabel,
+    cancelLabel,
+  } = props;
 
   let on_submit_actual = on_submit;
   if (!on_submit_actual) {
@@ -48,7 +58,7 @@ export const InputButtons = (props: InputButtonsProps) => {
       textAlign="center"
       tooltip={large_buttons ? message : undefined}
     >
-      MAKE IT SO
+      {submitLabel ?? 'MAKE IT SO'}
     </Button>
   );
   const cancelButton = (
@@ -62,7 +72,7 @@ export const InputButtons = (props: InputButtonsProps) => {
       pt={large_buttons ? 0.33 : 0}
       textAlign="center"
     >
-      I RESCIND
+      {cancelLabel ?? 'I RESCIND'}
     </Button>
   );
 
