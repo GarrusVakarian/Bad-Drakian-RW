@@ -298,6 +298,7 @@ There are several things that need to be remembered:
 	if(!..())
 		icon_render_key = null //invalidate bodyparts cache
 		if(dna?.species?.regenerate_icons(src))
+			standardized_sprite?.queue_refresh()
 			return
 		update_body()
 		update_hair()
@@ -323,6 +324,7 @@ There are several things that need to be remembered:
 		update_transform()
 		//damage overlays
 		update_damage_overlays()
+		standardized_sprite?.queue_refresh()
 
 /mob/proc/regenerate_clothes()
 	return
@@ -2215,9 +2217,12 @@ generate/load female uniform sprites matching all previously decided variables
 	return TRUE
 
 /mob/living/carbon/human/update_transform(forcepixel)
+	var/previous_appearance = standardized_sprite ? appearance : null
 	dna?.update_body_center_offset(TRUE)
 	. = ..()
 	dna?.update_body_center_offset()
+	if(standardized_sprite && appearance != previous_appearance)
+		standardized_sprite.queue_refresh()
 
 /mob/living/carbon/human/setDir(newdir, ismousemovement)
 	var/previous_dir = dir

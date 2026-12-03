@@ -2418,14 +2418,14 @@
 
 /datum/status_effect/buff/obfuscate_veil/on_remove()
 	. = ..()
-	owner.mob_timers[MT_INVISIBILITY] = 0
+	owner.set_invisibility_expiry(0)
 	owner.alpha = initial(owner.alpha)
 
 /datum/status_effect/buff/obfuscate_veil/tick()
 	refresh_invisibility()
 
 /datum/status_effect/buff/obfuscate_veil/proc/refresh_invisibility()
-	owner.mob_timers[MT_INVISIBILITY] = world.time + 5 SECONDS
+	owner.set_invisibility_expiry(world.time + 5 SECONDS)
 
 /datum/status_effect/buff/fotv
 	id = "fotv"

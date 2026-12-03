@@ -257,6 +257,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 // PROCS //
 ///////////
 
+/datum/species/proc/get_custom_posture_icon(lying_angle)
+	return lying_angle ? "[custom_base_icon]_down" : custom_base_icon
+
 /datum/species/proc/is_organ_slot_allowed(mob/living/carbon/human/human, organ_slot)
 	return TRUE
 

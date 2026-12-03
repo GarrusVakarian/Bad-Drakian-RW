@@ -398,8 +398,11 @@
 /mob/proc/break_invisibility()
 	var/invis_timer = mob_timers[MT_INVISIBILITY]
 	if(invis_timer > world.time)
-		mob_timers[MT_INVISIBILITY] = world.time
+		set_invisibility_expiry(world.time)
 		update_sneak_invis(reset = TRUE)
+
+/mob/proc/set_invisibility_expiry(expiry)
+	mob_timers[MT_INVISIBILITY] = expiry
 
 //Branching path for Ranged clicks with or without items
 //DOES NOT ACTUALLY KNOW IF YOU'RE RANGED, DO NoT CALL ON IT'S OWN
