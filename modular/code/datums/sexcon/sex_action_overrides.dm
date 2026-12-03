@@ -11,13 +11,6 @@
 	playsound(get_turf(target), sound_to_play, volume, vary, frequency)
 	return TRUE
 
-/mob/living/carbon/human/proc/modular_handle_werewolf_transform_chastity()
-	if(!istype(chastity_device, /obj/item/chastity))
-		return FALSE
-	var/obj/item/chastity/chastity = chastity_device
-	chastity.break_on_werewolf_transform(src)
-	return TRUE
-
 /datum/sex_action/proc/modular_get_orison_patron_data(patron_type)
 	var/static/list/orison_default_data = list(
 		"message" = "",

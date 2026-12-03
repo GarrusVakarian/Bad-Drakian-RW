@@ -184,6 +184,7 @@
 
 	W.gain_inherent_skills()
 	carry_beast_form_production(W)
+	transfer_chastity_to(W)
 
 	// Share devotion bar: beast form inherits the human's current devotion amount.
 	if(devotion && W.devotion)
@@ -204,6 +205,8 @@
 	var/obj/item/stored_neck = wear_neck
 	var/obj/item/stored_ring = wear_ring
 	for(var/obj/item/W in src)
+		if(W == chastity_device || W == suspended_chastity_device)
+			continue
 		dropItemToGround(W)
 	icon = null
 	invisibility = INVISIBILITY_MAXIMUM
@@ -256,6 +259,7 @@
 
 	W.forceMove(get_turf(src))
 	mind?.transfer_to(W)
+	transfer_chastity_to(W, reverting = TRUE)
 
 	var/mob/living/carbon/human/species/wildshape/WA = src
 	W.copy_known_languages_from(WA.stored_language)

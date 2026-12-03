@@ -45,7 +45,7 @@
 	received_cum_count = 0
 
 // Releases cursed collar-master ownership without relying on a global master scan.
-/obj/item/chastity/proc/cleanup_cursed_binding(mob/living/carbon/human/H)
+/obj/item/chastity/proc/cleanup_cursed_binding(mob/living/carbon/human/H, preserve_binding = FALSE)
 	if(!chastity_cursed || !H)
 		return FALSE
 
@@ -58,7 +58,8 @@
 		else if(H in CM.my_pets)
 			CM.cleanup_pet(H)
 
-	REMOVE_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
+	if(!preserve_binding)
+		REMOVE_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
 	return TRUE
 
 // Rebuilds cursed trait state from current cursed toggles (front mode, anal mode, spikes, lock).
