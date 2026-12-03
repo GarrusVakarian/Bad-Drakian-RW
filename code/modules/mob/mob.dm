@@ -1152,9 +1152,9 @@ GLOBAL_VAR_INIT(mobids, 1)
 	if(M.loc != T)
 		var/old_density = density
 		density = FALSE
-		var/can_step = step_towards(M, T)
+		step_towards(M, T)
 		density = old_density
-		if(!can_step)
+		if(M.loc != T)
 			return 0
 	return ..()
 
