@@ -2,6 +2,7 @@
 
 /datum/antagonist/thievesguild
 	name = "Thieves' Guild"
+	role_selection_intro = "You have been chosen as an operative of a secret crime guild. Carry out your orders quietly and avoid suspicion."
 	roundend_category = "thievesguild"
 	antagpanel_category = "Roguetown"
 	show_name_in_check_antagonists = TRUE
@@ -38,7 +39,7 @@
 			// Add objective to memory
 			owner.store_memory("Objective: [obj.explanation_text]")
 			// Show objective to player
-			to_chat(owner.current, "<span class='danger'>You have been chosen as an operative of a secret crime guild. Carry out your orders quietly and avoid suspicion.</span>")
+			to_chat(owner.current, "<span class='danger'>[role_selection_intro]</span>")
 			to_chat(owner.current, "<span class='danger'>Your objective: [obj.explanation_text]</span>")
 			to_chat(owner.current, "<span class='notice'>You can view your objective again in the Notes tab under Memory.</span>")
 

@@ -1960,38 +1960,80 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.open(FALSE)
 
 /datum/preferences/proc/SetAntag(mob/user)
-	var/list/dat = list()
-
-	dat += "<style>label { display: inline-block; width: 200px; }</style><body>"
-
-	dat += "<center><a href='?_src_=prefs;preference=antag;task=close'>Done</a></center><br>"
-
-
-	if(is_banned_from(user.ckey, ROLE_SYNDICATE))
+	var/list/dat = list(
+		"<p>Opt in for round-start picks or mid-round lotteries. Gnoll and Dragon toggles opt you into replacement polls. Sign up for regular slots in the lobby's <b>Villains</b> menu.</p>",
+		"<p>Click a role name to see what it plays like and which subroles it offers.</p>",
+		"<center><a href='?_src_=prefs;preference=antag;task=close'>Done</a></center>",
+	)
+	var/antag_banned = is_banned_from(user.ckey, ROLE_SYNDICATE)
+	var/days_remaining = !antag_banned && CONFIG_GET(flag/use_age_restriction_for_jobs) ? get_remaining_days(user.client) : 0
+	if(antag_banned)
 		dat += "<font color=red><b>I am banned from antagonist roles.</b></font><br>"
-		src.be_special = list()
+		be_special = list()
 
-
-	for (var/i in GLOB.special_roles_rogue)
-		if(is_banned_from(user.ckey, i))
-			dat += "<b>[capitalize(i)]:</b> <a href='?_src_=prefs;bancheck=[i]'>BANNED</a><br>"
+	dat += "<table style='width:100%'>"
+	for(var/role in GLOB.special_roles_rogue)
+		var/role_href = url_encode(role)
+		dat += "<tr><td style='vertical-align:top'><details><summary style='cursor:pointer'><b>[html_encode(capitalize(role))]</b></summary>[villain_selection_details(role)]</details></td>"
+		dat += "<td style='width:1%; white-space:nowrap; text-align:right; vertical-align:top'>"
+		if(antag_banned || is_banned_from(user.ckey, role))
+			var/ban_role = antag_banned ? url_encode(ROLE_SYNDICATE) : role_href
+			dat += "<a href='?_src_=prefs;bancheck=[ban_role]'>BANNED</a>"
+		else if(days_remaining && ispath(GLOB.special_roles_rogue[role]))
+			dat += "<font color=red>\[IN [days_remaining] DAYS]</font>"
 		else
-			var/days_remaining = null
-			if(ispath(GLOB.special_roles_rogue[i]) && CONFIG_GET(flag/use_age_restriction_for_jobs)) //If it's a game mode antag, check if the player meets the minimum age
-				days_remaining = get_remaining_days(user.client)
+			dat += "<a href='?_src_=prefs;preference=antag;task=be_special;be_special_type=[role_href]'>[(role in be_special) ? "Enabled" : "Disabled"]</a>"
+		dat += "</td></tr>"
+	dat += "</table>"
 
-			if(days_remaining)
-				dat += "<b>[capitalize(i)]:</b> <font color=red> \[IN [days_remaining] DAYS]</font><br>"
-			else
-				dat += "<b>[capitalize(i)]:</b> <a href='?_src_=prefs;preference=antag;task=be_special;be_special_type=[i]'>[(i in be_special) ? "Enabled" : "Disabled"]</a><br>"
-
-
-	dat += "</body>"
-
-	var/datum/browser/noclose/popup = new(user, "antag_setup", "<div align='center'>Special Role</div>", 250, 300) //no reason not to reuse the occupation window, as it's cleaner that way
+	var/datum/browser/noclose/popup = new(user, "antag_setup", "<div align='center'>Villain Selection</div>", 450, 510)
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
+
+/datum/preferences/proc/toggle_villain_selection(mob/user, role)
+	var/antagonist_type = GLOB.special_roles_rogue[role]
+	if(!antagonist_type || is_banned_from(user.ckey, list(ROLE_SYNDICATE, role)))
+		return
+	if(ispath(antagonist_type) && CONFIG_GET(flag/use_age_restriction_for_jobs) && get_remaining_days(user.client))
+		return
+	if(role in be_special)
+		be_special -= role
+	else
+		be_special += role
+
+/datum/preferences/proc/villain_selection_details(role)
+	var/static/list/roles_with_job_details = list(ROLE_GNOLL, ROLE_DRAGON, ROLE_ASSASSIN)
+	var/static/list/variants = list(
+		ROLE_PREBEL = list(/datum/antagonist/prebel/head),
+		ROLE_ASPIRANT = list(/datum/antagonist/aspirant/supporter, /datum/antagonist/aspirant/loyalist),
+		ROLE_WEREWOLF = list(/datum/antagonist/werewolf/lesser),
+	)
+	var/datum/antagonist/antagonist = GLOB.special_roles_rogue[role]
+	var/datum/job/job
+	if(role in roles_with_job_details)
+		job = SSjob.GetJob(role)
+	var/description = initial(antagonist.role_selection_intro)
+	if(!description && job)
+		description = job.tutorial
+	var/list/info = list()
+	if(description)
+		info += "<p>[description]</p>"
+	if(job)
+		var/list/subclass_names = list()
+		for(var/class_type in job.get_all_subclass_types())
+			var/datum/advclass/subclass = SSrole_class_handler.classes_by_type[class_type]
+			if(subclass)
+				subclass_names += html_encode(subclass.name)
+		if(length(subclass_names))
+			info += "<p><b>Subclasses</b><br>[subclass_names.Join(", ")]<br><a href='?src=[REF(job)];explainjob=1'>View subclass details</a></p>"
+	var/list/variant_names = list()
+	for(var/variant_type in variants[role])
+		var/datum/antagonist/variant = variant_type
+		variant_names += html_encode(initial(variant.name))
+	if(length(variant_names))
+		info += "<p><b>Subroles</b><br>[variant_names.Join(", ")]</p>"
+	return info.Join()
 
 
 /datum/preferences/Topic(href, href_list, hsrc)			//yeah, gotta do this I guess..
@@ -2094,11 +2136,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				user << browse(null, "window=antag_setup")
 				ShowChoices(user)
 			if("be_special")
-				var/be_special_type = href_list["be_special_type"]
-				if(be_special_type in be_special)
-					be_special -= be_special_type
-				else
-					be_special += be_special_type
+				toggle_villain_selection(user, href_list["be_special_type"])
 				SetAntag(user)
 			if("update")
 				SetAntag(user)

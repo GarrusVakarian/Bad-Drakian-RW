@@ -1,5 +1,6 @@
 /datum/antagonist/dreamwalker
 	name = "Dreamwalker"
+	role_selection_intro = "I am trapped in Abyssor’s realm. I can still see the waking world, though it makes no more sense than a dream. My mind frays under the influence of dream entities, but surely my resolve is stronger than theirs."
 	roundend_category = "Dreamwalker"
 	antagpanel_category = "Dreamwalker"
 	job_rank = ROLE_DREAMWALKER

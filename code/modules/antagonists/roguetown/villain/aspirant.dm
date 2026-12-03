@@ -3,6 +3,7 @@
 
 /datum/antagonist/aspirant
 	name = "Aspirant"
+	role_selection_intro = "I have grown weary of being near the throne, but never on it. I have decided that it is time I ruled."
 	roundend_category = "aspirant"
 	antagpanel_category = "Aspirant"
 	job_rank = ROLE_ASPIRANT

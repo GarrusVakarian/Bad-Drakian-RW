@@ -1,5 +1,6 @@
 /datum/antagonist/vampire/lord
 	name = "Methuselah"
+	role_selection_intro = "I am ancient. I am the Land. And I am now awoken to trespassers upon my domain."
 	roundend_category = "Vampires"
 	antagpanel_category = "Vampire"
 	job_rank = ROLE_VAMPIRE
@@ -46,7 +47,7 @@
 	H.add_credit()
 
 /datum/antagonist/vampire/lord/greet()
-	to_chat(owner.current, span_userdanger("I am ancient. I am the Land. And I am now awoken to trespassers upon my domain."))
+	to_chat(owner.current, span_userdanger(role_selection_intro))
 	. = ..()
 
 /datum/outfit/job/vamplord/pre_equip(mob/living/carbon/human/H)
