@@ -192,7 +192,9 @@
 	return real_name
 
 /mob/living/carbon/human/proc/can_show_pq_sapling(mob/viewer)
-	if(!client?.has_pq_sapling || !viewer || name != real_name || istype(src, /mob/living/carbon/human/species/wildshape))
+	if(!client || (!client.has_pq_sapling && !client.prefs?.always_show_sapling_badge))
+		return FALSE
+	if(!viewer || name != real_name || istype(src, /mob/living/carbon/human/species/wildshape))
 		return FALSE
 	if(HAS_TRAIT(viewer, TRAIT_PROSOPAGNOSIA) || HAS_TRAIT(src, TRAIT_SCARRED))
 		return FALSE

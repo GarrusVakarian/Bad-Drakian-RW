@@ -122,6 +122,13 @@
 	if(observer_privilege)
 		obscure_name = FALSE
 
+	if(!obscure_name && !(name in unknown_names) && user.client && can_show_pq_sapling(user))
+		var/datum/asset/badge = get_asset_datum(/datum/asset/simple/pq_sapling)
+		badge.send(user.client)
+		var/sapling_asset = SSassets.transport.get_asset_url("pq-sapling.png")
+		var/sapling_icon = {"<img data-examine-icon src="[sapling_asset]" width="24" height="24" style="vertical-align:middle" alt="">"}
+		. += SPAN_TOOLTIP("This player may welcome a little guidance.", "<span style='color:#b6e0a5'>[sapling_icon] They are new to these lands.</span>")
+
 	if(user.client?.prefs?.top_examine)
 		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, unknown_names, deadite_viewer)
 
@@ -1084,11 +1091,6 @@
 			display1 = span_info("This is <EM>[used_name]</EM>, the [race_name] [used_title].")
 		else
 			display1 = span_info("This is the <EM>[used_name]</EM>, the [race_name].")
-		if(can_show_pq_sapling(user) && user.client)
-			var/datum/asset/badge = get_asset_datum(/datum/asset/simple/pq_sapling)
-			badge.send(user.client)
-			var/sapling_asset = SSassets.transport.get_asset_url("pq-sapling.png")
-			display2 += {" <img data-examine-icon src="[sapling_asset]" width="24" height="24" style="vertical-align:middle" title="They're new to these lands." alt="They're new to these lands.">"}
 		. += "[display1] [display2]"
 
 		if(HAS_TRAIT(src, TRAIT_WITCH))
