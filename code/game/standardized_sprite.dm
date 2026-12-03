@@ -41,6 +41,10 @@
 	if(was_invisible != (expiry > world.time))
 		standardized_sprite?.queue_refresh()
 
+/mob/living/carbon/human/refresh_partner_dance_rendering()
+	standardized_sprite?.refresh()
+	return ..()
+
 /mob/living/carbon/human/on_pixel_pose_changed()
 	standardized_sprite?.queue_refresh()
 
@@ -101,7 +105,7 @@
 		return
 
 	var/was_suppressed = cone_suppressed
-	cone_suppressed = body.invisibility || body.mob_timers[MT_INVISIBILITY] > world.time
+	cone_suppressed = !!body.active_partner_dance || body.invisibility || body.mob_timers[MT_INVISIBILITY] > world.time
 	if(body.icon && !cone_suppressed)
 		var/list/frame = get_icon_dimensions(body.icon)
 		var/width = frame["width"]

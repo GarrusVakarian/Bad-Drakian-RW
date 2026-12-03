@@ -556,36 +556,31 @@
 			addtimer(VARSET_CALLBACK(src, icon_state, "abyssoralt_chalky"), 240)
 
 /obj/structure/ritualcircle/abyssor_alt_inactive/proc/dreamcraft_weapon(mob/living/user, choice)
+	var/static/list/weapon_skills = list(/datum/skill/combat/polearms, /datum/skill/combat/swords, /datum/skill/combat/axes)
 	var/obj/item/new_weapon
-	var/datum/skill/skill_to_teach
 
 	switch(choice)
 		if("Harmonious Spear")
 			new_weapon = new /obj/item/rogueweapon/halberd/glaive/dreamscape(user.loc)
-			skill_to_teach = /datum/skill/combat/polearms
 		if("Oozing Sword")
 			new_weapon = new /obj/item/rogueweapon/greatsword/bsword/dreamscape(user.loc)
-			skill_to_teach = /datum/skill/combat/swords
 		if("Dreamreaver Greataxe")
 			new_weapon = new /obj/item/rogueweapon/greataxe/dreamscape(user.loc)
-			skill_to_teach = /datum/skill/combat/axes
 		if("Thunderous Trident")
 			new_weapon = new /obj/item/rogueweapon/spear/dreamscape_trident(user.loc)
-			skill_to_teach = /datum/skill/combat/polearms
 
 	if(new_weapon)
 		user.put_in_hands(new_weapon)
 		to_chat(user, span_warning("The dream solidifies into a [choice]!"))
 
 		var/datum/antagonist/dreamwalker/dreamwalker = user.mind?.has_antag_datum(/datum/antagonist/dreamwalker)
-		var/current_skill = user.get_skill_level(skill_to_teach)
-		var/current_athletics = user.get_skill_level(/datum/skill/misc/athletics)
-		if(current_skill < 4)
+		for(var/skill in weapon_skills)
 			if(istype(dreamwalker))
-				dreamwalker.grant_dreamcraft_skill(user, skill_to_teach, 4)
+				dreamwalker.grant_dreamcraft_skill(user, skill, SKILL_LEVEL_MASTER)
 			else
-				user.adjust_skillrank_up_to(skill_to_teach, 4)
-			to_chat(user, span_notice("Knowledge of [skill_to_teach.name] floods your mind!"))
+				user.adjust_skillrank_up_to(skill, SKILL_LEVEL_MASTER)
+
+		var/current_athletics = user.get_skill_level(/datum/skill/misc/athletics)
 		if(current_athletics < 6)
 			if(istype(dreamwalker))
 				dreamwalker.grant_dreamcraft_skill(user, /datum/skill/misc/athletics, 6)

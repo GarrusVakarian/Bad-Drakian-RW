@@ -2757,7 +2757,7 @@
 			playsound(weapon.loc, 'sound/foley/struggle.ogg', 100, FALSE, -1)
 
 /obj/item/rogueweapon/sword/attack(mob/living/M, mob/living/user)
-	if(user == M && user.used_intent && user.used_intent.blade_class == BCLASS_STAB && istype(user.rmb_intent, /datum/rmb_intent/weak))
+	if(user == M && !user.blocks_combat_self_hits() && user.used_intent && user.used_intent.blade_class == BCLASS_STAB && istype(user.rmb_intent, /datum/rmb_intent/weak))
 		if(user.zone_selected == BODY_ZONE_PRECISE_STOMACH || user.zone_selected == BODY_ZONE_CHEST)
 			if(user.doing)
 				to_chat(user, span_warning("You're already in the process of disemboweling yourself!"))

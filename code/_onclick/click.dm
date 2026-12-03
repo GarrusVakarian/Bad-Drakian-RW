@@ -151,7 +151,8 @@
 				return
 		if(used_intent.get_chargetime())
 			if(used_intent.no_early_release && client?.chargedprog < 100)
-				changeNext_move(get_rmb_clickcd(used_intent.clickcd), used_hand)
+				if(A != src || !blocks_combat_self_hits())
+					changeNext_move(get_rmb_clickcd(used_intent.clickcd), used_hand)
 				return
 	if(modifiers["right"] && oactive && atkswinging == "right")
 		if(active_hand_index == 1)
@@ -164,7 +165,8 @@
 				return
 		if(used_intent.get_chargetime())
 			if(used_intent.no_early_release && client?.chargedprog < 100)
-				changeNext_move(used_intent.clickcd,used_hand)
+				if(A != src || !blocks_combat_self_hits())
+					changeNext_move(used_intent.clickcd,used_hand)
 				return
 
 
@@ -250,7 +252,7 @@
 		if(ismob(A))
 			if(CanReach(A, W))
 				var/turf/target_turf = get_turf(A)
-				if(get_dist(my_turf, target_turf) <= used_intent.reach)
+				if((A != src || !blocks_combat_self_hits()) && get_dist(my_turf, target_turf) <= used_intent.reach)
 					if(!used_intent.noaa)
 						if(used_intent.cleave)
 							used_intent.cleave.show_cleave_visuals(src, target_turf)
@@ -377,8 +379,9 @@
 			if(user.try_cut_mouth_gag(A, W))
 				break_invisibility()
 				return
-		W.melee_attack_chain(src, A, params)
-		if(isliving(src))
+		if(W.melee_attack_chain(src, A, params))
+			return
+		if((A != src || !blocks_combat_self_hits()) && isliving(src))
 			var/mob/living/L = src
 			var/obj/item/offh = L.get_inactive_held_item()
 			if(offh && HAS_TRAIT(L, TRAIT_DUALWIELDER) && istype(offh, /obj/item/rogueweapon))//Check if theres even a weapon in the second hand
@@ -388,6 +391,8 @@
 						L.visible_message(span_warning("There's an opening! I strike with my off-hand weapon!"))
 						offh.melee_attack_chain(src, A, params)
 	else
+		if(A == src && blocks_combat_self_hits() && used_intent?.unarmed && used_intent.type != INTENT_HELP && used_intent.type != INTENT_GRAB && used_intent.type != INTENT_DISARM)
+			return
 		if(ismob(A))
 			changeNext_move(get_rmb_clickcd(used_intent.clickcd))
 		UnarmedAttack(A,1,params)
@@ -990,12 +995,18 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 /mob/proc/can_perform_combat_action(atom/target)
 	return !(SEND_SIGNAL(src, COMSIG_MOB_CHECK_COMBAT_ACTION, target) & COMPONENT_BLOCK_COMBAT_ACTION)
 
+/mob/proc/blocks_combat_self_hits()
+	return cmode && client?.prefs?.prevent_combat_self_hits
+
 /mob/proc/try_flight_move(direction)
 	return SEND_SIGNAL(src, COMSIG_MOB_FLIGHT_MOVE, direction) & COMPONENT_HANDLED_FLIGHT_MOVE
 
 /mob/living/try_special_attack(atom/A, list/modifiers)
 	if(!rmb_intent || !cmode || A.loc == src || istype(A, /obj/item/clothing) || istype(A, /obj/item/quiver) || istype(A, /obj/item/storage) || istype(A, /obj/item/rogueweapon/scabbard))
 		return FALSE
+	// Defend raises the user's own guard, regardless of the clicked target.
+	if(A == src && blocks_combat_self_hits() && !istype(rmb_intent, /datum/rmb_intent/riposte))
+		return TRUE
 	if(!can_perform_combat_action(A))
 		return TRUE
 

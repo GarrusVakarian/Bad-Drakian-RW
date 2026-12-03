@@ -233,8 +233,8 @@ GLOBAL_LIST_INIT(chastity_standard_traits, list(
 
 /// Returns TRUE if the wearer has hard mode enabled in their preferences.
 /// Hard mode is an opt-in preference that makes the chastity device truly inescapable:
-/// no master key, no lockpick, no hammer & chisel. Only the original generated key,
-/// werewolf transformation destroying the device, or a catastrophic forced removal can free them.
+/// no master key, no lockpick, no hammer & chisel. Only the original generated key
+/// or a catastrophic forced removal can free them.
 /// Always call this before allowing any removal path other than the generated key.
 /obj/item/chastity/proc/is_hardmode_active()
 	return chastity_victim?.client?.prefs?.chastity_hardmode == CHASTITY_HARDMODE_ENABLED

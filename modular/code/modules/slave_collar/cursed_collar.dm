@@ -84,7 +84,7 @@
 		to_chat(recipient, span_warning("The collar rejects self-binding. It must be fastened by another master."))
 		return FALSE
 
-	var/obj/item/chastity/existing_chastity = target.chastity_device
+	var/obj/item/chastity/existing_chastity = target.chastity_device || target.suspended_chastity_device
 	if(istype(existing_chastity) && existing_chastity.chastity_cursed)
 		to_chat(recipient, span_warning("[target] is already bound by cursed chastity."))
 		return FALSE

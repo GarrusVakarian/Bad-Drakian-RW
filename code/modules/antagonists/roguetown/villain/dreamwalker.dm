@@ -34,8 +34,8 @@
 	var/STASTR = 15
 	var/STASPD = 12
 	var/STAINT = 12
-	var/STAWIL = 12
-	var/STACON = 12
+	var/STAWIL = 18
+	var/STACON = 18
 	var/STAPER = 12
 	var/STALUC = 10
 
@@ -44,6 +44,7 @@
 	var/list/dream_spells = list()
 	var/list/removed_arcyne_traits = list()
 	var/list/dreamcraft_experience = list()
+	var/datum/weakref/dream_skill_holder_ref
 	var/list/forged_weapons = list()
 	var/datum/devotion/original_devotion
 	var/devotion_was_processing = FALSE
@@ -53,6 +54,15 @@
 	var/has_awakened = FALSE
 	var/static/list/arcyne_traits = list(TRAIT_ARCYNE_T1, TRAIT_ARCYNE_T2, TRAIT_ARCYNE_T3, TRAIT_ARCYNE_T4)
 	var/static/list/dream_stat_keys = list(STATKEY_STR, STATKEY_PER, STATKEY_INT, STATKEY_CON, STATKEY_WIL, STATKEY_SPD, STATKEY_LCK)
+	var/static/list/dream_skill_ranks = list(
+		/datum/skill/magic/arcane = SKILL_LEVEL_NOVICE,
+		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
+		/datum/skill/misc/swimming = SKILL_LEVEL_MASTER,
+		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/misc/athletics = SKILL_LEVEL_MASTER,
+		/datum/skill/craft/crafting = SKILL_LEVEL_NOVICE,
+		/datum/skill/misc/medicine = SKILL_LEVEL_JOURNEYMAN,
+	)
 
 /datum/antagonist/dreamwalker/can_be_owned(datum/mind/new_owner)
 	var/datum/mind/candidate = new_owner || owner
@@ -85,7 +95,10 @@
 	RegisterSignal(body, list(COMSIG_LIVING_CONSCIOUSNESS_CHANGED, COMSIG_LIVING_HEALTH_UPDATE), PROC_REF(on_dreamwalker_critical))
 	var/list/dream_stats = list(STATKEY_STR = STASTR, STATKEY_PER = STAPER, STATKEY_INT = STAINT, STATKEY_CON = STACON, STATKEY_WIL = STAWIL, STATKEY_SPD = STASPD, STATKEY_LCK = STALUC)
 	for(var/stat in dream_stats)
-		body.change_stat(stat, dream_stats[stat] - body.get_stat(stat), "[REF(src)]_[stat]")
+		body.change_stat(stat, dream_stats[stat] - body.get_stat(stat, include_overflow = TRUE), "[REF(src)]_[stat]")
+	dream_skill_holder_ref = WEAKREF(body.ensure_skills())
+	for(var/skill in dream_skill_ranks)
+		grant_dreamcraft_skill(body, skill, dream_skill_ranks[skill])
 
 	had_dream_faction = ("dream" in body.faction)
 	body.faction |= "dream"
@@ -140,7 +153,7 @@
 	var/datum/skill_holder/skills = user.ensure_skills()
 	var/datum/skill/skill_ref = GetSkillRef(skill)
 	var/previous_experience = skills.skill_experience[skill_ref] || 0
-	user.adjust_skillrank_up_to(skill, rank)
+	skills.adjust_skillrank_up_to(skill, rank, silent = TRUE)
 	dreamcraft_experience[skill] += (skills.skill_experience[skill_ref] || 0) - previous_experience
 
 /datum/antagonist/dreamwalker/proc/on_dreamwalker_yielded(mob/living/carbon/human/body)
@@ -165,7 +178,7 @@
 	to_chat(body, span_notice("The dream releases you. You return to your old self."))
 
 /datum/antagonist/dreamwalker/on_removal()
-	if(dream_body)
+	if(dream_body || dream_skill_holder_ref)
 		SSmapping.retainer.dreamwalkers -= owner
 		restore_character(dream_body)
 	return ..()
@@ -197,6 +210,13 @@
 		if(!QDELETED(spell) && !(spell in owner.spell_list))
 			owner.AddSpell(spell)
 	original_spells.Cut()
+	// The skill holder can follow the mind to another body before the dream ends.
+	var/datum/skill_holder/dream_skills = dream_skill_holder_ref?.resolve()
+	dream_skill_holder_ref = null
+	if(!QDELETED(dream_skills))
+		for(var/skill in dreamcraft_experience)
+			dream_skills.adjust_experience(skill, -dreamcraft_experience[skill], silent = TRUE)
+	dreamcraft_experience.Cut()
 	if(QDELETED(body))
 		return
 
@@ -207,9 +227,6 @@
 	for(var/trait in removed_arcyne_traits)
 		ADD_TRAIT(body, trait, TRAIT_GENERIC)
 	removed_arcyne_traits.Cut()
-	for(var/skill in dreamcraft_experience)
-		body.ensure_skills().adjust_experience(skill, -dreamcraft_experience[skill], silent = TRUE)
-	dreamcraft_experience.Cut()
 	if(!had_dream_faction)
 		body.faction -= "dream"
 	body.ambushable = original_ambushable
@@ -247,13 +264,10 @@
 	..()
 
 	H.adjust_skillrank(/datum/skill/magic/arcane, 1, TRUE)
-	H.adjust_skillrank(/datum/skill/combat/polearms, 4, TRUE)
-	H.adjust_skillrank(/datum/skill/combat/wrestling, 3, TRUE)
-	H.adjust_skillrank(/datum/skill/misc/swimming, 4, TRUE)
+	H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT, TRUE)
+	H.adjust_skillrank(/datum/skill/misc/swimming, SKILL_LEVEL_MASTER, TRUE)
 	H.adjust_skillrank(/datum/skill/misc/climbing, 3, TRUE)
 	H.adjust_skillrank(/datum/skill/misc/athletics, 5, TRUE)
-	H.adjust_skillrank(/datum/skill/combat/swords, 4, TRUE)
-	H.adjust_skillrank(/datum/skill/combat/axes, 4, TRUE)
 	H.adjust_skillrank(/datum/skill/craft/crafting, 1, TRUE)
 	H.adjust_skillrank(/datum/skill/misc/medicine, 3, TRUE)
 	// We lose our statpack & racial, so bonuses are significant.
@@ -774,7 +788,7 @@
 	wdefense = 4
 	throwforce = 40
 	force = 30
-	force_wielded = 20
+	force_wielded = 30
 	item_flags = DREAM_ITEM
 	var/shockwave_cooldown = 0
 	var/shockwave_cooldown_interval = 1 MINUTES
@@ -788,7 +802,7 @@
 	max_integrity = 480
 	throwforce = 50
 	force = 35
-	force_wielded = 25
+	force_wielded = 35
 	wdefense = 5
 	shockwave_cooldown_interval = 30 SECONDS
 	shockwave_divisor = 2
@@ -829,6 +843,7 @@
 	name = "otherworldly fullplate"
 	desc = "Strange iridescent full plate. It reflects light as if covered in shiny oil."
 	icon_state = "dreamplate"
+	swimming_armor_class = ARMOR_CLASS_LIGHT
 	max_integrity = ARMOR_INT_CHEST_PLATE_ANTAG
 	item_flags = DREAM_ITEM
 	peel_threshold = 5
@@ -842,6 +857,7 @@
 	name = "otherworldly legplate"
 	desc = "Strange iridescent leg plate. It reflects light as if covered in shiny oil."
 	icon_state = "dreamlegs"
+	swimming_armor_class = ARMOR_CLASS_LIGHT
 	armor = ARMOR_ASCENDANT
 	item_flags = DREAM_ITEM
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_SMASH, BCLASS_PICK)
@@ -878,6 +894,7 @@
 	desc = "A otherworldly squid helm. It reflects light as if covered in shiny oil."
 	adjustable = CAN_CADJUST
 	icon_state = "dreamsquidhelm"
+	swimming_armor_class = ARMOR_CLASS_LIGHT
 	max_integrity = ARMOR_INT_HELMET_ANTAG
 	peel_threshold = 4
 	item_flags = DREAM_ITEM

@@ -1,6 +1,7 @@
 // Adapted from Ochre Valley's Dancing! PR (#542).
 #define DANCE_TOTAL_TIME (2 SECONDS)
 #define DANCE_CLOSER_DISTANCE 8
+#define DANCE_RENDER_MASK "partner_dance_render_mask"
 
 /mob/living
 	var/datum/partner_dance/active_partner_dance
@@ -44,6 +45,10 @@
 		to_chat(leader, span_warning("There's no room to dance with [partner] here."))
 	return TRUE
 
+/mob/living/proc/refresh_partner_dance_rendering()
+	if(!QDELETED(src) && client)
+		update_cone()
+
 /mob/living/proc/can_partner_dance()
 	return !QDELETED(src) && isturf(loc) && !incapacitated() && !anchored && !buckled && !has_buckled_mobs() && !throwing && !moving_from_pull && !wallpressed && (mobility_flags & MOBILITY_STAND) && (mobility_flags & MOBILITY_MOVE)
 
@@ -54,7 +59,6 @@
 	var/obj/item/grabbing/grip
 	var/swapping = FALSE
 	var/list/visuals
-	var/list/original_invisibility
 	var/list/camera_eyes = list()
 	var/end_timer
 	var/static/list/interrupt_signals = list(
@@ -98,7 +102,6 @@
 	offsets["partner_end"] = list(partner.pixel_x, partner.pixel_y)
 	var/alist/animation_data = partner_dance_animation(offsets, ccw, get_dir(leader, partner))
 	visuals = list()
-	original_invisibility = list()
 	animate_dancer(leader, lead_start, animation_data["src_passes"])
 	animate_dancer(partner, follow_start, animation_data["partner_passes"])
 	animate_camera(leader, lead_start, animation_data["src_passes"])
@@ -107,6 +110,7 @@
 	for(var/mob/living/carbon/dancer in list(leader, partner))
 		ADD_TRAIT(dancer, TRAIT_MOVEMENT_BLOCKED, "partner_dance")
 		RegisterSignal(dancer, interrupt_signals, PROC_REF(interrupt))
+		dancer.refresh_partner_dance_rendering()
 	RegisterSignal(grip, list(COMSIG_MOVABLE_MOVED, COMSIG_QDELETING), PROC_REF(interrupt))
 	end_timer = addtimer(CALLBACK(src, PROC_REF(finish)), DANCE_TOTAL_TIME, TIMER_STOPPABLE)
 	return TRUE
@@ -169,8 +173,14 @@
 	visual.layer = start_pass["layer"]
 	visual.pixel_x = start_pass["x"]
 	visual.pixel_y = start_pass["y"]
-	original_invisibility[dancer] = dancer.invisibility
-	dancer.invisibility = INVISIBILITY_ABSTRACT
+	// The real body can still be drawn by its own client when hidden by invisibility.
+	dancer.add_filter(DANCE_RENDER_MASK, INFINITY, color_matrix_filter(list(
+		0, 0, 0, 0,
+		0, 0, 0, 0,
+		0, 0, 0, 0,
+		0, 0, 0, 0,
+		0, 0, 0, 0,
+	)))
 
 	var/step_time = DANCE_TOTAL_TIME / (length(passes) - 1)
 	for(var/i in 2 to length(passes))
@@ -225,9 +235,7 @@
 			continue
 		dancer.active_partner_dance = null
 		REMOVE_TRAIT(dancer, TRAIT_MOVEMENT_BLOCKED, "partner_dance")
-		// A visibility effect applied during the turn takes precedence.
-		if((dancer in original_invisibility) && dancer.invisibility == INVISIBILITY_ABSTRACT)
-			dancer.invisibility = original_invisibility[dancer]
+		dancer.remove_filter(DANCE_RENDER_MASK)
 		if(owns_camera(dancer))
 			var/client/viewer = dancer.client
 			animate(viewer, pixel_x = 0, pixel_y = 0, time = 0)
@@ -236,7 +244,12 @@
 			dancer.reset_perspective()
 			dancer.update_cone_show()
 		dancer.update_vision_cone()
+	var/had_visuals = length(visuals)
 	QDEL_LIST(visuals)
+	if(had_visuals)
+		// Rebuild both clients' cone images only after both real bodies are visible.
+		leader?.refresh_partner_dance_rendering()
+		partner?.refresh_partner_dance_rendering()
 	leader = null
 	partner = null
 	grip = null
@@ -398,3 +411,4 @@
 
 #undef DANCE_TOTAL_TIME
 #undef DANCE_CLOSER_DISTANCE
+#undef DANCE_RENDER_MASK

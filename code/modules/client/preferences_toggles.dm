@@ -167,6 +167,7 @@
 		list("id" = "autopicking", "label" = "AutoPicking", "enabled" = !!owner.prefs.autopicking, "desc" = "Automatically continue mining after clicking or bumping a rock wall with a pickaxe in hand."),
 		list("id" = "show_rolls", "label" = "Show Rolls", "enabled" = !!owner.prefs.showrolls, "desc" = "Show combat and check roll details in chat."),
 		list("id" = "combat_strip", "label" = "Combat Mode Stripping", "enabled" = !!(owner.prefs.toggles & CMODE_STRIPPING), "desc" = "Allow opening strip menu while in combat mode."),
+		list("id" = "prevent_combat_self_hits", "label" = "Prevent Combat Self-Hits", "enabled" = !!owner.prefs.prevent_combat_self_hits, "desc" = "Ignore weapon attacks, punches, and targeted weapon specials aimed at yourself while in combat mode."),
 		list("id" = "hide_unavailable_emotes", "label" = "Hide Unavailable Noises", "enabled" = !!owner.prefs.hide_unavailable_emotes, "desc" = "Hide anatomy-specific noise verbs your current body cannot use."),
 		list("id" = "vocal_barks", "label" = "Hear Vocal Barks", "enabled" = !!owner.prefs.hear_barks, "desc" = "Enable hearing vocal bark sounds."),
 		list("id" = "compliance_notifs", "label" = "Compliance Notifications", "enabled" = !!owner.prefs.compliance_notifs, "desc" = "Show chat notices when compliance mode changes."),
@@ -315,6 +316,11 @@
 				owner.show_rolls()
 			if("combat_strip")
 				owner.cmode_strip()
+			if("prevent_combat_self_hits")
+				if(ui.user?.client != owner)
+					return FALSE
+				owner.prefs.prevent_combat_self_hits = !owner.prefs.prevent_combat_self_hits
+				owner.prefs.save_preferences()
 			if("hide_unavailable_emotes")
 				owner.toggle_hide_unavailable_emotes()
 			if("vocal_barks")
@@ -799,7 +805,8 @@
 		prefs.save_preferences()
 		if(ishuman(mob))
 			var/mob/living/carbon/human/H = mob
-			H.chastity_device?.sync_generated_key_metadata(H, mob)
+			var/obj/item/chastity/device = H.chastity_device || H.suspended_chastity_device
+			device?.sync_generated_key_metadata(H, mob)
 		to_chat(src, span_boldwarning("You have accepted the terms of PERMANENT BINDING. Only keys shall grant freedom."))
 		log_game("[key_name(src)] enabled permanent chastity binding.")
 		message_admins("[key_name_admin(src)] enabled permanent chastity binding.")
@@ -830,7 +837,8 @@
 		prefs.save_preferences()
 		if(ishuman(mob))
 			var/mob/living/carbon/human/H = mob
-			H.chastity_device?.sync_generated_key_metadata(H)
+			var/obj/item/chastity/device = H.chastity_device || H.suspended_chastity_device
+			device?.sync_generated_key_metadata(H)
 		to_chat(src, span_boldnotice("Eora hears your pathetic plea and takes pity upon you. The permanent binding is lifted."))
 		to_chat(src, span_notice("You have revoked the permanent binding. Mortal means may now test the lock once more."))
 		log_game("[key_name(src)] disabled permanent chastity binding via humiliation prayer.")
