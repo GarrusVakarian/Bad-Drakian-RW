@@ -206,7 +206,6 @@
 	inherent_traits = list(
 		TRAIT_NOFALLDAMAGE1,
 		TRAIT_INFINITE_STAMINA,
-		TRAIT_CHUNKYFINGERS,
 		TRAIT_NOHUNGER,
 		TRAIT_HARDDISMEMBER, //Decapping animal-shaped humans bugs them out, same as wildshapes.
 	)
