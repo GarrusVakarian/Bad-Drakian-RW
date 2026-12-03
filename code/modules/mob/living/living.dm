@@ -2095,7 +2095,7 @@
 	if(taken)
 		to_chat(src, span_notice("I take [taken] thing\s from [target]."))
 	if(!QDELETED(target) && Adjacent(target))
-		target.show_inv(src)
+		target.show_inv(src, TRUE)
 	else
 		src << browse(null,"window=mob[REF(target)]")
 
@@ -2106,7 +2106,7 @@
 		var/obj/item/natural/cloth/gag = what
 		gag.remove_mouth_gag(who, src)
 		if(!QDELETED(who) && Adjacent(who))
-			who.show_inv(src)
+			who.show_inv(src, TRUE)
 		return
 	if(!what.canStrip(who))
 		to_chat(src, span_warning("I can't remove \the [what.name], it appears to be stuck!"))
@@ -2168,7 +2168,7 @@
 					log_combat(src, who, "stripped [what] off")
 
 	if(Adjacent(who)) //update inventory window
-		who.show_inv(src)
+		who.show_inv(src, TRUE)
 	else
 		src << browse(null,"window=mob[REF(who)]")
 
@@ -2178,7 +2178,7 @@
 	if(!try_equip_item_on(get_active_held_item(), who, where))
 		return
 	if(!QDELETED(who) && Adjacent(who))
-		who.show_inv(src)
+		who.show_inv(src, TRUE)
 	else if(!QDELETED(who))
 		src << browse(null,"window=mob[REF(who)]")
 
@@ -2747,6 +2747,9 @@
 	return TRUE
 
 /mob/living/reset_perspective(atom/A)
+	// Release the dance offsets before the caller installs a different viewpoint.
+	if(active_partner_dance?.owns_camera(src))
+		qdel(active_partner_dance)
 	if(..())
 		update_sight()
 		if(client.eye && client.eye != src)
@@ -2885,7 +2888,7 @@
 				if(M.m_intent == MOVE_INTENT_SNEAK || M.mob_timers[MT_INVISIBILITY] > world.time)
 					emote("huh")
 					to_chat(M, span_danger("[src] sees me! I'm found!"))
-					M.mob_timers[MT_INVISIBILITY] = world.time
+					M.set_invisibility_expiry(world.time)
 					M.mob_timers[MT_FOUNDSNEAK] = world.time
 					M.update_sneak_invis(reset = TRUE)
 			else
@@ -3134,7 +3137,7 @@
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 
 /mob/living/proc/stop_looking()
-	if(!client)
+	if(!client || active_partner_dance?.owns_camera(src))
 		return
 	animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
 	if(client)

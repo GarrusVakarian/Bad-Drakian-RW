@@ -93,10 +93,16 @@
 /datum/preferences/proc/update_preview_icon(jobOnly = FALSE)
 	set waitfor = 0
 	clear_hair_preview_cache()
-	if(!parent)
+	var/client/viewer = parent
+	if(!viewer || viewer.is_new_player())
 		return
-	if(parent.is_new_player())
-		return
+	if(!Master?.current_runlevel || SSatoms.initialized != INITIALIZATION_INNEW_REGULAR)
+		viewer.set_character_preview_loading(TRUE)
+		do
+			sleep(1 SECONDS)
+			if(QDELETED(src) || QDELETED(viewer) || parent != viewer)
+				return
+		while(!Master?.current_runlevel || SSatoms.initialized != INITIALIZATION_INNEW_REGULAR)
 //	last_preview_update = world.time
 	// Set up the dummy for its photoshoot
 	var/datum/job/previewJob = get_highest_priority_job()
@@ -119,10 +125,13 @@
 			preview_subclass.equipme(mannequin, dummy = TRUE)
 
 		mannequin.regenerate_clothes()
-		apply_preview_erect_state_to_mannequin(mannequin)
-		mannequin.update_body()
+		for(var/pass in 1 to 3)
+			if(!mannequin.pending_icon_updates)
+				break
+			mannequin.process_pending_icon_updates()
+		mannequin.body_overlay_cache_key = null
 		mannequin.update_hair()
-		mannequin.rebuild_obscured_flags()
+		apply_preview_erect_state_to_mannequin(mannequin)
 		preview_appearance = new /mutable_appearance(mannequin)
 		var/customization_scale = get_preview_customization_scale()
 		apply_preview_customization_size(preview_appearance, customization_scale)
@@ -135,7 +144,8 @@
 		throw error
 	unset_busy_human_dummy(DUMMY_HUMAN_SLOT_PREFERENCES)
 	// Release the shared mannequin before touching a client that may have disconnected.
-	parent?.show_character_previews(preview_appearance, preview_applied_center_offset, preview_applied_center_offset_y, preview_body_size)
+	if(parent == viewer)
+		viewer?.show_character_previews(preview_appearance, preview_applied_center_offset, preview_applied_center_offset_y, preview_body_size)
 
 /datum/preferences/proc/apply_preview_erect_state_to_mannequin(mob/living/carbon/human/mannequin)
 	if(!mannequin)

@@ -434,6 +434,13 @@
 		return
 	stop_jiggle()
 
+GLOBAL_LIST_INIT(testicle_load_colors, list(
+	"Default" = null,
+	"Green" = "#57b86b",
+	"Blue" = "#548dd4",
+	"Black" = "#35323b",
+))
+
 /obj/item/organ/testicles
 	name = "testicles"
 	icon_state = "testicles"
@@ -444,6 +451,7 @@
 	accessory_type = /datum/sprite_accessory/testicles/pair
 	var/ball_size = DEFAULT_TESTICLES_SIZE
 	var/virility = TRUE
+	var/load_color = "Default"
 	var/branded_writing = ""
 	var/body_writing = ""
 
@@ -452,6 +460,7 @@
 	var/datum/organ_dna/testicles/testicles_dna = organ_dna
 	testicles_dna.ball_size = ball_size
 	testicles_dna.virility = virility
+	testicles_dna.load_color = load_color
 
 /obj/item/organ/testicles/get_icon_cache_key(obj/item/bodypart/bodypart)
 	var/datum/sprite_accessory/testicles/accessory = SPRITE_ACCESSORY(accessory_type)

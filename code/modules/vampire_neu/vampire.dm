@@ -1,7 +1,9 @@
 GLOBAL_LIST_EMPTY(vampire_objects)
 #define INITIAL_BLOODPOOL_PERCENTAGE 40
+#define VAMPIRE_INTRO "A child of Kaine."
 /datum/antagonist/vampire
 	name = "Vampire"
+	role_selection_intro = VAMPIRE_INTRO
 	roundend_category = "Vampires"
 	antagpanel_category = "Vampire"
 	job_rank = ROLE_VAMPIRE
@@ -64,11 +66,13 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	if(istype(examined_datum, /datum/antagonist/vampire/lord))
 		return span_boldnotice("Kaine's firstborn!")
 	if(istype(examined_datum, /datum/antagonist/vampire))
-		return span_boldnotice("A child of Kaine.")
+		return span_boldnotice(VAMPIRE_INTRO)
 	if(istype(examined_datum, /datum/antagonist/zombie))
 		return span_boldnotice("Another deadite.")
 	if(istype(examined_datum, /datum/antagonist/skeleton))
 		return span_boldnotice("Another deadite.")
+
+#undef VAMPIRE_INTRO
 
 /datum/antagonist/vampire/on_gain()
 	// the Curse takes precedence over the rot - covers dying to it partway through being sired

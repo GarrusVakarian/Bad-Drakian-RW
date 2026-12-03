@@ -313,14 +313,10 @@
 	if(!opened || !can_close(user))
 		return FALSE
 	take_contents()
-	for(var/mob/A in contents)
-		if((A.stat) && (istype(A, /mob/living/carbon/human)))
-			var/mob/living/carbon/human/B = A
-			B.buried = TRUE
-	for(var/obj/structure/closet/crate/coffin/C in contents)
-		for(var/mob/living/carbon/human/D in C.contents)
-			D.buried = TRUE
 	for(var/mob/living/M as anything in get_interred_mobs())
+		if(ishuman(M))
+			var/mob/living/carbon/human/body = M
+			body.buried = TRUE
 		if(user)
 			log_combat(user, M, "buried", src, "([M.stat == DEAD ? "DEAD" : "ALIVE"])", log_seen = FALSE)
 		else
@@ -330,10 +326,10 @@
 	return TRUE
 
 /obj/structure/closet/dirthole/dump_contents()
-	for(var/mob/A in contents)
-		if((!A.stat) && (istype(A, /mob/living/carbon/human)))
-			var/mob/living/carbon/human/B = A
-			B.buried = FALSE
+	for(var/mob/living/carbon/human/body in get_interred_mobs())
+		// Funeral rites still apply after a body leaves the grave.
+		if(!body.funeral)
+			body.buried = FALSE
 	..()
 
 /obj/structure/closet/dirthole/open(mob/living/user)

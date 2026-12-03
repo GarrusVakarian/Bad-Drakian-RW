@@ -14,6 +14,28 @@ GLOBAL_LIST_INIT(familiar_types, list(
 				"Thornback Turtle" = /mob/living/simple_animal/pet/familiar/thornback_turtle
 ))
 
+#define FAMILIAR_SEE_IN_DARK 6
+#define FAMILIAR_MIN_BODYTEMP 200
+#define FAMILIAR_MAX_BODYTEMP 400
+#define FAMILIAR_FOUNTAIN_SPAWN_RANGE 3
+
+/// Non-sentient (simple animal) familiar type -> human-based type a player controls when awakened.
+GLOBAL_LIST_INIT(familiar_player_types, list(
+	/mob/living/simple_animal/pet/familiar/pondstone_toad = /mob/living/carbon/human/species/familiar/pondstone_toad,
+	/mob/living/simple_animal/pet/familiar/mist_lynx = /mob/living/carbon/human/species/familiar/mist_lynx,
+	/mob/living/simple_animal/pet/familiar/rune_rat = /mob/living/carbon/human/species/familiar/rune_rat,
+	/mob/living/simple_animal/pet/familiar/vaporroot_wisp = /mob/living/carbon/human/species/familiar/vaporroot_wisp,
+	/mob/living/simple_animal/pet/familiar/ashcoiler = /mob/living/carbon/human/species/familiar/ashcoiler,
+	/mob/living/simple_animal/pet/familiar/glimmer_hare = /mob/living/carbon/human/species/familiar/glimmer_hare,
+	/mob/living/simple_animal/pet/familiar/hollow_antlerling = /mob/living/carbon/human/species/familiar/hollow_antlerling,
+	/mob/living/simple_animal/pet/familiar/gravemoss_serpent = /mob/living/carbon/human/species/familiar/gravemoss_serpent,
+	/mob/living/simple_animal/pet/familiar/starfield_crow = /mob/living/carbon/human/species/familiar/starfield_crow,
+	/mob/living/simple_animal/pet/familiar/emberdrake = /mob/living/carbon/human/species/familiar/emberdrake,
+	/mob/living/simple_animal/pet/familiar/ripplefox = /mob/living/carbon/human/species/familiar/ripplefox,
+	/mob/living/simple_animal/pet/familiar/whisper_stoat = /mob/living/carbon/human/species/familiar/whisper_stoat,
+	/mob/living/simple_animal/pet/familiar/thornback_turtle = /mob/living/carbon/human/species/familiar/thornback_turtle,
+))
+
 GLOBAL_LIST_INIT(familiar_display_names, list(
 	/mob/living/simple_animal/pet/familiar/pondstone_toad = "Pondstone Toad",
 	/mob/living/simple_animal/pet/familiar/mist_lynx = "Mist Lynx",
@@ -45,3 +67,20 @@ GLOBAL_LIST_INIT(familiar_lore_blurbs, list(
 	/mob/living/simple_animal/pet/familiar/whisper_stoat = "Whisper Stoats are subtle and insightful, listening to thoughts and secrets. They are trusted confidants and clever companions.",
 	/mob/living/simple_animal/pet/familiar/thornback_turtle = "Thornback Turtles are sturdy guardians, embodying endurance and protection. They are slow to anger but steadfast in defense of their friends.",
 ))
+
+GLOBAL_LIST_INIT(familiar_ability_blurbs, list(
+	/mob/living/simple_animal/pet/familiar/pondstone_toad = list("Stillness of Stone" = "Become an immobile stone, blending into the surroundings until you return to your natural form."),
+	/mob/living/simple_animal/pet/familiar/mist_lynx = list("Lurking Step" = "Mark up to three locations.", "Veilbound Shift" = "Teleport to a marked location."),
+	/mob/living/simple_animal/pet/familiar/rune_rat = list("Inscription Cache" = "Store up to five books or papers.", "Recall Cache" = "Retrieve a stored item."),
+	/mob/living/simple_animal/pet/familiar/vaporroot_wisp = list("Soothing Bloom" = "Heal nearby living allies over time.", "Flight" = "Fly over suitable terrain."),
+	/mob/living/simple_animal/pet/familiar/ashcoiler = list("Smolder Shroud" = "Release a cloud of smoke around yourself."),
+	/mob/living/simple_animal/pet/familiar/glimmer_hare = list("Blink" = "Instantly teleport a short distance."),
+	/mob/living/simple_animal/pet/familiar/hollow_antlerling = list("Verdant Veil" = "Briefly conceal nearby allies in illusionary invisibility.", "Glow Petals" = "Leave glowing petals while moving."),
+	/mob/living/simple_animal/pet/familiar/gravemoss_serpent = list("Scent of the Grave" = "Detect and track the direction of nearby corpses."),
+	/mob/living/simple_animal/pet/familiar/starfield_crow = list("Starseer's Cry" = "Reveal nearby invisible or sneaking creatures.", "Flight" = "Fly over suitable terrain."),
+	/mob/living/simple_animal/pet/familiar/emberdrake = list("Pyroclastic Puff" = "Emit sparks at the tile ahead or an adjacent target."),
+	/mob/living/simple_animal/pet/familiar/ripplefox = list("Phantom Flicker" = "Create an illusory duplicate that vanishes after a short time."),
+	/mob/living/simple_animal/pet/familiar/whisper_stoat = list("Phantasm Fade" = "Become invisible for a short time."),
+	/mob/living/simple_animal/pet/familiar/thornback_turtle = list("Verdant Sprout" = "Turn dirt into grass or grow a bush on suitable grass."),
+))
+

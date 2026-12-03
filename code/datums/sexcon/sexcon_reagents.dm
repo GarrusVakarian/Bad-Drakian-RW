@@ -118,6 +118,29 @@
 	description = "A thick, sticky, cream like fluid. produced during an orgasm."
 	taste_description = "salty and tangy"
 
+/datum/reagent/erpjuice/cum/on_new(list/incoming_data)
+	. = ..()
+	if(islist(incoming_data) && incoming_data["load_color"])
+		color = sanitize_hexcolor(incoming_data["load_color"], 6, TRUE, initial(color))
+		data = list("load_color" = color)
+
+/datum/reagent/erpjuice/cum/on_merge(list/incoming_data, amount)
+	. = ..()
+	var/incoming_color = islist(incoming_data) ? incoming_data["load_color"] : null
+	if(!incoming_color && color == initial(color))
+		return
+	var/batch_color = incoming_color ? sanitize_hexcolor(incoming_color, 6, TRUE, initial(color)) : initial(color)
+	var/mixed_color = batch_color == color ? color : BlendRGB(color, batch_color, amount / volume)
+	// Preserve the mixture color when this batch is poured or copied.
+	data = mixed_color == initial(color) ? null : list("load_color" = mixed_color)
+	if(mixed_color == color)
+		return
+	color = mixed_color
+	// add_reagent already notified the holder before merging. Refresh the fill once the tint changes.
+	var/obj/item/reagent_containers/container = holder.my_atom
+	if(istype(container))
+		container.update_icon()
+
 /datum/reagent/erpjuice/femcum
 	description = "A slightly milky fluid, thin and watery in texture."
 	taste_description = "faintly sweet with a mineral flavor"

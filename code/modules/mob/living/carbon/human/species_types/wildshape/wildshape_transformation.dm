@@ -155,6 +155,7 @@
 		var/obj/item/organ/testicles/new_testicles = new old_testicles.type()
 		new_testicles.ball_size = old_testicles.ball_size
 		new_testicles.virility = old_testicles.virility
+		new_testicles.load_color = old_testicles.load_color
 		new_testicles.branded_writing = old_testicles.branded_writing
 		new_testicles.Insert(W, TRUE, FALSE)
 

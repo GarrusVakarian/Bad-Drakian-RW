@@ -412,9 +412,9 @@
 				return equipped_item
 	return FALSE
 
-/datum/species/dullahan/can_equip(obj/item/item, slot, disable_warning, mob/living/carbon/human/user, bypass_equip_delay_self = FALSE)
+/datum/species/dullahan/can_equip(obj/item/item, slot, disable_warning, mob/living/carbon/human/user, bypass_equip_delay_self = FALSE, datum/callback/extra_checks)
 	if(slot == SLOT_MOUTH && istype(item, /obj/item/grabbing/bite/))
 		if(user.mouth)
 			return FALSE
-		return equip_delay_self_check(item, user, bypass_equip_delay_self)
+		return equip_delay_self_check(item, user, bypass_equip_delay_self, extra_checks)
 	return ..()

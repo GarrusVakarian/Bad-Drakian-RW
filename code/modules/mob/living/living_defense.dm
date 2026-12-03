@@ -24,7 +24,7 @@
 //		else
 //			to_chat(src, span_warning("My armor softens the blow!"))
 	if(mob_timers[MT_INVISIBILITY] > world.time)
-		mob_timers[MT_INVISIBILITY] = world.time
+		set_invisibility_expiry(world.time)
 		update_sneak_invis(reset = TRUE)
 	return armor
 

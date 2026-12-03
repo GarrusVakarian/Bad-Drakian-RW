@@ -391,13 +391,14 @@
 		knot_exit(keep_top_status, keep_btm_status)
 		return
 	if(ishuman(btm) && !QDELETED(btm) && ishuman(top) && !QDELETED(top))
+		var/load_color = top_sexcon.get_testicle_load_color()
 		if(forceful_removal)
 			var/damage = top.sexcon.knotted_part_partner&SEX_PART_JAWS ? 10 : 30 // base damage value
 			if (top.sexcon.arousal > MAX_AROUSAL / 4 || top.sexcon.manual_arousal > SEX_MANUAL_AROUSAL_PARTIAL) // considered still hard, let it rip like a beyblade
 				damage *= 2
 				btm.Knockdown(10)
 				if(notify && !keep_btm_status && !btm.has_status_effect(/datum/status_effect/knot_gaped)) // apply gaped status if extra forceful pull (only if we're not reknotting target)
-					btm.apply_status_effect(/datum/status_effect/knot_gaped)
+					btm.apply_status_effect(/datum/status_effect/knot_gaped, load_color)
 			if(top.sexcon.force >= SEX_FORCE_EXTREME) // only apply damage if top force is set to max
 				var/body_zone = top.sexcon.knotted_part_partner&SEX_PART_JAWS ? BODY_ZONE_HEAD : BODY_ZONE_CHEST
 				var/obj/item/bodypart/affecting = btm.get_bodypart(body_zone)
@@ -427,7 +428,7 @@
 				top.visible_message(span_notice("[top] slips their [knot_word_slip] out of [btm]!"), span_notice("I slip my [knot_word_slip] out from [btm]."))
 			btm.emote_erp("painmoan")
 			btm.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
-		add_cum_floor(get_turf(btm))
+		add_cum_floor(get_turf(btm), load_color = load_color)
 		// The climax already delivered the load. For an internal knot, only start the deferred leakage.
 		var/knot_orifice = top_sexcon.knotted_part_partner & (SEX_PART_CUNT|SEX_PART_ANUS|SEX_PART_SLIT_SHEATH)
 		if(knot_orifice)
@@ -439,7 +440,7 @@
 				top.redolent_apply_contact_stink(btm)
 			else if(bottom_redolent && !top_redolent)
 				btm.redolent_apply_contact_stink(top)
-			apply_creampie_drip(btm, knot_orifice, use_long = top_sexcon.get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, added_duration = top_sexcon.get_leakage_duration())
+			apply_creampie_drip(btm, knot_orifice, use_long = top_sexcon.get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, added_duration = top_sexcon.get_leakage_duration(), load_color = load_color)
 	knot_exit(keep_top_status, keep_btm_status)
 
 /datum/sex_controller/proc/knot_exit(keep_top_status = FALSE, keep_btm_status = FALSE)
@@ -541,6 +542,11 @@
 	effectedstats = list("strength" = -1, "speed" = -2, "intelligence" = -1)
 	var/last_loc
 	var/contents_to_drip = /datum/reagent/erpjuice/cum
+	var/load_color
+
+/datum/status_effect/knot_gaped/on_creation(mob/living/new_owner, new_load_color)
+	load_color = new_load_color
+	return ..(new_owner)
 
 /datum/status_effect/knot_gaped/on_apply()
 	last_loc = get_turf(owner)
@@ -567,7 +573,7 @@
 		return
 	playsound(owner, pick('sound/misc/bleed (1).ogg', 'sound/misc/bleed (2).ogg', 'sound/misc/bleed (3).ogg'), 50, TRUE, -2, ignore_walls = FALSE)
 	last_loc = cur_loc
-	spill_floor_fluid(cur_loc, contents_to_drip, 1)
+	spill_floor_fluid(cur_loc, contents_to_drip, 1, load_color = load_color)
 
 /atom/movable/screen/alert/status_effect/knot_gaped
 	name = "Gaped"

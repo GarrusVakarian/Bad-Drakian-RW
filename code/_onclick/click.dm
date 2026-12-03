@@ -398,8 +398,11 @@
 /mob/proc/break_invisibility()
 	var/invis_timer = mob_timers[MT_INVISIBILITY]
 	if(invis_timer > world.time)
-		mob_timers[MT_INVISIBILITY] = world.time
+		set_invisibility_expiry(world.time)
 		update_sneak_invis(reset = TRUE)
+
+/mob/proc/set_invisibility_expiry(expiry)
+	mob_timers[MT_INVISIBILITY] = expiry
 
 //Branching path for Ranged clicks with or without items
 //DOES NOT ACTUALLY KNOW IF YOU'RE RANGED, DO NoT CALL ON IT'S OWN
@@ -778,6 +781,8 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 			setDir(WEST)
 
 /mob/living/face_atom(atom/A)
+	if(active_partner_dance)
+		return
 	var/olddir = dir
 	..()
 	if(dir != olddir)
@@ -886,17 +891,18 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 	return
 
 /mob/proc/RightClickOn(atom/A, params)
+	var/skip_facing = FALSE
 	if(A.Adjacent(src))
 		if(A.loc == src && (A == get_active_held_item()) )
 			A.rmb_self(src)
 		else
-			rmb_on(A, params)
+			skip_facing = rmb_on(A, params)
 	else if(used_intent?.rmb_ranged)
 		// Ranged gestures must not name mobs the sender cannot see.
 		if(!ismob(A) || (A.invisibility <= see_invisible && A.alpha))
 			used_intent.rmb_ranged(A, src)
 	changeNext_move(CLICK_CD_RAPID)
-	if(isturf(A.loc))
+	if(!skip_facing && isturf(A.loc))
 		face_atom(A)
 
 /mob/proc/TargetMob(mob/target)

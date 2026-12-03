@@ -13,6 +13,7 @@
 	rotprocess = SHELFLIFE_SHORT
 
 	var/fertile = FALSE
+	var/uncrushable_underfoot = FALSE
 
 /obj/item/reagent_containers/food/snacks/egg/become_rotten()
 	. = ..()
@@ -22,7 +23,7 @@
 
 /obj/item/reagent_containers/food/snacks/egg/Crossed(mob/living/carbon/human/H)
 	..()
-	if(istype(H))
+	if(!uncrushable_underfoot && istype(H))
 		var/turf/T = get_turf(src)
 		var/obj/O = new /obj/effect/decal/cleanable/food/egg_smudge(T)
 		O.pixel_x = rand(-8,8)

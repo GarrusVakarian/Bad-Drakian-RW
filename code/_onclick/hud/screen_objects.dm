@@ -755,6 +755,10 @@
 	icon = 'icons/mob/roguehud.dmi'
 	screen_loc = rogueui_quad
 
+/atom/movable/screen/quad_intents/should_click_on_mouse_up(atom/original_object)
+	// The normal click toggles the intent. Combat release can otherwise toggle it again.
+	return FALSE
+
 /atom/movable/screen/quad_intents/proc/switch_intent(input)
 	icon_state = "mmbintents0"
 	if(input in 1 to 4)

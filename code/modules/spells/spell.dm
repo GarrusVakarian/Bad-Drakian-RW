@@ -258,7 +258,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	if(iscarbon(user))
 		var/mob/living/carbon/C = user
 		for(var/obj/item/grabbing/grab in C.grabbedby)
-			if(grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH)
+			if(grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH && get_location_accessible(C, BODY_ZONE_PRECISE_MOUTH))
 				return "I can't speak the arcane words while my mouth is grabbed!"
 		if(ishuman(C))
 			var/mob/living/carbon/human/H = C

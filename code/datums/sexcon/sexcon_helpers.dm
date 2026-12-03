@@ -300,26 +300,27 @@
 		return user.loc == neighbor.loc
 	return user.Adjacent(neighbor)
 
-/proc/add_cum_floor(turfu, do_big_puddle = FALSE)
+/proc/add_cum_floor(turfu, do_big_puddle = FALSE, load_color)
 	if(!turfu || !isturf(turfu))
 		return
-	var/obj/effect/decal/cleanable/coom/puddle = new /obj/effect/decal/cleanable/coom(turfu)
+	var/obj/effect/decal/cleanable/coom/puddle = new /obj/effect/decal/cleanable/coom(turfu, load_color)
 	if(do_big_puddle)
-		var/obj/effect/decal/cleanable/coom/puddle_big = new /obj/effect/decal/cleanable/coom(turfu)
+		var/obj/effect/decal/cleanable/coom/puddle_big = new /obj/effect/decal/cleanable/coom(turfu, load_color)
 		if(puddle_big && puddle) // inherit pixel offset from first puddle
 			puddle_big.pixel_x = puddle.pixel_x
 			puddle_big.pixel_y = puddle.pixel_y
 
 /// Collect floor spills into open liquid containers on this tile. Returns the amount collected.
-/proc/collect_floor_fluid(turf/location, reagent_type, amount)
+/proc/collect_floor_fluid(turf/location, reagent_type, amount, load_color)
 	if(!isturf(location) || amount <= 0)
 		return 0
 	var/remaining = amount
+	var/list/fluid_data = load_color ? list("load_color" = load_color) : null
 	for(var/obj/item/reagent_containers/container in location)
 		if(!container.is_open_container())
 			continue
 		var/to_collect = min(remaining, container.reagents.maximum_volume - container.reagents.total_volume)
-		if(to_collect <= 0 || !container.reagents.add_reagent(reagent_type, to_collect))
+		if(to_collect <= 0 || !container.reagents.add_reagent(reagent_type, to_collect, fluid_data))
 			continue
 		remaining -= to_collect
 		if(remaining <= 0)
@@ -327,12 +328,12 @@
 	return amount - remaining
 
 /// Only uncollected fluid leaves a floor decal.
-/proc/spill_floor_fluid(turf/location, reagent_type, amount, do_big_puddle = FALSE)
+/proc/spill_floor_fluid(turf/location, reagent_type, amount, do_big_puddle = FALSE, load_color)
 	if(!isturf(location) || amount <= 0)
 		return 0
-	var/collected = collect_floor_fluid(location, reagent_type, amount)
+	var/collected = collect_floor_fluid(location, reagent_type, amount, load_color)
 	if(collected < amount)
-		add_cum_floor(location, do_big_puddle)
+		add_cum_floor(location, do_big_puddle, load_color)
 	return collected
 
 /// Check donor consent when someone else causes milk to drip.

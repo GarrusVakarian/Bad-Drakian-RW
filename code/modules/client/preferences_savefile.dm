@@ -228,6 +228,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	//general preferences
 	load_character_sheet_feature_state(S)
 	S["content_toggles_intro"] >> content_toggles_intro
+	S["vice_onboarding"] >> vice_onboarding
+	if(vice_onboarding != "pending" && vice_onboarding != "shown")
+		vice_onboarding = null
 	S["asaycolor"]			>> asaycolor
 	S["ooccolor"]			>> ooccolor
 	S["lastchangelog"]		>> lastchangelog
@@ -278,6 +281,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["hide_tongue_noise_warnings"] >> hide_tongue_noise_warnings
 	S["crt"]				>> crt
 	S["grain"]				>> grain
+	S["standardize_own_sprite"] >> standardize_own_sprite
+	standardize_own_sprite = sanitize_integer(standardize_own_sprite, 0, 1, initial(standardize_own_sprite))
 	S["sexable"]			>> sexable
 	S["erp_visuals"]		>> erp_visuals
 	S["chastenable"]		>> chastenable
@@ -288,6 +293,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		S["private_chastity"] >> quiet_chastity
 	S["extreme_erp"]		>> extreme_erp
 	S["accept_oviposition"]	>> accept_oviposition
+	S["maneater_encounters"] >> maneater_encounters
 	S["edging"]				>> edging
 	S["free_use_default"]	>> free_use_default
 	S["sensitive_brands"] 	>> sensitive_brands
@@ -486,6 +492,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["revenant_customization_eligible"], revenant_customization_eligible)
 	S.cd = "/"
 	WRITE_FILE(S["content_toggles_intro"], content_toggles_intro)
+	WRITE_FILE(S["vice_onboarding"], vice_onboarding)
 	WRITE_FILE(S["asaycolor"], asaycolor)
 	WRITE_FILE(S["triumphs"], triumphs)
 	WRITE_FILE(S["musicvol"], musicvol)
@@ -517,6 +524,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["hide_unavailable_emotes"], hide_unavailable_emotes)
 	WRITE_FILE(S["hide_tongue_noise_warnings"], hide_tongue_noise_warnings)
 	WRITE_FILE(S["crt"], crt)
+	WRITE_FILE(S["standardize_own_sprite"], standardize_own_sprite)
 	WRITE_FILE(S["sexable"], sexable)
 	WRITE_FILE(S["erp_visuals"], erp_visuals)
 	WRITE_FILE(S["chastenable"], chastenable)
@@ -524,6 +532,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["quiet_chastity"], quiet_chastity)
 	WRITE_FILE(S["extreme_erp"], extreme_erp)
 	WRITE_FILE(S["accept_oviposition"], accept_oviposition)
+	WRITE_FILE(S["maneater_encounters"], maneater_encounters)
 	WRITE_FILE(S["edging"], edging)
 	WRITE_FILE(S["free_use_default"], free_use_default)
 	WRITE_FILE(S["sensitive_brands"], sensitive_brands)
@@ -922,6 +931,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 
 /datum/preferences/proc/load_character(slot)
+	begin_gallery_load()
 	bounty_preset_slot_revision++
 	automatic_egg_laying_default = initial(automatic_egg_laying_default)
 	// Invalidate queued portraits even if the player switches away and back.
@@ -1045,9 +1055,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["update_mutant_colors"]			>> update_mutant_colors
 	update_mutant_colors = sanitize_integer(update_mutant_colors, FALSE, TRUE, initial(update_mutant_colors))
 
-	S["headshot_link"]			>> headshot_link
-	if(!valid_headshot_link(null, headshot_link, TRUE))
-		headshot_link = null
+	load_gallery_images(S, src, "")
+	var/saved_headshot_frame_chat
+	S["headshot_frame_chat"] >> saved_headshot_frame_chat
+	headshot_frame_chat = sanitize_integer(saved_headshot_frame_chat, FALSE, TRUE, initial(headshot_frame_chat))
 
 	S["flavortext"]			>> flavortext
 	S["ooc_notes"]			>> ooc_notes
@@ -1058,11 +1069,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	else
 		roleplay_ad = copytext(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
 	S["ooc_extra"]			>> ooc_extra
-	S["ooc_extra_img"]		>> ooc_extra_img
-	S["ooc_extra_img_link"]	>> ooc_extra_img_link
-	if(!valid_headshot_link(null, ooc_extra_img_link, FALSE, list("jpg", "jpeg", "png", "gif", "mp4")))
-		ooc_extra_img = null
-		ooc_extra_img_link = null
 	S["rumour"]				>> rumour
 	S["noble_gossip"]		>> noble_gossip
 	S["song_artist"]		>> song_artist
@@ -1070,16 +1076,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["nsfwflavortext"]	>> nsfwflavortext
 	S["automatic_egg_laying_default"] >> automatic_egg_laying_default
 	automatic_egg_laying_default = sanitize_integer(automatic_egg_laying_default, FALSE, TRUE, initial(automatic_egg_laying_default))
-	S["nsfw_ooc_extra_img"]		>> nsfw_ooc_extra_img
-	S["nsfw_ooc_extra_img_link"]	>> nsfw_ooc_extra_img_link
-	if(!valid_headshot_link(null, nsfw_ooc_extra_img_link, FALSE, list("jpg", "jpeg", "png", "gif", "mp4")))
-		nsfw_ooc_extra_img = null
-		nsfw_ooc_extra_img_link = null
 	S["erpprefs"]			>> erpprefs
-	S["img_gallery"]	>> img_gallery
-	img_gallery = SANITIZE_LIST(img_gallery)
-	S["nsfw_img_gallery"]	>> nsfw_img_gallery
-	nsfw_img_gallery = SANITIZE_LIST(nsfw_img_gallery)
 
 	S["char_accent"]		>> char_accent
 	if (!char_accent)
@@ -1371,13 +1368,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	WRITE_FILE(S["dnr"] , dnr_pref)
 	WRITE_FILE(S["update_mutant_colors"] , update_mutant_colors)
-	WRITE_FILE(S["headshot_link"] , headshot_link)
+	save_gallery_images(S, src, "")
+	WRITE_FILE(S["headshot_frame_chat"], headshot_frame_chat)
 	WRITE_FILE(S["flavortext"] , html_decode(flavortext))
 	WRITE_FILE(S["ooc_notes"] , html_decode(ooc_notes))
 	WRITE_FILE(S["roleplay_ad"] , roleplay_ad)
 	WRITE_FILE(S["ooc_extra"] ,	ooc_extra)
-	WRITE_FILE(S["ooc_extra_img"] , ooc_extra_img)
-	WRITE_FILE(S["ooc_extra_img_link"] , ooc_extra_img_link)
 	WRITE_FILE(S["rumour"] , html_decode(rumour))
 	WRITE_FILE(S["noble_gossip"] , html_decode(noble_gossip))
 	WRITE_FILE(S["song_artist"] , song_artist)
@@ -1410,12 +1406,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["body_center_offset"], features["body_center_offset"])
 	WRITE_FILE(S["body_size"] , features["body_size"])
 	WRITE_FILE(S["nsfwflavortext"] , html_decode(nsfwflavortext))
-	WRITE_FILE(S["nsfw_ooc_extra_img"] , nsfw_ooc_extra_img)
-	WRITE_FILE(S["nsfw_ooc_extra_img_link"] , nsfw_ooc_extra_img_link)
 	WRITE_FILE(S["erpprefs"] , html_decode(erpprefs))
 	WRITE_FILE(S["automatic_egg_laying_default"], automatic_egg_laying_default)
-	WRITE_FILE(S["img_gallery"] , img_gallery)
-	WRITE_FILE(S["nsfw_img_gallery"] , nsfw_img_gallery)
 	_save_loadout_slots(S)
 	_save_loadout_presets(S)
 

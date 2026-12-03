@@ -220,7 +220,7 @@
  * A crop is kept only when valid, whichever view opens
  */
 /proc/sanitize_art_view_settings(list/settings)
-	. = list("opening_view" = "whole", "lock" = "zoom")
+	. = list("opening_view" = "whole", "lock" = "none")
 	if(!islist(settings) || !is_art_view_lock(settings["lock"]))
 		return
 	if(!is_art_opening_view(settings["opening_view"]))

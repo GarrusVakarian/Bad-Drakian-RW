@@ -641,12 +641,14 @@ GLOBAL_LIST_INIT(featured_stats, list(
 	),
 	FEATURED_STATS_VICES = list(
 		"name" = "TOP 10 Vices",
+		"limit" = 10,
 		"color" = "#791368",
 		"entries" = list(),
 		"object_stat" = TRUE
 	),
 	FEATURED_STATS_QUIRKS = list(
 		"name" = "TOP 10 Quirks",
+		"limit" = 10,
 		"color" = "#5cb896",
 		"entries" = list(),
 		"object_stat" = TRUE,

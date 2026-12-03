@@ -293,14 +293,13 @@
 		return TRUE
 	if(SSchimeric_tech.get_node_status("INFESTATION_ROT_SNACKS") && istype(target, /obj/item/reagent_containers/food/snacks))
 		var/obj/item/reagent_containers/food/snacks/snack = target
-		if(snack.eat_effect == /datum/status_effect/debuff/rotfood)
+		if(snack.eat_effect == /datum/status_effect/debuff/rotfood || !snack.become_rotten())
 			revert_cast()
 			return FALSE
 
 		var/total_charge = 5
 		var/rotted_count = 1
 		var/search_count = SSchimeric_tech.get_infestation_food_rot_count()
-		snack.become_rotten()
 
 		var/list/potential_snacks = range(1, snack.loc)
 		var/list/valid_snacks = list()
@@ -316,7 +315,8 @@
 		for(var/obj/item/reagent_containers/food/snacks/extra_snack in valid_snacks)
 			if(rotted_count >= search_count)
 				break
-			extra_snack.become_rotten()
+			if(!extra_snack.become_rotten())
+				continue
 			total_charge += 5
 			rotted_count++
 		if(rotted_count <= 1)

@@ -431,10 +431,14 @@ GLOBAL_VAR_INIT(mobids, 1)
 /mob/proc/equip_to_appropriate_slot(obj/item/W)
 	if(!istype(W))
 		return 0
-	var/slot_priority = W.slot_equipment_priority
+	for(var/slot in equipment_slot_priority(W))
+		if(equip_to_slot_if_possible(W, slot, 0, 1, 1)) //qdel_on_fail = 0; disable_warning = 1; redraw_mob = 1
+			return 1
 
-	if(!slot_priority)
-		slot_priority = list( \
+	return 0
+
+/mob/proc/equipment_slot_priority(obj/item/W)
+	var/static/list/default_priority = list( \
 			SLOT_BACK, SLOT_RING, SLOT_WRISTS,\
 			SLOT_PANTS, SLOT_ARMOR,\
 			SLOT_WEAR_MASK, SLOT_HEAD, SLOT_NECK,\
@@ -445,12 +449,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 			SLOT_L_STORE, SLOT_R_STORE,\
 			SLOT_GENERC_DEXTROUS_STORAGE\
 		)
-
-	for(var/slot in slot_priority)
-		if(equip_to_slot_if_possible(W, slot, 0, 1, 1)) //qdel_on_fail = 0; disable_warning = 1; redraw_mob = 1
-			return 1
-
-	return 0
+	return W.slot_equipment_priority ? W.slot_equipment_priority : default_priority
 /**
  * Reset the attached clients perspective (viewpoint)
  *
@@ -488,8 +487,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 				client.eye = loc
 		return 1
 
-/// Show the mob's inventory to another mob
-/mob/proc/show_inv(mob/user)
+/// Show the mob's inventory to another mob. Refresh updates an already open panel where supported.
+/mob/proc/show_inv(mob/user, refresh = FALSE)
 	return
 
 /**
@@ -753,7 +752,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 
 	if(usr.machine == src)
 		if(Adjacent(usr))
-			show_inv(usr)
+			show_inv(usr, TRUE)
 		else
 			usr << browse(null,"window=mob[REF(src)]")
 

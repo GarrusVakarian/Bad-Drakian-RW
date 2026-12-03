@@ -62,6 +62,8 @@
 				var/below_minimum = minimum_pq > 0 && player_pq < minimum_pq
 				var/pq_class = below_minimum ? " class='job-unavailable'" : ""
 				open_villains += "<a[pq_class] href='byond://?src=[REF(src)];villain_latejoin=[role]'>Join as a [role]</a> ([slots] open)[villain_pq_requirement(below_minimum, minimum_pq)]<br>"
+				if(role == ROLE_DREAMWALKER)
+					open_villains += client.prefs.villain_selection_details(ROLE_DREAMWALKER)
 		for(var/track in SSmigrants.track_forming)
 			var/datum/migrant_wave/wave = MIGRANT_WAVE(SSmigrants.track_forming[track])
 			if(!wave || wave.hidden)
@@ -80,6 +82,8 @@
 				var/datum/round_event_control/antagonist/solo/solo_event = event
 				slots = solo_event.get_antag_amount()
 			dat += "<b>[event.name]</b> ([slots] slots)<br>"
+			if(istype(event, /datum/round_event_control/antagonist/solo/dreamwalker))
+				dat += client.prefs.villain_selection_details(ROLE_DREAMWALKER)
 		if(length(SSgamemode.rolled_villain_events))
 			dat += "<i>These roll at roundstart from your antag preferences.</i><br>"
 

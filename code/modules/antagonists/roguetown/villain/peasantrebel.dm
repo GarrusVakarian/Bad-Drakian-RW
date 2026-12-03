@@ -3,6 +3,7 @@
 
 /datum/antagonist/prebel
 	name = "Peasant Rebel"
+	role_selection_intro = "I am a peasant rebel! It's time for a change in leadership for this town."
 	roundend_category = "peasant rebels"
 	antagpanel_category = "Peasant Rebellion"
 	job_rank = ROLE_PREBEL
@@ -34,7 +35,7 @@
 	H.add_stress(/datum/stressevent/prebel)
 
 /datum/antagonist/prebel/greet()
-	to_chat(owner, span_danger("I am a peasant rebel! It's time for a change in leadership for this town."))
+	to_chat(owner, span_danger(role_selection_intro))
 	if(rev_team)
 		rev_team.update_objectives()
 	owner.announce_objectives()

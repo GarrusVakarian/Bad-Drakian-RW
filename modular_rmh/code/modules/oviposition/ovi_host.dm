@@ -8,6 +8,23 @@
 	/// Maximum total stored eggs to lay or implant at one climax.
 	var/climax_egg_count = OVI_EGG_DEFAULT_CLUTCH
 
+/mob/living/carbon/human/proc/implanted_egg_count()
+	var/datum/component/implanted_eggs/carried = GetComponent(/datum/component/implanted_eggs)
+	return istype(carried) ? length(carried.eggs) : 0
+
+/mob/living/carbon/human/proc/receive_implanted_eggs(limit, list/appearance)
+	if(QDELETED(src) || limit <= 0 || !islist(appearance) || !accepts_oviposition())
+		return 0
+	var/datum/component/implanted_eggs/carried = GetComponent(/datum/component/implanted_eggs)
+	if(!istype(carried))
+		carried = AddComponent(/datum/component/implanted_eggs)
+	if(!istype(carried))
+		return 0
+	var/count = min(limit, max(0, OVI_HOST_MAX_EGGS - length(carried.eggs)))
+	for(var/i in 1 to count)
+		carried.add_egg(appearance.Copy())
+	return count
+
 /mob/living/carbon/human/proc/implanted_eggs_examine_line(mob/viewer)
 	if(!viewer?.client?.prefs?.accept_oviposition)
 		return null

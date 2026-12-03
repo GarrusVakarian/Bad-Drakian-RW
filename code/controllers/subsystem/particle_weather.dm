@@ -77,7 +77,9 @@ SUBSYSTEM_DEF(ParticleWeather)
 	if(force)
 		runningWeather.start(color)
 	else
-		var/randTime = rand(0, 6000) + initial(runningWeather.weather_duration_upper)
+		var/forecast_delay = initial(runningWeather.forecast_base_delay)
+		var/base_delay = isnull(forecast_delay) ? initial(runningWeather.weather_duration_upper) : forecast_delay
+		var/randTime = rand(0, 6000) + base_delay
 
 		queued_weather = runningWeather
 		queued_weather_start_time = world.time + randTime
@@ -95,6 +97,12 @@ SUBSYSTEM_DEF(ParticleWeather)
 /datum/controller/subsystem/ParticleWeather/proc/make_eligible(possible_weather)
 	elligble_weather = possible_weather
 // 	next_hit = null
+
+/// The weather trait that can currently affect gameplay.
+/datum/controller/subsystem/ParticleWeather/proc/active_weather_trait()
+	if(runningWeather?.running)
+		return runningWeather.target_trait
+	return null
 
 /datum/controller/subsystem/ParticleWeather/proc/getweatherEffect()
 	if(!weatherEffect)

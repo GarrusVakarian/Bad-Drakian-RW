@@ -1,0 +1,152 @@
+// Adapted from Ochre Valley's owner-only Standardize sprite verb (AGPL-3.0).
+/mob/living/carbon/human
+	var/tmp/datum/atom_hud/alternate_appearance/basic/standardized_sprite/standardized_sprite
+
+/client/proc/standardizes_own_sprite()
+	var/round_override = player_details?.standardize_own_sprite_override
+	return isnull(round_override) ? !!prefs?.standardize_own_sprite : round_override
+
+/mob/living/carbon/human/verb/toggle_round_sprite_standardization()
+	set name = "Toggle Own Sprite Size"
+	set category = "IC"
+	set desc = "Toggle sprite standardization for this round."
+	if(!client?.player_details)
+		return
+	var/enabled = !client.standardizes_own_sprite()
+	client.player_details.standardize_own_sprite_override = enabled
+	sync_standardized_sprite()
+	to_chat(src, span_notice(enabled ? "My sprite is standardized for this round." : "My sprite uses its normal size for this round."))
+
+/mob/living/carbon/human/proc/sync_standardized_sprite()
+	if(!client?.standardizes_own_sprite())
+		QDEL_NULL(standardized_sprite)
+		return
+	if(!standardized_sprite)
+		add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/standardized_sprite, "standardized_own_sprite", image(loc = src), AA_TARGET_SEE_APPEARANCE | AA_MATCH_TARGET_OVERLAYS)
+
+/mob/living/carbon/human/update_sneak_invis(reset = FALSE)
+	if(!standardized_sprite)
+		return ..()
+	var/was_faded = sneak_faded
+	var/previous_invisibility = invisibility
+	. = ..()
+	if(reset || sneak_faded != was_faded || invisibility != previous_invisibility)
+		standardized_sprite?.queue_refresh()
+
+/mob/living/carbon/human/set_invisibility_expiry(expiry)
+	if(!standardized_sprite)
+		return ..()
+	var/was_invisible = mob_timers[MT_INVISIBILITY] > world.time
+	. = ..()
+	if(was_invisible != (expiry > world.time))
+		standardized_sprite?.queue_refresh()
+
+/mob/living/carbon/human/on_pixel_pose_changed()
+	standardized_sprite?.queue_refresh()
+
+/// Scale the current frame to one tile at its unrotated size while keeping its actual rotation.
+/proc/standardized_sprite_scale(matrix/pose, frame_width, frame_height, tile_size)
+	var/scale_x = sqrt(pose.a * pose.a + pose.d * pose.d)
+	var/scale_y = sqrt(pose.b * pose.b + pose.e * pose.e)
+	var/span = max(frame_width * scale_x, frame_height * scale_y)
+	return span > tile_size ? tile_size / span : 1
+
+/// Oversized icons draw from the tile corner and scale around their own centre.
+/proc/standardized_sprite_offset(pixel_offset, frame_size, tile_size, scale, anchor_at_edge = FALSE)
+	var/centre = (frame_size - tile_size) / 2
+	if(anchor_at_edge)
+		centre += tile_size / 2
+	return round(pixel_offset * scale - centre * (1 - scale), 1)
+
+/datum/atom_hud/alternate_appearance/basic/standardized_sprite
+	var/refresh_pending = TRUE
+	var/cone_suppressed = FALSE
+
+/datum/atom_hud/alternate_appearance/basic/standardized_sprite/New(key, image/I, options)
+	..()
+	var/mob/living/carbon/human/body = target
+	body.standardized_sprite = src
+	RegisterSignal(target, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_SPECIES_GAIN, COMSIG_SPECIES_LOSS), PROC_REF(queue_refresh))
+	RegisterSignal(target, COMSIG_MOB_LOGOUT, PROC_REF(on_target_logout))
+	refresh()
+
+/datum/atom_hud/alternate_appearance/basic/standardized_sprite/Destroy()
+	var/mob/living/carbon/human/body = target
+	if(body)
+		UnregisterSignal(body, list(COMSIG_ATOM_DIR_CHANGE, COMSIG_SPECIES_GAIN, COMSIG_SPECIES_LOSS, COMSIG_MOB_LOGOUT))
+		if(body.standardized_sprite == src)
+			body.standardized_sprite = null
+			if(body.client?.mob == body && (theImage.override || cone_suppressed))
+				body.update_vision_cone()
+	return ..()
+
+/datum/atom_hud/alternate_appearance/basic/standardized_sprite/proc/on_target_logout()
+	SIGNAL_HANDLER
+	qdel(src)
+
+/datum/atom_hud/alternate_appearance/basic/standardized_sprite/copy_overlays(atom/other, cut_old)
+	queue_refresh()
+
+/datum/atom_hud/alternate_appearance/basic/standardized_sprite/proc/queue_refresh()
+	SIGNAL_HANDLER
+	if(refresh_pending)
+		return
+	refresh_pending = TRUE
+	addtimer(CALLBACK(src, PROC_REF(refresh)), 0)
+
+/datum/atom_hud/alternate_appearance/basic/standardized_sprite/proc/refresh()
+	refresh_pending = FALSE
+	var/mob/living/carbon/human/body = target
+	if(QDELETED(body) || !body.client?.standardizes_own_sprite())
+		return
+
+	var/was_suppressed = cone_suppressed
+	cone_suppressed = body.invisibility || body.mob_timers[MT_INVISIBILITY] > world.time
+	if(body.icon && !cone_suppressed)
+		var/list/frame = get_icon_dimensions(body.icon)
+		var/width = frame["width"]
+		var/height = frame["height"]
+		var/obj/item/bodypart/taur/taur = body.bodyparts_by_zone[BODY_ZONE_TAUR]
+		if(istype(taur) && taur.icon)
+			var/list/taur_frame = get_icon_dimensions(taur.icon)
+			// Measure the lower body's offset canvas, but keep the base sprite as the placement anchor.
+			width = max(width, taur.offset_x + taur_frame["width"]) - min(0, taur.offset_x)
+			height = max(height, taur_frame["height"])
+		var/matrix/pose = matrix(body.transform)
+		var/shrink = standardized_sprite_scale(pose, width, height, world.icon_size)
+		if(shrink < 0.999)
+			theImage.appearance = body.appearance
+			theImage.loc = body
+			theImage.dir = body.dir
+			theImage.override = TRUE
+			theImage.mouse_opacity = body.mouse_opacity ? MOUSE_OPACITY_ICON : MOUSE_OPACITY_TRANSPARENT
+			pose.Scale(shrink, shrink)
+			theImage.transform = pose
+			theImage.pixel_x = standardized_sprite_offset(body.pixel_x, frame["width"], world.icon_size, shrink)
+			theImage.pixel_y = standardized_sprite_offset(body.pixel_y, frame["height"], world.icon_size, shrink, !body.lying)
+			body.update_vision_cone()
+			return
+
+	// Let the real appearance handle unscaled bodies and visibility transitions.
+	var/had_override = theImage.override
+	if(had_override)
+		theImage.override = FALSE
+		theImage.icon = null
+		theImage.overlays = null
+		theImage.underlays = null
+	if(had_override || was_suppressed != cone_suppressed)
+		body.update_vision_cone()
+
+/// Keep BD's upper-plane copy on the same footprint as the owner's normal view.
+/datum/atom_hud/alternate_appearance/basic/standardized_sprite/proc/apply_to_cone(image/cone_image)
+	var/mob/living/carbon/human/body = target
+	if(body.invisibility || body.mob_timers[MT_INVISIBILITY] > world.time)
+		cone_image.alpha = 0
+		cone_image.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+		return
+	if(!theImage.override)
+		return
+	cone_image.transform = theImage.transform
+	cone_image.pixel_x = theImage.pixel_x
+	cone_image.pixel_y = theImage.pixel_y
+	cone_image.mouse_opacity = theImage.mouse_opacity
