@@ -60,6 +60,8 @@
 	var/list/allowed_race = CLOTHED_RACES_TYPES
 	var/immune_to_genderswap = FALSE
 	var/armor_class = ARMOR_CLASS_NONE
+	/// Optional armor class used to calculate swimming stamina only.
+	var/swimming_armor_class
 
 	var/naledicolor = FALSE
 
