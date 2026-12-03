@@ -215,6 +215,18 @@
 		ORGAN_SLOT_GUTS = /obj/item/organ/guts,
 	)
 
+/datum/species/familiar/proc/cancel_default_bark(datum/source, list/hearers, distance, volume, pitch)
+	SIGNAL_HANDLER
+	return TRUE
+
+/datum/species/familiar/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
+	. = ..()
+	RegisterSignal(C, COMSIG_MOVABLE_BARK, PROC_REF(cancel_default_bark))
+
+/datum/species/familiar/on_species_loss(mob/living/carbon/C)
+	. = ..()
+	UnregisterSignal(C, COMSIG_MOVABLE_BARK)
+
 /datum/species/familiar/regenerate_icons(mob/living/carbon/human/H)
 	var/mob/living/carbon/human/species/familiar/familiar_mob = H
 	if(!istype(familiar_mob))
