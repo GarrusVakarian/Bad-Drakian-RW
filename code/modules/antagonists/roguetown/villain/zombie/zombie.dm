@@ -320,6 +320,7 @@
 	has_turned = TRUE
 	zombie.dropItemToGround(zombie.get_item_by_slot(SLOT_MOUTH), TRUE)
 	record_round_statistic(STATS_DEADITES_WOKEN_UP)
+	SEND_SIGNAL(zombie, COMSIG_HUMAN_BECAME_DEADITE)
 	INVOKE_ASYNC(src, PROC_REF(reanimation_sequence), zombie)
 
 /datum/antagonist/zombie/proc/reanimation_sequence(mob/living/carbon/human/zombie)

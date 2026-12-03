@@ -71,16 +71,12 @@
 		return 0
 	if(!host.accepts_oviposition())
 		return 0
-	var/datum/component/implanted_eggs/carried = host.GetComponent(/datum/component/implanted_eggs)
-	if(!carried)
-		carried = host.AddComponent(/datum/component/implanted_eggs)
-	var/room = OVI_HOST_MAX_EGGS - length(carried.eggs)
-	if(room <= 0)
+	if(host.implanted_egg_count() >= OVI_HOST_MAX_EGGS)
 		to_chat(owner, span_warning("[host] is already too full of eggs to take any more."))
 		return 0
-	var/count = min(eggs_stored, room, limit)
-	for(var/i in 1 to count)
-		carried.add_egg(get_oviposition_egg_appearance(egg_settings, owner))
+	var/count = host.receive_implanted_eggs(min(eggs_stored, limit), get_oviposition_egg_appearance(egg_settings, owner))
+	if(!count)
+		return 0
 	eggs_stored -= count
 	var/egg_text = count == 1 ? "an egg" : "[count] eggs"
 	owner.visible_message(span_love("[owner] pumps [egg_text] deep into [host]!"), span_love("I pump [egg_text] deep into [host]!"))

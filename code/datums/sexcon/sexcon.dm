@@ -481,7 +481,7 @@
 	log_combat(user, effective_target, "Came onto the target")
 	if(effective_target)
 		playsound_erp(effective_target, 'sound/misc/mat/endout.ogg', 50, TRUE, extrarange = 0)
-	add_cum_floor(get_turf(effective_target || user), do_big_puddle = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE)
+	add_cum_floor(get_turf(effective_target || user), do_big_puddle = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, load_color = get_testicle_load_color())
 	if(splashed_user)
 		if(cum_on_face)
 			var/datum/status_effect/facial/facial = splashed_user.has_status_effect(/datum/status_effect/facial)
@@ -560,7 +560,7 @@
 		modular_record_collar_receive_event(splashed_user, user)
 		if(!oral)
 			if(consume_charge && ((orifice & SEX_PART_TAIL_MAW) || !is_receiver_actively_knotted_to_user))
-				apply_creampie_drip(splashed_user, orifice, use_long = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, added_duration = get_leakage_duration())
+				apply_creampie_drip(splashed_user, orifice, use_long = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, added_duration = get_leakage_duration(), load_color = (source_part & SEX_PART_TAIL_MAW) ? null : get_testicle_load_color())
 	if(consume_charge)
 		modular_try_oviposit(splashed_user, oral, orifice)
 	if(effective_target?.has_flaw(/datum/charflaw/addiction/lovefiend))
@@ -574,7 +574,7 @@
 		after_intimate_climax(oral, splashed_user)
 
 /// Applies or accumulates a creampie drip status effect, correctly ORing new orifice flags onto an existing drip rather than silently dropping the second application.
-/proc/apply_creampie_drip(mob/living/carbon/human/target, orifice, use_long = FALSE, added_duration = 60 SECONDS)
+/proc/apply_creampie_drip(mob/living/carbon/human/target, orifice, use_long = FALSE, added_duration = 60 SECONDS, load_color, silent = FALSE)
 	if(!ishuman(target) || QDELETED(target) || !isnum(added_duration) || added_duration <= 0)
 		return FALSE
 	var/datum/status_effect/creampie_leak/existing = target.has_status_effect(/datum/status_effect/creampie_leak/long)
@@ -583,12 +583,14 @@
 	if(istype(existing))
 		existing.sync_leak_clock()
 		existing.orifice |= orifice
-		to_chat(target, span_love("I feel another warmth beginning to leak out of me."))
+		existing.load_color = load_color
+		if(!silent)
+			to_chat(target, span_love("I feel another warmth beginning to leak out of me."))
 		existing.duration = world.time + min(max(existing.duration - world.time, 0) + added_duration, 60 MINUTES)
 		target.check_stuffed_input(TRUE)
 		return existing
 	var/leak_type = use_long ? /datum/status_effect/creampie_leak/long : /datum/status_effect/creampie_leak
-	var/datum/status_effect/creampie_leak/created = target.apply_status_effect(leak_type, orifice, min(added_duration, 60 MINUTES))
+	var/datum/status_effect/creampie_leak/created = target.apply_status_effect(leak_type, orifice, min(added_duration, 60 MINUTES), load_color, silent)
 	if(istype(created))
 		target.check_stuffed_input(TRUE)
 	return created
@@ -601,14 +603,16 @@
 		return FALSE
 	if(!isnum(amount) || amount <= 0)
 		return FALSE
+	var/load_color
 	if(reagent_type == /datum/reagent/erpjuice/cum)
+		load_color = get_testicle_load_color()
 		// Burst callers divide one climax's allowance before the first delivery.
 		if(isnull(extra_volume))
 			extra_volume = get_oral_intake_extra_volume(repeat_intake)
 		if(!isnum(extra_volume) || extra_volume < 0)
 			return FALSE
 		amount += extra_volume
-	if(!consumer.reagents.add_reagent(reagent_type, amount))
+	if(!consumer.reagents.add_reagent(reagent_type, amount, load_color ? list("load_color" = load_color) : null))
 		return FALSE
 	if(consumer.get_taste_sensitivity() <= 100)
 		var/datum/reagent/fluid = reagent_type
@@ -618,6 +622,14 @@
 /// Match the container bonus at one unit per twelve seconds; missing donor organs retain the old minimum.
 /datum/sex_controller/proc/get_leakage_duration()
 	return max(60 SECONDS, floor(get_oral_intake_extra_volume()) * (12 SECONDS))
+
+/datum/sex_controller/proc/get_testicle_load_color()
+	if(!ishuman(user) || QDELETED(user))
+		return null
+	var/obj/item/organ/testicles/testes = user.getorganslot(ORGAN_SLOT_TESTICLES)
+	if(istype(testes))
+		return GLOB.testicle_load_colors[testes.load_color]
+	return null
 
 /// Calculation-only size override; visible anatomy remains untouched.
 /datum/sex_controller/proc/get_production_testicle_size()
@@ -675,7 +687,7 @@
 
 	if(user.reagents)
 		var/drip_type = drip.contents_to_drip || /datum/reagent/erpjuice/cum
-		user.reagents.add_reagent(drip_type, 1)
+		user.reagents.add_reagent(drip_type, 1, drip.load_color ? list("load_color" = drip.load_color) : null)
 	apply_cum_consumed_buff(user)
 
 	user.visible_message(span_love("[user] laps up the fluids leaking from [source]!"), span_love("I lap up the fluids leaking from [source]!"))
@@ -714,13 +726,17 @@
 	tick_interval = 12 SECONDS
 	duration = 60 SECONDS
 	var/contents_to_drip = /datum/reagent/erpjuice/cum
+	var/load_color
+	var/silent_on_apply = FALSE
 	var/orifice = SEX_PART_NULL
 	var/last_leak_clock
 	var/next_clothing_check = 0
 	var/clothing_allows_dripping = FALSE
 
-/datum/status_effect/creampie_leak/on_creation(mob/living/new_owner, orifice_in = SEX_PART_NULL, added_duration = null)
+/datum/status_effect/creampie_leak/on_creation(mob/living/new_owner, orifice_in = SEX_PART_NULL, added_duration = null, new_load_color, silent = FALSE)
 	orifice = orifice_in
+	load_color = new_load_color
+	silent_on_apply = silent
 	if(isnum(added_duration))
 		duration = clamp(added_duration, 1, 60 MINUTES)
 	last_leak_clock = world.time
@@ -785,7 +801,8 @@
 
 /datum/status_effect/creampie_leak/on_apply()
 	RegisterSignal(owner, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(clean_up))
-	to_chat(owner, span_love("I feel a warmth beginning to leak out of me."))
+	if(!silent_on_apply)
+		to_chat(owner, span_love("I feel a warmth beginning to leak out of me."))
 	return ..()
 
 /datum/status_effect/creampie_leak/on_remove()
@@ -804,7 +821,7 @@
 	if(!cur_loc || !isturf(cur_loc))
 		return
 	playsound(owner, pick('sound/misc/bleed (1).ogg', 'sound/misc/bleed (2).ogg', 'sound/misc/bleed (3).ogg'), 20, TRUE, -2, ignore_walls = FALSE)
-	spill_floor_fluid(cur_loc, contents_to_drip, 1)
+	spill_floor_fluid(cur_loc, contents_to_drip, 1, load_color = load_color)
 
 /datum/sex_controller/proc/ejaculate(climax_part = SEX_PART_NULL)
 	var/from_tailmaw = get_manticore_tail(user) && ((climax_part & SEX_PART_TAIL_MAW) || (!user.getorganslot(ORGAN_SLOT_TESTICLES) && !user.getorganslot(ORGAN_SLOT_VAGINA)))
@@ -847,7 +864,7 @@
 	if(from_tailmaw || (!user.getorganslot(ORGAN_SLOT_PENIS) && user.getorganslot(ORGAN_SLOT_VAGINA)))
 		spill_floor_fluid(cur_loc, from_tailmaw ? get_tailmaw_fluid() : /datum/reagent/erpjuice/femcum, 1, do_big_puddle)
 	else
-		spill_floor_fluid(cur_loc, /datum/reagent/erpjuice/cum, semen_vol + floor(get_oral_intake_extra_volume()), do_big_puddle)
+		spill_floor_fluid(cur_loc, /datum/reagent/erpjuice/cum, semen_vol + floor(get_oral_intake_extra_volume()), do_big_puddle, get_testicle_load_color())
 
 /datum/sex_controller/proc/ejaculate_container(obj/item/reagent_containers/glass/C)
 	if(try_resist_orgasm())
@@ -857,7 +874,8 @@
 		user.visible_message(span_love("[user] spills into [C]!"))
 		playsound_erp(user, 'sound/misc/mat/endout.ogg', 50, TRUE, extrarange = 0)
 		if(user.getorganslot(ORGAN_SLOT_PENIS))
-			C.reagents.add_reagent(/datum/reagent/erpjuice/cum, get_semen_volume() + floor(get_oral_intake_extra_volume()))
+			var/load_color = get_testicle_load_color()
+			C.reagents.add_reagent(/datum/reagent/erpjuice/cum, get_semen_volume() + floor(get_oral_intake_extra_volume()), load_color ? list("load_color" = load_color) : null)
 		else
 			C.reagents.add_reagent(/datum/reagent/erpjuice/femcum, 2)
 	after_ejaculation()

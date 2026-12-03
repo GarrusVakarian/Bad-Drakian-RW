@@ -79,6 +79,8 @@
 	var/weather_duration_lower = 1 MINUTES
 	/// See above - this is the highest possible duration
 	var/weather_duration_upper = 3 MINUTES
+	/// Base delay before forecast weather starts. Defaults to the maximum weather duration.
+	var/forecast_base_delay
 
 	// Keep this between 1 and 100
 	// Gentle rain shouldn't use the max rain wind speed, nor should a storm be a gentle breeze
@@ -220,14 +222,18 @@
  *
  */
 /datum/particle_weather/proc/wind_down()
-	if(QDELETED(src))
+	if(QDELETED(src) || !running)
 		return
+	running = FALSE
 	severity = 0
-	if(SSParticleWeather.particleEffect)
-		SSParticleWeather.particleEffect.animateSeverity(severityMod())
+	var/particles/weather/effect = SSParticleWeather.particleEffect
+	if(!effect)
+		end()
+		return
 
-		//Wait for the last particle to fade, then qdel yourself
-		addtimer(CALLBACK(src, PROC_REF(end)), SSParticleWeather.particleEffect.lifespan + SSParticleWeather.particleEffect.fade)
+	effect.animateSeverity(0)
+	// Wait for the remaining particles to fade, then clean up the weather and its sounds.
+	addtimer(CALLBACK(src, PROC_REF(end)), effect.lifespan + effect.fade)
 
 
 

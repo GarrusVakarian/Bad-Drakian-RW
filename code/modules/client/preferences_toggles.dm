@@ -113,6 +113,7 @@
 		list("id" = "fullscreen", "label" = "Fullscreen", "enabled" = !!(owner.prefs.toggles & TOGGLE_FULLSCREEN), "desc" = "Use fullscreen mode for the game window."),
 		list("id" = "crt", "label" = "CRT Effect", "enabled" = !!owner.prefs.crt, "desc" = "Apply CRT-style blur/scanline look to the map."),
 		list("id" = "grain", "label" = "Grain Effect", "enabled" = !!owner.prefs.grain, "desc" = "Overlay a subtle film grain effect."),
+		list("id" = "standardize_own_sprite", "label" = "Standardize Own Sprite", "enabled" = !!owner.prefs.standardize_own_sprite, "desc" = "Shrink your oversized sprite on your screen by default. Use Toggle Own Sprite Size in the IC tab to change it for this round."),
 		list("id" = "tgui_multiline", "label" = "TGUI Multiline", "enabled" = !!owner.mob?.tgui_multiline, "desc" = "Use multiline TGUI input where supported."),
 	)
 	var/list/graphics_selects = list(
@@ -191,6 +192,7 @@
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allows injury-causing ERP effects, extreme tailmaw actions, spiked chastity devices, and viewing nearby related messages."),
 		list("id" = "accept_oviposition", "label" = "Accept Egg Implantation", "enabled" = !!owner.prefs.accept_oviposition, "desc" = "Allow partners with an ovipositor to implant eggs in you."),
+		list("id" = "maneater_encounters", "label" = "Enable Maneater Oviposition", "enabled" = !!owner.prefs.maneater_encounters, "desc" = "Maneaters will implant eggs instead of removing limbs. The first egg can fracture the pelvis with Size Sensitive and Extreme ERP. Requires ERP Panel Interactions and Egg Implantation."),
 		list("id" = "edging", "label" = "Enable Edging Content", "enabled" = !!owner.prefs.edging, "desc" = "Allow edging-related ERP content."),
 		list("id" = "free_use_default", "label" = "Toggle Free Use Default", "enabled" = !!owner.prefs.free_use_default, "desc" = "Start with Free Use enabled by default. You can manually disable it at any point in the ERP panel."),
 		list("id" = "facial_branding", "label" = "Enable Facial Branding", "enabled" = !!owner.prefs.facial_brands, "desc" = "Allow others to brand your face."),
@@ -247,6 +249,16 @@
 				owner.crtmode()
 			if("grain")
 				owner.grainfilter()
+			if("standardize_own_sprite")
+				if(ui.user?.client != owner)
+					return FALSE
+				owner.prefs.standardize_own_sprite = !owner.prefs.standardize_own_sprite
+				if(owner.player_details)
+					owner.player_details.standardize_own_sprite_override = null
+				owner.prefs.save_preferences()
+				if(ishuman(owner.mob))
+					var/mob/living/carbon/human/body = owner.mob
+					body.sync_standardized_sprite()
 			if("tgui_multiline")
 				owner.mob?.toggle_tgui_multiline()
 			if("screen_shake")
@@ -337,6 +349,8 @@
 				owner.toggle_extreme_ERP()
 			if("accept_oviposition")
 				owner.toggle_accept_oviposition()
+			if("maneater_encounters")
+				owner.toggle_maneater_encounters()
 			if("edging")
 				owner.toggle_edging()
 			if("free_use_default")
@@ -697,6 +711,7 @@
 	set hidden = 1
 	if(prefs)
 		prefs.sexable = !prefs.sexable
+		recheck_maneater_consent()
 		prefs.save_preferences()
 		if(prefs.sexable)
 			to_chat(src, "Others can play with you.")
@@ -913,11 +928,25 @@
 	set hidden = 1
 	if(prefs)
 		prefs.accept_oviposition = !prefs.accept_oviposition
+		recheck_maneater_consent()
 		prefs.save_preferences()
 		if(prefs.accept_oviposition)
 			to_chat(src, "Partners with an ovipositor can now implant eggs in you.")
 		else
 			to_chat(src, "Partners with an ovipositor can no longer implant eggs in you.")
+
+/client/proc/toggle_maneater_encounters()
+	if(!prefs)
+		return
+	prefs.maneater_encounters = !prefs.maneater_encounters
+	recheck_maneater_consent()
+	prefs.save_preferences()
+	to_chat(src, prefs.maneater_encounters ? "Maneater oviposition enabled." : "Maneater oviposition disabled.")
+
+/client/proc/recheck_maneater_consent()
+	var/mob/living/carbon/human/character = mob
+	if(istype(character))
+		character.recheck_maneater_consent()
 
 /client/verb/toggle_free_use_default()
 	set category = "Options"

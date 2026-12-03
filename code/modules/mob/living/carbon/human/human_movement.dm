@@ -108,6 +108,13 @@
 			if(W && W.is_open)
 				CloseWings()
 
+/mob/living/carbon/human/handle_buckled_mob_movement(newloc, direct, glide_size_override)
+	. = ..()
+	// Moving the rider can turn them in the direction of travel.
+	var/datum/component/riding/human/riding = GetComponent(/datum/component/riding/human)
+	if(riding?.piggyback_rider)
+		riding.piggyback_rider.setDir(riding.get_rider_dir(1))
+
 // ===== MOUNTING PONIES =====
 
 /mob/living/carbon/human/buckle_mob(mob/living/M, force = FALSE, check_loc = TRUE)

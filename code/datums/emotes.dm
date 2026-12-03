@@ -192,6 +192,8 @@
 	if(sound)
 		return sound
 	else
+		if(istype(user, /mob/living/carbon/human/species/familiar))
+			return user.get_sound(key)
 		if(ishuman(user))
 			var/mob/living/carbon/human/H = user
 			var/used_sound

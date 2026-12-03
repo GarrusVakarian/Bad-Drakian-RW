@@ -262,7 +262,7 @@
 	. = ..()
 	. += span_info("Sneak through foliage to avoid maneater ambushes.")
 	. += span_info("If grabbed, press Resist (default X) to start a timed struggle. Stay still while attempts repeat and your escape chance improves.")
-	. += span_info("Strength helps you escape. Another person can pull you free. Escape quickly to avoid severe injuries.")
+	. += span_info("Strength helps you escape. Another player can free you by breaking the maneater. Escape quickly to avoid severe injuries.")
 
 /obj/structure/mineral_door/get_mechanics_examine(mob/user)
 	. = ..()

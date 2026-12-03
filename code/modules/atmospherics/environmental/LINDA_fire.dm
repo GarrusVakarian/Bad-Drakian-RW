@@ -185,7 +185,7 @@
 
 	var/burn_power = 0
 	var/modifier = 1
-	if(SSParticleWeather.runningWeather?.target_trait == PARTICLEWEATHER_RAIN) //this does apply to indoor turfs but w/e
+	if(SSParticleWeather.active_weather_trait() == PARTICLEWEATHER_RAIN) //this does apply to indoor turfs but w/e
 		var/turf/floor= get_turf(src)
 		if(!floor?.outdoor_effect?.weatherproof)
 			modifier = 0.5

@@ -1224,13 +1224,20 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 	// A size click can finish while this asynchronous preview is being prepared.
 	resize_character_previews(prefs?.preview_enlarged)
+	set_character_preview_loading(FALSE)
 
 /client/proc/set_character_preview_layout(enlarged)
 	var/preview_width = enlarged ? 512 : 172
 	var/preview_height = enlarged ? 512 : 192
 	var/list/window_size = getviewsize(winget(src, "preferencess_window", "size"))
 	var/preview_x = round((window_size[1] - preview_width) / 2)
-	winset(src, "preferencess_window.character_preview_map", "size=[preview_width]x[preview_height];pos=[preview_x],230;zoom=2;letterbox=true")
+	var/geometry = "size=[preview_width]x[preview_height];pos=[preview_x],230"
+	winset(src, "preferencess_window.character_preview_map", "[geometry];zoom=2;letterbox=true")
+	winset(src, "preferencess_window.character_preview_loading", geometry)
+
+/client/proc/set_character_preview_loading(loading)
+	winset(src, null, "preferencess_window.character_preview_map.is-visible=[loading ? "false" : "true"];preferencess_window.character_preview_loading.is-visible=[loading ? "true" : "false"]")
+
 
 /client/proc/resize_character_previews(enlarged)
 	var/magnification = enlarged ? 3 : 1
@@ -1297,6 +1304,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		screen -= S
 		qdel(S)
 	char_render_holders = list()
+	set_character_preview_loading(TRUE)
 
 /client/proc/fullscreen()
 	winset(src, "mainwindow", "statusbar=false")
