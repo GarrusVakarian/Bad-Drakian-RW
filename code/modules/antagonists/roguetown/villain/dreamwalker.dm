@@ -70,7 +70,7 @@
 /datum/antagonist/dreamwalker/greet()
 	to_chat(owner.current, "<span style='color:#C8A4E0'>I am trapped in Abyssor’s realm. I can still see the waking world, though it makes no more sense than a dream. I reach for familiar things to make sense of what I see. If I kept the peace, I might swear my marks were criminals fleeing justice. If I made cheese, I might see my marks as my fine wheels running off on their own. My mind frays under the influence of dream entities, but surely my resolve is stronger than theirs.<br><br>One thing feels certain: I can draw something from this dream and give it shape. If I can forge an artifact from it, I can find my way back.</span>")
 	to_chat(owner.current, span_notice("<br>I manifest a piece of ritual chalk. I can draw a Rune of Stirring for armor and a basic dream weapon. My goal is to forge an empowered dream weapon."))
-	to_chat(owner.current, span_notice("Mark Target seeks a dead player of any job first. Stand next to a dead mark and cast Track Marked Target to revive them and gain Sylveric. If no dead players are eligible, Mark Target chooses a living mark. Stand next to the living mark and cast Track Marked Target while they are downed. They must survive the extraction."))
+	to_chat(owner.current, span_notice("Mark Target favors fallen players and risen player deadites of any job. If a marked corpse rises, the mark stays. Cast Track Marked Target beside your mark to gain one Sylveric. Revive a corpse, cure a downed deadite, or extract from a downed living mark who survives."))
 	to_chat(owner.current, span_notice("Gather three Sylveric ingots. Place two at your feet, then use the third on one of them and choose a weapon to forge. All three ingots are consumed and the finished weapon is placed in your hands."))
 	to_chat(owner.current, span_notice("After forging your first empowered weapon, you can cast Wake from the Dream to return to your old life and keep the weapon as a trophy. You can also choose to remain a Dreamwalker. If you yield or fall into life-threatening critical condition, you wake automatically even if you have not forged a weapon."))
 	owner.announce_objectives()
@@ -492,7 +492,7 @@
 /datum/component/dreamwalker_mark/proc/on_attack(mob/parent, mob/living/target, mob/user, obj/item/I)
 	SIGNAL_HANDLER
 
-	if(!marked_target || target != marked_target)
+	if(!marked_target || target != marked_target || HAS_TRAIT(target, TRAIT_DEADITE))
 		return
 
 	if(!(I.item_flags & DREAM_ITEM))
@@ -544,7 +544,7 @@
 	return TRUE
 
 /datum/component/dreamwalker_mark/proc/can_continue_summon(mob/living/target, started_revision)
-	return !QDELETED(target) && target == marked_target && target.stat != DEAD && body_revision == started_revision && !QDELETED(mark_effect) && mark_effect.duration > world.time
+	return !QDELETED(target) && target == marked_target && target.stat != DEAD && !HAS_TRAIT(target, TRAIT_DEADITE) && body_revision == started_revision && !QDELETED(mark_effect) && mark_effect.duration > world.time
 
 // Status effect for marked targets
 /datum/status_effect/dream_mark
