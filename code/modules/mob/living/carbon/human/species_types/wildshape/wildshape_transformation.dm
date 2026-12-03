@@ -155,6 +155,7 @@
 		var/obj/item/organ/testicles/new_testicles = new old_testicles.type()
 		new_testicles.ball_size = old_testicles.ball_size
 		new_testicles.virility = old_testicles.virility
+		new_testicles.load_color = old_testicles.load_color
 		new_testicles.branded_writing = old_testicles.branded_writing
 		new_testicles.Insert(W, TRUE, FALSE)
 
@@ -183,6 +184,7 @@
 
 	W.gain_inherent_skills()
 	carry_beast_form_production(W)
+	transfer_chastity_to(W)
 
 	// Share devotion bar: beast form inherits the human's current devotion amount.
 	if(devotion && W.devotion)
@@ -203,6 +205,8 @@
 	var/obj/item/stored_neck = wear_neck
 	var/obj/item/stored_ring = wear_ring
 	for(var/obj/item/W in src)
+		if(W == chastity_device || W == suspended_chastity_device)
+			continue
 		dropItemToGround(W)
 	icon = null
 	invisibility = INVISIBILITY_MAXIMUM
@@ -255,6 +259,7 @@
 
 	W.forceMove(get_turf(src))
 	mind?.transfer_to(W)
+	transfer_chastity_to(W, reverting = TRUE)
 
 	var/mob/living/carbon/human/species/wildshape/WA = src
 	W.copy_known_languages_from(WA.stored_language)

@@ -101,21 +101,12 @@
 /datum/preferences/proc/gallery_changed()
 	gallery_fingerprints = null
 
-/// load_character() must call this on its first line, so it runs whichever return the load leaves by
+/// Invalidates pending edits even if a slot load fails and the caller creates a character in that slot.
 /datum/preferences/proc/begin_gallery_load()
-	reset_gallery_links()
-	gallery_changed()
+	character_gallery_generation++
 	// Deferred until the load returns, as the load is still writing the values the window shows
 	if(character_gallery)
 		addtimer(CALLBACK(src, PROC_REF(refresh_character_gallery)), 0, TIMER_UNIQUE)
-	saved_character_gallery = null
-	saved_gnoll_gallery = null
-	if(istype(gnoll_prefs))
-		gnoll_prefs.gallery_alternates = list()
-		gnoll_prefs.card_backgrounds = list()
-		gnoll_prefs.art_view_settings = list()
-		gnoll_prefs.artwork_defaults = null
-		gnoll_prefs.blocked_links = list()
 
 /**
  * Moves the load generation on and clears what the character form keeps beside its links

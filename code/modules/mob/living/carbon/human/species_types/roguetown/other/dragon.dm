@@ -47,6 +47,7 @@
 		TRAIT_UNLYCKERABLE, //Just stop
 		TRAIT_DEATHBYSNUSNU,
 		TRAIT_MASSIVE_PINTLE,
+		TRAIT_RESILIENT_LOVER,
 		TRAIT_NOFIRE,
 		TRAIT_LAVA_IMMUNE
 	)
@@ -100,7 +101,7 @@
 	C.ambushable = FALSE
 	var/mob/living/carbon/human/H = C
 	H.reset_dragon_sprite_scale()
-	C.icon_state = "dragon"
+	C.icon_state = get_custom_posture_icon(C.lying)
 	C.base_pixel_x = -32
 	C.base_pixel_y = -16
 	H.set_mob_offsets("protected_dragon_offset", _x = -32, _y = -16)

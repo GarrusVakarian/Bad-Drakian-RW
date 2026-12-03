@@ -175,7 +175,7 @@
 	data["previewing"] = previewing
 	return data
 
-/datum/tgui_list_input/ui_act(action, list/params)
+/datum/tgui_list_input/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
 	if (.)
 		return
@@ -183,11 +183,7 @@
 		if("submit")
 			if (!(params["entry"] in items))
 				return
-			stop_preview()
-			set_choice(items_map[params["entry"]])
-			closed = TRUE
-			SStgui.close_uis(src)
-			return TRUE
+			return submit_choice(items_map[params["entry"]], ui)
 		if("cancel")
 			stop_preview()
 			closed = TRUE
@@ -211,9 +207,203 @@
 /datum/tgui_list_input/proc/set_choice(choice)
 	src.choice = choice
 
+/datum/tgui_list_input/proc/submit_choice(entry, datum/tgui/ui)
+	stop_preview()
+	set_choice(entry)
+	closed = TRUE
+	SStgui.close_uis(src)
+	return TRUE
+
 /datum/tgui_list_input/proc/stop_preview()
 	if(!previewing)
 		return
 	preview_owner?.stop_combat_music_preview()
 	previewing = FALSE
 	current_preview_entry = null
+
+/client/var/datum/tgui_list_input/stash/active_stash_picker
+
+/datum/tgui_list_input/stash
+	var/datum/mind/stash_mind
+	var/client/stash_viewer
+	var/atom/host_object
+	var/list/offered_items
+	var/busy = FALSE
+
+/datum/tgui_list_input/stash/Destroy()
+	if(stash_viewer?.active_stash_picker == src)
+		stash_viewer.active_stash_picker = null
+	return ..()
+
+/datum/tgui_list_input/stash/ui_close(mob/user)
+	. = ..()
+	// Allow TGUI to finish removing the window before deleting its source.
+	if(!QDELETED(src))
+		QDEL_IN(src, world.tick_lag)
+
+/datum/tgui_list_input/stash/ui_static_data(mob/user)
+	. = ..()
+	.["stash_picker"] = TRUE
+	.["can_equip_stash"] = ishuman(user)
+
+/datum/tgui_list_input/stash/ui_data(mob/user)
+	. = ..()
+	var/list/remaining = list()
+	if(!QDELETED(stash_mind))
+		for(var/label in items)
+			var/entry = items_map[label]
+			if(stash_mind.special_items[entry] == offered_items[entry])
+				remaining += label
+	.["stash_items"] = remaining
+	.["stash_busy"] = busy
+
+/datum/tgui_list_input/stash/proc/can_claim(mob/living/user)
+	return !closed && !QDELETED(src) && !QDELETED(stash_mind) && stash_mind.can_retrieve_special_items(user, host_object, stash_viewer)
+
+/datum/tgui_list_input/stash/submit_choice(entry, datum/tgui/ui)
+	if(!busy && can_claim(ui.user))
+		busy = TRUE
+		stash_mind.retrieve_special_item(ui.user, entry, offered_items[entry])
+		busy = FALSE
+	return TRUE
+
+/datum/tgui_list_input/stash/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	if(closed)
+		return TRUE
+	. = ..()
+	if(. || busy)
+		return
+	var/mob/living/user = ui.user
+	if(!can_claim(user))
+		return
+	switch(action)
+		if("take_all")
+			busy = TRUE
+			for(var/entry in offered_items)
+				if(!can_claim(user))
+					break
+				stash_mind.retrieve_special_item(user, entry, offered_items[entry])
+			busy = FALSE
+			return TRUE
+		if("equip_or_store_all")
+			if(!ishuman(user))
+				return
+			busy = TRUE
+			INVOKE_ASYNC(src, PROC_REF(equip_or_store_all), user)
+			return TRUE
+
+/datum/tgui_list_input/stash/proc/can_place_item(mob/living/carbon/human/user, obj/item/item, atom/origin, obj/item/storage_host, storage_slot)
+	if(!can_claim(user) || QDELETED(item) || item.loc != origin || !user.Adjacent(item))
+		return FALSE
+	if(!storage_host)
+		return TRUE
+	if(QDELETED(storage_host) || !user.canUseStorage())
+		return FALSE
+	var/obj/item/equipped_host = storage_slot ? user.get_item_by_slot(storage_slot) : user.skin_armor
+	return equipped_host == storage_host
+
+/datum/tgui_list_input/stash/proc/equip_or_store_all(mob/living/carbon/human/user)
+	distribute_stash_gear(user)
+	if(!QDELETED(src))
+		busy = FALSE
+		SStgui.update_uis(src)
+
+/datum/tgui_list_input/stash/proc/distribute_stash_gear(mob/living/carbon/human/user)
+	var/list/ground_items = list()
+	for(var/entry in offered_items)
+		if(!can_claim(user))
+			return
+		var/obj/item/item = stash_mind.retrieve_special_item(user, entry, offered_items[entry], put_in_hands = FALSE)
+		if(QDELETED(item))
+			continue
+		var/atom/origin = item.loc
+		var/datum/callback/still_available = CALLBACK(src, PROC_REF(can_place_item), user, item, origin)
+		if(!still_available.Invoke())
+			continue
+		var/list/slots = list()
+		for(var/priority_slot in user.equipment_slot_priority(item))
+			if(priority_slot == SLOT_MOUTH)
+				continue
+			// Expand the shared back slot into the real slots, even for custom priority lists.
+			if(priority_slot == SLOT_BACK)
+				slots |= list(SLOT_BACK_L, SLOT_BACK_R)
+			else
+				slots |= priority_slot
+		for(var/slot in slots)
+			if(user.get_item_by_slot(slot) || !user.dna?.species?.can_equip(item, slot, TRUE, user, TRUE) || !item.mob_can_equip(user, null, slot, TRUE, TRUE))
+				continue
+			if(!user.dna.species.can_equip(item, slot, TRUE, user, FALSE, still_available))
+				return
+			if(!still_available.Invoke())
+				return
+			if(!user.get_item_by_slot(slot) && user.equip_to_slot_if_possible(item, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+				break
+		if(!QDELETED(item) && item.loc == origin)
+			ground_items[item] = origin
+
+	var/static/list/cosmetic_slots = list(SLOT_HEAD, SLOT_ARMOR)
+	var/static/list/storage_slots = list(SLOT_BACK, SLOT_BACK_L, SLOT_BACK_R, SLOT_BELT, SLOT_BELT_L, SLOT_BELT_R, SLOT_CLOAK)
+	for(var/obj/item/item as anything in ground_items)
+		if(!can_claim(user))
+			return
+		var/atom/origin = ground_items[item]
+		if(!can_place_item(user, item, origin))
+			continue
+		var/cosmetic_result = try_stash_storage(user, item, origin, cosmetic_slots, cosmetic = TRUE)
+		if(!isnull(cosmetic_result) && !cosmetic_result)
+			return
+		if(cosmetic_result)
+			continue
+		var/obj/item/scales = user.skin_armor
+		var/datum/component/storage/talons = scales?.GetComponent(/datum/component/storage/concrete/roguetown/talon_decoration)
+		var/talon_result = try_stash_container(user, item, origin, scales, null, talons)
+		if(!isnull(talon_result) && !talon_result)
+			return
+		if(talon_result)
+			continue
+		if(can_place_item(user, item, origin))
+			var/storage_result = try_stash_storage(user, item, origin, storage_slots)
+			if(!isnull(storage_result) && !storage_result)
+				return
+
+/datum/tgui_list_input/stash/proc/try_stash_storage(mob/living/carbon/human/user, obj/item/item, atom/origin, list/slots, cosmetic = FALSE)
+	if(!user.canUseStorage())
+		return null
+	for(var/slot in slots)
+		var/obj/item/host = user.get_item_by_slot(slot)
+		if(QDELETED(host))
+			continue
+		var/datum/component/storage/storage
+		if(cosmetic)
+			storage = host.GetComponent(/datum/component/storage/concrete/roguetown/hat)
+			if(!storage)
+				storage = host.GetComponent(/datum/component/storage/concrete/roguetown/armor)
+		else
+			storage = host.GetComponent(/datum/component/storage)
+		var/result = try_stash_container(user, item, origin, host, slot, storage)
+		if(!isnull(result))
+			return result
+	return null
+
+/datum/tgui_list_input/stash/proc/try_stash_container(mob/living/carbon/human/user, obj/item/item, atom/origin, obj/item/host, slot, datum/component/storage/storage)
+	if(QDELETED(storage))
+		return null
+	var/datum/callback/still_available = CALLBACK(src, PROC_REF(can_place_item), user, item, origin, host, slot)
+	if(!still_available.Invoke())
+		return FALSE
+	if(!storage.can_be_inserted(item, TRUE, user, TRUE))
+		return null
+	// Tetris storage's insertion signal is immediate. Match its interactive storage delay before inserting.
+	if(item.inv_storage_delay && !move_after(user, item.inv_storage_delay, target = item, extra_checks = still_available))
+		return FALSE
+	if(QDELETED(storage) || !still_available.Invoke())
+		return FALSE
+	if(SEND_SIGNAL(host, COMSIG_TRY_STORAGE_INSERT, item, user, TRUE, FALSE, TRUE))
+		return TRUE
+	if(QDELETED(item))
+		return FALSE
+	// A failed insertion can hand the item back to the user. Leave overflow on the floor.
+	if(user.get_held_index_of_item(item))
+		user.dropItemToGround(item)
+	// The item is still available, but this container may have filled up during the delay. Try the next one.
+	return null

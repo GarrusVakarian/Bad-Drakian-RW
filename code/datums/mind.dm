@@ -1159,26 +1159,50 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 /proc/handle_special_items_retrieval(mob/user, atom/host_object)
 	// Attempts to retrieve an item from a player's stash, and applies any base colors, custom names, and descriptions.
-	if(user.mind && user.client && isliving(user))
-		var/area/rogue/user_area = get_area(user)
-		if(user_area?.no_special_item_retrieval) // area does not allow fetching special items, return
+	if(!isliving(user) || !user.client)
+		return
+	var/area/rogue/user_area = get_area(user)
+	if(user_area?.no_special_item_retrieval)
+		return
+
+	var/datum/mind/stash_mind = user.mind
+	var/client/stash_viewer = user.client
+	var/datum/tgui_list_input/stash/existing_picker = stash_viewer.active_stash_picker
+	if(!QDELETED(existing_picker))
+		if(existing_picker.can_claim(user))
+			var/datum/tgui/existing_ui = SStgui.try_update_ui(user, existing_picker)
+			if(existing_ui?.window)
+				winset(stash_viewer, existing_ui.window.id, list("focus" = TRUE))
 			return
-		if(user.mind.special_items && user.mind.special_items.len)
-			var/datum/mind/stash_mind = user.mind
-			var/client/stash_viewer = user.client
-			var/list/offered_items = stash_mind.special_items.Copy()
-			var/item = input(user, "What will I take?", "STASH") as null|anything in offered_items
-			if(item && !QDELETED(user) && !QDELETED(host_object) && !QDELETED(stash_mind) && user.mind == stash_mind && stash_viewer && user.client == stash_viewer)
-				if(user.incapacitated(ignore_restraints = TRUE))
-					return
-				user_area = get_area(user)
-				if(user_area?.no_special_item_retrieval)
-					return
-				if(user.Adjacent(host_object))
-					stash_mind.retrieve_special_item(user, item, offered_items[item])
+		qdel(existing_picker)
+	if(!length(stash_mind?.special_items))
+		return
+	var/list/offered_items = stash_mind.special_items.Copy()
+	var/datum/tgui_list_input/stash/picker = new(user, "What will I take?", "Stash", offered_items, ui_state = GLOB.tgui_always_state, window_width = 440)
+	if(picker.invalid)
+		qdel(picker)
+		return
+	picker.stash_mind = stash_mind
+	picker.stash_viewer = stash_viewer
+	picker.host_object = host_object
+	picker.offered_items = offered_items
+	stash_viewer.active_stash_picker = picker
+	var/datum/tgui/ui = new(user, picker, "ListInputModal")
+	ui.set_autoupdate(FALSE)
+	if(!ui.open())
+		qdel(ui)
+		qdel(picker)
+
+/datum/mind/proc/can_retrieve_special_items(mob/living/user, atom/host_object, client/stash_viewer)
+	if(QDELETED(user) || QDELETED(host_object) || user.mind != src || !stash_viewer || user.client != stash_viewer)
+		return FALSE
+	if(user.incapacitated(ignore_restraints = TRUE) || !user.Adjacent(host_object))
+		return FALSE
+	var/area/rogue/user_area = get_area(user)
+	return !user_area?.no_special_item_retrieval
 
 /// Claim the selected entry if it is still the same one that was shown in the stash prompt.
-/datum/mind/proc/retrieve_special_item(mob/living/user, item, expected_entry)
+/datum/mind/proc/retrieve_special_item(mob/living/user, item, expected_entry, put_in_hands = TRUE)
 	var/entry = special_items[item]
 	if(!entry || entry != expected_entry)
 		return
@@ -1283,7 +1307,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		I.desc = custom_desc // Same safe markup as the customization preview.
 		I.loadout_desc_html = I.desc
 
-	user.put_in_hands(I)
+	if(put_in_hands)
+		user.put_in_hands(I)
 	return I
 
 /datum/mind/proc/load_curses()

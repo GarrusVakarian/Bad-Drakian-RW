@@ -14,7 +14,7 @@
 	return (armorval/max(organnum, 1))
 
 
-/mob/living/carbon/human/proc/checkarmor(def_zone, d_type, damage, armor_penetration, blade_dulling, peeldivisor, intdamfactor = 1, obj/item/used_weapon)
+/mob/living/carbon/human/proc/checkarmor(def_zone, d_type, damage, armor_penetration, blade_dulling, peeldivisor, intdamfactor = 1, obj/item/used_weapon, obj/item/clothing/armor_to_break_and_drop)
 	if(!d_type)
 		return 0
 	if(isbodypart(def_zone))
@@ -22,7 +22,7 @@
 		def_zone = CBP.body_zone
 	var/obj/item/clothing/used
 	var/protection = 0
-	used = get_best_worn_armor(def_zone, d_type)
+	used = armor_to_break_and_drop ? armor_to_break_and_drop : get_best_worn_armor(def_zone, d_type)
 	if(used)
 		protection = used.armor.getRating(d_type)
 		if(!blade_dulling)
@@ -78,10 +78,27 @@
 				remove_status_effect(/datum/status_effect/debuff/vulnerable)
 				emote("groan", forced = TRUE)
 
-		used.take_damage(intdamage, damage_flag = d_type, sound_effect = FALSE, armor_penetration = 100)
+		if(armor_to_break_and_drop)
+			damage_armor_for_removal(used, intdamage, d_type)
+		else
+			used.take_damage(intdamage, damage_flag = d_type, sound_effect = FALSE, armor_penetration = 100)
 	if(physiology)
 		protection += physiology.armor.getRating(d_type)
 	return protection
+
+/// Apply the normal wear to a selected layer and leave it repairable at the wearer's feet on the final hit.
+/mob/living/carbon/human/proc/damage_armor_for_removal(obj/item/clothing/armor, damage, damage_flag)
+	var/break_threshold = armor.integrity_failure * armor.max_integrity
+	var/applied_damage = armor.run_obj_armor(damage, BRUTE, damage_flag, armor_penetration = 100)
+	if(applied_damage < DAMAGE_PRECISION)
+		return
+	if(armor.obj_integrity - applied_damage > break_threshold)
+		armor.take_damage(damage, damage_flag = damage_flag, sound_effect = FALSE, armor_penetration = 100)
+		return
+	// Dropping first also prevents Loose Straps from flinging the repairable item.
+	if(dropItemToGround(armor) && !QDELETED(armor) && armor.loc == get_turf(src))
+		armor.obj_integrity = min(armor.obj_integrity, break_threshold)
+		armor.obj_break(damage_flag)
 
 /mob/living/carbon/human/proc/checkcritarmor(def_zone, d_type)
 	if(!d_type)

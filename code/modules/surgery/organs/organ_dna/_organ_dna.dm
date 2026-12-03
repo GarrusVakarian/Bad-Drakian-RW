@@ -56,12 +56,14 @@
 /datum/organ_dna/testicles
 	var/ball_size = DEFAULT_TESTICLES_SIZE
 	var/virility = TRUE
+	var/load_color = "Default"
 
 /datum/organ_dna/testicles/imprint_organ(obj/item/organ/organ)
 	..()
 	var/obj/item/organ/testicles/testicles_organ = organ
 	testicles_organ.ball_size = ball_size
 	testicles_organ.virility = virility
+	testicles_organ.load_color = load_color
 
 /datum/organ_dna/breasts
 	var/breast_size = DEFAULT_BREASTS_SIZE

@@ -25,8 +25,7 @@
 		STATKEY_WIL = 2,
 		STATKEY_CON = 2,
 		STATKEY_SPD = 1,
-		STATKEY_PER = 2,
-		STATKEY_INT = 1
+		STATKEY_PER = 2
 	)
 	subclass_skills = list(
 		/datum/skill/misc/lockpicking = SKILL_LEVEL_MASTER,
@@ -60,7 +59,6 @@
 	shoes = (H.pronouns in list(HE_HIM, THEY_THEM)) ? /obj/item/clothing/shoes/roguetown/boots/otavan/inqboots : /obj/item/clothing/shoes/roguetown/boots/otavan/inqboots/heels
 	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants/otavan
 	backr =  /obj/item/storage/backpack/rogue/satchel/otavan
-	backl = /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/slurbow
 	head = /obj/item/clothing/head/roguetown/inqhat
 	mask = /obj/item/clothing/mask/rogue/spectacles/inq/spawnpair
 	gloves = /obj/item/clothing/gloves/roguetown/otavan/psygloves
@@ -115,10 +113,22 @@
 			H.adjust_skillrank_up_to(/datum/skill/combat/swords, 5, TRUE)
 			H.change_stat(STATKEY_WIL, 1)
 			H.change_stat(STATKEY_SPD, 1)
-	var/quivers = list("Bolts - Steel-Tipped", "Sunderbolts - Silver-Tipped, Halved Damage")
-	var/bolt_choice = input(H,"CHOOSE YOUR MUNITIONS.", "TAKE UP PSYDON'S MISSILES.") as anything in quivers
-	switch(bolt_choice)
-		if("Bolts - Steel-Tipped")
-			H.equip_to_slot_or_del(new /obj/item/quiver/bolts, SLOT_BELT_R, TRUE)
-		if("Sunderbolts - Silver-Tipped, Halved Damage")
-			H.equip_to_slot_or_del(new /obj/item/quiver/holybolts, SLOT_BELT_R, TRUE)
+
+	var/ranged_weapons = list("Slurbow - Small and Nimble", "Sauterelle - Big and Strong")
+	var/ranged_weapon_choice = input(H,"TOOLS OF THE TRADE.", "PSYDON GUIDE YOUR AIM.") as anything in ranged_weapons
+	switch(ranged_weapon_choice)
+		if("Slurbow - Small and Nimble")
+			H.equip_to_slot_or_del(new /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/slurbow, SLOT_BACK_L, TRUE)
+			H.change_stat(STATKEY_INT, 1)
+			var/quivers = list("Bolts - Steel-Tipped", "Sunderbolts - Silver-Tipped, Halved Damage")
+			var/bolt_choice = input(H,"CHOOSE YOUR MUNITIONS.", "TAKE UP PSYDON'S MISSILES.") as anything in quivers
+			switch(bolt_choice)
+				if("Bolts - Steel-Tipped")
+					H.equip_to_slot_or_del(new /obj/item/quiver/bolts, SLOT_BELT_R, TRUE)
+				if("Sunderbolts - Silver-Tipped, Halved Damage")
+					H.equip_to_slot_or_del(new /obj/item/quiver/holybolts, SLOT_BELT_R, TRUE)
+		if("Sauterelle - Big and Strong")
+			H.equip_to_slot_or_del(new /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest, SLOT_BACK_L, TRUE)
+			H.change_stat(STATKEY_STR, 1)
+			H.equip_to_slot_or_del(new /obj/item/quiver/heavybolts, SLOT_BELT_R, TRUE)
+

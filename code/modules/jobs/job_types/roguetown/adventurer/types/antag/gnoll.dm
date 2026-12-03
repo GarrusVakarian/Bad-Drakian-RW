@@ -121,8 +121,10 @@
 
 	voice_color = prefs.gnoll_voice_color
 
-	icon_state = prefs.pelt_type || "firepelt"
-	dna?.species?.custom_base_icon = prefs.pelt_type || "firepelt"
+	var/datum/species/gnoll/gnoll_species = dna?.species
+	if(istype(gnoll_species))
+		gnoll_species.custom_base_icon = prefs.pelt_type || "firepelt"
+		icon_state = gnoll_species.get_custom_posture_icon(lying)
 
 	apply_gnoll_anatomy(prefs)
 	ambushable = FALSE

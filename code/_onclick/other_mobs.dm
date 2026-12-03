@@ -121,6 +121,15 @@
 		to_chat(src, span_warning("[pulledby] is restraining my arm!"))
 		return
 
+	if(!cmode && istype(A, /mob/living) && !get_active_held_item())
+		var/mob/living/other = A
+		if(other == buckled && switch_piggyback_position())
+			return TRUE // The switch sets the rider's facing.
+		if(other.buckled == src)
+			var/datum/component/riding/human/riding = GetComponent(/datum/component/riding/human)
+			if(riding?.swap_piggyback_position(other, src))
+				return TRUE
+
 	A.attack_right(src, params)
 	//Toggling something on a hat changes how the hat is drawn, whichever slot the item's own proc refreshed.
 	if(isclothing(A))

@@ -3,12 +3,44 @@ import { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { useMediaStatus } from '../interfaces/CharacterGallery/useMediaStatus';
+import {
+  DEFAULT_ART_VIEW,
+  viewLocked,
+  zoomLocked,
+} from '../interfaces/common/artViewSettings';
 import type { GalleryEffects } from '../interfaces/ExamineGallery/effects';
-import { createGallerySession } from '../interfaces/ExamineGallery/gallerySession';
+import {
+  createGallerySession,
+  readingEntry,
+} from '../interfaces/ExamineGallery/gallerySession';
 import { dealMainDelay } from '../interfaces/ExamineGallery/pictureChange';
 import { useOpeningDeal } from '../interfaces/ExamineGallery/useOpeningDeal';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+
+it('opens artwork without saved settings in Card with unlocked controls', () => {
+  const session = createGallerySession();
+  const entry = readingEntry(session, 'art_1', 'art.png', undefined, 'glass');
+  expect(entry.state.view).toBe('whole');
+  expect(viewLocked(entry.owner)).toBe(false);
+  expect(zoomLocked(entry.owner)).toBe(false);
+
+  const explicit = { ...DEFAULT_ART_VIEW, lock: 'zoom' } as const;
+  const locked = readingEntry(session, 'art_1', 'art.png', explicit, 'glass');
+  expect(zoomLocked(locked.owner)).toBe(true);
+
+  const tall = readingEntry(
+    session,
+    'art_2',
+    'tall.png',
+    undefined,
+    'glass',
+    [100, 900],
+  );
+  expect(tall.state.view).toBe('scroll');
+  expect(viewLocked(tall.owner)).toBe(true);
+  expect(zoomLocked(tall.owner)).toBe(false);
+});
 
 it('shows loading while a replacement Gallery image has no dimensions', () => {
   const container = document.createElement('div');

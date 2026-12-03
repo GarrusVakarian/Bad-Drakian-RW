@@ -793,9 +793,7 @@
 	if(color_hex2num("#" + sanitize_hexcolor(gnoll_voice_color)) < 230)
 		gnoll_voice_color = "a0a0a0"
 
-	S["gnoll_headshot_link"]	>> headshot_link
-	if(!valid_headshot_link(null, headshot_link, TRUE))
-		headshot_link = null
+	load_gallery_images(S, src, "gnoll_")
 
 	roleplay_ad = null // Older savefiles must not inherit another slot's gnoll ad.
 	S["gnoll_roleplay_ad"] >> roleplay_ad
@@ -806,27 +804,13 @@
 	S["gnoll_flavortext"]			>> flavortext
 	S["gnoll_ooc_notes"]			>> ooc_notes
 	S["gnoll_ooc_extra"]			>> ooc_extra
-	S["gnoll_ooc_extra_img"]		>> ooc_extra_img
-	S["gnoll_ooc_extra_img_link"]	>> ooc_extra_img_link
-	if(!valid_headshot_link(null, ooc_extra_img_link, FALSE, list("jpg", "jpeg", "png", "gif", "mp4")))
-		ooc_extra_img = null
-		ooc_extra_img_link = null
 
 	S["gnoll_song_artist"] 			>> song_artist
 	S["gnoll_song_title"] 			>> song_title
 	S["gnoll_rumour"]				>> rumour
 	S["gnoll_noble_gossip"]			>> noble_gossip
 	S["gnoll_nsfwflavortext"]		>> nsfwflavortext
-	S["gnoll_nsfw_ooc_extra_img"]		>> nsfw_ooc_extra_img
-	S["gnoll_nsfw_ooc_extra_img_link"]	>> nsfw_ooc_extra_img_link
-	if(!valid_headshot_link(null, nsfw_ooc_extra_img_link, FALSE, list("jpg", "jpeg", "png", "gif", "mp4")))
-		nsfw_ooc_extra_img = null
-		nsfw_ooc_extra_img_link = null
 	S["gnoll_erpprefs"]			>> erpprefs
-	S["gnoll_img_gallery"]	>> img_gallery
-	img_gallery = SANITIZE_LIST(img_gallery)
-	S["gnoll_nsfw_img_gallery"]	>> nsfw_img_gallery
-	nsfw_img_gallery = SANITIZE_LIST(nsfw_img_gallery)
 
 	return TRUE
 
@@ -849,22 +833,16 @@
 		WRITE_FILE(S["gnoll_voice_color"] , gnoll_voice_color) 
 		WRITE_FILE(S["gnoll_statpack"] , preferences_typepath_or_null(gnoll_statpack))
 
-		WRITE_FILE(S["gnoll_headshot_link"] , headshot_link)
+		save_gallery_images(S, src, "gnoll_")
 		WRITE_FILE(S["gnoll_roleplay_ad"], roleplay_ad)
 		WRITE_FILE(S["gnoll_flavortext"] , html_decode(flavortext))
 		WRITE_FILE(S["gnoll_ooc_notes"] , html_decode(ooc_notes))
 		WRITE_FILE(S["gnoll_ooc_extra"] ,	ooc_extra)
-		WRITE_FILE(S["gnoll_ooc_extra_img"] , ooc_extra_img)
-		WRITE_FILE(S["gnoll_ooc_extra_img_link"] , ooc_extra_img_link)
 		WRITE_FILE(S["gnoll_song_artist"] , song_artist)
 		WRITE_FILE(S["gnoll_song_title"] , song_title)		
 		WRITE_FILE(S["gnoll_rumour"] , html_decode(rumour))
 		WRITE_FILE(S["gnoll_noble_gossip"] , html_decode(noble_gossip))
 		WRITE_FILE(S["gnoll_nsfwflavortext"] , html_decode(nsfwflavortext))
-		WRITE_FILE(S["gnoll_nsfw_ooc_extra_img"] , nsfw_ooc_extra_img)
-		WRITE_FILE(S["gnoll_nsfw_ooc_extra_img_link"] , nsfw_ooc_extra_img_link)
 		WRITE_FILE(S["gnoll_erpprefs"] , html_decode(erpprefs))
-		WRITE_FILE(S["gnoll_img_gallery"] , img_gallery)
-		WRITE_FILE(S["gnoll_nsfw_img_gallery"] , nsfw_img_gallery)
 	
 	return TRUE

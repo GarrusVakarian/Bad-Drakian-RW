@@ -232,9 +232,11 @@ window "preferencess_window"
 		can-close = false
 		can-resize = true
 		can_scroll = true
+		background-color = #000000
 		icon = 'icons\\tg_32.png'
 	elem "preferences_browser"
 		type = BROWSER
+		background-color = #000000
 		pos = 0,0
 		size = 820x850
 		anchor1 = 0,0
@@ -251,4 +253,16 @@ window "preferencess_window"
 		zoom = 2
 		zoom-mode = "normal"
 		letterbox = true
+		is-visible = false
+	elem "character_preview_loading"
+		type = LABEL
+		pos = 324,230
+		size = 172x192
+		anchor1 = 50,0
+		anchor2 = 50,0
+		background-color = #000000
+		text-color = #B89972
+		font-size = 18
+		align = center
+		text = "Zzz"
 

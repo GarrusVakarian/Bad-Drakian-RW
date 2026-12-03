@@ -5,6 +5,8 @@
 	var/list/post_logout_callbacks = list()
 	var/list/played_names = list() //List of names this key played under this round
 	var/byond_version = "Unknown"
+	/// Null uses the saved Graphics setting. A boolean overrides it for this round.
+	var/standardize_own_sprite_override
 	var/datum/achievement_data/achievements
 
 /datum/player_details/New(key)

@@ -38,14 +38,14 @@
 			if(!underwear)
 				modular_handle_chastity_middleclick_strip(user)
 				return
-			src.visible_message(span_notice("[user] begins to take off [(src==user)?" ":"[src]'s"][underwear]..."))
-			if(do_after(user, 30, needhand = 1, target = src))
+			var/obj/item/undies/undies = underwear
+			src.visible_message(span_notice("[user] begins to take off [(src==user)?" ":"[src]'s"][undies]..."))
+			if(do_after(user, 30, needhand = 1, target = src) && underwear == undies && !QDELETED(undies) && undies.loc == src)
 				var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
-				var/obj/item/undies/undies = underwear
 				underwear = null
 				undies.forceMove(get_turf(src))
 				user.put_in_hands(undies)
-				chest.remove_bodypart_feature(undies.undies_feature)
+				chest?.remove_bodypart_feature(undies.undies_feature)
 			return
 	if((user.zone_selected == BODY_ZONE_L_LEG) || (user.zone_selected == BODY_ZONE_R_LEG))
 		if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
@@ -410,16 +410,16 @@
 		return FALSE
 	if(!underwear)
 		return FALSE
-	var/obj/item/original = underwear
+	var/obj/item/undies/original = underwear
 	user.visible_message(span_warning("[user] starts taking off [src]'s [underwear.name]."),span_warning("I start taking off [src]'s [underwear.name]..."))
-	if(do_after(user, 50, needhand = 1, target = src) && underwear == original && !QDELETED(original))
+	if(do_after(user, 50, needhand = 1, target = src) && underwear == original && !QDELETED(original) && original.loc == src)
 		var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
-		chest?.remove_bodypart_feature(underwear.undies_feature)
-		underwear.forceMove(get_turf(src))
+		underwear = null
+		chest?.remove_bodypart_feature(original.undies_feature)
+		original.forceMove(get_turf(src))
 		if(iscarbon(user))
 			var/mob/living/carbon/C = user
-			C.put_in_hands(underwear)
-		underwear = null
+			C.put_in_hands(original)
 		return TRUE
 	return FALSE
 
@@ -1068,7 +1068,9 @@
 				if(target.incapacitated(FALSE, TRUE) || incapacitated(FALSE, TRUE))
 					to_chat(target, span_warning("I can't piggyback ride [src]."))
 					return
-				buckle_mob(target, TRUE, TRUE, FALSE, 0, 0)
+				if(buckle_mob(target, TRUE, TRUE, FALSE, 0, 0))
+					var/datum/component/riding/human/riding = GetComponent(/datum/component/riding/human)
+					riding.start_piggyback(target)
 	else
 		to_chat(target, span_warning("I can't piggyback ride [src]."))
 

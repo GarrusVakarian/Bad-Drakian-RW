@@ -150,6 +150,7 @@
 	desc = "A sturdy iron partition with a suspicious hole."
 	icon = 'modular_azurepeak/icons/obj/structures/iron_gloryhole.dmi'
 	icon_state = "gloryhole_iron"
+	color = "#A6A6A6"
 	// Match regular iron cell bars (/obj/structure/bars).
 	max_integrity = 700
 	damage_deflection = 12
