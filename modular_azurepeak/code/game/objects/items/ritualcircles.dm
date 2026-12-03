@@ -556,6 +556,7 @@
 			addtimer(VARSET_CALLBACK(src, icon_state, "abyssoralt_chalky"), 240)
 
 /obj/structure/ritualcircle/abyssor_alt_inactive/proc/dreamcraft_weapon(mob/living/user, choice)
+	var/static/list/weapon_skills = list(/datum/skill/combat/polearms, /datum/skill/combat/swords, /datum/skill/combat/axes)
 	var/obj/item/new_weapon
 
 	switch(choice)
@@ -573,6 +574,12 @@
 		to_chat(user, span_warning("The dream solidifies into a [choice]!"))
 
 		var/datum/antagonist/dreamwalker/dreamwalker = user.mind?.has_antag_datum(/datum/antagonist/dreamwalker)
+		for(var/skill in weapon_skills)
+			if(istype(dreamwalker))
+				dreamwalker.grant_dreamcraft_skill(user, skill, SKILL_LEVEL_MASTER)
+			else
+				user.adjust_skillrank_up_to(skill, SKILL_LEVEL_MASTER)
+
 		var/current_athletics = user.get_skill_level(/datum/skill/misc/athletics)
 		if(current_athletics < 6)
 			if(istype(dreamwalker))
