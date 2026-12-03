@@ -34,6 +34,10 @@
 /datum/anvil_recipe/New(datum/P, using_blade = FALSE, ...)
 	. = ..()
 
+/// Extra checks for a material that already matches the requested type.
+/datum/anvil_recipe/proc/can_add_material(obj/item/material, mob/user)
+	return TRUE
+
 /datum/anvil_recipe/proc/track_input_quality(obj/item/I)
 	if(!istype(I) || !I.has_item_quality)
 		return

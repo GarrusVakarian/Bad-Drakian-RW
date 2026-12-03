@@ -893,6 +893,30 @@
 	created_item = /obj/item/clothing/neck/roguetown/gorget/cursed_collar
 	display_category = ITEM_CAT_ARMOR_NECK
 
+/datum/anvil_recipe/armor/armored_cursed_collar
+	abstract_type = /datum/anvil_recipe/armor/armored_cursed_collar
+	additional_items = list(/obj/item/clothing/neck/roguetown/cursed_collar)
+	display_category = ITEM_CAT_ARMOR_NECK
+
+/datum/anvil_recipe/armor/armored_cursed_collar/can_add_material(obj/item/material, mob/user)
+	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = material
+	if(material?.type != /obj/item/clothing/neck/roguetown/cursed_collar || collar.collar_master || collar.applying || HAS_TRAIT(collar, TRAIT_NODROP))
+		to_chat(user, span_warning("You need a regular cursed collar that has not been imprinted."))
+		return FALSE
+	return TRUE
+
+/datum/anvil_recipe/armor/armored_cursed_collar/iron
+	name = "Iron Cursed Collar (+1 Cursed Collar)"
+	req_bar = /obj/item/ingot/iron
+	created_item = /obj/item/clothing/neck/roguetown/cursed_collar/armored
+	craftdiff = SKILL_LEVEL_APPRENTICE
+
+/datum/anvil_recipe/armor/armored_cursed_collar/steel
+	name = "Steel Cursed Collar (+1 Cursed Collar)"
+	req_bar = /obj/item/ingot/steel
+	created_item = /obj/item/clothing/neck/roguetown/cursed_collar/armored/steel
+	craftdiff = SKILL_LEVEL_JOURNEYMAN
+
 /datum/anvil_recipe/armor/steel/helmetsall
 	name = "Sallet, Steel"
 	created_item = /obj/item/clothing/head/roguetown/helmet/sallet

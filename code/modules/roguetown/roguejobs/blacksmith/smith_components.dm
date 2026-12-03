@@ -84,7 +84,7 @@
 
 /datum/component/forging/proc/on_item_added_to_forging(datum/source, obj/item/added_item, mob/user)
 	SIGNAL_HANDLER
-	if(!needed_item || !istype(added_item, needed_item))
+	if(!needed_item || !istype(added_item, needed_item) || !current_recipe.can_add_material(added_item, user))
 		return FALSE
 
 	needed_item = null

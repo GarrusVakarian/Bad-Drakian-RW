@@ -30,6 +30,8 @@
 			var/datum/component/forging/forging_comp = current_workpiece.GetComponent(/datum/component/forging)
 			if(forging_comp?.needed_item && T.hingot && istype(T.hingot, forging_comp.needed_item))
 				var/obj/item/consumed = T.hingot
+				if(!forging_comp.current_recipe.can_add_material(consumed, user))
+					return
 				forging_comp.current_recipe?.track_input_quality(consumed)
 				SEND_SIGNAL(current_workpiece, COMSIG_ITEM_ADDED_TO_FORGING, consumed, user)
 				if(istype(consumed, /obj/item/ingot))
@@ -107,6 +109,8 @@
 	if(current_workpiece)
 		var/datum/component/forging/forging_comp = current_workpiece.GetComponent(/datum/component/forging)
 		if(forging_comp?.needed_item && istype(W, forging_comp.needed_item))
+			if(!forging_comp.current_recipe.can_add_material(W, user))
+				return
 			forging_comp.current_recipe?.track_input_quality(W)
 			SEND_SIGNAL(current_workpiece, COMSIG_ITEM_ADDED_TO_FORGING, W, user)
 			if(istype(W, /obj/item/ingot))
@@ -219,6 +223,7 @@
 			var/datum/anvil_recipe/recipe = locate(params["ref"])
 			if(!istype(recipe))
 				return TRUE
+			var/obj/item/workpiece = current_workpiece
 			var/has_required_item = FALSE
 
 			// Check both bar and blade requirements
@@ -238,8 +243,8 @@
 				if(alert(user, "This recipe needs [SSskills.level_names_plain[recipe.craftdiff]] skill.","IT'S TOO DIFFICULT!","CONFIRM","CANCEL") != "CONFIRM")
 					return TRUE
 
-			// Half to check this again because we alert()ed
-			if(!has_required_item)
+			// Another smith may have changed the workpiece during the prompt.
+			if(current_workpiece != workpiece || QDELETED(workpiece))
 				return TRUE
 
 			// Add forging component to the workpiece
@@ -247,6 +252,8 @@
 			var/recipe_reset = FALSE
 			if(existing_forging)
 				if(alert(user, "This item already has an active recipe ([existing_forging.current_recipe.name]). Change to [recipe.name]?","CHANGE RECIPE?","CONFIRM","CANCEL") != "CONFIRM")
+					return TRUE
+				if(current_workpiece != workpiece || QDELETED(workpiece) || QDELETED(existing_forging))
 					return TRUE
 
 				// Remove existing forging component and any quenchable components

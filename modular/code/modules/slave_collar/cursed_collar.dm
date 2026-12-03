@@ -267,3 +267,41 @@
 		return owner ? owner.dropItemToGround(src, force = TRUE) : FALSE
 
 	return ..()
+
+/obj/item/clothing/neck/roguetown/cursed_collar/armored
+	name = "iron cursed collar"
+	desc = "Iron plates reinforce this ruby-studded cursed collar, protecting the throat."
+	armor = ARMOR_PLATE
+	max_integrity = ARMOR_INT_SIDE_IRON
+	body_parts_inherent = NECK
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
+	neck_choke_damage_multiplier = 0.5
+	blocksound = PLATEHIT
+	anvilrepair = /datum/skill/craft/armorsmithing
+	resistance_flags = FIRE_PROOF
+	// The armor can break while the collar remains bound and releasable.
+	obj_flags = CAN_BE_HIT | PREVENTS_DESTRUCTION
+	var/list/unbroken_crit_protection
+
+/obj/item/clothing/neck/roguetown/cursed_collar/armored/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
+
+/obj/item/clothing/neck/roguetown/cursed_collar/armored/obj_break(damage_flag)
+	if(obj_broken)
+		return
+	. = ..()
+	armor = getArmor()
+	unbroken_crit_protection = prevent_crits
+	prevent_crits = null
+
+/obj/item/clothing/neck/roguetown/cursed_collar/armored/obj_fix(mob/user, full_repair = TRUE)
+	. = ..()
+	if(unbroken_crit_protection)
+		prevent_crits = unbroken_crit_protection
+		unbroken_crit_protection = null
+
+/obj/item/clothing/neck/roguetown/cursed_collar/armored/steel
+	name = "steel cursed collar"
+	desc = "Steel plates reinforce this ruby-studded cursed collar, protecting the throat."
+	max_integrity = ARMOR_INT_SIDE_STEEL
