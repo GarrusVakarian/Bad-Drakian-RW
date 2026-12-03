@@ -794,7 +794,7 @@
 	wdefense = 4
 	throwforce = 40
 	force = 30
-	force_wielded = 20
+	force_wielded = 30
 	item_flags = DREAM_ITEM
 	var/shockwave_cooldown = 0
 	var/shockwave_cooldown_interval = 1 MINUTES
@@ -808,7 +808,7 @@
 	max_integrity = 480
 	throwforce = 50
 	force = 35
-	force_wielded = 25
+	force_wielded = 35
 	wdefense = 5
 	shockwave_cooldown_interval = 30 SECONDS
 	shockwave_divisor = 2
