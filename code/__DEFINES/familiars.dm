@@ -11,7 +11,10 @@ GLOBAL_LIST_INIT(familiar_types, list(
 				"Emberdrake" = /mob/living/simple_animal/pet/familiar/emberdrake,
 				"Ripplefox" = /mob/living/simple_animal/pet/familiar/ripplefox,
 				"Whisper Stoat" = /mob/living/simple_animal/pet/familiar/whisper_stoat,
-				"Thornback Turtle" = /mob/living/simple_animal/pet/familiar/thornback_turtle
+				"Thornback Turtle" = /mob/living/simple_animal/pet/familiar/thornback_turtle,
+				"Cerberus" = /mob/living/simple_animal/pet/familiar/cerberus,
+				"Imp" = /mob/living/simple_animal/pet/familiar/imp,
+				"Greater Hound" = /mob/living/simple_animal/pet/familiar/bigdog,
 ))
 
 #define FAMILIAR_SEE_IN_DARK 6
@@ -34,6 +37,9 @@ GLOBAL_LIST_INIT(familiar_player_types, list(
 	/mob/living/simple_animal/pet/familiar/ripplefox = /mob/living/carbon/human/species/familiar/ripplefox,
 	/mob/living/simple_animal/pet/familiar/whisper_stoat = /mob/living/carbon/human/species/familiar/whisper_stoat,
 	/mob/living/simple_animal/pet/familiar/thornback_turtle = /mob/living/carbon/human/species/familiar/thornback_turtle,
+	/mob/living/simple_animal/pet/familiar/cerberus = /mob/living/carbon/human/species/familiar/cerberus,
+	/mob/living/simple_animal/pet/familiar/imp = /mob/living/carbon/human/species/familiar/imp,
+	/mob/living/simple_animal/pet/familiar/bigdog = /mob/living/carbon/human/species/familiar/bigdog,
 ))
 
 GLOBAL_LIST_INIT(familiar_display_names, list(
@@ -50,6 +56,9 @@ GLOBAL_LIST_INIT(familiar_display_names, list(
 	/mob/living/simple_animal/pet/familiar/ripplefox = "Ripplefox",
 	/mob/living/simple_animal/pet/familiar/whisper_stoat = "Whisper Stoat",
 	/mob/living/simple_animal/pet/familiar/thornback_turtle = "Thornback Turtle",
+	/mob/living/simple_animal/pet/familiar/cerberus = "Cerberus",
+	/mob/living/simple_animal/pet/familiar/imp = "Imp",
+	/mob/living/simple_animal/pet/familiar/bigdog = "Greater Hound",
 ))
 
 GLOBAL_LIST_INIT(familiar_lore_blurbs, list(
@@ -66,6 +75,9 @@ GLOBAL_LIST_INIT(familiar_lore_blurbs, list(
 	/mob/living/simple_animal/pet/familiar/ripplefox = "Ripplefoxes are tricksters and guides, flickering at the edge of sight. They are masters of illusion and always seem to know more than they let on.",
 	/mob/living/simple_animal/pet/familiar/whisper_stoat = "Whisper Stoats are subtle and insightful, listening to thoughts and secrets. They are trusted confidants and clever companions.",
 	/mob/living/simple_animal/pet/familiar/thornback_turtle = "Thornback Turtles are sturdy guardians, embodying endurance and protection. They are slow to anger but steadfast in defense of their friends.",
+	/mob/living/simple_animal/pet/familiar/cerberus = "Cerberus description placeholder",
+	/mob/living/simple_animal/pet/familiar/imp = "Imp description placeholder",
+	/mob/living/simple_animal/pet/familiar/bigdog = "Greater Hound description placeholder",
 ))
 
 GLOBAL_LIST_INIT(familiar_ability_blurbs, list(
@@ -82,5 +94,8 @@ GLOBAL_LIST_INIT(familiar_ability_blurbs, list(
 	/mob/living/simple_animal/pet/familiar/ripplefox = list("Phantom Flicker" = "Create an illusory duplicate that vanishes after a short time."),
 	/mob/living/simple_animal/pet/familiar/whisper_stoat = list("Phantasm Fade" = "Become invisible for a short time."),
 	/mob/living/simple_animal/pet/familiar/thornback_turtle = list("Verdant Sprout" = "Turn dirt into grass or grow a bush on suitable grass."),
+	/mob/living/simple_animal/pet/familiar/cerberus = list("Cerberus Spell Placeholder"),
+	/mob/living/simple_animal/pet/familiar/imp = list("Imp Spell Placeholder"),
+	/mob/living/simple_animal/pet/familiar/bigdog = list("Greater Hound Spell Placeholder"),
 ))
 

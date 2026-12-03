@@ -431,3 +431,51 @@
 	STAWIL = 12
 	STASPD = 5
 	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/cerberus
+	name = "Cerberus"
+	desc = "A three-headed dog with a fearsome presence and an aura of infernal power."
+	familiar_icon_state = "cerberus"
+	summoning_emote = "A pit of flame opens in the ground, a three-headed dog leaping forth from the inferno."
+	buff_given = /datum/status_effect/buff/familiar/infernal_rage
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 11
+	STAPER = 8
+	STAINT = 8
+	STACON = 11
+	STAWIL = 9
+	STASPD = 8
+	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/imp
+	name = "Imp"
+	desc = "A small, mischievous demon with a mystical air."
+	familiar_icon_state = "imp"
+	pass_flags = PASSTABLE|PASSMOB
+	movement_type = FLYING
+	flight_capable = TRUE
+	summoning_emote = "A mass of purple energy shimmers before you, a small imp launching itself from it."
+	buff_given = /datum/status_effect/buff/familiar/devils_luck
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 8
+	STAPER = 8
+	STAINT = 11
+	STACON = 8
+	STAWIL = 8
+	STASPD = 9
+	STALUC = 11
+
+/mob/living/carbon/human/species/familiar/bigdog
+	name = "Greater Hound"
+	desc = "A large, loyal canine companion. It's said these large dogs are the spirits of the hunt."
+	familiar_icon_state = "bigdog"
+	summoning_emote = "The wind howls and your heart drums in your ears like a stampede. You turn around, and a large hound seems to have appeared before you."
+	buff_given = /datum/status_effect/buff/familiar/infernal_rage
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 9
+	STAPER = 8
+	STAINT = 8
+	STACON = 11
+	STAWIL = 8
+	STASPD = 11
+	STALUC = 8

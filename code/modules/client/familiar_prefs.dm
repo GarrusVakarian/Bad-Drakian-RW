@@ -110,6 +110,12 @@
 			preview_state = "whisper"
 		if(/mob/living/simple_animal/pet/familiar/thornback_turtle)
 			preview_state = "thornback"
+		if(/mob/living/simple_animal/pet/familiar/cerberus)
+			preview_state = "cerberus"
+		if(/mob/living/simple_animal/pet/familiar/imp)
+			preview_state = "imp"
+		if(/mob/living/simple_animal/pet/familiar/bigdog)
+			preview_state = "bigdog"
 	if(!preview_state)
 		return ""
 
