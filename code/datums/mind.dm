@@ -410,6 +410,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	new_character.update_fov_angles()
 	if(old_current)
 		SEND_SIGNAL(old_current, COMSIG_MIND_TRANSFER, new_character)
+	update_spawn_refund_indicator(old_current)
 
 // adjusts the amount of available spellpoints
 /datum/mind/proc/adjust_spellpoints(points)
@@ -1212,6 +1213,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		return
 	special_items -= item
 	var/obj/item/I = new path2item(user.loc)
+	forfeit_spawn_triumph_refund(TRUE)
 	if(QDELETED(I))
 		return
 

@@ -170,5 +170,5 @@
 	if(current_triumphs < triumph_cost)
 		return FALSE
 
-	recipient.adjust_triumphs(-triumph_cost, FALSE)
+	recipient.spend_spawn_triumphs(triumph_cost)
 	return TRUE

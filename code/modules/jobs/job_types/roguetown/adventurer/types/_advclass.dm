@@ -159,6 +159,8 @@
 			H.apply_dragon_preferences(FALSE)
 		else
 			apply_character_post_equipment(H)
+	// equipme can sleep on class choices; start at its actual end, not in its caller.
+	H.mind?.start_spawn_triumph_refund()
 
 	if(!dummy)
 		if(H.starting_milk_pending)
