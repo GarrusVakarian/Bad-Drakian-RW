@@ -119,7 +119,7 @@
 	var/atom/movable/AM = parent
 	AM.unbuckle_mob(M)
 
-/datum/component/riding/proc/handle_vehicle_offsets(mob/living/driver)
+/datum/component/riding/proc/handle_vehicle_offsets(mob/living/driver, mob/living/forced_facing_rider)
 	var/atom/movable/AM = parent
 	var/AM_dir = "[AM.dir]"
 	var/passindex = 0
@@ -134,8 +134,12 @@
 			var/mob/living/buckled_mob = m
 			var/list/offsets = get_offsets(passindex, driver)
 			var/rider_dir = get_rider_dir(passindex)
-			if(!has_fixedeye)
+			var/force_facing = buckled_mob == forced_facing_rider
+			if(force_facing)
+				buckled_mob.setDir(rider_dir)
+			else if(!has_fixedeye)
 				buckled_mob.setDir(buckled_mob.rider_look_dir || rider_dir)
+			if(force_facing || !has_fixedeye)
 				dir_loop:
 					for(var/offsetdir in offsets)
 						if(offsetdir == AM_dir)
@@ -328,6 +332,63 @@
 /datum/component/riding/human
 	del_on_unbuckle_all = TRUE
 	var/steering_generation = 0
+	var/mob/living/piggyback_rider
+	var/piggyback_in_front = FALSE
+
+/datum/component/riding/human/proc/start_piggyback(mob/living/rider)
+	piggyback_rider = rider
+	RegisterSignal(rider, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_piggyback_rider_turn))
+	rider.verbs |= /mob/living/proc/switch_piggyback_position
+	refresh_piggyback_position()
+	to_chat(rider, span_notice("With combat mode off, right-click your carrier with an empty active hand to switch between front and back. You can also use Switch Piggyback Position in the IC menu."))
+	var/mob/living/carrier = parent
+	to_chat(carrier, span_notice("With combat mode off, right-click your piggyback rider with an empty active hand to switch them between front and back."))
+
+/datum/component/riding/human/proc/on_piggyback_rider_turn(mob/living/rider, old_dir, new_dir)
+	SIGNAL_HANDLER
+	if(old_dir == new_dir)
+		return
+	// Refresh the cached rider image after setDir finishes.
+	var/mob/living/carrier = parent
+	carrier.update_vision_cone()
+	var/mob/living/puller = rider.pulledby
+	if(istype(puller) && puller != carrier)
+		puller.update_vision_cone()
+
+/datum/component/riding/human/proc/refresh_piggyback_position()
+	var/mob/living/carrier = parent
+	handle_vehicle_offsets(piggyback_rider)
+	handle_vehicle_layer()
+	carrier.update_vision_cone()
+	piggyback_rider.update_vision_cone()
+
+/mob/living/proc/switch_piggyback_position()
+	set name = "Switch Piggyback Position"
+	set category = "IC"
+
+	var/mob/living/carbon/human/carrier = buckled
+	if(!istype(carrier) || QDELETED(carrier))
+		return FALSE
+	var/datum/component/riding/human/riding = carrier.GetComponent(/datum/component/riding/human)
+	return riding?.swap_piggyback_position(src, src)
+
+/datum/component/riding/human/proc/swap_piggyback_position(mob/living/rider, mob/living/actor)
+	var/mob/living/carbon/human/carrier = parent
+	if(QDELETED(carrier) || QDELETED(rider) || piggyback_rider != rider || rider.buckled != carrier)
+		return FALSE
+	if(carrier.buckle_lying || rider.incapacitated(FALSE, TRUE) || carrier.incapacitated(FALSE, TRUE))
+		return FALSE
+
+	piggyback_in_front = !piggyback_in_front
+	refresh_piggyback_position()
+	if(actor == carrier)
+		var/side = piggyback_in_front ? "front" : "back"
+		carrier.visible_message(span_notice("[carrier] shifts [rider] onto their [side]."), span_notice("I shift [rider] onto my [side]."))
+	else if(piggyback_in_front)
+		rider.visible_message(span_notice("[rider] shifts around to [carrier]'s front."), span_notice("I shift around to [carrier]'s front."))
+	else
+		rider.visible_message(span_notice("[rider] shifts back onto [carrier]'s back."), span_notice("I shift back onto [carrier]'s back."))
+	return TRUE
 
 /datum/component/riding/human/Initialize()
 	. = ..()
@@ -428,6 +489,14 @@
 /datum/component/riding/human/vehicle_mob_unbuckle(datum/source, mob/living/M, force = FALSE)
 	var/mob/living/carbon/human/H = parent
 	steering_generation++
+	if(piggyback_rider == M)
+		UnregisterSignal(M, COMSIG_ATOM_DIR_CHANGE)
+		M.verbs -= /mob/living/proc/switch_piggyback_position
+		piggyback_rider = null
+		piggyback_in_front = FALSE
+		H.layer = MOB_LAYER
+		H.update_vision_cone()
+		M.update_vision_cone()
 	H.remove_movespeed_modifier(MOVESPEED_ID_HUMAN_CARRYING)
 	. = ..()
 	M.refresh_movement_buttons()
@@ -459,7 +528,7 @@
 		for(var/mob/M in AM.buckled_mobs) //ensure proper layering of piggyback and carry, sometimes weird offsets get applied
 			M.layer = MOB_LAYER
 		if(!AM.buckle_lying)
-			if(AM.dir == SOUTH)
+			if((AM.dir == SOUTH) != piggyback_in_front)
 				AM.layer = ABOVE_MOB_LAYER
 			else
 				AM.layer = OBJ_LAYER
@@ -471,11 +540,19 @@
 	else
 		AM.layer = MOB_LAYER
 
+/datum/component/riding/human/handle_vehicle_offsets(mob/living/driver)
+	return ..(driver, piggyback_rider)
+
+/datum/component/riding/human/get_rider_dir(pass_index)
+	var/rider_dir = ..()
+	return piggyback_in_front ? REVERSE_DIR(rider_dir) : rider_dir
+
 /datum/component/riding/human/get_offsets(pass_index, mob/living/driver)
 	var/mob/living/carbon/human/H = parent
 	var/mob/living/rider = LAZYACCESS(H.buckled_mobs, pass_index)
+	var/side = (piggyback_in_front && rider == piggyback_rider) ? -1 : 1
 	if(rider && HAS_TRAIT(rider, TRAIT_TINY))
-		return list(TEXT_NORTH = list(5, 6), TEXT_SOUTH = list(5, 6), TEXT_EAST = list(-2, 6), TEXT_WEST = list(2, 6))
+		return list(TEXT_NORTH = list(5, 6), TEXT_SOUTH = list(5, 6), TEXT_EAST = list(-2 * side, 6), TEXT_WEST = list(2 * side, 6))
 	if(H.buckle_lying)
 		return list(TEXT_NORTH = list(0, 6), TEXT_SOUTH = list(0, 6), TEXT_EAST = list(0, 6), TEXT_WEST = list(0, 6))
 	else if(istype(parent, /mob/living/carbon/human/species/wildshape)) //Snowflake druid travel
@@ -483,7 +560,7 @@
 	else if(H.has_status_effect(/datum/status_effect/debuff/harpy_flight) && driver?.has_status_effect(/datum/status_effect/debuff/harpy_passenger))
 		return list(TEXT_NORTH = list(0, -24), TEXT_SOUTH = list(0, -24), TEXT_EAST = list(0, -24), TEXT_WEST = list(0, -24))
 	else
-		return list(TEXT_NORTH = list(0, 6), TEXT_SOUTH = list(0, 6), TEXT_EAST = list(-6, 4), TEXT_WEST = list(6, 4))
+		return list(TEXT_NORTH = list(0, 6), TEXT_SOUTH = list(0, 6), TEXT_EAST = list(-6 * side, 4), TEXT_WEST = list(6 * side, 4))
 
 
 /datum/component/riding/human/force_dismount(mob/living/user)

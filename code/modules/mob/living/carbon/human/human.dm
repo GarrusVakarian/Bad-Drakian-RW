@@ -1068,7 +1068,9 @@
 				if(target.incapacitated(FALSE, TRUE) || incapacitated(FALSE, TRUE))
 					to_chat(target, span_warning("I can't piggyback ride [src]."))
 					return
-				buckle_mob(target, TRUE, TRUE, FALSE, 0, 0)
+				if(buckle_mob(target, TRUE, TRUE, FALSE, 0, 0))
+					var/datum/component/riding/human/riding = GetComponent(/datum/component/riding/human)
+					riding.start_piggyback(target)
 	else
 		to_chat(target, span_warning("I can't piggyback ride [src]."))
 

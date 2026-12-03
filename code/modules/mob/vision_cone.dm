@@ -123,8 +123,13 @@
 	client.hidden_images += I
 	I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
 	add_twirl_visuals(I)
-	if(buckled)
-		var/image/IB = image(buckled, buckled)
+	var/atom/movable/riding_partner = buckled
+	if(!riding_partner && has_buckled_mobs() && ishuman(src))
+		var/datum/component/riding/human/riding = GetComponent(/datum/component/riding/human)
+		if(riding?.piggyback_in_front && riding.piggyback_rider != pulling)
+			riding_partner = riding.piggyback_rider
+	if(riding_partner)
+		var/image/IB = image(riding_partner, riding_partner)
 		IB.override = 1
 		IB.plane = GAME_PLANE_UPPER
 		IB.layer = IB.layer
