@@ -121,7 +121,8 @@
 	var/mob/living/carbon/human/consistent/spawn_refund_test/character = make_character()
 	character.spend_spawn_triumphs(3)
 	var/datum/mind/mind = character.mind
-	var/datum/advclass/spawn_refund_test/advclass = allocate(/datum/advclass/spawn_refund_test)
+	var/datum/advclass/spawn_refund_test/advclass = new
+	allocated += advclass
 	advclass.equipme(character)
 	TEST_ASSERT(!mind.spawn_refund_started, "The caller returning from async equipment must not start the clock early.")
 	sleep(2 SECONDS)
