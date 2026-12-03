@@ -31,7 +31,7 @@
 	if(departing_mob == user)
 		var/refund = departing_mob.mind?.get_spawn_triumph_refund(departing_mob)
 		if(refund)
-			refund_notice = "\nIf you finish departing before your five-minute window expires, [refund] character-creation triumphs will be refunded, provided you do not retrieve any stash items."
+			refund_notice = "\nIf you finish departing before your five-minute window expires, [refund] character-creation triumphs will be refunded, provided you do not retrieve any stash items or use a Nervelock."
 	if(alert("Are you sure you want to [departing_mob == user ? "depart the round for good (you" : "send this person away (they"] will be removed from the current round, the job slot freed)?[refund_notice]", "Departing", "Confirm", "Cancel") != "Confirm")
 		return
 	if(user.incapacitated() || QDELETED(departing_mob) || (departing_mob != user && departing_mob.client) || get_dist(src, dropping) > 2 || get_dist(src, user) > 2)

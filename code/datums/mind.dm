@@ -1213,7 +1213,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		return
 	special_items -= item
 	var/obj/item/I = new path2item(user.loc)
-	forfeit_spawn_triumph_refund(TRUE)
+	forfeit_spawn_triumph_refund("You retrieve an item from your stash. Your character-creation triumph cost is now final.")
 	if(QDELETED(I))
 		return
 

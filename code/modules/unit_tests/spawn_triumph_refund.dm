@@ -83,6 +83,40 @@
 	mind.start_spawn_triumph_refund()
 	TEST_ASSERT_EQUAL(mind.refund_spawn_triumphs(character), 0, "Reviving must not recover an earlier life's eligibility.")
 
+/obj/structure/roguemachine/atm/spawn_refund_test
+	var/mob/opened_for
+
+/obj/structure/roguemachine/atm/spawn_refund_test/open_meister_tgui(mob/user)
+	opened_for = user
+
+/datum/unit_test/spawn_triumph_refund/nervelock/Run()
+	var/obj/structure/roguemachine/atm/spawn_refund_test/nervelock = allocate(/obj/structure/roguemachine/atm/spawn_refund_test, run_loc_floor_bottom_left)
+	var/datum/virtue/pack/housekeeper/pack = GLOB.virtues[/datum/virtue/pack/housekeeper]
+	var/mob/living/carbon/human/consistent/spawn_refund_test/untouched = make_character()
+	apply_virtue(untouched, pack)
+	untouched.mind.start_spawn_triumph_refund()
+	TEST_ASSERT_EQUAL(SStreasury.get_balance(untouched), 20, "The paid Resident pack must grant its bank deposit.")
+	TEST_ASSERT_EQUAL(untouched.test_triumphs, 16, "The pack must charge the normal price at spawn.")
+	TEST_ASSERT_EQUAL(untouched.mind.refund_spawn_triumphs(untouched), 4, "Leaving the Nervelock untouched must preserve the refund.")
+	TEST_ASSERT_EQUAL(untouched.test_triumphs, 20, "The refund must restore the untouched player's wallet.")
+
+	var/mob/living/carbon/human/consistent/spawn_refund_test/customer = make_character()
+	apply_virtue(customer, pack)
+	customer.mind.start_spawn_triumph_refund()
+	nervelock.attack_hand(customer)
+	TEST_ASSERT_EQUAL(nervelock.opened_for, customer, "An eligible resident must reach the bank panel.")
+	TEST_ASSERT_EQUAL(customer.mind.refund_spawn_triumphs(customer), 0, "Opening the Nervelock must forfeit the refund before any withdrawal.")
+	TEST_ASSERT_EQUAL(customer.test_triumphs, 16, "A Nervelock user must retain the original charge.")
+	TEST_ASSERT(!customer.has_status_effect(/datum/status_effect/spawn_triumph_refund), "Nervelock use must immediately clear the refund icon.")
+
+	var/mob/living/carbon/human/consistent/spawn_refund_test/depositor = make_character()
+	apply_virtue(depositor, pack)
+	depositor.mind.start_spawn_triumph_refund()
+	var/obj/item/roguecoin/copper/coin = allocate(/obj/item/roguecoin/copper, run_loc_floor_bottom_left)
+	nervelock.attackby(coin, depositor)
+	TEST_ASSERT(SStreasury.get_balance(depositor) > 20, "The Nervelock must accept direct coin deposits.")
+	TEST_ASSERT_EQUAL(depositor.mind.refund_spawn_triumphs(depositor), 0, "Depositing directly must also forfeit the refund.")
+
 /datum/unit_test/spawn_triumph_refund/identity/Run()
 	var/mob/living/carbon/human/consistent/spawn_refund_test/character = make_character()
 	character.spend_spawn_triumphs(4)
@@ -160,7 +194,7 @@
 	mind.update_spawn_refund_indicator()
 	TEST_ASSERT_EQUAL(character.has_status_effect(/datum/status_effect/spawn_triumph_refund), effect, "Repeated HUD updates must not duplicate or replace the indicator.")
 	TEST_ASSERT_EQUAL(mind.spawn_refund_window, deadline, "Refreshing the HUD must not reset the refund deadline.")
-	mind.forfeit_spawn_triumph_refund(TRUE)
+	mind.forfeit_spawn_triumph_refund()
 	TEST_ASSERT(!character.has_status_effect(/datum/status_effect/spawn_triumph_refund) && !character.alerts["spawn_triumph_refund"], "Stash forfeiture must immediately remove the effect and its alert.")
 	character = make_character()
 	character.spend_spawn_triumphs(4)

@@ -7,7 +7,7 @@
 	var/spawn_triumph_season
 	/// Prevents setup/reconnect paths from restarting the five-minute window.
 	var/spawn_refund_started = FALSE
-	/// Permanently set by retrieving a stash item, dying, or claiming the refund.
+	/// Permanently set by retrieving a stash item, using a Nervelock, dying, or claiming the refund.
 	var/spawn_refund_forfeited = FALSE
 	/// Five-minute correction window, started only when character setup is complete.
 	COOLDOWN_DECLARE(spawn_refund_window)
@@ -44,7 +44,7 @@
 		return
 	COOLDOWN_START(src, spawn_refund_window, 5 MINUTES)
 	update_spawn_refund_indicator()
-	to_chat(current, span_notice("If you depart by far travel within the next five minutes without retrieving any stash items, your [spawn_triumphs_paid] character-creation triumphs will be refunded."))
+	to_chat(current, span_notice("If you depart by far travel within the next five minutes without retrieving any stash items or using a Nervelock, your [spawn_triumphs_paid] character-creation triumphs will be refunded."))
 
 /// Return the refund currently available to this character, not the value of their saved preferences.
 /datum/mind/proc/get_spawn_triumph_refund(mob/living/carbon/human/character)
@@ -57,11 +57,11 @@
 	return spawn_triumphs_paid
 
 /// Permanently consume eligibility. A cancelled stash menu never reaches this hook.
-/datum/mind/proc/forfeit_spawn_triumph_refund(notify = FALSE)
+/datum/mind/proc/forfeit_spawn_triumph_refund(notice)
 	if(spawn_refund_forfeited)
 		return
-	if(notify && get_spawn_triumph_refund(current))
-		to_chat(current, span_notice("You retrieve an item from your stash. Your character-creation triumph cost is now final."))
+	if(notice && get_spawn_triumph_refund(current))
+		to_chat(current, span_notice(notice))
 	spawn_refund_forfeited = TRUE
 	update_spawn_refund_indicator()
 
@@ -100,7 +100,7 @@
 	. = ..()
 	if(linked_alert)
 		var/amount = owner.mind.get_spawn_triumph_refund(owner)
-		linked_alert.desc = "You can recover [amount] triumphs by completing voluntary far travel before this timer expires. Retrieving any stash item makes your character's triumph cost final."
+		linked_alert.desc = "You can recover [amount] triumphs by completing voluntary far travel before this timer expires. Retrieving a stash item or using a Nervelock makes your character's triumph cost final."
 		linked_alert.update_countdown(COOLDOWN_TIMELEFT(owner.mind, spawn_refund_window))
 
 /datum/status_effect/spawn_triumph_refund/on_apply()
@@ -114,6 +114,6 @@
 
 /atom/movable/screen/alert/status_effect/buff/spawn_triumph_refund
 	name = "Triumph Refund"
-	desc = "Your character-creation triumphs can still be refunded by departing through far travel before this timer expires. Retrieving any stash item forfeits the refund."
+	desc = "Your character-creation triumphs can still be refunded by departing through far travel before this timer expires. Retrieving a stash item or using a Nervelock forfeits the refund."
 	icon = 'icons/roguetown/items/valuable.dmi'
 	icon_state = "a15"
