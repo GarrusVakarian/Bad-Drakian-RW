@@ -525,11 +525,13 @@
 	after_ejaculation()
 
 /datum/sex_controller/proc/cum_into(oral = FALSE, mob/living/carbon/human/splashed_user = null, datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null, orifice = SEX_PART_NULL, skip_knot_try = FALSE, consume_charge = TRUE, source_part = SEX_PART_NULL, oral_extra_volume = null)
+	// splashed_user is the bottom receiving; for top-initiated actions it matches target, for riding/blowjob it is the rider/sucker while target may be null
+	var/mob/living/carbon/human/effective_target = splashed_user || target
+	if((orifice & SEX_PART_EARS) && !both_allow_aural_interactions(user, effective_target))
+		return
 	// Later bursts belong to an already completed climax.
 	if(consume_charge && try_deny_panel_climax())
 		return
-	// splashed_user is the bottom receiving; for top-initiated actions it matches target, for riding/blowjob it is the rider/sucker while target may be null
-	var/mob/living/carbon/human/effective_target = splashed_user || target
 	if((orifice & SEX_PART_TAIL_MAW) && !get_manticore_tail(effective_target))
 		return
 	if((source_part & SEX_PART_TAIL_MAW) && !get_manticore_tail(user))
@@ -874,6 +876,8 @@
 	log_combat(user, user, "Ejaculated")
 	if(!from_tailmaw && modular_try_handle_chastity_ejaculation())
 		return
+	if((knotted_part_partner & SEX_PART_EARS) && !both_allow_aural_interactions(knotted_owner, knotted_recipient))
+		knot_exit()
 	if(!from_tailmaw && user.getorganslot(ORGAN_SLOT_PENIS) && knotted_status == KNOTTED_AS_TOP && knotted_owner == user && ishuman(knotted_recipient) && !QDELETED(knotted_recipient) && knotted_recipient?.sexcon)
 		var/orifice = knotted_part_partner
 		var/is_oral_knot = (orifice & SEX_PART_JAWS) != SEX_PART_NULL
@@ -1824,6 +1828,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			continue
 		if(istype(action, /datum/sex_action/chastityplay) && !chastity_content_enabled_for_pair())
 			continue
+		if(!action.aural_consent_valid(user, target))
+			continue
 		if(!action.shows_on_menu(user, target))
 			continue
 		dat += "<td>"
@@ -1921,6 +1927,20 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(!current_action)
 		return
 	desire_stop = TRUE
+
+/datum/sex_controller/proc/try_stop_aural_action()
+	var/datum/sex_action/action = current_action ? SEX_ACTION(current_action) : null
+	if(action?.requires_aural_consent(user))
+		try_stop_current_action()
+
+/datum/sex_controller/proc/revoke_aural_interactions()
+	try_stop_aural_action()
+	for(var/datum/sex_controller/action_controller in panel_triumph_actions?.Copy())
+		if(!QDELETED(action_controller))
+			action_controller.try_stop_aural_action()
+	second_ear_knot?.knot_exit()
+	if(knotted_part_partner & SEX_PART_EARS)
+		knot_exit()
 
 /datum/sex_controller/proc/find_panel_tackle_pin()
 	if(QDELETED(user) || QDELETED(target) || user == target)
@@ -2214,6 +2234,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return FALSE
 	var/datum/sex_action/action = SEX_ACTION(action_type)
 	if(istype(action, /datum/sex_action/chastityplay) && !chastity_content_enabled_for_pair())
+		return FALSE
+	if(!action.aural_consent_valid(user, target))
 		return FALSE
 	if(!inherent_perform_check(action_type, incapacitated))
 		return FALSE

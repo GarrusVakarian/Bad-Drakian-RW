@@ -3,6 +3,9 @@
 	check_same_tile = FALSE
 	category = SEX_CATEGORY_PENETRATE
 
+/datum/sex_action/knot_grinding/requires_aural_consent(mob/living/carbon/human/user)
+	return !!(user?.sexcon?.knotted_part_partner & SEX_PART_EARS)
+
 /datum/sex_action/knot_grinding/shows_on_menu(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(!(. = ..()))
 		return FALSE

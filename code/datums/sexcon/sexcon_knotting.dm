@@ -66,6 +66,8 @@
 		return
 	if(!btm.client?.prefs?.sexable)
 		return
+	if((bottom_knotted_part & SEX_PART_EARS) && !both_allow_aural_interactions(user, btm))
+		return
 	var/btm_forced = knot_swap_roles && btm_sexcon.do_knot_action_as_bottom && !user_sexcon.do_knot_action
 	if(user_sexcon.considered_limp())
 		if(!user.sexcon.knotted_status)
@@ -206,6 +208,8 @@
 	return knotted_status == KNOTTED_AS_TOP && (knotted_forced_by_bottom || knot_requires_manual_release())
 
 /datum/sex_controller/proc/knot_movement_consent_valid()
+	if(knotted_part_partner & SEX_PART_EARS)
+		return both_allow_aural_interactions(knotted_owner, knotted_recipient)
 	return knotted_owner?.client?.prefs?.sexable && knotted_recipient?.client?.prefs?.sexable
 
 /datum/sex_controller/proc/restore_knot_movement(mob/living/carbon/human/mover, atom/oldloc)
@@ -452,6 +456,9 @@
 		return
 	if(ishuman(btm) && !QDELETED(btm) && ishuman(top) && !QDELETED(top))
 		var/knot_part = top_sexcon.knotted_part_partner
+		if((knot_part & SEX_PART_EARS) && !both_allow_aural_interactions(top, btm))
+			knot_exit(keep_top_status, keep_btm_status)
+			return
 		var/datum/sex_controller/remover_sexcon = btm_removed ? btm_sexcon : top_sexcon
 		var/message_range = (knot_part & SEX_PART_EARS) && remover_sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
 		var/load_color = top_sexcon.get_testicle_load_color()

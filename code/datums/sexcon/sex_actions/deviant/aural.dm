@@ -22,6 +22,8 @@
 	return check_location_accessible(user, target, BODY_ZONE_PRECISE_EARS, grabs = TRUE)
 
 /datum/sex_action/aural/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	if(!both_allow_aural_interactions(user, target))
+		return
 	user.visible_message(span_warning("[user] shoves [user.p_their()] cock into [target]'s ear!"), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 	playsound(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, ignore_walls = FALSE)
 
@@ -55,7 +57,9 @@
 		target.mob_timers["aural_ringing"] = world.time + 10 SECONDS
 		target.playsound_local(target, 'sound/combat/bombard/flash_ring.ogg', ringing_volume, FALSE)
 
-/datum/sex_action/aural/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/aural/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active)
+	if(!both_allow_aural_interactions(user, target))
+		return
 	apply_force_effects(target, user.sexcon.force)
 	if(!user.sexcon.do_knot_action)
 		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] fucks [target]'s ear."))
@@ -76,6 +80,8 @@
 		for(var/i = 1; i <= user.sexcon.get_load_bursts(); i++)
 			user.sexcon.cum_into(splashed_user = target, orifice = SEX_PART_EARS, consume_charge = i == 1 ? TRUE : FALSE)
 			sleep(10)
+			if(!both_allow_aural_interactions(user, target) || (still_active && !still_active.Invoke()))
+				return
 		if(!target.has_status_effect(/datum/status_effect/knot_fucked_stupid))
 			target.apply_status_effect(/datum/status_effect/knot_fucked_stupid)
 
@@ -86,6 +92,8 @@
 	target.sexcon.handle_passive_ejaculation() 
 
 /datum/sex_action/aural/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	if(!both_allow_aural_interactions(user, target))
+		return
 	user.visible_message(span_warning("[user] pulls [user.p_their()] cock out [target]'s ear."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 
 /datum/sex_action/aural/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
