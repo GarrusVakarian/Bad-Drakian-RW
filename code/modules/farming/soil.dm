@@ -385,7 +385,7 @@ GLOBAL_LIST_EMPTY(soil_list)
 		return
 	if(obj_turf.outdoor_effect?.weatherproof)
 		return
-	if(SSParticleWeather?.runningWeather?.target_trait == PARTICLEWEATHER_RAIN)
+	if(SSParticleWeather?.active_weather_trait() == PARTICLEWEATHER_RAIN)
 		water = min(MAX_PLANT_WATER, water + min(5, 30 / 4))
 
 /obj/structure/soil/weather_act_on(weather_trait, severity)
