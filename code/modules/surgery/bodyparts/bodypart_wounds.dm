@@ -633,7 +633,7 @@
 		if(embedder.is_silver && HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && !owner.has_status_effect(STATUS_EFFECT_ANTIMAGIC))
 			var/datum/component/silverbless/psyblessed = embedder.GetComponent(/datum/component/silverbless)
 			owner.adjust_fire_stacks(1, psyblessed?.is_blessed ? /datum/status_effect/fire_handler/fire_stacks/sunder/blessed : /datum/status_effect/fire_handler/fire_stacks/sunder)
-			to_chat(owner, span_danger(prosthetic ? "The [embedder] jostles and its silver sears the flesh at the fitting!" : "The [embedder] in your body painfully jostles!"))
+			to_chat(owner, span_danger((prosthetic ? "The [embedder] jostles and its silver sears the flesh at the fitting!" : "The [embedder] in your body painfully jostles!")))
 		owner.mark_zone_selector_hud_dirty()
 	return TRUE
 
