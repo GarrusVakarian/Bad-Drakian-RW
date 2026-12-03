@@ -13,6 +13,7 @@
  *attackby on the target. If it returns TRUE, the chain will be stopped.
  *and lastly
  *afterattack. The return value does not matter.
+ *Returns TRUE when a combat self-strike is blocked before the hit path.
  */
 /obj/item/proc/melee_attack_chain(mob/user, atom/target, params)
 	if((force || isliving(target)) && !user.can_perform_combat_action(target))
@@ -51,6 +52,15 @@
 		return
 	if(pre_attack(target, user, params))
 		return
+	// Tool actions above still take precedence over an attack intent.
+	if(target == user && user.blocks_combat_self_hits())
+		if((istype(src, /obj/item/rogueweapon) || istype(src, /obj/item/broom)) && force && !(item_flags & NOBLUDGEON) && !user.used_intent?.no_attack)
+			return TRUE
+		// Conjured blades use the touch item hierarchy and spend charges in afterattack.
+		if(istype(src, /obj/item/melee/touch_attack/rogueweapon))
+			return TRUE
+		if(istype(src, /obj/item/gun) && user.used_intent?.tranged)
+			return TRUE
 	if(target.attackby(src,user, params))
 		return
 	if(QDELETED(src) || QDELETED(target))
@@ -93,6 +103,9 @@
 	if(..())
 		return TRUE
 	user.changeNext_move(user.get_rmb_clickcd(user.used_intent.clickcd))
+	// Combat self-use still reaches utility overrides without counting as an incoming hit.
+	if(src == user && user.blocks_combat_self_hits())
+		return I.attack(src, user)
 	for(var/obj/item/clothing/worn_thing in get_equipped_items(include_pockets = TRUE))//checks clothing worn by src.
 	// Things that are supposed to be worn, being held = cannot block
 		if(isclothing(worn_thing))
@@ -107,6 +120,8 @@
 #define ATTACK_OVERRIDE_NODEFENSE 2
 
 /obj/item/proc/attack(mob/living/M, mob/living/user)
+	if(M == user && user.blocks_combat_self_hits() && force && !(item_flags & NOBLUDGEON) && !user.used_intent?.no_attack)
+		return FALSE
 	if(!user.can_perform_combat_action(M))
 		return FALSE
 	var/override_status
