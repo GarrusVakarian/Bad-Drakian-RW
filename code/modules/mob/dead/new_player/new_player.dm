@@ -38,6 +38,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	GLOB.new_player_list += src
 
 /mob/dead/new_player/Destroy()
+	set_lobby_ready(PLAYER_NOT_READY)
 	GLOB.new_player_list -= src
 	return ..()
 
@@ -115,6 +116,22 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		if(client.prefs)
 			client.prefs.ShowChoices(src, 4)
 
+/mob/dead/new_player/proc/can_earn_early_riser_bonus()
+	return ready == PLAYER_READY_TO_PLAY && client?.ckey && mind && has_roundstart_job_preferences()
+
+/mob/dead/new_player/proc/has_roundstart_job_preferences()
+	var/datum/preferences/prefs = client?.prefs
+	return prefs && (prefs.joblessrole != RETURNTOLOBBY || length(prefs.job_preferences))
+
+/mob/dead/new_player/proc/set_lobby_ready(new_ready)
+	ready = new_ready
+	if(!SSticker)
+		return
+	if(new_ready == PLAYER_READY_TO_PLAY)
+		SSticker.early_riser_ready_queue |= src
+	else
+		SSticker.early_riser_ready_queue -= src
+
 /mob/dead/new_player/Topic(href, href_list[])
 	if(src != usr)
 		return 0
@@ -185,11 +202,11 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			if(ready != tready)
 				if(tready == PLAYER_READY_TO_PLAY)
 					warn_triumph_shortfall()
-				ready = tready
+				set_lobby_ready(tready)
 		//if it's post initialisation and they're trying to observe we do the needful
 
 		if(!SSticker.current_state < GAME_STATE_PREGAME && tready == PLAYER_READY_TO_OBSERVE)
-			ready = tready
+			set_lobby_ready(tready)
 			make_me_an_observer()
 			return
 
@@ -355,7 +372,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 //When you cop out of the round (NB: this HAS A SLEEP FOR PLAYER INPUT IN IT)
 /mob/dead/new_player/proc/make_me_an_observer()
 	if(QDELETED(src) || !src.client)
-		ready = PLAYER_NOT_READY
+		set_lobby_ready(PLAYER_NOT_READY)
 		return FALSE
 
 	var/this_is_like_playing_right = alert(src,"Are you sure you wish to observe? Playing is a lot more fun.","SPECTATE","Yes","No")
@@ -363,7 +380,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	if(latejoin_in_progress || spawning)
 		return FALSE
 	if(QDELETED(src) || !src.client || this_is_like_playing_right != "Yes")
-		ready = PLAYER_NOT_READY
+		set_lobby_ready(PLAYER_NOT_READY)
 		src << browse(null, "window=playersetup") //closes the player setup window
 		new_player_panel()
 		return FALSE
@@ -980,22 +997,16 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 // Doing so would previously allow you to roll for antag, then send you back to lobby if you didn't get an antag role
 // This also does some admin notification and logging as well, as well as some extra logic to make sure things don't go wrong
 /mob/dead/new_player/proc/check_preferences()
-	if(!client)
-		return FALSE //Not sure how this would get run without the mob having a client, but let's just be safe.
-	if(client.prefs.joblessrole != RETURNTOLOBBY)
-		return TRUE
-	// If they have antags enabled, they're potentially doing this on purpose instead of by accident. Notify admins if so.
-	var/has_antags = FALSE
-	if(client.prefs.be_special.len > 0)
-		has_antags = TRUE
-	if(client.prefs.job_preferences.len == 0)
-		if(!ineligible_for_roles)
-			to_chat(src, span_danger("I need to pick a class to join as."))
-		ineligible_for_roles = TRUE
-		ready = PLAYER_NOT_READY
-		if(has_antags)
-			log_admin("[src.ckey] just got booted back to lobby with no jobs, but antags enabled.")
-			message_admins("[src.ckey] just got booted back to lobby with no jobs enabled, but antag rolling enabled. Likely antag rolling abuse.")
-
+	if(!client?.prefs)
 		return FALSE
-	return TRUE
+	if(has_roundstart_job_preferences())
+		return TRUE
+	// A player returning to lobby without any jobs can still have antagonist preferences set.
+	if(!ineligible_for_roles)
+		to_chat(src, span_danger("I need to pick a class to join as."))
+	ineligible_for_roles = TRUE
+	set_lobby_ready(PLAYER_NOT_READY)
+	if(length(client.prefs.be_special))
+		log_admin("[src.ckey] just got booted back to lobby with no jobs, but antags enabled.")
+		message_admins("[src.ckey] just got booted back to lobby with no jobs enabled, but antag rolling enabled. Likely antag rolling abuse.")
+	return FALSE
