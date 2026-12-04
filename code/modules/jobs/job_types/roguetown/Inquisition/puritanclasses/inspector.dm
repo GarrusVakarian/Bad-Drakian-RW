@@ -8,7 +8,6 @@
 	subclass_languages = list(/datum/language/otavan)
 	cmode_music = 'sound/music/combat_inspector.ogg'
 	category_tags = list(CTAG_PURITAN)
-	pure_heart = TRUE
 	traits_applied = list(
 		TRAIT_STEELHEARTED,
 		TRAIT_DODGEEXPERT,
@@ -86,7 +85,7 @@
 
 /datum/outfit/job/roguetown/puritan/inspector/choose_loadout(mob/living/carbon/human/H)
 	. = ..()
-	var/ranged_weapons = list("Slurbow", "Sauterelle - Big and Strong", "Runelock Pistol", "Relic, 'Providence' (Siegebow)")
+	var/ranged_weapons = list("Slurbow", "Sauterelle - Big and Strong", "Arquebus Pistol", "Relic, 'Providence' (Siegebow)")
 	var/ranged_choice = input(H, "CHOOSE YOUR RANGED WEAPON.", "STRIKE FROM AFAR.") as anything in ranged_weapons
 	switch(ranged_choice)
 		if("Slurbow")
@@ -106,12 +105,14 @@
 			H.equip_to_slot_or_del(new /obj/item/gun/ballistic/revolver/grenadelauncher/crossbow/arbalest, SLOT_BACK_L, TRUE)
 			H.change_stat(STATKEY_STR, 1)
 			H.equip_to_slot_or_del(new /obj/item/quiver/heavybolts, SLOT_BELT_R, TRUE)
-		if("Runelock Pistol")
+		if("Arquebus Pistol")
 			ADD_TRAIT(H, TRAIT_FUSILIER, TRAIT_GENERIC)
 			H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_MASTER, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/storage/belt/rogue/leather/twilight_holsterbelt, SLOT_BELT, TRUE)
-			H.put_in_hands(new /obj/item/gun/ballistic/revolver/rune/twilight_runelock(H), TRUE)
-			H.equip_to_slot_or_del(new /obj/item/quiver/twilight_bullet/runicbag, SLOT_BELT_R, TRUE)
+			H.equip_to_slot_or_del(new /obj/item/storage/belt/rogue/leather/knifebelt/black/psydon, SLOT_BELT, TRUE)
+			H.put_in_hands(new /obj/item/gun/ballistic/firearm/arquebus_pistol(H), TRUE)
+			H.equip_to_slot_or_del(new /obj/item/quiver/bullet/lead, SLOT_BELT_R, TRUE)
+			var/obj/item/storage/backpack/pack = H.backr
+			new /obj/item/powderflask(istype(pack) ? pack : H.drop_location())
 		if("Relic, 'Providence' (Siegebow)")
 			H.equip_to_slot_or_del(new /obj/item/storage/belt/rogue/leather/knifebelt/black/psydon, SLOT_BELT, TRUE)
 			H.equip_to_slot_or_del(new /obj/item/quiver/bolt/heavy/stake_silver, SLOT_BELT_R, TRUE)

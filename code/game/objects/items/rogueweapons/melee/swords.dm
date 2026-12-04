@@ -3189,3 +3189,31 @@
 	if(!ishuman(user) || !istype(user.client?.prefs?.origin, /datum/origin/kazengun))
 		return
 	.[2] = span_info("What the fuck is this? The westerners have stolen and butchered our sacred crafts! The smith who forged this should be punished for this monstrosity!")
+
+/obj/item/rogueweapon/sword/rapier/psy/folding/relic
+	name = "Testament"
+	desc = "An Inquisitorial sabre from Arkenfeit. Its silvered blade folds neatly into the hilt."
+	force = 25
+	max_integrity = 250
+	max_blade_int = 250
+	icon = 'icons/roguetown/weapons/64.dmi'
+	icon_state = "psyfoldingblade_on"
+	possible_item_intents = list(/datum/intent/sword/cut/sabre, /datum/intent/sword/cut/sabre/heavy, /datum/intent/sword/thrust/sabre, /datum/intent/sword/strike)
+	special = /datum/special_intent/shin_swipe
+	var/extended = TRUE
+
+/obj/item/rogueweapon/sword/rapier/psy/folding/relic/ComponentInitialize()
+	AddComponent(/datum/component/silverbless, pre_blessed = BLESSING_PSYDONIAN, silver_type = SILVER_PSYDONIAN, added_blade_int = 100, added_int = 100, added_def = 2)
+
+/obj/item/rogueweapon/sword/rapier/psy/folding/relic/attack_self(mob/user)
+	extended = !extended
+	icon_state = extended ? "psyfoldingblade_on" : "psyfoldingblade_off"
+	possible_item_intents = extended ? initial(possible_item_intents) : list(/datum/intent/sword/strike)
+	special = extended ? initial(special) : null
+	sharpness = extended ? initial(sharpness) : IS_BLUNT
+	wlength = extended ? initial(wlength) : WLENGTH_SHORT
+	w_class = extended ? initial(w_class) : WEIGHT_CLASS_SMALL
+	slot_flags = extended ? initial(slot_flags) : ITEM_SLOT_HIP
+	playsound(user, 'sound/items/knife_open.ogg', 50, TRUE)
+	user.update_a_intents()
+	update_icon()

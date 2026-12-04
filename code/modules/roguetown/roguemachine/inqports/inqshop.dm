@@ -127,16 +127,6 @@
 	new /obj/item/gun/ballistic/revolver/grenadelauncher/sling(src)
 
 
-/datum/inqports/supplies/hound
-	name = "HOUND DEVICE"
-	item_type = /obj/item/inqhound
-	marquescost = 2
-
-/datum/inqports/supplies/scanner
-	name = "SNIFFER DEVICE"
-	item_type = /obj/item/inqscanner
-	marquescost = 2
-
 /datum/inqports/supplies/psybuns
 	name = "The 'Otavan Bakery Special' Crate"
 	item_type = /obj/structure/closet/crate/chest/inqcrate/supplies/psybuns

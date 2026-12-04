@@ -466,7 +466,7 @@
 			S.tallowed = FALSE
 			S.update_icon()
 			playsound(src, 'sound/items/inqslip_sealed.ogg', 75, TRUE, 4)
-			marquevalue += 2
+			marquevalue += 4
 			return
 		else if(S.tallowed && !sealed)
 			to_chat(user,  span_warning("I need to fold the [src] first."))

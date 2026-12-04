@@ -977,7 +977,7 @@
 	animname = "strike"
 	hitsound = list('sound/combat/hits/blunt/metalblunt (1).ogg', 'sound/combat/hits/blunt/metalblunt (2).ogg', 'sound/combat/hits/blunt/metalblunt (3).ogg')
 	item_d_type = "blunt"
-	penfactor = PEN_NONE
+	penfactor = 0
 	demolition_mod = 3
 	clickcd = CLICK_CD_HEAVY
 	swingdelay = 10
