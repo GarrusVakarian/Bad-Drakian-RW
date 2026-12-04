@@ -213,6 +213,7 @@
 	W.stored_experience = ensure_skills().skill_experience.Copy()
 	W.cmode_music_override = cmode_music_override
 	W.cmode_music_override_name = cmode_music_override_name
+	W.dna.species.apply_villain_drain_preference(W, null, client?.prefs, GNOLL_DRAIN_ENERGY)
 	mind.transfer_to(W)
 	skills?.known_skills = list()
 	skills?.skill_experience = list()
@@ -232,6 +233,7 @@
 	var/obj/item/organ/testicles/original_testicles = getorganslot(ORGAN_SLOT_TESTICLES)
 	if(original_testicles)
 		var/obj/item/organ/testicles/new_testicles = new /obj/item/organ/testicles()
+		new_testicles.ball_size = MAX_TESTICLES_SIZE
 		new_testicles.virility = original_testicles.virility
 		new_testicles.load_color = original_testicles.load_color
 		new_testicles.Insert(W, special = TRUE, drop_if_replaced = FALSE)

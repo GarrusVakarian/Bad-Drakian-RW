@@ -101,8 +101,9 @@
 	H.update_damage_overlays()
 	return TRUE
 
-/datum/species/werewolf/on_species_gain(mob/living/carbon/C, datum/species/old_species)
+/datum/species/werewolf/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	. = ..()
+	apply_villain_drain_preference(C, old_species, pref_load, GNOLL_DRAIN_ENERGY)
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
 	RegisterSignal(C, COMSIG_MOVABLE_BARK, PROC_REF(cancel_default_bark))
 
@@ -111,6 +112,8 @@
 	. = ..()
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 	UnregisterSignal(C, COMSIG_MOVABLE_BARK)
+	if(villain_drain_trait)
+		REMOVE_TRAIT(C, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
 
 /datum/species/werewolf/proc/cancel_default_bark(datum/source, list/hearers, distance, volume, pitch)
 	SIGNAL_HANDLER

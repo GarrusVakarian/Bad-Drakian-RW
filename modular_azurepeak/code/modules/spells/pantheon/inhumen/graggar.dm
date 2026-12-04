@@ -594,6 +594,7 @@
 	antimagic_allowed = TRUE
 	miracle = TRUE
 	devotion_cost = 100
+	allow_incapacitated_cast = TRUE
 	var/static/list/purged_effects = list(
 	/datum/status_effect/incapacitating/off_balanced,
 	/datum/status_effect/incapacitating/immobilized,
