@@ -213,6 +213,7 @@
 	W.stored_experience = ensure_skills().skill_experience.Copy()
 	W.cmode_music_override = cmode_music_override
 	W.cmode_music_override_name = cmode_music_override_name
+	W.dna.species.apply_villain_drain_preference(W, null, client?.prefs, GNOLL_DRAIN_ENERGY)
 	mind.transfer_to(W)
 	skills?.known_skills = list()
 	skills?.skill_experience = list()
