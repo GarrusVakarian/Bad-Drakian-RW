@@ -318,6 +318,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	hypnosis_content = sanitize_integer(hypnosis_content, 0, 1, FALSE)
 	S["cumflation_content"] >> cumflation_content
 	cumflation_content = sanitize_integer(cumflation_content, 0, 1, FALSE)
+	S["aural_interactions"] >> aural_interactions
+	aural_interactions = sanitize_integer(aural_interactions, 0, 1, FALSE)
 	S["shake"]				>> shake
 	S["no_redflash"] 		>> no_redflash
 	S["mastervol"]			>> mastervol
@@ -552,6 +554,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["rosewall_detection"], rosewall_detection)
 	WRITE_FILE(S["hypnosis_content"], hypnosis_content)
 	WRITE_FILE(S["cumflation_content"], cumflation_content)
+	WRITE_FILE(S["aural_interactions"], aural_interactions)
 	WRITE_FILE(S["shake"], shake)
 	WRITE_FILE(S["no_redflash"], no_redflash)
 	WRITE_FILE(S["lastclass"], lastclass)

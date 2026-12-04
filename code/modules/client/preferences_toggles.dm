@@ -187,6 +187,7 @@
 	var/list/content_entries = list(
 		list("id" = "anthro_noises", "label" = "Anthro Noise Emotes", "enabled" = !!(!owner.prefs.mute_anthro_noises), "desc" = "Play anthro noise emote sound effects."),
 		list("id" = "erp_panel", "label" = "Enable ERP Panel Interactions", "enabled" = !!owner.prefs.sexable, "desc" = "Allow others to use ERP panel interactions on you."),
+		list("id" = "aural_interactions", "label" = "Enable Aural Interactions", "enabled" = !!owner.prefs.aural_interactions, "desc" = "Both players must enable this to use aural ERP actions or grind an ear knot. Turning it off stops those actions and releases an ear knot."),
 		list("id" = "erp_visuals", "label" = "Enable ERP Visual Effects", "enabled" = !!owner.prefs.erp_visuals, "desc" = "Enable visual effects like hearts and screen overlays during ERP."),
 		list("id" = "chastity", "label" = "Enable Chastity Content", "enabled" = !!owner.prefs.chastenable, "desc" = "Show and allow chastity-related content."),
 		list("id" = "quiet_chastity", "label" = "Enable Quiet Chastity", "enabled" = !!owner.prefs.quiet_chastity, "disabled" = !owner.prefs.chastenable, "desc" = "Requires Enabled Chastity Content. Mutes automatic device sounds and notifications, including to yourself."),
@@ -343,6 +344,10 @@
 				owner.mute_anthro_noises()
 			if("erp_panel")
 				owner.toggle_ERP()
+			if("aural_interactions")
+				if(usr?.client != owner)
+					return FALSE
+				owner.toggle_aural_interactions()
 			if("erp_visuals")
 				owner.toggle_ERP_visuals()
 			if("chastity")
@@ -843,6 +848,16 @@
 		to_chat(src, span_notice("You have revoked the permanent binding. Mortal means may now test the lock once more."))
 		log_game("[key_name(src)] disabled permanent chastity binding via humiliation prayer.")
 		message_admins("[key_name_admin(src)] disabled permanent chastity binding by reciting the humiliation prayer.")
+
+/client/proc/toggle_aural_interactions()
+	if(!prefs)
+		return
+	prefs.aural_interactions = !prefs.aural_interactions
+	if(!prefs.aural_interactions && ishuman(mob))
+		var/mob/living/carbon/human/H = mob
+		H.sexcon?.revoke_aural_interactions()
+	prefs.save_preferences()
+	to_chat(src, "Aural interactions are now [prefs.aural_interactions ? "enabled" : "disabled"].")
 
 /client/verb/toggle_extreme_ERP()// toggles gore, ryona, and other extreme content in the ERP panel. This is separate from the regular ERP toggle for users who want to avoid just the extreme content but are okay with milder stuff.
 	set category = "Options"

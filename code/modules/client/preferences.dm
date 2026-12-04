@@ -135,6 +135,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/shake = TRUE
 	var/no_redflash = FALSE
 	var/sexable = FALSE
+	var/aural_interactions = FALSE
 	var/erp_visuals = TRUE
 	var/chastenable = FALSE
 	var/chastity_hardmode = CHASTITY_HARDMODE_DISABLED
@@ -699,6 +700,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"rosewall_detection",
 		"sensitive_brands",
 		"sexable",
+		"aural_interactions",
 		"shake",
 		"show_mouseover_role",
 		"showrolls",

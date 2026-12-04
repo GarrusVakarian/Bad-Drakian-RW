@@ -23,7 +23,7 @@
 		user.sexcon.do_thrust_animate(target)
 
 	user.sexcon.perform_sex_action(target, 2, 0, TRUE)
-	user.sexcon.consume_oral_drips(target)
+	user.sexcon.consume_oral_drips(target, SEX_PART_ANUS)
 	target.sexcon.handle_passive_ejaculation()
 
 	user.sexcon.suppress_moan = target.sexcon.suppress_moan = FALSE

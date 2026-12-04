@@ -188,7 +188,8 @@
 	if(riders)
 		travellers |= riders
 	for(var/mob/living/carbon/human/H in travellers)
-		if(H.sexcon?.knot_requires_manual_release() && H.sexcon.knot_movement_consent_valid())
+		var/datum/sex_controller/second_knot = H.sexcon?.second_ear_knot
+		if((H.sexcon?.knot_requires_manual_release() && H.sexcon.knot_movement_consent_valid()) || (second_knot?.knot_requires_manual_release() && second_knot.knot_movement_consent_valid()))
 			to_chat(L, span_warning("I need to release the knot before travelling."))
 			return TRUE
 	return FALSE
@@ -216,7 +217,7 @@
 	if(ishuman(L))
 		var/mob/living/carbon/human/knot_haver = L
 		if(knot_haver.sexcon.knotted_status)
-			knot_haver.sexcon.knot_remove()
+			knot_haver.sexcon.knot_remove_all()
 
 	var/travel_timestamp = max(world.time, 1)
 	L.recent_travel = travel_timestamp
@@ -227,7 +228,7 @@
 		if(ishuman(pullingg)) // also check if pulled mob is knotted
 			var/mob/living/carbon/human/H = pullingg
 			if(H.sexcon.knotted_status)
-				H.sexcon.knot_remove()
+				H.sexcon.knot_remove_all()
 		pullingg.recent_travel = travel_timestamp
 		pullingg.forceMove(destination)
 
