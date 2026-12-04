@@ -341,7 +341,7 @@
 		if(!QDELETED(item) && item.loc == origin)
 			ground_items[item] = origin
 
-	var/static/list/cosmetic_slots = list(SLOT_HEAD, SLOT_ARMOR)
+	var/static/list/cosmetic_slots = list(SLOT_HEAD, SLOT_ARMOR, SLOT_SHIRT)
 	var/static/list/storage_slots = list(SLOT_BACK, SLOT_BACK_L, SLOT_BACK_R, SLOT_BELT, SLOT_BELT_L, SLOT_BELT_R, SLOT_CLOAK)
 	for(var/obj/item/item as anything in ground_items)
 		if(!can_claim(user))
@@ -399,6 +399,9 @@
 	if(QDELETED(storage) || !still_available.Invoke())
 		return FALSE
 	if(SEND_SIGNAL(host, COMSIG_TRY_STORAGE_INSERT, item, user, TRUE, FALSE, TRUE))
+		// A stash item goes straight from the turf into storage without being held.
+		if(!QDELETED(item) && !isturf(item.loc))
+			item.update_transform()
 		return TRUE
 	if(QDELETED(item))
 		return FALSE

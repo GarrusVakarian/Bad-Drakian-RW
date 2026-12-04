@@ -300,6 +300,7 @@
 			visible_message(span_danger("The werewolf ravenously consumes the [src]!"))
 			to_chat(src, span_warning("I feed on succulent flesh. I feel reinvigorated."))
 			user.reagents.add_reagent(/datum/reagent/medicine/healthpot, 30)
+			user.reagents.add_reagent(/datum/reagent/consumable/nutriment, NUTRITION_MEAL_AND_QUARTER)
 			gib()
 		if(user.mind && istype(user, /mob/living/carbon/human/species/wildshape/volf))
 			visible_message(span_danger("The volf ravenously consumes the [src]!"))

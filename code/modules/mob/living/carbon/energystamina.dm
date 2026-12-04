@@ -63,11 +63,11 @@
 		energy_add(4) // Battle Ready now gives you a small amount of regeneration.
 		// This generally cover most reasonable in combat usage.
 
-/mob/proc/energy_add(added as num, show_xp_popup = TRUE, award_athletics_xp = TRUE)
+/mob/proc/energy_add(added as num, show_xp_popup = TRUE, award_athletics_xp = TRUE, ignore_infinite_stamina = FALSE)
 	return
 
-/mob/living/energy_add(added as num, show_xp_popup = TRUE, award_athletics_xp = TRUE)
-	if(HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
+/mob/living/energy_add(added as num, show_xp_popup = TRUE, award_athletics_xp = TRUE, ignore_infinite_stamina = FALSE)
+	if(!ignore_infinite_stamina && HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
 		return TRUE
 	if(HAS_TRAIT(src, TRAIT_INFINITE_ENERGY))
 		return TRUE

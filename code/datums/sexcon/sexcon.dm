@@ -652,7 +652,7 @@
 		to_chat(consumer, span_info("I can taste [initial(fluid.taste_description)]."))
 	return TRUE
 
-/// Match the container bonus at one unit per twelve seconds; missing donor organs retain the old minimum.
+/// Match the container bonus at one unit per twelve seconds, with a one-minute minimum.
 /datum/sex_controller/proc/get_leakage_duration()
 	return max(60 SECONDS, floor(get_oral_intake_extra_volume()) * (12 SECONDS))
 
@@ -668,6 +668,8 @@
 /datum/sex_controller/proc/get_production_testicle_size()
 	if(!ishuman(user) || QDELETED(user))
 		return null
+	if(is_species(user, /datum/species/dragon) || is_species(user, /datum/species/werewolf))
+		return MAX_TESTICLES_SIZE
 	var/obj/item/organ/testicles/testes = user.getorganslot(ORGAN_SLOT_TESTICLES)
 	if(!istype(testes) || !isnum(testes.ball_size))
 		return null
@@ -685,7 +687,7 @@
 		if(MAX_TESTICLES_SIZE)
 			extra_volume = 30
 	var/obj/item/bodypart/taur/taur_parts = user.get_taur_tail()
-	if(istype(taur_parts))
+	if(istype(taur_parts) || is_species(user, /datum/species/dragon))
 		extra_volume *= 1.5
 	if(repeat_intake)
 		extra_volume *= 0.5
@@ -2214,7 +2216,9 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	// The active species grant takes precedence over a personal quirk from a prior form.
 	if(HAS_TRAIT(recipient, TRAIT_EVIL_DRAINER) && !HAS_TRAIT_FROM(recipient, TRAIT_EROTIC_ENERGY_DRAINER, VILLAIN_DRAIN_TRAIT))
 		return 0
-	if(HAS_TRAIT(donor, TRAIT_INFINITE_ENERGY) || HAS_TRAIT(donor, TRAIT_INFINITE_STAMINA) || HAS_TRAIT(recipient, TRAIT_INFINITE_ENERGY) || HAS_TRAIT(recipient, TRAIT_INFINITE_STAMINA))
+	if(HAS_TRAIT(donor, TRAIT_INFINITE_ENERGY) || HAS_TRAIT(donor, TRAIT_INFINITE_STAMINA) || HAS_TRAIT(recipient, TRAIT_INFINITE_ENERGY))
+		return 0
+	if(HAS_TRAIT(recipient, TRAIT_INFINITE_STAMINA) && !(istype(recipient.dna?.species, /datum/species/werewolf) && HAS_TRAIT_FROM(recipient, TRAIT_EROTIC_ENERGY_DRAINER, VILLAIN_DRAIN_TRAIT)))
 		return 0
 	// A change in max energy can temporarily leave the pool above its new maximum.
 	// Let the normal energy code settle it before measuring a transfer.
@@ -2227,7 +2231,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	donor.energy_add(-amount, award_athletics_xp = FALSE)
 	var/energy_lost = energy_before - donor.energy
 	if(energy_lost > 0)
-		recipient.energy_add(energy_lost, award_athletics_xp = FALSE)
+		recipient.energy_add(energy_lost, award_athletics_xp = FALSE, ignore_infinite_stamina = TRUE)
 
 /datum/sex_controller/proc/can_perform_action(action_type, incapacitated)
 	if(!action_type)
