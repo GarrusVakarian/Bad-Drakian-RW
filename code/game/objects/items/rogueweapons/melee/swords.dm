@@ -923,6 +923,50 @@
 	. = ..()
 	AddComponent(/datum/component/cursed_item, TRAIT_CABAL, "SWORD")
 
+/obj/item/rogueweapon/sword/long/matthios
+	name = "Emancipator"
+	desc = "A magnificent longsword of unthinkable quality, the hilt twisted into the undeniable shape of Matthios' Eagle, a rontz placed against the blade. Take your destiny, Freemen, liberate us from this madness."
+	icon = 'icons/roguetown/weapons/swords64.dmi'
+	icon_state = "matthioslongsword"
+	unenchantable = TRUE
+	force = 30
+	force_wielded = 35
+	wdefense  = 8 // for banner larp
+	wdefense_wbonus = 0
+	max_blade_int = 400
+	max_integrity = 500
+	sellprice = 250
+	equip_delay_self = 0
+	unequip_delay_self = 0
+
+/obj/item/rogueweapon/sword/long/matthios/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_COMMIE, "SWORD")
+
+/obj/item/rogueweapon/sword/long/oathbreaker_matthios
+	name = "\"Kingslayer\""
+	desc = "The blade seems to be forged of pure gold, yet it cuts and blocks just as well as any steel blade would. </br>'Rise, now, stand and fight! Take your freedom, claim your right!' </br>'Rise, now, stand and sing! Storm the castle, kill the king!'"
+	icon = 'icons/roguetown/weapons/swords64.dmi'
+	icon_state = "oathbreakersword"
+	item_state = "oathbreakersword"
+	unenchantable = TRUE
+	force = 30
+	force_wielded = 35
+	wdefense  = 8 // for banner larp
+	wdefense_wbonus = 0
+	max_blade_int = 400
+	max_integrity = 500
+	sellprice = 250
+	equip_delay_self = 0
+	unequip_delay_self = 0
+	smeltresult = null
+	possible_item_intents = list(/datum/intent/sword/cut/krieg, /datum/intent/sword/chop/falx, /datum/intent/sword/strike, /datum/intent/rend/krieg)
+	gripped_intents = list(/datum/intent/sword/cut/krieg, /datum/intent/sword/thrust/long/deep, /datum/intent/sword/strike, /datum/intent/rend/krieg)
+
+/obj/item/rogueweapon/sword/long/oathbreaker_matthios/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_COMMIE, "SWORD")
+
 /obj/item/rogueweapon/sword/arming/zizo
 	name = "avantyne arming sword"
 	desc = "The cardinal sin, coalesced into a crystalline crucifix. In Her name, your will shall be projected unto the worshippers of lesser gods; and by your \
@@ -3198,7 +3242,7 @@
 	max_blade_int = 250
 	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "psyfoldingblade_on"
-	possible_item_intents = list(/datum/intent/sword/cut/sabre, /datum/intent/sword/cut/sabre/heavy, /datum/intent/sword/thrust/sabre, /datum/intent/sword/strike)
+	possible_item_intents = list(/datum/intent/sword/cut/sabre, /datum/intent/sword/cut/sabre/slow, /datum/intent/sword/thrust/sabre, /datum/intent/sword/strike)
 	special = /datum/special_intent/shin_swipe
 	var/extended = TRUE
 

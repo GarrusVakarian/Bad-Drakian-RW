@@ -129,6 +129,8 @@
 // BRIGANDINE — All brigandine parts. Better blunt and arrow padding than plate, but sword stabs and above will pen. Best light armor gets for melee. Medium/heavy classes should still wear maille under it!
 #define ARMOR_BRIGANDINE list("blunt" = 70, "slash" = 90, "stab" = 40, "piercing" = 70, "fire" = 0, "acid" = 0, "bullet" = 0)
 
+#define ARMOR_DRAGONSKIN list("blunt" = 55, "slash" = 75, "stab" = 75, "piercing" = 55, "fire" = 80, "acid" = 0, "bullet" = 0) // Gilded dragon skin.
+
 // BRONZE - All bronze armor. Not particularly good against any specialized AP intent, but uniquely resistant to fire damage from mage spells and the like.
 #define ARMOR_BRONZE list("blunt" = 70, "slash" = 70, "stab" = 70, "piercing" = 70, "fire" = 50, "acid" = 0, "bullet" = 0)
 

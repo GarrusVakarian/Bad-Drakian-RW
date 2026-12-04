@@ -515,6 +515,8 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 
 /// Recheck a delayed cast without testing or spending its already-reserved charge.
 /obj/effect/proc_holder/spell/proc/check_cast_requirements(skipcharge, mob/user, check_charge = TRUE)
+	if(istype(user, /mob/living/carbon/human/species/wildshape/dragon_matthios) && !(src in user.mob_spell_list))
+		return FALSE
 	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
 		return FALSE
 	if(player_lock)
