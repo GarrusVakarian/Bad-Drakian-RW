@@ -445,6 +445,8 @@
 		var/faction_to_add = "[summoner.mind.current.real_name]_faction" //Should stop necromancer's skellies from murdering the necromancer's pet.
 		awakener.faction |= faction_to_add
 
+	GLOB.character_ckey_list["[awakener.real_name] (familiar)"] = spawn_ckey
+
 	// Admin/game logging
 	if (summoner)
 		log_game("[key_name(summoner)] has summoned [key_name(awakener)] as familiar '[awakener.name]' ([awakener.type]).")
