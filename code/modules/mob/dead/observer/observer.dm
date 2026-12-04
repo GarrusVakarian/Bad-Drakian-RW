@@ -1695,6 +1695,14 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 	if(ismob(target))
 		var/mob/M = target
+		if(isliving(M))
+			var/mob/living/L = M
+			if(L.maxHealth > 0)
+				entry["health_percent"] = round(clamp((L.health / L.maxHealth) * 100, 0, 100))
+		if(M.stat != DEAD && istype(M, /mob/living/simple_animal/pet/familiar))
+			entry["role"] = "Familiar"
+			entry["department"] = "Familiars"
+			return entry
 		if(M.stat != DEAD && !isobserver(M))
 			var/list/antag_info = get_orbit_antag_info(M)
 			if(antag_info)
@@ -1719,10 +1727,6 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			entry["job"] = M.job
 		if(M.advjob) //Subclass, such as the one a Wretch or an Adventurer picks.
 			entry["subclass"] = M.advjob
-		if(isliving(M))
-			var/mob/living/L = M
-			if(L.maxHealth > 0)
-				entry["health_percent"] = round(clamp((L.health / L.maxHealth) * 100, 0, 100))
 		if(istype(M, /mob/living/carbon/human/species/npc/deadite))
 			entry["role"] = "Deadite NPC"
 
