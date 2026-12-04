@@ -24,7 +24,6 @@
 		STATKEY_INT = 3,
 		STATKEY_SPD = 2,
 		STATKEY_WIL = 2,
-		STATKEY_CON = -2,
 	)
 	subclass_skills = list(
 		/datum/skill/combat/swords = SKILL_LEVEL_EXPERT,

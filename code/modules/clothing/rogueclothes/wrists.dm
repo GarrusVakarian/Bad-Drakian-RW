@@ -540,3 +540,23 @@
 		user.update_inv_shirt()
 		playsound(user, 'sound/foley/equip/chain_equip.ogg', 50, TRUE)
 		wrapped = FALSE
+
+/obj/item/clothing/wrists/roguetown/bracers/artificed/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/hidden_blades, 'sound/misc/grapple_attach.ogg', 'sound/misc/grapple_reel.ogg')
+
+/obj/item/clothing/wrists/roguetown/bracers/artificed/attack_right(mob/user)
+	var/datum/component/hidden_blades/concealment = GetComponent(/datum/component/hidden_blades)
+	if(concealment?.deploy(user))
+		return TRUE
+	return ..()
+
+/obj/item/clothing/wrists/roguetown/bracers/leather/concealed/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/hidden_blades, 'sound/foley/equip/scabbard_holster.ogg', 'sound/foley/equip/swordsmall1.ogg')
+
+/obj/item/clothing/wrists/roguetown/bracers/leather/concealed/attack_right(mob/user)
+	var/datum/component/hidden_blades/concealment = GetComponent(/datum/component/hidden_blades)
+	if(concealment?.deploy(user))
+		return TRUE
+	return ..()

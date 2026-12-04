@@ -127,7 +127,8 @@
 		if(storage_component)
 			for(var/obj/item/attachment in storage_component.contents())
 				storage_component.remove_from_storage(attachment, drop_turf)
-				attachment.item_flags &= ~IN_STORAGE
+				if(!QDELETED(attachment) && attachment.loc == drop_turf)
+					attachment.item_flags &= ~IN_STORAGE
 	if(connected_cloak)
 		connected_cloak.RemoveHood() // Notify the linked cloak.
 		connected_cloak = null

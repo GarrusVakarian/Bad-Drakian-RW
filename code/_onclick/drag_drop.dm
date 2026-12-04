@@ -21,21 +21,39 @@
 	else
 		if(over == src)
 			return usr.client.Click(src, src_location, src_control, params)
-		over.MouseDrop_T(src,usr)
-	if(isitem(src) && ((isturf(over) && loc == over) || ((istype(over, /obj/structure/table) || istype(over, /obj/structure/flora/roguetree/stump) || istype(over, /obj/structure/rack)) && loc == over.loc)) && (isliving(usr) || prob(10)))
-		if(usr.cmode)
+		var/mob/actor = usr
+		var/turf/source_turf = isturf(loc) ? loc : null
+		var/handled = over.MouseDrop_T(src, actor)
+		if(handled || QDELETED(actor) || QDELETED(src) || QDELETED(over) || !isitem(src) || !source_turf || loc != source_turf || actor.cmode)
+			return
+		if(!L["icon-x"] || !L["icon-y"])
+			return
+		if(!(isturf(over) || istype(over, /obj/structure/table) || istype(over, /obj/structure/flora/roguetree/stump) || istype(over, /obj/structure/rack)))
+			return
+		var/turf/drop_turf = get_turf(over)
+		var/obj/item/item = src
+		if(item.item_flags & (ABSTRACT | IN_STORAGE))
 			return
 		var/modifier = 1
-		var/obj/item/I = src
-		if(isdead(usr))
-			modifier = 16
-		if(!(I.item_flags & ABSTRACT))
-			if(!L["icon-x"] || !L["icon-y"])
+		if(!isliving(actor))
+			if(source_turf != drop_turf || !prob(10))
 				return
-			I.pixel_x = round(CLAMP(text2num(L["icon-x"]) - 16, -(world.icon_size/2), world.icon_size/2)/modifier, 1)
-			I.pixel_y = round(CLAMP(text2num(L["icon-y"]) - 16, -(world.icon_size/2), world.icon_size/2)/modifier, 1)
-			return
-	return
+			modifier = 16
+		if(source_turf != drop_turf)
+			var/mob/living/user = actor
+			if(user.incapacitated() || !Adjacent(user) || !over.Adjacent(user) || !item.try_mouse_drop_to_turf(source_turf, drop_turf))
+				return
+		var/pixel_limit = world.icon_size / 2
+		var/placement_x = item.base_pixel_x + round(CLAMP(text2num(L["icon-x"]) - pixel_limit, -pixel_limit, pixel_limit) / modifier)
+		var/placement_y = item.base_pixel_y + round(CLAMP(text2num(L["icon-y"]) - pixel_limit, -pixel_limit, pixel_limit) / modifier)
+		animate(item, pixel_x = placement_x, pixel_y = placement_y, time = 0.4 SECONDS, easing = CUBIC_EASING)
+
+/obj/item/proc/try_mouse_drop_to_turf(turf/source_turf, turf/drop_turf)
+	if(!source_turf || !drop_turf || loc != source_turf || anchored || (item_flags & (ABSTRACT | IN_STORAGE)))
+		return FALSE
+	if(source_turf.z != drop_turf.z || get_dist(source_turf, drop_turf) != 1 || !Adjacent(drop_turf))
+		return FALSE
+	return Move(drop_turf, get_dir(source_turf, drop_turf)) && loc == drop_turf
 
 // receive a mousedrop
 /atom/proc/MouseDrop_T(atom/dropping, mob/user)
