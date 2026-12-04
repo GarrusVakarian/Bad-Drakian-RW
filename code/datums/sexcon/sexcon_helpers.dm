@@ -63,6 +63,9 @@
 /mob/living/carbon/human/proc/erp_panel_enabled()
 	return !!client?.prefs?.sexable
 
+/proc/both_allow_aural_interactions(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	return user?.client?.prefs?.aural_interactions && target?.client?.prefs?.aural_interactions && user.erp_panel_enabled() && target.erp_panel_enabled()
+
 /mob/living/carbon/human/proc/can_open_erp_panel()
 	return !QDELETED(src) && erp_panel_enabled() && sexcon && !QDELETED(sexcon) && stat == CONSCIOUS && !IsSleeping() && can_do_sex()
 

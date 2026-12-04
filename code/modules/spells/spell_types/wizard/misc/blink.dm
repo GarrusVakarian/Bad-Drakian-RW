@@ -31,6 +31,12 @@
 	desc = "Teleport to a visible location up to 5 tiles away on the same plane, even while grabbed."
 	blocked_while_grabbed = FALSE
 
+/obj/effect/proc_holder/spell/invoked/blink/dreamstep/arcane_speech_error(mob/living/user)
+	// Ordinary speech already accounts for mouth protection during a grab.
+	if(ishuman(user) && !QDELETED(user) && user.can_speak_vocal() && !HAS_TRAIT(user, TRAIT_GARGLE_SPEECH) && user.getorganslot(ORGAN_SLOT_TONGUE))
+		return null
+	return ..()
+
 /obj/effect/temp_visual/blink
 	icon = 'icons/effects/effects.dmi'
 	icon_state = "hierophant_blast"

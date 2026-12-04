@@ -6,6 +6,8 @@
 #define SEX_ZONE_MOUTH				(1<<4)
 #define SEX_ZONE_CHEST				(1<<5)
 #define SEX_ZONE_CHEST_GRAB			(1<<6)
+#define SEX_ZONE_EARS				(1<<7)
+#define SEX_ZONE_EARS_GRAB			(1<<8)
 #define SEX_SUBTLE_MESSAGE_REPEAT_INTERVAL	3
 
 //Used to prevent sexcon messages repeating unless in subtle or through changes in intensity, speed, knot status or subtle usage. Also used for filtering sexcon messages that might be prefbreaking (i.e. chastity, gore stuff, etc.)
@@ -107,6 +109,8 @@
 	var/knot_movement_restoring = FALSE /// Suppresses movement callbacks while restoring a blocked large attachment
 	var/mob/living/carbon/knotted_owner = null // whom has the knot
 	var/mob/living/carbon/knotted_recipient = null // whom took the knot
+	var/datum/sex_controller/second_ear_knot
+	var/knot_session = 0
 	/// Allow crotch to be exposed and bypass clothes check
 	var/bottom_exposed = FALSE
 	/// If TRUE, hide genital visuals only. The organs still function but are now a True/False toggle
@@ -135,6 +139,9 @@
 		action_controller.clear_panel_triumph_action()
 	panel_triumph_actions = null
 	//remove_from_target_receiving()
+	second_ear_knot?.knot_exit()
+	if(knotted_status)
+		knot_exit()
 	user = null
 	target = null
 	bed = null
@@ -142,8 +149,6 @@
 	grassy_knoll = null
 	collar_bell_user = FALSE
 	collar_bell_target = FALSE
-	if(knotted_status)
-		knot_exit()
 	//receiving = list()
 	. = ..()
 
@@ -279,6 +284,10 @@
 		access_zone_bitfield |= SEX_ZONE_CHEST
 	if(get_location_accessible(user, BODY_ZONE_CHEST, grabs = TRUE, skipundies = TRUE))
 		access_zone_bitfield |= SEX_ZONE_CHEST_GRAB
+	if(get_location_accessible(user, BODY_ZONE_PRECISE_EARS, grabs = FALSE, skipundies = TRUE))
+		access_zone_bitfield |= SEX_ZONE_EARS
+	if(get_location_accessible(user, BODY_ZONE_PRECISE_EARS, grabs = TRUE, skipundies = TRUE))
+		access_zone_bitfield |= SEX_ZONE_EARS_GRAB
 
 // only check active accessible body zones
 /datum/sex_controller/proc/update_current_accessible_body_zones(body_zone, grabs)
@@ -304,6 +313,10 @@
 					access_zone_bitfield &= ~SEX_ZONE_CHEST_GRAB
 			else if((access_zone_bitfield&SEX_ZONE_CHEST) && !get_location_accessible(user, BODY_ZONE_CHEST, grabs = FALSE, skipundies = TRUE))
 				access_zone_bitfield &= ~SEX_ZONE_CHEST
+		if(BODY_ZONE_PRECISE_EARS)
+			var/ear_zone_flag = grabs ? SEX_ZONE_EARS_GRAB : SEX_ZONE_EARS
+			if((access_zone_bitfield & ear_zone_flag) && !get_location_accessible(user, BODY_ZONE_PRECISE_EARS, grabs = grabs, skipundies = TRUE))
+				access_zone_bitfield &= ~ear_zone_flag
 		else
 			// hey YOU, add the new targeted zone to SEX_ZONE bitfield, and update update_all_accessible_body_zones()/get_accessible_body_zone()
 			CRASH("sex_action: attempt to access non-existent bitfield for var body_zone_bitfield [body_zone]")
@@ -324,6 +337,9 @@
 			if(grabs)
 				return (body_zone_bitfield&SEX_ZONE_CHEST_GRAB) != SEX_ZONE_NULL
 			return (body_zone_bitfield&SEX_ZONE_CHEST) != SEX_ZONE_NULL
+		if(BODY_ZONE_PRECISE_EARS)
+			var/ear_zone_flag = grabs ? SEX_ZONE_EARS_GRAB : SEX_ZONE_EARS
+			return (body_zone_bitfield & ear_zone_flag) != SEX_ZONE_NULL
 	// hey YOU, add the new targeted zone to SEX_ZONE bitfield, and update update_all_accessible_body_zones()/update_current_accessible_body_zones()
 	CRASH("sex_action: attempt to access non-existent bitfield for var body_zone_bitfield [body_zone]")
 
@@ -509,11 +525,13 @@
 	after_ejaculation()
 
 /datum/sex_controller/proc/cum_into(oral = FALSE, mob/living/carbon/human/splashed_user = null, datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null, orifice = SEX_PART_NULL, skip_knot_try = FALSE, consume_charge = TRUE, source_part = SEX_PART_NULL, oral_extra_volume = null)
+	// splashed_user is the bottom receiving; for top-initiated actions it matches target, for riding/blowjob it is the rider/sucker while target may be null
+	var/mob/living/carbon/human/effective_target = splashed_user || target
+	if((orifice & SEX_PART_EARS) && !both_allow_aural_interactions(user, effective_target))
+		return
 	// Later bursts belong to an already completed climax.
 	if(consume_charge && try_deny_panel_climax())
 		return
-	// splashed_user is the bottom receiving; for top-initiated actions it matches target, for riding/blowjob it is the rider/sucker while target may be null
-	var/mob/living/carbon/human/effective_target = splashed_user || target
 	if((orifice & SEX_PART_TAIL_MAW) && !get_manticore_tail(effective_target))
 		return
 	if((source_part & SEX_PART_TAIL_MAW) && !get_manticore_tail(user))
@@ -527,18 +545,25 @@
 	if(!skip_knot_try && consume_charge && (knot_btm || (user != effective_target && !isnull(effective_target) && istype(effective_target))))
 		knot_try(knot_action = knot_action, knot_swap_roles = knot_swap_roles, knot_btm = knot_btm)
 	var/datum/sex_controller/receiver_sexcon = splashed_user?.sexcon
-	var/is_receiver_actively_knotted_to_user = receiver_sexcon?.knotted_status == KNOTTED_AS_BTM && receiver_sexcon?.knotted_owner == user
-	if(receiver_sexcon && (oral || (orifice & SEX_PART_TAIL_MAW) || !receiver_sexcon.knotted_status || is_receiver_actively_knotted_to_user))
+	var/ear_delivery = !oral && orifice == SEX_PART_EARS
+	var/unoccupied_ear = ear_delivery && !receiver_sexcon?.second_ear_knot
+	var/datum/sex_controller/received_knot = receiver_sexcon?.get_received_knot(user)
+	var/is_receiver_actively_knotted_to_user = !!received_knot
+	var/defer_leak = received_knot && (!ear_delivery || (received_knot.knotted_part_partner & SEX_PART_EARS))
+	if(receiver_sexcon && (oral || (orifice & SEX_PART_TAIL_MAW) || !receiver_sexcon.knotted_status || is_receiver_actively_knotted_to_user || unoccupied_ear))
 		var/status_type = !oral ? /datum/status_effect/facial/internal : /datum/status_effect/facial
 		if(!oral && (orifice & SEX_PART_TAIL_MAW))
 			status_type = /datum/status_effect/facial/internal/tailmaw
+		else if(ear_delivery)
+			status_type = /datum/status_effect/facial/internal/ears
 		var/datum/status_effect/facial/splashed_type = splashed_user.has_status_effect(status_type)
 		if(!splashed_type)
 			splashed_user.apply_status_effect(status_type)
 			if(oral)
 				splashed_user.visible_message(span_love("[splashed_user] takes a load down their throat!"), span_love("I take a load down my throat!"))
 			else
-				splashed_user.visible_message(span_love("[splashed_user] takes a load inside them!"), span_love("I take a load inside me!"))
+				var/message_range = (orifice & SEX_PART_EARS) && do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
+				splashed_user.visible_message(span_love("[splashed_user] takes a load inside them!"), span_love("I take a load inside me!"), vision_distance = message_range)
 		else
 			splashed_type.refresh_cum()
 			if(oral)
@@ -559,7 +584,7 @@
 			splashed_user.redolent_apply_contact_stink(user)
 		modular_record_collar_receive_event(splashed_user, user)
 		if(!oral)
-			if(consume_charge && ((orifice & SEX_PART_TAIL_MAW) || !is_receiver_actively_knotted_to_user))
+			if(consume_charge && ((orifice & SEX_PART_TAIL_MAW) || !defer_leak))
 				apply_creampie_drip(splashed_user, orifice, use_long = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, added_duration = get_leakage_duration(), load_color = (source_part & SEX_PART_TAIL_MAW) ? null : get_testicle_load_color())
 	if(consume_charge)
 		modular_try_oviposit(splashed_user, oral, orifice)
@@ -573,27 +598,35 @@
 	if(consume_charge)
 		after_intimate_climax(oral, splashed_user)
 
-/// Applies or accumulates a creampie drip status effect, correctly ORing new orifice flags onto an existing drip rather than silently dropping the second application.
 /proc/apply_creampie_drip(mob/living/carbon/human/target, orifice, use_long = FALSE, added_duration = 60 SECONDS, load_color, silent = FALSE)
 	if(!ishuman(target) || QDELETED(target) || !isnum(added_duration) || added_duration <= 0)
 		return FALSE
-	var/datum/status_effect/creampie_leak/existing = target.has_status_effect(/datum/status_effect/creampie_leak/long)
-	if(!istype(existing))
-		existing = target.has_status_effect(/datum/status_effect/creampie_leak)
+	if((orifice & SEX_PART_EARS) && orifice != SEX_PART_EARS)
+		apply_creampie_drip(target, SEX_PART_EARS, use_long, added_duration, load_color, silent)
+		orifice &= ~SEX_PART_EARS
+	var/ear_leak = orifice == SEX_PART_EARS
+	var/normal_type = ear_leak ? /datum/status_effect/creampie_leak/ears : /datum/status_effect/creampie_leak
+	var/long_type = ear_leak ? /datum/status_effect/creampie_leak/ears/long : /datum/status_effect/creampie_leak/long
+	var/datum/status_effect/creampie_leak/existing = target.has_status_effect(long_type) || target.has_status_effect(normal_type)
 	if(istype(existing))
 		existing.sync_leak_clock()
 		existing.orifice |= orifice
+		existing.next_clothing_check = 0
 		existing.load_color = load_color
 		if(!silent)
 			to_chat(target, span_love("I feel another warmth beginning to leak out of me."))
 		existing.duration = world.time + min(max(existing.duration - world.time, 0) + added_duration, 60 MINUTES)
-		target.check_stuffed_input(TRUE)
+		if(!ear_leak)
+			target.check_stuffed_input(TRUE)
 		return existing
-	var/leak_type = use_long ? /datum/status_effect/creampie_leak/long : /datum/status_effect/creampie_leak
-	var/datum/status_effect/creampie_leak/created = target.apply_status_effect(leak_type, orifice, min(added_duration, 60 MINUTES), load_color, silent)
-	if(istype(created))
+	var/datum/status_effect/creampie_leak/created = target.apply_status_effect(use_long ? long_type : normal_type, orifice, min(added_duration, 60 MINUTES), load_color, silent)
+	if(istype(created) && !ear_leak)
 		target.check_stuffed_input(TRUE)
 	return created
+
+/mob/living/carbon/human/proc/get_ear_leak()
+	RETURN_TYPE(/datum/status_effect/creampie_leak/ears)
+	return has_status_effect(/datum/status_effect/creampie_leak/ears/long) || has_status_effect(/datum/status_effect/creampie_leak/ears)
 
 /// Announce the incoming flavor directly so every successful intake has feedback.
 /datum/sex_controller/proc/add_oral_intake_reagent(mob/living/carbon/human/consumer, reagent_type, amount, repeat_intake = FALSE, extra_volume = null)
@@ -664,14 +697,14 @@
 	consumer.apply_status_effect(/datum/status_effect/buff/cum_consumed)
 	return TRUE
 
-/datum/sex_controller/proc/consume_oral_drips(mob/living/carbon/human/source)
+/datum/sex_controller/proc/consume_oral_drips(mob/living/carbon/human/source, target_part)
 	if(!source || !user || !source.sexcon)
 		return FALSE
 
 	var/datum/status_effect/creampie_leak/drip = source.has_status_effect(/datum/status_effect/creampie_leak/long)
 	if(!drip)
 		drip = source.has_status_effect(/datum/status_effect/creampie_leak)
-	if(!drip)
+	if(!drip || !(drip.orifice & target_part))
 		return FALSE
 
 	drip.sync_leak_clock()
@@ -715,6 +748,9 @@
 /datum/status_effect/facial/internal/tailmaw
 	id = "tailmaw_internal"
 
+/datum/status_effect/facial/internal/ears
+	id = "ear_internal"
+
 /datum/status_effect/facial/external
 	id = "cumshot"
 	alert_type = null // don't show an alert on screen
@@ -730,6 +766,7 @@
 	var/silent_on_apply = FALSE
 	var/orifice = SEX_PART_NULL
 	var/last_leak_clock
+	var/coverage_zone = BODY_ZONE_PRECISE_GROIN
 	var/next_clothing_check = 0
 	var/clothing_allows_dripping = FALSE
 
@@ -761,11 +798,11 @@
 	if(QDELETED(owner) || !isturf(get_turf(owner)))
 		return FALSE
 	var/tailmaw_leaking = (orifice & SEX_PART_TAIL_MAW) && get_manticore_tail(owner)
-	if(tailmaw_leaking || owner.sexcon?.bottom_exposed)
+	if(tailmaw_leaking || (coverage_zone == BODY_ZONE_PRECISE_GROIN && owner.sexcon?.bottom_exposed))
 		return TRUE
 	// Limit routine equipment scans; a real drip always requests a fresh check.
 	if(force_clothing_check || world.time >= next_clothing_check)
-		clothing_allows_dripping = get_location_accessible(owner, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE)
+		clothing_allows_dripping = get_location_accessible(owner, coverage_zone, skipundies = TRUE)
 		next_clothing_check = world.time + 1 SECONDS
 	return !!clothing_allows_dripping
 
@@ -773,6 +810,14 @@
 	id = "creampie_leak_long"
 	alert_type = null // don't show an alert on screen
 	tick_interval = 12 SECONDS
+	duration = 120 SECONDS
+
+/datum/status_effect/creampie_leak/ears
+	id = "creampie_leak_ears"
+	coverage_zone = BODY_ZONE_PRECISE_EARS
+
+/datum/status_effect/creampie_leak/ears/long
+	id = "creampie_leak_ears_long"
 	duration = 120 SECONDS
 
 /datum/status_effect/facial/on_apply()
@@ -831,6 +876,8 @@
 	log_combat(user, user, "Ejaculated")
 	if(!from_tailmaw && modular_try_handle_chastity_ejaculation())
 		return
+	if((knotted_part_partner & SEX_PART_EARS) && !both_allow_aural_interactions(knotted_owner, knotted_recipient))
+		knot_exit()
 	if(!from_tailmaw && user.getorganslot(ORGAN_SLOT_PENIS) && knotted_status == KNOTTED_AS_TOP && knotted_owner == user && ishuman(knotted_recipient) && !QDELETED(knotted_recipient) && knotted_recipient?.sexcon)
 		var/orifice = knotted_part_partner
 		var/is_oral_knot = (orifice & SEX_PART_JAWS) != SEX_PART_NULL
@@ -1781,6 +1828,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			continue
 		if(istype(action, /datum/sex_action/chastityplay) && !chastity_content_enabled_for_pair())
 			continue
+		if(!action.aural_consent_valid(user, target))
+			continue
 		if(!action.shows_on_menu(user, target))
 			continue
 		dat += "<td>"
@@ -1878,6 +1927,20 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(!current_action)
 		return
 	desire_stop = TRUE
+
+/datum/sex_controller/proc/try_stop_aural_action()
+	var/datum/sex_action/action = current_action ? SEX_ACTION(current_action) : null
+	if(action?.requires_aural_consent(user))
+		try_stop_current_action()
+
+/datum/sex_controller/proc/revoke_aural_interactions()
+	try_stop_aural_action()
+	for(var/datum/sex_controller/action_controller in panel_triumph_actions?.Copy())
+		if(!QDELETED(action_controller))
+			action_controller.try_stop_aural_action()
+	second_ear_knot?.knot_exit()
+	if(knotted_part_partner & SEX_PART_EARS)
+		knot_exit()
 
 /datum/sex_controller/proc/find_panel_tackle_pin()
 	if(QDELETED(user) || QDELETED(target) || user == target)
@@ -2171,6 +2234,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return FALSE
 	var/datum/sex_action/action = SEX_ACTION(action_type)
 	if(istype(action, /datum/sex_action/chastityplay) && !chastity_content_enabled_for_pair())
+		return FALSE
+	if(!action.aural_consent_valid(user, target))
 		return FALSE
 	if(!inherent_perform_check(action_type, incapacitated))
 		return FALSE
@@ -2500,6 +2565,36 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 					belly.add_wound(/datum/wound/slash/disembowel)
 					popwarning = FALSE
 
+/datum/sex_controller/proc/try_skull_crack(mob/living/carbon/human/target)
+	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && force > SEX_FORCE_MID)
+		if(prob(10) && !target.has_status_effect(/datum/status_effect/quivering))
+			target.apply_status_effect(/datum/status_effect/quivering)
+			target.confused += 25
+			target.OffBalance(30 SECONDS)
+		if(user?.client?.prefs?.extreme_erp && target?.client?.prefs?.extreme_erp)
+			if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER) && !target.has_wound(/datum/wound/fracture/head))
+				if(prob(10))
+					var/obj/item/bodypart/skull = target.get_bodypart(check_zone(BODY_ZONE_HEAD))
+					skull.add_wound(/datum/wound/fracture/head)
+
+/datum/sex_controller/proc/try_brain_crush(mob/living/carbon/human/target)
+	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && force == SEX_FORCE_LUDICROUS)
+		if(user?.client?.prefs?.extreme_erp && target?.client?.prefs?.extreme_erp)
+			if(prob(10) && !target.has_status_effect(/datum/status_effect/quivering))
+				target.apply_status_effect(/datum/status_effect/quivering)
+				target.confused += 25
+				target.OffBalance(30 SECONDS)
+			if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER))
+				if(popwarning == FALSE)
+					to_chat(user, span_danger("I can feel [target]'s brain squishing around my shaft; I may <b><i>END</i></b> them if I keep going."))
+					to_chat(target, span_danger("My... mind feels... fuzzy... [user] needs to... stop..."))
+					popwarning = TRUE
+				if(prob(1))
+					var/list/excluded = get_extreme_content_excluded_mobs(user)
+					user.visible_message(span_userdanger("[user]'s shaft delves too deep into [target]'s ear; a horrible <i>SQLCH</i> is heard as [target] goes limp!"), vision_distance = (do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE), ignored_mobs = excluded)
+					target.apply_damage(300, OXY)
+					popwarning = FALSE
+
 /datum/sex_controller/proc/try_jaw_crush(mob/living/carbon/human/target)
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && force > SEX_FORCE_MID)
 		if(user?.client?.prefs?.extreme_erp && target?.client?.prefs?.extreme_erp)
@@ -2587,6 +2682,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 #undef SEX_ZONE_MOUTH
 #undef SEX_ZONE_CHEST
 #undef SEX_ZONE_CHEST_GRAB
+#undef SEX_ZONE_EARS
+#undef SEX_ZONE_EARS_GRAB
 
 /datum/sex_controller/proc/get_tailmaw_fluid()
 	var/obj/item/organ/tail/manticore/tail = get_manticore_tail(user)

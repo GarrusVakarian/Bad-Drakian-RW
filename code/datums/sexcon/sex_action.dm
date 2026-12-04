@@ -56,6 +56,12 @@
 	var/cock_part = cock_on_target ? target_sex_part : user_sex_part
 	return (cock_part & SEX_PART_COCK) != 0
 
+/datum/sex_action/proc/requires_aural_consent(mob/living/carbon/human/user)
+	return !!(target_sex_part & SEX_PART_EARS)
+
+/datum/sex_action/proc/aural_consent_valid(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	return !requires_aural_consent(user) || both_allow_aural_interactions(user, target)
+
 /datum/sex_action/proc/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(solo)
 		if(user != target)

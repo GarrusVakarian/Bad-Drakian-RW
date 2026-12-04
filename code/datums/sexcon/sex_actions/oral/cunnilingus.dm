@@ -24,7 +24,7 @@
 		user.sexcon.do_thrust_animate(target)
 
 	user.sexcon.perform_sex_action(target, 2, 3, TRUE)
-	user.sexcon.consume_oral_drips(target)
+	user.sexcon.consume_oral_drips(target, SEX_PART_CUNT)
 	if(target.sexcon.check_active_ejaculation())
 		target.visible_message(span_love("[target] ejaculates into [user]'s mouth!"))
 		target.sexcon.cum_into(oral = TRUE, splashed_user = user)

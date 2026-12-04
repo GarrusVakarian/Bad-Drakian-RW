@@ -576,7 +576,7 @@
 	balloon_alert_to_viewers(gasptext, ignored_mobs = list(src))
 
 /mob/living/carbon/human/proc/deathgasp_noise()
-	if(HAS_TRAIT(src, TRAIT_NOBREATH))
+	if(HAS_TRAIT(src, TRAIT_NOBREATH) || istype(src, /mob/living/carbon/human/species/familiar))
 		return
 	var/gaspnoise
 	if(gender == MALE)

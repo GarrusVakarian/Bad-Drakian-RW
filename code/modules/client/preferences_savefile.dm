@@ -279,6 +279,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["no_language_fonts"]	>> no_language_fonts
 	S["no_language_icon"]	>> no_language_icon
 	S["hide_unavailable_emotes"] >> hide_unavailable_emotes
+	S["prevent_combat_self_hits"] >> prevent_combat_self_hits
 	S["hide_tongue_noise_warnings"] >> hide_tongue_noise_warnings
 	S["crt"]				>> crt
 	S["grain"]				>> grain
@@ -318,6 +319,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	hypnosis_content = sanitize_integer(hypnosis_content, 0, 1, FALSE)
 	S["cumflation_content"] >> cumflation_content
 	cumflation_content = sanitize_integer(cumflation_content, 0, 1, FALSE)
+	S["aural_interactions"] >> aural_interactions
+	aural_interactions = sanitize_integer(aural_interactions, 0, 1, FALSE)
 	S["shake"]				>> shake
 	S["no_redflash"] 		>> no_redflash
 	S["mastervol"]			>> mastervol
@@ -431,6 +434,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	instrumentvol = sanitize_integer(instrumentvol, 0, 100, initial(instrumentvol))
 	mastervol = sanitize_integer(mastervol, 0, 100, initial(mastervol))
 	hide_unavailable_emotes = sanitize_integer(hide_unavailable_emotes, 0, 1, initial(hide_unavailable_emotes))
+	prevent_combat_self_hits = sanitize_integer(prevent_combat_self_hits, 0, 1, initial(prevent_combat_self_hits))
 
 	//ROGUETOWN
 	parallax = PARALLAX_INSANE
@@ -524,6 +528,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["no_language_fonts"], no_language_fonts)
 	WRITE_FILE(S["no_language_icon"], no_language_icon)
 	WRITE_FILE(S["hide_unavailable_emotes"], hide_unavailable_emotes)
+	WRITE_FILE(S["prevent_combat_self_hits"], prevent_combat_self_hits)
 	WRITE_FILE(S["hide_tongue_noise_warnings"], hide_tongue_noise_warnings)
 	WRITE_FILE(S["crt"], crt)
 	WRITE_FILE(S["standardize_own_sprite"], standardize_own_sprite)
@@ -551,6 +556,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["rosewall_detection"], rosewall_detection)
 	WRITE_FILE(S["hypnosis_content"], hypnosis_content)
 	WRITE_FILE(S["cumflation_content"], cumflation_content)
+	WRITE_FILE(S["aural_interactions"], aural_interactions)
 	WRITE_FILE(S["shake"], shake)
 	WRITE_FILE(S["no_redflash"], no_redflash)
 	WRITE_FILE(S["lastclass"], lastclass)

@@ -419,6 +419,8 @@
 		qdel(awakener)
 		return null
 	awakener.apply_familiar_anatomy(prefs)
+	awakener.apply_familiar_preferences(prefs)
+	GLOB.actors_list["Wanderers"] += list("[awakener.mobid]" = "[awakener.real_name] as a Familiar<BR>")
 	if (from_lobby)
 		awakener.stop_sound_channel(CHANNEL_LOBBYMUSIC)
 
@@ -426,7 +428,6 @@
 	mind_datum.RemoveAllSpells()
 	if(summoner)
 		mind_datum.AddSpell(new /obj/effect/proc_holder/spell/self/message_summoner)
-	mind_datum.AddSpell(new /obj/effect/proc_holder/spell/self/familiar_nighteyes)
 	if(summoner?.mind && !summoner.mind.has_spell(/obj/effect/proc_holder/spell/self/message_familiar))
 		summoner.mind.AddSpell(new /obj/effect/proc_holder/spell/self/message_familiar)
 	if(!summoner)
@@ -443,6 +444,8 @@
 	if (summoner)
 		var/faction_to_add = "[summoner.mind.current.real_name]_faction" //Should stop necromancer's skellies from murdering the necromancer's pet.
 		awakener.faction |= faction_to_add
+
+	GLOB.character_ckey_list["[awakener.real_name] (familiar)"] = spawn_ckey
 
 	// Admin/game logging
 	if (summoner)

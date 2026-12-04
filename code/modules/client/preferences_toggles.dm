@@ -168,6 +168,7 @@
 		list("id" = "autopicking", "label" = "AutoPicking", "enabled" = !!owner.prefs.autopicking, "desc" = "Automatically continue mining after clicking or bumping a rock wall with a pickaxe in hand."),
 		list("id" = "show_rolls", "label" = "Show Rolls", "enabled" = !!owner.prefs.showrolls, "desc" = "Show combat and check roll details in chat."),
 		list("id" = "combat_strip", "label" = "Combat Mode Stripping", "enabled" = !!(owner.prefs.toggles & CMODE_STRIPPING), "desc" = "Allow opening strip menu while in combat mode."),
+		list("id" = "prevent_combat_self_hits", "label" = "Prevent Combat Self-Hits", "enabled" = !!owner.prefs.prevent_combat_self_hits, "desc" = "Ignore weapon attacks, punches, and targeted weapon specials aimed at yourself while in combat mode."),
 		list("id" = "hide_unavailable_emotes", "label" = "Hide Unavailable Noises", "enabled" = !!owner.prefs.hide_unavailable_emotes, "desc" = "Hide anatomy-specific noise verbs your current body cannot use."),
 		list("id" = "vocal_barks", "label" = "Hear Vocal Barks", "enabled" = !!owner.prefs.hear_barks, "desc" = "Enable hearing vocal bark sounds."),
 		list("id" = "compliance_notifs", "label" = "Compliance Notifications", "enabled" = !!owner.prefs.compliance_notifs, "desc" = "Show chat notices when compliance mode changes."),
@@ -187,6 +188,7 @@
 	var/list/content_entries = list(
 		list("id" = "anthro_noises", "label" = "Anthro Noise Emotes", "enabled" = !!(!owner.prefs.mute_anthro_noises), "desc" = "Play anthro noise emote sound effects."),
 		list("id" = "erp_panel", "label" = "Enable ERP Panel Interactions", "enabled" = !!owner.prefs.sexable, "desc" = "Allow others to use ERP panel interactions on you."),
+		list("id" = "aural_interactions", "label" = "Enable Aural Interactions", "enabled" = !!owner.prefs.aural_interactions, "desc" = "Both players must enable this to use aural ERP actions or grind an ear knot. Turning it off stops those actions and releases an ear knot."),
 		list("id" = "erp_visuals", "label" = "Enable ERP Visual Effects", "enabled" = !!owner.prefs.erp_visuals, "desc" = "Enable visual effects like hearts and screen overlays during ERP."),
 		list("id" = "chastity", "label" = "Enable Chastity Content", "enabled" = !!owner.prefs.chastenable, "desc" = "Show and allow chastity-related content."),
 		list("id" = "quiet_chastity", "label" = "Enable Quiet Chastity", "enabled" = !!owner.prefs.quiet_chastity, "disabled" = !owner.prefs.chastenable, "desc" = "Requires Enabled Chastity Content. Mutes automatic device sounds and notifications, including to yourself."),
@@ -321,6 +323,11 @@
 				owner.show_rolls()
 			if("combat_strip")
 				owner.cmode_strip()
+			if("prevent_combat_self_hits")
+				if(ui.user?.client != owner)
+					return FALSE
+				owner.prefs.prevent_combat_self_hits = !owner.prefs.prevent_combat_self_hits
+				owner.prefs.save_preferences()
 			if("hide_unavailable_emotes")
 				owner.toggle_hide_unavailable_emotes()
 			if("vocal_barks")
@@ -343,6 +350,10 @@
 				owner.mute_anthro_noises()
 			if("erp_panel")
 				owner.toggle_ERP()
+			if("aural_interactions")
+				if(usr?.client != owner)
+					return FALSE
+				owner.toggle_aural_interactions()
 			if("erp_visuals")
 				owner.toggle_ERP_visuals()
 			if("chastity")
@@ -843,6 +854,16 @@
 		to_chat(src, span_notice("You have revoked the permanent binding. Mortal means may now test the lock once more."))
 		log_game("[key_name(src)] disabled permanent chastity binding via humiliation prayer.")
 		message_admins("[key_name_admin(src)] disabled permanent chastity binding by reciting the humiliation prayer.")
+
+/client/proc/toggle_aural_interactions()
+	if(!prefs)
+		return
+	prefs.aural_interactions = !prefs.aural_interactions
+	if(!prefs.aural_interactions && ishuman(mob))
+		var/mob/living/carbon/human/H = mob
+		H.sexcon?.revoke_aural_interactions()
+	prefs.save_preferences()
+	to_chat(src, "Aural interactions are now [prefs.aural_interactions ? "enabled" : "disabled"].")
 
 /client/verb/toggle_extreme_ERP()// toggles gore, ryona, and other extreme content in the ERP panel. This is separate from the regular ERP toggle for users who want to avoid just the extreme content but are okay with milder stuff.
 	set category = "Options"

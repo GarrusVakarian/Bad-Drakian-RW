@@ -263,32 +263,22 @@
 			return TRUE
 	return FALSE
 
-/// Returns the highest AC worn, or held in hands.
-/mob/living/carbon/human/proc/highest_ac_worn(check_hands)
+/// Returns the highest armor class worn or held. Optionally writes the swimming class to the first entry.
+/mob/living/carbon/human/proc/highest_ac_worn(check_hands, list/swimming_class)
 	var/list/slots = list(wear_armor, wear_pants, wear_wrists, wear_shirt, gloves, head, shoes, wear_neck, wear_mask, wear_ring)
-	for(var/slot in slots)
-		if(isnull(slot) || !istype(slot, /obj/item/clothing))
-			slots.Remove(slot)
-	
-	var/highest_ac = ARMOR_CLASS_NONE
-
-	for(var/obj/item/clothing/C in slots)
-		if(C.armor_class)
-			if(C.armor_class > highest_ac)
-				highest_ac = C.armor_class
-				if(highest_ac == ARMOR_CLASS_HEAVY)
-					return highest_ac
 	if(check_hands)
-		var/mainh = get_active_held_item()
-		var/offh = get_inactive_held_item()
-		if(mainh && istype(mainh, /obj/item/clothing))
-			var/obj/item/clothing/CMH = mainh
-			if(CMH.armor_class > highest_ac)
-				highest_ac = CMH.armor_class 
-		if(offh && istype(offh, /obj/item/clothing))
-			var/obj/item/clothing/COH = offh
-			if(COH.armor_class > highest_ac)
-				highest_ac = COH.armor_class 
-	
+		slots += get_active_held_item()
+		slots += get_inactive_held_item()
+	var/highest_ac = ARMOR_CLASS_NONE
+	var/highest_swimming_ac = ARMOR_CLASS_NONE
+	for(var/obj/item/clothing/C in slots)
+		highest_ac = max(highest_ac, C.armor_class)
+		if(swimming_class)
+			var/swim_ac = isnull(C.swimming_armor_class) ? C.armor_class : C.swimming_armor_class
+			highest_swimming_ac = max(highest_swimming_ac, swim_ac)
+		if(highest_ac == ARMOR_CLASS_HEAVY && (!swimming_class || highest_swimming_ac == ARMOR_CLASS_HEAVY))
+			break
+	if(swimming_class)
+		swimming_class[1] = highest_swimming_ac
 	return highest_ac
 
