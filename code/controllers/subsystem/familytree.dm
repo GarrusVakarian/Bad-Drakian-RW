@@ -10,8 +10,7 @@
 
 SUBSYSTEM_DEF(familytree)
 	name = "familytree"
-	flags = SS_NO_FIRE
-	lazy_load = FALSE
+	ss_flags = SS_NO_FIRE
 
 	/*
 	* The family that kings, queens, and princes
@@ -97,7 +96,7 @@ SUBSYSTEM_DEF(familytree)
 		catch(var/exception/error)
 			stack_trace("Unable to read the relationship board: [error]")
 
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/familytree/proc/AddLocal(mob/living/carbon/human/H)
 	if(!H || istype(H, /mob/living/carbon/human/dummy))

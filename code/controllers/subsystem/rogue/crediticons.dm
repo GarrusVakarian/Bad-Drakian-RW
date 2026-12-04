@@ -38,7 +38,7 @@
 // One worker owns generation and its completion-relative cooldown, including when idle.
 SUBSYSTEM_DEF(crediticons)
 	name = "crediticons"
-	flags = SS_NO_INIT | SS_NO_FIRE
+	ss_flags = SS_NO_INIT | SS_NO_FIRE
 	var/list/portrait_queue = list()
 	var/worker_running = FALSE
 	var/list/wanted_portraits = list()
