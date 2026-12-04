@@ -373,7 +373,7 @@
 		var/mob/living/carbon/human/pet = locate(pet_ref)
 		if(QDELETED(pet))
 			continue
-		if(!(pet in CM.my_pets) && !(include_suspended && pet in CM.suspended_collar_pets))
+		if(!(pet in CM.my_pets) && !(include_suspended && (pet in CM.suspended_collar_pets)))
 			continue
 		valid += pet
 	return valid
