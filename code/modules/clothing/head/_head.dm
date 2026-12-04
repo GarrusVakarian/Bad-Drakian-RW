@@ -63,6 +63,8 @@
 				C.update_inv_wear_mask()
 
 /datum/component/storage/concrete/roguetown/hat/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
+	if(!istype(storing) || is_type_in_list(storing, cant_hold))
+		return FALSE
 	// we only want aesthetically head items, like flowercrowns, to be addable
 	if(!(storing.slot_flags & (ITEM_SLOT_HEAD|ITEM_SLOT_MASK|ITEM_SLOT_NECK)))
 		return FALSE
