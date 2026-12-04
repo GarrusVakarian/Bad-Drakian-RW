@@ -232,6 +232,7 @@
 	var/obj/item/organ/testicles/original_testicles = getorganslot(ORGAN_SLOT_TESTICLES)
 	if(original_testicles)
 		var/obj/item/organ/testicles/new_testicles = new /obj/item/organ/testicles()
+		new_testicles.ball_size = MAX_TESTICLES_SIZE
 		new_testicles.virility = original_testicles.virility
 		new_testicles.load_color = original_testicles.load_color
 		new_testicles.Insert(W, special = TRUE, drop_if_replaced = FALSE)
