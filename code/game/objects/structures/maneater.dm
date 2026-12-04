@@ -387,7 +387,7 @@
 		user.visible_message(span_warning("[user] tries to break free of [src]!"))
 
 	var/time2mount = CLAMP((user.STASTR * 2 * break_factor), 1, 99)
-	if(istype(src, /obj/structure/flora/roguegrass/maneater/real/juvenile))
+	if(istype(src, /obj/structure/flora/roguegrass/maneater/real/small))
 		time2mount *= 2
 	if(!do_after(user, 1.5 SECONDS, FALSE, src, TRUE, null, FALSE, TRUE))
 		user.visible_message(span_warning("[buckled_mob] stops struggling!"))
@@ -407,10 +407,10 @@
 	update_icon()
 
 
-//JUVENILE MANEATER
+//SMALL MANEATER
 
-/obj/structure/flora/roguegrass/maneater/real/juvenile
-	name = "juvenile maneater"
+/obj/structure/flora/roguegrass/maneater/real/small
+	name = "small maneater"
 	desc = "Green and vivid. This one seems smaller than usual."
 	icon = 'icons/roguetown/mob/monster/maneater.dmi'
 	icon_state = "maneater-hidden"
@@ -422,12 +422,12 @@
 	var/growth_time = 20 MINUTES
 
 
-/obj/structure/flora/roguegrass/maneater/real/juvenile/Initialize(mapload)
+/obj/structure/flora/roguegrass/maneater/real/small/Initialize(mapload)
 	. = ..()
 	transform = transform.Scale(0.75, 0.75)  // Start larger than an kobold.
 	addtimer(CALLBACK(src, PROC_REF(try_grow)), growth_time)
 
-/obj/structure/flora/roguegrass/maneater/real/juvenile/Crossed(atom/movable/AM)
+/obj/structure/flora/roguegrass/maneater/real/small/Crossed(atom/movable/AM)
 	..()
 	if(world.time <= last_eat + 5 SECONDS)
 		return
@@ -444,10 +444,10 @@
 
 	return
 
-/obj/structure/flora/roguegrass/maneater/real/juvenile/proc/try_grow()
+/obj/structure/flora/roguegrass/maneater/real/small/proc/try_grow()
 	if(growth_stage < max_growth_stage)
 		growth_stage++
-		// Largest juvenile stage stays under the adult's 1.0 size
+		// Largest growth stage stays under the adult's 1.0 size
 		transform = transform.Scale(1.1, 1.1)
 		visible_message(span_warning("[src] grows bigger!"))
 		playsound(loc, list('sound/vo/mobs/plant/attack (1).ogg','sound/vo/mobs/plant/attack (2).ogg','sound/vo/mobs/plant/attack (3).ogg','sound/vo/mobs/plant/attack (4).ogg'), 100, FALSE, -1)
@@ -461,9 +461,9 @@
 	myboy.planter = planter
 	qdel(src)
 
-/obj/structure/flora/roguegrass/maneater/real/juvenile/update_icon()
+/obj/structure/flora/roguegrass/maneater/real/small/update_icon()
 	..()
-	name = "juvenile " + name
+	name = "small " + name
 
 
 //MANEATER SEEDS
@@ -495,7 +495,7 @@
 		user.visible_message(span_notice("[user] begins planting a maneater seed."), \
 				span_notice("I begin planting the maneater seed."))
 		if(do_after(user, 10 SECONDS))
-			var/obj/structure/flora/roguegrass/maneater/real/juvenile/myboy = new(T)
+			var/obj/structure/flora/roguegrass/maneater/real/small/myboy = new(T)
 			myboy.planter = user
 			user.visible_message(span_notice("[user] plants a maneater seed."), \
 				span_notice("I plant the maneater seed."))

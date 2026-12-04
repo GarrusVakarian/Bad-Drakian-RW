@@ -49,7 +49,7 @@
 							/obj/structure/flora/ausbushes/ppflowers = 0.1,
 							/obj/structure/flora/ausbushes/ywflowers = 0.1,
 							/obj/structure/flora/roguegrass/maneater = 0.5,
-							/obj/structure/flora/roguegrass/maneater/real/juvenile = 0.5,
+							/obj/structure/flora/roguegrass/maneater/real/small = 0.5,
 							/obj/item/natural/stone = 1,
 							/obj/item/natural/rock = 1,
 							/obj/item/magic/artifact = 0.2,

@@ -1676,7 +1676,7 @@
 /turf/open/floor/carpet/red,
 /area/rogue/outdoors/mountains/decap/minotaurfort)
 "atq" = (
-/obj/structure/flora/roguegrass/maneater/real/juvenile,
+/obj/structure/flora/roguegrass/maneater/real/small,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/underdark/north)
 "atv" = (
@@ -16170,7 +16170,7 @@
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/woods/northwest)
 "dDL" = (
-/obj/structure/flora/roguegrass/maneater/real/juvenile,
+/obj/structure/flora/roguegrass/maneater/real/small,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/woods/southwest)
 "dDP" = (
@@ -30675,7 +30675,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/exposed/town/keep)
 "gUp" = (
-/obj/structure/flora/roguegrass/maneater/real/juvenile,
+/obj/structure/flora/roguegrass/maneater/real/small,
 /obj/structure/flora/roguegrass/bush{
 	icon_state = "bush4winter"
 	},
@@ -53292,7 +53292,7 @@
 /turf/open/floor/rogue/woodturned,
 /area/rogue/indoors/shelter)
 "lTT" = (
-/obj/structure/flora/roguegrass/maneater/real/juvenile,
+/obj/structure/flora/roguegrass/maneater/real/small,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/southwest)
 "lTX" = (
@@ -70524,7 +70524,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/underdarker/dunsouth)
 "pET" = (
-/obj/structure/flora/roguegrass/maneater/real/juvenile,
+/obj/structure/flora/roguegrass/maneater/real/small,
 /obj/structure/flora/roguegrass/bush{
 	icon_state = "bush3winter"
 	},
