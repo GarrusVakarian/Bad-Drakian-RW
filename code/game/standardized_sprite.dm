@@ -22,7 +22,10 @@
 		QDEL_NULL(standardized_sprite)
 		return
 	if(!standardized_sprite)
-		add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/standardized_sprite, "standardized_own_sprite", image(loc = src), AA_TARGET_SEE_APPEARANCE | AA_MATCH_TARGET_OVERLAYS)
+		var/image/owner_image = image(loc = src)
+		owner_image.alpha = 0
+		owner_image.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+		add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/standardized_sprite, "standardized_own_sprite", owner_image, AA_TARGET_SEE_APPEARANCE | AA_MATCH_TARGET_OVERLAYS)
 
 /mob/living/carbon/human/update_sneak_invis(reset = FALSE)
 	if(!standardized_sprite)
@@ -138,6 +141,8 @@
 
 	// Let the real appearance handle unscaled bodies and visibility transitions.
 	var/had_override = theImage.override
+	theImage.alpha = 0
+	theImage.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	if(had_override)
 		theImage.override = FALSE
 		theImage.icon = null
