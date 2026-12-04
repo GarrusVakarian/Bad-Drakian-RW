@@ -557,7 +557,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		return JOB_UNAVAILABLE_GENERIC
 	return JOB_AVAILABLE
 
-/mob/dead/new_player/proc/AttemptLateSpawn(rank, latejoin_villain = null)
+/mob/dead/new_player/proc/AttemptLateSpawn(rank, latejoin_villain = null, award_early_riser = FALSE)
 	if(spawning || latejoin_in_progress || !client || !mind)
 		return FALSE
 	var/client/join_client = client
@@ -717,6 +717,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	else
 		GLOB.respawncounts[character.ckey] = 1
 //	add_roundplayed(character.ckey)
+	if(award_early_riser && character.client == join_client && character.mind == join_mind)
+		SSticker.award_early_riser_bonus(character)
 	if(humanc)
 		SSrole_class_handler.setup_class_handler(humanc, at_spawn = TRUE)
 		try_apply_character_post_equipment(humanc)
