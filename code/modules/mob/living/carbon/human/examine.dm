@@ -123,11 +123,11 @@
 		obscure_name = FALSE
 
 	if(!obscure_name && !(name in unknown_names) && user.client && can_show_pq_sapling(user))
-		var/datum/asset/badge = get_asset_datum(/datum/asset/simple/pq_sapling)
-		badge.send(user.client)
-		var/sapling_asset = SSassets.transport.get_asset_url("pq-sapling.png")
-		var/sapling_icon = {"<img data-examine-icon src="[sapling_asset]" width="24" height="24" style="vertical-align:middle" alt="">"}
-		. += SPAN_TOOLTIP("This player may welcome a little guidance.", "<span style='color:#b6e0a5'>[sapling_icon] They are new to these lands.</span>")
+		// Inline the small sprite so chat can display it without a separate asset request.
+		var/static/sapling_image
+		if(!sapling_image)
+			sapling_image = icon2base64(icon('icons/pq-sapling.png'))
+		. += {"<span style="color:#b6e0a5" title="This player may welcome a little guidance."><img data-examine-icon src="data:image/png;base64,[sapling_image]" style="width:1em;height:1em;vertical-align:middle" alt=""> They are new to these lands.</span>"}
 
 	if(user.client?.prefs?.top_examine)
 		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, unknown_names, deadite_viewer)
