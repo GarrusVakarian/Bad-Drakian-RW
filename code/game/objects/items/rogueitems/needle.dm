@@ -173,26 +173,25 @@
 
 			if(cloth.obj_broken)
 				var/do_fix = FALSE
-				if(integrity_percentage >= 100)
-					user.visible_message(span_info("[user] fully repairs [I]."))
-					if(cloth.shoddy_repair && !unskilled)
-						to_chat(user, span_notice("My skilled hand has fully repaired this item."))
-					cloth.shoddy_repair = FALSE
-					do_fix = TRUE
-				else if(unskilled && integrity_percentage >= 60)
+				if(unskilled && integrity_percentage >= 60)
 					user.visible_message(span_info("[user] finishes field-repairing [I]."))
 					to_chat(user, span_warning("I should get this properly fixed by a skilled craftsman later."))
 					cloth.shoddy_repair = TRUE
+					do_fix = TRUE
+				else if (!unskilled && integrity_percentage >= 100)
+					user.visible_message(span_info("[user] fully repairs [I]."))
+					if (cloth.shoddy_repair)
+						to_chat(user, span_notice("My skilled hand has fully repaired this item."))
+						cloth.shoddy_repair = FALSE
 					do_fix = TRUE
 
 				if(do_fix)
 					cloth.obj_fix()
 					stringamt -= 1
 					return
-			else if(cloth.shoddy_repair && integrity_percentage >= 100)
+			else if (!cloth.obj_broken && !unskilled && cloth.shoddy_repair && integrity_percentage >= 100)
 				cloth.shoddy_repair = FALSE
-				if(!unskilled)
-					to_chat(user, span_notice("My skilled hand has fully repaired this item."))
+				to_chat(user, span_notice("My skilled hand has fully repaired this item."))
 
 			if(cloth.obj_integrity >= cloth.max_integrity)
 				return
