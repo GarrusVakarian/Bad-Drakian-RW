@@ -753,6 +753,13 @@
 							stress_type = dna.species.examine_stress_event_xenophobic
 						user.add_stress(stress_type)
 
+	if(user != src)
+		switch(dna.species.type)
+			if(/datum/species/werewolf)
+				. += span_red(SPAN_TOOLTIP("Most folk know verevolfs from warnings about Dendor's madness made manifest. A beast seen under the moon is cause to bar the door, though a verevolf can still speak and bargain.", "Gods above... a Verevolf!!"))
+			if(/datum/species/dragon)
+				. += span_red(SPAN_TOOLTIP("Few folk ever see a dragon. The stories name them as Matthios's champions, guardians of ancient hoards and fiercely defended territory. They may strike bargains with mortals who bring something worth offering.", "A towering dragon with heavy scales and broad wings!"))
+
 	if((user != src) && isliving(user))
 		var/mob/living/L = user
 		var/final_str = STASTR
