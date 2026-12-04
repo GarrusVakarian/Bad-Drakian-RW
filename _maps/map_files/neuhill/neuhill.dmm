@@ -39807,6 +39807,7 @@
 /area/rogue/under/town/basement)
 "ibv" = (
 /obj/effect/landmark/quest_spawner/hard,
+/obj/effect/landmark/quest_spawner/defense,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/bograt/sunken)
 "ibx" = (
@@ -62154,6 +62155,7 @@
 /area/rogue/outdoors/bograt/above)
 "mHI" = (
 /obj/effect/landmark/quest_spawner/hard,
+/obj/effect/landmark/quest_spawner/defense,
 /turf/open/water/swamp/deep,
 /area/rogue/outdoors/bograt/sunken)
 "mHK" = (
@@ -71241,6 +71243,7 @@
 /area/rogue/indoors/town/cell)
 "oGc" = (
 /obj/effect/landmark/quest_spawner/hard,
+/obj/effect/landmark/quest_spawner/defense,
 /turf/open/floor/rogue/grassgrey,
 /area/rogue/outdoors/bograt/sunken)
 "oGe" = (
@@ -110032,6 +110035,7 @@
 /area/rogue/outdoors/town/rockhill)
 "wLv" = (
 /obj/effect/landmark/quest_spawner/hard,
+/obj/effect/landmark/quest_spawner/defense,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/bograt/sunken)
 "wLx" = (
