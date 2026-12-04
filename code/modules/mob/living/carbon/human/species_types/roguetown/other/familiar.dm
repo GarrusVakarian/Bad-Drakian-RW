@@ -12,7 +12,7 @@
 	pass_flags = PASSMOB
 	see_in_dark = FAMILIAR_SEE_IN_DARK
 	faction = list("rogueanimal", "neutral")
-	base_intents = list(INTENT_HELP)
+	base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB)
 	ambushable = FALSE
 	footstep_type = FOOTSTEP_MOB_BAREFOOT
 	butcher_results = list(/obj/item/natural/stone = 1)
@@ -69,6 +69,21 @@
 
 /mob/living/carbon/human/species/familiar/get_emote_pitch()
 	return clamp(voice_pitch, 0.5, 2)
+
+/// Emote sounds for familiars... Mostly!
+/mob/living/carbon/human/species/familiar/get_sound(input)
+	switch(input)
+		if("aggro", "rage", "warcry")
+			return pick('sound/vo/mobs/vw/aggro (1).ogg', 'sound/vo/mobs/vw/aggro (2).ogg')
+		if("pain", "paincrit", "painscream", "agony", "firescream", "scream")
+			return pick('sound/vo/mobs/vw/pain (1).ogg', 'sound/vo/mobs/vw/pain (2).ogg', 'sound/vo/mobs/vw/pain (3).ogg')
+		if("idle", "cidle", "chuckle", "laugh", "giggle", "whimper", "sigh")
+			return pick('sound/vo/mobs/vw/idle (1).ogg', 'sound/vo/mobs/vw/idle (2).ogg', 'sound/vo/mobs/vw/idle (3).ogg', 'sound/vo/mobs/vw/idle (4).ogg')
+
+/mob/living/carbon/human/species/familiar/proc/get_snake_sound(input)
+	switch(input)
+		if("aggro", "rage", "warcry", "pain", "paincrit", "painscream", "agony", "firescream", "scream")
+			return 'sound/vo/mobs/snake/hiss.ogg'
 
 /mob/living/carbon/human/species/familiar/proc/apply_familiar_anatomy(datum/familiar_prefs/preferences)
 	if(!preferences)
@@ -273,6 +288,11 @@
 	STASPD = 5
 	STALUC = 9
 
+/mob/living/carbon/human/species/familiar/pondstone_toad/get_sound(input)
+	switch(input)
+		if("idle", "cidle", "chuckle", "laugh", "giggle", "whimper", "sigh")
+			return pick(SPOOKY_FROG)
+
 /mob/living/carbon/human/species/familiar/mist_lynx
 	name = "Mist Lynx"
 	desc = "A ghostlike lynx, its eyes gleaming like twin moons. It never seems to blink, even when you're not looking."
@@ -290,6 +310,9 @@
 	STASPD = 13
 	STALUC = 9
 
+/mob/living/carbon/human/species/familiar/mist_lynx/get_sound(input)
+	return get_feline_sound(input)
+
 /mob/living/carbon/human/species/familiar/rune_rat
 	name = "Rune Rat"
 	desc = "This rat leaves fading runes in the air as it twitches. The smell of old paper clings to its fur."
@@ -303,6 +326,15 @@
 	STACON = 7
 	STAWIL = 8
 	STASPD = 11
+
+/mob/living/carbon/human/species/familiar/rune_rat/get_sound(input)
+	switch(input)
+		if("aggro", "rage", "warcry")
+			return pick('sound/vo/mobs/rat/aggro (1).ogg', 'sound/vo/mobs/rat/aggro (2).ogg', 'sound/vo/mobs/rat/aggro (3).ogg')
+		if("pain", "paincrit", "painscream", "agony", "firescream", "scream")
+			return pick('sound/vo/mobs/rat/pain (1).ogg', 'sound/vo/mobs/rat/pain (2).ogg', 'sound/vo/mobs/rat/pain (3).ogg')
+		if("idle", "cidle", "chuckle", "laugh", "giggle", "whimper", "sigh")
+			return pick('sound/vo/mobs/rat/rat_life.ogg', 'sound/vo/mobs/rat/rat_life2.ogg', 'sound/vo/mobs/rat/rat_life3.ogg')
 
 /mob/living/carbon/human/species/familiar/vaporroot_wisp
 	name = "Vaporroot Wisp"
@@ -335,6 +367,9 @@
 	STASPD = 8
 	STALUC = 8
 
+/mob/living/carbon/human/species/familiar/ashcoiler/get_sound(input)
+	return get_snake_sound(input)
+
 /mob/living/carbon/human/species/familiar/glimmer_hare
 	name = "Glimmer Hare"
 	desc = "A quick, nervy creature. Light bends strangely around its translucent body."
@@ -349,6 +384,13 @@
 	STAWIL = 9
 	STASPD = 9
 	STALUC = 11
+
+/mob/living/carbon/human/species/familiar/glimmer_hare/get_sound(input)
+	switch(input)
+		if("aggro", "rage", "warcry")
+			return 'sound/vo/mobs/rabbit/rabbit_alert.ogg'
+		if("pain", "paincrit", "painscream", "agony", "firescream", "scream")
+			return pick('sound/vo/mobs/rabbit/rabbit_pain1.ogg', 'sound/vo/mobs/rabbit/rabbit_pain2.ogg')
 
 /mob/living/carbon/human/species/familiar/hollow_antlerling
 	name = "Hollow Antlerling"
@@ -383,6 +425,9 @@
 	STAWIL = 11
 	STASPD = 6
 	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/gravemoss_serpent/get_sound(input)
+	return get_snake_sound(input)
 
 /mob/living/carbon/human/species/familiar/starfield_crow
 	name = "Starfield Zad"
@@ -522,3 +567,15 @@
 	STAWIL = 8
 	STASPD = 11
 	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/magicat/get_sound(input)
+	return get_feline_sound(input)
+
+/mob/living/carbon/human/species/familiar/proc/get_feline_sound(input)
+	switch(input)
+		if("aggro", "rage", "warcry")
+			return pick('sound/vo/mobs/cat/roar1.ogg', 'sound/vo/mobs/cat/roar2.ogg', 'sound/vo/mobs/cat/roar3.ogg', 'sound/vo/mobs/cat/roar4.ogg')
+		if("pain", "paincrit", "painscream", "agony", "firescream", "scream")
+			return pick('sound/vo/mobs/cat/cat_meow1.ogg', 'sound/vo/mobs/cat/cat_meow2.ogg', 'sound/vo/mobs/cat/cat_meow3.ogg', 'sound/vo/mobs/cat/cat_meow4.ogg')
+		if("idle", "cidle", "chuckle", "laugh", "giggle", "whimper", "sigh")
+			return pick('sound/vo/mobs/cat/cat_purr1.ogg', 'sound/vo/mobs/cat/cat_purr2.ogg', 'sound/vo/mobs/cat/mrrp.ogg', 'sound/vo/mobs/cat/trill.ogg')
