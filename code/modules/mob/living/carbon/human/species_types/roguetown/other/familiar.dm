@@ -127,19 +127,33 @@
 	update_body()
 	return TRUE
 
-/mob/living/carbon/human/species/familiar/examine(mob/user)
-	. = ..()
-	var/datum/familiar_prefs/familiar_preferences = client?.prefs?.familiar_prefs
-	if(familiar_preferences && (familiar_preferences.familiar_flavortext || familiar_preferences.familiar_headshot_link || familiar_preferences.familiar_ooc_notes))
-		. += "<a href='?src=[REF(src)];task=view_fam_headshot;'>Examine closer</a>"
-
-/mob/living/carbon/human/species/familiar/Topic(href, list/href_list)
-	. = ..()
-	if(href_list["task"] != "view_fam_headshot" || !ismob(usr))
-		return
-	var/datum/familiar_prefs/familiar_preferences = client?.prefs?.familiar_prefs
-	if(familiar_preferences)
-		show_familiar_preview(usr, familiar_preferences)
+/// Replacement system for old familiar preferences proc. It's worth noting this is based of of existing 
+/// gnoll systems.
+/mob/living/carbon/human/species/familiar/proc/apply_familiar_preferences(datum/familiar_prefs/preferences)
+	if(!preferences)
+		return FALSE
+	headshot_link = valid_headshot_link(null, preferences.familiar_headshot_link, TRUE) ? preferences.familiar_headshot_link : null
+	headshot_zoom = HEADSHOT_ZOOM_MIN
+	headshot_x = HEADSHOT_X_DEFAULT
+	headshot_y = HEADSHOT_Y_DEFAULT
+	headshot_framed = FALSE
+	flavortext = preferences.familiar_flavortext
+	nsfwflavortext = preferences.nsfwflavortext
+	ooc_notes = preferences.familiar_ooc_notes
+	erpprefs = preferences.erpprefs
+	rumour = preferences.rumour
+	noble_gossip = preferences.noble_gossip
+	ooc_extra = null
+	ooc_extra_img = preferences.familiar_ooc_extra
+	ooc_extra_img_link = preferences.familiar_ooc_extra_link
+	nsfw_ooc_extra_img = null
+	nsfw_ooc_extra_img_link = null
+	song_title = null
+	song_artist = null
+	img_gallery = list()
+	nsfw_img_gallery = list()
+	pronouns = preferences.familiar_pronouns
+	return TRUE
 
 /mob/living/carbon/human/species/familiar/proc/drop_stored_books()
 	for(var/obj/item/stored_item in stored_books)

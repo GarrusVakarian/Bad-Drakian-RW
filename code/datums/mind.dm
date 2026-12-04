@@ -350,7 +350,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		// skipped both ways, or the shell's empty fields overwrite it and animals show the player's notes
 		if(ishuman(current))
 			var/mob/living/carbon/human/old_human = current
-			if(!old_human.is_shapeshift_shell())
+			if(!old_human.is_shapeshift_shell() && !istype(old_human, /mob/living/carbon/human/species/familiar))
 				if(!player_card)
 					player_card = new
 				player_card.capture_from(old_human)
@@ -381,7 +381,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	if(curses && curses.len)
 		apply_curses_to_mob(current, src)
 	new_character.mind = src							//and associate our new body with ourself
-	if(ishuman(new_character) && player_card)
+	if(ishuman(new_character) && player_card && !istype(new_character, /mob/living/carbon/human/species/familiar))
 		var/mob/living/carbon/human/new_human = new_character
 		player_card.apply_card_to(new_human)
 	for(var/datum/antagonist/A in antag_datums)	//Makes sure all antag datums effects are applied in the new body

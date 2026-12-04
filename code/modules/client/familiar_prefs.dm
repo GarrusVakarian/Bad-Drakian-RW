@@ -12,6 +12,10 @@
 	var/familiar_ooc_notes_display
 	var/familiar_ooc_extra
 	var/familiar_ooc_extra_link
+	var/nsfwflavortext
+	var/erpprefs
+	var/rumour
+	var/noble_gossip
 	var/familiar_pronouns = THEY_THEM // Default pronouns
 	var/list/genitals = list(
 		"penis" = FALSE,
@@ -156,7 +160,13 @@
 
 	dat += "<br><b>Flavortext:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_flavortext;task=input'>Change</a>"
 
+	dat += "<br><b>NSFW Flavortext:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_nsfwflavortext;task=input'>Change</a>"
+
 	dat += "<br><b>OOC Notes:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_ooc_notes;task=input'>Change</a>"
+
+	dat += "<br><b>ERP Preferences:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_erpprefs;task=input'>Change</a>"
+
+	dat += "<br><b>Rumours & Noble Gossip:</b> <a href='?_src_=familiar_prefs;preference=familiar_rumour;task=input'>Set Rumours</a> <a href='?_src_=familiar_prefs;preference=familiar_gossip;task=input'>Set Gossip</a>"
 
 	dat += "<br><b>Familiar OOC Extra:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_ooc_extra;task=input'>Change</a>"
 
@@ -341,6 +351,50 @@
 			to_chat(user, "<span class='notice'>Successfully updated Familiar OOC Extra with [info]</span>")
 			log_game("[user] has set their Familiar OOC Extra to '[link]'.")
 
+		if("familiar_nsfwflavortext")
+			to_chat(user, "<span class='notice'>["<span class='bold'>NSFW Flavortext can be used for setting things like body descriptions and other physical details that may be conisdered explicit.</span>"]</span>")
+			to_chat(user, "<font color = '#d6d6d6'>Leave blank to clear.</font>")
+			var/new_nsfwflavortext = tgui_input_text(user, "Input your Familiar character description:", "NSFW Flavortext", nsfwflavortext, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+			if(new_nsfwflavortext == null)
+				return
+			nsfwflavortext = length(new_nsfwflavortext) ? new_nsfwflavortext : null
+			to_chat(user, span_notice("Successfully updated familiar NSFW flavortext."))
+			log_game("[user] has set their familiar NSFW flavortext.")
+
+		if("familiar_erpprefs")
+			to_chat(user, "<span class='notice'>["<span class='bold'>Erotic Roleplay preferences. If you put 'anything goes' or 'no limits' here, do not be surprised if people take you up on it.</span>"]</span>")
+			to_chat(user, "<font color = '#d6d6d6'>Leave blank to clear.</font>")
+			var/new_erpprefs = tgui_input_text(user, "Input your preferences:", "ERP Preferences", erpprefs, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+			if(new_erpprefs == null)
+				return
+			erpprefs = length(new_erpprefs) ? new_erpprefs : null
+			to_chat(user, span_notice("Successfully updated familiar ERP preferences."))
+			log_game("[user] has set their familiar ERP preferences.")
+
+		if("familiar_rumour")
+			to_chat(user, span_notice("Rumours are things others might know, or think they know about you. They don't have to be precise, or even true.\n<b>Avoid explicit bodily descriptions.</b>"))
+			var/new_rumour = tgui_input_text(user, "Input rumours about your familiar: (400 Character Limit)", "Rumours", rumour, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+			if(new_rumour == null)
+				return
+			if(length(new_rumour) > 400)
+				to_chat(user, span_warning("Rumours cannot exceed 400 characters."))
+			else
+				rumour = length(new_rumour) ? new_rumour : null
+				to_chat(user, span_notice("Successfully updated familiar rumours."))
+				log_game("[user] has set their familiar's rumour.")
+
+		if("familiar_gossip")
+			to_chat(user, span_notice("Gossip is only known in Noble circles. It doesn't have to be precise or true.\n<b>Avoid explicit bodily descriptions.</b>"))
+			var/new_gossip = tgui_input_text(user, "Input noble gossip about your familiar: (400 Character Limit)", "Noble Gossip", noble_gossip, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+			if(new_gossip == null)
+				return
+			if(length(new_gossip) > 400)
+				to_chat(user, span_warning("Gossip cannot exceed 400 characters."))
+			else
+				noble_gossip = length(new_gossip) ? new_gossip : null
+				to_chat(user, span_notice("Successfully updated familiar noble gossip."))
+				log_game("[user] has set their familiar's noble gossip.")
+
 		if ("familiar_queue")
 			if (task == "join")
 				var/datum/preferences/prefs = user?.client?.prefs
@@ -394,6 +448,10 @@
 	S["familiar_ooc_notes"]				>> familiar_ooc_notes
 	S["familiar_ooc_extra"]				>> familiar_ooc_extra
 	S["familiar_ooc_extra_link"]		>> familiar_ooc_extra_link
+	S["familiar_nsfwflavortext"]		>> nsfwflavortext
+	S["familiar_erpprefs"]				>> erpprefs
+	S["familiar_rumour"]				>> rumour
+	S["familiar_noble_gossip"]			>> noble_gossip
 	S["familiar_genitals_penis"]		>> genitals["penis"]
 	S["familiar_genitals_vagina"]		>> genitals["vagina"]
 	S["familiar_genitals_breasts"]		>> genitals["breasts"]
@@ -413,6 +471,10 @@
 		WRITE_FILE(S["familiar_ooc_notes"] , familiar_ooc_notes)
 		WRITE_FILE(S["familiar_ooc_extra"] , familiar_ooc_extra)
 		WRITE_FILE(S["familiar_ooc_extra_link"] , familiar_ooc_extra_link)
+		WRITE_FILE(S["familiar_nsfwflavortext"] , nsfwflavortext)
+		WRITE_FILE(S["familiar_erpprefs"] , erpprefs)
+		WRITE_FILE(S["familiar_rumour"] , rumour)
+		WRITE_FILE(S["familiar_noble_gossip"] , noble_gossip)
 		WRITE_FILE(S["familiar_genitals_penis"] , genitals["penis"])
 		WRITE_FILE(S["familiar_genitals_vagina"] , genitals["vagina"])
 		WRITE_FILE(S["familiar_genitals_breasts"] , genitals["breasts"])
