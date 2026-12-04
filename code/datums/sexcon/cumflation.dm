@@ -28,11 +28,12 @@
 		clear_stuffed_intake()
 
 /mob/living/carbon/human/proc/stuffed_threshold_multiplier()
+	var/is_dragon = is_species(src, /datum/species/dragon)
 	var/multiplier = 1
-	if(HAS_TRAIT(src, TRAIT_BIGGUY) || HAS_TRAIT(src, TRAIT_LARGE_FRAME))
+	if(is_dragon || HAS_TRAIT(src, TRAIT_BIGGUY) || HAS_TRAIT(src, TRAIT_LARGE_FRAME))
 		multiplier += 0.5
 	var/obj/item/bodypart/taur/taur_parts = get_taur_tail()
-	if(istype(taur_parts))
+	if(is_dragon || istype(taur_parts))
 		multiplier += 0.5
 	if(isseelie(src))
 		multiplier /= 3
