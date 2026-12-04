@@ -450,7 +450,7 @@ SUBSYSTEM_DEF(job)
 					continue
 				SSgamemode.queued_villains[player.ckey] = job_title
 				unassigned -= player
-				player.ready = PLAYER_NOT_READY
+				player.set_lobby_ready(PLAYER_NOT_READY)
 				break
 
 	HandleFeedbackGathering()
@@ -924,7 +924,7 @@ SUBSYSTEM_DEF(job)
 	JobDebug("Player rejected :[player]")
 	to_chat(player, "<b>I couldn't find a job to be..</b>")
 	unassigned -= player
-	player.ready = PLAYER_NOT_READY
+	player.set_lobby_ready(PLAYER_NOT_READY)
 
 
 /datum/controller/subsystem/job/Recover()

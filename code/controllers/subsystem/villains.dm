@@ -26,7 +26,7 @@
 		if(!job_title || !player.client || player.spawning)
 			continue
 		to_chat(player, span_boldwarning("You have been chosen for villainy as a [job_title]!"))
-		player.AttemptLateSpawn(job_title)
+		player.AttemptLateSpawn(job_title, award_early_riser = TRUE)
 	queued_villains = list()
 
 /datum/controller/subsystem/gamemode/proc/offer_werewolf_latejoin(datum/round_event/antagonist/solo/werewolf/event)

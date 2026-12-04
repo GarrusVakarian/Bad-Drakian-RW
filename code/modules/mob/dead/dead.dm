@@ -47,7 +47,7 @@ INITIALIZE_IMMEDIATE(/mob/dead)
 	loc = destination
 	Moved(oldloc, NONE, TRUE)
 
-/mob/dead/new_player/proc/lobby_refresh(actor_list)
+/mob/dead/new_player/proc/lobby_refresh(actor_list, list/early_risers)
 	set waitfor = 0
 	if(!client)
 		return
@@ -91,11 +91,16 @@ INITIALIZE_IMMEDIATE(/mob/dead)
 	)
 	// Ready bonus
 	var/bonus_html
-	if (src.ready)
+	if(ready == PLAYER_READY_TO_PLAY)
 		bonus_html = span_good("Ready Bonus!")
 	else
 		bonus_html = span_highlight("No bonus! Ready up!")
-	client << output(bonus_html, "lobby_window.browser:update_ready_bonus")
+	var/early_riser_html
+	if(SSticker.has_early_riser_bonus(src, early_risers))
+		early_riser_html = span_good("Early Riser Bonus!")
+	else
+		early_riser_html = span_highlight("Early Riser Bonus")
+	client << output("[bonus_html] &middot; [early_riser_html]", "lobby_window.browser:update_ready_bonus")
 	client << output(actor_list, "lobby_window.browser:update_jobs")
 
 /mob/dead/new_player/proc/open_lobby()

@@ -295,6 +295,7 @@
 
 	if(curcomm < 100 || get_playerquality(key) < RCP_CONTRIBUTION_CAP)
 		adjust_playerquality(round(amt/10,0.1), ckey(key))
+	return TRUE
 
 /proc/get_roundpoints(key)
 	if(!key)
