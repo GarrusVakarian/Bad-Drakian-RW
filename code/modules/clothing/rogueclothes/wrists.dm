@@ -545,6 +545,25 @@
 	. = ..()
 	AddComponent(/datum/component/hidden_blades, 'sound/misc/grapple_attach.ogg', 'sound/misc/grapple_reel.ogg')
 
+/obj/item/clothing/wrists/roguetown/bracers/arbiter
+	name = "blacksteeled bracers"
+	desc = "Discretion had always been the better part of valour, and nobody understands that better than the one holding an ace up their sleeve."
+	color = null
+	armor = ARMOR_PLATE_BSTEEL //chausses parity, unique
+	icon = 'icons/roguetown/clothing/special/hand.dmi'
+	icon_state = "bracersheath"
+
+/obj/item/clothing/wrists/roguetown/bracers/arbiter/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/hidden_blades, 'sound/foley/equip/scabbard_holster.ogg', 'sound/foley/equip/swordsmall1.ogg', 1, TRUE)
+
+
+/obj/item/clothing/wrists/roguetown/bracers/arbiter/attack_right(mob/user)
+	var/datum/component/hidden_blades/concealment = GetComponent(/datum/component/hidden_blades)
+	if(concealment?.deploy(user))
+		return TRUE
+	return ..()
+
 /obj/item/clothing/wrists/roguetown/bracers/artificed/attack_right(mob/user)
 	var/datum/component/hidden_blades/concealment = GetComponent(/datum/component/hidden_blades)
 	if(concealment?.deploy(user))

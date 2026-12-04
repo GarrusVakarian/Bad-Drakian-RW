@@ -1,12 +1,16 @@
 /datum/component/hidden_blades
 	var/insert_sound
 	var/deploy_sound
+	var/blade_capacity = 2
+	var/restrict_to_stakes = FALSE
 
-/datum/component/hidden_blades/Initialize(insert_sound, deploy_sound)
+/datum/component/hidden_blades/Initialize(insert_sound, deploy_sound, blade_capacity = 2, restrict_to_stakes = FALSE)
 	if(!istype(parent, /obj/item/clothing/wrists))
 		return COMPONENT_INCOMPATIBLE
 	src.insert_sound = insert_sound
 	src.deploy_sound = deploy_sound
+	src.blade_capacity = blade_capacity
+	src.restrict_to_stakes = restrict_to_stakes
 
 /datum/component/hidden_blades/RegisterWithParent()
 	RegisterSignal(parent, COMSIG_PARENT_ATTACKBY, PROC_REF(stow))
@@ -19,8 +23,10 @@
 	SIGNAL_HANDLER
 	if(!istype(blade) || !istype(user) || bracer.loc != user || !user.get_held_index_of_item(blade) || user.used_intent?.type != /datum/intent/use)
 		return NONE
-	if(length(bracer.contents) >= 2)
-		to_chat(user, span_warning("My [bracer] already has two blades slotted into it."))
+	if(restrict_to_stakes && !istype(blade, /obj/item/rogueweapon/huntingknife/idagger/stake) && !istype(blade, /obj/item/rogueweapon/huntingknife/idagger/silver/stake))
+		return NONE
+	if(length(bracer.contents) >= blade_capacity)
+		to_chat(user, span_warning("My [bracer] is already full."))
 		return COMPONENT_NO_AFTERATTACK
 	if(bracer.obj_integrity <= 0)
 		to_chat(user, span_warning("The concealment is jammed!"))
