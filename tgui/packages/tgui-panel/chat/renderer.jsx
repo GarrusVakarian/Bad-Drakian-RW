@@ -354,6 +354,7 @@ export class ChatRenderer {
     });
     // Flush the queue
     this.tryFlushQueue();
+    this.events.emit('mounted');
   }
 
   unmount() {

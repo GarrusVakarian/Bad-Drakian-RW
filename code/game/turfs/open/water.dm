@@ -151,16 +151,21 @@
 	if(!ishuman(swimmer))
 		return 0
 	var/mob/living/carbon/human/human_swimmer = swimmer
-	var/ac = human_swimmer.highest_ac_worn(check_hands = TRUE)
+	var/list/swimming_class = list(ARMOR_CLASS_NONE)
+	var/ac = human_swimmer.highest_ac_worn(check_hands = TRUE, swimming_class = swimming_class)
 	var/xpmod = BASE_XP_GAIN
 	var/base_drain = BASE_STAM_DRAIN
 
 	switch(ac)
 		if(ARMOR_CLASS_HEAVY)
 			xpmod = HEAVY_XP_GAIN
-			base_drain = HEAVY_ARMOR_PENALTY
 		if(ARMOR_CLASS_MEDIUM)
 			xpmod = MEDIUM_XP_GAIN
+
+	switch(swimming_class[1])
+		if(ARMOR_CLASS_HEAVY)
+			base_drain = HEAVY_ARMOR_PENALTY
+		if(ARMOR_CLASS_MEDIUM)
 			base_drain = MEDIUM_ARMOR_PENALTY
 
 	var/abyssor_swim_bonus = HAS_TRAIT(human_swimmer, TRAIT_ABYSSOR_SWIM) ? 5 : 0

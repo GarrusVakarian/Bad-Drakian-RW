@@ -344,6 +344,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/autoconsume = FALSE
 	var/autowoodcut = TRUE
 	var/autopicking = TRUE
+	var/prevent_combat_self_hits = FALSE
 	var/runmode = FALSE
 	var/no_examine_blocks = FALSE
 	var/no_autopunctuate = FALSE
@@ -665,6 +666,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"maneater_encounters",
 		"autoconsume",
 		"autopicking",
+		"prevent_combat_self_hits",
 		"autowoodcut",
 		"chastenable",
 		"chatheadshot",
@@ -742,7 +744,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
 	// Shared NEW reminder for additions to Content Toggles.
-	revision = 5
+	revision = 6
 	label = "Content Toggles"
 
 /datum/character_sheet_feature/roleplay_ad
@@ -975,7 +977,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		return
 	var/list/features = get_character_sheet_features()
 	for(var/feature_id in features)
-		// The new consent announcement supersedes the introductory toggles reminder.
+		// The toggles update supersedes the introductory reminder.
 		if(feature_id == "content_toggles" && (content_toggles_intro || character_sheet_feature_is_new("hypnosis_consent")))
 			continue
 		if(!character_sheet_feature_is_new(feature_id))

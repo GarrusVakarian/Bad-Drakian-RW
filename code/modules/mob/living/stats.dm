@@ -93,24 +93,24 @@
 				H.eye_color = "ff0000"
 				H.voice_color = "ff0000"
 
-/mob/living/proc/get_stat(stat)
+/mob/living/proc/get_stat(stat, include_overflow = FALSE)
 	if(!stat)
 		return
 	switch(stat)
 		if(STAT_STRENGTH)
-			return STASTR
+			return STASTR + (include_overflow ? BUFSTR : 0)
 		if(STAT_PERCEPTION)
-			return STAPER
+			return STAPER + (include_overflow ? BUFPER : 0)
 		if(STAT_INTELLIGENCE)
-			return STAINT
+			return STAINT + (include_overflow ? BUFINT : 0)
 		if(STAT_CONSTITUTION)
-			return STACON
+			return STACON + (include_overflow ? BUFCON : 0)
 		if(STAT_WILLPOWER)
-			return STAWIL
+			return STAWIL + (include_overflow ? BUFEND : 0)
 		if(STAT_SPEED)
-			return STASPD
+			return STASPD + (include_overflow ? BUFSPE : 0)
 		if(STAT_FORTUNE)
-			return STALUC
+			return STALUC + (include_overflow ? BUFLUC : 0)
 		else
 			CRASH("get_stat called on [src] with an erroneous stat flag: [stat]")
 

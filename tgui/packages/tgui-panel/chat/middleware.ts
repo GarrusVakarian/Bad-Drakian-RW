@@ -39,8 +39,51 @@ import { selectChat, selectCurrentChatPage } from './selectors';
 // List of blacklisted tags
 const FORBID_TAGS = ['a', 'iframe', 'link', 'video'];
 
-const saveChatToStorage = async (store: Store) => {
-  const state = selectChat(store.getState());
+const CHAT_HISTORY_KEY = 'chat-messages';
+const CHAT_RECOVERY_KEY = 'chat-messages-recovery';
+const CHAT_HISTORY_RETRY_DELAY = 500;
+
+const readChatHistory = async (key: string) => {
+  const messages = await storage.get(key);
+  if (messages != null && !Array.isArray(messages)) {
+    throw new TypeError('Saved chat history is not an array.');
+  }
+  return messages;
+};
+
+const readChatHistoryWithRetry = async (key: string) => {
+  try {
+    return await readChatHistory(key);
+  } catch {
+    await new Promise((resolve) =>
+      setTimeout(resolve, CHAT_HISTORY_RETRY_DELAY),
+    );
+    return readChatHistory(key);
+  }
+};
+
+const selectChatHistory = async () => {
+  // Once a recovery log exists, it contains the newest history. Leave the
+  // previous log intact and continue using the recovery log across reconnects.
+  const recovery = await readChatHistoryWithRetry(CHAT_RECOVERY_KEY);
+  if (recovery != null) {
+    return { key: CHAT_RECOVERY_KEY, messages: recovery };
+  }
+
+  try {
+    const messages = await readChatHistoryWithRetry(CHAT_HISTORY_KEY);
+    return { key: CHAT_HISTORY_KEY, messages };
+  } catch (error) {
+    console.warn('Saving new chat to a recovery log.', error);
+    return { key: CHAT_RECOVERY_KEY, messages: undefined };
+  }
+};
+
+const saveChatToStorage = async (
+  store: Store,
+  historyKey: string,
+  saveTabSettings: boolean,
+) => {
   const fromIndex = Math.max(
     0,
     chatRenderer.messages.length - MAX_CHAT_MESSAGES,
@@ -48,44 +91,118 @@ const saveChatToStorage = async (store: Store) => {
   const messages = chatRenderer.messages
     .slice(fromIndex)
     .map((message) => serializeMessage(message));
-  storage.set('chat-state', state);
-  storage.set('chat-messages', messages);
+  await Promise.all([
+    ...(saveTabSettings
+      ? [storage.set('chat-state', selectChat(store.getState()))]
+      : []),
+    storage.set(historyKey, messages),
+  ]);
 };
 
-const loadChatFromStorage = async (store: Store) => {
-  const [state, messages] = await Promise.all([
-    storage.get('chat-state'),
-    storage.get('chat-messages'),
+const loadChatFromStorage = async (
+  store: Store,
+  onTabReadError: (error: unknown) => void,
+) => {
+  const [state, { key, messages }] = await Promise.all([
+    storage.get('chat-state').catch((error) => {
+      console.warn('Could not restore chat tab settings.', error);
+      onTabReadError(error);
+      return undefined;
+    }),
+    selectChatHistory(),
   ]);
-  // Discard incompatible versions
-  if (state && state.version <= 4) {
-    store.dispatch(loadChat());
-    return;
-  }
-  if (messages) {
+  if (messages != null) {
+    const batch = [];
+    const version4 = key === CHAT_HISTORY_KEY && state?.version === 4;
     for (const message of messages) {
-      if (message.html) {
-        message.html = DOMPurify.sanitize(message.html, {
-          FORBID_TAGS,
-        });
+      if (!message || typeof message !== 'object' || Array.isArray(message)) {
+        continue;
       }
+      const { type, text, html, times, createdAt } = message;
+      const plainText = typeof text === 'string' ? text : undefined;
+      // Version 4 stored markup in text. Version 5 split plain text and HTML.
+      const legacyHtml = version4 && typeof html !== 'string';
+      const savedHtml = legacyHtml ? plainText : html;
+      const restoredHtml =
+        typeof savedHtml === 'string' && savedHtml
+          ? DOMPurify.sanitize(savedHtml, { FORBID_TAGS })
+          : undefined;
+      const restoredText = legacyHtml ? undefined : plainText;
+      if (!restoredText && !restoredHtml && type !== 'internal/reconnected') {
+        continue;
+      }
+      batch.push({
+        type: typeof type === 'string' ? type : undefined,
+        text: restoredText,
+        html: restoredHtml,
+        times: Number.isSafeInteger(times) && times > 0 ? times : undefined,
+        createdAt: Number.isFinite(createdAt) ? createdAt : 0,
+      });
     }
-    const batch = [
-      ...messages,
+    batch.push(
       createMessage({
         type: 'internal/reconnected',
       }),
-    ];
+    );
     chatRenderer.processBatch(batch, {
       prepend: true,
     });
   }
-  store.dispatch(loadChat(state));
+  // A valid JSON value can still contain broken tab settings.
+  const pages = state?.pages;
+  const pageById = state?.pageById;
+  const validSettings =
+    Array.isArray(pages) &&
+    typeof state.currentPageId === 'string' &&
+    pages.includes(state.currentPageId) &&
+    pageById &&
+    typeof pageById === 'object' &&
+    !Array.isArray(pageById) &&
+    pages.every(
+      (id) => typeof id === 'string' && Object.hasOwn(pageById, id),
+    ) &&
+    Object.entries(pageById).every(
+      ([id, page]) =>
+        page &&
+        typeof page === 'object' &&
+        'id' in page &&
+        page.id === id &&
+        'name' in page &&
+        typeof page.name === 'string' &&
+        'acceptedTypes' in page &&
+        page.acceptedTypes &&
+        typeof page.acceptedTypes === 'object' &&
+        !Array.isArray(page.acceptedTypes),
+    );
+  store.dispatch(loadChat(validSettings ? state : undefined));
+  return key;
 };
 
 export const chatMiddleware = (store: Store) => {
   let initialized = false;
   let loaded = false;
+  let historyKey: string | undefined;
+  let saveTabSettings = true;
+  let savePending = false;
+  const saveChat = () => {
+    if (!loaded || !chatRenderer.isReady()) {
+      savePending = true;
+      return;
+    }
+    if (!historyKey) {
+      return;
+    }
+    savePending = false;
+    saveChatToStorage(store, historyKey, saveTabSettings).catch((error) => {
+      console.warn('Could not save chat history.', error);
+    });
+  };
+  const flushPendingSave = () => {
+    if (savePending) {
+      saveChat();
+    }
+  };
+  chatRenderer.events.on('mounted', flushPendingSave);
   const sequences: number[] = [];
   const sequences_requested: number[] = [];
   chatRenderer.events.on('batchProcessed', (countByType) => {
@@ -104,11 +221,23 @@ export const chatMiddleware = (store: Store) => {
     const settings = selectSettings(store.getState());
     // Load the chat once settings are loaded
     if (!initialized && settings.initialized) {
-      setInterval(() => {
-        saveChatToStorage(store);
-      }, MESSAGE_SAVE_INTERVAL);
       initialized = true;
-      loadChatFromStorage(store);
+      setInterval(saveChat, MESSAGE_SAVE_INTERVAL);
+      loadChatFromStorage(store, (error) => {
+        // Repair corrupt JSON on save. Preserve settings after other read errors.
+        saveTabSettings = error instanceof SyntaxError;
+      })
+        .then((key) => {
+          historyKey = key;
+          flushPendingSave();
+        })
+        .catch((error) => {
+          // Keep chat usable if no safe destination for new history was found.
+          console.warn('Could not restore chat history.', error);
+          if (!loaded) {
+            store.dispatch(loadChat());
+          }
+        });
     }
     if (type === 'chat/message') {
       let payload_obj;
@@ -192,13 +321,14 @@ export const chatMiddleware = (store: Store) => {
 
       return;
     }
-    if (type === 'roundrestart') {
-      // Save chat as soon as possible
-      saveChatToStorage(store);
+    if (type === 'chat/checkpoint' || type === 'roundrestart') {
+      saveChat();
       return next(action);
     }
     if (type === saveChatToDisk.type) {
-      chatRenderer.saveToDisk();
+      if (loaded && chatRenderer.isReady()) {
+        chatRenderer.saveToDisk();
+      }
       return;
     }
     if (type === clearChat.type) {

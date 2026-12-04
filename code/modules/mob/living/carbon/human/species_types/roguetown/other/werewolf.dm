@@ -51,6 +51,7 @@
 		TRAIT_GRABIMMUNE,
 		TRAIT_STRONGBITE,
 		TRAIT_MASSIVE_PINTLE,
+		TRAIT_RESILIENT_LOVER,
 		TRAIT_EXTREME_TEMPERATURE_IMMUNE,
 		TRAIT_UNLYCKERABLE //Literal archenemy
 	)
@@ -92,7 +93,7 @@
 
 	H.remove_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
 	var/datum/sex_controller/sexcon = H.sexcon
-	if(sexcon && !sexcon.hide_pintle_visuals && H.getorganslot(ORGAN_SLOT_PENIS))
+	if(sexcon && !sexcon.hide_pintle_visuals && !sexcon.has_chastity_penis() && H.getorganslot(ORGAN_SLOT_PENIS))
 		if(sexcon.manual_arousal == SEX_MANUAL_AROUSAL_PARTIAL || sexcon.manual_arousal == SEX_MANUAL_AROUSAL_FULL || (sexcon.manual_arousal == SEX_MANUAL_AROUSAL_DEFAULT && sexcon.arousal >= 10))
 			H.overlays_standing[BODY_FRONT_LAYER] = mutable_appearance(H.icon, "werewolf_dick", layer = -BODY_LAYER)
 			H.apply_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
