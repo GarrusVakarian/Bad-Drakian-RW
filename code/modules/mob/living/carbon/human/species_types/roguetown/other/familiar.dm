@@ -25,6 +25,8 @@
 	var/flight_time = 2 SECONDS
 	/// Icon state used on familiars.dmi; the human icon_state is cleared on init, so it is kept here.
 	var/familiar_icon_state
+	/// DMI holding familiar_icon_state; override for familiars whose sprite lives outside familiars.dmi.
+	var/familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	var/list/stored_books = list()
 	var/storage_limit = 5
 	var/list/saved_trails = list()
@@ -248,7 +250,7 @@
 		H.icon = 'icons/roguetown/items/natural.dmi'
 		H.icon_state = "stone1"
 	else
-		H.icon = 'icons/roguetown/mob/familiars.dmi'
+		H.icon = familiar_mob.familiar_icon_file
 		H.icon_state = familiar_mob.familiar_icon_state
 	H.update_damage_overlays()
 	return TRUE
@@ -501,6 +503,22 @@
 	STAPER = 8
 	STAINT = 8
 	STACON = 11
+	STAWIL = 8
+	STASPD = 11
+	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/magicat
+	name = "Penumbral Stalker"
+	desc = "A shadowy feline that moves with an eerie grace. Its eyes gleam with an unsettling wisdom."
+	familiar_icon_state = "cat"
+	summoning_emote = "The darkest edges of your vision slip before you, merging into a void that takes the form of a housecat."
+	familiar_icon_file = 'icons/roguetown/topadd/takyon/Cat.dmi'
+	buff_given = /datum/status_effect/buff/familiar/dark_knowledge
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 8
+	STAPER = 9
+	STAINT = 11
+	STACON = 8
 	STAWIL = 8
 	STASPD = 11
 	STALUC = 8

@@ -15,6 +15,7 @@ GLOBAL_LIST_INIT(familiar_types, list(
 				"Cerberus" = /mob/living/simple_animal/pet/familiar/cerberus,
 				"Imp" = /mob/living/simple_animal/pet/familiar/imp,
 				"Greater Hound" = /mob/living/simple_animal/pet/familiar/bigdog,
+				"Penumbral Stalker" = /mob/living/simple_animal/pet/familiar/magicat,
 ))
 
 #define FAMILIAR_SEE_IN_DARK 6
@@ -40,6 +41,7 @@ GLOBAL_LIST_INIT(familiar_player_types, list(
 	/mob/living/simple_animal/pet/familiar/cerberus = /mob/living/carbon/human/species/familiar/cerberus,
 	/mob/living/simple_animal/pet/familiar/imp = /mob/living/carbon/human/species/familiar/imp,
 	/mob/living/simple_animal/pet/familiar/bigdog = /mob/living/carbon/human/species/familiar/bigdog,
+	/mob/living/simple_animal/pet/familiar/magicat = /mob/living/carbon/human/species/familiar/magicat,
 ))
 
 GLOBAL_LIST_INIT(familiar_display_names, list(
@@ -59,6 +61,7 @@ GLOBAL_LIST_INIT(familiar_display_names, list(
 	/mob/living/simple_animal/pet/familiar/cerberus = "Cerberus",
 	/mob/living/simple_animal/pet/familiar/imp = "Imp",
 	/mob/living/simple_animal/pet/familiar/bigdog = "Greater Hound",
+	/mob/living/simple_animal/pet/familiar/magicat = "Penumbral Stalker",
 ))
 
 GLOBAL_LIST_INIT(familiar_lore_blurbs, list(
@@ -78,6 +81,7 @@ GLOBAL_LIST_INIT(familiar_lore_blurbs, list(
 	/mob/living/simple_animal/pet/familiar/cerberus = "Cerberus description placeholder",
 	/mob/living/simple_animal/pet/familiar/imp = "Imp description placeholder",
 	/mob/living/simple_animal/pet/familiar/bigdog = "Greater Hound description placeholder",
+	/mob/living/simple_animal/pet/familiar/magicat = "Penumbral Stalker description placeholder",
 ))
 
 GLOBAL_LIST_INIT(familiar_ability_blurbs, list(
@@ -97,5 +101,6 @@ GLOBAL_LIST_INIT(familiar_ability_blurbs, list(
 	/mob/living/simple_animal/pet/familiar/cerberus = list("Cerberus Spell Placeholder"),
 	/mob/living/simple_animal/pet/familiar/imp = list("Imp Spell Placeholder"),
 	/mob/living/simple_animal/pet/familiar/bigdog = list("Greater Hound Spell Placeholder"),
+	/mob/living/simple_animal/pet/familiar/magicat = list("Penumbral Stalker Spell Placeholder"),
 ))
 

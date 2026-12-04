@@ -627,3 +627,36 @@
 /atom/movable/screen/alert/status_effect/buff/familiar/will_of_the_hunt
 	name = "Will of the Hunt"
 	desc = "A primal instinct guides your actions, you feel you must run. You must chase."
+
+/mob/living/simple_animal/pet/familiar/magicat
+	name = "Penumbral Stalker"
+	desc = "A shadowy feline that moves with an eerie grace. Its eyes gleam with an unsettling wisdom."
+	animal_species = "Penumbral Stalker"
+	summoning_emote = "The darkest edges of your vision slip before you, merging into a void that takes the form of a housecat."
+	icon = 'icons/roguetown/topadd/takyon/Cat.dmi'
+	icon_state = "cat"
+	icon_living = "cat"
+	icon_dead = "cat_dead"
+	buff_given = /datum/status_effect/buff/familiar/dark_knowledge
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 8
+	STAPER = 9
+	STAINT = 11
+	STACON = 8
+	STAWIL = 8
+	STASPD = 11
+	STALUC = 8
+	speak = list("Mrrp.", "Miao.", "Hsss.")
+	speak_emote = list("hisses", "purrs")
+	emote_hear = list("Yowls into the air, an unnatural silence following soon after.", "purrs softly.")
+	emote_see = list("pads silently across the ground.", "purrs, the vibrations shaking the cat's form.")
+
+/datum/status_effect/buff/familiar/dark_knowledge
+	id = "dark_knowledge"
+	effectedstats = list(STATKEY_INT = 1)
+	alert_type = /atom/movable/screen/alert/status_effect/buff/familiar/dark_knowledge
+
+/atom/movable/screen/alert/status_effect/buff/familiar/dark_knowledge
+	name = "Dark Knowledge"
+	desc = "The darkest corners of your mind seem to have been dredged up to the surface of your consciousness. How could you have forgotten all of this?"
+

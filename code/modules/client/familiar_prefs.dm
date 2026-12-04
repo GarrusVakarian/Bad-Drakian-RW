@@ -84,6 +84,7 @@
 
 	var/preview_state
 	var/preview_alpha = 255
+	var/preview_icon = 'icons/roguetown/mob/familiars.dmi'
 	switch(familiar_specie)
 		if(/mob/living/simple_animal/pet/familiar/pondstone_toad)
 			preview_state = "pondstone"
@@ -120,10 +121,13 @@
 			preview_state = "imp"
 		if(/mob/living/simple_animal/pet/familiar/bigdog)
 			preview_state = "bigdog"
+		if(/mob/living/simple_animal/pet/familiar/magicat)
+			preview_state = "cat"
+			preview_icon = 'icons/roguetown/topadd/takyon/Cat.dmi'
 	if(!preview_state)
 		return ""
 
-	var/image/preview = image('icons/roguetown/mob/familiars.dmi', null, preview_state)
+	var/image/preview = image(preview_icon, null, preview_state)
 	preview.alpha = preview_alpha
 	preview.color = "#[familiar_color]"
 	var/icon/flat_preview = getFlatIcon(preview, no_anim = TRUE)
