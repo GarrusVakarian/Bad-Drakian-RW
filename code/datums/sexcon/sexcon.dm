@@ -652,7 +652,7 @@
 		to_chat(consumer, span_info("I can taste [initial(fluid.taste_description)]."))
 	return TRUE
 
-/// Match the container bonus at one unit per twelve seconds; missing donor organs retain the old minimum.
+/// Match the container bonus at one unit per twelve seconds, with a one-minute minimum.
 /datum/sex_controller/proc/get_leakage_duration()
 	return max(60 SECONDS, floor(get_oral_intake_extra_volume()) * (12 SECONDS))
 
@@ -668,6 +668,8 @@
 /datum/sex_controller/proc/get_production_testicle_size()
 	if(!ishuman(user) || QDELETED(user))
 		return null
+	if(is_species(user, /datum/species/dragon) || is_species(user, /datum/species/werewolf))
+		return MAX_TESTICLES_SIZE
 	var/obj/item/organ/testicles/testes = user.getorganslot(ORGAN_SLOT_TESTICLES)
 	if(!istype(testes) || !isnum(testes.ball_size))
 		return null
@@ -685,7 +687,7 @@
 		if(MAX_TESTICLES_SIZE)
 			extra_volume = 30
 	var/obj/item/bodypart/taur/taur_parts = user.get_taur_tail()
-	if(istype(taur_parts))
+	if(istype(taur_parts) || is_species(user, /datum/species/dragon))
 		extra_volume *= 1.5
 	if(repeat_intake)
 		extra_volume *= 0.5

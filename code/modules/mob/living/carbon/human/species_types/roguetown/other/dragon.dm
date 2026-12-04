@@ -94,6 +94,12 @@
 /datum/species/dragon/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	C.dna?.body_markings?.Cut()
 	. = ..()
+	var/obj/item/organ/penis/penis = C.getorganslot(ORGAN_SLOT_PENIS)
+	if(penis)
+		penis.penis_size = MAX_PENIS_SIZE
+	var/obj/item/organ/testicles/testicles = C.getorganslot(ORGAN_SLOT_TESTICLES)
+	if(testicles)
+		testicles.ball_size = MAX_TESTICLES_SIZE
 	apply_villain_drain_preference(C, old_species, pref_load, GNOLL_DRAIN_STAT)
 	C.remove_status_effect(/datum/status_effect/buff/adrenaline_rush)
 	REMOVE_TRAIT(C, TRAIT_ADRENALINE_RUSH, INNATE_TRAIT)
