@@ -668,7 +668,7 @@
 /datum/sex_controller/proc/get_production_testicle_size()
 	if(!ishuman(user) || QDELETED(user))
 		return null
-	if(is_species(user, /datum/species/dragon))
+	if(is_species(user, /datum/species/dragon) || is_species(user, /datum/species/werewolf))
 		return MAX_TESTICLES_SIZE
 	var/obj/item/organ/testicles/testes = user.getorganslot(ORGAN_SLOT_TESTICLES)
 	if(!istype(testes) || !isnum(testes.ball_size))
