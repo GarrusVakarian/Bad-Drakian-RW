@@ -127,9 +127,9 @@
 			pose.Scale(shrink, shrink)
 			theImage.transform = pose
 			if(istype(body.dna?.species, /datum/species/dragon))
-				// Center the native dragon canvas. Keep only pose offsets beyond the dragon's map anchor.
-				theImage.pixel_x = round((world.icon_size - frame["width"]) / 2 + (body.pixel_x - body.base_pixel_x) * shrink, 1)
-				theImage.pixel_y = round((world.icon_size - frame["height"]) / 2 + (body.pixel_y - body.base_pixel_y) * shrink, 1)
+				// Dream Seeker already anchors the scaled canvas. Compensate for the artwork's vertical padding.
+				theImage.pixel_x = round((body.pixel_x - body.get_standard_pixel_x_offset()) * shrink, 1)
+				theImage.pixel_y = (body.lying ? -5 : -11) + round((body.pixel_y - body.get_standard_pixel_y_offset(body.lying)) * shrink, 1)
 			else
 				theImage.pixel_x = standardized_sprite_offset(body.pixel_x, frame["width"], world.icon_size, shrink)
 				theImage.pixel_y = standardized_sprite_offset(body.pixel_y, frame["height"], world.icon_size, shrink, !body.lying)
