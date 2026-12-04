@@ -126,8 +126,13 @@
 			theImage.mouse_opacity = body.mouse_opacity ? MOUSE_OPACITY_ICON : MOUSE_OPACITY_TRANSPARENT
 			pose.Scale(shrink, shrink)
 			theImage.transform = pose
-			theImage.pixel_x = standardized_sprite_offset(body.pixel_x, frame["width"], world.icon_size, shrink)
-			theImage.pixel_y = standardized_sprite_offset(body.pixel_y, frame["height"], world.icon_size, shrink, !body.lying)
+			if(istype(body.dna?.species, /datum/species/dragon))
+				// Center the native dragon canvas. Keep only pose offsets beyond the dragon's map anchor.
+				theImage.pixel_x = round((world.icon_size - frame["width"]) / 2 + (body.pixel_x - body.base_pixel_x) * shrink, 1)
+				theImage.pixel_y = round((world.icon_size - frame["height"]) / 2 + (body.pixel_y - body.base_pixel_y) * shrink, 1)
+			else
+				theImage.pixel_x = standardized_sprite_offset(body.pixel_x, frame["width"], world.icon_size, shrink)
+				theImage.pixel_y = standardized_sprite_offset(body.pixel_y, frame["height"], world.icon_size, shrink, !body.lying)
 			body.update_vision_cone()
 			return
 
