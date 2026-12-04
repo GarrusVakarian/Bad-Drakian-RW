@@ -130,7 +130,7 @@
 			device.forceMove(get_turf(recipient))
 		return FALSE
 	device.remove_chastity(src, preserve_binding = TRUE)
-	if(!recipient.dna?.species?.sexes || !device.chastity_genital_check(recipient) || (device.chastity_cursed && istype(recipient.wear_neck, /obj/item/clothing/neck/roguetown/cursed_collar)) || !device.attach_chastity_feature(recipient))
+	if(!recipient.dna?.species?.sexes || !device.chastity_genital_check(recipient) || (device.chastity_cursed && (istype(recipient.wear_neck, /obj/item/clothing/neck/roguetown/cursed_collar) || recipient.suspended_cursed_collar)) || !device.attach_chastity_feature(recipient))
 		device.forceMove(recipient)
 		device.chastity_victim = recipient
 		recipient.suspended_chastity_device = device

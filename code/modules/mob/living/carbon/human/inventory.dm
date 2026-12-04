@@ -234,9 +234,12 @@
 
 /mob/living/carbon/human/doUnEquip(obj/item/I, force, newloc, no_move, invdrop = TRUE, silent = FALSE)
 	var/index = get_held_index_of_item(I)
+	var/check_suspended_collar = suspended_cursed_collar && I && I == wear_neck
 	. = ..() //See mob.dm for an explanation on this and some rage about people copypasting instead of calling ..() like they should.
 	if(!. || !I)
 		return
+	if(check_suspended_collar)
+		addtimer(CALLBACK(src, PROC_REF(try_resume_cursed_collar)), 0)
 	if(index)
 		update_a_intents()
 	if(IS_WEAKREF_OF(I, offered_item_ref))

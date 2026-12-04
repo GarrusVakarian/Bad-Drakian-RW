@@ -86,7 +86,7 @@
 	if (stored_ring)
 		W.equip_to_slot_if_possible(stored_ring, SLOT_RING) // have to do this because we can wear psycrosses as rings even though we shouldn't be able to
 
-	if (stored_neck)
+	if (stored_neck && stored_neck != get_bound_cursed_collar())
 		W.equip_to_slot_if_possible(stored_neck, SLOT_NECK)
 
 	W.after_creation()
@@ -184,6 +184,7 @@
 
 	W.gain_inherent_skills()
 	carry_beast_form_production(W)
+	transfer_cursed_collar_to(W)
 	transfer_chastity_to(W)
 
 	// Share devotion bar: beast form inherits the human's current devotion amount.
@@ -220,7 +221,7 @@
 	if (stored_ring)
 		W.equip_to_slot_if_possible(stored_ring, SLOT_RING) // have to do this because we can wear psycrosses as rings even though we shouldn't be able to
 
-	if (stored_neck)
+	if (stored_neck && stored_neck != get_bound_cursed_collar())
 		W.equip_to_slot_if_possible(stored_neck, SLOT_NECK)
 
 	carry_beast_form_production(W, reverting = TRUE)
@@ -259,6 +260,7 @@
 
 	W.forceMove(get_turf(src))
 	mind?.transfer_to(W)
+	transfer_cursed_collar_to(W)
 	transfer_chastity_to(W, reverting = TRUE)
 
 	var/mob/living/carbon/human/species/wildshape/WA = src

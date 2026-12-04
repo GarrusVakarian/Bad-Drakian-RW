@@ -79,13 +79,22 @@
 	data["master_name"] = CM.mindparent?.current?.real_name || "Unknown"
 	data["cooldown_remaining"] = cooldown_remaining
 	data["high_pop_mode"] = CM.is_high_pop_suppressed()
-	data["selected_count"] = length(resolve_selected_pets(CM))
+	data["selected_count"] = length(resolve_selected_pets(CM, include_suspended = TRUE))
 
 	var/list/pets_data = list()
-	for(var/mob/living/carbon/human/pet in CM.my_pets)
-		if(!pet)
+	for(var/mob/living/carbon/human/pet in (CM.my_pets | CM.suspended_collar_pets))
+		if(QDELETED(pet))
 			continue
 		var/list/pet_entry = list()
+		if(pet in CM.suspended_collar_pets)
+			pet_entry["ref"] = REF(pet)
+			pet_entry["name"] = pet.real_name
+			pet_entry["connected"] = !!pet.client
+			pet_entry["mental_state"] = "Collar suspended"
+			pet_entry["suspended"] = TRUE
+			pet_entry["selected"] = (REF(pet) in selected_pet_refs)
+			pets_data += list(pet_entry)
+			continue
 		var/location_name = get_area_name(pet, TRUE)
 		pet_entry["ref"] = REF(pet)
 		pet_entry["name"] = pet.real_name
@@ -152,7 +161,7 @@
 			return TRUE
 		if("select_all")
 			selected_pet_refs.Cut()
-			for(var/mob/living/carbon/human/pet in CM.my_pets)
+			for(var/mob/living/carbon/human/pet in (CM.my_pets | CM.suspended_collar_pets))
 				if(pet)
 					selected_pet_refs += REF(pet)
 			return TRUE
@@ -171,7 +180,7 @@
 		if(!consume_cooldown(CM, user))
 			return TRUE
 
-	var/list/targets = resolve_selected_pets(CM)
+	var/list/targets = resolve_selected_pets(CM, include_suspended = action == "release_selected")
 	if(!length(targets))
 		to_chat(user, span_warning("No valid pets selected."))
 		return TRUE
@@ -358,13 +367,13 @@
 		return null
 	return CM
 
-/datum/collar_control_menu/proc/resolve_selected_pets(datum/component/collar_master/CM)
+/datum/collar_control_menu/proc/resolve_selected_pets(datum/component/collar_master/CM, include_suspended = FALSE)
 	var/list/valid = list()
 	for(var/pet_ref in selected_pet_refs)
 		var/mob/living/carbon/human/pet = locate(pet_ref)
-		if(!pet)
+		if(QDELETED(pet))
 			continue
-		if(!(pet in CM.my_pets))
+		if(!(pet in CM.my_pets) && !(include_suspended && pet in CM.suspended_collar_pets))
 			continue
 		valid += pet
 	return valid

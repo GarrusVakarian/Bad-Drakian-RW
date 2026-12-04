@@ -66,7 +66,7 @@
 			to_chat(user, span_warning("The cursed device rejects binding without an imprinted master."))
 			return
 		var/obj/item/clothing/neck/roguetown/cursed_collar/existing_collar = H.get_item_by_slot(SLOT_NECK)
-		if(istype(existing_collar))
+		if(istype(existing_collar) || H.suspended_cursed_collar)
 			to_chat(user, span_warning("[H] is already bound by a cursed collar."))
 			return
 
@@ -81,7 +81,7 @@
 			to_chat(user, span_warning("[H] is already wearing a chastity device!"))
 			return
 		existing_collar = H.get_item_by_slot(SLOT_NECK)
-		if(istype(existing_collar))
+		if(istype(existing_collar) || H.suspended_cursed_collar)
 			to_chat(user, span_warning("[H] is already bound by a cursed collar."))
 			return
 
