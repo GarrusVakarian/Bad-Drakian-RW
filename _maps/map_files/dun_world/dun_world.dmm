@@ -26141,7 +26141,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/beach/forest/hamlet)
 "eJG" = (
-/obj/structure/flora/roguegrass/maneater/real/juvenile,
+/obj/structure/flora/roguegrass/maneater/real/small,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/woods/southwest)
 "eJP" = (
@@ -29502,7 +29502,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave)
 "foq" = (
-/obj/structure/flora/roguegrass/maneater/real/juvenile,
+/obj/structure/flora/roguegrass/maneater/real/small,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods/southwest)
 "fot" = (
@@ -51083,7 +51083,7 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/cave/his_vault)
 "jjV" = (
-/obj/structure/flora/roguegrass/maneater/real/juvenile,
+/obj/structure/flora/roguegrass/maneater/real/small,
 /obj/structure/flora/roguegrass/bush{
 	icon_state = "bush4winter"
 	},
@@ -51852,7 +51852,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/beach)
 "jrB" = (
-/obj/structure/flora/roguegrass/maneater/real/juvenile,
+/obj/structure/flora/roguegrass/maneater/real/small,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/underdark/north)
 "jrC" = (
@@ -122681,7 +122681,7 @@
 /turf/open/floor/rogue/church,
 /area/rogue/under/cave/scarymaze)
 "vXp" = (
-/obj/structure/flora/roguegrass/maneater/real/juvenile,
+/obj/structure/flora/roguegrass/maneater/real/small,
 /obj/structure/flora/roguegrass/bush{
 	icon_state = "bush3winter"
 	},
