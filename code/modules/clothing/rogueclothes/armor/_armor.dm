@@ -29,11 +29,18 @@
 /datum/component/storage/concrete/roguetown/armor/update_icon()
 	. = ..()
 	var/obj/our_parent = real_location()
+	if(ishuman(our_parent.loc))
+		var/mob/living/carbon/human/wearer = our_parent.loc
+		if(wearer.wear_shirt == our_parent)
+			wearer.update_inv_shirt()
+			return
 	if(ismob(our_parent.loc))
 		var/mob/parent_mob = our_parent.loc
 		parent_mob.update_inv_armor()
 
 /datum/component/storage/concrete/roguetown/armor/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
+	if(!istype(storing) || is_type_in_list(storing, cant_hold))
+		return FALSE
 	// we only want aesthetically armor/cloak items, like tabards and shirts, to be addable
 	if(!(storing.slot_flags & (ITEM_SLOT_CLOAK|ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT)))
 		return FALSE
