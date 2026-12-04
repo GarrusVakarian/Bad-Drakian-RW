@@ -101,7 +101,7 @@
 	TEST_ASSERT(!preferences.has_required_details(), "Empty preferences counted as complete")
 	preferences.familiar_name = "Test"
 	TEST_ASSERT(!preferences.has_required_details(), "A name alone counted as complete")
-	preferences.familiar_flavortext_display = "A description."
+	preferences.familiar_flavortext = "A description."
 	preferences.familiar_specie = /mob/living/simple_animal/pet/familiar/rune_rat
 	TEST_ASSERT(preferences.has_required_details(), "Complete preferences were rejected")
 

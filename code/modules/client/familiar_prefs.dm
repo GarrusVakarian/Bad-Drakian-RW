@@ -12,6 +12,10 @@
 	var/familiar_ooc_notes_display
 	var/familiar_ooc_extra
 	var/familiar_ooc_extra_link
+	var/nsfwflavortext
+	var/erpprefs
+	var/rumour
+	var/noble_gossip
 	var/familiar_pronouns = THEY_THEM // Default pronouns
 	var/list/genitals = list(
 		"penis" = FALSE,
@@ -25,7 +29,7 @@
 
 /// A familiar needs a name, a description and a type before it can be queued or spawned.
 /datum/familiar_prefs/proc/has_required_details()
-	return familiar_name && familiar_flavortext_display && familiar_specie
+	return familiar_name && familiar_flavortext && familiar_specie
 
 /// Why this player can't spawn as a familiar right now, or null if they can. Spawning is only for lobby players once the round is running.
 /datum/familiar_prefs/proc/get_free_spawn_block_reason(mob/user)
@@ -80,6 +84,7 @@
 
 	var/preview_state
 	var/preview_alpha = 255
+	var/preview_icon = 'icons/roguetown/mob/familiars.dmi'
 	switch(familiar_specie)
 		if(/mob/living/simple_animal/pet/familiar/pondstone_toad)
 			preview_state = "pondstone"
@@ -110,10 +115,19 @@
 			preview_state = "whisper"
 		if(/mob/living/simple_animal/pet/familiar/thornback_turtle)
 			preview_state = "thornback"
+		if(/mob/living/simple_animal/pet/familiar/cerberus)
+			preview_state = "cerberus"
+		if(/mob/living/simple_animal/pet/familiar/imp)
+			preview_state = "imp"
+		if(/mob/living/simple_animal/pet/familiar/bigdog)
+			preview_state = "bigdog"
+		if(/mob/living/simple_animal/pet/familiar/magicat)
+			preview_state = "cat"
+			preview_icon = 'icons/roguetown/topadd/takyon/Cat.dmi'
 	if(!preview_state)
 		return ""
 
-	var/image/preview = image('icons/roguetown/mob/familiars.dmi', null, preview_state)
+	var/image/preview = image(preview_icon, null, preview_state)
 	preview.alpha = preview_alpha
 	preview.color = "#[familiar_color]"
 	var/icon/flat_preview = getFlatIcon(preview, no_anim = TRUE)
@@ -150,7 +164,13 @@
 
 	dat += "<br><b>Flavortext:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_flavortext;task=input'>Change</a>"
 
+	dat += "<br><b>NSFW Flavortext:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_nsfwflavortext;task=input'>Change</a>"
+
 	dat += "<br><b>OOC Notes:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_ooc_notes;task=input'>Change</a>"
+
+	dat += "<br><b>ERP Preferences:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_erpprefs;task=input'>Change</a>"
+
+	dat += "<br><b>Rumours & Noble Gossip:</b> <a href='?_src_=familiar_prefs;preference=familiar_rumour;task=input'>Set Rumours</a> <a href='?_src_=familiar_prefs;preference=familiar_gossip;task=input'>Set Gossip</a>"
 
 	dat += "<br><b>Familiar OOC Extra:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_ooc_extra;task=input'>Change</a>"
 
@@ -249,75 +269,76 @@
 		if("familiar_headshot")
 			to_chat(user, "<span class='notice'>Please use a relatively SFW image of the head and shoulder area to maintain immersion level. <b>Do not use a real life photo or unserious images.</b></span>")
 			to_chat(user, "<span class='notice'>Ensure it's a direct image link. The photo will be resized to 325x325 pixels.</span>")
-			var/new_headshot_link = input(user, "Input the headshot link (https, hosts: gyazo, discord, lensdump, imgbox, catbox, imgbb, filegarden):", "Headshot", familiar_headshot_link) as text|null
+			var/new_headshot_link = tgui_input_text(user, "Input the headshot link (https, hosts: gyazo, discord, lensdump, imgbox, catbox, imgbb, filegarden):", "Headshot", familiar_headshot_link, encode = FALSE)
 			if(new_headshot_link == null)
 				return
 			if(new_headshot_link == "")
 				familiar_headshot_link = null
-				fam_show_ui()
+				fam_show_ui(user)
 				return
 			if(!valid_headshot_link(user, new_headshot_link))
 				familiar_headshot_link = null
-				fam_show_ui()
+				fam_show_ui(user)
 				return
 			familiar_headshot_link = new_headshot_link
 			to_chat(user, "<span class='notice'>Successfully updated Familiar headshot picture</span>")
 			log_game("[user] has set their Familiar Headshot image to '[familiar_headshot_link]'.")
 
 		if("familiar_flavortext")
-			to_chat(user, "<span class='notice'><b>Flavortext should not include nonphysical nonsensory attributes such as backstory or internal thoughts.</b></span>")
-			var/new_flavortext = input(user, "Input your Familiar character description:", "Flavortext", familiar_flavortext) as message|null
+			to_chat(user, "<span class='notice'>["<span class='bold'>Flavortext should not include nonphysical nonsensory attributes such as backstory or the character's internal thoughts.</span>"]</span>")
+			var/new_flavortext = tgui_input_text(user, "Input your familiar character description:", "Flavortext", familiar_flavortext, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 			if(new_flavortext == null)
 				return
 			if(new_flavortext == "")
 				familiar_flavortext = null
 				familiar_flavortext_display = null
-				fam_show_ui()
+				fam_show_ui(user)
 				return
 			familiar_flavortext = new_flavortext
 			var/ft = html_encode(parsemarkdown_basic(familiar_flavortext))
 			ft = replacetext(ft, "\n", "<BR>")
 			familiar_flavortext_display = ft
 			to_chat(user, "<span class='notice'>Successfully updated familiar flavortext</span>")
-			log_game("[user] has set their familiar flavortext.")
+			log_game("[user] has set their familiar flavortext'.")
 
 		if("familiar_ooc_notes")
-			var/new_ooc_notes = input(user, "Input your OOC preferences:", "OOC notes", familiar_ooc_notes) as message|null
+			to_chat(user, "<span class='notice'>["<span class='bold'>OOC notes should be used for roleplay hooks and general information about your character.</span>"]</span>")
+			var/new_ooc_notes = tgui_input_text(user, "Input your OOC preferences:", "OOC notes", familiar_ooc_notes, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 			if(new_ooc_notes == null)
 				return
 			if(new_ooc_notes == "")
 				familiar_ooc_notes = null
 				familiar_ooc_notes_display = null
-				fam_show_ui()
+				fam_show_ui(user)
 				return
 			familiar_ooc_notes = new_ooc_notes
 			var/ooc = html_encode(parsemarkdown_basic(familiar_ooc_notes))
 			ooc = replacetext(ooc, "\n", "<BR>")
 			familiar_ooc_notes_display = ooc
-			to_chat(user, "<span class='notice'>Successfully updated Familiar OOC notes.</span>")
-			log_game("[user] has set their Familiar OOC notes.")
+			to_chat(user, "<span class='notice'>Successfully updated familiar OOC notes.</span>")
+			log_game("[user] has set their familiar OOC notes'.")
 
 		if("familiar_ooc_extra")
 			to_chat(user, "<span class='notice'>Add a link to an mp3, mp4, or jpg/png (catbox, discord, etc).</span>")
 			to_chat(user, "<span class='notice'>Videos are resized to ~300x300. Abuse = ban.</span>")
 			to_chat(user, "<font color='#d6d6d6'>Leave a single space to delete it.</font>")
-			var/link = input(user, "Input the accessory link (https)", "Familiar OOC Extra", familiar_ooc_extra_link) as text|null
+			var/link = tgui_input_text(user, "Input the accessory link (https)", "Familiar OOC Extra", familiar_ooc_extra_link, encode = FALSE)
 			if(link == null)
 				return
 			if(link == "")
 				link = null
-				fam_show_ui()
+				fam_show_ui(user)
 				return
 			if(link == " ")
 				familiar_ooc_extra = null
 				familiar_ooc_extra_link = null
 				to_chat(user, "<span class='notice'>Successfully deleted Familiar OOC Extra.</span>")
-				fam_show_ui()
+				fam_show_ui(user)
 				return
 			var/static/list/valid_ext = list("jpg", "jpeg", "png", "gif", "mp4", "mp3")
 			if(!valid_headshot_link(user, link, FALSE, valid_ext))
 				link = null
-				fam_show_ui()
+				fam_show_ui(user)
 				return
 			familiar_ooc_extra_link = link
 			var/ext = LOWER_TEXT(splittext(link, ".")[length(splittext(link, "."))])
@@ -334,6 +355,50 @@
 					info = "embedded audio."
 			to_chat(user, "<span class='notice'>Successfully updated Familiar OOC Extra with [info]</span>")
 			log_game("[user] has set their Familiar OOC Extra to '[link]'.")
+
+		if("familiar_nsfwflavortext")
+			to_chat(user, "<span class='notice'>["<span class='bold'>NSFW Flavortext can be used for setting things like body descriptions and other physical details that may be conisdered explicit.</span>"]</span>")
+			to_chat(user, "<font color = '#d6d6d6'>Leave blank to clear.</font>")
+			var/new_nsfwflavortext = tgui_input_text(user, "Input your Familiar character description:", "NSFW Flavortext", nsfwflavortext, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+			if(new_nsfwflavortext == null)
+				return
+			nsfwflavortext = length(new_nsfwflavortext) ? new_nsfwflavortext : null
+			to_chat(user, span_notice("Successfully updated familiar NSFW flavortext."))
+			log_game("[user] has set their familiar NSFW flavortext.")
+
+		if("familiar_erpprefs")
+			to_chat(user, "<span class='notice'>["<span class='bold'>Erotic Roleplay preferences. If you put 'anything goes' or 'no limits' here, do not be surprised if people take you up on it.</span>"]</span>")
+			to_chat(user, "<font color = '#d6d6d6'>Leave blank to clear.</font>")
+			var/new_erpprefs = tgui_input_text(user, "Input your preferences:", "ERP Preferences", erpprefs, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+			if(new_erpprefs == null)
+				return
+			erpprefs = length(new_erpprefs) ? new_erpprefs : null
+			to_chat(user, span_notice("Successfully updated familiar ERP preferences."))
+			log_game("[user] has set their familiar ERP preferences.")
+
+		if("familiar_rumour")
+			to_chat(user, span_notice("Rumours are things others might know, or think they know about you. They don't have to be precise, or even true.\n<b>Avoid explicit bodily descriptions.</b>"))
+			var/new_rumour = tgui_input_text(user, "Input rumours about your familiar: (400 Character Limit)", "Rumours", rumour, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+			if(new_rumour == null)
+				return
+			if(length(new_rumour) > 400)
+				to_chat(user, span_warning("Rumours cannot exceed 400 characters."))
+			else
+				rumour = length(new_rumour) ? new_rumour : null
+				to_chat(user, span_notice("Successfully updated familiar rumours."))
+				log_game("[user] has set their familiar's rumour.")
+
+		if("familiar_gossip")
+			to_chat(user, span_notice("Gossip is only known in Noble circles. It doesn't have to be precise or true.\n<b>Avoid explicit bodily descriptions.</b>"))
+			var/new_gossip = tgui_input_text(user, "Input noble gossip about your familiar: (400 Character Limit)", "Noble Gossip", noble_gossip, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+			if(new_gossip == null)
+				return
+			if(length(new_gossip) > 400)
+				to_chat(user, span_warning("Gossip cannot exceed 400 characters."))
+			else
+				noble_gossip = length(new_gossip) ? new_gossip : null
+				to_chat(user, span_notice("Successfully updated familiar noble gossip."))
+				log_game("[user] has set their familiar's noble gossip.")
 
 		if ("familiar_queue")
 			if (task == "join")
@@ -386,8 +451,16 @@
 	S["familiar_headshot_link"]			>> familiar_headshot_link
 	S["familiar_flavortext"]			>> familiar_flavortext
 	S["familiar_ooc_notes"]				>> familiar_ooc_notes
+	if(familiar_flavortext)
+		familiar_flavortext_display = replacetext(html_encode(parsemarkdown_basic(familiar_flavortext)), "\n", "<BR>")
+	if(familiar_ooc_notes)
+		familiar_ooc_notes_display = replacetext(html_encode(parsemarkdown_basic(familiar_ooc_notes)), "\n", "<BR>")
 	S["familiar_ooc_extra"]				>> familiar_ooc_extra
 	S["familiar_ooc_extra_link"]		>> familiar_ooc_extra_link
+	S["familiar_nsfwflavortext"]		>> nsfwflavortext
+	S["familiar_erpprefs"]				>> erpprefs
+	S["familiar_rumour"]				>> rumour
+	S["familiar_noble_gossip"]			>> noble_gossip
 	S["familiar_genitals_penis"]		>> genitals["penis"]
 	S["familiar_genitals_vagina"]		>> genitals["vagina"]
 	S["familiar_genitals_breasts"]		>> genitals["breasts"]
@@ -407,6 +480,10 @@
 		WRITE_FILE(S["familiar_ooc_notes"] , familiar_ooc_notes)
 		WRITE_FILE(S["familiar_ooc_extra"] , familiar_ooc_extra)
 		WRITE_FILE(S["familiar_ooc_extra_link"] , familiar_ooc_extra_link)
+		WRITE_FILE(S["familiar_nsfwflavortext"] , nsfwflavortext)
+		WRITE_FILE(S["familiar_erpprefs"] , erpprefs)
+		WRITE_FILE(S["familiar_rumour"] , rumour)
+		WRITE_FILE(S["familiar_noble_gossip"] , noble_gossip)
 		WRITE_FILE(S["familiar_genitals_penis"] , genitals["penis"])
 		WRITE_FILE(S["familiar_genitals_vagina"] , genitals["vagina"])
 		WRITE_FILE(S["familiar_genitals_breasts"] , genitals["breasts"])
