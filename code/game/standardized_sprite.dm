@@ -15,7 +15,8 @@
 	var/enabled = !client.standardizes_own_sprite()
 	client.player_details.standardize_own_sprite_override = enabled
 	sync_standardized_sprite()
-	to_chat(src, span_notice(enabled ? "My sprite is standardized for this round." : "My sprite uses its normal size for this round."))
+	var/message = enabled ? "My sprite is standardized for this round." : "My sprite uses its normal size for this round."
+	to_chat(src, span_notice(message))
 
 /mob/living/carbon/human/proc/sync_standardized_sprite()
 	if(!client?.standardizes_own_sprite())
