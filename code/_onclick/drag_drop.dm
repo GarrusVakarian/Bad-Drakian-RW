@@ -86,6 +86,14 @@
 /atom
 	var/blockscharging = FALSE
 
+/client/proc/get_incapacitated_invocation(list/modifiers)
+	if(!modifiers["middle"] || modifiers["left"] || modifiers["right"] || modifiers["shift"] || modifiers["ctrl"] || modifiers["alt"])
+		return null
+	var/obj/effect/proc_holder/spell/invoked/spell = mob.ranged_ability
+	if(!QDELETED(spell) && istype(spell) && mob.mmb_intent?.type == INTENT_SPELL && spell.can_cast_while_incapacitated(mob))
+		return spell
+	return null
+
 /client/MouseDown(object, location, control, params)
 	item_pickup_press_params = null
 	item_pickup_press_turf = null
@@ -93,10 +101,13 @@
 	charging_spell = null
 	var/list/modifiers = params2list(params)
 
+	var/obj/effect/proc_holder/spell/invoked/incapacitated_invocation
 	if(mob.incapacitated())
-		return
+		incapacitated_invocation = get_incapacitated_invocation(modifiers)
+		if(!incapacitated_invocation)
+			return
 
-	if(mob.stat != CONSCIOUS)
+	if(mob.stat != CONSCIOUS && !incapacitated_invocation)
 		mob.atkswinging = null
 		charging = null
 		STOP_PROCESSING(SSmousecharge, src)
@@ -108,7 +119,7 @@
 	if(mouse_down_icon)
 		mouse_pointer_icon = mouse_down_icon
 
-	var/delay = mob.CanMobAutoclick(object, location, params)
+	var/delay = incapacitated_invocation ? null : mob.CanMobAutoclick(object, location, params)
 
 	var/was_charging = charging
 
@@ -124,6 +135,13 @@
 	if(was_charging)
 		STOP_PROCESSING(SSmousecharge, src)
 		mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
+		return
+
+	if(incapacitated_invocation)
+		// Only the spell uses this input. Held items and ordinary clicks stay blocked.
+		handle_middle_click(object, params, modifiers)
+		if(!charging)
+			mob.stop_attack()
 		return
 
 	if(!mob.fixedeye)
@@ -259,6 +277,16 @@
 		return
 
 	var/list/modifiers = params2list(params)
+	if(was_charging && mob.atkswinging == "middle" && charging_spell?.allow_incapacitated_cast && mob.incapacitated())
+		var/obj/effect/proc_holder/spell/invoked/incapacitated_invocation = get_incapacitated_invocation(modifiers)
+		var/atom/target = object
+		if(istype(target, /atom/movable/screen/click_catcher))
+			target = params2turf(modifiers["screen-loc"], get_turf(eye), src)
+		if(incapacitated_invocation == charging_spell && mob.click_intercept == incapacitated_invocation && tcompare && get_turf(target) && target.should_click_on_mouse_up(tcompare) && world.time > mob.next_click)
+			mob.check_click_intercept(params, target)
+		mob.stop_attack()
+		return
+
 	if(modifiers["left"])
 		if(mob.atkswinging != "left")
 			mob.atkswinging = null
