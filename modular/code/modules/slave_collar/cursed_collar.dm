@@ -314,7 +314,8 @@
 		return FALSE
 	var/datum/component/collar_master/controller = collar.collar_master?.GetComponent(/datum/component/collar_master)
 	var/datum/preferences/prefs = recipient.client?.prefs
-	if(!controller || recipient.get_bound_cursed_collar() || (prefs && !prefs.cursed_collarable))
+	var/obj/item/chastity/device = recipient.chastity_device || recipient.suspended_chastity_device
+	if(!controller || recipient.stat == DEAD || recipient.get_bound_cursed_collar() || device?.chastity_cursed || (prefs && !prefs.cursed_collarable))
 		remove_worn_or_suspended_cursed_collar()
 		return FALSE
 

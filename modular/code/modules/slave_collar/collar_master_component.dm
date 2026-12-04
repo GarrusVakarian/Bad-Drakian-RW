@@ -2,8 +2,7 @@
  * collar_master — mind-based component that lets a player act as a "master" over bound pets.
  *
  * Ownership model:
- *   - The component attaches to a /datum/mind, not a body. If the master mind body-swaps, the
- *     component travels with the mind and the verbs are re-added to the new body via _JoinParent/_RemoveFromParent.
+ *   - The component attaches to a /datum/mind. The master controls follow that mind to its new body.
  *   - my_pets: pets currently active under this master (have full signal hooks).
  *   - registered_pets: pets with at least the base attack-gate signal hooks wired up.
  *     In practice these are the same population; registered_pets is used to guard the explicit remove_pet path.
@@ -70,6 +69,11 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	var/list/my_pets = list()
 	/// Bound wearers whose current form cannot equip the collar. Only release is available.
 	var/list/suspended_collar_pets = list()
+	var/static/list/master_verbs = list(
+		/mob/proc/collar_master_control_ui,
+		/mob/proc/collar_master_help,
+		/mob/proc/collar_master_releaseall,
+	)
 	var/list/temp_selected_pets = list()
 	var/listening = FALSE
 	var/deny_orgasm = FALSE
@@ -843,25 +847,27 @@ GLOBAL_LIST_EMPTY(collar_masters)
 
 	return TRUE
 
-// Adds master control verbs to owner mob when component is attached.
 /datum/component/collar_master/_JoinParent()
 	. = ..()
-	if(mindparent?.current)
-		mindparent.current.verbs += list(
-			/mob/proc/collar_master_control_ui,
-			/mob/proc/collar_master_help,
-			/mob/proc/collar_master_releaseall
-		)
+	var/mob/master = mindparent?.current
+	if(master)
+		master.verbs |= master_verbs
+		RegisterSignal(master, COMSIG_MIND_TRANSFER, PROC_REF(on_master_body_transfer))
 
-// Removes master control verbs when component is detached.
 /datum/component/collar_master/_RemoveFromParent()
-	if(mindparent?.current)
-		mindparent.current.verbs -= list(
-			/mob/proc/collar_master_control_ui,
-			/mob/proc/collar_master_help,
-			/mob/proc/collar_master_releaseall
-		)
+	var/mob/master = mindparent?.current
+	if(master)
+		master.verbs -= master_verbs
+		UnregisterSignal(master, COMSIG_MIND_TRANSFER)
 	. = ..()
+
+/datum/component/collar_master/proc/on_master_body_transfer(mob/previous_body, mob/new_body)
+	SIGNAL_HANDLER
+	UnregisterSignal(previous_body, COMSIG_MIND_TRANSFER)
+	previous_body.verbs -= master_verbs
+	if(mindparent.current == new_body)
+		new_body.verbs |= master_verbs
+		RegisterSignal(new_body, COMSIG_MIND_TRANSFER, PROC_REF(on_master_body_transfer))
 
 // Transfers a broad portion of master's suffering state to pet as punishment/support mechanic.
 /datum/component/collar_master/proc/pass_wounds(mob/living/carbon/human/pet)
