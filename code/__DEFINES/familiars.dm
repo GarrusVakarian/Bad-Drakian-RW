@@ -78,10 +78,10 @@ GLOBAL_LIST_INIT(familiar_lore_blurbs, list(
 	/mob/living/simple_animal/pet/familiar/ripplefox = "Ripplefoxes are tricksters and guides, flickering at the edge of sight. They are masters of illusion and always seem to know more than they let on.",
 	/mob/living/simple_animal/pet/familiar/whisper_stoat = "Whisper Stoats are subtle and insightful, listening to thoughts and secrets. They are trusted confidants and clever companions.",
 	/mob/living/simple_animal/pet/familiar/thornback_turtle = "Thornback Turtles are sturdy guardians, embodying endurance and protection. They are slow to anger but steadfast in defense of their friends.",
-	/mob/living/simple_animal/pet/familiar/cerberus = "Cerberus description placeholder",
-	/mob/living/simple_animal/pet/familiar/imp = "Imp description placeholder",
-	/mob/living/simple_animal/pet/familiar/bigdog = "Greater Hound description placeholder",
-	/mob/living/simple_animal/pet/familiar/magicat = "Penumbral Stalker description placeholder",
+	/mob/living/simple_animal/pet/familiar/cerberus = "Cerberi are large and hulking infernal hounds, often said to stand guard over the territory of those who dwell in the infernal plane.",
+	/mob/living/simple_animal/pet/familiar/imp = "Tricksters that are often seen gorging themselves on meat, they're often accompanied by Fiends who oversee their mischief.",
+	/mob/living/simple_animal/pet/familiar/bigdog = "Oft said to be the spirits of great hunters long since passed, these hunting dogs seek to continue their mythology in the mortal realm.",
+	/mob/living/simple_animal/pet/familiar/magicat = "Penumbral Stalkers are a great mystery, constructs of darkness and shadow that some claim to be pulled from Abyssor's dream. One thing, though, is certain. They are fiercly independent.",
 ))
 
 GLOBAL_LIST_INIT(familiar_ability_blurbs, list(
@@ -98,9 +98,9 @@ GLOBAL_LIST_INIT(familiar_ability_blurbs, list(
 	/mob/living/simple_animal/pet/familiar/ripplefox = list("Phantom Flicker" = "Create an illusory duplicate that vanishes after a short time."),
 	/mob/living/simple_animal/pet/familiar/whisper_stoat = list("Phantasm Fade" = "Become invisible for a short time."),
 	/mob/living/simple_animal/pet/familiar/thornback_turtle = list("Verdant Sprout" = "Turn dirt into grass or grow a bush on suitable grass."),
-	/mob/living/simple_animal/pet/familiar/cerberus = list("Cerberus Spell Placeholder"),
-	/mob/living/simple_animal/pet/familiar/imp = list("Imp Spell Placeholder"),
-	/mob/living/simple_animal/pet/familiar/bigdog = list("Greater Hound Spell Placeholder"),
-	/mob/living/simple_animal/pet/familiar/magicat = list("Penumbral Stalker Spell Placeholder"),
+	/mob/living/simple_animal/pet/familiar/cerberus = list("Cerberus Spell Placeholder" =  "THERE'S NO SPELL HERE YET! COMING SOON! TEEHEE!"),
+	/mob/living/simple_animal/pet/familiar/imp = list("Imp Spell Placeholder" = "HERE'S NO SPELL HERE YET! COMING SOON! TEEHEE!"),
+	/mob/living/simple_animal/pet/familiar/bigdog = list("Greater Hound Spell Placeholder" = "THERE'S NO SPELL HERE YET! COMING SOON! TEEHEE!"),
+	/mob/living/simple_animal/pet/familiar/magicat = list("Penumbral Stalker Spell Placeholder" = "THERE'S NO SPELL HERE YET! COMING SOON! TEEHEE!"),
 ))
 
