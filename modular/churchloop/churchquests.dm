@@ -665,12 +665,22 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		qdel(src)
 		return TRUE
 
-	var/answer = alert(H, "[user] offers [src.name]. Accept it?", src.name, "Accept", "Refuse")
-	if(QDELETED(src)) return FALSE
+	// Native alerts have no timeout. Use TGUI even for players who prefer native prompts.
+	var/answer = tgui_alert(H, "[user] offers [src.name]. Accept it?", src.name, list("Accept", "Refuse"), timeout = 30 SECONDS, force_tgui = TRUE)
+	if(QDELETED(src) || QDELETED(user) || !user.client)
+		return FALSE
 
 	if(answer != "Accept")
-		to_chat(user, span_warning("[H] refuses."))
-		to_chat(H, span_notice("You refuse [src.name]."))
+		if(answer == "Refuse")
+			to_chat(user, span_warning("[H] refuses."))
+			if(!QDELETED(H))
+				to_chat(H, span_notice("You refuse [src.name]."))
+		else
+			to_chat(user, span_notice("My offer went unanswered."))
+		return FALSE
+
+	if(user.incapacitated() || !user.is_holding(src))
+		to_chat(user, span_warning("I can no longer complete the offer."))
 		return FALSE
 
 	if(!_check_target_reach(user, H))
