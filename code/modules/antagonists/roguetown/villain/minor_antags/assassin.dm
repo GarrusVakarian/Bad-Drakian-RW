@@ -156,9 +156,9 @@
 		if(ASSASSIN_MARK_DUEL)
 			return "An Assassin may seek me out and challenge me. I can accept or decline. An accepted duel ends when either fighter yields or falls."
 		if(ASSASSIN_MARK_PUNISHMENT)
-			return "An Assassin may ambush me to teach me a lesson. I can fight back, flee, or yield. Their contract calls for me to be left alive."
+			return "An Assassin has been hired to teach me a lesson. I can fight back, flee, or yield. Their contract calls for me to be left alive."
 		if(ASSASSIN_MARK_DEATH)
-			return "An Assassin may ambush me without escalation. I may be permanently killed and my soul can be trapped."
+			return "I may be permanently killed without escalation, and my soul can be trapped."
 
 /datum/preferences/proc/choose_assassin_mark_type(mob/user, default_choice)
 	var/list/options = assassin_mark_options()
@@ -180,9 +180,9 @@
 		if(ASSASSIN_MARK_DUEL)
 			return "Use Address Mark in person and wait for acceptance. The duel ends when either fighter yields or falls."
 		if(ASSASSIN_MARK_PUNISHMENT)
-			return "You may strike without warning. Make them yield or bring them down, then use Address Mark to deliver your warning and leave them alive."
+			return "Make them yield or bring them down, then use Address Mark to deliver your warning and leave them alive."
 		if(ASSASSIN_MARK_DEATH)
-			return "You may strike without warning. Use the profane dagger to claim their soul."
+			return "Use the profane dagger to claim their soul."
 
 /mob/living/carbon/human/proc/address_assassin_mark(mob/living/carbon/human/target as mob in oview(1))
 	set name = "Address Mark"
