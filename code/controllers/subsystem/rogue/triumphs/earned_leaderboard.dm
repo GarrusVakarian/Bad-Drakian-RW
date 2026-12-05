@@ -15,27 +15,67 @@
 	if(loaded)
 		return
 	loaded = TRUE
+	var/list/accounts = list()
 	for(var/filename in flist(directory))
+		if(copytext(filename, -4) == ".tmp")
+			filename = copytext(filename, 1, -4)
 		var/extension_start = length(filename) - 4
 		if(extension_start <= 6 || copytext(filename, 1, 6) != "acct_" || copytext(filename, extension_start) != ".json")
 			continue
 		var/account = copytext(filename, 6, extension_start)
 		if(!account || account != ckey(account))
 			continue
-		try
-			var/list/record = json_decode(file2text("[directory][filename]"))
-			if(islist(record) && isnum(record["total"]) && record["total"] >= 0 && isnum(record["monthly"]) && record["monthly"] >= 0 && record["monthly"] <= record["total"])
-				records[account] = record
+		accounts[account] = TRUE
+	for(var/account in accounts)
+		var/path = "[directory]acct_[account].json"
+		var/staged_path = "[path].tmp"
+		// A staged record is a full newer snapshot, so replay cannot count a reward twice.
+		var/list/record = read_record(staged_path)
+		if(record)
+			if(fcopy(staged_path, path))
+				fdel(staged_path)
 			else
-				log_world("Invalid earned Triumphs record in [filename].")
-		catch(var/exception/error)
-			log_world("Could not load earned Triumphs record in [filename]: [error]")
+				dirty_accounts[account] = TRUE
+		else
+			record = read_record(path)
+		if(record)
+			records[account] = record
+
+/datum/earned_triumph_leaderboard/proc/read_record(path)
+	if(!fexists(path))
+		return null
+	try
+		var/list/record = json_decode(file2text(path))
+		if(islist(record) && isnum(record["total"]) && record["total"] >= 0 && isnum(record["private"]))
+			var/list/months = record["months"]
+			if(!islist(months))
+				if(("months" in record) || !isnum(record["monthly"]) || record["monthly"] < 0 || record["monthly"] > record["total"])
+					return null
+				// Read the single-month record from the original draft.
+				months = list()
+				var/old_month = record["month"]
+				if(istext(old_month) && record["monthly"] > 0)
+					months[old_month] = record["monthly"]
+				record["months"] = months
+				record -= list("month", "monthly")
+			var/monthly_total = 0
+			for(var/month in months)
+				var/score = months[month]
+				if(!istext(month) || !isnum(score) || score <= 0)
+					return null
+				monthly_total += score
+			if(length(months) <= 2 && monthly_total <= record["total"])
+				return record
+		log_world("Invalid earned Triumphs record in [path].")
+	catch(var/exception/error)
+		log_world("Could not load earned Triumphs record in [path]: [error]")
+	return null
 
 /datum/earned_triumph_leaderboard/proc/get_or_create_record(account)
 	load()
 	var/list/record = records[account]
 	if(!record)
-		record = list("total" = 0, "monthly" = 0, "private" = (account in GLOB.anonymize))
+		record = list("total" = 0, "months" = list(), "private" = (account in GLOB.anonymize))
 		records[account] = record
 	return record
 
@@ -44,10 +84,12 @@
 		return
 	var/list/record = get_or_create_record(account)
 	var/month = current_month()
-	if(record["month"] != month)
-		record["month"] = month
-		record["monthly"] = 0
-	record["monthly"] += amount
+	var/list/months = record["months"]
+	months[month] += amount
+	// A clock correction around midnight may briefly put an award back in the previous month.
+	if(length(months) > 2)
+		var/list/month_keys = sortTim(months.Copy(), GLOBAL_PROC_REF(cmp_text_asc))
+		months -= month_keys[1]
 	record["total"] += amount
 	monthly_ranks = null
 	all_time_ranks = null
@@ -112,9 +154,8 @@
 	var/list/scores = list()
 	for(var/account in records)
 		var/list/record = records[account]
-		if(monthly && record["month"] != month)
-			continue
-		var/amount = record[monthly ? "monthly" : "total"]
+		var/list/months = record["months"]
+		var/amount = monthly ? months[month] : record["total"]
 		if(amount > 0)
 			accounts += account
 			scores[account] = amount

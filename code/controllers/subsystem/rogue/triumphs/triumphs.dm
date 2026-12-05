@@ -226,7 +226,7 @@ SUBSYSTEM_DEF(triumphs)
 	earned_leaderboard.flush()
 	return ..()
 
-// Adjust triumphs
+/// Add to the ranking only when the caller explicitly marks a positive gameplay award as earned.
 /datum/controller/subsystem/triumphs/proc/triumph_adjust(amt, target_ckey, earned = FALSE)
 	if(target_ckey in triumph_amount_cache)
 		triumph_amount_cache[target_ckey] += amt
