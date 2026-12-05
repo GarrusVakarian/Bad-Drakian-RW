@@ -524,7 +524,7 @@
 		effective_target.sate_addiction(/datum/charflaw/addiction/baothamarked)
 	after_ejaculation()
 
-/datum/sex_controller/proc/cum_into(oral = FALSE, mob/living/carbon/human/splashed_user = null, datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null, orifice = SEX_PART_NULL, skip_knot_try = FALSE, consume_charge = TRUE, source_part = SEX_PART_NULL, oral_extra_volume = null)
+/datum/sex_controller/proc/cum_into(oral = FALSE, mob/living/carbon/human/splashed_user = null, datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null, orifice = SEX_PART_NULL, skip_knot_try = FALSE, consume_charge = TRUE, source_part = SEX_PART_NULL, oral_extra_volume = null, subtle_implantation = FALSE)
 	// splashed_user is the bottom receiving; for top-initiated actions it matches target, for riding/blowjob it is the rider/sucker while target may be null
 	var/mob/living/carbon/human/effective_target = splashed_user || target
 	if((orifice & SEX_PART_EARS) && !both_allow_aural_interactions(user, effective_target))
@@ -587,7 +587,7 @@
 			if(consume_charge && ((orifice & SEX_PART_TAIL_MAW) || !defer_leak))
 				apply_creampie_drip(splashed_user, orifice, use_long = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, added_duration = get_leakage_duration(), load_color = (source_part & SEX_PART_TAIL_MAW) ? null : get_testicle_load_color())
 	if(consume_charge)
-		modular_try_oviposit(splashed_user, orifice)
+		modular_try_oviposit(splashed_user, orifice, subtle_implantation)
 	if(effective_target?.has_flaw(/datum/charflaw/addiction/lovefiend))
 		effective_target.sate_addiction(/datum/charflaw/addiction/lovefiend)
 	if(effective_target?.has_flaw(/datum/charflaw/addiction/baothamarked))
@@ -893,7 +893,7 @@
 				user.try_impregnate(knotted_recipient)
 			else if((orifice & SEX_PART_ANUS) && HAS_TRAIT(knotted_recipient, TRAIT_OVERLY_FERTILE) && !knotted_recipient.getorganslot(ORGAN_SLOT_VAGINA))
 				user.try_impregnate(knotted_recipient)
-		cum_into(oral = is_oral_knot, splashed_user = knotted_recipient, orifice = orifice, skip_knot_try = TRUE)
+		cum_into(oral = is_oral_knot, splashed_user = knotted_recipient, orifice = orifice, skip_knot_try = TRUE, subtle_implantation = is_oral_knot && (do_subtle_action || knotted_recipient.sexcon.do_subtle_action))
 		return
 	var/climax_msg = "[user] makes a mess!"
 	var/modular_climax_msg = from_tailmaw ? null : modular_get_chastity_climax_message(climax_msg)

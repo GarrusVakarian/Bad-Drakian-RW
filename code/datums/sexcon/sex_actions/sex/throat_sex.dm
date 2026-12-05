@@ -48,7 +48,7 @@
 		var/burst_count = user.sexcon.get_load_bursts()
 		var/extra_per_burst = user.sexcon.get_oral_intake_extra_volume(!!target.has_status_effect(/datum/status_effect/facial)) / burst_count
 		for(var/i = 1; i <= burst_count; i++)
-			user.sexcon.cum_into(oral = TRUE, splashed_user = target, orifice = SEX_PART_JAWS, consume_charge = i == 1 ? TRUE : FALSE, oral_extra_volume = extra_per_burst) // give facial status effect for the target, considering this was rough throat sex
+			user.sexcon.cum_into(oral = TRUE, splashed_user = target, orifice = SEX_PART_JAWS, consume_charge = i == 1 ? TRUE : FALSE, oral_extra_volume = extra_per_burst, subtle_implantation = user.sexcon.do_subtle_action) // give facial status effect for the target, considering this was rough throat sex
 			sleep(10)
 			if(still_active && !still_active.Invoke())
 				return
@@ -102,7 +102,7 @@
 		var/burst_count = user.sexcon.get_load_bursts()
 		var/extra_per_burst = user.sexcon.get_oral_intake_extra_volume(!!target.has_status_effect(/datum/status_effect/facial)) / burst_count
 		for(var/i = 1; i <= burst_count; i++)
-			user.sexcon.cum_into(oral = TRUE, splashed_user = target, orifice = SEX_PART_JAWS, consume_charge = i == 1 ? TRUE : FALSE, oral_extra_volume = extra_per_burst) // give facial status effect for the target, considering this was rough throat sex
+			user.sexcon.cum_into(oral = TRUE, splashed_user = target, orifice = SEX_PART_JAWS, consume_charge = i == 1 ? TRUE : FALSE, oral_extra_volume = extra_per_burst, subtle_implantation = user.sexcon.do_subtle_action) // give facial status effect for the target, considering this was rough throat sex
 			sleep(10)
 			if(still_active && !still_active.Invoke())
 				return

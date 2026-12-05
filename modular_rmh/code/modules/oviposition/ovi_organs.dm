@@ -66,7 +66,7 @@
 	return "ovipositor"
 
 /// Implants up to the given limit and the host's remaining capacity. Returns how many were implanted.
-/obj/item/organ/penis/proc/implant_eggs(mob/living/carbon/human/host, limit)
+/obj/item/organ/penis/proc/implant_eggs(mob/living/carbon/human/host, limit, subtle = FALSE)
 	if(!egg_settings || !owner || eggs_stored <= 0 || limit <= 0 || !istype(host) || host == owner)
 		return 0
 	if(!host.accepts_oviposition())
@@ -79,7 +79,7 @@
 		return 0
 	eggs_stored -= count
 	var/egg_text = count == 1 ? "an egg" : "[count] eggs"
-	owner.visible_message(span_love("[owner] pumps [egg_text] deep into [host]!"), span_love("I pump [egg_text] deep into [host]!"))
+	owner.visible_message(span_love("[owner] pumps [egg_text] deep into [host]!"), span_love("I pump [egg_text] deep into [host]!"), vision_distance = subtle ? 1 : DEFAULT_MESSAGE_RANGE)
 	to_chat(host, span_love("I feel [egg_text] settle heavily inside me."))
 	return count
 
@@ -104,13 +104,13 @@
 		to_chat(src, span_notice("My eggs are replenished."))
 
 /// Called from cum_into() once per climax. Ovipositors implant into whoever took the load.
-/datum/sex_controller/proc/modular_try_oviposit(mob/living/carbon/human/receiver, orifice)
+/datum/sex_controller/proc/modular_try_oviposit(mob/living/carbon/human/receiver, orifice, subtle = FALSE)
 	if(!orifice || !istype(receiver) || receiver == user)
 		return
 	var/obj/item/organ/penis/ovipositor = user.getorganslot(ORGAN_SLOT_PENIS)
 	if(!ovipositor?.egg_settings || ovipositor.eggs_stored <= 0)
 		return
-	ovipositor.implant_eggs(receiver, user.climax_egg_count)
+	ovipositor.implant_eggs(receiver, user.climax_egg_count, subtle)
 
 /// Called from ejaculate() when climaxing without a partner. Lays up to the chosen total.
 /datum/sex_controller/proc/modular_lay_eggs_on_climax()
