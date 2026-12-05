@@ -46,7 +46,8 @@ type Data = {
   showonlycraftable: number;
   craftability?: Record<string, number>;
   crafting_recipes?: Record<string, Recipe[]>;
-  recipe_details?: Record<string, RecipeDetails>;
+  catalog_version: number;
+  [detailKey: `recipe_detail:${number}:${string}`]: RecipeDetails | undefined;
   pins?: Record<string, PinScope>;
   can_pin: number;
   can_save_pins: number;
@@ -260,21 +261,14 @@ export const MiaCraft = () => {
       <CraftingRecipe
         recipe={recipe}
         craftable={data.craftability?.[recipe.name] === 1}
-        details={data.recipe_details?.[recipe.path]}
+        details={data[`recipe_detail:${data.catalog_version}:${recipe.path}`]}
         pin={data.pins?.[recipe.path]}
         canPin={!!data.can_pin}
         canSavePins={!!data.can_save_pins}
         act={act}
       />
     ),
-    [
-      act,
-      data.craftability,
-      data.recipe_details,
-      data.pins,
-      data.can_pin,
-      data.can_save_pins,
-    ],
+    [act, data],
   );
 
   return (

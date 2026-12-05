@@ -112,7 +112,7 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 	var/list/cached_material_counts
 	var/list/cached_menu_recipes
 	var/list/cached_catalog
-	var/list/open_recipe_details = list()
+	var/catalog_version = 0
 	var/datum/mind/catalog_mind
 	var/catalog_knowledge_revision
 	var/catalog_tech_revision
@@ -687,7 +687,7 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 	catalog_tech_revision = GLOB.crafting_tech_revision
 	cached_menu_recipes = list()
 	cached_catalog = list()
-	open_recipe_details = list()
+	catalog_version++
 	cached_material_counts = null
 	craftability_next_update = 0
 	for(var/datum/crafting_recipe/recipe as anything in GLOB.crafting_recipes)
@@ -716,7 +716,7 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 	var/list/data = list("busy" = busy, "showonlycraftable" = showonlycraftable)
 	if(refresh_catalog(user) && SStgui.get_open_ui(user, src))
 		data["crafting_recipes"] = cached_catalog
-		data["recipe_details"] = open_recipe_details
+		data["catalog_version"] = catalog_version
 
 	if(world.time < craftability_next_update)
 		return data
@@ -746,14 +746,14 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 	return list(
 		"crafting_recipes" = cached_catalog,
 		"craftability" = cached_craftability,
-		"recipe_details" = open_recipe_details,
+		"catalog_version" = catalog_version,
 		"pins" = crafting_pins(user, character),
 		"can_pin" = !!user.mind,
 		"can_save_pins" = !!character,
 	)
 
 /datum/component/personal_crafting/ui_close(mob/user)
-	open_recipe_details = list()
+	catalog_version++
 	craftability_next_update = 0
 	return ..()
 
@@ -845,9 +845,9 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 
 	switch(action)
 		if("recipe_details")
-			var/list/details = visible_recipe.cached_display_data
-			open_recipe_details["[path]"] = details
-			ui.send_update(list("recipe_details" = open_recipe_details))
+			// TGUI merges top-level keys. Send the requested row only, so opening
+			// another row never retransmits previously expanded recipes.
+			ui.send_update(list("recipe_detail:[catalog_version]:[path]" = visible_recipe.cached_display_data))
 		if("cycle_pin")
 			var/savefile/character = crafting_pin_savefile(user)
 			if(cycle_crafting_pin(user, "[path]", character))
@@ -855,10 +855,9 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 		if("craft")
 			var/amount = params["amount"] || 1
 			var/auto = params["auto"]
-			var/datum/crafting_recipe/recipe = new path
-			construct_item_repeatable(user, recipe, amount, auto)
+			construct_item_repeatable(user, visible_recipe, amount, auto)
 			if(user.mind)
-				user.mind.lastrecipe = recipe
+				user.mind.lastrecipe = visible_recipe
 
 //Mind helpers
 /datum/mind/var/crafting_recipe_revision = 0
