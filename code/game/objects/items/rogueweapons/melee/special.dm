@@ -628,34 +628,66 @@
 	if(world.time < cooldown)
 		to_chat(H, span_warning("Too soon!"))
 		return
-	var/list/prey_list = list()
+	if(!do_after(H, 2 SECONDS, src) || !can_track_assassin_mark(H))
+		return
+	var/list/targets = list()
+	var/list/targets_by_mark = list()
+	var/list/marks = assassin_mark_options()
+	for(var/mark_type in marks)
+		targets_by_mark[mark_type] = list()
+	var/mob/living/carbon/human/assassin_identity = H.get_shapeshift_owner()
 	for(var/mob/living/carbon/human/target in GLOB.human_list)
-		if(target == H || target.stat == DEAD)
+		var/mark_type = get_assassin_mark_type(target)
+		if(!mark_type || target.stat == DEAD || target == H || !get_turf(target))
 			continue
-		if(HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
-			prey_list += target
-	if(!length(prey_list))
-		to_chat(H, span_warning("Can't find anyone."))
+		var/mob/living/carbon/human/identity = target.get_shapeshift_owner()
+		if(!identity || identity == assassin_identity || istype(identity, /mob/living/carbon/human/dummy) || target != identity.get_shapeshift_actor())
+			continue
+		var/list/marked_targets = targets_by_mark[mark_type]
+		var/label = "[identity.real_name] — [mark_type]"
+		var/unique_label = label
+		var/number = 2
+		while(marked_targets[unique_label])
+			unique_label = "[label] ([number++])"
+		marked_targets[unique_label] = target
+	var/list/details = list()
+	for(var/mark_type in marks)
+		var/list/marked_targets = targets_by_mark[mark_type]
+		var/instructions = assassin_mark_instructions(mark_type)
+		for(var/label in marked_targets)
+			targets[label] = marked_targets[label]
+			details[label] = list("description" = instructions)
+	if(!length(targets))
+		to_chat(H, span_warning("The dagger cannot find any marks."))
 		return
-	if(!do_after(H, 2 SECONDS, src))
+
+	var/choice = tgui_input_list(H, "Choose a target.", "Assassin's Marks", targets, strict_modern = TRUE, option_details = details)
+	if(!choice || !can_track_assassin_mark(H))
 		return
-	var/mob/living/carbon/human/prey = input("Choose a target.") as null|anything in prey_list
-	if(!prey || !prey.z)
+	var/mob/living/carbon/human/prey = targets[choice]
+	var/mark_type = get_assassin_mark_type(prey)
+	var/turf/origin = get_turf(H)
+	var/turf/destination = get_turf(prey)
+	if(!mark_type || prey.stat == DEAD || !origin || !destination)
+		to_chat(H, span_warning("The dagger has lost that mark."))
 		return
-	var/dir_text = dir2text(get_dir(H, prey))
-	var/dist = get_dist(H, prey)
-	var/proximity_text = "far away"
-	if(dist <= 5)
-		proximity_text = "very close"
-	else if(dist <= 15)
-		proximity_text = "nearby"
-	var/z_text = ""
-	if(prey.z > H.z)
-		z_text = ", somewhere above"
-	else if(prey.z < H.z)
-		z_text = ", somewhere below"
-	to_chat(H, span_danger("The dagger points toward the [dir_text]. [prey.real_name] feels [proximity_text][z_text]."))
+
+	var/name = html_encode(prey.get_shapeshift_owner().real_name)
+	to_chat(H, span_notice("[name] — [mark_type]. [assassin_mark_instructions(mark_type)]"))
+	var/map_clue = describe_cross_map_tracking(origin, destination)
+	if(map_clue)
+		to_chat(H, span_notice("The dagger senses [name] [map_clue]."))
+	else if(origin.z != destination.z)
+		to_chat(H, span_notice("The dagger points [describe_cross_level_tracking(origin, destination, "pace", count_levels = TRUE)]."))
+	else if(origin == destination)
+		to_chat(H, span_notice("The dagger tells me [name] is right here."))
+	else
+		var/distance = get_dist(origin, destination)
+		to_chat(H, span_notice("The dagger points [distance] pace\s to the [dir2text(get_dir(origin, destination))]."))
 	cooldown = world.time + 2 MINUTES
+
+/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/can_track_assassin_mark(mob/living/carbon/human/assassin)
+	return !QDELETED(src) && !QDELETED(assassin) && assassin.client && HAS_TRAIT(assassin, TRAIT_ASSASSIN) && assassin.is_holding(src) && !assassin.incapacitated() && world.time >= cooldown
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane/examine(mob/user)
 	. = ..()
@@ -697,7 +729,7 @@
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane/pre_attack(mob/living/carbon/human/target, mob/living/user = usr, params)
 	if(!istype(target))
 		return FALSE
-	if(HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET)) // Check to see if the dagger will do 20 damage or 14
+	if(get_assassin_mark_type(target) == ASSASSIN_MARK_DEATH)
 		force = 20 * 2	//vs trait havers, 2x damage over a steel knife
 	else
 		force = 20 + 4	//vs non-trait havers, 4 more damage over a steel knife
@@ -752,7 +784,7 @@
 
 			return
 
-		if(HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET)) // The profane dagger only thirsts for those who are hunted, by trait or by zizoid curse.
+		if(get_assassin_mark_type(target) == ASSASSIN_MARK_DEATH)
 			if(target.client == null) //See if the target's soul has left their body
 				to_chat(user, "<span class='danger'>Your target's soul has already escaped its corpse...you try to call it back!</span>")
 				get_profane_ghost(target,user) //Proc to capture a soul that has left the body.

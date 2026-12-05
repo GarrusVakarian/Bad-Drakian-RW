@@ -281,6 +281,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"natural_armor_desc" = natural_armor_desc,
 		"quirks" = quirks.Copy(),
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
+		"assassin_mark_type" = sanitize_assassin_mark_type(assassin_mark_type),
 		"vice1" = vice1,
 		"vice2" = vice2,
 		"vice3" = vice3,
@@ -375,6 +376,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	quirks = quirks_snapshot ? quirks_snapshot.Copy() : list()
 	normalize_hypnotic_quirks()
 	virgin_attraction = sanitize_virgin_attraction(snapshot["virgin_attraction"])
+	assassin_mark_type = sanitize_assassin_mark_type(snapshot["assassin_mark_type"])
 	vice1 = snapshot["vice1"]
 	vice2 = snapshot["vice2"]
 	vice3 = snapshot["vice3"]
@@ -461,6 +463,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"natural_armor_desc" = natural_armor_desc,
 		"quirks" = get_quirk_typepaths(),
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
+		"assassin_mark_type" = sanitize_assassin_mark_type(assassin_mark_type),
 		"vice1" = vice1?.type,
 		"vice2" = vice2?.type,
 		"vice3" = vice3?.type,
@@ -577,6 +580,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 	quirks = list()
 	virgin_attraction = sanitize_virgin_attraction(preset["virgin_attraction"])
+	assassin_mark_type = sanitize_assassin_mark_type(preset["assassin_mark_type"])
 	var/quirks_preset = preset["quirks"]
 	if(islist(quirks_preset))
 		for(var/quirk_type in quirks_preset)
@@ -1360,6 +1364,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(istype(current_quirk, /datum/quirk/virgin))
 			html += "<div class='statpack-stats'><b>Attracted to pronouns:</b> [english_list(sanitize_virgin_attraction(virgin_attraction))]</div>"
 
+		if(istype(current_quirk, /datum/quirk/assassintarget))
+			var/mark_type = sanitize_assassin_mark_type(assassin_mark_type)
+			html += "<div class='statpack-stats'><b>Target type:</b> [mark_type] <a class='btn' href='byond://?src=\ref[src];assassin_mark_action=configure'>Change</a><br>[assassin_mark_description(mark_type)]</div>"
 		if(current_quirk.custom_text)
 			html += "<div class='statpack-stats' style='margin-top: 4px;'>" + current_quirk.custom_text + "</div>"
 
@@ -1369,7 +1376,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(LAZYLEN(current_quirk.added_traits))
 			html += "<div class='statpack-stats' style='margin-top: 8px;'><strong>Traits granted:</strong><br>"
 			for(var/trait in current_quirk.added_traits)
-				html += "• [trait == TRAIT_ORGASM_DENIER ? "Orgasm Denier" : trait == TRAIT_RESILIENT_LOVER ? "Resilient Lover" : trait == TRAIT_HEIGHTENED_SENSITIVITY ? "Heightened Sensitivity" : trait == TRAIT_DULLED_SENSITIVITY ? "Dulled Sensitivity" : trait]<br>"
+				html += "• [trait == TRAIT_ORGASM_DENIER ? "Orgasm Denier" : trait == TRAIT_RESILIENT_LOVER ? "Resilient Lover" : trait == TRAIT_HEIGHTENED_SENSITIVITY ? "Heightened Sensitivity" : trait == TRAIT_DULLED_SENSITIVITY ? "Dulled Sensitivity" : trait == TRAIT_ASSASSIN_TARGET ? "Marked for Reckoning" : trait]<br>"
 			html += "</div>"
 
 		if(LAZYLEN(current_quirk.added_skills))
@@ -2043,6 +2050,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					if(QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
 						return
 					milk_production_size = LARGE_BREASTS_SIZE
+				if(istype(selected, /datum/quirk/assassintarget))
+					var/mark_choice = choose_assassin_mark_type(quirk_editor)
+					if(!mark_choice || QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
+						return
+					assassin_mark_type = mark_choice
 				quirks += new selected.type()
 				if(istype(selected, /datum/quirk/virgin))
 					configure_virgin_attraction(usr)
@@ -2098,6 +2110,19 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				open_vices_menu(usr)
 			return
 	
+	if(href_list["assassin_mark_action"] == "configure")
+		if(!has_quirk(/datum/quirk/assassintarget))
+			return
+		var/mob/mark_editor = usr
+		var/editing_slot = default_slot
+		var/mark_choice = choose_assassin_mark_type(mark_editor, sanitize_assassin_mark_type(assassin_mark_type))
+		if(!mark_choice || QDELETED(mark_editor) || !parent || mark_editor.client != parent || default_slot != editing_slot || !has_quirk(/datum/quirk/assassintarget))
+			return
+		save_to_history()
+		assassin_mark_type = mark_choice
+		open_vices_menu(mark_editor)
+		return
+
 	if(href_list["virgin_action"])
 		if(href_list["virgin_action"] == "configure")
 			configure_virgin_attraction(usr)

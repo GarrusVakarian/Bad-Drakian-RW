@@ -33,6 +33,10 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 
 /datum/mind
+	var/assassin_mark_type = ASSASSIN_MARK_DEATH
+	var/assassin_mark_resolved = FALSE
+	var/datum/weakref/assassin_warning_due
+	var/datum/assassin_mark_duel/active_assassin_duel
 	var/key
 	var/name				//replaces mob/var/original_name
 	var/ghostname			//replaces name for observers name if set
@@ -653,7 +657,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		recipient_identity = human_recipient.get_shapeshift_owner()
 	var/list/listed_targets = list()
 	for(var/mob/living/carbon/target in GLOB.mob_living_list)
-		if(QDELETED(target) || !HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
+		if(QDELETED(target) || target.stat == DEAD || !get_assassin_mark_type(target))
 			continue
 		var/mob/living/carbon/original = target
 		if(ishuman(target))
@@ -662,10 +666,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if(!original || original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy) || (original in listed_targets))
 			continue
 		listed_targets += original
-		output += "<br>[original.real_name]"
+		var/mark_type = get_assassin_mark_type(original)
+		if(!mark_type)
+			continue
+		output += "<br>[html_encode(original.real_name)] — [mark_type]"
 		if(original.job)
 			output += " - [original.job]"
-	output += "<br>Your creed is blood, your faith is steel. You will not rest until these souls are yours. Use the profane dagger to trap their souls for Graggar."
+	output += "<br>Use the profane dagger to track a mark and learn the terms of their contract."
 
 	if(window)
 		recipient << browse(output,"window=memory")

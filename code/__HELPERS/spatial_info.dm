@@ -323,16 +323,18 @@
 	return "somewhere beyond this region"
 
 /// Describes the relative position of a target on a different z-level.
-/proc/describe_cross_level_tracking(turf/origin, turf/target, distance_unit = "tile")
+/proc/describe_cross_level_tracking(turf/origin, turf/target, distance_unit = "tile", count_levels = FALSE)
 	var/vertical = target.z > origin.z ? "above" : "below"
+	var/level_count = abs(target.z - origin.z)
+	var/level_clue = count_levels ? "[level_count] level\s [vertical] you" : "[vertical] you"
 	var/turf/projected = locate(target.x, target.y, origin.z)
 	if(!projected)
-		return "[vertical] you"
+		return level_clue
 	if(projected == origin)
-		return "directly [vertical] you"
+		return count_levels ? "directly [vertical] you ([level_count] level\s)" : "directly [vertical] you"
 	var/distance = get_dist(origin, projected)
 	var/direction = dir2text(get_dir(origin, projected))
-	return "[vertical] you, [distance] [distance_unit]\s to the [direction]"
+	return "[level_clue], [distance] [distance_unit]\s to the [direction]"
 
 ///Returns a list of turfs around a center based on RANGE_TURFS()
 /proc/circle_range_turfs(center = usr, radius = 3)

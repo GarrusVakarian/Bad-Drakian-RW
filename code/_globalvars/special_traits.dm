@@ -174,6 +174,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 			continue
 		if(Q.carries_to_beast_form)
 			LAZYOR(character.beast_form_quirks, Q)
+		if(istype(Q, /datum/quirk/assassintarget) && character.mind)
+			character.mind.assassin_mark_type = sanitize_assassin_mark_type(player.prefs.assassin_mark_type)
 		if(istype(Q, /datum/quirk/virgin))
 			var/datum/component/virgin_nerves/nerves = character.GetComponent(/datum/component/virgin_nerves)
 			if(istype(nerves))
