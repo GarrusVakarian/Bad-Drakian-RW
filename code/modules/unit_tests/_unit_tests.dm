@@ -99,6 +99,7 @@
 #include "mountable_followup.dm"
 #include "mountable_movement.dm"
 #include "mountable_piloting.dm"
+#include "panel_oxygen_safety.dm"
 #include "penis_taur_mode.dm"
 #include "point_ambience_doors.dm"
 #include "point_ambience_river_fill.dm"

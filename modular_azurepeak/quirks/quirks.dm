@@ -286,6 +286,13 @@
 	point_cost = 0
 	added_traits = list(TRAIT_RESILIENT_LOVER)
 
+/datum/quirk/panel_oxygen_safety
+	name = "Breathplay Safety"
+	desc = "I can lose consciousness during breathplay and recover when it stops."
+	custom_text = "ERP panel oxygen damage can leave you in critical condition. It stops at -50 health, and passive oxygen recovery resumes when the action stops."
+	point_cost = 0
+	added_traits = list(TRAIT_PANEL_OXYGEN_SAFETY)
+
 /datum/quirk/poppable
 	carries_to_beast_form = TRUE
 	name = "Size Sensitive"

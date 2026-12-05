@@ -41,6 +41,8 @@
 	/// Identity and progress deadline of the current action loop.
 	var/panel_action_session = 0
 	var/panel_action_deadline = 0
+	/// Oxygen-dealing controllers and their session IDs, for a recipient already in oxygen crit.
+	var/list/panel_oxygen_crit_sessions
 	var/obj/item/grabbing/panel_tackle_pin
 	var/panel_tackle_pin_id
 	var/mob/living/carbon/human/panel_pinned_target
@@ -1261,15 +1263,50 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	oxyloss_amt *= oxyloss_multiplier
 	if(oxyloss_amt <= 0)
 		return
-	// Original direct damage call retained for rollback; the helper applies the quirk resistance.
-	// action_target.adjustOxyLoss(oxyloss_amt)
-	action_target.adjust_panel_oxygen_loss(oxyloss_amt)
+	action_target.adjust_panel_oxygen_loss(oxyloss_amt, src)
 
-/// Keep this resistance scoped to panel mechanics, without changing general oxygen damage or healing.
-/mob/living/carbon/human/proc/adjust_panel_oxygen_loss(amount)
+/// Apply panel resistance and cap before the ordinary oxygen health update.
+/mob/living/carbon/human/proc/adjust_panel_oxygen_loss(amount, datum/sex_controller/action_controller, use_damage_event = FALSE)
 	if(amount > 0 && HAS_TRAIT(src, TRAIT_RESILIENT_LOVER))
 		amount /= 3
-	return adjustOxyLoss(amount)
+	var/oxygen_before
+	if(amount > 0 && HAS_TRAIT(src, TRAIT_PANEL_OXYGEN_SAFETY))
+		oxygen_before = getOxyLoss()
+		var/damage_multiplier = CONFIG_GET(number/damage_multiplier)
+		if(damage_multiplier > 0)
+			// The health calculation uses maxHealth - oxygen loss when oxygen is the worst damage.
+			amount = min(amount, max(0, maxHealth + 50 - oxygen_before) / damage_multiplier)
+		if(amount <= 0)
+			return FALSE
+	var/result = use_damage_event ? apply_damage(amount, OXY) : adjustOxyLoss(amount)
+	if(!isnull(oxygen_before) && !QDELETED(action_controller) && !QDELETED(sexcon) && stat != DEAD && getOxyLoss() > oxygen_before && panel_oxygen_at_critical_level())
+		var/list/sessions = sexcon.panel_oxygen_crit_sessions
+		if(!sessions)
+			sessions = list()
+			sexcon.panel_oxygen_crit_sessions = sessions
+		sessions[WEAKREF(action_controller)] = action_controller.panel_action_session
+	return result
+
+/mob/living/carbon/human/proc/panel_oxygen_at_critical_level()
+	return round(maxHealth - getOxyLoss(), DAMAGE_PRECISION) <= HEALTH_THRESHOLD_FULLCRIT
+
+/// Pause passive oxygen recovery and crit deterioration while the damaging session is active.
+/mob/living/carbon/human/proc/holds_panel_oxygen_crit()
+	var/list/sessions = sexcon?.panel_oxygen_crit_sessions
+	if(!length(sessions))
+		return FALSE
+	if(stat == DEAD || !panel_oxygen_at_critical_level() || !HAS_TRAIT(src, TRAIT_PANEL_OXYGEN_SAFETY))
+		sexcon.panel_oxygen_crit_sessions = null
+		return FALSE
+	for(var/index = length(sessions), index >= 1, index--)
+		var/datum/weakref/source = sessions[index]
+		var/datum/sex_controller/controller = source.resolve()
+		if(!QDELETED(controller) && (controller.target == src || controller.user == src) && controller.force >= SEX_FORCE_HIGH \
+			&& world.time < controller.panel_action_deadline && controller.panel_action_still_active(sessions[source]) && controller.user.stat == CONSCIOUS)
+			return TRUE
+		sessions.Cut(index, index + 1)
+	sexcon.panel_oxygen_crit_sessions = null
+	return FALSE
 
 /// Scale only panel brute damage, so its contribution to bodily pain is reduced once.
 /mob/living/carbon/human/proc/apply_panel_brute_damage(amount, zone)
@@ -2596,7 +2633,10 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 				if(prob(1))
 					var/list/excluded = get_extreme_content_excluded_mobs(user)
 					user.visible_message(span_userdanger("[user]'s shaft delves too deep into [target]'s ear; a horrible <i>SQLCH</i> is heard as [target] goes limp!"), vision_distance = (do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE), ignored_mobs = excluded)
-					target.apply_damage(300, OXY)
+					if(HAS_TRAIT(target, TRAIT_PANEL_OXYGEN_SAFETY))
+						target.adjust_panel_oxygen_loss(300, src, use_damage_event = TRUE)
+					else
+						target.apply_damage(300, OXY)
 					popwarning = FALSE
 
 /datum/sex_controller/proc/try_jaw_crush(mob/living/carbon/human/target)

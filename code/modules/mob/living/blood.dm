@@ -254,7 +254,8 @@
 							if(prob(50))
 								emote("struggles to breathe, deathly pale!")
 			else if((blood_volume > BLOOD_VOLUME_SURVIVE) || HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) || HAS_TRAIT(src, TRAIT_JOURNEYS_END))
-				if(getOxyLoss())
+				var/mob/living/carbon/human/human = src
+				if(getOxyLoss() && (!ishuman(human) || !human.holds_panel_oxygen_crit()))
 					adjustOxyLoss(-1.6)
 
 	//Bleeding out
