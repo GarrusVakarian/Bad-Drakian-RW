@@ -1020,6 +1020,9 @@
 		if(!obscure_name || (obscure_name && client?.prefs.masked_examine) || observer_privilege)
 			. += "<a href='?src=[REF(src)];task=view_rumours_gossip;'>Recall Rumours & Gossip</a>"
 
+	if(length(get_examine_antagonist_secrets(user)))
+		. += "<a href='?src=[REF(src)];task=recall_antagonist_secrets'>Recall Secrets</a>"
+
 	SEND_SIGNAL(src, COMSIG_PARENT_EXAMINE, user, .)
 
 /mob/living/carbon/human/proc/generate_main_examine_body(mob/user, m1, m2, m3, obscure_name, race_name, observer_privilege, list/unknown_names, deadite_viewer = FALSE)

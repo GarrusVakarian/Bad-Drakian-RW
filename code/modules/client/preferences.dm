@@ -530,6 +530,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/rumour
 
 	var/noble_gossip
+	var/list/antagonist_secrets
+	var/antagonist_secret_edit_revision = 0
 
 	var/nsfwflavortext
 
@@ -1331,6 +1333,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			// Rumours / Gossip
 			dat += "<br><b>Rumours & Noble Gossip:</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><br><a href='?_src_=prefs;preference=rumour;task=input'>Set Rumours</a><a href='?_src_=prefs;preference=gossip;task=input'>Set Gossip</a><a href='?_src_=prefs;preference=rumour_preview;task=input'><i>Preview</i></a>"
+			dat += "<br><b>Secrets:</b> <a href='?_src_=prefs;preference=antagonist_secret;task=input'>Set Secrets</a> <a href='?_src_=prefs;preference=antagonist_secret_preview;task=input'><i>Preview</i></a>"
 
 			dat += "<br><b>ERP Preferences:</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><a href='?_src_=prefs;preference=erpprefs;task=input'>Change</a>"
 			dat += "<br><b>Song:</b> <a href='?_src_=prefs;preference=ooc_extra;task=input'>Change URL</a>"
@@ -2104,6 +2107,36 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	to_chat(user, span_notice(roleplay_ad ? "Roleplay ad saved." : "Saved roleplay ad cleared."))
 	return TRUE
 
+/datum/preferences/proc/edit_antagonist_secret(mob/user)
+	var/client/editor = user?.client
+	if(!editor || editor != parent || editor.prefs != src)
+		return
+	var/edit_revision = ++antagonist_secret_edit_revision
+	var/audience = tgui_input_list(user, "Who should know this secret?", "Secrets", GLOB.antagonist_secret_roles.Copy())
+	if(!(audience in GLOB.antagonist_secret_roles) || QDELETED(user) || user.client != editor || editor.prefs != src || edit_revision != antagonist_secret_edit_revision)
+		return
+
+	var/instructions = "Only [audience] characters can recall this secret when they examine you."
+	switch(audience)
+		if("Assassin")
+			instructions = "Assassins can recall this secret when you are on their hit list."
+		if("Dreamwalker")
+			instructions = "A Dreamwalker can recall this secret while they have you marked."
+		if("Gnoll")
+			instructions = "Gnolls can recall this secret when you are marked as hunted quarry."
+	var/new_secret = tgui_input_text(user, "[instructions] Give them a short roleplay hook. Leave this blank to clear it.", "[audience] Secret", antagonist_secrets?[audience], max_length = MAX_ANTAGONIST_SECRET_LENGTH, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	if(!istext(new_secret) || QDELETED(user) || user.client != editor || editor.prefs != src || edit_revision != antagonist_secret_edit_revision)
+		return
+	new_secret = trim(new_secret)
+	if(length_char(new_secret) > MAX_ANTAGONIST_SECRET_LENGTH)
+		to_chat(user, span_warning("Secrets can be up to [MAX_ANTAGONIST_SECRET_LENGTH] characters."))
+		return
+	if(length(new_secret))
+		LAZYSET(antagonist_secrets, audience, new_secret)
+	else
+		LAZYREMOVE(antagonist_secrets, audience)
+	to_chat(user, span_notice("Secret updated. Save your character to keep the change."))
+
 /datum/preferences/proc/process_link(mob/user, list/href_list)
 	if(href_list["preference"] == "dismiss_vice_onboarding")
 		finish_vice_onboarding(user)
@@ -2841,6 +2874,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					noble_gossip = new_gossip
 					to_chat(user, span_notice("Successfully updated Noble Gossip"))
 					log_game("[user] has set their noble gossip'.")
+
+				if("antagonist_secret")
+					edit_antagonist_secret(user)
+
+				if("antagonist_secret_preview")
+					var/secret_preview = format_antagonist_secrets(antagonist_secrets)
+					to_chat(user, span_info(length(secret_preview) ? secret_preview : "You have no secrets set."))
+					return
 
 				if("nsfwflavortext")
 					skip_preview = FALSE
@@ -3763,6 +3804,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	// Rumours / Noble gossip
 	character.rumour = rumour
 	character.noble_gossip = noble_gossip
+	character.antagonist_secrets = antagonist_secrets?.Copy()
 
 	character.nsfwflavortext = nsfwflavortext
 

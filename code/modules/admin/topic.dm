@@ -132,6 +132,15 @@
 			show_inventory_panel(M)
 		return
 
+	if(href_list["antagonist_secrets_panel"])
+		if(!check_rights(R_ADMIN))
+			return
+		var/mob/living/carbon/human/target = locate(href_list["antagonist_secrets_panel"])
+		if(istype(target))
+			var/message = format_antagonist_secrets(target.antagonist_secrets)
+			to_chat(owner, span_info(length(message) ? message : "This character has no secrets set."))
+		return
+
 	// Heal panel actions
 	if(href_list["heal_target"])
 		var/mob/living/M = locate(href_list["heal_target"])
