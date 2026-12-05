@@ -14,7 +14,8 @@ SUBSYSTEM_DEF(time_track)
 	var/last_tick_realtime = 0
 	var/last_tick_byond_time = 0
 	var/last_tick_tickcount = 0
-	var/list/sendmaps_names_map = list(
+	var/telemetry_enabled = FALSE
+	var/static/list/sendmaps_names_map = list(
 		"SendMaps" = "send_maps",
 		"SendMaps: Initial housekeeping" = "initial_house",
 		"SendMaps: Cleanup" = "cleanup",
@@ -41,8 +42,11 @@ SUBSYSTEM_DEF(time_track)
 	)
 
 /datum/controller/subsystem/time_track/Initialize()
+	if(!CONFIG_GET(flag/performance_telemetry))
+		return SS_INIT_SUCCESS
+	telemetry_enabled = TRUE
 	GLOB.perf_log = "[GLOB.log_directory]/perf-[GLOB.round_id ? GLOB.round_id : "NULL"]-[SSmapping.current_map?.map_name].csv"
-	world.Profile(PROFILE_RESTART, type = "sendmaps")
+	world.Profile(PROFILE_START, type = "sendmaps")
 	//Need to do the sendmaps stuff in its own file, since it works different then everything else
 	var/list/sendmaps_headers = list()
 	for(var/proper_name in sendmaps_names_map)
@@ -90,18 +94,28 @@ SUBSYSTEM_DEF(time_track)
 	last_tick_byond_time = current_byondtime
 	last_tick_tickcount = current_tickcount
 
+	SSblackbox.record_feedback("associative", "time_dilation_current", 1, list("[SQLtime()]" = list("current" = "[time_dilation_current]", "avg_fast" = "[time_dilation_avg_fast]", "avg" = "[time_dilation_avg]", "avg_slow" = "[time_dilation_avg_slow]")))
+	if(!telemetry_enabled)
+		return
+
 	var/sendmaps_json = world.Profile(PROFILE_REFRESH, type = "sendmaps", format="json")
 	var/list/send_maps_data = null
 	try
 		send_maps_data = json_decode(sendmaps_json)
 	catch
-		text2file(sendmaps_json,"bad_sendmaps.json")
-		can_fire = FALSE
+		send_maps_data = null
+	if(!islist(send_maps_data))
+		log_world("Performance telemetry stopped because BYOND returned an invalid SendMaps snapshot.")
+		telemetry_enabled = FALSE
+		if(!CONFIG_GET(flag/auto_profile))
+			world.Profile(PROFILE_STOP, type = "sendmaps")
 		return
-	var/send_maps_sort = send_maps_data.Copy() //Doing it like this guarantees us a properly sorted list
+	var/list/send_maps_sort = list()
 
 	for(var/list/packet in send_maps_data)
-		send_maps_sort[packet["name"]] = packet
+		var/packet_name = packet["name"]
+		if(istext(packet_name))
+			send_maps_sort[packet_name] = packet
 
 	var/list/send_maps_values = list()
 	for(var/entry_name in sendmaps_names_map)
@@ -118,7 +132,6 @@ SUBSYSTEM_DEF(time_track)
 		if(isliving(player) && player.stat != DEAD)
 			live_players++
 
-	SSblackbox.record_feedback("associative", "time_dilation_current", 1, list("[SQLtime()]" = list("current" = "[time_dilation_current]", "avg_fast" = "[time_dilation_avg_fast]", "avg" = "[time_dilation_avg]", "avg_slow" = "[time_dilation_avg_slow]")))
 	log_perf(
 		list(
 			world.time,

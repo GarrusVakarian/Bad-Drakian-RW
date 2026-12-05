@@ -524,6 +524,9 @@ ROUNDS_UNTIL_HARD_RESTART 0
 ## Enable automatic profiling - Byond 513.1506 and newer only.
 #AUTO_PROFILE
 
+## Collect SendMaps metrics and write periodic performance CSVs. Enable before server startup.
+#PERFORMANCE_TELEMETRY
+
 ## Determines the interval between each saved profiler snapshot (in deciseconds).
 #PROFILER_INTERVAL 3000
 

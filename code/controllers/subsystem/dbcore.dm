@@ -73,13 +73,16 @@ SUBSYSTEM_DEF(dbcore)
 		if (min_config_datum.modified && max_config_datum.modified)
 			log_config("ERROR: POOLING_MAX_SQL_CONNECTIONS ([max_sql_connections]) is set lower than POOLING_MIN_SQL_CONNECTIONS ([min_sql_connections]), the values will be swapped.")
 
-			CONFIG_SET(number/pooling_min_sql_connections, min_sql_connections)
-			CONFIG_SET(number/pooling_max_sql_connections, max_sql_connections)
+			CONFIG_SET(number/pooling_min_sql_connections, max_sql_connections)
+			CONFIG_SET(number/pooling_max_sql_connections, min_sql_connections)
 
 		else if (min_config_datum.modified)
 			log_config("ERROR: POOLING_MIN_SQL_CONNECTIONS ([min_sql_connections]) is set higher than POOLING_MAX_SQL_CONNECTIONS's default ([max_sql_connections]), POOLING_MAX_SQL_CONNECTIONS will be updated to match.")
 
 			CONFIG_SET(number/pooling_max_sql_connections, min_sql_connections)
+
+		else if (max_config_datum.modified)
+			CONFIG_SET(number/pooling_min_sql_connections, max_sql_connections)
 
 		else //the defaults are wrong?!?!?!
 			stack_trace("The config defaults for sql database pooling don't make sense.")
@@ -98,39 +101,49 @@ SUBSYSTEM_DEF(dbcore)
 	queries_standby_num = 0
 
 /datum/controller/subsystem/dbcore/fire(resumed = FALSE)
-	if(!IsConnected())
+	if(!length(queries_active) && !length(queries_standby) && !length(all_queries))
+		processing_queries = null
 		return
 
 	if(!resumed)
-		if(!length(queries_active) && !length(queries_standby) && !length(all_queries))
-			processing_queries = null
-			return
 		processing_queries = all_queries.Copy()
 
-	// First handle the already running queries
-	for (var/datum/db_query/query in queries_active)
-		if(!process_query(query))
-			queries_active -= query
+	if(length(queries_active) || length(queries_standby))
+		if(!IsConnected())
+			fail_pending_queries()
+		else
+			for(var/datum/db_query/query in queries_active)
+				if(!process_query(query))
+					queries_active -= query
 
-	// Now lets pull in standby queries if we have room.
-	var/open_query_slots = max_concurrent_queries - length(queries_active)
-	if(length(queries_standby) && open_query_slots > 0)
-		var/list/queries_to_activate = queries_standby.Copy(1, min(length(queries_standby), open_query_slots) + 1)
+			var/open_query_slots = max_concurrent_queries - length(queries_active)
+			if(length(queries_standby) && open_query_slots > 0)
+				var/list/queries_to_activate = queries_standby.Copy(1, min(length(queries_standby), open_query_slots) + 1)
+				for(var/datum/db_query/query in queries_to_activate)
+					queries_standby.Remove(query)
+					create_active_query(query)
 
-		for (var/datum/db_query/query in queries_to_activate)
-			queries_standby.Remove(query)
-			create_active_query(query)
-
-	// And finally, let check queries for undeleted queries, check ticking if there is a lot of work to do.
 	while(length(processing_queries))
 		var/datum/db_query/query = popleft(processing_queries)
-		if(world.time - query.last_activity_time > (5 MINUTES))
+		if(!QDELETED(query) && world.time - query.last_activity_time > (5 MINUTES))
+			if(query.status == DB_QUERY_STARTED)
+				query.mark_failed("Database query did not complete before cleanup")
+				queries_active -= query
+				queries_standby -= query
+				continue
 			stack_trace("Found undeleted query, check the sql.log for the undeleted query and add a delete call to the query datum.")
 			log_sql("Undeleted query: \"[query.sql]\" LA: [query.last_activity] LAT: [query.last_activity_time]")
 			qdel(query)
 		if(MC_TICK_CHECK)
 			return
 
+/datum/controller/subsystem/dbcore/proc/fail_pending_queries()
+	for(var/datum/db_query/query in queries_active)
+		query.mark_failed("CONNECTION OFFLINE")
+	for(var/datum/db_query/query in queries_standby)
+		query.mark_failed("CONNECTION OFFLINE")
+	queries_active.Cut()
+	queries_standby.Cut()
 
 /// Helper proc for handling activating queued queries
 /datum/controller/subsystem/dbcore/proc/create_active_query(datum/db_query/query)
@@ -179,6 +192,7 @@ SUBSYSTEM_DEF(dbcore)
 
 /datum/controller/subsystem/dbcore/Recover()
 	connection = SSdbcore.connection
+	max_concurrent_queries = SSdbcore.max_concurrent_queries
 	queries_active = SSdbcore.queries_active
 	queries_standby = SSdbcore.queries_standby
 	all_queries = SSdbcore.all_queries
@@ -361,6 +375,7 @@ SUBSYSTEM_DEF(dbcore)
 
 /datum/controller/subsystem/dbcore/proc/Disconnect()
 	failed_connections = 0
+	fail_pending_queries()
 	if (connection)
 		rustg_sql_disconnect_pool(connection)
 	connection = null
@@ -389,7 +404,7 @@ SUBSYSTEM_DEF(dbcore)
 		log_admin_private("ERROR: Advanced admin proc call led to sql query: [sql_query]. Query has been blocked")
 		message_admins("ERROR: Advanced admin proc call led to sql query. Query has been blocked")
 		return FALSE
-	return new /datum/db_query(connection, sql_query, arguments)
+	return new /datum/db_query(sql_query, arguments)
 
 /**
  * Creates and executes a query without waiting for or tracking the results.
@@ -531,7 +546,6 @@ Ignore_errors instructes mysql to continue inserting rows if some of them have e
 
 /datum/db_query
 	// Inputs
-	var/connection
 	var/sql
 	var/arguments
 
@@ -555,13 +569,12 @@ Ignore_errors instructes mysql to continue inserting rows if some of them have e
 
 	var/list/item  //list of data values populated by NextRow()
 
-/datum/db_query/New(connection, sql, arguments)
+/datum/db_query/New(sql, arguments)
 	SSdbcore.all_queries += src
 	SSdbcore.all_queries_num++
 	Activity("Created")
 	item = list()
 
-	src.connection = connection
 	src.sql = sql
 	src.arguments = arguments
 
@@ -591,13 +604,16 @@ Ignore_errors instructes mysql to continue inserting rows if some of them have e
 		CRASH("Attempted to start a new query while waiting on the old one")
 
 	if(!SSdbcore.IsConnected())
-		last_error = "No connection!"
+		Close()
+		mark_failed("No connection!")
 		return FALSE
 
 	var/start_time
 	if(!async)
 		start_time = REALTIMEOFDAY
 	Close()
+	last_error = null
+	next_row_to_take = 1
 	status = DB_QUERY_STARTED
 	if(async)
 		if(!MC_RUNNING(SSdbcore.init_stage))
@@ -606,8 +622,7 @@ Ignore_errors instructes mysql to continue inserting rows if some of them have e
 			SSdbcore.queue_query(src)
 		sync()
 	else
-		var/job_result_str = rustg_sql_query_blocking(connection, sql, json_encode(arguments))
-		store_data(json_decode(job_result_str))
+		read_result(rustg_sql_query_blocking(SSdbcore.connection, sql, json_encode(arguments)))
 
 	. = (status != DB_QUERY_BROKEN)
 	var/timed_out = !. && findtext(last_error, "Operation timed out")
@@ -634,10 +649,27 @@ Ignore_errors instructes mysql to continue inserting rows if some of them have e
 	if(job_result == RUSTG_JOB_NO_RESULTS_YET)
 		return FALSE //no results yet
 
-	store_data(json_decode(job_result))
+	read_result(job_result)
 	return TRUE
 
-/datum/db_query/proc/store_data(result)
+/datum/db_query/proc/mark_failed(error)
+	last_error = error
+	status = DB_QUERY_BROKEN
+	Activity("Failed")
+
+/datum/db_query/proc/read_result(raw_result)
+	if(raw_result == RUSTG_JOB_ERROR)
+		mark_failed(raw_result)
+		return
+	var/list/result
+	try
+		result = json_decode(raw_result)
+	catch
+		mark_failed("Invalid response from database worker")
+		return
+	if(!islist(result))
+		mark_failed("Invalid response from database worker")
+		return
 	switch(result["status"])
 		if("ok")
 			rows = result["rows"]
@@ -646,13 +678,11 @@ Ignore_errors instructes mysql to continue inserting rows if some of them have e
 			status = DB_QUERY_FINISHED
 			return
 		if("err")
-			last_error = result["data"]
-			status = DB_QUERY_BROKEN
-			return
+			mark_failed(result["data"])
 		if("offline")
-			last_error = "CONNECTION OFFLINE"
-			status = DB_QUERY_BROKEN
-			return
+			mark_failed("CONNECTION OFFLINE")
+		else
+			mark_failed("Unknown response from database worker")
 
 
 /datum/db_query/proc/slow_query_check()

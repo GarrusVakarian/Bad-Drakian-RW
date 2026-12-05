@@ -532,6 +532,9 @@
 
 /datum/config_entry/flag/auto_profile
 
+/datum/config_entry/flag/performance_telemetry
+	protection = CONFIG_ENTRY_LOCKED
+
 /datum/config_entry/number/profiler_interval
 	config_entry_value = 300 SECONDS
 

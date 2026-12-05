@@ -795,13 +795,45 @@
 	var/old_movement_type = movement_type
 	var/old_density = density
 	var/old_mouse_opacity = mouse_opacity
-
-	playsound(loc, 'sound/vo/mobs/vdragon/drgnroar.ogg', 50, TRUE, -1)
+	var/old_icon_state = icon_state
+	var/matrix/old_transform = transform
+	var/old_alpha = alpha
 	swooping |= GILDED_SWOOP_DAMAGEABLE
 	movement_type = FLYING
 	density = FALSE
-	var/old_icon_state = icon_state
 	icon_state = "shadow"
+
+	var/landed = gilded_swoop_flight(target_turf, start, old_transform)
+	if(QDELETED(src))
+		return FALSE
+	if(icon_state == "shadow")
+		icon_state = old_icon_state
+	movement_type = old_movement_type
+	density = old_density
+	mouse_opacity = old_mouse_opacity
+	swooping = NONE
+	animate(src, alpha = old_alpha, transform = old_transform, time = 0, flags = ANIMATION_END_NOW)
+	if(!landed)
+		return FALSE
+
+	playsound(loc, 'sound/misc/meteorimpact.ogg', 200, TRUE)
+	for(var/mob/living/L in orange(3, src))
+		if(L.stat == DEAD)
+			continue
+		L.adjustBruteLoss(75)
+		if(L && !QDELETED(L))
+			var/throw_dir = get_dir(src, L)
+			if(L.loc == loc)
+				throw_dir = pick(GLOB.alldirs)
+			var/throwtarget = get_edge_target_turf(src, throw_dir)
+			L.throw_at(throwtarget, 3)
+			visible_message(span_warning("[L] is thrown clear of [src]!"))
+	for(var/mob/M in range(7, src))
+		shake_camera(M, 15, 1)
+	return TRUE
+
+/mob/living/carbon/human/species/wildshape/dragon_matthios/proc/gilded_swoop_flight(turf/target_turf, turf/start, matrix/old_transform)
+	playsound(loc, 'sound/vo/mobs/vdragon/drgnroar.ogg', 50, TRUE, -1)
 	visible_message("<span class='boldwarning'>[src] swoops up high!</span>")
 
 	var/negative
@@ -815,19 +847,14 @@
 	var/obj/effect/temp_visual/gilded_dragon_flight/F = new(loc, negative)
 
 	negative = !negative
-	var/oldtransform = transform
-	var/oldalpha = alpha
 	alpha = 255
-	animate(src, alpha = 204, transform = matrix()*0.9, time = 3, easing = BOUNCE_EASING)
+	animate(src, alpha = 204, transform = matrix(old_transform)*0.9, time = 3, easing = BOUNCE_EASING)
 	for(var/i in 1 to 3)
 		sleep(1)
 		if(QDELETED(src) || stat == DEAD)
 			qdel(F)
-			if(stat == DEAD)
-				swooping &= ~GILDED_SWOOP_DAMAGEABLE
-				animate(src, alpha = oldalpha, transform = oldtransform, time = 0, flags = ANIMATION_END_NOW)
 			return FALSE
-	animate(src, alpha = 100, transform = matrix()*0.7, time = 7)
+	animate(src, alpha = 100, transform = matrix(old_transform)*0.7, time = 7)
 	swooping |= GILDED_SWOOP_INVULNERABLE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	SLEEP_CHECK_DEATH(7)
@@ -850,30 +877,8 @@
 		negative = TRUE
 	new /obj/effect/temp_visual/gilded_dragon_flight/end(loc, negative)
 	new /obj/effect/temp_visual/dragon_swoop(loc)
-	animate(src, alpha = 255, transform = oldtransform, descent_time)
+	animate(src, alpha = 255, transform = old_transform, time = descent_time)
 	SLEEP_CHECK_DEATH(descent_time)
-	icon_state = old_icon_state
-	swooping &= ~GILDED_SWOOP_INVULNERABLE
-	mouse_opacity = old_mouse_opacity
-	playsound(loc, 'sound/misc/meteorimpact.ogg', 200, TRUE)
-	for(var/mob/living/L in orange(3, src))
-		if(L.stat == DEAD)
-			continue
-		L.adjustBruteLoss(75)
-		if(L && !QDELETED(L))
-			var/throw_dir = get_dir(src, L)
-			if(L.loc == loc)
-				throw_dir = pick(GLOB.alldirs)
-			var/throwtarget = get_edge_target_turf(src, throw_dir)
-			L.throw_at(throwtarget, 3)
-			visible_message(span_warning("[L] is thrown clear of [src]!"))
-	for(var/mob/M in range(7, src))
-		shake_camera(M, 15, 1)
-	movement_type = old_movement_type
-	density = old_density
-	alpha = oldalpha
-	SLEEP_CHECK_DEATH(1)
-	swooping &= ~GILDED_SWOOP_DAMAGEABLE
 	return TRUE
 
 /mob/living/carbon/human/species/wildshape/dragon_matthios/apply_damage(damage = 0, damagetype = BRUTE, def_zone = null, blocked = FALSE, forced = FALSE, spread_damage = FALSE)
@@ -1268,9 +1273,13 @@
 		if(after_image)
 			qdel(after_image)
 
-/datum/status_effect/buff/skulduggery/proc/on_incapacitate()
+/datum/status_effect/buff/skulduggery/proc/on_incapacitate(mob/living/source, amount)
 	SIGNAL_HANDLER
-	if(!owner || (!owner.IsKnockdown() && !owner.IsStun()))
+	if(amount > 0)
+		addtimer(CALLBACK(src, PROC_REF(check_incapacitated)), 1, TIMER_UNIQUE)
+
+/datum/status_effect/buff/skulduggery/proc/check_incapacitated()
+	if(QDELETED(owner) || (!owner.IsKnockdown() && !owner.IsStun()))
 		return
 	to_chat(owner, span_warning("My footing falters! Carkin'--!"))
 	qdel(src)

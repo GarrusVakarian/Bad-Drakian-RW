@@ -43,7 +43,8 @@ SUBSYSTEM_DEF(profiler)
 
 /datum/controller/subsystem/profiler/proc/StopProfiling()
 	world.Profile(PROFILE_STOP)
-	world.Profile(PROFILE_STOP, type = "sendmaps")
+	if(!SStime_track.telemetry_enabled)
+		world.Profile(PROFILE_STOP, type = "sendmaps")
 
 /datum/controller/subsystem/profiler/proc/DumpFile(allow_yield = TRUE)
 	var/timer = TICK_USAGE_REAL

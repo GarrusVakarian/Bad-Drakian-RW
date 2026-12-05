@@ -53,7 +53,7 @@
 		var/subtype_choice = "Chosen of Matthios"
 		if(H.client)
 			subtype_choice = input(H, "Choose your path.", "TAKE UP ARMS") as anything in subtype
-		if(!(subtype_choice in subtype) || !H.client || !H.can_fit_prosthetic(BODY_ZONE_L_ARM))
+		if(!(subtype_choice in subtype) || !H.client || (subtype_choice == "Golden Serpent" && !H.can_fit_starting_prosthetic(/obj/item/bodypart/l_arm/prosthetic/bronzeleft/fitted)))
 			subtype_choice = "Chosen of Matthios"
 		H.set_blindness(0)
 		switch(subtype_choice)
