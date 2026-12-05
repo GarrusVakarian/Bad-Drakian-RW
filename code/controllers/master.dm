@@ -616,6 +616,7 @@ GLOBAL_REAL(Master, /datum/controller/master)
 	var/list/tickersubsystems = list()
 	var/list/runlevel_sorted_subsystems = list(list())	//ensure we always have at least one runlevel
 	var/timer = world.time
+	var/runlevel_flag = current_runlevel ? GLOB.bitflags[current_runlevel] : 0
 	for (var/thing in subsystems)
 		var/datum/controller/subsystem/SS = thing
 		if (SS.ss_flags & SS_NO_FIRE)
@@ -635,7 +636,7 @@ GLOBAL_REAL(Master, /datum/controller/master)
 			continue
 
 		// Now, we have to set starting next_fires for all our new non ticker kids
-		if(SS.init_stage == init_stage - 1 && (SS.runlevels & current_runlevel))
+		if(SS.init_stage == init_stage && !SS.next_fire && (SS.runlevels & runlevel_flag))
 			// Give em a random offset so things don't clump up too bad
 			var/delay = SS.wait
 			if(SS.ss_flags & SS_TICKER)

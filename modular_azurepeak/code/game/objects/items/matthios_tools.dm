@@ -131,7 +131,13 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	if(value <= 0)
 		to_chat(user, span_warning("This is worthless."))
 		return TRUE
-	if(!do_after(user, 0.75 SECONDS, target = user))
+	var/atom/start_location = loc
+	if(!do_after(user, 0.75 SECONDS, target = src))
+		return TRUE
+	if(QDELETED(src) || QDELETED(item) || loc != start_location || !user.Adjacent(src) || user.get_active_held_item() != item || !HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+		return TRUE
+	value = get_value(item)
+	if(value <= 0)
 		return TRUE
 	stored_value += value
 	qdel(item)
@@ -146,15 +152,23 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	var/batch_size = 2 + (user.get_skill_level(/datum/skill/magic/holy) * 2)
 	var/processed = 0
 	for(var/obj/item/item in target_turf)
-		var/value = get_value(item)
-		if(value <= 0 || processed >= batch_size)
-			continue
-		if(!do_after(user, 1 SECONDS, target = user))
+		if(processed >= batch_size)
 			break
+		if(QDELETED(item) || item.loc != target_turf || get_value(item) <= 0)
+			continue
+		if(!do_after(user, 1 SECONDS, target = item))
+			break
+		if(QDELETED(src) || user.get_active_held_item() != src || !HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+			break
+		if(QDELETED(item) || item.loc != target_turf || !user.Adjacent(item))
+			continue
+		var/value = get_value(item)
+		if(value <= 0)
+			continue
 		stored_value += value
 		qdel(item)
 		processed++
-	if(processed)
+	if(processed && !QDELETED(src))
 		playsound(user, 'sound/misc/smelter_sound.ogg', 25, FALSE)
 		to_chat(user, span_notice("The materials collapse into entropic dust. (Current value: [stored_value])"))
 
@@ -309,7 +323,9 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	if(HAS_TRAIT(target, TRAIT_NOSLEEP))
 		to_chat(user, span_warning("[target] resists the effects entirely."))
 		return TRUE
-	if(!do_after(user, 6 SECONDS, target))
+	if(!do_after(user, 6 SECONDS, target = target))
+		return TRUE
+	if(QDELETED(src) || QDELETED(target) || user.get_active_held_item() != src || !user.Adjacent(target) || HAS_TRAIT(target, TRAIT_NOSLEEP))
 		return TRUE
 	to_chat(target, span_notice("A heavy calm overtakes your body."))
 	target.SetSleeping(600)
@@ -663,19 +679,34 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	if(target.stat != DEAD || !target.mind || !target.mind.active || HAS_TRAIT(target, TRAIT_DNR))
 		to_chat(user, span_warning("The draught refuses to take hold."))
 		return TRUE
-	if(!do_after(user, 6 SECONDS, target))
+	var/datum/mind/recipient_mind = target.mind
+	if(!do_after(user, 6 SECONDS, target = target))
 		return TRUE
-	var/accepted = target.client ? alert(target, "You feel divine warmth offering freedom from Necra's shackles.", "Revival", "Wake me!", "Let me rest.") : null
-	if(accepted == "Wake me!")
-		target.revive(full_heal = TRUE)
+	if(QDELETED(src) || QDELETED(target) || user.get_active_held_item() != src || !user.Adjacent(target) || target.stat != DEAD || target.mind != recipient_mind || !recipient_mind.active || HAS_TRAIT(target, TRAIT_DNR))
+		return TRUE
+	var/mob/respondent = target.client ? target : target.get_ghost(FALSE, TRUE)
+	var/client/responding_client = respondent?.client
+	if(!responding_client)
+		return TRUE
+	var/turf/target_turf = get_turf(target)
+	var/choice = alert(respondent, "You feel divine warmth offering freedom from Necra's shackles.", "Revival", "Wake me!", "Let me rest.")
+	if(!choice || QDELETED(src) || QDELETED(user) || QDELETED(target) || !target_turf || get_turf(target) != target_turf)
+		return TRUE
+	if(user.stat || user.get_active_held_item() != src || !user.Adjacent(target) || target.stat != DEAD || target.mind != recipient_mind || !recipient_mind.active || HAS_TRAIT(target, TRAIT_DNR))
+		return TRUE
+	if(QDELETED(respondent) || respondent.client != responding_client || respondent.mind != recipient_mind)
+		return TRUE
+	if(choice == "Wake me!")
+		if(respondent != target)
+			target.grab_ghost()
+		if(target.client != responding_client || !target.revive(full_heal = TRUE))
+			return TRUE
 		target.adjust_fire_stacks(5)
 		target.ignite_mob()
 		target.emote("superagony", forced = TRUE)
 	else
-		to_chat(target, span_warning("You refuse the call, and the warmth curdles into something volatile."))
-	var/turf/target_turf = get_turf(target)
-	if(target_turf)
-		explosion(target_turf, light_impact_range = 4, flame_range = 8, smoke = TRUE)
+		to_chat(respondent, span_warning("You refuse the call, and the warmth curdles into something volatile."))
+	explosion(target_turf, light_impact_range = 4, flame_range = 8, smoke = TRUE)
 	qdel(src)
 	return TRUE
 
