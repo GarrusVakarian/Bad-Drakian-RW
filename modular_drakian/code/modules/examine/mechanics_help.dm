@@ -829,7 +829,7 @@
 /obj/item/clothing/mask/rogue/get_mechanics_examine(mob/user)
 	. = ..()
 	if(is_snoutable())
-		. += span_info("Alt+RMB makes room for a snout.")
+		. += span_info("Alt+right-click the mask while wearing it to switch to the snout sprite. Alt+right-click again to switch back.")
 
 /obj/item/clothing/mask/rogue/xylixmask/get_mechanics_examine(mob/user)
 	. = ..()
