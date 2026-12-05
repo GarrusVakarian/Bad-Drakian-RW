@@ -70,6 +70,12 @@
 		alternate_worn_layer = NECK_LAYER
 	else
 		alternate_worn_layer = UNDER_ARMOR_LAYER
+	update_neckwear_layer(user)
+
+/obj/item/clothing/neck/roguetown/proc/update_neckwear_layer(mob/user)
+	var/mob/living/carbon/human/wearer = user
+	if(istype(wearer) && wearer.head == src)
+		wearer.update_inv_head()
 	user.update_inv_neck()
 	user.update_inv_cloak()
 	user.update_inv_armor()
@@ -105,13 +111,11 @@
 	if(!toggle_snout())
 		return
 	to_chat(user, span_info("I [snouting ? "make space for my snout in \the [src]" : "wear \the [src] tighter"]."))
-	user.update_inv_neck()
-	user.update_inv_cloak()
-	user.update_inv_armor()
-	user.update_inv_shirt()
+	update_neckwear_layer(user)
 
 /obj/item/clothing/neck/roguetown/coif
 	coif_headtop_cycle = TRUE
+	overarmor = TRUE
 	neck_choke_damage_multiplier = 0.75
 	name = "coif"
 	desc = "Cheap and easy to make. It's better than leaving your neck exposed."
@@ -213,6 +217,7 @@
 
 /obj/item/clothing/neck/roguetown/chaincoif
 	coif_headtop_cycle = TRUE
+	overarmor = TRUE
 	neck_choke_damage_multiplier = 0.5
 	name = "chain coif"
 	desc = "Offers superior coverage to a simple gorget, though it sacrifices some protection in return."
@@ -253,6 +258,7 @@
 
 /obj/item/clothing/neck/roguetown/chaincoif/chainmantle
 	coif_headtop_cycle = FALSE
+	overarmor = null
 	name = "chain mantle"
 	desc = "A thicker and more durable piece of neck protection that also covers the mouth when pulled up."
 	icon_state = "chainmantle"
@@ -293,13 +299,24 @@
 /obj/item/clothing/neck/roguetown/chaincoif/full/ComponentInitialize()
 	return
 
+/obj/item/clothing/neck/roguetown/chaincoif/full/toggle_snout()
+	// Only the closed coif has a separate snout sprite.
+	if(adjustable != CAN_CADJUST)
+		return FALSE
+	return ..()
+
+/obj/item/clothing/neck/roguetown/chaincoif/full/ResetAdjust(mob/user)
+	. = ..()
+	restore_snout()
+	on_snout_toggled()
+
 /obj/item/clothing/neck/roguetown/chaincoif/full/AdjustClothes(mob/user)
 	if(is_worn_or_stored_by(user))
 		if(adjustable == CAN_CADJUST)
 			adjustable = CADJUSTED
 			if(toggle_icon_state)
 				icon_state = "chaincoif"
-			flags_inv = adjust_inv_flags(HIDEHAIR)
+			flags_inv = adjust_inv_flags(HIDEHAIR) & ~HIDESNOUT
 			body_parts_covered = NECK|HAIR|EARS|HEAD
 			if(ishuman(user))
 				var/mob/living/carbon/H = user
