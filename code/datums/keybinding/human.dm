@@ -132,3 +132,16 @@
 	var/mob/living/carbon/human/H = user.mob
 	H.temp_flavor()
 	return TRUE
+
+/datum/keybinding/human/open_erp_panel
+	hotkey_keys = list("Unbound")
+	name = "open_erp_panel"
+	full_name = "Open ERP Panel"
+	description = "Choose a nearby character to open the ERP panel."
+
+/datum/keybinding/human/open_erp_panel/down(client/user)
+	var/mob/living/carbon/human/actor = user?.mob
+	if(!istype(actor))
+		return FALSE
+	INVOKE_ASYNC(actor, TYPE_PROC_REF(/mob/living/carbon/human, open_erp_panel_picker))
+	return TRUE

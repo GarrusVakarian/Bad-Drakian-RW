@@ -48,3 +48,211 @@
   - bugfix: Lesser and greater werewolves keep their chosen Silver Weakness flaw when
       returning to their original body.
   - balance: Regular milk is half as filling.
+2026-12-03:
+  GarrusVakarian:
+  - map: Added a satchel to the bedroom of the baron on Smollhill.
+  - rscadd: The inspector inquisitor sub-class can now choose to start with a Sauterelle.
+  - map: You can now deliver packages to Smollhill's baron manor by throwing them
+      over the fence.
+  - map: Unfucked the low-town smithy.
+  JackSage:
+  - rscadd: Added LONGSTRIDER to (almost) all dendor clergy/clerics/heretics
+  Protabs:
+  - rscadd: Changes to familiar preferences menu, including a character preview, and
+      sex bits for ERP!
+  - rscadd: New familiar customization options.
+  - rscadd: Familiars can now choose to spawn independent of summoners as a latejoin
+      option. Free familiars can bond and unbond with anyone as they like to reinstate
+      a familiar-summoner relationship.
+  - code_imp: New familliar-based unit tests! Rejoice!
+  - refactor: Familiar has been (technically) refactored.
+  - bugfix: Runtime error caused by embedded object flavortext.
+  _Rarity:
+  - bugfix: Fixed missing Character Sheet preview features after a round restart and
+      removed the faint line around the preview
+  - qol: Added a loading indicator for Character Sheet preview.
+  - rscadd: "Add **IC \u2192 Switch Piggyback Position** verb to swap piggyback rider\
+      \ between front/back."
+  - qol: With combat mode off, right-click your piggyback rider or carrier with an
+      empty active hand to switch the rider between front and back. Riders can also
+      use Switch Piggyback Position in the IC menu.
+  - bugfix: Enslaved Adventurers now spawn with an ownership brand.
+  - bugfix: Fixed the Jump button toggling twice while holding a bow.
+  - bugfix: Equip or Store All no longer hides items in inaccessible trouser pockets.
+  mypingishuge:
+  - bugfix: Chat waits until history has restored before saving, and saves again when
+      the round-end countdown begins.
+  - bugfix: Corrupt chat tabs no longer hide readable history. Queued chat saves run
+      as soon as the chat panel is ready.
+  - bugfix: Chat skips damaged entries and restores readable history saved by older
+      chat versions.
+  - qol: Added an off-by-default Gameplay toggle to prevent weapon attacks, punches,
+      and targeted weapon specials from hitting yourself in combat mode.
+  - bugfix: Character and Gnoll galleries now keep saved opening views, gallery backdrops
+      and other presentation settings when a character slot reloads.
+  - bugfix: The character gallery saves its chat portrait choice and keeps the current
+      gallery settings if a character load fails.
+  - qol: Gallery artwork defaults to Unlocked viewer controls, so viewers can zoom
+      and change views where the artwork supports it.
+  - qol: Villain Selection explains when enabled roles can be drawn and lets you expand
+      each role for details.
+  - rscadd: Added Default, Green, Blue, and Black Load Color options under Testicles.
+  - rscadd: Added Maneater Oviposition under Content Toggles. Each implanted egg bruises
+      the chest and adds arousal. The first can fracture the pelvis with Size Sensitive
+      and Extreme ERP. Laid soft maneater seeds stay intact when stepped on and do
+      not rot.
+  - bugfix: Maneaters skip missing limbs when chewing and stop pending attacks when
+      a victim is freed.
+  - qol: Ordinary food and drinks no longer make Hemophages sick. Only blood satisfies
+      their hunger and thirst.
+  - qol: Added an owner-only sprite standardization toggle for oversized characters.
+      It keeps their actual pose, including when prone.
+  - qol: Use Toggle Own Sprite Size in the IC tab to change sprite standardization
+      for the current round.
+  - balance: Gentle rain and thunderstorms last longer.
+  - balance: Gentle rain is more frequent on Rockhill, Neuhill, and Smollhill.
+  - bugfix: Weather stops spawning new particles and applying effects when its timer
+      ends.
+  - bugfix: Tornadoes from thunderstorms and hurricanes keep their intended spacing.
+  - bugfix: Queued forecasts no longer affect torches, fires, soil, or bees. Barometers
+      correctly show when weather is still on the way.
+  - rscadd: Dreamwalkers can mark and cure risen player deadites to gain Sylveric.
+      A corpse mark persists if the marked player rises as a deadite.
+  - bugfix: Digging up a body clears its burial state, including when it is still
+      in a coffin. Funeral rites retain their protection.
+  - image: Darkened the iron gloryhole to better match nearby ironwork.
+  - qol: The stash is now TGUI, stays open after each pickup, and offers Take All
+      or Equip or Store All all your remaining gear. Take All collects your stash
+      and drops anything that won't fit in your hands. Equip or Store All tries to
+      equip all your gear, and store in your bags and storages everything else.
+  - bugfix: Mouth-covering armor now lets mages speak incantations while their mouth
+      is grabbed.
+  - balance: Playable dragons and transformed werewolves now have Resilient Lover
+      innately.
+  - bugfix: Chastity devices now survive Werewolf and Wild Shape transformations with
+      their lock and original key intact.
+  - bugfix: Fixed characters appearing twice during partner dances or staying invisible
+      afterward.
+  - balance: Dreamwalkers have 18 Constitution and Willpower, Expert Wrestling, Master
+      Swimming, Journeyman Climbing and Medicine, and Novice Arcane and Crafting while
+      transformed (upon receiving the role).
+  - balance: The Rune of Stirring grants at least Master Polearms, Swords, and Axes
+      regardless of which weapon you choose.
+  - balance: Otherworldly fullplate, legplate, and the squid helm count as light armor
+      when calculating swimming stamina.
+  - balance: The otherworldly trident now has 30 wielded force, and the awakened iridescent
+      trident has 35. Both match their one-handed force.
+  - bugfix: Dreamstep can be cast through a mouth grab if your mouth protection lets
+      you speak.
+2026-12-04:
+  Protabs:
+  - rscadd: Added new familiar types
+  - rscdel: Removed old familiar cards.
+  - qol: Familiars now use new playercards.
+  - qol: Frost breath no longer is drawn on familiars.
+  - qol: Familiars now appear in the actors menu.
+  - qol: Forced male deathgasps removed.
+  - qol: Familiar prefs customization UI updated to use TGUI modern looks.
+  - qol: Familiars now have unique emote sounds, still fine-tuning this one.
+  - balance: '`TRAIT_CHUNKYFINGERS` removed from familiars'
+  - balance: 3/4 default intents restored to familiars.
+  - image: Added new familiar type states.
+  YakiAttaki:
+  - rscadd: Added aural sex
+  _Rarity:
+  - rscadd: Harpies can now choose lizard and snake tails in character setup.
+  - qol: Familiars now have their own group in the Ghost Orbit menu.
+  - bugfix: Fixed dragons dropping grabbed creatures during takeoff.
+  - rscadd: You can now commend familiars.
+  - rscadd: Werewolves now gain nutrition from eating simplemob corpses.
+  - rscadd: Werewolves can now use Stat Drain or Energy Drain based on your Villain
+      drain setting.
+  - qol: Added a Re-enter Corpse button to the regular ghost HUD.
+  mypingishuge:
+  - bugfix: Avatar of Rage can now be cast while stunned or paralyzed.
+  - bugfix: Equip or Store All can use shirt-layer cosmetic slots, keeps pouches out
+      of cosmetic storage, and displays stored items at their usual size.
+  - bugfix: Needles stop sewing at full integrity and only suggest seeing a skilled
+      craftsman when the field-repair limit applies.
+  - bugfix: Panel actions can no longer break the Bed of Onyx.
+  - balance: Dragons count as large and taur-sized for panel production and have the
+      Large Frame and taur Stuffed thresholds when receiving.
+  - balance: Werewolves count as large for panel production and have the Large Frame
+      Stuffed thresholds when receiving.
+  - bugfix: Dragons and werewolves with the relevant anatomy now show their Endowed
+      by Baotha size and large testicles on examine when visible.
+  - spellcheck: "Smaller maneaters are now labeled \u201Csmall maneaters.\u201D"
+  - rscadd: The first ten players to ready up and stay ready until round start earn
+      one extra Triumph and two RCP if eligible on spawn.
+2026-12-05:
+  GarrusVakarian:
+  - map: Doors to the low-town smithy now have floors underneath them.
+  - map: An ugly patch of land to the northwest of low-town was refurbished slightly.
+  Protabs:
+  - bugfix: Familiars are now immune to turning deadite.
+  - bugfix: Deadite wound infection logic now exits early if you hold deadite immunity
+      trait.
+  _Rarity:
+  - bugfix: Fixed a runtime when vines try to spread past the map edge.
+  - bugfix: Toggle Own Sprite Size once again confirms when it is turned on or off.
+  - admin: Add admin log for Suicide Prayer.
+  - bugfix: Metal Constructs, Dolls, Oozes, and Harpies can start with Bronze prosthetics
+      again.
+  - bugfix: Ghosts who take over a Notorious outlaw can now play them until they die
+      or despawn.
+  - rscadd: Familiars can eat food and be fed by other characters.
+  - admin: Right-clicking the skull now opens Orbit for admin ghosts.
+  - bugfix: Items taken out of backpacks no longer keep the green storage box.
+  - bugfix: Fixed extended-reach melee attacks failing across open space.
+  - rscadd: Added Heavy Eyelids vice. Causes tiredness (slowly drains your energy
+      til 25%), yawning, brief eye closures. Tea and coffee provide some relief. Can
+      instantly fall asleep when exhausted if eyes close, and configurable sleep talking
+      hook.
+  mypingishuge:
+  - bugfix: Cursed collars now retain their original binding through Werewolf and
+      Wild Shape.
+  - bugfix: Centered dragons on their own tile when using Toggle Own Sprite Size,
+      including while prone.
+  - bugfix: Fixed duplicate clothing and body overlays when enabling Toggle Own Sprite
+      Size on a character who already fits within one tile.
+  - rscadd: Oozes can choose Quad and Sextuple chest styles, including their Hyper
+      variants.
+  - balance: Heavy weapons no longer give faster opponents an extra chance to dodge.
+  - rscadd: (solarpoweredchinchilla) Complete voluntary far travel within five minutes
+      of finishing character setup to recover Triumphs spent on virtues and quirk-point
+      shortfalls. Taking a stash item, banking at a Nervelock, or dying forfeits the
+      refund.
+  - bugfix: Hoard Recovery writs can now be raised for the Sunken Mire on Neuhill
+      and Smollhill.
+  - map: The Sunken Mire can now host Blockade Defense encounters for Northfort, Hagenwald
+      and Daftsmarch trade routes.
+  - bugfix: Knight Captain, Knight, and Marshal now pay 10 mammon to print an Excidium
+      bounty list.
+  - rscadd: Added examine lore for dragons, gnolls, and verevolfs in wolf form.
+  - rscadd: Lesser verevolfs now get role guidance when they accept a Voluntary Bite.
+  - qol: Clarified that verevolf guidance is the baseline for playing the role.
+  - rscadd: Goldface and the merchant Silverface now sell self-service Golem Skill
+      Exhibitors for 50 mammons base.
+  - bugfix: Mage Barrier and Fateweaver protect against ERP panel brute damage again.
+      Panel damage can wear out and break Fateweaver.
+  - qol: Added an optional Open ERP Panel keybind.
+  - bugfix: Middle-clicking a wrist-equipped amulet changes its appearance on the
+      first click.
+  - bugfix: "Heretic Spies receive their patron\u2019s blade in hand or in their stash\
+      \ if their starting storage can\u2019t hold it."
+  - bugfix: Eclectic assignments for expertise, bloodlines, professions, patrons,
+      and vices now roll around eligible players online.
+  - qol: Eclectics can Shift-click a character while holding an assignment item to
+      check if they qualify, and can replace an unavailable assignment for free.
+  - qol: Mercy rolls recognizable vices from Character Setup. Record the Reaction
+      explains how to obtain each effect, including how to keep the Weed effect active
+      during the probe.
+  - rscadd: Blood Research can ask for Harpies, Dullahans, Arachnids, and Oozes.
+  - bugfix: Tithe and Offering of Supplies require an available donor when rolled
+      or claimed. Parish Assignments reject outdated links and explain when no replacement
+      is available.
+  - bugfix: Eclectic channels track their targets and require same-floor reach. Deliver
+      Ration checks exact professions, and the Riddle explains when an active Parish
+      mark blocks it.
+  - bugfix: Unanswered Eclectic offers close after 30 seconds. Accepting an offer
+      requires the caster to remain able to act and hold the token.

@@ -32,6 +32,8 @@
 
 /datum/reagent/consumable/Acoffee/on_mob_life(mob/living/carbon/M)
 	metabolized_acoffee += metabolization_rate
+	var/datum/charflaw/heavy_eyelids/sleepy_vice = M.get_flaw(/datum/charflaw/heavy_eyelids)
+	sleepy_vice?.refresh_stimulation(M)
 
 	// Apply the effects of Acorn Coffee
 	if(ishuman(M))

@@ -1,5 +1,7 @@
 /mob/living/carbon/human/say_mod(input, message_mode)
 	verb_say = dna.species.say_mod
+	if(message_mode == MODE_WHISPER && IsSleeping() && has_flaw(/datum/charflaw/heavy_eyelids))
+		return apply_sore_jaw_speech_modifier("mutters in [p_their()] sleep")
 	if(slurring)
 		return apply_sore_jaw_speech_modifier("slurs")
 	else

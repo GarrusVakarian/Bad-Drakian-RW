@@ -244,6 +244,11 @@
 	cost = 35
 	contains = list(/obj/item/construct_skill_core)
 
+/datum/supply_pack/rogue/tools/golem_upgrades_self_service
+	name = "Golem Skill Exhibitor (Self-Service)"
+	cost = 50
+	contains = list(/obj/item/construct_skill_core/blackmarket)
+
 /datum/supply_pack/rogue/tools/scissors
 	name = "Scissors, Iron"
 	cost = 30

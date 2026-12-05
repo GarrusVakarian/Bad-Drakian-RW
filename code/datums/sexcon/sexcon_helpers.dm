@@ -37,11 +37,19 @@
 		return
 	user.sexcon.start(target)
 
-/// An on-demand shortcut to the existing panel. Native input needs no polling loop.
+/mob/living/carbon/human
+	var/tmp/erp_panel_picker_open = FALSE
+
 /mob/living/carbon/human/verb/open_erp_panel()
 	set name = "Open ERP panel"
 	set category = "IC"
 
+	open_erp_panel_picker()
+
+/// Open the same target picker from the IC verb or a keybind.
+/mob/living/carbon/human/proc/open_erp_panel_picker()
+	if(erp_panel_picker_open)
+		return
 	if(!can_open_erp_panel())
 		to_chat(src, span_warning("I can't open the ERP panel right now. Check that ERP panel interactions are enabled in Content Toggles."))
 		return
@@ -50,8 +58,12 @@
 		to_chat(src, span_warning("There are no available targets nearby."))
 		return
 	var/client/picker_client = client
+	erp_panel_picker_open = TRUE
 	var/selection = input(src, "Choose a nearby character.", "ERP Panel") as null|anything in targets
-	if(isnull(selection) || QDELETED(src))
+	if(QDELETED(src))
+		return
+	erp_panel_picker_open = FALSE
+	if(isnull(selection))
 		return
 	var/mob/living/carbon/human/target = targets[selection]
 	// Input yields. Repeat visibility, reach and consent checks before opening anything.

@@ -259,13 +259,12 @@
 	quest_scroll?.update_quest_text()
 	announce_to_bearer("<b>[boss_name] has been warned of you.</b> The bounty rises by [NOTORIOUS_BOUNTY_PLAYER_BONUS] mammons.")
 	to_chat(boss, span_danger("You are [boss_name]. Someone signed a writ for your head and the hunting party is on its way."))
-	to_chat(boss, span_danger("You cannot leave this ground. Hold out [NOTORIOUS_BOUNTY_CONTROL_TIME / (1 MINUTES)] minutes, or break them, and you are paid [NOTORIOUS_BOUNTY_SURVIVAL_TRIUMPH] TRIUMPH. Hiding pays nothing - they have to come at you and fail."))
+	to_chat(boss, span_danger("You cannot leave this ground. Outlast the writ or break the hunting party and you are paid [NOTORIOUS_BOUNTY_SURVIVAL_TRIUMPH] TRIUMPH. Hiding pays nothing - they have to come at you and fail."))
 	to_chat(boss, span_boldnotice("Kill them if you must, but do not round-remove them. Follow escalation rules. You may join any fight your gang has already started."))
 	to_chat(boss, span_boldnotice("Your hunters are marked. [describe_hunting_party()]"))
 	var/turf/boss_turf = get_turf(boss)
 	var/mob/living/bearer = quest_receiver_reference?.resolve()
 	message_admins("[key_name_admin(boss)] has taken over notorious bounty '[boss_name]' at [ADMIN_COORDJMP(boss_turf)] ([region]), on a writ signed by [bearer ? key_name_admin(bearer) : "an unknown hunter"].")
-	addtimer(CALLBACK(src, PROC_REF(release_boss)), NOTORIOUS_BOUNTY_CONTROL_TIME)
 	check_hunt_engaged(boss)
 
 /datum/quest/kill/notorious_bounty/proc/leash_boss()
@@ -279,18 +278,6 @@
 	if(T && leash_origin && (T.z != leash_origin.z || get_dist(T, leash_origin) > NOTORIOUS_BOUNTY_LEASH_RANGE))
 		boss.forceMove(leash_origin)
 		to_chat(boss, span_userdanger("An unknown force drags you back. Stand and fight."))
-
-/datum/quest/kill/notorious_bounty/proc/release_boss()
-	var/mob/living/boss = boss_ref?.resolve()
-	if(QDELETED(boss) || boss.stat == DEAD || !boss.client)
-		return
-	if(!pay_out_boss(boss))
-		to_chat(boss, span_warning("The hunters never came for you."))
-	succour_fallen_hunters()
-	to_chat(boss, span_warning("The writ is over. You escapes back to safety."))
-	clear_hunter_marks()
-	clear_boss_marker()
-	boss.ghostize(FALSE)
 
 /datum/quest/kill/notorious_bounty/proc/on_player_boss_death(datum/source, gibbed)
 	SIGNAL_HANDLER

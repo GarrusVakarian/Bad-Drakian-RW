@@ -76,6 +76,13 @@
 
 /mob/living/carbon/human/examine(mob/user)
 	. = list()
+	if(user != src && ishuman(user) && HAS_TRAIT(user, TRAIT_CLERGYRADICAL))
+		var/mob/living/carbon/human/examiner = user
+		var/obj/item/quest_token/token = examiner.get_active_held_item()
+		if(istype(token))
+			var/hint = token.get_assignment_target_hint(examiner, src)
+			if(hint)
+				. += span_notice(hint)
 	var/observer_privilege = isobserver(user)
 	var/t_He = p_they(TRUE)
 	var/t_his = p_their()

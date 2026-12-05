@@ -455,24 +455,25 @@
 	
 
 /datum/outfit/job/roguetown/wretch/hereticspy/choose_loadout(mob/living/carbon/human/H)
-	. = ..()
+	if(QDELETED(H) || !H.mind)
+		return
+	if(!H.client)
+		return ..()
+
+	var/blade_type
 	switch(H.patron?.type)
 		if(/datum/patron/inhumen/zizo)
 			H.cmode_music = 'sound/music/combat_heretic.ogg'
-			H.equip_to_slot_or_del(new /obj/item/rogueweapon/huntingknife/idagger/steel/kris/zizo, SLOT_IN_BACKPACK, TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			blade_type = /obj/item/rogueweapon/huntingknife/idagger/steel/kris/zizo
 		if(/datum/patron/inhumen/matthios)
 			H.cmode_music = 'sound/music/combat_matthios.ogg'
-			H.equip_to_slot_or_del(new /obj/item/rogueweapon/huntingknife/idagger/steel/matthios, SLOT_IN_BACKPACK, TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			blade_type = /obj/item/rogueweapon/huntingknife/idagger/steel/matthios
 		if(/datum/patron/inhumen/baotha)
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
-			H.equip_to_slot_or_del(new /obj/item/rogueweapon/huntingknife/idagger/steel/rondel/baotha, SLOT_IN_BACKPACK, TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			blade_type = /obj/item/rogueweapon/huntingknife/idagger/steel/rondel/baotha
 		if(/datum/patron/inhumen/graggar)
 			H.cmode_music = 'sound/music/combat_graggar.ogg'
-			H.equip_to_slot_or_del(new /obj/item/rogueweapon/huntingknife/combat/messer/graggar, SLOT_IN_BACKPACK, TRUE)
-			H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+			blade_type = /obj/item/rogueweapon/huntingknife/combat/messer/graggar
 		if(/datum/patron/divine/astrata)
 			H.equip_to_slot_or_del(new /obj/item/clothing/neck/roguetown/psicross/astrata, SLOT_RING, TRUE)
 			H.adjust_skillrank(/datum/skill/magic/holy, 1, TRUE)
@@ -562,6 +563,27 @@
 	H.equip_to_slot_or_del(new /obj/item/clothing/gloves/roguetown/fingerless_leather, SLOT_GLOVES, TRUE)
 	H.equip_to_slot_or_del(new /obj/item/clothing/shoes/roguetown/boots/leather/reinforced, SLOT_SHOES, TRUE)
 	H.equip_to_slot_or_del(new /obj/item/clothing/wrists/roguetown/bracers/leather/heavy, SLOT_WRISTS, TRUE)
+	if(blade_type)
+		H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
+		grant_patron_blade(H, blade_type)
+
+/datum/outfit/job/roguetown/wretch/hereticspy/proc/grant_patron_blade(mob/living/carbon/human/H, blade_type)
+	var/obj/item/blade = new blade_type
+	// Starting gear should not run a player's timed storage interaction.
+	for(var/obj/item/container in list(H.backr, H.backl, H.beltr, H.beltl, H.belt))
+		var/datum/component/storage/storage = container.GetComponent(/datum/component/storage)
+		if(storage && storage.can_be_inserted(blade, TRUE, H) && storage.handle_item_insertion(blade, TRUE))
+			return
+
+	for(var/hand_index in H.get_empty_held_indexes())
+		if(H.put_in_hand(blade, hand_index))
+			return
+
+	var/blade_name = blade.name
+	qdel(blade)
+	H.mind.special_items["Patron's Blade ([blade_name])"] = blade_type
+	to_chat(H, span_notice("Your patron's blade is in your stash."))
+
 
 /datum/advclass/wretch/heretic/monk
 	name = "Heretic Monk"

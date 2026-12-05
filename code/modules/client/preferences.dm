@@ -384,6 +384,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/charflaw/vice6
 	var/redolent_type = "Neutral"
 	var/redolent_scent = ""
+	var/sleep_talk_phrase = ""
 	var/hypnotic_gaze_text = "Their eyes are enticing to gaze into."
 	var/hypnotic_gaze_style = "Hypnotext"
 	var/hypnotic_presence_text = "There is something strangely compelling about their presence."
@@ -3739,6 +3740,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		character.charflaw = new charflaw.type()
 		character.charflaw.on_mob_creation(character)
 		character.vices += character.charflaw
+
+	var/datum/charflaw/heavy_eyelids/sleepy_vice = character.get_flaw(/datum/charflaw/heavy_eyelids)
+	if(sleepy_vice)
+		sleepy_vice.sleep_talk_phrase = sanitize_sleep_talk_phrase(sleep_talk_phrase)
 
 	character.dna.real_name = character.real_name
 

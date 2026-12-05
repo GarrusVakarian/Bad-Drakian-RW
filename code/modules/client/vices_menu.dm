@@ -232,6 +232,17 @@
 			return TRUE
 	
 	// === SLEEP-RELATED CONFLICTS ===
+	if(vice_type == /datum/charflaw/heavy_eyelids)
+		if((/datum/charflaw/narcoleptic in selected_vices) || (/datum/charflaw/sleepless in selected_vices))
+			if(show_message && user)
+				to_chat(user, span_warning("Heavy Eyelids conflicts with Narcoleptic and Sleepless."))
+			return TRUE
+	else if(vice_type == /datum/charflaw/narcoleptic || vice_type == /datum/charflaw/sleepless)
+		if(/datum/charflaw/heavy_eyelids in selected_vices)
+			if(show_message && user)
+				to_chat(user, span_warning("Heavy Eyelids conflicts with Narcoleptic and Sleepless."))
+			return TRUE
+
 	// Narcoleptic conflicts with: Insomnia (can't have both sleep disorders)
 	if(vice_type == /datum/charflaw/narcoleptic)
 		if(/datum/charflaw/sleepless in selected_vices)
@@ -289,6 +300,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"vice6" = vice6,
 		"redolent_type" = redolent_type,
 		"redolent_scent" = redolent_scent,
+		"sleep_talk_phrase" = sleep_talk_phrase,
 		"hypnotic_gaze_text" = hypnotic_gaze_text,
 		"hypnotic_gaze_text_version" = 1,
 		"hypnotic_gaze_style" = hypnotic_gaze_style,
@@ -384,6 +396,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	fix_duplicate_vices()
 	redolent_type = snapshot["redolent_type"]
 	redolent_scent = snapshot["redolent_scent"]
+	sleep_talk_phrase = sanitize_sleep_talk_phrase(snapshot["sleep_talk_phrase"])
 	hypnotic_gaze_text = sanitize_hypnotic_gaze_text(snapshot["hypnotic_gaze_text"])
 	hypnotic_gaze_style = sanitize_hypnotic_gaze_style(snapshot["hypnotic_gaze_style"])
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(snapshot["hypnotic_presence_text"])
@@ -470,6 +483,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"redolent_type" = redolent_type,
 		"redolent_scent" = redolent_scent,
 		"redolent_scent_text_version" = 1,
+		"sleep_talk_phrase" = sleep_talk_phrase,
 		"hypnotic_gaze_text" = hypnotic_gaze_text,
 		"hypnotic_gaze_text_version" = 1,
 		"hypnotic_gaze_style" = hypnotic_gaze_style,
@@ -622,6 +636,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	fix_duplicate_vices()
 	redolent_type = preset["redolent_type"] || "Neutral"
 	redolent_scent = load_redolent_scent_text(preset["redolent_scent"], preset["redolent_scent_text_version"])
+	sleep_talk_phrase = sanitize_sleep_talk_phrase(preset["sleep_talk_phrase"])
 	var/gaze_text = preset["hypnotic_gaze_text"]
 	if(preset["hypnotic_gaze_text_version"] != 1 && istext(gaze_text))
 		gaze_text = html_decode(gaze_text)
@@ -1451,12 +1466,17 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "<div class='vice-desc'>[current_vice.desc]</div>"
 			if(!vice_fits_body)
 				html += "<div class='vice-desc'>This vice cannot be applied to your current body.</div>"
+			if(istype(current_vice, /datum/charflaw/heavy_eyelids))
+				var/phrase_display = length(sleep_talk_phrase) ? html_encode(sleep_talk_phrase) : "None"
+				html += "<div class='statpack-stats'>Sleep talk: [phrase_display]</div>"
 			html += "</div>"
 			html += "</div>"
 
 			html += "<div class='actions'>"
 			if(!slot_locked)
 				html += "<a class='btn btn-select' href='byond://?src=\ref[src];vice_action=change;slot=[i]'>Change Vice</a>"
+				if(istype(current_vice, /datum/charflaw/heavy_eyelids))
+					html += "<a class='btn btn-customize' href='byond://?src=\ref[src];sleep_talk_action=configure;slot=[i]'>Configure Sleep Talk</a>"
 			if(is_first_vice && !no_flaw_active && other_vices_populated)
 				html += "<span class='btn' style='opacity: 0.5; cursor: default;'>Clear other vices first</span>"
 			else
@@ -2152,6 +2172,27 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		save_to_history()
 		milk_production_size = new_size
 		save_character()
+		open_vices_menu(editor)
+		return
+
+	if(href_list["sleep_talk_action"])
+		var/slot = text2num(href_list["slot"])
+		if(href_list["sleep_talk_action"] != "configure" || !(slot in 1 to 6))
+			return
+		var/datum/charflaw/selected_vice = vars["vice[slot]"]
+		var/mob/editor = usr
+		if(!istype(selected_vice, /datum/charflaw/heavy_eyelids) || !editor || editor.client != parent)
+			return
+		var/editing_slot = default_slot
+		var/new_phrase = tgui_input_text(editor, "What might you mutter in your sleep? Each sleep has a 15% chance of saying this once. Leave blank to disable.", "Sleep Talk", sleep_talk_phrase, max_length = 160, encode = FALSE)
+		if(isnull(new_phrase) || !editor || editor.client != parent || default_slot != editing_slot || vars["vice[slot]"] != selected_vice)
+			return
+		new_phrase = sanitize_sleep_talk_phrase(new_phrase)
+		if(CHAT_FILTER_CHECK(new_phrase))
+			to_chat(editor, span_warning("That phrase contains a word prohibited in IC chat."))
+			return
+		save_to_history()
+		sleep_talk_phrase = new_phrase
 		open_vices_menu(editor)
 		return
 

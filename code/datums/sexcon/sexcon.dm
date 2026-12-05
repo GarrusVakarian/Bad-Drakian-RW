@@ -1271,10 +1271,30 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		amount /= 3
 	return adjustOxyLoss(amount)
 
-/// Scale only panel brute damage, so its contribution to bodily pain is reduced once.
-/mob/living/carbon/human/proc/apply_panel_brute_damage(amount, zone)
-	if(amount > 0 && HAS_TRAIT(src, TRAIT_RESILIENT_LOVER))
+/// Apply magical protection and any Resilient Lover reduction before panel brute damage.
+/mob/living/carbon/human/proc/apply_panel_brute_damage(amount, zone, apply_resilient_lover = TRUE)
+	if(amount <= 0)
+		return apply_damage(amount, BRUTE, zone)
+	if(apply_resilient_lover && HAS_TRAIT(src, TRAIT_RESILIENT_LOVER))
 		amount /= 3
+	if(check_mage_armor())
+		to_chat(src, span_boldwarning("My mage armor absorbs the hit and dissipates!"))
+		return FALSE
+
+	var/obj/item/clothing/ring/fate_weaver/weaver = wear_ring
+	if(!istype(weaver))
+		weaver = gloves
+	if(istype(weaver) && !QDELETED(weaver) && weaver.loc == src && !weaver.obj_broken && weaver.obj_integrity > 0)
+		var/covered_zone = zone
+		if(isbodypart(zone))
+			var/obj/item/bodypart/part = zone
+			covered_zone = part.body_zone
+		if(!covered_zone || zone2covered(covered_zone, weaver.body_parts_covered_dynamic))
+			var/blunt_rating = clamp(weaver.armor.getRating("blunt"), 0, 100)
+			if(blunt_rating)
+				// Use combat's blunt integrity wear without triggering unrelated combat effects.
+				weaver.take_damage(amount * (1 - blunt_rating / 200), damage_flag = "blunt", sound_effect = FALSE, armor_penetration = 100)
+				amount *= 1 - blunt_rating / 100
 	return apply_damage(amount, BRUTE, zone)
 
 /// Suppress panel pain text without changing combat messages or damage flashes.
