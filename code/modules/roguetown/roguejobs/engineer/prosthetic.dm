@@ -641,24 +641,35 @@
 	var/obj/item/bodypart/limb = limb_type
 	return initial(limb.body_zone)
 
-/datum/species/proc/can_fit_prosthetic(zone, taur = FALSE)
-	if(istype(src, /datum/species/construct) || istype(src, /datum/species/ooze))
+/datum/species/proc/can_fit_prosthetic(limb_type, taur = FALSE)
+	var/obj/item/bodypart/prosthetic = limb_type
+	var/is_bronze = initial(prosthetic.limb_material) == "bronze"
+	if(!is_bronze && (istype(src, /datum/species/construct) || istype(src, /datum/species/ooze)))
 		return FALSE
+	var/zone = prosthetic_zone(limb_type)
 	if(zone == BODY_ZONE_L_LEG || zone == BODY_ZONE_R_LEG)
-		return !taur && !istype(src, /datum/species/harpy) && !istype(src, /datum/species/lamia)
+		return !taur && !forced_taur && (is_bronze || !istype(src, /datum/species/harpy))
 	return TRUE
 
-/mob/living/carbon/human/proc/can_fit_prosthetic(zone)
-	if(construct || istype(src, /mob/living/carbon/human/species/skeleton) || mind?.has_antag_datum(/datum/antagonist/skeleton))
+/mob/living/carbon/human/proc/can_fit_starting_prosthetic(limb_type)
+	if(istype(src, /mob/living/carbon/human/species/skeleton) || mind?.has_antag_datum(/datum/antagonist/skeleton))
 		return FALSE
-	return dna?.species?.can_fit_prosthetic(zone, !!get_taur_tail())
-
-/// Replaces a starting organic limb once, leaving an already fitted limb alone.
-/mob/living/carbon/human/proc/fit_starting_prosthetic(limb_type)
+	if(!dna?.species?.can_fit_prosthetic(limb_type, !!get_taur_tail()))
+		return FALSE
 	var/zone = prosthetic_zone(limb_type)
 	var/obj/item/bodypart/old_limb = get_bodypart(zone)
-	if(!can_fit_prosthetic(zone) || (old_limb && !old_limb.is_organic_limb()))
+	if(!old_limb)
+		return TRUE
+	if(old_limb.body_zone != zone)
 		return FALSE
+	// Keep existing construct prosthetics
+	return old_limb.is_organic_limb() || (construct && !old_limb.is_repairable_prosthetic())
+
+/// Relace limb once. Leave already fit limbs.
+/mob/living/carbon/human/proc/fit_starting_prosthetic(limb_type)
+	if(!can_fit_starting_prosthetic(limb_type))
+		return FALSE
+	var/obj/item/bodypart/old_limb = get_bodypart(prosthetic_zone(limb_type))
 	var/obj/item/bodypart/new_limb = new limb_type()
 	if(old_limb && !old_limb.drop_limb(TRUE))
 		qdel(new_limb)
