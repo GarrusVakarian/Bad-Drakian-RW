@@ -569,8 +569,11 @@
 
 /datum/outfit/job/roguetown/wretch/hereticspy/proc/grant_patron_blade(mob/living/carbon/human/H, blade_type)
 	var/obj/item/blade = new blade_type
-	if(H.equip_to_slot_if_possible(blade, SLOT_IN_BACKPACK, disable_warning = TRUE, bypass_equip_delay_self = TRUE, initial = TRUE) && blade.loc && blade.loc != H)
-		return
+	// Starting gear should not run a player's timed storage interaction.
+	for(var/obj/item/container in list(H.backr, H.backl, H.beltr, H.beltl, H.belt))
+		var/datum/component/storage/storage = container.GetComponent(/datum/component/storage)
+		if(storage && storage.can_be_inserted(blade, TRUE, H) && storage.handle_item_insertion(blade, TRUE))
+			return
 
 	for(var/hand_index in H.get_empty_held_indexes())
 		if(H.put_in_hand(blade, hand_index))
