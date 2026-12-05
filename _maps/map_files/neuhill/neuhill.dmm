@@ -16069,7 +16069,7 @@
 /obj/structure/mineral_door/wood/towner/blacksmith{
 	name = "Blacksmith"
 	},
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/concrete,
 /area/rogue/indoors)
 "dhI" = (
 /obj/structure/fluff/railing/wood{
@@ -94290,7 +94290,7 @@
 	locked = 1;
 	lockid = "towner_blacksmith"
 	},
-/turf/open/floor/rogue/dirt/road,
+/turf/open/floor/rogue/concrete,
 /area/rogue/indoors)
 "twI" = (
 /obj/structure/flora/roguegrass,
@@ -253090,8 +253090,8 @@ vRu
 qvR
 wSn
 uaL
-wSn
-wSn
+qbG
+qbG
 qbG
 qbG
 qbG
@@ -253523,8 +253523,8 @@ uaL
 qvR
 wSn
 qbG
-xrY
-uaL
+qbG
+qbG
 qbG
 qbG
 qbG

@@ -7037,7 +7037,7 @@
 /area/rogue/indoors/town/shop)
 "dhC" = (
 /obj/structure/mineral_door/wood/towner/generic/two_keys,
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/concrete,
 /area/rogue/indoors)
 "dhI" = (
 /obj/structure/fluff/railing/wood{
@@ -9156,12 +9156,6 @@
 /obj/structure/far_travel,
 /turf/open/floor/rogue/grass,
 /area/rogue/under/cavewet)
-"egw" = (
-/obj/structure/fluff/railing/corner{
-	dir = 6
-	},
-/turf/open/transparent/openspace,
-/area/rogue/outdoors/rtfield/rockhill/above)
 "egC" = (
 /obj/item/natural/rock/salt,
 /turf/open/floor/rogue/dirt/road,
@@ -19585,12 +19579,6 @@
 /obj/structure/stairs,
 /turf/open/floor/rogue/twig,
 /area/rogue/indoors/town/grove)
-"iXZ" = (
-/obj/structure/fluff/railing/corner{
-	dir = 10
-	},
-/turf/open/transparent/openspace,
-/area/rogue/outdoors/rtfield/rockhill/above)
 "iYg" = (
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/bograt/south)
@@ -45384,7 +45372,7 @@
 /obj/structure/mineral_door/wood/deadbolt{
 	locked = 1
 	},
-/turf/open/floor/rogue/dirt/road,
+/turf/open/floor/rogue/concrete,
 /area/rogue/indoors)
 "uRW" = (
 /turf/closed/wall/mineral/rogue/decostone/long/east_west,
@@ -147613,8 +147601,8 @@ vRu
 qvR
 wSn
 uaL
-wSn
-wSn
+qbG
+qbG
 qbG
 qbG
 qbG
@@ -147916,8 +147904,8 @@ uaL
 qvR
 wSn
 qbG
-xrY
-uaL
+qbG
+qbG
 qbG
 qbG
 qbG
@@ -257571,9 +257559,9 @@ qGw
 aov
 xSv
 xlA
-egw
-aEv
-aEv
+xlA
+xlA
+xlA
 xlA
 nqU
 hVH
@@ -257873,7 +257861,7 @@ tnK
 avO
 wMB
 xlA
-iXZ
+xlA
 xlA
 xlA
 xlA
@@ -258477,7 +258465,7 @@ xSv
 wMB
 qbG
 xlA
-egw
+xlA
 xlA
 xlA
 xlA
@@ -258779,9 +258767,9 @@ xlA
 xlA
 xlA
 xlA
-iXZ
-ekj
-ekj
+xlA
+xlA
+xlA
 xlA
 ryI
 nqU
