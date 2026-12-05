@@ -174,6 +174,12 @@
 			customizer_entries -= lupian_snout
 			legacy_snout.customizer_type = /datum/customizer/organ/snout/lupian
 			legacy_snout.customizer_choice_type = /datum/customizer_choice/organ/snout/lupian
+	// Keep old Ooze chest settings before validation removes the human customizer entry.
+	if(istype(species, /datum/species/ooze) && !get_customizer_entry_for_customizer_type(/datum/customizer/organ/breasts/ooze))
+		var/datum/customizer_entry/organ/breasts/legacy_chest = get_customizer_entry_for_customizer_type(/datum/customizer/organ/breasts/human)
+		if(istype(legacy_chest))
+			legacy_chest.customizer_type = /datum/customizer/organ/breasts/ooze
+			legacy_chest.customizer_choice_type = /datum/customizer_choice/organ/breasts/animal/ooze
 	/// Check if we have any customizer entries that don't match.
 	for(var/datum/customizer_entry/entry as anything in customizer_entries)
 		// Keep existing revenant appearances/settings when adding the Wild-Kin cloaca option.
