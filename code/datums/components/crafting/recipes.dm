@@ -45,6 +45,9 @@
 	/// Override the XP amount given on successful craft. -1 means use the default formula (STAINT*2 + craftdiff*10).
 	var/craft_xp_override = -1
 	var/list/cached_display_data
+	var/list/cached_menu_summary
+	/// Additional names players can use to find this recipe.
+	var/aliases = ""
 	var/cached_category
 	var/display_category
 
@@ -114,6 +117,14 @@
 		cached_category = "Other"
 
 	cached_display_data = data
+	var/list/search_names = list()
+	if(aliases)
+		search_names += aliases
+	var/list/outputs = islist(result) ? result : list(result)
+	for(var/atom/product as anything in outputs)
+		if(ispath(product, /atom) && initial(product.name) && initial(product.name) != name)
+			search_names |= initial(product.name)
+	cached_menu_summary = list("name" = name, "path" = type, "aliases" = jointext(search_names, " "))
 
 /datum/crafting_recipe/proc/generate_html(mob/user)
 	var/client/client = user

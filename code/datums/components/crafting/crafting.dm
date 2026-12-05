@@ -90,6 +90,9 @@
 	result.pottery_quality = quality_tier
 	result.creator_skill = skill_level
 
+#define MAX_CRAFTING_PINS 200
+GLOBAL_VAR_INIT(crafting_tech_revision, 0)
+
 /datum/component/personal_crafting
 	var/busy
 	var/viewing_category = 1 //typical powergamer starting on the Weapons tab
@@ -106,6 +109,13 @@
 	var/showonlycraftable = TRUE
 	var/craftability_next_update = 0
 	var/list/cached_craftability = list()
+	var/list/cached_material_counts
+	var/list/cached_menu_recipes
+	var/list/cached_catalog
+	var/list/open_recipe_details = list()
+	var/datum/mind/catalog_mind
+	var/catalog_knowledge_revision
+	var/catalog_tech_revision
 
 
 
@@ -667,52 +677,134 @@
 	if(user == parent)
 		ui_interact(user)
 
+/datum/component/personal_crafting/proc/refresh_catalog(mob/user)
+	var/datum/mind/current_mind = user.mind
+	if(cached_catalog && catalog_mind == current_mind && catalog_knowledge_revision == current_mind?.crafting_recipe_revision && catalog_tech_revision == GLOB.crafting_tech_revision)
+		return FALSE
+
+	catalog_mind = current_mind
+	catalog_knowledge_revision = current_mind?.crafting_recipe_revision
+	catalog_tech_revision = GLOB.crafting_tech_revision
+	cached_menu_recipes = list()
+	cached_catalog = list()
+	open_recipe_details = list()
+	cached_material_counts = null
+	craftability_next_update = 0
+	for(var/datum/crafting_recipe/recipe as anything in GLOB.crafting_recipes)
+		if(!recipe.name || recipe.hides_from_crafting_menu)
+			continue
+		if(!recipe.always_availible && !(recipe.type in current_mind?.learned_recipes))
+			continue
+		if(recipe.required_tech_node && !recipe.tech_unlocked)
+			continue
+		cached_menu_recipes[recipe.type] = recipe
+		if(isnull(cached_catalog[recipe.cached_category]))
+			cached_catalog[recipe.cached_category] = list()
+		cached_catalog[recipe.cached_category] += list(recipe.cached_menu_summary)
+	return TRUE
+
+/// Order is irrelevant. The same types and amounts give the same requirement results.
+/datum/component/personal_crafting/proc/same_material_counts(list/current, list/previous)
+	if(isnull(previous) || length(current) != length(previous))
+		return FALSE
+	for(var/material as anything in current)
+		if(isnull(previous[material]) || current[material] != previous[material])
+			return FALSE
+	return TRUE
+
 /datum/component/personal_crafting/ui_data(mob/user)
-	var/list/data = list()
-	data["busy"] = busy
+	var/list/data = list("busy" = busy, "showonlycraftable" = showonlycraftable)
+	if(refresh_catalog(user) && SStgui.get_open_ui(user, src))
+		data["crafting_recipes"] = cached_catalog
+		data["recipe_details"] = open_recipe_details
 
-	if(world.time >= craftability_next_update)
-		craftability_next_update = world.time + 10
-		var/list/surroundings = get_surroundings(user)
-		cached_craftability = list()
-		for(var/rec in GLOB.crafting_recipes)
-			var/datum/crafting_recipe/R = rec
+	if(world.time < craftability_next_update)
+		return data
+	craftability_next_update = world.time + 10
+	var/list/surroundings = get_surroundings(user)
+	var/list/material_counts = surroundings["other"]
+	if(same_material_counts(material_counts, cached_material_counts))
+		return data
 
-			if(R.hides_from_crafting_menu)
-				continue
-			if(!R.always_availible && !(R.type in user?.mind?.learned_recipes)) //User doesn't actually know how to make this.
-				continue
-			if(R.required_tech_node && !R.tech_unlocked)
-				continue
-
-			var/can_craft_recipe = check_contents(R, surroundings)
-			// Multiple recipe paths can intentionally share a display name (e.g. log/plank alternates).
-			// Keep the entry craftable if any variant with that name is craftable.
-			cached_craftability[R.name] = cached_craftability[R.name] || can_craft_recipe
-
-	data["craftability"] = cached_craftability
-	data["showonlycraftable"] = showonlycraftable
+	cached_material_counts = material_counts
+	var/list/craftability = list()
+	for(var/path as anything in cached_menu_recipes)
+		var/datum/crafting_recipe/recipe = cached_menu_recipes[path]
+		// A display name can represent alternate recipes. Keep the group craftable
+		// when any unlocked variant can use the nearby ingredients.
+		if(!craftability[recipe.name])
+			craftability[recipe.name] = check_contents(recipe, surroundings)
+	if(!same_material_counts(craftability, cached_craftability))
+		cached_craftability = craftability
+		if(SStgui.get_open_ui(user, src))
+			data["craftability"] = cached_craftability
 	return data
 
 /datum/component/personal_crafting/ui_static_data(mob/user)
-	var/list/data = list()
+	refresh_catalog(user)
+	var/savefile/character = crafting_pin_savefile(user)
+	return list(
+		"crafting_recipes" = cached_catalog,
+		"craftability" = cached_craftability,
+		"recipe_details" = open_recipe_details,
+		"pins" = crafting_pins(user, character),
+		"can_pin" = !!user.mind,
+		"can_save_pins" = !!character,
+	)
 
-	var/list/crafting_recipes = list()
-	for(var/datum/crafting_recipe/R as anything in GLOB.crafting_recipes)
-		if(!R.name)
-			continue
-		if(R.hides_from_crafting_menu)
-			continue
-		if(!R.always_availible && !(R.type in user?.mind?.learned_recipes)) //User doesn't actually know how to make this.
-			continue
-		if(R.required_tech_node && !R.tech_unlocked)
-			continue
-		if(isnull(crafting_recipes[R.cached_category]))
-			crafting_recipes[R.cached_category] = list()
-		crafting_recipes[R.cached_category] += list(R.cached_display_data)
+/datum/component/personal_crafting/ui_close(mob/user)
+	open_recipe_details = list()
+	craftability_next_update = 0
+	return ..()
 
-	data["crafting_recipes"] = crafting_recipes
-	return data
+/// Use the slot captured at spawn so a lobby slot change cannot move another character's pins.
+/datum/component/personal_crafting/proc/crafting_pin_savefile(mob/user)
+	if(!ishuman(user) || !user.mind)
+		return null
+	var/mob/living/carbon/human/character = user
+	var/client/player = character.client
+	if(!player || character.roleplay_ad_is_gnoll || character.roleplay_ad_owner != player.ckey)
+		return null
+	return player.prefs?.open_crafting_pins_save(character.roleplay_ad_slot)
+
+/datum/component/personal_crafting/proc/crafting_pins(mob/user, savefile/character)
+	var/list/pins = list()
+	for(var/path in user.mind?.round_crafting_pins)
+		pins[path] = "round"
+	var/list/saved_pins
+	if(character)
+		character["crafting_pins"] >> saved_pins
+	for(var/path in saved_pins)
+		var/datum/crafting_recipe/recipe_type = istext(path) ? text2path(path) : null
+		if(ispath(recipe_type, /datum/crafting_recipe) && initial(recipe_type.abstract_type) != recipe_type)
+			pins[path] = "saved"
+	return pins
+
+/datum/component/personal_crafting/proc/cycle_crafting_pin(mob/user, path, savefile/character)
+	if(!user.mind)
+		return FALSE
+	var/list/pins = crafting_pins(user, character)
+	var/list/saved_pins = list()
+	for(var/pin as anything in pins)
+		if(pins[pin] == "saved")
+			saved_pins += pin
+	switch(pins[path])
+		if("saved")
+			saved_pins -= path
+			WRITE_FILE(character["crafting_pins"], saved_pins)
+		if("round")
+			if(character)
+				saved_pins += path
+				WRITE_FILE(character["crafting_pins"], saved_pins)
+			LAZYREMOVE(user.mind.round_crafting_pins, path)
+		else
+			if(length(pins) >= MAX_CRAFTING_PINS)
+				to_chat(user, span_warning("You can pin up to [MAX_CRAFTING_PINS] recipes."))
+				return FALSE
+			LAZYADD(user.mind.round_crafting_pins, path)
+	return TRUE
+
+#undef MAX_CRAFTING_PINS
 
 /datum/component/personal_crafting/ui_interact(mob/user, datum/tgui/ui)
 	var/area/A = get_area(user)
@@ -733,77 +825,57 @@
 		return UI_CLOSE
 	return ..()
 
-/datum/component/personal_crafting/ui_act(action, params)
+/datum/component/personal_crafting/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
+	if(.)
+		return
+	var/mob/user = ui.user
+	if(action == "checkboxonlycraftable")
+		showonlycraftable = !!params["state"]
+		return TRUE
+
+	var/path = text2path(params["item"])
+	if(!ispath(path, /datum/crafting_recipe))
+		return FALSE
+	if(refresh_catalog(user))
+		ui.send_full_update()
+	var/datum/crafting_recipe/visible_recipe = cached_menu_recipes[path]
+	if(!visible_recipe)
+		return FALSE
+
 	switch(action)
+		if("recipe_details")
+			var/list/details = visible_recipe.cached_display_data
+			open_recipe_details["[path]"] = details
+			ui.send_update(list("recipe_details" = open_recipe_details))
+		if("cycle_pin")
+			var/savefile/character = crafting_pin_savefile(user)
+			if(cycle_crafting_pin(user, "[path]", character))
+				ui.send_update(list("pins" = crafting_pins(user, character)))
 		if("craft")
-			var/path = text2path(params["item"])
 			var/amount = params["amount"] || 1
 			var/auto = params["auto"]
-			var/recipe = new path
-			construct_item_repeatable(usr, recipe, amount, auto)
-			usr.mind.lastrecipe = recipe
-		if("checkboxonlycraftable")
-			showonlycraftable = params["state"]
-
-
-/datum/component/personal_crafting/proc/build_recipe_data(datum/crafting_recipe/R)
-	var/list/data = list()
-	data["name"] = R.name
-	data["ref"] = "[REF(R)]"
-	data["path"] = R.type
-	data["sellprice"] = R.sellprice
-	var/result_path
-	if(islist(R.result))
-		var/list/result_list = R.result
-		if(result_list.len)
-			result_path = result_list[1]
-	else if(ispath(R.result, /atom/movable))
-		result_path = R.result
-	data["has_item_quality"] = result_path && ispath(result_path, /obj/item) ? initial(result_path:has_item_quality) : FALSE
-	var/req_text = ""
-	var/tool_text = ""
-	var/catalyst_text = ""
-
-	for(var/a in R.reqs)
-		//We just need the name, so cheat-typecast to /atom for speed (even tho Reagents are /datum they DO have a "name" var)
-		//Also these are typepaths so sadly we can't just do "[a]"
-		var/atom/A = a
-		req_text += " [R.reqs[A]] [initial(A.name)],"
-	req_text = replacetext(req_text,",","",-1)
-	data["req_text"] = req_text
-
-	for(var/a in R.chem_catalysts)
-		var/atom/A = a //cheat-typecast
-		catalyst_text += " [R.chem_catalysts[A]] [initial(A.name)],"
-	catalyst_text = replacetext(catalyst_text,",","",-1)
-	data["catalyst_text"] = catalyst_text
-
-	for(var/a in R.tools)
-		if(ispath(a, /obj/item))
-			var/obj/item/b = a
-			tool_text += " [initial(b.name)],"
-		else
-			tool_text += " [a],"
-	tool_text = replacetext(tool_text,",","",-1)
-	data["tool_text"] = tool_text
-
-	data["craftingdifficulty"] = skill_to_string(R.craftdiff)
-
-
-	return data
+			var/datum/crafting_recipe/recipe = new path
+			construct_item_repeatable(user, recipe, amount, auto)
+			if(user.mind)
+				user.mind.lastrecipe = recipe
 
 //Mind helpers
+/datum/mind/var/crafting_recipe_revision = 0
+/datum/mind/var/list/round_crafting_pins
+
 
 /datum/mind/proc/teach_crafting_recipe(R)
 	if(!learned_recipes)
 		learned_recipes = list()
-	learned_recipes |= R
+	if(!(R in learned_recipes))
+		learned_recipes += R
+		crafting_recipe_revision++
 
 /datum/mind/proc/forget_crafting_recipe(R)
-	if(!learned_recipes)
-		return
-	learned_recipes -= R
+	if(R in learned_recipes)
+		learned_recipes -= R
+		crafting_recipe_revision++
 
 // new crafting button interaction
 
