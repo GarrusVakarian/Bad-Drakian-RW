@@ -798,6 +798,7 @@
 	var/old_icon_state = icon_state
 	var/matrix/old_transform = transform
 	var/old_alpha = alpha
+	var/old_lying = lying
 	swooping |= GILDED_SWOOP_DAMAGEABLE
 	movement_type = FLYING
 	density = FALSE
@@ -812,6 +813,9 @@
 	density = old_density
 	mouse_opacity = old_mouse_opacity
 	swooping = NONE
+	if(lying != old_lying && rotate_on_lying && !dna?.species?.custom_rotation_icon)
+		old_transform = matrix(old_transform)
+		old_transform.TurnTo(old_lying, lying)
 	animate(src, alpha = old_alpha, transform = old_transform, time = 0, flags = ANIMATION_END_NOW)
 	if(!landed)
 		return FALSE

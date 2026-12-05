@@ -141,7 +141,7 @@
 		if("Stigmata (Halberd)")
 			H.put_in_hands(new /obj/item/rogueweapon/halberd/psyhalberd/relic(H), TRUE)
 			var/obj/item/rogueweapon/scabbard/gwstrap/strap = new(H)
-			if(ranged_choice != "Arquebus Pistol" || !H.equip_to_slot_if_possible(strap, SLOT_BACK_L, disable_warning = TRUE, initial = TRUE))
+			if(ranged_choice != "Arquebus Pistol" || !H.equip_to_slot_if_possible(strap, SLOT_BACK_L, disable_warning = TRUE, bypass_equip_delay_self = TRUE, initial = TRUE))
 				H.put_in_hands(strap)
 			H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_MASTER, TRUE)
 			H.change_stat(STATKEY_WIL, 1)
