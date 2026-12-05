@@ -25,6 +25,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		// Adventurer classes finish spawn setup after class selection.
 		return
 	apply_character_post_equipment(character, player)
+	character.mind?.start_spawn_triumph_refund()
 	character.fill_starting_milk()
 	character.schedule_getting_started_reminder()
 	character.add_credit()
@@ -182,7 +183,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 				experience.attraction = sanitize_virgin_attraction(player.prefs.virgin_attraction)
 
 	if(triumphs_spent)
-		character.adjust_triumphs(-triumphs_spent, FALSE)
+		character.spend_spawn_triumphs(triumphs_spent)
 	character.unspent_quirk_points = available_points
 
 /proc/apply_prefs_race_bonus(mob/living/carbon/human/character, client/player)
