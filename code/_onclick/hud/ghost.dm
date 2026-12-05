@@ -35,7 +35,7 @@
 		G.open_orbit_menu()
 	else
 		if(G.client)
-			if(istype(G, /mob/dead/observer/rogue/arcaneeye))
+			if(istype(G, /mob/dead/observer/admin) || istype(G, /mob/dead/observer/rogue/arcaneeye))
 				return
 			if(alert("Travel with the boatman?", "", "Yes", "No") == "Yes")
 				if(G.mind)
@@ -76,13 +76,6 @@
 /atom/movable/screen/ghost/movedown
 	name = "move down"
 	icon_state = "down"
-
-/atom/movable/screen/ghost/bigassuselessbutton
-	name = "AFTER LIFE"
-	icon = 'icons/mob/ghostspin.dmi'
-	icon_state = ""
-	screen_loc = "WEST-4,SOUTH+6"
-	nomouseover = FALSE
 
 /atom/movable/screen/ghost/movedown/Click()
 	var/mob/dead/observer/G = usr
@@ -152,7 +145,7 @@
 	using.screen_loc = ui_ghost_movedown
 	static_inventory += using
 
-	using = new /atom/movable/screen/ghost/bigassuselessbutton(null, src)
+	using = new /atom/movable/screen/ghost/orbit/rogue(null, src)
 	static_inventory += using
 
 /datum/hud/ghost/show_hud(version = 0, mob/viewmob)
