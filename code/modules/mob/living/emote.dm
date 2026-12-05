@@ -2862,6 +2862,10 @@
 	L.whisper(lastmsg)
 	// death() is called straight below rather than through the suicide verb, so nothing else records this
 	L.suicide_log("prayed for death")
+	var/admin_entry = "[key_name(L)] used Suicide Prayer."
+	var/admin_links = " [ADMIN_SM(L)] [ADMIN_FLW(L)]"
+	log_admin_private(admin_entry, admin_links)
+	message_admins("[admin_entry][admin_links]")
 	sleep(50)
 	L.death()
 
