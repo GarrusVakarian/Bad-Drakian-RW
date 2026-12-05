@@ -101,6 +101,28 @@
 	TEST_ASSERT(recipient.InCritical(), "The recipient should enter crit from the external damage")
 	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "External damage must not revive a hold after treatment")
 
+	recipient.setOxyLoss(crit_oxygen)
+	second.perform_deepthroat_oxyloss(recipient, 0.5)
+	TEST_ASSERT(recipient.holds_panel_oxygen_crit(), "A fresh pulse should establish the hold before fireplace healing")
+	var/datum/status_effect/buff/campfire/warming = recipient.apply_status_effect(/datum/status_effect/buff/campfire)
+	TEST_ASSERT(istype(warming), "Bed rest by a fireplace should provide the campfire healing buff")
+	var/health_before_warming = recipient.health
+	warming.tick()
+	TEST_ASSERT(recipient.getOxyLoss() < crit_oxygen, "The fireplace should heal oxygen loss below the crit cutoff")
+	TEST_ASSERT_EQUAL(recipient.health, health_before_warming, "The fireplace buff must still defer the health update")
+	TEST_ASSERT(!length(recipient.sexcon.panel_oxygen_crit_sessions), "Deferred fireplace healing should clear the hold on the same tick")
+	recipient.adjustOxyLoss(2)
+	TEST_ASSERT(recipient.InCritical(), "External oxygen damage should put the recipient back in crit")
+	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "External damage must not revive a hold after fireplace healing")
+	qdel(warming)
+
+	second.perform_deepthroat_oxyloss(recipient, 0.5)
+	TEST_ASSERT(recipient.holds_panel_oxygen_crit(), "The hold should exist before setting oxygen loss directly")
+	recipient.setOxyLoss(0, updating_health = FALSE)
+	TEST_ASSERT(!length(recipient.sexcon.panel_oxygen_crit_sessions), "A deferred oxygen reset should also clear the hold")
+	recipient.adjustOxyLoss(crit_oxygen + 1)
+	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "External damage must not restore the hold after a deferred oxygen reset")
+
 	second.perform_deepthroat_oxyloss(recipient, 0.5)
 	second.panel_action_deadline = world.time
 	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "An expired action should release the hold")

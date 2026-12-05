@@ -1305,6 +1305,11 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 /mob/living/carbon/human/proc/panel_oxygen_at_critical_level()
 	return round(maxHealth - getOxyLoss(), DAMAGE_PRECISION) <= HEALTH_THRESHOLD_FULLCRIT
 
+/// Healing can clear the hold even when the caller defers the health update.
+/mob/living/carbon/human/proc/clear_ended_panel_oxygen_crit()
+	if(length(sexcon?.panel_oxygen_crit_sessions) && (stat == DEAD || !panel_oxygen_at_critical_level()))
+		sexcon.panel_oxygen_crit_sessions = null
+
 /// Pause passive oxygen recovery and crit deterioration while the damaging session is active.
 /mob/living/carbon/human/proc/holds_panel_oxygen_crit()
 	var/list/sessions = sexcon?.panel_oxygen_crit_sessions
