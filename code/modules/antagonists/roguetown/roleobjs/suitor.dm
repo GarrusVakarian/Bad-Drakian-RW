@@ -43,7 +43,7 @@
 		count = 1
 
 	if(traitorwin)
-		owner.adjust_triumphs(3)
+		owner.adjust_triumphs(3, earned = TRUE)
 		to_chat(owner.current, span_greentext("I've successfully married into the throne and secured an alliance for my house!"))
 		to_chat(world, span_greentext("[owner.current.real_name] successfully married [marriagepartner] and secured an alliance with the realm for their house!"))
 		if(owner?.current)

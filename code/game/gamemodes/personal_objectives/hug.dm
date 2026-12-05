@@ -19,7 +19,7 @@
 
 	if(target.job == "Towner" || istype(target.mind?.assigned_role, /datum/job/roguetown/villager))
 		to_chat(owner.current, span_greentext("You've hugged a local, completing Eora's objective!"))
-		owner.current.adjust_triumphs(1)
+		owner.current.adjust_triumphs(1, earned = TRUE)
 		completed = TRUE
 		adjust_storyteller_influence("Eora", 10)
 		escalate_objective()

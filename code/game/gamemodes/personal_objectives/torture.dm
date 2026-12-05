@@ -26,7 +26,7 @@
 
 /datum/objective/torture/proc/complete_objective(mob/living/victim)
 	to_chat(owner.current, span_greentext("You have extracted the truth through pain, satisfying Zizo!"))
-	owner.current.adjust_triumphs(1)
+	owner.current.adjust_triumphs(1, earned = TRUE)
 	completed = TRUE
 	adjust_storyteller_influence("Zizo", 15)
 	escalate_objective()

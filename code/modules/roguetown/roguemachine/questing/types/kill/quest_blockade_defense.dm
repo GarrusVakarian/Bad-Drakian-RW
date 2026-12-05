@@ -204,7 +204,7 @@
 		if(!account_key || rewarded_accounts[account_key])
 			continue
 		rewarded_accounts[account_key] = TRUE
-		recipient.adjust_triumphs(BLOCKADE_CLEAR_TRIUMPHS, TRUE, reward_reason)
+		recipient.adjust_triumphs(BLOCKADE_CLEAR_TRIUMPHS, TRUE, reward_reason, earned = TRUE)
 
 /datum/quest/kill/blockade_defense/proc/spawn_wave(wave_num)
 	if(failed || complete)

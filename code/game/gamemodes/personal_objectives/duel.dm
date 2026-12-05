@@ -14,7 +14,7 @@
 	duels_won++
 	if(duels_won >= duels_required && !completed)
 		to_chat(owner.current, span_greentext("You have proven your worth in combat! Ravox is pleased!"))
-		owner.current.adjust_triumphs(2)
+		owner.current.adjust_triumphs(2, earned = TRUE)
 		completed = TRUE
 		adjust_storyteller_influence("Ravox", 25)
 		escalate_objective()

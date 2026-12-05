@@ -551,6 +551,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 	if(prefs.anonymize)
 		GLOB.anonymize |= ckey
+	SStriumphs.earned_leaderboard.set_private(ckey, prefs.anonymize)
 
 	if(ckey in GLOB.clientmessages)
 		for(var/message in GLOB.clientmessages[ckey])

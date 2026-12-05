@@ -327,7 +327,7 @@
 				playsound(loc, 'sound/misc/triumph.ogg', 100, FALSE, -1)
 				playsound(src.loc, 'sound/misc/hiss.ogg', 100, FALSE, -1)
 				H.visible_message("<span class='warning'>A trinket comes tumbling down from the machine. Proof of your distinction.</span>")
-				H.adjust_triumphs(3)
+				H.adjust_triumphs(3, earned = TRUE)
 				H.tokenclaimed = TRUE
 				switch(H.merctype)
 					if(0)
