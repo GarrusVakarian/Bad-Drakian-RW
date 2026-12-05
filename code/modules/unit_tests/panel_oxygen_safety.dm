@@ -91,6 +91,25 @@
 	recipient.panel_consent = TRUE
 	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "Turning interactions back on must not restore a discarded hold")
 
+	recipient.setOxyLoss(crit_oxygen)
+	second.perform_deepthroat_oxyloss(recipient, 0.5)
+	TEST_ASSERT(recipient.holds_panel_oxygen_crit(), "A new qualifying pulse can establish a new hold")
+	recipient.adjustOxyLoss(-recipient.getOxyLoss())
+	TEST_ASSERT_EQUAL(recipient.stat, CONSCIOUS, "Active treatment should wake the recipient during an action")
+	// Apply external oxygen damage immediately, without a passive tick between the two updates.
+	recipient.adjustOxyLoss(crit_oxygen + 1)
+	TEST_ASSERT(recipient.InCritical(), "The recipient should enter crit from the external damage")
+	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "External damage must not revive a hold after treatment")
+
+	second.perform_deepthroat_oxyloss(recipient, 0.5)
+	second.panel_action_deadline = world.time
+	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "An expired action should release the hold")
+	second.panel_action_deadline = world.time + action_delay + SEX_ACTION_PROGRESS_GRACE
+	second.perform_deepthroat_oxyloss(recipient, 0.5)
+	TEST_ASSERT(recipient.holds_panel_oxygen_crit(), "A valid action should reacquire the hold only after a new pulse")
+	second.set_target(actor)
+	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "Switching targets should release the previous recipient")
+
 	recipient.setOxyLoss(0)
 	var/list/original_species_traits = recipient.dna.species.species_traits
 	recipient.dna.species.species_traits = original_species_traits | list(NOBLOOD)

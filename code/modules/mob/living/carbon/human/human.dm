@@ -1130,6 +1130,9 @@
 
 /mob/living/carbon/human/updatehealth()
 	. = ..()
+	// Treatment can end oxygen crit before passive recovery next checks the panel session.
+	if(length(sexcon?.panel_oxygen_crit_sessions) && (stat == DEAD || !panel_oxygen_at_critical_level()))
+		sexcon.panel_oxygen_crit_sessions = null
 	if(wings_held_open)
 		var/current_damage = get_wing_pose_damage()
 		if(current_damage > held_wing_damage)
