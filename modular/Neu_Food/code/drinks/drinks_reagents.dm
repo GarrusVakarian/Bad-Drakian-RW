@@ -62,6 +62,8 @@
 
 /datum/reagent/consumable/caffeine/on_mob_life(mob/living/carbon/M)
 	. = ..()
+	var/datum/charflaw/heavy_eyelids/sleepy_vice = M.get_flaw(/datum/charflaw/heavy_eyelids)
+	sleepy_vice?.refresh_stimulation(M)
 	M.energy_add(5) // 1/6th of mana pot
 	M.apply_status_effect(/datum/status_effect/buff/vigorized)
 	M.sate_addiction(/datum/charflaw/addiction/caffiend)
