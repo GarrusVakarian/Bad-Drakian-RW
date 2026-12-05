@@ -116,6 +116,9 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 	var/datum/mind/catalog_mind
 	var/catalog_knowledge_revision
 	var/catalog_tech_revision
+	/// Assigned at spawn so later appearance or preference refreshes cannot change pin storage.
+	var/pin_profile_owner
+	var/pin_profile_slot
 
 
 
@@ -759,13 +762,15 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 
 /// Use the slot captured at spawn so a lobby slot change cannot move another character's pins.
 /datum/component/personal_crafting/proc/crafting_pin_savefile(mob/user)
-	if(!ishuman(user) || !user.mind)
+	var/client/player = user.client
+	if(!player || !user.mind)
 		return null
-	var/mob/living/carbon/human/character = user
-	var/client/player = character.client
-	if(!player || character.roleplay_ad_is_gnoll || character.roleplay_ad_owner != player.ckey)
+	return open_pin_profile(player.prefs, player.ckey)
+
+/datum/component/personal_crafting/proc/open_pin_profile(datum/preferences/preferences, account_key)
+	if(!pin_profile_owner || account_key != pin_profile_owner)
 		return null
-	return player.prefs?.open_crafting_pins_save(character.roleplay_ad_slot)
+	return preferences?.open_crafting_pins_save(pin_profile_slot)
 
 /datum/component/personal_crafting/proc/crafting_pins(mob/user, savefile/character)
 	var/list/pins = list()
