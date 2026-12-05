@@ -1049,6 +1049,11 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 	html += "</div></center><hr>"
 
 	var/quest_count = islist(H.quest_ui_entries) ? H.quest_ui_entries.len : 0
+	var/riddle_waiting_on_mark = _rt_riddle_waiting_on_mark(H)
+	var/list/used_kinds = list()
+	for(var/list/entry in H.quest_ui_entries)
+		used_kinds += entry["kind"]
+	var/has_replacement = _rt_has_assignment_replacement(used_kinds, has_offering_donor, riddle_waiting_on_mark)
 
 	for(var/i = 1, i <= quest_count, i++)
 		var/list/slot = H.quest_ui_entries[i]
@@ -1056,6 +1061,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 			continue
 
 		var/quest_title = "[slot["title"]]"
+		var/riddle_waiting = slot["kind"] == "reliquary" && riddle_waiting_on_mark
 		var/list/witness_pool = slot["kind"] == "sermon_witness" ? _rt_available_witness_effects(assignment_targets) : null
 		var/accepted_diff = slot["accepted_diff"]
 		if(!istext(accepted_diff))
@@ -1100,6 +1106,8 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 
 				if(locked)
 					html += "<span style='display:inline-block; padding:4px 10px; border-radius:6px; background:#7f8c8d; color:#ecf0f1;'>Locked</span>"
+				else if(riddle_waiting)
+					html += spawned ? "<span>Item spawned. Wait for your Parish mark to fade.</span>" : "<span>Wait for your Parish mark to fade.</span>"
 				else if(spawned)
 					html += "<span style='display:inline-block; padding:4px 10px; border-radius:6px; background:#7f8c8d; color:#ecf0f1;'>Item spawned</span>"
 				else if(!_rt_assignment_row_available(slot["kind"], D, assignment_targets, has_offering_donor, witness_pool))
@@ -1111,7 +1119,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 
 		html += "</table>"
 		if(_rt_assignment_can_replace(slot, assignment_targets, has_offering_donor, witness_pool))
-			if(_rt_has_assignment_replacement(H.quest_ui_entries, has_offering_donor))
+			if(has_replacement)
 				html += "<center><a href='?src=[REF(src)];q_replace=[i];q_revision=[H.quest_offer_revision]'>Replace assignment for free</a></center>"
 			else
 				html += "<center>No other assignment is available right now.</center>"
@@ -1469,6 +1477,10 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 		var/kind = slot["kind"]
 		var/list/targets = P?["target_options"] ? _rt_assignment_targets(H) : null
 		var/has_offering_donor = (kind == "coin_chest" || kind == "donation_box") && _rt_has_offering_donor(H)
+		if(kind == "reliquary" && _rt_riddle_waiting_on_mark(H))
+			to_chat(H, span_warning("Wait for your Parish mark to fade."))
+			open_quests_ui(H)
+			return
 		if(!_rt_assignment_row_available(kind, D, targets, has_offering_donor))
 			to_chat(H, span_warning("This assignment is unavailable right now."))
 			open_quests_ui(H)

@@ -247,13 +247,10 @@
 		return TRUE
 	var/role_title = istype(assigned_job) ? assigned_job.title : target.mind.assigned_role
 	var/required_title = lowertext(trim(_rt_job_display_name(job_type)))
-	for(var/role in list(role_title, target.mind.special_role))
-		if(!istext(role) || !length(role))
-			continue
-		var/title = lowertext(trim(role))
-		if(length(title) && (findtext(title, required_title) || findtext(required_title, title)))
-			return TRUE
-	return FALSE
+	if(istext(role_title) && lowertext(trim(role_title)) == required_title)
+		return TRUE
+	var/special_role = target.mind.special_role
+	return istext(special_role) && lowertext(trim(special_role)) == required_title
 
 /proc/_rt_mob_has_antag_datum(mob/living/carbon/human/H, datumpath)
 	if(!istype(H, /mob/living/carbon/human)) return FALSE
@@ -634,10 +631,13 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		to_chat(user, span_warning(issue))
 	return !issue
 
-/obj/item/quest_token/proc/_check_distance(mob/living/user, mob/living/target)
-	if(!user || !target) return FALSE
-	if(get_dist(user, target) > 1)
-		to_chat(user, span_warning("Too far away."))
+/obj/item/quest_token/proc/_check_target_reach(mob/living/user, mob/living/target)
+	if(QDELETED(user) || QDELETED(target))
+		return FALSE
+	var/turf/user_turf = get_turf(user)
+	var/turf/target_turf = get_turf(target)
+	if(!user_turf || !target_turf || user_turf.z != target_turf.z || !user.Adjacent(target))
+		to_chat(user, span_warning("I can no longer reach them."))
 		return FALSE
 	return TRUE
 
@@ -646,7 +646,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	if(!istype(user, /mob/living/carbon/human)) return FALSE
 	if(QDELETED(src) || H == user) return FALSE
 
-	if(!_check_distance(user, H))
+	if(!_check_target_reach(user, H))
 		return FALSE
 
 	if(!_ensure_target_player(H, user))
@@ -673,7 +673,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		to_chat(H, span_notice("You refuse [src.name]."))
 		return FALSE
 
-	if(!_check_distance(user, H))
+	if(!_check_target_reach(user, H))
 		return FALSE
 
 	if(!_ensure_target_player(H, user))
@@ -710,13 +710,10 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, H))
+	if(!do_after(U, 15 SECONDS, target = H))
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -741,13 +738,10 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, H))
+	if(!do_after(U, 15 SECONDS, target = H))
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -888,6 +882,14 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 			return
 
 		var/guess = input(U, "Enter 4 digits (0-9).", "Reliquary") as null|text
+		if(QDELETED(src) || QDELETED(U) || !_ensure_ui_access(U))
+			return
+		if(_has_quest_target_mark(U))
+			to_chat(U, span_warning("You are already marked by a previous quest."))
+			return
+		if(world.time < next_attempt_ds)
+			attack_hand(U)
+			return
 		if(isnull(guess))
 			attack_hand(U)
 			return
@@ -943,13 +945,10 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, H))
+	if(!do_after(U, 15 SECONDS, target = H))
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -1038,9 +1037,6 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -1084,13 +1080,10 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 10 SECONDS, H))
+	if(!do_after(U, 10 SECONDS, target = H))
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -1115,13 +1108,10 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, H))
+	if(!do_after(U, 15 SECONDS, target = H))
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -1570,15 +1560,19 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 			return FALSE
 	return length(difficulties) > 0
 
-/// With a donor, at least one of Tithe, Offering of Supplies and the Riddle is free
-/// whenever a slot is unavailable. Solo, only the Riddle can replace a slot.
-/proc/_rt_has_assignment_replacement(list/entries, has_offering_donor)
-	if(has_offering_donor)
-		return TRUE
-	for(var/list/entry in entries)
-		if(entry["kind"] == "reliquary")
+/proc/_rt_riddle_waiting_on_mark(mob/living/carbon/human/user)
+	if(!_has_quest_target_mark(user))
+		return FALSE
+	for(var/mob/living/carbon/human/solver in GLOB.player_list)
+		if(solver != user && solver.client && solver.stat != DEAD && !_has_quest_target_mark(solver))
 			return FALSE
 	return TRUE
+
+/// An unavailable slot has an alternative whenever an unused fallback quest can be played.
+/proc/_rt_has_assignment_replacement(list/used_kinds, has_offering_donor, riddle_waiting)
+	if(!riddle_waiting && !("reliquary" in used_kinds))
+		return TRUE
+	return has_offering_donor && (!("coin_chest" in used_kinds) || !("donation_box" in used_kinds))
 
 /proc/_rt_replace_assignment(mob/living/carbon/human/user, index)
 	var/list/entries = user.quest_ui_entries
@@ -1587,15 +1581,18 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/list/slot = entries[index]
 	var/list/targets = _rt_assignment_targets(user)
 	var/has_offering_donor = length(targets) || _rt_has_offering_donor(user)
-	if(!_rt_assignment_can_replace(slot, targets, has_offering_donor) || !_rt_has_assignment_replacement(entries, has_offering_donor))
+	if(!_rt_assignment_can_replace(slot, targets, has_offering_donor))
 		return FALSE
 
 	var/list/used_kinds = list()
 	for(var/list/entry in entries)
 		used_kinds += entry["kind"]
+	var/riddle_waiting = _rt_riddle_waiting_on_mark(user)
+	if(!_rt_has_assignment_replacement(used_kinds, has_offering_donor, riddle_waiting))
+		return FALSE
 	var/list/replacements = list()
 	for(var/list/entry in _rt_build_full_quest_set(targets, has_offering_donor))
-		if(!(entry["kind"] in used_kinds))
+		if(!(entry["kind"] in used_kinds) && (entry["kind"] != "reliquary" || !riddle_waiting))
 			replacements += list(entry)
 	if(!length(replacements))
 		return FALSE
