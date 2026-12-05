@@ -375,10 +375,27 @@ All foods are distributed among various categories. Use common sense.
 			location.put_in_hands(trash_item)
 
 /obj/item/reagent_containers/food/snacks/attack_self(mob/user)
-	return
+	var/mob/living/simple_animal/pet/familiar/eater = user
+	if(!istype(eater) || eater.cmode || eater.used_intent?.type == INTENT_HARM || world.time < eater.next_move)
+		return
+	eater.changeNext_move(CLICK_CD_MELEE)
+	return attack(eater, eater, eater.zone_selected)
+
+/obj/item/reagent_containers/food/snacks/proc/can_feed_familiar(mob/living/simple_animal/pet/familiar/eater, mob/living/user)
+	if(QDELETED(src) || QDELETED(eater) || QDELETED(user) || eater.stat == DEAD || user.incapacitated() || !user.is_holding(src))
+		return FALSE
+	if(eater != user && !user.Adjacent(eater))
+		return FALSE
+	if(!eater.can_bite())
+		to_chat(user, span_warning("[eater == user ? "My mouth is" : "[eater]'s mouth is"] being held shut."))
+		return FALSE
+	return TRUE
 
 
 /obj/item/reagent_containers/food/snacks/attack(mob/living/M, mob/living/user, def_zone)
+	var/mob/living/simple_animal/pet/familiar/familiar_eater
+	if(istype(M, /mob/living/simple_animal/pet/familiar))
+		familiar_eater = M
 	if(user.used_intent.type == INTENT_HARM || user.cmode)
 		return ..()
 	if(istype(src, /obj/item/reagent_containers/food/snacks/organ) && M.lying)
@@ -386,13 +403,9 @@ All foods are distributed among various categories. Use common sense.
 		return FALSE
 	if(!eatverb)
 		eatverb = pick("bite","chew","nibble","gnaw","gobble","chomp")
-	if(iscarbon(M))
-		if(!canconsume(M, user))
+	if(iscarbon(M) || familiar_eater)
+		if(familiar_eater ? !can_feed_familiar(familiar_eater, user) : !canconsume(M, user))
 			return FALSE
-
-		var/fullness = M.nutrition + 10
-		for(var/datum/reagent/consumable/C in M.reagents.reagent_list) //we add the nutrition value of what we're currently digesting
-			fullness += C.nutriment_factor * C.volume / C.metabolization_rate
 
 		if(M == user)								//If you're eating it myself.
 /*			if(junkiness && M.satiety < -150 && M.nutrition > NUTRITION_LEVEL_STARVING + 50 && !HAS_TRAIT(user, TRAIT_VORACIOUS))
@@ -411,7 +424,7 @@ All foods are distributed among various categories. Use common sense.
 				return FALSE
 			if(HAS_TRAIT(M, TRAIT_VORACIOUS))
 				M.changeNext_move(CLICK_CD_MELEE * 0.5)*/
-			switch(M.nutrition)
+			switch(familiar_eater ? NUTRITION_LEVEL_FULL : M.nutrition)
 				if(NUTRITION_LEVEL_FAT to INFINITY)
 					user.visible_message(span_notice("[user] forces [M.p_them()]self to eat \the [src]."), span_notice("I force myself to eat \the [src]."))
 				if(NUTRITION_LEVEL_STARVING to NUTRITION_LEVEL_FAT)
@@ -430,7 +443,7 @@ All foods are distributed among various categories. Use common sense.
 		else
 			if(!isbrain(M))		//If you're feeding it to someone else.
 //				if(fullness <= (600 * (1 + M.overeatduration / 1000)))
-				if(M.nutrition in NUTRITION_LEVEL_FAT to INFINITY)
+				if(!familiar_eater && (M.nutrition in NUTRITION_LEVEL_FAT to INFINITY))
 					M.visible_message(span_warning("[user] cannot force any more of [src] down [M]'s throat!"), \
 										span_warning("[user] cannot force any more of [src] down your throat!"))
 					return FALSE
@@ -446,6 +459,8 @@ All foods are distributed among various categories. Use common sense.
 							return FALSE
 				if(!do_mob(user, M, double_progress = TRUE, can_move = FALSE))
 					return
+				if(familiar_eater && (user.cmode || !can_feed_familiar(familiar_eater, user)))
+					return FALSE
 				log_combat(user, M, "fed", reagents.log_list())
 				if(istype(src, /obj/item/reagent_containers/food/snacks/grown/berries/rogue) || istype(src, /obj/item/reagent_containers/food/snacks/grown/fruit))
 					M.add_stress(/datum/stressevent/hand_fed_fruit)
@@ -464,7 +479,10 @@ All foods are distributed among various categories. Use common sense.
 				var/amt2take = reagents.total_volume / max(bitesize - bitecount, 1)
 				if((bitecount >= bitesize) || (bitesize == 1))
 					amt2take = reagents.total_volume
-				reagents.trans_to(M, amt2take, transfered_by = user, method = INGEST)
+				if(familiar_eater)
+					reagents.remove_all(amt2take)
+				else
+					reagents.trans_to(M, amt2take, transfered_by = user, method = INGEST)
 				bitecount++
 				On_Consume(M)
 				checkLiked(fraction, M)
