@@ -48,6 +48,7 @@
 
 	var/list/patron_relations = null
 	var/list/quest_ui_entries = null
+	var/quest_offer_revision = 0
 	var/quest_reroll_charges = 0
 	var/quest_reroll_last_ds = 0
 
@@ -1012,11 +1013,13 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 		init_needed = FALSE
 
 	var/list/assignment_targets = _rt_assignment_targets(H)
+	var/has_offering_donor = length(assignment_targets) || _rt_has_offering_donor(H)
 	if(init_needed)
 		H.quest_ui_entries = _rt_build_player_quest_set(H, targets = assignment_targets)
+		H.quest_offer_revision++
 		if(!H.quest_reroll_last_ds)
 			H.quest_reroll_last_ds = world.time
-	else if(length(H.quest_ui_entries) < 3 && (length(assignment_targets) || _rt_has_offering_donor(H)))
+	else if(length(H.quest_ui_entries) < 3 && has_offering_donor)
 		H.quest_ui_entries = _rt_build_player_quest_set(H, H.quest_ui_entries, assignment_targets)
 
 	_update_reroll_charges(H)
@@ -1099,16 +1102,19 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 					html += "<span style='display:inline-block; padding:4px 10px; border-radius:6px; background:#7f8c8d; color:#ecf0f1;'>Locked</span>"
 				else if(spawned)
 					html += "<span style='display:inline-block; padding:4px 10px; border-radius:6px; background:#7f8c8d; color:#ecf0f1;'>Item spawned</span>"
-				else if(!_rt_assignment_row_available(slot["kind"], D, assignment_targets, witness_pool))
-					html += "<span>No eligible target</span>"
+				else if(!_rt_assignment_row_available(slot["kind"], D, assignment_targets, has_offering_donor, witness_pool))
+					html += "<span>Unavailable</span>"
 				else
-					html += "<a href='?src=[REF(src)];q_spawn=[i];diff=[diff_key]' style='display:inline-block; padding:4px 10px; border-radius:6px; background:#1abc9c; color:#ffffff; text-decoration:none;'>Get special item</a>"
+					html += "<a href='?src=[REF(src)];q_spawn=[i];diff=[diff_key];q_revision=[H.quest_offer_revision]' style='display:inline-block; padding:4px 10px; border-radius:6px; background:#1abc9c; color:#ffffff; text-decoration:none;'>Get special item</a>"
 
 				html += "</td></tr>"
 
 		html += "</table>"
-		if(_rt_assignment_can_replace(slot, assignment_targets, witness_pool))
-			html += "<center><a href='?src=[REF(src)];q_replace=[i]'>Replace assignment for free (no eligible target)</a></center>"
+		if(_rt_assignment_can_replace(slot, assignment_targets, has_offering_donor, witness_pool))
+			if(_rt_has_assignment_replacement(H.quest_ui_entries, has_offering_donor))
+				html += "<center><a href='?src=[REF(src)];q_replace=[i];q_revision=[H.quest_offer_revision]'>Replace assignment for free</a></center>"
+			else
+				html += "<center>No other assignment is available right now.</center>"
 		html += "</div>"
 
 		if(i < quest_count)
@@ -1398,8 +1404,14 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 			open_quests_ui(H)
 			return
 		H.quest_ui_entries = _rt_build_player_quest_set(H)
+		H.quest_offer_revision++
 		H.quest_reroll_charges = max(0, H.quest_reroll_charges - 1)
 		to_chat(H, span_notice("Quests rerolled. Charges left: [H.quest_reroll_charges]."))
+		open_quests_ui(H)
+		return
+
+	if((href_list["q_replace"] || href_list["q_spawn"]) && href_list["q_revision"] != "[H.quest_offer_revision]")
+		to_chat(H, span_notice("Your assignments have changed. Check the updated list."))
 		open_quests_ui(H)
 		return
 
@@ -1454,8 +1466,11 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 			return
 
 		var/list/P = D["params"]
-		if(P?["target_options"] && !_rt_assignment_row_available(slot["kind"], D, _rt_assignment_targets(H)))
-			to_chat(H, span_warning("No eligible targets are available for this assignment."))
+		var/kind = slot["kind"]
+		var/list/targets = P?["target_options"] ? _rt_assignment_targets(H) : null
+		var/has_offering_donor = (kind == "coin_chest" || kind == "donation_box") && _rt_has_offering_donor(H)
+		if(!_rt_assignment_row_available(kind, D, targets, has_offering_donor))
+			to_chat(H, span_warning("This assignment is unavailable right now."))
 			open_quests_ui(H)
 			return
 
@@ -1518,6 +1533,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 			slot["token_ref"] = WEAKREF(QI)
 		slot["difficulties"] = diffs
 		H.quest_ui_entries[q_index] = slot
+		H.quest_offer_revision++
 
 		to_chat(H, span_notice("A special quest item has been granted: [QI.name]."))
 		open_quests_ui(H)

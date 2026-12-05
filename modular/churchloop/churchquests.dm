@@ -134,6 +134,8 @@
 		"tabaxi" = /datum/species/tabaxi,
 		"vulp" = /datum/species/vulpkanin,
 		"harpy" = /datum/species/harpy,
+		"arachnid" = /datum/species/arachnid,
+		"ooze" = /datum/species/ooze,
 	)
 	return species_by_key[lowertext("[key]")]
 
@@ -390,6 +392,13 @@ var/global/list/Q_MERCY_VICES = list(
 	/datum/charflaw/limbloss/arm_r,
 	/datum/charflaw/limbloss/leg_l,
 	/datum/charflaw/limbloss/leg_r,
+	/datum/charflaw/leprosy,
+	/datum/charflaw/addiction/corpulent,
+	/datum/charflaw/badsight,
+	/datum/charflaw/narcoleptic,
+	/datum/charflaw/addiction/smoker,
+	/datum/charflaw/addiction/alcoholic,
+	/datum/charflaw/addiction/caffiend,
 )
 
 var/global/list/Q_WITNESS_EFFECTS = list(
@@ -403,7 +412,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	/datum/status_effect/buff/moondust_purest = "Purest Moondust: Use the iridescent, purest variety of moondust powder.",
 	/datum/status_effect/buff/murkwine = "Murkwine: Drink murkwine.",
 	/datum/status_effect/buff/starsugar = "Starsugar: Use starsugar powder.",
-	/datum/status_effect/buff/weed = "Weed: Smoke a swampleaf zig or cheroot.",
+	/datum/status_effect/buff/weed = "Weed: Have the witness smoke a lit swampleaf zig or cheroot. Start the probe once the Weed effect appears, and have them keep smoking until the probe is complete.",
 )
 
 /proc/_rt_available_witness_effects(list/targets)
@@ -1162,7 +1171,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		"northern_human","dwarf","dark_elf","wood_elf","half_elf","half_orc",
 		"goblin","kobold","lizard","aasimar","tiefling","halfkin","wildkin",
 		"critter","dracon","axian","tabaxi","vulp","lupian",
-		"moth","lamia"
+		"moth","lamia","harpy","dullahan","arachnid","ooze"
 	)
 
 	var/list/candidate_types_master = list(
@@ -1527,9 +1536,11 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	return final_list
 
 /// Witness effects can be arranged after accepting. Check whether any listed effect is still attainable.
-/proc/_rt_assignment_row_available(kind, list/row, list/targets, list/witness_pool)
+/proc/_rt_assignment_row_available(kind, list/row, list/targets, has_offering_donor, list/witness_pool)
 	if(!islist(row))
 		return FALSE
+	if(kind == "coin_chest" || kind == "donation_box")
+		return has_offering_donor
 	var/list/params = row["params"]
 	var/list/options = params?["target_options"]
 	if(!options)
@@ -1543,7 +1554,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return FALSE
 	return _rt_has_assignment_match(targets, kind, options)
 
-/proc/_rt_assignment_can_replace(list/slot, list/targets, list/witness_pool)
+/proc/_rt_assignment_can_replace(list/slot, list/targets, has_offering_donor, list/witness_pool)
 	var/list/difficulties = slot["difficulties"]
 	var/accepted = slot["accepted_diff"]
 	if(accepted)
@@ -1551,13 +1562,23 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		var/obj/item/quest_token/token = token_ref?.resolve()
 		if(QDELETED(token) || token.in_use)
 			return FALSE
-		return !_rt_assignment_row_available(slot["kind"], difficulties[accepted], targets, witness_pool)
+		return !_rt_assignment_row_available(slot["kind"], difficulties[accepted], targets, has_offering_donor, witness_pool)
 	if(slot["kind"] == "sermon_witness" && isnull(witness_pool))
 		witness_pool = _rt_available_witness_effects(targets)
 	for(var/difficulty in difficulties)
-		if(_rt_assignment_row_available(slot["kind"], difficulties[difficulty], targets, witness_pool))
+		if(_rt_assignment_row_available(slot["kind"], difficulties[difficulty], targets, has_offering_donor, witness_pool))
 			return FALSE
 	return length(difficulties) > 0
+
+/// With a donor, at least one of Tithe, Offering of Supplies and the Riddle is free
+/// whenever a slot is unavailable. Solo, only the Riddle can replace a slot.
+/proc/_rt_has_assignment_replacement(list/entries, has_offering_donor)
+	if(has_offering_donor)
+		return TRUE
+	for(var/list/entry in entries)
+		if(entry["kind"] == "reliquary")
+			return FALSE
+	return TRUE
 
 /proc/_rt_replace_assignment(mob/living/carbon/human/user, index)
 	var/list/entries = user.quest_ui_entries
@@ -1565,14 +1586,15 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return FALSE
 	var/list/slot = entries[index]
 	var/list/targets = _rt_assignment_targets(user)
-	if(!_rt_assignment_can_replace(slot, targets))
+	var/has_offering_donor = length(targets) || _rt_has_offering_donor(user)
+	if(!_rt_assignment_can_replace(slot, targets, has_offering_donor) || !_rt_has_assignment_replacement(entries, has_offering_donor))
 		return FALSE
 
 	var/list/used_kinds = list()
 	for(var/list/entry in entries)
 		used_kinds += entry["kind"]
 	var/list/replacements = list()
-	for(var/list/entry in _rt_build_full_quest_set(targets, length(targets) || _rt_has_offering_donor(user)))
+	for(var/list/entry in _rt_build_full_quest_set(targets, has_offering_donor))
 		if(!(entry["kind"] in used_kinds))
 			replacements += list(entry)
 	if(!length(replacements))
@@ -1581,6 +1603,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/datum/weakref/token_ref = slot["token_ref"]
 	var/obj/item/quest_token/token = token_ref?.resolve()
 	entries[index] = pick(replacements)
+	user.quest_offer_revision++
 	if(token)
 		qdel(token)
 	return TRUE
