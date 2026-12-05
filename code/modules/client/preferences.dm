@@ -2125,7 +2125,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			instructions = "A Dreamwalker can recall this secret while they have you marked."
 		if("Gnoll")
 			instructions = "Gnolls can recall this secret when you are marked as hunted quarry."
-	var/new_secret = tgui_input_text(user, "[instructions] Give them a short roleplay hook. Leave this blank to clear it.", "[audience] Secret", antagonist_secrets?[audience], max_length = MAX_ANTAGONIST_SECRET_LENGTH, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	var/new_secret = tgui_input_text(user, "[instructions] Give them a short roleplay hook. Leave this blank to clear it.", "[audience] Secret", antagonist_secrets?[audience], max_length = MAX_ANTAGONIST_SECRET_LENGTH, multiline = TRUE, encode = FALSE, bigmodal = TRUE, count_unicode_characters = TRUE)
 	if(!istext(new_secret) || QDELETED(user) || user.client != editor || editor.prefs != src || edit_revision != antagonist_secret_edit_revision)
 		return
 	new_secret = trim(new_secret)

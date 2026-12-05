@@ -15,8 +15,9 @@
  * * encode - Toggling this determines if input is filtered via html_encode. Setting this to FALSE gives raw input.
  * * timeout - The timeout of the textbox, after which the modal will close and qdel itself. Set to zero for no timeout.
  * * disable_paste - If TRUE, the TGUI textbox will suppress paste/drop input into the field.
+ * * count_unicode_characters - Opt in to a Unicode code-point limit in TGUI.
  */
-/proc/tgui_input_text(mob/user, message = "", title = "Text Input", default, max_length = MAX_TGUI_INPUT, multiline = FALSE, encode = TRUE, timeout = 0, prevent_enter = FALSE, ui_state = GLOB.tgui_always_state, bigmodal = FALSE, disable_paste = FALSE, preview_leadin = null) // 130k limit due to chunking limit... if we need longer that needs fixing
+/proc/tgui_input_text(mob/user, message = "", title = "Text Input", default, max_length = MAX_TGUI_INPUT, multiline = FALSE, encode = TRUE, timeout = 0, prevent_enter = FALSE, ui_state = GLOB.tgui_always_state, bigmodal = FALSE, disable_paste = FALSE, preview_leadin = null, count_unicode_characters = FALSE) // 130k limit due to chunking limit... if we need longer that needs fixing
 	if (!user)
 		user = usr
 	if (!istype(user))
@@ -42,7 +43,7 @@
 			else
 				return input(user, message, title, default) as text|null
 
-	var/datum/tgui_input_text/text_input = new(user, message, title, default, max_length, multiline, encode, timeout, ui_state, bigmodal, disable_paste, preview_leadin)
+	var/datum/tgui_input_text/text_input = new(user, message, title, default, max_length, multiline, encode, timeout, ui_state, bigmodal, disable_paste, preview_leadin, count_unicode_characters)
 	text_input.ui_interact(user)
 	text_input.wait()
 	if (text_input)
@@ -66,6 +67,8 @@
 	var/entry
 	/// The maximum length for text entry
 	var/max_length
+	/// Whether the TGUI limit is counted in code points instead of bytes.
+	var/count_unicode_characters
 	/// The prompt's body, if any, of the TGUI window.
 	var/message
 	/// Multiline input for larger input boxes.
@@ -85,10 +88,11 @@
 	/// The TGUI UI state that will be returned in ui_state(). Default: always_state
 	var/datum/ui_state/state
 
-/datum/tgui_input_text/New(mob/user, message, title, default, max_length, multiline, encode, timeout, ui_state, bigmodal, disable_paste, preview_leadin)
+/datum/tgui_input_text/New(mob/user, message, title, default, max_length, multiline, encode, timeout, ui_state, bigmodal, disable_paste, preview_leadin, count_unicode_characters)
 	src.default = default
 	src.encode = encode
 	src.max_length = max_length
+	src.count_unicode_characters = count_unicode_characters
 	src.message = message
 	src.multiline = multiline
 	src.title = title
@@ -131,6 +135,7 @@
 	var/list/data = list()
 	data["large_buttons"] = FALSE //user.read_preference(/datum/preference/toggle/tgui_large_buttons)
 	data["max_length"] = max_length
+	data["count_unicode_characters"] = count_unicode_characters
 	data["message"] = message
 	data["multiline"] = multiline
 	data["placeholder"] = default // Default is a reserved keyword
@@ -154,7 +159,13 @@
 		return
 	switch(action)
 		if("submit")
-			if(max_length)
+			if(count_unicode_characters)
+				if(!istext(params["entry"]))
+					return TRUE
+				if(max_length && length_char(params["entry"]) > max_length)
+					to_chat(ui.user, span_warning("Text can be up to [max_length] characters."))
+					return TRUE
+			else if(max_length)
 				if(length(params["entry"]) > max_length)
 					CRASH("[ui.user] typed a text string longer than the max length")
 				if(encode && (length(html_encode(params["entry"])) > max_length))
@@ -177,4 +188,7 @@
 /datum/tgui_input_text/proc/set_entry(entry)
 	if(!isnull(entry))
 		var/converted_entry = encode ? html_encode(entry) : entry
-		src.entry = trim(converted_entry, PREVENT_CHARACTER_TRIM_LOSS(max_length))
+		if(count_unicode_characters)
+			src.entry = trim(copytext_char(converted_entry, 1, max_length ? max_length + 1 : 0))
+		else
+			src.entry = trim(converted_entry, PREVENT_CHARACTER_TRIM_LOSS(max_length))
