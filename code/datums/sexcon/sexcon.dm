@@ -41,7 +41,7 @@
 	/// Identity and progress deadline of the current action loop.
 	var/panel_action_session = 0
 	var/panel_action_deadline = 0
-	/// Oxygen-dealing controllers and their session IDs, for a recipient already in oxygen crit.
+	/// Oxygen-dealing controllers and their active sessions, for a recipient already in oxygen crit.
 	var/list/panel_oxygen_crit_sessions
 	var/obj/item/grabbing/panel_tackle_pin
 	var/panel_tackle_pin_id
@@ -1271,21 +1271,36 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		amount /= 3
 	var/oxygen_before
 	if(amount > 0 && HAS_TRAIT(src, TRAIT_PANEL_OXYGEN_SAFETY))
+		// These bodies skip the normal passive oxygen recovery used when the action ends.
+		var/list/species_traits = dna?.species?.species_traits
+		if((species_traits && (NOBLOOD in species_traits)) || HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) || HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
+			return FALSE
 		oxygen_before = getOxyLoss()
 		var/damage_multiplier = CONFIG_GET(number/damage_multiplier)
 		if(damage_multiplier > 0)
 			// The health calculation uses maxHealth - oxygen loss when oxygen is the worst damage.
 			amount = min(amount, max(0, maxHealth + 50 - oxygen_before) / damage_multiplier)
 		if(amount <= 0)
+			// A second active action can maintain an existing hold even at the damage cap.
+			if(!QDELETED(action_controller) && oxygen_before == maxHealth + 50 && holds_panel_oxygen_crit())
+				record_panel_oxygen_session(action_controller, use_damage_event)
 			return FALSE
 	var/result = use_damage_event ? apply_damage(amount, OXY) : adjustOxyLoss(amount)
-	if(!isnull(oxygen_before) && !QDELETED(action_controller) && !QDELETED(sexcon) && stat != DEAD && getOxyLoss() > oxygen_before && panel_oxygen_at_critical_level())
-		var/list/sessions = sexcon.panel_oxygen_crit_sessions
-		if(!sessions)
-			sessions = list()
-			sexcon.panel_oxygen_crit_sessions = sessions
-		sessions[WEAKREF(action_controller)] = action_controller.panel_action_session
+	if(!isnull(oxygen_before) && getOxyLoss() > oxygen_before && panel_oxygen_at_critical_level())
+		record_panel_oxygen_session(action_controller, use_damage_event)
 	return result
+
+/mob/living/carbon/human/proc/record_panel_oxygen_session(datum/sex_controller/controller, extreme_hit)
+	if(QDELETED(controller) || QDELETED(sexcon) || stat == DEAD)
+		return
+	LAZYINITLIST(sexcon.panel_oxygen_crit_sessions)
+	var/datum/weakref/source = WEAKREF(controller)
+	var/list/session = sexcon.panel_oxygen_crit_sessions[source]
+	var/required_force = extreme_hit ? SEX_FORCE_LUDICROUS : SEX_FORCE_HIGH
+	if(session && session["id"] == controller.panel_action_session)
+		session["force"] = min(session["force"], required_force)
+		return
+	sexcon.panel_oxygen_crit_sessions[source] = list("id" = controller.panel_action_session, "force" = required_force)
 
 /mob/living/carbon/human/proc/panel_oxygen_at_critical_level()
 	return round(maxHealth - getOxyLoss(), DAMAGE_PRECISION) <= HEALTH_THRESHOLD_FULLCRIT
@@ -1301,8 +1316,11 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	for(var/index = length(sessions), index >= 1, index--)
 		var/datum/weakref/source = sessions[index]
 		var/datum/sex_controller/controller = source.resolve()
-		if(!QDELETED(controller) && (controller.target == src || controller.user == src) && controller.force >= SEX_FORCE_HIGH \
-			&& world.time < controller.panel_action_deadline && controller.panel_action_still_active(sessions[source]) && controller.user.stat == CONSCIOUS)
+		var/list/session = sessions[source]
+		if(!QDELETED(controller) && (controller.target == src || controller.user == src) && controller.force >= session["force"] \
+			&& world.time < controller.panel_action_deadline && controller.panel_action_still_active(session["id"]) \
+			&& controller.user.stat == CONSCIOUS && controller.panel_switch_pair_available() \
+			&& (session["force"] < SEX_FORCE_LUDICROUS || controller.can_deal_extreme_panel_oxygen(src)))
 			return TRUE
 		sessions.Cut(index, index + 1)
 	sexcon.panel_oxygen_crit_sessions = null
@@ -2618,26 +2636,29 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 					var/obj/item/bodypart/skull = target.get_bodypart(check_zone(BODY_ZONE_HEAD))
 					skull.add_wound(/datum/wound/fracture/head)
 
+/datum/sex_controller/proc/can_deal_extreme_panel_oxygen(mob/living/carbon/human/recipient)
+	return istype(user?.rmb_intent, /datum/rmb_intent/strong) && force == SEX_FORCE_LUDICROUS \
+		&& user.erp_panel_extreme_enabled() && recipient?.erp_panel_extreme_enabled()
+
 /datum/sex_controller/proc/try_brain_crush(mob/living/carbon/human/target)
-	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && force == SEX_FORCE_LUDICROUS)
-		if(user?.client?.prefs?.extreme_erp && target?.client?.prefs?.extreme_erp)
-			if(prob(10) && !target.has_status_effect(/datum/status_effect/quivering))
-				target.apply_status_effect(/datum/status_effect/quivering)
-				target.confused += 25
-				target.OffBalance(30 SECONDS)
-			if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER))
-				if(popwarning == FALSE)
-					to_chat(user, span_danger("I can feel [target]'s brain squishing around my shaft; I may <b><i>END</i></b> them if I keep going."))
-					to_chat(target, span_danger("My... mind feels... fuzzy... [user] needs to... stop..."))
-					popwarning = TRUE
-				if(prob(1))
-					var/list/excluded = get_extreme_content_excluded_mobs(user)
-					user.visible_message(span_userdanger("[user]'s shaft delves too deep into [target]'s ear; a horrible <i>SQLCH</i> is heard as [target] goes limp!"), vision_distance = (do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE), ignored_mobs = excluded)
-					if(HAS_TRAIT(target, TRAIT_PANEL_OXYGEN_SAFETY))
-						target.adjust_panel_oxygen_loss(300, src, use_damage_event = TRUE)
-					else
-						target.apply_damage(300, OXY)
-					popwarning = FALSE
+	if(can_deal_extreme_panel_oxygen(target))
+		if(prob(10) && !target.has_status_effect(/datum/status_effect/quivering))
+			target.apply_status_effect(/datum/status_effect/quivering)
+			target.confused += 25
+			target.OffBalance(30 SECONDS)
+		if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER))
+			if(popwarning == FALSE)
+				to_chat(user, span_danger("I can feel [target]'s brain squishing around my shaft; I may <b><i>END</i></b> them if I keep going."))
+				to_chat(target, span_danger("My... mind feels... fuzzy... [user] needs to... stop..."))
+				popwarning = TRUE
+			if(prob(1))
+				var/list/excluded = get_extreme_content_excluded_mobs(user)
+				user.visible_message(span_userdanger("[user]'s shaft delves too deep into [target]'s ear; a horrible <i>SQLCH</i> is heard as [target] goes limp!"), vision_distance = (do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE), ignored_mobs = excluded)
+				if(HAS_TRAIT(target, TRAIT_PANEL_OXYGEN_SAFETY))
+					target.adjust_panel_oxygen_loss(300, src, use_damage_event = TRUE)
+				else
+					target.apply_damage(300, OXY)
+				popwarning = FALSE
 
 /datum/sex_controller/proc/try_jaw_crush(mob/living/carbon/human/target)
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && force > SEX_FORCE_MID)

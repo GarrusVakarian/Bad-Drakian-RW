@@ -1,6 +1,16 @@
+/mob/living/carbon/human/consistent/panel_oxygen_test
+	var/panel_consent = TRUE
+	var/extreme_panel_consent = TRUE
+
+/mob/living/carbon/human/consistent/panel_oxygen_test/erp_panel_enabled()
+	return panel_consent
+
+/mob/living/carbon/human/consistent/panel_oxygen_test/erp_panel_extreme_enabled()
+	return extreme_panel_consent
+
 /datum/unit_test/panel_oxygen_safety/Run()
-	var/mob/living/carbon/human/actor = allocate(/mob/living/carbon/human/consistent)
-	var/mob/living/carbon/human/recipient = allocate(/mob/living/carbon/human/consistent)
+	var/mob/living/carbon/human/consistent/panel_oxygen_test/actor = allocate(/mob/living/carbon/human/consistent/panel_oxygen_test)
+	var/mob/living/carbon/human/consistent/panel_oxygen_test/recipient = allocate(/mob/living/carbon/human/consistent/panel_oxygen_test)
 	var/datum/sex_controller/controller = actor.sexcon
 	controller.target = recipient
 	controller.current_action = /datum/sex_action/footsmother
@@ -42,6 +52,10 @@
 	TEST_ASSERT_EQUAL(recipient.stat, CONSCIOUS, "The recipient should wake through normal recovery")
 
 	REMOVE_TRAIT(recipient, TRAIT_RESILIENT_LOVER, TRAIT_SOURCE_UNIT_TESTS)
+	controller.desire_stop = FALSE
+	controller.panel_action_session++
+	actor.swap_rmb_intent(/datum/rmb_intent/strong)
+	controller.force = SEX_FORCE_LUDICROUS
 	recipient.setOxyLoss(0)
 	var/original_multiplier = CONFIG_GET(number/damage_multiplier)
 	CONFIG_SET(number/damage_multiplier, 2)
@@ -51,6 +65,43 @@
 	TEST_ASSERT_EQUAL(capped_oxygen, recipient.maxHealth + 50, "Extreme damage must stop at -50 after global scaling")
 	TEST_ASSERT_EQUAL(recipient.health, -50, "The extreme oxygen event should do no more than the allowed damage")
 	TEST_ASSERT(recipient.stat != DEAD, "The extreme oxygen event must leave the recipient alive")
+	TEST_ASSERT(recipient.holds_panel_oxygen_crit(), "An active extreme hit should maintain the hold")
+	recipient.extreme_panel_consent = FALSE
+	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "Revoking extreme consent should release an extreme-only hold")
+	recipient.extreme_panel_consent = TRUE
+	recipient.setOxyLoss(0)
+	recipient.adjust_panel_oxygen_loss(300, controller, use_damage_event = TRUE)
+	controller.force = SEX_FORCE_HIGH
+	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "Lowering the force below the extreme hit's setting should release the hold")
+
+	controller.force = SEX_FORCE_LUDICROUS
+	recipient.setOxyLoss(0)
+	recipient.adjust_panel_oxygen_loss(300, controller, use_damage_event = TRUE)
+	var/mob/living/carbon/human/consistent/panel_oxygen_test/second_actor = allocate(/mob/living/carbon/human/consistent/panel_oxygen_test)
+	var/datum/sex_controller/second = second_actor.sexcon
+	second.target = recipient
+	second.current_action = controller.current_action
+	second.panel_action_deadline = controller.panel_action_deadline
+	second.force = SEX_FORCE_HIGH
+	second.perform_deepthroat_oxyloss(recipient, 0.5)
+	controller.try_stop_current_action()
+	TEST_ASSERT(recipient.holds_panel_oxygen_crit(), "A second action's blocked hit at the cap should maintain the existing hold")
+	recipient.panel_consent = FALSE
+	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "Turning off panel interactions should release all holds immediately")
+	recipient.panel_consent = TRUE
+	TEST_ASSERT(!recipient.holds_panel_oxygen_crit(), "Turning interactions back on must not restore a discarded hold")
+
+	recipient.setOxyLoss(0)
+	var/list/original_species_traits = recipient.dna.species.species_traits
+	recipient.dna.species.species_traits = original_species_traits | list(NOBLOOD)
+	recipient.adjust_panel_oxygen_loss(300, second, use_damage_event = TRUE)
+	recipient.dna.species.species_traits = original_species_traits
+	TEST_ASSERT_EQUAL(recipient.getOxyLoss(), 0, "Bloodless bodies cannot recover passively and must skip panel oxygen damage")
+	ADD_TRAIT(recipient, TRAIT_BLOODLOSS_IMMUNE, TRAIT_SOURCE_UNIT_TESTS)
+	recipient.adjust_panel_oxygen_loss(300, second, use_damage_event = TRUE)
+	REMOVE_TRAIT(recipient, TRAIT_BLOODLOSS_IMMUNE, TRAIT_SOURCE_UNIT_TESTS)
+	TEST_ASSERT_EQUAL(recipient.getOxyLoss(), 0, "Blood-loss immune bodies also skip normal passive oxygen recovery")
+
 	recipient.setOxyLoss(recipient.maxHealth + 60)
 	recipient.adjust_panel_oxygen_loss(300, controller, use_damage_event = TRUE)
 	TEST_ASSERT_EQUAL(recipient.getOxyLoss(), recipient.maxHealth + 60, "The cap must never heal existing damage")
