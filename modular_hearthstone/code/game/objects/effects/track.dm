@@ -163,6 +163,7 @@
 	var/original_dir
 	///Whether this track allows its owner to be Marked
 	var/markable = TRUE
+	var/mark_start_message = "You start taking note of the person's gait, weight and other distinct features."
 	///Base difficulty for noticing these tracks
 	var/base_diff = 11
 
@@ -493,7 +494,11 @@
 		return
 	if(!prob(probability))
 		return
-	var/obj/effect/track/old_track = locate() in new_turf
+	var/obj/effect/track/old_track
+	for(var/obj/effect/track/possible_track in new_turf)
+		if(possible_track.type == /obj/effect/track)
+			old_track = possible_track
+			break
 	var/obj/effect/track/new_track = SStracks.get_track(/obj/effect/track, new_turf)
 	if(old_track)
 		new_track.overwrites = 1 + old_track.overwrites
@@ -538,6 +543,8 @@
 	name = "clue"
 	real_icon_state = "tracks_structure"
 	markable = FALSE
+	base_diff = 7
+	mark_start_message = "You study the clue to pick out the trail."
 	var/skill_level
 	var/tool_used
 	var/tool_used_ambiguous
@@ -582,24 +589,33 @@
 			. += "The person was at <font color = '#ebebeb'>[SSskills.level_names_plain[skill_level]]</font> skill level with this item.<br>"
 	if(knowledge >= ANALYSIS_PERFECT)
 		. += "It looks to be the distinct markings of \the <font color = '#5ca2d1'>[tool_used].</font><br>"
+	if(ishuman(user) && !QDELETED(creator) && can_mark_from_track(user))
+		var/mob/living/carbon/human/tracker = user
+		if(tracker.get_skill_level(/datum/skill/misc/tracking) >= SKILL_LEVEL_EXPERT)
+			. += span_nicegreen("<i><font size = 2>Right-click this clue to Mark whoever left it.</font></i>")
 	return .
 
-/obj/effect/track/structure/attack_right(mob/user)
-	to_chat(user,span_info("You can't distinguish an object like this."))
-	return
+/// Whether this evidence can start a Mark. Clues can start a Mark without highlighting as footprints.
+/obj/effect/track/proc/can_mark_from_track(mob/user)
+	return markable
+
+/obj/effect/track/structure/can_mark_from_track(mob/user)
+	return world.time < expiry_time && known_by[user] >= ANALYSIS_GOOD
 
 /obj/effect/track/attack_right(mob/user)
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		if(H.get_skill_level(/datum/skill/misc/tracking) > SKILL_LEVEL_JOURNEYMAN)	//Expert+
-			if(!markable)
-				to_chat(H, span_warning("This is not enough to Mark them. I need proper tracks."))
-				return
-			to_chat(H, span_info("You start taking note of the person's gait, weight and other distinct features."))
+		if(H.get_skill_level(/datum/skill/misc/tracking) >= SKILL_LEVEL_EXPERT)
 			var/mob/living/marked_creator = creator
+			if(QDELETED(marked_creator) || !can_mark_from_track(H))
+				to_chat(H, span_warning("This is not enough to Mark them. I need clearer evidence."))
+				return
+			to_chat(H, span_info(mark_start_message))
 			var/mark_generation = track_generation
-			if(do_after(user, (50 - H.STAPER*2)))
-				if(QDELETED(src) || QDELETED(H) || QDELETED(marked_creator) || !marked_creator || !markable || creator != marked_creator || track_generation != mark_generation)
+			if(do_after(user, (50 - H.STAPER*2), target = src))
+				if(QDELETED(src) || QDELETED(H) || QDELETED(marked_creator) || creator != marked_creator || track_generation != mark_generation)
+					return
+				if(H.get_skill_level(/datum/skill/misc/tracking) < SKILL_LEVEL_EXPERT || !can_mark_from_track(H))
 					return
 				H.set_tracking_mark(marked_creator)
 				to_chat(H, span_warning("You've marked this person. Previously discovered tracks have been updated, and you'll notice their new tracks."))
