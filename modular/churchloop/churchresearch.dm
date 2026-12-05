@@ -1011,10 +1011,13 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 	if(islist(H.quest_ui_entries) && H.quest_ui_entries.len >= 1)
 		init_needed = FALSE
 
+	var/list/assignment_targets = _rt_assignment_targets(H)
 	if(init_needed)
-		H.quest_ui_entries = _rt_build_player_quest_set(H)
+		H.quest_ui_entries = _rt_build_player_quest_set(H, targets = assignment_targets)
 		if(!H.quest_reroll_last_ds)
 			H.quest_reroll_last_ds = world.time
+	else if(length(H.quest_ui_entries) < 3 && (length(assignment_targets) || _rt_has_offering_donor(H)))
+		H.quest_ui_entries = _rt_build_player_quest_set(H, H.quest_ui_entries, assignment_targets)
 
 	_update_reroll_charges(H)
 
@@ -1033,7 +1036,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 
 	html += "<div style='color:#e74c3c; text-align:center; margin:6px 0;'>"
 	html += "<b>How it works:</b><br>"
-	html += "You get three different quest themes.<br>"
+	html += "You get up to three different quest themes.<br>"
 	html += "Each quest can have <u>Easy / Medium / Hard</u> variants, or just one special task.<br>"
 	html += "When you click <b>Get special item</b> on one row, you lock that quest to that difficulty and receive a quest item.<br>"
 	html += "Other rows for that quest lock until reroll.<br>"
@@ -1043,7 +1046,6 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 	html += "</div></center><hr>"
 
 	var/quest_count = islist(H.quest_ui_entries) ? H.quest_ui_entries.len : 0
-	var/list/assignment_targets = _rt_assignment_targets(H)
 
 	for(var/i = 1, i <= quest_count, i++)
 		var/list/slot = H.quest_ui_entries[i]
@@ -1051,6 +1053,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 			continue
 
 		var/quest_title = "[slot["title"]]"
+		var/list/witness_pool = slot["kind"] == "sermon_witness" ? _rt_available_witness_effects(assignment_targets) : null
 		var/accepted_diff = slot["accepted_diff"]
 		if(!istext(accepted_diff))
 			accepted_diff = ""
@@ -1096,7 +1099,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 					html += "<span style='display:inline-block; padding:4px 10px; border-radius:6px; background:#7f8c8d; color:#ecf0f1;'>Locked</span>"
 				else if(spawned)
 					html += "<span style='display:inline-block; padding:4px 10px; border-radius:6px; background:#7f8c8d; color:#ecf0f1;'>Item spawned</span>"
-				else if(!_rt_assignment_row_available(slot["kind"], D, assignment_targets))
+				else if(!_rt_assignment_row_available(slot["kind"], D, assignment_targets, witness_pool))
 					html += "<span>No eligible target</span>"
 				else
 					html += "<a href='?src=[REF(src)];q_spawn=[i];diff=[diff_key]' style='display:inline-block; padding:4px 10px; border-radius:6px; background:#1abc9c; color:#ffffff; text-decoration:none;'>Get special item</a>"
@@ -1104,7 +1107,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 				html += "</td></tr>"
 
 		html += "</table>"
-		if(_rt_assignment_can_replace(slot, assignment_targets))
+		if(_rt_assignment_can_replace(slot, assignment_targets, witness_pool))
 			html += "<center><a href='?src=[REF(src)];q_replace=[i]'>Replace assignment for free (no eligible target)</a></center>"
 		html += "</div>"
 
