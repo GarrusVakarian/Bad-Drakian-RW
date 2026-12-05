@@ -477,14 +477,8 @@
 	new /obj/item/rope/inqarticles/inquirycord(src)
 	new /obj/item/rope/inqarticles/inquirycord(src)
 
-/datum/inqports/equipment/chains
-	name = "3 Lengths of Chain"
-	item_type = /obj/structure/closet/crate/chest/inqcrate/supplies/chains
-	marquescost = 6
-
 /obj/structure/closet/crate/chest/inqcrate/supplies/chains/Initialize(mapload)
 	. = ..()
-	new /obj/item/rope/chain(src)
 	new /obj/item/rope/chain(src)
 	new /obj/item/rope/chain(src)
 

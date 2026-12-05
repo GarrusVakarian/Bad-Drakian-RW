@@ -652,7 +652,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 /client/Destroy()
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
-	SSmouse_entered.hovers -= src
+	SSmouse_entered.cancel_hover(src)
 	QDEL_NULL(droning_sound)
 	QDEL_NULL(point_ambience?.head_watch)
 	last_droning_sound = null

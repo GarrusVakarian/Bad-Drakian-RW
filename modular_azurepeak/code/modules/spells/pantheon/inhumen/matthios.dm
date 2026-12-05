@@ -1585,12 +1585,14 @@
 
 /mob/proc/slamdunked()
 	var/amp = 6
-	animate(src, pixel_x = 0, time = 0)
+	var/offset = 0
+	animate(src, pixel_w = 0, time = 0, flags = ANIMATION_PARALLEL | ANIMATION_RELATIVE)
 	for(var/i in 1 to 5)
-		animate(src, pixel_x = -amp, time = 1)
-		animate(src, pixel_x = amp, time = 1)
+		animate(pixel_w = -amp - offset, time = 1, flags = ANIMATION_RELATIVE | ANIMATION_CONTINUE)
+		animate(pixel_w = 2 * amp, time = 1, flags = ANIMATION_RELATIVE | ANIMATION_CONTINUE)
+		offset = amp
 		amp = round(amp * 0.6)
-	animate(src, pixel_x = 0, time = 2)
+	animate(pixel_w = -offset, time = 2, flags = ANIMATION_RELATIVE)
 
 /// - MATTHIOS REVIVAL - ///
 

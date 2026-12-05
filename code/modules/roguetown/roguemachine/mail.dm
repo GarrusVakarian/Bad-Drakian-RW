@@ -492,13 +492,8 @@
 					if(!correct)
 						if(cursedblood)
 							bonuses = bonuses + bonuses * I.paired.cursedblood
-							if(I.waxed)
-								bonuses += 4
-							budget2change(bonuses, user, "MARQUE")
-							record_round_statistic(STATS_MARQUES_MADE, bonuses)
-						if(I.paired && !indexed && !correct && !cursedblood)
-							if(I.waxed)
-								bonuses += 4
+						if(I.waxed && (cursedblood || (I.paired && !indexed)))
+							bonuses += 4
 						budget2change(bonuses, user, "MARQUE")
 						record_round_statistic(STATS_MARQUES_MADE, bonuses)
 					else

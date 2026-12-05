@@ -2,6 +2,7 @@
 SUBSYSTEM_DEF(dbcore)
 	name = "Database"
 	ss_flags = SS_TICKER
+	can_fire = FALSE
 	init_stage = INITSTAGE_FIRST
 	wait = 1
 	runlevels = RUNLEVEL_LOBBY|RUNLEVELS_DEFAULT
@@ -49,6 +50,7 @@ SUBSYSTEM_DEF(dbcore)
 	var/db_daemon_started = FALSE
 
 /datum/controller/subsystem/dbcore/Initialize()
+	can_fire = CONFIG_GET(flag/sql_enabled)
 	Connect()
 
 	//We send warnings to the admins during subsystem init, as the clients will be New'd and messages
@@ -63,6 +65,10 @@ SUBSYSTEM_DEF(dbcore)
 
 /datum/controller/subsystem/dbcore/OnConfigLoad()
 	. = ..()
+	var/sql_enabled = CONFIG_GET(flag/sql_enabled)
+	can_fire = sql_enabled && !shutting_down
+	if(!sql_enabled)
+		Disconnect()
 	var/datum/config_entry/min_config_datum = config.entries_by_type[/datum/config_entry/number/pooling_min_sql_connections]
 	var/datum/config_entry/max_config_datum = config.entries_by_type[/datum/config_entry/number/pooling_max_sql_connections]
 
@@ -112,16 +118,7 @@ SUBSYSTEM_DEF(dbcore)
 		if(!IsConnected())
 			fail_pending_queries()
 		else
-			for(var/datum/db_query/query in queries_active)
-				if(!process_query(query))
-					queries_active -= query
-
-			var/open_query_slots = max_concurrent_queries - length(queries_active)
-			if(length(queries_standby) && open_query_slots > 0)
-				var/list/queries_to_activate = queries_standby.Copy(1, min(length(queries_standby), open_query_slots) + 1)
-				for(var/datum/db_query/query in queries_to_activate)
-					queries_standby.Remove(query)
-					create_active_query(query)
+			poll_pending_queries()
 
 	while(length(processing_queries))
 		var/datum/db_query/query = popleft(processing_queries)
@@ -137,11 +134,24 @@ SUBSYSTEM_DEF(dbcore)
 		if(MC_TICK_CHECK)
 			return
 
-/datum/controller/subsystem/dbcore/proc/fail_pending_queries()
+/datum/controller/subsystem/dbcore/proc/poll_pending_queries()
+	SHOULD_NOT_SLEEP(TRUE)
 	for(var/datum/db_query/query in queries_active)
-		query.mark_failed("CONNECTION OFFLINE")
+		if(!process_query(query))
+			queries_active -= query
+
+	var/open_query_slots = max_concurrent_queries - length(queries_active)
+	if(length(queries_standby) && open_query_slots > 0)
+		var/list/queries_to_activate = queries_standby.Copy(1, min(length(queries_standby), open_query_slots) + 1)
+		for(var/datum/db_query/query in queries_to_activate)
+			queries_standby.Remove(query)
+			create_active_query(query)
+
+/datum/controller/subsystem/dbcore/proc/fail_pending_queries(reason = "CONNECTION OFFLINE")
+	for(var/datum/db_query/query in queries_active)
+		query.mark_failed(reason)
 	for(var/datum/db_query/query in queries_standby)
-		query.mark_failed("CONNECTION OFFLINE")
+		query.mark_failed(reason)
 	queries_active.Cut()
 	queries_standby.Cut()
 
@@ -192,6 +202,12 @@ SUBSYSTEM_DEF(dbcore)
 
 /datum/controller/subsystem/dbcore/Recover()
 	connection = SSdbcore.connection
+	can_fire = SSdbcore.can_fire
+	failed_connections = SSdbcore.failed_connections
+	failed_connection_timeout = SSdbcore.failed_connection_timeout
+	failed_connection_timeout_count = SSdbcore.failed_connection_timeout_count
+	max_connection_failures = SSdbcore.max_connection_failures
+	db_daemon_started = SSdbcore.db_daemon_started
 	max_concurrent_queries = SSdbcore.max_concurrent_queries
 	queries_active = SSdbcore.queries_active
 	queries_standby = SSdbcore.queries_standby
@@ -199,27 +215,14 @@ SUBSYSTEM_DEF(dbcore)
 
 /datum/controller/subsystem/dbcore/Shutdown()
 	shutting_down = TRUE
+	can_fire = FALSE
 	var/initial_msg = "Clearing DB Queries. (Standby: [length(queries_standby)]; Active: [length(queries_active)]; All: [length(all_queries)])"
 	to_chat(world, span_boldannounce(initial_msg))
 	log_world(initial_msg)
 	var/start_time = REALTIMEOFDAY
 	//This is as close as we can get to the true round end before Disconnect() without changing where it's called, defeating the reason this is a subsystem
 	var/end_time = start_time + SHUTDOWN_QUERY_TIMELIMIT
-	if(SSdbcore.Connect())
-		//Take over control of all active queries
-		var/queries_to_check = queries_active.Copy()
-		queries_active.Cut()
-
-		//Start all waiting queries
-		for(var/datum/db_query/query in queries_standby)
-			run_query(query)
-			queries_to_check += query
-			queries_standby -= query
-
-		//wait for them all to finish
-		for(var/datum/db_query/query in queries_to_check)
-			UNTIL(query.process() || REALTIMEOFDAY > end_time)
-
+	if(Connect() && drain_shutdown_queries(end_time))
 		//log shutdown to the db
 		var/datum/db_query/query_round_shutdown = SSdbcore.NewQuery(
 			"UPDATE [format_table_name("round")] SET shutdown_datetime = Now(), end_state = :end_state WHERE id = :round_id",
@@ -232,8 +235,23 @@ SUBSYSTEM_DEF(dbcore)
 	var/completed_message = "Done clearing DB queries in [DisplayTimeText(REALTIMEOFDAY - start_time)] (Standby: [length(queries_standby)]; Active: [length(queries_active)]; All: [length(all_queries)])]"
 	to_chat(world, span_boldannounce(completed_message))
 	log_world(completed_message)
-	if(IsConnected())
+	if(connection)
 		Disconnect()
+	else
+		fail_pending_queries()
+
+/datum/controller/subsystem/dbcore/proc/drain_shutdown_queries(end_time)
+	while(length(queries_active) || length(queries_standby))
+		if(REALTIMEOFDAY >= end_time)
+			fail_pending_queries("Database shutdown deadline expired")
+			return FALSE
+		if(!IsConnected())
+			fail_pending_queries()
+			return FALSE
+		poll_pending_queries()
+		if(length(queries_active) || length(queries_standby))
+			sleep(world.tick_lag)
+	return TRUE
 
 //nu
 /datum/controller/subsystem/dbcore/can_vv_get(var_name)
@@ -264,6 +282,8 @@ SUBSYSTEM_DEF(dbcore)
 	return ..()
 
 /datum/controller/subsystem/dbcore/proc/Connect()
+	if(!CONFIG_GET(flag/sql_enabled))
+		return FALSE
 	if(IsConnected())
 		return TRUE
 
@@ -271,15 +291,11 @@ SUBSYSTEM_DEF(dbcore)
 		Disconnect() //clear the current connection handle so isconnected() calls stop invoking rustg
 		connection = null //make sure its cleared even if runtimes happened
 
-	if(failed_connection_timeout <= world.time) //it's been long enough since we failed to connect, reset the counter
+	if(failed_connection_timeout)
+		if(world.time < failed_connection_timeout)
+			return FALSE
 		failed_connections = 0
 		failed_connection_timeout = 0
-
-	if(failed_connection_timeout > 0)
-		return FALSE
-
-	if(!CONFIG_GET(flag/sql_enabled))
-		return FALSE
 
 	start_db_daemon()
 
@@ -306,6 +322,8 @@ SUBSYSTEM_DEF(dbcore)
 	. = (result["status"] == "ok")
 	if (.)
 		connection = result["handle"]
+		failed_connections = 0
+		failed_connection_timeout_count = 0
 	else
 		connection = null
 		last_error = result["data"]
@@ -314,8 +332,8 @@ SUBSYSTEM_DEF(dbcore)
 		//If it failed to establish a connection more than 5 times in a row, don't bother attempting to connect for a time.
 		if(failed_connections > max_connection_failures)
 			failed_connection_timeout_count++
-			//basic exponential backoff algorithm
-			failed_connection_timeout = world.time + ((2 ** failed_connection_timeout_count) SECONDS)
+			var/backoff_seconds = min(2 ** min(failed_connection_timeout_count, 6), 60)
+			failed_connection_timeout = world.time + (backoff_seconds SECONDS)
 
 /datum/controller/subsystem/dbcore/proc/CheckSchemaVersion()
 	if(CONFIG_GET(flag/sql_enabled))
