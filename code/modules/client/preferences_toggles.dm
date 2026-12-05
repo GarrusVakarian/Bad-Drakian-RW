@@ -1013,10 +1013,7 @@
 	if(!ishuman(mob))
 		return
 	var/mob/living/carbon/human/human_user = mob
-	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = human_user.wear_neck
-	if(!istype(collar))
-		return
-	human_user.dropItemToGround(collar, force = TRUE)
+	human_user.remove_worn_or_suspended_cursed_collar()
 
 /client/verb/toggle_milkable() // toggles being milked by players clicking the chest with a container to milk player breasts
 	set category = "Options"
