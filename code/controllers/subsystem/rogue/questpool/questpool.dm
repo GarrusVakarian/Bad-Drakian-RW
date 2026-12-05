@@ -107,7 +107,7 @@ SUBSYSTEM_DEF(questpool)
 		if(!length(bucket))
 			landmarks_by_type -= qtype
 
-/datum/controller/subsystem/questpool/proc/has_landmark_for_region(type, region)
+/datum/controller/subsystem/questpool/proc/has_landmark_for_region(type, region, available_only = FALSE)
 	var/list/candidates = landmarks_by_type[type]
 	if(!length(candidates))
 		return FALSE
@@ -115,6 +115,8 @@ SUBSYSTEM_DEF(questpool)
 		if(QDELETED(landmark))
 			continue
 		if(region && landmark.region != region)
+			continue
+		if(available_only && !landmark.is_available_for_quest())
 			continue
 		return TRUE
 	return FALSE
