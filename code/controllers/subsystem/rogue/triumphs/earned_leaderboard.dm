@@ -17,7 +17,8 @@
 	loaded = TRUE
 	var/list/accounts = list()
 	for(var/filename in flist(directory))
-		if(copytext(filename, -4) == ".tmp")
+		var/has_staged_file = copytext(filename, -4) == ".tmp"
+		if(has_staged_file)
 			filename = copytext(filename, 1, -4)
 		var/extension_start = length(filename) - 4
 		if(extension_start <= 6 || copytext(filename, 1, 6) != "acct_" || copytext(filename, extension_start) != ".json")
@@ -25,12 +26,12 @@
 		var/account = copytext(filename, 6, extension_start)
 		if(!account || account != ckey(account))
 			continue
-		accounts[account] = TRUE
+		accounts[account] = accounts[account] || has_staged_file
 	for(var/account in accounts)
 		var/path = "[directory]acct_[account].json"
 		var/staged_path = "[path].tmp"
 		// A staged record is a full newer snapshot, so replay cannot count a reward twice.
-		var/list/record = read_record(staged_path)
+		var/list/record = accounts[account] ? read_record(staged_path) : null
 		if(record)
 			if(fcopy(staged_path, path))
 				fdel(staged_path)
@@ -150,27 +151,27 @@
 	if(!monthly && all_time_ranks)
 		return all_time_ranks
 
-	var/list/accounts = list()
-	var/list/scores = list()
+	var/list/entries = list()
 	for(var/account in records)
 		var/list/record = records[account]
 		var/list/months = record["months"]
 		var/amount = monthly ? months[month] : record["total"]
 		if(amount > 0)
-			accounts += account
-			scores[account] = amount
-	// TimSort is stable, so tied scores retain ckey order.
-	accounts = sortTim(accounts, GLOBAL_PROC_REF(cmp_text_asc))
+			entries += list(list(account, amount))
+	sortTim(entries, GLOBAL_PROC_REF(cmp_earned_triumph_entry))
 	var/list/ranked_scores = list()
-	for(var/account in accounts)
-		ranked_scores[account] = scores[account]
-	ranked_scores = sortTim(ranked_scores, GLOBAL_PROC_REF(cmp_numeric_dsc), associative = TRUE)
+	for(var/list/entry as anything in entries)
+		ranked_scores[entry[1]] = entry[2]
 	if(monthly)
 		monthly_cache_month = month
 		monthly_ranks = ranked_scores
 	else
 		all_time_ranks = ranked_scores
 	return ranked_scores
+
+/proc/cmp_earned_triumph_entry(list/a, list/b)
+	var/score_order = cmp_numeric_dsc(a[2], b[2])
+	return score_order || cmp_text_asc(a[1], b[1])
 
 /datum/earned_triumph_leaderboard/proc/render(monthly, source_ref)
 	var/list/ranks = get_ranks(monthly)
@@ -193,7 +194,7 @@
 		<h1>Champions of the Vale</h1>
 		<nav aria-label="Leaderboard period">[month_link] [all_time_link]</nav>
 		<p>[period]</p>
-		<table><thead><tr><th>Rank</th><th>CKEY</th><th>Latest character</th><th>Earned Triumphs</th></tr></thead><tbody>
+		<table><thead><tr><th>Rank</th><th>Latest character</th><th>Earned Triumphs</th></tr></thead><tbody>
 	"})
 	var/position = 0
 	for(var/account in ranks)
@@ -201,11 +202,11 @@
 		if(record["private"] || (account in GLOB.anonymize))
 			continue
 		var/character_name = istext(record["character"]) ? html_encode(html_decode(record["character"])) : "Unknown"
-		html += "<tr><td>[++position]</td><td>[html_encode(account)]</td><td>[character_name]</td><td>[num2text(ranks[account], 24)]</td></tr>"
+		html += "<tr><td>[++position]</td><td>[character_name]</td><td>[num2text(ranks[account], 24)]</td></tr>"
 		if(position == 21)
 			break
 	if(!position)
-		html += "<tr><td colspan='4'>No earned Triumphs recorded for this period.</td></tr>"
+		html += "<tr><td colspan='3'>No earned Triumphs recorded for this period.</td></tr>"
 	html += "</tbody></table></body></html>"
 	return html.Join()
 
