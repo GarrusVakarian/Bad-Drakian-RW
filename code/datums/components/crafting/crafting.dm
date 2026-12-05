@@ -806,11 +806,19 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 
 #undef MAX_CRAFTING_PINS
 
+/datum/component/personal_crafting/ui_host(mob/user)
+	// A pooled window may follow a client to another body. The component
+	// belongs to the original crafter, so the transferred window must close.
+	if(user != parent)
+		return null
+	var/area/area = get_area(user)
+	return area?.can_craft_here() ? parent : null
+
 /datum/component/personal_crafting/ui_interact(mob/user, datum/tgui/ui)
-	var/area/A = get_area(user)
-	if(!A.can_craft_here())
-		to_chat(user, span_warning("You cannot craft here."))
-		if(ui) ui.close()
+	if(!ui_host(user))
+		if(user == parent)
+			to_chat(user, span_warning("You cannot craft here."))
+		ui?.close()
 		return
 
 	ui = SStgui.try_update_ui(user, src, ui)
@@ -820,8 +828,7 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 		ui.open()
 
 /datum/component/personal_crafting/ui_state(mob/user)
-	var/area/A = get_area(user)
-	if(!A.can_craft_here())
+	if(!ui_host(user))
 		return UI_CLOSE
 	return ..()
 
@@ -830,6 +837,8 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 	if(.)
 		return
 	var/mob/user = ui.user
+	if(!ui_host(user))
+		return FALSE
 	if(action == "checkboxonlycraftable")
 		showonlycraftable = !!params["state"]
 		return TRUE
@@ -855,9 +864,10 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 		if("craft")
 			var/amount = params["amount"] || 1
 			var/auto = params["auto"]
+			var/datum/mind/crafter = user.mind
 			construct_item_repeatable(user, visible_recipe, amount, auto)
-			if(user.mind)
-				user.mind.lastrecipe = visible_recipe
+			if(crafter && user.mind == crafter)
+				crafter.lastrecipe = visible_recipe
 
 //Mind helpers
 /datum/mind/var/crafting_recipe_revision = 0
