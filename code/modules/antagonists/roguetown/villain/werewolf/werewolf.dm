@@ -23,6 +23,7 @@
 
 /datum/antagonist/werewolf/lesser
 	name = "Lesser Verevolf"
+	role_selection_intro = "Through a willing bite, Dendor's Madness has taken root within me. Before the Moonlight, I will sate my hallowed Lust."
 	increase_votepwr = FALSE
 
 /datum/antagonist/werewolf/lesser/roundend_report()
@@ -69,12 +70,15 @@
 		return
 
 /datum/antagonist/werewolf/greet()
-	to_chat(owner.current, span_userdanger(role_selection_intro + "<br><br>(This guidance is to help guide the mindset of playing werewolf, rather than hard rules limiting your roleplay:" + "<br><br>The curse running through your veins has turned you into an intelligent beast of lust and desire." + "<br><br>While werewolves are quite powerful, the goal is for them to be lustful beasts. Your intent should be to fuck, although violence is a valid path to accomplish this: avoid finishing off opponents, give them room to retreat and repair, check their ERP notes and capture the wounded. Give them a tactful fight, and wrap it up with a scene when possible." + "<br><br>Ideally, keep more to the Terrorbog and the outskirts or flanks of Lowtown. Be subtle in highly populated areas, especially Hightown. When pursued by a large group, fight with the intent to scare them off, to retreat to a secluded area and to stay alive. But avoid always running away without a fight: combat is fun, after all." + "<br><br>The only method of infection is your \"<b>Voluntary Bite</b>\" ability. After you transform you'll remain a werewolf until using the \"<b>Give In To Daylight</b>\" ability, to detransform during daytime.)"))
+	send_role_guidance()
 	return ..()
 
+/datum/antagonist/werewolf/proc/send_role_guidance()
+	to_chat(owner.current, span_userdanger(role_selection_intro + "<br><br>Use this guidance as the baseline for playing a verevolf. Adapt it to the scene and the people involved, and aim to follow its intent throughout the round." + "<br><br>The curse running through your veins has turned you into an intelligent beast of lust and desire." + "<br><br>While werewolves are quite powerful, the goal is for them to be lustful beasts. Your intent should be to fuck, although violence is a valid path to accomplish this: avoid finishing off opponents, give them room to retreat and repair, check their ERP notes and capture the wounded. Give them a tactful fight, and wrap it up with a scene when possible." + "<br><br>Ideally, keep more to the Terrorbog and the outskirts or flanks of Lowtown. Be subtle in highly populated areas, especially Hightown. When pursued by a large group, fight with the intent to scare them off, to retreat to a secluded area and to stay alive. But avoid always running away without a fight: combat is fun, after all." + "<br><br>The only method of infection is your \"<b>Voluntary Bite</b>\" ability. After you transform you'll remain a werewolf until using the \"<b>Give In To Daylight</b>\" ability, to detransform during daytime."))
+
 /datum/antagonist/werewolf/lesser/greet()
-	// leave this empty so that lesser verevolf's dont get the greeting on bite.
-	// there is probably a better way to do this but this works until sm1 smarter inevitably rewrites WW.
+	// Voluntary Bite sends the guidance after the recipient accepts and gains the role.
+	return
 
 /mob/living/carbon/human/proc/can_werewolf()
 	if(!mind || !meets_antagonist_min_pq(ckey || mind.key, ROLE_WEREWOLF))
@@ -158,9 +162,11 @@
 	if(!can_receive_werewolf_bite(source) || mind != recipient_mind || client != recipient_client || source.mind.has_antag_datum(/datum/antagonist/werewolf) != source_werewolf)
 		to_chat(src, span_warning("The moment to accept the curse has passed."))
 		return
-	if(!werewolf_check())
+	var/datum/antagonist/werewolf/wolfy = werewolf_check()
+	if(!wolfy)
 		return
 	to_chat(src, span_userdanger("The verevolf's curse takes root within me!"))
+	wolfy.send_role_guidance()
 	to_chat(source, span_notice("[src] accepts the verevolf's curse."))
 	log_combat(source, src, "converted into a verevolf through a voluntary bite")
 

@@ -77,13 +77,16 @@
 		/datum/language/beast,
 	)
 	stress_examine = TRUE
-	stress_desc = span_red("Gods above... a Gnoll!!")
 	examine_stress_event = /datum/stressevent/gnoll_examine
 	examine_stress_event_xenophobic = /datum/stressevent/gnoll_examine
 	examine_stress_always = TRUE
 	examine_stress_ignores_tolerant = TRUE
 	examine_relief_patron = /datum/patron/inhumen/graggar
 	examine_relief_event = /datum/stressevent/gnoll_graggar
+
+/datum/species/gnoll/New()
+	..()
+	stress_desc = span_red(SPAN_TOOLTIP("Settlements dread the sound of a gnoll pack on the hunt. To followers of Graggar, gnolls are his champions, proving their strength against worthy foes.", "Gods above... a Gnoll!!"))
 
 /datum/species/gnoll/send_voice(mob/living/carbon/human/H)
 	if(H.m_intent != MOVE_INTENT_SNEAK)
