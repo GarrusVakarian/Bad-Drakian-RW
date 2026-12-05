@@ -66,12 +66,13 @@ SUBSYSTEM_DEF(lobbymenu)
 			actor_list += jobs_under_department
 
 	actor_list = actor_list.Join()
+	var/list/early_risers = SSticker.job_change_locked ? SSticker.early_riser_winners : SSticker.collect_early_riser_candidates()
 
 	while(currentrun.len)
 		var/mob/dead/new_player/player = currentrun[currentrun.len]
 		currentrun.len--
 		if(player.client)
-			player.lobby_refresh(actor_list)
+			player.lobby_refresh(actor_list, early_risers)
 		if (MC_TICK_CHECK)
 			return
 

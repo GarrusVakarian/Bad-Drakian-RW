@@ -46,6 +46,7 @@
 		// A fully-drilled nervelock can no longer serve customers.
 		to_chat(H, span_warning("The NERVELOCK's mouth gapes wide and chewed - it cannot serve while drilled."))
 		return
+	forfeit_triumph_refund(H)
 	if(!SStreasury.has_account(H))
 		to_chat(user, span_warning("The machine bites my finger."))
 		if(!drilled)
@@ -63,6 +64,9 @@
 		return
 	// Step 16: legacy input() withdrawal menu replaced by the MeisterPanel TGUI (atm_tgui.dm).
 	open_meister_tgui(H)
+
+/obj/structure/roguemachine/atm/proc/forfeit_triumph_refund(mob/living/carbon/human/user)
+	user.mind?.forfeit_spawn_triumph_refund("You use a Nervelock. Your character-creation triumph cost is now final.")
 
 /obj/structure/roguemachine/atm/proc/announce_new_account()
 	say("New account created.")
@@ -88,6 +92,7 @@
 			var/mob/living/carbon/human/H = user
 			if(H in SStreasury.bank_accounts)
 				if(SStreasury.generate_money_account(P.get_real_price(), H))
+					forfeit_triumph_refund(H)
 					record_round_statistic(STATS_MAMMONS_DEPOSITED, P.get_real_price())
 				qdel(P)
 				playsound(src, 'sound/misc/coininsert.ogg', 100, FALSE, -1)

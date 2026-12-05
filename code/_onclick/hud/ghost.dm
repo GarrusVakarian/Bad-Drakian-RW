@@ -50,7 +50,7 @@
 				G.returntolobby(0)
 
 /atom/movable/screen/ghost/reenter_corpse
-	name = "Reenter corpse"
+	name = "Re-enter Corpse"
 	icon_state = "reenter_corpse"
 
 /atom/movable/screen/ghost/reenter_corpse/Click()
@@ -94,6 +94,10 @@
 
 	using = new /atom/movable/screen/ghost/orbit(null, src)
 	using.screen_loc = ui_ghost_orbit
+	static_inventory += using
+
+	using = new /atom/movable/screen/ghost/reenter_corpse(null, src)
+	using.screen_loc = ui_ghost_reenter_corpse
 	static_inventory += using
 
 	using =  new /atom/movable/screen/backhudl/ghost()

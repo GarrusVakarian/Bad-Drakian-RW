@@ -708,7 +708,8 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 		say("No bounties are currently active.")
 		return
 
-	var/cost = (user.job in GLOB.garrison_positions) ? 10 : 50
+	var/static/list/discounted_nobles = list("Knight Captain", "Knight", "Marshal")
+	var/cost = ((user.job in GLOB.garrison_positions) || (user.job in discounted_nobles)) ? 10 : 50
 	var/choice = alert(user, "Print an enchanted list of bounties and incomplete penances for [cost] mammons?", "Print Bounty Scroll", "Yes", "No")
 	if(choice != "Yes")
 		return

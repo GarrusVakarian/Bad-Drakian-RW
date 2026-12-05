@@ -246,6 +246,7 @@
 		new_vagina.fertility = original_vagina.fertility
 		new_vagina.Insert(W, special = TRUE, drop_if_replaced = FALSE)
 
+	transfer_cursed_collar_to(W)
 	transfer_chastity_to(W)
 	W.adjust_skillrank(/datum/skill/combat/wrestling, 5, TRUE)
 	W.adjust_skillrank(/datum/skill/combat/unarmed, 5, TRUE)
@@ -330,6 +331,7 @@
 		curse.ready_to_untransform = FALSE
 		curse.tf_stage = 0
 	mind?.transfer_to(original_body)
+	transfer_cursed_collar_to(original_body)
 	transfer_chastity_to(original_body, reverting = TRUE)
 
 	if(istype(wolf) && wolf.stored_language)

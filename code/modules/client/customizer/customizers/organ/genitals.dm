@@ -580,6 +580,12 @@
 		/datum/sprite_accessory/breasts/pecs/nippleless,
 		)
 
+/datum/customizer/organ/breasts/ooze
+	customizer_choices = list(/datum/customizer_choice/organ/breasts/animal/ooze)
+
+/datum/customizer_choice/organ/breasts/animal/ooze
+	allows_accessory_color_customization = FALSE
+
 /datum/customizer/organ/vagina
 	abstract_type = /datum/customizer/organ/vagina
 	name = "Vagina"

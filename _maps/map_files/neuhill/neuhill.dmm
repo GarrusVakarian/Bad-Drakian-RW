@@ -16069,7 +16069,7 @@
 /obj/structure/mineral_door/wood/towner/blacksmith{
 	name = "Blacksmith"
 	},
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/concrete,
 /area/rogue/indoors)
 "dhI" = (
 /obj/structure/fluff/railing/wood{
@@ -39807,6 +39807,7 @@
 /area/rogue/under/town/basement)
 "ibv" = (
 /obj/effect/landmark/quest_spawner/hard,
+/obj/effect/landmark/quest_spawner/defense,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/bograt/sunken)
 "ibx" = (
@@ -62154,6 +62155,7 @@
 /area/rogue/outdoors/bograt/above)
 "mHI" = (
 /obj/effect/landmark/quest_spawner/hard,
+/obj/effect/landmark/quest_spawner/defense,
 /turf/open/water/swamp/deep,
 /area/rogue/outdoors/bograt/sunken)
 "mHK" = (
@@ -71241,6 +71243,7 @@
 /area/rogue/indoors/town/cell)
 "oGc" = (
 /obj/effect/landmark/quest_spawner/hard,
+/obj/effect/landmark/quest_spawner/defense,
 /turf/open/floor/rogue/grassgrey,
 /area/rogue/outdoors/bograt/sunken)
 "oGe" = (
@@ -94287,7 +94290,7 @@
 	locked = 1;
 	lockid = "towner_blacksmith"
 	},
-/turf/open/floor/rogue/dirt/road,
+/turf/open/floor/rogue/concrete,
 /area/rogue/indoors)
 "twI" = (
 /obj/structure/flora/roguegrass,
@@ -110032,6 +110035,7 @@
 /area/rogue/outdoors/town/rockhill)
 "wLv" = (
 /obj/effect/landmark/quest_spawner/hard,
+/obj/effect/landmark/quest_spawner/defense,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/bograt/sunken)
 "wLx" = (
@@ -253086,8 +253090,8 @@ vRu
 qvR
 wSn
 uaL
-wSn
-wSn
+qbG
+qbG
 qbG
 qbG
 qbG
@@ -253519,8 +253523,8 @@ uaL
 qvR
 wSn
 qbG
-xrY
-uaL
+qbG
+qbG
 qbG
 qbG
 qbG

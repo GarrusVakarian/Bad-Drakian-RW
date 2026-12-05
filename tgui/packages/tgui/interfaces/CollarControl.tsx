@@ -21,6 +21,7 @@ type PetEntry = {
   location: string;
   conscious: boolean;
   mental_state: string;
+  suspended?: boolean;
   selected: boolean;
   speech_altered: boolean;
   orgasm_denied: boolean;
@@ -282,9 +283,15 @@ const ControlPanel = () => {
   const cooldownText = cooldown
     ? `${data.cooldown_remaining.toFixed(1)}s`
     : 'Ready';
-  const selectedPets = data.pets?.filter((pet) => pet.selected) ?? [];
+  const selectedPets =
+    data.pets?.filter((pet) => pet.selected && !pet.suspended) ?? [];
   const selectedCursedPets = selectedPets.filter((pet) => pet.has_cursed_chastity);
   const hasSelection = selectedPets.length > 0;
+  const reasonForRelease = cooldown
+    ? `Cooling down (${cooldownText})`
+    : !data.selected_count
+      ? 'Select at least one pet'
+      : undefined;
   const commandSectionTitle = getCommandSectionTitle(selectedPets);
   const speechState = getToggleVisualState(selectedPets, 'speech_altered');
   const clothingState = getToggleVisualState(
@@ -298,7 +305,7 @@ const ControlPanel = () => {
   const reasonForGeneralAction = cooldown
     ? `Cooling down (${cooldownText})`
     : !hasSelection
-      ? 'Select at least one pet'
+      ? 'Select a pet with an active collar or device'
       : undefined;
   const reasonForCursedAction = cooldown
     ? `Cooling down (${cooldownText})`
@@ -435,8 +442,8 @@ const ControlPanel = () => {
                   <CommandButton
                     label="Release Selected"
                     color="red"
-                    disabled={generalActionDisabled}
-                    tooltip={reasonForGeneralAction}
+                    disabled={!!reasonForRelease}
+                    tooltip={reasonForRelease}
                     onClick={() => act('release_selected')}
                   />
                 </Stack.Item>

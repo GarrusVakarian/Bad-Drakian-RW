@@ -32,7 +32,7 @@
 							/obj/structure/closet/dirthole/closed/loot = 3,
 							/obj/structure/flora/roguegrass/swampweed = 10,
 							/obj/structure/flora/roguegrass/bush/westleach = 10,
-							/obj/structure/flora/roguegrass/maneater/real/juvenile = 3,
+							/obj/structure/flora/roguegrass/maneater/real/small = 3,
 							/obj/structure/deadbodyrandom/med = 0.3,
 						/obj/structure/zizo_bane = 2,
 						/obj/effect/landmark/hunting_spawner = 3)

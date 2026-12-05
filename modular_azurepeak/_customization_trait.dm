@@ -60,7 +60,7 @@
 
 /datum/customization_trait/proc/prosthetics_fit_preferences(datum/preferences/prefs)
 	for(var/limb_type as anything in get_fitted_prosthetics())
-		if(!prefs.pref_species?.can_fit_prosthetic(prosthetic_zone(limb_type), !!prefs.taur_type))
+		if(!prefs.pref_species?.can_fit_prosthetic(limb_type, !!prefs.taur_type))
 			return FALSE
 	return TRUE
 
@@ -75,9 +75,7 @@
 
 /datum/customization_trait/proc/prosthetics_fit_character(mob/living/carbon/human/recipient)
 	for(var/limb_type as anything in get_fitted_prosthetics())
-		var/zone = prosthetic_zone(limb_type)
-		var/obj/item/bodypart/limb = recipient.get_bodypart(zone)
-		if(!recipient.can_fit_prosthetic(zone) || (limb && !limb.is_organic_limb()))
+		if(!recipient.can_fit_starting_prosthetic(limb_type))
 			to_chat(recipient, span_warning("I cannot fit [name] to this body."))
 			return FALSE
 	return TRUE
@@ -170,5 +168,5 @@
 	if(current_triumphs < triumph_cost)
 		return FALSE
 
-	recipient.adjust_triumphs(-triumph_cost, FALSE)
+	recipient.spend_spawn_triumphs(triumph_cost)
 	return TRUE

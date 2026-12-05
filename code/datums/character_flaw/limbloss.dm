@@ -3,7 +3,7 @@
 	var/prosthetic_type
 
 /datum/charflaw/limbloss/fits_prosthetic_preferences(datum/preferences/prefs)
-	return prefs.pref_species?.can_fit_prosthetic(lost_zone, !!prefs.taur_type)
+	return prefs.pref_species?.can_fit_prosthetic(prosthetic_type, !!prefs.taur_type)
 
 /datum/charflaw/limbloss/on_mob_creation(mob/user)
 	if(!ishuman(user))

@@ -239,7 +239,7 @@
       \ do not violate these licenses. -->"
 2026-06-20:
   Rayforx:
-  - balance: Juvenile size increases to 0.75 the size of a normal man eater.
+  - balance: Small maneaters now start at 0.75 times the size of a full-sized maneater.
   Skyglazer:
   - rscadd: Gives the Estoc a special attack, in line with other weapons.
   The-Sun-In-Splendour:

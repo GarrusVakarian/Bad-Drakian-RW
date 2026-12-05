@@ -2,8 +2,7 @@
  * collar_master — mind-based component that lets a player act as a "master" over bound pets.
  *
  * Ownership model:
- *   - The component attaches to a /datum/mind, not a body. If the master mind body-swaps, the
- *     component travels with the mind and the verbs are re-added to the new body via _JoinParent/_RemoveFromParent.
+ *   - The component attaches to a /datum/mind. The master controls follow that mind to its new body.
  *   - my_pets: pets currently active under this master (have full signal hooks).
  *   - registered_pets: pets with at least the base attack-gate signal hooks wired up.
  *     In practice these are the same population; registered_pets is used to guard the explicit remove_pet path.
@@ -68,6 +67,13 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	// - high_pop_feedback_until is a per-pet/per-channel suppression map used only for feedback throttling.
 	var/datum/mind/mindparent
 	var/list/my_pets = list()
+	/// Bound wearers whose current form cannot equip the collar. Only release is available.
+	var/list/suspended_collar_pets = list()
+	var/static/list/master_verbs = list(
+		/mob/proc/collar_master_control_ui,
+		/mob/proc/collar_master_help,
+		/mob/proc/collar_master_releaseall,
+	)
 	var/list/temp_selected_pets = list()
 	var/listening = FALSE
 	var/deny_orgasm = FALSE
@@ -120,7 +126,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 // Cleanup hook: release all registered pets and remove master from global tracking.
 /datum/component/collar_master/Destroy(force, silent)
 	. = ..()
-	for(var/pet in my_pets)
+	for(var/pet in (my_pets | suspended_collar_pets))
 		cleanup_pet(pet)
 	GLOB.collar_masters -= mindparent
 
@@ -196,7 +202,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	return TRUE
 
 // Registers a pet under this master and binds control source (collar or cursed chastity).
-/datum/component/collar_master/proc/add_pet(mob/living/carbon/human/pet)
+/datum/component/collar_master/proc/add_pet(mob/living/carbon/human/pet, stabilize = TRUE)
 	if(!pet || (pet in my_pets))
 		return FALSE
 
@@ -214,9 +220,14 @@ GLOBAL_LIST_EMPTY(collar_masters)
 
 	register_pet(pet)
 	send_pet_gain_signal(pet, control_item)
-	queue_binding_stabilization(pet, control_item)
+	if(stabilize)
+		queue_binding_stabilization(pet, control_item)
 
 	return TRUE
+
+/datum/component/collar_master/proc/register_suspended_collar(mob/living/carbon/human/pet)
+	suspended_collar_pets |= pet
+	RegisterSignal(pet, COMSIG_MOB_DEATH, PROC_REF(on_pet_death))
 
 // Sends post-bind flavor feedback to both pet and master.
 /datum/component/collar_master/proc/give_control_feedback(mob/living/carbon/human/pet, obj/item/control_item)
@@ -285,35 +296,12 @@ GLOBAL_LIST_EMPTY(collar_masters)
 /datum/component/collar_master/proc/on_pet_death(datum/source)
 	SIGNAL_HANDLER
 	var/mob/living/carbon/human/pet = source
-	if(!pet || !(pet in my_pets))
+	if(!pet || (!(pet in my_pets) && !(pet in suspended_collar_pets)))
 		return
 	addtimer(CALLBACK(src, PROC_REF(cleanup_pet), pet), 0.1 SECONDS)
 
-// Unregisters the base signal hooks used by the explicit remove path.
-/datum/component/collar_master/proc/unregister_pet_base_signals(mob/living/carbon/human/pet)
-	if(!pet)
-		return FALSE
-
-	UnregisterSignal(pet, list(
-		COMSIG_MOB_SAY,
-		COMSIG_MOB_DEATH,
-		COMSIG_HUMAN_MELEE_UNARMED_ATTACK,
-		COMSIG_MOB_ATTACK_HAND,
-		COMSIG_ITEM_ATTACK,
-		COMSIG_LIVING_ATTACKED_BY
-	))
-
-	return TRUE
-
-// Explicit pet removal path: unregister active signals, then cleanup state.
 /datum/component/collar_master/proc/remove_pet(mob/living/carbon/human/pet)
-	if(!pet || !(pet in registered_pets))
-		return FALSE
-
-	unregister_pet_base_signals(pet)
-	registered_pets -= pet
-	cleanup_pet(pet)
-	return TRUE
+	return cleanup_pet(pet)
 
 // Attack gate: blocks harm intent attacks against master and optionally punishes pet.
 /datum/component/collar_master/proc/on_pet_attack(datum/source, atom/target)
@@ -758,7 +746,9 @@ GLOBAL_LIST_EMPTY(collar_masters)
 			high_pop_feedback_until -= key
 
 	my_pets -= pet
+	suspended_collar_pets -= pet
 	registered_pets -= pet
+	temp_selected_pets -= pet
 	speech_altered_pets -= pet
 	denied_orgasm_pets -= pet
 	return TRUE
@@ -768,6 +758,9 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	if(!pet)
 		return FALSE
 	REMOVE_TRAIT(pet, TRAIT_NUDIST, COLLAR_TRAIT)
+	if(HAS_TRAIT_FROM(pet, TRAIT_LOVESTRUCK, COLLAR_TRAIT))
+		pet.remove_status_effect(/datum/status_effect/in_love)
+		REMOVE_TRAIT(pet, TRAIT_LOVESTRUCK, COLLAR_TRAIT)
 	return TRUE
 
 // Clears the currently active listening tap target if it matches this pet.
@@ -808,7 +801,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 		return FALSE
 
 	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = pet.get_item_by_slot(SLOT_NECK)
-	if(istype(collar) && collar.collar_master == mindparent && HAS_TRAIT_FROM(collar, TRAIT_NODROP, CURSED_ITEM_TRAIT))
+	if(istype(collar) && !QDELETED(collar) && collar.loc == pet && collar.collar_master == mindparent && HAS_TRAIT_FROM(collar, TRAIT_NODROP, CURSED_ITEM_TRAIT))
 		pet.dropItemToGround(collar, force = TRUE)
 
 	var/obj/item/chastity/device = pet.chastity_device
@@ -829,40 +822,52 @@ GLOBAL_LIST_EMPTY(collar_masters)
 		to_chat(mindparent.current, span_warning("[pet] is no longer under your control!"))
 	return TRUE
 
-// Centralized pet cleanup: traits, timers, listening links, and control-item release.
-/datum/component/collar_master/proc/cleanup_pet(mob/living/carbon/human/pet)
-	if(!pet || !(pet in my_pets))
-		return FALSE
-
+/datum/component/collar_master/proc/detach_pet_for_transfer(mob/living/carbon/human/pet)
 	cleanup_pet_signals(pet)
 	cleanup_pet_tracking(pet)
 	cleanup_pet_traits(pet)
 	cleanup_pet_listening_state(pet)
 	cleanup_pet_timers(pet)
-	release_pet_control_item(pet)
+
+// Centralized pet cleanup: traits, timers, listening links, and control-item release.
+/datum/component/collar_master/proc/cleanup_pet(mob/living/carbon/human/pet)
+	if(!pet)
+		return FALSE
+	var/was_suspended = (pet in suspended_collar_pets)
+	if(!was_suspended && !(pet in my_pets))
+		return FALSE
+
+	detach_pet_for_transfer(pet)
+	if(was_suspended)
+		if(pet.suspended_cursed_collar?.collar_master == mindparent)
+			pet.remove_worn_or_suspended_cursed_collar()
+	else
+		release_pet_control_item(pet)
 	send_pet_release_feedback(pet)
 
 	return TRUE
 
-// Adds master control verbs to owner mob when component is attached.
 /datum/component/collar_master/_JoinParent()
 	. = ..()
-	if(mindparent?.current)
-		mindparent.current.verbs += list(
-			/mob/proc/collar_master_control_ui,
-			/mob/proc/collar_master_help,
-			/mob/proc/collar_master_releaseall
-		)
+	var/mob/master = mindparent?.current
+	if(master)
+		master.verbs |= master_verbs
+		RegisterSignal(master, COMSIG_MIND_TRANSFER, PROC_REF(on_master_body_transfer))
 
-// Removes master control verbs when component is detached.
 /datum/component/collar_master/_RemoveFromParent()
-	if(mindparent?.current)
-		mindparent.current.verbs -= list(
-			/mob/proc/collar_master_control_ui,
-			/mob/proc/collar_master_help,
-			/mob/proc/collar_master_releaseall
-		)
+	var/mob/master = mindparent?.current
+	if(master)
+		master.verbs -= master_verbs
+		UnregisterSignal(master, COMSIG_MIND_TRANSFER)
 	. = ..()
+
+/datum/component/collar_master/proc/on_master_body_transfer(mob/previous_body, mob/new_body)
+	SIGNAL_HANDLER
+	UnregisterSignal(previous_body, COMSIG_MIND_TRANSFER)
+	previous_body.verbs -= master_verbs
+	if(mindparent.current == new_body)
+		new_body.verbs |= master_verbs
+		RegisterSignal(new_body, COMSIG_MIND_TRANSFER, PROC_REF(on_master_body_transfer))
 
 // Transfers a broad portion of master's suffering state to pet as punishment/support mechanic.
 /datum/component/collar_master/proc/pass_wounds(mob/living/carbon/human/pet)

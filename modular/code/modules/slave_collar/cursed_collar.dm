@@ -17,6 +17,10 @@
 	var/datum/mind/collar_master = null
 	var/silenced = FALSE
 	var/applying = FALSE
+	/// A body transfer uses inventory hooks without starting a new binding or releasing the old one.
+	var/transferring_binding = FALSE
+	var/transfer_speech_altered = FALSE
+	var/transfer_clothing_forbidden = FALSE
 	/// Invalidates a deferred binding prompt if the collar is equipped again.
 	var/equip_generation = 0
 	/// Round-persistent counter for non-self ejaculation events received by the current wearer.
@@ -73,6 +77,9 @@
 
 /obj/item/clothing/neck/roguetown/cursed_collar/proc/can_bind_to(mob/living/carbon/human/target, datum/mind/master, mob/recipient)
 	if(QDELETED(target) || target.stat == DEAD)
+		return FALSE
+	if(target.suspended_cursed_collar)
+		to_chat(recipient, span_warning("[target] is already bound by a cursed collar."))
 		return FALSE
 	if(!target.client?.prefs?.cursed_collarable)
 		to_chat(recipient, span_warning("[target] has cursed collars disabled in their prefs!"))
@@ -189,7 +196,7 @@
 		return
 
 	equip_generation++
-	if(applying)
+	if(applying || transferring_binding)
 		return
 
 	if(!collar_master)
@@ -237,8 +244,10 @@
 
 /obj/item/clothing/neck/roguetown/cursed_collar/dropped(mob/living/carbon/human/user)
 	. = ..()
-	if(!user || !HAS_TRAIT_FROM(src, TRAIT_NODROP, CURSED_ITEM_TRAIT))
+	if(transferring_binding || !user || !HAS_TRAIT_FROM(src, TRAIT_NODROP, CURSED_ITEM_TRAIT))
 		return
+	transfer_speech_altered = FALSE
+	transfer_clothing_forbidden = FALSE
 	REMOVE_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
 	SEND_SIGNAL(user, COMSIG_CARBON_LOSE_COLLAR)
 
@@ -246,8 +255,25 @@
 	// This avoids an O(n) scan over all active masters on every collar drop.
 	if(collar_master)
 		var/datum/component/collar_master/CM = collar_master.GetComponent(/datum/component/collar_master)
-		if(CM && (user in CM.my_pets))
-			CM.remove_pet(user)
+		CM?.remove_pet(user)
+
+/obj/item/clothing/neck/roguetown/cursed_collar/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
+	. = ..()
+	if(transferring_binding || loc == old_loc || !ishuman(old_loc))
+		return
+	var/mob/living/carbon/human/wearer = old_loc
+	if(wearer.suspended_cursed_collar == src)
+		wearer.suspended_cursed_collar = null
+		dropped(wearer)
+
+/obj/item/clothing/neck/roguetown/cursed_collar/Destroy()
+	if(ishuman(loc))
+		var/mob/living/carbon/human/wearer = loc
+		if(wearer.suspended_cursed_collar == src)
+			wearer.suspended_cursed_collar = null
+			var/datum/component/collar_master/controller = collar_master?.GetComponent(/datum/component/collar_master)
+			controller?.remove_pet(wearer)
+	return ..()
 
 /obj/item/clothing/neck/roguetown/cursed_collar/canStrip(mob/living/carbon/human/stripper, mob/living/carbon/human/owner)
 	// Some strip call sites may not pass owner; infer from loc when possible.
@@ -258,6 +284,82 @@
 		return TRUE
 
 	return ..()
+
+/mob/living/carbon/human
+	/// The bound collar belongs to this body but cannot be worn in its neck slot.
+	var/obj/item/clothing/neck/roguetown/cursed_collar/suspended_cursed_collar
+
+/mob/living/carbon/human/proc/get_bound_cursed_collar()
+	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = suspended_cursed_collar || wear_neck
+	if(istype(collar) && !QDELETED(collar) && collar.loc == src && HAS_TRAIT_FROM(collar, TRAIT_NODROP, CURSED_ITEM_TRAIT))
+		return collar
+	return null
+
+/mob/living/carbon/human/proc/remove_worn_or_suspended_cursed_collar()
+	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = suspended_cursed_collar || wear_neck
+	if(!istype(collar))
+		return FALSE
+	if(collar == suspended_cursed_collar)
+		suspended_cursed_collar = null
+		if(QDELETED(collar) || collar.loc != src)
+			return FALSE
+		collar.forceMove(drop_location())
+		collar.dropped(src)
+		return TRUE
+	return dropItemToGround(collar, force = TRUE)
+
+/mob/living/carbon/human/proc/transfer_cursed_collar_to(mob/living/carbon/human/recipient)
+	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = get_bound_cursed_collar()
+	if(!collar || QDELETED(recipient) || recipient == src)
+		return FALSE
+	var/datum/component/collar_master/controller = collar.collar_master?.GetComponent(/datum/component/collar_master)
+	var/datum/preferences/prefs = recipient.client?.prefs
+	var/obj/item/chastity/device = recipient.chastity_device || recipient.suspended_chastity_device
+	if(!controller || recipient.stat == DEAD || recipient.get_bound_cursed_collar() || device?.chastity_cursed || (prefs && !prefs.cursed_collarable))
+		remove_worn_or_suspended_cursed_collar()
+		return FALSE
+
+	var/was_worn = wear_neck == collar
+	if(was_worn)
+		collar.transfer_speech_altered = (src in controller.speech_altered_pets)
+		collar.transfer_clothing_forbidden = HAS_TRAIT_FROM(src, TRAIT_NUDIST, COLLAR_TRAIT)
+	collar.equip_generation++
+	collar.transferring_binding = TRUE
+	if(was_worn)
+		temporarilyRemoveItemFromInventory(collar, force = TRUE, idrop = FALSE)
+	else
+		suspended_cursed_collar = null
+	controller.detach_pet_for_transfer(src)
+	collar.forceMove(recipient)
+	recipient.suspended_cursed_collar = collar
+	controller.register_suspended_collar(recipient)
+	collar.transferring_binding = FALSE
+	recipient.try_resume_cursed_collar()
+	return TRUE
+
+/mob/living/carbon/human/proc/try_resume_cursed_collar()
+	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = suspended_cursed_collar
+	if(QDELETED(src) || stat == DEAD || QDELETED(collar) || collar.loc != src || wear_neck)
+		return FALSE
+	var/obj/item/chastity/device = chastity_device || suspended_chastity_device
+	if(device?.chastity_cursed)
+		return FALSE
+	var/datum/component/collar_master/controller = collar.collar_master?.GetComponent(/datum/component/collar_master)
+	if(!controller || !(src in controller.suspended_collar_pets) || (src in controller.my_pets))
+		return FALSE
+	collar.transferring_binding = TRUE
+	equip_to_slot_if_possible(collar, SLOT_NECK, disable_warning = TRUE)
+	collar.transferring_binding = FALSE
+	if(wear_neck != collar)
+		return FALSE
+	suspended_cursed_collar = null
+	controller.detach_pet_for_transfer(src)
+	controller.add_pet(src, stabilize = FALSE)
+	if(collar.transfer_speech_altered)
+		controller.speech_altered_pets |= src
+	if(collar.transfer_clothing_forbidden)
+		ADD_TRAIT(src, TRAIT_NUDIST, COLLAR_TRAIT)
+	return TRUE
 
 /obj/item/clothing/neck/roguetown/cursed_collar/doStrip(mob/living/carbon/human/stripper, mob/living/carbon/human/owner)
 	if(!owner && ishuman(loc))
