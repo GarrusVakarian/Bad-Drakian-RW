@@ -567,6 +567,16 @@
 	var/keycontrol_initialized = FALSE
 	climbable = TRUE
 
+/obj/structure/roguemachine/vendor/mobile/purchased
+	keycontrol_initialized = TRUE
+
+/obj/structure/roguemachine/vendor/mobile/purchased/Initialize(mapload)
+	. = ..()
+	keycontrol = "peddler_cart_[GUID()]"
+	var/obj/item/roguekey/cart_key = new(get_turf(src))
+	cart_key.name = "peddler cart key"
+	cart_key.lockid = keycontrol
+
 /obj/structure/roguemachine/vendor/mobile/Move() //Stops cart from being pushed around by explosions and such while locked.
 	if(anchored)
 		return FALSE
