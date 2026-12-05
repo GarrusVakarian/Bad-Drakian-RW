@@ -577,12 +577,15 @@
 		to_chat(user, span_info("This amulet has only one appearance on the talons."))
 		return TRUE
 
-	wrist_display = !wrist_display
+	// Normal equipment can select a sprite independently of the saved display preference.
+	wrist_display = on_talons ? !wrist_display : mob_overlay_icon != 'icons/roguetown/clothing/onmob/wrists.dmi'
 	to_chat(user, span_info("You adjust \the [src] to [wrist_display ? "display on your wrists" : "display around your neck"]."))
 	set_wrist_sprite(wrist_display)
 
 	if(on_talons)
 		wearer.update_inv_shoes()
+	else if(istype(wearer) && wearer.wear_wrists == src)
+		wearer.update_inv_wrists()
 	else if(isliving(loc))
 		var/mob/living/L = loc
 		L.regenerate_clothes()
