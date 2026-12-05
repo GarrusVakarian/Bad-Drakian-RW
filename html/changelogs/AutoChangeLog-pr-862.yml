@@ -1,4 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - rscadd: "Added Heavy Eyelids vice. Causes tiredness (slowly drains your energy til 25%), yawning, brief eye closures. Tea and coffee provide some relief. Can instantly fall asleep when exhausted if eyes close, and configurable sleep talking hook."
