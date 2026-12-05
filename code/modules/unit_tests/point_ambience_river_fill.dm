@@ -34,6 +34,19 @@
 	for(var/list/bucket as anything in fill.buckets)
 		TEST_ASSERT_EQUAL(length(bucket), 0, "Reusable buckets must release their turf references")
 
+	fill.turf_changed(north)
+	TEST_ASSERT_EQUAL(length(fill.dirty), 1, "A terrain notification should wait for the final blocker state")
+	TEST_ASSERT_EQUAL(fill.dirty[north], FALSE, "A new terrain change should still need a blocker check")
+	rebuild_dirty()
+	TEST_ASSERT_EQUAL(fill.rebuilds, 0, "An open tile with unchanged acoustics should not rebuild")
+	north.sound_door_count = 1
+	fill.turf_changed(north)
+	north.sound_door_count = 0
+	fill.turf_changed(north)
+	rebuild_dirty()
+	TEST_ASSERT_EQUAL(fill.rebuilds, 0, "Blocker changes that cancel before processing should not rebuild")
+	TEST_ASSERT_EQUAL(RIVER_FILL_COST(fill.marks[diagonal]), 3, "Skipping a no-op must preserve the path cost")
+
 	// Door counters alone block river reach, even if the underlying turf is transparent
 	north.sound_door_count = 1
 	fill.turf_changed(north)
@@ -41,6 +54,11 @@
 	TEST_ASSERT_NOTNULL(fill.marks[north], "A boundary blocker must retain invalidation metadata")
 	TEST_ASSERT(!RIVER_FILL_AUDIBLE(fill.marks[north]), "Doorway tiles must be silent")
 	TEST_ASSERT_EQUAL(RIVER_FILL_COST(fill.marks[diagonal]), 3, "One open flank permits the diagonal")
+	var/rebuilds_before_recount = fill.rebuilds
+	north.sound_door_count = 2
+	fill.turf_changed(north)
+	rebuild_dirty()
+	TEST_ASSERT_EQUAL(fill.rebuilds, rebuilds_before_recount, "A higher door count on a blocked tile should not rebuild")
 	east.sound_opening_count = 1
 	fill.turf_changed(east)
 	rebuild_dirty()
@@ -81,6 +99,57 @@
 	TEST_ASSERT(river.vv_edit_var("min_volume", 4.5), "River floor must remain editable")
 	TEST_ASSERT_EQUAL(river.floor_ratio, 0.1, "A floor edit must update the ratio used by the send")
 	qdel(river)
+
+/// The first box can publish a blocker from the next box while missing its furthest affected turf.
+/datum/unit_test/point_ambience_river_fill/overlapping_boxes
+	var/list/saved_floor_types = list()
+
+/datum/unit_test/point_ambience_river_fill/overlapping_boxes/Run()
+	fill = new
+	var/turf/origin = run_loc_floor_bottom_left
+	var/reach = POINT_AMBIENCE_RIVER_FILL_RANGE
+	var/turf/first = origin
+	var/turf/left_seed = locate(origin.x + 1, origin.y, origin.z)
+	var/turf/second = locate(origin.x + 2 * reach, origin.y, origin.z)
+	var/turf/right_seed = locate(second.x + 1, origin.y, origin.z)
+	var/turf/last = locate(right_seed.x + 1, origin.y, origin.z)
+	var/turf/far = locate(right_seed.x + reach, origin.y, origin.z)
+	TEST_ASSERT_NOTNULL(far, "The test level must fit both rebuild boxes")
+
+	// The unit-test room is too short for this case, so extend its floor on the test z-level.
+	for(var/turf/tile as anything in block(origin, far))
+		if(!isfloorturf(tile))
+			saved_floor_types[tile] = tile.type
+			tile.ChangeTurf(/turf/open/floor/rogue/blocks)
+
+	for(var/turf/changed as anything in list(first, second, last))
+		saved_turfs[changed] = list(changed.sound_door_count, changed.sound_opening_count)
+	fill.tile_added(left_seed)
+	fill.tile_added(right_seed)
+	fill.build()
+	TEST_ASSERT(RIVER_FILL_AUDIBLE(fill.marks[far]), "The far tile should start exactly within reach of the right seed")
+	for(var/turf/changed as anything in list(first, second, last))
+		changed.sound_door_count++
+		fill.turf_changed(changed)
+
+	fill.rebuild_box()
+	TEST_ASSERT_EQUAL(fill.rebuilds, 1, "The first call should rebuild one box")
+	TEST_ASSERT_EQUAL(length(fill.dirty), 1, "The change outside that box must stay queued")
+	TEST_ASSERT_NOTNULL(fill.marks[last], "The overlap should already publish the last blocker's mark")
+	TEST_ASSERT(!RIVER_FILL_AUDIBLE(fill.marks[last]), "The overlap should already publish the last blocker's new state")
+	TEST_ASSERT(RIVER_FILL_AUDIBLE(fill.marks[far]), "The first box should not reach the far tile")
+
+	sleep(world.tick_lag)
+	// A later notification must not reset an already confirmed change.
+	fill.turf_changed(last)
+	rebuild_dirty()
+	TEST_ASSERT_EQUAL(fill.rebuilds, 2, "The second box must rebuild even though the blocker now matches")
+	TEST_ASSERT_NULL(fill.marks[far], "The second rebuild must remove the stale river sound")
+
+/datum/unit_test/point_ambience_river_fill/overlapping_boxes/Destroy()
+	for(var/turf/tile as anything in saved_floor_types)
+		tile.ChangeTurf(saved_floor_types[tile])
+	return ..()
 
 /datum/unit_test/point_ambience_river_fill/Destroy()
 	for(var/turf/changed as anything in saved_turfs)

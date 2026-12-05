@@ -35,7 +35,7 @@
 	var/list/marks = list()
 	/// Eligible river turfs, keyed to TRUE. These seed the fill, not the source index
 	var/list/seeds = list()
-	/// Marked turfs that changed and are not refilled yet, each keyed to TRUE
+	/// Pending turfs. FALSE needs a blocker check. TRUE must rebuild, including after a tick boundary.
 	var/list/dirty = list()
 	var/next = 0
 	/// Whether the initial fill has run, after map and template placement at server init
@@ -74,8 +74,8 @@
  * turf is beyond the budget or behind an already marked blocker.
  */
 /datum/point_ambience_river_fill/proc/turf_changed(turf/changed)
-	if(done && !isnull(marks[changed]))
-		dirty[changed] = TRUE
+	if(done && !isnull(marks[changed]) && isnull(dirty[changed]))
+		dirty[changed] = FALSE
 
 /**
  * Builds river reach after map and template placement, at server init.
@@ -107,6 +107,8 @@
 	if(!length(dirty))
 		return
 	var/list/changed_bounds = take_dirty_box()
+	if(!changed_bounds)
+		return
 	rebuilds++
 	var/region_z = changed_bounds[RIVER_FILL_BOX_Z]
 	var/region_min_x = max(changed_bounds[RIVER_FILL_BOX_MIN_X] - POINT_AMBIENCE_RIVER_FILL_RANGE, 1)
@@ -124,22 +126,33 @@
 	rebuilt_marks.Cut()
 
 /**
- * Takes the first dirty turf and every other dirty turf that fits in one box with it.
+ * Filters terrain changes before the first box can update the published marks. Changes outside
+ * this box stay confirmed: an overlapping rebuild may update their blocker bits without updating
+ * all the turfs they affect. Seed additions and removals are already confirmed when queued.
  *
- * A box spans at most twice the reach on each axis. Turfs that do not fit stay dirty for the next
- * call. Returns z, min x, min y, max x, max y in RIVER_FILL_BOX_* field order.
+ * A box spans at most twice the reach on each axis. Returns null if every entry was a no-op.
  */
 /datum/point_ambience_river_fill/proc/take_dirty_box()
 	PRIVATE_PROC(TRUE)
 	var/list/changed_turfs = dirty
 	dirty = list()
-	var/turf/first_changed = changed_turfs[1]
-	var/changed_z = first_changed.z
-	var/changed_min_x = first_changed.x
-	var/changed_min_y = first_changed.y
-	var/changed_max_x = first_changed.x
-	var/changed_max_y = first_changed.y
+	var/changed_z
+	var/changed_min_x
+	var/changed_min_y
+	var/changed_max_x
+	var/changed_max_y
 	for(var/turf/changed as anything in changed_turfs)
+		if(!changed_turfs[changed])
+			var/old_mark = marks[changed]
+			if(!isnull(old_mark) && !!(old_mark & RIVER_FILL_BLOCKED_BIT) == !!RIVER_FILL_BLOCKED(changed))
+				continue
+		if(isnull(changed_z))
+			changed_z = changed.z
+			changed_min_x = changed.x
+			changed_min_y = changed.y
+			changed_max_x = changed.x
+			changed_max_y = changed.y
+			continue
 		var/fits = changed.z == changed_z \
 			&& max(changed_max_x, changed.x) - min(changed_min_x, changed.x) <= POINT_AMBIENCE_RIVER_FILL_RANGE * 2 \
 			&& max(changed_max_y, changed.y) - min(changed_min_y, changed.y) <= POINT_AMBIENCE_RIVER_FILL_RANGE * 2
@@ -150,6 +163,8 @@
 		changed_min_y = min(changed_min_y, changed.y)
 		changed_max_x = max(changed_max_x, changed.x)
 		changed_max_y = max(changed_max_y, changed.y)
+	if(isnull(changed_z))
+		return null
 	return list(changed_z, changed_min_x, changed_min_y, changed_max_x, changed_max_y)
 
 /**
