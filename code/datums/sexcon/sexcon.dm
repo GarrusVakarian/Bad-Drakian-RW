@@ -1276,13 +1276,18 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if((species_traits && (NOBLOOD in species_traits)) || HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) || HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
 			return FALSE
 		oxygen_before = getOxyLoss()
+		var/oxygen_cap = maxHealth + 50
 		var/damage_multiplier = CONFIG_GET(number/damage_multiplier)
+		if(use_damage_event && dna?.species)
+			// Match the additional scaling in the species' OXY damage event.
+			damage_multiplier *= max(0, 1 - dna.species.armor / 100)
+			damage_multiplier *= max(0, 1 - physiology.damage_resistance / 100) * physiology.oxy_mod
 		if(damage_multiplier > 0)
 			// The health calculation uses maxHealth - oxygen loss when oxygen is the worst damage.
-			amount = min(amount, max(0, maxHealth + 50 - oxygen_before) / damage_multiplier)
+			amount = min(amount, max(0, oxygen_cap - oxygen_before) / damage_multiplier)
 		if(amount <= 0)
 			// A second active action can maintain an existing hold even at the damage cap.
-			if(!QDELETED(action_controller) && oxygen_before == maxHealth + 50 && holds_panel_oxygen_crit())
+			if(!QDELETED(action_controller) && round(oxygen_before - oxygen_cap, DAMAGE_PRECISION) == 0 && holds_panel_oxygen_crit())
 				record_panel_oxygen_session(action_controller, use_damage_event)
 			return FALSE
 	var/result = use_damage_event ? apply_damage(amount, OXY) : adjustOxyLoss(amount)

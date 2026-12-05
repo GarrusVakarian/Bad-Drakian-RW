@@ -58,11 +58,17 @@
 	controller.force = SEX_FORCE_LUDICROUS
 	recipient.setOxyLoss(0)
 	var/original_multiplier = CONFIG_GET(number/damage_multiplier)
+	var/original_oxygen_modifier = recipient.physiology.oxy_mod
+	var/original_species_armor = recipient.dna.species.armor
 	CONFIG_SET(number/damage_multiplier, 2)
+	recipient.physiology.oxy_mod = 2
+	recipient.dna.species.armor = 25
 	recipient.adjust_panel_oxygen_loss(300, controller, use_damage_event = TRUE)
 	var/capped_oxygen = recipient.getOxyLoss()
 	CONFIG_SET(number/damage_multiplier, original_multiplier)
-	TEST_ASSERT_EQUAL(capped_oxygen, recipient.maxHealth + 50, "Extreme damage must stop at -50 after global scaling")
+	recipient.physiology.oxy_mod = original_oxygen_modifier
+	recipient.dna.species.armor = original_species_armor
+	TEST_ASSERT_EQUAL(capped_oxygen, recipient.maxHealth + 50, "Extreme damage must stop at -50 after global, armor, and physiology scaling")
 	TEST_ASSERT_EQUAL(recipient.health, -50, "The extreme oxygen event should do no more than the allowed damage")
 	TEST_ASSERT(recipient.stat != DEAD, "The extreme oxygen event must leave the recipient alive")
 	TEST_ASSERT(recipient.holds_panel_oxygen_crit(), "An active extreme hit should maintain the hold")
