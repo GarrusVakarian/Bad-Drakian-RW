@@ -303,24 +303,31 @@
 /proc/describe_cross_map_tracking(turf/origin, turf/target)
 	var/datum/loaded_map_region/origin_region = SSmapping.get_loaded_map_region(origin)
 	var/datum/loaded_map_region/target_region = SSmapping.get_loaded_map_region(target)
-	if(target_region && origin_region == target_region)
-		return null
-
+	var/area/origin_area = get_area(origin)
 	var/area/target_area = get_area(target)
-	if(!origin_region && !target_region && origin.z == target.z && get_area(origin) == target_area)
-		return null
+	var/origin_realm = get_tracking_realm_name(origin_area)
+	var/target_realm = get_tracking_realm_name(target_area)
+	if(origin_realm == target_realm)
+		if(target_region && origin_region == target_region)
+			return null
+		if(!origin_region && !target_region && origin.z == target.z && origin_area == target_area)
+			return null
 
-	// These realms share the compiled map with other areas.
-	if(istype(target_area, /area/rogue/indoors/deathsedge))
-		return "in Death's Precipice"
-	if(istype(target_area, /area/rogue/underworld/dream))
-		return "in the Abyssal Dream"
-	if(istype(target_area, /area/rogue/underworld/adventurespawn))
-		return "in the Wayfarer's Dream"
-
+	if(target_realm)
+		return "in [target_realm]"
 	if(target_region?.tracking_name)
 		return "in [html_encode(target_region.tracking_name)]"
 	return "somewhere beyond this region"
+
+/// These realms share compiled map bounds with other areas.
+/proc/get_tracking_realm_name(area/location)
+	if(istype(location, /area/rogue/indoors/deathsedge))
+		return "Death's Precipice"
+	if(istype(location, /area/rogue/underworld/dream))
+		return "the Abyssal Dream"
+	if(istype(location, /area/rogue/underworld/adventurespawn))
+		return "the Wayfarer's Dream"
+	return null
 
 /// Describes the relative position of a target on a different z-level.
 /proc/describe_cross_level_tracking(turf/origin, turf/target, distance_unit = "tile", count_levels = FALSE)

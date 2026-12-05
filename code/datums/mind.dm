@@ -36,6 +36,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/assassin_mark_type = ASSASSIN_MARK_DEATH
 	var/assassin_mark_resolved = FALSE
 	var/datum/weakref/assassin_warning_due
+	var/datum/weakref/assassin_warning_body
+	var/assassin_warning_at = 0
 	var/datum/assassin_mark_duel/active_assassin_duel
 	var/key
 	var/name				//replaces mob/var/original_name

@@ -649,7 +649,7 @@
 		var/number = 2
 		while(marked_targets[unique_label])
 			unique_label = "[label] ([number++])"
-		marked_targets[unique_label] = target
+		marked_targets[unique_label] = identity
 	var/list/details = list()
 	for(var/mark_type in marks)
 		var/list/marked_targets = targets_by_mark[mark_type]
@@ -664,7 +664,8 @@
 	var/choice = tgui_input_list(H, "Choose a target.", "Assassin's Marks", targets, strict_modern = TRUE, option_details = details)
 	if(!choice || !can_track_assassin_mark(H))
 		return
-	var/mob/living/carbon/human/prey = targets[choice]
+	var/mob/living/carbon/human/identity = targets[choice]
+	var/mob/living/carbon/human/prey = identity?.get_shapeshift_actor()
 	var/mark_type = get_assassin_mark_type(prey)
 	var/turf/origin = get_turf(H)
 	var/turf/destination = get_turf(prey)
@@ -672,7 +673,7 @@
 		to_chat(H, span_warning("The dagger has lost that mark."))
 		return
 
-	var/name = html_encode(prey.get_shapeshift_owner().real_name)
+	var/name = html_encode(identity.real_name)
 	to_chat(H, span_notice("[name] — [mark_type]. [assassin_mark_instructions(mark_type)]"))
 	var/map_clue = describe_cross_map_tracking(origin, destination)
 	if(map_clue)
