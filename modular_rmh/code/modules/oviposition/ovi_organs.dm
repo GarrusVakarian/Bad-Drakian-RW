@@ -104,8 +104,8 @@
 		to_chat(src, span_notice("My eggs are replenished."))
 
 /// Called from cum_into() once per climax. Ovipositors implant into whoever took the load.
-/datum/sex_controller/proc/modular_try_oviposit(mob/living/carbon/human/receiver, oral, orifice)
-	if(oral || !orifice || !istype(receiver) || receiver == user)
+/datum/sex_controller/proc/modular_try_oviposit(mob/living/carbon/human/receiver, orifice)
+	if(!orifice || !istype(receiver) || receiver == user)
 		return
 	var/obj/item/organ/penis/ovipositor = user.getorganslot(ORGAN_SLOT_PENIS)
 	if(!ovipositor?.egg_settings || ovipositor.eggs_stored <= 0)

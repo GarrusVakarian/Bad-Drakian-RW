@@ -587,7 +587,7 @@
 			if(consume_charge && ((orifice & SEX_PART_TAIL_MAW) || !defer_leak))
 				apply_creampie_drip(splashed_user, orifice, use_long = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, added_duration = get_leakage_duration(), load_color = (source_part & SEX_PART_TAIL_MAW) ? null : get_testicle_load_color())
 	if(consume_charge)
-		modular_try_oviposit(splashed_user, oral, orifice)
+		modular_try_oviposit(splashed_user, orifice)
 	if(effective_target?.has_flaw(/datum/charflaw/addiction/lovefiend))
 		effective_target.sate_addiction(/datum/charflaw/addiction/lovefiend)
 	if(effective_target?.has_flaw(/datum/charflaw/addiction/baothamarked))
