@@ -23,7 +23,10 @@
 		QDEL_NULL(standardized_sprite)
 		return
 	if(!standardized_sprite)
-		add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/standardized_sprite, "standardized_own_sprite", image(loc = src), AA_TARGET_SEE_APPEARANCE | AA_MATCH_TARGET_OVERLAYS)
+		var/image/owner_image = image(loc = src)
+		owner_image.alpha = 0
+		owner_image.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+		add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/standardized_sprite, "standardized_own_sprite", owner_image, AA_TARGET_SEE_APPEARANCE | AA_MATCH_TARGET_OVERLAYS)
 
 /mob/living/carbon/human/update_sneak_invis(reset = FALSE)
 	if(!standardized_sprite)
@@ -127,13 +130,20 @@
 			theImage.mouse_opacity = body.mouse_opacity ? MOUSE_OPACITY_ICON : MOUSE_OPACITY_TRANSPARENT
 			pose.Scale(shrink, shrink)
 			theImage.transform = pose
-			theImage.pixel_x = standardized_sprite_offset(body.pixel_x, frame["width"], world.icon_size, shrink)
-			theImage.pixel_y = standardized_sprite_offset(body.pixel_y, frame["height"], world.icon_size, shrink, !body.lying)
+			if(istype(body.dna?.species, /datum/species/dragon))
+				// Dream Seeker already anchors the scaled canvas. Compensate for the artwork's vertical padding.
+				theImage.pixel_x = round((body.pixel_x - body.get_standard_pixel_x_offset()) * shrink, 1)
+				theImage.pixel_y = (body.lying ? -5 : -11) + round((body.pixel_y - body.get_standard_pixel_y_offset(body.lying)) * shrink, 1)
+			else
+				theImage.pixel_x = standardized_sprite_offset(body.pixel_x, frame["width"], world.icon_size, shrink)
+				theImage.pixel_y = standardized_sprite_offset(body.pixel_y, frame["height"], world.icon_size, shrink, !body.lying)
 			body.update_vision_cone()
 			return
 
 	// Let the real appearance handle unscaled bodies and visibility transitions.
 	var/had_override = theImage.override
+	theImage.alpha = 0
+	theImage.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	if(had_override)
 		theImage.override = FALSE
 		theImage.icon = null
