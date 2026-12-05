@@ -31,11 +31,17 @@
 	)
 	cmode_music = 'sound/music/Iconoclast.ogg'
 
-/datum/outfit/job/roguetown/bandit/iconoclast/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/bandit/iconoclast
+	r_hand = /obj/item/rogueweapon/woodstaff
+	head = /obj/item/clothing/head/roguetown/roguehood
+	armor = /obj/item/clothing/suit/roguetown/armor/plate
+	beltr = /obj/item/rogueweapon/katar
+	shirt = /obj/item/clothing/suit/roguetown/shirt/shortshirt/random
+	shoes = /obj/item/clothing/shoes/roguetown/shortboots
+	cloak = /obj/item/clothing/cloak/raincloak/furcloak/brown
+
+/datum/outfit/job/roguetown/bandit/iconoclast/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
-	if(!(istype(H.patron, /datum/patron/inhumen/matthios)))
-		to_chat(H, span_warning("Matthios embraces me.. I must uphold his creed. I am his light in the darkness."))
-		H.set_patron(/datum/patron/inhumen/matthios)
 	belt = /obj/item/storage/belt/rogue/leather
 	pants = /obj/item/clothing/under/roguetown/trou/leather
 	backr = /obj/item/storage/backpack/rogue/satchel
@@ -46,6 +52,11 @@
 		/obj/item/ritechalk = 1,
 	)
 	id = /obj/item/mattcoin
+	if(visualsOnly)
+		return
+	if(!(istype(H.patron, /datum/patron/inhumen/matthios)))
+		to_chat(H, span_warning("Matthios embraces me.. I must uphold his creed. I am his light in the darkness."))
+		H.set_patron(/datum/patron/inhumen/matthios)
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_MAJOR, start_maxed = TRUE) // Starts off maxed out.
 	var/list/subtype = list("Chosen of Matthios", "Golden Serpent")
@@ -58,13 +69,6 @@
 		H.set_blindness(0)
 		switch(subtype_choice)
 			if("Chosen of Matthios")
-				r_hand = /obj/item/rogueweapon/woodstaff
-				head = /obj/item/clothing/head/roguetown/roguehood
-				armor = /obj/item/clothing/suit/roguetown/armor/plate
-				beltr = /obj/item/rogueweapon/katar
-				shirt = /obj/item/clothing/suit/roguetown/shirt/shortshirt/random
-				shoes = /obj/item/clothing/shoes/roguetown/shortboots
-				cloak = /obj/item/clothing/cloak/raincloak/furcloak/brown
 				ADD_TRAIT(H, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
 				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_EXPERT, TRUE)
@@ -73,13 +77,15 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_MASTER, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_MASTER, TRUE)
 			if("Golden Serpent") // Pure Pugilist no dodge expert, and unable to use any and all kind of weapons PURE UNARMED.
+				r_hand = null
+				beltr = null
+				cloak = null
 				head = /obj/item/clothing/head/roguetown/headband/monk
 				mask = /obj/item/clothing/mask/rogue/eyepatch
 				wrists = /obj/item/clothing/wrists/roguetown/bracers/cloth/monk
 				gloves = /obj/item/clothing/gloves/roguetown/bandages/weighted
 				armor = /obj/item/clothing/suit/roguetown/armor/regenerating/skin/body/goldenserpent
 				shirt = /obj/item/clothing/suit/roguetown/shirt/robe/monk/holy
-				shoes = /obj/item/clothing/shoes/roguetown/shortboots
 				var/obj/effect/proc_holder/spell/raze = H.mind.get_spell(/obj/effect/proc_holder/spell/invoked/raze)
 				if(istype(raze))
 					H.mind.RemoveSpell(raze)
@@ -110,8 +116,10 @@
 						H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/headbutt)
 				H.fit_starting_prosthetic(/obj/item/bodypart/l_arm/prosthetic/bronzeleft/fitted)
 
-/datum/outfit/job/roguetown/bandit/iconoclast/post_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/bandit/iconoclast/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	. = ..()
+	if(visualsOnly)
+		return
 	for(var/datum/bounty/b in GLOB.head_bounties)
 		if(b.target == H.real_name || b.target_hidden == H.real_name)
 			H.change_stat(STATKEY_STR, 1)
