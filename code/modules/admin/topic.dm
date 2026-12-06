@@ -764,7 +764,8 @@
 	else if(href_list["mute"])
 		if(!check_rights(R_BAN))
 			return
-		cmd_admin_mute(href_list["mute"], text2num(href_list["mute_type"]))
+		var/mute_type = text2num(href_list["mute_type"])
+		cmd_admin_mute(href_list["mute"], mute_type, confirm_mute = mute_type == MUTE_LOOC && href_list["confirm_mute"])
 
 	else if(href_list["c_mode"])
 		return HandleCMode()
@@ -902,8 +903,10 @@
 		if(QDELETED(H) || H.client || !H.last_logout_time || H.is_stored_in_alternate_form())
 			to_chat(usr, span_warning("That character is no longer eligible for slumber fartravel."))
 			return
-		log_admin("[key_name(usr)] has fartraveled slumbering [key_name(H)] after [DisplayTimeText(world.time - H.last_logout_time, 1)] in a deep slumber.")
-		message_admins(span_adminnotice("[key_name_admin(usr)] has fartraveled slumbering [key_name_admin(H)] after [DisplayTimeText(world.time - H.last_logout_time, 1)] in a deep slumber."))
+		var/job_name = H.get_admin_job_name()
+		var/time_away = DisplayTimeText(world.time - H.last_logout_time, 1)
+		log_admin("[key_name(usr)] has fartraveled slumbering [key_name(H)], job [job_name], after [time_away] in a deep slumber.")
+		message_admins(span_adminnotice("[key_name_admin(usr)] has fartraveled slumbering [key_name_admin(H)], job [job_name], after [time_away] in a deep slumber."))
 		H.admin_send_back_to_lobby(usr, TRUE)
 
 	else if(href_list["revive"])

@@ -38,7 +38,7 @@ GLOBAL_DATUM_INIT(disconnected_players_panel, /datum/disconnected_players_panel,
 			"ckey" = L.ckey,
 			// Wildshape forms already name themselves "form (real name)".
 			"name" = (body == L || findtext(L.real_name, body.real_name)) ? L.real_name : "[body.real_name] (as [L.real_name])",
-			"role" = L.get_disconnected_admin_alert_job_name(),
+			"role" = L.get_admin_job_name(" / "),
 			// Null without a job. A total of -1 means the job has unlimited slots.
 			"slots_open" = job ? job.total_positions - job.current_positions : null,
 			"slots_total" = job?.total_positions,
@@ -119,9 +119,11 @@ GLOBAL_DATUM_INIT(disconnected_players_panel, /datum/disconnected_players_panel,
 	var/list/fartraveled = list()
 	for(var/mob/living/L as anything in slumbering)
 		var/time_away = DisplayTimeText(world.time - L.last_logout_time, 1)
+		var/mob/living/carbon/human/body = L.get_real_body()
+		var/job_name = body.get_admin_job_name()
 		// Logged before deletion so the record survives a runtime partway through the batch.
-		log_admin("[key_name(user)] has fartraveled slumbering [key_name(L)] after [time_away] in a deep slumber.")
-		fartraveled += "[L.ckey] ([time_away])"
+		log_admin("[key_name(user)] has fartraveled slumbering [key_name(L)], job [job_name], after [time_away] in a deep slumber.")
+		fartraveled += "[L.ckey] (job [job_name], [time_away])"
 		L.admin_fartravel(user)
 	if(!length(fartraveled))
 		to_chat(user, span_warning("None of the selected players are still in a deep slumber."))
