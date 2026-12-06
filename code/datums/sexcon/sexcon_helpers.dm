@@ -72,6 +72,19 @@
 		return
 	sexcon.start(target)
 
+/// Match only the dedicated Ctrl+Shift+left-click gesture.
+/proc/is_erp_panel_click(list/modifiers)
+	return modifiers["left"] && modifiers["ctrl"] && modifiers["shift"] && !modifiers["middle"] && !modifiers["right"]
+
+/mob/living/carbon/human/proc/open_erp_panel_on_target(mob/living/carbon/human/target)
+	if(!can_open_erp_panel())
+		to_chat(src, span_warning("I can't open the ERP panel right now. Check that ERP panel interactions are enabled in Content Toggles."))
+		return
+	if(!is_erp_panel_target(target, view(1, src)))
+		to_chat(src, span_warning("That character is unavailable or out of reach."))
+		return
+	sexcon.start(target)
+
 /mob/living/carbon/human/proc/erp_panel_enabled()
 	return !!client?.prefs?.sexable
 
