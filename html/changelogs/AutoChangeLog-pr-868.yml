@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Renamed Tailmaws to Enable Tailmaw Content and hid Enable Quiet Chastity when Chastity Content is disabled."
