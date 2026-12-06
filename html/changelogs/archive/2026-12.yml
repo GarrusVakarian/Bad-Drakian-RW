@@ -257,6 +257,9 @@
   - bugfix: Unanswered Eclectic offers close after 30 seconds. Accepting an offer
       requires the caster to remain able to act and hold the token.
 2026-12-06:
+  GarrusVakarian:
+  - map: Here's your stupid keys in your smelly peddler for the Smollhill inn. Fuck
+      you.
   _Rarity:
   - admin: Added a Tie Shoelaces smite.
   - admin: Muting someone from a LOOC chat message now requires confirmation.
@@ -264,6 +267,9 @@
   - bugfix: Compliant characters no longer auto-yield to demands in languages they
       don't understand.
   - map: "The Baron\u2019s balcony door now starts locked on Smollhill and Neuhill."
+  - bugfix: Unlit fire stacks now clear from dragons and other inherently fireproof
+      characters.
+  - bugfix: "Dousing ordinary fire no longer removes Astrata\u2019s Immolation flames."
   mypingishuge:
   - rscadd: Playable Gnolls start with a full vial of water in their pouch.
   - bugfix: The Early Riser Bonus label appears beside the Ready Bonus in the lobby.
@@ -289,3 +295,6 @@
       spell is selected.
   - bugfix: Orbit now lists living free-spawned and summoned player familiars under
       Familiars.
+  - qol: Gnolls know their packmates by name, and Gnoll Howl preserves Stalk.
+  - rscadd: "Marked by Gnolls can be set to Warned or Unwarned. Gnolls can see which\
+      \ quarry won\u2019t receive tracking warnings."
