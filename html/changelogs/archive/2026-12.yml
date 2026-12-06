@@ -204,6 +204,10 @@
   - admin: Right-clicking the skull now opens Orbit for admin ghosts.
   - bugfix: Items taken out of backpacks no longer keep the green storage box.
   - bugfix: Fixed extended-reach melee attacks failing across open space.
+  - rscadd: Added Heavy Eyelids vice. Causes tiredness (slowly drains your energy
+      til 25%), yawning, brief eye closures. Tea and coffee provide some relief. Can
+      instantly fall asleep when exhausted if eyes close, and configurable sleep talking
+      hook.
   mypingishuge:
   - bugfix: Cursed collars now retain their original binding through Werewolf and
       Wild Shape.
