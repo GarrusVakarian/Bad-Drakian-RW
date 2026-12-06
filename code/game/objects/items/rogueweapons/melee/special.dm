@@ -765,6 +765,7 @@
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/peculate(mob/living/carbon/human/target, mob/living/carbon/human/user)
 	var/mob/living/carbon/human/identity = target.get_shapeshift_owner()
 	var/datum/mind/target_mind = target.mind
+	var/datum/mind/assassin_mind = user.mind
 	var/mark_type = get_assassin_mark_type(target)
 	if(!can_peculate(target, user, identity, target_mind, mark_type))
 		to_chat(user, span_warning("I need a corpse with an intact face or a vulnerable death mark with an intact head."))
@@ -772,7 +773,7 @@
 	var/claim_soul = mark_type == ASSASSIN_MARK_DEATH
 	to_chat(user, span_danger(claim_soul ? "I begin to draw out [target]'s soul." : "I begin to steal [target]'s likeness."))
 	var/datum/beam/transfer_beam = user.Beam(target, icon_state = "drain_life", time = 10 SECONDS)
-	if(!do_after(user, 10 SECONDS, target = target, extra_checks = CALLBACK(src, PROC_REF(can_peculate), target, user, identity, target_mind, mark_type)) || !can_peculate(target, user, identity, target_mind, mark_type))
+	if(!do_after(user, 10 SECONDS, target = target, extra_checks = CALLBACK(src, PROC_REF(can_peculate), target, user, identity, target_mind, mark_type)) || !can_peculate(target, user, identity, target_mind, mark_type) || user.mind != assassin_mind)
 		qdel(transfer_beam)
 		return
 	qdel(transfer_beam)

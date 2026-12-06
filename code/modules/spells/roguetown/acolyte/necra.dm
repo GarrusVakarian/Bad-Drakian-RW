@@ -13,14 +13,18 @@
 	associated_skill = /datum/skill/magic/holy
 
 /obj/effect/proc_holder/spell/invoked/shatter_profane_binds/cast(list/targets, mob/living/user)
+	if(QDELETED(user))
+		return FALSE
 	var/obj/item/rogueweapon/huntingknife/idagger/steel/profane/dagger = length(targets) ? targets[1] : null
 	if(!istype(dagger) || !can_shatter_dagger(user, dagger))
 		to_chat(user, span_warning("I need a soul-bearing profane dagger on the ground beside me. Its master must be dead."))
 		revert_cast(user)
 		return FALSE
 	user.visible_message(span_notice("[user] begins invoking Necra over [dagger]."), span_notice("I start calling the bound souls into Necra's keeping."))
-	if(!do_after(user, 20 SECONDS, target = dagger, extra_checks = CALLBACK(src, PROC_REF(can_shatter_dagger), user, dagger)) || !can_shatter_dagger(user, dagger))
-		revert_cast(user)
+	var/datum/mind/ritualist = user.mind
+	if(!do_after(user, 20 SECONDS, target = dagger, extra_checks = CALLBACK(src, PROC_REF(can_shatter_dagger), user, dagger)) || !can_shatter_dagger(user, dagger) || user.mind != ritualist)
+		if(!QDELETED(src) && !QDELETED(user) && user.mind == ritualist)
+			revert_cast(user)
 		return FALSE
 	user.visible_message(span_notice("[dagger] shatters and the bound souls slip free."))
 	qdel(dagger)
@@ -30,7 +34,9 @@
 	if(QDELETED(user) || QDELETED(dagger) || !user.client || user.incapacitated() || !istype(user.patron, /datum/patron/divine/necra) || !isturf(dagger.loc) || !length(dagger.bound_souls))
 		return FALSE
 	var/datum/mind/master = dagger.dagger_owner?.resolve()
-	return user.Adjacent(dagger) && can_see(user, dagger, 1) && !considered_alive(master, enforce_human = FALSE)
+	var/mob/master_body = master?.current
+	var/master_alive = considered_alive(master, enforce_human = FALSE) && !istype(master_body, /mob/living/carbon/spirit)
+	return user.Adjacent(dagger) && can_see(user, dagger, 1) && !master_alive
 
 /obj/effect/proc_holder/spell/targeted/burialrite
 	name = "Burial Rites"

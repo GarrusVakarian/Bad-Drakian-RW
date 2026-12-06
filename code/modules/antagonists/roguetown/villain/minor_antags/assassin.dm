@@ -231,7 +231,7 @@
 		if(ASSASSIN_MARK_PUNISHMENT)
 			return "Make them yield or bring them down, then use Address Mark to deliver your warning and leave them alive."
 		if(ASSASSIN_MARK_DEATH)
-			return "Use the profane dagger to claim their soul."
+			return "Use Peculate with the profane dagger to claim their soul."
 
 /mob/living/carbon/human/proc/address_assassin_mark(mob/living/carbon/human/target as mob in oview(1))
 	set name = "Address Mark"
