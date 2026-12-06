@@ -72,7 +72,7 @@
 	set name = "Report Issue"
 	set desc = ""
 	set category = "-Admin-"
-	var/message = "This will open Bad Drakian's bug reports channel in Discord. Are you sure?"
+	var/message = "This will open Bad Drakian's feedback channel in Discord. Are you sure?"
 	if(GLOB.revdata.testmerge.len)
 		message += "<br>The following experimental changes are active and are probably the cause of any new or sudden issues you may experience. Please check for an existing thread about your issue before posting a new report:<br>"
 		message += GLOB.revdata.GetTestMergeInfo(FALSE)
