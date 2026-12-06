@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Ctrl+Shift+click can open the ERP panel while a middle-mouse intent or spell is selected."
