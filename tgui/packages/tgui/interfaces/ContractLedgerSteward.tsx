@@ -323,7 +323,7 @@ const ComposeView = () => {
     ? 'Drafting...'
     : !type
       ? 'Pick a commission type.'
-      : !region
+      : !regionsForType.includes(region)
         ? isBlockade
           ? 'No blockade to clear.'
           : isHoardRecovery

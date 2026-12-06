@@ -30,13 +30,13 @@
 /mob/living/carbon/human/restrained(ignore_grab = TRUE)
 	. = ((wear_armor && wear_armor.breakouttime) || ..())
 
-/mob/living/carbon/human/check_language_hear(language)
+/mob/living/carbon/human/check_language_hear(language, apply_stress = TRUE)
 	if(!language)
 		return
 	if(wear_neck)
 		if(istype(wear_neck, /obj/item/clothing/neck/roguetown/talkstone))
 			return TRUE
-	if(!has_language(language))
+	if(apply_stress && !has_language(language))
 		if(has_flaw(/datum/charflaw/paranoid))
 			add_stress(/datum/stressevent/paratalk)
 

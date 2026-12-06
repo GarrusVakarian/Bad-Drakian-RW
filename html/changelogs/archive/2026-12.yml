@@ -257,6 +257,13 @@
   - bugfix: Unanswered Eclectic offers close after 30 seconds. Accepting an offer
       requires the caster to remain able to act and hold the token.
 2026-12-06:
+  _Rarity:
+  - admin: Added a Tie Shoelaces smite.
+  - admin: Muting someone from a LOOC chat message now requires confirmation.
+  - admin: Despawn and far-travel logs now show the character's subclass when available.
+  - bugfix: Compliant characters no longer auto-yield to demands in languages they
+      don't understand.
+  - map: "The Baron\u2019s balcony door now starts locked on Smollhill and Neuhill."
   mypingishuge:
   - rscadd: Playable Gnolls start with a full vial of water in their pouch.
   - bugfix: The Early Riser Bonus label appears beside the Ready Bonus in the lobby.
@@ -264,3 +271,21 @@
       between both looks.
   - qol: Added metal casting instructions to the Mechanics dropdown for crucibles,
       hearths, and molds.
+  - qol: Middle-click a raised coif to show or tuck your hair, ears and horns.
+  - qol: Renamed Tailmaws to Enable Tailmaw Content and hid Enable Quiet Chastity
+      when Chastity Content is disabled.
+  - bugfix: Centered normalized Gnoll and transformed Werewolf sprites on their tile,
+      including while prone.
+  - qol: Made standing Gnolls slightly larger when using Toggle Own Sprite Size.
+  - bugfix: Fixed personal payments for mining and caravan contracts. Failed postings
+      leave your balance untouched.
+  - bugfix: A Miner's Lead now picks a region with an available mining contract landmark.
+  - bugfix: Blockade Defense, Hoard Recovery, and Rumors only offer regions with a
+      usable contract site when drafting a new writ.
+  - bugfix: Failed Crown commissions and recalled writs return the full fee. Eligible
+      contracts now collect the Guild cut from the reward recipient's account.
+  - bugfix: "Report Issue now opens Bad Drakian\u2019s Discord feedback channel."
+  - bugfix: Ctrl+Shift+click can open the ERP panel while a middle-mouse intent or
+      spell is selected.
+  - bugfix: Orbit now lists living free-spawned and summoned player familiars under
+      Familiars.

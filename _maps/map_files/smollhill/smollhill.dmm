@@ -12654,6 +12654,7 @@
 "fNo" = (
 /obj/structure/mineral_door/wood/fancywood{
 	name = "Balcony";
+	locked = 1;
 	lockid = "BaronManor"
 	},
 /turf/open/floor/rogue/ruinedwood,
