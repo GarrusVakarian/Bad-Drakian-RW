@@ -284,6 +284,8 @@
       during setup.
   - rscadd: You can now swat a gnoll with its own stick! Sticks can now be used to
       swat and leave temporary welts on unarmored flesh.
+  - bugfix: Apiary bees now find their way around obstacles and recover when their
+      route home is blocked.
   mypingishuge:
   - rscadd: Playable Gnolls start with a full vial of water in their pouch.
   - bugfix: The Early Riser Bonus label appears beside the Ready Bonus in the lobby.
