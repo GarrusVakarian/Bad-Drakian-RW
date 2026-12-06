@@ -229,3 +229,17 @@
 	TEST_ASSERT(new_body.has_status_effect(/datum/status_effect/spawn_triumph_refund), "The same character's new body must receive the remaining refund indicator.")
 	TEST_ASSERT_EQUAL(mind.spawn_refund_window, deadline, "Changing bodies must not restart the refund clock.")
 	TEST_ASSERT_EQUAL(mind.get_spawn_triumph_refund(new_body), 4, "The indicator must follow the existing character's payment record.")
+
+/datum/unit_test/spawn_triumph_refund/indicator_lobby_transfer/Run()
+	var/mob/dead/new_player/lobby = allocate(/mob/dead/new_player, run_loc_floor_bottom_left)
+	var/mob/living/carbon/human/consistent/spawn_refund_test/character = allocate(/mob/living/carbon/human/consistent/spawn_refund_test, run_loc_floor_bottom_left)
+	var/datum/mind/mind = new
+	test_minds += mind
+	lobby.mind = mind
+	mind.current = lobby
+
+	mind.transfer_to(character)
+
+	TEST_ASSERT_NULL(lobby.mind, "Spawning must detach the mind from the lobby mob.")
+	TEST_ASSERT_EQUAL(mind.current, character, "Spawning must transfer the mind to the new character.")
+	TEST_ASSERT(!character.has_status_effect(/datum/status_effect/spawn_triumph_refund), "Spawning must not show a refund before character setup.")
