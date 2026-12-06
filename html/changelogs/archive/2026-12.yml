@@ -270,6 +270,7 @@
   - bugfix: Unlit fire stacks now clear from dragons and other inherently fireproof
       characters.
   - bugfix: "Dousing ordinary fire no longer removes Astrata\u2019s Immolation flames."
+  - rscadd: Goblins can now use the AIMED combat intent.
   mypingishuge:
   - rscadd: Playable Gnolls start with a full vial of water in their pouch.
   - bugfix: The Early Riser Bonus label appears beside the Ready Bonus in the lobby.
@@ -298,3 +299,7 @@
   - qol: Gnolls know their packmates by name, and Gnoll Howl preserves Stalk.
   - rscadd: "Marked by Gnolls can be set to Warned or Unwarned. Gnolls can see which\
       \ quarry won\u2019t receive tracking warnings."
+  - rscadd: Dragons can use Lick the Wounds on themselves or someone nearby.
+  - bugfix: Lick the Wounds safely handles invalid targets and heals characters without
+      a mind.
+  - sound: Lick the Wounds plays its sound when the cast succeeds.

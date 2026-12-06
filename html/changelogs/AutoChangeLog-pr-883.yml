@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Dragons can use Lick the Wounds on themselves or someone nearby."
-  - bugfix: "Lick the Wounds safely handles invalid targets and heals characters without a mind."
-  - sound: "Lick the Wounds plays its sound when the cast succeeds."
