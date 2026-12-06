@@ -217,8 +217,12 @@
 	return tgui_input_list(user, "Choose what the Assassin was hired to do.", "Marked for Reckoning", options, default = default_choice, strict_modern = TRUE, option_details = details)
 
 /proc/get_assassin_mark_type(mob/living/carbon/target)
-	if(QDELETED(target) || !HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
+	if(QDELETED(target))
 		return null
+	if(!HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
+		var/mob/living/carbon/human/human_target = target
+		if(!istype(human_target) || !human_target.is_shapeshift_shell() || !HAS_TRAIT(human_target.get_shapeshift_owner(), TRAIT_ASSASSIN_TARGET))
+			return null
 	var/datum/mind/target_mind = target.mind
 	if(target_mind?.assassin_mark_resolved)
 		return null
@@ -292,12 +296,20 @@
 /proc/assassin_mark_fallen(mob/living/participant)
 	return participant.stat >= UNCONSCIOUS || participant.health < participant.crit_threshold
 
-/// Environmental and third-party collapses should not count on the strength of a stale attacker ref.
-/proc/recent_assassin_mark_hit(mob/living/defeated, mob/living/opponent, earliest_hit)
-	if(defeated.lastattacker_weakref?.resolve() != opponent)
-		return FALSE
-	var/last_hit = defeated.mind?.attackedme?[opponent.real_name]
-	return isnum(last_hit) && last_hit >= earliest_hit
+/mob/living/carbon/human
+	var/datum/weakref/assassin_last_landed_attacker
+	var/assassin_last_landed_hit_at
+
+/// Record damage after it lands. Keep combat attempts in the existing general-purpose logs.
+/mob/living/proc/record_assassin_mark_hit(atom/movable/attacker)
+	if(!ishuman(src) || (!mind?.active_assassin_duel && !HAS_TRAIT(src, TRAIT_ASSASSIN_TARGET)))
+		return
+	var/mob/living/carbon/human/defender = src
+	defender.assassin_last_landed_attacker = WEAKREF(attacker)
+	defender.assassin_last_landed_hit_at = world.time
+
+/proc/recent_assassin_mark_hit(mob/living/carbon/human/defeated, mob/living/opponent, earliest_hit)
+	return defeated.assassin_last_landed_attacker?.resolve() == opponent && defeated.assassin_last_landed_hit_at >= earliest_hit
 
 /proc/complete_assassin_mark(datum/mind/target_mind, datum/antagonist/assassin/assassin)
 	if(QDELETED(target_mind) || target_mind.assassin_mark_resolved)
@@ -389,7 +401,7 @@
 		if(world.time < ready_at || (challenger_lost && target_lost))
 			end_duel("The duel ended without a result.")
 			return
-		var/mob/living/defeated = challenger_lost ? challenger : target
+		var/mob/living/carbon/human/defeated = challenger_lost ? challenger : target
 		var/mob/living/opponent = challenger_lost ? target : challenger
 		if(!defeated.surrendering && !recent_assassin_mark_hit(defeated, opponent, max(ready_at, world.time - 30 SECONDS)))
 			end_duel("The duel ended without a result.")

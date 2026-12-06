@@ -780,14 +780,23 @@
 	if(claim_soul)
 		if(target.stat != DEAD)
 			target.death()
-		if(!can_peculate(target, user, identity, target_mind, mark_type) || target.stat != DEAD)
+		var/mob/living/carbon/human/corpse = get_peculate_corpse(target, identity, target_mind)
+		if(!corpse || !can_peculate(corpse, user, identity, target_mind, mark_type) || user.mind != assassin_mind)
 			return
-		bind_profane_soul(target, user, target_mind)
+		bind_profane_soul(corpse, user, target_mind)
 		return
 	user.copy_physical_features(target)
 	to_chat(user, span_purple("I take on a new face."))
 	ADD_TRAIT(target, TRAIT_DISFIGURED, TRAIT_GENERIC)
 	log_combat(user, target, "stole the likeness of", name)
+
+/// Shapeshift death can move the same mind back and delete the body we targeted.
+/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/get_peculate_corpse(mob/living/carbon/human/target, mob/living/carbon/human/identity, datum/mind/target_mind)
+	if(QDELETED(target) || target.mind != target_mind)
+		target = identity
+	if(!QDELETED(target) && !QDELETED(target_mind) && target.stat == DEAD && target.mind == target_mind && target_mind.current == target)
+		return target
+	return null
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/bind_profane_soul(mob/living/carbon/human/target, mob/living/carbon/human/user, datum/mind/target_mind)
 	var/datum/weakref/body_ref = WEAKREF(target)
