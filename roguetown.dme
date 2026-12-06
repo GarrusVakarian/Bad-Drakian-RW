@@ -1869,6 +1869,7 @@
 #include "code\modules\crafting\recipe_books\book_entries\smelting.dm"
 #include "code\modules\crafting\recipe_books\book_entries\surgery.dm"
 #include "code\modules\crafting\recipe_books\book_entries\cooking\book_entry_brewing.dm"
+#include "code\modules\crafting\recipe_books\book_entries\alchemy_reference.dm"
 #include "code\modules\crafting\recipe_books\book_entries\cooking\book_entry_dishes.dm"
 #include "code\modules\crafting\recipe_books\book_entries\mage\mage_basic.dm"
 #include "code\modules\crafting\recipe_books\book_entries\treasury\economy_guidebook.dm"

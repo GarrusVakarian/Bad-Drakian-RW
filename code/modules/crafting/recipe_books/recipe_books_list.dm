@@ -143,6 +143,17 @@
 		/datum/alch_cauldron_recipe
 		)
 
+/obj/item/recipe_book/alchemy_guide
+	name = "Alchemy Guide"
+	wiki_section = "Guides"
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(
+		/datum/book_entry/alchemy_guide/ingredients,
+		/datum/book_entry/alchemy_guide/cauldron,
+		/datum/book_entry/alchemy_guide/workshop,
+	)
+
 /obj/item/recipe_book/cooking
 	name = "Guide to Brewing"
 	wiki_name = "Brewing"
