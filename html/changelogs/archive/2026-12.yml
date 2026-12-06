@@ -256,3 +256,7 @@
       mark blocks it.
   - bugfix: Unanswered Eclectic offers close after 30 seconds. Accepting an offer
       requires the caster to remain able to act and hold the token.
+2026-12-06:
+  mypingishuge:
+  - rscadd: Playable Gnolls start with a full vial of water in their pouch.
+  - bugfix: The Early Riser Bonus label appears beside the Ready Bonus in the lobby.
