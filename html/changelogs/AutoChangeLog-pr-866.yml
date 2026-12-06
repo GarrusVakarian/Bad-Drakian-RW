@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "The Mechanics hint for masks with a snout sprite now explains how to switch between both looks."
