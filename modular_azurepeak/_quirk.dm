@@ -10,7 +10,14 @@ GLOBAL_LIST_INIT(quirks, init_subtypes_assoc(/datum/quirk))
 /datum/quirk/New()
 	. = ..()
 	if(!istype(src, /datum/quirk/none))
-		name += " ([point_cost] Q-Point[point_cost == 1 ? "" : "s"])"
+		name += " ([get_point_cost_label()])"
+
+/datum/quirk/proc/get_point_cost(datum/preferences/preferences)
+	return point_cost
+
+/datum/quirk/proc/get_point_cost_label(datum/preferences/preferences)
+	var/cost = get_point_cost(preferences)
+	return "[cost] Q-Point[cost == 1 ? "" : "s"]"
 
 /proc/apply_quirk(mob/living/carbon/human/recipient, datum/quirk/quirk_type)
 	if(!quirk_type || istype(quirk_type, /datum/quirk/none))

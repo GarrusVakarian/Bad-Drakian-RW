@@ -308,6 +308,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"hypnotic_presence_text" = hypnotic_presence_text,
 		"hypnotic_presence_style" = hypnotic_presence_style,
 		"milk_production_size" = milk_production_size,
+		"breast_milk_choice" = breast_milk_choice,
 		"loadout" = loadout,
 		"loadout2" = loadout2,
 		"loadout3" = loadout3,
@@ -404,6 +405,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(snapshot["hypnotic_presence_text"])
 	hypnotic_presence_style = sanitize_hypnotic_gaze_style(snapshot["hypnotic_presence_style"])
 	milk_production_size = sanitize_milk_production_size(snapshot["milk_production_size"])
+	breast_milk_choice = sanitize_breast_milk_choice(snapshot["breast_milk_choice"])
 	loadout = snapshot["loadout"]
 	loadout2 = snapshot["loadout2"]
 	loadout3 = snapshot["loadout3"]
@@ -493,6 +495,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"hypnotic_presence_text" = hypnotic_presence_text,
 		"hypnotic_presence_style" = hypnotic_presence_style,
 		"milk_production_size" = milk_production_size,
+		"breast_milk_choice" = breast_milk_choice,
 		"loadout" = loadout?.type,
 		"loadout2" = loadout2?.type,
 		"loadout3" = loadout3?.type,
@@ -593,14 +596,13 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	natural_armor_desc = sanitize_natural_armor_text(preset["natural_armor_desc"])
 
 	quirks = list()
+	breast_milk_choice = sanitize_breast_milk_choice(preset["breast_milk_choice"])
 	virgin_attraction = sanitize_virgin_attraction(preset["virgin_attraction"])
 	gnoll_tracking_unwarned = preset["gnoll_tracking_unwarned"] == TRUE
 	var/quirks_preset = preset["quirks"]
 	if(islist(quirks_preset))
 		for(var/quirk_type in quirks_preset)
-			var/resolved_type = string_to_typepath(quirk_type)
-			if(resolved_type && ispath(resolved_type, /datum/quirk))
-				quirks += new resolved_type()
+			add_saved_quirk(string_to_typepath(quirk_type))
 	normalize_hypnotic_quirks()
 
 	var/vice1_type = string_to_typepath(preset["vice1"])
@@ -1363,8 +1365,17 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		var/datum/quirk/current_quirk = quirks[i]
 
 		html += i == 1 ? "<div class=\"statpack-current\">" : "<div class=\"statpack-current\" style='margin-top: 10px;'>"
-		html += "<div class='statpack-name'>[current_quirk.name]</div>"
-		html += "<div class='statpack-desc'>[current_quirk.desc]</div>"
+		var/quirk_name = current_quirk.name
+		var/quirk_desc = current_quirk.desc
+		var/quirk_custom_text = current_quirk.custom_text
+		if(istype(current_quirk, /datum/quirk/milk_variety))
+			var/datum/quirk/milk_variety/milk_quirk = current_quirk
+			quirk_name = "Milk Variety ([milk_quirk.get_point_cost_label(src)])"
+			if(breast_milk_choice == "Rich Milk")
+				quirk_desc = milk_quirk.rich_desc
+				quirk_custom_text = "<i>[milk_quirk.rich_custom_text]</i>"
+		html += "<div class='statpack-name'>[quirk_name]</div>"
+		html += "<div class='statpack-desc'>[quirk_desc]</div>"
 
 		if(istype(current_quirk, /datum/quirk/redolent))
 			var/scent_display = redolent_scent || get_default_redolent_scent(redolent_type)
@@ -1381,8 +1392,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 		if(istype(current_quirk, /datum/quirk/hunted))
 			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Tracking warnings:</b> [gnoll_tracking_unwarned ? "Unwarned" : "Warned"]</div>"
-		if(current_quirk.custom_text)
-			html += "<div class='statpack-stats' style='margin-top: 4px;'>" + current_quirk.custom_text + "</div>"
+		if(quirk_custom_text)
+			html += "<div class='statpack-stats' style='margin-top: 4px;'>[quirk_custom_text]</div>"
 
 		if(current_quirk.warning_text)
 			html += "<div class='quirk-warning' style='margin-top: 4px;'>" + current_quirk.warning_text + "</div>"
@@ -1419,6 +1430,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(istype(current_quirk, /datum/quirk/hypnotic_gaze))
 			var/presence = istype(current_quirk, /datum/quirk/hypnotic_presence)
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];hypnotic_gaze_action=configure;presence=[presence]'>Configure [presence ? "Presence" : "Gaze"]</a>"
+		if(istype(current_quirk, /datum/quirk/milk_variety))
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_variety_action=configure'>Configure Milk Type ([breast_milk_choice])</a>"
 		if(istype(current_quirk, /datum/quirk/high_milk_production))
 			var/milk_size_name = find_key_by_value(GLOB.named_breast_sizes, milk_production_size) || "Size [milk_production_size]"
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_production_action=configure'>Configure Milk Size ([milk_size_name])</a>"
@@ -2071,6 +2084,13 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					if(QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
 						return
 					milk_production_size = LARGE_BREASTS_SIZE
+				if(istype(selected, /datum/quirk/milk_variety))
+					var/milk_choice = pick_breast_milk_type(quirk_editor, breast_milk_choice)
+					if(!(milk_choice in GLOB.breast_milk_types) || QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
+						return
+					if(check_pick_quirk_conflict(selected.type, TRUE, quirk_editor) || (selected.type in pref_species.restricted_quirks))
+						return
+					breast_milk_choice = milk_choice
 				quirks += new selected.type()
 				if(istype(selected, /datum/quirk/virgin))
 					configure_virgin_attraction(usr)
@@ -2172,6 +2192,22 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		else
 			hypnotic_gaze_text = sanitize_hypnotic_gaze_text(new_text)
 			hypnotic_gaze_style = sanitize_hypnotic_gaze_style(new_style)
+		open_vices_menu(editor)
+		return
+
+	if(href_list["milk_variety_action"] == "configure")
+		var/quirk_type = /datum/quirk/milk_variety
+		var/mob/editor = usr
+		if(!has_quirk(quirk_type) || !editor || !parent || editor.client != parent)
+			return
+		var/editing_slot = default_slot
+		var/previous_choice = breast_milk_choice
+		var/choice = pick_breast_milk_type(editor, previous_choice)
+		if(!(choice in GLOB.breast_milk_types) || QDELETED(editor) || !parent || editor.client != parent || editing_slot != default_slot || !has_quirk(quirk_type) || breast_milk_choice != previous_choice || choice == previous_choice)
+			return
+		save_to_history()
+		breast_milk_choice = choice
+		save_character()
 		open_vices_menu(editor)
 		return
 
@@ -2627,6 +2663,17 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			return option
 	return null
 
+/datum/preferences/proc/pick_breast_milk_type(mob/editor, previous_choice)
+	var/datum/quirk/milk_variety/milk_quirk = GLOB.quirks[/datum/quirk/milk_variety]
+	var/list/details = list()
+	for(var/flavor in GLOB.breast_milk_types)
+		var/cost = milk_quirk.get_flavor_cost(flavor)
+		var/description = "Your breasts produce regular milk."
+		if(flavor == "Rich Milk")
+			description = "[milk_quirk.rich_desc] [milk_quirk.rich_custom_text]"
+		details[flavor] = list("description" = description, "cost" = "[cost] Q-Point[cost == 1 ? "" : "s"]")
+	return tgui_input_list(editor, "Choose the type of milk your character produces.", "Milk Variety", GLOB.breast_milk_types, previous_choice, option_details = details)
+
 /// Display metadata only; original names remain the authoritative return values.
 /datum/preferences/proc/get_customization_picker_details(list/options, vice_slot = 0)
 	var/list/details = list()
@@ -2648,10 +2695,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			description = pick.desc
 			if(istype(pick, /datum/quirk))
 				var/datum/quirk/quirk = pick
-				var/suffix = " ([quirk.point_cost] Q-Point[quirk.point_cost == 1 ? "" : "s"])"
+				cost = quirk.get_point_cost_label()
+				var/suffix = " ([cost])"
 				if(copytext(label, -length(suffix)) == suffix)
 					label = copytext(label, 1, -length(suffix))
-				cost = "[quirk.point_cost] Q-Point[quirk.point_cost == 1 ? "" : "s"]"
 			if(pick.triumph_cost)
 				var/static/regex/triumph_suffix = regex(@"\s*\(-[0-9]+(?:\.[0-9]+)?\s*(?:TRI|TRIUMPHS?)\)\s*$", "i")
 				label = triumph_suffix.Replace(label, "")
