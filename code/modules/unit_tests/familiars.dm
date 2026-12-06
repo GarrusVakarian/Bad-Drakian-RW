@@ -90,6 +90,28 @@
 		TEST_ASSERT(length(GLOB.familiar_ability_blurbs[familiar_type]), "[familiar_name] has no ability blurbs")
 	qdel(preferences)
 
+/// Both player familiar spawn paths should use the same Orbit group as simple-animal familiars.
+/datum/unit_test/familiar_orbit_group/Run()
+	var/mob/dead/observer/viewer = allocate(/mob/dead/observer, run_loc_floor_bottom_left)
+	var/datum/orbit_menu/menu = allocate(/datum/orbit_menu, viewer)
+	var/mob/living/carbon/human/summoner = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	var/mob/living/carbon/human/species/familiar/rune_rat/free_familiar = allocate(/mob/living/carbon/human/species/familiar/rune_rat, run_loc_floor_bottom_left)
+	free_familiar.free_spawn_ckey = "orbitfamiliar"
+	var/mob/living/carbon/human/species/familiar/pondstone_toad/summoned_familiar = allocate(/mob/living/carbon/human/species/familiar/pondstone_toad, run_loc_floor_bottom_left)
+	set_familiar_summoner(summoned_familiar, summoner)
+	var/mob/living/simple_animal/pet/familiar/animal_familiar = allocate(/mob/living/simple_animal/pet/familiar/rune_rat, run_loc_floor_bottom_left)
+
+	for(var/mob/familiar as anything in list(free_familiar, summoned_familiar, animal_familiar))
+		var/list/entry = menu.serialize_atom(familiar, list(), list())
+		TEST_ASSERT_EQUAL(entry["department"], "Familiars", "Orbit must group [familiar.type] under Familiars")
+		TEST_ASSERT_EQUAL(entry["role"], "Familiar", "Orbit must label [familiar.type] as Familiar")
+
+	var/list/ordinary_entry = menu.serialize_atom(summoner, list(), list())
+	TEST_ASSERT(ordinary_entry["department"] != "Familiars", "Orbit must keep ordinary humans out of the Familiars group")
+	free_familiar.death()
+	var/list/dead_entry = menu.serialize_atom(free_familiar, list(), list())
+	TEST_ASSERT(dead_entry["department"] != "Familiars", "Orbit must preserve its existing treatment of dead familiars")
+
 /// Ensures requirements for free familiar spawning are met.
 /datum/unit_test/familiar_free_spawn/Run()
 	allocate(/obj/structure/well/fountain/mana, run_loc_floor_bottom_left)
