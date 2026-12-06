@@ -1,9 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Fixed the Triumph Refund indicator when joining from the lobby."
-  - bugfix: "Fixed Towner contract posting and made failed postings refund the full fee."
-  - bugfix: "Fixed projectile errors when a collision happens before firing or during cleanup."
-  - bugfix: "Fixed temperature potion errors when the effect expires."
-  - bugfix: "Fixed language lookup while a mind has no body."
-  - bugfix: "Paladins now finish gearing up if they cancel an outfit prompt or disconnect during setup."

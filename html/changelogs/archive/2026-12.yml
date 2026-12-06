@@ -271,6 +271,19 @@
       characters.
   - bugfix: "Dousing ordinary fire no longer removes Astrata\u2019s Immolation flames."
   - rscadd: Goblins can now use the AIMED combat intent.
+  - rscadd: Added Milk Variety quirk. Allows choosing the specific type of milk that
+      fills your boobies.
+  - bugfix: Fixed the Triumph Refund indicator when joining from the lobby.
+  - bugfix: Fixed Towner contract posting and made failed postings refund the full
+      fee.
+  - bugfix: Fixed projectile errors when a collision happens before firing or during
+      cleanup.
+  - bugfix: Fixed temperature potion errors when the effect expires.
+  - bugfix: Fixed language lookup while a mind has no body.
+  - bugfix: Paladins now finish gearing up if they cancel an outfit prompt or disconnect
+      during setup.
+  - rscadd: You can now swat a gnoll with its own stick! Sticks can now be used to
+      swat and leave temporary welts on unarmored flesh.
   mypingishuge:
   - rscadd: Playable Gnolls start with a full vial of water in their pouch.
   - bugfix: The Early Riser Bonus label appears beside the Ready Bonus in the lobby.
