@@ -65,6 +65,7 @@
 
 /obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/select_new_target(mob/user)
 	var/list/hunted_targets = list()
+	var/list/unwarned_targets = list()
 	var/list/combat_targets = list()
 	var/list/combat_roles = get_gnoll_tracking_combat_roles()
 	var/list/name_counts = list()
@@ -76,11 +77,16 @@
 		if(original.advsetup || !original.class_equip_finished) // Check setup on the original body.
 			continue
 		if(HAS_TRAIT(human, TRAIT_GNOLL_HUNTED))
-			add_target_to_list(original, hunted_targets, name_counts)
+			var/unwarned = is_unwarned_quarry(original)
+			add_target_to_list(original, unwarned ? unwarned_targets : hunted_targets, name_counts, unwarned)
 		else if(original.job in combat_roles)
 			add_target_to_list(original, combat_targets, name_counts)
 
-	var/list/possible_targets = length(hunted_targets) ? hunted_targets : combat_targets
+	var/list/possible_targets
+	if(length(unwarned_targets) || length(hunted_targets))
+		possible_targets = sortTim(unwarned_targets, GLOBAL_PROC_REF(cmp_text_asc)) + sortTim(hunted_targets, GLOBAL_PROC_REF(cmp_text_asc))
+	else
+		possible_targets = sortTim(combat_targets, GLOBAL_PROC_REF(cmp_text_asc))
 
 	if(!length(possible_targets))
 		to_chat(user, span_warning("The air is stale. No worthy prey walks these lands."))
@@ -110,14 +116,14 @@
 	give_tracking_directions(user)
 	last_selection = selection
 
-/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/add_target_to_list(mob/living/carbon/human/human, list/target_list, list/name_counts)
+/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/add_target_to_list(mob/living/carbon/human/human, list/target_list, list/name_counts, unwarned = FALSE)
 	var/base_name = "[human.real_name]"
 	var/name_count = (name_counts[base_name] || 0) + 1
 	name_counts[base_name] = name_count
 	var/class = human.get_class_title()
 	var/entry_name = name_count > 1 ? "[base_name] ([name_count])" : base_name
-	if(is_unwarned_quarry(human))
-		entry_name += " \[Unwarned\]"
+	if(unwarned)
+		entry_name = "\[Unwarned\] [entry_name]"
 	if(length(class))
 		entry_name += " - [class]"
 
