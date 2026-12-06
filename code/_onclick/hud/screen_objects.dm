@@ -2155,7 +2155,7 @@
 	var/cnt
 	var/i = 15
 	var/they = 0.02
-	for(var/X in M.possible_rmb_intents)
+	for(var/X in M.get_rmb_intents())
 		if(M.rmb_intent?.type == X)
 			continue
 		var/atom/movable/screen/rintent_selection/R = new(M.client)
@@ -2208,19 +2208,30 @@
 			to_chat(M, "<span class='info'>[name]: [desc]</span>")
 			to_chat(M, "<span class='info'>* --- *</span>")
 
+/// Intents available for selection by the HUD, the hotkeys, and AI callers.
+/mob/living/proc/get_rmb_intents()
+	return possible_rmb_intents
+
+/mob/living/carbon/human/get_rmb_intents()
+	var/static/list/player_rmb_intents = DEFAULT_HUMAN_RMB_INTENTS
+	if(client)
+		return player_rmb_intents
+	return ..()
+
 /mob/living/proc/swap_rmb_intent(type, num)
-	if(!possible_rmb_intents?.len)
+	var/list/available_intents = get_rmb_intents()
+	if(!length(available_intents))
 		return
 	if(type)
-		if(type in possible_rmb_intents)
+		if(type in available_intents)
 			rmb_intent = new type()
 			if(hud_used?.rmb_intent)
 				hud_used.rmb_intent.update_icon()
 				hud_used.rmb_intent.collapse_intents()
 	if(num)
-		if(possible_rmb_intents.len < num)
+		if(available_intents.len < num)
 			return
-		var/A = possible_rmb_intents[num]
+		var/A = available_intents[num]
 		if(A)
 			rmb_intent = new A()
 			if(hud_used?.rmb_intent)
@@ -2228,13 +2239,12 @@
 				hud_used.rmb_intent.collapse_intents()
 
 /mob/living/proc/cycle_rmb_intent()
-	if(!possible_rmb_intents?.len)
+	var/list/available_intents = get_rmb_intents()
+	if(!length(available_intents))
 		return
 
-	// Find the index of the current intent
-	var/index = possible_rmb_intents.Find(rmb_intent?.type)
-
-	index == -1 ? swap_rmb_intent(possible_rmb_intents[1]) : swap_rmb_intent(possible_rmb_intents[(index % possible_rmb_intents.len) + 1])
+	var/index = available_intents.Find(rmb_intent?.type)
+	swap_rmb_intent(num = (index % available_intents.len) + 1)
 
 /atom/movable/screen/time
 	name = "Sir Sun"

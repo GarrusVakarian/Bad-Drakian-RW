@@ -267,6 +267,15 @@
 #define COMBAT_MESSAGE_RANGE 3
 #define DEFAULT_MESSAGE_RANGE 7
 
+/// Standard human right-click intent order. The numbered hotkeys use these positions.
+#define DEFAULT_HUMAN_RMB_INTENTS list( \
+	/datum/rmb_intent/feint, \
+	/datum/rmb_intent/aimed, \
+	/datum/rmb_intent/strong, \
+	/datum/rmb_intent/swift, \
+	/datum/rmb_intent/riposte, \
+	/datum/rmb_intent/weak)
+
 //Shove knockdown lengths (deciseconds)
 #define SHOVE_KNOCKDOWN_SOLID 30
 #define SHOVE_KNOCKDOWN_HUMAN 30

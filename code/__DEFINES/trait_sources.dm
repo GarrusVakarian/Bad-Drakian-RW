@@ -43,6 +43,7 @@
 // unique trait sources, still defines
 #define TRAIT_GUIDANCE "Guidance"
 #define TRAIT_FORTITUDE "Fortitude"
+#define TRAIT_NPC_PLAYER_CONTROL "npc-player-control"
 #define CLONING_POD_TRAIT "cloning-pod"
 #define STATUE_MUTE "statue"
 #define CHANGELING_DRAIN "drain"
