@@ -80,15 +80,17 @@
 	return amount
 
 /// Refresh the HUD from the existing ledger; never start or extend financial eligibility here.
-/datum/mind/proc/update_spawn_refund_indicator(mob/living/old_character)
-	if(old_character && old_character != current)
-		old_character.remove_status_effect(/datum/status_effect/spawn_triumph_refund)
-	if(QDELETED(current))
+/datum/mind/proc/update_spawn_refund_indicator(mob/old_character)
+	if(old_character != current && isliving(old_character) && !QDELETED(old_character))
+		var/mob/living/old_body = old_character
+		old_body.remove_status_effect(/datum/status_effect/spawn_triumph_refund)
+	if(!isliving(current) || QDELETED(current))
 		return
-	if(ishuman(current) && get_spawn_triumph_refund(current))
-		current.apply_status_effect(/datum/status_effect/spawn_triumph_refund)
+	var/mob/living/body = current
+	if(ishuman(body) && get_spawn_triumph_refund(body))
+		body.apply_status_effect(/datum/status_effect/spawn_triumph_refund)
 	else
-		current.remove_status_effect(/datum/status_effect/spawn_triumph_refund)
+		body.remove_status_effect(/datum/status_effect/spawn_triumph_refund)
 
 /// Display-only effect using the same countdown and top-right grouping as food buffs.
 /datum/status_effect/spawn_triumph_refund

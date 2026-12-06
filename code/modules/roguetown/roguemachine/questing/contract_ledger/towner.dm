@@ -225,38 +225,34 @@ GLOBAL_LIST_INIT(towner_posting_descriptors, list(
 	if(!cost)
 		return
 
-	if(crown_funded)
-		if(!SStreasury.discretionary_fund)
-			to_chat(poster, span_warning("The Crown's Purse is not established."))
-			return
-		if(SStreasury.discretionary_fund.balance < cost)
-			to_chat(poster, span_warning("Insufficient Crown's Purse. Need [cost]m, have [SStreasury.discretionary_fund.balance]m."))
-			return
-		if(!SStreasury.burn(SStreasury.discretionary_fund, cost, "crown towner commission ([chosen_type])"))
-			to_chat(poster, span_warning("The Crown's Purse refused the draft."))
-			return
-	else
-		if(!SStreasury.has_account(poster))
-			to_chat(poster, span_warning("You have no account on record."))
-			return
-		if(SStreasury.get_balance(poster) < cost)
-			to_chat(poster, span_warning("Insufficient balance. This posting requires [cost] mammon."))
-			return
-		// Ratwood deviation: integer player ledger, not AP's fund accounts. Debit the poster
-		// and mint the fee into the Crown's Purse; the refund below mirrors this.
-		SStreasury.bank_accounts[poster] -= cost
-		SStreasury.mint(SStreasury.discretionary_fund, cost, "towner contract posting ([chosen_type])")
+	var/datum/fund/purse = SStreasury.discretionary_fund
+	if(!purse)
+		to_chat(poster, span_warning("The Crown's Purse is not established."))
+		return
+	var/datum/fund/payer = crown_funded ? purse : SStreasury.get_account(poster)
+	if(!payer)
+		to_chat(poster, span_warning("You have no account on record."))
+		return
+	if(payer.balance < cost)
+		var/warning = crown_funded ? "Insufficient Crown's Purse. Need [cost]m, have [payer.balance]m." : "Insufficient balance. This posting requires [cost] mammon."
+		to_chat(poster, span_warning(warning))
+		return
+
+	var/charge_reason = crown_funded ? "crown towner commission ([chosen_type])" : "towner contract posting ([chosen_type])"
+	if(!SStreasury.burn(payer, cost, charge_reason))
+		var/warning = crown_funded ? "The Crown's Purse refused the draft." : "Your account refused the draft."
+		to_chat(poster, span_warning(warning))
+		return
 
 	var/to_hand = (params["delivery"] == "hand")
 	var/datum/quest/dispatched = SSquestpool.issue_towner_quest(chosen_type, poster, tier, to_hand, variety)
 	if(!dispatched)
-		if(crown_funded)
-			SStreasury.mint(SStreasury.discretionary_fund, cost, "crown towner commission refund (issue failure)")
-		else
-			SStreasury.bank_accounts[poster] += cost
-			SStreasury.burn(SStreasury.discretionary_fund, cost, "towner contract posting refund (issue failure)")
+		SStreasury.mint(payer, cost, "[charge_reason] refund (issue failure)", refund = TRUE)
 		to_chat(poster, span_warning("No landmark could bear that contract. Funds refunded."))
 		return
+
+	if(!crown_funded)
+		SStreasury.mint(purse, cost, charge_reason)
 
 	playsound(src, 'sound/misc/coindispense.ogg', 60, FALSE, -1)
 	var/purse_note = crown_funded ? " Drawn on the Crown's Purse." : ""
