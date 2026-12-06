@@ -20,7 +20,7 @@
 	var/max_items = 30
 	var/budget = 0
 	var/generating_icons = FALSE
-	
+
 /// Items of the same type sold under the same name are one product group
 /obj/structure/roguemachine/vendor/proc/make_group_key(item_type, item_name)
 	return "[item_type]_[item_name]"
@@ -507,6 +507,22 @@
 		held_items[Q] = list()
 		held_items[Q]["NAME"] = Q.name
 		held_items[Q]["PRICE"] = 100
+
+	update_icon()
+
+/obj/structure/roguemachine/vendor/innsmollhill
+	keycontrol = "foodshop"
+	will_hawk = FALSE
+
+/obj/structure/roguemachine/vendor/innsmollhill/Initialize(mapload)
+	. = ..()
+
+	// Add room keys with a price of 20
+	for (var/X in list(/obj/item/roguekey/ltroomi, /obj/item/roguekey/ltroomii, /obj/item/roguekey/ltroomiii, /obj/item/roguekey/ltroomiv, /obj/item/roguekey/ltroomv))
+		var/obj/P = new X(src)
+		held_items[P] = list()
+		held_items[P]["NAME"] = P.name
+		held_items[P]["PRICE"] = 30
 
 	update_icon()
 
