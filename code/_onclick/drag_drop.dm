@@ -137,7 +137,7 @@
 		mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
 		return
 
-	if(is_erp_panel_click(mob, object, modifiers))
+	if(is_erp_panel_click(modifiers) && ishuman(mob) && ishuman(object))
 		return
 
 	if(incapacitated_invocation)

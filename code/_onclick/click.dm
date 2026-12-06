@@ -114,7 +114,8 @@
 
 	last_client_interact = world.time
 
-	var/erp_shortcut = is_erp_panel_click(src, A, modifiers)
+	var/erp_click = is_erp_panel_click(modifiers)
+	var/erp_shortcut = erp_click && ishuman(src) && ishuman(A)
 	if(check_click_intercept(params, A, skip_mob_intercept = erp_shortcut))
 		return
 
@@ -144,7 +145,7 @@
 					changeNext_move(mmb_intent.clickcd)
 					stop_attack()
 					return
-	if(modifiers["shift"] && modifiers["ctrl"] && modifiers["left"])
+	if(erp_click)
 		A.MiddleMouseDrop_T(src, src)
 		return
 	if(modifiers["left"] && atkswinging == "left")

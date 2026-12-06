@@ -72,9 +72,9 @@
 		return
 	sexcon.start(target)
 
-/// Recognize the direct shortcut without capturing ordinary clicks or legacy drag targets.
-/proc/is_erp_panel_click(mob/actor, atom/target, list/modifiers)
-	return modifiers["left"] && modifiers["ctrl"] && modifiers["shift"] && !modifiers["middle"] && !modifiers["right"] && ishuman(actor) && ishuman(target)
+/// Match only the dedicated Ctrl+Shift+left-click gesture.
+/proc/is_erp_panel_click(list/modifiers)
+	return modifiers["left"] && modifiers["ctrl"] && modifiers["shift"] && !modifiers["middle"] && !modifiers["right"]
 
 /mob/living/carbon/human/proc/open_erp_panel_on_target(mob/living/carbon/human/target)
 	if(!can_open_erp_panel())
