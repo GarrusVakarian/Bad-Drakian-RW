@@ -101,7 +101,7 @@
 		return
 
 	var/datum/mind/hunter = user.mind
-	var/selection = tgui_input_list(user, "Whose scent shall we follow?", "The Great Hunt", possible_targets, last_selection, strict_modern = !!option_groups, window_width = option_groups ? 420 : null, window_height = option_groups ? 410 : null, option_groups = option_groups)
+	var/selection = tgui_input_list(user, "Whose scent shall we follow?", "The Great Hunt", possible_targets, last_selection, strict_modern = !!option_groups, window_width = option_groups ? 420 : null, window_height = option_groups ? 512 : null, option_groups = option_groups)
 	if(!selection || QDELETED(src) || QDELETED(user) || user.mind != hunter)
 		return
 
