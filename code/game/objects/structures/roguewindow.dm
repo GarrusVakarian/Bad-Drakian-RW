@@ -38,13 +38,29 @@
 	..()
 
 /obj/structure/roguewindow/attacked_by(obj/item/item, mob/living/user)
+	var/turf/hit_turf = get_turf(src)
+	var/was_broken = brokenstate || obj_broken || obj_destroyed
 	if(..())
 		add_forensic_action(user, "hit with [format_text(item.name)]")
-	if(obj_broken || obj_destroyed)
-		var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, get_turf(src))
+	if(!was_broken && (brokenstate || obj_broken || obj_destroyed))
+		leave_structure_clue(hit_turf, user, "The window was broken by a blow.", item)
 		message_admins("Window [obj_destroyed ? "destroyed" : "broken"] by [user?.real_name] using [item] [ADMIN_JMP(src)]")
 		log_admin("Window [obj_destroyed ? "destroyed" : "broken"] by [user?.real_name] at X:[src.x] Y:[src.y] Z:[src.z] in area: [get_area(src)]")
-		new_track.handle_creation(user)
+
+/obj/structure/roguewindow/bullet_act(obj/projectile/projectile)
+	if(brokenstate || obj_broken || obj_destroyed)
+		return ..()
+	var/turf/hit_turf = get_turf(src)
+	var/mob/living/shooter = isliving(projectile.firer) ? projectile.firer : null
+	var/projectile_name = projectile.name
+	var/projectile_kind
+	if(istype(projectile, /obj/projectile/bullet/reusable/bolt) || istype(projectile, /obj/projectile/bullet/reusable/heavy_bolt))
+		projectile_kind = "crossbow bolt"
+		if(projectile_name == "bolt")
+			projectile_name = projectile_kind
+	. = ..()
+	if(brokenstate || obj_broken || obj_destroyed)
+		leave_structure_clue(hit_turf, shooter, "The window was shattered by a projectile.", projectile_name = projectile_name, projectile_kind = projectile_kind)
 
 /obj/structure/roguewindow/update_icon()
 	if(brokenstate)
@@ -252,6 +268,7 @@
 		else
 			open_up(user)
 	else if(!(get_dir(src,user) == lockdir) && (istype(held_knife, /obj/item/rogueweapon/huntingknife)))
+		var/started_open = climbable
 		var/lockprogress = 0
 		var/locktreshold = window_lock_strength
 
@@ -286,6 +303,8 @@
 			while(!QDELETED(held_knife) && (lockprogress < locktreshold))
 				if(!do_after(user, picktime, target = src))
 					break
+				if(QDELETED(src) || brokenstate || climbable != started_open || QDELETED(held_knife) || user.get_active_held_item() != held_knife)
+					return
 				if(prob(pickchance))
 					lockprogress += moveup
 					playsound(src.loc, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
@@ -303,6 +322,7 @@
 					playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
 					obj_integrity = break_me
 					add_forensic_action(user, "broke prying the latch")
+					leave_structure_clue(get_turf(src), user, "The window broke while its latch was being pried.", held_knife, hand_traces = TRUE)
 					held_knife.take_damage(10, BRUTE, "blunt")
 					to_chat(user, "<span class='warning'>Clack. [100 - pickchance]% chance to fuck up.</span>")
 					add_sleep_experience(opener, /datum/skill/misc/lockpicking, opener.STAINT/4)
@@ -315,8 +335,6 @@
 					set_climbable(TRUE)
 					opacity = FALSE
 					update_icon()
-					var/obj/effect/track/structure/new_track = new(get_turf(src))
-					new_track.handle_creation(user)
 					user.visible_message(
 						span_warning("[user] fucks up! The window is broken!!"),
 						span_danger("I fucked up!! FUCK!!"))
@@ -326,6 +344,7 @@
 				add_forensic_action(user, "tried to pry the latch")
 			else
 				add_forensic_action(user, climbable ? "pried the latch shut" : "pried the latch open")
+				leave_structure_clue(get_turf(src), user, climbable ? "The latch was pried shut." : "The latch was pried open.", held_knife, hand_traces = TRUE)
 			if(climbable && (lockpicking_check_done == 1))
 				close_up(user)
 				user.visible_message(
@@ -333,8 +352,6 @@
 					span_notice("I close the window!"))
 			else if(!climbable && (lockpicking_check_done == 1))
 				to_chat(user, "<span class='deadsay'>The locking mechanism gives...</span>")
-				var/obj/effect/track/structure/new_track = new(get_turf(src))
-				new_track.handle_creation(user)
 				open_up(user)
 				user.visible_message(
 					span_notice("[user] pries open [src] with [held_knife]!!"),

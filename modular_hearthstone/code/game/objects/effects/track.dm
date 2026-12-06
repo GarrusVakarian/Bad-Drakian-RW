@@ -427,58 +427,38 @@
 	this_track.ambiguous_track_type = "beast tracks" //Override proc if your mob has weird tracks.
 
 /mob/living/carbon/human/get_track_info(obj/effect/track/this_track)
-	if(istype(this_track,/obj/effect/track/structure))
-		var/holding = get_active_held_item()
-		var/obj/effect/track/structure/this = this_track
-		var/weapon
-		if(holding)
-			if(istype(holding,/obj/item/rogueweapon))
-				var/static/list/weapon_types = list(/obj/item/rogueweapon/sword, /obj/item/rogueweapon/mace, /obj/item/rogueweapon/spear, /obj/item/rogueweapon/greatsword, /obj/item/rogueweapon/pick, /obj/item/rogueweapon/huntingknife/idagger, /obj/item/rogueweapon/whip, /obj/item/lockpick)
-				for(var/type in weapon_types)
-					if(istype(holding, type))
-						var/obj/item/rogueweapon/found = type
-						weapon = initial(found.name)
-
-			if(weapon)
-				this.tool_used_ambiguous = weapon
-			var/obj/item/I = holding
-			var/skill = I.associated_skill
-			this.tool_used = I.name
-			if(skill)
-				this.skill_level = get_skill_level(skill)
+	if(!(mobility_flags & MOBILITY_STAND)) //Either pulled or crawling.
+		this_track.track_type = "drag marks"
+		this_track.track_type = "drag marks"
 	else
-		if(!(mobility_flags & MOBILITY_STAND)) //Either pulled or crawling.
-			this_track.track_type = "drag marks"
-			this_track.track_type = "drag marks"
+		if(shoes && (shoes.body_parts_covered & FEET))
+			this_track.track_type = "[shoes.name] tracks"
+			this_track.ambiguous_track_type = "footwear tracks"
 		else
-			if(shoes && (shoes.body_parts_covered & FEET))
-				this_track.track_type = "[shoes.name] tracks"
-				this_track.ambiguous_track_type = "footwear tracks"
-			else
-				this_track.track_type = "[dna.species.name] footprints" //Look, I am not going to track the species of every single leg you do surgical malpractice with, so this will do.
-				this_track.ambiguous_track_type = "humanoid footprints"
+			this_track.track_type = "[dna.species.name] footprints" //Look, I am not going to track the species of every single leg you do surgical malpractice with, so this will do.
+			this_track.ambiguous_track_type = "humanoid footprints"
 
-		var/bonus_weight = 0
-		if(wear_armor)
-			switch(wear_armor.armor_class)
-				if(ARMOR_CLASS_HEAVY)
-					bonus_weight += 1
-				if(ARMOR_CLASS_MEDIUM)
-					bonus_weight = 0.5
-				else
-		if(wear_shirt)
-			switch(wear_shirt.armor_class)
-				if(ARMOR_CLASS_HEAVY)
-					bonus_weight += 1
-				if(ARMOR_CLASS_MEDIUM)
-					bonus_weight = 0.5
-				else
-		switch(bonus_weight)
-			if(2 to INFINITY)
-				this_track.depth = "very deep"
-			if(1 to 2)
-				this_track.depth = "deep"
+	var/bonus_weight = 0
+	if(wear_armor)
+		switch(wear_armor.armor_class)
+			if(ARMOR_CLASS_HEAVY)
+				bonus_weight += 1
+			if(ARMOR_CLASS_MEDIUM)
+				bonus_weight = 0.5
 			else
+	if(wear_shirt)
+		switch(wear_shirt.armor_class)
+			if(ARMOR_CLASS_HEAVY)
+				bonus_weight += 1
+			if(ARMOR_CLASS_MEDIUM)
+				bonus_weight = 0.5
+			else
+	switch(bonus_weight)
+		if(2 to INFINITY)
+			this_track.depth = "very deep"
+		if(1 to 2)
+			this_track.depth = "deep"
+		else
 	return //This is needed at the moment.
 
 //Checks if the mob should create a track, and creates one if the case (potentially replacing older tracks on the turf)
@@ -539,6 +519,22 @@
 	if(bonus_weight)
 		. *= (1 + bonus_weight)
 
+/// Record the evidence at the time of the interaction, including when there is no living actor to Mark.
+/proc/leave_structure_clue(turf/location, mob/living/actor, action, obj/item/tool, hand_traces = FALSE, projectile_name, projectile_kind)
+	if(!location)
+		return
+	var/obj/effect/track/structure/clue = SStracks.get_track(/obj/effect/track/structure, location)
+	clue.action_description = action
+	if(tool)
+		clue.record_tool(tool, actor, hand_traces ? /datum/skill/misc/lockpicking : tool.associated_skill)
+	else
+		clue.tool_used = projectile_name
+		clue.tool_used_ambiguous = projectile_kind
+	if(hand_traces && ishuman(actor))
+		var/mob/living/carbon/human/human = actor
+		clue.record_hand_traces(human.gloves)
+	clue.handle_creation(actor)
+
 /obj/effect/track/structure
 	name = "clue"
 	real_icon_state = "tracks_structure"
@@ -548,29 +544,56 @@
 	var/skill_level
 	var/tool_used
 	var/tool_used_ambiguous
-	var/is_silver
+	var/action_description
+	/// With a glove name this is its material. On its own, "bare hands" represents fingerprints.
+	var/hand_trace
+	var/glove_type
 
 /obj/effect/track/structure/soft_reset()
 	..()
 	skill_level = null
 	tool_used = null
 	tool_used_ambiguous = null
-	is_silver = null
+	action_description = null
+	hand_trace = null
+	glove_type = null
+
+/obj/effect/track/structure/proc/record_tool(obj/item/tool, mob/living/actor, skill)
+	tool_used = tool.name
+	if(skill && !QDELETED(actor))
+		skill_level = actor.get_skill_level(skill)
+	var/static/list/tool_types = list(/obj/item/rogueweapon/sword, /obj/item/rogueweapon/mace, /obj/item/rogueweapon/spear, /obj/item/rogueweapon/greatsword, /obj/item/rogueweapon/pick, /obj/item/rogueweapon/huntingknife, /obj/item/rogueweapon/whip, /obj/item/lockpick)
+	for(var/obj/item/tool_type as anything in tool_types)
+		if(istype(tool, tool_type))
+			tool_used_ambiguous = initial(tool_type.name)
+			break
+
+/obj/effect/track/structure/proc/record_hand_traces(obj/item/gloves)
+	if(!gloves)
+		hand_trace = "bare hands"
+		return
+	glove_type = initial(gloves.name)
+	if(istype(gloves, /obj/item/clothing/gloves/roguetown/plate) || istype(gloves, /obj/item/clothing/gloves/roguetown/chain) || ispath(gloves.smeltresult, /obj/item/ingot))
+		hand_trace = "metal"
+	else if(istype(gloves, /obj/item/clothing/gloves/roguetown/leather) || istype(gloves, /obj/item/clothing/gloves/roguetown/otavan) || istype(gloves, /obj/item/clothing/gloves/roguetown/angle) || ispath(gloves.salvage_result, /obj/item/natural/hide))
+		hand_trace = "leather"
+	else
+		hand_trace = "cloth"
 
 /obj/effect/track/structure/handle_creation(mob/living/track_source)
-	creator = track_source
-	RegisterSignal(track_source, COMSIG_QDELETING, PROC_REF(on_related_mob_deleted))
+	if(!QDELETED(track_source))
+		creator = track_source
+		RegisterSignal(creator, COMSIG_QDELETING, PROC_REF(on_related_mob_deleted))
 	creation_time = world.time
-	track_source.get_track_info(src)
-	real_image = image(icon, src, real_icon_state, ABOVE_OPEN_TURF_LAYER, track_source.dir)
+	real_image = image(icon, src, real_icon_state, ABOVE_OPEN_TURF_LAYER, creator ? creator.dir : SOUTH)
 	expiry_time = world.time + 15 MINUTES
 	SStracks.add_track(src)
 
 /obj/effect/track/structure/knowledge_readout(mob/user, knowledge)
-	if(tool_used_ambiguous)
-		. += "Looks like the marks of some kind of \the <font color = '#0d5381'>[tool_used_ambiguous]</font><br>"
-	else if(!tool_used)
-		. += "I have no clue what broke this."
+	if(action_description)
+		. += "[action_description]<br>"
+	if(tool_used_ambiguous && (knowledge < ANALYSIS_PERFECT || !tool_used))
+		. += "Looks like the marks of some kind of <font color = '#0d5381'>[html_encode(tool_used_ambiguous)].</font><br>"
 	if(knowledge > ANALYSIS_TERRIBLE && creator == user)
 		. += "[span_nicegreen("These are your own tracks!")]<br>"
 	if(knowledge < ANALYSIS_DECENT)
@@ -587,8 +610,15 @@
 	if(knowledge >= ANALYSIS_GOOD)
 		if(skill_level)
 			. += "The person was at <font color = '#ebebeb'>[SSskills.level_names_plain[skill_level]]</font> skill level with this item.<br>"
+		if(hand_trace == "bare hands")
+			. += knowledge >= ANALYSIS_PERFECT ? "Clear fingerprints show they worked bare-handed.<br>" : "Fingerprints suggest bare hands.<br>"
+		else if(hand_trace)
+			. += "The marks suggest [hand_trace] gloves.<br>"
 	if(knowledge >= ANALYSIS_PERFECT)
-		. += "It looks to be the distinct markings of \the <font color = '#5ca2d1'>[tool_used].</font><br>"
+		if(tool_used)
+			. += "These marks were left by <font color = '#5ca2d1'>[html_encode(tool_used)].</font><br>"
+		if(glove_type)
+			. += "The glove marks match <font color = '#5ca2d1'>[html_encode(glove_type)].</font><br>"
 	if(ishuman(user) && !QDELETED(creator) && can_mark_from_track(user))
 		var/mob/living/carbon/human/tracker = user
 		if(tracker.get_skill_level(/datum/skill/misc/tracking) >= SKILL_LEVEL_EXPERT)
