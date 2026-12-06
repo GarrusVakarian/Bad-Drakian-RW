@@ -152,11 +152,14 @@
 		clear_treasury_debt_state()
 	return amount - skim
 
-/datum/controller/subsystem/treasury/proc/mint(datum/fund/to_fund, amount, reason, from_label)
+/// A refund of a failed charge restores its full amount without repaying outstanding debt.
+/datum/controller/subsystem/treasury/proc/mint(datum/fund/to_fund, amount, reason, from_label, refund = FALSE)
 	if(!to_fund || amount <= 0)
 		return FALSE
-	var/credited = skim_for_banditry_debt(to_fund, amount)
-	credited = skim_for_treasury_debt(to_fund, credited)
+	var/credited = amount
+	if(!refund)
+		credited = skim_for_banditry_debt(to_fund, credited)
+		credited = skim_for_treasury_debt(to_fund, credited)
 	if(credited > 0)
 		to_fund.balance += credited
 		if(to_fund == discretionary_fund)
