@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Report Issue now opens Bad Drakian’s Discord feedback channel."
