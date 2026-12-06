@@ -137,6 +137,13 @@
 	cost = 75
 	contains = list(/obj/structure/roguemachine/vendor/mobile/purchased)
 
+/datum/supply_pack/rogue/tools/peddler_cart/New()
+	. = ..()
+#ifndef TESTSERVER
+	// The base supply pack also randomizes prices.
+	cost = initial(cost)
+#endif
+
 /datum/supply_pack/rogue/tools/ironpick
 	name = "Iron Pickaxe"
 	cost = 10
