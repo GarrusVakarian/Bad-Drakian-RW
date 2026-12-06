@@ -254,6 +254,10 @@
 		else
 			icon_state = "w-[base_state]"
 
+/obj/structure/roguewindow/openclose/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("From the side without the latch, hold a hunting knife or dagger and right-click the window to pry it open or shut. A failed attempt can break the glass.")
+
 /obj/structure/roguewindow/openclose/attack_right(mob/user)
 	var/mob/living/carbon/human/opener = user
 	var/obj/item/held_knife = user.get_active_held_item()
