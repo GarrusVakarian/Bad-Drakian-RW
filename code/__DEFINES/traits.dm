@@ -24,6 +24,7 @@
 #define ASSASSIN_MARK_DUEL "Marked for a Duel"
 #define ASSASSIN_MARK_PUNISHMENT "Marked for Punishment"
 #define ASSASSIN_MARK_DEATH "Marked for Death"
+#define TRAIT_SOURCE_PROFANE_DAGGER "profane_dagger"
 #define TRAIT_GNOLL_HUNTED "Marked by Gnolls"
 #define TRAIT_EMPATH "Empath"
 #define TRAIT_EXPLOSIVE_SUPPLY "Explosive Supply"

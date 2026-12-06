@@ -129,7 +129,7 @@
 	if(amount > DEAD_TO_ZOMBIE_TIME)
 		if(is_zombie)
 			var/datum/antagonist/zombie/Z = C.mind.has_antag_datum(/datum/antagonist/zombie)
-			if(Z && !Z.has_turned && !Z.revived && C.stat == DEAD)
+			if(Z && !Z.has_turned && !Z.revived && C.stat == DEAD && !HAS_TRAIT_FROM(C, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
 				C.infected = TRUE
 				wake_zombie(C, infected_wake = TRUE, converted = FALSE)
 	if(HAS_TRAIT(C, TRAIT_DNR) || C.mind?.key)

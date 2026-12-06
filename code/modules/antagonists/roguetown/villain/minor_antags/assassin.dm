@@ -2,6 +2,8 @@
 /datum/antagonist/assassin
 	var/completed_reckoning = FALSE
 	COOLDOWN_DECLARE(duel_challenge)
+	COOLDOWN_DECLARE(locate_dagger)
+	var/list/profane_daggers
 	name = "Assassin"
 	role_selection_intro = "I've blended in well up until this point, but it's time for the Hunted of Graggar to perish. Perform the profane rite with a knife and organ to obtain your dagger."
 	job_rank = ROLE_ASSASSIN
@@ -61,6 +63,47 @@
 		return
 	mind.recall_targets(src)
 
+/datum/antagonist/assassin/proc/register_profane_dagger(obj/item/rogueweapon/huntingknife/idagger/steel/profane/dagger)
+	dagger.dagger_owner = WEAKREF(owner)
+	LAZYADD(profane_daggers, WEAKREF(dagger))
+
+/mob/living/carbon/human/proc/locate_profane_dagger()
+	set name = "Locate Dagger"
+	set category = "Graggar"
+	var/datum/antagonist/assassin/assassin = mind?.has_antag_datum(/datum/antagonist/assassin)
+	if(!istype(assassin) || !client || incapacitated())
+		return
+	if(!COOLDOWN_FINISHED(assassin, locate_dagger))
+		to_chat(src, span_warning("It is too soon to listen for my dagger again."))
+		return
+	var/list/daggers = list()
+	for(var/datum/weakref/dagger_ref as anything in assassin.profane_daggers)
+		var/obj/item/rogueweapon/huntingknife/idagger/steel/profane/dagger = dagger_ref.resolve()
+		if(dagger && get_turf(dagger))
+			daggers["Profane dagger [length(daggers) + 1]"] = dagger
+	if(!length(daggers))
+		to_chat(src, span_warning("I cannot hear any of my daggers."))
+		return
+	var/choice = length(daggers) == 1 ? daggers[1] : tgui_input_list(src, "Which dagger do I seek?", "Locate Dagger", daggers, strict_modern = TRUE)
+	if(!choice || QDELETED(src) || QDELETED(assassin) || mind != assassin.owner || !client || incapacitated() || !COOLDOWN_FINISHED(assassin, locate_dagger))
+		return
+	var/obj/item/rogueweapon/huntingknife/idagger/steel/profane/dagger = daggers[choice]
+	var/turf/origin = get_turf(src)
+	var/turf/destination = get_turf(dagger)
+	if(QDELETED(dagger) || dagger.dagger_owner?.resolve() != mind || !origin || !destination)
+		to_chat(src, span_warning("The dagger has fallen silent."))
+		return
+	COOLDOWN_START(assassin, locate_dagger, 30 SECONDS)
+	var/map_clue = describe_cross_map_tracking(origin, destination)
+	if(map_clue)
+		to_chat(src, span_notice("My dagger whispers from [map_clue]."))
+	else if(origin.z != destination.z)
+		to_chat(src, span_notice("My dagger whispers from [describe_cross_level_tracking(origin, destination, "pace", count_levels = TRUE)]."))
+	else if(origin == destination)
+		to_chat(src, span_notice("My dagger is right here."))
+	else
+		to_chat(src, span_notice("My dagger whispers from [get_dist(origin, destination)] pace\s to the [dir2text(get_dir(origin, destination))]."))
+
 /mob/living/carbon/human/proc/draw_graggar_sigil()
 	set name = "Draw Blood Sigil"
 	set category = "Graggar"
@@ -89,8 +132,11 @@
 	if(!istype(user) || !HAS_TRAIT(user, TRAIT_ASSASSIN))
 		return
 	var/turf/T = get_turf(src)
-	var/choice = input(user, "Which rite?", "Graggar") as null|anything in list("Profane Dagger")
+	var/choice = tgui_input_list(user, "Which rite?", "Graggar", list("Profane Dagger"), strict_modern = TRUE)
 	if(choice == "Profane Dagger")
+		var/datum/antagonist/assassin/assassin = user.mind?.has_antag_datum(/datum/antagonist/assassin)
+		if(QDELETED(src) || QDELETED(user) || !user.client || !istype(assassin) || user.incapacitated() || !user.Adjacent(src))
+			return
 		var/obj/item/rogueweapon/huntingknife/dagger = locate() in T
 		var/obj/item/organ/organ = locate() in T
 		if(!dagger || istype(dagger, /obj/item/rogueweapon/huntingknife/idagger/steel/profane))
@@ -99,11 +145,12 @@
 		if(!organ)
 			to_chat(user, span_warning("The ritual needs: Any knife, any organ."))
 			return
-		if(!do_after(user, 3 SECONDS, src))
+		if(!do_after(user, 3 SECONDS, target = src) || QDELETED(src) || QDELETED(dagger) || QDELETED(organ) || QDELETED(assassin) || user.mind != assassin.owner || !user.client || user.incapacitated() || !user.Adjacent(src) || get_turf(src) != T || dagger.loc != T || organ.loc != T)
 			return
 		qdel(dagger)
 		qdel(organ)
-		new /obj/item/rogueweapon/huntingknife/idagger/steel/profane(T)
+		var/obj/item/rogueweapon/huntingknife/idagger/steel/profane/profane = new(T)
+		assassin.register_profane_dagger(profane)
 		playsound(T, 'sound/magic/soulsteal.ogg', 100)
 
 /datum/antagonist/assassin/on_removal()
@@ -111,6 +158,7 @@
 		for(var/trait in traits_assassin)
 			REMOVE_TRAIT(owner.current, trait, TRAIT_GENERIC)
 		owner.current.verbs -= /mob/living/carbon/human/proc/address_assassin_mark
+		owner.current.verbs -= /mob/living/carbon/human/proc/locate_profane_dagger
 	if(!silent && owner.current)
 		to_chat(owner.current,"<span class='danger'>The red fog in my mind is fading. I am no longer an [name]!</span>")
 	return ..()
@@ -122,15 +170,16 @@
 	H.verbs |= /mob/living/carbon/human/proc/who_targets
 	H.verbs |= /mob/living/carbon/human/proc/address_assassin_mark
 	H.verbs |= /mob/living/carbon/human/proc/draw_graggar_sigil
+	H.verbs |= /mob/living/carbon/human/proc/locate_profane_dagger
 
 /datum/antagonist/assassin/roundend_report()
 	var/traitorwin = completed_reckoning
-	for(var/obj/item/I in owner.current) // Check to see if the Assassin has their profane dagger on them, and then check the souls contained therein.
-		if(istype(I, /obj/item/rogueweapon/huntingknife/idagger/steel/profane))
-			for(var/mob/dead/observer/profane/A in I) // Each trapped soul is announced to the server
-				if(A)
-					to_chat(world, "The [A.name] has been stolen for Graggar by [owner.name].<span class='greentext'>DAMNATION!</span>")
-					traitorwin = TRUE
+	for(var/obj/item/rogueweapon/huntingknife/idagger/steel/profane/dagger in owner.current)
+		if(dagger.dagger_owner?.resolve() != owner)
+			continue
+		for(var/body_ref as anything in dagger.bound_souls)
+			to_chat(world, "The soul of [html_encode(dagger.bound_souls[body_ref])] has been stolen for Graggar by [owner.name].<span class='greentext'>DAMNATION!</span>")
+			traitorwin = TRUE
 
 	if(!considered_alive(owner))
 		traitorwin = FALSE
