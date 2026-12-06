@@ -257,6 +257,13 @@
   - bugfix: Unanswered Eclectic offers close after 30 seconds. Accepting an offer
       requires the caster to remain able to act and hold the token.
 2026-12-06:
+  _Rarity:
+  - admin: Added a Tie Shoelaces smite.
+  - admin: Muting someone from a LOOC chat message now requires confirmation.
+  - admin: Despawn and far-travel logs now show the character's subclass when available.
+  - bugfix: Compliant characters no longer auto-yield to demands in languages they
+      don't understand.
+  - map: "The Baron\u2019s balcony door now starts locked on Smollhill and Neuhill."
   mypingishuge:
   - rscadd: Playable Gnolls start with a full vial of water in their pouch.
   - bugfix: The Early Riser Bonus label appears beside the Ready Bonus in the lobby.
@@ -277,3 +284,4 @@
       usable contract site when drafting a new writ.
   - bugfix: Failed Crown commissions and recalled writs return the full fee. Eligible
       contracts now collect the Guild cut from the reward recipient's account.
+  - bugfix: "Report Issue now opens Bad Drakian\u2019s Discord feedback channel."
