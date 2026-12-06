@@ -48,7 +48,7 @@
 		var/mob/living/hunter = gnoll.owner?.current
 		if(!isliving(hunter) || QDELETED(hunter) || hunter == src || hunter.stat == DEAD || !hunter.client)
 			continue
-		to_chat(hunter, span_boldnotice("A fresh scent rides the wind. Another marked quarry walks these lands. Use Track to seek them out."))
+		to_chat(hunter, span_boldnotice("A fresh scent rides the wind. [html_encode(real_name)] walks these lands. Use Track to seek them out."))
 
 /proc/get_gnoll_tracking_combat_roles()
 	var/static/list/combat_roles = list(

@@ -78,13 +78,21 @@
 			continue
 		if(HAS_TRAIT(human, TRAIT_GNOLL_HUNTED))
 			var/unwarned = is_unwarned_quarry(original)
-			add_target_to_list(original, unwarned ? unwarned_targets : hunted_targets, name_counts, unwarned)
+			add_target_to_list(original, unwarned ? unwarned_targets : hunted_targets, name_counts)
 		else if(original.job in combat_roles)
 			add_target_to_list(original, combat_targets, name_counts)
 
 	var/list/possible_targets
+	var/list/option_groups
 	if(length(unwarned_targets) || length(hunted_targets))
 		possible_targets = sortTim(unwarned_targets, GLOBAL_PROC_REF(cmp_text_asc)) + sortTim(hunted_targets, GLOBAL_PROC_REF(cmp_text_asc))
+		var/static/list/unwarned_group = list("title" = "Prey oblivious to the hunt", "description" = "They receive no warning when you take up their scent.")
+		var/static/list/warned_group = list("title" = "Prey that may perceive our gaze", "description" = "They can sense when you take up their scent.")
+		option_groups = list()
+		for(var/entry in unwarned_targets)
+			option_groups[entry] = unwarned_group
+		for(var/entry in hunted_targets)
+			option_groups[entry] = warned_group
 	else
 		possible_targets = sortTim(combat_targets, GLOBAL_PROC_REF(cmp_text_asc))
 
@@ -93,7 +101,7 @@
 		return
 
 	var/datum/mind/hunter = user.mind
-	var/selection = tgui_input_list(user, "Whose scent shall we follow?", "The Great Hunt", possible_targets, last_selection)
+	var/selection = tgui_input_list(user, "Whose scent shall we follow?", "The Great Hunt", possible_targets, last_selection, strict_modern = !!option_groups, window_width = option_groups ? 420 : null, window_height = option_groups ? 410 : null, option_groups = option_groups)
 	if(!selection || QDELETED(src) || QDELETED(user) || user.mind != hunter)
 		return
 
@@ -116,14 +124,12 @@
 	give_tracking_directions(user)
 	last_selection = selection
 
-/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/add_target_to_list(mob/living/carbon/human/human, list/target_list, list/name_counts, unwarned = FALSE)
+/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/add_target_to_list(mob/living/carbon/human/human, list/target_list, list/name_counts)
 	var/base_name = "[human.real_name]"
 	var/name_count = (name_counts[base_name] || 0) + 1
 	name_counts[base_name] = name_count
 	var/class = human.get_class_title()
 	var/entry_name = name_count > 1 ? "[base_name] ([name_count])" : base_name
-	if(unwarned)
-		entry_name = "\[Unwarned\] [entry_name]"
 	if(length(class))
 		entry_name += " - [class]"
 
