@@ -274,18 +274,22 @@
 	beam_segments[beam_index] = null
 
 /obj/projectile/Bump(atom/A)
-	var/datum/point/pcache = trajectory.copy_to()
+	if(QDELETED(src) || !fired || QDELETED(trajectory))
+		return FALSE
+
 	var/turf/T = get_turf(A)
 	if(check_ricochet(A) && check_ricochet_flag(A) && ricochets < ricochets_max)
+		var/datum/point/pcache = hitscan ? trajectory.copy_to() : null
 		ricochets++
 		if(A.handle_ricochet(src))
 			on_ricochet(A)
 			ignore_source_check = TRUE
 			decayedRange = max(0, decayedRange - reflect_range_decrease)
 			range = decayedRange
-			if(hitscan)
+			if(pcache)
 				store_hitscan_collision(pcache)
 			return TRUE
+		qdel(pcache)
 
 //	var/distance = get_dist(T, starting) // Get the distance between the turf shot from and the mob we hit and use that for the calculations.
 //	def_zone = ran_zone(def_zone, max(100-(7*distance), 5)) //Lower accurancy/longer range tradeoff. 7 is a balanced number to use.
