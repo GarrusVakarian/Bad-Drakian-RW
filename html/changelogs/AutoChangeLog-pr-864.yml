@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "The Early Riser Bonus label appears beside the Ready Bonus in the lobby."
