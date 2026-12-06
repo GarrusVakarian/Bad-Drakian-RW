@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "You can now repair gear with hammers, needles, and repair kits on tree stumps and ancient logs."
