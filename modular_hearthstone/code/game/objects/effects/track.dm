@@ -520,7 +520,7 @@
 		. *= (1 + bonus_weight)
 
 /// Record the evidence at the time of the interaction, including when there is no living actor to Mark.
-/proc/leave_structure_clue(turf/location, mob/living/actor, action, obj/item/tool, hand_traces = FALSE, projectile_name, projectile_kind, launcher_name)
+/proc/leave_structure_clue(turf/location, mob/living/actor, action, obj/item/tool, hand_traces = FALSE, impact_name, impact_kind, launcher_name)
 	if(!location)
 		return
 	var/obj/effect/track/structure/clue = SStracks.get_track(/obj/effect/track/structure, location)
@@ -528,8 +528,8 @@
 	if(tool)
 		clue.record_tool(tool, actor, hand_traces ? /datum/skill/misc/lockpicking : tool.associated_skill)
 	else
-		clue.tool_used = projectile_name
-		clue.tool_used_ambiguous = projectile_kind
+		clue.tool_used = impact_name
+		clue.tool_used_ambiguous = impact_kind
 		clue.launcher_used = launcher_name
 	if(hand_traces && ishuman(actor))
 		var/mob/living/carbon/human/human = actor

@@ -60,9 +60,13 @@
 		projectile_kind = "crossbow bolt"
 		if(projectile_name == "bolt")
 			projectile_name = projectile_kind
+	else if(istype(projectile, /obj/projectile/bullet/reusable/arrow) || istype(projectile, /obj/projectile/bullet/arrow))
+		projectile_kind = "arrow"
+	else if(istype(projectile, /obj/projectile/bullet/sling_bullet) || istype(projectile, /obj/projectile/bullet/reusable/sling_bullet))
+		projectile_kind = "sling pellet"
 	. = ..()
 	if(brokenstate || obj_broken || obj_destroyed)
-		leave_structure_clue(hit_turf, shooter, "The window was shattered by a projectile.", projectile_name = projectile_name, projectile_kind = projectile_kind, launcher_name = launcher_name)
+		leave_structure_clue(hit_turf, shooter, "The window was shattered by a projectile.", impact_name = projectile_name, impact_kind = projectile_kind, launcher_name = launcher_name)
 
 /obj/structure/roguewindow/update_icon()
 	if(brokenstate)
@@ -429,12 +433,23 @@
 	else if(isitem(mover))
 		var/obj/item/I = mover
 		if(I.throwforce >= 10)
-			take_damage_from(I.throwing?.thrower, I.throwforce, cause = "with thrown [format_text(I.name)]")
+			take_item_impact(I)
 			if(brokenstate)
 				return 1
 		else
 			return !density
 	return ..()
+
+/obj/structure/roguewindow/proc/take_item_impact(obj/item/item)
+	var/mob/thrower = item.throwing?.thrower
+	var/item_name = item.name
+	var/turf/hit_turf
+	if(item.throwing && !brokenstate && !obj_broken && !obj_destroyed)
+		hit_turf = get_turf(src)
+	take_damage_from(thrower, item.throwforce, cause = "with thrown [format_text(item_name)]")
+	if(hit_turf && (brokenstate || obj_broken || obj_destroyed))
+		var/mob/living/actor = isliving(thrower) ? thrower : null
+		leave_structure_clue(hit_turf, actor, "The window was broken by a thrown item.", impact_name = item_name)
 
 /obj/structure/roguewindow/attackby(obj/item/W, mob/user, params)
 	if(user.get_skill_level(repair_skill) > 0 && (istype(W, repair_costs[1]) || istype(W, repair_costs[2]))) // At least 1 skill level needed
