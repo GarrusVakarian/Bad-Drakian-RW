@@ -678,6 +678,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["redolent_scent"] >> redolent_scent
 	var/redolent_scent_text_version
 	S["redolent_scent_text_version"] >> redolent_scent_text_version
+	S["sleep_talk_phrase"] >> sleep_talk_phrase
+	sleep_talk_phrase = sanitize_sleep_talk_phrase(sleep_talk_phrase)
 	S["hypnotic_gaze_text"] >> hypnotic_gaze_text
 	S["hypnotic_gaze_style"] >> hypnotic_gaze_style
 	var/hypnotic_gaze_text_version
@@ -1315,6 +1317,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["redolent_type"], redolent_type)
 	WRITE_FILE(S["redolent_scent"], redolent_scent)
 	WRITE_FILE(S["redolent_scent_text_version"], 1)
+	WRITE_FILE(S["sleep_talk_phrase"], sanitize_sleep_talk_phrase(sleep_talk_phrase))
 	WRITE_FILE(S["hypnotic_gaze_text"], hypnotic_gaze_text)
 	WRITE_FILE(S["hypnotic_gaze_style"], hypnotic_gaze_style)
 	WRITE_FILE(S["hypnotic_gaze_text_version"], 1)
