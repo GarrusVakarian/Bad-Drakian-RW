@@ -5,6 +5,7 @@
 	faction = "Station"
 	total_positions = 1
 	spawn_positions = 1
+	quest_claim_barred = TRUE
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = ACCEPTED_RACES
 	allowed_ages = list(AGE_ADULT, AGE_MIDDLEAGED, AGE_OLD)//I like the idea of making it set you to middle aged, but having the requirement removes it from the latejoin menu which I think is bad for visibility
@@ -68,8 +69,8 @@
 		STATKEY_STR = 1,
 		STATKEY_SPD = 1,
 		STATKEY_INT = 1,
-		STATKEY_PER = 1, 
-		STATKEY_CON = 1, 
+		STATKEY_PER = 1,
+		STATKEY_CON = 1,
 		STATKEY_WIL = 1,
 	)
 	subclass_skills = list(
@@ -124,7 +125,7 @@
 		var/armor_choice = input(H, "Choose your armor.", "TAKE UP ARMS") as anything in armor_options
 		H.set_blindness(0)
 		switch(weapon_choice)//feel it'd be nice to have a sword version for a real Jeor Mormont?
-			if("Greataxe")			
+			if("Greataxe")
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
 				l_hand = /obj/item/rogueweapon/stoneaxe/oath
 			if("Javelins & Shield")

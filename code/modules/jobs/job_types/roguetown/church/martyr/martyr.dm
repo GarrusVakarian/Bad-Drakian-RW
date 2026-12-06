@@ -20,6 +20,7 @@
 	round_contrib_points = 4
 	total_positions = 1
 	spawn_positions = 1
+	quest_claim_barred = TRUE
 	display_order = JDO_MARTYR
 	social_rank = SOCIAL_RANK_NOBLE
 	give_bank_account = TRUE

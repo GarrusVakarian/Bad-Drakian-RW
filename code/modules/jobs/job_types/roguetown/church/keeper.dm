@@ -12,6 +12,7 @@
 	faction = "Station"
 	total_positions = 2
 	spawn_positions = 2
+	quest_claim_barred = TRUE
 	allowed_races = ACCEPTED_RACES
 	allowed_ages = ALL_AGES_LIST
 	allowed_patrons = list(/datum/patron/divine/pestra)

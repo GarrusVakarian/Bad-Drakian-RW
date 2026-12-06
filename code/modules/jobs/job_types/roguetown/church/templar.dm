@@ -14,6 +14,7 @@
 	round_contrib_points = 2
 	total_positions = 4
 	spawn_positions = 4
+	quest_claim_barred = TRUE
 	advclass_cat_rolls = list(CTAG_TEMPLAR = 20)
 	display_order = JDO_TEMPLAR
 	social_rank = SOCIAL_RANK_MINOR_NOBLE

@@ -5,6 +5,7 @@
 	faction = "Station"
 	total_positions = 6
 	spawn_positions = 6
+	quest_claim_barred = TRUE
 	selection_color = JCOLOR_SOLDIER
 
 	allowed_sexes = list(MALE, FEMALE)

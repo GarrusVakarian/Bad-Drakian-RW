@@ -6,6 +6,7 @@
 	faction = "Station"
 	total_positions = 4
 	spawn_positions = 4
+	quest_claim_barred = TRUE
 
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = list(RACES_SHUNNED, RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT, RACES_OOZE, /datum/species/seelie)

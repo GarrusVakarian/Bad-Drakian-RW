@@ -5,6 +5,7 @@
 	faction = "Station"
 	total_positions = 6
 	spawn_positions = 6
+	quest_claim_barred = TRUE
 
 	allowed_races = ACCEPTED_RACES
 	allowed_patrons = ALL_DIVINE_PATRONS
@@ -25,7 +26,7 @@
 	job_subclasses = list(
 		/datum/advclass/acolyte
 	)
-	
+
 /datum/job/roguetown/monk/proc/grant_old_path(mob/living/carbon/human/H)
 	if(!H || !H.mind || !H.patron)
 		return

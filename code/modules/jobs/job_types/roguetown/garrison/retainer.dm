@@ -5,6 +5,7 @@
 	faction = "Station"
 	total_positions = 1
 	spawn_positions = 1
+	quest_claim_barred = TRUE
 	selection_color = JCOLOR_SOLDIER
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = ACCEPTED_RACES
@@ -243,7 +244,7 @@
 				head = /obj/item/clothing/head/roguetown/helmet/leather/armorhood/advanced
 				mask = /obj/item/clothing/mask/rogue/facemask/steel/hound
 				cloak = /obj/item/clothing/cloak/raincloak/furcloak
-			
+
 		var/weapons = list("Crossbow", "Blackhorn Longbow", "Recurve Bow", "Slurbow")
 		var/weapon_choice = input(H, "Choose your weapon", "TAKE UP ARMS") as anything in weapons
 		switch(weapon_choice)

@@ -5,6 +5,7 @@
 	faction = "Station"
 	total_positions = 8
 	spawn_positions = 8
+	quest_claim_barred = TRUE
 
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = ACCEPTED_RACES

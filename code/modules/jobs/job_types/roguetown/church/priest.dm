@@ -16,6 +16,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 	faction = "Station"
 	total_positions = 1
 	spawn_positions = 1
+	quest_claim_barred = TRUE
 	selection_color = JCOLOR_CHURCH
 	f_title = "Bishop"
 	allowed_races = RACES_NO_CONSTRUCT		//Too recent arrivals to ascend to priesthood.
