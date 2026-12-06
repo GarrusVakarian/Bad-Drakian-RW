@@ -96,7 +96,7 @@
 	COOLDOWN_START(assassin, locate_dagger, 30 SECONDS)
 	var/map_clue = describe_cross_map_tracking(origin, destination)
 	if(map_clue)
-		to_chat(src, span_notice("My dagger whispers from [map_clue]."))
+		to_chat(src, span_notice("I sense my dagger [map_clue]."))
 	else if(origin.z != destination.z)
 		to_chat(src, span_notice("My dagger whispers from [describe_cross_level_tracking(origin, destination, "pace", count_levels = TRUE)]."))
 	else if(origin == destination)
