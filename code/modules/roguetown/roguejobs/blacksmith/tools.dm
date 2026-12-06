@@ -101,7 +101,7 @@
 		if(HAS_TRAIT(blacksmith, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE) || HAS_TRAIT(user, TRAIT_DWARF_REPAIR)) // squires are always considered skilled w/o other bonuses for the purposes of repair
 			unskilled = FALSE
 
-		if(!attacked_item.ontable())
+		if(!attacked_item.ontable(include_stumps = TRUE))
 			to_chat(user, span_warning("I should put this on a table or an anvil first."))
 			return
 
@@ -112,7 +112,7 @@
 		if(repair_skill <= 0)
 			if(locate(/obj/machinery/anvil) in attacked_object.loc)
 				repair_percent = 0.035
-			else if(attacked_item.ontable())
+			else if(attacked_item.ontable(include_stumps = TRUE))
 				repair_percent = 0.015
 			else
 				repair_percent = 0.01
