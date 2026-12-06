@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Centered normalized Gnoll and transformed Werewolf sprites on their tile, including while prone."
+  - qol: "Made standing Gnolls slightly larger when using Toggle Own Sprite Size."
