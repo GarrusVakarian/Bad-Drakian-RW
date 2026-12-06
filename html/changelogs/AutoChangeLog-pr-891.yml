@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Apiary bees now find their way around obstacles and recover when their route home is blocked."
