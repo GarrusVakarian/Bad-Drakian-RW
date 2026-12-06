@@ -520,7 +520,7 @@
 		. *= (1 + bonus_weight)
 
 /// Record the evidence at the time of the interaction, including when there is no living actor to Mark.
-/proc/leave_structure_clue(turf/location, mob/living/actor, action, obj/item/tool, hand_traces = FALSE, projectile_name, projectile_kind)
+/proc/leave_structure_clue(turf/location, mob/living/actor, action, obj/item/tool, hand_traces = FALSE, projectile_name, projectile_kind, launcher_name)
 	if(!location)
 		return
 	var/obj/effect/track/structure/clue = SStracks.get_track(/obj/effect/track/structure, location)
@@ -530,6 +530,7 @@
 	else
 		clue.tool_used = projectile_name
 		clue.tool_used_ambiguous = projectile_kind
+		clue.launcher_used = launcher_name
 	if(hand_traces && ishuman(actor))
 		var/mob/living/carbon/human/human = actor
 		clue.record_hand_traces(human.gloves)
@@ -544,6 +545,7 @@
 	var/skill_level
 	var/tool_used
 	var/tool_used_ambiguous
+	var/launcher_used
 	var/action_description
 	/// With a glove name this is its material. On its own, "bare hands" represents fingerprints.
 	var/hand_trace
@@ -554,6 +556,7 @@
 	skill_level = null
 	tool_used = null
 	tool_used_ambiguous = null
+	launcher_used = null
 	action_description = null
 	hand_trace = null
 	glove_type = null
@@ -617,6 +620,8 @@
 	if(knowledge >= ANALYSIS_PERFECT)
 		if(tool_used)
 			. += "These marks were left by <font color = '#5ca2d1'>[html_encode(tool_used)].</font><br>"
+		if(launcher_used)
+			. += "It was fired from <font color = '#5ca2d1'>[html_encode(launcher_used)].</font><br>"
 		if(glove_type)
 			. += "The glove marks match <font color = '#5ca2d1'>[html_encode(glove_type)].</font><br>"
 	if(ishuman(user) && !QDELETED(creator) && can_mark_from_track(user))

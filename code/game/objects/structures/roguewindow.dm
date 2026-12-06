@@ -53,6 +53,8 @@
 	var/turf/hit_turf = get_turf(src)
 	var/mob/living/shooter = isliving(projectile.firer) ? projectile.firer : null
 	var/projectile_name = projectile.name
+	var/atom/launcher = projectile.fired_from
+	var/launcher_name = isobj(launcher) && !QDELETED(launcher) ? launcher.name : null
 	var/projectile_kind
 	if(istype(projectile, /obj/projectile/bullet/reusable/bolt) || istype(projectile, /obj/projectile/bullet/reusable/heavy_bolt))
 		projectile_kind = "crossbow bolt"
@@ -60,7 +62,7 @@
 			projectile_name = projectile_kind
 	. = ..()
 	if(brokenstate || obj_broken || obj_destroyed)
-		leave_structure_clue(hit_turf, shooter, "The window was shattered by a projectile.", projectile_name = projectile_name, projectile_kind = projectile_kind)
+		leave_structure_clue(hit_turf, shooter, "The window was shattered by a projectile.", projectile_name = projectile_name, projectile_kind = projectile_kind, launcher_name = launcher_name)
 
 /obj/structure/roguewindow/update_icon()
 	if(brokenstate)
