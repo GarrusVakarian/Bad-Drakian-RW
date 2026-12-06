@@ -72,13 +72,13 @@
 	set name = "Report Issue"
 	set desc = ""
 	set category = "-Admin-"
-	var/message = "This will open the Github issue tracker in your browser. Are you sure?"
+	var/message = "This will open Bad Drakian's bug reports channel in Discord. Are you sure?"
 	if(GLOB.revdata.testmerge.len)
-		message += "<br>The following experimental changes are active and are probably the cause of any new or sudden issues you may experience. If possible, please try to find a specific thread for your issue instead of posting to the general issue tracker:<br>"
+		message += "<br>The following experimental changes are active and are probably the cause of any new or sudden issues you may experience. Please check for an existing thread about your issue before posting a new report:<br>"
 		message += GLOB.revdata.GetTestMergeInfo(FALSE)
 	if(tgalert(src, message, "Report Issue","Yes","No")!="Yes")
 		return
-	DIRECT_OUTPUT(src, link("https://github.com/Rotwood-Vale/Ratwood-2.0/issues"))
+	DIRECT_OUTPUT(src, link("https://discord.com/channels/1529941878127198269/1530558717316038788"))
 	return
 
 /client/verb/recent_changelog()
