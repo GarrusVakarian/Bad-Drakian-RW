@@ -938,7 +938,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		H.real_name = gnoll_name
 		H.name = gnoll_name
 		H.dna.real_name = gnoll_name
-	else
+	else if(!is_dragon)
 		H.name = real_name
 
 	. = H

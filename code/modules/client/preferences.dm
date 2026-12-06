@@ -217,7 +217,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 // Points gained from additional selected vices (+1 per vice after slot one)
 /datum/preferences/proc/get_vice_points()
 	var/points = 0
-	for(var/i = 1 to 6)
+	for(var/i = 1 to customization_vice_slots)
 		if(vars["vice[i]"])
 			points++
 	return points
@@ -225,7 +225,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 // Quirk points gained from selected vices. Your first vice doesn't give any at all.
 /datum/preferences/proc/get_quirk_points_earned()
 	var/points = 0
-	for(var/i = 2 to 6)
+	for(var/i in (customization_requires_first_vice ? 2 : 1) to customization_vice_slots)
 		var/datum/charflaw/vice = vars["vice[i]"]
 		if(vice && vice.fits_prosthetic_preferences(src))
 			points += vice.point_value
@@ -616,6 +616,16 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/tgui_pref = TRUE
 
 	var/race_bonus
+
+/datum/preferences
+	var/customization_title = "Character Customization"
+	var/customization_window = "character_custom"
+	var/customization_has_virtues = TRUE
+	var/customization_traits_only = FALSE
+	var/customization_vice_slots = 6
+	var/customization_requires_first_vice = TRUE
+	var/customization_has_worn_preview = TRUE
+	var/customization_allows_empty_statpack = FALSE
 
 /datum/preferences/New(client/C)
 	parent = C
@@ -1288,11 +1298,13 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			dat += "<b>Unrevivable:</b> <a href='?_src_=prefs;preference=dnr;task=input'>[dnr_pref ? "Yes" : "No"]</a><BR>"
 
-			dat += "<b>Be a Familiar:</b><a href='?_src_=prefs;preference=familiar_prefs;task=input'>Familiar Preferences</a><br>"
-
 			dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[preferred_map || "No Preference"]</a><br>"
 
-			dat += "<br><b>Gnoll Customization:</b><a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a>"
+			dat += "<br><b>Sub-Character Customization:</b><br>"
+			dat += "<a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a><br>"
+			dat += "<a href='?_src_=prefs;preference=dragon_customization;task=input'>Dragon Preferences</a><br>"
+			dat += "<a href='?_src_=prefs;preference=familiar_prefs;task=input'>Familiar Preferences</a><br>"
+			dat += "<a href='?_src_=prefs;preference=werewolf_customization;task=input'>Werewolf Preferences</a><br>"
 
 /*
 			dat += "<br><br><b>Special Names:</b><BR>"
@@ -2194,7 +2206,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(ishuman(user))
 		var/mob/living/carbon/human/actor = user
 		var/mob/living/carbon/human/H = actor.get_shapeshift_owner()
-		if(H && !H.roleplay_ad_is_gnoll && H.roleplay_ad_slot == ad_slot && H.roleplay_ad_owner == parent?.ckey)
+		if(H && H.roleplay_ad_form == GALLERY_FORM_CHARACTER && H.roleplay_ad_slot == ad_slot && H.roleplay_ad_owner == parent?.ckey)
 			H.roleplay_ad = roleplay_ad
 			H.publish_roleplay_ad()
 	to_chat(user, span_notice(roleplay_ad ? "Roleplay ad saved." : "Saved roleplay ad cleared."))
@@ -3143,10 +3155,17 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					log_game("[user] has set their song title.")
 
 				if("familiar_prefs")
-					familiar_prefs.fam_show_ui()
+					familiar_prefs.fam_show_ui(user)
 
 				if("gnoll_prefs")
 					gnoll_prefs.gnoll_show_ui(user)
+
+				if("dragon_customization")
+					var/datum/preferences/form_customization/dragon/form = get_form_customization(/datum/preferences/form_customization/dragon)
+					form.show_champion_form(user)
+				if("werewolf_customization")
+					var/datum/preferences/form_customization/werewolf/form = get_form_customization(/datum/preferences/form_customization/werewolf)
+					form.show_champion_form(user)
 
 				if("species")
 					var/list/species = list()
@@ -3774,7 +3793,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		character.roleplay_ad = gnoll_prefs?.roleplay_ad
 		character.roleplay_ad_slot = default_slot
 		character.roleplay_ad_owner = parent?.ckey
-		character.roleplay_ad_is_gnoll = TRUE
+		character.roleplay_ad_form = GALLERY_FORM_GNOLL
 		// For gnolls spawning from a non-gnoll base slot, we must not apply any base-slot state.
 		// Set species to gnoll immediately so advclass check_requirements can read dna.species.type.
 		character.set_species(/datum/species/gnoll, icon_update = FALSE)
@@ -3827,7 +3846,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	character.age = age
 	character.dna.features = features.Copy()
 	character.gender = gender
+	var/datum/preferences/form_customization/dragon/dragon_form
 	if(dragon_special_race)
+		dragon_form = get_form_customization(/datum/preferences/form_customization/dragon)
+		character.gender = dragon_form.form_body_type || gender
 		character.set_species(/datum/species/dragon, icon_update = FALSE, pref_load = src)
 	else
 		character.set_species(chosen_species, icon_update = FALSE, pref_load = src)
@@ -3849,10 +3871,13 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				else if(firstspace == name_length)
 					real_name += "[pick(GLOB.last_names)]"
 
-		if(real_name in GLOB.chosen_names)
-			character.real_name = pref_species.random_name(gender)
+		var/chosen_name = real_name
+		if(dragon_form?.form_name && !CONFIG_GET(flag/force_random_names) && (!parent || (!is_banned_from(parent.ckey, "Appearance") && !check_nameban(parent.ckey) && parent.blacklisted() != 1)))
+			chosen_name = dragon_form.form_name
+		if(chosen_name in GLOB.chosen_names)
+			character.real_name = dragon_form ? character.dna.species.random_name(character.gender) : pref_species.random_name(gender)
 		else
-			character.real_name = real_name
+			character.real_name = chosen_name
 		character.name = character.real_name
 		character.pref_base_name = character.real_name
 	if(!character_setup)
@@ -3872,16 +3897,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		character.sexcon.freeuse = TRUE
 
 	character.eye_color = eye_color
-	var/origin_lang = FALSE
-	if(origin && origin.origin_language)
-		origin_lang = TRUE
-	if(!origin_lang && extra_language && extra_language != "None")
-		character.grant_language(extra_language)
-	if(extra_language_1 && extra_language_1 != "None")
-		character.grant_language(extra_language_1)
-	if(extra_language_2 && extra_language_2 != "None")
-		character.grant_language(extra_language_2)
-	character.voice_color = voice_color
+	if(!dragon_special_race)
+		if(!origin?.origin_language && extra_language && extra_language != "None")
+			character.grant_language(extra_language)
+		if(extra_language_1 && extra_language_1 != "None")
+			character.grant_language(extra_language_1)
+		if(extra_language_2 && extra_language_2 != "None")
+			character.grant_language(extra_language_2)
+	character.voice_color = dragon_form?.form_voice_color || voice_color
 	character.voice_pitch = voice_pitch
 	var/obj/item/organ/eyes/organ_eyes = character.getorgan(/obj/item/organ/eyes)
 	if(organ_eyes)
@@ -3943,12 +3966,12 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	for(var/trait in origin?.origin_traits)
 		ADD_TRAIT(character, trait, ORIGIN_TRAIT)
 
-	character.statpack = statpack
+	character.statpack = dragon_form ? dragon_form.statpack : statpack
 
 	character.flavortext = flavortext
 
 	character.ooc_notes = ooc_notes
-	character.roleplay_ad_is_gnoll = FALSE
+	character.roleplay_ad_form = GALLERY_FORM_CHARACTER
 	character.roleplay_ad = roleplay_ad
 	character.roleplay_ad_slot = default_slot
 	character.roleplay_ad_owner = parent?.ckey
@@ -3979,9 +4002,12 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	character.song_title = song_title
 
 	character.song_artist = song_artist
+	if(dragon_form)
+		dragon_form.apply_champion_profile(character)
+		character.apply_form_anatomy(src, dragon_form.form_anatomy)
 	// LETHALSTONE ADDITION BEGIN: additional customizations
 
-	character.pronouns = pronouns
+	character.pronouns = dragon_form?.form_pronouns || pronouns
 	character.voice_type = voice_type
 
 	// LETHALSTONE ADDITION END
