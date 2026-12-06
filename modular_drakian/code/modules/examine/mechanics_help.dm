@@ -235,6 +235,19 @@
 	. = ..()
 	. += span_info("Add fuel to keep the hearth burning. Place a pan or pot on it to cook.")
 	. += span_info("Examine the cookware for its controls.")
+	. += span_info("Use a crucible on the empty hearth. With the crucible in place, use iron or steel ingots on the hearth to load it before the metal melts.")
+
+/obj/item/reagent_containers/glass/crucible/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Place the crucible on an empty hearth. Use iron or steel ingots on the hearth to load up to five ingots.")
+	. += span_info("Keep the hearth lit until the metal glows. Left-click the hearth with an empty hand to take the hot crucible.")
+	. += span_info("Use the hot crucible on a mold fitted with a sprue and funnel to pour one casting.")
+
+/obj/item/mold/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Use a sprue and funnel on the mold to attach it, then use a hot crucible on the mold to pour.")
+	. += span_info("Let the casting cool for about two minutes. The cast part and reusable sprue and funnel will drop beside the mold.")
+	. += span_info("Take the cast part to an anvil to forge it into gear.")
 
 /obj/machinery/light/rogue/campfire/get_mechanics_examine(mob/user)
 	. = ..()
