@@ -12,19 +12,16 @@
 	. = ..()
 	if(!.)
 		return FALSE
-	if(GLOB.patron_follower_counts["Ravox"] < 3)
-		return FALSE
+	return length(get_divine_event_followers(/datum/patron/divine/ravox)) >= 3
 
 /datum/round_event/ravox_resolve/start()
+	var/list/followers = get_divine_event_followers(/datum/patron/divine/ravox)
+	if(length(followers) < 3)
+		return
+
 	var/mob/living/carbon/human/weakest
 	var/weakest_stat
-	for(var/mob/living/carbon/human/human_mob in GLOB.player_list)
-		if(!istype(human_mob) || human_mob.stat == DEAD || !human_mob.client)
-			continue
-
-		if(!human_mob.patron || !istype(human_mob.patron, /datum/patron/divine/ravox))
-			continue
-
+	for(var/mob/living/carbon/human/human_mob in followers)
 		if(!weakest)
 			weakest_stat = human_mob.get_stat_level(STATKEY_STR)
 			weakest = human_mob
