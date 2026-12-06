@@ -1,0 +1,7 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fixed personal payments for mining and caravan contracts. Failed postings leave your balance untouched."
+  - bugfix: "A Miner's Lead now picks a region with an available mining contract landmark."
+  - bugfix: "Blockade Defense, Hoard Recovery, and Rumors only offer regions with a usable contract site when drafting a new writ."
+  - bugfix: "Failed Crown commissions and recalled writs return the full fee. Eligible contracts now collect the Guild cut from the reward recipient's account."
