@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Added metal casting instructions to the Mechanics dropdown for crucibles, hearths, and molds."
