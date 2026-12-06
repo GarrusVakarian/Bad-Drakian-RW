@@ -302,9 +302,11 @@
 
 /// Record damage after it lands. Keep combat attempts in the existing general-purpose logs.
 /mob/living/proc/record_assassin_mark_hit(atom/movable/attacker)
-	if(!ishuman(src) || (!mind?.active_assassin_duel && !HAS_TRAIT(src, TRAIT_ASSASSIN_TARGET)))
+	if(!ishuman(src))
 		return
 	var/mob/living/carbon/human/defender = src
+	if(!mind?.active_assassin_duel && get_assassin_mark_type(defender) != ASSASSIN_MARK_PUNISHMENT)
+		return
 	defender.assassin_last_landed_attacker = WEAKREF(attacker)
 	defender.assassin_last_landed_hit_at = world.time
 
