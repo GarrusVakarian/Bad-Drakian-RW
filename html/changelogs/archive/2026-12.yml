@@ -260,3 +260,7 @@
   mypingishuge:
   - rscadd: Playable Gnolls start with a full vial of water in their pouch.
   - bugfix: The Early Riser Bonus label appears beside the Ready Bonus in the lobby.
+  - qol: The Mechanics hint for masks with a snout sprite now explains how to switch
+      between both looks.
+  - qol: Added metal casting instructions to the Mechanics dropdown for crucibles,
+      hearths, and molds.
