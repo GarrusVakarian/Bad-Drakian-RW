@@ -264,3 +264,6 @@
       between both looks.
   - qol: Added metal casting instructions to the Mechanics dropdown for crucibles,
       hearths, and molds.
+  - qol: Middle-click a raised coif to show or tuck your hair, ears and horns.
+  - qol: Renamed Tailmaws to Enable Tailmaw Content and hid Enable Quiet Chastity
+      when Chastity Content is disabled.
