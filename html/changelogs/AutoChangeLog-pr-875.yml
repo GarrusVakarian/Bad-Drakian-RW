@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Compliant characters no longer auto-yield to demands in languages they don't understand."
