@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Gnolls know their packmates by name, and Gnoll Howl preserves Stalk."
+  - rscadd: "Marked by Gnolls can be set to Warned or Unwarned. Gnolls can see which quarry won’t receive tracking warnings."
