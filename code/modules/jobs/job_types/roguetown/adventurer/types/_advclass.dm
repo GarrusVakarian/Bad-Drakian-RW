@@ -159,6 +159,10 @@
 			H.apply_dragon_preferences(FALSE)
 		else
 			apply_character_post_equipment(H)
+	if(!dummy && H.dna?.species?.id == "gnoll")
+		var/datum/antagonist/gnoll/gnoll = H.mind?.has_antag_datum(/datum/antagonist/gnoll)
+		if(istype(gnoll))
+			gnoll.introduce_to_pack(H)
 	// equipme can sleep on class choices; start at its actual end, not in its caller.
 	H.mind?.start_spawn_triumph_refund()
 
