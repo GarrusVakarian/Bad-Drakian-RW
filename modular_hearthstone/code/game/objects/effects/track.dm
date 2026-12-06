@@ -166,6 +166,8 @@
 	var/mark_start_message = "You start taking note of the person's gait, weight and other distinct features."
 	///Base difficulty for noticing these tracks
 	var/base_diff = 11
+	/// Time for age to add one point of difficulty to spotting and reading this track.
+	var/age_penalty_interval = 60 SECONDS
 
 /obj/effect/track/Initialize(mapload)
 	. = ..()
@@ -231,7 +233,7 @@
 	if(!HAS_TRAIT(user, TRAIT_PERFECT_TRACKER))
 		var/diff = base_diff //Base Tracking Difficulty
 		diff += tracking_modifier
-		diff += round((world.time - creation_time) / (60 SECONDS), 1) //Gets more difficult to spot the older.
+		diff += round((world.time - creation_time) / age_penalty_interval, 1)
 		diff += rand(0, 5) //Entropy.
 
 		var/competence = user.STAPER
@@ -255,7 +257,7 @@
 	if(!HAS_TRAIT(user, TRAIT_PERFECT_TRACKER))
 		var/diff = 0
 		diff += tracking_modifier
-		diff += round((world.time - creation_time) / (60 SECONDS), 1)
+		diff += round((world.time - creation_time) / age_penalty_interval, 1)
 		var/competence = abs(user.STAPER - 5)
 		if(user.mind)
 			competence += 5 * user.get_skill_level(/datum/skill/misc/tracking) //Skill is much more relevant for analysis.
@@ -541,6 +543,7 @@
 	real_icon_state = "tracks_structure"
 	markable = FALSE
 	base_diff = 7
+	age_penalty_interval = 120 SECONDS
 	mark_start_message = "You study the clue to pick out the trail."
 	var/skill_level
 	var/tool_used
@@ -589,8 +592,11 @@
 		RegisterSignal(creator, COMSIG_QDELETING, PROC_REF(on_related_mob_deleted))
 	creation_time = world.time
 	real_image = image(icon, src, real_icon_state, ABOVE_OPEN_TURF_LAYER, creator ? creator.dir : SOUTH)
-	expiry_time = world.time + 15 MINUTES
+	expiry_time = world.time + 30 MINUTES
 	SStracks.add_track(src)
+
+/obj/effect/track/structure/check_reveal(mob/living/user)
+	return world.time < expiry_time && ..()
 
 /obj/effect/track/structure/knowledge_readout(mob/user, knowledge)
 	if(action_description)
