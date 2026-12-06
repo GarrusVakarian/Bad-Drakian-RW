@@ -285,3 +285,7 @@
   - bugfix: Failed Crown commissions and recalled writs return the full fee. Eligible
       contracts now collect the Guild cut from the reward recipient's account.
   - bugfix: "Report Issue now opens Bad Drakian\u2019s Discord feedback channel."
+  - bugfix: Ctrl+Shift+click can open the ERP panel while a middle-mouse intent or
+      spell is selected.
+  - bugfix: Orbit now lists living free-spawned and summoned player familiars under
+      Familiars.

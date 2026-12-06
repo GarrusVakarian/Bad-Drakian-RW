@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Orbit now lists living free-spawned and summoned player familiars under Familiars."
