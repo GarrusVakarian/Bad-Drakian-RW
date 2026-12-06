@@ -6,6 +6,7 @@
 	claw_type = /obj/item/rogueweapon/werewolf_claw/gnoll
 
 /obj/effect/proc_holder/spell/self/howl/gnoll
+	breaks_invisibility = FALSE
 	howl_sounds = list('sound/vo/mobs/gnoll/yeen_howl.ogg')
 	howl_sounds_far = list('sound/vo/mobs/hyena/gnoll_distant.ogg')
 	howl_antag_type = /datum/antagonist/gnoll
@@ -52,7 +53,7 @@
 		tracked_target_ref = WEAKREF(gnoll_tracking_owner(target))
 		sync_antag_tracked_target(user, target)
 		to_chat(user, span_notice("You catch the scent of <a href='?src=[REF(user)];task=gnoll_view_tracked;'>[target.real_name]</a>. The hunt begins!"))
-		notify_tracked_target(target)
+		notify_tracked_target(user, target)
 		user.playsound_local(get_turf(user), 'sound/vo/mobs/wwolf/sniff.ogg', 50, TRUE)
 	else if(!gnoll_tracking_actor(tracked_target_ref?.resolve()))
 		sync_antag_tracked_target(user, null)
@@ -104,8 +105,8 @@
 
 	tracked_target_ref = WEAKREF(selected_owner)
 	sync_antag_tracked_target(user, selected_target)
-	notify_tracked_target(selected_target)
 	to_chat(user, "<span class='notice'>You focus your senses on [selected_target.real_name].</span> [selection != last_selection ? "(<a href='?src=[REF(user)];task=gnoll_view_tracked;'>View</a>)" : ""]")
+	notify_tracked_target(user, selected_target)
 	give_tracking_directions(user)
 	last_selection = selection
 
@@ -114,8 +115,11 @@
 	var/name_count = (name_counts[base_name] || 0) + 1
 	name_counts[base_name] = name_count
 	var/class = human.get_class_title()
-	// Names will display in the format "Urist McDwarf (2) - Grudgebearer Soldier"
-	var/entry_name = (name_count > 1) ? "[base_name] ([name_count])[length(class) ? " - [class]" : ""]" : "[base_name][length(class) ? " - [class]" : ""]"
+	var/entry_name = name_count > 1 ? "[base_name] ([name_count])" : base_name
+	if(is_unwarned_quarry(human))
+		entry_name += " \[Unwarned\]"
+	if(length(class))
+		entry_name += " - [class]"
 
 	target_list[entry_name] = human
 	return
@@ -155,8 +159,15 @@
 		else
 			to_chat(user, span_notice("You catch a faint whiff of [html_encode(tracked_target.real_name)], [dist] tiles to the [dir_text]."))
 
-/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/notify_tracked_target(mob/living/target)
+/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/is_unwarned_quarry(mob/living/target)
+	var/mob/living/carbon/human/original = gnoll_tracking_owner(target)
+	return istype(original) && !QDELETED(original) && original.gnoll_tracking_unwarned && HAS_TRAIT(original, TRAIT_GNOLL_HUNTED)
+
+/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/notify_tracked_target(mob/hunter, mob/living/target)
 	if(!is_valid_hunted(target))
+		return
+	if(is_unwarned_quarry(target))
+		to_chat(hunter, span_notice("Your quarry feels no hunter's gaze as you take up their scent."))
 		return
 
 	var/target_ref = REF(gnoll_tracking_owner(target))

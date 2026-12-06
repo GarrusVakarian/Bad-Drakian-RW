@@ -28,11 +28,14 @@
 	roundend_category = "Gnolls"
 	antagpanel_category = "Gnolls"
 	job_rank = ROLE_GNOLL
+	var/introduced_to_pack = FALSE
 	var/datum/weakref/tracked_target_ref = null
 
 /mob/living/carbon/human
 	/// Per character body: reapplying the shared Hunted quirk must not repeat the announcement.
 	var/hunted_latejoin_announced = FALSE
+	/// Tracking preference applied by the Marked by Gnolls quirk. Read from the original body.
+	var/gnoll_tracking_unwarned = FALSE
 
 /mob/living/carbon/human/proc/announce_hunted_latejoin()
 	if(QDELETED(src) || hunted_latejoin_announced || !islatejoin || !client || !mind || stat == DEAD)
@@ -74,6 +77,19 @@
 	owner.special_role = "Gnoll"
 
 	return ..()
+
+/datum/antagonist/gnoll/proc/introduce_to_pack(mob/living/carbon/human/gnoll)
+	if(introduced_to_pack || QDELETED(gnoll) || gnoll.stat == DEAD || gnoll.mind != owner)
+		return
+	introduced_to_pack = TRUE
+	for(var/datum/antagonist/gnoll/packmate in GLOB.antagonists)
+		if(packmate == src || !packmate.introduced_to_pack)
+			continue
+		var/mob/living/carbon/human/other = packmate.owner?.current
+		if(!istype(other) || QDELETED(other) || other.stat == DEAD || other.mind != packmate.owner)
+			continue
+		owner.i_know_person(other)
+		packmate.owner.i_know_person(gnoll)
 
 /datum/antagonist/gnoll/on_removal()
 	. = ..()

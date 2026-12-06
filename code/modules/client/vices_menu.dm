@@ -292,6 +292,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"natural_armor_desc" = natural_armor_desc,
 		"quirks" = quirks.Copy(),
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
+		"gnoll_tracking_unwarned" = gnoll_tracking_unwarned == TRUE,
 		"vice1" = vice1,
 		"vice2" = vice2,
 		"vice3" = vice3,
@@ -387,6 +388,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	quirks = quirks_snapshot ? quirks_snapshot.Copy() : list()
 	normalize_hypnotic_quirks()
 	virgin_attraction = sanitize_virgin_attraction(snapshot["virgin_attraction"])
+	gnoll_tracking_unwarned = snapshot["gnoll_tracking_unwarned"] == TRUE
 	vice1 = snapshot["vice1"]
 	vice2 = snapshot["vice2"]
 	vice3 = snapshot["vice3"]
@@ -474,6 +476,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"natural_armor_desc" = natural_armor_desc,
 		"quirks" = get_quirk_typepaths(),
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
+		"gnoll_tracking_unwarned" = gnoll_tracking_unwarned == TRUE,
 		"vice1" = vice1?.type,
 		"vice2" = vice2?.type,
 		"vice3" = vice3?.type,
@@ -591,6 +594,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 	quirks = list()
 	virgin_attraction = sanitize_virgin_attraction(preset["virgin_attraction"])
+	gnoll_tracking_unwarned = preset["gnoll_tracking_unwarned"] == TRUE
 	var/quirks_preset = preset["quirks"]
 	if(islist(quirks_preset))
 		for(var/quirk_type in quirks_preset)
@@ -1375,6 +1379,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(istype(current_quirk, /datum/quirk/virgin))
 			html += "<div class='statpack-stats'><b>Attracted to pronouns:</b> [english_list(sanitize_virgin_attraction(virgin_attraction))]</div>"
 
+		if(istype(current_quirk, /datum/quirk/hunted))
+			html += "<div class='statpack-stats'><b>Tracking warnings:</b> [gnoll_tracking_unwarned ? "Unwarned" : "Warned"] <a class='btn' href='byond://?src=\ref[src];gnoll_tracking_action=configure'>Change</a></div>"
 		if(current_quirk.custom_text)
 			html += "<div class='statpack-stats' style='margin-top: 4px;'>" + current_quirk.custom_text + "</div>"
 
@@ -2118,6 +2124,24 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				open_vices_menu(usr)
 			return
 	
+	if(href_list["gnoll_tracking_action"] == "configure")
+		if(!has_quirk(/datum/quirk/hunted))
+			return
+		var/mob/editor = usr
+		var/editing_slot = default_slot
+		var/list/options = list("Warned", "Unwarned")
+		var/list/details = list(
+			"Warned" = list("description" = "I may sense when a gnoll picks up my trail."),
+			"Unwarned" = list("description" = "A gnoll may pick up my trail without me sensing it."),
+		)
+		var/choice = tgui_input_list(editor, "Choose whether you sense a gnoll picking up your trail.", "Tracking Warnings", options, default = gnoll_tracking_unwarned ? "Unwarned" : "Warned", strict_modern = TRUE, option_details = details)
+		if(!(choice in options) || QDELETED(editor) || editor.client != parent || default_slot != editing_slot || !has_quirk(/datum/quirk/hunted))
+			return
+		save_to_history()
+		gnoll_tracking_unwarned = choice == "Unwarned"
+		open_vices_menu(editor)
+		return
+
 	if(href_list["virgin_action"])
 		if(href_list["virgin_action"] == "configure")
 			configure_virgin_attraction(usr)
