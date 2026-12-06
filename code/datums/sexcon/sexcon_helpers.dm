@@ -72,6 +72,19 @@
 		return
 	sexcon.start(target)
 
+/// Recognize the direct shortcut without capturing ordinary clicks or legacy drag targets.
+/proc/is_erp_panel_click(mob/actor, atom/target, list/modifiers)
+	return modifiers["left"] && modifiers["ctrl"] && modifiers["shift"] && !modifiers["middle"] && !modifiers["right"] && ishuman(actor) && ishuman(target)
+
+/mob/living/carbon/human/proc/open_erp_panel_on_target(mob/living/carbon/human/target)
+	if(!can_open_erp_panel())
+		to_chat(src, span_warning("I can't open the ERP panel right now. Check that ERP panel interactions are enabled in Content Toggles."))
+		return
+	if(!is_erp_panel_target(target, view(1, src)))
+		to_chat(src, span_warning("That character is unavailable or out of reach."))
+		return
+	sexcon.start(target)
+
 /mob/living/carbon/human/proc/erp_panel_enabled()
 	return !!client?.prefs?.sexable
 
