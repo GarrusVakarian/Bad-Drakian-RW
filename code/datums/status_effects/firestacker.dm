@@ -158,6 +158,8 @@
 		return TRUE
 
 	if(!on_fire)
+		if(type == /datum/status_effect/fire_handler/fire_stacks && HAS_TRAIT_FROM(owner, TRAIT_NOFIRE, SPECIES_TRAIT))
+			qdel(src)
 		return TRUE
 
 	if(owner.surrendering)
