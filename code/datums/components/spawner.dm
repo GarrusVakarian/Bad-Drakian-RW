@@ -42,8 +42,13 @@
 	if(spawn_delay > world.time)
 		return 0
 	spawn_delay = world.time + spawn_time
+	var/atom/spawn_location = P.loc
+	if(isturf(spawn_location))
+		spawn_location = get_npc_spawn_outside_tent(spawn_location)
+		if(!spawn_location)
+			return 0
 	var/chosen_mob_type = pick(mob_types)
-	var/mob/living/simple_animal/L = new chosen_mob_type(P.loc)
+	var/mob/living/simple_animal/L = new chosen_mob_type(spawn_location)
 	L.flags_1 |= (P.flags_1 & ADMIN_SPAWNED_1)
 	spawned_mobs += L
 	L.nest = src
