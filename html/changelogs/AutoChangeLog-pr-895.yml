@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Fixed FTing while shapeshifted not releasing the character's name, resulting in random names if respawning."
