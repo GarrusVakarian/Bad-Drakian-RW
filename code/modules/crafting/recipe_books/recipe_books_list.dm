@@ -129,7 +129,7 @@
 // TBD - Cauldron Recipes
 /obj/item/recipe_book/alchemy
 	name = "Secrets of Alchemy"
-	wiki_name = "Alchemy"
+	wiki_name = "Alchemy Recipes"
 	icon_state = "book3_0"
 	base_icon_state = "book3"
 
@@ -144,8 +144,9 @@
 		)
 
 /obj/item/recipe_book/alchemy_guide
-	name = "Alchemy Guide"
+	name = "Alchemy"
 	wiki_section = "Guides"
+	wiki_order = 5
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(
@@ -170,7 +171,7 @@
 	name = "Guide to Cooking"
 	wiki_name = "Cooking"
 	wiki_section = "Guides"
-	wiki_order = 4
+	wiki_order = 6
 	desc = "A handwritten guide to ordinary kitchen work and recipes."
 	icon_state = "book7_0"
 	base_icon_state = "book7"
@@ -179,7 +180,7 @@
 /obj/item/recipe_book/surgery
 	name = "Surgery"
 	wiki_section = "Guides"
-	wiki_order = 6
+	wiki_order = 4
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/surgery)
@@ -188,7 +189,7 @@
 	name = "The Magister's Grimoire"
 	wiki_name = "Magic"
 	wiki_section = "Guides"
-	wiki_order = 5
+	wiki_order = 7
 	icon_state = "book4_0"
 	base_icon_state = "book4"
 

@@ -2,7 +2,7 @@
 
 /datum/book_entry/alchemy_guide/ingredients
 	name = "Alchemy Ingredients"
-	category = "Alchemy Guide"
+	category = "Alchemy"
 	chapter_order = 1
 
 /datum/book_entry/alchemy_guide/ingredients/inner_book_html(mob/user)
@@ -57,7 +57,7 @@
 
 /datum/book_entry/alchemy_guide/cauldron
 	name = "Cauldron Brewing"
-	category = "Alchemy Guide"
+	category = "Alchemy"
 	chapter_order = 2
 
 /datum/book_entry/alchemy_guide/cauldron/inner_book_html(mob/user)
@@ -214,7 +214,7 @@
 
 /datum/book_entry/alchemy_guide/workshop
 	name = "Alchemy Recipes"
-	category = "Alchemy Guide"
+	category = "Alchemy"
 	chapter_order = 3
 
 /datum/book_entry/alchemy_guide/workshop/inner_book_html(mob/user)
