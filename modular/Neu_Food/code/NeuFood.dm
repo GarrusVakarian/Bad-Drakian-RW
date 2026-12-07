@@ -70,6 +70,8 @@
 	if(!SScooking)
 		return
 	var/datum/food_recipe/producing = prepped_recipe || SScooking.result_index[type]
+	if(istype(src, /obj/item/reagent_containers/food/snacks/rogue/berrycake/poison))
+		producing = SScooking.result_index[/obj/item/reagent_containers/food/snacks/rogue/berrycake]
 	if(producing && !active_recipe)
 		. += span_smallnotice("[producing.get_examine_link("View recipe")].")
 

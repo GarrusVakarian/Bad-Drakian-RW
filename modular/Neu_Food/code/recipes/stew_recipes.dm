@@ -185,7 +185,7 @@
 	output = /datum/reagent/consumable/soup/stew/lavishfrybisque
 
 /datum/stew_recipe/frybisque
-	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/meat/shellfish/fried, /obj/item/reagent_containers/food/snacks/rogue/meat/crab/fried, /obj/item/reagent_containers/food/snacks/rogue/fryfish/crab, /obj/item/reagent_containers/food/snacks/rogue/fryfish/lobster, /obj/item/reagent_containers/food/snacks/rogue/crabcake)
+	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/meat/shellfish/fried, /obj/item/reagent_containers/food/snacks/rogue/meat/crab/fried, /obj/item/reagent_containers/food/snacks/rogue/fryfish/crab, /obj/item/reagent_containers/food/snacks/rogue/fryfish/lobster)
 	output = /datum/reagent/consumable/soup/stew/frybisque
 
 /datum/stew_recipe/fryseafoodbroil
