@@ -83,7 +83,6 @@ GLOBAL_LIST_EMPTY(pitched_tent_coverage)
 	clear_tent_roof()
 	QDEL_LIST(tent_walls)
 	QDEL_LIST(tent_doors)
-	roof_turfs.Cut()
 	return ..()
 
 /obj/item/tent_kit/proc/clean_components()
@@ -332,11 +331,6 @@ GLOBAL_LIST_EMPTY(pitched_tent_coverage)
 		door.forceMove(src)
 	clear_tent_roof()
 
-	// CLEANUP ROOF TURFS: Revert twig floors back to openspace
-	for(var/turf/RT in roof_turfs)
-		RT.ChangeTurf(/turf/open/transparent/openspace, flags = CHANGETURF_INHERIT_AIR)
-	roof_turfs.Cut()
-
 	assembled = FALSE
 	anchored = FALSE
 	invisibility = initial(invisibility)
@@ -354,7 +348,13 @@ GLOBAL_LIST_EMPTY(pitched_tent_coverage)
 			T.pseudo_roof = FALSE
 	roof_tiles.Cut()
 
+	for(var/turf/RT in roof_turfs)
+		RT.ChangeTurf(/turf/open/transparent/openspace, flags = CHANGETURF_INHERIT_AIR)
+	roof_turfs.Cut()
+
 /obj/item/tent_kit/proc/part_destroyed(obj/source)
+	if(QDELETED(src))
+		return
 	parts_destroyed_count++
 	
 	if(istype(source, /obj/structure/tent_wall))
