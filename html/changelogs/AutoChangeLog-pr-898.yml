@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Mist Lynxes stay translucent when toggling sneak in bright light."
