@@ -1,3 +1,107 @@
+/datum/battle_request_helper
+	var/client/challenger_client
+	var/challenger_ckey
+	var/mob/challenger
+	var/client/target_client
+	var/mob/living/target
+	var/distance = 4
+	var/accepted = FALSE
+
+	var/type_a_or_an = "an"
+	var/request_type = "Emote Battle"
+	var/request_question = "wants to fight using emotes. Do you agree?"
+
+// Constructor. Takes the challenger's client.
+/datum/battle_request_helper/New(client/C)
+	challenger_client = C
+
+// Helper function.
+// Gets a target for the battle request.
+// Returns a var/mob/living or null.
+/datum/battle_request_helper/proc/get_target()
+	var/list/hearers = get_hearers_in_view(distance, challenger)
+	var/list/recipient_choices = list()
+
+	// L.client, so NPCs and disconnected bodies stay out of the picker.
+	for(var/mob/living/L in hearers)
+		if(L.client && L.stat < DEAD && L != challenger)
+			if(!L.rogue_sneaking && L.name != "Unknown")
+				recipient_choices += L
+
+	var/recipient_choice = input(challenger_client, "Pick a target.", request_type) in recipient_choices
+	if(!recipient_choice || QDELETED(challenger) || challenger_client.mob != challenger)
+		return null
+	return recipient_choice
+
+// Helper function.
+// Asks the target if they want to do this thing.
+// Returns TRUE or FALSE, after up to ten seconds.
+/datum/battle_request_helper/proc/ask_target()
+	var/accepted_alert = tgui_alert(target, "[challenger.name] [request_question]", request_type, list("No", "Yes!"), 10 SECONDS)
+	return (accepted_alert && accepted_alert == "Yes!")
+
+// Helper function.
+// Notifies the target and the challenger that the target has declined.
+/datum/battle_request_helper/proc/notify_result()
+	if(accepted)
+		to_chat(target_client, span_notice("You have accepted [type_a_or_an] [lowertext(request_type)] from [challenger.name]!"))
+		to_chat(challenger_client, span_notice("[target.name] has accepted your [lowertext(request_type)]!"))
+	else
+		to_chat(target_client, span_warning("You have declined [type_a_or_an] [lowertext(request_type)] from [challenger.name]."))
+		to_chat(challenger_client, span_warning("[target.name] has declined your [lowertext(request_type)]."))
+
+
+// Helper function.
+// Tells the admins if the target accepted or declined the request.
+// Takes a boolean to indicate of the request was accepted or not.
+/datum/battle_request_helper/proc/tell_admins()
+	var/accepted_text = "declined"
+	if(accepted)
+		accepted_text = "accepted"
+
+	var/recipient_label = target.name
+	if(target.ckey)
+		recipient_label = "[target.name] ([target.ckey])"
+
+	for(var/client/C in GLOB.admins)
+		if(!(C.prefs.admin_chat_toggles & CHAT_ADMINLOOC) || !(C.prefs.chat_toggles & CHAT_OOC))
+			continue
+		to_chat(C, "<font color='#2F74A8'>[recipient_label] [accepted_text] [type_a_or_an] [lowertext(request_type)] from [challenger.name] ([challenger_ckey]).</font>")
+
+// Performs a battle request.
+// First prompts the challenger to pick a target.
+// Then prompts the target for consent.
+// Finally, notifies both parties of the outcome.
+/datum/battle_request_helper/proc/do_battle_request()
+	if(!challenger_client.mob)
+		return
+
+	challenger_ckey = challenger_client.ckey
+	challenger = challenger_client.mob
+	if(!challenger_client.holder && istype(challenger, /mob/dead/new_player))
+		to_chat(challenger_client, span_danger("I cannot ask someone while in the lobby. Join the round first."))
+		return
+	if(istype(challenger, /mob/dead))
+		to_chat(challenger_client, span_danger("I cannot ask someone while dead."))
+		return
+
+	target = get_target()
+	if(!istype(target) || QDELETED(target) || target.stat == DEAD || !target.client)
+		to_chat(challenger_client, span_boldwarning("The target is no longer available, try again."))
+		return
+
+	target_client = target?.client
+	if(!target_client)
+		return
+	if(target.z != challenger.z || get_dist(get_turf(target), get_turf(challenger)) > distance)
+		to_chat(challenger_client, span_boldwarning("The target moved out of view, try again."))
+		return
+
+	accepted = ask_target()
+	notify_result()
+	tell_admins()
+
+
 // Emote battle verb
 /client/verb/emotebattle()
 	set name = "Emote Battle"
@@ -7,69 +111,5 @@
 
 // Asks another player to do an emoted-out battle.
 /client/proc/do_emotebattle()
-	if(!mob)
-		return
-
-	if(!holder && istype(mob, /mob/dead/new_player))
-		to_chat(src, span_danger("I cannot ask someone while in the lobby. Join the round first."))
-		return
-
-	var/mob/S = mob
-	var/s_name = S.name
-	var/s_ckey = ckey
-	var/distance = 4
-	var/list/hearers = get_hearers_in_view(distance, S)
-	var/list/recipient_choices = list()
-	var/recipient_admin_label
-
-	// L.client, so NPCs and disconnected bodies stay out of the picker
-	for(var/mob/living/L in hearers)
-		if(L.client && L.stat < DEAD && L != S)
-			if(!L.rogue_sneaking && L.name != "Unknown")
-				recipient_choices += L
-
-	var/recipient_choice = input(src, "Pick a target.", "Emote Battle") in recipient_choices
-	if(!recipient_choice || QDELETED(S) || mob != S)
-		return
-
-	// mob.log_talk(msg, LOG_LOOC)	// Maybe add some logging here at some point.
-
-	var/mob/living/target = recipient_choice
-	if(!istype(target) || QDELETED(target) || target.stat == DEAD || !target.client)
-		to_chat(src, span_boldwarning("The emote battle target is no longer available, try again."))
-		return
-
-	if(target.ckey)
-		recipient_admin_label = "[target.name] ([target.ckey])"
-	else
-		recipient_admin_label = target.name
-
-	var/list/seen = list()
-	var/client/target_client = target?.client
-	if(target.z != S.z || get_dist(get_turf(target), get_turf(S)) > distance)
-		to_chat(src, span_boldwarning("The emote battle target moved out of view, try again."))
-		return
-
-	if(!target_client)
-		return
-
-	var/accepted = tgui_alert(target, "[S.name] wants to fight using emotes. Do you agree?", "Emote Battle", list("No", "Yes!"), 10 SECONDS)
-
-	if(!accepted || accepted == "No")
-		to_chat(target_client, span_warning("You have declined an emote battle from [S.name]."))
-		to_chat(src, span_warning("[target.name] has declined your emote battle."))
-		for(var/client/C in GLOB.admins)
-			if(seen[C] || !(C.prefs.admin_chat_toggles & CHAT_ADMINLOOC) || !(C.prefs.chat_toggles & CHAT_OOC))
-				continue
-			to_chat(C, "<font color='#2F74A8'>[recipient_admin_label] declined an emote battle from [s_name] ([s_ckey]).</font>")
-
-		return
-
-	to_chat(target_client, span_notice("You have accepted an emote battle from [S.name]!"))
-	to_chat(src, span_notice("[target.name] has accepted your emote battle!"))
-
-	for(var/client/C in GLOB.admins)
-		if(seen[C] || !(C.prefs.admin_chat_toggles & CHAT_ADMINLOOC) || !(C.prefs.chat_toggles & CHAT_OOC))
-			continue
-		to_chat(C, "<font color='#2F74A8'>[recipient_admin_label] accepted an emote battle from [s_name] ([s_ckey]).</font>")
-
+	var/datum/battle_request_helper/helper = new(src)
+	helper.do_battle_request()
