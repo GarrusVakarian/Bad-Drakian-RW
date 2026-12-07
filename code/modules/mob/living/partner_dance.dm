@@ -169,7 +169,7 @@
 	var/obj/effect/partner_dance_visual/visual = new(start)
 	visuals += visual
 	visual.appearance = dancer.appearance
-	// The typing overlay is drawn on a separate plane and stays live on the real dancer.
+	// Move the live indicator after discarding the copy baked into the snapshot.
 	if(dancer.typing_indicator_current)
 		visual.overlays -= dancer.typing_indicator_current
 	visual.invisibility = dancer.invisibility
@@ -179,6 +179,7 @@
 	visual.layer = start_pass["layer"]
 	visual.pixel_x = start_pass["x"]
 	visual.pixel_y = start_pass["y"]
+	dancer.set_typing_indicator_anchor(visual)
 	// The real body can still be drawn by its own client when hidden by invisibility.
 	dancer.add_filter(DANCE_RENDER_MASK, INFINITY, color_matrix_filter(list(
 		0, 0, 0, 0,
@@ -240,6 +241,7 @@
 		if(dancer.active_partner_dance != src)
 			continue
 		dancer.active_partner_dance = null
+		dancer.set_typing_indicator_anchor(null)
 		REMOVE_TRAIT(dancer, TRAIT_MOVEMENT_BLOCKED, "partner_dance")
 		dancer.remove_filter(DANCE_RENDER_MASK)
 		if(owns_camera(dancer))
