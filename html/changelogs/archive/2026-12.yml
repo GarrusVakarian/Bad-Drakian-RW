@@ -336,3 +336,4 @@
   - bugfix: "NPCs that would spawn inside a pitched tent now spawn outside it when\
       \ there\u2019s a clear spot nearby."
   - bugfix: Packing up a tent now removes its roof tiles.
+  - rscadd: Dragons and Werewolves now show HERETIC! SHAME! when examined.
