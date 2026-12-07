@@ -40,7 +40,7 @@
 	addtimer(CALLBACK(src, PROC_REF(finalize_spawn)), spawn_delay)
 
 /obj/effect/temp_visual/hunting_phantom/proc/finalize_spawn()
-	var/turf/spawn_turf = get_turf(src)
+	var/turf/spawn_turf = get_npc_spawn_outside_tent(get_turf(src))
 	if(spawn_turf)
 		var/mob/living/real_mob = new mob_type_to_spawn(spawn_turf)
 		if(rot_path)
