@@ -542,9 +542,10 @@
 	if(isturf(loc))
 		if(target_armor)
 			var/datum/armor/ratings = target_armor.original_armor || target_armor.armor
-			direct_equipment_hit = target_armor.armor_class || ratings.getRating("blunt") > 0 || ratings.getRating("slash") > 0 || ratings.getRating("stab") > 0 || ratings.getRating("piercing") > 0
+			direct_equipment_hit = target_armor.armor_class || (istype(ratings) && (ratings.blunt > 0 || ratings.slash > 0 || ratings.stab > 0 || ratings.piercing > 0))
 		else if(target_weapon)
-			direct_equipment_hit = !target_weapon.is_tool
+			// Some weapons, including hunting knives, also count as tools.
+			direct_equipment_hit = !target_weapon.is_tool || ispath(target_weapon.associated_skill, /datum/skill/combat)
 	var/newforce = get_complex_damage(I, user, direct_equipment_hit ? null : blade_dulling)
 	if(!direct_equipment_hit)
 		if(target_armor || target_weapon)
@@ -573,7 +574,11 @@
 	if(direct_equipment_hit && target_armor && I.damtype == BRUTE)
 		var/penetration = I.d_type == "blunt" ? BLUNT_DEFAULT_PENFACTOR : I.armor_penetration + user.used_intent.penfactor
 		integrity_damage = target_armor.get_combat_integrity_damage(newforce, I.d_type, penetration, user.used_intent.get_integrity_damage_factor(), I)
-	take_damage(integrity_damage, I.damtype, I.d_type, TRUE, direct_equipment_hit = direct_equipment_hit)
+	if(direct_equipment_hit)
+		// Some item overrides forward their arguments without declaring the equipment-hit flag.
+		take_damage(integrity_damage, I.damtype, I.d_type, TRUE, null, 0, TRUE)
+	else
+		take_damage(integrity_damage, I.damtype, I.d_type, TRUE)
 	if(newforce > 1)
 		I.take_damage(1, BRUTE, I.d_type)
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_OBJ, I, user)
