@@ -141,6 +141,7 @@ const selectChatHistory = async () => {
       key: CHAT_RECOVERY_KEY,
       history: undefined,
       protectedKey: undefined,
+      fallback: undefined,
     };
   }
 
@@ -160,24 +161,78 @@ const selectChatHistory = async () => {
       (backup.revision === main.revision &&
         (backup.savedAt ?? 0) >= (main.savedAt ?? 0)))
   ) {
-    return { key: CHAT_RECOVERY_KEY, history: backup, protectedKey };
+    return {
+      key: CHAT_RECOVERY_KEY,
+      history: backup,
+      protectedKey,
+      fallback: main,
+    };
   }
   if (main) {
-    return { key: CHAT_HISTORY_KEY, history: main, protectedKey };
+    return {
+      key: CHAT_HISTORY_KEY,
+      history: main,
+      protectedKey,
+      fallback: backup,
+    };
   }
   // If one key is unreadable and the other is empty, write to the empty key.
   return {
     key: primary.status === 'rejected' ? CHAT_HISTORY_KEY : CHAT_RECOVERY_KEY,
     history: undefined,
     protectedKey,
+    fallback: undefined,
   };
+};
+
+const restoreChatMessages = (history: ChatHistory, version4: boolean) => {
+  const batch: ChatHistory['messages'] = [];
+  const messages =
+    history.messages.length > MAX_CHAT_MESSAGES
+      ? history.messages.slice(-MAX_CHAT_MESSAGES)
+      : history.messages;
+  for (const message of messages) {
+    if (!message || typeof message !== 'object' || Array.isArray(message)) {
+      continue;
+    }
+    const { type, text, html, times, createdAt } = message;
+    const plainText = typeof text === 'string' ? text : undefined;
+    // Version 4 stored markup in text. Version 5 split plain text and HTML.
+    const legacyHtml = version4 && typeof html !== 'string';
+    const savedHtml = legacyHtml ? plainText : html;
+    const restoredHtml =
+      typeof savedHtml === 'string' && savedHtml
+        ? DOMPurify.sanitize(savedHtml, { FORBID_TAGS })
+        : undefined;
+    const restoredText = legacyHtml ? undefined : plainText;
+    if (!restoredText && !restoredHtml && type !== 'internal/reconnected') {
+      continue;
+    }
+    batch.push({
+      type: typeof type === 'string' ? type : undefined,
+      text: restoredText,
+      html: restoredHtml,
+      times: Number.isSafeInteger(times) && times > 0 ? times : undefined,
+      createdAt: Number.isFinite(createdAt) ? createdAt : 0,
+    });
+  }
+
+  // A snapshot can pass structural checks but lose its last readable item
+  // during sanitization. Only an intentionally empty history can win that way.
+  if (
+    batch.every((message) => message.type === 'internal/reconnected') &&
+    !messages.every((message) => message?.type === 'internal/reconnected')
+  ) {
+    return undefined;
+  }
+  return batch;
 };
 
 const loadChatFromStorage = async (
   store: Store,
   onTabReadError: (error: unknown) => void,
 ) => {
-  const [state, { key, history, protectedKey }] = await Promise.all([
+  const [state, { key, history, protectedKey, fallback }] = await Promise.all([
     readChatStorage('chat-state').catch((error) => {
       console.warn('Could not restore chat tab settings.', error);
       onTabReadError(error);
@@ -185,37 +240,23 @@ const loadChatFromStorage = async (
     }),
     selectChatHistory(),
   ]);
-  if (history) {
-    const batch: ChatHistory['messages'] = [];
-    const version4 =
-      history.revision === 0 &&
-      key === CHAT_HISTORY_KEY &&
-      state?.version === 4;
-    for (const message of history.messages) {
-      if (!message || typeof message !== 'object' || Array.isArray(message)) {
-        continue;
-      }
-      const { type, text, html, times, createdAt } = message;
-      const plainText = typeof text === 'string' ? text : undefined;
-      // Version 4 stored markup in text. Version 5 split plain text and HTML.
-      const legacyHtml = version4 && typeof html !== 'string';
-      const savedHtml = legacyHtml ? plainText : html;
-      const restoredHtml =
-        typeof savedHtml === 'string' && savedHtml
-          ? DOMPurify.sanitize(savedHtml, { FORBID_TAGS })
-          : undefined;
-      const restoredText = legacyHtml ? undefined : plainText;
-      if (!restoredText && !restoredHtml && type !== 'internal/reconnected') {
-        continue;
-      }
-      batch.push({
-        type: typeof type === 'string' ? type : undefined,
-        text: restoredText,
-        html: restoredHtml,
-        times: Number.isSafeInteger(times) && times > 0 ? times : undefined,
-        createdAt: Number.isFinite(createdAt) ? createdAt : 0,
-      });
+  const restore = (snapshot: ChatHistory, sourceKey: string) =>
+    restoreChatMessages(
+      snapshot,
+      snapshot.revision === 0 &&
+        sourceKey === CHAT_HISTORY_KEY &&
+        state?.version === 4,
+    );
+  let restoredKey = key;
+  let batch = history ? restore(history, key) : undefined;
+  if (!batch && fallback) {
+    const fallbackKey = otherHistoryKey(key);
+    batch = restore(fallback, fallbackKey);
+    if (batch) {
+      restoredKey = fallbackKey;
     }
+  }
+  if (batch) {
     batch.push(
       createMessage({
         type: 'internal/reconnected',
@@ -252,9 +293,9 @@ const loadChatFromStorage = async (
         !Array.isArray(page.acceptedTypes),
     );
   store.dispatch(loadChat(validSettings ? state : undefined));
-  const otherKey = otherHistoryKey(key);
+  const otherKey = otherHistoryKey(restoredKey);
   return {
-    nextKey: otherKey === protectedKey ? key : otherKey,
+    nextKey: otherKey === protectedKey ? restoredKey : otherKey,
     revision: history?.revision ?? 0,
     protectedKey,
   };
