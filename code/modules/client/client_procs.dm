@@ -208,6 +208,14 @@ GLOBAL_LIST_EMPTY(respawncounts)
 			. = prefs.gnoll_prefs.gnoll_process_link(usr,href_list)
 			inprefs = FALSE
 			return
+		if("roleplay_board")
+			switch(href_list["action"])
+				if("refresh")
+					view_roleplay_ads()
+				if("edit")
+					if(roleplay_ad_set())
+						view_roleplay_ads()
+			return
 
 	switch(href_list["action"])
 		if("openLink")

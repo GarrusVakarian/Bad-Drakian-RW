@@ -22,13 +22,39 @@
 	popup.open(FALSE)
 
 /client/proc/view_roleplay_ads()
-	var/dat
-	for(var/X in GLOB.roleplay_ads)
-		dat += "[GLOB.roleplay_ads[X]]<br>"
+	var/mob/living/carbon/human/character = mob
+	var/mob/living/carbon/human/owner
+	if(ishuman(character))
+		owner = character.get_shapeshift_owner()
+	var/datum/browser/popup = new(src, "roleplay_board", "Roleplay Board", 560, 560)
+	popup.add_head_content({"
+		<style>
+		.rp-board { padding: 10px; color: #e2cfc2; }
+		.rp-board p { margin: 0 0 12px; }
+		.rp-board .rp-actions { margin-bottom: 16px; }
+		.rp-board .rp-button { display: inline-block; margin: 0 7px 0 0; padding: 4px 12px; border: 1px solid #8e6753; background: #30231f; color: #efddcb; }
+		.rp-board .rp-primary { border-color: #c69d60; background: #543922; color: #ffe5b2; }
+		.rp-board .rp-button:hover, .rp-board .rp-button:focus { background: #664634; color: #fff0d5; }
+		.rp-board .rp-ad { margin-bottom: 8px; padding: 9px 12px; border: 1px solid #75554e; border-left: 3px solid #b18a57; background: #211817; overflow-wrap: break-word; word-wrap: break-word; }
+		.rp-board .rp-name { display: inline-block; margin: 0 0 3px; padding: 0; border: 0; background: transparent; color: #f2cc88; font-weight: bold; text-decoration: underline; }
+		.rp-board .rp-description { font-family: Verdana, sans-serif; font-size: 13px; line-height: 1.55; }
+		</style>
+	"})
+	popup.set_content(roleplay_board_content(owner, !!owner?.roleplay_ad))
+	popup.open()
 
-	var/datum/browser/popup = new(src, "actors", "<center>Roleplay Ads</center>", 500, 600)
-	popup.set_content(dat)
-	popup.open(FALSE)
+/proc/roleplay_board_content(can_edit, has_ad)
+	var/list/content = list("<div class='rp-board'>", "<p>Browse this round's ads. Click a character's name to open their examine.</p>", "<div class='rp-actions'>")
+	if(can_edit)
+		content += "<a class='rp-button rp-primary' href='?_src_=roleplay_board;action=edit'>[has_ad ? "Edit your ad" : "Set your ad"]</a>"
+	content += "<a class='rp-button' href='?_src_=roleplay_board;action=refresh'>Refresh</a></div>"
+	if(length(GLOB.roleplay_ads))
+		for(var/mob_id in GLOB.roleplay_ads)
+			content += GLOB.roleplay_ads[mob_id]
+	else
+		content += "<div class='rp-ad'>No roleplay ads have been posted this round.</div>"
+	content += "</div>"
+	return content.Join()
 
 /// Shared formatting keeps saved and manually posted ads linked to the same examine panel.
 /mob/living/carbon/human/proc/publish_roleplay_ad(notify_viewers = TRUE)
@@ -36,7 +62,7 @@
 		LAZYREMOVE(GLOB.roleplay_ads, mobid)
 		return
 	var/ad_text = replacetext(html_encode(roleplay_ad), "\n", "<br>")
-	LAZYSET(GLOB.roleplay_ads, mobid, "<b><a href='?src=[REF(src)];task=view_headshot'>[html_encode(real_name)]</a></b> - [ad_text]<br>")
+	LAZYSET(GLOB.roleplay_ads, mobid, "<div class='rp-ad'><a class='rp-name' href='?src=[REF(src)];task=view_headshot'>[html_encode(real_name)]</a><div class='rp-description'>[ad_text]</div></div>")
 	if(notify_viewers)
 		var/mob/living/carbon/human/actor = get_shapeshift_actor()
 		for(var/client/advertisee in GLOB.clients)

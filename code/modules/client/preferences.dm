@@ -2085,9 +2085,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(mark_character_sheet_feature_seen("roleplay_ad"))
 		refresh_character_sheet_if_open(user)
 	var/client/ad_client = user.client
-	to_chat(user, span_notice("Your roleplay ad is saved for this character and posted automatically when you spawn. In-game, open OOC > Roleplay Ad (View) to browse ads, or Roleplay Ad (Set) to edit or remove yours for the current round only. To change your saved ad for future rounds, use this character customization menu. Leave this field empty to disable automatic posting."))
+	to_chat(user, span_notice("Your saved ad posts automatically when this character spawns. Open OOC > Roleplay Board to browse ads or edit yours for the current round."))
 	var/ad_slot = default_slot
-	var/new_ad = tgui_input_text(user, "Describe the roleplay you are looking for. Leave empty to remove your saved ad.", "Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	var/new_ad = tgui_input_text(user, "Describe the roleplay you are looking for. On the Roleplay Board, click a character's name to open their examine. Leave empty to remove your saved ad.", "Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 	if(isnull(new_ad))
 		return FALSE
 	if(!ad_client || QDELETED(user) || user.client != ad_client || ad_client.mob != user || ad_client.prefs != src)
