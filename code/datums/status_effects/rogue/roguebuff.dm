@@ -38,7 +38,7 @@
 /datum/status_effect/buff/snackbuff
 	id = "snack"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/snackbuff
-	effectedstats = list(STATKEY_WIL = 1)
+	effectedstats = GOOD_SNACK_STATS
 	duration = 8 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/snackbuff
@@ -56,7 +56,7 @@
 /datum/status_effect/buff/greatsnackbuff
 	id = "greatsnack"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/greatsnackbuff
-	effectedstats = list(STATKEY_CON = 1,STATKEY_WIL = 1)
+	effectedstats = GREAT_SNACK_STATS
 	duration = 10 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/greatsnackbuff
@@ -73,7 +73,7 @@
 /datum/status_effect/buff/mealbuff
 	id = "meal"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/mealbuff
-	effectedstats = list(STATKEY_CON = 1)
+	effectedstats = GOOD_MEAL_STATS
 	duration = 30 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/mealbuff
@@ -90,7 +90,7 @@
 /datum/status_effect/buff/greatmealbuff
 	id = "greatmeal"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/greatmealbuff
-	effectedstats = list(STATKEY_CON = 1, STATKEY_WIL = 1)
+	effectedstats = GREAT_MEAL_STATS
 	duration = 30 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/greatmealbuff

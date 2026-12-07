@@ -596,15 +596,54 @@ All foods are distributed among various categories. Use common sense.
 			. += span_smallred("It is rotten!")
 		if(/datum/status_effect/debuff/burnedfood)
 			. += span_smallred("It is burned!")
-		if(/datum/status_effect/buff/snackbuff)
-			. += span_smallnotice("It looks good!")
-		if(/datum/status_effect/buff/greatsnackbuff)
-			. += span_smallnotice("It looks great!!")
-		if(/datum/status_effect/buff/mealbuff)
-			. += span_smallnotice("It looks good!")
-		if(/datum/status_effect/buff/greatmealbuff)
-			. += span_smallnotice("It looks great!!")
+		else
+			var/bonus_hint = food_buff_examine_hint(eat_effect)
+			if(bonus_hint)
+				. += bonus_hint
+			if(eat_effect && extra_eat_effect != eat_effect)
+				var/extra_hint = food_buff_examine_hint(extra_eat_effect)
+				if(extra_hint)
+					. += extra_hint
 	. += span_smallnotice("[rotprocess_to_text()]")
+	if(!SScooking)
+		return
+	var/list/uses
+	for(var/datum/food_recipe/recipe as anything in SScooking.ingredient_index[type])
+		var/atom/base = recipe.base_item
+		var/list/steps = list()
+		for(var/i in 1 to length(recipe.ingredients))
+			if(ispath(type, recipe.ingredients[i]))
+				steps += "[i]"
+		if(length(steps))
+			var/step_label = length(steps) == 1 ? "step" : "steps"
+			LAZYADD(uses, "[recipe.get_examine_link()] (add to [html_encode(initial(base.name))] at [step_label] [steps.Join(", ")])")
+	if(length(uses) == 1)
+		. += span_smallnotice("Used in [uses[1]].")
+	else if(length(uses))
+		. += "<details><summary>[span_smallnotice("Used in recipes")]</summary>[span_smallnotice(uses.Join("<br>"))]</details>"
+	var/datum/stew_recipe/stew = SScooking.stew_index[type]
+	if(stew && !fat_yield)
+		. += span_smallnotice("Add it to a pot of boiling water over a fire to make <b>[html_encode(stew.name)]</b>.")
+
+/proc/food_buff_examine_hint(datum/status_effect/effect)
+	var/list/stats
+	switch(effect)
+		if(/datum/status_effect/buff/snackbuff)
+			stats = GOOD_SNACK_STATS
+		if(/datum/status_effect/buff/greatsnackbuff)
+			stats = GREAT_SNACK_STATS
+		if(/datum/status_effect/buff/mealbuff)
+			stats = GOOD_MEAL_STATS
+		if(/datum/status_effect/buff/greatmealbuff)
+			stats = GREAT_MEAL_STATS
+		else
+			return null
+	var/atom/movable/screen/alert/alert = initial(effect.alert_type)
+	var/list/bonuses = list()
+	for(var/stat in stats)
+		bonuses += "+[stats[stat]] [capitalize(stat)]"
+	var/duration = duration_label(initial(effect.duration))
+	return span_smallnotice("Eating can grant <b>[html_encode(initial(alert.name))]</b> ([bonuses.Join(", ")] for [duration]).")
 
 /obj/item/reagent_containers/food/snacks/attackby(obj/item/W, mob/user, params)
 	if(istype(W, /obj/item/kitchen/fork))

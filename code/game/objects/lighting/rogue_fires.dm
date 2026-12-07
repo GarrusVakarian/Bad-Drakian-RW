@@ -676,15 +676,14 @@
 	return null
 
 /obj/machinery/light/rogue/proc/try_cook_stew(obj/item/reagent_containers/glass/bucket/pot/pot, obj/item/ingredient, mob/living/user, cooktime_divisor, oil_cooking = FALSE)
-	for(var/datum/stew_recipe/recipe in GLOB.stew_recipes)
-		for(var/input in recipe.inputs)
-			if(istype(ingredient, input))
-				if(oil_cooking)
-					to_chat(user, span_notice("Something is already cooking."))
-				else
-					cook_stew(pot, recipe, ingredient, user, cooktime_divisor)
-				return TRUE
-	return FALSE
+	var/datum/stew_recipe/recipe = SScooking.stew_index[ingredient.type]
+	if(!recipe)
+		return FALSE
+	if(oil_cooking)
+		to_chat(user, span_notice("Something is already cooking."))
+	else
+		cook_stew(pot, recipe, ingredient, user, cooktime_divisor)
+	return TRUE
 
 /obj/machinery/light/rogue/proc/can_start_stew(obj/item/reagent_containers/glass/bucket/pot/pot, mob/living/user)
 	if(!on)

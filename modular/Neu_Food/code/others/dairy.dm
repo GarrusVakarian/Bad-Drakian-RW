@@ -98,6 +98,11 @@
 	foodtype = DAIRY
 	list_reagents = list(/datum/reagent/consumable/nutriment = 2)
 
+/obj/item/reagent_containers/food/snacks/butterslice/examine(mob/user)
+	. = ..()
+	. += span_smallnotice("Knead it into dough on a table to make <b>butter dough</b>.")
+	. += span_smallnotice("Mix it with sugar on a table to make <b>frosting</b>.")
+
 /obj/item/reagent_containers/food/snacks/butterslice/attackby(obj/item/I, mob/living/user, params)
 	var/found_table = locate(/obj/structure/table) in (loc)
 	update_cooktime(user)

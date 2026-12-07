@@ -2,6 +2,10 @@ SUBSYSTEM_DEF(cooking)
 	name = "Cooking Controller"
 	flags = SS_NO_FIRE
 	var/list/recipe_index = list() // Key: base_item path | Value: list of recipe datums
+	/// Assembly recipes indexed by the concrete item types accepted as ingredients.
+	var/list/ingredient_index = list()
+	/// First matching stew recipe for each concrete ingredient type.
+	var/list/stew_index = list()
 	/// Assembly recipes take priority over generated preparation pages; information only.
 	var/list/result_index = list()
 	/// Display-only preparation pages, deliberately excluded from recipe_index/get_recipe.
@@ -9,6 +13,7 @@ SUBSYSTEM_DEF(cooking)
 
 /datum/controller/subsystem/cooking/Initialize()
 	init_recipes()
+	init_stew_index()
 	init_preparation_recipes()
 	return ..()
 
@@ -20,8 +25,23 @@ SUBSYSTEM_DEF(cooking)
 		if(!recipe_index[recipe.base_item])
 			recipe_index[recipe.base_item] = list()
 		recipe_index[recipe.base_item] += recipe
+		for(var/requirement in recipe.ingredients)
+			if(!ispath(requirement, /obj/item))
+				continue
+			for(var/ingredient_type in typesof(requirement))
+				if(!ingredient_index[ingredient_type])
+					ingredient_index[ingredient_type] = list()
+				ingredient_index[ingredient_type] |= recipe
 		if(recipe.result_type && !result_index[recipe.result_type])
 			result_index[recipe.result_type] = recipe
+
+/datum/controller/subsystem/cooking/proc/init_stew_index()
+	// Keep the pot's first-match precedence, including subtype matches.
+	for(var/datum/stew_recipe/recipe as anything in GLOB.stew_recipes)
+		for(var/input in recipe.inputs)
+			for(var/ingredient_type in typesof(input))
+				if(!stew_index[ingredient_type])
+					stew_index[ingredient_type] = recipe
 
 /datum/controller/subsystem/cooking/proc/get_recipe(obj/item/base, obj/item/ingredient)
 	if(!recipe_index[base.type])
