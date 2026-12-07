@@ -537,18 +537,17 @@
 /obj/attacked_by(obj/item/I, mob/living/user)
 	user.changeNext_move(CLICK_CD_INTENTCAP)
 	var/obj/item/clothing/target_armor = isclothing(src) ? src : null
-	var/obj/item/rogueweapon/target_weapon = istype(src, /obj/item/rogueweapon) ? src : null
+	var/target_rogueweapon = istype(src, /obj/item/rogueweapon)
 	var/direct_equipment_hit = FALSE
 	if(isturf(loc))
 		if(target_armor)
 			var/datum/armor/ratings = target_armor.original_armor || target_armor.armor
 			direct_equipment_hit = target_armor.armor_class || (istype(ratings) && (ratings.blunt > 0 || ratings.slash > 0 || ratings.stab > 0 || ratings.piercing > 0))
-		else if(target_weapon)
-			// Some weapons, including hunting knives, also count as tools.
-			direct_equipment_hit = !target_weapon.is_tool || ispath(target_weapon.associated_skill, /datum/skill/combat)
+		else
+			direct_equipment_hit = target_rogueweapon
 	var/newforce = get_complex_damage(I, user, direct_equipment_hit ? null : blade_dulling)
 	if(!direct_equipment_hit)
-		if(target_armor || target_weapon)
+		if(target_armor || target_rogueweapon)
 			newforce = min(newforce, 5)
 		newforce *= isnull(user.used_intent.demolition_mod) ? I.demolition_mod : user.used_intent.demolition_mod
 	if(!newforce)
