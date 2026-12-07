@@ -316,6 +316,13 @@
 		return TRUE
 	return ..()
 
+/obj/item/reagent_containers/powder/flour/examine(mob/user)
+	. = ..()
+	if(water_added)
+		. += span_smallnotice("Click it with an empty hand to knead it into <b>unfinished dough</b>.")
+	else
+		. += span_smallnotice("Place it on a table and use a container holding at least 10 drams of water to wet the flour.")
+
 /obj/item/reagent_containers/powder/flour/proc/wet(obj/item/I, mob/living/user)
 	var/found_table = locate(/obj/structure/table) in (loc)
 	var/obj/item/reagent_containers/R = I
@@ -379,6 +386,13 @@
 	if(istype(R) && wet(I, user))
 		return TRUE
 	return ..()
+
+/obj/item/reagent_containers/food/snacks/grown/rice/examine(mob/user)
+	. = ..()
+	if(water_added)
+		. += span_smallnotice("Click it with an empty hand to finish washing the rice before cooking.")
+	else
+		. += span_smallnotice("Place it on a table and use a container holding at least 10 drams of water to wet the rice.")
 
 /obj/item/reagent_containers/food/snacks/grown/rice/proc/wet(obj/item/I, mob/living/user)
 	var/found_table = locate(/obj/structure/table) in (loc)

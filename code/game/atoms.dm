@@ -172,7 +172,7 @@
 		return result
 	var/list/cooking_hints
 	if(isitem(src) && SScooking)
-		cooking_hints = SScooking.get_ingredient_examine(src)
+		cooking_hints = SScooking.get_ingredient_examine(src, user)
 	if(length(cooking_hints))
 		result = result.Copy()
 		result += cooking_hints
@@ -430,6 +430,9 @@
 /atom/proc/get_inspect_button()
 	return ""
 
+/atom/proc/can_show_reagent_names(mob/user)
+	return (reagents?.flags & TRANSPARENT) && (user.can_see_reagents() || (user.Adjacent(src) && (user.get_skill_level(/datum/skill/craft/alchemy) >= 2 || HAS_TRAIT(user, TRAIT_CICERONE))))
+
 /**
  * Called when a mob examines (shift click or verb) this atom
  *
@@ -447,7 +450,7 @@
 	if(reagents)
 		if(reagents.flags & TRANSPARENT)
 			if(length(reagents.reagent_list))
-				if(user.can_see_reagents() || (user.Adjacent(src) && (user.get_skill_level(/datum/skill/craft/alchemy) >= 2 || HAS_TRAIT(user, TRAIT_CICERONE)))) //Show each individual reagent
+				if(can_show_reagent_names(user))
 					. += "It contains:"
 					for(var/datum/reagent/R in reagents.reagent_list)
 						. += "[round(R.volume, 0.1)] [UNIT_FORM_STRING(round(R.volume, 0.1))] of <font color=[R.color]>[R.name]</font>"

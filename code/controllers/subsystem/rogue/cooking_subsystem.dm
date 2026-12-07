@@ -62,21 +62,30 @@ SUBSYSTEM_DEF(cooking)
 		return null
 	return stew_index[ingredient.type]
 
-/datum/controller/subsystem/cooking/proc/get_ingredient_examine(obj/item/ingredient)
+/datum/controller/subsystem/cooking/proc/get_ingredient_examine(obj/item/ingredient, mob/user)
 	var/list/hints
 	var/list/uses
 	for(var/datum/food_recipe/recipe as anything in ingredient_index[ingredient.type])
 		var/list/steps = list()
 		for(var/i in 1 to length(recipe.ingredients))
-			if(ispath(ingredient.type, recipe.ingredients[i]))
-				steps += "[i]"
+			if(!ispath(ingredient.type, recipe.ingredients[i]))
+				continue
+			if(i == 1 && get_recipe_for_base(recipe.base_item, ingredient, check_reagents = FALSE) != recipe)
+				continue
+			steps += "[i]"
+		if(!length(steps))
+			continue
 		var/atom/base = recipe.base_item
 		var/step_label = length(steps) == 1 ? "step" : "steps"
 		LAZYADD(uses, "[recipe.get_examine_link()] (add to [html_encode(initial(base.name))] at [step_label] [steps.Join(", ")])")
 
 	if(ingredient.reagents?.total_volume)
-		for(var/datum/reagent/reagent as anything in ingredient.reagents.reagent_list)
+		var/show_reagents = ingredient.can_show_reagent_names(user)
+		var/is_peppermill = istype(ingredient, /obj/item/reagent_containers/peppermill)
+		for(var/datum/reagent/reagent as anything in (show_reagents || is_peppermill ? ingredient.reagents.reagent_list : null))
 			var/reagent_type = reagent.type
+			if(!show_reagents && reagent_type != /datum/reagent/consumable/blackpepper)
+				continue
 			var/list/recipes = reagent_ingredient_index[reagent_type]
 			if(!length(recipes))
 				continue
@@ -111,14 +120,17 @@ SUBSYSTEM_DEF(cooking)
 			direct_ingredient_hints[item_type] |= instruction
 
 /datum/controller/subsystem/cooking/proc/get_recipe(obj/item/base, obj/item/ingredient)
-	if(!recipe_index[base.type])
+	return get_recipe_for_base(base.type, ingredient)
+
+/datum/controller/subsystem/cooking/proc/get_recipe_for_base(base_type, obj/item/ingredient, check_reagents = TRUE)
+	if(!recipe_index[base_type])
 		return null
 
-	for(var/datum/food_recipe/R in recipe_index[base.type])
+	for(var/datum/food_recipe/R in recipe_index[base_type])
 		var/first_req = R.ingredients[1]
 		if(ispath(first_req, /datum/reagent))
 			var/amt = R.ingredients[first_req]
-			if(ingredient.reagents && ingredient.reagents.has_reagent(first_req, amt))
+			if(check_reagents && ingredient.reagents && ingredient.reagents.has_reagent(first_req, amt))
 				return R
 		else if(istype(ingredient, first_req))
 			return R
@@ -158,6 +170,7 @@ SUBSYSTEM_DEF(cooking)
 
 /datum/controller/subsystem/cooking/proc/init_direct_ingredient_hints()
 	// These preparations use their item interactions instead of food recipe datums.
+	add_direct_ingredient_hint(list(/obj/item/reagent_containers/powder/salt), "On Hit intent, use it on a container with at least 15 drams of milk to make <b>salted milk</b> for butter or fresh cheese.")
 	add_direct_ingredient_hint(list(/obj/item/reagent_containers/food/snacks/butterslice), "Knead it into dough on a table to make <b>butter dough</b>.")
 	add_direct_ingredient_hint(list(/obj/item/reagent_containers/food/snacks/butterslice), "Mix it with sugar on a table to make <b>frosting</b>.")
 	add_direct_ingredient_hint(list(/obj/item/reagent_containers/food/snacks/sugar), "Mix it into a butter slice on a table to make <b>frosting</b>.")
@@ -167,6 +180,7 @@ SUBSYSTEM_DEF(cooking)
 	add_direct_ingredient_hint(list(/obj/item/reagent_containers/food/snacks/rogue/butterdough), "Combine it with plain dough on a table to make <b>strudel dough</b>.")
 	add_direct_ingredient_hint(list(/obj/item/reagent_containers/food/snacks/rogue/dough), "Combine it with a slice of dough on a table to make <b>strudel dough</b>.")
 	add_direct_ingredient_hint(list(/obj/item/reagent_containers/food/snacks/rogue/doughslice), "Combine two slices on a table to make <b>dough</b>.")
+	add_direct_ingredient_hint(list(/obj/item/clothing/neck/roguetown/psicross), "Press it into a slice of dough on a table to shape a <b>cross bun</b>.")
 	add_direct_ingredient_hint(list(
 		/obj/item/reagent_containers/food/snacks/grown/fruit/tomato,
 		/obj/item/reagent_containers/food/snacks/grown/fruit/tomato_sliced,
