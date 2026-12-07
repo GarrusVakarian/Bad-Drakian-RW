@@ -1,4 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Becoming an Assassin no longer closes your job’s subclass picker. The Assassin stat picker opens once subclass setup is complete."

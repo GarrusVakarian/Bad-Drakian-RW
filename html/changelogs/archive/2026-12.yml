@@ -322,3 +322,12 @@
   - qol: You can now repair gear with hammers, needles, and repair kits on tree stumps
       and ancient logs.
   - rscadd: Goldface and Silverface sell Peddler Carts with matching keys.
+2026-12-07:
+  _Rarity:
+  - qol: Optimized loading and reopening the crafting menu.
+  - bugfix: Fixed FTing while shapeshifted not releasing the character's name, resulting
+      in random names if respawning.
+  - qol: The Remember a Triumph popup now shows the benefits too (right-click Sanity
+      HUD icon).
+  - bugfix: "Becoming an Assassin no longer closes your job\u2019s subclass picker.\
+      \ The Assassin stat picker opens once subclass setup is complete."
