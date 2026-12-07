@@ -331,3 +331,9 @@
       HUD icon).
   - bugfix: "Becoming an Assassin no longer closes your job\u2019s subclass picker.\
       \ The Assassin stat picker opens once subclass setup is complete."
+  - bugfix: Player familiars keep their chosen colors after being shocked.
+  - bugfix: Mist Lynxes stay translucent when toggling sneak in bright light.
+  - bugfix: "NPCs that would spawn inside a pitched tent now spawn outside it when\
+      \ there\u2019s a clear spot nearby."
+  - bugfix: Packing up a tent now removes its roof tiles.
+  - rscadd: Dragons and Werewolves now show HERETIC! SHAME! when examined.

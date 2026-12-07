@@ -1511,14 +1511,17 @@
 		LAZYADD(status_lines, span_userdanger("ESCAPED HERETIC!"))
 	else if(bounty_heretic)
 		LAZYADD(status_lines, span_userdanger("HERETIC!"))
-	else if(face_recognizable)
-		if(name in GLOB.excommunicated_players)
-			LAZYADD(status_lines, span_userdanger("HERETIC! SHAME!"))
-		if(HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
-			LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
+	else
 		var/mob/living/carbon/human/subject = src
-		if(istype(subject) && length(subject.curses))
-			LAZYADD(status_lines, span_userdanger("CURSED BY THE DIVINE!"))
+		var/datum/species/body_species = istype(subject) ? subject.dna?.species : null
+		var/heretical_form = istype(body_species, /datum/species/dragon) || istype(body_species, /datum/species/werewolf)
+		if(heretical_form || (face_recognizable && (name in GLOB.excommunicated_players)))
+			LAZYADD(status_lines, span_userdanger("HERETIC! SHAME!"))
+		if(face_recognizable)
+			if(HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
+				LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
+			if(istype(subject) && length(subject.curses))
+				LAZYADD(status_lines, span_userdanger("CURSED BY THE DIVINE!"))
 
 	if(!escaped_heretic && (bounty_outlaw || (face_recognizable && (name in GLOB.outlawed_players))))
 		var/label = record?.escaped ? "ESCAPED OUTLAW!" : "OUTLAW!"

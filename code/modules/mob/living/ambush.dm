@@ -208,7 +208,9 @@ GLOBAL_VAR_INIT(ambush_mobconsider_cooldown, 2 MINUTES) // Cooldown for each ind
 	for(var/turf/AT in get_adjacent_turfs(T))
 		if(AT.density || T.LinkBlockedWithAccess(AT, null))
 			continue
-		adjacent += AT
+		var/turf/spawn_turf = get_npc_spawn_outside_tent(AT)
+		if(spawn_turf)
+			adjacent += spawn_turf
 	return adjacent
 
 /// If you can quietly move through the environment without making noises
