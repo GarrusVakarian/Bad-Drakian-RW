@@ -166,6 +166,9 @@
 	var/obj/effect/partner_dance_visual/visual = new(start)
 	visuals += visual
 	visual.appearance = dancer.appearance
+	// The typing overlay is drawn on a separate plane and stays live on the real dancer.
+	if(dancer.typing_indicator_current)
+		visual.overlays -= dancer.typing_indicator_current
 	visual.invisibility = dancer.invisibility
 	visual.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/alist/start_pass = passes[1]
