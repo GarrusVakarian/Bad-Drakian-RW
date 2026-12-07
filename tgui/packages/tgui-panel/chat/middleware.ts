@@ -69,14 +69,16 @@ type ChatHistory = {
   messages: ReturnType<typeof serializeMessage>[];
 };
 
+// A reconnect divider alone must not make a damaged snapshot outrank readable chat.
+// Empty snapshots and snapshots containing only dividers can follow Clear Chat.
 const hasReadableMessages = (messages: ChatHistory['messages']) =>
-  messages.length === 0 ||
+  messages.every((message) => message?.type === 'internal/reconnected') ||
   messages.some(
     (message) =>
       message &&
+      message.type !== 'internal/reconnected' &&
       ((typeof message.text === 'string' && message.text.length > 0) ||
-        (typeof message.html === 'string' && message.html.length > 0) ||
-        message.type === 'internal/reconnected'),
+        (typeof message.html === 'string' && message.html.length > 0)),
   );
 
 const readChatHistory = async (
