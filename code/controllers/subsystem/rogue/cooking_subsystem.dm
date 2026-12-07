@@ -65,12 +65,16 @@ SUBSYSTEM_DEF(cooking)
 /datum/controller/subsystem/cooking/proc/get_ingredient_examine(obj/item/ingredient, mob/user)
 	var/list/hints
 	var/list/uses
-	for(var/datum/food_recipe/recipe as anything in ingredient_index[ingredient.type])
+	var/ingredient_type = ingredient.type
+	// Jackberries advertise the same preparations regardless of their hidden poison.
+	if(ispath(ingredient_type, /obj/item/reagent_containers/food/snacks/grown/berries/rogue/poison))
+		ingredient_type = /obj/item/reagent_containers/food/snacks/grown/berries/rogue
+	for(var/datum/food_recipe/recipe as anything in ingredient_index[ingredient_type])
 		var/list/steps = list()
 		for(var/i in 1 to length(recipe.ingredients))
-			if(!ispath(ingredient.type, recipe.ingredients[i]))
+			if(!ispath(ingredient_type, recipe.ingredients[i]))
 				continue
-			if(i == 1 && get_recipe_for_base(recipe.base_item, ingredient, check_reagents = FALSE) != recipe)
+			if(i == 1 && get_recipe_for_base(recipe.base_item, ingredient_type) != recipe)
 				continue
 			steps += "[i]"
 		if(!length(steps))
@@ -105,7 +109,7 @@ SUBSYSTEM_DEF(cooking)
 	if(stew)
 		LAZYADD(hints, span_smallnotice("Add it to a pot of boiling water over a fire to make <b>[html_encode(stew.name)]</b>."))
 
-	var/list/preparations = direct_ingredient_hints[ingredient.type]
+	var/list/preparations = direct_ingredient_hints[ingredient_type]
 	if(length(preparations) > 2)
 		LAZYADD(hints, "<details><summary>[span_smallnotice("Direct preparations")]</summary>[span_smallnotice(preparations.Join("<br>"))]</details>")
 	else if(length(preparations))
@@ -120,9 +124,9 @@ SUBSYSTEM_DEF(cooking)
 			direct_ingredient_hints[item_type] |= instruction
 
 /datum/controller/subsystem/cooking/proc/get_recipe(obj/item/base, obj/item/ingredient)
-	return get_recipe_for_base(base.type, ingredient)
+	return get_recipe_for_base(base.type, ingredient.type, ingredient.reagents)
 
-/datum/controller/subsystem/cooking/proc/get_recipe_for_base(base_type, obj/item/ingredient, check_reagents = TRUE)
+/datum/controller/subsystem/cooking/proc/get_recipe_for_base(base_type, ingredient_type, datum/reagents/ingredient_reagents)
 	if(!recipe_index[base_type])
 		return null
 
@@ -130,9 +134,9 @@ SUBSYSTEM_DEF(cooking)
 		var/first_req = R.ingredients[1]
 		if(ispath(first_req, /datum/reagent))
 			var/amt = R.ingredients[first_req]
-			if(check_reagents && ingredient.reagents && ingredient.reagents.has_reagent(first_req, amt))
+			if(ingredient_reagents?.has_reagent(first_req, amt))
 				return R
-		else if(istype(ingredient, first_req))
+		else if(ispath(ingredient_type, first_req))
 			return R
 
 	return null
