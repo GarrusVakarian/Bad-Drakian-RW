@@ -523,7 +523,7 @@
 
 /datum/status_effect/buff/wardenbuff/forester
 	alert_type = /atom/movable/screen/alert/status_effect/buff/wardenbuff/forester
-	effectedstats = list(STATKEY_CON = 2, STATKEY_WIL = 3)
+	effectedstats = list(STATKEY_CON = 1,STATKEY_WIL = 1, STATKEY_SPD = 1, STATKEY_PER = 1)
 
 /atom/movable/screen/alert/status_effect/buff/wardenbuff/forester
 	name = "Stalwart Forester"
