@@ -88,15 +88,15 @@
 	output = /datum/reagent/consumable/soup/stew/hardtack
 	cooktime = STEW_COOKING_TIME * 2
 
-/datum/stew_recipe/thickbalefirestew
-	inputs = list(/obj/item/reagent_containers/food/snacks/balefire)
-	output = /datum/reagent/consumable/soup/stew/thickhardtacksalo
-	cooktime = STEW_COOKING_TIME * 3
-
 /datum/stew_recipe/balefirestew
 	inputs = list(/obj/item/reagent_containers/food/snacks/balefire/slice)
 	output = /datum/reagent/consumable/soup/stew/hardtacksalo
 	cooktime = STEW_COOKING_TIME * 2
+
+/datum/stew_recipe/thickbalefirestew
+	inputs = list(/obj/item/reagent_containers/food/snacks/balefire)
+	output = /datum/reagent/consumable/soup/stew/thickhardtacksalo
+	cooktime = STEW_COOKING_TIME * 3
 
 /datum/stew_recipe/congee
 	inputs = list(/obj/item/reagent_containers/food/snacks/grown/rice)
@@ -179,6 +179,18 @@
 /datum/stew_recipe/lavishfryfish
 	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/buttersole, /obj/item/reagent_containers/food/snacks/rogue/jelliedeel, /obj/item/reagent_containers/food/snacks/rogue/berrysalmon, /obj/item/reagent_containers/food/snacks/rogue/dendorsalmon, /obj/item/reagent_containers/food/snacks/rogue/alecod)
 	output = /datum/reagent/consumable/soup/stew/lavishfryfish
+
+/datum/stew_recipe/lavishfrybisque
+	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/fryfish/lobster/meal, /obj/item/reagent_containers/food/snacks/rogue/pepperlobsta, /obj/item/reagent_containers/food/snacks/rogue/crabcake)
+	output = /datum/reagent/consumable/soup/stew/lavishfrybisque
+
+/datum/stew_recipe/frybisque
+	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/meat/shellfish/fried, /obj/item/reagent_containers/food/snacks/rogue/meat/crab/fried, /obj/item/reagent_containers/food/snacks/rogue/fryfish/crab, /obj/item/reagent_containers/food/snacks/rogue/fryfish/lobster, /obj/item/reagent_containers/food/snacks/rogue/crabcake)
+	output = /datum/reagent/consumable/soup/stew/frybisque
+
+/datum/stew_recipe/fryseafoodbroil
+	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/fryfish/shrimp, /obj/item/reagent_containers/food/snacks/rogue/fryfish/clam)
+	output = /datum/reagent/consumable/soup/stew/fryseafoodbroil
 
 /datum/stew_recipe/fryfish
 	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/fryfish, /obj/item/reagent_containers/food/snacks/rogue/meat/fish/fried)
@@ -269,6 +281,11 @@
 	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/peppersteak)
 	output = /datum/reagent/consumable/soup/stew/pepperfrymeat
 
+/datum/stew_recipe/thickfrypork
+	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/meat/fatty/roast, /obj/item/reagent_containers/food/snacks/rogue/meat/nitzel, /obj/item/reagent_containers/food/snacks/rogue/meat/nitzel/schnitzel, /obj/item/reagent_containers/food/snacks/rogue/meat/nitzel/wiener)
+	output = /datum/reagent/consumable/soup/stew/thickfrypork
+	cooktime = STEW_COOKING_TIME * 2
+
 /datum/stew_recipe/thickpork
 	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/meat/fatty)
 	output = /datum/reagent/consumable/soup/stew/thickpork
@@ -282,26 +299,9 @@
 	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/meat/bacon, /obj/item/reagent_containers/food/snacks/fat/salo/slice)
 	output = /datum/reagent/consumable/soup/stew/pork
 
-/datum/stew_recipe/thickfrypork
-	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/meat/fatty/roast, /obj/item/reagent_containers/food/snacks/rogue/meat/nitzel, /obj/item/reagent_containers/food/snacks/rogue/meat/nitzel/schnitzel, /obj/item/reagent_containers/food/snacks/rogue/meat/nitzel/wiener)
-	output = /datum/reagent/consumable/soup/stew/thickfrypork
-	cooktime = STEW_COOKING_TIME * 2
-
-/datum/stew_recipe/frybisque
-	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/meat/shellfish/fried, /obj/item/reagent_containers/food/snacks/rogue/meat/crab/fried, /obj/item/reagent_containers/food/snacks/rogue/fryfish/crab, /obj/item/reagent_containers/food/snacks/rogue/fryfish/lobster, /obj/item/reagent_containers/food/snacks/rogue/crabcake)
-	output = /datum/reagent/consumable/soup/stew/frybisque
-
-/datum/stew_recipe/lavishfrybisque
-	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/fryfish/lobster/meal, /obj/item/reagent_containers/food/snacks/rogue/pepperlobsta, /obj/item/reagent_containers/food/snacks/rogue/crabcake)
-	output = /datum/reagent/consumable/soup/stew/lavishfrybisque
-
 /datum/stew_recipe/seafoodbroil
 	inputs = list(/obj/item/reagent_containers/food/snacks/fish/oyster, /obj/item/reagent_containers/food/snacks/fish/clam, /obj/item/reagent_containers/food/snacks/fish/shrimp)
 	output = /datum/reagent/consumable/soup/stew/seafoodbroil
-
-/datum/stew_recipe/fryseafoodbroil
-	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/fryfish/shrimp, /obj/item/reagent_containers/food/snacks/rogue/fryfish/clam)
-	output = /datum/reagent/consumable/soup/stew/fryseafoodbroil
 
 /datum/stew_recipe/lavishfryseafoodbroil
 	inputs = list(/obj/item/reagent_containers/food/snacks/rogue/milkclam)

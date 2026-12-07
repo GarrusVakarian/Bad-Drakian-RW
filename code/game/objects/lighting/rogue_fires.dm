@@ -676,7 +676,7 @@
 	return null
 
 /obj/machinery/light/rogue/proc/try_cook_stew(obj/item/reagent_containers/glass/bucket/pot/pot, obj/item/ingredient, mob/living/user, cooktime_divisor, oil_cooking = FALSE)
-	var/datum/stew_recipe/recipe = SScooking.stew_index[ingredient.type]
+	var/datum/stew_recipe/recipe = SScooking?.get_stew_recipe(ingredient)
 	if(!recipe)
 		return FALSE
 	if(oil_cooking)

@@ -170,6 +170,12 @@
 		return list()
 	if(QDELETED(src) || QDELETED(user))
 		return result
+	var/list/cooking_hints
+	if(isitem(src) && SScooking)
+		cooking_hints = SScooking.get_ingredient_examine(src)
+	if(length(cooking_hints))
+		result = result.Copy()
+		result += cooking_hints
 	var/list/mechanics = get_mechanics_examine(user)
 	if(!islist(mechanics) || !length(mechanics))
 		return result
@@ -179,7 +185,8 @@
 			lines += "<span class='smallnotice'> - </span>[line]"
 	if(!length(lines))
 		return result
-	result = result.Copy()
+	if(!length(cooking_hints))
+		result = result.Copy()
 	result += "<details class='examine-mechanics'><summary><span class='smallnotice'>Mechanics</span></summary>[lines.Join("<br>")]</details>"
 	return result
 

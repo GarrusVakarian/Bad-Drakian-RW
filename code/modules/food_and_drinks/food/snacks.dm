@@ -605,25 +605,6 @@ All foods are distributed among various categories. Use common sense.
 				if(extra_hint)
 					. += extra_hint
 	. += span_smallnotice("[rotprocess_to_text()]")
-	if(!SScooking)
-		return
-	var/list/uses
-	for(var/datum/food_recipe/recipe as anything in SScooking.ingredient_index[type])
-		var/atom/base = recipe.base_item
-		var/list/steps = list()
-		for(var/i in 1 to length(recipe.ingredients))
-			if(ispath(type, recipe.ingredients[i]))
-				steps += "[i]"
-		if(length(steps))
-			var/step_label = length(steps) == 1 ? "step" : "steps"
-			LAZYADD(uses, "[recipe.get_examine_link()] (add to [html_encode(initial(base.name))] at [step_label] [steps.Join(", ")])")
-	if(length(uses) == 1)
-		. += span_smallnotice("Used in [uses[1]].")
-	else if(length(uses))
-		. += "<details><summary>[span_smallnotice("Used in recipes")]</summary>[span_smallnotice(uses.Join("<br>"))]</details>"
-	var/datum/stew_recipe/stew = SScooking.stew_index[type]
-	if(stew && !fat_yield)
-		. += span_smallnotice("Add it to a pot of boiling water over a fire to make <b>[html_encode(stew.name)]</b>.")
 
 /proc/food_buff_examine_hint(datum/status_effect/effect)
 	var/list/stats
