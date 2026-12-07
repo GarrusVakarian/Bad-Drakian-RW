@@ -49,7 +49,8 @@
 	owner.current.change_stat(STATKEY_WIL, 3)
 	owner.current.set_patron(/datum/patron/inhumen/graggar)
 	to_chat(owner.current, "<span class='danger'>[role_selection_intro]</span>")
-	new /datum/antag_setup(owner.current)
+	if(ishuman(owner.current))
+		new /datum/antag_setup(owner.current)
 	return ..()
 
 /mob/living/carbon/human/proc/who_targets() // Verb for the assassin to remember their targets.
@@ -105,6 +106,9 @@
 		playsound(T, 'sound/magic/soulsteal.ogg', 100)
 
 /datum/antagonist/assassin/on_removal()
+	var/mob/living/carbon/human/character = owner.current
+	if(istype(character))
+		QDEL_NULL(character.antag_setup)
 	if(owner.current)
 		for(var/trait in traits_assassin)
 			REMOVE_TRAIT(owner.current, trait, TRAIT_GENERIC)
