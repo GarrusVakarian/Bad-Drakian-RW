@@ -1,19 +1,31 @@
+// Base class for various combat requests.
 /datum/battle_request_helper
+	// These variables are private. //
 	var/client/challenger_client
 	var/challenger_ckey
 	var/mob/challenger
 	var/client/target_client
 	var/mob/living/target
-	var/distance = 4
 	var/accepted = FALSE
+	// End of private variables. //
 
+	var/distance = 4
 	var/type_a_or_an = "an"
-	var/request_type = "Emote Battle"
-	var/request_question = "wants to fight using emotes. Do you agree?"
+	var/request_type = "Example Battle"
+	var/request_question = "wants to showcase an example."
+	var/rules = "These are some example rules. Tell the players what you expect from them during this fight."
 
 // Constructor. Takes the challenger's client.
 /datum/battle_request_helper/New(client/C)
 	challenger_client = C
+
+// Function called when battle commences. To be overwritten in subclasses.
+/datum/battle_request_helper/proc/battle_started()
+	return
+
+// Function called when battle is declined. To be overwritten in subclasses.
+/datum/battle_request_helper/proc/battle_declined()
+	return
 
 // Helper function.
 // Gets a target for the battle request.
@@ -46,10 +58,20 @@
 	if(accepted)
 		to_chat(target_client, span_notice("You have accepted [type_a_or_an] [lowertext(request_type)] from [challenger.name]!"))
 		to_chat(challenger_client, span_notice("[target.name] has accepted your [lowertext(request_type)]!"))
+		to_chat(target_client, span_notice(rules))
+		to_chat(challenger_client, span_notice(rules))
 	else
 		to_chat(target_client, span_warning("You have declined [type_a_or_an] [lowertext(request_type)] from [challenger.name]."))
 		to_chat(challenger_client, span_warning("[target.name] has declined your [lowertext(request_type)]."))
 
+
+// Helper function.
+// Enters battle if the target has accepted the request.
+/datum/battle_request_helper/proc/enter_battle()
+	if(accepted)
+		battle_started()
+	else
+		battle_declined()
 
 // Helper function.
 // Tells the admins if the target accepted or declined the request.
@@ -99,10 +121,32 @@
 
 	accepted = ask_target()
 	notify_result()
+	enter_battle()
 	tell_admins()
 
+// Emote fights: no mechanics, just emoted out actions.
+/datum/battle_request_helper/emote_battle
+	type_a_or_an = "an"
+	request_type = "Emote Battle"
+	request_question = "wants to fight using emotes. Do you agree?"
+	rules = "You have entered an emote battle. All combat actions must be written out, via character emotes. Refrain from mechanically fighting the other player, unless to underpin a posted emote."
 
-// Emote battle verb
+// Light-hearted fights: brawls, fist-fights, kicking and grappling without needing to worry about getting stabbed to death by someone taking things too seriously.
+/datum/battle_request_helper/lighthearted_fight
+	type_a_or_an = "a"
+	request_type = "Lighthearted Fight"
+	request_question = "wants to engage in light-hearted combat. Do you agree?"
+	rules = "You have entered a light-hearted fight. Refrain from taking any actions that could seriously hurt your opponent. Wrestling, punching, kicking, shoving, all of these are fair game."
+
+// Lewd fights: mechanically establish dominance to fuck your opponent into submission.
+/datum/battle_request_helper/lewd_fight
+	type_a_or_an = "a"
+	request_type = "Lewd Fight"
+	request_question = "wants to engage in lewd combat. Do you agree?"
+	rules = "You have entered a lewd fight. Rather than trying to kill your foe, attempt to establish dominance over them so that you can engage in sexual acts. \
+	Wrestling, shoving and kicking are all fair game. Try to give your opponent time to emote their sexual actions, if desired; or stick to purely mechanical acts."
+
+// Emote battle verb.
 /client/verb/emotebattle()
 	set name = "Emote Battle"
 	set desc = "Ask another player to engage in an emoted fight."
@@ -111,5 +155,29 @@
 
 // Asks another player to do an emoted-out battle.
 /client/proc/do_emotebattle()
-	var/datum/battle_request_helper/helper = new(src)
+	var/datum/battle_request_helper/emote_battle/helper = new(src)
+	helper.do_battle_request()
+
+// Light-hearted fight verb.
+/client/verb/lightheartedfight()
+	set name = "Light-Hearted Fight"
+	set desc = "Ask another player to engage in less-than-serious combat."
+	set category = "OOC"
+	do_lightheartedfight()
+
+// Asks another player to engage in a light-hearted fight.
+/client/proc/do_lightheartedfight()
+	var/datum/battle_request_helper/lighthearted_fight/helper = new(src)
+	helper.do_battle_request()
+
+// Lewd fight verb.
+/client/verb/lewdfight()
+	set name = "Lewd Fight"
+	set desc = "Ask another player to engage in sexual combat."
+	set category = "OOC"
+	do_lewdfight()
+
+// Asks another player to engage in a lewd fight.
+/client/proc/do_lewdfight()
+	var/datum/battle_request_helper/lewd_fight/helper = new(src)
 	helper.do_battle_request()
