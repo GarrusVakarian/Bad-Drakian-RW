@@ -36,7 +36,9 @@
 		.rp-board .rp-primary { border-color: #c69d60; background: #543922; color: #ffe5b2; }
 		.rp-board .rp-button:hover, .rp-board .rp-button:focus { background: #664634; color: #fff0d5; }
 		.rp-board .rp-ad { margin-bottom: 8px; padding: 9px 12px; border: 1px solid #75554e; border-left: 3px solid #b18a57; background: #211817; overflow-wrap: break-word; word-wrap: break-word; }
-		.rp-board .rp-name { display: inline-block; margin: 0 0 3px; padding: 0; border: 0; background: transparent; color: #f2cc88; font-weight: bold; text-decoration: underline; }
+		.rp-board .rp-heading { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 5px; }
+		.rp-board .rp-name { display: inline-block; min-width: 0; margin: 0 10px 0 0; padding: 0; border: 0; background: transparent; color: #f2cc88; font-weight: bold; text-decoration: underline; }
+		.rp-board .rp-examine { padding: 1px 8px; }
 		.rp-board .rp-description { font-family: Verdana, sans-serif; font-size: 13px; line-height: 1.55; }
 		</style>
 	"})
@@ -44,7 +46,7 @@
 	popup.open()
 
 /proc/roleplay_board_content(can_edit, has_ad)
-	var/list/content = list("<div class='rp-board'>", "<p>Browse this round's ads. Click a character's name to open their examine.</p>", "<div class='rp-actions'>")
+	var/list/content = list("<div class='rp-board'>", "<p>Browse this round's ads. Click a name or View Examine to see a character's examine.</p>", "<div class='rp-actions'>")
 	if(can_edit)
 		content += "<a class='rp-button rp-primary' href='?_src_=roleplay_board;action=edit'>[has_ad ? "Edit your ad" : "Set your ad"]</a>"
 	content += "<a class='rp-button' href='?_src_=roleplay_board;action=refresh'>Refresh</a></div>"
@@ -62,7 +64,16 @@
 		LAZYREMOVE(GLOB.roleplay_ads, mobid)
 		return
 	var/ad_text = replacetext(html_encode(roleplay_ad), "\n", "<br>")
-	LAZYSET(GLOB.roleplay_ads, mobid, "<div class='rp-ad'><a class='rp-name' href='?src=[REF(src)];task=view_headshot'>[html_encode(real_name)]</a><div class='rp-description'>[ad_text]</div></div>")
+	var/character_name = html_encode(real_name)
+	var/examine_href = "?src=[REF(src)];task=view_headshot"
+	var/card = {"<div class='rp-ad'>
+		<div class='rp-heading'>
+			<a class='rp-name' href='[examine_href]'>[character_name]</a>
+			<a class='rp-button rp-examine' href='[examine_href]' aria-label='View Examine for [character_name]'>View Examine</a>
+		</div>
+		<div class='rp-description'>[ad_text]</div>
+	</div>"}
+	LAZYSET(GLOB.roleplay_ads, mobid, card)
 	if(notify_viewers)
 		var/mob/living/carbon/human/actor = get_shapeshift_actor()
 		for(var/client/advertisee in GLOB.clients)

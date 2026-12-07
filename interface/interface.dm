@@ -230,7 +230,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 	var/mob/living/carbon/human/owner = C.get_shapeshift_owner()
 	if(!owner)
 		return
-	var/msg = tgui_input_text(C, "Describe the roleplay you are looking for this round. Click a character's name on the Roleplay Board to open their examine. Leave empty to remove your ad for this round. Use Character Setup or Gnoll Customization to save an ad for future rounds.", "Roleplay Board", owner.roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	var/msg = tgui_input_text(C, "Describe the roleplay you are looking for this round. Click a character's name or View Examine on the Roleplay Board to open their examine. Leave empty to remove your ad for this round. Use Character Setup or Gnoll Customization to save an ad for future rounds.", "Roleplay Board", owner.roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 	if(isnull(msg) || mob != C || QDELETED(C) || C.client != src || QDELETED(owner) || C.get_shapeshift_owner() != owner)
 		return
 	msg = copytext(msg, 1, MAX_MESSAGE_LEN + 1)
