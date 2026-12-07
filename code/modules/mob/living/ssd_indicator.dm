@@ -96,7 +96,7 @@ GLOBAL_LIST_INIT(disconnected_admin_alert_role_times, list(
 		return
 	disconnected_admin_alert_sent = TRUE
 	var/fartravel_link = "(<a href='?_src_=holder;[HrefToken(TRUE)];ssd_sendbacktolobby=[REF(src)]'>Fartravel</a>)"
-	message_admins(span_adminnotice("[ADMIN_LOOKUPFLW(src)] ([get_disconnected_admin_alert_job_name()]) has been in a deep slumber for [DisplayTimeText(world.time - last_logout_time, 1)]. [fartravel_link]"))
+	message_admins(span_adminnotice("[ADMIN_LOOKUPFLW(src)] ([get_admin_job_name(" / ")]) has been in a deep slumber for [DisplayTimeText(world.time - last_logout_time, 1)]. [fartravel_link]"))
 
 /// Transformations retain the original body inside the mob the player controls.
 /mob/living/proc/is_stored_in_alternate_form()
@@ -115,10 +115,10 @@ GLOBAL_LIST_INIT(disconnected_admin_alert_role_times, list(
 /mob/living/proc/get_disconnected_admin_alert_role_name()
 	return mind?.assigned_role ? mind.assigned_role : job
 
-/mob/living/proc/get_disconnected_admin_alert_job_name()
+/mob/living/proc/get_admin_job_name(subclass_separator = " - ")
 	var/role_name = get_disconnected_admin_alert_role_name()
 	if(advjob && role_name && advjob != role_name)
-		return "[role_name] / [advjob]"
+		return "[role_name][subclass_separator][advjob]"
 	if(role_name)
 		return role_name
 	if(advjob)

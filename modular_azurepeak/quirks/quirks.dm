@@ -72,12 +72,40 @@
 		return LARGE_BREASTS_SIZE
 	return size
 
-/datum/quirk/deliciousmilk
-	name = "Extra-Nutritious Milk"
-	point_cost = 1
-	desc = "My milk is particularly packed full of nutrients and has a taste that's appealing to most palates."
-	custom_text = "Your breastmilk is extra nutritious and confers a small buff when drank."
-	added_traits = list(TRAIT_DELICIOUS_MILK)
+GLOBAL_LIST_INIT(breast_milk_types, list(
+	"Regular Milk" = /datum/reagent/consumable/milk,
+	"Rich Milk" = /datum/reagent/consumable/deliciousmilk,
+))
+
+/proc/sanitize_breast_milk_choice(choice)
+	return (istext(choice) && (choice in GLOB.breast_milk_types)) ? choice : "Regular Milk"
+
+/datum/quirk/milk_variety
+	name = "Milk Variety"
+	desc = "I can produce a different kind of milk when lactating."
+	custom_text = "Choose the type of milk your breasts produce. This also works with High Milk Production."
+	point_cost = 0
+	carries_to_beast_form = TRUE
+	added_traits = list(TRAIT_MILK_VARIETY)
+	var/rich_desc = "My milk is particularly packed full of nutrients and has a taste that's appealing to most palates."
+	var/rich_custom_text = "Your breastmilk is extra nutritious and confers a small buff when drank."
+
+/datum/quirk/milk_variety/get_point_cost(datum/preferences/preferences)
+	return get_flavor_cost(preferences?.breast_milk_choice)
+
+/datum/quirk/milk_variety/get_point_cost_label(datum/preferences/preferences)
+	if(!preferences)
+		return "0–1 Q-Points"
+	return ..()
+
+/datum/quirk/milk_variety/proc/get_flavor_cost(choice)
+	return choice == "Rich Milk" ? 1 : 0
+
+/datum/quirk/milk_variety/apply_to_human(mob/living/carbon/human/recipient)
+	recipient.breast_milk_choice = sanitize_breast_milk_choice(recipient.client?.prefs?.breast_milk_choice)
+
+/datum/quirk/milk_variety/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
+	form.breast_milk_choice = original.breast_milk_choice
 
 /datum/quirk/acquiredtastes
 	name = "Acquired Tastes"

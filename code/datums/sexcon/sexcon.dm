@@ -531,7 +531,7 @@
 		effective_target.sate_addiction(/datum/charflaw/addiction/baothamarked)
 	after_ejaculation()
 
-/datum/sex_controller/proc/cum_into(oral = FALSE, mob/living/carbon/human/splashed_user = null, datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null, orifice = SEX_PART_NULL, skip_knot_try = FALSE, consume_charge = TRUE, source_part = SEX_PART_NULL, oral_extra_volume = null)
+/datum/sex_controller/proc/cum_into(oral = FALSE, mob/living/carbon/human/splashed_user = null, datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null, orifice = SEX_PART_NULL, skip_knot_try = FALSE, consume_charge = TRUE, source_part = SEX_PART_NULL, oral_extra_volume = null, subtle_implantation = FALSE)
 	// splashed_user is the bottom receiving; for top-initiated actions it matches target, for riding/blowjob it is the rider/sucker while target may be null
 	var/mob/living/carbon/human/effective_target = splashed_user || target
 	if((orifice & SEX_PART_EARS) && !both_allow_aural_interactions(user, effective_target))
@@ -594,7 +594,7 @@
 			if(consume_charge && ((orifice & SEX_PART_TAIL_MAW) || !defer_leak))
 				apply_creampie_drip(splashed_user, orifice, use_long = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, added_duration = get_leakage_duration(), load_color = (source_part & SEX_PART_TAIL_MAW) ? null : get_testicle_load_color())
 	if(consume_charge)
-		modular_try_oviposit(splashed_user, oral, orifice)
+		modular_try_oviposit(splashed_user, orifice, subtle_implantation)
 	if(effective_target?.has_flaw(/datum/charflaw/addiction/lovefiend))
 		effective_target.sate_addiction(/datum/charflaw/addiction/lovefiend)
 	if(effective_target?.has_flaw(/datum/charflaw/addiction/baothamarked))
@@ -900,7 +900,7 @@
 				user.try_impregnate(knotted_recipient)
 			else if((orifice & SEX_PART_ANUS) && HAS_TRAIT(knotted_recipient, TRAIT_OVERLY_FERTILE) && !knotted_recipient.getorganslot(ORGAN_SLOT_VAGINA))
 				user.try_impregnate(knotted_recipient)
-		cum_into(oral = is_oral_knot, splashed_user = knotted_recipient, orifice = orifice, skip_knot_try = TRUE)
+		cum_into(oral = is_oral_knot, splashed_user = knotted_recipient, orifice = orifice, skip_knot_try = TRUE, subtle_implantation = is_oral_knot && (do_subtle_action || knotted_recipient.sexcon.do_subtle_action))
 		return
 	var/climax_msg = "[user] makes a mess!"
 	var/modular_climax_msg = from_tailmaw ? null : modular_get_chastity_climax_message(climax_msg)
@@ -1278,10 +1278,30 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		amount /= 3
 	return adjustOxyLoss(amount)
 
-/// Scale only panel brute damage, so its contribution to bodily pain is reduced once.
-/mob/living/carbon/human/proc/apply_panel_brute_damage(amount, zone)
-	if(amount > 0 && HAS_TRAIT(src, TRAIT_RESILIENT_LOVER))
+/// Apply magical protection and any Resilient Lover reduction before panel brute damage.
+/mob/living/carbon/human/proc/apply_panel_brute_damage(amount, zone, apply_resilient_lover = TRUE)
+	if(amount <= 0)
+		return apply_damage(amount, BRUTE, zone)
+	if(apply_resilient_lover && HAS_TRAIT(src, TRAIT_RESILIENT_LOVER))
 		amount /= 3
+	if(check_mage_armor())
+		to_chat(src, span_boldwarning("My mage armor absorbs the hit and dissipates!"))
+		return FALSE
+
+	var/obj/item/clothing/ring/fate_weaver/weaver = wear_ring
+	if(!istype(weaver))
+		weaver = gloves
+	if(istype(weaver) && !QDELETED(weaver) && weaver.loc == src && !weaver.obj_broken && weaver.obj_integrity > 0)
+		var/covered_zone = zone
+		if(isbodypart(zone))
+			var/obj/item/bodypart/part = zone
+			covered_zone = part.body_zone
+		if(!covered_zone || zone2covered(covered_zone, weaver.body_parts_covered_dynamic))
+			var/blunt_rating = clamp(weaver.armor.getRating("blunt"), 0, 100)
+			if(blunt_rating)
+				// Use combat's blunt integrity wear without triggering unrelated combat effects.
+				weaver.take_damage(amount * (1 - blunt_rating / 200), damage_flag = "blunt", sound_effect = FALSE, armor_penetration = 100)
+				amount *= 1 - blunt_rating / 100
 	return apply_damage(amount, BRUTE, zone)
 
 /// Suppress panel pain text without changing combat messages or damage flashes.

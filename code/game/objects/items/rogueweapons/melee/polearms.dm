@@ -1677,6 +1677,7 @@
 	)
 
 /obj/item/rogueweapon/estoc
+	twirly = SKILL_LEVEL_EXPERT
 	name = "estoc"
 	desc = "A sword possessed of a quite long and tapered blade that is intended to be thrust between the \
 	gaps in an opponent's armor. The hilt is wrapped tight in black leather."

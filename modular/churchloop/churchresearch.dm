@@ -48,6 +48,7 @@
 
 	var/list/patron_relations = null
 	var/list/quest_ui_entries = null
+	var/quest_offer_revision = 0
 	var/quest_reroll_charges = 0
 	var/quest_reroll_last_ds = 0
 
@@ -1011,10 +1012,15 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 	if(islist(H.quest_ui_entries) && H.quest_ui_entries.len >= 1)
 		init_needed = FALSE
 
+	var/list/assignment_targets = _rt_assignment_targets(H)
+	var/has_offering_donor = length(assignment_targets) || _rt_has_offering_donor(H)
 	if(init_needed)
-		H.quest_ui_entries = _rt_build_player_quest_set(H)
+		H.quest_ui_entries = _rt_build_player_quest_set(H, targets = assignment_targets)
+		H.quest_offer_revision++
 		if(!H.quest_reroll_last_ds)
 			H.quest_reroll_last_ds = world.time
+	else if(length(H.quest_ui_entries) < 3 && has_offering_donor)
+		H.quest_ui_entries = _rt_build_player_quest_set(H, H.quest_ui_entries, assignment_targets)
 
 	_update_reroll_charges(H)
 
@@ -1033,15 +1039,21 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 
 	html += "<div style='color:#e74c3c; text-align:center; margin:6px 0;'>"
 	html += "<b>How it works:</b><br>"
-	html += "You get three different quest themes.<br>"
+	html += "You get up to three different quest themes.<br>"
 	html += "Each quest can have <u>Easy / Medium / Hard</u> variants, or just one special task.<br>"
 	html += "When you click <b>Get special item</b> on one row, you lock that quest to that difficulty and receive a quest item.<br>"
 	html += "Other rows for that quest lock until reroll.<br>"
 	html += "Each quest item can complete one quest. You can hand it to another player, and the quest owner still receives the reward.<br>"
 	html += "For quests that target another player, the recipient must accept outside combat mode. In combat mode, you can complete the quest without their acceptance.<br>"
+	html += "Hold an assignment item in your active hand and Shift-click someone to check if they qualify.<br>"
 	html += "</div></center><hr>"
 
 	var/quest_count = islist(H.quest_ui_entries) ? H.quest_ui_entries.len : 0
+	var/riddle_waiting_on_mark = _rt_riddle_waiting_on_mark(H)
+	var/list/used_kinds = list()
+	for(var/list/entry in H.quest_ui_entries)
+		used_kinds += entry["kind"]
+	var/has_replacement = _rt_has_assignment_replacement(used_kinds, has_offering_donor, riddle_waiting_on_mark)
 
 	for(var/i = 1, i <= quest_count, i++)
 		var/list/slot = H.quest_ui_entries[i]
@@ -1049,6 +1061,8 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 			continue
 
 		var/quest_title = "[slot["title"]]"
+		var/riddle_waiting = slot["kind"] == "reliquary" && riddle_waiting_on_mark
+		var/list/witness_pool = slot["kind"] == "sermon_witness" ? _rt_available_witness_effects(assignment_targets) : null
 		var/accepted_diff = slot["accepted_diff"]
 		if(!istext(accepted_diff))
 			accepted_diff = ""
@@ -1092,14 +1106,24 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 
 				if(locked)
 					html += "<span style='display:inline-block; padding:4px 10px; border-radius:6px; background:#7f8c8d; color:#ecf0f1;'>Locked</span>"
+				else if(riddle_waiting)
+					html += spawned ? "<span>Item spawned. Wait for your Parish mark to fade.</span>" : "<span>Wait for your Parish mark to fade.</span>"
 				else if(spawned)
 					html += "<span style='display:inline-block; padding:4px 10px; border-radius:6px; background:#7f8c8d; color:#ecf0f1;'>Item spawned</span>"
+				else if(!_rt_assignment_row_available(slot["kind"], D, assignment_targets, has_offering_donor, witness_pool))
+					html += "<span>Unavailable</span>"
 				else
-					html += "<a href='?src=[REF(src)];q_spawn=[i];diff=[diff_key]' style='display:inline-block; padding:4px 10px; border-radius:6px; background:#1abc9c; color:#ffffff; text-decoration:none;'>Get special item</a>"
+					html += "<a href='?src=[REF(src)];q_spawn=[i];diff=[diff_key];q_revision=[H.quest_offer_revision]' style='display:inline-block; padding:4px 10px; border-radius:6px; background:#1abc9c; color:#ffffff; text-decoration:none;'>Get special item</a>"
 
 				html += "</td></tr>"
 
-		html += "</table></div>"
+		html += "</table>"
+		if(_rt_assignment_can_replace(slot, assignment_targets, has_offering_donor, witness_pool))
+			if(has_replacement)
+				html += "<center><a href='?src=[REF(src)];q_replace=[i];q_revision=[H.quest_offer_revision]'>Replace assignment for free</a></center>"
+			else
+				html += "<center>No other assignment is available right now.</center>"
+		html += "</div>"
 
 		if(i < quest_count)
 			html += "<hr style='border-color:#2c3e50;'>"
@@ -1388,8 +1412,22 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 			open_quests_ui(H)
 			return
 		H.quest_ui_entries = _rt_build_player_quest_set(H)
+		H.quest_offer_revision++
 		H.quest_reroll_charges = max(0, H.quest_reroll_charges - 1)
 		to_chat(H, span_notice("Quests rerolled. Charges left: [H.quest_reroll_charges]."))
+		open_quests_ui(H)
+		return
+
+	if((href_list["q_replace"] || href_list["q_spawn"]) && href_list["q_revision"] != "[H.quest_offer_revision]")
+		to_chat(H, span_notice("Your assignments have changed. Check the updated list."))
+		open_quests_ui(H)
+		return
+
+	if(href_list["q_replace"])
+		if(_rt_replace_assignment(H, text2num(href_list["q_replace"])))
+			to_chat(H, span_notice("Your assignment has been replaced."))
+		else
+			to_chat(H, span_warning("This assignment cannot be replaced right now."))
 		open_quests_ui(H)
 		return
 
@@ -1397,7 +1435,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 		var/q_index = text2num(href_list["q_spawn"])
 		var/diff_key = lowertext(href_list["diff"])
 
-		if(!isnum(q_index))
+		if(!isnum(q_index) || q_index != round(q_index))
 			open_quests_ui(H)
 			return
 		if(!islist(H.quest_ui_entries))
@@ -1435,6 +1473,19 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 			open_quests_ui(H)
 			return
 
+		var/list/P = D["params"]
+		var/kind = slot["kind"]
+		var/list/targets = P?["target_options"] ? _rt_assignment_targets(H) : null
+		var/has_offering_donor = (kind == "coin_chest" || kind == "donation_box") && _rt_has_offering_donor(H)
+		if(kind == "reliquary" && _rt_riddle_waiting_on_mark(H))
+			to_chat(H, span_warning("Wait for your Parish mark to fade."))
+			open_quests_ui(H)
+			return
+		if(!_rt_assignment_row_available(kind, D, targets, has_offering_donor))
+			to_chat(H, span_warning("This assignment is unavailable right now."))
+			open_quests_ui(H)
+			return
+
 		var/typepath_q = D["token_path"]
 		if(!typepath_q)
 			to_chat(H, span_warning("Token type not found."))
@@ -1461,44 +1512,21 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 		if(D["reward"])
 			QBASE.reward_amount = D["reward"]
 
-		var/list/P = D["params"]
 		if(islist(P))
+			if(P["target_options"])
+				QI.assignment_options = P["target_options"]
 			if(istype(QI, /obj/item/quest_token/coin_chest))
 				var/obj/item/quest_token/coin_chest/CC = QI
 				if(P["required_sum"])
 					CC.required_sum = P["required_sum"]
-			if(istype(QI, /obj/item/quest_token/skill_bless))
-				var/obj/item/quest_token/skill_bless/SK = QI
-				if(P["required_skills"])
-					SK.required_skills = P["required_skills"]
-			if(istype(QI, /obj/item/quest_token/blood_draw))
-				var/obj/item/quest_token/blood_draw/BD = QI
-				if(P["required_race_keys"])
-					BD.required_race_keys = P["required_race_keys"]
-			if(istype(QI, /obj/item/quest_token/ration_delivery))
-				var/obj/item/quest_token/ration_delivery/RD = QI
-				if(P["required_job_types"])
-					RD.required_job_types = P["required_job_types"]
 			if(istype(QI, /obj/item/quest_token/donation_box))
 				var/obj/item/quest_token/donation_box/DB = QI
 				if(P["need_types"])
 					DB.need_types = P["need_types"]
-			if(istype(QI, /obj/item/quest_token/sermon_minor))
-				var/obj/item/quest_token/sermon_minor/SM = QI
-				if(P["required_patron_names"])
-					SM.required_patron_names = P["required_patron_names"]
 			if(istype(QI, /obj/item/quest_token/reliquary))
 				var/obj/item/quest_token/reliquary/RL = QI
 				if(P["bonus_patron_names"])
 					RL.bonus_patron_names = P["bonus_patron_names"]
-			if(istype(QI, /obj/item/quest_token/sermon_witness))
-				var/obj/item/quest_token/sermon_witness/SW = QI
-				if(P["required_effect_types"])
-					SW.required_effect_types = P["required_effect_types"]
-			if(istype(QI, /obj/item/quest_token/flaw_aid))
-				var/obj/item/quest_token/flaw_aid/FA = QI
-				if(P["required_flaw_types"])
-					FA.required_flaw_types = P["required_flaw_types"]
 
 		var/base_desc = "[D["desc"]]"
 		var/use_desc = " Single-use quest item."
@@ -1513,8 +1541,11 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 		D["spawned"] = TRUE
 		diffs[diff_key] = D
 		slot["accepted_diff"] = diff_key
+		if(QI.assignment_kind)
+			slot["token_ref"] = WEAKREF(QI)
 		slot["difficulties"] = diffs
 		H.quest_ui_entries[q_index] = slot
+		H.quest_offer_revision++
 
 		to_chat(H, span_notice("A special quest item has been granted: [QI.name]."))
 		open_quests_ui(H)

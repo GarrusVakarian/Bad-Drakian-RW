@@ -58,10 +58,12 @@ SUBSYSTEM_DEF(regionthreat)
 /// (latent_ambush / max_ambush). Regions with more relative threat are picked more often, so
 /// as adventurers clear a region its quest share naturally drops. Returns null if no region
 /// allows the type.
-/datum/controller/subsystem/regionthreat/proc/pick_region_for_quest(quest_type)
+/datum/controller/subsystem/regionthreat/proc/pick_region_for_quest(quest_type, list/eligible_regions)
 	var/list/weights = list()
 	for(var/T in threat_regions)
 		var/datum/threat_region/TR = T
+		if(!isnull(eligible_regions) && !(TR.region_name in eligible_regions))
+			continue
 		if(!TR.allows_quest_type(quest_type))
 			continue
 		var/weight = TR.get_threat_weight()
@@ -75,6 +77,8 @@ SUBSYSTEM_DEF(regionthreat)
 		// Fall back: any region that allows the type, ignoring fill ratio.
 		for(var/T in threat_regions)
 			var/datum/threat_region/TR = T
+			if(!isnull(eligible_regions) && !(TR.region_name in eligible_regions))
+				continue
 			if(TR.allows_quest_type(quest_type))
 				weights[TR] = 1
 		if(!length(weights))

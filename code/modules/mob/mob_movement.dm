@@ -673,6 +673,8 @@
 			var/target_alpha = 255
 			if(lying)
 				target_alpha = get_lying_alpha()
+			else if(istype(src, /mob/living/carbon/human/species/familiar/mist_lynx))
+				target_alpha = initial(alpha)
 			if(target_alpha != alpha)
 				if(!wallpressed)
 					animate(src, alpha = target_alpha, time = used_time) //Use regular ass sneakcode here so it isn't ungodly overpowered

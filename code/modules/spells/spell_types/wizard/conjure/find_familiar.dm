@@ -401,7 +401,7 @@
 		awakener.free_spawn_ckey = spawn_ckey
 	awakener.fully_replace_character_name(null, prefs.familiar_name)
 	awakener.pronouns = prefs.familiar_pronouns
-	awakener.color = "#[prefs.familiar_color]"
+	awakener.add_atom_colour("#[prefs.familiar_color]", FIXED_COLOUR_PRIORITY)
 
 	// Display summoning emote
 	var/atom/emote_source = summoner || awakener

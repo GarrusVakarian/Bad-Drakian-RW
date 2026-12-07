@@ -95,7 +95,7 @@
 		var/obj/item/bodypart/groin = target.get_bodypart(BODY_ZONE_PRECISE_GROIN)
 		groin?.add_wound(/datum/wound/fracture/groin)
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && user.sexcon.force > SEX_FORCE_MID)
-		target.apply_damage(30, BRUTE, chest)
+		target.apply_panel_brute_damage(30, chest, apply_resilient_lover = FALSE)
 
 /datum/sex_action/proc/user_knows_required_spell(mob/living/carbon/human/user)
 	if(!user_required_spell_type)

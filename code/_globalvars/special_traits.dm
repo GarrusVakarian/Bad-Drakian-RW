@@ -161,10 +161,11 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 			to_chat(character, span_warning("[Q.name] conflicts with [conflicting_trait], something I already have. It will not be applied."))
 			continue
 
-		if(available_points >= Q.point_cost)
-			available_points -= Q.point_cost
+		var/quirk_cost = Q.get_point_cost(player.prefs)
+		if(available_points >= quirk_cost)
+			available_points -= quirk_cost
 		else
-			var/points_short = Q.point_cost - available_points
+			var/points_short = quirk_cost - available_points
 			var/triumph_cost = points_short * 2
 			if(character.get_triumphs() < triumphs_spent + triumph_cost)
 				continue
@@ -174,6 +175,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 			continue
 		if(Q.carries_to_beast_form)
 			LAZYOR(character.beast_form_quirks, Q)
+		if(istype(Q, /datum/quirk/hunted))
+			character.gnoll_tracking_unwarned = player.prefs.gnoll_tracking_unwarned == TRUE
 		if(istype(Q, /datum/quirk/virgin))
 			var/datum/component/virgin_nerves/nerves = character.GetComponent(/datum/component/virgin_nerves)
 			if(istype(nerves))

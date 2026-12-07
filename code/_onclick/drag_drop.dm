@@ -155,6 +155,9 @@
 		mouse_pointer_icon = 'icons/effects/mousemice/human.dmi'
 		return
 
+	if(is_erp_panel_click(modifiers) && ishuman(mob) && ishuman(object))
+		return
+
 	if(incapacitated_invocation)
 		// Only the spell uses this input. Held items and ordinary clicks stay blocked.
 		handle_middle_click(object, params, modifiers)

@@ -314,6 +314,36 @@
 /obj/item/roguekey/roomvi/village
 	lockid = "vroomvi"
 
+/obj/item/roguekey/ltroomi
+	name = "Inn Room #1"
+	desc = "The key to the first room of the low-town inn."
+	icon_state = "brownkey"
+	lockid = "foodshoproom1"
+
+/obj/item/roguekey/ltroomii
+	name = "Inn Room #2"
+	desc = "The key to the second room of the low-town inn."
+	icon_state = "brownkey"
+	lockid = "foodshoproom2"
+
+/obj/item/roguekey/ltroomiii
+	name = "Inn Room #3"
+	desc = "The key to the third room of the low-town inn."
+	icon_state = "brownkey"
+	lockid = "foodshoproom3"
+
+/obj/item/roguekey/ltroomiv
+	name = "Inn Room #4"
+	desc = "The key to the fourth room of the low-town inn."
+	icon_state = "brownkey"
+	lockid = "foodshoproom4"
+
+/obj/item/roguekey/ltroomv
+	name = "Inn Room #5"
+	desc = "The key to the fifth room of the low-town inn."
+	icon_state = "brownkey"
+	lockid = "foodshoproom5"
+
 /obj/item/roguekey/roomi
 	name = "room I key"
 	desc = "The key to the first room."
@@ -838,7 +868,7 @@
 			name = input + " key"
 			to_chat(user, span_notice("You rename the key to [name]."))
 
-/obj/item/roguekey/lord/attack(mob/M, mob/user, def_zone) // lord's key opens any chastity device without checks and never breaks, because the lord is merciful like that. Petition the duke to have your cage unlocked unlucky squire! 
+/obj/item/roguekey/lord/attack(mob/M, mob/user, def_zone) // lord's key opens any chastity device without checks and never breaks, because the lord is merciful like that. Petition the duke to have your cage unlocked unlucky squire!
 	var/handled = chastity_attack(M, user, def_zone)
 	if(!isnull(handled))
 		return handled

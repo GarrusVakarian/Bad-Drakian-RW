@@ -117,6 +117,7 @@
 	H.remove_status_effect(/datum/status_effect/debuff/dragon_flight)
 	H.RemoveSpell(/obj/effect/proc_holder/spell/self/dragon_flight)
 	H.RemoveSpell(/obj/effect/proc_holder/spell/self/dragon_tail_sweep)
+	H.RemoveSpell(/obj/effect/proc_holder/spell/targeted/woundlick/werewolf)
 	. = ..()
 	if(villain_drain_trait)
 		REMOVE_TRAIT(C, villain_drain_trait, VILLAIN_DRAIN_TRAIT)

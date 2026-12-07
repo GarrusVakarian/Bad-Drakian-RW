@@ -30,7 +30,11 @@
 				&& user.used_intent?.type == INTENT_POUR \
 				&& HAS_TRAIT(user, TRAIT_DEADITE) \
 				&& istype(src, /obj/item/reagent_containers/glass)
-			if(!self_drinking)
+			var/familiar_eating = target == user \
+				&& istype(user, /mob/living/simple_animal/pet/familiar) \
+				&& istype(src, /obj/item/reagent_containers/food/snacks) \
+				&& !user.cmode && user.used_intent?.type != INTENT_HARM
+			if(!self_drinking && !familiar_eating)
 				to_chat(user, span_warning("...What?"))
 				if(HAS_TRAIT(user, TRAIT_DEADITE))
 					user.drop_all_held_items()

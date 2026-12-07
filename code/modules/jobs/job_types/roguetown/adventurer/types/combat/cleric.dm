@@ -216,7 +216,10 @@
 	extra_context = "This subclass can choose to take one of two holy items to take along: a potion of lifeblood and Novice skills in Medicine, \
 	or a silver longsword that gives Journeyman skills in Swordsmanship. Psydonics choose between two denominations instead."
 
-/datum/outfit/job/roguetown/adventurer/paladin/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/adventurer/paladin/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
+	var/client/setup_client = visualsOnly ? null : H.client
+	var/datum/mind/setup_mind = H.mind
+	var/datum/patron/setup_patron = H.patron
 	to_chat(H, span_warning("You are a holy knight, clad in maille and armed with steel. \
 	Where others of the clergy may have spent their free time studying scriptures, you devoted yourself towards fighting Psydonia's evils \
 	- a longsword in one hand, and a clenched psycross in the other."))
@@ -252,7 +255,9 @@
 			head = /obj/item/clothing/head/roguetown/helmet/heavy/psydonbarbute // Added for Sublass Prewiew.
 			if(H.mind)
 				var/helmets = list("Barbute", "Sallet", "Armet","Buckethelm","Volfskulle Bascinet")
-				var/helmet_choice = input(H, "Choose your HELMET.", "WALK IN HIS LIGHT.") as anything in helmets
+				var/helmet_choice = prompt_paladin_choice(H, setup_client, "Choose your HELMET.", "WALK IN HIS LIGHT.", helmets)
+				if(!helmet_choice)
+					setup_client = null
 				switch(helmet_choice)
 					if("Barbute")
 						head = /obj/item/clothing/head/roguetown/helmet/heavy/psydonbarbute
@@ -271,7 +276,9 @@
 			head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/visor // Added for Sublass Prewiew.
 			if(H.mind)
 				var/helmets = list("Barbute", "Visored Barbute","Buckethelm")
-				var/helmet_choice = input(H, "Choose your HELMET.", "WALK IN HER LIGHT.") as anything in helmets
+				var/helmet_choice = prompt_paladin_choice(H, setup_client, "Choose your HELMET.", "WALK IN HER LIGHT.", helmets)
+				if(!helmet_choice)
+					setup_client = null
 				switch(helmet_choice)
 					if("Barbute")
 						head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm
@@ -333,23 +340,37 @@
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
 			ADD_TRAIT(H, TRAIT_HERESIARCH, TRAIT_GENERIC)
 
-	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
-	if(H.mind && !choose_miracle_doctrine(H, "Paladin Doctrine"))
+	if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
 		return
+	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
+	if(setup_client && H.client == setup_client && setup_mind && !choose_miracle_doctrine(H, "Paladin Doctrine"))
+		if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
+			return
+		setup_client = null
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.miracle_learning_tier_limit = CLERIC_T1
 	if(H.mind)
 		if(!istype(H?.patron, /datum/patron/old_god)) //Psydonics are special.
 			C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_WEAK, devotion_limit = CLERIC_REQ_1) //Capped to T1 miracles.
 			var/oaths = list("Cleric - Medicine & Mirth","Crusader - Silver Weapon")
-			var/oath_choice = input(H, "Choose your OATH.", "PROFESS YOUR BLESSINGS.") as anything in oaths
+			var/oath_choice = prompt_paladin_choice(H, setup_client, "Choose your OATH.", "PROFESS YOUR BLESSINGS.", oaths)
+			if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
+				return
+			if(!oath_choice)
+				setup_client = null
+				oath_choice = oaths[1]
 			switch(oath_choice)
 				if("Cleric - Medicine & Mirth")
 					H.adjust_skillrank_up_to(/datum/skill/misc/medicine, SKILL_LEVEL_APPRENTICE, TRUE)
 					beltl = /obj/item/reagent_containers/glass/bottle/rogue/healthpot //No needles or cloth, but a basic potion of lifeblood - similar to the Sorcerer's manna potion. Take the 'Physician's Apprentice' virtue for that, uncapped skills, and more.
 				if("Crusader - Silver Weapon")
 					var/crusaderweapon = list("Silver Longsword", "Silver Mace", "Silver Flail", "Silver Greatflail, 13 STR MIN", "Silver Spear", "Silver Axe", "Silver Whip", "Silver Urumi")
-					var/crusaderweapon_choice = input(H, "Choose your silver weapon, Crusader!") as anything in crusaderweapon
+					var/crusaderweapon_choice = prompt_paladin_choice(H, setup_client, "Choose your silver weapon, Crusader!", "Silver Weapon", crusaderweapon)
+					if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
+						return
+					if(!crusaderweapon_choice)
+						setup_client = null
+						crusaderweapon_choice = crusaderweapon[1]
 					switch(crusaderweapon_choice)
 						if("Silver Longsword")
 							H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
@@ -378,7 +399,12 @@
 							l_hand = /obj/item/rogueweapon/whip/urumi/silver // Die, monster! You don't belong in this world!
 		else
 			var/denominations = list("ENDURING, AS HE DOES - FAITH", "VEYLED, LIKE HIS MARTYRS - ARMOUR")
-			var/denomination_choice = input("Choose your DENOMINATION.", "YOUR FAITH IN HIM.") as anything in denominations
+			var/denomination_choice = prompt_paladin_choice(H, setup_client, "Choose your DENOMINATION.", "YOUR FAITH IN HIM.", denominations)
+			if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
+				return
+			if(!denomination_choice)
+				setup_client = null
+				denomination_choice = denominations[2]
 			switch(denomination_choice)
 				if("ENDURING, AS HE DOES - FAITH")
 					C.miracle_learning_tier_limit = CLERIC_T2
@@ -392,7 +418,10 @@
 					ADD_TRAIT(H, TRAIT_HEAVYARMOR, TRAIT_GENERIC) //Basically a bit more flavourful Knight Errant, so may as very well give HEAVYARMOR
 					armor = /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/ornate
 	var/weapons = list("Longsword","Mace","Flail","Whip","Urumi","Spear","Axe")
-	var/weapon_choice = input(H, "Choose your WEAPON.", "TAKE UP YOUR GOD'S ARMS.") as anything in weapons
+	var/weapon_choice = prompt_paladin_choice(H, setup_client, "Choose your WEAPON.", "TAKE UP YOUR GOD'S ARMS.", weapons)
+	if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
+		return
+	weapon_choice = weapon_choice || weapons[1]
 	switch(weapon_choice)
 		if("Longsword")
 			H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_JOURNEYMAN, TRUE)
@@ -431,6 +460,14 @@
 			H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_JOURNEYMAN, TRUE)
 			r_hand = /obj/item/rogueweapon/stoneaxe/woodcut
 	H.set_blindness(0)
+
+/datum/outfit/job/roguetown/adventurer/paladin/proc/prompt_paladin_choice(mob/living/carbon/human/H, client/setup_client, message, title, list/choices)
+	if(!setup_client || H.client != setup_client || setup_client.mob != H)
+		return null
+	var/choice = tgui_input_list(H, message, title, choices)
+	if(QDELETED(H) || !setup_client || H.client != setup_client || setup_client.mob != H)
+		return null
+	return choice
 
 /datum/outfit/job/roguetown/proc/choose_miracle_doctrine(mob/living/carbon/human/H, doctrine_title)
 	if(!istype(H) || QDELETED(H) || !H.mind || !H.patron)

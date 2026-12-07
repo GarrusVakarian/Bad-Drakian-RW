@@ -1,3 +1,11 @@
+/mob/living/carbon/human
+	var/breast_milk_choice
+
+/mob/living/carbon/human/proc/get_breast_milk_reagent()
+	if(HAS_TRAIT(src, TRAIT_MILK_VARIETY))
+		return GLOB.breast_milk_types[sanitize_breast_milk_choice(breast_milk_choice)]
+	return /datum/reagent/consumable/milk
+
 /mob/living/carbon/human/proc/try_milking(mob/living/user, obj/item/reagent_containers/glass/container)
 
 	if(!ishuman(src) || stat == DEAD)
@@ -15,11 +23,6 @@
 	// Check if this is a deathless being with NO_HUNGER trait
 	if(HAS_TRAIT(src, TRAIT_NOHUNGER))
 		return try_blood_milking(user, container)
-
-	// Check if this being has the nutritious milk quirk, 0 by default
-	var/super_milk = 0
-	if(HAS_TRAIT(src, TRAIT_DELICIOUS_MILK))
-		super_milk = 1
 
 	var/obj/item/organ/breasts/B = has_breasts()
 	if(!B)
@@ -50,10 +53,7 @@
 		var/size_limit = B.get_milk_release_limit()
 		var/free_space = container.reagents.maximum_volume - container.reagents.total_volume
 		var/milk_to_take = max(min(free_space, B.milk_stored, size_limit), 0)
-		var/milk_type = /datum/reagent/consumable/milk
-		if(super_milk == 1)
-			milk_type = /datum/reagent/consumable/deliciousmilk
-		if(milk_to_take <= 0 || !container.reagents.add_reagent(milk_type, milk_to_take))
+		if(milk_to_take <= 0 || !container.reagents.add_reagent(get_breast_milk_reagent(), milk_to_take))
 			return
 		B.milk_stored -= milk_to_take
 		user.visible_message(
@@ -67,9 +67,6 @@
 
 // Blood-to-milk conversion for deathless beings (revenants, vampires, etc. with TRAIT_NOHUNGER)
 /mob/living/carbon/human/proc/try_blood_milking(mob/living/user, obj/item/reagent_containers/glass/container)
-	var/super_milk = 0
-	if(HAS_TRAIT(src, TRAIT_DELICIOUS_MILK))
-		super_milk = 1
 	if(user != src && !client?.prefs?.milkable)
 		return
 
@@ -96,10 +93,7 @@
 		// No blood - take burn damage from life essence being drained
 		adjustFireLoss(15)
 	
-	if(super_milk == 1)
-		container.reagents.add_reagent(/datum/reagent/consumable/deliciousmilk, milk_produced)
-	else
-		container.reagents.add_reagent(/datum/reagent/consumable/milk, milk_produced)
+	container.reagents.add_reagent(get_breast_milk_reagent(), milk_produced)
 	
 	user.visible_message(
 		span_notice("[user] milks [(src == user) ? p_themselves() : src] into \the [container]."),
