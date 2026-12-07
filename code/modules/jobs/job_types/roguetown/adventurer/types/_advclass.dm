@@ -86,6 +86,8 @@
 		throw error
 	if(!QDELETED(H))
 		H.end_armor_warning_setup(!dummy)
+		if(!dummy)
+			H.antag_setup?.queue_open_menu()
 
 /datum/advclass/proc/equipme_with_deferred_armor_warning(mob/living/carbon/human/H, dummy = FALSE)
 	if(!dummy)

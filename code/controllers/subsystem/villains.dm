@@ -222,16 +222,40 @@
 /datum/antag_setup/New(mob/living/carbon/human/H)
 	user = H
 	H.antag_setup = src
-	var/waited = 0
-	while(!H.advjob)
-		sleep(1 SECONDS)
-		waited += 1 SECONDS
-		if(QDELETED(H) || waited > 60 SECONDS)
-			qdel(src)
-			return
-	for(var/key in stat_keys)
-		stats[key] = H.get_stat_level(key)
-		defaults[key] = stats[key]
+	RegisterSignal(H, COMSIG_MOB_LOGIN, PROC_REF(queue_open_menu))
+	RegisterSignal(H, COMSIG_QDELETING, PROC_REF(on_user_deleted))
+	queue_open_menu()
+
+/datum/antag_setup/Destroy()
+	if(user)
+		UnregisterSignal(user, list(COMSIG_MOB_LOGIN, COMSIG_QDELETING))
+		if(user.antag_setup == src)
+			user.antag_setup = null
+			if(length(defaults) && !QDELETED(user))
+				user << browse(null, "window=antagsetup")
+	user = null
+	return ..()
+
+/datum/antag_setup/proc/on_user_deleted(datum/source)
+	SIGNAL_HANDLER
+	qdel(src)
+
+/datum/antag_setup/proc/queue_open_menu(datum/source)
+	SIGNAL_HANDLER
+	addtimer(CALLBACK(src, PROC_REF(try_open_menu)), 0, TIMER_UNIQUE)
+
+/datum/antag_setup/proc/try_open_menu()
+	var/client/player = user?.client
+	if(!player || player.mob != user || SSrole_class_handler.class_select_handlers[player.ckey])
+		return
+	// Selecting a subclass can close its browser before the outfit prompts finish.
+	if(!user.credits_equipment_ready)
+		return
+	// Sample stats after the subclass and its outfit have been applied.
+	if(!length(defaults))
+		for(var/key in stat_keys)
+			stats[key] = user.get_stat_level(key)
+			defaults[key] = stats[key]
 	open_menu()
 
 /datum/antag_setup/proc/statweight(key)
@@ -258,12 +282,12 @@
 	contents += "Chosen: [chosen_trait]<BR>"
 	contents += "--------------<BR>"
 	contents += "<center><a href='?src=[REF(src)];confirm=1'>\[CONFIRM\]</a></center>"
-	var/datum/browser/popup = new(user, "antagsetup", "Take Up Arms", 300, 420)
+	var/datum/browser/noclose/popup = new(user, "antagsetup", "Take Up Arms", 300, 420)
 	popup.set_content(contents)
 	popup.open(FALSE)
 
 /datum/antag_setup/Topic(href, href_list)
-	if(usr != user)
+	if(usr != user || user?.antag_setup != src || !length(defaults))
 		return
 	if(href_list["raise"])
 		var/key = href_list["raise"]
@@ -290,7 +314,5 @@
 			if(diff)
 				user.change_stat(key, diff)
 		ADD_TRAIT(user, chosen_trait, TRAIT_GENERIC)
-		user.antag_setup = null
-		user << browse(null, "window=antagsetup")
 		qdel(src)
 
