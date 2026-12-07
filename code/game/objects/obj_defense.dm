@@ -37,8 +37,8 @@
 
 ///returns the damage value of the attack after processing the obj's various armor protections
 /obj/proc/run_obj_armor(damage_amount, damage_type, damage_flag = 0, attack_dir, armor_penetration = 0, direct_equipment_hit = FALSE)
-	if(direct_equipment_hit)
-		return (damage_type == BRUTE || damage_type == BURN) ? round(damage_amount, DAMAGE_PRECISION) : 0
+	if(direct_equipment_hit && damage_type == BRUTE)
+		return round(damage_amount, DAMAGE_PRECISION)
 	if((damage_flag == "blunt" || damage_flag == "slash" || damage_flag == "stab") && damage_amount < damage_deflection)
 		testing("damtest55")
 		return 1

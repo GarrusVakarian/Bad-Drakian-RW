@@ -539,7 +539,7 @@
 	var/obj/item/clothing/target_armor = isclothing(src) ? src : null
 	var/target_rogueweapon = istype(src, /obj/item/rogueweapon)
 	var/direct_equipment_hit = FALSE
-	if(isturf(loc))
+	if(isturf(loc) && I.damtype == BRUTE)
 		if(target_armor)
 			var/datum/armor/ratings = target_armor.original_armor || target_armor.armor
 			direct_equipment_hit = target_armor.armor_class || (istype(ratings) && (ratings.blunt > 0 || ratings.slash > 0 || ratings.stab > 0 || ratings.piercing > 0))
@@ -570,7 +570,7 @@
 	else
 		user.visible_message(span_warning("[user] [verbu] [src] with [I]!"))
 	var/integrity_damage = newforce
-	if(direct_equipment_hit && target_armor && I.damtype == BRUTE)
+	if(direct_equipment_hit && target_armor)
 		var/penetration = I.d_type == "blunt" ? BLUNT_DEFAULT_PENFACTOR : I.armor_penetration + user.used_intent.penfactor
 		integrity_damage = target_armor.get_combat_integrity_damage(newforce, I.d_type, penetration, user.used_intent.get_integrity_damage_factor(), I)
 	if(direct_equipment_hit)
