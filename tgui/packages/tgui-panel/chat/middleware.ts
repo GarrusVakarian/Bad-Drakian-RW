@@ -43,6 +43,25 @@ const FORBID_TAGS = ['a', 'iframe', 'link', 'video'];
 const CHAT_HISTORY_KEY = 'chat-messages';
 const CHAT_RECOVERY_KEY = 'chat-messages-recovery';
 const CHAT_HISTORY_RETRY_DELAY = 500;
+const CHAT_STORAGE_READ_TIMEOUT = 1500;
+
+class InvalidChatSnapshot extends Error {}
+
+const readChatStorage = async (key: string) => {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      storage.get(key),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => {
+          reject(new Error(`Timed out reading ${key}.`));
+        }, CHAT_STORAGE_READ_TIMEOUT);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+};
 
 type ChatHistory = {
   revision: number;
@@ -62,7 +81,7 @@ const hasReadableMessages = (messages: ChatHistory['messages']) =>
 const readChatHistory = async (
   key: string,
 ): Promise<ChatHistory | undefined> => {
-  const value = await storage.get(key);
+  const value = await readChatStorage(key);
   if (value === null || value === undefined) {
     return undefined;
   }
@@ -78,7 +97,7 @@ const readChatHistory = async (
   ) {
     return value;
   }
-  throw new TypeError('Invalid saved chat snapshot.');
+  throw new InvalidChatSnapshot('Invalid saved chat snapshot.');
 };
 
 const readChatHistoryWithRetry = async (key: string) => {
@@ -101,7 +120,13 @@ const selectChatHistory = async () => {
     readChatHistoryWithRetry(CHAT_RECOVERY_KEY),
   ]);
   if (primary.status === 'rejected' && recovery.status === 'rejected') {
-    throw new Error('Neither saved chat snapshot could be read.');
+    const isDamaged = (error: unknown) =>
+      error instanceof InvalidChatSnapshot || error instanceof SyntaxError;
+    if (!isDamaged(primary.reason) || !isDamaged(recovery.reason)) {
+      throw new Error('Neither saved chat snapshot could be read.');
+    }
+    // Start a new log only when both reads confirmed damaged data.
+    return { key: CHAT_RECOVERY_KEY, history: undefined };
   }
 
   const main = primary.status === 'fulfilled' ? primary.value : undefined;
@@ -125,7 +150,7 @@ const loadChatFromStorage = async (
   onTabReadError: (error: unknown) => void,
 ) => {
   const [state, { key, history }] = await Promise.all([
-    storage.get('chat-state').catch((error) => {
+    readChatStorage('chat-state').catch((error) => {
       console.warn('Could not restore chat tab settings.', error);
       onTabReadError(error);
       return undefined;
@@ -212,7 +237,27 @@ export const chatMiddleware = (store: Store) => {
   let messageChanges = 0;
   let savedChanges = 0;
   let clearPending = false;
+  let savingTabState = false;
   let savedTabState: ReturnType<typeof selectChat> | undefined;
+
+  const saveChatTabs = async () => {
+    if (!saveTabSettings || savingTabState) {
+      return;
+    }
+    const tabState = selectChat(store.getState());
+    if (savedTabState === tabState) {
+      return;
+    }
+    savingTabState = true;
+    try {
+      await storage.set('chat-state', tabState);
+      savedTabState = tabState;
+    } catch (error) {
+      console.warn('Could not save chat tab settings.', error);
+    } finally {
+      savingTabState = false;
+    }
+  };
 
   const saveChat = async () => {
     if (!loaded || !chatRenderer.isReady() || saving) {
@@ -223,44 +268,35 @@ export const chatMiddleware = (store: Store) => {
       return;
     }
     savePending = false;
+    // Tabs have their own key. A stalled settings write must not block history.
+    void saveChatTabs();
+    if (savedChanges === messageChanges && !clearPending) {
+      return;
+    }
     saving = true;
+    const savingChanges = messageChanges;
+    const cleared = clearPending;
+    clearPending = false;
     try {
-      if (savedChanges !== messageChanges || clearPending) {
-        const savingChanges = messageChanges;
-        const cleared = clearPending;
-        clearPending = false;
-        try {
-          const snapshot: ChatHistory = {
-            revision: checkpoint.revision + 1,
-            messages: chatRenderer.messages
-              .slice(-MAX_CHAT_MESSAGES)
-              .map((message) => serializeMessage(message)),
-          };
-          await storage.set(checkpoint.nextKey, snapshot);
-          checkpoint = {
-            nextKey: otherHistoryKey(checkpoint.nextKey),
-            revision: snapshot.revision,
-          };
-          // A successful Clear must also replace the snapshot used for fallback.
-          if (cleared) {
-            await storage.set(checkpoint.nextKey, snapshot);
-          }
-          savedChanges = savingChanges;
-        } catch (error) {
-          clearPending ||= cleared;
-          console.warn('Could not save chat history.', error);
-        }
+      const snapshot: ChatHistory = {
+        revision: checkpoint.revision + 1,
+        messages: chatRenderer.messages
+          .slice(-MAX_CHAT_MESSAGES)
+          .map((message) => serializeMessage(message)),
+      };
+      await storage.set(checkpoint.nextKey, snapshot);
+      checkpoint = {
+        nextKey: otherHistoryKey(checkpoint.nextKey),
+        revision: snapshot.revision,
+      };
+      // A successful Clear must also replace the snapshot used for fallback.
+      if (cleared) {
+        await storage.set(checkpoint.nextKey, snapshot);
       }
-
-      const tabState = selectChat(store.getState());
-      if (saveTabSettings && savedTabState !== tabState) {
-        try {
-          await storage.set('chat-state', tabState);
-          savedTabState = tabState;
-        } catch (error) {
-          console.warn('Could not save chat tab settings.', error);
-        }
-      }
+      savedChanges = savingChanges;
+    } catch (error) {
+      clearPending ||= cleared;
+      console.warn('Could not save chat history.', error);
     } finally {
       saving = false;
       if (savePending) {
