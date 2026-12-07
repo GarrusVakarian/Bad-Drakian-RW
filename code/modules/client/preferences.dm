@@ -1203,7 +1203,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			if(statpack.name != "Virtuous")
 				virtuetwo = GLOB.virtues[/datum/virtue/none]
 			var/vice_badge = vice_onboarding ? " <small style='margin-left:6px;border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;'>PICK A VICE</small>" : ""
-			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input' style='display:inline-block;white-space:nowrap;'>Configure All[vice_badge]</a><BR>"
+			dat += "<a href='?_src_=prefs;preference=vices_menu;task=input' style='display:inline-block;white-space:nowrap;'>Customize[vice_badge]</a><BR>"
 			var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
 			dat += "<b>Faith:</b> <a href='?_src_=prefs;preference=faith;task=input'>[selected_faith?.name || "FUCK!"]</a><BR>"
 			dat += "<b>Patron:</b> <a href='?_src_=prefs;preference=patron;task=input'>[selected_patron?.name || "FUCK!"]</a><BR>"
