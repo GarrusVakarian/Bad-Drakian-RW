@@ -929,14 +929,11 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		if(twohands_required)
 			wield(user)
 
-/atom/proc/ontable()
+/atom/proc/ontable(include_stumps = FALSE)
 	if(!isturf(src.loc))
 		return FALSE
-	for(var/obj/structure/table/T in src.loc)
-		return TRUE
-	for(var/obj/machinery/anvil/A in src.loc)
-		return TRUE
-	return FALSE
+	var/has_surface = include_stumps ? has_table_surface(src.loc) : !!(locate(/obj/structure/table) in src.loc)
+	return has_surface || !!(locate(/obj/machinery/anvil) in src.loc)
 
 /obj/item/proc/allow_attack_hand_drop(mob/user)
 	return TRUE
