@@ -73,7 +73,7 @@ class HubStorageBackend implements StorageBackend {
   }
 
   async set(key: string, value: any): Promise<void> {
-    window.hubStorage.setItem(key, JSON.stringify(value));
+    await window.hubStorage.setItem(key, JSON.stringify(value));
   }
 
   async remove(key: string): Promise<void> {
