@@ -718,7 +718,7 @@
 	required_amount = 3
 	offering_description = "any fresh or rotten produce"
 	/// Static list of produce
-	var/static/list/produce_subtypes = subtypesof(/obj/item/reagent_containers/food/snacks/grown)
+	var/static/list/produce_subtypes = subtypesof(/obj/item/reagent_containers/food/snacks/grown) + subtypesof(/obj/item/reagent_containers/food/snacks/rogue/fruit) + subtypesof(/obj/item/reagent_containers/food/snacks/rogue/veg)
 	/// If the ritual was only satisfied with berries, it's an alternate payout
 	var/berries_only = TRUE
 
