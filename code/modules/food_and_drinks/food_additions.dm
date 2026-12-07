@@ -109,7 +109,7 @@
 	. = ..()
 	if(!reagents || in_container)
 		return .
-	. += span_info("Use Sprinkle to add salt, allspice, or ground Zizo's Bane.")
+	. += span_info("Use Sprinkle to add powders to this food. Examples include salt, allspice, and ground Zizo's Bane.")
 	. += span_info("To add liquid, hold an open cup or bottle, select Feed, and left-click the food. Liquid and powder share a five-dram limit.")
 	. += span_info("If what you add matches a recipe step, the recipe uses only what it calls for. Add any seasoning to the finished dish. If you slice it afterward, each slice gets a share of the seasoning.")
 
