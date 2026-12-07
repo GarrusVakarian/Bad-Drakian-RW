@@ -65,6 +65,7 @@ const readChatStorage = async (key: string) => {
 
 type ChatHistory = {
   revision: number;
+  savedAt?: number;
   messages: ReturnType<typeof serializeMessage>[];
 };
 
@@ -95,7 +96,11 @@ const readChatHistory = async (
     Array.isArray(value.messages) &&
     hasReadableMessages(value.messages)
   ) {
-    return value;
+    return {
+      revision: value.revision,
+      savedAt: Number.isFinite(value.savedAt) ? value.savedAt : undefined,
+      messages: value.messages,
+    };
   }
   throw new InvalidChatSnapshot('Invalid saved chat snapshot.');
 };
@@ -114,34 +119,55 @@ const readChatHistoryWithRetry = async (key: string) => {
 const otherHistoryKey = (key: string) =>
   key === CHAT_HISTORY_KEY ? CHAT_RECOVERY_KEY : CHAT_HISTORY_KEY;
 
+const isDamagedSnapshot = (error: unknown) =>
+  error instanceof InvalidChatSnapshot || error instanceof SyntaxError;
+
 const selectChatHistory = async () => {
   const [primary, recovery] = await Promise.allSettled([
     readChatHistoryWithRetry(CHAT_HISTORY_KEY),
     readChatHistoryWithRetry(CHAT_RECOVERY_KEY),
   ]);
   if (primary.status === 'rejected' && recovery.status === 'rejected') {
-    const isDamaged = (error: unknown) =>
-      error instanceof InvalidChatSnapshot || error instanceof SyntaxError;
-    if (!isDamaged(primary.reason) || !isDamaged(recovery.reason)) {
+    if (
+      !isDamagedSnapshot(primary.reason) ||
+      !isDamagedSnapshot(recovery.reason)
+    ) {
       throw new Error('Neither saved chat snapshot could be read.');
     }
     // Start a new log only when both reads confirmed damaged data.
-    return { key: CHAT_RECOVERY_KEY, history: undefined };
+    return {
+      key: CHAT_RECOVERY_KEY,
+      history: undefined,
+      protectedKey: undefined,
+    };
   }
 
+  const protectedKey =
+    primary.status === 'rejected' && !isDamagedSnapshot(primary.reason)
+      ? CHAT_HISTORY_KEY
+      : recovery.status === 'rejected' && !isDamagedSnapshot(recovery.reason)
+        ? CHAT_RECOVERY_KEY
+        : undefined;
   const main = primary.status === 'fulfilled' ? primary.value : undefined;
   const backup = recovery.status === 'fulfilled' ? recovery.value : undefined;
   // Legacy recovery arrays were written only after a primary read failed.
-  if (backup && (!main || backup.revision >= main.revision)) {
-    return { key: CHAT_RECOVERY_KEY, history: backup };
+  if (
+    backup &&
+    (!main ||
+      backup.revision > main.revision ||
+      (backup.revision === main.revision &&
+        (backup.savedAt ?? 0) >= (main.savedAt ?? 0)))
+  ) {
+    return { key: CHAT_RECOVERY_KEY, history: backup, protectedKey };
   }
   if (main) {
-    return { key: CHAT_HISTORY_KEY, history: main };
+    return { key: CHAT_HISTORY_KEY, history: main, protectedKey };
   }
   // If one key is unreadable and the other is empty, write to the empty key.
   return {
     key: primary.status === 'rejected' ? CHAT_HISTORY_KEY : CHAT_RECOVERY_KEY,
     history: undefined,
+    protectedKey,
   };
 };
 
@@ -149,7 +175,7 @@ const loadChatFromStorage = async (
   store: Store,
   onTabReadError: (error: unknown) => void,
 ) => {
-  const [state, { key, history }] = await Promise.all([
+  const [state, { key, history, protectedKey }] = await Promise.all([
     readChatStorage('chat-state').catch((error) => {
       console.warn('Could not restore chat tab settings.', error);
       onTabReadError(error);
@@ -224,7 +250,12 @@ const loadChatFromStorage = async (
         !Array.isArray(page.acceptedTypes),
     );
   store.dispatch(loadChat(validSettings ? state : undefined));
-  return { nextKey: otherHistoryKey(key), revision: history?.revision ?? 0 };
+  const otherKey = otherHistoryKey(key);
+  return {
+    nextKey: otherKey === protectedKey ? key : otherKey,
+    revision: history?.revision ?? 0,
+    protectedKey,
+  };
 };
 
 export const chatMiddleware = (store: Store) => {
@@ -280,18 +311,24 @@ export const chatMiddleware = (store: Store) => {
     try {
       const snapshot: ChatHistory = {
         revision: checkpoint.revision + 1,
+        savedAt: Date.now(),
         messages: chatRenderer.messages
           .slice(-MAX_CHAT_MESSAGES)
           .map((message) => serializeMessage(message)),
       };
-      await storage.set(checkpoint.nextKey, snapshot);
+      const writtenKey = checkpoint.nextKey;
+      const otherKey = otherHistoryKey(writtenKey);
+      await storage.set(writtenKey, snapshot);
       checkpoint = {
-        nextKey: otherHistoryKey(checkpoint.nextKey),
+        ...checkpoint,
+        nextKey: otherKey === checkpoint.protectedKey ? writtenKey : otherKey,
         revision: snapshot.revision,
       };
       // A successful Clear must also replace the snapshot used for fallback.
       if (cleared) {
-        await storage.set(checkpoint.nextKey, snapshot);
+        await storage.set(otherKey, snapshot);
+        checkpoint.protectedKey = undefined;
+        checkpoint.nextKey = otherKey;
       }
       savedChanges = savingChanges;
     } catch (error) {
