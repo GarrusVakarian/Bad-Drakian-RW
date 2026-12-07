@@ -9,7 +9,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	var/atom/typing_indicator_anchor
 
 /mob/proc/set_typing_indicator_anchor(atom/new_anchor)
-	var/atom/previous_anchor = QDELETED(typing_indicator_anchor) ? src : typing_indicator_anchor
+	var/atom/previous_anchor = typing_indicator_anchor || src
 	typing_indicator_anchor = new_anchor
 	var/atom/current_anchor = new_anchor || src
 	if(!typing_indicator_current || previous_anchor == current_anchor)

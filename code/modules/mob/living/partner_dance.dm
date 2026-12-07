@@ -168,6 +168,7 @@
 /datum/partner_dance/proc/animate_dancer(mob/living/carbon/dancer, turf/start, list/passes)
 	var/obj/effect/partner_dance_visual/visual = new(start)
 	visuals += visual
+	RegisterSignal(visual, COMSIG_QDELETING, PROC_REF(interrupt))
 	visual.appearance = dancer.appearance
 	// Move the live indicator after discarding the copy baked into the snapshot.
 	if(dancer.typing_indicator_current)
@@ -253,7 +254,11 @@
 			dancer.update_cone_show()
 		dancer.update_vision_cone()
 	var/had_visuals = length(visuals)
-	QDEL_LIST(visuals)
+	for(var/obj/effect/partner_dance_visual/visual as anything in visuals)
+		UnregisterSignal(visual, COMSIG_QDELETING)
+		if(!QDELETED(visual))
+			qdel(visual)
+	visuals = null
 	if(had_visuals)
 		// Rebuild both clients' cone images only after both real bodies are visible.
 		leader?.refresh_partner_dance_rendering()
