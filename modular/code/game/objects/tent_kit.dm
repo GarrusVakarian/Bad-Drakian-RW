@@ -1,3 +1,22 @@
+GLOBAL_LIST_EMPTY(pitched_tent_coverage)
+
+/proc/get_npc_spawn_outside_tent(turf/spawn_turf)
+	if(!spawn_turf || !GLOB.pitched_tent_coverage[spawn_turf])
+		return spawn_turf
+
+	var/turf/nearest_turf
+	var/search_radius = 8
+	var/nearest_dist = search_radius + 1
+	for(var/turf/candidate in range(search_radius, spawn_turf))
+		var/distance = get_dist(spawn_turf, candidate)
+		if(distance >= nearest_dist || GLOB.pitched_tent_coverage[candidate])
+			continue
+		if(isopenspace(candidate) || istype(candidate, /turf/open/lava) || is_blocked_turf(candidate))
+			continue
+		nearest_turf = candidate
+		nearest_dist = distance
+	return nearest_turf
+
 // === BASE TENT COMPONENT ===
 /obj/structure/tent_component
 	var/obj/item/tent_kit/parent_tent = null
@@ -61,9 +80,9 @@
 		tent_doors += door
 
 /obj/item/tent_kit/Destroy()
+	clear_tent_roof()
 	QDEL_LIST(tent_walls)
 	QDEL_LIST(tent_doors)
-	roof_tiles.Cut()
 	roof_turfs.Cut()
 	return ..()
 
@@ -225,6 +244,8 @@
 	return coords
 
 /obj/item/tent_kit/proc/assemble_tent(turf/center_turf, mob/user, assembly_dir)
+	if(assembled)
+		return
 	clean_components()
 	parts_destroyed_count = 0 
 	
@@ -285,6 +306,7 @@
 	var/list/internal_coords = get_tent_coordinates(center_turf, assembly_dir)
 	for(var/turf/T in internal_coords)
 		T.pseudo_roof = TRUE
+		GLOB.pitched_tent_coverage[T] = (GLOB.pitched_tent_coverage[T] || 0) + 1
 		roof_tiles += T
 
 	assembled = TRUE
@@ -308,14 +330,12 @@
 	for(var/obj/structure/roguetent/door in tent_doors)
 		UnregisterSignal(door, COMSIG_QDELETING)
 		door.forceMove(src)
-	for(var/turf/T in roof_tiles)
-		T.pseudo_roof = FALSE
-	
+	clear_tent_roof()
+
 	// CLEANUP ROOF TURFS: Revert twig floors back to openspace
 	for(var/turf/RT in roof_turfs)
 		RT.ChangeTurf(/turf/open/transparent/openspace, flags = CHANGETURF_INHERIT_AIR)
 	roof_turfs.Cut()
-	roof_tiles.Cut()
 
 	assembled = FALSE
 	anchored = FALSE
@@ -323,6 +343,16 @@
 	mouse_opacity = initial(mouse_opacity)
 	if(user) forceMove(get_turf(user))
 	setup_cooldown_end = world.time + cooldown_duration
+
+/obj/item/tent_kit/proc/clear_tent_roof()
+	for(var/turf/T in roof_tiles)
+		var/covering_tents = GLOB.pitched_tent_coverage[T] - 1
+		if(covering_tents > 0)
+			GLOB.pitched_tent_coverage[T] = covering_tents
+		else
+			GLOB.pitched_tent_coverage -= T
+			T.pseudo_roof = FALSE
+	roof_tiles.Cut()
 
 /obj/item/tent_kit/proc/part_destroyed(obj/source)
 	parts_destroyed_count++
