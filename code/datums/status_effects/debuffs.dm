@@ -102,6 +102,20 @@
 			pending_healed_notice = has_unhealed_damage()
 		if(ishuman(owner))
 			human_owner = owner
+			var/datum/charflaw/heavy_eyelids/sleepy_vice = human_owner.get_flaw(/datum/charflaw/heavy_eyelids)
+			if(sleepy_vice && !sleepy_vice.ephemeral && length(sleepy_vice.sleep_talk_phrase) && prob(15))
+				var/talk_delay = rand(1 SECONDS, 20 SECONDS)
+				if(duration != -1)
+					talk_delay = min(talk_delay, max(1, duration - world.time - 1))
+				addtimer(CALLBACK(src, PROC_REF(sleep_talk)), talk_delay)
+
+/datum/status_effect/incapacitating/sleeping/proc/sleep_talk()
+	if(QDELETED(src) || !human_owner || human_owner.IsSleeping() != src || human_owner.stat == DEAD)
+		return
+	var/datum/charflaw/heavy_eyelids/sleepy_vice = human_owner.get_flaw(/datum/charflaw/heavy_eyelids)
+	if(!sleepy_vice || sleepy_vice.ephemeral || !length(sleepy_vice.sleep_talk_phrase) || CHAT_FILTER_CHECK(sleepy_vice.sleep_talk_phrase))
+		return
+	human_owner.whisper(sleepy_vice.sleep_talk_phrase, forced = "sleep talking", count_for_stats = FALSE)
 
 /datum/status_effect/incapacitating/sleeping/proc/has_unhealed_damage()
 	return carbon_owner.getToxLoss() > 0 || carbon_owner.has_wounds_or_brute_burn_damage()

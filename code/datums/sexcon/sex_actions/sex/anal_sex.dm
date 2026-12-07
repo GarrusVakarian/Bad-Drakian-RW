@@ -26,8 +26,8 @@
 	user.sexcon.do_thrust_animate(target)
 
 	if(can_apply_tiny_injury(user, target))
-		target.apply_damage(10, BRUTE, target.get_bodypart(BODY_ZONE_CHEST))
-		target.apply_damage(3, BRUTE, target.get_bodypart(BODY_ZONE_PRECISE_GROIN))
+		target.apply_panel_brute_damage(10, target.get_bodypart(BODY_ZONE_CHEST), apply_resilient_lover = FALSE)
+		target.apply_panel_brute_damage(3, target.get_bodypart(BODY_ZONE_PRECISE_GROIN), apply_resilient_lover = FALSE)
 
 	if(HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || (user.STASTR > 12))
 		if(istype(user.rmb_intent, /datum/rmb_intent/strong))
@@ -95,8 +95,8 @@
 	user.sexcon.do_thrust_animate(target)
 
 	if(can_apply_tiny_injury(user, target))
-		target.apply_damage(10, BRUTE, target.get_bodypart(BODY_ZONE_CHEST))
-		target.apply_damage(3, BRUTE, target.get_bodypart(BODY_ZONE_PRECISE_GROIN))
+		target.apply_panel_brute_damage(10, target.get_bodypart(BODY_ZONE_CHEST), apply_resilient_lover = FALSE)
+		target.apply_panel_brute_damage(3, target.get_bodypart(BODY_ZONE_PRECISE_GROIN), apply_resilient_lover = FALSE)
 
 	if(HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU))
 		user.sexcon.try_pelvis_crush(target)

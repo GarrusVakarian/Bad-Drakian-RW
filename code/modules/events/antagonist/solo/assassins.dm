@@ -90,8 +90,6 @@
 				antag_mind.special_role = null
 				antag_mind.restricted_roles = null
 			continue
-		if(character.client)
-			SSrole_class_handler.cancel_class_handler(character.client.ckey)
 		if(original_job)
 			if(original_job.total_positions == 1)
 				original_job.current_positions = max(original_job.current_positions, 1)

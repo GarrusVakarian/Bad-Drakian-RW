@@ -102,6 +102,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/virtue/background/virtue_background = new /datum/virtue/background/none
 	var/list/quirks = list()
 	var/virgin_attraction = list("Any")
+	var/gnoll_tracking_unwarned = FALSE
 	var/selected_title = "None"
 	var/age = AGE_ADULT						//age of character
 	var/datum/origin/origin
@@ -233,7 +234,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/points = 0
 	for(var/datum/quirk/Q in quirks)
 		if(Q && Q.prosthetics_fit_preferences(src))
-			points += Q.point_cost
+			points += Q.get_point_cost(src)
 	return points
 
 /datum/preferences/proc/get_quirk_points_remaining()
@@ -384,11 +385,13 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/charflaw/vice6
 	var/redolent_type = "Neutral"
 	var/redolent_scent = ""
+	var/sleep_talk_phrase = ""
 	var/hypnotic_gaze_text = "Their eyes are enticing to gaze into."
 	var/hypnotic_gaze_style = "Hypnotext"
 	var/hypnotic_presence_text = "There is something strangely compelling about their presence."
 	var/hypnotic_presence_style = "Hypnotext"
 	var/milk_production_size = LARGE_BREASTS_SIZE
+	var/breast_milk_choice = "Regular Milk"
 
 	var/list/random_match = list()
 	var/random_match_on = FALSE
@@ -3739,6 +3742,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		character.charflaw = new charflaw.type()
 		character.charflaw.on_mob_creation(character)
 		character.vices += character.charflaw
+
+	var/datum/charflaw/heavy_eyelids/sleepy_vice = character.get_flaw(/datum/charflaw/heavy_eyelids)
+	if(sleepy_vice)
+		sleepy_vice.sleep_talk_phrase = sanitize_sleep_talk_phrase(sleep_talk_phrase)
 
 	character.dna.real_name = character.real_name
 

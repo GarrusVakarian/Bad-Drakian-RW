@@ -1699,7 +1699,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			var/mob/living/L = M
 			if(L.maxHealth > 0)
 				entry["health_percent"] = round(clamp((L.health / L.maxHealth) * 100, 0, 100))
-		if(M.stat != DEAD && istype(M, /mob/living/simple_animal/pet/familiar))
+		if(M.stat != DEAD && (istype(M, /mob/living/simple_animal/pet/familiar) || istype(M, /mob/living/carbon/human/species/familiar)))
 			entry["role"] = "Familiar"
 			entry["department"] = "Familiars"
 			return entry

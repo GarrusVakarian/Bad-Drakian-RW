@@ -19,6 +19,13 @@
 	woundpain = 5
 	sew_threshold = 25
 
+/datum/wound/bruise/stick_welt
+	name = "red welt"
+	bleed_rate = null
+	woundpain = 0
+	passive_healing = 0
+	sleep_healing = 0
+
 /datum/wound/bruise/large
 	name = "massive hematoma"
 	whp = 40

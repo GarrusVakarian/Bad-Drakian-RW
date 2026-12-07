@@ -13,8 +13,9 @@
  * * large_window - Expands the window while retaining the ordinary list layout.
  * * window_width - Optional starting width in pixels.
  * * window_height - Optional starting height in pixels.
+ * * option_groups - Optional section title and description keyed by option name. Provide each section's options consecutively.
  */
-/proc/tgui_input_list(mob/user, message, title = "Select", list/items, default, timeout = 0, strict_modern = FALSE, ui_state = GLOB.tgui_always_state, enable_combat_music_preview = FALSE, list/option_details = null, large_window = FALSE, window_width, window_height)
+/proc/tgui_input_list(mob/user, message, title = "Select", list/items, default, timeout = 0, strict_modern = FALSE, ui_state = GLOB.tgui_always_state, enable_combat_music_preview = FALSE, list/option_details = null, large_window = FALSE, window_width, window_height, list/option_groups)
 	if (!user)
 		user = usr
 	if(!length(items))
@@ -32,7 +33,7 @@
 	/// Client does NOT have tgui_input on: Returns regular input
 	if(!user.client.prefs.tgui_pref && !strict_modern)
 		return input(user, message, title, default) as null|anything in items
-	var/datum/tgui_list_input/input = new(user, message, title, items, default, timeout, ui_state, enable_combat_music_preview, option_details, large_window, window_width, window_height)
+	var/datum/tgui_list_input/input = new(user, message, title, items, default, timeout, ui_state, enable_combat_music_preview, option_details, large_window, window_width, window_height, option_groups)
 	if(input.invalid)
 		qdel(input)
 		return
@@ -59,6 +60,8 @@
 	var/list/items_map
 	/// Optional display-only metadata, keyed by the same sanitized names as items.
 	var/list/option_details
+	/// Section headings for grouped options, keyed by sanitized option name.
+	var/list/option_groups
 	/// Expands the window without requiring description metadata (e.g. statpacks).
 	var/large_window = FALSE
 	/// Optional starting width in pixels.
@@ -88,7 +91,7 @@
 	/// Owning client for preview actions.
 	var/client/preview_owner
 
-/datum/tgui_list_input/New(mob/user, message, title, list/items, default, timeout, ui_state, enable_preview, list/option_details, large_window = FALSE, window_width, window_height)
+/datum/tgui_list_input/New(mob/user, message, title, list/items, default, timeout, ui_state, enable_preview, list/option_details, large_window = FALSE, window_width, window_height, list/option_groups)
 	src.title = title
 	src.message = message
 	src.items = list()
@@ -115,6 +118,8 @@
 		src.items_map[string_key] = i
 		if(islist(option_details?[i]))
 			src.option_details[string_key] = option_details[i]
+		if(islist(option_groups?[i]))
+			LAZYSET(src.option_groups, string_key, option_groups[i])
 
 	if(length(src.items) == 0)
 		invalid = TRUE
@@ -158,6 +163,8 @@
 	data["init_value"] = default || items[1]
 	data["items"] = items
 	data["option_details"] = option_details
+	if(length(option_groups))
+		data["option_groups"] = option_groups
 	data["large_window"] = large_window
 	data["window_width"] = window_width
 	data["window_height"] = window_height

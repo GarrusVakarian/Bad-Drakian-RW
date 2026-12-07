@@ -65,14 +65,24 @@
 		return
 	revealing = TRUE
 	var/atom/movable/spawned_atom = contained_atom
-	new /obj/effect/temp_visual/contract_phantom(get_turf(src), spawned_atom)
+	var/turf/reveal_turf = get_turf(src)
+	if(isliving(spawned_atom))
+		reveal_turf = get_npc_spawn_outside_tent(reveal_turf)
+	if(reveal_turf)
+		new /obj/effect/temp_visual/contract_phantom(reveal_turf, spawned_atom)
 	addtimer(CALLBACK(src, PROC_REF(finish_reveal), spawned_atom), QUEST_SPAWN_REVEAL_TIME)
 
 /obj/effect/quest_spawn/proc/finish_reveal(atom/movable/spawned_atom)
 	if(!spawned_atom)
 		qdel(src)
 		return
-	spawned_atom.forceMove(get_turf(src))
+	var/turf/reveal_turf = get_turf(src)
+	if(isliving(spawned_atom))
+		reveal_turf = get_npc_spawn_outside_tent(reveal_turf)
+		if(!reveal_turf)
+			addtimer(CALLBACK(src, PROC_REF(finish_reveal), spawned_atom), 5 SECONDS)
+			return
+	spawned_atom.forceMove(reveal_turf)
 	contained_atom = null
 	if(isliving(spawned_atom))
 		var/datum/component/quest_object/quest_component = spawned_atom.GetComponent(/datum/component/quest_object)

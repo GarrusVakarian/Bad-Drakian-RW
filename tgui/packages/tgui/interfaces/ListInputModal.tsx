@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import {
   Autofocus,
+  Box,
   Button,
   Divider,
   Input,
@@ -22,6 +23,7 @@ type OptionDetails = {
 
 type ListInputData = {
   option_details?: Record<string, OptionDetails>;
+  option_groups?: Record<string, { title: string; description?: string }>;
   large_window?: boolean;
   enable_preview: boolean;
   init_value: string;
@@ -44,6 +46,7 @@ export const ListInputModal = (props) => {
   const {
     items: staticItems = [],
     option_details = {},
+    option_groups,
     large_window = false,
     message = '',
     init_value,
@@ -278,6 +281,7 @@ export const ListInputModal = (props) => {
               )}
               <ListDisplay
                 optionDetails={option_details}
+                optionGroups={option_groups}
                 largeWindow={large_window}
                 filteredItems={filteredItems}
                 onClick={onClick}
@@ -420,6 +424,7 @@ const ListDisplay = (props) => {
     optionDetails,
     largeWindow,
   } = props;
+  const optionGroups: ListInputData['option_groups'] = props.optionGroups;
   const hasDetails = Object.keys(optionDetails).length > 0;
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -434,7 +439,9 @@ const ListDisplay = (props) => {
     <Section fill scrollable>
       {!onSubmit && <Autofocus />}
       {filteredItems.map((item, index) => {
-        return (
+        const group = optionGroups?.[item];
+        const key = onSubmit ? item : index;
+        const button = (
           <Button
             className={
               onSubmit
@@ -449,7 +456,7 @@ const ListDisplay = (props) => {
             captureKeys={!onSubmit}
             fluid
             id={index}
-            key={onSubmit ? item : index}
+            key={key}
             onClick={() => onClick(index)}
             onDoubleClick={(event) => {
               event.preventDefault();
@@ -488,6 +495,23 @@ const ListDisplay = (props) => {
               item.replace(/^\w/, (c) => c.toUpperCase())
             )}
           </Button>
+        );
+        if (
+          !group ||
+          group.title === optionGroups?.[filteredItems[index - 1]]?.title
+        ) {
+          return button;
+        }
+        return (
+          <Fragment key={key}>
+            <Box mt={index ? 1 : 0} mb={0.5} mx={0.5}>
+              <Box as="h3" m={0} fontSize={1.1} bold>
+                {group.title}
+              </Box>
+              <Box color="label">{group.description}</Box>
+            </Box>
+            {button}
+          </Fragment>
         );
       })}
     </Section>

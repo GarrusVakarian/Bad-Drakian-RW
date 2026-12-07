@@ -1,3 +1,5 @@
+#define CRAFTING_CATALOG_BATCH_SIZE 32
+
 /datum/component/personal_crafting/Initialize()
 	if(!ismob(parent))
 		return COMPONENT_INCOMPATIBLE
@@ -112,7 +114,10 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 	var/list/cached_material_counts
 	var/list/cached_menu_recipes
 	var/list/cached_catalog
-	var/catalog_version = 0
+	var/catalog_version
+	var/detail_version = 0
+	var/catalog_display_revision
+	COOLDOWN_DECLARE(catalog_delivery_cooldown)
 	var/datum/mind/catalog_mind
 	var/catalog_knowledge_revision
 	var/catalog_tech_revision
@@ -682,15 +687,18 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 
 /datum/component/personal_crafting/proc/refresh_catalog(mob/user)
 	var/datum/mind/current_mind = user.mind
-	if(cached_catalog && catalog_mind == current_mind && catalog_knowledge_revision == current_mind?.crafting_recipe_revision && catalog_tech_revision == GLOB.crafting_tech_revision)
+	if(cached_catalog && catalog_mind == current_mind && catalog_knowledge_revision == current_mind?.crafting_recipe_revision && catalog_tech_revision == GLOB.crafting_tech_revision && catalog_display_revision == GLOB.crafting_display_revision)
 		return FALSE
 
 	catalog_mind = current_mind
 	catalog_knowledge_revision = current_mind?.crafting_recipe_revision
 	catalog_tech_revision = GLOB.crafting_tech_revision
+	catalog_display_revision = GLOB.crafting_display_revision
 	cached_menu_recipes = list()
 	cached_catalog = list()
-	catalog_version++
+	var/list/recipe_paths = list()
+	detail_version++
+	COOLDOWN_RESET(src, catalog_delivery_cooldown)
 	cached_material_counts = null
 	craftability_next_update = 0
 	for(var/datum/crafting_recipe/recipe as anything in GLOB.crafting_recipes)
@@ -701,9 +709,9 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 		if(recipe.required_tech_node && !recipe.tech_unlocked)
 			continue
 		cached_menu_recipes[recipe.type] = recipe
-		if(isnull(cached_catalog[recipe.cached_category]))
-			cached_catalog[recipe.cached_category] = list()
-		cached_catalog[recipe.cached_category] += list(recipe.cached_menu_summary)
+		cached_catalog += list(recipe.cached_menu_summary)
+		recipe_paths += "[recipe.type]"
+	catalog_version = "[catalog_display_revision]-[md5(jointext(recipe_paths, ";"))]"
 	return TRUE
 
 /// Order is irrelevant. The same types and amounts give the same requirement results.
@@ -718,8 +726,9 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 /datum/component/personal_crafting/ui_data(mob/user)
 	var/list/data = list("busy" = busy, "showonlycraftable" = showonlycraftable)
 	if(refresh_catalog(user) && SStgui.get_open_ui(user, src))
-		data["crafting_recipes"] = cached_catalog
+		data["catalog_batches"] = CEILING(length(cached_catalog) / CRAFTING_CATALOG_BATCH_SIZE, 1)
 		data["catalog_version"] = catalog_version
+		data["detail_version"] = detail_version
 
 	if(world.time < craftability_next_update)
 		return data
@@ -735,8 +744,9 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 		var/datum/crafting_recipe/recipe = cached_menu_recipes[path]
 		// A display name can represent alternate recipes. Keep the group craftable
 		// when any unlocked variant can use the nearby ingredients.
-		if(!craftability[recipe.name])
-			craftability[recipe.name] = check_contents(recipe, surroundings)
+		// Missing names already mean unavailable to the UI.
+		if(!craftability[recipe.name] && check_contents(recipe, surroundings))
+			craftability[recipe.name] = TRUE
 	if(!same_material_counts(craftability, cached_craftability))
 		cached_craftability = craftability
 		if(SStgui.get_open_ui(user, src))
@@ -747,18 +757,30 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 	refresh_catalog(user)
 	var/savefile/character = crafting_pin_savefile(user)
 	return list(
-		"crafting_recipes" = cached_catalog,
+		"catalog_batches" = CEILING(length(cached_catalog) / CRAFTING_CATALOG_BATCH_SIZE, 1),
 		"craftability" = cached_craftability,
 		"catalog_version" = catalog_version,
+		"detail_version" = detail_version,
 		"pins" = crafting_pins(user, character),
 		"can_pin" = !!user.mind,
 		"can_save_pins" = !!character,
 	)
 
 /datum/component/personal_crafting/ui_close(mob/user)
-	catalog_version++
+	detail_version++
+	COOLDOWN_RESET(src, catalog_delivery_cooldown)
 	craftability_next_update = 0
 	return ..()
+
+/datum/component/personal_crafting/proc/send_catalog(datum/tgui/ui, requested_version)
+	if(requested_version != catalog_version || !COOLDOWN_FINISHED(src, catalog_delivery_cooldown))
+		return
+	COOLDOWN_START(src, catalog_delivery_cooldown, 1 SECONDS)
+	var/batch_index = 1
+	for(var/first = 1 to length(cached_catalog) step CRAFTING_CATALOG_BATCH_SIZE)
+		var/list/batch = cached_catalog.Copy(first, min(length(cached_catalog) + 1, first + CRAFTING_CATALOG_BATCH_SIZE))
+		ui.send_update(list("catalog_[catalog_version]_[batch_index]" = batch))
+		batch_index++
 
 /// Use the slot captured at spawn so a lobby slot change cannot move another character's pins.
 /datum/component/personal_crafting/proc/crafting_pin_savefile(mob/user)
@@ -848,11 +870,14 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 		showonlycraftable = !!params["state"]
 		return TRUE
 
+	if(refresh_catalog(user))
+		ui.send_full_update()
+	if(action == "load_catalog")
+		send_catalog(ui, params["version"])
+		return
 	var/path = text2path(params["item"])
 	if(!ispath(path, /datum/crafting_recipe))
 		return FALSE
-	if(refresh_catalog(user))
-		ui.send_full_update()
 	var/datum/crafting_recipe/visible_recipe = cached_menu_recipes[path]
 	if(!visible_recipe)
 		return FALSE
@@ -861,7 +886,7 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 		if("recipe_details")
 			// TGUI merges top-level keys. Send the requested row only, so opening
 			// another row never retransmits previously expanded recipes.
-			ui.send_update(list("recipe_detail:[catalog_version]:[path]" = visible_recipe.cached_display_data))
+			ui.send_update(list("recipe_detail:[detail_version]:[path]" = visible_recipe.cached_display_data))
 		if("cycle_pin")
 			var/savefile/character = crafting_pin_savefile(user)
 			if(cycle_crafting_pin(user, "[path]", character))
@@ -959,3 +984,5 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 
 /client
 	var/legacycraft = FALSE
+
+#undef CRAFTING_CATALOG_BATCH_SIZE

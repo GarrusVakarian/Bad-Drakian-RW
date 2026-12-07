@@ -125,6 +125,6 @@
 				continue //Don't show afk admins to adminwho
 			if(!C.holder.fakekey)
 				msg += "\t[C] is a [C.holder.rank]\n"
-		msg += span_info("Adminhelps are also sent to IRC. If no admins are available in game adminhelp anyways and an admin on IRC will see it and respond.")
+		msg += span_info("If no admins are available in game adminhelp anyways and open a ticket in discord for attention.")
 	to_chat(src, msg)
 

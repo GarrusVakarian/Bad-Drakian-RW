@@ -1012,19 +1012,29 @@
 		L.look_around()
 
 /atom/movable/screen/eye_intent/proc/set_eyelids(mob/living/user, closed, keep_awake = FALSE)
-	var/was_closed = user.eyesclosed
-	if(was_closed && !closed && (SEND_SIGNAL(user, COMSIG_LIVING_TRY_OPEN_EYES) & COMPONENT_BLOCK_OPEN_EYES))
+	return user.set_eyelids(closed, keep_awake)
+
+/mob/living/proc/set_eyelids(closed, keep_awake = FALSE, temporary_blink = FALSE)
+	var/was_closed = eyesclosed
+	if(was_closed && !closed && (SEND_SIGNAL(src, COMSIG_LIVING_TRY_OPEN_EYES) & COMPONENT_BLOCK_OPEN_EYES))
 		return FALSE
-	if(!closed || user.stay_awake != keep_awake)
-		user.fallingas = 0
-	user.eyesclosed = closed
-	user.stay_awake = keep_awake
+	var/datum/charflaw/heavy_eyelids/sleepy_vice = get_flaw(/datum/charflaw/heavy_eyelids)
+	if(!temporary_blink)
+		sleepy_vice?.cancel_blink()
+	if(!closed || stay_awake != keep_awake)
+		fallingas = 0
+	eyesclosed = closed
+	stay_awake = keep_awake
 	if(closed)
-		user.become_blind("eyelids")
+		become_blind("eyelids")
 	else
-		user.cure_blind("eyelids")
+		cure_blind("eyelids")
 	if(closed && !was_closed && !keep_awake)
-		SEND_SIGNAL(user, COMSIG_LIVING_CLOSED_EYES)
+		SEND_SIGNAL(src, COMSIG_LIVING_CLOSED_EYES)
+	if(closed && !keep_awake)
+		sleepy_vice?.try_sleep(src)
+	for(var/atom/movable/screen/eye_intent/eye in hud_used?.static_inventory)
+		eye.update_icon()
 	return TRUE
 
 /atom/movable/screen/eye_intent/proc/toggle_eyelids(mob/living/user, keep_awake = FALSE)
@@ -2061,7 +2071,8 @@
 			if(M.get_triumphs() <= 0)
 				to_chat(M, span_warning("I haven't TRIUMPHED."))
 				return
-			if(alert(M, "Do you want to remember a TRIUMPH?", "", "Yes", "No") != "Yes")
+			var/prompt = "Spend 1 Triumph?\n\n- Reduce stress by 5 for 10 minutes.\n- Fully restore climax charge, if applicable.\n- Replenish stored eggs, if applicable."
+			if(alert(M, prompt, "Remember a Triumph", "Yes", "No") != "Yes")
 				return
 			if(QDELETED(M) || M.client != buyer || buyer.mob != M)
 				return

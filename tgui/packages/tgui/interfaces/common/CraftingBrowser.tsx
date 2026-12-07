@@ -108,14 +108,22 @@ const RecipeResults = memo(
 
 export const CraftingBrowser = (props: {
   recipes: CraftingEntry[];
+  catalogLoading?: boolean;
   pins?: Record<string, string>;
   craftability?: Record<string, number>;
   onlyCraftable: boolean;
   renderRow: (recipe: CraftingEntry) => ReactNode;
   headerExtra: ReactNode;
 }) => {
-  const { recipes, pins, craftability, onlyCraftable, renderRow, headerExtra } =
-    props;
+  const {
+    recipes,
+    pins,
+    craftability,
+    onlyCraftable,
+    renderRow,
+    headerExtra,
+    catalogLoading,
+  } = props;
   const [openOn, setOpenOn] = useState<string>();
   const [chosenView, setChosenView] = useState<string>();
   const [search, setSearch] = useState('');
@@ -159,7 +167,12 @@ export const CraftingBrowser = (props: {
       );
     }
   }, [openOn, openingView, recipes.length, pinned.length]);
-  const view = chosenView ?? openingView ?? RAIL_ALL;
+  const preferredView =
+    openOn === RAIL_PINNED && pinned.length ? RAIL_PINNED : RAIL_ALL;
+  const view = chosenView ?? openingView ?? preferredView;
+  const loading =
+    catalogLoading ||
+    (!chosenView && openOn === undefined && pinned.length > 0);
   const needle = search.trim().toLowerCase();
 
   const counts = useMemo(() => {
@@ -188,6 +201,9 @@ export const CraftingBrowser = (props: {
   }, [counts, pinned.length, view, visible.length]);
 
   const sections = useMemo(() => {
+    if (loading) {
+      return [];
+    }
     const shown = needle
       ? visible.filter((recipe) =>
           recipe.searchText.some((text) => text.includes(needle)),
@@ -223,7 +239,7 @@ export const CraftingBrowser = (props: {
       a.key.localeCompare(b.key),
     );
     return lead ? [lead, ...categories] : categories;
-  }, [needle, pinned, pins, view, visible]);
+  }, [loading, needle, pinned, pins, view, visible]);
 
   const listKey = JSON.stringify([view, needle, onlyCraftable]);
   return (
@@ -266,7 +282,11 @@ export const CraftingBrowser = (props: {
         />
       }
     >
-      {sections.length ? (
+      {loading ? (
+        <div role="status" style={recipeEmptyStyle}>
+          Loading recipes…
+        </div>
+      ) : sections.length ? (
         <RecipeResults
           key={listKey}
           sections={sections}

@@ -8,6 +8,8 @@
 	alternate_worn_layer = NECK_LAYER
 	sewrepair = FALSE //most neck items are necklaces or armor
 	var/overarmor
+	/// Can cycle hair, ears, and horns while raised over the wearer's head.
+	var/coif_headtop_cycle = FALSE
 
 /obj/item/clothing/neck/roguetown/examine(mob/user)
 	. = ..()
@@ -51,6 +53,16 @@
 	..()
 
 /obj/item/clothing/neck/roguetown/MiddleClick(mob/user, params)
+	if(coif_headtop_cycle && ishuman(user) && loc == user)
+		var/mob/living/carbon/human/wearer = user
+		var/datum/component/adjustable_clothing/adjustment = GetComponent(/datum/component/adjustable_clothing)
+		if((wearer.head == src || wearer.wear_neck == src) && adjustable != CADJUSTED_MORE && !adjustment?.toggled_open)
+			cycle_headtop(wearer)
+			if(wearer.head == src)
+				wearer.update_inv_head()
+			else
+				wearer.update_inv_neck()
+			return TRUE
 	. = ..()
 	overarmor = !overarmor
 	to_chat(user, span_info("I [overarmor ? "wear \the [src] over my armor" : "wear \the [src] under my armor"]."))
@@ -58,10 +70,32 @@
 		alternate_worn_layer = NECK_LAYER
 	else
 		alternate_worn_layer = UNDER_ARMOR_LAYER
+	update_neckwear_layer(user)
+
+/obj/item/clothing/neck/roguetown/proc/update_neckwear_layer(mob/user)
+	var/mob/living/carbon/human/wearer = user
+	if(istype(wearer) && wearer.head == src)
+		wearer.update_inv_head()
 	user.update_inv_neck()
 	user.update_inv_cloak()
 	user.update_inv_armor()
 	user.update_inv_shirt()
+
+/obj/item/clothing/neck/roguetown/get_mechanics_examine(mob/user)
+	. = ..()
+	if(coif_headtop_cycle)
+		. += span_info("Middle-click while the coif covers your head to cycle hair, ears, and horns.")
+
+/obj/item/clothing/neck/roguetown/adjust_inv_flags(base)
+	. = ..()
+	if(coif_headtop_cycle && !(base & HIDE_HEADTOP))
+		// A lowered coif leaves the top of the head exposed. Keep the saved choice for when it is raised.
+		. &= ~(HIDE_HEADTOP|SHOWHORNS)
+
+/obj/item/clothing/neck/roguetown/ResetAdjust(mob/user)
+	. = ..()
+	if(coif_headtop_cycle)
+		flags_inv = adjust_inv_flags(flags_inv)
 
 //unlike the masks, these cuts open up, so the wearer's snout shows through
 /obj/item/clothing/neck/roguetown/on_snout_toggled()
@@ -77,12 +111,11 @@
 	if(!toggle_snout())
 		return
 	to_chat(user, span_info("I [snouting ? "make space for my snout in \the [src]" : "wear \the [src] tighter"]."))
-	user.update_inv_neck()
-	user.update_inv_cloak()
-	user.update_inv_armor()
-	user.update_inv_shirt()
+	update_neckwear_layer(user)
 
 /obj/item/clothing/neck/roguetown/coif
+	coif_headtop_cycle = TRUE
+	overarmor = TRUE
 	neck_choke_damage_multiplier = 0.75
 	name = "coif"
 	desc = "Cheap and easy to make. It's better than leaving your neck exposed."
@@ -137,7 +170,7 @@
 			adjustable = CADJUSTED
 			if(toggle_icon_state)
 				icon_state = "fullpadded_down"
-			flags_inv = HIDEHAIR
+			flags_inv = adjust_inv_flags(HIDEHAIR)
 			body_parts_covered = NECK|HAIR|EARS|HEAD
 			if(ishuman(user))
 				var/mob/living/carbon/H = user
@@ -183,6 +216,8 @@
 	resistance_flags = FIRE_PROOF
 
 /obj/item/clothing/neck/roguetown/chaincoif
+	coif_headtop_cycle = TRUE
+	overarmor = TRUE
 	neck_choke_damage_multiplier = 0.5
 	name = "chain coif"
 	desc = "Offers superior coverage to a simple gorget, though it sacrifices some protection in return."
@@ -222,6 +257,8 @@
 	anvilrepair = null
 
 /obj/item/clothing/neck/roguetown/chaincoif/chainmantle
+	coif_headtop_cycle = FALSE
+	overarmor = null
 	name = "chain mantle"
 	desc = "A thicker and more durable piece of neck protection that also covers the mouth when pulled up."
 	icon_state = "chainmantle"
@@ -262,13 +299,24 @@
 /obj/item/clothing/neck/roguetown/chaincoif/full/ComponentInitialize()
 	return
 
+/obj/item/clothing/neck/roguetown/chaincoif/full/toggle_snout()
+	// Only the closed coif has a separate snout sprite.
+	if(adjustable != CAN_CADJUST)
+		return FALSE
+	return ..()
+
+/obj/item/clothing/neck/roguetown/chaincoif/full/ResetAdjust(mob/user)
+	. = ..()
+	restore_snout()
+	on_snout_toggled()
+
 /obj/item/clothing/neck/roguetown/chaincoif/full/AdjustClothes(mob/user)
 	if(is_worn_or_stored_by(user))
 		if(adjustable == CAN_CADJUST)
 			adjustable = CADJUSTED
 			if(toggle_icon_state)
 				icon_state = "chaincoif"
-			flags_inv = HIDEHAIR
+			flags_inv = adjust_inv_flags(HIDEHAIR) & ~HIDESNOUT
 			body_parts_covered = NECK|HAIR|EARS|HEAD
 			if(ishuman(user))
 				var/mob/living/carbon/H = user
@@ -577,12 +625,15 @@
 		to_chat(user, span_info("This amulet has only one appearance on the talons."))
 		return TRUE
 
-	wrist_display = !wrist_display
+	// Normal equipment can select a sprite independently of the saved display preference.
+	wrist_display = on_talons ? !wrist_display : mob_overlay_icon != 'icons/roguetown/clothing/onmob/wrists.dmi'
 	to_chat(user, span_info("You adjust \the [src] to [wrist_display ? "display on your wrists" : "display around your neck"]."))
 	set_wrist_sprite(wrist_display)
 
 	if(on_talons)
 		wearer.update_inv_shoes()
+	else if(istype(wearer) && wearer.wear_wrists == src)
+		wearer.update_inv_wrists()
 	else if(isliving(loc))
 		var/mob/living/L = loc
 		L.regenerate_clothes()

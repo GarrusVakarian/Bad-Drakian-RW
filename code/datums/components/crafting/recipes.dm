@@ -1,3 +1,4 @@
+GLOBAL_VAR_INIT(crafting_display_revision, 0)
 
 /datum/crafting_recipe
 	abstract_type = /datum/crafting_recipe
@@ -116,6 +117,7 @@
 	else
 		cached_category = "Other"
 
+	data["category"] = cached_category
 	cached_display_data = data
 	var/list/search_names = list()
 	if(aliases)
@@ -124,7 +126,8 @@
 	for(var/atom/product as anything in outputs)
 		if(ispath(product, /atom) && initial(product.name) && initial(product.name) != name)
 			search_names |= initial(product.name)
-	cached_menu_summary = list("name" = name, "path" = type, "aliases" = jointext(search_names, " "))
+	cached_menu_summary = list("name" = name, "path" = type, "aliases" = jointext(search_names, " "), "category" = cached_category)
+	GLOB.crafting_display_revision++
 
 /datum/crafting_recipe/proc/generate_html(mob/user)
 	var/client/client = user
