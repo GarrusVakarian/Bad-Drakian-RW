@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - rscadd: "Dragons and Werewolves now show HERETIC! SHAME! when examined."
