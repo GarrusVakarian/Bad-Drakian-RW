@@ -2021,7 +2021,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		dat += "<tr><td>[god.name]</td><td style='text-align:right'><a href='?_src_=prefs;preference=storyteller_selection;task=toggle;god=[god_href]'>[(god_type in disabled_divine_event_gods) ? "Disabled" : "Enabled"]</a></td></tr>"
 	dat += "</table><br><center><a href='?_src_=prefs;preference=storyteller_selection;task=close'>Done</a></center>"
 
-	var/datum/browser/noclose/popup = new(user, "storyteller_selection", "<div align='center'>Storyteller Selection</div>", 380, 480)
+	var/datum/browser/noclose/popup = new(user, "storyteller_selection", "<div align='center'>Storyteller Selection</div>", 380, 680)
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)

@@ -22,12 +22,9 @@
 	var/mob/living/carbon/human/weakest
 	var/weakest_stat
 	for(var/mob/living/carbon/human/human_mob in followers)
-		if(!weakest)
-			weakest_stat = human_mob.get_stat_level(STATKEY_STR)
-			weakest = human_mob
-
 		var/mob_stat_level = human_mob.get_stat_level(STATKEY_STR)
-		if(mob_stat_level < weakest_stat)
+		if(!weakest || mob_stat_level < weakest_stat)
+			weakest_stat = mob_stat_level
 			weakest = human_mob
 		else if(mob_stat_level == weakest_stat && prob(50))
 			weakest = human_mob
