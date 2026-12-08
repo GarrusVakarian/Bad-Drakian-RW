@@ -238,18 +238,14 @@
 		var/weapon_label = input(H, "Choose your weapon loadout.", "TAKE UP ARMS") as anything in weapons
 		var/weapon_choice = weapons[weapon_label]
 		switch(weapon_choice)
-			if("Steel Flail and Iron Shield", "Steel Greatflail")
+			if("Steel Greatflail")
 				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
-				if(weapon_choice == "Steel Flail and Iron Shield")
-					r_hand = /obj/item/rogueweapon/flail/sflail
-					l_hand = /obj/item/rogueweapon/shield/iron
-				else
-					r_hand = null
-					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_greatflail
+				r_hand = null
+				backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_greatflail
 			if("Billhook", "Steel Greataxe")
 				r_hand = weapon_choice == "Billhook" ? /obj/item/rogueweapon/spear/billhook : /obj/item/rogueweapon/greataxe/steel
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
-			if("Steel Messer and Iron Shield", "Kriegsmesser", "Bronze War Axe and Iron Shield", "Steel Warhammer and Iron Shield", "Grand Mace")
+			if("Steel Messer and Iron Shield", "Kriegsmesser", "Bronze War Axe and Iron Shield", "Steel Warhammer and Iron Shield", "Grand Mace", "Steel Flail and Iron Shield")
 				backl = /obj/item/rogueweapon/shield/iron
 				beltl = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/short/messer
@@ -264,6 +260,8 @@
 					H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
 				else if(weapon_choice == "Steel Warhammer and Iron Shield" || weapon_choice == "Grand Mace")
 					H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
+				else if(weapon_choice == "Steel Flail and Iron Shield")
+					H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
 				else
 					H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 				if(weapon_choice == "Kriegsmesser")
@@ -275,6 +273,9 @@
 					r_hand = null
 				else if(weapon_choice == "Steel Warhammer and Iron Shield")
 					beltl = /obj/item/rogueweapon/mace/warhammer/steel
+					r_hand = null
+				else if(weapon_choice == "Steel Flail and Iron Shield")
+					beltl = /obj/item/rogueweapon/flail/sflail
 					r_hand = null
 				else if(weapon_choice == "Grand Mace")
 					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_grand_mace
