@@ -1516,7 +1516,7 @@
 	var/datum/castifico_penance_record/record = get_castifico_penance_record()
 	var/recognized_heretic_sentence = record && record.heretic_recognition >= required_recognition
 	var/recognized_outlaw_sentence = record && record.outlaw_recognition >= required_recognition
-	var/excommunicated = face_recognizable && ((real_name in GLOB.excommunicated_players) || HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
+	var/show_excommunication = !bounty_heretic && face_recognizable && ((real_name in GLOB.excommunicated_players) || HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
 	var/list/status_lines
 	if(is_serving_penance())
 		if(face_recognizable || recognized_heretic_sentence || recognized_outlaw_sentence)
@@ -1525,7 +1525,7 @@
 			LAZYADD(status_lines, span_userdanger("HERETIC!"))
 		if(bounty_outlaw)
 			LAZYADD(status_lines, span_userdanger("OUTLAW!"))
-		if(excommunicated)
+		if(show_excommunication)
 			LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
 		return status_lines
 
@@ -1546,7 +1546,7 @@
 		LAZYADD(status_lines, span_userdanger("ESCAPED OUTLAW!"))
 	else if(bounty_outlaw || (face_recognizable && (real_name in GLOB.outlawed_players)))
 		LAZYADD(status_lines, span_userdanger("OUTLAW!"))
-	if(excommunicated)
+	if(show_excommunication)
 		LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
 	if(face_recognizable && !record && (real_name in GLOB.castifico_completed_penance))
 		LAZYADD(status_lines, span_biginfo("Penance served."))
