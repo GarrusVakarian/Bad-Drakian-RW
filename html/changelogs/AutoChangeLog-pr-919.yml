@@ -1,0 +1,7 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Storyteller Selection on the Character Sheet lets you choose which gods can select you for God's Chosen quests and targeted Divine Interventions."
+  - bugfix: "Abyssor's Fish Release and Zizo's Profane Construction check for eligible candidates before rolling."
+  - bugfix: "Astrata's Nobility Aspiration can no longer be assigned to clergy."
+  - bugfix: "Ravox's Resolve selects an eligible follower with the lowest Strength."
