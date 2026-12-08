@@ -2008,13 +2008,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if(H == user && bladec == BCLASS_PEEL)
 		bladec = BCLASS_BLUNT
 
-	var/higher_intfactor = max(user.used_intent.masteritem?.intdamage_factor, user.used_intent.intent_intdamage_factor)
-	var/lowest_intfactor = min(user.used_intent.masteritem?.intdamage_factor, user.used_intent.intent_intdamage_factor)
-	var/used_intfactor = 1
-	if(lowest_intfactor < 1)	//Our intfactor multiplier can be either 0 to 1, or 1 to whatever.
-		used_intfactor = lowest_intfactor
-	if(higher_intfactor > 1)	//Make sure to keep your weapon and intent intfactors consistent to avoid problems here!
-		used_intfactor = higher_intfactor
+	var/used_intfactor = user.used_intent.get_integrity_damage_factor()
 
 	if(ishuman(user) && user.used_intent.blade_class != BCLASS_PEEL)
 		var/text = "[bodyzone2readablezone(selzone)]..."

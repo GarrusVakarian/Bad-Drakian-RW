@@ -14,16 +14,16 @@ import {
   createStore,
 } from '../../common/redux';
 import { pingSoft } from '../ping/actions';
-import { roundRestarted } from './actions';
+import { intentionalDisconnect } from './actions';
 import {
-  RECONNECT_INITIAL_DELAY,
+  CONNECTION_LOST_AFTER,
   RECONNECT_INTERVAL,
   RECONNECT_TIMEOUT,
 } from './constants';
 import { gameMiddleware } from './middleware';
 import { gameReducer } from './reducer';
 
-describe('planned restart reconnects', () => {
+describe('automatic reconnects', () => {
   let now;
   let tick;
   let store;
@@ -57,85 +57,81 @@ describe('planned restart reconnects', () => {
     tick();
   };
 
-  it('does not reconnect ordinary connection loss or AFK disconnects', () => {
-    advance(RECONNECT_INITIAL_DELAY);
-    advance(RECONNECT_INTERVAL);
-    expect(store.getState().game.connectionLostAt).toBeTruthy();
-    expect(command).not.toHaveBeenCalled();
-  });
-
-  it('can reconnect when the restart notice arrives before the first ping', () => {
+  it('does not retry before receiving a heartbeat', () => {
     store = createStore(
       combineReducers({ game: gameReducer }),
       applyMiddleware(gameMiddleware),
     );
-    store.dispatch(roundRestarted());
-    advance(RECONNECT_INITIAL_DELAY);
-    expect(command).toHaveBeenCalledWith('.reconnect');
+    advance(CONNECTION_LOST_AFTER + RECONNECT_INTERVAL);
+    expect(command).not.toHaveBeenCalled();
   });
 
-  it('waits a minute, then keeps retrying during a multi-minute outage', () => {
-    store.dispatch(roundRestarted());
-    advance(RECONNECT_INITIAL_DELAY - 1);
+  it('retries an unexpected disconnect every 15 seconds for 10 minutes', () => {
+    advance(CONNECTION_LOST_AFTER - 1);
     expect(command).not.toHaveBeenCalled();
     advance(1);
     expect(command).toHaveBeenCalledWith('.reconnect');
-    for (let i = 0; i < 12; i++) {
-      advance(RECONNECT_INTERVAL - 1);
-      expect(command).toHaveBeenCalledTimes(i + 1);
-      advance(1);
-      expect(command).toHaveBeenCalledTimes(i + 2);
-    }
-  });
+    expect(store.getState().game.reconnecting).toBe(true);
 
-  it('does not interrupt a healthy connection while shutdown is pending', () => {
-    store.dispatch(roundRestarted());
-    for (let i = 0; i < 10; i++) {
-      advance(RECONNECT_INTERVAL);
-      store.dispatch(pingSoft({ afk: true }));
-    }
-    expect(command).not.toHaveBeenCalled();
-  });
-
-  it('stops on restored server messages and clears the restart notice', () => {
-    store.dispatch(roundRestarted());
-    advance(RECONNECT_INITIAL_DELAY);
+    advance(RECONNECT_INTERVAL - 1);
     expect(command).toHaveBeenCalledTimes(1);
-    store.dispatch(pingSoft({ afk: true }));
-    tick();
-    expect(store.getState().game.roundRestartedAt).toBeNull();
-    expect(store.getState().game.connectionLostAt).toBeNull();
-    advance(RECONNECT_INITIAL_DELAY);
-    expect(command).toHaveBeenCalledTimes(1);
-  });
-
-  it('stops after ten minutes and can handle a later restart', () => {
-    store.dispatch(roundRestarted());
-    advance(RECONNECT_INITIAL_DELAY);
-    expect(command).toHaveBeenCalledTimes(1);
-    advance(RECONNECT_TIMEOUT - RECONNECT_INITIAL_DELAY);
-    advance(RECONNECT_INTERVAL);
-    expect(command).toHaveBeenCalledTimes(1);
-    store.dispatch(pingSoft({ afk: false }));
-    tick();
-    store.dispatch(roundRestarted());
-    advance(RECONNECT_INITIAL_DELAY);
+    advance(1);
     expect(command).toHaveBeenCalledTimes(2);
-  });
 
-  it('does not retry at or beyond the ten-minute deadline', () => {
-    store.dispatch(roundRestarted());
-    advance(RECONNECT_INITIAL_DELAY);
     for (
-      let elapsed = RECONNECT_INITIAL_DELAY + RECONNECT_INTERVAL;
+      let elapsed = 2 * RECONNECT_INTERVAL;
       elapsed < RECONNECT_TIMEOUT;
       elapsed += RECONNECT_INTERVAL
     ) {
       advance(RECONNECT_INTERVAL);
     }
-    expect(command).toHaveBeenCalledTimes(36);
+    expect(command).toHaveBeenCalledTimes(40);
     advance(RECONNECT_INTERVAL);
     advance(RECONNECT_INTERVAL);
-    expect(command).toHaveBeenCalledTimes(36);
+    expect(command).toHaveBeenCalledTimes(40);
+    expect(store.getState().game.reconnecting).toBe(false);
+  });
+
+  it('keeps waiting while heartbeats are arriving, even if the player is AFK', () => {
+    for (let i = 0; i < 10; i++) {
+      store.dispatch(pingSoft({ afk: true }));
+      advance(RECONNECT_INTERVAL);
+    }
+    expect(command).not.toHaveBeenCalled();
+
+    advance(CONNECTION_LOST_AFTER);
+    expect(command).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips retries on an intentional disconnect even after a final heartbeat', () => {
+    store.dispatch(intentionalDisconnect());
+    store.dispatch(pingSoft({ afk: true }));
+    advance(CONNECTION_LOST_AFTER);
+    advance(RECONNECT_INTERVAL);
+    expect(store.getState().game.connectionLostAt).toBeTruthy();
+    expect(store.getState().game.reconnecting).toBe(false);
+    expect(command).not.toHaveBeenCalled();
+  });
+
+  it('stops pending retries when an intentional disconnect arrives', () => {
+    advance(CONNECTION_LOST_AFTER);
+    expect(command).toHaveBeenCalledTimes(1);
+    store.dispatch(intentionalDisconnect());
+    advance(RECONNECT_INTERVAL);
+    expect(store.getState().game.reconnecting).toBe(false);
+    expect(command).toHaveBeenCalledTimes(1);
+  });
+
+  it('stops on a recovered connection and starts fresh on the next loss', () => {
+    advance(CONNECTION_LOST_AFTER);
+    expect(command).toHaveBeenCalledTimes(1);
+    store.dispatch(pingSoft({ afk: false }));
+    tick();
+    expect(store.getState().game.connectionLostAt).toBeNull();
+    expect(store.getState().game.reconnecting).toBe(false);
+    advance(RECONNECT_INTERVAL);
+    expect(command).toHaveBeenCalledTimes(1);
+    advance(CONNECTION_LOST_AFTER - RECONNECT_INTERVAL);
+    expect(command).toHaveBeenCalledTimes(2);
   });
 });

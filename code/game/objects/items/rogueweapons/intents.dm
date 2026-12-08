@@ -234,6 +234,13 @@
 
 	to_chat(user, "[inspec.Join()]")
 
+/// Combine weapon and intent wear modifiers as used by worn armor.
+/datum/intent/proc/get_integrity_damage_factor()
+	var/higher = max(masteritem?.intdamage_factor, intent_intdamage_factor)
+	if(higher > 1)
+		return higher
+	return min(masteritem?.intdamage_factor, intent_intdamage_factor, 1)
+
 /datum/intent/proc/get_chargetime()
 	if(chargetime)
 		return chargetime

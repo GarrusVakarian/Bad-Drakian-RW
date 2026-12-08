@@ -124,6 +124,24 @@
 	C.AddSpell(new /obj/effect/proc_holder/spell/targeted/roustame)
 	C.AddSpell(new /obj/effect/proc_holder/spell/invoked/strip)
 
+/datum/species/seelie/help(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style)
+	if(user == target || !isturf(target.loc) || !target.Adjacent(user) || target.buckled || target.has_buckled_mobs())
+		return ..()
+	if(!(user.mobility_flags & MOBILITY_PICKUP) || user.get_active_held_item())
+		return ..()
+
+	var/obj/item/clothing/head/mob_holder/seelie/holder = new(target.loc, target, null, null, null, null, FALSE)
+	if(!user.put_in_active_hand(holder))
+		qdel(holder)
+		return ..()
+
+	target.pulledby?.stop_pulling()
+	target.stop_pulling()
+	user.visible_message(span_notice("[user] scoops up [target]."), span_notice("I scoop up [target]."), ignored_mobs = target)
+	to_chat(target, span_notice("[user] scoops me up. I can move or resist to wriggle free."))
+	log_combat(user, target, "picked up")
+	return TRUE
+
 /datum/species/seelie/after_creation(mob/living/carbon/C)
 	..()
 	to_chat(C, "<span class='info'>I can speak Faexin with ,t before my speech.</span>")

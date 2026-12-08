@@ -52,16 +52,7 @@
 	result_type = /obj/item/reagent_containers/food/snacks/rogue/applecake
 	time_per_step = 5 SECONDS
 
-// Frosted Cake + Berries -> Berry Cake
-/datum/food_recipe/cake/berry_cake
-	name = "Berry Cake"
-	base_item = /obj/item/reagent_containers/food/snacks/rogue/frostedcake
-	ingredients = list(
-		/obj/item/reagent_containers/food/snacks/grown/berries/rogue
-	)
-	result_type = /obj/item/reagent_containers/food/snacks/rogue/berrycake
-	time_per_step = 5 SECONDS
-
+// Check poison berries before the more general berry type.
 // Frosted Cake + Poison Berries -> Poison Berry Cake
 /datum/food_recipe/cake/berry_cake_poison
 	name = "Poison Berry Cake"
@@ -70,6 +61,16 @@
 		/obj/item/reagent_containers/food/snacks/grown/berries/rogue/poison
 	)
 	result_type = /obj/item/reagent_containers/food/snacks/rogue/berrycake/poison
+	time_per_step = 5 SECONDS
+
+// Frosted Cake + Berries -> Berry Cake
+/datum/food_recipe/cake/berry_cake
+	name = "Berry Cake"
+	base_item = /obj/item/reagent_containers/food/snacks/rogue/frostedcake
+	ingredients = list(
+		/obj/item/reagent_containers/food/snacks/grown/berries/rogue
+	)
+	result_type = /obj/item/reagent_containers/food/snacks/rogue/berrycake
 	time_per_step = 5 SECONDS
 
 // Frosted Cake + Blackberry -> Blackberry Cake
