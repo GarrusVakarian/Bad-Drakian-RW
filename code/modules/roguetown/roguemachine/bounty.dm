@@ -1,5 +1,7 @@
 /// Paid crime records are never part of the payable head_bounties list.
 GLOBAL_LIST_EMPTY(castifico_penance_records)
+/// Characters who successfully finished a Castifico sentence this round.
+GLOBAL_LIST_EMPTY(castifico_completed_penance)
 
 /datum/castifico_penance_record
 	var/subject_name

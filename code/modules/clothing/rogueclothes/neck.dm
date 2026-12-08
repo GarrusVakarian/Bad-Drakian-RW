@@ -1196,6 +1196,7 @@
 			qdel(src)
 			return
 		clears_outlaw_decree = penance_record.clears_outlaw_decree
+		GLOB.castifico_completed_penance |= penance_record.subject_name
 		qdel(penance_record)
 		penance_record = null
 	visible_message(span_notice("The Castifico collar opens with a click, falling from [user]'s neck as their penance ends."))

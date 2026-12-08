@@ -1530,7 +1530,7 @@
 /// Moves everything kept under a character's name over to their new one, so a rename cannot lift an outlawry,
 /// excommunication or bounty, or make everyone who knew them forget them.
 /proc/rename_character_records(old_name, new_name)
-	for(var/list/names as anything in list(GLOB.outlawed_players, GLOB.excommunicated_players, GLOB.apostasy_players, GLOB.court_agents))
+	for(var/list/names as anything in list(GLOB.outlawed_players, GLOB.excommunicated_players, GLOB.apostasy_players, GLOB.court_agents, GLOB.castifico_completed_penance))
 		var/index = names.Find(old_name)
 		if(index)
 			names[index] = new_name
