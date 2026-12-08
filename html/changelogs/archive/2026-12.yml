@@ -338,6 +338,8 @@
   - bugfix: Packing up a tent now removes its roof tiles.
   - rscadd: Dragons and Werewolves now show HERETIC! SHAME! when examined.
 2026-12-08:
+  GarrusVakarian:
+  - rscadd: Combat proposal verbs. Check the OOC tab.
   _Rarity:
   - bugfix: Tough Skin no longer blocks brushing or snorting powders.
   - bugfix: Broken Tough Skin no longer protects against bites until it regenerates.
