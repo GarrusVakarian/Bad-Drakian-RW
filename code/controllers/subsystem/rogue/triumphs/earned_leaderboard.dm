@@ -225,7 +225,7 @@
 			<summary>What counts and who can see me?</summary>
 			<p>Eligible awards include the Early Riser and Ready bonuses, daily survival, ERP panel actions, blockades, God's Chosen objectives, divine interventions, and surviving notorious contracts.</p>
 			<p>Refunds, admin grants, and Triumphs from unspent quirk points go to your wallet only.</p>
-			<p>OOC Anonymize hides your entry from both tabs. Eligible Triumphs keep counting while you're hidden.</p>
+			<p>OOC Anonymize hides your entry from both tabs.</p>
 		</details>
 		<p>[period]</p>
 		<table><thead><tr><th>Rank</th><th>Latest character</th><th>Earned Triumphs</th></tr></thead><tbody>
