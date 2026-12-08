@@ -221,6 +221,7 @@ SUBSYSTEM_DEF(triumphs)
 /datum/controller/subsystem/triumphs/proc/end_triumph_saving_time()
 	to_chat(world, span_boldannounce(" Recording VICTORIES to the WORLD END MACHINE. "))
 	earned_leaderboard.flush()
+	earned_leaderboard.schedule_save()
 
 /datum/controller/subsystem/triumphs/Shutdown()
 	earned_leaderboard.flush()

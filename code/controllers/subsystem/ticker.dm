@@ -637,6 +637,7 @@ SUBSYSTEM_DEF(ticker)
 			if(ishuman(living))
 				SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
 				try_apply_character_post_equipment(living)
+			SStriumphs.earned_leaderboard.record_character(living.ckey, living.real_name)
 		else
 			continue
 	if(livings.len)

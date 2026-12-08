@@ -2,6 +2,7 @@
 	var/directory = "data/triumph_leaderboards/earned/"
 	var/loaded = FALSE
 	var/list/records = list()
+	var/list/unranked_character_names = list()
 	var/list/dirty_accounts = list()
 	var/save_timer
 	var/monthly_cache_month
@@ -31,16 +32,16 @@
 		var/path = "[directory]acct_[account].json"
 		var/staged_path = "[path].tmp"
 		// A staged record is a full newer snapshot, so replay cannot count a reward twice.
-		var/list/record = accounts[account] ? read_record(staged_path) : null
-		if(record)
-			if(fcopy(staged_path, path))
+		var/list/staged_record = accounts[account] ? read_record(staged_path) : null
+		var/list/record = staged_record ? staged_record : read_record(path)
+		if(!record || record["total"] <= 0)
+			continue
+		records[account] = record
+		if(staged_record)
+			if(commit_snapshot(staged_path, path))
 				fdel(staged_path)
 			else
-				dirty_accounts[account] = TRUE
-		else
-			record = read_record(path)
-		if(record)
-			records[account] = record
+				queue_save(account)
 
 /datum/earned_triumph_leaderboard/proc/read_record(path)
 	if(!fexists(path))
@@ -77,6 +78,9 @@
 	var/list/record = records[account]
 	if(!record)
 		record = list("total" = 0, "months" = list(), "private" = (account in GLOB.anonymize))
+		if(account in unranked_character_names)
+			record["character"] = unranked_character_names[account]
+			unranked_character_names -= account
 		records[account] = record
 	return record
 
@@ -99,7 +103,11 @@
 /datum/earned_triumph_leaderboard/proc/record_character(account, character_name)
 	if(!account || account != ckey(account) || !istext(character_name) || !length(character_name))
 		return
-	var/list/record = get_or_create_record(account)
+	load()
+	var/list/record = records[account]
+	if(!record)
+		unranked_character_names[account] = character_name
+		return
 	if(record["character"] == character_name)
 		return
 	record["character"] = character_name
@@ -117,12 +125,16 @@
 
 /datum/earned_triumph_leaderboard/proc/queue_save(account)
 	dirty_accounts[account] = TRUE
-	if(!save_timer)
+	schedule_save()
+
+/datum/earned_triumph_leaderboard/proc/schedule_save()
+	if(!save_timer && length(dirty_accounts))
 		save_timer = addtimer(CALLBACK(src, PROC_REF(flush_pending)), 15 SECONDS, TIMER_STOPPABLE)
 
 /datum/earned_triumph_leaderboard/proc/flush_pending()
 	save_timer = null
 	flush()
+	schedule_save()
 
 /datum/earned_triumph_leaderboard/proc/flush()
 	if(save_timer)
@@ -134,13 +146,26 @@
 /datum/earned_triumph_leaderboard/proc/save_record(account)
 	var/path = "[directory]acct_[account].json"
 	var/staged_path = "[path].tmp"
-	fdel(staged_path)
-	if(!text2file(json_encode(records[account]), staged_path) || !fcopy(staged_path, path))
+	// Promote a recoverable snapshot before writing another one.
+	if(!recover_staged_record(path, staged_path) || !write_snapshot(records[account], staged_path) || !commit_snapshot(staged_path, path))
 		log_world("Could not save earned Triumphs record for [account].")
 		return FALSE
 	fdel(staged_path)
 	dirty_accounts -= account
 	return TRUE
+
+/datum/earned_triumph_leaderboard/proc/recover_staged_record(path, staged_path)
+	if(!fexists(staged_path))
+		return TRUE
+	if(read_record(staged_path) && !commit_snapshot(staged_path, path))
+		return FALSE
+	return fdel(staged_path)
+
+/datum/earned_triumph_leaderboard/proc/write_snapshot(list/record, staged_path)
+	return text2file(json_encode(record), staged_path)
+
+/datum/earned_triumph_leaderboard/proc/commit_snapshot(staged_path, path)
+	return fcopy(staged_path, path)
 
 /// A calendar rollover only invalidates the monthly cache. The next viewer rebuilds it on demand.
 /datum/earned_triumph_leaderboard/proc/get_ranks(monthly = TRUE)
