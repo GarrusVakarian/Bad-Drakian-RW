@@ -3,30 +3,30 @@ GLOBAL_LIST_EMPTY(castifico_penance_records)
 
 /datum/castifico_penance_record
 	var/subject_name
-	var/list/crime_banners = list()
+	var/list/claimed_bounties = list()
 	var/list/public_wanted_crimes
 	var/list/hidden_wanted_crimes
 	var/paid_amount = 0
 	var/remaining_duration = 0
 	var/escaped = FALSE
 	var/heretic_recognition = BOUNTY_RECOGNITION_NONE
+	var/outlaw_recognition = BOUNTY_RECOGNITION_NONE
+	var/clears_outlaw_decree = FALSE
 	var/obj/item/clothing/neck/roguetown/collar/prisoner/active_collar
 
 /datum/castifico_penance_record/Destroy()
 	if(subject_name && GLOB.castifico_penance_records[subject_name] == src)
 		GLOB.castifico_penance_records -= subject_name
-	crime_banners = null
+	claimed_bounties = null
 	public_wanted_crimes = null
 	hidden_wanted_crimes = null
 	active_collar = null
 	return ..()
 
 /// Retain the public identification of the claimed crimes while their sentence is pending.
-/datum/castifico_penance_record/proc/archive_bounties(mob/living/subject, list/bounties)
-	if((subject.real_name in GLOB.excommunicated_players) || HAS_TRAIT(subject, TRAIT_EXCOMMUNICATED))
-		heretic_recognition = max(heretic_recognition, BOUNTY_RECOGNITION_FACE)
+/datum/castifico_penance_record/proc/archive_bounties(list/bounties)
 	for(var/datum/bounty/claimed_bounty as anything in bounties)
-		crime_banners += claimed_bounty.banner
+		claimed_bounties += claimed_bounty
 		if(claimed_bounty.target)
 			LAZYINITLIST(public_wanted_crimes)
 			if(claimed_bounty.reason)
@@ -37,6 +37,8 @@ GLOBAL_LIST_EMPTY(castifico_penance_records)
 				hidden_wanted_crimes |= claimed_bounty.reason
 		if(claimed_bounty.church_issued)
 			heretic_recognition = max(heretic_recognition, claimed_bounty.recognition)
+		else
+			outlaw_recognition = max(outlaw_recognition, claimed_bounty.recognition)
 
 /proc/is_church_bounty_issuer(issuer)
 	return issuer == "The Grenzelhoftian Holy See" || issuer == "The Otavan Orthodoxy"
@@ -52,8 +54,8 @@ GLOBAL_LIST_EMPTY(castifico_penance_records)
 			status = "PENANCE ONGOING"
 		else if(record.escaped && record.heretic_recognition)
 			status = "ESCAPED HERETIC &mdash; PENANCE INCOMPLETE"
-		for(var/banner in record.crime_banners)
-			entries += "<b>REWARD CLAIMED &mdash; [status]</b><br>[banner]<br>"
+		for(var/datum/bounty/claimed_bounty as anything in record.claimed_bounties)
+			entries += "<b>REWARD CLAIMED &mdash; [status]</b><br>[claimed_bounty.banner]<br>"
 	return jointext(entries, "")
 
 /mob/living/proc/get_castifico_penance_record()
@@ -67,7 +69,7 @@ GLOBAL_LIST_EMPTY(castifico_penance_records)
 	if(!real_name)
 		return FALSE
 	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
-		if(!QDELETED(bounty) && (bounty.target == real_name || bounty.target_hidden == real_name))
+		if(!QDELETED(bounty) && bounty.matches_subject(real_name))
 			return TRUE
 	return FALSE
 
@@ -108,6 +110,17 @@ GLOBAL_LIST_EMPTY(castifico_penance_records)
 	/// Whether an active bounty identifies its target on examine.
 	var/recognition = BOUNTY_RECOGNITION_NONE
 	var/church_issued = FALSE
+
+/datum/bounty/proc/matches_subject(subject_name)
+	return subject_name && (target == subject_name || target_hidden == subject_name)
+
+/datum/bounty/proc/rename_subject(old_name, new_name)
+	if(target == old_name)
+		target = new_name
+		banner = null
+		compose_bounty(src)
+	if(target_hidden == old_name)
+		target_hidden = new_name
 
 /obj/structure/roguemachine/bounty/attack_hand(mob/user)
 
@@ -864,7 +877,7 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 	if(!M.real_name)
 		return matching_bounties
 	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
-		if(!QDELETED(bounty) && (bounty.target == M.real_name || bounty.target_hidden == M.real_name))
+		if(!QDELETED(bounty) && bounty.matches_subject(M.real_name))
 			matching_bounties += bounty
 	return matching_bounties
 
@@ -953,7 +966,8 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 	if(!record)
 		record = new
 		record.subject_name = M.real_name
-	record.archive_bounties(M, bounties)
+		record.clears_outlaw_decree = M.real_name in GLOB.outlawed_players
+	record.archive_bounties(bounties)
 	record.paid_amount += reward
 	record.remaining_duration = max(1, collar.sentence_end_time - world.time)
 	record.escaped = FALSE
@@ -1016,10 +1030,3 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 		return
 	new type_to_put(T, floor(zenars_to_put))
 	playsound(T, 'sound/misc/coindispense.ogg', 100, FALSE, -1)
-
-/proc/has_bounty(mob/living/carbon/human/H)
-	for (var/datum/bounty/existing_bounty in GLOB.head_bounties)
-		if (existing_bounty.target == H.real_name)
-			return TRUE
-
-	return FALSE

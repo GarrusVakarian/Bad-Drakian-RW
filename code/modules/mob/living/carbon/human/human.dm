@@ -1541,10 +1541,14 @@
 	if(old_name in GLOB.character_ckey_list)
 		GLOB.character_ckey_list[new_name] = GLOB.character_ckey_list[old_name]
 	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
-		if(bounty.target == old_name)
-			bounty.target = new_name
-		if(bounty.target_hidden == old_name)
-			bounty.target_hidden = new_name
+		bounty.rename_subject(old_name, new_name)
+	var/datum/castifico_penance_record/record = GLOB.castifico_penance_records[old_name]
+	if(record)
+		GLOB.castifico_penance_records -= old_name
+		record.subject_name = new_name
+		GLOB.castifico_penance_records[new_name] = record
+		for(var/datum/bounty/claimed_bounty as anything in record.claimed_bounties)
+			claimed_bounty.rename_subject(old_name, new_name)
 	for(var/datum/mind/knower as anything in SSticker.minds)
 		var/list/known = knower.known_people
 		if(known && (old_name in known))
