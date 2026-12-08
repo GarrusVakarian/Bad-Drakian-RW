@@ -396,3 +396,6 @@
       candidates before rolling.
   - bugfix: Astrata's Nobility Aspiration can no longer be assigned to clergy.
   - bugfix: Ravox's Resolve selects an eligible follower with the lowest Strength.
+  - bugfix: Configure All is highlighted while the vice reminder is active.
+  - bugfix: Fixed doubled typing indicators during partner dances.
+  - qol: Smoothed the motion and camera path during partner dances.
