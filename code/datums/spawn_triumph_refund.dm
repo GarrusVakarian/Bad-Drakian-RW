@@ -44,7 +44,6 @@
 		return
 	COOLDOWN_START(src, spawn_refund_window, 5 MINUTES)
 	update_spawn_refund_indicator()
-	to_chat(current, span_notice("If you depart by far travel within the next five minutes without retrieving any stash items or using a Nervelock, your [spawn_triumphs_paid] character-creation triumphs will be refunded."))
 
 /// Return the refund currently available to this character, not the value of their saved preferences.
 /datum/mind/proc/get_spawn_triumph_refund(mob/living/carbon/human/character)
