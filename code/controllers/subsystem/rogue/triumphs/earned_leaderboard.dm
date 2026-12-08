@@ -211,13 +211,22 @@
 			nav { padding-bottom: 8px; border-bottom: 1px solid #62403d; }
 			nav strong, nav a { display: inline-block; padding: 5px 11px; }
 			nav strong { background: #59332f; color: #ffe8bd; }
-			a { color: #e5b986; }
+			a, summary { color: #e5b986; }
+			details { margin-top: 12px; }
+			summary { cursor: pointer; }
+			details p { margin: 8px 0; }
 			table { width: 100%; border-collapse: collapse; }
 			th, td { padding: 7px 5px; border-bottom: 1px solid #483232; text-align: left; }
 			th:last-child, td:last-child { text-align: right; }
 		</style></head><body>
 		<h1>Champions of the Vale</h1>
 		<nav aria-label="Leaderboard period">[month_link] [all_time_link]</nav>
+		<details>
+			<summary>What counts and who can see me?</summary>
+			<p>Eligible awards include the Early Riser and Ready bonuses, daily survival, ERP panel actions, blockades, God's Chosen objectives, divine interventions, and surviving notorious contracts.</p>
+			<p>Refunds, admin grants, and Triumphs from unspent quirk points go to your wallet only.</p>
+			<p>OOC Anonymize hides your entry from both tabs. Eligible Triumphs keep counting while you're hidden.</p>
+		</details>
 		<p>[period]</p>
 		<table><thead><tr><th>Rank</th><th>Latest character</th><th>Earned Triumphs</th></tr></thead><tbody>
 	"})
