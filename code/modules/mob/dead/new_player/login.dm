@@ -1,17 +1,24 @@
 /mob/dead/new_player/Login()
+	var/client/logging_in = client
+	if(QDELETED(logging_in))
+		return
 	if(CONFIG_GET(flag/use_exp_tracking))
-		client.set_exp_from_db()
-		client.set_db_player_flags()
+		logging_in.set_exp_from_db()
+		if(QDELETED(src) || QDELETED(logging_in) || client != logging_in)
+			return
+		logging_in.set_db_player_flags()
+		if(QDELETED(src) || QDELETED(logging_in) || client != logging_in)
+			return
 	if(!mind)
 		mind = new /datum/mind(key)
 		mind.active = 1
 		mind.current = src
 
 	..()
+	if(QDELETED(src) || QDELETED(logging_in) || client != logging_in)
+		return
 
-	if(client)
-		client.update_ooc_verb_visibility()
-
+	logging_in.update_ooc_verb_visibility()
 	sight |= SEE_TURFS
 
 	addtimer(CALLBACK(src, PROC_REF(do_after_login)), 4 SECONDS)
