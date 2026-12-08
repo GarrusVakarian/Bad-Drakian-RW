@@ -232,10 +232,20 @@
 			"Goedendag (Maces)" = "Goedendag",
 			"Bronze War Axe and Iron Shield (Axes)" = "Bronze War Axe and Iron Shield",
 			"Iron Greataxe (Axes)" = "Iron Greataxe",
+			"Iron Flail and Iron Shield (Whips & Flails)" = "Iron Flail and Iron Shield",
+			"Militia Thresher (Polearms)" = "Militia Thresher",
 		)
-		var/weapon_label = input(H, "Choose your EXPERTISE, beyond Polearms.", "TAKE UP ARMS") as anything in weapons
+		var/weapon_label = input(H, "Choose your weapon loadout.", "TAKE UP ARMS") as anything in weapons
 		var/weapon_choice = weapons[weapon_label]
 		switch(weapon_choice)
+			if("Iron Flail and Iron Shield", "Militia Thresher")
+				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
+				if(weapon_choice == "Iron Flail and Iron Shield")
+					r_hand = /obj/item/rogueweapon/flail
+					l_hand = /obj/item/rogueweapon/shield/iron
+				else
+					r_hand = null
+					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_thresher
 			if("Billhook", "Iron Greataxe")
 				r_hand = weapon_choice == "Billhook" ? /obj/item/rogueweapon/spear/billhook : /obj/item/rogueweapon/greataxe
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
@@ -300,4 +310,9 @@
 /obj/item/rogueweapon/scabbard/gwstrap/forester_goedendag/Initialize(mapload)
 	. = ..()
 	sheathed = new /obj/item/rogueweapon/mace/goden(src)
+	update_icon()
+
+/obj/item/rogueweapon/scabbard/gwstrap/forester_thresher/Initialize(mapload)
+	. = ..()
+	sheathed = new /obj/item/rogueweapon/flail/peasantwarflail(src)
 	update_icon()
