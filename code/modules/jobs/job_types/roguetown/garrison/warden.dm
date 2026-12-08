@@ -233,7 +233,7 @@
 			"Bronze War Axe and Iron Shield (Axes)" = "Bronze War Axe and Iron Shield",
 			"Iron Greataxe (Axes)" = "Iron Greataxe",
 			"Iron Flail and Iron Shield (Whips & Flails)" = "Iron Flail and Iron Shield",
-			"Militia Thresher (Polearms)" = "Militia Thresher",
+			"Militia Thresher (Whips & Flails)" = "Militia Thresher",
 		)
 		var/weapon_label = input(H, "Choose your weapon loadout.", "TAKE UP ARMS") as anything in weapons
 		var/weapon_choice = weapons[weapon_label]
