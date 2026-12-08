@@ -1,4 +1,4 @@
-/proc/priority_announce(text, title = "", sound, type , mob/living/sender = null, mob/living/receiver = null, strip_html = TRUE, text_color = null, sound_volume = 100)
+/proc/priority_announce(text, title = "", sound, type , mob/living/sender = null, mob/living/receiver = null, strip_html = TRUE, text_color = null, sound_volume = 100, speech_markdown = FALSE)
 	if(!text)
 		return
 
@@ -9,7 +9,10 @@
 		announcement += "<h1 class='alert'[color_style]>[title]</h1>"
 	// strip_html defaults TRUE (legacy behavior). Charter broadcasts that carry long,
 	// intentionally-formatted bodies pass FALSE so they aren't truncated at MAX_MESSAGE_LEN.
-	if(strip_html)
+	if(speech_markdown)
+		var/formatted_text = parsemarkdown_basic(html_encode(STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN)), limited = TRUE, barebones = TRUE)
+		announcement += "<br><span class='alert'[color_style]><span style='font-weight: normal'>[formatted_text]</span></span>"
+	else if(strip_html)
 		announcement += "<br><span class='alert'[color_style]>[STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN)]</span>"
 	else
 		announcement += "<br><span class='alert'[color_style]>[text]</span>"
