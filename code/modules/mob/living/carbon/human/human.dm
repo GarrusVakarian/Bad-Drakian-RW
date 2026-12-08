@@ -584,6 +584,8 @@
 		var/datum/data/record/R = find_record("name", oldname, L)
 		if(R)
 			R.fields["name"] = newname
+	if(oldname != newname)
+		rename_bounty_records(oldname, newname)
 
 /mob/living/carbon/human/get_total_tint()
 	if(isdullahan(src))
@@ -1527,19 +1529,15 @@
 	to_chat(admin, span_notice("[old_name] now goes by [new_name]."))
 	return TRUE
 
-/// Moves everything kept under a character's name over to their new one, so a rename cannot lift an outlawry,
-/// excommunication or bounty, or make everyone who knew them forget them.
-/proc/rename_character_records(old_name, new_name)
-	for(var/list/names as anything in list(GLOB.outlawed_players, GLOB.excommunicated_players, GLOB.apostasy_players, GLOB.court_agents, GLOB.castifico_completed_penance))
+/// Keep legal records attached to the character across normal human renames.
+/proc/rename_bounty_records(old_name, new_name)
+	for(var/list/names as anything in list(GLOB.outlawed_players, GLOB.excommunicated_players))
 		var/index = names.Find(old_name)
 		if(index)
 			names[index] = new_name
-	if(old_name in GLOB.lord_titles)
-		GLOB.lord_titles[new_name] = GLOB.lord_titles[old_name]
-		GLOB.lord_titles -= old_name
-	// Kept under both, as logs from before the rename name them the old way
-	if(old_name in GLOB.character_ckey_list)
-		GLOB.character_ckey_list[new_name] = GLOB.character_ckey_list[old_name]
+	if(GLOB.castifico_completed_penance[old_name])
+		GLOB.castifico_completed_penance -= old_name
+		GLOB.castifico_completed_penance[new_name] = TRUE
 	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
 		bounty.rename_subject(old_name, new_name)
 	var/datum/castifico_penance_record/record = GLOB.castifico_penance_records[old_name]
@@ -1549,6 +1547,19 @@
 		GLOB.castifico_penance_records[new_name] = record
 		for(var/datum/bounty/claimed_bounty as anything in record.claimed_bounties)
 			claimed_bounty.rename_subject(old_name, new_name)
+
+/// Carry preference and recognition records across a saved-name refresh.
+/proc/rename_character_records(old_name, new_name)
+	for(var/list/names as anything in list(GLOB.apostasy_players, GLOB.court_agents))
+		var/index = names.Find(old_name)
+		if(index)
+			names[index] = new_name
+	if(old_name in GLOB.lord_titles)
+		GLOB.lord_titles[new_name] = GLOB.lord_titles[old_name]
+		GLOB.lord_titles -= old_name
+	// Kept under both, as logs from before the rename name them the old way
+	if(old_name in GLOB.character_ckey_list)
+		GLOB.character_ckey_list[new_name] = GLOB.character_ckey_list[old_name]
 	for(var/datum/mind/knower as anything in SSticker.minds)
 		var/list/known = knower.known_people
 		if(known && (old_name in known))

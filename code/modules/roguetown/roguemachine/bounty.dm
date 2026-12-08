@@ -26,9 +26,7 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 	return ..()
 
 /// Retain the public identification of the claimed crimes while their sentence is pending.
-/datum/castifico_penance_record/proc/archive_bounties(mob/living/subject, list/bounties)
-	if((subject.real_name in GLOB.excommunicated_players) || HAS_TRAIT(subject, TRAIT_EXCOMMUNICATED))
-		heretic_recognition = max(heretic_recognition, BOUNTY_RECOGNITION_FACE)
+/datum/castifico_penance_record/proc/archive_bounties(list/bounties)
 	for(var/datum/bounty/claimed_bounty as anything in bounties)
 		claimed_bounties += claimed_bounty
 		if(claimed_bounty.target)
@@ -931,7 +929,6 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 		say("NO BOUNTY UPON THIS ONE. RELEASED.")
 		unbuckle_mob(M, TRUE)
 		return
-	var/reward = get_subject_reward(M, bounties)
 	if(record && !QDELETED(record.active_collar))
 		say("THIS ONE ALREADY BEARS THEIR PENANCE.")
 		return
@@ -939,20 +936,21 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 	if(istype(old_neck_item, /obj/item/clothing/neck/roguetown/collar/prisoner))
 		say("THIS ONE ALREADY BEARS THEIR PENANCE.")
 		return
-	if(old_neck_item && !M.dropItemToGround(old_neck_item, TRUE))
-		say("COLLARING FAILED. THE BOUNTY REMAINS.")
-		return
-	// Inventory callbacks may have moved the occupant or changed their sentence.
-	if(QDELETED(src) || QDELETED(A) || QDELETED(M) || processing_subject != M || M.buckled != src || !A.Adjacent(src) || A.incapacitated() || M.get_castifico_penance_record() != record)
-		return
-	bounties = get_subject_bounties(M)
-	if(!length(bounties) && !record)
-		say("NO BOUNTY UPON THIS ONE. RELEASED.")
-		unbuckle_mob(M, TRUE)
-		return
-	if(record && !QDELETED(record.active_collar))
-		return
-	reward = get_subject_reward(M, bounties)
+	if(old_neck_item)
+		if(!M.dropItemToGround(old_neck_item, TRUE))
+			say("COLLARING FAILED. THE BOUNTY REMAINS.")
+			return
+		// Inventory callbacks may have moved the occupant or changed their sentence.
+		if(QDELETED(src) || QDELETED(A) || QDELETED(M) || processing_subject != M || M.buckled != src || !A.Adjacent(src) || A.incapacitated() || HAS_TRAIT(A, TRAIT_OUTLAW) || !M.get_bodypart(BODY_ZONE_HEAD) || M.get_castifico_penance_record() != record)
+			return
+		bounties = get_subject_bounties(M)
+		if(!length(bounties) && !record)
+			say("NO BOUNTY UPON THIS ONE. RELEASED.")
+			unbuckle_mob(M, TRUE)
+			return
+		if(record && !QDELETED(record.active_collar))
+			return
+	var/reward = get_subject_reward(M, bounties)
 	var/obj/item/clothing/neck/roguetown/collar/prisoner/collar = new(get_turf(M))
 	collar.bounty_amount = reward
 	if(record)
@@ -971,7 +969,7 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 		record = new
 		record.subject_name = M.real_name
 		record.clears_outlaw_decree = M.real_name in GLOB.outlawed_players
-	record.archive_bounties(M, bounties)
+	record.archive_bounties(bounties)
 	record.paid_amount += reward
 	record.remaining_duration = max(1, collar.sentence_end_time - world.time)
 	record.escaped = FALSE

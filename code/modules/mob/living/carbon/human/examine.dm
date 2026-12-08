@@ -1548,7 +1548,7 @@
 		LAZYADD(status_lines, span_userdanger("OUTLAW!"))
 	if(show_excommunication)
 		LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
-	if(face_recognizable && !record && (real_name in GLOB.castifico_completed_penance))
+	if(face_recognizable && !record && real_name && GLOB.castifico_completed_penance[real_name])
 		LAZYADD(status_lines, span_biginfo("Penance served."))
 	return status_lines
 
