@@ -162,6 +162,8 @@
 	var/rain_sound = FALSE
 	var/last_droning_sound
 	var/sound/droning_sound
+	/// The volume update for the latest area-music fade.
+	var/sound/droning_fade
 
 	// List of all asset filenames sent to this client by the asset cache, along with their assoicated md5s
 	var/list/sent_assets = list()
