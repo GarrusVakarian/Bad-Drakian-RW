@@ -11769,6 +11769,7 @@
 	pixel_x = 3;
 	pixel_y = 6
 	},
+/obj/machinery/light/rogue/candle,
 /turf/open/floor/rogue/tile/harem1,
 /area/rogue/under/town/basement)
 "fpb" = (
@@ -31619,6 +31620,7 @@
 /obj/structure/fluff/walldeco/church/line{
 	dir = 8
 	},
+/obj/machinery/light/rogue/candle,
 /turf/open/floor/rogue/tile/harem1,
 /area/rogue/under/town/basement)
 "ozB" = (
@@ -35704,8 +35706,12 @@
 	icon_state = "longtable";
 	dir = 1
 	},
-/obj/item/dildo/silver,
-/obj/item/rogueweapon/surgery/cautery/branding,
+/obj/item/dildo/silver{
+	pixel_x = 6
+	},
+/obj/item/rogueweapon/surgery/cautery/branding{
+	pixel_y = 10
+	},
 /obj/structure/fluff/walldeco/church/line,
 /turf/open/floor/rogue/tile/brownbrick{
 	color = "#ffd9f2"
