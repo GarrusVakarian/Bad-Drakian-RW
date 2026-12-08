@@ -152,11 +152,13 @@
 		clear_treasury_debt_state()
 	return amount - skim
 
-/datum/controller/subsystem/treasury/proc/mint(datum/fund/to_fund, amount, reason, from_label)
+/datum/controller/subsystem/treasury/proc/mint(datum/fund/to_fund, amount, reason, from_label, bypass_debt = FALSE)
 	if(!to_fund || amount <= 0)
 		return FALSE
-	var/credited = skim_for_banditry_debt(to_fund, amount)
-	credited = skim_for_treasury_debt(to_fund, credited)
+	var/credited = amount
+	if(!bypass_debt)
+		credited = skim_for_banditry_debt(to_fund, credited)
+		credited = skim_for_treasury_debt(to_fund, credited)
 	if(credited > 0)
 		to_fund.balance += credited
 		if(to_fund == discretionary_fund)

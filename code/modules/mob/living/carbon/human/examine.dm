@@ -753,19 +753,13 @@
 					if(dna.species.examine_relief_event)
 						user.add_stress(dna.species.examine_relief_event)
 				else
-					. += dna.species.stress_desc
+					if(dna.species.type != /datum/species/gnoll)
+						. += dna.species.stress_desc
 					if(dna.species.examine_stress_ignores_tolerant || !HAS_TRAIT(user, TRAIT_TOLERANT))//They're given the stress event if they qualify for racism and aren't tolerant.
 						var/stress_type = dna.species.examine_stress_event
 						if(HAS_TRAIT(user, TRAIT_XENOPHOBIC))//Xenophobic are hit worse. By a bit.
 							stress_type = dna.species.examine_stress_event_xenophobic
 						user.add_stress(stress_type)
-
-	if(user != src)
-		switch(dna.species.type)
-			if(/datum/species/werewolf)
-				. += span_red(SPAN_TOOLTIP("Most folk know verevolfs from warnings about Dendor's madness made manifest. A beast seen under the moon is cause to bar the door.", "Gods above... a Verevolf!!"))
-			if(/datum/species/dragon)
-				. += span_red(SPAN_TOOLTIP("Few folk ever see a dragon. The stories name them as Matthios's champions, guardians of ancient hoards and fiercely defended territory. They may strike bargains with mortals who bring something worth offering.", "A towering dragon with heavy scales and broad wings!"))
 
 	if((user != src) && isliving(user))
 		var/mob/living/L = user
@@ -1022,6 +1016,19 @@
 
 	SEND_SIGNAL(src, COMSIG_PARENT_EXAMINE, user, .)
 
+/mob/living/carbon/human/proc/get_antagonist_form_warning(mob/user)
+	if(user == src)
+		return
+	switch(dna.species.type)
+		if(/datum/species/gnoll)
+			var/mob/living/carbon/human/viewer = user
+			if(istype(viewer) && viewer.dna?.species && viewer.dna.species.name != dna.species.name && viewer.patron?.type != dna.species.examine_relief_patron)
+				return dna.species.stress_desc
+		if(/datum/species/werewolf)
+			return span_red(SPAN_TOOLTIP("Most folk know verevolfs from warnings about Dendor's madness made manifest. A beast seen under the moon is cause to bar the door.", "Gods above... a Verevolf!!"))
+		if(/datum/species/dragon)
+			return span_red(SPAN_TOOLTIP("Few folk ever see a dragon. The stories name them as Matthios's champions, guardians of ancient hoards and fiercely defended territory. They may strike bargains with mortals who bring something worth offering.", "Gods above... a Dragon!!"))
+
 /mob/living/carbon/human/proc/generate_main_examine_body(mob/user, m1, m2, m3, obscure_name, race_name, observer_privilege, list/unknown_names, deadite_viewer = FALSE)
 	. = list()
 	if(!user.client?.prefs?.top_examine)
@@ -1035,9 +1042,13 @@
 			. += "ø ------------ ø"
 
 	var/face_recognizable = !obscure_name && !(name in unknown_names)
+	var/form_warning = get_antagonist_form_warning(user)
 	var/list/wanted_status_lines = get_wanted_status_lines(face_recognizable)
-	if(!face_recognizable && length(wanted_status_lines))
-		. += wanted_status_lines
+	if(!face_recognizable)
+		if(form_warning)
+			. += form_warning
+		if(length(wanted_status_lines))
+			. += wanted_status_lines
 
 	if(name in unknown_names)
 		. += span_info("This is <EM>[name]</EM>.")
@@ -1218,6 +1229,10 @@
 				. += span_info(pick("Where...", "Home...", "I remember...", "Where am I..."))
 			else
 				. += span_info("[capitalize(m2)] ancestry is [origin].")
+		if(form_warning)
+			. += form_warning
+			if(length(wanted_status_lines))
+				. += wanted_status_lines
 		if(HAS_TRAIT(src, TRAIT_OVERWEIGHT))
 			. += span_info(span_yellow("[m1] quite chubby."))
 
@@ -1230,7 +1245,7 @@
 		if (gang_message)
 			. += gang_message
 
-		if(length(wanted_status_lines))
+		if(!form_warning && length(wanted_status_lines))
 			. += wanted_status_lines
 
 		if(HAS_TRAIT(user, TRAIT_JUSTICARSIGHT) && !HAS_TRAIT(src, TRAIT_DECEIVING_MEEKNESS))
@@ -1511,14 +1526,17 @@
 		LAZYADD(status_lines, span_userdanger("ESCAPED HERETIC!"))
 	else if(bounty_heretic)
 		LAZYADD(status_lines, span_userdanger("HERETIC!"))
-	else if(face_recognizable)
-		if(name in GLOB.excommunicated_players)
-			LAZYADD(status_lines, span_userdanger("HERETIC! SHAME!"))
-		if(HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
-			LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
+	else
 		var/mob/living/carbon/human/subject = src
-		if(istype(subject) && length(subject.curses))
-			LAZYADD(status_lines, span_userdanger("CURSED BY THE DIVINE!"))
+		var/datum/species/body_species = istype(subject) ? subject.dna?.species : null
+		var/heretical_form = istype(body_species, /datum/species/dragon) || istype(body_species, /datum/species/werewolf) || istype(body_species, /datum/species/gnoll)
+		if(heretical_form || (face_recognizable && (name in GLOB.excommunicated_players)))
+			LAZYADD(status_lines, span_userdanger("HERETIC! SHAME!"))
+		if(face_recognizable)
+			if(HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
+				LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
+			if(istype(subject) && length(subject.curses))
+				LAZYADD(status_lines, span_userdanger("CURSED BY THE DIVINE!"))
 
 	if(!escaped_heretic && (bounty_outlaw || (face_recognizable && (name in GLOB.outlawed_players))))
 		var/label = record?.escaped ? "ESCAPED OUTLAW!" : "OUTLAW!"

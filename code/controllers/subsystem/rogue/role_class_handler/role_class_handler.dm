@@ -122,18 +122,10 @@ SUBSYSTEM_DEF(role_class_handler)
 	XTRA_MEATY.register_id = register_id
 	if(at_spawn)
 		H.starting_milk_pending = TRUE
-	if(!XTRA_MEATY.initial_setup())
-		return // There was just one advclass that got automatically selected
+	// Register before initial setup, which can immediately equip a sole subclass.
 	class_select_handlers[client_ckey] = XTRA_MEATY
-
-/datum/controller/subsystem/role_class_handler/proc/cancel_class_handler(client_ckey)
-	if(!client_ckey)
-		return
-	var/datum/class_select_handler/GOT_IT = class_select_handlers[client_ckey]
-	if(!GOT_IT)
-		return
-	class_select_handlers -= client_ckey
-	qdel(GOT_IT)
+	if(!XTRA_MEATY.initial_setup() && class_select_handlers[client_ckey] == XTRA_MEATY)
+		class_select_handlers -= client_ckey
 
 /*
 	Attempt to finish the class handling ordeal, aka they picked something

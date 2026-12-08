@@ -128,12 +128,12 @@
 		return FALSE
 	if(is_type_in_typecache(dt, languages))
 		return LANGUAGE_KNOWN
-	else
-		var/atom/movable/AM = get_atom()
-		var/datum/language_holder/L = AM.get_language_holder(shadow=FALSE)
-		if(L != src)
-			if(is_type_in_typecache(dt, L.shadow_languages))
-				return LANGUAGE_SHADOWED
+	var/atom/movable/language_body = get_atom()
+	if(QDELETED(language_body))
+		return FALSE
+	var/datum/language_holder/body_holder = language_body.get_language_holder(shadow = FALSE)
+	if(!QDELETED(body_holder) && body_holder != src && is_type_in_typecache(dt, body_holder.shadow_languages))
+		return LANGUAGE_SHADOWED
 	return FALSE
 
 /datum/language_holder/proc/copy_known_languages_from(thing, replace=FALSE)

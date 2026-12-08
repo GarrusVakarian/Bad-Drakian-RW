@@ -44,6 +44,7 @@
 			pixel_y = final_pixel_y
 		dir = final_dir
 		setMovetype(movement_type & ~FLOATING)  // If we were without gravity, the bouncing animation got stopped, so we make sure we restart it in next life().
+		on_pixel_pose_changed()
 		update_vision_cone()
 	else
 		// Only reset pixel_x if we're not in a custom pixel shift

@@ -5824,9 +5824,7 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/bograt/north)
 "cDK" = (
-/obj/structure/roguemachine/vendor{
-	keycontrol = "foodshop"
-	},
+/obj/structure/roguemachine/vendor/innsmollhill,
 /turf/closed/wall/mineral/rogue/decowood,
 /area/rogue/indoors)
 "cDN" = (
@@ -9909,6 +9907,10 @@
 /obj/item/reagent_containers/food/snacks/grown/rogue/pipeweeddry,
 /obj/item/reagent_containers/food/snacks/grown/rogue/pipeweeddry,
 /obj/item/reagent_containers/food/snacks/grown/rogue/pipeweeddry,
+/obj/item/reagent_containers/food/snacks/grown/rogue/swampweeddry,
+/obj/item/reagent_containers/food/snacks/grown/rogue/swampweeddry,
+/obj/item/reagent_containers/food/snacks/grown/rogue/swampweeddry,
+/obj/item/reagent_containers/food/snacks/grown/rogue/swampweeddry,
 /obj/structure/closet/crate/chest/neu,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/cell/warden)
@@ -12654,6 +12656,7 @@
 "fNo" = (
 /obj/structure/mineral_door/wood/fancywood{
 	name = "Balcony";
+	locked = 1;
 	lockid = "BaronManor"
 	},
 /turf/open/floor/rogue/ruinedwood,
@@ -38998,45 +39001,6 @@
 	lockid = "foodshop"
 	},
 /obj/item/roguekey{
-	name = "Inn Room #1";
-	icon_state = "brownkey";
-	pixel_y = 29;
-	lockid = "foodshoproom1"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #1";
-	icon_state = "brownkey";
-	pixel_y = 29;
-	lockid = "foodshoproom1"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #1";
-	icon_state = "brownkey";
-	pixel_y = 29;
-	lockid = "foodshoproom1"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #2";
-	icon_state = "brownkey";
-	pixel_x = 8;
-	pixel_y = 32;
-	lockid = "foodshoproom2"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #2";
-	icon_state = "brownkey";
-	pixel_x = 8;
-	pixel_y = 32;
-	lockid = "foodshoproom2"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #2";
-	icon_state = "brownkey";
-	pixel_x = 8;
-	pixel_y = 32;
-	lockid = "foodshoproom2"
-	},
-/obj/item/roguekey{
 	name = "Food Shop Peddler Key";
 	desc = "This old key opens the peddler for the local lowtown eatery.";
 	icon_state = "brownkey";
@@ -39051,67 +39015,10 @@
 	pixel_y = 32
 	},
 /obj/item/roguekey{
-	name = "Inn Room #3";
+	name = "Inn Underground Entrance";
 	icon_state = "brownkey";
 	pixel_y = 32;
-	lockid = "foodshoproom3"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #3";
-	icon_state = "brownkey";
-	pixel_y = 32;
-	lockid = "foodshoproom3"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #3";
-	icon_state = "brownkey";
-	pixel_y = 32;
-	lockid = "foodshoproom3"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #4";
-	icon_state = "brownkey";
-	pixel_y = 32;
-	lockid = "foodshoproom4"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #4";
-	icon_state = "brownkey";
-	pixel_y = 32;
-	lockid = "foodshoproom4"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #4";
-	icon_state = "brownkey";
-	pixel_y = 32;
-	lockid = "foodshoproom4"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #5";
-	icon_state = "brownkey";
-	pixel_y = 32;
-	lockid = "foodshoproom5"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #5";
-	icon_state = "brownkey";
-	pixel_y = 32;
-	lockid = "foodshoproom5"
-	},
-/obj/item/roguekey{
-	name = "Inn Room #5";
-	icon_state = "brownkey";
-	pixel_y = 32;
-	lockid = "foodshoproom5"
-	},
-/obj/item/storage/keyring{
-	pixel_y = 32
-	},
-/obj/item/storage/keyring{
-	pixel_y = 32
-	},
-/obj/item/storage/keyring{
-	pixel_y = 32
+	lockid = "foodshopug"
 	},
 /obj/item/roguekey{
 	name = "Inn Underground Entrance";
@@ -39119,16 +39026,29 @@
 	pixel_y = 32;
 	lockid = "foodshopug"
 	},
-/obj/item/storage/keyring{
+/obj/structure/rack/rogue/shelf{
+	pixel_x = 4
+	},
+/obj/item/roguekey/ltroomi{
+	pixel_x = 6;
 	pixel_y = 32
 	},
-/obj/item/roguekey{
-	name = "Inn Underground Entrance";
-	icon_state = "brownkey";
-	pixel_y = 32;
-	lockid = "foodshopug"
+/obj/item/roguekey/ltroomii{
+	pixel_x = 9;
+	pixel_y = 32
 	},
-/obj/structure/rack/rogue/shelf,
+/obj/item/roguekey/ltroomiii{
+	pixel_x = 12;
+	pixel_y = 32
+	},
+/obj/item/roguekey/ltroomiv{
+	pixel_x = 12;
+	pixel_y = 32
+	},
+/obj/item/roguekey/ltroomv{
+	pixel_x = 15;
+	pixel_y = 32
+	},
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors)
 "rWO" = (

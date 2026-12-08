@@ -3665,6 +3665,10 @@
 /obj/item/reagent_containers/food/snacks/grown/rogue/pipeweeddry,
 /obj/item/reagent_containers/food/snacks/grown/rogue/pipeweeddry,
 /obj/item/reagent_containers/food/snacks/grown/rogue/pipeweeddry,
+/obj/item/reagent_containers/food/snacks/grown/rogue/swampweeddry,
+/obj/item/reagent_containers/food/snacks/grown/rogue/swampweeddry,
+/obj/item/reagent_containers/food/snacks/grown/rogue/swampweeddry,
+/obj/item/reagent_containers/food/snacks/grown/rogue/swampweeddry,
 /obj/structure/closet/crate/chest/neu,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/cell/warden)
@@ -28763,6 +28767,7 @@
 "fNo" = (
 /obj/structure/mineral_door/wood/fancywood{
 	name = "Balcony";
+	locked = 1;
 	lockid = "BaronManor"
 	},
 /turf/open/floor/rogue/ruinedwood,

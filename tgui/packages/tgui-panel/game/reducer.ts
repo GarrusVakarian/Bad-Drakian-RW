@@ -4,36 +4,40 @@
  * @license MIT
  */
 
-import { connectionLost } from './actions';
-import { connectionRestored } from './actions';
+import {
+  connectionLost,
+  connectionRestored,
+  reconnectStopped,
+} from './actions';
 
 const initialState = {
   // TODO: This is where round info should be.
   roundId: null,
   roundTime: null,
-  roundRestartedAt: null,
   connectionLostAt: null,
+  reconnecting: false,
 };
 
 export const gameReducer = (state = initialState, action) => {
-  const { type, meta } = action;
-  if (type === 'roundrestart') {
-    return {
-      ...state,
-      roundRestartedAt: meta.now,
-    };
-  }
+  const { type, payload } = action;
   if (type === connectionLost.type) {
     return {
       ...state,
-      connectionLostAt: meta.now,
+      connectionLostAt: payload.at,
+      reconnecting: payload.reconnecting,
     };
   }
   if (type === connectionRestored.type) {
     return {
       ...state,
       connectionLostAt: null,
-      roundRestartedAt: null,
+      reconnecting: false,
+    };
+  }
+  if (type === reconnectStopped.type) {
+    return {
+      ...state,
+      reconnecting: false,
     };
   }
   return state;

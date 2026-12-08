@@ -63,6 +63,7 @@
 //objs
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/sling
+	twirly = SKILL_LEVEL_EXPERT
 	anvilrepair = /datum/skill/craft/crafting
 	name = "sling"
 	desc = "Twisted fibers manifest into a strung pouch capable of hurling stones afar."
@@ -94,6 +95,9 @@
 	grid_height = 64
 	var/atom/movable/temp_stone = null //stones are not ammo so they aren't acceptable by ballistics. this var will keep the stone temporarily stored
 	var/bonus_stone_force = 0 //above comment is relevant. a magical stone's bonus force is kept on the sling itself and changed accordingly
+
+/obj/item/gun/ballistic/revolver/grenadelauncher/sling/twirl_user_skill(mob/living/user)
+	return user.get_skill_level(/datum/skill/combat/slings)
 
 /obj/item/gun/ballistic/revolver/grenadelauncher/sling/getonmobprop(tag)
 	. = ..()

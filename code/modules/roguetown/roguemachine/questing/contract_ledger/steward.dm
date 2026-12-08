@@ -74,13 +74,13 @@
 	for(var/qtype in GLOB.defense_quest_tier_costs)
 		var/list/regions = list()
 		if(qtype == QUEST_BLOCKADE_DEFENSE)
-			// All active blockades are listed regardless of scroll state. Regions with a
-			// writ already out are still shown so the Steward can pick them to recall.
+			// Show a blockade if it can host a new writ, or if it has a writ out for recall.
 			// The UI decides whether the primary button says "Print Writ" or "Recall Writ"
 			// based on the blockade_recall_list entry for that region.
 			for(var/datum/blockade/B as anything in GLOB.active_blockades)
 				var/datum/economic_region/ER = B.get_region()
-				if(ER)
+				var/datum/threat_region/TR = B.get_threat_region()
+				if(ER && (B.has_active_scroll() || (TR && SSquestpool.has_landmark_for_region(QUEST_BLOCKADE_DEFENSE, TR.region_name, available_only = TRUE))))
 					regions += ER.name
 		else if(qtype == QUEST_HOARD_RECOVERY)
 			for(var/datum/threat_region/TR as anything in SSregionthreat.threat_regions)
@@ -88,6 +88,9 @@
 					continue
 				// A true blockade takes precedence
 				if(TR.has_active_blockade())
+					continue
+				var/datum/quest/existing = TR.active_hoard_recovery_ref?.resolve()
+				if(QDELETED(existing) && !SSquestpool.has_landmark_for_region(QUEST_BLOCKADE_DEFENSE, TR.region_name, available_only = TRUE))
 					continue
 				regions += TR.region_name
 		else
@@ -105,7 +108,7 @@
 		if(!ER)
 			continue
 		var/datum/threat_region/TR = B.get_threat_region()
-		if(available_only && (!TR || B.has_active_scroll()))
+		if(available_only && (!TR || B.has_active_scroll() || !SSquestpool.has_landmark_for_region(QUEST_BLOCKADE_DEFENSE, TR.region_name, available_only = TRUE)))
 			continue
 		out[ER.name] = TR ? "[ER.name] ([TR.region_name])" : ER.name
 	return out
@@ -227,7 +230,7 @@
 	var/datum/quest/dispatched = SSquestpool.issue_defense_quest(chosen_type, chosen_region, chosen_destination, in_hands, steward)
 	if(!dispatched)
 		if(source_fund && cost > 0)
-			SStreasury.mint(source_fund, cost, "Defense commission refund (landmark failure)")
+			SStreasury.mint(source_fund, cost, "Defense commission refund (landmark failure)", bypass_debt = TRUE)
 			if(source_fund == SStreasury.burgher_pledge_fund)
 				record_round_statistic(STATS_PLEDGE_CONSUMED, -cost)
 		if(is_alderman_acting && cost > 0)
@@ -283,6 +286,10 @@
 	if(chosen.has_active_scroll())
 		to_chat(steward, span_warning("A writ is already in circulation for that blockade."))
 		return FALSE
+	var/datum/threat_region/TR = chosen.get_threat_region()
+	if(!TR || !SSquestpool.has_landmark_for_region(QUEST_BLOCKADE_DEFENSE, TR.region_name, available_only = TRUE))
+		to_chat(steward, span_warning("There is no available landmark for that blockade."))
+		return FALSE
 	if(source_fund && cost > 0 && !SStreasury.burn(source_fund, cost, "Blockade defense writ ([region_name])"))
 		to_chat(steward, span_warning("The [source_fund.name] refused the draft."))
 		return FALSE
@@ -291,7 +298,7 @@
 	var/datum/quest/kill/blockade_defense/Q = SSquestpool.issue_blockade_defense_quest(chosen, steward, is_directive ? null : source_fund, is_directive ? 0 : cost)
 	if(!Q)
 		if(source_fund && cost > 0)
-			SStreasury.mint(source_fund, cost, "Blockade defense writ refund (issue failure)")
+			SStreasury.mint(source_fund, cost, "Blockade defense writ refund (issue failure)", bypass_debt = TRUE)
 			if(source_fund == SStreasury.burgher_pledge_fund)
 				record_round_statistic(STATS_PLEDGE_CONSUMED, -cost)
 		SSquestpool.log_event("defense_refund", "landmark failure blockade [region_name] refunded [cost]m")
@@ -351,6 +358,9 @@
 	if(existing && !QDELETED(existing) && !existing.failed && !existing.complete)
 		to_chat(steward, span_warning("A recovery writ is already in circulation for that region."))
 		return
+	if(!SSquestpool.has_landmark_for_region(QUEST_BLOCKADE_DEFENSE, TR.region_name, available_only = TRUE))
+		to_chat(steward, span_warning("There is no available landmark for a recovery writ in that region."))
+		return
 	if(source_fund && cost > 0 && !SStreasury.burn(source_fund, cost, "Hoard recovery writ ([region_name])"))
 		to_chat(steward, span_warning("The [source_fund.name] refused the draft."))
 		return
@@ -359,7 +369,7 @@
 	var/datum/quest/kill/blockade_defense/Q = SSquestpool.issue_hoard_recovery_request(TR, steward, is_directive ? null : source_fund, is_directive ? 0 : cost, TRUE)
 	if(!Q)
 		if(source_fund && cost > 0)
-			SStreasury.mint(source_fund, cost, "Hoard recovery writ refund (issue failure)")
+			SStreasury.mint(source_fund, cost, "Hoard recovery writ refund (issue failure)", bypass_debt = TRUE)
 			if(source_fund == SStreasury.burgher_pledge_fund)
 				record_round_statistic(STATS_PLEDGE_CONSUMED, -cost)
 		SSquestpool.log_event("defense_refund", "landmark failure hoard recovery [region_name] refunded [cost]m")

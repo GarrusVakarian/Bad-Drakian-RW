@@ -7,6 +7,8 @@
 				continue
 			if(!rumor_region_passes_threat_gate(TR, qtype))
 				continue
+			if(!SSquestpool.has_landmark_for_region(qtype, TR.region_name, available_only = TRUE))
+				continue
 			regions += TR.region_name
 		out[qtype] = regions
 	return out
@@ -56,6 +58,10 @@
 		to_chat(innkeeper, span_warning("You don't recall that region being dangerous enough for such rumors to circulate."))
 		return
 
+	if(!SSquestpool.has_landmark_for_region(chosen_type, chosen_region.region_name, available_only = TRUE))
+		to_chat(innkeeper, span_warning("No landmark can bear that rumor right now. Try another region or type."))
+		return
+
 	var/area/chosen_destination
 	var/dest_name
 	if(chosen_type == QUEST_RECOVERY)
@@ -101,17 +107,15 @@
 		say("\"So I have heard...\" A rumor is whispered into the Guild's ledger.")
 		to_chat(innkeeper, span_notice("Rumor posted to the board: <b>[dispatched.title || dispatched.quest_type]</b>[lucrative_tail]."))
 
-/obj/structure/roguemachine/contractledger/proc/pay_innkeeper_referral_fees(mob/user, datum/quest/completed_quest, gross_reward, datum/fund/rumor_referral_account)
+/obj/structure/roguemachine/contractledger/proc/pay_innkeeper_referral_fees(datum/fund/benef_account, datum/quest/completed_quest, base_reward, datum/fund/rumor_referral_account, deposit_return)
+	var/gross_reward = base_reward + deposit_return
 	if(gross_reward <= 0)
 		return 0
 	var/datum/fund/tavern_fund = SStreasury.innkeeper_fund
 	var/guild_paid = 0
 	if(completed_quest.source != QUEST_SOURCE_DEFENSE && !completed_quest.guild_cut_exempt)
-		var/guild_fee = round(gross_reward * GUILD_REFERRAL_FEE_PCT)
-		// Ratwood deviation: integer ledger, so the guild cut is debited off the bearer and minted into the tavern fund.
-		if(guild_fee > 0 && tavern_fund && SStreasury.bank_accounts[user] >= guild_fee)
-			SStreasury.bank_accounts[user] -= guild_fee
-			SStreasury.mint(tavern_fund, guild_fee, "Guild Cut - [completed_quest.quest_type]")
+		var/guild_fee = round(base_reward * GUILD_REFERRAL_FEE_PCT)
+		if(SStreasury.transfer(benef_account, tavern_fund, guild_fee, "Guild Cut - [completed_quest.quest_type]"))
 			guild_paid = guild_fee
 	if(rumor_referral_account)
 		var/rumor_fee = round(gross_reward * RUMOR_CONTACT_FEE_PCT)

@@ -252,6 +252,8 @@ GLOBAL_LIST_INIT(contract_proxy_officials, list(
 		if(TR.has_active_blockade())
 			continue
 		var/datum/quest/existing = TR.active_hoard_recovery_ref?.resolve()
+		if(QDELETED(existing) && !SSquestpool.has_landmark_for_region(QUEST_BLOCKADE_DEFENSE, TR.region_name, available_only = TRUE))
+			continue
 		listing += list(list(
 			"region" = TR.region_name,
 			"hoard" = TR.banditry_hoard,
@@ -275,6 +277,9 @@ GLOBAL_LIST_INIT(contract_proxy_officials, list(
 	var/datum/quest/existing = TR.active_hoard_recovery_ref?.resolve()
 	if(existing && !QDELETED(existing))
 		to_chat(user, span_warning("A recovery writ for [TR.region_name] is already abroad."))
+		return
+	if(!SSquestpool.has_landmark_for_region(QUEST_BLOCKADE_DEFENSE, TR.region_name, available_only = TRUE))
+		to_chat(user, span_warning("There is no available landmark for a recovery writ in that region."))
 		return
 	var/datum/fellowship/F = user.current_fellowship
 	if(!F || length(F.get_members()) < BLOCKADE_FELLOWSHIP_REQUIREMENT)

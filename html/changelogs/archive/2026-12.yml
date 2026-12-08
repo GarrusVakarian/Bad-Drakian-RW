@@ -256,3 +256,99 @@
       mark blocks it.
   - bugfix: Unanswered Eclectic offers close after 30 seconds. Accepting an offer
       requires the caster to remain able to act and hold the token.
+2026-12-06:
+  GarrusVakarian:
+  - map: Here's your stupid keys in your smelly peddler for the Smollhill inn. Fuck
+      you.
+  _Rarity:
+  - admin: Added a Tie Shoelaces smite.
+  - admin: Muting someone from a LOOC chat message now requires confirmation.
+  - admin: Despawn and far-travel logs now show the character's subclass when available.
+  - bugfix: Compliant characters no longer auto-yield to demands in languages they
+      don't understand.
+  - map: "The Baron\u2019s balcony door now starts locked on Smollhill and Neuhill."
+  - bugfix: Unlit fire stacks now clear from dragons and other inherently fireproof
+      characters.
+  - bugfix: "Dousing ordinary fire no longer removes Astrata\u2019s Immolation flames."
+  - rscadd: Goblins can now use the AIMED combat intent.
+  - rscadd: Added Milk Variety quirk. Allows choosing the specific type of milk that
+      fills your boobies.
+  - bugfix: Fixed the Triumph Refund indicator when joining from the lobby.
+  - bugfix: Fixed Towner contract posting and made failed postings refund the full
+      fee.
+  - bugfix: Fixed projectile errors when a collision happens before firing or during
+      cleanup.
+  - bugfix: Fixed temperature potion errors when the effect expires.
+  - bugfix: Fixed language lookup while a mind has no body.
+  - bugfix: Paladins now finish gearing up if they cancel an outfit prompt or disconnect
+      during setup.
+  - rscadd: You can now swat a gnoll with its own stick! Sticks can now be used to
+      swat and leave temporary welts on unarmored flesh.
+  - bugfix: Apiary bees now find their way around obstacles and recover when their
+      route home is blocked.
+  mypingishuge:
+  - rscadd: Playable Gnolls start with a full vial of water in their pouch.
+  - bugfix: The Early Riser Bonus label appears beside the Ready Bonus in the lobby.
+  - qol: The Mechanics hint for masks with a snout sprite now explains how to switch
+      between both looks.
+  - qol: Added metal casting instructions to the Mechanics dropdown for crucibles,
+      hearths, and molds.
+  - qol: Middle-click a raised coif to show or tuck your hair, ears and horns.
+  - qol: Renamed Tailmaws to Enable Tailmaw Content and hid Enable Quiet Chastity
+      when Chastity Content is disabled.
+  - bugfix: Centered normalized Gnoll and transformed Werewolf sprites on their tile,
+      including while prone.
+  - qol: Made standing Gnolls slightly larger when using Toggle Own Sprite Size.
+  - bugfix: Fixed personal payments for mining and caravan contracts. Failed postings
+      leave your balance untouched.
+  - bugfix: A Miner's Lead now picks a region with an available mining contract landmark.
+  - bugfix: Blockade Defense, Hoard Recovery, and Rumors only offer regions with a
+      usable contract site when drafting a new writ.
+  - bugfix: Failed Crown commissions and recalled writs return the full fee. Eligible
+      contracts now collect the Guild cut from the reward recipient's account.
+  - bugfix: "Report Issue now opens Bad Drakian\u2019s Discord feedback channel."
+  - bugfix: Ctrl+Shift+click can open the ERP panel while a middle-mouse intent or
+      spell is selected.
+  - bugfix: Orbit now lists living free-spawned and summoned player familiars under
+      Familiars.
+  - qol: Gnolls know their packmates by name, and Gnoll Howl preserves Stalk.
+  - rscadd: "Marked by Gnolls can be set to Warned or Unwarned. Gnolls can see which\
+      \ quarry won\u2019t receive tracking warnings."
+  - rscadd: Dragons can use Lick the Wounds on themselves or someone nearby.
+  - bugfix: Lick the Wounds safely handles invalid targets and heals characters without
+      a mind.
+  - sound: Lick the Wounds plays its sound when the cast succeeds.
+  - rscadd: Estocs and slings can now be twirled.
+  - qol: You can now repair gear with hammers, needles, and repair kits on tree stumps
+      and ancient logs.
+  - rscadd: Goldface and Silverface sell Peddler Carts with matching keys.
+2026-12-07:
+  _Rarity:
+  - qol: Optimized loading and reopening the crafting menu.
+  - bugfix: Fixed FTing while shapeshifted not releasing the character's name, resulting
+      in random names if respawning.
+  - qol: The Remember a Triumph popup now shows the benefits too (right-click Sanity
+      HUD icon).
+  - bugfix: "Becoming an Assassin no longer closes your job\u2019s subclass picker.\
+      \ The Assassin stat picker opens once subclass setup is complete."
+  - bugfix: Player familiars keep their chosen colors after being shocked.
+  - bugfix: Mist Lynxes stay translucent when toggling sneak in bright light.
+  - bugfix: "NPCs that would spawn inside a pitched tent now spawn outside it when\
+      \ there\u2019s a clear spot nearby."
+  - bugfix: Packing up a tent now removes its roof tiles.
+  - rscadd: Dragons and Werewolves now show HERETIC! SHAME! when examined.
+2026-12-08:
+  _Rarity:
+  - bugfix: Tough Skin no longer blocks brushing or snorting powders.
+  - bugfix: Broken Tough Skin no longer protects against bites until it regenerates.
+  - rscadd: You can now pick up Seelies with an empty hand on Help intent.
+  - qol: Changed clients longer reconnecting attempt to be lest restricted.
+  mypingishuge:
+  - qol: Food Mechanics explains how to add liquids, gives seasoning examples, and
+      clarifies how slicing shares seasoning.
+  - map: Added four dried swampweed to the Warden nook chest on Neuhill and Smollhill.
+  - qol: Removed the redundant Triumph Refund message from spawn chat.
+  - bugfix: Moved Gnoll, Dragon, and Verevolf examine warnings below ancestry and
+      above wanted tags.
+  - qol: "The Dragon examine warning now reads \u201CGods above... a Dragon!!\u201D\
+      \ and Gnolls display \u201CHERETIC! SHAME!\u201D"
