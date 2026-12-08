@@ -340,6 +340,11 @@
 2026-12-08:
   GarrusVakarian:
   - rscadd: Combat proposal verbs. Check the OOC tab.
+  SMoto95:
+  - rscadd: Crafting recipe path for blessed logs, lets you craft things with them
+      instead of crafting them, you can already make them using blessed seed powder
+      and cast bless crop on a log while holding the powders.
+  - qol: You can use sliced fruits/veggies to fulfill dendor's harvest once more.
   _Rarity:
   - bugfix: Tough Skin no longer blocks brushing or snorting powders.
   - bugfix: Broken Tough Skin no longer protects against bites until it regenerates.
@@ -378,3 +383,5 @@
   - qol: Footprints and clues explain their Marking requirements in the Mechanics
       dropdown.
   - bugfix: New footprints no longer overwrite door and window clues.
+  - bugfix: Direct melee hits now properly damage dropped armor, weapons, shields,
+      and work tools.

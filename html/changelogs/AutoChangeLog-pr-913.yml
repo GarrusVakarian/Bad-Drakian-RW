@@ -1,5 +1,0 @@
-author: "SMoto95"
-delete-after: True
-changes:
-  - rscadd: "Crafting recipe path for blessed logs, lets you craft things with them instead of crafting them, you can already make them using blessed seed powder and cast bless crop on a log while holding the powders."
-  - qol: "You can use sliced fruits/veggies to fulfill dendor's harvest once more."
