@@ -348,3 +348,7 @@
       clarifies how slicing shares seasoning.
   - map: Added four dried swampweed to the Warden nook chest on Neuhill and Smollhill.
   - qol: Removed the redundant Triumph Refund message from spawn chat.
+  - bugfix: Moved Gnoll, Dragon, and Verevolf examine warnings below ancestry and
+      above wanted tags.
+  - qol: "The Dragon examine warning now reads \u201CGods above... a Dragon!!\u201D\
+      \ and Gnolls display \u201CHERETIC! SHAME!\u201D"
