@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Direct melee hits now properly damage dropped armor, weapons, shields, and work tools."
