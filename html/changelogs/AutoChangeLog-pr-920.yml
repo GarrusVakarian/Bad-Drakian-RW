@@ -1,4 +1,0 @@
-author: "SMoto95"
-delete-after: True
-changes:
-  - balance: "Makes broken soulbind a temporary 15 minutes debuff instead of a permanent one, and reduce the stats penalty."

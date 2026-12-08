@@ -340,11 +340,16 @@
 2026-12-08:
   GarrusVakarian:
   - rscadd: Combat proposal verbs. Check the OOC tab.
+  JackSage:
+  - balance: Balancejaked Warden Forester area buff from pure WIL/CON to a more balanced
+      mix of WIL/CON/SPE/PER
   SMoto95:
   - rscadd: Crafting recipe path for blessed logs, lets you craft things with them
       instead of crafting them, you can already make them using blessed seed powder
       and cast bless crop on a log while holding the powders.
   - qol: You can use sliced fruits/veggies to fulfill dendor's harvest once more.
+  - balance: Makes broken soulbind a temporary 15 minutes debuff instead of a permanent
+      one, and reduce the stats penalty.
   _Rarity:
   - bugfix: Tough Skin no longer blocks brushing or snorting powders.
   - bugfix: Broken Tough Skin no longer protects against bites until it regenerates.
@@ -385,3 +390,9 @@
   - bugfix: New footprints no longer overwrite door and window clues.
   - bugfix: Direct melee hits now properly damage dropped armor, weapons, shields,
       and work tools.
+  - rscadd: Storyteller Selection on the Character Sheet lets you choose which gods
+      can select you for God's Chosen quests and targeted Divine Interventions.
+  - bugfix: Abyssor's Fish Release and Zizo's Profane Construction check for eligible
+      candidates before rolling.
+  - bugfix: Astrata's Nobility Aspiration can no longer be assigned to clergy.
+  - bugfix: Ravox's Resolve selects an eligible follower with the lowest Strength.
