@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Examining ingredients now shows recipes and direct preparations that use them, as well as what stew they make. Food examine also shows Good and Great Snack or Meal bonuses."
+  - bugfix: "Cooked shellfish, crab cakes, buttered lobster, and roast pork now make their intended stews. A salotack slice makes regular balefire stew."
+  - bugfix: "Adding poison berries to a frosted cake now selects Poison Berry Cake. Both finished cakes share the Berry Cake recipe link."
