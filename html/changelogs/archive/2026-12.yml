@@ -337,3 +337,18 @@
       \ there\u2019s a clear spot nearby."
   - bugfix: Packing up a tent now removes its roof tiles.
   - rscadd: Dragons and Werewolves now show HERETIC! SHAME! when examined.
+2026-12-08:
+  _Rarity:
+  - bugfix: Tough Skin no longer blocks brushing or snorting powders.
+  - bugfix: Broken Tough Skin no longer protects against bites until it regenerates.
+  - rscadd: You can now pick up Seelies with an empty hand on Help intent.
+  - qol: Changed clients longer reconnecting attempt to be lest restricted.
+  mypingishuge:
+  - qol: Food Mechanics explains how to add liquids, gives seasoning examples, and
+      clarifies how slicing shares seasoning.
+  - map: Added four dried swampweed to the Warden nook chest on Neuhill and Smollhill.
+  - qol: Removed the redundant Triumph Refund message from spawn chat.
+  - bugfix: Moved Gnoll, Dragon, and Verevolf examine warnings below ancestry and
+      above wanted tags.
+  - qol: "The Dragon examine warning now reads \u201CGods above... a Dragon!!\u201D\
+      \ and Gnolls display \u201CHERETIC! SHAME!\u201D"

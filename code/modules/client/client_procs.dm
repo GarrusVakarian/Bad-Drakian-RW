@@ -650,6 +650,11 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	Master.UpdateTickRate()
 	return ..()
 
+/// Tell the client to stay disconnected before removing it from the server.
+/client/proc/kick_from_server()
+	tgui_panel?.window?.send_message("game/intentionalDisconnect", force = TRUE)
+	QDEL_IN(src, 1) // Let the disconnect notice reach Dream Seeker first.
+
 /client/Destroy()
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	QDEL_NULL(droning_sound)
