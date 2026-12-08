@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fixed doubled typing indicators during partner dances."
+  - qol: "Smoothed the motion and camera path during partner dances."
