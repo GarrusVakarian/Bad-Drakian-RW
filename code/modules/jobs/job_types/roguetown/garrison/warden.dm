@@ -229,27 +229,27 @@
 			"Steel Messer and Iron Shield (Swords)" = "Steel Messer and Iron Shield",
 			"Kriegsmesser (Swords)" = "Kriegsmesser",
 			"Bronze Warclub and Iron Shield (Maces)" = "Bronze Warclub and Iron Shield",
-			"Goedendag (Maces)" = "Goedendag",
+			"Grand Mace (Maces)" = "Grand Mace",
 			"Bronze War Axe and Iron Shield (Axes)" = "Bronze War Axe and Iron Shield",
-			"Iron Greataxe (Axes)" = "Iron Greataxe",
-			"Bronze Flail and Iron Shield (Whips & Flails)" = "Bronze Flail and Iron Shield",
-			"Militia Thresher (Whips & Flails)" = "Militia Thresher",
+			"Steel Greataxe (Axes)" = "Steel Greataxe",
+			"Steel Flail and Iron Shield (Whips & Flails)" = "Steel Flail and Iron Shield",
+			"Steel Greatflail (Whips & Flails)" = "Steel Greatflail",
 		)
 		var/weapon_label = input(H, "Choose your weapon loadout.", "TAKE UP ARMS") as anything in weapons
 		var/weapon_choice = weapons[weapon_label]
 		switch(weapon_choice)
-			if("Bronze Flail and Iron Shield", "Militia Thresher")
+			if("Steel Flail and Iron Shield", "Steel Greatflail")
 				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
-				if(weapon_choice == "Bronze Flail and Iron Shield")
-					r_hand = /obj/item/rogueweapon/flail/bronze
+				if(weapon_choice == "Steel Flail and Iron Shield")
+					r_hand = /obj/item/rogueweapon/flail/sflail
 					l_hand = /obj/item/rogueweapon/shield/iron
 				else
 					r_hand = null
-					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_thresher
-			if("Billhook", "Iron Greataxe")
-				r_hand = weapon_choice == "Billhook" ? /obj/item/rogueweapon/spear/billhook : /obj/item/rogueweapon/greataxe
+					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_greatflail
+			if("Billhook", "Steel Greataxe")
+				r_hand = weapon_choice == "Billhook" ? /obj/item/rogueweapon/spear/billhook : /obj/item/rogueweapon/greataxe/steel
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
-			if("Steel Messer and Iron Shield", "Kriegsmesser", "Bronze War Axe and Iron Shield", "Bronze Warclub and Iron Shield", "Goedendag")
+			if("Steel Messer and Iron Shield", "Kriegsmesser", "Bronze War Axe and Iron Shield", "Bronze Warclub and Iron Shield", "Grand Mace")
 				backl = /obj/item/rogueweapon/shield/iron
 				beltl = /obj/item/rogueweapon/scabbard/sword
 				r_hand = /obj/item/rogueweapon/sword/short/messer
@@ -262,7 +262,7 @@
 					)
 				if(weapon_choice == "Bronze War Axe and Iron Shield")
 					H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
-				else if(weapon_choice == "Bronze Warclub and Iron Shield" || weapon_choice == "Goedendag")
+				else if(weapon_choice == "Bronze Warclub and Iron Shield" || weapon_choice == "Grand Mace")
 					H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 				else
 					H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
@@ -276,8 +276,8 @@
 				else if(weapon_choice == "Bronze Warclub and Iron Shield")
 					beltl = /obj/item/rogueweapon/mace/warhammer/bronze
 					r_hand = null
-				else if(weapon_choice == "Goedendag")
-					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_goedendag
+				else if(weapon_choice == "Grand Mace")
+					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_grand_mace
 					beltl = null
 					r_hand = null
 
@@ -307,12 +307,12 @@
 	sheathed = new /obj/item/rogueweapon/sword/long/kriegmesser(src)
 	update_icon()
 
-/obj/item/rogueweapon/scabbard/gwstrap/forester_goedendag/Initialize(mapload)
+/obj/item/rogueweapon/scabbard/gwstrap/forester_grand_mace/Initialize(mapload)
 	. = ..()
-	sheathed = new /obj/item/rogueweapon/mace/goden(src)
+	sheathed = new /obj/item/rogueweapon/mace/goden/steel(src)
 	update_icon()
 
-/obj/item/rogueweapon/scabbard/gwstrap/forester_thresher/Initialize(mapload)
+/obj/item/rogueweapon/scabbard/gwstrap/forester_greatflail/Initialize(mapload)
 	. = ..()
-	sheathed = new /obj/item/rogueweapon/flail/peasantwarflail(src)
+	sheathed = new /obj/item/rogueweapon/flail/peasantwarflail/steel(src)
 	update_icon()
