@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Moved Gnoll, Dragon, and Verevolf examine warnings below ancestry and above wanted tags."
+  - qol: "The Dragon examine warning now reads “Gods above... a Dragon!!” and Gnolls display “HERETIC! SHAME!”"
