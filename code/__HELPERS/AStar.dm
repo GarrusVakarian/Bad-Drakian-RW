@@ -32,6 +32,8 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 	var/g		//A* movement cost variable
 	var/heuristic		//A* heuristic variable
 	var/nodes_traversed //count the number of Nodes traversed
+	/// An expanded node is no longer in the open heap.
+	var/expanded = FALSE
 	var/bf		//bitflag for dir to expand.Some sufficiently advanced motherfuckery
 
 /datum/PathNode/New(s,p,pg,ph,pnt,_bf)
@@ -105,16 +107,17 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 			return FALSE
 		maxnodedepth = maxnodes //no need to consider path longer than maxnodes
 	var/datum/path_minheap/open = new /datum/path_minheap() //the open list
-	var/list/openc = new() //open list for node check
+	var/list/nodes_by_turf = list()
 	var/list/path = null //the returned path, if any
 	//initialization
 	var/const/ALL_DIRS = NORTH|SOUTH|EAST|WEST
 	var/datum/PathNode/cur = new /datum/PathNode(start,null,0,call(start,dist)(end, caller),0,ALL_DIRS,1)//current processed turf
 	open.Insert(cur)
-	openc[start] = cur
+	nodes_by_turf[start] = cur
 	//then run the main loop
 	while(caller && length(open.L) && !path)
 		cur = open.Pop() //get the lower f turf in the open list
+		cur.expanded = TRUE
 		//get the lower f node on the open list
 		//if we only want to get near the target, check if we're close enough
 		var/closeenough
@@ -146,22 +149,23 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 			if(source_stairs)
 				T = source_stairs.get_transit_destination(dir_to_check)
 			if(T != exclude)
-				var/datum/PathNode/CN = openc[T]  //current checking turf
+				var/datum/PathNode/CN = nodes_by_turf[T]
 				var/reverse = GLOB.reverse_dir[dir_to_check]
-				var/newg = cur.g + call(cur.source,dist)(T, caller) // add the travel distance between these two tiles to the distance so far
-				if(CN)
-				//is already in open list, check if it's a better way from the current turf
-					CN.bf &= ALL_DIRS^reverse //we have no closed, so just cut off exceed dir.00001111 ^ reverse_dir.We don't need to expand to checked turf.
-					if((newg < CN.g))
-						if(call(cur.source,adjacent)(caller, T, id))
-							CN.setp(cur,newg,CN.heuristic,cur.nodes_traversed+1)
-							open.ReSort(CN)//reorder the changed element in the list
+				var/newg = cur.g + call(cur.source,dist)(T, caller)
+				if(CN && newg >= CN.g)
+					continue
+				if(!call(cur.source,adjacent)(caller, T, id))
+					continue
+				if(CN && !CN.expanded)
+					CN.setp(cur, newg, CN.heuristic, cur.nodes_traversed + 1)
+					CN.bf = ALL_DIRS ^ reverse
+					open.ReSort(CN)
 				else
-				//is not already in open list, so add it
-					if(call(cur.source,adjacent)(caller, T, id)) 
-						CN = new(T,cur,newg,call(T,dist)(end, caller),cur.nodes_traversed+1, ALL_DIRS^reverse)
-						open.Insert(CN)
-						openc[T] = CN
+					// Keep the old expanded node intact for paths that already use it.
+					var/heuristic = CN ? CN.heuristic : call(T,dist)(end, caller)
+					CN = new(T, cur, newg, heuristic, cur.nodes_traversed + 1, ALL_DIRS ^ reverse)
+					open.Insert(CN)
+					nodes_by_turf[T] = CN
 		cur.bf = 0
 		CHECK_TICK
 	//reverse the path to get it from start to finish
@@ -169,8 +173,7 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 		var/path_len = length(path)
 		for(var/i = 1 to round(0.5*path_len))
 			path.Swap(i,path_len-i+1)
-	openc = null
-	//cleaning after us
+
 	return path
 
 /// returns TRUE if there exists a way for caller to (safely) move from src to T. non-z-aware
