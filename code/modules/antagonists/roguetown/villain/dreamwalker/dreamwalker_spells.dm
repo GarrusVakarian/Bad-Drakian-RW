@@ -307,9 +307,8 @@
 		return
 	var/turf/target_turf = get_turf(mark)
 	if(target_turf && !QDELETED(parent_spell) && !parent_spell.is_on_main_map(target_turf))
-		to_chat(user, span_notice("My mark has passed beyond my reach. I can cast Mark Target again."))
+		to_chat(user, span_notice("My mark has passed beyond my reach. I can cast Mark Target to seek another."))
 		parent_spell.finish_recharge()
-		parent_spell.remove_mark(user.mind)
 		return
 	if(revival_mark && !can_track_revival_target(mark))
 		parent_spell?.lose_mark()
