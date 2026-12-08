@@ -1,0 +1,5 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - map: "Smollhill's bath is now public and expanded upon."
+  - map: "Fixed the lack of roofs on mount decap."
