@@ -232,16 +232,16 @@
 			"Goedendag (Maces)" = "Goedendag",
 			"Bronze War Axe and Iron Shield (Axes)" = "Bronze War Axe and Iron Shield",
 			"Iron Greataxe (Axes)" = "Iron Greataxe",
-			"Iron Flail and Iron Shield (Whips & Flails)" = "Iron Flail and Iron Shield",
+			"Bronze Flail and Iron Shield (Whips & Flails)" = "Bronze Flail and Iron Shield",
 			"Militia Thresher (Whips & Flails)" = "Militia Thresher",
 		)
 		var/weapon_label = input(H, "Choose your weapon loadout.", "TAKE UP ARMS") as anything in weapons
 		var/weapon_choice = weapons[weapon_label]
 		switch(weapon_choice)
-			if("Iron Flail and Iron Shield", "Militia Thresher")
+			if("Bronze Flail and Iron Shield", "Militia Thresher")
 				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
-				if(weapon_choice == "Iron Flail and Iron Shield")
-					r_hand = /obj/item/rogueweapon/flail
+				if(weapon_choice == "Bronze Flail and Iron Shield")
+					r_hand = /obj/item/rogueweapon/flail/bronze
 					l_hand = /obj/item/rogueweapon/shield/iron
 				else
 					r_hand = null
