@@ -289,13 +289,6 @@
 /obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/rockhill)
-"abb" = (
-/obj/effect/landmark/start/nightmaiden{
-	jobspawn_override = list("Bathhouse Attendant");
-	delete_after_roundstart = 0
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/town/grove)
 "abc" = (
 /turf/open/floor/rogue/twig/platform,
 /area/rogue/outdoors/rtfield/rockhill/above)
@@ -9523,6 +9516,13 @@
 /obj/structure/roguerock,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet)
+"ero" = (
+/obj/effect/landmark/start/nightmaiden{
+	jobspawn_override = list("Bathhouse Attendant");
+	delete_after_roundstart = 0
+	},
+/turf/open/floor/rogue/tile/harem2,
+/area/rogue/under/town/basement)
 "erU" = (
 /mob/living/simple_animal/hostile/retaliate/rogue/dragon,
 /turf/open/floor/carpet/inn,
@@ -91768,7 +91768,7 @@ vKY
 rDV
 gUY
 dTj
-dTj
+ero
 dTj
 ctz
 ctz
@@ -119203,7 +119203,7 @@ koB
 lPs
 sfx
 qeG
-abb
+qeG
 ydF
 hkU
 aRL
