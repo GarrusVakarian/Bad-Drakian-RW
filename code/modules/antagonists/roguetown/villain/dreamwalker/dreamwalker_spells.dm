@@ -249,7 +249,9 @@
 	if(QDELETED(target) || !target.mind || (excluded_identity && excluded_identity == mark_identity(target)) || !is_on_main_map(get_turf(target)))
 		return FALSE
 	if(target.stat != DEAD)
-		return (target.mind.assigned_role?.title in valid_target_roles) && has_target_player(target) && !HAS_TRAIT(target, TRAIT_DEADITE) && !target.is_risen_deadite()
+		var/datum/job/assigned_job = target.mind.assigned_role
+		var/role_title = istype(assigned_job) ? assigned_job.title : assigned_job
+		return (role_title in valid_target_roles) && has_target_player(target) && !HAS_TRAIT(target, TRAIT_DEADITE) && !target.is_risen_deadite()
 	if(target.buried || failed_corpse_marks?[target] || target.mob_biotypes & MOB_UNDEAD || HAS_TRAIT(target, TRAIT_DNR) || HAS_TRAIT(target, TRAIT_NECRAS_VOW))
 		return FALSE
 	if(!target.get_bodypart(BODY_ZONE_HEAD) || !target.getorganslot(ORGAN_SLOT_BRAIN) || !target.getorganslot(ORGAN_SLOT_HEART) || target.has_foreign_brain())
