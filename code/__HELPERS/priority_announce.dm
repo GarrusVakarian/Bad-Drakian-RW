@@ -1,4 +1,4 @@
-/proc/priority_announce(text, title = "", sound, type , mob/living/sender = null, mob/living/receiver = null, strip_html = TRUE, text_color = null)
+/proc/priority_announce(text, title = "", sound, type , mob/living/sender = null, mob/living/receiver = null, strip_html = TRUE, text_color = null, sound_volume = 100)
 	if(!text)
 		return
 
@@ -27,7 +27,7 @@
 
 		to_chat(M, announcement)
 		if(sound && (M.client.prefs.toggles & SOUND_ANNOUNCEMENTS))
-			M.playsound_local(M, s, 100)
+			M.playsound_local(M, s, sound_volume)
 
 /proc/minor_announce(message, title = "", alert)
 	if(!message)
