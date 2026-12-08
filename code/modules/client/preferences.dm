@@ -1205,10 +1205,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						quirks -= Q
 			if(statpack.name != "Virtuous")
 				virtuetwo = GLOB.virtues[/datum/virtue/none]
-			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>Configure All</a>"
-			if(vice_onboarding)
-				dat += " <a href='?_src_=prefs;preference=vices_menu;task=input' style='color:#f1d669;font-weight:bold;'><small style='margin-left:6px;border:1px solid currentColor;padding:0 3px;'>PICK A VICE</small></a>"
-			dat += "<BR>"
+			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
+			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
 			dat += "<b>Faith:</b> <a href='?_src_=prefs;preference=faith;task=input'>[selected_faith?.name || "FUCK!"]</a><BR>"
 			dat += "<b>Patron:</b> <a href='?_src_=prefs;preference=patron;task=input'>[selected_patron?.name || "FUCK!"]</a><BR>"
