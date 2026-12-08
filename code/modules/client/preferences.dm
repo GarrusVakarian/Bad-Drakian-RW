@@ -39,6 +39,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	//Antag preferences
 	var/list/be_special = list()		//Special role selection
+	var/list/disabled_divine_event_gods = list()
 	var/tmp/old_be_special = 0			//Bitflag version of be_special, used to update old savefiles and nothing more
 										//If it's 0, that's good, if it's anything but 0, the owner of this prefs file's antag choices were,
 										//autocorrected this round, not that you'd need to check that.
@@ -1053,7 +1054,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<a href='?_src_=prefs;preference=parchment_skin'>Parchment: [get_parchment_skin_display_name()]</a>"
 			dat += "</td>"
 
-			dat += "<td style='width:33%;text-align:center'>"
+			dat += "<td style='width:33%;text-align:center;vertical-align:top'>"
+			dat += "<a href='?_src_=prefs;preference=storyteller_selection;task=menu'>Storyteller Selection</a>"
+			dat += "<br>"
 			dat += "<a href='?_src_=prefs;preference=antag;task=menu'>Villain Selection</a>"
 			dat += "</td>"
 
@@ -2003,6 +2006,26 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
 
+/proc/divine_event_god_types()
+	var/static/list/gods = subtypesof(/datum/patron/divine) + subtypesof(/datum/patron/inhumen) + list(/datum/patron/old_god)
+	return gods
+
+/datum/preferences/proc/show_storyteller_selection(mob/user)
+	var/list/dat = list("<p>Choose which gods can select you for God's Chosen quests and Divine Interventions.</p>")
+	dat += "<table style='width:100%'>"
+	for(var/god_type in divine_event_god_types())
+		var/datum/patron/god = GLOB.patronlist[god_type]
+		if(!god)
+			continue
+		var/god_href = url_encode("[god_type]")
+		dat += "<tr><td>[god.name]</td><td style='text-align:right'><a href='?_src_=prefs;preference=storyteller_selection;task=toggle;god=[god_href]'>[(god_type in disabled_divine_event_gods) ? "Disabled" : "Enabled"]</a></td></tr>"
+	dat += "</table><br><center><a href='?_src_=prefs;preference=storyteller_selection;task=close'>Done</a></center>"
+
+	var/datum/browser/noclose/popup = new(user, "storyteller_selection", "<div align='center'>Storyteller Selection</div>", 380, 680)
+	popup.set_window_options("can_close=0")
+	popup.set_content(dat.Join())
+	popup.open(FALSE)
+
 /datum/preferences/proc/toggle_villain_selection(mob/user, role)
 	var/antagonist_type = GLOB.special_roles_rogue[role]
 	if(!antagonist_type || is_banned_from(user.ckey, list(ROLE_SYNDICATE, role)))
@@ -2154,6 +2177,25 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				SetAntag(user)
 			else
 				SetAntag(user)
+	else if(href_list["preference"] == "storyteller_selection")
+		if(!user?.client || user.client != parent || parent.prefs != src)
+			return
+		switch(href_list["task"])
+			if("close")
+				user << browse(null, "window=storyteller_selection")
+			if("toggle")
+				var/god_type = text2path(href_list["god"])
+				if(!(god_type in divine_event_god_types()))
+					return
+				if(god_type in disabled_divine_event_gods)
+					disabled_divine_event_gods -= god_type
+				else
+					disabled_divine_event_gods += god_type
+				save_preferences()
+				show_storyteller_selection(user)
+			if("menu")
+				show_storyteller_selection(user)
+		return TRUE
 	else if(href_list["preference"] == "tgui_ui_prefs")
 		tgui_pref = !tgui_pref
 	else if(href_list["preference"] == "triumphs")

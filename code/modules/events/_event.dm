@@ -407,3 +407,15 @@ GLOBAL_LIST_INIT(badomens, list())
 			used = "The Sun, she is wounded!"
 	if(eventreason && used)
 		priority_announce(used, "Bad Omen", 'sound/misc/evilevent.ogg')
+
+/// True for a connected, living follower who can be assigned an event by this god.
+/mob/living/carbon/human/proc/can_be_selected_for_divine_event(god_type)
+	return stat != DEAD && mind && client?.prefs && istype(patron, god_type) && !(patron.type in client.prefs.disabled_divine_event_gods)
+
+/// Intervention follower thresholds use the same eligibility rules as their recipient pools.
+/proc/get_divine_event_followers(god_type)
+	var/list/followers = list()
+	for(var/mob/living/carbon/human/follower in GLOB.player_list)
+		if(follower.can_be_selected_for_divine_event(god_type))
+			followers += follower
+	return followers
