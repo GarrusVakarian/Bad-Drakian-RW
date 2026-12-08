@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "Changed clients longer reconnecting attempt to be lest restricted."
