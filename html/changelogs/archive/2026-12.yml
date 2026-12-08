@@ -338,11 +338,19 @@
   - bugfix: Packing up a tent now removes its roof tiles.
   - rscadd: Dragons and Werewolves now show HERETIC! SHAME! when examined.
 2026-12-08:
+  GarrusVakarian:
+  - rscadd: Combat proposal verbs. Check the OOC tab.
+  SMoto95:
+  - rscadd: Crafting recipe path for blessed logs, lets you craft things with them
+      instead of crafting them, you can already make them using blessed seed powder
+      and cast bless crop on a log while holding the powders.
+  - qol: You can use sliced fruits/veggies to fulfill dendor's harvest once more.
   _Rarity:
   - bugfix: Tough Skin no longer blocks brushing or snorting powders.
   - bugfix: Broken Tough Skin no longer protects against bites until it regenerates.
   - rscadd: You can now pick up Seelies with an empty hand on Help intent.
   - qol: Changed clients longer reconnecting attempt to be lest restricted.
+  - admin: Made the Banning Panel not shit.
   mypingishuge:
   - qol: Food Mechanics explains how to add liquids, gives seasoning examples, and
       clarifies how slicing shares seasoning.
@@ -352,3 +360,28 @@
       above wanted tags.
   - qol: "The Dragon examine warning now reads \u201CGods above... a Dragon!!\u201D\
       \ and Gnolls display \u201CHERETIC! SHAME!\u201D"
+  - rscadd: Added an Alchemy guide to the Encyclopedia with ingredient sources, cauldron
+      brewing combinations, and alchemy station recipes.
+  - qol: Examining ingredients now shows recipes and direct preparations that use
+      them, as well as what stew they make. Food examine also shows Good and Great
+      Snack or Meal bonuses.
+  - bugfix: Cooked shellfish, crab cakes, buttered lobster, and roast pork now make
+      their intended stews. A salotack slice makes regular balefire stew.
+  - bugfix: Adding poison berries to a frosted cake now selects Poison Berry Cake.
+      Both finished cakes share the Berry Cake recipe link.
+  - qol: Door and window clues are easier to spot when searching.
+  - balance: Door and window clues last 30 minutes and become harder to spot and read
+      half as quickly.
+  - rscadd: Expert trackers can right-click a well-read door or window clue to Mark
+      whoever left it.
+  - rscadd: Door and window clues describe what happened, and clearer lock or latch
+      clues reveal glove traces or fingerprints.
+  - rscadd: Window break clues identify what broke the glass, including the exact
+      thrown item or projectile and its launcher on a Perfect read.
+  - qol: Openable windows and compatible knives explain latch prying in their Mechanics
+      dropdowns.
+  - qol: Footprints and clues explain their Marking requirements in the Mechanics
+      dropdown.
+  - bugfix: New footprints no longer overwrite door and window clues.
+  - bugfix: Direct melee hits now properly damage dropped armor, weapons, shields,
+      and work tools.
