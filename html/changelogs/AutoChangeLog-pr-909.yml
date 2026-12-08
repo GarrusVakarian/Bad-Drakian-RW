@@ -1,0 +1,11 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Door and window clues are easier to spot when searching."
+  - balance: "Door and window clues last 30 minutes and become harder to spot and read half as quickly."
+  - rscadd: "Expert trackers can right-click a well-read door or window clue to Mark whoever left it."
+  - rscadd: "Door and window clues describe what happened, and clearer lock or latch clues reveal glove traces or fingerprints."
+  - rscadd: "Window break clues identify what broke the glass, including the exact thrown item or projectile and its launcher on a Perfect read."
+  - qol: "Openable windows and compatible knives explain latch prying in their Mechanics dropdowns."
+  - qol: "Footprints and clues explain their Marking requirements in the Mechanics dropdown."
+  - bugfix: "New footprints no longer overwrite door and window clues."
