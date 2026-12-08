@@ -163,8 +163,11 @@
 	var/original_dir
 	///Whether this track allows its owner to be Marked
 	var/markable = TRUE
+	var/mark_start_message = "You start taking note of the person's gait, weight and other distinct features."
 	///Base difficulty for noticing these tracks
 	var/base_diff = 11
+	/// Time for age to add one point of difficulty to spotting and reading this track.
+	var/age_penalty_interval = 60 SECONDS
 
 /obj/effect/track/Initialize(mapload)
 	. = ..()
@@ -230,7 +233,7 @@
 	if(!HAS_TRAIT(user, TRAIT_PERFECT_TRACKER))
 		var/diff = base_diff //Base Tracking Difficulty
 		diff += tracking_modifier
-		diff += round((world.time - creation_time) / (60 SECONDS), 1) //Gets more difficult to spot the older.
+		diff += round((world.time - creation_time) / age_penalty_interval, 1)
 		diff += rand(0, 5) //Entropy.
 
 		var/competence = user.STAPER
@@ -254,7 +257,7 @@
 	if(!HAS_TRAIT(user, TRAIT_PERFECT_TRACKER))
 		var/diff = 0
 		diff += tracking_modifier
-		diff += round((world.time - creation_time) / (60 SECONDS), 1)
+		diff += round((world.time - creation_time) / age_penalty_interval, 1)
 		var/competence = abs(user.STAPER - 5)
 		if(user.mind)
 			competence += 5 * user.get_skill_level(/datum/skill/misc/tracking) //Skill is much more relevant for analysis.
@@ -426,58 +429,38 @@
 	this_track.ambiguous_track_type = "beast tracks" //Override proc if your mob has weird tracks.
 
 /mob/living/carbon/human/get_track_info(obj/effect/track/this_track)
-	if(istype(this_track,/obj/effect/track/structure))
-		var/holding = get_active_held_item()
-		var/obj/effect/track/structure/this = this_track
-		var/weapon
-		if(holding)
-			if(istype(holding,/obj/item/rogueweapon))
-				var/static/list/weapon_types = list(/obj/item/rogueweapon/sword, /obj/item/rogueweapon/mace, /obj/item/rogueweapon/spear, /obj/item/rogueweapon/greatsword, /obj/item/rogueweapon/pick, /obj/item/rogueweapon/huntingknife/idagger, /obj/item/rogueweapon/whip, /obj/item/lockpick)
-				for(var/type in weapon_types)
-					if(istype(holding, type))
-						var/obj/item/rogueweapon/found = type
-						weapon = initial(found.name)
-
-			if(weapon)
-				this.tool_used_ambiguous = weapon
-			var/obj/item/I = holding
-			var/skill = I.associated_skill
-			this.tool_used = I.name
-			if(skill)
-				this.skill_level = get_skill_level(skill)
+	if(!(mobility_flags & MOBILITY_STAND)) //Either pulled or crawling.
+		this_track.track_type = "drag marks"
+		this_track.track_type = "drag marks"
 	else
-		if(!(mobility_flags & MOBILITY_STAND)) //Either pulled or crawling.
-			this_track.track_type = "drag marks"
-			this_track.track_type = "drag marks"
+		if(shoes && (shoes.body_parts_covered & FEET))
+			this_track.track_type = "[shoes.name] tracks"
+			this_track.ambiguous_track_type = "footwear tracks"
 		else
-			if(shoes && (shoes.body_parts_covered & FEET))
-				this_track.track_type = "[shoes.name] tracks"
-				this_track.ambiguous_track_type = "footwear tracks"
-			else
-				this_track.track_type = "[dna.species.name] footprints" //Look, I am not going to track the species of every single leg you do surgical malpractice with, so this will do.
-				this_track.ambiguous_track_type = "humanoid footprints"
+			this_track.track_type = "[dna.species.name] footprints" //Look, I am not going to track the species of every single leg you do surgical malpractice with, so this will do.
+			this_track.ambiguous_track_type = "humanoid footprints"
 
-		var/bonus_weight = 0
-		if(wear_armor)
-			switch(wear_armor.armor_class)
-				if(ARMOR_CLASS_HEAVY)
-					bonus_weight += 1
-				if(ARMOR_CLASS_MEDIUM)
-					bonus_weight = 0.5
-				else
-		if(wear_shirt)
-			switch(wear_shirt.armor_class)
-				if(ARMOR_CLASS_HEAVY)
-					bonus_weight += 1
-				if(ARMOR_CLASS_MEDIUM)
-					bonus_weight = 0.5
-				else
-		switch(bonus_weight)
-			if(2 to INFINITY)
-				this_track.depth = "very deep"
-			if(1 to 2)
-				this_track.depth = "deep"
+	var/bonus_weight = 0
+	if(wear_armor)
+		switch(wear_armor.armor_class)
+			if(ARMOR_CLASS_HEAVY)
+				bonus_weight += 1
+			if(ARMOR_CLASS_MEDIUM)
+				bonus_weight = 0.5
 			else
+	if(wear_shirt)
+		switch(wear_shirt.armor_class)
+			if(ARMOR_CLASS_HEAVY)
+				bonus_weight += 1
+			if(ARMOR_CLASS_MEDIUM)
+				bonus_weight = 0.5
+			else
+	switch(bonus_weight)
+		if(2 to INFINITY)
+			this_track.depth = "very deep"
+		if(1 to 2)
+			this_track.depth = "deep"
+		else
 	return //This is needed at the moment.
 
 //Checks if the mob should create a track, and creates one if the case (potentially replacing older tracks on the turf)
@@ -493,7 +476,11 @@
 		return
 	if(!prob(probability))
 		return
-	var/obj/effect/track/old_track = locate() in new_turf
+	var/obj/effect/track/old_track
+	for(var/obj/effect/track/possible_track in new_turf)
+		if(possible_track.type == /obj/effect/track)
+			old_track = possible_track
+			break
 	var/obj/effect/track/new_track = SStracks.get_track(/obj/effect/track, new_turf)
 	if(old_track)
 		new_track.overwrites = 1 + old_track.overwrites
@@ -534,36 +521,88 @@
 	if(bonus_weight)
 		. *= (1 + bonus_weight)
 
+/// Record the evidence at the time of the interaction, including when there is no living actor to Mark.
+/proc/leave_structure_clue(turf/location, mob/living/actor, action, obj/item/tool, hand_traces = FALSE, impact_name, impact_kind, launcher_name)
+	if(!location)
+		return
+	var/obj/effect/track/structure/clue = SStracks.get_track(/obj/effect/track/structure, location)
+	clue.action_description = action
+	if(tool)
+		clue.record_tool(tool, actor, hand_traces ? /datum/skill/misc/lockpicking : tool.associated_skill)
+	else
+		clue.tool_used = impact_name
+		clue.tool_used_ambiguous = impact_kind
+		clue.launcher_used = launcher_name
+	if(hand_traces && ishuman(actor))
+		var/mob/living/carbon/human/human = actor
+		clue.record_hand_traces(human.gloves)
+	clue.handle_creation(actor)
+
 /obj/effect/track/structure
 	name = "clue"
 	real_icon_state = "tracks_structure"
 	markable = FALSE
+	base_diff = 7
+	age_penalty_interval = 120 SECONDS
+	mark_start_message = "You study the clue to pick out the trail."
 	var/skill_level
 	var/tool_used
 	var/tool_used_ambiguous
-	var/is_silver
+	var/launcher_used
+	var/action_description
+	/// With a glove name this is its material. On its own, "bare hands" represents fingerprints.
+	var/hand_trace
+	var/glove_type
 
 /obj/effect/track/structure/soft_reset()
 	..()
 	skill_level = null
 	tool_used = null
 	tool_used_ambiguous = null
-	is_silver = null
+	launcher_used = null
+	action_description = null
+	hand_trace = null
+	glove_type = null
+
+/obj/effect/track/structure/proc/record_tool(obj/item/tool, mob/living/actor, skill)
+	tool_used = tool.name
+	if(skill && !QDELETED(actor))
+		skill_level = actor.get_skill_level(skill)
+	var/static/list/tool_types = list(/obj/item/rogueweapon/sword, /obj/item/rogueweapon/mace, /obj/item/rogueweapon/spear, /obj/item/rogueweapon/greatsword, /obj/item/rogueweapon/pick, /obj/item/rogueweapon/huntingknife, /obj/item/rogueweapon/whip, /obj/item/lockpick)
+	for(var/obj/item/tool_type as anything in tool_types)
+		if(istype(tool, tool_type))
+			tool_used_ambiguous = initial(tool_type.name)
+			break
+
+/obj/effect/track/structure/proc/record_hand_traces(obj/item/gloves)
+	if(!gloves)
+		hand_trace = "bare hands"
+		return
+	glove_type = initial(gloves.name)
+	if(istype(gloves, /obj/item/clothing/gloves/roguetown/plate) || istype(gloves, /obj/item/clothing/gloves/roguetown/chain) || ispath(gloves.smeltresult, /obj/item/ingot))
+		hand_trace = "metal"
+	else if(istype(gloves, /obj/item/clothing/gloves/roguetown/leather) || istype(gloves, /obj/item/clothing/gloves/roguetown/otavan) || istype(gloves, /obj/item/clothing/gloves/roguetown/angle) || ispath(gloves.salvage_result, /obj/item/natural/hide))
+		hand_trace = "leather"
+	else
+		hand_trace = "cloth"
 
 /obj/effect/track/structure/handle_creation(mob/living/track_source)
-	creator = track_source
-	RegisterSignal(track_source, COMSIG_QDELETING, PROC_REF(on_related_mob_deleted))
+	if(!QDELETED(track_source))
+		creator = track_source
+		RegisterSignal(creator, COMSIG_QDELETING, PROC_REF(on_related_mob_deleted))
 	creation_time = world.time
-	track_source.get_track_info(src)
-	real_image = image(icon, src, real_icon_state, ABOVE_OPEN_TURF_LAYER, track_source.dir)
-	expiry_time = world.time + 15 MINUTES
+	real_image = image(icon, src, real_icon_state, ABOVE_OPEN_TURF_LAYER, creator ? creator.dir : SOUTH)
+	expiry_time = world.time + 30 MINUTES
 	SStracks.add_track(src)
 
+/obj/effect/track/structure/check_reveal(mob/living/user)
+	return world.time < expiry_time && ..()
+
 /obj/effect/track/structure/knowledge_readout(mob/user, knowledge)
-	if(tool_used_ambiguous)
-		. += "Looks like the marks of some kind of \the <font color = '#0d5381'>[tool_used_ambiguous]</font><br>"
-	else if(!tool_used)
-		. += "I have no clue what broke this."
+	if(action_description)
+		. += "[action_description]<br>"
+	if(tool_used_ambiguous && (knowledge < ANALYSIS_PERFECT || !tool_used))
+		. += "Looks like the marks of some kind of <font color = '#0d5381'>[html_encode(tool_used_ambiguous)].</font><br>"
 	if(knowledge > ANALYSIS_TERRIBLE && creator == user)
 		. += "[span_nicegreen("These are your own tracks!")]<br>"
 	if(knowledge < ANALYSIS_DECENT)
@@ -580,26 +619,44 @@
 	if(knowledge >= ANALYSIS_GOOD)
 		if(skill_level)
 			. += "The person was at <font color = '#ebebeb'>[SSskills.level_names_plain[skill_level]]</font> skill level with this item.<br>"
+		if(hand_trace == "bare hands")
+			. += knowledge >= ANALYSIS_PERFECT ? "Clear fingerprints show they worked bare-handed.<br>" : "Fingerprints suggest bare hands.<br>"
+		else if(hand_trace)
+			. += "The marks suggest [hand_trace] gloves.<br>"
 	if(knowledge >= ANALYSIS_PERFECT)
-		. += "It looks to be the distinct markings of \the <font color = '#5ca2d1'>[tool_used].</font><br>"
+		if(tool_used)
+			. += "These marks were left by <font color = '#5ca2d1'>[html_encode(tool_used)].</font><br>"
+		if(launcher_used)
+			. += "It was fired from <font color = '#5ca2d1'>[html_encode(launcher_used)].</font><br>"
+		if(glove_type)
+			. += "The glove marks match <font color = '#5ca2d1'>[html_encode(glove_type)].</font><br>"
+	if(ishuman(user) && !QDELETED(creator) && can_mark_from_track(user))
+		var/mob/living/carbon/human/tracker = user
+		if(tracker.get_skill_level(/datum/skill/misc/tracking) >= SKILL_LEVEL_EXPERT)
+			. += span_nicegreen("<i><font size = 2>Right-click this clue to Mark whoever left it.</font></i>")
 	return .
 
-/obj/effect/track/structure/attack_right(mob/user)
-	to_chat(user,span_info("You can't distinguish an object like this."))
-	return
+/// Whether this evidence can start a Mark. Clues can start a Mark without highlighting as footprints.
+/obj/effect/track/proc/can_mark_from_track(mob/user)
+	return markable
+
+/obj/effect/track/structure/can_mark_from_track(mob/user)
+	return world.time < expiry_time && known_by[user] >= ANALYSIS_GOOD
 
 /obj/effect/track/attack_right(mob/user)
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		if(H.get_skill_level(/datum/skill/misc/tracking) > SKILL_LEVEL_JOURNEYMAN)	//Expert+
-			if(!markable)
-				to_chat(H, span_warning("This is not enough to Mark them. I need proper tracks."))
-				return
-			to_chat(H, span_info("You start taking note of the person's gait, weight and other distinct features."))
+		if(H.get_skill_level(/datum/skill/misc/tracking) >= SKILL_LEVEL_EXPERT)
 			var/mob/living/marked_creator = creator
+			if(QDELETED(marked_creator) || !can_mark_from_track(H))
+				to_chat(H, span_warning("This is not enough to Mark them. I need clearer evidence."))
+				return
+			to_chat(H, span_info(mark_start_message))
 			var/mark_generation = track_generation
-			if(do_after(user, (50 - H.STAPER*2)))
-				if(QDELETED(src) || QDELETED(H) || QDELETED(marked_creator) || !marked_creator || !markable || creator != marked_creator || track_generation != mark_generation)
+			if(do_after(user, (50 - H.STAPER*2), target = src))
+				if(QDELETED(src) || QDELETED(H) || QDELETED(marked_creator) || creator != marked_creator || track_generation != mark_generation)
+					return
+				if(H.get_skill_level(/datum/skill/misc/tracking) < SKILL_LEVEL_EXPERT || !can_mark_from_track(H))
 					return
 				H.set_tracking_mark(marked_creator)
 				to_chat(H, span_warning("You've marked this person. Previously discovered tracks have been updated, and you'll notice their new tracks."))

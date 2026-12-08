@@ -32,6 +32,12 @@
 /obj/effect/track/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Right-click the HUD eye to search for tracks and hidden dangers. Perception and Tracking improve your search.")
+	if(markable)
+		. += span_info("With Expert Tracking or higher, right-click this track to Mark whoever left it.")
+
+/obj/effect/track/structure/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Clues last 30 real minutes. With Expert Tracking or higher, right-click a clue with a Good or Perfect read to Mark whoever left it.")
 
 /obj/item/restraints/legcuffs/beartrap/get_mechanics_examine(mob/user)
 	. = ..()
