@@ -742,10 +742,12 @@ SUBSYSTEM_DEF(gamemode)
 	dat += "<BR>Active Players: [active_players]   (Royalty: [royalty], Garrison: [garrison], Town Workers: [constructor], Holy Warriors: [holy_warrior])"
 	dat += "<BR>Effective Population: [effective_pop] (Total: [active_players] + Garrison Bonus: [garrison * 2] + Holy Warrior Bonus: [holy_warrior * 2])"
 	dat += "<BR>Antagonist Count vs Maximum: [get_antag_count()] / [get_antag_cap()]"
-	var/chaos_name = "Medium"
+	var/chaos_name = "None"
 	switch(level)
 		if(1)
 			chaos_name = "Low"
+		if(2)
+			chaos_name = "Medium"
 		if(3)
 			chaos_name = "High"
 	dat += "<BR>Chaos Level: [chaos_name]"
