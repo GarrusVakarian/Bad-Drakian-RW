@@ -337,3 +337,8 @@
       \ there\u2019s a clear spot nearby."
   - bugfix: Packing up a tent now removes its roof tiles.
   - rscadd: Dragons and Werewolves now show HERETIC! SHAME! when examined.
+2026-12-08:
+  _Rarity:
+  - bugfix: Tough Skin no longer blocks brushing or snorting powders.
+  - bugfix: Broken Tough Skin no longer protects against bites until it regenerates.
+  - rscadd: You can now pick up Seelies with an empty hand on Help intent.

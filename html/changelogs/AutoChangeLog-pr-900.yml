@@ -1,4 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - rscadd: "You can now pick up Seelies with an empty hand on Help intent."
