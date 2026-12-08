@@ -24,7 +24,9 @@ GLOBAL_LIST_EMPTY(castifico_penance_records)
 	return ..()
 
 /// Retain the public identification of the claimed crimes while their sentence is pending.
-/datum/castifico_penance_record/proc/archive_bounties(list/bounties)
+/datum/castifico_penance_record/proc/archive_bounties(mob/living/subject, list/bounties)
+	if((subject.real_name in GLOB.excommunicated_players) || HAS_TRAIT(subject, TRAIT_EXCOMMUNICATED))
+		heretic_recognition = max(heretic_recognition, BOUNTY_RECOGNITION_FACE)
 	for(var/datum/bounty/claimed_bounty as anything in bounties)
 		claimed_bounties += claimed_bounty
 		if(claimed_bounty.target)
@@ -967,7 +969,7 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 		record = new
 		record.subject_name = M.real_name
 		record.clears_outlaw_decree = M.real_name in GLOB.outlawed_players
-	record.archive_bounties(bounties)
+	record.archive_bounties(M, bounties)
 	record.paid_amount += reward
 	record.remaining_duration = max(1, collar.sentence_end_time - world.time)
 	record.escaped = FALSE

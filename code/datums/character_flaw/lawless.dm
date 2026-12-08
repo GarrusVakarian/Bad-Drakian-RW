@@ -52,6 +52,8 @@
 		REMOVE_TRAIT(H, TRAIT_NOBLE, ADVENTURER_TRAIT)
 		ADD_TRAIT(H, TRAIT_DISGRACED_NOBLE, TRAIT_GENERIC)
 		H.is_noble()
+	if(visibility == "face" && issuer != "justiciary")
+		GLOB.excommunicated_players |= H.real_name
 	to_chat(H, span_notice("There's a sum of mammons on my head... better lay low."))
 
 /datum/charflaw/lawless/proc/replace_flaw(mob/living/carbon/human/H)
