@@ -33,7 +33,6 @@
 		/datum/job/roguetown/chaplain,
 		/datum/job/roguetown/magician,
 
-		/datum/job/roguetown/prince,
 		/datum/job/roguetown/hand,
 		/datum/job/roguetown/lady,
 		/datum/job/roguetown/baron,
@@ -69,6 +68,7 @@
 
 		)
 	slot_adjust = list(
+		/datum/job/roguetown/prince = 1,
 		/datum/job/roguetown/knight = 1,
 		/datum/job/roguetown/squire = 1,
 		/datum/job/roguetown/wapprentice = 1,
