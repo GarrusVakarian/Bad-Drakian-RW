@@ -44,13 +44,17 @@
 	set waitfor = FALSE
 	// Minimal sleep to defer initialization to after client constructor
 	sleep(1 TICKS)
+	if(QDELETED(src) || QDELETED(client) || client.tgui_panel != src || window?.client != client)
+		return
 	initialized_at = world.time
 	// Perform a clean initialization
-	window.initialize(
+	if(!window.initialize(
 		strict_mode = TRUE,
 		assets = list(
 			get_asset_datum(/datum/asset/simple/tgui_panel),
-		))
+		)))
+		window.status = TGUI_WINDOW_CLOSED
+		return
 	window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/fontawesome))
 	window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/tgfont))
 	window.send_asset(get_asset_datum(/datum/asset/simple/roguefonts))
