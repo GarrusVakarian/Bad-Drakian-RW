@@ -270,7 +270,8 @@
 		mark.assassin_warning_due = WEAKREF(mind)
 		mark.assassin_warning_body = WEAKREF(target)
 		mark.assassin_warning_at = world.time
-	if(target.health < target.crit_threshold || target.get_bleed_rate() > 0)
+	var/bled_out = target.get_blood_volume() <= BLOOD_VOLUME_SURVIVE && !HAS_TRAIT(target, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(target, TRAIT_NO_BLOODLOSS_EFFECTS)
+	if(target.health <= target.crit_threshold || bled_out || target.getOxyLoss() > 75 || HAS_TRAIT(target, TRAIT_DEATHS_DOOR) || target.get_bleed_rate() > 0)
 		to_chat(src, span_warning("I must stabilize them and stop their bleeding before leaving them alive."))
 		return
 	to_chat(target, span_warning("[src] delivers a warning and spares you. Your mark has been settled."))

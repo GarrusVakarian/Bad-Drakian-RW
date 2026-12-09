@@ -657,19 +657,20 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	if(ishuman(recipient))
 		var/mob/living/carbon/human/human_recipient = recipient
 		recipient_identity = human_recipient.get_shapeshift_owner()
-	var/list/listed_targets = list()
 	for(var/mob/living/carbon/target in GLOB.mob_living_list)
-		if(QDELETED(target) || target.stat == DEAD || !get_assassin_mark_type(target))
+		if(QDELETED(target) || target.stat == DEAD)
+			continue
+		var/mark_type = get_assassin_mark_type(target)
+		if(!mark_type)
 			continue
 		var/mob/living/carbon/original = target
 		if(ishuman(target))
 			var/mob/living/carbon/human/human_target = target
-			original = human_target.get_shapeshift_owner()
-		if(!original || original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy) || (original in listed_targets))
-			continue
-		listed_targets += original
-		var/mark_type = get_assassin_mark_type(original)
-		if(!mark_type)
+			var/mob/living/carbon/human/identity = human_target.get_shapeshift_owner()
+			if(human_target != identity?.get_shapeshift_actor())
+				continue
+			original = identity
+		if(original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy))
 			continue
 		output += "<br>[html_encode(original.real_name)] — [mark_type]"
 		if(original.job)
@@ -678,6 +679,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 	if(window)
 		recipient << browse(output,"window=memory")
+	return output
 
 // Graggar culling event - tells people where the other is.
 /datum/mind/proc/recall_culling(mob/recipient, window=1)
