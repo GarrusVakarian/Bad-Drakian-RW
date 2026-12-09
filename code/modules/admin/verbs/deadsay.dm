@@ -80,7 +80,7 @@
 		return
 
 	var/rank_name
-	var/player_name = mob.name
+	var/player_name = isnewplayer(speaker) ? key : speaker.name
 	var/deadbarks = pick("moans", "groans", "complains", "whines")
 	var/adjectives = pick("Ghastly", "Spectral", "Phantom", "Spooky")
 
@@ -106,4 +106,4 @@
 			prefix += "([mob.ckey]) <A href='?_src_=holder;[HrefToken()];adminplayeropts=[REF(mob)]]'>\[PP\]</font></a>"
 
 		var/rendered = span_gamedeadsay("<span class='prefix'>[prefix]</span> <span class='name'>[rank_name ? "([rank_name])" : ""][player_name]</span> [deadbarks], <span class='message'>\"[message_html]\"</span>")
-		to_chat(recipient, rendered)
+		to_chat(recipient, rendered, type = MESSAGE_TYPE_DEADCHAT)
