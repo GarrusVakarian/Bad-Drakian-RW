@@ -140,6 +140,8 @@
 		var/datum/body_marking/BM = GLOB.body_markings[key]
 		if(BM.taur_body_type)
 			continue
+		if(BM.renders_as_hair && (raised_skin || !is_human_part_visible(human_owner, HIDEHAIR)))
+			continue
 
 		var/render_limb_string = specific_render_zone
 		if(BM.gendered && (!BM.gender_only_chest || specific_render_zone == BODY_ZONE_CHEST))
@@ -161,7 +163,7 @@
 				raised_marking_icons[cache_key] = raised_marking
 			accessory_overlay = mutable_appearance(raised_marking, layer = -aux_layer)
 		else
-			accessory_overlay = mutable_appearance(BM.icon, marking_state, specific_layer)
+			accessory_overlay = mutable_appearance(BM.icon, marking_state, BM.renders_as_hair ? -HAIR_LAYER : specific_layer)
 		if(override_color)
 			accessory_overlay.color = "#[override_color]"
 		else
