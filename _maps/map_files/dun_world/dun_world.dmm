@@ -141845,56 +141845,6 @@
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town/manor)
-"dYW" = (
-/obj/effect/decal/edge{
-	color = "#3f3f3f";
-	dir = 8
-	},
-/obj/machinery/light/rogue/candle/l{
-	pixel_x = 0;
-	pixel_y = -32
-	},
-/obj/structure/roguemachine/atm{
-	location_tag = "Inquisition Manor";
-	mammonsiphoned = 250;
-	pixel_x = 32;
-	pixel_y = 0
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/inq)
-"lnG" = (
-/obj/structure/closet/crate/roguecloset,
-/obj/item/rogueweapon/huntingknife/chefknife,
-/obj/item/reagent_containers/glass/bucket,
-/obj/item/reagent_containers/glass/bucket,
-/obj/machinery/light/rogue/candle/l,
-/obj/item/reagent_containers/glass/bucket/pot,
-/obj/item/cooking/pan,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/inq)
-"slm" = (
-/obj/effect/decal/edge{
-	color = "#3f3f3f"
-	},
-/obj/structure/closet/crate/roguecloset,
-/obj/item/cooking/platter/silver,
-/obj/item/cooking/platter/silver,
-/obj/item/cooking/platter/silver,
-/obj/item/cooking/platter/silver,
-/obj/item/reagent_containers/glass/bowl/silver,
-/obj/item/reagent_containers/glass/bowl/silver,
-/obj/item/reagent_containers/glass/bowl/silver,
-/obj/item/reagent_containers/glass/bowl/silver,
-/obj/item/kitchen/fork/silver,
-/obj/item/kitchen/fork/silver,
-/obj/item/kitchen/fork/silver,
-/obj/item/kitchen/fork/silver,
-/obj/item/kitchen/spoon/silver,
-/obj/item/kitchen/spoon/silver,
-/obj/item/kitchen/spoon/silver,
-/obj/item/kitchen/spoon/silver,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/inq)
 (1,1,1) = {"
 yjO
 yjO
@@ -307027,7 +306977,7 @@ dTp
 gPk
 hUA
 gEW
-dYW
+sCg
 dTp
 pcr
 hBX
@@ -307931,8 +307881,8 @@ dTp
 cRa
 vrL
 aql
-slm
-lnG
+ybj
+myc
 fii
 tnJ
 asY
