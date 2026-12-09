@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Strip All in the IC tab removes clothing after a timed action and keeps underwear, stockings, rings, chastity devices, and cursed collars equipped. You can assign a shortcut in Keybinds."

@@ -407,3 +407,14 @@
   - bugfix: Configure All is highlighted while the vice reminder is active.
   - bugfix: Fixed doubled typing indicators during partner dances.
   - qol: Smoothed the motion and camera path during partner dances.
+2026-12-09:
+  mypingishuge:
+  - bugfix: Hovering Seelie can fly over adult and small maneaters without triggering
+      them.
+  - bugfix: Medium shirts now count alongside outer armor for track depth and the
+      chance of leaving tracks.
+  - rscadd: Strip All in the IC tab removes clothing after a timed action and keeps
+      underwear, stockings, rings, chastity devices, and cursed collars equipped.
+      You can assign a shortcut in Keybinds.
+  - bugfix: Footprints explain when the person who left them is no longer here to
+      Mark.
