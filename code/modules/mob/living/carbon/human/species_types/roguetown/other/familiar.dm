@@ -37,10 +37,10 @@
 	. = ..()
 	if(flight_capable)
 		flying = TRUE
-		verbs += list(
+		add_verb(src, list(
 			/mob/living/carbon/human/species/familiar/proc/fly_up,
 			/mob/living/carbon/human/species/familiar/proc/fly_down
-		)
+		))
 
 /mob/living/carbon/human/species/familiar/death(gibbed, nocutscene = FALSE)
 	var/was_alive = (stat != DEAD)

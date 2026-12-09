@@ -375,7 +375,7 @@
 	allocated += cocoon
 	TEST_ASSERT(isarachnid(patient), "Wrapping must preserve the other Arachnid's species.")
 	var/start = world.time
-	patient.resist()
+	patient.execute_resist()
 	TEST_ASSERT_EQUAL(world.time, start, "The actual Resist command must not start a timed struggle for another Arachnid.")
 	TEST_ASSERT_EQUAL(patient.loc, get_step(center, EAST), "The recipient must be released on its own original tile.")
 	TEST_ASSERT(cocoon.opened, "The instant exit must leave an opened shell.")

@@ -125,7 +125,7 @@
 		if(recipient.charflaw.type == /datum/charflaw/colorblind)
 			to_chat(recipient, "Your eyes have become permanently colorblind.")
 		else
-			recipient.verbs += /mob/living/carbon/human/proc/toggleblindness
+			add_verb(recipient, /mob/living/carbon/human/proc/toggleblindness)
 
 //VALMORIAN: Performer retired and moved to background.dm (background/performer) - see
 //modular_azurepeak/virtues/retired.dm for the stub that keeps old saves resolving.

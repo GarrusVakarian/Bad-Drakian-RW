@@ -113,6 +113,7 @@
 	return null
 
 /client/MouseDown(object, location, control, params)
+	flush_pending_map_click()
 	item_pickup_press_params = null
 	item_pickup_press_turf = null
 	charge_was_blocked_by_cooldown = FALSE
@@ -266,6 +267,7 @@
 	return TRUE
 
 /client/MouseUp(object, location, control, params)
+	flush_pending_map_click()
 	var/press_params = item_pickup_press_params
 	var/turf/press_turf = item_pickup_press_turf
 	item_pickup_press_params = null
@@ -529,6 +531,7 @@
 	return
 
 /client/MouseDrop(src_object, over_object, src_location, over_location, src_control, over_control, params)
+	flush_pending_map_click()
 	if (middragatom == src_object)
 		middragtime = 0
 		middragatom = null

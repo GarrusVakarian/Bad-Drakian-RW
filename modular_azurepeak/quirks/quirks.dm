@@ -581,8 +581,8 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	incompatible_vices = list(/datum/charflaw/mute, /datum/charflaw/unintelligible)
 
 /datum/quirk/secondvoice/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.verbs += /mob/living/carbon/human/proc/changevoice
-	recipient.verbs += /mob/living/carbon/human/proc/swapvoice
+	add_verb(recipient, /mob/living/carbon/human/proc/changevoice)
+	add_verb(recipient, /mob/living/carbon/human/proc/swapvoice)
 
 /datum/quirk/ugly
 	name = "Ugly"
