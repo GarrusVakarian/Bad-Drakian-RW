@@ -1,7 +1,7 @@
 /datum/vote/chaos
 	name = "chaos"
 	default_message = "Vote for a package of three round modifiers."
-	override_question = "Which round modifier package should we play?"
+	override_question = "Which round modifier should we play?"
 	count_method = VOTE_COUNT_METHOD_SINGLE
 	winner_method = VOTE_WINNER_METHOD_SIMPLE
 	var/list/packages
