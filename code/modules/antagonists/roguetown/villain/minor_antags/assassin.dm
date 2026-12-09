@@ -207,9 +207,9 @@
 /proc/assassin_mark_description(mark_type)
 	switch(mark_type)
 		if(ASSASSIN_MARK_DUEL)
-			return "An Assassin may seek me out and challenge me. I can accept or decline. An accepted duel ends when either fighter yields or falls."
+			return "I may be challenged to a duel by an Assassin. If I accept, it ends when either of us yields or falls."
 		if(ASSASSIN_MARK_PUNISHMENT)
-			return "An Assassin has been hired to teach me a lesson. I can fight back, flee, or yield. Their contract calls for me to be left alive."
+			return "I may be hunted by an Assassin hired to teach me a lesson and leave me alive. I can fight back, flee, or yield."
 		if(ASSASSIN_MARK_DEATH)
 			return "I may be permanently killed without escalation, and my soul can be trapped."
 
