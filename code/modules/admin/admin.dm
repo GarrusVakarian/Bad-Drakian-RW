@@ -1314,7 +1314,7 @@
 			if(message)
 				to_chat(C, message)
 			kicked_client_names.Add("[C.key]")
-			qdel(C)
+			C.kick_from_server()
 	return kicked_client_names
 
 //returns 1 to let the dragdrop code know we are trapping this event

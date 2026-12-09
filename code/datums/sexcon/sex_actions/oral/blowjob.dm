@@ -40,7 +40,7 @@
 		var/burst_count = target.sexcon.get_load_bursts()
 		var/extra_per_burst = target.sexcon.get_oral_intake_extra_volume(!!user.has_status_effect(/datum/status_effect/facial)) / burst_count
 		for(var/i = 1; i <= burst_count; i++)
-			target.sexcon.cum_into(oral = TRUE, splashed_user = user, knot_action = src, knot_swap_roles = TRUE, knot_btm = user, consume_charge = i == 1 ? TRUE : FALSE, oral_extra_volume = extra_per_burst)
+			target.sexcon.cum_into(oral = TRUE, splashed_user = user, knot_action = src, knot_swap_roles = TRUE, knot_btm = user, orifice = tiny_user_licking ? SEX_PART_NULL : SEX_PART_JAWS, consume_charge = i == 1 ? TRUE : FALSE, oral_extra_volume = extra_per_burst, subtle_implantation = do_subtle)
 			sleep(10)
 			if(still_active && !still_active.Invoke())
 				break

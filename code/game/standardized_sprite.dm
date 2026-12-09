@@ -66,6 +66,30 @@
 		centre += tile_size / 2
 	return round(pixel_offset * scale - centre * (1 - scale), 1)
 
+/// Dream Seeker positions the scaled canvas before accounting for the artwork's padding.
+/proc/standardized_beast_sprite_anchor(gnoll, lying, facing)
+	if(gnoll)
+		if(lying)
+			return list(0, 7)
+		switch(facing)
+			if(EAST)
+				return list(2, -4)
+			if(WEST)
+				return list(-1, -4)
+		return list(0, -3)
+
+	// Werewolves use a rotated standing sprite when prone. Both turn angles are used in play.
+	if(lying)
+		if(lying == 270)
+			return list(-8, facing == WEST ? -4 : 0)
+		switch(facing)
+			if(EAST)
+				return list(-8, -4)
+			if(WEST)
+				return list(-8, 0)
+		return list(-8, -3)
+	return list(facing == WEST ? -10 : -6, -8)
+
 /datum/atom_hud/alternate_appearance/basic/standardized_sprite
 	var/refresh_pending = TRUE
 	var/cone_suppressed = FALSE
@@ -122,6 +146,10 @@
 			height = max(height, taur_frame["height"])
 		var/matrix/pose = matrix(body.transform)
 		var/shrink = standardized_sprite_scale(pose, width, height, world.icon_size)
+		var/is_gnoll = istype(body.dna?.species, /datum/species/gnoll)
+		if(is_gnoll && !body.lying)
+			// The 48-pixel canvas has 44 pixels of standing artwork.
+			shrink = min(1, shrink * (48 / 44))
 		if(shrink < 0.999)
 			theImage.appearance = body.appearance
 			theImage.loc = body
@@ -134,6 +162,10 @@
 				// Dream Seeker already anchors the scaled canvas. Compensate for the artwork's vertical padding.
 				theImage.pixel_x = round((body.pixel_x - body.get_standard_pixel_x_offset()) * shrink, 1)
 				theImage.pixel_y = (body.lying ? -5 : -11) + round((body.pixel_y - body.get_standard_pixel_y_offset(body.lying)) * shrink, 1)
+			else if(is_gnoll || istype(body.dna?.species, /datum/species/werewolf))
+				var/list/anchor = standardized_beast_sprite_anchor(is_gnoll, body.lying, body.dir)
+				theImage.pixel_x = anchor[1] + round((body.pixel_x - body.get_standard_pixel_x_offset(body.lying)) * shrink, 1)
+				theImage.pixel_y = anchor[2] + round((body.pixel_y - body.get_standard_pixel_y_offset(body.lying)) * shrink, 1)
 			else
 				theImage.pixel_x = standardized_sprite_offset(body.pixel_x, frame["width"], world.icon_size, shrink)
 				theImage.pixel_y = standardized_sprite_offset(body.pixel_y, frame["height"], world.icon_size, shrink, !body.lying)

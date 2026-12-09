@@ -107,7 +107,7 @@ SUBSYSTEM_DEF(questpool)
 		if(!length(bucket))
 			landmarks_by_type -= qtype
 
-/datum/controller/subsystem/questpool/proc/has_landmark_for_region(type, region)
+/datum/controller/subsystem/questpool/proc/has_landmark_for_region(type, region, available_only = FALSE)
 	var/list/candidates = landmarks_by_type[type]
 	if(!length(candidates))
 		return FALSE
@@ -115,6 +115,8 @@ SUBSYSTEM_DEF(questpool)
 		if(QDELETED(landmark))
 			continue
 		if(region && landmark.region != region)
+			continue
+		if(available_only && !landmark.is_available_for_quest())
 			continue
 		return TRUE
 	return FALSE
@@ -447,7 +449,7 @@ SUBSYSTEM_DEF(questpool)
 	log_event("generate", "blockade-defense in-hand for [ER.name] (faction [Q.faction_id], reward [Q.reward_amount])")
 	return Q
 
-/datum/controller/subsystem/questpool/proc/issue_towner_quest(type, mob/living/carbon/human/poster, posting_tier = TOWNER_POSTING_TIER_MEDIUM, to_hand = FALSE, loadout_variety = null)
+/datum/controller/subsystem/questpool/proc/issue_towner_quest(type, mob/living/carbon/human/poster, posting_tier = TOWNER_POSTING_TIER_MEDIUM, to_hand = FALSE, loadout_variety = null, datum/fund/posting_fund, posting_cost = 0)
 	if(!type || !poster)
 		return null
 	var/datum/quest/Q = instantiate_quest_of_type(type)
@@ -466,18 +468,27 @@ SUBSYSTEM_DEF(questpool)
 	Q.quest_giver_reference = WEAKREF(poster)
 	Q.quest_giver_name = poster.real_name
 	Q.deposit_amount = 0
-	var/datum/threat_region/preferred_region = SSregionthreat.pick_region_for_quest(type)
-	var/region_name = preferred_region?.region_name
-	var/obj/effect/landmark/quest_spawner/landmark = find_quest_landmark(type, region_name)
-	if(!landmark)
-		qdel(Q)
-		return null
-	if(!Q.preview(landmark))
+	var/list/landmarks_by_region = list()
+	for(var/region_name in TQ.get_eligible_regions())
+		var/obj/effect/landmark/quest_spawner/candidate = find_quest_landmark(type, region_name)
+		if(candidate)
+			landmarks_by_region[region_name] = candidate
+	var/datum/threat_region/preferred_region = SSregionthreat.pick_region_for_quest(type, landmarks_by_region)
+	var/obj/effect/landmark/quest_spawner/landmark = preferred_region ? landmarks_by_region[preferred_region.region_name] : null
+	if(!landmark || !Q.preview(landmark))
 		qdel(Q)
 		return null
 	var/turf/landmark_turf = get_turf(landmark)
 	var/turf/origin = get_nearest_ledger_turf(landmark_turf) || landmark_turf
 	Q.reward_amount = Q.calculate_reward(origin, landmark_turf)
+	// Collect the fee only after the posting has a valid encounter. A failed preview never moves funds.
+	if(posting_cost > 0)
+		var/datum/fund/crown_purse = SStreasury.discretionary_fund
+		var/reason = "towner contract posting ([type])"
+		var/paid = posting_fund == crown_purse ? SStreasury.burn(posting_fund, posting_cost, reason) : SStreasury.transfer(posting_fund, crown_purse, posting_cost, reason)
+		if(!paid)
+			qdel(Q)
+			return null
 	if(to_hand)
 		var/scroll_type = Q.get_scroll_type()
 		var/obj/item/quest_writ/scroll = new scroll_type(get_turf(poster))

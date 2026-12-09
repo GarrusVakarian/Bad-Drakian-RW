@@ -2071,7 +2071,8 @@
 			if(M.get_triumphs() <= 0)
 				to_chat(M, span_warning("I haven't TRIUMPHED."))
 				return
-			if(alert(M, "Do you want to remember a TRIUMPH?", "", "Yes", "No") != "Yes")
+			var/prompt = "Spend 1 Triumph?\n\n- Reduce stress by 5 for 10 minutes.\n- Fully restore climax charge, if applicable.\n- Replenish stored eggs, if applicable."
+			if(alert(M, prompt, "Remember a Triumph", "Yes", "No") != "Yes")
 				return
 			if(QDELETED(M) || M.client != buyer || buyer.mob != M)
 				return

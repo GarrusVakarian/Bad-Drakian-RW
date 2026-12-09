@@ -1,3 +1,7 @@
+#define APIARY_MAX_ROUTE_LENGTH 24
+#define APIARY_RETURN_RETRY_DELAY (5 SECONDS)
+#define APIARY_RETURN_RETRY_LIMIT 3
+
 /obj/effect/bees
 	name = "bees"
 	icon = 'icons/obj/structures/apiary.dmi'
@@ -5,8 +9,13 @@
 	pass_flags = PASSTABLE | PASSMOB
 
 	var/atom/target
-	var/obj/effect/bees/merge_target
 	var/obj/structure/apiary/hive
+	var/list/flight_route
+	var/searching_for_route = FALSE
+	var/turf/blocked_step
+	var/list/unreachable_plants
+	var/return_failures = 0
+	var/next_return_attempt = 0
 
 	var/stored_pollen = 0
 	var/bee_count = 1
@@ -49,26 +58,25 @@
 	START_PROCESSING(SSobj, src)
 	update_overlays()
 
-/obj/effect/bees/process()
-	// Handle movement and merging
-	if(merge_target)
-		var/turf/turf = get_step_towards2(src, merge_target)
-		Move(turf, get_dir(src, turf))
-		if(get_dist(merge_target, src) == 0)
-			merge_target.bee_count += bee_count
-			merge_target.update_overlays()
-			merge_target = null
-			hive?.bee_objects -= src
-			qdel(src)
-			return
+/obj/effect/bees/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	if(!QDELETED(hive))
+		hive.bee_objects -= src
+		hive.outside_bees -= bee_count
+	hive = null
+	target = null
+	return ..()
 
-	if(target)
+/obj/effect/bees/process()
+	if(hive)
+		if(target && !pollinating)
+			follow_hive_route()
+			if(QDELETED(src))
+				return
+	else if(target)
 		var/turf/turf = get_step_towards2(src, target)
 		Move(turf, get_dir(src, turf))
 		if(get_dist(target, src) == 0)
-			if(istype(target, /obj/structure/apiary))
-				enter_hive()
-				return
 			target = null
 			try_pollinate()
 
@@ -80,14 +88,83 @@
 			agitated = FALSE
 			attacked_mobs.Cut()
 
+/obj/effect/bees/proc/follow_hive_route()
+	if(searching_for_route || world.time < next_return_attempt)
+		return
+
+	var/turf/destination = get_turf(target)
+	var/turf/current_turf = get_turf(src)
+	if(!destination || !current_turf)
+		fail_hive_route(destination)
+		return
+
+	if(current_turf != destination)
+		if(!length(flight_route) || flight_route[length(flight_route)] != destination)
+			var/atom/route_target = target
+			// AStar may yield while SSobj continues processing.
+			searching_for_route = TRUE
+			var/list/new_route = AStar(src, destination, TYPE_PROC_REF(/turf, Distance_cardinal), APIARY_MAX_ROUTE_LENGTH, adjacent = TYPE_PROC_REF(/turf, apiary_bee_can_cross), exclude = blocked_step, allow_multiz = FALSE)
+			searching_for_route = FALSE
+			if(QDELETED(src) || target != route_target)
+				return
+			flight_route = new_route
+			if(!length(flight_route))
+				blocked_step = null
+				fail_hive_route(destination)
+				return
+			// AStar includes our current turf as its first node.
+			flight_route.Cut(1, 2)
+
+		var/turf/next_step = flight_route[1]
+		if(!next_step || get_dist(src, next_step) != 1 || !Move(next_step, get_dir(src, next_step)))
+			blocked_step = next_step
+			flight_route = null
+			fail_hive_route(destination)
+			return
+		flight_route.Cut(1, 2)
+		blocked_step = null
+		if(loc != destination)
+			return
+
+	flight_route = null
+	if(target == hive)
+		enter_hive()
+		return
+	target = null
+	try_pollinate()
+
+/turf/proc/apiary_bee_can_cross(obj/effect/bees/bee, turf/destination)
+	if(!destination || destination.z != z || !destination.CanPass(bee, destination))
+		return FALSE
+	var/travel_dir = get_dir(src, destination)
+	for(var/obj/structure/fluff/railing/railing in src)
+		if(railing.dir == travel_dir)
+			return FALSE
+	for(var/atom/movable/obstacle as anything in destination.contents)
+		if(obstacle != bee && !obstacle.CanPass(bee, src, TRUE))
+			return FALSE
+	return TRUE
+
+/obj/effect/bees/proc/fail_hive_route(turf/destination)
+	if(target == hive)
+		return_failures++
+		if(return_failures >= APIARY_RETURN_RETRY_LIMIT)
+			// Recover the workers and pollen if blocked from the hive
+			enter_hive()
+		else
+			next_return_attempt = world.time + APIARY_RETURN_RETRY_DELAY
+		return
+
+	if(destination)
+		LAZYADD(unreachable_plants, destination)
+	target = null
+	flight_route = null
+	blocked_step = null
+
 /obj/effect/bees/proc/enter_hive()
-	hive.bee_objects -= src
 	hive.sleeping_bees += bee_count
-	hive.outside_bees -= bee_count
 	hive.pollen += stored_pollen
 	hive.on_bee_enter(bee_count)
-	hive = null
-	target = null
 	qdel(src)
 
 /obj/effect/bees/proc/try_pollinate()
@@ -102,17 +179,18 @@
 	var/turf/turf = get_turf(src)
 	var/obj/structure/soil/soil = locate(/obj/structure/soil) in turf
 	var/obj/structure/flora/roguegrass/herb/herb = locate(/obj/structure/flora/roguegrass/herb) in turf
-	if(!soil && !herb)
+	if((!soil || (hive && !soil.plant)) && !herb)
 		return FALSE
 
 	pollinating = TRUE
 	addtimer(CALLBACK(src, PROC_REF(finish_pollinating), turf), (30 / (seasonal_activity * bee_efficiency)) SECONDS)
+	return TRUE
 
 /obj/effect/bees/proc/finish_pollinating(turf/turf)
 	var/obj/structure/soil/soil = locate(/obj/structure/soil) in turf
 	soil?.pollination_time = 5 MINUTES
 	pollinating = FALSE
-	last_pollinated = get_turf(src)
+	last_pollinated = turf
 
 	stored_pollen += rand(1, 2) * bee_count * bee_efficiency
 
@@ -130,10 +208,14 @@
 		return_to_hive()
 
 /obj/effect/bees/proc/return_to_hive()
+	if(target == hive)
+		return
 	target = hive
+	flight_route = null
+	blocked_step = null
 
 /obj/effect/bees/proc/attack_nearby_targets()
-	if(pollinating || merge_target)
+	if(pollinating)
 		return
 
 	var/attack_chance = (bee_aggression * seasonal_activity) / 100
@@ -251,6 +333,12 @@
 /obj/structure/apiary/Initialize(mapload)
 	. = ..()
 	START_PROCESSING(SSobj, src)
+
+/obj/structure/apiary/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	QDEL_LIST(bee_objects)
+	QDEL_NULL(queen_bee)
+	return ..()
 
 /obj/structure/apiary/update_icon_state()
 	if(stored_combs > 0)
@@ -385,11 +473,19 @@
 			bee.return_to_hive()
 		return
 
+	var/list/plant_targets
 	for(var/obj/effect/bees/bee in bee_objects)
 		if(bee.pollinating || bee.target)
 			continue
-		if(!bee.try_pollinate())
-			give_bee_target()
+		if(bee.try_pollinate())
+			continue
+		if(!plant_targets)
+			plant_targets = get_pollination_targets()
+		var/list/available_plants = plant_targets - bee.last_pollinated - bee.unreachable_plants
+		if(length(available_plants))
+			bee.target = pick(available_plants)
+		else if(!bee.agitated)
+			bee.return_to_hive()
 
 
 /obj/structure/apiary/proc/process_disease()
@@ -424,10 +520,9 @@
 	if(disease_severity >= 100)
 		visible_message(span_warning("[src] colony collapses from disease!"))
 		bee_count = 0
+		for(var/obj/effect/bees/bee in bee_objects.Copy())
+			qdel(bee)
 		outside_bees = 0
-		for(var/obj/effect/bees/B in bee_objects)
-			qdel(B)
-		bee_objects.Cut()
 		has_disease = FALSE
 		disease_severity = 0
 		queen_deceased = TRUE
@@ -509,17 +604,19 @@
 	if(pollen && stored_combs < 5)
 		return
 
-	var/obj/effect/bees/new_bee = new(get_turf(src))
-	transfer_genetics(new_bee) // Apply queen's genetics
+	var/turf/hive_turf = get_turf(src)
+	// Group workers at the hive so new workers never have to chase a moving swarm.
+	for(var/obj/effect/bees/bee in bee_objects)
+		if(bee.loc != hive_turf || bee.bee_count > 5 || bee.target == src)
+			continue
+		bee.bee_count++
+		bee.update_overlays()
+		outside_bees++
+		bee_count--
+		return
 
-	if(length(bee_objects))
-		for(var/obj/effect/bees/bee in bee_objects)
-			if(bee.bee_count > 5)
-				continue
-			new_bee.merge_target = bee
-			outside_bees++
-			bee_count--
-			return
+	var/obj/effect/bees/new_bee = new(hive_turf)
+	transfer_genetics(new_bee)
 	new_bee.hive = src
 	outside_bees++
 	bee_count--
@@ -571,20 +668,15 @@
 	// Swarm will look for a place to establish a new hive
 	swarm.find_new_home()
 
-/obj/structure/apiary/proc/give_bee_target()
+/obj/structure/apiary/proc/get_pollination_targets()
 	var/list/targets = list()
-	for(var/obj/structure/soil/soil in view(7, src))
+	for(var/obj/structure/soil/soil in range(7, src))
 		if(!soil.plant)
 			continue
-		targets |= soil
-	for(var/obj/structure/flora/roguegrass/herb/herb in view(7, src))
-		targets |= herb
-
-	for(var/obj/effect/bees/bee in bee_objects)
-		if(bee.pollinating || bee.target)
-			continue
-		if(targets.len)
-			bee.target = pick(targets)
+		targets |= get_turf(soil)
+	for(var/obj/structure/flora/roguegrass/herb/herb in range(7, src))
+		targets |= get_turf(herb)
+	return targets
 
 /obj/structure/apiary/proc/try_create_bees()
 	if(!comb_progress)
@@ -1138,3 +1230,7 @@
 
 /obj/effect/decal/cleanable/insect
 
+
+#undef APIARY_MAX_ROUTE_LENGTH
+#undef APIARY_RETURN_RETRY_DELAY
+#undef APIARY_RETURN_RETRY_LIMIT

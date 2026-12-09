@@ -17,9 +17,7 @@
 		return FALSE
 
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(!istype(H) || H.stat == DEAD || !H.client)
-			continue
-		if(!H.patron || !istype(H.patron, /datum/patron/divine/dendor))
+		if(!H.can_be_selected_for_divine_event(/datum/patron/divine/dendor))
 			continue
 		return TRUE
 
@@ -29,9 +27,7 @@
 	var/list/valid_targets = list()
 
 	for(var/mob/living/carbon/human/human_mob in GLOB.player_list)
-		if(!istype(human_mob) || human_mob.stat == DEAD || !human_mob.client)
-			continue
-		if(!human_mob.patron || !istype(human_mob.patron, /datum/patron/divine/dendor))
+		if(!human_mob.can_be_selected_for_divine_event(/datum/patron/divine/dendor))
 			continue
 		valid_targets += human_mob
 

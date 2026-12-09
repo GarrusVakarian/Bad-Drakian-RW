@@ -83,15 +83,9 @@ export const Panel = (props) => {
             <Notifications>
               {game.connectionLostAt && (
                 <Notifications.Item rightSlot={<ReconnectButton />}>
-                  You are either AFK, experiencing lag or the connection has
-                  closed.
-                </Notifications.Item>
-              )}
-              {game.roundRestartedAt && (
-                <Notifications.Item>
-                  The connection has been closed because the server is
-                  restarting. Auto-reconnect will keep trying for up to 10
-                  minutes.
+                  {game.reconnecting
+                    ? 'Connection lost. Trying to reconnect for up to 10 minutes.'
+                    : 'Disconnected from the server.'}
                 </Notifications.Item>
               )}
             </Notifications>

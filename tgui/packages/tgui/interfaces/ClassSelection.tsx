@@ -25,6 +25,7 @@ type Job = {
   slots: number;
   round_contrib_points: number;
   has_details: BooleanLike;
+  opens_familiar_setup?: BooleanLike;
 };
 
 type Data = {
@@ -49,7 +50,14 @@ const JobRow = ({ job }: { job: Job }) => {
   return (
     <Stack align="center" mb={0.5}>
       <Stack.Item grow>
-        {job.requirement ? (
+        {job.opens_familiar_setup ? (
+          <Button
+            tooltip="Familiar Preferences"
+            onClick={() => act('familiar_setup')}
+          >
+            {job.name}
+          </Button>
+        ) : job.requirement ? (
           <Box>{job.name}</Box>
         ) : (
           <Tooltip
