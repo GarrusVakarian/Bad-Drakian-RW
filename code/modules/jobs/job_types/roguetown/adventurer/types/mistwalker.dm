@@ -69,11 +69,10 @@
 		var/weapons = list("Ssangsudo +1 STR +2 PER", "Kanabo +2 STR", "Naginata +1 STR +2 PER", "Hwando +1 SPD", "Kodachi +1 SPD", "Longbow +2 PER", "Nodachi +1 STR +2 PER")
 		var/weapon_choice = input(H, "Cling tightly to fate.", "EMBERS REMAINING") as anything in weapons
 		H.set_blindness(0)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/bloodlet)
 		switch(armor_choice)
 			if("The Land. (Thick Blood, Enchanted Inks)")
-				armor = /obj/item/clothing/suit/roguetown/armor/manual/meditation/body/easttats/mistwalker //another chest-only leather armor.
-				shirt = /obj/item/clothing/suit/roguetown/armor/manual/meditation/chest/easttats/mistwalker //a full-body leather armor with 150% integ.
+				armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/jacket/black
+				shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy/black
 				if(H.dna.species.type in NON_DWARVEN_RACE_TYPES) //We REALLY need short sprites
 					pants = /obj/item/clothing/under/roguetown/heavy_leather_pants/kazengun/black
 					gloves = /obj/item/clothing/gloves/roguetown/eastgloves1
@@ -156,37 +155,6 @@
 				H.change_stat(STATKEY_STR, 1)
 				H.change_stat(STATKEY_PER, 2)
 		wretch_select_bounty(H)
-
-/obj/effect/proc_holder/spell/self/bloodlet
-	source_aspect = /datum/magic_aspect/pseudo/mistwalker
-	name = "Red Tides"
-	desc = "Take a brief moment to open yourself up to the flow of battle, both in body and mynd. Allow the raging tides of blood to wash through you and embrace the current driven by its dissipation. Teetering on the edge of sanity and heresy, Gaiyuke will find no joy in your suffering, only the resolve to see it through."
-	antimagic_allowed = TRUE
-	clothes_req = FALSE
-	chargetime = 3 SECONDS
-	recharge_time = 3 MINUTES
-	invocations = list("surrenders their lyfeblood to the tide of battle!")
-	invocation_type = "emote"
-
-/obj/effect/proc_holder/spell/self/bloodlet/cast(mob/living/carbon/human/user)
-	. = ..()
-	var/bloodbuff_duration = 15 SECONDS
-	if(!ishuman(user))
-		revert_cast()
-		return FALSE
-	if(user.get_blood_volume() <= BLOOD_VOLUME_OKAY) //336
-		to_chat(user, span_warning("I can't let go of more willingly!"))
-		revert_cast()
-		return FALSE
-	if(!do_after(user, 3 SECONDS, TRUE, null, TRUE, null, FALSE, FALSE, TRUE))
-		to_chat(user, span_warning("Action interrupted!"))
-		revert_cast()
-		return FALSE
-	user.set_blood_volume(max(user.get_blood_volume()-150, BLOOD_VOLUME_BAD)) //226 - do not change this, this is to prevent self T3 activation
-	user.apply_status_effect(/datum/status_effect/buff/empowered_strike, bloodbuff_duration)
-	to_chat(user, span_notice("Calm as the mountain lake. Inevitable as the raging tides."))
-	playsound(user, 'sound/combat/hits/bladed/genthrust (1).ogg', 100, TRUE)
-	return TRUE
 
 /obj/item/clothing/suit/roguetown/armor/leather/heavy/jacket/black
 	color = CLOTHING_BLACK

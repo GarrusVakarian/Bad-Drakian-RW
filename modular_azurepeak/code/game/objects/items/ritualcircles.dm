@@ -2098,7 +2098,7 @@
 		/obj/item/reagent_containers/glass/bottle/rogue/beer/apfelweinheim,
 		/obj/item/reagent_containers/glass/bottle/rogue/beer/rtoper,
 		/obj/item/reagent_containers/glass/bottle/rogue/beer/nred,
-		/obj/item/reagent_containers/glass/bottle/rogue/beer/hammerholdmead,
+		/obj/item/reagent_containers/glass/bottle/rogue/beer/gronnmead,
 		/obj/item/reagent_containers/glass/bottle/rogue/beer/avarmead,
 		/obj/item/reagent_containers/glass/bottle/rogue/beer/avarrice,
 		/obj/item/reagent_containers/glass/bottle/rogue/beer/saigamilk,
