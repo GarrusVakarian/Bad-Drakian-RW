@@ -256,7 +256,7 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 /datum/loadout_item/mallet
 	name = "Wooden Mallet"
 	path = /obj/item/rogueweapon/hammer/wood
-	triumph_cost = 1
+	triumph_cost = 2
 
 /datum/loadout_item/chisel
 	name = "Chisel"
