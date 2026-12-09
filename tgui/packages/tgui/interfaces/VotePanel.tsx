@@ -81,7 +81,11 @@ export const VotePanel = (props) => {
   }
 
   return (
-    <Window title={windowTitle} width={isChaosVote ? 520 : 400} height={500}>
+    <Window
+      title={windowTitle}
+      width={isChaosVote ? 520 : 400}
+      height={isChaosVote ? 650 : 500}
+    >
       <Window.Content>
         <Stack vertical fill>
           <Stack.Item>
