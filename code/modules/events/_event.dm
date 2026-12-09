@@ -44,6 +44,7 @@
 	var/cost = 1
 	var/reoccurence_penalty_multiplier = 0.75
 	var/shared_occurence_type
+	/// Events with no track can only be fired manually.
 	var/track = EVENT_TRACK_MODERATE
 	/// Last calculated weight that the storyteller assigned this event
 	var/calculated_weight = 0
@@ -60,6 +61,8 @@
 	return TRUE
 
 /datum/round_event_control/proc/return_failure_string(players_amt)
+	if(!track)
+		return "Admin only"
 	var/string
 	if(roundstart && (world.time-SSticker.round_start_time >= 2 MINUTES))
 		string += "Roundstart"
@@ -343,6 +346,10 @@
 
 /// Prints the action buttons for this event.
 /datum/round_event_control/proc/get_href_actions()
+	if(!track)
+		if(SSticker.HasRoundStarted())
+			return "<a href='byond://?src=[REF(src)];action=fire'>Fire</a>"
+		return "<a class='linkOff'>Fire</a>"
 	if(SSticker.HasRoundStarted())
 		if(roundstart)
 			if(!can_run_post_roundstart)
@@ -363,10 +370,14 @@
 		return
 	switch(href_list["action"])
 		if("schedule")
+			if(!track)
+				return
 			message_admins("[key_name_admin(usr)] scheduled event [src.name].")
 			log_admin_private("[key_name(usr)] scheduled [src.name].")
 			SSgamemode.current_storyteller.buy_event(src, src.track)
 		if("force_next")
+			if(!track)
+				return
 			message_admins("[key_name_admin(usr)] forced scheduled event [src.name].")
 			log_admin_private("[key_name(usr)] forced scheduled event [src.name].")
 			SSgamemode.forced_next_events[src.track] = src

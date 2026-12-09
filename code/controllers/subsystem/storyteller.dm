@@ -142,7 +142,7 @@ SUBSYSTEM_DEF(gamemode)
 	var/list/running = list() //list of all existing /datum/round_event
 	var/list/round_end_data = list() //list of all reports that need to add round end reports
 
-	/// List of all uncategorized events, because they were wizard or holiday events
+	/// Admin-only, wizard, and holiday events shown outside the storyteller tracks.
 	var/list/uncategorized = list()
 
 	/// Event frequency multiplier, it exists because wizard, eugh.
@@ -221,7 +221,7 @@ SUBSYSTEM_DEF(gamemode)
 
 	///Seeding events into track event pools needs to happen after event config vars are loaded
 	for(var/datum/round_event_control/event as anything in control)
-		if(event.holidayID || event.wizardevent)
+		if(!event.track || event.holidayID || event.wizardevent)
 			uncategorized += event
 			continue
 		event_pools[event.track] += event //Add it to the categorized event pools

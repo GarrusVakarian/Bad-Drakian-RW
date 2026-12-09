@@ -19,7 +19,7 @@
 	weight = 8
 	earliest_start = 25 MINUTES
 	max_occurrences = 2
-	min_players = 20
+	min_players = 5
 	allowed_storytellers = list(/datum/storyteller/zizo)
 
 /datum/round_event/zizo_pet_cementery/start()
