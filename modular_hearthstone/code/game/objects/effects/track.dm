@@ -647,10 +647,11 @@
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 		if(H.get_skill_level(/datum/skill/misc/tracking) >= SKILL_LEVEL_EXPERT)
+			var/static/gone_message = "Whoever left these tracks is no longer here."
 			var/mob/living/marked_creator = creator
 			var/creator_gone = QDELETED(marked_creator)
 			if(creator_gone && markable)
-				to_chat(H, span_warning("Whoever left these tracks is no longer here."))
+				to_chat(H, span_warning(gone_message))
 				return
 			if(creator_gone || !can_mark_from_track(H))
 				to_chat(H, span_warning("This is not enough to Mark them. I need clearer evidence."))
@@ -658,7 +659,13 @@
 			to_chat(H, span_info(mark_start_message))
 			var/mark_generation = track_generation
 			if(do_after(user, (50 - H.STAPER*2), target = src))
-				if(QDELETED(src) || QDELETED(H) || QDELETED(marked_creator) || creator != marked_creator || track_generation != mark_generation)
+				if(QDELETED(src) || QDELETED(H) || track_generation != mark_generation)
+					return
+				if(QDELETED(marked_creator))
+					if(markable && (!creator || creator == marked_creator))
+						to_chat(H, span_warning(gone_message))
+					return
+				if(creator != marked_creator)
 					return
 				if(H.get_skill_level(/datum/skill/misc/tracking) < SKILL_LEVEL_EXPERT || !can_mark_from_track(H))
 					return
