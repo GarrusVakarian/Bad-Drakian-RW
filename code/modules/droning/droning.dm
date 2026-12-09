@@ -26,7 +26,7 @@ SUBSYSTEM_DEF(droning)
 	return listener.prefs.musicvol
 
 /datum/controller/subsystem/droning/proc/area_entered(area/area_entered, client/entering)
-	if(!area_entered || !entering)
+	if(!area_entered || QDELETED(entering))
 		return
 /*
 	if(HAS_TRAIT(entering.mob, TRAIT_LEAN) && !area_entered.droning_sound)
@@ -46,8 +46,14 @@ SUBSYSTEM_DEF(droning)
 	if(HAS_TRAIT(entering.mob, TRAIT_PSYCHOSIS))
 		new_droning = list('sound/music/dreamer_is_still_asleep.ogg')
 
-	//Same ambience, don't bother
 	if(last_droning ~= new_droning)
+		if(entering.droning_fade && entering.droning_sound)
+			// Keep the playing track and undo any volume drop from the pending fade.
+			entering.droning_fade = null
+			var/channel = entering.droning_sound.channel
+			var/sound/restore_volume = sound(channel = channel, volume = get_channel_volume(entering, channel))
+			restore_volume.status = SOUND_UPDATE
+			SEND_SOUND(entering, restore_volume)
 		return
 	play_area_sound(area_entered, entering)
 
