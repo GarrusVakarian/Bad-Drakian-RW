@@ -466,13 +466,21 @@
 	if(!familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/familiar_bond))
 		familiar.mind.AddSpell(new /obj/effect/proc_holder/spell/self/familiar_bond)
 
-/// Finds an open tile near a random mana fountain, or null if there is no fountain with room around it.
-/proc/get_familiar_fountain_spawn_turf()
+/// Collect the map's mana fountains once for the current batch of familiar spawns.
+/proc/get_familiar_fountains()
 	var/list/fountains = list()
 	for (var/obj/structure/well/fountain/mana/fountain in world)
 		if (isturf(fountain.loc))
 			fountains += fountain
+	return fountains
+
+/// Finds an open tile near a random mana fountain, or null if there is no fountain with room around it.
+/proc/get_familiar_fountain_spawn_turf(list/fountains)
+	if (isnull(fountains))
+		fountains = get_familiar_fountains()
 	for (var/obj/structure/well/fountain/mana/fountain as anything in shuffle(fountains))
+		if (QDELETED(fountain) || !isturf(fountain.loc))
+			continue
 		var/list/candidates = list()
 		for (var/turf/open/floor/candidate in orange(FAMILIAR_FOUNTAIN_SPAWN_RANGE, fountain))
 			if (!candidate.is_blocked_turf(TRUE))

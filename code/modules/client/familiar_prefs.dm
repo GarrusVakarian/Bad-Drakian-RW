@@ -63,10 +63,6 @@
 	if (block_reason)
 		to_chat(user, span_warning(block_reason))
 		return FALSE
-	if (!get_familiar_fountain_spawn_turf())
-		to_chat(user, span_warning("There is no mana fountain to appear beside."))
-		return FALSE
-
 	var/confirm = alert(user, "Enter the world as [familiar_name] beside a mana fountain? You will leave the lobby.", "Spawn as Familiar", "Yes", "No")
 	if (confirm != "Yes")
 		return FALSE

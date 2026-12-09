@@ -38,6 +38,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	GLOB.new_player_list += src
 
 /mob/dead/new_player/Destroy()
+	release_unspawned_wild_familiar_slot()
 	set_lobby_ready(PLAYER_NOT_READY)
 	GLOB.new_player_list -= src
 	return ..()
@@ -949,11 +950,20 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	GLOB.chosen_names += H.real_name
 
 
-/mob/dead/new_player/proc/create_roundstart_familiar()
+/// Clear a round-start assignment that never produced a body. The cleared role prevents double release.
+/mob/dead/new_player/proc/release_unspawned_wild_familiar_slot()
+	if(new_character || mind?.assigned_role != ROLE_WILD_FAMILIAR)
+		return
+	mind.assigned_role = null
+	var/datum/job/familiar_job = SSjob.GetJob(ROLE_WILD_FAMILIAR)
+	if(familiar_job)
+		familiar_job.current_positions = max(0, familiar_job.current_positions - 1)
+
+/mob/dead/new_player/proc/create_roundstart_familiar(list/fountains)
 	var/datum/familiar_prefs/familiar_prefs = client?.prefs?.familiar_prefs
 	var/turf/spawn_turf
 	if(familiar_prefs?.has_valid_spawn_profile())
-		spawn_turf = get_familiar_fountain_spawn_turf()
+		spawn_turf = get_familiar_fountain_spawn_turf(fountains)
 	if(!spawn_turf)
 		to_chat(src, span_warning("I couldn't enter as a Wild Familiar. I need a complete familiar profile and an open space beside a mana fountain."))
 		return FALSE

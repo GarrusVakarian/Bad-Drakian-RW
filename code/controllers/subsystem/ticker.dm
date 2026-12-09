@@ -534,6 +534,7 @@ SUBSYSTEM_DEF(ticker)
 			explosion(epi, 0, 256, 512, 0, TRUE, TRUE, 0, TRUE)
 
 /datum/controller/subsystem/ticker/proc/create_characters()
+	var/list/familiar_fountains
 	for(var/i in GLOB.new_player_list)
 		var/mob/dead/new_player/player = i
 		if(!player)
@@ -545,13 +546,12 @@ SUBSYSTEM_DEF(ticker)
 		if(player.ready == PLAYER_READY_TO_PLAY)
 			setup_watchdog?.track("character creation", player)
 			if(player.mind.assigned_role == ROLE_WILD_FAMILIAR)
-				if(player.create_roundstart_familiar())
+				if(isnull(familiar_fountains))
+					familiar_fountains = get_familiar_fountains()
+				if(player.create_roundstart_familiar(familiar_fountains))
 					GLOB.joined_player_list += player.ckey
 				else
-					var/datum/job/familiar_job = SSjob.GetJob(ROLE_WILD_FAMILIAR)
-					familiar_job.current_positions = max(0, familiar_job.current_positions - 1)
-					if(player.mind?.assigned_role == ROLE_WILD_FAMILIAR)
-						player.mind.assigned_role = null
+					player.release_unspawned_wild_familiar_slot()
 					player.set_lobby_ready(PLAYER_NOT_READY)
 					if(player.client)
 						addtimer(CALLBACK(player, TYPE_PROC_REF(/mob/dead/new_player, new_player_panel)), 0)
