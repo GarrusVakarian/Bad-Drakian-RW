@@ -108,6 +108,8 @@
 #include "reagent_recipe_collisions.dm"
 #include "rous_taming.dm"
 #include "scabbard_sprites.dm"
+#include "arachnid_weaving.dm"
+#include "arachnid_cocoon.dm"
 #include "silk_bed.dm"
 #include "sound_playback.dm"
 #include "spawn_humans.dm"
