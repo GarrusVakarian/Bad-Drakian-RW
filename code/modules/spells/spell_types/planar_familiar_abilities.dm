@@ -31,8 +31,9 @@
 	if(!istype(user))
 		return FALSE
 	animate(user, alpha = 0, time = 0)
-	user.set_invisibility_expiry(world.time + 15 SECONDS)
-	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living/carbon/human/species/familiar/planar, finish_fey_shroud)), 15 SECONDS)
+	var/expires_at = world.time + 15 SECONDS
+	user.set_invisibility_expiry(expires_at)
+	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living/carbon/human/species/familiar/planar, finish_fey_shroud), expires_at), 15 SECONDS)
 	return TRUE
 
 /obj/effect/proc_holder/spell/self/natures_bounty
@@ -86,20 +87,31 @@
 	var/mob/living/carbon/victim = target
 	var/atom/start = user.loc
 	var/datum/mind/caster = user.mind
-	if(can_alchemical_bite(user, victim, start, caster))
+	var/client/starting_client = user.client
+	if(!user.doing && can_alchemical_bite(user, victim, start, caster, starting_client))
 		user.visible_message(span_warning("[user] tries to bite [victim]!"), span_notice("I try to bite [victim]."))
-		var/datum/callback/recheck = CALLBACK(src, PROC_REF(can_alchemical_bite), user, victim, start, caster)
+		RegisterSignal(user, COMSIG_MOB_LOGOUT, PROC_REF(interrupt_alchemical_bite))
+		var/datum/callback/recheck = CALLBACK(src, PROC_REF(can_alchemical_bite), user, victim, start, caster, starting_client)
 		var/completed = do_mob(user, victim, 5 SECONDS, extra_checks = recheck, double_progress = TRUE, can_move = FALSE)
 		qdel(recheck)
-		if(completed && !QDELETED(src) && can_alchemical_bite(user, victim, start, caster) && !victim.anti_magic_check() && user.alchemical_reserve.trans_to(victim, 5, transfered_by = user, method = INGEST))
+		UnregisterSignal(user, COMSIG_MOB_LOGOUT)
+		if(completed && can_alchemical_bite(user, victim, start, caster, starting_client) && !victim.anti_magic_check() && user.alchemical_reserve.trans_to(victim, 5, transfered_by = user, method = INGEST))
 			user.visible_message(span_warning("[user] bites [victim], delivering an alchemical dose!"))
 			return TRUE
 	if(!QDELETED(src) && !QDELETED(user))
 		revert_cast(user)
 	return FALSE
 
-/obj/effect/proc_holder/spell/invoked/alchemical_bite/proc/can_alchemical_bite(mob/living/carbon/human/species/familiar/planar/sprite/user, mob/living/carbon/victim, atom/start, datum/mind/caster)
-	return !QDELETED(src) && !QDELETED(user) && !QDELETED(caster) && caster.current == user && 		user.loc == start && user.stat == CONSCIOUS && user.alchemical_reserve?.total_volume && 		istype(victim) && !QDELETED(victim) && victim.stat != DEAD && victim.reagents && 		!victim.reagents.holder_full() && !victim.get_mouth_covering_gear() && user.Adjacent(victim)
+/obj/effect/proc_holder/spell/invoked/alchemical_bite/proc/interrupt_alchemical_bite(mob/living/user)
+	SIGNAL_HANDLER
+	user.doing = FALSE
+
+/obj/effect/proc_holder/spell/invoked/alchemical_bite/proc/can_alchemical_bite(mob/living/carbon/human/species/familiar/planar/sprite/user, mob/living/carbon/victim, atom/start, datum/mind/caster, client/starting_client)
+	if(QDELETED(src) || QDELETED(user) || QDELETED(caster) || caster.current != user || user.client != starting_client)
+		return FALSE
+	if(user.loc != start || user.stat != CONSCIOUS || !user.alchemical_reserve?.total_volume)
+		return FALSE
+	return istype(victim) && !QDELETED(victim) && victim.stat != DEAD && victim.reagents && !victim.reagents.holder_full() && !victim.get_mouth_covering_gear() && user.Adjacent(victim)
 
 /obj/effect/proc_holder/spell/self/familiar_create_stone
 	name = "Create Stone"

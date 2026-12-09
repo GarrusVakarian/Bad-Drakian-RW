@@ -233,6 +233,13 @@
 	TEST_ASSERT(!shroud.perform(list(recipient), TRUE, recipient), "A different body could cast a familiar power")
 	player.transfer_to(fae)
 	TEST_ASSERT_EQUAL(shroud.action.owner, fae, "The original familiar did not regain its action")
+	shroud.cast(list(), fae)
+	var/expires_at = fae.mob_timers[MT_INVISIBILITY]
+	fae.death(nocutscene = TRUE)
+	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "The familiar's body stayed invisible after dying")
+	TEST_ASSERT(fae.mob_timers[MT_INVISIBILITY] < world.time, "Fey Shroud was not cleared on death")
+	fae.finish_fey_shroud(expires_at)
+	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "The old Shroud timer changed the corpse's visibility")
 
 /datum/unit_test/planar_bite_and_fire/Run()
 	var/turf/floor = run_loc_floor_bottom_left
@@ -259,6 +266,14 @@
 		recipient.forceMove(get_step(neighbor, NORTH))
 	TEST_ASSERT(!bite.cast(list(recipient), fae), "Moving away did not interrupt Bite")
 	TEST_ASSERT_EQUAL(fae.alchemical_reserve.total_volume, 10, "An interrupted bite spent a dose")
+	recipient.forceMove(neighbor)
+	started = world.time
+	spawn(1)
+		SEND_SIGNAL(fae, COMSIG_MOB_LOGOUT)
+	TEST_ASSERT(!bite.cast(list(recipient), fae), "The logout signal did not interrupt Bite")
+	TEST_ASSERT(world.time - started < 5 SECONDS, "Logout did not stop the channel early")
+	TEST_ASSERT_EQUAL(fae.alchemical_reserve.total_volume, 10, "Logging out spent an alchemical dose")
+	TEST_ASSERT_EQUAL(fae.mind, player, "Logout test should preserve the familiar's mind and body")
 
 	var/mob/living/carbon/human/species/familiar/planar/infernal/hound = allocate(/mob/living/carbon/human/species/familiar/planar/infernal, floor)
 	var/obj/effect/proc_holder/spell/self/infernal_flame/surge/fire = allocate(/obj/effect/proc_holder/spell/self/infernal_flame/surge)

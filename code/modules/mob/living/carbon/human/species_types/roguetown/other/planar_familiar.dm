@@ -39,8 +39,18 @@
 	power.required_familiar_body = WEAKREF(src)
 	mind.AddSpell(power)
 
-/mob/living/carbon/human/species/familiar/planar/proc/finish_fey_shroud()
-	if(mob_timers[MT_INVISIBILITY] <= world.time)
+/mob/living/carbon/human/species/familiar/planar/death(gibbed, nocutscene = FALSE)
+	if(mob_timers[MT_INVISIBILITY] && mob_timers[MT_INVISIBILITY] >= world.time)
+		set_invisibility_expiry(world.time - 1)
+		animate(src, alpha = initial(alpha), time = 0)
+	return ..()
+
+/mob/living/carbon/human/species/familiar/planar/proc/finish_fey_shroud(expires_at)
+	if(mob_timers[MT_INVISIBILITY] != expires_at)
+		return
+	if(stat == DEAD)
+		animate(src, alpha = initial(alpha), time = 0)
+	else
 		update_sneak_invis(TRUE)
 
 /mob/living/carbon/human/species/familiar/planar/proc/enter_planar_shell(obj/shell)
