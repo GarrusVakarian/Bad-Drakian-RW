@@ -438,6 +438,12 @@
 	if(!summoner)
 		grant_free_familiar_bond_spells(awakener)
 
+	if(istype(awakener, /mob/living/carbon/human/species/familiar/planar/elemental))
+		var/mob/living/carbon/human/species/familiar/planar/elemental/elemental = awakener
+		elemental.grant_crafting_skills()
+	if(istype(awakener, /mob/living/carbon/human/species/familiar/planar/sprite))
+		awakener.adjust_skillrank_up_to(/datum/skill/craft/alchemy, SKILL_LEVEL_APPRENTICE)
+
 	// Add familiar's inherent spells
 	if (awakener.inherent_spell)
 		for (var/spell_path in awakener.inherent_spell)

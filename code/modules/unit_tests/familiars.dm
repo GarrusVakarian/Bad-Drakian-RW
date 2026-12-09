@@ -142,3 +142,66 @@
 	TEST_ASSERT(!summoner.mind.has_spell(/obj/effect/proc_holder/spell/self/message_familiar), "The summoner retained familiar communication after release")
 	TEST_ASSERT(!familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/message_summoner), "An unbound familiar retained summoner communication")
 	TEST_ASSERT(familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/familiar_bond), "The independent familiar could not form another bond")
+
+/datum/unit_test/planar_familiar_shell/Run()
+	var/turf/spawn_at = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/planar/elemental/warden = allocate(/mob/living/carbon/human/species/familiar/planar/elemental, spawn_at)
+	var/mob/living/carbon/human/carrier = allocate(/mob/living/carbon/human/consistent, get_step(spawn_at, NORTH))
+	var/obj/item/rogueweapon/woodstaff/planar/staff = allocate(/obj/item/rogueweapon/woodstaff/planar, spawn_at)
+	TEST_ASSERT(warden.enter_planar_shell(staff), "Staff transformation failed")
+	TEST_ASSERT_EQUAL(warden.loc, staff, "Familiar did not enter staff")
+	staff.forceMove(carrier)
+	qdel(staff)
+	TEST_ASSERT_EQUAL(warden.loc, get_turf(carrier), "Familiar did not emerge at the staff's carrier")
+	TEST_ASSERT_NULL(warden.planar_shell, "Staff deletion left a shell reference")
+	TEST_ASSERT(!(warden.status_flags & GODMODE), "Staff deletion left the familiar invulnerable")
+
+	warden.status_flags |= GODMODE
+	var/obj/structure/arcyne_wall/greater/wall = allocate(/obj/structure/arcyne_wall/greater, get_turf(warden))
+	TEST_ASSERT(warden.enter_planar_shell(wall), "Wall transformation failed")
+	SEND_SIGNAL(warden, COMSIG_LIVING_RESIST, warden)
+	TEST_ASSERT(QDELETED(wall), "Resisting did not dissolve the wall")
+	TEST_ASSERT_EQUAL(warden.loc, get_turf(carrier), "Resisting did not restore the familiar")
+	TEST_ASSERT(warden.status_flags & GODMODE, "Reversion removed invulnerability from another source")
+
+	var/obj/item/rogueweapon/woodstaff/planar/displaced_staff = allocate(/obj/item/rogueweapon/woodstaff/planar, get_turf(warden))
+	TEST_ASSERT(warden.enter_planar_shell(displaced_staff), "Second staff transformation failed")
+	warden.forceMove(spawn_at)
+	TEST_ASSERT(QDELETED(displaced_staff), "Forcibly moving out of a shell left the shell behind")
+	TEST_ASSERT_NULL(warden.planar_shell, "Forcibly moving out left a shell reference")
+	TEST_ASSERT_EQUAL(warden.loc, spawn_at, "Shell cleanup moved a familiar that had already escaped")
+
+/datum/unit_test/planar_familiar_consume/Run()
+	var/turf/spawn_at = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/planar/drakeling/drakeling = allocate(/mob/living/carbon/human/species/familiar/planar/drakeling, spawn_at)
+	var/mob/living/carbon/human/species/familiar/planar/sprite/awakened = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, spawn_at)
+	var/mob/living/simple_animal/pet/familiar/sprite/sprite = allocate(/mob/living/simple_animal/pet/familiar/sprite, spawn_at)
+	var/mob/living/simple_animal/pet/familiar/brass_thrum/thrum = allocate(/mob/living/simple_animal/pet/familiar/brass_thrum, spawn_at)
+	var/mob/living/simple_animal/pet/familiar/void_drakeling/other_drake = allocate(/mob/living/simple_animal/pet/familiar/void_drakeling, spawn_at)
+	TEST_ASSERT(drakeling.can_consume(sprite), "Mindless fae familiar was rejected")
+	TEST_ASSERT(!drakeling.can_consume(awakened), "Player familiar body was accepted")
+	TEST_ASSERT(!drakeling.can_consume(other_drake), "Void familiar was accepted")
+	var/datum/mind/prey_mind = new
+	sprite.mind = prey_mind
+	TEST_ASSERT(!drakeling.can_consume(sprite), "A clientless target with a mind was accepted")
+	sprite.mind = null
+	qdel(prey_mind)
+	var/datum/mind/drakeling_mind = new
+	drakeling_mind.transfer_to(drakeling)
+	drakeling.absorb_essence("fae")
+	TEST_ASSERT(drakeling.flight_capable, "Fae essence did not grant flight")
+	TEST_ASSERT(!drakeling.can_consume(sprite), "Duplicate essence was accepted")
+	TEST_ASSERT(drakeling.can_consume(thrum), "Brass Thrum did not provide elemental essence")
+	var/old_constitution = drakeling.STACON
+	var/mob/living/carbon/human/summoner = allocate(/mob/living/carbon/human/consistent, spawn_at)
+	set_familiar_summoner(thrum, summoner)
+	TEST_ASSERT(drakeling.finish_consume(thrum), "Consuming Brass Thrum failed")
+	TEST_ASSERT(QDELETED(thrum), "A consumed familiar was left behind")
+	TEST_ASSERT_NULL(get_familiar_for_summoner(summoner), "Consumed familiar blocked its summoner from summoning again")
+	TEST_ASSERT(!drakeling.finish_consume(thrum), "The same familiar was consumed twice")
+	drakeling.absorb_essence("elemental")
+	TEST_ASSERT_EQUAL(drakeling.STACON, old_constitution + 2, "Elemental Constitution gain did not apply exactly once")
+	TEST_ASSERT(drakeling_mind.has_spell(/obj/effect/proc_holder/spell/self/planar_shape/void), "Elemental essence did not grant Void Forge")
+	var/obj/projectile/magic/aberrant_familiar/beam = allocate(/obj/projectile/magic/aberrant_familiar, spawn_at)
+	TEST_ASSERT(!beam.nodamage && beam.damage > 0, "Aberrant Beam inherited a non-damaging projectile")
+	qdel(drakeling_mind)
