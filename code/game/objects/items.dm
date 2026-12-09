@@ -573,7 +573,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		to_chat(usr, output)
 
 	if(href_list["inspect"])
-		if(!usr.canUseTopic(src, be_close=TRUE))
+		if(!isobserver(usr) && !usr.canUseTopic(src, be_close=TRUE))
 			return
 		var/list/inspec = list(span_notice("Properties of [src.name]"))
 		if(minstr)
