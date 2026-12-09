@@ -1,7 +1,6 @@
 // Assassin, cultist of graggar. Normally found as a drifter.
 /datum/antagonist/assassin
 	var/completed_reckoning = FALSE
-	COOLDOWN_DECLARE(duel_challenge)
 	COOLDOWN_DECLARE(locate_dagger)
 	var/list/profane_daggers
 	name = "Assassin"
@@ -198,16 +197,17 @@
 			owner.current.playsound_local(get_turf(owner.current), 'sound/misc/fail.ogg', 100, FALSE, pressure_affected = FALSE)
 
 /proc/assassin_mark_options()
-	var/static/list/options = list(ASSASSIN_MARK_DUEL, ASSASSIN_MARK_PUNISHMENT, ASSASSIN_MARK_DEATH)
+	var/static/list/options = list(ASSASSIN_MARK_PUNISHMENT, ASSASSIN_MARK_DEATH)
 	return options
 
 /proc/sanitize_assassin_mark_type(mark_type)
+	// Saves from the three-option draft opted into a nonlethal contract.
+	if(mark_type == "Marked for a Duel")
+		return ASSASSIN_MARK_PUNISHMENT
 	return (mark_type in assassin_mark_options()) ? mark_type : ASSASSIN_MARK_DEATH
 
 /proc/assassin_mark_description(mark_type)
 	switch(mark_type)
-		if(ASSASSIN_MARK_DUEL)
-			return "I may be challenged to a duel. If I accept, it ends when either of us yields or falls."
 		if(ASSASSIN_MARK_PUNISHMENT)
 			return "I may be hunted by someone hired to teach me a lesson and leave me alive. I can fight back, flee, or yield."
 		if(ASSASSIN_MARK_DEATH)
@@ -234,8 +234,6 @@
 
 /proc/assassin_mark_instructions(mark_type)
 	switch(mark_type)
-		if(ASSASSIN_MARK_DUEL)
-			return "Use Address Mark in person and wait for acceptance. The duel ends when either fighter yields or falls."
 		if(ASSASSIN_MARK_PUNISHMENT)
 			return "Make them yield or bring them down, then use Address Mark to deliver your warning and leave them alive."
 		if(ASSASSIN_MARK_DEATH)
@@ -247,16 +245,10 @@
 	var/datum/antagonist/assassin/assassin = mind?.has_antag_datum(/datum/antagonist/assassin)
 	if(!istype(assassin) || !can_address_assassin_mark(target))
 		return
-	switch(get_assassin_mark_type(target))
-		if(ASSASSIN_MARK_DUEL)
-			if(!COOLDOWN_FINISHED(assassin, duel_challenge))
-				to_chat(src, span_warning("It is too soon to issue another challenge."))
-				return
-			challenge_assassin_mark(target, assassin)
-		if(ASSASSIN_MARK_PUNISHMENT)
-			warn_assassin_mark(target, assassin)
-		else
-			to_chat(src, span_warning("I have no challenge or warning to deliver to them."))
+	if(get_assassin_mark_type(target) != ASSASSIN_MARK_PUNISHMENT)
+		to_chat(src, span_warning("I have no warning to deliver to them."))
+		return
+	warn_assassin_mark(target, assassin)
 
 /mob/living/carbon/human/proc/can_address_assassin_mark(mob/living/carbon/human/target)
 	return !QDELETED(src) && !QDELETED(target) && target != src && client && mind && target.mind && !incapacitated() && target.stat != DEAD && Adjacent(target) && can_see(src, target, 1)
@@ -281,23 +273,6 @@
 /mob/living/carbon/human/proc/has_pending_assassin_warning(mob/living/carbon/human/target, datum/mind/mark)
 	return mark.assassin_warning_due?.resolve() == mind && mark.assassin_warning_body?.resolve() == target && target.timeofdeath < mark.assassin_warning_at && world.time < mark.assassin_warning_at + 5 MINUTES
 
-/mob/living/carbon/human/proc/challenge_assassin_mark(mob/living/carbon/human/target, datum/antagonist/assassin/assassin)
-	if(mind.active_assassin_duel || target.mind.active_assassin_duel || target.incapacitated() || target.surrendering || surrendering || !target.client)
-		to_chat(src, span_warning("They cannot accept a duel right now."))
-		return
-	var/datum/mind/assassin_mind = mind
-	var/datum/mind/target_mind = target.mind
-	COOLDOWN_START(assassin, duel_challenge, 30 SECONDS)
-	var/datum/assassin_mark_duel/duel = new(src, target)
-	var/choice = tgui_alert(target, "[src] challenges you to a duel. It ends when either fighter yields or falls.", "Marked for a Duel", list("Accept", "Decline"), 20 SECONDS, force_tgui = TRUE)
-	if(QDELETED(duel))
-		return
-	if(choice != "Accept" || !can_address_assassin_mark(target) || mind != assassin_mind || target.mind != target_mind || !target.client || target.incapacitated() || target.surrendering || surrendering || !HAS_TRAIT(src, TRAIT_ASSASSIN) || get_assassin_mark_type(target) != ASSASSIN_MARK_DUEL)
-		to_chat(src, span_notice("The challenge was not accepted."))
-		qdel(duel)
-		return
-	duel.begin()
-
 /proc/assassin_mark_fallen(mob/living/participant)
 	return participant.stat >= UNCONSCIOUS || participant.health < participant.crit_threshold
 
@@ -310,7 +285,7 @@
 	if(!ishuman(src))
 		return
 	var/mob/living/carbon/human/defender = src
-	if(!mind?.active_assassin_duel && get_assassin_mark_type(defender) != ASSASSIN_MARK_PUNISHMENT)
+	if(get_assassin_mark_type(defender) != ASSASSIN_MARK_PUNISHMENT)
 		return
 	defender.assassin_last_landed_attacker = WEAKREF(attacker)
 	defender.assassin_last_landed_hit_at = world.time
@@ -328,106 +303,3 @@
 	if(!QDELETED(assassin))
 		assassin.completed_reckoning = TRUE
 		assassin.owner.current?.adjust_triumphs(1, reason = "Assassin’s Mark")
-
-/datum/assassin_mark_duel
-	var/datum/weakref/challenger_ref
-	var/datum/weakref/target_ref
-	var/datum/mind/challenger_mind
-	var/datum/mind/target_mind
-	var/announced_start = FALSE
-	var/challenger_start_health
-	var/target_start_health
-	var/ready_at
-	var/expires_at
-
-/datum/assassin_mark_duel/New(mob/living/carbon/human/challenger, mob/living/carbon/human/target)
-	..()
-	challenger_ref = WEAKREF(challenger)
-	target_ref = WEAKREF(target)
-	challenger_mind = challenger.mind
-	target_mind = target.mind
-	challenger_mind.active_assassin_duel = src
-	target_mind.active_assassin_duel = src
-
-/datum/assassin_mark_duel/Destroy()
-	var/mob/challenger = challenger_ref?.resolve()
-	var/mob/target = target_ref?.resolve()
-	if(challenger)
-		UnregisterSignal(challenger, list(COMSIG_LIVING_YIELDED, COMSIG_LIVING_DEATH, COMSIG_MOB_LOGOUT))
-	if(target)
-		UnregisterSignal(target, list(COMSIG_LIVING_YIELDED, COMSIG_LIVING_DEATH, COMSIG_MOB_LOGOUT))
-	if(challenger_mind?.active_assassin_duel == src)
-		challenger_mind.active_assassin_duel = null
-	if(target_mind?.active_assassin_duel == src)
-		target_mind.active_assassin_duel = null
-	challenger_mind = null
-	target_mind = null
-	return ..()
-
-/datum/assassin_mark_duel/proc/begin()
-	var/mob/living/challenger = challenger_ref.resolve()
-	var/mob/living/target = target_ref.resolve()
-	challenger_start_health = challenger.health
-	target_start_health = target.health
-	RegisterSignal(challenger, COMSIG_LIVING_YIELDED, PROC_REF(on_yield))
-	RegisterSignal(target, COMSIG_LIVING_YIELDED, PROC_REF(on_yield))
-	RegisterSignal(challenger, list(COMSIG_LIVING_DEATH, COMSIG_MOB_LOGOUT), PROC_REF(on_departure))
-	RegisterSignal(target, list(COMSIG_LIVING_DEATH, COMSIG_MOB_LOGOUT), PROC_REF(on_departure))
-	ready_at = world.time + 5 SECONDS
-	expires_at = ready_at + 2 MINUTES
-	to_chat(challenger, span_notice("The duel begins in five seconds. Ready your weapon."))
-	to_chat(target, span_notice("The duel begins in five seconds. Ready your weapon."))
-	addtimer(CALLBACK(src, PROC_REF(check_result)), 1 SECONDS)
-
-/datum/assassin_mark_duel/proc/on_yield()
-	SIGNAL_HANDLER
-	check_result(reschedule = FALSE)
-
-/datum/assassin_mark_duel/proc/on_departure()
-	SIGNAL_HANDLER
-	end_duel("The duel ended without a result.")
-
-/datum/assassin_mark_duel/proc/check_result(reschedule = TRUE)
-	var/mob/living/carbon/human/challenger = challenger_ref.resolve()
-	var/mob/living/carbon/human/target = target_ref.resolve()
-	var/datum/antagonist/assassin/assassin = challenger_mind?.has_antag_datum(/datum/antagonist/assassin)
-	if(!istype(assassin) || !challenger?.client || !target?.client || challenger.mind != challenger_mind || target.mind != target_mind || challenger.stat == DEAD || target.stat == DEAD || get_assassin_mark_type(target) != ASSASSIN_MARK_DUEL || world.time >= expires_at)
-		end_duel("The duel ended without a result.")
-		return
-	var/turf/challenger_turf = get_turf(challenger)
-	var/turf/target_turf = get_turf(target)
-	if(!challenger_turf || !target_turf || challenger_turf.z != target_turf.z || get_dist(challenger_turf, target_turf) > 12)
-		end_duel("The fighters separated. The duel ended without a result.")
-		return
-	if(world.time < ready_at && (challenger.health < challenger_start_health || target.health < target_start_health))
-		end_duel("The duel ended without a result.")
-		return
-	var/challenger_lost = challenger.surrendering || assassin_mark_fallen(challenger)
-	var/target_lost = target.surrendering || assassin_mark_fallen(target)
-	if(challenger_lost || target_lost)
-		if(world.time < ready_at || (challenger_lost && target_lost))
-			end_duel("The duel ended without a result.")
-			return
-		var/mob/living/carbon/human/defeated = challenger_lost ? challenger : target
-		var/mob/living/opponent = challenger_lost ? target : challenger
-		if(!defeated.surrendering && !recent_assassin_mark_hit(defeated, opponent, max(ready_at, world.time - 30 SECONDS)))
-			end_duel("The duel ended without a result.")
-			return
-		complete_assassin_mark(target_mind, challenger_lost ? null : assassin)
-		end_duel(challenger_lost ? "[challenger] lost the duel." : "[target] lost the duel.")
-		return
-	if(!announced_start && world.time >= ready_at)
-		announced_start = TRUE
-		to_chat(challenger, span_notice("The duel has begun."))
-		to_chat(target, span_notice("The duel has begun."))
-	if(reschedule)
-		addtimer(CALLBACK(src, PROC_REF(check_result)), 1 SECONDS)
-
-/datum/assassin_mark_duel/proc/end_duel(message)
-	var/mob/challenger = challenger_ref.resolve()
-	var/mob/target = target_ref.resolve()
-	if(challenger)
-		to_chat(challenger, span_notice(message))
-	if(target)
-		to_chat(target, span_notice(message))
-	qdel(src)
