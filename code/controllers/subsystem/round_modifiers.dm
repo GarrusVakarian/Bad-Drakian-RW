@@ -47,7 +47,7 @@
 						continue
 					if(!first.is_compatible_with(third) || !second.is_compatible_with(third))
 						continue
-					var/label = "[first.name] · [second.name] · [third.name]"
+					var/label = "[first.name], [second.name], [third.name]"
 					eligible_packages[label] = list(first.type, second.type, third.type)
 					package_weights[label] = first.weight * second.weight * third.weight
 
