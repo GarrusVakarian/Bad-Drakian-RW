@@ -445,12 +445,16 @@
 		awakener.adjust_skillrank_up_to(/datum/skill/craft/alchemy, SKILL_LEVEL_APPRENTICE)
 
 	// Add familiar's inherent spells
+	var/mob/living/carbon/human/species/familiar/planar/planar = istype(awakener, /mob/living/carbon/human/species/familiar/planar) ? awakener : null
 	if (awakener.inherent_spell)
 		for (var/spell_path in awakener.inherent_spell)
 			if (ispath(spell_path))
 				var/obj/effect/proc_holder/spell/spell_instance = new spell_path
 				if (spell_instance)
-					mind_datum.AddSpell(spell_instance)
+					if(planar)
+						planar.grant_planar_spell(spell_instance)
+					else
+						mind_datum.AddSpell(spell_instance)
 
 	if (summoner)
 		var/faction_to_add = "[summoner.mind.current.real_name]_faction" //Should stop necromancer's skellies from murdering the necromancer's pet.

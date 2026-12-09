@@ -205,3 +205,79 @@
 	var/obj/projectile/magic/aberrant_familiar/beam = allocate(/obj/projectile/magic/aberrant_familiar, spawn_at)
 	TEST_ASSERT(!beam.nodamage && beam.damage > 0, "Aberrant Beam inherited a non-damaging projectile")
 	qdel(drakeling_mind)
+
+
+/datum/unit_test/planar_ability_lifecycle/Run()
+	var/turf/floor = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, floor)
+	var/mob/living/carbon/human/recipient = allocate(/mob/living/carbon/human/consistent, floor)
+	var/datum/mind/player = new
+	allocated += player
+	player.transfer_to(fae)
+	TEST_ASSERT_NULL(fae.client, "Offline ability progression needs a clientless familiar")
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NIGHTFALL)
+	TEST_ASSERT_EQUAL(fae.planar_tier, 1, "A clientless familiar missed the first nightfall")
+	var/obj/effect/proc_holder/spell/self/fey_shroud/shroud = player.get_spell(/obj/effect/proc_holder/spell/self/fey_shroud)
+	TEST_ASSERT(shroud, "First nightfall did not grant Fey Shroud")
+	shroud.cast(list(), fae)
+	TEST_ASSERT_EQUAL(fae.alpha, 0, "Fey Shroud did not hide the familiar sprite")
+	fae.break_invisibility()
+	sleep(6)
+	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "Breaking invisibility did not restore the Sprite")
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NIGHTFALL)
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NIGHTFALL)
+	TEST_ASSERT_EQUAL(fae.planar_tier, 2, "Nightfall progression did not stop after the second tier")
+	TEST_ASSERT(fae.alchemical_reserve, "Second nightfall did not initialize the Sprite's reserve")
+	player.transfer_to(recipient)
+	TEST_ASSERT(!shroud.action.owner, "Fey Shroud was given to a different body")
+	TEST_ASSERT(!shroud.perform(list(recipient), TRUE, recipient), "A different body could cast a familiar power")
+	player.transfer_to(fae)
+	TEST_ASSERT_EQUAL(shroud.action.owner, fae, "The original familiar did not regain its action")
+
+/datum/unit_test/planar_bite_and_fire/Run()
+	var/turf/floor = run_loc_floor_bottom_left
+	var/turf/neighbor = get_step(floor, NORTH)
+	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, floor)
+	var/mob/living/carbon/human/recipient = allocate(/mob/living/carbon/human/consistent, neighbor)
+	var/datum/mind/player = new
+	allocated += player
+	player.transfer_to(fae)
+	fae.alchemical_reserve = new(90)
+	fae.alchemical_reserve.my_atom = fae
+	fae.alchemical_reserve.add_reagent(/datum/reagent/water, 20)
+	var/obj/item/reagent_containers/glass/bucket/bucket = allocate(/obj/item/reagent_containers/glass/bucket, floor)
+	bucket.reagents.add_reagent(/datum/reagent/water, 10)
+	var/obj/effect/proc_holder/spell/invoked/alchemical_bite/bite = allocate(/obj/effect/proc_holder/spell/invoked/alchemical_bite)
+	fae.grant_planar_spell(bite)
+	TEST_ASSERT(bite.cast(list(bucket), fae), "Bite did not fill an already partly full container")
+	TEST_ASSERT_EQUAL(bucket.reagents.total_volume, 15, "The partly full container received the wrong amount")
+	var/started = world.time
+	TEST_ASSERT(bite.cast(list(recipient), fae), "A valid dose did not reach the recipient")
+	TEST_ASSERT(world.time - started >= 5 SECONDS, "Bite applied a dose before its warning time elapsed")
+	TEST_ASSERT_EQUAL(fae.alchemical_reserve.total_volume, 10, "Bite didn't move exactly five drams")
+	spawn(1)
+		recipient.forceMove(get_step(neighbor, NORTH))
+	TEST_ASSERT(!bite.cast(list(recipient), fae), "Moving away did not interrupt Bite")
+	TEST_ASSERT_EQUAL(fae.alchemical_reserve.total_volume, 10, "An interrupted bite spent a dose")
+
+	var/mob/living/carbon/human/species/familiar/planar/infernal/hound = allocate(/mob/living/carbon/human/species/familiar/planar/infernal, floor)
+	var/obj/effect/proc_holder/spell/self/infernal_flame/surge/fire = allocate(/obj/effect/proc_holder/spell/self/infernal_flame/surge)
+	fire.cast(list(), hound)
+	fire.cast(list(), hound)
+	var/hotspots = 0
+	for(var/obj/effect/hotspot/hotspot in neighbor)
+		hotspots++
+	TEST_ASSERT_EQUAL(hotspots, 1, "Overlapping flames created multiple fires on a tile")
+
+/datum/unit_test/planar_greater_earthen_durability/Run()
+	var/turf/floor = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/planar/elemental/warden = allocate(/mob/living/carbon/human/species/familiar/planar/elemental, floor)
+	var/obj/effect/proc_holder/spell/self/planar_shape/greater/spell = allocate(/obj/effect/proc_holder/spell/self/planar_shape/greater)
+	var/obj/item/first = allocate(/obj/item/rogueweapon/hammer/iron, floor)
+	var/obj/item/second = allocate(/obj/item/rogueweapon/shovel, floor)
+	var/expected = round(first.max_integrity / 2)
+	spell.bind_earthen_copy(first, warden)
+	TEST_ASSERT_EQUAL(first.max_integrity, expected, "Greater Earthen Shaping left the full repair ceiling")
+	TEST_ASSERT_EQUAL(first.obj_integrity, expected, "The conjured tool did not start at its own durability cap")
+	spell.bind_earthen_copy(second, warden)
+	TEST_ASSERT(QDELETED(first), "Conjuring a second tool left the first one behind")

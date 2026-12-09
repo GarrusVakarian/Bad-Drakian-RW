@@ -14,9 +14,14 @@
 	if(length(planar_speech) && !message_mode && !slurring)
 		return apply_sore_jaw_speech_modifier(pick(planar_speech))
 
-/mob/living/carbon/human/species/familiar/planar/do_time_change()
+/mob/living/carbon/human/species/familiar/planar/Initialize(mapload)
 	. = ..()
-	if(GLOB.tod != "night" || !mind || planar_tier >= 2 || !length(first_night_spells))
+	if(length(first_night_spells))
+		RegisterSignal(SSdcs, COMSIG_GLOB_NIGHTFALL, PROC_REF(on_planar_nightfall))
+
+/mob/living/carbon/human/species/familiar/planar/proc/on_planar_nightfall(datum/source)
+	SIGNAL_HANDLER
+	if(stat == DEAD || !mind || mind.current != src || planar_tier >= 2)
 		return
 	planar_tier++
 	if(planar_tier == 2 && istype(src, /mob/living/carbon/human/species/familiar/planar/sprite))
@@ -25,8 +30,18 @@
 		fae.alchemical_reserve.my_atom = fae
 	var/list/spells = planar_tier == 1 ? first_night_spells : second_night_spells
 	for(var/spell_type in spells)
-		mind.AddSpell(new spell_type)
+		grant_planar_spell(new spell_type)
+	if(planar_tier == 2)
+		UnregisterSignal(SSdcs, COMSIG_GLOB_NIGHTFALL)
 	to_chat(src, span_notice("As another night falls, my powers grow."))
+
+/mob/living/carbon/human/species/familiar/planar/proc/grant_planar_spell(obj/effect/proc_holder/spell/power)
+	power.required_familiar_body = WEAKREF(src)
+	mind.AddSpell(power)
+
+/mob/living/carbon/human/species/familiar/planar/proc/finish_fey_shroud()
+	if(mob_timers[MT_INVISIBILITY] <= world.time)
+		update_sneak_invis(TRUE)
 
 /mob/living/carbon/human/species/familiar/planar/proc/enter_planar_shell(obj/shell)
 	if(!isturf(loc) || QDELETED(shell) || planar_shell || pulledby || buckled)
@@ -84,6 +99,7 @@
 		qdel(shell)
 
 /mob/living/carbon/human/species/familiar/planar/Destroy()
+	UnregisterSignal(SSdcs, COMSIG_GLOB_NIGHTFALL)
 	leave_planar_shell()
 	return ..()
 
@@ -293,13 +309,13 @@
 			flying = TRUE
 			pass_flags |= PASSTABLE
 			verbs += list(/mob/living/carbon/human/species/familiar/proc/fly_up, /mob/living/carbon/human/species/familiar/proc/fly_down)
-			mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void)
-			mind.AddSpell(new /obj/effect/proc_holder/spell/self/fey_shroud)
+			grant_planar_spell(new /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void)
+			grant_planar_spell(new /obj/effect/proc_holder/spell/self/fey_shroud)
 		if("infernal")
 			weather_immunities |= "lava"
 			ADD_TRAIT(src, TRAIT_NOFIRE, type)
-			mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/aberrant_beam)
+			grant_planar_spell(new /obj/effect/proc_holder/spell/invoked/projectile/aberrant_beam)
 		if("elemental")
 			change_stat(STATKEY_CON, 2, "planar_elemental_essence")
-			mind.AddSpell(new /obj/effect/proc_holder/spell/self/familiar_create_stone)
-			mind.AddSpell(new /obj/effect/proc_holder/spell/self/planar_shape/void)
+			grant_planar_spell(new /obj/effect/proc_holder/spell/self/familiar_create_stone)
+			grant_planar_spell(new /obj/effect/proc_holder/spell/self/planar_shape/void)

@@ -27,10 +27,12 @@
 	desc = "Briefly blend into your surroundings."
 	recharge_time = 2 MINUTES
 
-/obj/effect/proc_holder/spell/self/fey_shroud/cast(list/targets, mob/living/user)
+/obj/effect/proc_holder/spell/self/fey_shroud/cast(list/targets, mob/living/carbon/human/species/familiar/planar/user)
+	if(!istype(user))
+		return FALSE
+	animate(user, alpha = 0, time = 0)
 	user.set_invisibility_expiry(world.time + 15 SECONDS)
-	user.update_sneak_invis(TRUE)
-	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living, update_sneak_invis), TRUE), 15 SECONDS)
+	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living/carbon/human/species/familiar/planar, finish_fey_shroud)), 15 SECONDS)
 	return TRUE
 
 /obj/effect/proc_holder/spell/self/natures_bounty
@@ -76,17 +78,28 @@
 		return FALSE
 	var/obj/item/reagent_containers/container = target
 	if(istype(container) && container.is_open_container() && container.reagents)
-		if(container.reagents.total_volume)
-			container.reagents.trans_to(user.alchemical_reserve, 5, transfered_by = user)
-		else
-			user.alchemical_reserve.trans_to(container, 5, transfered_by = user)
-		return TRUE
-	var/mob/living/victim = target
-	if(isliving(victim) && victim.reagents && user.alchemical_reserve.total_volume && !victim.anti_magic_check())
-		user.alchemical_reserve.trans_to(victim, 5, transfered_by = user, method = INGEST)
-		return TRUE
-	revert_cast(user)
+		if(user.alchemical_reserve.total_volume && !container.reagents.holder_full())
+			if(user.alchemical_reserve.trans_to(container, 5, transfered_by = user))
+				return TRUE
+		else if(container.reagents.trans_to(user.alchemical_reserve, 5, transfered_by = user))
+			return TRUE
+	var/mob/living/carbon/victim = target
+	var/atom/start = user.loc
+	var/datum/mind/caster = user.mind
+	if(can_alchemical_bite(user, victim, start, caster))
+		user.visible_message(span_warning("[user] tries to bite [victim]!"), span_notice("I try to bite [victim]."))
+		var/datum/callback/recheck = CALLBACK(src, PROC_REF(can_alchemical_bite), user, victim, start, caster)
+		var/completed = do_mob(user, victim, 5 SECONDS, extra_checks = recheck, double_progress = TRUE, can_move = FALSE)
+		qdel(recheck)
+		if(completed && !QDELETED(src) && can_alchemical_bite(user, victim, start, caster) && !victim.anti_magic_check() && user.alchemical_reserve.trans_to(victim, 5, transfered_by = user, method = INGEST))
+			user.visible_message(span_warning("[user] bites [victim], delivering an alchemical dose!"))
+			return TRUE
+	if(!QDELETED(src) && !QDELETED(user))
+		revert_cast(user)
 	return FALSE
+
+/obj/effect/proc_holder/spell/invoked/alchemical_bite/proc/can_alchemical_bite(mob/living/carbon/human/species/familiar/planar/sprite/user, mob/living/carbon/victim, atom/start, datum/mind/caster)
+	return !QDELETED(src) && !QDELETED(user) && !QDELETED(caster) && caster.current == user && 		user.loc == start && user.stat == CONSCIOUS && user.alchemical_reserve?.total_volume && 		istype(victim) && !QDELETED(victim) && victim.stat != DEAD && victim.reagents && 		!victim.reagents.holder_full() && !victim.get_mouth_covering_gear() && user.Adjacent(victim)
 
 /obj/effect/proc_holder/spell/self/familiar_create_stone
 	name = "Create Stone"
@@ -164,10 +177,7 @@
 			var/obj/item/rogueweapon/weapon = item
 			weapon.blade_dulling = DULLING_SHAFT_CONJURED
 		if(conjure_only)
-			dispel_conjured_item()
-			item.obj_integrity = max(1, round(item.max_integrity / 2))
-			set_conjured_item(item)
-			user.put_in_hands(item)
+			bind_earthen_copy(item, user)
 			return TRUE
 		item.AddComponent(/datum/component/conjured_item)
 	if(user.enter_planar_shell(shape))
@@ -175,6 +185,12 @@
 	qdel(shape)
 	revert_cast(user)
 	return FALSE
+
+/obj/effect/proc_holder/spell/self/planar_shape/proc/bind_earthen_copy(obj/item/item, mob/living/user)
+	dispel_conjured_item()
+	item.modify_max_integrity(max(1, round(item.max_integrity / 2)), can_break = FALSE)
+	set_conjured_item(item)
+	user.put_in_hands(item)
 
 /obj/effect/proc_holder/spell/self/planar_shape/wall
 	name = "Wall Forme"
@@ -263,6 +279,8 @@
 		if(tile == center)
 			continue
 		if(!burst && !(get_dir(center, tile) in list(user.dir, turn(user.dir, 45), turn(user.dir, -45))))
+			continue
+		if(locate(/obj/effect/hotspot) in tile)
 			continue
 		new /obj/effect/hotspot(tile, null, null, 10)
 		new /obj/effect/temp_visual/fire(tile)

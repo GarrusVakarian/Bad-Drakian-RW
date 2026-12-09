@@ -99,6 +99,8 @@
 #define COMSIG_GLOB_PLAYER_LOGIN "!player_login"
 /// from base of /mob/Logout(): (mob)
 #define COMSIG_GLOB_PLAYER_LOGOUT "!player_logout"
+/// Sent once per transition into night.
+#define COMSIG_GLOB_NIGHTFALL "!nightfall"
 /// global living say plug - use sparingly: (mob/speaker , message)
 #define COMSIG_GLOB_LIVING_SAY_SPECIAL "!say_special"
 /// job subystem has spawned and equipped a new mob
