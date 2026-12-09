@@ -296,3 +296,35 @@
 	TEST_ASSERT_EQUAL(first.obj_integrity, expected, "The conjured tool did not start at its own durability cap")
 	spell.bind_earthen_copy(second, warden)
 	TEST_ASSERT(QDELETED(first), "Conjuring a second tool left the first one behind")
+
+/datum/unit_test/planar_alchemical_brew_yield/Run()
+	var/turf/floor = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, floor)
+	fae.alchemical_reserve = new(90)
+	fae.alchemical_reserve.my_atom = fae
+	var/obj/effect/proc_holder/spell/self/alchemical_stomach/brew = allocate(/obj/effect/proc_holder/spell/self/alchemical_stomach)
+	var/obj/item/alch/a = allocate(/obj/item/alch/symphitum, fae)
+	var/obj/item/alch/b = allocate(/obj/item/alch/urtica, fae)
+	fae.brew_ingredients = list(a, b)
+	fae.alchemical_reserve.add_reagent(/datum/reagent/water, 1)
+	TEST_ASSERT(!brew.cast(list(), fae), "A capped 90-dram batch overfilled a partly occupied reserve")
+	TEST_ASSERT_EQUAL(fae.alchemical_reserve.total_volume, 1, "An over-capacity attempt changed the reserve")
+	TEST_ASSERT(!QDELETED(a) && !QDELETED(b), "An over-capacity attempt consumed ingredients")
+	fae.alchemical_reserve.clear_reagents()
+	TEST_ASSERT(brew.cast(list(), fae), "Standard healing potion failed to brew in an empty reserve")
+	TEST_ASSERT_EQUAL(fae.alchemical_reserve.get_reagent_amount(/datum/reagent/medicine/healthpot), 90, "The 100-dram health potion recipe did not yield 90 drams")
+	TEST_ASSERT(QDELETED(a) && QDELETED(b), "A completed brew did not consume both ingredients")
+	var/datum/alch_cauldron_recipe/recipe = locate(/datum/alch_cauldron_recipe/health_potion) in GLOB.alch_cauldron_recipes
+	TEST_ASSERT_EQUAL(recipe.output_reagents[/datum/reagent/medicine/healthpot], 100, "Sprite brewing changed the shared cauldron recipe")
+
+	fae.alchemical_reserve.clear_reagents()
+	fae.alchemical_reserve.add_reagent(/datum/reagent/water, 20)
+	fae.brew_ingredients = list(allocate(/obj/item/alch/mentha, fae), allocate(/obj/item/alch/matricaria, fae))
+	TEST_ASSERT(!brew.cast(list(), fae), "The brew cap bypassed the Expert skill requirement")
+	var/datum/mind/brewer = new
+	allocated += brewer
+	brewer.transfer_to(fae)
+	fae.adjust_skillrank_up_to(/datum/skill/craft/alchemy, SKILL_LEVEL_EXPERT)
+	TEST_ASSERT(brew.cast(list(), fae), "A smaller recipe failed despite having room in the reserve")
+	TEST_ASSERT_EQUAL(fae.alchemical_reserve.get_reagent_amount(/datum/reagent/buff/perception), 30, "The smaller recipe's yield changed")
+	TEST_ASSERT_EQUAL(fae.alchemical_reserve.total_volume, 50, "Brewing did not preserve the reagent already in the reserve")

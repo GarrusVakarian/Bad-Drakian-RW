@@ -185,15 +185,18 @@
 	var/amount = 0
 	for(var/reagent in recipe.output_reagents)
 		amount += recipe.output_reagents[reagent]
-	if(alchemical_reserve.total_volume + amount > alchemical_reserve.maximum_volume)
+	var/batch_yield = min(amount, alchemical_reserve.maximum_volume)
+	if(alchemical_reserve.total_volume + batch_yield > alchemical_reserve.maximum_volume)
 		to_chat(src, span_notice("I need to empty my stomach first."))
 		return FALSE
 	for(var/obj/item/alch/ingredient in brew_ingredients)
 		if(ingredient.loc == src)
 			qdel(ingredient)
 	brew_ingredients = null
-	alchemical_reserve.add_reagent_list(recipe.output_reagents)
-	add_sleep_experience(brewer, /datum/skill/craft/alchemy, brewer.STAINT * 2)
+	var/yield_scale = batch_yield / amount
+	for(var/reagent in recipe.output_reagents)
+		alchemical_reserve.add_reagent(reagent, recipe.output_reagents[reagent] * yield_scale)
+	brewer.mind?.add_sleep_experience(/datum/skill/craft/alchemy, brewer.STAINT * 2)
 	to_chat(src, span_notice("The ingredients brew into a potion."))
 	return TRUE
 
