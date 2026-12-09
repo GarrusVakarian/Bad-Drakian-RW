@@ -105,10 +105,10 @@
 
 /obj/structure/handcart/examine(mob/user)
 	. = ..()
-	recalculate_capacity()
 	if(Adjacent(user))
+		recalculate_capacity()
 		. += span_notice("Capacity: [current_capacity]/[maximum_capacity].")
-		. += span_notice("Contents: [counting_english_list(contained_items, icon_viewer = user)].")
+		. += span_notice("Contents: [counting_english_list(contained_items, output_icons = !!user.client, icon_viewer = user)].")
 	if(length(installed_cogs))
 		var/list/upgrade_descriptions = list()
 		for(var/obj/item/roguegear/wood/cog as anything in installed_cogs)
@@ -545,7 +545,7 @@
 		else
 			new /obj/effect/decal/cleanable/debris/handcart/wood(debris_turf)
 	dump_contents()
-	for(var/obj/item/roguegear/wood/cog as anything in installed_cogs)
+	for(var/obj/item/roguegear/wood/cog as anything in installed_cogs.Copy())
 		UnregisterSignal(cog, COMSIG_QDELETING)
 		qdel(cog)
 	installed_cogs.Cut()
@@ -567,8 +567,12 @@
 	. = ..()
 	if(. && pulledby && dir != pulledby.dir)
 		setDir(pulledby.dir)
-		if(upgrade_level)
-			update_icon()
+
+/obj/structure/handcart/setDir(newdir)
+	var/direction_changed = dir != newdir
+	. = ..()
+	if(direction_changed && upgrade_level)
+		update_icon()
 
 /obj/structure/handcart/get_crafting_contents()
 	recalculate_capacity()
