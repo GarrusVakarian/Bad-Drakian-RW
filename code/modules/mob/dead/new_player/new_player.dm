@@ -38,6 +38,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	GLOB.new_player_list += src
 
 /mob/dead/new_player/Destroy()
+	release_unspawned_wild_familiar_slot()
 	set_lobby_ready(PLAYER_NOT_READY)
 	GLOB.new_player_list -= src
 	return ..()
@@ -312,6 +313,11 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	if(href_list["manifest"])
 		ViewManifest()
 
+	if(href_list["wild_familiar_setup"])
+		if(SSticker?.IsRoundInProgress() && !spawning && !latejoin_in_progress)
+			client.prefs?.familiar_prefs?.fam_show_ui(src)
+		return
+
 	if(href_list["SelectedJob"])
 		if(!SSticker?.IsRoundInProgress())
 			to_chat(usr, span_danger("The round is either not ready, or has already finished..."))
@@ -558,6 +564,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	return JOB_AVAILABLE
 
 /mob/dead/new_player/proc/AttemptLateSpawn(rank, latejoin_villain = null, award_early_riser = FALSE)
+	if(rank == ROLE_WILD_FAMILIAR)
+		return FALSE
 	if(spawning || latejoin_in_progress || !client || !mind)
 		return FALSE
 	var/client/join_client = client
@@ -801,7 +809,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			if(availability == JOB_AVAILABLE || availability == JOB_UNAVAILABLE_PQ)
 				listed_jobs[job] = availability
 
-		if (length(listed_jobs))
+		var/show_wild_familiar = category == GLOB.wanderer_positions && !latejoin_villain
+		var/datum/job/familiar_job = show_wild_familiar ? SSjob.GetJob(ROLE_WILD_FAMILIAR) : null
+		if(length(listed_jobs) || familiar_job)
 			var/cat_color = SSjob.name_occupations[category[1]].selection_color //use the color of the first job in the category (the department head) as the category color
 			var/cat_name = ""
 			switch (SSjob.name_occupations[category[1]].department_flag)
@@ -862,6 +872,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 					else
 						dat += "<font size = 3>[incompatible_href][do_elaborate ? "<a href='?src=[REF(job_datum)];jobsubclassinfo=1'><b><font color = '#6b6743'>(!)</font></b></a>" : ""]<a class='[availability_class]' href='byond://?src=[REF(src)];SelectedJob=[job_datum.title][job_link_suffix]'>[command_bold ? "<b>" : ""][used_name] ([job_datum.current_positions]/[job_datum.total_positions])[command_bold ? "</b>" : ""]</a></font>"
 						dat += "<br>"
+
+			if(familiar_job)
+				dat += "<font size=3><a href='byond://?src=[REF(src)];wild_familiar_setup=1'>[ROLE_WILD_FAMILIAR] ([familiar_job.current_positions]/[familiar_job.total_positions])</a></font><br>"
 
 			dat += "</fieldset><br>"
 			column_counter++
@@ -938,6 +951,35 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	if(transfer_after)
 		transfer_character()
 	GLOB.chosen_names += H.real_name
+
+
+/// Clear a round-start assignment that never produced a body. The cleared role prevents double release.
+/mob/dead/new_player/proc/release_unspawned_wild_familiar_slot()
+	if(new_character || mind?.assigned_role != ROLE_WILD_FAMILIAR)
+		return
+	mind.assigned_role = null
+	var/datum/job/familiar_job = SSjob.GetJob(ROLE_WILD_FAMILIAR)
+	if(familiar_job)
+		familiar_job.current_positions = max(0, familiar_job.current_positions - 1)
+
+/mob/dead/new_player/proc/create_roundstart_familiar(list/fountains)
+	var/datum/familiar_prefs/familiar_prefs = client?.prefs?.familiar_prefs
+	var/turf/spawn_turf
+	if(familiar_prefs?.has_valid_spawn_profile())
+		spawn_turf = get_familiar_fountain_spawn_turf(fountains)
+	if(!spawn_turf)
+		to_chat(src, span_warning("I couldn't enter as a Wild Familiar. I need a complete familiar profile and an open space beside a mana fountain."))
+		return FALSE
+	var/client/spawn_client = client
+	spawning = TRUE
+	var/mob/living/carbon/human/species/familiar/familiar = awaken_familiar(src, spawn_turf, defer_client = TRUE)
+	if(!familiar)
+		spawning = FALSE
+		return FALSE
+	new_character = familiar
+	GLOB.familiar_queue -= spawn_client
+	GLOB.chosen_names += familiar.real_name
+	return TRUE
 
 
 /mob/proc/after_creation()

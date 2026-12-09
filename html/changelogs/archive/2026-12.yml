@@ -340,17 +340,30 @@
 2026-12-08:
   GarrusVakarian:
   - rscadd: Combat proposal verbs. Check the OOC tab.
+  - map: Smollhill's bath is now public and expanded upon.
+  - map: Fixed the lack of roofs on mount decap.
+  - balance: Ranger wardens have expert crossbows now, so they can actually pose a
+      threat to gnolls.
+  - map: Added a prince slot to Smollhill.
+  - map: Kicked the knight, the squire and the mage associate out of the manor on
+      Smollhill.
+  JackSage:
+  - balance: Balancejaked Warden Forester area buff from pure WIL/CON to a more balanced
+      mix of WIL/CON/SPE/PER
   SMoto95:
   - rscadd: Crafting recipe path for blessed logs, lets you craft things with them
       instead of crafting them, you can already make them using blessed seed powder
       and cast bless crop on a log while holding the powders.
   - qol: You can use sliced fruits/veggies to fulfill dendor's harvest once more.
+  - balance: Makes broken soulbind a temporary 15 minutes debuff instead of a permanent
+      one, and reduce the stats penalty.
   _Rarity:
   - bugfix: Tough Skin no longer blocks brushing or snorting powders.
   - bugfix: Broken Tough Skin no longer protects against bites until it regenerates.
   - rscadd: You can now pick up Seelies with an empty hand on Help intent.
   - qol: Changed clients longer reconnecting attempt to be lest restricted.
   - admin: Made the Banning Panel not shit.
+  - bugfix: Stigmata can no longer be selected as Assassins.
   mypingishuge:
   - qol: Food Mechanics explains how to add liquids, gives seasoning examples, and
       clarifies how slicing shares seasoning.
@@ -385,3 +398,42 @@
   - bugfix: New footprints no longer overwrite door and window clues.
   - bugfix: Direct melee hits now properly damage dropped armor, weapons, shields,
       and work tools.
+  - rscadd: Storyteller Selection on the Character Sheet lets you choose which gods
+      can select you for God's Chosen quests and targeted Divine Interventions.
+  - bugfix: Abyssor's Fish Release and Zizo's Profane Construction check for eligible
+      candidates before rolling.
+  - bugfix: Astrata's Nobility Aspiration can no longer be assigned to clergy.
+  - bugfix: Ravox's Resolve selects an eligible follower with the lowest Strength.
+  - bugfix: Configure All is highlighted while the vice reminder is active.
+  - bugfix: Fixed doubled typing indicators during partner dances.
+  - qol: Smoothed the motion and camera path during partner dances.
+2026-12-09:
+  mypingishuge:
+  - bugfix: Hovering Seelie can fly over adult and small maneaters without triggering
+      them.
+  - bugfix: Medium shirts now count alongside outer armor for track depth and the
+      chance of leaving tracks.
+  - rscadd: Strip All in the IC tab removes clothing after a timed action and keeps
+      underwear, stockings, rings, chastity devices, and cursed collars equipped.
+      You can assign a shortcut in Keybinds.
+  - bugfix: Footprints explain when the person who left them is no longer here to
+      Mark.
+  - qol: Ghosts can see through walls while spectating.
+  - rscadd: Forester Wardens can start with a steel flail and iron shield or a steel
+      greatflail. Both choices grant Expert Whips & Flails.
+  - balance: Foresters can start with a boar spear, steel warhammer and iron shield,
+      steel greataxe, or grand mace.
+  - rscadd: Wild Familiar is available under Wanderers at round start and latejoin.
+      Click it to customize your familiar and use the normal class priorities to opt
+      in at round start.
+  - balance: Mark Target has a 5-minute base cooldown and only chooses marks on the
+      main map.
+  - qol: Tracking a mark who left the main map refreshes Mark Target so the Dreamwalker
+      can seek a replacement.
+  - bugfix: Dreamwalkers can mark eligible living players whether their job is stored
+      as a job datum or as text.
+  - map: Smollhill Bathhouse Attendants now spawn inside the bathhouse at roundstart
+      and on latejoin.
+  - balance: Smollhill now has four Bathhouse Attendant slots.
+  - rscadd: You can eat a handful of ordinary ash by clicking your character while
+      holding it out of combat.

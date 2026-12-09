@@ -1,5 +1,6 @@
 // Adapted from Ochre Valley's Dancing! PR (#542).
 #define DANCE_TOTAL_TIME (2 SECONDS)
+#define DANCE_CURVE_STEPS 10
 #define DANCE_CLOSER_DISTANCE 8
 #define DANCE_RENDER_MASK "partner_dance_render_mask"
 
@@ -101,11 +102,13 @@
 	offsets["src_end"] = list(leader.pixel_x, leader.pixel_y)
 	offsets["partner_end"] = list(partner.pixel_x, partner.pixel_y)
 	var/alist/animation_data = partner_dance_animation(offsets, ccw, get_dir(leader, partner))
+	var/list/leader_path = smooth_partner_dance_path(animation_data["src_passes"])
+	var/list/partner_path = smooth_partner_dance_path(animation_data["partner_passes"])
 	visuals = list()
-	animate_dancer(leader, lead_start, animation_data["src_passes"])
-	animate_dancer(partner, follow_start, animation_data["partner_passes"])
-	animate_camera(leader, lead_start, animation_data["src_passes"])
-	animate_camera(partner, follow_start, animation_data["partner_passes"])
+	animate_dancer(leader, lead_start, leader_path)
+	animate_dancer(partner, follow_start, partner_path)
+	animate_camera(leader, lead_start, leader_path)
+	animate_camera(partner, follow_start, partner_path)
 
 	for(var/mob/living/carbon/dancer in list(leader, partner))
 		ADD_TRAIT(dancer, TRAIT_MOVEMENT_BLOCKED, "partner_dance")
@@ -165,7 +168,11 @@
 /datum/partner_dance/proc/animate_dancer(mob/living/carbon/dancer, turf/start, list/passes)
 	var/obj/effect/partner_dance_visual/visual = new(start)
 	visuals += visual
+	RegisterSignal(visual, COMSIG_QDELETING, PROC_REF(interrupt))
 	visual.appearance = dancer.appearance
+	// Move the live indicator after discarding the copy baked into the snapshot.
+	if(dancer.typing_indicator_current)
+		visual.overlays -= dancer.typing_indicator_current
 	visual.invisibility = dancer.invisibility
 	visual.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	var/alist/start_pass = passes[1]
@@ -173,6 +180,7 @@
 	visual.layer = start_pass["layer"]
 	visual.pixel_x = start_pass["x"]
 	visual.pixel_y = start_pass["y"]
+	dancer.set_typing_indicator_anchor(visual)
 	// The real body can still be drawn by its own client when hidden by invisibility.
 	dancer.add_filter(DANCE_RENDER_MASK, INFINITY, color_matrix_filter(list(
 		0, 0, 0, 0,
@@ -234,6 +242,7 @@
 		if(dancer.active_partner_dance != src)
 			continue
 		dancer.active_partner_dance = null
+		dancer.set_typing_indicator_anchor(null)
 		REMOVE_TRAIT(dancer, TRAIT_MOVEMENT_BLOCKED, "partner_dance")
 		dancer.remove_filter(DANCE_RENDER_MASK)
 		if(owns_camera(dancer))
@@ -245,7 +254,11 @@
 			dancer.update_cone_show()
 		dancer.update_vision_cone()
 	var/had_visuals = length(visuals)
-	QDEL_LIST(visuals)
+	for(var/obj/effect/partner_dance_visual/visual as anything in visuals)
+		UnregisterSignal(visual, COMSIG_QDELETING)
+		if(!QDELETED(visual))
+			qdel(visual)
+	visuals = null
 	if(had_visuals)
 		// Rebuild both clients' cone images only after both real bodies are visible.
 		leader?.refresh_partner_dance_rendering()
@@ -409,6 +422,45 @@
 		"partner_passes" = partner_passes,
 	)
 
+/// Sample a continuous curve through the original poses. BYOND interpolates between
+/// these samples, so the server only calculates the path once when the dance starts.
+/proc/smooth_partner_dance_path(list/poses)
+	var/list/path = list(poses[1])
+	var/segments = length(poses) - 1
+	var/last_pose_index = 1
+	for(var/step in 1 to DANCE_CURVE_STEPS)
+		var/time_fraction = step / DANCE_CURVE_STEPS
+		// Ease across the whole turn so the dancers do not pause at each intermediate pose.
+		var/progress = segments * time_fraction * time_fraction * (3 - 2 * time_fraction)
+		var/segment = min(round(progress) + 1, segments)
+		var/fraction = progress - (segment - 1)
+		var/alist/previous = poses[max(1, segment - 1)]
+		var/alist/segment_start = poses[segment]
+		var/alist/segment_end = poses[segment + 1]
+		var/alist/following = poses[min(segment + 2, length(poses))]
+		// Facing changes snap at the start of a BYOND animation step. Keep those
+		// pose and layer changes separate from the eased position samples.
+		var/pose_index = round((step - 1) * segments / DANCE_CURVE_STEPS) + 2
+		var/alist/pose = poses[pose_index]
+		UNTYPED_LIST_ADD(path, alist(
+			"x" = interpolate_dance_coordinate(previous["x"], segment_start["x"], segment_end["x"], following["x"], fraction),
+			"y" = interpolate_dance_coordinate(previous["y"], segment_start["y"], segment_end["y"], following["y"], fraction),
+			"dir" = pose["dir"],
+			"layer" = pose_index != last_pose_index ? pose["layer"] : null,
+		))
+		last_pose_index = pose_index
+	return path
+
+/// Catmull-Rom interpolation keeps direction changes between position segments continuous.
+/proc/interpolate_dance_coordinate(previous, segment_start, segment_end, following, fraction)
+	var/start_tangent = (segment_end - previous) / 2
+	var/end_tangent = (following - segment_start) / 2
+	var/distance = segment_end - segment_start
+	var/quadratic = 3 * distance - 2 * start_tangent - end_tangent
+	var/cubic = start_tangent + end_tangent - 2 * distance
+	return segment_start + fraction * (start_tangent + fraction * (quadratic + fraction * cubic))
+
+#undef DANCE_CURVE_STEPS
 #undef DANCE_TOTAL_TIME
 #undef DANCE_CLOSER_DISTANCE
 #undef DANCE_RENDER_MASK

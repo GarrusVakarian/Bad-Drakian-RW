@@ -12,15 +12,13 @@
 		TAG_NATURE,
 	)
 
-/datum/round_event_control/abyssor_fishing/canSpawnEvent(players_amt, gamemode, fake_check)
+/datum/round_event_control/abyssor_fish_release/canSpawnEvent(players_amt, gamemode, fake_check)
 	. = ..()
 	if(!.)
 		return FALSE
 
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(!istype(H) || H.stat == DEAD || !H.client)
-			continue
-		if(!H.patron || !istype(H.patron, /datum/patron/divine/abyssor))
+		if(!H.can_be_selected_for_divine_event(/datum/patron/divine/abyssor))
 			continue
 		if(H.get_skill_level(/datum/skill/labor/fishing) < 2)
 			continue
@@ -32,9 +30,7 @@
 	var/list/valid_targets = list()
 
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(!istype(H) || H.stat == DEAD || !H.client)
-			continue
-		if(!H.patron || !istype(H.patron, /datum/patron/divine/abyssor))
+		if(!H.can_be_selected_for_divine_event(/datum/patron/divine/abyssor))
 			continue
 		if(H.get_skill_level(/datum/skill/labor/fishing) < 2)
 			continue

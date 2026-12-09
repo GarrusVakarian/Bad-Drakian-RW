@@ -534,6 +534,7 @@ SUBSYSTEM_DEF(ticker)
 			explosion(epi, 0, 256, 512, 0, TRUE, TRUE, 0, TRUE)
 
 /datum/controller/subsystem/ticker/proc/create_characters()
+	var/list/familiar_fountains
 	for(var/i in GLOB.new_player_list)
 		var/mob/dead/new_player/player = i
 		if(!player)
@@ -543,9 +544,20 @@ SUBSYSTEM_DEF(ticker)
 			message_admins("THERES A MIND LACKING PLAYER IN THE NEW_PLAYER_LIST, REPORT IT TO BAD DRAKIAN DEVELOPMENT STAFF NOW!")
 			continue
 		if(player.ready == PLAYER_READY_TO_PLAY)
-			GLOB.joined_player_list += player.ckey
 			setup_watchdog?.track("character creation", player)
-			player.create_character(FALSE)
+			if(player.mind.assigned_role == ROLE_WILD_FAMILIAR)
+				if(isnull(familiar_fountains))
+					familiar_fountains = get_familiar_fountains()
+				if(player.create_roundstart_familiar(familiar_fountains))
+					GLOB.joined_player_list += player.ckey
+				else
+					player.release_unspawned_wild_familiar_slot()
+					player.set_lobby_ready(PLAYER_NOT_READY)
+					if(player.client)
+						addtimer(CALLBACK(player, TYPE_PROC_REF(/mob/dead/new_player, new_player_panel)), 0)
+			else
+				GLOB.joined_player_list += player.ckey
+				player.create_character(FALSE)
 		else if(player.client)
 			// Refresh separately so a client-side window query cannot hold up roundstart.
 			addtimer(CALLBACK(player, TYPE_PROC_REF(/mob/dead/new_player, new_player_panel)), 0)
@@ -610,7 +622,7 @@ SUBSYSTEM_DEF(ticker)
 	for(var/mob/dead/new_player/new_player as anything in GLOB.new_player_list)
 		var/mob/living/carbon/human/player = new_player.new_character
 		if(istype(player) && player.mind?.assigned_role)
-			if(player.mind.assigned_role != player.mind.special_role)
+			if(player.mind.assigned_role != ROLE_WILD_FAMILIAR && player.mind.assigned_role != player.mind.special_role)
 				valid_characters[player] = new_player
 	sortTim(valid_characters, GLOBAL_PROC_REF(cmp_assignedrole_dsc))
 	for(var/mob/character as anything in valid_characters)
@@ -634,7 +646,7 @@ SUBSYSTEM_DEF(ticker)
 				var/atom/movable/screen/splash/S = new(living.client, TRUE)
 				S.Fade(TRUE)
 			livings += living
-			if(ishuman(living))
+			if(ishuman(living) && !istype(living, /mob/living/carbon/human/species/familiar))
 				SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
 				try_apply_character_post_equipment(living)
 		else

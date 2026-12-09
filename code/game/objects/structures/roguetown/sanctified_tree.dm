@@ -1172,8 +1172,8 @@
 /datum/status_effect/debuff/soulbind_broken
 	id = "soulbind_broken"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/soulbind_broken
-	effectedstats = list("strength" = -4, "speed" = -4, "perception" = -4, "intelligence" = -4, "constitution" = -4)
-	duration = -1
+	effectedstats = list("strength" = -2, "speed" = -1, "constitution" = -1, "willpower" = -2)
+	duration = 15 MINUTES
 
 /datum/status_effect/debuff/soulbind_broken/on_apply()
 	. = ..()
@@ -1186,9 +1186,9 @@
 	icon_state = "debuff"
 
 /datum/stressevent/soulbind_tree_loss
-	timer = 60 MINUTES
+	timer = 15 MINUTES
 	stressadd = 5
-	desc = span_boldred("My soulbound tree has fallen. I feel a permanent part of myself torn away.")
+	desc = span_boldred("My soulbound tree has fallen. I feel a part of myself torn away as it slowly recovers.")
 
 //---- Harvest Bloomstone
 /datum/druid_ritual/harvest_bloomstone
