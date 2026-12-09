@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Wild Familiar is available under Wanderers at round start and latejoin. Click it to customize your familiar and use the normal class priorities to opt in at round start."
