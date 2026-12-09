@@ -338,11 +338,32 @@
   - bugfix: Packing up a tent now removes its roof tiles.
   - rscadd: Dragons and Werewolves now show HERETIC! SHAME! when examined.
 2026-12-08:
+  GarrusVakarian:
+  - rscadd: Combat proposal verbs. Check the OOC tab.
+  - map: Smollhill's bath is now public and expanded upon.
+  - map: Fixed the lack of roofs on mount decap.
+  - balance: Ranger wardens have expert crossbows now, so they can actually pose a
+      threat to gnolls.
+  - map: Added a prince slot to Smollhill.
+  - map: Kicked the knight, the squire and the mage associate out of the manor on
+      Smollhill.
+  JackSage:
+  - balance: Balancejaked Warden Forester area buff from pure WIL/CON to a more balanced
+      mix of WIL/CON/SPE/PER
+  SMoto95:
+  - rscadd: Crafting recipe path for blessed logs, lets you craft things with them
+      instead of crafting them, you can already make them using blessed seed powder
+      and cast bless crop on a log while holding the powders.
+  - qol: You can use sliced fruits/veggies to fulfill dendor's harvest once more.
+  - balance: Makes broken soulbind a temporary 15 minutes debuff instead of a permanent
+      one, and reduce the stats penalty.
   _Rarity:
   - bugfix: Tough Skin no longer blocks brushing or snorting powders.
   - bugfix: Broken Tough Skin no longer protects against bites until it regenerates.
   - rscadd: You can now pick up Seelies with an empty hand on Help intent.
   - qol: Changed clients longer reconnecting attempt to be lest restricted.
+  - admin: Made the Banning Panel not shit.
+  - bugfix: Stigmata can no longer be selected as Assassins.
   mypingishuge:
   - qol: Food Mechanics explains how to add liquids, gives seasoning examples, and
       clarifies how slicing shares seasoning.
@@ -352,3 +373,37 @@
       above wanted tags.
   - qol: "The Dragon examine warning now reads \u201CGods above... a Dragon!!\u201D\
       \ and Gnolls display \u201CHERETIC! SHAME!\u201D"
+  - rscadd: Added an Alchemy guide to the Encyclopedia with ingredient sources, cauldron
+      brewing combinations, and alchemy station recipes.
+  - qol: Examining ingredients now shows recipes and direct preparations that use
+      them, as well as what stew they make. Food examine also shows Good and Great
+      Snack or Meal bonuses.
+  - bugfix: Cooked shellfish, crab cakes, buttered lobster, and roast pork now make
+      their intended stews. A salotack slice makes regular balefire stew.
+  - bugfix: Adding poison berries to a frosted cake now selects Poison Berry Cake.
+      Both finished cakes share the Berry Cake recipe link.
+  - qol: Door and window clues are easier to spot when searching.
+  - balance: Door and window clues last 30 minutes and become harder to spot and read
+      half as quickly.
+  - rscadd: Expert trackers can right-click a well-read door or window clue to Mark
+      whoever left it.
+  - rscadd: Door and window clues describe what happened, and clearer lock or latch
+      clues reveal glove traces or fingerprints.
+  - rscadd: Window break clues identify what broke the glass, including the exact
+      thrown item or projectile and its launcher on a Perfect read.
+  - qol: Openable windows and compatible knives explain latch prying in their Mechanics
+      dropdowns.
+  - qol: Footprints and clues explain their Marking requirements in the Mechanics
+      dropdown.
+  - bugfix: New footprints no longer overwrite door and window clues.
+  - bugfix: Direct melee hits now properly damage dropped armor, weapons, shields,
+      and work tools.
+  - rscadd: Storyteller Selection on the Character Sheet lets you choose which gods
+      can select you for God's Chosen quests and targeted Divine Interventions.
+  - bugfix: Abyssor's Fish Release and Zizo's Profane Construction check for eligible
+      candidates before rolling.
+  - bugfix: Astrata's Nobility Aspiration can no longer be assigned to clergy.
+  - bugfix: Ravox's Resolve selects an eligible follower with the lowest Strength.
+  - bugfix: Configure All is highlighted while the vice reminder is active.
+  - bugfix: Fixed doubled typing indicators during partner dances.
+  - qol: Smoothed the motion and camera path during partner dances.

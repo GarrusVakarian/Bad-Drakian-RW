@@ -95,24 +95,21 @@ GLOBAL_LIST_EMPTY(graggar_cullings)
 	. = ..()
 	if(!.)
 		return FALSE
-	if(GLOB.patron_follower_counts["Graggar"] < 3)
-		return FALSE
+	return length(get_graggar_culling_contenders()) >= 2
+
+/proc/get_graggar_culling_contenders()
+	var/list/followers = get_divine_event_followers(/datum/patron/inhumen/graggar)
+	if(length(followers) < 3)
+		return null
+
+	var/list/contenders = list()
+	for(var/mob/living/carbon/human/follower in followers)
+		if(follower.getorganslot(ORGAN_SLOT_HEART))
+			contenders += follower
+	return contenders
 
 /datum/round_event/graggar_culling/start()
-	var/list/contenders = list()
-	for(var/mob/living/carbon/human/human_mob in GLOB.player_list)
-		if(!istype(human_mob) || human_mob.stat == DEAD || !human_mob.client)
-			continue
-
-		if(!human_mob.patron || !istype(human_mob.patron, /datum/patron/inhumen/graggar))
-			continue
-
-		var/obj/item/organ/heart/heart = human_mob.getorganslot(ORGAN_SLOT_HEART)
-		if(!heart)
-			continue
-
-		contenders += human_mob
-
+	var/list/contenders = get_graggar_culling_contenders()
 	if(length(contenders) < 2)
 		return
 

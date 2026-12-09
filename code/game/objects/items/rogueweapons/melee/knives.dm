@@ -133,6 +133,10 @@
 	twirly = SKILL_LEVEL_JOURNEYMAN
 	twirl_verb = "flip"
 
+/obj/item/rogueweapon/huntingknife/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Hold this knife and right-click an openable window from the side without the latch to pry it open or shut. A failed attempt can break the glass.")
+
 /obj/item/rogueweapon/huntingknife/getonmobprop(tag)
 	. = ..()
 	if(tag)
