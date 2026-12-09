@@ -22,7 +22,7 @@
 	name = "Leather Helmet"
 	cost = 10
 	contains = list(/obj/item/clothing/head/roguetown/helmet/leather)
-	
+
 /datum/supply_pack/rogue/Sawbones/metal/khelmet
 	name = "Kettle Helmet"
 	cost = 20
@@ -85,22 +85,22 @@
 	name = "Hardened Leather Armor"
 	cost = 20
 	contains = list(/obj/item/clothing/suit/roguetown/armor/leather/heavy)
-	
+
 /datum/supply_pack/rogue/Sawbones/hauberk
 	name = "Hauberk"
 	cost = 20
 	contains = list(/obj/item/clothing/suit/roguetown/armor/chainmail/hauberk)
-	
+
 /datum/supply_pack/rogue/Sawbones/scuirass
 	name = "Steel Cuirass"
 	cost = 30
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/half)
-	
+
 /datum/supply_pack/rogue/Sawbones/scuirass
 	name = "Fluted Cuirass"
 	cost = 40
 	contains = list(/obj/item/clothing/suit/roguetown/armor/plate/half/fluted)
-	
+
 /datum/supply_pack/rogue/Sawbones/scuirass
 	name = "Scalemail"
 	cost = 40
@@ -134,7 +134,7 @@
 	name = "Fingerless Leather Gloves"
 	cost = 10
 	contains = list(/obj/item/clothing/gloves/roguetown/fingerless_leather)
-	
+
 /datum/supply_pack/rogue/Sawbones/bracers
 	name = "Steel Bracers"
 	cost = 20
@@ -153,12 +153,12 @@
 	name = "Hardened Leather Trousers"
 	cost = 20
 	contains = list(/obj/item/clothing/under/roguetown/heavy_leather_pants)
-	
+
 /datum/supply_pack/rogue/Sawbones/leather/hboots
 	name = "Heavy Leather Boots"
 	cost = 10
 	contains = list(/obj/item/clothing/shoes/roguetown/boots/leather/reinforced)
-	
+
 /datum/supply_pack/rogue/Sawbones/chainchausses
 	name = "Chain Chausses"
 	cost = 20
