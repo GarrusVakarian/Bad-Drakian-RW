@@ -11,15 +11,24 @@
 	grid_width = 32
 	grid_height = 64
 	var/overarmor
+	var/hide_worn = FALSE
 
 /obj/item/clothing/wrists/roguetown/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Middle-clicking adjusts its layer, so it can be worn either above-or-below any armor and gloves.")
+	. += span_info("Middle-click to cycle the bracers between under armour, over armour and hidden.")
 
 /obj/item/clothing/wrists/roguetown/MiddleClick(mob/user, params)
 	. = ..()
-	overarmor = !overarmor
-	to_chat(user, span_info("I [overarmor ? "wear \the [src] over my armor" : "wear \the [src] under my armor"]."))
+	if(hide_worn)
+		hide_worn = FALSE
+		overarmor = FALSE
+		to_chat(user, span_info("I wear \the [src] under my armour."))
+	else if(overarmor)
+		hide_worn = TRUE
+		to_chat(user, span_info("I hide \the [src] from view."))
+	else
+		overarmor = TRUE
+		to_chat(user, span_info("I wear \the [src] over my armour."))
 	alternate_worn_layer = overarmor ? OVER_ARMOR_LAYER : initial(alternate_worn_layer)
 	user.update_inv_wrists()
 	user.update_inv_gloves()
