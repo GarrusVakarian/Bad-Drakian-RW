@@ -79,7 +79,7 @@ SUBSYSTEM_DEF(gamemode)
 		EVENT_TRACK_INTERVENTION = 1,
 		EVENT_TRACK_CHARACTER_INJECTION = 1,
 		EVENT_TRACK_OMENS = 1,
-		EVENT_TRACK_RAIDS = 1,
+		EVENT_TRACK_RAIDS = RAID_POINT_GAIN_MULTIPLIER,
 		)
 	/// Configurable multipliers for roundstart points.
 	var/list/roundstart_point_multipliers = list(
@@ -671,7 +671,7 @@ SUBSYSTEM_DEF(gamemode)
 	point_gain_multipliers[EVENT_TRACK_INTERVENTION] = CONFIG_GET(number/major_point_gain_multiplier)
 	point_gain_multipliers[EVENT_TRACK_CHARACTER_INJECTION] = CONFIG_GET(number/roleset_point_gain_multiplier)
 	point_gain_multipliers[EVENT_TRACK_OMENS] = CONFIG_GET(number/objectives_point_gain_multiplier)
-	point_gain_multipliers[EVENT_TRACK_RAIDS] = 1
+	point_gain_multipliers[EVENT_TRACK_RAIDS] = RAID_POINT_GAIN_MULTIPLIER
 
 	roundstart_point_multipliers[EVENT_TRACK_MUNDANE] = CONFIG_GET(number/mundane_roundstart_point_multiplier)
 	roundstart_point_multipliers[EVENT_TRACK_PERSONAL] = CONFIG_GET(number/moderate_roundstart_point_multiplier)
