@@ -947,7 +947,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 	if(transfer_after)
 		transfer_character()
-	GLOB.chosen_names += H.real_name
+	H.set_spawn_name_reservation(H.real_name)
 
 
 /// Clear a round-start assignment that never produced a body. The cleared role prevents double release.
@@ -975,7 +975,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		return FALSE
 	new_character = familiar
 	GLOB.familiar_queue -= spawn_client
-	GLOB.chosen_names += familiar.real_name
+	familiar.set_spawn_name_reservation(familiar.real_name)
 	return TRUE
 
 

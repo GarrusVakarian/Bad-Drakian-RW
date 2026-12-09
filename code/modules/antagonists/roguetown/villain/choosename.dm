@@ -23,8 +23,7 @@
 		else
 			to_chat(src, "<font color='red'>Invalid name. Your name should be at least 2 and at most [MAX_NAME_LEN] characters long. It may only contain the characters A-Z, a-z, -, ', . and ,.</font>")
 			return
-	GLOB.chosen_names -= old_name
-	GLOB.chosen_names += real_name
+	set_spawn_name_reservation(real_name)
 	if(mind.special_role == "Methuselah")
 		if(gender == FEMALE)
 			real_name = "Lady [real_name]"
