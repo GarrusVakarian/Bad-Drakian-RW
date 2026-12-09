@@ -166,10 +166,8 @@
 		return
 
 	if(!mob.fixedeye)
-		mob.tempfixeye = TRUE
+		mob.set_tempfixeye(TRUE)
 		mob.nodirchange = TRUE
-		for(var/atom/movable/screen/eye_intent/eyet in mob.hud_used.static_inventory)
-			eyet.update_icon(mob)
 
 	if(!delay && mob.cmode && isitem(object) && is_plain_item_pickup_click(modifiers) && !mob.get_active_held_item() && !mob.in_throw_mode)
 		var/obj/item/item = object
@@ -290,9 +288,7 @@
 		if(!mob.fixedeye)
 			mob.nodirchange = FALSE
 
-	if(mob.hud_used)
-		for(var/atom/movable/screen/eye_intent/eyet in mob.hud_used.static_inventory)
-			eyet.update_icon(mob) //Update eye icon
+	mob.update_eye_intent_hud()
 
 	if(!mob.atkswinging)
 		return
