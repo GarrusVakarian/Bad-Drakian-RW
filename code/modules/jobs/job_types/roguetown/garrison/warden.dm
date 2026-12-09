@@ -225,7 +225,7 @@
 
 	if(H.mind)
 		var/list/weapons = list(
-			"Billhook (Axes)" = "Billhook",
+			"Boar Spear (Axes)" = "Boar Spear",
 			"Steel Messer and Iron Shield (Swords)" = "Steel Messer and Iron Shield",
 			"Kriegsmesser (Swords)" = "Kriegsmesser",
 			"Steel Warhammer and Iron Shield (Maces)" = "Steel Warhammer and Iron Shield",
@@ -242,8 +242,8 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = null
 				backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_greatflail
-			if("Billhook", "Steel Greataxe")
-				r_hand = weapon_choice == "Billhook" ? /obj/item/rogueweapon/spear/billhook : /obj/item/rogueweapon/greataxe/steel
+			if("Boar Spear", "Steel Greataxe")
+				r_hand = weapon_choice == "Boar Spear" ? /obj/item/rogueweapon/spear/boar : /obj/item/rogueweapon/greataxe/steel
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
 			if("Steel Messer and Iron Shield", "Kriegsmesser", "Bronze War Axe and Iron Shield", "Steel Warhammer and Iron Shield", "Grand Mace", "Steel Flail and Iron Shield")
 				backl = /obj/item/rogueweapon/shield/iron
