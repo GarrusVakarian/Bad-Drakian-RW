@@ -678,27 +678,27 @@
 			if("Atgervi Shaman") //Pick this and Unarmed. Now you are a true Atgervi Shaman.
 				to_chat(H, span_warning("Unlike your more opportunistic fellows who bend their knees and betray their beast-gods for a coin, you haven't strayed from your path. Why grovel, when you can take what you want with unrestrained brutality?"))
 				head = /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood
-				gloves = /obj/item/clothing/gloves/roguetown/angle/gronnfur
-				armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/atgervi
+				gloves = /obj/item/clothing/gloves/roguetown/angle/hammerholdfur
+				armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/atgervi
 				shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 				pants = /obj/item/clothing/under/roguetown/trou/leather/atgervi
 				wrists = /obj/item/clothing/wrists/roguetown/bracers
-				shoes = /obj/item/clothing/shoes/roguetown/boots/leather/atgervi
+				shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced/atgervi
 				switch(H.patron?.type)
 					if(/datum/patron/inhumen/zizo)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/pagan
 					if(/datum/patron/inhumen/graggar)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/graggar/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/graggar/pagan
 					if(/datum/patron/inhumen/matthios)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/pagan
 					if(/datum/patron/inhumen/baotha)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha/pagan
 					if(/datum/patron/divine/abyssor)
-						id = /obj/item/clothing/neck/roguetown/psicross/abyssor/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/abyssor/pagan
 					if(/datum/patron/divine/dendor)
-						id = /obj/item/clothing/neck/roguetown/psicross/dendor/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/dendor/pagan
 					else
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/gronn/special
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/pagan/special
 			if("Disgraced Disciple (Natural Armor)") //Orthodoxist Disciple. You get Disciple's Natural Armor.
 				to_chat(H, span_warning("Once you served mortal men and their books. Today and from now on, you serve HIM and HIM alone."))
 				head = /obj/item/clothing/head/roguetown/roguehood/psydon
@@ -717,7 +717,7 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 4, TRUE)
 				switch(style_choice)
 					if("Atgervi Shaman")
-						beltr = /obj/item/rogueweapon/handclaw/gronn
+						beltr = /obj/item/rogueweapon/handclaw/hammerhold
 					if("Disgraced Disciple (Natural Armor)")
 						beltr = /obj/item/rogueweapon/knuckles/psydon/old //Worse than steel or bronze knuckledusters, that's the price you pay for the drip and the natural armor.
 					else

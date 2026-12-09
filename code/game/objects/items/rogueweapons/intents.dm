@@ -64,6 +64,9 @@
 	var/intent_intdamage_factor = 1
 	/// Null retains BD's item modifier; selected tool intents override it.
 	var/demolition_mod = null
+	/// Limits used by individual weapon intents after damage modifiers.
+	var/min_intent_damage = 0
+	var/max_intent_damage = INFINITY
 	/// Changes the item's attack type ("blunt" - area-pressure attack, "slash" - line-pressure attack, "stab" - point-pressure attack)
 	var/item_d_type = "blunt"
 	var/charging_slowdown = 0

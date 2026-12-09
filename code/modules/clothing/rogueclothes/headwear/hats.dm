@@ -1135,3 +1135,13 @@
 	desc = "A simple nightcap, used to keep the baldest of heads warm during the nite."
 	icon_state = "link"
 	sewrepair = TRUE
+
+/obj/item/clothing/head/roguetown/headband/fur
+	name = "fur headband"
+	desc = "A rough, thick fur headband, worn by the more rugged folk - ideal for braving harsh weather, and popular in Gronn."
+	icon_state = "fur_headband"
+	item_state = "fur_headband"
+	armor = ARMOR_LEATHER
+	body_parts_covered = HEAD|HAIR|EARS
+	salvage_result = /obj/item/natural/hide/cured
+	max_integrity = ARMOR_INT_HELMET_HARDLEATHER
