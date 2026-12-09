@@ -402,6 +402,16 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 
 	has_taur_color = TRUE
 
+/obj/item/bodypart/taur/bunny
+	name = "Bunny Taur Body"
+
+	taur_icon_state = "bunny_s"
+	taur_markings_state = "bunny_markings"
+	taur_clothing_category = "bigbunny"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/bunny_taur_clothing.dmi'
+
+	has_taur_color = TRUE
+
 /obj/item/bodypart/taur/rat
 	name = "Rat Body"
 	offset_x = -16
