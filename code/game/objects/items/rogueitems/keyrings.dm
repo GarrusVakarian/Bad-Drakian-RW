@@ -251,7 +251,7 @@
 
 /obj/item/storage/keyring/guardknight/Initialize(mapload)
 	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/smollhill))
-		keys = keys | list(/obj/item/roguekey/warden, /obj/item/roguekey/walls)
+		keys = keys | list(/obj/item/roguekey/warden, /obj/item/roguekey/walls, /obj/item/roguekey/baron)
 	return ..()
 
 /obj/item/storage/keyring/vtavern
