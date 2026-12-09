@@ -514,12 +514,12 @@
 
 /obj/structure/mineral_door/attacked_by(obj/item/I, mob/living/user)
 	var/turf/hit_turf = get_turf(src)
+	var/was_broken = brokenstate || obj_broken || obj_destroyed
 	// Not returned, as door hits have always ended the attack chain here
 	if(..())
 		add_forensic_action(user, "hit with [format_text(I.name)]")
-	if(obj_broken || obj_destroyed)
-		var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, hit_turf)
-		new_track.handle_creation(user)
+	if(!was_broken && (brokenstate || obj_broken || obj_destroyed))
+		leave_structure_clue(hit_turf, user, "The door was broken by a blow.", I)
 
 /obj/structure/mineral_door/proc/repairdoor(obj/item/I, mob/user)
 	if(brokenstate)
@@ -788,8 +788,7 @@
 						log_admin("[H.real_name]([key_name(user)]) successfully lockpicked [src.name].")
 						record_featured_stat(FEATURED_STATS_CRIMINALS, user)
 						record_round_statistic(STATS_LOCKS_PICKED)
-						var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, get_turf(src))
-						new_track.handle_creation(user)
+						leave_structure_clue(get_turf(src), user, "The lock was picked.", P, hand_traces = TRUE)
 					add_forensic_action(user, "lockpicked")
 					lock_toggle(user)
 					break

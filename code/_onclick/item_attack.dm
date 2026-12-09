@@ -536,14 +536,24 @@
 
 /obj/attacked_by(obj/item/I, mob/living/user)
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	var/newforce = get_complex_damage(I, user, blade_dulling)
-	if(isclothing(src) || istype(src, /obj/item/rogueweapon))
-		newforce = min(newforce, 5)
-	newforce *= isnull(user.used_intent.demolition_mod) ? I.demolition_mod : user.used_intent.demolition_mod
+	var/obj/item/clothing/target_armor = isclothing(src) ? src : null
+	var/target_rogueweapon = istype(src, /obj/item/rogueweapon)
+	var/direct_equipment_hit = FALSE
+	if(isturf(loc) && I.damtype == BRUTE)
+		if(target_armor)
+			var/datum/armor/ratings = target_armor.original_armor || target_armor.armor
+			direct_equipment_hit = target_armor.armor_class || (istype(ratings) && (ratings.blunt > 0 || ratings.slash > 0 || ratings.stab > 0 || ratings.piercing > 0))
+		else
+			direct_equipment_hit = target_rogueweapon
+	var/newforce = get_complex_damage(I, user, direct_equipment_hit ? null : blade_dulling)
+	if(!direct_equipment_hit)
+		if(target_armor || target_rogueweapon)
+			newforce = min(newforce, 5)
+		newforce *= isnull(user.used_intent.demolition_mod) ? I.demolition_mod : user.used_intent.demolition_mod
 	if(!newforce)
 		testing("dam33")
 		return 0
-	if(newforce < damage_deflection)
+	if(!direct_equipment_hit && newforce < damage_deflection)
 		testing("dam44")
 		return 0
 	if(user.used_intent.no_attack)
@@ -559,7 +569,15 @@
 			newforce = 1
 	else
 		user.visible_message(span_warning("[user] [verbu] [src] with [I]!"))
-	take_damage(newforce, I.damtype, I.d_type, 1)
+	var/integrity_damage = newforce
+	if(direct_equipment_hit && target_armor)
+		var/penetration = I.d_type == "blunt" ? BLUNT_DEFAULT_PENFACTOR : I.armor_penetration + user.used_intent.penfactor
+		integrity_damage = target_armor.get_combat_integrity_damage(newforce, I.d_type, penetration, user.used_intent.get_integrity_damage_factor(), I)
+	if(direct_equipment_hit)
+		// Some item overrides forward their arguments without declaring the equipment-hit flag.
+		take_damage(integrity_damage, I.damtype, I.d_type, TRUE, null, 0, TRUE)
+	else
+		take_damage(integrity_damage, I.damtype, I.d_type, TRUE)
 	if(newforce > 1)
 		I.take_damage(1, BRUTE, I.d_type)
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_OBJ, I, user)

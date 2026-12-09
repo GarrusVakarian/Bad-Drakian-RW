@@ -13,21 +13,21 @@
 	. = ..()
 	if(!.)
 		return FALSE
-	if(GLOB.patron_follower_counts["Astrata"] < 4)
-		return FALSE
+	return length(get_astrata_grandeur_recipients()) > 0
+
+/proc/get_astrata_grandeur_recipients()
+	var/list/followers = get_divine_event_followers(/datum/patron/divine/astrata)
+	if(length(followers) < 4)
+		return null
+
+	var/list/recipients = list()
+	for(var/mob/living/carbon/human/follower in followers)
+		if((follower.mind.assigned_role in GLOB.church_positions) || follower.is_noble())
+			recipients += follower
+	return recipients
 
 /datum/round_event/astrata_grandeur/start()
-	for(var/mob/living/carbon/human/human_mob in GLOB.player_list)
-		if(!istype(human_mob) || human_mob.stat == DEAD || !human_mob.client)
-			continue
-
-		if(!human_mob.patron || !istype(human_mob.patron, /datum/patron/divine/astrata))
-			continue
-
-		// Only for astratan clergy and nobles
-		if(!(human_mob.mind?.assigned_role in GLOB.church_positions) && !human_mob.is_noble())
-			continue
-
+	for(var/mob/living/carbon/human/human_mob in get_astrata_grandeur_recipients())
 		human_mob.add_stress(/datum/stressevent/astrata_grandeur)
 
 		to_chat(human_mob, span_notice("Astrata shines brightly todae - and just as she leads the Ten, so must you guide others with a firm hand. The Sun Queen demands no less from those who bask in her glory."))

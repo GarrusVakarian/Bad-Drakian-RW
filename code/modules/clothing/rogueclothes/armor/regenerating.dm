@@ -91,6 +91,9 @@
 	repairmsg_stop = "My skin stops mending from the onslaught!"
 	repairmsg_end = "My skin has become taut with newfound vigor!"
 
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/get_physical_coverage()
+	return NONE
+
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
