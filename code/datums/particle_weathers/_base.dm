@@ -79,6 +79,8 @@
 	var/weather_duration_lower = 1 MINUTES
 	/// See above - this is the highest possible duration
 	var/weather_duration_upper = 3 MINUTES
+	/// Base delay before forecast weather starts. Defaults to the maximum weather duration.
+	var/forecast_base_delay
 
 	// Keep this between 1 and 100
 	// Gentle rain shouldn't use the max rain wind speed, nor should a storm be a gentle breeze
@@ -220,14 +222,18 @@
  *
  */
 /datum/particle_weather/proc/wind_down()
-	if(QDELETED(src))
+	if(QDELETED(src) || !running)
 		return
+	running = FALSE
 	severity = 0
-	if(SSParticleWeather.particleEffect)
-		SSParticleWeather.particleEffect.animateSeverity(severityMod())
+	var/particles/weather/effect = SSParticleWeather.particleEffect
+	if(!effect)
+		end()
+		return
 
-		//Wait for the last particle to fade, then qdel yourself
-		addtimer(CALLBACK(src, PROC_REF(end)), SSParticleWeather.particleEffect.lifespan + SSParticleWeather.particleEffect.fade)
+	effect.animateSeverity(0)
+	// Wait for the remaining particles to fade, then clean up the weather and its sounds.
+	addtimer(CALLBACK(src, PROC_REF(end)), effect.lifespan + effect.fade)
 
 
 
@@ -312,10 +318,12 @@
 /datum/particle_weather/proc/weather_sound_effect(mob/living/L, outside = TRUE)
 	var/datum/looping_sound/currentSound = currentSounds[L]
 	if(currentSound)
-		//SET VOLUME
+		// Only changed severity needs a channel update. This runs every pass for every listener
 		if(scale_vol_with_severity)
-			currentSound.volume = initial(currentSound.volume) * severityMod()
-		if(!currentSound.loop_started) //don't restart already playing sounds
+			var/severity_volume = initial(currentSound.volume) * severityMod()
+			if(severity_volume != currentSound.volume)
+				currentSound.set_volume(severity_volume)
+		if(!currentSound.is_active()) //don't restart already playing sounds
 			currentSound.start()
 		return
 
@@ -329,7 +337,7 @@
 	if(tempSound)
 		currentSound = new tempSound(L, FALSE, TRUE, CHANNEL_WEATHER)
 		currentSounds[L] = currentSound
-		//SET VOLUME
+		// Nothing is playing yet, so initial volume needs no channel update
 		if(scale_vol_with_severity)
 			currentSound.volume = initial(currentSound.volume) * severityMod()
 		currentSound.start()
@@ -337,8 +345,7 @@
 /datum/particle_weather/proc/stop_weather_sound_effect(mob/living/L)
 	var/datum/looping_sound/currentSound = currentSounds[L]
 	if(currentSound)
-		currentSounds[L] = null
-		currentSound.stop()
+		currentSounds -= L // Remove the key as well as deleting the loop, so the map retains no dead listener entry
 		qdel(currentSound)
 
 /datum/particle_weather/proc/weather_message(mob/living/L)

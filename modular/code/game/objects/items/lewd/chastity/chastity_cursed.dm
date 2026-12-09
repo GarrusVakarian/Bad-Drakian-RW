@@ -45,7 +45,7 @@
 	received_cum_count = 0
 
 // Releases cursed collar-master ownership without relying on a global master scan.
-/obj/item/chastity/proc/cleanup_cursed_binding(mob/living/carbon/human/H)
+/obj/item/chastity/proc/cleanup_cursed_binding(mob/living/carbon/human/H, preserve_binding = FALSE)
 	if(!chastity_cursed || !H)
 		return FALSE
 
@@ -58,7 +58,8 @@
 		else if(H in CM.my_pets)
 			CM.cleanup_pet(H)
 
-	REMOVE_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
+	if(!preserve_binding)
+		REMOVE_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
 	return TRUE
 
 // Rebuilds cursed trait state from current cursed toggles (front mode, anal mode, spikes, lock).
@@ -293,7 +294,7 @@
 		return FALSE
 	cursed_anal_open = !cursed_anal_open
 	apply_cursed_state(H)
-	playsound(H, cursed_anal_open ? 'sound/items/uncork.ogg' : 'sound/misc/mat/pop.ogg', 50, TRUE)
+	playsound_erp(H, cursed_anal_open ? 'sound/items/uncork.ogg' : 'sound/misc/mat/pop.ogg', 50, TRUE, travel = SOUND_TRAVEL_LEAKING)
 	to_chat(H, cursed_anal_open ? span_notice(pick_chastity_string("chastity_cursed_messages.json", "chastity_anal_open")) : span_warning(pick_chastity_string("chastity_cursed_messages.json", "chastity_anal_closed")))
 	log_cursed_chastity_command(H, CHASTITY_LOG_ANAL, "open=[cursed_anal_open]")
 	return TRUE
@@ -308,7 +309,7 @@
 		return TRUE
 	cursed_anal_open = new_state
 	apply_cursed_state(H)
-	playsound(H, cursed_anal_open ? 'sound/items/uncork.ogg' : 'sound/misc/mat/pop.ogg', 50, TRUE)
+	playsound_erp(H, cursed_anal_open ? 'sound/items/uncork.ogg' : 'sound/misc/mat/pop.ogg', 50, TRUE, travel = SOUND_TRAVEL_LEAKING)
 	to_chat(H, cursed_anal_open ? span_notice(pick_chastity_string("chastity_cursed_messages.json", "chastity_anal_open")) : span_warning(pick_chastity_string("chastity_cursed_messages.json", "chastity_anal_closed")))
 	log_cursed_chastity_command(H, CHASTITY_LOG_ANAL, "open=[cursed_anal_open] changed=TRUE")
 	return TRUE

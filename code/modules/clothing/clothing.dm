@@ -60,6 +60,8 @@
 	var/list/allowed_race = CLOTHED_RACES_TYPES
 	var/immune_to_genderswap = FALSE
 	var/armor_class = ARMOR_CLASS_NONE
+	/// Optional armor class used to calculate swimming stamina only.
+	var/swimming_armor_class
 
 	var/naledicolor = FALSE
 
@@ -243,7 +245,7 @@
 	flags_inv &= ~HIDECROTCH
 	hem_coverage_restore = body_parts_covered_dynamic & GROIN
 	body_parts_covered_dynamic &= ~GROIN
-	RegisterSignal(user, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND), PROC_REF(on_hem_interrupt))
+	RegisterSignal(user, list(COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND), PROC_REF(on_hem_interrupt))
 	update_icon()
 	refresh_hem_visuals(user)
 	return TRUE
@@ -276,7 +278,7 @@
 		hem_coverage_restore = null
 	if(hem_holder)
 		if(!QDELETED(hem_holder))
-			UnregisterSignal(hem_holder, list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND))
+			UnregisterSignal(hem_holder, list(COMSIG_MOB_APPLY_DAMGE, COMSIG_MOB_ITEM_ATTACK, COMSIG_MOB_ITEM_BEING_ATTACKED, COMSIG_MOB_ATTACK_HAND, COMSIG_MOB_ATTACKED_BY_HAND))
 		hem_holder = null
 	var/list/grips = hem_grips
 	hem_grips = null
@@ -300,6 +302,28 @@
 		if(worn.hiked)
 			worn.lower_hem()
 
+
+/// Opt in for ground sprites with separate detail artwork and no custom overlay handling.
+/obj/item/clothing/var/render_ground_detail_colors = FALSE
+
+/obj/item/clothing/update_overlays()
+	. = ..()
+	if(!render_ground_detail_colors)
+		return
+	var/state = get_detail_state(icon_state)
+	add_ground_detail_overlay(., state, get_detail_tag(), get_detail_color())
+	add_ground_detail_overlay(., state, get_altdetail_tag(), get_altdetail_color())
+
+/obj/item/clothing/proc/add_ground_detail_overlay(list/item_overlays, base_state, tag, tint)
+	if(!tag || !tint)
+		return
+	var/state = "[base_state][tag]"
+	if(!icon_exists(icon, state))
+		return
+	var/mutable_appearance/detail = mutable_appearance(icon, state)
+	detail.appearance_flags = RESET_COLOR
+	detail.color = tint
+	item_overlays += detail
 
 ///Maps a worn state back onto the plain state its detail overlays are drawn for.
 /obj/item/proc/get_detail_state(base_state)
@@ -442,6 +466,8 @@
 	. = ..()
 	if(ispath(pocket_storage_component_path))
 		LoadComponent(pocket_storage_component_path)
+	if(render_ground_detail_colors)
+		update_icon()
 
 /obj/item/clothing/MouseDrop(atom/over_object)
 	. = ..()
@@ -799,8 +825,24 @@ BLIND     // can't see anything
 			return 1
 	return 0
 
-/obj/item/clothing/take_damage(damage_amount, damage_type = BRUTE, damage_flag, sound_effect, attack_dir, armor_penetration)
-	var/newdam = run_obj_armor(damage_amount, damage_type, damage_flag, attack_dir, armor_penetration)
+/// Use the armor's combat wear calculation without requiring a wearer or body zone.
+/obj/item/clothing/proc/get_combat_integrity_damage(damage, damage_flag, penetration, integrity_factor, obj/item/weapon)
+	var/protection = armor.getRating(damage_flag)
+	var/wear = damage
+	if(damage_flag != "blunt" && (damage + penetration) > protection)
+		// A penetrating hit splits its damage between the armor and the body.
+		wear = penetration >= protection ? damage / 2 : max(protection - penetration, damage * 0.4)
+	wear *= integrity_factor
+	if(damage_flag == "blunt" && protection > 0)
+		wear *= 1 - protection / 200
+	if(weapon?.is_silver && ((smeltresult in list(/obj/item/ingot/aaslag, /obj/item/ingot/decrepit, /obj/item/ingot/gilbranze)) || GetComponent(/datum/component/cursed_item)))
+		var/datum/component/silverbless/blessing = weapon.GetComponent(/datum/component/silverbless)
+		if(blessing?.is_blessed)
+			wear = round(wear * blessing.cursed_item_intdamage)
+	return wear
+
+/obj/item/clothing/take_damage(damage_amount, damage_type = BRUTE, damage_flag, sound_effect, attack_dir, armor_penetration, direct_equipment_hit = FALSE)
+	var/newdam = run_obj_armor(damage_amount, damage_type, damage_flag, attack_dir, armor_penetration, direct_equipment_hit)
 	var/eff_maxint = max_integrity - (max_integrity * integrity_failure)
 	var/eff_currint = max(obj_integrity - (max_integrity * integrity_failure), 0)
 	var/ratio =	(eff_currint / eff_maxint)
@@ -941,3 +983,7 @@ BLIND     // can't see anything
 			to_chat(user, build_examine_detail(user, TRUE))
 		return
 	..()
+
+/obj/item/clothing
+	var/base_icon_state
+	var/custom_design

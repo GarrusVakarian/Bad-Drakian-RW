@@ -16,7 +16,7 @@
 	if(!get_location_accessible(H, BODY_ZONE_PRECISE_GROIN))
 		to_chat(user, span_warning("My groin is not accessible!"))
 		return
-	if(H.chastity_device)
+	if(H.chastity_device || H.suspended_chastity_device)
 		to_chat(user, span_warning("I am already wearing a chastity device!"))
 		return
 	if(!chastity_genital_check(H))
@@ -48,7 +48,7 @@
 	if(H.chastity_device == src)
 		to_chat(user, span_warning("[H] is already wearing [src]!"))
 		return
-	if(H.chastity_device)
+	if(H.chastity_device || H.suspended_chastity_device)
 		to_chat(user, span_warning("[H] is already wearing a chastity device!"))
 		return
 	if(!get_location_accessible(H, BODY_ZONE_PRECISE_GROIN))
@@ -66,7 +66,7 @@
 			to_chat(user, span_warning("The cursed device rejects binding without an imprinted master."))
 			return
 		var/obj/item/clothing/neck/roguetown/cursed_collar/existing_collar = H.get_item_by_slot(SLOT_NECK)
-		if(istype(existing_collar))
+		if(istype(existing_collar) || H.suspended_cursed_collar)
 			to_chat(user, span_warning("[H] is already bound by a cursed collar."))
 			return
 
@@ -81,7 +81,7 @@
 			to_chat(user, span_warning("[H] is already wearing a chastity device!"))
 			return
 		existing_collar = H.get_item_by_slot(SLOT_NECK)
-		if(istype(existing_collar))
+		if(istype(existing_collar) || H.suspended_cursed_collar)
 			to_chat(user, span_warning("[H] is already bound by a cursed collar."))
 			return
 
@@ -111,7 +111,7 @@
 
 // Recheck after the equip delay, including other attempts finishing first.
 /obj/item/chastity/proc/can_complete_chastity_equip(mob/living/carbon/human/H, mob/user)
-	if(QDELETED(H) || QDELETED(user) || H.chastity_device || chastity_victim)
+	if(QDELETED(H) || QDELETED(user) || H.chastity_device || H.suspended_chastity_device || chastity_victim)
 		return FALSE
 	if(loc != user || !user.is_holding(src) || !user.CanReach(H))
 		return FALSE
@@ -137,8 +137,8 @@
 	return TRUE
 
 // Unequips the device and removes all chastity-related state/traits from the wearer.
-/obj/item/chastity/proc/remove_chastity(mob/living/carbon/human/H)
-	if(H.chastity_device != src)
+/obj/item/chastity/proc/remove_chastity(mob/living/carbon/human/H, preserve_binding = FALSE)
+	if(H.chastity_device != src && H.suspended_chastity_device != src)
 		return
 	var/mob/living/carbon/human/old_wearer = H
 	var/datum/component/intimate_reaction/chastity_receive_flavor/reaction_component = GetComponent(/datum/component/intimate_reaction/chastity_receive_flavor)
@@ -151,7 +151,10 @@
 	var/obj/item/bodypart/chest = H.get_bodypart(BODY_ZONE_CHEST)
 	if(chest && chastity_feature)
 		chest.remove_bodypart_feature(chastity_feature)
-	H.chastity_device = null
+	if(H.chastity_device == src)
+		H.chastity_device = null
+	if(H.suspended_chastity_device == src)
+		H.suspended_chastity_device = null
 	chastity_feature = null
 	chastity_victim = null
 	REMOVE_TRAIT(H, TRAIT_CHASTITY_FULL, TRAIT_SOURCE_CHASTITY)
@@ -160,21 +163,28 @@
 	REMOVE_TRAIT(H, TRAIT_CHASTITY_VAGINA_BLOCKED, TRAIT_SOURCE_CHASTITY)
 	REMOVE_TRAIT(H, TRAIT_CHASTITY_ANAL, TRAIT_SOURCE_CHASTITY)
 	REMOVE_TRAIT(H, TRAIT_CHASTITY_SPIKED, TRAIT_SOURCE_CHASTITY)
-	if(locked)
-		REMOVE_TRAIT(H, TRAIT_CHASTITY_LOCKED, TRAIT_SOURCE_CHASTITY)
+	REMOVE_TRAIT(H, TRAIT_CHASTITY_LOCKED, TRAIT_SOURCE_CHASTITY)
+	if(!preserve_binding)
 		locked = FALSE
 	// Handle cursed unbinding through the shared helper to avoid duplicated release logic.
 	if(chastity_cursed)
-		cleanup_cursed_binding(H)
+		cleanup_cursed_binding(H, preserve_binding)
 	old_wearer.update_body_parts(TRUE)
 	old_wearer.update_inv_belt()
+	if(istype(old_wearer, /mob/living/carbon/human/species/werewolf))
+		old_wearer.regenerate_icons()
+
+/// Revalidate the object and tools after the timed strike.
+/obj/item/chastity/proc/can_continue_forced_chastity_removal(mob/living/carbon/human/H, mob/user)
+	if(QDELETED(src) || QDELETED(H) || QDELETED(user) || H.chastity_device != src || loc != H || !locked || !user.Adjacent(H))
+		return FALSE
+	return (locate(/obj/item/rogueweapon/hammer) in user.held_items) && (locate(/obj/item/rogueweapon/chisel) in user.held_items)
 
 /**
  * Emergency physical removal for non-cursed locked devices using hammer & chisel.
- * This is one of three allowed removal routes for a locked chastity device:
+ * A locked device can be opened with its original key or removed by force:
  *   1. Original generated key (always allowed, bypasses every check)
- *   2. Werewolf transformation destroying the device (break_on_werewolf_transform)
- *   3. This proc — hammer & chisel brute-force removal
+ *   2. This proc — hammer & chisel brute-force removal
  *
  * Hard mode blocks this path via COMSIG_CARBON_CHASTITY_LOCK_INTERACT; the wearer must NOT have
  * hard mode enabled for hammer & chisel to work. The signal is checked twice: once before the
@@ -217,7 +227,7 @@
 
 	user.visible_message(span_warning("[user] braces a chisel against [H]'s chastity lock and starts hammering!"), span_warning("I brace a chisel against [H]'s chastity lock and start hammering!"))
 	while(H.chastity_device == src && locked)
-		if(!do_after(user, 60, needhand = 1, target = H))
+		if(!do_after(user, 60, needhand = 1, target = H) || !can_continue_forced_chastity_removal(H, user))
 			return TRUE
 		if(!get_location_accessible(H, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
 			to_chat(user, span_warning("I lose access to the lock and have to stop."))
@@ -229,10 +239,15 @@
 
 		playsound(get_turf(H), 'sound/combat/hits/bladed/genstab (1).ogg', 45, TRUE)
 		H.apply_damage(rand(8,16), BRUTE, BODY_ZONE_PRECISE_GROIN)
+		// Damage can force a reversion and move the device before the lock roll.
+		if(!can_continue_forced_chastity_removal(H, user))
+			return TRUE
 
 		if(prob(35) && ishuman(user))
 			var/mob/living/carbon/human/U = user
 			U.apply_damage(rand(2,6), BRUTE, pick(BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_PRECISE_L_HAND))
+			if(!can_continue_forced_chastity_removal(H, user))
+				return TRUE
 			to_chat(user, span_warning("The chisel slips and nicks my hand."))
 
 		if(prob(success_chance))
@@ -260,20 +275,20 @@
 					// still causes a CBT wound but stops short of full avulsion.
 					if(prob(20) && H.client?.prefs?.extreme_erp)
 						H.visible_message(span_userdanger("As the lock finally gives, [user]'s chisel catches [H.p_their()] trapped prick on the way out — the edge tears through flesh and root, ripping it free alongside the falling device."))
-						playsound(drop_turf, pick('modular/sound/masomoans/agony/CBTScreamMale1.ogg', 'modular/sound/masomoans/agony/CBTScreamMale2.ogg'), 85, FALSE, 2)
+						playsound_erp(drop_turf, pick('modular/sound/masomoans/agony/CBTScreamMale1.ogg', 'modular/sound/masomoans/agony/CBTScreamMale2.ogg'), 85, FALSE, 2, travel = SOUND_TRAVEL_LEAKING)
 						H.add_splatter_floor(drop_turf)
 						penis_organ.Remove(H)
 						penis_organ.forceMove(drop_turf)
 					else if(chest && !chest.has_wound(/datum/wound/cbt))
 						// Slip causes crushing/tearing internal groin injury but no avulsion.
 						H.visible_message(span_userdanger("As the lock gives, [user]'s chisel bites into [H.p_their()] stones — the sudden jolt of metal twisting through [H.p_their()] groin as the device drops free."))
-						playsound(drop_turf, pick('modular/sound/masomoans/agony/CBTScreamMale1.ogg', 'modular/sound/masomoans/agony/CBTScreamMale2.ogg'), 85, FALSE, 2)
+						playsound_erp(drop_turf, pick('modular/sound/masomoans/agony/CBTScreamMale1.ogg', 'modular/sound/masomoans/agony/CBTScreamMale2.ogg'), 85, FALSE, 2, travel = SOUND_TRAVEL_LEAKING)
 						H.add_splatter_floor(drop_turf)
 						chest.add_wound(/datum/wound/cbt)
 				else if(vagina_organ && chest && !chest.has_wound(/datum/wound/cbt))
 					// Slip rakes across exposed softer anatomy; no organ removal but severe tearing.
 					H.visible_message(span_userdanger("As the lock gives, the chisel catches [H.p_their()] exposed slit — the device's sudden release dragging the edge through tender flesh and leaving a ragged wound."))
-					playsound(drop_turf, pick('modular/sound/masomoans/agony/CBTScreamFemale1.ogg', 'modular/sound/masomoans/agony/CBTScreamFemale2.ogg'), 85, FALSE, 2)
+					playsound_erp(drop_turf, pick('modular/sound/masomoans/agony/CBTScreamFemale1.ogg', 'modular/sound/masomoans/agony/CBTScreamFemale2.ogg'), 85, FALSE, 2, travel = SOUND_TRAVEL_LEAKING)
 					H.add_splatter_floor(drop_turf)
 					chest.add_wound(/datum/wound/cbt)
 
@@ -282,22 +297,6 @@
 			to_chat(user, span_warning("The lock holds. I need another strike."))
 
 	return TRUE
-
-// Emergency break path used by werewolf transformation to destroy incompatible devices.
-/obj/item/chastity/proc/break_on_werewolf_transform(mob/living/carbon/human/H)
-	if(!H)
-		return
-	if(H.chastity_device != src)
-		return
-
-	if(HAS_TRAIT(H, TRAIT_CHASTITY_SPIKED))
-		H.visible_message(span_userdanger("[H]'s swelling werewolf form violently bursts through [H.p_their()] spiked chastity device, sending shards flying!"))
-	else
-		H.visible_message(span_userdanger("[H]'s swelling werewolf form snaps [H.p_their()] chastity device apart with a sharp metallic crack!"))
-
-	playsound(get_turf(H), 'sound/combat/gib (1).ogg', 70, FALSE, 2)
-	remove_chastity(H)
-	qdel(src)
 
 // Hooks wearer state signals; movement sound and messaging are handled by the intimate reaction component.
 /obj/item/chastity/proc/register_wearer_jingle(mob/living/carbon/human/H)
@@ -317,6 +316,8 @@
 	refresh_chastity_mood_effects(chastity_victim)
 	if(chastity_cursed)
 		update_cursed_visual(chastity_victim)
+		if(istype(chastity_victim, /mob/living/carbon/human/species/werewolf))
+			chastity_victim.regenerate_icons()
 
 // Failsafe cleanup: if item is deleted while worn, forcibly unapply all wearer state.
 /obj/item/chastity/Destroy() // failsafe to remove chastity traits if the belt get's Qdel'd or something

@@ -21,19 +21,23 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	var/datum/job/job
 	if(character.job)
 		job = SSjob.name_occupations[character.job]
-	if(!job)
-		// Apply the stuff if we dont have a job for some reason
-		apply_character_post_equipment(character, player)
-		character.schedule_getting_started_reminder()
-		character.add_credit()
+	if(job && length(job.advclass_cat_rolls))
+		// Adventurer classes finish spawn setup after class selection.
 		return
-	if(length(job.advclass_cat_rolls))
-		// Dont apply the stuff, let adv class handler do it later
-		return
-	// Apply the stuff if we have a job that has no adv classes
 	apply_character_post_equipment(character, player)
+	character.mind?.start_spawn_triumph_refund()
+	character.fill_starting_milk()
 	character.schedule_getting_started_reminder()
 	character.add_credit()
+
+/mob/living/carbon/human
+	/// Set for player spawns whose equipment and quirks are finalized by class selection.
+	var/starting_milk_pending = FALSE
+
+/mob/living/carbon/human/proc/fill_starting_milk()
+	var/obj/item/organ/breasts/breasts = has_breasts()
+	if(istype(breasts) && breasts.lactating)
+		breasts.milk_stored = breasts.get_milk_capacity()
 
 /proc/apply_character_post_equipment(mob/living/carbon/human/character, client/player)
 	if(!player)
@@ -62,7 +66,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		var/suffix = 2
 		while(character.mind.special_items[stash_key])
 			stash_key = "[display_name] ([suffix++])"
-		character.mind.special_items[stash_key] = item.path
+		character.mind.special_items[stash_key] = new /datum/stashed_loadout_item(item, player.prefs, slot)
 	var/datum/job/assigned_job = SSjob.GetJob(character.mind?.assigned_role)
 	if(assigned_job)
 		assigned_job.clamp_stats(character)
@@ -106,7 +110,9 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		else
 			to_chat(character, "Incorrect Virtue parameters! (Heretic virtue on a non-heretic) It will not be applied.")
 	if(virtuetwo_type && virtuous)
-		if(virtue_check(virtuetwo_type, heretic))
+		if(player.prefs.check_pick_virtue_conflict(virtuetwo_type.type, virtue_type?.type))
+			to_chat(character, span_warning("[virtuetwo_type.name] conflicts with your primary virtue, [virtue_type.name]. Your second virtue was skipped."))
+		else if(virtue_check(virtuetwo_type, heretic))
 			apply_virtue(character, virtuetwo_type)
 		else
 			to_chat(character, "Incorrect Second Virtue parameters! (Heretic virtue on a non-heretic) It will not be applied.")
@@ -145,6 +151,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	var/available_points = player.prefs.get_quirk_points_earned()
 	var/triumphs_spent = 0
 	for(var/datum/quirk/Q in player.prefs.quirks)
+		if(length(Q.fitted_prosthetics) && ((job && job.no_virtue) || !Q.prosthetics_fit_character(character)))
+			continue
 		if(job && length(job.quirk_restrictions) && (Q.type in job.quirk_restrictions))
 			to_chat(character, span_warning("My duties as \a [character.job] leave no room for [Q.name]. It will not be applied."))
 			continue
@@ -153,16 +161,22 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 			to_chat(character, span_warning("[Q.name] conflicts with [conflicting_trait], something I already have. It will not be applied."))
 			continue
 
-		if(available_points >= Q.point_cost)
-			available_points -= Q.point_cost
+		var/quirk_cost = Q.get_point_cost(player.prefs)
+		if(available_points >= quirk_cost)
+			available_points -= quirk_cost
 		else
-			var/points_short = Q.point_cost - available_points
+			var/points_short = quirk_cost - available_points
 			var/triumph_cost = points_short * 2
 			if(character.get_triumphs() < triumphs_spent + triumph_cost)
 				continue
 			triumphs_spent += triumph_cost
 			available_points = 0
-		apply_quirk(character, Q)
+		if(!apply_quirk(character, Q))
+			continue
+		if(Q.carries_to_beast_form)
+			LAZYOR(character.beast_form_quirks, Q)
+		if(istype(Q, /datum/quirk/hunted))
+			character.gnoll_tracking_unwarned = player.prefs.gnoll_tracking_unwarned == TRUE
 		if(istype(Q, /datum/quirk/virgin))
 			var/datum/component/virgin_nerves/nerves = character.GetComponent(/datum/component/virgin_nerves)
 			if(istype(nerves))
@@ -172,7 +186,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 				experience.attraction = sanitize_virgin_attraction(player.prefs.virgin_attraction)
 
 	if(triumphs_spent)
-		character.adjust_triumphs(-triumphs_spent, FALSE)
+		character.spend_spawn_triumphs(triumphs_spent)
 	character.unspent_quirk_points = available_points
 
 /proc/apply_prefs_race_bonus(mob/living/carbon/human/character, client/player)
@@ -209,7 +223,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 
 /proc/virtue_check(datum/virtue/V, heretic = FALSE)
 	if(V)
-		if((V.requires_ascendant_patron || istype(V, /datum/virtue/heretic)) && !heretic)
+		if(istype(V, /datum/virtue/heretic) && !heretic)
 			return FALSE
 		return TRUE
 	return FALSE

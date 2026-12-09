@@ -596,8 +596,12 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 
 	// Checks for vocal commands
 	if(findtext(message, regex("yield|give\\s*up|surrender|stop\\s*resisting","i")))
-		play_overhead_private_rclickemote(heard_message, "yield")
-		for(var/mob/living/carbon/human in heard_message)
+		var/list/understanders = list()
+		for(var/mob/listener in heard_message)
+			if(listener.has_language(message_language) || listener.check_language_hear(message_language, apply_stress = FALSE))
+				understanders += listener
+		play_overhead_private_rclickemote(understanders, "yield")
+		for(var/mob/living/carbon/human in understanders)
 			if(human == src)
 				continue
 			human.apply_status_effect(/datum/status_effect/debuff/yield_prompt)

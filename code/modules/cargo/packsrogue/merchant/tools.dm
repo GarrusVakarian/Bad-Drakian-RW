@@ -132,6 +132,11 @@
 	cost = 50
 	contains = list(/obj/structure/plough,)
 
+/datum/supply_pack/rogue/tools/peddler_cart
+	name = "Peddler Cart"
+	cost = 75
+	contains = list(/obj/structure/roguemachine/vendor/mobile/purchased)
+
 /datum/supply_pack/rogue/tools/ironpick
 	name = "Iron Pickaxe"
 	cost = 10
@@ -243,6 +248,11 @@
 	name = "Golem Skill Exhibitor"
 	cost = 35
 	contains = list(/obj/item/construct_skill_core)
+
+/datum/supply_pack/rogue/tools/golem_upgrades_self_service
+	name = "Golem Skill Exhibitor (Self-Service)"
+	cost = 50
+	contains = list(/obj/item/construct_skill_core/blackmarket)
 
 /datum/supply_pack/rogue/tools/scissors
 	name = "Scissors, Iron"

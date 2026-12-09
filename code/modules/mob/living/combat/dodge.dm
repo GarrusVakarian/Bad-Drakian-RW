@@ -57,6 +57,8 @@
 	if(do_dodge(attacker, turfy))
 		flash_fullscreen("blackflash2")
 		attacker.aftermiss()
+		if(has_status_effect(STATUS_EFFECT_GRAGGAR_FEAR))
+			Knockdown(2 SECONDS)
 		return TRUE
 	if(HAS_TRAIT(src, TRAIT_MAGEARMOR))
 		if(magearmor == 0)
@@ -113,8 +115,6 @@
 	if(attacking_item)
 		if(attacking_item.wbalance == WBALANCE_SWIFT && attacker.STASPD > STASPD) //nme weapon is quick, so they get a bonus based on spddiff
 			prob2defend = prob2defend - ( attacking_item.wbalance * ((attacker.STASPD - STASPD) * 10) )
-		if(attacking_item.wbalance == WBALANCE_HEAVY && STASPD > attacker.STASPD) //nme weapon is slow, so its easier to dodge if we're faster
-			prob2defend = prob2defend + ( attacking_item.wbalance * ((attacker.STASPD - STASPD) * 10) )
 		prob2defend = prob2defend - (attacker.get_skill_level(attacking_item.associated_skill) * 10)
 
 	if(!human_dodger)

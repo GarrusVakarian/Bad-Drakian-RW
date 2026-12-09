@@ -32,6 +32,48 @@
 		flags_inv = adjust_inv_flags(initial(flags_inv))
 	restore_snout()
 
+/obj/item/clothing/head/roguetown/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Middle-clicking headwear cycles ears/horns/hair visual.")
+
+/obj/item/clothing/head/roguetown/MiddleClick(mob/user)
+	if(!ishuman(user) || loc != user)
+		return
+	cycle_headtop(user)
+	user.update_inv_head()
+
+/obj/item/clothing/proc/cycle_headtop(mob/living/carbon/human/H)
+	var/obj/item/organ/ears = H.getorganslot(ORGAN_SLOT_EARS)
+	var/obj/item/organ/antennae = H.getorganslot(ORGAN_SLOT_ANTENNAS)
+	var/obj/item/organ/horns = H.getorganslot(ORGAN_SLOT_HORNS)
+	if(!horns?.accessory_type)
+		horns = H.getorganslot(ORGAN_SLOT_FRILLS)
+	var/ear_features = antennae?.accessory_type ? "antennae" : "ears"
+	var/hasears = ears?.accessory_type || antennae?.accessory_type
+	var/hashorns = horns?.accessory_type
+	var/list/steps = list(HIDE_HEADTOP)
+	if(hasears)
+		steps += HIDEHAIR
+	if(hashorns)
+		steps += HIDE_HEADTOP|SHOWHORNS
+	if(hasears && hashorns)
+		steps += HIDEHAIR|SHOWHORNS
+	steps += NONE
+	var/next = steps[(steps.Find(flags_inv & (HIDE_HEADTOP|SHOWHORNS)) % length(steps)) + 1]
+	flags_inv = (flags_inv & ~(HIDE_HEADTOP|SHOWHORNS)) | next
+	switch(next)
+		if(HIDE_HEADTOP)
+			to_chat(H, span_info("I tuck my hair[hasears ? (hashorns ? ", [ear_features] and horns" : " and [ear_features]") : (hashorns ? " and horns" : "")] under \the [src]."))
+		if(HIDEHAIR)
+			to_chat(H, span_info("I free my [ear_features] from under \the [src]."))
+		if(HIDE_HEADTOP|SHOWHORNS)
+			to_chat(H, span_info("I [hasears ? "tuck my [ear_features] back and " : ""]free my horns from under \the [src]."))
+		if(HIDEHAIR|SHOWHORNS)
+			to_chat(H, span_info("I free my [ear_features] and horns from under \the [src]."))
+		else
+			to_chat(H, span_info("I pull my hair out from under \the [src]."))
+	persist_inv_flags(HIDE_HEADTOP|SHOWHORNS)
+
 /obj/item/clothing/head/roguetown/dropped(mob/user)
 	. = ..()
 	user.update_fov_angles()

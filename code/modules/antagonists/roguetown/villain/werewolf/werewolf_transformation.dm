@@ -5,7 +5,7 @@
 	if(!ishuman(user)) 
 		return FALSE
 	var/mob/living/carbon/human/H = user
-	if(H.stat == DEAD) 
+	if(H.stat == DEAD || H.is_risen_deadite())
 		return FALSE
 	if(H.advsetup) 
 		return FALSE
@@ -152,13 +152,18 @@
 	user.Knockdown(10)
 
 /mob/living/carbon/human/species/werewolf/death(gibbed, nocutscene = FALSE)
-	werewolf_untransform(TRUE, gibbed)
+	if(werewolf_untransform(TRUE, gibbed, nocutscene))
+		return
+	return ..()
 
 /mob/living/carbon/human/proc/werewolf_transform()
 	if(!mind)
 		log_runtime("NO MIND ON [src.name] WHEN TRANSFORMING")
+		return
 	Paralyze(1, ignore_canstun = TRUE)
 	for(var/obj/item/W in src)
+		if(W == chastity_device || W == suspended_chastity_device)
+			continue
 		dropItemToGround(W)
 	regenerate_icons()
 	icon = null
@@ -208,6 +213,7 @@
 	W.stored_experience = ensure_skills().skill_experience.Copy()
 	W.cmode_music_override = cmode_music_override
 	W.cmode_music_override_name = cmode_music_override_name
+	W.dna.species.apply_villain_drain_preference(W, null, client?.prefs, GNOLL_DRAIN_ENERGY)
 	mind.transfer_to(W)
 	skills?.known_skills = list()
 	skills?.skill_experience = list()
@@ -227,7 +233,9 @@
 	var/obj/item/organ/testicles/original_testicles = getorganslot(ORGAN_SLOT_TESTICLES)
 	if(original_testicles)
 		var/obj/item/organ/testicles/new_testicles = new /obj/item/organ/testicles()
+		new_testicles.ball_size = MAX_TESTICLES_SIZE
 		new_testicles.virility = original_testicles.virility
+		new_testicles.load_color = original_testicles.load_color
 		new_testicles.Insert(W, special = TRUE, drop_if_replaced = FALSE)
 	if(getorganslot(ORGAN_SLOT_BREASTS))
 		var/obj/item/organ/breasts/new_breasts = new /obj/item/organ/breasts()
@@ -238,6 +246,8 @@
 		new_vagina.fertility = original_vagina.fertility
 		new_vagina.Insert(W, special = TRUE, drop_if_replaced = FALSE)
 
+	transfer_cursed_collar_to(W)
+	transfer_chastity_to(W)
 	W.adjust_skillrank(/datum/skill/combat/wrestling, 5, TRUE)
 	W.adjust_skillrank(/datum/skill/combat/unarmed, 5, TRUE)
 	W.adjust_skillrank(/datum/skill/misc/climbing, 6, TRUE)
@@ -289,50 +299,60 @@
 		return FALSE
 	return ..()
 
-/mob/living/carbon/human/proc/werewolf_untransform(dead,gibbed)
-	if(!stored_mob)
-		return
+/mob/living/carbon/human/proc/werewolf_untransform(dead, gibbed, nocutscene = FALSE)
+	var/mob/living/carbon/human/species/werewolf/wolf = src
+	var/mob/living/carbon/human/original_body = stored_mob
+	var/turf/destination = get_turf(src)
+	if(!istype(original_body) || QDELETED(original_body) || !destination)
+		return FALSE
 	for(var/datum/charflaw/addiction/lovefiend/werewolf/vice in vices.Copy())
 		vice.on_removal(src)
 		vices -= vice
 		qdel(vice)
-	if(!mind)
-		log_runtime("NO MIND ON [src.name] WHEN UNTRANSFORMING")
 	Paralyze(1, ignore_canstun = TRUE)
-	for(var/obj/item/W in src)
-		dropItemToGround(W)
+	for(var/obj/item/item in src)
+		if(item == chastity_device || item == suspended_chastity_device)
+			continue
+		dropItemToGround(item)
 	icon = null
 	invisibility = INVISIBILITY_MAXIMUM
 
-	var/mob/living/carbon/human/W = stored_mob
 	stored_mob = null
-	REMOVE_TRAIT(W, TRAIT_NOSLEEP, TRAIT_GENERIC)
+	REMOVE_TRAIT(original_body, TRAIT_NOSLEEP, TRAIT_GENERIC)
+	original_body.forceMove(destination)
+
+	REMOVE_TRAIT(original_body, TRAIT_NOMOOD, TRAIT_GENERIC)
+
+	var/datum/antagonist/werewolf/curse = mind?.has_antag_datum(/datum/antagonist/werewolf)
+	if(curse)
+		curse.transformed = FALSE
+		curse.transforming = FALSE
+		curse.untransforming = FALSE
+		curse.ready_to_untransform = FALSE
+		curse.tf_stage = 0
+	mind?.transfer_to(original_body)
+	transfer_cursed_collar_to(original_body)
+	transfer_chastity_to(original_body, reverting = TRUE)
+
+	if(istype(wolf) && wolf.stored_language)
+		original_body.remove_all_languages()
+		original_body.copy_known_languages_from(wolf.stored_language)
+	if(istype(wolf) && wolf.stored_skills && wolf.stored_experience)
+		var/datum/skill_holder/original_skills = original_body.ensure_skills()
+		original_skills.known_skills = wolf.stored_skills.Copy()
+		original_skills.skill_experience = wolf.stored_experience.Copy()
+
+	original_body.regenerate_icons()
+
+	to_chat(original_body, span_userdanger("I return to my facade."))
+	playsound(original_body.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
+	original_body.spawn_gibs(FALSE)
 	if(dead)
-		W.death(gibbed)
-
-	W.forceMove(get_turf(src))
-
-	REMOVE_TRAIT(W, TRAIT_NOMOOD, TRAIT_GENERIC)
-	REMOVE_TRAIT(W, TRAIT_SILVER_WEAK, TRAIT_GENERIC)
-
-	mind.transfer_to(W)
-
-	var/mob/living/carbon/human/species/werewolf/WA = src
-	W.remove_all_languages()
-	W.copy_known_languages_from(WA.stored_language)
-	skills?.known_skills = WA.stored_skills.Copy()
-	skills?.skill_experience = WA.stored_experience.Copy()
-
-	W.RemoveSpell(new /obj/effect/proc_holder/spell/self/howl)
-	W.RemoveSpell(new /obj/effect/proc_holder/spell/self/claws)
-	W.RemoveSpell(new /obj/effect/proc_holder/spell/targeted/woundlick/werewolf)
-	W.RemoveSpell(new /obj/effect/proc_holder/spell/invoked/shiftback)
-	W.regenerate_icons()
-
-	to_chat(W, span_userdanger("I return to my facade."))
-	playsound(W.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
-	W.spawn_gibs(FALSE)
-	W.Knockdown(30)
-	W.Stun(30)
+		// Death needs the original body on the map with the player's mind already attached.
+		original_body.death(gibbed, nocutscene)
+	else
+		original_body.Knockdown(30)
+		original_body.Stun(30)
 
 	qdel(src)
+	return TRUE

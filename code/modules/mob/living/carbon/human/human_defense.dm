@@ -14,7 +14,7 @@
 	return (armorval/max(organnum, 1))
 
 
-/mob/living/carbon/human/proc/checkarmor(def_zone, d_type, damage, armor_penetration, blade_dulling, peeldivisor, intdamfactor = 1, obj/item/used_weapon)
+/mob/living/carbon/human/proc/checkarmor(def_zone, d_type, damage, armor_penetration, blade_dulling, peeldivisor, intdamfactor = 1, obj/item/used_weapon, obj/item/clothing/armor_to_break_and_drop)
 	if(!d_type)
 		return 0
 	if(isbodypart(def_zone))
@@ -22,7 +22,7 @@
 		def_zone = CBP.body_zone
 	var/obj/item/clothing/used
 	var/protection = 0
-	used = get_best_worn_armor(def_zone, d_type)
+	used = armor_to_break_and_drop ? armor_to_break_and_drop : get_best_worn_armor(def_zone, d_type)
 	if(used)
 		protection = used.armor.getRating(d_type)
 		if(!blade_dulling)
@@ -34,35 +34,8 @@
 				purge_peel(99)
 		if(used.blocksound)
 			playsound(loc, get_armor_sound(used.blocksound, blade_dulling), 100)
-		var/intdamage = damage
-		var/consume_debuff = TRUE
-		// Penetrative damage splits its total damage between armor and body,
-		// whatever damage armor protected from still lands on the armor and damages it.
-		// AP weapons will break armor slower on average, but not "five intdamage per stab" slower as before.
-		if((damage + armor_penetration) > protection && d_type != "blunt")
-			consume_debuff = FALSE
-			// WE TAUGHT THIS MONKEY ARMOR PIERCING CODE AND IT KILLED ITSELF IMMEDIATELY.
-			// I'm going to try and explain this to the best of my ability after banging my head against it.
-			// AP effectively strips away armor. Forty five AP hitting fifty armor turns that to effectively five armor.
-			// The remaining armor will reduce the damage of any incoming attack, so fifty damage is dampened to forty five.
-			// Damage that got dampened is what gets dealt to the armor as intdamage.
-			// A fifty damage attack is dampened to forty five, with five being dealt as intdamage.
-			// That's really low, so we generate a number that's forty percent of your total force.
-			intdamage = max(protection - armor_penetration, damage * 0.4) // This number serves as an intdamage floor, we use it instead if your intdamage would've otherwise been lower than it.
-			if(armor_penetration >= protection) // If you get COMPLETELY penetrated, half of the damage will be dealt to the armor as well. Your gear shouldn't stay pristine after being totally cleaved.
-				intdamage = damage / 2
-		if(intdamfactor != 1)
-			intdamage *= intdamfactor
-		if(d_type == "blunt")
-			if(used.armor?.getRating("blunt") > 0)
-				var/bluntrating = used.armor.getRating("blunt")
-				intdamage -= intdamage * ((bluntrating / 2) / 100)	//Half of the blunt rating reduces blunt damage taken by %-age.
-		if(istype(used_weapon) && used_weapon.is_silver && ((used.smeltresult in list(/obj/item/ingot/aaslag, /obj/item/ingot/decrepit, /obj/item/ingot/gilbranze)) || used.GetComponent(/datum/component/cursed_item)))
-			// Blessed silver delivers more int damage against "cursed" alloys, see component for multiplier values
-			var/datum/component/silverbless/bless = used_weapon.GetComponent(/datum/component/silverbless)
-			if(bless.is_blessed)
-				// Apply multiplier if the blessing is active.
-				intdamage = round(intdamage * bless.cursed_item_intdamage)
+		var/intdamage = used.get_combat_integrity_damage(damage, d_type, armor_penetration, intdamfactor, used_weapon)
+		var/consume_debuff = d_type == "blunt" || (damage + armor_penetration) <= protection
 
 		if(consume_debuff)	//If this is FALSE, then this is a penetrative hit -- we consume these in bodypart_attacked_by.
 			if(has_status_effect(/datum/status_effect/debuff/exposed))
@@ -78,10 +51,27 @@
 				remove_status_effect(/datum/status_effect/debuff/vulnerable)
 				emote("groan", forced = TRUE)
 
-		used.take_damage(intdamage, damage_flag = d_type, sound_effect = FALSE, armor_penetration = 100)
+		if(armor_to_break_and_drop)
+			damage_armor_for_removal(used, intdamage, d_type)
+		else
+			used.take_damage(intdamage, damage_flag = d_type, sound_effect = FALSE, armor_penetration = 100)
 	if(physiology)
 		protection += physiology.armor.getRating(d_type)
 	return protection
+
+/// Apply the normal wear to a selected layer and leave it repairable at the wearer's feet on the final hit.
+/mob/living/carbon/human/proc/damage_armor_for_removal(obj/item/clothing/armor, damage, damage_flag)
+	var/break_threshold = armor.integrity_failure * armor.max_integrity
+	var/applied_damage = armor.run_obj_armor(damage, BRUTE, damage_flag, armor_penetration = 100)
+	if(applied_damage < DAMAGE_PRECISION)
+		return
+	if(armor.obj_integrity - applied_damage > break_threshold)
+		armor.take_damage(damage, damage_flag = damage_flag, sound_effect = FALSE, armor_penetration = 100)
+		return
+	// Dropping first also prevents Loose Straps from flinging the repairable item.
+	if(dropItemToGround(armor) && !QDELETED(armor) && armor.loc == get_turf(src))
+		armor.obj_integrity = min(armor.obj_integrity, break_threshold)
+		armor.obj_break(damage_flag)
 
 /mob/living/carbon/human/proc/checkcritarmor(def_zone, d_type)
 	if(!d_type)
@@ -236,7 +226,8 @@
 				//throw_alert("embeddedobject", /atom/movable/screen/alert/embeddedobject)
 				var/obj/item/bodypart/L = pick(bodyparts)
 				L.add_embedded_object(I, silent = FALSE, crit_message = TRUE)
-				emote("embed")
+				if(L.is_organic_limb())
+					emote("embed")
 				L.receive_damage(I.w_class*I.embedding.embedded_impact_pain_multiplier)
 //					visible_message("<span class='danger'>[I] embeds itself in [src]'s [L.name]!</span>","<span class='danger'>[I] embeds itself in my [L.name]!</span>")
 				hitpush = FALSE
@@ -631,12 +622,12 @@
 			user.visible_message(span_notice("[user] examines [src]."), \
 				span_notice("I check [src] for injuries."))
 
-	if(stat < DEAD)
+	if(stat == DEAD || (user != src && looks_dead()))
+		examination += span_dead("[m1] dead.")
+	else
 		examination += "[m1] still alive."
 		if(stat >= UNCONSCIOUS)
 			examination += "[m1] [IsSleeping() ? "asleep" : "unconscious"]."
-	else
-		examination += span_dead("[m1] dead.")
 	switch(bodytemperature)
 		if(0 to BODYTEMP_COLD_LEVEL_ONE_MAX)
 			if(!HAS_TRAIT(src, TRAIT_COLD_RESISTANCE))
@@ -870,9 +861,10 @@
 		if(bp && istype(bp, /obj/item/clothing))
 			var/obj/item/clothing/C = bp
 			if(zone2covered(def_zone, C.body_parts_covered_dynamic))
-				if(C.max_integrity)
-					if(C.obj_integrity <= 0)
-						continue
+				if(C.max_integrity && C.obj_integrity <= 0)
+					continue
+				if(C.obj_broken && istype(C, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak))
+					continue
 				var/val = C.armor.getRating(d_type)
 				if(val > 0)
 					if(val > protection)

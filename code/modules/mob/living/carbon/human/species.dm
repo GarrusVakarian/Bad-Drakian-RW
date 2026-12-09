@@ -16,6 +16,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	var/desc
 	/// if alien colors are disabled, this is the color that will be used by that race
 	var/default_color = "#FFF"
+	var/list/race_groups
 	var/limbs_icon_m
 	var/limbs_icon_f
 	var/icon_override
@@ -134,6 +135,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	var/list/species_traits = list()
 	///generic traits tied to having the species
 	var/list/inherent_traits = list()
+	/// Drain trait granted by the Villain drain preference for this species.
+	var/villain_drain_trait
 	///Associative list of skills to adjustments
 	var/list/inherent_skills = list()
 	///traits a species can't get given by jobs
@@ -254,6 +257,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 // PROCS //
 ///////////
 
+/datum/species/proc/get_custom_posture_icon(lying_angle)
+	return lying_angle ? "[custom_base_icon]_down" : custom_base_icon
+
 /datum/species/proc/is_organ_slot_allowed(mob/living/carbon/human/human, organ_slot)
 	return TRUE
 
@@ -276,10 +282,14 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 /datum/species/New()
 	add_marking_sets_to_markings()
+	if(!length(race_groups))
+		race_groups = list(name)
 	if(!limbs_id)	//if we havent set a limbs id to use, just use our own id
 		limbs_id = name
 	if(!clothes_id)
 		clothes_id = id
+	if(customizers)
+		customizers += /datum/customizer/organ/belly
 	..()
 
 /datum/species/proc/after_creation(mob/living/carbon/human/H)
@@ -515,6 +525,21 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	H.update_body_parts()
 
 
+/datum/species/proc/apply_villain_drain_preference(mob/living/carbon/character, datum/species/old_species, datum/preferences/pref_load, default_choice)
+	var/choice = pref_load?.gnoll_drain_type || character.client?.prefs?.gnoll_drain_type
+	if(!choice && old_species?.type == type && old_species.villain_drain_trait)
+		choice = old_species.villain_drain_trait == TRAIT_EVIL_DRAINER ? GNOLL_DRAIN_STAT : GNOLL_DRAIN_ENERGY
+	set_villain_drain_type(character, choice || default_choice)
+
+/datum/species/proc/set_villain_drain_type(mob/living/carbon/character, choice)
+	var/new_trait = choice == GNOLL_DRAIN_STAT ? TRAIT_EVIL_DRAINER : TRAIT_EROTIC_ENERGY_DRAINER
+	if(villain_drain_trait == new_trait && HAS_TRAIT_FROM(character, new_trait, VILLAIN_DRAIN_TRAIT))
+		return
+	if(villain_drain_trait)
+		REMOVE_TRAIT(character, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
+	villain_drain_trait = new_trait
+	ADD_TRAIT(character, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
+
 /datum/species/proc/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	// Drop the items the new species can't wear
 	if((AGENDER in species_traits))
@@ -724,7 +749,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	// handles the equipping of species-specific gear
 	return
 
-/datum/species/proc/can_equip(obj/item/I, slot, disable_warning, mob/living/carbon/human/H, bypass_equip_delay_self = FALSE)
+/datum/species/proc/can_equip(obj/item/I, slot, disable_warning, mob/living/carbon/human/H, bypass_equip_delay_self = FALSE, datum/callback/extra_checks)
 	if(slot in no_equip)
 		if(!I.species_exception || !is_type_in_list(src, I.species_exception))
 			return FALSE
@@ -750,7 +775,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(!H.get_bodypart(BODY_ZONE_HEAD))
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_MOUTH)
 			if(H.mouth)
 				return FALSE
@@ -758,7 +783,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(!H.get_bodypart(BODY_ZONE_HEAD))
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_NECK)
 			if(H.wear_neck)
 				return FALSE
@@ -770,7 +795,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_BACK) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_BACK_R)
 			if(H.backr)
 				return FALSE
@@ -780,13 +805,13 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_BACK_R) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_BACK_L)
 			if(H.backl)
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_BACK_L) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_ARMOR)
 			if(H.wear_armor)
 				return FALSE
@@ -807,7 +832,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_ARMOR) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_GLOVES)
 			if(H.gloves)
 				return FALSE
@@ -817,7 +842,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(num_arms < 1)
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_SHOES)
 			if(H.shoes)
 				return FALSE
@@ -829,13 +854,13 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(num_legs < 1)
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_BELT)
 			if(H.belt)
 				return FALSE
 			if(!(I.slot_flags & ITEM_SLOT_BELT))
 				return
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_BELT_R)
 			if(H.beltr)
 				return FALSE
@@ -843,7 +868,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(!(I.slot_flags & ITEM_SLOT_HIP))
 				return
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_BELT_L)
 			if(H.beltl)
 				return FALSE
@@ -851,7 +876,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(!(I.slot_flags & ITEM_SLOT_HIP))
 				return
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_HEAD)
 			if(H.head)
 				return FALSE
@@ -861,7 +886,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if(!H.get_bodypart(BODY_ZONE_HEAD))
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_PANTS)
 			if(H.wear_pants)
 				return FALSE
@@ -869,7 +894,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_PANTS) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_SHIRT)
 			if(H.wear_shirt)
 				return FALSE
@@ -888,7 +913,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_SHIRT) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_CLOAK)
 			if(H.cloak)
 				return FALSE
@@ -908,13 +933,13 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 					return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_CLOAK) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_RING)
 			if(H.wear_ring)
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_RING) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_WRISTS)
 			if(H.wear_wrists)
 				return FALSE
@@ -922,7 +947,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_WRISTS) )
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self)
+			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
 		if(SLOT_L_STORE)
 			if(HAS_TRAIT(I, TRAIT_NODROP)) //Pockets aren't visible, so you can't move TRAIT_NODROP items into them.
 				return FALSE
@@ -1011,17 +1036,17 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			return FALSE
 	return FALSE //Unsupported slot
 
-/datum/species/proc/equip_delay_self_check(obj/item/I, mob/living/carbon/human/H, bypass_equip_delay_self)
+/datum/species/proc/equip_delay_self_check(obj/item/I, mob/living/carbon/human/H, bypass_equip_delay_self, datum/callback/extra_checks)
 	if(!I.equip_delay_self || bypass_equip_delay_self)
 		return TRUE
 	if(HAS_TRAIT(H, TRAIT_CHUNKYFINGERS))
-		return do_after(H, 5 MINUTES, target = H)
+		return do_after(H, 5 MINUTES, target = H, extra_checks = extra_checks)
 	if(I.equip_delay_self > 10)
 		H.visible_message(span_smallnotice("[H] start putting on [I]..."), span_smallnotice("I start putting on [I]..."))
 	if(I.edelay_type)
-		return move_after(H, minone(I.equip_delay_self-H.STASPD), target = H)
+		return move_after(H, minone(I.equip_delay_self-H.STASPD), target = H, extra_checks = extra_checks)
 	else
-		return do_after(H, minone(I.equip_delay_self-H.STASPD), target = H)
+		return do_after(H, minone(I.equip_delay_self-H.STASPD), target = H, extra_checks = extra_checks)
 
 /datum/species/proc/before_equip_job(datum/job/J, mob/living/carbon/human/H)
 	return
@@ -1100,11 +1125,15 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		var/obj/item/organ/breasts/breasts = H.has_breasts()
 		if(istype(breasts) && breasts.lactating)
 			if(H.nutrition > NUTRITION_LEVEL_HUNGRY)
-				var/milk_space = breasts.get_milk_capacity() - breasts.milk_stored
+				var/milk_capacity = breasts.get_milk_capacity()
+				var/milk_space = milk_capacity - breasts.milk_stored
 				if(milk_space > 0)
-					var/milk_to_make = min(hunger_rate, milk_space)
+					var/high_milk_production = HAS_TRAIT(H, TRAIT_HIGH_MILK_PRODUCTION)
+					var/milk_per_tick = high_milk_production ? milk_capacity * 0.05 * SSmobs.wait / (1 MINUTES) : hunger_rate
+					var/milk_to_make = min(milk_per_tick, milk_space)
+					var/nutrition_cost = high_milk_production ? hunger_rate * 2.5 * (milk_to_make / milk_per_tick) : milk_to_make
 					breasts.milk_stored += milk_to_make
-					H.adjust_nutrition(-milk_to_make)
+					H.adjust_nutrition(-nutrition_cost)
 
 			else if(H.nutrition < NUTRITION_LEVEL_STARVING) // Stored milk slows starvation.
 				var/milk_to_take = min(hunger_rate, breasts.milk_stored)
@@ -1332,8 +1361,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 //				user.do_attack_animation(target, ATTACK_EFFECT_PUNCH)
 
 		var/cached_intent = user.used_intent
+		var/pin_sequence = user.tackle_pin_sequence
 		sleep(user.used_intent.swingdelay)
-		if(user.a_intent != cached_intent)
+		if(QDELETED(user) || user.tackle_pin_sequence != pin_sequence || user.a_intent != cached_intent)
 			return FALSE
 		if(!target.Adjacent(user))
 			return
@@ -1418,6 +1448,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			SEND_SIGNAL(target, COMSIG_ATOM_ATTACK_HAND, user)
 			if(affecting.body_zone == BODY_ZONE_HEAD)
 				SEND_SIGNAL(user, COMSIG_HEAD_PUNCHED, target)
+			var/obj/item/clothing/gloves/worn_gloves = user.gloves
+			if(worn_gloves?.is_silver)
+				worn_gloves.do_special_attack_effect(user, affecting, user.used_intent, target, selzone)
 		log_combat(user, target, "punched", null, "(AIMED: [uppertext(parse_zone(user.zone_selected))])")
 		if(ishuman(user))
 			var/text = "[bodyzone2readablezone(selzone)]..."
@@ -1975,13 +2008,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if(H == user && bladec == BCLASS_PEEL)
 		bladec = BCLASS_BLUNT
 
-	var/higher_intfactor = max(user.used_intent.masteritem?.intdamage_factor, user.used_intent.intent_intdamage_factor)
-	var/lowest_intfactor = min(user.used_intent.masteritem?.intdamage_factor, user.used_intent.intent_intdamage_factor)
-	var/used_intfactor = 1
-	if(lowest_intfactor < 1)	//Our intfactor multiplier can be either 0 to 1, or 1 to whatever.
-		used_intfactor = lowest_intfactor
-	if(higher_intfactor > 1)	//Make sure to keep your weapon and intent intfactors consistent to avoid problems here!
-		used_intfactor = higher_intfactor
+	var/used_intfactor = user.used_intent.get_integrity_damage_factor()
 
 	if(ishuman(user) && user.used_intent.blade_class != BCLASS_PEEL)
 		var/text = "[bodyzone2readablezone(selzone)]..."
@@ -2050,8 +2077,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if(martyr?.is_active)
 		dismember_damtype = BRUTE
 	if(affecting.brute_dam && prob(probability) && affecting.dismember(dismember_damtype, user.used_intent?.blade_class, user, selzone, vorpal = I.vorpal))
-		bloody = 1
-		I.add_mob_blood(H)
+		if(affecting.is_organic_limb())
+			bloody = 1
+			I.add_mob_blood(H)
 		user.update_inv_hands()
 		playsound(get_turf(H), I.get_dismember_sound(), 80, TRUE)
 
@@ -2304,7 +2332,7 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 
 			var/step = 0.25 + (protection)
 			env_adjust = -step
-		if(loc_temp <= BODYTEMP_NORMAL_MIN && !istype(cur_turf, /turf/open/water))
+		if(loc_temp <= BODYTEMP_NORMAL_MIN && !istype(cur_turf, /turf/open/water) && !istype(H, /mob/living/carbon/human/species/familiar))
 			if(!(GLOB.cold_breath_overlay in H.overlays))
 				H.add_overlay(GLOB.cold_breath_overlay)
 		else

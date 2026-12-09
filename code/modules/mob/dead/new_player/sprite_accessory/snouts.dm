@@ -5,6 +5,18 @@
 	var/draws_over_hair = FALSE
 	relevant_layers = list(BODY_ADJ_LAYER)
 
+/datum/sprite_accessory/snout/New()
+	. = ..()
+	var/static/nose_masks = 'icons/mob/sprite_accessory/snouts/snout_noses.dmi'
+	// These datums are built before the shared icon-state cache is initialized.
+	var/static/list/nose_mask_states
+	if(!nose_mask_states)
+		nose_mask_states = icon_states(nose_masks)
+	var/layer_suffix = get_layer_suffix(relevant_layers[1])
+	if("[icon_state]_[layer_suffix]" in nose_mask_states)
+		optional_color_key_name = "Nose"
+		optional_color_icon = nose_masks
+
 /datum/sprite_accessory/snout/is_visible(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	return is_human_part_visible(owner, HIDESNOUT)
 

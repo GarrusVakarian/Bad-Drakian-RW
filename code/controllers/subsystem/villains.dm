@@ -1,7 +1,7 @@
 /datum/controller/subsystem/gamemode
 	var/list/rolled_villain_events = list()
 	var/list/queued_villains = list()
-	var/werewolf_latejoin_slots = 0
+	var/list/latejoin_villain_slots = list()
 
 /datum/controller/subsystem/gamemode/proc/count_queued_villains(job_title)
 	. = 0
@@ -26,29 +26,64 @@
 		if(!job_title || !player.client || player.spawning)
 			continue
 		to_chat(player, span_boldwarning("You have been chosen for villainy as a [job_title]!"))
-		player.AttemptLateSpawn(job_title)
+		player.AttemptLateSpawn(job_title, award_early_riser = TRUE)
 	queued_villains = list()
 
 /datum/controller/subsystem/gamemode/proc/offer_werewolf_latejoin(datum/round_event/antagonist/solo/werewolf/event)
 	if(!(event.control in rolled_villain_events) || length(event.setup_minds))
 		return
-	werewolf_latejoin_slots = max(werewolf_latejoin_slots, event.antag_count)
+	offer_latejoin_villain_slots(ROLE_WEREWOLF, event.antag_count)
+
+/datum/controller/subsystem/gamemode/proc/offer_latejoin_villain_slots(role, slots)
+	latejoin_villain_slots[role] = max(latejoin_villain_slots[role], slots)
+
+/datum/controller/subsystem/gamemode/proc/latejoin_villain_open(role)
+	if(!(role in list(ROLE_WEREWOLF, ROLE_DREAMWALKER)) || latejoin_villain_slots[role] <= 0)
+		return FALSE
+	if(!SSticker.IsRoundInProgress() || SSticker.late_join_disabled || !GLOB.enter_allowed)
+		return FALSE
+	return !has_world_trait(/datum/world_trait/skeleton_siege) && !has_world_trait(/datum/world_trait/goblin_siege)
 
 /mob/dead/new_player/proc/VillainChoices()
+	if(!client)
+		return
 	var/list/dat = list()
 
 	if(!SSgamemode.modifiers_rolled)
 		dat += "Wait."
 	else
+		var/player_pq = get_playerquality(client.ckey)
 		dat += "<b>Greater Villains:</b><br>"
-		if(!length(SSgamemode.rolled_villain_events))
+		var/list/open_villains = list()
+		for(var/role in SSgamemode.latejoin_villain_slots)
+			if(SSgamemode.latejoin_villain_open(role))
+				var/slots = SSgamemode.latejoin_villain_slots[role]
+				var/minimum_pq = get_antagonist_min_pq(role)
+				var/below_minimum = minimum_pq > 0 && player_pq < minimum_pq
+				var/pq_class = below_minimum ? " class='job-unavailable'" : ""
+				open_villains += "<a[pq_class] href='byond://?src=[REF(src)];villain_latejoin=[role]'>Join as a [role]</a> ([slots] open)[villain_pq_requirement(below_minimum, minimum_pq)]<br>"
+				if(role == ROLE_DREAMWALKER)
+					open_villains += client.prefs.villain_selection_details(ROLE_DREAMWALKER)
+		for(var/track in SSmigrants.track_forming)
+			var/datum/migrant_wave/wave = MIGRANT_WAVE(SSmigrants.track_forming[track])
+			if(!wave || wave.hidden)
+				continue
+			for(var/role_type in wave.required_roles + wave.optional_roles)
+				var/datum/migrant_role/migrant_role = MIGRANT_ROLE(role_type)
+				if(migrant_role?.antag_datum)
+					open_villains += "<a href='?src=[REF(SSmigrants)];open_panel=1'>Sign up for [html_encode(wave.name)]</a><br>"
+					break
+		if(!length(SSgamemode.rolled_villain_events) && !length(open_villains))
 			dat += "None.<br>"
+		dat += open_villains
 		for(var/datum/round_event_control/antagonist/event in SSgamemode.rolled_villain_events)
 			var/slots = 1
 			if(istype(event, /datum/round_event_control/antagonist/solo))
 				var/datum/round_event_control/antagonist/solo/solo_event = event
 				slots = solo_event.get_antag_amount()
 			dat += "<b>[event.name]</b> ([slots] slots)<br>"
+			if(istype(event, /datum/round_event_control/antagonist/solo/dreamwalker))
+				dat += client.prefs.villain_selection_details(ROLE_DREAMWALKER)
 		if(length(SSgamemode.rolled_villain_events))
 			dat += "<i>These roll at roundstart from your antag preferences.</i><br>"
 
@@ -59,6 +94,13 @@
 			if(!J || !J.total_positions)
 				continue
 			found = TRUE
+			var/minimum_pq = get_antagonist_min_pq(J.title)
+			#ifdef USES_PQ
+			minimum_pq = max(minimum_pq, J.min_pq || 0)
+			#endif
+			var/below_minimum = minimum_pq > 0 && player_pq < minimum_pq
+			var/pq_class = below_minimum ? " class='job-unavailable'" : ""
+			var/pq_requirement = villain_pq_requirement(below_minimum, minimum_pq)
 			if(SSticker.current_state <= GAME_STATE_PREGAME)
 				var/pref_label = "NEVER"
 				var/pref_color = "red"
@@ -76,9 +118,9 @@
 						pref_label = "Low"
 						pref_color = "orange"
 						next_level = 2
-				dat += "<a href='?src=[REF(J)];explainjob=1'><font>[J.title]</font></a>([J.total_positions] slots) - <a href='byond://?src=[REF(src)];villain_pref=[J.title];level=[next_level]'><font color=[pref_color]>[pref_label]</font></a><br>"
+				dat += "<a[pq_class] href='?src=[REF(J)];explainjob=1'><font>[J.title]</font></a>([J.total_positions] slots) - <a href='byond://?src=[REF(src)];villain_pref=[J.title];level=[next_level]'><font color=[pref_color]>[pref_label]</font></a>[pq_requirement]<br>"
 			else
-				dat += "<a href='?src=[REF(J)];explainjob=1'><font>[J.title]</font></a><a href='byond://?src=[REF(src)];SelectedJob=[J.title]'>([J.current_positions]/[J.total_positions])</a><a href='?src=[REF(J)];jobsubclassinfo=1'><b><font color = '#6b6743'>(!)</font></b></a><br>"
+				dat += "<a[pq_class] href='?src=[REF(J)];explainjob=1'><font>[J.title]</font></a><a[pq_class] href='byond://?src=[REF(src)];SelectedJob=[J.title]'>([J.current_positions]/[J.total_positions])</a><a href='?src=[REF(J)];jobsubclassinfo=1'><b><font color = '#6b6743'>(!)</font></b></a>[pq_requirement]<br>"
 
 		if(!found)
 			dat += "No villain roles this round."
@@ -90,6 +132,9 @@
 	popup.add_stylesheet("playeroptions", 'html/browser/playeroptions.css')
 	popup.set_content(jointext(dat, ""))
 	popup.open(FALSE)
+
+/proc/villain_pq_requirement(below_minimum, minimum_pq)
+	return below_minimum ? " <span class='job-unavailable'>Requires [minimum_pq] PQ</span>" : ""
 
 /mob/dead/new_player/var/editing_bounty_preset = FALSE
 
@@ -177,16 +222,40 @@
 /datum/antag_setup/New(mob/living/carbon/human/H)
 	user = H
 	H.antag_setup = src
-	var/waited = 0
-	while(!H.advjob)
-		sleep(1 SECONDS)
-		waited += 1 SECONDS
-		if(QDELETED(H) || waited > 60 SECONDS)
-			qdel(src)
-			return
-	for(var/key in stat_keys)
-		stats[key] = H.get_stat_level(key)
-		defaults[key] = stats[key]
+	RegisterSignal(H, COMSIG_MOB_LOGIN, PROC_REF(queue_open_menu))
+	RegisterSignal(H, COMSIG_QDELETING, PROC_REF(on_user_deleted))
+	queue_open_menu()
+
+/datum/antag_setup/Destroy()
+	if(user)
+		UnregisterSignal(user, list(COMSIG_MOB_LOGIN, COMSIG_QDELETING))
+		if(user.antag_setup == src)
+			user.antag_setup = null
+			if(length(defaults) && !QDELETED(user))
+				user << browse(null, "window=antagsetup")
+	user = null
+	return ..()
+
+/datum/antag_setup/proc/on_user_deleted(datum/source)
+	SIGNAL_HANDLER
+	qdel(src)
+
+/datum/antag_setup/proc/queue_open_menu(datum/source)
+	SIGNAL_HANDLER
+	addtimer(CALLBACK(src, PROC_REF(try_open_menu)), 0, TIMER_UNIQUE)
+
+/datum/antag_setup/proc/try_open_menu()
+	var/client/player = user?.client
+	if(!player || player.mob != user || SSrole_class_handler.class_select_handlers[player.ckey])
+		return
+	// Selecting a subclass can close its browser before the outfit prompts finish.
+	if(!user.credits_equipment_ready)
+		return
+	// Sample stats after the subclass and its outfit have been applied.
+	if(!length(defaults))
+		for(var/key in stat_keys)
+			stats[key] = user.get_stat_level(key)
+			defaults[key] = stats[key]
 	open_menu()
 
 /datum/antag_setup/proc/statweight(key)
@@ -213,12 +282,12 @@
 	contents += "Chosen: [chosen_trait]<BR>"
 	contents += "--------------<BR>"
 	contents += "<center><a href='?src=[REF(src)];confirm=1'>\[CONFIRM\]</a></center>"
-	var/datum/browser/popup = new(user, "antagsetup", "Take Up Arms", 300, 420)
+	var/datum/browser/noclose/popup = new(user, "antagsetup", "Take Up Arms", 300, 420)
 	popup.set_content(contents)
 	popup.open(FALSE)
 
 /datum/antag_setup/Topic(href, href_list)
-	if(usr != user)
+	if(usr != user || user?.antag_setup != src || !length(defaults))
 		return
 	if(href_list["raise"])
 		var/key = href_list["raise"]
@@ -245,7 +314,5 @@
 			if(diff)
 				user.change_stat(key, diff)
 		ADD_TRAIT(user, chosen_trait, TRAIT_GENERIC)
-		user.antag_setup = null
-		user << browse(null, "window=antagsetup")
 		qdel(src)
 

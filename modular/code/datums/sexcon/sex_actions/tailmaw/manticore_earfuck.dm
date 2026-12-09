@@ -5,7 +5,12 @@
 	user_sex_part = SEX_PART_TAIL_MAW
 	var/wound_type = /datum/wound/fracture/head/ears
 
+/datum/sex_action/manticore_earfuck/requires_aural_consent(mob/living/carbon/human/user)
+	return TRUE
+
 /datum/sex_action/manticore_earfuck/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	if(!both_allow_aural_interactions(user, target))
+		return
 	user.sexcon_action_message(span_notice("[user]'s tail rises, engulfing [target]'s head, its bonelike plates glomping tight as a fan of fuckhungry feelers begin probing [target.p_their()] ears."))
 
 /datum/sex_action/manticore_earfuck/proc/apply_force_effects(mob/living/carbon/human/target, force)
@@ -41,6 +46,8 @@
 		target.playsound_local(target, 'sound/combat/bombard/flash_ring.ogg', ringing_volume, FALSE)
 
 /datum/sex_action/manticore_earfuck/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	if(!both_allow_aural_interactions(user, target))
+		return
 	..()
 	try_tailmaw_bedbreaker_wound(user, target, BODY_ZONE_HEAD, wound_type)
 	apply_force_effects(target, user.sexcon.force)
@@ -63,6 +70,8 @@
 	return TRUE
 
 /datum/sex_action/manticore_earfuck/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	if(!both_allow_aural_interactions(user, target))
+		return
 	user.sexcon_action_message(span_notice("[user]'s tail draws away from [target]'s head, tendrils pulled free from [target.p_their()] ravaged ears leaving them weeping with a stewed mixed of venom, blood, and intercranial juices."))
 
 /datum/sex_action/manticore_earfuck/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)

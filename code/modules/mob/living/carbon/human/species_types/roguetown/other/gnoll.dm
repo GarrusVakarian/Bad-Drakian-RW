@@ -19,7 +19,6 @@
 	id = "gnoll"
 	custom_rotation_icon = TRUE
 	custom_base_icon = "firepelt"
-	var/drain_trait
 	species_traits = list(NO_UNDERWEAR, NO_ORGAN_FEATURES, NO_BODYPART_FEATURES)
 	inherent_traits = list(
 		TRAIT_ORGASM_DENIER,
@@ -78,13 +77,16 @@
 		/datum/language/beast,
 	)
 	stress_examine = TRUE
-	stress_desc = span_red("Gods above... a Gnoll!!")
 	examine_stress_event = /datum/stressevent/gnoll_examine
 	examine_stress_event_xenophobic = /datum/stressevent/gnoll_examine
 	examine_stress_always = TRUE
 	examine_stress_ignores_tolerant = TRUE
 	examine_relief_patron = /datum/patron/inhumen/graggar
 	examine_relief_event = /datum/stressevent/gnoll_graggar
+
+/datum/species/gnoll/New()
+	..()
+	stress_desc = span_red(SPAN_TOOLTIP("Settlements dread the sound of a gnoll pack on the hunt. To followers of Graggar, gnolls are his champions, proving their strength against worthy foes.", "Gods above... a Gnoll!!"))
 
 /datum/species/gnoll/send_voice(mob/living/carbon/human/H)
 	if(H.m_intent != MOVE_INTENT_SNEAK)
@@ -106,11 +108,7 @@
 
 /datum/species/gnoll/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	. = ..()
-	var/datum/species/gnoll/previous_gnoll = old_species
-	var/drain_choice = pref_load?.gnoll_drain_type || C.client?.prefs?.gnoll_drain_type
-	if(!drain_choice && istype(previous_gnoll) && previous_gnoll.drain_trait == TRAIT_EVIL_DRAINER)
-		drain_choice = GNOLL_DRAIN_STAT
-	set_drain_type(C, drain_choice)
+	apply_villain_drain_preference(C, old_species, pref_load, GNOLL_DRAIN_ENERGY)
 	C.remove_status_effect(/datum/status_effect/buff/adrenaline_rush)
 	REMOVE_TRAIT(C, TRAIT_ADRENALINE_RUSH, INNATE_TRAIT)
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
@@ -121,26 +119,18 @@
 	var/pelt_type = "firepelt" // default
 	if(H.client?.prefs?.gnoll_prefs)
 		pelt_type = H.client.prefs.gnoll_prefs.pelt_type || "firepelt"
-	C.icon_state = pelt_type
+	custom_base_icon = pelt_type
+	C.icon_state = get_custom_posture_icon(C.lying)
 	C.base_pixel_x = -8
 	C.base_pixel_y = -4
 	H.set_mob_offsets("protected_gnoll_offset", _x = -8, _y = -4)
 
 /datum/species/gnoll/on_species_loss(mob/living/carbon/C)
 	. = ..()
-	if(drain_trait)
-		REMOVE_TRAIT(C, drain_trait, GNOLL_DRAIN_TRAIT)
+	if(villain_drain_trait)
+		REMOVE_TRAIT(C, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 	UnregisterSignal(C, COMSIG_MOVABLE_BARK)
-
-/datum/species/gnoll/proc/set_drain_type(mob/living/carbon/character, choice)
-	var/new_trait = choice == GNOLL_DRAIN_STAT ? TRAIT_EVIL_DRAINER : TRAIT_EROTIC_ENERGY_DRAINER
-	if(drain_trait == new_trait && HAS_TRAIT_FROM(character, new_trait, GNOLL_DRAIN_TRAIT))
-		return
-	if(drain_trait)
-		REMOVE_TRAIT(character, drain_trait, GNOLL_DRAIN_TRAIT)
-	drain_trait = new_trait
-	ADD_TRAIT(character, drain_trait, GNOLL_DRAIN_TRAIT)
 
 /datum/species/gnoll/update_damage_overlays(mob/living/carbon/human/H)
 	clear_extremity_overlays(H, FALSE)

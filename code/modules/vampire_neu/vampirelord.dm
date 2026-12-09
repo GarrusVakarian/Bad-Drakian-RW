@@ -1,12 +1,13 @@
 /datum/antagonist/vampire/lord
 	name = "Methuselah"
+	role_selection_intro = "I am ancient. I am the Land. And I am now awoken to trespassers upon my domain."
 	roundend_category = "Vampires"
 	antagpanel_category = "Vampire"
 	job_rank = ROLE_VAMPIRE
 	generation = GENERATION_METHUSELAH
 	show_in_antagpanel = TRUE
 	antag_hud_type = ANTAG_HUD_VAMPIRE
-	antag_hud_name = "vamplord"
+	antag_hud_name = "vamp_lord_ancient_hud"
 	confess_lines = list(
 		"I AM ANCIENT!",
 		"I AM THE LAND!",
@@ -17,6 +18,10 @@
 
 /datum/antagonist/vampire/lord/get_antag_cap_weight()
 	return 3
+
+// The ancient lord keeps its own icon whether or not it leads a clan
+/datum/antagonist/vampire/lord/get_hud_icon()
+	return "vamp_lord_ancient_hud"
 
 /datum/antagonist/vampire/lord/on_gain()
 	. = ..()
@@ -42,7 +47,7 @@
 	H.add_credit()
 
 /datum/antagonist/vampire/lord/greet()
-	to_chat(owner.current, span_userdanger("I am ancient. I am the Land. And I am now awoken to trespassers upon my domain."))
+	to_chat(owner.current, span_userdanger(role_selection_intro))
 	. = ..()
 
 /datum/outfit/job/vamplord/pre_equip(mob/living/carbon/human/H)

@@ -7,6 +7,7 @@
 /datum/species/dullahan
 	name = "Revenant"
 	id = "revenant"
+	race_groups = list("Humen", "Beastvolk")
 	desc = "<b>Revenant</b><br>\
 	Revenants are those that have died, returning from death to continue 'living' in a manner to speak. Their origins are not entirely known, yet many strongly believe them to have originated from the rot and decay of Psydonia. \
 	Unable to truly rest, yet entirely sane of mind. Capable of detaching their heads through unknown arcyne means, they are oft wanderers due to their unknown origins and being ostracized by both the Church and many of the common masses around the lands.<br>\
@@ -302,7 +303,8 @@
 	UnregisterSignal(user, COMSIG_MOB_SAY)
 	UnregisterSignal(user, COMSIG_MOB_SAY_POSTPROCESS)
 	UnregisterSignal(user, COMSIG_ERP_LOCATION_ACCESSIBLE)
-	if(my_head.owner ~= user)
+	UnregisterSignal(user, COMSIG_LIVING_REVIVE)
+	if(!QDELETED(my_head) && (my_head.owner ~= user))
 		// Give their head back instead?
 		// In TG Dullahan heads are always off, thus they give back heads.
 		// Warn that they're going to die?
@@ -314,11 +316,9 @@
 	soul_light_off()
 
 /datum/species/dullahan/proc/on_aheal(datum/source, full_heal, admin_revive)
-	if(!admin_revive)
+	if(!admin_revive || !headless || QDELETED(my_head))
 		return
 	var/mob/living/carbon/user = my_head.original_owner
-	if(!headless)
-		return
 
 	my_head.attach_limb(user)
 	headless = FALSE
@@ -412,9 +412,9 @@
 				return equipped_item
 	return FALSE
 
-/datum/species/dullahan/can_equip(obj/item/item, slot, disable_warning, mob/living/carbon/human/user, bypass_equip_delay_self = FALSE)
+/datum/species/dullahan/can_equip(obj/item/item, slot, disable_warning, mob/living/carbon/human/user, bypass_equip_delay_self = FALSE, datum/callback/extra_checks)
 	if(slot == SLOT_MOUTH && istype(item, /obj/item/grabbing/bite/))
 		if(user.mouth)
 			return FALSE
-		return equip_delay_self_check(item, user, bypass_equip_delay_self)
+		return equip_delay_self_check(item, user, bypass_equip_delay_self, extra_checks)
 	return ..()

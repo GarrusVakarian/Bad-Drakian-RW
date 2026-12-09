@@ -442,6 +442,8 @@
 	alert_type = /atom/movable/screen/alert/status_effect/immolation
 	var/outline_colour = "#FF4500"
 	var/flaming_hot = FALSE
+	var/mutable_appearance/flame_overlay
+	var/obj/effect/dummy/lighting_obj/moblight/fire/flame_light
 
 /atom/movable/screen/alert/status_effect/immolation
 	name = "Immolated"
@@ -463,21 +465,20 @@
 			"size" = 2,
 		))
 	if(flaming_hot)
-		new/obj/effect/dummy/lighting_obj/moblight/fire(owner)
-		var/fire_icon = "Generic_mob_burning"
-		var/mutable_appearance/new_fire_overlay = mutable_appearance('icons/mob/OnFire.dmi', fire_icon, -FIRE_LAYER)
-		new_fire_overlay.color = list(0,0,0, 0,0,0, 0,0,0, 1,1,1)
-		new_fire_overlay.appearance_flags = RESET_COLOR
-		owner.overlays_standing[FIRE_LAYER] = new_fire_overlay
-		owner.apply_overlay(FIRE_LAYER)
+		flame_light = new(owner)
+		flame_overlay = mutable_appearance('icons/mob/OnFire.dmi', "Generic_mob_burning", -FIRE_LAYER + 0.1)
+		flame_overlay.color = list(0,0,0, 0,0,0, 0,0,0, 1,1,1)
+		flame_overlay.appearance_flags = RESET_COLOR
+		owner.add_overlay(flame_overlay)
 	return TRUE
 
 /datum/status_effect/immolation/on_remove()
 	owner.remove_filter(IMMOLATION_FILTER)
-	if(flaming_hot)
-		for(var/obj/effect/dummy/lighting_obj/moblight/fire/F in owner)
-			qdel(F)
-			owner.remove_overlay(FIRE_LAYER)
+	if(flame_overlay)
+		owner.cut_overlay(flame_overlay)
+		flame_overlay = null
+	QDEL_NULL(flame_light)
+	return ..()
 
 #undef IMMOLATION_FILTER
 

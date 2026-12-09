@@ -1,20 +1,22 @@
 //IMPORTANT: Multiple animate() calls do not stack well, so try to do them all at once if you can.
 /mob/living/carbon/update_transform(forcepixel)
 	var/matrix/ntransform = matrix(transform) //aka transform.Copy()
+	// Apply posture and scaling without the cosmetic rotation.
+	ntransform.Turn(-pixel_rotation)
 	var/final_pixel_y = pixel_y
 	var/final_dir = dir
 	var/changed = 0
+	if(pixel_rotation && lying_prev && (mobility_flags & MOBILITY_STAND))
+		// Cosmetic spinning must not survive the transition back to standing.
+		pixel_rotation = 0
+		changed++
 	if(lying != lying_prev && rotate_on_lying)
 		var/old_lying_prev = lying_prev
 		changed++
 		if(src.dna?.species?.custom_rotation_icon)
 			var/mob/living/carbon/human/H = src
-			if(!(src.mobility_flags & MOBILITY_STAND))
-				src.icon_state = "[src.dna?.species?.custom_base_icon]_down"
-				H.update_inv_armor_special()
-			else
-				src.icon_state = src.dna?.species?.custom_base_icon
-				H.update_inv_armor_special()
+			icon_state = dna.species.get_custom_posture_icon(lying)
+			H.update_inv_armor_special()
 		else
 			ntransform.TurnTo(old_lying_prev , lying)
 		if(!lying) //Lying to standing
@@ -34,6 +36,7 @@
 
 	if(changed)
 //		animate(src, transform = ntransform, time = (lying_prev == 0 || !lying) ? 2 : 0, pixel_y = final_pixel_y, dir = final_dir, easing = (EASE_IN|EASE_OUT))
+		ntransform.Turn(pixel_rotation)
 		transform = ntransform
 		// Only reset pixel_x if we're not in a custom pixel shift
 		if(!is_shifted)
@@ -41,6 +44,7 @@
 			pixel_y = final_pixel_y
 		dir = final_dir
 		setMovetype(movement_type & ~FLOATING)  // If we were without gravity, the bouncing animation got stopped, so we make sure we restart it in next life().
+		on_pixel_pose_changed()
 		update_vision_cone()
 	else
 		// Only reset pixel_x if we're not in a custom pixel shift
@@ -473,6 +477,7 @@
 	if(length(new_limbs))
 		overlays_standing[BODYPARTS_LAYER] = new_limbs
 		limb_icon_cache[icon_render_key] = new_limbs
+		trim_cache(limb_icon_cache, LIMB_ICON_CACHE_LEN)
 
 	apply_overlay(BODYPARTS_LAYER)
 	update_damage_overlays()

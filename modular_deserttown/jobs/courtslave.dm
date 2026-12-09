@@ -16,6 +16,13 @@
 	class_setup_examine = FALSE
 	social_rank = SOCIAL_RANK_DIRT
 
+/datum/job/roguetown/adventurer/courtslave/after_spawn(mob/living/H, mob/M, latejoin = FALSE)
+	. = ..()
+	if(!ishuman(H))
+		return
+	var/mob/living/carbon/human/human_target = H
+	human_target.apply_ownership_mark(null, "")
+
 // Fix to stop EA latejoining on Rockhill
 /datum/job/roguetown/adventurer/courtslave/proc/is_rockhill_map()
 	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/rockhill))

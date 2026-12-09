@@ -18,33 +18,36 @@
 
 ////////////////////////////// STUN ////////////////////////////////////
 
-/mob/living/proc/IsStun() //If we're stunned
-	return has_status_effect(STATUS_EFFECT_STUN)
+/mob/living/proc/IsStun(include_tackle_pin = TRUE) //If we're stunned
+	var/datum/status_effect/incapacitating/stun/effect = has_status_effect(STATUS_EFFECT_STUN)
+	if(!effect && include_tackle_pin && active_tackle_pin)
+		effect = has_status_effect(/datum/status_effect/incapacitating/stun/tackle_pin)
+	return effect
 
-/mob/living/proc/AmountStun() //How many deciseconds remain in our stun
-	var/datum/status_effect/incapacitating/stun/S = IsStun()
+/mob/living/proc/AmountStun(include_tackle_pin = TRUE) //How many deciseconds remain in our stun
+	var/datum/status_effect/incapacitating/stun/S = IsStun(include_tackle_pin)
 	if(S)
 		return S.duration - world.time
 	return 0
 
-/mob/living/proc/Stun(amount, updating = TRUE, ignore_canstun = FALSE) //Can't go below remaining duration
+/mob/living/proc/Stun(amount, updating = TRUE, ignore_canstun = FALSE, stun_effect = STATUS_EFFECT_STUN) //Can't go below remaining duration
 	if(SEND_SIGNAL(src, COMSIG_LIVING_STATUS_STUN, amount, updating, ignore_canstun) & COMPONENT_NO_STUN)
 		return
 	if(((status_flags & CANSTUN) && !HAS_TRAIT(src, TRAIT_STUNIMMUNE)) || ignore_canstun)
 		if(absorb_stun(amount, ignore_canstun))
 			return
-		var/datum/status_effect/incapacitating/stun/S = IsStun()
+		var/datum/status_effect/incapacitating/stun/S = has_status_effect(stun_effect)
 		if(S)
 			S.duration = max(world.time + amount, S.duration)
 		else if(amount > 0)
-			S = apply_status_effect(STATUS_EFFECT_STUN, amount, updating)
+			S = apply_status_effect(stun_effect, amount, updating)
 		return S
 
 /mob/living/proc/SetStun(amount, updating = TRUE, ignore_canstun = FALSE) //Sets remaining duration
 	if(SEND_SIGNAL(src, COMSIG_LIVING_STATUS_STUN, amount, updating, ignore_canstun) & COMPONENT_NO_STUN)
 		return
 	if(((status_flags & CANSTUN) && !HAS_TRAIT(src, TRAIT_STUNIMMUNE)) || ignore_canstun)
-		var/datum/status_effect/incapacitating/stun/S = IsStun()
+		var/datum/status_effect/incapacitating/stun/S = IsStun(include_tackle_pin = FALSE)
 		if(amount <= 0)
 			if(S)
 				qdel(S)
@@ -63,7 +66,7 @@
 	if(((status_flags & CANSTUN) && !HAS_TRAIT(src, TRAIT_STUNIMMUNE)) || ignore_canstun)
 		if(absorb_stun(amount, ignore_canstun))
 			return
-		var/datum/status_effect/incapacitating/stun/S = IsStun()
+		var/datum/status_effect/incapacitating/stun/S = IsStun(include_tackle_pin = FALSE)
 		if(S)
 			S.duration += amount
 		else if(amount > 0)
@@ -125,35 +128,39 @@
 		return K
 
 ///////////////////////////////// IMMOBILIZED ////////////////////////////////////
-/mob/living/proc/IsImmobilized() //If we're immobilized
-	if(has_status_effect(STATUS_EFFECT_IMMOBILIZED))
+/mob/living/proc/IsImmobilized(include_tackle_pin = TRUE) //If we're immobilized
+	var/datum/status_effect/incapacitating/immobilized/effect = has_status_effect(STATUS_EFFECT_IMMOBILIZED)
+	if(!effect && include_tackle_pin && active_tackle_pin)
+		effect = has_status_effect(/datum/status_effect/incapacitating/immobilized/tackle_pin)
+	if(effect)
 		doing = 0
-		return has_status_effect(STATUS_EFFECT_IMMOBILIZED)
+	return effect
 
-/mob/living/proc/AmountImmobilized() //How many deciseconds remain in our Immobilized status effect
-	var/datum/status_effect/incapacitating/immobilized/I = IsImmobilized()
+/mob/living/proc/AmountImmobilized(include_tackle_pin = TRUE) //How many deciseconds remain in our Immobilized status effect
+	var/datum/status_effect/incapacitating/immobilized/I = IsImmobilized(include_tackle_pin)
 	if(I)
 		return I.duration - world.time
 	return 0
 
-/mob/living/proc/Immobilize(amount, updating = TRUE, ignore_canstun = FALSE) //Can't go below remaining duration
+/mob/living/proc/Immobilize(amount, updating = TRUE, ignore_canstun = FALSE, immobilize_effect = STATUS_EFFECT_IMMOBILIZED) //Can't go below remaining duration
 	if(SEND_SIGNAL(src, COMSIG_LIVING_STATUS_IMMOBILIZE, amount, updating, ignore_canstun) & COMPONENT_NO_STUN)
 		return
 	if(((status_flags & CANKNOCKDOWN) && !HAS_TRAIT(src, TRAIT_STUNIMMUNE)) || ignore_canstun)
 		if(absorb_stun(amount, ignore_canstun))
 			return
-		var/datum/status_effect/incapacitating/immobilized/I = IsImmobilized()
+		var/datum/status_effect/incapacitating/immobilized/I = has_status_effect(immobilize_effect)
 		if(I)
+			doing = 0
 			I.duration = max(world.time + amount, I.duration)
 		else if(amount > 0)
-			I = apply_status_effect(STATUS_EFFECT_IMMOBILIZED, amount, updating)
+			I = apply_status_effect(immobilize_effect, amount, updating)
 		return I
 
 /mob/living/proc/SetImmobilized(amount, updating = TRUE, ignore_canstun = FALSE) //Sets remaining duration
 	if(SEND_SIGNAL(src, COMSIG_LIVING_STATUS_IMMOBILIZE, amount, updating, ignore_canstun) & COMPONENT_NO_STUN)
 		return
 	if(((status_flags & CANKNOCKDOWN) && !HAS_TRAIT(src, TRAIT_STUNIMMUNE)) || ignore_canstun)
-		var/datum/status_effect/incapacitating/immobilized/I = IsImmobilized()
+		var/datum/status_effect/incapacitating/immobilized/I = IsImmobilized(include_tackle_pin = FALSE)
 		if(amount <= 0)
 			if(I)
 				qdel(I)
@@ -172,7 +179,7 @@
 	if(((status_flags & CANKNOCKDOWN) && !HAS_TRAIT(src, TRAIT_STUNIMMUNE)) || ignore_canstun)
 		if(absorb_stun(amount, ignore_canstun))
 			return
-		var/datum/status_effect/incapacitating/immobilized/I = IsImmobilized()
+		var/datum/status_effect/incapacitating/immobilized/I = IsImmobilized(include_tackle_pin = FALSE)
 		if(I)
 			I.duration += amount
 		else if(amount > 0)

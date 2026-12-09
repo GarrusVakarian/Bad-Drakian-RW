@@ -42,6 +42,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/critical_yield_reminded = FALSE
 
 	var/memory
+	/// Plain-text notes written by the player through the IC tab.
+	var/player_notes
+	/// Cache the formatted view against its editable source.
+	var/cached_player_notes_source
+	var/cached_player_notes_html
 
 	var/datum/job/assigned_role
 	var/special_role
@@ -200,6 +205,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if(H.dna && H.dna.species)
 			known_people[H.real_name]["FSPECIES"] = H.dna.species.name
 		known_people[H.real_name]["FAGE"] = H.age
+		known_people[H.real_name]["FRANK"] = H.social_rank_color()
+		known_people[H.real_name]["FMOB"] = WEAKREF(H)
 		if(H.family_datum)
 			known_people[H.real_name]["FHOUSE"] = H.family_datum.housename
 		if(ishuman(current))
@@ -239,6 +246,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 				M.known_people[H.real_name]["FGENDER"] = referred_gender
 				M.known_people[H.real_name]["FSPECIES"] = H.dna.species.name
 				M.known_people[H.real_name]["FAGE"] = H.age
+				M.known_people[H.real_name]["FRANK"] = H.social_rank_color()
+				M.known_people[H.real_name]["FMOB"] = WEAKREF(H)
 				if(H.family_datum)
 					M.known_people[H.real_name]["FHOUSE"] = H.family_datum.housename
 
@@ -279,7 +288,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		return
 	known_people = sortList(known_people)
 	var/contents = "<center>People that [name] knows:</center><BR>"
-	for(var/P in known_people)
+	for(var/P in known_people.Copy())
+		var/datum/weakref/fmob = known_people[P]["FMOB"]
+		if(fmob && !fmob.resolve())
+			known_people -= P
+			continue
 		var/fcolor = known_people[P]["VCOLOR"]
 		if(!fcolor)
 			continue
@@ -289,10 +302,20 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		var/fage = known_people[P]["FAGE"]
 		var/fhouse = known_people[P]["FHOUSE"]
 		var/fheresy = known_people[P]["FHERESY"]
+		var/frank = known_people[P]["FRANK"]
+		var/ficon = ""
+		if(frank && !HAS_TRAIT(user, TRAIT_OUTLANDER))
+			var/mob/living/carbon/human/target = fmob?.resolve()
+			var/glyph = "⛭"
+			if(fhouse)
+				glyph = "⛯"
+			ficon = " <font color='[frank]'>[glyph]</font>"
+			if(target)
+				ficon = " <a href='?src=[REF(target)];social_strata=1' style='color:[frank]'>[glyph]</a>"
 		if(fcolor && fjob)
 			if (fheresy)
 				contents +="<B><font color=#f1d669>[fheresy]</font></B> "
-			contents += "<B><font color=#[fcolor];text-shadow:0 0 10px #8d5958, 0 0 20px #8d5958, 0 0 30px #8d5958, 0 0 40px #8d5958, 0 0 50px #e60073, 0 0 60px #8d5958, 0 0 70px #8d5958;>[P]</font></B><BR>[fjob], [fspecies], [capitalize(fgender)], [fage][fhouse ? "<br><b>House [fhouse]</b>" : ""]"
+			contents += "<B><font color=#[fcolor];text-shadow:0 0 10px #8d5958, 0 0 20px #8d5958, 0 0 30px #8d5958, 0 0 40px #8d5958, 0 0 50px #e60073, 0 0 60px #8d5958, 0 0 70px #8d5958;>[P]</font></B>[ficon]<BR>[fjob],[fspecies], [capitalize(fgender)], [fage][fhouse ? "<br><b>House [fhouse]</b>" : ""]"
 			contents += "<BR>"
 	var/datum/browser/popup = new(user, "PEOPLEIKNOW", "", 260, 400)
 	popup.set_content(contents)
@@ -327,7 +350,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		// skipped both ways, or the shell's empty fields overwrite it and animals show the player's notes
 		if(ishuman(current))
 			var/mob/living/carbon/human/old_human = current
-			if(!old_human.is_shapeshift_shell())
+			if(!old_human.is_shapeshift_shell() && !istype(old_human, /mob/living/carbon/human/species/familiar))
 				if(!player_card)
 					player_card = new
 				player_card.capture_from(old_human)
@@ -358,7 +381,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	if(curses && curses.len)
 		apply_curses_to_mob(current, src)
 	new_character.mind = src							//and associate our new body with ourself
-	if(ishuman(new_character) && player_card)
+	if(ishuman(new_character) && player_card && !istype(new_character, /mob/living/carbon/human/species/familiar))
 		var/mob/living/carbon/human/new_human = new_character
 		player_card.apply_card_to(new_human)
 	for(var/datum/antagonist/A in antag_datums)	//Makes sure all antag datums effects are applied in the new body
@@ -376,9 +399,18 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	if(active || force_key_move)
 		testing("dotransfer to [new_character]")
 		new_character.key = key		//now transfer the key to link the client to our new body
+		// A slumbering player carried into a new body (a werewolf at dawn, a shapeshift ending) gets no Login or Logout,
+		// so move the deep slumber over here or the body is never alerted on or listed.
+		if(isliving(new_character) && new_character.ckey && !new_character.client)
+			var/mob/living/slumbering = new_character
+			var/old_is_living = isliving(old_current)
+			slumbering.mark_disconnected(old_is_living && old_current.last_logout_time ? old_current.last_logout_time : world.time)
+			if(old_is_living && old_current != slumbering)
+				old_current.clear_disconnected()
 	new_character.update_fov_angles()
 	if(old_current)
 		SEND_SIGNAL(old_current, COMSIG_MIND_TRANSFER, new_character)
+	update_spawn_refund_indicator(old_current)
 
 // adjusts the amount of available spellpoints
 /datum/mind/proc/adjust_spellpoints(points)
@@ -398,6 +430,15 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 /datum/mind/proc/wipe_memory()
 	memory = null
+	player_notes = null
+	cached_player_notes_source = null
+	cached_player_notes_html = null
+
+/datum/mind/proc/append_player_note(note)
+	var/notes = length(player_notes) ? "[player_notes]\n[note]" : note
+	var/limit = MAX_MESSAGE_LEN * 100
+	var/excess = length_char(notes) - limit
+	player_notes = excess > 0 ? copytext_char(notes, excess + 1) : notes
 
 // Datum antag mind procs
 /datum/mind/proc/add_antag_datum(datum_type_or_instance, team, admin_panel)
@@ -484,11 +525,99 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		message_admins("[ADMIN_LOOKUPFLW(current)] has been created by [ADMIN_LOOKUPFLW(creator)], an antagonist.")
 		to_chat(current, span_danger("Despite my creators current allegiances, my true master remains [creator.real_name]. If their loyalties change, so do yours. This will never change unless my creator's body is destroyed."))
 
+/// Format single-line spans, escaping all player text before emitting it.
+/datum/mind/proc/format_player_note_line(line)
+	var/static/regex/emphasis = regex(@"(?<!\*)\*\*(?!\s)([^*\r\n]+?)(?<!\s)\*\*(?!\*)|(?<!\*)\*(?!\s)([^*\r\n]+?)(?<!\s)\*(?!\*)|(?<!~)~~(?!\s)([^~\r\n]+?)(?<!\s)~~(?!~)")
+	var/start = 1
+	var/match_at = emphasis.Find(line, start)
+	if(!match_at)
+		return html_encode(line)
+	var/list/html = list()
+	while(match_at)
+		html += html_encode(copytext(line, start, match_at))
+		if(emphasis.group[1])
+			html += "<strong>[html_encode(emphasis.group[1])]</strong>"
+		else if(emphasis.group[2])
+			html += "<em>[html_encode(emphasis.group[2])]</em>"
+		else
+			html += "<del>[html_encode(emphasis.group[3])]</del>"
+		start = match_at + length(emphasis.match)
+		match_at = emphasis.Find(line, start)
+	html += html_encode(copytext(line, start))
+	return html.Join()
+
+/// Format the Notes window from the unchanged, editable source.
+/datum/mind/proc/render_player_notes()
+	if(!length(player_notes))
+		return ""
+	if(cached_player_notes_source == player_notes)
+		return cached_player_notes_html
+
+	var/static/regex/carriage_return = regex(@"\r\n?", "g")
+	var/static/regex/line_prefix = regex(@"^(?:(#{1,6}) +|([-+*]) +(?:\[([ xX])\] +)?|([0-9]{1,9})[.] +|(>) ?)(.*)$")
+	var/list/lines = splittext(carriage_return.Replace(player_notes, "\n"), "\n")
+	var/list/html = list()
+	var/open_block
+	for(var/index in 1 to length(lines))
+		var/line = lines[index]
+		var/heading_level
+		var/list_start
+		var/checkmark
+		var/block
+		if(line_prefix.Find(line))
+			heading_level = length(line_prefix.group[1])
+			list_start = line_prefix.group[4]
+			if(line_prefix.group[2])
+				block = "ul"
+				var/task_state = line_prefix.group[3]
+				if(task_state)
+					checkmark = task_state == " " ? "&#9744;" : "&#9745;"
+			else if(list_start)
+				block = "ol"
+			else if(line_prefix.group[5])
+				block = "blockquote"
+			line = line_prefix.group[6]
+
+		var/continuing_block = block && open_block == block
+		if(block != open_block)
+			if(open_block)
+				html += "</[open_block]>"
+			if(block)
+				html += list_start ? "<ol start='[list_start]'>" : "<[block]>"
+			open_block = block
+
+		var/rendered_line = format_player_note_line(line)
+		if(heading_level)
+			html += "<h[heading_level]>[rendered_line]</h[heading_level]>"
+		else if(block == "blockquote")
+			if(continuing_block)
+				html += "<br>"
+			html += rendered_line
+		else if(block)
+			html += checkmark ? "<li style='list-style-type:none'>[checkmark] [rendered_line]</li>" : "<li>[rendered_line]</li>"
+		else
+			html += rendered_line
+			if(index < length(lines))
+				html += "<br>"
+	if(open_block)
+		html += "</[open_block]>"
+	cached_player_notes_source = player_notes
+	cached_player_notes_html = html.Join()
+	return cached_player_notes_html
+
 /datum/mind/proc/show_memory(mob/recipient, window=1)
 	if(!recipient)
 		recipient = current
 	var/output = "<B>[current.real_name]'s Memories:</B><br>"
 	output += memory
+	if(length(player_notes))
+		var/rendered_notes = window ? render_player_notes() : sanitize_preserve_newlines(player_notes)
+		output += "<b>Personal Notes:</b><br>[rendered_notes]<br>"
+	if(window && recipient == current && recipient?.mind == src)
+		output += "<a href='?src=[REF(src)];edit_player_notes=1'>Edit Personal Notes</a><br>"
+		output += "<small>Formatting: <code>**bold**</code>, <code>*italics*</code>, <code>~~strikethrough~~</code><br>"
+		output += "At the start of a line: <code># Heading</code>, <code>- Bullet</code>, <code>1. Numbered item</code>, <code>&gt; Quote</code><br>"
+		output += "Checklist: <code>- \[ \] To do</code>, <code>- \[x\] Done</code></small><br>"
 
 	if(personal_objectives.len)
 		output += "<B>Personal Objectives:</B>"
@@ -512,18 +641,30 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 	if(window)
 		recipient << browse(output,"window=memory")
-	else if(all_objectives.len || memory || personal_objectives.len)
+	else if(all_objectives.len || memory || player_notes || personal_objectives.len)
 		to_chat(recipient, "<i>[output]</i>")
 
 /// output current targets to the player
 /datum/mind/proc/recall_targets(mob/recipient, window=1)
 	var/output = "<B>[recipient.real_name]'s Hitlist:</B><br>"
-	for(var/mob/living/carbon in GLOB.mob_living_list) // Iterate through all mobs in the world
-		if((carbon.real_name != recipient.real_name) && (HAS_TRAIT(carbon, TRAIT_ASSASSIN_TARGET)) && (!istype(carbon, /mob/living/carbon/human/dummy)))//To be on the list they must be hunted, not be the user and not be a dummy (There is a dummy that has all vices for some reason)
-			output += "<br>[carbon.real_name]"
-			output += "<br>[carbon.real_name]"
-			if (carbon.job)
-				output += " - [carbon.job]"
+	var/mob/living/carbon/recipient_identity = recipient
+	if(ishuman(recipient))
+		var/mob/living/carbon/human/human_recipient = recipient
+		recipient_identity = human_recipient.get_shapeshift_owner()
+	var/list/listed_targets = list()
+	for(var/mob/living/carbon/target in GLOB.mob_living_list)
+		if(QDELETED(target) || !HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
+			continue
+		var/mob/living/carbon/original = target
+		if(ishuman(target))
+			var/mob/living/carbon/human/human_target = target
+			original = human_target.get_shapeshift_owner()
+		if(!original || original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy) || (original in listed_targets))
+			continue
+		listed_targets += original
+		output += "<br>[original.real_name]"
+		if(original.job)
+			output += " - [original.job]"
 	output += "<br>Your creed is blood, your faith is steel. You will not rest until these souls are yours. Use the profane dagger to trap their souls for Graggar."
 
 	if(window)
@@ -592,6 +733,22 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		recipient << browse(output,"window=memory")
 
 /datum/mind/Topic(href, href_list)
+	if(href_list["edit_player_notes"])
+		var/mob/editor = usr
+		var/client/editor_client = editor?.client
+		if(!editor_client || editor != current || editor.mind != src)
+			return
+		var/original_notes = player_notes
+		var/updated_notes = input(editor, "Edit your personal notes.", "Personal Notes", original_notes) as null|message
+		if(isnull(updated_notes) || QDELETED(src) || QDELETED(editor) || editor.client != editor_client || editor != current || editor.mind != src)
+			return
+		if(player_notes != original_notes)
+			to_chat(editor, span_warning("Your notes changed while the editor was open. Open it again to edit the latest version."))
+			return
+		player_notes = copytext_char(updated_notes, 1, MAX_MESSAGE_LEN * 100 + 1)
+		show_memory(editor)
+		return
+
 	if(!check_rights(R_ADMIN))
 		return
 
@@ -987,124 +1144,174 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		qdel(O)
 	personal_objectives.Cut()
 
+/// Keep the palette with the item, even if another stash grant replaces its display name.
+/datum/stashed_loadout_item
+	var/datum/loadout_item/selection
+	var/list/palette
+	var/custom_name
+	var/custom_desc
+
+/datum/stashed_loadout_item/New(datum/loadout_item/selection, datum/preferences/prefs, slot)
+	src.selection = selection
+	palette = prefs.get_loadout_palette(slot)
+	custom_name = prefs.get_loadout_text(slot, is_name = TRUE)
+	custom_desc = prefs.get_loadout_text(slot)
+	return ..()
+
 /proc/handle_special_items_retrieval(mob/user, atom/host_object)
 	// Attempts to retrieve an item from a player's stash, and applies any base colors, custom names, and descriptions.
-	if(user.mind && isliving(user))
-		var/area/rogue/user_area = get_area(user)
-		if(user_area?.no_special_item_retrieval) // area does not allow fetching special items, return
+	if(!isliving(user) || !user.client)
+		return
+	var/area/rogue/user_area = get_area(user)
+	if(user_area?.no_special_item_retrieval)
+		return
+
+	var/datum/mind/stash_mind = user.mind
+	var/client/stash_viewer = user.client
+	var/datum/tgui_list_input/stash/existing_picker = stash_viewer.active_stash_picker
+	if(!QDELETED(existing_picker))
+		if(existing_picker.can_claim(user))
+			var/datum/tgui/existing_ui = SStgui.try_update_ui(user, existing_picker)
+			if(existing_ui?.window)
+				winset(stash_viewer, existing_ui.window.id, list("focus" = TRUE))
 			return
-		if(user.mind.special_items && user.mind.special_items.len)
-			var/item = input(user, "What will I take?", "STASH") as null|anything in user.mind.special_items
-			if(item)
-				if(user.Adjacent(host_object))
-					if(user.mind.special_items[item])
-						var/path2item = user.mind.special_items[item]
-						user.mind.special_items -= item
-						var/obj/item/I = new path2item(user.loc)
+		qdel(existing_picker)
+	if(!length(stash_mind?.special_items))
+		return
+	var/list/offered_items = stash_mind.special_items.Copy()
+	var/datum/tgui_list_input/stash/picker = new(user, "What will I take?", "Stash", offered_items, ui_state = GLOB.tgui_always_state, window_width = 440)
+	if(picker.invalid)
+		qdel(picker)
+		return
+	picker.stash_mind = stash_mind
+	picker.stash_viewer = stash_viewer
+	picker.host_object = host_object
+	picker.offered_items = offered_items
+	stash_viewer.active_stash_picker = picker
+	var/datum/tgui/ui = new(user, picker, "ListInputModal")
+	ui.set_autoupdate(FALSE)
+	if(!ui.open())
+		qdel(ui)
+		qdel(picker)
 
-						// Check if this is a loadout item and reduce armor if applicable
-						var/is_loadout_item = FALSE
-						var/is_loadout_armor = FALSE
-						var/keep_stats = FALSE
-						var/keep_weapon_stats = FALSE
-						if(user.client?.prefs)
-							for(var/i in 1 to LOADOUT_SLOT_COUNT)
-								var/slot = i == 1 ? "loadout" : "loadout[i]"
-								var/datum/loadout_item/loadout_datum = user.client.prefs.vars[slot]
-								if(loadout_datum && loadout_datum.path == path2item)
-									is_loadout_item = TRUE
-									is_loadout_armor = loadout_datum.sort_category == "Armor"
-									keep_stats = loadout_datum.keep_loadout_stats
-									keep_weapon_stats = loadout_datum.keep_loadout_weapon_stats
-									break
+/datum/mind/proc/can_retrieve_special_items(mob/living/user, atom/host_object, client/stash_viewer)
+	if(QDELETED(user) || QDELETED(host_object) || user.mind != src || !stash_viewer || user.client != stash_viewer)
+		return FALSE
+	if(user.incapacitated(ignore_restraints = TRUE) || !user.Adjacent(host_object))
+		return FALSE
+	var/area/rogue/user_area = get_area(user)
+	return !user_area?.no_special_item_retrieval
 
-						// Apply modifications for loadout items (unless keep_loadout_stats is TRUE)
-						if(is_loadout_item && !keep_stats)
-							// Mark as loadout item to prevent crafting usage
-							I.loadout_item = TRUE
+/// Claim the selected entry if it is still the same one that was shown in the stash prompt.
+/datum/mind/proc/retrieve_special_item(mob/living/user, item, expected_entry, put_in_hands = TRUE)
+	var/entry = special_items[item]
+	if(!entry || entry != expected_entry)
+		return
+	var/datum/stashed_loadout_item/loadout_entry = istype(entry, /datum/stashed_loadout_item) ? entry : null
+	var/path2item = loadout_entry ? loadout_entry.selection.path : entry
+	if(!ispath(path2item, /obj/item))
+		return
+	special_items -= item
+	var/obj/item/I = new path2item(user.loc)
+	forfeit_spawn_triumph_refund("You retrieve an item from your stash. Your character-creation triumph cost is now final.")
+	if(QDELETED(I))
+		return
 
-							if(is_loadout_armor)
-								if(I.desc)
-									I.desc += " The overall look and feel of the item suggests this may be a mere reproduction."
-								else
-									I.desc = "The overall look and feel of the item suggests this may be a mere reproduction."
+	var/datum/loadout_item/loadout_datum = loadout_entry?.selection
+	if(!loadout_datum && user.client?.prefs)
+		// Keep the existing path-based handling for ordinary stash grants.
+		for(var/i in 1 to LOADOUT_SLOT_COUNT)
+			var/slot = i == 1 ? "loadout" : "loadout[i]"
+			var/datum/loadout_item/candidate = user.client.prefs.vars[slot]
+			if(candidate?.path == path2item)
+				loadout_datum = candidate
+				break
 
-							// Set sellprice to 0
-							I.sellprice = 0
+	// Apply modifications for loadout items (unless keep_loadout_stats is TRUE)
+	if(loadout_datum && !loadout_datum.keep_loadout_stats)
+		// Mark as loadout item to prevent crafting usage
+		I.loadout_item = TRUE
 
-							// Make items smelt to ash instead of original materials
-							I.smeltresult = /obj/item/ash
+		if(loadout_datum.sort_category == "Armor")
+			if(I.desc)
+				I.desc += " The overall look and feel of the item suggests this may be a mere reproduction."
+			else
+				I.desc = "The overall look and feel of the item suggests this may be a mere reproduction."
 
-							// Only apply armor modifications to items that actually have armor values
-							// Check if this is clothing with any armor protection
-							if(istype(I, /obj/item/clothing))
-								var/obj/item/clothing/C = I
-								var/has_armor = FALSE
+		// Set sellprice to 0
+		I.sellprice = 0
 
-								// Check if the item has any non-zero armor values by checking the datum properties directly
-								if(C.armor && istype(C.armor, /datum/armor))
-									if(C.armor.blunt > 0 || C.armor.slash > 0 || C.armor.stab > 0 || C.armor.piercing > 0 || C.armor.fire > 0 || C.armor.acid > 0)
-										has_armor = TRUE
+		// Make items smelt to ash instead of original materials
+		I.smeltresult = /obj/item/ash
 
-								// Only modify items that actually have armor protection
-								if(has_armor)
-									C.prevent_crits = length(C.prevent_crits) ? (C.prevent_crits & list(BCLASS_CUT, BCLASS_BLUNT)) : null
-									// Set armor class to LIGHT for all loadout armor
-									if(C.armor_class != ARMOR_CLASS_NONE)
-										C.armor_class = ARMOR_CLASS_LIGHT
-									// Apply ARMOR_MIND_PROTECTION with slight randomization (±10%)
-									var/list/_baseArmor = ARMOR_MIND_PROTECTION
-									var/_percent = rand(-10, 10)
-									var/_scale = 1 + (_percent / 100)
-									var/_ab = round(_baseArmor["blunt"] * _scale)
-									var/_asl = round(_baseArmor["slash"] * _scale)
-									var/_ast = round(_baseArmor["stab"] * _scale)
-									var/_ap = round(_baseArmor["piercing"] * _scale)
-									var/_af = round(_baseArmor["fire"] * _scale)
-									var/_aa = round(_baseArmor["acid"] * _scale)
-									C.armor = getArmor(_ab, _asl, _ast, _ap, _af, _aa, 0)
-									// Randomize max integrity around light base by ±10% and ensure full integrity
-									var/_base_int = ARMOR_INT_CHEST_LIGHT_BASE
-									var/_variance = round(_base_int * 0.1)
-									C.max_integrity = _base_int + rand(-_variance, _variance)
-									C.obj_integrity = C.max_integrity
+		// Only apply armor modifications to items that actually have armor values
+		// Check if this is clothing with any armor protection
+		if(istype(I, /obj/item/clothing))
+			var/obj/item/clothing/C = I
+			var/has_armor = FALSE
 
-							// Reduce item force unless this loadout option preserves it.
-							if(!keep_weapon_stats && I.force > 0)
-								I.force = round(I.force * 0.7)
-							// Ensure non-clothing loadout items start at full integrity as well
-							I.obj_integrity = I.max_integrity
+			// Check if the item has any non-zero armor values by checking the datum properties directly
+			if(C.armor && istype(C.armor, /datum/armor))
+				if(C.armor.blunt > 0 || C.armor.slash > 0 || C.armor.stab > 0 || C.armor.piercing > 0 || C.armor.fire > 0 || C.armor.acid > 0)
+					has_armor = TRUE
 
-							// Halve base weapon defense for other reproductions.
-							if(!keep_weapon_stats && I.wdefense > 0)
-								I.wdefense = round(I.wdefense * 0.5)
+			// Only modify items that actually have armor protection
+			if(has_armor)
+				C.prevent_crits = length(C.prevent_crits) ? (C.prevent_crits & list(BCLASS_CUT, BCLASS_BLUNT)) : null
+				// Set armor class to LIGHT for all loadout armor
+				if(C.armor_class != ARMOR_CLASS_NONE)
+					C.armor_class = ARMOR_CLASS_LIGHT
+				// Apply ARMOR_MIND_PROTECTION with slight randomization (±10%)
+				var/list/_baseArmor = ARMOR_MIND_PROTECTION
+				var/_percent = rand(-10, 10)
+				var/_scale = 1 + (_percent / 100)
+				var/_ab = round(_baseArmor["blunt"] * _scale)
+				var/_asl = round(_baseArmor["slash"] * _scale)
+				var/_ast = round(_baseArmor["stab"] * _scale)
+				var/_ap = round(_baseArmor["piercing"] * _scale)
+				var/_af = round(_baseArmor["fire"] * _scale)
+				var/_aa = round(_baseArmor["acid"] * _scale)
+				C.armor = getArmor(_ab, _asl, _ast, _ap, _af, _aa, 0)
+				// Randomize max integrity around light base by ±10% and ensure full integrity
+				var/_base_int = ARMOR_INT_CHEST_LIGHT_BASE
+				var/_variance = round(_base_int * 0.1)
+				C.max_integrity = _base_int + rand(-_variance, _variance)
+				C.obj_integrity = C.max_integrity
 
-						// Apply custom color if set (for clothing and weapons) - BEFORE putting in hands
-						var/dye = user.client?.prefs.resolve_loadout_to_color(path2item)
-						if (dye)
-							I.add_atom_colour(dye, FIXED_COLOUR_PRIORITY)
-							I.update_icon()
+		// Reduce item force unless this loadout option preserves it.
+		if(!loadout_datum.keep_loadout_weapon_stats && I.force > 0)
+			I.force = round(I.force * 0.7)
+		// Ensure non-clothing loadout items start at full integrity as well
+		I.obj_integrity = I.max_integrity
 
-						// Apply custom name if set
-						var/custom_name = user.client?.prefs.resolve_loadout_to_name(path2item)
-						if (custom_name)
-							I.original_name = I.name // Store original name before renaming
-							I.name = custom_name // Resolved and escaped by the shared loadout formatter.
-							// Log to game log
-							log_game("[key_name(user)] retrieved loadout item with custom name: '[custom_name]' (original: '[I.original_name]')")
-						// Apply custom description if set
-						var/custom_desc = user.client?.prefs.resolve_loadout_to_desc(path2item)
-						if (custom_desc)
-							I.desc = custom_desc // Same safe markup as the customization preview.
-							I.loadout_desc_html = I.desc
+		// Halve base weapon defense for other reproductions.
+		if(!loadout_datum.keep_loadout_weapon_stats && I.wdefense > 0)
+			I.wdefense = round(I.wdefense * 0.5)
 
-						user.put_in_hands(I)
+	if(loadout_entry)
+		apply_loadout_palette(I, loadout_entry.palette)
+	else
+		// Older and non-loadout stash entries have no saved palette.
+		var/dye = user.client?.prefs.resolve_loadout_to_color(path2item)
+		if(dye)
+			apply_loadout_palette(I, list("Primary" = dye))
 
-						// Force update mob appearance to show colored item in hands
-						if(isliving(user))
-							var/mob/living/L = user
-							L.update_inv_hands()
-							L.update_icons() // Force full icon update
+	// Apply custom name if set
+	var/custom_name = loadout_entry ? loadout_entry.custom_name : user.client?.prefs.resolve_loadout_to_name(path2item)
+	if (custom_name)
+		I.original_name = I.name // Store original name before renaming
+		I.name = custom_name // Resolved and escaped by the shared loadout formatter.
+		// Log to game log
+		log_game("[key_name(user)] retrieved loadout item with custom name: '[custom_name]' (original: '[I.original_name]')")
+	// Apply custom description if set
+	var/custom_desc = loadout_entry ? loadout_entry.custom_desc : user.client?.prefs.resolve_loadout_to_desc(path2item)
+	if (custom_desc)
+		I.desc = custom_desc // Same safe markup as the customization preview.
+		I.loadout_desc_html = I.desc
+
+	if(put_in_hands)
+		user.put_in_hands(I)
+	return I
 
 /datum/mind/proc/load_curses()
 	if(!key)

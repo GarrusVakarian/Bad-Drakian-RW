@@ -106,48 +106,48 @@
 	qdel(O)
 	return n
 
+/// Use the same species for donor matching and the name printed in the quest.
+/proc/_blood_research_species(key)
+	var/static/list/species_by_key = list(
+		"northern_human" = /datum/species/human/northern,
+		"dwarf" = /datum/species/dwarf,
+		"dwarf_mountain" = /datum/species/dwarf/mountain,
+		"elf" = /datum/species/elf,
+		"dark_elf" = /datum/species/elf/dark,
+		"wood_elf" = /datum/species/elf/wood,
+		"half_elf" = /datum/species/human/halfelf,
+		"tiefling" = /datum/species/tieberian,
+		"dullahan" = /datum/species/dullahan,
+		"half_orc" = /datum/species/halforc,
+		"lizard" = /datum/species/lizardfolk,
+		"goblin" = /datum/species/goblinp,
+		"kobold" = /datum/species/kobold,
+		"aasimar" = /datum/species/aasimar,
+		"halfkin" = /datum/species/demihuman,
+		"wildkin" = /datum/species/anthromorph,
+		"critter" = /datum/species/anthromorphsmall,
+		"axian" = /datum/species/akula,
+		"lamia" = /datum/species/lamia,
+		"dracon" = /datum/species/dracon,
+		"lupian" = /datum/species/lupian,
+		"moth" = /datum/species/moth,
+		"tabaxi" = /datum/species/tabaxi,
+		"vulp" = /datum/species/vulpkanin,
+		"harpy" = /datum/species/harpy,
+		"arachnid" = /datum/species/arachnid,
+		"ooze" = /datum/species/ooze,
+	)
+	return species_by_key[lowertext("[key]")]
+
 /proc/_race_satisfies(mob/living/carbon/human/H, key)
-	if(!istype(H, /mob/living/carbon/human)) return FALSE
+	var/species_type = _blood_research_species(key)
+	return species_type && is_species(H, species_type)
 
-	var/k = lowertext("[key]")
-
-	if(k == "northern_human") return is_species(H, /datum/species/human/northern)
-	if(k == "dwarf")          return is_species(H, /datum/species/dwarf)
-	if(k == "dwarf_mountain") return is_species(H, /datum/species/dwarf/mountain)
-	if(k == "elf")            return is_species(H, /datum/species/elf)
-	if(k == "dark_elf")       return is_species(H, /datum/species/elf/dark)
-	if(k == "wood_elf")       return is_species(H, /datum/species/elf/wood)
-	if(k == "half_elf")       return is_species(H, /datum/species/human/halfelf)
-	if(k == "tiefling")       return is_species(H, /datum/species/tieberian)
-	if(k == "dullahan")       return is_species(H, /datum/species/dullahan)
-	if(k == "half_orc")       return is_species(H, /datum/species/halforc)
-	if(k == "lizard")         return is_species(H, /datum/species/lizardfolk)
-	if(k == "goblin")         return is_species(H, /datum/species/goblinp)
-	if(k == "kobold")         return is_species(H, /datum/species/kobold)
-	if(k == "aasimar")        return is_species(H, /datum/species/aasimar)
-	if(k == "halfkin")        return is_species(H, /datum/species/demihuman)
-	if(k == "wildkin")        return is_species(H, /datum/species/anthromorph)
-	if(k == "critter")        return is_species(H, /datum/species/anthromorphsmall)
-	if(k == "axian")          return is_species(H, /datum/species/akula)
-	if(k == "lamia")          return is_species(H, /datum/species/lamia)
-	if(k == "dracon")         return is_species(H, /datum/species/dracon)
-	if(k == "lupian")         return is_species(H, /datum/species/lupian)
-	if(k == "moth")           return is_species(H, /datum/species/moth)
-	if(k == "tabaxi")         return is_species(H, /datum/species/tabaxi)
-	if(k == "vulp")           return is_species(H, /datum/species/vulpkanin)
-	if(k == "harpy")          return is_species(H, /datum/species/harpy)
-
-	return FALSE
-
-/proc/_rt_effect_type_name(T)
-	if(!ispath(T, /datum/status_effect))
-		return "[T]"
-	var/datum/status_effect/E = new T
-	var/n = "[T]"
-	if(E && ("id" in E.vars) && istext(E.vars["id"]) && length(E.vars["id"]))
-		n = "[E.vars["id"]]"
-	if(E) qdel(E)
-	return capitalize(n)
+/proc/_blood_research_race_label(key)
+	var/datum/species/species_type = _blood_research_species(key)
+	if(species_type == /datum/species/dwarf)
+		return "Dwarf or Gnome"
+	return species_type ? initial(species_type.name) : uppertext("[key]")
 
 /proc/_safe_has_skill_expert(H, skill_type)
 	if(!istype(H, /mob/living/carbon/human)) return FALSE
@@ -234,75 +234,23 @@
 	if(!ispath(jobtype, /datum/job))
 		return "[jobtype]"
 
-	var/datum/job/Jtmp = new jobtype
-	var/name_out = "[jobtype]"
+	var/datum/job/job_path = jobtype
+	return initial(job_path.title) || "[jobtype]"
 
-	if(Jtmp)
-		if(("title" in Jtmp.vars) && istext(Jtmp.vars["title"]) && length(Jtmp.vars["title"]))
-			name_out = Jtmp.vars["title"]
-		else if(("name" in Jtmp.vars) && istext(Jtmp.vars["name"]) && length(Jtmp.vars["name"]))
-			name_out = Jtmp.vars["name"]
-
-	qdel(Jtmp)
-	return name_out
-
-/proc/_mob_matches_any_job(mob/living/carbon/human/H, list/required_job_types)
-	if(!istype(H, /mob/living/carbon/human))
+/proc/_rt_matches_assignment_job(mob/living/carbon/human/target, job_type)
+	if(!ispath(job_type, /datum/job) || !target.mind)
 		return FALSE
-	if(!islist(required_job_types) || !required_job_types.len)
-		return FALSE
-	var/list/req_titles = list()
-	for(var/T in required_job_types)
-		if(ispath(T, /datum/job))
-			var/title_txt = lowertext(trim(_rt_job_display_name(T)))
-			if(length(title_txt))
-				req_titles += title_txt
 
-	var/datum/job/J = null
-	if(H.mind)
-		if(("assigned_job" in H.mind.vars) && istype(H.mind.vars["assigned_job"], /datum/job))
-			J = H.mind.vars["assigned_job"]
-
-		if(!J && ("current_job" in H.mind.vars) && istype(H.mind.vars["current_job"], /datum/job))
-			J = H.mind.vars["current_job"]
-
-	if(J)
-		for(var/T2 in required_job_types)
-			if(ispath(T2, /datum/job))
-				if(istype(J, T2))
-					return TRUE
-
-	var/list/candidate_strings = list()
-
-	if(J)
-		if(("title" in J.vars) && istext(J.vars["title"]) && length(J.vars["title"]))
-			candidate_strings += lowertext(trim("[J.vars["title"]]"))
-		if(("name" in J.vars) && istext(J.vars["name"]) && length(J.vars["name"]))
-			candidate_strings += lowertext(trim("[J.vars["name"]]"))
-
-	if(H.mind)
-		if(("assigned_role" in H.mind.vars) && istext(H.mind.vars["assigned_role"]))
-			candidate_strings += lowertext(trim("[H.mind.vars["assigned_role"]]"))
-		if(("special_role" in H.mind.vars) && istext(H.mind.vars["special_role"]))
-			candidate_strings += lowertext(trim("[H.mind.vars["special_role"]]"))
-
-	for(var/cs in candidate_strings)
-		if(!istext(cs) || !length(cs))
-			continue
-
-		for(var/rt in req_titles)
-			if(!istext(rt) || !length(rt))
-				continue
-
-			if(cs == rt)
-				return TRUE
-
-			if(findtext(cs, rt))
-				return TRUE
-			if(findtext(rt, cs))
-				return TRUE
-
-	return FALSE
+	// Regular roles can be stored as either a job datum or a title.
+	var/datum/job/assigned_job = target.mind.assigned_role
+	if(istype(assigned_job, job_type))
+		return TRUE
+	var/role_title = istype(assigned_job) ? assigned_job.title : target.mind.assigned_role
+	var/required_title = lowertext(trim(_rt_job_display_name(job_type)))
+	if(istext(role_title) && lowertext(trim(role_title)) == required_title)
+		return TRUE
+	var/special_role = target.mind.special_role
+	return istext(special_role) && lowertext(trim(special_role)) == required_title
 
 /proc/_rt_mob_has_antag_datum(mob/living/carbon/human/H, datumpath)
 	if(!istype(H, /mob/living/carbon/human)) return FALSE
@@ -372,17 +320,8 @@
 
 /proc/_rt_flaw_names(list/type_list)
 	var/list/names = list()
-	if(islist(type_list))
-		for(var/T in type_list)
-			if(!ispath(T, /datum/charflaw)) continue
-			if(!_is_leaf_type(T)) continue
-
-			var/datum/charflaw/F = new T
-			if(F && istext(F.name) && length(F.name))
-				names += F.name
-			else
-				names += "[T]"
-			if(F) qdel(F)
+	for(var/datum/charflaw/vice_path as anything in type_list)
+		names += initial(vice_path.name)
 	return names
 
 /proc/_rt_all_job_types_master()
@@ -438,19 +377,71 @@
 	return out
 
 // GLOBAL
-var/global/list/Q_WITNESS_EFFECTS = list(
-	/datum/status_effect/buff/sermon,
-	/datum/status_effect/buff/drunk,
-	/datum/status_effect/buff/greatsnackbuff,
-	/datum/status_effect/buff/snackbuff,
-	/datum/status_effect/buff/ozium,
-	/datum/status_effect/buff/moondust,
-	/datum/status_effect/buff/murkwine,
-	/datum/status_effect/buff/sweet,
-	/datum/status_effect/buff/moondust_purest,
-	/datum/status_effect/buff/starsugar,
-	/datum/status_effect/buff/weed
+// Selectable vices a parishioner can reasonably recognize or ask about.
+var/global/list/Q_MERCY_VICES = list(
+	/datum/charflaw/mute,
+	/datum/charflaw/unintelligible,
+	/datum/charflaw/missing_nose,
+	/datum/charflaw/noeyeall,
+	/datum/charflaw/noeyel,
+	/datum/charflaw/noeyer,
+	/datum/charflaw/limbloss/arm_l,
+	/datum/charflaw/limbloss/arm_r,
+	/datum/charflaw/limbloss/leg_l,
+	/datum/charflaw/limbloss/leg_r,
+	/datum/charflaw/leprosy,
+	/datum/charflaw/addiction/corpulent,
+	/datum/charflaw/badsight,
+	/datum/charflaw/narcoleptic,
+	/datum/charflaw/addiction/smoker,
+	/datum/charflaw/addiction/alcoholic,
+	/datum/charflaw/addiction/caffiend,
 )
+
+var/global/list/Q_WITNESS_EFFECTS = list(
+	/datum/status_effect/buff/sermon = "Sermon: Attend a Priest's Sermon in the chapel as a Tennite, or an Antipope's Inhumen Sermon outside the chapel as an Inhumen follower.",
+	/datum/status_effect/buff/drunk = "Drunk: Drink ordinary ale or wine until the Drunk effect appears.",
+	/datum/status_effect/buff/greatsnackbuff = "Great Snack: Eat a squire's delight or stuffed aubergine with cheese.",
+	/datum/status_effect/buff/snackbuff = "Snack: Eat a slice of plain cake.",
+	/datum/status_effect/buff/sweet = "Sweet: Eat jamtallow.",
+	/datum/status_effect/buff/ozium = "Ozium: Use ozium powder.",
+	/datum/status_effect/buff/moondust = "Moondust: Use ordinary moondust powder.",
+	/datum/status_effect/buff/moondust_purest = "Purest Moondust: Use the iridescent, purest variety of moondust powder.",
+	/datum/status_effect/buff/murkwine = "Murkwine: Drink murkwine.",
+	/datum/status_effect/buff/starsugar = "Starsugar: Use starsugar powder.",
+	/datum/status_effect/buff/weed = "Weed: Have the witness smoke a lit swampleaf zig or cheroot. Start the probe once the Weed effect appears, and have them keep smoking until the probe is complete.",
+)
+
+/proc/_rt_available_witness_effects(list/targets)
+	var/list/available = list()
+	if(!length(targets))
+		return available
+
+	// These can be arranged with ordinary food and drink without a specific role online.
+	var/static/list/ordinary_effects = list(/datum/status_effect/buff/drunk, /datum/status_effect/buff/greatsnackbuff, /datum/status_effect/buff/snackbuff, /datum/status_effect/buff/sweet)
+	available += ordinary_effects
+	// Scarce supplies only count when an eligible witness already has the effect.
+	for(var/effect in Q_WITNESS_EFFECTS)
+		if(!(effect in available) && _rt_has_assignment_match(targets, "sermon_witness", list(effect)))
+			available += effect
+	if(/datum/status_effect/buff/sermon in available)
+		return available
+
+	var/has_tennite_listener = FALSE
+	var/has_inhumen_listener = FALSE
+	for(var/mob/living/carbon/human/target as anything in targets)
+		has_tennite_listener ||= istype(target.patron, /datum/patron/divine)
+		has_inhumen_listener ||= istype(target.patron, /datum/patron/inhumen)
+	if(!has_tennite_listener && !has_inhumen_listener)
+		return available
+
+	for(var/mob/living/carbon/human/preacher in GLOB.player_list)
+		if(!preacher.client || preacher.stat != CONSCIOUS || !preacher.mind)
+			continue
+		if((has_tennite_listener && (/mob/living/carbon/human/proc/completesermon in preacher.verbs)) || (has_inhumen_listener && (/mob/living/carbon/human/proc/completesermon_evil in preacher.verbs)))
+			available += /datum/status_effect/buff/sermon
+			break
+	return available
 
 // ---------------------------------------------------------------------
 //
@@ -468,6 +459,8 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/owner_name = ""
 	var/reward_amount = 250
 	var/in_use = FALSE
+	var/assignment_kind
+	var/list/assignment_options
 
 /obj/item/quest_token/Initialize()
 	. = ..()
@@ -572,30 +565,79 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return FALSE
 	return TRUE
 
-/obj/item/quest_token/proc/_ensure_target_player(H, user)
-	if(H == user)
-		to_chat(user, span_warning("Choose another player for this quest."))
-		return FALSE
-	if(!istype(H, /mob/living/carbon/human))
-		to_chat(user, span_warning("Target must be a person."))
-		return FALSE
-	var/mob/living/carbon/human/HH = H
-	if(!HH.client)
-		to_chat(user, span_warning("Target must be a player."))
-		return FALSE
-	if(HAS_TRAIT(HH, TRAIT_CLERGYRADICAL))
-		to_chat(user, span_warning("Eclectic clergy cannot be used as quest targets."))
-		return FALSE
-	if(_has_quest_target_mark(HH))
-		to_chat(user, span_warning("This target is already marked by a previous quest."))
-		return FALSE
+/proc/_rt_assignment_target_issue(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	if(target == user)
+		return "Choose another player for this quest."
+	if(QDELETED(target) || !target.client || target.stat == DEAD)
+		return "Target must be a living, connected player."
+	if(HAS_TRAIT(target, TRAIT_CLERGYRADICAL))
+		return "Eclectic clergy cannot be used as quest targets."
+	if(_has_quest_target_mark(target))
+		return "This target is already marked by a previous quest."
+	return null
 
-	return TRUE
+/proc/_rt_assignment_targets(mob/living/carbon/human/user)
+	var/list/targets = list()
+	for(var/mob/living/carbon/human/target in GLOB.player_list)
+		if(!_rt_assignment_target_issue(user, target))
+			targets += target
+	return targets
 
-/obj/item/quest_token/proc/_check_distance(mob/living/user, mob/living/target)
-	if(!user || !target) return FALSE
-	if(get_dist(user, target) > 1)
-		to_chat(user, span_warning("Too far away."))
+/proc/_rt_matches_assignment_option(mob/living/carbon/human/target, kind, option)
+	switch(kind)
+		if("skill_bless")
+			return _safe_has_skill_expert(target, option)
+		if("blood_draw")
+			return _race_satisfies(target, option)
+		if("ration_delivery")
+			return _rt_matches_assignment_job(target, option)
+		if("sermon_minor")
+			return _patron_matches(target, option)
+		if("sermon_witness")
+			return !!target.has_status_effect(option)
+		if("flaw_aid")
+			return _target_has_flaw(target, option)
+	return FALSE
+
+/proc/_rt_has_assignment_match(list/targets, kind, list/options)
+	for(var/option in options)
+		for(var/mob/living/carbon/human/target as anything in targets)
+			if(_rt_matches_assignment_option(target, kind, option))
+				return TRUE
+	return FALSE
+
+/proc/_rt_filter_assignment_options(list/targets, kind, list/options)
+	var/list/matches = list()
+	for(var/option in options)
+		for(var/mob/living/carbon/human/target as anything in targets)
+			if(_rt_matches_assignment_option(target, kind, option))
+				matches += option
+				break
+	return matches
+
+/obj/item/quest_token/proc/matches_assignment_target(mob/living/carbon/human/target)
+	for(var/option in assignment_options)
+		if(_rt_matches_assignment_option(target, assignment_kind, option))
+			return TRUE
+	return FALSE
+
+/obj/item/quest_token/proc/get_assignment_target_hint(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	if(assignment_kind && !_rt_assignment_target_issue(user, target) && matches_assignment_target(target))
+		return "They are a suitable subject for your assignment."
+
+/obj/item/quest_token/proc/_ensure_target_player(mob/living/carbon/human/target, mob/living/carbon/human/user)
+	var/issue = _rt_assignment_target_issue(user, target)
+	if(issue)
+		to_chat(user, span_warning(issue))
+	return !issue
+
+/obj/item/quest_token/proc/_check_target_reach(mob/living/user, mob/living/target)
+	if(QDELETED(user) || QDELETED(target))
+		return FALSE
+	var/turf/user_turf = get_turf(user)
+	var/turf/target_turf = get_turf(target)
+	if(!user_turf || !target_turf || user_turf.z != target_turf.z || !user.Adjacent(target))
+		to_chat(user, span_warning("I can no longer reach them."))
 		return FALSE
 	return TRUE
 
@@ -604,11 +646,13 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	if(!istype(user, /mob/living/carbon/human)) return FALSE
 	if(QDELETED(src) || H == user) return FALSE
 
-	if(!_check_distance(user, H))
+	if(!_check_target_reach(user, H))
 		return FALSE
 
-	if(_has_quest_target_mark(H))
-		to_chat(user, span_warning("This target is already marked by a previous quest."))
+	if(!_ensure_target_player(H, user))
+		return FALSE
+	if(!matches_assignment_target(H))
+		to_chat(user, span_warning("They no longer meet the requirements of this assignment."))
 		return FALSE
 
 	if(_quest_user_in_combat_mode(user))
@@ -621,19 +665,31 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		qdel(src)
 		return TRUE
 
-	var/answer = alert(H, "[user] offers [src.name]. Accept it?", src.name, "Accept", "Refuse")
-	if(QDELETED(src)) return FALSE
+	// Native alerts have no timeout. Use TGUI even for players who prefer native prompts.
+	var/answer = tgui_alert(H, "[user] offers [src.name]. Accept it?", src.name, list("Accept", "Refuse"), timeout = 30 SECONDS, force_tgui = TRUE)
+	if(QDELETED(src) || QDELETED(user) || !user.client)
+		return FALSE
 
 	if(answer != "Accept")
-		to_chat(user, span_warning("[H] refuses."))
-		to_chat(H, span_notice("You refuse [src.name]."))
+		if(answer == "Refuse")
+			to_chat(user, span_warning("[H] refuses."))
+			if(!QDELETED(H))
+				to_chat(H, span_notice("You refuse [src.name]."))
+		else
+			to_chat(user, span_notice("My offer went unanswered."))
 		return FALSE
 
-	if(!_check_distance(user, H))
+	if(user.incapacitated() || !user.is_holding(src))
+		to_chat(user, span_warning("I can no longer complete the offer."))
 		return FALSE
 
-	if(_has_quest_target_mark(H))
-		to_chat(user, span_warning("This target is already marked by a previous quest."))
+	if(!_check_target_reach(user, H))
+		return FALSE
+
+	if(!_ensure_target_player(H, user))
+		return FALSE
+	if(!matches_assignment_target(H))
+		to_chat(user, span_warning("They no longer meet the requirements of this assignment."))
 		return FALSE
 
 	_apply_parish_boon(H)
@@ -648,8 +704,8 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 /obj/item/quest_token/skill_bless
 	name = "mark of craft"
 	desc = "Find a target who is expert in one of the listed skills. Peaceful use gives Boon, combat-mode use gives Scorn."
-	icon_state = "questflaw"
-	var/list/required_skills = list()
+	icon_state = "questbless"
+	assignment_kind = "skill_bless"
 
 /obj/item/quest_token/skill_bless/attack(target, user)
 	if(!istype(target, /mob/living/carbon/human)) return ..()
@@ -659,28 +715,15 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/mob/living/carbon/human/U = user
 	if(!_ensure_target_player(H, U)) return
 
-	if(!islist(required_skills) || !required_skills.len)
-		to_chat(U, span_warning("This token is misconfigured. (no skills set)"))
-		return
-
-	var/is_ok = FALSE
-	for(var/st in required_skills)
-		if(_safe_has_skill_expert(H, st))
-			is_ok = TRUE
-			break
-
-	if(!is_ok)
+	if(!matches_assignment_target(H))
 		to_chat(U, span_warning("They are not an EXPERT of the required skills."))
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, H))
+	if(!do_after(U, 15 SECONDS, target = H))
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -690,7 +733,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	name = "sanctified lancet"
 	desc = "Use on a target of one of the listed bloodlines. Peaceful use gives Boon, combat-mode use gives Scorn."
 	icon_state = "questblood"
-	var/list/required_race_keys = list()
+	assignment_kind = "blood_draw"
 
 /obj/item/quest_token/blood_draw/attack(target, user)
 	if(!istype(target, /mob/living/carbon/human)) return ..()
@@ -700,28 +743,15 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/mob/living/carbon/human/U = user
 	if(!_ensure_target_player(H, U)) return
 
-	if(!islist(required_race_keys) || !required_race_keys.len)
-		to_chat(U, span_warning("This token is misconfigured. (no race keys set)"))
-		return
-
-	var/matchrace = FALSE
-	for(var/rk in required_race_keys)
-		if(_race_satisfies(H, rk))
-			matchrace = TRUE
-			break
-
-	if(!matchrace)
+	if(!matches_assignment_target(H))
 		to_chat(U, span_warning("They are not of the required bloodline(s)."))
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, H))
+	if(!do_after(U, 15 SECONDS, target = H))
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -730,7 +760,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 /obj/item/quest_token/coin_chest
 	name = "tithe chest"
 	desc = "Collect mammon for the tithe. At least one other player must contribute."
-	icon_state = "questbox"
+	icon_state = "questdonate"
 	var/sum = 0
 	var/required_sum = 250
 	var/has_outside_donation = FALSE
@@ -774,7 +804,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 /obj/item/quest_token/reliquary
 	name = "sealed reliquary"
 	desc = "Solve the code. It does not expire."
-	icon_state = "questbox"
+	icon_state = "questcode"
 
 	var/code = "0000"
 	var/list/bonus_patron_names = list()
@@ -862,6 +892,14 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 			return
 
 		var/guess = input(U, "Enter 4 digits (0-9).", "Reliquary") as null|text
+		if(QDELETED(src) || QDELETED(U) || !_ensure_ui_access(U))
+			return
+		if(_has_quest_target_mark(U))
+			to_chat(U, span_warning("You are already marked by a previous quest."))
+			return
+		if(world.time < next_attempt_ds)
+			attack_hand(U)
+			return
 		if(isnull(guess))
 			attack_hand(U)
 			return
@@ -902,7 +940,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	name = "charity ration"
 	desc = "Give this to a target of one of the listed professions. Peaceful use gives Boon, combat-mode use gives Scorn."
 	icon_state = "questration"
-	var/list/required_job_types = list()
+	assignment_kind = "ration_delivery"
 
 /obj/item/quest_token/ration_delivery/attack(target, user)
 	if(!istype(target, /mob/living/carbon/human)) return ..()
@@ -912,22 +950,15 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/mob/living/carbon/human/U = user
 	if(!_ensure_target_player(H, U)) return
 
-	if(!islist(required_job_types) || !required_job_types.len)
-		to_chat(U, span_warning("This ration is misconfigured. (no job list set)"))
-		return
-
-	if(!_mob_matches_any_job(H, required_job_types))
+	if(!matches_assignment_target(H))
 		to_chat(U, span_warning("They are not in any of the required professions."))
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, H))
+	if(!do_after(U, 15 SECONDS, target = H))
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -977,19 +1008,19 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 /obj/item/quest_token/sermon_minor
 	name = "sermon token"
 	desc = "Use on a follower of the listed patron(s). Peaceful use gives Boon, combat-mode use gives Scorn."
-	icon_state = "questflaw"
-	var/list/required_patron_names = list()
+	icon_state = "questbless"
+	assignment_kind = "sermon_minor"
 
 /obj/item/quest_token/sermon_minor/Initialize()
 	. = ..()
-	if(!islist(required_patron_names) || !required_patron_names.len)
+	if(!islist(assignment_options) || !assignment_options.len)
 		var/list/fallback = list("Astrata","Noc","Dendor","Abyssor","Ravox","Necra","Xylix","Pestra","Malum","Eora")
-		required_patron_names = list(pick(fallback))
+		assignment_options = list(pick(fallback))
 
 /obj/item/quest_token/sermon_minor/examine(mob/user)
 	. = ..()
-	if(islist(required_patron_names) && required_patron_names.len)
-		. += "<br><span class='info'>This sermon seeks a follower of: <b>[jointext(required_patron_names, ", ")]</b>.</span>"
+	if(islist(assignment_options) && assignment_options.len)
+		. += "<br><span class='info'>This sermon seeks a follower of: <b>[jointext(assignment_options, ", ")]</b>.</span>"
 
 /obj/item/quest_token/sermon_minor/attack(mob/living/target, mob/living/user)
 	if(!istype(target, /mob/living/carbon/human))
@@ -1002,11 +1033,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	if(!_ensure_target_player(H, U))
 		return
 
-	if(!islist(required_patron_names) || !required_patron_names.len)
-		to_chat(U, span_warning("This token is misconfigured. (no patron list set)"))
-		return
-
-	if(!_patron_matches_any(H, required_patron_names))
+	if(!matches_assignment_target(H))
 		to_chat(U, span_warning("They do not follow any required patron."))
 		return
 
@@ -1020,9 +1047,6 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -1038,15 +1062,17 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	name = "pharmacology probe"
 	desc = "Use on a target bearing one of the listed effects. Peaceful use gives Boon, combat-mode use gives Scorn."
 	icon_state = "questflaw"
-	var/list/required_effect_types = list()
+	assignment_kind = "sermon_witness"
 
 /obj/item/quest_token/sermon_witness/Initialize()
 	. = ..()
-	if(!islist(required_effect_types) || !required_effect_types.len)
+	if(!islist(assignment_options) || !assignment_options.len)
 		if(islist(Q_WITNESS_EFFECTS) && Q_WITNESS_EFFECTS.len)
-			required_effect_types = Q_WITNESS_EFFECTS.Copy()
+			assignment_options = list()
+			for(var/effect in Q_WITNESS_EFFECTS)
+				assignment_options += effect
 		else
-			required_effect_types = list(/datum/status_effect/buff/sermon)
+			assignment_options = list(/datum/status_effect/buff/sermon)
 
 /obj/item/quest_token/sermon_witness/attack(target, user)
 	if(!istype(target, /mob/living/carbon/human))
@@ -1059,29 +1085,15 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	if(!_ensure_target_player(H, U))
 		return
 
-	if(!islist(required_effect_types) || !required_effect_types.len)
-		to_chat(U, span_warning("This token is misconfigured. (no effect list set)"))
-		return
-
-	var/matched = FALSE
-	for(var/T in required_effect_types)
-		if(ispath(T, /datum/status_effect))
-			if(H.has_status_effect(T))
-				matched = TRUE
-				break
-
-	if(!matched)
+	if(!matches_assignment_target(H))
 		to_chat(U, span_warning("They do not bear any of the required effects."))
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 10 SECONDS, H))
+	if(!do_after(U, 10 SECONDS, target = H))
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -1091,7 +1103,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	name = "mercy charm"
 	desc = "Use on a target bearing one of the listed flaws. Peaceful use gives Boon, combat-mode use gives Scorn."
 	icon_state = "questflaw"
-	var/list/required_flaw_types = list()
+	assignment_kind = "flaw_aid"
 
 /obj/item/quest_token/flaw_aid/attack(target, user)
 	if(!istype(target, /mob/living/carbon/human)) return ..()
@@ -1101,28 +1113,15 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/mob/living/carbon/human/U = user
 	if(!_ensure_target_player(H, U)) return
 
-	if(!islist(required_flaw_types) || !required_flaw_types.len)
-		to_chat(U, span_warning("This charm is misconfigured. (no flaw list set)"))
-		return
-
-	var/matched = FALSE
-	for(var/ft in required_flaw_types)
-		if(_target_has_flaw(H, ft))
-			matched = TRUE
-			break
-
-	if(!matched)
+	if(!matches_assignment_target(H))
 		to_chat(U, span_warning("Target does not bear any of the required flaws."))
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, H))
+	if(!do_after(U, 15 SECONDS, target = H))
 		in_use = FALSE
 		return
 
-	if(!_check_distance(U, H))
-		in_use = FALSE
-		return
 
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
@@ -1142,8 +1141,13 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		pool = list("Astrata","Noc","Dendor","Abyssor","Ravox","Necra","Xylix","Pestra","Malum","Eora")
 	return pool
 
-/proc/_rt_build_full_quest_set(mob/living/carbon/human/H)
-	if(!H) return list()
+/proc/_rt_has_offering_donor(mob/living/carbon/human/user)
+	for(var/mob/living/carbon/human/donor in GLOB.player_list)
+		if(donor != user && donor.client && donor.stat != DEAD)
+			return TRUE
+	return FALSE
+
+/proc/_rt_build_full_quest_set(list/targets, has_offering_donor)
 	var/list/archetypes = list()
 
 	var/list/skill_cands = list()
@@ -1159,17 +1163,15 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		if(t in blocked_skills)
 			continue
 
-		var/datum/skill/SK = new t
-		if(SK && istext(SK.name) && length(SK.name))
+		var/datum/skill/skill_path = t
+		if(initial(skill_path.name))
 			skill_cands += t
-		if(SK)
-			qdel(SK)
 
 	var/list/race_keys_master = list(
 		"northern_human","dwarf","dark_elf","wood_elf","half_elf","half_orc",
 		"goblin","kobold","lizard","aasimar","tiefling","halfkin","wildkin",
-		"golem","doll","vermin","dracon","axian","tabaxi","vulp","lupian",
-		"moth","lamia"
+		"critter","dracon","axian","tabaxi","vulp","lupian",
+		"moth","lamia","harpy","dullahan","arachnid","ooze"
 	)
 
 	var/list/candidate_types_master = list(
@@ -1192,11 +1194,12 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 	var/list/patron_pool = _rt_patron_name_pool()
 	var/list/job_pool = _rt_all_job_types_master()
+	var/list/sermon_patrons = _rt_filter_assignment_options(targets, "sermon_minor", patron_pool)
 
-	var/list/flaw_cands = list()
-	for(var/t2 in typesof(/datum/charflaw))
-		if(t2 != /datum/charflaw)
-			flaw_cands += t2
+	skill_cands = _rt_filter_assignment_options(targets, "skill_bless", skill_cands)
+	race_keys_master = _rt_filter_assignment_options(targets, "blood_draw", race_keys_master)
+	job_pool = _rt_filter_assignment_options(targets, "ration_delivery", job_pool)
+	var/list/flaw_cands = _rt_filter_assignment_options(targets, "flaw_aid", Q_MERCY_VICES)
 
 	var/list/diff_generic = list(
 		"easy"   = list("count" = 5, "reward" = 100),
@@ -1204,33 +1207,34 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		"hard"   = list("count" = 1, "reward" = 200)
 	)
 
-	var/list/diff_tithe = list(
-		"easy"   = list("required_sum" = 100, "reward" = 100),
-		"medium" = list("required_sum" = 150, "reward" = 150),
-		"hard"   = list("required_sum" = 200, "reward" = 200)
-	)
-
-	var/list/tithe_diffs = list()
-	for(var/dn4 in diff_tithe)
-		var/list/D4 = diff_tithe[dn4]
-		var/need_sum = D4["required_sum"]
-		var/rew4 = D4["reward"]
-
-		tithe_diffs[dn4] = list(
-			"diff"       = dn4,
-			"desc"       = "Collect at least [need_sum] mammon in the chest, with a donation from another player.",
-			"reward"     = rew4,
-			"token_path" = /obj/item/quest_token/coin_chest,
-			"params"     = list("required_sum" = need_sum),
-			"spawned"    = FALSE
+	if(has_offering_donor)
+		var/list/diff_tithe = list(
+			"easy"   = list("required_sum" = 100, "reward" = 100),
+			"medium" = list("required_sum" = 150, "reward" = 150),
+			"hard"   = list("required_sum" = 200, "reward" = 200)
 		)
 
-	archetypes += list(list(
-		"kind"          = "coin_chest",
-		"title"         = "Tithe",
-		"accepted_diff" = "",
-		"difficulties"  = tithe_diffs
-	))
+		var/list/tithe_diffs = list()
+		for(var/dn4 in diff_tithe)
+			var/list/D4 = diff_tithe[dn4]
+			var/need_sum = D4["required_sum"]
+			var/rew4 = D4["reward"]
+
+			tithe_diffs[dn4] = list(
+				"diff"       = dn4,
+				"desc"       = "Collect at least [need_sum] mammon in the chest, with a donation from another player.",
+				"reward"     = rew4,
+				"token_path" = /obj/item/quest_token/coin_chest,
+				"params"     = list("required_sum" = need_sum),
+				"spawned"    = FALSE
+			)
+
+		archetypes += list(list(
+			"kind"          = "coin_chest",
+			"title"         = "Tithe",
+			"accepted_diff" = "",
+			"difficulties"  = tithe_diffs
+		))
 
 	var/list/skill_diffs = list()
 	for(var/dn2 in diff_generic)
@@ -1249,7 +1253,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 			"desc"       = "Bless an EXPERT of ANY of skills: [skills_desc_txt].",
 			"reward"     = rew2,
 			"token_path" = /obj/item/quest_token/skill_bless,
-			"params"     = list("required_skills" = picked_skills),
+			"params"     = list("target_options" = picked_skills),
 			"spawned"    = FALSE
 		)
 
@@ -1270,18 +1274,18 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		var/list/picked_races = _rt_pick_unique(race_keys_master, ccount3)
 		if(!picked_races.len) continue
 
-		var/list/races_upper = list()
-		for(var/R in picked_races)
-			races_upper += uppertext("[R]")
+		var/list/race_labels = list()
+		for(var/race_key in picked_races)
+			race_labels += _blood_research_race_label(race_key)
 
-		var/races_desc_txt = html_attr(jointext(races_upper, ", "))
+		var/races_desc_txt = html_attr(jointext(race_labels, ", "))
 
 		blood_diffs[dn3] = list(
 			"diff"       = dn3,
 			"desc"       = "Take blood from ANY of: [races_desc_txt].",
 			"reward"     = rew3,
 			"token_path" = /obj/item/quest_token/blood_draw,
-			"params"     = list("required_race_keys" = picked_races),
+			"params"     = list("target_options" = picked_races),
 			"spawned"    = FALSE
 		)
 
@@ -1313,7 +1317,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 			"desc"       = "Deliver a ration to ANY of: [jobs_desc_txt].",
 			"reward"     = rew6,
 			"token_path" = /obj/item/quest_token/ration_delivery,
-			"params"     = list("required_job_types" = picked_jobs),
+			"params"     = list("target_options" = picked_jobs),
 			"spawned"    = FALSE
 		)
 
@@ -1325,36 +1329,37 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 			"difficulties"  = ration_diffs
 		))
 
-	var/list/donate_diffs = list()
-	for(var/dn7 in diff_generic)
-		var/list/D7 = diff_generic[dn7]
-		var/ccount7 = D7["count"]
-		var/rew7 = D7["reward"]
+	if(has_offering_donor)
+		var/list/donate_diffs = list()
+		for(var/dn7 in diff_generic)
+			var/list/D7 = diff_generic[dn7]
+			var/ccount7 = D7["count"]
+			var/rew7 = D7["reward"]
 
-		var/list/picked_types = _rt_pick_unique(candidate_types_master, ccount7)
-		if(!picked_types.len) continue
+			var/list/picked_types = _rt_pick_unique(candidate_types_master, ccount7)
+			if(!picked_types.len) continue
 
-		var/list/item_names = list()
-		for(var/T in picked_types)
-			item_names += html_attr(_rt_type_display_name(T))
-		var/items_desc_txt = jointext(item_names, ", ")
+			var/list/item_names = list()
+			for(var/T in picked_types)
+				item_names += html_attr(_rt_type_display_name(T))
+			var/items_desc_txt = jointext(item_names, ", ")
 
-		donate_diffs[dn7] = list(
-			"diff"       = dn7,
-			"desc"       = "Ask another player to place one of these offerings into the coffer: [items_desc_txt].",
-			"reward"     = rew7,
-			"token_path" = /obj/item/quest_token/donation_box,
-			"params"     = list("need_types" = picked_types),
-			"spawned"    = FALSE
-		)
+			donate_diffs[dn7] = list(
+				"diff"       = dn7,
+				"desc"       = "Ask another player to place one of these offerings into the coffer: [items_desc_txt].",
+				"reward"     = rew7,
+				"token_path" = /obj/item/quest_token/donation_box,
+				"params"     = list("need_types" = picked_types),
+				"spawned"    = FALSE
+			)
 
-	if(donate_diffs.len)
-		archetypes += list(list(
-			"kind"          = "donation_box",
-			"title"         = "Offering of Supplies",
-			"accepted_diff" = "",
-			"difficulties"  = donate_diffs
-		))
+		if(donate_diffs.len)
+			archetypes += list(list(
+				"kind"          = "donation_box",
+				"title"         = "Offering of Supplies",
+				"accepted_diff" = "",
+				"difficulties"  = donate_diffs
+			))
 
 	var/list/sermon_minor_diffs = list()
 	for(var/dn8 in diff_generic)
@@ -1362,7 +1367,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		var/ccount8 = D8["count"]
 		var/rew8 = D8["reward"]
 
-		var/list/picked_patrons = _rt_pick_unique(patron_pool, ccount8)
+		var/list/picked_patrons = _rt_pick_unique(sermon_patrons, ccount8)
 		if(!picked_patrons.len) continue
 
 		var/patrons_desc_txt = html_attr(jointext(picked_patrons, ", "))
@@ -1372,7 +1377,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 			"desc"       = "Deliver a Minor Sermon to a follower of ANY of: [patrons_desc_txt].",
 			"reward"     = rew8,
 			"token_path" = /obj/item/quest_token/sermon_minor,
-			"params"     = list("required_patron_names" = picked_patrons),
+			"params"     = list("target_options" = picked_patrons),
 			"spawned"    = FALSE
 		)
 
@@ -1413,6 +1418,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		))
 
 	var/list/witness_diffs = list()
+	var/list/witness_pool = _rt_available_witness_effects(targets)
 	for(var/dn9 in diff_generic)
 		var/list/D9 = diff_generic[dn9]
 		var/rew9 = D9["reward"]
@@ -1421,29 +1427,31 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		if("count" in D9 && isnum(D9["count"]))
 			cn9 = D9["count"]
 
-		var/list/pool = (islist(Q_WITNESS_EFFECTS) && Q_WITNESS_EFFECTS.len) ? Q_WITNESS_EFFECTS : list(/datum/status_effect/buff/sermon)
-		var/list/picked = _rt_pick_unique(pool, max(1, cn9))
+		if(!length(witness_pool))
+			break
+		var/list/picked = _rt_pick_unique(witness_pool, cn9)
 
-		var/list/names = list()
-		for(var/T in picked)
-			names += html_attr(_rt_effect_type_name(T))
-		var/effects_desc_txt = jointext(names, ", ")
+		var/list/instructions = list()
+		for(var/effect in picked)
+			instructions += html_attr(Q_WITNESS_EFFECTS[effect])
+		var/effects_desc_txt = jointext(instructions, "<br>")
 
 		witness_diffs[dn9] = list(
 			"diff"       = dn9,
-			"desc"       = "Record the reaction: target must bear ANY of: [effects_desc_txt].",
+			"desc"       = "Record the reaction while the target has any of these effects:<br>[effects_desc_txt]",
 			"reward"     = rew9,
 			"token_path" = /obj/item/quest_token/sermon_witness,
-			"params"     = list("required_effect_types" = picked),
+			"params"     = list("target_options" = picked),
 			"spawned"    = FALSE
 		)
 
-	archetypes += list(list(
-		"kind"          = "sermon_witness",
-		"title"         = "Record the Reaction",
-		"accepted_diff" = "",
-		"difficulties"  = witness_diffs
-	))
+	if(length(witness_diffs))
+		archetypes += list(list(
+			"kind"          = "sermon_witness",
+			"title"         = "Record the Reaction",
+			"accepted_diff" = "",
+			"difficulties"  = witness_diffs
+		))
 
 	var/list/flaw_diffs = list()
 	for(var/dn10 in diff_generic)
@@ -1462,7 +1470,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 			"desc"       = "Soothe a player bearing ANY of: [flaws_desc_txt].",
 			"reward"     = rew10,
 			"token_path" = /obj/item/quest_token/flaw_aid,
-			"params"     = list("required_flaw_types" = picked_flaws),
+			"params"     = list("target_options" = picked_flaws),
 			"spawned"    = FALSE
 		)
 
@@ -1490,15 +1498,19 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 			out[j] = tmp
 	return out
 
-/proc/_rt_build_player_quest_set(mob/living/carbon/human/H)
+/proc/_rt_build_player_quest_set(mob/living/carbon/human/H, list/existing, list/targets)
 	if(!H) return list()
-	var/list/full = _rt_build_full_quest_set(H)
+	if(isnull(targets))
+		targets = _rt_assignment_targets(H)
+	var/list/full = _rt_build_full_quest_set(targets, length(targets) || _rt_has_offering_donor(H))
 	if(!islist(full) || !full.len)
 		return list()
 	full = _rt_shuffle_list(full)
 
-	var/list/final_list = list()
+	var/list/final_list = existing ? existing.Copy() : list()
 	var/list/used_kinds = list()
+	for(var/list/slot in final_list)
+		used_kinds += slot["kind"]
 
 	for(var/i = 1, i <= full.len && final_list.len < 3, i++)
 		var/list/arch = full[i]
@@ -1506,9 +1518,9 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		var/k = arch["kind"]
 		if(!istext(k) || !length(k))
 			k = "[arch["title"]]"
-		if(used_kinds.Find(k))
+		if(k in used_kinds)
 			continue
-		used_kinds[k] = TRUE
+		used_kinds += k
 		arch["accepted_diff"] = ""
 		var/list/diffs = arch["difficulties"]
 		if(islist(diffs))
@@ -1522,6 +1534,86 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		final_list += list(arch)
 
 	return final_list
+
+/// Witness effects can be arranged after accepting. Check whether any listed effect is still attainable.
+/proc/_rt_assignment_row_available(kind, list/row, list/targets, has_offering_donor, list/witness_pool)
+	if(!islist(row))
+		return FALSE
+	if(kind == "coin_chest" || kind == "donation_box")
+		return has_offering_donor
+	var/list/params = row["params"]
+	var/list/options = params?["target_options"]
+	if(!options)
+		return TRUE
+	if(kind == "sermon_witness")
+		if(isnull(witness_pool))
+			witness_pool = _rt_available_witness_effects(targets)
+		for(var/effect in options)
+			if(effect in witness_pool)
+				return TRUE
+		return FALSE
+	return _rt_has_assignment_match(targets, kind, options)
+
+/proc/_rt_assignment_can_replace(list/slot, list/targets, has_offering_donor, list/witness_pool)
+	var/list/difficulties = slot["difficulties"]
+	var/accepted = slot["accepted_diff"]
+	if(accepted)
+		var/datum/weakref/token_ref = slot["token_ref"]
+		var/obj/item/quest_token/token = token_ref?.resolve()
+		if(QDELETED(token) || token.in_use)
+			return FALSE
+		return !_rt_assignment_row_available(slot["kind"], difficulties[accepted], targets, has_offering_donor, witness_pool)
+	if(slot["kind"] == "sermon_witness" && isnull(witness_pool))
+		witness_pool = _rt_available_witness_effects(targets)
+	for(var/difficulty in difficulties)
+		if(_rt_assignment_row_available(slot["kind"], difficulties[difficulty], targets, has_offering_donor, witness_pool))
+			return FALSE
+	return length(difficulties) > 0
+
+/proc/_rt_riddle_waiting_on_mark(mob/living/carbon/human/user)
+	if(!_has_quest_target_mark(user))
+		return FALSE
+	for(var/mob/living/carbon/human/solver in GLOB.player_list)
+		if(solver != user && solver.client && solver.stat != DEAD && !_has_quest_target_mark(solver))
+			return FALSE
+	return TRUE
+
+/// An unavailable slot has an alternative whenever an unused fallback quest can be played.
+/proc/_rt_has_assignment_replacement(list/used_kinds, has_offering_donor, riddle_waiting)
+	if(!riddle_waiting && !("reliquary" in used_kinds))
+		return TRUE
+	return has_offering_donor && (!("coin_chest" in used_kinds) || !("donation_box" in used_kinds))
+
+/proc/_rt_replace_assignment(mob/living/carbon/human/user, index)
+	var/list/entries = user.quest_ui_entries
+	if(!islist(entries) || !isnum(index) || index != round(index) || index < 1 || index > length(entries))
+		return FALSE
+	var/list/slot = entries[index]
+	var/list/targets = _rt_assignment_targets(user)
+	var/has_offering_donor = length(targets) || _rt_has_offering_donor(user)
+	if(!_rt_assignment_can_replace(slot, targets, has_offering_donor))
+		return FALSE
+
+	var/list/used_kinds = list()
+	for(var/list/entry in entries)
+		used_kinds += entry["kind"]
+	var/riddle_waiting = _rt_riddle_waiting_on_mark(user)
+	if(!_rt_has_assignment_replacement(used_kinds, has_offering_donor, riddle_waiting))
+		return FALSE
+	var/list/replacements = list()
+	for(var/list/entry in _rt_build_full_quest_set(targets, has_offering_donor))
+		if(!(entry["kind"] in used_kinds) && (entry["kind"] != "reliquary" || !riddle_waiting))
+			replacements += list(entry)
+	if(!length(replacements))
+		return FALSE
+
+	var/datum/weakref/token_ref = slot["token_ref"]
+	var/obj/item/quest_token/token = token_ref?.resolve()
+	entries[index] = pick(replacements)
+	user.quest_offer_revision++
+	if(token)
+		qdel(token)
+	return TRUE
 
 //BUFFS
 

@@ -64,6 +64,9 @@ SUBSYSTEM_DEF(ticker)
 	var/mode_result = "undefined"
 	var/end_state = "undefined"
 	var/job_change_locked = FALSE
+	var/const/early_riser_limit = 10
+	var/list/early_riser_ready_queue = list()
+	var/list/early_riser_winners = list()
 	var/list/royals_readied = list()
 
 	/// Realm name, the location name of the current map
@@ -308,7 +311,37 @@ SUBSYSTEM_DEF(ticker)
 		return FALSE
 	*/
 	job_change_locked = TRUE
+	lock_early_riser_bonus()
 	return TRUE
+
+/datum/controller/subsystem/ticker/proc/lock_early_riser_bonus()
+	early_riser_winners = collect_early_riser_candidates()
+
+/datum/controller/subsystem/ticker/proc/collect_early_riser_candidates()
+	var/list/candidates = list()
+	for(var/mob/dead/new_player/player as anything in early_riser_ready_queue)
+		if(!player.can_earn_early_riser_bonus())
+			continue
+		candidates[player.client.ckey] = TRUE
+		if(length(candidates) >= early_riser_limit)
+			break
+	return candidates
+
+/datum/controller/subsystem/ticker/proc/has_early_riser_bonus(mob/dead/new_player/player, list/candidates)
+	if(!player.can_earn_early_riser_bonus())
+		return FALSE
+	if(job_change_locked)
+		return !!early_riser_winners[player.client.ckey]
+	return !!candidates[player.client.ckey]
+
+/datum/controller/subsystem/ticker/proc/award_early_riser_bonus(mob/living/character)
+	var/client/recipient = character.client
+	if(!recipient || !character.mind || !early_riser_winners[recipient.ckey])
+		return
+	early_riser_winners -= recipient.ckey
+	recipient.adjust_triumphs(1, reason = "Early Riser Bonus!")
+	if(add_roundpoints(2, recipient.ckey))
+		to_chat(character, span_notice("Early Riser Bonus! You earned 2 round contributor points."))
 
 /datum/controller/subsystem/ticker
 	var/isroguefight = FALSE
@@ -510,15 +543,6 @@ SUBSYSTEM_DEF(ticker)
 			message_admins("THERES A MIND LACKING PLAYER IN THE NEW_PLAYER_LIST, REPORT IT TO BAD DRAKIAN DEVELOPMENT STAFF NOW!")
 			continue
 		if(player.ready == PLAYER_READY_TO_PLAY)
-			if(player.client && !player.client.prefs.can_join_with_patron_virtues())
-				var/datum/job/assigned_job = SSjob.GetJob(player.mind.assigned_role)
-				if(assigned_job)
-					assigned_job.current_positions = max(assigned_job.current_positions - 1, 0)
-				player.mind.assigned_role = null
-				GLOB.round_join_times -= player.ckey
-				player.ready = PLAYER_NOT_READY
-				addtimer(CALLBACK(player, TYPE_PROC_REF(/mob/dead/new_player, new_player_panel)), 0)
-				continue
 			GLOB.joined_player_list += player.ckey
 			setup_watchdog?.track("character creation", player)
 			player.create_character(FALSE)
@@ -603,6 +627,7 @@ SUBSYSTEM_DEF(ticker)
 		setup_watchdog?.track("client transfer and class setup", player)
 		var/mob/living = player?.transfer_character()
 		if(living)
+			award_early_riser_bonus(living)
 			qdel(player)
 			living.notransform = TRUE
 			if(living.client)
@@ -610,7 +635,7 @@ SUBSYSTEM_DEF(ticker)
 				S.Fade(TRUE)
 			livings += living
 			if(ishuman(living))
-				SSrole_class_handler.setup_class_handler(living)
+				SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
 				try_apply_character_post_equipment(living)
 		else
 			continue
@@ -822,6 +847,8 @@ SUBSYSTEM_DEF(ticker)
 
 	SStriumphs.end_triumph_saving_time()
 	to_chat(world, span_boldannounce("Rebooting World in [DisplayTimeText(delay)]. [reason]"))
+	for(var/client/player as anything in GLOB.clients)
+		player.tgui_panel?.checkpoint_chat()
 
 	var/start_wait = world.time
 	UNTIL(round_end_sound_sent || (world.time - start_wait) > (delay * 2))	//don't wait forever

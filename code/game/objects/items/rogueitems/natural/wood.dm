@@ -268,6 +268,8 @@
 	name = "stick"
 	icon_state = "stick1"
 	desc = "A tree branch perhaps."
+	force = 1
+	possible_item_intents = list(/datum/intent/hit/stick)
 	blade_dulling = 0
 	max_integrity = 20
 	static_debris = null
@@ -292,9 +294,8 @@
 			prob2break = 0
 		if(L.m_intent == MOVE_INTENT_RUN)
 			prob2break = 100
-		if(prob(prob2break))
-			if(!(HAS_TRAIT(L, TRAIT_AZURENATIVE) || HAS_TRAIT(L, TRAIT_WOODWALKER) && L.m_intent != MOVE_INTENT_RUN))
-				playsound(src,'sound/items/seedextract.ogg', 100, FALSE)
+		if(prob(prob2break) && !L.treads_lightly())
+			playsound(src,'sound/items/seedextract.ogg', 100, FALSE)
 			qdel(src)
 			if (L.alpha == 0 && L.rogue_sneaking) // not anymore you're not
 				L.update_sneak_invis(TRUE)
@@ -320,6 +321,40 @@
 		/datum/element/slapcrafting,\
 		slapcraft_recipes = slapcraft_recipe_list,\
 		)
+
+/datum/intent/hit/stick
+	attack_verb = list("swats")
+	blade_class = null
+	hitsound = list('sound/foley/slap.ogg')
+
+/obj/item/grown/log/tree/stick/funny_attack_effects(mob/living/target, mob/living/user, nodmg)
+	. = ..()
+	if(nodmg)
+		playsound(target.loc, 'sound/foley/slap.ogg', 100, FALSE, -1)
+	if(prob(5))
+		addtimer(CALLBACK(src, PROC_REF(snap_on_impact), target), 1)
+
+/obj/item/grown/log/tree/stick/proc/snap_on_impact(mob/living/target)
+	if(QDELETED(src))
+		return
+	if(!QDELETED(target))
+		target.visible_message(span_warning("[src] snaps against [target]!"), span_warning("[src] snaps against me!"))
+	playsound(src, 'sound/items/seedextract.ogg', 100, FALSE)
+	qdel(src)
+
+/obj/item/grown/log/tree/stick/do_special_attack_effect(user, obj/item/bodypart/affecting, intent, mob/living/victim, selzone, thrown = FALSE)
+	. = ..()
+	if(thrown || !ishuman(victim) || victim.stat == DEAD || !affecting?.is_organic_limb() || affecting.skeletonized)
+		return
+	var/mob/living/carbon/human/human_target = victim
+	if(human_target.get_best_worn_armor(selzone, "blunt") || human_target.physiology?.armor?.getRating("blunt") > 0)
+		return
+	if(!prob(25) || affecting.has_wound(/datum/wound/bruise/stick_welt))
+		return
+	var/datum/wound/welt = affecting.add_wound(/datum/wound/bruise/stick_welt, silent = TRUE)
+	if(welt)
+		QDEL_IN(welt, 1 MINUTES)
+		victim.next_attack_msg += " A red welt rises."
 
 /obj/item/grown/log/tree/stick/attack_self(mob/living/user)
 	user.visible_message(span_warning("[user] snaps [src]."))
@@ -417,6 +452,7 @@
 		/datum/element/slapcrafting,\
 		slapcraft_recipes = slapcraft_recipe_list,\
 		)
+	AddElement(/datum/element/heart_stake, 10 SECONDS)
 
 /obj/item/grown/log/tree/stake/attack_obj(obj/O, mob/living/user)
 	if(!isitem(O))

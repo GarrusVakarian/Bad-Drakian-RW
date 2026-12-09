@@ -226,6 +226,9 @@
 		for(var/S in spells)
 			H.mind.AddSpell(new S)
 
+	var/mob/living/carbon/human/human_mob = H
+	human_mob.check_secret_passphrases(M)
+
 	if(length(job_stats))
 		for(var/stat in job_stats)
 			H.change_stat(stat, job_stats[stat])
@@ -285,8 +288,8 @@
 		H.social_rank = social_rank
 	if(istype(H, /mob/living/carbon/human))
 		var/mob/living/carbon/human/Hu = H
-		if(Hu.familytree_pref != FAMILY_NONE && !Hu.family_datum)
-			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H, Hu.familytree_pref), 5 SECONDS)
+		if(Hu.family_id && !Hu.family_datum)
+			addtimer(CALLBACK(SSfamilytree, TYPE_PROC_REF(/datum/controller/subsystem/familytree, AddLocal), H), 5 SECONDS)
 
 	var/department = SSjob.bitflag_to_department(department_flag, obsfuscated_job)
 	if (!hidden_job)
@@ -523,18 +526,21 @@
 				dat += "<table align='center'; width='100%'; height='100%';border: 1px solid white;border-collapse: collapse>"
 				dat += "<tr style='vertical-align:top'>"
 				dat += "<td width = 50%>"	//Table for SubClass Traits | Class Skills
-				if(length(adv_ref.traits_applied) || (!length(adv_ref.traits_applied) && length(job_traits)))
-					var/list/traitlist
-					if(length(adv_ref.traits_applied))
-						traitlist = adv_ref.traits_applied
+				var/list/traitlist = adv_ref.get_info_traits()
+				if(length(traitlist) || length(job_traits))
+					if(length(traitlist))
 						dat += "<font color ='#7a4d0a'><b>Sub</b>class Traits:</font> "
-					else if(!length(adv_ref.traits_applied) && length(job_traits))
+					else
 						traitlist = job_traits
 						show_job_traits = FALSE
 						dat += "<font color ='#7a4d0a'><b>Class</b> Traits:</font> "
 					for(var/trait in traitlist)
-						dat += "<details><summary><i><font color ='#ccbb82'>[trait]</font></i></summary>"
-						dat += "<i><font color = '#a3ffe0'>[GLOB.roguetraits[trait]]</font></i></details>"
+						var/description = GLOB.roguetraits[trait]
+						var/trait_label = "<i><font color ='#ccbb82'>[trait]</font></i>"
+						if(description)
+							dat += "<details><summary>[trait_label]</summary><i><font color = '#a3ffe0'>[description]</font></i></details>"
+						else
+							dat += "[trait_label]<br>"
 					dat += "</font>"
 					dat += "<br>"
 				if(length(adv_ref.subclass_stashed_items))

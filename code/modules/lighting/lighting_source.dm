@@ -284,6 +284,11 @@
 			remove_lum()
 		return
 
+	// A light with no pixel-offset turf still illuminates its valid host turf.
+	if (!isturf(pixel_turf))
+		pixel_turf = source_turf
+		update = TRUE
+
 	if (source_atom.light_falloff_curve != light_falloff_curve)
 		light_falloff_curve = source_atom.light_falloff_curve
 		update = TRUE

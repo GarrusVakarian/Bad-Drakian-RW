@@ -129,7 +129,7 @@
 // TBD - Cauldron Recipes
 /obj/item/recipe_book/alchemy
 	name = "Secrets of Alchemy"
-	wiki_name = "Alchemy"
+	wiki_name = "Alchemy Recipes"
 	icon_state = "book3_0"
 	base_icon_state = "book3"
 
@@ -142,6 +142,18 @@
 		/datum/alch_grind_recipe,
 		/datum/alch_cauldron_recipe
 		)
+
+/obj/item/recipe_book/alchemy_guide
+	name = "Alchemy"
+	wiki_section = "Guides"
+	wiki_order = 5
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(
+		/datum/book_entry/alchemy_guide/ingredients,
+		/datum/book_entry/alchemy_guide/cauldron,
+		/datum/book_entry/alchemy_guide/workshop,
+	)
 
 /obj/item/recipe_book/cooking
 	name = "Guide to Brewing"
@@ -157,20 +169,27 @@
 
 /obj/item/recipe_book/cooking_guide
 	name = "Guide to Cooking"
-	wiki_name = "Cooking Guide"
+	wiki_name = "Cooking"
 	wiki_section = "Guides"
-	wiki_order = 4
+	wiki_order = 6
 	desc = "A handwritten guide to ordinary kitchen work and recipes."
 	icon_state = "book7_0"
 	base_icon_state = "book7"
 	types = list(/datum/book_entry/cooking)
 
+/obj/item/recipe_book/surgery
+	name = "Surgery"
+	wiki_section = "Guides"
+	wiki_order = 4
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/surgery)
 
 /obj/item/recipe_book/magic
 	name = "The Magister's Grimoire"
 	wiki_name = "Magic"
 	wiki_section = "Guides"
-	wiki_order = 5
+	wiki_order = 7
 	icon_state = "book4_0"
 	base_icon_state = "book4"
 

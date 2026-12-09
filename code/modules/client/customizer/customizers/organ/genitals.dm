@@ -402,6 +402,8 @@
 	..()
 	var/datum/customizer_entry/organ/testicles/testicles_entry = entry
 	testicles_entry.ball_size = sanitize_integer(testicles_entry.ball_size, MIN_TESTICLES_SIZE, MAX_TESTICLES_SIZE, DEFAULT_TESTICLES_SIZE)
+	if(!(testicles_entry.load_color in GLOB.testicle_load_colors))
+		testicles_entry.load_color = "Default"
 
 /datum/customizer_choice/organ/testicles/imprint_organ_dna(datum/organ_dna/organ_dna, datum/customizer_entry/entry, datum/preferences/prefs)
 	..()
@@ -410,6 +412,7 @@
 	if(can_customize_size)
 		testicles_dna.ball_size = testicles_entry.ball_size
 	testicles_dna.virility = testicles_entry.virility
+	testicles_dna.load_color = testicles_entry.load_color
 
 /datum/customizer_choice/organ/testicles/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
@@ -417,6 +420,7 @@
 	if(can_customize_size)
 		dat += "<br>[size_label]: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=ball_size''>[find_key_by_value(GLOB.named_ball_sizes, testicles_entry.ball_size)]</a>"
 	dat += "<br>Virile: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=virile''>[testicles_entry.virility ? "Virile" : "Sterile"]</a>"
+	dat += "<br>Load Color: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=load_color'>[testicles_entry.load_color]</a>"
 
 /datum/customizer_choice/organ/testicles/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
@@ -430,6 +434,14 @@
 			testicles_entry.ball_size = sanitize_integer(new_size, MIN_TESTICLES_SIZE, MAX_TESTICLES_SIZE, DEFAULT_TESTICLES_SIZE)
 		if("virile")
 			testicles_entry.virility = !testicles_entry.virility
+		if("load_color")
+			var/editing_slot = prefs.default_slot
+			var/old_choice = entry.customizer_choice_type
+			var/old_color = testicles_entry.load_color
+			var/choice = tgui_input_list(user, "Choose your load color.", "Load Color", GLOB.testicle_load_colors, old_color)
+			if(!(choice in GLOB.testicle_load_colors) || !user || user.client != prefs.parent || prefs.default_slot != editing_slot || prefs.get_customizer_entry_for_customizer_type(customizer_type) != entry || entry.customizer_choice_type != old_choice || testicles_entry.load_color != old_color)
+				return
+			testicles_entry.load_color = choice
 
 /datum/customizer/organ/testicles/external
 	customizer_choices = list(/datum/customizer_choice/organ/testicles/external)
@@ -464,6 +476,7 @@
 /datum/customizer_entry/organ/testicles
 	var/ball_size = DEFAULT_TESTICLES_SIZE
 	var/virility = TRUE
+	var/load_color = "Default"
 
 /datum/customizer/organ/breasts
 	abstract_type = /datum/customizer/organ/breasts
@@ -566,6 +579,12 @@
 		/datum/sprite_accessory/breasts/pecs,
 		/datum/sprite_accessory/breasts/pecs/nippleless,
 		)
+
+/datum/customizer/organ/breasts/ooze
+	customizer_choices = list(/datum/customizer_choice/organ/breasts/animal/ooze)
+
+/datum/customizer_choice/organ/breasts/animal/ooze
+	allows_accessory_color_customization = FALSE
 
 /datum/customizer/organ/vagina
 	abstract_type = /datum/customizer/organ/vagina

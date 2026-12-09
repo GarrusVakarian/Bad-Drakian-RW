@@ -12,18 +12,20 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Clingy"=/datum/charflaw/clingy,
 	"Colorblind (+2 Q-Points)"=/datum/charflaw/colorblind,
 	"Compliant"=/datum/charflaw/compliant,
+	"Corpulent"=/datum/charflaw/addiction/corpulent,
 	"Critical Weakness (+2 Q-Points)"=/datum/charflaw/critweakness,
 	"Cyclops (L) (+2 Q-Points)"=/datum/charflaw/noeyel,
 	"Cyclops (R) (+2 Q-Points)"=/datum/charflaw/noeyer,
 	"Devout Follower"=/datum/charflaw/addiction/godfearing,
 	"Greedy"=/datum/charflaw/greedy,
+	"Heavy Eyelids"=/datum/charflaw/heavy_eyelids,
 	"Indebted"=/datum/charflaw/indebted,
 	"Isolationist"=/datum/charflaw/isolationist,
 	"Caffiend"=/datum/charflaw/addiction/caffiend,
 	"Junkie"=/datum/charflaw/addiction/junkie,
 	"Lawless"=/datum/charflaw/lawless,
 	"Marked by Baotha" =/datum/charflaw/marked_by_baotha,
-	"Leper (+2 Q-Points)"=/datum/charflaw/leprosy,
+	"Leper (+1 Q-Points)"=/datum/charflaw/leprosy,
 	"Loose Straps"=/datum/charflaw/loose_armor,
 	"Masochist"=/datum/charflaw/addiction/masochist,
 	"Missing Nose"=/datum/charflaw/missing_nose,
@@ -42,6 +44,8 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Unintelligible (+2 Q-Points)"=/datum/charflaw/unintelligible,
 	"Wood Arm (L) (+2 Q-Points)"=/datum/charflaw/limbloss/arm_l,
 	"Wood Arm (R) (+2 Q-Points)"=/datum/charflaw/limbloss/arm_r,
+	"Wood Leg (L) (+2 Q-Points)"=/datum/charflaw/limbloss/leg_l,
+	"Wood Leg (R) (+2 Q-Points)"=/datum/charflaw/limbloss/leg_r,
 	"Hemophage (+2 Q-Points)"=/datum/charflaw/hemophage,
 	"Feeble-bodied"=/datum/charflaw/weak,
 	"Frail"=/datum/charflaw/frail,
@@ -62,6 +66,9 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/proc/on_mob_creation(mob/user)
 	return
+
+/datum/charflaw/proc/fits_prosthetic_preferences(datum/preferences/prefs)
+	return TRUE
 
 /datum/charflaw/proc/apply_post_equipment(mob/user)
 	return
@@ -184,19 +191,16 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/badsight/on_mob_creation(mob/user)
 	..()
-	if(!ishuman(user))
-		return
-	var/mob/living/carbon/human/H = user
-	if(!H.wear_mask)
-		H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/spectacles(H), SLOT_WEAR_MASK)
-	else
-		new /obj/item/clothing/mask/rogue/spectacles(get_turf(H))
-
 	// we don't seem to have a mind when on_mob_creation fires, so set up a timer to check when we probably will
-	addtimer(CALLBACK(src, PROC_REF(apply_reading_skill), H), 5 SECONDS)
+	if(ishuman(user))
+		addtimer(CALLBACK(src, PROC_REF(apply_effects), user, user.mind), 10 SECONDS)
 
-/datum/charflaw/badsight/proc/apply_reading_skill(mob/living/carbon/human/H)
-	H.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
+/datum/charflaw/badsight/proc/apply_effects(mob/living/carbon/human/user, datum/mind/initial_mind)
+	if(QDELETED(user) || !user.mind || (initial_mind && user.mind != initial_mind) || !user.has_flaw(type))
+		return
+	user.adjust_skillrank(/datum/skill/misc/reading, 1, TRUE)
+	if(!user.mind.special_items["Spectacles"])
+		user.mind.special_items["Spectacles"] = /obj/item/clothing/mask/rogue/spectacles
 
 /datum/charflaw/paranoid
 	name = "Paranoid"
@@ -611,6 +615,97 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	desc = "My coins and savings aren't enough. Why even lyve?"
 	icon_state = "greedy"
 
+/proc/sanitize_sleep_talk_phrase(phrase)
+	if(!istext(phrase))
+		return ""
+	phrase = replacetext(phrase, "\n", " ")
+	phrase = replacetext(phrase, ascii2text(13), " ")
+	phrase = replacetext(phrase, "\t", " ")
+	return trim(copytext_char(phrase, 1, 161))
+
+/datum/charflaw/heavy_eyelids
+	name = "Heavy Eyelids"
+	desc = "I tire faster on my feet. When I'm worn out, I yawn and my eyes start to droop. Tea or coffee holds off my tiredness for a while. When I'm exhausted, closing my eyes lets me fall asleep immediately, wherever I am."
+	var/next_energy_drain = 0
+	var/next_drowsiness_cue = 0
+	var/stimulated_until = 0
+	var/sleep_talk_phrase = ""
+	var/mob/living/blinking_user
+	var/blink_timer
+
+/datum/charflaw/heavy_eyelids/proc/blink(mob/living/user)
+	blinking_user = user
+	user.set_eyelids(TRUE, keep_awake = TRUE, temporary_blink = TRUE)
+	blink_timer = addtimer(CALLBACK(src, PROC_REF(finish_blink)), 1 SECONDS, TIMER_STOPPABLE | TIMER_CLIENT_TIME)
+
+/datum/charflaw/heavy_eyelids/proc/cancel_blink()
+	if(blink_timer)
+		deltimer(blink_timer)
+	blink_timer = null
+	blinking_user = null
+
+/datum/charflaw/heavy_eyelids/proc/finish_blink()
+	var/mob/living/user = blinking_user
+	cancel_blink()
+	if(!QDELETED(user))
+		user.set_eyelids(FALSE, temporary_blink = TRUE)
+
+/datum/charflaw/heavy_eyelids/on_removal(mob/user)
+	finish_blink()
+	return ..()
+
+/datum/charflaw/heavy_eyelids/Destroy()
+	finish_blink()
+	return ..()
+
+/datum/charflaw/heavy_eyelids/proc/refresh_stimulation(mob/living/user)
+	if(world.time >= stimulated_until)
+		to_chat(user, span_notice("The brew energizes me, pushing back the fatigue."))
+	stimulated_until = world.time + 3 MINUTES
+
+/datum/charflaw/heavy_eyelids/proc/try_sleep(mob/living/carbon/human/user)
+	if(user.stat != CONSCIOUS || user.IsSleeping() || HAS_TRAIT(user, TRAIT_NOSLEEP))
+		return
+	if(user.max_energy <= 0 || user.energy > user.max_energy * 0.30)
+		return
+	if(user.Sleeping(30 SECONDS))
+		to_chat(user, span_notice("I let my heavy eyelids close and drift off to sleep."))
+		teleport_to_dream(user, 10000, 2)
+
+/datum/charflaw/heavy_eyelids/flaw_on_life(mob/living/carbon/human/user)
+	if(world.time < stimulated_until)
+		return
+	if(!user.client || user.stat != CONSCIOUS || user.IsSleeping() || HAS_TRAIT(user, TRAIT_NOSLEEP))
+		return
+	if(user.max_energy <= 0 || HAS_TRAIT(user, TRAIT_INFINITE_ENERGY) || HAS_TRAIT(user, TRAIT_INFINITE_STAMINA))
+		return
+
+	if(world.time >= next_energy_drain)
+		next_energy_drain = world.time + 5 SECONDS
+		if((user.mobility_flags & MOBILITY_STAND) && !user.is_wallpressed() && !user.buckled)
+			var/energy_above_reserve = user.energy - user.max_energy * 0.25
+			if(energy_above_reserve > 0)
+				user.energy_add(-min(user.max_energy * 0.005, energy_above_reserve), award_athletics_xp = FALSE)
+
+	if(world.time < next_drowsiness_cue || user.cmode || user.eyesclosed)
+		return
+	var/energy_fraction = user.energy / user.max_energy
+	if(energy_fraction > 0.75)
+		return
+
+	if(energy_fraction <= 0.30 && !HAS_TRAIT(user, TRAIT_BLIND))
+		if(world.time < user.time_of_last_move + 3 SECONDS)
+			return
+		to_chat(user, span_notice("My eyelids slip shut for a heartbeat. I blink myself awake."))
+		blink(user)
+	else if(energy_fraction <= 0.50)
+		to_chat(user, span_notice(pick("I could do with a seat and a moment to catch my breath.", "I stifle a yawn. My eyelids feel heavier by the moment.")))
+		if(prob(50))
+			user.emote("yawn", forced = TRUE)
+	else
+		to_chat(user, span_notice(pick("A yawn catches in my throat.", "I'm starting to feel the weight of the day.")))
+	next_drowsiness_cue = world.time + rand(60 SECONDS, 100 SECONDS)
+
 /datum/charflaw/narcoleptic
 	name = "Narcoleptic"
 	desc = "I get drowsy during the day and tend to fall asleep suddenly, but I can sleep easier if I want to, and moon dust can help me stay awake."
@@ -729,20 +824,23 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/leprosy
 	name = "Leper"
-	desc = "I am cursed with leprosy! Too poor to afford treatment, my skin now lays violated by lesions, my extremities are numb, and my presence disturbs even the most stalwart men."
-	point_value = 2
+	desc = "Leprosy leaves me covered in lesions and unable to run. I feel no pain, and injuries do not slow me down. My presence disturbs even the most stalwart men."
+	point_value = 1
 
 /datum/charflaw/leprosy/apply_post_equipment(mob/user)
 	var/mob/living/carbon/human/H = user
 	to_chat(user, "I am afflicted. I am outcast and weak. I am a pox on this world.")
 	ADD_TRAIT(user, TRAIT_LEPROSY, TRAIT_GENERIC)
+	ADD_TRAIT(user, TRAIT_NOPAIN, TRAIT_GENERIC)
+	ADD_TRAIT(user, TRAIT_NORUN, TRAIT_GENERIC)
+	ADD_TRAIT(user, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
+	ADD_TRAIT(user, TRAIT_UNSEEMLY, TRAIT_GENERIC)
 	H.change_stat(STATKEY_STR, -1)
 	H.change_stat(STATKEY_INT, -1)
-	H.change_stat(STATKEY_PER, -1)
-	H.change_stat(STATKEY_CON, -1)
-	H.change_stat(STATKEY_WIL, -1)
-	H.change_stat(STATKEY_SPD, -1)
-	H.change_stat(STATKEY_LCK, -1)
+	H.change_stat(STATKEY_PER, -2)
+	H.change_stat(STATKEY_CON, 2)
+	H.change_stat(STATKEY_WIL, 2)
+	H.change_stat(STATKEY_SPD, -3)
 
 /datum/charflaw/mind_broken
 	name = "Asundered Mind"
@@ -799,8 +897,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/hemophage
 	name = "Hemophage"
-	desc = "By an unknown zizonic curse, blood is the only thing to keep me alive. Normal sources of nutrition and hydration will make me ill. <br>\
-	<small>Any element of a virtue that modifies eating will be canceled out by Hemophage.</small>"
+	desc = "Only blood satisfies my hunger and thirst."
 	point_value = 2
 
 /datum/charflaw/hemophage/on_mob_creation(mob/living/carbon/human/vamp_wannabe)
@@ -811,7 +908,6 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	..()
 	REMOVE_TRAIT(user, TRAIT_HEMOPHAGE, TRAIT_GENERIC)
 	REMOVE_TRAIT(user, TRAIT_VAMPBITE, TRAIT_GENERIC)
-
 
 /datum/charflaw/weak
 	name = "Feeble-bodied"

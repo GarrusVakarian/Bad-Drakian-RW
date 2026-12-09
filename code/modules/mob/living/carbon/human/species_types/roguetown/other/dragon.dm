@@ -46,6 +46,8 @@
 		TRAIT_EXTREME_TEMPERATURE_IMMUNE,
 		TRAIT_UNLYCKERABLE, //Just stop
 		TRAIT_DEATHBYSNUSNU,
+		TRAIT_MASSIVE_PINTLE,
+		TRAIT_RESILIENT_LOVER,
 		TRAIT_NOFIRE,
 		TRAIT_LAVA_IMMUNE
 	)
@@ -89,16 +91,23 @@
 	H.update_inv_armor_special()
 	return TRUE
 
-/datum/species/dragon/on_species_gain(mob/living/carbon/C, datum/species/old_species)
+/datum/species/dragon/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	C.dna?.body_markings?.Cut()
 	. = ..()
+	var/obj/item/organ/penis/penis = C.getorganslot(ORGAN_SLOT_PENIS)
+	if(penis)
+		penis.penis_size = MAX_PENIS_SIZE
+	var/obj/item/organ/testicles/testicles = C.getorganslot(ORGAN_SLOT_TESTICLES)
+	if(testicles)
+		testicles.ball_size = MAX_TESTICLES_SIZE
+	apply_villain_drain_preference(C, old_species, pref_load, GNOLL_DRAIN_STAT)
 	C.remove_status_effect(/datum/status_effect/buff/adrenaline_rush)
 	REMOVE_TRAIT(C, TRAIT_ADRENALINE_RUSH, INNATE_TRAIT)
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
 	C.ambushable = FALSE
 	var/mob/living/carbon/human/H = C
 	H.reset_dragon_sprite_scale()
-	C.icon_state = "dragon"
+	C.icon_state = get_custom_posture_icon(C.lying)
 	C.base_pixel_x = -32
 	C.base_pixel_y = -16
 	H.set_mob_offsets("protected_dragon_offset", _x = -32, _y = -16)
@@ -107,7 +116,11 @@
 	var/mob/living/carbon/human/H = C
 	H.remove_status_effect(/datum/status_effect/debuff/dragon_flight)
 	H.RemoveSpell(/obj/effect/proc_holder/spell/self/dragon_flight)
+	H.RemoveSpell(/obj/effect/proc_holder/spell/self/dragon_tail_sweep)
+	H.RemoveSpell(/obj/effect/proc_holder/spell/targeted/woundlick/werewolf)
 	. = ..()
+	if(villain_drain_trait)
+		REMOVE_TRAIT(C, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 
 /datum/species/dragon/update_damage_overlays(mob/living/carbon/human/H)

@@ -100,6 +100,10 @@ GLOBAL_LIST_EMPTY(soil_list)
 	update_icon()
 
 /obj/structure/soil/proc/try_handle_harvest(obj/item/attacking_item, mob/user, params)
+	if(istype(attacking_item, /obj/item/rogueweapon/scythe) && user.used_intent?.type == /datum/intent/reap)
+		var/obj/item/rogueweapon/scythe/scythe = attacking_item
+		scythe.reap_area(get_turf(src), user)
+		return TRUE
 	if(istype(attacking_item, /obj/item/rogueweapon/sickle))
 		if(!plant || !produce_ready)
 			to_chat(user, span_warning("There is nothing to harvest!"))
@@ -381,7 +385,7 @@ GLOBAL_LIST_EMPTY(soil_list)
 		return
 	if(obj_turf.outdoor_effect?.weatherproof)
 		return
-	if(SSParticleWeather?.runningWeather?.target_trait == PARTICLEWEATHER_RAIN)
+	if(SSParticleWeather?.active_weather_trait() == PARTICLEWEATHER_RAIN)
 		water = min(MAX_PLANT_WATER, water + min(5, 30 / 4))
 
 /obj/structure/soil/weather_act_on(weather_trait, severity)

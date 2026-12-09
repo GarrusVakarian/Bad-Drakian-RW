@@ -38,7 +38,7 @@
 /datum/status_effect/buff/snackbuff
 	id = "snack"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/snackbuff
-	effectedstats = list(STATKEY_WIL = 1)
+	effectedstats = GOOD_SNACK_STATS
 	duration = 8 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/snackbuff
@@ -56,7 +56,7 @@
 /datum/status_effect/buff/greatsnackbuff
 	id = "greatsnack"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/greatsnackbuff
-	effectedstats = list(STATKEY_CON = 1,STATKEY_WIL = 1)
+	effectedstats = GREAT_SNACK_STATS
 	duration = 10 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/greatsnackbuff
@@ -73,7 +73,7 @@
 /datum/status_effect/buff/mealbuff
 	id = "meal"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/mealbuff
-	effectedstats = list(STATKEY_CON = 1)
+	effectedstats = GOOD_MEAL_STATS
 	duration = 30 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/mealbuff
@@ -90,7 +90,7 @@
 /datum/status_effect/buff/greatmealbuff
 	id = "greatmeal"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/greatmealbuff
-	effectedstats = list(STATKEY_CON = 1, STATKEY_WIL = 1)
+	effectedstats = GREAT_MEAL_STATS
 	duration = 30 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/greatmealbuff
@@ -523,7 +523,7 @@
 
 /datum/status_effect/buff/wardenbuff/forester
 	alert_type = /atom/movable/screen/alert/status_effect/buff/wardenbuff/forester
-	effectedstats = list(STATKEY_CON = 2, STATKEY_WIL = 3)
+	effectedstats = list(STATKEY_CON = 1,STATKEY_WIL = 1, STATKEY_SPD = 1, STATKEY_PER = 1)
 
 /atom/movable/screen/alert/status_effect/buff/wardenbuff/forester
 	name = "Stalwart Forester"
@@ -645,6 +645,8 @@
 	examine_text = "SUBJECTPRONOUN is bathed in a restorative aura!"
 	var/healing_on_tick = 1
 	var/tech_healing_modifier = 1
+	/// Wound types this healing effect must leave untouched.
+	var/list/excluded_wound_types
 	/// Color of the outline applied during the heal
 	var/outline_colour = "#c42424"
 
@@ -680,11 +682,11 @@
 	if(owner.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 		owner.set_blood_volume(min(owner.get_blood_volume()+healing_on_tick, BLOOD_VOLUME_NORMAL))
 	if(wCount.len > 0)
-		owner.heal_wounds(healing_on_tick)
+		owner.heal_wounds(healing_on_tick, excluded_types = excluded_wound_types)
 		owner.update_damage_overlays()
 	if(HAS_TRAIT(owner, TRAIT_SIMPLE_WOUNDS))
 		if(wCount.len > 0)
-			owner.heal_wounds(healing_on_tick * 2)
+			owner.heal_wounds(healing_on_tick * 2, excluded_types = excluded_wound_types)
 		owner.bleed_rate = owner.get_bleed_rate()
 		if(!length(owner.get_wounds()) && !length(owner.get_embedded_objects()))
 			owner.simple_bleeding = 0
@@ -737,7 +739,7 @@
 		var/mob/living/carbon/human/HM = owner
 		var/obj/item/bodypart/most_damaged
 		for(var/obj/item/bodypart/BP in HM.bodyparts)
-			if(QDELETED(BP))
+			if(QDELETED(BP) || !BP.is_organic_limb())
 				continue
 			if(!most_damaged || (BP.brute_dam + BP.burn_dam) > (most_damaged.brute_dam + most_damaged.burn_dam))
 				most_damaged = BP
@@ -779,6 +781,7 @@
 	alert_type = /atom/movable/screen/alert/status_effect/buff/healing/campfire
 	examine_text = null
 	duration = 10 SECONDS
+	excluded_wound_types = list(/datum/wound/slash/incision)
 
 /atom/movable/screen/alert/status_effect/buff/campfire_stamina
 	name = "Camp Rest"
@@ -841,7 +844,8 @@
 		owner.set_blood_volume(min(owner.get_blood_volume()+healing_on_tick, BLOOD_VOLUME_OKAY))
 	var/list/wCount = owner.get_wounds()
 	if(length(wCount))
-		owner.heal_wounds(healing_on_tick, list(/datum/wound/slash, /datum/wound/puncture, /datum/wound/bite, /datum/wound/bruise, /datum/wound/dynamic, /datum/wound/dislocation))
+		// Surgical openings must remain open until deliberately closed.
+		owner.heal_wounds(healing_on_tick, list(/datum/wound/slash, /datum/wound/puncture, /datum/wound/bite, /datum/wound/bruise, /datum/wound/dynamic, /datum/wound/dislocation), list(/datum/wound/slash/incision))
 		owner.update_damage_overlays()
 	owner.adjustBruteLoss(-healing_on_tick, 0)
 	owner.adjustFireLoss(-healing_on_tick, 0)
@@ -854,7 +858,7 @@
 
 //Self healing for Martyr.
 /datum/status_effect/buff/healing/prayer
-	id = "healing_prayers"
+	id = "healing_prayer_self"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/healing/prayer
 	examine_text = "SUBJECTPRONOUN is burning with divine radiance!"
 	outline_colour = "#b280df"
@@ -863,11 +867,10 @@
 /atom/movable/screen/alert/status_effect/buff/healing/prayer
 	name = "Conviction"
 	desc = "By faith alone, I will mend."
-	icon_state = "buff"
 
 //BY FAITH ALONE. When Martyr heals via another Tennite praying.
 /datum/status_effect/buff/healing/prayer_power
-	id = "healing_prayers"
+	id = "healing_prayer_received"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/healing/prayer_power
 	examine_text = "SUBJECTPRONOUN is lit by divine radiance!"
 	outline_colour = "#b280df"
@@ -876,7 +879,19 @@
 /atom/movable/screen/alert/status_effect/buff/healing/prayer_power
 	name = "Blessed Respite"
 	desc = "By faith, I lyve."
-	icon_state = "buff"
+
+/datum/status_effect/prayer_cooldown
+	id = "prayer_cooldown"
+	status_type = STATUS_EFFECT_REFRESH
+	duration = 1 MINUTES
+	tick_interval = -1
+	alert_type = /atom/movable/screen/alert/status_effect/prayer_cooldown
+
+/atom/movable/screen/alert/status_effect/prayer_cooldown
+	name = "Prayer Recovering"
+	desc = "I must wait before another prayer can be answered. Prayers from others can still heal me."
+	icon_state = "lesser_heal"
+	color = "#b280df"
 
 // Lay hands orison effect - gentle, slow healing
 #define LAY_HANDS_FILTER "lay_hands_glow"
@@ -1968,47 +1983,6 @@
 	desc = span_notice("I am on guard, and ready to clash. If I am hit, I will successfully defend. Attacking will make me lose my focus.")
 	icon_state = "clash"
 
-#define BLOODRAGE_FILTER "bloodrage"
-
-/atom/movable/screen/alert/status_effect/buff/graggar_bloodrage
-	name = "BLOODRAGE"
-	desc = "GRAGGAR! GRAGGAR! GRAGGAR!"
-	icon_state = "bloodrage"
-
-/datum/status_effect/buff/bloodrage
-	id = "bloodrage"
-	alert_type = /atom/movable/screen/alert/status_effect/buff/graggar_bloodrage
-	var/outline_color = "#ad0202"
-	duration = 15 SECONDS
-
-/datum/status_effect/buff/bloodrage/on_apply()
-	ADD_TRAIT(owner, TRAIT_STRENGTH_UNCAPPED, TRAIT_STATUS_EFFECT(id))
-	var/holyskill = owner.get_skill_level(/datum/skill/magic/holy)
-	duration = ((15 SECONDS) * holyskill)
-	var/filter = owner.get_filter(BLOODRAGE_FILTER)
-	if(!filter)
-		owner.add_filter(BLOODRAGE_FILTER, 2, list("type" = "outline", "color" = outline_color, "alpha" = 60, "size" = 2))
-	if(!HAS_TRAIT(owner, TRAIT_DODGEEXPERT))
-		if(owner.STASTR < STRENGTH_SOFTCAP)
-			effectedstats = list(STATKEY_STR = (STRENGTH_SOFTCAP - owner.STASTR))
-			. = ..()
-			return TRUE
-	if(holyskill >= SKILL_LEVEL_APPRENTICE)
-		effectedstats = list(STATKEY_STR = 2)
-	else
-		effectedstats = list(STATKEY_STR = 1)
-	. = ..()
-	return TRUE
-
-/datum/status_effect/buff/bloodrage/on_remove()
-	. = ..()
-	REMOVE_TRAIT(owner, TRAIT_STRENGTH_UNCAPPED, TRAIT_STATUS_EFFECT(id))
-	owner.visible_message(span_warning("[owner] wavers, their rage simmering down."))
-	owner.OffBalance(3 SECONDS)
-	owner.remove_filter(BLOODRAGE_FILTER)
-	owner.emote("breathgasp", forced = TRUE)
-	owner.Slowdown(3)
-
 /datum/status_effect/buff/psydonic_endurance
 	id = "psydonic_endurance"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/psydonic_endurance
@@ -2018,8 +1992,6 @@
 	name = "Psydonic Endurance"
 	desc = "I am protected by blessed Psydonian plate armor."
 	icon_state = "buff"
-
-#undef BLOODRAGE_FILTER
 
 #define EORANAURA_FILTER "eoranaura"
 
@@ -2375,6 +2347,22 @@
 	desc = "My body feels better than ever!"
 	icon_state = "buff"
 
+/datum/status_effect/buff/ravox_vow
+	id = "ravox_vow"
+	alert_type = /atom/movable/screen/alert/status_effect/buff/ravox_vow
+	effectedstats = list(STATKEY_WIL = 1)
+	status_type = STATUS_EFFECT_UNIQUE
+	duration = 30 MINUTES
+	tick_interval = 2 SECONDS
+
+/datum/status_effect/buff/ravox_vow/tick()
+	if(owner.stat != DEAD)
+		owner.heal_wounds(0.6)
+
+/atom/movable/screen/alert/status_effect/buff/ravox_vow
+	name = "Ravox Vow"
+	desc = "I vowed to Ravox. I shall bring justice to Grimoria."
+
 
 /datum/status_effect/buff/refocus
 	id = "refocus"
@@ -2430,14 +2418,14 @@
 
 /datum/status_effect/buff/obfuscate_veil/on_remove()
 	. = ..()
-	owner.mob_timers[MT_INVISIBILITY] = 0
+	owner.set_invisibility_expiry(0)
 	owner.alpha = initial(owner.alpha)
 
 /datum/status_effect/buff/obfuscate_veil/tick()
 	refresh_invisibility()
 
 /datum/status_effect/buff/obfuscate_veil/proc/refresh_invisibility()
-	owner.mob_timers[MT_INVISIBILITY] = world.time + 5 SECONDS
+	owner.set_invisibility_expiry(world.time + 5 SECONDS)
 
 /datum/status_effect/buff/fotv
 	id = "fotv"

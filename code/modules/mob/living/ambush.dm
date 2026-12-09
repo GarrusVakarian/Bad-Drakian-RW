@@ -81,10 +81,10 @@ GLOBAL_VAR_INIT(ambush_mobconsider_cooldown, 2 MINUTES) // Cooldown for each ind
 		// This is the part where we scale ambush difficulty based on threat. Due to how we have a mix of
 		// Ambush Config and Single Mob Ambush, I use a weird scaling system:
 		// Single Mob
-		// Low - 1 Mob only 
+		// Low - 1 Mob only
 		// Moderate - 1 to 2 (This is REALLY moderate)
-		// Dangerous - 2 to 3 
-		// Dire - 3 to 4 
+		// Dangerous - 2 to 3
+		// Dire - 3 to 4
 		// Ambush Difficulty Scaling:
 		// Low = -1 Mob
 		// Dangerous = +1 Mob
@@ -208,5 +208,15 @@ GLOBAL_VAR_INIT(ambush_mobconsider_cooldown, 2 MINUTES) // Cooldown for each ind
 	for(var/turf/AT in get_adjacent_turfs(T))
 		if(AT.density || T.LinkBlockedWithAccess(AT, null))
 			continue
-		adjacent += AT
+		var/turf/spawn_turf = get_npc_spawn_outside_tent(AT)
+		if(spawn_turf)
+			adjacent += spawn_turf
 	return adjacent
+
+/// If you can quietly move through the environment without making noises
+/mob/living/proc/treads_lightly()
+	if(m_intent == MOVE_INTENT_RUN)
+		return FALSE
+	if(HAS_TRAIT(src, TRAIT_AZURENATIVE) || HAS_TRAIT(src, TRAIT_WOODWALKER))
+		return TRUE
+	return HAS_TRAIT(src, TRAIT_BOGWALKER)

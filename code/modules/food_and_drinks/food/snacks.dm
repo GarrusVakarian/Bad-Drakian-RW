@@ -124,7 +124,7 @@ All foods are distributed among various categories. Use common sense.
 	..()
 	if(rotprocess)
 		if(!istype(loc, /obj/structure/closet/crate/chest) && ! istype(loc, /obj/item/cooking/platter)  && !istype(loc, /obj/structure/roguemachine/vendor) && !istype (loc, /obj/item/storage/backpack/rogue/artibackpack)&& !istype (loc, /obj/structure/table/cooling))
-			if(!locate(/obj/structure/table) in loc)
+			if(!has_table_surface(loc))
 				warming -= 20 //ssobj processing has a wait of 20
 			else
 				if(locate(/obj/structure/table/cooling) in loc)
@@ -265,9 +265,13 @@ All foods are distributed among various categories. Use common sense.
 	if(!eater)
 		return
 
-	if(HAS_TRAIT(eater, TRAIT_HEMOPHAGE)) //trait desc states that normal food would make them ill, adjusted accordingly
-		eater.adjustToxLoss(2)
-		to_chat(eater, span_warning("This food makes me feel ill. Only blood can sustain me!"))
+	if(HAS_TRAIT(eater, TRAIT_OVERWEIGHT))
+		var/datum/charflaw/addiction/corpulent/gluttony = eater.get_flaw(/datum/charflaw/addiction/corpulent)
+		if(gluttony && !gluttony.sated)
+			gluttony.bites += 1 + (faretype >= FARE_FINE)
+			if(gluttony.bites >= gluttony.bites_needed)
+				gluttony.bites = 0
+				eater.sate_addiction(/datum/charflaw/addiction/corpulent)
 
 	var/apply_effect = TRUE
 	// check to see if what we're eating is appropriate fare for our "social class" (aka nobles shouldn't be eating sticks of butter you troglodytes)
@@ -313,7 +317,7 @@ All foods are distributed among various categories. Use common sense.
 		if (!HAS_TRAIT(human_eater, TRAIT_NASTY_EATER) && !HAS_TRAIT(human_eater, TRAIT_ORGAN_EATER) && !HAS_TRAIT(human_eater, TRAIT_WILD_EATER))
 			if (human_eater.is_noble())
 				if (!portable)
-					if(!(locate(/obj/structure/table) in range(1, eater)))
+					if(!has_table_surface(range(1, eater)))
 						eater.add_stress(/datum/stressevent/noble_ate_without_table) // look i just had to okay?
 						if (prob(25))
 							to_chat(eater, span_red("I should really eat this at a table..."))
@@ -371,10 +375,27 @@ All foods are distributed among various categories. Use common sense.
 			location.put_in_hands(trash_item)
 
 /obj/item/reagent_containers/food/snacks/attack_self(mob/user)
-	return
+	var/mob/living/simple_animal/pet/familiar/eater = user
+	if(!istype(eater) || eater.cmode || eater.used_intent?.type == INTENT_HARM || world.time < eater.next_move)
+		return
+	eater.changeNext_move(CLICK_CD_MELEE)
+	return attack(eater, eater, eater.zone_selected)
+
+/obj/item/reagent_containers/food/snacks/proc/can_feed_familiar(mob/living/simple_animal/pet/familiar/eater, mob/living/user)
+	if(QDELETED(src) || QDELETED(eater) || QDELETED(user) || eater.stat == DEAD || user.incapacitated() || !user.is_holding(src))
+		return FALSE
+	if(eater != user && !user.Adjacent(eater))
+		return FALSE
+	if(!eater.can_bite())
+		to_chat(user, span_warning("[eater == user ? "My mouth is" : "[eater]'s mouth is"] being held shut."))
+		return FALSE
+	return TRUE
 
 
 /obj/item/reagent_containers/food/snacks/attack(mob/living/M, mob/living/user, def_zone)
+	var/mob/living/simple_animal/pet/familiar/familiar_eater
+	if(istype(M, /mob/living/simple_animal/pet/familiar))
+		familiar_eater = M
 	if(user.used_intent.type == INTENT_HARM || user.cmode)
 		return ..()
 	if(istype(src, /obj/item/reagent_containers/food/snacks/organ) && M.lying)
@@ -382,13 +403,9 @@ All foods are distributed among various categories. Use common sense.
 		return FALSE
 	if(!eatverb)
 		eatverb = pick("bite","chew","nibble","gnaw","gobble","chomp")
-	if(iscarbon(M))
-		if(!canconsume(M, user))
+	if(iscarbon(M) || familiar_eater)
+		if(familiar_eater ? !can_feed_familiar(familiar_eater, user) : !canconsume(M, user))
 			return FALSE
-
-		var/fullness = M.nutrition + 10
-		for(var/datum/reagent/consumable/C in M.reagents.reagent_list) //we add the nutrition value of what we're currently digesting
-			fullness += C.nutriment_factor * C.volume / C.metabolization_rate
 
 		if(M == user)								//If you're eating it myself.
 /*			if(junkiness && M.satiety < -150 && M.nutrition > NUTRITION_LEVEL_STARVING + 50 && !HAS_TRAIT(user, TRAIT_VORACIOUS))
@@ -407,7 +424,7 @@ All foods are distributed among various categories. Use common sense.
 				return FALSE
 			if(HAS_TRAIT(M, TRAIT_VORACIOUS))
 				M.changeNext_move(CLICK_CD_MELEE * 0.5)*/
-			switch(M.nutrition)
+			switch(familiar_eater ? NUTRITION_LEVEL_FULL : M.nutrition)
 				if(NUTRITION_LEVEL_FAT to INFINITY)
 					user.visible_message(span_notice("[user] forces [M.p_them()]self to eat \the [src]."), span_notice("I force myself to eat \the [src]."))
 				if(NUTRITION_LEVEL_STARVING to NUTRITION_LEVEL_FAT)
@@ -426,7 +443,7 @@ All foods are distributed among various categories. Use common sense.
 		else
 			if(!isbrain(M))		//If you're feeding it to someone else.
 //				if(fullness <= (600 * (1 + M.overeatduration / 1000)))
-				if(M.nutrition in NUTRITION_LEVEL_FAT to INFINITY)
+				if(!familiar_eater && (M.nutrition in NUTRITION_LEVEL_FAT to INFINITY))
 					M.visible_message(span_warning("[user] cannot force any more of [src] down [M]'s throat!"), \
 										span_warning("[user] cannot force any more of [src] down your throat!"))
 					return FALSE
@@ -442,6 +459,8 @@ All foods are distributed among various categories. Use common sense.
 							return FALSE
 				if(!do_mob(user, M, double_progress = TRUE, can_move = FALSE))
 					return
+				if(familiar_eater && (user.cmode || !can_feed_familiar(familiar_eater, user)))
+					return FALSE
 				log_combat(user, M, "fed", reagents.log_list())
 				if(istype(src, /obj/item/reagent_containers/food/snacks/grown/berries/rogue) || istype(src, /obj/item/reagent_containers/food/snacks/grown/fruit))
 					M.add_stress(/datum/stressevent/hand_fed_fruit)
@@ -460,7 +479,10 @@ All foods are distributed among various categories. Use common sense.
 				var/amt2take = reagents.total_volume / max(bitesize - bitecount, 1)
 				if((bitecount >= bitesize) || (bitesize == 1))
 					amt2take = reagents.total_volume
-				reagents.trans_to(M, amt2take, transfered_by = user, method = INGEST)
+				if(familiar_eater)
+					reagents.remove_all(amt2take)
+				else
+					reagents.trans_to(M, amt2take, transfered_by = user, method = INGEST)
 				bitecount++
 				On_Consume(M)
 				checkLiked(fraction, M)
@@ -574,15 +596,35 @@ All foods are distributed among various categories. Use common sense.
 			. += span_smallred("It is rotten!")
 		if(/datum/status_effect/debuff/burnedfood)
 			. += span_smallred("It is burned!")
-		if(/datum/status_effect/buff/snackbuff)
-			. += span_smallnotice("It looks good!")
-		if(/datum/status_effect/buff/greatsnackbuff)
-			. += span_smallnotice("It looks great!!")
-		if(/datum/status_effect/buff/mealbuff)
-			. += span_smallnotice("It looks good!")
-		if(/datum/status_effect/buff/greatmealbuff)
-			. += span_smallnotice("It looks great!!")
+		else
+			var/bonus_hint = food_buff_examine_hint(eat_effect)
+			if(bonus_hint)
+				. += bonus_hint
+			if(eat_effect && extra_eat_effect != eat_effect)
+				var/extra_hint = food_buff_examine_hint(extra_eat_effect)
+				if(extra_hint)
+					. += extra_hint
 	. += span_smallnotice("[rotprocess_to_text()]")
+
+/proc/food_buff_examine_hint(datum/status_effect/effect)
+	var/list/stats
+	switch(effect)
+		if(/datum/status_effect/buff/snackbuff)
+			stats = GOOD_SNACK_STATS
+		if(/datum/status_effect/buff/greatsnackbuff)
+			stats = GREAT_SNACK_STATS
+		if(/datum/status_effect/buff/mealbuff)
+			stats = GOOD_MEAL_STATS
+		if(/datum/status_effect/buff/greatmealbuff)
+			stats = GREAT_MEAL_STATS
+		else
+			return null
+	var/atom/movable/screen/alert/alert = initial(effect.alert_type)
+	var/list/bonuses = list()
+	for(var/stat in stats)
+		bonuses += "+[stats[stat]] [capitalize(stat)]"
+	var/duration = duration_label(initial(effect.duration))
+	return span_smallnotice("Eating can grant <b>[html_encode(initial(alert.name))]</b> ([bonuses.Join(", ")] for [duration]).")
 
 /obj/item/reagent_containers/food/snacks/attackby(obj/item/W, mob/user, params)
 	if(istype(W, /obj/item/kitchen/fork))
@@ -650,7 +692,7 @@ All foods are distributed among various categories. Use common sense.
 
 	if ( \
 			!isturf(src.loc) || \
-			!(locate(/obj/structure/table) in src.loc) && \
+			!has_table_surface(src.loc) && \
 			!(locate(/obj/structure/table/optable) in src.loc) && \
 			!(locate(/obj/item/storage/bag/tray) in src.loc) \
 		)

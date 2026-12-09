@@ -26,6 +26,8 @@
 	var/list/incompatible_vices = list()
 	/// If someone already has traits deemed incompatible, don't apply the quirk at all.
 	var/list/incompatible_traits = list()
+	/// Limb replacements granted by this character customization.
+	var/list/fitted_prosthetics
 
 /datum/customization_trait/New()
 	. = ..()
@@ -41,10 +43,52 @@
 			return trait
 	return FALSE
 
+/datum/customization_trait/proc/get_fitted_prosthetics()
+	return fitted_prosthetics
+
+/datum/customization_trait/proc/shares_prosthetic_zone(datum/customization_trait/other)
+	var/list/limbs = get_fitted_prosthetics()
+	if(!length(limbs))
+		return FALSE
+	var/list/other_limbs = other.get_fitted_prosthetics()
+	for(var/limb_type as anything in limbs)
+		var/zone = prosthetic_zone(limb_type)
+		for(var/other_limb_type as anything in other_limbs)
+			if(zone == prosthetic_zone(other_limb_type))
+				return TRUE
+	return FALSE
+
+/datum/customization_trait/proc/prosthetics_fit_preferences(datum/preferences/prefs)
+	for(var/limb_type as anything in get_fitted_prosthetics())
+		if(!prefs.pref_species?.can_fit_prosthetic(limb_type, !!prefs.taur_type))
+			return FALSE
+	return TRUE
+
+/datum/customization_trait/proc/fitted_prosthetic_conflicts_with_vice(vice_type)
+	if(!ispath(vice_type, /datum/charflaw/limbloss))
+		return FALSE
+	var/datum/charflaw/limbloss/vice = vice_type
+	for(var/limb_type as anything in get_fitted_prosthetics())
+		if(prosthetic_zone(limb_type) == initial(vice.lost_zone))
+			return TRUE
+	return FALSE
+
+/datum/customization_trait/proc/prosthetics_fit_character(mob/living/carbon/human/recipient)
+	for(var/limb_type as anything in get_fitted_prosthetics())
+		if(!recipient.can_fit_starting_prosthetic(limb_type))
+			to_chat(recipient, span_warning("I cannot fit [name] to this body."))
+			return FALSE
+	return TRUE
+
 // Shared proc for applying crap.
 /datum/customization_trait/proc/apply_generic_effects(mob/living/carbon/human/recipient)
 	if(blocked_by_incompatible_traits(recipient))
 		return FALSE
+	if(!prosthetics_fit_character(recipient))
+		return FALSE
+	for(var/limb_type as anything in fitted_prosthetics)
+		if(!recipient.fit_starting_prosthetic(limb_type))
+			return FALSE
 	apply_to_human(recipient)
 	handle_traits(recipient)
 	handle_skills(recipient)
@@ -124,5 +168,5 @@
 	if(current_triumphs < triumph_cost)
 		return FALSE
 
-	recipient.adjust_triumphs(-triumph_cost, FALSE)
+	recipient.spend_spawn_triumphs(triumph_cost)
 	return TRUE

@@ -544,15 +544,25 @@
 	V.adjustOxyLoss(10)
 
 /obj/structure/vine/proc/spread()
+	if(QDELETED(src) || !isturf(loc))
+		return
+
 	var/direction = pick(GLOB.cardinals)
-	var/turf/stepturf = get_step(src,direction)
-	if (stepturf.Enter(src))
-		for(var/datum/vine_mutation/SM in mutations)
-			SM.on_spread(src, stepturf)
-			stepturf = get_step(src,direction) //in case turf changes, to make sure no runtimes happen
-		if(!locate(/obj/structure/vine, stepturf))
-			if(master)
-				master.spawn_spacevine_piece(stepturf, src)
+	var/turf/stepturf = get_step(src, direction)
+	if(!stepturf || !stepturf.Enter(src) || QDELETED(src) || !isturf(loc))
+		return
+
+	for(var/datum/vine_mutation/mutation in mutations)
+		mutation.on_spread(src, stepturf)
+		if(QDELETED(src) || !isturf(loc))
+			return
+		// A mutation can change the turf or move the vine.
+		stepturf = get_step(src, direction)
+		if(!stepturf)
+			return
+
+	if(master && !locate(/obj/structure/vine, stepturf))
+		master.spawn_spacevine_piece(stepturf, src)
 
 /obj/structure/vine/ex_act(severity, target)
 	if(istype(target, type)) //if its agressive spread vine dont do anything
@@ -583,4 +593,6 @@
 		if(("vines" in M.faction) || ("plants" in M.faction))
 			. = TRUE
 		else if (HAS_TRAIT(M, TRAIT_KNEESTINGER_IMMUNITY))
+			. = TRUE
+		else if (HAS_TRAIT(M, TRAIT_BOGWALKER))
 			. = TRUE

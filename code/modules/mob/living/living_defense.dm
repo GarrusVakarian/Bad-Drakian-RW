@@ -24,7 +24,7 @@
 //		else
 //			to_chat(src, span_warning("My armor softens the blow!"))
 	if(mob_timers[MT_INVISIBILITY] > world.time)
-		mob_timers[MT_INVISIBILITY] = world.time
+		set_invisibility_expiry(world.time)
 		update_sneak_invis(reset = TRUE)
 	return armor
 
@@ -59,7 +59,9 @@
 
 	next_attack_msg.Cut()
 
+	P.resolved_hit_zone = def_zone
 	var/on_hit_state = P.on_hit(src, armor)
+	P.resolved_hit_zone = null
 	var/nodmg = FALSE
 	var/health_before_projectile = health
 	if(!P.nodamage && on_hit_state != BULLET_ACT_BLOCK)

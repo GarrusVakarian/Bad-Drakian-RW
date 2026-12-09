@@ -137,6 +137,7 @@
 	plane = GAME_PLANE
 	buckleverb = "position"
 	buckle_blocks_spells = FALSE
+	buckled_pixel_rotation_limit = PIXEL_ROTATION_STANDING_LIMIT
 	var/buckle_offset_x = 0
 	var/buckle_offset_y = 1
 	var/obj/item/reagent_containers/glass/placed_container
@@ -149,6 +150,7 @@
 	desc = "A sturdy iron partition with a suspicious hole."
 	icon = 'modular_azurepeak/icons/obj/structures/iron_gloryhole.dmi'
 	icon_state = "gloryhole_iron"
+	color = "#A6A6A6"
 	// Match regular iron cell bars (/obj/structure/bars).
 	max_integrity = 700
 	damage_deflection = 12

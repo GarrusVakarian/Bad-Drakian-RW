@@ -1,9 +1,43 @@
 // Mechanics tutorials adapted for Bad Drakian from Azure Peak PRs #5743 and #6079.
+
+/obj/item/bodypart/get_mechanics_examine(mob/user)
+	. = ..()
+	if(!is_repairable_prosthetic() || owner)
+		return
+	. += span_info("Target the matching missing limb and use this prosthetic on the patient to attach it.")
+	. += span_info("A heavy blow can jam the limb. Hammering, Mending, or removing it clears the jam.")
+	if((body_part & (ARM_LEFT | ARM_RIGHT)) && !fingers)
+		. += span_info("This arm can pick things up and punch. It cannot swing weapons.")
+
+/obj/item/bodypart/get_repair_mechanics_examine(mob/user)
+	if(!is_repairable_prosthetic())
+		return ..()
+	if(owner)
+		return list()
+	var/datum/skill/repair_skill = anvilrepair
+	return list(span_info("Use a hammer outside combat mode or cast Mending to repair it. [initial(repair_skill.name)] and an anvil improve hammer repairs."))
+
+/mob/living/carbon/human/get_mechanics_examine(mob/user)
+	. = ..()
+	if(user != src)
+		return
+	for(var/obj/item/bodypart/limb as anything in bodyparts)
+		if(!limb.is_repairable_prosthetic())
+			continue
+		. += span_info("Target the exposed prosthetic and use a hammer outside combat mode or cast Mending to repair it and clear jams.")
+		. += span_info("Grab your prosthetic and use Twist to remove it. Someone helping you can use Twist with Weak selected.")
+		break
 // Original tutorial author: Ollanius. Only help text is ported; gameplay is unchanged.
 
 /obj/effect/track/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Right-click the HUD eye to search for tracks and hidden dangers. Perception and Tracking improve your search.")
+	if(markable)
+		. += span_info("With Expert Tracking or higher, right-click this track to Mark whoever left it.")
+
+/obj/effect/track/structure/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Clues last 30 real minutes. With Expert Tracking or higher, right-click a clue with a Good or Perfect read to Mark whoever left it.")
 
 /obj/item/restraints/legcuffs/beartrap/get_mechanics_examine(mob/user)
 	. = ..()
@@ -207,6 +241,19 @@
 	. = ..()
 	. += span_info("Add fuel to keep the hearth burning. Place a pan or pot on it to cook.")
 	. += span_info("Examine the cookware for its controls.")
+	. += span_info("Use a crucible on the empty hearth. With the crucible in place, use iron or steel ingots on the hearth to load it before the metal melts.")
+
+/obj/item/reagent_containers/glass/crucible/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Place the crucible on an empty hearth. Use iron or steel ingots on the hearth to load up to five ingots.")
+	. += span_info("Keep the hearth lit until the metal glows. Left-click the hearth with an empty hand to take the hot crucible.")
+	. += span_info("Use the hot crucible on a mold fitted with a sprue and funnel to pour one casting.")
+
+/obj/item/mold/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Use a sprue and funnel on the mold to attach it, then use a hot crucible on the mold to pour.")
+	. += span_info("Let the casting cool for about two minutes. The cast part and reusable sprue and funnel will drop beside the mold.")
+	. += span_info("Take the cast part to an anvil to forge it into gear.")
 
 /obj/machinery/light/rogue/campfire/get_mechanics_examine(mob/user)
 	. = ..()
@@ -234,7 +281,7 @@
 	. = ..()
 	. += span_info("Sneak through foliage to avoid maneater ambushes.")
 	. += span_info("If grabbed, press Resist (default X) to start a timed struggle. Stay still while attempts repeat and your escape chance improves.")
-	. += span_info("Strength helps you escape. Another person can pull you free. Escape quickly to avoid severe injuries.")
+	. += span_info("Strength helps you escape. Another player can free you by breaking the maneater. Escape quickly to avoid severe injuries.")
 
 /obj/structure/mineral_door/get_mechanics_examine(mob/user)
 	. = ..()
@@ -684,7 +731,15 @@
 
 /obj/item/toy/cards/deck/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Use the deck in your hand to shuffle the cards. Draw a card by clicking on it with an empty hand.")
+	if(istype(src, /obj/item/toy/cards/deck/tarot))
+		. += span_info("Use the deck in your hand to shuffle the cards. Draw a card by clicking on it with an empty hand.")
+		return
+	. += span_info(card_table_mode ? "<b>Status:</b> Card table set up." : "<b>Status:</b> Deck packed.")
+	. += span_info("<b>Packed deck:</b> Use it in hand to shuffle, or click it with an empty hand to draw a card.")
+	. += span_info("Set the packed deck down and right-click it to set up a Blackjack or Poker table.")
+	. += span_info("Click a set-up deck with an empty hand to open the table. Choose <b>Sit</b> to play or <b>Watch</b> to spectate.")
+	. += span_info("The first player seated chooses the game, variant, and whether the dealer rotates, then presses <b>Start</b>. See the table's <b>Rules</b> panel for how to play.")
+	. += span_info("When the game finishes, a seated player can choose <b>Reset</b> to return to the lobby. Use <b>Leave</b> to give up your seat or stop watching. Right-click to pack up once everyone has left.")
 
 /obj/item/reagent_containers/glass/bottle/claybottle/get_mechanics_examine(mob/user)
 	. = ..()
@@ -793,7 +848,7 @@
 /obj/item/clothing/mask/rogue/get_mechanics_examine(mob/user)
 	. = ..()
 	if(is_snoutable())
-		. += span_info("Alt+RMB makes room for a snout.")
+		. += span_info("Alt+right-click the mask while wearing it to switch to the snout sprite. Alt+right-click again to switch back.")
 
 /obj/item/clothing/mask/rogue/xylixmask/get_mechanics_examine(mob/user)
 	. = ..()

@@ -10,6 +10,8 @@ GLOBAL_LIST_EMPTY(character_spawn_generations)
 	var/prev_lying = lying
 	if(stat != DEAD)
 		death(TRUE)
+	if(QDELETED(src)) // Some death handlers already dispose of the body.
+		return
 	if(client)
 		SSdroning.kill_droning(client)
 	playsound(src.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 80, FALSE, 3)
@@ -128,6 +130,7 @@ GLOBAL_LIST_EMPTY(character_spawn_generations)
 	set_drugginess(0)
 	set_disgust(0)
 	SetSleeping(0, 0)
+	set_sunder(0) //So deadites aren't PSzsghdhrfrliorfing almost post-death
 	reset_perspective(null)
 	reload_fullscreen()
 	update_action_buttons_icon()
@@ -138,6 +141,7 @@ GLOBAL_LIST_EMPTY(character_spawn_generations)
 
 	. = ..()
 
+	mind?.forfeit_spawn_triumph_refund()
 	SEND_SIGNAL(src, COMSIG_LIVING_DEATH, gibbed) 
 	if(client)
 		client.move_delay = initial(client.move_delay)

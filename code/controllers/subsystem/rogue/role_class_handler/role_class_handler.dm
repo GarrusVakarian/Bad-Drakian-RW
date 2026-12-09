@@ -80,7 +80,7 @@ SUBSYSTEM_DEF(role_class_handler)
 	We setup the class handler here, aka the menu
 	We will cache it per server session via an assc list with a ckey leading to the datum.
 */
-/datum/controller/subsystem/role_class_handler/proc/setup_class_handler(mob/living/carbon/human/H, advclass_rolls_override = null, register_id = null)
+/datum/controller/subsystem/role_class_handler/proc/setup_class_handler(mob/living/carbon/human/H, advclass_rolls_override = null, register_id = null, at_spawn = FALSE)
 	if(!H?.client)
 		return
 	var/client_ckey = H.client.ckey
@@ -120,18 +120,12 @@ SUBSYSTEM_DEF(role_class_handler)
 				XTRA_MEATY.special_session_queue += XTRA_SPECIAL
 
 	XTRA_MEATY.register_id = register_id
-	if(!XTRA_MEATY.initial_setup())
-		return // There was just one advclass that got automatically selected
+	if(at_spawn)
+		H.starting_milk_pending = TRUE
+	// Register before initial setup, which can immediately equip a sole subclass.
 	class_select_handlers[client_ckey] = XTRA_MEATY
-
-/datum/controller/subsystem/role_class_handler/proc/cancel_class_handler(client_ckey)
-	if(!client_ckey)
-		return
-	var/datum/class_select_handler/GOT_IT = class_select_handlers[client_ckey]
-	if(!GOT_IT)
-		return
-	class_select_handlers -= client_ckey
-	qdel(GOT_IT)
+	if(!XTRA_MEATY.initial_setup() && class_select_handlers[client_ckey] == XTRA_MEATY)
+		class_select_handlers -= client_ckey
 
 /*
 	Attempt to finish the class handling ordeal, aka they picked something
@@ -139,6 +133,9 @@ SUBSYSTEM_DEF(role_class_handler)
 */
 /datum/controller/subsystem/role_class_handler/proc/finish_class_handler(mob/living/carbon/human/H, datum/advclass/picked_class, datum/class_select_handler/related_handler, plus_factor, special_session_queue)
 	if(!picked_class || !related_handler || !H) // ????????? This is realistically only going to happen when someones doubling up or trying to href exploit
+		return FALSE
+	if(istype(picked_class, /datum/advclass/cleric/stigmata) && (H.mind?.special_role == ROLE_ASSASSIN || H.mind?.assigned_role == ROLE_ASSASSIN || H.mind?.has_antag_datum(/datum/antagonist/assassin)))
+		to_chat(H, span_warning("Stigmata is unavailable to Assassins. Choose another background."))
 		return FALSE
 	if(!(picked_class.maximum_possible_slots == -1)) // Is the class not set to infinite?
 		if(picked_class.total_slots_occupied >= picked_class.maximum_possible_slots) // are the occupied slots greater than or equal to the current maximum possible slots on the datum?
@@ -171,6 +168,7 @@ SUBSYSTEM_DEF(role_class_handler)
 	qdel(related_handler)
 
 	adjust_class_amount(picked_class, 1) // adjust the amount here, we are handling one guy right now.
+	H.finish_latejoin_dreamwalker()
 
 // A dum helper to adjust the class amount, we could do it elsewhere but this will also inform any relevant class handlers open.
 /datum/controller/subsystem/role_class_handler/proc/adjust_class_amount(datum/advclass/target_datum, amount)

@@ -1,6 +1,8 @@
 // Assassin, cultist of graggar. Normally found as a drifter.
 /datum/antagonist/assassin
 	name = "Assassin"
+	role_selection_intro = "I've blended in well up until this point, but it's time for the Hunted of Graggar to perish. Perform the profane rite with a knife and organ to obtain your dagger."
+	job_rank = ROLE_ASSASSIN
 	roundend_category = "assassins"
 	antagpanel_category = "Assassin"
 	antag_hud_type = ANTAG_HUD_TRAITOR
@@ -46,8 +48,9 @@
 	owner.current.change_stat(STATKEY_LCK, 3)
 	owner.current.change_stat(STATKEY_WIL, 3)
 	owner.current.set_patron(/datum/patron/inhumen/graggar)
-	to_chat(owner.current, "<span class='danger'>I've blended in well up until this point, but it's time for the Hunted of Graggar to perish. Perform the profane rite with a knife and organ to obtain your dagger.</span>")
-	new /datum/antag_setup(owner.current)
+	to_chat(owner.current, "<span class='danger'>[role_selection_intro]</span>")
+	if(ishuman(owner.current))
+		new /datum/antag_setup(owner.current)
 	return ..()
 
 /mob/living/carbon/human/proc/who_targets() // Verb for the assassin to remember their targets.
@@ -103,6 +106,9 @@
 		playsound(T, 'sound/magic/soulsteal.ogg', 100)
 
 /datum/antagonist/assassin/on_removal()
+	var/mob/living/carbon/human/character = owner.current
+	if(istype(character))
+		QDEL_NULL(character.antag_setup)
 	if(owner.current)
 		for(var/trait in traits_assassin)
 			REMOVE_TRAIT(owner.current, trait, TRAIT_GENERIC)

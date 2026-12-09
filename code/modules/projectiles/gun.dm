@@ -87,6 +87,8 @@
 		return
 	if(!user?.used_intent.tranged) //melee attack
 		return
+	if(target == user && user.blocks_combat_self_hits())
+		return
 	if(flag) //It's adjacent, is the user, or is on the user's person
 		if(target in user.contents) //can't shoot stuff inside us.
 			return
@@ -101,7 +103,7 @@
 		if(!can_trigger_gun(L))
 			return
 		if(L.used_intent && L.used_intent.get_chargetime())
-			if(L.client.charge_was_blocked_by_cooldown)
+			if(L.client?.charge_was_blocked_by_cooldown)
 				L.client.charge_was_blocked_by_cooldown = FALSE
 				return
 

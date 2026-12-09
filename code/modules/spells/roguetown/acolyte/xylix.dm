@@ -85,7 +85,7 @@
 	var/clone_duration = max(1 SECONDS, round(invis_time * 0.7))
 	new /mob/living/simple_animal/hostile/rogue/xylixdouble(T, user, clone_icon, clone_duration)
 	animate(user, alpha = 0, time = 0 SECONDS, easing = EASE_IN)
-	user.mob_timers[MT_INVISIBILITY] = world.time + invis_time
+	user.set_invisibility_expiry(world.time + invis_time)
 	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living/carbon/human, update_sneak_invis), TRUE), invis_time)
 	addtimer(CALLBACK(user, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[user] fades back into view."), span_notice("You become visible again.")), invis_time)
 	return TRUE
@@ -132,7 +132,6 @@
 	range = 7
 
 /obj/effect/proc_holder/spell/invoked/mockery/cast(list/targets, mob/user = usr)
-	playsound(get_turf(user), 'sound/magic/mockery.ogg', 40, FALSE)
 	if(isliving(targets[1]))
 		var/mob/living/target = targets[1]
 		if(target.anti_magic_check(TRUE, TRUE))
@@ -141,13 +140,15 @@
 			revert_cast()
 			return FALSE
 		target.apply_status_effect(/datum/status_effect/debuff/viciousmockery)
+		playsound(get_turf(user), 'sound/magic/mockery.ogg', 40, FALSE)
+		speak_insult(user)
 		SEND_SIGNAL(user, COMSIG_VICIOUSLY_MOCKED, target)
 		record_round_statistic(STATS_PEOPLE_MOCKED)
 		return TRUE
 	revert_cast()
 	return FALSE
 
-/obj/effect/proc_holder/spell/invoked/mockery/invocation(mob/user = usr)
+/obj/effect/proc_holder/spell/invoked/mockery/proc/speak_insult(mob/user)
 	if(ishuman(user))
 		switch(pick(1,2,3,4,5,6,7,8,9,10,11,12,13))
 			if(1)
@@ -265,7 +266,6 @@
 	var/turf/user_turf
 	var/mutable_appearance/tile_effect
 	var/mutable_appearance/target_effect
-	var/datum/looping_sound/invokeshadow/shadowloop
 	var/static/list/sounds = list('sound/magic/xylix_slip1.ogg','sound/magic/xylix_slip2.ogg','sound/magic/xylix_slip3.ogg','sound/magic/xylix_slip4.ogg')
 
 //Resets the tile and turf effects.
@@ -678,6 +678,9 @@
 
 /obj/effect/proc_holder/spell/invoked/projectile/repel/miracle/cast(list/targets, mob/living/user)
 	var/turf/T = get_turf(targets[1])
+	if(!T)
+		revert_cast(user)
+		return FALSE
 	if(T.z < user.z)
 		to_chat(user, span_warning("You cannot use Divine Repel below your floor!"))
 		revert_cast()
@@ -946,10 +949,10 @@
 	alert_type = /atom/movable/screen/alert/status_effect/buff/matthios_favor
 
 /datum/status_effect/matthios_favor/on_apply()
-	var/meister_balance = SStreasury.bank_accounts[owner] ? SStreasury.bank_accounts[owner] : 0
+	var/meister_balance = SStreasury.get_balance(owner)
 	if(meister_balance > 0)
 		var/stolen = min(rand(1, 10), meister_balance)
-		SStreasury.bank_accounts[owner] -= stolen
+		SStreasury.withdraw_money_account(stolen, owner)
 		to_chat(owner, span_warning("Matthios skims [stolen] mammon from your nervelock!"))
 	else
 		to_chat(owner, span_notice("Matthios reaches for your nervelock, but finds it empty. Truly, a poor fool!"))

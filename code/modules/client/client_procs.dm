@@ -312,6 +312,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(connection != "seeker" && connection != "web")//Invalid connection type.
 		return null
 
+	// Before GLOB.clients, which is where point ambience first finds a client
+	point_ambience = new
 	GLOB.clients += src
 	GLOB.directory[ckey] = src
 	has_pq_sapling = qualifies_for_pq_sapling(get_playerquality(ckey))
@@ -363,6 +365,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	prefs.last_ip = address				//these are gonna be used for banning
 	prefs.last_id = computer_id			//these are gonna be used for banning
 	fps = prefs.clientfps
+	SSfamilytree.RestoreAd(prefs)
 
 	// Instantiate tgui panel
 	tgui_panel = new(src, "browseroutput")
@@ -647,9 +650,15 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	Master.UpdateTickRate()
 	return ..()
 
+/// Tell the client to stay disconnected before removing it from the server.
+/client/proc/kick_from_server()
+	tgui_panel?.window?.send_message("game/intentionalDisconnect", force = TRUE)
+	QDEL_IN(src, 1) // Let the disconnect notice reach Dream Seeker first.
+
 /client/Destroy()
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	QDEL_NULL(droning_sound)
+	QDEL_NULL(point_ambience?.head_watch)
 	last_droning_sound = null
 	if(mob)
 		mob.become_uncliented()
@@ -1220,13 +1229,20 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 	// A size click can finish while this asynchronous preview is being prepared.
 	resize_character_previews(prefs?.preview_enlarged)
+	set_character_preview_loading(FALSE)
 
 /client/proc/set_character_preview_layout(enlarged)
 	var/preview_width = enlarged ? 512 : 172
 	var/preview_height = enlarged ? 512 : 192
 	var/list/window_size = getviewsize(winget(src, "preferencess_window", "size"))
 	var/preview_x = round((window_size[1] - preview_width) / 2)
-	winset(src, "preferencess_window.character_preview_map", "size=[preview_width]x[preview_height];pos=[preview_x],230;zoom=2;letterbox=true")
+	var/geometry = "size=[preview_width]x[preview_height];pos=[preview_x],230"
+	winset(src, "preferencess_window.character_preview_map", "[geometry];zoom=2;letterbox=true")
+	winset(src, "preferencess_window.character_preview_loading", geometry)
+
+/client/proc/set_character_preview_loading(loading)
+	winset(src, null, "preferencess_window.character_preview_map.is-visible=[loading ? "false" : "true"];preferencess_window.character_preview_loading.is-visible=[loading ? "true" : "false"]")
+
 
 /client/proc/resize_character_previews(enlarged)
 	var/magnification = enlarged ? 3 : 1
@@ -1293,6 +1309,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		screen -= S
 		qdel(S)
 	char_render_holders = list()
+	set_character_preview_loading(TRUE)
 
 /client/proc/fullscreen()
 	winset(src, "mainwindow", "statusbar=false")

@@ -28,11 +28,14 @@
 	roundend_category = "Gnolls"
 	antagpanel_category = "Gnolls"
 	job_rank = ROLE_GNOLL
+	var/introduced_to_pack = FALSE
 	var/datum/weakref/tracked_target_ref = null
 
 /mob/living/carbon/human
 	/// Per character body: reapplying the shared Hunted quirk must not repeat the announcement.
 	var/hunted_latejoin_announced = FALSE
+	/// Tracking preference applied by the Marked by Gnolls quirk. Read from the original body.
+	var/gnoll_tracking_unwarned = FALSE
 
 /mob/living/carbon/human/proc/announce_hunted_latejoin()
 	if(QDELETED(src) || hunted_latejoin_announced || !islatejoin || !client || !mind || stat == DEAD)
@@ -45,7 +48,7 @@
 		var/mob/living/hunter = gnoll.owner?.current
 		if(!isliving(hunter) || QDELETED(hunter) || hunter == src || hunter.stat == DEAD || !hunter.client)
 			continue
-		to_chat(hunter, span_boldnotice("A fresh scent rides the wind. Another marked quarry walks these lands. Use Track to seek them out."))
+		to_chat(hunter, span_boldnotice("A fresh scent of prey rides the wind. [html_encode(real_name)] walks these lands."))
 
 /proc/get_gnoll_tracking_combat_roles()
 	var/static/list/combat_roles = list(
@@ -75,6 +78,19 @@
 
 	return ..()
 
+/datum/antagonist/gnoll/proc/introduce_to_pack(mob/living/carbon/human/gnoll)
+	if(introduced_to_pack || QDELETED(gnoll) || gnoll.stat == DEAD || gnoll.mind != owner)
+		return
+	introduced_to_pack = TRUE
+	for(var/datum/antagonist/gnoll/packmate in GLOB.antagonists)
+		if(packmate == src || !packmate.introduced_to_pack)
+			continue
+		var/mob/living/carbon/human/other = packmate.owner?.current
+		if(!istype(other) || QDELETED(other) || other.stat == DEAD || other.mind != packmate.owner)
+			continue
+		owner.i_know_person(other)
+		packmate.owner.i_know_person(gnoll)
+
 /datum/antagonist/gnoll/on_removal()
 	. = ..()
 	if(owner)
@@ -86,7 +102,25 @@
 		tracked_target_ref = null
 		return
 
-	tracked_target_ref = WEAKREF(target)
+	tracked_target_ref = WEAKREF(gnoll_tracking_owner(target))
+
+/// Track the original body so a scent survives temporary forms and their deletion.
+/proc/gnoll_tracking_owner(mob/living/target)
+	if(ishuman(target))
+		var/mob/living/carbon/human/human = target
+		var/mob/living/carbon/human/original = human.get_shapeshift_owner()
+		return original ? original : human
+	return target
+
+/proc/gnoll_tracking_actor(mob/living/target)
+	if(QDELETED(target))
+		return null
+	if(ishuman(target))
+		var/mob/living/carbon/human/human = target
+		target = human.get_shapeshift_actor()
+	if(QDELETED(target) || target.stat == DEAD)
+		return null
+	return target
 
 /datum/antagonist/gnoll/proc/get_sniff_spell()
 	var/mob/living/current_mob = owner?.current
@@ -106,8 +140,8 @@
 	return null
 
 /datum/antagonist/gnoll/proc/get_tracked_target()
-	var/mob/living/cached_target = tracked_target_ref?.resolve()
-	if(cached_target && !QDELETED(cached_target) && cached_target.stat != DEAD)
+	var/mob/living/cached_target = gnoll_tracking_actor(tracked_target_ref?.resolve())
+	if(cached_target)
 		return cached_target
 	tracked_target_ref = null
 
@@ -131,9 +165,9 @@
 		if(!istype(sniff_spell_candidate, /obj/effect/proc_holder/spell/invoked/gnoll_sniff))
 			continue
 		var/obj/effect/proc_holder/spell/invoked/gnoll_sniff/sniff_spell = sniff_spell_candidate
-		var/mob/living/target = sniff_spell.tracked_target_ref?.resolve()
-		if(target && sniff_spell.is_valid_hunted(target))
-			tracked_target_ref = WEAKREF(target)
+		var/mob/living/target = gnoll_tracking_actor(sniff_spell.tracked_target_ref?.resolve())
+		if(target)
+			set_tracked_target(target)
 			return target
 
 	return null
@@ -172,7 +206,7 @@
 	return "Tracked: [target_display]"
 
 /mob/living/carbon/human/proc/gnoll_can_feed_heal()
-	if(has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+	if(is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
 		to_chat(src, span_notice("My power is weakened, I cannot heal!"))
 		return FALSE
 	return TRUE

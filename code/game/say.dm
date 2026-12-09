@@ -173,7 +173,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	return spans
 
 /mob/handle_language_spans(list/spans)
-	if(client?.prefs?.no_language_fonts)
+	if(spans && client?.prefs?.no_language_fonts)
 		var/list/accent_font_spans = list()
 		if(GLOB.accent_spans)
 			for(var/accent_name in GLOB.accent_spans)
@@ -231,7 +231,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	var/pos = findtext(input, "*")
 	return pos? copytext(input, pos + 1) : input
 
-/atom/movable/proc/check_language_hear(language)
+/atom/movable/proc/check_language_hear(language, apply_stress = TRUE)
 	return FALSE
 
 /atom/movable/proc/lang_treat(atom/movable/speaker, datum/language/language, raw_message, list/spans, message_mode, no_quote = FALSE)

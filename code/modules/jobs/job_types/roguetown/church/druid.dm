@@ -23,7 +23,7 @@
 
 	//You're.. not REALLY a full-on church member, but being a druid implies you became a clergy-man of some sort; even if it's non-organized. So, still shouldn't be noble.
 	quirk_restrictions = list(/datum/quirk/noble)
-	job_traits = list(TRAIT_SEEDKNOW, TRAIT_OUTDOORSMAN, TRAIT_RITUALIST, TRAIT_HOMESTEAD_EXPERT, TRAIT_WILDERNESSGUIDE, TRAIT_WOODWALKER, TRAIT_EXPERT_HUNTER)
+	job_traits = list(TRAIT_SEEDKNOW, TRAIT_OUTDOORSMAN, TRAIT_RITUALIST, TRAIT_HOMESTEAD_EXPERT, TRAIT_WILDERNESSGUIDE, TRAIT_WOODWALKER, TRAIT_EXPERT_HUNTER, TRAIT_LONGSTRIDER)
 
 	advclass_cat_rolls = list(CTAG_DRUID = 2)
 	job_subclasses = list(
@@ -105,6 +105,7 @@
 		return
 
 	var/mob/living/carbon/human/H = L
+	H.druid_doctrine_pending = TRUE
 	H.advsetup = 1
 	H.invisibility = INVISIBILITY_MAXIMUM
 	H.become_blind("advsetup")
@@ -139,3 +140,5 @@
 		grant_radical_path(H)
 	else
 		grant_old_path(H)
+	H.druid_doctrine_pending = FALSE
+	H.finish_latejoin_dreamwalker()

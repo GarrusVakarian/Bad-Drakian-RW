@@ -1,4 +1,13 @@
+/mob/living/carbon/human
+	var/breast_milk_choice
+
+/mob/living/carbon/human/proc/get_breast_milk_reagent()
+	if(HAS_TRAIT(src, TRAIT_MILK_VARIETY))
+		return GLOB.breast_milk_types[sanitize_breast_milk_choice(breast_milk_choice)]
+	return /datum/reagent/consumable/milk
+
 /mob/living/carbon/human/proc/try_milking(mob/living/user, obj/item/reagent_containers/glass/container)
+
 	if(!ishuman(src) || stat == DEAD)
 		return
 	if(!get_location_accessible(src, BODY_ZONE_CHEST))
@@ -29,7 +38,7 @@
 	if(container.reagents.total_volume < container.reagents.maximum_volume)
 
 		// Play milking sound before do_after
-		playsound(get_turf(src), pick('modular/Creechers/sound/milking1.ogg', 'modular/Creechers/sound/milking2.ogg'), 100, TRUE, -1)
+		playsound_erp(get_turf(src), pick('modular/Creechers/sound/milking1.ogg', 'modular/Creechers/sound/milking2.ogg'), 100, TRUE, -1)
 
 		if(!do_after(user, 20, target = src))
 			return
@@ -44,7 +53,7 @@
 		var/size_limit = B.get_milk_release_limit()
 		var/free_space = container.reagents.maximum_volume - container.reagents.total_volume
 		var/milk_to_take = max(min(free_space, B.milk_stored, size_limit), 0)
-		if(milk_to_take <= 0 || !container.reagents.add_reagent(/datum/reagent/consumable/milk, milk_to_take))
+		if(milk_to_take <= 0 || !container.reagents.add_reagent(get_breast_milk_reagent(), milk_to_take))
 			return
 		B.milk_stored -= milk_to_take
 		user.visible_message(
@@ -70,7 +79,7 @@
 	var/has_blood = blood_volume && blood_volume >= 20
 
 	// Play milking sound
-	playsound(get_turf(src), pick('modular/Creechers/sound/milking1.ogg', 'modular/Creechers/sound/milking2.ogg'), 100, TRUE, -1)
+	playsound_erp(get_turf(src), pick('modular/Creechers/sound/milking1.ogg', 'modular/Creechers/sound/milking2.ogg'), 100, TRUE, -1)
 
 	if(!do_after(user, 20, target = src))
 		return
@@ -79,12 +88,13 @@
 
 	if(has_blood)
 		// Consume blood to produce milk
-		blood_volume = max(0, blood_volume - 20)
+		adjust_blood_volume(-20)
 	else
 		// No blood - take burn damage from life essence being drained
 		adjustFireLoss(15)
 	
-	container.reagents.add_reagent(/datum/reagent/consumable/milk, milk_produced)
+	container.reagents.add_reagent(get_breast_milk_reagent(), milk_produced)
+	
 	user.visible_message(
 		span_notice("[user] milks [(src == user) ? p_themselves() : src] into \the [container]."),
 		span_notice("I milk [(src == user) ? "myself" : src] into \the [container].")
@@ -97,3 +107,4 @@
 		else if(!has_blood && stat != DEAD)
 			// Can continue burning essence if not dead yet
 			try_blood_milking(user, container)
+

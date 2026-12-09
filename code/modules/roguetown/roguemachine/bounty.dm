@@ -164,7 +164,7 @@ GLOBAL_LIST_EMPTY(castifico_penance_records)
 		popup.set_content(consult_menu)
 		popup.open()
 		UnregisterSignal(user, COMSIG_MOVABLE_MOVED)
-		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(user_moved))
+		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(user_moved), override = TRUE)
 	else
 		say("No bounties are currently active.")
 
@@ -189,7 +189,7 @@ GLOBAL_LIST_EMPTY(castifico_penance_records)
 		popup.set_content(consult_menu)
 		popup.open()
 		UnregisterSignal(user, COMSIG_MOVABLE_MOVED)
-		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(user_moved))
+		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(user_moved), override = TRUE)
 	else
 		say("No unpaid taxes are currently recorded.")
 
@@ -426,6 +426,24 @@ GLOBAL_LIST_EMPTY(castifico_penance_records)
 
 /proc/is_highest_character_bounty_tier(tier)
 	return tier == "Horrific atrocities" || tier == "Realm Boogeyman"
+
+/// Spawn defaults are resolved here so closing a lobby preset picker can still cancel the edit.
+/proc/choose_spawn_bounty_issuer(mob/user, profile, list/preset)
+	var/issuer = preset ? preset["issuer"] : (user.client ? choose_character_bounty_issuer(user, profile) : null)
+	return (issuer in character_bounty_issuer_keys(profile)) ? issuer : "justiciary"
+
+/proc/choose_spawn_bounty_tier(mob/user, profile, list/preset)
+	var/tier = preset ? preset["tier"] : (user.client ? choose_character_bounty_tier(user, profile) : null)
+	var/list/tiers = character_bounty_tiers(profile)
+	if(tier in tiers)
+		return tier
+	return length(tiers) ? tiers[ceil(length(tiers) / 2)] : null
+
+/proc/choose_spawn_bounty_crime(mob/user, list/preset, default_crime = "crimes against the Crown")
+	var/crime = preset?["crime"]
+	if(!preset && user.client)
+		crime = input(user, "What is your crime?", "Crime") as text|null
+	return crime ? crime : default_crime
 
 /proc/prompt_bounty_preset(mob/user, profile, list/previous)
 	if(profile == "Bandit")
@@ -690,7 +708,8 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 		say("No bounties are currently active.")
 		return
 
-	var/cost = (user.job in GLOB.garrison_positions) ? 10 : 50
+	var/static/list/discounted_nobles = list("Knight Captain", "Knight", "Marshal")
+	var/cost = ((user.job in GLOB.garrison_positions) || (user.job in discounted_nobles)) ? 10 : 50
 	var/choice = alert(user, "Print an enchanted list of bounties and incomplete penances for [cost] mammons?", "Print Bounty Scroll", "Yes", "No")
 	if(choice != "Yes")
 		return
@@ -737,6 +756,7 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 	info = scroll_text
 
 /obj/structure/chair/freedomchair
+	buckled_pixel_rotation_limit = 0
 	name = "LIBERTAS"
 	desc = "A modified collaring machine that safely removes Castifico collars."
 	icon = 'icons/roguetown/misc/machines.dmi'
@@ -803,6 +823,7 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 		qdel(src)
 
 /obj/structure/chair/arrestchair
+	buckled_pixel_rotation_limit = 0
 	name = "CASTIFICO"
 	desc = "A chair-shaped machine that collects bounties, for a greater reward, in exchange for a penalty that some might consider worse than death."
 	icon = 'icons/roguetown/misc/machines.dmi'

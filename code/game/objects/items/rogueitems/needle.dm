@@ -115,15 +115,14 @@
 		return
 	var/obj/item/I = O
 	if(can_repair)
+		if(I.sewrepair && I.max_integrity && I.obj_integrity >= I.max_integrity)
+			to_chat(user, span_warning("This is already fully repaired."))
+			return
 		if(stringamt < 1)
 			to_chat(user, span_warning("The needle has no thread left!"))
 			return
 		if(I.sewrepair && I.max_integrity)
-			if(I.obj_integrity == I.max_integrity)
-				to_chat(user, span_warning("This is not broken."))
-				to_chat(user, span_warning("I can't do anything else to fix this right now - I should see a skilled craftsman."))
-				return
-			if(!I.ontable())
+			if(!I.ontable(include_stumps = TRUE))
 				to_chat(user, span_warning("I should put this on a table first."))
 				return
 			// basic principles: instead of failing and doing nothing, we instead do something but much less.
@@ -148,7 +147,7 @@
 				to_chat(user, span_warning("I can't do anything else to fix this right now - I should see a skilled craftsman."))
 				return
 
-			if(!do_after(user, sewtime, target = I))
+			if(!do_after(user, sewtime, target = I) || QDELETED(I) || I.obj_integrity >= I.max_integrity || !I.ontable(include_stumps = TRUE))
 				return
 
 			var/total_repair = BASE_SEW_REPAIR + skill * SEW_REPAIR_PER_LEVEL
@@ -194,7 +193,9 @@
 				cloth.shoddy_repair = FALSE
 				to_chat(user, span_notice("My skilled hand has fully repaired this item."))
 
-			if(do_after(user, AUTO_SEW_DELAY, target = I))
+			if(cloth.obj_integrity >= cloth.max_integrity)
+				return
+			if(do_after(user, AUTO_SEW_DELAY, target = I) && !QDELETED(I) && I.obj_integrity < I.max_integrity)
 				attack_obj(I, user)
 		return
 	return ..()

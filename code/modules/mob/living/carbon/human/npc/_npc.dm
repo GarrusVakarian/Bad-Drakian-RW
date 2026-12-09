@@ -211,7 +211,7 @@
 	if(aggressive)
 		for(var/mob/living/L in view(3)) // scan for enemies
 			if( should_target(L) && (L != src))
-				if(L.stat != DEAD)
+				if(!L.looks_dead())
 					retaliate(L)
 					return FALSE
 	if(!target)
@@ -551,7 +551,8 @@
 	if(!is_in_zweb(src.z,L.z))
 		return FALSE
 
-	if(L.stat == DEAD)
+	// a body that looks dead is left alone, whether or not it really is
+	if(L.looks_dead())
 		return FALSE
 
 	if(L.InFullCritical())
@@ -776,7 +777,7 @@
 	mode = NPC_AI_IDLE
 	m_intent = MOVE_INTENT_WALK
 	target = null
-	a_intent = INTENT_HELP
+	rog_intent_change(1)
 	frustration = 0
 	walk_to(src,0)
 

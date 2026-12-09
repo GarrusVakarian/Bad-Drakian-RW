@@ -755,6 +755,10 @@
 	icon = 'icons/mob/roguehud.dmi'
 	screen_loc = rogueui_quad
 
+/atom/movable/screen/quad_intents/should_click_on_mouse_up(atom/original_object)
+	// The normal click toggles the intent. Combat release can otherwise toggle it again.
+	return FALSE
+
 /atom/movable/screen/quad_intents/proc/switch_intent(input)
 	icon_state = "mmbintents0"
 	if(input in 1 to 4)
@@ -896,15 +900,15 @@
 /atom/movable/screen/rogmove/proc/toggle(mob/user)
 	if(isobserver(user))
 		return
-	if(user.m_intent == MOVE_INTENT_SNEAK)
-		user.toggle_rogmove_intent(MOVE_INTENT_WALK)
+	if(user.get_controlled_movement_intent() == MOVE_INTENT_SNEAK)
+		user.request_movement_intent(MOVE_INTENT_WALK)
 	else
-		user.toggle_rogmove_intent(MOVE_INTENT_SNEAK)
+		user.request_movement_intent(MOVE_INTENT_SNEAK)
 	update_icon_state()
 	user.update_sneak_invis()
 
 /atom/movable/screen/rogmove/update_icon_state()
-	if(hud?.mymob?.m_intent == MOVE_INTENT_SNEAK)
+	if(hud?.mymob?.get_controlled_movement_intent() == MOVE_INTENT_SNEAK)
 		icon_state = "sneak1"
 	else
 		icon_state = "sneak0"
@@ -918,14 +922,14 @@
 /atom/movable/screen/rogmove/sprint/toggle(mob/user)
 	if(isobserver(user))
 		return
-	if(user.m_intent == MOVE_INTENT_RUN)
-		user.toggle_rogmove_intent(MOVE_INTENT_WALK)
+	if(user.get_controlled_movement_intent() == MOVE_INTENT_RUN)
+		user.request_movement_intent(MOVE_INTENT_WALK)
 	else
-		user.toggle_rogmove_intent(MOVE_INTENT_RUN)
+		user.request_movement_intent(MOVE_INTENT_RUN)
 	update_icon_state()
 
 /atom/movable/screen/rogmove/sprint/update_icon_state()
-	if(hud?.mymob?.m_intent == MOVE_INTENT_RUN)
+	if(hud?.mymob?.get_controlled_movement_intent() == MOVE_INTENT_RUN)
 		icon_state = "sprint1"
 	else
 		icon_state = "sprint0"
@@ -1008,20 +1012,38 @@
 		L.look_around()
 
 /atom/movable/screen/eye_intent/proc/set_eyelids(mob/living/user, closed, keep_awake = FALSE)
-	if(!closed || user.stay_awake != keep_awake)
-		user.fallingas = 0
-	user.eyesclosed = closed
-	user.stay_awake = keep_awake
+	return user.set_eyelids(closed, keep_awake)
+
+/mob/living/proc/set_eyelids(closed, keep_awake = FALSE, temporary_blink = FALSE)
+	var/was_closed = eyesclosed
+	if(was_closed && !closed && (SEND_SIGNAL(src, COMSIG_LIVING_TRY_OPEN_EYES) & COMPONENT_BLOCK_OPEN_EYES))
+		return FALSE
+	var/datum/charflaw/heavy_eyelids/sleepy_vice = get_flaw(/datum/charflaw/heavy_eyelids)
+	if(!temporary_blink)
+		sleepy_vice?.cancel_blink()
+	if(!closed || stay_awake != keep_awake)
+		fallingas = 0
+	eyesclosed = closed
+	stay_awake = keep_awake
 	if(closed)
-		user.become_blind("eyelids")
+		become_blind("eyelids")
 	else
-		user.cure_blind("eyelids")
+		cure_blind("eyelids")
+	if(closed && !was_closed && !keep_awake)
+		SEND_SIGNAL(src, COMSIG_LIVING_CLOSED_EYES)
+	if(closed && !keep_awake)
+		sleepy_vice?.try_sleep(src)
+	for(var/atom/movable/screen/eye_intent/eye in hud_used?.static_inventory)
+		eye.update_icon()
+	return TRUE
 
 /atom/movable/screen/eye_intent/proc/toggle_eyelids(mob/living/user, keep_awake = FALSE)
-	if(user.stat != CONSCIOUS || user.IsSleeping())
+	var/waking_from_torpor = user.stat != DEAD && user.eyesclosed && HAS_TRAIT(user, TRAIT_TORPOR)
+	if(!waking_from_torpor && (user.stat != CONSCIOUS || user.IsSleeping()))
 		return
-	var/closed = !user.eyesclosed || user.stay_awake != keep_awake
-	set_eyelids(user, closed, closed && keep_awake)
+	var/closed = !waking_from_torpor && (!user.eyesclosed || user.stay_awake != keep_awake)
+	if(!set_eyelids(user, closed, closed && keep_awake))
+		return
 	if(keep_awake)
 		var/message = closed ? "I close my eyes and stay awake." : "I open my eyes."
 		to_chat(user, span_notice(message))
@@ -1574,7 +1596,9 @@
 		if(H.get_bodypart(BODY_ZONE_TAUR))
 			missing_bodyparts_zones -= BODY_ZONE_L_LEG
 			missing_bodyparts_zones -= BODY_ZONE_R_LEG
-		var/nopain = HAS_TRAIT(H, TRAIT_NOPAIN)
+		var/nopain = HAS_TRAIT(H, TRAIT_NOPAIN) \
+			&& !H.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) \
+			&& !H.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 		for(var/X in H.bodyparts)
 			var/obj/item/bodypart/BP = X
 			if(BP.body_zone in missing_bodyparts_zones)
@@ -2047,7 +2071,8 @@
 			if(M.get_triumphs() <= 0)
 				to_chat(M, span_warning("I haven't TRIUMPHED."))
 				return
-			if(alert(M, "Do you want to remember a TRIUMPH?", "", "Yes", "No") != "Yes")
+			var/prompt = "Spend 1 Triumph?\n\n- Reduce stress by 5 for 10 minutes.\n- Fully restore climax charge, if applicable.\n- Replenish stored eggs, if applicable."
+			if(alert(M, prompt, "Remember a Triumph", "Yes", "No") != "Yes")
 				return
 			if(QDELETED(M) || M.client != buyer || buyer.mob != M)
 				return

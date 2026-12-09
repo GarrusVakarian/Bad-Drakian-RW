@@ -82,6 +82,13 @@
 			for(var/index in 1 to accessory.color_keys)
 				var/named_index = (accessory.color_keys == 1) ? accessory.color_key_name : accessory.color_key_names[index]
 				dat += "<br>[named_index]: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=acc_color;color_index=[index]''><span class='color_holder_box' style='background-color:[color_list[index]]'></span></a>"
+			if(accessory.optional_color_icon)
+				var/index = accessory.color_keys + 1
+				var/optional_color = length(color_list) >= index ? color_list[index] : null
+				var/color_display = optional_color ? "<span class='color_holder_box' style='background-color:[optional_color]'></span>" : "Default"
+				dat += "<br>[accessory.optional_color_key_name]: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=acc_color;color_index=[index]'>[color_display]</a>"
+				if(optional_color)
+					dat += " <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=reset_optional_color'>Default</a>"
 
 /datum/customizer_choice/proc/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	switch(href_list["customizer_task"])
@@ -124,17 +131,35 @@
 			customizer_choice.set_accessory_type(prefs, sprite_accessories[target_index], entry)
 
 		if("acc_color")
-			if(!sprite_accessories || !allows_accessory_color_customization)
+			if(!sprite_accessories || !allows_accessory_color_customization || !entry.accessory_type)
 				return
 			var/index = text2num(href_list["color_index"])
-			var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(entry.accessory_type)
-			if(index > accessory.color_keys)
+			var/selected_type = entry.accessory_type
+			var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(selected_type)
+			if(accessory.color_disabled || !isnum(index) || index < 1 || index != round(index) || index > accessory.color_keys + !!accessory.optional_color_icon)
 				return
 			var/list/color_list = color_string_to_list(entry.accessory_colors)
-			var/new_color = color_pick_sanitized(user, "Choose your accessory color:", "Character Preference","[color_list[index]]")
-			if(!new_color)
+			var/current_color = length(color_list) >= index ? color_list[index] : "#FFFFFF"
+			var/new_color = color_pick_sanitized(user, "Choose your accessory color:", "Character Preference", current_color)
+			if(!new_color || QDELETED(entry) || entry.accessory_type != selected_type)
 				return
-			color_list[index] = sanitize_hexcolor(new_color, 6, TRUE)
+			color_list = color_string_to_list(entry.accessory_colors)
+			if(!accessory.accepts_color_count(length(color_list)))
+				return
+			var/color = sanitize_hexcolor(new_color, 6, TRUE)
+			if(index > color_list.len)
+				color_list += color
+			else
+				color_list[index] = color
+			entry.accessory_colors = color_list_to_string(color_list)
+		if("reset_optional_color")
+			if(!allows_accessory_color_customization || !entry.accessory_type)
+				return
+			var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(entry.accessory_type)
+			var/list/color_list = color_string_to_list(entry.accessory_colors)
+			if(!accessory.optional_color_icon || accessory.color_disabled || length(color_list) <= accessory.color_keys)
+				return
+			color_list.Cut(accessory.color_keys + 1)
 			entry.accessory_colors = color_list_to_string(color_list)
 		if("reset_colors")
 			if(!sprite_accessories || !allows_accessory_color_customization)
@@ -157,7 +182,7 @@
 				reset_colors = TRUE
 			else
 				var/list/color_list = color_string_to_list(entry.accessory_colors)
-				if(color_list.len != accessory.color_keys)
+				if(!accessory.accepts_color_count(length(color_list)))
 					reset_colors = TRUE
 			if(reset_colors)
 				entry.accessory_colors = accessory.get_default_colors(color_key_source_list_from_prefs(prefs))

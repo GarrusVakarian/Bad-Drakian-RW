@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import {
   Autofocus,
+  Box,
   Button,
   Divider,
   Input,
@@ -22,6 +23,7 @@ type OptionDetails = {
 
 type ListInputData = {
   option_details?: Record<string, OptionDetails>;
+  option_groups?: Record<string, { title: string; description?: string }>;
   large_window?: boolean;
   enable_preview: boolean;
   init_value: string;
@@ -29,6 +31,10 @@ type ListInputData = {
   large_buttons: boolean;
   message: string;
   previewing: boolean;
+  stash_picker?: boolean;
+  stash_items?: string[];
+  stash_busy?: boolean;
+  can_equip_stash?: boolean;
   timeout: number;
   title: string;
   window_width?: number | null;
@@ -38,8 +44,9 @@ type ListInputData = {
 export const ListInputModal = (props) => {
   const { act, data } = useBackend<ListInputData>();
   const {
-    items = [],
+    items: staticItems = [],
     option_details = {},
+    option_groups,
     large_window = false,
     message = '',
     init_value,
@@ -48,9 +55,14 @@ export const ListInputModal = (props) => {
     title,
     enable_preview,
     previewing,
+    stash_picker,
+    stash_items,
+    stash_busy,
+    can_equip_stash,
     window_width,
     window_height,
   } = data;
+  const items = stash_items ?? staticItems;
   const hasDetails = Object.keys(option_details).length > 0;
   const expandedWindow = hasDetails || large_window;
   const initialSelection = items.indexOf(init_value);
@@ -71,21 +83,28 @@ export const ListInputModal = (props) => {
 
   const onArrowKey = (key: KEY) => {
     const len = filteredItems.length - 1;
+    if (stash_picker && len < 0) {
+      return;
+    }
     if (key === KEY.Down) {
-      if (selected === null || selected === len) {
+      if (selectedIndex === null || selectedIndex === len) {
         setSelected(0);
         document!.getElementById('0')?.scrollIntoView();
       } else {
-        setSelected(selected + 1);
-        document!.getElementById((selected + 1).toString())?.scrollIntoView();
+        setSelected(selectedIndex + 1);
+        document!
+          .getElementById((selectedIndex + 1).toString())
+          ?.scrollIntoView();
       }
     } else if (key === KEY.Up) {
-      if (selected === null || selected === 0) {
+      if (selectedIndex === null || selectedIndex === 0) {
         setSelected(len);
         document!.getElementById(len.toString())?.scrollIntoView();
       } else {
-        setSelected(selected - 1);
-        document!.getElementById((selected - 1).toString())?.scrollIntoView();
+        setSelected(selectedIndex - 1);
+        document!
+          .getElementById((selectedIndex - 1).toString())
+          ?.scrollIntoView();
       }
     }
   };
@@ -131,6 +150,25 @@ export const ListInputModal = (props) => {
   const filteredItems = items.filter((item) =>
     item?.toLowerCase().includes(searchQuery.toLowerCase()),
   );
+  const selectedIndex = stash_picker
+    ? Math.min(selected, filteredItems.length - 1)
+    : selected;
+  const selectedEntry = filteredItems[selectedIndex];
+  useLayoutEffect(() => {
+    if (!stash_picker || searchBarVisible) {
+      return;
+    }
+    const focused = document.activeElement;
+    if (
+      focused === document.body ||
+      focused?.classList.contains('ListInput__StashRow')
+    ) {
+      const nextFocus = selectedEntry
+        ? document.getElementById(selectedIndex.toString())
+        : document.querySelector<HTMLElement>('.input-button__cancel');
+      nextFocus?.focus();
+    }
+  }, [stash_picker, searchBarVisible, selectedIndex, selectedEntry]);
   const windowWidth = window_width ?? (expandedWindow ? 900 : 325);
   const messageHeight = Math.ceil(message.length / 3) + (large_buttons ? 5 : 0);
   let windowHeight = 325 + messageHeight;
@@ -157,9 +195,19 @@ export const ListInputModal = (props) => {
     windowHeight = Math.min(900, Math.max(275, windowHeight));
   }
   // Grabs the cursor when no search bar is visible.
-  if (!searchBarVisible) {
-    setTimeout(() => document!.getElementById(selected.toString())?.focus(), 1);
+  if (!searchBarVisible && !stash_picker) {
+    setTimeout(
+      () => document!.getElementById(selectedIndex.toString())?.focus(),
+      1,
+    );
   }
+
+  const submit = (entry: string | undefined) => {
+    if (stash_picker && (entry === undefined || stash_busy)) {
+      return;
+    }
+    act('submit', { entry });
+  };
 
   function handleKeyDown<T>(event: React.KeyboardEvent<T>) {
     const key = event.key;
@@ -168,8 +216,21 @@ export const ListInputModal = (props) => {
       onArrowKey(key);
     }
     if (key === KEY.Enter) {
+      if (stash_picker && event.defaultPrevented) {
+        return;
+      }
       event.preventDefault();
-      act('submit', { entry: filteredItems[selected] });
+      if (!stash_picker || !event.repeat) {
+        if (
+          stash_picker &&
+          event.target instanceof Element &&
+          event.target.closest('.ListInput__SearchToggle')
+        ) {
+          onSearchBarToggle();
+        } else {
+          submit(selectedEntry);
+        }
+      }
     }
     if (!searchBarVisible && (isAlphabetic(key) || isNumeric(key))) {
       event.preventDefault();
@@ -196,6 +257,7 @@ export const ListInputModal = (props) => {
         <Section
           buttons={
             <Button
+              className="ListInput__SearchToggle"
               compact
               icon={searchBarVisible ? 'search' : 'font'}
               selected
@@ -214,14 +276,19 @@ export const ListInputModal = (props) => {
         >
           <Stack fill vertical>
             <Stack.Item grow>
+              {stash_picker && !items.length && (
+                <Section>No items left in the stash.</Section>
+              )}
               <ListDisplay
                 optionDetails={option_details}
+                optionGroups={option_groups}
                 largeWindow={large_window}
                 filteredItems={filteredItems}
                 onClick={onClick}
+                onSubmit={stash_picker ? submit : undefined}
                 onFocusSearch={onFocusSearch}
                 searchBarVisible={searchBarVisible}
-                selected={selected}
+                selected={selectedIndex}
               />
             </Stack.Item>
             {searchBarVisible && (
@@ -229,9 +296,20 @@ export const ListInputModal = (props) => {
                 autoFocus
                 autoSelect
                 fluid
-                expensive
+                expensive={!stash_picker}
+                onKeyDown={(event) => {
+                  if (
+                    stash_picker &&
+                    event.key === KEY.Enter &&
+                    !event.repeat
+                  ) {
+                    submit(selectedEntry);
+                  }
+                }}
                 onEnter={() => {
-                  act('submit', { entry: filteredItems[selected] });
+                  if (!stash_picker) {
+                    submit(selectedEntry);
+                  }
                 }}
                 onChange={onSearch}
                 placeholder="Search..."
@@ -268,8 +346,59 @@ export const ListInputModal = (props) => {
                   </Stack.Item>
                 )}
                 <Stack.Item>
-                  <InputButtons input={filteredItems[selected]} />
+                  <InputButtons
+                    input={selectedEntry}
+                    submitLabel={stash_picker ? 'Take' : undefined}
+                    cancelLabel={stash_picker ? 'Close' : undefined}
+                    disabled={
+                      stash_picker &&
+                      (stash_busy || selectedEntry === undefined)
+                    }
+                    on_submit={
+                      stash_picker
+                        ? (event) => {
+                            if (!event.repeat) {
+                              submit(selectedEntry);
+                            }
+                          }
+                        : undefined
+                    }
+                  />
                 </Stack.Item>
+                {!!stash_picker && (
+                  <Stack.Item>
+                    <Stack align="center">
+                      <Stack.Item>
+                        <Button
+                          m={0.5}
+                          disabled={!items.length || stash_busy}
+                          onClick={(event) => {
+                            if (!event.repeat) {
+                              act('take_all');
+                            }
+                          }}
+                        >
+                          Take All
+                        </Button>
+                      </Stack.Item>
+                      {!!can_equip_stash && (
+                        <Stack.Item>
+                          <Button
+                            m={0.5}
+                            disabled={!items.length || stash_busy}
+                            onClick={(event) => {
+                              if (!event.repeat) {
+                                act('equip_or_store_all');
+                              }
+                            }}
+                          >
+                            Equip or Store All
+                          </Button>
+                        </Stack.Item>
+                      )}
+                    </Stack>
+                  </Stack.Item>
+                )}
               </Stack>
             </Stack.Item>
           </Stack>
@@ -288,12 +417,14 @@ const ListDisplay = (props) => {
   const {
     filteredItems,
     onClick,
+    onSubmit,
     onFocusSearch,
     searchBarVisible,
     selected,
     optionDetails,
     largeWindow,
   } = props;
+  const optionGroups: ListInputData['option_groups'] = props.optionGroups;
   const hasDetails = Object.keys(optionDetails).length > 0;
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
@@ -306,24 +437,34 @@ const ListDisplay = (props) => {
 
   return (
     <Section fill scrollable>
-      <Autofocus />
+      {!onSubmit && <Autofocus />}
       {filteredItems.map((item, index) => {
-        return (
+        const group = optionGroups?.[item];
+        const key = onSubmit ? item : index;
+        const button = (
           <Button
             className={
-              hasDetails
-                ? 'candystripe ListInput__DetailedRow'
-                : largeWindow
-                  ? 'candystripe ListInput__PlainExpandedRow'
-                  : 'candystripe'
+              onSubmit
+                ? 'candystripe ListInput__StashRow'
+                : hasDetails
+                  ? 'candystripe ListInput__DetailedRow'
+                  : largeWindow
+                    ? 'candystripe ListInput__PlainExpandedRow'
+                    : 'candystripe'
             }
             color="transparent"
+            captureKeys={!onSubmit}
             fluid
             id={index}
-            key={index}
+            key={key}
             onClick={() => onClick(index)}
             onDoubleClick={(event) => {
               event.preventDefault();
+              if (onSubmit) {
+                event.stopPropagation();
+                onSubmit(item);
+                return;
+              }
               act('submit', { entry: filteredItems[selected] });
             }}
             onKeyDown={(event) => {
@@ -354,6 +495,23 @@ const ListDisplay = (props) => {
               item.replace(/^\w/, (c) => c.toUpperCase())
             )}
           </Button>
+        );
+        if (
+          !group ||
+          group.title === optionGroups?.[filteredItems[index - 1]]?.title
+        ) {
+          return button;
+        }
+        return (
+          <Fragment key={key}>
+            <Box mt={index ? 1 : 0} mb={0.5} mx={0.5}>
+              <Box as="h3" m={0} fontSize={1.1} bold>
+                {group.title}
+              </Box>
+              <Box color="label">{group.description}</Box>
+            </Box>
+            {button}
+          </Fragment>
         );
       })}
     </Section>

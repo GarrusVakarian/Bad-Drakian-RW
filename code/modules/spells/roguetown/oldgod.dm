@@ -52,16 +52,19 @@
 			C_caster.visible_message(span_warning("A thread of silvery lux spools out from [C_caster] and attaches to [C_target], softly aglow..."), span_warning("You begin twining your lux together with [C_target], drawing forth their wounds unto yourself..."))
 			var/static/list/disallowed_wounds = typecacheof(list(/datum/wound/dismemberment, /datum/wound/facial, /datum/wound/fracture/head, /datum/wound/fracture/neck, /datum/wound/cbt/permanent, /datum/wound/grievous/pre_decapitation, /datum/wound/grievous/pre_skullshatter))
 			for(var/datum/wound/targetwound in tw_List)
-				if(disallowed_wounds[targetwound.type])
+				if(disallowed_wounds[targetwound.type] || QDELETED(targetwound.bodypart_owner) || !targetwound.bodypart_owner.is_organic_limb())
 					continue
 				if(move_after(user, 0.5 SECONDS, needhand = FALSE, target = user))
-					if(!targetwound) // it's possible they might've healed on or advanced
+					if(QDELETED(targetwound) || QDELETED(targetwound.bodypart_owner) || targetwound.bodypart_owner.owner != C_target || !targetwound.bodypart_owner.is_organic_limb())
 						continue
-					wounds_wept = TRUE // This isn't *particularly* hot code, so this should be fine.
 					var/obj/item/bodypart/c_BP = C_caster.get_bodypart(targetwound.bodypart_owner.body_zone)
+					if(!c_BP || !c_BP.is_organic_limb())
+						continue
 					// instead of recreating a new wound of the same type as the victims, we can just transfer theirs (includes any existing healing/clotting) over to us
 					var/pre_bleeding = targetwound.bleed_rate
-					targetwound.apply_to_bodypart(c_BP, silent = TRUE, crit_message = FALSE)
+					if(!targetwound.apply_to_bodypart(c_BP, silent = TRUE, crit_message = FALSE))
+						continue
+					wounds_wept = TRUE
 					targetwound.set_bleed_rate(pre_bleeding) // but we have to manually force a bleed_rate reset for it to cache properly
 					if(targetwound.severity >= WOUND_SEVERITY_SEVERE)
 						if(HAS_TRAIT(H, TRAIT_INQUISITION))
@@ -480,18 +483,18 @@
 		to_chat(user, span_warning("AMENDMENT is for those who walk in HIS image!"))
 		revert_cast()
 		return FALSE
-	
+
 	var/mob/living/carbon/human/H = targets[1]
-	
+
 	if(H == user)
 		to_chat(user, span_warning("You cannot AMEND yourself!"))
 		revert_cast()
 		return FALSE
 
 	// THE LESSER ART OF AMENDMENT CANNOT RETURN THE DEAD.
-	
+
 	// Transfer afflictions from the target to the caster
-	
+
 	// Transfer damage
 	var/brute_transfer = H.getBruteLoss()
 	var/burn_transfer = H.getFireLoss()
@@ -503,14 +506,14 @@
 		if (alert(user, "THEY ARE ASHEN WITH STILLED BREATH. AMENDMENT MAY INSTANTLY KILL YOU, STIGMATA. PROCEED?", "SELF-PRESERVATION", "YES", "NO") != "YES")
 			revert_cast()
 			return
-	
+
 	// Heal the target
 	H.adjustBruteLoss(-brute_transfer)
 	H.adjustFireLoss(-burn_transfer)
 	H.adjustToxLoss(-tox_transfer)
 	H.adjustOxyLoss(-oxy_transfer)
 	H.adjustCloneLoss(-clone_transfer)
-	
+
 	// Apply damage to the caster
 	user.adjustBruteLoss(brute_transfer)
 	user.adjustFireLoss(burn_transfer)
@@ -520,14 +523,14 @@
 
 	// Visual effects
 	user.visible_message(span_danger("Silvery thread of lux shoots from [user] and hits [H] AMENDING their suffering!"))
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717") 
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717") 
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717") 
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717")
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717")
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(H), "#aa1717")
 
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717") 
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717") 
-	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717") 
-	
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717")
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717")
+	new /obj/effect/temp_visual/psyheal_rogue(get_turf(user), "#aa1717")
+
 	// Notify the user and target
 	to_chat(user, span_warning("You pull on [H]'s lux, AMENDING their injuries!"))
 	if(HAS_TRAIT(H, TRAIT_INQUISITION)) // inqusition is used to it
@@ -535,5 +538,85 @@
 	else
 		to_chat(H, span_danger("You feel a terrible tear as a part of your soul is torn away by silver thread!")) // someone just torn away something from your lux, that isn't calm
 		to_chat(H, span_notice("Your wounds seem to mysteriously vanish and your burdens lighten."))
-	
+
 	return TRUE
+
+/obj/effect/proc_holder/spell/self/psydonluxextract
+	name = "BESTOWAL"
+	desc = "By carefully manipulating my lux I can extract some of my own, or affect Lux already outside of my body."
+	overlay_icon = 'icons/mob/actions/psydonmiracles.dmi'
+	action_icon = 'icons/mob/actions/psydonmiracles.dmi'
+	overlay_state = "INSPIRE"
+	releasedrain = 20
+	chargedrain = 0
+	chargetime = 0
+	range = 2
+	warnie = "sydwarning"
+	movement_interrupt = FALSE
+	sound = null
+	associated_skill = /datum/skill/magic/holy
+	antimagic_allowed = TRUE
+	recharge_time = 5 MINUTES
+	miracle = TRUE
+	devotion_cost = 100
+
+/obj/effect/proc_holder/spell/self/psydonluxextract/cast(mob/living/carbon/human/user) // It's a very tame self-heal. Nothing too special.
+	. = ..()
+	var/extractcast = FALSE
+	var/luxcast = FALSE
+	var/imluxcast = FALSE
+	if(!ishuman(user))
+		revert_cast()
+		return FALSE
+	var/mob/living/carbon/human/H = user
+
+	var/hand_item = H.get_active_held_item()
+	if(!hand_item)
+		extractcast = TRUE
+	else if (istype(hand_item, /obj/item/reagent_containers/lux))
+		luxcast = TRUE
+	else if (istype(hand_item, /obj/item/reagent_containers/lux_impure))
+		imluxcast = TRUE
+	else
+		to_chat(H, span_notice("You need an empty hand to extract pure lux, split impure lux or purify it."))
+		revert_cast()
+		return FALSE
+
+	if(extractcast)
+		if(H.has_status_effect(/datum/status_effect/debuff/devitalised) || H.has_status_effect(/datum/status_effect/debuff/devitalised/lux_ripped))
+			to_chat(H, span_notice("My lux is strained, I cannot extract more yet."))
+			revert_cast()
+			return FALSE
+		to_chat(H, span_silver("Strand after strand, move myself from the heart to the palm..."))
+
+	if(luxcast)
+		to_chat(H, span_silver("Plant a seed, let it call for more, imbue the will into what has none..."))
+	if(imluxcast)
+		to_chat(H, span_silver("Reach inside, expunge the impure, kill the will lingering..."))
+
+	if(!do_after(H, 5 SECONDS))
+		to_chat(H, span_notice("This is a very precise task, I need my focus."))
+		revert_cast()
+		return FALSE
+
+	if(extractcast)
+		to_chat(H, span_silver("Gather the strands in the hand and remove myself from them, may they serve another as they served me."))
+		H.apply_status_effect(/datum/status_effect/debuff/devitalised)
+		new /obj/item/reagent_containers/lux(H.loc)
+		return TRUE
+
+	if(luxcast)
+		to_chat(H, span_silver("GROW, COIL, DIVIDE, let the seed grow into another as my will transforms you."))
+		new /obj/item/reagent_containers/lux_impure(H.loc)
+		new /obj/item/reagent_containers/lux_impure(H.loc)
+		qdel(hand_item)
+		return TRUE
+
+	if(imluxcast)
+		to_chat(H, span_silver("Impurities removed, the lingering will is dead. This lux can now merge with another."))
+		new /obj/item/reagent_containers/lux(H.loc)
+		qdel(hand_item)
+		return TRUE
+
+	revert_cast()
+	return FALSE

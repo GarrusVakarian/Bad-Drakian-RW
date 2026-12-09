@@ -8,6 +8,7 @@
 	)
 	name = "Harpy"
 	id = "harpy"
+	race_groups = list("Beastvolk")
 	natural_armor_type = /obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/racial/harpy
 	desc = "<b>Harpy</b></br>\
 	Harpies, often called \"songbirds\" or \"Magpies\" by some, resemble the half-kin in appearance at first glance. \
@@ -107,6 +108,7 @@
 		/datum/customizer/bodypart_feature/pits/feathered,
 		/datum/customizer/organ/snout/harpy,
 		/datum/customizer/organ/neck_feature/anthro,
+		/datum/customizer/organ/horns/wings,
 		)
 	body_marking_sets = list(
 		/datum/body_marking_set/none,

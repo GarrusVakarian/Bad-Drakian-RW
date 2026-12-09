@@ -489,6 +489,7 @@
 	return master._removal_reset(thing)
 
 /datum/component/storage/proc/_remove_and_refresh(datum/source, atom/movable/thing)
+	grid_remove_item(thing)
 	_removal_reset(thing)
 	if(!defer_exit_refresh)
 		refresh_mob_views()
@@ -551,7 +552,7 @@
 		if(istype(I, /obj/item/needle))
 			var/obj/item/needle/sewer = I
 			var/obj/item/storage/this_item = parent
-			if(sewer.can_repair && this_item.sewrepair && this_item.max_integrity && !this_item.obj_broken && this_item.obj_integrity < this_item.max_integrity && M.get_skill_level(/datum/skill/craft/sewing) >= 1 && this_item.ontable() && !being_repaired)
+			if(sewer.can_repair && this_item.sewrepair && this_item.max_integrity && !this_item.obj_broken && this_item.obj_integrity < this_item.max_integrity && M.get_skill_level(/datum/skill/craft/sewing) >= 1 && this_item.ontable(include_stumps = TRUE) && !being_repaired)
 				being_repaired = TRUE
 				return FALSE
 		if(M.used_intent.type == /datum/intent/snip) //This makes it so we can salvage
@@ -662,7 +663,7 @@
 		if(iscarbon(M))
 			var/mob/living/L = M
 			if(!L.incapacitated() && I == L.get_active_held_item())
-				if(!SEND_SIGNAL(I, COMSIG_CONTAINS_STORAGE) && can_be_inserted(I, FALSE))	//If it has storage it should be trying to dump, not insert.
+				if(!SEND_SIGNAL(I, COMSIG_CONTAINS_STORAGE) && can_be_inserted(I, FALSE, M))	//If it has storage it should be trying to dump, not insert.
 					handle_item_insertion(I, FALSE, L)
 
 /obj/item/proc/StorageBlock(obj/item/I, mob/user)

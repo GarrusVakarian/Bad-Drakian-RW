@@ -2941,6 +2941,20 @@
 /turf/open/floor/rogue/sand,
 /area/rogue/under/wretch/graggarena)
 
+"zY" = (
+/obj/structure/roguemachine/mail{
+	mailtag = "Otavan Inquisition"
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/outdoors)
+
+"zZ" = (
+/obj/structure/roguemachine/mail{
+	mailtag = "Holy See"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors)
+
 (1,1,1) = {"
 rQ
 rQ
@@ -5988,7 +6002,7 @@ Ph
 Ph
 Ph
 Ph
-Ph
+zY
 Ph
 Ph
 Ph
@@ -6508,7 +6522,7 @@ IV
 pr
 pr
 RH
-Do
+zZ
 Ph
 Ph
 Dm

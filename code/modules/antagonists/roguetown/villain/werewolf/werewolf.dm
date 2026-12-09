@@ -1,8 +1,11 @@
 /datum/antagonist/werewolf
 	name = "Verevolf"
+	role_selection_intro = "Since a bite long, long ago, Dendor's Madness has swelled within me. Before the Moonlight, I will sate my hallowed Lust."
 	roundend_category = "Werewolves"
 	antagpanel_category = "Werewolf"
 	job_rank = ROLE_WEREWOLF
+	antag_hud_type = ANTAG_HUD_WEREWOLF
+	antag_hud_name = "werewolf_hud"
 	confess_lines = list(
 		"THE BEAST INSIDE ME!",
 		"BEWARE THE BEAST!", // beware my /obj/item/organ/penis/knotted/big
@@ -20,6 +23,7 @@
 
 /datum/antagonist/werewolf/lesser
 	name = "Lesser Verevolf"
+	role_selection_intro = "Through a willing bite, Dendor's Madness has taken root within me. Before the Moonlight, I will sate my hallowed Lust."
 	increase_votepwr = FALSE
 
 /datum/antagonist/werewolf/lesser/roundend_report()
@@ -42,9 +46,11 @@
 		forge_werewolf_objectives()
 
 	wolfname = "[pick(GLOB.wolf_prefixes)] [pick(GLOB.wolf_suffixes)]"
+	add_antag_hud(antag_hud_type, antag_hud_name, owner.current)
 	return ..()
 
 /datum/antagonist/werewolf/on_removal()
+	remove_own_antag_hud()
 	if(!silent && owner.current)
 		to_chat(owner.current,span_danger("I am no longer a [special_role]!"))
 	owner.special_role = null
@@ -64,15 +70,18 @@
 		return
 
 /datum/antagonist/werewolf/greet()
-	to_chat(owner.current, span_userdanger("Since a bite long, long ago, Dendor's Madness has swelled within me. Before the Moonlight, I will sate my hallowed Lust." + "<br><br>(This guidance is to help guide the mindset of playing werewolf, rather than hard rules limiting your roleplay:" + "<br><br>The curse running through your veins has turned you into an intelligent beast of lust and desire." + "<br><br>While werewolves are quite powerful, the goal is for them to be lustful beasts. Your intent should be to fuck, although violence is a valid path to accomplish this: avoid finishing off opponents, give them room to retreat and repair, check their ERP notes and capture the wounded. Give them a tactful fight, and wrap it up with a scene when possible." + "<br><br>Ideally, keep more to the Terrorbog and the outskirts or flanks of Lowtown. Be subtle in highly populated areas, especially Hightown. When pursued by a large group, fight with the intent to scare them off, to retreat to a secluded area and to stay alive. But avoid always running away without a fight: combat is fun, after all." + "<br><br>The only method of infection is your \"<b>Voluntary Bite</b>\" ability. After you transform you'll remain a werewolf until using the \"<b>Give In To Daylight</b>\" ability, to detransform during daytime.)"))
+	send_role_guidance()
 	return ..()
 
+/datum/antagonist/werewolf/proc/send_role_guidance()
+	to_chat(owner.current, span_userdanger(role_selection_intro + "<br><br>Use this guidance as the baseline for playing a verevolf. Adapt it to the scene and the people involved, and aim to follow its intent throughout the round." + "<br><br>The curse running through your veins has turned you into an intelligent beast of lust and desire." + "<br><br>While werewolves are quite powerful, the goal is for them to be lustful beasts. Your intent should be to fuck, although violence is a valid path to accomplish this: avoid finishing off opponents, give them room to retreat and repair, check their ERP notes and capture the wounded. Give them a tactful fight, and wrap it up with a scene when possible." + "<br><br>Ideally, keep more to the Terrorbog and the outskirts or flanks of Lowtown. Be subtle in highly populated areas, especially Hightown. When pursued by a large group, fight with the intent to scare them off, to retreat to a secluded area and to stay alive. But avoid always running away without a fight: combat is fun, after all." + "<br><br>The only method of infection is your \"<b>Voluntary Bite</b>\" ability. After you transform you'll remain a werewolf until using the \"<b>Give In To Daylight</b>\" ability, to detransform during daytime."))
+
 /datum/antagonist/werewolf/lesser/greet()
-	// leave this empty so that lesser verevolf's dont get the greeting on bite.
-	// there is probably a better way to do this but this works until sm1 smarter inevitably rewrites WW.
+	// Voluntary Bite sends the guidance after the recipient accepts and gains the role.
+	return
 
 /mob/living/carbon/human/proc/can_werewolf()
-	if(!mind)
+	if(!mind || !meets_antagonist_min_pq(ckey || mind.key, ROLE_WEREWOLF))
 		return FALSE
 	if(mind.has_antag_datum(/datum/antagonist/vampire))
 		return FALSE
@@ -153,16 +162,18 @@
 	if(!can_receive_werewolf_bite(source) || mind != recipient_mind || client != recipient_client || source.mind.has_antag_datum(/datum/antagonist/werewolf) != source_werewolf)
 		to_chat(src, span_warning("The moment to accept the curse has passed."))
 		return
-	if(!werewolf_check())
+	var/datum/antagonist/werewolf/wolfy = werewolf_check()
+	if(!wolfy)
 		return
 	to_chat(src, span_userdanger("The verevolf's curse takes root within me!"))
+	wolfy.send_role_guidance()
 	to_chat(source, span_notice("[src] accepts the verevolf's curse."))
 	log_combat(source, src, "converted into a verevolf through a voluntary bite")
 
 /mob/living/carbon/human/proc/werewolf_feed(mob/living/carbon/human/target, healing_amount = 10)
 	if(!istype(target))
 		return
-	if(has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder) || has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+	if(is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
 		to_chat(src, span_notice("My power is weakened, I cannot heal!"))
 		return
 	if(target.mind)
@@ -255,7 +266,7 @@
 
 /datum/intent/mace/smash/werewolf
 	name = "thrash"
-	desc = "A powerful, smash of lycan muscle that deals normal damage but can throw a standing opponent back and slow them down, based on your strength. Ineffective below 10 strength. Slowdown & Knockback scales to your Strength up to 15 (1 - 5 tiles). Cannot be used consecutively more than every 5 seconds on the same target. Prone targets halve the knockback distance."
+	desc = "A powerful smash of lycan muscle that knocks back and slows the target at 10 Strength or higher. Knockback ranges from 1 to 4 tiles, scaling up to 14 Strength. Prone targets halve the knockback distance. A partial charge limits knockback to 1 tile. The same target can only be knocked back once every 5 seconds."
 	icon_state = "insmash"
 	chargetime = 1
 	penfactor = 60
@@ -282,7 +293,7 @@
 	sharpness = IS_SHARP
 	parrysound = "bladedmedium"
 	swingsound = BLADEWOOSH_MED
-	possible_item_intents = list(/datum/intent/simple/werewolf)
+	possible_item_intents = list(/datum/intent/simple/werewolf, /datum/intent/mace/smash/werewolf)
 	parrysound = list('sound/combat/parry/parrygen.ogg')
 	embedding = list("embedded_pain_multiplier" = 0, "embed_chance" = 0, "embedded_fall_chance" = 0)
 	item_flags = DROPDEL

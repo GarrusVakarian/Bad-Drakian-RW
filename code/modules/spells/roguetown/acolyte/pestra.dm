@@ -23,6 +23,11 @@
 	if(ishuman(targets[1]))
 		var/mob/living/carbon/human/human_target = targets[1]
 		human_target.check_for_injuries(user)
+		var/list/missing_organs = human_target.get_missing_organs()
+		if(length(missing_organs))
+			to_chat(user, span_boldwarning("Missing organs: [english_list(missing_organs)]."))
+		else
+			to_chat(user, span_notice("No missing organs detected."))
 		if(HAS_TRAIT(human_target, TRAIT_DEADITE))
 			to_chat(user, span_necrosis("They are infected and have already turned into a DEADITE!"))
 			to_chat(user, span_infection("Their rot must be cured to prevent them from spreading the infection!"))
@@ -47,6 +52,11 @@
 				to_chat(user, span_warning("The body is wracked by toxicity."))
 			if(150 to INFINITY)
 				to_chat(user, span_necrosis("The body is devastated by toxicity."))
+
+		if(isconstruct(human_target) || isdoll(human_target))
+			to_chat(user, span_notice("Their body is that of metal and gears."))
+		if(isooze(human_target))
+			to_chat(user, span_notice("Their body is that of toxic goo."))
 
 		return TRUE
 	revert_cast()
@@ -283,14 +293,13 @@
 		return TRUE
 	if(SSchimeric_tech.get_node_status("INFESTATION_ROT_SNACKS") && istype(target, /obj/item/reagent_containers/food/snacks))
 		var/obj/item/reagent_containers/food/snacks/snack = target
-		if(snack.eat_effect == /datum/status_effect/debuff/rotfood)
+		if(snack.eat_effect == /datum/status_effect/debuff/rotfood || !snack.become_rotten())
 			revert_cast()
 			return FALSE
 
 		var/total_charge = 5
 		var/rotted_count = 1
 		var/search_count = SSchimeric_tech.get_infestation_food_rot_count()
-		snack.become_rotten()
 
 		var/list/potential_snacks = range(1, snack.loc)
 		var/list/valid_snacks = list()
@@ -306,7 +315,8 @@
 		for(var/obj/item/reagent_containers/food/snacks/extra_snack in valid_snacks)
 			if(rotted_count >= search_count)
 				break
-			extra_snack.become_rotten()
+			if(!extra_snack.become_rotten())
+				continue
 			total_charge += 5
 			rotted_count++
 		if(rotted_count <= 1)

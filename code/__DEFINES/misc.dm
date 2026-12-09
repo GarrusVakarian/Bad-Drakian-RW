@@ -41,10 +41,13 @@
 #define LEGSLEEVE_LAYER			35
 #define SHOESLEEVE_LAYER		34
 #define SHIRT_LAYER				33
+// Side-facing arm skin and its markings belong behind the main shirt and bracer sprites.
+#define ARM_SKIN_LAYER			33.2
 #define WRISTS_LAYER			32
 #define ARMOR_LAYER				31
 #define TABARD_LAYER			30
 #define BELT_LAYER				29		//only when looking south
+#define BODY_BELLY_LAYER		33.4
 #define UNDER_CLOAK_LAYER		28
 #define HANDS_PART_LAYER		27
 #define GLOVES_LAYER			26
@@ -53,6 +56,8 @@
 #define WRISTSLEEVE_LAYER		23
 #define ARMORSLEEVE_LAYER		22
 #define GLOVESLEEVE_LAYER		21
+// Exposed chest artwork draws above arm equipment, including bracers worn over gloves.
+#define EXPOSED_CHEST_LAYER		20.25
 #define RING_LAYER				20
 #define GLASSES_LAYER			19
 #define NECK_LAYER				18
@@ -73,7 +78,7 @@
 #define SUNDER_LAYER			3
 #define FIRE_LAYER				2		//If you're on fire
 #define TURF_LAYER				1		//If you're on fire
-#define TOTAL_LAYERS			56		//KEEP THIS UP-TO-DATE OR SHIT WILL BREAK ;_;
+#define TOTAL_LAYERS			57		//KEEP THIS UP-TO-DATE OR SHIT WILL BREAK ;_;
 
 #define BACK_CLOAK_SOUTH_LAYER		(BODY_BEHIND_LAYER+1)
 
@@ -330,8 +335,9 @@ GLOBAL_LIST_INIT(pda_styles, sortList(list(MONO, VT, ORBITRON, SHARE)))
 #define ADMIN_COLOUR_PRIORITY 		1 //only used by rare effects like greentext coloring mobs and when admins varedit color
 #define TEMPORARY_COLOUR_PRIORITY 	2 //e.g. purple effect of the revenant on a mob, black effect when mob electrocuted
 #define WASHABLE_COLOUR_PRIORITY 	3 //color splashed onto an atom (e.g. paint on turf)
-#define FIXED_COLOUR_PRIORITY 		4 //color inherent to the atom (e.g. blob color)
-#define COLOUR_PRIORITY_AMOUNT 4 //how many priority levels there are.
+#define POLISH_COLOUR_PRIORITY 		4 //compound tint during metal polishing
+#define FIXED_COLOUR_PRIORITY 		5 //color inherent to the atom (e.g. blob color)
+#define COLOUR_PRIORITY_AMOUNT FIXED_COLOUR_PRIORITY
 
 //Endgame Results
 #define NUKE_NEAR_MISS 1
@@ -504,3 +510,8 @@ GLOBAL_LIST_INIT(pda_styles, sortList(list(MONO, VT, ORBITRON, SHARE)))
 #define INHAND_BEHIND 2
 #define ONMOB_TAG 1
 #define ONMOB_PROP 2
+
+#define UNDER_ARMOR_CACHE_INDEX	57		// Cache only; use UNDER_ARMOR_LAYER for the fractional render layer.
+#define UNDER_ARMORSLEEVE_LAYER		(ARMORSLEEVE_LAYER+0.5)
+#define OVER_GLOVES_LAYER			(GLOVESLEEVE_LAYER-0.5)
+#define OVER_ARMOR_LAYER			(ARMOR_LAYER-0.5)

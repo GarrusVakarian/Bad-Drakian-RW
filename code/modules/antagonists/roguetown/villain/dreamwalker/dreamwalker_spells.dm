@@ -1,7 +1,7 @@
 
 /obj/effect/proc_holder/spell/invoked/mark_target
 	name = "Mark Target"
-	desc = "Marks a dead player first, regardless of job. If no dead mark is available, it chooses an eligible living player. Use Track Marked Target to recover Sylveric. Hit a living mark with a dream weapon to summon them later."
+	desc = "Favors fallen players and risen player deadites of any job before choosing a living mark. The mark stays if a corpse rises. Channel Track Marked Target for 10 seconds beside a downed deadite to cure them for one Sylveric. Hit an ordinary living mark with a dream weapon to summon them later."
 	releasedrain = 75
 	chargedrain = 1
 	chargetime = 1.5 SECONDS
@@ -35,6 +35,8 @@
 	var/mob/living/marked_target = null
 	var/obj/effect/proc_holder/spell/invoked/track_mark/tracking_spell = null
 	var/living_mark_identity
+	var/datum/mind/living_mark_mind
+	var/datum/component/dreamwalker_mark/living_mark_component
 	var/list/failed_corpse_marks
 
 /obj/effect/proc_holder/spell/invoked/mark_target/Destroy()
@@ -59,34 +61,123 @@
 	tracking_spell = new
 	tracking_spell.marked_target = target
 	tracking_spell.parent_spell = src
-	tracking_spell.revival_mark = (target.stat == DEAD)
+	tracking_spell.revival_mark = (target.stat == DEAD || is_player_deadite(target))
+	if(tracking_spell.revival_mark)
+		tracking_spell.revival_mind = target.mind
 	user.mind.AddSpell(tracking_spell)
 
-	var/datum/component/dreamwalker_mark/mark_component = user.GetComponent(/datum/component/dreamwalker_mark)
-	if(!mark_component)
-		mark_component = user.AddComponent(/datum/component/dreamwalker_mark)
 	if(tracking_spell.revival_mark)
-		mark_component.set_marked_target(null)
-		RegisterSignal(target, COMSIG_LIVING_BECAME_ALIVE, PROC_REF(on_corpse_mark_revived))
+		watch_revival_mark(target)
 	else
+		var/datum/component/dreamwalker_mark/mark_component = user.GetComponent(/datum/component/dreamwalker_mark)
+		if(!mark_component)
+			mark_component = user.AddComponent(/datum/component/dreamwalker_mark)
 		living_mark_identity = mark_identity(target)
-		mark_component.set_marked_target(target)
-		RegisterSignal(target, COMSIG_LIVING_DEATH, PROC_REF(on_living_mark_died))
+		living_mark_mind = target.mind
+		if(istype(mark_component))
+			living_mark_component = mark_component
+			mark_component.set_marked_target(target)
+		watch_living_mark(target)
 	to_chat(user, span_notice("You mark [target.real_name] for pursuit."))
 	return TRUE
 
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/watch_living_mark(mob/living/target)
+	RegisterSignal(target, COMSIG_MIND_TRANSFER, PROC_REF(on_living_mark_transferred))
+	RegisterSignal(target, COMSIG_LIVING_DEATH, PROC_REF(on_living_mark_died))
+	RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_living_mark_deleted))
+	RegisterSignal(target, COMSIG_HUMAN_BECAME_DEADITE, PROC_REF(on_living_mark_became_deadite))
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/unwatch_living_mark(mob/living/target)
+	UnregisterSignal(target, list(COMSIG_MIND_TRANSFER, COMSIG_LIVING_DEATH, COMSIG_QDELETING, COMSIG_HUMAN_BECAME_DEADITE))
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/watch_revival_mark(mob/living/target)
+	RegisterSignal(target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH, SIGNAL_REMOVETRAIT(TRAIT_DEADITE)), PROC_REF(on_revival_mark_changed))
+	RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_revival_mark_deleted))
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_became_deadite(mob/living/target)
+	SIGNAL_HANDLER
+	promote_deadite_mark(target)
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/promote_deadite_mark(mob/living/target)
+	if(QDELETED(target) || target != marked_target || QDELETED(tracking_spell) || tracking_spell.mark_lost || tracking_spell.revival_mark)
+		return FALSE
+	if(target.mind != living_mark_mind || !is_player_deadite(target))
+		return FALSE
+	unwatch_living_mark(target)
+	tracking_spell.revival_mark = TRUE
+	tracking_spell.revival_mind = living_mark_mind
+	tracking_spell.body_revision++
+	watch_revival_mark(target)
+	if(!QDELETED(living_mark_component))
+		living_mark_component.set_marked_target(null)
+	living_mark_component = null
+	living_mark_mind = null
+	living_mark_identity = null
+	to_chat(action?.owner, span_notice("My mark has risen as a deadite. I can still draw out the rot."))
+	return TRUE
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_transferred(mob/living/previous_body, mob/new_body)
+	SIGNAL_HANDLER
+	if(previous_body != marked_target || QDELETED(tracking_spell) || tracking_spell.mark_lost || new_body == previous_body)
+		return
+	if(!isliving(new_body) || QDELETED(new_body) || !living_mark_mind || new_body.mind != living_mark_mind)
+		lose_mark(living_mark_identity)
+		return
+	var/mob/living/new_target = new_body
+	if(new_target.stat == DEAD)
+		lose_mark(living_mark_identity)
+		return
+
+	unwatch_living_mark(previous_body)
+	marked_target = new_target
+	tracking_spell.marked_target = new_target
+	tracking_spell.body_revision++
+	watch_living_mark(new_target)
+	if(promote_deadite_mark(new_target))
+		return
+	if(!QDELETED(living_mark_component) && living_mark_component.marked_target == previous_body)
+		living_mark_component.move_mark_to(new_target)
+
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_died(mob/living/target)
+	SIGNAL_HANDLER
+	if(QDELETED(tracking_spell) || tracking_spell.mark_lost)
+		return
+	// Temporary forms can return the mind to a living body after the death signal.
+	addtimer(CALLBACK(src, PROC_REF(resolve_living_mark_death), tracking_spell, tracking_spell.body_revision), 0)
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/resolve_living_mark_death(obj/effect/proc_holder/spell/invoked/track_mark/previous_spell, started_revision)
+	if(QDELETED(previous_spell) || tracking_spell != previous_spell || previous_spell.body_revision != started_revision)
+		return
+	lose_mark(living_mark_identity)
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_living_mark_deleted(mob/living/target)
 	SIGNAL_HANDLER
 	lose_mark(living_mark_identity)
 
-/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_corpse_mark_revived(mob/living/target)
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_revival_mark_changed(mob/living/target)
 	SIGNAL_HANDLER
-	if(QDELETED(tracking_spell) || tracking_spell.performing_revival)
+	if(QDELETED(tracking_spell) || tracking_spell.mark_lost || tracking_spell.performing_revival)
 		return
-	queue_mark_reroll("My mark escaped Necra's grasp without my intervention. The dream seeks another.")
+	// The alive signal fires before the deadite transformation applies its traits.
+	addtimer(CALLBACK(src, PROC_REF(recheck_revival_mark), tracking_spell, target), 0)
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/recheck_revival_mark(obj/effect/proc_holder/spell/invoked/track_mark/previous_spell, mob/living/target)
+	if(QDELETED(previous_spell) || tracking_spell != previous_spell || marked_target != target || previous_spell.performing_revival || previous_spell.mark_lost)
+		return
+	if(previous_spell.can_track_revival_target(target))
+		return
+	if(!QDELETED(target) && target.stat != DEAD)
+		queue_mark_reroll("My mark escaped Necra's grasp without my intervention. The dream seeks another.", mark_identity(target))
+	else
+		lose_mark()
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/on_revival_mark_deleted()
+	SIGNAL_HANDLER
+	lose_mark()
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/lose_mark(excluded_identity)
-	if(!QDELETED(tracking_spell) && tracking_spell.revival_mark && !tracking_spell.mark_lost && !QDELETED(marked_target))
+	var/mob/living/carbon/human/revival_body = marked_target
+	if(!QDELETED(tracking_spell) && tracking_spell.revival_mark && !tracking_spell.mark_lost && istype(revival_body) && !QDELETED(revival_body) && !revival_body.buried)
 		LAZYSET(failed_corpse_marks, marked_target, TRUE)
 	queue_mark_reroll("My mark is grasped by Necra. The dream seeks another.", excluded_identity)
 
@@ -113,6 +204,7 @@
 	var/list/returnable_bodies = list()
 	var/list/spirit_keys = list()
 	var/list/living_targets = list()
+	var/list/revival_targets = list()
 	for(var/mob/player as anything in GLOB.player_list)
 		if(QDELETED(player))
 			continue
@@ -133,18 +225,29 @@
 			if(mind_key)
 				spirit_keys[mind_key] = TRUE
 
-	var/list/corpse_targets = list()
 	for(var/mob/living/carbon/human/corpse in GLOB.dead_mob_list)
 		if(corpse != user && corpse != marked_target && is_valid_target(corpse, returnable_bodies, spirit_keys, excluded_identity))
-			corpse_targets += corpse
-	return length(corpse_targets) ? corpse_targets : living_targets
+			revival_targets += corpse
+	// Logged-out characters are removed from player_list but their bodies can still be cured.
+	for(var/mob/living/carbon/human/deadite as anything in GLOB.human_list)
+		if(deadite == user || deadite == marked_target || !is_player_deadite(deadite))
+			continue
+		if(deadite.buried || failed_corpse_marks?[deadite] || !get_turf(deadite) || (excluded_identity && excluded_identity == mark_identity(deadite)))
+			continue
+		revival_targets += deadite
+	return length(revival_targets) ? revival_targets : living_targets
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/is_player_deadite(mob/living/carbon/human/target)
+	if(!istype(target) || QDELETED(target) || target.stat == DEAD || target.contract_spawned || istype(target, /mob/living/carbon/human/species/npc/deadite))
+		return FALSE
+	return target.mind?.current == target && ckey(target.mind.key) && HAS_TRAIT(target, TRAIT_DEADITE) && target.is_risen_deadite()
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/is_valid_target(mob/living/carbon/human/target, list/returnable_bodies, list/spirit_keys, excluded_identity)
 	if(QDELETED(target) || !target.mind || (excluded_identity && excluded_identity == mark_identity(target)))
 		return FALSE
 	if(target.stat != DEAD)
-		return (target.mind.assigned_role in valid_target_roles) && has_target_player(target)
-	if(failed_corpse_marks?[target] || !get_turf(target) || target.mob_biotypes & MOB_UNDEAD || HAS_TRAIT(target, TRAIT_DNR) || HAS_TRAIT(target, TRAIT_NECRAS_VOW))
+		return (target.mind.assigned_role in valid_target_roles) && has_target_player(target) && !HAS_TRAIT(target, TRAIT_DEADITE) && !target.is_risen_deadite()
+	if(target.buried || failed_corpse_marks?[target] || !get_turf(target) || target.mob_biotypes & MOB_UNDEAD || HAS_TRAIT(target, TRAIT_DNR) || HAS_TRAIT(target, TRAIT_NECRAS_VOW))
 		return FALSE
 	if(!target.get_bodypart(BODY_ZONE_HEAD) || !target.getorganslot(ORGAN_SLOT_BRAIN) || !target.getorganslot(ORGAN_SLOT_HEART) || target.has_foreign_brain())
 		return FALSE
@@ -155,8 +258,12 @@
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/remove_mark(datum/mind/caster)
 	if(marked_target)
-		UnregisterSignal(marked_target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH))
+		UnregisterSignal(marked_target, list(COMSIG_LIVING_BECAME_ALIVE, COMSIG_LIVING_DEATH, COMSIG_MIND_TRANSFER, COMSIG_QDELETING, COMSIG_HUMAN_BECAME_DEADITE, SIGNAL_REMOVETRAIT(TRAIT_DEADITE)))
 		marked_target = null
+	if(!QDELETED(living_mark_component))
+		living_mark_component.set_marked_target(null)
+	living_mark_component = null
+	living_mark_mind = null
 	living_mark_identity = null
 	if(!QDELETED(tracking_spell))
 		caster?.spell_list -= tracking_spell
@@ -164,13 +271,15 @@
 
 /obj/effect/proc_holder/spell/invoked/track_mark
 	name = "Track Marked Target"
-	desc = "Track your mark. Extract Sylveric from an adjacent, downed mark who was chosen alive. A mark chosen dead must be revived through this spell to yield an ingot."
+	desc = "Track your mark. Stand beside a corpse to revive them or beside a downed deadite to cure them. You can also extract Sylveric from a downed living mark."
 	recharge_time = 2 SECONDS
 	var/mob/living/marked_target = null
 	var/obj/effect/proc_holder/spell/invoked/mark_target/parent_spell = null
 	var/revival_mark = FALSE
+	var/datum/mind/revival_mind
 	var/performing_revival = FALSE
 	var/mark_lost = FALSE
+	var/body_revision = 0
 	releasedrain = 75
 	chargedrain = 1
 	chargetime = 0
@@ -183,7 +292,7 @@
 	associated_skill = /datum/skill/magic/arcane
 
 /obj/effect/proc_holder/spell/invoked/track_mark/cast(list/targets, mob/user)
-	if(mark_lost)
+	if(mark_lost || performing_revival)
 		return
 	var/mob/living/mark = marked_target
 	if(QDELETED(mark))
@@ -192,6 +301,9 @@
 			return
 		to_chat(user, span_warning("The mark has faded!"))
 		user.mind.RemoveSpell(src)
+		return
+	if(revival_mark && !can_track_revival_target(mark))
+		parent_spell?.lose_mark()
 		return
 
 	var/turf/user_turf = get_turf(user)
@@ -203,35 +315,36 @@
 			parent_spell?.lose_mark()
 		return
 
-	if(user_turf.z != target_turf.z)
-		// Different z-level
-		var/z_direction = "unknown"
-		if(user_turf.z > target_turf.z)
-			z_direction = "below"
-		else
-			z_direction = "above"
+	var/mark_name = html_encode(mark.real_name)
+	var/destination = describe_cross_map_tracking(user_turf, target_turf)
+	if(destination)
+		to_chat(user, span_notice("[mark_name] is [destination]."))
+		return
 
-		to_chat(user, span_notice("The target is on a level [z_direction] you."))
+	if(user_turf.z != target_turf.z)
+		to_chat(user, span_notice("[mark_name] is [describe_cross_level_tracking(user_turf, target_turf)]."))
 	else
 		// Same z-level
 		var/distance = get_dist(user, mark)
 		var/direction = get_dir(user, mark)
 
 		if(distance == 0)
-			to_chat(user, span_notice("The target is here!"))
+			to_chat(user, span_notice("[mark_name] is here!"))
 		else
 			var/direction_text = dir2text(direction)
-			to_chat(user, span_notice("The target is [distance] tiles away to the [direction_text]."))
+			to_chat(user, span_notice("[mark_name] is [distance] tiles away to the [direction_text]."))
 
 	if(!user.Adjacent(mark))
 		return
+	var/curing_deadite = revival_mark && mark.stat != DEAD
 	if(revival_mark)
-		if(mark.stat != DEAD)
-			return
-		if(mark.mob_biotypes & MOB_UNDEAD)
-			parent_spell?.lose_mark()
-			return
-		to_chat(user, span_notice("You reach into the dream to bring your mark back."))
+		if(curing_deadite)
+			if(!mark.surrendering && (mark.mobility_flags & MOBILITY_STAND))
+				to_chat(user, span_warning("My mark must be downed before I can draw out the rot."))
+				return
+			to_chat(user, span_notice("You reach into the dream to draw the rot from your mark."))
+		else
+			to_chat(user, span_notice("You reach into the dream to bring your mark back."))
 	else
 		if(mark.stat == DEAD)
 			to_chat(user, span_warning("I can only pull metal from this mark while they live."))
@@ -240,29 +353,34 @@
 			return
 		to_chat(user, span_notice("The target is vulnerable. You begin to pull metal from their mind..."))
 
-	var/completed = do_after(user, 10 SECONDS, target = mark)
+	var/started_revision = body_revision
+	var/datum/mind/casting_mind = user.mind
+	var/completed = do_after(user, 10 SECONDS, target = mark, extra_checks = CALLBACK(src, PROC_REF(can_continue_channel), user, mark, started_revision, casting_mind, curing_deadite))
 	if(QDELETED(src) || QDELETED(user) || mark_lost)
 		return
-	if(revival_mark && (QDELETED(mark) || mark.mob_biotypes & MOB_UNDEAD))
+	if(revival_mark && !can_track_revival_target(mark))
 		parent_spell?.lose_mark()
 		return
-	if(!completed)
+	if(!completed || !can_continue_channel(user, mark, started_revision, casting_mind, curing_deadite))
 		to_chat(user, span_warning("You were interrupted."))
 		return
-	if(marked_target != mark || QDELETED(mark))
-		to_chat(user, span_warning("The mark has faded!"))
-		return
 	if(revival_mark)
-		if(mark.stat != DEAD)
-			return
-		var/obj/effect/proc_holder/spell/invoked/resurrect/abyssor/rite = new
 		performing_revival = TRUE
-		var/succeeded = rite.perform_revival(list(mark), user)
+		var/succeeded
+		if(curing_deadite)
+			succeeded = remove_rot(target = mark, user = user, method = "dreamwalker", lethal = FALSE)
+		else
+			var/obj/effect/proc_holder/spell/invoked/resurrect/abyssor/rite = new
+			succeeded = rite.perform_revival(list(mark), user)
+			qdel(rite)
 		performing_revival = FALSE
-		qdel(rite)
-		if(!succeeded || QDELETED(mark) || mark.stat == DEAD)
+		if(!succeeded || QDELETED(mark) || mark.stat == DEAD || mark.mind != revival_mind || HAS_TRAIT(mark, TRAIT_DEADITE))
 			parent_spell?.lose_mark()
 			return
+		if(curing_deadite)
+			mark.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)
+			mark.apply_status_effect(/datum/status_effect/debuff/dreamfiend_curse)
+			mark.visible_message(span_notice("The rot leaves [mark]'s body!"), span_green("I feel the rot leave my body!"))
 		playsound(mark, 'sound/magic/whale.ogg', 50, TRUE)
 	else
 		if(mark.stat == DEAD)
@@ -281,6 +399,23 @@
 		parent_spell.remove_mark(user.mind)
 	else
 		user.mind.RemoveSpell(src)
+
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/is_risen_mark(mob/living/carbon/human/target)
+	return parent_spell && parent_spell.is_player_deadite(target)
+
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/can_track_revival_target(mob/living/carbon/human/target)
+	if(!istype(target) || QDELETED(target) || target.buried || !revival_mind || target.mind != revival_mind)
+		return FALSE
+	return target.stat == DEAD ? !(target.mob_biotypes & MOB_UNDEAD) : is_risen_mark(target)
+
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/can_continue_channel(mob/user, mob/living/target, started_revision, datum/mind/casting_mind, curing_deadite = FALSE)
+	if(mark_lost || performing_revival || QDELETED(user) || user.mind != casting_mind || QDELETED(target) || marked_target != target || body_revision != started_revision || !user.Adjacent(target))
+		return FALSE
+	if(!revival_mark)
+		return !HAS_TRAIT(target, TRAIT_DEADITE)
+	if(!can_track_revival_target(target))
+		return FALSE
+	return curing_deadite ? (target.stat != DEAD && (target.surrendering || !(target.mobility_flags & MOBILITY_STAND))) : target.stat == DEAD
 
 /obj/effect/proc_holder/spell/invoked/jaunt
 	name = "Dream Jaunt"
@@ -388,8 +523,13 @@
 		return
 
 	to_chat(target, span_userdanger("YOU CAN FEEL THE DREAMWALKER BEGIN TO SUMMON YOU BY FORCE."))
-	if(!do_after(user, 20 SECONDS, FALSE, user))
-		to_chat(user, span_warning("You must stand still to summon your target!"))
+	var/started_revision = mark_component.body_revision
+	var/datum/mind/casting_mind = user.mind
+	var/completed = do_after(user, 20 SECONDS, FALSE, user, extra_checks = CALLBACK(mark_component, TYPE_PROC_REF(/datum/component/dreamwalker_mark, can_continue_summon), target, started_revision))
+	if(QDELETED(src) || QDELETED(user) || QDELETED(mark_component))
+		return FALSE
+	if(!completed || user.mind != casting_mind || !mark_component.can_continue_summon(target, started_revision))
+		to_chat(user, span_warning("The summoning was interrupted."))
 		// Counts as a finished spellcast to make it impossible to spam your target with messages...
 		return TRUE
 
@@ -409,8 +549,7 @@
 		to_chat(user, span_warning("You summon [target] to your location!"))
 		to_chat(target, span_userdanger("You're violently pulled through the dream realm to [user]'s location!"))
 		// Reset mark after teleport.
-		target.remove_status_effect(/datum/status_effect/dream_mark)
-		mark_component.marked_target = null
+		mark_component.set_marked_target(null, keep_summon_spell = TRUE)
 		return TRUE
 
 	qdel(portal)
@@ -494,7 +633,15 @@
 
 /obj/effect/proc_holder/spell/self/wake_from_dream
 	name = "Wake from the Dream"
-	desc = "Return to your old life. You cannot take up the Dreamwalker mantle again this round."
+	desc = "Channel for 30 seconds to return to your old life. Moving or swapping hands interrupts the cast. You cannot take up the Dreamwalker mantle again this round."
+	var/wake_interrupted = FALSE
+
+/obj/effect/proc_holder/spell/self/wake_from_dream/proc/on_wake_hand_swap()
+	SIGNAL_HANDLER
+	wake_interrupted = TRUE
+
+/obj/effect/proc_holder/spell/self/wake_from_dream/proc/can_continue_wake(mob/living/user, client/casting_client)
+	return !wake_interrupted && user.client == casting_client
 
 /obj/effect/proc_holder/spell/self/wake_from_dream/cast(list/targets, mob/living/user)
 	var/datum/antagonist/dreamwalker/dreamwalker = user.mind?.has_antag_datum(/datum/antagonist/dreamwalker)
@@ -505,6 +652,26 @@
 		to_chat(user, span_warning("I must be in my own body and finish what I am doing before I can wake."))
 		revert_cast(user)
 		return FALSE
+	var/coefficient = user.do_after_coefficent()
+	if(coefficient <= 0)
+		revert_cast(user)
+		return FALSE
+	var/client/casting_client = user.client
+	var/atom/start_location = user.loc
+	wake_interrupted = FALSE
+	// An active item check cannot distinguish two empty hands.
+	RegisterSignal(user, COMSIG_CARBON_SWAPHANDS, PROC_REF(on_wake_hand_swap))
+	to_chat(user, span_notice("I begin to wake from the dream. I must stay still and keep the same hand active."))
+	// Keep the 30-second channel independent of timed-action speed modifiers.
+	var/completed = do_after(user, (30 SECONDS) / coefficient, needhand = FALSE, extra_checks = CALLBACK(src, PROC_REF(can_continue_wake), user, casting_client))
+	if(QDELETED(src) || QDELETED(user))
+		return FALSE
+	UnregisterSignal(user, COMSIG_CARBON_SWAPHANDS)
+	if(!completed || !can_continue_wake(user, casting_client) || user.loc != start_location || user.stat || user.IsStun() || user.IsParalyzed() || QDELETED(dreamwalker) || user.mind != dreamwalker.owner || dreamwalker.dream_body != user || dreamwalker.has_awakened)
+		to_chat(user, span_warning("My attempt to wake is interrupted."))
+		revert_cast(user)
+		return FALSE
+
 	// The spell removes itself after the cast finishes.
 	addtimer(CALLBACK(dreamwalker, TYPE_PROC_REF(/datum/antagonist/dreamwalker, wake_from_dream), user), 0)
 	return TRUE

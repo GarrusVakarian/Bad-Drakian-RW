@@ -159,10 +159,10 @@ const DrainOptionsRow = ({
           </Stack.Item>
           <Stack.Item ml="auto">
             <Tooltip
-              content="Applies the next time you become a Gnoll."
+              content="Applies the next time you become a Gnoll, Dragon, or Werewolf."
               position="bottom"
             >
-              <span>Gnoll drain:</span>
+              <span>Villain drain:</span>
             </Tooltip>
           </Stack.Item>
           <Stack.Item>

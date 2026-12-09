@@ -5,66 +5,73 @@
  */
 
 import { pingSoft, pingSuccess } from '../ping/actions';
-import { connectionLost, connectionRestored, roundRestarted } from './actions';
+import {
+  connectionLost,
+  connectionRestored,
+  intentionalDisconnect,
+  reconnectStopped,
+} from './actions';
 import {
   CONNECTION_LOST_AFTER,
-  RECONNECT_INITIAL_DELAY,
   RECONNECT_INTERVAL,
   RECONNECT_TIMEOUT,
 } from './constants';
 import { selectGame } from './selectors';
 
-const withTimestamp = (action) => ({
-  ...action,
-  meta: {
-    ...action.meta,
-    now: Date.now(),
-  },
-});
-
 export const gameMiddleware = (store) => {
   let lastPingedAt;
-  let nextReconnectAt;
+  let nextReconnectAt = 0;
+  let disconnectedIntentionally = false;
 
   setInterval(() => {
     const state = store.getState();
-    if (!state) {
+    if (!state || lastPingedAt === undefined) {
       return;
     }
+
     const game = selectGame(state);
-    const pingsAreFailing =
-      lastPingedAt && Date.now() >= lastPingedAt + CONNECTION_LOST_AFTER;
-    if (!game.connectionLostAt && pingsAreFailing) {
-      store.dispatch(withTimestamp(connectionLost()));
-    }
-    if (game.connectionLostAt && !pingsAreFailing) {
-      store.dispatch(withTimestamp(connectionRestored()));
+    const now = Date.now();
+    if (now < lastPingedAt + CONNECTION_LOST_AFTER) {
+      if (game.connectionLostAt !== null) {
+        nextReconnectAt = 0;
+        store.dispatch(connectionRestored());
+      }
+      return;
     }
 
-    if (
-      game.roundRestartedAt &&
-      pingsAreFailing &&
-      Date.now() >= nextReconnectAt &&
-      Date.now() < game.roundRestartedAt + RECONNECT_TIMEOUT
-    ) {
-      nextReconnectAt = Date.now() + RECONNECT_INTERVAL;
+    if (game.connectionLostAt === null) {
+      store.dispatch(
+        connectionLost({ at: now, reconnecting: !disconnectedIntentionally }),
+      );
+    }
+
+    if (disconnectedIntentionally) {
+      return;
+    }
+
+    const connectionLostAt = game.connectionLostAt ?? now;
+    if (now >= connectionLostAt + RECONNECT_TIMEOUT) {
+      if (game.reconnecting) {
+        store.dispatch(reconnectStopped());
+      }
+      return;
+    }
+
+    if (now >= nextReconnectAt) {
+      nextReconnectAt = now + RECONNECT_INTERVAL;
       Byond.command('.reconnect');
     }
   }, 1000);
 
   return (next) => (action) => {
-    const { type } = action;
-
-    if (type === pingSuccess.type || type === pingSoft.type) {
+    if (action.type === pingSuccess.type || action.type === pingSoft.type) {
       lastPingedAt = Date.now();
-      return next(action);
     }
 
-    if (type === roundRestarted.type) {
-      // The restart notice may arrive before the panel's first ping.
-      lastPingedAt = Date.now();
-      nextReconnectAt = Date.now() + RECONNECT_INITIAL_DELAY;
-      return next(withTimestamp(action));
+    if (action.type === intentionalDisconnect.type) {
+      // A final heartbeat may still arrive. The next login creates a fresh panel.
+      disconnectedIntentionally = true;
+      return next(reconnectStopped());
     }
 
     return next(action);

@@ -13,6 +13,7 @@
  *attackby on the target. If it returns TRUE, the chain will be stopped.
  *and lastly
  *afterattack. The return value does not matter.
+ *Returns TRUE when a combat self-strike is blocked before the hit path.
  */
 /obj/item/proc/melee_attack_chain(mob/user, atom/target, params)
 	if((force || isliving(target)) && !user.can_perform_combat_action(target))
@@ -25,10 +26,19 @@
 		return
 	if(!istype(src, /obj/item/grabbing) && !istype(src, /obj/item/rogueweapon/werewolf_claw) && !istype(src, /obj/item/bodypart))
 		if(HAS_TRAIT(user, TRAIT_CHUNKYFINGERS))
-			to_chat(user, span_warning("...What?"))
-			if(HAS_TRAIT(user, TRAIT_DEADITE))
-				user.drop_all_held_items()
-			return
+			var/self_drinking = target == user \
+				&& user.used_intent?.type == INTENT_POUR \
+				&& HAS_TRAIT(user, TRAIT_DEADITE) \
+				&& istype(src, /obj/item/reagent_containers/glass)
+			var/familiar_eating = target == user \
+				&& istype(user, /mob/living/simple_animal/pet/familiar) \
+				&& istype(src, /obj/item/reagent_containers/food/snacks) \
+				&& !user.cmode && user.used_intent?.type != INTENT_HARM
+			if(!self_drinking && !familiar_eating)
+				to_chat(user, span_warning("...What?"))
+				if(HAS_TRAIT(user, TRAIT_DEADITE))
+					user.drop_all_held_items()
+				return
 		// FAR less aggressive version of chunkyfingers, designed to be used with nudist. Shrimply lets the user still use neat stuff like orison without letting them weaponize.
 		if(HAS_TRAIT(user, TRAIT_GNARLYDIGITS))
 			if(istype(src, /obj/item/rogueweapon) && !istype(src, /obj/item/rogueweapon/werewolf_claw) && !istype(src, /obj/item/rogueweapon/surgery/cautery/branding))
@@ -46,6 +56,15 @@
 		return
 	if(pre_attack(target, user, params))
 		return
+	// Tool actions above still take precedence over an attack intent.
+	if(target == user && user.blocks_combat_self_hits())
+		if((istype(src, /obj/item/rogueweapon) || istype(src, /obj/item/broom)) && force && !(item_flags & NOBLUDGEON) && !user.used_intent?.no_attack)
+			return TRUE
+		// Conjured blades use the touch item hierarchy and spend charges in afterattack.
+		if(istype(src, /obj/item/melee/touch_attack/rogueweapon))
+			return TRUE
+		if(istype(src, /obj/item/gun) && user.used_intent?.tranged)
+			return TRUE
 	if(target.attackby(src,user, params))
 		return
 	if(QDELETED(src) || QDELETED(target))
@@ -88,6 +107,9 @@
 	if(..())
 		return TRUE
 	user.changeNext_move(user.get_rmb_clickcd(user.used_intent.clickcd))
+	// Combat self-use still reaches utility overrides without counting as an incoming hit.
+	if(src == user && user.blocks_combat_self_hits())
+		return I.attack(src, user)
 	for(var/obj/item/clothing/worn_thing in get_equipped_items(include_pockets = TRUE))//checks clothing worn by src.
 	// Things that are supposed to be worn, being held = cannot block
 		if(isclothing(worn_thing))
@@ -102,6 +124,8 @@
 #define ATTACK_OVERRIDE_NODEFENSE 2
 
 /obj/item/proc/attack(mob/living/M, mob/living/user)
+	if(M == user && user.blocks_combat_self_hits() && force && !(item_flags & NOBLUDGEON) && !user.used_intent?.no_attack)
+		return FALSE
 	if(!user.can_perform_combat_action(M))
 		return FALSE
 	var/override_status
@@ -163,10 +187,13 @@
 
 	var/datum/intent/cached_intent = user.used_intent
 	if(swingdelay)
+		var/pin_sequence = user.tackle_pin_sequence
 		if(!user.used_intent.noaa && isnull(user.mind))
 			if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
 				user.do_attack_animation(M, user.used_intent.animname, user.used_intent.masteritem, used_intent = user.used_intent, simplified = TRUE)
 		sleep(swingdelay)
+		if(QDELETED(user) || user.tackle_pin_sequence != pin_sequence)
+			return
 	if(user.a_intent != cached_intent)
 		return
 	if(QDELETED(src) || QDELETED(M))
@@ -509,14 +536,24 @@
 
 /obj/attacked_by(obj/item/I, mob/living/user)
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	var/newforce = get_complex_damage(I, user, blade_dulling)
-	if(isclothing(src) || istype(src, /obj/item/rogueweapon))
-		newforce = min(newforce, 5)
-	newforce *= isnull(user.used_intent.demolition_mod) ? I.demolition_mod : user.used_intent.demolition_mod
+	var/obj/item/clothing/target_armor = isclothing(src) ? src : null
+	var/target_rogueweapon = istype(src, /obj/item/rogueweapon)
+	var/direct_equipment_hit = FALSE
+	if(isturf(loc) && I.damtype == BRUTE)
+		if(target_armor)
+			var/datum/armor/ratings = target_armor.original_armor || target_armor.armor
+			direct_equipment_hit = target_armor.armor_class || (istype(ratings) && (ratings.blunt > 0 || ratings.slash > 0 || ratings.stab > 0 || ratings.piercing > 0))
+		else
+			direct_equipment_hit = target_rogueweapon
+	var/newforce = get_complex_damage(I, user, direct_equipment_hit ? null : blade_dulling)
+	if(!direct_equipment_hit)
+		if(target_armor || target_rogueweapon)
+			newforce = min(newforce, 5)
+		newforce *= isnull(user.used_intent.demolition_mod) ? I.demolition_mod : user.used_intent.demolition_mod
 	if(!newforce)
 		testing("dam33")
 		return 0
-	if(newforce < damage_deflection)
+	if(!direct_equipment_hit && newforce < damage_deflection)
 		testing("dam44")
 		return 0
 	if(user.used_intent.no_attack)
@@ -532,7 +569,15 @@
 			newforce = 1
 	else
 		user.visible_message(span_warning("[user] [verbu] [src] with [I]!"))
-	take_damage(newforce, I.damtype, I.d_type, 1)
+	var/integrity_damage = newforce
+	if(direct_equipment_hit && target_armor)
+		var/penetration = I.d_type == "blunt" ? BLUNT_DEFAULT_PENFACTOR : I.armor_penetration + user.used_intent.penfactor
+		integrity_damage = target_armor.get_combat_integrity_damage(newforce, I.d_type, penetration, user.used_intent.get_integrity_damage_factor(), I)
+	if(direct_equipment_hit)
+		// Some item overrides forward their arguments without declaring the equipment-hit flag.
+		take_damage(integrity_damage, I.damtype, I.d_type, TRUE, null, 0, TRUE)
+	else
+		take_damage(integrity_damage, I.damtype, I.d_type, TRUE)
 	if(newforce > 1)
 		I.take_damage(1, BRUTE, I.d_type)
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_OBJ, I, user)
@@ -624,18 +669,18 @@
 /obj/item/proc/do_special_attack_effect(user, obj/item/bodypart/affecting, intent, mob/living/victim, selzone, thrown = FALSE)
 	SHOULD_CALL_PARENT(TRUE)
 	SEND_SIGNAL(victim, COMSIG_ITEM_ATTACK_EFFECT, user, affecting, intent, selzone, src)
-	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_EFFECT_SELF, user, affecting, intent, victim, selzone)
+	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_EFFECT_SELF, user, affecting, intent, victim, selzone, thrown)
 
 	if(is_silver && HAS_TRAIT(victim, TRAIT_SILVER_WEAK))
 		SEND_SIGNAL(victim, COMSIG_FORCE_UNDISGUISE)
 		var/datum/component/silverbless/blesscomp = GetComponent(/datum/component/silverbless)
 		if(blesscomp?.is_blessed)
 			if(!victim.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder))
-				to_chat(victim, span_danger("Silver rebukes my presence! My vitae smolders, and my powers wane!"))
+				to_chat(victim, span_silver("Silver rebukes my presence! My vitae smolders, and my powers wane!"))
 			victim.adjust_fire_stacks(thrown ? 1 : 3, /datum/status_effect/fire_handler/fire_stacks/sunder/blessed)
 		else
 			if(!victim.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
-				to_chat(victim, span_danger("Blessed silver rebukes my presence! These fires are lashing at my very soul!"))
+				to_chat(victim, span_silver("Blessed silver rebukes my presence! These fires are lashing at my very soul!"))
 			victim.adjust_fire_stacks(thrown ? 1 : 3, /datum/status_effect/fire_handler/fire_stacks/sunder)
 		victim.ignite_mob()
 
@@ -680,13 +725,6 @@
 	send_item_attack_message(I, user, hitlim)
 	if(I.force_dynamic)
 		return TRUE
-
-/mob/living/simple_animal/attacked_by(obj/item/I, mob/living/user)
-	if(I.force_dynamic < force_threshold || I.damtype == STAMINA)
-		playsound(loc, 'sound/blank.ogg', I.get_clamped_volume(), TRUE, -1)
-	else
-		. = ..()
-		I.do_special_attack_effect(user, null, null, src, null)
 
 // Proximity_flag is 1 if this afterattack was called on something adjacent, in your square, or on your person.
 // Click parameters is the params string from byond Click() code, see that documentation.

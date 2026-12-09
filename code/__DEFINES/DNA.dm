@@ -171,10 +171,12 @@
 #define MASSIVE_PENIS_DESCRIPTOR_COLOR "#d61a43"
 /// Percent chance that starting a penetration act with a massive pintle fails because it won't fit.
 #define MASSIVE_PENIS_INSERT_FAIL_CHANCE 20
-/// Percent chance per thrust that the receiver gets an overwhelmed line (low/mid force).
+/// Percent chance per eligible cycle that the receiver gets a thought at Gentle or Firm.
 #define MASSIVE_PENIS_LINE_CHANCE 10
-/// Percent chance per thrust that the receiver gets a panic line (high force and above).
-#define MASSIVE_PENIS_PANIC_LINE_CHANCE 20
+/// Percent chance per eligible cycle that the receiver gets a thought at Rough or higher.
+#define MASSIVE_PENIS_ROUGH_LINE_CHANCE 20
+/// Minimum time between thoughts for the same receiver.
+#define MASSIVE_PENIS_LINE_COOLDOWN (30 SECONDS)
 /// Extra cum bursts a massive pintle adds on orgasm.
 #define MASSIVE_PENIS_EXTRA_LOAD_BURSTS 1
 

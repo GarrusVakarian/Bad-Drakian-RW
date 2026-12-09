@@ -32,6 +32,8 @@
 
 /datum/reagent/consumable/Acoffee/on_mob_life(mob/living/carbon/M)
 	metabolized_acoffee += metabolization_rate
+	var/datum/charflaw/heavy_eyelids/sleepy_vice = M.get_flaw(/datum/charflaw/heavy_eyelids)
+	sleepy_vice?.refresh_stimulation(M)
 
 	// Apply the effects of Acorn Coffee
 	if(ishuman(M))
@@ -85,7 +87,7 @@
 
 /datum/reagent/consumable/milk
 	name = "Milk"
-	nutriment_factor = 4
+	nutriment_factor = 2
 	description = "An opaque white liquid produced by the mammary glands of mammals."
 	color = "#DFDFDF" // rgb: 223, 223, 223
 	taste_description = "milk"
@@ -94,6 +96,30 @@
 	glass_desc = ""
 
 /datum/reagent/consumable/milk/on_mob_life(mob/living/carbon/M)
+	if(M.getBruteLoss() && prob(20))
+		M.heal_bodypart_damage(1,0, 0)
+		. = 1
+	if(ishuman(M))
+		var/mob/living/carbon/human/H = M
+		if(!HAS_TRAIT(H, TRAIT_HEMOPHAGE))
+			H.adjust_hydration(10)
+			if(H.get_blood_volume() < BLOOD_VOLUME_NORMAL)
+				H.set_blood_volume(min(H.get_blood_volume()+10, BLOOD_VOLUME_NORMAL))
+	..()
+
+/datum/reagent/consumable/deliciousmilk
+	name = "Rich Milk"
+	nutriment_factor = 15
+	description = "An opaque white liquid produced by the mammary glands of mammals. Particularly rich in nutrients."
+	color = "#DFDFDF" // rgb: 223, 223, 223
+	taste_description = "delicious, sweet milk"
+	glass_icon_state = "glass_white"
+	glass_name = "glass of milk"
+	glass_desc = ""
+	var/hydration = 10
+
+/datum/reagent/consumable/deliciousmilk/on_mob_life(mob/living/carbon/M)
+	M.apply_status_effect(/datum/status_effect/buff/greatsnackbuff)
 	if(M.getBruteLoss() && prob(20))
 		M.heal_bodypart_damage(1,0, 0)
 		. = 1

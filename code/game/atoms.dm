@@ -170,6 +170,12 @@
 		return list()
 	if(QDELETED(src) || QDELETED(user))
 		return result
+	var/list/cooking_hints
+	if(isitem(src) && SScooking)
+		cooking_hints = SScooking.get_ingredient_examine(src, user)
+	if(length(cooking_hints))
+		result = result.Copy()
+		result += cooking_hints
 	var/list/mechanics = get_mechanics_examine(user)
 	if(!islist(mechanics) || !length(mechanics))
 		return result
@@ -179,7 +185,8 @@
 			lines += "<span class='smallnotice'> - </span>[line]"
 	if(!length(lines))
 		return result
-	result = result.Copy()
+	if(!length(cooking_hints))
+		result = result.Copy()
 	result += "<details class='examine-mechanics'><summary><span class='smallnotice'>Mechanics</span></summary>[lines.Join("<br>")]</details>"
 	return result
 
@@ -423,6 +430,9 @@
 /atom/proc/get_inspect_button()
 	return ""
 
+/atom/proc/can_show_reagent_names(mob/user)
+	return (reagents?.flags & TRANSPARENT) && (user.can_see_reagents() || (user.Adjacent(src) && (user.get_skill_level(/datum/skill/craft/alchemy) >= 2 || HAS_TRAIT(user, TRAIT_CICERONE))))
+
 /**
  * Called when a mob examines (shift click or verb) this atom
  *
@@ -440,7 +450,7 @@
 	if(reagents)
 		if(reagents.flags & TRANSPARENT)
 			if(length(reagents.reagent_list))
-				if(user.can_see_reagents() || (user.Adjacent(src) && (user.get_skill_level(/datum/skill/craft/alchemy) >= 2 || HAS_TRAIT(user, TRAIT_CICERONE)))) //Show each individual reagent
+				if(can_show_reagent_names(user))
 					. += "It contains:"
 					for(var/datum/reagent/R in reagents.reagent_list)
 						. += "[round(R.volume, 0.1)] [UNIT_FORM_STRING(round(R.volume, 0.1))] of <font color=[R.color]>[R.name]</font>"
@@ -769,7 +779,7 @@
 /atom/proc/add_atom_colour(coloration, colour_priority)
 	if(!atom_colours || !atom_colours.len)
 		atom_colours = list()
-		atom_colours.len = COLOUR_PRIORITY_AMOUNT //four priority levels currently.
+		atom_colours.len = COLOUR_PRIORITY_AMOUNT
 	if(!coloration)
 		return
 	if(colour_priority > atom_colours.len)
@@ -782,7 +792,7 @@
 /atom/proc/remove_atom_colour(colour_priority, coloration)
 	if(!atom_colours)
 		atom_colours = list()
-		atom_colours.len = COLOUR_PRIORITY_AMOUNT //four priority levels currently.
+		atom_colours.len = COLOUR_PRIORITY_AMOUNT
 	if(colour_priority > atom_colours.len)
 		return
 	if(coloration && atom_colours[colour_priority] != coloration)
@@ -795,7 +805,7 @@
 /atom/proc/update_atom_colour()
 	if(!atom_colours)
 		atom_colours = list()
-		atom_colours.len = COLOUR_PRIORITY_AMOUNT //four priority levels currently.
+		atom_colours.len = COLOUR_PRIORITY_AMOUNT
 	color = null
 	for(var/C in atom_colours)
 		if(islist(C))

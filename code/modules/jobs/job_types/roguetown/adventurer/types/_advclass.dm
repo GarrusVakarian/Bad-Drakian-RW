@@ -68,6 +68,10 @@
 	/// Set to FALSE to skip apply_character_post_equipment() which applies virtue, flaw, loadout
 	var/applies_post_equipment = TRUE
 
+/// Traits to show in the job information popup.
+/datum/advclass/proc/get_info_traits()
+	return traits_applied
+
 /datum/advclass/proc/equipme(mob/living/carbon/human/H, dummy = FALSE)
 	// input sleeps....
 	set waitfor = FALSE
@@ -82,6 +86,8 @@
 		throw error
 	if(!QDELETED(H))
 		H.end_armor_warning_setup(!dummy)
+		if(!dummy)
+			H.antag_setup?.queue_open_menu()
 
 /datum/advclass/proc/equipme_with_deferred_armor_warning(mob/living/carbon/human/H, dummy = FALSE)
 	if(!dummy)
@@ -155,8 +161,17 @@
 			H.apply_dragon_preferences(FALSE)
 		else
 			apply_character_post_equipment(H)
+	if(!dummy && H.dna?.species?.id == "gnoll")
+		var/datum/antagonist/gnoll/gnoll = H.mind?.has_antag_datum(/datum/antagonist/gnoll)
+		if(istype(gnoll))
+			gnoll.introduce_to_pack(H)
+	// equipme can sleep on class choices; start at its actual end, not in its caller.
+	H.mind?.start_spawn_triumph_refund()
 
 	if(!dummy)
+		if(H.starting_milk_pending)
+			H.starting_milk_pending = FALSE
+			H.fill_starting_milk()
 		var/obj/structure/roguemachine/talkstatue/mercenary/statue = SSroguemachine.mercenary_statue
 		if(!statue && length(SSroguemachine.mercenary_statues))
 			statue = SSroguemachine.mercenary_statues[1]

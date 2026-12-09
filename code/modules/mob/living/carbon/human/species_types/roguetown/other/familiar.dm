@@ -1,0 +1,582 @@
+/*
+	Player-controlled familiars. Non-sentient familiars stay simple animals
+	(see simple_animal/friendly/familiars.dm); GLOB.familiar_player_types maps each
+	of them to the human-based mob used when a player takes over.
+*/
+/mob/living/carbon/human/species/familiar
+	name = "familiar"
+	race = /datum/species/familiar
+	gender = MALE
+	mob_size = MOB_SIZE_SMALL
+	density = FALSE
+	pass_flags = PASSMOB
+	see_in_dark = FAMILIAR_SEE_IN_DARK
+	faction = list("rogueanimal", "neutral")
+	base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB)
+	ambushable = FALSE
+	footstep_type = FOOTSTEP_MOB_BAREFOOT
+	butcher_results = list(/obj/item/natural/stone = 1)
+
+	var/mob/living/familiar_summoner
+	var/buff_given
+	var/list/inherent_spell = list()
+	var/summoning_emote
+	var/flight_capable = FALSE
+	var/flight_time = 2 SECONDS
+	/// Icon state used on familiars.dmi; the human icon_state is cleared on init, so it is kept here.
+	var/familiar_icon_state
+	/// DMI holding familiar_icon_state; override for familiars whose sprite lives outside familiars.dmi.
+	var/familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
+	var/list/stored_books = list()
+	var/storage_limit = 5
+	var/list/saved_trails = list()
+	var/stoneform = FALSE
+	var/free_spawn_ckey
+
+/mob/living/carbon/human/species/familiar/Initialize(mapload)
+	. = ..()
+	if(flight_capable)
+		flying = TRUE
+		verbs += list(
+			/mob/living/carbon/human/species/familiar/proc/fly_up,
+			/mob/living/carbon/human/species/familiar/proc/fly_down
+		)
+
+/mob/living/carbon/human/species/familiar/death(gibbed, nocutscene = FALSE)
+	var/was_alive = (stat != DEAD)
+	. = ..()
+	if(!was_alive)
+		return
+	if(familiar_summoner)
+		to_chat(familiar_summoner, span_warning("[real_name] has fallen, and your bond dims. Yet in the quiet beyond, a flicker of their essence remains."))
+	if(stoneform)
+		revert_from_stoneform()
+	drop_stored_books()
+
+/mob/living/carbon/human/species/familiar/Destroy()
+	if(familiar_summoner)
+		if(buff_given)
+			familiar_summoner.remove_status_effect(buff_given)
+		if(familiar_summoner.mind)
+			familiar_summoner.mind.RemoveSpell(/obj/effect/proc_holder/spell/self/message_familiar)
+	drop_stored_books()
+	return ..()
+
+/mob/living/carbon/human/species/familiar/Move(atom/newloc, direct)
+	if(stoneform)
+		return FALSE
+	return ..()
+
+/mob/living/carbon/human/species/familiar/get_emote_pitch()
+	return clamp(voice_pitch, 0.5, 2)
+
+/// Emote sounds for familiars... Mostly!
+/mob/living/carbon/human/species/familiar/get_sound(input)
+	switch(input)
+		if("aggro", "rage", "warcry")
+			return pick('sound/vo/mobs/vw/aggro (1).ogg', 'sound/vo/mobs/vw/aggro (2).ogg')
+		if("pain", "paincrit", "painscream", "agony", "firescream", "scream")
+			return pick('sound/vo/mobs/vw/pain (1).ogg', 'sound/vo/mobs/vw/pain (2).ogg', 'sound/vo/mobs/vw/pain (3).ogg')
+		if("idle", "cidle", "chuckle", "laugh", "giggle", "whimper", "sigh")
+			return pick('sound/vo/mobs/vw/idle (1).ogg', 'sound/vo/mobs/vw/idle (2).ogg', 'sound/vo/mobs/vw/idle (3).ogg', 'sound/vo/mobs/vw/idle (4).ogg')
+
+/mob/living/carbon/human/species/familiar/proc/get_snake_sound(input)
+	switch(input)
+		if("aggro", "rage", "warcry", "pain", "paincrit", "painscream", "agony", "firescream", "scream")
+			return 'sound/vo/mobs/snake/hiss.ogg'
+
+/mob/living/carbon/human/species/familiar/proc/apply_familiar_anatomy(datum/familiar_prefs/preferences)
+	if(!preferences)
+		return FALSE
+
+	var/wants_penis = !!preferences.genitals["penis"]
+	var/wants_vagina = !!preferences.genitals["vagina"]
+	var/wants_breasts = !!preferences.genitals["breasts"]
+
+	var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
+	var/obj/item/organ/testicles/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
+	if(wants_penis)
+		if(penis && penis.type != /obj/item/organ/penis/knotted/big)
+			penis.Remove(src)
+			qdel(penis)
+			penis = null
+		if(!penis)
+			penis = new /obj/item/organ/penis/knotted/big()
+			penis.Insert(src, TRUE, FALSE)
+		if(!testicles)
+			testicles = new()
+			testicles.ball_size = MAX_TESTICLES_SIZE
+			testicles.Insert(src, TRUE, FALSE)
+	else
+		if(penis)
+			penis.Remove(src)
+			qdel(penis)
+		if(testicles)
+			testicles.Remove(src)
+			qdel(testicles)
+
+	var/obj/item/organ/vagina/vagina = getorganslot(ORGAN_SLOT_VAGINA)
+	if(wants_vagina)
+		if(!vagina)
+			vagina = new /obj/item/organ/vagina()
+			vagina.accessory_type = /datum/sprite_accessory/vagina/furred
+			vagina.Insert(src, TRUE, FALSE)
+	else if(vagina)
+		vagina.Remove(src)
+		qdel(vagina)
+
+	var/obj/item/organ/breasts/breasts = getorganslot(ORGAN_SLOT_BREASTS)
+	if(wants_breasts)
+		if(!breasts)
+			breasts = new()
+			breasts.Insert(src, TRUE, FALSE)
+	else if(breasts)
+		breasts.Remove(src)
+		qdel(breasts)
+
+	for(var/slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_TESTICLES, ORGAN_SLOT_VAGINA, ORGAN_SLOT_BREASTS))
+		var/obj/item/organ/organ = getorganslot(slot)
+		if(organ)
+			dna.organ_dna[slot] = organ.create_organ_dna()
+		else
+			dna.organ_dna -= slot
+
+	update_body()
+	return TRUE
+
+/// Replacement system for old familiar preferences proc. It's worth noting this is based of of existing 
+/// gnoll systems.
+/mob/living/carbon/human/species/familiar/proc/apply_familiar_preferences(datum/familiar_prefs/preferences)
+	if(!preferences)
+		return FALSE
+	headshot_link = valid_headshot_link(null, preferences.familiar_headshot_link, TRUE) ? preferences.familiar_headshot_link : null
+	headshot_zoom = HEADSHOT_ZOOM_MIN
+	headshot_x = HEADSHOT_X_DEFAULT
+	headshot_y = HEADSHOT_Y_DEFAULT
+	headshot_framed = FALSE
+	flavortext = preferences.familiar_flavortext
+	nsfwflavortext = preferences.nsfwflavortext
+	ooc_notes = preferences.familiar_ooc_notes
+	erpprefs = preferences.erpprefs
+	rumour = preferences.rumour
+	noble_gossip = preferences.noble_gossip
+	ooc_extra = null
+	ooc_extra_img = preferences.familiar_ooc_extra
+	ooc_extra_img_link = preferences.familiar_ooc_extra_link
+	nsfw_ooc_extra_img = null
+	nsfw_ooc_extra_img_link = null
+	song_title = null
+	song_artist = null
+	img_gallery = list()
+	nsfw_img_gallery = list()
+	pronouns = preferences.familiar_pronouns
+	return TRUE
+
+/mob/living/carbon/human/species/familiar/proc/drop_stored_books()
+	for(var/obj/item/stored_item in stored_books)
+		stored_item.forceMove(drop_location())
+	stored_books.Cut()
+
+/mob/living/carbon/human/species/familiar/proc/enter_stoneform()
+	stoneform = TRUE
+	name_override = "Stone"
+	name = get_visible_name()
+	regenerate_icons()
+
+/mob/living/carbon/human/species/familiar/proc/revert_from_stoneform()
+	if(!stoneform)
+		return
+	stoneform = FALSE
+	name_override = null
+	name = get_visible_name()
+	visible_message(
+		span_notice("[src] shifts back into a more animated, toad-like form."),
+		span_notice("You shift back into your natural form.")
+	)
+	regenerate_icons()
+
+/mob/living/carbon/human/species/familiar/proc/fly_up()
+	set category = "Flight"
+	set name = "Fly Up"
+	familiar_fly(UP)
+
+/mob/living/carbon/human/species/familiar/proc/fly_down()
+	set category = "Flight"
+	set name = "Fly Down"
+	familiar_fly(DOWN)
+
+/mob/living/carbon/human/species/familiar/proc/familiar_fly(vertical_dir)
+	var/going_up = (vertical_dir == UP)
+	if(pulledby)
+		to_chat(src, span_notice("I can't fly away while being grabbed!"))
+		return
+	visible_message(span_notice("[src] begins to [going_up ? "ascend" : "descend"]!"), span_notice("You take flight..."))
+	if(do_after(src, flight_time) && !pulledby)
+		zMove(vertical_dir, TRUE)
+		to_chat(src, span_notice("I fly [going_up ? "up" : "down"]."))
+
+/datum/species/familiar
+	name = "familiar"
+	id = "familiar"
+	species_traits = list(NO_UNDERWEAR, NO_ORGAN_FEATURES, NO_BODYPART_FEATURES)
+	enflamed_icon = "Generic_mob_burning"
+	inherent_traits = list(
+		TRAIT_NOFALLDAMAGE1,
+		TRAIT_INFINITE_STAMINA,
+		TRAIT_NOHUNGER,
+		TRAIT_HARDDISMEMBER, //Decapping animal-shaped humans bugs them out, same as wildshapes.
+		TRAIT_ZOMBIE_IMMUNE,
+	)
+	inherent_biotypes = MOB_ORGANIC|MOB_BEAST|MOB_HUMANOID
+	no_equip = list(SLOT_SHIRT, SLOT_HEAD, SLOT_WEAR_MASK, SLOT_ARMOR, SLOT_GLOVES, SLOT_SHOES, SLOT_PANTS, SLOT_CLOAK, SLOT_BELT, SLOT_BACK_R, SLOT_BACK_L, SLOT_S_STORE)
+	nojumpsuit = 1
+	sexes = 1
+	changesource_flags = MIRROR_BADMIN
+	offset_features = list(OFFSET_HANDS = list(0,2), OFFSET_HANDS_F = list(0,2))
+	organs = list(
+		ORGAN_SLOT_BRAIN = /obj/item/organ/brain,
+		ORGAN_SLOT_HEART = /obj/item/organ/heart,
+		ORGAN_SLOT_LUNGS = /obj/item/organ/lungs,
+		ORGAN_SLOT_EYES = /obj/item/organ/eyes/night_vision,
+		ORGAN_SLOT_EARS = /obj/item/organ/ears,
+		ORGAN_SLOT_TONGUE = /obj/item/organ/tongue/wild_tongue,
+		ORGAN_SLOT_LIVER = /obj/item/organ/liver,
+		ORGAN_SLOT_STOMACH = /obj/item/organ/stomach,
+		ORGAN_SLOT_APPENDIX = /obj/item/organ/appendix,
+		ORGAN_SLOT_GUTS = /obj/item/organ/guts,
+	)
+
+/datum/species/familiar/proc/cancel_default_bark(datum/source, list/hearers, distance, volume, pitch)
+	SIGNAL_HANDLER
+	return TRUE
+
+/datum/species/familiar/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
+	. = ..()
+	RegisterSignal(C, COMSIG_MOVABLE_BARK, PROC_REF(cancel_default_bark))
+
+/datum/species/familiar/on_species_loss(mob/living/carbon/C)
+	. = ..()
+	UnregisterSignal(C, COMSIG_MOVABLE_BARK)
+
+/datum/species/familiar/regenerate_icons(mob/living/carbon/human/H)
+	var/mob/living/carbon/human/species/familiar/familiar_mob = H
+	if(!istype(familiar_mob))
+		return FALSE
+	if(familiar_mob.stoneform)
+		H.icon = 'icons/roguetown/items/natural.dmi'
+		H.icon_state = "stone1"
+	else
+		H.icon = familiar_mob.familiar_icon_file
+		H.icon_state = familiar_mob.familiar_icon_state
+	H.update_damage_overlays()
+	return TRUE
+
+/datum/species/familiar/update_damage_overlays(mob/living/carbon/human/H)
+	H.remove_overlay(DAMAGE_LAYER)
+	return TRUE
+
+/mob/living/carbon/human/species/familiar/pondstone_toad
+	name = "Pondstone Toad"
+	desc = "This damp, heavy toad pulses with unseen strength. Its skin is cool and lined with mineral veins."
+	familiar_icon_state = "pondstone"
+	summoning_emote = "A deep thrum echoes beneath your feet, and a mossy toad pushes itself free from the earth, humming low."
+	buff_given = /datum/status_effect/buff/familiar/settled_weight
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/stillness_of_stone)
+	STASTR = 11
+	STAPER = 7
+	STAINT = 9
+	STACON = 11
+	STASPD = 5
+	STALUC = 9
+
+/mob/living/carbon/human/species/familiar/pondstone_toad/get_sound(input)
+	switch(input)
+		if("idle", "cidle", "chuckle", "laugh", "giggle", "whimper", "sigh")
+			return pick(SPOOKY_FROG)
+
+/mob/living/carbon/human/species/familiar/mist_lynx
+	name = "Mist Lynx"
+	desc = "A ghostlike lynx, its eyes gleaming like twin moons. It never seems to blink, even when you're not looking."
+	familiar_icon_state = "mist"
+	alpha = 150
+	pass_flags = PASSGRILLE|PASSMOB
+	summoning_emote = "Mist coils into feline shape, resolving into a lynx with pale fur and unblinking silver eyes."
+	buff_given = /datum/status_effect/buff/familiar/silver_glance
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/lurking_step, /obj/effect/proc_holder/spell/invoked/veilbound_shift)
+	STASTR = 6
+	STAPER = 11
+	STAINT = 9
+	STACON = 7
+	STAWIL = 9
+	STASPD = 13
+	STALUC = 9
+
+/mob/living/carbon/human/species/familiar/mist_lynx/get_sound(input)
+	return get_feline_sound(input)
+
+/mob/living/carbon/human/species/familiar/rune_rat
+	name = "Rune Rat"
+	desc = "This rat leaves fading runes in the air as it twitches. The smell of old paper clings to its fur."
+	familiar_icon_state = "runerat"
+	summoning_emote = "A faint spark dances through the air. A rat with a softly glowing tail scampers into existence."
+	buff_given = /datum/status_effect/buff/familiar/threaded_thoughts
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/inscription_cache, /obj/effect/proc_holder/spell/self/recall_cache)
+	STASTR = 5
+	STAPER = 9
+	STAINT = 11
+	STACON = 7
+	STAWIL = 8
+	STASPD = 11
+
+/mob/living/carbon/human/species/familiar/rune_rat/get_sound(input)
+	switch(input)
+		if("aggro", "rage", "warcry")
+			return pick('sound/vo/mobs/rat/aggro (1).ogg', 'sound/vo/mobs/rat/aggro (2).ogg', 'sound/vo/mobs/rat/aggro (3).ogg')
+		if("pain", "paincrit", "painscream", "agony", "firescream", "scream")
+			return pick('sound/vo/mobs/rat/pain (1).ogg', 'sound/vo/mobs/rat/pain (2).ogg', 'sound/vo/mobs/rat/pain (3).ogg')
+		if("idle", "cidle", "chuckle", "laugh", "giggle", "whimper", "sigh")
+			return pick('sound/vo/mobs/rat/rat_life.ogg', 'sound/vo/mobs/rat/rat_life2.ogg', 'sound/vo/mobs/rat/rat_life3.ogg')
+
+/mob/living/carbon/human/species/familiar/vaporroot_wisp
+	name = "Vaporroot Wisp"
+	desc = "This vaporroot wisp shimmers and shifts like smoke but feels solid enough to lean on."
+	familiar_icon_state = "vaporroot"
+	alpha = 150
+	pass_flags = PASSTABLE|PASSGRILLE|PASSMOB
+	movement_type = FLYING
+	flight_capable = TRUE
+	summoning_emote = "A swirl of silvery mist gathers, coalescing into a small wisp of vaporroot."
+	buff_given = /datum/status_effect/buff/familiar/quiet_resilience
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/soothing_bloom)
+	STASTR = 4
+	STACON = 11
+	STAWIL = 9
+	STASPD = 8
+
+/mob/living/carbon/human/species/familiar/ashcoiler
+	name = "Ashcoiler"
+	desc = "This long-bodied snake coils slowly, like a heated rope. Its breath carries a faint scent of burnt herbs."
+	familiar_icon_state = "ashcoiler"
+	summoning_emote = "Dust rises and circles before coiling into a gray-scaled creature that radiates dry, residual warmth."
+	buff_given = /datum/status_effect/buff/familiar/desert_bred_tenacity
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/smolder_shroud)
+	STASTR = 7
+	STAPER = 8
+	STAINT = 9
+	STACON = 9
+	STAWIL = 11
+	STASPD = 8
+	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/ashcoiler/get_sound(input)
+	return get_snake_sound(input)
+
+/mob/living/carbon/human/species/familiar/glimmer_hare
+	name = "Glimmer Hare"
+	desc = "A quick, nervy creature. Light bends strangely around its translucent body."
+	familiar_icon_state = "glimmer"
+	alpha = 150
+	summoning_emote = "The air glints, and a translucent hare twitches into existence."
+	buff_given = /datum/status_effect/buff/familiar/lightstep
+	inherent_spell = list(/obj/effect/proc_holder/spell/invoked/blink/glimmer_hare)
+	STASTR = 4
+	STAPER = 9
+	STACON = 6
+	STAWIL = 9
+	STASPD = 9
+	STALUC = 11
+
+/mob/living/carbon/human/species/familiar/glimmer_hare/get_sound(input)
+	switch(input)
+		if("aggro", "rage", "warcry")
+			return 'sound/vo/mobs/rabbit/rabbit_alert.ogg'
+		if("pain", "paincrit", "painscream", "agony", "firescream", "scream")
+			return pick('sound/vo/mobs/rabbit/rabbit_pain1.ogg', 'sound/vo/mobs/rabbit/rabbit_pain2.ogg')
+
+/mob/living/carbon/human/species/familiar/hollow_antlerling
+	name = "Hollow Antlerling"
+	desc = "A dog-sized deer with gleaming hollow antlers that emit flute-like sounds."
+	familiar_icon_state = "antlerling"
+	summoning_emote = "A musical chime sounds. A tiny deer with antlers like bone flutes steps gently into view."
+	buff_given = /datum/status_effect/buff/familiar/soft_favor
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/verdant_veil)
+	STASTR = 6
+	STACON = 8
+	STAWIL = 9
+	STASPD = 9
+	STALUC = 11
+
+/mob/living/carbon/human/species/familiar/hollow_antlerling/Move(atom/newloc, direct)
+	. = ..()
+	if(. && prob(60) && isturf(loc))
+		var/obj/item/glow_petal/petal = new(loc)
+		QDEL_IN(petal, rand(50, 60))
+
+/mob/living/carbon/human/species/familiar/gravemoss_serpent
+	name = "Gravemoss Serpent"
+	desc = "Its scales are flecked with lichen and grave-dust. Wherever it passes, roots twitch faintly in the soil."
+	familiar_icon_state = "gravemoss"
+	butcher_results = list(/obj/item/natural/dirtclod = 1)
+	summoning_emote = "The ground heaves faintly as a long, moss-veiled serpent uncoils from it."
+	buff_given = /datum/status_effect/buff/familiar/burdened_coil
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/scent_of_the_grave)
+	STASTR = 11
+	STAPER = 8
+	STAINT = 9
+	STAWIL = 11
+	STASPD = 6
+	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/gravemoss_serpent/get_sound(input)
+	return get_snake_sound(input)
+
+/mob/living/carbon/human/species/familiar/starfield_crow
+	name = "Starfield Zad"
+	desc = "Its glossy feathers shimmer with shifting constellations, eyes gleaming with uncanny awareness even in the darkest shadows."
+	familiar_icon_state = "crow_flying"
+	butcher_results = list(/obj/item/roguegem/amethyst = 1)
+	pass_flags = PASSTABLE|PASSMOB
+	movement_type = FLYING
+	flight_capable = TRUE
+	summoning_emote = "A rift in the air reveals a fragment of the starry void, from which a sleek zad with feathers like the night sky takes flight."
+	buff_given = /datum/status_effect/buff/familiar/starseam
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/starseers_cry)
+	STASTR = 4
+	STAPER = 11
+	STACON = 6
+	STAWIL = 8
+	STALUC = 11
+
+/mob/living/carbon/human/species/familiar/emberdrake
+	name = "Emberdrake"
+	desc = "Tiny and warm to the touch, this drake's wingbeats stir old memories. Runes flicker behind it like afterimages."
+	familiar_icon_state = "emberdrake"
+	butcher_results = list(/obj/item/ash = 1)
+	summoning_emote = "A hush falls as glowing ash collects into a fluttering emberdrake."
+	buff_given = /datum/status_effect/buff/familiar/steady_spark
+	inherent_spell = list(/obj/effect/proc_holder/spell/invoked/pyroclastic_puff)
+	STASTR = 9
+	STAPER = 8
+	STAINT = 11
+	STACON = 11
+	STAWIL = 9
+	STASPD = 8
+	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/ripplefox
+	name = "Ripplefox"
+	desc = "They flicker when not directly observed. They leave no tracks. You're not always sure they're still nearby."
+	familiar_icon_state = "ripple"
+	summoning_emote = "A ripple in the air becomes a sleek fox, their fur twitching between shades of color as they pad forth."
+	buff_given = /datum/status_effect/buff/familiar/subtle_slip
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/phantom_flicker)
+	STASTR = 5
+	STACON = 8
+	STAWIL = 9
+	STASPD = 11
+	STALUC = 11
+
+/mob/living/carbon/human/species/familiar/whisper_stoat
+	name = "Whisper Stoat"
+	desc = "Its gaze is too knowing. It tilts its head as if listening to something inside your skull."
+	familiar_icon_state = "whisper"
+	summoning_emote = "A thought twists into form, a tiny stoat slinks into view."
+	buff_given = /datum/status_effect/buff/familiar/noticed_thought
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/phantasm_fade)
+	STASTR = 5
+	STAPER = 11
+	STAINT = 11
+	STACON = 7
+	STAWIL = 8
+	STASPD = 11
+	STALUC = 9
+
+/mob/living/carbon/human/species/familiar/thornback_turtle
+	name = "Thornback Turtle"
+	desc = "It barely moves, but seems unshakable. Vines twist gently around its limbs."
+	familiar_icon_state = "thornback"
+	summoning_emote = "The ground gives a slow rumble. A turtle with a bark-like shell emerges."
+	buff_given = /datum/status_effect/buff/familiar/worn_stone
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/verdant_sprout)
+	STAPER = 7
+	STAINT = 9
+	STACON = 11
+	STAWIL = 12
+	STASPD = 5
+	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/cerberus
+	name = "Cerberus"
+	desc = "A three-headed dog with a fearsome presence and an aura of infernal power."
+	familiar_icon_state = "cerberus"
+	summoning_emote = "A pit of flame opens in the ground, a three-headed dog leaping forth from the inferno."
+	buff_given = /datum/status_effect/buff/familiar/infernal_rage
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 11
+	STAPER = 8
+	STAINT = 8
+	STACON = 11
+	STAWIL = 9
+	STASPD = 8
+	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/imp
+	name = "Imp"
+	desc = "A small, mischievous demon with a mystical air."
+	familiar_icon_state = "imp"
+	pass_flags = PASSTABLE|PASSMOB
+	movement_type = FLYING
+	flight_capable = TRUE
+	summoning_emote = "A mass of purple energy shimmers before you, a small imp launching itself from it."
+	buff_given = /datum/status_effect/buff/familiar/devils_luck
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 8
+	STAPER = 8
+	STAINT = 11
+	STACON = 8
+	STAWIL = 8
+	STASPD = 9
+	STALUC = 11
+
+/mob/living/carbon/human/species/familiar/bigdog
+	name = "Greater Hound"
+	desc = "A large, loyal canine companion. It's said these large dogs are the spirits of the hunt."
+	familiar_icon_state = "bigdog"
+	summoning_emote = "The wind howls and your heart drums in your ears like a stampede. You turn around, and a large hound seems to have appeared before you."
+	buff_given = /datum/status_effect/buff/familiar/infernal_rage
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 9
+	STAPER = 8
+	STAINT = 8
+	STACON = 11
+	STAWIL = 8
+	STASPD = 11
+	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/magicat
+	name = "Penumbral Stalker"
+	desc = "A shadowy feline that moves with an eerie grace. Its eyes gleam with an unsettling wisdom."
+	familiar_icon_state = "cat"
+	summoning_emote = "The darkest edges of your vision slip before you, merging into a void that takes the form of a housecat."
+	familiar_icon_file = 'icons/roguetown/topadd/takyon/Cat.dmi'
+	buff_given = /datum/status_effect/buff/familiar/dark_knowledge
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 8
+	STAPER = 9
+	STAINT = 11
+	STACON = 8
+	STAWIL = 8
+	STASPD = 11
+	STALUC = 8
+
+/mob/living/carbon/human/species/familiar/magicat/get_sound(input)
+	return get_feline_sound(input)
+
+/mob/living/carbon/human/species/familiar/proc/get_feline_sound(input)
+	switch(input)
+		if("aggro", "rage", "warcry")
+			return pick('sound/vo/mobs/cat/roar1.ogg', 'sound/vo/mobs/cat/roar2.ogg', 'sound/vo/mobs/cat/roar3.ogg', 'sound/vo/mobs/cat/roar4.ogg')
+		if("pain", "paincrit", "painscream", "agony", "firescream", "scream")
+			return pick('sound/vo/mobs/cat/cat_meow1.ogg', 'sound/vo/mobs/cat/cat_meow2.ogg', 'sound/vo/mobs/cat/cat_meow3.ogg', 'sound/vo/mobs/cat/cat_meow4.ogg')
+		if("idle", "cidle", "chuckle", "laugh", "giggle", "whimper", "sigh")
+			return pick('sound/vo/mobs/cat/cat_purr1.ogg', 'sound/vo/mobs/cat/cat_purr2.ogg', 'sound/vo/mobs/cat/mrrp.ogg', 'sound/vo/mobs/cat/trill.ogg')

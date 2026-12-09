@@ -186,12 +186,13 @@
 	flight_generation++
 	var/generation = flight_generation
 	dragon.stop_attack()
-	var/prepared = do_after(dragon, travel_time, target = dragon)
+	var/start_z = dragon.z
+	var/prepared = move_after(dragon, travel_time, target = dragon)
 	if(QDELETED(src) || QDELETED(dragon) || generation != flight_generation)
 		return FALSE
 	state = DRAGON_FLIGHT_FLYING
 	destination = get_step_multiz(dragon, direction)
-	if(!prepared || passenger != carried_mob || !can_stay_airborne() || !dragon.canZMove(direction, destination))
+	if(!prepared || !isturf(dragon.loc) || dragon.z != start_z || passenger != carried_mob || !can_stay_airborne() || !dragon.canZMove(direction, destination))
 		return FALSE
 	if(cost && dragon.stamina + cost >= dragon.max_stamina)
 		return FALSE
@@ -345,7 +346,6 @@
 	mid_sounds = list('sound/foley/footsteps/flight_sounds/dragon_takeoff.ogg')
 	mid_length = 5 SECONDS
 	max_loops = 1
-	repeat_sound = FALSE
 	volume = 100
 	vary = TRUE
 	extra_range = 9

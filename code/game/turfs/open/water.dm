@@ -151,16 +151,21 @@
 	if(!ishuman(swimmer))
 		return 0
 	var/mob/living/carbon/human/human_swimmer = swimmer
-	var/ac = human_swimmer.highest_ac_worn(check_hands = TRUE)
+	var/list/swimming_class = list(ARMOR_CLASS_NONE)
+	var/ac = human_swimmer.highest_ac_worn(check_hands = TRUE, swimming_class = swimming_class)
 	var/xpmod = BASE_XP_GAIN
 	var/base_drain = BASE_STAM_DRAIN
 
 	switch(ac)
 		if(ARMOR_CLASS_HEAVY)
 			xpmod = HEAVY_XP_GAIN
-			base_drain = HEAVY_ARMOR_PENALTY
 		if(ARMOR_CLASS_MEDIUM)
 			xpmod = MEDIUM_XP_GAIN
+
+	switch(swimming_class[1])
+		if(ARMOR_CLASS_HEAVY)
+			base_drain = HEAVY_ARMOR_PENALTY
+		if(ARMOR_CLASS_MEDIUM)
 			base_drain = MEDIUM_ARMOR_PENALTY
 
 	var/abyssor_swim_bonus = HAS_TRAIT(human_swimmer, TRAIT_ABYSSOR_SWIM) ? 5 : 0
@@ -324,12 +329,12 @@
 				if(istype(src,/turf/open/water/sewer) || istype(src,/turf/open/water/swamp) || istype(src, /turf/open/water/sewer))
 					if (istype(src, /turf/open/water/sewer))
 						user.add_stress(/datum/stressevent/sewertouched)
-					if (!HAS_TRAIT(L,TRAIT_LEECHIMMUNE)) // cleaning yourself in nasty water is a wonderful way to get leeches.
+					if (!HAS_TRAIT(L,TRAIT_LEECHIMMUNE) && !HAS_TRAIT(L,TRAIT_BOGWALKER)) // cleaning yourself in nasty water is a wonderful way to get leeches.
 						if (prob(20)) // 1 in 5 chance of getting leeched if you wash up in gross water.
 							var/list/zones = list(BODY_ZONE_CHEST, BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_PRECISE_NECK, BODY_ZONE_HEAD)
 							var/zone = pick(zones)
 							var/obj/item/bodypart/BP = L.get_bodypart(zone)
-							if (BP && !(BP.skeletonized))
+							if(BP && !BP.skeletonized && BP.is_organic_limb())
 								var/obj/item/natural/worms/leech/I = new(L)
 								BP.add_embedded_object(I, silent = TRUE)
 /*				if(water_reagent == /datum/reagent/water) //become shittified, checks so bath water can be naturally gross but not discolored
@@ -428,9 +433,6 @@
 			returned -= 1
 	return max(returned, 0.5)
 
-//turf/open/water/Initialize()
-//	dir = pick(NORTH,SOUTH,WEST,EAST)
-//	. = ..()
 
 
 /turf/open/water/bath
@@ -546,7 +548,7 @@
 				var/obj/item/bodypart/BP = C.get_bodypart(zone)
 				if(!BP)
 					continue
-				if(BP.skeletonized)
+				if(BP.skeletonized || !BP.is_organic_limb())
 					continue
 				var/obj/item/natural/worms/leech/I = new(C)
 				BP.add_embedded_object(I, silent = TRUE)
@@ -589,7 +591,7 @@
 				var/obj/item/bodypart/BP = C.get_bodypart(zone)
 				if(!BP)
 					continue
-				if(BP.skeletonized)
+				if(BP.skeletonized || !BP.is_organic_limb())
 					continue
 				var/obj/item/natural/worms/leech/I = new(C)
 				BP.add_embedded_object(I, silent = TRUE)
@@ -620,6 +622,8 @@
 	wash_in = TRUE
 	swim_skill = TRUE
 	swimdir = TRUE
+	/// Whether this turf is registered as a river ambience seed
+	var/river_fill_source = FALSE
 
 /turf/open/water/river/muddy
 	water_color = "#705a43"
@@ -652,7 +656,12 @@
 
 /turf/open/water/river/Initialize(mapload)
 	icon_state = "rock"
-	.  = ..()
+	. = ..()
+	// Scenery water can opt out by area. Other water types do not seed this fill
+	var/area/our_area = loc
+	if(our_area?.river_ambience)
+		river_fill_source = TRUE
+		SSpoint_ambience.river_fill.tile_added(src)
 
 /turf/open/water/river/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()

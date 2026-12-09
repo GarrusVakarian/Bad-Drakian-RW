@@ -1,6 +1,7 @@
 import {
   cardStyle,
   INK_SOFT,
+  inkButtonStyle,
   pageStyle,
   rulerStyle,
   subTabBarStyle,
@@ -58,6 +59,25 @@ export const VendingPanel = (props: { data: VendingData; act: ActFn }) => {
         publicMarginPct={data.public_margin_pct}
         publicMarginLabel={data.public_margin_label}
       />
+      {data.free_rot_cure_available !== undefined && (
+        <div style={{ textAlign: 'center', margin: '8px 0' }}>
+          <button
+            type="button"
+            style={inkButtonStyle({
+              disabled: browseOnly || !data.free_rot_cure_available,
+            })}
+            disabled={browseOnly || !data.free_rot_cure_available}
+            onClick={() => act('claim_free_rot_cure')}
+          >
+            {starsIfIlliterate(
+              data.free_rot_cure_available
+                ? 'Claim free Rot-Cure (10 drams)'
+                : 'Free Rot-Cure already claimed',
+              canRead,
+            )}
+          </button>
+        </div>
+      )}
       <div style={subTabBarStyle}>
         {data.categories.map((cat) => {
           const isActive = data.current_category === cat;

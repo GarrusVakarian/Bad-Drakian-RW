@@ -1,3 +1,5 @@
+#define CRAFTING_CATALOG_BATCH_SIZE 32
+
 /datum/component/personal_crafting/Initialize()
 	if(!ismob(parent))
 		return COMPONENT_INCOMPATIBLE
@@ -106,6 +108,10 @@
 	var/showonlycraftable = TRUE
 	var/craftability_next_update = 0
 	var/list/cached_craftability = list()
+	/// The eligible display entries for the current catalog version, in delivery order.
+	var/list/catalog_entries
+	var/catalog_version
+	COOLDOWN_DECLARE(catalog_delivery_cooldown)
 
 
 
@@ -358,11 +364,13 @@
 				to_chat(user, span_warning("Something is in the way."))
 				return
 		for(var/obj/machinery/M in T)
+			if(R.structurecraft && istype(M, R.structurecraft))
+				continue
 			if(M.density)
 				to_chat(user, span_warning("Something is in the way."))
 				return
 	if(R.req_table)
-		if(!(locate(/obj/structure/table) in T))
+		if(!(has_table_surface(T)))
 			to_chat(user, span_warning("I need to make this on a table."))
 			return
 	if(R.structurecraft)
@@ -693,24 +701,34 @@
 	return data
 
 /datum/component/personal_crafting/ui_static_data(mob/user)
-	var/list/data = list()
-
-	var/list/crafting_recipes = list()
+	catalog_entries = list()
+	var/list/recipe_paths = list()
 	for(var/datum/crafting_recipe/R as anything in GLOB.crafting_recipes)
-		if(!R.name)
+		if(!R.name || R.hides_from_crafting_menu)
 			continue
-		if(R.hides_from_crafting_menu)
-			continue
-		if(!R.always_availible && !(R.type in user?.mind?.learned_recipes)) //User doesn't actually know how to make this.
+		if(!R.always_availible && !(R.type in user.mind?.learned_recipes))
 			continue
 		if(R.required_tech_node && !R.tech_unlocked)
 			continue
-		if(isnull(crafting_recipes[R.cached_category]))
-			crafting_recipes[R.cached_category] = list()
-		crafting_recipes[R.cached_category] += list(R.cached_display_data)
+		catalog_entries += list(R.cached_display_data)
+		recipe_paths += "[R.type]"
 
-	data["crafting_recipes"] = crafting_recipes
+	var/list/data = list(
+		"catalog_batches" = CEILING(length(catalog_entries) / CRAFTING_CATALOG_BATCH_SIZE, 1),
+	)
+	catalog_version = "[GLOB.crafting_display_revision]-[md5(jointext(recipe_paths, ";"))]"
+	data["catalog_version"] = catalog_version
 	return data
+
+/datum/component/personal_crafting/proc/send_catalog(datum/tgui/ui, requested_version)
+	if(requested_version != catalog_version || !COOLDOWN_FINISHED(src, catalog_delivery_cooldown))
+		return
+	COOLDOWN_START(src, catalog_delivery_cooldown, 1 SECONDS)
+	var/batch_index = 1
+	for(var/first = 1 to length(catalog_entries) step CRAFTING_CATALOG_BATCH_SIZE)
+		var/list/batch = catalog_entries.Copy(first, min(length(catalog_entries) + 1, first + CRAFTING_CATALOG_BATCH_SIZE))
+		ui.send_update(list("catalog_[catalog_version]_[batch_index]" = batch))
+		batch_index++
 
 /datum/component/personal_crafting/ui_interact(mob/user, datum/tgui/ui)
 	var/area/A = get_area(user)
@@ -721,6 +739,7 @@
 
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
+		craftability_next_update = 0
 		ui = new(user, src, "MiaCraft", "Crafting Menu", 700, 800)
 		ui.set_state(GLOB.not_incapacitated_turf_state)
 		ui.open()
@@ -731,9 +750,12 @@
 		return UI_CLOSE
 	return ..()
 
-/datum/component/personal_crafting/ui_act(action, params)
-	. = ..()
+/datum/component/personal_crafting/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	if(..())
+		return
 	switch(action)
+		if("load_catalog")
+			send_catalog(ui, params["version"])
 		if("craft")
 			var/path = text2path(params["item"])
 			var/amount = params["amount"] || 1
@@ -872,3 +894,4 @@
 /client
 	var/legacycraft = FALSE
 
+#undef CRAFTING_CATALOG_BATCH_SIZE

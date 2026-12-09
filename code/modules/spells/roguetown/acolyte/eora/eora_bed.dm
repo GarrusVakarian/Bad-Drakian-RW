@@ -182,3 +182,6 @@
 	M.Scale(2, 1.5)
 	transform = M
 
+/obj/structure/bed/rogue/eora/dragon/damage_bed(dam_value)
+	return
+

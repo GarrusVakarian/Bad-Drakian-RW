@@ -221,7 +221,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Godmode", "[M.status_flags & GODMODE ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 
-/proc/cmd_admin_mute(whom, mute_type, automute = 0)
+/proc/cmd_admin_mute(whom, mute_type, automute = 0, confirm_mute = FALSE)
 	if(!whom)
 		return
 
@@ -288,6 +288,15 @@
 			to_chat(C, "You have been [muteunmute] from [mute_string] by the SPAM AUTOMUTE system. Contact an admin.")
 		SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Auto Mute [feedback_string]", "1")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 		return
+
+	if(confirm_mute && !(P.muted & mute_type))
+		if(tgui_alert(usr, "Mute [whom] in [mute_string]?", "Confirm Mute", list("Cancel", "Mute")) != "Mute")
+			return
+		if(!check_rights(R_BAN) || QDELETED(P) || (P.muted & mute_type))
+			return
+		C = GLOB.directory[whom]
+		if(P != (C ? C.prefs : GLOB.preferences_datums[whom]))
+			return
 
 	if(P.muted & mute_type)
 		muteunmute = "unmuted"
@@ -494,7 +503,7 @@ Traitors and the like can also be revived with the previous role mostly intact.
 
 /client/proc/cmd_admin_delete(atom/A as obj|mob|turf in world)
 	set category = "-GameMaster-"
-	set name = "Delete..."
+	set name = "Delete"
 
 	if(!check_rights(R_SPAWN|R_DEBUG))
 		return
@@ -763,6 +772,7 @@ Traitors and the like can also be revived with the previous role mostly intact.
 		ADMIN_PUNISHMENT_CRIPPLE,
 		ADMIN_PUNISHMENT_PSYDON,
 		ADMIN_PUNISHMENT_DIVINE_WRATH,
+		ADMIN_PUNISHMENT_TIE_LACES,
 	)
 
 	var/punishment = input("Choose a punishment", "DIVINE SMITING") as null|anything in sortList(punishment_list)
@@ -879,6 +889,18 @@ Traitors and the like can also be revived with the previous role mostly intact.
 				to_chat(usr,span_warning("Target must be human!"))
 				return
 			divine_wrath(target)
+		if(ADMIN_PUNISHMENT_TIE_LACES)
+			if(!ishuman(target))
+				to_chat(usr, span_warning("Target must be human!"))
+				return
+			var/mob/living/carbon/human/wearer = target
+			if(!wearer.shoes)
+				to_chat(usr, span_warning("[wearer] must be wearing shoes!"))
+				return
+			if(wearer.has_status_effect(/datum/status_effect/tied_laces))
+				to_chat(usr, span_warning("[wearer]'s shoelaces are already tied together!"))
+				return
+			wearer.apply_status_effect(/datum/status_effect/tied_laces, wearer.shoes)
 	punish_log(target, punishment)
 
 /client/proc/punish_log(whom, punishment)

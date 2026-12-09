@@ -27,6 +27,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	//Dimensions of the icon file used when this item is worn, eg: hats.dmi
 	//eg: 32x32 sprite, 64x64 sprite, etc.
 	//allows inhands/worn sprites to be of any size, but still centered on a mob properly
+	///Forces MALE or FEMALE worn sprites for items drawn in only one version, whoever wears them.
+	var/worn_sprite_sex
 	var/worn_x_dimension = 32
 	var/worn_y_dimension = 32
 	//Same as above but for inhands, uses the lefthand_ and righthand_ file vars
@@ -229,6 +231,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	var/mailer = null
 	var/mailedto = null
+	/// Account selected when sending named mail from the admin panel.
+	var/admin_mail_recipient_ckey
 
 	var/picklvl = 0
 
@@ -508,7 +512,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		to_chat(usr, output)
 
 	if(href_list["explainbalance"])
-		var/output = span_info("A heavy weapon is easier to dodge, and inflicts 2 stamina damage per level of strength differences on a parrying defender. \n\
+		var/output = span_info("Heavy weapons drain 2 extra stamina per point of Strength the attacker has over a parrying defender. \n\
 		A swift balance weapon reduce the enemy's parry chance by 10% per level of speed difference, by up to 30%, \n\
 		If the defender have higher perception however, the penalty is reduced by 10% per point of difference, down to none.\n\
 		Intelligence also reduces the penalty by 3% per point of difference, down to none.")
@@ -914,6 +918,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	if(loc == user)
 		if(!allow_attack_hand_drop(user) || !user.temporarilyRemoveItemFromInventory(src))
 			return
+		if(QDELETED(src)) // Unequipping can delete attached items such as hoods.
+			return
 
 	pickup(user)
 	add_fingerprint(user)
@@ -923,14 +929,11 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		if(twohands_required)
 			wield(user)
 
-/atom/proc/ontable()
+/atom/proc/ontable(include_stumps = FALSE)
 	if(!isturf(src.loc))
 		return FALSE
-	for(var/obj/structure/table/T in src.loc)
-		return TRUE
-	for(var/obj/machinery/anvil/A in src.loc)
-		return TRUE
-	return FALSE
+	var/has_surface = include_stumps ? has_table_surface(src.loc) : !!(locate(/obj/structure/table) in src.loc)
+	return has_surface || !!(locate(/obj/machinery/anvil) in src.loc)
 
 /obj/item/proc/allow_attack_hand_drop(mob/user)
 	return TRUE
@@ -968,6 +971,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	pixel_x = initial(pixel_x)
 	pixel_y = initial(pixel_y)
 	if(isturf(loc))
+		// Only drops that land it in the world, so swapping it between slots or into a bag records nothing.
+		// Untouched gear is skipped, so a death or transform dropping a whole outfit stays free
+		add_forensic_action(user, "dropped", routine = TRUE, only_if_tracked = TRUE)
 		if(!ontable())
 			var/oldy = pixel_y
 			pixel_y = pixel_y+5
@@ -1072,7 +1078,7 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		if(V_lord && V_lord.generation >= GENERATION_METHUSELAH)
 			return
 
-		to_chat(M, span_userdanger("I can't pick up the silver, it is my BANE!"))
+		to_chat(M, span_silver("I can't pick up the silver, it is my BANE!"))
 		M.Knockdown(10)
 		M.Paralyze(10)
 		M.adjustFireLoss(25)
@@ -1886,6 +1892,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/mutable_appearance/damage = new(damaged_icon)
 	damage.alpha = 150
 	add_overlay(damage)
+
+/obj/item/proc/get_physical_coverage()
+	return body_parts_covered_dynamic
 
 /// Proc that is only called with the Peel intent. Stacks consecutive hits, shreds coverage once a threshold is met. Thresholds are defined on /obj/item
 /obj/item/proc/peel_coverage(bodypart, divisor, mob/living/carbon/human/owner)

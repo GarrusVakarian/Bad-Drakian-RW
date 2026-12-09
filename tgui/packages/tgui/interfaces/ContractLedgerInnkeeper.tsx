@@ -184,7 +184,7 @@ const ComposeView = () => {
     ? 'Whispering...'
     : !type
       ? 'Pick a rumor type.'
-      : !region
+      : !regionsForType.includes(region)
         ? 'Pick a region.'
         : needsDestination && !destination
           ? "Pick whose shipment it's rumored to be."

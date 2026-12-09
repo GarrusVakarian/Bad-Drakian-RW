@@ -2,6 +2,8 @@ GLOBAL_LIST_EMPTY(antagonists)
 
 /datum/antagonist
 	var/name = "Antagonist"
+	/// Existing role introduction, optionally shared with Villain Selection.
+	var/role_selection_intro
 	var/roundend_category = "other villains"				//Section of roundend report, datums with same category will be displayed together, also default header for the section
 	var/show_in_roundend = TRUE								//Set to false to hide the antagonists from roundend report
 	var/prevent_roundtype_conversion = TRUE		//If false, the roundtype will still convert with this antag active
@@ -51,6 +53,8 @@ GLOBAL_LIST_EMPTY(antagonists)
 /datum/antagonist/proc/can_be_owned(datum/mind/new_owner)
 	. = TRUE
 	var/datum/mind/tested = new_owner || owner
+	if(!tested || !meets_antagonist_min_pq(tested.current?.ckey || tested.key, job_rank))
+		return FALSE
 	if(tested.has_antag_datum(type))
 		return FALSE
 	for(var/i in tested.antag_datums)
@@ -92,6 +96,12 @@ GLOBAL_LIST_EMPTY(antagonists)
 	hud.leave_hud(mob_override)
 	set_antag_hud(mob_override, null)
 
+/// Removes this antag's own hud, unless a later antag has since moved the player onto a different one
+/datum/antagonist/proc/remove_own_antag_hud()
+	if(!owner?.current || !antag_hud_type || owner.antag_hud != GLOB.huds[antag_hud_type])
+		return
+	remove_antag_hud(antag_hud_type, owner.current)
+
 //Assign default team and creates one for one of a kind team antagonists
 /datum/antagonist/proc/create_team(datum/team/team)
 	return
@@ -127,6 +137,9 @@ GLOBAL_LIST_EMPTY(antagonists)
 	set waitfor = FALSE
 
 	var/list/mob/dead/observer/candidates = pollCandidatesForMob("Do you want to play as a [name]?", "[name]", null, job_rank, 50, owner.current)
+	for(var/mob/dead/observer/candidate as anything in candidates.Copy())
+		if(!meets_antagonist_min_pq(candidate.ckey, job_rank))
+			candidates -= candidate
 	if(LAZYLEN(candidates))
 		var/mob/dead/observer/C = pick(candidates)
 		to_chat(owner, "Your mob has been taken over by a ghost! Appeal your job ban if you want to avoid this in the future!")
@@ -195,9 +208,12 @@ GLOBAL_LIST_EMPTY(antagonists)
 
 //Called when using admin tools to give antag status
 /datum/antagonist/proc/admin_add(datum/mind/new_owner,mob/admin)
-	message_admins("[key_name_admin(admin)] made [key_name_admin(new_owner)] into [name].")
-	log_admin("[key_name(admin)] made [key_name(new_owner)] into [name].")
-	new_owner.add_antag_datum(datum_type_or_instance = src, team = null, admin_panel = TRUE)
+	var/antag_name = name
+	if(!new_owner.add_antag_datum(datum_type_or_instance = src, team = null, admin_panel = TRUE))
+		to_chat(admin, span_warning("Could not assign [antag_name] to [key_name(new_owner)]."))
+		return
+	message_admins("[key_name_admin(admin)] made [key_name_admin(new_owner)] into [antag_name].")
+	log_admin("[key_name(admin)] made [key_name(new_owner)] into [antag_name].")
 
 //Called when removing antagonist using admin tools
 /datum/antagonist/proc/admin_remove(mob/user)

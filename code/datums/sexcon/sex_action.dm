@@ -56,6 +56,12 @@
 	var/cock_part = cock_on_target ? target_sex_part : user_sex_part
 	return (cock_part & SEX_PART_COCK) != 0
 
+/datum/sex_action/proc/requires_aural_consent(mob/living/carbon/human/user)
+	return !!(target_sex_part & SEX_PART_EARS)
+
+/datum/sex_action/proc/aural_consent_valid(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	return !requires_aural_consent(user) || both_allow_aural_interactions(user, target)
+
 /datum/sex_action/proc/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(solo)
 		if(user != target)
@@ -89,7 +95,7 @@
 		var/obj/item/bodypart/groin = target.get_bodypart(BODY_ZONE_PRECISE_GROIN)
 		groin?.add_wound(/datum/wound/fracture/groin)
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && user.sexcon.force > SEX_FORCE_MID)
-		target.apply_damage(30, BRUTE, chest)
+		target.apply_panel_brute_damage(30, chest, apply_resilient_lover = FALSE)
 
 /datum/sex_action/proc/user_knows_required_spell(mob/living/carbon/human/user)
 	if(!user_required_spell_type)
@@ -290,7 +296,7 @@
 	return "chastity device"
 
 // Unified sound helper: supports single sound or list input with optional chance gating.
-/datum/sex_action/chastityplay/proc/play_chastity_impact_sound(mob/living/carbon/human/target, sound_to_play, volume = 40, chance = 100, vary = TRUE, frequency = -1)
+/datum/sex_action/chastityplay/proc/play_chastity_impact_sound(mob/living/carbon/human/target, sound_to_play, volume = 40, chance = 100, vary = TRUE, extrarange = -1)
 	if(!target || !sound_to_play)
 		return FALSE
 	if(chance < 100 && !prob(chance))
@@ -298,7 +304,7 @@
 	if(islist(sound_to_play))
 		if(!length(sound_to_play))
 			return FALSE
-		playsound(get_turf(target), pick(sound_to_play), volume, vary, frequency)
+		playsound_erp(get_turf(target), pick(sound_to_play), volume, vary, extrarange, travel = SOUND_TRAVEL_CONTAINED)
 		return TRUE
-	playsound(get_turf(target), sound_to_play, volume, vary, frequency)
+	playsound_erp(get_turf(target), sound_to_play, volume, vary, extrarange, travel = SOUND_TRAVEL_CONTAINED)
 	return TRUE

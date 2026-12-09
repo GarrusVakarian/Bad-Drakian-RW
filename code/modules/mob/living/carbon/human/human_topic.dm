@@ -74,9 +74,9 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			var/hort = FALSE
 			hort = L.receive_damage(I.embedding.embedded_unsafe_removal_pain_multiplier*I.w_class)//It hurts to rip it out, get surgery you dingus.
 			usr.put_in_hands(I)
-			if (hort)
+			if(hort && L.is_organic_limb())
 				emote("pain", TRUE)
-			playsound(loc, 'sound/foley/flesh_rem.ogg', 100, TRUE, -2)
+			playsound(loc, L.is_organic_limb() ? 'sound/foley/flesh_rem.ogg' : 'sound/foley/stone_scrape.ogg', 100, TRUE, -2)
 			if(usr == src)
 				usr.visible_message("<span class='notice'>[usr] rips [I] out of [usr.p_their()] [L.name]!</span>", "<span class='notice'>I successfully remove [I] from my [L.name].</span>")
 			else
@@ -125,8 +125,8 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 		var/is_clergy = FALSE
 		var/is_jester = FALSE
 		var/is_druid = FALSE
-		if(job)
-			var/datum/job/J = SSjob.GetJob(job)
+		var/datum/job/J = SSjob.GetJob(job)
+		if(J)
 			if(J.department_flag == CHURCHMEN) //There may be a better way to check who is clergy, but this will do for now
 				is_clergy = TRUE
 			if(J.title == "Jester")
@@ -164,17 +164,19 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 				to_chat(usr, span_notice("This person social standing is equivalent to <EM>[rank_name]</EM>, they are my equal."))
 			if(social_rank < examiner_rank)
 				to_chat(usr, span_notice("This person social standing is equivalent to <EM>[rank_name]</EM>, they are my lesser."))
-			if(family_datum)
-				var/datum/family_member/FM = family_datum.GetMemberForPerson(src)
-				var/spousetext = ""
-				if(FM && FM.spouses.len)
-					var/list/spouse_list = list()
-					for(var/datum/family_member/S in FM.spouses)
-						if(S.person)
-							spouse_list += S.person.real_name
-					if(spouse_list.len)
-						spousetext = jointext(spouse_list, ", ")
-				to_chat(usr, span_notice("They are a member of house[family_datum.housename].[spousetext ? " Married to [spousetext]." : ""]"))
+		if(family_datum && !HAS_TRAIT(src, TRAIT_OUTLANDER))
+			var/datum/family_member/FM = family_datum.GetMemberForPerson(src)
+			to_chat(usr, span_notice("They are a member of house [trim(family_datum.housename)]."))
+			if(FM)
+				var/list/relation_list = list()
+				for(var/datum/family_member/R in family_datum.members)
+					var/relation = FM.GetRelationshipTo(R)
+					if(R.person && relation && relation != "distant relative")
+						if(R.adoption_status && (relation in list("son", "daughter", "child", "brother", "sister")))
+							relation += ", adopted"
+						relation_list += "[R.person.real_name] ([relation])"
+				if(relation_list.len)
+					to_chat(usr, span_notice("Relations: [jointext(relation_list, ", ")]."))
 
 
 
@@ -182,41 +184,6 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 		if(mind && mind.cosmetic_class_title)
 			var/actual_job = job ? job : "Unknown"
 			to_chat(usr, span_notice("[mind.cosmetic_class_title] is [actual_job]."))
-		return
-
-	if(href_list["undiesthing"]) //canUseTopic check for this is handled by mob/Topic()
-		if(!get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, grabs = FALSE, skipundies = TRUE))
-			to_chat(usr, span_warning("I can't reach that! Something is covering it."))
-			return
-		if(!underwear)
-			return
-		usr.visible_message(span_warning("[usr] starts taking off [src]'s [underwear.name]."),span_warning("I start taking off [src]'s [underwear.name]..."))
-		if(do_after(usr, 50, needhand = 1, target = src))
-			var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
-			chest.remove_bodypart_feature(underwear.undies_feature)
-			underwear.forceMove(get_turf(src))
-			if(iscarbon(usr))
-				var/mob/living/carbon/C = usr
-				C.put_in_hands(underwear)
-			underwear = null
-
-	if(href_list["legwearsthing"]) //canUseTopic check for this is handled by mob/Topic()
-		if(!get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, grabs = FALSE, skipundies = TRUE))
-			to_chat(usr, span_warning("I can't reach that! Something is covering it."))
-			return
-		if(!legwear_socks)
-			return
-		usr.visible_message(span_warning("[usr] starts taking off [src]'s [legwear_socks.name]."),span_warning("I start taking off [src]'s [legwear_socks.name]..."))
-		if(do_after(usr, 50, needhand = 1, target = src))
-			var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
-			chest.remove_bodypart_feature(legwear_socks.legwears_feature)
-			legwear_socks.forceMove(get_turf(src))
-			if(iscarbon(usr))
-				var/mob/living/carbon/C = usr
-				C.put_in_hands(legwear_socks)
-			legwear_socks = null
-	if(href_list["chastitything"])
-		modular_handle_chastitything(usr)
 		return
 
 	if(href_list["pockets"] && usr.canUseTopic(src, BE_CLOSE, NO_DEXTERITY)) //TODO: Make it match (or intergrate it into) strippanel so you get 'item cannot fit here' warnings if mob_can_equip fails

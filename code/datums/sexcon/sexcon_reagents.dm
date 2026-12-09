@@ -43,7 +43,7 @@
 			if(S.arousal < 51)
 				S.set_arousal(55) //Just enough to be above the frustration threshold.
 			if(prob(8))
-				C.emote("sexmoanlight", forced = TRUE)
+				C.emote_erp("sexmoanlight")
 				to_chat(C, "<span class='love_high'>[high_message]</span>")
 				if(istype(C.wear_armor, /obj/item/clothing))
 					var/obj/item/clothing/CL = C.wear_armor
@@ -66,14 +66,14 @@
 		sleep(10)
 	to_chat(C, "<span class='aphrodisiac'>The glow in your stomach spreads, rushing to your head and warming your face.</span>")
 	metabolization_rate = 0.2 //Purges faster while overdosing because this is really debilitating
-	C.emote("sexmoanhvy", forced = TRUE)
+	C.emote_erp("sexmoanhvy")
 	C.sexcon.aphrodisiac += 1
 	C.Jitter(20)
 	C.Stun(15)
 
 /datum/reagent/consumable/ethanol/beer/emberwine/overdose_process(mob/living/carbon/human/C)
 	if(prob(5))
-		C.emote("sexmoanhvy", forced = TRUE)
+		C.emote_erp("sexmoanhvy")
 		C.Stun(15)
 		C.set_blurriness(5)
 
@@ -117,6 +117,29 @@
 /datum/reagent/erpjuice/cum
 	description = "A thick, sticky, cream like fluid. produced during an orgasm."
 	taste_description = "salty and tangy"
+
+/datum/reagent/erpjuice/cum/on_new(list/incoming_data)
+	. = ..()
+	if(islist(incoming_data) && incoming_data["load_color"])
+		color = sanitize_hexcolor(incoming_data["load_color"], 6, TRUE, initial(color))
+		data = list("load_color" = color)
+
+/datum/reagent/erpjuice/cum/on_merge(list/incoming_data, amount)
+	. = ..()
+	var/incoming_color = islist(incoming_data) ? incoming_data["load_color"] : null
+	if(!incoming_color && color == initial(color))
+		return
+	var/batch_color = incoming_color ? sanitize_hexcolor(incoming_color, 6, TRUE, initial(color)) : initial(color)
+	var/mixed_color = batch_color == color ? color : BlendRGB(color, batch_color, amount / volume)
+	// Preserve the mixture color when this batch is poured or copied.
+	data = mixed_color == initial(color) ? null : list("load_color" = mixed_color)
+	if(mixed_color == color)
+		return
+	color = mixed_color
+	// add_reagent already notified the holder before merging. Refresh the fill once the tint changes.
+	var/obj/item/reagent_containers/container = holder.my_atom
+	if(istype(container))
+		container.update_icon()
 
 /datum/reagent/erpjuice/femcum
 	description = "A slightly milky fluid, thin and watery in texture."

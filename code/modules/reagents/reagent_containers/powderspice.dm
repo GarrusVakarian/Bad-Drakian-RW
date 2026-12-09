@@ -108,7 +108,7 @@
 			if(!C.can_smell())
 				to_chat(user, span_warning("[C.p_theyre(TRUE)] has no nose!"))
 			for(var/obj/item/clothing/CL in C.get_equipped_items())
-				if(CL.body_parts_covered & NOSE)
+				if(CL.get_physical_coverage() & NOSE)
 					to_chat(user, span_warning("[C.p_theyre(TRUE)] has something covering [C.p_their()] nose."))
 					return FALSE
 			

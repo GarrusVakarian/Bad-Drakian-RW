@@ -1,3 +1,10 @@
+#define MANEATER_ENCOUNTER_INTERVAL (3 SECONDS)
+#define MANEATER_IMPLANT_INTERVAL (2 SECONDS)
+#define MANEATER_ENCOUNTER_LIMIT (60 SECONDS)
+#define MANEATER_CHEW_DAMAGE 20
+#define MANEATER_IMPLANT_DAMAGE 10
+#define MANEATER_EGG_LIMIT 12
+#define MANEATER_LEAK_PER_EGG (5 MINUTES)
 
 /obj/structure/flora/roguegrass/maneater
 	name = "grass"
@@ -22,6 +29,11 @@
 	var/seednutrition = 0
 	var/max_seednutrition = 100
 	var/mob/planter = null
+	var/mob/living/carbon/human/encounter_victim
+	var/encounter_timer
+	var/encounter_deadline
+	var/encounter_eggs_implanted
+	var/encounter_announced_implant = FALSE
 
 /obj/structure/flora/roguegrass/maneater/real/process()
 	if(seednutrition >= max_seednutrition)
@@ -35,6 +47,7 @@
 
 /obj/structure/flora/roguegrass/maneater/real/obj_break(damage_flag)
 	..()
+	end_maneater_encounter()
 	unbuckle_all_mobs()
 	if(contents.len)
 		for(var/obj/item/eaten in contents)
@@ -45,6 +58,7 @@
 	STOP_PROCESSING(SSobj, src)
 
 /obj/structure/flora/roguegrass/maneater/real/Destroy()
+	end_maneater_encounter()
 	unbuckle_all_mobs()
 	if(contents.len)
 		for(var/obj/item/eaten in contents)
@@ -56,15 +70,13 @@
 	return ..()
 
 /obj/structure/flora/roguegrass/maneater/real/Crossed(atom/movable/AM)
-	if(isliving(AM))
-		var/mob/living/L = AM
-		if(L.is_airborne_over_vegetation())
-			return
+	var/mob/living/victim = AM
+	var/is_living = isliving(victim)
+	if(is_living && victim.is_airborne_over_vegetation())
+		return
 	..()
-	if(HAS_TRAIT(AM, TRAIT_LOCAL_KNOWLEDGE) && isliving(AM))
-		var/mob/living/native = AM
-		if(native.m_intent != MOVE_INTENT_RUN)
-			return
+	if(is_living && victim.m_intent != MOVE_INTENT_RUN && HAS_TRAIT(victim, TRAIT_LOCAL_KNOWLEDGE))
+		return
 	if(obj_broken)
 		return
 	if(world.time <= last_eat + 8 SECONDS)
@@ -77,7 +89,7 @@
 	aggroed = world.time
 	update_icon()
 
-	if(!isliving(AM))
+	if(!is_living)
 		if(is_type_in_list(AM, eatablez))
 			last_eat = world.time
 			playsound(src,'sound/misc/eat.ogg', rand(30,60), TRUE)
@@ -85,38 +97,57 @@
 			seednutrition += 10
 		return
 
-	var/mob/living/victim = AM
 	if(victim == planter)
 		return
 	if(!victim.ambushable())
 		return
 	if(victim.m_intent == MOVE_INTENT_SNEAK)
 		return
+	var/mob/living/carbon/human/human = victim
+	if(istype(human) && human.implanted_egg_count() >= MANEATER_EGG_LIMIT)
+		return
 
-	buckle_mob(victim, TRUE, check_loc = FALSE)
+	if(!buckle_mob(victim, TRUE, check_loc = FALSE))
+		return
+	if(istype(human) && human.maneater_encounter_allowed())
+		start_maneater_encounter(human)
+		return
 	visible_message(span_warningbig("[src] begins to gnaw on [victim]!"))
-	addtimer(CALLBACK(src, PROC_REF(begin_eat), victim), 3 SECONDS, TIMER_OVERRIDE|TIMER_UNIQUE|TIMER_STOPPABLE)
+	encounter_timer = addtimer(CALLBACK(src, PROC_REF(begin_eat), victim), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
 
 /obj/structure/flora/roguegrass/maneater/real/proc/begin_eat(mob/living/victim, chew_factor = 1)
+	if(QDELETED(victim) || obj_broken || victim.buckled != src || victim == encounter_victim)
+		return
+	encounter_timer = null
 	if(victim.loc != loc)
 		return
-	if(!(has_buckled_mobs() && victim.buckled))
+	var/mob/living/carbon/human/human = victim
+	if(istype(human) && human.implanted_egg_count() >= MANEATER_EGG_LIMIT)
+		maneater_spit_out(victim, force = TRUE)
 		return
+	last_eat = world.time
 
 	visible_message(span_warning("[src] chews on [victim]!"))
 
 	playsound(src,'sound/misc/eat.ogg', rand(30,60), TRUE)
 	if(!iscarbon(victim))
-		victim.adjustBruteLoss(20)
+		victim.adjustBruteLoss(MANEATER_CHEW_DAMAGE)
 	else
-		var/zone = pick(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
-		var/obj/item/bodypart/limb = victim.get_bodypart(zone)
+		var/list/available_zones = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
+		var/zone
+		var/obj/item/bodypart/limb
+		while(length(available_zones))
+			zone = pick_n_take(available_zones)
+			limb = victim.get_bodypart(zone)
+			if(limb)
+				break
 		if(!limb)
-			begin_eat(victim)
+			maneater_spit_out(victim)
+			return
 		victim.fullscreen_redflash("redflash3")
 		playsound(loc, list('sound/vo/mobs/plant/attack (1).ogg','sound/vo/mobs/plant/attack (2).ogg','sound/vo/mobs/plant/attack (3).ogg','sound/vo/mobs/plant/attack (4).ogg'), 100, FALSE, -1)
 		if(prob(chew_factor * 15))
-			if(limb.dismember(damage = 20))
+			if(limb.dismember(damage = MANEATER_CHEW_DAMAGE))
 				limb.forceMove(src)
 				seednutrition += 25
 				if(!victim.mind)
@@ -124,8 +155,9 @@
 					seednutrition += 25
 					return
 				maneater_spit_out(victim)
+				return
 		else
-			victim.run_armor_check(zone, BCLASS_CUT, damage = 20)
+			victim.run_armor_check(zone, BCLASS_CUT, damage = MANEATER_CHEW_DAMAGE)
 
 	if(victim.stat == DEAD || victim.stat == UNCONSCIOUS)
 		if(!victim.mind)
@@ -133,19 +165,202 @@
 			seednutrition += 50
 			return
 		maneater_spit_out(victim)
-
-	last_eat = world.time
-	addtimer(CALLBACK(src, PROC_REF(begin_eat), victim, chew_factor * 2), 3 SECONDS, TIMER_OVERRIDE|TIMER_UNIQUE|TIMER_STOPPABLE)
-
-/obj/structure/flora/roguegrass/maneater/real/proc/maneater_spit_out(mob/living/C)
-	if(!C)
 		return
-	if(!isliving(C))
+
+	if(victim.buckled == src)
+		encounter_timer = addtimer(CALLBACK(src, PROC_REF(begin_eat), victim, min(chew_factor * 2, 8)), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
+
+/obj/structure/flora/roguegrass/maneater/real/proc/maneater_spit_out(mob/living/C, force = FALSE)
+	if(!istype(C) || !unbuckle_mob(C, force))
 		return
 	visible_message(span_danger("[src] spits out [C]!"))
-	unbuckle_mob(C)
 	playsound(src,'sound/misc/maneaterspit.ogg', 100)
 	return TRUE
+
+/mob/living/carbon/human/proc/maneater_encounter_allowed()
+	return !QDELETED(src) && stat == CONSCIOUS && client?.prefs?.maneater_encounters && erp_panel_enabled() && accepts_oviposition() && can_do_sex()
+
+/// Called by each of the three preferences that permit the alternate encounter.
+/mob/living/carbon/human/proc/recheck_maneater_consent()
+	var/obj/structure/flora/roguegrass/maneater/real/plant = buckled
+	if(istype(plant) && plant.encounter_victim == src && !maneater_encounter_allowed())
+		plant.end_maneater_encounter()
+
+/obj/structure/flora/roguegrass/maneater/real/proc/start_maneater_encounter(mob/living/carbon/human/victim)
+	encounter_victim = victim
+	encounter_deadline = world.time + MANEATER_ENCOUNTER_LIMIT
+	encounter_eggs_implanted = 0
+	encounter_announced_implant = FALSE
+	RegisterSignal(victim, list(COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH), PROC_REF(on_encounter_victim_lost))
+	visible_message(span_warningbig("[src] holds [victim] tightly in its tendrils!"))
+	encounter_timer = addtimer(CALLBACK(src, PROC_REF(advance_maneater_encounter), victim), MANEATER_ENCOUNTER_INTERVAL, TIMER_STOPPABLE)
+
+/obj/structure/flora/roguegrass/maneater/real/proc/on_encounter_victim_lost(datum/source)
+	SIGNAL_HANDLER
+	if(source == encounter_victim)
+		end_maneater_encounter()
+
+/obj/structure/flora/roguegrass/maneater/real/post_unbuckle_mob(mob/living/victim)
+	. = ..()
+	if(victim == encounter_victim)
+		clear_maneater_encounter()
+	else
+		cancel_maneater_timer()
+
+/obj/structure/flora/roguegrass/maneater/real/proc/clear_maneater_encounter()
+	if(encounter_victim)
+		UnregisterSignal(encounter_victim, list(COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH))
+	encounter_victim = null
+	cancel_maneater_timer()
+	last_eat = world.time
+
+/obj/structure/flora/roguegrass/maneater/real/proc/cancel_maneater_timer()
+	if(encounter_timer)
+		deltimer(encounter_timer)
+		encounter_timer = null
+
+/obj/structure/flora/roguegrass/maneater/real/proc/end_maneater_encounter()
+	var/mob/living/carbon/human/victim = encounter_victim
+	if(!victim)
+		return
+	if(victim.buckled == src)
+		maneater_spit_out(victim, force = TRUE)
+	else
+		clear_maneater_encounter()
+
+/obj/structure/flora/roguegrass/maneater/real/proc/advance_maneater_encounter(mob/living/carbon/human/victim)
+	if(victim != encounter_victim || !victim)
+		return
+	encounter_timer = null
+	if(QDELETED(victim) || victim.buckled != src || victim.loc != loc || obj_broken || world.time >= encounter_deadline || !victim.maneater_encounter_allowed())
+		end_maneater_encounter()
+		return
+	var/egg_count = victim.implanted_egg_count()
+	if(egg_count >= MANEATER_EGG_LIMIT)
+		end_maneater_encounter()
+		return
+
+	var/datum/sex_controller/controller = victim.sexcon
+	var/obj/item/bodypart/groin = victim.get_bodypart(BODY_ZONE_PRECISE_GROIN)
+	if(!istype(controller) || controller.knotted_status != KNOTTED_NULL || !groin)
+		end_maneater_encounter()
+		return
+	var/implant_site = SEX_PART_ANUS
+	if(controller.has_chastity_anal())
+		if(!victim.getorganslot(ORGAN_SLOT_VAGINA) || controller.has_chastity_vagina())
+			end_maneater_encounter()
+			return
+		implant_site = SEX_PART_CUNT
+
+	var/next_delay = MANEATER_ENCOUNTER_INTERVAL
+	var/obj/item/covering = find_encounter_covering(victim)
+	if(covering)
+		if(!clear_encounter_covering(victim, covering))
+			end_maneater_encounter()
+			return
+	else if(victim.underwear)
+		var/obj/item/undies/underwear = victim.underwear
+		var/turf/ground = get_turf(victim)
+		if(!ground || QDELETED(underwear) || underwear.loc != victim || HAS_TRAIT(underwear, TRAIT_NODROP) || (underwear.item_flags & DROPDEL))
+			end_maneater_encounter()
+			return
+		if(!underwear.forceMove(ground) || underwear.loc != ground)
+			end_maneater_encounter()
+			return
+		var/obj/item/bodypart/chest = victim.get_bodypart(BODY_ZONE_CHEST)
+		chest?.remove_bodypart_feature(underwear.undies_feature)
+		victim.underwear = null
+		maneater_encounter_message(victim, span_warning("[src]'s tendrils pull off [victim]'s [underwear]."), span_warning("[src]'s tendrils pull off my [underwear]."))
+		next_delay = MANEATER_IMPLANT_INTERVAL
+	else if(!encounter_announced_implant)
+		encounter_announced_implant = TRUE
+		maneater_encounter_message(victim, span_love("[src]'s tendrils push into [victim]."), span_love(span_reallybig("I feel [src]'s tendrils push into me!!")))
+		next_delay = MANEATER_IMPLANT_INTERVAL
+	else
+		var/static/list/seed_appearance = list(
+			"name" = "soft maneater seed",
+			"desc" = "A warm, smooth seed with a faintly yielding shell.",
+			"appearance" = "Small",
+			"color" = COLOR_GREEN,
+			"maneater_seed" = TRUE,
+		)
+		if(!victim.receive_implanted_eggs(1, seed_appearance))
+			end_maneater_encounter()
+			return
+		encounter_eggs_implanted++
+		controller.set_arousal(controller.arousal + 5)
+		maneater_encounter_message(victim, span_love("[victim] flinches as an egg settles inside them."), span_love("I feel an egg settle heavily inside me."))
+		apply_maneater_encounter_effects(victim, groin, implant_site)
+		var/obj/item/bodypart/chest = victim.get_bodypart(BODY_ZONE_CHEST)
+		if(chest?.receive_damage(brute = MANEATER_IMPLANT_DAMAGE))
+			victim.update_damage_overlays()
+		if(egg_count + 1 >= MANEATER_EGG_LIMIT)
+			end_maneater_encounter()
+			return
+		next_delay = MANEATER_IMPLANT_INTERVAL
+	if(encounter_victim == victim)
+		encounter_timer = addtimer(CALLBACK(src, PROC_REF(advance_maneater_encounter), victim), next_delay, TIMER_STOPPABLE)
+
+/obj/structure/flora/roguegrass/maneater/real/proc/find_encounter_covering(mob/living/carbon/human/victim)
+	for(var/obj/item/covering in victim.get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))
+		if(!QDELETED(covering) && covering.surgery_cover && zone2covered(BODY_ZONE_PRECISE_GROIN, covering.body_parts_covered_dynamic))
+			return covering
+	return null
+
+/obj/structure/flora/roguegrass/maneater/real/proc/clear_encounter_covering(mob/living/carbon/human/victim, obj/item/covering)
+	if(HAS_TRAIT(covering, TRAIT_NODROP) || (covering.item_flags & DROPDEL))
+		return FALSE
+	var/obj/item/clothing/armor = covering
+	if(istype(armor) && armor.armor_class != ARMOR_CLASS_NONE && !armor.obj_broken)
+		if(!armor.integrity_failure || !armor.max_integrity || armor.obj_integrity <= 0 || (armor.resistance_flags & INDESTRUCTIBLE))
+			return FALSE
+		visible_message(span_warning("[src]'s tendrils gnaw at [victim]'s [armor]."))
+		var/previous_integrity = armor.obj_integrity
+		victim.checkarmor(BODY_ZONE_PRECISE_GROIN, BCLASS_CUT, MANEATER_CHEW_DAMAGE, armor_to_break_and_drop = armor)
+		if(!QDELETED(armor) && armor.loc == victim)
+			return armor.obj_integrity < previous_integrity
+	else if(!victim.dropItemToGround(covering))
+		return FALSE
+	// Conjured armor can dispel itself from its normal dropped() hook.
+	if(QDELETED(covering))
+		return TRUE
+	if(covering.loc != get_turf(victim))
+		return FALSE
+	maneater_encounter_message(victim, span_warning("[src]'s tendrils pull off [victim]'s [covering]."), span_warning("[src]'s tendrils pull off my [covering]."))
+	return TRUE
+
+/obj/structure/flora/roguegrass/maneater/real/proc/maneater_encounter_message(mob/living/carbon/human/victim, message, self_message, extreme_only = FALSE)
+	var/list/excluded = list()
+	for(var/mob/observer in hearers(DEFAULT_MESSAGE_RANGE, victim))
+		var/datum/preferences/preferences = observer.client?.prefs
+		if(!preferences?.sexable || !preferences.accept_oviposition || (extreme_only && !preferences.extreme_erp))
+			excluded += observer
+	victim.visible_message(message, self_message, ignored_mobs = excluded)
+
+/obj/structure/flora/roguegrass/maneater/real/proc/apply_maneater_encounter_effects(mob/living/carbon/human/victim, obj/item/bodypart/groin, implant_site)
+	if(encounter_eggs_implanted > 3)
+		return
+	var/load_color = GLOB.testicle_load_colors["Green"]
+	apply_creampie_drip(victim, implant_site, use_long = TRUE, added_duration = MANEATER_LEAK_PER_EGG, load_color = load_color, silent = encounter_eggs_implanted < 3)
+	switch(encounter_eggs_implanted)
+		if(1)
+			if(victim.client?.prefs?.extreme_erp && HAS_TRAIT(victim, TRAIT_POPPABLE) && !HAS_TRAIT(victim, TRAIT_RESILIENT_LOVER) && !victim.has_wound(/datum/wound/fracture/groin))
+				if(groin.add_wound(/datum/wound/fracture/groin))
+					maneater_encounter_message(victim, span_danger("[victim] jerks as their pelvis cracks."), span_danger("I feel a sharp crack in my pelvis."), extreme_only = TRUE)
+		if(2)
+			maneater_encounter_message(victim, span_love("[victim] trembles in [src]'s grip."), span_love("[src]'s tendrils leave me trembling."))
+			if(!victim.has_status_effect(/datum/status_effect/quivering))
+				victim.apply_status_effect(/datum/status_effect/quivering)
+				victim.confused += 25
+			victim.OffBalance(30 SECONDS)
+		if(3)
+			var/datum/status_effect/knot_gaped/gaped = victim.has_status_effect(/datum/status_effect/knot_gaped)
+			if(istype(gaped))
+				gaped.load_color = load_color
+				gaped.duration = max(gaped.duration, world.time + initial(gaped.duration))
+			else
+				victim.apply_status_effect(/datum/status_effect/knot_gaped, load_color)
+			maneater_encounter_message(victim, span_love("[victim] shudders as fluid starts to leak."), span_love("I feel stretched and sore."))
 
 /obj/structure/flora/roguegrass/maneater/real/update_icon()
 	if(obj_broken)
@@ -161,7 +376,7 @@
 		icon_state = "maneater-hidden"
 
 /obj/structure/flora/roguegrass/maneater/real/user_unbuckle_mob(mob/living/buckled_mob, mob/living/user, break_factor = 1)
-	if(!isliving(user))
+	if(!isliving(user) || QDELETED(buckled_mob) || buckled_mob.buckled != src)
 		return
 	if(obj_broken)
 		return ..()
@@ -172,10 +387,12 @@
 		user.visible_message(span_warning("[user] tries to break free of [src]!"))
 
 	var/time2mount = CLAMP((user.STASTR * 2 * break_factor), 1, 99)
-	if(istype(src, /obj/structure/flora/roguegrass/maneater/real/juvenile))
+	if(istype(src, /obj/structure/flora/roguegrass/maneater/real/small))
 		time2mount *= 2
 	if(!do_after(user, 1.5 SECONDS, FALSE, src, TRUE, null, FALSE, TRUE))
 		user.visible_message(span_warning("[buckled_mob] stops struggling!"))
+		return
+	if(QDELETED(buckled_mob) || buckled_mob.buckled != src)
 		return
 	if(prob(time2mount))
 		return ..()
@@ -190,10 +407,10 @@
 	update_icon()
 
 
-//JUVENILE MANEATER
+//SMALL MANEATER
 
-/obj/structure/flora/roguegrass/maneater/real/juvenile
-	name = "juvenile maneater"
+/obj/structure/flora/roguegrass/maneater/real/small
+	name = "small maneater"
 	desc = "Green and vivid. This one seems smaller than usual."
 	icon = 'icons/roguetown/mob/monster/maneater.dmi'
 	icon_state = "maneater-hidden"
@@ -205,12 +422,12 @@
 	var/growth_time = 20 MINUTES
 
 
-/obj/structure/flora/roguegrass/maneater/real/juvenile/Initialize(mapload)
+/obj/structure/flora/roguegrass/maneater/real/small/Initialize(mapload)
 	. = ..()
 	transform = transform.Scale(0.75, 0.75)  // Start larger than an kobold.
 	addtimer(CALLBACK(src, PROC_REF(try_grow)), growth_time)
 
-/obj/structure/flora/roguegrass/maneater/real/juvenile/Crossed(atom/movable/AM)
+/obj/structure/flora/roguegrass/maneater/real/small/Crossed(atom/movable/AM)
 	..()
 	if(world.time <= last_eat + 5 SECONDS)
 		return
@@ -227,10 +444,10 @@
 
 	return
 
-/obj/structure/flora/roguegrass/maneater/real/juvenile/proc/try_grow()
+/obj/structure/flora/roguegrass/maneater/real/small/proc/try_grow()
 	if(growth_stage < max_growth_stage)
 		growth_stage++
-		// Largest juvenile stage stays under the adult's 1.0 size
+		// Largest growth stage stays under the adult's 1.0 size
 		transform = transform.Scale(1.1, 1.1)
 		visible_message(span_warning("[src] grows bigger!"))
 		playsound(loc, list('sound/vo/mobs/plant/attack (1).ogg','sound/vo/mobs/plant/attack (2).ogg','sound/vo/mobs/plant/attack (3).ogg','sound/vo/mobs/plant/attack (4).ogg'), 100, FALSE, -1)
@@ -244,9 +461,9 @@
 	myboy.planter = planter
 	qdel(src)
 
-/obj/structure/flora/roguegrass/maneater/real/juvenile/update_icon()
+/obj/structure/flora/roguegrass/maneater/real/small/update_icon()
 	..()
-	name = "juvenile " + name
+	name = "small " + name
 
 
 //MANEATER SEEDS
@@ -278,7 +495,7 @@
 		user.visible_message(span_notice("[user] begins planting a maneater seed."), \
 				span_notice("I begin planting the maneater seed."))
 		if(do_after(user, 10 SECONDS))
-			var/obj/structure/flora/roguegrass/maneater/real/juvenile/myboy = new(T)
+			var/obj/structure/flora/roguegrass/maneater/real/small/myboy = new(T)
 			myboy.planter = user
 			user.visible_message(span_notice("[user] plants a maneater seed."), \
 				span_notice("I plant the maneater seed."))
@@ -293,3 +510,11 @@
 	var/obj/item/maneaterseed/S = new(get_turf(src))
 	S.throw_at(target,3,2)
 	playsound(src,'sound/misc/maneaterspit.ogg', 100)
+
+#undef MANEATER_ENCOUNTER_INTERVAL
+#undef MANEATER_IMPLANT_INTERVAL
+#undef MANEATER_ENCOUNTER_LIMIT
+#undef MANEATER_CHEW_DAMAGE
+#undef MANEATER_IMPLANT_DAMAGE
+#undef MANEATER_EGG_LIMIT
+#undef MANEATER_LEAK_PER_EGG

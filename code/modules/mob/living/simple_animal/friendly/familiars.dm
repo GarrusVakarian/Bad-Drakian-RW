@@ -1,7 +1,3 @@
-#define FAMILIAR_SEE_IN_DARK 6
-#define FAMILIAR_MIN_BODYTEMP 200
-#define FAMILIAR_MAX_BODYTEMP 400
-
 /*
 	Familiar list and buffs below.
 	Sprites by Diltyrr (those aren't good gah)
@@ -152,11 +148,6 @@
 	speak_emote = list("croaks low", "grumbles")
 	emote_hear = list("croaks lowly.", "lets out a bubbling sound.")
 	emote_see = list("shudders like stone.", "thumps softly in place.")
-	var/icon/original_icon = null
-	var/original_icon_state = ""
-	var/original_icon_living = ""
-	var/original_name = ""
-	var/stoneform = FALSE
 
 /datum/status_effect/buff/familiar/settled_weight
 	id = "settled_weight"
@@ -191,7 +182,6 @@
 	speak_emote = list("purrs softly", "whispers")
 	emote_hear = list("lets out a soft yowl.", "whispers almost silently.")
 	emote_see = list("pads in a circle.", "vanishes briefly, then reappears.")
-	var/list/saved_trails = list()
 
 /datum/status_effect/buff/familiar/silver_glance
 	id = "silver_glance"
@@ -222,8 +212,6 @@
 	speak_emote = list("squeaks", "chatters")
 	emote_hear = list("squeaks thoughtfully.", "sniffs the air.")
 	emote_see = list("twitches its tail in patterns.", "skitters in a loop.")
-	var/stored_books = list()
-	var/storage_limit = 5
 
 /datum/status_effect/buff/familiar/threaded_thoughts
 	id = "threaded_thoughts"
@@ -543,3 +531,132 @@
 /atom/movable/screen/alert/status_effect/buff/familiar/worn_stone
 	name = "Worn Stone"
 	desc = "Nothing feels urgent. You can take your time... and take a hit."
+
+/mob/living/simple_animal/pet/familiar/cerberus
+	name = "Cerberus"
+	desc = "A three-headed dog with a fearsome presence and an aura of infernal power."
+	animal_species = "Cerberus"
+	summoning_emote = "A pit of flame opens in the ground, a three-headed dog leaping forth from the inferno."
+	icon_state = "cerberus"
+	icon_living = "cerberus"
+	icon_dead = "cerberus_dead"
+	buff_given = /datum/status_effect/buff/familiar/infernal_rage
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 11
+	STAPER = 8
+	STAINT = 8
+	STACON = 11
+	STAWIL = 9
+	STASPD = 8
+	STALUC = 8
+	speak = list("Grr.", "Rrr.", "WOOF!")
+	speak_emote = list("growls", "barks")
+	emote_hear = list("lets out a low growl.", "barks loudly.")
+	emote_see = list("gnashes at the air.", "snarls menacingly.")
+
+/datum/status_effect/buff/familiar/infernal_rage
+	id = "infernal_rage"
+	effectedstats = list(STATKEY_STR = 1)
+	alert_type = /atom/movable/screen/alert/status_effect/buff/familiar/infernal_rage
+
+/atom/movable/screen/alert/status_effect/buff/familiar/infernal_rage
+	name = "Infernal Rage"
+	desc = "Your muscles burn, your heart races. If this energy is not spent, it could consume you."
+
+/mob/living/simple_animal/pet/familiar/imp
+	name = "Imp"
+	desc = "A small, mischievous demon with a mystical air."
+	animal_species = "Imp"
+	summoning_emote = "A mass of purple energy shimmers before you, a small imp launching itself from it."
+	icon_state = "imp"
+	icon_living = "imp"
+	icon_dead = "imp_dead"
+	buff_given = /datum/status_effect/buff/familiar/devils_luck
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	pass_flags = PASSTABLE | PASSMOB
+	movement_type = FLYING
+	flight_capable = TRUE
+	STASTR = 8
+	STAPER = 8
+	STAINT = 11
+	STACON = 8
+	STAWIL = 8
+	STASPD = 9
+	STALUC = 11
+	speak = list("Kehehe.", "Hehe.", "Kekeke.")
+	speak_emote = list("shrieks", "cackles")
+	emote_hear = list("yips horribly.", "cackles maddeningly.")
+	emote_see = list("looms in place ominously, wings swooping.", "grins menacingly.")
+
+/datum/status_effect/buff/familiar/devils_luck
+	id = "devils_luck"
+	effectedstats = list(STATKEY_LUC = 1)
+	alert_type = /atom/movable/screen/alert/status_effect/buff/familiar/devils_luck
+
+/atom/movable/screen/alert/status_effect/buff/familiar/devils_luck
+	name = "Devil's Luck"
+	desc = "An uncanny fortune follows you, though you feel it may come at a horrible cost."
+
+/mob/living/simple_animal/pet/familiar/bigdog
+	name = "Greater Hound"
+	desc = "A large, loyal canine companion. It's said these large dogs are the spirits of the hunt."
+	animal_species = "Greater Hound"
+	summoning_emote = "The wind howls and your heart drums in your ears like a stampede. You turn around, and a large hound seems to have appeared before you."
+	icon_state = "bigdog"
+	icon_living = "bigdog"
+	icon_dead = "bigdog_dead"
+	buff_given = /datum/status_effect/buff/familiar/infernal_rage
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 9
+	STAPER = 8
+	STAINT = 8
+	STACON = 11
+	STAWIL = 8
+	STASPD = 11
+	STALUC = 8
+	speak = list("Hrrr.", "Arf.", "Grrr.")
+	speak_emote = list("growls", "barks")
+	emote_hear = list("yaps, a heavy wisdom in its tone.", "howls.")
+	emote_see = list("digs idly at the ground.", "sniffs the air.")
+
+/datum/status_effect/buff/familiar/will_of_the_hunt
+	id = "will_of_the_hunt"
+	effectedstats = list(STATKEY_SPD = 1)
+	alert_type = /atom/movable/screen/alert/status_effect/buff/familiar/will_of_the_hunt
+
+/atom/movable/screen/alert/status_effect/buff/familiar/will_of_the_hunt
+	name = "Will of the Hunt"
+	desc = "A primal instinct guides your actions, you feel you must run. You must chase."
+
+/mob/living/simple_animal/pet/familiar/magicat
+	name = "Penumbral Stalker"
+	desc = "A shadowy feline that moves with an eerie grace. Its eyes gleam with an unsettling wisdom."
+	animal_species = "Penumbral Stalker"
+	summoning_emote = "The darkest edges of your vision slip before you, merging into a void that takes the form of a housecat."
+	icon = 'icons/roguetown/topadd/takyon/Cat.dmi'
+	icon_state = "cat"
+	icon_living = "cat"
+	icon_dead = "cat_dead"
+	buff_given = /datum/status_effect/buff/familiar/dark_knowledge
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
+	STASTR = 8
+	STAPER = 9
+	STAINT = 11
+	STACON = 8
+	STAWIL = 8
+	STASPD = 11
+	STALUC = 8
+	speak = list("Mrrp.", "Miao.", "Hsss.")
+	speak_emote = list("hisses", "purrs")
+	emote_hear = list("Yowls into the air, an unnatural silence following soon after.", "purrs softly.")
+	emote_see = list("pads silently across the ground.", "purrs, the vibrations shaking the cat's form.")
+
+/datum/status_effect/buff/familiar/dark_knowledge
+	id = "dark_knowledge"
+	effectedstats = list(STATKEY_INT = 1)
+	alert_type = /atom/movable/screen/alert/status_effect/buff/familiar/dark_knowledge
+
+/atom/movable/screen/alert/status_effect/buff/familiar/dark_knowledge
+	name = "Dark Knowledge"
+	desc = "The darkest corners of your mind seem to have been dredged up to the surface of your consciousness. How could you have forgotten all of this?"
+

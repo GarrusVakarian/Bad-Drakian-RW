@@ -45,6 +45,9 @@
 			<li><strong>Subtle emotes:</strong> begin a Say message with <strong>@</strong> for an action visible only to nearby characters.</li>
 			<li><strong>Dedicated emote boxes:</strong> press <strong>M</strong> for an emote or <strong>, (comma)</strong> for a longer emote. These boxes do not need a leading *. These are the default bindings; check Keybinds if yours differ.</li>
 			<li><strong>Custom speech verbs:</strong> in Say, write a speech verb followed by <strong>*</strong> and the spoken words. For example, <code>murmurs*Good evening.</code> produces speech using “murmurs” in place of “says”.</li>
+			<li><strong>OOC chat:</strong> press <strong>T</strong> in the lobby, or select <strong>OOC → OOC</strong>. During the round, OOC is available in the lobby. After the round ends, everyone can use it.</li>
+			<li><strong>Dead chat:</strong> while dead or observing, press <strong>U</strong> or select <strong>OOC → DSAY</strong>. <strong>T</strong> also opens dead chat in either state.</li>
+			<li><strong>OOC anonymity:</strong> select <strong>OOC → Toggle OOC Anonymize</strong> to switch between a random handle and your BYOND account name in OOC chat. New accounts start with anonymity off.</li>
 		</ul>
 	"}
 
@@ -92,6 +95,7 @@
 		<p>For a bleeding wound, select the injured body zone on the aiming doll and apply a bandage by clicking the character while holding the bandage roll.<br><br>Grabbing (empty hand, swap to Grab intent) a bleeding body part slows down blood loss. Doing it again for a tight grab slows down bleeding to an almost stop.</p>
 		<p>A sewing needle can close suitable wounds, with Medicine skill affecting treatment.<br><br>Running out of blood is the most common way of dying. Keep your blood at all costs!<br><br>Bandaging or sewing one wound does not repair a fracture or replace lost blood.<br><br>To replace lost blood, you must drink water, or sleep. Even dirty water will do in a pinch, but not more than a couple gulps, or you’ll be poisoned instead.</p>
 		<p>If you are badly hurt, get to safety, call for medical help. Click the heart icon in the top left of the HUD to examine your wounds, and tell them where your wounds are.</p>
+		<p>Helping someone with rot? See <strong>Death &amp; Getting Help</strong> for where to find Rot-Cure and when to use it.</p>
 	"}
 
 /datum/book_entry/getting_started/safety
@@ -139,6 +143,8 @@
 	return {"
 		<p><strong>Read the instructions in chat when you die.</strong> Death does not end your round.</p>
 		<p>You will rise as a <strong>deadite</strong> after about [DEAD_TO_ZOMBIE_TIME / (1 MINUTES)] minutes. Follow the instructions in chat, using your spells to find players (Alt-1~9 to select, then hold MMB to cast).</p>
+		<p>Rot-Cure can turn someone who has already risen as a deadite back into a living person. If they’re still dead, they’ll need to be revived first.</p>
+		<p>Open the Apothecary’s Silverface and choose <strong>Claim free Rot-Cure</strong>. There’s one free dose each round, shared by everyone. If it’s already been claimed, you can buy a vial under <strong>Potions</strong> or ask an alchemist to brew one.</p>
 		<p>Revival usually involves lux-based surgery or a religious ritual.</p>
 	"}
 

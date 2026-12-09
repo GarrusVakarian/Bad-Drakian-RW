@@ -11,6 +11,9 @@
 		duration = set_duration
 	. = ..()
 	if(.)
+		if(ishuman(owner) && (istype(src, /datum/status_effect/incapacitating/knockdown) || istype(src, /datum/status_effect/incapacitating/paralyzed)))
+			var/mob/living/carbon/human/mount = owner
+			mount.dismount_on_forced_fall()
 		if(updating_canmove)
 			owner.update_mobility()
 			if(needs_update_stat)
@@ -83,6 +86,8 @@
 	var/sleptonground = FALSE
 	/// Sleep applied by the unattended-body timer during Aghost.
 	var/aghost_unattended = FALSE
+	/// Only sleep that began with damage or wounds can send a recovery notice.
+	var/pending_healed_notice = FALSE
 
 /datum/status_effect/incapacitating/sleeping/on_creation(mob/living/new_owner, updating_canmove)
 	. = ..()
@@ -92,11 +97,34 @@
 		SSdroning.kill_droning(owner.client)
 		SSdroning.kill_loop(owner.client)
 		SSdroning.kill_rain(owner.client)
-		owner.clear_typing_indicator("fell asleep")
 		if(iscarbon(owner)) //to avoid repeated istypes
 			carbon_owner = owner
+			pending_healed_notice = has_unhealed_damage()
 		if(ishuman(owner))
 			human_owner = owner
+			var/datum/charflaw/heavy_eyelids/sleepy_vice = human_owner.get_flaw(/datum/charflaw/heavy_eyelids)
+			if(sleepy_vice && !sleepy_vice.ephemeral && length(sleepy_vice.sleep_talk_phrase) && prob(15))
+				var/talk_delay = rand(1 SECONDS, 20 SECONDS)
+				if(duration != -1)
+					talk_delay = min(talk_delay, max(1, duration - world.time - 1))
+				addtimer(CALLBACK(src, PROC_REF(sleep_talk)), talk_delay)
+
+/datum/status_effect/incapacitating/sleeping/proc/sleep_talk()
+	if(QDELETED(src) || !human_owner || human_owner.IsSleeping() != src || human_owner.stat == DEAD)
+		return
+	var/datum/charflaw/heavy_eyelids/sleepy_vice = human_owner.get_flaw(/datum/charflaw/heavy_eyelids)
+	if(!sleepy_vice || sleepy_vice.ephemeral || !length(sleepy_vice.sleep_talk_phrase) || CHAT_FILTER_CHECK(sleepy_vice.sleep_talk_phrase))
+		return
+	human_owner.whisper(sleepy_vice.sleep_talk_phrase, forced = "sleep talking", count_for_stats = FALSE)
+
+/datum/status_effect/incapacitating/sleeping/proc/has_unhealed_damage()
+	return carbon_owner.getToxLoss() > 0 || carbon_owner.has_wounds_or_brute_burn_damage()
+
+/datum/status_effect/incapacitating/sleeping/proc/consume_healed_notice()
+	if(!pending_healed_notice || aghost_unattended || has_unhealed_damage())
+		return FALSE
+	pending_healed_notice = FALSE
+	return TRUE
 
 /datum/status_effect/incapacitating/sleeping/on_remove()
 	if(human_owner && human_owner.client)

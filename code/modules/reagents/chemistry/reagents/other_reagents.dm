@@ -140,9 +140,7 @@
 /datum/reagent/water/on_mob_life(mob/living/carbon/M)
 	if(ishuman(M))
 		var/mob/living/carbon/human/H = M
-		if(HAS_TRAIT(H, TRAIT_HEMOPHAGE))
-			M.add_nausea(12) //should instant puke for clearification
-		else
+		if(!HAS_TRAIT(H, TRAIT_HEMOPHAGE))
 			H.adjust_hydration(hydration)
 			if(M.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 				M.set_blood_volume(min(M.get_blood_volume()+WATER_BLOOD_RESTORE, BLOOD_VOLUME_NORMAL))
@@ -157,6 +155,10 @@
 	harmful = TRUE
 /datum/reagent/water/gross/sewage
 	taste_description = "repulsive sulfur and decaying shit"
+
+// Dirty water is everyday filth rather than a poison someone slipped in.
+/datum/reagent/water/gross/is_poison()
+	return FALSE
 
 /datum/reagent/water/gross/reaction_mob(mob/living/L, method=TOUCH, reac_volume)
 	if(method == INGEST) // Make sure you DRANK the toxic water before giving damage
@@ -360,9 +362,7 @@
 /datum/reagent/water/holywater/on_mob_life(mob/living/carbon/M)
 	if(ishuman(M))
 		var/mob/living/carbon/human/H = M
-		if(HAS_TRAIT(H, TRAIT_HEMOPHAGE))
-			H.add_nausea(12)
-		else
+		if(!HAS_TRAIT(H, TRAIT_HEMOPHAGE))
 			H.adjust_hydration(hydration)
 	var/count = LAZYACCESS(data, "misc") + 1
 	LAZYSET(data, "misc", count)
