@@ -1188,7 +1188,7 @@ GLOBAL_LIST_EMPTY(string_lists)
 /**
  * Returns a newline-separated list that counts equal-ish items, outputting count and item names, optionally with icons. (ported from AP by IronDragoon)
  */
-/proc/counting_english_list(list/input, output_icons = TRUE, nothing_text = "nothing", line_prefix = "\t", first_item_prefix = "\n", last_item_suffix = "\n", and_text = "\n", comma_text = "\n", final_comma_text = "")
+/proc/counting_english_list(list/input, output_icons = TRUE, nothing_text = "nothing", line_prefix = "\t", first_item_prefix = "\n", last_item_suffix = "\n", and_text = "\n", comma_text = "\n", final_comma_text = "", mob/icon_viewer)
 	// Counted input items.
 	var/list/counts = list()
 	// Actual objects for later reference (for icons and formatting).
@@ -1218,9 +1218,10 @@ GLOBAL_LIST_EMPTY(string_lists)
 		if(isatom(item))
 			// atoms/items/objects can be pretty and whatnot.
 			var/atom/A = item
-			// Mobs tend to have unusable icons.
-			if(output_icons && isicon(A.icon) && !ismob(A))
-				item_str += "[icon2html(A, viewers(get_turf(A)))]&nbsp;"
+			if(output_icons && icon_viewer && ismob(A))
+				item_str += "[costly_icon2html(A, icon_viewer)]&nbsp;"
+			else if(output_icons && isicon(A.icon) && !ismob(A))
+				item_str += "[icon2html(A, icon_viewer ? icon_viewer : viewers(get_turf(A)))]&nbsp;"
 			item_str += name
 
 		if(i == 0)
