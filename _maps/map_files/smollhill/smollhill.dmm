@@ -53348,6 +53348,27 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet)
+"abd" = (
+/obj/structure/leyline_crystal/tamed,
+/obj/structure/flora/newtree,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
+"abe" = (
+/obj/structure/leyline_crystal/fae,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woodsrat/north)
+"abf" = (
+/obj/structure/leyline_crystal/infernal,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/mountains/decap/rockhill)
+"abg" = (
+/obj/structure/leyline_crystal/elemental,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
+"abh" = (
+/obj/structure/leyline_crystal/void,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/bograt/south)
 
 (1,1,1) = {"
 pMX
@@ -143702,7 +143723,7 @@ bpD
 bpD
 bpD
 bpD
-qvR
+abg
 qvR
 qvR
 bpD
@@ -158363,7 +158384,7 @@ qrc
 xQW
 qrc
 qrc
-qrc
+abh
 qrc
 qrc
 wLx
@@ -177569,7 +177590,7 @@ thr
 uaL
 qvR
 kTN
-spp
+abd
 wSn
 xvN
 wMB
@@ -260703,7 +260724,7 @@ lkU
 jUq
 cmB
 jFQ
-jFQ
+abe
 cmB
 rrT
 rrT
@@ -375126,7 +375147,7 @@ ffz
 gGs
 gGs
 elI
-elI
+abf
 elI
 elI
 elI

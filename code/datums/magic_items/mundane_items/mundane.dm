@@ -95,10 +95,37 @@
 	STR.screen_max_columns = STR.screen_max_columns + 2
 
 /datum/magic_item/mundane/revealing
-	name = "revealing"
-	description = "It's light is painfully bright."
+	name = "revealing light"
+	description = "Right-click this item while holding or wearing it to kindle its light or put it out."
+	activates_on_right_click = TRUE
+	var/active = FALSE
 
-/datum/magic_item/mundane/revealing/on_apply(obj/item/i)
-	.=..()
-	var/obj/item/flashlight/flare/light = i
-	light.light_outer_range = light.light_outer_range * 3
+/datum/magic_item/mundane/revealing/activate_enchantment(obj/item/item, mob/living/user)
+	if(!can_activate_enchantment(item, user))
+		return
+	if(!item.GetComponent(/datum/component/overlay_lighting))
+		item.light_system = MOVABLE_LIGHT
+		item.AddComponent(/datum/component/overlay_lighting)
+	active = !active
+	item.set_light_range(2, 10)
+	item.set_light_power(1)
+	item.set_light_color(LIGHT_COLOR_WHITE)
+	item.set_light_on(active)
+	item.update_icon()
+	var/message = active ? "I kindle a white light in [item]." : "The light in [item] fades."
+	to_chat(user, span_notice(message))
+
+/datum/magic_item/mundane/fairseeming
+	name = "fair seeming"
+	description = "Right-click this item while holding or wearing it to wash away grime."
+	activates_on_right_click = TRUE
+
+/datum/magic_item/mundane/fairseeming/activate_enchantment(obj/item/item, mob/living/user)
+	if(!can_activate_enchantment(item, user) || user.doing)
+		return
+	to_chat(user, span_notice("A faint shimmer of glamour gathers around me."))
+	if(!do_after(user, 2 SECONDS, needhand = FALSE, target = item) || !can_activate_enchantment(item, user))
+		return
+	wash_atom(user, CLEAN_STRONG)
+	user.remove_stress(/datum/stressevent/sewertouched)
+	to_chat(user, span_notice("The glamour settles, and I am spotless once more."))

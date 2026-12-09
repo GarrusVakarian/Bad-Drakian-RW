@@ -48,6 +48,7 @@
 	STASPD = 5
 
 	var/rock_cd
+	var/yeet_cd
 	inherent_spells = list(/obj/effect/proc_holder/spell/invoked/ele_quake)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/behemoth/Initialize(mapload)
@@ -57,15 +58,16 @@
 /mob/living/simple_animal/hostile/retaliate/rogue/elemental/behemoth/death(gibbed)
 	..()
 	var/turf/deathspot = get_turf(src)
-	new /obj/item/magic/elemental/fragment(deathspot)
-	new /obj/item/magic/elemental/fragment(deathspot)
-	new /obj/item/magic/elemental/shard(deathspot)
-	new /obj/item/magic/elemental/shard(deathspot)
-	new /obj/item/magic/elemental/mote(deathspot)
-	new /obj/item/magic/elemental/mote(deathspot)
-	new /obj/item/magic/elemental/mote(deathspot)
-	new /obj/item/magic/elemental/mote(deathspot)
-	new /obj/item/magic/melded/t1(deathspot)
+	if(!drop_leyline_material(deathspot, /obj/item/magic/elemental/fragment, 1))
+		new /obj/item/magic/elemental/fragment(deathspot)
+		new /obj/item/magic/elemental/fragment(deathspot)
+		new /obj/item/magic/elemental/shard(deathspot)
+		new /obj/item/magic/elemental/shard(deathspot)
+		new /obj/item/magic/elemental/mote(deathspot)
+		new /obj/item/magic/elemental/mote(deathspot)
+		new /obj/item/magic/elemental/mote(deathspot)
+		new /obj/item/magic/elemental/mote(deathspot)
+		new /obj/item/magic/melded/t1(deathspot)
 	update_icon()
 	spill_embedded_objects()
 	qdel(src)
@@ -75,11 +77,12 @@
 		return FALSE //but more importantly return before attack_animal called
 	SEND_SIGNAL(src, COMSIG_HOSTILE_ATTACKINGTARGET, target)
 	in_melee = TRUE
-	if(!target)
+	if(QDELETED(target))
 		return
-	addtimer(CALLBACK(src,PROC_REF(yeet),target), 1 SECONDS)
-	if(!QDELETED(target))
-		return target.attack_animal(src)
+	. = target.attack_animal(src)
+	if(. && world.time >= yeet_cd)
+		yeet_cd = world.time + 8 SECONDS
+		addtimer(CALLBACK(src, PROC_REF(yeet), target), 1 SECONDS)
 
 /obj/effect/temp_visual/marker
 	icon = 'icons/effects/effects.dmi'
@@ -159,14 +162,16 @@
 		shake_camera(screenshaken, 5, 5)
 	for (var/mob/living/shaken in view(1, focalpoint))
 		to_chat(shaken, span_danger("<B>The ground ruptures beneath your feet!</B>"))
-		shaken.Paralyze(50)
+		shaken.Slowdown(4 SECONDS)
 		var/obj/structure/flora/rock/giant_rock = new(get_turf(shaken))
 		QDEL_IN(giant_rock, 200)
 	return TRUE
 
-/mob/living/simple_animal/hostile/retaliate/rogue/elemental/behemoth/proc/yeet(target)
-	var/atom/throw_target = get_edge_target_turf(src, get_dir(src, target)) //ill be real I got no idea why this worked.
-	if(isliving(target))
-		var/mob/living/L = target
-		L.throw_at(throw_target, 7, 4)
-		L.adjustBruteLoss(30)
+/mob/living/simple_animal/hostile/retaliate/rogue/elemental/behemoth/proc/yeet(mob/living/victim)
+	if(QDELETED(victim) || !isliving(victim) || victim.stat == DEAD || !Adjacent(victim))
+		return
+	var/turf/throw_target = get_edge_target_turf(src, get_dir(src, victim))
+	if(!throw_target)
+		return
+	victim.throw_at(throw_target, 7, 4)
+	victim.adjustBruteLoss(30)

@@ -3,7 +3,6 @@
 	source = portal
 	ADD_TRAIT(src, TRAIT_NOBREATH, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_TOXIMMUNE, TRAIT_GENERIC)
-	ADD_TRAIT(src, TRAIT_NOPAINSTUN, TRAIT_GENERIC)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/leylinelycan
 	icon = 'icons/mob/summonable/32x32.dmi'
@@ -18,7 +17,6 @@
 	emote_see = null
 	turns_per_move = 8
 	see_in_dark = 9
-	move_to_delay = 1
 	vision_range = 9
 	aggro_vision_range = 9
 
@@ -58,7 +56,7 @@
 		return 0
 	if(target in possible_targets)
 		var/target_distance = get_dist(targets_from,target)
-		if(world.time >= teleport_cooldown)
+		if(target_distance > 4 && world.time >= teleport_cooldown)
 			leyline_teleport(target)
 		if(ranged) //We ranged? Shoot at em
 			if(!target.Adjacent(targets_from) && ranged_cooldown <= world.time) //But make sure they're not in range for a melee attack and our range attack is off cooldown
@@ -91,7 +89,8 @@
 
 /mob/living/simple_animal/hostile/retaliate/rogue/leylinelycan/death(gibbed)
 	..()
-	source.guardian = null
+	if(!QDELETED(source))
+		source.guardian = null
 	var/turf/deathspot = get_turf(src)
 	new /obj/item/magic/leyline(deathspot)
 	spill_embedded_objects()
@@ -104,12 +103,11 @@
 	duration = 3
 
 /mob/living/simple_animal/hostile/retaliate/rogue/leylinelycan/proc/leyline_teleport(target)
-	var/turf/turf_target = get_step(get_step(get_turf(target), src.dir), src.dir)
-	if(!(turf_target in view(12, src)))
+	teleport_cooldown = world.time + 7 SECONDS
+	var/turf/target_turf = get_turf(target)
+	var/turf/turf_target = get_step(target_turf, get_dir(target_turf, src))
+	if(!isopenturf(turf_target) || turf_target.is_blocked_turf() || !(turf_target in view(12, src)))
 		return
-	if(!isopenturf(turf_target))
-		return
-	teleport_cooldown = world.time + 70
 	var/turf/source = get_turf(src)
 	new /obj/effect/temp_visual/lycan(turf_target, src)
 	new /obj/effect/temp_visual/lycan(source, src)
@@ -122,6 +120,8 @@
 	addtimer(CALLBACK(src, PROC_REF(leyline_teleport_3), T), 0.2 SECONDS)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/leylinelycan/proc/leyline_teleport_3(turf/T)
+	animate(src, alpha = 255, time = 2, easing = EASE_IN)
+	if(!isopenturf(T) || T.is_blocked_turf())
+		return
 	forceMove(T)
-	animate(src, alpha = 255, time = 2, easing = EASE_IN) //fade IN
 	visible_message(span_warning("[src] tears it's way out of the leyline rift!"))
