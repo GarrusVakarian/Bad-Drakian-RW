@@ -66,7 +66,7 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 
 /mob/dead/observer/rogue
 //	see_invisible = SEE_INVISIBLE_LIVING
-	sight = 0
+	sight = SEE_TURFS | SEE_MOBS | SEE_OBJS
 	see_in_dark = 8
 	var/next_gmove
 	var/misting = 0
