@@ -1,7 +1,8 @@
 /datum/round_event_control/zizo_defilement
 	name = "Zizo's Defilement"
 	track = EVENT_TRACK_INTERVENTION
-	typepath = /datum/round_event/zizo_defilement
+	// Disabled until the world trait has a gameplay effect.
+	typepath = null
 	weight = 4
 	earliest_start = 25 MINUTES
 	max_occurrences = 2
