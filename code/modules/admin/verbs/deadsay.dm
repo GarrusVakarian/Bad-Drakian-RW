@@ -103,7 +103,7 @@
 
 		var/prefix = "DSAY: "
 		if(admin_recipient)
-			prefix += "([mob.ckey]) <A href='?_src_=holder;[HrefToken()];adminplayeropts=[REF(mob)]]'>\[PP\]</font></a>"
+			prefix += "([speaker.ckey]) <a href='?_src_=holder;admin_token=[recipient.holder.href_token];adminplayeropts=[REF(speaker)]'>\[PP\]</a>"
 
 		var/rendered = span_gamedeadsay("<span class='prefix'>[prefix]</span> <span class='name'>[rank_name ? "([rank_name])" : ""][player_name]</span> [deadbarks], <span class='message'>\"[message_html]\"</span>")
 		to_chat(recipient, rendered, type = MESSAGE_TYPE_DEADCHAT)
