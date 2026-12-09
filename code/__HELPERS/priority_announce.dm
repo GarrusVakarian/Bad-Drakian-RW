@@ -10,7 +10,10 @@
 	// strip_html defaults TRUE (legacy behavior). Charter broadcasts that carry long,
 	// intentionally-formatted bodies pass FALSE so they aren't truncated at MAX_MESSAGE_LEN.
 	if(speech_markdown)
-		var/formatted_text = parsemarkdown_basic(html_encode(STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN)), limited = TRUE, barebones = TRUE)
+		var/encoded_text = html_encode(STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN))
+		// The parser restores dollar-prefixed placeholders even in speech mode.
+		encoded_text = replacetext(encoded_text, "$", "&#36;")
+		var/formatted_text = parsemarkdown_basic(encoded_text, limited = TRUE, barebones = TRUE)
 		announcement += "<br><span class='alert'[color_style]><span style='font-weight: normal'>[formatted_text]</span></span>"
 	else if(strip_html)
 		announcement += "<br><span class='alert'[color_style]>[STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN)]</span>"
