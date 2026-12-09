@@ -31,17 +31,23 @@
 /datum/familiar_prefs/proc/has_required_details()
 	return familiar_name && familiar_flavortext && familiar_specie
 
+/datum/familiar_prefs/proc/has_valid_spawn_profile()
+	return has_required_details() && ispath(GLOB.familiar_player_types[familiar_specie], /mob/living/carbon/human/species/familiar)
+
 /// Why this player can't spawn as a familiar right now, or null if they can. Spawning is only for lobby players once the round is running.
 /datum/familiar_prefs/proc/get_free_spawn_block_reason(mob/user)
 	if (!isnewplayer(user) || !user.client)
 		return "I can only spawn as a familiar from the lobby."
+	var/mob/dead/new_player/player = user
+	if (!player.mind || player.spawning || player.latejoin_in_progress)
+		return "I am already joining the round."
 	if (!SSticker.IsRoundInProgress())
 		return "I can only spawn as a familiar once the round has started."
 	if (SSticker.late_join_disabled)
 		return "Joining the round is currently disabled."
 	if (!has_required_details())
 		return "I must set my Familiar's name, description, and type before I can spawn."
-	if (!ispath(GLOB.familiar_player_types[familiar_specie], /mob/living/carbon/human/species/familiar))
+	if (!has_valid_spawn_profile())
 		return "My familiar type is no longer available. Please choose another."
 	for (var/mob/living/carbon/human/species/familiar/existing in GLOB.alive_mob_list)
 		if (existing.free_spawn_ckey == user.ckey && existing.stat != DEAD)

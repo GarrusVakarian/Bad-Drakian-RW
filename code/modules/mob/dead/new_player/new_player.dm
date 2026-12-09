@@ -312,6 +312,11 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	if(href_list["manifest"])
 		ViewManifest()
 
+	if(href_list["wild_familiar_setup"])
+		if(SSticker?.IsRoundInProgress() && !spawning && !latejoin_in_progress)
+			client.prefs?.familiar_prefs?.fam_show_ui(src)
+		return
+
 	if(href_list["SelectedJob"])
 		if(!SSticker?.IsRoundInProgress())
 			to_chat(usr, span_danger("The round is either not ready, or has already finished..."))
@@ -801,7 +806,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			if(availability == JOB_AVAILABLE || availability == JOB_UNAVAILABLE_PQ)
 				listed_jobs[job] = availability
 
-		if (length(listed_jobs))
+		var/show_wild_familiar = category == GLOB.wanderer_positions && !latejoin_villain
+		if(length(listed_jobs) || show_wild_familiar)
 			var/cat_color = SSjob.name_occupations[category[1]].selection_color //use the color of the first job in the category (the department head) as the category color
 			var/cat_name = ""
 			switch (SSjob.name_occupations[category[1]].department_flag)
@@ -844,6 +850,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 			if(has_world_trait(/datum/world_trait/skeleton_siege)|| has_world_trait(/datum/world_trait/goblin_siege))
 				break
+
+			if(show_wild_familiar)
+				dat += "<a class='job' href='byond://?src=[REF(src)];wild_familiar_setup=1'>[ROLE_WILD_FAMILIAR]</a><br>"
 
 			for(var/job in listed_jobs)
 				var/datum/job/job_datum = SSjob.name_occupations[job]
@@ -935,6 +944,26 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	if(transfer_after)
 		transfer_character()
 	GLOB.chosen_names += H.real_name
+
+
+/mob/dead/new_player/proc/create_roundstart_familiar()
+	var/datum/familiar_prefs/familiar_prefs = client?.prefs?.familiar_prefs
+	var/turf/spawn_turf
+	if(familiar_prefs?.has_valid_spawn_profile())
+		spawn_turf = get_familiar_fountain_spawn_turf()
+	if(!spawn_turf)
+		to_chat(src, span_warning("I couldn't enter as a Wild Familiar. I need a complete familiar profile and an open space beside a mana fountain."))
+		return FALSE
+	var/client/spawn_client = client
+	spawning = TRUE
+	var/mob/living/carbon/human/species/familiar/familiar = awaken_familiar(src, spawn_turf, defer_client = TRUE)
+	if(!familiar)
+		spawning = FALSE
+		return FALSE
+	new_character = familiar
+	GLOB.familiar_queue -= spawn_client
+	GLOB.chosen_names += familiar.real_name
+	return TRUE
 
 
 /mob/proc/after_creation()

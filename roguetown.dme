@@ -2005,6 +2005,7 @@
 #include "code\modules\jobs\job_types\roguetown\roguetown.dm"
 #include "code\modules\jobs\job_types\roguetown\statueitems.dm"
 #include "code\modules\jobs\job_types\roguetown\adventurer\adventurer.dm"
+#include "code\modules\jobs\job_types\roguetown\adventurer\wild_familiar.dm"
 #include "code\modules\jobs\job_types\roguetown\adventurer\assassin.dm"
 #include "code\modules\jobs\job_types\roguetown\adventurer\bandit.dm"
 #include "code\modules\jobs\job_types\roguetown\adventurer\pilgrim.dm"
