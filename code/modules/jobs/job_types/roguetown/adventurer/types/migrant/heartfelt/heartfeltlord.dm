@@ -68,7 +68,7 @@
 		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
 	)
 
-/datum/outfit/job/heartfelt/lord/lord/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/heartfelt/lord/lord/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy
 	belt = /obj/item/storage/belt/rogue/leather/black
@@ -83,7 +83,7 @@
 	gloves = /obj/item/clothing/gloves/roguetown/leather/black
 	backl = /obj/item/storage/backpack/rogue/satchel // Paper and Feather
 	var/turf/TU = get_turf(H)
-	if(TU)
+	if(TU && !visualsOnly)
 		new /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled/heartfelt(TU)
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,
@@ -151,7 +151,7 @@
 	)
 
 
-/datum/outfit/job/heartfelt/lord/archmage/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/heartfelt/lord/archmage/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy
 	belt = /obj/item/storage/belt/rogue/leather/black
@@ -167,7 +167,7 @@
 	gloves = /obj/item/clothing/gloves/roguetown/leather/black
 	backl = /obj/item/storage/backpack/rogue/satchel
 	var/turf/TU = get_turf(H)
-	if(TU)
+	if(TU && !visualsOnly)
 		new /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled/heartfelt(TU)
 	backpack_contents = list(
 		/obj/item/recipe_book/alchemy,
@@ -243,7 +243,7 @@
 		"Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
 	)
 
-/datum/outfit/job/heartfelt/lord/chief/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/heartfelt/lord/chief/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	head = /obj/item/clothing/head/roguetown/helmet/sallet/beastskull
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy
@@ -257,7 +257,7 @@
 	gloves = /obj/item/clothing/gloves/roguetown/leather/black
 	backl = /obj/item/storage/backpack/rogue/satchel // Paper and Feather
 	var/turf/TU = get_turf(H)
-	if(TU)
+	if(TU && !visualsOnly)
 		new /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled/heartfelt(TU)
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,

@@ -87,7 +87,7 @@
 	)
 	subclass_stashed_items = list("Caparison (Heartfelt)" = /obj/item/caparison/heartfelt)
 
-/datum/outfit/job/heartfelt/knight/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/heartfelt/knight/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 
 	gloves = /obj/item/clothing/gloves/roguetown/plate
@@ -98,7 +98,7 @@
 	shirt = /obj/item/clothing/suit/roguetown/armor/chainmail
 	armor = /obj/item/clothing/suit/roguetown/armor/heartfelt/hand //Heartfelt armor w/o cloak. It's neat.
 	var/turf/TU = get_turf(H)
-	if(TU)
+	if(TU && !visualsOnly)
 		new /mob/living/simple_animal/hostile/retaliate/rogue/saiga/tame/saddled/heartfelt(TU)
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor
 	beltr = /obj/item/rogueweapon/scabbard/sword/noble
