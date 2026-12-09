@@ -856,6 +856,7 @@
 	pants = /obj/item/clothing/under/roguetown/tights/black
 	shirt = /obj/item/clothing/suit/roguetown/shirt/tunic/black
 	neck = /obj/item/clothing/neck/roguetown/psicross/silver
+	cloak = /obj/item/clothing/cloak/absolutionistrobe/black
 	shoes = /obj/item/clothing/shoes/roguetown/boots
 	backl = /obj/item/storage/backpack/rogue/satchel
 	belt = /obj/item/storage/belt/rogue/leather
