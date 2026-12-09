@@ -1136,7 +1136,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			// LETHALSTONE EDIT BEGIN: add voice type prefs
 			dat += "<b>Voice Identity</b>: <a href='?_src_=prefs;preference=voicetype;task=input'>[voice_type]</a><BR>"
 			// LETHALSTONE EDIT END
-			dat += "<b>Voice Pack</b>: <a href='?_src_=prefs;preference=voicepack;task=input'>[voice_pack]</a> <a href='?_src_=prefs;preference=voicepack_preview' title='Preview Voice Pack' aria-label='Preview Voice Pack'>&#128266;</a><BR>"
+			dat += {"
+				<b>Voice Pack</b>: <a href='?_src_=prefs;preference=voicepack;task=input'>[voice_pack]</a>
+				<a href='?_src_=prefs;preference=voicepack_preview' title='Preview Voice Pack' aria-label='Preview Voice Pack'>
+					<svg width='13' height='13' viewBox='0 0 16 16' style='vertical-align:middle' aria-hidden='true' focusable='false'>
+						<path fill='currentColor' d='M1 6h3l4-3v10l-4-3H1z'/>
+						<path fill='none' stroke='currentColor' stroke-linecap='round' d='M10 6a3 3 0 0 1 0 4m2-6a6 6 0 0 1 0 8'/>
+					</svg></a><BR>
+			"}
 
 			dat += "<BR>"
 			dat += "<b>Race:</b> <a href='?_src_=prefs;preference=species;task=input'>[pref_species.name]</a>[spec_check(user) ? "" : " (!)"]<BR>"
@@ -2152,7 +2159,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		else
 			pack = use_feminine_voice ? new /datum/voicepack/female : new /datum/voicepack/male
 
-	var/static/list/sample_emotes = list(
+	var/static/list/common_samples = list("laugh", "chuckle", "sigh", "grumble", "gasp", "groan", "pain", "moan", "painmoan", "whimper")
+	var/static/list/signature_samples = list(
 		/datum/voicepack/female/elf = "hmm",
 		/datum/voicepack/female/harpy = "trill",
 		/datum/voicepack/male/harpy = "trill",
@@ -2160,13 +2168,21 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		/datum/voicepack/male/tabaxi = "meow",
 		/datum/voicepack/female/rotman = "idle",
 		/datum/voicepack/male/rotman = "idle",
-		/datum/voicepack/male/chosen = "groan",
 		/datum/voicepack/werewolf = "idle",
 	)
-	var/clip = pack.get_sound(sample_emotes[pack.type] || "laugh", age == AGE_OLD ? "old" : null)
-	if(islist(clip))
-		return length(clip) ? pick(clip) : null
-	return clip
+	var/list/samples = common_samples.Copy()
+	var/signature_sample = signature_samples[pack.type]
+	if(signature_sample && !(signature_sample in samples))
+		samples += signature_sample
+	shuffle_inplace(samples)
+	var/modifier = age == AGE_OLD ? "old" : null
+	for(var/emote in samples)
+		var/clip = pack.get_sound(emote, modifier)
+		if(islist(clip))
+			clip = length(clip) ? pick(clip) : null
+		if(isfile(clip))
+			return clip
+	return null
 
 /datum/preferences/proc/preview_voice_pack(mob/user)
 	if(!user?.client || user.client != parent || !COOLDOWN_FINISHED(src, voice_pack_preview))
