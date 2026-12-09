@@ -371,7 +371,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	newdrain = newdrain - (releasedrain * (user.get_skill_level(associated_skill) * FATIGUE_REDUCTION_PER_SKILL))
 	//int block
 	if(user.STAINT > SPELL_SCALING_THRESHOLD)
-		var/diff = min(user.STAINT, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(user.STAINT, user.get_int_scaling_cap()) - SPELL_SCALING_THRESHOLD
 		newdrain = newdrain - (releasedrain * diff * FATIGUE_REDUCTION_PER_INT)
 	else if(user.STAINT < 10)
 		var/diffy = SPELL_SCALING_THRESHOLD - user.STAINT
@@ -411,7 +411,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 /obj/effect/proc_holder/spell/proc/get_cooldown_breakdown(mob/living/user)
 	var/list/breakdown = list()
 	if(user.STAINT > SPELL_SCALING_THRESHOLD)
-		var/diff = min(user.STAINT, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(user.STAINT, user.get_int_scaling_cap()) - SPELL_SCALING_THRESHOLD
 		var/int_mod = initial(recharge_time) * diff * COOLDOWN_REDUCTION_PER_INT
 		breakdown += span_smallgreen("  Intelligence: -[DisplayTimeText(int_mod)]")
 	else if(user.STAINT < SPELL_SCALING_THRESHOLD)
@@ -427,7 +427,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		var/skill_mod = releasedrain * skill_level * FATIGUE_REDUCTION_PER_SKILL
 		breakdown += span_smallgreen("  Skill: -[skill_mod]")
 	if(user.STAINT > SPELL_SCALING_THRESHOLD)
-		var/diff = min(user.STAINT, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(user.STAINT, user.get_int_scaling_cap()) - SPELL_SCALING_THRESHOLD
 		var/int_mod = releasedrain * diff * FATIGUE_REDUCTION_PER_INT
 		breakdown += span_smallgreen("  Intelligence: -[int_mod]")
 	else if(user.STAINT < SPELL_SCALING_THRESHOLD)
@@ -453,7 +453,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	var/base = initial(recharge_time)
 	var/newtime
 	if(user.STAINT > SPELL_SCALING_THRESHOLD)
-		var/diff = min(user.STAINT, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+		var/diff = min(user.STAINT, user.get_int_scaling_cap()) - SPELL_SCALING_THRESHOLD
 		newtime = base - (base * diff * COOLDOWN_REDUCTION_PER_INT)
 	else if(user.STAINT < SPELL_SCALING_THRESHOLD)
 		var/diff2 = SPELL_SCALING_THRESHOLD - user.STAINT
@@ -755,7 +755,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 
 	if(user && !is_cdr_exempt)
 		if(user.STAINT > SPELL_SCALING_THRESHOLD)
-			var/diff = min(user.STAINT, SPELL_POSITIVE_SCALING_THRESHOLD) - SPELL_SCALING_THRESHOLD
+			var/diff = min(user.STAINT, user.get_int_scaling_cap()) - SPELL_SCALING_THRESHOLD
 			recharge_time = initial(recharge_time) - (initial(recharge_time) * diff * COOLDOWN_REDUCTION_PER_INT)
 		else if(user.STAINT < SPELL_SCALING_THRESHOLD)
 			var/diff2 = SPELL_SCALING_THRESHOLD - user.STAINT
@@ -1186,6 +1186,9 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 #undef TARGET_RANDOM
 #undef MAGIC_XP_MULTIPLIER
 #undef SPELL_SCALING_THRESHOLD
+/mob/proc/get_int_scaling_cap()
+	return HAS_TRAIT(src, TRAIT_ARCYNE_SAGE) ? 20 : SPELL_POSITIVE_SCALING_THRESHOLD
+
 #undef SPELL_POSITIVE_SCALING_THRESHOLD
 #undef FATIGUE_REDUCTION_PER_INT
 #undef COOLDOWN_REDUCTION_PER_INT
