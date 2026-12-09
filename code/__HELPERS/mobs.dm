@@ -519,6 +519,8 @@ GLOBAL_LIST_EMPTY(species_list)
 /proc/deadchat_broadcast(message, source=null, mob/follow_target=null, turf/turf_target=null, speaker_key=null, message_type=DEADCHAT_REGULAR)
 	message = span_deadsay("[source]<span class='linkify'>[message]</span>")
 	for(var/mob/M in GLOB.player_list)
+		if(isscryingeye(M))
+			continue
 		var/datum/preferences/prefs
 		if(M.client.prefs)
 			prefs = M.client.prefs

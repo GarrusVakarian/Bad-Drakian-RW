@@ -143,6 +143,7 @@ GLOBAL_LIST_INIT(our_forest_sex, typecacheof(list(
 
 //Misc mobs
 #define isobserver(A) (istype(A, /mob/dead/observer))
+#define isscryingeye(A) (istype(A, /mob/dead/observer/screye))
 
 #define isdead(A) (istype(A, /mob/dead))
 

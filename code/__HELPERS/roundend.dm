@@ -95,7 +95,7 @@
 	status_flags |= GODMODE
 	ai_controller?.set_ai_status(AI_STATUS_OFF)
 	if(client)
-		client.verbs |= /client/proc/lobbyooc
+		client.update_ooc_verb_visibility()
 		client.verbs |= /client/proc/view_stats
 		client.show_game_over()
 

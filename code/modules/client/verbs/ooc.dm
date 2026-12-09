@@ -1,17 +1,26 @@
 GLOBAL_VAR_INIT(OOC_COLOR, null)//If this is null, use the CSS for OOC. Otherwise, use a custom colour.
 GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 
-//client/verb/ooc(msg as text)
+/// During play, OOC is available to lobby players and ghosts. A scrying eye represents a living character.
+/mob/proc/can_use_ooc(is_admin = FALSE, post_round = FALSE)
+	return !isscryingeye(src) && (is_admin || post_round || isnewplayer(src) || isobserver(src))
+
+/client/proc/can_send_ooc()
+	return mob?.can_use_ooc(!!holder, SSticker.current_state >= GAME_STATE_FINISHED)
 
 /client/verb/ooc(msg as text)
 	set name = "OOC"
 	set category = "OOC"
-	set desc = "Talk with other players in the lobby."
+	set desc = "Talk with lobby players and ghosts."
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
 		to_chat(usr, span_danger("Speech is currently admin-disabled."))
 		return
 
-	if(!mob)
+	var/mob/speaker = mob
+	if(!speaker)
+		return
+	if(!can_send_ooc())
+		to_chat(src, span_danger("OOC is available in the lobby and to ghosts during the round."))
 		return
 
 	if(CONFIG_GET(flag/usewhitelist))
@@ -28,20 +37,16 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		return
 
 	if(!holder)
-		if(SSticker.current_state < GAME_STATE_FINISHED && !istype(mob, /mob/dead/new_player))
-			to_chat(src, span_danger("OOC is lobby-only during the round. After the round ends it re-opens to everyone."))
-			return
 		if(!GLOB.ooc_allowed)
 			to_chat(src, span_danger("OOC is globally muted."))
 			return
-		// Allow lobby new_player usage regardless of dooc settings; preserve dead restriction for non-lobby via earlier check.
 		if(prefs.muted & MUTE_OOC)
 			to_chat(src, span_danger("I cannot use OOC (muted)."))
 			return
 	if(is_banned_from(ckey, "OOC"))
 		to_chat(src, span_danger("I have been banned from OOC."))
 		return
-	if(QDELETED(src))
+	if(QDELETED(src) || QDELETED(speaker) || mob != speaker || !can_send_ooc())
 		return
 
 	msg = copytext(sanitize(msg), 1, MAX_MESSAGE_LEN)
@@ -83,16 +88,12 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	var/chat_color = "#c5c5c5"
 	var/msg_to_send = ""
 
+	var/post_round = (SSticker.current_state >= GAME_STATE_FINISHED)
 	for(var/client/C in GLOB.clients)
-		// Treat anything at or beyond GAME_STATE_FINISHED as post-round for OOC visibility.
-		var/post_round = (SSticker.current_state >= GAME_STATE_FINISHED)
-		if(!post_round)
-			// Non-admin: must be lobby new_player during active round
-			if(!C.holder && !istype(C.mob, /mob/dead/new_player))
-				continue
-			// Admin: they can opt out while not in lobby
-			if(C.holder && !C.show_lobby_ooc && !istype(C.mob, /mob/dead/new_player))
-				continue
+		if(!C.mob?.can_use_ooc(!!C.holder, post_round))
+			continue
+		if(!post_round && C.holder && !C.show_lobby_ooc && !isnewplayer(C.mob))
+			continue
 		if(!(C.prefs.chat_toggles & CHAT_OOC))
 			continue
 		var/real_key = C.holder ? "([key])" : ""
@@ -125,106 +126,6 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 //					to_chat(C, "<font color='[GLOB.OOC_COLOR]'><b><EM>[keyname]:</EM> <span class='message linkify'>[msg]</span></b></font>")
 //				else
 //					to_chat(C, span_ooc("<EM>[keyname]:</EM> <span class='message linkify'>[msg]</span>"))
-
-
-/client/proc/lobbyooc(msg as text)
-	set category = "OOC"
-	set name = "OOC"
-	set desc = "Talk with the other players."
-
-	if(GLOB.say_disabled)	//This is here to try to identify lag problems
-		to_chat(usr, span_danger("Speech is currently admin-disabled."))
-		return
-
-	if(!mob)
-		return
-
-	if(CONFIG_GET(flag/usewhitelist))
-		if(whitelisted() != 1)
-			to_chat(src, span_danger("I can't use that."))
-			return
-
-	if(blacklisted())
-		to_chat(src, span_danger("I can't use that."))
-		return
-
-	if(get_playerquality(ckey) <= -5)
-		to_chat(src, span_danger("I can't use that."))
-		return
-
-	if(!holder)
-		if(prefs.muted & MUTE_OOC)
-			to_chat(src, span_danger("I cannot use OOC (muted)."))
-			return
-		if(!GLOB.ooc_allowed)
-			to_chat(src, span_danger("OOC is currently disabled."))
-			return
-	if(is_banned_from(ckey, "OOC"))
-		to_chat(src, span_danger("I have been banned from OOC."))
-		return
-	if(QDELETED(src))
-		return
-
-	msg = copytext(sanitize(msg), 1, MAX_MESSAGE_LEN)
-	var/raw_msg = msg
-
-	if(!msg)
-		return
-
-	msg = emoji_parse(msg)
-
-
-	if(!holder)
-		if(handle_spam_prevention(msg,MUTE_OOC))
-			return
-		if(findtext(msg, "byond://"))
-			to_chat(src, "<B>FOOL</B>")
-			log_admin("[key_name(src)] has attempted to advertise in OOC: [msg]")
-			message_admins("[key_name_admin(src)] has attempted to advertise in OOC: [msg]")
-			return
-
-	if(!(prefs.chat_toggles & CHAT_OOC))
-		to_chat(src, span_danger("I have OOC muted."))
-		return
-
-	mob.log_talk(raw_msg, LOG_OOC)
-
-	var/keyname = key
-	if(ckey in GLOB.anonymize)
-		keyname = get_fake_key(ckey)
-//	if(prefs.unlock_content)
-//		if(prefs.toggles & MEMBER_PUBLIC)
-//			keyname = "<font color='[prefs.ooccolor ? prefs.ooccolor : GLOB.normal_ooc_colour]'>[icon2html('icons/member_content.dmi', world, "blag")][keyname]</font>"
-	//The linkify span classes and linkify=TRUE below make ooc text get clickable chat href links if you pass in something resembling a url
-	var/color2use = prefs.voice_color
-	if(!color2use)
-		color2use = "#FFFFFF"
-	else
-		color2use = "#[color2use]"
-	var/chat_color = "#c5c5c5"
-	var/msg_to_send = ""
-
-	for(var/client/C in GLOB.clients)
-		if(!(C.prefs.chat_toggles & CHAT_OOC))
-			continue
-		var/post_round = (SSticker.current_state >= GAME_STATE_FINISHED)
-		if(!post_round)
-			if(!C.holder && !istype(C.mob, /mob/dead/new_player))
-				continue
-			if(C.holder && !C.show_lobby_ooc && !istype(C.mob, /mob/dead/new_player))
-				continue
-		var/real_key = C.holder ? "([key])" : ""
-		// Precedence: sender-admin (blue) > recipient-admin non-lobby (green/small) > default gray
-		var/is_admin_nonlobby = (C.holder && !istype(C.mob, /mob/dead/new_player) && !post_round)
-		var/sender_is_admin = holder
-		var/message_color = sender_is_admin ? "#4972bc" : (is_admin_nonlobby ? "#4CAF50" : chat_color)
-		var/base_msg = "<font color='[color2use]'><EM>[keyname][real_key]:</EM></font> <font color='[message_color]'><span class='message linkify'>[msg]</span></font>"
-		// Apply size reduction only if recipient is admin spectating (not in lobby)
-		if(is_admin_nonlobby)
-			msg_to_send = "<span style='font-size:70%'>[base_msg]</span>"
-		else
-			msg_to_send = base_msg
-		to_chat(C, type = MESSAGE_TYPE_OOC, html = msg_to_send)
 
 
 /proc/toggle_ooc(toggle = null)
