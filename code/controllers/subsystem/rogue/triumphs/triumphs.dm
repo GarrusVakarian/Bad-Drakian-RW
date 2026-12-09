@@ -87,7 +87,8 @@ SUBSYSTEM_DEF(triumphs)
 /datum/controller/subsystem/triumphs/Initialize()
 	. = ..()
 
-	earned_leaderboard.load()
+	// Load leaderboard data after the server starts processing timers.
+	addtimer(CALLBACK(earned_leaderboard, TYPE_PROC_REF(/datum/earned_triumph_leaderboard, prepare_archives)), 1 SECONDS)
 
 
 	for(var/cur_path in subtypesof(/datum/triumph_buy))

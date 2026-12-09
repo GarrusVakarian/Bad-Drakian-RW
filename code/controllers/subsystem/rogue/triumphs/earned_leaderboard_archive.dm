@@ -5,6 +5,14 @@
 /datum/earned_triumph_leaderboard/proc/archive_path(month)
 	return "[directory]archive/[month].json"
 
+/// Called after subsystem initialization, or sooner if a player needs the leaderboard.
+/datum/earned_triumph_leaderboard/proc/prepare_archives()
+	if(active_month)
+		return
+	load()
+	load_archive_index()
+	schedule_save()
+
 /datum/earned_triumph_leaderboard/proc/load_archive_index()
 	active_month = current_month()
 	var/list/closed_months = list()
@@ -43,17 +51,18 @@
 			pending_archive_months |= month
 
 /datum/earned_triumph_leaderboard/proc/update_archive_month()
+	if(!active_month)
+		prepare_archives()
+		return
 	var/month = current_month()
 	if(cmp_text_asc(month, active_month) <= 0)
 		return
-	var/rollover_pending = length(pending_archive_months)
 	if(active_month_has_scores)
 		pending_archive_months |= active_month
 	active_month = month
 	active_month_has_scores = FALSE
-	if(length(pending_archive_months) && !rollover_pending)
-		flush()
-		schedule_save()
+	// Publish in the regular save batch so a viewer or award never has to write an archive inline.
+	schedule_save()
 
 /datum/earned_triumph_leaderboard/proc/prune_archived_scores(list/record)
 	var/list/months = record["months"]
@@ -115,7 +124,7 @@
 			var/account = row[1]
 			var/amount = row[2]
 			var/character_name = row[3]
-			if(!istext(account) || !account || ckey(account) != account || (account in rows) || !isnum(amount) || amount <= 0 || (!isnull(character_name) && !istext(character_name)))
+			if(!istext(account) || !account || ckey(account) != account || rows[account] || !isnum(amount) || amount <= 0 || (!isnull(character_name) && !istext(character_name)))
 				return null
 			rows[account] = row
 		return rows

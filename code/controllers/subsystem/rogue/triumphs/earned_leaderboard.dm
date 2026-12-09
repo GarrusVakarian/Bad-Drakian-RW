@@ -47,10 +47,6 @@
 				fdel(staged_path)
 			else
 				queue_save(account)
-	load_archive_index()
-	if(length(pending_archive_months))
-		flush()
-		schedule_save()
 
 /datum/earned_triumph_leaderboard/proc/read_record(path)
 	if(!fexists(path))
@@ -235,6 +231,8 @@
 	var/name_heading = "Latest character"
 	if(show_archive)
 		period = past_month ? "[past_month] (UTC)" : "No completed months yet."
+		if(length(pending_archive_months))
+			period = past_month ? "[period] &middot; A newer month is being saved." : "The latest month is being saved."
 		name_heading = "Character at month end"
 	var/month_picker = show_archive && past_month ? render_month_picker(past_month, source_ref) : ""
 	var/list/html = list({"
