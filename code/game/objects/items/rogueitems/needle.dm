@@ -122,7 +122,7 @@
 			to_chat(user, span_warning("The needle has no thread left!"))
 			return
 		if(I.sewrepair && I.max_integrity)
-			if(!I.ontable())
+			if(!I.ontable(include_stumps = TRUE))
 				to_chat(user, span_warning("I should put this on a table first."))
 				return
 			// basic principles: instead of failing and doing nothing, we instead do something but much less.
@@ -147,7 +147,7 @@
 				to_chat(user, span_warning("I can't do anything else to fix this right now - I should see a skilled craftsman."))
 				return
 
-			if(!do_after(user, sewtime, target = I) || QDELETED(I) || I.obj_integrity >= I.max_integrity)
+			if(!do_after(user, sewtime, target = I) || QDELETED(I) || I.obj_integrity >= I.max_integrity || !I.ontable(include_stumps = TRUE))
 				return
 
 			var/total_repair = BASE_SEW_REPAIR + skill * SEW_REPAIR_PER_LEVEL

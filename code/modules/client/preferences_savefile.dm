@@ -249,6 +249,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["buttons_locked"]		>> buttons_locked
 	S["windowflash"]		>> windowflashing
 	S["be_special"] 		>> be_special
+	S["disabled_divine_event_gods"] >> disabled_divine_event_gods
 	S["triumphs"]			>> triumphs
 	S["musicvol"]			>> musicvol
 	S["adminmusicvol"]		>> adminmusicvol
@@ -411,6 +412,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		admin_ghost_name = null
 	menuoptions		= SANITIZE_LIST(menuoptions)
 	be_special		= SANITIZE_LIST(be_special)
+	disabled_divine_event_gods = SANITIZE_LIST(disabled_divine_event_gods) & divine_event_god_types()
 	pda_style		= sanitize_inlist(pda_style, GLOB.pda_styles, initial(pda_style))
 	pda_color		= sanitize_hexcolor(pda_color, 6, 1, initial(pda_color))
 	key_bindings 	= sanitize_islist(key_bindings, list())
@@ -576,6 +578,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["buttons_locked"], buttons_locked)
 	WRITE_FILE(S["windowflash"], windowflashing)
 	WRITE_FILE(S["be_special"], be_special)
+	WRITE_FILE(S["disabled_divine_event_gods"], disabled_divine_event_gods)
 	WRITE_FILE(S["default_slot"], default_slot)
 	WRITE_FILE(S["toggles"], toggles)
 	WRITE_FILE(S["chat_toggles"], chat_toggles)
@@ -693,6 +696,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	var/saved_milk_size
 	S["milk_production_size"] >> saved_milk_size
 	milk_production_size = sanitize_milk_production_size(saved_milk_size)
+	var/saved_milk_choice
+	S["breast_milk_choice"] >> saved_milk_choice
+	breast_milk_choice = sanitize_breast_milk_choice(saved_milk_choice)
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(hypnotic_presence_text)
 	hypnotic_presence_style = sanitize_hypnotic_gaze_style(hypnotic_presence_style)
 	if(isnull(redolent_type)) // legacy savefile key from when this was named malodorous
@@ -759,11 +765,24 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		if(virtue_background.retired)
 			to_chat(parent, span_boldwarning("This character's Background '[virtue_background.name]' has been retired and no longer grants anything - pick a replacement in character setup."))
 
+/datum/quirk/deliciousmilk
+	parent_type = /datum
+
+/datum/preferences/proc/add_saved_quirk(quirk_type)
+	if(quirk_type == /datum/quirk/deliciousmilk)
+		quirk_type = /datum/quirk/milk_variety
+		breast_milk_choice = "Rich Milk"
+	if(ispath(quirk_type, /datum/quirk))
+		quirks += new quirk_type()
+
 /datum/preferences/proc/_load_quirks(S)
 	virgin_attraction = list("Any")
 	assassin_mark_type = ASSASSIN_MARK_DEATH
 	S["assassin_mark_type"] >> assassin_mark_type
 	assassin_mark_type = sanitize_assassin_mark_type(assassin_mark_type)
+	gnoll_tracking_unwarned = FALSE
+	S["gnoll_tracking_unwarned"] >> gnoll_tracking_unwarned
+	gnoll_tracking_unwarned = gnoll_tracking_unwarned == TRUE
 	S["virgin_attraction"] >> virgin_attraction
 	virgin_attraction = sanitize_virgin_attraction(virgin_attraction)
 	var/list/quirk_types
@@ -773,8 +792,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(!islist(quirk_types))
 		return
 	for(var/quirk_type in quirk_types)
-		if(ispath(quirk_type, /datum/quirk))
-			quirks += new quirk_type()
+		add_saved_quirk(quirk_type)
 	normalize_hypnotic_quirks()
 
 /datum/preferences/proc/_load_loadout_slots(savefile/S)
@@ -1324,6 +1342,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["hypnotic_presence_text"], hypnotic_presence_text)
 	WRITE_FILE(S["hypnotic_presence_style"], hypnotic_presence_style)
 	WRITE_FILE(S["milk_production_size"], milk_production_size)
+	WRITE_FILE(S["breast_milk_choice"], breast_milk_choice)
 	WRITE_FILE(S["feature_mcolor"]		, features["mcolor"])
 	WRITE_FILE(S["feature_mcolor2"]		, features["mcolor2"])
 	WRITE_FILE(S["feature_mcolor3"]		, features["mcolor3"])
@@ -1414,6 +1433,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["quirks"], get_quirk_typepaths())
 	WRITE_FILE(S["virgin_attraction"], sanitize_virgin_attraction(virgin_attraction))
 	WRITE_FILE(S["assassin_mark_type"], sanitize_assassin_mark_type(assassin_mark_type))
+	WRITE_FILE(S["gnoll_tracking_unwarned"], (gnoll_tracking_unwarned == TRUE))
 	WRITE_FILE(S["race_bonus"], race_bonus)
 	WRITE_FILE(S["combat_music"], preferences_typepath_or_null(combat_music))
 	WRITE_FILE(S["body_center_offset"], features["body_center_offset"])

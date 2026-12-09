@@ -72,7 +72,7 @@
 /obj/structure/flora/roguegrass/maneater/real/Crossed(atom/movable/AM)
 	var/mob/living/victim = AM
 	var/is_living = isliving(victim)
-	if(is_living && victim.is_airborne_over_vegetation())
+	if(is_living && (victim.is_airborne_over_vegetation() || is_seelie_hovering(victim)))
 		return
 	..()
 	if(is_living && victim.m_intent != MOVE_INTENT_RUN && HAS_TRAIT(victim, TRAIT_LOCAL_KNOWLEDGE))

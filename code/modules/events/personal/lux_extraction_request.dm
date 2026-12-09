@@ -18,9 +18,7 @@
 		return FALSE
 
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(!istype(H) || H.stat == DEAD || !H.client)
-			continue
-		if(!H.patron || !istype(H.patron, /datum/patron/divine/pestra))
+		if(!H.can_be_selected_for_divine_event(/datum/patron/divine/pestra))
 			continue
 		if(H.get_skill_level(/datum/skill/misc/medicine) < 3)
 			continue
@@ -32,9 +30,7 @@
 	var/list/valid_targets = list()
 
 	for(var/mob/living/carbon/human/human_mob in GLOB.player_list)
-		if(!istype(human_mob) || human_mob.stat == DEAD || !human_mob.client)
-			continue
-		if(!human_mob.patron || !istype(human_mob.patron, /datum/patron/divine/pestra))
+		if(!human_mob.can_be_selected_for_divine_event(/datum/patron/divine/pestra))
 			continue
 		if(human_mob.get_skill_level(/datum/skill/misc/medicine) < 3)
 			continue

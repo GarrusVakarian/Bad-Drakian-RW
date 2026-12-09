@@ -99,8 +99,8 @@ INITIALIZE_IMMEDIATE(/mob/dead)
 	if(SSticker.has_early_riser_bonus(src, early_risers))
 		early_riser_html = span_good("Early Riser Bonus!")
 	else
-		early_riser_html = span_highlight("Early Riser Bonus")
-	client << output("[bonus_html] &middot; [early_riser_html]", "lobby_window.browser:update_ready_bonus")
+		early_riser_html = span_highlight("No Early Riser Bonus!")
+	client << output(list2params(list("[bonus_html] &middot; [early_riser_html]")), "lobby_window.browser:update_ready_bonus")
 	client << output(actor_list, "lobby_window.browser:update_jobs")
 
 /mob/dead/new_player/proc/open_lobby()

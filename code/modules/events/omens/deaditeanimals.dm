@@ -59,7 +59,6 @@ GLOBAL_LIST_INIT(deadite_animal_migration_points, list())
 		return
 	
 	var/turf/start_turf = migration_turfs[2]
-	var/turf/spawn_turf = migration_turfs[1]
 	var/turf/end_turf = migration_turfs[migration_turfs.len]
 	var/players_amt = get_active_player_count(alive_check = 1, afk_check = 1, human_check = 1)
 	//Scale amount with pop.
@@ -68,6 +67,9 @@ GLOBAL_LIST_INIT(deadite_animal_migration_points, list())
 
 	var/mob/living/simple_animal/hostile/retaliate/rogue/animal = pick(animals)
 	for(var/i = 1 to rand(lower_limit, upper_limit))
+		var/turf/spawn_turf = get_npc_spawn_outside_tent(migration_turfs[1])
+		if(!spawn_turf)
+			break
 		var/mob/living/simple_animal/hostile/retaliate/rogue/created = new animal(spawn_turf)
 		if(created.ai_controller)
 			var/list/migration_path = list()

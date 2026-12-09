@@ -825,8 +825,24 @@ BLIND     // can't see anything
 			return 1
 	return 0
 
-/obj/item/clothing/take_damage(damage_amount, damage_type = BRUTE, damage_flag, sound_effect, attack_dir, armor_penetration)
-	var/newdam = run_obj_armor(damage_amount, damage_type, damage_flag, attack_dir, armor_penetration)
+/// Use the armor's combat wear calculation without requiring a wearer or body zone.
+/obj/item/clothing/proc/get_combat_integrity_damage(damage, damage_flag, penetration, integrity_factor, obj/item/weapon)
+	var/protection = armor.getRating(damage_flag)
+	var/wear = damage
+	if(damage_flag != "blunt" && (damage + penetration) > protection)
+		// A penetrating hit splits its damage between the armor and the body.
+		wear = penetration >= protection ? damage / 2 : max(protection - penetration, damage * 0.4)
+	wear *= integrity_factor
+	if(damage_flag == "blunt" && protection > 0)
+		wear *= 1 - protection / 200
+	if(weapon?.is_silver && ((smeltresult in list(/obj/item/ingot/aaslag, /obj/item/ingot/decrepit, /obj/item/ingot/gilbranze)) || GetComponent(/datum/component/cursed_item)))
+		var/datum/component/silverbless/blessing = weapon.GetComponent(/datum/component/silverbless)
+		if(blessing?.is_blessed)
+			wear = round(wear * blessing.cursed_item_intdamage)
+	return wear
+
+/obj/item/clothing/take_damage(damage_amount, damage_type = BRUTE, damage_flag, sound_effect, attack_dir, armor_penetration, direct_equipment_hit = FALSE)
+	var/newdam = run_obj_armor(damage_amount, damage_type, damage_flag, attack_dir, armor_penetration, direct_equipment_hit)
 	var/eff_maxint = max_integrity - (max_integrity * integrity_failure)
 	var/eff_currint = max(obj_integrity - (max_integrity * integrity_failure), 0)
 	var/ratio =	(eff_currint / eff_maxint)

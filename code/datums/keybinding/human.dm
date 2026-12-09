@@ -145,3 +145,16 @@
 		return FALSE
 	INVOKE_ASYNC(actor, TYPE_PROC_REF(/mob/living/carbon/human, open_erp_panel_picker))
 	return TRUE
+
+/datum/keybinding/human/strip_all_clothing
+	hotkey_keys = list("Unbound")
+	name = "strip_all_clothing"
+	full_name = "Strip All"
+	description = "Take off your clothing after a delay, keeping your ring."
+
+/datum/keybinding/human/strip_all_clothing/down(client/user)
+	var/mob/living/carbon/human/actor = user?.mob
+	if(!istype(actor))
+		return FALSE
+	INVOKE_ASYNC(actor, TYPE_PROC_REF(/mob/living/carbon/human, strip_own_clothing))
+	return TRUE

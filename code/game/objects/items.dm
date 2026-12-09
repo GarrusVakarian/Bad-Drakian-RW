@@ -929,14 +929,11 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		if(twohands_required)
 			wield(user)
 
-/atom/proc/ontable()
+/atom/proc/ontable(include_stumps = FALSE)
 	if(!isturf(src.loc))
 		return FALSE
-	for(var/obj/structure/table/T in src.loc)
-		return TRUE
-	for(var/obj/machinery/anvil/A in src.loc)
-		return TRUE
-	return FALSE
+	var/has_surface = include_stumps ? has_table_surface(src.loc) : !!(locate(/obj/structure/table) in src.loc)
+	return has_surface || !!(locate(/obj/machinery/anvil) in src.loc)
 
 /obj/item/proc/allow_attack_hand_drop(mob/user)
 	return TRUE
@@ -1895,6 +1892,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/mutable_appearance/damage = new(damaged_icon)
 	damage.alpha = 150
 	add_overlay(damage)
+
+/obj/item/proc/get_physical_coverage()
+	return body_parts_covered_dynamic
 
 /// Proc that is only called with the Peel intent. Stacks consecutive hits, shreds coverage once a threshold is met. Thresholds are defined on /obj/item
 /obj/item/proc/peel_coverage(bodypart, divisor, mob/living/carbon/human/owner)

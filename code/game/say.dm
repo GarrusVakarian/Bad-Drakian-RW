@@ -231,7 +231,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	var/pos = findtext(input, "*")
 	return pos? copytext(input, pos + 1) : input
 
-/atom/movable/proc/check_language_hear(language)
+/atom/movable/proc/check_language_hear(language, apply_stress = TRUE)
 	return FALSE
 
 /atom/movable/proc/lang_treat(atom/movable/speaker, datum/language/language, raw_message, list/spans, message_mode, no_quote = FALSE)

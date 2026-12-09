@@ -86,6 +86,8 @@
 		throw error
 	if(!QDELETED(H))
 		H.end_armor_warning_setup(!dummy)
+		if(!dummy)
+			H.antag_setup?.queue_open_menu()
 
 /datum/advclass/proc/equipme_with_deferred_armor_warning(mob/living/carbon/human/H, dummy = FALSE)
 	if(!dummy)
@@ -159,6 +161,10 @@
 			H.apply_dragon_preferences(FALSE)
 		else
 			apply_character_post_equipment(H)
+	if(!dummy && H.dna?.species?.id == "gnoll")
+		var/datum/antagonist/gnoll/gnoll = H.mind?.has_antag_datum(/datum/antagonist/gnoll)
+		if(istype(gnoll))
+			gnoll.introduce_to_pack(H)
 	// equipme can sleep on class choices; start at its actual end, not in its caller.
 	H.mind?.start_spawn_triumph_refund()
 

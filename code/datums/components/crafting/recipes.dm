@@ -1,4 +1,6 @@
 
+GLOBAL_VAR_INIT(crafting_display_revision, 0)
+
 /datum/crafting_recipe
 	abstract_type = /datum/crafting_recipe
 	var/name = "" //in-game display name
@@ -113,7 +115,9 @@
 	else
 		cached_category = "Other"
 
+	data["category"] = cached_category
 	cached_display_data = data
+	GLOB.crafting_display_revision++
 
 /datum/crafting_recipe/proc/generate_html(mob/user)
 	var/client/client = user

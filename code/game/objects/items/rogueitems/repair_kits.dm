@@ -59,7 +59,7 @@
 			if(I.obj_integrity == I.max_integrity)
 				to_chat(user, span_warning("This is not broken."))
 				return
-			if(!I.ontable() && table_need == TRUE)
+			if(table_need && !I.ontable(include_stumps = TRUE))
 				to_chat(user, span_warning("I should put this on a table first."))
 				return
 			if(I.sewrepair)
@@ -68,7 +68,7 @@
 				playsound(loc,'sound/items/bsmith3.ogg', 100, TRUE, -2)
 			var/const/XP_ON_SUCCESS = 0.7
 			var/const/AUTO_SEW_DELAY = CLICK_CD_MELEE
-			if(!do_after(user, 2 SECONDS, target = I))
+			if(!do_after(user, 2 SECONDS, target = I) || QDELETED(I) || (table_need && !I.ontable(include_stumps = TRUE)))
 				return
 			else
 				if(I.sewrepair)
