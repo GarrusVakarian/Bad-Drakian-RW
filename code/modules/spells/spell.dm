@@ -132,7 +132,10 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	update_icon()
 
 /obj/effect/proc_holder/proc/remove_ranged_ability(msg)
-	if(!ranged_ability_user || !ranged_ability_user.client || (ranged_ability_user.ranged_ability && ranged_ability_user.ranged_ability != src)) //To avoid removing the wrong ability
+	if(!ranged_ability_user)
+		return
+	if(ranged_ability_user.ranged_ability && ranged_ability_user.ranged_ability != src)
+		ranged_ability_user = null
 		return
 	ranged_ability_user.ranged_ability = null
 
