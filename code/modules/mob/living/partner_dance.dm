@@ -180,7 +180,7 @@
 	visual.layer = start_pass["layer"]
 	visual.pixel_x = start_pass["x"]
 	visual.pixel_y = start_pass["y"]
-	dancer.set_typing_indicator_anchor(visual)
+	dancer.set_overhead_indicator_anchor(visual)
 	// The real body can still be drawn by its own client when hidden by invisibility.
 	dancer.add_filter(DANCE_RENDER_MASK, INFINITY, color_matrix_filter(list(
 		0, 0, 0, 0,
@@ -242,7 +242,7 @@
 		if(dancer.active_partner_dance != src)
 			continue
 		dancer.active_partner_dance = null
-		dancer.set_typing_indicator_anchor(null)
+		dancer.set_overhead_indicator_anchor(null)
 		REMOVE_TRAIT(dancer, TRAIT_MOVEMENT_BLOCKED, "partner_dance")
 		dancer.remove_filter(DANCE_RENDER_MASK)
 		if(owns_camera(dancer))

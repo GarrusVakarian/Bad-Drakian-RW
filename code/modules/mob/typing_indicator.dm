@@ -6,18 +6,23 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 
 /mob
 	/// Temporary visual that represents this mob while its real sprite is hidden.
-	var/atom/typing_indicator_anchor
+	var/atom/overhead_indicator_anchor
 
-/mob/proc/set_typing_indicator_anchor(atom/new_anchor)
-	var/atom/previous_anchor = typing_indicator_anchor || src
-	typing_indicator_anchor = new_anchor
+/mob/proc/set_overhead_indicator_anchor(atom/new_anchor)
+	var/atom/previous_anchor = overhead_indicator_anchor || src
+	overhead_indicator_anchor = new_anchor
 	var/atom/current_anchor = new_anchor || src
-	if(!typing_indicator_current || previous_anchor == current_anchor)
+	if(previous_anchor == current_anchor)
+		return
+	var/atom/draw_anchor = QDELETED(current_anchor) ? null : current_anchor
+	for(var/datum/chatmessage/chat as anything in active_runechat_messages)
+		chat.message.loc = draw_anchor
+	if(!typing_indicator_current)
 		return
 	previous_anchor.remove_alt_appearance("blind_typing")
 	previous_anchor.cut_overlay(typing_indicator_current)
-	if(!QDELETED(current_anchor))
-		attach_typing_indicator(current_anchor)
+	if(draw_anchor)
+		attach_typing_indicator(draw_anchor)
 
 /mob/proc/attach_typing_indicator(atom/anchor)
 	anchor.add_overlay(typing_indicator_current)
@@ -70,7 +75,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	typing_indicator_current = state_override
 	// panel context only, like its stop below. On disk it would bury the combat an admin is grepping for
 	log_message("started typing", LOG_ATTACK, log_globally = FALSE)
-	attach_typing_indicator(QDELETED(typing_indicator_anchor) ? src : typing_indicator_anchor)
+	attach_typing_indicator(QDELETED(overhead_indicator_anchor) ? src : overhead_indicator_anchor)
 	update_vision_cone()
 	typing_indicator_timerid = addtimer(CALLBACK(src, PROC_REF(clear_typing_indicator), "timed out"), timeout_override, TIMER_STOPPABLE)
 
@@ -78,7 +83,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
  * Removes typing indicator. reason, if given, is appended to the stopped typing log entry.
  */
 /mob/proc/clear_typing_indicator(reason)
-	var/atom/anchor = QDELETED(typing_indicator_anchor) ? src : typing_indicator_anchor
+	var/atom/anchor = QDELETED(overhead_indicator_anchor) ? src : overhead_indicator_anchor
 	anchor.remove_alt_appearance("blind_typing")
 	if(typing_indicator_current)
 		log_message("stopped typing[reason ? " ([reason])" : ""]", LOG_ATTACK, log_globally = FALSE)
