@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Medium shirts now count alongside outer armor for track depth and the chance of leaving tracks."
