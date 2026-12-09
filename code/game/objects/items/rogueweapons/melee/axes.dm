@@ -919,7 +919,7 @@
 	icon_state = "instrike"
 	item_d_type = "blunt"
 	intent_intdamage_factor = 2
-	hitsound = list('sound/foley/binds/bind_heavy12.ogg', 'sound/foley/binds/bind_heavy9.ogg', 'sound/foley/binds/bind_heavy1.ogg')
+	hitsound = list('sound/combat/hits/blunt/metalblunt (1).ogg', 'sound/combat/hits/blunt/metalblunt (2).ogg', 'sound/combat/hits/blunt/metalblunt (3).ogg')
 	clickcd = CLICK_CD_CHARGED
 
 /datum/intent/axe/split
@@ -947,7 +947,7 @@
 	damfactor = 0.8
 	penfactor = 0
 	blade_class = BCLASS_BLUNT
-	hitsound = list('sound/foley/binds/bind_heavy4.ogg', 'sound/foley/binds/bind_heavy2.ogg', 'sound/foley/binds/bind_heavy5.ogg')
+	hitsound = list('sound/combat/hits/blunt/metalblunt (1).ogg', 'sound/combat/hits/blunt/metalblunt (2).ogg', 'sound/combat/hits/blunt/metalblunt (3).ogg')
 	attack_verb = list("furiously slams", "fearsomely lunges at")
 	intent_effect = /datum/status_effect/debuff/dazed/saigasplitter
 	target_parts = list(BODY_ZONE_PRECISE_MOUTH, BODY_ZONE_PRECISE_NECK)
@@ -1103,3 +1103,16 @@
 
 /obj/item/rogueweapon/greataxe/psy/preblessed
 	parent_type = /obj/item/rogueweapon/greataxe/poleaxe/psy/preblessed
+
+/datum/intent/axe/chop/heavy
+	name = "hack"
+	icon_state = "inhack"
+	penfactor = 80
+	damfactor = 1.5
+	swingdelay = 1 SECONDS
+	dodgeable_intent = FALSE
+	parriable_intent = FALSE
+
+/datum/intent/axe/bash/battle
+	name = "heavy bash"
+	damfactor = 0.8

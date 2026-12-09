@@ -446,7 +446,7 @@
 	name = "saigasplitter"
 	result = /obj/item/rogueweapon/greataxe/poleaxe/saigasplitter
 	reqs = list(
-		/obj/item/rogueweapon/woodstaff/implement/grand/naledi = 1,
+		/obj/item/rogueweapon/woodstaff/naledi = 1,
 		/obj/item/natural/whetstone = 2,
 		/obj/item/rogueweapon/woodstaff/militia = 2,
 		/obj/item/rogueweapon/sword/sabre/steppesman = 1,
