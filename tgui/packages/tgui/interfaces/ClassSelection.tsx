@@ -52,7 +52,7 @@ const JobRow = ({ job }: { job: Job }) => {
       <Stack.Item grow>
         {job.opens_familiar_setup ? (
           <Button
-            tooltip="Customize your familiar"
+            tooltip="Familiar Preferences"
             onClick={() => act('familiar_setup')}
           >
             {job.name}

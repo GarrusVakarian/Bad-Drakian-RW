@@ -851,9 +851,6 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			if(has_world_trait(/datum/world_trait/skeleton_siege)|| has_world_trait(/datum/world_trait/goblin_siege))
 				break
 
-			if(show_wild_familiar)
-				dat += "<a class='job' href='byond://?src=[REF(src)];wild_familiar_setup=1'>[ROLE_WILD_FAMILIAR]</a><br>"
-
 			for(var/job in listed_jobs)
 				var/datum/job/job_datum = SSjob.name_occupations[job]
 				var/availability_class = listed_jobs[job] == JOB_UNAVAILABLE_PQ ? " job-unavailable" : ""
@@ -871,6 +868,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 					else
 						dat += "<font size = 3>[incompatible_href][do_elaborate ? "<a href='?src=[REF(job_datum)];jobsubclassinfo=1'><b><font color = '#6b6743'>(!)</font></b></a>" : ""]<a class='[availability_class]' href='byond://?src=[REF(src)];SelectedJob=[job_datum.title][job_link_suffix]'>[command_bold ? "<b>" : ""][used_name] ([job_datum.current_positions]/[job_datum.total_positions])[command_bold ? "</b>" : ""]</a></font>"
 						dat += "<br>"
+
+			if(show_wild_familiar)
+				dat += "<font size=3><a href='byond://?src=[REF(src)];wild_familiar_setup=1'>[ROLE_WILD_FAMILIAR] (unlimited)</a></font><br>"
 
 			dat += "</fieldset><br>"
 			column_counter++
