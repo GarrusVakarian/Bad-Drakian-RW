@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "Mark Target has a 5-minute base cooldown and only chooses marks on the main map."
+  - qol: "Tracking a mark who left the main map refreshes Mark Target so the Dreamwalker can seek a replacement."
+  - bugfix: "Dreamwalkers can mark eligible living players whether their job is stored as a job datum or as text."
