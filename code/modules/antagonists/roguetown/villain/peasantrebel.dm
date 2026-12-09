@@ -10,6 +10,7 @@
 	antag_hud_type = ANTAG_HUD_REV
 	antag_hud_name = "rev"
 	show_in_roundend = FALSE
+	show_in_antagpanel = FALSE
 	confess_lines = list(
 		"VIVA!",
 		"DEATH TO THE NOBLES!",
