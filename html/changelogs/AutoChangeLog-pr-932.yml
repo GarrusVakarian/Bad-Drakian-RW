@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - map: "Smollhill Bathhouse Attendants now spawn inside the bathhouse at roundstart and on latejoin."
-  - balance: "Smollhill now has four Bathhouse Attendant slots."

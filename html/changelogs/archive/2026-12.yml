@@ -418,3 +418,22 @@
       You can assign a shortcut in Keybinds.
   - bugfix: Footprints explain when the person who left them is no longer here to
       Mark.
+  - qol: Ghosts can see through walls while spectating.
+  - rscadd: Forester Wardens can start with a steel flail and iron shield or a steel
+      greatflail. Both choices grant Expert Whips & Flails.
+  - balance: Foresters can start with a boar spear, steel warhammer and iron shield,
+      steel greataxe, or grand mace.
+  - rscadd: Wild Familiar is available under Wanderers at round start and latejoin.
+      Click it to customize your familiar and use the normal class priorities to opt
+      in at round start.
+  - balance: Mark Target has a 5-minute base cooldown and only chooses marks on the
+      main map.
+  - qol: Tracking a mark who left the main map refreshes Mark Target so the Dreamwalker
+      can seek a replacement.
+  - bugfix: Dreamwalkers can mark eligible living players whether their job is stored
+      as a job datum or as text.
+  - map: Smollhill Bathhouse Attendants now spawn inside the bathhouse at roundstart
+      and on latejoin.
+  - balance: Smollhill now has four Bathhouse Attendant slots.
+  - rscadd: You can eat a handful of ordinary ash by clicking your character while
+      holding it out of combat.
