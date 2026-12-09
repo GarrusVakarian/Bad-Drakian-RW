@@ -8,6 +8,12 @@
 	var/monthly_cache_month
 	var/list/monthly_ranks
 	var/list/all_time_ranks
+	var/active_month
+	var/active_month_has_scores = FALSE
+	var/list/archived_months = list()
+	var/list/pending_archive_months = list()
+	var/archive_cache_month
+	var/list/archive_cache_rows
 
 /datum/earned_triumph_leaderboard/proc/current_month()
 	return time2text(world.realtime, "YYYY-MM", 0)
@@ -42,6 +48,10 @@
 				fdel(staged_path)
 			else
 				queue_save(account)
+	load_archive_index()
+	if(length(pending_archive_months))
+		flush()
+		schedule_save()
 
 /datum/earned_triumph_leaderboard/proc/read_record(path)
 	if(!fexists(path))
@@ -60,13 +70,19 @@
 					months[old_month] = record["monthly"]
 				record["months"] = months
 				record -= list("month", "monthly")
+			var/list/month_characters = record["month_characters"]
+			if(!islist(month_characters))
+				month_characters = list()
+				record["month_characters"] = month_characters
 			var/monthly_total = 0
 			for(var/month in months)
 				var/score = months[month]
-				if(!istext(month) || !isnum(score) || score <= 0)
+				if(!valid_archive_month(month) || !isnum(score) || score <= 0)
 					return null
 				monthly_total += score
-			if(length(months) <= 2 && monthly_total <= record["total"])
+				if(!(month in month_characters))
+					month_characters[month] = record["character"]
+			if(monthly_total <= record["total"])
 				return record
 		log_world("Invalid earned Triumphs record in [path].")
 	catch(var/exception/error)
@@ -77,7 +93,7 @@
 	load()
 	var/list/record = records[account]
 	if(!record)
-		record = list("total" = 0, "months" = list(), "private" = (account in GLOB.anonymize))
+		record = list("total" = 0, "months" = list(), "month_characters" = list(), "private" = (account in GLOB.anonymize))
 		if(account in unranked_character_names)
 			record["character"] = unranked_character_names[account]
 			unranked_character_names -= account
@@ -88,13 +104,12 @@
 	if(!account || account != ckey(account) || !isnum(amount) || amount <= 0)
 		return
 	var/list/record = get_or_create_record(account)
-	var/month = current_month()
+	update_archive_month()
 	var/list/months = record["months"]
-	months[month] += amount
-	// A clock correction around midnight may briefly put an award back in the previous month.
-	if(length(months) > 2)
-		var/list/month_keys = sortTim(months.Copy(), GLOBAL_PROC_REF(cmp_text_asc))
-		months -= month_keys[1]
+	var/list/month_characters = record["month_characters"]
+	months[active_month] += amount
+	month_characters[active_month] = record["character"]
+	active_month_has_scores = TRUE
 	record["total"] += amount
 	monthly_ranks = null
 	all_time_ranks = null
@@ -110,7 +125,12 @@
 		return
 	if(record["character"] == character_name)
 		return
+	update_archive_month()
 	record["character"] = character_name
+	var/list/months = record["months"]
+	if(months[active_month])
+		var/list/month_characters = record["month_characters"]
+		month_characters[active_month] = character_name
 	queue_save(account)
 
 /datum/earned_triumph_leaderboard/proc/set_private(account, hide_entry)
@@ -128,7 +148,7 @@
 	schedule_save()
 
 /datum/earned_triumph_leaderboard/proc/schedule_save()
-	if(!save_timer && length(dirty_accounts))
+	if(!save_timer && (length(dirty_accounts) || length(pending_archive_months)))
 		save_timer = addtimer(CALLBACK(src, PROC_REF(flush_pending)), 15 SECONDS, TIMER_STOPPABLE)
 
 /datum/earned_triumph_leaderboard/proc/flush_pending()
@@ -142,10 +162,14 @@
 		save_timer = null
 	for(var/account in dirty_accounts.Copy())
 		save_record(account)
+	// Keep the source scores durable before publishing a snapshot for the month.
+	if(!length(dirty_accounts) && length(pending_archive_months))
+		save_archives()
 
 /datum/earned_triumph_leaderboard/proc/save_record(account)
 	var/path = "[directory]acct_[account].json"
 	var/staged_path = "[path].tmp"
+	prune_archived_scores(records[account])
 	// Promote a recoverable snapshot before writing another one.
 	if(!recover_staged_record(path, staged_path) || !write_snapshot(records[account], staged_path) || !commit_snapshot(staged_path, path))
 		log_world("Could not save earned Triumphs record for [account].")
@@ -167,25 +191,17 @@
 /datum/earned_triumph_leaderboard/proc/commit_snapshot(staged_path, path)
 	return fcopy(staged_path, path)
 
-/// A calendar rollover only invalidates the monthly cache. The next viewer rebuilds it on demand.
 /datum/earned_triumph_leaderboard/proc/get_ranks(monthly = TRUE)
 	load()
-	var/month = monthly ? current_month() : null
+	update_archive_month()
+	var/month = monthly ? active_month : null
 	if(monthly && monthly_ranks && monthly_cache_month == month)
 		return monthly_ranks
 	if(!monthly && all_time_ranks)
 		return all_time_ranks
 
-	var/list/entries = list()
-	for(var/account in records)
-		var/list/record = records[account]
-		var/list/months = record["months"]
-		var/amount = monthly ? months[month] : record["total"]
-		if(amount > 0)
-			entries += list(list(account, amount))
-	sortTim(entries, GLOBAL_PROC_REF(cmp_earned_triumph_entry))
 	var/list/ranked_scores = list()
-	for(var/list/entry as anything in entries)
+	for(var/list/entry as anything in ranked_entries(month))
 		ranked_scores[entry[1]] = entry[2]
 	if(monthly)
 		monthly_cache_month = month
@@ -194,15 +210,39 @@
 		all_time_ranks = ranked_scores
 	return ranked_scores
 
+/datum/earned_triumph_leaderboard/proc/ranked_entries(month)
+	var/list/entries = list()
+	for(var/account in records)
+		var/list/record = records[account]
+		var/list/months = record["months"]
+		var/amount = month ? months[month] : record["total"]
+		if(amount > 0)
+			entries += list(list(account, amount))
+	sortTim(entries, GLOBAL_PROC_REF(cmp_earned_triumph_entry))
+	return entries
+
 /proc/cmp_earned_triumph_entry(list/a, list/b)
 	var/score_order = cmp_numeric_dsc(a[2], b[2])
 	return score_order || cmp_text_asc(a[1], b[1])
 
-/datum/earned_triumph_leaderboard/proc/render(monthly, source_ref)
-	var/list/ranks = get_ranks(monthly)
-	var/month_link = monthly ? "<strong aria-current='page'>Monthly</strong>" : "<a href='?src=[source_ref];triumph_rankings=monthly'>Monthly</a>"
-	var/all_time_link = monthly ? "<a href='?src=[source_ref];triumph_rankings=all_time'>All-time</a>" : "<strong aria-current='page'>All-time</strong>"
+/datum/earned_triumph_leaderboard/proc/render(monthly, source_ref, past_month = null)
+	var/show_archive = !isnull(past_month)
+	if(show_archive)
+		load()
+		update_archive_month()
+		if(!past_month || !archived_months[past_month])
+			past_month = length(archived_months) ? archived_months[length(archived_months)] : null
+	var/list/archive_rows = show_archive ? get_archive(past_month) : null
+	var/list/ranks = show_archive ? archive_rows : get_ranks(monthly)
+	var/month_link = monthly && !show_archive ? "<strong aria-current='page'>Monthly</strong>" : "<a href='?src=[source_ref];triumph_rankings=monthly'>Monthly</a>"
+	var/all_time_link = !monthly && !show_archive ? "<strong aria-current='page'>All-time</strong>" : "<a href='?src=[source_ref];triumph_rankings=all_time'>All-time</a>"
+	var/archive_link = show_archive ? "<strong aria-current='page'>Past Months</strong>" : "<a href='?src=[source_ref];triumph_rankings=archive'>Past Months</a>"
 	var/period = monthly ? "[monthly_cache_month] (UTC)" : "Since earned Triumphs tracking began"
+	var/name_heading = "Latest character"
+	if(show_archive)
+		period = past_month ? "[past_month] (UTC)" : "No completed months yet."
+		name_heading = "Character at month end"
+	var/month_picker = show_archive && past_month ? render_month_picker(past_month, source_ref) : ""
 	var/list/html = list({"
 		<!doctype html><html lang="en"><head><meta charset="UTF-8"><title>Champions of the Vale</title>
 		<style>
@@ -220,23 +260,27 @@
 			th:last-child, td:last-child { text-align: right; }
 		</style></head><body>
 		<h1>Champions of the Vale</h1>
-		<nav aria-label="Leaderboard period">[month_link] [all_time_link]</nav>
+		<nav aria-label="Leaderboard period">[month_link] [all_time_link] [archive_link]</nav>
 		<details>
 			<summary>What counts and who can see me?</summary>
 			<p>Eligible awards include the Early Riser and Ready bonuses, daily survival, ERP panel actions, blockades, God's Chosen objectives, divine interventions, and surviving notorious contracts.</p>
 			<p>Refunds, admin grants, and Triumphs from unspent quirk points go to your wallet only.</p>
-			<p>OOC Anonymize hides your entry from both tabs.</p>
+			<p>OOC Anonymize hides your entry from all leaderboard views.</p>
 		</details>
+		[month_picker]
 		<p>[period]</p>
-		<table><thead><tr><th>Rank</th><th>Latest character</th><th>Earned Triumphs</th></tr></thead><tbody>
+		<table><thead><tr><th>Rank</th><th>[name_heading]</th><th>Earned Triumphs</th></tr></thead><tbody>
 	"})
 	var/position = 0
 	for(var/account in ranks)
 		var/list/record = records[account]
-		if(record["private"] || (account in GLOB.anonymize))
+		if(!record || record["private"] || (account in GLOB.anonymize))
 			continue
-		var/character_name = istext(record["character"]) ? html_encode(html_decode(record["character"])) : "Unknown"
-		html += "<tr><td>[++position]</td><td>[character_name]</td><td>[num2text(ranks[account], 24)]</td></tr>"
+		var/list/archive_row = archive_rows?[account]
+		var/name = show_archive ? archive_row[3] : record["character"]
+		var/amount = show_archive ? archive_row[2] : ranks[account]
+		var/character_name = istext(name) ? html_encode(html_decode(name)) : "Unknown"
+		html += "<tr><td>[++position]</td><td>[character_name]</td><td>[num2text(amount, 24)]</td></tr>"
 		if(position == 21)
 			break
 	if(!position)
@@ -244,9 +288,9 @@
 	html += "</tbody></table></body></html>"
 	return html.Join()
 
-/datum/controller/subsystem/triumphs/proc/show_triumph_leaderboard(client/viewer, monthly = TRUE)
+/datum/controller/subsystem/triumphs/proc/show_triumph_leaderboard(client/viewer, monthly = TRUE, past_month = null)
 	if(viewer)
-		viewer << browse(earned_leaderboard.render(monthly, REF(src)), "window=triumph_leaderboard;size=560x560")
+		viewer << browse(earned_leaderboard.render(monthly, REF(src), past_month), "window=triumph_leaderboard;size=560x560")
 
 /datum/controller/subsystem/triumphs/Topic(href, list/href_list)
 	. = ..()
@@ -257,3 +301,5 @@
 			show_triumph_leaderboard(usr?.client)
 		if("all_time")
 			show_triumph_leaderboard(usr?.client, monthly = FALSE)
+		if("archive")
+			show_triumph_leaderboard(usr?.client, past_month = href_list["month"] || "")
