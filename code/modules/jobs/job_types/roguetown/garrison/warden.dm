@@ -243,8 +243,12 @@
 				r_hand = null
 				backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_greatflail
 			if("Boar Spear", "Steel Greataxe")
-				r_hand = weapon_choice == "Boar Spear" ? /obj/item/rogueweapon/spear/boar : /obj/item/rogueweapon/greataxe/steel
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
+				if(weapon_choice == "Boar Spear")
+					r_hand = null
+					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_boar_spear
+				else
+					r_hand = /obj/item/rogueweapon/greataxe/steel
 			if("Steel Messer and Iron Shield", "Kriegsmesser", "Bronze War Axe and Iron Shield", "Steel Warhammer and Iron Shield", "Grand Mace", "Steel Flail and Iron Shield")
 				backl = /obj/item/rogueweapon/shield/iron
 				beltl = /obj/item/rogueweapon/scabbard/sword
@@ -302,6 +306,11 @@
 		var/hoodchoice = input(H, "Choose your Shroud.", "HOOD SELECTION") as anything in hoods
 		if(hoodchoice != "None")
 			mask = hoods[hoodchoice]
+
+/obj/item/rogueweapon/scabbard/gwstrap/forester_boar_spear/Initialize(mapload)
+	. = ..()
+	sheathed = new /obj/item/rogueweapon/spear/boar(src)
+	update_icon()
 
 /obj/item/rogueweapon/scabbard/gwstrap/forester_kriegsmesser/Initialize(mapload)
 	. = ..()
