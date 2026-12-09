@@ -2929,7 +2929,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 				if("antagonist_secret_preview")
 					var/secret_preview = format_antagonist_secrets(antagonist_secrets)
-					to_chat(user, span_info(length(secret_preview) ? secret_preview : "You have no secrets set."))
+					var/datum/browser/noclose/popup = new(user, "antagonist_secrets_preview", "Secrets Preview", 480, 300)
+					popup.set_content(length(secret_preview) ? secret_preview : "You have no secrets set.")
+					popup.open(FALSE)
 					return
 
 				if("nsfwflavortext")
