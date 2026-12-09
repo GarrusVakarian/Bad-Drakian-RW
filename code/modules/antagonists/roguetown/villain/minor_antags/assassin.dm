@@ -218,7 +218,7 @@
 	var/list/details = list()
 	for(var/mark_type in options)
 		details[mark_type] = list("description" = assassin_mark_description(mark_type))
-	return tgui_input_list(user, "Choose what the Assassin was hired to do.", "Marked for Reckoning", options, default = default_choice, strict_modern = TRUE, option_details = details)
+	return tgui_input_list(user, "Choose what the Assassin was hired to do.", "Marked for Reckoning", options, default = default_choice, strict_modern = TRUE, option_details = details, window_height = 380)
 
 /proc/get_assassin_mark_type(mob/living/carbon/target)
 	if(QDELETED(target))
