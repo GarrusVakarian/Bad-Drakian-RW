@@ -453,7 +453,7 @@
 			if(ARMOR_CLASS_HEAVY)
 				bonus_weight += 1
 			if(ARMOR_CLASS_MEDIUM)
-				bonus_weight = 0.5
+				bonus_weight += 0.5
 			else
 	switch(bonus_weight)
 		if(2 to INFINITY)
@@ -517,7 +517,7 @@
 			if(ARMOR_CLASS_HEAVY)
 				bonus_weight += 0.5
 			if(ARMOR_CLASS_MEDIUM)
-				bonus_weight = 0.25
+				bonus_weight += 0.25
 	if(bonus_weight)
 		. *= (1 + bonus_weight)
 
