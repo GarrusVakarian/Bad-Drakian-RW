@@ -1737,6 +1737,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		used_name = job.f_title
 	var/requirement = job_preference_requirement(user, job)
 	var/list/row = list("id" = rank, "name" = used_name, "requirement" = requirement)
+	if(rank == ROLE_WILD_FAMILIAR)
+		row["opens_familiar_setup"] = TRUE
 	if(requirement)
 		return row
 
@@ -1789,6 +1791,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if("replay")
 			ResetLastClass(user)
 			return TRUE
+		if("familiar_setup")
+			if(isnewplayer(user))
+				familiar_prefs?.fam_show_ui(user)
+			return FALSE
 		if("priority", "details", "ban_details")
 			if(!istext(params["job"]) || !SSjob)
 				return FALSE
