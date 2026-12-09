@@ -13,27 +13,20 @@
 		return FALSE
 
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(!istype(H) || H.stat == DEAD || !H.client)
-			continue
-		if(!H.patron || !istype(H.patron, /datum/patron/divine/astrata))
-			continue
-		if(H.is_noble() || (H.mind?.assigned_role in GLOB.church_positions))
-			continue
-		return TRUE
+		if(is_eligible_for_astrata_nobility(H))
+			return TRUE
 
 	return FALSE
+
+/proc/is_eligible_for_astrata_nobility(mob/living/carbon/human/candidate)
+	return candidate.can_be_selected_for_divine_event(/datum/patron/divine/astrata) && !candidate.is_noble() && !(candidate.mind.assigned_role in GLOB.church_positions)
 
 /datum/round_event/astrata_nobility/start()
 	var/list/valid_targets = list()
 
 	for(var/mob/living/carbon/human/human_mob in GLOB.player_list)
-		if(!istype(human_mob) || human_mob.stat == DEAD || !human_mob.client)
-			continue
-		if(!human_mob.patron || !istype(human_mob.patron, /datum/patron/divine/astrata))
-			continue
-		if(human_mob.is_noble())
-			continue
-		valid_targets += human_mob
+		if(is_eligible_for_astrata_nobility(human_mob))
+			valid_targets += human_mob
 
 	if(!valid_targets.len)
 		return

@@ -222,6 +222,26 @@
 	dna.update_body_size()
 	return TRUE
 
+/datum/outfit/job/roguetown/gnoll/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
+	. = ..()
+	if(visualsOnly)
+		return
+	var/obj/item/storage/belt/rogue/pouch/pouch = H.wear_neck
+	if(!istype(pouch))
+		return
+
+	// The Shaman's pouch has no free slots. Fill a vial already in it.
+	for(var/obj/item/reagent_containers/glass/bottle/alchemical/empty_vial in pouch)
+		if(!empty_vial.reagents.total_volume)
+			empty_vial.reagents.add_reagent(/datum/reagent/water, empty_vial.volume)
+			return
+
+	var/obj/item/reagent_containers/glass/bottle/alchemical/vial = new(H)
+	if(!SEND_SIGNAL(pouch, COMSIG_TRY_STORAGE_INSERT, vial, null, TRUE))
+		qdel(vial)
+		return
+	vial.reagents.add_reagent(/datum/reagent/water, vial.volume)
+
 /datum/outfit/job/roguetown/gnoll/proc/don_pelt(mob/living/carbon/human/H)
 	if(H.mind)
 		H.apply_gnoll_preferences()

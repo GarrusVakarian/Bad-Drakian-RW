@@ -206,7 +206,7 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 /datum/loadout_item/zigbox
 	name = "Zig box"
 	path = /obj/item/storage/belt/rogue/pouch/zigarrete/nicotine
-	triumph_cost = 3
+	triumph_cost = 1
 
 /datum/loadout_item/flint
 	name = "Flint"
@@ -288,7 +288,7 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 /datum/loadout_item/ancient_pick
 	name = "Ancient Pick"
 	path = /obj/item/rogueweapon/pick/decrepit
-	triumph_cost = 3
+	triumph_cost = 2
 
 /datum/loadout_item/ancient_shovel
 	name = "Ancient Shovel"
@@ -298,7 +298,7 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 /datum/loadout_item/ancient_hoe
 	name = "Ancient Hoe"
 	path = /obj/item/rogueweapon/hoe/decrepit
-	triumph_cost = 3
+	triumph_cost = 2
 
 /datum/loadout_item/ancient_sickle
 	name = "Ancient Sickle"
@@ -308,12 +308,12 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 /datum/loadout_item/ancient_thresher
 	name = "Ancient Thresher"
 	path = /obj/item/rogueweapon/thresher/decrepit
-	triumph_cost = 3
+	triumph_cost = 2
 
 /datum/loadout_item/ancient_pitchfork
 	name = "Ancient Pitchfork"
 	path = /obj/item/rogueweapon/pitchfork/decrepit
-	triumph_cost = 3
+	triumph_cost = 2
 
 //COOKWARE
 /datum/loadout_item/ancient_pan
@@ -361,17 +361,17 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 /datum/loadout_item/small_tent
     name = "Small Tent"
     path = /obj/item/tent_kit
-    triumph_cost = 2
+    triumph_cost = 1
 
 /datum/loadout_item/ger_kit
     name = "Ger Tent"
     path = /obj/item/tent_kit/ger
-    triumph_cost = 4
+    triumph_cost = 2
 
 /datum/loadout_item/yurt_tent
      name = "Yurt Tent"
      path = /obj/item/tent_kit/yurt
-     triumph_cost = 6
+     triumph_cost = 3
 
 /datum/loadout_item/bedroll
      name = "Bedroll"

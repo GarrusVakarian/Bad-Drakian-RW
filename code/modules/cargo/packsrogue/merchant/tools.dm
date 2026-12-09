@@ -132,6 +132,11 @@
 	cost = 50
 	contains = list(/obj/structure/plough,)
 
+/datum/supply_pack/rogue/tools/peddler_cart
+	name = "Peddler Cart"
+	cost = 75
+	contains = list(/obj/structure/roguemachine/vendor/mobile/purchased)
+
 /datum/supply_pack/rogue/tools/ironpick
 	name = "Iron Pickaxe"
 	cost = 10

@@ -105,116 +105,102 @@
 		qdel(query_build_ban_cache)
 
 /datum/admins/proc/ban_panel(player_key, player_ip, player_cid, role, duration = 1440, applies_to_admins, reason, edit_id, page, admin_key)
-	var/panel_height = 620
-	if(edit_id)
-		panel_height = 240
-	var/datum/browser/panel = new(usr, "banpanel", "Banning Panel", 910, panel_height)
-	panel.add_stylesheet("admin_panelscss", 'html/admin/admin_panels.css')
+	var/panel_height = edit_id ? 550 : 760
+	var/panel_title = edit_id ? "Edit Ban" : "Banning Panel"
+	var/datum/browser/panel = new(usr, "banpanel", panel_title, 910, panel_height)
 	panel.add_stylesheet("banpanelcss", 'html/admin/banpanel.css')
-	panel.add_stylesheet("admin_panelscss3", 'html/admin/admin_panels_css3.css')
 	panel.add_script("banpaneljs", 'html/admin/banpanel.js')
-	var/list/output = list("<form method='get' action='?src=[REF(src)]'>[HrefTokenFormField()]")
+	var/list/output = list("<form class='ban-form' method='get' action='?src=[REF(src)]'>[HrefTokenFormField()]")
 	output += {"<input type='hidden' name='src' value='[REF(src)]'>
-	<label class='inputlabel checkbox'>Key:
-	<input type='checkbox' id='keycheck' name='keycheck' value='1'[player_key ? " checked": ""]>
-	<div class='inputbox'></div></label>
-	<input type='text' name='keytext' size='26' value='[player_key]'>
-	<label class='inputlabel checkbox'>IP:
-	<input type='checkbox' id='ipcheck' name='ipcheck' value='1'[isnull(duration) ? " checked" : ""]>
-	<div class='inputbox'></div></label>
-	<input type='text' name='iptext' size='18' value='[player_ip]'>
-	<label class='inputlabel checkbox'>CID:
-	<input type='checkbox' id='cidcheck' name='cidcheck' value='1' checked>
-	<div class='inputbox'></div></label>
-	<input type='text' name='cidtext' size='14' value='[player_cid]'>
-	<br>
-	<label class='inputlabel checkbox'>Use IP and CID from last connection of key
-	<input type='checkbox' id='lastconn' name='lastconn' value='1' [(isnull(duration) && !player_ip) || (!player_cid) ? " checked": ""]>
-	<div class='inputbox'></div></label>
-	<label class='inputlabel checkbox'>Applies to Admins
-	<input type='checkbox' id='applyadmins' name='applyadmins' value='1'[applies_to_admins ? " checked": ""]>
-	<div class='inputbox'></div></label>
-	<input type='submit' value='Submit'>
-	<br>
-	<div class='row'>
-		<div class='column left'>
-			Duration type
-			<br>
-			<label class='inputlabel radio'>Permanent
-			<input type='radio' id='permanent' name='radioduration' value='permanent'[isnull(duration) ? " checked" : ""]>
-			<div class='inputbox'></div></label>
-			<br>
-			<label class='inputlabel radio'>Temporary
-			<input type='radio' id='temporary' name='radioduration' value='temporary'[duration ? " checked" : ""]>
-			<div class='inputbox'></div></label>
-			<input type='text' name='duration' size='7' value='[duration]'>
-			<div class="select">
-				<select name='intervaltype'>
-					<option value='SECOND'>Seconds</option>
-					<option value='MINUTE' selected>Minutes</option>
-					<option value='HOUR'>Hours</option>
-					<option value='DAY'>Days</option>
-					<option value='WEEK'>Weeks</option>
-					<option value='MONTH'>Months</option>
-					<option value='YEAR'>Years</option>
-				</select>
+	<div class='ban-card'>
+		<h2>Target</h2>
+		<div class='ban-row'>
+			<div class='ban-identifier'>
+				<label class='ban-option'><input type='checkbox' id='keycheck' name='keycheck' value='1'[player_key ? " checked" : ""]> Key</label>
+				<input type='text' name='keytext' aria-label='Key' value='[html_encode(player_key)]'>
+			</div>
+			<div class='ban-identifier'>
+				<label class='ban-option'><input type='checkbox' id='ipcheck' name='ipcheck' value='1'[isnull(duration) ? " checked" : ""]> IP</label>
+				<input type='text' name='iptext' aria-label='IP' value='[html_encode(player_ip)]'>
+			</div>
+			<div class='ban-identifier'>
+				<label class='ban-option'><input type='checkbox' id='cidcheck' name='cidcheck' value='1' checked> CID</label>
+				<input type='text' name='cidtext' aria-label='CID' value='[html_encode(player_cid)]'>
 			</div>
 		</div>
-		<div class='column middle'>
-			Ban type
-			<br>
-			<label class='inputlabel radio'>Server
-			<input type='radio' id='server' name='radioban' value='server'[role == "Server" ? " checked" : ""][edit_id ? " disabled" : ""]>
-			<div class='inputbox'></div></label>
-			<br>
-			<label class='inputlabel radio'>Role
-			<input type='radio' id='role' name='radioban' value='role'[role == "Server" ? "" : " checked"][edit_id ? " disabled" : ""]>
-			<div class='inputbox'></div></label>
+		<div class='ban-row ban-target-options'>
+			<label class='ban-option'><input type='checkbox' id='lastconn' name='lastconn' value='1'[(isnull(duration) && !player_ip) || (!player_cid) ? " checked" : ""]> Use IP and CID from the key's last connection</label>
+			<label class='ban-option'><input type='checkbox' id='applyadmins' name='applyadmins' value='1'[applies_to_admins ? " checked" : ""]> Applies to admins</label>
 		</div>
-		<div class='column right'>
-			Severity
-			<br>
-			<label class='inputlabel radio'>None
-			<input type='radio' id='none' name='radioseverity' value='none'[edit_id ? " disabled" : ""]>
-			<div class='inputbox'></div></label>
-			<label class='inputlabel radio'>Medium
-			<input type='radio' id='medium' name='radioseverity' value='medium'[edit_id ? " disabled" : ""]>
-			<div class='inputbox'></div></label>
-			<br>
-			<label class='inputlabel radio'>Minor
-			<input type='radio' id='minor' name='radioseverity' value='minor'[edit_id ? " disabled" : ""]>
-			<div class='inputbox'></div></label>
-			<label class='inputlabel radio'>High
-			<input type='radio' id='high' name='radioseverity' value='high'[edit_id ? " disabled" : ""]>
-			<div class='inputbox'></div></label>
-		</div>
-		<div class='column'>
-			Reason
-			<br>
-			<textarea class='reason' name='reason'>[reason]</textarea>
+	</div>
+	<div class='ban-card'>
+		<h2>Ban details</h2>
+		<div class='ban-row ban-settings'>
+			<fieldset>
+				<legend>Duration</legend>
+				<label class='ban-option'><input type='radio' id='temporary' name='radioduration' value='temporary'[duration ? " checked" : ""]> Temporary</label>
+				<label class='ban-option'><input type='radio' id='permanent' name='radioduration' value='permanent'[isnull(duration) ? " checked" : ""]> Permanent</label>
+				<div class='ban-interval'>
+					<input type='text' name='duration' aria-label='Duration amount' value='[duration]'>
+					<select name='intervaltype' aria-label='Duration unit'>
+						<option value='SECOND'>Seconds</option>
+						<option value='MINUTE' selected>Minutes</option>
+						<option value='HOUR'>Hours</option>
+						<option value='DAY'>Days</option>
+						<option value='WEEK'>Weeks</option>
+						<option value='MONTH'>Months</option>
+						<option value='YEAR'>Years</option>
+					</select>
+				</div>
+			</fieldset>
+			<fieldset>
+				<legend>Ban type</legend>
+				<label class='ban-option'><input type='radio' id='server' name='radioban' value='server'[role == "Server" ? " checked" : ""][edit_id ? " disabled" : ""]> Server</label>
+				<label class='ban-option'><input type='radio' id='role' name='radioban' value='role'[role == "Server" ? "" : " checked"][edit_id ? " disabled" : ""]> Role</label>
+			</fieldset>
+			[edit_id ? "" : {"
+			<fieldset>
+				<legend>Severity</legend>
+				<label class='ban-option'><input type='radio' name='radioseverity' value='none'> None</label>
+				<label class='ban-option'><input type='radio' name='radioseverity' value='minor'> Minor</label>
+				<label class='ban-option'><input type='radio' name='radioseverity' value='medium'> Medium</label>
+				<label class='ban-option'><input type='radio' name='radioseverity' value='high'> High</label>
+			</fieldset>
+			"}]
+			<div class='ban-reason'>
+				<label for='ban-reason'>Reason</label>
+				<textarea id='ban-reason' name='reason'>[html_encode(reason)]</textarea>
+			</div>
 		</div>
 	</div>
 	"}
 	if(edit_id)
-		output += {"<label class='inputlabel checkbox'>Mirror edits to matching bans
-		<input type='checkbox' id='mirroredit' name='mirroredit' value='1'>
-		<div class='inputbox'></div></label>
-		<input type='hidden' name='editid' value='[edit_id]'>
-		<input type='hidden' name='oldkey' value='[player_key]'>
-		<input type='hidden' name='oldip' value='[player_ip]'>
-		<input type='hidden' name='oldcid' value='[player_cid]'>
-		<input type='hidden' name='oldapplies' value='[applies_to_admins]'>
-		<input type='hidden' name='oldduration' value='[duration]'>
-		<input type='hidden' name='oldreason' value='[reason]'>
-		<input type='hidden' name='page' value='[page]'>
-		<input type='hidden' name='adminkey' value='[admin_key]'>
-		<br>
-		When ticked, edits here will also affect bans created with matching ckey, IP, CID and time. Use this to edit all role bans which were made at the same time.
-		"}
+		output += {"<div class='ban-card'>
+			<label class='ban-option'><input type='checkbox' id='mirroredit' name='mirroredit' value='1' aria-describedby='ban-mirror-help'> Mirror edits to matching bans</label>
+			<p id='ban-mirror-help' class='ban-muted'>Also updates bans created at the same time for the same key, IP and CID.</p>
+			<input type='hidden' name='editid' value='[edit_id]'>
+			<input type='hidden' name='oldkey' value='[html_encode(player_key)]'>
+			<input type='hidden' name='oldip' value='[html_encode(player_ip)]'>
+			<input type='hidden' name='oldcid' value='[html_encode(player_cid)]'>
+			<input type='hidden' name='oldapplies' value='[applies_to_admins]'>
+			<input type='hidden' name='oldduration' value='[duration]'>
+			<input type='hidden' name='oldreason' value='[html_encode(reason)]'>
+			<input type='hidden' name='page' value='[page]'>
+			<input type='hidden' name='adminkey' value='[html_encode(admin_key)]'>
+		</div>"}
 	else
-		output += "<input type='hidden' name='roleban_delimiter' value='1'>"
-		//there's not always a client to use the bancache of so to avoid many individual queries from using is_banned_form we'll build a cache to use here
-		var/banned_from = list()
+		output += {"<input type='hidden' name='roleban_delimiter' value='1'>
+		<div id='ban-roles'>
+			<div class='ban-role-toolbar'>
+				<h2>Roles and restrictions</h2>
+				<input type='text' id='ban-role-filter' aria-label='Filter roles' placeholder='Filter roles' hidden>
+				<span id='ban-role-count' class='ban-muted' aria-live='polite'></span>
+			</div>
+			<p id='ban-no-roles' class='ban-muted' hidden>No matching roles.</p>
+			<div class='ban-role-groups'>
+		"}
+		// Fetch existing role bans in one query, including when the player is offline.
+		var/list/banned_from = list()
 		if(player_key)
 			var/datum/DBQuery/query_get_banned_roles = SSdbcore.NewQuery({"
 				SELECT role
@@ -231,52 +217,42 @@
 			while(query_get_banned_roles.NextRow())
 				banned_from += query_get_banned_roles.item[1]
 			qdel(query_get_banned_roles)
-		var/break_counter = 0
-		//note to future developers: RT doesn't have command staff so toggle_head was removed, go back in the git history if you need to readd it
-		//departments/groups that don't have command staff would throw a javascript error since there's no corresponding reference for toggle_head()
-		var/list/headless_job_lists = list("Nobles" = GLOB.noble_positions,
-							"Courtiers" = GLOB.courtier_positions,
-							"Garrison" = GLOB.garrison_positions,
-							"Church" = GLOB.church_positions,
-							"Inquisition" = GLOB.inquisition_positions,
-							"Mercenaries" = GLOB.mercenary_positions,
-							"WANDERERS" = GLOB.wanderer_positions,
-							"Tribe" = GLOB.tribal_positions,
-							"Abstract" = list("Appearance", "Emote", "Deadchat", "OOC", "LOOC", "Observer"))
-		for(var/department in headless_job_lists)
-			output += "<div class='column'><label class='rolegroup [ckey(department)]'><input type='checkbox' name='[department]' class='hidden' onClick='toggle_checkboxes(this, \"_com\")'>[department]</label><div class='content'>"
-			break_counter = 0
-			for(var/job in headless_job_lists[department])
-				if(break_counter > 0 && (break_counter % 3 == 0))
-					output += "<br>"
-				output += {"<label class='inputlabel checkbox'>[job]
-							<input type='checkbox' name='[job]' class='[department]' value='1'>
-							<div class='inputbox[(job in banned_from) ? " banned" : ""]'></div></label>
-				"}
-				break_counter++
+		var/list/job_groups = list(
+			"Nobles" = GLOB.noble_positions,
+			"Courtiers" = GLOB.courtier_positions,
+			"Garrison" = GLOB.garrison_positions,
+			"Church" = GLOB.church_positions,
+			"Inquisition" = GLOB.inquisition_positions,
+			"Mercenaries" = GLOB.mercenary_positions,
+			"Wanderers" = GLOB.wanderer_positions,
+			"Tribe" = GLOB.tribal_positions,
+			"Abstract" = list("Appearance", "Emote", "Deadchat", "OOC", "LOOC", "Observer"),
+			"Peasants" = GLOB.peasant_positions,
+			"Yeomen" = GLOB.yeoman_positions,
+			"Youngfolk" = GLOB.youngfolk_positions,
+			"Ghost and Other Roles" = list(ROLE_NECRO_SKELETON, ROLE_LICH_SKELETON),
+			"Antagonist Positions" = list(ROLE_MANIAC, ROLE_WEREWOLF, ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_DELF, ROLE_PREBEL, ROLE_ASPIRANT, ROLE_LICH, ROLE_ASCENDANT, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT),
+		)
+		for(var/department in job_groups)
+			output += {"<div class='ban-role-group'>
+				<div class='ban-group-heading'>
+					<h3>[department]</h3>
+					<label class='ban-option ban-group-control' hidden><input type='checkbox' aria-label='Select all [department] roles'> Select all</label>
+				</div>
+				<div class='ban-role-list'>
+			"}
+			for(var/job in job_groups[department])
+				var/job_label = html_encode(job)
+				output += {"<label class='ban-option ban-role'>
+					<input type='checkbox' name='[job_label]' value='1'>
+					<span class='ban-role-name'>[job_label]</span>
+					[(job in banned_from) ? "<span class='ban-existing'>Banned</span>" : ""]
+				</label>"}
 			output += "</div></div>"
-		var/list/long_job_lists = list("Peasants" = GLOB.peasant_positions,
-									"Yeomen" = GLOB.yeoman_positions,
-									"Youngfolk" = GLOB.youngfolk_positions,
-									"Ghost and Other Roles" = list(ROLE_NECRO_SKELETON, ROLE_LICH_SKELETON),
-									"Antagonist Positions" = list(ROLE_MANIAC, ROLE_WEREWOLF,
-									ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT,
-									ROLE_DELF, ROLE_PREBEL, ROLE_ASPIRANT,
-									ROLE_LICH, ROLE_ASCENDANT, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT))
-		for(var/department in long_job_lists)
-			output += "<div class='column'><label class='rolegroup long [ckey(department)]'><input type='checkbox' name='[department]' class='hidden' onClick='toggle_checkboxes(this, \"_com\")'>[department]</label><div class='content'>"
-			break_counter = 0
-			for(var/job in long_job_lists[department])
-				if(break_counter > 0 && (break_counter % 10 == 0))
-					output += "<br>"
-				output += {"<label class='inputlabel checkbox'>[job]
-							<input type='checkbox' name='[job]' class='[department]' value='1'>
-							<div class='inputbox[(job in banned_from) ? " banned" : ""]'></div></label>
-				"}
-				break_counter++
-			output += "</div></div>"
-		output += "</div>"
-	output += "</form>"
+		output += "</div></div>"
+	output += {"<div class='ban-actions'>
+		<input type='submit' value='[edit_id ? "Save edits" : "Submit ban"]'>
+	</div></form>"}
 	panel.set_content(jointext(output, ""))
 	panel.open()
 
@@ -518,7 +494,7 @@
 		if(GLOB.admin_datums[C.ckey] || GLOB.deadmins[C.ckey])
 			is_admin = TRUE
 		if(roles_to_ban[1] == "Server" && (!is_admin || (is_admin && applies_to_admins)))
-			qdel(C)
+			C.kick_from_server()
 	if(roles_to_ban[1] == "Server" && AH)
 		AH.Resolve()
 	for(var/client/i in GLOB.clients - C)
@@ -528,7 +504,7 @@
 			if(GLOB.admin_datums[i.ckey] || GLOB.deadmins[i.ckey])
 				is_admin = TRUE
 			if(roles_to_ban[1] == "Server" && (!is_admin || (is_admin && applies_to_admins)))
-				qdel(i)
+				i.kick_from_server()
 
 /datum/admins/proc/unban_panel(player_key, admin_key, player_ip, player_cid, page = 0)
 	if(!check_rights(R_BAN))

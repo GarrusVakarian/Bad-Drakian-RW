@@ -114,10 +114,18 @@
 
 	last_client_interact = world.time
 
-	if(check_click_intercept(params,A))
+	var/erp_click = is_erp_panel_click(modifiers)
+	var/erp_shortcut = erp_click && ishuman(src) && ishuman(A)
+	if(check_click_intercept(params, A, skip_mob_intercept = erp_shortcut))
 		return
 
 	if(notransform)
+		return
+
+	if(erp_shortcut)
+		if(next_move <= world.time)
+			var/mob/living/carbon/human/actor = src
+			actor.open_erp_panel_on_target(A)
 		return
 
 	if(SEND_SIGNAL(src, COMSIG_MOB_CLICKON, A, params) & COMSIG_MOB_CANCEL_CLICKON)
@@ -137,7 +145,7 @@
 					changeNext_move(mmb_intent.clickcd)
 					stop_attack()
 					return
-	if(modifiers["shift"] && modifiers["ctrl"] && modifiers["left"])
+	if(erp_click)
 		A.MiddleMouseDrop_T(src, src)
 		return
 	if(modifiers["left"] && atkswinging == "left")
@@ -875,14 +883,14 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 			view = 1
 		add_view_range(view)*/
 
-/mob/proc/check_click_intercept(params,A)
+/mob/proc/check_click_intercept(params, A, skip_mob_intercept = FALSE)
 	//Client level intercept
 	if(client && client.click_intercept)
 		if(call(client.click_intercept, "InterceptClickOn")(src, params, A))
 			return TRUE
 
 	//Mob level intercept
-	if(click_intercept)
+	if(!skip_mob_intercept && click_intercept)
 		if(call(click_intercept, "InterceptClickOn")(src, params, A))
 			return TRUE
 
