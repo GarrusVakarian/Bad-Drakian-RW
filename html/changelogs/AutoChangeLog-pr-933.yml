@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Forester Wardens can start with a steel flail and iron shield or a steel greatflail. Both choices grant Expert Whips & Flails."
+  - balance: "Foresters can start with a boar spear, steel warhammer and iron shield, steel greataxe, or grand mace."
