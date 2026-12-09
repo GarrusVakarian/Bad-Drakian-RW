@@ -563,6 +563,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	return JOB_AVAILABLE
 
 /mob/dead/new_player/proc/AttemptLateSpawn(rank, latejoin_villain = null, award_early_riser = FALSE)
+	if(rank == ROLE_WILD_FAMILIAR)
+		return FALSE
 	if(spawning || latejoin_in_progress || !client || !mind)
 		return FALSE
 	var/client/join_client = client
@@ -807,7 +809,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 				listed_jobs[job] = availability
 
 		var/show_wild_familiar = category == GLOB.wanderer_positions && !latejoin_villain
-		if(length(listed_jobs) || show_wild_familiar)
+		var/datum/job/familiar_job = show_wild_familiar ? SSjob.GetJob(ROLE_WILD_FAMILIAR) : null
+		if(length(listed_jobs) || familiar_job)
 			var/cat_color = SSjob.name_occupations[category[1]].selection_color //use the color of the first job in the category (the department head) as the category color
 			var/cat_name = ""
 			switch (SSjob.name_occupations[category[1]].department_flag)
@@ -869,8 +872,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 						dat += "<font size = 3>[incompatible_href][do_elaborate ? "<a href='?src=[REF(job_datum)];jobsubclassinfo=1'><b><font color = '#6b6743'>(!)</font></b></a>" : ""]<a class='[availability_class]' href='byond://?src=[REF(src)];SelectedJob=[job_datum.title][job_link_suffix]'>[command_bold ? "<b>" : ""][used_name] ([job_datum.current_positions]/[job_datum.total_positions])[command_bold ? "</b>" : ""]</a></font>"
 						dat += "<br>"
 
-			if(show_wild_familiar)
-				dat += "<font size=3><a href='byond://?src=[REF(src)];wild_familiar_setup=1'>[ROLE_WILD_FAMILIAR] (unlimited)</a></font><br>"
+			if(familiar_job)
+				dat += "<font size=3><a href='byond://?src=[REF(src)];wild_familiar_setup=1'>[ROLE_WILD_FAMILIAR] ([familiar_job.current_positions]/[familiar_job.total_positions])</a></font><br>"
 
 			dat += "</fieldset><br>"
 			column_counter++

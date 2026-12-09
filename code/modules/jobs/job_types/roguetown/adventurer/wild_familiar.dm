@@ -2,7 +2,8 @@
 	title = ROLE_WILD_FAMILIAR
 	department_flag = WANDERERS
 	faction = "Station"
-	spawn_positions = -1
+	total_positions = 20
+	spawn_positions = 20
 	allowed_races = null
 	can_random = FALSE
 	display_order = JDO_MERCENARY + 0.1
