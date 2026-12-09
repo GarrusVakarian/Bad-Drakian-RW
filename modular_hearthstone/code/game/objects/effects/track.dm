@@ -418,7 +418,7 @@
 			var/mob/living/carbon/human/H = user
 			if(H.current_mark && H.current_mark == creator)
 				. += span_nicegreen("This track belongs to your mark.")
-			if(H.get_skill_level(/datum/skill/misc/tracking) >= SKILL_LEVEL_EXPERT)
+			if(!QDELETED(creator) && H.get_skill_level(/datum/skill/misc/tracking) >= SKILL_LEVEL_EXPERT)
 				. += span_nicegreen("<i><font size = 2>Right-click this track to Mark its owner.</font></i>")
 	return .
 
@@ -453,7 +453,7 @@
 			if(ARMOR_CLASS_HEAVY)
 				bonus_weight += 1
 			if(ARMOR_CLASS_MEDIUM)
-				bonus_weight = 0.5
+				bonus_weight += 0.5
 			else
 	switch(bonus_weight)
 		if(2 to INFINITY)
@@ -517,7 +517,7 @@
 			if(ARMOR_CLASS_HEAVY)
 				bonus_weight += 0.5
 			if(ARMOR_CLASS_MEDIUM)
-				bonus_weight = 0.25
+				bonus_weight += 0.25
 	if(bonus_weight)
 		. *= (1 + bonus_weight)
 
@@ -647,14 +647,25 @@
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 		if(H.get_skill_level(/datum/skill/misc/tracking) >= SKILL_LEVEL_EXPERT)
+			var/static/gone_message = "Whoever left these tracks is no longer here."
 			var/mob/living/marked_creator = creator
-			if(QDELETED(marked_creator) || !can_mark_from_track(H))
+			var/creator_gone = QDELETED(marked_creator)
+			if(creator_gone && markable)
+				to_chat(H, span_warning(gone_message))
+				return
+			if(creator_gone || !can_mark_from_track(H))
 				to_chat(H, span_warning("This is not enough to Mark them. I need clearer evidence."))
 				return
 			to_chat(H, span_info(mark_start_message))
 			var/mark_generation = track_generation
 			if(do_after(user, (50 - H.STAPER*2), target = src))
-				if(QDELETED(src) || QDELETED(H) || QDELETED(marked_creator) || creator != marked_creator || track_generation != mark_generation)
+				if(QDELETED(src) || QDELETED(H) || track_generation != mark_generation)
+					return
+				if(QDELETED(marked_creator))
+					if(markable && (!creator || creator == marked_creator))
+						to_chat(H, span_warning(gone_message))
+					return
+				if(creator != marked_creator)
 					return
 				if(H.get_skill_level(/datum/skill/misc/tracking) < SKILL_LEVEL_EXPERT || !can_mark_from_track(H))
 					return

@@ -358,16 +358,12 @@
 	awaken_familiar(chosen_one, get_step(user, user.dir), user)
 
 /// Moves a player into a new familiar built from their familiar preferences. Without a summoner it is a free familiar.
-/proc/awaken_familiar(mob/chosen_one, turf/spawn_turf, mob/living/carbon/summoner)
+/proc/awaken_familiar(mob/chosen_one, turf/spawn_turf, mob/living/carbon/summoner, defer_client = FALSE)
 	if (!chosen_one || !spawn_turf)
 		return null
 	var/mob/notify = summoner || chosen_one
 
-	// Handle if the chosen one is a new player lobby mob
 	var/from_lobby = isnewplayer(chosen_one)
-	if (from_lobby)
-		var/mob/dead/new_player/new_chosen = chosen_one
-		new_chosen.close_spawn_windows()
 
 	// Ensure the chosen one has a valid client and preferences
 	var/client/client_ref = chosen_one.client
@@ -388,6 +384,12 @@
 	if (!chosen_one.mind)
 		to_chat(notify, span_warning("Familiar summoning failed: Target has no mind to transfer."))
 		return null
+
+	if (from_lobby)
+		var/mob/dead/new_player/new_chosen = chosen_one
+		new_chosen.close_spawn_windows()
+		if (QDELETED(chosen_one) || chosen_one.client != client_ref || !chosen_one.mind)
+			return null
 
 	var/spawn_ckey = chosen_one.ckey
 	var/mob/living/carbon/human/species/familiar/awakener = new player_familiar_type(spawn_turf)
@@ -412,7 +414,9 @@
 		summoner.apply_status_effect(awakener.buff_given)
 
 	// Transfer player's mind to the familiar
-	chosen_one.mind.transfer_to(awakener, 1)
+	if (defer_client)
+		chosen_one.mind.active = FALSE
+	chosen_one.mind.transfer_to(awakener, !defer_client)
 	var/datum/mind/mind_datum = awakener.mind
 	if (!mind_datum)
 		to_chat(notify, span_warning("Familiar summoning failed: Mind transfer failed."))
@@ -421,11 +425,12 @@
 	awakener.apply_familiar_anatomy(prefs)
 	awakener.apply_familiar_preferences(prefs)
 	GLOB.actors_list["Wanderers"] += list("[awakener.mobid]" = "[awakener.real_name] as a Familiar<BR>")
-	if (from_lobby)
+	if (from_lobby && !defer_client)
 		awakener.stop_sound_channel(CHANNEL_LOBBYMUSIC)
 
 	// Clear existing spells, then grant familiar communication
-	mind_datum.RemoveAllSpells()
+	if (!defer_client)
+		mind_datum.RemoveAllSpells()
 	if(summoner)
 		mind_datum.AddSpell(new /obj/effect/proc_holder/spell/self/message_summoner)
 	if(summoner?.mind && !summoner.mind.has_spell(/obj/effect/proc_holder/spell/self/message_familiar))
@@ -451,7 +456,7 @@
 	if (summoner)
 		log_game("[key_name(summoner)] has summoned [key_name(awakener)] as familiar '[awakener.name]' ([awakener.type]).")
 	else
-		log_game("[key_name(awakener)] has spawned as familiar '[awakener.name]' ([awakener.type]) without a summoner.")
+		log_game("[defer_client ? spawn_ckey : key_name(awakener)] has spawned as familiar '[awakener.name]' ([awakener.type]) without a summoner.")
 	return awakener
 
 /// Adds bonding actions to familiars that entered the round independently.
@@ -461,13 +466,21 @@
 	if(!familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/familiar_bond))
 		familiar.mind.AddSpell(new /obj/effect/proc_holder/spell/self/familiar_bond)
 
-/// Finds an open tile near a random mana fountain, or null if there is no fountain with room around it.
-/proc/get_familiar_fountain_spawn_turf()
+/// Collect the map's mana fountains once for the current batch of familiar spawns.
+/proc/get_familiar_fountains()
 	var/list/fountains = list()
 	for (var/obj/structure/well/fountain/mana/fountain in world)
 		if (isturf(fountain.loc))
 			fountains += fountain
+	return fountains
+
+/// Finds an open tile near a random mana fountain, or null if there is no fountain with room around it.
+/proc/get_familiar_fountain_spawn_turf(list/fountains)
+	if (isnull(fountains))
+		fountains = get_familiar_fountains()
 	for (var/obj/structure/well/fountain/mana/fountain as anything in shuffle(fountains))
+		if (QDELETED(fountain) || !isturf(fountain.loc))
+			continue
 		var/list/candidates = list()
 		for (var/turf/open/floor/candidate in orange(FAMILIAR_FOUNTAIN_SPAWN_RANGE, fountain))
 			if (!candidate.is_blocked_turf(TRUE))

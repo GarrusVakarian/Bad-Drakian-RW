@@ -72,7 +72,7 @@
 		/datum/job/roguetown/knight = 1,
 		/datum/job/roguetown/squire = 1,
 		/datum/job/roguetown/wapprentice = 1,
-		/datum/job/roguetown/nightmaiden = 1,
+		/datum/job/roguetown/nightmaiden = 4,
 		/datum/job/roguetown/councillor = 1,
 		/datum/job/roguetown/warden = 6,
 		/datum/job/roguetown/templar = 2,
