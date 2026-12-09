@@ -7,9 +7,6 @@
 /datum/map_adjustment/template/smollhill
 	map_file_name = "smollhill.dmm"
 	realm_name = "Rockhill"
-	job_spawn_keys = list(
-		/datum/job/roguetown/knight = /obj/item/roguekey/warden,
-	)
 	blacklist = list(
 		/datum/job/roguetown/cataphract,
 		// /datum/job/roguetown/vizier,
