@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "The crafting menu now has a category sidebar, alias search, and recipe pins."
-  - qol: "The crafting menu loads recipe details and long lists as you need them."

@@ -445,6 +445,11 @@
   - rscadd: Added DRIP to Stigmata
   _Rarity:
   - bugfix: Fixed repeated reconnects while the new round is loading.
+  - bugfix: Bloodstained Grudgebearer dwarven plate no longer draws floating marks
+      above the wearer.
+  - qol: Characters start better fed and hydrated.
+  - bugfix: "Starting energy fills to your character\u2019s maximum after loadout\
+      \ setup."
   mypingishuge:
   - rscadd: "Breathplay Safety caps ERP panel oxygen damage at \u221250 health and\
       \ lets you recover normally once the action stops."
@@ -485,3 +490,5 @@
   - admin: Moved Schism within the Ten and Deadite Animal Migration to Uncategorized
       in the event panel for manual triggering only.
   - qol: Added a speaker button to preview your Voice Pack in the character sheet.
+  - qol: The crafting menu now has a category sidebar, alias search, and recipe pins.
+  - qol: The crafting menu loads recipe details and long lists as you need them.

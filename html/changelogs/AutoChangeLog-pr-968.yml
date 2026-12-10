@@ -1,5 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - qol: "Characters start better fed and hydrated."
-  - bugfix: "Starting energy fills to your character’s maximum after loadout setup."
