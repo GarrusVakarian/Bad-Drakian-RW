@@ -1112,7 +1112,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 /// Refresh the OOC verb after a mob transfer, admin status change, or round end.
 /client/proc/update_ooc_verb_visibility()
 	var/ooc_available = !!can_send_ooc()
-	var/ooc_registered = /client/verb/ooc in verbs
+	var/ooc_registered = (/client/verb/ooc in verbs)
 	if(ooc_available == ooc_registered)
 		return
 	if(ooc_available)
