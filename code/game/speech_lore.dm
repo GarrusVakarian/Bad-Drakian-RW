@@ -171,7 +171,7 @@ GLOBAL_LIST_INIT(speech_lore, list(
 			var/part_end = min(run_end, match_end)
 			output += copytext(visible, position, part_start)
 			var/label = copytext(visible, part_start, part_end)
-			var/key = lowertext(phrases.group[1])
+			var/key = LOWER_TEXT(phrases.group[1])
 			var/definition = GLOB.speech_lore[key] || GLOB.speech_lore[html_decode(key)]
 			output += SPAN_TOOLTIP(definition, "<span style='color:#e594b7'>[label]</span>")
 			position = part_end
