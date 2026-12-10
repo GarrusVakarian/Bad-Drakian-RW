@@ -71,13 +71,16 @@
 		"snout" = ORGAN_SLOT_SNOUT, "tail" = ORGAN_SLOT_TAIL, "tail feature" = ORGAN_SLOT_TAIL_FEATURE,
 		"testicles" = ORGAN_SLOT_TESTICLES, "vagina" = ORGAN_SLOT_VAGINA, "wings" = ORGAN_SLOT_WINGS,
 	)
-	var/list/choices = list("reset appearance", "descriptors", "pits", "mutant color", "mutant color 2", "mutant color 3")
+	var/list/choices = list("reset appearance", "descriptors", "mutant color", "mutant color 2", "mutant color 3")
+	var/obj/item/bodypart/chest = H.get_bodypart(BODY_ZONE_CHEST)
+	if(chest)
+		choices += "pits"
 	if(session.expected_head)
 		choices += list("accessory", "crest", "dye gradient", "dye gradient color", "eye color",
 			"face detail", "facial hair color", "facial hairstyle", "hair color", "hairstyle",
 			"natural gradient", "natural gradient color")
 	var/obj/item/bodypart/taur/taur = session.expected_taur
-	if(!taur)
+	if(chest && !taur)
 		choices += "pubes"
 	if(H.dna.species.use_skintones)
 		choices += "skin color"
@@ -143,10 +146,13 @@
 				to_chat(H, span_warning("Load this character's original slot to reset its appearance."))
 				return
 			var/list/installed_organs = H.internal_organs.Copy()
+			var/list/attached_limbs = H.bodyparts.Copy()
 			var/confirm = alert(H, "Restore saved colors, styling and descriptors on your current body?", "Reset Appearance", "Yes", "No")
 			if(confirm != "Yes" || QDELETED(session) || !session.is_valid(H) || !can_reset_mirror_appearance(H, prefs))
 				return
 			if(length(installed_organs) != length(H.internal_organs) || length(installed_organs - H.internal_organs))
+				return
+			if(length(attached_limbs) != length(H.bodyparts) || length(attached_limbs - H.bodyparts))
 				return
 			reset_mirror_appearance(H, prefs)
 			to_chat(H, span_notice("Your appearance has been reset to match your character preferences."))
@@ -549,8 +555,7 @@
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_pubes)
-				var/obj/item/bodypart/chest = H.get_bodypart(BODY_ZONE_CHEST)
-				if(chest)
+				if(chest == H.get_bodypart(BODY_ZONE_CHEST))
 					var/datum/bodypart_feature/pubes/current_pubes
 					for(var/datum/bodypart_feature/pubes/pubes_feature in chest.bodypart_features)
 						current_pubes = pubes_feature
@@ -596,8 +601,7 @@
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_pits)
-				var/obj/item/bodypart/chest = H.get_bodypart(BODY_ZONE_CHEST)
-				if(chest)
+				if(chest == H.get_bodypart(BODY_ZONE_CHEST))
 					var/datum/bodypart_feature/pits/current_pits
 					for(var/datum/bodypart_feature/pits/pits_feature in chest.bodypart_features)
 						current_pits = pits_feature
@@ -1010,11 +1014,10 @@
 	if(eyes)
 		eyes.eye_color = prefs.eye_color
 
-	for(var/datum/customizer_entry/entry as anything in prefs.get_active_customizer_entries())
-		if(entry.disabled)
-			continue
+	var/list/active_entries = prefs.get_active_customizer_entries()
+	for(var/datum/customizer_entry/entry as anything in (prefs.customizer_entries - active_entries) + active_entries)
 		var/datum/customizer_choice/choice = CUSTOMIZER_CHOICE(entry.customizer_choice_type)
-		if(istype(choice, /datum/customizer_choice/organ))
+		if(istype(choice, /datum/customizer_choice/organ) && (entry in active_entries))
 			var/datum/customizer_choice/organ/organ_choice = choice
 			var/obj/item/organ/organ = H.getorganslot(organ_choice.organ_slot)
 			var/datum/sprite_accessory/style = SPRITE_ACCESSORY(entry.accessory_type)
@@ -1024,8 +1027,18 @@
 		else if(istype(choice, /datum/customizer_choice/bodypart_feature))
 			// These choices edit overlays on existing body parts. Other customizer subclasses can change gameplay.
 			var/datum/customizer_choice/bodypart_feature/feature_choice = choice
-			if(ispath(feature_choice.feature_type, /datum/bodypart_feature/hair) || ispath(feature_choice.feature_type, /datum/bodypart_feature/crest) || ispath(feature_choice.feature_type, /datum/bodypart_feature/face_detail) || ispath(feature_choice.feature_type, /datum/bodypart_feature/accessory))
+			var/datum/bodypart_feature/feature_type = feature_choice.feature_type
+			if(!ispath(feature_type, /datum/bodypart_feature/hair) && !ispath(feature_type, /datum/bodypart_feature/crest) && !ispath(feature_type, /datum/bodypart_feature/face_detail) && !ispath(feature_type, /datum/bodypart_feature/accessory) && !ispath(feature_type, /datum/bodypart_feature/pubes) && !ispath(feature_type, /datum/bodypart_feature/pits))
+				continue
+			var/obj/item/bodypart/part = H.get_bodypart(initial(feature_type.body_zone))
+			if(!part)
+				continue
+			if(entry in active_entries)
 				feature_choice.apply_customizer_to_character(H, prefs, entry)
+			else if(entry.disabled)
+				var/datum/bodypart_feature/feature = locate(feature_type) in part.bodypart_features
+				if(feature)
+					part.remove_bodypart_feature(feature)
 
 	var/obj/item/bodypart/taur/taur = H.get_taur_tail()
 	if(taur?.has_taur_color && taur.type == prefs.taur_type)
