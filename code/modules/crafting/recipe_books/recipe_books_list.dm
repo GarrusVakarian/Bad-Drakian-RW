@@ -265,7 +265,7 @@
 
 /obj/item/recipe_book/glossary
 	name = "Glossary"
-	wiki_section = "Appendix"
+	wiki_section = "Guides"
 	wiki_order = INFINITY
 	can_spawn = FALSE
 	wiki_only = TRUE
