@@ -765,6 +765,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/roleplay_ad/is_eligible(datum/preferences/preferences)
 	return !length(trim(preferences.roleplay_ad))
 
+/datum/character_sheet_feature/antagonist_secrets
+	id = "antagonist_secrets"
+	label = "Set Secrets"
+
 /datum/character_sheet_feature/sprite_offset
 	id = "sprite_offset"
 	label = "Sprite Offset"
@@ -994,6 +998,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		var/dismiss_href = "?_src_=prefs;preference=dismiss_sheet_feature;feature=[url_encode(feature_id)]"
 		if(feature_id == "hypnosis_consent")
 			to_chat(user, span_notice("New content toggles are available. Open Content Toggles to clear the NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
+			continue
+		if(feature_id == "antagonist_secrets")
+			to_chat(user, span_notice("<b>Set Secrets</b> is below Rumours &amp; Noble Gossip on the character sheet. Use it to write secrets that certain antagonists can discover about your character. Open Set Secrets to clear the <b>NEW</b> badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
 		var/datum/character_sheet_feature/feature = features[feature_id]
 		to_chat(user, span_notice("<b>[html_encode(feature.label)]</b> is [html_encode(feature.location)]. [html_encode(feature.explanation)] Open the button to dismiss its NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
@@ -1346,7 +1353,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			// Rumours / Gossip
 			dat += "<br><b>Rumours & Noble Gossip:</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><br><a href='?_src_=prefs;preference=rumour;task=input'>Set Rumours</a><a href='?_src_=prefs;preference=gossip;task=input'>Set Gossip</a><a href='?_src_=prefs;preference=rumour_preview;task=input'><i>Preview</i></a>"
-			dat += "<br><b>Secrets:</b> <a href='?_src_=prefs;preference=antagonist_secret;task=input'>Set Secrets</a> <a href='?_src_=prefs;preference=antagonist_secret_preview;task=input'><i>Preview</i></a>"
+			dat += "<br><b>Secrets:</b> [character_sheet_feature_link("antagonist_secrets", "?_src_=prefs;preference=antagonist_secret;task=input", "Set optional secrets for certain antagonists.")] <a href='?_src_=prefs;preference=antagonist_secret_preview;task=input'><i>Preview</i></a>"
 
 			dat += "<br><b>ERP Preferences:</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><a href='?_src_=prefs;preference=erpprefs;task=input'>Change</a>"
 			dat += "<br><b>Song:</b> <a href='?_src_=prefs;preference=ooc_extra;task=input'>Change URL</a>"
@@ -2149,6 +2156,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/client/editor = user?.client
 	if(!editor || editor != parent || editor.prefs != src)
 		return
+	if(mark_character_sheet_feature_seen("antagonist_secrets"))
+		refresh_character_sheet_if_open(user)
 	var/edit_revision = ++antagonist_secret_edit_revision
 	var/audience = tgui_input_list(user, "Who should know this secret?", "Secrets", GLOB.antagonist_secret_roles.Copy())
 	if(!(audience in GLOB.antagonist_secret_roles) || QDELETED(user) || user.client != editor || editor.prefs != src || edit_revision != antagonist_secret_edit_revision)
