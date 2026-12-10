@@ -14,6 +14,8 @@
 	eye_color = random_eye_color()
 	if(ft_reset)
 		slot_randomized = TRUE
+		antagonist_secrets = null
+		antagonist_secret_edit_revision++
 		reset_gallery_links()
 		flavortext = null
 		nsfwflavortext = null

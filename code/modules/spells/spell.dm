@@ -175,6 +175,8 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 
 	var/cast_without_targets = FALSE
 	var/breaks_invisibility = TRUE
+	/// Planar familiar powers belong to the body that granted them.
+	var/datum/weakref/required_familiar_body
 
 	var/holder_var_type = "bruteloss" //only used if charge_type equals to "holder_var"
 	var/holder_var_amount = 20 //same. The amount adjusted with the mob's var when the spell is used
@@ -513,8 +515,13 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		return FALSE
 	return user.can_speak_vocal(ignore_permanent_mute = TRUE) && !HAS_TRAIT(user, TRAIT_GARGLE_SPEECH) && !user.check_mouth_grabbed() && user.getorganslot(ORGAN_SLOT_TONGUE)
 
+/obj/effect/proc_holder/spell/proc/can_cast_from_body(mob/user)
+	return !required_familiar_body || (!QDELETED(user) && required_familiar_body.resolve() == user)
+
 /// Recheck a delayed cast without testing or spending its already-reserved charge.
 /obj/effect/proc_holder/spell/proc/check_cast_requirements(skipcharge, mob/user, check_charge = TRUE)
+	if(required_familiar_body && !can_cast_from_body(user))
+		return FALSE
 	if(istype(user, /mob/living/carbon/human/species/wildshape/dragon_matthios) && !(src in user.mob_spell_list))
 		return FALSE
 	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
@@ -784,6 +791,8 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 			action.button.update_maptext(recharge_time - charge_counter)
 
 /obj/effect/proc_holder/spell/proc/perform(list/targets, recharge = TRUE, mob/user = usr) //if recharge is started is important for the trigger spells
+	if(required_familiar_body && !can_cast_from_body(user))
+		return FALSE
 	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
 		return FALSE
 	if(grab_blocks_cast(user, TRUE))
@@ -1101,6 +1110,8 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	return world.time < last_mount_move_time + 2 SECONDS
 
 /obj/effect/proc_holder/spell/proc/can_cast(mob/user = usr)
+	if(required_familiar_body && !can_cast_from_body(user))
+		return FALSE
 	if(((!user.mind) || !(src in user.mind.spell_list)) && !(src in user.mob_spell_list))
 		return FALSE
 

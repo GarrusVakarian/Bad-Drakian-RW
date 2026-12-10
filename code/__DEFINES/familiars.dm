@@ -16,6 +16,14 @@ GLOBAL_LIST_INIT(familiar_types, list(
 				"Imp" = /mob/living/simple_animal/pet/familiar/imp,
 				"Greater Hound" = /mob/living/simple_animal/pet/familiar/bigdog,
 				"Penumbral Stalker" = /mob/living/simple_animal/pet/familiar/magicat,
+	"Sprite" = /mob/living/simple_animal/pet/familiar/sprite,
+	"Hellhound" = /mob/living/simple_animal/pet/familiar/hellhound,
+	"Warden" = /mob/living/simple_animal/pet/familiar/warden,
+	"Void Drakeling" = /mob/living/simple_animal/pet/familiar/void_drakeling,
+	"Brass Thrum" = /mob/living/simple_animal/pet/familiar/brass_thrum,
+	"Gemspire Beetle" = /mob/living/simple_animal/pet/familiar/gemspire_beetle,
+	"Infernal Armour" = /mob/living/simple_animal/pet/familiar/infernal_armour,
+	"Infernal Blade" = /mob/living/simple_animal/pet/familiar/infernal_blade,
 ))
 
 #define FAMILIAR_SEE_IN_DARK 6
@@ -42,6 +50,14 @@ GLOBAL_LIST_INIT(familiar_player_types, list(
 	/mob/living/simple_animal/pet/familiar/imp = /mob/living/carbon/human/species/familiar/imp,
 	/mob/living/simple_animal/pet/familiar/bigdog = /mob/living/carbon/human/species/familiar/bigdog,
 	/mob/living/simple_animal/pet/familiar/magicat = /mob/living/carbon/human/species/familiar/magicat,
+	/mob/living/simple_animal/pet/familiar/sprite = /mob/living/carbon/human/species/familiar/planar/sprite,
+	/mob/living/simple_animal/pet/familiar/hellhound = /mob/living/carbon/human/species/familiar/planar/infernal,
+	/mob/living/simple_animal/pet/familiar/warden = /mob/living/carbon/human/species/familiar/planar/elemental,
+	/mob/living/simple_animal/pet/familiar/void_drakeling = /mob/living/carbon/human/species/familiar/planar/drakeling,
+	/mob/living/simple_animal/pet/familiar/brass_thrum = /mob/living/carbon/human/species/familiar/planar/elemental/brass_thrum,
+	/mob/living/simple_animal/pet/familiar/gemspire_beetle = /mob/living/carbon/human/species/familiar/planar/elemental/gemspire_beetle,
+	/mob/living/simple_animal/pet/familiar/infernal_armour = /mob/living/carbon/human/species/familiar/planar/infernal/armour,
+	/mob/living/simple_animal/pet/familiar/infernal_blade = /mob/living/carbon/human/species/familiar/planar/infernal/blade,
 ))
 
 GLOBAL_LIST_INIT(familiar_display_names, list(
@@ -62,6 +78,14 @@ GLOBAL_LIST_INIT(familiar_display_names, list(
 	/mob/living/simple_animal/pet/familiar/imp = "Imp",
 	/mob/living/simple_animal/pet/familiar/bigdog = "Greater Hound",
 	/mob/living/simple_animal/pet/familiar/magicat = "Penumbral Stalker",
+	/mob/living/simple_animal/pet/familiar/sprite = "Sprite",
+	/mob/living/simple_animal/pet/familiar/hellhound = "Hellhound",
+	/mob/living/simple_animal/pet/familiar/warden = "Warden",
+	/mob/living/simple_animal/pet/familiar/void_drakeling = "Void Drakeling",
+	/mob/living/simple_animal/pet/familiar/brass_thrum = "Brass Thrum",
+	/mob/living/simple_animal/pet/familiar/gemspire_beetle = "Gemspire Beetle",
+	/mob/living/simple_animal/pet/familiar/infernal_armour = "Infernal Armour",
+	/mob/living/simple_animal/pet/familiar/infernal_blade = "Infernal Blade",
 ))
 
 GLOBAL_LIST_INIT(familiar_lore_blurbs, list(
@@ -82,6 +106,14 @@ GLOBAL_LIST_INIT(familiar_lore_blurbs, list(
 	/mob/living/simple_animal/pet/familiar/imp = "Tricksters that are often seen gorging themselves on meat, they're often accompanied by Fiends who oversee their mischief.",
 	/mob/living/simple_animal/pet/familiar/bigdog = "Oft said to be the spirits of great hunters long since passed, these hunting dogs seek to continue their mythology in the mortal realm.",
 	/mob/living/simple_animal/pet/familiar/magicat = "Penumbral Stalkers are a great mystery, constructs of darkness and shadow that some claim to be pulled from Abyssor's dream. One thing, though, is certain. They are fiercly independent.",
+	/mob/living/simple_animal/pet/familiar/sprite = "A playful fae that flies and brews potions.",
+	/mob/living/simple_animal/pet/familiar/hellhound = "A hound whose infernal flames offer warmth.",
+	/mob/living/simple_animal/pet/familiar/warden = "A sturdy elemental that can reshape its body.",
+	/mob/living/simple_animal/pet/familiar/void_drakeling = "A small creature of the Void that feeds on planar essence.",
+	/mob/living/simple_animal/pet/familiar/brass_thrum = "A brass automaton with a rhythmic hum.",
+	/mob/living/simple_animal/pet/familiar/gemspire_beetle = "A beetle with crystal spires and a clockwork body.",
+	/mob/living/simple_animal/pet/familiar/infernal_armour = "An empty suit of armour held together by infernal fire.",
+	/mob/living/simple_animal/pet/familiar/infernal_blade = "A blade that sings with infernal power.",
 ))
 
 GLOBAL_LIST_INIT(familiar_ability_blurbs, list(
@@ -102,5 +134,13 @@ GLOBAL_LIST_INIT(familiar_ability_blurbs, list(
 	/mob/living/simple_animal/pet/familiar/imp = list("Imp Spell Placeholder" = "HERE'S NO SPELL HERE YET! COMING SOON! TEEHEE!"),
 	/mob/living/simple_animal/pet/familiar/bigdog = list("Greater Hound Spell Placeholder" = "THERE'S NO SPELL HERE YET! COMING SOON! TEEHEE!"),
 	/mob/living/simple_animal/pet/familiar/magicat = list("Penumbral Stalker Spell Placeholder" = "THERE'S NO SPELL HERE YET! COMING SOON! TEEHEE!"),
+	/mob/living/simple_animal/pet/familiar/sprite = list("Planar Abilities" = "Grasp of Nature, Fey Shroud, Nature's Bounty, Alchemical Stomach and Alchemical Bite."),
+	/mob/living/simple_animal/pet/familiar/hellhound = list("Planar Abilities" = "Hearth Warmth, Incendiary Bite, Arcyne Attunement, Hellfyre Wave and Infernal Surge."),
+	/mob/living/simple_animal/pet/familiar/warden = list("Planar Abilities" = "Create Stone, Earthen Forge, Wall Forme and Greater Earthen Shaping."),
+	/mob/living/simple_animal/pet/familiar/void_drakeling = list("Planar Abilities" = "Consume mindless familiars to unlock powers from their planes."),
+	/mob/living/simple_animal/pet/familiar/brass_thrum = list("Planar Abilities" = "Create Stone, Earthen Forge, Wall Forme and Greater Earthen Shaping."),
+	/mob/living/simple_animal/pet/familiar/gemspire_beetle = list("Planar Abilities" = "Create Stone, Earthen Forge, Wall Forme and Greater Earthen Shaping."),
+	/mob/living/simple_animal/pet/familiar/infernal_armour = list("Planar Abilities" = "Hearth Warmth, Incendiary Bite, Arcyne Attunement, Hellfyre Wave and Infernal Surge."),
+	/mob/living/simple_animal/pet/familiar/infernal_blade = list("Planar Abilities" = "Hearth Warmth, Incendiary Bite, Arcyne Attunement, Hellfyre Wave and Infernal Surge."),
 ))
 

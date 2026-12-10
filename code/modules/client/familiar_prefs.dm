@@ -133,6 +133,30 @@
 		if(/mob/living/simple_animal/pet/familiar/magicat)
 			preview_state = "cat"
 			preview_icon = 'icons/roguetown/topadd/takyon/Cat.dmi'
+		if(/mob/living/simple_animal/pet/familiar/sprite)
+			preview_state = "sprite"
+			preview_icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+		if(/mob/living/simple_animal/pet/familiar/hellhound)
+			preview_state = "hellhound"
+			preview_icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+		if(/mob/living/simple_animal/pet/familiar/warden)
+			preview_state = "warden"
+			preview_icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+		if(/mob/living/simple_animal/pet/familiar/void_drakeling)
+			preview_state = "drakeling"
+			preview_icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+		if(/mob/living/simple_animal/pet/familiar/brass_thrum)
+			preview_state = "drone_clock"
+			preview_icon = 'icons/mob/drone.dmi'
+		if(/mob/living/simple_animal/pet/familiar/gemspire_beetle)
+			preview_state = "drone_gem"
+			preview_icon = 'icons/mob/drone.dmi'
+		if(/mob/living/simple_animal/pet/familiar/infernal_armour)
+			preview_state = "infernal_armour"
+			preview_icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+		if(/mob/living/simple_animal/pet/familiar/infernal_blade)
+			preview_state = "infernal_blade"
+			preview_icon = 'icons/roguetown/mob/ochre_familiars.dmi'
 	if(!preview_state)
 		return ""
 
