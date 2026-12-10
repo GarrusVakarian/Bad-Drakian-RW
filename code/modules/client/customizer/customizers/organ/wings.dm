@@ -44,6 +44,7 @@
 		wings_dna.wings_color = wings_entry.accessory_colors
 		return
 
+	wings_dna.accessory_colors = wings_entry.wings_color
 	wings_dna.wings_color = wings_entry.wings_color
 	wings_dna.wing_natural_gradient = wings_entry.natural_gradient
 	wings_dna.wing_natural_color = wings_entry.natural_color
