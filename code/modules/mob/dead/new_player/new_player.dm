@@ -925,6 +925,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	var/is_dragon = (mind?.assigned_role == "Dragon")
 
 	client.prefs.copy_to(H, antagonist = is_antag, skip_normal_prefs = is_gnoll, dragon_special_race = is_dragon)
+	if(!is_gnoll && H.craftingthing)
+		H.craftingthing.pin_profile_owner = H.roleplay_ad_owner
+		H.craftingthing.pin_profile_slot = H.roleplay_ad_slot
 	H.dna.update_dna_identity()
 	if(mind)
 		if(transfer_after)
