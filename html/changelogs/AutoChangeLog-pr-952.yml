@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Peaceful targeted Eclectic quest offers now take two seconds before asking the recipient to accept."
