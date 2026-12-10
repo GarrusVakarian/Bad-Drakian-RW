@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Bangs and Bangs (Volk) now layer and hide like normal hair."
