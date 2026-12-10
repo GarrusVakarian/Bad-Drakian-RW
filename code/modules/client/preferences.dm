@@ -2044,7 +2044,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/preferences/proc/villain_selection_details(role)
 	var/static/list/roles_with_job_details = list(ROLE_GNOLL, ROLE_DRAGON, ROLE_ASSASSIN)
 	var/static/list/variants = list(
-		ROLE_PREBEL = list(/datum/antagonist/prebel/head),
 		ROLE_ASPIRANT = list(/datum/antagonist/aspirant/supporter, /datum/antagonist/aspirant/loyalist),
 		ROLE_WEREWOLF = list(/datum/antagonist/werewolf/lesser),
 	)
