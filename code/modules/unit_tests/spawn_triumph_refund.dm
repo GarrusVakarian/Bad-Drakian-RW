@@ -6,12 +6,12 @@
 /mob/living/carbon/human/consistent/spawn_refund_test/get_triumphs()
 	return test_triumphs
 
-/mob/living/carbon/human/consistent/spawn_refund_test/adjust_triumphs(amount, counted = TRUE, reason)
-	test_triumphs = max(0, test_triumphs + amount)
+/mob/living/carbon/human/consistent/spawn_refund_test/adjust_triumphs(amt, counted = TRUE, reason, earned = FALSE)
+	test_triumphs = max(0, test_triumphs + amt)
 	last_adjustment_counted = counted
 
-/datum/mind/spawn_refund_test/adjust_triumphs(amount, counted = TRUE, reason)
-	current.adjust_triumphs(amount, counted)
+/datum/mind/spawn_refund_test/adjust_triumphs(amt, counted = TRUE, reason, earned = FALSE)
+	current.adjust_triumphs(amt, counted, reason, earned)
 
 /datum/unit_test/spawn_triumph_refund
 	var/list/test_minds = list()

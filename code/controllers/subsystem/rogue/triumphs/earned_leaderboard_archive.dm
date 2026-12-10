@@ -45,7 +45,7 @@
 			observed_months |= month
 			if(cmp_text_asc(month, active_month) > 0)
 				active_month = month
-	active_month_has_scores = active_month in observed_months
+	active_month_has_scores = (active_month in observed_months)
 	for(var/month in observed_months)
 		if(month != active_month)
 			pending_archive_months |= month
