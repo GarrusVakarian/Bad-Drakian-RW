@@ -968,7 +968,7 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 	if(!record)
 		record = new
 		record.subject_name = M.real_name
-		record.clears_outlaw_decree = M.real_name in GLOB.outlawed_players
+		record.clears_outlaw_decree = (M.real_name in GLOB.outlawed_players)
 	record.archive_bounties(bounties)
 	record.paid_amount += reward
 	record.remaining_duration = max(1, collar.sentence_end_time - world.time)
