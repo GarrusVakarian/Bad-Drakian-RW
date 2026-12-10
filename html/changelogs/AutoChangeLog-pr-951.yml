@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Write optional Secrets for specific antagonists in character customization. Eligible antagonists can recall them on examine."
-  - qol: "Set Secrets is marked NEW for existing accounts until they open it or dismiss its reminder."
