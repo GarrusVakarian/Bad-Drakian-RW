@@ -162,13 +162,13 @@
 
 /obj/item/scrap/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Outside combat mode, target a fractured body part on a living Metal Construct and use the scrap to fit a temporary brace. Someone else can strike the brace with a hammer to repair the fracture.")
+	. += span_info("Outside combat mode, target a fractured body part on a living Metal Construct or Doll and use the scrap to fit a temporary brace. Someone else can strike the brace with a hammer to repair the fracture.")
 
 /obj/item/scrap/attack(mob/living/M, mob/user)
 	if(user.cmode || !ishuman(M) || !isliving(user))
 		return ..()
 	var/mob/living/carbon/human/patient = M
-	if(patient.dna?.species?.type != /datum/species/construct/metal)
+	if(!istype(patient.dna?.species, /datum/species/construct/metal))
 		return ..()
 	var/mob/living/installer = user
 	if(installer.incapacitated() || installer.doing || patient.stat == DEAD)

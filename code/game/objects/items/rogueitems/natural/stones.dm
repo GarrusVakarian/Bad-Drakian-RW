@@ -348,41 +348,63 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 	else
 		..()
 
-//rock munching
 /obj/item/natural/stone/attack(mob/living/M, mob/user)
-	testing("attack")
-	if(!user.cmode)
-
-		if(M.construct)
-			var/healydoodle = magic_power+1
-			M.apply_status_effect(/datum/status_effect/buff/rockmuncher, healydoodle)
-			qdel(src)
-			if(M == user)
-				user.visible_message(span_notice("[user] presses the stone to [user]'s body, and it is absorbed."), span_notice("I absorb the stone."))
-			else
-				user.visible_message(span_notice("[user] presses the stone to [M]'s body, and it is absorbed."), span_notice("I press the stone to [M], and it is absorbed."))
-
-		if(iskobold(M))
-			if(M == user)
-				user.visible_message(span_warning("[user] is attempting to eat [src]!"), span_warning("I begin to eat [src]!"))
-			else
-				user.visible_message(span_warning("[user] begins to force [M] to eat [src]!"), span_warning("I attempt to force [M] to eat [src]!"))
-			if(do_after(user, 40))
-				M.reagents.add_reagent(/datum/reagent/consumable/nutriment, magic_power*1.2)
-				var/healydoodle_again = magic_power+1
-				M.apply_status_effect(/datum/status_effect/buff/rockmuncher_lesser, healydoodle_again)
-				playsound(get_turf(src), 'modular_azurepeak/sound/spellbooks/icicle.ogg', 100)
-				qdel(src)
-				if(M == user)
-					user.visible_message(span_danger("[user] eats [src]!"), span_danger("I devour [src]!"))
-				else
-					user.visible_message(span_danger("[user] forces [M] to eat [src]!"), span_danger("I force [M] to eat [src]!"))
-
-
-		else // if theyre not either a construct or kobold, and we're not in cmode, beat them 2 death with rocks.
-			return ..()
-	else // if we're in cmode, beat them to death with rocks.
+	if(user.cmode)
 		return ..()
+	if(M.construct)
+		repair_construct_with_stone(M, user)
+		return
+	if(!iskobold(M))
+		return ..()
+
+	if(M == user)
+		user.visible_message(span_warning("[user] is attempting to eat [src]!"), span_warning("I begin to eat [src]!"))
+	else
+		user.visible_message(span_warning("[user] begins to force [M] to eat [src]!"), span_warning("I attempt to force [M] to eat [src]!"))
+	if(do_after(user, 40))
+		M.reagents.add_reagent(/datum/reagent/consumable/nutriment, magic_power*1.2)
+		var/healydoodle_again = magic_power+1
+		M.apply_status_effect(/datum/status_effect/buff/rockmuncher_lesser, healydoodle_again)
+		playsound(get_turf(src), 'modular_azurepeak/sound/spellbooks/icicle.ogg', 100)
+		qdel(src)
+		if(M == user)
+			user.visible_message(span_danger("[user] eats [src]!"), span_danger("I devour [src]!"))
+		else
+			user.visible_message(span_danger("[user] forces [M] to eat [src]!"), span_danger("I force [M] to eat [src]!"))
+
+/obj/item/natural/stone/proc/repair_construct_with_stone(mob/living/target, mob/user)
+	if(target.stat == DEAD || user.stat != CONSCIOUS)
+		return
+	if(target.has_status_effect(/datum/status_effect/buff/rockmuncher))
+		to_chat(user, span_notice(target == user ? "My frame is still absorbing the last stone." : "[target]'s frame is still absorbing the last stone."))
+		return
+	if(!can_repair_with_stone(target))
+		to_chat(user, span_notice(target == user ? "A stone cannot repair my frame right now." : "A stone cannot repair [target]'s frame right now."))
+		return
+	if(!target.apply_status_effect(/datum/status_effect/buff/rockmuncher, magic_power))
+		return
+	if(target == user)
+		user.visible_message(span_notice("[user] presses the stone to [user]'s body, and it is absorbed."), span_notice("I absorb the stone."))
+	else
+		user.visible_message(span_notice("[user] presses the stone to [target]'s body, and it is absorbed."), span_notice("I press the stone to [target], and it is absorbed."))
+	qdel(src)
+
+/obj/item/natural/stone/proc/can_repair_with_stone(mob/living/target)
+	if(!(target.status_flags & GODMODE))
+		if(target.getOxyLoss() > 0 || target.getToxLoss() > 0 || target.getOrganLoss(ORGAN_SLOT_BRAIN) > 0 || target.getCloneLoss() > 0)
+			return TRUE
+		if(!iscarbon(target))
+			if(target.getBruteLoss() > 0 || target.getFireLoss() > 0)
+				return TRUE
+		else if(!target.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed) && !(HAS_TRAIT(target, TRAIT_SILVER_WEAK) && !target.has_status_effect(STATUS_EFFECT_ANTIMAGIC) && target.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder)))
+			var/mob/living/carbon/carbon_target = target
+			for(var/obj/item/bodypart/part as anything in carbon_target.bodyparts)
+				if(part.status == BODYPART_ORGANIC && (part.brute_dam > 0 || part.burn_dam > 0))
+					return TRUE
+	for(var/datum/wound/wound as anything in target.get_wounds())
+		if(wound.whp > 0 && !istype(wound, /datum/wound/jammed))
+			return TRUE
+	return FALSE
 
 /obj/item/natural/rock
 	name = "boulder"

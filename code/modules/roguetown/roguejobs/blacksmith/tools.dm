@@ -216,7 +216,7 @@
 		var/obj/item/bodypart/affecting = H.get_bodypart(check_zone(user.zone_selected))
 		if(!affecting)
 			return
-		if(user != H && H.dna?.species?.type == /datum/species/construct/metal)
+		if(user != H && istype(H.dna?.species, /datum/species/construct/metal))
 			for(var/datum/wound/fracture/fracture in affecting.wounds)
 				if(fracture.jury_rig_until > world.time && fracture.can_jury_rig(H, affecting))
 					finish_jury_rig(H, user, affecting, fracture, zone)

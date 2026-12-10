@@ -1126,27 +1126,46 @@
 
 /datum/status_effect/buff/rockmuncher
 	id = "rockmuncher"
+	status_type = STATUS_EFFECT_UNIQUE
 	duration = 10 SECONDS
-	var/healing_on_tick = 4
+	var/stone_quality
 
-/datum/status_effect/buff/rockmuncher/on_creation(mob/living/new_owner, new_healing_on_tick)
-	healing_on_tick = new_healing_on_tick
+/datum/status_effect/buff/rockmuncher/on_creation(mob/living/new_owner, magic_power)
+	stone_quality = clamp(magic_power, 0, 5)
 	return ..()
 
-/datum/status_effect/buff/rockmuncher/tick()
-	var/obj/effect/temp_visual/heal/H = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
-	H.color = "#FF0000"
-	var/list/wCount = owner.get_wounds()
-	if(owner.construct)
-		if(wCount.len > 0)
-			owner.heal_wounds(healing_on_tick)
-			owner.update_damage_overlays()
-		owner.adjustBruteLoss(0.15*-healing_on_tick, 0)
-		owner.adjustFireLoss(0.15*-healing_on_tick, 0)
-		owner.adjustOxyLoss(0.15*-healing_on_tick, 0)
-		owner.adjustToxLoss(0.15*-healing_on_tick, 0)
-		owner.adjustOrganLoss(ORGAN_SLOT_BRAIN, 0.15*-healing_on_tick)
-		owner.adjustCloneLoss(0.15*-healing_on_tick, 0)
+/datum/status_effect/buff/rockmuncher/tick(wait, delta_time)
+	repair_frame(min(world.time, duration))
+
+/datum/status_effect/buff/rockmuncher/on_remove()
+	// Process the final fraction even when expiry happens before the next scheduled tick.
+	if(world.time > duration)
+		repair_frame(duration)
+	return ..()
+
+/datum/status_effect/buff/rockmuncher/proc/repair_frame(until_time)
+	if(QDELETED(owner) || !owner.construct || owner.stat == DEAD || until_time <= last_tick_time)
+		return
+	var/progress_start = 1 - (duration - last_tick_time) / initial(duration)
+	var/progress_end = 1 - (duration - until_time) / initial(duration)
+	var/wound_budget = 15 + stone_quality * 3
+	var/body_damage_budget = 10 + stone_quality * 2
+	var/secondary_damage_budget = 1.5 * (1 + stone_quality)
+	var/wound_repair = round(wound_budget * progress_end, DAMAGE_PRECISION) - round(wound_budget * progress_start, DAMAGE_PRECISION)
+	var/body_repair = round(body_damage_budget * progress_end, DAMAGE_PRECISION) - round(body_damage_budget * progress_start, DAMAGE_PRECISION)
+	var/secondary_repair = round(secondary_damage_budget * progress_end, DAMAGE_PRECISION) - round(secondary_damage_budget * progress_start, DAMAGE_PRECISION)
+	var/obj/effect/temp_visual/heal/visual = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
+	visual.color = "#FF0000"
+	if(wound_repair && owner.heal_wounds(wound_repair))
+		owner.update_damage_overlays()
+	owner.adjustBruteLoss(-body_repair, FALSE)
+	owner.adjustFireLoss(-body_repair, FALSE)
+	if(secondary_repair)
+		owner.adjustOxyLoss(-secondary_repair, FALSE)
+		owner.adjustToxLoss(-secondary_repair, FALSE)
+		owner.adjustOrganLoss(ORGAN_SLOT_BRAIN, -secondary_repair)
+		owner.adjustCloneLoss(-secondary_repair, FALSE)
+	owner.updatehealth()
 
 //A very brief burst heal, from eating gems. Not stones.
 //The better the gem, the better the heal.

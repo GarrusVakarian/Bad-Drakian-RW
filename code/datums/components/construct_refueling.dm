@@ -1,12 +1,12 @@
 /datum/component/construct_refueling
-	var/energy_amount = 250
+	var/energy_fraction
 	var/fuel_sound = 'sound/items/flint.ogg'
 
-/datum/component/construct_refueling/Initialize(amount = 250, sound = 'sound/items/flint.ogg')
+/datum/component/construct_refueling/Initialize(fraction = 0.35, sound = 'sound/items/flint.ogg')
 	if(!isitem(parent))
 		return COMPONENT_INCOMPATIBLE
 
-	energy_amount = amount
+	energy_fraction = fraction
 	fuel_sound = sound
 
 	RegisterSignal(parent, COMSIG_ITEM_ATTACK, PROC_REF(on_attack))
@@ -23,6 +23,9 @@
 	if(!can_refuel(source, target, user))
 		if(!QDELETED(user) && !QDELETED(target))
 			to_chat(user, span_warning("I cannot refuel [target] right now."))
+		return
+	if(target.energy >= target.max_energy)
+		to_chat(user, span_notice(target == user ? "I am already fully charged." : "[target] is already fully charged."))
 		return
 	if(target == user)
 		if(!try_add_energy(user))
@@ -47,9 +50,5 @@
 
 /datum/component/construct_refueling/proc/try_add_energy(mob/living/target)
 	var/energy_before = target.energy
-	target.energy_add(energy_amount, award_athletics_xp = FALSE)
-
-	if(target.energy == energy_before)
-		return FALSE
-
-	return TRUE
+	target.energy_add(target.max_energy * energy_fraction, award_athletics_xp = FALSE)
+	return target.energy > energy_before

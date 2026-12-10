@@ -748,6 +748,11 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 /mob/proc/CtrlRightClickOn(atom/A, params)
 	if(A.CtrlRightClick(src))
 		return
+	if(cmode && ishuman(src))
+		var/mob/living/carbon/human/worker = src
+		if(worker.construct && worker.can_work_construct_materials() && worker.is_construct_work_target(A))
+			worker.work_construct_material(A)
+			return
 	pointed(A)
 
 /atom/proc/CtrlRightClick(mob/user)

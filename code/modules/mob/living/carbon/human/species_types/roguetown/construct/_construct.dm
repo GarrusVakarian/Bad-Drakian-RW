@@ -33,46 +33,17 @@
 	))
 
 
-/datum/species/construct/metal/on_species_gain(mob/living/carbon/construct, datum/species/old_species)
-	. = ..()
-	if(type == /datum/species/construct/metal)
-		construct.verbs += /mob/living/carbon/human/proc/work_stone_and_timber
-
-/datum/species/construct/metal/on_species_loss(mob/living/carbon/construct)
-	if(type == /datum/species/construct/metal)
-		construct.verbs -= /mob/living/carbon/human/proc/work_stone_and_timber
-	return ..()
-
-/mob/living/carbon/human/proc/work_stone_and_timber()
-	set name = "Work Stone and Timber"
-	set category = "IC"
-
-	if(!can_work_construct_materials())
-		to_chat(src, span_warning("I need to be standing with my hands empty to work materials."))
-		return
-
-	var/list/targets = list()
-	for(var/atom/target in view(1, src))
-		if(!is_construct_work_target(target))
-			continue
-		var/direction = get_dir(src, target)
-		var/location = direction ? dir2text(direction) : "here"
-		targets["[length(targets) + 1]. [target] ([location])"] = target
-
-	if(!length(targets))
-		to_chat(src, span_warning("There is no mineable rock, boulder, ordinary log or iron scrap within reach."))
-		return
-
-	var/choice = tgui_input_list(src, "What should I work with?", "Work Stone and Timber", targets)
-	if(choice)
-		work_construct_material(targets[choice])
-
 /mob/living/carbon/human/proc/can_work_construct_materials()
-	if(QDELETED(src) || dna?.species?.type != /datum/species/construct/metal || !isturf(loc))
+	if(QDELETED(src) || !istype(dna?.species, /datum/species/construct/metal) || !cmode || !isturf(loc))
 		return FALSE
-	if(incapacitated() || !(mobility_flags & MOBILITY_STAND) || resting || HAS_TRAIT(src, TRAIT_HANDS_BLOCKED))
+	if(incapacitated(ignore_grab = FALSE) || !(mobility_flags & MOBILITY_STAND) || resting || HAS_TRAIT(src, TRAIT_HANDS_BLOCKED))
 		return FALSE
-	return get_num_arms(FALSE) >= 1 && !get_active_held_item() && !get_inactive_held_item()
+	if(get_active_held_item() || get_inactive_held_item())
+		return FALSE
+	var/active_hand = get_active_hand_index()
+	var/inactive_hand = get_inactive_hand_index()
+	return (has_hand_for_held_index(active_hand) && !check_arm_grabbed(active_hand)) \
+		|| (has_hand_for_held_index(inactive_hand) && !check_arm_grabbed(inactive_hand))
 
 /mob/living/carbon/human/proc/is_construct_work_target(atom/target)
 	if(QDELETED(target) || !Adjacent(target))
@@ -99,6 +70,7 @@
 		to_chat(src, span_warning("My core is too drained to work [target]."))
 		return FALSE
 
+	face_atom(target)
 	visible_message(span_notice("[src] prepares to work [target] by hand."), span_notice("I prepare to work [target] by hand."))
 	if(!do_after(src, 4 SECONDS, target = target))
 		return FALSE

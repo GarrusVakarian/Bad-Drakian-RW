@@ -19,7 +19,7 @@
 
 /obj/machinery/artificer_table/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("A Metal Construct can right-click the table and choose Repair and Recharge to restore energy and mend surface damage.")
+	. += span_info("A Metal Construct or Doll can right-click the table and choose Repair and Recharge to restore energy and mend surface damage.")
 
 /obj/machinery/artificer_table/verb/repair_and_recharge()
 	set name = "Repair and Recharge"
@@ -43,7 +43,7 @@
 	to_chat(construct, span_notice("[src] mends my frame and restores some of my energy."))
 
 /obj/machinery/artificer_table/proc/can_service_construct(mob/living/carbon/human/construct)
-	return !QDELETED(src) && ishuman(construct) && !QDELETED(construct) && construct.stat == CONSCIOUS && construct.dna?.species?.type == /datum/species/construct/metal && !construct.cmode && construct.Adjacent(src)
+	return !QDELETED(src) && ishuman(construct) && !QDELETED(construct) && construct.stat == CONSCIOUS && istype(construct.dna?.species, /datum/species/construct/metal) && !construct.cmode && construct.Adjacent(src)
 
 /obj/machinery/artificer_table/proc/construct_needs_service(mob/living/carbon/human/construct)
 	if(construct.energy < construct.max_energy)

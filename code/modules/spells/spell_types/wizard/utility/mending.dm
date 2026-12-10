@@ -1,6 +1,6 @@
 /obj/effect/proc_holder/spell/invoked/mending
 	name = "Mending"
-	desc = "Mends an item, a targeted prosthetic, or a damaged body part on a Metal Construct. Clears prosthetic jams. Repair strength scales with Intelligence."
+	desc = "Mends an item, a targeted prosthetic, or a damaged body part on a Metal Construct or Doll. Clears prosthetic jams. Repair strength scales with Intelligence."
 	overlay_state = "mending"
 	releasedrain = 50
 	chargetime = 5
@@ -111,7 +111,7 @@
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/mending/proc/can_mend_frame(obj/item/bodypart/limb, mob/living/carbon/human/patient)
-	if(QDELETED(patient) || QDELETED(limb) || limb.owner != patient || patient.stat == DEAD || patient.dna?.species?.type != /datum/species/construct/metal || limb.is_repairable_prosthetic())
+	if(QDELETED(patient) || QDELETED(limb) || limb.owner != patient || patient.stat == DEAD || !istype(patient.dna?.species, /datum/species/construct/metal) || limb.is_repairable_prosthetic())
 		return FALSE
 	if(patient.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
 		return FALSE
