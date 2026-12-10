@@ -101,7 +101,10 @@
 	recalculate_capacity()
 	if(mapload)
 		addtimer(CALLBACK(src, PROC_REF(take_contents)), 0)
-	update_icon()
+	if(upgrade_family == "gears")
+		update_cog_capacity()
+	else
+		update_icon()
 
 /obj/structure/handcart/examine(mob/user)
 	. = ..()
