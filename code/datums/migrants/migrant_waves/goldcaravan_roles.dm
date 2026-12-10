@@ -121,8 +121,9 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots
 
 /obj/structure/handcart/ea_hasir
-	upgrade_level = 2
-	maximum_capacity = 120
+	upgrade_family = "gears"
+	mapped_upgrade_level = 2
+	mapped_upgrade_capacity = 120
 	installed_upgrade_name = /obj/item/roguegear/wood/reliable::name
 	// Random loot pool
 	var/list/possible_loot = list(

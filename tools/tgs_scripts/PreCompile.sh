@@ -13,21 +13,16 @@ cd "$1"
 cd "$original_dir"
 
 
-# update rust-g
+# Fetch the pinned release from its source even if the existing checkout has a different origin.
 if [ ! -d "rust-g" ]; then
-	echo "Cloning rust-g..."
-	git clone https://github.com/Rotwood-Vale/rust-g
-	cd rust-g
-	~/.cargo/bin/rustup target add i686-unknown-linux-gnu
-else
-	echo "Fetching rust-g..."
-	cd rust-g
-	git fetch
-	~/.cargo/bin/rustup target add i686-unknown-linux-gnu
+	git init rust-g
 fi
+cd rust-g
+git fetch "$RUST_G_REPO" "refs/tags/$RUST_G_VERSION"
+git checkout --detach FETCH_HEAD
+~/.cargo/bin/rustup target add i686-unknown-linux-gnu
 
 echo "Deploying rust-g..."
-git checkout "$RUST_G_VERSION"
 env PKG_CONFIG_ALLOW_CROSS=1 ~/.cargo/bin/cargo build --ignore-rust-version --release --target=i686-unknown-linux-gnu
 mv target/i686-unknown-linux-gnu/release/librust_g.so "$1/librust_g.so"
 cd ..

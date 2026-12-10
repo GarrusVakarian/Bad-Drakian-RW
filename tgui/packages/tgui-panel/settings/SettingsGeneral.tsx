@@ -1,5 +1,6 @@
 import {
   IMPL_HUB_STORAGE,
+  IMPL_MEMORY,
   IMPL_IFRAME_INDEXED_DB,
   type StorageImplementation,
   storage,
@@ -215,6 +216,14 @@ function StorageIndicator() {
   }, []);
 
   switch (impl) {
+    case IMPL_MEMORY:
+      return (
+        <Tooltip content="Persistent storage is unavailable. Changes will last for this session.">
+          <Box inline color="average">
+            Session only
+          </Box>
+        </Tooltip>
+      );
     case IMPL_IFRAME_INDEXED_DB:
       return (
         <Tooltip content={`Saved to the storage CDN (${Byond.storageCdn}).`}>

@@ -7,7 +7,8 @@
 export BYOND_MAJOR=516
 export BYOND_MINOR=1673
 
-#rust_g git tag
+# rust-g deployment repository and tag
+export RUST_G_REPO=https://github.com/Rotwood-Vale/rust-g.git
 export RUST_G_VERSION=7.1.0-ratwood.1
 
 export RUST_G_CI_VERSION=3.9.0

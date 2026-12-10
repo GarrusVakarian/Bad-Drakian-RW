@@ -6,10 +6,12 @@
  * @license MIT
  */
 
+export const IMPL_MEMORY = 0;
 export const IMPL_HUB_STORAGE = 1;
 export const IMPL_IFRAME_INDEXED_DB = 2;
 
 export type StorageImplementation =
+  | typeof IMPL_MEMORY
   | typeof IMPL_HUB_STORAGE
   | typeof IMPL_IFRAME_INDEXED_DB;
 
@@ -41,6 +43,57 @@ const testHubStorage = testGeneric(
 const STORAGE_CDN_TIMEOUT = 5000;
 const persistedStorageKeys = ['panel-settings', 'chat-state', 'chat-messages'];
 const legacyHubMigrationKeys = ['panel-settings'];
+
+async function enableHubStorage(): Promise<boolean> {
+  if (testHubStorage()) return true;
+
+  return new Promise((resolve) => {
+    const finish = (available: boolean) => {
+      clearTimeout(timeout);
+      document.removeEventListener('byondstorageupdated', listener);
+      resolve(available);
+    };
+    const listener = () => {
+      // BYOND can announce the option before exposing the storage object.
+      setTimeout(() => {
+        if (testHubStorage()) finish(true);
+      }, 1);
+    };
+    const timeout = setTimeout(
+      () => finish(testHubStorage()),
+      STORAGE_CDN_TIMEOUT,
+    );
+
+    document.addEventListener('byondstorageupdated', listener);
+    try {
+      Byond.winset(null, 'browser-options', '+byondstorage');
+      if (testHubStorage()) finish(true);
+    } catch {
+      finish(false);
+    }
+  });
+}
+
+class MemoryBackend implements StorageBackend {
+  public readonly impl = IMPL_MEMORY;
+  private store = new Map<string, any>();
+
+  async get(key: string): Promise<any> {
+    return this.store.get(key);
+  }
+
+  async set(key: string, value: any): Promise<void> {
+    this.store.set(key, value);
+  }
+
+  async remove(key: string): Promise<void> {
+    this.store.delete(key);
+  }
+
+  async clear(): Promise<void> {
+    this.store.clear();
+  }
+}
 
 class HubStorageBackend implements StorageBackend {
   public impl: StorageImplementation;
@@ -231,20 +284,12 @@ class StorageProxy {
               'No existing iframe data, migrating from byondstorage',
             );
             const hubStorageWasEnabled = testHubStorage();
-            if (!hubStorageWasEnabled) {
-              Byond.winset(null, 'browser-options', '+byondstorage');
-
-              await new Promise<void>((resolve) => {
-                document.addEventListener(
-                  'byondstorageupdated',
-                  () => {
-                    // This event is emitted *before* byondstorage is actually
-                    // created, so we have to wait a little bit before using it.
-                    setTimeout(resolve, 1);
-                  },
-                  { once: true },
-                );
-              });
+            if (!hubStorageWasEnabled && !(await enableHubStorage())) {
+              this.log(
+                'warn',
+                'Legacy BYOND storage was unavailable. Using the storage CDN.',
+              );
+              return iframe;
             }
 
             const hub = new HubStorageBackend();
@@ -301,20 +346,20 @@ class StorageProxy {
         Byond.storageCdn ? 'warn' : 'info',
         'Enabling byondstorage as last resort',
       );
-      Byond.winset(null, 'browser-options', '+byondstorage');
+      if (await enableHubStorage()) {
+        return new HubStorageBackend();
+      }
 
-      return new Promise((resolve) => {
-        const listener = () => {
-          document.removeEventListener('byondstorageupdated', listener);
+      return this.memoryFallback();
+    })().catch(() => this.memoryFallback());
+  }
 
-          // This event is emitted *before* byondstorage is actually created
-          // so we have to wait a little bit before we can use it
-          setTimeout(() => resolve(new HubStorageBackend()), 1);
-        };
-
-        document.addEventListener('byondstorageupdated', listener);
-      });
-    })();
+  private memoryFallback(): StorageBackend {
+    this.log(
+      'warn',
+      'Persistent storage is unavailable. Changes will last for this session.',
+    );
+    return new MemoryBackend();
   }
 
   async getImpl(): Promise<StorageImplementation> {

@@ -33,14 +33,13 @@
 
 	ADD_TRAIT(H, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
 	H.visible_message(span_notice("[H]'s reflection shimmers briefly."), span_notice("You feel a connection to mirrors forming..."))
-	
-	addtimer(CALLBACK(src, PROC_REF(remove_mirror_magic), H), 5 MINUTES)
-	return TRUE  // Return TRUE for successful cast
 
-/obj/effect/proc_holder/spell/invoked/mirror_transform/proc/remove_mirror_magic(mob/living/carbon/human/H)
-	if(!QDELETED(H))
-		REMOVE_TRAIT(H, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
-		to_chat(H, span_warning("Your connection to mirrors fades away."))
+	addtimer(CALLBACK(H, TYPE_PROC_REF(/mob/living/carbon/human, remove_mirror_magic)), 5 MINUTES, TIMER_UNIQUE | TIMER_OVERRIDE)
+	return TRUE
+
+/mob/living/carbon/human/proc/remove_mirror_magic()
+	REMOVE_TRAIT(src, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
+	to_chat(src, span_warning("Your connection to mirrors fades away."))
 
 /mob/living/carbon/human
 	var/datum/instant_transform_session/appearance_editor

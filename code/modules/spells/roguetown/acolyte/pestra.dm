@@ -410,38 +410,37 @@
 	var/priest = FALSE
 
 /obj/effect/proc_holder/spell/invoked/cure_rot/priest
-	desc = "Burn out the rot by Astratas will."
-	is_lethal = FALSE
-	recharge_time = 2 MINUTES
-	devotion_cost = 30
+	desc = "Burn out the rot by Astrata's will."
+	devotion_cost = 200
 	priest = TRUE
 
 /obj/effect/proc_holder/spell/invoked/cure_rot/cast(list/targets, mob/living/user)
 	var/stinky = FALSE
 	if(isliving(targets[1]))
 		var/mob/living/target = targets[1]
-
-		if(!priest)
-			if(istype(target, /mob/living/carbon))
-				var/mob/living/carbon/c = target
-				c.reagents.remove_all(10000) // hopefully no 10001u happens
-			target.toxloss = 0
-
 		var/obj/item/black_rose/rose = user.get_active_held_item()
-		// Check if the user is holding a black rose and the target follows Pestra.
-		if(istype(rose) && target.patron?.type == /datum/patron/divine/pestra)
-			// If the target is a Pestran and we are holding the rose, implant the component.
-			if(!target.GetComponent(/datum/component/infestation_black_rot))
-				target.AddComponent(/datum/component/infestation_black_rot)
-				ADD_TRAIT(target, TRAIT_PESTRAS_BLESSING, TRAIT_MIRACLE)
-				target.visible_message(span_notice("[user] gently presses the [rose] against [target]'s flesh. The rose dissolves, leaving a black mark."), \
-										span_userdanger("The rose fuses with my flesh, granting me the trait of Pestra's protection."))
-				qdel(rose)
-				return TRUE
-			else
-				to_chat(user, span_warning("[target] is already infused with Pestra's black blessing."))
-				revert_cast()
-				return FALSE
+		var/infuse_rose = istype(rose) && target.patron?.type == /datum/patron/divine/pestra
+		if(infuse_rose && target.GetComponent(/datum/component/infestation_black_rot))
+			to_chat(user, span_warning("[target] is already infused with Pestra's black blessing."))
+			revert_cast(user)
+			return FALSE
+
+		var/purified = FALSE
+		if(!priest)
+			if(iscarbon(target) && target.reagents?.total_volume > 0)
+				target.reagents.clear_reagents()
+				purified = TRUE
+			if(target.getToxLoss() > 0)
+				target.setToxLoss(0, forced = TRUE)
+				purified = TRUE
+
+		if(infuse_rose)
+			target.AddComponent(/datum/component/infestation_black_rot)
+			ADD_TRAIT(target, TRAIT_PESTRAS_BLESSING, TRAIT_MIRACLE)
+			target.visible_message(span_notice("[user] gently presses the [rose] against [target]'s flesh. The rose dissolves, leaving a black mark."), \
+									span_userdanger("The rose fuses with my flesh, granting me the trait of Pestra's protection."))
+			qdel(rose)
+			return TRUE
 
 		if(priest) // Pestra is not associated with flashbangs.
 			if(GLOB.tod == "night")
@@ -458,18 +457,18 @@
 
 		if(remove_rot(target = target, user = user, method = "prayer",
 			success_message = "The rot leaves [target]'s body!",
-			fail_message = "Nothing happens.", lethal = is_lethal))
+			fail_message = purified ? "My prayer purifies [target]'s body." : "Nothing happens.", lethal = is_lethal))
 			target.visible_message(span_notice("The rot leaves [target]'s body!"), span_green("I feel the rot leave my body!"))
 			target.remove_status_effect(/datum/status_effect/debuff/rotted_zombie)	//Removes the rotted-zombie debuff if they have it.
 			if(stinky)
 				target.apply_status_effect(/datum/status_effect/debuff/rotted)	//Perma debuff, needs cure
-			if(priest)
-				target.apply_damage(75, BRUTE, spread_damage = TRUE) // Astrata is not a gentle goddess.
 			return TRUE
-		else //Attempt failed, no rot
-			target.visible_message(span_warning("The rot fails to leave [target]'s body!"), span_warning("I feel no different..."))
-			return FALSE
-	revert_cast()
+		if(purified)
+			to_chat(target, span_green("I feel cleansed by Pestra's prayer."))
+			return TRUE
+		target.visible_message(span_warning("The rot fails to leave [target]'s body!"), span_warning("I feel no different..."))
+		return FALSE
+	revert_cast(user)
 	return FALSE
 
 /obj/effect/proc_holder/spell/invoked/cure_rot/cast_check(skipcharge,mob/user = usr)

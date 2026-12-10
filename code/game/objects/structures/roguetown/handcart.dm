@@ -321,6 +321,7 @@
 		qdel(replaced_cog)
 	mapped_upgrade_level = 0
 	mapped_upgrade_capacity = 0
+	installed_upgrade_name = null
 	upgrade_family = family
 	update_cog_capacity()
 	playsound(src, pick('sound/combat/hits/onwood/fence_hit1.ogg', 'sound/combat/hits/onwood/fence_hit2.ogg', 'sound/combat/hits/onwood/fence_hit3.ogg'), 100, FALSE)

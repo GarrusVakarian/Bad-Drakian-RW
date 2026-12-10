@@ -187,14 +187,15 @@ SUBSYSTEM_DEF(statpanels)
 	target.stat_panel.send_message("update_tickets", ahelp_tickets)
 
 /datum/controller/subsystem/statpanels/proc/set_SDQL2_tab(client/target)
-	var/list/sdql2A = list()
-	sdql2A[++sdql2A.len] = list("", "Access Global SDQL2 List", REF(GLOB.sdql2_vv_statobj))
-	var/list/sdql2B = list()
-	for(var/datum/SDQL2_query/query as anything in GLOB.sdql2_queries)
-		sdql2B = query.generate_stat()
+	target.stat_panel.send_message("update_sdql2", collect_SDQL2_rows(GLOB.sdql2_queries))
 
-	sdql2A += sdql2B
-	target.stat_panel.send_message("update_sdql2", sdql2A)
+/datum/controller/subsystem/statpanels/proc/collect_SDQL2_rows(list/queries)
+	var/list/rows = list(list("", "Access Global SDQL2 List", REF(GLOB.sdql2_vv_statobj)))
+	for(var/datum/SDQL2_query/query as anything in queries)
+		var/list/query_stat = query.generate_stat()
+		if(length(query_stat))
+			rows += query_stat
+	return rows
 
 /datum/controller/subsystem/statpanels/proc/generate_mc_data()
 	mc_data = list(

@@ -359,6 +359,7 @@ GLOBAL_LIST_INIT(available_ui_styles, sortList(list(
 			item.icon = new_ui_style
 
 	ui_style = new_ui_style
+	eye_intent?.update_icon()
 	build_hand_slots()
 //	hide_actions_toggle.InitialiseIcon(src)
 

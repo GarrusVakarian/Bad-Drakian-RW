@@ -1072,7 +1072,7 @@
 			new_state = "eye_fixed"
 	var/mob/living/carbon/human/human = L
 	var/new_color = ishuman(human) ? human.get_eye_color() : null
-	if(new_state == icon_state && new_color == iris_color)
+	if(new_state == icon_state && new_color == iris_color && iris.icon == icon)
 		return
 	icon_state = new_state
 	iris_color = new_color
