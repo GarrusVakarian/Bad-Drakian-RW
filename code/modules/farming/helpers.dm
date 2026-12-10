@@ -14,7 +14,7 @@
 /proc/get_farming_do_time(mob/user, time)
 	return time / get_farming_effort_multiplier(user, 3)
 
-/// Gets the amount of time to till soil, defaults to `3 SECONDS` and scales off farming skill over jman
+/// Uses the default tilling time below Journeyman and scales from Journeyman through Legendary.
 /proc/get_hoe_tilling_time(mob/user)
 	. = 3 SECONDS
 	if(!user)
@@ -44,4 +44,4 @@
 	user.adjust_experience(skill_type, exp_amount)
 
 /proc/add_sleep_experience(mob/user, skill_type, exp_amount)
-	user.mind.add_sleep_experience(skill_type, exp_amount)
+	user.mind?.add_sleep_experience(skill_type, exp_amount)
