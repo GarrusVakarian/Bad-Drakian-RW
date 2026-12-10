@@ -526,3 +526,5 @@
   - bugfix: Roar to the Realm now renders speech markdown.
   - bugfix: "The Bishop, Crier and Guildmaster Announcement verbs and the Throat\u2019\
       s announcements and spoken decrees now render speech markdown."
+  - rscadd: Added eight familiar forms from Ochre, with nightfall abilities and a
+      Void Drakeling that grows by absorbing planar essence.
