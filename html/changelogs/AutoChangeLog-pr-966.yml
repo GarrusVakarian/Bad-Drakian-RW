@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Free quirks omit the zero-point cost line in the Quirk Selection popup."
