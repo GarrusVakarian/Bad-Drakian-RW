@@ -456,6 +456,9 @@
   - bugfix: Fixed lobby and chat setup errors when a connection drops during login.
   - bugfix: Fixed area music playing the wrong track after quickly crossing a boundary
       and turning back.
+  - bugfix: Fixed the `{?}` item inspection link for ghosts.
+  - rscadd: You can now craft bookshelves from two small logs.
+  - bugfix: Apiary bees forage in groups and return to the hive after pollinating.
   mypingishuge:
   - rscadd: "Breathplay Safety caps ERP panel oxygen damage at \u221250 health and\
       \ lets you recover normally once the action stops."
@@ -499,3 +502,5 @@
   - qol: The crafting menu now has a category sidebar, alias search, and recipe pins.
   - qol: The crafting menu loads recipe details and long lists as you need them.
   - qol: Free quirks omit the zero-point cost line in the Quirk Selection popup.
+  - qol: Lobby players can read and send Deadchat, and ghosts can read and send Lobby
+      OOC.
