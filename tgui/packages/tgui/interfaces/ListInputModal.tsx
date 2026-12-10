@@ -1,4 +1,11 @@
-import { Fragment, useEffect, useLayoutEffect, useState } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import {
@@ -71,6 +78,9 @@ export const ListInputModal = (props) => {
   const [selected, setSelected] = useState(initialSelection);
   const [searchBarVisible, setSearchBarVisible] = useState(items.length > 9);
   const [searchQuery, setSearchQuery] = useState('');
+  const searchSession = useRef(0);
+  const currentSearchSession = searchSession.current;
+  const debounceSearch = !stash_picker && items.length > 100;
 
   useEffect(() => {
     if (initialSelection > 0) {
@@ -85,7 +95,7 @@ export const ListInputModal = (props) => {
 
   const onArrowKey = (key: KEY) => {
     const len = filteredItems.length - 1;
-    if (stash_picker && len < 0) {
+    if (len < 0) {
       return;
     }
     if (key === KEY.Down) {
@@ -137,7 +147,10 @@ export const ListInputModal = (props) => {
   };
   // User types into search bar
   const onSearch = (query: string) => {
-    if (query === searchQuery) {
+    if (
+      currentSearchSession !== searchSession.current ||
+      query === searchQuery
+    ) {
       return;
     }
     setSearchQuery(query);
@@ -146,12 +159,18 @@ export const ListInputModal = (props) => {
   };
   // User presses the search button
   const onSearchBarToggle = () => {
+    // Discard callbacks queued by the previous search field.
+    searchSession.current++;
+    setSelected(Math.max(0, items.indexOf(selectedEntry)));
     setSearchBarVisible(!searchBarVisible);
     setSearchQuery('');
   };
-  const filteredItems = items.filter((item) =>
-    item?.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+  const filteredItems = useMemo(() => {
+    const query = searchQuery.toLowerCase();
+    return query
+      ? items.filter((item) => item?.toLowerCase().includes(query))
+      : items;
+  }, [items, searchQuery]);
   const selectedIndex = stash_picker
     ? Math.min(selected, filteredItems.length - 1)
     : selected;
@@ -200,16 +219,14 @@ export const ListInputModal = (props) => {
     }
     windowHeight = Math.min(900, Math.max(275, windowHeight));
   }
-  // Grabs the cursor when no search bar is visible.
-  if (!searchBarVisible && !stash_picker) {
-    setTimeout(
-      () => document!.getElementById(selectedIndex.toString())?.focus(),
-      1,
-    );
-  }
+  useEffect(() => {
+    if (!searchBarVisible && !stash_picker) {
+      document.getElementById(selectedIndex.toString())?.focus();
+    }
+  }, [searchBarVisible, selectedIndex, stash_picker]);
 
   const submit = (entry: string | undefined) => {
-    if (stash_picker && (entry === undefined || stash_busy)) {
+    if (entry === undefined || (stash_picker && stash_busy)) {
       return;
     }
     act('submit', { entry });
@@ -221,14 +238,10 @@ export const ListInputModal = (props) => {
       event.preventDefault();
       onArrowKey(key);
     }
-    if (key === KEY.Enter) {
-      if (stash_picker && event.defaultPrevented) {
-        return;
-      }
+    if (key === KEY.Enter && !event.defaultPrevented) {
       event.preventDefault();
-      if (!stash_picker || !event.repeat) {
+      if (!event.repeat) {
         if (
-          stash_picker &&
           event.target instanceof Element &&
           event.target.closest('.ListInput__SearchToggle')
         ) {
@@ -302,19 +315,17 @@ export const ListInputModal = (props) => {
                 autoFocus
                 autoSelect
                 fluid
-                expensive={!stash_picker}
+                expensive={debounceSearch}
                 onKeyDown={(event) => {
-                  if (
-                    stash_picker &&
-                    event.key === KEY.Enter &&
-                    !event.repeat
-                  ) {
-                    submit(selectedEntry);
-                  }
-                }}
-                onEnter={() => {
-                  if (!stash_picker) {
-                    submit(selectedEntry);
+                  if (event.key === KEY.Enter && !event.repeat) {
+                    const query = event.currentTarget.value.toLowerCase();
+                    const entry =
+                      query === searchQuery.toLowerCase()
+                        ? selectedEntry
+                        : items.find((item) =>
+                            item?.toLowerCase().includes(query),
+                          );
+                    submit(entry);
                   }
                 }}
                 onChange={onSearch}
@@ -357,8 +368,8 @@ export const ListInputModal = (props) => {
                     submitLabel={stash_picker ? 'Take' : undefined}
                     cancelLabel={stash_picker ? 'Close' : undefined}
                     disabled={
-                      stash_picker &&
-                      (stash_busy || selectedEntry === undefined)
+                      selectedEntry === undefined ||
+                      (stash_picker && stash_busy)
                     }
                     on_submit={
                       stash_picker
@@ -474,7 +485,7 @@ const ListDisplay = (props) => {
                 onSubmit(item);
                 return;
               }
-              act('submit', { entry: filteredItems[selected] });
+              act('submit', { entry: item });
             }}
             onKeyDown={(event) => {
               handleKeyDown(event);
