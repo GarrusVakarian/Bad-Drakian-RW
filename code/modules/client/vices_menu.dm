@@ -2699,6 +2699,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				var/suffix = " ([cost])"
 				if(copytext(label, -length(suffix)) == suffix)
 					label = copytext(label, 1, -length(suffix))
+				if(!pick.triumph_cost && cost == "0 Q-Points")
+					cost = ""
 			if(pick.triumph_cost)
 				var/static/regex/triumph_suffix = regex(@"\s*\(-[0-9]+(?:\.[0-9]+)?\s*(?:TRI|TRIUMPHS?)\)\s*$", "i")
 				label = triumph_suffix.Replace(label, "")
