@@ -25,7 +25,7 @@
 			to_chat(user, span_warning("I cannot refuel [target] right now."))
 		return
 	if(target.energy >= target.max_energy)
-		to_chat(user, span_notice(target == user ? "I am already fully charged." : "[target] is already fully charged."))
+		to_chat(user, span_notice((target == user ? "I am already fully charged." : "[target] is already fully charged.")))
 		return
 	if(target == user)
 		if(!try_add_energy(user))

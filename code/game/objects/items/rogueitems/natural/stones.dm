@@ -376,10 +376,10 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 	if(target.stat == DEAD || user.stat != CONSCIOUS)
 		return
 	if(target.has_status_effect(/datum/status_effect/buff/rockmuncher))
-		to_chat(user, span_notice(target == user ? "My frame is still absorbing the last stone." : "[target]'s frame is still absorbing the last stone."))
+		to_chat(user, span_notice((target == user ? "My frame is still absorbing the last stone." : "[target]'s frame is still absorbing the last stone.")))
 		return
 	if(!can_repair_with_stone(target))
-		to_chat(user, span_notice(target == user ? "A stone cannot repair my frame right now." : "A stone cannot repair [target]'s frame right now."))
+		to_chat(user, span_notice((target == user ? "A stone cannot repair my frame right now." : "A stone cannot repair [target]'s frame right now.")))
 		return
 	if(!target.apply_status_effect(/datum/status_effect/buff/rockmuncher, magic_power))
 		return
