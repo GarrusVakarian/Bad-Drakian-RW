@@ -437,3 +437,7 @@
   - balance: Smollhill now has four Bathhouse Attendant slots.
   - rscadd: You can eat a handful of ordinary ash by clicking your character while
       holding it out of combat.
+2026-12-10:
+  GarrusVakarian:
+  - rscadd: Three new pirate subclasses (captain, gunner, cannoneer). Pistoleer remains
+      the same.
