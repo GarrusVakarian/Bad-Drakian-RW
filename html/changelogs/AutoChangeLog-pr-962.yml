@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Bloodstained Grudgebearer dwarven plate no longer draws floating marks above the wearer."
