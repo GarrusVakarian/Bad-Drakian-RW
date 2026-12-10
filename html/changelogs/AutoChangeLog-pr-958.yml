@@ -1,4 +1,0 @@
-author: "GarrusVakarian"
-delete-after: True
-changes:
-  - rscadd: "Three new pirate subclasses (captain, gunner, cannoneer). Pistoleer remains the same."
