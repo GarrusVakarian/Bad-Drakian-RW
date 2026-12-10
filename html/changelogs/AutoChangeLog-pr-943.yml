@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - sound: "Lowered the volume of the Dragon’s Roar to the Realm spell by 30%."
+  - bugfix: "Roar to the Realm now renders speech markdown."
+  - bugfix: "The Bishop, Crier and Guildmaster Announcement verbs and the Throat’s announcements and spoken decrees now render speech markdown."
