@@ -375,36 +375,23 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 /obj/item/natural/stone/proc/repair_construct_with_stone(mob/living/target, mob/user)
 	if(target.stat == DEAD || user.stat != CONSCIOUS)
 		return
-	if(target.has_status_effect(/datum/status_effect/buff/rockmuncher))
-		to_chat(user, span_notice((target == user ? "My frame is still absorbing the last stone." : "[target]'s frame is still absorbing the last stone.")))
+	if(GetComponent(/datum/component/quest_object))
+		to_chat(user, span_warning("[src] is marked for a quest and should not be absorbed."))
 		return
-	if(!can_repair_with_stone(target))
-		to_chat(user, span_notice((target == user ? "A stone cannot repair my frame right now." : "A stone cannot repair [target]'s frame right now.")))
+	if(target.has_status_effect(/datum/status_effect/buff/rockmuncher))
+		to_chat(user, span_notice((target == user ? "My frame is still absorbing the last mineral." : "[target]'s frame is still absorbing the last mineral.")))
+		return
+	if(!target.can_repair_construct_frame() && !target.can_recharge_construct_core())
+		to_chat(user, span_notice((target == user ? "My frame has no need of a stone right now." : "[target]'s frame has no need of a stone right now.")))
 		return
 	if(!target.apply_status_effect(/datum/status_effect/buff/rockmuncher, magic_power))
 		return
+	target.energy_add(5 + 10 * max(0, magic_power), award_athletics_xp = FALSE)
 	if(target == user)
 		user.visible_message(span_notice("[user] presses the stone to [user]'s body, and it is absorbed."), span_notice("I absorb the stone."))
 	else
 		user.visible_message(span_notice("[user] presses the stone to [target]'s body, and it is absorbed."), span_notice("I press the stone to [target], and it is absorbed."))
 	qdel(src)
-
-/obj/item/natural/stone/proc/can_repair_with_stone(mob/living/target)
-	if(!(target.status_flags & GODMODE))
-		if(target.getOxyLoss() > 0 || target.getToxLoss() > 0 || target.getOrganLoss(ORGAN_SLOT_BRAIN) > 0 || target.getCloneLoss() > 0)
-			return TRUE
-		if(!iscarbon(target))
-			if(target.getBruteLoss() > 0 || target.getFireLoss() > 0)
-				return TRUE
-		else if(!target.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed) && !(HAS_TRAIT(target, TRAIT_SILVER_WEAK) && !target.has_status_effect(STATUS_EFFECT_ANTIMAGIC) && target.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder)))
-			var/mob/living/carbon/carbon_target = target
-			for(var/obj/item/bodypart/part as anything in carbon_target.bodyparts)
-				if(part.status == BODYPART_ORGANIC && (part.brute_dam > 0 || part.burn_dam > 0))
-					return TRUE
-	for(var/datum/wound/wound as anything in target.get_wounds())
-		if(wound.whp > 0 && !istype(wound, /datum/wound/jammed))
-			return TRUE
-	return FALSE
 
 /obj/item/natural/rock
 	name = "boulder"

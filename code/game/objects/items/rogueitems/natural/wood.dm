@@ -118,7 +118,7 @@
 		new /obj/item/grown/log/tree/small(get_turf(src))
 
 /obj/item/grown/log/tree/small
-	possible_item_intents = list(/datum/intent/hit, /datum/intent/use/feed_construct)
+	possible_item_intents = list(/datum/intent/hit, /datum/intent/use/feed_construct, /datum/intent/use/process_construct)
 	name = "small log"
 	desc = "Piece of lumber cut from a larger log. Suitable for building."
 	icon_state = "logsmall"

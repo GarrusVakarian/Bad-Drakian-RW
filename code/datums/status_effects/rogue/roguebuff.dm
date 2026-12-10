@@ -1128,10 +1128,25 @@
 	id = "rockmuncher"
 	status_type = STATUS_EFFECT_UNIQUE
 	duration = 10 SECONDS
-	var/stone_quality
+	var/wound_budget = 0
+	var/body_damage_budget = 0
+	var/secondary_damage_budget = 0
+	var/brain_damage_budget = 0
+	var/energy_budget = 0
 
-/datum/status_effect/buff/rockmuncher/on_creation(mob/living/new_owner, magic_power)
-	stone_quality = clamp(magic_power, 0, 5)
+/datum/status_effect/buff/rockmuncher/on_creation(mob/living/new_owner, strength, body_factor, energy)
+	if(isnull(body_factor))
+		var/stone_quality = clamp(strength, 0, 5)
+		wound_budget = 15 + stone_quality * 3
+		body_damage_budget = 10 + stone_quality * 2
+		secondary_damage_budget = 1.5 * (1 + stone_quality)
+		brain_damage_budget = secondary_damage_budget
+	else
+		wound_budget = strength * 10
+		body_damage_budget = wound_budget * body_factor
+		secondary_damage_budget = body_damage_budget
+		brain_damage_budget = wound_budget * 0.15
+		energy_budget = energy
 	return ..()
 
 /datum/status_effect/buff/rockmuncher/tick(wait, delta_time)
@@ -1148,9 +1163,10 @@
 		return
 	var/progress_start = 1 - (duration - last_tick_time) / initial(duration)
 	var/progress_end = 1 - (duration - until_time) / initial(duration)
-	var/wound_budget = 15 + stone_quality * 3
-	var/body_damage_budget = 10 + stone_quality * 2
-	var/secondary_damage_budget = 1.5 * (1 + stone_quality)
+	if(energy_budget)
+		owner.energy_add(energy_budget * (progress_end - progress_start), award_athletics_xp = FALSE)
+	if(!wound_budget)
+		return
 	var/wound_repair = round(wound_budget * progress_end, DAMAGE_PRECISION) - round(wound_budget * progress_start, DAMAGE_PRECISION)
 	var/body_repair = round(body_damage_budget * progress_end, DAMAGE_PRECISION) - round(body_damage_budget * progress_start, DAMAGE_PRECISION)
 	var/secondary_repair = round(secondary_damage_budget * progress_end, DAMAGE_PRECISION) - round(secondary_damage_budget * progress_start, DAMAGE_PRECISION)
@@ -1163,8 +1179,10 @@
 	if(secondary_repair)
 		owner.adjustOxyLoss(-secondary_repair, FALSE)
 		owner.adjustToxLoss(-secondary_repair, FALSE)
-		owner.adjustOrganLoss(ORGAN_SLOT_BRAIN, -secondary_repair)
 		owner.adjustCloneLoss(-secondary_repair, FALSE)
+	var/brain_repair = round(brain_damage_budget * progress_end, DAMAGE_PRECISION) - round(brain_damage_budget * progress_start, DAMAGE_PRECISION)
+	if(brain_repair)
+		owner.adjustOrganLoss(ORGAN_SLOT_BRAIN, -brain_repair)
 	owner.updatehealth()
 
 //A very brief burst heal, from eating gems. Not stones.

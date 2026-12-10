@@ -69,6 +69,9 @@
 	if(!ishuman(AM))
 		return
 	var/mob/living/carbon/human/user = AM
+	if(user.construct && user.energy >= 50 && user.can_mine_construct_rock(src))
+		INVOKE_ASYNC(user, TYPE_PROC_REF(/mob/living/carbon/human, mine_construct_rock), src)
+		return
 	if(!istype(user.used_intent, /datum/intent/pick) || user.get_skill_level(/datum/skill/labor/mining) < SKILL_LEVEL_APPRENTICE)
 		return
 	if(user.client && !user.client.prefs?.autopicking)

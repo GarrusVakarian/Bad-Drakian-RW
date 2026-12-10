@@ -371,6 +371,10 @@
 	name = "feed"
 	desc = "Feed this fuel to a Construct or Doll."
 
+/datum/intent/use/process_construct
+	name = "process"
+	desc = "Work this material using a Construct or Doll."
+
 /datum/intent/give
 	name = "give"
 	dodgeable_intent = FALSE

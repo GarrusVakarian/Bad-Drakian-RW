@@ -32,68 +32,81 @@
 	"red - autumn" = "a34332"
 	))
 
+/mob/living/carbon/human/proc/can_mine_construct_rock(turf/closed/mineral/rock)
+	if(QDELETED(src) || !istype(dna?.species, /datum/species/construct/metal) || !cmode || !istype(rmb_intent, /datum/rmb_intent/strong))
+		return FALSE
+	if(!isturf(loc) || throwing || pulledby || buckled || m_intent == MOVE_INTENT_RUN || IsImmobilized() || incapacitated(ignore_grab = FALSE) || !(mobility_flags & MOBILITY_STAND) || resting || HAS_TRAIT(src, TRAIT_HANDS_BLOCKED))
+		return FALSE
+	if(get_active_held_item() || get_inactive_held_item() || QDELETED(rock) || !rock.density || rock.turf_integrity <= 0 || istype(rock, /turf/closed/mineral/rogue/bedrock))
+		return FALSE
+	if(!Adjacent(rock) || locate(rock.x, rock.y, rock.z) != rock)
+		return FALSE
+	return (has_hand_for_held_index(active_hand_index) && !check_arm_grabbed(active_hand_index)) \
+		|| (has_hand_for_held_index(get_inactive_hand_index()) && !check_arm_grabbed(get_inactive_hand_index()))
 
-/mob/living/carbon/human/proc/can_work_construct_materials()
-	if(QDELETED(src) || !istype(dna?.species, /datum/species/construct/metal) || !cmode || !isturf(loc))
+/mob/living/carbon/human/proc/mine_construct_rock(turf/closed/mineral/rock)
+	if(doing || !can_mine_construct_rock(rock))
 		return FALSE
-	if(incapacitated(ignore_grab = FALSE) || !(mobility_flags & MOBILITY_STAND) || resting || HAS_TRAIT(src, TRAIT_HANDS_BLOCKED))
+	if(energy < 50)
+		to_chat(src, span_warning("My core is too drained to mine [rock]."))
 		return FALSE
-	if(get_active_held_item() || get_inactive_held_item())
+	face_atom(rock)
+	visible_message(span_notice("[src] prepares to mine [rock] by hand."), span_notice("I prepare to mine [rock] by hand."))
+	if(!do_after(src, 4 SECONDS, target = rock) || !can_mine_construct_rock(rock) || energy < 50)
 		return FALSE
-	var/active_hand = active_hand_index
-	var/inactive_hand = get_inactive_hand_index()
-	return (has_hand_for_held_index(active_hand) && !check_arm_grabbed(active_hand)) \
-		|| (has_hand_for_held_index(inactive_hand) && !check_arm_grabbed(inactive_hand))
+	energy_add(-50, award_athletics_xp = FALSE)
+	rock.lastminer = src
+	rock.take_damage(250, BRUTE, "blunt")
+	to_chat(src, span_notice("I strike the rock face."))
+	return TRUE
 
-/mob/living/carbon/human/proc/is_construct_work_target(atom/target)
-	if(QDELETED(target) || !Adjacent(target))
-		return FALSE
-	if(istype(target, /turf/closed/mineral))
-		var/turf/closed/mineral/rock_face = target
-		if(!rock_face.density || rock_face.turf_integrity <= 0 || istype(rock_face, /turf/closed/mineral/rogue/bedrock))
-			return FALSE
-		return locate(rock_face.x, rock_face.y, rock_face.z) == rock_face
-	if(!isturf(target.loc))
-		return FALSE
-	if(target.type == /obj/item/grown/log/tree || target.type == /obj/item/grown/log/tree/small)
-		var/obj/item/grown/log/tree/timber = target
-		return !timber.blessed
-	return target.type == /obj/item/scrap || istype(target, /obj/item/natural/rock)
+/obj/item/grown/log/tree/attack(mob/living/target, mob/user)
+	if(type == /obj/item/grown/log/tree/small && istype(user.used_intent, /datum/intent/use/process_construct))
+		if(!blessed)
+			try_construct_material_work(target, user)
+		return
+	if(type == /obj/item/grown/log/tree && !blessed && try_construct_material_work(target, user))
+		return
+	return ..()
 
-/mob/living/carbon/human/proc/work_construct_material(atom/target)
-	if(doing || !can_work_construct_materials() || !is_construct_work_target(target) || !(target in view(1, src)))
-		return FALSE
+/obj/item/natural/rock/attack(mob/living/target, mob/user)
+	if(try_construct_material_work(target, user))
+		return
+	return ..()
 
-	var/mining = isturf(target)
-	var/energy_cost = mining ? 50 : 25
-	if(energy < energy_cost)
-		to_chat(src, span_warning("My core is too drained to work [target]."))
+/obj/item/proc/can_construct_process_with(mob/living/carbon/human/processor, mob/living/actor)
+	if(QDELETED(src) || QDELETED(actor) || QDELETED(processor) || !istype(processor.dna?.species, /datum/species/construct/metal))
 		return FALSE
+	if(actor.cmode || actor.incapacitated(ignore_grab = FALSE) || !actor.is_holding(src))
+		return FALSE
+	return !processor.incapacitated() && (actor == processor || (actor.Adjacent(processor) && (processor in view(1, actor))))
 
-	face_atom(target)
-	visible_message(span_notice("[src] prepares to work [target] by hand."), span_notice("I prepare to work [target] by hand."))
-	if(!do_after(src, 4 SECONDS, target = target))
+/obj/item/proc/try_construct_material_work(mob/living/target, mob/user)
+	if(!ishuman(target) || !isliving(user))
 		return FALSE
-	if(!can_work_construct_materials() || !is_construct_work_target(target) || !(target in view(1, src)) || energy < energy_cost)
+	var/mob/living/carbon/human/processor = target
+	var/mob/living/actor = user
+	if(!can_construct_process_with(processor, actor))
 		return FALSE
-
-	energy_add(-energy_cost, award_athletics_xp = FALSE)
-	if(mining)
-		var/turf/closed/mineral/rock_face = target
-		rock_face.take_damage(250, BRUTE, "blunt")
-		to_chat(src, span_notice("I strike the rock face."))
+	to_chat(actor, span_notice("I begin working [src] against [processor]'s frame."))
+	if(!do_after(actor, 4 SECONDS, target = processor) || !can_construct_process_with(processor, actor))
 		return TRUE
 
-	var/turf/output_turf = target.loc
-	visible_message(span_notice("[src] works [target] by hand."), span_notice("I finish working [target] by hand."))
-	if(istype(target, /obj/item/natural/rock))
-		var/obj/item/natural/rock/boulder = target
+	var/turf/output_turf = get_turf(processor)
+	if(!output_turf)
+		return TRUE
+	actor.visible_message(span_notice("[actor] works [src] against [processor]'s frame."), span_notice("I finish working [src]."))
+	if(istype(src, /obj/item/natural/rock))
+		var/obj/item/natural/rock/boulder = src
+		if(!actor.temporarilyRemoveItemFromInventory(boulder))
+			return TRUE
+		// Boulder drops use its current location.
+		boulder.forceMove(output_turf)
 		playsound(output_turf, 'sound/foley/smash_rock.ogg', 50, TRUE)
 		boulder.deconstruct(FALSE)
-		record_featured_stat(FEATURED_STATS_MINERS, src)
+		record_featured_stat(FEATURED_STATS_MINERS, processor)
 		return TRUE
-
-	switch(target.type)
+	switch(type)
 		if(/obj/item/grown/log/tree)
 			new /obj/item/grown/log/tree/small(output_turf)
 			new /obj/item/grown/log/tree/small(output_turf)
@@ -105,5 +118,5 @@
 		if(/obj/item/scrap)
 			new /obj/item/rogueore/iron(output_turf)
 			playsound(output_turf, 'sound/magic/fireball.ogg', 35, TRUE)
-	qdel(target)
+	qdel(src)
 	return TRUE
