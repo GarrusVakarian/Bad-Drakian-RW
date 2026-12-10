@@ -1,8 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "New warrants show during Castifico penance and no longer prevent a prior outlaw decree from clearing."
-  - rscadd: "Characters who finish Castifico penance show **Penance served.** on examine."
-  - bugfix: "Excommunication uses the same examine warning whether it comes from the Church or a bounty."
-  - bugfix: "Escaped outlaws can be recognized again, and unfinished penance follows characters who are renamed."
-  - bugfix: "Lawless now accounts for hidden bounties."

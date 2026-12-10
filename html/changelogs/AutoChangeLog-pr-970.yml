@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Familiar lore terms in understood in-character speech now show definitions on hover."
-  - rscadd: "The Encyclopedia now has a Glossary with the same terms and definitions."

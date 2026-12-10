@@ -532,3 +532,14 @@
       Eligible antagonists can recall them on examine.
   - qol: Set Secrets is marked NEW for existing accounts until they open it or dismiss
       its reminder.
+  - bugfix: New warrants show during Castifico penance and no longer prevent a prior
+      outlaw decree from clearing.
+  - rscadd: Characters who finish Castifico penance show **Penance served.** on examine.
+  - bugfix: Excommunication uses the same examine warning whether it comes from the
+      Church or a bounty.
+  - bugfix: Escaped outlaws can be recognized again, and unfinished penance follows
+      characters who are renamed.
+  - bugfix: Lawless now accounts for hidden bounties.
+  - rscadd: Familiar lore terms in understood in-character speech now show definitions
+      on hover.
+  - rscadd: The Encyclopedia now has a Glossary with the same terms and definitions.
