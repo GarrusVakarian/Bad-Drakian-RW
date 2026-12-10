@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Smollhill Knights now start with watchtower and walls keys on their keyring."
+  - qol: "Smollhill Knights’ Lowtown Manor Key now comes on their starting keyring."
