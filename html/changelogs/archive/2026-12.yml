@@ -468,3 +468,20 @@
       again after Far Travel.
   - bugfix: Harpies can now choose the Wild-Kin breast styles, including four- and
       six-breast options.
+  - qol: Peaceful targeted Eclectic quest offers now take two seconds before asking
+      the recipient to accept.
+  - qol: Replaced the Adventure versus Chaos vote with three randomly drawn packages
+      of three compatible round modifiers.
+  - balance: Chaos packages unlock the medium pool at 15 lobby players and the high
+      pool at 30.
+  - balance: Dreamwalker and Stormy can appear in any Chaos ballot. Disabled Peasant
+      Rebellion and removed Peasant Rebel from Villain Selection.
+  - balance: Personal quests and demands, selected Divine Interventions, and Vines
+      can roll at five active players. Lowered the Personal, Moderate, Divine Intervention,
+      Character Injection, Omen and Raid track minimums to five. Goblin Siege and
+      Skeleton Siege can roll at 10 active players.
+  - balance: The Raid track builds points 50% faster.
+  - rscdel: Removed the inactive Zizo's Defilement intervention from storyteller rolls.
+  - admin: Moved Schism within the Ten and Deadite Animal Migration to Uncategorized
+      in the event panel for manual triggering only.
+  - qol: Added a speaker button to preview your Voice Pack in the character sheet.
