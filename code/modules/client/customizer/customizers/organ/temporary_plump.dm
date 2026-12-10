@@ -1,0 +1,110 @@
+GLOBAL_DATUM_INIT(temporary_plump_hud, /datum/atom_hud/temporary_plump, new)
+
+/mob/living/carbon/human
+	/// Independently removable causes of the temporary, viewer-filtered Plump appearance.
+	var/temporary_plump_sources = NONE
+
+/mob/living/carbon/human/proc/set_temporary_plump_source(source_flag, enabled)
+	var/new_sources = enabled ? (temporary_plump_sources | source_flag) : (temporary_plump_sources & ~source_flag)
+	if(new_sources == temporary_plump_sources)
+		return
+	temporary_plump_sources = new_sources
+	refresh_temporary_plump(source_changed = TRUE)
+
+/mob/living/carbon/human/proc/refresh_temporary_plump(source_changed = FALSE)
+	if(QDELETED(src))
+		return
+	var/image/old_image = hud_list?["temporary_plump"]
+	var/mutable_appearance/plump
+	if(temporary_plump_sources && !active_partner_dance && !invisibility && !(mob_timers[MT_INVISIBILITY] > world.time) && dna?.species && !(NO_ORGAN_FEATURES in dna.species.species_traits) && !getorganslot(ORGAN_SLOT_BELLY))
+		var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
+		if(chest && !chest.skeletonized && is_human_part_visible(src, HIDEBOOB | HIDEJUMPSUIT))
+			var/datum/sprite_accessory/belly/accessory = SPRITE_ACCESSORY(/datum/sprite_accessory/belly/pair)
+			var/colors = accessory.get_default_colors(color_key_source_list_from_carbon(src))
+			var/list/parts = accessory.get_appearance(null, chest, colors)
+			if(length(parts))
+				plump = parts[1]
+				plump.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+				if(isooze(src))
+					plump.alpha = 180
+
+	var/datum/atom_hud/temporary_plump/hud = GLOB.temporary_plump_hud
+	if(plump)
+		if(!old_image)
+			var/image/belly_image = image(loc = src)
+			belly_image.appearance = plump
+			hud.add_belly(src, belly_image)
+		else
+			old_image.appearance = plump
+			if(source_changed)
+				for(var/mob/viewer as anything in hud.hudusers)
+					hud.add_to_single_hud(viewer, src)
+	else if(old_image)
+		hud.remove_belly(src)
+	else
+		return
+
+	if(standardized_sprite)
+		standardized_sprite.queue_refresh()
+	request_overlay_vision_update()
+	for(var/mob/living/viewer in list(pulledby, buckled) | buckled_mobs)
+		viewer.request_overlay_vision_update()
+
+/// Body copies have their own overlay list and never inherit client images.
+/mob/living/carbon/human/proc/add_temporary_plump_to_copy(image/body_image, mob/viewer)
+	var/image/belly_image = hud_list?["temporary_plump"]
+	if(belly_image && !active_partner_dance && !invisibility && !(mob_timers[MT_INVISIBILITY] > world.time) && GLOB.temporary_plump_hud.can_see_belly(viewer, src))
+		body_image.overlays += belly_image.appearance
+
+/datum/atom_hud/temporary_plump
+	hud_icons = list("temporary_plump")
+
+/datum/atom_hud/temporary_plump/proc/add_belly(mob/living/carbon/human/host, image/belly_image)
+	LAZYSET(host.hud_list, "temporary_plump", belly_image)
+	RegisterSignal(host, COMSIG_QDELETING, PROC_REF(remove_belly))
+	add_to_hud(host)
+
+/datum/atom_hud/temporary_plump/proc/remove_belly(mob/living/carbon/human/host)
+	SIGNAL_HANDLER
+	UnregisterSignal(host, COMSIG_QDELETING)
+	remove_from_hud(host)
+	LAZYREMOVE(host.hud_list, "temporary_plump")
+
+/datum/atom_hud/temporary_plump/proc/can_see_belly(mob/viewer, mob/living/carbon/human/host)
+	var/datum/preferences/prefs = viewer?.client?.prefs
+	return plump_sources_visible(host.temporary_plump_sources, prefs?.cumflation_content, prefs?.accept_oviposition)
+
+/proc/plump_sources_visible(sources, see_stuffed, see_eggs)
+	return !!(((sources & PLUMP_SOURCE_STUFFED) && see_stuffed) || ((sources & PLUMP_SOURCE_EGGS) && see_eggs))
+
+/datum/atom_hud/temporary_plump/add_to_single_hud(mob/viewer, atom/target)
+	var/mob/living/carbon/human/host = target
+	if(can_see_belly(viewer, host))
+		return ..()
+	remove_from_single_hud(viewer, target)
+
+/datum/atom_hud/temporary_plump/proc/refresh_viewer(mob/viewer)
+	var/datum/preferences/prefs = viewer?.client?.prefs
+	if(!prefs?.cumflation_content && !prefs?.accept_oviposition)
+		forget_viewer(viewer)
+		return
+	if(!hudusers[viewer])
+		add_hud_to(viewer)
+		return
+	for(var/mob/living/carbon/human/host as anything in hudatoms)
+		add_to_single_hud(viewer, host)
+
+/datum/atom_hud/temporary_plump/proc/forget_viewer(mob/viewer)
+	remove_hud_from(viewer)
+	next_time_allowed -= viewer
+
+/client/proc/refresh_temporary_plump_preference()
+	if(!mob)
+		return
+	GLOB.temporary_plump_hud.refresh_viewer(mob)
+	if(isliving(mob))
+		var/mob/living/viewer = mob
+		viewer.request_overlay_vision_update()
+		if(ishuman(viewer))
+			var/mob/living/carbon/human/human_viewer = viewer
+			human_viewer.standardized_sprite?.queue_refresh()

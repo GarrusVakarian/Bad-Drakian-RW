@@ -125,6 +125,7 @@
 		if(ishuman(src))
 			var/mob/living/carbon/human/body = src
 			body.standardized_sprite?.apply_to_cone(I)
+			body.add_temporary_plump_to_copy(I, src)
 		client.images += I
 		client.hidden_images += I
 		add_twirl_visuals(I)
@@ -135,6 +136,9 @@
 			riding_partner = riding.piggyback_rider
 	if(riding_partner)
 		var/image/IB = image(riding_partner, riding_partner)
+		if(ishuman(riding_partner))
+			var/mob/living/carbon/human/rider = riding_partner
+			rider.add_temporary_plump_to_copy(IB, src)
 		IB.override = 1
 		IB.plane = GAME_PLANE_UPPER
 		IB.layer = IB.layer
@@ -148,6 +152,9 @@
 		if(pulled_mob?.active_partner_dance)
 			return
 		var/image/IB = image(pulling, pulling)
+		if(ishuman(pulling))
+			var/mob/living/carbon/human/pulled_human = pulling
+			pulled_human.add_temporary_plump_to_copy(IB, src)
 		IB.override = 1
 		IB.plane = GAME_PLANE_UPPER
 		IB.layer = IB.layer

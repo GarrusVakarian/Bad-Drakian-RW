@@ -4,20 +4,24 @@
 /obj/item/reagent_containers/food/snacks/egg/laid
 	name = "soft egg"
 	desc = "A warm, smooth egg with a faintly yielding shell."
-	/// Real name of whoever formed this egg.
-	var/mother_name
-
-/obj/item/reagent_containers/food/snacks/egg/laid/maneater_seed
 	rotprocess = FALSE
 	uncrushable_underfoot = TRUE
+	/// Real name of whoever formed this egg.
+	var/mother_name
+	/// The recipient's name at implantation, if there was a recipient.
+	var/partner_name
 
-/obj/item/reagent_containers/food/snacks/egg/laid/maneater_seed/become_rotten(to_color, to_rename)
+/obj/item/reagent_containers/food/snacks/egg/laid/maneater_seed
+
+/obj/item/reagent_containers/food/snacks/egg/laid/become_rotten(to_color, to_rename)
 	return FALSE
 
 /obj/item/reagent_containers/food/snacks/egg/laid/examine(mob/user)
 	. = ..()
 	if(mother_name)
 		. += span_notice("It was laid by [mother_name].")
+	if(partner_name && user?.client?.prefs?.accept_oviposition)
+		. += span_notice("It was carried by [html_encode(partner_name)].")
 
 /// Applies an appearance list from get_oviposition_egg_appearance().
 /obj/item/reagent_containers/food/snacks/egg/laid/proc/apply_egg_appearance(list/appearance)
@@ -31,9 +35,10 @@
 		icon_state = initial(icon_state)
 	color = appearance["color"]
 	mother_name = appearance["mother"]
+	partner_name = appearance["partner"]
 
 /// Species supply default names, descriptions, and colors. Players can customize them and choose the artwork.
-/proc/get_oviposition_egg_appearance(list/settings, mob/living/mother)
+/proc/get_oviposition_egg_appearance(list/settings, mob/living/mother, mob/living/carbon/human/partner)
 	var/egg_name = "soft egg"
 	var/egg_desc = "A warm, smooth egg with a faintly yielding shell."
 	var/egg_appearance = "Classic"
@@ -69,6 +74,7 @@
 		"appearance" = egg_appearance,
 		"color" = egg_color,
 		"mother" = mother?.real_name,
+		"partner" = partner?.real_name,
 	)
 
 /// Creates laid eggs on a turf from a list of appearance lists. Returns how many were made.

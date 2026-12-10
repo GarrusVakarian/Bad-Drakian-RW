@@ -29,7 +29,7 @@
 	if(!viewer?.client?.prefs?.accept_oviposition)
 		return null
 	var/datum/component/implanted_eggs/carried = GetComponent(/datum/component/implanted_eggs)
-	if(length(carried?.eggs) < 4)
+	if(length(carried?.eggs) < OVI_HOST_PLUMP_EGGS)
 		return null
 	return "<span style='color:#d8cf8a'>Their stomach is bloated with round shapes...</span>"
 
@@ -50,20 +50,28 @@
 
 /datum/component/implanted_eggs/RegisterWithParent()
 	RegisterSignal(parent, COMSIG_LIVING_LIFE, PROC_REF(handle_life))
+	sync_egg_belly()
 	update_slowdown()
 
 /datum/component/implanted_eggs/UnregisterFromParent()
 	UnregisterSignal(parent, COMSIG_LIVING_LIFE)
 	var/mob/living/carbon/human/host = parent
-	if(slowdown_tier && !QDELETED(host))
-		host.remove_movespeed_modifier(MOVESPEED_ID_IMPLANTED_EGGS)
+	if(!QDELETED(host))
+		host.set_temporary_plump_source(PLUMP_SOURCE_EGGS, FALSE)
+		if(slowdown_tier)
+			host.remove_movespeed_modifier(MOVESPEED_ID_IMPLANTED_EGGS)
 	slowdown_tier = 0
 
 /datum/component/implanted_eggs/proc/add_egg(list/appearance)
 	appearance["ripe_at"] = world.time + OVI_INCUBATION_TIME
 	eggs += list(appearance)
 	announced_ripe = FALSE
+	sync_egg_belly()
 	update_slowdown()
+
+/datum/component/implanted_eggs/proc/sync_egg_belly()
+	var/mob/living/carbon/human/host = parent
+	host.set_temporary_plump_source(PLUMP_SOURCE_EGGS, length(eggs) >= OVI_HOST_PLUMP_EGGS)
 
 /datum/component/implanted_eggs/proc/update_slowdown()
 	var/tier = min(3, FLOOR(length(eggs) / 2, 1))
@@ -124,6 +132,7 @@
 	if(!length(eggs))
 		qdel(src)
 	else
+		sync_egg_belly()
 		update_slowdown()
 
 /mob/living/carbon/human/proc/grant_egg_verbs()

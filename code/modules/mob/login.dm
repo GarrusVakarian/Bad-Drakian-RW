@@ -54,6 +54,7 @@
 
 	//readd this mob's HUDs (antag, med, etc)
 	reload_huds()
+	GLOB.temporary_plump_hud.refresh_viewer(src)
 
 	reload_fullscreen() // Reload any fullscreen overlays this mob has.
 

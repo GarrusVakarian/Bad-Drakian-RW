@@ -2171,6 +2171,8 @@ generate/load female uniform sprites matching all previously decided variables
 		return
 
 	defer_overlay_vision_updates()
+	if(temporary_plump_sources)
+		refresh_temporary_plump()
 	remove_overlay(BODYPARTS_LAYER)
 
 	if(!redraw && limb_icon_cache[icon_render_key])

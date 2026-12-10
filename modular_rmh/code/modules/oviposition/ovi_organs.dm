@@ -74,7 +74,7 @@
 	if(host.implanted_egg_count() >= OVI_HOST_MAX_EGGS)
 		to_chat(owner, span_warning("[host] is already too full of eggs to take any more."))
 		return 0
-	var/count = host.receive_implanted_eggs(min(eggs_stored, limit), get_oviposition_egg_appearance(egg_settings, owner))
+	var/count = host.receive_implanted_eggs(min(eggs_stored, limit), get_oviposition_egg_appearance(egg_settings, owner, host))
 	if(!count)
 		return 0
 	eggs_stored -= count
