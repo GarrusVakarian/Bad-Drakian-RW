@@ -55,10 +55,26 @@ GLOBAL_LIST_INIT(speech_lore, list(
 	"new kingsfield" = "A frontier settlement governed by a Grand Viceroy or Vicereine.",
 	"rockhill" = "A Ferentian county known for its orchards, vintners, and herbalists.",
 	"rotwood vale" = "A duchy of Ferentia bordering ancient woodlands and the Terrorbog.",
-	"keeper" = "A devotee of Pestra who tends and protects her sacred Heart Beast.",
+	"keeper" = "A devotee of Pestra who tends the sick and studies disease in her name.",
 	"inquisition" = "An Otavan order of Psydonites charged with rooting out heresy and warding off the darkness.",
 	"inquisitor" = "A Psydonite entrusted with leading a local sect of the Inquisition.",
 	"templar" = "A sworn warrior who guards the church and its clergy from heresy and creatures of the nite.",
+	"grimoria" = "The world as it is now, born from the ruin of Psydonia.",
+	"psydonia" = "The world before it shattered, when Psydon still walked among His creations.",
+	"terrorbog" = "A vast, blighted bog on the edge of Rotwood Vale, where the dead are said to rise.",
+	"age of doubt" = "A name for the present age, when the Ten no longer walk among mortals and many question what lies ahead.",
+	"age of light" = "The age when the Ten helped rebuild Grimoria and sometimes appeared in person to guide the faithful.",
+	"diecian council of saints" = "The council of Psydon’s saints and demigods who later united as the Ten.",
+	"archenemy" = "A name for Zizo, whose ascension brought necromancy into the world.",
+	"great writ of ferentia" = "Exempts titled nobles from Crown taxes and fines in return for military service.",
+	"golden bull of kingsfield" = "Limits the taxes and fines owed by burghers and residents. The burghers pledge to help fund the realm’s defense.",
+	"covenant of noc & pestra" = "Sets minimum pay and limits poll tax for university and apothecary staff.",
+	"covenant of noc and pestra" = "Sets minimum pay and limits poll tax for university and apothecary staff.",
+	"zenitstadt concordat" = "Grants tax exemptions to Tennite clergy and recognized benefactors. The Church undertakes to shelter the poor and provide Templars for the realm’s defense.",
+	"otavan accords" = "Grants the Otavan Inquisition tax exemptions and limited authority to try heresy in exchange for protecting the realm.",
+	"indenture of war" = "Guarantees minimum pay for the realm’s soldiers.",
+	"guild charter of arms" = "Recognizes the Guild of Arms as self-governing and limits its mercenaries’ poll tax in exchange for tribute.",
+	"magna carta" = "Abolishes Crown taxes and levies while leaving fines in place. Subjects may offer tribute of their own accord.",
 ))
 
 /proc/cmp_speech_lore_longest_first(first, second)
@@ -81,6 +97,9 @@ GLOBAL_LIST_INIT(speech_lore, list(
 		var/list/patterns = list()
 		for(var/phrase in sortTim(GLOB.speech_lore.Copy(), /proc/cmp_speech_lore_longest_first))
 			patterns += REGEX_QUOTE(phrase)
+			var/encoded_phrase = html_encode(phrase)
+			if(encoded_phrase != phrase)
+				patterns += REGEX_QUOTE(encoded_phrase)
 		// Only permit punctuation and whitespace at word boundaries. BYOND's
 		// regex word classes do not recognize accented letters.
 		var/ascii_delimiter = @"[\x01-\x2f\x3a-\x40\x5b-\x5e\x60\x7b-\x7f]"
@@ -121,7 +140,8 @@ GLOBAL_LIST_INIT(speech_lore, list(
 			var/part_end = min(run_end, match_end)
 			output += copytext(visible, position, part_start)
 			var/label = copytext(visible, part_start, part_end)
-			var/definition = GLOB.speech_lore[lowertext(phrases.group[1])]
+			var/key = lowertext(phrases.group[1])
+			var/definition = GLOB.speech_lore[key] || GLOB.speech_lore[html_decode(key)]
 			output += SPAN_TOOLTIP(definition, "<span style='color:#e594b7'>[label]</span>")
 			position = part_end
 			if(position == match_end)
