@@ -121,8 +121,12 @@
 	return FALSE
 
 /datum/preferences/proc/check_quirk_virtue_conflict(quirk_type, show_message = FALSE, mob/user = null)
+	if(quirk_type == /datum/quirk/resident && has_resident_virtue())
+		if(show_message && user)
+			to_chat(user, span_warning("Your selected virtues already grant Resident."))
+		return TRUE
 	for(var/datum/virtue/virt in list(virtue, virtuetwo, virtue_background))
-		if(virt && check_pick_virtue_conflict(quirk_type, virt.type, show_message, user))
+		if(virt && quirk_type != /datum/quirk/resident && check_pick_virtue_conflict(quirk_type, virt.type, show_message, user))
 			return TRUE
 	return FALSE
 
@@ -1908,6 +1912,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					return
 				if(length(selected.get_fitted_prosthetics()) && (!selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type))))
 					return
+				if(virtue_grants_residency(selected) && has_quirk(/datum/quirk/resident) && check_virtue_quirk_conflict(selected.type, TRUE, usr))
+					return
 				virtue = selected
 				to_chat(usr, span_notice("Selected [choice] as primary virtue."))
 				to_chat(usr, "<span class='info'>[selected.desc]</span>")
@@ -1961,6 +1967,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				if(virtue && check_pick_virtue_conflict(selected.type, virtue.type, TRUE, usr))
 					return
 				if(length(selected.get_fitted_prosthetics()) && (statpack.name != "Virtuous" || !selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtue && check_pick_virtue_conflict(selected.type, virtue.type))))
+					return
+				if(virtue_grants_residency(selected) && has_quirk(/datum/quirk/resident) && check_virtue_quirk_conflict(selected.type, TRUE, usr))
 					return
 				virtuetwo = selected
 				to_chat(usr, span_notice("Selected [choice] as second virtue."))
@@ -2050,7 +2058,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					if(Q.type in pref_species.restricted_quirks)
 						continue
 				// Check for conflicting virtues
-				if(check_quirk_virtue_conflict(Q.type, TRUE, usr))
+				if(check_quirk_virtue_conflict(Q.type, Q.type != /datum/quirk/resident, usr))
 					continue
 				// Check for conflicting vices
 				if(check_pick_vice_conflict(Q.type, TRUE, usr))
