@@ -118,11 +118,6 @@
 		if(HAS_TRAIT(L, TRAIT_PROSOPAGNOSIA))
 			obscure_name = TRUE
 
-	var/static/list/unknown_names = list(
-		"Unknown",
-		"Unknown Man",
-		"Unknown Woman",
-	)
 	if(get_face_name() != real_name)
 		obscure_name = TRUE
 
@@ -130,7 +125,7 @@
 		obscure_name = FALSE
 
 	if(user.client?.prefs?.top_examine)
-		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, unknown_names, deadite_viewer)
+		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, deadite_viewer)
 
 	if(HAS_TRAIT(src, TRAIT_GNOLL_HUNTED) && ishuman(user) && istype(user, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = user
@@ -976,7 +971,7 @@
 			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [temporary_flavortext_formatted]</span>"
 
 	if(!user.client?.prefs?.top_examine)
-		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, unknown_names, deadite_viewer)
+		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, deadite_viewer)
 
 	//Keep these at the bottom
 	if(Adjacent(user))
@@ -1014,6 +1009,9 @@
 		if(!obscure_name || (obscure_name && client?.prefs.masked_examine) || observer_privilege)
 			. += "<a href='?src=[REF(src)];task=view_rumours_gossip;'>Recall Rumours & Gossip</a>"
 
+	if(length(get_examine_antagonist_secrets(user)))
+		. += "<a href='?src=[REF(src)];task=recall_antagonist_secrets'>Recall Secrets</a>"
+
 	SEND_SIGNAL(src, COMSIG_PARENT_EXAMINE, user, .)
 
 /mob/living/carbon/human/proc/get_antagonist_form_warning(mob/user)
@@ -1029,7 +1027,7 @@
 		if(/datum/species/dragon)
 			return span_red(SPAN_TOOLTIP("Few folk ever see a dragon. The stories name them as Matthios's champions, guardians of ancient hoards and fiercely defended territory. They may strike bargains with mortals who bring something worth offering.", "Gods above... a Dragon!!"))
 
-/mob/living/carbon/human/proc/generate_main_examine_body(mob/user, m1, m2, m3, obscure_name, race_name, observer_privilege, list/unknown_names, deadite_viewer = FALSE)
+/mob/living/carbon/human/proc/generate_main_examine_body(mob/user, m1, m2, m3, obscure_name, race_name, observer_privilege, deadite_viewer = FALSE)
 	. = list()
 	if(!user.client?.prefs?.top_examine)
 		. += "ø ------------ ø"
@@ -1041,7 +1039,8 @@
 		else
 			. += "ø ------------ ø"
 
-	var/face_recognizable = !obscure_name && !(name in unknown_names)
+	var/unknown_name = (name in GLOB.unknown_examine_names)
+	var/face_recognizable = !obscure_name && !unknown_name
 	var/form_warning = get_antagonist_form_warning(user)
 	var/list/wanted_status_lines = get_wanted_status_lines(face_recognizable)
 	if(!face_recognizable)
@@ -1050,7 +1049,7 @@
 		if(length(wanted_status_lines))
 			. += wanted_status_lines
 
-	if(name in unknown_names)
+	if(unknown_name)
 		. += span_info("This is <EM>[name]</EM>.")
 		if(HAS_TRAIT(user, TRAIT_HERETIC_SEER))
 			var/heretic_text = get_heretic_text(user)
@@ -1064,16 +1063,7 @@
 				. += span_notice(heretic_text)
 	else
 		on_examine_face(user)
-		var/used_name = name
-		// Scarred trait only hides the name, nothing else
-		if(HAS_TRAIT(src, TRAIT_SCARRED) && !observer_privilege)
-			// Use descriptor system like masked characters
-			var/descriptor_name = get_anonymous_descriptor_name(get_mob_descriptors())
-			if(descriptor_name)
-				used_name = descriptor_name
-			else
-				// Fallback to gender-based unknown name
-				used_name = "Unknown [(gender == FEMALE) ? "Woman" : "Man"]"
+		var/used_name = get_examine_display_name(user)
 		var/used_title = get_role_title()
 		// Check for cosmetic class titles (for advclass cosmetic variants)
 		if(mind && mind.cosmetic_class_title)
@@ -1084,8 +1074,6 @@
 			used_title = "[used_title]" + " Regent"
 		var/display_as_wanderer = FALSE
 		var/display_as_lowlife = FALSE
-		if(observer_privilege)
-			used_name = real_name
 		if(job)
 			var/datum/job/J = SSjob.GetJob(job)
 			if(!J || J.wanderer_examine)

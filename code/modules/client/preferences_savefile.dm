@@ -958,6 +958,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 /datum/preferences/proc/load_character(slot)
 	begin_gallery_load()
+	antagonist_secrets = null
+	antagonist_secret_edit_revision++
 	bounty_preset_slot_revision++
 	automatic_egg_laying_default = initial(automatic_egg_laying_default)
 	// Invalidate queued portraits even if the player switches away and back.
@@ -1097,6 +1099,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["ooc_extra"]			>> ooc_extra
 	S["rumour"]				>> rumour
 	S["noble_gossip"]		>> noble_gossip
+	var/list/saved_secrets
+	S["antagonist_secrets"] >> saved_secrets
+	if(islist(saved_secrets))
+		for(var/audience in GLOB.antagonist_secret_roles)
+			var/secret_text = saved_secrets[audience]
+			if(istext(secret_text) && length(trim(secret_text)))
+				LAZYSET(antagonist_secrets, audience, copytext_char(secret_text, 1, MAX_ANTAGONIST_SECRET_LENGTH + 1))
 	S["song_artist"]		>> song_artist
 	S["song_title"]			>> song_title
 	S["nsfwflavortext"]	>> nsfwflavortext
@@ -1416,6 +1425,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["ooc_extra"] ,	ooc_extra)
 	WRITE_FILE(S["rumour"] , html_decode(rumour))
 	WRITE_FILE(S["noble_gossip"] , html_decode(noble_gossip))
+	WRITE_FILE(S["antagonist_secrets"], antagonist_secrets)
 	WRITE_FILE(S["song_artist"] , song_artist)
 	WRITE_FILE(S["song_title"] , song_title)
 	WRITE_FILE(S["char_accent"] , char_accent)

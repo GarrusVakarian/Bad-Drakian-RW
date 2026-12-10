@@ -78,6 +78,7 @@
 	ooc_notes = null
 	rumour = null
 	noble_gossip = null
+	antagonist_secrets = null
 	nsfwflavortext = null
 	nsfw_ooc_extra_img = null
 	nsfw_ooc_extra_img_link = null

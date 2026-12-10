@@ -1029,6 +1029,10 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if(QDELETED(S))
 			spell_list -= S
 			continue
+		if(S.required_familiar_body && !S.can_cast_from_body(new_character))
+			if(S.action?.owner)
+				S.action.Remove(S.action.owner)
+			continue
 		S.action?.Grant(new_character)
 
 /datum/mind/proc/disrupt_spells(delay, list/exceptions = new())
