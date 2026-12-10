@@ -1503,14 +1503,21 @@
 
 	var/datum/castifico_penance_record/record = get_castifico_penance_record()
 	var/recognized_heretic_sentence = record && record.heretic_recognition >= required_recognition
-	if(is_serving_penance())
-		if(face_recognizable || bounty_heretic || recognized_heretic_sentence)
-			return list(span_notice("SERVING PENANCE"))
-		return
-
+	var/recognized_outlaw_sentence = record && record.outlaw_recognition >= required_recognition
+	var/show_excommunication = !bounty_heretic && face_recognizable && ((real_name in GLOB.excommunicated_players) || HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
 	var/list/status_lines
-	var/escaped_heretic = recognized_heretic_sentence && record.escaped
-	if(escaped_heretic)
+	if(is_serving_penance())
+		if(face_recognizable || recognized_heretic_sentence || recognized_outlaw_sentence)
+			LAZYADD(status_lines, span_notice("SERVING PENANCE"))
+		if(bounty_heretic)
+			LAZYADD(status_lines, span_userdanger("HERETIC!"))
+		if(bounty_outlaw)
+			LAZYADD(status_lines, span_userdanger("OUTLAW!"))
+		if(show_excommunication)
+			LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
+		return status_lines
+
+	if(recognized_heretic_sentence && record.escaped)
 		LAZYADD(status_lines, span_userdanger("ESCAPED HERETIC!"))
 	else if(bounty_heretic)
 		LAZYADD(status_lines, span_userdanger("HERETIC!"))
@@ -1518,17 +1525,19 @@
 		var/mob/living/carbon/human/subject = src
 		var/datum/species/body_species = istype(subject) ? subject.dna?.species : null
 		var/heretical_form = istype(body_species, /datum/species/dragon) || istype(body_species, /datum/species/werewolf) || istype(body_species, /datum/species/gnoll)
-		if(heretical_form || (face_recognizable && (name in GLOB.excommunicated_players)))
+		if(heretical_form)
 			LAZYADD(status_lines, span_userdanger("HERETIC! SHAME!"))
-		if(face_recognizable)
-			if(HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
-				LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
-			if(istype(subject) && length(subject.curses))
-				LAZYADD(status_lines, span_userdanger("CURSED BY THE DIVINE!"))
+		if(face_recognizable && istype(subject) && length(subject.curses))
+			LAZYADD(status_lines, span_userdanger("CURSED BY THE DIVINE!"))
 
-	if(!escaped_heretic && (bounty_outlaw || (face_recognizable && (name in GLOB.outlawed_players))))
-		var/label = record?.escaped ? "ESCAPED OUTLAW!" : "OUTLAW!"
-		LAZYADD(status_lines, span_userdanger(label))
+	if(recognized_outlaw_sentence && record.escaped)
+		LAZYADD(status_lines, span_userdanger("ESCAPED OUTLAW!"))
+	else if(bounty_outlaw || (face_recognizable && (real_name in GLOB.outlawed_players)))
+		LAZYADD(status_lines, span_userdanger("OUTLAW!"))
+	if(show_excommunication)
+		LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
+	if(face_recognizable && !record && real_name && GLOB.castifico_completed_penance[real_name])
+		LAZYADD(status_lines, span_biginfo("Penance served."))
 	return status_lines
 
 /// Returns antagonist-related examine text for the mob, if any. Can return null.

@@ -1191,21 +1191,23 @@
 	if(QDELETED(user) || user != collar_wearer || user.get_item_by_slot(SLOT_NECK) != src)
 		qdel(src)
 		return
+	var/clears_outlaw_decree = FALSE
 	if(penance_record)
 		if(QDELETED(penance_record) || penance_record.active_collar != src || GLOB.castifico_penance_records[penance_record.subject_name] != penance_record)
 			qdel(src)
 			return
+		clears_outlaw_decree = penance_record.clears_outlaw_decree
+		GLOB.castifico_completed_penance[penance_record.subject_name] = TRUE
 		qdel(penance_record)
 		penance_record = null
 	visible_message(span_notice("The Castifico collar opens with a click, falling from [user]'s neck as their penance ends."))
 	say("YOUR PENANCE IS COMPLETE.")
-	// Finishing an older sentence does not pardon a newly posted crime.
-	if(!user.has_current_bounty())
+	if(clears_outlaw_decree && (user.real_name in GLOB.outlawed_players))
+		GLOB.outlawed_players -= user.real_name
+		priority_announce("[user.real_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
+	if(!(user.real_name in GLOB.outlawed_players))
 		REMOVE_TRAIT(user, TRAIT_OUTLAW, TRAIT_GENERIC)
-		REMOVE_TRAIT(user, TRAIT_OUTLAW, JOB_TRAIT)
-		if(user.real_name in GLOB.outlawed_players)
-			GLOB.outlawed_players -= user.real_name
-			priority_announce("[user.real_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
+	REMOVE_TRAIT(user, TRAIT_OUTLAW, JOB_TRAIT)
 	playsound(src, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
 	qdel(src)
 
