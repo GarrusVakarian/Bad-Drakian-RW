@@ -450,6 +450,12 @@
   - qol: Characters start better fed and hydrated.
   - bugfix: "Starting energy fills to your character\u2019s maximum after loadout\
       \ setup."
+  - bugfix: Gnolls and familiars can now wear both cursed collar variants.
+  - bugfix: Fixed a pathfinding error that could cause NPCs to stop chasing their
+      targets. Perish.
+  - bugfix: Fixed lobby and chat setup errors when a connection drops during login.
+  - bugfix: Fixed area music playing the wrong track after quickly crossing a boundary
+      and turning back.
   mypingishuge:
   - rscadd: "Breathplay Safety caps ERP panel oxygen damage at \u221250 health and\
       \ lets you recover normally once the action stops."
@@ -492,3 +498,4 @@
   - qol: Added a speaker button to preview your Voice Pack in the character sheet.
   - qol: The crafting menu now has a category sidebar, alias search, and recipe pins.
   - qol: The crafting menu loads recipe details and long lists as you need them.
+  - qol: Free quirks omit the zero-point cost line in the Quirk Selection popup.
