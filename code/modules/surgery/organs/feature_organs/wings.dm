@@ -147,6 +147,7 @@
 
 /obj/effect/proc_holder/spell/self/harpy_flight
 	name = "Harpy Flight"
+	desc = "Take flight or land. Use Fly Up and Fly Down to change altitude, even while carrying someone in your talons."
 	releasedrain = 10
 	chargedrain = 0
 	chargetime = 0

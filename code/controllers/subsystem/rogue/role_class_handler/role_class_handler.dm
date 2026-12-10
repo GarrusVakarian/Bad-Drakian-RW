@@ -124,7 +124,9 @@ SUBSYSTEM_DEF(role_class_handler)
 		H.starting_milk_pending = TRUE
 	// Register before initial setup, which can immediately equip a sole subclass.
 	class_select_handlers[client_ckey] = XTRA_MEATY
-	if(!XTRA_MEATY.initial_setup() && class_select_handlers[client_ckey] == XTRA_MEATY)
+	if(XTRA_MEATY.initial_setup())
+		XTRA_MEATY.refill_energy_on_selection = at_spawn
+	else if(class_select_handlers[client_ckey] == XTRA_MEATY)
 		class_select_handlers -= client_ckey
 
 /*
@@ -164,11 +166,14 @@ SUBSYSTEM_DEF(role_class_handler)
 
 	// Remove the key from the list and with it the value too
 	class_select_handlers.Remove(related_handler.linked_client.ckey)
+	var/refill_energy = related_handler.refill_energy_on_selection
 	// Call qdel on it
 	qdel(related_handler)
 
 	adjust_class_amount(picked_class, 1) // adjust the amount here, we are handling one guy right now.
 	H.finish_latejoin_dreamwalker()
+	if(refill_energy)
+		H.update_energy(refill = TRUE)
 
 // A dum helper to adjust the class amount, we could do it elsewhere but this will also inform any relevant class handlers open.
 /datum/controller/subsystem/role_class_handler/proc/adjust_class_amount(datum/advclass/target_datum, amount)

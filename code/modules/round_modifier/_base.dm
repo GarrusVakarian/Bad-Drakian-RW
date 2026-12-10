@@ -12,6 +12,9 @@
 	var/list/job_slots
 	var/list/weather_weights
 
+/datum/round_modifier/proc/is_compatible_with(datum/round_modifier/other)
+	return !(other.type in incompatible) && !(type in other.incompatible)
+
 /datum/round_modifier/adventure
 	name = "Adventure"
 	desc = "Wanderers flock to these lands."

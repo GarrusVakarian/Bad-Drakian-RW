@@ -128,11 +128,16 @@
 	if(!can_complete_chastity_equip(H, user) || !user.transferItemToLoc(src, H))
 		return FALSE
 	playsound(loc, 'sound/foley/equip/equip_armor_plate.ogg', 30, TRUE, -2)
-	if(!attach_chastity_feature(H))
+	if(!finish_standard_chastity_equip(H, user))
 		user.put_in_hands(src)
 		return FALSE
+	return TRUE
+
+/obj/item/chastity/proc/finish_standard_chastity_equip(mob/living/carbon/human/H, mob/key_holder)
+	if(!attach_chastity_feature(H))
+		return FALSE
 	finalize_chastity_equip(H)
-	generate_chastity_key(user, H)
+	generate_chastity_key(key_holder, H)
 	apply_standard_chastity_traits(H)
 	return TRUE
 

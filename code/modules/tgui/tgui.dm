@@ -99,12 +99,17 @@
 	opened_at = world.time
 	window.acquire_lock(src)
 	if(!window.is_ready())
-		window.initialize(
+		if(!window.initialize(
 			strict_mode = TRUE,
 			fancy = TRUE, // user.client.prefs.read_preference(/datum/preference/toggle/tgui_fancy),
 			assets = list(
 				get_asset_datum(/datum/asset/simple/tgui),
-			))
+			)))
+			if(window?.locked_by == src)
+				window.release_lock()
+				window.status = TGUI_WINDOW_CLOSED
+			window = null
+			return FALSE
 	else
 		window.send_message("ping")
 	send_assets()

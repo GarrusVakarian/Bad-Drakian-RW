@@ -10,6 +10,7 @@
 	item_state = "cursed_collar"
 	w_class = WEIGHT_CLASS_SMALL
 	slot_flags = ITEM_SLOT_NECK
+	allowed_race = list(CLOTHED_RACE_PATHS, /datum/species/gnoll, /datum/species/familiar)
 	body_parts_covered = NECK
 	resistance_flags = INDESTRUCTIBLE
 	leashable = TRUE
@@ -25,10 +26,6 @@
 	var/equip_generation = 0
 	/// Round-persistent counter for non-self ejaculation events received by the current wearer.
 	var/received_cum_count = 0
-
-/obj/item/clothing/neck/roguetown/cursed_collar/Initialize(mapload)
-	allowed_race = allowed_race + list(/datum/species/gnoll)
-	return ..()
 
 /obj/item/clothing/neck/roguetown/cursed_collar/show_examine_hover_tooltip()
 	return TRUE

@@ -939,7 +939,124 @@
 ///HARPY FLIGHT STUFF///
 ///////////////////////
 
+/// Handles Page Up and Page Down for winged species with a separate takeoff and landing effect.
+/datum/status_effect/debuff/winged_flight
+	var/changing_altitude = FALSE
+
+/datum/status_effect/debuff/winged_flight/on_apply()
+	. = ..()
+	RegisterSignal(owner, COMSIG_MOB_FLIGHT_MOVE, PROC_REF(on_flight_move))
+
+/datum/status_effect/debuff/winged_flight/on_remove()
+	UnregisterSignal(owner, COMSIG_MOB_FLIGHT_MOVE)
+	return ..()
+
+/datum/status_effect/debuff/winged_flight/proc/on_flight_move(datum/source, direction)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(change_altitude), direction)
+	return COMPONENT_HANDLED_FLIGHT_MOVE
+
+/datum/status_effect/debuff/winged_flight/proc/can_change_altitude()
+	return owner.flying && owner.stat == CONSCIOUS && !owner.resting && (owner.mobility_flags & MOBILITY_STAND) && !owner.buckled && !owner.pulledby && isturf(owner.loc)
+
+/datum/status_effect/debuff/winged_flight/proc/get_flight_passenger()
+	return null
+
+/datum/status_effect/debuff/winged_flight/proc/change_altitude(direction)
+	if(changing_altitude || (direction != UP && direction != DOWN) || !can_change_altitude())
+		return FALSE
+	var/mob/living/flyer = owner
+	var/mob/living/passenger = get_flight_passenger()
+	if(length(flyer.buckled_mobs) != (passenger ? 1 : 0) || (flyer.pulling && flyer.pulling != passenger))
+		to_chat(flyer, span_warning("I cannot change altitude with this load."))
+		return FALSE
+	var/turf/destination = get_step_multiz(flyer, direction)
+	if(!flyer.canZMove(direction, destination))
+		to_chat(flyer, span_warning("There is no clear passage in that direction."))
+		return FALSE
+
+	var/travel_time = direction == UP ? 1.5 SECONDS : 0.75 SECONDS
+	var/stamina_cost = direction == UP ? max(10 - flyer.get_skill_level(/datum/skill/misc/athletics), 1) : 0
+	if(passenger)
+		travel_time *= 2
+		stamina_cost *= 2
+	if(stamina_cost && flyer.stamina + stamina_cost >= flyer.max_stamina)
+		to_chat(flyer, span_warning("I am too tired to climb higher."))
+		return FALSE
+
+	changing_altitude = TRUE
+	var/start_z = flyer.z
+	var/atom/movable/initial_pull = flyer.pulling
+	var/prepared = move_after(flyer, travel_time, target = flyer)
+	if(QDELETED(src) || QDELETED(flyer))
+		return FALSE
+	changing_altitude = FALSE
+	if(!prepared || !can_change_altitude() || flyer.z != start_z || flyer.pulling != initial_pull || passenger != get_flight_passenger() || length(flyer.buckled_mobs) != (passenger ? 1 : 0))
+		return FALSE
+	// Use our current tile so we can steer during the climb or descent.
+	destination = get_step_multiz(flyer, direction)
+	if(!flyer.canZMove(direction, destination))
+		return FALSE
+	if(stamina_cost && flyer.stamina + stamina_cost >= flyer.max_stamina)
+		return FALSE
+
+	// Move the carrier first so moving the rider onto them preserves the grab.
+	flyer.forceMove(destination)
+	if(!QDELETED(passenger) && passenger.buckled == flyer && flyer.loc == destination)
+		passenger.forceMove(destination)
+	if(stamina_cost)
+		flyer.stamina_add(stamina_cost)
+	return TRUE
+
+/datum/status_effect/debuff/seelie_flight
+	parent_type = /datum/status_effect/debuff/winged_flight
+	id = "seelie_flight"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/seelie_flight
+	var/started_flight = FALSE
+
+/datum/status_effect/debuff/seelie_flight/on_apply()
+	if(!is_seelie_hovering(owner) || owner.flying || (owner.movement_type & FLYING) || owner.pulling || owner.pulledby || length(owner.buckled_mobs) || !isturf(owner.loc))
+		return FALSE
+	. = ..()
+	started_flight = TRUE
+	owner.flying = TRUE
+	owner.movement_type |= FLYING
+	owner.remove_movespeed_modifier(MOVESPEED_ID_LIVING_TURF_SPEEDMOD)
+	RegisterSignal(owner, COMSIG_MOVABLE_PREBUCKLE, PROC_REF(block_rider))
+
+/datum/status_effect/debuff/seelie_flight/proc/block_rider()
+	SIGNAL_HANDLER
+	return COMPONENT_BLOCK_BUCKLE
+
+/datum/status_effect/debuff/seelie_flight/can_change_altitude()
+	return ..() && is_seelie_hovering(owner)
+
+/datum/status_effect/debuff/seelie_flight/tick()
+	if(!can_change_altitude() || owner.stamina >= owner.max_stamina)
+		qdel(src)
+		return
+	owner.stamina_add(2)
+
+/datum/status_effect/debuff/seelie_flight/on_remove()
+	. = ..()
+	if(!started_flight)
+		return
+	UnregisterSignal(owner, COMSIG_MOVABLE_PREBUCKLE)
+	owner.flying = FALSE
+	owner.movement_type &= ~FLYING
+	if(isturf(owner.loc))
+		var/turf/landing = owner.loc
+		landing.zFall(owner)
+	if(isopenturf(owner.loc))
+		owner.update_turf_movespeed(owner.loc)
+
+/atom/movable/screen/alert/status_effect/debuff/seelie_flight
+	name = "Seelie Flight"
+	desc = "Use Fly Up or Fly Down to change altitude."
+	icon_state = "muscles"
+
 /datum/status_effect/debuff/harpy_flight
+	parent_type = /datum/status_effect/debuff/winged_flight
 	id = "harpy_flight"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/harpy_flight
 	tick_interval = 10
@@ -979,6 +1096,14 @@
 	var/mob/buckled_rider = harpy.buckled_mobs[1]
 	buckled_mob = WEAKREF(buckled_rider)
 	buckled_rider.movement_type |= FLYING
+
+/datum/status_effect/debuff/harpy_flight/can_change_altitude()
+	return ..() && harpy.getorganslot(ORGAN_SLOT_WINGS) == harpy_wings
+
+/datum/status_effect/debuff/harpy_flight/get_flight_passenger()
+	var/mob/living/rider = buckled_mob?.resolve()
+	if(rider?.buckled == harpy && rider.loc == harpy.loc)
+		return rider
 
 /datum/status_effect/debuff/harpy_flight/tick()
 	. = ..()
@@ -1091,9 +1216,8 @@
 /// Updates flight when a mob is unbuckled as a harpy is already in flight
 /datum/status_effect/debuff/harpy_flight/proc/harpy_mob_unbuckle(datum/source, mob/living/M, force = FALSE)
 	SIGNAL_HANDLER
-	var/mob/living/unbuckling_mob = buckled_mob.resolve()
-	if(!unbuckling_mob && isnull(M))
-		buckled_mob = null
+	var/mob/living/unbuckling_mob = buckled_mob?.resolve()
+	if(!unbuckling_mob || unbuckling_mob != M)
 		return
 	unbuckling_mob.movement_type &= ~FLYING
 	var/turf/tile_under_rider = get_turf(unbuckling_mob)

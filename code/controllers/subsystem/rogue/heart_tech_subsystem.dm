@@ -110,11 +110,13 @@ SUBSYSTEM_DEF(chimeric_tech)
 
 	if(!recipes_to_unlock)
 		return
+	GLOB.crafting_tech_revision++
 	for(var/rec in recipes_to_unlock)
 		var/datum/crafting_recipe/R = rec
 		R.tech_unlocked = TRUE
 		if(node.recipe_override)
 			R.reqs = node.recipe_override
+			R.build_display_cache()
 
 /datum/controller/subsystem/chimeric_tech/proc/init_unlockable_recipes()
 	tech_recipe_index = list()

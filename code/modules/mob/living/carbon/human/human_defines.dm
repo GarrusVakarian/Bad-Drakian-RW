@@ -39,6 +39,8 @@
 	var/voice_color = "a0a0a0"
 	/// The saved name real_name was built from. Roles may add to it, such as "Ser" or the lord's surname. See get_refreshed_name()
 	var/pref_base_name
+	/// The exact name this body holds in GLOB.chosen_names, even if its displayed name changes.
+	var/reserved_spawn_name
 	var/nickname = "Please Change Me"
 	var/highlight_color = "#FF0000"
 	var/detail_color = "000"

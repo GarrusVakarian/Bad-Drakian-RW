@@ -185,6 +185,16 @@
 	wiki_only = TRUE
 	types = list(/datum/book_entry/surgery)
 
+/obj/item/recipe_book/enchanting
+	name = "Enchanting"
+	wiki_name = "Enchanting"
+	wiki_section = "Guides"
+	// Alchemy puts Cooking at 6 and Magic at 7.
+	wiki_order = 6.5
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/enchanting)
+
 /obj/item/recipe_book/magic
 	name = "The Magister's Grimoire"
 	wiki_name = "Magic"

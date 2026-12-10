@@ -4,7 +4,7 @@
 	hotkey_keys = list("U")
 	name = "DSAY"
 	full_name = "Dead Chat"
-	description = "Chat for dead players."
+	description = "Chat for lobby players and the dead."
 
 /datum/keybinding/dsay/down(client/user)
 	user.get_dead_say()
@@ -14,10 +14,14 @@
 /mob/proc/is_deadchat_participant()
 	return isobserver(src) || (isliving(src) && stat == DEAD)
 
+/// DSAY eligibility. The Say key selects its channel separately.
+/mob/proc/can_use_deadchat(is_admin = FALSE)
+	return !isscryingeye(src) && (is_admin || isnewplayer(src) || is_deadchat_participant())
+
 /client/proc/get_dead_say()
 	var/mob/speaker = mob
-	if(!holder && !speaker?.is_deadchat_participant())
-		to_chat(src, span_danger("I need to be dead to use deadchat!"))
+	if(!speaker?.can_use_deadchat(!!holder))
+		to_chat(src, span_danger("I need to be in the lobby or dead to use Deadchat."))
 		return
 
 	var/msg = input(src, null, "dsay \"text\"") as text|null
@@ -30,7 +34,7 @@
 
 /client/verb/dsay()
 	set name = "DSAY"
-	set desc = "Dead Chat. OOC chat for dead players."
+	set desc = "OOC chat for lobby players and the dead."
 	set category = "OOC"
 
 	get_dead_say()
@@ -38,7 +42,7 @@
 
 /client/proc/do_dsay(msg as text)
 	var/mob/speaker = mob
-	if(QDELETED(speaker) || (!holder && !speaker.is_deadchat_participant()))
+	if(QDELETED(speaker) || !speaker.can_use_deadchat(!!holder))
 		return
 
 	if(!holder)
@@ -59,7 +63,7 @@
 		to_chat(src, span_danger("I cannot use DSAY (perma muted)."))
 		return
 
-	if(QDELETED(speaker) || mob != speaker || (!holder && !speaker.is_deadchat_participant()))
+	if(QDELETED(speaker) || mob != speaker || !speaker.can_use_deadchat(!!holder))
 		return
 
 	if(handle_spam_prevention(msg, MUTE_DEADCHAT))
@@ -76,7 +80,7 @@
 		return
 
 	var/rank_name
-	var/player_name = mob.name
+	var/player_name = isnewplayer(speaker) ? key : speaker.name
 	var/deadbarks = pick("moans", "groans", "complains", "whines")
 	var/adjectives = pick("Ghastly", "Spectral", "Phantom", "Spooky")
 
@@ -94,12 +98,12 @@
 		if(!recipient || !(recipient.prefs.chat_toggles & CHAT_DSAY))
 			continue
 		var/admin_recipient = (recipient in GLOB.admins)
-		if(!admin_recipient && !M.is_deadchat_participant())
+		if(!M.can_use_deadchat(admin_recipient))
 			continue
 
 		var/prefix = "DSAY: "
 		if(admin_recipient)
-			prefix += "([mob.ckey]) <A href='?_src_=holder;[HrefToken()];adminplayeropts=[REF(mob)]]'>\[PP\]</font></a>"
+			prefix += "([speaker.ckey]) <a href='?_src_=holder;admin_token=[recipient.holder.href_token];adminplayeropts=[REF(speaker)]'>\[PP\]</a>"
 
 		var/rendered = span_gamedeadsay("<span class='prefix'>[prefix]</span> <span class='name'>[rank_name ? "([rank_name])" : ""][player_name]</span> [deadbarks], <span class='message'>\"[message_html]\"</span>")
-		to_chat(recipient, rendered)
+		to_chat(recipient, rendered, type = MESSAGE_TYPE_DEADCHAT)
