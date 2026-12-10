@@ -53,11 +53,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 #ifdef MATURESERVER
 
 	if(message)
-		if(client)
-			if(GLOB.ooc_allowed)
-				client.ooc(message)
-			else
-				client.lobbyooc(message)
+		client?.ooc(message)
 
 #endif
 
