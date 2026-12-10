@@ -441,6 +441,8 @@
   GarrusVakarian:
   - rscadd: Three new pirate subclasses (captain, gunner, cannoneer). Pistoleer remains
       the same.
+  JackSage:
+  - rscadd: Added DRIP to Stigmata
   _Rarity:
   - bugfix: Fixed repeated reconnects while the new round is loading.
   mypingishuge:
@@ -464,3 +466,5 @@
   - qol: Twist now tells you when armor keeps a prosthetic from coming off.
   - bugfix: Knights, Acolytes, and other titled characters can use their saved names
       again after Far Travel.
+  - bugfix: Harpies can now choose the Wild-Kin breast styles, including four- and
+      six-breast options.
