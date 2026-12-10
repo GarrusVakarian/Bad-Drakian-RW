@@ -1,22 +1,42 @@
 /datum/vote/chaos
 	name = "chaos"
-	// Previous wording retained: Adventure now permits the guaranteed Gnoll roles.
-	// default_message = "Vote for round type. Adventure mode disables villains and doubles adventurer count."
-	default_message = "Vote for round type. Adventure mode doubles adventurer count and disables villains other than Wretches and Gnolls."
-	default_choices = list("Adventure", "Chaos")
+	default_message = "Vote for a package of three round modifiers."
+	override_question = "Which round modifier should we play?"
 	count_method = VOTE_COUNT_METHOD_SINGLE
 	winner_method = VOTE_WINNER_METHOD_SIMPLE
+	var/list/packages
+	var/chaos_level
+
+/datum/vote/chaos/is_accessible_vote()
+	return TRUE
+
+/datum/vote/chaos/create_vote(mob/vote_creator)
+	. = ..()
+	chaos_level = SSgamemode.get_chaos_level(length(GLOB.new_player_list))
+	packages = SSgamemode.draw_chaos_packages(chaos_level)
+	for(var/label in packages)
+		choices[label] = 0
+	return !!length(choices)
+
+/datum/vote/chaos/get_result_text(list/all_winners, real_winner, list/non_voters)
+	. = ..()
+	if(!length(choices_by_ckey) && real_winner)
+		return span_bold("No votes cast. Randomly selected package: [real_winner]")
 
 /datum/vote/chaos/finalize_vote(winning_option)
-	SSgamemode.chaos_vote_result(winning_option || "Chaos")
+	var/list/package = packages?[winning_option]
+	SSgamemode.apply_round_modifiers(package, package ? chaos_level : 0)
+
+/datum/vote/chaos/reset()
+	. = ..()
+	packages = null
+	chaos_level = 0
 
 /datum/vote/chaos/can_be_initiated(forced)
 	. = ..()
 	if(. != VOTE_AVAILABLE)
 		return .
-	if(forced)
-		return .
-
-	// Storyteller votes can only be created if they're forced to be made.
-	// (Either an admin makes it, or otherwise.)
-	return "Only admins can create custom votes."
+	if(!forced)
+		return "Only admins can create custom votes."
+	if(SSticker.current_state != GAME_STATE_PREGAME || SSgamemode.modifiers_rolled || SSvote.current_vote)
+		return "The round modifier vote is only available once during the lobby."

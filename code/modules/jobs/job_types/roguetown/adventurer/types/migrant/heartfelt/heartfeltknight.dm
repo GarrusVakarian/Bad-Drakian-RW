@@ -31,10 +31,9 @@
 		var/honorary = "Ser"
 		if(H.pronouns == SHE_HER || H.pronouns == THEY_THEM_F)
 			honorary = "Dame"
-		GLOB.chosen_names -= prev_real_name
 		H.real_name = "[honorary] [prev_real_name]"
 		H.name = "[honorary] [prev_name]"
-		GLOB.chosen_names += H.real_name
+		H.set_spawn_name_reservation(H.real_name)
 
 		for(var/X in peopleknowme)
 			for(var/datum/mind/MF in get_minds(X))

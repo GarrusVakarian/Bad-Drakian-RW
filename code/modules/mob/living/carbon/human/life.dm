@@ -123,8 +123,7 @@
 	if(mind && HAS_TRAIT(src, TRAIT_REDOLENT))
 		handle_redolent_scent()
 	
-	if(health <= 0)
-		adjustOxyLoss(0.5)
+	handle_critical_oxygen_loss()
 	if(mode == NPC_AI_OFF && !client && !HAS_TRAIT(src, TRAIT_NOSLEEP))
 		if(mob_timers["slo"])
 			if(world.time > mob_timers["slo"] + 90 SECONDS)
@@ -149,6 +148,10 @@
 
 	if(stat != DEAD)
 		return 1
+
+/mob/living/carbon/human/proc/handle_critical_oxygen_loss()
+	if(health <= 0 && !holds_panel_oxygen_crit())
+		adjustOxyLoss(0.5)
 
 /mob/living/carbon/human/Moved(atom/OldLoc, Dir)
 	. = ..()

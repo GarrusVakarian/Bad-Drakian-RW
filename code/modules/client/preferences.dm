@@ -444,6 +444,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/bark_pitch = 1
 	var/bark_variance = 0.2
 	COOLDOWN_DECLARE(bark_previewing)
+	COOLDOWN_DECLARE(voice_pack_preview)
 	COOLDOWN_DECLARE(descriptor_preview)
 	/// Saves and Undo each open the whole savefile, which stalls the server for longer the more slots it holds
 	COOLDOWN_DECLARE(savefile_cooldown)
@@ -1135,7 +1136,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			// LETHALSTONE EDIT BEGIN: add voice type prefs
 			dat += "<b>Voice Identity</b>: <a href='?_src_=prefs;preference=voicetype;task=input'>[voice_type]</a><BR>"
 			// LETHALSTONE EDIT END
-			dat += "<b>Voice Pack</b>: <a href='?_src_=prefs;preference=voicepack;task=input'>[voice_pack]</a><BR>"
+			dat += {"
+				<b>Voice Pack</b>: <a href='?_src_=prefs;preference=voicepack;task=input'>[voice_pack]</a>
+				<a href='?_src_=prefs;preference=voicepack_preview' title='Preview Voice Pack' aria-label='Preview Voice Pack'>
+					<svg width='13' height='13' viewBox='0 0 16 16' style='vertical-align:middle' aria-hidden='true' focusable='false'>
+						<path fill='currentColor' d='M1 6h3l4-3v10l-4-3H1z'/>
+						<path fill='none' stroke='currentColor' stroke-linecap='round' d='M10 6a3 3 0 0 1 0 4m2-6a6 6 0 0 1 0 8'/>
+					</svg></a><BR>
+			"}
 
 			dat += "<BR>"
 			dat += "<b>Race:</b> <a href='?_src_=prefs;preference=species;task=input'>[pref_species.name]</a>[spec_check(user) ? "" : " (!)"]<BR>"
@@ -1178,7 +1186,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				dat += "<b>Taur Body Type:</b> [character_sheet_feature_link(taur_feature_id, "?_src_=prefs;preference=taur_type;task=input", "Choose a lower-body appearance", name)]<BR>"
 				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Coat" : "Taur Color"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_color];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_color;task=input'>Change</a><BR>"
 				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Underbelly" : "Taur Markings"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_markings];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_markings;task=input'>Change</a><BR>"
-				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Tail" : "Taur Tertiary"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_tertiary];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_tertiary;task=input'>Change</a><BR>"
+				if(ispath(T) && T::taur_tertiary_state)
+					dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Tail" : "Taur Tertiary"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_tertiary];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_tertiary;task=input'>Change</a><BR>"
 
 			dat += "<b>Age:</b> <a href='?_src_=prefs;preference=age;task=input'>[age]</a><BR>"
 			if(origin)
@@ -1205,10 +1214,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						quirks -= Q
 			if(statpack.name != "Virtuous")
 				virtuetwo = GLOB.virtues[/datum/virtue/none]
-			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>Configure All</a>"
-			if(vice_onboarding)
-				dat += " <a href='?_src_=prefs;preference=vices_menu;task=input' style='color:#f1d669;font-weight:bold;'><small style='margin-left:6px;border:1px solid currentColor;padding:0 3px;'>PICK A VICE</small></a>"
-			dat += "<BR>"
+			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
+			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
 			dat += "<b>Faith:</b> <a href='?_src_=prefs;preference=faith;task=input'>[selected_faith?.name || "FUCK!"]</a><BR>"
 			dat += "<b>Patron:</b> <a href='?_src_=prefs;preference=patron;task=input'>[selected_patron?.name || "FUCK!"]</a><BR>"
@@ -1739,6 +1746,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		used_name = job.f_title
 	var/requirement = job_preference_requirement(user, job)
 	var/list/row = list("id" = rank, "name" = used_name, "requirement" = requirement)
+	if(rank == ROLE_WILD_FAMILIAR)
+		row["opens_familiar_setup"] = TRUE
 	if(requirement)
 		return row
 
@@ -1791,6 +1800,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if("replay")
 			ResetLastClass(user)
 			return TRUE
+		if("familiar_setup")
+			if(isnewplayer(user))
+				familiar_prefs?.fam_show_ui(user)
+			return FALSE
 		if("priority", "details", "ban_details")
 			if(!istext(params["job"]) || !SSjob)
 				return FALSE
@@ -2040,7 +2053,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/preferences/proc/villain_selection_details(role)
 	var/static/list/roles_with_job_details = list(ROLE_GNOLL, ROLE_DRAGON, ROLE_ASSASSIN)
 	var/static/list/variants = list(
-		ROLE_PREBEL = list(/datum/antagonist/prebel/head),
 		ROLE_ASPIRANT = list(/datum/antagonist/aspirant/supporter, /datum/antagonist/aspirant/loyalist),
 		ROLE_WEREWOLF = list(/datum/antagonist/werewolf/lesser),
 	)
@@ -2130,7 +2142,63 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	to_chat(user, span_notice(roleplay_ad ? "Roleplay ad saved." : "Saved roleplay ad cleared."))
 	return TRUE
 
+/datum/preferences/proc/get_voice_pack_preview_clip()
+	var/datum/voicepack/pack
+	var/pack_type = GLOB.voice_packs_list[voice_pack]
+	if(ispath(pack_type, /datum/voicepack))
+		pack = new pack_type()
+	else
+		var/use_feminine_voice = voice_type ? voice_type != VOICE_TYPE_MASC : gender == FEMALE
+		var/default_pack = pref_species?.soundpack_m
+		if(use_feminine_voice && pref_species?.soundpack_f)
+			default_pack = pref_species.soundpack_f
+		if(istype(default_pack, /datum/voicepack))
+			pack = default_pack
+		else if(ispath(default_pack, /datum/voicepack))
+			pack = new default_pack()
+		else
+			pack = use_feminine_voice ? new /datum/voicepack/female : new /datum/voicepack/male
+
+	var/static/list/common_samples = list("laugh", "chuckle", "sigh", "grumble", "gasp", "groan", "pain", "moan", "painmoan", "whimper")
+	var/static/list/signature_samples = list(
+		/datum/voicepack/female/elf = "hmm",
+		/datum/voicepack/female/harpy = "trill",
+		/datum/voicepack/male/harpy = "trill",
+		/datum/voicepack/female/tabaxi = "meow",
+		/datum/voicepack/male/tabaxi = "meow",
+		/datum/voicepack/female/rotman = "idle",
+		/datum/voicepack/male/rotman = "idle",
+		/datum/voicepack/werewolf = "idle",
+	)
+	var/list/samples = common_samples.Copy()
+	var/signature_sample = signature_samples[pack.type]
+	if(signature_sample && !(signature_sample in samples))
+		samples += signature_sample
+	shuffle_inplace(samples)
+	var/modifier = age == AGE_OLD ? "old" : null
+	for(var/emote in samples)
+		var/clip = pack.get_sound(emote, modifier)
+		if(islist(clip))
+			clip = length(clip) ? pick(clip) : null
+		if(isfile(clip))
+			return clip
+	return null
+
+/datum/preferences/proc/preview_voice_pack(mob/user)
+	if(!user?.client || user.client != parent || !COOLDOWN_FINISHED(src, voice_pack_preview))
+		return
+	COOLDOWN_START(src, voice_pack_preview, 0.5 SECONDS)
+	var/clip = get_voice_pack_preview_clip()
+	if(!isfile(clip))
+		return
+	var/sound/sample = sound(clip, wait = 0, channel = CHANNEL_VOICE_PACK_PREVIEW, volume = at_overall(mastervol) * 0.7)
+	sample.frequency = clamp(isnum(voice_pitch) && voice_pitch ? voice_pitch : 1, MIN_VOICE_PITCH, MAX_VOICE_PITCH)
+	SEND_SOUND(parent, sample)
+
 /datum/preferences/proc/process_link(mob/user, list/href_list)
+	if(href_list["preference"] == "voicepack_preview")
+		preview_voice_pack(user)
+		return
 	if(href_list["preference"] == "dismiss_vice_onboarding")
 		finish_vice_onboarding(user)
 		return

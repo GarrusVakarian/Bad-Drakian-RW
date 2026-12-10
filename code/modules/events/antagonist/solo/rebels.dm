@@ -17,7 +17,8 @@
 
 	earliest_start = 0 SECONDS
 
-	typepath = /datum/round_event/antagonist/solo/rebel
+	// A null path keeps Rebellion out of both event registries.
+	typepath = null
 	antag_datum = /datum/antagonist/prebel/head
 
 	weight = 1

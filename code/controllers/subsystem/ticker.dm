@@ -204,7 +204,8 @@ SUBSYSTEM_DEF(ticker)
 				var/mob/dead/new_player/player = i
 				if(player.ready == PLAYER_READY_TO_PLAY)
 					++totalPlayersReady
-			if(!gamemode_voted)
+			// Draw after the lobby has had time to fill, with time left to choose roles.
+			if(!gamemode_voted && !SSvote.current_vote && timeLeft <= CONFIG_GET(number/vote_period) + 1 MINUTES)
 				gamemode_voted = TRUE
 				SSvote.initiate_vote("chaos", "PSYDON", null, forced = TRUE)
 
@@ -369,6 +370,11 @@ SUBSYSTEM_DEF(ticker)
 	setup_watchdog?.track("gamemode tick-budget wait")
 	CHECK_TICK
 
+	// A shortened lobby can reach setup before voting time expires.
+	if(istype(SSvote.current_vote, /datum/vote/chaos))
+		SSvote.end_vote()
+	SSgamemode.apply_round_modifiers()
+
 	setup_watchdog?.track("job allocation")
 	can_continue = can_continue && SSjob.DivideOccupations(list()) 				//Distribute jobs
 
@@ -479,7 +485,6 @@ SUBSYSTEM_DEF(ticker)
 /datum/controller/subsystem/ticker/proc/PostSetup()
 	set waitfor = FALSE
 
-	SSgamemode.roll_round_modifiers()
 	SSgamemode.open_villain_signups()
 	SSgamemode.current_storyteller?.process(STORYTELLER_WAIT_TIME * 0.1) // we want this asap
 	SSgamemode.current_storyteller?.round_started = TRUE
@@ -534,6 +539,7 @@ SUBSYSTEM_DEF(ticker)
 			explosion(epi, 0, 256, 512, 0, TRUE, TRUE, 0, TRUE)
 
 /datum/controller/subsystem/ticker/proc/create_characters()
+	var/list/familiar_fountains
 	for(var/i in GLOB.new_player_list)
 		var/mob/dead/new_player/player = i
 		if(!player)
@@ -543,9 +549,20 @@ SUBSYSTEM_DEF(ticker)
 			message_admins("THERES A MIND LACKING PLAYER IN THE NEW_PLAYER_LIST, REPORT IT TO BAD DRAKIAN DEVELOPMENT STAFF NOW!")
 			continue
 		if(player.ready == PLAYER_READY_TO_PLAY)
-			GLOB.joined_player_list += player.ckey
 			setup_watchdog?.track("character creation", player)
-			player.create_character(FALSE)
+			if(player.mind.assigned_role == ROLE_WILD_FAMILIAR)
+				if(isnull(familiar_fountains))
+					familiar_fountains = get_familiar_fountains()
+				if(player.create_roundstart_familiar(familiar_fountains))
+					GLOB.joined_player_list += player.ckey
+				else
+					player.release_unspawned_wild_familiar_slot()
+					player.set_lobby_ready(PLAYER_NOT_READY)
+					if(player.client)
+						addtimer(CALLBACK(player, TYPE_PROC_REF(/mob/dead/new_player, new_player_panel)), 0)
+			else
+				GLOB.joined_player_list += player.ckey
+				player.create_character(FALSE)
 		else if(player.client)
 			// Refresh separately so a client-side window query cannot hold up roundstart.
 			addtimer(CALLBACK(player, TYPE_PROC_REF(/mob/dead/new_player, new_player_panel)), 0)
@@ -610,7 +627,7 @@ SUBSYSTEM_DEF(ticker)
 	for(var/mob/dead/new_player/new_player as anything in GLOB.new_player_list)
 		var/mob/living/carbon/human/player = new_player.new_character
 		if(istype(player) && player.mind?.assigned_role)
-			if(player.mind.assigned_role != player.mind.special_role)
+			if(player.mind.assigned_role != ROLE_WILD_FAMILIAR && player.mind.assigned_role != player.mind.special_role)
 				valid_characters[player] = new_player
 	sortTim(valid_characters, GLOBAL_PROC_REF(cmp_assignedrole_dsc))
 	for(var/mob/character as anything in valid_characters)
@@ -625,7 +642,7 @@ SUBSYSTEM_DEF(ticker)
 	for(var/i in GLOB.new_player_list)
 		var/mob/dead/new_player/player = i
 		setup_watchdog?.track("client transfer and class setup", player)
-		var/mob/living = player?.transfer_character()
+		var/mob/living/living = player?.transfer_character()
 		if(living)
 			award_early_riser_bonus(living)
 			qdel(player)
@@ -634,9 +651,10 @@ SUBSYSTEM_DEF(ticker)
 				var/atom/movable/screen/splash/S = new(living.client, TRUE)
 				S.Fade(TRUE)
 			livings += living
-			if(ishuman(living))
+			if(ishuman(living) && !istype(living, /mob/living/carbon/human/species/familiar))
 				SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
 				try_apply_character_post_equipment(living)
+			living.update_energy(refill = TRUE)
 		else
 			continue
 	if(livings.len)

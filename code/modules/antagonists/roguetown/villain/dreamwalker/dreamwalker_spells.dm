@@ -5,7 +5,7 @@
 	releasedrain = 75
 	chargedrain = 1
 	chargetime = 1.5 SECONDS
-	recharge_time = 25 MINUTES
+	recharge_time = 5 MINUTES
 	overlay_state = "dream_mark"
 	invocations = list("Dream... manifest my vision, bend to my will.")
 	invocation_type = "whisper"
@@ -200,6 +200,9 @@
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/mark_identity(mob/living/target)
 	return ckey(target.mind?.key) || target.mind
 
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/is_on_main_map(turf/location)
+	return location && SSmapping.main_map_region?.contains(location)
+
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/get_valid_targets(mob/user, excluded_identity)
 	var/list/returnable_bodies = list()
 	var/list/spirit_keys = list()
@@ -232,7 +235,7 @@
 	for(var/mob/living/carbon/human/deadite as anything in GLOB.human_list)
 		if(deadite == user || deadite == marked_target || !is_player_deadite(deadite))
 			continue
-		if(deadite.buried || failed_corpse_marks?[deadite] || !get_turf(deadite) || (excluded_identity && excluded_identity == mark_identity(deadite)))
+		if(deadite.buried || failed_corpse_marks?[deadite] || !is_on_main_map(get_turf(deadite)) || (excluded_identity && excluded_identity == mark_identity(deadite)))
 			continue
 		revival_targets += deadite
 	return length(revival_targets) ? revival_targets : living_targets
@@ -243,11 +246,13 @@
 	return target.mind?.current == target && ckey(target.mind.key) && HAS_TRAIT(target, TRAIT_DEADITE) && target.is_risen_deadite()
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/is_valid_target(mob/living/carbon/human/target, list/returnable_bodies, list/spirit_keys, excluded_identity)
-	if(QDELETED(target) || !target.mind || (excluded_identity && excluded_identity == mark_identity(target)))
+	if(QDELETED(target) || !target.mind || (excluded_identity && excluded_identity == mark_identity(target)) || !is_on_main_map(get_turf(target)))
 		return FALSE
 	if(target.stat != DEAD)
-		return (target.mind.assigned_role in valid_target_roles) && has_target_player(target) && !HAS_TRAIT(target, TRAIT_DEADITE) && !target.is_risen_deadite()
-	if(target.buried || failed_corpse_marks?[target] || !get_turf(target) || target.mob_biotypes & MOB_UNDEAD || HAS_TRAIT(target, TRAIT_DNR) || HAS_TRAIT(target, TRAIT_NECRAS_VOW))
+		var/datum/job/assigned_job = target.mind.assigned_role
+		var/role_title = istype(assigned_job) ? assigned_job.title : assigned_job
+		return (role_title in valid_target_roles) && has_target_player(target) && !HAS_TRAIT(target, TRAIT_DEADITE) && !target.is_risen_deadite()
+	if(target.buried || failed_corpse_marks?[target] || target.mob_biotypes & MOB_UNDEAD || HAS_TRAIT(target, TRAIT_DNR) || HAS_TRAIT(target, TRAIT_NECRAS_VOW))
 		return FALSE
 	if(!target.get_bodypart(BODY_ZONE_HEAD) || !target.getorganslot(ORGAN_SLOT_BRAIN) || !target.getorganslot(ORGAN_SLOT_HEART) || target.has_foreign_brain())
 		return FALSE
@@ -313,6 +318,10 @@
 	if(!target_turf)
 		if(revival_mark)
 			parent_spell?.lose_mark()
+		return
+	if(!QDELETED(parent_spell) && !parent_spell.is_on_main_map(target_turf))
+		to_chat(user, span_notice("My mark has passed beyond my reach. I can cast Mark Target to seek another."))
+		parent_spell.finish_recharge()
 		return
 
 	var/mark_name = html_encode(mark.real_name)

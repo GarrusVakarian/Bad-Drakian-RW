@@ -526,3 +526,91 @@
 		return FALSE
 	return scab.quickdraw_interact(src, thing)
 
+/mob/living/carbon/human/verb/strip_all_clothing()
+	set name = "Strip All"
+	set category = "IC"
+	strip_own_clothing()
+
+/mob/living/carbon/human/proc/strip_own_clothing()
+	if(doing || !can_strip_own_clothing())
+		return
+	if(get_active_held_item())
+		to_chat(src, span_warning("I need an empty hand to take off my clothing."))
+		return
+
+	var/list/clothes = list()
+	for(var/obj/item/garment in get_self_strip_equipment())
+		if(can_self_strip_clothing(garment))
+			clothes += garment
+	if(!length(clothes))
+		to_chat(src, span_notice("I have no clothing I can take off."))
+		return
+
+	var/client/strip_client = client
+	visible_message(span_notice("[src] starts taking off [p_their()] clothing."), span_notice("I start taking off my clothing..."))
+	if(!do_after(src, 15 SECONDS, target = src) || client != strip_client || get_active_held_item() || !can_strip_own_clothing())
+		return
+
+	clothes &= get_self_strip_equipment()
+	var/obj/item/decoration = get_talon_decoration()
+	var/removed = 0
+	for(var/obj/item/garment in clothes)
+		if(!can_self_strip_clothing(garment))
+			continue
+		if(garment == decoration && garment.loc == skin_armor)
+			var/datum/component/storage/storage = get_talon_decoration_storage()
+			if(storage?.remove_from_storage(garment, drop_location()))
+				removed++
+			continue
+		if(garment.loc == src && dropItemToGround(garment))
+			removed++
+
+	to_chat(src, span_notice(removed ? "I finish taking off my clothing." : "I couldn't take off any clothing."))
+
+/mob/living/carbon/human/proc/can_strip_own_clothing()
+	return client && (mobility_flags & MOBILITY_USE) && !incapacitated(check_immobilized = TRUE) && !HAS_TRAIT(src, TRAIT_CHUNKYFINGERS) && !HAS_TRAIT(src, TRAIT_STUCKITEMS) && has_hand_for_held_index(active_hand_index, TRUE) && !check_arm_grabbed(active_hand_index)
+
+/mob/living/carbon/human/proc/get_self_strip_equipment()
+	var/list/clothes = get_equipped_items()
+	var/obj/item/decoration = get_talon_decoration()
+	if(decoration)
+		clothes += decoration
+	return clothes
+
+/mob/living/carbon/human/proc/can_self_strip_clothing(obj/item/garment)
+	if(QDELETED(garment) || !istype(garment, /obj/item/clothing))
+		return FALSE
+	if(!can_self_strip_item(garment))
+		return FALSE
+	// Normal inventory removal force-drops these dependent slots.
+	if(garment == belt)
+		return can_self_strip_item(beltr) && can_self_strip_item(beltl)
+	if(garment == wear_armor)
+		return !wear_armor.breakouttime && can_self_strip_item(s_store)
+	if(garment == wear_pants)
+		return can_self_strip_item(l_store) && can_self_strip_item(r_store)
+	return TRUE
+
+/mob/living/carbon/human/proc/can_self_strip_item(obj/item/garment)
+	if(!garment)
+		return TRUE
+	if(garment == wear_ring || garment == underwear || garment == legwear_socks || garment == chastity_device)
+		return FALSE
+	var/obj/item/chastity/device = garment
+	if(istype(device) && device.locked)
+		return FALSE
+	if(QDELETED(garment) || garment.anchored || (garment.item_flags & ABSTRACT) || !garment.allow_self_unequip)
+		return FALSE
+	if(HAS_TRAIT(garment, TRAIT_NO_SELF_UNEQUIP) || !canUnEquip(garment) || !garment.canStrip(src, src))
+		return FALSE
+	// These items enforce removal restrictions in their click or drag handlers.
+	if(istype(garment, /obj/item/clothing/head/peaceflower) || istype(garment, /obj/item/clothing/mask/rogue/goblin_mask) || istype(garment, /obj/item/clothing/neck/roguetown/cursed_collar) || istype(garment, /obj/item/clothing/neck/roguetown/gorget/cursed_collar))
+		return FALSE
+	var/static/list/holy_see_clothing = typecacheof(list(
+		/obj/item/clothing/suit/roguetown/armor/plate/full/holysee,
+		/obj/item/clothing/gloves/roguetown/plate/holysee,
+		/obj/item/clothing/shoes/roguetown/boots/armor/holysee,
+		/obj/item/clothing/under/roguetown/platelegs/holysee,
+		/obj/item/clothing/head/roguetown/helmet/heavy/holysee,
+	))
+	return !holy_see_clothing[garment.type] || (job in GLOB.church_positions)

@@ -88,6 +88,9 @@
 /mob/living/carbon/human/proc/erp_panel_enabled()
 	return !!client?.prefs?.sexable
 
+/mob/living/carbon/human/proc/erp_panel_extreme_enabled()
+	return !!client?.prefs?.extreme_erp
+
 /proc/both_allow_aural_interactions(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return user?.client?.prefs?.aural_interactions && target?.client?.prefs?.aural_interactions && user.erp_panel_enabled() && target.erp_panel_enabled()
 

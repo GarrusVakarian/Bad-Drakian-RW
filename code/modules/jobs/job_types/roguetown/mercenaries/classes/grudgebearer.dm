@@ -127,6 +127,7 @@
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/dwarven
 	name = "grudgebearer dwarven plate"
+	boobed = FALSE
 	desc = "A standard, layered plate worn by many dwarven troops. It cannot be worked on without intrinsic dwarven knowledge."
 	icon = 'icons/roguetown/clothing/special/race_armor.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/race_armor.dmi'
@@ -149,6 +150,7 @@
 
 /obj/item/clothing/suit/roguetown/armor/plate/full/dwarven/smith
 	name = "grudgebearer splint apron"
+	boobed = TRUE
 	desc = "A standard, layered mixture of plate and maille, worn by many dwarven smiths. \
 	It cannot be worked on without intrinsic dwarven knowledge."
 	icon_state = "dsmithchest"

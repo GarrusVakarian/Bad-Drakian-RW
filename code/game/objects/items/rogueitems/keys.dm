@@ -836,6 +836,12 @@
 	icon_state = "brownkey"
 	lockid = "BaronManorGuest"
 
+/obj/item/roguekey/baronprince
+	name = "Lowtown Manor Prince Key"
+	desc = "A key to the prince's room at the Lowtown Manor."
+	icon_state = "brownkey"
+	lockid = "BaronManorGuest"
+
 /obj/item/roguekey/slaverhouse
 	name = "Slaver's Office Key"
 	desc = "A key to the Slaver Office in Lowtown"
