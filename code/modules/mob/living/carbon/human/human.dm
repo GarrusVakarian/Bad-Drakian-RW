@@ -33,6 +33,8 @@
 		return
 	if(get_num_arms(FALSE) < 1)
 		return
+	if(user == src && !held_item && user.zone_selected == BODY_ZONE_CHEST && remove_own_chest_piercings())
+		return
 	if(user.zone_selected == BODY_ZONE_PRECISE_GROIN)
 		if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
 			if(!underwear)

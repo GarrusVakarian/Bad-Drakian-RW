@@ -290,6 +290,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		clothes_id = id
 	if(customizers)
 		customizers += /datum/customizer/organ/belly
+		if((/datum/customizer/organ/breasts/human in customizers) || (/datum/customizer/organ/breasts/animal in customizers) || (/datum/customizer/organ/breasts/ooze in customizers))
+			customizers += /datum/customizer/bodypart_feature/chest_piercings
 	..()
 
 /datum/species/proc/after_creation(mob/living/carbon/human/H)
