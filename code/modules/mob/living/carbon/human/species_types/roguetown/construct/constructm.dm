@@ -166,6 +166,8 @@
 		"Silver" = CONSTRUCT_SILVER,
 		"Coral" = CONSTRUCT_CORAL,
 		"Gold" = CONSTRUCT_GOLD,
+		"Wood" = "8B4513",
+		"Porcelain" = "FFF5EE",
 		"Limestone" = CONSTRUCT_LIMESTONE,
 		"Copper" = CONSTRUCT_COPPER,
 		"Rust" = CONSTRUCT_RUST,

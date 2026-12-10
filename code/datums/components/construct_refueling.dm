@@ -13,13 +13,17 @@
 
 /datum/component/construct_refueling/proc/on_attack(datum/source, mob/living/target, mob/living/user)
 	SIGNAL_HANDLER
-	if(istype(user.rmb_intent, /datum/rmb_intent/weak) || !target.construct)
+	if(!istype(user.used_intent, /datum/intent/use/feed_construct))
 		return
 
 	INVOKE_ASYNC(src, PROC_REF(refuel_construct), source, target, user)
 	return COMPONENT_ITEM_NO_ATTACK
 
 /datum/component/construct_refueling/proc/refuel_construct(obj/item/source, mob/living/target, mob/living/user)
+	if(!can_refuel(source, target, user))
+		if(!QDELETED(user) && !QDELETED(target))
+			to_chat(user, span_warning("I cannot refuel [target] right now."))
+		return
 	if(target == user)
 		if(!try_add_energy(user))
 			return
@@ -29,7 +33,7 @@
 		if(!do_mob(user, target, 3 SECONDS))
 			return
 
-		if(!try_add_energy(target))
+		if(!can_refuel(source, target, user) || !try_add_energy(target))
 			return
 
 		user.visible_message(span_notice("[user] presses [source] against [target]."), span_notice("I press [source] against [target]."))
@@ -38,9 +42,12 @@
 	playsound(get_turf(target), fuel_sound, rand(30,60), TRUE)
 	qdel(source)
 
+/datum/component/construct_refueling/proc/can_refuel(obj/item/source, mob/living/target, mob/living/user)
+	return !QDELETED(src) && !QDELETED(source) && !QDELETED(target) && !QDELETED(user) && target.construct && target.stat != DEAD && user.stat == CONSCIOUS && user.is_holding(source) && (target == user || user.Adjacent(target))
+
 /datum/component/construct_refueling/proc/try_add_energy(mob/living/target)
 	var/energy_before = target.energy
-	target.energy_add(energy_amount)
+	target.energy_add(energy_amount, award_athletics_xp = FALSE)
 
 	if(target.energy == energy_before)
 		return FALSE

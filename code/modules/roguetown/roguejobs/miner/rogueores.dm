@@ -68,6 +68,7 @@
 
 /obj/item/rogueore/coal
 	name = "coal"
+	possible_item_intents = list(/datum/intent/use, /datum/intent/use/feed_construct)
 	desc = "Dark lumps that become smoldering embers later in life."
 	icon_state = "orecoal1"
 	firefuel = 30 MINUTES

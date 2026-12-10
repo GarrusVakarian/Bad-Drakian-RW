@@ -17,6 +17,46 @@
 	if(material)
 		. += span_warning("There's a [initial(material.name)] ready to be worked.")
 
+/obj/machinery/artificer_table/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("A Metal Construct can right-click the table and choose Repair and Recharge to restore energy and mend surface damage.")
+
+/obj/machinery/artificer_table/verb/repair_and_recharge()
+	set name = "Repair and Recharge"
+	set src in oview(1)
+	service_construct(usr)
+
+/obj/machinery/artificer_table/proc/service_construct(mob/living/carbon/human/construct)
+	if(!can_service_construct(construct))
+		return
+	if(!construct_needs_service(construct))
+		to_chat(construct, span_info("My frame is undamaged and fully charged."))
+		return
+	to_chat(construct, span_notice("I begin repairing and recharging at [src]."))
+	if(!do_after(construct, 10 SECONDS, target = src) || !can_service_construct(construct) || !construct_needs_service(construct))
+		return
+	construct.adjustBruteLoss(-12, updating_health = FALSE)
+	construct.adjustFireLoss(-12, updating_health = FALSE)
+	construct.updatehealth()
+	construct.update_damage_overlays()
+	construct.energy_add(construct.max_energy * 0.10, award_athletics_xp = FALSE)
+	to_chat(construct, span_notice("[src] mends my frame and restores some of my energy."))
+
+/obj/machinery/artificer_table/proc/can_service_construct(mob/living/carbon/human/construct)
+	return !QDELETED(src) && ishuman(construct) && !QDELETED(construct) && construct.stat == CONSCIOUS && construct.dna?.species?.type == /datum/species/construct/metal && !construct.cmode && construct.Adjacent(src)
+
+/obj/machinery/artificer_table/proc/construct_needs_service(mob/living/carbon/human/construct)
+	if(construct.energy < construct.max_energy)
+		return TRUE
+	if((construct.status_flags & GODMODE) || construct.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+		return FALSE
+	if(HAS_TRAIT(construct, TRAIT_SILVER_WEAK) && !construct.has_status_effect(STATUS_EFFECT_ANTIMAGIC) && construct.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder))
+		return FALSE
+	for(var/obj/item/bodypart/limb as anything in construct.bodyparts)
+		if(limb.status == BODYPART_ORGANIC && limb.get_damage())
+			return TRUE
+	return FALSE
+
 /obj/machinery/artificer_table/attackby(obj/item/I, mob/living/user, params)
 	if(istype(I, /obj/item/natural/wood/plank) || istype(I, /obj/item/ingot)||istype(I, /obj/item/rogueore)||istype(I, /obj/item/storage/backpack/rogue/satchel))
 		if(!material)

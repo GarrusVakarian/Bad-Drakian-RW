@@ -216,6 +216,11 @@
 		var/obj/item/bodypart/affecting = H.get_bodypart(check_zone(user.zone_selected))
 		if(!affecting)
 			return
+		if(user != H && H.dna?.species?.type == /datum/species/construct/metal)
+			for(var/datum/wound/fracture/fracture in affecting.wounds)
+				if(fracture.jury_rig_until > world.time && fracture.can_jury_rig(H, affecting))
+					finish_jury_rig(H, user, affecting, fracture, zone)
+					return
 
 		while(affecting.get_damage() != 0 || length(affecting.wounds))
 			var/used_time = 7 SECONDS
@@ -252,6 +257,29 @@
 			return
 	else //Non-construct.
 		to_chat(user, span_warning("I can't tinker on living flesh!"))
+
+/// An assistant seats the brace with a decisive strike, repairing just the braced fracture.
+/obj/item/rogueweapon/hammer/proc/finish_jury_rig(mob/living/carbon/human/patient, mob/living/repairer, obj/item/bodypart/part, datum/wound/fracture/fracture, zone)
+	if(!get_location_accessible(patient, zone))
+		to_chat(repairer, span_warning("I need to uncover the brace first."))
+		return
+	var/brace_expiry = fracture.jury_rig_until
+	if(!do_mob(repairer, patient, 4 SECONDS))
+		return
+	if(QDELETED(src) || QDELETED(repairer) || QDELETED(fracture) || !fracture.can_jury_rig(patient, part))
+		return
+	if(repairer.get_active_held_item() != src || repairer.cmode || repairer.incapacitated() || !repairer.Adjacent(patient) || check_zone(repairer.zone_selected) != zone)
+		return
+	if(brace_expiry <= world.time || fracture.jury_rig_until != brace_expiry || patient.get_bodypart(zone) != part || !get_location_accessible(patient, zone) || !patient.can_inject(repairer, TRUE))
+		return
+	if(patient.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed) || (HAS_TRAIT(patient, TRAIT_SILVER_WEAK) && patient.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder)))
+		return
+	fracture.jury_rig_until = 0
+	fracture.heal_wound(fracture.whp)
+	patient.update_damage_overlays()
+	playsound(patient, 'sound/items/bsmith4.ogg', 60, TRUE)
+	repairer.visible_message(span_notice("[repairer] hammers the brace into place on [patient]'s [part.name]."), span_notice("I hammer the brace into place and repair the fracture."))
+	to_chat(patient, span_notice("[repairer] hammers my brace into place, repairing the fracture."))
 
 /obj/item/rogueweapon/hammer/proc/repair_attached_prosthetic(obj/item/bodypart/limb, mob/living/carbon/human/patient, mob/living/repairer)
 	if(!limb.needs_prosthetic_repair())

@@ -159,3 +159,48 @@
 	grid_height = 32
 	dropshrink = 0.7
 	anvilrepair = /datum/skill/craft/blacksmithing //for empty kit code
+
+/obj/item/scrap/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Outside combat mode, target a fractured body part on a living Metal Construct and use the scrap to fit a temporary brace. Someone else can strike the brace with a hammer to repair the fracture.")
+
+/obj/item/scrap/attack(mob/living/M, mob/user)
+	if(user.cmode || !ishuman(M) || !isliving(user))
+		return ..()
+	var/mob/living/carbon/human/patient = M
+	if(patient.dna?.species?.type != /datum/species/construct/metal)
+		return ..()
+	var/mob/living/installer = user
+	if(installer.incapacitated() || installer.doing || patient.stat == DEAD)
+		return
+	if(installer.get_active_held_item() != src || (installer != patient && !installer.Adjacent(patient)))
+		return
+	var/zone = check_zone(installer.zone_selected)
+	var/obj/item/bodypart/part = patient.get_bodypart(zone)
+	var/datum/wound/fracture/fracture
+	for(var/datum/wound/fracture/candidate in part?.wounds)
+		if(candidate.jury_rig_until <= world.time && candidate.can_jury_rig(patient, part))
+			fracture = candidate
+			break
+	if(!fracture)
+		to_chat(installer, span_warning("There's no fracture I can brace there."))
+		return
+	if(!get_location_accessible(patient, zone))
+		to_chat(installer, span_warning("I need to uncover [part] first."))
+		return
+	if(!do_mob(installer, patient, 4 SECONDS))
+		return
+	if(QDELETED(src) || QDELETED(installer) || QDELETED(fracture) || !fracture.can_jury_rig(patient, part))
+		return
+	if(installer.get_active_held_item() != src || installer.cmode || installer.incapacitated() || check_zone(installer.zone_selected) != zone)
+		return
+	if(fracture.jury_rig_until > world.time || patient.get_bodypart(zone) != part || (installer != patient && !installer.Adjacent(patient)) || !get_location_accessible(patient, zone))
+		return
+	fracture.jury_rig_until = world.time + 6 MINUTES
+	playsound(patient, 'sound/items/bsmith1.ogg', 45, TRUE)
+	if(installer == patient)
+		installer.visible_message(span_notice("[installer] fits a scrap brace to [installer.p_their()] [part.name]."), span_notice("I brace my [part.name]. Someone else can hammer it into place."))
+	else
+		installer.visible_message(span_notice("[installer] fits a scrap brace to [patient]'s [part.name]."), span_notice("I brace [patient]'s [part.name]."))
+		to_chat(patient, span_notice("[installer] braces my [part.name]."))
+	qdel(src)
