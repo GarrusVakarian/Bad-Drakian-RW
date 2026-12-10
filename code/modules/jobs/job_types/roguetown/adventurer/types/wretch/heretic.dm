@@ -755,6 +755,8 @@
 					H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/psydonic_sacrosanctity) //To get your blood back.
 
 
+		if(!choose_miracle_doctrine(H, "Heretic Monk Doctrine", CLERIC_T1, allow_psydon = TRUE))
+			return
 		var/datum/devotion/C = new /datum/devotion(H, H.patron)
 		C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_MINOR, devotion_limit = CLERIC_REQ_1, start_maxed = TRUE) //Minor regen, starts maxed out.
 		wretch_select_bounty(H)

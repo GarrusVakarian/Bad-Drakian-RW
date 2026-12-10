@@ -469,10 +469,10 @@
 		return null
 	return choice
 
-/datum/outfit/job/roguetown/proc/choose_miracle_doctrine(mob/living/carbon/human/H, doctrine_title)
+/datum/outfit/job/roguetown/proc/choose_miracle_doctrine(mob/living/carbon/human/H, doctrine_title, tier_limit = null, allow_psydon = FALSE)
 	if(!istype(H) || QDELETED(H) || !H.mind || !H.patron)
 		return FALSE
-	if(!istype(H.patron, /datum/patron/divine) && !istype(H.patron, /datum/patron/inhumen))
+	if(!istype(H.patron, /datum/patron/divine) && !istype(H.patron, /datum/patron/inhumen) && !(allow_psydon && istype(H.patron, /datum/patron/old_god)))
 		return TRUE
 	// Clientless characters keep the existing automatic miracle path.
 	if(!H.client)
@@ -481,8 +481,11 @@
 	var/datum/mind/setup_mind = H.mind
 	var/datum/patron/setup_patron = H.patron
 	var/choice = alert(H, CLERGY_DOCTRINE_PROMPT, doctrine_title, "Orthodox", "Eclectic")
-	if(QDELETED(H) || H.client != setup_client || H.mind != setup_mind || H.patron != setup_patron)
+	if(QDELETED(H) || H.mind != setup_mind || setup_mind.current != H || H.patron != setup_patron || (H.client && H.client != setup_client))
 		return FALSE
+	if(!H.client)
+		choice = null
+	setup_mind.eclectic_miracle_tier_limit = (choice == "Eclectic") ? tier_limit : null
 	if(choice == "Eclectic")
 		if(!HAS_TRAIT(H, TRAIT_CLERGYRADICAL))
 			H.church_favor += 1200
