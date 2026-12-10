@@ -2159,7 +2159,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(mark_character_sheet_feature_seen("antagonist_secrets"))
 		refresh_character_sheet_if_open(user)
 	var/edit_revision = ++antagonist_secret_edit_revision
-	var/audience = tgui_input_list(user, "Who should know this secret?", "Secrets", GLOB.antagonist_secret_roles.Copy())
+	var/audience = tgui_input_list(user, "Who should know this secret?", "Secrets", GLOB.antagonist_secret_roles.Copy(), window_height = 420)
 	if(!(audience in GLOB.antagonist_secret_roles) || QDELETED(user) || user.client != editor || editor.prefs != src || edit_revision != antagonist_secret_edit_revision)
 		return
 
@@ -2171,7 +2171,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			instructions = "A Dreamwalker can recall this secret while they have you marked."
 		if("Gnoll")
 			instructions = "Gnolls can recall this secret when you are marked as hunted quarry."
-	var/new_secret = tgui_input_text(user, "[instructions] Give them a short roleplay hook. Leave this blank to clear it.", "[audience] Secret", antagonist_secrets?[audience], max_length = MAX_ANTAGONIST_SECRET_LENGTH, multiline = TRUE, encode = FALSE, bigmodal = TRUE, count_unicode_characters = TRUE)
+	var/new_secret = tgui_input_text(user, "[instructions] Give them a short roleplay hook. You can write this as an out-of-character (OOC) note. Leave this blank to clear it.", "[audience] Secret", antagonist_secrets?[audience], max_length = MAX_ANTAGONIST_SECRET_LENGTH, multiline = TRUE, encode = FALSE, bigmodal = TRUE, count_unicode_characters = TRUE)
 	if(!istext(new_secret) || QDELETED(user) || user.client != editor || editor.prefs != src || edit_revision != antagonist_secret_edit_revision)
 		return
 	new_secret = trim(new_secret)
