@@ -53350,24 +53350,33 @@
 /area/rogue/under/cavewet)
 "abd" = (
 /obj/structure/leyline_crystal/tamed,
-/obj/structure/flora/newtree,
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/grass{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/rtfield/rockhill)
 "abe" = (
 /obj/structure/leyline_crystal/fae,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/naturalstone{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/woodsrat/north)
 "abf" = (
 /obj/structure/leyline_crystal/infernal,
-/turf/open/floor/rogue/snowrough,
+/turf/open/floor/rogue/snowrough{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/mountains/decap/rockhill)
 "abg" = (
 /obj/structure/leyline_crystal/elemental,
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/grass{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/rtfield/rockhill)
 "abh" = (
 /obj/structure/leyline_crystal/void,
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/grass{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/bograt/south)
 
 (1,1,1) = {"
