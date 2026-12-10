@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Added Bunny Taur Body for Wild-Kin, Half-Kin, Revenants, and Oozes, with colorable markings and fitted barding."
-  - bugfix: "The taur customization menu only shows the tertiary color control when the body has a tertiary sprite."

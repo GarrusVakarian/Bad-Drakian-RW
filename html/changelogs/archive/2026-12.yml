@@ -443,6 +443,18 @@
       the same.
   JackSage:
   - rscadd: Added DRIP to Stigmata
+  - rscadd: "Stigmata can now kill themself\n<!-- Both :cl:'s are required for the\
+      \ changelog to work! You can put your name to the right of the first :cl: if\
+      \ you want to overwrite your GitHub username as author ingame. -->\n<!-- You\
+      \ can use multiple of the same prefix (they're only used for the icon ingame)\
+      \ and delete the unneeded ones. Despite some of the tags, changelogs should\
+      \ generally represent how a player might be affected by the changes rather than\
+      \ a summary of the PR's contents. -->\n<!-- By contributing to this codebase,\
+      \ you confirm that any code and sprites you provide are legal to share and will\
+      \ be licensed under the terms specified in README.md \u2014 AGPLv3 for code\
+      \ and CC-BY-SA 3.0 for assets, unless otherwise stated. You acknowledge that\
+      \ the project maintainers are under no obligation to remove any materials that\
+      \ do not violate these licenses. -->"
   _Rarity:
   - bugfix: Fixed repeated reconnects while the new round is loading.
   - bugfix: Bloodstained Grudgebearer dwarven plate no longer draws floating marks
@@ -504,3 +516,13 @@
   - qol: Free quirks omit the zero-point cost line in the Quirk Selection popup.
   - qol: Lobby players can read and send Deadchat, and ghosts can read and send Lobby
       OOC.
+  - rscadd: Added Bunny Taur Body for Wild-Kin, Half-Kin, Revenants, and Oozes, with
+      colorable markings and fitted barding.
+  - bugfix: The taur customization menu only shows the tertiary color control when
+      the body has a tertiary sprite.
+  - rscadd: Smollhill Knights now start with watchtower and walls keys on their keyring.
+  - qol: "Smollhill Knights\u2019 Lowtown Manor Key now comes on their starting keyring."
+  - sound: "Lowered the volume of the Dragon\u2019s Roar to the Realm spell by 30%."
+  - bugfix: Roar to the Realm now renders speech markdown.
+  - bugfix: "The Bishop, Crier and Guildmaster Announcement verbs and the Throat\u2019\
+      s announcements and spoken decrees now render speech markdown."
