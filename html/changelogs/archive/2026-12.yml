@@ -461,3 +461,6 @@
       enchantments.
   - image: Added Azure Peak art for leyline crystals, summoning matrices, ritual chalk,
       and arcyne silver daggers.
+  - qol: Twist now tells you when armor keeps a prosthetic from coming off.
+  - bugfix: Knights, Acolytes, and other titled characters can use their saved names
+      again after Far Travel.
