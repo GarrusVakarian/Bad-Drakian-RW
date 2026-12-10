@@ -270,6 +270,7 @@
 	max_heat_protection_temperature = 800
 
 /obj/item/rogueweapon/shield/atgervi
+	share_onmob_sprite = FALSE
 	name = "kite shield"
 	desc = "A large, but light wooden shield with a steel boss in the center to deflect blows more easily."
 	icon_state = "atgervi_shield"
