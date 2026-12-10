@@ -35,7 +35,7 @@
 		"Oar" = /obj/item/rogueweapon/mace/oar
 	)
 
-/datum/outfit/job/roguetown/wretch/buccaneer/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/wretch/buccaneer/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
 	to_chat(H, span_warning("You are a swashbuckling pirate, once the dreaded scourge of the seas. Now that your crew has disbanded, you find yourself a lawless man adrift on an ocean of land. Pillage and plunder whatever spoils you see fit. Yo ho ho, booty awaits!"))
 	mask = /obj/item/clothing/mask/rogue/eyepatch
@@ -50,7 +50,7 @@
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
 	beltr = /obj/item/rogueweapon/scabbard/sword
 
-	if(H.mind)
+	if(H.mind && !visualsOnly)
 		var/subsubclass = list("Captain", "Pistoleer", "Gunner", "Cannoneer")
 		var/subsubclass_choice = input(H, "Who were you?", "A SAILOR'S LOT") as anything in subsubclass
 
@@ -113,8 +113,15 @@
 					/obj/item/cannon_fuse = 3,
 					/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,
 				)
-				var/turf/T = get_step(H, H.dir)
-				new /obj/structure/cannon(T)
+				place_cannon(H)
 
 		wretch_select_bounty(H)
 
+/datum/outfit/job/roguetown/wretch/buccaneer/proc/place_cannon(mob/living/carbon/human/H)
+	for(var/distance in 1 to 2)
+		for(var/turf/open/placement in oview(distance, H))
+			if(isgroundlessturf(placement) || is_blocked_turf(placement))
+				continue
+			new /obj/structure/cannon(placement)
+			return
+	to_chat(H, span_notice("There is no room for my cannon here."))
