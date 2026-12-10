@@ -207,12 +207,18 @@
 	qdel(drakeling_mind)
 
 
+/datum/unit_test/planar_ability_lifecycle
+	var/datum/mind/player
+
+/datum/unit_test/planar_ability_lifecycle/Destroy()
+	QDEL_NULL(player)
+	return ..()
+
 /datum/unit_test/planar_ability_lifecycle/Run()
 	var/turf/floor = run_loc_floor_bottom_left
 	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, floor)
 	var/mob/living/carbon/human/recipient = allocate(/mob/living/carbon/human/consistent, floor)
-	var/datum/mind/player = new
-	allocated += player
+	player = new
 	player.transfer_to(fae)
 	TEST_ASSERT_NULL(fae.client, "Offline ability progression needs a clientless familiar")
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NIGHTFALL)
@@ -241,13 +247,19 @@
 	fae.finish_fey_shroud(expires_at)
 	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "The old Shroud timer changed the corpse's visibility")
 
+/datum/unit_test/planar_bite_and_fire
+	var/datum/mind/player
+
+/datum/unit_test/planar_bite_and_fire/Destroy()
+	QDEL_NULL(player)
+	return ..()
+
 /datum/unit_test/planar_bite_and_fire/Run()
 	var/turf/floor = run_loc_floor_bottom_left
 	var/turf/neighbor = get_step(floor, NORTH)
 	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, floor)
 	var/mob/living/carbon/human/recipient = allocate(/mob/living/carbon/human/consistent, neighbor)
-	var/datum/mind/player = new
-	allocated += player
+	player = new
 	player.transfer_to(fae)
 	fae.alchemical_reserve = new(90)
 	fae.alchemical_reserve.my_atom = fae
@@ -297,6 +309,13 @@
 	spell.bind_earthen_copy(second, warden)
 	TEST_ASSERT(QDELETED(first), "Conjuring a second tool left the first one behind")
 
+/datum/unit_test/planar_alchemical_brew_yield
+	var/datum/mind/brewer
+
+/datum/unit_test/planar_alchemical_brew_yield/Destroy()
+	QDEL_NULL(brewer)
+	return ..()
+
 /datum/unit_test/planar_alchemical_brew_yield/Run()
 	var/turf/floor = run_loc_floor_bottom_left
 	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, floor)
@@ -321,8 +340,7 @@
 	fae.alchemical_reserve.add_reagent(/datum/reagent/water, 20)
 	fae.brew_ingredients = list(allocate(/obj/item/alch/mentha, fae), allocate(/obj/item/alch/matricaria, fae))
 	TEST_ASSERT(!brew.cast(list(), fae), "The brew cap bypassed the Expert skill requirement")
-	var/datum/mind/brewer = new
-	allocated += brewer
+	brewer = new
 	brewer.transfer_to(fae)
 	fae.adjust_skillrank_up_to(/datum/skill/craft/alchemy, SKILL_LEVEL_EXPERT)
 	TEST_ASSERT(brew.cast(list(), fae), "A smaller recipe failed despite having room in the reserve")
