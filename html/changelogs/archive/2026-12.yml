@@ -441,3 +441,5 @@
   GarrusVakarian:
   - rscadd: Three new pirate subclasses (captain, gunner, cannoneer). Pistoleer remains
       the same.
+  _Rarity:
+  - bugfix: Fixed repeated reconnects while the new round is loading.
