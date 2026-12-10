@@ -732,6 +732,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		try_apply_character_post_equipment(humanc)
 		if(humanc.latejoin_dreamwalker_pending && !SSrole_class_handler.class_select_handlers[humanc.ckey])
 			humanc.finish_latejoin_dreamwalker()
+	character.update_energy(refill = TRUE)
 	log_manifest(character.mind.key,character.mind,character,latejoin = TRUE)
 	if(character.client)
 		character.client.update_ooc_verb_visibility()
@@ -947,6 +948,8 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	new_character = .
 
 	H.after_creation()
+	H.set_nutrition(rand(850, NUTRITION_LEVEL_FULL))
+	H.set_hydration(rand(850, HYDRATION_LEVEL_FULL))
 
 	if(transfer_after)
 		transfer_character()

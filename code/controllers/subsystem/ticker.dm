@@ -642,7 +642,7 @@ SUBSYSTEM_DEF(ticker)
 	for(var/i in GLOB.new_player_list)
 		var/mob/dead/new_player/player = i
 		setup_watchdog?.track("client transfer and class setup", player)
-		var/mob/living = player?.transfer_character()
+		var/mob/living/living = player?.transfer_character()
 		if(living)
 			award_early_riser_bonus(living)
 			qdel(player)
@@ -654,6 +654,7 @@ SUBSYSTEM_DEF(ticker)
 			if(ishuman(living) && !istype(living, /mob/living/carbon/human/species/familiar))
 				SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
 				try_apply_character_post_equipment(living)
+			living.update_energy(refill = TRUE)
 		else
 			continue
 	if(livings.len)
