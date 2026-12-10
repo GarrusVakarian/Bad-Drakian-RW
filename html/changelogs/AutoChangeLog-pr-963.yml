@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Apiary bees forage in groups and return to the hive after pollinating."
