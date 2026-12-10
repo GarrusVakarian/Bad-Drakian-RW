@@ -16,9 +16,11 @@ import { InputButtons } from './common/InputButtons';
 import { Loader } from './common/Loader';
 
 type OptionDetails = {
-  label: string;
+  label?: string;
   description: string;
-  cost: string;
+  cost?: string;
+  subtitle?: string;
+  thumbnail?: string;
 };
 
 type ListInputData = {
@@ -179,14 +181,18 @@ export const ListInputModal = (props) => {
     for (const item of items) {
       if (hasDetails) {
         const description = option_details[item]?.description || '';
+        const thumbnail = option_details[item]?.thumbnail;
+        const lineCapacity = thumbnail
+          ? Math.max(20, descriptionChars - 12)
+          : descriptionChars;
         const lines = description
           .split('\n')
           .reduce(
             (total, line) =>
-              total + Math.max(1, Math.ceil(line.length / descriptionChars)),
+              total + Math.max(1, Math.ceil(line.length / lineCapacity)),
             0,
           );
-        windowHeight += Math.max(48, 16 + 20 * lines);
+        windowHeight += Math.max(thumbnail ? 70 : 48, 16 + 20 * lines);
       } else {
         windowHeight += 28;
       }
@@ -440,6 +446,7 @@ const ListDisplay = (props) => {
       {!onSubmit && <Autofocus />}
       {filteredItems.map((item, index) => {
         const group = optionGroups?.[item];
+        const thumbnail = optionDetails[item]?.thumbnail;
         const key = onSubmit ? item : index;
         const button = (
           <Button
@@ -447,7 +454,9 @@ const ListDisplay = (props) => {
               onSubmit
                 ? 'candystripe ListInput__StashRow'
                 : hasDetails
-                  ? 'candystripe ListInput__DetailedRow'
+                  ? thumbnail
+                    ? 'candystripe ListInput__DetailedRow ListInput__DetailedRow--thumbnail'
+                    : 'candystripe ListInput__DetailedRow'
                   : largeWindow
                     ? 'candystripe ListInput__PlainExpandedRow'
                     : 'candystripe'
@@ -478,8 +487,22 @@ const ListDisplay = (props) => {
           >
             {hasDetails ? (
               <>
+                {!!thumbnail && (
+                  <span className="ListInput__Thumbnail">
+                    <img
+                      src={`data:image/png;base64,${thumbnail}`}
+                      alt=""
+                      draggable={false}
+                    />
+                  </span>
+                )}
                 <span className="ListInput__OptionName">
                   {optionDetails[item]?.label || item}
+                  {!!optionDetails[item]?.subtitle && (
+                    <span className="ListInput__OptionCost">
+                      {optionDetails[item].subtitle}
+                    </span>
+                  )}
                   {!!optionDetails[item]?.cost && (
                     <span className="ListInput__OptionCost">
                       {optionDetails[item].cost}
