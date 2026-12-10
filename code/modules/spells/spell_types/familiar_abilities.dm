@@ -524,13 +524,6 @@
 
 
 
-/obj/effect/proc_holder/spell/self/placeholder
-	name = "Placeholder"
-	desc = "Cycle through four levels of darkness visibility."
-	action_icon_state = "darkvision"
-	recharge_time = 1 SECONDS
-	antimagic_allowed = TRUE
-	breaks_invisibility = FALSE
 #undef MIRACLE_HEALING_FILTER
 #undef CORPSE_SCENT_RANGE
 #undef STARSEERS_CRY_RANGE

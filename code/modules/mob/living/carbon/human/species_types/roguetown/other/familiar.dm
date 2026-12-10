@@ -511,7 +511,6 @@
 	familiar_icon_state = "cerberus"
 	summoning_emote = "A pit of flame opens in the ground, a three-headed dog leaping forth from the inferno."
 	buff_given = /datum/status_effect/buff/familiar/infernal_rage
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 11
 	STAPER = 8
 	STAINT = 8
@@ -529,7 +528,6 @@
 	flight_capable = TRUE
 	summoning_emote = "A mass of purple energy shimmers before you, a small imp launching itself from it."
 	buff_given = /datum/status_effect/buff/familiar/devils_luck
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 8
 	STAPER = 8
 	STAINT = 11
@@ -544,7 +542,6 @@
 	familiar_icon_state = "bigdog"
 	summoning_emote = "The wind howls and your heart drums in your ears like a stampede. You turn around, and a large hound seems to have appeared before you."
 	buff_given = /datum/status_effect/buff/familiar/infernal_rage
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 9
 	STAPER = 8
 	STAINT = 8
@@ -560,7 +557,6 @@
 	summoning_emote = "The darkest edges of your vision slip before you, merging into a void that takes the form of a housecat."
 	familiar_icon_file = 'icons/roguetown/topadd/takyon/Cat.dmi'
 	buff_given = /datum/status_effect/buff/familiar/dark_knowledge
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 8
 	STAPER = 9
 	STAINT = 11
