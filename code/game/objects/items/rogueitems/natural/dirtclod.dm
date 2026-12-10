@@ -24,6 +24,21 @@
 	. = ..()
 	icon_state = "sand[rand(1,2)]"
 
+/obj/item/natural/dirtclod/sand/attack(mob/living/target, mob/living/user)
+	var/mob/living/carbon/human/eater = user
+	if(target != user || type != /obj/item/natural/dirtclod/sand || !istype(eater) || eater.cmode || eater.used_intent?.type == INTENT_HARM || eater.incapacitated() || !eater.is_holding(src))
+		return ..()
+	var/covered = eater.get_mouth_covering_gear()
+	if(covered)
+		eater.warn_remove_mouth_cover(eater, covered)
+		return TRUE
+	if(!eater.get_bodypart(BODY_ZONE_HEAD) || !eater.can_bite())
+		to_chat(eater, span_warning("I can't eat the sand right now."))
+		return TRUE
+	eater.visible_message(span_notice("[eater] eats a handful of sand."), span_notice("I eat a handful of sand. mmmm crunchy"))
+	qdel(src)
+	return TRUE
+
 /obj/item/natural/dirtclod/attackby(obj/item/W, mob/user, params)
 	if(istype(W, /obj/item/rogueweapon/shovel))
 		var/obj/item/rogueweapon/shovel/S = W
