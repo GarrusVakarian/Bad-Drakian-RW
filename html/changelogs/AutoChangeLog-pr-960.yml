@@ -1,0 +1,6 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Fixed a pathfinding error that could cause NPCs to stop chasing their targets. Perish."
+  - bugfix: "Fixed lobby and chat setup errors when a connection drops during login."
+  - bugfix: "Fixed area music playing the wrong track after quickly crossing a boundary and turning back."
