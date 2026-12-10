@@ -1071,6 +1071,7 @@
 #include "code\game\atoms_movable.dm"
 #include "code\game\communications.dm"
 #include "code\game\say.dm"
+#include "code\game\speech_lore.dm"
 #include "code\game\sound.dm"
 #include "code\game\sound_occlusion.dm"
 #include "code\game\standardized_sprite.dm"
