@@ -262,3 +262,11 @@
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/racial_features)
+
+/obj/item/recipe_book/glossary
+	name = "Glossary"
+	wiki_section = "Appendix"
+	wiki_order = INFINITY
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/glossary)

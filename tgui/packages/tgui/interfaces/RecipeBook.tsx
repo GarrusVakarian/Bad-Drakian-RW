@@ -132,7 +132,11 @@ const LibraryPage = () => {
     [books],
   );
   const recipes = useMemo(
-    () => books.filter((b) => b.section !== 'Guides'),
+    () => books.filter((b) => b.section !== 'Guides' && b.section !== 'Appendix'),
+    [books],
+  );
+  const appendices = useMemo(
+    () => books.filter((b) => b.section === 'Appendix'),
     [books],
   );
 
@@ -192,6 +196,21 @@ const LibraryPage = () => {
               ))}
             </Box>
           </>
+        )}
+        {appendices.length > 0 && (
+          <Box style={{ marginTop: '32px' }}>
+            {appendices.map((book) => (
+              <button
+                key={book.path}
+                type="button"
+                className="toc-link"
+                style={chapterRowStyle}
+                onClick={() => act('open_book', { path: book.path })}
+              >
+                {book.wiki_name}
+              </button>
+            ))}
+          </Box>
         )}
       </Box>
     </Section>

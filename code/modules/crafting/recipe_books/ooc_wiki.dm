@@ -241,9 +241,10 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 	for(var/list/entry in book_entries)
 		if("[entry["path"]]" != key)
 			continue
-		ustate["recipe"] = null
+		var/list/types = entry["types"]
+		ustate["recipe"] = entry["wiki_section"] == "Appendix" && length(types) == 1 ? types[1] : null
 		ustate["category"] = "All"
-		ustate["filter"] = entry["types"]
+		ustate["filter"] = types
 		ustate["title"] = entry["wiki_name"]
 		ustate["page"] = "book"
 		ustate["book_path"] = key
