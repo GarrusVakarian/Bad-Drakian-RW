@@ -143,7 +143,8 @@
 		to_chat(src, span_danger("Speech is currently admin-disabled."))
 		return
 
-	message = replacetext(message, regex("\\r", "g"), "")
+	var/static/regex/carriage_return = regex("\\r\\n?", "g")
+	message = carriage_return.Replace(message, "\n")
 	message = trim(copytext_char(html_encode(message), 1, MAX_MESSAGE_BIGME))
 	message = accent_emote_quotes(message, src)
 	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
