@@ -1128,8 +1128,19 @@
 	. = ..()
 	. *= physiology.do_after_speed
 
+/mob/living/carbon/human/adjustOxyLoss(amount, updating_health = TRUE, forced = FALSE)
+	. = ..()
+	if(. && amount < 0 && !updating_health)
+		clear_ended_panel_oxygen_crit()
+
+/mob/living/carbon/human/setOxyLoss(amount, updating_health = TRUE, forced = FALSE)
+	. = ..()
+	if(!updating_health)
+		clear_ended_panel_oxygen_crit()
+
 /mob/living/carbon/human/updatehealth()
 	. = ..()
+	clear_ended_panel_oxygen_crit()
 	if(wings_held_open)
 		var/current_damage = get_wing_pose_damage()
 		if(current_damage > held_wing_damage)
