@@ -79,7 +79,7 @@ export const ListInputModal = (props) => {
   const [searchBarVisible, setSearchBarVisible] = useState(items.length > 9);
   const [searchQuery, setSearchQuery] = useState('');
   const searchSession = useRef(0);
-  const currentSearchSession = searchSession.current;
+  const [currentSearchSession, setCurrentSearchSession] = useState(0);
   const debounceSearch = !stash_picker && items.length > 100;
 
   useEffect(() => {
@@ -127,12 +127,12 @@ export const ListInputModal = (props) => {
     }
     setSelected(index);
   };
-  // User presses a letter key and searchbar is visible
-  const onFocusSearch = () => {
-    setSearchBarVisible(false);
-    setTimeout(() => {
-      setSearchBarVisible(true);
-    }, 1);
+  // Remount the search field so it focuses with the typed character in place.
+  const onFocusSearch = (key: string) => {
+    setCurrentSearchSession(++searchSession.current);
+    setSearchQuery(key);
+    setSelected(0);
+    document.getElementById('0')?.scrollIntoView({ block: 'nearest' });
   };
   // User presses a letter key with no searchbar visible
   const onLetterSearch = (key: string) => {
@@ -160,7 +160,7 @@ export const ListInputModal = (props) => {
   // User presses the search button
   const onSearchBarToggle = () => {
     // Discard callbacks queued by the previous search field.
-    searchSession.current++;
+    setCurrentSearchSession(++searchSession.current);
     setSelected(Math.max(0, items.indexOf(selectedEntry)));
     setSearchBarVisible(!searchBarVisible);
     setSearchQuery('');
@@ -312,8 +312,8 @@ export const ListInputModal = (props) => {
             </Stack.Item>
             {searchBarVisible && (
               <Input
+                key={currentSearchSession}
                 autoFocus
-                autoSelect
                 fluid
                 expensive={debounceSearch}
                 onKeyDown={(event) => {
@@ -446,9 +446,16 @@ const ListDisplay = (props) => {
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     const key = event.key;
-    if (searchBarVisible && (isAlphabetic(key) || isNumeric(key))) {
+    if (
+      searchBarVisible &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      key.length === 1 &&
+      (isAlphabetic(key.toLowerCase()) || isNumeric(key))
+    ) {
       event.preventDefault();
-      onFocusSearch();
+      onFocusSearch(key);
     }
   }
 
@@ -478,6 +485,7 @@ const ListDisplay = (props) => {
             id={index}
             key={key}
             onClick={() => onClick(index)}
+            onFocus={() => onClick(index)}
             onDoubleClick={(event) => {
               event.preventDefault();
               if (onSubmit) {
@@ -487,9 +495,7 @@ const ListDisplay = (props) => {
               }
               act('submit', { entry: item });
             }}
-            onKeyDown={(event) => {
-              handleKeyDown(event);
-            }}
+            onKeyDown={handleKeyDown}
             selected={index === selected}
             style={{
               animation: 'none',
