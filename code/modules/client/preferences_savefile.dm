@@ -1275,6 +1275,18 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["bounty_presets"], presets)
 	return TRUE
 
+/// Open the active character's existing save without writing pending lobby edits.
+/datum/preferences/proc/open_crafting_pins_save(slot)
+	if(!path || !fexists(path) || !isnum(slot) || slot < 1 || slot > max_save_slots)
+		return null
+	var/savefile/save = new(path)
+	save.cd = "/character[slot]"
+	var/version
+	save["version"] >> version
+	if(!isnum(version) || version < SAVEFILE_VERSION_MIN)
+		return null
+	return save
+
 /datum/preferences/proc/save_character()
 	if(!path)
 		return FALSE

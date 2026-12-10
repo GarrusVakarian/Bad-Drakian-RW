@@ -117,6 +117,7 @@
 	C.verbs |= (/mob/living/carbon/human/proc/Turnlight)
 	C.verbs |= (/mob/living/carbon/proc/switchaura)
 	// Innate magic belongs to the body, including before a mind is assigned.
+	C.AddSpell(new /obj/effect/proc_holder/spell/self/seelie_flight)
 	C.AddSpell(new /obj/effect/proc_holder/spell/invoked/seelie_dust)
 	C.AddSpell(new /obj/effect/proc_holder/spell/invoked/summon_rat)
 	C.AddSpell(new /obj/effect/proc_holder/spell/targeted/seelie_kiss)
@@ -151,6 +152,8 @@
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 	C.verbs -= /mob/living/carbon/human/proc/Turnlight
 	C.verbs -= /mob/living/carbon/proc/switchaura
+	C.remove_status_effect(/datum/status_effect/debuff/seelie_flight)
+	C.RemoveSpell(/obj/effect/proc_holder/spell/self/seelie_flight)
 	C.RemoveSpell(/obj/effect/proc_holder/spell/invoked/seelie_dust)
 	C.RemoveSpell(/obj/effect/proc_holder/spell/invoked/summon_rat)
 	C.RemoveSpell(/obj/effect/proc_holder/spell/targeted/seelie_kiss)
@@ -181,6 +184,7 @@
 		ADD_TRAIT(src, TRAIT_NOFALLDAMAGE1, source)
 		set_mob_offsets("pixie_hover", _x = 0, _y = 10)
 	else
+		remove_status_effect(/datum/status_effect/debuff/seelie_flight)
 		REMOVE_TRAIT(src, TRAIT_NOFALLDAMAGE1, source)
 		animate(src)
 		reset_offsets("pixie_hover")

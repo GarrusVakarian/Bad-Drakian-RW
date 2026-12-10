@@ -1,63 +1,71 @@
 /datum/controller/subsystem/gamemode
-	var/level = 2
-	var/budget = 0
+	var/level = 0
 	var/list/active_modifiers = list()
 	var/modifiers_rolled = FALSE
 
-/datum/controller/subsystem/gamemode/proc/chaos_vote_result(winner)
-	switch(winner)
-		if("Adventure")
-			level = 0
-		if("Chaos")
-			var/players = length(GLOB.new_player_list)
-			if(players >= 140)
-				level = 3
-			else if(players >= 120)
-				level = 2
-			else
-				level = 1
-	to_chat(world, span_notice("<b>[winner]!</b>"))
-	roll_round_modifiers()
+/datum/controller/subsystem/gamemode/proc/get_chaos_level(player_count)
+	if(player_count >= 30)
+		return 3
+	if(player_count >= 15)
+		return 2
+	return 1
 
-/datum/controller/subsystem/gamemode/proc/roll_round_modifiers()
+/datum/controller/subsystem/gamemode/proc/get_chaos_budget_cap(chaos_level)
+	switch(chaos_level)
+		if(1)
+			return 5
+		if(2)
+			return 8
+		if(3)
+			return 12
+	return 0
+
+/// Draw distinct triples from the eligible packages. Each triple's weight is the product of its modifiers' weights.
+/datum/controller/subsystem/gamemode/proc/draw_chaos_packages(chaos_level)
+	var/budget_cap = get_chaos_budget_cap(chaos_level)
+	var/list/pool = list()
+	for(var/datum/round_modifier/modifier_type as anything in subtypesof(/datum/round_modifier))
+		if(chaos_level < initial(modifier_type.min_chaos) || chaos_level > initial(modifier_type.max_chaos))
+			continue
+		if(initial(modifier_type.hidden) || initial(modifier_type.weight) <= 0)
+			continue
+		pool += new modifier_type
+
+	var/list/eligible_packages = list()
+	var/list/package_weights = list()
+	var/pool_size = length(pool)
+	if(pool_size >= 3)
+		for(var/i in 1 to (pool_size - 2))
+			var/datum/round_modifier/first = pool[i]
+			for(var/j in (i + 1) to (pool_size - 1))
+				var/datum/round_modifier/second = pool[j]
+				if(!first.is_compatible_with(second))
+					continue
+				for(var/k in (j + 1) to pool_size)
+					var/datum/round_modifier/third = pool[k]
+					if(first.cost + second.cost + third.cost > budget_cap)
+						continue
+					if(!first.is_compatible_with(third) || !second.is_compatible_with(third))
+						continue
+					var/label = "[first.name], [second.name], [third.name]"
+					eligible_packages[label] = list(first.type, second.type, third.type)
+					package_weights[label] = first.weight * second.weight * third.weight
+
+	var/list/offered_packages = list()
+	while(length(offered_packages) < 3 && length(package_weights))
+		var/label = pickweight(package_weights)
+		offered_packages[label] = eligible_packages[label]
+		package_weights -= label
+	return offered_packages
+
+/// Apply the selected package before allocating jobs. An absent ballot still gets baseline slot setup.
+/datum/controller/subsystem/gamemode/proc/apply_round_modifiers(list/package, chaos_level = 0)
 	if(modifiers_rolled)
 		return
 	modifiers_rolled = TRUE
-
-	if(istype(SSvote.current_vote, /datum/vote/chaos))
-		SSvote.end_vote()
-
-	switch(level)
-		if(0)
-			active_modifiers += new /datum/round_modifier/adventure
-		if(1)
-			budget = rand(2, 5)
-		if(2)
-			budget = rand(6, 8)
-		if(3)
-			budget = rand(6, 12)
-
-	var/list/pool = list()
-	for(var/T in subtypesof(/datum/round_modifier))
-		var/datum/round_modifier/M = new T
-		if(level < M.min_chaos || level > M.max_chaos)
-			continue
-		pool[M] = M.weight
-
-	while(budget > 0 && length(pool))
-		var/datum/round_modifier/M = pickweight(pool)
-		pool -= M
-		if(M.cost > budget)
-			continue
-		var/blocked = FALSE
-		for(var/datum/round_modifier/other in active_modifiers)
-			if((other.type in M.incompatible) || (M.type in other.incompatible))
-				blocked = TRUE
-				break
-		if(blocked)
-			continue
-		budget -= M.cost
-		active_modifiers += M
+	level = chaos_level
+	for(var/modifier_type as anything in package)
+		active_modifiers += new modifier_type
 
 	var/list/slots = list()
 	var/datum/forecast/forecast = SSParticleWeather?.selected_forecast

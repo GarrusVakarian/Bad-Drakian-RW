@@ -179,44 +179,23 @@
 		clip_mask_legs_state), "-")
 
 /obj/item/bodypart/taur/get_limb_icon(dropped, hideaux = FALSE)
-	// List of overlays
-	. = list()
-
-	var/image_dir = 0
-	if(dropped)
-		image_dir = SOUTH
-
-	// This section is based on Virgo's human rendering, there may be better ways to do this now
-	var/icon/tail_s = new/icon("icon" = icon, "icon_state" = taur_icon_state, "dir" = image_dir)
-	if(has_taur_color)
-		tail_s.Blend(taur_color, color_blend_mode)
-
-	var/icon/taur_m = new/icon("icon" = icon, "icon_state" = taur_markings_state, "dir" = image_dir)
-	if(has_taur_color)
-		taur_m.Blend(taur_markings, color_blend_mode)
-
-	var/icon/taur_t = new/icon("icon" = icon, "icon_state" = taur_tertiary_state, "dir" = image_dir)
-	if(has_taur_color)
-		taur_t.Blend(taur_tertiary, color_blend_mode)
-
-	var/image/working = image(tail_s)
-	// because these can overlap other organs, we need to layer slightly higher
-	working.layer = -BODYPARTS_LAYER // -FRONT_MUTATIONS_LAYER = tail renders over tits, -BODYPARTS_LAYER = tail renders underneath the tits, as it should
-	working.pixel_x = offset_x
-
-	var/image/markings = image(taur_m)
-	markings.layer = -BODY_ADJ_LAYER
-	markings.pixel_x = offset_x
-
-	var/image/tertiary = image(taur_t)
-	tertiary.layer = -BODY_ADJ_LAYER
-	tertiary.pixel_x = offset_x
-
-	. += working
-	. += markings
-	. += tertiary
+	var/image_dir = dropped ? SOUTH : 0
+	. = list(make_taur_limb_layer(taur_icon_state, taur_color, -BODYPARTS_LAYER, image_dir))
+	if(taur_markings_state)
+		. += make_taur_limb_layer(taur_markings_state, taur_markings, -BODY_ADJ_LAYER, image_dir)
+	if(taur_tertiary_state)
+		. += make_taur_limb_layer(taur_tertiary_state, taur_tertiary, -BODY_ADJ_LAYER, image_dir)
 	if(!dropped && applied_caparison)
 		. += get_applied_caparison_overlay()
+
+/obj/item/bodypart/taur/proc/make_taur_limb_layer(state, tint, layer, direction)
+	var/icon/layer_icon = new/icon("icon" = icon, "icon_state" = state, "dir" = direction)
+	if(has_taur_color)
+		layer_icon.Blend(tint, color_blend_mode)
+	var/image/layer_appearance = image(layer_icon)
+	layer_appearance.layer = layer
+	layer_appearance.pixel_x = offset_x
+	return layer_appearance
 
 /*********************************/
 /* TAUR TYPES                   */
@@ -399,6 +378,16 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	offset_x = -16
 	taur_icon_state = "redpanda_s"
 	taur_markings_state = "redpanda_markings"
+
+	has_taur_color = TRUE
+
+/obj/item/bodypart/taur/bunny
+	name = "Bunny Taur Body"
+
+	taur_icon_state = "bunny_s"
+	taur_markings_state = "bunny_markings"
+	taur_clothing_category = "bigbunny"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/bunny_taur_clothing.dmi'
 
 	has_taur_color = TRUE
 

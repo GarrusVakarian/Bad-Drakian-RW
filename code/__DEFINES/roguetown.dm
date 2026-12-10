@@ -229,7 +229,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/harpy,\
 )
 
-#define CLOTHED_RACES_TYPES list(\
+#define CLOTHED_RACE_PATHS \
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
 	/datum/species/elf/dark,\
@@ -259,8 +259,8 @@ Balloon Alert / Floating Text defines
 	/datum/species/lamia,\
 	/datum/species/dwarf/gnome,\
 	/datum/species/arachnid,\
-	/datum/species/ooze\
-)
+	/datum/species/ooze
+#define CLOTHED_RACES_TYPES list(CLOTHED_RACE_PATHS)
 // Non-dwarf non-kobold non-goblin mostly
 #define NON_DWARVEN_RACE_TYPES list(\
 	/datum/species/human/northern,\

@@ -858,6 +858,7 @@
 	pants = /obj/item/clothing/under/roguetown/tights/black
 	shirt = /obj/item/clothing/suit/roguetown/shirt/tunic/black
 	neck = /obj/item/clothing/neck/roguetown/psicross/silver
+	cloak = /obj/item/clothing/cloak/absolutionistrobe/black
 	shoes = /obj/item/clothing/shoes/roguetown/boots
 	backl = /obj/item/storage/backpack/rogue/satchel
 	belt = /obj/item/storage/belt/rogue/leather
@@ -873,7 +874,7 @@
 	if (H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/diagnose/secular)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/psydonlux_tamper) // absolver's bleed transfer
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/psydonamend) // nerfed no-rez version of absolver's absolve
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/psydonabsolve) // allows stigmata to kill themself (to rez people)
 		H.mind.teach_crafting_recipe(/datum/crafting_recipe/roguetown/alchemy/qsabsolution)
 
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)

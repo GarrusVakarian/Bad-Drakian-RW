@@ -580,6 +580,7 @@
 	max_integrity = ARMOR_INT_SIDE_DECREPIT
 	resistance_flags = FIRE_PROOF
 	slot_flags = ITEM_SLOT_NECK
+	allowed_race = list(CLOTHED_RACE_PATHS, /datum/species/gnoll, /datum/species/familiar)
 	body_parts_covered = NECK
 	prevent_crits = list()
 	blocksound = PLATEHIT

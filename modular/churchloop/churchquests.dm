@@ -641,6 +641,15 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return FALSE
 	return TRUE
 
+/obj/item/quest_token/proc/_wait_for_target_offer(mob/living/carbon/human/user, mob/living/carbon/human/target, combat_delay = 15 SECONDS)
+	var/combat_offer = _quest_user_in_combat_mode(user)
+	var/delay = combat_offer ? combat_delay : (2 SECONDS)
+	if(!do_after(user, delay, target = target))
+		return FALSE
+
+	// Switching modes must not let a short offer become forced.
+	return _quest_user_in_combat_mode(user) == combat_offer
+
 /obj/item/quest_token/proc/_complete_target_quest(mob/living/carbon/human/H, mob/living/carbon/human/user)
 	if(!istype(H, /mob/living/carbon/human)) return FALSE
 	if(!istype(user, /mob/living/carbon/human)) return FALSE
@@ -720,7 +729,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, target = H))
+	if(!_wait_for_target_offer(U, H))
 		in_use = FALSE
 		return
 
@@ -748,7 +757,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, target = H))
+	if(!_wait_for_target_offer(U, H))
 		in_use = FALSE
 		return
 
@@ -955,7 +964,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, target = H))
+	if(!_wait_for_target_offer(U, H))
 		in_use = FALSE
 		return
 
@@ -1043,7 +1052,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	)
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, target = H))
+	if(!_wait_for_target_offer(U, H))
 		in_use = FALSE
 		return
 
@@ -1090,7 +1099,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 10 SECONDS, target = H))
+	if(!_wait_for_target_offer(U, H, combat_delay = 10 SECONDS))
 		in_use = FALSE
 		return
 
@@ -1118,7 +1127,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 	in_use = TRUE
-	if(!do_after(U, 15 SECONDS, target = H))
+	if(!_wait_for_target_offer(U, H))
 		in_use = FALSE
 		return
 

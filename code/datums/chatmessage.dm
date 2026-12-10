@@ -13,6 +13,11 @@
 	} while(FALSE);
 #define LAZYREMOVEASSOC(L, K, V) if(L) { if(L[K]) { L[K] -= V; if(!length(L[K])) L -= K; } if(!length(L)) L = null; }
 #define LAZYADDASSOC(L, K, V) if(!L) { L = list(); } L[K] += list(V);
+
+/mob
+	/// Active messages shown over this speaker, across the clients who can see them.
+	var/list/datum/chatmessage/active_runechat_messages
+
 /**
  * # Chat Message Overlay
  *
@@ -21,7 +26,7 @@
 /datum/chatmessage
 	/// The visual element of the chat messsage
 	var/image/message
-	/// The location in which the message is appearing
+	/// The speaker used for message replacement, even if the image follows a temporary sprite.
 	var/atom/message_loc
 	/// The client who heard this message
 	var/client/owned_by
@@ -55,6 +60,11 @@
 	INVOKE_ASYNC(src, PROC_REF(generate_image), text, target, owner, extra_classes, lifespan)
 
 /datum/chatmessage/Destroy()
+	if(ismob(message_loc))
+		var/mob/speaker = message_loc
+		speaker.active_runechat_messages?.Remove(src)
+		if(!length(speaker.active_runechat_messages))
+			speaker.active_runechat_messages = null
 	if (owned_by)
 		if (owned_by.seen_messages)
 			LAZYREMOVEASSOC(owned_by.seen_messages, message_loc, src)
@@ -191,18 +201,7 @@
 //				addtimer(CALLBACK(m, PROC_REF(end_of_life)), remaining_time, TIMER_UNIQUE|TIMER_OVERRIDE)
 			qdel(m)
 
-	// Build message image
-	message = image(loc = message_loc, layer = ABOVE_HUD_LAYER)
-	message.plane = ABOVE_HUD_PLANE
-	message.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA | KEEP_APART
-	message.alpha = 0
-	var/list/indicator_offset = get_mob_indicator_offset(message_loc)
-	message.pixel_x = indicator_offset[1]
-	message.pixel_y = owner.bound_height * 0.95 + indicator_offset[2]
-	message.maptext_width = CHAT_MESSAGE_WIDTH
-	message.maptext_height = mheight
-	message.maptext_x = (CHAT_MESSAGE_WIDTH - owner.bound_width) * -0.5
-	message.maptext = complete_text
+	build_image(owner, complete_text, mheight)
 
 	// View the message
 	LAZYADDASSOC(owned_by.seen_messages, message_loc, src)
@@ -213,9 +212,24 @@
 	scheduled_destruction = world.time + (lifespan - CHAT_MESSAGE_EOL_FADE)
 	addtimer(CALLBACK(src, PROC_REF(end_of_life)), lifespan - CHAT_MESSAGE_EOL_FADE, TIMER_UNIQUE|TIMER_OVERRIDE, SSrunechat)
 
-
-
-
+/datum/chatmessage/proc/build_image(mob/owner, complete_text, mheight)
+	var/atom/anchor = message_loc
+	if(ismob(message_loc))
+		var/mob/speaker = message_loc
+		if(!QDELETED(speaker.overhead_indicator_anchor))
+			anchor = speaker.overhead_indicator_anchor
+		LAZYADD(speaker.active_runechat_messages, src)
+	message = image(loc = anchor, layer = ABOVE_HUD_LAYER)
+	message.plane = ABOVE_HUD_PLANE
+	message.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA | KEEP_APART
+	message.alpha = 0
+	var/list/indicator_offset = get_mob_indicator_offset(message_loc)
+	message.pixel_x = indicator_offset[1]
+	message.pixel_y = owner.bound_height * 0.95 + indicator_offset[2]
+	message.maptext_width = CHAT_MESSAGE_WIDTH
+	message.maptext_height = mheight
+	message.maptext_x = (CHAT_MESSAGE_WIDTH - owner.bound_width) * -0.5
+	message.maptext = complete_text
 
 /**
  * Applies final animations to overlay CHAT_MESSAGE_EOL_FADE deciseconds prior to message deletion

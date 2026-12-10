@@ -203,7 +203,8 @@ SUBSYSTEM_DEF(ticker)
 				var/mob/dead/new_player/player = i
 				if(player.ready == PLAYER_READY_TO_PLAY)
 					++totalPlayersReady
-			if(!gamemode_voted)
+			// Draw after the lobby has had time to fill, with time left to choose roles.
+			if(!gamemode_voted && !SSvote.current_vote && timeLeft <= CONFIG_GET(number/vote_period) + 1 MINUTES)
 				gamemode_voted = TRUE
 				SSvote.initiate_vote("chaos", "PSYDON", null, forced = TRUE)
 
@@ -368,6 +369,11 @@ SUBSYSTEM_DEF(ticker)
 	setup_watchdog?.track("gamemode tick-budget wait")
 	CHECK_TICK
 
+	// A shortened lobby can reach setup before voting time expires.
+	if(istype(SSvote.current_vote, /datum/vote/chaos))
+		SSvote.end_vote()
+	SSgamemode.apply_round_modifiers()
+
 	setup_watchdog?.track("job allocation")
 	can_continue = can_continue && SSjob.DivideOccupations(list()) 				//Distribute jobs
 
@@ -478,7 +484,6 @@ SUBSYSTEM_DEF(ticker)
 /datum/controller/subsystem/ticker/proc/PostSetup()
 	set waitfor = FALSE
 
-	SSgamemode.roll_round_modifiers()
 	SSgamemode.open_villain_signups()
 	SSgamemode.current_storyteller?.process(STORYTELLER_WAIT_TIME * 0.1) // we want this asap
 	SSgamemode.current_storyteller?.round_started = TRUE
@@ -636,7 +641,7 @@ SUBSYSTEM_DEF(ticker)
 	for(var/i in GLOB.new_player_list)
 		var/mob/dead/new_player/player = i
 		setup_watchdog?.track("client transfer and class setup", player)
-		var/mob/living = player?.transfer_character()
+		var/mob/living/living = player?.transfer_character()
 		if(living)
 			award_early_riser_bonus(living)
 			qdel(player)
@@ -648,6 +653,7 @@ SUBSYSTEM_DEF(ticker)
 			if(ishuman(living) && !istype(living, /mob/living/carbon/human/species/familiar))
 				SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
 				try_apply_character_post_equipment(living)
+			living.update_energy(refill = TRUE)
 		else
 			continue
 	if(livings.len)

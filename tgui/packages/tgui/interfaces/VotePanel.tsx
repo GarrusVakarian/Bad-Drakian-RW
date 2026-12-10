@@ -70,6 +70,7 @@ export const VotePanel = (props) => {
   const { act, data } = useBackend<Data>();
   const { currentVote, user, LastVoteTime, VoteCD } = data;
 
+  const isChaosVote = currentVote?.vote.name === 'chaos';
   let windowTitle = 'Vote';
   if (currentVote) {
     windowTitle +=
@@ -80,7 +81,11 @@ export const VotePanel = (props) => {
   }
 
   return (
-    <Window title={windowTitle} width={400} height={500}>
+    <Window
+      title={windowTitle}
+      width={isChaosVote ? 520 : 400}
+      height={isChaosVote ? 650 : 500}
+    >
       <Window.Content>
         <Stack vertical fill>
           <Stack.Item>
@@ -116,7 +121,7 @@ export const VotePanel = (props) => {
             </Section>
           </Stack.Item>
           <Stack.Item grow>
-            <Section fill scrollable title="Active Vote">
+            <Section fill scrollable={!isChaosVote} title="Active Vote">
               <ChoicesPanel />
             </Section>
           </Stack.Item>

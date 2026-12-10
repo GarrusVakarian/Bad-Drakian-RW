@@ -1128,8 +1128,19 @@
 	. = ..()
 	. *= physiology.do_after_speed
 
+/mob/living/carbon/human/adjustOxyLoss(amount, updating_health = TRUE, forced = FALSE)
+	. = ..()
+	if(. && amount < 0 && !updating_health)
+		clear_ended_panel_oxygen_crit()
+
+/mob/living/carbon/human/setOxyLoss(amount, updating_health = TRUE, forced = FALSE)
+	. = ..()
+	if(!updating_health)
+		clear_ended_panel_oxygen_crit()
+
 /mob/living/carbon/human/updatehealth()
 	. = ..()
+	clear_ended_panel_oxygen_crit()
 	if(wings_held_open)
 		var/current_damage = get_wing_pose_damage()
 		if(current_damage > held_wing_damage)
@@ -1491,6 +1502,16 @@
 		return null
 	return copytext(real_name, 1, base_at) + saved_name + copytext(real_name, base_at + length(pref_base_name))
 
+/// Replace or release this body's entry in the round's reserved names.
+/mob/living/carbon/human/proc/set_spawn_name_reservation(new_name)
+	if(reserved_spawn_name)
+		var/name_index = GLOB.chosen_names.Find(reserved_spawn_name)
+		if(name_index)
+			GLOB.chosen_names.Cut(name_index, name_index + 1)
+	reserved_spawn_name = new_name
+	if(new_name)
+		GLOB.chosen_names += new_name
+
 /// Renames a character already in the round to their saved name, keeping any title or surname a role gave them. Returns TRUE if it did.
 /mob/living/carbon/human/proc/take_saved_name(saved_name, mob/admin)
 	if(!saved_name || saved_name == pref_base_name)
@@ -1512,14 +1533,11 @@
 		to_chat(admin, span_warning("Another character is already named [saved_name], so [real_name] keeps their name."))
 		return FALSE
 	var/old_name = real_name
-	// Roles that add a title do not all update this, so it holds either the full name or the saved name it was built from
-	var/name_index = GLOB.chosen_names.Find(old_name)
-	if(name_index)
-		GLOB.chosen_names[name_index] = new_name
-	else
-		name_index = GLOB.chosen_names.Find(pref_base_name)
-		if(name_index)
-			GLOB.chosen_names[name_index] = saved_name
+	// Some titles are part of the reservation, while others only change the displayed name.
+	if(reserved_spawn_name == old_name)
+		set_spawn_name_reservation(new_name)
+	else if(reserved_spawn_name == pref_base_name)
+		set_spawn_name_reservation(saved_name)
 	fully_replace_character_name(old_name, new_name)
 	pref_base_name = saved_name
 	rename_character_records(old_name, new_name)
