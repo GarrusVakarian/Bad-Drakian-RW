@@ -40,7 +40,7 @@
 		return FALSE
 	if(get_active_held_item() || get_inactive_held_item())
 		return FALSE
-	var/active_hand = get_active_hand_index()
+	var/active_hand = active_hand_index
 	var/inactive_hand = get_inactive_hand_index()
 	return (has_hand_for_held_index(active_hand) && !check_arm_grabbed(active_hand)) \
 		|| (has_hand_for_held_index(inactive_hand) && !check_arm_grabbed(inactive_hand))
