@@ -270,5 +270,5 @@
 	if(!length(message))
 		revert_cast(user)
 		return FALSE
-	priority_announce(message, "The dragon roars:", 'sound/vo/mobs/vdragon/drgnroar.ogg', sender = user, text_color = "#C8A4E0")
+	priority_announce(message, "The dragon roars:", 'sound/vo/mobs/vdragon/drgnroar.ogg', sender = user, text_color = "#C8A4E0", sound_volume = 70, speech_markdown = TRUE)
 	return TRUE
