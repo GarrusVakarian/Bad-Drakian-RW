@@ -81,4 +81,5 @@
 	is_silver = TRUE
 
 /obj/item/clothing/gloves/roguetown/bandages/abboteer/ComponentInitialize()
+	. = ..()
 	AddComponent(/datum/component/silverbless, pre_blessed = BLESSING_PSYDONIAN, silver_type = SILVER_PSYDONIAN, added_int = 50)
