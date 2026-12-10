@@ -19,6 +19,16 @@ GLOBAL_LIST_INIT(speech_lore, list(
 	"psycross" = "A devotional cross carried or worn as a sign of faith.",
 	"avantyne" = "A metal associated with Zizo and used to forge heretical weapons and armor.",
 	"black rot" = "A dangerous plague associated with Pestra.",
+	"gnoll" = "A hyena-like hunter associated with Graggar and the Great Hunt.",
+	"verevolf" = "A person afflicted by Dendor’s Madness who takes the form of a wolf-beast.",
+	"deadite" = "One of the undead, risen through the rot or raised by foul magic.",
+	"heretic" = "Someone accused of rejecting the teachings of the Holy See or worshipping the Ascendants.",
+	"noble" = "A person of recognized standing, by birth or by grant from a ruler.",
+	"steward" = "A court officer who oversees the ruler’s treasury and manages the realm’s finances.",
+	"duke" = "A high-ranking noble who rules a duchy.",
+	"duchess" = "A woman who rules a duchy or holds the corresponding noble title.",
+	"baron" = "A noble who governs a barony and owes fealty to a higher lord.",
+	"baroness" = "A woman who governs a barony or holds the corresponding noble title.",
 ))
 
 /proc/cmp_speech_lore_longest_first(first, second)
