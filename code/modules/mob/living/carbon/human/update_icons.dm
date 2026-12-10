@@ -66,13 +66,13 @@ There are several things that need to be remembered:
 		return null
 	return species.clothes_id
 
-/mob/living/carbon/human/update_body()
+/mob/living/carbon/human/update_body(redraw = FALSE)
 	var/obj/item/bodypart/head/HD = get_bodypart(BODY_ZONE_HEAD)
 	var/new_cache_key = "[HD ? HD.skeletonized : "nohead"]|[HAS_TRAIT(src, TRAIT_HUSK)]|[lip_style]|[lip_color]|[gender]|[dna?.species?.hairyness]|[hair_color]"
 	if(body_overlay_cache_key != new_cache_key)
 		dna?.species?.handle_body(src)
 		body_overlay_cache_key = new_cache_key
-	..() // always do update_body_parts when we call this
+	..(redraw) // always do update_body_parts when we call this
 
 #define SUNDER_FILTER "sunder_filter"
 

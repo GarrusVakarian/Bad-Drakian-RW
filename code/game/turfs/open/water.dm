@@ -81,7 +81,7 @@
 	if(HAS_TRAIT(H, TRAIT_MIRROR_MAGIC))
 		to_chat(H, span_info("You gaze at your reflection in the water, concentrating on the glamoring magicks..."))
 		if(do_after(H, 3 SECONDS, src))
-			perform_mirror_transform(H)
+			perform_mirror_transform(H, reflection_source = src)
 		return
 	else
 		to_chat(H, span_notice("You see your reflection in the water."))
