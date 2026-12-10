@@ -371,6 +371,7 @@ SUBSYSTEM_DEF(migrants)
 	else
 		// Apply a special if we're not applying an adv class, otherwise let the adv class apply it afterwards
 		try_apply_character_post_equipment(character, character.client)
+	character.update_energy(refill = TRUE)
 	portrait_character.credits_setup_depth--
 	if(!role.advclass_cat_rolls || portrait_character.credits_equipment_ready)
 		portrait_character.add_credit()

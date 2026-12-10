@@ -1,3 +1,30 @@
+/obj/effect/proc_holder/spell/self/seelie_flight
+	name = "Seelie Flight"
+	desc = "Take flight or land. Use Fly Up and Fly Down to change altitude. You can only fly alone."
+	overlay_state = "zad"
+	releasedrain = 0
+	chargetime = 0
+	recharge_time = 0.5 SECONDS
+	human_req = TRUE
+	antimagic_allowed = TRUE
+	ignore_cockblock = TRUE
+
+/obj/effect/proc_holder/spell/self/seelie_flight/cast(mob/living/carbon/human/user)
+	if(user.remove_status_effect(/datum/status_effect/debuff/seelie_flight))
+		return TRUE
+	if(!is_seelie_hovering(user) || user.flying || (user.movement_type & FLYING) || !isturf(user.loc))
+		to_chat(user, span_warning("I need to be upright with working wings and room to take flight."))
+		return FALSE
+	if(user.pulling || user.pulledby || length(user.buckled_mobs) || user.restrained(ignore_grab = FALSE))
+		to_chat(user, span_warning("I need to be free and alone to take flight."))
+		return FALSE
+	var/start_z = user.z
+	user.visible_message(span_notice("[user] prepares to take flight."))
+	if(!move_after(user, 3 SECONDS, target = user) || QDELETED(src) || QDELETED(user) || user.z != start_z || user.restrained(ignore_grab = FALSE))
+		return FALSE
+	var/datum/status_effect/flight = user.apply_status_effect(/datum/status_effect/debuff/seelie_flight)
+	return !QDELETED(flight)
+
 /obj/effect/proc_holder/spell/invoked/seelie_dust
 	name = "Seelie Dust"
 	desc = "Blow a handful of magicked fae dust into your target's face, leaving them disorented for a while."

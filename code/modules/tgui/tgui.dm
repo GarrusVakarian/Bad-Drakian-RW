@@ -102,12 +102,17 @@
 	window.acquire_lock(src)
 	if(!window.is_ready())
 		initialization_deadline = world.time + TGUI_WINDOW_STARTUP_TIMEOUT
-		window.initialize(
+		if(!window.initialize(
 			strict_mode = TRUE,
 			fancy = TRUE, // user.client.prefs.read_preference(/datum/preference/toggle/tgui_fancy),
 			assets = list(
 				get_asset_datum(/datum/asset/simple/tgui),
-			))
+			)))
+			if(window?.locked_by == src)
+				window.release_lock()
+				window.status = TGUI_WINDOW_CLOSED
+			window = null
+			return FALSE
 	else
 		initialization_deadline = world.time + TGUI_PING_TIMEOUT
 		window.send_message("ping")

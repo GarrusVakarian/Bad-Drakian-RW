@@ -2,6 +2,7 @@
 #define PRESTI_SPARK   "presti_spark"
 #define PRESTI_MOTE    "presti_mote"
 #define PRESTI_SPLASH  "presti_splash"
+#define PRESTI_SENSE   "presti_sense"
 
 #define PRESTI_CLEAN_DESCRIPTION "Use your arcyne powers to scrub an object or something clean, like using soap. Also known as the Apprentice's Woe."
 #define PRESTI_SPARK_DESCRIPTION "Will forth a spark on an item of your choosing (or in front of you, if used on the ground) to ignite flammable items and things like torches, lanterns or campfires."
@@ -45,7 +46,8 @@
 	<b>Clean</b>: " + PRESTI_CLEAN_DESCRIPTION + "\n \
 	<b>Spark</b>: " + PRESTI_SPARK_DESCRIPTION + "\n \
 	<b>Light</b>: " + PRESTI_LIGHT_DESCRIPTION + "\n \
-	<b>Splash</b>: " + PRESTI_SPLASH_DESCRIPTION
+	<b>Splash</b>: " + PRESTI_SPLASH_DESCRIPTION + "\n \
+	<b>Sense (Use in Hand)</b>: Sense every leyline at any range. See the direction and exact horizontal distance in tiles, including whether a crystal is above or below you. Crystals in other map regions show their region. See their strength and how many rituals you can perform. Cast Prestidigitation again to dismiss the hand."
 	catchphrase = null
 	no_effect = TRUE
 	possible_item_intents = list(INTENT_HELP, INTENT_DISARM, /datum/intent/use, INTENT_HARM)
@@ -60,6 +62,7 @@
 	var/sparkspeed = 30 // spark summoning speed
 	var/spark_cd = 0
 	var/gatherspeed = 35
+	var/sensing_leylines = FALSE
 
 /obj/item/melee/touch_attack/prestidigitation/get_intent_display_name(datum/intent/intent)
 	switch(intent.type)
@@ -107,8 +110,48 @@
 		QDEL_NULL(mote)
 	return ..()
 
-/obj/item/melee/touch_attack/prestidigitation/attack_self()
-	qdel(src)
+/obj/item/melee/touch_attack/prestidigitation/attack_self(mob/living/carbon/human/user)
+	if(sensing_leylines || !ishuman(user) || user.get_active_held_item() != src || !can_channel_arcane(user, TRUE))
+		return
+	sensing_leylines = TRUE
+	to_chat(user, span_notice("I reach out for the arcyne currents."))
+	var/finished = do_after(user, 2 SECONDS, target = user)
+	if(QDELETED(src))
+		return
+	sensing_leylines = FALSE
+	if(QDELETED(user))
+		return
+	if(!finished || user.get_active_held_item() != src || !can_channel_arcane(user))
+		to_chat(user, span_warning("My concentration breaks."))
+		return
+	var/turf/origin = get_turf(user)
+	if(!origin)
+		return
+	handle_cost(user, PRESTI_SENSE)
+	to_chat(user, span_info("Leyline attunement charges: [get_leyline_charges(user.mind)]."))
+	var/list/clues = get_leyline_clues(origin)
+	if(length(clues))
+		to_chat(user, span_info(jointext(clues, "<br>")))
+	else
+		to_chat(user, span_notice("I sense no leylines."))
+
+/obj/item/melee/touch_attack/prestidigitation/proc/get_leyline_clues(turf/origin)
+	var/list/clues = list()
+	for(var/obj/structure/leyline_crystal/site as anything in GLOB.leyline_sites)
+		var/turf/destination = get_turf(site)
+		if(!destination)
+			continue
+		var/location = describe_cross_map_tracking(origin, destination)
+		if(!location)
+			if(destination.z != origin.z)
+				location = describe_cross_level_tracking(origin, destination)
+			else if(destination == origin)
+				location = "right here"
+			else
+				location = "[get_dist(origin, destination)] tile\s to the [dir2text(get_dir(origin, destination))]"
+		var/strength = site.remaining_uses() > 0 ? "tier [min(site.max_tier, get_max_leyline_tier())]" : "exhausted for todae"
+		clues += "[capitalize(site.name)] is [location] ([strength])."
+	return clues
 
 
 /obj/item/melee/touch_attack/prestidigitation/MiddleClick(mob/user, params)
@@ -405,6 +448,7 @@
 #undef PRESTI_SPARK
 #undef PRESTI_MOTE
 #undef PRESTI_SPLASH
+#undef PRESTI_SENSE
 
 #undef PRESTI_CLEAN_DESCRIPTION
 #undef PRESTI_SPARK_DESCRIPTION

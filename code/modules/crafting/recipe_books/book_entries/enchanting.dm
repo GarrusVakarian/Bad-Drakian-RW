@@ -1,0 +1,115 @@
+/datum/book_entry/enchanting
+	abstract_type = /datum/book_entry/enchanting
+	category = null
+
+/datum/book_entry/enchanting/preparation
+	name = "01. Getting Started"
+
+/datum/book_entry/enchanting/preparation/inner_book_html(mob/user)
+	return {"
+		<p>Find a leyline, draw a summoning matrix, and bring allies to help defeat what comes through. Bring the recovered materials back to an imbuement array to make enchantment scrolls.</p>
+		<h3>Who can enchant?</h3>
+		<p>You need some skill in Arcane Magic and either Arcyne Training or Leyline Attunement. The Enchanter's Apprentice background grants both the skill and Leyline Attunement. An enchanter can make a scroll for someone else to apply.</p>
+		<h3>What to bring</h3>
+		<ul>
+		<li>A <strong>stick of chalk</strong> for lesser and ordinary summoning matrices and the Imbuement Array. Use it in hand to choose a rune. Apply cinnabar to a partly used stick to refill it.</li>
+		<li>An <strong>arcyne silver dagger</strong> for greater and grand summoning matrices and the Greater Imbuement Array. Use it in hand to bloody the blade, then use it again to choose a rune.</li>
+		<li>A <strong>blank scroll</strong>, <strong>cinnabar</strong>, and the ritual materials for each enchantment. The Encounter Loot and Scroll Recipes chapters list what to collect.</li>
+		</ul>
+		<p>Stand on the tile where you want to draw. Leave space for the rune and keep walls, structures, and other runes clear of its footprint. Summoning needs room for creatures to walk around the circle.</p>
+	"}
+
+/datum/book_entry/enchanting/locations
+	name = "02. Finding Leylines"
+
+/datum/book_entry/enchanting/locations/inner_book_html(mob/user)
+	return {"
+		<p>Cast <strong>Prestidigitation</strong>, then press <strong>Use in Hand</strong> with the spell hand active to Sense. Hold still while you listen. Sense lists all leyline crystals at any distance and reports your remaining attunement charges. For crystals in your map region, it gives the exact horizontal distance in tiles, the compass direction, and whether they are above or below you. Crystals in other map regions show their region. Each clue shows the available ritual tier or whether the crystal is exhausted. Shift-click the spell or the held hand to read its instructions. Cast Prestidigitation again to dismiss the hand.</p>
+		<p>On either map, start at the tamed crystal. For stronger rituals, look for these landmarks. The coordinates use the map editor's X, Y and Z.</p>
+		<table>
+		<tr><th>Crystal</th><th>Where to look</th><th>Tier cap</th><th>Uses per day</th></tr>
+		<tr><td>Tamed</td><td>Neuhill mage ritual room (143, 369, 1) or Smollhill, east of the Warden yard dummies (157, 204, 2)</td><td>1</td><td>4</td></tr>
+		<tr><td>Sylvan (Fae)</td><td>Northern woods on either map (177, 121, 3)</td><td>4</td><td>2</td></tr>
+		<tr><td>Scorched (Infernal)</td><td>Rockhill's Decap mountains on either map (46, 158, 5)</td><td>4</td><td>2</td></tr>
+		<tr><td>Earthen (Elemental)</td><td>Inland Rockhill fields on either map (45, 247, 2)</td><td>4</td><td>2</td></tr>
+		<tr><td>Unstable (Void)</td><td>Southern bog on either map (93, 82, 2)</td><td>5</td><td>2</td></tr>
+		</table>
+		<p>Examine a crystal for its current tier and remaining uses. Draw a summoning matrix within seven tiles on the same level. If more than one crystal is nearby, the circle draws power from the closest.</p>
+	"}
+
+/datum/book_entry/enchanting/rituals
+	name = "03. Performing a Summoning"
+
+/datum/book_entry/enchanting/rituals/inner_book_html(mob/user)
+	return {"
+		<ol>
+		<li>Draw a matrix within seven tiles of a crystal. Keep the center and nearby ground clear, and give your group somewhere to stand when the creatures arrive.</li>
+		<li>Click the matrix with an empty hand and choose an encounter. At least one caster with arcane skill must lead. From Tier 3 onward, bring other arcane casters who can speak and stand within three tiles of the circle.</li>
+		<li>Stay beside the circle while you chant. Moving or losing too many chanters interrupts the ritual. A successful ritual spends one of your attunement charges and one of that crystal's uses.</li>
+		<li>Defeat the creatures and pick up their drops. Ordinary encounters can surge and summon up to two extra creatures, so leave room for reinforcements.</li>
+		</ol>
+		<table>
+		<tr><th>Ritual tier</th><th>Matrix needed</th><th>Chanters</th><th>Earliest day</th></tr>
+		<tr><td>1</td><td>Confinement Matrix</td><td>1</td><td>1</td></tr>
+		<tr><td>2</td><td>Sealate Confinement Matrix</td><td>1</td><td>1</td></tr>
+		<tr><td>3</td><td>Warded Sealate Confinement Matrix</td><td>2</td><td>1</td></tr>
+		<tr><td>4</td><td>Noc's Eye Warded Sealate Confinement Matrix</td><td>3</td><td>4</td></tr>
+		<tr><td>5</td><td>Noc's Eye Warded Sealate Confinement Matrix</td><td>3</td><td>5</td></tr>
+		</table>
+		<p>You gain one attunement charge per day, starting with one. Crystal uses are shared and reset each day. Matching the crystal to the encounter's realm gives the normal group size. A mismatch usually costs one creature. Tamed crystals are neutral. The unstable crystal adds one creature to ordinary encounters, even if the realms differ.</p>
+		<p>Realm encounters normally call three creatures at Tiers 1 and 2, two of the chosen tier and two of the previous tier at Tier 3, or one of the chosen tier and three of the previous tier at Tier 4.</p>
+		<h3>Calling the Void Dragon</h3>
+		<p>On day 5 or later, use a grand matrix at the unstable crystal with three chanters. Set out five runed artifacts, three voidstones, three leyline shards, one abyssal flame, one sylvan essence, and one elemental relic within one tile of the center. The offerings are consumed after a successful chant. The Void Dragon arrives alone.</p>
+	"}
+
+/datum/book_entry/enchanting/loot
+	name = "04. Encounter Loot"
+
+/datum/book_entry/enchanting/loot/inner_book_html(mob/user)
+	return {"
+		<p>Quantities below are per summoned creature. Loot from creatures found elsewhere can differ.</p>
+		<table>
+		<tr><th>Tier</th><th>Infernal</th><th>Fae</th><th>Elemental</th></tr>
+		<tr><td>1</td><td>Imp: 4 infernal ash</td><td>Sprite: 4 fairy dust</td><td>Crawler: 4 elemental motes</td></tr>
+		<tr><td>2</td><td>Hellhound: 2 hellhound fangs</td><td>Glimmerwing: 2 iridescent scales</td><td>Warden: 2 elemental shards</td></tr>
+		<tr><td>3</td><td>Watcher: 1 infernal core</td><td>Dryad: 1 heartwood core</td><td>Behemoth: 1 elemental fragment</td></tr>
+		<tr><td>4</td><td>Archfiend: 1 abyssal flame</td><td>Sylph: 1 sylvan essence</td><td>Colossus: 1 elemental relic</td></tr>
+		</table>
+		<ul>
+		<li><strong>Ordinary Ritual of Lycan Luring</strong> calls Leyline Lycans. Each drops one leyline shard. Save these for Tier 3 and 4 scrolls and the Void Dragon.</li>
+		<li><strong>Ordinary Ritual of Void Vexation</strong> calls Voidstone Obelisks. Each drops one voidstone.</li>
+		<li><strong>Supreme Ritual of Void Dragon Calling</strong> calls a single Void Dragon. It drops three dragon rings and three spell-point books.</li>
+		</ul>
+		<p>Watchers close to melee range. Move away from a Behemoth's marked quake and leave room for knockback. Close the gap on a Sylph to avoid its ranged frostbolts, but beware its freezing touch. Lycans can blink toward targets who stay at a distance.</p>
+	"}
+
+/datum/book_entry/enchanting/scrolls
+	name = "05. Making and Applying Scrolls"
+
+/datum/book_entry/enchanting/scrolls/inner_book_html(mob/user)
+	return {"
+		<ol>
+		<li>Draw an <strong>Imbuement Array</strong> for Tier 1 or 2 scrolls, or a <strong>Greater Imbuement Array</strong> for any tier. You can set up the array back in town.</li>
+		<li>Put one blank scroll, one cinnabar, and the ingredients listed below on the floor within the array. The smaller array reaches one tile from its center and the greater array reaches two.</li>
+		<li>Click the array with an empty hand and choose the enchantment. A successful ritual consumes the ingredients and leaves the finished scroll on the array.</li>
+		<li>Hold the finished scroll and use it on compatible gear. Examine the scroll and the gear for their effects. Enchantments have limited space on each item. Fair Seeming and Revealing Light are activated by right-clicking the item while holding or wearing it.</li>
+		</ol>
+		<p><strong>Fair Seeming</strong> cleans grime after a brief channel and works on clothing and hand mirrors. <strong>Revealing Light</strong> toggles a white light and works on clothing and weapons.</p>
+		[scroll_recipe_table()]
+	"}
+
+/datum/book_entry/enchanting/scrolls/proc/scroll_recipe_table()
+	var/list/html = list("<table><tr><th>Tier</th><th>Enchantments</th><th>Additional ingredients</th></tr>")
+	for(var/datum/runeritual/enchanting/recipe as anything in subtypesof(/datum/runeritual/enchanting))
+		if(initial(recipe.blacklisted))
+			continue
+		var/datum/runeritual/enchanting/entry = new recipe
+		var/list/ingredients = list()
+		for(var/obj/item/item_path as anything in entry.required_atoms)
+			if(item_path == /obj/item/rogueore/cinnabar || item_path == /obj/item/paper/scroll)
+				continue
+			ingredients += "[entry.required_atoms[item_path]] &times; [html_encode(initial(item_path.name))]"
+		html += "<tr><td>[entry.tier]</td><td>[html_encode(entry.name)]</td><td>[ingredients.Join(", ")]</td></tr>"
+		qdel(entry)
+	html += "</table>"
+	return html.Join()

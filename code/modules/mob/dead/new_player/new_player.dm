@@ -53,11 +53,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 #ifdef MATURESERVER
 
 	if(message)
-		if(client)
-			if(GLOB.ooc_allowed)
-				client.ooc(message)
-			else
-				client.lobbyooc(message)
+		client?.ooc(message)
 
 #endif
 
@@ -732,6 +728,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		try_apply_character_post_equipment(humanc)
 		if(humanc.latejoin_dreamwalker_pending && !SSrole_class_handler.class_select_handlers[humanc.ckey])
 			humanc.finish_latejoin_dreamwalker()
+	character.update_energy(refill = TRUE)
 	log_manifest(character.mind.key,character.mind,character,latejoin = TRUE)
 	if(character.client)
 		character.client.update_ooc_verb_visibility()
@@ -925,6 +922,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	var/is_dragon = (mind?.assigned_role == "Dragon")
 
 	client.prefs.copy_to(H, antagonist = is_antag, skip_normal_prefs = is_gnoll, dragon_special_race = is_dragon)
+	if(!is_gnoll && H.craftingthing)
+		H.craftingthing.pin_profile_owner = H.roleplay_ad_owner
+		H.craftingthing.pin_profile_slot = H.roleplay_ad_slot
 	H.dna.update_dna_identity()
 	if(mind)
 		if(transfer_after)
@@ -944,10 +944,12 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	new_character = .
 
 	H.after_creation()
+	H.set_nutrition(rand(850, NUTRITION_LEVEL_FULL))
+	H.set_hydration(rand(850, HYDRATION_LEVEL_FULL))
 
 	if(transfer_after)
 		transfer_character()
-	GLOB.chosen_names += H.real_name
+	H.set_spawn_name_reservation(H.real_name)
 
 
 /// Clear a round-start assignment that never produced a body. The cleared role prevents double release.
@@ -975,7 +977,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		return FALSE
 	new_character = familiar
 	GLOB.familiar_queue -= spawn_client
-	GLOB.chosen_names += familiar.real_name
+	familiar.set_spawn_name_reservation(familiar.real_name)
 	return TRUE
 
 

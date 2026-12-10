@@ -3,6 +3,8 @@
 */
 /datum/class_select_handler
 	var/client/linked_client //the ss will link it!
+	/// Refill energy once the player's deferred starting class is equipped.
+	var/refill_energy_on_selection = FALSE
 	//Well, we basically need to fill out our options
 
 /*

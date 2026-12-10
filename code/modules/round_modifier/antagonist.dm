@@ -87,16 +87,8 @@
 	cost = 1
 	villain_events = list(/datum/round_event_control/antagonist/solo/assassins)
 
-/datum/round_modifier/rebel
-	name = "Rebellion"
-	desc = "The lowborn think to rule themselves!"
-	cost = 2
-	min_chaos = 1
-	villain_events = list(/datum/round_event_control/antagonist/solo/rebel)
-
 /datum/round_modifier/dreamwalker
 	name = "Dreamwalker"
 	desc = "Abyssor stirs in his slumber."
 	cost = 2
-	min_chaos = 2
 	villain_events = list(/datum/round_event_control/antagonist/solo/dreamwalker)

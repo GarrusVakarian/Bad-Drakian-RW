@@ -643,6 +643,8 @@
 					span_userdanger("My prosthetic [parse_zone(sublimb_grabbed)] was twisted off of me![C.next_attack_msg.Join()]"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, user)
 		to_chat(user, span_warning("I twisted [C]'s prosthetic [parse_zone(sublimb_grabbed)] off.[C.next_attack_msg.Join()]"))
 		limb_grabbed.drop_limb(TRUE)
+	else if(limb_grabbed.status == BODYPART_ROBOTIC && armor_block > 0 && limb_grabbed.owner == C && !(limb_grabbed.body_zone == sublimb_grabbed && isdoll(C)) && !(limb_grabbed.body_zone == BODY_ZONE_HEAD && isdullahan(C)))
+		to_chat(user, span_warning("Armor keeps the prosthetic in place."))
 	if(ishuman(user) && user.mind)
 		var/text = "[bodyzone2readablezone(user.zone_selected)]..."
 		user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)

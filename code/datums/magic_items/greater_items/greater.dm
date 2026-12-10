@@ -41,11 +41,10 @@
 	var/last_used
 
 /datum/magic_item/greater/phoenixguard/on_hit_response(obj/item/I, mob/living/carbon/human/owner, mob/living/carbon/human/attacker)
-	if(!try_start_cooldown(owner, PHOENIX_GUARD_COOLDOWN))
+	if(!valid_offensive_target(owner, attacker) || owner.has_status_effect(/datum/status_effect/debuff/enchantmenttriggered, "[type]"))
 		return
-	if(isliving(attacker) && attacker != owner)
-		attacker.adjust_fire_stacks(5)
-		attacker.ignite_mob()
+	if(apply_offensive_fire(attacker, 5))
+		try_start_cooldown(owner, PHOENIX_GUARD_COOLDOWN)
 		attacker.visible_message(span_danger("[I] sets [attacker] on fire!"))
 
 /datum/magic_item/greater/woundclosing
@@ -173,13 +172,6 @@
 
 		to_chat(user, span_notice("I feel mundane once more"))
 
-/datum/magic_item/greater/void
-	confirmed_hits_only = TRUE
-	offensive_cooldown = VOIDTOUCHED_COOLDOWN
-	name = "void touched"
-	description = "It seems to absorb light around it, existing partially outside reality."
-	var/list/last_used = list()
-
 /datum/magic_item/greater/lifesteal/apply_offensive_effect(obj/item/source, mob/living/user, mob/living/target)
 	var/damage_before = user.getBruteLoss() + user.getFireLoss() + user.getOxyLoss()
 	user.heal_ordered_damage(flat_heal, damage_heal_order)
@@ -212,23 +204,6 @@
 	if(!istype(applied) || QDELETED(applied))
 		return FALSE
 	target.visible_message(span_danger("[source] chills [target]!"))
-	return TRUE
-
-/datum/magic_item/greater/void/apply_offensive_effect(obj/item/source, mob/living/user, mob/living/target)
-	var/turf/origin = get_turf(target)
-	if(!origin)
-		return FALSE
-	var/list/possible_turfs = list()
-	for(var/turf/T in range(3, origin))
-		if(T.density || T == origin)
-			continue
-		possible_turfs += T
-	if(!length(possible_turfs))
-		return FALSE
-	target.forceMove(pick(possible_turfs))
-	if(get_turf(target) == origin)
-		return FALSE
-	to_chat(target, span_warning("You feel reality warp around you!"))
 	return TRUE
 
 #undef PHOENIX_GUARD_COOLDOWN

@@ -180,6 +180,12 @@
 		if(istype(legacy_chest))
 			legacy_chest.customizer_type = /datum/customizer/organ/breasts/ooze
 			legacy_chest.customizer_choice_type = /datum/customizer_choice/organ/breasts/animal/ooze
+	// Harpies used the human chest picker before gaining the Wild-Kin styles.
+	if(istype(species, /datum/species/harpy) && !get_customizer_entry_for_customizer_type(/datum/customizer/organ/breasts/animal))
+		var/datum/customizer_entry/organ/breasts/legacy_chest = get_customizer_entry_for_customizer_type(/datum/customizer/organ/breasts/human)
+		if(istype(legacy_chest))
+			legacy_chest.customizer_type = /datum/customizer/organ/breasts/animal
+			legacy_chest.customizer_choice_type = /datum/customizer_choice/organ/breasts/animal
 	/// Check if we have any customizer entries that don't match.
 	for(var/datum/customizer_entry/entry as anything in customizer_entries)
 		// Keep existing revenant appearances/settings when adding the Wild-Kin cloaca option.

@@ -30,11 +30,12 @@ GLOBAL_LIST_INIT(deadite_animal_migration_points, list())
 
 /datum/round_event_control/deadite_animal_migration
 	name = "Deadite Animal Migration"
-	track = EVENT_TRACK_MODERATE
+	// Keep this event available to admins without adding it to an automatic pool.
+	track = null
 	typepath = /datum/round_event/deadite_migration/deadite
-	weight = 3
+	weight = 0
 	max_occurrences = 2
-	min_players = 20
+	min_players = 5
 	earliest_start = 20 MINUTES
 
 	tags = list(
@@ -55,7 +56,7 @@ GLOBAL_LIST_INIT(deadite_animal_migration_points, list())
 		if(T)
 			migration_turfs += T
 
-	if(!length(migration_turfs))
+	if(length(migration_turfs) < 2)
 		return
 	
 	var/turf/start_turf = migration_turfs[2]
@@ -98,8 +99,7 @@ GLOBAL_LIST_INIT(deadite_animal_migration_points, list())
 	)
 
 /datum/round_event_control/deadite_animal_migration/canSpawnEvent(players_amt, gamemode, fake_check)
-	if(!LAZYLEN(GLOB.deadite_animal_migration_points))
-		return FALSE
+	return FALSE
 
 /datum/ai_behavior/find_next_deadite_migration_step
 	action_cooldown = 3 SECONDS

@@ -74,13 +74,6 @@
 		active_item = FALSE
 
 
-/datum/magic_item/mythic/chaos_storm
-	confirmed_hits_only = TRUE
-	offensive_cooldown = CHAOS_COOLDOWN
-	name = "chaos storm"
-	description = "Its crackles with unpredictable chaotic energy."
-	var/last_used
-
 /datum/magic_item/mythic/infernalflame/apply_offensive_effect(obj/item/source, mob/living/user, mob/living/target)
 	if(!apply_offensive_fire(target, 10))
 		return FALSE
@@ -92,35 +85,6 @@
 	if(!istype(applied) || QDELETED(applied))
 		return FALSE
 	target.visible_message(span_danger("[source] freezes [target] solid!"))
-	return TRUE
-
-/datum/magic_item/mythic/chaos_storm/apply_offensive_effect(obj/item/source, mob/living/user, mob/living/target)
-	var/health_before = target.health
-	switch(rand(1,5))
-		if(1)
-			if(!apply_offensive_fire(target, 5))
-				return FALSE
-			target.apply_damage(15, BURN)
-			to_chat(target, span_warning("Chaotic flames engulf you!"))
-		if(2)
-			target.apply_damage(10, BRUTE)
-			if(target.health >= health_before)
-				return FALSE
-			target.Knockdown(20)
-			target.drop_all_held_items()
-			to_chat(target, span_warning("Chaotic force slams into you!"))
-		if(3)
-			if(!target.electrocute_act(12, source, 1) || target.health >= health_before)
-				return FALSE
-			to_chat(target, span_warning("Chaotic lightning courses through you!"))
-		if(4)
-			var/datum/status_effect/offbalance = target.OffBalance(2.5 SECONDS)
-			if(!istype(offbalance) || QDELETED(offbalance))
-				return FALSE
-			to_chat(target, span_warning("Chaotic energy disrupts your coordination!"))
-		if(5)
-			target.confused += 2 SECONDS
-			to_chat(target, span_warning("Chaotic energy scrambles your thoughts!"))
 	return TRUE
 
 #undef INFERNAL_FLAME_COOLDOWN

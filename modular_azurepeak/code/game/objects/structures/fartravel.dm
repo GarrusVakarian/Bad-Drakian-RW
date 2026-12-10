@@ -68,7 +68,8 @@
 			if(removing_bounty.target == departing_mob.real_name)
 				GLOB.head_bounties -= removing_bounty
 	var/mob/living/carbon/human/original_body = departing_mob.get_real_body()
-	GLOB.chosen_names -= original_body.real_name
+	if(istype(original_body))
+		original_body.set_spawn_name_reservation(null)
 	if(!mob_job)
 		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(WANDERERS, FALSE)], departing_mob.mobid)
 	else
