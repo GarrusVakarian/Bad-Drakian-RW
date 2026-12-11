@@ -1083,28 +1083,37 @@
 
 /obj/machinery/light/rogue/campfire/update_icon()
 	. = ..()
-	cut_overlays()
 	if(!on)
 		if(boilloop?.loop_started)
 			boilloop.stop()
 		cooking_generation++
 		cancel_stews()
+	update_cookware_overlays()
+
+/obj/machinery/light/rogue/campfire/proc/update_cookware_overlays()
+	cut_overlays()
 	if(pot)
-		var/mutable_appearance/pot_overlay = mutable_appearance(pot)
+		var/mutable_appearance/pot_overlay = new(pot)
 		pot_overlay.transform *= 0.85
+		pot_overlay.pixel_x = 0
 		pot_overlay.pixel_y = -6
 		pot_overlay.layer = layer + 0.1
+		pot_overlay.appearance_flags |= RESET_COLOR
 		add_overlay(pot_overlay)
 	if(pan)
-		var/mutable_appearance/pan_overlay = mutable_appearance(pan)
+		var/mutable_appearance/pan_overlay = new(pan)
 		pan_overlay.transform *= 0.85
+		pan_overlay.pixel_x = 0
 		pan_overlay.pixel_y = -6
 		pan_overlay.layer = layer + 0.1
+		pan_overlay.appearance_flags |= RESET_COLOR
 		add_overlay(pan_overlay)
 		if(pan_food)
-			var/mutable_appearance/food_overlay = mutable_appearance(pan_food)
+			var/mutable_appearance/food_overlay = new(pan_food)
+			food_overlay.pixel_x = 0
 			food_overlay.pixel_y = -3
 			food_overlay.layer = layer + 0.2
+			food_overlay.appearance_flags |= RESET_COLOR
 			add_overlay(food_overlay)
 
 /obj/machinery/light/rogue/campfire/attack_right(mob/user)
