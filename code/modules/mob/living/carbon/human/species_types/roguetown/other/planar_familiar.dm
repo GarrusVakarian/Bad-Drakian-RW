@@ -4,6 +4,7 @@
 	var/list/planar_speech
 	var/turf/shell_origin
 	var/planar_tier = 0
+	var/list/planar_start_spells = list()
 	var/list/first_night_spells
 	var/list/second_night_spells
 	var/obj/planar_shell
@@ -35,6 +36,10 @@
 		UnregisterSignal(SSdcs, COMSIG_GLOB_NIGHTFALL)
 	to_chat(src, span_notice("As another night falls, my powers grow."))
 
+/mob/living/carbon/human/species/familiar/planar/grant_awakening_abilities()
+	for(var/spell_path in (inherent_spell | planar_start_spells))
+		grant_planar_spell(new spell_path)
+
 /mob/living/carbon/human/species/familiar/planar/proc/grant_planar_spell(obj/effect/proc_holder/spell/power)
 	power.required_familiar_body = WEAKREF(src)
 	mind.AddSpell(power)
@@ -45,16 +50,18 @@
 		animate(src, alpha = initial(alpha), time = 0)
 	return ..()
 
-/mob/living/carbon/human/species/familiar/planar/proc/finish_fey_shroud(expires_at)
+/mob/living/carbon/human/species/familiar/planar/proc/finish_fey_shroud(expires_at, announce_fade = FALSE)
 	if(mob_timers[MT_INVISIBILITY] != expires_at)
 		return
 	if(stat == DEAD)
 		animate(src, alpha = initial(alpha), time = 0)
 	else
 		update_sneak_invis(TRUE)
+		if(announce_fade)
+			visible_message(span_warning("[name] fades back into view."), span_notice("You become visible again."))
 
 /mob/living/carbon/human/species/familiar/planar/proc/enter_planar_shell(obj/shell)
-	if(!isturf(loc) || QDELETED(shell) || planar_shell || pulledby || buckled)
+	if(stoneform || !isturf(loc) || QDELETED(shell) || planar_shell || pulledby || buckled)
 		return FALSE
 	shell_origin = loc
 	planar_shell = shell
@@ -121,11 +128,15 @@
 	flight_capable = TRUE
 	pass_flags = PASSMOB | PASSTABLE
 	STASPD = 12
-	inherent_spell = list(/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar)
+	planar_start_spells = list(/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar)
 	first_night_spells = list(/obj/effect/proc_holder/spell/self/fey_shroud, /obj/effect/proc_holder/spell/self/natures_bounty)
 	second_night_spells = list(/obj/effect/proc_holder/spell/self/alchemical_stomach, /obj/effect/proc_holder/spell/invoked/alchemical_bite)
 	var/datum/reagents/alchemical_reserve
 	var/list/brew_ingredients
+
+/mob/living/carbon/human/species/familiar/planar/sprite/grant_awakening_abilities()
+	. = ..()
+	adjust_skillrank_up_to(/datum/skill/craft/alchemy, SKILL_LEVEL_APPRENTICE)
 
 /mob/living/carbon/human/species/familiar/planar/sprite/Initialize(mapload)
 	. = ..()
@@ -142,7 +153,7 @@
 /mob/living/carbon/human/species/familiar/planar/sprite/attackby(obj/item/item, mob/living/user, params)
 	if(alchemical_reserve && istype(item, /obj/item/alch) && user.a_intent == INTENT_HELP)
 		if(length(brew_ingredients) >= 4 || (locate(item.type) in brew_ingredients))
-			to_chat(user, span_notice("The Sprite can't take that ingredient."))
+			to_chat(user, span_notice("[src] can't take that ingredient."))
 			return TRUE
 		if(user.transferItemToLoc(item, src))
 			LAZYADD(brew_ingredients, item)
@@ -206,11 +217,12 @@
 	familiar_icon_state = "warden"
 	summoning_emote = "Raw earth erupts and gathers into a hulking figure!"
 	STACON = 8
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/familiar_create_stone)
+	planar_start_spells = list(/obj/effect/proc_holder/spell/self/familiar_create_stone)
 	first_night_spells = list(/obj/effect/proc_holder/spell/self/planar_shape, /obj/effect/proc_holder/spell/self/planar_shape/wall)
 	second_night_spells = list(/obj/effect/proc_holder/spell/self/planar_shape/greater)
 
-/mob/living/carbon/human/species/familiar/planar/elemental/proc/grant_crafting_skills()
+/mob/living/carbon/human/species/familiar/planar/elemental/grant_awakening_abilities()
+	. = ..()
 	for(var/skill in list(/datum/skill/craft/armorsmithing, /datum/skill/craft/weaponsmithing, /datum/skill/craft/blacksmithing, /datum/skill/craft/sewing))
 		adjust_skillrank_up_to(skill, SKILL_LEVEL_APPRENTICE)
 	adjust_skillrank_up_to(/datum/skill/craft/carpentry, SKILL_LEVEL_EXPERT)
@@ -237,7 +249,7 @@
 	desc = "A lesser hound of the Hells that radiates campfire warmth."
 	familiar_icon_state = "hellhound"
 	summoning_emote = "Flame erupts and takes the shape of a hound!"
-	inherent_spell = list(/obj/effect/proc_holder/spell/invoked/incendiary_bite, /obj/effect/proc_holder/spell/self/planar_shape/infernal, /obj/effect/proc_holder/spell/self/infernal_warmth)
+	planar_start_spells = list(/obj/effect/proc_holder/spell/invoked/incendiary_bite, /obj/effect/proc_holder/spell/self/planar_shape/infernal, /obj/effect/proc_holder/spell/self/infernal_warmth)
 	first_night_spells = list(/obj/effect/proc_holder/spell/self/infernal_flame)
 	second_night_spells = list(/obj/effect/proc_holder/spell/self/infernal_flame/surge)
 
@@ -295,7 +307,7 @@
 	desc = "A small draconic being with a voracious gleam in its eyes."
 	familiar_icon_state = "drakeling"
 	summoning_emote = "The drakeling opens its eyes, gleaming with hunger!"
-	inherent_spell = list(/obj/effect/proc_holder/spell/invoked/consume_familiar)
+	planar_start_spells = list(/obj/effect/proc_holder/spell/invoked/consume_familiar)
 	var/list/consumed_essences = list()
 
 /mob/living/carbon/human/species/familiar/planar/drakeling/proc/can_consume(mob/living/simple_animal/pet/familiar/prey)

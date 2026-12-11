@@ -297,7 +297,7 @@
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/pyroclastic_puff
-	name = "Pyroclastic_puff"
+	name = "Pyroclastic Puff"
 	recharge_time = 1 SECONDS
 	sound = list('sound/magic/whiteflame.ogg')
 
@@ -367,17 +367,10 @@
 	return FALSE
 
 /obj/effect/proc_holder/spell/self/phantasm_fade
-	name= "Phantasm Fade"
-	recharge_time = 2 MINUTES
-
-/obj/effect/proc_holder/spell/self/phantasm_fade/cast(list/targets, mob/living/carbon/human/species/familiar/whisper_stoat/user)
-	. = ..()
-	user.visible_message(span_warning("[user.name] starts to fade into thin air!"), span_notice("You start to become invisible!"))
-	animate(user, alpha = 0, time = 1 SECONDS, easing = EASE_IN)
-	user.set_invisibility_expiry(world.time + 15 SECONDS)
-	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living, update_sneak_invis), TRUE), 15 SECONDS)
-	addtimer(CALLBACK(user, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[user.name] fades back into view."), span_notice("You become visible again.")), 15 SECONDS)
-	return TRUE
+	parent_type = /obj/effect/proc_holder/spell/self/fey_shroud
+	name = "Phantasm Fade"
+	fade_in_time = 1 SECONDS
+	announce_fade = TRUE
 
 /obj/effect/proc_holder/spell/self/phantom_flicker
 	name= "Phantom Flicker"
@@ -494,10 +487,9 @@
 
 /obj/effect/proc_holder/spell/self/verdant_veil
 	name = "Verdant Veil"
-	desc = "Shrouds nearby allies in illusionary invisibility, broken if they move or act."
+	desc = "Veil nearby creatures from sight for five seconds. Antimagic can block the effect."
 	recharge_time = 30 SECONDS
 
-//I wanted a long duration aoe invisibility that would be broken by movement. But I can't make it work so, short duration it is.
 /obj/effect/proc_holder/spell/self/verdant_veil/cast(list/targets, mob/living/carbon/human/species/familiar/hollow_antlerling/user)
 	. = ..()
 	to_chat(user, span_notice("You exhale a shimmering cloud of forest illusion..."))

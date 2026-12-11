@@ -244,6 +244,12 @@
 			dat += "<br><b>Abilities:</b>"
 			for (var/ability_name in ability_blurbs)
 				dat += "<details><summary>[ability_name]</summary><div>[ability_blurbs[ability_name]]</div></details>"
+		var/list/progression = get_familiar_progression(familiar_specie)
+		for(var/stage in progression)
+			dat += "<br><b>[stage]</b><br>[progression[stage]]"
+		var/bond_description = get_familiar_bond_description(familiar_specie)
+		if(bond_description)
+			dat += "<br><b>Summoner bond</b><br>[bond_description]"
 
 	if (client in GLOB.familiar_queue)
 		dat += "<br><a href='?_src_=familiar_prefs;preference=familiar_queue;task=leave'>Leave Queue</a>"
@@ -263,6 +269,66 @@
 	popup.set_content(dat.Join())
 	popup.open()
 
+/// Describe the bonuses from the original familiar bonds alongside their abilities.
+/datum/familiar_prefs/proc/get_familiar_bond_description(mob/living/simple_animal/pet/familiar/familiar_type)
+	var/static/list/bonuses = list(
+		/datum/status_effect/buff/familiar/settled_weight = "+1 Strength",
+		/datum/status_effect/buff/familiar/silver_glance = "+1 Perception",
+		/datum/status_effect/buff/familiar/threaded_thoughts = "+1 Intelligence",
+		/datum/status_effect/buff/familiar/quiet_resilience = "+1 Willpower",
+		/datum/status_effect/buff/familiar/desert_bred_tenacity = "+1 Willpower",
+		/datum/status_effect/buff/familiar/lightstep = "+1 Speed",
+		/datum/status_effect/buff/familiar/soft_favor = "+1 Speed",
+		/datum/status_effect/buff/familiar/burdened_coil = "+1 Strength",
+		/datum/status_effect/buff/familiar/starseam = "+1 Perception and +1 Luck",
+		/datum/status_effect/buff/familiar/steady_spark = "+1 Intelligence and +1 Constitution",
+		/datum/status_effect/buff/familiar/subtle_slip = "+1 Speed",
+		/datum/status_effect/buff/familiar/noticed_thought = "+1 Perception and +1 Intelligence",
+		/datum/status_effect/buff/familiar/worn_stone = "+1 Strength",
+	)
+	var/datum/status_effect/buff/familiar/buff_type = initial(familiar_type.buff_given)
+	if(!ispath(buff_type, /datum/status_effect/buff/familiar))
+		return null
+	var/bonus = bonuses[buff_type]
+	if(bonus)
+		return "Your summoner gains [bonus]."
+	var/atom/movable/screen/alert/buff_alert = initial(buff_type.alert_type)
+	var/list/ability_blurbs = GLOB.familiar_ability_blurbs[familiar_type]
+	return ability_blurbs[initial(buff_alert.name)]
+
+/// Player-facing progression shared by the setup window and the species picker.
+/datum/familiar_prefs/proc/get_familiar_progression(mob/living/simple_animal/pet/familiar/familiar_type)
+	if(familiar_type == /mob/living/simple_animal/pet/familiar/magicat)
+		return list(
+			"At awakening" = "Grasp of the Void draws loose items to you.",
+			"First night" = "Penumbral Shroud hides you in shadow for 15 seconds.",
+			"Second night" = "Aberrant Beam fires a bolt of void energy.",
+		)
+	var/plane = familiar_type == /mob/living/simple_animal/pet/familiar/bigdog ? "elemental" : initial(familiar_type.familiar_plane)
+	switch(plane)
+		if("fae")
+			var/first_night = "Fey Shroud hides you for 15 seconds. Nature's Bounty draws crops and herbs from the ground."
+			if(familiar_type == /mob/living/simple_animal/pet/familiar/whisper_stoat)
+				first_night = "Nature's Bounty draws crops and herbs from the ground."
+			return list(
+				"At awakening" = "Flight and Grasp of Nature, which draws loose items to you.",
+				"First night" = first_night,
+				"Second night" = "Alchemical Stomach brews up to 90 drams. Alchemical Bite transfers up to five drams.",
+			)
+		if("elemental")
+			return list(
+				"At awakening" = "Crafting skills and Create Stone.",
+				"First night" = "Earthen Forge and Wall Forme let you become a tool or a wall.",
+				"Second night" = "Greater Earthen Shaping conjures a tool or weapon at half durability.",
+			)
+		if("infernal")
+			return list(
+				"At awakening" = "Fire and lava immunity, cooking, Hearth Warmth, Incendiary Bite, and Arcyne Attunement to become a staff.",
+				"First night" = "Hellfyre Wave sends a line of flame ahead of you.",
+				"Second night" = "Infernal Surge sends flames around you.",
+			)
+	return null
+
 /// The picker displays the default sprites. Cache these at native resolution by species.
 /datum/familiar_prefs/proc/get_familiar_species_picker_details(list/options)
 	var/static/list/thumbnail_cache = list()
@@ -275,6 +341,13 @@
 			thumbnail = preview ? icon2base64(preview) : ""
 			thumbnail_cache[familiar_type] = thumbnail
 		var/list/ability_blurbs = GLOB.familiar_ability_blurbs[familiar_type]
+		var/list/progression = get_familiar_progression(familiar_type)
+		var/list/description = list(GLOB.familiar_lore_blurbs[familiar_type])
+		for(var/stage in progression)
+			description += "[stage] — [progression[stage]]"
+		var/bond_description = get_familiar_bond_description(familiar_type)
+		if(bond_description)
+			description += "Summoner bond — [bond_description]"
 		var/list/abilities = list()
 		var/datum/status_effect/buff/familiar/buff_type = initial(familiar_type.buff_given)
 		var/atom/movable/screen/alert/buff_alert = buff_type ? initial(buff_type.alert_type) : null
@@ -285,10 +358,10 @@
 				abilities += "[ability_name]: [ability_blurbs[ability_name]]"
 			else
 				abilities += ability_name
-		if(initial(familiar_type.flight_capable))
+		if(initial(familiar_type.flight_capable) && initial(familiar_type.familiar_plane) != "fae")
 			abilities |= "Flight"
 		details[name] = list(
-			"description" = GLOB.familiar_lore_blurbs[familiar_type],
+			"description" = jointext(description, "\n"),
 			"thumbnail" = thumbnail,
 			"subtitle" = jointext(abilities, " · "),
 		)
