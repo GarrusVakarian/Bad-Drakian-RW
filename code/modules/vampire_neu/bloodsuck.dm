@@ -125,7 +125,7 @@
 	if(!victim.clan && victim.mind && ishuman(victim) && !HAS_TRAIT(victim, TRAIT_UNLYCKERABLE) && VDrinker.generation > GENERATION_THINBLOOD && victim.get_blood_volume() <= BLOOD_VOLUME_BAD)
 		if(alert(src, "Would you like to sire a new spawn?", "THE CURSE OF KAIN", "MAKE IT SO", "I RESCIND") != "MAKE IT SO")
 			to_chat(src, span_warning("I decide [victim] is unworthy."))
-		else
+		else if(!QDELETED(VDrinker) && mind?.has_antag_datum(/datum/antagonist/vampire) == VDrinker && !QDELETED(victim))
 			INVOKE_ASYNC(victim, TYPE_PROC_REF(/mob/living/carbon/human, vampire_conversion_prompt), src)
 
 /mob/living/carbon/human/proc/vampire_conversion_prompt(mob/living/carbon/sire)
@@ -138,7 +138,10 @@
 
 	var/datum/mind/original_mind = mind
 
-	if(alert(src, "Would you like to rise as a vampire spawn? Warning: refusal may or may not mortally wound you.", "THE CURSE OF KAIN", "MAKE IT SO", "I RESCIND") != "MAKE IT SO")
+	var/choice = alert(src, "Would you like to rise as a vampire spawn? Warning: refusal may or may not mortally wound you.", "THE CURSE OF KAIN", "MAKE IT SO", "I RESCIND")
+	if(QDELETED(src) || QDELETED(sire) || QDELETED(VDrinker) || mind != original_mind || sire.mind?.has_antag_datum(/datum/antagonist/vampire) != VDrinker)
+		return FALSE
+	if(choice != "MAKE IT SO")
 		to_chat(sire, span_danger("Your victim twitches, yet the curse fails to take over. As if something otherworldly intervenes..."))
 		if(HAS_TRAIT_FROM(src, TRAIT_REFUSED_VAMP_CONVERT, REF(sire)))
 			return

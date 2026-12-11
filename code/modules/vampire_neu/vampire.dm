@@ -173,9 +173,11 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 		set_antag_hud(owner.current, antag_hud_name)
 
 /datum/antagonist/vampire/on_removal()
-	remove_antag_hud(antag_hud_type, owner.current)
+	SSmapping.retainer.vampires -= owner
+	remove_own_antag_hud()
 	if(ishuman(owner.current))
 		var/mob/living/carbon/human/vampdude = owner.current
+		vampdude.exit_frenzymod()
 		// Remove the clan when losing antagonist status
 		vampdude.set_clan(null)
 	owner.current?.hud_used?.shutdown_bloodpool()
