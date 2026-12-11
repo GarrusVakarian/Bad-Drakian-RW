@@ -21,6 +21,25 @@
 /mob/living/carbon/human/consistent/silver_cure_test/do_after_coefficent()
 	return 0.1
 
+/datum/unit_test/silver_cure_holy_skill/Run()
+	var/turf/site = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/consistent/recipient = allocate(/mob/living/carbon/human/consistent, site)
+	var/mob/living/carbon/human/consistent/silver_cure_test/officiant = allocate(/mob/living/carbon/human/consistent/silver_cure_test, site)
+	var/obj/item/quicksilver/poultice = allocate(/obj/item/quicksilver, site)
+	allocate(/obj/structure/fluff/psycross, get_step(site, EAST))
+	officiant.set_patron(/datum/patron/divine/astrata)
+	officiant.mind_initialize()
+	recipient.mind_initialize()
+	TEST_ASSERT_EQUAL(recipient.can_accept_vampire_conversion(), TRUE, "An unprotected mortal must be eligible for conversion")
+	officiant.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_JOURNEYMAN)
+	poultice.anoint(recipient, officiant)
+	TEST_ASSERT_EQUAL(!!HAS_TRAIT(recipient, TRAIT_SILVER_BLESSED), FALSE, "A Journeyman must not be able to anoint")
+	TEST_ASSERT_EQUAL(poultice.miracle_use, 0, "An unqualified attempt must not use the poultice")
+	officiant.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_EXPERT)
+	poultice.anoint(recipient, officiant)
+	TEST_ASSERT_EQUAL(!!HAS_TRAIT(recipient, TRAIT_SILVER_BLESSED), TRUE, "An Expert must be able to anoint")
+	TEST_ASSERT_EQUAL(recipient.can_accept_vampire_conversion(), FALSE, "Silver applied after a siring offer must invalidate acceptance")
+
 /datum/unit_test/cure_alpha_with_quicksilver/Run()
 	var/turf/site = run_loc_floor_bottom_left
 	var/turf/cross_site = get_step(site, EAST)

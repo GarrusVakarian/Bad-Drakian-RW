@@ -129,7 +129,7 @@
 			INVOKE_ASYNC(victim, TYPE_PROC_REF(/mob/living/carbon/human, vampire_conversion_prompt), src)
 
 /mob/living/carbon/human/proc/vampire_conversion_prompt(mob/living/carbon/sire)
-	if(!mind)
+	if(!can_accept_vampire_conversion())
 		return
 
 	var/datum/antagonist/vampire/VDrinker = sire?.mind?.has_antag_datum(/datum/antagonist/vampire)
@@ -139,7 +139,7 @@
 	var/datum/mind/original_mind = mind
 
 	var/choice = alert(src, "Would you like to rise as a vampire spawn? Warning: refusal may or may not mortally wound you.", "THE CURSE OF KAIN", "MAKE IT SO", "I RESCIND")
-	if(QDELETED(src) || QDELETED(sire) || QDELETED(VDrinker) || mind != original_mind || sire.mind?.has_antag_datum(/datum/antagonist/vampire) != VDrinker)
+	if(QDELETED(src) || QDELETED(sire) || QDELETED(VDrinker) || mind != original_mind || sire.mind?.has_antag_datum(/datum/antagonist/vampire) != VDrinker || !can_accept_vampire_conversion())
 		return FALSE
 	if(choice != "MAKE IT SO")
 		to_chat(sire, span_danger("Your victim twitches, yet the curse fails to take over. As if something otherworldly intervenes..."))
@@ -154,7 +154,7 @@
 	if(sire.stat == DEAD) // If you accept the prompt as a corpse, you get turned into a corpse vampire, which RR's you pretty much
 		return FALSE
 
-	if(HAS_TRAIT(src, TRAIT_UNLYCKERABLE)) // Cannot turn Gnolls to Sires
+	if(!sire.clan)
 		return FALSE
 
 	revive(full_heal = TRUE)
@@ -165,3 +165,7 @@
 	mind?.add_antag_datum(new_antag)
 	adjust_bloodpool(500)
 	remove_sleep_depravation(TRUE)
+
+/// Recheck after consent in case the recipient was anointed or converted while deciding.
+/mob/living/carbon/human/proc/can_accept_vampire_conversion()
+	return mind && !clan && !HAS_TRAIT(src, TRAIT_SILVER_BLESSED) && !HAS_TRAIT(src, TRAIT_UNLYCKERABLE) && !mind.has_antag_datum(/datum/antagonist/vampire)
