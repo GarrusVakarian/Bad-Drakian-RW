@@ -2161,7 +2161,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		var/previous_choice = bite_venom_choice
 		var/static/list/details = list(
 			"Lamia Venom" = list("description" = "Drains stamina when the target has at least half left. It can blur their senses and make them feel a burning sensation. Lamias are immune."),
-			"Emberwine" = list("description" = "An aphrodisiac with a delayed onset. It raises arousal and can briefly immobilize a target in medium or heavy armor. Repeated doses can cause intoxication, overdose, or addiction. Requires the target's erotic content preference."),
+			"Emberwine" = list("description" = "After a delay, raises arousal and lowers Strength by 1, Willpower and Speed by 2, and Intelligence by 3. Targets in medium or heavy armor can briefly be immobilized. Repeated doses can cause intoxication, overdose, or addiction. Requires the target's erotic content preference."),
 			"Paralytic Venom" = list("description" = "Aragn spider venom causes repeated five-second bouts of paralysis. Constitution, Willpower, Strength, and Fortune help the target resist and clear it."),
 			"Sleep Venom" = list("description" = "Zizo's Bane makes the target drowsy before putting them to sleep for 20 seconds. If they are in combat mode when first dosed, it only slows them."),
 		)

@@ -10,6 +10,12 @@
 	addiction_permanent = TRUE
 	color = "#721a46"
 	var/aphrodisiac_bonus = 0
+	/// Invalidates an overdose callback whenever this dose stops metabolizing.
+	var/metabolism_generation = 0
+	var/overdose_active = FALSE
+
+/datum/reagent/consumable/ethanol/beer/emberwine/proc/can_affect(mob/living/carbon/human/C)
+	return istype(C) && !QDELETED(C) && C.sexcon && C.client?.prefs?.sexable
 
 /datum/reagent/consumable/ethanol/beer/emberwine/on_mob_metabolize(mob/living/carbon/human/C)
 	if(C?.patron && istype(C.patron, /datum/patron/inhumen/baotha))
@@ -17,19 +23,30 @@
 	else
 		overdose_threshold = initial(overdose_threshold)
 	..()
-	if(!C?.client?.prefs?.sexable || !C.sexcon)
+	if(!can_affect(C))
 		volume = 0
 		return
 	C.sexcon.aphrodisiac += 1
 	aphrodisiac_bonus += 1
 
 /datum/reagent/consumable/ethanol/beer/emberwine/on_mob_end_metabolize(mob/living/carbon/human/C)
+	metabolism_generation++
+	overdose_active = FALSE
+	overdosed = FALSE
+	metabolization_rate = initial(metabolization_rate)
 	if(C?.sexcon && aphrodisiac_bonus)
 		C.sexcon.aphrodisiac -= aphrodisiac_bonus
 	aphrodisiac_bonus = 0
 	..()
 
 /datum/reagent/consumable/ethanol/beer/emberwine/on_mob_life(mob/living/carbon/human/C)
+	if(!can_affect(C))
+		if(istype(C) && !QDELETED(C))
+			C.remove_status_effect(/datum/status_effect/debuff/emberwine)
+		holder?.del_reagent(type)
+		return FALSE
+	if(!metabolizing)
+		return FALSE
 	var/datum/sex_controller/S = C.sexcon
 	var/high_message = pick("Your stomach feels hot.", "Your skin feels prickly to the touch.", "Your loins throb involuntarily.", "Your heart beats irregularly.", "You feel cold sweat running down your neck.")
 	switch(current_cycle)
@@ -64,12 +81,19 @@
 	return ..()
 
 /datum/reagent/consumable/ethanol/beer/emberwine/overdose_start(mob/living/carbon/human/C)
+	if(!metabolizing || !can_affect(C))
+		return
 	if(current_cycle < 20)
 		current_cycle = 20
 		to_chat(C, "<span class='aphrodisiac'>You feel a warm glow spreading through your stomach.</span>")
-		sleep(10)
-	if(QDELETED(src) || QDELETED(C) || !C.sexcon)
+		addtimer(CALLBACK(src, PROC_REF(apply_overdose), C, metabolism_generation), 1 SECONDS)
 		return
+	apply_overdose(C, metabolism_generation)
+
+/datum/reagent/consumable/ethanol/beer/emberwine/proc/apply_overdose(mob/living/carbon/human/C, starting_generation)
+	if(QDELETED(src) || !metabolizing || metabolism_generation != starting_generation || !can_affect(C))
+		return
+	overdose_active = TRUE
 	to_chat(C, "<span class='aphrodisiac'>The glow in your stomach spreads, rushing to your head and warming your face.</span>")
 	metabolization_rate = 0.2 //Purges faster while overdosing because this is really debilitating
 	C.emote_erp("sexmoanhvy")
@@ -79,12 +103,16 @@
 	C.Stun(15)
 
 /datum/reagent/consumable/ethanol/beer/emberwine/overdose_process(mob/living/carbon/human/C)
+	if(!metabolizing || !overdose_active || !can_affect(C))
+		return
 	if(prob(5))
 		C.emote_erp("sexmoanhvy")
 		C.Stun(15)
 		C.set_blurriness(5)
 
 /datum/reagent/consumable/ethanol/beer/emberwine/addiction_act_stage3(mob/living/carbon/human/C)
+	if(!can_affect(C))
+		return
 	if(prob(20))
 		to_chat(C, span_danger("I have an intense craving for [name]."))
 		C.sexcon.adjust_arousal(5)
@@ -95,6 +123,8 @@
 	return
 
 /datum/reagent/consumable/ethanol/beer/emberwine/addiction_act_stage4(mob/living/carbon/human/C)
+	if(!can_affect(C))
+		return
 	var/datum/sex_controller/S = C.sexcon
 	if(!S.arousal_frozen)
 		S.arousal_frozen = TRUE

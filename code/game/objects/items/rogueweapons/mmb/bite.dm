@@ -321,7 +321,8 @@
 	var/reagent_type = bite_venom
 	if(reagent_type == /datum/reagent/sleep_powder/bite && target.cmode)
 		reagent_type = /datum/reagent/sleep_powder/bite/combat
-	if(!target.reagents?.add_reagent(reagent_type, STACON / 4))
+	var/dose = reagent_type == /datum/reagent/toxin/spidervenom_paralytic ? 1 : STACON / 4
+	if(!target.reagents?.add_reagent(reagent_type, dose))
 		return FALSE
 	to_chat(src, span_necrosis("You inject venom into [target]!"))
 	return TRUE
