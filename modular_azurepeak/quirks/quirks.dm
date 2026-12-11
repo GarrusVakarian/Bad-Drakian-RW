@@ -17,6 +17,27 @@
 		return "Licker"
 	return ..()
 
+GLOBAL_LIST_INIT(bite_venom_types, list(
+	"Lamia Venom" = /datum/reagent/lam_venom,
+	"Emberwine" = /datum/reagent/consumable/ethanol/beer/emberwine,
+	"Paralytic Venom" = /datum/reagent/toxin/spidervenom_paralytic,
+	"Sleep Venom" = /datum/reagent/sleep_powder/bite,
+))
+
+/proc/sanitize_bite_venom_choice(choice)
+	return (istext(choice) && (choice in GLOB.bite_venom_types)) ? choice : "Lamia Venom"
+
+/datum/quirk/venomous_bite
+	name = "Venomous Bite"
+	point_cost = 3
+	desc = "My bite carries a venom of my choosing."
+	custom_text = "After biting someone, chew to inject venom if you damage them and cause a wound. Use the button below to choose what your venom does. If you use it on another player, follow up with a roleplay scene, even if you used it in combat."
+	added_traits = list(TRAIT_VENOMOUS)
+	carries_to_beast_form = TRUE
+
+/datum/quirk/venomous_bite/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
+	form.bite_venom = original.bite_venom
+
 /datum/quirk/amphibious
 	carries_to_beast_form = TRUE
 	name = "Amphibious"

@@ -175,6 +175,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 			continue
 		if(Q.carries_to_beast_form)
 			LAZYOR(character.beast_form_quirks, Q)
+		if(istype(Q, /datum/quirk/venomous_bite))
+			character.bite_venom = GLOB.bite_venom_types[sanitize_bite_venom_choice(player.prefs.bite_venom_choice)]
 		if(istype(Q, /datum/quirk/hunted))
 			character.gnoll_tracking_unwarned = player.prefs.gnoll_tracking_unwarned == TRUE
 		if(istype(Q, /datum/quirk/virgin))

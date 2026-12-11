@@ -1,3 +1,6 @@
+/mob/living/carbon/human
+	var/bite_venom = /datum/reagent/lam_venom
+
 /datum/intent/bite
 	name = "bite"
 	chargedrain = 0
@@ -280,14 +283,8 @@
 				if(!existing_zombie && caused_wound?.zombie_infect_attempt(user))   // infect_attempt on wound
 					to_chat(user, span_danger("You feel your gift trickling into [C]'s wound...")) //message to the zombie they infected the target
 
-			/*
-				LAMIA CHEW. VENOM INJECTION.
-			*/
 			if(HAS_TRAIT(user, TRAIT_VENOMOUS))
-				if(C.reagents)
-					var/poison = user.STACON/4
-					C.reagents.add_reagent(/datum/reagent/lam_venom, poison)
-					to_chat(user, span_necrosis("You inject venom into [C]!"))
+				user.inject_bite_venom(C)
 
 /*
 	Code below is for a zombie smashing the brains of unit. The code expects the brain to be part of the head which is not the case with AP. Kept for posterity in case it's used in an overhaul.
@@ -315,6 +312,19 @@
 	to_chat(user, span_danger("I bite [C]'s [parse_zone(sublimb_grabbed)].[C.next_attack_msg.Join()]"))
 	C.next_attack_msg.Cut()
 	log_combat(user, C, "limb chewed [sublimb_grabbed] ")
+
+/mob/living/carbon/human/proc/inject_bite_venom(mob/living/carbon/target)
+	if(bite_venom == /datum/reagent/consumable/ethanol/beer/emberwine)
+		var/mob/living/carbon/human/recipient = target
+		if(!istype(recipient) || !recipient.sexcon || !recipient.client?.prefs?.sexable)
+			return FALSE
+	var/reagent_type = bite_venom
+	if(reagent_type == /datum/reagent/sleep_powder/bite && target.cmode)
+		reagent_type = /datum/reagent/sleep_powder/bite/combat
+	if(!target.reagents?.add_reagent(reagent_type, STACON / 4))
+		return FALSE
+	to_chat(src, span_necrosis("You inject venom into [target]!"))
+	return TRUE
 
 //this is for carbon mobs being drink only
 /obj/item/grabbing/bite/proc/drinklimb(mob/living/user) //implies limb_grabbed and sublimb are things

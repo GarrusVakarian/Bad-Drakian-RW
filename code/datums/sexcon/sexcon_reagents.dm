@@ -9,6 +9,7 @@
 	addiction_threshold = 12 //Three sips, or a full goblet if properly mixed with two other reagents to hide the taste.
 	addiction_permanent = TRUE
 	color = "#721a46"
+	var/aphrodisiac_bonus = 0
 
 /datum/reagent/consumable/ethanol/beer/emberwine/on_mob_metabolize(mob/living/carbon/human/C)
 	if(C?.patron && istype(C.patron, /datum/patron/inhumen/baotha))
@@ -16,13 +17,16 @@
 	else
 		overdose_threshold = initial(overdose_threshold)
 	..()
-	if(!C?.client?.prefs?.sexable)
+	if(!C?.client?.prefs?.sexable || !C.sexcon)
 		volume = 0
 		return
 	C.sexcon.aphrodisiac += 1
+	aphrodisiac_bonus += 1
 
 /datum/reagent/consumable/ethanol/beer/emberwine/on_mob_end_metabolize(mob/living/carbon/human/C)
-	C.sexcon.aphrodisiac -= 1
+	if(C?.sexcon && aphrodisiac_bonus)
+		C.sexcon.aphrodisiac -= aphrodisiac_bonus
+	aphrodisiac_bonus = 0
 	..()
 
 /datum/reagent/consumable/ethanol/beer/emberwine/on_mob_life(mob/living/carbon/human/C)
@@ -64,10 +68,13 @@
 		current_cycle = 20
 		to_chat(C, "<span class='aphrodisiac'>You feel a warm glow spreading through your stomach.</span>")
 		sleep(10)
+	if(QDELETED(src) || QDELETED(C) || !C.sexcon)
+		return
 	to_chat(C, "<span class='aphrodisiac'>The glow in your stomach spreads, rushing to your head and warming your face.</span>")
 	metabolization_rate = 0.2 //Purges faster while overdosing because this is really debilitating
 	C.emote_erp("sexmoanhvy")
 	C.sexcon.aphrodisiac += 1
+	aphrodisiac_bonus += 1
 	C.Jitter(20)
 	C.Stun(15)
 
