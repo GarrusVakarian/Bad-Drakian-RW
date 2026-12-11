@@ -50,16 +50,6 @@
 		animate(src, alpha = initial(alpha), time = 0)
 	return ..()
 
-/mob/living/carbon/human/species/familiar/planar/proc/finish_fey_shroud(expires_at, announce_fade = FALSE)
-	if(mob_timers[MT_INVISIBILITY] != expires_at)
-		return
-	if(stat == DEAD)
-		animate(src, alpha = initial(alpha), time = 0)
-	else
-		update_sneak_invis(TRUE)
-		if(announce_fade)
-			visible_message(span_warning("[name] fades back into view."), span_notice("You become visible again."))
-
 /mob/living/carbon/human/species/familiar/planar/proc/enter_planar_shell(obj/shell)
 	if(stoneform || !isturf(loc) || QDELETED(shell) || planar_shell || pulledby || buckled)
 		return FALSE

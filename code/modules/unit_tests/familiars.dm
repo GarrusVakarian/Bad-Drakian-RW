@@ -244,7 +244,7 @@
 	fae.death(nocutscene = TRUE)
 	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "The familiar's body stayed invisible after dying")
 	TEST_ASSERT(fae.mob_timers[MT_INVISIBILITY] < world.time, "Fey Shroud was not cleared on death")
-	fae.finish_fey_shroud(expires_at)
+	fae.finish_familiar_invisibility(expires_at)
 	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "The old Shroud timer changed the corpse's visibility")
 
 /datum/unit_test/planar_bite_and_fire
@@ -442,3 +442,46 @@
 	toad.leave_planar_shell()
 	TEST_ASSERT_EQUAL(toad.stoneform, FALSE, "Leaving the shell changed the Toad's disguise")
 	qdel(toad_mind)
+
+/// Familiar invisibility should last until the currently active effect expires.
+/datum/unit_test/familiar_invisibility_overlap/Run()
+	var/turf/floor = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, floor)
+	var/mob/living/carbon/human/species/familiar/hollow_antlerling/antlerling = allocate(/mob/living/carbon/human/species/familiar/hollow_antlerling, floor)
+	var/obj/effect/proc_holder/spell/self/fey_shroud/shroud = allocate(/obj/effect/proc_holder/spell/self/fey_shroud)
+	var/obj/effect/proc_holder/spell/self/verdant_veil/veil = allocate(/obj/effect/proc_holder/spell/self/verdant_veil)
+
+	shroud.cast(list(), fae)
+	var/long_expiry = fae.mob_timers[MT_INVISIBILITY]
+	TEST_ASSERT(long_expiry > world.time + 5 SECONDS, "Fey Shroud did not set its normal longer duration")
+	veil.cast(list(), antlerling)
+	TEST_ASSERT_EQUAL(fae.mob_timers[MT_INVISIBILITY], long_expiry, "Verdant Veil cut an active Fey Shroud short")
+
+	fae.set_invisibility_expiry(0)
+	veil.cast(list(), antlerling)
+	var/short_expiry = fae.mob_timers[MT_INVISIBILITY]
+	TEST_ASSERT_EQUAL(short_expiry, world.time + 5 SECONDS, "Verdant Veil did not set its normal shorter duration")
+	shroud.cast(list(), fae)
+	var/replacement_expiry = fae.mob_timers[MT_INVISIBILITY]
+	TEST_ASSERT(replacement_expiry > short_expiry, "Fey Shroud did not extend Verdant Veil")
+	sleep(6 SECONDS)
+	TEST_ASSERT_EQUAL(fae.mob_timers[MT_INVISIBILITY], replacement_expiry, "An obsolete timer changed the longer duration")
+	TEST_ASSERT_EQUAL(fae.alpha, 0, "The old Verdant Veil timer revealed a familiar still under Fey Shroud")
+	sleep(replacement_expiry - world.time + 2 SECONDS)
+	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "Fey Shroud did not reveal the familiar when the longer effect ended")
+
+/// A Starseer reveal should cancel the spell so a fresh Veil can hide the target again.
+/datum/unit_test/familiar_invisibility_reveal/Run()
+	var/turf/floor = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, floor)
+	var/mob/living/carbon/human/species/familiar/hollow_antlerling/antlerling = allocate(/mob/living/carbon/human/species/familiar/hollow_antlerling, floor)
+	var/mob/living/carbon/human/species/familiar/starfield_crow/zad = allocate(/mob/living/carbon/human/species/familiar/starfield_crow, floor)
+	var/obj/effect/proc_holder/spell/self/fey_shroud/shroud = allocate(/obj/effect/proc_holder/spell/self/fey_shroud)
+	var/obj/effect/proc_holder/spell/self/starseers_cry/cry = allocate(/obj/effect/proc_holder/spell/self/starseers_cry)
+	var/obj/effect/proc_holder/spell/self/verdant_veil/veil = allocate(/obj/effect/proc_holder/spell/self/verdant_veil)
+	shroud.cast(list(), fae)
+	TEST_ASSERT(fae.mob_timers[MT_INVISIBILITY] > world.time + 5 SECONDS, "Fey Shroud did not apply before the Starseer reveal")
+	cry.cast(list(), zad)
+	TEST_ASSERT_EQUAL(fae.mob_timers[MT_INVISIBILITY], world.time, "Starseer's Cry left a revealed target's invisibility timer active")
+	veil.cast(list(), antlerling)
+	TEST_ASSERT_EQUAL(fae.mob_timers[MT_INVISIBILITY], world.time + 5 SECONDS, "A revealed target could not receive a fresh Verdant Veil")

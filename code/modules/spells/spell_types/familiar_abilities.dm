@@ -290,7 +290,10 @@
 		var/sneaking = living_mob.m_intent == MOVE_INTENT_SNEAK
 
 		if (invis_active || sneaking)
-			living_mob.update_sneak_invis(reset = TRUE)
+			if (invis_active)
+				living_mob.break_invisibility()
+			else
+				living_mob.update_sneak_invis(reset = TRUE)
 			living_mob.visible_message(span_danger("[living_mob.name] is revealed by a cosmic pulse!"), span_notice("You feel your concealment burn away."))
 			found_ping(get_turf(living_mob), user.client, "hidden")
 
@@ -485,6 +488,17 @@
 	do_teleport(user, target_location, forceMove = TRUE, channel = TELEPORT_CHANNEL_MAGIC)
 	user.visible_message(span_emote("A ripple in the air resolves into fur and paw. [user.name] pads silently into view."))
 
+/// Reveal a target only if this familiar spell still owns the invisibility expiry.
+/mob/living/proc/finish_familiar_invisibility(expires_at, announce_fade = FALSE)
+	if(mob_timers[MT_INVISIBILITY] != expires_at)
+		return
+	if(stat == DEAD)
+		animate(src, alpha = initial(alpha), time = 0)
+	else
+		update_sneak_invis(TRUE)
+		if(announce_fade)
+			visible_message(span_warning("[name] fades back into view."), span_notice("You become visible again."))
+
 /obj/effect/proc_holder/spell/self/verdant_veil
 	name = "Verdant Veil"
 	desc = "Veil nearby creatures from sight for five seconds. Antimagic can block the effect."
@@ -495,8 +509,9 @@
 	to_chat(user, span_notice("You exhale a shimmering cloud of forest illusion..."))
 	user.visible_message(span_warning("[user.name] releases a swirl of glowing leaves!"), span_notice("You feel the forest's stillness wrap around you."))
 
+	var/expires_at = world.time + 5 SECONDS
 	for (var/mob/living/nearby_mob in range(1, user))
-		if (nearby_mob == user || isobserver(nearby_mob))
+		if (nearby_mob == user || isobserver(nearby_mob) || nearby_mob.mob_timers[MT_INVISIBILITY] >= expires_at)
 			continue
 
 		if (nearby_mob.anti_magic_check(TRUE, TRUE))
@@ -505,12 +520,9 @@
 		nearby_mob.visible_message(span_warning("[nearby_mob] starts to fade into thin air!"), span_notice("You start to become invisible!"))
 		animate(nearby_mob, alpha = 0, time = 1 SECONDS, easing = EASE_IN)
 
-		nearby_mob.set_invisibility_expiry(world.time + 5 SECONDS)
-		// Apply invis and visual feedback
+		nearby_mob.set_invisibility_expiry(expires_at)
 		nearby_mob.update_sneak_invis()
-
-		// Schedule end of duration
-		addtimer(CALLBACK(nearby_mob, TYPE_PROC_REF(/mob/living, update_sneak_invis), TRUE), 5 SECONDS)
+		addtimer(CALLBACK(nearby_mob, TYPE_PROC_REF(/mob/living, finish_familiar_invisibility), expires_at), 5 SECONDS)
 
 	return TRUE
 
