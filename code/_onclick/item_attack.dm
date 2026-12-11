@@ -772,7 +772,7 @@
 			else
 				use_override = TRUE
 	var/message_hit_area = ""
-	hit_area = parse_zone(hit_area, BP)
+	hit_area = parse_zone(hit_area, BP, precise_taur_hit = TRUE)
 	if(user.used_intent)
 		if(!use_override)
 			message_verb = "[pick(user.used_intent.attack_verb)]"
