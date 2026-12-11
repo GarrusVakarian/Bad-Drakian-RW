@@ -573,10 +573,11 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 /datum/quirk/secondvoice
 	name = "Second Voice"
 	desc = "From performance, deception, or by a need to change yourself in uncanny ways, you've acquired a second, perfect voice. You may switch between them at any point."
-	custom_text = "Grants access to a new 'Memory' tab. It will have the options for setting and changing your voice."
+	custom_text = "Customize and preview your second vocal bark here. Use Swap Voice in the IC tab to change voices, and Change Second Voice to choose its chat color."
 	incompatible_vices = list(/datum/charflaw/mute, /datum/charflaw/unintelligible)
 
 /datum/quirk/secondvoice/apply_to_human(mob/living/carbon/human/recipient)
+	recipient.second_voice_bark = recipient.client?.prefs?.second_voice_bark?.Copy()
 	recipient.verbs += /mob/living/carbon/human/proc/changevoice
 	recipient.verbs += /mob/living/carbon/human/proc/swapvoice
 
