@@ -165,6 +165,7 @@ GLOBAL_VAR_INIT(free_rot_cure_claimed, FALSE)
 	profit_id = list("Head Physician","Apothecary")
 	categories = list(
 		"Potions",
+		"Poultices",
 	)
 	categories_gamer = list()
 

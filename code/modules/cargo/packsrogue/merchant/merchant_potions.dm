@@ -12,6 +12,12 @@
 	cost = 240
 	contains = list(/obj/item/reagent_containers/glass/bottle/alchemical/rogue/rotcure/single_dose)
 
+/datum/supply_pack/rogue/potions/quicksilver
+	name = "Quicksilver Poultice"
+	group = "Poultices"
+	cost = 120
+	contains = list(/obj/item/quicksilver)
+
 /datum/supply_pack/rogue/potions/healthpot
 	name = "Healing Potion"
 	cost = 25
