@@ -57,13 +57,16 @@
 			return "I already have a living familiar."
 	return null
 
-/// Lets a lobby player enter the round directly as their familiar, next to a mana fountain.
+/// Lets a lobby player enter the round directly as their familiar at their selected spawn location.
 /datum/familiar_prefs/proc/spawn_as_familiar(mob/user)
 	var/block_reason = get_free_spawn_block_reason(user)
 	if (block_reason)
 		to_chat(user, span_warning(block_reason))
 		return FALSE
-	var/confirm = alert(user, "Enter the world as [familiar_name] beside a mana fountain? You will leave the lobby.", "Spawn as Familiar", "Yes", "No")
+	var/mob/dead/new_player/player = user
+	var/spawn_at_carriage = player.familiar_spawn_at_carriage
+	var/destination = spawn_at_carriage ? "at the adventurer carriage" : "beside a random mana fountain"
+	var/confirm = alert(user, "Enter the world as [familiar_name] [destination]? You will leave the lobby.", "Spawn as Familiar", "Yes", "No")
 	if (confirm != "Yes")
 		return FALSE
 
@@ -71,9 +74,9 @@
 	if (block_reason)
 		to_chat(user, span_warning(block_reason))
 		return FALSE
-	var/turf/spawn_turf = get_familiar_fountain_spawn_turf()
+	var/turf/spawn_turf = spawn_at_carriage ? get_familiar_carriage_spawn_turf() : get_familiar_fountain_spawn_turf()
 	if (!spawn_turf)
-		to_chat(user, span_warning("There is no mana fountain to appear beside."))
+		to_chat(user, span_warning(spawn_at_carriage ? "The adventurer carriage spawn is unavailable." : "There is no open space beside a mana fountain."))
 		return FALSE
 
 	var/client/spawning_client = user.client
@@ -244,6 +247,11 @@
 		dat += "<br><a href='?_src_=familiar_prefs;preference=familiar_queue;task=join'>Queue Up</a>"
 
 	if (isnewplayer(client.mob))
+		var/mob/dead/new_player/player = client.mob
+		if (player.familiar_spawn_at_carriage || length(GLOB.jobspawn_overrides["Adventurer"]))
+			var/fountain_option = player.familiar_spawn_at_carriage ? "<a href='?_src_=familiar_prefs;preference=familiar_spawn_location;task=fountain'>Random Mana Fountain</a>" : "<b>Random Mana Fountain</b>"
+			var/carriage_option = player.familiar_spawn_at_carriage ? "<b>Adventurer Carriage</b>" : "<a href='?_src_=familiar_prefs;preference=familiar_spawn_location;task=carriage'>Adventurer Carriage</a>"
+			dat += "<br>Wild Familiar spawn location<br>[fountain_option] | [carriage_option]"
 		if (SSticker.IsRoundInProgress() && !SSticker.late_join_disabled)
 			dat += "<br><a href='?_src_=familiar_prefs;preference=familiar_spawn;task=spawn'>Spawn as Familiar</a>"
 		else
@@ -467,6 +475,12 @@
 					log_game("[user] has set familiar type to [choice]")
 				else
 					to_chat(user, span_warning("Something went wrong selecting that familiar type."))
+
+		if ("familiar_spawn_location")
+			if (isnewplayer(user) && (task in list("fountain", "carriage")))
+				var/mob/dead/new_player/player = user
+				if (!player.spawning && !player.latejoin_in_progress)
+					player.familiar_spawn_at_carriage = task == "carriage" && length(GLOB.jobspawn_overrides["Adventurer"])
 
 		if ("familiar_spawn")
 			if (task == "spawn" && spawn_as_familiar(user))

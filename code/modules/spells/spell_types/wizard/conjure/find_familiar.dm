@@ -476,6 +476,12 @@
 	if(!familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/familiar_bond))
 		familiar.mind.AddSpell(new /obj/effect/proc_holder/spell/self/familiar_bond)
 
+/proc/get_familiar_carriage_spawn_turf()
+	var/list/carriage_spawns = GLOB.jobspawn_overrides["Adventurer"]
+	if (length(carriage_spawns))
+		return get_turf(pick(carriage_spawns))
+	return null
+
 /// Collect the map's mana fountains once for the current batch of familiar spawns.
 /proc/get_familiar_fountains()
 	var/list/fountains = list()
@@ -489,7 +495,7 @@
 	if (isnull(fountains))
 		fountains = get_familiar_fountains()
 	for (var/obj/structure/well/fountain/mana/fountain as anything in shuffle(fountains))
-		if (QDELETED(fountain) || !isturf(fountain.loc))
+		if (QDELETED(fountain) || !isturf(fountain.loc) || !fountain.allow_familiar_spawns)
 			continue
 		var/list/candidates = list()
 		for (var/turf/open/floor/candidate in orange(FAMILIAR_FOUNTAIN_SPAWN_RANGE, fountain))

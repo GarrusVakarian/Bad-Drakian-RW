@@ -104777,6 +104777,7 @@
 /area/rogue/under/town/sewer)
 "vEU" = (
 /obj/structure/well/fountain/mana{
+	allow_familiar_spawns = 0;
 	layer = 5
 	},
 /turf/open/water/pond,
