@@ -94,25 +94,8 @@
 		icon_state = "[initial(icon_state)]_half"
 		to_chat(user, span_notice("My inquisitorial training leaves just enough of the poultice left for one more anointment."))
 
-
-	if(Were)
-		Were.cure_with_silver(M, "THE FOUL SILVER! IT BURNS ME TO MY CORE!")
-	else if(Vamp)
-		if(!Vamp.can_be_cured(M))
-			to_chat(M, span_userdanger("This wretched silver weighs heavy on my brow. An insult I shall never forget, for as long as I die."))
-			user.visible_message(span_danger("The quicksilver poultice effortlessly boils away from [M]'s brow, viscerally rejecting the divine anointment."))
-			M.Stun(30)
-			M.Knockdown(30)
-			return
-		var/client/recipient_client = M.client
-		if(!M.accept_silver_cure("The poultice is burning my nature from my veins! Do I resist the anointment?", "Silver Poultice"))
-			if(!QDELETED(M) && M.mind == recipient_mind && M.stat != DEAD)
-				to_chat(M, span_userdanger("This wretched silver weighs heavy on my brow. But I am consigned to my reverie, and my heart remains still."))
-				M.Stun(30)
-				M.Knockdown(30)
-			return
-		if(!QDELETED(M) && M.client == recipient_client && !QDELETED(Vamp))
-			Vamp.cure_with_silver(M, "THE FOUL SILVER! MY STILL HEART QUICKENS ONCE MORE!")
+	if(Were || Vamp)
+		M.try_silver_cure(user)
 
 /obj/item/quicksilver/proc/anointment_target_valid(mob/living/carbon/human/target, datum/mind/recipient_mind, datum/antagonist/werewolf/werewolf, datum/antagonist/vampire/vampire)
 	return !QDELETED(target) && !QDELETED(recipient_mind) && target.mind == recipient_mind && target.stat != DEAD \
@@ -134,18 +117,73 @@
 	target.apply_silver_cure_aftermath(message)
 	return TRUE
 
-/datum/antagonist/vampire/proc/can_be_cured(mob/living/carbon/human/target)
-	return !QDELETED(target) && owner?.current == target && target.stat != DEAD && !HAS_TRAIT(target, TRAIT_BLOODPOOL_BORN)
-
 /datum/antagonist/vampire/proc/cure_with_silver(mob/living/carbon/human/target, message)
-	if(!can_be_cured(target))
+	if(QDELETED(target) || owner?.current != target || target.stat == DEAD)
 		return FALSE
+	if(HAS_TRAIT(target, TRAIT_BLOODPOOL_BORN))
+		if(!owner.has_antag_datum(/datum/antagonist/skeleton/knight))
+			SSmapping.retainer.death_knights -= owner
+		REMOVE_TRAIT(target, TRAIT_BLOODPOOL_BORN, TRAIT_GENERIC)
 	on_removal()
+	target.adjust_bloodpool(-target.get_bloodpool(), visible = FALSE)
 	target.apply_silver_cure_aftermath(message)
 	return TRUE
 
-/mob/living/carbon/human/proc/accept_silver_cure(message, title)
-	return client && alert(src, message, title, "YIELD", "RESIST") == "YIELD"
+/// Both cures use the same consent rules once their own ceremony has been completed.
+/mob/living/carbon/human/proc/try_silver_cure(mob/living/officiant, obj/structure/ritualcircle/psydon/rite)
+	if(!mind || stat == DEAD || HAS_TRAIT(src, TRAIT_SILVER_BLESSED))
+		return FALSE
+	var/datum/antagonist/werewolf/werewolf = mind.has_antag_datum(/datum/antagonist/werewolf)
+	var/datum/antagonist/vampire/vampire = mind.has_antag_datum(/datum/antagonist/vampire)
+	var/datum/antagonist/curse = werewolf || vampire
+	if(!curse)
+		return FALSE
+
+	var/resists_silver = werewolf ? !istype(werewolf, /datum/antagonist/werewolf/lesser) : (vampire.generation >= GENERATION_METHUSELAH || HAS_TRAIT(src, TRAIT_BLOODPOOL_BORN))
+	if(resists_silver || vampire)
+		var/datum/mind/recipient_mind = mind
+		var/client/recipient_client = client
+		var/title = rite ? "Rite of Admonishment" : "Silver Poultice"
+		var/accepted
+		if(resists_silver)
+			accepted = accept_silver_cure("Does my body accept the cure?", title, "Yes", "No")
+		else
+			var/message = rite ? "The rite is burning my nature from my veins! Do I resist the anointment?" : "The poultice is burning my nature from my veins! Do I resist the anointment?"
+			accepted = accept_silver_cure(message, title)
+		if(QDELETED(src) || QDELETED(curse) || mind != recipient_mind || curse.owner != mind || curse.owner.current != src || stat == DEAD || client != recipient_client || HAS_TRAIT(src, TRAIT_SILVER_BLESSED))
+			return FALSE
+		if(rite && (QDELETED(rite) || loc != rite.loc))
+			return FALSE
+		if(!accepted)
+			reject_silver_cure(officiant, rite, !!werewolf, resists_silver)
+			return FALSE
+
+	if(werewolf)
+		return werewolf.cure_with_silver(src, rite ? "THIS FOUL RITE! IT BURNS ME TO MY CORE!" : "THE FOUL SILVER! IT BURNS ME TO MY CORE!")
+	return vampire.cure_with_silver(src, rite ? "THIS FOUL RITE! MY STILL HEART QUICKENS ONCE MORE!" : "THE FOUL SILVER! MY STILL HEART QUICKENS ONCE MORE!")
+
+/mob/living/carbon/human/proc/accept_silver_cure(message, title, accept = "YIELD", reject = "RESIST")
+	return client && alert(src, message, title, accept, reject) == accept
+
+/mob/living/carbon/human/proc/reject_silver_cure(mob/living/officiant, obj/structure/ritualcircle/psydon/rite, werewolf, resists_silver)
+	var/personal = rite ? "This wretched rite weighs heavy on my soul." : "This wretched silver weighs heavy on my brow."
+	if(werewolf)
+		personal += rite ? " Dendor's blessing shall not be quit of me so easily" : " Dendor's blessing shall not be quit of me so easily."
+	else if(resists_silver)
+		personal += " An insult I shall never forget, for as long as I die."
+	else
+		personal += " But I am consigned to my reverie, and my heart remains still."
+	to_chat(src, span_userdanger(personal))
+
+	if(rite)
+		var/outcome = resists_silver ? "They cannot be saved." : "They refuse to be saved."
+		rite.loc.visible_message(span_danger("[src] viscerally rejects the One's admonishment. [outcome]"))
+	else
+		var/reaction = werewolf ? "boils" : (resists_silver ? "effortlessly boils" : "viciously boils")
+		var/mob/living/speaker = QDELETED(officiant) ? src : officiant
+		speaker.visible_message(span_danger("The quicksilver poultice [reaction] away from [src]'s brow, viscerally rejecting the divine anointment."))
+	Stun(30)
+	Knockdown(30)
 
 /mob/living/carbon/human/proc/apply_silver_cure_aftermath(message)
 	fullscreen_redflash("redflash3")
@@ -170,7 +208,7 @@
 		via the mortar and pestle. Any expert of the craft of alchemy may intuit the process.<br><br>The ritual anointment is complex, and must be performed by a learned holy
 		cleric in proximity of a cross of the pantheon. Inquisitor, your training doth empower you, as well. When the work is finished, the recipient now is inundated with holy
 		silver- and shall be fortified against the fell turning of these unholy creechers.<br><br>Take heed! This act may also lift the curse of vampyrism or lycanthropy, even from the eldest. Their body's accursed resistance excites the Quicksilver to fire.
-		Complete the rite, and they too may be saved. Vampyres must yield willingly, and those born of a bloodpool cannot be cured.<br><br>Share of this missive with any agents or
+		Complete the rite, and they too may be saved. Elder werevolves and all vampyres, even those born of a bloodpool, must accept the cure.<br><br>Share of this missive with any agents or
 		employs that need direction in this rite.<br><br><b>PSYDON ENDURES,</b><br><i>Holy Fellowship of Research, the Grand Cathedral, the Sovereignty of Otava.</i></font>
 		"}
 

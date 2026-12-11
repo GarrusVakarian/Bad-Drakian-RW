@@ -2181,6 +2181,8 @@
 			var/mob/living/carbon/human/target = input(user, "Choose a host") as null|anything in valids_on_rune
 			if(!target || QDELETED(target) || target.loc != loc)
 				return
+			if(QDELETED(src) || QDELETED(user) || !Adjacent(user) || user.has_status_effect(/datum/status_effect/debuff/ritesexpended_lesser))
+				return
 			if(do_after(user, 5 SECONDS))
 				to_chat(user, span_warning("You reach out, a hold upon [user.p_their()] lux..."))
 				if(do_after(user, 5 SECONDS))
@@ -2190,8 +2192,8 @@
 						user.emote("cry")
 						loc.visible_message(span_cult("[user] weeps silver tears."))
 						if(do_after(user, 5 SECONDS))
-							psydonadmonishment(target, user)
 							user.apply_status_effect(/datum/status_effect/debuff/ritesexpended_lesser)
+							psydonadmonishment(target, user)
 		if("Freedom")//Strip folks in rite armour.
 			if(!HAS_TRAIT(user, TRAIT_LUX_FREAK))
 				to_chat(user, span_smallred("This isn't something I'm capable of. The conduction and manipulation of lux is beyond me."))
@@ -2271,32 +2273,7 @@
 				loc.visible_message(span_warning("The divine curse on [target] is transferred to [user]"))
 				user.add_curse(curse_type)
 
-	var/datum/antagonist/werewolf/werewolf = target.mind.has_antag_datum(/datum/antagonist/werewolf)
-	if(werewolf)
-		werewolf.cure_with_silver(target, "THIS FOUL RITE! IT BURNS ME TO MY CORE!")
-		return
-
-	var/datum/antagonist/vampire/vampire = target.mind.has_antag_datum(/datum/antagonist/vampire)
-	if(!vampire)
-		return
-	if(!vampire.can_be_cured(target))
-		to_chat(target, span_userdanger("This wretched rite weighs heavy on my soul. An insult I shall never forget, for as long as I die."))
-		loc.visible_message(span_danger("[target] viscerally rejects the One's admonishment. They cannot be saved."))
-		target.Stun(30)
-		target.Knockdown(30)
-		return
-
-	var/client/recipient_client = target.client
-	var/accepted = target.accept_silver_cure("The rite is burning my nature from my veins! Do I resist the anointment?", "Rite of Admonishment")
-	if(QDELETED(src) || QDELETED(vampire) || QDELETED(target) || target.loc != loc || target.client != recipient_client || !vampire.can_be_cured(target))
-		return
-	if(!accepted)
-		to_chat(target, span_userdanger("This wretched rite weighs heavy on my soul. But I am consigned to my reverie, and my heart remains still."))
-		loc.visible_message(span_danger("[target] viscerally rejects the One's admonishment. They refuse to be saved."))
-		target.Stun(30)
-		target.Knockdown(30)
-		return
-	vampire.cure_with_silver(target, "THIS FOUL RITE! MY STILL HEART QUICKENS ONCE MORE!")
+	target.try_silver_cure(user, src)
 
 
 /obj/structure/ritualcircle/psydon/proc/psydonstrip(mob/living/carbon/human/target)
