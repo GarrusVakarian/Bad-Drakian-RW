@@ -505,7 +505,7 @@
 					current_choice = name
 					break
 			var/choice = tgui_input_list(user, "Select a Familiar type:", "Familiar Type", options, default = current_choice, strict_modern = TRUE, option_details = get_familiar_species_picker_details(options))
-			if(QDELETED(src) || QDELETED(user) || user.client != choosing_client || choosing_client.prefs?.familiar_prefs != src || familiar_specie != previous_type)
+			if(QDELETED(src) || QDELETED(user) || !choosing_client || user.client != choosing_client || choosing_client.prefs?.familiar_prefs != src || familiar_specie != previous_type)
 				return
 			if(!istext(choice) || !(choice in options))
 				return
