@@ -11,6 +11,7 @@
 	TEST_ASSERT_EQUAL(mounted_pot.icon_state, pot.icon_state, "Mounted cookware must keep its actual icon state")
 	TEST_ASSERT_EQUAL(mounted_pot.icon, pot.icon, "Mounted cookware must use the pot's icon file")
 	TEST_ASSERT(mounted_pot.layer > fire.layer, "The cookware must be above the fire")
+	TEST_ASSERT_EQUAL(mounted_pot.pixel_y, 0, "The pot must leave the flames visible below it")
 	TEST_ASSERT_EQUAL(mounted_pot.appearance_flags & RESET_COLOR, RESET_COLOR, "The fire's sprite tint must not color the pot")
 	TEST_ASSERT_EQUAL(length(mounted_pot.overlays), 0, "The empty pot must have no liquid")
 
@@ -52,6 +53,7 @@
 	var/mutable_appearance/mounted_pan = fire.overlays[1]
 	TEST_ASSERT_EQUAL(mounted_pan.icon_state, pan.icon_state, "The mounted pan must keep its actual icon state")
 	TEST_ASSERT_EQUAL(mounted_pan.icon, pan.icon, "The mounted pan must use the pan's icon file")
+	TEST_ASSERT_EQUAL(mounted_pan.pixel_y, 0, "The pan must leave the flames visible below it")
 
 	TEST_ASSERT_EQUAL(cook.put_in_active_hand(egg), TRUE, "The cook must pick up the egg")
 	fire.attackby(egg, cook)
@@ -60,6 +62,7 @@
 	var/mutable_appearance/food_appearance = fire.overlays[2]
 	TEST_ASSERT_EQUAL(food_appearance.icon_state, "rawegg", "The pan must show the cracked egg")
 	TEST_ASSERT(food_appearance.layer > mounted_pan.layer, "Food must render above the pan")
+	TEST_ASSERT_EQUAL(food_appearance.pixel_y, 3, "Food must stay centered on the raised pan")
 	fire.fire_act()
 	fire.heat_pan(100)
 	var/obj/item/reagent_containers/food/snacks/rogue/friedegg/cooked_egg = fire.pan_food
