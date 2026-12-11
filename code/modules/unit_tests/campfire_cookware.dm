@@ -40,10 +40,17 @@
 	TEST_ASSERT_EQUAL(fire.pot, null, "Taking the pot must clear the mounted reference")
 	TEST_ASSERT_EQUAL(length(fire.overlays), 0, "Taking the pot must clear its appearance")
 
+/obj/machinery/light/rogue/campfire/cookware_test
+	var/overlay_update_count = 0
+
+/obj/machinery/light/rogue/campfire/cookware_test/update_cookware_overlays()
+	. = ..()
+	overlay_update_count++
+
 /datum/unit_test/campfire_pan_appearance/Run()
 	var/turf/test_turf = run_loc_floor_bottom_left
 	var/mob/living/carbon/human/consistent/cook = allocate(/mob/living/carbon/human/consistent, test_turf)
-	var/obj/machinery/light/rogue/campfire/fire = allocate(/obj/machinery/light/rogue/campfire, test_turf)
+	var/obj/machinery/light/rogue/campfire/cookware_test/fire = allocate(/obj/machinery/light/rogue/campfire/cookware_test, test_turf)
 	var/obj/item/cooking/pan/pan = allocate(/obj/item/cooking/pan, test_turf)
 	var/obj/item/reagent_containers/food/snacks/egg/egg = allocate(/obj/item/reagent_containers/food/snacks/egg, test_turf)
 	TEST_ASSERT_EQUAL(cook.put_in_active_hand(pan), TRUE, "The cook must pick up the pan")
@@ -64,6 +71,18 @@
 	TEST_ASSERT(food_appearance.layer > mounted_pan.layer, "Food must render above the pan")
 	TEST_ASSERT_EQUAL(food_appearance.pixel_y, 3, "Food must stay centered on the raised pan")
 	fire.fire_act()
+	var/overlay_updates = fire.overlay_update_count
+	var/initial_progress = egg.cooking
+	fire.heat_pan()
+	TEST_ASSERT(egg.cooking > initial_progress, "Heating must advance cooking while the food looks the same")
+	TEST_ASSERT_EQUAL(fire.overlay_update_count, overlay_updates, "Heating must not rebuild unchanged pan overlays")
+
+	pan.color = "#aacc88"
+	fire.heat_pan()
+	mounted_pan = fire.overlays[1]
+	TEST_ASSERT_EQUAL(mounted_pan.color, pan.color, "A mounted pan's changed appearance must refresh")
+	TEST_ASSERT_EQUAL(fire.overlay_update_count, overlay_updates + 1, "A changed pan must refresh once")
+
 	fire.heat_pan(100)
 	var/obj/item/reagent_containers/food/snacks/rogue/friedegg/cooked_egg = fire.pan_food
 	TEST_ASSERT(istype(cooked_egg), "Cooking must replace the raw egg with a fried egg")

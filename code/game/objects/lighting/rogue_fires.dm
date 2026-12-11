@@ -1035,6 +1035,9 @@
 	var/obj/item/reagent_containers/glass/bucket/pot/pot
 	var/obj/item/cooking/pan/pan
 	var/obj/item/pan_food
+	/// Unmodified appearances backing the current pan and food overlays.
+	var/tmp/rendered_pan_appearance
+	var/tmp/rendered_food_appearance
 	var/pan_cooktime_divisor = 1
 	var/datum/looping_sound/boilloop/boilloop
 	var/pot_cooking = FALSE
@@ -1092,6 +1095,8 @@
 
 /obj/machinery/light/rogue/campfire/proc/update_cookware_overlays()
 	cut_overlays()
+	rendered_pan_appearance = pan?.appearance
+	rendered_food_appearance = pan_food?.appearance
 	if(pot)
 		var/mutable_appearance/pot_overlay = new(pot)
 		pot_overlay.transform *= 0.85
@@ -1135,7 +1140,8 @@
 	if(cooked_food)
 		qdel(pan_food)
 		pan_food = cooked_food
-	update_icon()
+	if(pan?.appearance != rendered_pan_appearance || pan_food?.appearance != rendered_food_appearance)
+		update_icon()
 
 /obj/machinery/light/rogue/campfire/proc/heat_pot()
 	if(QDELETED(pot) || pot.loc != src || !pot.reagents || !on)
