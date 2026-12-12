@@ -137,7 +137,7 @@ GLOBAL_LIST_INIT(familiar_ability_blurbs, list(
 	/mob/living/simple_animal/pet/familiar/sprite = list("Planar Abilities" = "Grasp of Nature, Fey Shroud, Nature's Bounty, Alchemical Stomach and Alchemical Bite."),
 	/mob/living/simple_animal/pet/familiar/hellhound = list("Planar Abilities" = "Hearth Warmth, Incendiary Bite, Arcyne Attunement, Hellfyre Wave and Infernal Surge."),
 	/mob/living/simple_animal/pet/familiar/warden = list("Planar Abilities" = "Create Stone, Earthen Forge, Wall Forme and Greater Earthen Shaping."),
-	/mob/living/simple_animal/pet/familiar/void_drakeling = list("Planar Abilities" = "Consume mindless familiars to unlock powers from their planes."),
+	/mob/living/simple_animal/pet/familiar/void_drakeling = list("Consume" = "Feed on mindless familiars to unlock powers from their planes."),
 	/mob/living/simple_animal/pet/familiar/brass_thrum = list("Planar Abilities" = "Create Stone, Earthen Forge, Wall Forme and Greater Earthen Shaping."),
 	/mob/living/simple_animal/pet/familiar/gemspire_beetle = list("Planar Abilities" = "Create Stone, Earthen Forge, Wall Forme and Greater Earthen Shaping."),
 	/mob/living/simple_animal/pet/familiar/infernal_armour = list("Planar Abilities" = "Hearth Warmth, Incendiary Bite, Arcyne Attunement, Hellfyre Wave and Infernal Surge."),

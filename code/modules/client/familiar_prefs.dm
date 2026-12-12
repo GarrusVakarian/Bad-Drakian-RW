@@ -90,14 +90,12 @@
 	GLOB.familiar_queue -= spawning_client
 	return TRUE
 
-/datum/familiar_prefs/proc/get_familiar_preview_html()
-	if(!familiar_specie)
-		return ""
-
+/// Render the same sprite for the species picker and the larger character preview.
+/proc/get_familiar_preview_icon(familiar_type, tint, single_frame = FALSE)
 	var/preview_state
 	var/preview_alpha = 255
 	var/preview_icon = 'icons/roguetown/mob/familiars.dmi'
-	switch(familiar_specie)
+	switch(familiar_type)
 		if(/mob/living/simple_animal/pet/familiar/pondstone_toad)
 			preview_state = "pondstone"
 		if(/mob/living/simple_animal/pet/familiar/mist_lynx)
@@ -161,12 +159,21 @@
 			preview_state = "infernal_blade"
 			preview_icon = 'icons/roguetown/mob/ochre_familiars.dmi'
 	if(!preview_state)
-		return ""
+		return null
 
+	if(single_frame)
+		// Animated states can also have moving frames. Use the first idle frame for thumbnails.
+		preview_icon = icon(preview_icon, preview_state, SOUTH, 1, FALSE)
+		preview_state = ""
 	var/image/preview = image(preview_icon, null, preview_state)
 	preview.alpha = preview_alpha
-	preview.color = "#[familiar_color]"
-	var/icon/flat_preview = getFlatIcon(preview, no_anim = TRUE)
+	preview.color = tint
+	return getFlatIcon(preview, no_anim = TRUE)
+
+/datum/familiar_prefs/proc/get_familiar_preview_html()
+	var/icon/flat_preview = get_familiar_preview_icon(familiar_specie, "#[familiar_color]")
+	if(!flat_preview)
+		return ""
 	flat_preview.Scale(flat_preview.Width() * 4, flat_preview.Height() * 4)
 	return "<div align='center'><img src='data:image/png;base64, [icon2base64(flat_preview)]' width='256px' height='256px' style='image-rendering: pixelated; image-rendering: crisp-edges;'></div>"
 
@@ -263,6 +270,37 @@
 	popup.set_window_options("can_close=1")
 	popup.set_content(dat.Join())
 	popup.open()
+
+/// The picker displays the default sprites. Cache these at native resolution by species.
+/datum/familiar_prefs/proc/get_familiar_species_picker_details(list/options)
+	var/static/list/thumbnail_cache = list()
+	var/list/details = list()
+	for(var/name in options)
+		var/mob/living/simple_animal/pet/familiar/familiar_type = options[name]
+		var/thumbnail = thumbnail_cache[familiar_type]
+		if(isnull(thumbnail))
+			var/icon/preview = get_familiar_preview_icon(familiar_type, single_frame = TRUE)
+			thumbnail = preview ? icon2base64(preview) : ""
+			thumbnail_cache[familiar_type] = thumbnail
+		var/list/ability_blurbs = GLOB.familiar_ability_blurbs[familiar_type]
+		var/list/abilities = list()
+		var/datum/status_effect/buff/familiar/buff_type = initial(familiar_type.buff_given)
+		var/atom/movable/screen/alert/buff_alert = buff_type ? initial(buff_type.alert_type) : null
+		for(var/ability_name in ability_blurbs)
+			if(ability_name == "Planar Abilities")
+				abilities += ability_blurbs[ability_name]
+			else if(buff_alert && ability_name == initial(buff_alert.name))
+				abilities += "[ability_name]: [ability_blurbs[ability_name]]"
+			else
+				abilities += ability_name
+		if(initial(familiar_type.flight_capable))
+			abilities |= "Flight"
+		details[name] = list(
+			"description" = GLOB.familiar_lore_blurbs[familiar_type],
+			"thumbnail" = thumbnail,
+			"subtitle" = jointext(abilities, " · "),
+		)
+	return details
 
 /datum/familiar_prefs/proc/fam_process_link(mob/user, list/href_list)
 	if(!user)
@@ -464,17 +502,24 @@
 					to_chat(user, "<span class='notice'>You have been removed from the Familiar queue.</span>")
 
 		if ("familiar_specie")
-			var/list/all_types = GLOB.familiar_types
-
-			var/choice = input(user, "Select a Familiar type:", "Familiar Type") as null|anything in all_types
-			if (choice)
-				var/path = all_types[choice]
-				if (path)
-					familiar_specie = path
-					to_chat(user, "<span class='notice'>Familiar type set to [choice]</span>")
-					log_game("[user] has set familiar type to [choice]")
-				else
-					to_chat(user, span_warning("Something went wrong selecting that familiar type."))
+			var/client/choosing_client = user.client
+			if(!choosing_client || choosing_client.prefs?.familiar_prefs != src)
+				return
+			var/list/options = sort_list(GLOB.familiar_types)
+			var/previous_type = familiar_specie
+			var/current_choice
+			for(var/name in options)
+				if(options[name] == previous_type)
+					current_choice = name
+					break
+			var/choice = tgui_input_list(user, "Select a Familiar type:", "Familiar Type", options, default = current_choice, strict_modern = TRUE, option_details = get_familiar_species_picker_details(options))
+			if(QDELETED(src) || QDELETED(user) || !choosing_client || user.client != choosing_client || choosing_client.prefs?.familiar_prefs != src || familiar_specie != previous_type)
+				return
+			if(!istext(choice) || !(choice in options))
+				return
+			familiar_specie = options[choice]
+			to_chat(user, "<span class='notice'>Familiar type set to [choice]</span>")
+			log_game("[user] has set familiar type to [choice]")
 
 		if ("familiar_spawn_location")
 			if (isnewplayer(user) && (task in list("fountain", "carriage")))
