@@ -362,7 +362,7 @@
 		details[name] = list(
 			"description" = jointext(description, "\n"),
 			"thumbnail" = thumbnail,
-			"subtitle" = jointext(abilities, " · "),
+			"subtitle" = jointext(abilities, ", "),
 		)
 	return details
 
