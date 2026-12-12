@@ -22,8 +22,9 @@
 
 /obj/structure/composter/examine(mob/user)
 	. = ..()
+	. += span_notice("Middle-click to automatically collect ready compost.")
 	var/show_dry = (unflipped_compost > flipped_compost)
-	if(ready_compost > COMPOST_PER_PRODUCED_ITEM)
+	if(ready_compost >= COMPOST_PER_PRODUCED_ITEM)
 		. += span_info("There is some ready compost.")
 	if(show_dry && unflipped_compost >= COMPOST_PER_PRODUCED_ITEM)
 		. += span_warning("The compost requires flipping!")
@@ -98,15 +99,21 @@
 		return TRUE
 	return FALSE
 
-/obj/structure/composter/proc/try_handle_removing_compost(obj/item/attacking_item, mob/living/user)
+/obj/structure/composter/proc/try_handle_removing_compost(mob/living/user, drop_at_feet = FALSE)
 	if(ready_compost < COMPOST_PER_PRODUCED_ITEM)
 		to_chat(user, span_warning("There's not enough processed compost!"))
+		return TRUE
+	if(!drop_at_feet && !user.get_empty_held_indexes())
+		to_chat(user, span_warning("My hands are full!"))
 		return TRUE
 	apply_farming_fatigue(user, 5)
 	to_chat(user, span_notice("I take out some ready compost."))
 	var/obj/item/compost/compost = take_out_compost()
-	if(compost)
-		user.put_in_active_hand(compost)
+	if(drop_at_feet)
+		compost.forceMove(get_turf(user))
+		playsound(user, 'sound/foley/dropsound/gen_drop.ogg', 100, TRUE)
+	else
+		user.put_in_hands(compost)
 	return TRUE
 
 /obj/structure/composter/proc/take_out_compost()
@@ -142,9 +149,21 @@
 
 /obj/structure/composter/attack_hand(mob/user)
 	user.changeNext_move(CLICK_CD_FAST)
-	if(try_handle_removing_compost(null, user, null))
+	if(try_handle_removing_compost(user))
 		return
 	. = ..()
+
+/obj/structure/composter/MiddleClick(mob/user, params)
+	. = ..()
+	if(!isliving(user))
+		return
+	var/mob/living/living_user = user
+	while(ready_compost >= COMPOST_PER_PRODUCED_ITEM && living_user.stat == CONSCIOUS && living_user.Adjacent(src))
+		if(!do_after(living_user, 1 SECONDS, target = src))
+			return
+		if(QDELETED(src) || QDELETED(living_user) || living_user.stat != CONSCIOUS || !living_user.Adjacent(src) || ready_compost < COMPOST_PER_PRODUCED_ITEM)
+			return
+		try_handle_removing_compost(living_user, drop_at_feet = TRUE)
 
 /obj/structure/composter/attack_right(mob/user)
 	user.changeNext_move(CLICK_CD_FAST)
