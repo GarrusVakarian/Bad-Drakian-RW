@@ -842,10 +842,8 @@
 
 	var/obj/item/bodypart/chest/pierced_chest = get_bodypart(BODY_ZONE_CHEST)
 	var/obj/item/chest_piercings/piercings = pierced_chest?.chest_piercings
-	if(piercings && !pierced_chest.skeletonized && get_location_accessible(src, BODY_ZONE_CHEST))
-		var/datum/sprite_accessory/chest_piercings/piercing_style = SPRITE_ACCESSORY(piercings.sprite_accessory_type)
-		if(piercing_style.is_visible(null, pierced_chest, src) && piercing_style.get_icon_state(null, pierced_chest, src))
-			. += span_info("[m1] wearing [piercings.name] on [m2] chest.")
+	if(piercings?.fitted_feature?.get_icon_cache_key(pierced_chest))
+		. += span_info("[m1] wearing [piercings.name] on [m2] chest.")
 
 	var/baotha_mark_line = get_baotha_mark_examine_line(user)
 	if(baotha_mark_line)

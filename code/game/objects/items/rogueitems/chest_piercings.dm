@@ -43,11 +43,10 @@
 
 /datum/bodypart_feature/chest_piercings/get_icon_cache_key(obj/item/bodypart/bodypart)
 	var/datum/sprite_accessory/chest_piercings/style = SPRITE_ACCESSORY(accessory_type)
-	if(style.is_visible(null, bodypart, bodypart.owner))
-		var/state = style.get_icon_state(null, bodypart, bodypart.owner)
-		if(state)
-			return "[accessory_type]-[state]"
-	return null
+	if(!style?.is_visible(null, bodypart, bodypart.owner))
+		return null
+	var/state = style.get_icon_state(null, bodypart, bodypart.owner)
+	return state ? "[accessory_type]-[state]" : null
 
 /datum/sprite_accessory/chest_piercings
 	abstract_type = /datum/sprite_accessory/chest_piercings
@@ -56,15 +55,19 @@
 	var/obj/item/chest_piercings/item_type
 
 /datum/sprite_accessory/chest_piercings/get_icon_state(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
-	var/obj/item/organ/breasts/chest_shape = owner?.getorganslot(ORGAN_SLOT_BREASTS)
+	var/datum/species/species = owner?.dna?.species
+	if(!species || bodypart?.skeletonized || (NO_ORGAN_FEATURES in species.species_traits) || (NO_BODYPART_FEATURES in species.species_traits))
+		return null
+	var/obj/item/organ/breasts/chest_shape = owner.getorganslot(ORGAN_SLOT_BREASTS)
 	if(chest_shape?.accessory_type != /datum/sprite_accessory/breasts/pair || chest_shape.breast_size < 1 || chest_shape.breast_size > 5)
 		return null
 	return "[icon_state]-[chest_shape.breast_size][chest_shape.is_jiggling ? "-jiggle" : ""]"
 
 /datum/sprite_accessory/chest_piercings/is_visible(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
-	if(!ishuman(owner) || owner.underwear?.covers_breasts)
+	if(!ishuman(owner))
 		return FALSE
-	return is_human_part_visible(owner, HIDEBOOB|HIDEJUMPSUIT)
+	var/mob/living/carbon/human/wearer = owner
+	return wearer.has_exposed_piercing_chest()
 
 /datum/sprite_accessory/chest_piercings/adjust_appearance_list(list/appearance_list, obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	generic_gender_feature_adjust(appearance_list, organ, bodypart, owner, OFFSET_BREASTS, OFFSET_BREASTS_F)
@@ -210,8 +213,17 @@
 	var/started_with_piercings = FALSE
 	var/chest_piercing_offer_pending = FALSE
 
+/mob/living/carbon/human/proc/has_exposed_piercing_chest()
+	if(underwear?.covers_breasts || !is_human_part_visible(src, HIDEBOOB|HIDEJUMPSUIT))
+		return FALSE
+	// Use the garment's current coverage. Opening a garment can leave its surgery mask unchanged.
+	for(var/obj/item/garment as anything in get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))
+		if(garment.surgery_cover && (garment.body_parts_covered & CHEST))
+			return FALSE
+	return TRUE
+
 /mob/living/carbon/human/proc/can_access_chest_piercings()
-	return !cmode && !underwear?.covers_breasts && is_human_part_visible(src, HIDEBOOB|HIDEJUMPSUIT) && get_location_accessible(src, BODY_ZONE_CHEST)
+	return !cmode && has_exposed_piercing_chest()
 
 /obj/item/chest_piercings/proc/can_fit(mob/living/user, mob/living/carbon/human/target, obj/item/bodypart/chest/chest)
 	if(QDELETED(src) || QDELETED(user) || QDELETED(target) || QDELETED(chest))
@@ -220,9 +232,7 @@
 		return FALSE
 	if(target != user && (!target.client || target.incapacitated()))
 		return FALSE
-	if(chest != target.get_bodypart(BODY_ZONE_CHEST) || chest.chest_piercings || chest.skeletonized || !target.can_access_chest_piercings())
-		return FALSE
-	if((NO_BODYPART_FEATURES in target.dna.species.species_traits) || (NO_ORGAN_FEATURES in target.dna.species.species_traits))
+	if(chest != target.get_bodypart(BODY_ZONE_CHEST) || chest.chest_piercings || !target.can_access_chest_piercings())
 		return FALSE
 	var/datum/sprite_accessory/chest_piercings/style = SPRITE_ACCESSORY(sprite_accessory_type)
 	return !!style?.get_icon_state(null, chest, target)
