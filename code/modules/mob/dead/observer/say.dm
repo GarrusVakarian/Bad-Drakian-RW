@@ -57,12 +57,12 @@
 	message = compose_message(speaker, message_language, raw_message, radio_freq, spans, message_mode)
 	to_chat(src, "[link] [message]")*/
 
-/mob/dead/observer/Hear(message, atom/movable/speaker, message_language, raw_message, radio_freq, list/spans, message_mode, original_message)
+/mob/dead/observer/Hear(message, atom/movable/speaker, message_language, raw_message, radio_freq, list/spans, message_mode, original_message, hypnotic_speech = FALSE, voice_color)
 	. = ..()
 // Create map text prior to modifying message for goonchat
 	if(client?.prefs)
 		if (client?.prefs.chat_on_map && (client.prefs.see_chat_non_mob || ismob(speaker)))
-			create_chat_message(speaker, message_language, raw_message, spans, message_mode)
+			create_chat_message(speaker, message_language, raw_message, spans, message_mode, voice_color)
 	// Recompose the message, because it's scrambled by default
-	message = compose_message(speaker, message_language, raw_message, radio_freq, spans, message_mode)
+	message = compose_message(speaker, message_language, raw_message, radio_freq, spans, message_mode, voice_color = voice_color)
 	to_chat(src, "[message]")

@@ -1,5 +1,5 @@
 //The code execution of the emote datum is located at code/datums/emotes.dm
-/mob/proc/emote(act, m_type = null, message = null, intentional = FALSE, forced = FALSE, targetted = FALSE, custom_me = FALSE, animal = FALSE, suppress_chat = FALSE, anthro_noise = FALSE, travel = null, erp = FALSE)
+/mob/proc/emote(act, m_type = null, message = null, intentional = FALSE, forced = FALSE, targetted = FALSE, custom_me = FALSE, animal = FALSE, suppress_chat = FALSE, anthro_noise = FALSE, travel = null, erp = FALSE, voice_color)
 	var/oldact = act
 	act = LOWER_TEXT(act)
 	var/param = message
@@ -28,7 +28,7 @@
 	else
 		for(var/datum/emote/P in key_emotes)
 			mute_time = P.mute_time
-			if(P.run_emote(src, param, m_type, intentional, targetted, (animal || anthro_noise || P.anthro_noise || P.is_animal), suppress_chat, travel, erp))
+			if(P.run_emote(src, param, m_type, intentional, targetted, (animal || anthro_noise || P.anthro_noise || P.is_animal), suppress_chat, travel, erp, voice_color))
 				break
 
 	if(custom_me)
