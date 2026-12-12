@@ -103,6 +103,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/virtue/background/virtue_background = new /datum/virtue/background/none
 	var/list/quirks = list()
 	var/virgin_attraction = list("Any")
+	var/assassin_mark_type = ASSASSIN_MARK_DEATH
 	var/gnoll_tracking_unwarned = FALSE
 	var/selected_title = "None"
 	var/age = AGE_ADULT						//age of character

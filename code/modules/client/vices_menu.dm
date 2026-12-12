@@ -297,6 +297,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"quirks" = quirks.Copy(),
 		"second_voice_bark" = second_voice_bark?.Copy(),
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
+		"assassin_mark_type" = sanitize_assassin_mark_type(assassin_mark_type),
 		"gnoll_tracking_unwarned" = gnoll_tracking_unwarned == TRUE,
 		"vice1" = vice1,
 		"vice2" = vice2,
@@ -395,6 +396,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	second_voice_bark = sanitize_second_voice_bark(snapshot["second_voice_bark"])
 	normalize_hypnotic_quirks()
 	virgin_attraction = sanitize_virgin_attraction(snapshot["virgin_attraction"])
+	assassin_mark_type = sanitize_assassin_mark_type(snapshot["assassin_mark_type"])
 	gnoll_tracking_unwarned = snapshot["gnoll_tracking_unwarned"] == TRUE
 	vice1 = snapshot["vice1"]
 	vice2 = snapshot["vice2"]
@@ -489,6 +491,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"quirks" = get_quirk_typepaths(),
 		"second_voice_bark" = second_voice_bark?.Copy(),
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
+		"assassin_mark_type" = sanitize_assassin_mark_type(assassin_mark_type),
 		"gnoll_tracking_unwarned" = gnoll_tracking_unwarned == TRUE,
 		"vice1" = vice1?.type,
 		"vice2" = vice2?.type,
@@ -608,6 +611,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	quirks = list()
 	breast_milk_choice = sanitize_breast_milk_choice(preset["breast_milk_choice"])
 	virgin_attraction = sanitize_virgin_attraction(preset["virgin_attraction"])
+	assassin_mark_type = sanitize_assassin_mark_type(preset["assassin_mark_type"])
 	gnoll_tracking_unwarned = preset["gnoll_tracking_unwarned"] == TRUE
 	var/quirks_preset = preset["quirks"]
 	if(islist(quirks_preset))
@@ -1439,6 +1443,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(istype(current_quirk, /datum/quirk/virgin))
 			html += "<div class='statpack-stats'><b>Attracted to pronouns:</b> [english_list(sanitize_virgin_attraction(virgin_attraction))]</div>"
 
+		if(istype(current_quirk, /datum/quirk/assassintarget))
+			var/mark_type = sanitize_assassin_mark_type(assassin_mark_type)
+			html += "<div class='statpack-stats'><b>Target type:</b> [mark_type]<br>[assassin_mark_description(mark_type)]</div>"
 		if(istype(current_quirk, /datum/quirk/hunted))
 			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Tracking warnings:</b> [gnoll_tracking_unwarned ? "Unwarned" : "Warned"]</div>"
 		if(quirk_custom_text)
@@ -1450,7 +1457,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(LAZYLEN(current_quirk.added_traits))
 			html += "<div class='statpack-stats' style='margin-top: 8px;'><strong>Traits granted:</strong><br>"
 			for(var/trait in current_quirk.added_traits)
-				html += "• [trait == TRAIT_ORGASM_DENIER ? "Orgasm Denier" : trait == TRAIT_RESILIENT_LOVER ? "Resilient Lover" : trait == TRAIT_PANEL_OXYGEN_SAFETY ? "Breathplay Safety" : trait == TRAIT_HEIGHTENED_SENSITIVITY ? "Heightened Sensitivity" : trait == TRAIT_DULLED_SENSITIVITY ? "Dulled Sensitivity" : trait]<br>"
+				html += "• [trait == TRAIT_ORGASM_DENIER ? "Orgasm Denier" : trait == TRAIT_RESILIENT_LOVER ? "Resilient Lover" : trait == TRAIT_PANEL_OXYGEN_SAFETY ? "Breathplay Safety" : trait == TRAIT_HEIGHTENED_SENSITIVITY ? "Heightened Sensitivity" : trait == TRAIT_DULLED_SENSITIVITY ? "Dulled Sensitivity" : trait == TRAIT_ASSASSIN_TARGET ? "Marked for Reckoning" : trait]<br>"
 			html += "</div>"
 
 		if(LAZYLEN(current_quirk.added_skills))
@@ -1474,6 +1481,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "</div>"
 
 		html += "<div class='actions'>"
+		if(istype(current_quirk, /datum/quirk/assassintarget))
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];assassin_mark_action=configure'>Configure Target Type</a>"
 		if(istype(current_quirk, /datum/quirk/redolent))
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];redolent_action=configure'>Configure Scent</a>"
 		if(istype(current_quirk, /datum/quirk/hypnotic_gaze))
@@ -2196,6 +2205,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					if(QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
 						return
 					milk_production_size = LARGE_BREASTS_SIZE
+				if(istype(selected, /datum/quirk/assassintarget))
+					var/mark_choice = choose_assassin_mark_type(quirk_editor)
+					if(!mark_choice || QDELETED(quirk_editor) || !owns_customization(quirk_editor) || default_slot != quirk_editing_slot || has_quirk(selected.type))
+						return
+					assassin_mark_type = mark_choice
 				if(istype(selected, /datum/quirk/milk_variety))
 					var/milk_choice = pick_breast_milk_type(quirk_editor, breast_milk_choice)
 					if(!(milk_choice in GLOB.breast_milk_types) || QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
@@ -2267,6 +2281,19 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				customization_changed(usr)
 			return
 	
+	if(href_list["assassin_mark_action"] == "configure")
+		if(!has_quirk(/datum/quirk/assassintarget))
+			return
+		var/mob/mark_editor = usr
+		var/editing_slot = default_slot
+		var/mark_choice = choose_assassin_mark_type(mark_editor, sanitize_assassin_mark_type(assassin_mark_type))
+		if(!mark_choice || QDELETED(mark_editor) || !owns_customization(mark_editor) || default_slot != editing_slot || !has_quirk(/datum/quirk/assassintarget))
+			return
+		save_to_history()
+		assassin_mark_type = mark_choice
+		customization_changed(mark_editor)
+		return
+
 	if(href_list["gnoll_tracking_action"] == "configure")
 		if(!has_quirk(/datum/quirk/hunted))
 			return

@@ -357,7 +357,7 @@
 // Prevoously you just died without warning in ~3 min, now you just become an antag instead of having to die first if infected.
 /datum/antagonist/zombie/proc/wake_zombie(infected_wake = FALSE)
 	var/mob/living/carbon/human/zombie = owner?.current
-	if(!ishuman(zombie))
+	if(!ishuman(zombie) || HAS_TRAIT_FROM(zombie, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
 		return
 	// Werewolves can rise through corpse rot only, never a forced infection or a spell.
 	if(owner.has_antag_datum(/datum/antagonist/werewolf))
@@ -421,7 +421,7 @@
 */
 /proc/wake_zombie(mob/living/carbon/zombie, infected_wake = FALSE, converted = FALSE)
 	var/mob/living/carbon/human/body = zombie
-	if(!istype(body) || QDELETED(body) || !body.infected)
+	if(!istype(body) || QDELETED(body) || !body.infected || HAS_TRAIT_FROM(body, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
 		return
 	if(body.mind?.has_antag_datum(/datum/antagonist/werewolf))
 		if(!infected_wake || converted || body.stat != DEAD || !body.is_werewolf_recovery_body())
@@ -490,7 +490,7 @@
 
 /// Side-effect-free eligibility shared by conversion and recovery guidance.
 /mob/living/carbon/human/proc/zombie_can_convert(from_death = FALSE)
-	if(!mind)
+	if(!mind || HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
 		return FALSE
 	if(mind.has_antag_datum(/datum/antagonist/vampire))
 		return FALSE

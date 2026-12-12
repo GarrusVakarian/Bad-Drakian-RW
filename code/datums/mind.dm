@@ -33,6 +33,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 
 /datum/mind
+	var/assassin_mark_type = ASSASSIN_MARK_DEATH
+	var/assassin_mark_resolved = FALSE
+	var/datum/weakref/assassin_warning_due
+	var/datum/weakref/assassin_warning_body
+	var/assassin_warning_at = 0
 	var/key
 	var/name				//replaces mob/var/original_name
 	var/ghostname			//replaces name for observers name if set
@@ -653,24 +658,29 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	if(ishuman(recipient))
 		var/mob/living/carbon/human/human_recipient = recipient
 		recipient_identity = human_recipient.get_shapeshift_owner()
-	var/list/listed_targets = list()
 	for(var/mob/living/carbon/target in GLOB.mob_living_list)
-		if(QDELETED(target) || !HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
+		if(QDELETED(target) || target.stat == DEAD)
+			continue
+		var/mark_type = get_assassin_mark_type(target)
+		if(!mark_type)
 			continue
 		var/mob/living/carbon/original = target
 		if(ishuman(target))
 			var/mob/living/carbon/human/human_target = target
-			original = human_target.get_shapeshift_owner()
-		if(!original || original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy) || (original in listed_targets))
+			var/mob/living/carbon/human/identity = human_target.get_shapeshift_owner()
+			if(human_target != identity?.get_shapeshift_actor())
+				continue
+			original = identity
+		if(original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy))
 			continue
-		listed_targets += original
-		output += "<br>[original.real_name]"
+		output += "<br>[html_encode(original.real_name)] — [mark_type]"
 		if(original.job)
 			output += " - [original.job]"
-	output += "<br>Your creed is blood, your faith is steel. You will not rest until these souls are yours. Use the profane dagger to trap their souls for Graggar."
+	output += "<br>Use the profane dagger to track a mark and learn the terms of their contract."
 
 	if(window)
 		recipient << browse(output,"window=memory")
+	return output
 
 // Graggar culling event - tells people where the other is.
 /datum/mind/proc/recall_culling(mob/recipient, window=1)
