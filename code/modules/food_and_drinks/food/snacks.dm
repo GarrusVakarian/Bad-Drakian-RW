@@ -181,6 +181,10 @@ All foods are distributed among various categories. Use common sense.
 		cooktime = 0
 		if(istype(src.loc, /obj/item/cooking/platter/))
 			src.loc.update_icon()
+		else if(istype(loc, /obj/machinery/light/rogue/campfire))
+			var/obj/machinery/light/rogue/campfire/fire = loc
+			if(fire.pan_food == src)
+				fire.update_cookware_overlays()
 		record_round_statistic(STATS_FOOD_ROTTED)
 		return TRUE
 
@@ -216,7 +220,7 @@ All foods are distributed among various categories. Use common sense.
 			result = new /obj/item/reagent_containers/food/snacks/badrecipe(A)
 		initialize_cooked_food(result, 1)
 		return result
-	if(istype(A,/obj/machinery/light/rogue/hearth) || istype(A,/obj/machinery/light/rogue/firebowl) || istype(A,/obj/machinery/light/rogue/campfire) || istype(A,/obj/machinery/light/rogue/hearth/mobilestove))
+	if(istype(A, /mob/living/carbon/human/species/familiar/planar/infernal) || istype(A,/obj/machinery/light/rogue/hearth) || istype(A,/obj/machinery/light/rogue/firebowl) || istype(A,/obj/machinery/light/rogue/campfire) || istype(A,/obj/machinery/light/rogue/hearth/mobilestove))
 		var/obj/item/result
 		if(fried_type)
 			result = new fried_type(A)
@@ -849,15 +853,6 @@ All foods are distributed among various categories. Use common sense.
 		contents += W
 		stored_item = 1
 		return 1 // no afterattack here
-
-/obj/item/reagent_containers/food/snacks/MouseDrop(atom/over)
-	var/turf/T = get_turf(src)
-	var/obj/structure/table/TB = locate(/obj/structure/table) in T
-	if(TB)
-		TB.MouseDrop(over)
-	else
-		return ..()
-
 
 /obj/item/reagent_containers/food/snacks/badrecipe
 	name = "burned mess"

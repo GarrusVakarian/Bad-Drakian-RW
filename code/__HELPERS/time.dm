@@ -56,6 +56,8 @@ GLOBAL_VAR_INIT(date_override_offset, 0)
 		SSParticleWeather.check_forecast(GLOB.tod)
 
 	if(GLOB.tod != oldtod)
+		if(GLOB.tod == "night")
+			SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NIGHTFALL)
 		if(GLOB.tod == "dawn")
 			if(GLOB.mirage_controller)
 				GLOB.mirage_controller.MoveOasis()

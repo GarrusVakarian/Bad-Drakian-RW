@@ -5,6 +5,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	var/ready = 0
 	var/spawning = 0//Referenced when you want to delete the new_player later on in the code.
 	var/tmp/latejoin_in_progress = FALSE
+	var/familiar_spawn_at_carriage = FALSE
 	var/topjob = "Hero!"
 	flags_1 = NONE
 
@@ -53,11 +54,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 #ifdef MATURESERVER
 
 	if(message)
-		if(client)
-			if(GLOB.ooc_allowed)
-				client.ooc(message)
-			else
-				client.lobbyooc(message)
+		client?.ooc(message)
 
 #endif
 
@@ -91,7 +88,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			var/isadmin = 0
 			if(src.client && src.client.holder)
 				isadmin = 1
-			var/datum/DBQuery/query_get_new_polls = SSdbcore.NewQuery("SELECT id FROM [format_table_name("poll_question")] WHERE [(isadmin ? "" : "adminonly = false AND")] Now() BETWEEN starttime AND endtime AND id NOT IN (SELECT pollid FROM [format_table_name("poll_vote")] WHERE ckey = \"[sanitizeSQL(ckey)]\") AND id NOT IN (SELECT pollid FROM [format_table_name("poll_textreply")] WHERE ckey = \"[sanitizeSQL(ckey)]\")")
+			var/datum/db_query/query_get_new_polls = SSdbcore.NewQuery("SELECT id FROM [format_table_name("poll_question")] WHERE [(isadmin ? "" : "adminonly = false AND")] Now() BETWEEN starttime AND endtime AND id NOT IN (SELECT pollid FROM [format_table_name("poll_vote")] WHERE ckey = \"[sanitizeSQL(ckey)]\") AND id NOT IN (SELECT pollid FROM [format_table_name("poll_textreply")] WHERE ckey = \"[sanitizeSQL(ckey)]\")")
 			var/rs = REF(src)
 			if(query_get_new_polls.Execute())
 				var/newpoll = 0
@@ -732,6 +729,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		try_apply_character_post_equipment(humanc)
 		if(humanc.latejoin_dreamwalker_pending && !SSrole_class_handler.class_select_handlers[humanc.ckey])
 			humanc.finish_latejoin_dreamwalker()
+	character.update_energy(refill = TRUE)
 	SStriumphs.earned_leaderboard.record_character(character.ckey, character.real_name)
 	log_manifest(character.mind.key,character.mind,character,latejoin = TRUE)
 	if(character.client)
@@ -926,6 +924,9 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	var/is_dragon = (mind?.assigned_role == "Dragon")
 
 	client.prefs.copy_to(H, antagonist = is_antag, skip_normal_prefs = is_gnoll, dragon_special_race = is_dragon)
+	if(!is_gnoll && H.craftingthing)
+		H.craftingthing.pin_profile_owner = H.roleplay_ad_owner
+		H.craftingthing.pin_profile_slot = H.roleplay_ad_slot
 	H.dna.update_dna_identity()
 	if(mind)
 		if(transfer_after)
@@ -938,17 +939,19 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		H.real_name = gnoll_name
 		H.name = gnoll_name
 		H.dna.real_name = gnoll_name
-	else
+	else if(!is_dragon)
 		H.name = real_name
 
 	. = H
 	new_character = .
 
 	H.after_creation()
+	H.set_nutrition(rand(850, NUTRITION_LEVEL_FULL))
+	H.set_hydration(rand(850, HYDRATION_LEVEL_FULL))
 
 	if(transfer_after)
 		transfer_character()
-	GLOB.chosen_names += H.real_name
+	H.set_spawn_name_reservation(H.real_name)
 
 
 /// Clear a round-start assignment that never produced a body. The cleared role prevents double release.
@@ -962,11 +965,12 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 /mob/dead/new_player/proc/create_roundstart_familiar(list/fountains)
 	var/datum/familiar_prefs/familiar_prefs = client?.prefs?.familiar_prefs
-	var/turf/spawn_turf
-	if(familiar_prefs?.has_valid_spawn_profile())
-		spawn_turf = get_familiar_fountain_spawn_turf(fountains)
+	if(!familiar_prefs?.has_valid_spawn_profile())
+		to_chat(src, span_warning("I couldn't enter as a Wild Familiar. I need a complete familiar profile."))
+		return FALSE
+	var/turf/spawn_turf = familiar_spawn_at_carriage ? get_familiar_carriage_spawn_turf() : get_familiar_fountain_spawn_turf(fountains)
 	if(!spawn_turf)
-		to_chat(src, span_warning("I couldn't enter as a Wild Familiar. I need a complete familiar profile and an open space beside a mana fountain."))
+		to_chat(src, span_warning(familiar_spawn_at_carriage ? "The adventurer carriage spawn is unavailable." : "There is no open space beside a mana fountain."))
 		return FALSE
 	var/client/spawn_client = client
 	spawning = TRUE
@@ -976,7 +980,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		return FALSE
 	new_character = familiar
 	GLOB.familiar_queue -= spawn_client
-	GLOB.chosen_names += familiar.real_name
+	familiar.set_spawn_name_reservation(familiar.real_name)
 	return TRUE
 
 

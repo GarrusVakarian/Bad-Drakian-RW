@@ -24,6 +24,9 @@
 	var/wing_dye_gradient
 	var/wing_dye_color
 
+/obj/item/organ/wings/get_icon_cache_key(obj/item/bodypart/bodypart)
+	return "[..()]-[wing_natural_gradient]-[wing_natural_color]-[wing_dye_gradient]-[wing_dye_color]"
+
 /obj/item/organ/wings/bodypart_overlays(mutable_appearance/standing)
 	add_gradient_overlay(standing, wing_natural_gradient, wing_natural_color)
 	add_gradient_overlay(standing, wing_dye_gradient, wing_dye_color)
@@ -147,6 +150,7 @@
 
 /obj/effect/proc_holder/spell/self/harpy_flight
 	name = "Harpy Flight"
+	desc = "Take flight or land. Use Fly Up and Fly Down to change altitude, even while carrying someone in your talons."
 	releasedrain = 10
 	chargedrain = 0
 	chargetime = 0

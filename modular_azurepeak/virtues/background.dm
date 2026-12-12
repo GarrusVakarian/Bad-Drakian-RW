@@ -166,7 +166,7 @@
 /datum/virtue/background/linguist
 	name = "Intellectual"
 	desc = "I've spent my life surrounded by various books or sophisticated foreigners, be it through travel or other fortunes beset on my life. I've picked up several tongues and wits, and keep a journal closeby. I can tell people's exact prowess."
-	background_desc = "Maximizes Assess benefits with a bonus of the target's Stats. Allows the choice of 3 languages to learn upon joining. +1 INT."
+	background_desc = "Maximizes Assess benefits with a bonus of the target's Stats. Allows the choice of 3 languages to learn upon joining. Includes a book crafting kit and seal kit in the stash. +1 INT."
 	added_traits = list(TRAIT_INTELLECTUAL)
 	added_skills = list(list(/datum/skill/misc/reading, 3, 6))
 	added_stashed_items = list(
@@ -174,6 +174,9 @@
 		"Scroll #1" = /obj/item/paper/scroll,
 		"Scroll #2" = /obj/item/paper/scroll,
 		"Book Crafting Kit" = /obj/item/book_crafting_kit,
+		"Blank Custom Seal" = /obj/item/seal/custom,
+		"Tallowpot" = /obj/item/inqarticles/tallowpot,
+		"Soft Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
 		"Unfinished Skillbook" = /obj/item/skillbook/unfinished
 	)
 
@@ -324,7 +327,7 @@
 	name = "Enchanter's Apprentice"
 	desc = "In my youth, I worked under a skilled enchanter, learning to bind lux to matter."
 	background_desc = "Ritualist comes with chalk, mortar, pestle and writing supplies. Brewster comes with alchemical vials and reagents."
-	added_traits = list(TRAIT_ALCHEMY_EXPERT)
+	added_traits = list(TRAIT_ALCHEMY_EXPERT, TRAIT_LEYLINE_ATTUNEMENT)
 	added_skills = list(list(/datum/skill/craft/alchemy, 2, 2),
 						list(/datum/skill/craft/blacksmithing, 2, 2),
 						list(/datum/skill/craft/engineering, 2, 2),

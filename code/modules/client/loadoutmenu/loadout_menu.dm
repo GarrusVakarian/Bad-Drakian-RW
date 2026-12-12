@@ -1,13 +1,16 @@
 /datum/loadout_menu
 	var/current_slot
 	var/character_slot
+	var/datum/preferences/preferences
 
-/datum/loadout_menu/New()
+/datum/loadout_menu/New(datum/preferences/preferences)
 	. = ..()
+	src.preferences = preferences
 
 /datum/loadout_menu/Destroy()
 	// clean up any vars first
 	current_slot = null
+	preferences = null
 	. = ..()
 
 /datum/loadout_menu/ui_interact(mob/user, datum/tgui/ui)
@@ -34,7 +37,7 @@
 	for(var/datum/loadout_item/item as anything in GLOB.loadout_items)
 		var/obj/item/I = item.path
 		var/donoritem_passed = TRUE // This isn't checking if it is a donor item.
-		var/noble_passed = item.nobility_check(user.client)
+		var/noble_passed = item.nobility_check(user.client, preferences)
 		if(item.donoritem)
 			if(!item.donator_ckey_check(user.key)) // IF it is a donor item AND the ckey doesn't match the donor ckey list...
 				donoritem_passed = FALSE // True means it won't show up in the TGUI
@@ -127,15 +130,15 @@
 		return
 
 	var/mob/user = ui.user
-	var/datum/preferences/prefs = user.client?.prefs
-	if(!prefs || prefs.loadout_menu != src || prefs.default_slot != character_slot)
+	var/datum/preferences/prefs = preferences
+	if(QDELETED(prefs) || !prefs.owns_customization(user) || prefs.loadout_menu != src || prefs.default_slot != character_slot)
 		ui.close()
 		return
 
 	switch(action)
 		if("choose_item")
 			var/datum/loadout_item/item = locate(params["ref"])
-			if(!istype(item) || !ispath(item.path, /obj/item))
+			if(!(item in GLOB.loadout_items) || !item.nobility_check(user.client, prefs) || (item.donoritem && !item.donator_ckey_check(user.key)))
 				ui.close()
 				prefs.open_vices_menu(user)
 				return TRUE
@@ -160,7 +163,7 @@
 				return TRUE
 			// apply item to loadout
 			prefs.set_loadout_item(current_slot, item)
-			to_chat(usr, span_notice("Selected [item.name] for slot [current_slot]."))
+			to_chat(user, span_notice("Selected [item.name] for slot [current_slot]."))
 			prefs.temp_loadout_selection = null
 			ui.close()
-			prefs.open_vices_menu(user)
+			prefs.customization_changed(user)

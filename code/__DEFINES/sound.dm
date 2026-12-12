@@ -23,6 +23,7 @@
 #define CHANNEL_RIVER_AMBIENCE 1004
 #define CHANNEL_ROT_AMBIENCE 1003
 #define CHANNEL_CLOCK_AMBIENCE 1002
+#define CHANNEL_VOICE_PACK_PREVIEW 1001
 
 //THIS SHOULD ALWAYS BE THE LOWEST ONE!
 //KEEP IT UPDATED
@@ -33,7 +34,7 @@
  * Fixed channels must stay above this bound. Lower it before reserving additional fixed channels
  * within the pool.
  */
-#define CHANNEL_HIGHEST_AVAILABLE 1001
+#define CHANNEL_HIGHEST_AVAILABLE 1000
 
 
 #define SOUND_MINIMUM_PRESSURE 10

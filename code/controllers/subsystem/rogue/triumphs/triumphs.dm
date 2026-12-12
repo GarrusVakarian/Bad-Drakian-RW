@@ -36,8 +36,7 @@ GLOBAL_VAR_INIT(triumph_wipe_season, get_triumph_wipe_season())
 // I need some shit early v early, so uhhh enjoy having lists on the define
 SUBSYSTEM_DEF(triumphs)
 	name = "Triumphs"
-	flags = SS_NO_FIRE
-	init_order = INIT_ORDER_TRIUMPHS
+	ss_flags = SS_NO_FIRE
 
 	var/datum/earned_triumph_leaderboard/earned_leaderboard = new
 
@@ -85,7 +84,6 @@ SUBSYSTEM_DEF(triumphs)
 	var/list/post_equip_calls = list()
 
 /datum/controller/subsystem/triumphs/Initialize()
-	. = ..()
 
 	// Load leaderboard data after the server starts processing timers.
 	addtimer(CALLBACK(earned_leaderboard, TYPE_PROC_REF(/datum/earned_triumph_leaderboard, prepare_archives)), 1 SECONDS)
@@ -114,6 +112,7 @@ SUBSYSTEM_DEF(triumphs)
 					copy_list -= current_triumph_buy_datum
 				if(central_state_data[catty_key]["[page_numba]"].len == page_display_limit)
 					break
+	return SS_INIT_SUCCESS
 
 /*
 	This occurs when you try to buy a triumph condition and sets it up

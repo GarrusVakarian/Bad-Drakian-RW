@@ -13,12 +13,13 @@ import {
   combineReducers,
   createStore,
 } from '../../common/redux';
-import { pingSoft } from '../ping/actions';
-import { intentionalDisconnect } from './actions';
+import { pingSoft, pingSuccess } from '../ping/actions';
+import { intentionalDisconnect, roundRestarted } from './actions';
 import {
   CONNECTION_LOST_AFTER,
   RECONNECT_INTERVAL,
   RECONNECT_TIMEOUT,
+  RESTART_RECONNECT_DELAY,
 } from './constants';
 import { gameMiddleware } from './middleware';
 import { gameReducer } from './reducer';
@@ -29,6 +30,7 @@ describe('automatic reconnects', () => {
   let store;
   let command;
   let previousByond;
+  let winget;
 
   beforeEach(() => {
     now = 1000000;
@@ -39,7 +41,8 @@ describe('automatic reconnects', () => {
     });
     previousByond = globalThis.Byond;
     command = mock(() => {});
-    globalThis.Byond = { command };
+    winget = mock(async () => null);
+    globalThis.Byond = { command, winget };
     store = createStore(
       combineReducers({ game: gameReducer }),
       applyMiddleware(gameMiddleware),
@@ -57,13 +60,18 @@ describe('automatic reconnects', () => {
     tick();
   };
 
-  it('does not retry before receiving a heartbeat', () => {
+  it('does not start retrying from the initial panel ping during startup', () => {
     store = createStore(
       combineReducers({ game: gameReducer }),
       applyMiddleware(gameMiddleware),
     );
+    store.dispatch(pingSuccess({ id: 0, sentAt: now }));
     advance(CONNECTION_LOST_AFTER + RECONNECT_INTERVAL);
     expect(command).not.toHaveBeenCalled();
+
+    store.dispatch(pingSoft({ afk: false }));
+    advance(CONNECTION_LOST_AFTER);
+    expect(command).toHaveBeenCalledWith('.reconnect');
   });
 
   it('retries an unexpected disconnect every 15 seconds for 10 minutes', () => {
@@ -90,6 +98,87 @@ describe('automatic reconnects', () => {
     advance(RECONNECT_INTERVAL);
     expect(command).toHaveBeenCalledTimes(40);
     expect(store.getState().game.reconnecting).toBe(false);
+  });
+
+  it('gives a normal restart time to reconnect before retrying', () => {
+    store.dispatch(roundRestarted());
+    advance(CONNECTION_LOST_AFTER);
+    expect(command).not.toHaveBeenCalled();
+    advance(RESTART_RECONNECT_DELAY - CONNECTION_LOST_AFTER - 1);
+    store.dispatch(pingSoft({ afk: false }));
+    advance(1);
+    expect(command).not.toHaveBeenCalled();
+    advance(CONNECTION_LOST_AFTER - 1);
+    expect(command).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets a native reconnect finish loading through the retry deadline', async () => {
+    winget.mockResolvedValue('127.0.0.1:35492');
+    store.dispatch(roundRestarted());
+    advance(RESTART_RECONNECT_DELAY);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(winget).toHaveBeenCalledWith(null, 'url');
+    expect(command).not.toHaveBeenCalled();
+
+    store.dispatch(pingSoft({ afk: false }));
+    advance(RECONNECT_INTERVAL);
+    expect(command).not.toHaveBeenCalled();
+    expect(store.getState().game.reconnecting).toBe(false);
+  });
+
+  it('protects a slow startup and starts retrying if the connection later closes', async () => {
+    winget.mockResolvedValue('127.0.0.1:35492');
+    store.dispatch(roundRestarted());
+    advance(RESTART_RECONNECT_DELAY);
+    await Promise.resolve();
+    for (
+      let elapsed = 0;
+      elapsed < RECONNECT_TIMEOUT;
+      elapsed += RECONNECT_INTERVAL
+    ) {
+      advance(RECONNECT_INTERVAL);
+      await Promise.resolve();
+    }
+    expect(command).not.toHaveBeenCalled();
+    expect(store.getState().game.connectionLostAt).toBeNull();
+
+    winget.mockResolvedValue('');
+    advance(RECONNECT_INTERVAL);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledWith('.reconnect');
+    expect(store.getState().game.connectionLostAt).toBe(now);
+  });
+
+  it('does not assume a failed connection status check means the client disconnected', async () => {
+    winget.mockRejectedValueOnce(new Error('status unavailable'));
+    store.dispatch(roundRestarted());
+    advance(RESTART_RECONNECT_DELAY);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(command).not.toHaveBeenCalled();
+
+    advance(RECONNECT_INTERVAL);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledWith('.reconnect');
+  });
+
+  it('retries a round-end shutdown after the grace period, even without an initial heartbeat', async () => {
+    store = createStore(
+      combineReducers({ game: gameReducer }),
+      applyMiddleware(gameMiddleware),
+    );
+    store.dispatch(roundRestarted());
+    advance(RESTART_RECONNECT_DELAY - 1);
+    expect(command).not.toHaveBeenCalled();
+    advance(1);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledWith('.reconnect');
+    advance(RECONNECT_INTERVAL);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(2);
   });
 
   it('keeps waiting while heartbeats are arriving, even if the player is AFK', () => {

@@ -24,7 +24,7 @@ SUBSYSTEM_DEF(migrants)
 /datum/controller/subsystem/migrants/Initialize()
 	track_next_roll[MIGRANT_TRACK_REGULAR] = world.time + 2 MINUTES
 	track_next_roll[MIGRANT_TRACK_SPECIAL] = world.time + special_roll_interval
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/migrants/fire(resumed)
 	process_track(MIGRANT_TRACK_REGULAR, regular_roll_interval, FALSE)
@@ -371,6 +371,7 @@ SUBSYSTEM_DEF(migrants)
 	else
 		// Apply a special if we're not applying an adv class, otherwise let the adv class apply it afterwards
 		try_apply_character_post_equipment(character, character.client)
+	character.update_energy(refill = TRUE)
 	SStriumphs.earned_leaderboard.record_character(character.ckey, character.real_name)
 	portrait_character.credits_setup_depth--
 	if(!role.advclass_cat_rolls || portrait_character.credits_equipment_ready)

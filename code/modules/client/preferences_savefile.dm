@@ -266,6 +266,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["ghost_protection"]	>> ghost_protection
 	S["masked_examine"]		>> masked_examine
 	S["top_examine"]		>> top_examine
+	S["always_show_sapling_badge"] >> always_show_sapling_badge
 	S["show_mouseover_role"] >> show_mouseover_role
 	S["nsfw_examine_always"]>> nsfw_examine_always
 	load_gallery_toggles(S)
@@ -515,6 +516,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["anonymize"], anonymize)
 	WRITE_FILE(S["masked_examine"], masked_examine)
 	WRITE_FILE(S["top_examine"], top_examine)
+	WRITE_FILE(S["always_show_sapling_badge"], always_show_sapling_badge)
 	WRITE_FILE(S["show_mouseover_role"], show_mouseover_role)
 	WRITE_FILE(S["nsfw_examine_always"], nsfw_examine_always)
 	save_gallery_toggles(S)
@@ -907,6 +909,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	bark_pitch = clamp(bark_pitch, initial(B.minpitch), initial(B.maxpitch))
 	bark_variance = clamp(bark_variance, initial(B.minvariance), initial(B.maxvariance))
 
+	var/list/saved_second_voice_bark
+	S["second_voice_bark"] >> saved_second_voice_bark
+	second_voice_bark = sanitize_second_voice_bark(saved_second_voice_bark)
+
 /datum/preferences/proc/_load_appearence(S)
 	S["real_name"]			>> real_name
 	S["gender"]				>> gender
@@ -957,7 +963,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 
 /datum/preferences/proc/load_character(slot)
+	second_voice_bark = null
 	begin_gallery_load()
+	antagonist_secrets = null
+	antagonist_secret_edit_revision++
+	QDEL_LIST_ASSOC_VAL(form_customizations)
 	bounty_preset_slot_revision++
 	automatic_egg_laying_default = initial(automatic_egg_laying_default)
 	// Invalidate queued portraits even if the player switches away and back.
@@ -981,6 +991,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	bounty_presets = list()
 	var/needs_update = savefile_needs_update(S)
 	if(needs_update == -2)		//fatal, can't load any data
+		QDEL_NULL(gnoll_prefs)
+		gnoll_prefs = new(src)
 		return FALSE
 
 	//Species
@@ -1003,6 +1015,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	// LETHALSTONE edit: jank-ass load our statpack choice
 	_load_statpack(S)
+	load_form_customizations(S)
 
 	_load_loadout_slots(S)
 	_load_loadout_presets(S)
@@ -1097,6 +1110,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["ooc_extra"]			>> ooc_extra
 	S["rumour"]				>> rumour
 	S["noble_gossip"]		>> noble_gossip
+	var/list/saved_secrets
+	S["antagonist_secrets"] >> saved_secrets
+	if(islist(saved_secrets))
+		for(var/audience in GLOB.antagonist_secret_roles)
+			var/secret_text = saved_secrets[audience]
+			if(istext(secret_text) && length(trim(secret_text)))
+				LAZYSET(antagonist_secrets, audience, copytext_char(secret_text, 1, MAX_ANTAGONIST_SECRET_LENGTH + 1))
 	S["song_artist"]		>> song_artist
 	S["song_title"]			>> song_title
 	S["nsfwflavortext"]	>> nsfwflavortext
@@ -1275,6 +1295,72 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["bounty_presets"], presets)
 	return TRUE
 
+/// Open the active character's existing save without writing pending lobby edits.
+/datum/preferences/proc/open_crafting_pins_save(slot)
+	if(!path || !fexists(path) || !isnum(slot) || slot < 1 || slot > max_save_slots)
+		return null
+	var/savefile/save = new(path)
+	save.cd = "/character[slot]"
+	var/version
+	save["version"] >> version
+	if(!isnum(version) || version < SAVEFILE_VERSION_MIN)
+		return null
+	return save
+
+/// Open the slot for a targeted save without writing the ordinary character's preferences.
+/datum/preferences/proc/open_character_slot_savefile()
+	if(!path)
+		return null
+	var/savefile/file = new /savefile(path)
+	if(file)
+		var/slot = sanitize_integer(default_slot, 1, max_save_slots, initial(default_slot))
+		file.cd = "/character[slot]"
+	return file
+
+/datum/preferences/proc/save_form_customization(datum/preferences/form_customization/form)
+	if(form?.account_preferences != src || !form.is_current())
+		return FALSE
+	var/savefile/file = open_character_slot_savefile()
+	if(!file)
+		return FALSE
+	var/version
+	file["version"] >> version
+	if(version < SAVEFILE_VERSION_MIN)
+		return save_character()
+	form.write_form_customization(file)
+	return TRUE
+
+/// Persist gnoll appearance and profile edits without writing the ordinary character's preferences.
+/datum/preferences/proc/save_gnoll_customization()
+	if(!gnoll_prefs)
+		return FALSE
+	var/savefile/file = open_character_slot_savefile()
+	if(!file)
+		return FALSE
+	var/version
+	file["version"] >> version
+	if(version < SAVEFILE_VERSION_MIN)
+		// A new slot needs a complete character record before it can be loaded.
+		return save_character()
+	if(!gnoll_prefs.save_gnoll_prefs(file))
+		return FALSE
+	saved_gnoll_gallery = gnoll_gallery_state()
+	gallery_changed()
+	return TRUE
+
+/// Persist familiar appearance without writing the ordinary character's preferences.
+/datum/preferences/proc/save_familiar_customization()
+	if(!familiar_prefs)
+		return FALSE
+	var/savefile/file = open_character_slot_savefile()
+	if(!file)
+		return FALSE
+	var/version
+	file["version"] >> version
+	if(version < SAVEFILE_VERSION_MIN)
+		return save_character()
+	return familiar_prefs.save_familiar_prefs(file)
+
 /datum/preferences/proc/save_character()
 	if(!path)
 		return FALSE
@@ -1392,6 +1478,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["bark_speed"]				, bark_speed)
 	WRITE_FILE(S["bark_pitch"]				, bark_pitch)
 	WRITE_FILE(S["bark_variance"]			, bark_variance)
+	WRITE_FILE(S["second_voice_bark"]		, second_voice_bark)
 	WRITE_FILE(S["hear_barks"]				, hear_barks)
 
 	WRITE_FILE(S["dnr"] , dnr_pref)
@@ -1404,6 +1491,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["ooc_extra"] ,	ooc_extra)
 	WRITE_FILE(S["rumour"] , html_decode(rumour))
 	WRITE_FILE(S["noble_gossip"] , html_decode(noble_gossip))
+	WRITE_FILE(S["antagonist_secrets"], antagonist_secrets)
 	WRITE_FILE(S["song_artist"] , song_artist)
 	WRITE_FILE(S["song_title"] , song_title)
 	WRITE_FILE(S["char_accent"] , char_accent)
@@ -1439,6 +1527,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["automatic_egg_laying_default"], automatic_egg_laying_default)
 	_save_loadout_slots(S)
 	_save_loadout_presets(S)
+	save_form_customizations(S)
 
 	// External pref datums have their save/load moved to local procs, to avoid constant reference access
 

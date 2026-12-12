@@ -22,15 +22,6 @@
 		active_item = FALSE
 		to_chat(user, span_notice("I feel mundane once more"))
 
-/datum/magic_item/superior/unbreaking
-	name = "unbreaking"
-	description = "It feels as strong as blacksteel"
-
-/datum/magic_item/superior/unbreaking/on_apply(obj/item/i)
-	.=..()
-	i.max_integrity += 100
-	i.obj_integrity += 100
-
 /datum/magic_item/superior/featherstep
 	name = "feather step"
 	description = "It feels as light as a feather"
@@ -55,41 +46,6 @@
 		REMOVE_TRAIT(user, TRAIT_LIGHT_STEP, "[type]")
 		user.change_stat(STATKEY_SPD, -1)
 		to_chat(user, span_notice("I feel mundane once more"))
-
-/datum/magic_item/superior/fireresist
-	name = "fire resistance"
-	description = "It seems to be absorbing heat!"
-	var/active_item = FALSE
-
-/datum/magic_item/superior/fireresist/on_equip(obj/item/i, mob/living/user, slot)
-	. = ..()
-	if(slot == ITEM_SLOT_HANDS)
-		return
-	if(HAS_TRAIT(user, TRAIT_SILVER_WEAK))
-		to_chat(user, span_warning("My silver weakness prevents this enchantment from protecting me against fire."))
-		return
-	if(active_item)
-		return
-	else
-		active_item = TRUE
-		RegisterSignal(user, SIGNAL_ADDTRAIT(TRAIT_SILVER_WEAK), PROC_REF(on_silver_weakness))
-		ADD_TRAIT(user, TRAIT_NOFIRE, "[type]")
-		to_chat(user, span_notice("I feel fire-resistant!"))
-
-/datum/magic_item/superior/fireresist/on_drop(obj/item/i, mob/living/user)
-	UnregisterSignal(user, SIGNAL_ADDTRAIT(TRAIT_SILVER_WEAK))
-	if(active_item)
-		active_item = FALSE
-		REMOVE_TRAIT(user, TRAIT_NOFIRE, "[type]")
-		to_chat(user, span_notice("I feel mundane once more"))
-
-/datum/magic_item/superior/fireresist/proc/on_silver_weakness(mob/living/user)
-	SIGNAL_HANDLER
-	UnregisterSignal(user, SIGNAL_ADDTRAIT(TRAIT_SILVER_WEAK))
-	active_item = FALSE
-	if(HAS_TRAIT_FROM(user, TRAIT_NOFIRE, "[type]"))
-		REMOVE_TRAIT(user, TRAIT_NOFIRE, "[type]")
-		to_chat(user, span_warning("My silver weakness prevents this enchantment from protecting me against fire."))
 
 /datum/magic_item/superior/climbing
 	name = "spider's movement"

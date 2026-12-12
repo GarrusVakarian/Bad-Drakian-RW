@@ -104777,6 +104777,7 @@
 /area/rogue/under/town/sewer)
 "vEU" = (
 /obj/structure/well/fountain/mana{
+	allow_familiar_spawns = 0;
 	layer = 5
 	},
 /turf/open/water/pond,
@@ -117711,6 +117712,26 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet)
+"aat" = (
+/obj/structure/leyline_crystal/tamed,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/magician/rockhill)
+"aaD" = (
+/obj/structure/leyline_crystal/fae,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woodsrat/north)
+"aaE" = (
+/obj/structure/leyline_crystal/infernal,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/mountains/decap/rockhill)
+"aaF" = (
+/obj/structure/leyline_crystal/elemental,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
+"acw" = (
+/obj/structure/leyline_crystal/void,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/bograt/south)
 
 (1,1,1) = {"
 fyc
@@ -179118,7 +179139,7 @@ tcP
 lGu
 ewe
 ewe
-ewe
+aat
 ewe
 ewe
 ewe
@@ -247065,7 +247086,7 @@ bpD
 bpD
 bpD
 bpD
-qvR
+aaF
 qvR
 qvR
 bpD
@@ -267966,7 +267987,7 @@ qrc
 xQW
 qrc
 qrc
-qrc
+acw
 qrc
 qrc
 wLx
@@ -414376,7 +414397,7 @@ lkU
 jUq
 cmB
 jFQ
-jFQ
+aaD
 cmB
 rrT
 rrT
@@ -578069,7 +578090,7 @@ ffz
 gGs
 gGs
 elI
-elI
+aaE
 elI
 elI
 elI

@@ -53,6 +53,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/list/restricted_roles = list()
 
 	var/list/spell_list = list() // Wizard mode & "Give Spell" badmin button.
+	/// Class limit for Eclectic study, kept if a rite replaces the body's devotion.
+	var/eclectic_miracle_tier_limit
 
 	var/spell_points
 	var/used_spell_points
@@ -1028,6 +1030,10 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	for(var/obj/effect/proc_holder/spell/S as anything in spell_list.Copy())
 		if(QDELETED(S))
 			spell_list -= S
+			continue
+		if(S.required_familiar_body && !S.can_cast_from_body(new_character))
+			if(S.action?.owner)
+				S.action.Remove(S.action.owner)
 			continue
 		S.action?.Grant(new_character)
 

@@ -12,6 +12,8 @@
 	var/default_color
 	///Which bodyparts does the marking affect in BITFLAGS!! (HEAD, CHEST, ARM_LEFT, ARM_RIGHT, HAND_LEFT, HAND_RIGHT, LEG_RIGHT, LEG_LEFT)
 	var/affected_bodyparts
+	/// Draw this marking on the head hair layer and follow head hair visibility.
+	var/renders_as_hair = FALSE
 	///Whether the body marking sprite is the same for both sexes or not. Only relevant for chest right now.
 	var/gendered = TRUE
 	/// Whether the gendering affects only the chest bodypart
@@ -404,6 +406,7 @@
 	icon = 'icons/mob/body_markings/other_markings.dmi'
 	name = "Bangs"
 	icon_state = "bangs"
+	renders_as_hair = TRUE
 	default_color = "FFFFFF"
 	affected_bodyparts = HEAD
 	
@@ -411,6 +414,7 @@
 	icon = 'icons/mob/body_markings/other_markings.dmi'
 	name = "Bangs (Volk)"
 	icon_state = "bangs_s"
+	renders_as_hair = TRUE
 	default_color = "FFFFFF"
 	affected_bodyparts = HEAD
 	

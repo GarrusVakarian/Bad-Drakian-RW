@@ -180,6 +180,12 @@
 		if(istype(legacy_chest))
 			legacy_chest.customizer_type = /datum/customizer/organ/breasts/ooze
 			legacy_chest.customizer_choice_type = /datum/customizer_choice/organ/breasts/animal/ooze
+	// Harpies used the human chest picker before gaining the Wild-Kin styles.
+	if(istype(species, /datum/species/harpy) && !get_customizer_entry_for_customizer_type(/datum/customizer/organ/breasts/animal))
+		var/datum/customizer_entry/organ/breasts/legacy_chest = get_customizer_entry_for_customizer_type(/datum/customizer/organ/breasts/human)
+		if(istype(legacy_chest))
+			legacy_chest.customizer_type = /datum/customizer/organ/breasts/animal
+			legacy_chest.customizer_choice_type = /datum/customizer_choice/organ/breasts/animal
 	/// Check if we have any customizer entries that don't match.
 	for(var/datum/customizer_entry/entry as anything in customizer_entries)
 		// Keep existing revenant appearances/settings when adding the Wild-Kin cloaca option.
@@ -302,10 +308,12 @@
 			return entry
 
 /// Gets an associative list of organ slots to organ dna created from organ customization
-/datum/preferences/proc/get_organ_dna_list()
+/datum/preferences/proc/get_organ_dna_list(list/included_slots)
 	var/list/organ_list = list()
 	for(var/datum/customizer_entry/entry as anything in get_active_customizer_entries())
 		var/datum/customizer_choice/customizer_choice = CUSTOMIZER_CHOICE(entry.customizer_choice_type)
+		if(included_slots && !(customizer_choice.get_organ_slot() in included_slots))
+			continue
 		var/datum/customizer/customizer = CUSTOMIZER(entry.customizer_type)
 		if(!customizer.is_allowed(src))
 			continue

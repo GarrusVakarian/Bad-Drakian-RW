@@ -50,6 +50,16 @@
 	if(!istype(C))
 		return
 
+	if(ishuman(C))
+		var/mob/living/carbon/human/H = C
+		if(H.get_taur_tail() && user.pulling && iscarbon(user.pulling) && user.pulling != H)
+			var/datum/component/taur_mount/TM = H.GetComponent(/datum/component/taur_mount)
+			if(!TM)
+				TM = H.AddComponent(/datum/component/taur_mount)
+			if(TM)
+				TM.tie_underbelly(user.pulling, src, user)
+			return
+
 	if(user.aimheight > 4)
 		try_cuff_arms(C, user)
 		return

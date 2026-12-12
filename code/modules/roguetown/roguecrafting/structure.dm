@@ -585,6 +585,13 @@
 	skillcraft = /datum/skill/craft/carpentry
 	craftdiff = 2
 
+/datum/crafting_recipe/roguetown/structure/bookshelf
+	name = "bookshelf (2 small logs)"
+	result = /obj/structure/bookcase
+	reqs = list(/obj/item/grown/log/tree/small = 2)
+	skillcraft = /datum/skill/craft/carpentry
+	craftdiff = 2
+
 /datum/crafting_recipe/roguetown/structure/mineshaft_support
 	name = "mineshaft support"
 	result = /obj/structure/barricade/mineshaft

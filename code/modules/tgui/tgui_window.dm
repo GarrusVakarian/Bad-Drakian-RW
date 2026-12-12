@@ -65,11 +65,11 @@
 		inline_html = "",
 		inline_js = "",
 		inline_css = "")
+	if(QDELETED(client))
+		return FALSE
 	log_tgui(client,
 		context = "[id]/initialize",
 		window = src)
-	if(!client)
-		return
 	src.initial_fancy = fancy
 	src.initial_assets = assets
 	src.initial_inline_html = inline_html
@@ -99,6 +99,8 @@
 				inline_assets_str += "Byond.loadCss('[url]', true);\n"
 			else if(copytext(name, -3) == ".js")
 				inline_assets_str += "Byond.loadJs('[url]', true);\n"
+		if(QDELETED(client))
+			return FALSE
 		asset.send(client)
 	if(length(inline_assets_str))
 		inline_assets_str = "<script>\n" + inline_assets_str + "</script>\n"
@@ -114,13 +116,24 @@
 	if (inline_css)
 		inline_css = "<style>\n[isfile(inline_css) ? file2text(inline_css) : inline_css]\n</style>"
 		html = replacetextEx(html, "<!-- tgui:inline-css -->", inline_css)
-	// Open the window
+	if(QDELETED(client))
+		return FALSE
 	client << browse(html, "window=[id];[options]")
-	// Detect whether the control is a browser
-	is_browser = winexists(client, id) == "BROWSER"
+	if(QDELETED(client))
+		return FALSE
+	// The native query can reject a connection that closes while it is waiting.
+	try
+		is_browser = winexists(client, id) == "BROWSER"
+	catch(var/exception/error)
+		if(error.name != "bad client")
+			throw error
+		return FALSE
+	if(QDELETED(client))
+		return FALSE
 	// Instruct the client to signal UI when the window is closed.
-	if(!is_browser && client)
+	if(!is_browser)
 		winset(client, id, "on-close=\"uiclose [id]\"")
+	return TRUE
 
 /**
  * public
@@ -128,13 +141,15 @@
  * Reinitializes the panel with previous data used for initialization.
  */
 /datum/tgui_window/proc/reinitialize()
-	initialize(
+	if(!initialize(
 		strict_mode = initial_strict_mode,
 		fancy = initial_fancy,
 		assets = initial_assets,
 		inline_html = initial_inline_html,
 		inline_js = initial_inline_js,
-		inline_css = initial_inline_css)
+		inline_css = initial_inline_css))
+		status = TGUI_WINDOW_CLOSED
+		return
 	// Resend assets
 	for(var/datum/asset/asset in sent_assets)
 		send_asset(asset)

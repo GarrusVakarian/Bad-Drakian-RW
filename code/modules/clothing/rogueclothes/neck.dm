@@ -52,11 +52,16 @@
 		I.forceMove(src)
 	..()
 
+/obj/item/clothing/neck/roguetown/proc/is_coif_raised()
+	if(!coif_headtop_cycle || adjustable == CADJUSTED_MORE)
+		return FALSE
+	var/datum/component/adjustable_clothing/adjustment = GetComponent(/datum/component/adjustable_clothing)
+	return !adjustment?.toggled_open
+
 /obj/item/clothing/neck/roguetown/MiddleClick(mob/user, params)
-	if(coif_headtop_cycle && ishuman(user) && loc == user)
+	if(ishuman(user) && loc == user && is_coif_raised())
 		var/mob/living/carbon/human/wearer = user
-		var/datum/component/adjustable_clothing/adjustment = GetComponent(/datum/component/adjustable_clothing)
-		if((wearer.head == src || wearer.wear_neck == src) && adjustable != CADJUSTED_MORE && !adjustment?.toggled_open)
+		if(wearer.head == src || wearer.wear_neck == src)
 			cycle_headtop(wearer)
 			if(wearer.head == src)
 				wearer.update_inv_head()
@@ -379,6 +384,17 @@
 	. = ..()
 	AddComponent(/datum/component/cursed_item, TRAIT_CABAL, "ARMOR")
 
+/obj/item/clothing/neck/roguetown/chaincoif/chainmantle/matthios
+	name = "gilded chain mantle"
+	desc = "The world is yours, as they say - yet, why doth the Gods still led us astray?"
+	icon_state = "matthioschainmantle"
+	item_state = "matthioschainmantle"
+	max_integrity = ARMOR_INT_SIDE_ANTAG
+	armor = ARMOR_PLATE_BSTEEL
+
+/obj/item/clothing/neck/roguetown/chaincoif/chainmantle/matthios/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_COMMIE, "ARMOR")
 /obj/item/clothing/neck/roguetown/gorget/steel/graggar
 	name = "vicious gorget"
 	desc = "Curled plate, cradling the neck. Once, they were chains - now, they've allowed you to break free."
@@ -569,6 +585,7 @@
 	max_integrity = ARMOR_INT_SIDE_DECREPIT
 	resistance_flags = FIRE_PROOF
 	slot_flags = ITEM_SLOT_NECK
+	allowed_race = list(CLOTHED_RACE_PATHS, /datum/species/gnoll, /datum/species/familiar)
 	body_parts_covered = NECK
 	prevent_crits = list()
 	blocksound = PLATEHIT
@@ -1190,21 +1207,23 @@
 	if(QDELETED(user) || user != collar_wearer || user.get_item_by_slot(SLOT_NECK) != src)
 		qdel(src)
 		return
+	var/clears_outlaw_decree = FALSE
 	if(penance_record)
 		if(QDELETED(penance_record) || penance_record.active_collar != src || GLOB.castifico_penance_records[penance_record.subject_name] != penance_record)
 			qdel(src)
 			return
+		clears_outlaw_decree = penance_record.clears_outlaw_decree
+		GLOB.castifico_completed_penance[penance_record.subject_name] = TRUE
 		qdel(penance_record)
 		penance_record = null
 	visible_message(span_notice("The Castifico collar opens with a click, falling from [user]'s neck as their penance ends."))
 	say("YOUR PENANCE IS COMPLETE.")
-	// Finishing an older sentence does not pardon a newly posted crime.
-	if(!user.has_current_bounty())
+	if(clears_outlaw_decree && (user.real_name in GLOB.outlawed_players))
+		GLOB.outlawed_players -= user.real_name
+		priority_announce("[user.real_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
+	if(!(user.real_name in GLOB.outlawed_players))
 		REMOVE_TRAIT(user, TRAIT_OUTLAW, TRAIT_GENERIC)
-		REMOVE_TRAIT(user, TRAIT_OUTLAW, JOB_TRAIT)
-		if(user.real_name in GLOB.outlawed_players)
-			GLOB.outlawed_players -= user.real_name
-			priority_announce("[user.real_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
+	REMOVE_TRAIT(user, TRAIT_OUTLAW, JOB_TRAIT)
 	playsound(src, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
 	qdel(src)
 
