@@ -546,12 +546,16 @@
 2026-12-12:
   GarrusVakarian:
   - rscadd: u can now eat samd
+  - balance: Removed infinite stamina, strong kick and no damage slowdown from werewolves.
   Guidesu:
   - rscadd: You are able to tie people underneath your belly as taur if you hold them
       with one hand and click the rope/chain on yourself with the free hand.
   _Rarity:
   - rscadd: The Second Voice quirk now lets you customize and preview a second vocal
       bark.
+  - qol: Characters mumble when they try to speak through a gag, muzzle, or mouth
+      grab.
+  - qol: Blocked speech shows the unsent message privately to the speaker.
   mypingishuge:
   - bugfix: (CentralSmith) Taking off a temporary cloak hood drops its cosmetic attachments.
   - balance: (wikimody) Sawbones gains +3 Perception in place of +3 Fortune.
