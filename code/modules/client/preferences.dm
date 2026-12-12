@@ -333,6 +333,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/anonymize = FALSE
 	var/masked_examine = FALSE
 	var/top_examine = FALSE
+	var/always_show_sapling_badge = FALSE
 	var/show_mouseover_role = FALSE
 	var/nsfw_examine_always = FALSE
 	var/gallery_plain = FALSE
@@ -671,6 +672,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	// Match the account preferences exposed by the toggles menu, ignoring unrelated character choices.
 	var/static/list/boolean_settings = list(
 		"accept_oviposition",
+		"always_show_sapling_badge",
 		"maneater_encounters",
 		"autoconsume",
 		"autopicking",
@@ -753,7 +755,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
 	// Shared NEW reminder for additions to Content Toggles.
-	revision = 6
+	revision = 7
 	label = "Content Toggles"
 
 /datum/character_sheet_feature/roleplay_ad
