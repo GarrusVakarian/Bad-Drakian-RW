@@ -90,6 +90,7 @@
 	if(knockout)
 		affected.Unconscious(knockout)
 	if(paralysis)
+		sleep_healing = max(sleep_healing, 0.5)
 		ADD_TRAIT(affected, TRAIT_NO_BITE, "[type]")
 		ADD_TRAIT(affected, TRAIT_PARALYSIS, "[type]")
 		ADD_TRAIT(affected, TRAIT_NOPAIN, "[type]")
@@ -235,6 +236,7 @@
 		"The spine is broken!",
 	)
 	whp = 100
+	sleep_healing = 0.5
 
 /datum/wound/fracture/neck/on_mob_gain(mob/living/affected)
 	. = ..()
