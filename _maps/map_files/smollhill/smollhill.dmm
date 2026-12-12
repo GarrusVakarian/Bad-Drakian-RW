@@ -15356,14 +15356,12 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/outdoors/bogsafe)
 "gSm" = (
-/obj/structure/hotspring{
-	icon_state = "lilypetals2"
-	},
+/obj/effect/lily_petal/two,
 /obj/machinery/light/rogue/candle{
 	pixel_x = 32;
 	pixel_y = -32
 	},
-/turf/open/water/bath,
+/turf/open/water/bath/smollhill,
 /area/rogue/under/town/basement)
 "gSt" = (
 /obj/structure/fluff/traveltile/rockhillentrance{
@@ -23562,7 +23560,7 @@
 /obj/structure/drape/zybantine{
 	pixel_y = 4
 	},
-/obj/structure/fluff/railing/border,
+/obj/structure/fluff/railing/border/bath_rim,
 /obj/item/cushion/zybantine{
 	pixel_y = 4
 	},
@@ -25235,7 +25233,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave)
 "lwq" = (
-/turf/open/water/bath,
+/turf/open/water/bath/smollhill,
 /area/rogue/under/town/basement)
 "lwu" = (
 /turf/open/floor/rogue/ruinedwood{
@@ -30226,7 +30224,7 @@
 /obj/structure/stairs/stone{
 	dir = 8
 	},
-/turf/open/water/bath,
+/turf/open/water/bath/smollhill,
 /area/rogue/under/town/basement)
 "nKr" = (
 /obj/structure/flora/roguetree,
@@ -30921,7 +30919,7 @@
 /obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals{
 	pixel_y = 2
 	},
-/turf/open/water/bath,
+/turf/open/water/bath/smollhill,
 /area/rogue/under/town/basement)
 "ocM" = (
 /obj/item/grown/log/tree/small,
@@ -33952,7 +33950,7 @@
 /obj/machinery/light/rogue/candle{
 	pixel_y = -32
 	},
-/turf/open/water/bath,
+/turf/open/water/bath/smollhill,
 /area/rogue/under/town/basement)
 "psr" = (
 /turf/open/floor/rogue/dirt/road,
@@ -47382,7 +47380,7 @@
 /obj/structure/drape/zybantine{
 	pixel_y = 4
 	},
-/obj/structure/fluff/railing/border,
+/obj/structure/fluff/railing/border/bath_rim,
 /obj/item/cushion/zybantine{
 	pixel_y = 5
 	},
@@ -49520,7 +49518,7 @@
 /obj/structure/drape/zybantine{
 	pixel_y = 6
 	},
-/obj/structure/fluff/railing/border,
+/obj/structure/fluff/railing/border/bath_rim,
 /obj/effect/decal/carpet/kover_purple{
 	pixel_y = 13
 	},
@@ -52384,10 +52382,8 @@
 	},
 /area/rogue/outdoors/rtfield/rockhill/above)
 "xFY" = (
-/obj/structure/hotspring{
-	icon_state = "lilypetals2"
-	},
-/turf/open/water/bath,
+/obj/effect/lily_petal/two,
+/turf/open/water/bath/smollhill,
 /area/rogue/under/town/basement)
 "xGa" = (
 /obj/effect/decal/cleanable/blood,
