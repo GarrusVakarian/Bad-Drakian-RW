@@ -11,6 +11,7 @@
 // END_PREFERENCES
 // BEGIN_INCLUDE
 #include "_maps\_basemap.dm"
+#include "_maps\roguetest.dm"
 #include "_maps\map_files\generic\CentCom.dmm"
 #include "_maps\templates\arcyne_fortress.dm"
 #include "_maps\templates\bog_shack_small.dm"
@@ -761,6 +762,7 @@
 #include "code\datums\components\psyblessed.dm"
 #include "code\datums\components\punchcooldown.dm"
 #include "code\datums\components\riding.dm"
+#include "code\datums\components\taur_mount.dm"
 #include "code\datums\components\rotation.dm"
 #include "code\datums\components\rotting.dm"
 #include "code\datums\components\shrapnel.dm"
