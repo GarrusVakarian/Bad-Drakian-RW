@@ -2077,12 +2077,12 @@ generate/load female uniform sprites matching all previously decided variables
 		l_sleeve.alpha = I.alpha
 		sleeves += l_sleeve
 
-		if(I.get_detail_tag() && I.sleeved_detail)
-			var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][I.get_detail_tag()]", -layer2use)
-//			pic.appearance_flags = RESET_COLOR
-			if(I.get_detail_color())
-				pic.color = I.get_detail_color()
-			sleeves += pic
+		if(I.sleeved_detail)
+			var/detail = I.alternate_left_sleeve_detail ? I.get_altdetail_tag() : I.get_detail_tag()
+			if(detail)
+				var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][detail]", -layer2use)
+				pic.color = I.alternate_left_sleeve_detail ? I.get_altdetail_color() : I.get_detail_color()
+				sleeves += pic
 
 		if(HAS_BLOOD_DNA(I))
 			sleeves += I.build_bloody_sleeve(used, -layer2use)

@@ -1671,6 +1671,10 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 	sort_category = "Armor"
 	triumph_cost = 1
 
+/datum/loadout_item/hood_astrata_stonekeep
+	name = "Sunwrought Visage"
+	path = /obj/item/clothing/head/roguetown/roguehood/astrata/stonekeep
+
 // ROBES - NOC
 /datum/loadout_item/robe_noc
 	name = "Moon Robe"

@@ -100,6 +100,7 @@
 
 /obj/item/clothing/under/roguetown/tights/hose
 	name = "cloth hosen"
+	alternate_left_sleeve_detail = TRUE
 	icon_state = "hose"
 	item_state = "hose"
 	desc = "A pair of cloth leggings, traditionally worn in conjunction with one's shortclothes. These can be combined with maille hosen for \
@@ -133,3 +134,35 @@
 		if(get_altdetail_color())
 			pic2.color = get_altdetail_color()
 		add_overlay(pic2)
+
+
+/obj/item/clothing/under/roguetown/tights/clothlegs
+	name = "padded chausses"
+	alternate_left_sleeve_detail = TRUE
+	render_ground_detail_colors = TRUE
+	icon_state = "paddedchausses"
+	item_state = "paddedchausses"
+	desc = "A pair of cloth-armored trousers, comprised of padded hoses worn atop thickly-quilted shortclothes. Originating as an answer to \
+	labors and pilgrimages through harsher terrain, it's also been mobilized as a cost-effective means of protecting militia-legs aplenty."
+	detail_tag = "_detail"
+	altdetail_tag = "_detailalt"
+	armor = ARMOR_PADDED
+	max_integrity = ARMOR_INT_LEG_LEATHER
+	blocksound = SOFTUNDERHIT
+	break_sound = 'sound/foley/cloth_rip.ogg'
+	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
+	sewrepair = TRUE
+	body_parts_covered = GROIN|LEGS
+	cold_protection = GROIN | LEGS
+	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
+	detail_color = CLOTHING_WHITE
+	altdetail_color = CLOTHING_WHITE
+
+/obj/item/clothing/under/roguetown/tights/clothlegs/Initialize(mapload)
+	. = ..()
+	update_icon()
+
+/obj/item/clothing/under/roguetown/tights/clothlegs/vanguard
+	color = "#685542"
+	detail_color = "#685542"
+	altdetail_color = "#685542"
