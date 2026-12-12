@@ -291,6 +291,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"natural_armor_name" = natural_armor_name,
 		"natural_armor_desc" = natural_armor_desc,
 		"quirks" = quirks.Copy(),
+		"second_voice_bark" = second_voice_bark?.Copy(),
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
 		"gnoll_tracking_unwarned" = gnoll_tracking_unwarned == TRUE,
 		"vice1" = vice1,
@@ -387,6 +388,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	natural_armor_desc = snapshot["natural_armor_desc"]
 	var/list/quirks_snapshot = snapshot["quirks"]
 	quirks = quirks_snapshot ? quirks_snapshot.Copy() : list()
+	second_voice_bark = sanitize_second_voice_bark(snapshot["second_voice_bark"])
 	normalize_hypnotic_quirks()
 	virgin_attraction = sanitize_virgin_attraction(snapshot["virgin_attraction"])
 	gnoll_tracking_unwarned = snapshot["gnoll_tracking_unwarned"] == TRUE
@@ -477,6 +479,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"natural_armor_name" = natural_armor_name,
 		"natural_armor_desc" = natural_armor_desc,
 		"quirks" = get_quirk_typepaths(),
+		"second_voice_bark" = second_voice_bark?.Copy(),
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
 		"gnoll_tracking_unwarned" = gnoll_tracking_unwarned == TRUE,
 		"vice1" = vice1?.type,
@@ -640,6 +643,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	else
 		vice6 = null
 	fix_duplicate_vices()
+	second_voice_bark = sanitize_second_voice_bark(preset["second_voice_bark"])
 	redolent_type = preset["redolent_type"] || "Neutral"
 	redolent_scent = load_redolent_scent_text(preset["redolent_scent"], preset["redolent_scent_text_version"])
 	sleep_talk_phrase = sanitize_sleep_talk_phrase(preset["sleep_talk_phrase"])
@@ -1387,6 +1391,21 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			var/examine_style = hypnosis_quirk.is_presence ? hypnotic_presence_style : hypnotic_gaze_style
 			html += "<div class='statpack-stats'>[hypnotic_gaze_format(examine_text, examine_style)]</div>"
 
+		if(istype(current_quirk, /datum/quirk/secondvoice))
+			var/list/settings = second_voice_bark
+			var/datum/bark/bark_definition = GLOB.bark_list[settings ? settings["id"] : bark_id]
+			var/bark_name = settings ? initial(bark_definition.name) : "Use primary bark"
+			html += "<div class='statpack-stats'><b>Second Vocal Bark</b></div>"
+			html += "<div class='actions'>"
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];second_bark_action=sound'>Sound ([bark_name])</a>"
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];second_bark_action=speed'>Speed ([settings ? settings["speed"] : bark_speed])</a>"
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];second_bark_action=pitch'>Pitch ([settings ? settings["pitch"] : bark_pitch])</a>"
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];second_bark_action=variance'>Variance ([settings ? settings["variance"] : bark_variance])</a>"
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];second_bark_action=preview'>Preview Bark</a>"
+			if(settings)
+				html += "<a class='btn btn-clear' href='byond://?src=\ref[src];second_bark_action=reset'>Use Primary Bark</a>"
+			html += "</div>"
+
 		if(istype(current_quirk, /datum/quirk/virgin))
 			html += "<div class='statpack-stats'><b>Attracted to pronouns:</b> [english_list(sanitize_virgin_attraction(virgin_attraction))]</div>"
 
@@ -1767,6 +1786,63 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	"}
 	
 	return html
+
+/datum/preferences/proc/edit_second_voice_bark(mob/editor, action)
+	var/quirk_type = /datum/quirk/secondvoice
+	if(!editor || !parent || editor.client != parent || !has_quirk(quirk_type))
+		return
+
+	var/list/old_settings = second_voice_bark
+	var/list/settings = old_settings ? old_settings.Copy() : list(
+		"id" = bark_id,
+		"speed" = bark_speed,
+		"pitch" = bark_pitch,
+		"variance" = bark_variance,
+	)
+	var/editing_slot = default_slot
+	switch(action)
+		if("preview")
+			preview_vocal_bark(editor, settings["id"], settings["speed"], settings["pitch"], settings["variance"])
+			return
+		if("reset")
+			if(!old_settings)
+				return
+			settings = null
+		if("sound")
+			var/id = pick_vocal_bark(editor, "Second Voice")
+			if(!id)
+				return
+			settings["id"] = id
+		if("speed", "pitch", "variance")
+			var/datum/bark/bark_definition = GLOB.bark_list[settings["id"]]
+			if(!bark_definition)
+				return
+			var/minimum
+			var/maximum
+			switch(action)
+				if("speed")
+					minimum = initial(bark_definition.minspeed)
+					maximum = initial(bark_definition.maxspeed)
+				if("pitch")
+					minimum = initial(bark_definition.minpitch)
+					maximum = initial(bark_definition.maxpitch)
+				if("variance")
+					minimum = initial(bark_definition.minvariance)
+					maximum = initial(bark_definition.maxvariance)
+			var/speed_hint = action == "speed" ? " Higher is slower." : ""
+			var/value = input(editor, "Choose a bark [action] between [minimum] and [maximum].[speed_hint]", "Second Voice", settings[action]) as null|num
+			if(isnull(value))
+				return
+			settings[action] = value
+		else
+			return
+
+	if(QDELETED(editor) || !parent || editor.client != parent || default_slot != editing_slot || !has_quirk(quirk_type) || second_voice_bark != old_settings)
+		return
+	save_to_history()
+	second_voice_bark = sanitize_second_voice_bark(settings)
+	save_character()
+	open_vices_menu(editor)
 
 /datum/preferences/Topic(href, href_list)
 	. = ..()
@@ -2193,6 +2269,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			hypnotic_gaze_text = sanitize_hypnotic_gaze_text(new_text)
 			hypnotic_gaze_style = sanitize_hypnotic_gaze_style(new_style)
 		open_vices_menu(editor)
+		return
+
+	if(href_list["second_bark_action"])
+		edit_second_voice_bark(usr, href_list["second_bark_action"])
 		return
 
 	if(href_list["milk_variety_action"] == "configure")

@@ -189,6 +189,9 @@
 	var/datum/statpack/statpack = null // Lethalstone Port - statpacks for greater customization
 	var/second_voice	// Virtue-specific. Can be swapped to / from and changed.
 	var/original_voice
+	var/using_second_voice = FALSE
+	var/list/second_voice_bark
+	var/list/original_voice_bark
 
 	/// Whether our FOV cone is overridden to be hidden. Simple bool.
 	var/viewcone_override

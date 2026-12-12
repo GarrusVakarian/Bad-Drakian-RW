@@ -248,6 +248,49 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		return 0
 	return -remaining * 2
 
+/datum/preferences/proc/pick_vocal_bark(mob/user, title)
+	var/list/bark_options = list()
+	for(var/id in GLOB.bark_list)
+		var/datum/bark/bark_definition = GLOB.bark_list[id]
+		if(initial(bark_definition.ignore))
+			continue
+		var/list/allowed = initial(bark_definition.ckeys_allowed)
+		if(allowed && !(user.client.ckey in allowed))
+			continue
+		bark_options[initial(bark_definition.name)] = id
+	var/choice = input(user, "Choose your desired vocal bark", title) as null|anything in bark_options
+	return choice ? bark_options[choice] : null
+
+/datum/preferences/proc/preview_vocal_bark(mob/user, id, speed, pitch, variance)
+	if(SSticker.current_state == GAME_STATE_STARTUP)
+		to_chat(user, span_warning("Bark previews can't play during initialization!"))
+		return
+	if(!COOLDOWN_FINISHED(src, bark_previewing) || !parent?.mob)
+		return
+	var/atom/movable/barkbox = new(get_turf(parent.mob))
+	if(!barkbox.set_bark(id))
+		qdel(barkbox)
+		return
+	COOLDOWN_START(src, bark_previewing, 5 SECONDS)
+	var/total_delay = 0
+	for(var/i in 1 to (round((32 / speed)) + 1))
+		addtimer(CALLBACK(barkbox, TYPE_PROC_REF(/atom/movable, bark), list(parent.mob), 7, 70, BARK_DO_VARY(pitch, variance)), total_delay)
+		total_delay += rand(DS2TICKS(speed/4), DS2TICKS(speed/4) + DS2TICKS(speed/4)) TICKS
+	QDEL_IN(barkbox, total_delay)
+
+/datum/preferences/proc/sanitize_second_voice_bark(list/settings)
+	if(!islist(settings) || !istext(settings["id"]))
+		return null
+	var/datum/bark/bark_definition = GLOB.bark_list[settings["id"]]
+	if(!bark_definition)
+		return null
+	return list(
+		"id" = settings["id"],
+		"speed" = round(clamp(isnum(settings["speed"]) ? settings["speed"] : bark_speed, initial(bark_definition.minspeed), initial(bark_definition.maxspeed)), 1),
+		"pitch" = clamp(isnum(settings["pitch"]) ? settings["pitch"] : bark_pitch, initial(bark_definition.minpitch), initial(bark_definition.maxpitch)),
+		"variance" = clamp(isnum(settings["variance"]) ? settings["variance"] : bark_variance, initial(bark_definition.minvariance), initial(bark_definition.maxvariance)),
+	)
+
 /datum/preferences/proc/get_quirk_typepaths()
 	var/list/types = list()
 	for(var/datum/quirk/Q in quirks)
@@ -444,6 +487,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/bark_speed = 4
 	var/bark_pitch = 1
 	var/bark_variance = 0.2
+	var/list/second_voice_bark
 	COOLDOWN_DECLARE(bark_previewing)
 	COOLDOWN_DECLARE(voice_pack_preview)
 	COOLDOWN_DECLARE(descriptor_preview)
@@ -2832,19 +2876,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						voice_pitch = new_voice_pitch
 
 				if("barksound")
-					var/list/woof_woof = list()
-					for(var/path in GLOB.bark_list)
-						var/datum/bark/B = GLOB.bark_list[path]
-						if(initial(B.ignore))
-							continue
-						if(initial(B.ckeys_allowed))
-							var/list/allowed = initial(B.ckeys_allowed)
-							if(!allowed.Find(user.client.ckey))
-								continue
-						woof_woof[initial(B.name)] = initial(B.id)
-					var/new_bork = input(user, "Choose your desired vocal bark", "Character Preference") as null|anything in woof_woof
-					if(new_bork)
-						bark_id = woof_woof[new_bork]
+					var/new_bark = pick_vocal_bark(user, "Character Preference")
+					if(new_bark)
+						bark_id = new_bark
 						var/datum/bark/B = GLOB.bark_list[bark_id] //Now we need sanitization to take into account bark-specific min/max values
 						bark_speed = round(clamp(bark_speed, initial(B.minspeed), initial(B.maxspeed)), 1)
 						bark_pitch = clamp(bark_pitch, initial(B.minpitch), initial(B.maxpitch))
@@ -2869,21 +2903,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						bark_variance = clamp(borkset, initial(B.minvariance), initial(B.maxvariance))
 
 				if("barkpreview")
-					if(SSticker.current_state == GAME_STATE_STARTUP) //Timers don't tick at all during game startup, so let's just give an error message
-						to_chat(user, "<span class='warning'>Bark previews can't play during initialization!</span>")
-						return
-					if(!COOLDOWN_FINISHED(src, bark_previewing))
-						return
-					if(!parent || !parent.mob)
-						return
-					COOLDOWN_START(src, bark_previewing, (5 SECONDS))
-					var/atom/movable/barkbox = new(get_turf(parent.mob))
-					barkbox.set_bark(bark_id)
-					var/total_delay = 0
-					for(var/i in 1 to (round((32 / bark_speed)) + 1))
-						addtimer(CALLBACK(barkbox, TYPE_PROC_REF(/atom/movable, bark), list(parent.mob), 7, 70, BARK_DO_VARY(bark_pitch, bark_variance)), total_delay)
-						total_delay += rand(DS2TICKS(bark_speed/4), DS2TICKS(bark_speed/4) + DS2TICKS(bark_speed/4)) TICKS
-					QDEL_IN(barkbox, total_delay)
+					preview_vocal_bark(user, bark_id, bark_speed, bark_pitch, bark_variance)
 
 				if("highlight_color")
 					var/new_color = color_pick_sanitized(user, "Choose your character's nickname highlight color:", "Character Preference","#"+highlight_color)
