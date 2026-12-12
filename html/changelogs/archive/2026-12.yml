@@ -558,6 +558,8 @@
   - qol: Blocked speech shows the unsent message privately to the speaker.
   - rscadd: Wild Familiars can also choose to spawn at the Adventurer Carriage.
   - bugfix: Wild Familiars will no longer spawn at the Cursed Mire mana fountain.
+  - bugfix: "Fixed raised coifs turning invisible while wearing Ravox\u2019s tabard\
+      \ gorget."
   mypingishuge:
   - bugfix: (CentralSmith) Taking off a temporary cloak hood drops its cosmetic attachments.
   - balance: (wikimody) Sawbones gains +3 Perception in place of +3 Fortune.
