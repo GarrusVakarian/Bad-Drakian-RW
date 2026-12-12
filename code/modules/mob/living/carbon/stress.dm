@@ -276,6 +276,8 @@ GLOBAL_LIST_INIT(stress_messages, world.file2list("strings/rt/stress_messages.tx
 			. += event
 
 /proc/get_stress_threshold(stress_amt)
+	if(stress_amt == 0)
+		return STRESS_THRESHOLD_NEUTRAL
 	switch(stress_amt)
 		if(-INFINITY to -4)
 			return STRESS_THRESHOLD_NICE
