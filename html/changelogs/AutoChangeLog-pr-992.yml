@@ -1,0 +1,4 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - balance: "Removed infinite stamina, strong kick and no damage slowdown from werewolves."
