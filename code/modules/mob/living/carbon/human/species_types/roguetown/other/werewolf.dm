@@ -111,9 +111,9 @@
 	if(villain_drain_trait)
 		REMOVE_TRAIT(C, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
 
-/datum/species/werewolf/proc/cancel_default_bark(datum/source, list/hearers, distance, volume, pitch)
+/datum/species/werewolf/proc/cancel_default_bark(mob/living/carbon/human/source, list/hearers, distance, volume, pitch)
 	SIGNAL_HANDLER
-	return TRUE
+	return source.saved_bark_species != src
 
 /datum/species/werewolf/update_damage_overlays(mob/living/carbon/human/H)
 	H.remove_overlay(DAMAGE_LAYER)
