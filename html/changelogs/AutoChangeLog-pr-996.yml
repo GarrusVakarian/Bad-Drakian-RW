@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "Added new Say and Emote keybinds that use your Second Voice for a single message."
