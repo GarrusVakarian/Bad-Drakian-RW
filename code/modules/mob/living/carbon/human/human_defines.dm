@@ -153,7 +153,7 @@
 	var/roleplay_ad
 	var/roleplay_ad_slot
 	var/roleplay_ad_owner
-	var/roleplay_ad_is_gnoll = FALSE
+	var/roleplay_ad_form = GALLERY_FORM_CHARACTER
 	/// Do not renew the optional Wretch statue invitation when class equipment is reapplied.
 	var/wretch_statue_invited = FALSE
 	var/ooc_extra
@@ -207,6 +207,7 @@
 
 	var/datum/charflaw/charflaw  // Legacy single vice (kept for compatibility)
 	var/list/datum/charflaw/vices = list()  // Multiple vices system
+	var/list/werewolf_purchased_quirks
 	var/unspent_quirk_points = 0  // Any leftover quirk points are turned into triumphs after the round ends
 
 	// curse list and cooldown

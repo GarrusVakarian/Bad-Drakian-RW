@@ -967,6 +967,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	begin_gallery_load()
 	antagonist_secrets = null
 	antagonist_secret_edit_revision++
+	QDEL_LIST_ASSOC_VAL(form_customizations)
 	bounty_preset_slot_revision++
 	automatic_egg_laying_default = initial(automatic_egg_laying_default)
 	// Invalidate queued portraits even if the player switches away and back.
@@ -990,6 +991,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	bounty_presets = list()
 	var/needs_update = savefile_needs_update(S)
 	if(needs_update == -2)		//fatal, can't load any data
+		QDEL_NULL(gnoll_prefs)
+		gnoll_prefs = new(src)
 		return FALSE
 
 	//Species
@@ -1012,6 +1015,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	// LETHALSTONE edit: jank-ass load our statpack choice
 	_load_statpack(S)
+	load_form_customizations(S)
 
 	_load_loadout_slots(S)
 	_load_loadout_presets(S)
@@ -1303,6 +1307,60 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		return null
 	return save
 
+/// Open the slot for a targeted save without writing the ordinary character's preferences.
+/datum/preferences/proc/open_character_slot_savefile()
+	if(!path)
+		return null
+	var/savefile/file = new /savefile(path)
+	if(file)
+		var/slot = sanitize_integer(default_slot, 1, max_save_slots, initial(default_slot))
+		file.cd = "/character[slot]"
+	return file
+
+/datum/preferences/proc/save_form_customization(datum/preferences/form_customization/form)
+	if(form?.account_preferences != src || !form.is_current())
+		return FALSE
+	var/savefile/file = open_character_slot_savefile()
+	if(!file)
+		return FALSE
+	var/version
+	file["version"] >> version
+	if(version < SAVEFILE_VERSION_MIN)
+		return save_character()
+	form.write_form_customization(file)
+	return TRUE
+
+/// Persist gnoll appearance and profile edits without writing the ordinary character's preferences.
+/datum/preferences/proc/save_gnoll_customization()
+	if(!gnoll_prefs)
+		return FALSE
+	var/savefile/file = open_character_slot_savefile()
+	if(!file)
+		return FALSE
+	var/version
+	file["version"] >> version
+	if(version < SAVEFILE_VERSION_MIN)
+		// A new slot needs a complete character record before it can be loaded.
+		return save_character()
+	if(!gnoll_prefs.save_gnoll_prefs(file))
+		return FALSE
+	saved_gnoll_gallery = gnoll_gallery_state()
+	gallery_changed()
+	return TRUE
+
+/// Persist familiar appearance without writing the ordinary character's preferences.
+/datum/preferences/proc/save_familiar_customization()
+	if(!familiar_prefs)
+		return FALSE
+	var/savefile/file = open_character_slot_savefile()
+	if(!file)
+		return FALSE
+	var/version
+	file["version"] >> version
+	if(version < SAVEFILE_VERSION_MIN)
+		return save_character()
+	return familiar_prefs.save_familiar_prefs(file)
+
 /datum/preferences/proc/save_character()
 	if(!path)
 		return FALSE
@@ -1469,6 +1527,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["automatic_egg_laying_default"], automatic_egg_laying_default)
 	_save_loadout_slots(S)
 	_save_loadout_presets(S)
+	save_form_customizations(S)
 
 	// External pref datums have their save/load moved to local procs, to avoid constant reference access
 
