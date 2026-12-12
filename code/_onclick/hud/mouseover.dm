@@ -22,16 +22,17 @@
 
 /atom/MouseEntered(location,control,params)
 	. = ..()
-	if(!nomouseover && name && ismob(usr))
-		handle_mouseover(location, control, params)
+	if(!nomouseover && name && ismob(usr) && usr.client)
+		SSmouse_entered.queue_hover(usr.client, src, location, control, params)
 
 /atom/MouseExited(params)
 	. = ..()
 	if(!nomouseover && ismob(usr))
+		if(usr.client)
+			SSmouse_entered.cancel_hover(usr.client, src)
 		handle_mouseexit(params)
 
-/atom/proc/handle_mouseover(location, control, params)
-	var/mob/p = usr
+/atom/proc/handle_mouseover(mob/p, location, control, params)
 	if(QDELETED(src))
 		return FALSE
 	if(!p)
@@ -55,11 +56,10 @@
 		p.client.screen |= p.client.mouseovertext
 	return TRUE
 
-/obj/structure/soul/handle_mouseover(location, control, params)
+/obj/structure/soul/handle_mouseover(mob/p, location, control, params)
 	return TRUE
 
-/obj/structure/handle_mouseover(location, control, params)
-	var/mob/p = usr
+/obj/structure/handle_mouseover(mob/p, location, control, params)
 	if(p.client)
 		var/atom/AT = get_turf(p.client.eye)
 		if(!p.client.mouseovertext)
@@ -119,8 +119,7 @@
 			p.client.mouseoverbox.screen_loc = null
 */
 
-/turf/handle_mouseover(location,control,params)
-	var/mob/p = usr
+/turf/handle_mouseover(mob/p, location, control, params)
 	if(QDELETED(src))
 		return FALSE
 	if(p.client)
@@ -143,8 +142,7 @@
 /turf/open
 	nomouseover = TRUE
 
-/turf/open/handle_mouseover(location, control, params)
-	var/mob/p = usr
+/turf/open/handle_mouseover(mob/p, location, control, params)
 	if(QDELETED(src))
 		return FALSE
 	if(p.client)
@@ -162,8 +160,7 @@
 		p.client.screen |= p.client.mouseovertext
 	return TRUE
 
-/mob/handle_mouseover(location,control,params)
-	var/mob/p = usr
+/mob/handle_mouseover(mob/p, location, control, params)
 	if(QDELETED(src))
 		return FALSE
 	if(p.client)

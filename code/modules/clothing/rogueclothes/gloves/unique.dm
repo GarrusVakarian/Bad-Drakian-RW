@@ -73,3 +73,13 @@
 	name = "pugilistic bandages"
 	desc = "Thickly-woven bandages that've been wrapped around the hands, fitted with alloyed knuckleweights. It soaks up the sweat from your palm, strengthens your fists, and protects your knuckles from dislodged teeth."
 	unarmed_bonus = 1.3 //Non-craftable. Restricted to Monks who've specialized in unarmed combat, and nothing else.
+
+/obj/item/clothing/gloves/roguetown/bandages/abboteer
+	name = "abboteer's wraps"
+	desc = "Blessed wraps for fighting with an open hand."
+	unarmed_bonus = 7
+	is_silver = TRUE
+
+/obj/item/clothing/gloves/roguetown/bandages/abboteer/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/silverbless, pre_blessed = BLESSING_PSYDONIAN, silver_type = SILVER_PSYDONIAN, added_int = 50)

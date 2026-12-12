@@ -399,8 +399,8 @@
 	req_items = list(/obj/item/clothing/neck/roguetown/psicross)
 	invocations = list("Undermaiden, guide my hand to those who have lost their way.")
 	invocation_type = "whisper"
-	recharge_time = 15 SECONDS
-	devotion_cost = 35
+	recharge_time = 5 SECONDS
+	devotion_cost = 15
 
 /obj/effect/proc_holder/spell/targeted/locate_dead/choose_targets(mob/user = usr)
 	perform(null, user = user)
@@ -490,7 +490,8 @@
 		direction_text += "<br>Vertical: <b>[vertical_arrow]</b> [vertical_text]"
 
 	if(horizontal_text)
-		direction_text += "<br>Horizontal: <b>[horizontal_arrow]</b> [horizontal_text]"
+		var/horizontal_distance = max(abs(turf_corpse.x - turf_user.x), abs(turf_corpse.y - turf_user.y))
+		direction_text += "<br>Horizontal: <b>[horizontal_arrow]</b> [horizontal_text], [horizontal_distance] [horizontal_distance == 1 ? "pace" : "paces"]"
 
 	if(!length(direction_text))
 		direction_text = "<br><b>•</b> nowhere discernible"
@@ -533,5 +534,7 @@
 	var/descriptor_name = "[trait_desc] [stature_desc]"
 	if(descriptor_name == " ")
 		descriptor_name = "Unknown"
-	var/label = avoid_assoc_duplicate_keys("[body_label] of \a [descriptor_name]...", used_labels)
+	var/area/body_area = get_area(body)
+	var/area_label = body_area ? body_area.name : "an unknown place"
+	var/label = avoid_assoc_duplicate_keys("[body_label] of \a [descriptor_name]... - [area_label]", used_labels)
 	bodies[label] = body
