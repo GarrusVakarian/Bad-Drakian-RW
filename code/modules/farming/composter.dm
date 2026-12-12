@@ -158,10 +158,10 @@
 	if(!isliving(user))
 		return
 	var/mob/living/living_user = user
-	while(ready_compost >= COMPOST_PER_PRODUCED_ITEM && living_user.stat == CONSCIOUS && living_user.Adjacent(src))
+	while(ready_compost >= COMPOST_PER_PRODUCED_ITEM && !living_user.incapacitated() && living_user.Adjacent(src))
 		if(!do_after(living_user, 1 SECONDS, target = src))
 			return
-		if(QDELETED(src) || QDELETED(living_user) || living_user.stat != CONSCIOUS || !living_user.Adjacent(src) || ready_compost < COMPOST_PER_PRODUCED_ITEM)
+		if(QDELETED(src) || QDELETED(living_user) || living_user.incapacitated() || !living_user.Adjacent(src) || ready_compost < COMPOST_PER_PRODUCED_ITEM)
 			return
 		try_handle_removing_compost(living_user, drop_at_feet = TRUE)
 
