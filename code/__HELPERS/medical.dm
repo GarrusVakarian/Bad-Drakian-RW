@@ -1,6 +1,6 @@
-/proc/parse_zone(zone, obj/item/bodypart/affecting = null)
+/proc/parse_zone(zone, obj/item/bodypart/affecting = null, precise_taur_hit = FALSE)
 	// this helps adapt older code
-	if(affecting?.body_zone == BODY_ZONE_TAUR)
+	if(affecting?.body_zone == BODY_ZONE_TAUR && (!precise_taur_hit || !(zone in affecting.subtargets)))
 		return "tauric half"
 	switch(zone)
 		if(BODY_ZONE_PRECISE_R_HAND)

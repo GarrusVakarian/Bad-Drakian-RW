@@ -105,53 +105,26 @@
 			headshot = "headshot_red.png"
 
 	else if(pref)
-		switch(previewing)
-			if("character") // Flavortext for your character slot, nothing else
-				is_naked = TRUE
-				obscured = FALSE
-				flavor_text = pref.flavortext
-				flavor_text_nsfw = pref.nsfwflavortext
-				nsfw_examine_always = FALSE
-				ooc_notes = pref.ooc_notes
-				ooc_notes_nsfw = pref.erpprefs
-				headshot = pref.headshot_link
-				framing_source = pref
-				img_gallery = pref.img_gallery
-				nsfw_img_gallery = pref.nsfw_img_gallery
-				ooc_extra_image = pref.ooc_extra_img
-				nsfw_ooc_extra_image = pref.nsfw_ooc_extra_img
-				char_name = pref.real_name
-				song_url = pref.ooc_extra
-				song_title = pref.song_title
-				song_artist = pref.song_artist
-				if(viewing)
-					is_vet = viewing.check_agevet()
-				if(!headshot)
-					headshot = "headshot_red.png"
-
-			if("gnoll")
-				var/datum/gnoll_prefs/gnoll = pref.gnoll_prefs // no way this DOESN'T exist here
-				is_naked = TRUE
-				obscured = FALSE
-				flavor_text = gnoll.flavortext
-				flavor_text_nsfw = gnoll.nsfwflavortext
-				nsfw_examine_always = FALSE
-				ooc_notes = gnoll.ooc_notes
-				ooc_notes_nsfw = gnoll.erpprefs
-				headshot = gnoll.headshot_link
-				framing_source = gnoll
-				img_gallery = gnoll.img_gallery
-				nsfw_img_gallery = gnoll.nsfw_img_gallery
-				ooc_extra_image = gnoll.ooc_extra_img
-				nsfw_ooc_extra_image = gnoll.nsfw_ooc_extra_img
-				char_name = gnoll.gnoll_name
-				song_url = gnoll.ooc_extra
-				song_title = gnoll.song_title
-				song_artist = gnoll.song_artist
-				if(viewing)
-					is_vet = viewing.check_agevet()
-				if(!headshot)
-					headshot = "headshot_red.png"
+		var/datum/source = pref.gallery_form_owner(previewing)
+		is_naked = TRUE
+		obscured = FALSE
+		flavor_text = source.vars["flavortext"]
+		flavor_text_nsfw = source.vars["nsfwflavortext"]
+		nsfw_examine_always = FALSE
+		ooc_notes = source.vars["ooc_notes"]
+		ooc_notes_nsfw = source.vars["erpprefs"]
+		headshot = source.vars["headshot_link"] || "headshot_red.png"
+		framing_source = source
+		img_gallery = source.vars["img_gallery"]
+		nsfw_img_gallery = source.vars["nsfw_img_gallery"]
+		ooc_extra_image = source.vars["ooc_extra_img"]
+		nsfw_ooc_extra_image = source.vars["nsfw_ooc_extra_img"]
+		char_name = pref.gallery_form_name(previewing)
+		song_url = source.vars["ooc_extra"]
+		song_title = source.vars["song_title"]
+		song_artist = source.vars["song_artist"]
+		if(viewing)
+			is_vet = viewing.check_agevet()
 
 	var/has_headshot = !!framing_source?.vars["headshot_link"]
 	if(has_headshot)
@@ -231,18 +204,11 @@
 			artist_name = holder.song_artist
 		song_title = holder.song_title
 	else if(pref)
-		switch(previewing)
-			if("character")
-				web_sound_url = pref.ooc_extra
-				if(pref.song_artist)
-					artist_name = pref.song_artist
-				song_title = pref.song_title
-			if("gnoll")
-				var/datum/gnoll_prefs/gnoll = pref.gnoll_prefs
-				web_sound_url = gnoll.ooc_extra
-				if(gnoll.song_artist)
-					artist_name = gnoll.song_artist
-				song_title = gnoll.song_title
+		var/datum/source = pref.gallery_form_owner(previewing)
+		web_sound_url = source.vars["ooc_extra"]
+		if(source.vars["song_artist"])
+			artist_name = source.vars["song_artist"]
+		song_title = source.vars["song_title"]
 
 	if(!C || !web_sound_url)
 		return

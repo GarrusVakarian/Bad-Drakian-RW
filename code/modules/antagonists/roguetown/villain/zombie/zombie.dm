@@ -546,7 +546,7 @@
 /datum/status_effect/debuff/deadite_grace/proc/on_thrown_item(mob/living/source, obj/item/item)
 	SIGNAL_HANDLER
 	if(item.throwforce > 0)
-		end_on_player_attack(item.thrownby)
+		end_on_player_attack(item.get_thrownby())
 
 /datum/status_effect/debuff/deadite_grace/proc/end_on_player_attack(mob/attacker)
 	if(ismob(attacker) && attacker != owner && attacker.client)

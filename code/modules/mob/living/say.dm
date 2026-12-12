@@ -81,7 +81,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 
 	return new_msg
 
-/mob/living/say(message, bubble_type,list/spans = list(), sanitize = TRUE, datum/language/language = null, ignore_spam = FALSE, forced = null, message_mode = null, count_for_stats = TRUE)
+/mob/living/say(message, bubble_type,list/spans = list(), sanitize = TRUE, datum/language/language = null, ignore_spam = FALSE, forced = null, message_mode = null, count_for_stats = TRUE, voice_color)
 	var/static/list/crit_allowed_modes = list(MODE_WHISPER = TRUE, MODE_CHANGELING = TRUE, MODE_ALIEN = TRUE)
 	var/static/list/unconscious_allowed_modes = list(MODE_CHANGELING = TRUE, MODE_ALIEN = TRUE)
 	var/talk_key = get_key(message)
@@ -195,8 +195,13 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	// Allow sign languages and other tongueless speech to bypass the vocal speech check
 	var/using_tongueless_speech = language && (initial(language.flags) & TONGUELESS_SPEECH)
 	if(!can_speak_vocal(message) && !using_tongueless_speech)
-		emote("custom", message = "makes a muffled noise")
-		to_chat(src, span_warning("I can't talk."))
+		var/mob/living/carbon/speaker = src
+		if(istype(speaker) && (speaker.is_muzzled() || speaker.is_mouth_blocked()))
+			emote("mumble")
+		if(client && !forced)
+			to_chat(src, "[span_warning("I can't talk. Message unsent.")]<br>[html_encode(unfiltered_message)]", type = MESSAGE_TYPE_WARNING, avoid_highlighting = TRUE)
+		else
+			to_chat(src, span_warning("I can't talk."))
 		return
 
 	var/message_range = 7
@@ -271,11 +276,11 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	if(D.flags & SIGNLANG)
 		send_speech_sign(message, message_range, src, bubble_type, spans, language, message_mode, original_message)
 	else
-		send_speech(message, message_range, src, bubble_type, spans, language, message_mode, original_message)
+		send_speech(message, message_range, src, bubble_type, spans, language, message_mode, original_message, voice_color)
 
 	if(succumbed)
 		succumb(1)
-		to_chat(src, compose_message(src, language, message, , spans, message_mode))
+		to_chat(src, compose_message(src, language, message, , spans, message_mode, voice_color = voice_color))
 
 	return 1
 
@@ -397,7 +402,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		return FALSE
 	return TRUE
 
-/mob/living/Hear(message, atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, message_mode, original_message, hypnotic_speech = FALSE)
+/mob/living/Hear(message, atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, message_mode, original_message, hypnotic_speech = FALSE, voice_color)
 	. = ..()
 	if(!client)
 		return
@@ -413,12 +418,13 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 
 	// Create map text prior to modifying message for goonchat
 	if(can_see_runechat(speaker) && can_hear())
-		create_chat_message(speaker, message_language, raw_message, spans, message_mode)
-	if(raw_message == last_heard_raw_message)
+		create_chat_message(speaker, message_language, raw_message, spans, message_mode, voice_color)
+	if(raw_message == last_heard_raw_message && world.time == last_heard_raw_message_time)
 		return
 	last_heard_raw_message = raw_message
+	last_heard_raw_message_time = world.time
 	// Recompose message for AI hrefs, language incomprehension.
-	message = compose_message(speaker, message_language, raw_message, radio_freq, spans, message_mode)
+	message = compose_message(speaker, message_language, raw_message, radio_freq, spans, message_mode, voice_color = voice_color)
 	// Local speech remains intelligible while unconscious; whispers still require adjacency.
 	var/is_whisper = message_mode == MODE_WHISPER || message_mode == MODE_WHISPER_CRIT
 	var/allow_unconscious = !radio_freq && (!is_whisper || (speaker && speaker.z == z && (get_dist(src, speaker) in 0 to 1)))
@@ -427,7 +433,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	show_message(message, MSG_AUDIBLE, deaf_message, deaf_type, allow_unconscious = allow_unconscious)
 	return message
 
-/mob/living/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message)
+/mob/living/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color)
 	var/static/list/eavesdropping_modes = list(MODE_WHISPER = TRUE, MODE_WHISPER_CRIT = TRUE)
 	var/eavesdrop_range = 0
 	var/Zs_too = FALSE
@@ -540,12 +546,12 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/eavesrendered
 	if(eavesdrop_range)
 		eavesdropping = stars(message)
-		eavesrendered = compose_message(src, message_language, eavesdropping, null, spans, message_mode)
+		eavesrendered = compose_message(src, message_language, eavesdropping, null, spans, message_mode, voice_color = voice_color)
 
 	/// List of mobs that actually heard the message fully
 	var/list/heard_message = list()
 
-	var/rendered = compose_message(src, message_language, message, null, spans, message_mode)
+	var/rendered = compose_message(src, message_language, message, null, spans, message_mode, voice_color = voice_color)
 	var/alist/speaker_ceiling_nearby = alist()
 	if(Zs_too && !Zs_all && !speaker_has_ceiling && speaker_ceiling) // only generate this lookup if we need it
 		// can't just check for living, ghosts want to hear too
@@ -587,10 +593,10 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			if(istype(target_species) && target_species.headless)
 				tocheck = target_species.my_head
 		if(eavesdrop_range && get_dist(source, tocheck) > message_range+keenears && !(admin_listeners[AM]))
-			AM.Hear(eavesrendered, src, message_language, eavesdropping, null, spans, message_mode, original_message)
+			AM.Hear(eavesrendered, src, message_language, eavesdropping, null, spans, message_mode, original_message, FALSE, voice_color)
 			heard_message += AM
 		else
-			AM.Hear(rendered, src, message_language, highlighted_message || message, null, spans, message_mode, original_message, TRUE)
+			AM.Hear(rendered, src, message_language, highlighted_message || message, null, spans, message_mode, original_message, TRUE, voice_color)
 			heard_message += AM
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_LIVING_SAY_SPECIAL, src, message)
 

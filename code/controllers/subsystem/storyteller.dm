@@ -1,4 +1,3 @@
-#define INIT_ORDER_GAMEMODE 70
 ///the duration into the round for which roundstart events are still valid to run
 #define ROUNDSTART_VALID_TIMEFRAME 3 MINUTES
 /// A town combatant role counts as 1 + this value towards effective population
@@ -6,12 +5,10 @@
 
 SUBSYSTEM_DEF(gamemode)
 	name = "Gamemode"
-	init_order = INIT_ORDER_GAMEMODE
 	runlevels = RUNLEVEL_GAME
-	flags = SS_BACKGROUND | SS_KEEP_TIMING
+	ss_flags = SS_BACKGROUND | SS_KEEP_TIMING
 	priority = 20
 	wait = 2 SECONDS
-	lazy_load = FALSE
 
 	///world.time of our last devotion check we add 2 minutes to this to determine if we should switch storytellers
 	var/last_devotion_check = 0
@@ -79,7 +76,7 @@ SUBSYSTEM_DEF(gamemode)
 		EVENT_TRACK_INTERVENTION = 1,
 		EVENT_TRACK_CHARACTER_INJECTION = 1,
 		EVENT_TRACK_OMENS = 1,
-		EVENT_TRACK_RAIDS = 1,
+		EVENT_TRACK_RAIDS = RAID_POINT_GAIN_MULTIPLIER,
 		)
 	/// Configurable multipliers for roundstart points.
 	var/list/roundstart_point_multipliers = list(
@@ -142,7 +139,7 @@ SUBSYSTEM_DEF(gamemode)
 	var/list/running = list() //list of all existing /datum/round_event
 	var/list/round_end_data = list() //list of all reports that need to add round end reports
 
-	/// List of all uncategorized events, because they were wizard or holiday events
+	/// Admin-only, wizard, and holiday events shown outside the storyteller tracks.
 	var/list/uncategorized = list()
 
 	/// Event frequency multiplier, it exists because wizard, eugh.
@@ -191,10 +188,10 @@ SUBSYSTEM_DEF(gamemode)
 	var/roundvoteend = FALSE
 	var/reb_end_time = 0
 
-/datum/controller/subsystem/gamemode/Initialize(time, zlevel)
+/datum/controller/subsystem/gamemode/Initialize()
 #if defined(UNIT_TESTS) || defined(AUTOWIKI) // lazy way of doing this but idc
-	flags |= SS_NO_FIRE
-	return ..()
+	ss_flags |= SS_NO_FIRE
+	return SS_INIT_SUCCESS
 #endif
 
 	// Populate event pools
@@ -221,7 +218,7 @@ SUBSYSTEM_DEF(gamemode)
 
 	///Seeding events into track event pools needs to happen after event config vars are loaded
 	for(var/datum/round_event_control/event as anything in control)
-		if(event.holidayID || event.wizardevent)
+		if(!event.track || event.holidayID || event.wizardevent)
 			uncategorized += event
 			continue
 		event_pools[event.track] += event //Add it to the categorized event pools
@@ -229,7 +226,7 @@ SUBSYSTEM_DEF(gamemode)
 	load_roundstart_data()
 
 	check_roundstart_gods_rankings()
-	. = ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/gamemode/fire(resumed = FALSE)
 	if(last_devotion_check < world.time)
@@ -671,7 +668,7 @@ SUBSYSTEM_DEF(gamemode)
 	point_gain_multipliers[EVENT_TRACK_INTERVENTION] = CONFIG_GET(number/major_point_gain_multiplier)
 	point_gain_multipliers[EVENT_TRACK_CHARACTER_INJECTION] = CONFIG_GET(number/roleset_point_gain_multiplier)
 	point_gain_multipliers[EVENT_TRACK_OMENS] = CONFIG_GET(number/objectives_point_gain_multiplier)
-	point_gain_multipliers[EVENT_TRACK_RAIDS] = 1
+	point_gain_multipliers[EVENT_TRACK_RAIDS] = RAID_POINT_GAIN_MULTIPLIER
 
 	roundstart_point_multipliers[EVENT_TRACK_MUNDANE] = CONFIG_GET(number/mundane_roundstart_point_multiplier)
 	roundstart_point_multipliers[EVENT_TRACK_PERSONAL] = CONFIG_GET(number/moderate_roundstart_point_multiplier)
@@ -742,10 +739,12 @@ SUBSYSTEM_DEF(gamemode)
 	dat += "<BR>Active Players: [active_players]   (Royalty: [royalty], Garrison: [garrison], Town Workers: [constructor], Holy Warriors: [holy_warrior])"
 	dat += "<BR>Effective Population: [effective_pop] (Total: [active_players] + Garrison Bonus: [garrison * 2] + Holy Warrior Bonus: [holy_warrior * 2])"
 	dat += "<BR>Antagonist Count vs Maximum: [get_antag_count()] / [get_antag_cap()]"
-	var/chaos_name = "Medium"
+	var/chaos_name = "None"
 	switch(level)
 		if(1)
 			chaos_name = "Low"
+		if(2)
+			chaos_name = "Medium"
 		if(3)
 			chaos_name = "High"
 	dat += "<BR>Chaos Level: [chaos_name]"

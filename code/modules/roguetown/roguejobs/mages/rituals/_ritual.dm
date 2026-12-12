@@ -1,9 +1,9 @@
 GLOBAL_LIST_INIT(runeritualslist, generate_runeritual_types())
 GLOBAL_LIST_INIT(allowedrunerituallist, generate_allowed_runeritual_types())
-GLOBAL_LIST_INIT(t1summoningrunerituallist, generate_t1summoning_rituallist())
-GLOBAL_LIST_INIT(t2summoningrunerituallist, generate_t2summoning_rituallist())
-GLOBAL_LIST_INIT(t3summoningrunerituallist, generate_t3summoning_rituallist())
-GLOBAL_LIST_INIT(t4summoningrunerituallist, generate_t4summoning_rituallist())
+GLOBAL_LIST_INIT(t1summoningrunerituallist, generate_summoning_rituallist(1))
+GLOBAL_LIST_INIT(t2summoningrunerituallist, generate_summoning_rituallist(2))
+GLOBAL_LIST_INIT(t3summoningrunerituallist, generate_summoning_rituallist(3))
+GLOBAL_LIST_INIT(t4summoningrunerituallist, generate_summoning_rituallist(5))
 GLOBAL_LIST_INIT(t2wallrunerituallist, generate_t2wall_rituallist())
 GLOBAL_LIST_INIT(t4wallrunerituallist, generate_t4wall_rituallist())
 GLOBAL_LIST_INIT(buffrunerituallist, generate_buff_rituallist())
@@ -21,51 +21,19 @@ GLOBAL_LIST_INIT(t4enchantmentrunerituallist,generate_t4enchantment_rituallist()
 	RETURN_TYPE(/list)
 	var/list/runerituals = list()
 	for(var/datum/runeritual/runeritual as anything in subtypesof(/datum/runeritual))
-		if(istype(runeritual, /datum/runeritual/summoning || /datum/runeritual/other/wall))
+		if(ispath(runeritual, /datum/runeritual/summoning) || ispath(runeritual, /datum/runeritual/other/wall))
 			continue
 		if(runeritual.blacklisted)
 			continue
 		runerituals[initial(runeritual.name)] = runeritual
 	return runerituals
 
-/proc/generate_t1summoning_rituallist()	//list of all rituals for player use
+/proc/generate_summoning_rituallist(max_tier)
 	RETURN_TYPE(/list)
 	var/list/runerituals = list()
-	for(var/datum/runeritual/runeritual as anything in subtypesof(/datum/runeritual/summoning))
-		if(runeritual.tier > 1)
-			continue
-		if(runeritual.blacklisted)
-			continue
-		runerituals[initial(runeritual.name)] = runeritual
-	return runerituals
-
-/proc/generate_t2summoning_rituallist()	//list of all rituals for player use
-	RETURN_TYPE(/list)
-	var/list/runerituals = list()
-	for(var/datum/runeritual/runeritual as anything in subtypesof(/datum/runeritual/summoning))
-		if(runeritual.tier > 2)
-			continue
-		if(runeritual.blacklisted)
-			continue
-		runerituals[initial(runeritual.name)] = runeritual
-	return runerituals
-
-/proc/generate_t3summoning_rituallist()	//list of all rituals for player use
-	RETURN_TYPE(/list)
-	var/list/runerituals = list()
-	for(var/datum/runeritual/runeritual as anything in subtypesof(/datum/runeritual/summoning))
-		if(runeritual.tier > 3)
-			continue
-		if(runeritual.blacklisted)
-			continue
-		runerituals[initial(runeritual.name)] = runeritual
-	return runerituals
-
-/proc/generate_t4summoning_rituallist()	//list of all rituals for player use
-	RETURN_TYPE(/list)
-	var/list/runerituals = list()
-	for(var/datum/runeritual/runeritual as anything in subtypesof(/datum/runeritual/summoning))
-		runerituals[initial(runeritual.name)] = runeritual
+	for(var/datum/runeritual/summoning/leyline_encounter/ritual as anything in subtypesof(/datum/runeritual/summoning/leyline_encounter))
+		if(!initial(ritual.blacklisted) && initial(ritual.tier) <= max_tier)
+			runerituals[initial(ritual.name)] = ritual
 	return runerituals
 
 /proc/generate_t2wall_rituallist()	//list of all rituals for player use

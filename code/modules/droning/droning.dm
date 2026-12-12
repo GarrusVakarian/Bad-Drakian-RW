@@ -1,7 +1,7 @@
 //Used to manage sending droning sounds to various clients
 SUBSYSTEM_DEF(droning)
 	name = "Droning"
-	flags = SS_NO_INIT|SS_NO_FIRE
+	ss_flags = SS_NO_INIT|SS_NO_FIRE
 
 /datum/controller/subsystem/droning/proc/get_channel_volume(client/listener, channel)
 	if(!listener?.prefs)
@@ -26,7 +26,7 @@ SUBSYSTEM_DEF(droning)
 	return listener.prefs.musicvol
 
 /datum/controller/subsystem/droning/proc/area_entered(area/area_entered, client/entering)
-	if(!area_entered || !entering)
+	if(!area_entered || QDELETED(entering))
 		return
 /*
 	if(HAS_TRAIT(entering.mob, TRAIT_LEAN) && !area_entered.droning_sound)
@@ -46,8 +46,14 @@ SUBSYSTEM_DEF(droning)
 	if(HAS_TRAIT(entering.mob, TRAIT_PSYCHOSIS))
 		new_droning = list('sound/music/dreamer_is_still_asleep.ogg')
 
-	//Same ambience, don't bother
 	if(last_droning ~= new_droning)
+		if(entering.droning_fade && entering.droning_sound)
+			// Keep the playing track and undo any volume drop from the pending fade.
+			entering.droning_fade = null
+			var/channel = entering.droning_sound.channel
+			var/sound/restore_volume = sound(channel = channel, volume = get_channel_volume(entering, channel))
+			restore_volume.status = SOUND_UPDATE
+			SEND_SOUND(entering, restore_volume)
 		return
 	play_area_sound(area_entered, entering)
 
@@ -125,14 +131,15 @@ SUBSYSTEM_DEF(droning)
 	dreamer.last_droning_sound = combat_music.file
 
 /datum/controller/subsystem/droning/proc/last_phase(area/area_player, client/listener, shouldskip = FALSE)
-	if(!area_player || !listener)
+	if(QDELETED(area_player) || QDELETED(listener))
 		return
-	if(!listener?.droning_sound)
-		shouldskip = TRUE
-	if(listener?.mob.cmode)
+	var/target_sounds = area_player.droning_sound_current
+	var/sound/previous_sound = listener.droning_sound
+	if(!previous_sound || listener.mob?.cmode)
 		shouldskip = TRUE
 	if(shouldskip)
-		var/sound/droning = sound(pick(area_player.droning_sound_current), area_player.droning_repeat, area_player.droning_wait, area_player.droning_channel, get_channel_volume(listener, area_player.droning_channel))
+		listener.droning_fade = null
+		var/sound/droning = sound(pick(target_sounds), area_player.droning_repeat, area_player.droning_wait, area_player.droning_channel, get_channel_volume(listener, area_player.droning_channel))
 
 
 		if(HAS_TRAIT(listener.mob, TRAIT_PSYCHOSIS))
@@ -146,18 +153,22 @@ SUBSYSTEM_DEF(droning)
 		SEND_SOUND(listener, droning)
 	else
 		var/sound/sound_killer = sound()
-		sound_killer.channel = listener.droning_sound.channel
+		sound_killer.channel = previous_sound.channel
 		sound_killer.volume = get_channel_volume(listener, sound_killer.channel)
+		listener.droning_fade = sound_killer
 		while(sound_killer.volume > 0)
-			if(sound_killer.volume <= 0)
-				break
 			sound_killer.volume = max(sound_killer.volume - 5, 0)
 			sound_killer.status = SOUND_UPDATE
 			SEND_SOUND(listener, sound_killer)
 			sleep(1)
+			if(QDELETED(listener) || listener.droning_fade != sound_killer || listener.droning_sound != previous_sound)
+				return
+		listener.droning_fade = null
 		listener.droning_sound = null
 		listener.last_droning_sound = null
-		var/sound/droning = sound(pick(area_player.droning_sound_current), area_player.droning_repeat, area_player.droning_wait, area_player.droning_channel, get_channel_volume(listener, area_player.droning_channel))
+		if(QDELETED(area_player))
+			return
+		var/sound/droning = sound(pick(target_sounds), area_player.droning_repeat, area_player.droning_wait, area_player.droning_channel, get_channel_volume(listener, area_player.droning_channel))
 
 		if(HAS_TRAIT(listener.mob, TRAIT_PSYCHOSIS))
 			droning.file = 'sound/music/dreamer_is_still_asleep.ogg'
@@ -166,7 +177,7 @@ SUBSYSTEM_DEF(droning)
 		droning.status = SOUND_STREAM
 
 		listener.droning_sound = droning
-		listener.last_droning_sound = area_player.droning_sound_current
+		listener.last_droning_sound = target_sounds
 		SEND_SOUND(listener, droning)
 
 /datum/controller/subsystem/droning/proc/kill_droning(client/victim)
@@ -175,6 +186,7 @@ SUBSYSTEM_DEF(droning)
 	var/sound/sound_killer = sound('sound/blank.ogg')
 	sound_killer.channel = victim.droning_sound.channel
 	SEND_SOUND(victim, sound_killer)
+	victim.droning_fade = null
 	victim.droning_sound = null
 	victim.last_droning_sound = null
 

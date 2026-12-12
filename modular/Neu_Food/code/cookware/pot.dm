@@ -29,6 +29,12 @@
 	. += span_info("After the first ingredient is placed in, the pot will begin turning it - and any other subsequent ingredients - into a brew, over the course of a minute.")
 	. += span_info("Specific ingredients can create specific brews; dried rosa petals for a refreshing tea, coffee beans for a revitalizing drink, and more..")
 
+/obj/item/reagent_containers/glass/bucket/pot/on_reagent_change(changetype)
+	. = ..()
+	var/obj/machinery/light/rogue/campfire/fire = loc
+	if(istype(fire) && fire.pot == src)
+		fire.update_cookware_overlays()
+
 /obj/item/reagent_containers/glass/bucket/pot/update_icon()
 	cut_overlays()
 	if(reagents.total_volume > 0)

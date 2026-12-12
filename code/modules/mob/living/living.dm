@@ -888,6 +888,9 @@
 		return FALSE
 	if(throwing || !(mobility_flags & MOBILITY_PULL))
 		return FALSE
+	if(has_status_effect(/datum/status_effect/debuff/seelie_flight))
+		to_chat(src, span_warning("I must land before grabbing anything."))
+		return FALSE
 	if(!(isliving(AM)) && isseelie(src))	//Seelie grabbing non living object
 		to_chat(src, span_warning("My hands are too small to grab that."))
 		return FALSE

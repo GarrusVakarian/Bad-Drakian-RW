@@ -94,12 +94,8 @@
 	var/my_crime = choose_spawn_bounty_crime(H, preset)
 	if(QDELETED(H))
 		return
-	// Keep the existing legal or religious consequences of the highest tier.
-	if(bounty_severity == "Horrific atrocities")
-		if(issuer == "justiciary")
-			GLOB.outlawed_players |= H.real_name
-		else
-			GLOB.excommunicated_players |= H.real_name
+	if(bounty_severity == "Horrific atrocities" && issuer != "justiciary")
+		GLOB.excommunicated_players |= H.real_name
 	var/bounty_total = roll_character_bounty_reward("Wretch", bounty_severity)
 	add_character_bounty(H, bounty_total, FALSE, my_crime, character_bounty_issuer(issuer), description_level, recognition)
 	H.playsound_local(get_turf(H), 'sound/music/traitor.ogg', 60, FALSE, pressure_affected = FALSE)

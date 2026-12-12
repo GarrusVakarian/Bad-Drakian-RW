@@ -1,4 +1,11 @@
-import { Fragment, useEffect, useLayoutEffect, useState } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import {
@@ -16,9 +23,11 @@ import { InputButtons } from './common/InputButtons';
 import { Loader } from './common/Loader';
 
 type OptionDetails = {
-  label: string;
+  label?: string;
   description: string;
-  cost: string;
+  cost?: string;
+  subtitle?: string;
+  thumbnail?: string;
 };
 
 type ListInputData = {
@@ -69,6 +78,9 @@ export const ListInputModal = (props) => {
   const [selected, setSelected] = useState(initialSelection);
   const [searchBarVisible, setSearchBarVisible] = useState(items.length > 9);
   const [searchQuery, setSearchQuery] = useState('');
+  const searchSession = useRef(0);
+  const [currentSearchSession, setCurrentSearchSession] = useState(0);
+  const debounceSearch = !stash_picker && items.length > 100;
 
   useEffect(() => {
     if (initialSelection > 0) {
@@ -83,7 +95,7 @@ export const ListInputModal = (props) => {
 
   const onArrowKey = (key: KEY) => {
     const len = filteredItems.length - 1;
-    if (stash_picker && len < 0) {
+    if (len < 0) {
       return;
     }
     if (key === KEY.Down) {
@@ -115,12 +127,12 @@ export const ListInputModal = (props) => {
     }
     setSelected(index);
   };
-  // User presses a letter key and searchbar is visible
-  const onFocusSearch = () => {
-    setSearchBarVisible(false);
-    setTimeout(() => {
-      setSearchBarVisible(true);
-    }, 1);
+  // Remount the search field so it focuses with the typed character in place.
+  const onFocusSearch = (key: string) => {
+    setCurrentSearchSession(++searchSession.current);
+    setSearchQuery(key);
+    setSelected(0);
+    document.getElementById('0')?.scrollIntoView({ block: 'nearest' });
   };
   // User presses a letter key with no searchbar visible
   const onLetterSearch = (key: string) => {
@@ -135,7 +147,10 @@ export const ListInputModal = (props) => {
   };
   // User types into search bar
   const onSearch = (query: string) => {
-    if (query === searchQuery) {
+    if (
+      currentSearchSession !== searchSession.current ||
+      query === searchQuery
+    ) {
       return;
     }
     setSearchQuery(query);
@@ -144,12 +159,18 @@ export const ListInputModal = (props) => {
   };
   // User presses the search button
   const onSearchBarToggle = () => {
+    // Discard callbacks queued by the previous search field.
+    setCurrentSearchSession(++searchSession.current);
+    setSelected(Math.max(0, items.indexOf(selectedEntry)));
     setSearchBarVisible(!searchBarVisible);
     setSearchQuery('');
   };
-  const filteredItems = items.filter((item) =>
-    item?.toLowerCase().includes(searchQuery.toLowerCase()),
-  );
+  const filteredItems = useMemo(() => {
+    const query = searchQuery.toLowerCase();
+    return query
+      ? items.filter((item) => item?.toLowerCase().includes(query))
+      : items;
+  }, [items, searchQuery]);
   const selectedIndex = stash_picker
     ? Math.min(selected, filteredItems.length - 1)
     : selected;
@@ -179,14 +200,18 @@ export const ListInputModal = (props) => {
     for (const item of items) {
       if (hasDetails) {
         const description = option_details[item]?.description || '';
+        const thumbnail = option_details[item]?.thumbnail;
+        const lineCapacity = thumbnail
+          ? Math.max(20, descriptionChars - 12)
+          : descriptionChars;
         const lines = description
           .split('\n')
           .reduce(
             (total, line) =>
-              total + Math.max(1, Math.ceil(line.length / descriptionChars)),
+              total + Math.max(1, Math.ceil(line.length / lineCapacity)),
             0,
           );
-        windowHeight += Math.max(48, 16 + 20 * lines);
+        windowHeight += Math.max(thumbnail ? 70 : 48, 16 + 20 * lines);
       } else {
         windowHeight += 28;
       }
@@ -194,16 +219,14 @@ export const ListInputModal = (props) => {
     }
     windowHeight = Math.min(900, Math.max(275, windowHeight));
   }
-  // Grabs the cursor when no search bar is visible.
-  if (!searchBarVisible && !stash_picker) {
-    setTimeout(
-      () => document!.getElementById(selectedIndex.toString())?.focus(),
-      1,
-    );
-  }
+  useEffect(() => {
+    if (!searchBarVisible && !stash_picker) {
+      document.getElementById(selectedIndex.toString())?.focus();
+    }
+  }, [searchBarVisible, selectedIndex, stash_picker]);
 
   const submit = (entry: string | undefined) => {
-    if (stash_picker && (entry === undefined || stash_busy)) {
+    if (entry === undefined || (stash_picker && stash_busy)) {
       return;
     }
     act('submit', { entry });
@@ -215,14 +238,10 @@ export const ListInputModal = (props) => {
       event.preventDefault();
       onArrowKey(key);
     }
-    if (key === KEY.Enter) {
-      if (stash_picker && event.defaultPrevented) {
-        return;
-      }
+    if (key === KEY.Enter && !event.defaultPrevented) {
       event.preventDefault();
-      if (!stash_picker || !event.repeat) {
+      if (!event.repeat) {
         if (
-          stash_picker &&
           event.target instanceof Element &&
           event.target.closest('.ListInput__SearchToggle')
         ) {
@@ -293,22 +312,20 @@ export const ListInputModal = (props) => {
             </Stack.Item>
             {searchBarVisible && (
               <Input
+                key={currentSearchSession}
                 autoFocus
-                autoSelect
                 fluid
-                expensive={!stash_picker}
+                expensive={debounceSearch}
                 onKeyDown={(event) => {
-                  if (
-                    stash_picker &&
-                    event.key === KEY.Enter &&
-                    !event.repeat
-                  ) {
-                    submit(selectedEntry);
-                  }
-                }}
-                onEnter={() => {
-                  if (!stash_picker) {
-                    submit(selectedEntry);
+                  if (event.key === KEY.Enter && !event.repeat) {
+                    const query = event.currentTarget.value.toLowerCase();
+                    const entry =
+                      query === searchQuery.toLowerCase()
+                        ? selectedEntry
+                        : items.find((item) =>
+                            item?.toLowerCase().includes(query),
+                          );
+                    submit(entry);
                   }
                 }}
                 onChange={onSearch}
@@ -351,8 +368,8 @@ export const ListInputModal = (props) => {
                     submitLabel={stash_picker ? 'Take' : undefined}
                     cancelLabel={stash_picker ? 'Close' : undefined}
                     disabled={
-                      stash_picker &&
-                      (stash_busy || selectedEntry === undefined)
+                      selectedEntry === undefined ||
+                      (stash_picker && stash_busy)
                     }
                     on_submit={
                       stash_picker
@@ -429,9 +446,16 @@ const ListDisplay = (props) => {
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     const key = event.key;
-    if (searchBarVisible && (isAlphabetic(key) || isNumeric(key))) {
+    if (
+      searchBarVisible &&
+      !event.ctrlKey &&
+      !event.metaKey &&
+      !event.altKey &&
+      key.length === 1 &&
+      (isAlphabetic(key.toLowerCase()) || isNumeric(key))
+    ) {
       event.preventDefault();
-      onFocusSearch();
+      onFocusSearch(key);
     }
   }
 
@@ -440,6 +464,7 @@ const ListDisplay = (props) => {
       {!onSubmit && <Autofocus />}
       {filteredItems.map((item, index) => {
         const group = optionGroups?.[item];
+        const thumbnail = optionDetails[item]?.thumbnail;
         const key = onSubmit ? item : index;
         const button = (
           <Button
@@ -447,7 +472,9 @@ const ListDisplay = (props) => {
               onSubmit
                 ? 'candystripe ListInput__StashRow'
                 : hasDetails
-                  ? 'candystripe ListInput__DetailedRow'
+                  ? thumbnail
+                    ? 'candystripe ListInput__DetailedRow ListInput__DetailedRow--thumbnail'
+                    : 'candystripe ListInput__DetailedRow'
                   : largeWindow
                     ? 'candystripe ListInput__PlainExpandedRow'
                     : 'candystripe'
@@ -458,6 +485,7 @@ const ListDisplay = (props) => {
             id={index}
             key={key}
             onClick={() => onClick(index)}
+            onFocus={() => onClick(index)}
             onDoubleClick={(event) => {
               event.preventDefault();
               if (onSubmit) {
@@ -465,11 +493,9 @@ const ListDisplay = (props) => {
                 onSubmit(item);
                 return;
               }
-              act('submit', { entry: filteredItems[selected] });
+              act('submit', { entry: item });
             }}
-            onKeyDown={(event) => {
-              handleKeyDown(event);
-            }}
+            onKeyDown={handleKeyDown}
             selected={index === selected}
             style={{
               animation: 'none',
@@ -478,8 +504,22 @@ const ListDisplay = (props) => {
           >
             {hasDetails ? (
               <>
+                {!!thumbnail && (
+                  <span className="ListInput__Thumbnail">
+                    <img
+                      src={`data:image/png;base64,${thumbnail}`}
+                      alt=""
+                      draggable={false}
+                    />
+                  </span>
+                )}
                 <span className="ListInput__OptionName">
                   {optionDetails[item]?.label || item}
+                  {!!optionDetails[item]?.subtitle && (
+                    <span className="ListInput__OptionCost">
+                      {optionDetails[item].subtitle}
+                    </span>
+                  )}
                   {!!optionDetails[item]?.cost && (
                     <span className="ListInput__OptionCost">
                       {optionDetails[item].cost}

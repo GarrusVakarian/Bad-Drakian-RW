@@ -103,12 +103,13 @@
 #define MAJOR_POINT_THRESHOLD 130
 #define ROLESET_POINT_THRESHOLD 150
 #define OBJECTIVES_POINT_THRESHOLD 170
+#define RAID_POINT_GAIN_MULTIPLIER 1.5
 
 #define MUNDANE_MIN_POP 4
-#define MODERATE_MIN_POP 6
-#define MAJOR_MIN_POP 15
-#define CHARACTER_INJECTION_MIN_POP 15
-#define OBJECTIVES_MIN_POP 15
+#define MODERATE_MIN_POP 5
+#define MAJOR_MIN_POP 5
+#define CHARACTER_INJECTION_MIN_POP 5
+#define OBJECTIVES_MIN_POP 5
 
 /// Defines for how much pop do we need to stop applying a pop scalling penalty to event frequency.
 #define MUNDANE_POP_SCALE_THRESHOLD 25

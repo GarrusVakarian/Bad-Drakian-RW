@@ -35,10 +35,9 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 		return TRUE
 	return
 
-/datum/loadout_item/proc/nobility_check(client/character)
+/datum/loadout_item/proc/nobility_check(client/character, datum/preferences/player = character.prefs)
 	if(!requires_nobility)
 		return TRUE
-	var/datum/preferences/player = character.prefs
 	if(!player)
 		return FALSE
 	// Check if user has the Nobility quirk

@@ -20,12 +20,10 @@
 /datum/species/werewolf
 	name = "verewolf"
 	id = "werewolf"
+	restricted_quirks = list(/datum/quirk/assassintarget)
 	species_traits = list(NO_UNDERWEAR, NO_ORGAN_FEATURES, NO_BODYPART_FEATURES)
 	inherent_traits = list(
 		TRAIT_LONGSTRIDER,
-		TRAIT_IGNORESLOWDOWN,
-		TRAIT_IGNOREDAMAGESLOWDOWN,
-		TRAIT_STRONGKICK,
 		TRAIT_NOPAIN, 
 		TRAIT_NOPAINSTUN, 
 		TRAIT_CRITICAL_RESISTANCE, 
@@ -45,7 +43,6 @@
 		TRAIT_BREADY,
 		TRAIT_STEELHEARTED,
 		TRAIT_BASHDOORS,
-		TRAIT_INFINITE_STAMINA,
 		TRAIT_ZJUMP,
 		TRAIT_NOSLEEP,
 		TRAIT_GRABIMMUNE,

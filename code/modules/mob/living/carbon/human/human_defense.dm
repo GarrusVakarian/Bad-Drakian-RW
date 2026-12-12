@@ -211,11 +211,11 @@
 	if(istype(AM, /obj/item))
 		I = AM
 		throwpower = throwingdatum ? throwingdatum.get_effective_throwforce() : I.throwforce
-		if(I.thrownby == src) //No throwing stuff at myself to trigger hit reactions
+		if(I.get_thrownby() == src) //No throwing stuff at myself to trigger hit reactions
 			return ..()
 		else
-			if(ismob(I.thrownby))
-				retaliate(I.thrownby)
+			if(ismob(I.get_thrownby()))
+				retaliate(I.get_thrownby())
 	if(check_shields(AM, throwpower, "\the [AM.name]", THROWN_PROJECTILE_ATTACK))
 		hitpush = FALSE
 		skipcatch = TRUE
@@ -318,6 +318,7 @@
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
 			record_assassin_mark_hit(M)
+			animate_hit_flinch(M)
 			SEND_SIGNAL(M, COMSIG_MOB_AFTERATTACK_SUCCESS, src)
 			affecting.bodypart_attacked_by(M.a_intent.blade_class, damage - armor, M, dam_zone, crit_message = TRUE)
 		visible_message(span_danger("\The [M] [pick(M.a_intent.attack_verb)] [src]![next_attack_msg.Join()]"), \

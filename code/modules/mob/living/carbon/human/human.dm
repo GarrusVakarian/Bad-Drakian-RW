@@ -584,6 +584,8 @@
 		var/datum/data/record/R = find_record("name", oldname, L)
 		if(R)
 			R.fields["name"] = newname
+	if(oldname != newname)
+		rename_bounty_records(oldname, newname)
 
 /mob/living/carbon/human/get_total_tint()
 	if(isdullahan(src))
@@ -1128,8 +1130,19 @@
 	. = ..()
 	. *= physiology.do_after_speed
 
+/mob/living/carbon/human/adjustOxyLoss(amount, updating_health = TRUE, forced = FALSE)
+	. = ..()
+	if(. && amount < 0 && !updating_health)
+		clear_ended_panel_oxygen_crit()
+
+/mob/living/carbon/human/setOxyLoss(amount, updating_health = TRUE, forced = FALSE)
+	. = ..()
+	if(!updating_health)
+		clear_ended_panel_oxygen_crit()
+
 /mob/living/carbon/human/updatehealth()
 	. = ..()
+	clear_ended_panel_oxygen_crit()
 	if(wings_held_open)
 		var/current_damage = get_wing_pose_damage()
 		if(current_damage > held_wing_damage)
@@ -1502,6 +1515,16 @@
 		return null
 	return copytext(real_name, 1, base_at) + saved_name + copytext(real_name, base_at + length(pref_base_name))
 
+/// Replace or release this body's entry in the round's reserved names.
+/mob/living/carbon/human/proc/set_spawn_name_reservation(new_name)
+	if(reserved_spawn_name)
+		var/name_index = GLOB.chosen_names.Find(reserved_spawn_name)
+		if(name_index)
+			GLOB.chosen_names.Cut(name_index, name_index + 1)
+	reserved_spawn_name = new_name
+	if(new_name)
+		GLOB.chosen_names += new_name
+
 /// Renames a character already in the round to their saved name, keeping any title or surname a role gave them. Returns TRUE if it did.
 /mob/living/carbon/human/proc/take_saved_name(saved_name, mob/admin)
 	if(!saved_name || saved_name == pref_base_name)
@@ -1523,14 +1546,11 @@
 		to_chat(admin, span_warning("Another character is already named [saved_name], so [real_name] keeps their name."))
 		return FALSE
 	var/old_name = real_name
-	// Roles that add a title do not all update this, so it holds either the full name or the saved name it was built from
-	var/name_index = GLOB.chosen_names.Find(old_name)
-	if(name_index)
-		GLOB.chosen_names[name_index] = new_name
-	else
-		name_index = GLOB.chosen_names.Find(pref_base_name)
-		if(name_index)
-			GLOB.chosen_names[name_index] = saved_name
+	// Some titles are part of the reservation, while others only change the displayed name.
+	if(reserved_spawn_name == old_name)
+		set_spawn_name_reservation(new_name)
+	else if(reserved_spawn_name == pref_base_name)
+		set_spawn_name_reservation(saved_name)
 	fully_replace_character_name(old_name, new_name)
 	pref_base_name = saved_name
 	rename_character_records(old_name, new_name)
@@ -1538,10 +1558,28 @@
 	to_chat(admin, span_notice("[old_name] now goes by [new_name]."))
 	return TRUE
 
-/// Moves everything kept under a character's name over to their new one, so a rename cannot lift an outlawry,
-/// excommunication or bounty, or make everyone who knew them forget them.
+/// Keep legal records attached to the character across normal human renames.
+/proc/rename_bounty_records(old_name, new_name)
+	for(var/list/names as anything in list(GLOB.outlawed_players, GLOB.excommunicated_players))
+		var/index = names.Find(old_name)
+		if(index)
+			names[index] = new_name
+	if(GLOB.castifico_completed_penance[old_name])
+		GLOB.castifico_completed_penance -= old_name
+		GLOB.castifico_completed_penance[new_name] = TRUE
+	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
+		bounty.rename_subject(old_name, new_name)
+	var/datum/castifico_penance_record/record = GLOB.castifico_penance_records[old_name]
+	if(record)
+		GLOB.castifico_penance_records -= old_name
+		record.subject_name = new_name
+		GLOB.castifico_penance_records[new_name] = record
+		for(var/datum/bounty/claimed_bounty as anything in record.claimed_bounties)
+			claimed_bounty.rename_subject(old_name, new_name)
+
+/// Carry preference and recognition records across a saved-name refresh.
 /proc/rename_character_records(old_name, new_name)
-	for(var/list/names as anything in list(GLOB.outlawed_players, GLOB.excommunicated_players, GLOB.apostasy_players, GLOB.court_agents))
+	for(var/list/names as anything in list(GLOB.apostasy_players, GLOB.court_agents))
 		var/index = names.Find(old_name)
 		if(index)
 			names[index] = new_name
@@ -1551,11 +1589,6 @@
 	// Kept under both, as logs from before the rename name them the old way
 	if(old_name in GLOB.character_ckey_list)
 		GLOB.character_ckey_list[new_name] = GLOB.character_ckey_list[old_name]
-	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
-		if(bounty.target == old_name)
-			bounty.target = new_name
-		if(bounty.target_hidden == old_name)
-			bounty.target_hidden = new_name
 	for(var/datum/mind/knower as anything in SSticker.minds)
 		var/list/known = knower.known_people
 		if(known && (old_name in known))
@@ -1618,6 +1651,8 @@
 	vocal_pitch_range = client.prefs.bark_variance
 	apply_voicepacks(src, client)
 	apply_dragon_bark()
+	if(using_second_voice)
+		apply_second_voice()
 	return TRUE
 
 /mob/living/carbon/human/Topic(href, href_list)
