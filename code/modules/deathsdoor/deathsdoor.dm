@@ -12,40 +12,36 @@ GLOBAL_VAR(deaths_door_exit)//turf at necra's shrine on each map
 
 /obj/structure/deaths_door_shrine/attack_hand(mob/living/user)
 	to_chat(user, span_notice("You reach for the glowing portal..."))
-	if(!do_after(user, 2 SECONDS, src))
+	if(!do_after(user, 2 SECONDS, target = src))
 		return
-
-	if(user.mob_biotypes & MOB_UNDEAD)
-		user.visible_message(span_danger("The Undermaiden churns the undead!"))
-		explosion(get_turf(user), light_impact_range = 1, flame_range = 1, smoke = FALSE)
-		return
-
 	exit_deaths_door(user, user)
 
 /obj/structure/deaths_door_shrine/MouseDrop_T(atom/movable/O, mob/living/user)
 	if(!istype(O, /mob/living))
 		return
 	var/mob/living/target = O
-
-	if(target.mob_biotypes & MOB_UNDEAD)
-		target.visible_message(span_danger("The Undermaiden churns the undead!"))
-		explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+	if(!can_use_exit(user, target) || reject_undead(target))
 		return
-
-	if(user.incapacitated())
-		return
-	if(!Adjacent(user) || !user.Adjacent(target))
-		return
+	var/atom/shrine_location = loc
 	if(!do_after_mob(user, target, 1 SECONDS))
 		return
+	if(loc != shrine_location || !exit_deaths_door(user, target))
+		return
+	user.visible_message(span_notice("[user] guides [target] through Necra's shrine."))
 
-	exit_deaths_door(user, target)
+/obj/structure/deaths_door_shrine/proc/reject_undead(mob/living/target)
+	if(!(target.mob_biotypes & MOB_UNDEAD))
+		return FALSE
+	target.visible_message(span_danger("The Undermaiden churns the undead!"))
+	explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+	return TRUE
 
-	user.visible_message(
-		span_notice("[user] guides [target] through Necra's shrine.")
-	)
+/obj/structure/deaths_door_shrine/proc/can_use_exit(mob/living/user, mob/living/target)
+	return !QDELETED(src) && !QDELETED(user) && !QDELETED(target) && !user.incapacitated() && Adjacent(user) && (user == target || user.Adjacent(target))
 
-/obj/structure/deaths_door_shrine/proc/exit_deaths_door(mob/living/user, mob/living/target = null)
+/obj/structure/deaths_door_shrine/proc/exit_deaths_door(mob/living/user, mob/living/target)
+	if(!can_use_exit(user, target) || reject_undead(target))
+		return FALSE
 	var/list/dests = list()
 
 	// Acolytes can choose exits
@@ -64,15 +60,25 @@ GLOBAL_VAR(deaths_door_exit)//turf at necra's shrine on each map
 			to_chat(user, span_warning("Necra's paths blur before you. You lack the sight to choose."))
 
 	if(!length(dests))
-		message_admins("Death's Door Shrine: No exit destinations! Inform a mapper!")	//You're missing /obj/effect/landmark/deaths_door/exit from the map
-		return
+		message_admins("Death's Door Shrine: No exit destinations! Inform a mapper!") //You're missing /obj/effect/landmark/deaths_door/exit from the map
+		return FALSE
 
+	var/atom/shrine_location = loc
 	var/turf/T = prompt_deaths_door_exit(user, dests)
-	if(!T)
-		return
-	target.forceMove(T)
+	if(!T || loc != shrine_location || !can_use_exit(user, target) || reject_undead(target))
+		return FALSE
+	if(target.has_buckled_mobs())
+		for(var/mob/living/rider as anything in target.buckled_mobs.Copy())
+			if(QDELETED(rider) || rider.buckled != target || !(rider.mob_biotypes & MOB_UNDEAD))
+				continue
+			target.unbuckle_mob(rider, force = TRUE)
+			to_chat(rider, span_warning("The Undermaiden bars your passage!"))
+	target.travel_z_with_riders(T)
+	if(target.loc != T)
+		return FALSE
 	playsound(get_turf(target), 'sound/misc/portalenter.ogg', 50, TRUE, -2, ignore_walls = TRUE)
 	target.visible_message(span_danger("The air warps and rapidly chills as [user] stumbles out of a deathly calm realm."))
+	return TRUE
 
 /proc/prompt_deaths_door_exit(mob/living/user, list/dests)
 	if(!length(dests))
@@ -151,39 +157,39 @@ GLOBAL_VAR(deaths_door_exit)//turf at necra's shrine on each map
 /obj/structure/deaths_door_portal/attack_hand(mob/living/user)
 	playsound(get_turf(src), 'sound/misc/carriage2.ogg', 50, TRUE, -2, ignore_walls = TRUE)
 	to_chat(user, span_notice("You reach for the glowing portal..."))
-	if(!do_after(user, 2 SECONDS, src))
+	if(!do_after(user, 2 SECONDS, target = src))
 		return
-	enter_portal(user)
+	enter_portal(user, user)
 
 /obj/structure/deaths_door_portal/MouseDrop_T(atom/movable/O, mob/living/user)
 	if(!istype(O, /mob/living))
 		return
 	var/mob/living/M = O
-
 	if(user.incapacitated())
 		return
 	if(!Adjacent(user) || !user.Adjacent(M))
 		return
 	playsound(get_turf(src), 'sound/misc/carriage2.ogg', 50, TRUE, -2, ignore_walls = TRUE)
+	var/atom/portal_location = loc
 	if(!do_after_mob(user, M, 2 SECONDS))
 		return
-
-	if(M.mob_biotypes & MOB_UNDEAD)
-		to_chat(user, span_danger("The Undermaiden churns the undead!"))
-		explosion(get_turf(M), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+	if(loc != portal_location || !enter_portal(M, user))
 		return
-
-	enter_portal(M, user)
-
-	user.visible_message(
-		span_warning("[user] drags [M] into Death's Door!")
-	)
+	user.visible_message(span_warning("[user] drags [M] into Death's Door!"))
 
 /obj/structure/deaths_door_portal/proc/enter_portal(mob/living/target, mob/living/forcer)
-	if(!destination)
-		return
+	if(QDELETED(src) || QDELETED(target) || QDELETED(forcer) || !destination || forcer.incapacitated() || !Adjacent(forcer))
+		return FALSE
+	if(target != forcer)
+		if(!forcer.Adjacent(target))
+			return FALSE
+		if(target.mob_biotypes & MOB_UNDEAD)
+			to_chat(forcer, span_danger("The Undermaiden churns the undead!"))
+			explosion(get_turf(target), light_impact_range = 1, flame_range = 1, smoke = FALSE)
+			return FALSE
 	playsound(get_turf(src), 'sound/misc/portalenter.ogg', 50, TRUE, -2, ignore_walls = TRUE)
-	target.forceMove(destination)
+	target.travel_z_with_riders(destination)
+	return target.loc == destination
 
 GLOBAL_VAR_INIT(underworld_strands, 0)
 /obj/effect/landmark/underworldstrands

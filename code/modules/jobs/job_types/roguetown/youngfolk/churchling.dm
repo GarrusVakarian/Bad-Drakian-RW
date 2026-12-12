@@ -136,7 +136,7 @@
 		/datum/patron/divine/xylix,
 		/datum/patron/divine/pestra
 	)
-	extra_context = "Tennite only, and lacks the per-God bonuses Templars usually get. Bears T1 miracles of your chosen patron (Orthodox only), and Journeyman level combat skills in one of the following: Swords (and Shields), Maces, Whips/Flails, Polearms and Axes "
+	extra_context = "Tennite only, and lacks the per-God bonuses Templars usually get. Bears T1 miracles through Orthodox devotion or Eclectic study, and Journeyman level combat skills in one of the following: Swords (and Shields), Maces, Whips/Flails, Polearms and Axes "
 
 /datum/outfit/job/roguetown/churchling/neophyte/pre_equip(mob/living/carbon/human/H, visualsOnly)
 	. = ..()
@@ -216,4 +216,8 @@
 
 /datum/outfit/job/roguetown/churchling/neophyte/post_equip(mob/living/carbon/human/H, visualsOnly)
 	. = ..()
+	if(visualsOnly)
+		return
+	if(!choose_miracle_doctrine(H, "Neophyte Doctrine", CLERIC_T1))
+		return
 	H.reset_clergy_devotion(CLERIC_T1, CLERIC_REGEN_DEVOTEE, FALSE, CLERIC_REQ_1)

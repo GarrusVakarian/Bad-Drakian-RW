@@ -18,6 +18,7 @@ export type RailNode = {
   key: string;
   label: string;
   count: number;
+  title?: string;
 };
 
 export const recipeGroupHeaderStyle: CSSProperties = {
@@ -53,6 +54,7 @@ const RailRow = (props: {
         padding: '4px 8px',
       }}
       aria-pressed={active}
+      title={node.title}
       onClick={() => onSelect(node.key)}
     >
       <span style={{ flex: 1 }}>{node.label}</span>

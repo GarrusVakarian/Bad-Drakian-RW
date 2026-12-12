@@ -2,6 +2,7 @@
 	/// Fingerprint of the character form's gallery values when last loaded or successfully saved, null when unknown
 	var/saved_character_gallery
 	var/saved_gnoll_gallery
+	var/list/saved_champion_gallery = list()
 	var/list/gallery_fingerprints
 	var/character_gallery_generation = 0
 	var/datum/character_gallery/character_gallery
@@ -92,7 +93,14 @@
 		return TRUE
 	if(isnull(gallery_fingerprints[2]))
 		gallery_fingerprints[2] = gnoll_gallery_state()
-	return saved_gnoll_gallery != gallery_fingerprints[2]
+	if(saved_gnoll_gallery != gallery_fingerprints[2])
+		return TRUE
+	for(var/form in list(GALLERY_FORM_DRAGON, GALLERY_FORM_FAMILIAR, GALLERY_FORM_WEREWOLF))
+		if(isnull(gallery_fingerprints[form]))
+			gallery_fingerprints[form] = json_encode(gallery_form_state(gallery_form_owner(form)))
+		if(saved_champion_gallery[form] != gallery_fingerprints[form])
+			return TRUE
+	return FALSE
 
 /**
  * Drops the fingerprints gallery_dirty() keeps. Whatever writes a form's gallery values must call this,
@@ -104,6 +112,7 @@
 /// Invalidates pending edits even if a slot load fails and the caller creates a character in that slot.
 /datum/preferences/proc/begin_gallery_load()
 	character_gallery_generation++
+	saved_champion_gallery = list()
 	// Deferred until the load returns, as the load is still writing the values the window shows
 	if(character_gallery)
 		addtimer(CALLBACK(src, PROC_REF(refresh_character_gallery)), 0, TIMER_UNIQUE)
@@ -170,3 +179,32 @@
 		panel.gallery_figures = panel.roll_gallery_figures()
 	panel.ui_interact(user)
 	return panel
+
+/datum/preferences/proc/get_gallery_customization(form)
+	switch(form)
+		if(GALLERY_FORM_DRAGON)
+			return get_form_customization(/datum/preferences/form_customization/dragon)
+		if(GALLERY_FORM_FAMILIAR)
+			return get_form_customization(/datum/preferences/form_customization/familiar)
+		if(GALLERY_FORM_WEREWOLF)
+			return get_form_customization(/datum/preferences/form_customization/werewolf)
+
+/datum/preferences/proc/gallery_form_owner(form)
+	switch(form)
+		if(GALLERY_FORM_GNOLL)
+			return gnoll_prefs
+		if(GALLERY_FORM_DRAGON, GALLERY_FORM_FAMILIAR, GALLERY_FORM_WEREWOLF)
+			var/datum/preferences/form_customization/customization = get_gallery_customization(form)
+			return customization.get_champion_profile()
+	return src
+
+/datum/preferences/proc/gallery_form_name(form)
+	switch(form)
+		if(GALLERY_FORM_GNOLL)
+			return gnoll_prefs.gnoll_name
+		if(GALLERY_FORM_DRAGON, GALLERY_FORM_WEREWOLF)
+			var/datum/preferences/form_customization/appearance/customization = get_gallery_customization(form)
+			return customization.display_form_name()
+		if(GALLERY_FORM_FAMILIAR)
+			return familiar_prefs.familiar_name || "Familiar"
+	return real_name

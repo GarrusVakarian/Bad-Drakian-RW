@@ -1640,6 +1640,8 @@
 	vocal_pitch_range = client.prefs.bark_variance
 	apply_voicepacks(src, client)
 	apply_dragon_bark()
+	if(using_second_voice)
+		apply_second_voice()
 	return TRUE
 
 /mob/living/carbon/human/Topic(href, href_list)
