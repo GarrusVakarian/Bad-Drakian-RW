@@ -151,7 +151,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 /**
  * Show a message to this mob (visual or audible)
  */
-/mob/proc/show_message(msg, type, alt_msg, alt_type, allow_unconscious = FALSE)//Message, type of message (1 or 2), alternative message, alt message type (1 or 2)
+/mob/proc/show_message(msg, type, alt_msg, alt_type, allow_unconscious = FALSE, sound/notification)//Message, type of message (1 or 2), alternative message, alt message type (1 or 2)
 	if(!client)
 		return
 
@@ -183,6 +183,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 			else
 				return
 	to_chat(src, msg)
+	if(notification && !eye_blind)
+		playsound_local(src, notification.file, notification.volume, TRUE, pressure_affected = FALSE)
 
 /**
  * Generate a visible message from this atom
@@ -201,7 +203,7 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * vision_distance (optional) define how many tiles away the message can be seen.
  * * ignored_mob (optional) doesn't show any message to a given mob if TRUE.
  */
-/atom/proc/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null)
+/atom/proc/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification)
 	var/turf/T = get_turf(src)
 	if(!T)
 		return
@@ -225,17 +227,17 @@ GLOBAL_VAR_INIT(mobids, 1)
 			msg = blind_message
 		if(!msg)
 			continue
-		M.show_message(msg, MSG_VISUAL, blind_message, MSG_AUDIBLE)
+		M.show_message(msg, MSG_VISUAL, blind_message, MSG_AUDIBLE, notification = (notification && M.see_invisible >= invisibility) ? notification : null)
 		if(runechat_message && M.can_hear())
 			M.create_chat_message(src, raw_message = runechat_message, spans = list("emote"))
 	if(log_seen)
 		log_seen(src, null, hearers, (log_seen_msg ? log_seen_msg : message), log_seen)
 
 ///Adds the functionality to self_message.
-/mob/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null)
+/mob/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification)
 	. = ..()
 	if(self_message)
-		show_message(self_message, MSG_VISUAL, blind_message, MSG_AUDIBLE)
+		show_message(self_message, MSG_VISUAL, blind_message, MSG_AUDIBLE, notification = notification)
 
 /**
  * Show a message to all mobs in earshot of this atom

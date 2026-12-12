@@ -32,7 +32,7 @@
 				break
 
 	if(custom_me)
-		next_me_emote = world.time + mute_time
+		next_me_emote = max(next_me_emote, world.time + mute_time)
 	else
 		next_emote = world.time + mute_time
 
