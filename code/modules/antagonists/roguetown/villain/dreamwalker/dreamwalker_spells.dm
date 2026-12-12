@@ -78,7 +78,7 @@
 			living_mark_component = mark_component
 			mark_component.set_marked_target(target)
 		watch_living_mark(target)
-	to_chat(user, span_notice("You mark [target.real_name] for pursuit."))
+	to_chat(user, span_notice("You mark [html_encode(target.real_name)] for pursuit.[tracking_spell.recall_secret_link(user, target)]"))
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/watch_living_mark(mob/living/target)
@@ -296,6 +296,34 @@
 	charging_slowdown = 1
 	associated_skill = /datum/skill/magic/arcane
 
+/// Remote recall is valid only while this spell belongs to the active Dreamwalker and tracks this body.
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/get_recall_secret(mob/living/viewer, mob/living/carbon/human/target)
+	if(!istype(viewer) || QDELETED(viewer) || !viewer.client || viewer.stat == DEAD)
+		return null
+	if(!istype(target) || QDELETED(target) || viewer == target || mark_lost || marked_target != target)
+		return null
+	var/datum/mind/viewer_mind = viewer.mind
+	if(!viewer_mind || viewer_mind.current != viewer || !(src in viewer_mind.spell_list))
+		return null
+	var/datum/antagonist/dreamwalker/dreamwalker = viewer_mind.has_antag_datum(/datum/antagonist/dreamwalker)
+	if(!istype(dreamwalker) || dreamwalker.has_awakened)
+		return null
+	if(QDELETED(parent_spell) || parent_spell.tracking_spell != src || !parent_spell.is_on_main_map(get_turf(target)))
+		return null
+	if(revival_mark)
+		if(!can_track_revival_target(target))
+			return null
+	else if(target.stat == DEAD || target.mind != parent_spell.living_mark_mind)
+		return null
+
+	var/secret = target.antagonist_secrets?["Dreamwalker"]
+	return istext(secret) && length(secret) ? secret : null
+
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/recall_secret_link(mob/living/viewer, mob/living/carbon/human/target)
+	if(!get_recall_secret(viewer, target))
+		return ""
+	return " (<a href='?src=[REF(target)];task=recall_dreamwalker_secret;dream_mark=[REF(src)]'>Recall Secrets</a>)"
+
 /obj/effect/proc_holder/spell/invoked/track_mark/cast(list/targets, mob/user)
 	if(mark_lost || performing_revival)
 		return
@@ -325,23 +353,24 @@
 		return
 
 	var/mark_name = html_encode(mark.real_name)
+	var/secret_link = recall_secret_link(user, mark)
 	var/destination = describe_cross_map_tracking(user_turf, target_turf)
 	if(destination)
-		to_chat(user, span_notice("[mark_name] is [destination]."))
+		to_chat(user, span_notice("[mark_name] is [destination].[secret_link]"))
 		return
 
 	if(user_turf.z != target_turf.z)
-		to_chat(user, span_notice("[mark_name] is [describe_cross_level_tracking(user_turf, target_turf)]."))
+		to_chat(user, span_notice("[mark_name] is [describe_cross_level_tracking(user_turf, target_turf)].[secret_link]"))
 	else
 		// Same z-level
 		var/distance = get_dist(user, mark)
 		var/direction = get_dir(user, mark)
 
 		if(distance == 0)
-			to_chat(user, span_notice("[mark_name] is here!"))
+			to_chat(user, span_notice("[mark_name] is here![secret_link]"))
 		else
 			var/direction_text = dir2text(direction)
-			to_chat(user, span_notice("[mark_name] is [distance] tiles away to the [direction_text]."))
+			to_chat(user, span_notice("[mark_name] is [distance] tiles away to the [direction_text].[secret_link]"))
 
 	if(!user.Adjacent(mark))
 		return
