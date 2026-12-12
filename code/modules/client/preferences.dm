@@ -157,6 +157,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/cursed_collarable = FALSE
 	/// Allow container milking by others and lactation from the two hand-panel breast-rubbing actions.
 	var/milkable = FALSE
+	// Allows users to have their body changed through reagents.
+	var/transform_druggable = FALSE
 	/// If we are participating in stat draining, requires both parties to have it enabled for it to work
 	var/stat_drainable = FALSE
 	var/stat_drain_max_loss = STAT_DRAIN_DEFAULT_LOSS

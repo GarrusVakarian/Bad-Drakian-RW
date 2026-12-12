@@ -1,0 +1,219 @@
+
+// Base class for body altering drugs. Holds some common functionality.
+/datum/reagent/medicine/body_altering
+	name = "Body Alteration"
+	description = "Base liquid for body alteration. Does nothing."
+	reagent_state = LIQUID
+	color = "#FFFFFF"
+	taste_description = "nothing"
+	overdose_threshold = 0
+	metabolization_rate = 0.01 * REAGENTS_METABOLISM // It lingers in the system.
+	alpha = 173
+	var/dosage = 4 // Four dram per dosage, to account for metabolism when drinking 5u dispersed over a 25u cup.
+
+// Sets volume to zero so dosage checks will always fail. Should be called at the start of every subclass' on_mob_life.
+/datum/reagent/medicine/body_altering/on_mob_life(mob/living/carbon/M)
+	if(!M?.client?.prefs?.transform_druggable)
+		volume = 0
+		return
+	..()
+
+// Attempts to consume one dosage of reagents.
+// Returns TRUE if successful (enough reagent was present) and FALSE otherwise.
+/datum/reagent/medicine/body_altering/proc/consume_dosage(mob/living/carbon/M)
+	// Maybe sanitize M here?
+	if(volume < dosage)
+		return FALSE
+	M?.reagents?.remove_reagent(type, dosage) // type is a built-in variable.
+	return TRUE
+
+// Dick++, enlarges pintles or grows one if it isn't there yet.
+/datum/reagent/medicine/body_altering/manner
+	name = "Pintle Grower"
+	description = "Increases the size of your pintle. Grows a pintle if you don't have one yet."
+	color = "#0000FF"
+	taste_description = "testosterone"
+	var/grows_penis = FALSE
+
+/datum/reagent/medicine/body_altering/manner/on_mob_life(mob/living/carbon/M)
+	..()
+	if(!consume_dosage(M))
+		return
+	var/obj/item/organ/penis/penis = M.getorganslot(ORGAN_SLOT_PENIS)
+	if(!penis)
+		var/obj/item/organ/penis/penis_new = new /obj/item/organ/penis()
+		penis_new.penis_size = MIN_PENIS_SIZE
+		penis_new.Insert(M, TRUE, FALSE)
+		M.update_body()
+		return
+	if(penis.penis_size >= MAX_PENIS_SIZE)
+		return
+	penis.penis_size = penis.penis_size + 1
+	M.update_body()
+
+// Dick-, shrinks pintles.
+/datum/reagent/medicine/body_altering/fulmanne
+	name = "Pintle Reducer"
+	description = "Reduces the size of your pintle."
+	color = "#A000FF"
+	taste_description = "estrogen"
+	var/remove_penis = FALSE
+
+// Dick--, shrinks pintles.
+/datum/reagent/medicine/body_altering/fulmanne/fulmanner
+	name = "Pintle Remover"
+	description = "Reduces the size of your pintle. Removes your pintle if it's sufficiently tiny."
+	color = "#FF00A0"
+	remove_penis = TRUE
+
+/datum/reagent/medicine/body_altering/fulmanne/on_mob_life(mob/living/carbon/M)
+	..()
+	if(!consume_dosage(M))
+		return
+	var/obj/item/organ/penis/penis = M.getorganslot(ORGAN_SLOT_PENIS)
+	if(!penis)
+		return
+	if(penis.penis_size <= MIN_PENIS_SIZE && remove_penis)
+		penis.Remove(src)
+		qdel(penis)
+		M.update_body()
+		return
+	penis.penis_size = penis.penis_size - 1
+	M.update_body()
+
+// Boobs+, enlarges boobs.
+/datum/reagent/medicine/body_altering/womanne
+	name = "Breast Enhancer"
+	description = "Increases the size of your boobs. Grows boobs if you don't have any."
+	color = "#FFC0CB"
+	taste_description = "estrogen"
+
+/datum/reagent/medicine/body_altering/womanne/on_mob_life(mob/living/carbon/M)
+	..()
+	if(!consume_dosage(M))
+		return
+	var/obj/item/organ/breasts/breasts = M.getorganslot(ORGAN_SLOT_BREASTS)
+	if(!breasts)
+		var/obj/item/organ/breasts/breasts_new = new /obj/item/organ/breasts()
+		breasts_new.breast_size = MIN_BREASTS_SIZE + 1
+		breasts_new.Insert(M, TRUE, FALSE)
+		M.update_body()
+		return
+	if(breasts.breast_size >= MAX_STANDARD_BREASTS_SIZE)
+		return
+	breasts.breast_size = breasts.breast_size + 1 // Doesn't really do anything visually for pecs, but whatever.
+	M.update_body()
+
+// Boobs-, shrinks boobs.
+/datum/reagent/medicine/body_altering/womanno
+	name = "Breast Reducer"
+	description = "Reduces the size of your boobs."
+	color = "#00A000"
+	taste_description = "testosterone"
+
+/datum/reagent/medicine/body_altering/womanno/on_mob_life(mob/living/carbon/M)
+	..()
+	if(!consume_dosage(M))
+		return
+	var/obj/item/organ/breasts/breasts = M.getorganslot(ORGAN_SLOT_BREASTS)
+	if(!breasts)
+		return
+	if(breasts.breast_size <= MIN_BREASTS_SIZE)
+		return
+	breasts.breast_size = breasts.breast_size - 1 // Doesn't really do anything for pecs, but whatever. We'll figure those out later.
+	M.update_body()
+
+// Pussy+, adds a pussy.
+/datum/reagent/medicine/body_altering/pregante
+	name = "Pussy Grower"
+	description = "Makes you grow a pussy."
+	color = "#FE01B1"
+	taste_description = "estrogen"
+
+/datum/reagent/medicine/body_altering/pregante/on_mob_life(mob/living/carbon/M)
+	..()
+	if(!consume_dosage(M))
+		return
+	var/obj/item/organ/vagina/vagina = M.getorganslot(ORGAN_SLOT_VAGINA)
+	if(vagina)
+		return
+	var/obj/item/organ/vagina/vagina_new = new /obj/item/organ/vagina()
+	vagina_new.Insert(M, TRUE, FALSE)
+	M.update_body()
+
+// Pussy-, removes a pussy.
+/datum/reagent/medicine/body_altering/noslitto
+	name = "Pussy Remover"
+	description = "Removes your pussy."
+	color = "#01FE4E"
+	taste_description = "testosterone"
+
+/datum/reagent/medicine/body_altering/noslitto/on_mob_life(mob/living/carbon/M)
+	..()
+	if(!consume_dosage(M))
+		return
+	var/obj/item/organ/vagina/vagina = M.getorganslot(ORGAN_SLOT_VAGINA)
+	if(!vagina)
+		return
+	vagina.Remove(src)
+	qdel(vagina)
+	M.update_body()
+
+
+// Bottles containing all of these.
+
+// Dick++
+/obj/item/reagent_containers/glass/bottle/alchemical/manner
+	list_reagents = list(/datum/reagent/medicine/body_altering/manner = 5)
+	desc = "A small vial labeled as containing Manner, a pintle growing compound."
+
+/obj/item/reagent_containers/glass/bottle/alchemical/manner/full
+	list_reagents = list(/datum/reagent/medicine/body_altering/manner = 30)
+
+// Dick-
+/obj/item/reagent_containers/glass/bottle/alchemical/fulmanne
+	list_reagents = list(/datum/reagent/medicine/body_altering/fulmanne = 5)
+	desc = "A small vial labeled as containing Fulmanne, a pintle size decreasing compound."
+
+/obj/item/reagent_containers/glass/bottle/alchemical/dmin/fulmanne
+	list_reagents = list(/datum/reagent/medicine/body_altering/fulmanne = 30)
+
+// Dick--
+/obj/item/reagent_containers/glass/bottle/alchemical/fulmanner
+	list_reagents = list(/datum/reagent/medicine/body_altering/fulmanne/fulmanner = 5)
+	desc = "A small vial labeled as containing Fulmanner, a pintle removing compound."
+
+/obj/item/reagent_containers/glass/bottle/alchemical/fulmanner/full
+	list_reagents = list(/datum/reagent/medicine/body_altering/fulmanne/fulmanner = 30)
+
+// Boobs+
+/obj/item/reagent_containers/glass/bottle/alchemical/womanne
+	list_reagents = list(/datum/reagent/medicine/body_altering/womanne = 5)
+	desc = "A small vial labeled as containing Womanne, a breast size increasing compound."
+
+/obj/item/reagent_containers/glass/bottle/alchemical/womanne/full
+	list_reagents = list(/datum/reagent/medicine/body_altering/womanne = 30)
+
+// Boobs-
+/obj/item/reagent_containers/glass/bottle/alchemical/womanno
+	list_reagents = list(/datum/reagent/medicine/body_altering/womanno = 5)
+	desc = "A small vial labeled as containing Womanno, a breast size decreasing compound."
+
+/obj/item/reagent_containers/glass/bottle/alchemical/womanno/full
+	list_reagents = list(/datum/reagent/medicine/body_altering/womanno = 30)
+
+// Pussy+
+/obj/item/reagent_containers/glass/bottle/alchemical/pregante
+	list_reagents = list(/datum/reagent/medicine/body_altering/pregante = 5)
+	desc = "A small vial labeled as containing Pregante, a pussy growing compound."
+
+/obj/item/reagent_containers/glass/bottle/alchemical/pregante/full
+	list_reagents = list(/datum/reagent/medicine/body_altering/pregante = 30)
+
+// Pussy-
+/obj/item/reagent_containers/glass/bottle/alchemical/noslitto
+	list_reagents = list(/datum/reagent/medicine/body_altering/noslitto = 5)
+	desc = "A small vial labeled as containing Noslitto, a pussy removing compound."
+
+/obj/item/reagent_containers/glass/bottle/alchemical/noslitto/full
+	list_reagents = list(/datum/reagent/medicine/body_altering/noslitto = 30)
