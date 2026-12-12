@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Neophytes, Godsblood Witches, Excommunicated Vagabonds, Sworn Missionaries, Heretic Monks, and Spirit Caller Wild Witches can choose the Eclectic miracle path."
-  - bugfix: "Eclectic research respects class tier limits when granting patron traits."
