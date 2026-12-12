@@ -405,8 +405,9 @@ There are several things that need to be remembered:
 
 	if(wear_neck)
 		var/mutable_appearance/neck_overlay
+		var/obj/item/clothing/neck/roguetown/neckwear = wear_neck
 
-		if(!(SLOT_NECK in check_obscured_slots()))
+		if((istype(neckwear) && neckwear.is_coif_raised()) || !(SLOT_NECK in check_obscured_slots()))
 			neck_overlay = wear_neck.build_worn_icon(default_layer = NECK_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/neck.dmi')
 			if(gender == MALE)
 				if(OFFSET_NECK in dna.species.offset_features)

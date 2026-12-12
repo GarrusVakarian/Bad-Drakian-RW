@@ -52,11 +52,16 @@
 		I.forceMove(src)
 	..()
 
+/obj/item/clothing/neck/roguetown/proc/is_coif_raised()
+	if(!coif_headtop_cycle || adjustable == CADJUSTED_MORE)
+		return FALSE
+	var/datum/component/adjustable_clothing/adjustment = GetComponent(/datum/component/adjustable_clothing)
+	return !adjustment?.toggled_open
+
 /obj/item/clothing/neck/roguetown/MiddleClick(mob/user, params)
-	if(coif_headtop_cycle && ishuman(user) && loc == user)
+	if(ishuman(user) && loc == user && is_coif_raised())
 		var/mob/living/carbon/human/wearer = user
-		var/datum/component/adjustable_clothing/adjustment = GetComponent(/datum/component/adjustable_clothing)
-		if((wearer.head == src || wearer.wear_neck == src) && adjustable != CADJUSTED_MORE && !adjustment?.toggled_open)
+		if(wearer.head == src || wearer.wear_neck == src)
 			cycle_headtop(wearer)
 			if(wearer.head == src)
 				wearer.update_inv_head()

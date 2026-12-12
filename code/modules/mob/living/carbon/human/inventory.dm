@@ -369,6 +369,8 @@
 		update_hair()
 	if(I.flags_inv & HIDEEYES)
 		update_inv_glasses()
+	if((I.flags_inv | initial(I.flags_inv)) & HIDENECK)
+		update_inv_neck()
 	..()
 
 /mob/living/carbon/human/head_update(obj/item/I, forced)
@@ -382,6 +384,8 @@
 		update_inv_glasses()
 	if(I.flags_inv & HIDEEARS || forced)
 		update_body()
+	if((I.flags_inv | initial(I.flags_inv)) & HIDENECK)
+		update_inv_neck()
 	..()
 
 /mob/living/carbon/human/proc/equipOutfit(outfit, visualsOnly = FALSE)
