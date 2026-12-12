@@ -549,6 +549,9 @@
   Guidesu:
   - rscadd: You are able to tie people underneath your belly as taur if you hold them
       with one hand and click the rope/chain on yourself with the free hand.
+  _Rarity:
+  - rscadd: The Second Voice quirk now lets you customize and preview a second vocal
+      bark.
   mypingishuge:
   - bugfix: (CentralSmith) Taking off a temporary cloak hood drops its cosmetic attachments.
   - balance: (wikimody) Sawbones gains +3 Perception in place of +3 Fortune.
@@ -606,3 +609,5 @@
   - bugfix: Eclectic research respects class tier limits when granting patron traits.
   - balance: Taur lower bodies have twice the limb health and follow the normal wound
       bleeding caps, including when armored.
+  - bugfix: Moth wings keep their base color and gradients after revival.
+  - bugfix: Hide the misplaced bloody-hands overlay on werewolves and gnolls.
