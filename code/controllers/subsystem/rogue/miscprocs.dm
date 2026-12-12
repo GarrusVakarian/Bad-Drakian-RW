@@ -303,6 +303,8 @@
 	var/newcolor = input(src, "Choose your character's SECOND voice color:", "VIRTUE","#a0a0a0") as color|null
 	if(newcolor)
 		second_voice = sanitize_hexcolor(newcolor)
+		if(using_second_voice)
+			voice_color = second_voice
 		src.verbs -= /mob/living/carbon/human/proc/changevoice
 		return TRUE
 	else
@@ -312,17 +314,44 @@
 	set name = "Swap Voice"
 	set category = "IC"
 
-	if(!second_voice)
+	if(!second_voice && !second_voice_bark)
 		to_chat(src, span_info("I haven't decided on my second voice yet."))
 		return FALSE
-	if(voice_color != second_voice)
-		original_voice = voice_color
-		voice_color = second_voice
+	using_second_voice = !using_second_voice
+	if(using_second_voice)
+		apply_second_voice()
 		to_chat(src, span_info("I've changed my voice to the second one."))
 	else
 		voice_color = original_voice
+		if(original_voice_bark)
+			vocal_bark = original_voice_bark["sound"]
+			vocal_bark_id = original_voice_bark["id"]
+			vocal_speed = original_voice_bark["speed"]
+			vocal_pitch = original_voice_bark["pitch"]
+			vocal_pitch_range = original_voice_bark["variance"]
+			original_voice_bark = null
+			vocal_current_bark = null
 		to_chat(src, span_info("I've returned to my natural voice."))
 	return TRUE
+
+/mob/living/carbon/human/proc/apply_second_voice()
+	original_voice = voice_color
+	if(second_voice)
+		voice_color = second_voice
+	if(!second_voice_bark)
+		return
+	original_voice_bark = list(
+		"sound" = vocal_bark,
+		"id" = vocal_bark_id,
+		"speed" = vocal_speed,
+		"pitch" = vocal_pitch,
+		"variance" = vocal_pitch_range,
+	)
+	set_bark(second_voice_bark["id"])
+	vocal_speed = second_voice_bark["speed"]
+	vocal_pitch = second_voice_bark["pitch"]
+	vocal_pitch_range = second_voice_bark["variance"]
+	vocal_current_bark = null
 
 /mob/living/carbon/human/proc/toggleblindness()
 	set name = "Toggle Colorblindness"

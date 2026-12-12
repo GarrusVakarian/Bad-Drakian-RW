@@ -139,6 +139,9 @@
 	examination += "</span>"
 	return examination
 
+/obj/item/bodypart/taur/check_for_injuries(mob/user, advanced = FALSE)
+	return "[..()]\n[span_info("Both legs and feet share this limb's health.")]"
+
 /obj/item/bodypart/proc/get_injury_status(mob/user, advanced = FALSE)
 	var/list/status = list()
 	

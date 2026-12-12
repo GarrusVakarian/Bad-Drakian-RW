@@ -3,7 +3,7 @@ import type { BooleanLike } from 'tgui-core/react';
 import type { ArtViewSettings } from '../common/artViewSettings';
 import type { GallerySettings } from '../ExamineGallery/effects';
 
-export type FormId = 'character' | 'gnoll';
+export type FormId = 'character' | 'gnoll' | 'dragon' | 'familiar' | 'werewolf';
 
 export type ImageForm = {
   revision: number;

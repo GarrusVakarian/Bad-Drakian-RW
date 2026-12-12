@@ -1035,6 +1035,9 @@
 	var/obj/item/reagent_containers/glass/bucket/pot/pot
 	var/obj/item/cooking/pan/pan
 	var/obj/item/pan_food
+	/// Unmodified appearances backing the current pan and food overlays.
+	var/tmp/rendered_pan_appearance
+	var/tmp/rendered_food_appearance
 	var/pan_cooktime_divisor = 1
 	var/datum/looping_sound/boilloop/boilloop
 	var/pot_cooking = FALSE
@@ -1083,28 +1086,39 @@
 
 /obj/machinery/light/rogue/campfire/update_icon()
 	. = ..()
-	cut_overlays()
 	if(!on)
 		if(boilloop?.loop_started)
 			boilloop.stop()
 		cooking_generation++
 		cancel_stews()
+	update_cookware_overlays()
+
+/obj/machinery/light/rogue/campfire/proc/update_cookware_overlays()
+	cut_overlays()
+	rendered_pan_appearance = pan?.appearance
+	rendered_food_appearance = pan_food?.appearance
 	if(pot)
-		var/mutable_appearance/pot_overlay = mutable_appearance(pot)
+		var/mutable_appearance/pot_overlay = new(pot)
 		pot_overlay.transform *= 0.85
-		pot_overlay.pixel_y = -6
+		pot_overlay.pixel_x = 0
+		pot_overlay.pixel_y = 0
 		pot_overlay.layer = layer + 0.1
+		pot_overlay.appearance_flags |= RESET_COLOR
 		add_overlay(pot_overlay)
 	if(pan)
-		var/mutable_appearance/pan_overlay = mutable_appearance(pan)
+		var/mutable_appearance/pan_overlay = new(pan)
 		pan_overlay.transform *= 0.85
-		pan_overlay.pixel_y = -6
+		pan_overlay.pixel_x = 0
+		pan_overlay.pixel_y = 0
 		pan_overlay.layer = layer + 0.1
+		pan_overlay.appearance_flags |= RESET_COLOR
 		add_overlay(pan_overlay)
 		if(pan_food)
-			var/mutable_appearance/food_overlay = mutable_appearance(pan_food)
-			food_overlay.pixel_y = -3
+			var/mutable_appearance/food_overlay = new(pan_food)
+			food_overlay.pixel_x = 0
+			food_overlay.pixel_y = 3
 			food_overlay.layer = layer + 0.2
+			food_overlay.appearance_flags |= RESET_COLOR
 			add_overlay(food_overlay)
 
 /obj/machinery/light/rogue/campfire/attack_right(mob/user)
@@ -1126,7 +1140,8 @@
 	if(cooked_food)
 		qdel(pan_food)
 		pan_food = cooked_food
-	update_icon()
+	if(pan?.appearance != rendered_pan_appearance || pan_food?.appearance != rendered_food_appearance)
+		update_icon()
 
 /obj/machinery/light/rogue/campfire/proc/heat_pot()
 	if(QDELETED(pot) || pot.loc != src || !pot.reagents || !on)

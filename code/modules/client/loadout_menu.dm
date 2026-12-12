@@ -422,7 +422,7 @@
 
 SUBSYSTEM_DEF(loadout_previews)
 	name = "Loadout previews"
-	flags = SS_NO_INIT | SS_NO_FIRE
+	ss_flags = SS_NO_INIT | SS_NO_FIRE
 	var/list/preview_queue = list()
 	var/worker_running = FALSE
 

@@ -331,6 +331,18 @@
 	max_integrity = ARMOR_INT_SIDE_IRON
 	smeltresult = /obj/item/ingot/iron
 
+/obj/item/clothing/wrists/roguetown/bracers/matthios
+	name = "gilded bracers"
+	desc = "Away with you, vile beggar!"
+	icon_state = "matthiosbracers"
+	item_state = "matthiosbracers"
+	max_integrity = ARMOR_INT_SIDE_ANTAG
+	armor = ARMOR_PLATE_BSTEEL
+
+/obj/item/clothing/wrists/roguetown/bracers/matthios/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_COMMIE, "ARMOR")
+
 /obj/item/clothing/wrists/roguetown/bracers/iron
 	name = "iron bracers"
 	desc = "Iron bracers that protect the arms."
@@ -540,3 +552,42 @@
 		user.update_inv_shirt()
 		playsound(user, 'sound/foley/equip/chain_equip.ogg', 50, TRUE)
 		wrapped = FALSE
+
+/obj/item/clothing/wrists/roguetown/bracers/artificed/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/hidden_blades, 'sound/misc/grapple_attach.ogg', 'sound/misc/grapple_reel.ogg')
+
+/obj/item/clothing/wrists/roguetown/bracers/arbiter
+	name = "blacksteeled bracers"
+	desc = "Discretion had always been the better part of valour, and nobody understands that better than the one holding an ace up their sleeve."
+	color = null
+	armor = ARMOR_PLATE_BSTEEL //chausses parity, unique
+	icon = 'icons/roguetown/clothing/special/hand.dmi'
+	icon_state = "bracersheath"
+
+/obj/item/clothing/wrists/roguetown/bracers/arbiter/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/hidden_blades, 'sound/foley/equip/scabbard_holster.ogg', 'sound/foley/equip/swordsmall1.ogg', 1, TRUE)
+
+
+/obj/item/clothing/wrists/roguetown/bracers/arbiter/attack_right(mob/user)
+	var/datum/component/hidden_blades/concealment = GetComponent(/datum/component/hidden_blades)
+	if(concealment?.deploy(user))
+		return TRUE
+	return ..()
+
+/obj/item/clothing/wrists/roguetown/bracers/artificed/attack_right(mob/user)
+	var/datum/component/hidden_blades/concealment = GetComponent(/datum/component/hidden_blades)
+	if(concealment?.deploy(user))
+		return TRUE
+	return ..()
+
+/obj/item/clothing/wrists/roguetown/bracers/leather/concealed/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/hidden_blades, 'sound/foley/equip/scabbard_holster.ogg', 'sound/foley/equip/swordsmall1.ogg')
+
+/obj/item/clothing/wrists/roguetown/bracers/leather/concealed/attack_right(mob/user)
+	var/datum/component/hidden_blades/concealment = GetComponent(/datum/component/hidden_blades)
+	if(concealment?.deploy(user))
+		return TRUE
+	return ..()

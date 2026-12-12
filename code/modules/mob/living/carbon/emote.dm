@@ -69,6 +69,13 @@
 
 	emote("clap1", intentional = TRUE)
 
+/datum/emote/living/carbon/mumble
+	key = "mumble"
+	key_third_person = "mumbles"
+	message = "mumbles."
+	emote_type = EMOTE_AUDIBLE
+	stat_allowed = SOFT_CRIT
+
 /datum/emote/living/moan
 	key = "moan"
 	key_third_person = "moans"

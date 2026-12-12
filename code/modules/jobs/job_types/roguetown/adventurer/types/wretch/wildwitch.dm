@@ -90,6 +90,13 @@
 				H.mind?.adjust_spellpoints(12) // old spellcasters get more
 			neck = null
 		if("Spirit Caller")
+			var/tier_limit = CLERIC_T2
+			if(H.age == AGE_OLD)
+				tier_limit = CLERIC_T4
+			else if(H.age == AGE_MIDDLEAGED)
+				tier_limit = CLERIC_T3
+			if(H.mind && !choose_miracle_doctrine(H, "Spirit Caller Doctrine", tier_limit, allow_psydon = TRUE))
+				return
 			var/datum/devotion/D = new /datum/devotion/(H, H.patron)
 			if(H.age == AGE_OLD)
 				H.adjust_skillrank(/datum/skill/magic/holy, 4, TRUE)

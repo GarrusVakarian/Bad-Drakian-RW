@@ -475,6 +475,9 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 	var/datum/devotion/D = H?.devotion
 	if(istype(D) && isnum(D.miracle_learning_tier_limit))
 		limit = min(limit, D.miracle_learning_tier_limit)
+	var/class_limit = H.mind?.eclectic_miracle_tier_limit
+	if(isnum(class_limit))
+		limit = min(limit, class_limit)
 	return limit
 
 /proc/_miracle_tier_for_learner(mob/living/carbon/human/H, obj/effect/proc_holder/spell/S)
@@ -539,7 +542,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 
 	if(islist(P.mob_traits) && P.mob_traits.len)
 		var/source = "relation_t4_[ckey(patron_name)]"
-		var/blocked = !_can_access_miracle_patron(H, patron_name)
+		var/blocked = _miracle_learning_tier_limit(H) < CLERIC_T4 || !_can_access_miracle_patron(H, patron_name)
 		var/had_zizo_sight = HAS_TRAIT(H, TRAIT_ZIZOSIGHT)
 		var/had_noc_sight = HAS_TRAIT(H, TRAIT_NOCSIGHT)
 		for(var/trait in P.mob_traits)

@@ -575,3 +575,59 @@
 		var/obj/item/clothing/mask/cigarette/rollie/cannabis/A = new()
 		arrows += A
 	update_icon()
+
+/obj/item/quiver/bolt/heavy
+	name = "heavy bolt pouch"
+	desc = "A heavy leather canister for siegebow bolts and stakes."
+	icon_state = "boltpouch0"
+	item_state = "boltpouch"
+	max_storage = 8
+	var/ammo_to_spawn
+
+/obj/item/quiver/bolt/heavy/Initialize(mapload)
+	. = ..()
+	if(ammo_to_spawn)
+		for(var/i in 1 to max_storage)
+			arrows += new ammo_to_spawn(src)
+	update_icon()
+
+/obj/item/quiver/bolt/heavy/can_store_ammo(obj/item/ammo_casing/ammo)
+	return istype(ammo, /obj/item/ammo_casing/caseless/rogue/heavy_bolt)
+
+/obj/item/quiver/bolt/heavy/attack_turf(turf/T, mob/living/user)
+	prune_arrows()
+	if(length(arrows) >= max_storage)
+		to_chat(user, span_warning("My [src] is full!"))
+		return
+	for(var/obj/item/ammo_casing/caseless/rogue/heavy_bolt/bolt in T.contents)
+		if(!do_after(user, 0.5 SECONDS) || !eatarrow(bolt, T))
+			break
+
+/obj/item/quiver/bolt/heavy/attackby(obj/item/ammo_casing/ammo, mob/living/user, params)
+	if(istype(ammo) && !can_store_ammo(ammo))
+		to_chat(user, span_warning("That ammunition does not fit in [src]."))
+		return TRUE
+	return ..()
+
+/obj/item/quiver/bolt/heavy/attack_self(mob/living/user)
+	prune_arrows()
+	for(var/obj/item/ammo_casing/caseless/rogue/heavy_bolt/bolt as anything in arrows.Copy())
+		if(!do_after(user, 0.5 SECONDS))
+			break
+		if(!QDELETED(bolt) && bolt.loc == src)
+			bolt.forceMove(user.drop_location())
+
+/obj/item/quiver/bolt/heavy/update_icon()
+	icon_state = length(arrows) ? "boltpouch1" : "boltpouch0"
+
+/obj/item/quiver/bolt/heavy/standard
+	ammo_to_spawn = /obj/item/ammo_casing/caseless/rogue/heavy_bolt
+
+/obj/item/quiver/bolt/heavy/silver
+	ammo_to_spawn = /obj/item/ammo_casing/caseless/rogue/heavy_bolt/silver
+
+/obj/item/quiver/bolt/heavy/stake
+	ammo_to_spawn = /obj/item/ammo_casing/caseless/rogue/heavy_bolt/stake
+
+/obj/item/quiver/bolt/heavy/stake_silver
+	ammo_to_spawn = /obj/item/ammo_casing/caseless/rogue/heavy_bolt/stake_silver
