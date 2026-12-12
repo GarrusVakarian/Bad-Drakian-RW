@@ -379,6 +379,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/mob/living/old_current = current
 	if(current)
 		current.transfer_observers_to(new_character)	//transfer anyone observing the old character to the new one
+		if(current != new_character)
+			hud_to_transfer?.leave_hud(current)
 	current = new_character								//associate ourself with our new body
 	if(curses && curses.len)
 		apply_curses_to_mob(current, src)

@@ -22,6 +22,12 @@
 	register_to_availability_signals()
 	UpdateButtonIcon()
 
+/datum/action/coven/Destroy()
+	. = ..()
+	if(coven?.coven_action == src)
+		coven.coven_action = null
+	coven = null
+
 /datum/action/coven/proc/register_to_availability_signals()
 	//this should only go through if it's the first Coven gained by the mob
 	for (var/datum/action/action in owner.actions)
