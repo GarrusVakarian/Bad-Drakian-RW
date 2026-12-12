@@ -40,6 +40,8 @@
 	if(GLOB.character_ckey_list[old_name])
 		GLOB.character_ckey_list -= old_name
 	GLOB.character_ckey_list[real_name] = ckey
+	if(client && mind?.current == src)
+		SStriumphs.earned_leaderboard.record_character(ckey, real_name)
 	log_character("[ckey] - [real_name] - [input]")
 	log_manifest(ckey,mind,src,latejoin = TRUE)
 	for(var/datum/antagonist/A as anything in mind.antag_datums)

@@ -85,7 +85,7 @@ dreaming. Still have to go to sleep to learn skills. Also gives healing tickrate
 				to_chat(src, span_green("I feel completely refreshed from my soak!"))
 				src.visible_message(span_info("[src] looks completely refreshed, the exhaustion lifting from [src.p_them()]."))
 				remove_sleep_depravation()
-				src.adjust_triumphs(1)
+				src.adjust_triumphs(1, earned = TRUE)
 				if(src.mind?.sleep_adv)
 					src.mind.sleep_adv.sleep_adv_points += 3
 				ultimate_soak = TRUE
@@ -93,7 +93,7 @@ dreaming. Still have to go to sleep to learn skills. Also gives healing tickrate
 				to_chat(src, span_green("I feel pretty refreshed... just a little bit more."))
 				src.visible_message(span_info("[src] looks more refreshed than before, some exhaustion lifting from [src.p_them()]."))
 				remove_sleep_depravation()
-				src.adjust_triumphs(1)
+				src.adjust_triumphs(1, earned = TRUE)
 				if(src.mind?.sleep_adv)
 					src.mind.sleep_adv.sleep_adv_points += 3
 				soak_count = 3 //reset the counter, but don't obtain the ultimate soak, meaning we can keep bathing to get the rest of the tiredness off

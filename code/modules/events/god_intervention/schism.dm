@@ -82,7 +82,7 @@ GLOBAL_LIST_EMPTY(tennite_schisms)
 				for(var/obj/effect/proc_holder/spell/self/choose_schism_side/spell in supporter.mind.spell_list)
 					if(spell.chose_early)
 						to_chat(supporter, span_notice("Astrata's light prevails! Your steadfast devotion is rewarded with many triumphs."))
-						supporter.adjust_triumphs(3)
+						supporter.adjust_triumphs(3, earned = TRUE)
 					else
 						to_chat(supporter, span_notice("Astrata's light prevails, but your late support goes unrewarded."))
 					break
@@ -108,7 +108,7 @@ GLOBAL_LIST_EMPTY(tennite_schisms)
 				for(var/obj/effect/proc_holder/spell/self/choose_schism_side/spell in supporter.mind.spell_list)
 					if(spell.chose_early)
 						to_chat(supporter, span_notice("[challenger.name]'s challenge succeeds! Your persistent faith is rewarded with triumphs."))
-						supporter.adjust_triumphs(2)
+						supporter.adjust_triumphs(2, earned = TRUE)
 					else
 						to_chat(supporter, span_notice("[challenger.name] succeeds, but your late support goes unrewarded."))
 					break
@@ -116,7 +116,7 @@ GLOBAL_LIST_EMPTY(tennite_schisms)
 				for(var/obj/effect/proc_holder/spell/self/choose_schism_side/spell in supporter.mind.spell_list)
 					if(spell.chose_early)
 						to_chat(supporter, span_notice("[challenger.name]'s challenge succeeds against Astrata's tyranny! Your support is rewarded with a triumph."))
-						supporter.adjust_triumphs(1)
+						supporter.adjust_triumphs(1, earned = TRUE)
 					else
 						to_chat(supporter, span_notice("[challenger.name]'s challenge succeeds, but your late support goes unrewarded."))
 					break

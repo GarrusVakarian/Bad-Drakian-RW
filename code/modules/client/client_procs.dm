@@ -549,8 +549,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	else
 		toggle_fullscreeny(FALSE)
 
-	if(prefs.anonymize)
-		GLOB.anonymize |= ckey
+	sync_player_anonymize(ckey, prefs.anonymize)
 
 	if(ckey in GLOB.clientmessages)
 		for(var/message in GLOB.clientmessages[ckey])

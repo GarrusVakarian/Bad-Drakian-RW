@@ -757,7 +757,7 @@
 				to_chat(user, "<span class='danger'>Your target's soul has already escaped its corpse...you try to call it back!</span>")
 				get_profane_ghost(target,user) //Proc to capture a soul that has left the body.
 			else
-				user.adjust_triumphs(1)
+				user.adjust_triumphs(1, earned = TRUE)
 				init_profane_soul(target, user) //If they are still in their body, send them to the dagger!
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/init_profane_soul(mob/living/carbon/human/target, mob/user)
@@ -786,7 +786,7 @@
 		chosen_ghost = target.get_ghost(TRUE,TRUE)
 	if(!chosen_ghost || !chosen_ghost.client) // If there is no valid ghost or if that ghost has no active player
 		return FALSE
-	user.adjust_triumphs(1)
+	user.adjust_triumphs(1, earned = TRUE)
 	init_profane_soul(target, user) // If we got the soul, store them in the dagger.
 	qdel(target) // Get rid of that ghost!
 	return TRUE

@@ -27,7 +27,7 @@
 	var/datum/job/victim_role = victim.mind?.assigned_role
 	if((istype(victim_role, /datum/job/roguetown/lord) || istype(victim_role, /datum/job/roguetown/baron) || victim.job == "Grand Duke") && (source == owner.current))
 		to_chat(owner.current, span_greentext("You have mocked the monarch and completed the objective!"))
-		owner.current.adjust_triumphs(1)
+		owner.current.adjust_triumphs(1, earned = TRUE)
 		completed = TRUE
 		adjust_storyteller_influence("Xylix", 15)
 		escalate_objective()
@@ -57,7 +57,7 @@
 		mocked_targets++
 		if(mocked_targets >= required_count)
 			to_chat(owner.current, span_greentext("You have mocked enough nobles and completed the objective!"))
-			owner.current.adjust_triumphs(1)
+			owner.current.adjust_triumphs(1, earned = TRUE)
 			completed = TRUE
 			adjust_storyteller_influence("Xylix", 10)
 			escalate_objective()

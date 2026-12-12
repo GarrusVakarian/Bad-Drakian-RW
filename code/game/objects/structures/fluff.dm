@@ -1562,8 +1562,8 @@
 							// Set marriedto fields
 							thegroom.marriedto = thebride.real_name
 							thebride.marriedto = thegroom.real_name
-							thegroom.adjust_triumphs(1)
-							thebride.adjust_triumphs(1)
+							thegroom.adjust_triumphs(1, earned = TRUE)
+							thebride.adjust_triumphs(1, earned = TRUE)
 							// After surname is set, have the priest say the wedding line
 							if(user && surname)
 								user.say("I hereby wed you as [surname]s.")

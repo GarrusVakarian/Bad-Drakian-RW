@@ -35,7 +35,7 @@
 
 /datum/objective/consume_organs/proc/complete_objective()
 	to_chat(owner.current, span_greentext("You have consumed enough organs and hearts to satisfy Graggar!"))
-	owner.current.adjust_triumphs(1)
+	owner.current.adjust_triumphs(1, earned = TRUE)
 	completed = TRUE
 	adjust_storyteller_influence("Graggar", 15)
 	escalate_objective()

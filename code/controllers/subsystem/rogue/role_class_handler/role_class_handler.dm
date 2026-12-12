@@ -173,6 +173,7 @@ SUBSYSTEM_DEF(role_class_handler)
 	H.finish_latejoin_dreamwalker()
 	if(refill_energy)
 		H.update_energy(refill = TRUE)
+	SStriumphs.earned_leaderboard.record_character(H.ckey, H.real_name)
 
 // A dum helper to adjust the class amount, we could do it elsewhere but this will also inform any relevant class handlers open.
 /datum/controller/subsystem/role_class_handler/proc/adjust_class_amount(datum/advclass/target_datum, amount)

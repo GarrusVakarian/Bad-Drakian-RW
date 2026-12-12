@@ -1027,7 +1027,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(received >= 3)
 			continue
 		GLOB.panel_triumph_received[recipient.ckey] = received + 1
-		recipient.adjust_triumphs(1)
+		recipient.adjust_triumphs(1, earned = TRUE)
 
 /// Stop tracking immediately on cancellation, completion or controller deletion.
 /datum/sex_controller/proc/clear_panel_triumph_action()
@@ -1149,12 +1149,12 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(target_goodlover)
 			if(!user.mob_timers["cumtri"])
 				user.mob_timers["cumtri"] = world.time
-				user.adjust_triumphs(1)
+				user.adjust_triumphs(1, earned = TRUE)
 				to_chat(user, span_love("Our loving is a true TRIUMPH!"))
 		if(user_goodlover)
 			if(!effective_target.mob_timers["cumtri"])
 				effective_target.mob_timers["cumtri"] = world.time
-				effective_target.adjust_triumphs(1)
+				effective_target.adjust_triumphs(1, earned = TRUE)
 				to_chat(effective_target, span_love("Our loving is a true TRIUMPH!"))
 	var/user_beautiful = HAS_TRAIT(user, TRAIT_BEAUTIFUL)
 	var/user_ugly = HAS_TRAIT(user, TRAIT_UNSEEMLY) || HAS_TRAIT(user, TRAIT_DISFIGURED)
