@@ -619,3 +619,9 @@
   - bugfix: Hide the misplaced bloody-hands overlay on werewolves and gnolls.
   - rscadd: Use *combat to propose a light-hearted fight, lewd fight, or emote battle
       to nearby witnesses.
+  - qol: Combat chat shows which taur leg or foot was struck by a weapon or punch.
+      Taur Body Type and injury examine explain the shared lower-body health.
+  - qol: "The familiar species picker now shows each familiar\u2019s sprite and abilities\
+      \ before you choose."
+  - bugfix: List pickers choose the highlighted result reliably, and failed popups
+      no longer lock preferences.
