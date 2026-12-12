@@ -84,6 +84,9 @@
 	wolf.stored_mob = recipient
 	recipient.forceMove(wolf)
 	recipient_mind.transfer_to(wolf)
+	var/datum/atom_hud/antag/wolf_hud = GLOB.huds[ANTAG_HUD_WEREWOLF]
+	TEST_ASSERT(!(recipient in wolf_hud.hudatoms) && !(recipient in wolf_hud.hudusers), "The HUD must leave the old body when the mind transfers")
+	TEST_ASSERT(!(recipient in wolf_hud.next_time_allowed), "Leaving the old body must release its HUD cooldown")
 	curse.transformed = TRUE
 	rune.psydonadmonishment(wolf, officiant)
 	TEST_ASSERT_EQUAL(recipient_mind.has_antag_datum(/datum/antagonist/werewolf), curse, "Declining must leave the transformed curse intact")
@@ -93,6 +96,8 @@
 	TEST_ASSERT_EQUAL(recipient_mind.has_antag_datum(/datum/antagonist/werewolf), FALSE, "The rite must remove the alpha werewolf curse")
 	TEST_ASSERT_EQUAL(wolf.cure_prompts, 2, "A refused rite can be retried with a new prompt")
 	TEST_ASSERT_EQUAL(recipient_mind.current, recipient, "The cure must return the mind to the original body")
+	TEST_ASSERT(!(wolf in wolf_hud.hudatoms) && !(wolf in wolf_hud.hudusers) && !(wolf in wolf_hud.next_time_allowed), "The discarded wolf body must leave every HUD list")
+	TEST_ASSERT(!(recipient in wolf_hud.next_time_allowed), "Curing the restored body must release its HUD cooldown")
 	TEST_ASSERT(HAS_TRAIT_FROM(recipient, TRAIT_SILVER_BLESSED, POULTICE_TRAIT), "The original body must receive silver protection")
 	TEST_ASSERT(HAS_TRAIT_FROM(recipient, TRAIT_PACIFISM, POULTICE_TRAIT), "The original body must receive pacification")
 	recipient.poultice_unpacify()
@@ -117,6 +122,10 @@
 	GLOB.vlord_starts = previous_spawns
 	TEST_ASSERT_EQUAL(recipient.mind.has_antag_datum(/datum/antagonist/vampire), lord, "The Methuselah must have the vampire role")
 	TEST_ASSERT_EQUAL(recipient.STASTR, starting_strength + 2, "The Methuselah must have its starting strength bonus")
+	var/datum/coven/potence = recipient.covens["Potence"]
+	TEST_ASSERT_NOTNULL(potence, "The vampire must have a Potence coven to clean up")
+	var/datum/action/coven/potence_action = potence.coven_action
+	TEST_ASSERT_NOTNULL(potence_action, "The coven must have an action to clean up")
 
 	var/obj/structure/vampire/bloodpool/pool = allocate(/obj/structure/vampire/bloodpool, site)
 	var/datum/vampire_project/power_growth/project = new
@@ -135,6 +144,9 @@
 	TEST_ASSERT_EQUAL(recipient.cure_prompts, 2, "The vampire lord must get a prompt on each attempt")
 	TEST_ASSERT_EQUAL(recipient.is_kindred(), FALSE, "The cured Methuselah must be treated as mortal")
 	TEST_ASSERT_NULL(recipient.clan, "The cure must remove the vampire clan")
+	TEST_ASSERT_NULL(potence_action.coven, "The removed action must release its coven")
+	var/datum/atom_hud/antag/vampire_hud = GLOB.huds[ANTAG_HUD_VAMPIRE]
+	TEST_ASSERT(!(recipient in vampire_hud.next_time_allowed), "Curing a vampire must release its HUD cooldown")
 	TEST_ASSERT_EQUAL(recipient.STASTR, starting_strength, "The cure must remove both supernatural strength bonuses")
 	TEST_ASSERT_EQUAL(recipient.ambushable, starting_ambushable, "The cure must restore ordinary ambush eligibility")
 	TEST_ASSERT_EQUAL(recipient.get_maxbloodpool(), starting_pool, "The cure must restore the mortal bloodpool ceiling")
