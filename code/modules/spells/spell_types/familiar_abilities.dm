@@ -290,14 +290,17 @@
 		var/sneaking = living_mob.m_intent == MOVE_INTENT_SNEAK
 
 		if (invis_active || sneaking)
-			living_mob.update_sneak_invis(reset = TRUE)
+			if (invis_active)
+				living_mob.break_invisibility()
+			else
+				living_mob.update_sneak_invis(reset = TRUE)
 			living_mob.visible_message(span_danger("[living_mob.name] is revealed by a cosmic pulse!"), span_notice("You feel your concealment burn away."))
 			found_ping(get_turf(living_mob), user.client, "hidden")
 
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/pyroclastic_puff
-	name = "Pyroclastic_puff"
+	name = "Pyroclastic Puff"
 	recharge_time = 1 SECONDS
 	sound = list('sound/magic/whiteflame.ogg')
 
@@ -367,17 +370,10 @@
 	return FALSE
 
 /obj/effect/proc_holder/spell/self/phantasm_fade
-	name= "Phantasm Fade"
-	recharge_time = 2 MINUTES
-
-/obj/effect/proc_holder/spell/self/phantasm_fade/cast(list/targets, mob/living/carbon/human/species/familiar/whisper_stoat/user)
-	. = ..()
-	user.visible_message(span_warning("[user.name] starts to fade into thin air!"), span_notice("You start to become invisible!"))
-	animate(user, alpha = 0, time = 1 SECONDS, easing = EASE_IN)
-	user.set_invisibility_expiry(world.time + 15 SECONDS)
-	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living, update_sneak_invis), TRUE), 15 SECONDS)
-	addtimer(CALLBACK(user, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[user.name] fades back into view."), span_notice("You become visible again.")), 15 SECONDS)
-	return TRUE
+	parent_type = /obj/effect/proc_holder/spell/self/fey_shroud
+	name = "Phantasm Fade"
+	fade_in_time = 1 SECONDS
+	announce_fade = TRUE
 
 /obj/effect/proc_holder/spell/self/phantom_flicker
 	name= "Phantom Flicker"
@@ -492,19 +488,30 @@
 	do_teleport(user, target_location, forceMove = TRUE, channel = TELEPORT_CHANNEL_MAGIC)
 	user.visible_message(span_emote("A ripple in the air resolves into fur and paw. [user.name] pads silently into view."))
 
+/// Reveal a target only if this familiar spell still owns the invisibility expiry.
+/mob/living/proc/finish_familiar_invisibility(expires_at, announce_fade = FALSE)
+	if(mob_timers[MT_INVISIBILITY] != expires_at)
+		return
+	if(stat == DEAD)
+		animate(src, alpha = initial(alpha), time = 0)
+	else
+		update_sneak_invis(TRUE)
+		if(announce_fade)
+			visible_message(span_warning("[name] fades back into view."), span_notice("You become visible again."))
+
 /obj/effect/proc_holder/spell/self/verdant_veil
 	name = "Verdant Veil"
-	desc = "Shrouds nearby allies in illusionary invisibility, broken if they move or act."
+	desc = "Veil nearby creatures from sight for five seconds. Antimagic can block the effect."
 	recharge_time = 30 SECONDS
 
-//I wanted a long duration aoe invisibility that would be broken by movement. But I can't make it work so, short duration it is.
 /obj/effect/proc_holder/spell/self/verdant_veil/cast(list/targets, mob/living/carbon/human/species/familiar/hollow_antlerling/user)
 	. = ..()
 	to_chat(user, span_notice("You exhale a shimmering cloud of forest illusion..."))
 	user.visible_message(span_warning("[user.name] releases a swirl of glowing leaves!"), span_notice("You feel the forest's stillness wrap around you."))
 
+	var/expires_at = world.time + 5 SECONDS
 	for (var/mob/living/nearby_mob in range(1, user))
-		if (nearby_mob == user || isobserver(nearby_mob))
+		if (nearby_mob == user || isobserver(nearby_mob) || nearby_mob.mob_timers[MT_INVISIBILITY] >= expires_at)
 			continue
 
 		if (nearby_mob.anti_magic_check(TRUE, TRUE))
@@ -513,12 +520,9 @@
 		nearby_mob.visible_message(span_warning("[nearby_mob] starts to fade into thin air!"), span_notice("You start to become invisible!"))
 		animate(nearby_mob, alpha = 0, time = 1 SECONDS, easing = EASE_IN)
 
-		nearby_mob.set_invisibility_expiry(world.time + 5 SECONDS)
-		// Apply invis and visual feedback
+		nearby_mob.set_invisibility_expiry(expires_at)
 		nearby_mob.update_sneak_invis()
-
-		// Schedule end of duration
-		addtimer(CALLBACK(nearby_mob, TYPE_PROC_REF(/mob/living, update_sneak_invis), TRUE), 5 SECONDS)
+		addtimer(CALLBACK(nearby_mob, TYPE_PROC_REF(/mob/living, finish_familiar_invisibility), expires_at), 5 SECONDS)
 
 	return TRUE
 

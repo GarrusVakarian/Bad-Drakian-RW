@@ -242,7 +242,7 @@
 	fae.death(nocutscene = TRUE)
 	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "The familiar's body stayed invisible after dying")
 	TEST_ASSERT(fae.mob_timers[MT_INVISIBILITY] < world.time, "Fey Shroud was not cleared on death")
-	fae.finish_fey_shroud(expires_at)
+	fae.finish_familiar_invisibility(expires_at)
 	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "The old Shroud timer changed the corpse's visibility")
 
 /datum/unit_test/planar_bite_and_fire
@@ -344,3 +344,142 @@
 	TEST_ASSERT(brew.cast(list(), fae), "A smaller recipe failed despite having room in the reserve")
 	TEST_ASSERT_EQUAL(fae.alchemical_reserve.get_reagent_amount(/datum/reagent/buff/perception), 30, "The smaller recipe's yield changed")
 	TEST_ASSERT_EQUAL(fae.alchemical_reserve.total_volume, 50, "Brewing did not preserve the reagent already in the reserve")
+
+/// Exercise all original awake mappings and the real spell-grant and nightfall paths.
+/datum/unit_test/original_familiar_planar_kits/Run()
+	var/list/representative_spells = list(
+		"Ashcoiler" = /obj/effect/proc_holder/spell/self/infernal_warmth,
+		"Cerberus" = /obj/effect/proc_holder/spell/self/infernal_warmth,
+		"Emberdrake" = /obj/effect/proc_holder/spell/self/infernal_warmth,
+		"Imp" = /obj/effect/proc_holder/spell/self/infernal_warmth,
+		"Greater Hound" = /obj/effect/proc_holder/spell/self/familiar_create_stone,
+		"Gravemoss Serpent" = /obj/effect/proc_holder/spell/self/familiar_create_stone,
+		"Pondstone Toad" = /obj/effect/proc_holder/spell/self/familiar_create_stone,
+		"Thornback Turtle" = /obj/effect/proc_holder/spell/self/familiar_create_stone,
+		"Mist Lynx" = /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar,
+		"Rune Rat" = /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar,
+		"Glimmer Hare" = /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar,
+		"Hollow Antlerling" = /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar,
+		"Starfield Zad" = /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar,
+		"Vaporroot Wisp" = /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar,
+		"Ripplefox" = /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar,
+		"Whisper Stoat" = /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar,
+		"Penumbral Stalker" = /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void,
+	)
+	var/turf/floor = run_loc_floor_bottom_left
+	var/datum/familiar_prefs/prefs = new
+	allocated += prefs
+	var/list/picker_details = prefs.get_familiar_species_picker_details(GLOB.familiar_types)
+	for(var/familiar_name in representative_spells)
+		var/animal_type = GLOB.familiar_types[familiar_name]
+		var/mob/living/carbon/human/species/familiar/planar/awake = allocate(GLOB.familiar_player_types[animal_type], floor)
+		TEST_ASSERT(istype(awake), "[familiar_name] has no awake planar kit")
+		var/mob/living/simple_animal/pet/familiar/mindless = allocate(animal_type, floor)
+		TEST_ASSERT_NOTNULL(awake.buff_given, "[familiar_name] lost its summoner buff")
+		TEST_ASSERT_EQUAL(awake.buff_given, mindless.buff_given, "[familiar_name] changed its summoner buff")
+		TEST_ASSERT(!mindless.mind, "[familiar_name] mindless form has a mind")
+		var/datum/mind/player_mind = allocate(/datum/mind)
+		player_mind.transfer_to(awake)
+		// The dynamic call lets this test also run on the original code.
+		call(awake, "grant_awakening_abilities")()
+		TEST_ASSERT(player_mind.get_spell(representative_spells[familiar_name], TRUE), "[familiar_name] did not get its expected starting spell")
+		TEST_ASSERT(!player_mind.get_spell(/obj/effect/proc_holder/spell/invoked/consume_familiar, TRUE), "[familiar_name] acquired Consume")
+		for(var/spell_type in mindless.inherent_spell)
+			TEST_ASSERT(player_mind.get_spell(spell_type, TRUE), "[familiar_name] did not retain an original spell [spell_type]")
+		for(var/spell_type in awake.first_night_spells + awake.second_night_spells)
+			TEST_ASSERT(!player_mind.get_spell(spell_type, TRUE), "[familiar_name] started with a nightfall spell")
+		var/starting_count = length(player_mind.spell_list)
+		awake.on_planar_nightfall(SSdcs)
+		TEST_ASSERT_EQUAL(awake.planar_tier, 1, "[familiar_name] did not reach its first tier")
+		for(var/spell_type in awake.first_night_spells)
+			TEST_ASSERT(player_mind.get_spell(spell_type, TRUE), "[familiar_name] missed a first-night spell")
+		for(var/spell_type in awake.second_night_spells)
+			TEST_ASSERT(!player_mind.get_spell(spell_type, TRUE), "[familiar_name] received a second-night spell early")
+		awake.on_planar_nightfall(SSdcs)
+		TEST_ASSERT_EQUAL(awake.planar_tier, 2, "[familiar_name] did not reach its second tier")
+		for(var/spell_type in awake.second_night_spells)
+			TEST_ASSERT(player_mind.get_spell(spell_type, TRUE), "[familiar_name] missed a second-night spell")
+		awake.on_planar_nightfall(SSdcs)
+		TEST_ASSERT_EQUAL(length(player_mind.spell_list), starting_count + length(awake.first_night_spells) + length(awake.second_night_spells), "[familiar_name] did not receive exactly one copy of each spell")
+		for(var/obj/effect/proc_holder/spell/ability as anything in player_mind.spell_list)
+			TEST_ASSERT_EQUAL(ability.required_familiar_body?.resolve(), awake, "[familiar_name] received a spell that can follow its mind off its body")
+		var/description = picker_details[familiar_name]["description"]
+		TEST_ASSERT(findtext(description, "At awakening") && findtext(description, "First night") && findtext(description, "Second night") && findtext(description, "Summoner bond"), "[familiar_name] is missing picker progression or bond text")
+		if(familiar_name == "Whisper Stoat")
+			TEST_ASSERT(player_mind.get_spell(/obj/effect/proc_holder/spell/self/phantasm_fade, TRUE) && !player_mind.get_spell(/obj/effect/proc_holder/spell/self/fey_shroud, TRUE), "Whisper Stoat should have one invisibility spell, named Phantasm Fade")
+		if(istype(awake, /mob/living/carbon/human/species/familiar/planar/sprite))
+			var/mob/living/carbon/human/species/familiar/planar/sprite/fae_body = awake
+			TEST_ASSERT_EQUAL(fae_body.alchemical_reserve.maximum_volume, 90, "[familiar_name] did not gain a reagent reserve")
+			TEST_ASSERT_EQUAL(fae_body.flight_capable, TRUE, "[familiar_name] did not gain Flight")
+		var/mob/living/carbon/human/species/familiar/planar/drakeling/drakeling = allocate(/mob/living/carbon/human/species/familiar/planar/drakeling, floor)
+		var/mob/living/simple_animal/pet/familiar/consumable = mindless
+		var/expected_consumable = (familiar_name != "Greater Hound" && familiar_name != "Penumbral Stalker")
+		TEST_ASSERT_EQUAL(drakeling.can_consume(consumable), expected_consumable, "[familiar_name] changed its mindless Consume eligibility")
+		TEST_ASSERT_EQUAL(drakeling.can_consume(awake), FALSE, "[familiar_name] became eligible for Consume after awakening")
+		if(expected_consumable)
+			var/plane = consumable.familiar_plane
+			var/datum/mind/drakeling_mind = allocate(/datum/mind)
+			drakeling_mind.transfer_to(drakeling)
+			TEST_ASSERT_EQUAL(drakeling.finish_consume(consumable), TRUE, "Consume failed on mindless [familiar_name]")
+			TEST_ASSERT(QDELETED(consumable) && (plane in drakeling.consumed_essences), "Consume did not remove mindless [familiar_name] and record its essence")
+			qdel(drakeling_mind)
+		qdel(player_mind)
+
+	var/mob/living/carbon/human/species/familiar/planar/toad = allocate(GLOB.familiar_player_types[GLOB.familiar_types["Pondstone Toad"]], floor)
+	var/datum/mind/toad_mind = allocate(/datum/mind)
+	toad_mind.transfer_to(toad)
+	call(toad, "grant_awakening_abilities")()
+	var/obj/item/natural/stone/shell = allocate(/obj/item/natural/stone, floor)
+	var/obj/effect/proc_holder/spell/self/stillness_of_stone/stillness = toad_mind.get_spell(/obj/effect/proc_holder/spell/self/stillness_of_stone, TRUE)
+	stillness.cast(user = toad)
+	TEST_ASSERT_EQUAL(toad.stoneform, TRUE, "Pondstone lost its stone disguise")
+	TEST_ASSERT_EQUAL(toad.enter_planar_shell(shell), FALSE, "The Toad could overlap its stone disguise with a planar shell")
+	stillness.cast(user = toad)
+	TEST_ASSERT_EQUAL(toad.enter_planar_shell(shell), TRUE, "The Toad could not enter a shell after leaving its disguise")
+	TEST_ASSERT_EQUAL(stillness.cast_check(TRUE, toad), FALSE, "The Toad could cast Stillness of Stone from inside a shell")
+	toad.leave_planar_shell()
+	TEST_ASSERT_EQUAL(toad.stoneform, FALSE, "Leaving the shell changed the Toad's disguise")
+	qdel(toad_mind)
+
+/// Familiar invisibility should last until the currently active effect expires.
+/datum/unit_test/familiar_invisibility_overlap/Run()
+	var/turf/floor = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, floor)
+	var/mob/living/carbon/human/species/familiar/hollow_antlerling/antlerling = allocate(/mob/living/carbon/human/species/familiar/hollow_antlerling, floor)
+	var/obj/effect/proc_holder/spell/self/fey_shroud/shroud = allocate(/obj/effect/proc_holder/spell/self/fey_shroud)
+	var/obj/effect/proc_holder/spell/self/verdant_veil/veil = allocate(/obj/effect/proc_holder/spell/self/verdant_veil)
+
+	shroud.cast(list(), fae)
+	var/long_expiry = fae.mob_timers[MT_INVISIBILITY]
+	TEST_ASSERT(long_expiry > world.time + 5 SECONDS, "Fey Shroud did not set its normal longer duration")
+	veil.cast(list(), antlerling)
+	TEST_ASSERT_EQUAL(fae.mob_timers[MT_INVISIBILITY], long_expiry, "Verdant Veil cut an active Fey Shroud short")
+
+	fae.set_invisibility_expiry(0)
+	veil.cast(list(), antlerling)
+	var/short_expiry = fae.mob_timers[MT_INVISIBILITY]
+	TEST_ASSERT_EQUAL(short_expiry, world.time + 5 SECONDS, "Verdant Veil did not set its normal shorter duration")
+	shroud.cast(list(), fae)
+	var/replacement_expiry = fae.mob_timers[MT_INVISIBILITY]
+	TEST_ASSERT(replacement_expiry > short_expiry, "Fey Shroud did not extend Verdant Veil")
+	sleep(6 SECONDS)
+	TEST_ASSERT_EQUAL(fae.mob_timers[MT_INVISIBILITY], replacement_expiry, "An obsolete timer changed the longer duration")
+	TEST_ASSERT_EQUAL(fae.alpha, 0, "The old Verdant Veil timer revealed a familiar still under Fey Shroud")
+	sleep(replacement_expiry - world.time + 2 SECONDS)
+	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "Fey Shroud did not reveal the familiar when the longer effect ended")
+
+/// A Starseer reveal should cancel the spell so a fresh Veil can hide the target again.
+/datum/unit_test/familiar_invisibility_reveal/Run()
+	var/turf/floor = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, floor)
+	var/mob/living/carbon/human/species/familiar/hollow_antlerling/antlerling = allocate(/mob/living/carbon/human/species/familiar/hollow_antlerling, floor)
+	var/mob/living/carbon/human/species/familiar/starfield_crow/zad = allocate(/mob/living/carbon/human/species/familiar/starfield_crow, floor)
+	var/obj/effect/proc_holder/spell/self/fey_shroud/shroud = allocate(/obj/effect/proc_holder/spell/self/fey_shroud)
+	var/obj/effect/proc_holder/spell/self/starseers_cry/cry = allocate(/obj/effect/proc_holder/spell/self/starseers_cry)
+	var/obj/effect/proc_holder/spell/self/verdant_veil/veil = allocate(/obj/effect/proc_holder/spell/self/verdant_veil)
+	shroud.cast(list(), fae)
+	TEST_ASSERT(fae.mob_timers[MT_INVISIBILITY] > world.time + 5 SECONDS, "Fey Shroud did not apply before the Starseer reveal")
+	cry.cast(list(), zad)
+	TEST_ASSERT_EQUAL(fae.mob_timers[MT_INVISIBILITY], world.time, "Starseer's Cry left a revealed target's invisibility timer active")
+	veil.cast(list(), antlerling)
+	TEST_ASSERT_EQUAL(fae.mob_timers[MT_INVISIBILITY], world.time + 5 SECONDS, "A revealed target could not receive a fresh Verdant Veil")
