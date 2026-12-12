@@ -30,10 +30,9 @@
 // Dick++, enlarges pintles or grows one if it isn't there yet.
 /datum/reagent/medicine/body_altering/manner
 	name = "Pintle Grower"
-	description = "Increases the size of your pintle. Grows a pintle if you don't have one yet."
+	description = "Increases the size of your pintle. Grows a pintle if you don't have one."
 	color = "#0000FF"
 	taste_description = "testosterone"
-	var/grows_penis = FALSE
 
 /datum/reagent/medicine/body_altering/manner/on_mob_life(mob/living/carbon/M)
 	..()
@@ -59,7 +58,7 @@
 	taste_description = "estrogen"
 	var/remove_penis = FALSE
 
-// Dick--, shrinks pintles.
+// Dick--, shrinks pintles and removes small pintles.
 /datum/reagent/medicine/body_altering/fulmanne/fulmanner
 	name = "Pintle Remover"
 	description = "Reduces the size of your pintle. Removes your pintle if it's sufficiently tiny."
@@ -73,10 +72,12 @@
 	var/obj/item/organ/penis/penis = M.getorganslot(ORGAN_SLOT_PENIS)
 	if(!penis)
 		return
-	if(penis.penis_size <= MIN_PENIS_SIZE && remove_penis)
+	if((penis.penis_size <= MIN_PENIS_SIZE) && remove_penis)
 		penis.Remove(src)
 		qdel(penis)
 		M.update_body()
+		return
+	if(penis.penis_size <= MIN_PENIS_SIZE)
 		return
 	penis.penis_size = penis.penis_size - 1
 	M.update_body()
@@ -144,7 +145,7 @@
 // Pussy-, removes a pussy.
 /datum/reagent/medicine/body_altering/noslitto
 	name = "Pussy Remover"
-	description = "Removes your pussy."
+	description = "Removes your pussy, if you have one."
 	color = "#01FE4E"
 	taste_description = "testosterone"
 
@@ -158,6 +159,62 @@
 	vagina.Remove(src)
 	qdel(vagina)
 	M.update_body()
+
+// Balls++, enlarges balls or grows them if they aren't there yet.
+/datum/reagent/medicine/body_altering/bouler
+	name = "Ball Grower"
+	description = "Increases the size of your balls. Grows a pair of balls if you don't have any."
+	color = "#00FFFF"
+	taste_description = "testosterone"
+
+/datum/reagent/medicine/body_altering/bouler/on_mob_life(mob/living/carbon/M)
+	..()
+	if(!consume_dosage(M))
+		return
+	var/obj/item/organ/testicles/testicles = M.getorganslot(ORGAN_SLOT_TESTICLES)
+	if(!penis)
+		var/obj/item/organ/testicles/testicles_new = new /obj/item/organ/testicles/testicles()
+		testicles_new.ball_size = MIN_TESTICLES_SIZE
+		testicles_new.Insert(M, TRUE, FALSE)
+		M.update_body()
+		return
+	if(testicles.ball_size >= MAX_TESTICLE_SIZE)
+		return
+	testicles.ball_size = testicles.ball_size + 1
+	M.update_body()
+
+// Balls-, shrinks balls.
+/datum/reagent/medicine/body_altering/acci
+	name = "Ball Reducer"
+	description = "Reduces the size of your balls."
+	color = "#A000FF"
+	taste_description = "estrogen"
+	var/remove_balls = FALSE
+
+// Balls--, shrinks balls and removes small balls.
+/datum/reagent/medicine/body_altering/acci/accipi
+	name = "Ball Remover"
+	description = "Reduces the size of your balls. Removes your balls if they're sufficiently tiny."
+	color = "#FF00A0"
+	remove_balls = TRUE
+
+/datum/reagent/medicine/body_altering/acci/on_mob_life(mob/living/carbon/M)
+	..()
+	if(!consume_dosage(M))
+		return
+	var/obj/item/organ/testicles/testicles = M.getorganslot(ORGAN_SLOT_TESTICLES)
+	if(!testicles)
+		return
+	if((testicles.ball_size <= MIN_PENIS_SIZE) && remove_balls)
+		testicles.Remove(src)
+		qdel(testicles)
+		M.update_body()
+		return
+	if(testicles.ball_size <= MIN_PENIS_SIZE)
+		return
+	testicles.ball_size = testicles.ball_size - 1
+	M.update_body()
+
 
 
 // Bottles containing all of these.
@@ -173,7 +230,7 @@
 // Dick-
 /obj/item/reagent_containers/glass/bottle/alchemical/fulmanne
 	list_reagents = list(/datum/reagent/medicine/body_altering/fulmanne = 5)
-	desc = "A small vial labeled as containing Fulmanne, a pintle size decreasing compound."
+	desc = "A small vial labeled as containing Fulmanne, a pintle shrinking compound."
 
 /obj/item/reagent_containers/glass/bottle/alchemical/dmin/fulmanne
 	list_reagents = list(/datum/reagent/medicine/body_altering/fulmanne = 30)
@@ -197,7 +254,7 @@
 // Boobs-
 /obj/item/reagent_containers/glass/bottle/alchemical/womanno
 	list_reagents = list(/datum/reagent/medicine/body_altering/womanno = 5)
-	desc = "A small vial labeled as containing Womanno, a breast size decreasing compound."
+	desc = "A small vial labeled as containing Womanno, a breast shrinking compound."
 
 /obj/item/reagent_containers/glass/bottle/alchemical/womanno/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/womanno = 30)
@@ -217,3 +274,28 @@
 
 /obj/item/reagent_containers/glass/bottle/alchemical/noslitto/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/noslitto = 30)
+
+// Balls++
+/obj/item/reagent_containers/glass/bottle/alchemical/bouler
+	list_reagents = list(/datum/reagent/medicine/body_altering/bouler = 5)
+	desc = "A small vial labeled as containing Bouler, a ballsack growing compound."
+
+/obj/item/reagent_containers/glass/bottle/alchemical/bouler/full
+	list_reagents = list(/datum/reagent/medicine/body_altering/bouler = 30)
+
+// Balls-
+/obj/item/reagent_containers/glass/bottle/alchemical/acci
+	list_reagents = list(/datum/reagent/medicine/body_altering/acci = 5)
+	desc = "A small vial labeled as containing Acci, a ballsack shrinking compound."
+
+/obj/item/reagent_containers/glass/bottle/alchemical/acci/full
+	list_reagents = list(/datum/reagent/medicine/body_altering/acci = 30)
+
+// Balls--
+/obj/item/reagent_containers/glass/bottle/alchemical/accipi
+	list_reagents = list(/datum/reagent/medicine/body_altering/acci/accipi = 5)
+	desc = "A small vial labeled as containing Accipi, a ballsack removing compound."
+
+/obj/item/reagent_containers/glass/bottle/alchemical/accipi/full
+	list_reagents = list(/datum/reagent/medicine/body_altering/acci/accipi = 30)
+
