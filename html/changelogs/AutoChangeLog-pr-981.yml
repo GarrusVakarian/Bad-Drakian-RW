@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "The familiar species picker now shows each familiar’s sprite and abilities before you choose."
+  - bugfix: "List pickers choose the highlighted result reliably, and failed popups no longer lock preferences."
