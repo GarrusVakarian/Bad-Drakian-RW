@@ -22,6 +22,16 @@
 	if(miracle_use)
 		. += span_notice("Through some miraculous happenstance, there is enough for one more use.")
 
+/obj/item/quicksilver/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Select Use intent and use the poultice on another living person. You cannot anoint yourself or someone already blessed with silver.")
+	. += span_info("Anyone who does not worship an Inhumen patron can apply it. No Holy magic skill is required.")
+	. += span_info("Start the rite within five tiles of a visible, placed pantheon cross or crucifix. A crafted wooden pantheon cross works. A worn cross does not count. Stand on a different tile from the cross.")
+	. += span_info("Anointing takes 10 seconds. Vampires and werewolves burn during the ritual and require another 10 seconds to complete it.")
+	. += span_info("The blessing protects against vampyrism and lycanthropy. Anointment can lift lycanthropy or vampyrism. Vampires can choose to resist.")
+	. += span_info("A completed anointment uses a dose even if the curse resists removal.")
+	. += span_info("Otavan Emissaries and Inquisition members who can manipulate lux can get two uses from a fresh poultice. Other users get one.")
+
 /obj/item/quicksilver/attack(mob/living/carbon/human/M, mob/living/carbon/human/user)
 	anoint(M, user)
 
