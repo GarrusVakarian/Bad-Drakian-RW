@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - rscadd: "The Second Voice quirk now lets you customize and preview a second vocal bark."
