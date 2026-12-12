@@ -68,6 +68,8 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 	var/critical = FALSE
 	/// Some wounds cause instant death for CRITICAL_WEAKNESS
 	var/mortal = FALSE
+	/// Mortal wounds that instead allow time for stabilization on a critically weak patient.
+	var/critical_weakness_exempt = FALSE
 	/// Some wounds cause instant death for SHATTER_WEAKNESS
 	var/shatter_wound = FALSE
 	/// Amount we heal passively while sleeping
@@ -281,7 +283,7 @@ GLOBAL_LIST_INIT(primordial_wounds, init_primordial_wounds())
 		deltimer(werewolf_infection_timer)
 		werewolf_infection_timer = null
 		werewolf_infect_attempt()
-	if(mortal && HAS_TRAIT(affected, TRAIT_CRITICAL_WEAKNESS))
+	if(mortal && !critical_weakness_exempt && HAS_TRAIT(affected, TRAIT_CRITICAL_WEAKNESS))
 		affected.emote("deathgurgle", forced = TRUE)
 		affected.death()
 	if(shatter_wound && HAS_TRAIT(affected, TRAIT_SHATTER_WEAKNESS))

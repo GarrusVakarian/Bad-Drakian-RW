@@ -70,7 +70,7 @@
 				if(part.status == BODYPART_ORGANIC && (part.brute_dam > 0 || part.burn_dam > 0))
 					return TRUE
 	for(var/datum/wound/wound as anything in get_wounds())
-		if(wound.whp > 0 && !istype(wound, /datum/wound/jammed))
+		if(wound.whp > 0 && !istype(wound, /datum/wound/jammed) && !istype(wound, /datum/wound/integrity))
 			return TRUE
 	return FALSE
 

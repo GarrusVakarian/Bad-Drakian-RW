@@ -123,7 +123,7 @@
 	if(limb.get_damage())
 		return TRUE
 	for(var/datum/wound/wound as anything in limb.wounds)
-		if(wound.whp > 0)
+		if(wound.whp > 0 && !istype(wound, /datum/wound/integrity))
 			return TRUE
 	return FALSE
 
@@ -141,7 +141,7 @@
 		return FALSE
 	var/repair = limb.max_damage * (repair_percent + user.STAINT * 0.01)
 	limb.heal_damage(repair, repair)
-	limb.heal_wounds(repair)
+	limb.heal_wounds(repair, excluded_wound = /datum/wound/integrity)
 	patient.update_damage_overlays()
 	user.visible_message(span_info("[limb] glows in a faint mending light."))
 	playsound(patient, 'sound/foley/sewflesh.ogg', 50, TRUE, -2)

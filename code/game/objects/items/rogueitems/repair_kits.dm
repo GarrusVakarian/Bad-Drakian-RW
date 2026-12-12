@@ -151,7 +151,7 @@
 	return
 
 /obj/item/scrap
-	possible_item_intents = list(/datum/intent/use, /datum/intent/use/process_construct)
+	possible_item_intents = list(/datum/intent/use, /datum/intent/use/process_construct, /datum/intent/use/brace_integrity)
 	name = "iron scrap"
 	desc = "Shingles and scrap, born from violence upon iron. There may yet still be a use for these pieces.. </br>Iron scrap can be crafted into metal repair kits, which - when stuffed with iron scrap - can repair damaged equipment without the need for a blacksmith's hammer."
 	icon_state = "scrap"

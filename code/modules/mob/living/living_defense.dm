@@ -409,7 +409,7 @@
 	if(shock_damage < 1)
 		return FALSE
 	if(!(flags & SHOCK_ILLUSION))
-		adjustFireLoss(shock_damage)
+		adjustFireLoss(shock_damage + (has_construct_integrity() ? 50 : 0))
 	else
 		adjustStaminaLoss(shock_damage)
 	visible_message(

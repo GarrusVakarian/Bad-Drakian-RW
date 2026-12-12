@@ -104,7 +104,7 @@
 	sellprice = 5
 
 /obj/item/ingot
-	possible_item_intents = list(/datum/intent/use, /datum/intent/use/feed_construct)
+	possible_item_intents = list(/datum/intent/use, /datum/intent/use/feed_construct, /datum/intent/use/brace_integrity)
 	name = "ingot"
 	icon = 'icons/roguetown/items/ore.dmi'
 	icon_state = "ingot"

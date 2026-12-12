@@ -1172,7 +1172,8 @@
 	var/secondary_repair = round(secondary_damage_budget * progress_end, DAMAGE_PRECISION) - round(secondary_damage_budget * progress_start, DAMAGE_PRECISION)
 	var/obj/effect/temp_visual/heal/visual = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
 	visual.color = "#FF0000"
-	if(wound_repair && owner.heal_wounds(wound_repair))
+	var/static/list/mineral_repair_exclusions = list(/datum/wound/integrity)
+	if(wound_repair && owner.heal_wounds(wound_repair, excluded_types = mineral_repair_exclusions))
 		owner.update_damage_overlays()
 	owner.adjustBruteLoss(-body_repair, FALSE)
 	owner.adjustFireLoss(-body_repair, FALSE)

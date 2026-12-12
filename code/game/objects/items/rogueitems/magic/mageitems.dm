@@ -391,6 +391,7 @@
 /obj/item/natural/stone/sending
 	name = "sending stone"
 	desc = "One of a pair of sending stones."
+	possible_item_intents = list(INTENT_GENERIC)
 	var/obj/item/natural/stone/sending/paired_with
 
 /obj/item/natural/stone/sending/Destroy()

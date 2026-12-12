@@ -56,6 +56,9 @@
 		return
 	if(pre_attack(target, user, params))
 		return
+	if(istype(user.used_intent, /datum/intent/use/brace_integrity))
+		brace_construct_integrity(target, user)
+		return TRUE
 	// Tool actions above still take precedence over an attack intent.
 	if(target == user && user.blocks_combat_self_hits())
 		if((istype(src, /obj/item/rogueweapon) || istype(src, /obj/item/broom)) && force && !(item_flags & NOBLUDGEON) && !user.used_intent?.no_attack)

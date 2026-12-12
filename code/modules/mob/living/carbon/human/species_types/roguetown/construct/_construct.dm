@@ -10,10 +10,12 @@
 /datum/species/construct/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	. = ..()
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	RegisterSignal(C, COMSIG_LIVING_BECAME_ALIVE, PROC_REF(on_integrity_revived))
 
 /datum/species/construct/on_species_loss(mob/living/carbon/C)
 	. = ..()
-	UnregisterSignal(C, COMSIG_MOB_SAY)
+	UnregisterSignal(C, list(COMSIG_MOB_SAY, COMSIG_LIVING_BECAME_ALIVE))
+	C.remove_status_effect(/datum/status_effect/debuff/integrity_rig)
 
 /datum/species/construct/qualifies_for_rank(rank, list/features)
 	return TRUE
@@ -118,5 +120,58 @@
 		if(/obj/item/scrap)
 			new /obj/item/rogueore/iron(output_turf)
 			playsound(output_turf, 'sound/magic/fireball.ogg', 35, TRUE)
+	qdel(src)
+	return TRUE
+
+/mob/living/proc/has_construct_integrity()
+	return FALSE
+
+/mob/living/carbon/human/has_construct_integrity()
+	return istype(dna?.species, /datum/species/construct/metal)
+
+/datum/species/construct/proc/on_integrity_revived(mob/living/carbon/patient)
+	SIGNAL_HANDLER
+	if(!patient.has_construct_integrity() || !patient.has_wound(/datum/wound/integrity))
+		return
+	// A successful revival buys a fresh treatment window, including after Wind-Up.
+	patient.remove_status_effect(/datum/status_effect/debuff/integrity_rig)
+	patient.apply_status_effect(/datum/status_effect/debuff/integrity_rig, 11 MINUTES)
+
+/obj/item/proc/integrity_brace_duration()
+	if(istype(src, /obj/item/ingot))
+		return 20 MINUTES
+	if(type == /obj/item/grown/log/tree/small)
+		var/obj/item/grown/log/tree/timber = src
+		return timber.blessed ? 0 : 6 MINUTES
+	if(type == /obj/item/natural/stone || type == /obj/item/natural/stone/enduring || type == /obj/item/scrap)
+		return 9 MINUTES
+	if(type == /obj/item/grown/log/tree/stick)
+		return 3 MINUTES
+	return 0
+
+/obj/item/proc/can_brace_construct_integrity(mob/living/patient, mob/living/actor)
+	if(QDELETED(src) || QDELETED(patient) || QDELETED(actor) || actor.cmode || actor.incapacitated() || !actor.is_holding(src))
+		return FALSE
+	if(patient.stat == DEAD || !patient.has_construct_integrity() || patient.has_status_effect(/datum/status_effect/debuff/integrity_rig))
+		return FALSE
+	if(actor != patient && (!actor.Adjacent(patient) || !(patient in view(1, actor))))
+		return FALSE
+	return !!patient.has_wound(/datum/wound/integrity) && !GetComponent(/datum/component/quest_object)
+
+/obj/item/proc/brace_construct_integrity(atom/target, mob/user)
+	if(!isliving(target) || !isliving(user))
+		return FALSE
+	var/mob/living/patient = target
+	var/mob/living/actor = user
+	var/brace_duration = integrity_brace_duration()
+	if(!brace_duration || !can_brace_construct_integrity(patient, actor))
+		to_chat(actor, span_warning("I cannot brace [patient]'s frame right now."))
+		return FALSE
+	if(actor == patient && (!do_after(actor, 4 SECONDS, target = patient) || !can_brace_construct_integrity(patient, actor)))
+		return FALSE
+	if(!patient.apply_status_effect(/datum/status_effect/debuff/integrity_rig, brace_duration))
+		return FALSE
+	actor.visible_message(span_notice("[actor] braces [patient]'s damaged frame with [src]."), span_notice("I fit [src] against the damaged conduit. The bracing holds."))
+	playsound(patient, 'sound/items/bsmith1.ogg', 45, TRUE)
 	qdel(src)
 	return TRUE

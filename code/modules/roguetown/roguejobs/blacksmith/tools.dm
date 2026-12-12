@@ -216,6 +216,10 @@
 		var/obj/item/bodypart/affecting = H.get_bodypart(check_zone(user.zone_selected))
 		if(!affecting)
 			return
+		var/datum/wound/integrity/integrity_wound = affecting.has_wound(/datum/wound/integrity)
+		if(integrity_wound && H.has_construct_integrity() && H.has_status_effect(/datum/status_effect/debuff/integrity_rig))
+			finish_integrity_repair(H, user, affecting, integrity_wound, zone)
+			return
 		if(user != H && istype(H.dna?.species, /datum/species/construct/metal))
 			for(var/datum/wound/fracture/fracture in affecting.wounds)
 				if(fracture.jury_rig_until > world.time && fracture.can_jury_rig(H, affecting))
@@ -532,3 +536,32 @@
 			icon_state = "bs_tongsi1"
 		else
 			icon_state = "bs_tongsi0"
+
+/obj/item/rogueweapon/hammer/proc/finish_integrity_repair(mob/living/carbon/human/patient, mob/living/repairer, obj/item/bodypart/part, datum/wound/integrity/wound, zone)
+	if(repairer == patient)
+		to_chat(repairer, span_warning("I need someone else to hammer this brace into place."))
+		return FALSE
+	var/datum/status_effect/debuff/integrity_rig/brace = patient.has_status_effect(/datum/status_effect/debuff/integrity_rig)
+	if(!brace)
+		to_chat(repairer, span_warning("I need to brace the damaged conduit first."))
+		return FALSE
+	var/repair_zone = istype(wound, /datum/wound/integrity/neck) ? BODY_ZONE_PRECISE_NECK : zone
+	if(!get_location_accessible(patient, repair_zone))
+		to_chat(repairer, span_warning("I need to uncover [part] to repair it."))
+		return FALSE
+	if(!do_after(repairer, 4 SECONDS, target = patient))
+		return FALSE
+	if(QDELETED(src) || QDELETED(repairer) || QDELETED(patient) || QDELETED(wound) || wound.owner != patient || wound.bodypart_owner != part)
+		return FALSE
+	if(patient.stat == DEAD || !patient.has_construct_integrity() || repairer.get_active_held_item() != src || repairer.cmode || repairer.incapacitated())
+		return FALSE
+	if(patient.has_status_effect(/datum/status_effect/debuff/integrity_rig) != brace || patient.get_bodypart(zone) != part || check_zone(repairer.zone_selected) != zone)
+		return FALSE
+	if(!repairer.Adjacent(patient) || !(patient in view(1, repairer)) || !get_location_accessible(patient, repair_zone) || !patient.can_inject(repairer, TRUE))
+		return FALSE
+	qdel(wound)
+	patient.remove_status_effect(/datum/status_effect/debuff/integrity_rig)
+	patient.update_damage_overlays()
+	playsound(patient, 'sound/items/bsmith4.ogg', 60, TRUE)
+	repairer.visible_message(span_notice("[repairer] hammers the brace into place on [patient]'s [part.name]."), span_notice("I seat the brace and repair the damaged conduit."))
+	return TRUE

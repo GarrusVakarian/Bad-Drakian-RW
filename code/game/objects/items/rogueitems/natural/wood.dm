@@ -118,7 +118,7 @@
 		new /obj/item/grown/log/tree/small(get_turf(src))
 
 /obj/item/grown/log/tree/small
-	possible_item_intents = list(/datum/intent/hit, /datum/intent/use/feed_construct, /datum/intent/use/process_construct)
+	possible_item_intents = list(/datum/intent/hit, /datum/intent/use/feed_construct, /datum/intent/use/process_construct, /datum/intent/use/brace_integrity)
 	name = "small log"
 	desc = "Piece of lumber cut from a larger log. Suitable for building."
 	icon_state = "logsmall"
@@ -270,7 +270,7 @@
 	icon_state = "stick1"
 	desc = "A tree branch perhaps."
 	force = 1
-	possible_item_intents = list(/datum/intent/hit/stick)
+	possible_item_intents = list(/datum/intent/hit/stick, /datum/intent/use/brace_integrity)
 	blade_dulling = 0
 	max_integrity = 20
 	static_debris = null

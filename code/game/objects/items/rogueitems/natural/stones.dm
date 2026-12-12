@@ -130,7 +130,7 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 	desc = "A piece of rough ground stone."
 	gripped_intents = null
 	dropshrink = 0.75
-	possible_item_intents = list(INTENT_GENERIC)
+	possible_item_intents = list(INTENT_GENERIC, /datum/intent/use/brace_integrity)
 	force = 10
 	throwforce = 15
 	slot_flags = ITEM_SLOT_MOUTH
