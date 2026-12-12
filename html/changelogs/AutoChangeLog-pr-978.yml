@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Hide the misplaced bloody-hands overlay on werewolves and gnolls."
