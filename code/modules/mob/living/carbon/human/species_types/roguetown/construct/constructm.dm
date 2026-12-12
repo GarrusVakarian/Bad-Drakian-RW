@@ -145,7 +145,7 @@
 		/datum/body_marking/construct_psyclops_eye,
 	)
 
-	restricted_virtues = list(/datum/virtue/utility/deathless)
+	restricted_virtues = list(/datum/virtue/utility/deathless, /datum/virtue/thinblood)
 	restricted_quirks = list(/datum/quirk/noble)
 
 /datum/species/construct/metal/check_roundstart_eligible()

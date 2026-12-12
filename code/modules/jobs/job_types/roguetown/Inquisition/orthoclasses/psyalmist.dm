@@ -15,6 +15,7 @@
 		STATKEY_WIL = 1,
 		STATKEY_SPD = 3,
 	)
+	virtue_restrictions = list(/datum/virtue/thinblood)
 	vice_restrictions = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
 	subclass_skills = list(
 		/datum/skill/misc/music = SKILL_LEVEL_MASTER,
