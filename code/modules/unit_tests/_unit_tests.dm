@@ -116,6 +116,7 @@
 #include "spawn_triumph_refund.dm"
 #include "species_whitelists.dm"
 #include "subsystem_init.dm"
+#include "taur_limb_durability.dm"
 #include "timer_sanity.dm"
 #include "timers.dm"
 #include "unit_test.dm"
