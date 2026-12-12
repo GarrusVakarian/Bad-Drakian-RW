@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Combat chat shows which taur leg or foot was struck by a weapon or punch. Taur Body Type and injury examine explain the shared lower-body health."
