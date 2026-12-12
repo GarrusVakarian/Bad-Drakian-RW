@@ -53,6 +53,7 @@
 		/obj/item/bodypart/taur/goat,
 		/obj/item/bodypart/taur/deer,
 		/obj/item/bodypart/taur/redpanda,
+		/obj/item/bodypart/taur/bunny,
 		/obj/item/bodypart/taur/rat,
 		/obj/item/bodypart/taur/skunk,
 		/obj/item/bodypart/taur/kitsune,

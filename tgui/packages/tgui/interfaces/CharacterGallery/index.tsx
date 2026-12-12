@@ -50,6 +50,9 @@ const IMAGE_UPDATE_TIMEOUT_MS = 10000;
 const FORM_TABS: Record<FormId, string> = {
   character: 'Character',
   gnoll: 'Gnoll Form',
+  dragon: 'Dragon Form',
+  familiar: 'Familiar Form',
+  werewolf: 'Werewolf Form',
 };
 
 export const CharacterGallery = () => {
@@ -77,7 +80,8 @@ export const CharacterGallery = () => {
       );
     });
   const send: GalleryActions['act'] = (action, params) => {
-    const form = params.form === 'gnoll' ? 'gnoll' : 'character';
+    const form =
+      data.forms.find((entry) => entry.id === params.form)?.id ?? 'character';
     // The ref blocks a second click even before React renders the disabled controls
     const heldBack =
       action === 'save'
@@ -448,7 +452,7 @@ const ClearFormControls = (props: { form: ImageForm }) => {
         icon="trash"
         color="bad"
         disabled={busy || !formHasImages(form)}
-        tooltip={`Remove every image of your ${form.id === 'gnoll' ? 'gnoll form' : 'character'}`}
+        tooltip={`Remove every image of your ${FORM_TABS[form.id].toLowerCase()}`}
         onClick={() => act('clear_all', { form: form.id })}
       >
         Clear All Images

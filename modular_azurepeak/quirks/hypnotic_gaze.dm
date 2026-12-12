@@ -74,11 +74,11 @@
 		return
 	var/obj/effect/proc_holder/spell/invoked/hypnotic_gaze/spell = new hypnotic_spell_type
 	if(is_presence)
-		spell.presentation_text = sanitize_hypnotic_presence_text(recipient.client?.prefs?.hypnotic_presence_text)
-		spell.presentation_style = sanitize_hypnotic_gaze_style(recipient.client?.prefs?.hypnotic_presence_style)
+		spell.presentation_text = sanitize_hypnotic_presence_text(recipient.get_character_customization()?.hypnotic_presence_text)
+		spell.presentation_style = sanitize_hypnotic_gaze_style(recipient.get_character_customization()?.hypnotic_presence_style)
 	else
-		spell.presentation_text = sanitize_hypnotic_gaze_text(recipient.client?.prefs?.hypnotic_gaze_text)
-		spell.presentation_style = sanitize_hypnotic_gaze_style(recipient.client?.prefs?.hypnotic_gaze_style)
+		spell.presentation_text = sanitize_hypnotic_gaze_text(recipient.get_character_customization()?.hypnotic_gaze_text)
+		spell.presentation_style = sanitize_hypnotic_gaze_style(recipient.get_character_customization()?.hypnotic_gaze_style)
 	if(recipient.mind)
 		recipient.mind.AddSpell(spell)
 	else

@@ -995,7 +995,7 @@
 	H.update_body(TRUE)
 
 /proc/can_reset_mirror_appearance(mob/living/carbon/human/H, datum/preferences/prefs)
-	return prefs && H.client?.prefs == prefs && !H.roleplay_ad_is_gnoll && H.roleplay_ad_owner == H.client.ckey && H.roleplay_ad_slot == prefs.default_slot && H.dna.species.type == prefs.pref_species?.type
+	return prefs && H.client?.prefs == prefs && H.roleplay_ad_form == GALLERY_FORM_CHARACTER && H.roleplay_ad_owner == H.client.ckey && H.roleplay_ad_slot == prefs.default_slot && H.dna.species.type == prefs.pref_species?.type
 
 /proc/reset_mirror_appearance(mob/living/carbon/human/H, datum/preferences/prefs)
 	H.skin_tone = prefs.skin_tone

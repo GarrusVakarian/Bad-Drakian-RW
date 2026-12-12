@@ -17,7 +17,7 @@ export type StorageImplementation =
 
 type StorageBackend = {
   impl: StorageImplementation;
-  get(key: string): Promise<any>;
+  get(key: string, strict?: boolean): Promise<any>;
   set(key: string, value: any): Promise<void>;
   remove(key: string): Promise<void>;
   clear(): Promise<void>;
@@ -41,7 +41,12 @@ const testHubStorage = testGeneric(
 );
 
 const STORAGE_CDN_TIMEOUT = 5000;
-const persistedStorageKeys = ['panel-settings', 'chat-state', 'chat-messages'];
+const persistedStorageKeys = [
+  'panel-settings',
+  'chat-state',
+  'chat-messages',
+  'chat-messages-recovery',
+];
 const legacyHubMigrationKeys = ['panel-settings'];
 
 async function enableHubStorage(): Promise<boolean> {
@@ -111,7 +116,7 @@ class HubStorageBackend implements StorageBackend {
   }
 
   async set(key: string, value: any): Promise<void> {
-    window.hubStorage.setItem(key, JSON.stringify(value));
+    await window.hubStorage.setItem(key, JSON.stringify(value));
   }
 
   async remove(key: string): Promise<void> {
@@ -185,8 +190,8 @@ class IFrameIndexedDbBackend implements StorageBackend {
     return completePromise;
   }
 
-  async get(key: string): Promise<any> {
-    const promise = new Promise((resolve) => {
+  async get(key: string, strict = false): Promise<any> {
+    const promise = new Promise((resolve, reject) => {
       const listener = (message: MessageEvent) => {
         if (
           message.source === this.iframeWindow &&
@@ -203,7 +208,11 @@ class IFrameIndexedDbBackend implements StorageBackend {
         window.removeEventListener('message', listener);
         this.unreadKeys.add(key);
         this.onReadTimeout(key);
-        resolve(undefined);
+        if (strict) {
+          reject(new Error(`Timed out reading ${key}.`));
+        } else {
+          resolve(undefined);
+        }
       }, STORAGE_CDN_TIMEOUT);
 
       window.addEventListener('message', listener);
@@ -297,19 +306,32 @@ class StorageProxy {
             // Migrate safe legacy settings from byondstorage to the IFrame.
             // Chat history may contain server-specific HTML/components from
             // other codebases that shared the old byondstorage namespace.
-            await Promise.all(
+            const migrated = await Promise.all(
               legacyHubMigrationKeys.map(async (setting) => {
+                let timeout: ReturnType<typeof setTimeout> | undefined;
                 try {
-                  const settings = await hub.get(setting);
+                  const settings = await Promise.race([
+                    hub.get(setting),
+                    new Promise<never>((_, reject) => {
+                      timeout = setTimeout(
+                        () => reject(new Error('Legacy storage read timed out.')),
+                        STORAGE_CDN_TIMEOUT,
+                      );
+                    }),
+                  ]);
                   if (settings !== undefined) {
                     await iframe.set(setting, settings);
                     this.log('info', `Migrated '${setting}' from byondstorage`);
                   }
+                  return true;
                 } catch {
                   this.log(
                     'warn',
                     `Failed to migrate '${setting}' from byondstorage`,
                   );
+                  return false;
+                } finally {
+                  clearTimeout(timeout);
                 }
               }),
             );
@@ -317,6 +339,7 @@ class StorageProxy {
             if (!hubStorageWasEnabled) {
               Byond.winset(null, 'browser-options', '-byondstorage');
             }
+            if (migrated.includes(false)) return iframe;
           }
 
           await iframe.set('byondstorage-migrated', true);
@@ -366,8 +389,9 @@ class StorageProxy {
     return (await this.backendPromise).impl;
   }
 
-  async get(key: string): Promise<any> {
+  async get(key: string, strict = false): Promise<any> {
     const backend = await this.backendPromise;
+    if (strict) return backend.get(key, true);
     try {
       return await backend.get(key);
     } catch {

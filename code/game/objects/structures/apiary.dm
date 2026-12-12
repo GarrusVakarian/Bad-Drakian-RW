@@ -1,3 +1,4 @@
+#define APIARY_FORAGING_GROUP_SIZE 6
 #define APIARY_MAX_ROUTE_LENGTH 24
 #define APIARY_RETURN_RETRY_DELAY (5 SECONDS)
 #define APIARY_RETURN_RETRY_LIMIT 3
@@ -204,7 +205,7 @@
 		if(hive && !isnull(hive))
 			hive.record_pollen_source(herb.type)
 
-	if(stored_pollen > (5 * bee_count))
+	if((hive && !agitated) || stored_pollen > (5 * bee_count))
 		return_to_hive()
 
 /obj/effect/bees/proc/return_to_hive()
@@ -604,23 +605,19 @@
 	if(pollen && stored_combs < 5)
 		return
 
-	var/turf/hive_turf = get_turf(src)
-	// Group workers at the hive so new workers never have to chase a moving swarm.
-	for(var/obj/effect/bees/bee in bee_objects)
-		if(bee.loc != hive_turf || bee.bee_count > 5 || bee.target == src)
-			continue
-		bee.bee_count++
-		bee.update_overlays()
-		outside_bees++
-		bee_count--
+	var/list/plant_targets = get_pollination_targets()
+	if(!length(plant_targets))
 		return
 
-	var/obj/effect/bees/new_bee = new(hive_turf)
-	transfer_genetics(new_bee)
-	new_bee.hive = src
-	outside_bees++
-	bee_count--
-	bee_objects += new_bee
+	var/obj/effect/bees/foragers = new(get_turf(src))
+	foragers.bee_count = min(bee_count, APIARY_FORAGING_GROUP_SIZE)
+	foragers.hive = src
+	foragers.target = pick(plant_targets)
+	transfer_genetics(foragers)
+	foragers.update_overlays()
+	outside_bees += foragers.bee_count
+	bee_count -= foragers.bee_count
+	bee_objects += foragers
 
 
 /obj/structure/apiary/proc/process_swarm()
@@ -1231,6 +1228,7 @@
 /obj/effect/decal/cleanable/insect
 
 
+#undef APIARY_FORAGING_GROUP_SIZE
 #undef APIARY_MAX_ROUTE_LENGTH
 #undef APIARY_RETURN_RETRY_DELAY
 #undef APIARY_RETURN_RETRY_LIMIT

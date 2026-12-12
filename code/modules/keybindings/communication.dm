@@ -23,6 +23,26 @@
 	M.me_typing_indicator()
 	return TRUE
 
+/datum/keybinding/client/communication/say_second_voice
+	hotkey_keys = list()
+	name = "Say (Second Voice)"
+	full_name = "Say (Second Voice)"
+	clientside = "say_second_voice_indicator"
+
+/datum/keybinding/client/communication/say_second_voice/down(client/user)
+	user.mob.say_second_voice_typing_indicator()
+	return TRUE
+
+/datum/keybinding/client/communication/me_second_voice
+	hotkey_keys = list()
+	name = "Me (Second Voice)"
+	full_name = "Me (Second Voice emote)"
+	clientside = "me_second_voice_indicator"
+
+/datum/keybinding/client/communication/me_second_voice/down(client/user)
+	user.mob.me_second_voice_typing_indicator()
+	return TRUE
+
 /datum/keybinding/client/communication/me_big
 	hotkey_keys = list(",")
 	name = "Me (big)"

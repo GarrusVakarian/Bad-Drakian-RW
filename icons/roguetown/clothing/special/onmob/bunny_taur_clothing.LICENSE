@@ -1,0 +1,9 @@
+Assets: bunny_markings in ../../../../mob/taurs.dmi and bunny_taur_clothing.dmi
+License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/)
+Source: Ochre-Valley/Ochre-Valley, revision 87d6a414c6e65fd827b1c098cc049cdad73659db
+License declaration: https://github.com/Ochre-Valley/Ochre-Valley/blob/87d6a414c6e65fd827b1c098cc049cdad73659db/README.md#license
+Source files:
+  modular_causticcove/icons/mob/taurs/bunnytaur_markings.dmi (bigbunny_s)
+  modular_ochrevalley/icons/roguetown/clothing/onmob/taur_clothing.dmi (Bunny Taur clothing states)
+Barding integration upstream: SomeDeviant (734b8630107cfe4d20f469079bbd70ab6e2f26ad)
+Changes: Renamed the markings state to bunny_markings and extracted the eight clothing states used by BD. Source-frame pixels are unchanged.

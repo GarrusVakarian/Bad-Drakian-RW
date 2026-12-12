@@ -47,6 +47,8 @@
 
 	var/buff_given = list()
 	var/mob/living/carbon/familiar_summoner = null
+	/// Planar essence available to Void Drakelings.
+	var/familiar_plane
 	var/inherent_spell = null
 	var/summoning_emote = null
 
@@ -129,6 +131,7 @@
 	return ..()
 
 /mob/living/simple_animal/pet/familiar/pondstone_toad
+	familiar_plane = "elemental"
 	name = "Pondstone Toad"
 	desc = "This damp, heavy toad pulses with unseen strength. Its skin is cool and lined with mineral veins."
 	animal_species = "Pondstone Toad"
@@ -160,6 +163,7 @@
 
 
 /mob/living/simple_animal/pet/familiar/mist_lynx
+	familiar_plane = "fae"
 	name = "Mist Lynx"
 	desc = "A ghostlike lynx, its eyes gleaming like twin moons. It never seems to blink, even when you're not looking."
 	animal_species = "Mist Lynx"
@@ -193,6 +197,7 @@
 	desc = "There's a flicker at the edge of your vision. You notice what others pass by."
 
 /mob/living/simple_animal/pet/familiar/rune_rat
+	familiar_plane = "fae"
 	name = "Rune Rat"
 	desc = "This rat leaves fading runes in the air as it twitches. The smell of old paper clings to its fur."
 	animal_species = "Rune Rat"
@@ -223,6 +228,7 @@
 	desc = "Your thoughts gather more easily, like threads pulled into a tidy weave."
 
 /mob/living/simple_animal/pet/familiar/vaporroot_wisp
+	familiar_plane = "fae"
 	name = "Vaporroot Wisp"
 	desc = "This vaporroot wisp shimmers and shifts like smoke but feels solid enough to lean on."
 	animal_species = "Vaporroot"
@@ -255,6 +261,7 @@
 	desc = "A calm strength hums beneath your skin. You breathe a little deeper."
 
 /mob/living/simple_animal/pet/familiar/ashcoiler
+	familiar_plane = "infernal"
 	name = "Ashcoiler"
 	desc = "This long-bodied snake coils slowly, like a heated rope. Its breath carries a faint scent of burnt herbs."
 	summoning_emote = "Dust rises and circles before coiling into a gray-scaled creature that radiates dry, residual warmth."
@@ -287,6 +294,7 @@
 	desc = "You feel steady and patient, like something that has survived years without rain."
 
 /mob/living/simple_animal/pet/familiar/glimmer_hare
+	familiar_plane = "fae"
 	name = "Glimmer Hare"
 	desc = "A quick, nervy creature. Light bends strangely around its translucent body."
 	summoning_emote = "The air glints, and a translucent hare twitches into existence."
@@ -318,6 +326,7 @@
 	desc = "You move with just a touch more ease."
 
 /mob/living/simple_animal/pet/familiar/hollow_antlerling
+	familiar_plane = "fae"
 	name = "Hollow Antlerling"
 	desc = "A dog-sized deer with gleaming hollow antlers that emit flute-like sounds."
 	summoning_emote = "A musical chime sounds. A tiny deer with antlers like bone flutes steps gently into view."
@@ -347,6 +356,7 @@
 	desc = "Fortune seems to tilt in your direction."
 
 /mob/living/simple_animal/pet/familiar/gravemoss_serpent
+	familiar_plane = "elemental"
 	name = "Gravemoss Serpent"
 	desc = "Its scales are flecked with lichen and grave-dust. Wherever it passes, roots twitch faintly in the soil."
 	summoning_emote = "The ground heaves faintly as a long, moss-veiled serpent uncoils from it."
@@ -378,6 +388,7 @@
 	desc = "You feel grounded and steady, as if strength coils beneath your skin."
 
 /mob/living/simple_animal/pet/familiar/starfield_crow
+	familiar_plane = "fae"
 	name = "Starfield Zad"
 	desc = "Its glossy feathers shimmer with shifting constellations, eyes gleaming with uncanny awareness even in the darkest shadows."
 	summoning_emote = "A rift in the air reveals a fragment of the starry void, from which a sleek zad with feathers like the night sky takes flight."
@@ -411,6 +422,7 @@
 	desc = "You feel nudged by distant patterns. The world flows more legibly."
 
 /mob/living/simple_animal/pet/familiar/emberdrake
+	familiar_plane = "infernal"
 	name = "Emberdrake"
 	desc = "Tiny and warm to the touch, this drake's wingbeats stir old memories. Runes flicker behind it like afterimages."
 	summoning_emote = "A hush falls as glowing ash collects into a fluttering emberdrake."
@@ -443,6 +455,7 @@
 	desc = "Your thoughts don't burn, they smolder. Clear, slow, and lasting."
 
 /mob/living/simple_animal/pet/familiar/ripplefox
+	familiar_plane = "fae"
 	name = "Ripplefox"
 	desc = "They flickers when not directly observed. Leaves no tracks. You're not always sure they're still nearby."
 	summoning_emote = "A ripple in the air becomes a sleek fox, their fur twitching between shades of color as they pads forth."
@@ -472,6 +485,7 @@
 	desc = "Things seem a bit looser around you, a gap, a chance, a beat ahead."
 
 /mob/living/simple_animal/pet/familiar/whisper_stoat
+	familiar_plane = "fae"
 	name = "Whisper Stoat"
 	desc = "Its gaze is too knowing. It tilts its head as if listening to something inside your skull."
 	summoning_emote = "A thought twists into form, a tiny stoat slinks into view."
@@ -503,6 +517,7 @@
 	desc = "Everything makes just a bit more sense. You catch patterns more quickly."
 
 /mob/living/simple_animal/pet/familiar/thornback_turtle
+	familiar_plane = "elemental"
 	name = "Thornback Turtle"
 	desc = "It barely moves, but seems unshakable. Vines twist gently around its limbs."
 	summoning_emote = "The ground gives a slow rumble. A turtle with a bark-like shell emerges from the soil."
@@ -533,6 +548,7 @@
 	desc = "Nothing feels urgent. You can take your time... and take a hit."
 
 /mob/living/simple_animal/pet/familiar/cerberus
+	familiar_plane = "infernal"
 	name = "Cerberus"
 	desc = "A three-headed dog with a fearsome presence and an aura of infernal power."
 	animal_species = "Cerberus"
@@ -541,7 +557,6 @@
 	icon_living = "cerberus"
 	icon_dead = "cerberus_dead"
 	buff_given = /datum/status_effect/buff/familiar/infernal_rage
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 11
 	STAPER = 8
 	STAINT = 8
@@ -564,6 +579,7 @@
 	desc = "Your muscles burn, your heart races. If this energy is not spent, it could consume you."
 
 /mob/living/simple_animal/pet/familiar/imp
+	familiar_plane = "infernal"
 	name = "Imp"
 	desc = "A small, mischievous demon with a mystical air."
 	animal_species = "Imp"
@@ -572,7 +588,6 @@
 	icon_living = "imp"
 	icon_dead = "imp_dead"
 	buff_given = /datum/status_effect/buff/familiar/devils_luck
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	pass_flags = PASSTABLE | PASSMOB
 	movement_type = FLYING
 	flight_capable = TRUE
@@ -590,7 +605,7 @@
 
 /datum/status_effect/buff/familiar/devils_luck
 	id = "devils_luck"
-	effectedstats = list(STATKEY_LUC = 1)
+	effectedstats = list(STATKEY_LCK = 1)
 	alert_type = /atom/movable/screen/alert/status_effect/buff/familiar/devils_luck
 
 /atom/movable/screen/alert/status_effect/buff/familiar/devils_luck
@@ -606,7 +621,6 @@
 	icon_living = "bigdog"
 	icon_dead = "bigdog_dead"
 	buff_given = /datum/status_effect/buff/familiar/infernal_rage
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 9
 	STAPER = 8
 	STAINT = 8
@@ -638,7 +652,6 @@
 	icon_living = "cat"
 	icon_dead = "cat_dead"
 	buff_given = /datum/status_effect/buff/familiar/dark_knowledge
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 8
 	STAPER = 9
 	STAINT = 11
@@ -660,3 +673,100 @@
 	name = "Dark Knowledge"
 	desc = "The darkest corners of your mind seem to have been dredged up to the surface of your consciousness. How could you have forgotten all of this?"
 
+
+/mob/living/simple_animal/pet/familiar/sprite
+	buff_given = null
+	summoning_emote = "A planar familiar takes shape!"
+	name = "Sprite"
+	desc = "A playful fae that flies and brews potions."
+	animal_species = "Sprite"
+	familiar_plane = "fae"
+	icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+	icon_state = "sprite"
+	icon_living = "sprite"
+	icon_dead = "sprite"
+	flight_capable = TRUE
+
+/mob/living/simple_animal/pet/familiar/hellhound
+	buff_given = null
+	summoning_emote = "A planar familiar takes shape!"
+	name = "Hellhound"
+	desc = "A hound whose infernal flames offer warmth."
+	animal_species = "Hellhound"
+	familiar_plane = "infernal"
+	icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+	icon_state = "hellhound"
+	icon_living = "hellhound"
+	icon_dead = "hellhound"
+
+/mob/living/simple_animal/pet/familiar/warden
+	buff_given = null
+	summoning_emote = "A planar familiar takes shape!"
+	name = "Warden"
+	desc = "A sturdy elemental that can reshape its body."
+	animal_species = "Warden"
+	familiar_plane = "elemental"
+	icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+	icon_state = "warden"
+	icon_living = "warden"
+	icon_dead = "warden"
+
+/mob/living/simple_animal/pet/familiar/void_drakeling
+	buff_given = null
+	summoning_emote = "A planar familiar takes shape!"
+	name = "Void Drakeling"
+	desc = "A small creature of the Void that feeds on planar essence."
+	animal_species = "Void Drakeling"
+	familiar_plane = "void"
+	icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+	icon_state = "drakeling"
+	icon_living = "drakeling"
+	icon_dead = "drakeling"
+
+/mob/living/simple_animal/pet/familiar/brass_thrum
+	buff_given = null
+	summoning_emote = "A planar familiar takes shape!"
+	name = "Brass Thrum"
+	desc = "A brass automaton with a rhythmic hum."
+	animal_species = "Brass Thrum"
+	familiar_plane = "elemental"
+	icon = 'icons/mob/drone.dmi'
+	icon_state = "drone_clock"
+	icon_living = "drone_clock"
+	icon_dead = "drone_clock"
+
+/mob/living/simple_animal/pet/familiar/gemspire_beetle
+	buff_given = null
+	summoning_emote = "A planar familiar takes shape!"
+	name = "Gemspire Beetle"
+	desc = "A beetle with crystal spires and a clockwork body."
+	animal_species = "Gemspire Beetle"
+	familiar_plane = "elemental"
+	icon = 'icons/mob/drone.dmi'
+	icon_state = "drone_gem"
+	icon_living = "drone_gem"
+	icon_dead = "drone_gem"
+
+/mob/living/simple_animal/pet/familiar/infernal_armour
+	buff_given = null
+	summoning_emote = "A planar familiar takes shape!"
+	name = "Infernal Armour"
+	desc = "An empty suit of armour held together by infernal fire."
+	animal_species = "Infernal Armour"
+	familiar_plane = "infernal"
+	icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+	icon_state = "infernal_armour"
+	icon_living = "infernal_armour"
+	icon_dead = "infernal_armour"
+
+/mob/living/simple_animal/pet/familiar/infernal_blade
+	buff_given = null
+	summoning_emote = "A planar familiar takes shape!"
+	name = "Infernal Blade"
+	desc = "A blade that sings with infernal power."
+	animal_species = "Infernal Blade"
+	familiar_plane = "infernal"
+	icon = 'icons/roguetown/mob/ochre_familiars.dmi'
+	icon_state = "infernal_blade"
+	icon_living = "infernal_blade"
+	icon_dead = "infernal_blade"

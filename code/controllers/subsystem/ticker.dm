@@ -550,7 +550,7 @@ SUBSYSTEM_DEF(ticker)
 		if(player.ready == PLAYER_READY_TO_PLAY)
 			setup_watchdog?.track("character creation", player)
 			if(player.mind.assigned_role == ROLE_WILD_FAMILIAR)
-				if(isnull(familiar_fountains))
+				if(!player.familiar_spawn_at_carriage && isnull(familiar_fountains))
 					familiar_fountains = get_familiar_fountains()
 				if(player.create_roundstart_familiar(familiar_fountains))
 					GLOB.joined_player_list += player.ckey

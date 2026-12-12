@@ -9,6 +9,7 @@ import { InputButtons } from './common/InputButtons';
 import { Loader } from './common/Loader';
 
 type TextInputData = {
+  count_unicode_characters?: BooleanLike;
   large_buttons: boolean;
   max_length: number;
   message: string;
@@ -45,6 +46,7 @@ const pauseEvent = (event) => {
 export const TextInputModal = (props) => {
   const { act, data } = useBackend<TextInputData>();
   const {
+    count_unicode_characters,
     large_buttons,
     max_length,
     message = '',
@@ -61,6 +63,11 @@ export const TextInputModal = (props) => {
   // Only initialize input from placeholder on first mount
   const initialInput = useRef(placeholder || '');
   const [input, setInput] = useState(initialInput.current);
+  const inputLength = count_unicode_characters
+    ? Array.from(input).length
+    : input.length;
+  const overLimit =
+    !!count_unicode_characters && !!max_length && inputLength > max_length;
 
   const onType = (value: string) => {
     if (value === input) {
@@ -89,7 +96,11 @@ export const TextInputModal = (props) => {
   const windowWidth = bigmodal ? 530 : multiline ? 425 : 325;
 
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
-    if (event.key === KEY.Enter && (!visualMultiline || !event.shiftKey)) {
+    if (
+      event.key === KEY.Enter &&
+      (!visualMultiline || !event.shiftKey) &&
+      !overLimit
+    ) {
       act('submit', { entry: input });
     }
     if (isEscape(event.key)) {
@@ -126,7 +137,11 @@ export const TextInputModal = (props) => {
                   fluid
                   userMarkup={{ u: '_', i: '|', b: '+' }}
                   height={multiline || input.length >= 30 ? '100%' : '1.8rem'}
-                  maxLength={max_length}
+                  maxLength={
+                    count_unicode_characters && max_length
+                      ? max_length * 2
+                      : max_length
+                  }
                   onEscape={() => act('cancel')}
                   onChange={onType}
                   placeholder="Type something..."
@@ -142,7 +157,15 @@ export const TextInputModal = (props) => {
               </Stack.Item>
             )}
             <Stack.Item>
-              <InputButtons input={input} message={`${input.length}`} />
+              <InputButtons
+                disabled={overLimit}
+                input={input}
+                message={
+                  count_unicode_characters && max_length
+                    ? `${inputLength}/${max_length}`
+                    : `${inputLength}`
+                }
+              />
             </Stack.Item>
           </Stack>
         </Section>

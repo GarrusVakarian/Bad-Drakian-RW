@@ -39,6 +39,8 @@
 	r_hand = /obj/item/rogueweapon/woodstaff
 
 	if (H.mind)
+		if(!choose_miracle_doctrine(H, "Excommunicated Doctrine", CLERIC_T4, allow_psydon = TRUE))
+			return
 		var/datum/devotion/C = new /datum/devotion(H, H.patron)
 		C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_MINOR)	//Minor regen, can level up to T4.
 		GLOB.excommunicated_players += H.real_name // john roguetown, you are EXCOMMUNICADO.

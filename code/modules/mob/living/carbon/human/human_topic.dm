@@ -485,6 +485,12 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			user.visible_message("[user] fails to assess [src]!")
 		return
 
+	if(href_list["task"] == "recall_antagonist_secrets")
+		var/message = format_antagonist_secrets(get_examine_antagonist_secrets(usr))
+		if(length(message))
+			to_chat(usr, span_info("<b>You recall what you know about [html_encode(get_examine_display_name(usr))]...</b><br>[message]"))
+		return
+
 	if(href_list["task"] == "view_rumours_gossip")
 		if(!ismob(usr))
 			return

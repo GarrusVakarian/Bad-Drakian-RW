@@ -181,3 +181,37 @@
 /client/proc/do_lewdfight()
 	var/datum/battle_request_helper/lewd_fight/helper = new(src)
 	helper.do_battle_request()
+
+/client/var/combat_emote_picker_open = FALSE
+
+/datum/emote/living/combat_proposal
+	key = "combat"
+	emote_type = EMOTE_VISIBLE
+	message_param = "%t"
+	use_params_for_runechat = TRUE
+	visual_notification = 'sound/misc/looc_smol.ogg'
+	snd_vol = 30
+
+/datum/emote/living/combat_proposal/run_emote(mob/user, params, type_override, intentional = FALSE, targetted = FALSE, anthro_noise = FALSE, suppress_chat = FALSE, travel = null, erp = FALSE)
+	var/client/requester = user.client
+	if(!intentional || !requester || requester.combat_emote_picker_open || !can_run_emote(user, TRUE, intentional))
+		return FALSE
+
+	var/static/list/proposals = list(
+		"Light-Hearted Fight" = "invites a friendly spar. Keep it light and avoid serious injury.",
+		"Lewd Fight" = "proposes a lewd wrestling fight. Agree before joining and keep it nonlethal, focusing on wrestling down, pinning the opponent and following with emotes or panel actions.",
+		"Emote Battle" = "proposes an emote battle. Write out the fight and use mechanics only to support an emote.",
+	)
+	var/datum/mind/original_mind = user.mind
+	requester.combat_emote_picker_open = TRUE
+	var/choice = tgui_input_list(user, "What kind of fight are you proposing?", "Combat", proposals)
+	if(QDELETED(requester))
+		return FALSE
+	requester.combat_emote_picker_open = FALSE
+	if(!choice || QDELETED(user) || user.client != requester || requester.mob != user || user.mind != original_mind || world.time < user.next_me_emote)
+		return FALSE
+
+	var/proposal = proposals[choice]
+	if(!proposal)
+		return FALSE
+	return ..(user, proposal, type_override, intentional, FALSE, anthro_noise, suppress_chat, travel, erp)

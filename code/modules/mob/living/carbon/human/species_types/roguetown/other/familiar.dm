@@ -88,60 +88,7 @@
 /mob/living/carbon/human/species/familiar/proc/apply_familiar_anatomy(datum/familiar_prefs/preferences)
 	if(!preferences)
 		return FALSE
-
-	var/wants_penis = !!preferences.genitals["penis"]
-	var/wants_vagina = !!preferences.genitals["vagina"]
-	var/wants_breasts = !!preferences.genitals["breasts"]
-
-	var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
-	var/obj/item/organ/testicles/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
-	if(wants_penis)
-		if(penis && penis.type != /obj/item/organ/penis/knotted/big)
-			penis.Remove(src)
-			qdel(penis)
-			penis = null
-		if(!penis)
-			penis = new /obj/item/organ/penis/knotted/big()
-			penis.Insert(src, TRUE, FALSE)
-		if(!testicles)
-			testicles = new()
-			testicles.ball_size = MAX_TESTICLES_SIZE
-			testicles.Insert(src, TRUE, FALSE)
-	else
-		if(penis)
-			penis.Remove(src)
-			qdel(penis)
-		if(testicles)
-			testicles.Remove(src)
-			qdel(testicles)
-
-	var/obj/item/organ/vagina/vagina = getorganslot(ORGAN_SLOT_VAGINA)
-	if(wants_vagina)
-		if(!vagina)
-			vagina = new /obj/item/organ/vagina()
-			vagina.accessory_type = /datum/sprite_accessory/vagina/furred
-			vagina.Insert(src, TRUE, FALSE)
-	else if(vagina)
-		vagina.Remove(src)
-		qdel(vagina)
-
-	var/obj/item/organ/breasts/breasts = getorganslot(ORGAN_SLOT_BREASTS)
-	if(wants_breasts)
-		if(!breasts)
-			breasts = new()
-			breasts.Insert(src, TRUE, FALSE)
-	else if(breasts)
-		breasts.Remove(src)
-		qdel(breasts)
-
-	for(var/slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_TESTICLES, ORGAN_SLOT_VAGINA, ORGAN_SLOT_BREASTS))
-		var/obj/item/organ/organ = getorganslot(slot)
-		if(organ)
-			dna.organ_dna[slot] = organ.create_organ_dna()
-		else
-			dna.organ_dna -= slot
-
-	update_body()
+	apply_form_anatomy(preferences.prefs, preferences.genitals)
 	return TRUE
 
 /// Replacement system for old familiar preferences proc. It's worth noting this is based of of existing 
@@ -170,6 +117,10 @@
 	img_gallery = list()
 	nsfw_img_gallery = list()
 	pronouns = preferences.familiar_pronouns
+	voice_color = preferences.familiar_voice_color
+	if(preferences.prefs)
+		var/datum/preferences/form_customization/familiar/form = preferences.prefs.get_form_customization(/datum/preferences/form_customization/familiar)
+		form.apply_champion_profile(src)
 	return TRUE
 
 /mob/living/carbon/human/species/familiar/proc/drop_stored_books()
@@ -511,7 +462,6 @@
 	familiar_icon_state = "cerberus"
 	summoning_emote = "A pit of flame opens in the ground, a three-headed dog leaping forth from the inferno."
 	buff_given = /datum/status_effect/buff/familiar/infernal_rage
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 11
 	STAPER = 8
 	STAINT = 8
@@ -529,7 +479,6 @@
 	flight_capable = TRUE
 	summoning_emote = "A mass of purple energy shimmers before you, a small imp launching itself from it."
 	buff_given = /datum/status_effect/buff/familiar/devils_luck
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 8
 	STAPER = 8
 	STAINT = 11
@@ -544,7 +493,6 @@
 	familiar_icon_state = "bigdog"
 	summoning_emote = "The wind howls and your heart drums in your ears like a stampede. You turn around, and a large hound seems to have appeared before you."
 	buff_given = /datum/status_effect/buff/familiar/infernal_rage
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 9
 	STAPER = 8
 	STAINT = 8
@@ -560,7 +508,6 @@
 	summoning_emote = "The darkest edges of your vision slip before you, merging into a void that takes the form of a housecat."
 	familiar_icon_file = 'icons/roguetown/topadd/takyon/Cat.dmi'
 	buff_given = /datum/status_effect/buff/familiar/dark_knowledge
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 8
 	STAPER = 9
 	STAINT = 11

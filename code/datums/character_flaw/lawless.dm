@@ -11,7 +11,7 @@
 /datum/charflaw/lawless/proc/set_up(mob/living/carbon/human/H)
 	if(QDELETED(H) || !H.mind)
 		return
-	if (has_bounty(H) || (H.job && H.job == "Wretch") || (H.advjob && H.advjob == "Wanted") || (H.job && H.job == "Bandit"))
+	if (H.has_current_bounty() || (H.job && H.job == "Wretch") || (H.advjob && H.advjob == "Wanted") || (H.job && H.job == "Bandit"))
 		replace_flaw(H)
 		return
 
@@ -36,7 +36,7 @@
 	if(QDELETED(H))
 		return
 	// Another bounty can be issued while a spawn picker is open.
-	if(has_bounty(H))
+	if(H.has_current_bounty())
 		replace_flaw(H)
 		return
 
@@ -52,11 +52,8 @@
 		REMOVE_TRAIT(H, TRAIT_NOBLE, ADVENTURER_TRAIT)
 		ADD_TRAIT(H, TRAIT_DISGRACED_NOBLE, TRAIT_GENERIC)
 		H.is_noble()
-	if (visibility == "face")
-		if(issuer == "justiciary")
-			GLOB.outlawed_players += H.real_name
-		else
-			GLOB.excommunicated_players += H.real_name
+	if(visibility == "face" && issuer != "justiciary")
+		GLOB.excommunicated_players |= H.real_name
 	to_chat(H, span_notice("There's a sum of mammons on my head... better lay low."))
 
 /datum/charflaw/lawless/proc/replace_flaw(mob/living/carbon/human/H)

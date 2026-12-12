@@ -54,11 +54,27 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		apply_voicepacks(character, player)
 	if(player.prefs.dnr_pref)
 		apply_dnr_trait(character, player)
+	apply_prefs_loadout(character, player.prefs)
+	var/datum/job/assigned_job = SSjob.GetJob(character.mind?.assigned_role)
+	if(assigned_job)
+		assigned_job.clamp_stats(character)
+
+/proc/apply_prefs_loadout(mob/living/carbon/human/character, datum/preferences/prefs)
+	if(!character.mind || !prefs)
+		return
+	var/is_form = istype(prefs, /datum/preferences/form_customization)
+	var/remaining_points = prefs.get_total_points()
+	var/list/selected_types = list()
 	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
-		var/datum/loadout_item/item = player.prefs.vars[slot == 1 ? "loadout" : "loadout[slot]"]
+		var/datum/loadout_item/item = prefs.vars[slot == 1 ? "loadout" : "loadout[slot]"]
 		if(!item)
 			continue
-		var/custom_name = player.prefs.get_loadout_text(slot, is_name = TRUE, preview = TRUE)
+		if(is_form)
+			if(item.type in selected_types || remaining_points < item.triumph_cost || !item.nobility_check(character.client, prefs) || (item.donoritem && !item.donator_ckey_check(character.key)))
+				continue
+			selected_types += item.type
+			remaining_points -= item.triumph_cost
+		var/custom_name = prefs.get_loadout_text(slot, is_name = TRUE, preview = TRUE)
 		if(custom_name)
 			custom_name = trim(html_decode(GLOB.html_tags.Replace(custom_name, "")))
 		var/display_name = custom_name ? custom_name : format_text(item.name)
@@ -66,10 +82,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		var/suffix = 2
 		while(character.mind.special_items[stash_key])
 			stash_key = "[display_name] ([suffix++])"
-		character.mind.special_items[stash_key] = new /datum/stashed_loadout_item(item, player.prefs, slot)
-	var/datum/job/assigned_job = SSjob.GetJob(character.mind?.assigned_role)
-	if(assigned_job)
-		assigned_job.clamp_stats(character)
+		character.mind.special_items[stash_key] = new /datum/stashed_loadout_item(item, prefs, slot)
 
 /proc/apply_voicepacks(mob/living/carbon/human/character, client/player)
 	if(!player?.prefs)
@@ -137,20 +150,22 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 
 // Quirks are paid for with quirk points first, then real TRIUMPH for any shortfall at two per point.
 // Skip a quirk if your untriumphant broke ass still can't afford it. Bank excess points for the roundend rebate.
-/proc/apply_prefs_quirks(mob/living/carbon/human/character, client/player)
-	if(!player)
-		player = character.client
-	if(isnull(player))
-		return
-	if(!player.prefs)
+/proc/apply_prefs_quirks(mob/living/carbon/human/character, client/player, datum/preferences/customization, list/applied_quirks)
+	if(!customization)
+		if(!player)
+			player = character.client
+		customization = player?.prefs
+	if(!customization)
 		return
 
 	var/datum/job/job = SSjob.GetJob(character.job)
 	// Reject impossible saved combinations before charging either QP or Triumphs.
-	player.prefs.normalize_hypnotic_quirks()
-	var/available_points = player.prefs.get_quirk_points_earned()
+	customization.normalize_hypnotic_quirks()
+	var/available_points = customization.get_quirk_points_earned()
 	var/triumphs_spent = 0
-	for(var/datum/quirk/Q in player.prefs.quirks)
+	for(var/datum/quirk/Q in customization.quirks)
+		if(istype(customization, /datum/preferences/form_customization) && (Q.type in customization.pref_species.restricted_quirks))
+			continue
 		if(length(Q.fitted_prosthetics) && ((job && job.no_virtue) || !Q.prosthetics_fit_character(character)))
 			continue
 		if(job && length(job.quirk_restrictions) && (Q.type in job.quirk_restrictions))
@@ -161,7 +176,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 			to_chat(character, span_warning("[Q.name] conflicts with [conflicting_trait], something I already have. It will not be applied."))
 			continue
 
-		var/quirk_cost = Q.get_point_cost(player.prefs)
+		var/quirk_cost = Q.get_point_cost(customization)
 		if(available_points >= quirk_cost)
 			available_points -= quirk_cost
 		else
@@ -171,23 +186,30 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 				continue
 			triumphs_spent += triumph_cost
 			available_points = 0
-		if(!apply_quirk(character, Q))
-			continue
-		if(Q.carries_to_beast_form)
-			LAZYOR(character.beast_form_quirks, Q)
-		if(istype(Q, /datum/quirk/hunted))
-			character.gnoll_tracking_unwarned = player.prefs.gnoll_tracking_unwarned == TRUE
-		if(istype(Q, /datum/quirk/virgin))
-			var/datum/component/virgin_nerves/nerves = character.GetComponent(/datum/component/virgin_nerves)
-			if(istype(nerves))
-				nerves.attraction = sanitize_virgin_attraction(player.prefs.virgin_attraction)
-			var/datum/component/anal_inexperience/experience = character.GetComponent(/datum/component/anal_inexperience)
-			if(istype(experience))
-				experience.attraction = sanitize_virgin_attraction(player.prefs.virgin_attraction)
+		if(apply_customization_quirk(character, Q, customization) && applied_quirks)
+			applied_quirks += Q.type
 
 	if(triumphs_spent)
 		character.spend_spawn_triumphs(triumphs_spent)
 	character.unspent_quirk_points = available_points
+
+/proc/apply_customization_quirk(mob/living/carbon/human/character, datum/quirk/Q, datum/preferences/customization)
+	if(!apply_quirk(character, Q))
+		return FALSE
+	if(Q.carries_to_beast_form)
+		LAZYOR(character.beast_form_quirks, Q)
+	if(istype(Q, /datum/quirk/secondvoice))
+		character.second_voice_bark = customization.second_voice_bark?.Copy()
+	if(istype(Q, /datum/quirk/hunted))
+		character.gnoll_tracking_unwarned = customization.gnoll_tracking_unwarned == TRUE
+	if(istype(Q, /datum/quirk/virgin))
+		var/datum/component/virgin_nerves/nerves = character.GetComponent(/datum/component/virgin_nerves)
+		if(istype(nerves))
+			nerves.attraction = sanitize_virgin_attraction(customization.virgin_attraction)
+		var/datum/component/anal_inexperience/experience = character.GetComponent(/datum/component/anal_inexperience)
+		if(istype(experience))
+			experience.attraction = sanitize_virgin_attraction(customization.virgin_attraction)
+	return TRUE
 
 /proc/apply_prefs_race_bonus(mob/living/carbon/human/character, client/player)
 	if (!player)

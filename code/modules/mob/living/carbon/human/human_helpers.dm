@@ -191,8 +191,76 @@
 		return if_no_face
 	return real_name
 
+GLOBAL_LIST_INIT(unknown_examine_names, list("Unknown", "Unknown Man", "Unknown Woman"))
+
+/// The name shown in the examine header after its face-visibility checks.
+/mob/living/carbon/human/proc/get_examine_display_name(mob/viewer)
+	if(name in GLOB.unknown_examine_names)
+		return name
+	if(isobserver(viewer))
+		return real_name
+	if(HAS_TRAIT(src, TRAIT_SCARRED))
+		var/descriptor_name = get_anonymous_descriptor_name(get_mob_descriptors())
+		return descriptor_name || "Unknown [(gender == FEMALE) ? "Woman" : "Man"]"
+	return name
+
+GLOBAL_LIST_INIT(antagonist_secret_roles, list(
+	"Assassin" = /datum/antagonist/assassin,
+	"Bandit" = /datum/antagonist/bandit,
+	"Dreamwalker" = /datum/antagonist/dreamwalker,
+	"Gnoll" = /datum/antagonist/gnoll,
+	"Rebel" = /datum/antagonist/prebel,
+	"Vampire" = /datum/antagonist/vampire,
+	"Werewolf" = /datum/antagonist/werewolf,
+	"Wretch" = /datum/antagonist/wretch,
+))
+
+/// Use the same current visibility and role checks for the examine entry and its chat link.
+/mob/living/carbon/human/proc/get_examine_antagonist_secrets(mob/living/carbon/human/viewer)
+	if(!length(antagonist_secrets) || !istype(viewer) || viewer == src || !viewer.client || viewer.stat == DEAD)
+		return null
+	var/datum/mind/viewer_mind = viewer.mind
+	if(!length(viewer_mind?.antag_datums) || viewer_mind.current != viewer)
+		return null
+	if(!isturf(loc) || !isturf(viewer.loc) || invisibility > viewer.see_invisible || is_blind(viewer))
+		return null
+	if(get_face_name("") != real_name || HAS_TRAIT(viewer, TRAIT_PROSOPAGNOSIA))
+		return null
+
+	var/list/readable
+	for(var/audience in antagonist_secrets)
+		if(!viewer_mind.has_antag_datum(GLOB.antagonist_secret_roles[audience]))
+			continue
+		switch(audience)
+			if("Assassin")
+				if(!HAS_TRAIT(src, TRAIT_ASSASSIN_TARGET))
+					continue
+			if("Dreamwalker")
+				var/datum/component/dreamwalker_mark/mark = viewer.GetComponent(/datum/component/dreamwalker_mark)
+				if(mark?.marked_target != src)
+					continue
+			if("Gnoll")
+				if(!HAS_TRAIT(src, TRAIT_GNOLL_HUNTED))
+					continue
+		LAZYSET(readable, audience, antagonist_secrets[audience])
+	if(length(readable) && (src in view(viewer.client.view, viewer)))
+		return readable
+	return null
+
+/proc/format_antagonist_secrets(list/secrets)
+	var/list/sections = list()
+	for(var/audience in secrets)
+		if(!(audience in GLOB.antagonist_secret_roles))
+			continue
+		var/secret_text = secrets[audience]
+		if(istext(secret_text) && length(secret_text))
+			sections += "<b>[audience]</b><br>[parsemarkdown_basic(html_encode(secret_text))]"
+	return jointext(sections, "<br><br>")
+
 /mob/living/carbon/human/proc/can_show_pq_sapling(mob/viewer)
-	if(!client?.has_pq_sapling || !viewer || name != real_name || istype(src, /mob/living/carbon/human/species/wildshape))
+	if(!client || (!client.has_pq_sapling && !client.prefs?.always_show_sapling_badge))
+		return FALSE
+	if(!viewer || name != real_name || istype(src, /mob/living/carbon/human/species/wildshape))
 		return FALSE
 	if(HAS_TRAIT(viewer, TRAIT_PROSOPAGNOSIA) || HAS_TRAIT(src, TRAIT_SCARRED))
 		return FALSE
