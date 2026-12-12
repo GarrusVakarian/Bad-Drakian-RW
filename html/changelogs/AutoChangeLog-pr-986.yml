@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "The glossary and trade descriptions identify Rockhill as a duchy. The glossary distinguishes it from Rotwood Vale and describes the wilds around Rockhill."
-  - rscadd: "Treefather, Dreamwalker, Murderwood, Cursed Mire, Dendor's Madness, Lux, and Arcyne now have glossary definitions and speech tooltips."
