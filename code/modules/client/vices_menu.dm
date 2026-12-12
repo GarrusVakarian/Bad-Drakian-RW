@@ -2276,7 +2276,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	if(href_list["bite_venom_action"] == "configure")
 		var/quirk_type = /datum/quirk/venomous_bite
 		var/mob/editor = usr
-		if(!editor || editor.client != parent || !has_quirk(quirk_type))
+		if(!owns_customization(editor) || !has_quirk(quirk_type))
 			return
 		var/editing_slot = default_slot
 		var/previous_choice = bite_venom_choice
@@ -2287,11 +2287,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			"Sleep Venom" = list("description" = "Zizo's Bane makes the target drowsy before putting them to sleep for 20 seconds. If they are in combat mode when first dosed, it only slows them."),
 		)
 		var/choice = tgui_input_list(editor, "Choose the venom your bite delivers.", "Venomous Bite", GLOB.bite_venom_types, previous_choice, strict_modern = TRUE, option_details = details, window_width = 800, window_height = 480)
-		if(!(choice in GLOB.bite_venom_types) || QDELETED(editor) || editor.client != parent || default_slot != editing_slot || !has_quirk(quirk_type) || bite_venom_choice != previous_choice || choice == previous_choice)
+		if(!(choice in GLOB.bite_venom_types) || QDELETED(editor) || !owns_customization(editor) || default_slot != editing_slot || !has_quirk(quirk_type) || bite_venom_choice != previous_choice || choice == previous_choice)
 			return
 		save_to_history()
 		bite_venom_choice = choice
-		open_vices_menu(editor)
+		customization_changed(editor)
 		return
 
 	if(href_list["gnoll_tracking_action"] == "configure")

@@ -171,9 +171,8 @@
 	return TRUE
 
 // Checking if the unit can bite
-/mob/living/carbon/human/proc/can_bite()
-	// if(mouth?.muteinmouth && mouth?.type != /obj/item/grabbing/bite) // This one allows continued first biting rather than having to chew
-	if(mouth?.muteinmouth)
+/mob/living/carbon/human/proc/can_bite(obj/item/grabbing/bite/held_bite)
+	if(mouth != held_bite && mouth?.muteinmouth)
 		return FALSE
 	for(var/obj/item/grabbing/grab in grabbedby) // Grabbed by the mouth
 		if(grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH)
@@ -234,11 +233,13 @@
 ///Chewing after bite
 ///User is the one biting.
 /obj/item/grabbing/bite/proc/bitelimb(mob/living/carbon/human/user) //implies limb_grabbed and sublimb are things
+	if(!istype(user) || user.mouth != src)
+		return FALSE
 	var/datum/species/dullahan/user_species
-	if(isdullahan(user) && ishuman(grabbed))
+	if(isdullahan(user))
+		user_species = user.dna.species
+	if(user_species && ishuman(grabbed))
 		var/mob/living/carbon/human/target_human = grabbed
-		var/mob/living/carbon/human/user_human = user
-		user_species = user_human.dna.species
 		var/obj/item/bodypart/head/dullahan/user_head = user_species.my_head
 
 		var/same_tile = (get_turf(user_head) == get_turf(target_human))
@@ -251,9 +252,25 @@
 		return
 	if(world.time <= user.next_move)
 		return
-	/*if(!user.can_bite()) // If this is enabled, check can_bite or else won't be able to chew after biting
-		to_chat(user, span_warning("My mouth has something in it."))
-		return FALSE*/
+	if(HAS_TRAIT(user, TRAIT_NO_BITE))
+		to_chat(user, span_warning("I can't bite."))
+		return FALSE
+	if(!user.can_bite(src))
+		to_chat(user, span_warning("My mouth is blocked."))
+		return FALSE
+	if(!HAS_TRAIT(user, TRAIT_BITERHELM))
+		if(user_species?.headless)
+			var/obj/item/bodypart/head/dullahan/detached_head = user_species.my_head
+			if(QDELETED(detached_head))
+				return FALSE
+			for(var/slot in detached_head.head_items)
+				var/obj/item/gear = detached_head.head_items[slot]
+				if(gear?.surgery_cover && zone2covered(BODY_ZONE_PRECISE_MOUTH, gear.body_parts_covered_dynamic))
+					to_chat(user, span_warning("My mouth is blocked."))
+					return FALSE
+		else if(!get_location_accessible(user, BODY_ZONE_PRECISE_MOUTH, ignored_item = src))
+			to_chat(user, span_warning("My mouth is blocked."))
+			return FALSE
 
 	user.changeNext_move(CLICK_CD_GRABBING)
 	user.break_invisibility()
