@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Cerberus, Imp, Greater Hound, and Penumbral Stalker no longer have a placeholder spell. The familiar picker shows their summoner buffs."
+  - bugfix: "Devil's Luck now grants the Imp’s summoner +1 Luck."
