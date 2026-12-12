@@ -154,7 +154,9 @@
 /mob/living/carbon/human/species/werewolf/death(gibbed, nocutscene = FALSE)
 	if(werewolf_untransform(TRUE, gibbed, nocutscene))
 		return
-	return ..()
+	. = ..()
+	if(stat == DEAD)
+		update_daylight_exposure()
 
 /mob/living/carbon/human/proc/werewolf_transform()
 	if(!mind)
@@ -308,6 +310,7 @@
 	ADD_TRAIT(W, TRAIT_EXTREME_TEMPERATURE_IMMUNE, TRAIT_GENERIC)
 
 	form?.apply_to_transformation(W, src)
+	W.start_daylight_tracking()
 	invisibility = oldinv
 
 /mob/living/carbon/human/species/werewolf/could_speak_in_language(datum/language/dt)
@@ -321,6 +324,8 @@
 	var/turf/destination = get_turf(src)
 	if(!istype(original_body) || QDELETED(original_body) || !destination)
 		return FALSE
+	if(istype(wolf))
+		wolf.stop_daylight_tracking()
 	for(var/datum/charflaw/vice as anything in vices)
 		vice.on_removal(src)
 	QDEL_LIST(vices)
