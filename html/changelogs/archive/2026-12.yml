@@ -543,3 +543,99 @@
   - rscadd: Familiar lore terms in understood in-character speech now show definitions
       on hover.
   - rscadd: The Encyclopedia now has a Glossary with the same terms and definitions.
+2026-12-12:
+  GarrusVakarian:
+  - rscadd: u can now eat samd
+  - balance: Removed infinite stamina, strong kick and no damage slowdown from werewolves.
+  - map: Smollhill manor has a new basement floor.
+  Guidesu:
+  - rscadd: You are able to tie people underneath your belly as taur if you hold them
+      with one hand and click the rope/chain on yourself with the free hand.
+  _Rarity:
+  - rscadd: The Second Voice quirk now lets you customize and preview a second vocal
+      bark.
+  - qol: Characters mumble when they try to speak through a gag, muzzle, or mouth
+      grab.
+  - qol: Blocked speech shows the unsent message privately to the speaker.
+  - rscadd: Wild Familiars can also choose to spawn at the Adventurer Carriage.
+  - bugfix: Wild Familiars will no longer spawn at the Cursed Mire mana fountain.
+  - bugfix: "Fixed raised coifs turning invisible while wearing Ravox\u2019s tabard\
+      \ gorget."
+  - rscadd: Added per-slot customization for Gnolls, Dragons, Familiars, and Werewolves.
+  - qol: Familiar Preferences now shows clickable previews for all Familiar types.
+  - qol: Added new Say and Emote keybinds that use your Second Voice for a single
+      message.
+  mypingishuge:
+  - bugfix: (CentralSmith) Taking off a temporary cloak hood drops its cosmetic attachments.
+  - balance: (wikimody) Sawbones gains +3 Perception in place of +3 Fortune.
+  - balance: (AlucardHellsingChapel) Reduce the durability of the Avantyne billhook,
+      kriegmesser, greatsword and longsword.
+  - qol: (Xander3359) Dust Runner and Bomb Supply packages refill as the cycle progresses.
+  - qol: (ophaq) Death's Door takes eligible carried passengers along. Necran spades
+      can Scoop one-handed, and Locate Corpse gives areas and distances with a lower
+      cooldown and devotion cost.
+  - bugfix: Death's Door stops interrupted portal interactions and leaves undead passengers
+      behind at the shrine.
+  - admin: (Useroth) Add LoudAsay and admin mentions.
+  - bugfix: (Useroth) Reset prosthetic limbs and resting posture when reusing the
+      character preview.
+  - bugfix: (RandomGooberCoder) Summon Weapon can recall a marked blade from its scabbard.
+  - balance: (AlucardHellsingChapel) New Moon Spellblades lose their Constitution
+      penalty.
+  - bugfix: (AlucardHellsingChapel) Hairpins can stab using their stab intent.
+  - rscadd: (IronDragoon) Seal Bearer and Intellectual stash a custom seal and the
+      supplies to use it.
+  - image: (ronfino) Characters flinch away from damaging melee hits.
+  - qol: (ronfino) Animate loose item placement and let players drag loose items to
+      an adjacent tile.
+  - bugfix: (AlucardHellsingChapel) Use a detached Revenant head's location for mouth
+      reach checks.
+  - rscadd: (MrShibaa) Add hidden dagger bracers and give leather versions to the
+      Confessor and Inspector.
+  - map: (IronDragoon) Add Dunworld's court chaplain tower and Whitevein gambling
+      machines.
+  - rscadd: (SirSwagmeyer) Add Psydonic relics, siege stakes, and Litanies for blessing
+      weapons. Expand Marquette stock.
+  - balance: (SirSwagmeyer) Revise Inquisition role loadouts, arrival-slip payouts
+      and red-tallow bonuses.
+  - sound: (SirSwagmeyer) Add separate combat music for the Inspector and Arbiter.
+  - rscadd: (AlucardHellsingChapel) Add Chosen of Matthios and Golden Serpent, the
+      Gilded Dragon form, and new Matthios miracles, ritual equipment and summoned
+      tools.
+  - server: (Useroth) Modernize subsystem startup and database pooling, with optional
+      server performance telemetry.
+  - qol: "The sapling badge now appears directly above the character\u2019s name in\
+      \ examine."
+  - rscadd: Added an account toggle to keep your sapling badge visible at any PQ.
+  - qol: Cerberus, Imp, Greater Hound, and Penumbral Stalker no longer have a placeholder
+      spell. The familiar picker shows their summoner buffs.
+  - bugfix: "Devil's Luck now grants the Imp\u2019s summoner +1 Luck."
+  - qol: The Secrets picker shows all eight antagonist choices, and the editor explains
+      that Secrets can be written as OOC notes.
+  - bugfix: Chat saves a second local snapshot so more of the log can be recovered
+      after a crash or sudden disconnect.
+  - rscadd: Metal Constructs and Dolls can now play selected court and military roles,
+      including Knight, Marshal, Veteran, and Ruler.
+  - rscadd: Neophytes, Godsblood Witches, Excommunicated Vagabonds, Sworn Missionaries,
+      Heretic Monks, and Spirit Caller Wild Witches can choose the Eclectic miracle
+      path.
+  - bugfix: Eclectic research respects class tier limits when granting patron traits.
+  - balance: Taur lower bodies have twice the limb health and follow the normal wound
+      bleeding caps, including when armored.
+  - bugfix: Moth wings keep their base color and gradients after revival.
+  - bugfix: Hide the misplaced bloody-hands overlay on werewolves and gnolls.
+  - rscadd: Use *combat to propose a light-hearted fight, lewd fight, or emote battle
+      to nearby witnesses.
+  - qol: Combat chat shows which taur leg or foot was struck by a weapon or punch.
+      Taur Body Type and injury examine explain the shared lower-body health.
+  - qol: "The familiar species picker now shows each familiar\u2019s sprite and abilities\
+      \ before you choose."
+  - bugfix: List pickers choose the highlighted result reliably, and failed popups
+      no longer lock preferences.
+  - bugfix: The glossary and trade descriptions identify Rockhill as a duchy. The
+      glossary distinguishes it from Rotwood Vale and describes the wilds around Rockhill.
+  - rscadd: Treefather, Dreamwalker, Murderwood, Cursed Mire, Dendor's Madness, Lux,
+      and Arcyne now have glossary definitions and speech tooltips.
+  - bugfix: Campfires show pots, pans, food, and stew colors again.
+  - qol: Crafting tooltips explain how to pin recipes for the round and save them
+      across rounds.

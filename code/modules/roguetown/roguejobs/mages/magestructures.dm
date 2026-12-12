@@ -132,6 +132,8 @@
 	max_integrity = 0	// Things with 0 max_integrity cannot be destroyed.
 	pixel_x = -16
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF | FREEZE_PROOF // Just to make doubly sure it can't be destroyed or damaged.
+	/// Whether wild familiars can enter the round near this fountain.
+	var/allow_familiar_spawns = TRUE
 
 /obj/structure/well/fountain/mana/onbite(mob/user)
 	if(isliving(user))

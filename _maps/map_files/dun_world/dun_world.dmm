@@ -141572,7 +141572,279 @@
 /obj/structure/curtain/directional/red,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/manor)
-
+"osD" = (
+/obj/effect/decal/cobbleedge{
+	dir = 8;
+	icon_state = "borderfall";
+	pixel_x = -8
+	},
+/obj/structure/roguemachine/lottery_roguetown{
+	pixel_y = 0;
+	pixel_x = -32
+	},
+/turf/open/floor/rogue/churchbrick,
+/area/rogue/indoors/town/bath)
+"alz" = (
+/obj/structure/mineral_door/wood/fancywood{
+	lockid = "church";
+	name = "Chaplain's Tower";
+	locked = 1
+	},
+/turf/open/floor/rogue/church,
+/area/rogue/indoors/town/manor)
+"bKK" = (
+/obj/structure/bed/rogue/inn/wool{
+	dir = 1
+	},
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"bOB" = (
+/obj/structure/roguewindow/openclose/reinforced{
+	dir = 4;
+	opacity = 0
+	},
+/obj/structure/curtain/directional/black{
+	dir = 4
+	},
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"chk" = (
+/obj/structure/table/wood/fancy/royalblack,
+/obj/item/paper/scroll,
+/obj/item/natural/feather,
+/obj/item/candle/candlestick/silver/lit{
+	pixel_y = 21
+	},
+/turf/open/floor/carpet/royalblack,
+/area/rogue/indoors/town/manor)
+"coi" = (
+/obj/structure/table/finestone,
+/obj/structure/fluff/psycross{
+	pixel_y = 18
+	},
+/obj/machinery/light/rogue/candle/floorcandle,
+/turf/open/floor/rogue/church,
+/area/rogue/indoors/town/manor)
+"dHz" = (
+/obj/structure/fluff/walldeco/customflag{
+	pixel_y = 32
+	},
+/turf/open/floor/rogue/cobblerock{
+	smooth = 0
+	},
+/area/rogue/outdoors/exposed/town/keep)
+"eaX" = (
+/obj/structure/fluff/railing/border{
+	dir = 4
+	},
+/obj/structure/fluff/walldeco/customflag{
+	pixel_y = 32
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors/town/roofs/keep)
+"fFm" = (
+/obj/structure/flora/roguegrass/herb/mentha,
+/obj/structure/flora/roguegrass/herb/rosa{
+	pixel_y = 3
+	},
+/obj/structure/flora/roguegrass/herb/hypericum,
+/obj/structure/flora/roguegrass/herb/mentha{
+	pixel_x = 17
+	},
+/obj/structure/flora/roguegrass/herb/rosa{
+	pixel_x = 17;
+	pixel_y = 3
+	},
+/obj/structure/flora/roguegrass/herb/hypericum{
+	pixel_x = 17
+	},
+/turf/closed/wall/mineral/rogue/stonebrick,
+/area/rogue/indoors/town/manor)
+"fGf" = (
+/obj/structure/bed/rogue/inn/double,
+/obj/item/bedsheet/rogue/fabric_double,
+/obj/machinery/light/rogue/candle/weak,
+/turf/open/floor/carpet/royalblack,
+/area/rogue/indoors/town/manor)
+"gvE" = (
+/obj/structure/flora/roguegrass,
+/turf/closed/wall/mineral/rogue/stonebrick,
+/area/rogue/indoors/town/manor)
+"ikO" = (
+/obj/machinery/light/rogue/candle/weak,
+/turf/open/transparent/openspace,
+/area/rogue/indoors/town/manor)
+"iCk" = (
+/obj/structure/chair/wood/rogue/chair3{
+	dir = 8
+	},
+/turf/open/floor/carpet/royalblack,
+/area/rogue/indoors/town/manor)
+"iDF" = (
+/obj/structure/chair/wood/rogue/chair3,
+/obj/machinery/light/rogue/candle/blue,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/manor)
+"iQw" = (
+/obj/structure/fluff/railing/corner,
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"iWJ" = (
+/obj/structure/stairs/stone/ccwdown,
+/obj/structure/stairs/stone{
+	dir = 8;
+	layer = 1
+	},
+/turf/open/floor/rogue/church,
+/area/rogue/indoors/town/manor)
+"jCe" = (
+/obj/machinery/light/rogue/candle/weak,
+/turf/open/floor/carpet/royalblack,
+/area/rogue/indoors/town/manor)
+"jJX" = (
+/obj/structure/bed/rogue/inn/wool,
+/obj/structure/spider/stickyweb,
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"kxg" = (
+/obj/structure/fluff/railing/border{
+	dir = 8
+	},
+/obj/structure/fluff/walldeco/customflag{
+	pixel_y = 32
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors/town/roofs/keep)
+"mjM" = (
+/obj/structure/mineral_door/wood/fancywood{
+	lockid = "manor";
+	name = "East Wing Entrance"
+	},
+/turf/open/floor/rogue/concrete,
+/area/rogue/outdoors/exposed/town/keep)
+"njl" = (
+/obj/structure/roguewindow/openclose/reinforced{
+	dir = 1;
+	opacity = 0
+	},
+/obj/structure/curtain/directional/black{
+	dir = 1
+	},
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"nux" = (
+/obj/structure/mineral_door/wood/fancywood{
+	lockid = "church";
+	name = "Chaplain's Tower";
+	locked = 1
+	},
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"nwu" = (
+/obj/structure/chair/wood/rogue/chair3{
+	dir = 1
+	},
+/turf/open/floor/rogue/church,
+/area/rogue/indoors/town/manor)
+"nWX" = (
+/obj/structure/spider/stickyweb,
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"oFO" = (
+/obj/structure/stairs/stone/ccwdown{
+	dir = 4
+	},
+/obj/structure/stairs/stone{
+	dir = 8;
+	layer = 1
+	},
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"pSY" = (
+/obj/structure/bondage/gloryhole{
+	color = "#97999c";
+	desc = "A wooden partition with a non-suspicious hole. For exchanging confessions and counsel";
+	name = "consultation hole";
+	opacity = 1
+	},
+/obj/structure/curtain/red{
+	color = "#8A0A00";
+	icon_state = "curtain-closed";
+	open = 0
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/manor)
+"qaL" = (
+/turf/open/floor/rogue/church,
+/area/rogue/indoors/town/manor)
+"qvj" = (
+/obj/structure/fluff/railing/border/west,
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"rfG" = (
+/obj/effect/decal/carpet{
+	dir = 4;
+	pixel_x = -2;
+	pixel_y = -8
+	},
+/obj/machinery/light/rogue/candle/weak/r,
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"sXw" = (
+/obj/structure/stationary_bell{
+	pixel_y = -16;
+	pixel_x = -32
+	},
+/turf/open/floor/rogue/concrete,
+/area/rogue/indoors/town/manor)
+"tjr" = (
+/obj/machinery/light/rogue/candle/floorcandle/alt{
+	pixel_y = 7
+	},
+/obj/structure/fluff/walldeco/painting/seraphina{
+	pixel_y = 32
+	},
+/turf/open/floor/rogue/church,
+/area/rogue/indoors/town/manor)
+"tIs" = (
+/obj/effect/decal/carpet{
+	dir = 4;
+	pixel_x = 10;
+	pixel_y = -8
+	},
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
+"uwY" = (
+/turf/closed/wall/mineral/rogue/decowood,
+/area/rogue/indoors/town/manor)
+"vnE" = (
+/obj/structure/fluff/walldeco/customflag{
+	pixel_y = 32
+	},
+/turf/open/floor/rogue/rooftop/north,
+/area/rogue/outdoors/town/roofs/keep)
+"vVJ" = (
+/obj/structure/spider/stickyweb,
+/turf/open/floor/rogue/concrete,
+/area/rogue/indoors/town/manor)
+"wYM" = (
+/obj/structure/fluff/walldeco/customflag{
+	pixel_y = 32
+	},
+/turf/closed/wall/mineral/rogue/stone/moss,
+/area/rogue/outdoors/exposed/town/keep)
+"xiT" = (
+/obj/structure/mineral_door/wood/fancywood{
+	lockid = "church";
+	name = "Chaplain's Tower";
+	locked = 1
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/manor)
+"xjI" = (
+/obj/structure/fluff/railing/border/north,
+/turf/open/floor/rogue/ruinedwood/herringbone,
+/area/rogue/indoors/town/manor)
 (1,1,1) = {"
 yjO
 yjO
@@ -212310,9 +212582,9 @@ scu
 osF
 wtO
 hSr
-lzu
-mmK
-hSr
+osD
+osD
+osD
 wtO
 scu
 moe
@@ -473516,7 +473788,7 @@ afY
 afY
 afY
 afY
-afY
+jsi
 afY
 afY
 afY
@@ -473967,11 +474239,11 @@ rMf
 vAw
 afY
 afY
-afY
-jsi
-afY
-afY
-afY
+vxe
+qkv
+qkv
+vxe
+vxe
 afY
 fAh
 xAE
@@ -474418,13 +474690,13 @@ rMf
 rXj
 rUX
 rMf
-kAx
 vxe
-vxe
+wQz
+iDF
+pSY
+nwu
+wQz
 qkv
-rMf
-afY
-afY
 afY
 weQ
 upS
@@ -474872,11 +475144,11 @@ cgJ
 szY
 vxe
 vxe
-bPZ
-qkv
+xiT
 vxe
-cvp
-afY
+alz
+vxe
+vxe
 afY
 weQ
 upS
@@ -475323,13 +475595,13 @@ vxe
 vxe
 dWc
 vxe
-cLg
-wQz
-bPZ
+iWJ
+qaL
+uwY
+jCe
+chk
 vxe
-nIx
-afY
-afY
+dHz
 weQ
 upS
 vmi
@@ -475775,13 +476047,13 @@ pHo
 ggu
 cHh
 vxe
-uQS
-dth
-qkv
-qkv
-dMG
-afY
-afY
+coi
+qaL
+alz
+fAA
+iCk
+vxe
+gpP
 weQ
 upS
 vmi
@@ -476227,12 +476499,12 @@ qIt
 dbO
 tBK
 vxe
-qdX
-vxe
-vxe
-eHd
-afY
-afY
+tjr
+qaL
+uwY
+fGf
+wQz
+qkv
 afY
 weQ
 upS
@@ -476679,11 +476951,11 @@ qIt
 qIt
 qIt
 qIt
-rvU
-qIt
-wdE
-kAx
-afY
+alz
+vxe
+fFm
+gvE
+qkv
 afY
 weQ
 pNj
@@ -477132,8 +477404,8 @@ kdS
 ebZ
 kdS
 ugj
-fIz
-tnM
+ugj
+eeO
 rMf
 afY
 afY
@@ -477583,9 +477855,9 @@ ugj
 kdS
 kdS
 kdS
+ugj
 aWL
-fIz
-uQf
+wYM
 afY
 afY
 afY
@@ -478036,8 +478308,8 @@ jiA
 jiA
 jiA
 jiA
-vET
-afY
+jiA
+mjM
 afY
 afY
 weQ
@@ -478488,8 +478760,8 @@ lzQ
 lzQ
 lzQ
 lzQ
-vET
-afY
+lzQ
+mjM
 afY
 afY
 kCX
@@ -584704,7 +584976,7 @@ uwN
 tgI
 doE
 vxe
-nEI
+eaX
 ifO
 vmi
 vmi
@@ -588320,7 +588592,7 @@ gZY
 pET
 ush
 vxe
-kWZ
+kxg
 wkI
 vmi
 vmi
@@ -589228,11 +589500,11 @@ vmi
 vmi
 vmi
 vmi
-vmi
-vmi
-vmi
-vmi
-vmi
+vxe
+vxe
+bOB
+vxe
+vxe
 vmi
 vmi
 vmi
@@ -589679,14 +589951,14 @@ vmi
 vmi
 vmi
 vmi
-vmi
 vxe
-xXW
+wQz
+bKK
+tIs
+bKK
+wQz
 vxe
-vmi
-vmi
-vmi
-vmi
+gWX
 vmi
 vmi
 vmi
@@ -590132,12 +590404,12 @@ vxe
 dBD
 vxe
 vxe
+oFO
+nWX
+ary
+vVJ
+qdX
 vxe
-bnE
-vxe
-vxe
-vmi
-vmi
 vmi
 vmi
 vmi
@@ -590584,12 +590856,12 @@ uBe
 uBe
 uYr
 vxe
-fSz
-lxg
-cPl
-cXk
-vmi
-vmi
+ikO
+xjI
+nWX
+qdX
+sXw
+njl
 vmi
 vmi
 vmi
@@ -591036,12 +591308,12 @@ uBe
 ivO
 vxe
 vxe
-xrk
-eRB
+qvj
+iQw
+ary
+qdX
+qdX
 vxe
-vxe
-vmi
-vmi
 vmi
 vmi
 vmi
@@ -591488,13 +591760,13 @@ uBe
 uBe
 iKG
 vxe
-qQU
+nWX
+jJX
+rfG
+jJX
+wQz
 vxe
-vxe
-vmi
-vmi
-vmi
-vmi
+gWX
 vmi
 vmi
 vmi
@@ -591940,11 +592212,11 @@ vxe
 skw
 vxe
 vxe
-ary
+nux
 qIt
-vmi
-vmi
-vmi
+vxe
+vxe
+vxe
 vmi
 vmi
 vmi
@@ -592846,7 +593118,7 @@ iCZ
 ary
 ary
 qIt
-vmi
+gWX
 vmi
 vmi
 vmi
@@ -595106,7 +595378,7 @@ cEN
 cEN
 qIt
 qIt
-wqh
+vnE
 wqh
 wqh
 wqh

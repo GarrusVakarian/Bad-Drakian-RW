@@ -4,6 +4,7 @@
 	var/familiar_name
 	var/familiar_specie
 	var/familiar_color = "FFFFFF" // Default color
+	var/familiar_voice_color = "a0a0a0"
 	var/familiar_headshot_link
 	var/familiar_flavortext
 	var/familiar_flavortext_display
@@ -27,9 +28,15 @@
 	. = ..()
 	prefs = passed_prefs
 
+/datum/familiar_prefs/proc/get_champion_profile()
+	return prefs?.gallery_form_owner(GALLERY_FORM_FAMILIAR)
+
 /// A familiar needs a name, a description and a type before it can be queued or spawned.
 /datum/familiar_prefs/proc/has_required_details()
-	return familiar_name && familiar_flavortext && familiar_specie
+	if(!familiar_name || !familiar_specie)
+		return FALSE
+	var/datum/champion_profile/profile = get_champion_profile()
+	return length(profile ? profile.flavortext : familiar_flavortext) > 0
 
 /datum/familiar_prefs/proc/has_valid_spawn_profile()
 	return has_required_details() && ispath(GLOB.familiar_player_types[familiar_specie], /mob/living/carbon/human/species/familiar)
@@ -57,13 +64,16 @@
 			return "I already have a living familiar."
 	return null
 
-/// Lets a lobby player enter the round directly as their familiar, next to a mana fountain.
+/// Lets a lobby player enter the round directly as their familiar at their selected spawn location.
 /datum/familiar_prefs/proc/spawn_as_familiar(mob/user)
 	var/block_reason = get_free_spawn_block_reason(user)
 	if (block_reason)
 		to_chat(user, span_warning(block_reason))
 		return FALSE
-	var/confirm = alert(user, "Enter the world as [familiar_name] beside a mana fountain? You will leave the lobby.", "Spawn as Familiar", "Yes", "No")
+	var/mob/dead/new_player/player = user
+	var/spawn_at_carriage = player.familiar_spawn_at_carriage
+	var/destination = spawn_at_carriage ? "at the adventurer carriage" : "beside a random mana fountain"
+	var/confirm = alert(user, "Enter the world as [familiar_name] [destination]? You will leave the lobby.", "Spawn as Familiar", "Yes", "No")
 	if (confirm != "Yes")
 		return FALSE
 
@@ -71,9 +81,9 @@
 	if (block_reason)
 		to_chat(user, span_warning(block_reason))
 		return FALSE
-	var/turf/spawn_turf = get_familiar_fountain_spawn_turf()
+	var/turf/spawn_turf = spawn_at_carriage ? get_familiar_carriage_spawn_turf() : get_familiar_fountain_spawn_turf()
 	if (!spawn_turf)
-		to_chat(user, span_warning("There is no mana fountain to appear beside."))
+		to_chat(user, span_warning(spawn_at_carriage ? "The adventurer carriage spawn is unavailable." : "There is no open space beside a mana fountain."))
 		return FALSE
 
 	var/client/spawning_client = user.client
@@ -87,14 +97,12 @@
 	GLOB.familiar_queue -= spawning_client
 	return TRUE
 
-/datum/familiar_prefs/proc/get_familiar_preview_html()
-	if(!familiar_specie)
-		return ""
-
+/// Render the same sprite for the species picker and the larger character preview.
+/proc/get_familiar_preview_icon(familiar_type, tint, single_frame = FALSE)
 	var/preview_state
 	var/preview_alpha = 255
 	var/preview_icon = 'icons/roguetown/mob/familiars.dmi'
-	switch(familiar_specie)
+	switch(familiar_type)
 		if(/mob/living/simple_animal/pet/familiar/pondstone_toad)
 			preview_state = "pondstone"
 		if(/mob/living/simple_animal/pet/familiar/mist_lynx)
@@ -158,114 +166,165 @@
 			preview_state = "infernal_blade"
 			preview_icon = 'icons/roguetown/mob/ochre_familiars.dmi'
 	if(!preview_state)
-		return ""
+		return null
 
+	if(single_frame)
+		// Animated states can also have moving frames. Use the first idle frame for thumbnails.
+		preview_icon = icon(preview_icon, preview_state, SOUTH, 1, FALSE)
+		preview_state = ""
 	var/image/preview = image(preview_icon, null, preview_state)
 	preview.alpha = preview_alpha
-	preview.color = "#[familiar_color]"
-	var/icon/flat_preview = getFlatIcon(preview, no_anim = TRUE)
+	preview.color = tint
+	return getFlatIcon(preview, no_anim = TRUE)
+
+/datum/familiar_prefs/proc/get_familiar_preview_html()
+	var/icon/flat_preview = get_familiar_preview_icon(familiar_specie, "#[familiar_color]")
+	if(!flat_preview)
+		return ""
 	flat_preview.Scale(flat_preview.Width() * 4, flat_preview.Height() * 4)
 	return "<div align='center'><img src='data:image/png;base64, [icon2base64(flat_preview)]' width='256px' height='256px' style='image-rendering: pixelated; image-rendering: crisp-edges;'></div>"
 
+/// The uncolored type thumbnails are shared by every slot.
+/datum/familiar_prefs/proc/get_familiar_type_previews(href)
+	var/static/list/thumbnails = list()
+	var/list/types = GLOB.familiar_types
+	var/columns = CEILING(length(types) / 3, 1)
+	var/list/page = list("<h3>Familiar type previews</h3><table style='width:100%; table-layout:fixed'><tr>")
+	for(var/index in 1 to length(types))
+		if(index > 1 && (index - 1) % columns == 0)
+			page += "</tr><tr>"
+		var/label = types[index]
+		var/familiar_type = types[label]
+		if(!thumbnails[familiar_type])
+			var/icon/preview = get_familiar_preview_icon(familiar_type, single_frame = TRUE)
+			if(preview)
+				thumbnails[familiar_type] = "<img src='data:image/png;base64, [icon2base64(preview)]' width='48' height='48' alt='' style='image-rendering:pixelated; image-rendering:crisp-edges'><br>"
+		var/current = familiar_type == familiar_specie ? " aria-current='true' style='font-weight:bold'" : ""
+		page += "<td align='center' valign='top' style='word-wrap:break-word'><a href='[href];preference=familiar_specie;task=select_preview;type_name=[url_encode(label)]'[current]>[thumbnails[familiar_type] || ""][html_encode(label)]</a></td>"
+	page += "</tr></table>"
+	return page.Join()
+
 /datum/familiar_prefs/proc/fam_show_ui(mob/user)
 	var/client/client = user?.client || prefs?.parent
-	if (!client)
+	if(client?.prefs != prefs || prefs?.familiar_prefs != src)
 		return
 
-	var/list/dat = list()
-	dat += "<table width='100%'><tr><td width='55%' valign='top'>"
-		// --- Familiar species display using mapping ---
-	if (familiar_specie && GLOB.familiar_display_names[familiar_specie])
-		var/specie_type = GLOB.familiar_display_names[familiar_specie] ? GLOB.familiar_display_names[familiar_specie] : "Unknown Species"
-		dat += "<div align='center'><font size=4 color='#bbbbbb'>[specie_type]</font></div>"
-
-	dat += "<br><b>Familiar Name:</b> <a href='?_src_=familiar_prefs;preference=familiar_name;task=input'>[familiar_name] (Set name)</a>"
-
-	// --- Pronoun selection ---
-	var/list/pronoun_display = list(
-		HE_HIM = "he/him",
-		SHE_HER = "she/her",
-		THEY_THEM = "they/them",
-		IT_ITS = "it/its"
+	var/link = "?_src_=familiar_prefs;generation=[prefs.character_gallery_generation]"
+	var/display_name = GLOB.familiar_display_names[familiar_specie] || "Select familiar type"
+	var/name_label = html_encode(familiar_name || "Set name")
+	var/static/list/pronoun_labels = list(HE_HIM = "He/Him", SHE_HER = "She/Her", THEY_THEM = "They/Them", IT_ITS = "It/Its")
+	var/pronoun_label = pronoun_labels[familiar_pronouns] || "They/Them"
+	var/list/page = list(
+		"<table width='100%'><tr><td width='55%' valign='top'>",
+		"<b>Name:</b> <a href='[link];preference=familiar_name;task=input'>[name_label]</a><br>",
+		"<b>Pronouns:</b> <a href='[link];preference=familiar_pronouns;task=select'>[pronoun_label]</a><br>",
+		"<b>Familiar type:</b> <a href='[link];preference=familiar_specie;task=select'>[html_encode(display_name)]</a><br>",
+		"<b>Familiar color:</b> <a href='[link];preference=familiar_color;task=input' title='Familiar color'>[form_preferences_color_swatch(familiar_color)]</a><br>",
+		"<b>Voice color:</b> <a href='[link];action=voice_color' title='Voice color'>[form_preferences_color_swatch(familiar_voice_color)]</a><br>",
 	)
-	var/selected_pronoun = pronoun_display[familiar_pronouns] ? pronoun_display[familiar_pronouns] : "they/them"
-	dat += "<br><b>Pronouns:</b> <a href='?_src_=familiar_prefs;preference=familiar_pronouns;task=select'>[selected_pronoun]</a>"
+	page += form_anatomy_rows(genitals, "[link];action=choose_anatomy")
 
-	dat += "<br><b>Familiar Headshot:</b> <a href='?_src_=familiar_prefs;preference=familiar_headshot;task=input'>Change</a>"
-	if (familiar_headshot_link)
-		dat += "<br><img src='[familiar_headshot_link]' width='100px' height='100px'>"
+	page += "<br><a href='[link];action=character_customization'>Traits &amp; Loadout</a><br>"
+	var/datum/preferences/form_customization/familiar/form = prefs.get_form_customization(/datum/preferences/form_customization/familiar)
+	page += champion_profile_links("byond://?src=[REF(form)]", title = "Familiar Profile")
 
-	dat += "<br><b>Flavortext:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_flavortext;task=input'>Change</a>"
-
-	dat += "<br><b>NSFW Flavortext:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_nsfwflavortext;task=input'>Change</a>"
-
-	dat += "<br><b>OOC Notes:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_ooc_notes;task=input'>Change</a>"
-
-	dat += "<br><b>ERP Preferences:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_erpprefs;task=input'>Change</a>"
-
-	dat += "<br><b>Rumours & Noble Gossip:</b> <a href='?_src_=familiar_prefs;preference=familiar_rumour;task=input'>Set Rumours</a> <a href='?_src_=familiar_prefs;preference=familiar_gossip;task=input'>Set Gossip</a>"
-
-	dat += "<br><b>Familiar OOC Extra:</b> <a href='?_src_=familiar_prefs;preference=formathelp;task=input'>(?)</a> <a href='?_src_=familiar_prefs;preference=familiar_ooc_extra;task=input'>Change</a>"
-
-	var/display_name = "None selected"
-	var/list/all_types = GLOB.familiar_types
-	for (var/name in all_types)
-		if (all_types[name] == familiar_specie)
-			display_name = name
-			break
-	dat += "<br><b>Selected Familiar Type:</b> <a href='?_src_=familiar_prefs;preference=familiar_specie;task=select'>[display_name]</a>"
-	dat += "<br><b>Genitals:</b><br>"
-	var/list/genital_options = list(
-		"Penis" = "penis",
-		"Vagina" = "vagina",
-		"Breasts" = "breasts"
-	)
-	for (var/genital_label in genital_options)
-		var/genital_id = genital_options[genital_label]
-		var/status = genitals[genital_id] ? "Yes" : "No"
-		var/toggle_action = genitals[genital_id] ? "disable" : "enable"
-		dat += "&nbsp;&nbsp;[genital_label]: [status] "
-		dat += "<a href='?_src_=familiar_prefs;action=toggle_genital;genital=[genital_id];toggle=[toggle_action]'>[toggle_action == "enable" ? "Enable" : "Disable"]</a><br>"
-	dat += "<br><b>Familiar Color:</b> <span style='border: 1px solid #161616; background-color: #[familiar_color];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=familiar_prefs;preference=familiar_color;task=input'>Change</a>"
-	if (familiar_specie)
-		var/lore_blurb = GLOB.familiar_lore_blurbs[familiar_specie]
-		if (lore_blurb)
-			dat += "<br><i><b>Lore inspiration:</b> [lore_blurb]</i>"
-
-		var/list/ability_blurbs = GLOB.familiar_ability_blurbs[familiar_specie]
-		if (ability_blurbs)
-			dat += "<br><b>Abilities:</b>"
-			for (var/ability_name in ability_blurbs)
-				dat += "<details><summary>[ability_name]</summary><div>[ability_blurbs[ability_name]]</div></details>"
-
-	if (client in GLOB.familiar_queue)
-		dat += "<br><a href='?_src_=familiar_prefs;preference=familiar_queue;task=leave'>Leave Queue</a>"
+	page += "<h3>Play as Familiar</h3>"
+	if(client in GLOB.familiar_queue)
+		page += "<a href='[link];preference=familiar_queue;task=leave'>Leave Queue</a><br>"
 	else
-		dat += "<br><a href='?_src_=familiar_prefs;preference=familiar_queue;task=join'>Queue Up</a>"
-
-	if (isnewplayer(client.mob))
-		if (SSticker.IsRoundInProgress() && !SSticker.late_join_disabled)
-			dat += "<br><a href='?_src_=familiar_prefs;preference=familiar_spawn;task=spawn'>Spawn as Familiar</a>"
+		page += "<a href='[link];preference=familiar_queue;task=join'>Queue Up</a><br>"
+	if(isnewplayer(client.mob))
+		var/mob/dead/new_player/player = client.mob
+		if(player.familiar_spawn_at_carriage || length(GLOB.jobspawn_overrides["Adventurer"]))
+			var/fountain_option = player.familiar_spawn_at_carriage ? "<a href='[link];preference=familiar_spawn_location;task=fountain'>Random Mana Fountain</a>" : "<b>Random Mana Fountain</b>"
+			var/carriage_option = player.familiar_spawn_at_carriage ? "<b>Adventurer Carriage</b>" : "<a href='[link];preference=familiar_spawn_location;task=carriage'>Adventurer Carriage</a>"
+			page += "Wild Familiar spawn location<br>[fountain_option] | [carriage_option]<br>"
+		if(SSticker.IsRoundInProgress() && !SSticker.late_join_disabled)
+			page += "<a href='[link];preference=familiar_spawn;task=spawn'>Spawn as Familiar</a><br>"
 		else
-			dat += "<br><i>Spawning as a familiar is available once the round has started.</i>"
+			page += "<i>Spawning as a familiar is available once the round has started.</i><br>"
 
-	
-	dat += "</td><td width='45%' valign='top' align='center'><b>Preview</b>[get_familiar_preview_html()]</td></tr></table>"
-	var/datum/browser/popup = new(client?.mob, "Be a Familiar", "<center>Be a Familiar</center>", 700, 500)
-	popup.set_window_options("can_close=1")
-	popup.set_content(dat.Join())
-	popup.open()
+	page += "</td><td width='45%' valign='top' align='center'><b>Preview</b>[get_familiar_preview_html()]"
+	if(familiar_specie)
+		var/lore_blurb = GLOB.familiar_lore_blurbs[familiar_specie]
+		if(lore_blurb)
+			page += "<p><i><b>Lore inspiration:</b> [lore_blurb]</i></p>"
+		var/list/ability_blurbs = GLOB.familiar_ability_blurbs[familiar_specie]
+		if(length(ability_blurbs))
+			page += "<div align='left'><b>Abilities:</b>"
+			for(var/ability_name in ability_blurbs)
+				page += "<details><summary>[ability_name]</summary><div>[ability_blurbs[ability_name]]</div></details>"
+			page += "</div>"
+	page += "</td></tr></table>"
+	page += get_familiar_type_previews(link)
+	show_form_preferences_window(client.mob, "Be a Familiar", "Familiar Character Customization", page, 700, 600)
+
+/// The picker displays the default sprites. Cache these at native resolution by species.
+/datum/familiar_prefs/proc/get_familiar_species_picker_details(list/options)
+	var/static/list/thumbnail_cache = list()
+	var/list/details = list()
+	for(var/name in options)
+		var/mob/living/simple_animal/pet/familiar/familiar_type = options[name]
+		var/thumbnail = thumbnail_cache[familiar_type]
+		if(isnull(thumbnail))
+			var/icon/preview = get_familiar_preview_icon(familiar_type, single_frame = TRUE)
+			thumbnail = preview ? icon2base64(preview) : ""
+			thumbnail_cache[familiar_type] = thumbnail
+		var/list/ability_blurbs = GLOB.familiar_ability_blurbs[familiar_type]
+		var/list/abilities = list()
+		var/datum/status_effect/buff/familiar/buff_type = initial(familiar_type.buff_given)
+		var/atom/movable/screen/alert/buff_alert = buff_type ? initial(buff_type.alert_type) : null
+		for(var/ability_name in ability_blurbs)
+			if(ability_name == "Planar Abilities")
+				abilities += ability_blurbs[ability_name]
+			else if(buff_alert && ability_name == initial(buff_alert.name))
+				abilities += "[ability_name]: [ability_blurbs[ability_name]]"
+			else
+				abilities += ability_name
+		if(initial(familiar_type.flight_capable))
+			abilities |= "Flight"
+		details[name] = list(
+			"description" = GLOB.familiar_lore_blurbs[familiar_type],
+			"thumbnail" = thumbnail,
+			"subtitle" = jointext(abilities, " · "),
+		)
+	return details
 
 /datum/familiar_prefs/proc/fam_process_link(mob/user, list/href_list)
-	if(!user)
+	if(!prefs || user?.client?.prefs != prefs || prefs.familiar_prefs != src)
+		return
+	var/generation = text2num(href_list["generation"])
+	if(isnull(generation) || generation != prefs.character_gallery_generation)
+		fam_show_ui(user)
 		return
 
-	if(href_list["action"] == "toggle_genital")
-		var/genital = href_list["genital"]
-		var/toggle = href_list["toggle"]
-		if((genital in genitals) && (toggle in list("enable", "disable")))
-			genitals[genital] = (toggle == "enable")
-			fam_show_ui(user)
+	if(href_list["action"] == "character_customization")
+		var/datum/preferences/form_customization/form = prefs.get_form_customization(/datum/preferences/form_customization/familiar)
+		form.open_vices_menu(user)
+		return
+
+	if(href_list["action"] == "choose_anatomy")
+		var/part = href_list["part"]
+		if(!(part in genitals))
+			return
+		var/list/options = form_anatomy_options()
+		var/selected = tgui_input_list(user, "Choose your familiar's anatomy.", "Familiar Character Customization", options, default = find_key_by_value(options, genitals[part]))
+		if(!(selected in options) || user?.client?.prefs != prefs || prefs?.familiar_prefs != src || generation != prefs.character_gallery_generation)
+			return
+		genitals[part] = options[selected]
+		if(!prefs.save_familiar_customization())
+			to_chat(user, span_warning("Could not save familiar anatomy."))
+		fam_show_ui(user)
+		return
+
+	if(href_list["action"] == "voice_color")
+		var/selected = color_pick_sanitized(user, "Choose your familiar's voice color.", "Familiar Character Customization", "#[familiar_voice_color]")
+		if(!selected || user?.client?.prefs != prefs || prefs?.familiar_prefs != src || generation != prefs.character_gallery_generation)
+			return
+		familiar_voice_color = sanitize_hexcolor(selected)
+		if(!prefs.save_familiar_customization())
+			to_chat(user, span_warning("Could not save familiar voice color."))
+		fam_show_ui(user)
 		return
 
 	var/task = href_list["task"]
@@ -456,17 +515,31 @@
 					to_chat(user, "<span class='notice'>You have been removed from the Familiar queue.</span>")
 
 		if ("familiar_specie")
-			var/list/all_types = GLOB.familiar_types
+			var/client/choosing_client = user.client
+			if(!choosing_client || choosing_client.prefs?.familiar_prefs != src)
+				return
+			var/list/options = GLOB.familiar_types
+			var/previous_type = familiar_specie
+			var/choice
+			if(task == "select_preview")
+				choice = href_list["type_name"]
+			else
+				options = sort_list(options)
+				var/current_choice = find_key_by_value(options, previous_type)
+				choice = tgui_input_list(user, "Select a Familiar type:", "Familiar Type", options, default = current_choice, strict_modern = TRUE, option_details = get_familiar_species_picker_details(options))
+			if(QDELETED(src) || QDELETED(user) || user.client != choosing_client || choosing_client.prefs != prefs || prefs.familiar_prefs != src || generation != prefs.character_gallery_generation || familiar_specie != previous_type)
+				return
+			if(!istext(choice) || !(choice in options))
+				return
+			familiar_specie = options[choice]
+			to_chat(user, "<span class='notice'>Familiar type set to [html_encode(choice)]</span>")
+			log_game("[user] has set familiar type to [choice]")
 
-			var/choice = input(user, "Select a Familiar type:", "Familiar Type") as null|anything in all_types
-			if (choice)
-				var/path = all_types[choice]
-				if (path)
-					familiar_specie = path
-					to_chat(user, "<span class='notice'>Familiar type set to [choice]</span>")
-					log_game("[user] has set familiar type to [choice]")
-				else
-					to_chat(user, span_warning("Something went wrong selecting that familiar type."))
+		if ("familiar_spawn_location")
+			if (isnewplayer(user) && (task in list("fountain", "carriage")))
+				var/mob/dead/new_player/player = user
+				if (!player.spawning && !player.latejoin_in_progress)
+					player.familiar_spawn_at_carriage = task == "carriage" && length(GLOB.jobspawn_overrides["Adventurer"])
 
 		if ("familiar_spawn")
 			if (task == "spawn" && spawn_as_familiar(user))
@@ -479,6 +552,8 @@
 	S["familiar_name"]					>> familiar_name
 	S["familiar_pronouns"]				>> familiar_pronouns
 	S["familiar_specie"]				>> familiar_specie
+	S["familiar_voice_color"] >> familiar_voice_color
+	familiar_voice_color = sanitize_hexcolor(familiar_voice_color, 6, FALSE, "a0a0a0")
 	S["familiar_color"]					>> familiar_color
 	familiar_color = sanitize_hexcolor(familiar_color, 6, FALSE, "FFFFFF") // Saves from before the colour option have none
 	S["familiar_headshot_link"]			>> familiar_headshot_link
@@ -497,14 +572,14 @@
 	S["familiar_genitals_penis"]		>> genitals["penis"]
 	S["familiar_genitals_vagina"]		>> genitals["vagina"]
 	S["familiar_genitals_breasts"]		>> genitals["breasts"]
-	genitals["penis"] = !!genitals["penis"]
-	genitals["vagina"] = !!genitals["vagina"]
-	genitals["breasts"] = !!genitals["breasts"]
+	for(var/part in genitals)
+		genitals[part] = sanitize_form_anatomy(genitals[part])
 	return TRUE
 
 /datum/familiar_prefs/proc/save_familiar_prefs(savefile/S)
 	if(istype(S))
 		WRITE_FILE(S["familiar_name"] , familiar_name)
+		WRITE_FILE(S["familiar_voice_color"], familiar_voice_color)
 		WRITE_FILE(S["familiar_pronouns"] , familiar_pronouns)
 		WRITE_FILE(S["familiar_specie"] , familiar_specie)
 		WRITE_FILE(S["familiar_color"] , familiar_color)	

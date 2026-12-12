@@ -114,6 +114,13 @@
 	var/preview_applied_center_offset_y = 0
 	var/preview_body_size = BODY_SIZE_NORMAL
 	try
+		// The shared mannequin can still have a fitted limb from a previous character.
+		for(var/obj/item/bodypart/limb as anything in mannequin.bodyparts.Copy())
+			if(!limb.is_organic_limb() && (limb.body_zone in list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)))
+				var/zone = limb.body_zone
+				if(limb.drop_limb(TRUE))
+					qdel(limb)
+					mannequin.regenerate_limb(zone)
 		copy_to(mannequin, 1, TRUE, TRUE)
 
 		if(jobOnly && previewJob)
@@ -126,6 +133,8 @@
 			mannequin.patron = selected_patron
 			preview_subclass.equipme(mannequin, dummy = TRUE)
 
+		if(mannequin.resting)
+			mannequin.set_resting(FALSE)
 		mannequin.regenerate_clothes()
 		for(var/pass in 1 to 3)
 			if(!mannequin.pending_icon_updates)

@@ -2,7 +2,8 @@
 
 SUBSYSTEM_DEF(map_vote)
 	name = "Map Vote"
-	flags = SS_NO_FIRE
+	ss_flags = SS_NO_FIRE
+	dependencies = list(/datum/controller/subsystem/mapping)
 
 	var/admin_override = FALSE
 	var/already_voted = FALSE
@@ -22,7 +23,7 @@ SUBSYSTEM_DEF(map_vote)
 		catch(var/exception/error)
 			log_world("Could not load map vote streak: [error]")
 
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/map_vote/proc/save_streak(map_id, wins)
 	rustg_file_write(json_encode(list("map" = map_id, "wins" = wins)), MAP_VOTE_STREAK_FILE)

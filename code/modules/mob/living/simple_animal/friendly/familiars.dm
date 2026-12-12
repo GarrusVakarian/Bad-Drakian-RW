@@ -557,7 +557,6 @@
 	icon_living = "cerberus"
 	icon_dead = "cerberus_dead"
 	buff_given = /datum/status_effect/buff/familiar/infernal_rage
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 11
 	STAPER = 8
 	STAINT = 8
@@ -589,7 +588,6 @@
 	icon_living = "imp"
 	icon_dead = "imp_dead"
 	buff_given = /datum/status_effect/buff/familiar/devils_luck
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	pass_flags = PASSTABLE | PASSMOB
 	movement_type = FLYING
 	flight_capable = TRUE
@@ -607,7 +605,7 @@
 
 /datum/status_effect/buff/familiar/devils_luck
 	id = "devils_luck"
-	effectedstats = list(STATKEY_LUC = 1)
+	effectedstats = list(STATKEY_LCK = 1)
 	alert_type = /atom/movable/screen/alert/status_effect/buff/familiar/devils_luck
 
 /atom/movable/screen/alert/status_effect/buff/familiar/devils_luck
@@ -623,7 +621,6 @@
 	icon_living = "bigdog"
 	icon_dead = "bigdog_dead"
 	buff_given = /datum/status_effect/buff/familiar/infernal_rage
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 9
 	STAPER = 8
 	STAINT = 8
@@ -655,7 +652,6 @@
 	icon_living = "cat"
 	icon_dead = "cat_dead"
 	buff_given = /datum/status_effect/buff/familiar/dark_knowledge
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/placeholder)
 	STASTR = 8
 	STAPER = 9
 	STAINT = 11

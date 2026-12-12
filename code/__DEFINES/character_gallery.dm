@@ -30,6 +30,10 @@
 /// The form ids, which FormId in tgui's CharacterGallery/types.ts must match
 #define GALLERY_FORM_CHARACTER "character"
 #define GALLERY_FORM_GNOLL "gnoll"
+#define GALLERY_FORM_DRAGON "dragon"
+#define GALLERY_FORM_FAMILIAR "familiar"
+#define GALLERY_FORM_WEREWOLF "werewolf"
+#define GALLERY_FORM_IDS list(GALLERY_FORM_CHARACTER, GALLERY_FORM_GNOLL, GALLERY_FORM_DRAGON, GALLERY_FORM_FAMILIAR, GALLERY_FORM_WEREWOLF)
 /// What starts the name of an NSFW image's var, savefile key or slot, and nothing for a SFW one
 #define GALLERY_NSFW_PREFIX(nsfw) ((nsfw) ? "nsfw_" : "")
 #define GALLERY_ART_PREFIX(nsfw) ((nsfw) ? "nsfw_art" : "art")
