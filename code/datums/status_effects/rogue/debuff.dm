@@ -1631,7 +1631,7 @@
 
 /atom/movable/screen/alert/status_effect/debuff/werewolf_daylight/Initialize(mapload)
 	. = ..()
-	var/static/icon/sun = icon('icons/mob/overhead_effects.dmi', "sign_Astrata", frame = 4)
+	var/static/icon/sun = icon('icons/mob/werewolf_daylight.dmi', "sun")
 	add_overlay(sun)
 
 /// BAOTHA STAT DRAIN
