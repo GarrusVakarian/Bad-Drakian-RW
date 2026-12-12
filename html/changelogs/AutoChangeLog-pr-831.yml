@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "The sapling badge now appears directly above the character’s name in examine."
-  - rscadd: "Added an account toggle to keep your sapling badge visible at any PQ."

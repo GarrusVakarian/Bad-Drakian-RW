@@ -586,3 +586,6 @@
       tools.
   - server: (Useroth) Modernize subsystem startup and database pooling, with optional
       server performance telemetry.
+  - qol: "The sapling badge now appears directly above the character\u2019s name in\
+      \ examine."
+  - rscadd: Added an account toggle to keep your sapling badge visible at any PQ.
