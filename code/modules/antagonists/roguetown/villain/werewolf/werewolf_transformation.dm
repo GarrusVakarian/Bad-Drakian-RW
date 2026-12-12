@@ -176,8 +176,13 @@
 
 	fully_heal(FALSE)
 
+	var/datum/preferences/character_prefs = client?.prefs
+	var/datum/preferences/form_customization/werewolf/form
+	if(character_prefs && (!roleplay_ad_slot || character_prefs.default_slot == roleplay_ad_slot))
+		form = character_prefs.get_form_customization(/datum/preferences/form_customization/werewolf)
+	var/wolf_body_type = form?.form_body_type || gender
 	var/ww_path
-	if(gender == MALE)
+	if(wolf_body_type == MALE)
 		ww_path = /mob/living/carbon/human/species/werewolf/male
 	else
 		ww_path = /mob/living/carbon/human/species/werewolf/female
@@ -186,7 +191,10 @@
 
 
 	W.set_patron(src.patron)
-	W.gender = gender
+	W.gender = wolf_body_type
+	if(form)
+		W.pronouns = form.form_pronouns || pronouns
+		W.voice_color = form.form_voice_color || voice_color
 	W.regenerate_icons()
 	W.stored_mob = src
 	W.vices += new /datum/charflaw/addiction/lovefiend/werewolf()
@@ -194,8 +202,12 @@
 	//Set the werewolf's name from the antagonist datum
 	var/datum/antagonist/werewolf/Were = mind.has_antag_datum(/datum/antagonist/werewolf/)
 	if(Were)
-		W.real_name = Were.wolfname
-		W.name = Were.wolfname
+		var/custom_name = form?.form_name
+		if(custom_name && (CONFIG_GET(flag/force_random_names) || is_banned_from(ckey, "Appearance") || check_nameban(ckey) || client?.blacklisted() == 1))
+			custom_name = null
+		W.real_name = custom_name || Were.wolfname
+		W.name = W.real_name
+		W.dna.real_name = W.real_name
 		Were.transformed = TRUE
 		Were.transforming = FALSE
 	W.limb_destroyer = TRUE
@@ -215,6 +227,10 @@
 	W.cmode_music_override_name = cmode_music_override_name
 	W.dna.species.apply_villain_drain_preference(W, null, client?.prefs, GNOLL_DRAIN_ENERGY)
 	mind.transfer_to(W)
+	// Mind transfer restores the Character Sheet card before we stamp the form's own profile.
+	if(form)
+		form.apply_champion_profile(W)
+		W.publish_roleplay_ad(FALSE)
 	skills?.known_skills = list()
 	skills?.skill_experience = list()
 	W.remove_all_languages()
@@ -246,6 +262,8 @@
 		new_vagina.fertility = original_vagina.fertility
 		new_vagina.Insert(W, special = TRUE, drop_if_replaced = FALSE)
 
+	if(form)
+		W.apply_form_anatomy(character_prefs, form.form_anatomy)
 	transfer_cursed_collar_to(W)
 	transfer_chastity_to(W)
 	W.adjust_skillrank(/datum/skill/combat/wrestling, 5, TRUE)
@@ -289,6 +307,7 @@
 	ADD_TRAIT(W, TRAIT_UNLYCKERABLE, TRAIT_GENERIC)
 	ADD_TRAIT(W, TRAIT_EXTREME_TEMPERATURE_IMMUNE, TRAIT_GENERIC)
 
+	form?.apply_to_transformation(W, src)
 	invisibility = oldinv
 
 /mob/living/carbon/human/species/werewolf/could_speak_in_language(datum/language/dt)
@@ -302,10 +321,10 @@
 	var/turf/destination = get_turf(src)
 	if(!istype(original_body) || QDELETED(original_body) || !destination)
 		return FALSE
-	for(var/datum/charflaw/addiction/lovefiend/werewolf/vice in vices.Copy())
+	for(var/datum/charflaw/vice as anything in vices)
 		vice.on_removal(src)
-		vices -= vice
-		qdel(vice)
+	QDEL_LIST(vices)
+	charflaw = null
 	Paralyze(1, ignore_canstun = TRUE)
 	for(var/obj/item/item in src)
 		if(item == chastity_device || item == suspended_chastity_device)

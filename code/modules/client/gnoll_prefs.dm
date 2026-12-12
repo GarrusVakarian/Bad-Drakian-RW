@@ -1,18 +1,9 @@
 /datum/gnoll_prefs
-	var/list/gallery_alternates = list()
-	var/list/blocked_links = list()
-	var/headshot_zoom = HEADSHOT_ZOOM_MIN
-	var/headshot_x = HEADSHOT_X_DEFAULT
-	var/headshot_y = HEADSHOT_Y_DEFAULT
-	var/headshot_framed = FALSE
-	var/image_backdrop = GALLERY_BACKDROP_TAVERN
-	var/list/card_backgrounds = list()
-	var/list/art_view_settings = list()
-	var/list/artwork_defaults
-	var/ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
+	parent_type = /datum/champion_profile
 	var/gnoll_name = ""
 	var/gnoll_pronouns = HE_HIM
 	var/pelt_type = "firepelt"
+	var/gnoll_body_type
 	var/list/genitals = list(
 		"penis" = FALSE,
 		"vagina" = FALSE,
@@ -26,30 +17,16 @@
 	var/descriptor_expression = /datum/mob_descriptor/face_exp/gnoll/alert
 
 	var/gnoll_voice_color = "a0a0a0"
-	var/datum/statpack/gnoll_statpack = new /datum/statpack/wildcard/fated()
+	var/datum/preferences/account_preferences
 
-	var/headshot_link
-	var/flavortext
-	var/ooc_notes
-	var/roleplay_ad
-	var/ooc_extra
-	var/ooc_extra_img
-	var/ooc_extra_img_link
-	var/song_artist
-	var/song_title
-	var/rumour
-	var/noble_gossip
-	var/nsfwflavortext
-	var/nsfw_ooc_extra_img
-	var/nsfw_ooc_extra_img_link
-	var/nsfw_ooc_extra_img_size = OOC_EXTRA_SIZE_MAX
-	var/erpprefs
-	var/list/img_gallery = list()
-	var/list/nsfw_img_gallery = list()
-
-/datum/gnoll_prefs/New()
+/datum/gnoll_prefs/New(datum/preferences/account_preferences)
 	. = ..()
+	src.account_preferences = account_preferences
 	ensure_gnoll_name()
+
+/datum/gnoll_prefs/Destroy()
+	account_preferences = null
+	return ..()
 
 /datum/gnoll_prefs/proc/generate_random_gnoll_name()
 	return "[pick(GLOB.wolf_prefixes)] [pick(GLOB.wolf_suffixes)]"
@@ -78,15 +55,6 @@
 		"Darkpelt" = "darkpelt"
 	)
 	return pelt_options
-
-/// Copypaste of the _load_statpack proc from preferences_savefile.dm
-/datum/gnoll_prefs/proc/load_gnoll_statpack(savefile/S)
-	var/statpack_type
-	S["gnoll_statpack"] >> statpack_type
-	if (statpack_type && ispath(statpack_type))
-		gnoll_statpack = new statpack_type()
-	else
-		gnoll_statpack = new /datum/statpack/wildcard/fated()
 
 /datum/gnoll_prefs/proc/get_descriptor_options(slot)
 	var/static/list/descriptor_options_by_slot = list(
@@ -225,128 +193,49 @@
 			client.prefs.refresh_character_gallery()
 			return
 
+/datum/gnoll_prefs/proc/get_body_type_options()
+	var/static/list/options = list("Keep existing body type" = "", "Male" = MALE, "Female" = FEMALE)
+	return options
+
 /datum/gnoll_prefs/proc/gnoll_show_ui(mob/user)
-	if(!user.client)
+	if(user?.client?.prefs?.gnoll_prefs != src)
 		return
-	user.client.prefs?.refresh_character_gallery(values_changed = FALSE)
+	user.client.prefs.refresh_character_gallery(values_changed = FALSE)
+	var/gnoll_link = "?_src_=gnoll_prefs;generation=[user.client.prefs.character_gallery_generation]"
 
-	var/list/dat = list()
-	dat += "<html><head><title>Gnoll Customization</title></head><body>"
-	dat += "<center><h2>Choose your form to spread terror in the name of the GORESTAR!!</h2></center><br>"
-
-	// Name section
-	dat += "<b>Current Name:</b> [gnoll_name] "
-	dat += "<a href='?_src_=gnoll_prefs;action=set_name'>Set Custom Name</a> | "
-	dat += "<a href='?_src_=gnoll_prefs;action=random_name'>Random Gnoll Name</a><br>"
-
-	// Pronouns section
-	var/list/pronoun_options = get_pronoun_options()
-	var/pronoun_label = get_selected_label(pronoun_options, gnoll_pronouns) || "He/Him"
-	dat += "<b>Pronouns:</b> "
-	dat += "<a href='?_src_=gnoll_prefs;action=choose_pronouns'>[pronoun_label]</a>"
-	dat += "<br>"
-
-	dat += "<b>Voice Color:</b> <a href='?_src_=gnoll_prefs;action=voice_color'>Change</a><br>"
-
-	dat += "<b>Gnoll Statpack:</b> <a href='?_src_=gnoll_prefs;action=gnoll_statpack'>Change</a><br>"
-	dat += "<span style='color:#b2b2b2;'>" 
-	if(gnoll_statpack)
-		var/stats_string = gnoll_statpack.generate_modifier_string()
-		if(stats_string)
-			dat += "<b>[gnoll_statpack.name]</b> <i>" + stats_string + "</i><br>"
-		else
-			dat += "<b>[gnoll_statpack.name]</b><br>"
-		dat += "[gnoll_statpack.desc]<br>"
-	else
-		dat += "None Selected<br>"
-	dat += "</span><br>"
-
-	// Pelt type section
-	var/list/pelt_options = get_pelt_options()
-	var/pelt_label = get_selected_label(pelt_options, pelt_type) || "Firepelt"
-	dat += "<b>Pelt Pattern:</b> "
-	dat += "<a href='?_src_=gnoll_prefs;action=choose_pelt'>[pelt_label]</a>"
-	dat += "<br>"
-
-	// Genitals section
-	dat += "<b>Genitals:</b><br>"
-	var/list/genital_options = list(
-		"Penis" = "penis",
-		"Vagina" = "vagina",
-		"Breasts" = "breasts"
+	var/static/list/descriptor_labels = list("height" = "Height", "body" = "Build", "fur" = "Coat", "voice" = "Voice", "muzzle" = "Muzzle", "expression" = "Expression")
+	var/list/pelts = get_pelt_options()
+	var/pelt_label = get_selected_label(pelts, pelt_type) || "Firepelt"
+	var/pronoun_label = get_selected_label(get_pronoun_options(), gnoll_pronouns) || "He/Him"
+	var/body_type_label = get_selected_label(get_body_type_options(), gnoll_body_type || "")
+	var/list/page = list(
+		"<p>These choices are saved in the current slot and apply when you become a gnoll.</p>",
+		"<b>Name:</b> <a href='[gnoll_link];action=set_name'>[html_encode(gnoll_name)]</a> &middot; <a href='[gnoll_link];action=random_name'>Randomize</a><br>",
+		"<b>Voice color:</b> <a href='[gnoll_link];action=voice_color' title='Change voice color (#[sanitize_hexcolor(gnoll_voice_color)])'>[form_preferences_color_swatch(gnoll_voice_color)]</a><br>",
+		"<b>Pronouns:</b> <a href='[gnoll_link];action=choose_pronouns'>[pronoun_label]</a><br>",
+		"<b>Body type:</b> <a href='[gnoll_link];action=choose_body_type'>[body_type_label]</a><br>",
+		"<b>Pelt:</b> <a href='[gnoll_link];action=choose_pelt'>[pelt_label]</a><br>",
 	)
-	for(var/genital_label in genital_options)
-		var/genital_id = genital_options[genital_label]
-		var/status = genitals[genital_id] ? "Yes" : "No"
-		var/toggle_action = genitals[genital_id] ? "disable" : "enable"
-		dat += "&nbsp;&nbsp;[genital_label]: [status] "
-		dat += "<a href='?_src_=gnoll_prefs;action=toggle_genital;genital=[genital_id];toggle=[toggle_action]'>[toggle_action == "enable" ? "Enable" : "Disable"]</a><br>"
+	for(var/slot in descriptor_labels)
+		var/label = get_selected_label(get_descriptor_options(slot), get_descriptor_value(slot))
+		page += "<b>[descriptor_labels[slot]]:</b> <a href='[gnoll_link];action=choose_descriptor;slot=[slot]'>[label || "Change"]</a><br>"
+	page += form_anatomy_rows(genitals, "[gnoll_link];action=choose_anatomy")
 
-	// Height section
-	var/list/height_options = get_descriptor_options("height")
-	var/height_label = get_selected_label(height_options, descriptor_height) || "Moderate"
-	dat += "<b>Height:</b> "
-	dat += "<a href='?_src_=gnoll_prefs;action=choose_descriptor;slot=height'>[height_label]</a>"
-	dat += "<br>"
+	page += "<br><a href='[gnoll_link];action=character_customization'>Traits &amp; Loadout</a><br>"
 
-	// Body section
-	var/list/body_options = get_descriptor_options("body")
-	var/body_label = get_selected_label(body_options, descriptor_body) || "Muscular"
-	dat += "<b>Build:</b> "
-	dat += "<a href='?_src_=gnoll_prefs;action=choose_descriptor;slot=body'>[body_label]</a>"
-	dat += "<br>"
+	page += "<h3>Pelt previews</h3><table><tr>"
+	for(var/label in pelts)
+		var/pelt = pelts[label]
+		var/icon/pelt_icon = icon('icons/roguetown/mob/monster/gnoll.dmi', pelt, SOUTH)
+		var/current = label == pelt_label ? " aria-current='true' style='font-weight:bold'" : ""
+		page += "<td align='center'><a href='[gnoll_link];action=set_pelt;pelt=[pelt]'[current]>[icon2html(pelt_icon, user.client)]<br>[label]</a></td>"
+	page += "</tr></table>"
 
-	// Fur section
-	var/list/fur_options = get_descriptor_options("fur")
-	var/fur_label = get_selected_label(fur_options, descriptor_fur) || "Coarse"
-	dat += "<b>Coat:</b> "
-	dat += "<a href='?_src_=gnoll_prefs;action=choose_descriptor;slot=fur'>[fur_label]</a>"
-	dat += "<br>"
+	page += champion_profile_links(gnoll_link, "action")
 
-	// Voice section
-	var/list/voice_options = get_descriptor_options("voice")
-	var/voice_label = get_selected_label(voice_options, descriptor_voice) || "Growly"
-	dat += "<b>Voice:</b> "
-	dat += "<a href='?_src_=gnoll_prefs;action=choose_descriptor;slot=voice'>[voice_label]</a>"
-	dat += "<br>"
+	page += "<p>Changes save automatically.</p>"
 
-	// Muzzle shape section
-	var/list/muzzle_options = get_descriptor_options("muzzle")
-	var/muzzle_label = get_selected_label(muzzle_options, descriptor_muzzle) || "Long"
-	dat += "<b>Muzzle Shape:</b> "
-	dat += "<a href='?_src_=gnoll_prefs;action=choose_descriptor;slot=muzzle'>[muzzle_label]</a>"
-	dat += "<br>"
-
-	// Expression section
-	var/list/expression_options = get_descriptor_options("expression")
-	var/expression_label = get_selected_label(expression_options, descriptor_expression) || "Alert"
-	dat += "<b>Expression:</b> "
-	dat += "<a href='?_src_=gnoll_prefs;action=choose_descriptor;slot=expression'>[expression_label]</a>"
-	dat += "<br>"
-
-	dat += "<h3>Gnoll Flavortext (Optional)</h3>"
-
-	dat += "<b>Character Gallery:</b> <a href='byond://?_src_=gnoll_prefs;action=character_gallery'>Change</a>"
-
-	dat += "<br><b>Flavortext: </b><a href='?_src_=gnoll_prefs;action=formathelp'>(?)</a><a href='byond://?_src_=gnoll_prefs;action=flavortext'>Change</a>"
-	dat += "<br><b>NSFW Flavortext: </b><a href='?_src_=gnoll_prefs;action=formathelp'>(?)</a><a href='byond://?_src_=gnoll_prefs;action=nsfwflavortext'>Change</a>"
-	dat += "<br><b>OOC Notes: </b><a href='?_src_=gnoll_prefs;action=formathelp'>(?)</a><a href='?_src_=gnoll_prefs;action=ooc_notes'>Change</a>"
-
-	dat += "<br><b>Rumours & Noble Gossip:</b><a href='?_src_=gnoll_prefs;action=formathelp'>(?)</a><br><a href='?_src_=gnoll_prefs;action=rumour'>Set Rumours</a><a href='?_src_=gnoll_prefs;action=gossip'>Set Gossip</a><a href='?_src_=gnoll_prefs;action=rumour_preview'><i>Preview</i></a>"
-
-	dat += "<br><b>ERP Preferences:</b><a href='?_src_=gnoll_prefs;action=formathelp'>(?)</a><a href='?_src_=gnoll_prefs;action=erpprefs'>Change</a>"
-	dat += "<br><b>Song:</b> <a href='?_src_=gnoll_prefs;action=ooc_extra'>Change URL</a>"
-	dat += "<a href='?_src_=gnoll_prefs;action=change_title'>Change Title</a>"
-	dat += "<a href='?_src_=gnoll_prefs;action=change_artist'>Change Artist</a>"
-	dat += "<br><b>Set a Roleplay Ad:</b> <a href='?_src_=gnoll_prefs;action=roleplay_ad'>Change</a>"
-	dat += "<br><a href='?_src_=gnoll_prefs;action=ooc_preview'><b>Preview Examine</b></a>"
-
-	dat += "<center><a href='?_src_=gnoll_prefs;action=close'>Close</a></center>"
-	dat += "</body></html>"
-
-	var/datum/browser/popup = new(user, "gnoll_prefs", "Gnoll Customization", 500, 600)
-	popup.set_content(dat.Join())
-	popup.open()
+	show_form_preferences_window(user, "gnoll_prefs", "Gnoll Character Customization", page)
 
 /datum/gnoll_prefs/proc/edit_roleplay_ad(mob/user)
 	if(!ismob(user) || !user.client)
@@ -357,42 +246,52 @@
 		return FALSE
 	to_chat(user, span_notice("Your gnoll roleplay ad is saved separately from your normal character's ad and posted automatically when you spawn as a gnoll. Open OOC > Roleplay Ad (View) in-game to browse ads, or Roleplay Ad (Set) to edit or remove yours for the current round only. To change your saved gnoll ad for future rounds, use this Gnoll Customization menu. Leave empty to disable automatic posting."))
 	var/ad_slot = P.default_slot
+	var/generation = P.character_gallery_generation
 	var/new_ad = tgui_input_text(user, "Describe the roleplay you are looking for as your gnoll. Leave empty to remove the saved ad.", "Gnoll Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 	if(isnull(new_ad))
 		return FALSE
 	if(!ad_client || QDELETED(user) || user.client != ad_client || ad_client.mob != user || ad_client.prefs != P)
 		return FALSE
-	if(P.default_slot != ad_slot || P.gnoll_prefs != src)
+	if(P.character_gallery_generation != generation || P.default_slot != ad_slot || P.gnoll_prefs != src)
 		to_chat(user, span_warning("Your character slot changed. Reopen Gnoll Customization to edit its ad."))
 		return FALSE
 	new_ad = copytext(new_ad, 1, MAX_MESSAGE_LEN + 1)
 	roleplay_ad = length(trim(new_ad)) ? new_ad : null
-	P.save_character()
+	if(!P.save_gnoll_customization())
+		to_chat(user, span_warning("Could not save the gnoll roleplay ad."))
+		return FALSE
 	if(ishuman(user))
 		var/mob/living/carbon/human/actor = user
 		var/mob/living/carbon/human/H = actor.get_shapeshift_owner()
-		if(H && H.roleplay_ad_is_gnoll && H.roleplay_ad_slot == ad_slot && H.roleplay_ad_owner == P.parent?.ckey)
+		if(H && H.roleplay_ad_form == GALLERY_FORM_GNOLL && H.roleplay_ad_slot == ad_slot && H.roleplay_ad_owner == P.parent?.ckey)
 			H.roleplay_ad = roleplay_ad
 			H.publish_roleplay_ad()
 	to_chat(user, span_notice(roleplay_ad ? "Gnoll roleplay ad saved." : "Saved gnoll roleplay ad cleared."))
 	return TRUE
 
 /datum/gnoll_prefs/proc/gnoll_process_link(mob/user, list/href_list)
-	if(!user || !user.client)
+	var/client/editor = user?.client
+	var/datum/preferences/prefs = editor?.prefs
+	if(prefs?.gnoll_prefs != src)
+		return
+	var/generation = text2num(href_list["generation"])
+	if(isnull(generation) || generation != prefs.character_gallery_generation)
+		gnoll_show_ui(user)
 		return
 
 	var/action = href_list["action"]
 	switch(action)
 		if("set_name")
 			var/new_name = input(user, "Enter a custom name for your gnoll:", "Gnoll Name", gnoll_name) as text|null
-			if(new_name)
-				gnoll_name = sanitize_name(new_name)
-				ensure_gnoll_name()
-				gnoll_show_ui(user)
+			if(!new_name)
+				return
+			if(!can_edit_slot(user, editor, prefs, generation))
+				return
+			gnoll_name = sanitize_name(new_name)
+			ensure_gnoll_name()
 
 		if("random_name")
 			gnoll_name = generate_random_gnoll_name()
-			gnoll_show_ui(user)
 
 		if("choose_pronouns")
 			var/list/pronoun_options = get_pronoun_options()
@@ -400,8 +299,9 @@
 			var/selected_pronoun = input(user, "Choose pronouns", "Gnoll Customization", current_pronoun) as null|anything in pronoun_options
 			if(!selected_pronoun)
 				return
+			if(!can_edit_slot(user, editor, prefs, generation))
+				return
 			gnoll_pronouns = pronoun_options[selected_pronoun]
-			gnoll_show_ui(user)
 
 		if("choose_pelt")
 			var/list/pelt_options = get_pelt_options()
@@ -409,8 +309,9 @@
 			var/selected_pelt = input(user, "Choose pelt pattern", "Gnoll Customization", current_pelt) as null|anything in pelt_options
 			if(!selected_pelt)
 				return
+			if(!can_edit_slot(user, editor, prefs, generation))
+				return
 			pelt_type = pelt_options[selected_pelt]
-			gnoll_show_ui(user)
 
 		if("choose_descriptor")
 			var/slot = href_list["slot"]
@@ -421,154 +322,55 @@
 			var/selected_descriptor = input(user, "Describe my [slot]", "Gnoll Customization", current_descriptor) as null|anything in descriptor_options
 			if(!selected_descriptor)
 				return
-			if(set_descriptor_value(slot, descriptor_options[selected_descriptor]))
-				gnoll_show_ui(user)
+			if(!can_edit_slot(user, editor, prefs, generation))
+				return
+			if(!set_descriptor_value(slot, descriptor_options[selected_descriptor]))
+				return
 
-		if("set_pronouns")
-			var/new_pronouns = href_list["pronouns"]
-			if(new_pronouns in list(HE_HIM, SHE_HER, THEY_THEM, IT_ITS))
-				gnoll_pronouns = new_pronouns
-				gnoll_show_ui(user)
+		if("choose_body_type")
+			var/list/options = get_body_type_options()
+			var/current = get_selected_label(options, gnoll_body_type || "")
+			var/selected = tgui_input_list(user, "Choose a body type for your gnoll.", "Gnoll Customization", options, default = current)
+			if(!(selected in options))
+				return
+			if(!can_edit_slot(user, editor, prefs, generation))
+				return
+			gnoll_body_type = options[selected] || null
+
+		if("choose_anatomy")
+			var/part = href_list["part"]
+			if(!(part in genitals))
+				return
+			var/list/options = form_anatomy_options()
+			var/current = get_selected_label(options, genitals[part]) || "Absent"
+			var/selected = tgui_input_list(user, "Choose your gnoll's anatomy.", "Gnoll Customization", options, default = current)
+			if(!(selected in options))
+				return
+			if(!can_edit_slot(user, editor, prefs, generation))
+				return
+			genitals[part] = options[selected]
 
 		if("set_pelt")
 			var/new_pelt = href_list["pelt"]
-			var/list/valid_pelts = list("firepelt", "rotpelt", "whitepelt", "bloodpelt", "nightpelt", "darkpelt")
-			if(new_pelt in valid_pelts)
-				pelt_type = new_pelt
-				gnoll_show_ui(user)
-
-		if("toggle_genital")
-			var/genital = href_list["genital"]
-			var/toggle = href_list["toggle"]
-			if(genital in genitals)
-				genitals[genital] = (toggle == "enable")
-				gnoll_show_ui(user)
-
-		if("set_descriptor")
-			var/slot = href_list["slot"]
-			var/new_type = text2path(href_list["type"])
-			if(!new_type)
+			if(!list_has_value(get_pelt_options(), new_pelt))
 				return
-			switch(slot)
-				if("height")
-					var/list/valid_height = list(
-						/datum/mob_descriptor/height/moderate,
-						/datum/mob_descriptor/height/middling,
-						/datum/mob_descriptor/height/short,
-						/datum/mob_descriptor/height/tall,
-						/datum/mob_descriptor/height/towering,
-						/datum/mob_descriptor/height/giant,
-						/datum/mob_descriptor/height/tiny
-					)
-					if(new_type in valid_height)
-						descriptor_height = new_type
-				if("body")
-					var/list/valid_body = list(
-						/datum/mob_descriptor/body/average,
-						/datum/mob_descriptor/body/athletic,
-						/datum/mob_descriptor/body/muscular,
-						/datum/mob_descriptor/body/herculean,
-						/datum/mob_descriptor/body/toned,
-						/datum/mob_descriptor/body/heavy,
-						/datum/mob_descriptor/body/lean,
-						/datum/mob_descriptor/body/burly,
-						/datum/mob_descriptor/body/gaunt,
-						/datum/mob_descriptor/body/lanky
-					)
-					if(new_type in valid_body)
-						descriptor_body = new_type
-				if("fur")
-					var/list/valid_fur = list(
-						/datum/mob_descriptor/fur/plain,
-						/datum/mob_descriptor/fur/short,
-						/datum/mob_descriptor/fur/coarse,
-						/datum/mob_descriptor/fur/bristly,
-						/datum/mob_descriptor/fur/fluffy,
-						/datum/mob_descriptor/fur/shaggy,
-						/datum/mob_descriptor/fur/silky,
-						/datum/mob_descriptor/fur/lank,
-						/datum/mob_descriptor/fur/mangy,
-						/datum/mob_descriptor/fur/velvety,
-						/datum/mob_descriptor/fur/dense,
-						/datum/mob_descriptor/fur/matted
-					)
-					if(new_type in valid_fur)
-						descriptor_fur = new_type
-				if("voice")
-					var/list/valid_voice = list(
-						/datum/mob_descriptor/voice/growly,
-						/datum/mob_descriptor/voice/deep,
-						/datum/mob_descriptor/voice/booming,
-						/datum/mob_descriptor/voice/gravelly,
-						/datum/mob_descriptor/voice/commanding,
-						/datum/mob_descriptor/voice/monotone,
-						/datum/mob_descriptor/voice/ordinary,
-						/datum/mob_descriptor/voice/soft,
-						/datum/mob_descriptor/voice/grave,
-						/datum/mob_descriptor/voice/venomous,
-						/datum/mob_descriptor/voice/dispassionate,
-						/datum/mob_descriptor/voice/whiny,
-						/datum/mob_descriptor/voice/drawling,
-						/datum/mob_descriptor/voice/shrill,
-						/datum/mob_descriptor/voice/stilted
-					)
-					if(new_type in valid_voice)
-						descriptor_voice = new_type
-				if("muzzle")
-					var/list/valid_muzzle = list(
-						/datum/mob_descriptor/face/gnoll/long_muzzle,
-						/datum/mob_descriptor/face/gnoll/short_muzzle,
-						/datum/mob_descriptor/face/gnoll/broad_muzzle,
-						/datum/mob_descriptor/face/gnoll/narrow_muzzle,
-						/datum/mob_descriptor/face/gnoll/scarred_muzzle,
-						/datum/mob_descriptor/face/gnoll/sharp_muzzle,
-						/datum/mob_descriptor/face/gnoll/worn_muzzle,
-						/datum/mob_descriptor/face/gnoll/disfigured_muzzle
-					)
-					if(new_type in valid_muzzle)
-						descriptor_muzzle = new_type
-				if("expression")
-					var/list/valid_expression = list(
-						/datum/mob_descriptor/face_exp/gnoll/alert,
-						/datum/mob_descriptor/face_exp/gnoll/snarling,
-						/datum/mob_descriptor/face_exp/gnoll/predatory,
-						/datum/mob_descriptor/face_exp/gnoll/hollow,
-						/datum/mob_descriptor/face_exp/gnoll/fierce,
-						/datum/mob_descriptor/face_exp/gnoll/vacant,
-						/datum/mob_descriptor/face_exp/gnoll/groveling,
-						/datum/mob_descriptor/face_exp/gnoll/leering
-					)
-					if(new_type in valid_expression)
-						descriptor_expression = new_type
-			gnoll_show_ui(user)
+			pelt_type = new_pelt
+
 		if("formathelp")
-			var/list/dat = list()
-			dat +="You can use backslash (\\) to escape special characters.<br>"
-			dat += "<br>"
-			dat += "# text : Defines a header.<br>"
-			dat += "|text| : Centers the text.<br>"
-			dat += "**text** : Makes the text <b>bold</b>.<br>"
-			dat += "*text* : Makes the text <i>italic</i>.<br>"
-			dat += "^text^ : Increases the <font size = \"4\">size</font> of the text.<br>"
-			dat += "((text)) : Decreases the <font size = \"1\">size</font> of the text.<br>"
-			dat += "* item : An unordered list item.<br>"
-			dat += "--- : Adds a horizontal rule.<br>"
-			dat += "-=FFFFFFtext=- : Adds a specific <font color = '#FFFFFF'>colour</font> to text.<br><br>"
-			var/datum/browser/popup = new(user, "Formatting Help", nwidth = 400, nheight = 350)
-			popup.set_content(dat.Join())
-			popup.open(FALSE)
+			show_champion_formatting_help(user)
+			return
 		if("roleplay_ad")
 			if(edit_roleplay_ad(user))
 				gnoll_show_ui(user)
+			return
 		if("flavortext")
 			to_chat(user, "<span class='notice'>["<span class='bold'>Flavortext should not include nonphysical nonsensory attributes such as backstory or the character's internal thoughts.</span>"]</span>")
 			var/new_flavortext = tgui_input_text(user, "Input your gnoll character description:", "Flavortext", flavortext, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
 			if(new_flavortext == null)
 				return
-			if(new_flavortext == "")
-				flavortext = null
+			if(!can_edit_slot(user, editor, prefs, generation))
 				return
-			flavortext = new_flavortext
+			flavortext = length(new_flavortext) ? new_flavortext : null
 			to_chat(user, "<span class='notice'>Successfully updated gnoll flavortext</span>")
 			log_game("[user] has set their gnoll flavortext'.")
 		if("ooc_notes")
@@ -576,11 +378,9 @@
 			var/new_ooc_notes = tgui_input_text(user, "Input your OOC preferences:", "OOC notes", ooc_notes, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
 			if(new_ooc_notes == null)
 				return
-			if(new_ooc_notes == "")
-				ooc_notes = null
-				gnoll_show_ui(user)
+			if(!can_edit_slot(user, editor, prefs, generation))
 				return
-			ooc_notes = new_ooc_notes
+			ooc_notes = length(new_ooc_notes) ? new_ooc_notes : null
 			to_chat(user, "<span class='notice'>Successfully updated gnoll OOC notes.</span>")
 			log_game("[user] has set their gnoll OOC notes'.")
 		if("rumour")
@@ -588,15 +388,12 @@
 			var/new_rumour = tgui_input_text(user, "Input rumours about your character: (400 Character Limit)", "Rumours", rumour, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 			if(new_rumour == null)
 				return
-			if(new_rumour == "")
-				rumour = null
-				gnoll_show_ui(user)
-				return
 			if(length(new_rumour) > 400)
 				to_chat(user, span_warning("Rumours cannot exceed 400 characters."))
-				gnoll_show_ui(user)
 				return
-			rumour = new_rumour
+			if(!can_edit_slot(user, editor, prefs, generation))
+				return
+			rumour = length(new_rumour) ? new_rumour : null
 			to_chat(user, span_notice("Successfully updated gnoll rumours"))
 			log_game("[user] has set their gnoll's rumour'.")
 		if("gossip")
@@ -604,15 +401,12 @@
 			var/new_gossip = tgui_input_text(user, "Input noble gossip about your gnoll character: (400 Character Limit)", "Noble Gossip", noble_gossip, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 			if(new_gossip == null)
 				return
-			if(new_gossip == "")
-				noble_gossip = null
-				gnoll_show_ui(user)
-				return
 			if(length(new_gossip) > 400)
 				to_chat(user, span_notice("Gnoble gossip cannot exceed 400 characters."))
-				gnoll_show_ui(user)
 				return
-			noble_gossip = new_gossip
+			if(!can_edit_slot(user, editor, prefs, generation))
+				return
+			noble_gossip = length(new_gossip) ? new_gossip : null
 			to_chat(user, span_notice("Successfully updated gnoll noble gossip"))
 			log_game("[user] has set their gnoll's noble gossip'.")
 
@@ -622,12 +416,9 @@
 			var/new_nsfwflavortext = tgui_input_text(user, "Input your gnoll character description:", "NSFW Flavortext", nsfwflavortext, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
 			if(new_nsfwflavortext == null)
 				return
-			if(new_nsfwflavortext == "")
-				new_nsfwflavortext = null
-				nsfwflavortext = null
-				to_chat(user, "<span class='notice'>Successfully deleted gnoll NSFW Flavor Text.</span>")
+			if(!can_edit_slot(user, editor, prefs, generation))
 				return
-			nsfwflavortext = new_nsfwflavortext
+			nsfwflavortext = length(new_nsfwflavortext) ? new_nsfwflavortext : null
 			to_chat(user, "<span class='notice'>Successfully updated gnoll NSFW flavortext</span>")
 			log_game("[user] has set their gnoll NSFW flavortext'.")
 		if("erpprefs")
@@ -636,21 +427,19 @@
 			var/new_erpprefs = tgui_input_text(user, "Input your preferences:", "ERP Preferences", erpprefs, multiline = TRUE,  encode = FALSE, bigmodal = TRUE)
 			if(new_erpprefs == null)
 				return
-			if(new_erpprefs == "")
-				new_erpprefs = null
-				erpprefs = null
-				to_chat(user, "<span class='notice'>Successfully deleted ERP preferences.</span>")
-				gnoll_show_ui(user)
+			if(!can_edit_slot(user, editor, prefs, generation))
 				return
-			erpprefs = new_erpprefs
+			erpprefs = length(new_erpprefs) ? new_erpprefs : null
 			to_chat(user, "<span class='notice'>Successfully updated ERP Preferences.</span>")
 			log_game("[user] has set their ERP preferences'.")
 
 		if("ooc_preview")
-			user.client?.prefs?.open_examine_preview(user, GALLERY_FORM_GNOLL)
+			prefs.open_examine_preview(user, GALLERY_FORM_GNOLL)
+			return
 
 		if("character_gallery")
-			user.client?.prefs?.open_character_gallery(user, GALLERY_FORM_GNOLL)
+			prefs.open_character_gallery(user, GALLERY_FORM_GNOLL)
+			return
 
 		if("rumour_preview")
 			var/msg = ""
@@ -668,6 +457,7 @@
 				msg += "<b>You recall what the other Blue-bloods hushed about [gnoll_name]...</b><br>[gossip_display]"
 			if(msg)
 				to_chat(user, "<span class='info'>[msg]</span>")
+			return
 
 		if("ooc_extra")
 			to_chat(user, "<span class='notice'>Add a link from a suitable host (catbox, etc) to an mp3 to embed in your flavor text.</span>")
@@ -677,86 +467,67 @@
 			var/new_extra_link = tgui_input_text(user, "Input the accessory link (https, hosts: catbox):", "Song URL", ooc_extra, encode = FALSE)
 			if(new_extra_link == null)
 				return
-			if(new_extra_link == "")
-				new_extra_link = null
-				ooc_extra = null
-				to_chat(user, "<span class='notice'>Successfully deleted gnoll OOC Extra.</span>")
-				gnoll_show_ui(user)
-				return
 			var/static/list/valid_extensions = list("mp3")
-			if(!valid_headshot_link(user, new_extra_link, FALSE, valid_extensions))
-				new_extra_link = null
-				gnoll_show_ui(user)
+			if(length(new_extra_link) && !valid_headshot_link(user, new_extra_link, FALSE, valid_extensions))
 				return
-
-			var/list/value_split = splittext(new_extra_link, ".")
-
-			// extension will always be the last entry
-			var/extension = value_split[length(value_split)]
-			if((extension in valid_extensions))
-				ooc_extra = new_extra_link
-				to_chat(user, "<span class='notice'>Successfully updated gnoll Song URL.</span>")
-				log_game("[user] has set their gnoll Song URL to '[ooc_extra]'.")
+			if(!can_edit_slot(user, editor, prefs, generation))
+				return
+			ooc_extra = length(new_extra_link) ? new_extra_link : null
+			to_chat(user, span_notice(ooc_extra ? "Updated gnoll song URL." : "Cleared gnoll song URL."))
+			log_game("[user] changed their gnoll song URL.")
 
 		if("change_artist")
 			var/new_artist = tgui_input_text(user, "Input your song's artist:", "Song Artist", song_artist,  encode = FALSE)
-			if(new_artist == null)
+			if(isnull(new_artist))
 				return
-			if(new_artist == "")
-				gnoll_show_ui(user)
+			if(!can_edit_slot(user, editor, prefs, generation))
 				return
-			song_artist = new_artist
+			song_artist = length(new_artist) ? new_artist : null
 			to_chat(user, "<span class='notice'>Successfully updated gnoll song artist.</span>")
 			log_game("[user] has set their gnoll song artist.")
 
 		if("change_title")
 			var/new_title = tgui_input_text(user, "Input your song's title:", "Song title", song_title,  encode = FALSE)
-			if(new_title== null)
+			if(isnull(new_title))
 				return
-			if(new_title == "")
-				gnoll_show_ui(user)
+			if(!can_edit_slot(user, editor, prefs, generation))
 				return
-			song_title = new_title
+			song_title = length(new_title) ? new_title : null
 			to_chat(user, "<span class='notice'>Successfully updated gnoll song title.</span>")
 			log_game("[user] has set their gnoll song title.")
 
-		if("gnoll_statpack")
-			// Build statpack list
-			var/list/statpacks_available = list()
-			for (var/path as anything in GLOB.statpacks - /datum/statpack/wildcard/virtuous) // gnolls can't have virtues
-				var/datum/statpack/SP = GLOB.statpacks[path]
-				if (!SP.name)
-					continue
-				// Add stats to the name in the selection list
-				var/display_name = SP.name
-				var/stats = SP.generate_modifier_string()
-				if(stats)
-					display_name = "[SP.name] [stats]"
-				statpacks_available[display_name] = SP
-			
-			statpacks_available = sort_list(statpacks_available)
-			var/choice = tgui_input_list(user, "Choose your gnoll statpack:", "Statpack Selection", statpacks_available)
-			
-			if(choice)
-				var/datum/statpack/selected = statpacks_available[choice]
-				gnoll_statpack = selected
-				to_chat(user, span_notice("Selected [choice] gnoll statpack."))
-				to_chat(user, "<span class='info'>[selected.description_string()]</span>")
-			gnoll_show_ui(user)
+		if("character_customization")
+			var/datum/preferences/form_customization/form = account_preferences.get_form_customization(/datum/preferences/form_customization/gnoll)
+			form.open_vices_menu(user)
+			return
 
 		if("voice_color")
 			var/new_voice = input(user, "Choose your gnoll's voice color:", "Character Preference","#"+gnoll_voice_color) as color|null
-			if(new_voice)
-				if(color_hex2num(new_voice) < 230)
-					to_chat(user, "<font color='red'>This voice color is too dark for mortals.</font>")
-					return
-				gnoll_voice_color = sanitize_hexcolor(new_voice)
-			gnoll_show_ui(user)
+			if(isnull(new_voice))
+				return
+			if(color_hex2num(new_voice) < 230)
+				to_chat(user, "<font color='red'>This voice color is too dark for mortals.</font>")
+				return
+			if(!can_edit_slot(user, editor, prefs, generation))
+				return
+			gnoll_voice_color = sanitize_hexcolor(new_voice)
 
 		if("close")
 			user << browse(null, "window=gnoll_prefs")
+			return
+		else
+			return
 
+	if(!can_edit_slot(user, editor, prefs, generation))
+		return
+	if(!prefs.save_gnoll_customization())
+		to_chat(user, span_warning("Could not save gnoll customization."))
+	prefs.gallery_changed()
+	gnoll_show_ui(user)
 	return TRUE
+
+/datum/gnoll_prefs/proc/can_edit_slot(mob/user, client/editor, datum/preferences/prefs, generation)
+	return !QDELETED(user) && editor && user.client == editor && editor.prefs == prefs && prefs.gnoll_prefs == src && prefs.character_gallery_generation == generation
 
 /datum/gnoll_prefs/proc/load_gnoll_prefs(savefile/S)
 	if(istype(S))
@@ -765,6 +536,9 @@
 		S["gnoll_pelt_type"]				>> pelt_type
 		if(!pelt_type)
 			pelt_type = "firepelt"
+		var/saved_body_type
+		S["gnoll_body_type"] >> saved_body_type
+		gnoll_body_type = (saved_body_type in list(MALE, FEMALE)) ? saved_body_type : null
 		S["gnoll_genitals_penis"]			>> genitals["penis"]
 		S["gnoll_genitals_vagina"]			>> genitals["vagina"]
 		S["gnoll_genitals_breasts"]			>> genitals["breasts"]
@@ -787,7 +561,6 @@
 		if(!ispath(descriptor_expression, /datum/mob_descriptor/face_exp/gnoll))
 			descriptor_expression = /datum/mob_descriptor/face_exp/gnoll/alert
 
-	load_gnoll_statpack(S)
 	
 	S["gnoll_voice_color"]			>> gnoll_voice_color
 	if(color_hex2num("#" + sanitize_hexcolor(gnoll_voice_color)) < 230)
@@ -820,6 +593,7 @@
 		WRITE_FILE(S["gnoll_name"] , gnoll_name)
 		WRITE_FILE(S["gnoll_pronouns"] , gnoll_pronouns)
 		WRITE_FILE(S["gnoll_pelt_type"] , pelt_type)
+		WRITE_FILE(S["gnoll_body_type"], gnoll_body_type)
 		WRITE_FILE(S["gnoll_genitals_penis"] , genitals["penis"])
 		WRITE_FILE(S["gnoll_genitals_vagina"] , genitals["vagina"])
 		WRITE_FILE(S["gnoll_genitals_breasts"] , genitals["breasts"])
@@ -831,7 +605,6 @@
 		WRITE_FILE(S["gnoll_descriptor_expression"] , descriptor_expression)
 
 		WRITE_FILE(S["gnoll_voice_color"] , gnoll_voice_color) 
-		WRITE_FILE(S["gnoll_statpack"] , preferences_typepath_or_null(gnoll_statpack))
 
 		save_gallery_images(S, src, "gnoll_")
 		WRITE_FILE(S["gnoll_roleplay_ad"], roleplay_ad)

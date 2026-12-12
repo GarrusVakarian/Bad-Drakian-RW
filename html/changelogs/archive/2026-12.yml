@@ -547,6 +547,7 @@
   GarrusVakarian:
   - rscadd: u can now eat samd
   - balance: Removed infinite stamina, strong kick and no damage slowdown from werewolves.
+  - map: Smollhill manor has a new basement floor.
   Guidesu:
   - rscadd: You are able to tie people underneath your belly as taur if you hold them
       with one hand and click the rope/chain on yourself with the free hand.
@@ -560,6 +561,10 @@
   - bugfix: Wild Familiars will no longer spawn at the Cursed Mire mana fountain.
   - bugfix: "Fixed raised coifs turning invisible while wearing Ravox\u2019s tabard\
       \ gorget."
+  - rscadd: Added per-slot customization for Gnolls, Dragons, Familiars, and Werewolves.
+  - qol: Familiar Preferences now shows clickable previews for all Familiar types.
+  - qol: Added new Say and Emote keybinds that use your Second Voice for a single
+      message.
   mypingishuge:
   - bugfix: (CentralSmith) Taking off a temporary cloak hood drops its cosmetic attachments.
   - balance: (wikimody) Sawbones gains +3 Perception in place of +3 Fortune.
@@ -627,3 +632,10 @@
       \ before you choose."
   - bugfix: List pickers choose the highlighted result reliably, and failed popups
       no longer lock preferences.
+  - bugfix: The glossary and trade descriptions identify Rockhill as a duchy. The
+      glossary distinguishes it from Rotwood Vale and describes the wilds around Rockhill.
+  - rscadd: Treefather, Dreamwalker, Murderwood, Cursed Mire, Dendor's Madness, Lux,
+      and Arcyne now have glossary definitions and speech tooltips.
+  - bugfix: Campfires show pots, pans, food, and stew colors again.
+  - qol: Crafting tooltips explain how to pin recipes for the round and save them
+      across rounds.

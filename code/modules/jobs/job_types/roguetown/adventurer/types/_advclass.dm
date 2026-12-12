@@ -152,11 +152,15 @@
 		for(var/virtue in subclass_virtues)
 			apply_virtue(H, new virtue)
 
-	if(applies_post_equipment)
-		if(H.dna?.species?.id == "gnoll")
-			// Gnolls should be built only from gnoll-specific prefs, not base-slot virtue/flaw/race bonus state.
-			H.apply_gnoll_preferences(FALSE)
-		else if(H.dna?.species?.id == "dragon")
+	if(istype(H.dna?.species, /datum/species/gnoll))
+		// Gnoll subclasses opt out of ordinary character setup. Their outfits already load the Gnoll profile.
+		if(applies_post_equipment)
+			H.apply_gnoll_preferences(FALSE, load_character_anatomy = FALSE)
+		H.apply_form_customization_to_spawn()
+	else if(istype(src, /datum/advclass/dragon) && istype(H.dna?.species, /datum/species/dragon))
+		H.apply_form_customization_to_spawn()
+	else if(applies_post_equipment)
+		if(H.dna?.species?.id == "dragon")
 			// Dragons should also be built only from dragon-specific prefs, not base-slot virtue/flaw/race bonus state.
 			H.apply_dragon_preferences(FALSE)
 		else
