@@ -1,3 +1,8 @@
+/mob/living/carbon/human/proc/update_gnoll_pintle_overlay()
+	var/datum/species/gnoll/species = dna?.species
+	if(istype(species))
+		species.update_pintle_overlay(src)
+
 /mob/living/carbon/human/species/gnoll
 	race = /datum/species/gnoll
 	footstep_type = FOOTSTEP_MOB_HEAVY
@@ -104,7 +109,25 @@
 	H.base_intents = gnoll_base_intents
 	H.update_damage_overlays()
 	H.update_inv_armor_special()
+	update_pintle_overlay(H)
 	return TRUE
+
+/datum/species/gnoll/proc/update_pintle_overlay(mob/living/carbon/human/H)
+	var/new_state
+	// The pintle sheet only has states aligned to the standing pelt.
+	if(!H.lying && H.sexcon?.should_show_species_pintle())
+		var/style = istype(H.getorganslot(ORGAN_SLOT_PENIS), /obj/item/organ/penis/gnoll_sledge) ? "sledge" : "warhammer"
+		new_state = "[custom_base_icon]_[style]"
+	var/mutable_appearance/current_pintle = H.overlays_standing[BODY_FRONT_LAYER]
+	if(current_pintle?.icon_state == new_state)
+		return
+
+	H.remove_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
+	if(new_state)
+		H.overlays_standing[BODY_FRONT_LAYER] = mutable_appearance('icons/roguetown/mob/monster/gnoll_dick.dmi', new_state, layer = -BODY_LAYER)
+		H.apply_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
+	if(H.skin_armor && isnull(current_pintle) != isnull(new_state))
+		H.update_inv_armor_special()
 
 /datum/species/gnoll/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	. = ..()
@@ -127,6 +150,7 @@
 
 /datum/species/gnoll/on_species_loss(mob/living/carbon/C)
 	. = ..()
+	C.remove_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
 	if(villain_drain_trait)
 		REMOVE_TRAIT(C, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
 	UnregisterSignal(C, COMSIG_MOB_SAY)

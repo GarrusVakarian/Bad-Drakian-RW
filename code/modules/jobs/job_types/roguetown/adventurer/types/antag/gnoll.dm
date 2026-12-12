@@ -168,13 +168,13 @@
 	var/obj/item/organ/testicles/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
 	if(wants_penis)
 		// The Gnoll species trait grants the gameplay effects to a Large pintle.
-		// A carried-over pintle of any other kind is swapped out.
-		if(penis && penis.type != /obj/item/organ/penis/knotted/big)
+		var/pintle_type = prefs.pintle_style == "sledge" ? /obj/item/organ/penis/gnoll_sledge : /obj/item/organ/penis/knotted/big
+		if(penis && penis.type != pintle_type)
 			penis.Remove(src)
 			qdel(penis)
 			penis = null
 		if(!penis)
-			penis = new /obj/item/organ/penis/knotted/big()
+			penis = new pintle_type()
 			penis.Insert(src, TRUE, FALSE)
 		if(!testicles)
 			testicles = new()

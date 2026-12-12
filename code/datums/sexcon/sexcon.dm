@@ -1227,12 +1227,19 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 	if(penis && hascall(penis, "update_erect_state"))
 		penis.update_erect_state()
+	user.update_gnoll_pintle_overlay()
 	var/obj/item/organ/tail/manticore/tail = get_manticore_tail(user)
 	tail?.update_maw_state()
 	// The oviduct reads arousal directly; the body cache detects sprite changes.
 	var/obj/item/organ/vagina/vagina = user.getorganslot(ORGAN_SLOT_VAGINA)
 	if(vagina?.accessory_type == /datum/sprite_accessory/vagina/bee_tail)
 		user.update_body_parts()
+
+/// Full-body species use a single raised sprite for partial or full arousal.
+/datum/sex_controller/proc/should_show_species_pintle()
+	if(hide_pintle_visuals || has_chastity_penis() || !user.getorganslot(ORGAN_SLOT_PENIS))
+		return FALSE
+	return manual_arousal == SEX_MANUAL_AROUSAL_PARTIAL || manual_arousal == SEX_MANUAL_AROUSAL_FULL || (manual_arousal == SEX_MANUAL_AROUSAL_DEFAULT && arousal >= 10)
 
 /datum/sex_controller/proc/update_exposure()
 	user.regenerate_icons()

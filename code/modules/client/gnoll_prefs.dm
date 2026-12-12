@@ -13,6 +13,7 @@
 	var/gnoll_name = ""
 	var/gnoll_pronouns = HE_HIM
 	var/pelt_type = "firepelt"
+	var/pintle_style = "warhammer"
 	var/list/genitals = list(
 		"penis" = FALSE,
 		"vagina" = FALSE,
@@ -78,6 +79,13 @@
 		"Darkpelt" = "darkpelt"
 	)
 	return pelt_options
+
+/datum/gnoll_prefs/proc/get_pintle_options()
+	var/static/list/pintle_options = list(
+		"Warhammer (Knotted)" = "warhammer",
+		"Sledge (Unknotted)" = "sledge"
+	)
+	return pintle_options
 
 /// Copypaste of the _load_statpack proc from preferences_savefile.dm
 /datum/gnoll_prefs/proc/load_gnoll_statpack(savefile/S)
@@ -282,6 +290,10 @@
 		dat += "&nbsp;&nbsp;[genital_label]: [status] "
 		dat += "<a href='?_src_=gnoll_prefs;action=toggle_genital;genital=[genital_id];toggle=[toggle_action]'>[toggle_action == "enable" ? "Enable" : "Disable"]</a><br>"
 
+	if(genitals["penis"])
+		var/pintle_label = get_selected_label(get_pintle_options(), pintle_style)
+		dat += "&nbsp;&nbsp;Pintle Style: <a href='?_src_=gnoll_prefs;action=choose_pintle'>[pintle_label]</a><br>"
+
 	// Height section
 	var/list/height_options = get_descriptor_options("height")
 	var/height_label = get_selected_label(height_options, descriptor_height) || "Moderate"
@@ -410,6 +422,19 @@
 			if(!selected_pelt)
 				return
 			pelt_type = pelt_options[selected_pelt]
+			gnoll_show_ui(user)
+
+		if("choose_pintle")
+			if(!genitals["penis"])
+				return
+			var/datum/preferences/preferences = user.client.prefs
+			var/slot = preferences.default_slot
+			var/list/pintle_options = get_pintle_options()
+			var/current_style = get_selected_label(pintle_options, pintle_style)
+			var/selected_style = input(user, "Choose pintle style", "Gnoll Customization", current_style) as null|anything in pintle_options
+			if(!selected_style || user.client?.prefs != preferences || preferences.gnoll_prefs != src || preferences.default_slot != slot || !genitals["penis"])
+				return
+			pintle_style = pintle_options[selected_style]
 			gnoll_show_ui(user)
 
 		if("choose_descriptor")
@@ -765,6 +790,9 @@
 		S["gnoll_pelt_type"]				>> pelt_type
 		if(!pelt_type)
 			pelt_type = "firepelt"
+		var/saved_pintle_style
+		S["gnoll_pintle_style"]				>> saved_pintle_style
+		pintle_style = list_has_value(get_pintle_options(), saved_pintle_style) ? saved_pintle_style : initial(pintle_style)
 		S["gnoll_genitals_penis"]			>> genitals["penis"]
 		S["gnoll_genitals_vagina"]			>> genitals["vagina"]
 		S["gnoll_genitals_breasts"]			>> genitals["breasts"]
@@ -820,6 +848,7 @@
 		WRITE_FILE(S["gnoll_name"] , gnoll_name)
 		WRITE_FILE(S["gnoll_pronouns"] , gnoll_pronouns)
 		WRITE_FILE(S["gnoll_pelt_type"] , pelt_type)
+		WRITE_FILE(S["gnoll_pintle_style"] , pintle_style)
 		WRITE_FILE(S["gnoll_genitals_penis"] , genitals["penis"])
 		WRITE_FILE(S["gnoll_genitals_vagina"] , genitals["vagina"])
 		WRITE_FILE(S["gnoll_genitals_breasts"] , genitals["breasts"])

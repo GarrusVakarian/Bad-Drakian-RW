@@ -92,11 +92,9 @@
 	H.icon_state = H.gender == MALE ? "wwolf_m" : "wwolf_f"
 
 	H.remove_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
-	var/datum/sex_controller/sexcon = H.sexcon
-	if(sexcon && !sexcon.hide_pintle_visuals && !sexcon.has_chastity_penis() && H.getorganslot(ORGAN_SLOT_PENIS))
-		if(sexcon.manual_arousal == SEX_MANUAL_AROUSAL_PARTIAL || sexcon.manual_arousal == SEX_MANUAL_AROUSAL_FULL || (sexcon.manual_arousal == SEX_MANUAL_AROUSAL_DEFAULT && sexcon.arousal >= 10))
-			H.overlays_standing[BODY_FRONT_LAYER] = mutable_appearance(H.icon, "werewolf_dick", layer = -BODY_LAYER)
-			H.apply_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
+	if(H.sexcon?.should_show_species_pintle())
+		H.overlays_standing[BODY_FRONT_LAYER] = mutable_appearance(H.icon, "werewolf_dick", layer = -BODY_LAYER)
+		H.apply_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
 
 	H.update_damage_overlays()
 	return TRUE
