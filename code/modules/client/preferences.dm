@@ -1282,7 +1282,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			if(statpack.name != "Virtuous")
 				virtuetwo = GLOB.virtues[/datum/virtue/none]
 			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
-			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
+			dat += "<b style='color:#9b3131'>Character Loadout:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
 			dat += "<b>Faith:</b> <a href='?_src_=prefs;preference=faith;task=input'>[selected_faith?.name || "FUCK!"]</a><BR>"
 			dat += "<b>Patron:</b> <a href='?_src_=prefs;preference=patron;task=input'>[selected_patron?.name || "FUCK!"]</a><BR>"
@@ -1657,10 +1657,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(istype(N))
 		villains_link = "<a href='byond://?src=[REF(N)];villains=1'><b><font color='red'>VILLAINS</font></b></a>"
 	var/close_link = "<a href='?_src_=prefs;preference=close_prefs'><b>CLOSE</b></a>"
+	var/sheet_action_style = character_sheet ? " style='color:red'" : ""
 	var/undo_link
 	if(!IsGuestKey(user.key))
-		dat += "<a href='?_src_=prefs;preference=save'>Save</a><br>"
-		undo_link = "<a href='?_src_=prefs;preference=load'>Undo</a>"
+		dat += "<a href='?_src_=prefs;preference=save'[sheet_action_style]>Save</a><br>"
+		undo_link = "<a href='?_src_=prefs;preference=load'[sheet_action_style]>Undo</a>"
 	if(character_sheet && villains_link)
 		dat += "<div style='display:flex;align-items:baseline'>"
 		dat += "<div style='width:33.333%'>[undo_link]</div>"
