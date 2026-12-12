@@ -347,6 +347,13 @@
 
 /datum/sex_action/proc/check_location_accessible(mob/living/carbon/human/user, mob/living/carbon/human/target, location = BODY_ZONE_CHEST, grabs = FALSE)
 	var/obj/item/bodypart/bodypart = target.get_bodypart(location)
+	var/atom/reach_target = target
+	if(!bodypart && location == BODY_ZONE_PRECISE_MOUTH && isdullahan(target))
+		var/datum/species/dullahan/revenant = target.dna.species
+		var/obj/item/bodypart/head/dullahan/head = revenant.my_head
+		if(revenant.headless && !QDELETED(head) && get_turf(head))
+			bodypart = head
+			reach_target = ismob(head.loc) ? head.loc : head
 	if(!bodypart)
 		return FALSE
 
@@ -359,9 +366,9 @@
 	// Adjacency is still enforced so people can't reach across the map.
 	if(target.sexcon.freeuse)
 		if(src.ranged_los_action)
-			if(!(target in view(src.ranged_los_distance, user)))
+			if(!(reach_target in view(src.ranged_los_distance, user)))
 				return FALSE
-		else if(!user.sexcon.Adjacent_Or_Closet(target))
+		else if(!user.sexcon.Adjacent_Or_Closet(reach_target))
 			return FALSE
 
 		if(!isnull(user_controller.current_action) && user_controller.current_action == src.type)
@@ -386,9 +393,9 @@
 
 	if(!(sigbitflags & SKIP_ADJACENCY_CHECK))
 		if(src.ranged_los_action)
-			if(!(target in view(src.ranged_los_distance, user)))
+			if(!(reach_target in view(src.ranged_los_distance, user)))
 				return FALSE
-		else if(!user.sexcon.Adjacent_Or_Closet(target))
+		else if(!user.sexcon.Adjacent_Or_Closet(reach_target))
 			return FALSE
 
 	if(!self_target && !isnull(target.buckled) && istype(target.buckled, /obj/structure/bondage/gloryhole)) // gloryhole buckled mobs ignore tile/grab checks
@@ -396,7 +403,7 @@
 		grabs = FALSE
 
 	if(src.check_same_tile && (user != target || self_target) && !(sigbitflags & SKIP_TILE_CHECK))
-		var/same_tile = (get_turf(user) == get_turf(target))
+		var/same_tile = (get_turf(user) == get_turf(reach_target))
 		var/grab_bypass = (src.aggro_grab_instead_same_tile && user.get_highest_grab_state_on(target) == GRAB_AGGRESSIVE)
 		if(!same_tile && !grab_bypass)
 			return FALSE

@@ -916,6 +916,13 @@
 		remove_client_colour(/datum/client_colour/nocshaded)
 		clear_fullscreen("inqvision")
 
+	if(HAS_TRAIT(src, TRAIT_GILDED_SIGHT))
+		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_NOCSHADES)
+		see_in_dark = max(see_in_dark, 12)
+		add_client_colour(/datum/client_colour/gildsight)
+	else
+		remove_client_colour(/datum/client_colour/gildsight)
+
 	if(HAS_TRAIT(src, TRAIT_SANDSTORMED))
 		if(!HAS_TRAIT(src, TRAIT_SANDSTORM_GOGGLES))
 			overlay_fullscreen("nearsighted", /atom/movable/screen/fullscreen/nearsight)
@@ -1514,13 +1521,19 @@
 	. = ..()
 	if(!.)
 		return
-	if(mouth?.muteinmouth)
+	if(is_mouth_blocked())
 		return FALSE
-	for(var/obj/item/grabbing/grab in grabbedby)
-		if((grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH) && (get_location_accessible(src, BODY_ZONE_PRECISE_MOUTH)))
-			return FALSE
 	if(istype(loc, /turf/open/water) && !(mobility_flags & MOBILITY_STAND))
 		return FALSE
+
+/// Whether a held item or a mouth grab prevents vocal speech.
+/mob/living/carbon/proc/is_mouth_blocked()
+	if(mouth?.muteinmouth)
+		return TRUE
+	for(var/obj/item/grabbing/grab in grabbedby)
+		if(grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH && get_location_accessible(src, BODY_ZONE_PRECISE_MOUTH))
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/resist_leash()
 	to_chat(src, span_notice("I reach for the hook on my collar..."))

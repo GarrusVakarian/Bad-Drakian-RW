@@ -5,6 +5,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 	var/ready = 0
 	var/spawning = 0//Referenced when you want to delete the new_player later on in the code.
 	var/tmp/latejoin_in_progress = FALSE
+	var/familiar_spawn_at_carriage = FALSE
 	var/topjob = "Hero!"
 	flags_1 = NONE
 
@@ -87,7 +88,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 			var/isadmin = 0
 			if(src.client && src.client.holder)
 				isadmin = 1
-			var/datum/DBQuery/query_get_new_polls = SSdbcore.NewQuery("SELECT id FROM [format_table_name("poll_question")] WHERE [(isadmin ? "" : "adminonly = false AND")] Now() BETWEEN starttime AND endtime AND id NOT IN (SELECT pollid FROM [format_table_name("poll_vote")] WHERE ckey = \"[sanitizeSQL(ckey)]\") AND id NOT IN (SELECT pollid FROM [format_table_name("poll_textreply")] WHERE ckey = \"[sanitizeSQL(ckey)]\")")
+			var/datum/db_query/query_get_new_polls = SSdbcore.NewQuery("SELECT id FROM [format_table_name("poll_question")] WHERE [(isadmin ? "" : "adminonly = false AND")] Now() BETWEEN starttime AND endtime AND id NOT IN (SELECT pollid FROM [format_table_name("poll_vote")] WHERE ckey = \"[sanitizeSQL(ckey)]\") AND id NOT IN (SELECT pollid FROM [format_table_name("poll_textreply")] WHERE ckey = \"[sanitizeSQL(ckey)]\")")
 			var/rs = REF(src)
 			if(query_get_new_polls.Execute())
 				var/newpoll = 0
@@ -937,7 +938,7 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 		H.real_name = gnoll_name
 		H.name = gnoll_name
 		H.dna.real_name = gnoll_name
-	else
+	else if(!is_dragon)
 		H.name = real_name
 
 	. = H
@@ -963,11 +964,12 @@ GLOBAL_LIST_INIT(roleplay_readme, world.file2list("strings/rt/rp_prompt.txt"))
 
 /mob/dead/new_player/proc/create_roundstart_familiar(list/fountains)
 	var/datum/familiar_prefs/familiar_prefs = client?.prefs?.familiar_prefs
-	var/turf/spawn_turf
-	if(familiar_prefs?.has_valid_spawn_profile())
-		spawn_turf = get_familiar_fountain_spawn_turf(fountains)
+	if(!familiar_prefs?.has_valid_spawn_profile())
+		to_chat(src, span_warning("I couldn't enter as a Wild Familiar. I need a complete familiar profile."))
+		return FALSE
+	var/turf/spawn_turf = familiar_spawn_at_carriage ? get_familiar_carriage_spawn_turf() : get_familiar_fountain_spawn_turf(fountains)
 	if(!spawn_turf)
-		to_chat(src, span_warning("I couldn't enter as a Wild Familiar. I need a complete familiar profile and an open space beside a mana fountain."))
+		to_chat(src, span_warning(familiar_spawn_at_carriage ? "The adventurer carriage spawn is unavailable." : "There is no open space beside a mana fountain."))
 		return FALSE
 	var/client/spawn_client = client
 	spawning = TRUE

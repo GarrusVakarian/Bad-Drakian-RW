@@ -308,10 +308,12 @@
 			return entry
 
 /// Gets an associative list of organ slots to organ dna created from organ customization
-/datum/preferences/proc/get_organ_dna_list()
+/datum/preferences/proc/get_organ_dna_list(list/included_slots)
 	var/list/organ_list = list()
 	for(var/datum/customizer_entry/entry as anything in get_active_customizer_entries())
 		var/datum/customizer_choice/customizer_choice = CUSTOMIZER_CHOICE(entry.customizer_choice_type)
+		if(included_slots && !(customizer_choice.get_organ_slot() in included_slots))
+			continue
 		var/datum/customizer/customizer = CUSTOMIZER(entry.customizer_type)
 		if(!customizer.is_allowed(src))
 			continue

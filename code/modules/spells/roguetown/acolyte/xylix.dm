@@ -589,7 +589,7 @@
 		return
 	return ..()
 
-/mob/living/carbon/human/send_speech(message, range = 7, obj/source = src, bubble_type, list/spans, datum/language/message_language = null, message_mode)
+/mob/living/carbon/human/send_speech(message, range = 7, obj/source = src, bubble_type, list/spans, datum/language/message_language = null, message_mode, original_message, voice_color)
 	. = ..()
 	if(!istype(loc, /obj/effect/dummy/parlor_trick))
 		return

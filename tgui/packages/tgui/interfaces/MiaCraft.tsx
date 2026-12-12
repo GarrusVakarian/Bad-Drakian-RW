@@ -145,6 +145,7 @@ const CraftingRecipe = memo(
     pin?: PinScope;
     canPin: boolean;
     canSavePins: boolean;
+    pinHelp: string;
     act: ActFn;
   }) => {
     const { recipe, craftable, details, pin, canPin, canSavePins, act } = props;
@@ -197,7 +198,7 @@ const CraftingRecipe = memo(
             <button
               type="button"
               style={inkButtonStyle({ color: pin ? SEAL_AMBER : INK_FAINT })}
-              title={pinLabel}
+              title={pin ? pinLabel : props.pinHelp}
               aria-label={pinLabel}
               onClick={() => act('cycle_pin', { item: recipe.path })}
             >
@@ -294,6 +295,9 @@ export const MiaCraft = () => {
   const { act, data } = useBackend<Data>();
   const onlyCraftable = !!data.showonlycraftable;
   const entries = useCraftingCatalog(data, act);
+  const pinHelp = data.can_save_pins
+    ? 'Click the star once to pin a recipe for this round. Click it again to save the recipe to this character across rounds.'
+    : 'Click the star to pin a recipe for this round.';
 
   const renderRow = useCallback(
     (recipe: CraftingEntry) => (
@@ -304,10 +308,11 @@ export const MiaCraft = () => {
         pin={data.pins?.[recipe.path]}
         canPin={!!data.can_pin}
         canSavePins={!!data.can_save_pins}
+        pinHelp={pinHelp}
         act={act}
       />
     ),
-    [act, data],
+    [act, data, pinHelp],
   );
 
   return (
@@ -319,6 +324,7 @@ export const MiaCraft = () => {
           pins={data.pins}
           craftability={data.craftability}
           onlyCraftable={onlyCraftable}
+          pinHelp={pinHelp}
           renderRow={renderRow}
           headerExtra={
             <button

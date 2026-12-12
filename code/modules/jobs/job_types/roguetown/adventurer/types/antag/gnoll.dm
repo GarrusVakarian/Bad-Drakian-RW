@@ -46,7 +46,7 @@
 			H.verbs |= /mob/living/carbon/human/proc/gnoll_view_tracked_char
 
 
-/mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE, keep_name = FALSE)
+/mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE, keep_name = FALSE, load_character_anatomy = TRUE)
 	if(!client?.prefs?.gnoll_prefs)
 		return FALSE
 
@@ -107,7 +107,8 @@
 	var/datum/gnoll_prefs/prefs = client.prefs.gnoll_prefs
 
 	// We will be ignoring the slot's statpack in favor of what's set in our Gnoll Preferences.
-	statpack = prefs.gnoll_statpack
+	var/datum/preferences/form_customization/form = client.prefs.get_form_customization(/datum/preferences/form_customization/gnoll)
+	statpack = form.statpack
 
 	if(initial_setup)
 		roll_stats()
@@ -120,6 +121,9 @@
 	if(prefs.gnoll_pronouns)
 		pronouns = prefs.gnoll_pronouns
 
+	if(prefs.gnoll_body_type)
+		gender = prefs.gnoll_body_type
+
 	voice_color = prefs.gnoll_voice_color
 
 	var/datum/species/gnoll/gnoll_species = dna?.species
@@ -127,7 +131,8 @@
 		gnoll_species.custom_base_icon = prefs.pelt_type || "firepelt"
 		icon_state = gnoll_species.get_custom_posture_icon(lying)
 
-	apply_gnoll_anatomy(prefs)
+	// The post-equipment pass should not rebuild organs installed during initial setup.
+	apply_gnoll_anatomy(client.prefs, load_character_anatomy)
 	ambushable = FALSE
 	clear_mob_descriptors()
 	add_mob_descriptor(/datum/mob_descriptor/stature/gnoll)
@@ -159,62 +164,8 @@
 
 	return TRUE
 
-/mob/living/carbon/human/proc/apply_gnoll_anatomy(datum/gnoll_prefs/prefs)
-	var/wants_penis = !!prefs.genitals["penis"]
-	var/wants_vagina = !!prefs.genitals["vagina"]
-	var/wants_breasts = !!prefs.genitals["breasts"]
-
-	var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
-	var/obj/item/organ/testicles/testicles = getorganslot(ORGAN_SLOT_TESTICLES)
-	if(wants_penis)
-		// The Gnoll species trait grants the gameplay effects to a Large pintle.
-		// A carried-over pintle of any other kind is swapped out.
-		if(penis && penis.type != /obj/item/organ/penis/knotted/big)
-			penis.Remove(src)
-			qdel(penis)
-			penis = null
-		if(!penis)
-			penis = new /obj/item/organ/penis/knotted/big()
-			penis.Insert(src, TRUE, FALSE)
-		if(!testicles)
-			testicles = new()
-			testicles.ball_size = MAX_TESTICLES_SIZE
-			testicles.Insert(src, TRUE, FALSE)
-	else
-		if(penis)
-			penis.Remove(src)
-			qdel(penis)
-		if(testicles)
-			testicles.Remove(src)
-			qdel(testicles)
-
-	var/obj/item/organ/vagina/vagina = getorganslot(ORGAN_SLOT_VAGINA)
-	if(wants_vagina)
-		if(!vagina)
-			vagina = new /obj/item/organ/vagina()
-			vagina.accessory_type = /datum/sprite_accessory/vagina/furred
-			vagina.Insert(src, TRUE, FALSE)
-	else if(vagina)
-		vagina.Remove(src)
-		qdel(vagina)
-
-	var/obj/item/organ/breasts/breasts = getorganslot(ORGAN_SLOT_BREASTS)
-	if(wants_breasts)
-		if(!breasts)
-			breasts = new()
-			breasts.Insert(src, TRUE, FALSE)
-	else if(breasts)
-		breasts.Remove(src)
-		qdel(breasts)
-
-	for(var/slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_TESTICLES, ORGAN_SLOT_VAGINA, ORGAN_SLOT_BREASTS))
-		var/obj/item/organ/organ = getorganslot(slot)
-		if(organ)
-			dna.organ_dna[slot] = organ.create_organ_dna()
-		else
-			dna.organ_dna -= slot
-
-	update_body()
+/mob/living/carbon/human/proc/apply_gnoll_anatomy(datum/preferences/character_prefs, load_character_anatomy)
+	apply_form_anatomy(character_prefs, character_prefs.gnoll_prefs.genitals, load_character_anatomy)
 
 /mob/living/carbon/human/proc/reset_gnoll_sprite_scale()
 	if(!dna?.features)

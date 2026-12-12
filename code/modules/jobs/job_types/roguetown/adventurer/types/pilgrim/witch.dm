@@ -76,6 +76,10 @@
 				H.mind?.adjust_spellpoints(6) // old spellcasters get more
 			neck = null
 		if("Godsblood")
+			if(H.mind && (H.job in list("Towner", "Refugee")))
+				var/tier_limit = H.age == AGE_OLD ? CLERIC_T3 : CLERIC_T2
+				if(!choose_miracle_doctrine(H, "Godsblood Doctrine", tier_limit, allow_psydon = TRUE))
+					return
 			//miracle witch: capped at t2 miracles. cannot pray to regain devo, but has high innate regen because of it (2 instead of 1 from major)
 			var/datum/devotion/D = new /datum/devotion/(H, H.patron)
 			if(H.age == AGE_OLD)
