@@ -195,8 +195,13 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	// Allow sign languages and other tongueless speech to bypass the vocal speech check
 	var/using_tongueless_speech = language && (initial(language.flags) & TONGUELESS_SPEECH)
 	if(!can_speak_vocal(message) && !using_tongueless_speech)
-		emote("custom", message = "makes a muffled noise")
-		to_chat(src, span_warning("I can't talk."))
+		var/mob/living/carbon/speaker = src
+		if(istype(speaker) && (speaker.is_muzzled() || speaker.is_mouth_blocked()))
+			emote("mumble")
+		if(client && !forced)
+			to_chat(src, "[span_warning("I can't talk. Message unsent.")]<br>[html_encode(unfiltered_message)]", type = MESSAGE_TYPE_WARNING, avoid_highlighting = TRUE)
+		else
+			to_chat(src, span_warning("I can't talk."))
 		return
 
 	var/message_range = 7
