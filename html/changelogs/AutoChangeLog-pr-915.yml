@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Chat saves a second local snapshot so more of the log can be recovered after a crash or sudden disconnect."

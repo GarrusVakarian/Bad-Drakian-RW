@@ -544,6 +544,8 @@
       on hover.
   - rscadd: The Encyclopedia now has a Glossary with the same terms and definitions.
 2026-12-12:
+  GarrusVakarian:
+  - rscadd: u can now eat samd
   Guidesu:
   - rscadd: You are able to tie people underneath your belly as taur if you hold them
       with one hand and click the rope/chain on yourself with the free hand.
@@ -589,3 +591,12 @@
   - qol: "The sapling badge now appears directly above the character\u2019s name in\
       \ examine."
   - rscadd: Added an account toggle to keep your sapling badge visible at any PQ.
+  - qol: Cerberus, Imp, Greater Hound, and Penumbral Stalker no longer have a placeholder
+      spell. The familiar picker shows their summoner buffs.
+  - bugfix: "Devil's Luck now grants the Imp\u2019s summoner +1 Luck."
+  - qol: The Secrets picker shows all eight antagonist choices, and the editor explains
+      that Secrets can be written as OOC notes.
+  - bugfix: Chat saves a second local snapshot so more of the log can be recovered
+      after a crash or sudden disconnect.
+  - rscadd: Metal Constructs and Dolls can now play selected court and military roles,
+      including Knight, Marshal, Veteran, and Ruler.
