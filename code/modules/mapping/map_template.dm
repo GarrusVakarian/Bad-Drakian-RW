@@ -53,6 +53,12 @@
 	SSmapping.reg_in_areas_in_z(areas)
 	SSatoms.InitializeAtoms(atoms)
 
+	// Template atoms queue themselves. Refresh existing neighbors along the seam.
+	for(var/turf/border_turf as anything in border)
+		queue_smooth(border_turf)
+		for(var/atom/movable/neighbor as anything in border_turf)
+			queue_smooth(neighbor)
+
 /datum/map_template/proc/load_new_z()
 	var/x = round((world.maxx - width)/2)
 	var/y = round((world.maxy - height)/2)

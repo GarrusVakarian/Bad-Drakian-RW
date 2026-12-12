@@ -1403,6 +1403,25 @@
 	update_rest_hud_icon()
 	update_mobility()
 
+/mob/living/carbon/verb/swap_lying_direction()
+	set name = "Swap Lying Direction"
+	set category = "IC"
+
+	if(!lying)
+		to_chat(src, span_warning("I need to be lying down first."))
+		return FALSE
+	if(!(mobility_flags & MOBILITY_MOVE) || !rotate_on_lying || dna?.species?.custom_rotation_icon || (lying != 90 && lying != 270))
+		to_chat(src, span_warning("I can't turn over right now."))
+		return FALSE
+
+	lying = 360 - lying
+	update_transform()
+	var/mob/living/puller = pulledby
+	if(istype(puller) && puller.pulling == src)
+		puller.request_overlay_vision_update()
+	visible_message(span_notice("[src] shifts around and turns the other way."), span_notice("I shift around and turn the other way."))
+	return TRUE
+
 //Recursive function to find everything a mob is holding. Really shitty proc tbh.
 /mob/living/get_contents()
 	var/list/ret = list()

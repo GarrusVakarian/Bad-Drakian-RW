@@ -785,13 +785,18 @@
 	desc = "'The horrors persist, but so do I!'"
 	icon_state = "psycross_s"
 	item_state = "psycross_s"
+	slot_flags = ITEM_SLOT_NECK|ITEM_SLOT_HIP|ITEM_SLOT_WRISTS|ITEM_SLOT_RING
 	sellprice = 50
 	is_silver = TRUE
 
 /obj/item/clothing/neck/roguetown/psicross/silver/equipped(mob/user, slot)
 	. = ..()
-	if(isliving(user) && (slot_flags & slotdefine2slotbit(slot))) //worn in a slot this cross actually goes in
+	if(!isliving(user))
+		return
+	if(slot_flags & slotdefine2slotbit(slot))
 		ADD_TRAIT(user, TRAIT_WORN_SILVER_PSICROSS, REF(src))
+	else
+		REMOVE_TRAIT(user, TRAIT_WORN_SILVER_PSICROSS, REF(src))
 
 /obj/item/clothing/neck/roguetown/psicross/silver/dropped(mob/user)
 	. = ..()

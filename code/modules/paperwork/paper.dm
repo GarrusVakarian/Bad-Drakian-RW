@@ -146,7 +146,7 @@
 
 	var/chunk_html = null
 	if(length(chunk_input))
-		chunk_html = parsepencode(chunk_input, P, user, FALSE, sanitize_writer_font(writer_font))
+		chunk_html = parsepencode(html_encode(chunk_input), P, user, FALSE, sanitize_writer_font(writer_font))
 		if(!chunk_html)
 			to_chat(user, span_warning("I have nothing to add."))
 			return FALSE
@@ -184,7 +184,7 @@
 
 	var/obj/item/P = get_writer_tool(user)
 	var/saved_fields = fields
-	var/chunk_preview = parsepencode(writer_draft, P, user, FALSE, sanitize_writer_font(writer_font))
+	var/chunk_preview = parsepencode(html_encode(writer_draft), P, user, FALSE, sanitize_writer_font(writer_font))
 	fields = saved_fields
 	if(!chunk_preview)
 		return preview

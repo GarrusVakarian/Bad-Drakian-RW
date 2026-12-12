@@ -193,6 +193,8 @@
 
 /datum/outfit/proc/equip_with_deferred_armor_warning(mob/living/carbon/human/H, visualsOnly = FALSE)
 	pre_equip(H, visualsOnly)
+	if(QDELETED(H))
+		return FALSE
 
 	// Replace silver items with non-silver alternatives for characters with silver weakness
 	handle_silver_weakness(H)
