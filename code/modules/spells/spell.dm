@@ -527,6 +527,8 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		if(istype(familiar) && familiar.planar_shell)
 			to_chat(familiar, span_warning("I need to leave this form before I can cast."))
 			return FALSE
+	if(istype(user, /mob/living/carbon/human/species/wildshape/dragon_matthios) && !(src in user.mob_spell_list))
+		return FALSE
 	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
 		return FALSE
 	if(player_lock)

@@ -153,7 +153,7 @@
 	var/roleplay_ad
 	var/roleplay_ad_slot
 	var/roleplay_ad_owner
-	var/roleplay_ad_is_gnoll = FALSE
+	var/roleplay_ad_form = GALLERY_FORM_CHARACTER
 	/// Do not renew the optional Wretch statue invitation when class equipment is reapplied.
 	var/wretch_statue_invited = FALSE
 	var/ooc_extra
@@ -189,6 +189,9 @@
 	var/datum/statpack/statpack = null // Lethalstone Port - statpacks for greater customization
 	var/second_voice	// Virtue-specific. Can be swapped to / from and changed.
 	var/original_voice
+	var/using_second_voice = FALSE
+	var/list/second_voice_bark
+	var/list/original_voice_bark
 
 	/// Whether our FOV cone is overridden to be hidden. Simple bool.
 	var/viewcone_override
@@ -204,6 +207,7 @@
 
 	var/datum/charflaw/charflaw  // Legacy single vice (kept for compatibility)
 	var/list/datum/charflaw/vices = list()  // Multiple vices system
+	var/list/werewolf_purchased_quirks
 	var/unspent_quirk_points = 0  // Any leftover quirk points are turned into triumphs after the round ends
 
 	// curse list and cooldown

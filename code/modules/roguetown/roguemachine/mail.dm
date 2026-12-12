@@ -407,6 +407,10 @@
 				if(I.broken)
 					to_chat(user, (span_warning("Clean it first.")))
 
+	if(istype(P, /obj/item/inqarticles/litany))
+		refund_litany(P, user)
+		return
+
 	if(istype(P, /obj/item/paper/inqslip/confession))
 		if((HAS_TRAIT(user, TRAIT_INQUISITION) || HAS_TRAIT(user, TRAIT_PURITAN)))
 			var/obj/item/paper/inqslip/confession/I = P
@@ -482,13 +486,8 @@
 					if(!correct)
 						if(cursedblood)
 							bonuses = bonuses + bonuses * I.paired.cursedblood
-							if(I.waxed)
-								bonuses += 2
-							budget2change(bonuses, user, "MARQUE")
-							record_round_statistic(STATS_MARQUES_MADE, bonuses)
-						if(I.paired && !indexed && !correct && !cursedblood)
-							if(I.waxed)
-								bonuses += 2
+						if(I.waxed && (cursedblood || (I.paired && !indexed)))
+							bonuses += 4
 						budget2change(bonuses, user, "MARQUE")
 						record_round_statistic(STATS_MARQUES_MADE, bonuses)
 					else
@@ -805,12 +804,57 @@
 /obj/structure/roguemachine/mail/proc/inqlock()
 	inqonly = !inqonly
 
-/obj/structure/roguemachine/mail/proc/decreaseremaining(datum/inqports/PA)
-	PA.remaining -= 1
-	PA.name = "[initial(PA.name)] ([PA.remaining]/[PA.maximum]) - ᛉ [PA.marquescost] ᛉ"
-	if(!PA.remaining)
-		PA.name = "[initial(PA.name)] (OUT OF STOCK) - ᛉ [PA.marquescost] ᛉ"
-	return
+/obj/structure/roguemachine/mail/proc/change_marquette_stock(datum/inqports/offer, change)
+	if(!offer?.maximum)
+		return
+	offer.remaining = clamp(offer.remaining + change, 0, offer.maximum)
+	var/availability = offer.remaining ? "[offer.remaining]/[offer.maximum]" : "OUT OF STOCK"
+	offer.name = "[initial(offer.name)] ([availability]) - ᛉ [offer.marquescost] ᛉ"
+
+/obj/structure/roguemachine/mail/proc/refund_litany(obj/item/inqarticles/litany/litany, mob/user)
+	if(QDELETED(litany) || !(HAS_TRAIT(user, TRAIT_INQUISITION) || HAS_TRAIT(user, TRAIT_PURITAN)))
+		return
+	var/datum/inqports/offer = GLOB.inqsupplies[/datum/inqports/supplies/litany]
+	var/refund = offer ? offer.marquescost : 6
+	qdel(litany)
+	change_marquette_stock(offer, 1)
+	visible_message(span_warning("[user] sends something."))
+	budget2change(refund, user, "MARQUE")
+	record_round_statistic(STATS_MARQUES_MADE, refund)
+	playsound(loc, 'sound/misc/otavanlament.ogg', 100, FALSE, -1)
+	playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
+
+/obj/structure/roguemachine/mail/proc/buy_marquette_offer(datum/inqports/offer, mob/user)
+	if(!offer || inqcoins < offer.marquescost || (inqonly && !HAS_TRAIT(user, TRAIT_PURITAN)) || (offer.maximum && !offer.remaining))
+		return FALSE
+	var/area/import_area = GLOB.areas_by_type[/area/rogue/indoors/inq/import]
+	var/list/delivery_tiles = list()
+	if(import_area)
+		for(var/turf/tile in import_area)
+			if(!tile.density)
+				delivery_tiles += tile
+	var/item_type = pick(offer.item_type)
+	if(!length(delivery_tiles) || !ispath(item_type, /atom/movable))
+		to_chat(user, span_warning("The Marquette cannot deliver this order right now."))
+		return FALSE
+
+	var/turf/destination = pick(delivery_tiles)
+	var/cost = offer.marquescost
+	inqcoins -= cost
+	change_marquette_stock(offer, -1)
+	var/atom/movable/delivery = new item_type(destination)
+	if(QDELETED(delivery))
+		inqcoins += cost
+		change_marquette_stock(offer, 1)
+		to_chat(user, span_warning("The Marquette cannot deliver this order right now."))
+		return FALSE
+	visible_message(span_warning("[user] sends something."))
+	if(!inqcoins)
+		update_icon()
+		SStgui.update_uis(src)
+	playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
+	playsound(destination, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
+	return TRUE
 
 /obj/structure/roguemachine/mail/proc/display_marquette(mob/user)
 	var/contents
@@ -892,28 +936,8 @@
 
 	if(href_list["buy"])
 		var/path = text2path(href_list["buy"])
-		var/datum/inqports/PA = GLOB.inqsupplies[path]
-
-		if(!PA || inqcoins < PA.marquescost || (inqonly && !HAS_TRAIT(usr, TRAIT_PURITAN)) || (PA.maximum && !PA.remaining))
+		if(!buy_marquette_offer(GLOB.inqsupplies[path], usr))
 			return
-		inqcoins -= PA.marquescost
-		if(PA.maximum)
-			decreaseremaining(PA)
-		visible_message(span_warning("[usr] sends something."))
-		if(!inqcoins)
-			update_icon()
-			SStgui.update_uis(src)
-		playsound(loc, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
-		var/area/A = GLOB.areas_by_type[/area/rogue/indoors/inq/import]
-		if(!A)
-			return
-		var/list/turfs = list()
-		for(var/turf/T in A)
-			turfs += T
-		var/turf/T = pick(turfs)
-		var/pathi = pick(PA.item_type)
-		playsound(T, 'sound/misc/disposalflush.ogg', 100, FALSE, -1)
-		new pathi(get_turf(T))
 
 	return display_marquette(usr)
 

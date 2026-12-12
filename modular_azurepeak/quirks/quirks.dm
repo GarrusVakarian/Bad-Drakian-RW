@@ -58,7 +58,7 @@
 	added_traits = list(TRAIT_HIGH_MILK_PRODUCTION)
 
 /datum/quirk/high_milk_production/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.milk_production_size = sanitize_milk_production_size(recipient.client?.prefs?.milk_production_size)
+	recipient.milk_production_size = sanitize_milk_production_size(recipient.get_character_customization()?.milk_production_size)
 
 /datum/quirk/high_milk_production/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
 	form.milk_production_size = original.milk_production_size
@@ -102,7 +102,7 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	return choice == "Rich Milk" ? 1 : 0
 
 /datum/quirk/milk_variety/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.breast_milk_choice = sanitize_breast_milk_choice(recipient.client?.prefs?.breast_milk_choice)
+	recipient.breast_milk_choice = sanitize_breast_milk_choice(recipient.get_character_customization()?.breast_milk_choice)
 
 /datum/quirk/milk_variety/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
 	form.breast_milk_choice = original.breast_milk_choice
@@ -337,8 +337,8 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	added_traits = list(TRAIT_REDOLENT)
 
 /datum/quirk/redolent/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.redolent_scent_type = recipient.client?.prefs?.redolent_type || "Neutral"
-	recipient.redolent_scent = recipient.client?.prefs?.redolent_scent || ""
+	recipient.redolent_scent_type = recipient.get_character_customization()?.redolent_type || "Neutral"
+	recipient.redolent_scent = recipient.get_character_customization()?.redolent_scent || ""
 
 /datum/quirk/redolent/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
 	form.redolent_scent_type = original.redolent_scent_type
@@ -570,13 +570,25 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	point_cost = 0
 	added_traits = list(TRAIT_SCARRED)
 
+/datum/quirk/sealbearer
+	name = "Seal Bearer"
+	desc = "I keep a custom seal of my own, for marking my letters and documents."
+	custom_text = "Adds a blank custom seal, a tallowpot and a lump of soft tallow to your stash. Intellectual and Traveling Scholar already provide the same kit."
+	added_stashed_items = list(
+		"Blank Custom Seal" = /obj/item/seal/custom,
+		"Tallowpot" = /obj/item/inqarticles/tallowpot,
+		"Soft Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
+	incompatible_virtues = list(/datum/virtue/background/linguist, /datum/virtue/pack/travelingscholar)
+
 /datum/quirk/secondvoice
 	name = "Second Voice"
 	desc = "From performance, deception, or by a need to change yourself in uncanny ways, you've acquired a second, perfect voice. You may switch between them at any point."
-	custom_text = "Grants access to a new 'Memory' tab. It will have the options for setting and changing your voice."
+	custom_text = "Customize and preview your second vocal bark here. Use Swap Voice in the IC tab to change voices, and Change Second Voice to choose its chat color."
 	incompatible_vices = list(/datum/charflaw/mute, /datum/charflaw/unintelligible)
 
 /datum/quirk/secondvoice/apply_to_human(mob/living/carbon/human/recipient)
+	recipient.second_voice_bark = recipient.client?.prefs?.second_voice_bark?.Copy()
 	recipient.verbs += /mob/living/carbon/human/proc/changevoice
 	recipient.verbs += /mob/living/carbon/human/proc/swapvoice
 
