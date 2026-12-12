@@ -59,6 +59,10 @@ const CHAT_STORAGE_READ_TIMEOUT = 1500;
 class InvalidChatSnapshot extends Error {}
 
 const readChatStorage = async (key: string) => {
+  if ((await storage.getImpl()) === IMPL_IFRAME_INDEXED_DB) {
+    // Iframe reads already enforce their own deadline.
+    return storage.get(key, true);
+  }
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
