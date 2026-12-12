@@ -556,6 +556,8 @@
   - qol: Characters mumble when they try to speak through a gag, muzzle, or mouth
       grab.
   - qol: Blocked speech shows the unsent message privately to the speaker.
+  - rscadd: Wild Familiars can also choose to spawn at the Adventurer Carriage.
+  - bugfix: Wild Familiars will no longer spawn at the Cursed Mire mana fountain.
   mypingishuge:
   - bugfix: (CentralSmith) Taking off a temporary cloak hood drops its cosmetic attachments.
   - balance: (wikimody) Sawbones gains +3 Perception in place of +3 Fortune.
@@ -615,3 +617,5 @@
       bleeding caps, including when armored.
   - bugfix: Moth wings keep their base color and gradients after revival.
   - bugfix: Hide the misplaced bloody-hands overlay on werewolves and gnolls.
+  - rscadd: Use *combat to propose a light-hearted fight, lewd fight, or emote battle
+      to nearby witnesses.
