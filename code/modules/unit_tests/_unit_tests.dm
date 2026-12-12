@@ -88,6 +88,7 @@
 #include "anchored_mobs.dm"
 #include "anvil_recipes.dm"
 #include "baseturfs.dm"
+#include "campfire_cookware.dm"
 #include "castifico_outlaw_decree.dm"
 #include "colorblind_hud_palette.dm"
 #include "component_tests.dm"
