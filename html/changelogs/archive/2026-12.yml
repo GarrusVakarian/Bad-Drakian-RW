@@ -707,3 +707,38 @@
   - bugfix: Keep vegetation and other generated objects off leyline crystal tiles
       on Neuhill and Smollhill.
   - map: "Move Smollhill\u2019s tamed leyline crystal one tile south of the tree."
+  - qol: (Azure Peak) Select Feed on coal or charcoal to refuel Constructs and Dolls.
+      Fuel now restores a share of maximum energy.
+  - rscadd: (Kolibri-B) Added Wood and Porcelain finishes for Metal Constructs and
+      Dolls.
+  - rscadd: (Azure Peak) Mending and Lesser Mending can repair a Metal Construct or
+      Doll's frame.
+  - rscadd: (Azure Peak) Fractures on Metal Constructs and Dolls can be braced with
+      iron scrap for an assisted hammer repair.
+  - rscadd: (Juubo) Metal Constructs and Dolls can repair and recharge at artificer
+      tables.
+  - rscadd: (Azure Peak) Metal Constructs and Dolls can mine by walking into natural
+      rock and can work held stone, timber, and iron scrap by hand.
+  - balance: Stones, gemstones, ores, and ingots offer different ways to recharge
+      or repair Metal Constructs and Dolls.
+  - rscadd: (Azure Peak) Expert engineers can craft a clockwork drill and use Wind-Up
+      to revive willing Metal Constructs and Dolls.
+  - rscadd: (Azure Peak) Constructs and Dolls can suffer lethal integrity wounds and
+      be stabilized with temporary braces for assisted repairs.
+  - bugfix: Sending stones can no longer be eaten or absorbed, and assisted refueling
+      stops when the recipient goes out of sight.
+  - balance: Dreamwalkers now have 16 Willpower and Constitution. Dreamstep travels
+      up to four tiles and steps toward distant targets.
+  - balance: Dream Jaunt cannot be used for 60 seconds after taking damage.
+  - rscadd: Dreamwalker marks can reject the dreamer's gaze for 20 minutes of immunity
+      while the Dreamwalker seeks another target.
+  - rscadd: Added eight chest piercing styles to character creation and PURITY.
+  - rscadd: Taurs can middle-click supported skirts and dresses to drape the garment
+      over their taur body.
+  - map: "Add a lantern, sign and Rosewall to Smollhill\u2019s Lowtown Baths."
+  - rscadd: Wear dyed underwear in the Head, Mask, or Mouth slot, and stockings in
+      the Mouth slot. Both can be tucked into headwear cosmetic slots without showing.
+  - rscadd: Use underwear and stockings as improvised gags, with the same application
+      and removal as cloth and bandages.
+  - bugfix: Cancelling a clothing change no longer leaves behind an extra pair of
+      underwear or stockings.

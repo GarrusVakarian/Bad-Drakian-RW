@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "Dreamwalkers now have 16 Willpower and Constitution. Dreamstep travels up to four tiles and steps toward distant targets."
-  - balance: "Dream Jaunt cannot be used for 60 seconds after taking damage."
-  - rscadd: "Dreamwalker marks can reject the dreamer's gaze for 20 minutes of immunity while the Dreamwalker seeks another target."
