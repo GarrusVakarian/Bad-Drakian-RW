@@ -1300,7 +1300,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[preferred_map || "No Preference"]</a><br>"
 
-			dat += "<br><b>Sub-Character Customization:</b><br>"
+			dat += "<br><b style='color:#9b3131'>Sub-Character Customization:</b><br>"
 			dat += "<a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a><br>"
 			dat += "<a href='?_src_=prefs;preference=dragon_customization;task=input'>Dragon Preferences</a><br>"
 			dat += "<a href='?_src_=prefs;preference=familiar_prefs;task=input'>Familiar Preferences</a><br>"
