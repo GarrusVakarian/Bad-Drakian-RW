@@ -686,3 +686,6 @@
   - qol: Type *strip in Say to use Strip All.
   - bugfix: "Smollhill\u2019s basement bath now shows consistent submersion, keeps\
       \ shallow water on the stairs, and draws its north rim behind characters."
+  - balance: Player werewolves under open sky during the day lose 5 Strength, Constitution,
+      Willpower, and Speed until they reach cover, daylight ends, or they shift back.
+  - balance: Seelie werewolves have the same base Speed as other werewolves.
