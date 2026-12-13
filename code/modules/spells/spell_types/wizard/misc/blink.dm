@@ -28,10 +28,10 @@
 
 /obj/effect/proc_holder/spell/invoked/blink/dreamstep
 	name = "Dreamstep"
-	desc = "Teleport up to 2 tiles toward a target on the same plane, even while grabbed. Aim farther to step to the nearest reachable tile in that direction."
+	desc = "Teleport up to 4 tiles toward a target on the same plane, even while grabbed. Aim farther to step to the nearest reachable tile in that direction."
 	blocked_while_grabbed = FALSE
-	range = 2
-	max_range = 2
+	range = 4
+	max_range = 4
 
 /obj/effect/proc_holder/spell/invoked/blink/dreamstep/arcane_speech_error(mob/living/user)
 	// Ordinary speech already accounts for mouth protection during a grab.

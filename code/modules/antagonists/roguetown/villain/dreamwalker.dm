@@ -34,8 +34,8 @@
 	var/STASTR = 15
 	var/STASPD = 12
 	var/STAINT = 12
-	var/STAWIL = 15
-	var/STACON = 15
+	var/STAWIL = 16
+	var/STACON = 16
 	var/STAPER = 12
 	var/STALUC = 10
 
