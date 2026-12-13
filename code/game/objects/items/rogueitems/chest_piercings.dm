@@ -265,20 +265,6 @@
 		user.put_in_hands(src)
 	return TRUE
 
-/datum/supply_pack/rogue/bath_rogue/chest_piercings
-	name = "Piercings Selection"
-	cost = 15
-	contains = list(
-		/obj/item/chest_piercings/rings,
-		/obj/item/chest_piercings/rings/gold,
-		/obj/item/chest_piercings/rings/silver,
-		/obj/item/chest_piercings/rings/emerald,
-		/obj/item/chest_piercings/beads,
-		/obj/item/chest_piercings/beads/gold,
-		/obj/item/chest_piercings/beads/silver,
-		/obj/item/chest_piercings/beads/emerald,
-	)
-
 /mob/living/carbon/human/proc/remove_own_chest_piercings()
 	var/obj/item/bodypart/chest/chest = get_bodypart(BODY_ZONE_CHEST)
 	var/obj/item/chest_piercings/jewelry = chest?.chest_piercings
