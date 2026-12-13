@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Strip All now removes worn belts, bags, satchels, backpacks, sheaths, scabbards, and greatweapon straps."
+  - qol: "Type *strip in Say to use Strip All."
