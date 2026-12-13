@@ -450,17 +450,24 @@
 	gallery_form = GALLERY_FORM_FAMILIAR
 	statpack = null
 
+/// Which sub-character editor describes this body's species?
+/mob/living/carbon/human/proc/character_form_type()
+	if(!dna?.species)
+		return null
+	for(var/datum/preferences/form_customization/form_type as anything in subtypesof(/datum/preferences/form_customization))
+		var/species_type = initial(form_type.species_type)
+		if(species_type && istype(dna.species, species_type))
+			return form_type
+	return null
+
 /// Which character customization supplies gameplay settings for this body?
 /mob/living/carbon/human/proc/get_character_customization()
 	RETURN_TYPE(/datum/preferences)
 	var/datum/preferences/prefs = client?.prefs
-	if(!prefs || !dna?.species)
-		return prefs
-	for(var/datum/preferences/form_customization/form_type as anything in subtypesof(/datum/preferences/form_customization))
-		var/species_type = initial(form_type.species_type)
-		if(species_type && istype(dna.species, species_type))
-			return prefs.get_form_customization(form_type)
-	return prefs
+	if(!prefs)
+		return null
+	var/form_type = character_form_type()
+	return form_type ? prefs.get_form_customization(form_type) : prefs
 
 /datum/preferences/form_customization/proc/get_form_vice_types()
 	. = list()
@@ -469,34 +476,60 @@
 		if(vice && !check_vice_pick_conflict(vice.type))
 			. += vice.type
 
-/datum/preferences/form_customization/proc/apply_form_vices(mob/living/carbon/human/character)
-	for(var/vice_type in get_form_vice_types())
+/datum/preferences/form_customization/proc/apply_form_vices(mob/living/carbon/human/character, spawning = FALSE)
+	var/list/selected_vices = get_form_vice_types()
+	var/is_gnoll = istype(character.dna?.species, /datum/species/gnoll)
+	for(var/vice_type in character.form_preference_vices?.Copy())
+		var/datum/charflaw/old_vice = character.form_preference_vices[vice_type]
+		var/is_applied = !QDELETED(old_vice) && ((old_vice in character.vices) || character.charflaw == old_vice)
+		if(is_applied && (vice_type in selected_vices))
+			continue
+		character.form_preference_vices -= vice_type
+		if(!is_applied)
+			continue
+		character.vices -= old_vice
+		if(character.charflaw == old_vice)
+			character.charflaw = length(character.vices) ? character.vices[1] : null
+		old_vice.on_removal(character)
+		qdel(old_vice)
+
+	for(var/vice_type in selected_vices)
+		if(is_gnoll && vice_type == /datum/charflaw/addiction/sadist)
+			character.remove_gnoll_sadism()
 		if(character.has_flaw(vice_type))
 			continue
 		var/datum/charflaw/new_vice = new vice_type()
+		LAZYSET(character.form_preference_vices, vice_type, new_vice)
 		character.vices += new_vice
 		character.charflaw ||= new_vice
-		new_vice.on_mob_creation(character)
+		new_vice.on_mob_creation(character, !spawning)
 		new_vice.apply_post_equipment(character)
+
+	if(is_gnoll)
+		character.ensure_gnoll_sadism()
 
 /// Apply form-only choices once, after class equipment and traits are in place.
 /datum/preferences/form_customization/proc/apply_to_spawn(mob/living/carbon/human/character)
 	if(character.form_customization_applied)
 		return
 	character.form_customization_applied = TRUE
-	apply_form_vices(character)
+	apply_form_vices(character, spawning = TRUE)
 	apply_prefs_quirks(character, customization = src)
 	apply_prefs_loadout(character, src)
+	apply_form_languages(character, purchase = TRUE)
+
+/// Restore languages previously purchased on this body. New purchases happen during spawn setup.
+/datum/preferences/form_customization/proc/apply_form_languages(mob/living/carbon/human/character, purchase = FALSE)
 	var/static/list/language_costs = list("extra_language" = 0, "extra_language_1" = 2, "extra_language_2" = 4)
 	for(var/language_slot in language_costs)
 		var/language = vars[language_slot]
 		if(!ispath(language, /datum/language) || character.has_language(language))
 			continue
 		var/cost = language_costs[language_slot]
-		if(cost && character.get_triumphs() < cost)
-			continue
-		if(cost)
-			character.spend_spawn_triumphs(cost)
+		if(cost && !character.form_purchased_languages?[language])
+			if(!purchase || character.get_triumphs() < cost || character.spend_spawn_triumphs(cost) != cost)
+				continue
+			LAZYSET(character.form_purchased_languages, language, TRUE)
 		character.grant_language(language)
 
 /// A transformation creates a fresh body, but purchases belong to the original body for the round.
@@ -519,7 +552,7 @@
 /mob/living/carbon/human
 	var/form_customization_applied = FALSE
 
-/mob/living/carbon/human/proc/apply_form_anatomy(datum/preferences/character_prefs, list/anatomy, load_character_anatomy = TRUE)
+/mob/living/carbon/human/proc/apply_form_anatomy(datum/preferences/character_prefs, list/anatomy, load_character_anatomy = TRUE, live_refresh = FALSE)
 	if(character_prefs && load_character_anatomy)
 		var/list/inherited_slots = list()
 		if(anatomy["penis"] == "inherit")
@@ -529,7 +562,7 @@
 		if(anatomy["breasts"] == "inherit")
 			inherited_slots += ORGAN_SLOT_BREASTS
 		if(length(inherited_slots))
-			apply_saved_form_anatomy(character_prefs, inherited_slots)
+			apply_saved_form_anatomy(character_prefs, inherited_slots, live_refresh)
 
 	if(!(anatomy["penis"] in list("inherit", "default")))
 		var/obj/item/organ/penis/penis = getorganslot(ORGAN_SLOT_PENIS)
@@ -587,17 +620,20 @@
 	update_body()
 
 /// Build the inherited slots from the current character's customizers, including absent organs.
-/mob/living/carbon/human/proc/apply_saved_form_anatomy(datum/preferences/character_prefs, list/inherited_slots)
+/mob/living/carbon/human/proc/apply_saved_form_anatomy(datum/preferences/character_prefs, list/inherited_slots, live_refresh = FALSE)
 	var/list/organ_dna = character_prefs.get_organ_dna_list(inherited_slots)
 	for(var/slot in inherited_slots)
 		var/datum/organ_dna/saved_organ = organ_dna[slot]
+		var/obj/item/organ/old_organ = getorganslot(slot)
 		if(saved_organ?.can_create_organ())
-			var/obj/item/organ/new_organ = saved_organ.create_organ()
-			character_prefs.customize_organ(new_organ)
-			new_organ.Insert(src, TRUE, FALSE)
-		else
-			var/obj/item/organ/old_organ = getorganslot(slot)
-			if(old_organ)
-				old_organ.Remove(src, TRUE)
-				qdel(old_organ)
+			if(live_refresh && old_organ?.type == saved_organ.organ_type)
+				saved_organ.imprint_organ(old_organ)
+				character_prefs.customize_organ(old_organ)
+			else
+				var/obj/item/organ/new_organ = saved_organ.create_organ()
+				character_prefs.customize_organ(new_organ)
+				new_organ.Insert(src, TRUE, FALSE)
+		else if(old_organ)
+			old_organ.Remove(src, TRUE)
+			qdel(old_organ)
 	QDEL_LIST_ASSOC_VAL(organ_dna)

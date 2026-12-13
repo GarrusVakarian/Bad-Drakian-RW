@@ -94,9 +94,9 @@
 	else
 		playsound(get_turf(H), 'sound/misc/talk.ogg', 100, TRUE, -1)
 
-/datum/species/gnoll/proc/cancel_default_bark(datum/source, list/hearers, distance, volume, pitch)
+/datum/species/gnoll/proc/cancel_default_bark(mob/living/carbon/human/source, list/hearers, distance, volume, pitch)
 	SIGNAL_HANDLER
-	return TRUE
+	return source.saved_bark_species != src
 
 /datum/species/gnoll/regenerate_icons(mob/living/carbon/human/H)
 	var/static/list/gnoll_base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB)

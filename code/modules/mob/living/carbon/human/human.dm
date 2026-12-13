@@ -1488,23 +1488,98 @@
 /mob/living/carbon/human/proc/reapply_preferences(mob/admin)
 	if(!client?.prefs)
 		return FALSE
-	var/saved_name = get_saved_name()
-	//make reapply prefs work for gnolls
-	if(dna?.species?.id == "gnoll")
-		if(!apply_gnoll_preferences(FALSE, keep_name = TRUE))
-			reapply_live_preferences()
-		set_blindness(0)
-		regenerate_icons()
-	else
+	var/datum/preferences/prefs = client.prefs
+	var/form_type = character_form_type()
+	if(!form_type)
 		reapply_live_preferences()
-	take_saved_name(saved_name, admin)
-	return TRUE
+		take_saved_name(prefs.real_name, admin)
+		return TRUE
 
-/// The name this character's player has saved for them: their gnoll name as a gnoll, otherwise their slot's name.
-/mob/living/carbon/human/proc/get_saved_name()
-	if(dna?.species?.id == "gnoll" && client.prefs.gnoll_prefs)
-		return client.prefs.gnoll_prefs.ensure_gnoll_name()
-	return client.prefs.real_name
+	var/form_slot = roleplay_ad_slot
+	if(!form_slot && istype(src, /mob/living/carbon/human/species/werewolf))
+		var/mob/living/carbon/human/original = stored_mob
+		if(istype(original))
+			form_slot = original.roleplay_ad_slot
+	prefs = prefs.preferences_for_form_slot(form_slot)
+	if(!prefs)
+		to_chat(admin, span_warning("Could not load the saved preferences for [src]'s form in character slot [form_slot]."))
+		return FALSE
+	var/result = reapply_form_preferences(prefs, form_type, admin)
+	if(istype(prefs, /datum/preferences/form_refresh_snapshot))
+		qdel(prefs)
+	return result
+
+/mob/living/carbon/human/proc/reapply_form_preferences(datum/preferences/prefs, form_type, mob/admin)
+	var/datum/preferences/form_customization/form = prefs.get_form_customization(form_type)
+	var/saved_name
+	var/form_voice_color
+	switch(form.type)
+		if(/datum/preferences/form_customization/gnoll)
+			var/datum/gnoll_prefs/gnoll = prefs.gnoll_prefs
+			if(!gnoll)
+				return FALSE
+			statpack = form.statpack
+			apply_gnoll_profile(prefs, live_refresh = TRUE)
+			form_voice_color = gnoll.gnoll_voice_color
+			dna.species.apply_villain_drain_preference(src, dna.species, prefs, GNOLL_DRAIN_ENERGY)
+			roleplay_ad = gnoll.roleplay_ad
+			saved_name = gnoll.ensure_gnoll_name()
+		if(/datum/preferences/form_customization/dragon)
+			var/datum/preferences/form_customization/dragon/dragon = form
+			gender = dragon.form_body_type || prefs.gender
+			pronouns = dragon.form_pronouns || prefs.pronouns
+			statpack = dragon.statpack
+			form_voice_color = dragon.form_voice_color
+			dragon.apply_champion_profile(src)
+			apply_form_anatomy(prefs, dragon.form_anatomy, live_refresh = TRUE)
+			dna.species.apply_villain_drain_preference(src, dna.species, prefs, GNOLL_DRAIN_STAT)
+			saved_name = dragon.form_name || prefs.real_name
+		if(/datum/preferences/form_customization/familiar)
+			var/mob/living/carbon/human/species/familiar/familiar = src
+			var/datum/familiar_prefs/familiar_prefs = prefs.familiar_prefs
+			if(!istype(familiar) || !familiar.apply_familiar_preferences(familiar_prefs))
+				return FALSE
+			form_voice_color = familiar_prefs.familiar_voice_color
+			familiar.apply_familiar_anatomy(familiar_prefs, live_refresh = TRUE)
+			familiar.add_atom_colour("#[familiar_prefs.familiar_color]", FIXED_COLOUR_PRIORITY)
+			statpack = form.statpack
+			saved_name = familiar_prefs.familiar_name
+		if(/datum/preferences/form_customization/werewolf)
+			var/datum/preferences/form_customization/werewolf/wolf = form
+			var/mob/living/carbon/human/original = stored_mob
+			if(!istype(original))
+				original = null
+			gender = wolf.form_body_type || original?.gender || prefs.gender
+			pronouns = wolf.form_pronouns || original?.pronouns || prefs.pronouns
+			form_voice_color = wolf.form_voice_color || original?.voice_color
+			wolf.apply_champion_profile(src)
+			var/list/anatomy = wolf.form_anatomy.Copy()
+			if(original)
+				// Transformation starts with these organs present only if the original body has them.
+				if(anatomy["penis"] == "default")
+					anatomy["penis"] = !!original.getorganslot(ORGAN_SLOT_PENIS)
+				if(anatomy["vagina"] == "default")
+					anatomy["vagina"] = !!original.getorganslot(ORGAN_SLOT_VAGINA)
+				if(anatomy["breasts"] == "default")
+					anatomy["breasts"] = !!original.getorganslot(ORGAN_SLOT_BREASTS)
+			apply_form_anatomy(prefs, anatomy, live_refresh = TRUE)
+			dna.species.apply_villain_drain_preference(src, dna.species, prefs, GNOLL_DRAIN_ENERGY)
+			var/datum/antagonist/werewolf/curse = mind?.has_antag_datum(/datum/antagonist/werewolf)
+			saved_name = wolf.form_name || curse?.wolfname
+		else
+			return FALSE
+
+	refresh_live_vocal_preferences(form_voice_color, use_saved_bark = TRUE, prefs = prefs)
+	if(!form.customization_traits_only)
+		form.apply_form_vices(src)
+		form.apply_form_languages(src)
+
+	if(saved_name && !CONFIG_GET(flag/force_random_names) && !is_banned_from(ckey, "Appearance") && !check_nameban(ckey) && client.blacklisted() != 1)
+		if(take_saved_name(saved_name, admin, prefs))
+			dna.real_name = real_name
+	publish_roleplay_ad(FALSE)
+	regenerate_icons()
+	return TRUE
 
 /// real_name with saved_name in place of the saved name it was built from, keeping what roles added around it,
 /// so "Ser John" becomes "Ser Jon". Null if the name was replaced outright, as by a villain's chosen name or a marriage.
@@ -1526,14 +1601,14 @@
 		GLOB.chosen_names += new_name
 
 /// Renames a character already in the round to their saved name, keeping any title or surname a role gave them. Returns TRUE if it did.
-/mob/living/carbon/human/proc/take_saved_name(saved_name, mob/admin)
+/mob/living/carbon/human/proc/take_saved_name(saved_name, mob/admin, datum/preferences/prefs = client?.prefs)
 	if(!saved_name || saved_name == pref_base_name)
 		return FALSE
 	// Not spawned from their preferences, such as an admin-made character, so the name is not theirs to replace
 	if(!pref_base_name)
 		to_chat(admin, span_warning("[real_name] was not spawned from a saved character, so they keep their name."))
 		return FALSE
-	var/list/randomise = client.prefs.randomise
+	var/list/randomise = prefs.randomise
 	if(randomise[RANDOM_NAME] || (randomise[RANDOM_NAME_ANTAG] && mind?.special_role))
 		to_chat(admin, span_warning("[ckey] has random names on, so [real_name] keeps their name."))
 		return FALSE
@@ -1546,14 +1621,19 @@
 		to_chat(admin, span_warning("Another character is already named [saved_name], so [real_name] keeps their name."))
 		return FALSE
 	var/old_name = real_name
-	// Some titles are part of the reservation, while others only change the displayed name.
-	if(reserved_spawn_name == old_name)
-		set_spawn_name_reservation(new_name)
-	else if(reserved_spawn_name == pref_base_name)
-		set_spawn_name_reservation(saved_name)
-	fully_replace_character_name(old_name, new_name)
+	if(istype(src, /mob/living/carbon/human/species/werewolf))
+		// The transformed body has its own name and shares the original character's mind.
+		real_name = new_name
+		name = new_name
+	else
+		// Some titles are part of the reservation, while others only change the displayed name.
+		if(reserved_spawn_name == old_name)
+			set_spawn_name_reservation(new_name)
+		else if(reserved_spawn_name == pref_base_name)
+			set_spawn_name_reservation(saved_name)
+		fully_replace_character_name(old_name, new_name)
+		rename_character_records(old_name, new_name)
 	pref_base_name = saved_name
-	rename_character_records(old_name, new_name)
 	log_admin("[key_name(admin)]'s preferences refresh renamed [old_name] to [new_name].")
 	to_chat(admin, span_notice("[old_name] now goes by [new_name]."))
 	return TRUE
@@ -1600,16 +1680,15 @@
 	if(!client?.prefs)
 		to_chat(admin, span_warning("[src] has no connected player whose preferences can be reapplied."))
 		return FALSE
-	// copy_to would set_species the saved species onto the wildshape or werewolf form itself
-	if(is_shapeshift_shell())
+	var/is_werewolf = istype(src, /mob/living/carbon/human/species/werewolf) && istype(dna?.species, /datum/species/werewolf)
+	if(is_shapeshift_shell() && !is_werewolf)
 		to_chat(admin, span_warning("[src] is shapeshifted. Wait until they return to their own body."))
 		return FALSE
 	// Logged before acting so the record survives a runtime partway through copy_to
 	log_admin("[key_name(admin)] refreshed the preferences of [key_name(src)].")
 	message_admins(span_adminnotice("[key_name_admin(admin)] refreshed the preferences of [key_name_admin(src)]."))
 	admin_ticket_log(src, "<font color='green'>[key_name_admin(admin)] refreshed the preferences of [key_name_admin(src)].</font>")
-	reapply_preferences(admin)
-	return TRUE
+	return reapply_preferences(admin)
 
 /// Everything but the name, which reapply_preferences() sets. copy_to would hand them a random one, as theirs is always in GLOB.chosen_names mid-round
 /mob/living/carbon/human/proc/reapply_live_preferences()
@@ -1630,8 +1709,8 @@
 
 	return TRUE
 
-/mob/living/carbon/human/proc/refresh_live_vocal_preferences()
-	if(!client?.prefs)
+/mob/living/carbon/human/proc/refresh_live_vocal_preferences(form_voice_color, use_saved_bark = FALSE, datum/preferences/prefs = client?.prefs)
+	if(!prefs)
 		return FALSE
 
 	if(dna?.species)
@@ -1642,15 +1721,18 @@
 		if(default_soundpack_f)
 			dna.species.soundpack_f = new default_soundpack_f()
 
-	voice_color = client.prefs.voice_color
-	voice_pitch = client.prefs.voice_pitch
-	voice_type = client.prefs.voice_type
-	set_bark(client.prefs.bark_id)
-	vocal_speed = client.prefs.bark_speed
-	vocal_pitch = client.prefs.bark_pitch
-	vocal_pitch_range = client.prefs.bark_variance
-	apply_voicepacks(src, client)
-	apply_dragon_bark()
+	voice_color = form_voice_color || prefs.voice_color
+	voice_pitch = prefs.voice_pitch
+	voice_type = prefs.voice_type
+	var/sound/saved_bark = set_bark(prefs.bark_id)
+	saved_bark_species = use_saved_bark && saved_bark ? dna?.species : null
+	vocal_current_bark = null
+	vocal_speed = prefs.bark_speed
+	vocal_pitch = prefs.bark_pitch
+	vocal_pitch_range = prefs.bark_variance
+	apply_voicepacks(src, client, use_saved_bark, prefs)
+	if(!saved_bark_species)
+		apply_dragon_bark()
 	if(using_second_voice)
 		apply_second_voice()
 	return TRUE

@@ -407,6 +407,7 @@
 	if (!summoner)
 		awakener.free_spawn_ckey = spawn_ckey
 	awakener.fully_replace_character_name(null, prefs.familiar_name)
+	awakener.pref_base_name = awakener.real_name
 	awakener.pronouns = prefs.familiar_pronouns
 	awakener.add_atom_colour("#[prefs.familiar_color]", FIXED_COLOUR_PRIORITY)
 

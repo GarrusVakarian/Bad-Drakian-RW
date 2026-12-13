@@ -112,19 +112,21 @@
 
 	if(initial_setup)
 		roll_stats()
-	refresh_live_vocal_preferences()
+	refresh_live_vocal_preferences(prefs.gnoll_voice_color)
 
 	if(!keep_name)
 		fully_replace_character_name(real_name, prefs.ensure_gnoll_name())
 		pref_base_name = real_name
 
-	if(prefs.gnoll_pronouns)
-		pronouns = prefs.gnoll_pronouns
+	apply_gnoll_profile(client.prefs, load_character_anatomy)
+	ambushable = FALSE
+	return TRUE
 
-	if(prefs.gnoll_body_type)
-		gender = prefs.gnoll_body_type
+/mob/living/carbon/human/proc/apply_gnoll_profile(datum/preferences/character_prefs, load_character_anatomy = TRUE, live_refresh = FALSE)
+	var/datum/gnoll_prefs/prefs = character_prefs.gnoll_prefs
+	pronouns = prefs.gnoll_pronouns || initial(prefs.gnoll_pronouns)
 
-	voice_color = prefs.gnoll_voice_color
+	gender = prefs.gnoll_body_type || MALE
 
 	var/datum/species/gnoll/gnoll_species = dna?.species
 	if(istype(gnoll_species))
@@ -132,8 +134,7 @@
 		icon_state = gnoll_species.get_custom_posture_icon(lying)
 
 	// The post-equipment pass should not rebuild organs installed during initial setup.
-	apply_gnoll_anatomy(client.prefs, load_character_anatomy)
-	ambushable = FALSE
+	apply_gnoll_anatomy(character_prefs, load_character_anatomy, live_refresh)
 	clear_mob_descriptors()
 	add_mob_descriptor(/datum/mob_descriptor/stature/gnoll)
 	add_mob_descriptor(prefs.descriptor_height || /datum/mob_descriptor/height/moderate)
@@ -164,8 +165,8 @@
 
 	return TRUE
 
-/mob/living/carbon/human/proc/apply_gnoll_anatomy(datum/preferences/character_prefs, load_character_anatomy)
-	apply_form_anatomy(character_prefs, character_prefs.gnoll_prefs.genitals, load_character_anatomy)
+/mob/living/carbon/human/proc/apply_gnoll_anatomy(datum/preferences/character_prefs, load_character_anatomy, live_refresh = FALSE)
+	apply_form_anatomy(character_prefs, character_prefs.gnoll_prefs.genitals, load_character_anatomy, live_refresh)
 
 /mob/living/carbon/human/proc/reset_gnoll_sprite_scale()
 	if(!dna?.features)

@@ -208,6 +208,7 @@
 		if(custom_name && (CONFIG_GET(flag/force_random_names) || is_banned_from(ckey, "Appearance") || check_nameban(ckey) || client?.blacklisted() == 1))
 			custom_name = null
 		W.real_name = custom_name || Were.wolfname
+		W.pref_base_name = W.real_name
 		W.name = W.real_name
 		W.dna.real_name = W.real_name
 		Were.transformed = TRUE

@@ -90,10 +90,10 @@
 		if("aggro", "rage", "warcry", "pain", "paincrit", "painscream", "agony", "firescream", "scream")
 			return 'sound/vo/mobs/snake/hiss.ogg'
 
-/mob/living/carbon/human/species/familiar/proc/apply_familiar_anatomy(datum/familiar_prefs/preferences)
+/mob/living/carbon/human/species/familiar/proc/apply_familiar_anatomy(datum/familiar_prefs/preferences, live_refresh = FALSE)
 	if(!preferences)
 		return FALSE
-	apply_form_anatomy(preferences.prefs, preferences.genitals)
+	apply_form_anatomy(preferences.prefs, preferences.genitals, live_refresh = live_refresh)
 	return TRUE
 
 /// Replacement system for old familiar preferences proc. It's worth noting this is based of of existing 
@@ -202,9 +202,9 @@
 		ORGAN_SLOT_GUTS = /obj/item/organ/guts,
 	)
 
-/datum/species/familiar/proc/cancel_default_bark(datum/source, list/hearers, distance, volume, pitch)
+/datum/species/familiar/proc/cancel_default_bark(mob/living/carbon/human/source, list/hearers, distance, volume, pitch)
 	SIGNAL_HANDLER
-	return TRUE
+	return source.saved_bark_species != src
 
 /datum/species/familiar/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	. = ..()

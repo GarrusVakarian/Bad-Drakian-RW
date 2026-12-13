@@ -965,7 +965,38 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["taur_tertiary"]		>> taur_tertiary
 
 
-/datum/preferences/proc/load_character(slot)
+/// Temporary preferences loaded solely to refresh a live form from an inactive slot.
+/datum/preferences/form_refresh_snapshot/Destroy()
+	QDEL_LIST_ASSOC_VAL(form_customizations)
+	QDEL_NULL(familiar_prefs)
+	QDEL_NULL(gnoll_prefs)
+	QDEL_NULL(migrant)
+	parent = null
+	return ..()
+
+/// Read another slot for a live form without moving the account's selected slot or writing its save.
+/datum/preferences/proc/preferences_for_form_slot(slot)
+	RETURN_TYPE(/datum/preferences)
+	if(!slot || slot == default_slot)
+		return src
+	if(!path || !fexists(path) || slot < 1 || slot > max_save_slots || slot != round(slot))
+		return null
+
+	var/savefile/source = new(path)
+	var/slot_directory = "character[slot]"
+	if(!(slot_directory in source.dir))
+		return null
+	var/savefile/snapshot = new
+	snapshot.ImportText("/[slot_directory]", source.ExportText("/[slot_directory]"))
+	var/datum/preferences/form_refresh_snapshot/slot_prefs = new
+	slot_prefs.max_save_slots = max_save_slots
+	if(!slot_prefs.load_character(slot, snapshot))
+		qdel(slot_prefs)
+		return null
+	slot_prefs.parent = parent
+	return slot_prefs
+
+/datum/preferences/proc/load_character(slot, savefile/S)
 	second_voice_bark = null
 	begin_gallery_load()
 	antagonist_secrets = null
@@ -975,13 +1006,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	automatic_egg_laying_default = initial(automatic_egg_laying_default)
 	// Invalidate queued portraits even if the player switches away and back.
 	credits_revision++
-	if(!path)
-		return FALSE
-	if(!fexists(path))
-		return FALSE
-	var/savefile/S = new /savefile(path)
 	if(!S)
-		return FALSE
+		if(!path || !fexists(path))
+			return FALSE
+		S = new /savefile(path)
+		if(!S)
+			return FALSE
 	S.cd = "/"
 	if(!slot)
 		slot = default_slot
