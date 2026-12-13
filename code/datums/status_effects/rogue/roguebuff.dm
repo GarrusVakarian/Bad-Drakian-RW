@@ -1928,6 +1928,7 @@
 
 
 	RegisterSignal(new_owner, COMSIG_MOB_ATTACKED_BY_HAND, PROC_REF(process_touch))
+	RegisterSignal(new_owner, COMSIG_HUMAN_MELEE_UNARMED_ATTACK, PROC_REF(process_outgoing_hand_strike))
 	RegisterSignal(new_owner, COMSIG_MOB_ON_KICK, PROC_REF(guard_disrupted))
 	RegisterSignal(new_owner, COMSIG_MOB_KICKED, PROC_REF(guard_disrupted))
 	RegisterSignal(new_owner, COMSIG_LIVING_ONJUMP, PROC_REF(guard_disrupted))
@@ -1942,26 +1943,25 @@
 	return swingdelay_mod
 
 /datum/status_effect/buff/clash/proc/process_touch(mob/living/carbon/human/parent, mob/living/carbon/human/attacker, mob/living/carbon/human/defender)
-	var/obj/item/I = defender.get_active_held_item()
-	defender.process_clash(attacker, I, null)
+	if(defender.process_clash(attacker))
+		return COMPONENT_HAND_NO_ATTACK
 
-/datum/status_effect/buff/clash/proc/process_attack(mob/living/parent, mob/living/target, mob/user, obj/item/I)
-	var/bad_guard = FALSE
-	var/mob/living/U = user
-	//We have Guard / Clash active, and are hitting someone who doesn't. Cheesing a 'free' hit with a defensive buff is a no-no. You get punished.
-	if(U.has_status_effect(/datum/status_effect/buff/clash) && !target.has_status_effect(/datum/status_effect/buff/clash))
-		if(user == parent)
-			bad_guard = TRUE
-	if(ishuman(target) && target.get_active_held_item() && !bad_guard)
-		var/mob/living/carbon/human/HM = target
-		var/obj/item/IM = target.get_active_held_item()
-		var/obj/item/IU
-		if(user.used_intent.masteritem)
-			IU = user.used_intent.masteritem
-		HM.process_clash(user, IM, IU)
-		return COMPONENT_NO_ATTACK
-	if(bad_guard)
+/datum/status_effect/buff/clash/proc/process_outgoing_hand_strike(mob/living/attacker, atom/target, proximity)
+	if(!proximity || !isliving(target) || !is_guardable_hand_strike(attacker) || HAS_TRAIT(attacker, TRAIT_PACIFISM))
+		return
+	var/mob/living/defender = target
+	if(!defender.has_status_effect(/datum/status_effect/buff/clash))
 		guard_cancelled()
+
+/datum/status_effect/buff/clash/proc/process_attack(mob/living/parent, mob/living/target, mob/living/user, obj/item/weapon)
+	if(user == parent && !target.has_status_effect(/datum/status_effect/buff/clash))
+		// Attacking someone who isn't guarding costs the attacker's Guard.
+		guard_cancelled()
+		return
+	if(ishuman(target))
+		var/mob/living/carbon/human/defender = target
+		if(defender.process_clash(user, weapon))
+			return COMPONENT_ITEM_NO_ATTACK
 
 //Mostly here so the child (limbguard) can have special behaviour.
 /datum/status_effect/buff/clash/proc/guard_struck_by_projectile()
@@ -1990,9 +1990,9 @@
 		playsound(H, sfx_on_apply, 100, TRUE)
 
 /datum/status_effect/buff/clash/tick()
-	if(!owner.get_active_held_item() || !(owner.mobility_flags & MOBILITY_STAND))
-		var/mob/living/carbon/human/H = owner
-		H.bad_guard()
+	var/mob/living/carbon/human/defender = owner
+	if(!(defender.mobility_flags & MOBILITY_STAND) || (!defender.get_active_held_item() && !defender.can_guard_unarmed()))
+		defender.bad_guard()
 
 /datum/status_effect/buff/clash/process(wait)
 	if(duration != -1 && duration < world.time)
@@ -2006,6 +2006,7 @@
 		owner.balloon_alert_to_viewers("<font color = '#ffffff'>Guard expired!</font>")
 	UnregisterSignal(owner, COMSIG_ATOM_BULLET_ACT)
 	UnregisterSignal(owner, COMSIG_MOB_ATTACKED_BY_HAND)
+	UnregisterSignal(owner, COMSIG_HUMAN_MELEE_UNARMED_ATTACK)
 	UnregisterSignal(owner, COMSIG_MOB_ITEM_ATTACK)
 	UnregisterSignal(owner, COMSIG_MOB_ITEM_BEING_ATTACKED)
 	UnregisterSignal(owner, COMSIG_MOB_ON_KICK)

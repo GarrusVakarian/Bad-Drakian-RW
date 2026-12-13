@@ -1,53 +1,55 @@
-/mob/living/carbon/human/proc/process_clash(mob/user, obj/item/IM, obj/item/IU)
-	if(!ishuman(user))
-		return
-	if(user == src)
+/// Returns TRUE when Guard intercepts this strike and the caller should stop the attack.
+/mob/living/carbon/human/proc/process_clash(mob/living/attacker, obj/item/attacking_item)
+	if(!has_status_effect(/datum/status_effect/buff/clash))
+		return FALSE
+	var/human_attacker = ishuman(attacker)
+	if((!human_attacker && (attacking_item || !issimple(attacker))) || HAS_TRAIT(attacker, TRAIT_PACIFISM))
+		return FALSE
+	if(attacking_item)
+		if(!attacking_item.force || (attacking_item.item_flags & NOBLUDGEON) || attacker.used_intent?.no_attack)
+			return FALSE
+	else if(human_attacker && !is_guardable_hand_strike(attacker))
+		return FALSE
+	if(attacker == src)
 		bad_guard(span_warning("I hit myself."))
-		return
-	if(!IM)
-		bad_guard()
-		return
-	var/mob/living/carbon/human/H = user
-	if(!IU)	//The opponent is trying to rawdog us with their bare hands while we have Guard up. We get a free attack on their active hand.
-		var/obj/item/bodypart/affecting = H.get_bodypart("[(user.active_hand_index % 2 == 0) ? "r" : "l" ]_arm")
-		var/force = get_complex_damage(IM, src)
-		var/armor_block = H.run_armor_check(BODY_ZONE_PRECISE_L_HAND, used_intent.item_d_type, armor_penetration = used_intent.penfactor, damage = force, used_weapon = IM)
-		if(H.apply_damage(force, IM.damtype, affecting, armor_block))
-			visible_message(span_suicide("[src] gores [user]'s hands with \the [IM]!"))
-			affecting.bodypart_attacked_by(used_intent.blade_class, force, crit_message = TRUE, weapon = IM)
-		else
-			visible_message(span_suicide("[src] clashes into [user]'s hands with \the [IM]!"))
-		playsound(src, pick(used_intent.hitsound), 80)
-		remove_status_effect(/datum/status_effect/buff/clash)
-		return
-	if(H.has_status_effect(/datum/status_effect/buff/clash))	//They also have Clash active. It'll trigger the special event.
-		clash(user, IM, IU)
-	else	//Otherwise, we just riposte them.
-		var/sharpnesspenalty = 0.15
-		if(IM.wbalance == WBALANCE_HEAVY || IU.blade_dulling == DULLING_SHAFT_CONJURED)
-			sharpnesspenalty += 0.05
-		if(IU.max_blade_int)
-			IU.remove_bintegrity((IU.blade_int * sharpnesspenalty), user)
-		else
-			var/integdam = max((IU.max_integrity / 5), (INTEG_PARRY_DECAY_NOSHARP * 5))
-			if(IU.blade_dulling == DULLING_SHAFT_CONJURED)
-				integdam *= 2
-			IU.take_damage(integdam, BRUTE, IM.d_type)
-		visible_message(span_suicide("[src] ripostes [H] with \the [IM]!"))
-		playsound(src, 'sound/combat/clash_struck.ogg', 100)
-		H.apply_status_effect(/datum/status_effect/debuff/exposed, 3 SECONDS)
-		H.apply_status_effect(/datum/status_effect/debuff/clickcd, 3 SECONDS)
-		H.Slowdown(3)
-		to_chat(src, span_notice("[capitalize(H.p_theyre())] exposed!"))
-		remove_status_effect(/datum/status_effect/buff/clash)
-		apply_status_effect(/datum/status_effect/buff/adrenaline_rush)
-		purge_peel(GUARD_PEEL_REDUCTION)
+		return TRUE
 
-/mob/living/carbon/human/proc/simple_clash(mob/living/simple_animal/attacker, obj/item/weapon)
-	if(weapon)
-		visible_message(span_suicide("[src] ripostes [attacker] with \the [weapon]!"))
-	else
+	var/obj/item/defending_item = get_active_held_item()
+	if(!defending_item && !can_guard_unarmed())
+		bad_guard()
+		return FALSE
+	if(defending_item && attacking_item)
+		if(attacker.has_status_effect(/datum/status_effect/buff/clash))
+			clash(attacker, defending_item, attacking_item)
+			return TRUE
+		var/sharpness_penalty = 0.15
+		if(defending_item.wbalance == WBALANCE_HEAVY || attacking_item.blade_dulling == DULLING_SHAFT_CONJURED)
+			sharpness_penalty += 0.05
+		if(attacking_item.max_blade_int)
+			attacking_item.remove_bintegrity(attacking_item.blade_int * sharpness_penalty, attacker)
+		else
+			var/integrity_damage = max(attacking_item.max_integrity / 5, INTEG_PARRY_DECAY_NOSHARP * 5)
+			if(attacking_item.blade_dulling == DULLING_SHAFT_CONJURED)
+				integrity_damage *= 2
+			attacking_item.take_damage(integrity_damage, BRUTE, defending_item.d_type)
+	riposte(attacker, defending_item, unarmed_strike = human_attacker && !attacking_item)
+	return TRUE
+
+/// Hand attack signals also cover help, grabs, and shoves.
+/proc/is_guardable_hand_strike(mob/living/attacker)
+	var/datum/intent/strike = attacker.used_intent
+	if(!istype(strike, /datum/intent/unarmed) || strike.no_attack)
+		return FALSE
+	switch(strike.type)
+		if(INTENT_HELP, INTENT_GRAB, INTENT_DISARM)
+			return FALSE
+	return TRUE
+
+/mob/living/carbon/human/proc/riposte(mob/living/attacker, obj/item/weapon, unarmed_strike = FALSE)
+	if(!weapon)
 		visible_message(span_warning("[src] deflects [attacker]'s strike with [p_their()] bare hands!"))
+	else if(!unarmed_strike || !counter_unarmed_strike(attacker, weapon))
+		visible_message(span_suicide("[src] ripostes [attacker] with \the [weapon]!"))
 	playsound(src, 'sound/combat/clash_struck.ogg', 100)
 	attacker.apply_status_effect(/datum/status_effect/debuff/exposed, 3 SECONDS)
 	attacker.apply_status_effect(/datum/status_effect/debuff/clickcd, 3 SECONDS)
@@ -56,6 +58,24 @@
 	remove_status_effect(/datum/status_effect/buff/clash)
 	apply_status_effect(/datum/status_effect/buff/adrenaline_rush)
 	purge_peel(GUARD_PEEL_REDUCTION)
+
+/// An armed defender can counter an unarmed strike by hitting the striking arm.
+/mob/living/carbon/human/proc/counter_unarmed_strike(mob/living/carbon/human/attacker, obj/item/weapon)
+	var/datum/intent/counter_intent = a_intent
+	if(!counter_intent || counter_intent.masteritem != weapon)
+		return FALSE
+	var/right_arm = attacker.used_hand % 2 == 0
+	var/obj/item/bodypart/arm = attacker.get_bodypart(right_arm ? BODY_ZONE_R_ARM : BODY_ZONE_L_ARM)
+	if(!arm)
+		return FALSE
+	var/force = get_complex_damage(weapon, src, damage_intent = counter_intent)
+	var/armor_block = attacker.run_armor_check(right_arm ? BODY_ZONE_PRECISE_R_HAND : BODY_ZONE_PRECISE_L_HAND, counter_intent.item_d_type, armor_penetration = counter_intent.penfactor, damage = force, used_weapon = weapon)
+	if(attacker.apply_damage(force, weapon.damtype, arm, armor_block))
+		visible_message(span_suicide("[src] gores [attacker]'s hands with \the [weapon]!"))
+		arm.bodypart_attacked_by(counter_intent.blade_class, force, crit_message = TRUE, weapon = weapon)
+	else
+		visible_message(span_suicide("[src] clashes into [attacker]'s hands with \the [weapon]!"))
+	return TRUE
 
 //This is a gargantuan, clunky proc that is meant to tally stats and weapon properties for the potential disarm.
 //For future coders: Feel free to change this, just make sure someone like Struggler statpack doesn't get 3-fold advantage.
@@ -169,14 +189,16 @@
 	throw_item(target_turf, FALSE)
 	apply_status_effect(/datum/status_effect/debuff/clickcd, 3 SECONDS)
 
+/mob/living/carbon/human/proc/can_guard_unarmed()
+	return get_skill_level(/datum/skill/combat/unarmed) >= SKILL_LEVEL_JOURNEYMAN
+
 ///Shared by the Defend RMB stance and the direct Guard keybinding, so both go through the same checks.
 /mob/living/carbon/human/proc/try_guard()
 	if(has_status_effect(/datum/status_effect/buff/clash) || has_status_effect(/datum/status_effect/debuff/clashcd))
 		return FALSE
-	if(!get_active_held_item())
-		if(get_skill_level(/datum/skill/combat/unarmed) < SKILL_LEVEL_JOURNEYMAN)
-			to_chat(src, span_warning("I'm not skilled enough in the art of unarmed combat to guard without a weapon!"))
-			return FALSE
+	if(!get_active_held_item() && !can_guard_unarmed())
+		to_chat(src, span_warning("I'm not skilled enough in the art of unarmed combat to guard without a weapon!"))
+		return FALSE
 	if(r_grab || l_grab || length(grabbedby)) //Not while grabbed.
 		return FALSE
 	if(IsImmobilized() || IsOffBalanced() || incapacitated(ignore_restraints = TRUE)) //Not while we can't move.

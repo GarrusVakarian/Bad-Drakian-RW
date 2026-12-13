@@ -403,10 +403,7 @@
 	if(!ishuman(src))
 		return FALSE
 	var/mob/living/carbon/human/target = src
-	if(!target.has_status_effect(/datum/status_effect/buff/clash))
-		return FALSE
-	target.simple_clash(attacker, target.get_active_held_item())
-	return TRUE
+	return target.process_clash(attacker)
 
 /mob/living/ex_act(severity, target)
 	..()
