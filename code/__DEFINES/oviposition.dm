@@ -14,7 +14,7 @@
 /// Most implanted eggs a host can carry at once.
 #define OVI_HOST_MAX_EGGS 12
 /// Implanted egg count that gives the host a visibly full belly.
-#define OVI_HOST_PLUMP_EGGS 4
+#define OVI_HOST_PLUMP_EGGS 6
 /// Time an implanted egg takes to become ready to lay.
 #define OVI_INCUBATION_TIME (10 MINUTES)
 /// Nutrition drained per minute for each egg still incubating in a host.
