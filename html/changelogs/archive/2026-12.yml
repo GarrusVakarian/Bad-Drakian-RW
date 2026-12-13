@@ -640,6 +640,14 @@
   - qol: Crafting tooltips explain how to pin recipes for the round and save them
       across rounds.
 2026-12-13:
+  _Rarity:
+  - bugfix: Fixed sub-character Traits & Loadout failing to open after reconnecting.
+  - admin: "Restore Prefs now uses the sub-character\u2019s own saved settings without\
+      \ switching the player\u2019s selected slot."
+  - bugfix: Restored the round-end reconnect notice and moved database cleanup messages
+      to admin chat.
+  - qol: Added a player toggle to disable stylized accent fonts in chat and overhead
+      speech.
   mypingishuge:
   - rscadd: Marked for Reckoning lets you choose whether Assassins hunt you for punishment
       or death.
