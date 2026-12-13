@@ -1,0 +1,13 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "(Azure Peak) Select Feed on coal or charcoal to refuel Constructs and Dolls. Fuel now restores a share of maximum energy."
+  - rscadd: "(Kolibri-B) Added Wood and Porcelain finishes for Metal Constructs and Dolls."
+  - rscadd: "(Azure Peak) Mending and Lesser Mending can repair a Metal Construct or Doll's frame."
+  - rscadd: "(Azure Peak) Fractures on Metal Constructs and Dolls can be braced with iron scrap for an assisted hammer repair."
+  - rscadd: "(Juubo) Metal Constructs and Dolls can repair and recharge at artificer tables."
+  - rscadd: "(Azure Peak) Metal Constructs and Dolls can mine by walking into natural rock and can work held stone, timber, and iron scrap by hand."
+  - balance: "Stones, gemstones, ores, and ingots offer different ways to recharge or repair Metal Constructs and Dolls."
+  - rscadd: "(Azure Peak) Expert engineers can craft a clockwork drill and use Wind-Up to revive willing Metal Constructs and Dolls."
+  - rscadd: "(Azure Peak) Constructs and Dolls can suffer lethal integrity wounds and be stabilized with temporary braces for assisted repairs."
+  - bugfix: "Sending stones can no longer be eaten or absorbed, and assisted refueling stops when the recipient goes out of sight."
