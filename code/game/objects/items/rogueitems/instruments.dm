@@ -323,7 +323,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 			loop_label = "Song Loop: [loop_state]"
 			volume_label = "Volume: [curvol]"
 			playdecision = input(user, "How do you want to play?", "Music") as null|anything in list("Play Song", " ", "Band Lobby", "  ", loop_label, "   ", volume_label)
-			if(!playdecision)
+			if(!playdecision || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 				return
 			if(playdecision == " " || playdecision == "  " || playdecision == "   ")
 				continue
@@ -336,7 +336,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 				continue
 			if(playdecision == volume_label)
 				volume_selection = input(user, "How loud should this instrument be? (10-100)", "Music Volume", curvol) as num|null
-				if(isnull(volume_selection) || !user)
+				if(isnull(volume_selection) || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 					return
 				volume_selection = clamp(round(volume_selection), 10, 100)
 				if(volume_selection == curvol)
@@ -447,7 +447,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 
 /obj/item/rogue/instrument/proc/open_band_lobby_menu(mob/living/user, stressevent, note_color)
 	var/choice = input(user, "Band Lobby", "Band Lobby") as null|anything in list("Register My Band", "Search Bands", "Start My Band", "Leave Band")
-	if(!choice)
+	if(!choice || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 		return
 
 	if(choice == "Register My Band")
@@ -455,7 +455,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 			to_chat(user, span_warning("Stop playing first."))
 			return
 		var/song_choice = input(user, "Pick your song for this band slot", "Band Lobby", name) as null|anything in song_list
-		if(!song_choice)
+		if(!song_choice || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 			return
 		var/song_file = song_list[song_choice]
 		if(!song_file)
@@ -497,7 +497,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 		if(!chosen_lobby)
 			return
 		var/join_song_choice = input(user, "Pick your song for this band slot", "Band Lobby", name) as null|anything in song_list
-		if(!join_song_choice)
+		if(!join_song_choice || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 			return
 		var/join_song = song_list[join_song_choice]
 		if(!join_song)
@@ -518,7 +518,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 			return
 		if(!curfile)
 			var/owner_song_choice = input(user, "Pick your song for this band slot", "Band Lobby", name) as null|anything in song_list
-			if(!owner_song_choice)
+			if(!owner_song_choice || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 				return
 			curfile = song_list[owner_song_choice]
 		if(!curfile)
@@ -526,7 +526,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 		owned_lobby.add_or_replace_member(user, src, curfile)
 
 		// Gather ready members after the delay, since someone may start playing while it runs.
-		if(!do_after(user, 1))
+		if(!do_after(user, 1) || QDELETED(src) || (!not_held && !user.is_holding(src)))
 			return
 		if(GLOB.instrument_band_lobbies[member_id] != owned_lobby)
 			return

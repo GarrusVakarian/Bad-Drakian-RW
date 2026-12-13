@@ -44,7 +44,6 @@
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
 	backl = /obj/item/storage/backpack/rogue/satchel
 	armor = /obj/item/clothing/suit/roguetown/shirt/robe/monk
-	r_hand = /obj/item/rogue/instrument/ztratocaster
 	belt = /obj/item/storage/belt/rogue/leather/knifebelt/black/steel
 	beltr  = /obj/item/rogueweapon/huntingknife/idagger/steel
 	gloves = /obj/item/clothing/gloves/roguetown/fingerless_leather
@@ -82,6 +81,15 @@
 		I.grant_inspiration(H, bard_tier = BARD_T3)
 		H.set_blindness(0)
 		wretch_select_bounty(H)
+
+/datum/outfit/job/roguetown/wretch/herald_of_progress/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
+	. = ..()
+	if(visualsOnly || H.mind?.herald_ztratocaster?.resolve())
+		return
+	var/obj/item/rogue/instrument/ztratocaster/instrument = new(get_turf(H))
+	if(H.mind)
+		H.mind.herald_ztratocaster = WEAKREF(instrument)
+	H.put_in_hands(instrument, forced = TRUE)
 
 /obj/effect/proc_holder/spell/invoked/raise_undead_formation/miracle
 	associated_skill = /datum/skill/magic/holy
