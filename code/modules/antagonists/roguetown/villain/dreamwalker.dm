@@ -112,7 +112,8 @@
 	owner.spell_list.Cut()
 	grant_dream_spell(/obj/effect/proc_holder/spell/invoked/blink/dreamstep)
 	grant_dream_spell(/obj/effect/proc_holder/spell/invoked/mark_target)
-	grant_dream_spell(/obj/effect/proc_holder/spell/invoked/jaunt)
+	var/obj/effect/proc_holder/spell/invoked/jaunt/jaunt = grant_dream_spell(/obj/effect/proc_holder/spell/invoked/jaunt)
+	jaunt.watch_jaunt_body(body)
 	grant_dream_spell(/obj/effect/proc_holder/spell/invoked/dream_bind)
 	grant_dream_spell(/obj/effect/proc_holder/spell/invoked/dream_trance)
 
@@ -138,6 +139,7 @@
 	var/obj/effect/proc_holder/spell/spell = new spell_type
 	dream_spells += spell
 	owner.AddSpell(spell)
+	return spell
 
 /datum/antagonist/dreamwalker/proc/record_forged_weapon(mob/living/user, obj/item/weapon)
 	if(user != dream_body || has_awakened)
