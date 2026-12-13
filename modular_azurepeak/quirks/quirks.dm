@@ -498,6 +498,12 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	point_cost = 0
 	added_traits = list(TRAIT_ASSASSIN_TARGET)
 
+/datum/quirk/assassintarget/handle_traits(mob/living/carbon/human/recipient)
+	. = ..()
+	if(recipient.islatejoin && !recipient.assassin_target_latejoin_announced)
+		// Wait for the character to finish equipping before announcing their arrival.
+		addtimer(CALLBACK(recipient, TYPE_PROC_REF(/mob/living/carbon/human, announce_assassin_target_latejoin)), 0)
+
 /datum/quirk/nightowl
 	carries_to_beast_form = TRUE
 	name = "Night Owl"

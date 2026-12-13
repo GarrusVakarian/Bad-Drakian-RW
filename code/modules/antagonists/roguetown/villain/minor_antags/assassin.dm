@@ -32,6 +32,24 @@
 		TRAIT_LIGHT_STEP,
 	)
 
+/mob/living/carbon/human
+	/// Per body, so reapplying Marked for Death cannot repeat the notice.
+	var/assassin_target_latejoin_announced = FALSE
+
+/mob/living/carbon/human/proc/announce_assassin_target_latejoin()
+	if(QDELETED(src) || assassin_target_latejoin_announced || !islatejoin || !client || !mind || stat == DEAD)
+		return
+	if(istype(src, /mob/living/carbon/human/dummy) || advsetup || !class_equip_finished || !HAS_TRAIT(src, TRAIT_ASSASSIN_TARGET))
+		return
+
+	assassin_target_latejoin_announced = TRUE
+	var/message = span_boldnotice("Graggar whispers a new name. [html_encode(real_name)] has entered these lands.")
+	for(var/datum/antagonist/assassin/assassin in GLOB.antagonists)
+		var/mob/living/hunter = assassin.owner?.current
+		if(!isliving(hunter) || QDELETED(hunter) || hunter == src || hunter.stat == DEAD || !hunter.client)
+			continue
+		to_chat(hunter, message)
+
 /datum/antagonist/assassin/on_gain()
 	owner.current.cmode_music = list('sound/music/cmode/antag/combat_assassin.ogg')
 	for(var/trait in traits_assassin)
