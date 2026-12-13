@@ -742,3 +742,6 @@
       and removal as cloth and bandages.
   - bugfix: Cancelling a clothing change no longer leaves behind an extra pair of
       underwear or stockings.
+  - rscadd: Added a Lore Primer to the character sheet and Encyclopedia, with chapters
+      on the world of Grimoria and its history.
+  - qol: Reordered the guides in the Encyclopedia.
