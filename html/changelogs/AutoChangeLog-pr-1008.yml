@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "Player werewolves under open sky during the day lose 5 Strength, Constitution, Willpower, and Speed until they reach cover, daylight ends, or they shift back."
+  - balance: "Seelie werewolves have the same base Speed as other werewolves."
