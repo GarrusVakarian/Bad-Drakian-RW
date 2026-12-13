@@ -73,7 +73,7 @@
 	if(!penis)
 		return
 	if((penis.penis_size <= MIN_PENIS_SIZE) && remove_penis)
-		penis.Remove(src)
+		penis.Remove(M)
 		qdel(penis)
 		M.update_body()
 		return
@@ -156,7 +156,7 @@
 	var/obj/item/organ/vagina/vagina = M.getorganslot(ORGAN_SLOT_VAGINA)
 	if(!vagina)
 		return
-	vagina.Remove(src)
+	vagina.Remove(M)
 	qdel(vagina)
 	M.update_body()
 
@@ -172,13 +172,13 @@
 	if(!consume_dosage(M))
 		return
 	var/obj/item/organ/testicles/testicles = M.getorganslot(ORGAN_SLOT_TESTICLES)
-	if(!penis)
-		var/obj/item/organ/testicles/testicles_new = new /obj/item/organ/testicles/testicles()
+	if(!testicles)
+		var/obj/item/organ/testicles/testicles_new = new /obj/item/organ/testicles()
 		testicles_new.ball_size = MIN_TESTICLES_SIZE
 		testicles_new.Insert(M, TRUE, FALSE)
 		M.update_body()
 		return
-	if(testicles.ball_size >= MAX_TESTICLE_SIZE)
+	if(testicles.ball_size >= MAX_TESTICLES_SIZE)
 		return
 	testicles.ball_size = testicles.ball_size + 1
 	M.update_body()
@@ -205,12 +205,12 @@
 	var/obj/item/organ/testicles/testicles = M.getorganslot(ORGAN_SLOT_TESTICLES)
 	if(!testicles)
 		return
-	if((testicles.ball_size <= MIN_PENIS_SIZE) && remove_balls)
-		testicles.Remove(src)
+	if((testicles.ball_size <= MIN_TESTICLES_SIZE) && remove_balls)
+		testicles.Remove(M)
 		qdel(testicles)
 		M.update_body()
 		return
-	if(testicles.ball_size <= MIN_PENIS_SIZE)
+	if(testicles.ball_size <= MIN_TESTICLES_SIZE)
 		return
 	testicles.ball_size = testicles.ball_size - 1
 	M.update_body()
@@ -220,82 +220,82 @@
 // Bottles containing all of these.
 
 // Dick++
-/obj/item/reagent_containers/glass/bottle/alchemical/manner
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/manner
 	list_reagents = list(/datum/reagent/medicine/body_altering/manner = 5)
 	desc = "A small vial labeled as containing Manner, a pintle growing compound."
 
-/obj/item/reagent_containers/glass/bottle/alchemical/manner/full
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/manner/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/manner = 30)
 
 // Dick-
-/obj/item/reagent_containers/glass/bottle/alchemical/fulmanne
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/fulmanne
 	list_reagents = list(/datum/reagent/medicine/body_altering/fulmanne = 5)
 	desc = "A small vial labeled as containing Fulmanne, a pintle shrinking compound."
 
-/obj/item/reagent_containers/glass/bottle/alchemical/dmin/fulmanne
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/fulmanne/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/fulmanne = 30)
 
 // Dick--
-/obj/item/reagent_containers/glass/bottle/alchemical/fulmanner
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/fulmanner
 	list_reagents = list(/datum/reagent/medicine/body_altering/fulmanne/fulmanner = 5)
 	desc = "A small vial labeled as containing Fulmanner, a pintle removing compound."
 
-/obj/item/reagent_containers/glass/bottle/alchemical/fulmanner/full
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/fulmanner/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/fulmanne/fulmanner = 30)
 
 // Boobs+
-/obj/item/reagent_containers/glass/bottle/alchemical/womanne
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/womanne
 	list_reagents = list(/datum/reagent/medicine/body_altering/womanne = 5)
 	desc = "A small vial labeled as containing Womanne, a breast size increasing compound."
 
-/obj/item/reagent_containers/glass/bottle/alchemical/womanne/full
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/womanne/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/womanne = 30)
 
 // Boobs-
-/obj/item/reagent_containers/glass/bottle/alchemical/womanno
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/womanno
 	list_reagents = list(/datum/reagent/medicine/body_altering/womanno = 5)
 	desc = "A small vial labeled as containing Womanno, a breast shrinking compound."
 
-/obj/item/reagent_containers/glass/bottle/alchemical/womanno/full
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/womanno/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/womanno = 30)
 
 // Pussy+
-/obj/item/reagent_containers/glass/bottle/alchemical/pregante
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/pregante
 	list_reagents = list(/datum/reagent/medicine/body_altering/pregante = 5)
 	desc = "A small vial labeled as containing Pregante, a pussy growing compound."
 
-/obj/item/reagent_containers/glass/bottle/alchemical/pregante/full
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/pregante/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/pregante = 30)
 
 // Pussy-
-/obj/item/reagent_containers/glass/bottle/alchemical/noslitto
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/noslitto
 	list_reagents = list(/datum/reagent/medicine/body_altering/noslitto = 5)
 	desc = "A small vial labeled as containing Noslitto, a pussy removing compound."
 
-/obj/item/reagent_containers/glass/bottle/alchemical/noslitto/full
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/noslitto/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/noslitto = 30)
 
 // Balls++
-/obj/item/reagent_containers/glass/bottle/alchemical/bouler
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/bouler
 	list_reagents = list(/datum/reagent/medicine/body_altering/bouler = 5)
 	desc = "A small vial labeled as containing Bouler, a ballsack growing compound."
 
-/obj/item/reagent_containers/glass/bottle/alchemical/bouler/full
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/bouler/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/bouler = 30)
 
 // Balls-
-/obj/item/reagent_containers/glass/bottle/alchemical/acci
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/acci
 	list_reagents = list(/datum/reagent/medicine/body_altering/acci = 5)
 	desc = "A small vial labeled as containing Acci, a ballsack shrinking compound."
 
-/obj/item/reagent_containers/glass/bottle/alchemical/acci/full
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/acci/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/acci = 30)
 
 // Balls--
-/obj/item/reagent_containers/glass/bottle/alchemical/accipi
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/accipi
 	list_reagents = list(/datum/reagent/medicine/body_altering/acci/accipi = 5)
 	desc = "A small vial labeled as containing Accipi, a ballsack removing compound."
 
-/obj/item/reagent_containers/glass/bottle/alchemical/accipi/full
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/accipi/full
 	list_reagents = list(/datum/reagent/medicine/body_altering/acci/accipi = 30)
 
