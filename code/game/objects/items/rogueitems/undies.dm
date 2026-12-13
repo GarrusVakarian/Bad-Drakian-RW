@@ -8,15 +8,25 @@
 	fiber_salvage = FALSE
 	lefthand_file = 'icons/mob/inhands/items_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/items_righthand.dmi'
-	/// Four-direction sprite family for headwear and hat attachments.
+	/// Four-direction sprite family for direct wear.
 	var/headwear_sprite
 
 /obj/item/clothing/undergarment/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null)
-	if(isinhands || !headwear_sprite || (default_layer != HEAD_LAYER && default_layer != MASK_LAYER))
+	if(isinhands || !headwear_sprite)
 		return ..()
-	var/placement = default_layer == HEAD_LAYER ? "head" : "mask"
-	if(istype(loc, /obj/item/clothing/head))
-		placement = "trim"
+	var/placement
+	switch(default_layer)
+		if(MOUTH_LAYER)
+			placement = "mouth"
+		if(HEAD_LAYER, MASK_LAYER)
+			// Hat storage can hold a garment without displaying it.
+			if(istype(loc, /obj/item/clothing/head))
+				var/mutable_appearance/hidden = new
+				hidden.alpha = 0
+				return hidden
+			placement = default_layer == HEAD_LAYER ? "head" : "mask"
+		else
+			return ..()
 	return ..(default_layer, 'icons/roguetown/clothing/onmob/undergarment_headwear.dmi', FALSE, femaleuniform, "[headwear_sprite]_[placement]", FALSE, null, sleeveindex, boobed_overlay, clip_mask)
 
 /obj/item/undies
