@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Quicksilver and the Rite of Admonishment can now cure alpha werewolves and all vampires. Previously resistant characters can accept or decline each attempt."
