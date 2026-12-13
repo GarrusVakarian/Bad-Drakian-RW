@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Wear dyed underwear in the Head, Mask, or Mouth slot, and stockings in the Mouth slot. Both can be tucked into headwear cosmetic slots without showing."
+  - rscadd: "Use underwear and stockings as improvised gags, with the same application and removal as cloth and bandages."
+  - bugfix: "Cancelling a clothing change no longer leaves behind an extra pair of underwear or stockings."
