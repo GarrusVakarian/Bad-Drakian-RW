@@ -1,0 +1,7 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "The original 17 familiars now gain planar abilities alongside their signature powers and summoner buffs."
+  - qol: "Familiar selection shows starting abilities, nightfall unlocks, and summoner bonuses."
+  - bugfix: "Verdant Veil no longer cuts longer invisibility short, and Starseer’s Cry fully ends the invisibility it reveals."
+  - bugfix: "Familiar picker ability names use commas between them."
