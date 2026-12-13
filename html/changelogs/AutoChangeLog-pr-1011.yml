@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "Added a player toggle to disable stylized accent fonts in chat and overhead speech."
