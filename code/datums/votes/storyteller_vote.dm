@@ -12,8 +12,9 @@
 
 /datum/vote/chaos/create_vote(mob/vote_creator)
 	. = ..()
-	chaos_level = SSgamemode.get_chaos_level(length(GLOB.new_player_list))
-	packages = SSgamemode.draw_chaos_packages(chaos_level)
+	var/player_count = length(GLOB.new_player_list)
+	chaos_level = SSgamemode.get_chaos_level(player_count)
+	packages = SSgamemode.draw_chaos_packages(chaos_level, player_count)
 	for(var/label in packages)
 		choices[label] = 0
 	return !!length(choices)
