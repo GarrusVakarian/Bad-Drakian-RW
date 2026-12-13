@@ -1097,11 +1097,12 @@
 			display1 = span_info("This is <EM>[used_name]</EM>, the [race_name] [used_title].")
 		else
 			display1 = span_info("This is the <EM>[used_name]</EM>, the [race_name].")
-		if(can_show_pq_sapling(user) && user.client)
-			var/datum/asset/badge = get_asset_datum(/datum/asset/simple/pq_sapling)
-			badge.send(user.client)
-			var/sapling_asset = SSassets.transport.get_asset_url("pq-sapling.png")
-			display2 += {" <img data-examine-icon src="[sapling_asset]" width="24" height="24" style="vertical-align:middle" title="They're new to these lands." alt="They're new to these lands.">"}
+		if(user.client && can_show_pq_sapling(user))
+			// Inline the small sprite so chat can display it without a separate asset request.
+			var/static/sapling_image
+			if(!sapling_image)
+				sapling_image = icon2base64(icon('icons/pq-sapling.png'))
+			. += {"<span class="info" style="color:#b6e0a5" title="This player may welcome a little guidance."><img data-examine-icon src="data:image/png;base64,[sapling_image]" style="width:1em;height:1em;vertical-align:middle" alt=""> They are new to these lands.</span>"}
 		. += "[display1] [display2]"
 
 		if(HAS_TRAIT(src, TRAIT_WITCH))

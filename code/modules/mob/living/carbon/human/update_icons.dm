@@ -405,8 +405,9 @@ There are several things that need to be remembered:
 
 	if(wear_neck)
 		var/mutable_appearance/neck_overlay
+		var/obj/item/clothing/neck/roguetown/neckwear = wear_neck
 
-		if(!(SLOT_NECK in check_obscured_slots()))
+		if((istype(neckwear) && neckwear.is_coif_raised()) || !(SLOT_NECK in check_obscured_slots()))
 			neck_overlay = wear_neck.build_worn_icon(default_layer = NECK_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/neck.dmi')
 			if(gender == MALE)
 				if(OFFSET_NECK in dna.species.offset_features)
@@ -470,7 +471,8 @@ There are several things that need to be remembered:
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_GLOVES]
 		inv.update_icon()
 
-	if(!gloves && bloody_hands && dna?.species?.id != "dragon")
+	var/static/list/species_without_bloody_hands_overlay = list("dragon", "gnoll", "werewolf")
+	if(!gloves && bloody_hands && !(dna?.species?.id in species_without_bloody_hands_overlay))
 		var/mutable_appearance/bloody_overlay = mutable_appearance('icons/effects/blood.dmi', "bloodyhands", -GLOVES_LAYER)
 		if(get_num_arms(FALSE) < 2)
 			if(has_left_hand(FALSE))

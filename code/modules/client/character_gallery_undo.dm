@@ -132,7 +132,7 @@
 		alternates[scope] = saved["source"]
 
 /datum/character_gallery/proc/reset_undo()
-	undo_points = list(GALLERY_FORM_CHARACTER = list(), GALLERY_FORM_GNOLL = list())
+	undo_points = list(GALLERY_FORM_CHARACTER = list(), GALLERY_FORM_GNOLL = list(), GALLERY_FORM_DRAGON = list(), GALLERY_FORM_FAMILIAR = list(), GALLERY_FORM_WEREWOLF = list())
 
 /datum/character_gallery/proc/remember_image(form, image, after)
 	var/list/points = undo_points[form]

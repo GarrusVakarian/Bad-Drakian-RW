@@ -129,6 +129,7 @@
 	var/list/character_entries = list(
 		list("id" = "masked_examine", "label" = "Masked Examine", "enabled" = !!owner.prefs.masked_examine, "desc" = "Allow your character info to be seen while masked."),
 		list("id" = "top_examine", "label" = "Examine Info At Top", "enabled" = !!owner.prefs.top_examine, "desc" = "Show the headshot, name, and other main examine info at the top of the examine block instead of the bottom."),
+		list("id" = "always_show_sapling_badge", "label" = "Always Show My Sapling Badge", "enabled" = !!owner.prefs.always_show_sapling_badge, "desc" = "Keep your sapling badge visible at any PQ. With this off, the badge appears automatically at 5 PQ or less."),
 		list("id" = "wildshape_name", "label" = "Show Wildshape Name", "enabled" = !!owner.prefs.wildshape_name, "desc" = "Show your character name while in wildshape."),
 		list("id" = "nsfw_examine", "label" = "Always Show NSFW Examine", "enabled" = !!owner.prefs.nsfw_examine_always, "desc" = "Always display NSFW examine info, even when clothed."),
 	)
@@ -276,6 +277,11 @@
 				owner.masked_examine()
 			if("top_examine")
 				owner.toggle_topexamine()
+			if("always_show_sapling_badge")
+				if(ui.user?.client != owner)
+					return FALSE
+				owner.prefs.always_show_sapling_badge = !owner.prefs.always_show_sapling_badge
+				owner.prefs.save_preferences()
 			if("mouseover_role")
 				owner.toggle_mouseover_role()
 			if("gallery_plain")

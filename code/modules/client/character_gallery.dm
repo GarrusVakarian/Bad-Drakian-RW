@@ -1,7 +1,7 @@
 /**
  * # Character gallery
  *
- * One window for every image of a character slot, for the character and its gnoll form.
+ * One window for every image of a character slot, for the character and its sub-characters.
  *
  * Prompts give up when the load generation moves while they are open. Only load_character() and the
  * load_preferences() before it change the slot, so the generation stands for the slot too, and a new
@@ -18,7 +18,7 @@
 	var/datum/preferences/prefs
 	var/selected_form = GALLERY_FORM_CHARACTER
 	/// Moves on when an image action on the form finishes, refused or not, so the window refuses actions opened before it. Framing and size edits must not move it, or the window drops its newer drafts
-	var/list/form_revisions = list(GALLERY_FORM_CHARACTER = 0, GALLERY_FORM_GNOLL = 0)
+	var/list/form_revisions = list(GALLERY_FORM_CHARACTER = 0, GALLERY_FORM_GNOLL = 0, GALLERY_FORM_DRAGON = 0, GALLERY_FORM_FAMILIAR = 0, GALLERY_FORM_WEREWOLF = 0)
 	var/static/list/image_actions = list("save_urls", "use_url", "swap_all_urls", "clear_headshot", "clear_extra", "remove_art", "move_art", "clear_all", "undo_image", "remove_blocked_link", "apply_artwork_settings", "set_artwork_defaults")
 	/// The entries of image_actions that can open a confirm() prompt. After sending one of these the window keeps the
 	/// form busy for CHARACTER_GALLERY_PROMPT_TIMEOUT longer than usual, so an image action that calls confirm() must be
@@ -55,7 +55,7 @@
 	 * Its "before" is capture() of the scope and its "after" is json_encode() of the capture taken after the change.
 	 * "index" is the removed position on a removed point and null on the other scope points
 	 */
-	var/list/undo_points = list(GALLERY_FORM_CHARACTER = list(), GALLERY_FORM_GNOLL = list())
+	var/list/undo_points = list(GALLERY_FORM_CHARACTER = list(), GALLERY_FORM_GNOLL = list(), GALLERY_FORM_DRAGON = list(), GALLERY_FORM_FAMILIAR = list(), GALLERY_FORM_WEREWOLF = list())
 	var/undo_generation
 	/// Runs while a confirm() prompt is open, and prompt_open() refuses a second prompt or a URL editor until it ends.
 	/// A cooldown of CHARACTER_GALLERY_PROMPT_TIMEOUT rather than a TRUE/FALSE flag, so the lock still lapses if
@@ -96,7 +96,6 @@
 		INVOKE_ASYNC(prefs, TYPE_PROC_REF(/datum/preferences, refresh_gallery_preferences_menu), user)
 
 /datum/character_gallery/ui_data(mob/user)
-	var/datum/gnoll_prefs/gnoll = prefs.gnoll_prefs
 	if(undo_generation != prefs.character_gallery_generation)
 		undo_generation = prefs.character_gallery_generation
 		reset_undo()
@@ -112,10 +111,9 @@
 	if(save_feedback?["generation"] == prefs.character_gallery_generation)
 		feedback = list("message" = save_feedback["message"])
 	// Before gallery_dirty(), since form_data() drops stale sources that change the fingerprint
-	var/list/forms = list(
-		form_data(GALLERY_FORM_CHARACTER, prefs.real_name),
-		form_data(GALLERY_FORM_GNOLL, gnoll.gnoll_name),
-	)
+	var/list/forms = list()
+	for(var/form in GALLERY_FORM_IDS)
+		forms += list(form_data(form, prefs.gallery_form_name(form)))
 	return list(
 		"url_editor" = editor_data,
 		"artwork_preview_placement" = prefs.gallery_artwork_preview_layout,
@@ -206,7 +204,7 @@
 		if(!(scenes in ui.window.sent_assets) && ui.send_asset(scenes))
 			ui.user.client?.browse_queue_flush()
 		return TRUE
-	var/form = params["form"] == GALLERY_FORM_GNOLL ? GALLERY_FORM_GNOLL : GALLERY_FORM_CHARACTER
+	var/form = (params["form"] in GALLERY_FORM_IDS) ? params["form"] : GALLERY_FORM_CHARACTER
 	if(action == "save_urls" && url_editor)
 		form = url_editor["form"]
 	. = handle_action(action, params, ui.user, form)
@@ -233,7 +231,7 @@
 	if(action == "set_artwork_defaults")
 		return set_artwork_defaults(params["form"], params["changes"])
 	if(action == "apply_artwork_settings")
-		if(!(params["form"] in list(GALLERY_FORM_CHARACTER, GALLERY_FORM_GNOLL)) || !valid_artwork_changes(params["changes"]))
+		if(!(params["form"] in GALLERY_FORM_IDS) || !valid_artwork_changes(params["changes"]))
 			return FALSE
 	if(sync_gallery_alternates(image_owner(form)))
 		prefs.gallery_changed()
@@ -252,7 +250,7 @@
 		if("reset_framing")
 			. = set_framing(form, null)
 		// Always written to prefs whichever form is selected, as gnoll_prefs has no headshot_frame_chat var. Routing it
-		// through image_owner(form) like the cases around it would runtime on the gnoll form
+		// through image_owner(form) like the cases around it would access the ordinary character's settings from another form
 		if("set_frame_chat")
 			prefs.headshot_frame_chat = !!params["enabled"]
 			prefs.gallery_changed()
@@ -363,7 +361,7 @@
 
 /// Saves a settings patch for future artwork sources on this form
 /datum/character_gallery/proc/set_artwork_defaults(form, list/changes)
-	if(!(form in list(GALLERY_FORM_CHARACTER, GALLERY_FORM_GNOLL)) || !valid_artwork_changes(changes) || !length(changes))
+	if(!(form in GALLERY_FORM_IDS) || !valid_artwork_changes(changes) || !length(changes))
 		return FALSE
 	var/datum/owner = image_owner(form)
 	var/list/defaults = gallery_artwork_defaults(owner)
@@ -443,7 +441,7 @@
 	return background
 
 /datum/character_gallery/proc/describe(form, nsfw, field_name)
-	return "[form == GALLERY_FORM_GNOLL ? "gnoll " : ""][nsfw ? "NSFW " : ""][field_name]"
+	return "[form == GALLERY_FORM_CHARACTER ? "" : "[form] "][nsfw ? "NSFW " : ""][field_name]"
 
 /datum/character_gallery/proc/confirm(mob/user, form, message, title, list/buttons = list("Yae", "Nae"), check_revision = TRUE)
 	if(prompt_open(user))
@@ -611,15 +609,8 @@
 /datum/character_gallery/proc/is_gallery_index(list/gallery, index)
 	return isnum(index) && ISINTEGER(index) && ISINRANGE(index, 1, length(gallery))
 
-/**
- * The prefs holding a form's images
- *
- * [/datum/preferences] and [/datum/gnoll_prefs] share no parent declaring their image vars, so shared code
- * reads them by name through owner.vars. The compiler cannot check those names, so a new image var must
- * be declared on both types
- */
 /datum/character_gallery/proc/image_owner(form)
-	return form == GALLERY_FORM_GNOLL ? prefs.gnoll_prefs : prefs
+	return prefs.gallery_form_owner(form)
 
 /datum/character_gallery/proc/use_url(form, image, use_alternate)
 	if(!istext(image))

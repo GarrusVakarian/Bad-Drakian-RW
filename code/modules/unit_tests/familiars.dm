@@ -22,14 +22,12 @@
 
 /datum/unit_test/familiar_anatomy/Run()
 	var/mob/living/carbon/human/species/familiar/rune_rat/familiar = allocate(/mob/living/carbon/human/species/familiar/rune_rat, run_loc_floor_bottom_left)
-	var/mob/living/carbon/human/user = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
 	var/datum/familiar_prefs/preferences = new
 	TEST_ASSERT(!preferences.genitals["penis"] && !preferences.genitals["vagina"] && !preferences.genitals["breasts"], "Familiar genital preferences should default off")
 
-	preferences.fam_process_link(user, list("action" = "toggle_genital", "genital" = "penis", "toggle" = "enable"))
-	TEST_ASSERT(preferences.genitals["penis"], "Familiar genital toggle link did not enable the penis preference")
-	preferences.fam_process_link(user, list("action" = "toggle_genital", "genital" = "penis", "toggle" = "disable"))
-	TEST_ASSERT(!preferences.genitals["penis"], "Familiar genital toggle link did not disable the penis preference")
+	var/list/options = form_anatomy_options()
+	var/selection = options["Use Character Anatomy"]
+	TEST_ASSERT_EQUAL(sanitize_form_anatomy(selection), "inherit", "Inherited anatomy must survive preference sanitization")
 
 	preferences.genitals["penis"] = TRUE
 	preferences.genitals["vagina"] = TRUE
