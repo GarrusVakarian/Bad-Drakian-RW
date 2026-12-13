@@ -348,10 +348,12 @@
 /obj/item/clothing/get_mechanics_examine(mob/user)
 	. = ..()
 	if(can_drape_over_taur)
-		. += "As a taur, target your chest and middle-click this garment while wearing it to adjust how it drapes. Clear any selected middle-click intent first."
+		. += "As a taur, middle-click this garment while wearing it to adjust how it drapes. Aim away from its sleeve or pant-leg zones and clear any selected middle-click intent first."
 
 /obj/item/clothing/proc/get_taur_drape_update(mob/user, list/modifiers)
-	if(!can_drape_over_taur || !ishuman(user) || user.zone_selected != BODY_ZONE_CHEST)
+	if(!can_drape_over_taur || !ishuman(user))
+		return FALSE
+	if(user.zone_selected == l_sleeve_zone || user.zone_selected == r_sleeve_zone)
 		return FALSE
 	if(modifiers["shift"] || modifiers["ctrl"] || modifiers["alt"])
 		return FALSE
