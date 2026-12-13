@@ -1,5 +1,6 @@
 
 /obj/item/roguegem
+	possible_item_intents = list(/datum/intent/use, /datum/intent/use/feed_construct)
 	name = "mother of all gems"
 	icon_state = "ruby_cut"
 	icon = 'icons/roguetown/items/gems.dmi'
@@ -15,6 +16,9 @@
 
 //Kobolds eating GEMS. Dwarves, behold, your BANE.
 /obj/item/roguegem/attack(mob/living/M, mob/user)
+	if(istype(user.used_intent, /datum/intent/use/feed_construct) && M.construct)
+		feed_construct_mineral(M, user)
+		return
 	testing("attack")
 	if(!user.cmode)
 
