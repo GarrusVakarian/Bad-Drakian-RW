@@ -53870,6 +53870,11 @@
 /turf/closed/wall/mineral/rogue/wooddark,
 /area/rogue/indoors)
 
+"abj" = (
+/obj/structure/fluff/railing/corner/north_east,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
+
 (1,1,1) = {"
 pMX
 pMX
@@ -168094,7 +168099,7 @@ kjI
 hCE
 uaL
 qvR
-qvR
+abj
 fxx
 sjP
 xvN
