@@ -513,7 +513,12 @@
 
 	if(!M.incapacitated() && loc == M && istype(over_object, /atom/movable/screen/inventory/hand))
 		var/atom/movable/screen/inventory/hand/H = over_object
-		if(M.putItemFromInventoryInHandIfPossible(src, H.held_index))
+		var/hand_index = H.held_index
+		if(is_mouth_gag && ishuman(M))
+			var/mob/living/carbon/human/wearer = M
+			if(wearer.mouth == src && !wait_to_remove_mouth_gag(wearer, wearer))
+				return
+		if(M.putItemFromInventoryInHandIfPossible(src, hand_index))
 			add_fingerprint(usr)
 
 /obj/item/reagent_containers/food/snacks/clothing
