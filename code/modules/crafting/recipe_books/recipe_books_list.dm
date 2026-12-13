@@ -171,7 +171,7 @@
 	name = "Guide to Cooking"
 	wiki_name = "Cooking"
 	wiki_section = "Guides"
-	wiki_order = 6
+	wiki_order = 8
 	desc = "A handwritten guide to ordinary kitchen work and recipes."
 	icon_state = "book7_0"
 	base_icon_state = "book7"
@@ -189,8 +189,7 @@
 	name = "Enchanting"
 	wiki_name = "Enchanting"
 	wiki_section = "Guides"
-	// Alchemy puts Cooking at 6 and Magic at 7.
-	wiki_order = 6.5
+	wiki_order = 6
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/enchanting)
@@ -249,7 +248,7 @@
 	name = "Gods"
 	wiki_name = "Gods"
 	wiki_section = "Guides"
-	wiki_order = 2
+	wiki_order = 1
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/gods)
@@ -258,7 +257,7 @@
 	name = "Lands"
 	wiki_name = "Lands"
 	wiki_section = "Guides"
-	wiki_order = 1
+	wiki_order = 0
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/lands)
@@ -267,7 +266,7 @@
 	name = "Racial Features"
 	wiki_name = "Racial Features"
 	wiki_section = "Guides"
-	wiki_order = 0
+	wiki_order = 2
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/racial_features)
