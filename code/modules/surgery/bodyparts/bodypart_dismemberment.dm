@@ -419,6 +419,7 @@
 
 /obj/item/bodypart/chest/drop_limb(special)
 	if(special)
+		drop_chest_piercings()
 		return ..()
 	return FALSE
 

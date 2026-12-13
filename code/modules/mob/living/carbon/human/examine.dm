@@ -840,6 +840,15 @@
 	for(var/line in lines)
 		. += span_info(line)
 
+	var/obj/item/bodypart/chest/pierced_chest = get_bodypart(BODY_ZONE_CHEST)
+	var/obj/item/chest_piercings/piercings = pierced_chest?.chest_piercings
+	if(piercings?.fitted_feature?.get_icon_cache_key(pierced_chest))
+		var/piercing_description = "wearing [piercings.name]"
+		var/datum/mob_descriptor/breasts/chest_descriptor = MOB_DESCRIPTOR(/datum/mob_descriptor/breasts)
+		if(chest_descriptor.user_allows_descriptor_color(user))
+			piercing_description = "<span style='color:[chest_descriptor.descriptor_color]'>[piercing_description]</span>"
+		. += span_info("[m1] [piercing_description] on [m2] chest.")
+
 	var/baotha_mark_line = get_baotha_mark_examine_line(user)
 	if(baotha_mark_line)
 		. += baotha_mark_line
