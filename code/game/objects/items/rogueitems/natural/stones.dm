@@ -296,8 +296,6 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 	desc = stone_desc
 	force += bonus_force // This will result in a stone that has only 40 max at a extremely low chance damage at this time of this PR.
 	throwforce += bonus_force // It gets added to throw damage too
-	if(integrity_brace_duration())
-		given_intent_list.Insert(min(length(given_intent_list) + 1, 4), /datum/intent/use/brace_integrity)
 	possible_item_intents = given_intent_list
 
 /obj/item/natural/stone/attackby(obj/item/W, mob/living/user, params)
@@ -372,7 +370,8 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 		to_chat(user, span_warning("A sending stone cannot be absorbed or eaten."))
 		return TRUE
 	if(M.construct)
-		repair_construct_with_stone(M, user)
+		if(!try_brace_construct_integrity(M, user))
+			repair_construct_with_stone(M, user)
 		return
 	if(!iskobold(M))
 		return ..()

@@ -371,10 +371,6 @@
 	name = "feed"
 	desc = "Feed this fuel to a Construct or Doll."
 
-/datum/intent/use/brace_integrity
-	name = "brace"
-	desc = "Fit a temporary brace to a Construct or Doll with an integrity wound."
-
 /datum/intent/use/process_construct
 	name = "process"
 	desc = "Work this material using a Construct or Doll."

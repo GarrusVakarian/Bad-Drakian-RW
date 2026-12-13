@@ -67,6 +67,8 @@
 		if(!blessed)
 			try_construct_material_work(target, user)
 		return
+	if(try_brace_construct_integrity(target, user))
+		return TRUE
 	if(type == /obj/item/grown/log/tree && !blessed && try_construct_material_work(target, user))
 		return
 	return ..()
@@ -158,19 +160,20 @@
 		return FALSE
 	return !!patient.has_wound(/datum/wound/integrity) && !GetComponent(/datum/component/quest_object)
 
-/obj/item/proc/brace_construct_integrity(atom/target, mob/user)
-	if(!isliving(target) || !isliving(user))
+/// Integrity repair takes priority over normal absorption for materials that can brace the frame.
+/obj/item/proc/try_brace_construct_integrity(mob/living/patient, mob/living/actor)
+	if(!isliving(actor) || QDELETED(patient) || actor.cmode || !patient.has_construct_integrity())
 		return FALSE
-	var/mob/living/patient = target
-	var/mob/living/actor = user
 	var/brace_duration = integrity_brace_duration()
-	if(!brace_duration || !can_brace_construct_integrity(patient, actor))
+	if(!brace_duration || !patient.has_wound(/datum/wound/integrity))
+		return FALSE
+	if(!can_brace_construct_integrity(patient, actor))
 		to_chat(actor, span_warning("I cannot brace [patient]'s frame right now."))
-		return FALSE
+		return TRUE
 	if(actor == patient && (!do_after(actor, 4 SECONDS, target = patient) || !can_brace_construct_integrity(patient, actor)))
-		return FALSE
+		return TRUE
 	if(!patient.apply_status_effect(/datum/status_effect/debuff/integrity_rig, brace_duration))
-		return FALSE
+		return TRUE
 	actor.visible_message(span_notice("[actor] braces [patient]'s damaged frame with [src]."), span_notice("I fit [src] against the damaged conduit. The bracing holds."))
 	playsound(patient, 'sound/items/bsmith1.ogg', 45, TRUE)
 	qdel(src)

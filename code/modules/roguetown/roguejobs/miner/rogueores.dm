@@ -104,7 +104,7 @@
 	sellprice = 5
 
 /obj/item/ingot
-	possible_item_intents = list(/datum/intent/use, /datum/intent/use/feed_construct, /datum/intent/use/brace_integrity)
+	possible_item_intents = list(/datum/intent/use, /datum/intent/use/feed_construct)
 	name = "ingot"
 	icon = 'icons/roguetown/items/ore.dmi'
 	icon_state = "ingot"
@@ -120,7 +120,8 @@
 
 /obj/item/ingot/attack(mob/living/M, mob/user)
 	if(istype(user.used_intent, /datum/intent/use/feed_construct))
-		feed_construct_mineral(M, user)
+		if(!try_brace_construct_integrity(M, user))
+			feed_construct_mineral(M, user)
 		return
 	return ..()
 

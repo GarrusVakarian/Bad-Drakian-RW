@@ -151,7 +151,7 @@
 	return
 
 /obj/item/scrap
-	possible_item_intents = list(/datum/intent/use, /datum/intent/use/process_construct, /datum/intent/use/brace_integrity)
+	possible_item_intents = list(/datum/intent/use, /datum/intent/use/process_construct)
 	name = "iron scrap"
 	desc = "Shingles and scrap, born from violence upon iron. There may yet still be a use for these pieces.. </br>Iron scrap can be crafted into metal repair kits, which - when stuffed with iron scrap - can repair damaged equipment without the need for a blacksmith's hammer."
 	icon_state = "scrap"
@@ -164,7 +164,7 @@
 /obj/item/scrap/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Select Process and use this on a Construct or Doll outside combat mode to reclaim iron ore.")
-	. += span_info("Outside combat mode, target a fractured body part on a living Metal Construct or Doll and use the scrap to fit a temporary brace. Someone else can strike the brace with a hammer to repair the fracture.")
+	. += span_info("Outside combat mode, use the scrap to stabilize an integrity wound. For an ordinary fracture, target the fractured body part to brace it. Someone else can strike the brace with a hammer to repair the fracture.")
 
 /obj/item/scrap/attack(mob/living/M, mob/user)
 	if(type == /obj/item/scrap && istype(user.used_intent, /datum/intent/use/process_construct))
@@ -173,6 +173,8 @@
 	if(user.cmode || !ishuman(M) || !isliving(user))
 		return ..()
 	var/mob/living/carbon/human/patient = M
+	if(try_brace_construct_integrity(patient, user))
+		return TRUE
 	if(!istype(patient.dna?.species, /datum/species/construct/metal))
 		return ..()
 	var/mob/living/installer = user

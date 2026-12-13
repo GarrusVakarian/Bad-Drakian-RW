@@ -118,7 +118,7 @@
 		new /obj/item/grown/log/tree/small(get_turf(src))
 
 /obj/item/grown/log/tree/small
-	possible_item_intents = list(/datum/intent/hit, /datum/intent/use/feed_construct, /datum/intent/use/process_construct, /datum/intent/use/brace_integrity)
+	possible_item_intents = list(/datum/intent/hit, /datum/intent/use/process_construct)
 	name = "small log"
 	desc = "Piece of lumber cut from a larger log. Suitable for building."
 	icon_state = "logsmall"
@@ -170,7 +170,8 @@
 		/datum/element/slapcrafting,\
 		slapcraft_recipes = slapcraft_recipe_list,\
 		)
-	AddComponent(/datum/component/construct_refueling, 0.125)
+	if(type == /obj/item/grown/log/tree/small)
+		AddComponent(/datum/component/construct_refueling, 0.125, feed_on_click = TRUE)
 
 /obj/item/grown/log/tree/small/attackby(obj/item/I, mob/living/user, params)
 	if(item_flags & IN_STORAGE)
@@ -270,7 +271,7 @@
 	icon_state = "stick1"
 	desc = "A tree branch perhaps."
 	force = 1
-	possible_item_intents = list(/datum/intent/hit/stick, /datum/intent/use/brace_integrity)
+	possible_item_intents = list(/datum/intent/hit/stick)
 	blade_dulling = 0
 	max_integrity = 20
 	static_debris = null
@@ -471,6 +472,7 @@
 
 //................	Lumber essence	............... //
 /obj/item/grown/log/tree/small/essence
+	possible_item_intents = list(/datum/intent/hit)
 	name = "essence of lumber"
 	desc = "A mystical essence embued with the power of Dendor. Very good source of fuel."
 	icon_state = "lessence"

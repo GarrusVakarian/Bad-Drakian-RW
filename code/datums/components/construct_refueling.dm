@@ -1,19 +1,24 @@
 /datum/component/construct_refueling
 	var/energy_fraction
+	var/feed_on_click
 	var/fuel_sound = 'sound/items/flint.ogg'
 
-/datum/component/construct_refueling/Initialize(fraction = 0.35, sound = 'sound/items/flint.ogg')
+/datum/component/construct_refueling/Initialize(fraction = 0.35, sound = 'sound/items/flint.ogg', feed_on_click = FALSE)
 	if(!isitem(parent))
 		return COMPONENT_INCOMPATIBLE
 
 	energy_fraction = fraction
+	src.feed_on_click = feed_on_click
 	fuel_sound = sound
 
 	RegisterSignal(parent, COMSIG_ITEM_ATTACK, PROC_REF(on_attack))
 
 /datum/component/construct_refueling/proc/on_attack(datum/source, mob/living/target, mob/living/user)
 	SIGNAL_HANDLER
-	if(!istype(user.used_intent, /datum/intent/use/feed_construct))
+	if(feed_on_click)
+		if(user.cmode || !target.construct)
+			return
+	else if(!istype(user.used_intent, /datum/intent/use/feed_construct))
 		return
 
 	INVOKE_ASYNC(src, PROC_REF(refuel_construct), source, target, user)
@@ -46,7 +51,7 @@
 	qdel(source)
 
 /datum/component/construct_refueling/proc/can_refuel(obj/item/source, mob/living/target, mob/living/user)
-	if(QDELETED(src) || QDELETED(source) || QDELETED(target) || QDELETED(user) || !target.construct || target.stat == DEAD || user.stat != CONSCIOUS || !user.is_holding(source))
+	if(QDELETED(src) || QDELETED(source) || QDELETED(target) || QDELETED(user) || !target.construct || target.stat == DEAD || user.stat != CONSCIOUS || user.cmode || !user.is_holding(source))
 		return FALSE
 	return target == user || (user.Adjacent(target) && (target in view(1, user)))
 
