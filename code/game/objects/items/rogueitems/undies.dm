@@ -17,7 +17,7 @@
 	var/placement
 	switch(default_layer)
 		if(MOUTH_LAYER)
-			placement = "mouth"
+			placement = istype(src, /obj/item/undies) ? "mask" : "mouth"
 		if(HEAD_LAYER, MASK_LAYER)
 			// Hat storage can hold a garment without displaying it.
 			if(istype(loc, /obj/item/clothing/head))
