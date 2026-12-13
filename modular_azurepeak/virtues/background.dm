@@ -159,14 +159,14 @@
 /datum/virtue/background/performer/proc/performer_apply(mob/living/carbon/human/recipient)
 	pick_stashed_instrument(recipient)
 
-// Kept this codebase's version of the old Intellectual virtue (3 languages), rebuilt onto the
+// Kept this codebase's version of the old Intellectual virtue (3 languages, +1 INT), rebuilt onto the
 // port's spawn-time prompt: the max_choices/extra_choices machinery only has picker UI and savefile
 // persistence for the virtue/virtuetwo slots, so a background built on it could never have its picks
 // made - it would grant zero languages.
 /datum/virtue/background/linguist
 	name = "Intellectual"
 	desc = "I've spent my life surrounded by various books or sophisticated foreigners, be it through travel or other fortunes beset on my life. I've picked up several tongues and wits, and keep a journal closeby. I can tell people's exact prowess."
-	background_desc = "Maximizes Assess benefits with a bonus of the target's Stats. Allows the choice of 3 languages to learn upon joining. Includes a book crafting kit and seal kit in the stash."
+	background_desc = "Maximizes Assess benefits with a bonus of the target's Stats. Allows the choice of 3 languages to learn upon joining. Includes a book crafting kit and seal kit in the stash. +1 INT."
 	added_traits = list(TRAIT_INTELLECTUAL)
 	added_skills = list(list(/datum/skill/misc/reading, 3, 6))
 	added_stashed_items = list(
@@ -181,6 +181,7 @@
 	)
 
 /datum/virtue/background/linguist/apply_to_human(mob/living/carbon/human/recipient)
+	recipient.change_stat(STATKEY_INT, 1)
 	addtimer(CALLBACK(src, PROC_REF(linguist_apply), recipient), 5 SECONDS)
 
 /datum/virtue/background/linguist/proc/linguist_apply(mob/living/carbon/human/recipient)
