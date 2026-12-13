@@ -396,6 +396,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/no_examine_blocks = FALSE
 	var/no_autopunctuate = FALSE
 	var/no_language_fonts = FALSE
+	var/no_accent_fonts = FALSE
 	var/no_language_icon = FALSE
 	var/hide_unavailable_emotes = FALSE
 	var/hide_tongue_noise_warnings = FALSE
@@ -751,6 +752,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"cumflation_content",
 		"masked_examine",
 		"mute_anthro_noises",
+		"no_accent_fonts",
 		"no_autopunctuate",
 		"no_examine_blocks",
 		"no_language_fonts",

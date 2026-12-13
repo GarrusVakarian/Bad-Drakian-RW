@@ -249,6 +249,8 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			//Priority 2: Accent spans for imperial language (only if no species spans)
 			if(!chosen_spans?.len && L.type == /datum/language/common && H.char_accent && GLOB.accent_spans)
 				chosen_spans = GLOB.accent_spans[H.char_accent]
+				if(length(chosen_spans))
+					spans |= SPAN_ACCENT_FONT
 			//Priority 3: Default language spans
 			if(!chosen_spans?.len && L.spans?.len)
 				chosen_spans = L.spans
