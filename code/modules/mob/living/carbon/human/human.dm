@@ -52,13 +52,13 @@
 			if(!legwear_socks)
 				return
 			src.visible_message(span_notice("[user] begins to take off [(src==user)?" ":"[src]'s"][legwear_socks]..."))
-			if(do_after(user, 30, needhand = 1, target = src))
+			var/obj/item/legwears/legwears = legwear_socks
+			if(do_after(user, 30, needhand = 1, target = src) && !QDELETED(legwears) && legwear_socks == legwears && legwears.loc == src)
 				var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
-				var/obj/item/legwears/legwears = legwear_socks
 				legwear_socks = null
 				legwears.forceMove(get_turf(src))
 				user.put_in_hands(legwears)
-				chest.remove_bodypart_feature(legwears.legwears_feature)
+				chest?.remove_bodypart_feature(legwears.legwears_feature)
 			return
 	if(HAS_TRAIT(src, TRAIT_PONYGIRL_RIDEABLE))
 		var/mob/living/livinguser = user
@@ -429,16 +429,16 @@
 		return FALSE
 	if(!legwear_socks)
 		return FALSE
-	var/obj/item/original = legwear_socks
+	var/obj/item/legwears/original = legwear_socks
 	user.visible_message(span_warning("[user] starts taking off [src]'s [legwear_socks.name]."),span_warning("I start taking off [src]'s [legwear_socks.name]..."))
-	if(do_after(user, 50, needhand = 1, target = src) && legwear_socks == original && !QDELETED(original))
+	if(do_after(user, 50, needhand = 1, target = src) && legwear_socks == original && !QDELETED(original) && original.loc == src)
 		var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
-		chest?.remove_bodypart_feature(legwear_socks.legwears_feature)
-		legwear_socks.forceMove(get_turf(src))
+		legwear_socks = null
+		chest?.remove_bodypart_feature(original.legwears_feature)
+		original.forceMove(get_turf(src))
 		if(iscarbon(user))
 			var/mob/living/carbon/C = user
-			C.put_in_hands(legwear_socks)
-		legwear_socks = null
+			C.put_in_hands(original)
 		return TRUE
 	return FALSE
 
