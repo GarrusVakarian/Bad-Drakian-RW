@@ -111,8 +111,6 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 
 /datum/recipe_wiki/ui_data(mob/user)
 	var/list/data = list()
-	var/datum/preferences/prefs = user?.client?.prefs
-	data["lore_primer_is_new"] = prefs && !(prefs.disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES) && prefs.character_sheet_feature_is_new("lore_primer")
 	var/ckey = user?.client?.ckey
 	if(!ckey || !user_states[ckey])
 		data["page"] = "library"
