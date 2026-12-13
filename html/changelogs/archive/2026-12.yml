@@ -697,3 +697,13 @@
   - balance: Player werewolves under open sky during the day lose 5 Strength, Constitution,
       Willpower, and Speed until they reach cover, daylight ends, or they shift back.
   - balance: Seelie werewolves have the same base Speed as other werewolves.
+  - bugfix: Hyper styles with skin-matched breast color now have a separate nipple
+      color picker that saves with the character.
+  - qol: Gags and mouth grabs now make blocked speech appear as a muffled noise in
+      chat.
+  - qol: "The Master Warden\u2019s issued trophy-cloak now shows their first name."
+  - qol: Renamed Character Customization to Character Loadout and updated the colors
+      for Character Loadout, Sub-Character Customization, Save, and Undo.
+  - bugfix: Keep vegetation and other generated objects off leyline crystal tiles
+      on Neuhill and Smollhill.
+  - map: "Move Smollhill\u2019s tamed leyline crystal one tile south of the tree."

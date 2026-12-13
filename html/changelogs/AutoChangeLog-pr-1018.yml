@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Keep vegetation and other generated objects off leyline crystal tiles on Neuhill and Smollhill."
-  - map: "Move Smollhill’s tamed leyline crystal one tile south of the tree."
