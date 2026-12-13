@@ -639,3 +639,26 @@
   - bugfix: Campfires show pots, pans, food, and stew colors again.
   - qol: Crafting tooltips explain how to pin recipes for the round and save them
       across rounds.
+2026-12-13:
+  mypingishuge:
+  - rscadd: Marked for Reckoning lets you choose whether Assassins hunt you for punishment
+      or death.
+  - qol: "The profane dagger shows each target\u2019s contract and tracks in paces,\
+      \ levels, and named regions."
+  - rscadd: "(mumblemancer) Veiled Whispers recognizes the Profane Dagger. Necra\u2019\
+      s Shatter the Binds rite frees its souls once the dagger\u2019s master is dead."
+  - qol: (mumblemancer, dopamiin0) Assassins can locate their own daggers and use
+      the updated dagger rite picker.
+  - bugfix: (mumblemancer, effyank) Peculate rechecks its target while channeling.
+      Assassin disguises copy vocal barks and public rumours.
+  - bugfix: "Peculate binds a death mark\u2019s original corpse when their form reverts\
+      \ on death."
+  - bugfix: Failed attacks no longer count toward bringing someone down for punishment
+      credit.
+  - bugfix: Remember Targets shows the correct contract while a mark is shapeshifted
+      and omits resolved marks.
+  - bugfix: Punishment waits for the mark to recover from critical blood loss before
+      paying out.
+  - rscadd: Quicksilver and the Rite of Admonishment can now cure alpha werewolves
+      and all vampires. Previously resistant characters can accept or decline each
+      attempt.
