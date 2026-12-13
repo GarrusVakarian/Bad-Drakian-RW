@@ -1,3 +1,7 @@
+/proc/is_herald_of_progress(mob/user)
+	var/mob/living/carbon/human/herald = user
+	return istype(herald) && herald.advjob == "Herald of Progress" && herald.mind?.current == herald
+
 /datum/advclass/wretch/herald_of_progress
 	name = "Herald of Progress"
 	tutorial = "Your melodies bring about melancholy visions of the future. Your soliloquies are punctuated by whispered truths of the past. Dread change, the promises of tomorrow come to fruition all the same. You are the herald of progress, a soothsayer of what is to be. The realm is a stage, and you are Her voice."

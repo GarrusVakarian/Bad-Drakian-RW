@@ -1447,6 +1447,11 @@
 	. = ..()
 	recalls_ztratocaster = !!mapload
 
+/obj/structure/fluff/psycross/zizocross/examine(mob/user)
+	. = ..()
+	if(recalls_ztratocaster && is_herald_of_progress(user))
+		. += span_notice("I can click this cross with an empty hand to recall my ztratocaster.")
+
 /obj/structure/fluff/psycross/zizocross/attack_hand(mob/user)
 	. = ..()
 	if(. || !ishuman(user))
@@ -1454,7 +1459,7 @@
 	return recall_ztratocaster(user)
 
 /obj/structure/fluff/psycross/zizocross/proc/recall_ztratocaster(mob/living/carbon/human/herald)
-	if(!recalls_ztratocaster || herald.advjob != "Herald of Progress" || herald.mind?.current != herald || herald.incapacitated() || !Adjacent(herald))
+	if(!recalls_ztratocaster || !is_herald_of_progress(herald) || herald.incapacitated() || !Adjacent(herald))
 		return FALSE
 
 	var/turf/cross_turf = get_turf(src)

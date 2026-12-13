@@ -775,6 +775,11 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 	wdefense = 6
 	wbalance = WBALANCE_HEAVY
 
+/obj/item/rogue/instrument/ztratocaster/examine(mob/user)
+	. = ..()
+	if(is_herald_of_progress(user))
+		. += span_notice("I can recall my ztratocaster by clicking an inverted psycross already on the map with an empty hand.")
+
 /obj/item/rogue/instrument/ztratocaster/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/cursed_item, TRAIT_CABAL, "INSTRUMENT")
