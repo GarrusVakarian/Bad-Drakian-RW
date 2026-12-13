@@ -1449,6 +1449,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(istype(current_quirk, /datum/quirk/milk_variety))
 			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Milk Type:</b> [html_encode(breast_milk_choice)]</div>"
 
+		if(istype(current_quirk, /datum/quirk/high_milk_production))
+			var/milk_size_name = find_key_by_value(GLOB.named_breast_sizes, milk_production_size) || "Size [milk_production_size]"
+			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Milk Size:</b> [html_encode(milk_size_name)]</div>"
+
 		if(istype(current_quirk, /datum/quirk/venomous_bite))
 			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Venom:</b> [html_encode(bite_venom_choice)]</div>"
 		if(quirk_custom_text)
@@ -1494,8 +1498,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(istype(current_quirk, /datum/quirk/venomous_bite))
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];bite_venom_action=configure'>Configure Venom</a>"
 		if(istype(current_quirk, /datum/quirk/high_milk_production))
-			var/milk_size_name = find_key_by_value(GLOB.named_breast_sizes, milk_production_size) || "Size [milk_production_size]"
-			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_production_action=configure'>Configure Milk Size ([milk_size_name])</a>"
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_production_action=configure'>Configure Milk Size</a>"
 		if(istype(current_quirk, /datum/quirk/virgin))
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];virgin_action=configure'>Configure Attraction</a>"
 		if(istype(current_quirk, /datum/quirk/hunted))
