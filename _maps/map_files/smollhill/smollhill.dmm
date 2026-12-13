@@ -53841,6 +53841,23 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet)
 
+"aba" = (
+/obj/machinery/light/rogue/lanternpost{
+	dir = 1
+	},
+/obj/structure/flora/roguegrass,
+/obj/structure/fluff/railing/corner/north_east,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
+
+"abb" = (
+/obj/structure/fluff/customsign/wrote{
+	wrotesign = "Lowtown Baths"
+	},
+/obj/structure/fluff/railing/corner/south_east,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/rtfield/rockhill)
+
 (1,1,1) = {"
 pMX
 pMX
@@ -168062,10 +168079,10 @@ kmD
 sjP
 qsK
 kjI
-hCE
-uaL
-qvR
-fBq
+abb
+sjP
+sjP
+aba
 fxx
 sjP
 xvN
