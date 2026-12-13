@@ -1446,6 +1446,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(istype(current_quirk, /datum/quirk/hunted))
 			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Tracking warnings:</b> [gnoll_tracking_unwarned ? "Unwarned" : "Warned"]</div>"
 
+		if(istype(current_quirk, /datum/quirk/milk_variety))
+			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Milk Type:</b> [html_encode(breast_milk_choice)]</div>"
+
 		if(istype(current_quirk, /datum/quirk/venomous_bite))
 			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Venom:</b> [html_encode(bite_venom_choice)]</div>"
 		if(quirk_custom_text)
@@ -1487,7 +1490,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			var/presence = istype(current_quirk, /datum/quirk/hypnotic_presence)
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];hypnotic_gaze_action=configure;presence=[presence]'>Configure [presence ? "Presence" : "Gaze"]</a>"
 		if(istype(current_quirk, /datum/quirk/milk_variety))
-			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_variety_action=configure'>Configure Milk Type ([breast_milk_choice])</a>"
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_variety_action=configure'>Configure Milk Type</a>"
 		if(istype(current_quirk, /datum/quirk/venomous_bite))
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];bite_venom_action=configure'>Configure Venom</a>"
 		if(istype(current_quirk, /datum/quirk/high_milk_production))
