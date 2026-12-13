@@ -242,18 +242,23 @@
 	var/selected_pronoun = pronoun_display[pref.familiar_pronouns] ? pronoun_display[pref.familiar_pronouns] : "they/them"
 	dat += "<div align='center'><font size=3 color='#bbbbbb'>[selected_pronoun]</font></div>"
 
-	if (valid_headshot_link(null, pref.familiar_headshot_link, TRUE))
-		dat += "<div align='center'><img src='[pref.familiar_headshot_link]' width='325px' height='325px'></div>"
+	var/datum/champion_profile/profile = pref.get_champion_profile()
+	var/headshot = profile ? profile.headshot_link : pref.familiar_headshot_link
+	if(valid_headshot_link(null, headshot, TRUE))
+		dat += "<div align='center'><img src='[GALLERY_ATTRIBUTE_LINK(headshot)]' width='325px' height='325px'></div>"
 
-	if (pref.familiar_flavortext_display)
-		dat += "<div align='left'>[pref.familiar_flavortext_display]</div>"
+	var/flavortext = profile ? profile.flavortext : pref.familiar_flavortext
+	if(length(flavortext))
+		dat += "<div align='left'>[replacetext(html_encode(parsemarkdown_basic(flavortext)), "\n", "<br>")]</div>"
 
-	if (pref.familiar_ooc_notes_display)
+	var/ooc_notes = profile ? profile.ooc_notes : pref.familiar_ooc_notes
+	if(length(ooc_notes))
 		dat += "<br><div align='center'><b>OOC notes</b></div>"
-		dat += "<div align='left'>[pref.familiar_ooc_notes_display]</div>"
+		dat += "<div align='left'>[replacetext(html_encode(parsemarkdown_basic(ooc_notes)), "\n", "<br>")]</div>"
 
-	if (pref.familiar_ooc_extra)
-		dat += pref.familiar_ooc_extra
+	var/extra_image = profile ? profile.ooc_extra_img : pref.familiar_ooc_extra
+	if(extra_image)
+		dat += extra_image
 
 	var/datum/browser/popup = new(user, "Familiar Inspect", nwidth = 600, nheight = 800)
 	popup.set_content(dat.Join("\n"))
@@ -424,6 +429,7 @@
 		return null
 	awakener.apply_familiar_anatomy(prefs)
 	awakener.apply_familiar_preferences(prefs)
+	awakener.publish_roleplay_ad(FALSE)
 	GLOB.actors_list["Wanderers"] += list("[awakener.mobid]" = "[awakener.real_name] as a Familiar<BR>")
 	if (from_lobby && !defer_client)
 		awakener.stop_sound_channel(CHANNEL_LOBBYMUSIC)
@@ -456,6 +462,14 @@
 					else
 						mind_datum.AddSpell(spell_instance)
 
+	// Statpacks build on the familiar type's own stats, and quirk spells are added after spell reset.
+	var/datum/preferences/form_customization/form = client_ref.prefs.get_form_customization(/datum/preferences/form_customization/familiar)
+	awakener.statpack = form.statpack
+	awakener.statpack?.apply_to_human(awakener)
+	awakener.apply_form_customization_to_spawn()
+	awakener.fill_starting_milk()
+	mind_datum.start_spawn_triumph_refund()
+
 	if (summoner)
 		var/faction_to_add = "[summoner.mind.current.real_name]_faction" //Should stop necromancer's skellies from murdering the necromancer's pet.
 		awakener.faction |= faction_to_add
@@ -476,6 +490,12 @@
 	if(!familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/familiar_bond))
 		familiar.mind.AddSpell(new /obj/effect/proc_holder/spell/self/familiar_bond)
 
+/proc/get_familiar_carriage_spawn_turf()
+	var/list/carriage_spawns = GLOB.jobspawn_overrides["Adventurer"]
+	if (length(carriage_spawns))
+		return get_turf(pick(carriage_spawns))
+	return null
+
 /// Collect the map's mana fountains once for the current batch of familiar spawns.
 /proc/get_familiar_fountains()
 	var/list/fountains = list()
@@ -489,7 +509,7 @@
 	if (isnull(fountains))
 		fountains = get_familiar_fountains()
 	for (var/obj/structure/well/fountain/mana/fountain as anything in shuffle(fountains))
-		if (QDELETED(fountain) || !isturf(fountain.loc))
+		if (QDELETED(fountain) || !isturf(fountain.loc) || !fountain.allow_familiar_spawns)
 			continue
 		var/list/candidates = list()
 		for (var/turf/open/floor/candidate in orange(FAMILIAR_FOUNTAIN_SPAWN_RANGE, fountain))

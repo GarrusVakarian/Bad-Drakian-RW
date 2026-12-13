@@ -1,7 +1,6 @@
 SUBSYSTEM_DEF(librarian)
 	name = "Librarian"
-	init_order = INIT_ORDER_PLAYER_ARCHIVES
-	flags = SS_NO_FIRE
+	ss_flags = SS_NO_FIRE
 	var/list/books = list()
 	var/datum/player_archive/books/archive
 	var/list/pending_random_books = list()
@@ -117,9 +116,9 @@ SUBSYSTEM_DEF(librarian)
 		message_admins("!!! _book_titles.json no longer exists, previous book title list has been lost. !!!")
 		return FALSE
 
-/datum/controller/subsystem/librarian/Initialize(start_timeofday)
+/datum/controller/subsystem/librarian/Initialize()
 	archive = new
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/librarian/proc/stock_random_books()
 	var/list/stock_callbacks = shuffle(pending_random_books)

@@ -65,6 +65,7 @@
 	w_class = WEIGHT_CLASS_TINY
 	experimental_onhip = FALSE
 	possible_item_intents = list(/datum/intent/use, /datum/intent/stab)
+	sharpness = IS_SHARP
 	force = 10
 	throwforce = 5
 	max_integrity = null

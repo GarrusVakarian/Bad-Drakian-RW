@@ -663,6 +663,17 @@
 			return "body"
 	return "body"
 
+/// Recoil from a confirmed melee hit without changing size, posture or facing.
+/mob/living/proc/animate_hit_flinch(mob/living/attacker)
+	if(QDELETED(src) || QDELETED(attacker) || attacker == src || !isturf(loc))
+		return
+	var/direction = get_dir(attacker, src) || attacker.dir
+	var/offset = rand(3, 5)
+	var/dx = (direction & EAST) ? offset : ((direction & WEST) ? -offset : 0)
+	var/dy = (direction & NORTH) ? offset : ((direction & SOUTH) ? -offset : 0)
+	animate(src, pixel_w = dx, pixel_z = dy, time = 0.75, flags = ANIMATION_PARALLEL | ANIMATION_RELATIVE)
+	animate(pixel_w = -dx, pixel_z = -dy, time = 1.5, easing = SINE_EASING, flags = ANIMATION_RELATIVE)
+
 /obj/item/proc/funny_attack_effects(mob/living/target, mob/living/user, nodmg)
 	pass()
 
@@ -690,7 +701,8 @@
 	I.funny_attack_effects(src, user)
 	if(I.force_dynamic)
 		var/newforce = get_complex_damage(I, user)
-		apply_damage(newforce, I.damtype, def_zone = hitlim)
+		if(apply_damage(newforce, I.damtype, def_zone = hitlim))
+			animate_hit_flinch(user)
 		I.remove_bintegrity(1)
 		if(I.damtype == BRUTE)
 			next_attack_msg.Cut()
@@ -772,7 +784,7 @@
 			else
 				use_override = TRUE
 	var/message_hit_area = ""
-	hit_area = parse_zone(hit_area, BP)
+	hit_area = parse_zone(hit_area, BP, precise_taur_hit = TRUE)
 	if(user.used_intent)
 		if(!use_override)
 			message_verb = "[pick(user.used_intent.attack_verb)]"

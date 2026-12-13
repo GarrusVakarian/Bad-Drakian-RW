@@ -112,6 +112,7 @@ export const CraftingBrowser = (props: {
   pins?: Record<string, string>;
   craftability?: Record<string, number>;
   onlyCraftable: boolean;
+  pinHelp: string;
   renderRow: (recipe: CraftingEntry) => ReactNode;
   headerExtra: ReactNode;
 }) => {
@@ -120,6 +121,7 @@ export const CraftingBrowser = (props: {
     pins,
     craftability,
     onlyCraftable,
+    pinHelp,
     renderRow,
     headerExtra,
     catalogLoading,
@@ -190,7 +192,12 @@ export const CraftingBrowser = (props: {
     }
     categories.sort((a, b) => a.localeCompare(b));
     return [
-      { key: RAIL_PINNED, label: '★ Pinned', count: pinned.length },
+      {
+        key: RAIL_PINNED,
+        label: '★ Pinned',
+        count: pinned.length,
+        title: pinHelp,
+      },
       { key: RAIL_ALL, label: 'All', count: visible.length },
       ...categories.map((category) => ({
         key: category,
@@ -198,7 +205,7 @@ export const CraftingBrowser = (props: {
         count: counts.get(category) || 0,
       })),
     ];
-  }, [counts, pinned.length, view, visible.length]);
+  }, [counts, pinHelp, pinned.length, view, visible.length]);
 
   const sections = useMemo(() => {
     if (loading) {
@@ -260,6 +267,7 @@ export const CraftingBrowser = (props: {
           <button
             type="button"
             style={inkButtonStyle()}
+            title={openOn === RAIL_ALL ? undefined : pinHelp}
             onClick={() => {
               const next = openOn === RAIL_ALL ? RAIL_PINNED : RAIL_ALL;
               changedPreference.current = true;
