@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Restored the round-end reconnect notice and moved database cleanup messages to admin chat."
