@@ -197,7 +197,7 @@
 	content_entries += list(
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allows injury-causing ERP effects, extreme tailmaw actions, spiked chastity devices, and viewing nearby related messages."),
-		list("id" = "accept_oviposition", "label" = "Accept Egg Implantation", "enabled" = !!owner.prefs.accept_oviposition, "desc" = "Allow partners with an ovipositor to implant eggs in you, and see the belly visual and recipient names on laid eggs."),
+		list("id" = "accept_oviposition", "label" = "Accept Egg Implantation", "enabled" = !!owner.prefs.accept_oviposition, "desc" = "Allows partners with an ovipositor to implant eggs in you and shows the swollen-belly visual. Required to see who laid or carried an egg when you examine it."),
 		list("id" = "maneater_encounters", "label" = "Enable Maneater Oviposition", "enabled" = !!owner.prefs.maneater_encounters, "desc" = "Maneaters will implant eggs instead of removing limbs. The first egg can fracture the pelvis with Size Sensitive and Extreme ERP. Requires ERP Panel Interactions and Egg Implantation."),
 		list("id" = "edging", "label" = "Enable Edging Content", "enabled" = !!owner.prefs.edging, "desc" = "Allow edging-related ERP content."),
 		list("id" = "free_use_default", "label" = "Toggle Free Use Default", "enabled" = !!owner.prefs.free_use_default, "desc" = "Start with Free Use enabled by default. You can manually disable it at any point in the ERP panel."),
