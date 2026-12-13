@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Smollhill’s basement bath now shows consistent submersion, keeps shallow water on the stairs, and draws its north rim behind characters."

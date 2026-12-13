@@ -675,3 +675,14 @@
   - qol: Parish Assignments explains target availability, Shift-click eligibility
       checks, and how to use quest items.
   - balance: Hostile Parish Assignment item use takes six seconds.
+  - qol: Assassins receive a chat notice when a new Marked for Death target arrives
+      mid-round.
+  - rscadd: Chaos packages can now delay the first round extension vote by 30 minutes
+      or one hour. The one-hour option requires at least 10 lobby players.
+  - qol: Incoming weapon hits, punches, kicks, animal attacks, and projectiles show
+      a private hit-location balloon, including hits absorbed by armor.
+  - bugfix: Strip All now removes worn belts, bags, satchels, backpacks, sheaths,
+      scabbards, and greatweapon straps.
+  - qol: Type *strip in Say to use Strip All.
+  - bugfix: "Smollhill\u2019s basement bath now shows consistent submersion, keeps\
+      \ shallow water on the stairs, and draws its north rim behind characters."

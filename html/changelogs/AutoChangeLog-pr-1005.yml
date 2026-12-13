@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Incoming weapon hits, punches, kicks, animal attacks, and projectiles show a private hit-location balloon, including hits absorbed by armor."

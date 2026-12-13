@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Chaos packages can now delay the first round extension vote by 30 minutes or one hour. The one-hour option requires at least 10 lobby players."
