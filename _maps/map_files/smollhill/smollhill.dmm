@@ -293,26 +293,39 @@
 /turf/open/floor/rogue/twig/platform,
 /area/rogue/outdoors/rtfield/rockhill/above)
 "abd" = (
-/obj/structure/leyline_crystal/tamed,
 /obj/structure/flora/newtree,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/rockhill)
 "abe" = (
 /obj/structure/leyline_crystal/fae,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/naturalstone{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/woodsrat/north)
 "abf" = (
 /obj/structure/leyline_crystal/infernal,
-/turf/open/floor/rogue/snowrough,
+/turf/open/floor/rogue/snowrough{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/mountains/decap/rockhill)
 "abg" = (
 /obj/structure/leyline_crystal/elemental,
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/grass{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/rtfield/rockhill)
 "abh" = (
 /obj/structure/leyline_crystal/void,
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/grass{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/bograt/south)
+"abi" = (
+/obj/structure/leyline_crystal/tamed,
+/turf/open/floor/rogue/dirt/nospawn{
+	no_map_generation = 1
+	},
+/area/rogue/outdoors/rtfield/rockhill)
 "abl" = (
 /obj/machinery/light/rogue/chand,
 /turf/open/transparent/openspace,
@@ -178058,7 +178071,7 @@ uaL
 qvR
 kTN
 abd
-wSn
+abi
 xvN
 wMB
 wMB
