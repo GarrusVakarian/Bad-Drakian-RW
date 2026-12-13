@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Regular Me emotes keep their line breaks in saved chat logs."

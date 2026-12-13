@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Dreamwalkers now start with 10 Fortune regardless of their prior mood."
-  - bugfix: "Exactly zero stress is treated as neutral."

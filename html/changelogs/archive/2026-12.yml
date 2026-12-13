@@ -662,3 +662,16 @@
   - rscadd: Quicksilver and the Rite of Admonishment can now cure alpha werewolves
       and all vampires. Previously resistant characters can accept or decline each
       attempt.
+  - rscadd: The original 17 familiars now gain planar abilities alongside their signature
+      powers and summoner buffs.
+  - qol: Familiar selection shows starting abilities, nightfall unlocks, and summoner
+      bonuses.
+  - bugfix: "Verdant Veil no longer cuts longer invisibility short, and Starseer\u2019\
+      s Cry fully ends the invisibility it reveals."
+  - bugfix: Familiar picker ability names use commas between them.
+  - bugfix: Regular Me emotes keep their line breaks in saved chat logs.
+  - bugfix: Dreamwalkers now start with 10 Fortune regardless of their prior mood.
+  - bugfix: Exactly zero stress is treated as neutral.
+  - qol: Parish Assignments explains target availability, Shift-click eligibility
+      checks, and how to use quest items.
+  - balance: Hostile Parish Assignment item use takes six seconds.
