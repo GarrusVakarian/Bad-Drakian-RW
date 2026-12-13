@@ -168,7 +168,7 @@
 	regenerate_icons()
 	icon = null
 	var/oldinv = invisibility
-	invisibility = INVISIBILITY_MAXIMUM
+	set_mob_invisibility(INVISIBILITY_MAXIMUM)
 	cmode = FALSE
 	if(client)
 		SSdroning.play_area_sound(get_area(src), client)
@@ -308,7 +308,7 @@
 	ADD_TRAIT(W, TRAIT_EXTREME_TEMPERATURE_IMMUNE, TRAIT_GENERIC)
 
 	form?.apply_to_transformation(W, src)
-	invisibility = oldinv
+	set_mob_invisibility(oldinv)
 
 /mob/living/carbon/human/species/werewolf/could_speak_in_language(datum/language/dt)
 	if(dt == /datum/language/common)
@@ -331,7 +331,7 @@
 			continue
 		dropItemToGround(item)
 	icon = null
-	invisibility = INVISIBILITY_MAXIMUM
+	set_mob_invisibility(INVISIBILITY_MAXIMUM)
 
 	stored_mob = null
 	REMOVE_TRAIT(original_body, TRAIT_NOSLEEP, TRAIT_GENERIC)
