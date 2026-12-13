@@ -53850,6 +53850,40 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet)
 
+"aba" = (
+/obj/machinery/light/rogue/lanternpost{
+	dir = 1
+	},
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
+
+"abb" = (
+/obj/structure/fluff/customsign/wrote{
+	pixel_y = -1;
+	wrotesign = "Lowtown Baths"
+	},
+/obj/structure/fluff/railing/corner,
+/obj/structure/fluff/walldeco/flower{
+	dir = 1;
+	pixel_x = -24;
+	pixel_y = 40
+	},
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/rtfield/rockhill)
+
+"abi" = (
+/obj/structure/roguemachine/rosewall{
+	pixel_y = 0
+	},
+/turf/closed/wall/mineral/rogue/wooddark,
+/area/rogue/indoors)
+
+"abj" = (
+/obj/structure/fluff/railing/corner/north_east,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
+
 (1,1,1) = {"
 pMX
 pMX
@@ -167168,7 +167202,7 @@ wXc
 pbj
 wXc
 qvR
-xvN
+aba
 fxx
 sjP
 fxx
@@ -168074,7 +168108,7 @@ kjI
 hCE
 uaL
 qvR
-fBq
+abj
 fxx
 sjP
 xvN
@@ -168678,7 +168712,7 @@ sjP
 uOC
 vNl
 vNl
-xpU
+abb
 sjP
 fxx
 qvR
@@ -169885,7 +169919,7 @@ aws
 ryI
 fxx
 sjP
-ryI
+abi
 wOD
 pAV
 ryI
