@@ -664,9 +664,12 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if(!original || original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy) || (original in listed_targets))
 			continue
 		listed_targets += original
-		output += "<br>[original.real_name]"
+		output += "<br>[html_encode(original.real_name)]"
 		if(original.job)
-			output += " - [original.job]"
+			output += " - [html_encode(original.job)]"
+		var/mob/living/carbon/human/human_target = original
+		if(istype(human_target))
+			output += antagonist_secret_recall_link(recipient, human_target.get_shapeshift_actor(), "Assassin")
 	output += "<br>Your creed is blood, your faith is steel. You will not rest until these souls are yours. Use the profane dagger to trap their souls for Graggar."
 
 	if(window)

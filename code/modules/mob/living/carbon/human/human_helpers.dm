@@ -247,6 +247,98 @@ GLOBAL_LIST_INIT(antagonist_secret_roles, list(
 		return readable
 	return null
 
+/// Ref numbers can be recycled after a link's datum is deleted.
+/proc/next_antagonist_recall_link_id()
+	var/static/next_id = 0
+	return ++next_id
+
+/// A short-lived, viewer-bound link created by a role action that can reveal a Secret.
+/datum/antagonist_secret_recall
+	var/audience
+	var/link_id
+	var/datum/weakref/viewer_ref
+	var/datum/weakref/role_ref
+	var/datum/weakref/target_ref
+	var/datum/weakref/marked_body_ref
+	var/datum/weakref/awe_ref
+	var/scent_revision
+	var/expires_at
+	var/required_trait
+
+/datum/antagonist_secret_recall/New(mob/living/viewer, datum/antagonist/role, mob/living/carbon/human/target, mob/living/marked_body, secret_audience, datum/coven_power/presence/awe/awe)
+	audience = secret_audience
+	link_id = next_antagonist_recall_link_id()
+	viewer_ref = WEAKREF(viewer)
+	role_ref = WEAKREF(role)
+	target_ref = WEAKREF(target)
+	marked_body_ref = WEAKREF(marked_body)
+	var/duration = 2 MINUTES
+	switch(audience)
+		if("Gnoll")
+			var/datum/antagonist/gnoll/gnoll = role
+			scent_revision = gnoll.tracked_target_revision
+			required_trait = TRAIT_GNOLL_HUNTED
+		if("Assassin")
+			required_trait = TRAIT_ASSASSIN_TARGET
+		if("Vampire")
+			awe_ref = WEAKREF(awe)
+			duration = 30 SECONDS
+	expires_at = world.time + duration
+	RegisterSignal(viewer, list(COMSIG_LIVING_DEATH, COMSIG_MIND_TRANSFER, COMSIG_QDELETING), PROC_REF(revoke))
+	RegisterSignal(marked_body, list(COMSIG_LIVING_DEATH, COMSIG_MIND_TRANSFER, COMSIG_QDELETING), PROC_REF(revoke))
+	if(required_trait)
+		RegisterSignal(marked_body, SIGNAL_REMOVETRAIT(required_trait), PROC_REF(revoke))
+	QDEL_IN(src, duration)
+
+/datum/antagonist_secret_recall/proc/revoke()
+	SIGNAL_HANDLER
+	qdel(src)
+
+/datum/antagonist_secret_recall/proc/get_secret(mob/living/viewer, mob/living/carbon/human/target)
+	if(!istype(viewer) || QDELETED(viewer) || !viewer.client || viewer.stat == DEAD || viewer_ref.resolve() != viewer)
+		return null
+	if(QDELETED(target) || target_ref.resolve() != target || world.time >= expires_at)
+		return null
+	var/datum/antagonist/role = role_ref.resolve()
+	if(QDELETED(role) || viewer.mind?.current != viewer || viewer.mind.has_antag_datum(GLOB.antagonist_secret_roles[audience]) != role)
+		return null
+	var/mob/living/marked_body = marked_body_ref.resolve()
+	if(QDELETED(marked_body) || marked_body.stat == DEAD || (required_trait && !HAS_TRAIT(marked_body, required_trait)))
+		return null
+	switch(audience)
+		if("Gnoll")
+			var/datum/antagonist/gnoll/gnoll = role
+			if(gnoll.get_tracked_target() != marked_body || gnoll.tracked_target_revision != scent_revision || gnoll_tracking_owner(marked_body) != target)
+				return null
+		if("Assassin")
+			if(target.get_shapeshift_actor() != marked_body)
+				return null
+		if("Vampire")
+			var/datum/coven_power/presence/awe/awe = awe_ref?.resolve()
+			if(QDELETED(awe) || awe.owner != viewer || awe.secret_recall_ref?.resolve() != src)
+				return null
+
+	var/secret = target.antagonist_secrets?[audience]
+	return istext(secret) && length(secret) ? secret : null
+
+/datum/antagonist_secret_recall/proc/chat_link()
+	return " (<a href='?src=[REF(target_ref.resolve())];task=recall_linked_antagonist_secret;recall=[REF(src)];recall_id=[link_id]'>Recall Secrets</a>)"
+
+/proc/antagonist_secret_recall_link(mob/living/viewer, mob/living/marked_body, secret_audience)
+	if(!istype(viewer) || !viewer.client || !istype(marked_body) || viewer == marked_body || marked_body.stat == DEAD)
+		return ""
+	var/mob/living/carbon/human/target = gnoll_tracking_owner(marked_body)
+	if(!istype(target) || QDELETED(target) || target == viewer || !length(target.antagonist_secrets?[secret_audience]))
+		return ""
+	var/datum/antagonist/role = viewer.mind?.has_antag_datum(GLOB.antagonist_secret_roles[secret_audience])
+	if(!istype(role))
+		return ""
+	var/datum/antagonist_secret_recall/recall = new(viewer, role, target, marked_body, secret_audience)
+	if(!recall.get_secret(viewer, target))
+		qdel(recall)
+		return ""
+	return recall.chat_link()
+
 /proc/format_antagonist_secrets(list/secrets)
 	var/list/sections = list()
 	for(var/audience in secrets)

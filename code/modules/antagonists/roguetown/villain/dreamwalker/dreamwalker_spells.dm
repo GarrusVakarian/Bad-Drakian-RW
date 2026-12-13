@@ -285,6 +285,7 @@
 	var/performing_revival = FALSE
 	var/mark_lost = FALSE
 	var/body_revision = 0
+	var/recall_link_id
 	releasedrain = 75
 	chargedrain = 1
 	chargetime = 0
@@ -322,7 +323,9 @@
 /obj/effect/proc_holder/spell/invoked/track_mark/proc/recall_secret_link(mob/living/viewer, mob/living/carbon/human/target)
 	if(!get_recall_secret(viewer, target))
 		return ""
-	return " (<a href='?src=[REF(target)];task=recall_dreamwalker_secret;dream_mark=[REF(src)]'>Recall Secrets</a>)"
+	if(!recall_link_id)
+		recall_link_id = next_antagonist_recall_link_id()
+	return " (<a href='?src=[REF(target)];task=recall_dreamwalker_secret;dream_mark=[REF(src)];recall_id=[recall_link_id]'>Recall Secrets</a>)"
 
 /obj/effect/proc_holder/spell/invoked/track_mark/cast(list/targets, mob/user)
 	if(mark_lost || performing_revival)
