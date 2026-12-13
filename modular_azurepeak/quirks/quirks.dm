@@ -29,7 +29,7 @@ GLOBAL_LIST_INIT(bite_venom_types, list(
 
 /datum/quirk/venomous_bite
 	name = "Venomous Bite"
-	point_cost = 3
+	point_cost = 2
 	desc = "My bite carries a venom of my choosing."
 	custom_text = "After biting someone, chew to inject venom if you damage them and cause a wound. Use the button below to choose what your venom does. If you use it on another player, follow up with a roleplay scene, even if you used it in combat."
 	added_traits = list(TRAIT_VENOMOUS)
