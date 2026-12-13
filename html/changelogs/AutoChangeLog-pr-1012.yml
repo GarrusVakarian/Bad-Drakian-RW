@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Gags and mouth grabs now make blocked speech appear as a muffled noise in chat."
