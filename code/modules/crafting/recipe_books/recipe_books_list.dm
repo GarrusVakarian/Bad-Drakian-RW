@@ -236,6 +236,15 @@
 	wiki_only = TRUE
 	types = list(/datum/book_entry/getting_started)
 
+/obj/item/recipe_book/lore_primer
+	name = "Lore Primer"
+	wiki_name = "Lore Primer"
+	wiki_section = "Guides"
+	wiki_order = -0.5
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/lore_primer)
+
 /obj/item/recipe_book/gods
 	name = "Gods"
 	wiki_name = "Gods"

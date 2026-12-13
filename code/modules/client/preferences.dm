@@ -1130,6 +1130,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += character_sheet_feature_link(content_toggles_feature_id(), "?_src_=prefs;preference=toggles", "Gameplay, display, sound and content preferences.")
 			dat += "<br>"
 			dat += character_sheet_feature_link("roleplay_ad", "?_src_=prefs;preference=roleplay_ad;task=input", "Save an advertisement for this character to post automatically when you spawn.")
+			dat += "<br><a href='byond://winset?command=Lore-Primer'>Lore Primer</a>"
 			dat += "</td>"
 			dat += "</tr>"
 

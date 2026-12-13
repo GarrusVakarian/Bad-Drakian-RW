@@ -1875,6 +1875,7 @@
 #include "code\modules\crafting\recipe_books\book_entries\book_entry_base.dm"
 #include "code\modules\crafting\recipe_books\book_entries\enchanting.dm"
 #include "code\modules\crafting\recipe_books\book_entries\getting_started.dm"
+#include "code\modules\crafting\recipe_books\book_entries\lore_primer.dm"
 #include "code\modules\crafting\recipe_books\book_entries\glossary.dm"
 #include "code\modules\crafting\recipe_books\book_entries\gods.dm"
 #include "code\modules\crafting\recipe_books\book_entries\lands.dm"
