@@ -93,6 +93,9 @@
 	dream_body = body
 	RegisterSignal(body, COMSIG_LIVING_YIELDED, PROC_REF(on_dreamwalker_yielded))
 	RegisterSignal(body, list(COMSIG_LIVING_CONSCIOUSNESS_CHANGED, COMSIG_LIVING_HEALTH_UPDATE), PROC_REF(on_dreamwalker_critical))
+	// Clear the pre-dream mood before calculating the temporary stat offsets.
+	body.remove_status_effect(/datum/status_effect/mood)
+	body.oldstress = 0
 	var/list/dream_stats = list(STATKEY_STR = STASTR, STATKEY_PER = STAPER, STATKEY_INT = STAINT, STATKEY_CON = STACON, STATKEY_WIL = STAWIL, STATKEY_SPD = STASPD, STATKEY_LCK = STALUC)
 	for(var/stat in dream_stats)
 		body.change_stat(stat, dream_stats[stat] - body.get_stat(stat, include_overflow = TRUE), "[REF(src)]_[stat]")
