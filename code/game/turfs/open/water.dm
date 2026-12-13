@@ -468,6 +468,9 @@
 		bather.remove_filter(BATH_SUBMERSION_MASK)
 		bather.update_vision_cone()
 
+/turf/open/water/bath/shallow
+	water_level = 1
+
 /turf/open/water/bath/smollhill
 	clip_bathers = TRUE
 

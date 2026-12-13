@@ -30224,7 +30224,7 @@
 /obj/structure/stairs/stone{
 	dir = 8
 	},
-/turf/open/floor/rogue/tile/bath,
+/turf/open/water/bath/shallow,
 /area/rogue/under/town/basement)
 "nKr" = (
 /obj/structure/flora/roguetree,
@@ -33950,7 +33950,7 @@
 /obj/machinery/light/rogue/candle{
 	pixel_y = -32
 	},
-/turf/open/floor/rogue/tile/bath,
+/turf/open/water/bath/shallow,
 /area/rogue/under/town/basement)
 "psr" = (
 /turf/open/floor/rogue/dirt/road,
