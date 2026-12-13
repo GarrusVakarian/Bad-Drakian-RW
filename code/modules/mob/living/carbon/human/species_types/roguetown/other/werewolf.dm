@@ -4,6 +4,53 @@
 	var/datum/language_holder/stored_language
 	var/list/stored_skills
 	var/list/stored_experience
+	var/tracking_daylight = FALSE
+	/// The turf whose roof changes can affect this wolf's daylight exposure.
+	var/turf/daylight_turf
+
+/mob/living/carbon/human/species/werewolf/Destroy()
+	stop_daylight_tracking()
+	return ..()
+
+/mob/living/carbon/human/species/werewolf/Moved()
+	. = ..()
+	update_daylight_exposure()
+
+/mob/living/carbon/human/species/werewolf/proc/start_daylight_tracking()
+	if(tracking_daylight)
+		return
+	tracking_daylight = TRUE
+	RegisterSignal(src, list(COMSIG_MOB_DAWNED, COMSIG_MOB_DAYED, COMSIG_MOB_DUSKED, COMSIG_MOB_NIGHTED, COMSIG_LIVING_BECAME_ALIVE), PROC_REF(update_daylight_exposure))
+	update_daylight_exposure()
+
+/mob/living/carbon/human/species/werewolf/proc/stop_daylight_tracking()
+	if(!tracking_daylight)
+		return
+	tracking_daylight = FALSE
+	UnregisterSignal(src, list(COMSIG_MOB_DAWNED, COMSIG_MOB_DAYED, COMSIG_MOB_DUSKED, COMSIG_MOB_NIGHTED, COMSIG_LIVING_BECAME_ALIVE))
+	if(daylight_turf)
+		UnregisterSignal(daylight_turf, COMSIG_TURF_SKY_UPDATED)
+		daylight_turf = null
+	remove_status_effect(/datum/status_effect/debuff/werewolf_daylight)
+
+/mob/living/carbon/human/species/werewolf/proc/update_daylight_exposure()
+	SIGNAL_HANDLER
+	if(!tracking_daylight)
+		return
+	var/turf/current_turf
+	if(GLOB.tod == "day" && stat != DEAD && isturf(loc))
+		current_turf = loc
+	if(current_turf != daylight_turf)
+		if(daylight_turf)
+			UnregisterSignal(daylight_turf, COMSIG_TURF_SKY_UPDATED)
+		daylight_turf = current_turf
+		if(daylight_turf)
+			RegisterSignal(daylight_turf, COMSIG_TURF_SKY_UPDATED, PROC_REF(update_daylight_exposure))
+	if(daylight_turf?.can_see_sky())
+		if(!has_status_effect(/datum/status_effect/debuff/werewolf_daylight))
+			apply_status_effect(/datum/status_effect/debuff/werewolf_daylight)
+	else
+		remove_status_effect(/datum/status_effect/debuff/werewolf_daylight)
 
 /mob/living/carbon/human/species/werewolf/updatehealth()
 	..()
@@ -105,6 +152,9 @@
 	RegisterSignal(C, COMSIG_MOVABLE_BARK, PROC_REF(cancel_default_bark))
 
 /datum/species/werewolf/on_species_loss(mob/living/carbon/C)
+	var/mob/living/carbon/human/species/werewolf/wolf = C
+	if(istype(wolf))
+		wolf.stop_daylight_tracking()
 	C.remove_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
 	. = ..()
 	UnregisterSignal(C, COMSIG_MOB_SAY)

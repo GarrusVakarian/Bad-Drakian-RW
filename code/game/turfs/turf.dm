@@ -174,7 +174,7 @@
 		return can_see_sky()
 	var/turf/CT = src
 	var/area/A = get_area(src)
-	for(var/i in 1 to 6)
+	for(var/i in 1 to SKY_VISIBILITY_DEPTH)
 		CT = get_step_multiz(CT, UP)
 		if(!CT)
 			if(!A.outdoors)
@@ -229,6 +229,8 @@
 				A.contents -= src
 				nuarea.contents += src
 				change_area(A, nuarea)
+
+	SEND_SIGNAL(src, COMSIG_TURF_SKY_UPDATED)
 
 /turf/proc/can_traverse_safely(atom/movable/traveler)
 	return TRUE
