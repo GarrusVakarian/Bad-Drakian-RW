@@ -53851,6 +53851,7 @@
 
 "abb" = (
 /obj/structure/fluff/customsign/wrote{
+	pixel_y = -7;
 	wrotesign = "Lowtown Baths"
 	},
 /obj/structure/fluff/railing/corner,
@@ -168091,9 +168092,9 @@ sjP
 qsK
 kjI
 hCE
-fxx
-fxx
-fxx
+uaL
+qvR
+qvR
 fxx
 sjP
 xvN
