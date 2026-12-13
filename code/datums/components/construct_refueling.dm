@@ -33,7 +33,7 @@
 		user.visible_message(span_notice("[user] puts [source] against [user.p_their()] frame and absorbs it."), span_notice("I absorb [source], feeling my energy return."))
 	else
 		user.visible_message(span_notice("[user] attempts to press [source] to [target]."), span_notice("I attempt to press [source] to [target]."))
-		if(!do_mob(user, target, 3 SECONDS))
+		if(!do_mob(user, target, 3 SECONDS, extra_checks = CALLBACK(src, PROC_REF(can_refuel), source, target, user)))
 			return
 
 		if(!can_refuel(source, target, user) || !try_add_energy(target))
@@ -46,7 +46,9 @@
 	qdel(source)
 
 /datum/component/construct_refueling/proc/can_refuel(obj/item/source, mob/living/target, mob/living/user)
-	return !QDELETED(src) && !QDELETED(source) && !QDELETED(target) && !QDELETED(user) && target.construct && target.stat != DEAD && user.stat == CONSCIOUS && user.is_holding(source) && (target == user || user.Adjacent(target))
+	if(QDELETED(src) || QDELETED(source) || QDELETED(target) || QDELETED(user) || !target.construct || target.stat == DEAD || user.stat != CONSCIOUS || !user.is_holding(source))
+		return FALSE
+	return target == user || (user.Adjacent(target) && (target in view(1, user)))
 
 /datum/component/construct_refueling/proc/try_add_energy(mob/living/target)
 	var/energy_before = target.energy

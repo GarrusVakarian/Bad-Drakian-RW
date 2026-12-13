@@ -143,7 +143,7 @@
 	. = ..()
 	if(QDELETED(affected) || affected.stat == DEAD || !affected.has_construct_integrity())
 		return
-	affected.emote("superagony", TRUE)
+	affected.emote("agony", forced = TRUE)
 	affected.Slowdown(39 SECONDS)
 	if(!affected.has_status_effect(/datum/status_effect/debuff/integrity_rig))
 		affected.electrocute_act(10, affected)
