@@ -824,6 +824,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/lore_primer
 	id = "lore_primer"
 	label = "Lore Primer"
+	explanation = "Read about the world of Grimoria and its history."
+	location = "below Set Roleplay Ad on the character sheet"
 
 /datum/character_sheet_feature/antagonist_secrets
 	id = "antagonist_secrets"
@@ -1050,9 +1052,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		return
 	var/list/features = get_character_sheet_features()
 	for(var/feature_id in features)
-		// Lore Primer only shows a badge.
-		if(feature_id == "lore_primer")
-			continue
 		// The toggles update supersedes the introductory reminder.
 		if(feature_id == "content_toggles" && (content_toggles_intro || character_sheet_feature_is_new("hypnosis_consent")))
 			continue
