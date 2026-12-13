@@ -151,7 +151,6 @@
 	return
 
 /obj/item/scrap
-	possible_item_intents = list(/datum/intent/use, /datum/intent/use/process_construct)
 	name = "iron scrap"
 	desc = "Shingles and scrap, born from violence upon iron. There may yet still be a use for these pieces.. </br>Iron scrap can be crafted into metal repair kits, which - when stuffed with iron scrap - can repair damaged equipment without the need for a blacksmith's hammer."
 	icon_state = "scrap"
@@ -163,13 +162,9 @@
 
 /obj/item/scrap/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Select Process and use this on a Construct or Doll outside combat mode to reclaim iron ore.")
-	. += span_info("Outside combat mode, use the scrap to stabilize an integrity wound. For an ordinary fracture, target the fractured body part to brace it. Someone else can strike the brace with a hammer to repair the fracture.")
+	. += span_info("Outside combat mode, use this on a Construct or Doll to reclaim iron ore. The scrap braces an integrity wound or a targeted fracture first. Someone else can hammer the brace into place to repair the wound.")
 
 /obj/item/scrap/attack(mob/living/M, mob/user)
-	if(type == /obj/item/scrap && istype(user.used_intent, /datum/intent/use/process_construct))
-		try_construct_material_work(M, user)
-		return
 	if(user.cmode || !ishuman(M) || !isliving(user))
 		return ..()
 	var/mob/living/carbon/human/patient = M
@@ -185,12 +180,21 @@
 	var/zone = check_zone(installer.zone_selected)
 	var/obj/item/bodypart/part = patient.get_bodypart(zone)
 	var/datum/wound/fracture/fracture
+	var/already_braced = FALSE
 	for(var/datum/wound/fracture/candidate in part?.wounds)
-		if(candidate.jury_rig_until <= world.time && candidate.can_jury_rig(patient, part))
-			fracture = candidate
-			break
+		if(!candidate.can_jury_rig(patient, part))
+			continue
+		if(candidate.jury_rig_until > world.time)
+			already_braced = TRUE
+			continue
+		fracture = candidate
+		break
 	if(!fracture)
-		to_chat(installer, span_warning("There's no fracture I can brace there."))
+		if(already_braced)
+			to_chat(installer, span_warning("That fracture already has a brace."))
+			return TRUE
+		if(type == /obj/item/scrap)
+			return try_construct_material_work(patient, installer)
 		return
 	if(!get_location_accessible(patient, zone))
 		to_chat(installer, span_warning("I need to uncover [part] first."))

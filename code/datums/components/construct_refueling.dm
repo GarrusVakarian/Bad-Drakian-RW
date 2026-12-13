@@ -1,24 +1,19 @@
 /datum/component/construct_refueling
 	var/energy_fraction
-	var/feed_on_click
 	var/fuel_sound = 'sound/items/flint.ogg'
 
-/datum/component/construct_refueling/Initialize(fraction = 0.35, sound = 'sound/items/flint.ogg', feed_on_click = FALSE)
+/datum/component/construct_refueling/Initialize(fraction = 0.35, sound = 'sound/items/flint.ogg')
 	if(!isitem(parent))
 		return COMPONENT_INCOMPATIBLE
 
 	energy_fraction = fraction
-	src.feed_on_click = feed_on_click
 	fuel_sound = sound
 
 	RegisterSignal(parent, COMSIG_ITEM_ATTACK, PROC_REF(on_attack))
 
 /datum/component/construct_refueling/proc/on_attack(datum/source, mob/living/target, mob/living/user)
 	SIGNAL_HANDLER
-	if(feed_on_click)
-		if(user.cmode || !target.construct)
-			return
-	else if(!istype(user.used_intent, /datum/intent/use/feed_construct))
+	if(!istype(user.used_intent, /datum/intent/use/feed_construct))
 		return
 
 	INVOKE_ASYNC(src, PROC_REF(refuel_construct), source, target, user)

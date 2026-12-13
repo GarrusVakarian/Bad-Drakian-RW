@@ -104,7 +104,6 @@
 	sellprice = 5
 
 /obj/item/ingot
-	possible_item_intents = list(/datum/intent/use, /datum/intent/use/feed_construct)
 	name = "ingot"
 	icon = 'icons/roguetown/items/ore.dmi'
 	icon_state = "ingot"
@@ -119,7 +118,7 @@
 	dropshrink = 0.8
 
 /obj/item/ingot/attack(mob/living/M, mob/user)
-	if(istype(user.used_intent, /datum/intent/use/feed_construct))
+	if(!user.cmode && M.construct && !istype(src, /obj/item/ingot/component) && !currecipe)
 		if(!try_brace_construct_integrity(M, user))
 			feed_construct_mineral(M, user)
 		return

@@ -63,13 +63,9 @@
 	return TRUE
 
 /obj/item/grown/log/tree/attack(mob/living/target, mob/user)
-	if(type == /obj/item/grown/log/tree/small && istype(user.used_intent, /datum/intent/use/process_construct))
-		if(!blessed)
-			try_construct_material_work(target, user)
-		return
 	if(try_brace_construct_integrity(target, user))
 		return TRUE
-	if(type == /obj/item/grown/log/tree && !blessed && try_construct_material_work(target, user))
+	if(!blessed && (type == /obj/item/grown/log/tree || type == /obj/item/grown/log/tree/small) && try_construct_material_work(target, user))
 		return
 	return ..()
 
