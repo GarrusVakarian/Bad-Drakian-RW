@@ -672,16 +672,17 @@
 	if(winding_up || patient.wind_up_pending)
 		to_chat(user, span_warning("A Wind-Up is already underway."))
 		return TRUE
-	if(!can_begin_wind_up(patient, user))
+	var/mob/recipient = get_eligible_wind_up_recipient(patient, user)
+	if(!recipient)
 		return TRUE
 
 	winding_up = TRUE
 	patient.wind_up_pending = TRUE
-	INVOKE_ASYNC(src, PROC_REF(wind_up_with_cleanup), patient, user)
+	INVOKE_ASYNC(src, PROC_REF(wind_up_with_cleanup), patient, user, recipient)
 	return TRUE
 
-/obj/item/contraption/clockwork_drill/proc/wind_up_with_cleanup(mob/living/carbon/human/patient, mob/living/user)
-	wind_up(patient, user)
+/obj/item/contraption/clockwork_drill/proc/wind_up_with_cleanup(mob/living/carbon/human/patient, mob/living/user, mob/recipient)
+	wind_up(patient, user, recipient)
 	if(!QDELETED(patient))
 		patient.wind_up_pending = FALSE
 	if(!QDELETED(src))
@@ -705,13 +706,19 @@
 	if(current_charge < charge_per_use)
 		return "The drill needs at least [charge_per_use] charge to wind up a core."
 
-/obj/item/contraption/clockwork_drill/proc/can_begin_wind_up(mob/living/carbon/human/patient, mob/living/user)
+/obj/item/contraption/clockwork_drill/proc/get_eligible_wind_up_recipient(mob/living/carbon/human/patient, mob/living/user)
 	var/reason = get_wind_up_error(patient, user)
 	if(reason)
 		if(!QDELETED(user))
 			to_chat(user, span_warning(reason))
-		return FALSE
-	return patient.check_revive(user)
+		return
+	var/mob/recipient = get_wind_up_recipient(patient)
+	if(!recipient?.client)
+		to_chat(user, span_warning("I cannot reach their soul."))
+		return
+	// Ghosting detaches the client from the corpse's mind until the ghost consents and returns.
+	if(patient.check_revive(user, allow_inactive_mind = recipient != patient))
+		return recipient
 
 /obj/item/contraption/clockwork_drill/proc/get_wind_up_recipient(mob/living/carbon/human/patient)
 	if(patient.client)
@@ -719,10 +726,10 @@
 	var/mob/living/carbon/spirit/spirit = patient.get_spirit()
 	if(spirit?.client && spirit.mind)
 		return spirit
-	return patient.get_ghost(ghosts_with_clients = TRUE)
+	if(patient.mind?.current == patient)
+		return patient.get_ghost(ghosts_with_clients = TRUE)
 
-/obj/item/contraption/clockwork_drill/proc/wind_up(mob/living/carbon/human/patient, mob/living/user)
-	var/mob/recipient = get_wind_up_recipient(patient)
+/obj/item/contraption/clockwork_drill/proc/wind_up(mob/living/carbon/human/patient, mob/living/user, mob/recipient)
 	var/client/soul = recipient?.client
 	if(!soul)
 		to_chat(user, span_warning("I cannot reach their soul."))
@@ -737,14 +744,14 @@
 			to_chat(user, span_warning("Their soul did not agree to return."))
 		return FALSE
 
-	if(!can_begin_wind_up(patient, user) || patient.mind != patient_mind || patient.loc != patient_loc || user.loc != user_loc || QDELETED(recipient) || recipient.client != soul || get_wind_up_recipient(patient) != recipient)
+	if(get_eligible_wind_up_recipient(patient, user) != recipient || patient.mind != patient_mind || patient.loc != patient_loc || user.loc != user_loc || QDELETED(recipient) || recipient.client != soul)
 		return FALSE
 
 	user.visible_message(span_notice("[user] sets [src] against [patient]'s chest."), span_notice("I set [src] against [patient]'s chest and begin winding their core."))
 	playsound(patient, 'sound/misc/ratchet.ogg', 35, TRUE)
 	if(!do_after(user, 10 SECONDS, target = patient))
 		return FALSE
-	if(!can_begin_wind_up(patient, user) || patient.mind != patient_mind || QDELETED(recipient) || recipient.client != soul || get_wind_up_recipient(patient) != recipient)
+	if(get_eligible_wind_up_recipient(patient, user) != recipient || patient.mind != patient_mind || QDELETED(recipient) || recipient.client != soul)
 		return FALSE
 
 	var/oxygen_loss = patient.getOxyLoss()

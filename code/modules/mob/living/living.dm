@@ -1447,7 +1447,7 @@
 /mob/living/proc/looks_dead()
 	return stat == DEAD || HAS_TRAIT(src, TRAIT_FAKEDEATH)
 
-/mob/living/proc/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE)
+/mob/living/proc/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE, allow_inactive_mind = FALSE)
 	if(src == user)
 		return FALSE
 	if(stat < DEAD)
@@ -1455,7 +1455,7 @@
 		return FALSE
 	if(!mind)
 		return FALSE
-	if(!mind.active)
+	if(!mind.active && !allow_inactive_mind)
 		to_chat(user, span_warning("They are unresponsive to my attempts. For now."))
 		return FALSE
 	if(HAS_TRAIT(src, TRAIT_DNR))
@@ -1486,7 +1486,7 @@
 	var/obj/item/organ/brain/B = getorganslot(ORGAN_SLOT_BRAIN)
 	return B?.is_foreign_to(src)
 
-/mob/living/carbon/human/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE)
+/mob/living/carbon/human/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE, allow_inactive_mind = FALSE)
 	. = ..()
 	if(!.)
 		return
