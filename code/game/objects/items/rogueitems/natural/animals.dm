@@ -98,6 +98,15 @@
 	AddComponent(storage_type)
 
 /obj/item/natural/saddle/attack(mob/living/target, mob/living/carbon/human/user)
+	if(ishuman(target))
+		var/mob/living/carbon/human/H = target
+		if(H.get_taur_tail())
+			var/datum/component/taur_mount/TM = H.GetComponent(/datum/component/taur_mount)
+			if(!TM)
+				TM = H.AddComponent(/datum/component/taur_mount)
+			if(TM)
+				TM.fit_saddle(src, user)
+			return
 	if(istype(target, /mob/living/simple_animal))
 		testing("yea1")
 		var/mob/living/simple_animal/S = target

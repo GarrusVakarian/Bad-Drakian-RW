@@ -42,6 +42,8 @@
 
 /datum/outfit/job/roguetown/adventurer/kj_chaplain/pre_equip(mob/living/carbon/human/H)
 	..()
+	if(H.mind && !choose_miracle_doctrine(H, "Sworn Missionary Doctrine", CLERIC_T4, allow_psydon = TRUE))
+		return
 	if(H.mind?.current)
 		H.mind.current.faction += "[H.name]_faction"
 	// Grant bardic inspiration if Xylix is patron

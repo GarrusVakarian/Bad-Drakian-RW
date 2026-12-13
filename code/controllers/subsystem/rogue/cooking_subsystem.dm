@@ -1,6 +1,6 @@
 SUBSYSTEM_DEF(cooking)
 	name = "Cooking Controller"
-	flags = SS_NO_FIRE
+	ss_flags = SS_NO_FIRE
 	var/list/recipe_index = list() // Key: base_item path | Value: list of recipe datums
 	/// Assembly recipes indexed by the concrete item types accepted as ingredients.
 	var/list/ingredient_index = list()
@@ -20,7 +20,7 @@ SUBSYSTEM_DEF(cooking)
 	init_stew_index()
 	init_preparation_recipes()
 	init_direct_ingredient_hints()
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/cooking/proc/init_recipes()
 	for(var/R in typesof(/datum/food_recipe) - /datum/food_recipe)
