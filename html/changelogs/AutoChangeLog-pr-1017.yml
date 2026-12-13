@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Renamed Character Customization to Character Loadout and updated the colors for Character Loadout, Sub-Character Customization, Save, and Undo."
