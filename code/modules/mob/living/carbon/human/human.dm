@@ -1210,6 +1210,13 @@
 	voice_color = target.voice_color
 	voice_pitch = target.voice_pitch
 	voice_type = target.voice_type
+	vocal_bark = target.vocal_bark ? sound(target.vocal_bark) : null
+	vocal_bark_id = target.vocal_bark_id
+	vocal_pitch = target.vocal_pitch
+	vocal_pitch_range = target.vocal_pitch_range
+	vocal_speed = target.vocal_speed
+	vocal_volume = target.vocal_volume
+	vocal_current_bark = null
 	detail_color = target.detail_color
 	skin_tone = target.skin_tone
 	lip_style = target.lip_style
@@ -1220,12 +1227,16 @@
 	socks = target.socks
 	has_stubble = target.has_stubble
 	flavortext = target.flavortext
+	temporary_flavortext = null
+	rumour = target.rumour
+	noble_gossip = target.noble_gossip
 	clear_gallery_images()
 
 	var/obj/item/bodypart/head/target_head = target.get_bodypart(BODY_ZONE_HEAD)
 	if(!isnull(target_head))
 		var/obj/item/bodypart/head/user_head = get_bodypart(BODY_ZONE_HEAD)
-		user_head.bodypart_features = target_head.bodypart_features
+		if(user_head)
+			user_head.bodypart_features = target_head.bodypart_features?.Copy()
 
 	regenerate_icons()
 

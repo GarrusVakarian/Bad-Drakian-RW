@@ -198,6 +198,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		return FALSE
 	if(Q.carries_to_beast_form)
 		LAZYOR(character.beast_form_quirks, Q)
+	if(istype(Q, /datum/quirk/assassintarget) && character.mind)
+		character.mind.assassin_mark_type = sanitize_assassin_mark_type(customization.assassin_mark_type)
 	if(istype(Q, /datum/quirk/secondvoice))
 		character.second_voice_bark = customization.second_voice_bark?.Copy()
 	if(istype(Q, /datum/quirk/hunted))

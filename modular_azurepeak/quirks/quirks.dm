@@ -492,10 +492,9 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 
 /datum/quirk/assassintarget
 	carries_to_beast_form = TRUE
-	name = "Marked for Death"
-	desc = "Something in my past has made me a target. I'm always looking over my shoulder."
-	warning_text = "<span style='font-size:120%;'>THIS QUIRK ENCOURAGES ASSASSINS TO HUNT YOU DOWN!</span><br>\
-	You may be PERMANENTLY KILLED WITHOUT ESCALATION in the process!"
+	name = "Marked for Reckoning"
+	desc = "Something in my past has put a price on me. I can choose what the Assassin was hired to do."
+	warning_text = "Assassins can track you. Your target type determines what they may do under the contract."
 	point_cost = 0
 	added_traits = list(TRAIT_ASSASSIN_TARGET)
 

@@ -779,6 +779,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 /datum/preferences/proc/_load_quirks(S)
 	virgin_attraction = list("Any")
+	assassin_mark_type = ASSASSIN_MARK_DEATH
+	S["assassin_mark_type"] >> assassin_mark_type
+	assassin_mark_type = sanitize_assassin_mark_type(assassin_mark_type)
 	gnoll_tracking_unwarned = FALSE
 	S["gnoll_tracking_unwarned"] >> gnoll_tracking_unwarned
 	gnoll_tracking_unwarned = gnoll_tracking_unwarned == TRUE
@@ -1517,6 +1520,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["natural_armor_desc"], natural_armor_desc)
 	WRITE_FILE(S["quirks"], get_quirk_typepaths())
 	WRITE_FILE(S["virgin_attraction"], sanitize_virgin_attraction(virgin_attraction))
+	WRITE_FILE(S["assassin_mark_type"], sanitize_assassin_mark_type(assassin_mark_type))
 	WRITE_FILE(S["gnoll_tracking_unwarned"], (gnoll_tracking_unwarned == TRUE))
 	WRITE_FILE(S["race_bonus"], race_bonus)
 	WRITE_FILE(S["combat_music"], preferences_typepath_or_null(combat_music))

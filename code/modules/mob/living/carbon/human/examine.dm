@@ -947,9 +947,9 @@
 				if(length(mouth_brand_text) && get_location_accessible(src, BODY_ZONE_PRECISE_MOUTH))
 					. += span_info("[capitalize(m2)] mouth has been written on: ") + span_beautiful_fem(mouth_brand_text)
 
-	// Characters with the marked for death flaw will freak out if they can't see someone's face.
+	// A lethal mark makes a concealed face unnerving.
 	if(!appears_dead)
-		if(skipface && HAS_TRAIT(user, TRAIT_ASSASSIN_TARGET) && user != src)
+		if(skipface && user != src && iscarbon(user) && get_assassin_mark_type(user) == ASSASSIN_MARK_DEATH)
 			user.add_stress(/datum/stressevent/hunted)
 
 	if(dna?.species?.type == /datum/species/gnoll)
@@ -1374,7 +1374,10 @@
 		// Shouldn't be able to tell they are unrevivable through a mask as a Necran
 		if(HAS_TRAIT(src, TRAIT_DNR) && src != user)
 			if(HAS_TRAIT(user, TRAIT_DEATHSIGHT))
-				. += span_danger("They extrude a pale aura. Their soul [looks_dead() ? "was not" : "is not"] clean. This is it for them.")
+				if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+					. += span_danger("A dark thread leads away from this body. Their soul is bound to a profane dagger.")
+				else
+					. += span_danger("They extrude a pale aura. Their soul [looks_dead() ? "was not" : "is not"] clean. This is it for them.")
 			else if(looks_dead())
 				. += span_danger("This was their only chance at lyfe.")
 

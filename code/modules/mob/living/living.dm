@@ -1458,6 +1458,9 @@
 	if(!mind.active)
 		to_chat(user, span_warning("They are unresponsive to my attempts. For now."))
 		return FALSE
+	if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+		to_chat(user, span_danger("Their soul is bound to a profane dagger. The binds must be shattered first."))
+		return FALSE
 	if(HAS_TRAIT(src, TRAIT_DNR))
 		to_chat(user, span_danger("None of the divine have them. Their only chance is spent. Where did they go?"))
 		return FALSE
@@ -1496,8 +1499,8 @@
 
 /// The single DEAD-to-alive transition, every revival and rise routes through it.
 /// Returns whether the flip happened, NOT whether they stayed alive, updatehealth re-kills if the caller skipped a health floor
-/mob/living/proc/become_alive(new_stat = CONSCIOUS, bypass_foreign_brain_check = FALSE)
-	if(stat != DEAD)
+/mob/living/proc/become_alive(new_stat = CONSCIOUS, bypass_foreign_brain_check = FALSE, admin_revive = FALSE)
+	if(stat != DEAD || (!admin_revive && HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER)))
 		return FALSE
 	if(!bypass_foreign_brain_check && iscarbon(src))
 		var/mob/living/carbon/C = src
@@ -1517,11 +1520,13 @@
 //Proc used to resuscitate a mob, for full_heal see fully_heal()
 /// bypass_foreign_brain_check pierces only that gate, health and rot still apply. The chair is its one caller (Pestrians too now, go forth flesh abominations!)
 /mob/living/proc/revive(full_heal = FALSE, admin_revive = FALSE, bypass_foreign_brain_check = FALSE)
+	if(!admin_revive && HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+		return FALSE
 	SEND_SIGNAL(src, COMSIG_LIVING_REVIVE, full_heal, admin_revive)
 	if(full_heal)
 		fully_heal(admin_revive = admin_revive, break_restraints = admin_revive)
 	if(stat == DEAD && (admin_revive || can_be_revived())) //in some cases you can't revive (e.g. no brain)
-		if(!become_alive(CONSCIOUS, admin_revive || bypass_foreign_brain_check)) // Refused, nothing flipped, nothing to tidy
+		if(!become_alive(CONSCIOUS, admin_revive || bypass_foreign_brain_check, admin_revive)) // Refused, nothing flipped, nothing to tidy
 			return
 		// Runs even if become_alive's updatehealth re-killed us, or the corpse keeps its
 		// rot, its dormant deadite datum and the monochrome death filter
