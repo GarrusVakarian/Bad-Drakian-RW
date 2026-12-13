@@ -341,11 +341,47 @@
 /obj/item/proc/get_altdetail_color() //this is for extra layers on clothes
 	return altdetail_color
 
+/obj/item/clothing
+	var/can_drape_over_taur = FALSE
+	var/taur_garment_draped = FALSE
+
+/obj/item/clothing/get_mechanics_examine(mob/user)
+	. = ..()
+	if(can_drape_over_taur)
+		. += "As a taur, target your chest and middle-click this garment while wearing it to adjust how it drapes. Clear any selected middle-click intent first."
+
+/obj/item/clothing/proc/get_taur_drape_update(mob/user, list/modifiers)
+	if(!can_drape_over_taur || !ishuman(user) || user.zone_selected != BODY_ZONE_CHEST)
+		return FALSE
+	if(modifiers["shift"] || modifiers["ctrl"] || modifiers["alt"])
+		return FALSE
+	var/mob/living/carbon/human/wearer = user
+	var/obj/item/bodypart/taur/taur = wearer.get_taur_tail()
+	if(!taur?.clip_mask || !taur.can_drape_garments)
+		return FALSE
+	if(wearer.wear_pants == src)
+		return PENDING_UPDATE_INV_PANTS
+	if(wearer.wear_shirt == src)
+		return PENDING_UPDATE_INV_SHIRT
+	if(wearer.wear_armor == src)
+		return PENDING_UPDATE_INV_ARMOR
+	return FALSE
+
 /obj/item/clothing/MiddleClick(mob/user, params)
+	var/list/modifiers = params2list(params)
+	var/drape_update = get_taur_drape_update(user, modifiers)
+	if(drape_update)
+		var/mob/living/carbon/human/wearer = user
+		if(wearer.incapacitated() || wearer.notransform)
+			return
+		taur_garment_draped = !taur_garment_draped
+		wearer.queue_icon_update(drape_update)
+		var/drape_message = taur_garment_draped ? "I spread [src] over my taur body." : "I wear [src] normally."
+		to_chat(wearer, span_info(drape_message))
+		return
 	..()
 	var/mob/living/L = user
 	var/altheld //Is the user pressing alt?
-	var/list/modifiers = params2list(params)
 	if(modifiers["alt"])
 		altheld = TRUE
 	if(!isliving(user))
