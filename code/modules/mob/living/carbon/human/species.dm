@@ -1435,6 +1435,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		target.lastattackerckey = user.ckey
 		target.lastattacker_weakref = WEAKREF(user)
 		user.dna.species.spec_unarmedattacked(user, target)
+		var/showed_hit = damage > 0 && target.show_hit_location_balloon(selzone, "punched", affecting)
 
 		target.next_attack_msg.Cut()
 
@@ -1456,7 +1457,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		log_combat(user, target, "punched", null, "(AIMED: [uppertext(parse_zone(user.zone_selected))])")
 		if(ishuman(user))
 			var/text = "[bodyzone2readablezone(selzone)]..."
-			user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)
+			user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, excluded_viewer = showed_hit ? target : null)
 
 		if(!nodmg)
 			if(user.limb_destroyer)
@@ -1720,6 +1721,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			var/talons = HAS_TRAIT(user, TRAIT_TALONKICKS)
 			var/kick_bclass = talons ? BCLASS_CUT : BCLASS_BLUNT
 			var/armor_block = target.run_armor_check(selzone, talons ? "slash" : "blunt", blade_dulling = kick_bclass, damage = damage)
+			var/showed_hit = damage > 0 && target.show_hit_location_balloon(affecting ? selzone : null, "kicked", affecting)
 			target.next_attack_msg.Cut()
 			var/nodmg = FALSE
 			if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block))
@@ -1745,7 +1747,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 			if(ishuman(user))
 				var/text = "[bodyzone2readablezone(selzone)]..."
-				user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)
+				user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, excluded_viewer = showed_hit ? target : null)
 
 			user.do_attack_animation_simple(target, ATTACK_EFFECT_KICK, TRUE)
 			if(!nodmg)
@@ -1887,6 +1889,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		var/kick_bclass = talons ? BCLASS_CUT : BCLASS_BLUNT
 		var/armor_block = target.run_armor_check(selzone, talons ? "slash" : "blunt", blade_dulling = kick_bclass)
 		var/damage = user.get_punch_dmg()
+		if(damage > 0)
+			target.show_hit_location_balloon(affecting ? selzone : null, "kicked", affecting)
 		if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block))
 			target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
@@ -2015,14 +2019,15 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 	var/used_intfactor = user.used_intent.get_integrity_damage_factor()
 
+	var/showed_hit = Iforce > 0 && H.show_hit_location_balloon(selzone, impact_part = affecting)
 	if(ishuman(user) && user.used_intent.blade_class != BCLASS_PEEL)
 		var/text = "[bodyzone2readablezone(selzone)]..."
 		if(HAS_TRAIT(user, TRAIT_DECEIVING_MEEKNESS))
 			if(prob(10))
 				text = "<i>I can't tell...</i>"
-				user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)
+				user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, excluded_viewer = showed_hit ? H : null)
 		else
-			user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)
+			user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, excluded_viewer = showed_hit ? H : null)
 
 	var/armor_block = H.run_armor_check(selzone, I.d_type, "", "",pen, damage = Iforce, blade_dulling=bladec, peeldivisor = user.used_intent.peel_divisor, intdamfactor = used_intfactor, used_weapon = I)
 

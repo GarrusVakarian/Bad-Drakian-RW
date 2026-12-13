@@ -37,9 +37,11 @@
 						visible_message(span_danger("[M] knocks [name] out!"), \
 										span_danger("[M] knocks you out!"), span_hear("I hear a sickening sound of flesh hitting flesh!"), 5, M)
 						to_chat(M, span_danger("I knock [name] out!"))
-				var/obj/item/bodypart/affecting = get_bodypart(ran_zone(M.zone_selected))
+				var/hit_zone = ran_zone(M.zone_selected)
+				var/obj/item/bodypart/affecting = get_bodypart(hit_zone)
 				if(!affecting)
 					affecting = get_bodypart(BODY_ZONE_CHEST)
+				show_hit_location_balloon(affecting ? hit_zone : null, "punched", affecting)
 				apply_damage(damage, BRUTE, affecting)
 				log_combat(M, src, "attacked")
 
@@ -77,9 +79,12 @@
 		var/dam_zone = dismembering_strike(M, pick(BODY_ZONE_CHEST, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG))
 		if(!dam_zone) //Dismemberment successful
 			return TRUE
-		var/obj/item/bodypart/affecting = get_bodypart(ran_zone(dam_zone))
+		var/hit_zone = ran_zone(dam_zone)
+		var/obj/item/bodypart/affecting = get_bodypart(hit_zone)
 		if(!affecting)
 			affecting = get_bodypart(BODY_ZONE_CHEST)
+		if(damage > 0)
+			show_hit_location_balloon(affecting ? hit_zone : null, "mauled", affecting)
 		apply_damage(damage, M.melee_damage_type, affecting)
 
 /mob/living/carbon/spirit/acid_act(acidpwr, acid_volume, bodyzone_hit)

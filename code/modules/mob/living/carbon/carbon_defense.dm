@@ -330,7 +330,9 @@
 	if(affecting)
 		dam_zone = affecting.body_zone
 		if(affecting.get_damage() >= affecting.max_damage)
-			affecting.dismember(BRUTE, attacker.a_intent.blade_class, attacker, attacker.zone_selected)
+			var/was_alive = stat != DEAD
+			if(affecting.dismember(BRUTE, attacker.a_intent.blade_class, attacker, attacker.zone_selected) || (was_alive && stat == DEAD))
+				show_hit_location_balloon(dam_zone, "mauled")
 			return null
 		return affecting.body_zone
 	return dam_zone
