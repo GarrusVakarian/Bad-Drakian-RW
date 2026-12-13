@@ -356,24 +356,23 @@
 		return
 
 	var/mark_name = html_encode(mark.real_name)
-	var/secret_link = recall_secret_link(user, mark)
 	var/destination = describe_cross_map_tracking(user_turf, target_turf)
 	if(destination)
-		to_chat(user, span_notice("[mark_name] is [destination].[secret_link]"))
+		to_chat(user, span_notice("[mark_name] is [destination]."))
 		return
 
 	if(user_turf.z != target_turf.z)
-		to_chat(user, span_notice("[mark_name] is [describe_cross_level_tracking(user_turf, target_turf)].[secret_link]"))
+		to_chat(user, span_notice("[mark_name] is [describe_cross_level_tracking(user_turf, target_turf)]."))
 	else
 		// Same z-level
 		var/distance = get_dist(user, mark)
 		var/direction = get_dir(user, mark)
 
 		if(distance == 0)
-			to_chat(user, span_notice("[mark_name] is here![secret_link]"))
+			to_chat(user, span_notice("[mark_name] is here!"))
 		else
 			var/direction_text = dir2text(direction)
-			to_chat(user, span_notice("[mark_name] is [distance] tiles away to the [direction_text].[secret_link]"))
+			to_chat(user, span_notice("[mark_name] is [distance] tiles away to the [direction_text]."))
 
 	if(!user.Adjacent(mark))
 		return
