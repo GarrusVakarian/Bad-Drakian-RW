@@ -824,6 +824,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/roleplay_ad/is_eligible(datum/preferences/preferences)
 	return !length(trim(preferences.roleplay_ad))
 
+/datum/character_sheet_feature/lore_primer
+	id = "lore_primer"
+	label = "Lore Primer"
+
 /datum/character_sheet_feature/antagonist_secrets
 	id = "antagonist_secrets"
 	label = "Set Secrets"
@@ -1058,6 +1062,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(feature_id == "hypnosis_consent")
 			to_chat(user, span_notice("New content toggles are available. Open Content Toggles to clear the NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
+		if(feature_id == "lore_primer")
+			to_chat(user, span_notice("<b>Lore Primer</b> is now available. Read about the world of Grimoria and its history. Open the button to dismiss its NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
+			continue
 		if(feature_id == "antagonist_secrets")
 			to_chat(user, span_notice("<b>Set Secrets</b> is below Rumours &amp; Noble Gossip on the character sheet. Use it to write secrets that certain antagonists can discover about your character. Open Set Secrets to clear the <b>NEW</b> badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
@@ -1133,6 +1140,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += character_sheet_feature_link(content_toggles_feature_id(), "?_src_=prefs;preference=toggles", "Gameplay, display, sound and content preferences.")
 			dat += "<br>"
 			dat += character_sheet_feature_link("roleplay_ad", "?_src_=prefs;preference=roleplay_ad;task=input", "Save an advertisement for this character to post automatically when you spawn.")
+			dat += "<br>"
+			dat += character_sheet_feature_link("lore_primer", "byond://winset?command=Lore-Primer", "Read about the world of Grimoria and its history.")
 			dat += "</td>"
 			dat += "</tr>"
 
