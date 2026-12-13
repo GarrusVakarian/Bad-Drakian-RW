@@ -111,6 +111,8 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 
 /datum/recipe_wiki/ui_data(mob/user)
 	var/list/data = list()
+	var/datum/preferences/prefs = user?.client?.prefs
+	data["lore_primer_is_new"] = prefs && !(prefs.disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES) && prefs.character_sheet_feature_is_new("lore_primer")
 	var/ckey = user?.client?.ckey
 	if(!ckey || !user_states[ckey])
 		data["page"] = "library"
@@ -151,6 +153,8 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 	switch(action)
 		if("open_book")
 			changed = open_book(ustate, params["path"])
+			if(changed && ustate["book_path"] == "[/obj/item/recipe_book/lore_primer]")
+				user.client.prefs?.dismiss_character_sheet_feature(user, "lore_primer")
 
 		if("back_to_library")
 			ustate["recipe"] = null
@@ -296,6 +300,7 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 	set hidden = TRUE
 
 	var/datum/recipe_wiki/wiki = get_recipe_wiki()
+	prefs?.dismiss_character_sheet_feature(mob, "lore_primer")
 	wiki.show_to_user(mob, list(/datum/book_entry/lore_primer), "Lore Primer", /obj/item/recipe_book/lore_primer, /datum/book_entry/lore_primer/world)
 
 /mob/living/carbon/human

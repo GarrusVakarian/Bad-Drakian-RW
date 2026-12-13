@@ -821,6 +821,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/roleplay_ad/is_eligible(datum/preferences/preferences)
 	return !length(trim(preferences.roleplay_ad))
 
+/datum/character_sheet_feature/lore_primer
+	id = "lore_primer"
+	label = "Lore Primer"
+
 /datum/character_sheet_feature/antagonist_secrets
 	id = "antagonist_secrets"
 	label = "Set Secrets"
@@ -1046,6 +1050,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		return
 	var/list/features = get_character_sheet_features()
 	for(var/feature_id in features)
+		// Lore Primer only shows a badge.
+		if(feature_id == "lore_primer")
+			continue
 		// The toggles update supersedes the introductory reminder.
 		if(feature_id == "content_toggles" && (content_toggles_intro || character_sheet_feature_is_new("hypnosis_consent")))
 			continue
@@ -1130,7 +1137,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += character_sheet_feature_link(content_toggles_feature_id(), "?_src_=prefs;preference=toggles", "Gameplay, display, sound and content preferences.")
 			dat += "<br>"
 			dat += character_sheet_feature_link("roleplay_ad", "?_src_=prefs;preference=roleplay_ad;task=input", "Save an advertisement for this character to post automatically when you spawn.")
-			dat += "<br><a href='byond://winset?command=Lore-Primer'>Lore Primer</a>"
+			dat += "<br>"
+			dat += character_sheet_feature_link("lore_primer", "byond://winset?command=Lore-Primer", "Read about the world of Grimoria and its history.")
 			dat += "</td>"
 			dat += "</tr>"
 

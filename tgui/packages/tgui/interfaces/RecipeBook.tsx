@@ -1,6 +1,7 @@
 // Adapted from Azure-Peak/Azure-Peak at b909200befe0745fc7194bc9f5704ace780d54f1 (AGPL-3.0).
 import { type CSSProperties, useEffect, useMemo, useState } from 'react';
 import { Box, Section, Stack } from 'tgui-core/components';
+import type { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
@@ -96,6 +97,7 @@ export type RecipeBookData = {
   current_recipe: string | null;
   recipe_detail_html: string;
   initial_category?: string;
+  lore_primer_is_new?: BooleanLike;
 };
 
 export const RecipeBook = () => {
@@ -161,6 +163,12 @@ const LibraryPage = () => {
                 >
                   <span style={chapterNumeralStyle}>{ROMAN[idx + 1]}.</span>
                   <span>{book.wiki_name}</span>
+                  {!!data.lore_primer_is_new &&
+                    book.path === '/obj/item/recipe_book/lore_primer' && (
+                      <small style={{ border: '1px solid', padding: '0 3px' }}>
+                        NEW
+                      </small>
+                    )}
                 </button>
               ))}
             </Box>
