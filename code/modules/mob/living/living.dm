@@ -2105,9 +2105,8 @@
 // The src mob is trying to strip an item from someone
 // Override if a certain type of mob should be behave differently when stripping items (can't, for example)
 /mob/living/stripPanelUnequip(obj/item/what, mob/who, where)
-	if(where == SLOT_MOUTH && ishuman(src) && ishuman(who) && istype(what, /obj/item/natural/cloth))
-		var/obj/item/natural/cloth/gag = what
-		gag.remove_mouth_gag(who, src)
+	if(where == SLOT_MOUTH && ishuman(src) && ishuman(who) && what?.is_mouth_gag)
+		what.remove_mouth_gag(who, src)
 		if(!QDELETED(who) && Adjacent(who))
 			who.show_inv(src, TRUE)
 		return
@@ -2199,11 +2198,9 @@
 		where_list = where
 		final_where = where_list[1]
 
-	var/obj/item/natural/cloth/gag
-	if(final_where == SLOT_MOUTH && istype(what, /obj/item/natural/cloth))
-		gag = what
-		if(gag.mouth_gag_is_blocked(who, src))
-			return FALSE
+	var/gagging_target = final_where == SLOT_MOUTH && what.is_mouth_gag
+	if(gagging_target && what.mouth_gag_is_blocked(who, src))
+		return FALSE
 	if(!what.mob_can_equip(who, src, final_where, TRUE, TRUE))
 		to_chat(src, span_warning("\The [what.name] doesn't fit in that place!"))
 		return FALSE
@@ -2228,7 +2225,7 @@
 			return TRUE
 		if(istype(target) && target.cmode && (target.mobility_flags & MOBILITY_STAND))
 			return TRUE
-		if(gag && gag.mouth_gag_is_blocked(who, src))
+		if(gagging_target && what.mouth_gag_is_blocked(who, src))
 			return TRUE
 		if(what.mob_can_equip(who, src, final_where, TRUE, TRUE) && temporarilyRemoveItemFromInventory(what))
 			if(where_list)

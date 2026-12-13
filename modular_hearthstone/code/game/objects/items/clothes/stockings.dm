@@ -25,6 +25,8 @@
 	var/sprite_acc = /datum/sprite_accessory/legwear/stockings
 
 /obj/item/legwears/attack(mob/M, mob/user, def_zone)
+	if(try_apply_mouth_gag(M, user))
+		return TRUE
 	var/mob/living/carbon/human/H = M
 	if(!istype(H) || H.legwear_socks || !get_location_accessible(H, BODY_ZONE_PRECISE_L_FOOT) || !get_location_accessible(H, BODY_ZONE_PRECISE_R_FOOT))
 		return

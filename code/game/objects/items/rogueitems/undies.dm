@@ -1,4 +1,6 @@
 /obj/item/clothing/undergarment
+	is_mouth_gag = TRUE
+	spitoutmouth = FALSE
 	allowed_race = null
 	allowed_sex = null
 	dropshrink = 0
@@ -58,6 +60,8 @@
 	var/sprite_acc = /datum/sprite_accessory/underwear/briefs
 
 /obj/item/undies/attack(mob/M, mob/user, def_zone)
+	if(try_apply_mouth_gag(M, user))
+		return TRUE
 	var/mob/living/carbon/human/H = M
 	if(!istype(H) || H.underwear || !get_location_accessible(H, BODY_ZONE_PRECISE_GROIN))
 		return
