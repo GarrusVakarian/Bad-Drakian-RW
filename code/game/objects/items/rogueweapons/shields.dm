@@ -374,7 +374,7 @@
 	swapped = !swapped
 	update_icon()
 
-/obj/item/rogueweapon/shield/tower/holysee/update_icon()
+/obj/item/rogueweapon/shield/tower/holysee/update_icon_state()
 	. = ..()
 	if(swapped)
 		icon_state = "gsshielddark"
