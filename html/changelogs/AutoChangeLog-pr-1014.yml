@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Hyper styles with skin-matched breast color now have a separate nipple color picker that saves with the character."
