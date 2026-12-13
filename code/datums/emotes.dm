@@ -196,17 +196,24 @@
 	if(sound)
 		return sound
 	else
-		if(istype(user, /mob/living/carbon/human/species/familiar))
-			return user.get_sound(key)
 		if(ishuman(user))
 			var/mob/living/carbon/human/H = user
+			var/mob/living/carbon/human/species/familiar/familiar
+			if(istype(H, /mob/living/carbon/human/species/familiar))
+				familiar = H
+				if(key != "blink" && key != "sniff")
+					return familiar.get_sound(key)
 			var/used_sound
 			var/possible_sounds
 			var/modifier
 			if(H.age == AGE_OLD)
 				modifier = "old"
-			if((!ignore_silent && (H.silent)) || (!ignore_silent && !is_emote_muffled(H)) || (!ignore_silent && HAS_TRAIT(H, TRAIT_MUTE)) ||  (!ignore_silent && HAS_TRAIT(H, TRAIT_BAGGED)))
+			if(!ignore_silent && (H.silent || !is_emote_muffled(H) || HAS_TRAIT(H, TRAIT_MUTE) || HAS_TRAIT(H, TRAIT_BAGGED)))
 				modifier = "silenced"
+			if(familiar)
+				if(modifier == "silenced")
+					return
+				return key == "blink" ? 'sound/vo/blink.ogg' : familiar.sniff_emote_sound
 			if(user.gender == FEMALE && H.dna.species.soundpack_f)
 				possible_sounds = H.dna.species.soundpack_f.get_sound(key,modifier)
 			else if(H.dna.species.soundpack_m)

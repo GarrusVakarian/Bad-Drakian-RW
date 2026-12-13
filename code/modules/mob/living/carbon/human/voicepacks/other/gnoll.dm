@@ -1,6 +1,14 @@
 /datum/voicepack/gnoll/get_sound(soundin, modifiers)
 	var/used
 	switch(soundin)
+		if("blink")
+			if(modifiers == "silenced")
+				return
+			return 'sound/vo/blink.ogg'
+		if("sniff")
+			if(modifiers == "silenced")
+				return
+			return 'sound/vo/mobs/wwolf/sniff.ogg'
 		if("aggro")
 			used = pick('sound/vo/mobs/wwolf/roar.ogg')
 		if("rage")

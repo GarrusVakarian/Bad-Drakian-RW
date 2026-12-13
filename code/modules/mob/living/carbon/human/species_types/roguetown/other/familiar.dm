@@ -21,6 +21,8 @@
 	var/buff_given
 	var/list/inherent_spell = list()
 	var/summoning_emote
+	/// Sound for the shared *sniff emote.
+	var/sniff_emote_sound = 'sound/vo/sniff.ogg'
 	var/flight_capable = FALSE
 	var/flight_time = 2 SECONDS
 	/// Icon state used on familiars.dmi; the human icon_state is cleared on init, so it is kept here.
@@ -399,6 +401,7 @@
 	STALUC = 11
 
 /mob/living/carbon/human/species/familiar/emberdrake
+	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Emberdrake"
 	desc = "Tiny and warm to the touch, this drake's wingbeats stir old memories. Runes flicker behind it like afterimages."
 	familiar_icon_state = "emberdrake"
@@ -415,6 +418,7 @@
 	STALUC = 8
 
 /mob/living/carbon/human/species/familiar/ripplefox
+	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Ripplefox"
 	desc = "They flicker when not directly observed. They leave no tracks. You're not always sure they're still nearby."
 	familiar_icon_state = "ripple"
@@ -457,6 +461,7 @@
 	STALUC = 8
 
 /mob/living/carbon/human/species/familiar/cerberus
+	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Cerberus"
 	desc = "A three-headed dog with a fearsome presence and an aura of infernal power."
 	familiar_icon_state = "cerberus"
@@ -488,6 +493,7 @@
 	STALUC = 11
 
 /mob/living/carbon/human/species/familiar/bigdog
+	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Greater Hound"
 	desc = "A large, loyal canine companion. It's said these large dogs are the spirits of the hunt."
 	familiar_icon_state = "bigdog"
