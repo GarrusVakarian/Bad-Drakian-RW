@@ -734,6 +734,11 @@
 	set hidden = 1
 	if(prefs)
 		prefs.sexable = !prefs.sexable
+		if(!prefs.sexable)
+			var/mob/living/carbon/human/character = mob
+			if(istype(character))
+				character.remove_status_effect(/datum/status_effect/debuff/emberwine)
+				character.reagents?.del_reagent(/datum/reagent/consumable/ethanol/beer/emberwine)
 		recheck_maneater_consent()
 		prefs.save_preferences()
 		if(prefs.sexable)

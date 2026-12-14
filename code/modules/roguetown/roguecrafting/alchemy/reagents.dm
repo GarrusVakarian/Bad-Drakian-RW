@@ -150,7 +150,7 @@
 		M.adjustToxLoss(-12, 0)
 	for(var/datum/reagent/R in M.reagents.reagent_list)
 		if(R.harmful)
-			holder.remove_reagent(R, 3)
+			holder.remove_reagent(R.type, 3)
 	..()
 	. = 1
 

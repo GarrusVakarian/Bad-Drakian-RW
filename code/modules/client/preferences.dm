@@ -438,6 +438,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/hypnotic_presence_text = "There is something strangely compelling about their presence."
 	var/hypnotic_presence_style = "Hypnotext"
 	var/milk_production_size = LARGE_BREASTS_SIZE
+	var/bite_venom_choice = "Lamia Venom"
 	var/breast_milk_choice = "Regular Milk"
 
 	var/list/random_match = list()
