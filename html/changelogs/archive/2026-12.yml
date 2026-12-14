@@ -749,6 +749,7 @@
   _Rarity:
   - rscadd: Plain psycrosses can now be forged at an anvil from one iron bar.
   - rscadd: Gnolls can choose between Warhammer and Sledge pintles in Gnoll Preferences.
+  - bugfix: The Second Voice Say hotkey now plays your configured Second Voice bark.
   mypingishuge:
   - balance: Guard, ripostes, and weapon clashes now work while prone.
   - bugfix: Guard now stops melee strikes and applies riposte debuffs when either
