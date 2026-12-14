@@ -175,7 +175,7 @@
 		for(var/datum/objective/objective in objectives)
 			if(objective.check_completion())
 				to_chat(world, "<B>Goal #[objective_count]</B>: [objective.explanation_text] <span class='greentext'>TRIUMPH!</span>")
-				owner.adjust_triumphs(objective.triumph_count)
+				owner.adjust_triumphs(objective.triumph_count, earned = TRUE)
 			else
 				to_chat(world, "<B>Goal #[objective_count]</B>: [objective.explanation_text] <span class='redtext'>FAIL.</span>")
 				win = FALSE
@@ -194,7 +194,7 @@
 		for(var/datum/objective/objective in objectives)
 			if(objective.check_completion())
 				to_chat(owner, "<B>Goal #[objective_count]</B>: [objective.explanation_text] <span class='greentext'>TRIUMPH!</span>")
-				owner.adjust_triumphs(objective.triumph_count)
+				owner.adjust_triumphs(objective.triumph_count, earned = TRUE)
 			else
 				to_chat(owner, "<B>Goal #[objective_count]</B>: [objective.explanation_text] <span class='redtext'>FAIL.</span>")
 				win = FALSE
@@ -213,7 +213,7 @@
 		for(var/datum/objective/objective in objectives)
 			if(objective.check_completion())
 				to_chat(owner, "<B>Goal #[objective_count]</B>: [objective.explanation_text] <span class='greentext'>TRIUMPH!</span>")
-				owner.adjust_triumphs(objective.triumph_count)
+				owner.adjust_triumphs(objective.triumph_count, earned = TRUE)
 			else
 				to_chat(owner, "<B>Goal #[objective_count]</B>: [objective.explanation_text] <span class='redtext'>FAIL.</span>")
 				win = FALSE
@@ -232,7 +232,7 @@
 		for(var/datum/objective/objective in objectives)
 			if(objective.check_completion())
 				to_chat(owner, "<B>Goal #[objective_count]</B>: [objective.explanation_text] <span class='greentext'>TRIUMPH!</span>")
-				owner.adjust_triumphs(objective.triumph_count)
+				owner.adjust_triumphs(objective.triumph_count, earned = TRUE)
 			else
 				to_chat(owner, "<B>Goal #[objective_count]</B>: [objective.explanation_text] <span class='redtext'>FAIL.</span>")
 				win = FALSE

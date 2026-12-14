@@ -448,19 +448,19 @@
 		if(cachey[user]["moneydonate"] > 99)
 			if(!cachey[user]["trisawarded"])
 				cachey[user]["trisawarded"] = 1
-				user.adjust_triumphs(1)
+				user.adjust_triumphs(1, earned = TRUE)
 				say("[user] has purchased a prole dwelling.")
 				playsound(src, 'sound/misc/machinetalk.ogg', 100, FALSE, -1)
 		if(cachey[user]["moneydonate"] > 499)
 			if(cachey[user]["trisawarded"] < 2)
 				cachey[user]["trisawarded"] = 2
-				user.adjust_triumphs(1)
+				user.adjust_triumphs(1, earned = TRUE)
 				say("[user] has been upgraded to a space in a serf apartment.")
 				playsound(src, pick('sound/misc/machinetalk.ogg'), 100, FALSE, -1)
 		if(cachey[user]["moneydonate"] > 999)
 			if(cachey[user]["trisawarded"] < 3)
 				cachey[user]["trisawarded"] = 3
-				user.adjust_triumphs(1)
+				user.adjust_triumphs(1, earned = TRUE)
 				say("[user] HAS BEEN UPGRADED TO A NOBLE BEDCHAMBER!")
 				playsound(src, 'sound/misc/machinelong.ogg', 100, FALSE, -1)
 

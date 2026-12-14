@@ -538,6 +538,8 @@
 #include "code\controllers\subsystem\rogue\triumphs\triumph_adjust_procs.dm"
 #include "code\controllers\subsystem\rogue\triumphs\triumph_buy_menu.dm"
 #include "code\controllers\subsystem\rogue\triumphs\triumphs.dm"
+#include "code\controllers\subsystem\rogue\triumphs\earned_leaderboard.dm"
+#include "code\controllers\subsystem\rogue\triumphs\earned_leaderboard_archive.dm"
 #include "code\controllers\subsystem\rogue\triumphs\triumphs_unsorted.dm"
 #include "code\controllers\subsystem\rogue\triumphs\triumph_buy_datums\triumph_buy_datums.dm"
 #include "code\controllers\subsystem\rogue\triumphs\triumph_buy_datums\character\pick_any_class.dm"

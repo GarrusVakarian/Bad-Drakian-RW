@@ -34,7 +34,7 @@
 		return
 
 	to_chat(owner.current, span_greentext("You have built all the required sacred crosses, completing Malum's objective!"))
-	owner.current.adjust_triumphs(2)
+	owner.current.adjust_triumphs(2, earned = TRUE)
 	completed = TRUE
 	adjust_storyteller_influence("Malum", 10)
 	escalate_objective()

@@ -211,12 +211,16 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		return
 	// Flip preference
 	prefs.anonymize = !prefs.anonymize
-	if(prefs.anonymize)
-		GLOB.anonymize |= ckey
-	else
-		GLOB.anonymize -= ckey
 	prefs.save_preferences()
+	sync_player_anonymize(ckey, prefs.anonymize)
 	to_chat(src, span_notice("OOC Anonymize is now [prefs.anonymize ? "ENABLED (your handle will be randomized)" : "DISABLED (your ckey will be shown)"]."))
+
+/proc/sync_player_anonymize(account, enabled)
+	if(enabled)
+		GLOB.anonymize |= account
+	else
+		GLOB.anonymize -= account
+	SStriumphs.earned_leaderboard.set_private(account, enabled)
 
 //Checks admin notice
 /client/verb/admin_notice()

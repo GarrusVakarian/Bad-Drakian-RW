@@ -246,7 +246,7 @@
 
 	// Ready up bonus
 	if(!H.islatejoin)
-		H.adjust_triumphs(1)
+		H.adjust_triumphs(1, earned = TRUE)
 		H.apply_status_effect(/datum/status_effect/buff/mealbuff)
 		H.hydration = 1000 // Set higher hydration
 
