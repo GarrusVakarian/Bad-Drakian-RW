@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Characters paralyzed by an injury can fall asleep in armor, even on the floor or with Nude Sleeper."
+  - balance: "Broken necks, skull cracks, and skull pierces now heal slowly during sleep."
