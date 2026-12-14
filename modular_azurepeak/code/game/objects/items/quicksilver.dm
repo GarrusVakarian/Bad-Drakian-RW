@@ -208,10 +208,10 @@
 	info = {"
 		<font face=\"Segoe Script\" color=#00000>Greetings to ye, distant missionaries in these lands<br><br>This missive serves to inform of a breakthrough of alchemy.
 		Enclosed is a substance, <b>Quicksilver</b>, that may be of keen use in the preservation of lyfe against those unholy creechers that are repelled by divine silver.
-		We speak of the werevolf and the vampyre. Herein lies the method.<br><br>Gather an ore of silver, a vessel of blessed water- a bottle's worth shall suffice, and a
-		simple strip of cloth to add structure to the poultice. Take the warm bud of a fyritius flower, and immerse it in the bleeding wound of an unholy creecher. The warmth
-		of the bud will congeal this foul ichor- but make haste, as it doth soon burn itself to ash. Induce the bloodied flower to your materials- grind the silver ore into dust
-		via the mortar and pestle. Any expert of the craft of alchemy may intuit the process.<br><br>Even one untrained in holy rites may anoint another near a cross of the pantheon.
+		We speak of the werevolf and the vampyre. Herein lie two methods.<br><br>At an alchemy station, an expert alchemist may prepare the poultice from a plain fyritius flower,
+		a strip of cloth, forty-five drams of blessed water, and a measure of silver dust ground with a mortar and pestle.<br><br>Should silver be scarce, press the flower against
+		a bleeding wound of a transformed werevolf or a vampyre. The bloodied flower may be worked into the same poultice with cloth and forty-five drams of blessed water alone.
+		Make haste, for the bloodied flower shall soon burn to ash.<br><br>Even one untrained in holy rites may anoint another near a cross of the pantheon.
 		Followers of the Inhumen cannot perform the rite. Inquisitor, your training may spare a second dose. The holy silver shall fortify the recipient against the fell turning
 		of these unholy creechers.<br><br>Take heed! This act may also lift the curse of vampyrism or lycanthropy, even from the eldest. Their body's accursed resistance excites the Quicksilver to fire.
 		Complete the rite, and they too may be saved. Elder werevolves and all vampyres, even those born of a bloodpool, must accept the cure.<br><br>Share of this missive with any agents or

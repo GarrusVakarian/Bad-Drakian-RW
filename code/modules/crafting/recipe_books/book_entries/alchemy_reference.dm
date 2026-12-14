@@ -8,6 +8,7 @@
 /datum/book_entry/alchemy_guide/ingredients/inner_book_html(mob/user)
 	return {"
 	<p>Gather herbs, butcher creatures, or grind materials with an alchemical mortar and pestle. Some grind outputs are bonuses. The numbers show how much each scent contributes to a potion.</p>
+	<p><strong>Fyritius flower:</strong> Search odd groups of flowers in the wild or grow Fyritius from seeds. Save the whole flower for Quicksilver. Use it plain with silver dust or bloodied for the alternate recipe.</p>
 	<table>
 	<tr><th>Ingredient</th><th>Where to get it</th><th>Strong (3)</th><th>Slight (2)</th><th>Weak (1)</th></tr>
 	<tr><td>Air Essentia</td><td>Grind a crow. Seeds, ozium, poppies and westleach can yield it as a bonus.</td><td>Clean air (Potion of Fleet Foot)</td><td>Fresh air (Elixir of Stamina)</td><td>Water (Potion of Keen Mind)</td></tr>
@@ -220,7 +221,7 @@
 /datum/book_entry/alchemy_guide/workshop/inner_book_html(mob/user)
 	return {"
 	<p>Start with the equipment below. For table recipes, use crafting by an Alchemy Station with the listed materials. The skill column shows recipe difficulty.</p>
-	<p>For Quicksilver, target a bleeding wound with a Fyritius flower. A transformed werewolf or a vampire can provide the blood. Use the bloodied flower before it decays.</p>
+	<p>Both Quicksilver recipes make the same poultice. For the alternate recipe, use a plain Fyritius flower on a bleeding transformed werewolf or vampire. Aim away from the mouth. Use the bloodied flower before it burns to ash.</p>
 	<h3>Equipment</h3>
 	<table>
 	<tr><th>Recipe</th><th>Materials</th><th>Difficulty</th></tr>
@@ -258,7 +259,8 @@
 	<tr><td>Ozium (x3)</td><td>3 ash, 3 drams of Berry Poison, 2 dried swampweed</td><td>Journeyman</td></tr>
 	<tr><td>Moondust</td><td>2 ash, 1 westleach leaf, 2 drams of Berry Poison</td><td>Apprentice</td></tr>
 	<tr><td>Moondust (x3)</td><td>3 ash, 2 westleach leaf, 3 drams of Berry Poison</td><td>Journeyman</td></tr>
-	<tr><td>Quicksilver</td><td>1 bloodied fyritius flower, 45 drams of blessed water, 1 cloth, 1 silver dust</td><td>Expert</td></tr>
+	<tr><td>Quicksilver</td><td>1 plain Fyritius flower, 45 drams of blessed water, 1 cloth, 1 silver dust</td><td>Expert</td></tr>
+	<tr><td>Quicksilver (alternate)</td><td>1 bloodied Fyritius flower, 45 drams of blessed water, 1 cloth</td><td>Expert</td></tr>
 	<tr><td>Sui dust</td><td>1 taraxacum seed, 1 euphrasia seed, 1 hypericum seed, 1 salvia seed</td><td>Journeyman</td></tr>
 	<tr><td>Salt pile</td><td>1 ash, 10 drams of Water, 1 fat or 1 mince</td><td>Untrained</td></tr>
 	<tr><td>Handmade mentha zig</td><td>1 zig, 1 mentha</td><td>Novice</td></tr>
