@@ -38,39 +38,32 @@
 
 /datum/virtue/utility/resident
 	name = "Resident"
+	unlisted = TRUE
 	desc = "I'm a resident of these lands. I have an account in the city's treasury and a home in the city."
 	added_traits = list(TRAIT_RESIDENT)
 
-/datum/virtue/utility/resident/apply_to_human(mob/living/carbon/human/recipient)
-	if(!recipient?.mind)
-		return
+/datum/virtue/utility/resident/handle_traits(mob/living/carbon/human/recipient)
+	. = ..()
+	recipient.apply_resident_benefits()
 
-	var/assigned_role = recipient.mind.assigned_role
-	if(!(assigned_role in list("Adventurer", "Mercenary", "Court Agent")))
-		return
+/mob/living/carbon/human
+	/// Whether character setup has paid this body's one-time Resident endowment.
+	var/resident_endowment_paid = FALSE
 
-	sync_towner_knowledge(recipient)
-	SSjob.sync_resident_wanderer_knowledge(recipient, TRUE)
+/mob/living/carbon/human/proc/apply_resident_benefits()
+	REMOVE_TRAIT(src, TRAIT_OUTLANDER, ADVENTURER_TRAIT)
+	REMOVE_TRAIT(src, TRAIT_OUTLANDER, JOB_TRAIT)
+	REMOVE_TRAIT(src, TRAIT_OUTLANDER, TRAIT_GENERIC)
 
-/datum/virtue/utility/resident/proc/sync_towner_knowledge(mob/living/carbon/human/recipient)
-	if(!recipient?.mind)
-		return
+	if(!resident_endowment_paid)
+		if(SStreasury.has_account(src))
+			resident_endowment_paid = !!SStreasury.generate_money_account(20, src)
+		else
+			resident_endowment_paid = SStreasury.create_bank_account(src, 20) == TRUE
 
-	var/datum/job/roguetown/villager/towner_job = SSjob.GetJob("Towner")
-	if(!towner_job)
-		return
+	if(mind && SSjob.is_resident_wanderer(get_residency_job_title()))
+		SSjob.sync_resident_wanderer_knowledge(src)
 
-	for(var/X in towner_job.peopleknowme)
-		for(var/datum/mind/MF in get_minds(X))
-			if(isnull(recipient.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
-				continue
-			recipient.mind.person_knows_me(MF)
-
-	for(var/X in towner_job.peopleiknow)
-		for(var/datum/mind/MF in get_minds(X))
-			if(isnull(recipient.mind?.special_role) && (MF?.special_role in list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)))
-				continue
-			recipient.mind.i_know_person(MF)
 
 /datum/virtue/utility/failed_squire
 	name = "Failed Squire"
@@ -125,7 +118,7 @@
 		if(recipient.charflaw.type == /datum/charflaw/colorblind)
 			to_chat(recipient, "Your eyes have become permanently colorblind.")
 		else
-			recipient.verbs += /mob/living/carbon/human/proc/toggleblindness
+			add_verb(recipient, /mob/living/carbon/human/proc/toggleblindness)
 
 //VALMORIAN: Performer retired and moved to background.dm (background/performer) - see
 //modular_azurepeak/virtues/retired.dm for the stub that keeps old saves resolving.

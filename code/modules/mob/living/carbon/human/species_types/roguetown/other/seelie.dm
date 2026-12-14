@@ -114,8 +114,8 @@
 		var/mob/living/carbon/human/H = C
 		H.update_seelie_wings()
 	C.set_light(3, 1, 1, l_color = "#d4fcac")
-	C.verbs |= (/mob/living/carbon/human/proc/Turnlight)
-	C.verbs |= (/mob/living/carbon/proc/switchaura)
+	add_verb(C, (/mob/living/carbon/human/proc/Turnlight))
+	add_verb(C, (/mob/living/carbon/proc/switchaura))
 	// Innate magic belongs to the body, including before a mind is assigned.
 	C.AddSpell(new /obj/effect/proc_holder/spell/self/seelie_flight)
 	C.AddSpell(new /obj/effect/proc_holder/spell/invoked/seelie_dust)
@@ -150,8 +150,8 @@
 /datum/species/seelie/on_species_loss(mob/living/carbon/C)
 	. = ..()
 	UnregisterSignal(C, COMSIG_MOB_SAY)
-	C.verbs -= /mob/living/carbon/human/proc/Turnlight
-	C.verbs -= /mob/living/carbon/proc/switchaura
+	remove_verb(C, /mob/living/carbon/human/proc/Turnlight)
+	remove_verb(C, /mob/living/carbon/proc/switchaura)
 	C.remove_status_effect(/datum/status_effect/debuff/seelie_flight)
 	C.RemoveSpell(/obj/effect/proc_holder/spell/self/seelie_flight)
 	C.RemoveSpell(/obj/effect/proc_holder/spell/invoked/seelie_dust)

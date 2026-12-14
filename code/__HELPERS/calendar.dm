@@ -46,7 +46,7 @@
 	var/season_phase = get_season_phase(month_number)
 	return "[day_of_month] [month_name] [year_number] AP (Month [month_number] [season_phase] [season]), Cycle [current_cycle]"
 
-/// Compact IC date - what players say in-character. e.g. "3 Eora 1513 AP".
+/// Compact IC date - what players say in-character. e.g. "3 Eora 700 AP".
 /// (ES reading of the epoch suffix: "After Psydon".)
 /proc/get_ic_date_short_as_string(day_number)
 	var/list/parts = resolve_ic_date_parts(day_number)

@@ -258,3 +258,6 @@ tools/MapAtmosFixer/MapAtmosFixer/bin/*
 /tools/CreditsTool/obj/
 /tools/UnstandardnessTestForDM/UnstandardnessTestForDM/bin/
 /tools/UnstandardnessTestForDM/UnstandardnessTestForDM/obj/
+
+# Written by tools/deploy_asset_bundles.sh
+/config/resource_urls.json

@@ -131,7 +131,7 @@
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode() // Activate held item
+		execute_mode() // Activate held item
 
 /mob/living/carbon/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/rogueweapon/huntingknife/scissors) && user.used_intent.type == /datum/intent/snip && (user.zone_selected == BODY_ZONE_HEAD || user.zone_selected == BODY_ZONE_PRECISE_SKULL))
@@ -618,21 +618,16 @@
 			used = 1
 		return used
 
-/mob/living/Stat()
-	..()
-	if(statpanel("Stats"))
-		stat("STR: \Roman [STASTR]")
-		stat("PER: \Roman [STAPER]")
-		stat("INT: \Roman [STAINT]")
-		stat("CON: \Roman [STACON]")
-		stat("WIL: \Roman [STAWIL]")
-		stat("SPD: \Roman [STASPD]")
-		stat("FOR: \Roman [STALUC]")
-		stat("PATRON: [patron]")
-
-/mob/living/carbon/Stat()
-	..()
-	add_abilities_to_panel()
+/mob/living/get_stats_tab_items()
+	. = ..()
+	. += "STR: \Roman [STASTR]"
+	. += "PER: \Roman [STAPER]"
+	. += "INT: \Roman [STAINT]"
+	. += "CON: \Roman [STACON]"
+	. += "WIL: \Roman [STAWIL]"
+	. += "SPD: \Roman [STASPD]"
+	. += "FOR: \Roman [STALUC]"
+	. += "PATRON: [patron]"
 
 /mob/living/carbon/attack_ui(slot)
 	if(!has_hand_for_held_index(active_hand_index))
@@ -683,6 +678,8 @@
 // made gag requirement = to starving
 /mob/living/carbon/proc/vomit(lost_nutrition = 100, blood = FALSE, stun = TRUE, distance = 1, message = TRUE, toxic = FALSE, harm = FALSE, force = FALSE)
 	if(HAS_TRAIT(src, TRAIT_TOXINLOVER) && !force)
+		return TRUE
+	if(SEND_SIGNAL(src, COMSIG_CARBON_PRE_VOMIT) & COMPONENT_CANCEL_VOMIT)
 		return TRUE
 
 	mob_timers["puke"] = world.time

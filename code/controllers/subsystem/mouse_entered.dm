@@ -14,7 +14,7 @@ SUBSYSTEM_DEF(mouse_entered)
 	can_fire = !!length(pending_hovers)
 
 /datum/controller/subsystem/mouse_entered/proc/queue_hover(client/hovering_client, atom/target, location, control, params)
-	pending_hovers[hovering_client] = list(target, location, control, params)
+	pending_hovers[hovering_client] = list(target, location, control, params, hovering_client.mob, hovering_client.eye)
 	can_fire = TRUE
 
 /datum/controller/subsystem/mouse_entered/proc/cancel_hover(client/hovering_client, atom/target)
@@ -34,7 +34,16 @@ SUBSYSTEM_DEF(mouse_entered)
 	for(var/client/hovering_client as anything in batch)
 		var/list/hover = batch[hovering_client]
 		var/atom/hovering_atom = hover[1]
-		var/mob/viewer = hovering_client?.mob
-		if(QDELETED(hovering_atom) || QDELETED(viewer))
+		var/mob/viewer = hover[5]
+		var/atom/original_eye = hover[6]
+		if(QDELETED(hovering_client) || QDELETED(hovering_atom) || QDELETED(viewer))
+			continue
+		if(viewer.client != hovering_client || !matches_hover_viewpoint(viewer, original_eye, hovering_client.mob, hovering_client.eye))
+			continue
+		if(hovering_atom.nomouseover || !hovering_atom.name)
 			continue
 		hovering_atom.handle_mouseover(viewer, hover[2], hover[3], hover[4])
+
+/// The pointer event belongs to the body and eye that saw it.
+/datum/controller/subsystem/mouse_entered/proc/matches_hover_viewpoint(mob/original_viewer, atom/original_eye, mob/current_viewer, atom/current_eye)
+	return original_viewer == current_viewer && original_eye == current_eye && !!get_turf(original_eye)

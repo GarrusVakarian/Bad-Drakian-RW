@@ -153,12 +153,11 @@ GLOBAL_LIST_INIT(stress_messages, world.file2list("strings/rt/stress_messages.tx
 	//var/atom/movable/screen/grain_obj = hud_used.grain
 	//grain_obj.alpha = 55 + (new_stress * 1.5)
 
-	var/fade_progress = 0
-	if(new_stress < 5)
-		fade_progress = 0
+	// A neutral stress filter should not cover another screen tint.
+	if(new_stress <= 5)
 		remove_client_colour(/datum/client_colour/stress_fade)
-	else
-		fade_progress = clamp(((new_stress - 5) / 50), 0, 0.6)
+		return
+	var/fade_progress = clamp((new_stress - 5) / 50, 0, 0.6)
 
 	/// Update screen black/white
 	var/datum/client_colour/stress_fade/fade_color = add_client_colour(/datum/client_colour/stress_fade)

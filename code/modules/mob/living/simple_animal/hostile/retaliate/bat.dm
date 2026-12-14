@@ -48,12 +48,12 @@
 
 /mob/living/simple_animal/hostile/retaliate/bat/Initialize(mapload)
 	. = ..()
-	verbs += list(/mob/living/simple_animal/hostile/retaliate/bat/proc/fly_up,
-	/mob/living/simple_animal/hostile/retaliate/bat/proc/fly_down)
+	add_verb(src, list(/mob/living/simple_animal/hostile/retaliate/bat/proc/fly_up,
+	/mob/living/simple_animal/hostile/retaliate/bat/proc/fly_down))
 
 
 /mob/living/simple_animal/hostile/retaliate/bat/crow/proc/change_stance()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Change Stance"
 	sitting = !sitting
 	update_icon()
@@ -70,7 +70,7 @@
 	return !sitting && ..()
 
 /mob/living/simple_animal/hostile/retaliate/bat/crow/proc/emote_caw()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Caw"
 	emote("caw", intentional = TRUE, anthro_noise = TRUE)
 
@@ -79,12 +79,12 @@
 		return pick('sound/vo/mobs/bird/CROW_01.ogg', 'sound/vo/mobs/bird/CROW_02.ogg', 'sound/vo/mobs/bird/CROW_03.ogg')
 
 /mob/living/simple_animal/hostile/retaliate/bat/proc/fly_up()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Fly Up"
 	try_flight_move(UP)
 
 /mob/living/simple_animal/hostile/retaliate/bat/proc/fly_down()
-	set category = "Winged Form"
+	set category = "RoleUnique.Winged Form"
 	set name = "Fly Down"
 	try_flight_move(DOWN)
 
@@ -106,8 +106,8 @@
 
 /mob/living/simple_animal/hostile/retaliate/bat/crow/Initialize(mapload)
 	. = ..()
-	verbs += list(/mob/living/simple_animal/hostile/retaliate/bat/crow/proc/emote_caw,
-	/mob/living/simple_animal/hostile/retaliate/bat/crow/proc/change_stance)
+	add_verb(src, list(/mob/living/simple_animal/hostile/retaliate/bat/crow/proc/emote_caw,
+	/mob/living/simple_animal/hostile/retaliate/bat/crow/proc/change_stance))
 
 /obj/effect/decal/remains/crow
 	name = "zad remains"

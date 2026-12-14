@@ -89,7 +89,7 @@
 /datum/outfit/job/roguetown/councillor/basic/pre_equip(mob/living/carbon/human/H)
 	..()
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
-	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/councillor
+	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
 	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/random
 	pants = /obj/item/clothing/under/roguetown/tights/random
 	shoes = /obj/item/clothing/shoes/roguetown/boots
@@ -104,7 +104,7 @@
 		cloak = null
 	if(SSmapping.current_map.map_name == "Desert Town")
 		armor = /obj/item/clothing/suit/roguetown/shirt/robe/hierophant
-		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/councillor
+		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
 		shoes = /obj/item/clothing/shoes/roguetown/shalal
 		cloak = null
 

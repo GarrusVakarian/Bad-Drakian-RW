@@ -540,9 +540,22 @@ GLOBAL_LIST_INIT(antagonist_secret_roles, list(
 
 /mob/living/carbon/human/proc/do_invisibility(timeinvis)
 	animate(src, alpha = 0, time = 0 SECONDS, easing = EASE_IN)
-	src.set_invisibility_expiry(world.time + timeinvis)
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/mob/living/carbon/human, update_sneak_invis), TRUE), timeinvis)
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[src] fades back into view."), span_notice("You become visible again.")), timeinvis)
+	var/expires_at = world.time + timeinvis
+	set_invisibility_expiry(expires_at)
+	addtimer(CALLBACK(src, PROC_REF(finish_timed_invisibility), expires_at), timeinvis)
+
+/mob/living/carbon/human/proc/finish_timed_invisibility(expires_at)
+	if(mob_timers[MT_INVISIBILITY] != expires_at)
+		return FALSE
+	if(stat == DEAD)
+		invisibility = initial(invisibility)
+		animate(src, alpha = initial(alpha), time = 1 SECONDS, easing = EASE_IN)
+		addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), 1 SECONDS)
+		sneak_faded = FALSE
+		rogue_sneaking = FALSE
+	update_sneak_invis(TRUE)
+	visible_message(span_warning("[src] fades back into view."), span_notice("You become visible again."))
+	return TRUE
 
 /mob/living/carbon/human/proc/create_walk_to(duration, mob/living/walk_to)
 	ADD_TRAIT(src, TRAIT_MOVEMENT_BLOCKED, VAMPIRE_TRAIT)

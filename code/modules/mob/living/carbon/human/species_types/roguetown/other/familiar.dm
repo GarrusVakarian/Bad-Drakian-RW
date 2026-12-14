@@ -46,10 +46,10 @@
 	setMovetype(movement_type | FLYING)
 	update_turf_movespeed(loc)
 	apply_status_effect(/datum/status_effect/debuff/winged_flight/innate, flight_time)
-	verbs |= list(
+	add_verb(src, list(
 		/mob/living/carbon/human/species/familiar/proc/fly_up,
 		/mob/living/carbon/human/species/familiar/proc/fly_down
-	)
+	))
 
 /// Grant this body's starting abilities after the player's mind arrives.
 /mob/living/carbon/human/species/familiar/proc/grant_awakening_abilities()

@@ -141845,6 +141845,55 @@
 /obj/structure/fluff/railing/border/north,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town/manor)
+"dYW" = (
+/obj/item/clothing/shoes/roguetown/boots/leather/reinforced/atgervi,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/indoors/cave)
+"guz" = (
+/obj/structure/rack/rogue/shelf/big{
+	icon_state = "shelf_biggest";
+	pixel_y = 0
+	},
+/obj/structure/rack/rogue/shelf,
+/obj/item/reagent_containers/glass/bottle/rogue/beer/nred,
+/obj/item/reagent_containers/glass/bottle/rogue/beer/hammerholdmead{
+	pixel_y = 32
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/under/town/basement/tavern)
+"lnG" = (
+/obj/structure/fermentation_keg/hammerholdmead,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/under/cave)
+"slm" = (
+/obj/item/carvedgem/porcelain/bust{
+	pixel_y = 13;
+	pixel_x = 25
+	},
+/obj/structure/rack/rogue/shelf{
+	pixel_x = 32;
+	pixel_y = 0
+	},
+/obj/item/reagent_containers/glass/bottle/rogue/beer/hammerholdmead{
+	pixel_x = 40;
+	pixel_y = 15
+	},
+/obj/item/reagent_containers/glass/cup/silver/small{
+	pixel_x = 33;
+	pixel_y = 10
+	},
+/obj/structure/chair/wood/rogue/chair5{
+	pixel_y = 8;
+	dir = 8;
+	pixel_x = 5
+	},
+/obj/machinery/light/rogue/candle,
+/turf/open/floor/rogue/ruinedwood/herringbone_clear,
+/area/rogue/indoors)
+"tAh" = (
+/obj/structure/fermentation_keg/hammerholdmead,
+/turf/open/floor/rogue/dirt,
+/area/rogue/under/town/basement/keep)
 (1,1,1) = {"
 yjO
 yjO
@@ -208965,7 +209014,7 @@ fOi
 tUS
 tUS
 kgw
-eqb
+guz
 vKP
 vKP
 yjV
@@ -246429,7 +246478,7 @@ eWv
 eWv
 wCC
 wCC
-eVz
+tAh
 fXM
 iad
 tBq
@@ -258714,7 +258763,7 @@ fnC
 fnC
 fnC
 fnC
-gjN
+dYW
 spf
 qPv
 qPv
@@ -439118,7 +439167,7 @@ tVb
 ukC
 ctf
 tVb
-puv
+slm
 wCg
 tVb
 oMB
@@ -546918,7 +546967,7 @@ xDF
 tUA
 htN
 htN
-iBq
+lnG
 hlM
 htN
 htN

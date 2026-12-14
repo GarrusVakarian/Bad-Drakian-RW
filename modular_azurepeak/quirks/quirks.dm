@@ -615,8 +615,8 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 
 /datum/quirk/secondvoice/apply_to_human(mob/living/carbon/human/recipient)
 	recipient.second_voice_bark = recipient.client?.prefs?.second_voice_bark?.Copy()
-	recipient.verbs += /mob/living/carbon/human/proc/changevoice
-	recipient.verbs += /mob/living/carbon/human/proc/swapvoice
+	add_verb(recipient, /mob/living/carbon/human/proc/changevoice)
+	add_verb(recipient, /mob/living/carbon/human/proc/swapvoice)
 
 /datum/quirk/ugly
 	name = "Ugly"
@@ -660,3 +660,15 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	recipient.anal_virginity = TRUE
 	recipient.AddComponent(/datum/component/virgin_nerves)
 	recipient.AddComponent(/datum/component/anal_inexperience)
+
+/datum/quirk/resident
+	name = "Resident"
+	desc = "I'm a resident of these lands. I have an account in the city's treasury and a home in the city."
+	point_cost = 2
+	added_traits = list(TRAIT_RESIDENT)
+	incompatible_traits = list(TRAIT_RESIDENT)
+	incompatible_virtues = list(/datum/virtue/utility/resident)
+
+/datum/quirk/resident/handle_traits(mob/living/carbon/human/recipient)
+	ADD_TRAIT(recipient, TRAIT_RESIDENT, /datum/quirk/resident)
+	recipient.apply_resident_benefits()

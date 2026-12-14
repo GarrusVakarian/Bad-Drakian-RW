@@ -69,12 +69,20 @@
 	var/invalidated = FALSE
 	var/organ_slot
 	var/obj/item/organ/expected_organ
+	var/obj/item/bodypart/expected_head
+	var/obj/item/bodypart/taur/expected_taur
+	var/atom/reflection_source
+	var/needs_reflection = FALSE
 
-/datum/instant_transform_session/New(mob/living/carbon/human/human)
+/datum/instant_transform_session/New(mob/living/carbon/human/human, atom/reflection)
 	. = ..()
 	body = human
 	player = human.client
 	owner = human.mind
+	expected_head = human.get_bodypart(BODY_ZONE_HEAD)
+	expected_taur = human.get_taur_tail()
+	reflection_source = reflection
+	needs_reflection = !isnull(reflection)
 	RegisterSignal(body, list(COMSIG_MOB_LOGOUT, COMSIG_MIND_TRANSFER, COMSIG_SPECIES_LOSS, COMSIG_QDELETING), PROC_REF(invalidate))
 
 /datum/instant_transform_session/proc/invalidate()
@@ -86,9 +94,21 @@
 		return FALSE
 	if(!body.dna || !body.dna.species || body.is_shapeshift_shell() || body.incapacitated())
 		return FALSE
+	if(body.get_bodypart(BODY_ZONE_HEAD) != expected_head || body.get_taur_tail() != expected_taur)
+		return FALSE
+	if(needs_reflection && !can_use_reflection())
+		return FALSE
 	if(organ_slot && body.getorganslot(organ_slot) != expected_organ)
 		return FALSE
 	return !expected_organ || (!QDELETED(expected_organ) && expected_organ.owner == body)
+
+/datum/instant_transform_session/proc/can_use_reflection()
+	if(QDELETED(reflection_source) || !HAS_TRAIT(body, TRAIT_MIRROR_MAGIC) || !(body.mobility_flags & MOBILITY_UI))
+		return FALSE
+	if(isturf(reflection_source))
+		return istype(reflection_source, /turf/open/water) && (body.loc == reflection_source || body.Adjacent(reflection_source))
+	var/obj/mirror = reflection_source
+	return istype(mirror) && !mirror.obj_broken && in_range(mirror, body) && (!istype(mirror, /obj/item/handmirror) || (mirror in body.held_items))
 
 /datum/instant_transform_session/proc/has_control()
 	return player && !QDELETED(owner) && body.client == player && player.mob == body && body.mind == owner && owner.current == body
@@ -111,4 +131,7 @@
 	player = null
 	owner = null
 	expected_organ = null
+	expected_head = null
+	expected_taur = null
+	reflection_source = null
 	return ..()

@@ -69,6 +69,13 @@
 		H.set_blindness(0)
 		switch(subtype_choice)
 			if("Chosen of Matthios")
+				if(H.client)
+					var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as null|anything in list("Quarterstaff", "Longsword")
+					if(QDELETED(H))
+						return
+					if(H.client && weapon_choice == "Longsword")
+						r_hand = /obj/item/rogueweapon/sword/long
+						beltl = /obj/item/rogueweapon/scabbard/sword
 				ADD_TRAIT(H, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
 				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_JOURNEYMAN, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_EXPERT, TRUE)

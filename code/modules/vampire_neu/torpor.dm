@@ -39,11 +39,6 @@
 		return vampire.mind
 	return mind_ref?.resolve()
 
-/datum/component/vampire_torpor/proc/get_generation()
-	var/datum/mind/vampire_mind = get_mind()
-	var/datum/antagonist/vampire/vamp_datum = vampire_mind?.has_antag_datum(/datum/antagonist/vampire)
-	return vamp_datum ? vamp_datum.generation : GENERATION_NEONATE
-
 /datum/component/vampire_torpor/proc/notify(message)
 	var/datum/mind/vampire_mind = get_mind()
 	to_chat(vampire_mind?.current || parent, message)
@@ -61,8 +56,8 @@
 	SIGNAL_HANDLER
 	if(final_death || source.stat == DEAD)
 		return
-	// the same crit that drops a mortal drops a vampire, only they slip into torpor instead
-	if(source.health > source.crit_threshold)
+	// the same crit that drops a mortal drops a vampire, only they slip into torpor instead. Being bled dry counts
+	if(source.health > source.crit_threshold && !lacks_blood(source, BLOOD_VOLUME_SURVIVE))
 		return
 	// we're in the middle of updatehealth() here, keep whatever starting torpor sets off out of it
 	INVOKE_ASYNC(src, PROC_REF(put_under), source)
@@ -75,6 +70,10 @@
 	INVOKE_ASYNC(src, PROC_REF(put_under), source, TRUE)
 	return COMPONENT_CANCEL_DEATH
 
+/// Are you actually missing blood and do you need it
+/datum/component/vampire_torpor/proc/lacks_blood(mob/living/carbon/human/source, threshold)
+	return source.get_blood_volume() <= threshold && !HAS_TRAIT(source, TRAIT_BLOODLOSS_IMMUNE)
+
 /// Whether torpor can take hold of them, rather than letting them die
 /datum/component/vampire_torpor/proc/can_put_under(mob/living/carbon/human/source)
 	if(source.has_status_effect(/datum/status_effect/vampire_torpor))
@@ -82,7 +81,7 @@
 	return source.get_bodypart(BODY_ZONE_HEAD) && source.getorganslot(ORGAN_SLOT_BRAIN)
 
 /datum/component/vampire_torpor/proc/put_under(mob/living/carbon/human/source, from_death = FALSE)
-	if(QDELETED(source) || source.stat == DEAD || final_death || (!from_death && source.health > source.crit_threshold) || !can_put_under(source))
+	if(QDELETED(source) || source.stat == DEAD || final_death || (!from_death && source.health > source.crit_threshold && !lacks_blood(source, BLOOD_VOLUME_SURVIVE)) || !can_put_under(source))
 		return
 	var/datum/status_effect/vampire_torpor/torpor = source.has_status_effect(/datum/status_effect/vampire_torpor)
 	if(!torpor)

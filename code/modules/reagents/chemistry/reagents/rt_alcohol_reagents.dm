@@ -414,7 +414,7 @@
 	color = "#543633"
 	quality = DRINK_GOOD
 
-/datum/reagent/consumable/ethanol/gronnmead
+/datum/reagent/consumable/ethanol/hammerholdmead
 	name = "Ragnar's Brew"
 	boozepwr = 35
 	taste_description = "notes of honey and red berries" //I love red mead ok...
@@ -587,3 +587,7 @@
 	taste_description = "rich sweetness, subtle citrus, and a delectable floral undertone"
 	color = "#F1BFBA"
 	quality = DRINK_VERYGOOD
+
+// Legacy paths used by existing maps or saved data.
+/datum/reagent/consumable/ethanol/gronnmead
+	parent_type = /datum/reagent/consumable/ethanol/hammerholdmead

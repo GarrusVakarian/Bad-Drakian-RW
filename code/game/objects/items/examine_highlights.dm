@@ -210,10 +210,10 @@
 /obj/item/clothing/neck/roguetown/dragon_scale/get_examine_highlight_status()
 	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ALARMING, HERESYDESC_MATTHIOS_ICON)
 
-/obj/item/clothing/neck/roguetown/psicross/abyssor/gronn/get_examine_highlight_status()
+/obj/item/clothing/neck/roguetown/psicross/abyssor/pagan/get_examine_highlight_status()
 	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ODD, HERESYDESC_GRONN)
 
-/obj/item/clothing/neck/roguetown/psicross/dendor/gronn/get_examine_highlight_status()
+/obj/item/clothing/neck/roguetown/psicross/dendor/pagan/get_examine_highlight_status()
 	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ODD, HERESYDESC_GRONN)
 
 /obj/item/clothing/neck/roguetown/psicross/inhumen/get_examine_highlight_status()
@@ -225,7 +225,7 @@
 /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha/get_examine_highlight_status()
 	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_SUSPICIOUS, HERESYDESC_BAOTHA_ICON)
 
-/obj/item/clothing/neck/roguetown/psicross/inhumen/baotha/gronn/get_examine_highlight_status()
+/obj/item/clothing/neck/roguetown/psicross/inhumen/baotha/pagan/get_examine_highlight_status()
 	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ODD, HERESYDESC_GRONN)
 
 /obj/item/clothing/neck/roguetown/psicross/inhumen/bronze/get_examine_highlight_status()
@@ -237,19 +237,19 @@
 /obj/item/clothing/neck/roguetown/psicross/inhumen/graggar/get_examine_highlight_status()
 	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_SUSPICIOUS, HERESYDESC_GRAGGAR_ICON)
 
-/obj/item/clothing/neck/roguetown/psicross/inhumen/graggar/gronn/get_examine_highlight_status()
+/obj/item/clothing/neck/roguetown/psicross/inhumen/graggar/pagan/get_examine_highlight_status()
 	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ODD, HERESYDESC_GRONN)
 
-/obj/item/clothing/neck/roguetown/psicross/inhumen/gronn/get_examine_highlight_status()
+/obj/item/clothing/neck/roguetown/psicross/inhumen/pagan/get_examine_highlight_status()
 	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ODD, HERESYDESC_GRONN)
 
 /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/get_examine_highlight_status()
 	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_SUSPICIOUS, HERESYDESC_MATTHIOS_ICON)
 
-/obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gronn/get_examine_highlight_status()
+/obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/pagan/get_examine_highlight_status()
 	return list(EXAMINEHIGHLIGHT_HERESYSEVERITY_ODD, HERESYDESC_GRONN)
 
-/obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gronn/generic/get_examine_highlight_status()
+/obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/pagan/generic/get_examine_highlight_status()
 	return null
 
 /obj/item/clothing/neck/roguetown/psicross/weeping/get_examine_highlight_status()

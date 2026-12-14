@@ -76,7 +76,7 @@
 
 /mob/living/carbon/human/proc/who_targets() // Verb for the assassin to remember their targets.
 	set name = "Remember Targets"
-	set category = "Graggar"
+	set category = "RoleUnique.Graggar"
 	if(!mind || !HAS_TRAIT(src, TRAIT_ASSASSIN))
 		return
 	mind.recall_targets(src)
@@ -87,7 +87,7 @@
 
 /mob/living/carbon/human/proc/locate_profane_dagger()
 	set name = "Locate Dagger"
-	set category = "Graggar"
+	set category = "RoleUnique.Graggar"
 	var/datum/antagonist/assassin/assassin = mind?.has_antag_datum(/datum/antagonist/assassin)
 	if(!istype(assassin) || !client || incapacitated())
 		return
@@ -124,7 +124,7 @@
 
 /mob/living/carbon/human/proc/draw_graggar_sigil()
 	set name = "Draw Blood Sigil"
-	set category = "Graggar"
+	set category = "RoleUnique.Graggar"
 	if(incapacitated() || stat >= UNCONSCIOUS)
 		return
 	if(!get_bleed_rate())
@@ -178,8 +178,8 @@
 	if(owner.current)
 		for(var/trait in traits_assassin)
 			REMOVE_TRAIT(owner.current, trait, TRAIT_GENERIC)
-		owner.current.verbs -= /mob/living/carbon/human/proc/address_assassin_mark
-		owner.current.verbs -= /mob/living/carbon/human/proc/locate_profane_dagger
+		remove_verb(owner.current, /mob/living/carbon/human/proc/address_assassin_mark)
+		remove_verb(owner.current, /mob/living/carbon/human/proc/locate_profane_dagger)
 	if(!silent && owner.current)
 		to_chat(owner.current,"<span class='danger'>The red fog in my mind is fading. I am no longer an [name]!</span>")
 	return ..()
@@ -188,10 +188,10 @@
 	if(!user)
 		return
 	var/mob/living/carbon/human/H = user
-	H.verbs |= /mob/living/carbon/human/proc/who_targets
-	H.verbs |= /mob/living/carbon/human/proc/address_assassin_mark
-	H.verbs |= /mob/living/carbon/human/proc/draw_graggar_sigil
-	H.verbs |= /mob/living/carbon/human/proc/locate_profane_dagger
+	add_verb(H, /mob/living/carbon/human/proc/who_targets)
+	add_verb(H, /mob/living/carbon/human/proc/address_assassin_mark)
+	add_verb(H, /mob/living/carbon/human/proc/draw_graggar_sigil)
+	add_verb(H, /mob/living/carbon/human/proc/locate_profane_dagger)
 
 /datum/antagonist/assassin/roundend_report()
 	var/traitorwin = completed_reckoning
@@ -259,7 +259,7 @@
 
 /mob/living/carbon/human/proc/address_assassin_mark(mob/living/carbon/human/target as mob in oview(1))
 	set name = "Address Mark"
-	set category = "Graggar"
+	set category = "RoleUnique.Graggar"
 	var/datum/antagonist/assassin/assassin = mind?.has_antag_datum(/datum/antagonist/assassin)
 	if(!istype(assassin) || !can_address_assassin_mark(target))
 		return

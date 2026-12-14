@@ -145,7 +145,7 @@
 	if(!curse)
 		return FALSE
 
-	var/resists_silver = werewolf ? !istype(werewolf, /datum/antagonist/werewolf/lesser) : (vampire.generation >= GENERATION_METHUSELAH || HAS_TRAIT(src, TRAIT_BLOODPOOL_BORN))
+	var/resists_silver = werewolf ? !istype(werewolf, /datum/antagonist/werewolf/lesser) : (get_vampire_generation() >= GENERATION_METHUSELAH || HAS_TRAIT(src, TRAIT_BLOODPOOL_BORN))
 	if(resists_silver || vampire)
 		var/datum/mind/recipient_mind = mind
 		var/client/recipient_client = client

@@ -72,6 +72,7 @@
 /datum/outfit/job/roguetown/magician/choose_loadout(mob/living/carbon/human/H)
 	. = ..()
 	if(H.age == AGE_OLD)
+		ADD_TRAIT(H, TRAIT_ARCYNE_SAGE, TRAIT_GENERIC)
 		H.adjust_skillrank_up_to(/datum/skill/magic/arcane, 6, TRUE)
 		H.change_stat(STATKEY_SPD, -1)
 		H.change_stat(STATKEY_INT, 1)

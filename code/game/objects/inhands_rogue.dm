@@ -1,3 +1,5 @@
+#define ONMOB_SPRITE_CACHE_LEN 512
+
 /obj/item
 	/// A lazylist to store inhands data.
 	/// A lazylist to store inhands data.
@@ -5,6 +7,8 @@
 	var/d_type = "blunt"
 //#ifdef TESTSERVER
 	var/force_reupdate_inhand = TRUE
+	/// Custom generators opt out if they use inputs beyond the standard render key.
+	var/share_onmob_sprite = TRUE
 	/// Sanity for smelteries to avoid runtimes, if this is a bar smelted through ore for exp gain
 	var/smelted = FALSE
 	/// Determines whether this item is silver or not.
@@ -39,20 +43,41 @@
 	icon = 'icons/roguetown/misc/64x64.dmi'
 
 /obj/item/proc/getmoboverlay(tag, prop, behind = FALSE, mirrored = FALSE)
-	var/used_index = icon_state
-	var/extra_index = get_extra_onmob_index()
-	if(extra_index) //WIP, unimplemented
-		used_index += extra_index
-	if(HAS_BLOOD_DNA(src))
-		used_index += "_b"
 	var/static/list/onmob_sprites = list()
-	var/icon/onmob = onmob_sprites["[tag][behind][mirrored][used_index]"]
-	if(!onmob || force_reupdate_inhand)
-		if(force_reupdate_inhand)
-			has_behind_state = null
-		onmob = fcopy_rsc(generateonmob(tag, prop, behind, mirrored))
-		onmob_sprites["[tag][behind][mirrored][used_index]"] = onmob
+	var/cache_key = get_onmob_sprite_key(tag, prop, behind, mirrored)
+	if(cache_key)
+		var/icon/cached = onmob_sprites[cache_key]
+		if(cached)
+			return cached
+
+	var/icon/rendered = generateonmob(tag, prop, behind, mirrored)
+	if(!rendered)
+		return null
+	var/icon/onmob = fcopy_rsc(rendered)
+	if(cache_key && onmob)
+		onmob_sprites[cache_key] = onmob
+		trim_cache(onmob_sprites, ONMOB_SPRITE_CACHE_LEN)
 	return onmob
+
+/// Cache file-backed sprites using the inputs baked into the icon. Callers apply their own layers and offsets.
+/obj/item/proc/get_onmob_sprite_key(tag, list/prop, behind, mirrored)
+	if(!share_onmob_sprite || !is_static_onmob_icon(icon) || (color && !istext(color)))
+		return null
+	// A missing source can fall back to flattening the full item appearance.
+	if(!check_state_in_icon(icon_state, icon))
+		return null
+
+	var/list/details
+	for(var/image/detail as anything in overlays)
+		if(!is_static_onmob_icon(detail.icon) || (detail.color && !istext(detail.color)))
+			return null
+		LAZYADD(details, list(list("\ref[detail.icon]", detail.icon_state, detail.color)))
+
+	return json_encode(list("[type]", "\ref[icon]", icon_state, color, tag, behind, mirrored, prop, details))
+
+/// Generated icon resources can pass isfile() without a stable asset path.
+/proc/is_static_onmob_icon(icon_source)
+	return isfile(icon_source) && copytext("[icon_source]", -4) == ".dmi"
 
 /obj/item/proc/get_extra_onmob_index()
 	//perhaps in the future: force items like flasks to use getflaticon to get their filled states and drinking cups too. that's all
@@ -104,8 +129,6 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 		GLOB.icon_state_cache[checkkey] = check
 	. = check[checkstate]
 
-/obj/item/var/has_behind_state
-
 /obj/item/proc/generateonmob(tag, prop, behind = FALSE, mirrored = FALSE, used_index = null)
 	if(!used_index)
 		used_index = icon_state
@@ -118,14 +141,9 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	var/icon/blended
 	var/skipoverlays = FALSE
 
-	if(behind)
-		if(isnull(has_behind_state))
-			has_behind_state = check_state_in_icon("[used_index]_behind", icon)
-		if(has_behind_state)
-			blended = icon("icon"=icon, "icon_state"="[used_index]_behind")
-			skipoverlays = TRUE
-		else
-			blended = icon("icon"=icon, "icon_state"=used_index)
+	if(behind && check_state_in_icon("[used_index]_behind", icon))
+		blended = icon("icon"=icon, "icon_state"="[used_index]_behind")
+		skipoverlays = TRUE
 	else
 		blended = icon("icon"=icon, "icon_state"=used_index)
 
@@ -226,7 +244,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 		if(mirrored)
 			holder.Flip(mirror_flip)
 
-		returned.Blend(holder, ICON_OVERLAY, x=px, y=py) // All icon blending is done during init
+		returned.Blend(holder, ICON_OVERLAY, x=px, y=py)
 
 	return returned
 
@@ -709,7 +727,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	LI.update_inv_back()
 
 /client/verb/give_me_money()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "GiveMeMoney"
 	if(mob)
 		var/turf/T = get_turf(mob)
@@ -717,7 +735,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 			new /obj/item/roguecoin/gold/pile(T)
 /*
 /client/verb/wwolf()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "Werewolf"
 	if(mob.mind)
 		if(mob.mind.has_antag_datum(/datum/antagonist/werewolf, TRUE))
@@ -728,7 +746,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 */
 
 /client/verb/zoomtest()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "ZoomTest"
 	if(mob)
 		if(iscarbon(mob))
@@ -742,7 +760,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 				animate(transform = -newmatrix, time = 5, easing = QUAD_EASING)
 
 /client/verb/zoomteststop()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "ZoomTestEnd"
 	if(mob)
 		if(iscarbon(mob))
@@ -754,7 +772,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 
 #ifdef TESTING
 /client/verb/door_test_button()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "door_test_button"
 	if(mob)
 		var/mob/M = mob
@@ -851,3 +869,5 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 		var/icon/source = icon(icon, icon_state)
 		. = source.Height() || 32
 		sizes[key] = .
+
+#undef ONMOB_SPRITE_CACHE_LEN

@@ -44,15 +44,9 @@ if ! { [ -x "$has_git" ] && [ -x "$has_cmake" ] && [ -x "$has_gpp" ] && [ -f "/u
 	fi
 fi
 
-#update rust-g
+# Fetch the pinned release from its source even if the existing checkout has a different origin.
 if [ ! -d "rust-g" ]; then
-	echo "Cloning rust-g..."
-	git clone https://github.com/tgstation/rust-g
-else
-	echo "Fetching rust-g..."
-	cd rust-g
-	git fetch
-	cd ..
+	git init rust-g
 fi
 
 #update BSQL
@@ -68,7 +62,8 @@ fi
 
 echo "Deploying rust-g..."
 cd rust-g
-git checkout $RUST_G_VERSION
+git fetch "$RUST_G_REPO" "refs/tags/$RUST_G_VERSION"
+git checkout --detach FETCH_HEAD
 ~/.cargo/bin/cargo build --release
 mv target/release/librust_g.so $1/rust_g
 cd ..

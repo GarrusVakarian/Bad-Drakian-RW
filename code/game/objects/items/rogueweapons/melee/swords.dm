@@ -71,7 +71,7 @@
 /datum/intent/sword/thrust/heavy
 	name = "heavy thrust"
 	icon_state = "inlunge"
-	penfactor = 60//on azure this is supposed to pen blacksteel so 60 + 30 wielded comes to 90... 
+	penfactor = 60//on azure this is supposed to pen blacksteel so 60 + 30 wielded comes to 90...
 	damfactor = 1.3
 	swingdelay = 0.9 SECONDS
 
@@ -596,7 +596,7 @@
 	icon_state = "sbroadsword"
 	sheathe_icon = "sbroadsword"
 	max_blade_int = 330 //Sharper than a longsword, but with reduced defense. The use of steel balances its integrity out with a slight +10 bonus.
-	max_integrity = 160 
+	max_integrity = 160
 	wdefense_wbonus = 3
 	smeltresult = /obj/item/ingot/steel
 
@@ -1658,7 +1658,7 @@
 	name = "hunting sword"
 	desc = "A basic single-edge sword that is usually used to finish off hunted game. It excels at slicing and chopping, and it's made of iron. \
 	It's a fairly reliable and affordable self-defense weapon."
-	icon_state = "imesser"
+	icon_state = "ihunting"
 	minstr = 4
 	wdefense = 2
 	wlength = WLENGTH_NORMAL
@@ -1711,6 +1711,23 @@
 	sheathe_icon = "bs_messer"
 	max_blade_int = 300
 	wbalance = WBALANCE_SWIFT
+
+/obj/item/rogueweapon/sword/short/hammerhold
+	name = "hammerholdian hinterblade"
+	desc = "Due to the shortage of forged steel in the Highlands, their iron blades have become hardier and thicker than what one may see elsewhere. The \
+	favoured weapon of choice for any able-bodied northman of Hammerhold, the hinterblade is the heftier, unwieldy cousin of the arming sword."
+	possible_item_intents = list(/datum/intent/sword/cut/militia, /datum/intent/sword/chop/militia, /datum/intent/sword/thrust/short, /datum/intent/sword/strike/bad)
+	icon_state = "hammerholdsword"
+	sheathe_icon = "swordshort"
+	gripped_intents = null
+	minstr = 10 //NO TWINKS!!
+	wdefense = 3 // Use it with a shield jackass
+	wlength = WLENGTH_SHORT
+	w_class = WEIGHT_CLASS_NORMAL
+	wbalance = WBALANCE_HEAVY
+
+	grid_width = 32
+	grid_height = 96
 
 /obj/item/rogueweapon/sword/sabre
 	name = "sabre"
@@ -3024,7 +3041,7 @@
 	max_integrity = 200//50 more than the standard rhomphaia
 	possible_item_intents = list(/datum/intent/sword/cut/falx, /datum/intent/sword/thrust/hook, /datum/intent/sword/chop/falx, /datum/intent/sword/disarm)
 	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/chop/militia, /datum/intent/pick/bad, /datum/intent/sword/disarm/range)//longer range, two hands on sword makes for better chop, if slower. Shitty pick using our weird spikes
-	alt_intents = null 
+	alt_intents = null
 	wdefense_wbonus = 4
 	bigboy = TRUE
 	special = /datum/special_intent/shin_swipe
@@ -3037,7 +3054,7 @@
 	icon = 'icons/roguetown/weapons/swords64.dmi'
 	icon_state = "drowshotel"
 	sheathe_icon = "drowshotel"
-	alt_intents = null 
+	alt_intents = null
 	possible_item_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/chop/long, /datum/intent/dagger/sucker_punch)
 	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/sword/chop/long, /datum/intent/dagger/sucker_punch)
 	force = 27
@@ -3121,7 +3138,7 @@
 	desc = "This flowing sword is of classic elven design. Durable metallurgy create a fine parrying blade."
 	icon_state = "elfsword"
 	wdefense = 9 // Better defense than the elven saber.
-	max_integrity = 200 
+	max_integrity = 200
 	max_blade_int = 300 // High integrity and higher sharpness than a shortsword to parry longer without significant damage decay.
 	sellprice = 40
 	sheathe_icon = "elfsword"
@@ -3261,3 +3278,76 @@
 	playsound(user, 'sound/items/knife_open.ogg', 50, TRUE)
 	user.update_a_intents()
 	update_icon()
+
+//Banded iron sword that I don't want to chuck in the middle of the file again
+/obj/item/rogueweapon/sword/short/iron/banded
+	name = "banded iron sword"
+	desc = "A rather heavy slab of iron for separating brigands from their ill-gotten gold. It's extremely heavy and only really allows for cutting, \
+	yet it swings surprisingly fast - at the cost of force output."
+	icon_state = "bandedsword"
+	possible_item_intents = list(
+		/datum/intent/sword/cut/short/banded,
+		/datum/intent/sword/chop/powerstrike
+		)
+	wdefense = 4
+	minstr = 10
+	force = 7	//This sword gets its real damage values from its intents. IYKYK.
+	max_blade_int = 350	//You're gonna cut. A lot.
+	max_integrity = 110	//Iron arming sword + 10
+	pickup_sound = 'sound/foley/equip/scrap_equip.ogg'
+	equip_sound = 'sound/foley/equip/scrap_equip.ogg'
+
+/datum/intent/sword/cut/rend
+	name = "rend"
+	icon_state = "inrend"
+	attack_verb = list("rends", "cleaves")
+	animname = "chop"
+	blade_class = BCLASS_CHOP
+	hitsound = list('sound/combat/hits/bladed/genchop (1).ogg', 'sound/combat/hits/bladed/genchop (2).ogg', 'sound/combat/hits/bladed/genchop (3).ogg')
+	reach = 1
+	swingdelay = 15
+	penfactor = 0
+	damfactor = 2.5
+	clickcd = CLICK_CD_CHARGED
+	no_early_release = TRUE
+	item_d_type = "slash"
+	misscost = 10
+	intent_intdamage_factor = 0.05
+	demolition_mod = 0.05
+
+/obj/item/rogueweapon/sword/long/exe/sawtooth
+	name = "sawtoothed slab-sword"
+	desc = "A slab of steel with a set of jagged, serrated protrusions haphazardly melded into the blade; \
+	The perforations are irregular and uneven, suggesting that its length was hewn out of several mismatched blades melted and attached to a hefty hilt."
+	possible_item_intents = list(/datum/intent/sword/chop/heavy, /datum/intent/sword/thrust/heavy, /datum/intent/sword/cut, /datum/intent/sword/strike)
+	gripped_intents = list(/datum/intent/sword/cut/militia, /datum/intent/maul/spiked, /datum/intent/axe/split,	/datum/intent/sword/cut/rend)
+	alt_intents = null
+	icon = 'icons/roguetown/weapons/swords64.dmi'
+	icon_state = "sawtooth"
+	minstr = 12
+	wdefense_wbonus = 5
+	wbalance = WBALANCE_HEAVY
+	slot_flags = ITEM_SLOT_BACK
+	swingsound = BLADEWOOSH_HUGE
+	smeltresult = /obj/item/ingot/iron
+	max_blade_int = 330
+	special = /datum/special_intent/greatsword_swing
+
+/datum/intent/sword/chop/powerstrike
+	name = "power strike"
+	desc = "Heft your nine-pound iron sword backwards and slam it down into your opponent for a devastating blow... As long as you land it. Keeping the attack ready costs stamina."
+	attack_verb = list("power-strikes")
+	chargetime = 7
+	swingdelay = 9
+	min_intent_damage = 30
+	max_intent_damage = 32
+	penfactor = 30
+	chargedrain = 1.2
+
+/datum/intent/sword/cut/short/banded
+	name = "flurry"
+	desc = "Swing your sword wildly without much purpose to deal a static amount of damage."
+	clickcd = 4		//Faster than a sabre
+	damfactor = 2.17	//Base damage of 15
+	max_intent_damage = 16 //Never better than ANY real sword
+	min_intent_damage = 7.5	//I've decided after testing that even with the big sharpness buff you'll still get cucked out of your damage pretty fast. This is a stopgap that leaves you at ~50% minimum damage.
