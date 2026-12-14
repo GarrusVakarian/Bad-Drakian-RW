@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Limb implantation explains when a prosthetic or an intact limb is blocking the replacement."
