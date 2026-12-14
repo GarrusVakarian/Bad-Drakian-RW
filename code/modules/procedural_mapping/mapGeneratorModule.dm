@@ -35,7 +35,7 @@
 
 //Place a spawnable atom or turf on this turf
 /datum/mapGeneratorModule/proc/place(turf/T)
-	if(!T)
+	if(!T || T.no_map_generation)
 		return 0
 	var/clustering = 0
 	var/skipLoopIteration = FALSE

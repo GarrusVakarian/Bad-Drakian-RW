@@ -53,20 +53,14 @@
 
 /datum/component/storage/concrete/roguetown/hat/update_icon()
 	. = ..()
-	var/obj/our_parent = real_location()
-	if(ismob(our_parent.loc))
-		var/mob/parent_mob = our_parent.loc
-		parent_mob.update_inv_head()
-		if(iscarbon(parent_mob))
-			var/mob/living/carbon/C = parent_mob
-			if(C.wear_mask == our_parent)
-				C.update_inv_wear_mask()
+	var/obj/item/clothing/head/hat = real_location()
+	if(istype(hat))
+		hat.refresh_stored_overlays()
 
 /datum/component/storage/concrete/roguetown/hat/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
 	if(!istype(storing) || is_type_in_list(storing, cant_hold))
 		return FALSE
-	// we only want aesthetically head items, like flowercrowns, to be addable
-	if(!(storing.slot_flags & (ITEM_SLOT_HEAD|ITEM_SLOT_MASK|ITEM_SLOT_NECK)))
+	if(!(storing.slot_flags & (ITEM_SLOT_HEAD|ITEM_SLOT_MASK|ITEM_SLOT_NECK)) && !istype(storing, /obj/item/legwears))
 		return FALSE
 	// any sort of armoured item is forbidden, it's aesthetic only
 	if(storing.armor?.stab > 0 || storing.armor?.blunt > 0)
@@ -141,9 +135,7 @@
 /obj/item/clothing/head/proc/toggle_stored_visibility(obj/item/clothing/C, mob/user)
 	C.item_flags ^= NOT_SHOW_IN_STORAGE
 	to_chat(user, span_info("[C] will be [(C.item_flags & NOT_SHOW_IN_STORAGE) ? "hidden" : "visible"] on \the [src]."))
-	if(ismob(loc))
-		var/mob/wearer = loc
-		wearer.update_inv_head()
+	refresh_stored_overlays()
 
 ///Cycles where an item held in aesthetic storage is drawn: over the hat, under the hat, or under the hair.
 /obj/item/clothing/head/proc/cycle_stored_layer(obj/item/clothing/C, mob/user)
@@ -155,9 +147,17 @@
 			to_chat(user, span_info("I wear \the [C] under \the [src]."))
 		if(STORED_LAYER_UNDER_HAIR)
 			to_chat(user, span_info("I wear \the [C] under my hair."))
-	if(ismob(loc))
-		var/mob/wearer = loc
-		wearer.update_inv_head()
+	refresh_stored_overlays()
+
+/obj/item/clothing/head/proc/refresh_stored_overlays()
+	if(!ismob(loc))
+		return
+	var/mob/wearer = loc
+	wearer.update_inv_head()
+	if(iscarbon(wearer))
+		var/mob/living/carbon/C = wearer
+		if(C.wear_mask == src)
+			C.update_inv_wear_mask()
 
 ///Mob-level overlays for stored items layered away from the hat. A child overlay can never sort against hair, so these can't be nested in the hat.
 /obj/item/clothing/head/proc/build_layered_stored_icons(default_layer, default_icon_file)

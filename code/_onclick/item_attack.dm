@@ -217,14 +217,10 @@
 	//We have Guard / Clash active, and are hitting someone who doesn't. Cheesing a 'free' hit with a defensive buff is a no-no. You get punished.
 	if(user.has_status_effect(/datum/status_effect/buff/clash) && !M.has_status_effect(/datum/status_effect/buff/clash))
 		bad_guard = TRUE
-	if(M.has_status_effect(/datum/status_effect/buff/clash) && M.get_active_held_item() && ishuman(M) && !bad_guard)
-		var/mob/living/carbon/human/HM = M
-		var/obj/item/IM = M.get_active_held_item()
-		var/obj/item/IU
-		if(user.used_intent.masteritem)
-			IU = user.used_intent.masteritem
-		HM.process_clash(user, IM, IU)
-		return
+	if(ishuman(M) && !bad_guard)
+		var/mob/living/carbon/human/defender = M
+		if(defender.process_clash(user, src))
+			return
 	if(bad_guard)
 		if(ishuman(user))
 			var/mob/living/carbon/human/H = user
@@ -383,7 +379,7 @@
 	return FALSE
 
 
-/proc/get_complex_damage(obj/item/I, mob/living/user, blade_dulling, turf/closed/mineral/T)
+/proc/get_complex_damage(obj/item/I, mob/living/user, blade_dulling, turf/closed/mineral/T, datum/intent/damage_intent)
 	var/dullfactor = 1
 	if(!I?.force)
 		return 0
@@ -391,6 +387,8 @@
 	testing("startforce [newforce]")
 	if(!istype(user))
 		return newforce
+	if(!damage_intent)
+		damage_intent = user.used_intent
 
 	var/dullness_ratio
 	if(I.max_blade_int && I.sharpness != IS_BLUNT)
@@ -433,7 +431,7 @@
 
 	switch(blade_dulling)
 		if(DULLING_CUT) //wooden that can't be attacked by clubs (trees, bushes, grass)
-			switch(user.used_intent.blade_class)
+			switch(damage_intent.blade_class)
 				if(BCLASS_CUT)
 					var/mob/living/lumberjacker = user
 					var/lumberskill = lumberjacker.get_skill_level(/datum/skill/labor/lumberjacking)
@@ -455,7 +453,7 @@
 			if(!cont)
 				return 0
 		if(DULLING_BASH) //stone/metal, can't be attacked by cutting
-			switch(user.used_intent.blade_class)
+			switch(damage_intent.blade_class)
 				if(BCLASS_BLUNT)
 					cont = TRUE
 				if(BCLASS_SMASH)
@@ -467,7 +465,7 @@
 			if(!cont)
 				return 0
 		if(DULLING_BASHCHOP) //structures that can be attacked by clubs also (doors fences etc)
-			switch(user.used_intent.blade_class)
+			switch(damage_intent.blade_class)
 				if(BCLASS_CUT)
 					if(!I.remove_bintegrity(1))
 						dullfactor = 0.8
@@ -494,7 +492,7 @@
 			if(!(user.mobility_flags & MOBILITY_STAND))
 				to_chat(user, span_warning("I need to stand up to get a proper swing."))
 				return 0
-			if(user.used_intent.blade_class != BCLASS_PICK)
+			if(damage_intent.blade_class != BCLASS_PICK)
 				return 0
 			var/mob/living/miner = user
 			var/mineskill = miner.get_skill_level(/datum/skill/labor/mining)
@@ -504,8 +502,8 @@
 		if(DULLING_SHAFT_CONJURED)
 			dullfactor = DULLFACTOR_COUNTERED_BY
 
-	var/newdam = (I.force_dynamic * user.used_intent.damfactor) - I.force_dynamic
-	if(user.used_intent.damfactor > 1 && I.sharpness != IS_BLUNT)	//Only relevant if damfactor actually adds damage.
+	var/newdam = (I.force_dynamic * damage_intent.damfactor) - I.force_dynamic
+	if(damage_intent.damfactor > 1 && I.sharpness != IS_BLUNT)	//Only relevant if damfactor actually adds damage.
 		if(dullness_ratio <= SHARPNESS_TIER1_FLOOR)
 			newdam = 0
 		else if(dullness_ratio <= SHARPNESS_TIER1_THRESHOLD)
@@ -513,7 +511,7 @@
 			newdam *= damflerp
 			newdam = round(newdam)	//floors it, making the scaling harsher
 	newforce = (newforce + newdam) * dullfactor
-	if(user.used_intent.get_chargetime() && user.client?.chargedprog < 100)
+	if(damage_intent.get_chargetime() && user.client?.chargedprog < 100)
 		newforce = newforce * 0.5
 	if(!(user.mobility_flags & MOBILITY_STAND))
 		newforce *= 0.5

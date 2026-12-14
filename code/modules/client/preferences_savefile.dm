@@ -278,6 +278,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["no_examine_blocks"]	>> no_examine_blocks
 	S["no_autopunctuate"]	>> no_autopunctuate
 	S["no_language_fonts"]	>> no_language_fonts
+	S["no_accent_fonts"]	>> no_accent_fonts
+	no_accent_fonts = sanitize_integer(no_accent_fonts, FALSE, TRUE, initial(no_accent_fonts))
 	S["no_language_icon"]	>> no_language_icon
 	S["hide_unavailable_emotes"] >> hide_unavailable_emotes
 	S["prevent_combat_self_hits"] >> prevent_combat_self_hits
@@ -528,6 +530,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["no_examine_blocks"], no_examine_blocks)
 	WRITE_FILE(S["no_autopunctuate"], no_autopunctuate)
 	WRITE_FILE(S["no_language_fonts"], no_language_fonts)
+	WRITE_FILE(S["no_accent_fonts"], no_accent_fonts)
 	WRITE_FILE(S["no_language_icon"], no_language_icon)
 	WRITE_FILE(S["hide_unavailable_emotes"], hide_unavailable_emotes)
 	WRITE_FILE(S["prevent_combat_self_hits"], prevent_combat_self_hits)
@@ -782,6 +785,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 /datum/preferences/proc/_load_quirks(S)
 	virgin_attraction = list("Any")
+	assassin_mark_type = ASSASSIN_MARK_DEATH
+	S["assassin_mark_type"] >> assassin_mark_type
+	assassin_mark_type = sanitize_assassin_mark_type(assassin_mark_type)
 	gnoll_tracking_unwarned = FALSE
 	S["gnoll_tracking_unwarned"] >> gnoll_tracking_unwarned
 	gnoll_tracking_unwarned = gnoll_tracking_unwarned == TRUE
@@ -965,7 +971,38 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["taur_tertiary"]		>> taur_tertiary
 
 
-/datum/preferences/proc/load_character(slot)
+/// Temporary preferences loaded solely to refresh a live form from an inactive slot.
+/datum/preferences/form_refresh_snapshot/Destroy()
+	QDEL_LIST_ASSOC_VAL(form_customizations)
+	QDEL_NULL(familiar_prefs)
+	QDEL_NULL(gnoll_prefs)
+	QDEL_NULL(migrant)
+	parent = null
+	return ..()
+
+/// Read another slot for a live form without moving the account's selected slot or writing its save.
+/datum/preferences/proc/preferences_for_form_slot(slot)
+	RETURN_TYPE(/datum/preferences)
+	if(!slot || slot == default_slot)
+		return src
+	if(!path || !fexists(path) || slot < 1 || slot > max_save_slots || slot != round(slot))
+		return null
+
+	var/savefile/source = new(path)
+	var/slot_directory = "character[slot]"
+	if(!(slot_directory in source.dir))
+		return null
+	var/savefile/snapshot = new
+	snapshot.ImportText("/[slot_directory]", source.ExportText("/[slot_directory]"))
+	var/datum/preferences/form_refresh_snapshot/slot_prefs = new
+	slot_prefs.max_save_slots = max_save_slots
+	if(!slot_prefs.load_character(slot, snapshot))
+		qdel(slot_prefs)
+		return null
+	slot_prefs.parent = parent
+	return slot_prefs
+
+/datum/preferences/proc/load_character(slot, savefile/S)
 	second_voice_bark = null
 	begin_gallery_load()
 	antagonist_secrets = null
@@ -975,13 +1012,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	automatic_egg_laying_default = initial(automatic_egg_laying_default)
 	// Invalidate queued portraits even if the player switches away and back.
 	credits_revision++
-	if(!path)
-		return FALSE
-	if(!fexists(path))
-		return FALSE
-	var/savefile/S = new /savefile(path)
 	if(!S)
-		return FALSE
+		if(!path || !fexists(path))
+			return FALSE
+		S = new /savefile(path)
+		if(!S)
+			return FALSE
 	S.cd = "/"
 	if(!slot)
 		slot = default_slot
@@ -1521,6 +1557,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["natural_armor_desc"], natural_armor_desc)
 	WRITE_FILE(S["quirks"], get_quirk_typepaths())
 	WRITE_FILE(S["virgin_attraction"], sanitize_virgin_attraction(virgin_attraction))
+	WRITE_FILE(S["assassin_mark_type"], sanitize_assassin_mark_type(assassin_mark_type))
 	WRITE_FILE(S["gnoll_tracking_unwarned"], (gnoll_tracking_unwarned == TRUE))
 	WRITE_FILE(S["race_bonus"], race_bonus)
 	WRITE_FILE(S["combat_music"], preferences_typepath_or_null(combat_music))

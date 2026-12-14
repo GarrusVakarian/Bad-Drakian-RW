@@ -51,11 +51,10 @@
 			// src.emote("attackgrunt")
 		if(used_intent.releasedrain)
 			stamina_add(ceil(used_intent.releasedrain * rmb_stam_penalty))
-		if(L.has_status_effect(/datum/status_effect/buff/clash) && L.get_active_held_item() && ishuman(L))
-			var/mob/living/carbon/human/H = L
-			var/obj/item/IM = L.get_active_held_item()
-			H.process_clash(src, IM)
-			return
+		if(ishuman(L))
+			var/mob/living/carbon/human/defender = L
+			if(defender.process_clash(src))
+				return
 		if(mob_biotypes & MOB_UNDEAD)
 			if(L.has_status_effect(/datum/status_effect/buff/necras_vow))
 				if(isnull(mind))

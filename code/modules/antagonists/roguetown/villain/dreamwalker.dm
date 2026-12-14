@@ -34,8 +34,8 @@
 	var/STASTR = 15
 	var/STASPD = 12
 	var/STAINT = 12
-	var/STAWIL = 18
-	var/STACON = 18
+	var/STAWIL = 16
+	var/STACON = 16
 	var/STAPER = 12
 	var/STALUC = 10
 
@@ -93,6 +93,9 @@
 	dream_body = body
 	RegisterSignal(body, COMSIG_LIVING_YIELDED, PROC_REF(on_dreamwalker_yielded))
 	RegisterSignal(body, list(COMSIG_LIVING_CONSCIOUSNESS_CHANGED, COMSIG_LIVING_HEALTH_UPDATE), PROC_REF(on_dreamwalker_critical))
+	// Clear the pre-dream mood before calculating the temporary stat offsets.
+	body.remove_status_effect(/datum/status_effect/mood)
+	body.oldstress = 0
 	var/list/dream_stats = list(STATKEY_STR = STASTR, STATKEY_PER = STAPER, STATKEY_INT = STAINT, STATKEY_CON = STACON, STATKEY_WIL = STAWIL, STATKEY_SPD = STASPD, STATKEY_LCK = STALUC)
 	for(var/stat in dream_stats)
 		body.change_stat(stat, dream_stats[stat] - body.get_stat(stat, include_overflow = TRUE), "[REF(src)]_[stat]")
@@ -112,7 +115,8 @@
 	owner.spell_list.Cut()
 	grant_dream_spell(/obj/effect/proc_holder/spell/invoked/blink/dreamstep)
 	grant_dream_spell(/obj/effect/proc_holder/spell/invoked/mark_target)
-	grant_dream_spell(/obj/effect/proc_holder/spell/invoked/jaunt)
+	var/obj/effect/proc_holder/spell/invoked/jaunt/jaunt = grant_dream_spell(/obj/effect/proc_holder/spell/invoked/jaunt)
+	jaunt.watch_jaunt_body(body)
 	grant_dream_spell(/obj/effect/proc_holder/spell/invoked/dream_bind)
 	grant_dream_spell(/obj/effect/proc_holder/spell/invoked/dream_trance)
 
@@ -138,6 +142,7 @@
 	var/obj/effect/proc_holder/spell/spell = new spell_type
 	dream_spells += spell
 	owner.AddSpell(spell)
+	return spell
 
 /datum/antagonist/dreamwalker/proc/record_forged_weapon(mob/living/user, obj/item/weapon)
 	if(user != dream_body || has_awakened)
