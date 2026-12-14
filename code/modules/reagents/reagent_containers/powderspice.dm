@@ -552,6 +552,18 @@
 	return ..()
 
 
+// Keep combat and noncombat bite doses separate from each other and from ordinary powder.
+/datum/reagent/sleep_powder/bite
+	name = "Sleep Venom"
+
+/datum/reagent/sleep_powder/bite/on_mob_add(mob/living/M)
+	. = ..()
+	combat_application = initial(combat_application)
+
+/datum/reagent/sleep_powder/bite/combat
+	name = "Sleep Venom (Combat)"
+	combat_application = TRUE
+
 /obj/item/reagent_containers/powder/sleep_powder
 	name = "powder"
 	desc = ""

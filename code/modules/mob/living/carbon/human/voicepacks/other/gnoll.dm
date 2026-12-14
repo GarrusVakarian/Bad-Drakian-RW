@@ -1,6 +1,14 @@
 /datum/voicepack/gnoll/get_sound(soundin, modifiers)
 	var/used
 	switch(soundin)
+		if("blink")
+			if(modifiers == "silenced")
+				return
+			return 'sound/vo/blink.ogg'
+		if("sniff")
+			if(modifiers == "silenced")
+				return
+			return 'sound/vo/mobs/wwolf/sniff.ogg'
 		if("aggro")
 			used = pick('sound/vo/mobs/wwolf/roar.ogg')
 		if("rage")
@@ -23,6 +31,9 @@
 			used = pick('sound/vo/mobs/wwolf/pain (1).ogg','sound/vo/mobs/wwolf/pain (3).ogg','sound/vo/mobs/wwolf/pain (2).ogg')
 		if("scream")
 			used = pick('sound/vo/mobs/gnoll/yeen_howl.ogg')
+		if("growl", "dgrowl")
+			if(modifiers != "silenced")
+				return get_canine_emote_sound(soundin)
 		if("howl")
 			used = pick('sound/vo/mobs/gnoll/yeen_howl.ogg')
 		if("idle")

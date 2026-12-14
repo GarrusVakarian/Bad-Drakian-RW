@@ -60,7 +60,7 @@
 	regenerate_icons()
 	icon = null
 	var/oldinv = invisibility
-	invisibility = INVISIBILITY_MAXIMUM
+	set_mob_invisibility(INVISIBILITY_MAXIMUM)
 	cmode = FALSE
 	if(client)
 		SSdroning.play_area_sound(get_area(src), client)
@@ -180,7 +180,7 @@
 
 	ADD_TRAIT(src, TRAIT_NOSLEEP, TRAIT_GENERIC) //If we don't do this, the original body will fall asleep and snore on us
 
-	invisibility = oldinv
+	set_mob_invisibility(oldinv)
 
 	W.gain_inherent_skills()
 	carry_beast_form_production(W)
@@ -210,7 +210,7 @@
 			continue
 		dropItemToGround(W)
 	icon = null
-	invisibility = INVISIBILITY_MAXIMUM
+	set_mob_invisibility(INVISIBILITY_MAXIMUM)
 
 	var/mob/living/carbon/human/W = stored_mob
 	stored_mob = null

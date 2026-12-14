@@ -314,6 +314,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"hypnotic_presence_text" = hypnotic_presence_text,
 		"hypnotic_presence_style" = hypnotic_presence_style,
 		"milk_production_size" = milk_production_size,
+		"bite_venom_choice" = bite_venom_choice,
 		"breast_milk_choice" = breast_milk_choice,
 		"loadout" = loadout,
 		"loadout2" = loadout2,
@@ -413,6 +414,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(snapshot["hypnotic_presence_text"])
 	hypnotic_presence_style = sanitize_hypnotic_gaze_style(snapshot["hypnotic_presence_style"])
 	milk_production_size = sanitize_milk_production_size(snapshot["milk_production_size"])
+	bite_venom_choice = sanitize_bite_venom_choice(snapshot["bite_venom_choice"])
 	breast_milk_choice = sanitize_breast_milk_choice(snapshot["breast_milk_choice"])
 	loadout = snapshot["loadout"]
 	loadout2 = snapshot["loadout2"]
@@ -509,6 +511,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"hypnotic_presence_text" = hypnotic_presence_text,
 		"hypnotic_presence_style" = hypnotic_presence_style,
 		"milk_production_size" = milk_production_size,
+		"bite_venom_choice" = bite_venom_choice,
 		"breast_milk_choice" = breast_milk_choice,
 		"loadout" = loadout?.type,
 		"loadout2" = loadout2?.type,
@@ -609,6 +612,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	natural_armor_desc = sanitize_natural_armor_text(preset["natural_armor_desc"])
 
 	quirks = list()
+	bite_venom_choice = sanitize_bite_venom_choice(preset["bite_venom_choice"])
 	breast_milk_choice = sanitize_breast_milk_choice(preset["breast_milk_choice"])
 	virgin_attraction = sanitize_virgin_attraction(preset["virgin_attraction"])
 	assassin_mark_type = sanitize_assassin_mark_type(preset["assassin_mark_type"])
@@ -1448,6 +1452,16 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "<div class='statpack-stats'><b>Target type:</b> [mark_type]<br>[assassin_mark_description(mark_type)]</div>"
 		if(istype(current_quirk, /datum/quirk/hunted))
 			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Tracking warnings:</b> [gnoll_tracking_unwarned ? "Unwarned" : "Warned"]</div>"
+
+		if(istype(current_quirk, /datum/quirk/milk_variety))
+			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Milk Type:</b> [html_encode(breast_milk_choice)]</div>"
+
+		if(istype(current_quirk, /datum/quirk/high_milk_production))
+			var/milk_size_name = find_key_by_value(GLOB.named_breast_sizes, milk_production_size) || "Size [milk_production_size]"
+			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Milk Size:</b> [html_encode(milk_size_name)]</div>"
+
+		if(istype(current_quirk, /datum/quirk/venomous_bite))
+			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Venom:</b> [html_encode(bite_venom_choice)]</div>"
 		if(quirk_custom_text)
 			html += "<div class='statpack-stats' style='margin-top: 4px;'>[quirk_custom_text]</div>"
 
@@ -1457,7 +1471,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(LAZYLEN(current_quirk.added_traits))
 			html += "<div class='statpack-stats' style='margin-top: 8px;'><strong>Traits granted:</strong><br>"
 			for(var/trait in current_quirk.added_traits)
-				html += "• [trait == TRAIT_ORGASM_DENIER ? "Orgasm Denier" : trait == TRAIT_RESILIENT_LOVER ? "Resilient Lover" : trait == TRAIT_PANEL_OXYGEN_SAFETY ? "Breathplay Safety" : trait == TRAIT_HEIGHTENED_SENSITIVITY ? "Heightened Sensitivity" : trait == TRAIT_DULLED_SENSITIVITY ? "Dulled Sensitivity" : trait == TRAIT_ASSASSIN_TARGET ? "Marked for Reckoning" : trait]<br>"
+				html += "• [trait == TRAIT_ORGASM_DENIER ? "Orgasm Denier" : trait == TRAIT_RESILIENT_LOVER ? "Resilient Lover" : trait == TRAIT_PANEL_OXYGEN_SAFETY ? "Breathplay Safety" : trait == TRAIT_HEIGHTENED_SENSITIVITY ? "Heightened Sensitivity" : trait == TRAIT_DULLED_SENSITIVITY ? "Dulled Sensitivity" : trait == TRAIT_ASSASSIN_TARGET ? "Marked for Reckoning" : trait == TRAIT_MASSIVE_PINTLE ? "Massive Pintle" : trait]<br>"
 			html += "</div>"
 
 		if(LAZYLEN(current_quirk.added_skills))
@@ -1489,10 +1503,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			var/presence = istype(current_quirk, /datum/quirk/hypnotic_presence)
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];hypnotic_gaze_action=configure;presence=[presence]'>Configure [presence ? "Presence" : "Gaze"]</a>"
 		if(istype(current_quirk, /datum/quirk/milk_variety))
-			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_variety_action=configure'>Configure Milk Type ([breast_milk_choice])</a>"
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_variety_action=configure'>Configure Milk Type</a>"
+		if(istype(current_quirk, /datum/quirk/venomous_bite))
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];bite_venom_action=configure'>Configure Venom</a>"
 		if(istype(current_quirk, /datum/quirk/high_milk_production))
-			var/milk_size_name = find_key_by_value(GLOB.named_breast_sizes, milk_production_size) || "Size [milk_production_size]"
-			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_production_action=configure'>Configure Milk Size ([milk_size_name])</a>"
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];milk_production_action=configure'>Configure Milk Size</a>"
 		if(istype(current_quirk, /datum/quirk/virgin))
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];virgin_action=configure'>Configure Attraction</a>"
 		if(istype(current_quirk, /datum/quirk/hunted))
@@ -2292,6 +2307,27 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		save_to_history()
 		assassin_mark_type = mark_choice
 		customization_changed(mark_editor)
+		return
+
+	if(href_list["bite_venom_action"] == "configure")
+		var/quirk_type = /datum/quirk/venomous_bite
+		var/mob/editor = usr
+		if(!owns_customization(editor) || !has_quirk(quirk_type))
+			return
+		var/editing_slot = default_slot
+		var/previous_choice = bite_venom_choice
+		var/static/list/details = list(
+			"Lamia Venom" = list("description" = "Drains stamina when the target has at least half left. It can blur their senses and make them feel a burning sensation. Lamias are immune."),
+			"Emberwine" = list("description" = "After a delay, raises arousal and lowers Strength by 1, Willpower and Speed by 2, and Intelligence by 3. Targets in medium or heavy armor can briefly be immobilized. Repeated doses can cause intoxication, overdose, or addiction. Requires the target's erotic content preference."),
+			"Paralytic Venom" = list("description" = "Aragn spider venom causes repeated five-second bouts of paralysis. Constitution, Willpower, Strength, and Fortune help the target resist and clear it."),
+			"Sleep Venom" = list("description" = "Zizo's Bane makes the target drowsy before putting them to sleep for 20 seconds. If they are in combat mode when first dosed, it only slows them."),
+		)
+		var/choice = tgui_input_list(editor, "Choose the venom your bite delivers.", "Venomous Bite", GLOB.bite_venom_types, previous_choice, strict_modern = TRUE, option_details = details, window_width = 800, window_height = 480)
+		if(!(choice in GLOB.bite_venom_types) || QDELETED(editor) || !owns_customization(editor) || default_slot != editing_slot || !has_quirk(quirk_type) || bite_venom_choice != previous_choice || choice == previous_choice)
+			return
+		save_to_history()
+		bite_venom_choice = choice
+		customization_changed(editor)
 		return
 
 	if(href_list["gnoll_tracking_action"] == "configure")

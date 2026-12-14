@@ -8,7 +8,6 @@
 #define LACES_CUT_TIME				0.5 SECONDS
 #define LACES_FUMBLE_FLOOR			-6
 #define LACES_NEARFAIL_CEIL			5
-#define LACES_TRIP_KNOCKDOWN		2 SECONDS
 #define LACES_TRIP_GRACE			3 SECONDS
 /// Steps closer together than this count as hurrying.
 #define LACES_BRISK_GAP				0.5 SECONDS
@@ -95,11 +94,14 @@
 /datum/status_effect/tied_laces/proc/trip()
 	COOLDOWN_START(src, trip_grace, LACES_TRIP_GRACE)
 	brisk_steps = 0
-	owner.visible_message(span_danger("[owner] trips over [owner.p_their()] own laces and goes down hard!"), \
-		span_userdanger("My laces are tied together! I trip and fall flat on my face!"))
-	playsound(owner, "bodyfall", 80, TRUE)
-	owner.Knockdown(LACES_TRIP_KNOCKDOWN)
+	owner.trip_and_fall("[owner] trips over [owner.p_their()] own laces and goes down hard!", \
+		"My laces are tied together! I trip and fall flat on my face!")
 	owner.log_message("tripped over their tied laces", LOG_ATTACK, color="white")
+
+/mob/living/proc/trip_and_fall(visible_text, self_text)
+	visible_message(span_danger(visible_text), span_userdanger(self_text))
+	playsound(src, "bodyfall", 80, TRUE)
+	Knockdown(2 SECONDS)
 
 /datum/status_effect/tied_laces/proc/get_overlay()
 	var/mutable_appearance/laces = mutable_appearance('icons/roguetown/mob/tiedlaces.dmi', "tiedlaces", -(SHOES_LAYER - 0.1))
@@ -258,7 +260,6 @@
 #undef LACES_CUT_TIME
 #undef LACES_FUMBLE_FLOOR
 #undef LACES_NEARFAIL_CEIL
-#undef LACES_TRIP_KNOCKDOWN
 #undef LACES_TRIP_GRACE
 #undef LACES_BRISK_GAP
 #undef LACES_BRISK_STEPS_TO_TRIP

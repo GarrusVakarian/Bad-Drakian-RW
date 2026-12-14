@@ -58,8 +58,8 @@
 	nojumpsuit = 1
 	sexes = 1
 	offset_features = list(OFFSET_HANDS = list(32,34), OFFSET_HANDS_F = list(32,34), OFFSET_HEAD = list(32,32), OFFSET_HEAD_F = list(32,32))
-	soundpack_m = /datum/voicepack/werewolf
-	soundpack_f = /datum/voicepack/werewolf
+	soundpack_m = /datum/voicepack/werewolf/dragon
+	soundpack_f = /datum/voicepack/werewolf/dragon
 	enflamed_icon = "widefire"
 	organs = list(
 		ORGAN_SLOT_BRAIN = /obj/item/organ/brain,

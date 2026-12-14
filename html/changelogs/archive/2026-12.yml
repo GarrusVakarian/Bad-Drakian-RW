@@ -746,10 +746,66 @@
       on the world of Grimoria and its history.
   - qol: Reordered the guides in the Encyclopedia.
 2026-12-14:
+  GarrusVakarian:
+  - rscadd: Added ten different body-altering potions, available via loadout and via
+      the new "Body Shaper" quirk. They do nothing unless the imbiber has the newly
+      added toggle enabled.
   _Rarity:
   - rscadd: Plain psycrosses can now be forged at an anvil from one iron bar.
+  - rscadd: Gnolls can choose between Warhammer and Sledge pintles in Gnoll Preferences.
+  - bugfix: The Second Voice Say hotkey now plays your configured Second Voice bark.
+  - admin: Added the Force Trip smite. Not having shoes won't save you now
+  - bugfix: Flying over kneestingers no longer zaps you.
+  - qol: Bat, zad forms, Mist Form, and flying familiars can move while changing z-level.
   mypingishuge:
   - balance: Guard, ripostes, and weapon clashes now work while prone.
   - bugfix: Guard now stops melee strikes and applies riposte debuffs when either
       combatant is unarmed.
   - qol: The Taur Body picker now explains shared limb health.
+  - bugfix: Restored the ability to apply quicksilver without Holy magic or Inquisition
+      training.
+  - qol: Added Mechanics instructions for quicksilver poultice and absolving silver.
+  - qol: Dreamwalker marking, Gnoll tracking, the Assassin Hitlist, and Vampire Awe
+      can reveal player-written Secrets for those roles.
+  - qol: Champions of the Vale now ranks gameplay-earned Triumphs for the current
+      month and shows past months in an archive. Click the Triumphs button to see!
+  - bugfix: Characters paralyzed by an injury can fall asleep in armor, even on the
+      floor or with Nude Sleeper.
+  - balance: Broken necks, skull cracks, and skull pierces now heal slowly during
+      sleep.
+  - qol: You can see speech, LOOC and emote typing indicators with your eyes closed
+      or while unconscious.
+  - sound: Add blink and sniff sounds for transformed werewolves, gnolls, player dragons
+      and player-controlled familiars.
+  - sound: Add form-specific creature noises and standard clap sounds for creatures
+      with two usable hands. Give werewolves their own howl and dragons their own
+      roar.
+  - bugfix: Endowed by Baotha now displays Massive Pintle as its granted trait.
+  - rscadd: Venomous Bite is a 2 Q-Point quirk with a choice of Lamia Venom, Emberwine,
+      Paralytic Venom, or Sleep Venom. Familiars, Gnolls, and Dragons can pick it
+      in their own character preferences.
+  - bugfix: Emberwine clears its temporary bonuses, stops when erotic content is disabled,
+      and cancels pending overdose effects when metabolism ends.
+  - bugfix: Strong Antidote now purges harmful reagents, and Aragn venom resistance
+      no longer accumulates when metabolism restarts.
+  - bugfix: Chewing with an existing bite hold now respects jaw injuries, mouth grabs,
+      and obstructing gear.
+  - qol: Milk Variety and High Milk Production display the selected milk type and
+      size above their respective configure buttons.
+  - rscadd: The Herald of Progress can recall their ztratocaster at map-placed inverted
+      psycrosses.
+  - qol: The Herald can see recall instructions when examining a map-placed inverted
+      psycross or a ztratocaster.
+  - bugfix: Old instrument and band prompts can no longer act on an instrument after
+      it leaves your hands.
+  - rscadd: Whips, flails, greatflails, and farming threshers can now be twirled one-handed.
+  - rscadd: Stuffed and carrying at least six implanted eggs can show the Plump sprite
+      to viewers with the corresponding content setting enabled. The swollen-belly
+      examine line also requires six implanted eggs.
+  - qol: Enable Oviposition Content now controls nearby action messages, belly visuals,
+      and related examine text. Use Accept Egg Implementation to choose whether eggs
+      can be implanted in your character. Turning off Oviposition Content also turns
+      off implantation consent.
+  - qol: Laid oviposition eggs resist footsteps and rot. Their examine text shows
+      who laid them and who carried them, if applicable, to viewers with Oviposition
+      Content enabled.

@@ -1791,8 +1791,10 @@
 		verbs += all_tongue_noise_verbs
 		return
 
+	if(istype(dna?.species, /datum/species/dragon))
+		allowed_verbs += list(/mob/living/carbon/human/verb/emote_hiss, /mob/living/carbon/human/verb/emote_roar, /mob/living/carbon/human/verb/emote_growl)
 	if(istype(tongue, /obj/item/organ/tongue/wild_tongue))
-		allowed_verbs += wild_tongue_noise_verbs
+		allowed_verbs |= wild_tongue_noise_verbs
 	if(istype(tongue, /obj/item/organ/tongue/harpy))
 		allowed_verbs += harpy_tongue_noise_verbs
 	if(istype(tongue, /obj/item/organ/tongue/lizard))
@@ -2022,7 +2024,7 @@
 	anthro_noise = TRUE
 
 /mob/living/carbon/human/verb/emote_hiss()
-	if(istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
+	if(istype(dna?.species, /datum/species/dragon) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
 		set name = "Hiss"
 		set category = "Noises"
 		emote("hiss", intentional = TRUE, anthro_noise = TRUE)
@@ -2139,7 +2141,7 @@
 	show_runechat = FALSE
 
 /mob/living/carbon/human/verb/emote_roar()
-	if(istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
+	if(istype(dna?.species, /datum/species/dragon) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
 		set name = "Roar"
 		set category = "Noises"
 		emote("roar", intentional = TRUE)
@@ -2369,7 +2371,7 @@
 	anthro_noise = TRUE
 
 /mob/living/carbon/human/verb/emote_growl()
-	if(istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/harpy))
+	if(istype(dna?.species, /datum/species/dragon) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/harpy))
 		set name = "Growl"
 		set category = "Noises"
 		emote("growl", intentional = TRUE, anthro_noise = TRUE)

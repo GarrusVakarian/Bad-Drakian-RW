@@ -116,10 +116,14 @@
 		RegisterSignal(owner, COMSIG_COMPONENT_CLEAN_ACT, PROC_REF(washed))
 		var/mob/living/carbon/human/H = owner
 		if(istype(H))
+			H.set_temporary_plump_source(PLUMP_SOURCE_STUFFED, TRUE)
 			H.notify_stuffed()
 
 /datum/status_effect/debuff/stuffed/on_remove()
 	UnregisterSignal(owner, COMSIG_COMPONENT_CLEAN_ACT)
+	var/mob/living/carbon/human/H = owner
+	if(istype(H) && !QDELETED(H))
+		H.set_temporary_plump_source(PLUMP_SOURCE_STUFFED, FALSE)
 	return ..()
 
 /datum/status_effect/debuff/stuffed/process(wait)
@@ -155,4 +159,5 @@
 		else
 			H.sexcon?.clear_stuffed_intake()
 			H.remove_status_effect(/datum/status_effect/debuff/stuffed)
+	refresh_temporary_plump_preference()
 	to_chat(src, "Cumflation content is now [prefs.cumflation_content ? "enabled" : "disabled"].")

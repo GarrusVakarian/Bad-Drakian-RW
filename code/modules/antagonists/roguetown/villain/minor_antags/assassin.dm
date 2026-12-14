@@ -320,4 +320,4 @@
 	target_mind.assassin_warning_at = 0
 	if(!QDELETED(assassin))
 		assassin.completed_reckoning = TRUE
-		assassin.owner.current?.adjust_triumphs(1, reason = "Assassin’s Mark")
+		assassin.owner.current?.adjust_triumphs(1, earned = TRUE, reason = "Assassin’s Mark")

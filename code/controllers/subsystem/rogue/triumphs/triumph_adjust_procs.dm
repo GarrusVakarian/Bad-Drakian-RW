@@ -9,12 +9,11 @@
 	Keep in mind the thing stored on the mind is a key
 	Thus we mus convert it to a ckey
 */
-/datum/mind/proc/adjust_triumphs(amt, counted = TRUE, reason)
+/datum/mind/proc/adjust_triumphs(amt, counted = TRUE, reason, earned = FALSE)
 	if(!key)
 		return
 	var/ckeey = ckey(key)
-	SStriumphs.triumph_adjust(amt, ckeey)
-	SStriumphs.adjust_leaderboard(key)
+	SStriumphs.triumph_adjust(amt, ckeey, earned)
 
 	if(amt > 0)
 		if(counted)
@@ -33,12 +32,11 @@
 	A client will only exist when a client is live
 	So we can always get a ckey.
 */
-/client/proc/adjust_triumphs(amt, counted = TRUE, reason)
+/client/proc/adjust_triumphs(amt, counted = TRUE, reason, earned = FALSE)
 	if(!amt)
 		return
 
-	SStriumphs.triumph_adjust(amt, ckey)
-	SStriumphs.adjust_leaderboard(key)
+	SStriumphs.triumph_adjust(amt, ckey, earned)
 
 	if(amt > 0)
 		if(counted)
@@ -52,12 +50,11 @@
 /*
 	mobs also got ckeys p simple
 */
-/mob/proc/adjust_triumphs(amt, counted = TRUE, reason)
+/mob/proc/adjust_triumphs(amt, counted = TRUE, reason, earned = FALSE)
 	if(!ckey)
 		return
 	else
-		SStriumphs.triumph_adjust(amt, ckey)
-		SStriumphs.adjust_leaderboard(key)
+		SStriumphs.triumph_adjust(amt, ckey, earned)
 
 	if(amt > 0)
 		if(counted)

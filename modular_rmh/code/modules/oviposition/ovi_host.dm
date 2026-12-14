@@ -26,10 +26,10 @@
 	return count
 
 /mob/living/carbon/human/proc/implanted_eggs_examine_line(mob/viewer)
-	if(!viewer?.client?.prefs?.accept_oviposition)
+	if(!viewer?.can_view_oviposition())
 		return null
 	var/datum/component/implanted_eggs/carried = GetComponent(/datum/component/implanted_eggs)
-	if(length(carried?.eggs) < 4)
+	if(length(carried?.eggs) < OVI_HOST_PLUMP_EGGS)
 		return null
 	return "<span style='color:#d8cf8a'>Their stomach is bloated with round shapes...</span>"
 
@@ -50,20 +50,28 @@
 
 /datum/component/implanted_eggs/RegisterWithParent()
 	RegisterSignal(parent, COMSIG_LIVING_LIFE, PROC_REF(handle_life))
+	sync_egg_belly()
 	update_slowdown()
 
 /datum/component/implanted_eggs/UnregisterFromParent()
 	UnregisterSignal(parent, COMSIG_LIVING_LIFE)
 	var/mob/living/carbon/human/host = parent
-	if(slowdown_tier && !QDELETED(host))
-		host.remove_movespeed_modifier(MOVESPEED_ID_IMPLANTED_EGGS)
+	if(!QDELETED(host))
+		host.set_temporary_plump_source(PLUMP_SOURCE_EGGS, FALSE)
+		if(slowdown_tier)
+			host.remove_movespeed_modifier(MOVESPEED_ID_IMPLANTED_EGGS)
 	slowdown_tier = 0
 
 /datum/component/implanted_eggs/proc/add_egg(list/appearance)
 	appearance["ripe_at"] = world.time + OVI_INCUBATION_TIME
 	eggs += list(appearance)
 	announced_ripe = FALSE
+	sync_egg_belly()
 	update_slowdown()
+
+/datum/component/implanted_eggs/proc/sync_egg_belly()
+	var/mob/living/carbon/human/host = parent
+	host.set_temporary_plump_source(PLUMP_SOURCE_EGGS, length(eggs) >= OVI_HOST_PLUMP_EGGS)
 
 /datum/component/implanted_eggs/proc/update_slowdown()
 	var/tier = min(3, FLOOR(length(eggs) / 2, 1))
@@ -111,7 +119,7 @@
 		if(world.time >= egg["ripe_at"] + OVI_OVERDUE_TIME)
 			var/laid = lay_ripe_eggs()
 			var/egg_text = laid == 1 ? "an egg" : "[laid] eggs"
-			host.visible_message(span_love("[host] shudders as [egg_text] slip out of [host.p_them()]!"), span_love("My body can't hold them any longer - I lay [egg_text]!"))
+			host.oviposition_visible_message(span_love("[host] shudders as [egg_text] slip out of [host.p_them()]!"), span_love("My body can't hold them any longer - I lay [egg_text]!"))
 			return
 
 /// Drops every ripe egg onto the host's turf. Deletes the component once empty. Returns how many were laid.
@@ -124,6 +132,7 @@
 	if(!length(eggs))
 		qdel(src)
 	else
+		sync_egg_belly()
 		update_slowdown()
 
 /mob/living/carbon/human/proc/grant_egg_verbs()
@@ -168,7 +177,7 @@
 	if(!length(egg_organs) && !length(carried?.get_ripe_eggs()))
 		to_chat(src, span_warning("I have no eggs ready to lay."))
 		return
-	visible_message(span_love("[src] squats down and begins to strain."), span_love("I squat down and begin to push."))
+	oviposition_visible_message(span_love("[src] squats down and begins to strain."), span_love("I squat down and begin to push."))
 	if(!do_after(src, OVI_LAY_TIME, needhand = FALSE, target = src))
 		return
 	var/laid = 0
@@ -180,7 +189,7 @@
 	if(!laid)
 		return
 	var/egg_text = laid == 1 ? "an egg" : "[laid] eggs"
-	visible_message(span_love("[src] lays [egg_text]!"), span_love("I lay [egg_text]!"))
+	oviposition_visible_message(span_love("[src] lays [egg_text]!"), span_love("I lay [egg_text]!"))
 	playsound(src, 'sound/misc/mat/endout.ogg', 30, TRUE, ignore_walls = FALSE)
 
 /mob/living/carbon/human/proc/check_eggs()

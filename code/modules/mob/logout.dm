@@ -5,6 +5,7 @@
 	unset_machine()
 	clear_typing_indicator("disconnected")
 	GLOB.player_list -= src
+	GLOB.temporary_plump_hud.forget_viewer(src)
 
 	SEND_SIGNAL(src, COMSIG_MOB_LOGOUT)
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_PLAYER_LOGOUT, src)

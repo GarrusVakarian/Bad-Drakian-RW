@@ -1706,12 +1706,20 @@ There are several things that need to be remembered:
 
 	if(!skin_armor)
 		return
+	// Impure skin provides protection without a worn sprite.
+	if(!skin_armor.icon_state && istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/impure))
+		return
 
+	var/armor_icon = skin_armor.icon
 	var/armor_icon_state = skin_armor.icon_state
 	if(!(src.mobility_flags & MOBILITY_STAND))
 		armor_icon_state = "[skin_armor.icon_state]_down"
-	
-	var/mutable_appearance/armor_overlay = mutable_appearance(skin_armor.icon, armor_icon_state, layer = ARMOR_LAYER)
+	else if(!lying && istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor) && is_species(src, /datum/species/gnoll) && sexcon?.should_show_species_pintle())
+		var/static/list/gnoll_armor_states = icon_states('modular_drakian/icons/mob/monster/gnoll_armor_no_loincloth.dmi')
+		if(armor_icon_state in gnoll_armor_states)
+			armor_icon = 'modular_drakian/icons/mob/monster/gnoll_armor_no_loincloth.dmi'
+
+	var/mutable_appearance/armor_overlay = mutable_appearance(armor_icon, armor_icon_state, layer = ARMOR_LAYER)
 
 	overlays_standing[ARMOR_LAYER] = armor_overlay
 
@@ -2170,12 +2178,15 @@ generate/load female uniform sprites matching all previously decided variables
 	return FALSE
 
 /mob/living/carbon/human/update_body_parts(redraw = FALSE)
+	update_gnoll_pintle_overlay()
 	var/oldkey = icon_render_key
 	icon_render_key = generate_icon_render_key()
 	if(oldkey == icon_render_key && !redraw)
 		return
 
 	defer_overlay_vision_updates()
+	if(temporary_plump_sources)
+		refresh_temporary_plump()
 	remove_overlay(BODYPARTS_LAYER)
 
 	if(!redraw && limb_icon_cache[icon_render_key])
