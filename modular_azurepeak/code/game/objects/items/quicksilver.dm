@@ -24,7 +24,7 @@
 /obj/item/quicksilver/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Select Use intent and use the poultice on another living person. You cannot anoint yourself or someone already blessed with silver.")
-	. += span_info("You need Expert Holy magic, unless you are an Otavan Emissary or an Inquisition member who can manipulate lux. Inhumen followers cannot apply it.")
+	. += span_info("Followers of Inhumen patrons cannot apply it.")
 	. += span_info("Start the rite within five tiles of a visible, placed pantheon cross or crucifix. A crafted wooden pantheon cross works. A worn cross does not count. Stand on a different tile from the cross.")
 	. += span_info("Anointing takes 10 seconds. Vampires and werewolves burn during the ritual and require another 10 seconds to complete it.")
 	. += span_info("The blessing protects against vampyrism and lycanthropy. Anointment can lift either curse. Elder werewolves and vampires must accept the cure.")
