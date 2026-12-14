@@ -767,3 +767,26 @@
       sleep.
   - qol: You can see speech, LOOC and emote typing indicators with your eyes closed
       or while unconscious.
+  - sound: Add blink and sniff sounds for transformed werewolves, gnolls, player dragons
+      and player-controlled familiars.
+  - sound: Add form-specific creature noises and standard clap sounds for creatures
+      with two usable hands. Give werewolves their own howl and dragons their own
+      roar.
+  - bugfix: Endowed by Baotha now displays Massive Pintle as its granted trait.
+  - rscadd: Venomous Bite is a 2 Q-Point quirk with a choice of Lamia Venom, Emberwine,
+      Paralytic Venom, or Sleep Venom. Familiars, Gnolls, and Dragons can pick it
+      in their own character preferences.
+  - bugfix: Emberwine clears its temporary bonuses, stops when erotic content is disabled,
+      and cancels pending overdose effects when metabolism ends.
+  - bugfix: Strong Antidote now purges harmful reagents, and Aragn venom resistance
+      no longer accumulates when metabolism restarts.
+  - bugfix: Chewing with an existing bite hold now respects jaw injuries, mouth grabs,
+      and obstructing gear.
+  - qol: Milk Variety and High Milk Production display the selected milk type and
+      size above their respective configure buttons.
+  - rscadd: The Herald of Progress can recall their ztratocaster at map-placed inverted
+      psycrosses.
+  - qol: The Herald can see recall instructions when examining a map-placed inverted
+      psycross or a ztratocaster.
+  - bugfix: Old instrument and band prompts can no longer act on an instrument after
+      it leaves your hands.

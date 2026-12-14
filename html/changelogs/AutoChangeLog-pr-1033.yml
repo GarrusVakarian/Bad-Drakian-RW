@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "The Herald of Progress can recall their ztratocaster at map-placed inverted psycrosses."
-  - qol: "The Herald can see recall instructions when examining a map-placed inverted psycross or a ztratocaster."
-  - bugfix: "Old instrument and band prompts can no longer act on an instrument after it leaves your hands."
