@@ -82,7 +82,7 @@
 	else
 		active_item = TRUE
 		ADD_TRAIT(user, TRAIT_LIGHT_STEP, REF(src))
-		user.change_stat(STATKEY_SPD, 1)
+		user.change_stat(STATKEY_SPD, 1, REF(src))
 		to_chat(user, span_notice("I feel much more nimble!"))
 
 
@@ -90,7 +90,7 @@
 	if(active_item)
 		active_item = FALSE
 		REMOVE_TRAIT(user, TRAIT_LIGHT_STEP, REF(src))
-		user.change_stat(STATKEY_SPD, -1)
+		user.change_stat(STATKEY_SPD, 0, REF(src))
 		to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/superior/climbing

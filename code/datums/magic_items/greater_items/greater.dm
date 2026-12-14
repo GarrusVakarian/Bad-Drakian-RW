@@ -100,7 +100,7 @@
 	if(slot == ITEM_SLOT_HANDS || active_item)
 		return
 	active_item = TRUE
-	user.change_stat(STATKEY_PER, 2)
+	user.change_stat(STATKEY_PER, 2, REF(src))
 	boosted_skills = user.ensure_skills()
 	LAZYADD(boosted_skills.sharpshooting_sources, src)
 	apply_skill_bonus()
@@ -121,7 +121,7 @@
 	if(!active_item)
 		return
 	active_item = FALSE
-	user.change_stat(STATKEY_PER, -2)
+	user.change_stat(STATKEY_PER, 0, REF(src))
 	if(!QDELETED(boosted_skills))
 		LAZYREMOVE(boosted_skills.sharpshooting_sources, src)
 		if(length(experience_added))
