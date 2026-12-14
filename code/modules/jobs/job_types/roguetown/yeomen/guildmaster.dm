@@ -110,7 +110,7 @@
 
 /mob/living/carbon/human/proc/guild_announcement()
 	set name = "Announcement"
-	set category = "RoleUnique.Guildmaster"
+	set category = "GUILDMASTER"
 	if(stat)
 		return
 	var/announcementinput = input("Bellow to the realm", "Make an Announcement") as text|null

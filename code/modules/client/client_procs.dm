@@ -1445,13 +1445,10 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		for(var/atom/movable/thing as anything in mob.contents)
 			verbstoprocess += thing.verbs
 	for(var/procpath/verb_to_init as anything in verbstoprocess)
-		if(!verb_to_init)
+		var/category = get_browser_verb_category(verb_to_init)
+		if(!length(category))
 			continue
-		if(verb_to_init.hidden)
-			continue
-		if(!istext(verb_to_init.category))
-			continue
-		verblist[++verblist.len] = list(get_browser_verb_category(verb_to_init), verb_to_init.name)
+		verblist[++verblist.len] = list(category, verb_to_init.name)
 	statbrowser_split_tabs = !!(prefs?.admin_chat_toggles & ADMIN_SPLIT_TABS)
 	stat_panel.send_message("init_verbs", list(verblist = verblist, split_admin_tabs = statbrowser_split_tabs))
 	send_emote_panel_data()
@@ -1554,8 +1551,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	for(var/procpath/verb_path as anything in (verbs | mob.verbs))
 		if(verb_path.name != name)
 			continue
-		var/category = verb_path.category
-		if(!istext(category))
+		var/category = get_browser_verb_category(verb_path)
+		if(!length(category))
 			continue
 		if(splittext(category, ".")[1] == "Emotes")
 			return TRUE

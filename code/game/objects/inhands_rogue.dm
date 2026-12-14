@@ -727,7 +727,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	LI.update_inv_back()
 
 /client/verb/give_me_money()
-	set category = "Debug.Test"
+	set category = "DEBUGTEST"
 	set name = "GiveMeMoney"
 	if(mob)
 		var/turf/T = get_turf(mob)
@@ -746,7 +746,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 */
 
 /client/verb/zoomtest()
-	set category = "Debug.Test"
+	set category = "DEBUGTEST"
 	set name = "ZoomTest"
 	if(mob)
 		if(iscarbon(mob))
@@ -760,7 +760,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 				animate(transform = -newmatrix, time = 5, easing = QUAD_EASING)
 
 /client/verb/zoomteststop()
-	set category = "Debug.Test"
+	set category = "DEBUGTEST"
 	set name = "ZoomTestEnd"
 	if(mob)
 		if(iscarbon(mob))
@@ -772,7 +772,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 
 #ifdef TESTING
 /client/verb/door_test_button()
-	set category = "Debug.Test"
+	set category = "DEBUGTEST"
 	set name = "door_test_button"
 	if(mob)
 		var/mob/M = mob

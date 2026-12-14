@@ -168,7 +168,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		return
 /client/proc/colorooc()
 	set name = "Set Your OOC Color"
-	set category = "Admin.Preferences"
+	set category = "Preferences"
 	if(!holder || !prefs)
 		return
 	if(!check_rights(0))
@@ -187,7 +187,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 /client/proc/resetcolorooc()
 	set name = "Reset Your OOC Color"
 	set desc = ""
-	set category = "Admin.Preferences"
+	set category = "Preferences"
 	if(!holder || !prefs)
 		return
 	if(!check_rights(0))
@@ -234,7 +234,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 #ifdef TESTSERVER
 /client/verb/smiteselfverily()
 	set name = "KillSelf"
-	set category = "Debug.Test"
+	set category = "DEBUGTEST"
 /*
 	set hidden = 1
 	if(!check_rights(0))
@@ -355,7 +355,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 
 /client/proc/select_ignore()
 	set name = "Ignore"
-	set category = "Admin.Preferences"
+	set category = "Options"
 	set desc ="Ignore a player's messages on the OOC channel"
 	if(!holder || !prefs)
 		return
@@ -439,7 +439,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 
 /client/verb/combat_music() // if you touch this, touch the option in game preferences too
 	set name = "Combat Mode Music"
-	set category = "Preferences.Options"
+	set category = "Options"
 	set desc = ""
 	if(!isliving(mob))
 		to_chat(src, span_warning("You're not alive yet. Set this in your Game Preferences instead."))
@@ -512,7 +512,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 /client/verb/runm()
 	set name = "Run Mode"
 	set desc = "Changes if you run continually or if you stop running when you turn"
-	set category = "Preferences.Options"
+	set category = "Options"
 	prefs.runmode = !prefs.runmode
 	if(prefs.runmode)
 		to_chat(usr, "Running changed (no turning)")

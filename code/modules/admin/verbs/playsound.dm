@@ -1,5 +1,5 @@
 /client/proc/play_sound(S as sound)
-	set category = "Game Master.Narration"
+	set category = "-GameMaster-"
 	set name = "Sound - Global"
 	if(!check_rights(R_SOUND))
 		return
@@ -40,7 +40,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Global Sound") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/verb/change_music_vol()
-	set category = "Preferences.Audio"
+	set category = "Options"
 	set name = "ChangeMusicPower"
 	set hidden = 1
 
@@ -66,7 +66,7 @@
 		mob.update_music_volume(CHANNEL_ADMIN, prefs.at_overall(prefs.adminmusicvol))
 
 /client/verb/volume_power_menu()
-	set category = "Preferences.Options"
+	set category = "Options"
 	set name = "Audio Settings"
 
 	if(!prefs)
@@ -250,7 +250,7 @@
 			to_chat(src, "ShowRolls Disabled")
 
 /client/verb/change_master_vol()
-	set category = "Preferences.Audio"
+	set category = "Options"
 	set name = "ChangeVolPower"
 	set hidden = 1
 
@@ -264,7 +264,7 @@
 		prefs.save_preferences()
 
 /client/verb/change_ambience_vol()
-	set category = "Preferences.Audio"
+	set category = "Options"
 	set name = "ChangeAmbiencePower"
 	set hidden = 1
 
@@ -281,7 +281,7 @@
 		mob.update_channel_volume(CHANNEL_RAIN, prefs.at_overall(prefs.ambiencevol))
 
 /client/verb/change_lobby_music_vol()
-	set category = "Preferences.Audio"
+	set category = "Options"
 	set name = "ChangeLobbyMusicPower"
 	set hidden = 1
 
@@ -312,7 +312,7 @@
 */
 
 /client/proc/play_local_sound(S as sound)
-	set category = "Game Master.Narration"
+	set category = "-GameMaster-"
 	set name = "Sound - Local"
 	if(!check_rights(R_SOUND))
 		return
@@ -323,7 +323,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Local Sound") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/play_local_sound_variable(S as sound)
-	set category = "Game Master.Narration"
+	set category = "-GameMaster-"
 	set name = "Sound - Variable Dist"
 	if(!check_rights(R_SOUND))
 		return
@@ -339,7 +339,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Local Sound") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/play_web_sound()
-	set category = "Game Master.Narration"
+	set category = "-GameMaster-"
 	set name = "Sound - Internet"
 	if(!check_rights(R_SOUND))
 		return
@@ -452,7 +452,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Internet Sound")
 
 /client/proc/play_music_global_url()
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 	set name = "Music - Global URL"
 	if(!check_rights(R_SOUND))
 		return
@@ -521,7 +521,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Global Music URL")
 
 /client/proc/play_music_local_url()
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 	set name = "Music - Local URL"
 	if(!check_rights(R_SOUND))
 		return
@@ -600,7 +600,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Local Music URL")
 
 /client/proc/play_music_direct_url(mob/M)
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 	set name = "Music - Direct URL"
 	if(!check_rights(R_SOUND))
 		return
@@ -675,7 +675,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Play Direct Music URL")
 
 /client/proc/set_round_end_sound(S as sound)
-	set category = "Game Master.Narration"
+	set category = "-GameMaster-"
 	set name = "Sound - Round End"
 	if(!check_rights(R_SOUND))
 		return
@@ -687,7 +687,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Set Round End Sound") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/stop_sounds()
-	set category = "Game Master.Narration"
+	set category = "-GameMaster-"
 	set name = "Sound - Stop All Playing"
 	if(!src.holder)
 		return

@@ -14,7 +14,7 @@
 
 /datum/verbs/menu/Settings/verb/setup_character()
 	set name = "Character Preferences"
-	set category = "Preferences.Options"
+	set category = "Options"
 	set desc = ""
 	set hidden = 1
 	usr.client.prefs.current_tab = 1
@@ -23,7 +23,7 @@
 
 /client/verb/setup_character()
 	set name = "Character Preferences"
-	set category = "Preferences.Options"
+	set category = "Options"
 	set desc = ""
 	if(prefs)
 		usr.client.prefs.current_tab = 1
@@ -44,7 +44,7 @@
 
 /client/verb/close_all_windows()
 	set name = "Close All Windows"
-	set category = "Preferences"
+	set category = "Options"
 	set desc = "Close open popup windows while staying connected."
 
 	SStgui.close_user_uis(mob)
@@ -67,7 +67,7 @@
 
 /client/verb/keybindings_menu()
 	set name = "Keybindings"
-	set category = "Preferences.Options"
+	set category = "Options"
 	set desc = ""
 
 	if(!prefs)
@@ -773,7 +773,7 @@
 			to_chat(src, "Chastity content disabled.")
 
 /client/verb/toggle_Quiet_Chastity() // Mutes automatic feedback without changing device visibility or panel interactions.
-	set category = null
+	set category = "Options"
 	set name = "Toggle Quiet Chastity"
 	set hidden = 1
 	if(!prefs)
@@ -949,7 +949,7 @@
 			to_chat(src, "You will no longer ENDVRE through orgasms.")
 
 /client/verb/toggle_oviposition_content()
-	set category = null
+	set category = "Options"
 	set name = "Toggle Oviposition Content"
 	set hidden = 1
 	if(!prefs)
@@ -1035,7 +1035,7 @@
 	to_chat(src, "Other players can no longer milk you.")
 
 /client/verb/toggle_transform_druggable() // Toggles transformation reagents.
-	set category = null
+	set category = "Options"
 	set name = "Toggle Transform Drugs"
 	set hidden = 1
 	if(!prefs)
@@ -1048,7 +1048,7 @@
 	to_chat(src, "Your character's body can no longer be altered by taking various drugs.")
 
 /client/verb/toggle_stat_drainable()
-	set category = null
+	set category = "Options"
 	set name = "Toggle Stat and Energy Drain"
 	set hidden = 1
 	if(!prefs)
@@ -1162,7 +1162,7 @@
 			to_chat(src, "You will now see languages in their stylized fonts.")
 
 /client/verb/toggle_accent_fonts()
-	set category = null
+	set category = "Options"
 	set name = "Toggle Accent Fonts"
 	set hidden = 1
 	if(prefs)
@@ -1213,7 +1213,7 @@
 
 /client/verb/stop_sounds_rogue()
 	set name = "StopSounds"
-	set category = "Preferences.Audio"
+	set category = "Options"
 	set desc = ""
 	if(mob)
 		SEND_SOUND(mob, sound(null))
@@ -1540,7 +1540,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/pick_ghost_customization()
 	set name = "Ghost Customization"
-	set category = "Admin.Preferences"
+	set category = "Preferences"
 	set desc = ""
 	if(!holder || !prefs)
 		return
@@ -1557,7 +1557,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/pick_ghost_others()
 	set name = "Ghosts of Others"
-	set category = "Admin.Preferences"
+	set category = "Preferences"
 	set desc = ""
 	if(!holder || !prefs)
 		return
@@ -1577,7 +1577,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggle_intent_style()
 	set name = "Toggle Intent Selection Style"
-	set category = "Admin.Preferences"
+	set category = "Preferences"
 	set desc = ""
 	if(!holder || !prefs)
 		return
@@ -1588,7 +1588,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggle_ghost_hud_pref()
 	set name = "Toggle Ghost HUD"
-	set category = "Admin.Preferences"
+	set category = "Preferences"
 	set desc = ""
 	if(!holder || !prefs)
 		return
@@ -1602,7 +1602,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 /client/proc/toggle_inquisition() // warning: unexpected inquisition
 	set name = "Toggle Inquisitiveness"
 	set desc = ""
-	set category = "Admin.Preferences"
+	set category = "Preferences"
 	if(!holder || !prefs)
 		return
 	prefs.inquisitive_ghost = !prefs.inquisitive_ghost
@@ -1627,7 +1627,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggledeathalarmsound()
 	set name = "Hear/Silence Death Alarms"
-	set category = "Admin.Preferences"
+	set category = "Prefs - Admin"
 	set desc = ""
 	if(!holder)
 		return
@@ -1638,7 +1638,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggleannouncelogin()
 	set name = "Do/Don't Announce Login"
-	set category = "Admin.Preferences"
+	set category = "Prefs - Admin"
 	set desc = ""
 	if(!holder)
 		return
@@ -1649,7 +1649,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggle_hear_radio()
 	set name = "Show/Hide Radio Chatter"
-	set category = "Admin.Preferences"
+	set category = "Prefs - Admin"
 	set desc = ""
 	set hidden = 1
 	if(!holder)
@@ -1661,7 +1661,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggleprayers()
 	set name = "Show/Hide Prayers"
-	set category = "Admin.Preferences"
+	set category = "Prefs - Admin"
 	set desc = ""
 	if(!holder)
 		return
@@ -1672,7 +1672,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggle_prayer_sound()
 	set name = "Toggle Prayer Sounds"
-	set category = "Admin.Preferences"
+	set category = "Prefs - Admin"
 	set desc = ""
 	if(!holder)
 		return
@@ -1683,7 +1683,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/colorasay()
 	set name = "Set Asay Color"
-	set category = "Admin.Preferences"
+	set category = "Prefs - Admin"
 	set desc = ""
 	if(!holder)
 		return
@@ -1700,7 +1700,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 /client/proc/resetasaycolor()
 	set name = "Reset your Admin Say Color"
 	set desc = ""
-	set category = "Admin.Preferences"
+	set category = "Prefs - Admin"
 	if(!holder)
 		return
 	if(!CONFIG_GET(flag/allow_admin_asaycolor))
@@ -1710,7 +1710,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	prefs.save_preferences()
 
 /client/proc/hearallasghost()
-	set category = "Admin.Preferences"
+	set category = "Prefs - Admin"
 	set name = "HearAllAsAdmin"
 	if(!holder)
 		return
@@ -1726,7 +1726,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 		to_chat(src, span_info("I will hear like a mortal."))
 
 /client/proc/hearglobalLOOC()
-	set category = "Admin.Preferences"
+	set category = "Prefs - Admin"
 	set name = "Show/Hide Global LOOC"
 	if(!holder)
 		return
@@ -1740,7 +1740,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 		to_chat(src, span_info("I will now only hear LOOC chatter around me."))
 
 /client/proc/togglespawnmessages()
-	set category = "Admin.Preferences"
+	set category = "Prefs - Admin"
 	set name = "Show/Hide Spawn Logs"
 	if(!holder)
 		return
@@ -1751,7 +1751,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	to_chat(src, "You will [prefs.admin_chat_toggles & CHAT_ADMINSPAWN ? "see" : "not see any"] spawn logs.")
 
 /client/verb/toggle_hypnosis_content()
-	set category = null
+	set category = "Options"
 	set name = "Toggle Hypnosis Content"
 	set hidden = 1
 	if(!prefs)
@@ -1768,7 +1768,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	to_chat(src, "Hypnosis content is now [prefs.hypnosis_content ? "enabled" : "disabled"].")
 
 /client/proc/toggle_split_admin_tabs()
-	set category = "Admin.Preferences"
+	set category = null
 	set name = "Toggle Split Admin Tabs"
 	if(!holder)
 		return
@@ -1781,7 +1781,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	to_chat(src, "Admin verb sections will [statbrowser_split_tabs ? "now get their own tabs" : "now share the Admin tab"].")
 
 /client/proc/toggle_fast_mc_refresh()
-	set category = "Admin.Preferences"
+	set category = null
 	set name = "Toggle Fast MC Refresh"
 	if(!holder)
 		return

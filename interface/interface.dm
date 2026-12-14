@@ -60,7 +60,7 @@
 /client/verb/mentorhelp()
 	set name = "Mentorhelp"
 	set desc = ""
-	set category = "Admin.Admin"
+	set category = "-Admin-"
 	if(mob)
 		var/msg = input("Submit your question to the Voices:", "Mentorhelp Input") as text|null
 		if(msg)
@@ -71,7 +71,7 @@
 /client/verb/reportissue()
 	set name = "Report Issue"
 	set desc = ""
-	set category = "Admin.Admin"
+	set category = "-Admin-"
 	var/message = "This will open Bad Drakian's feedback channel in Discord. Are you sure?"
 	if(GLOB.revdata.testmerge.len)
 		message += "<br>The following experimental changes are active and are probably the cause of any new or sudden issues you may experience. Please check for an existing thread about your issue before posting a new report:<br>"
@@ -144,7 +144,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 
 /client/verb/set_fixed()
 	set name = "IconSize"
-	set category = "Preferences.Options"
+	set category = "Options"
 
 	if(winget(src, "mapwindow.map", "icon-size") == "64")
 		to_chat(src, "Stretch-to-fit... OK")
@@ -155,7 +155,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 
 /client/verb/set_stretch()
 	set name = "IconScaling"
-	set category = "Preferences.Options"
+	set category = "Options"
 	if(prefs)
 		if(prefs.crt == TRUE)
 			to_chat(src, "CRT mode is on.")
@@ -264,7 +264,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 */
 
 /client/verb/changefps()
-	set category = "Preferences.Options"
+	set category = "Options"
 	set name = "ChangeFPS"
 	if(!prefs)
 		return

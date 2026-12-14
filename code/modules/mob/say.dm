@@ -6,13 +6,13 @@
 /mob/verb/say_typing_indicator()
 	set name = "say_indicator"
 	set hidden = TRUE
-	set category = null
+	set category = "IC"
 	return open_say_input()
 
 /mob/verb/say_second_voice_typing_indicator()
 	set name = "say_second_voice_indicator"
 	set hidden = TRUE
-	set category = null
+	set category = "IC"
 
 	return open_say_input(use_second_voice = TRUE)
 
@@ -56,7 +56,7 @@
 
 /mob/verb/say_verb(message as text)
 	set name = "Say"
-	set category = null
+	set category = "IC"
 	set hidden = 1
 
 	return send_say_message(message)
@@ -99,13 +99,13 @@
 /mob/verb/me_typing_indicator()
 	set name = "me_indicator"
 	set hidden = TRUE
-	set category = null
+	set category = "IC"
 	return open_me_input()
 
 /mob/verb/me_second_voice_typing_indicator()
 	set name = "me_second_voice_indicator"
 	set hidden = TRUE
-	set category = null
+	set category = "IC"
 
 	var/voice_color = get_second_voice_color()
 	if(voice_color)
