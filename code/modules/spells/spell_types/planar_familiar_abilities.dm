@@ -24,17 +24,28 @@
 
 /obj/effect/proc_holder/spell/self/fey_shroud
 	name = "Fey Shroud"
-	desc = "Briefly blend into your surroundings."
+	desc = "Fade from sight for 15 seconds."
 	recharge_time = 2 MINUTES
+	var/fade_in_time = 0
+	var/announce_fade = FALSE
 
 /obj/effect/proc_holder/spell/self/fey_shroud/cast(list/targets, mob/living/carbon/human/species/familiar/planar/user)
 	if(!istype(user))
 		return FALSE
-	animate(user, alpha = 0, time = 0)
 	var/expires_at = world.time + 15 SECONDS
+	if(user.mob_timers[MT_INVISIBILITY] >= expires_at)
+		revert_cast(user)
+		return FALSE
+	if(announce_fade)
+		user.visible_message(span_warning("[user.name] starts to fade into thin air!"), span_notice("You start to become invisible!"))
+	animate(user, alpha = 0, time = fade_in_time)
 	user.set_invisibility_expiry(expires_at)
-	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living/carbon/human/species/familiar/planar, finish_fey_shroud), expires_at), 15 SECONDS)
+	addtimer(CALLBACK(user, TYPE_PROC_REF(/mob/living, finish_familiar_invisibility), expires_at, announce_fade), 15 SECONDS)
 	return TRUE
+
+/obj/effect/proc_holder/spell/self/fey_shroud/penumbral
+	name = "Penumbral Shroud"
+	desc = "Fade into shadow for 15 seconds."
 
 /obj/effect/proc_holder/spell/self/natures_bounty
 	name = "Nature's Bounty"

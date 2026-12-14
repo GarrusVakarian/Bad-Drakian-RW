@@ -1,6 +1,6 @@
 /obj/effect/proc_holder/spell/invoked/mending
 	name = "Mending"
-	desc = "Mends an item or a targeted prosthetic and clears jams. Repair strength scales with Intelligence."
+	desc = "Mends an item, a targeted prosthetic, or a damaged body part on a Metal Construct or Doll. Clears prosthetic jams. Repair strength scales with Intelligence."
 	overlay_state = "mending"
 	releasedrain = 50
 	chargetime = 5
@@ -29,6 +29,8 @@
 	if(ishuman(target))
 		var/mob/living/carbon/human/patient = target
 		var/obj/item/bodypart/limb = patient.get_bodypart(check_zone(user.zone_selected))
+		if(can_mend_frame(limb, patient))
+			return mend_frame(limb, patient, user)
 		if(!limb?.is_repairable_prosthetic() || !get_location_accessible(patient, limb.body_zone))
 			to_chat(user, span_warning("I need an accessible prosthetic to mend."))
 			revert_cast(user)
@@ -106,6 +108,43 @@
 	patient?.update_damage_overlays()
 	user.visible_message(span_info("[limb] glows in a faint mending light."))
 	playsound(repair_target, 'sound/foley/sewflesh.ogg', 50, TRUE, -2)
+	return TRUE
+
+/obj/effect/proc_holder/spell/invoked/mending/proc/can_mend_frame(obj/item/bodypart/limb, mob/living/carbon/human/patient)
+	if(QDELETED(patient) || QDELETED(limb) || limb.owner != patient || patient.stat == DEAD || !istype(patient.dna?.species, /datum/species/construct/metal) || limb.is_repairable_prosthetic())
+		return FALSE
+	if(patient.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+		return FALSE
+	if(HAS_TRAIT(patient, TRAIT_SILVER_WEAK) && patient.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder))
+		return FALSE
+	return get_location_accessible(patient, limb.body_zone)
+
+/obj/effect/proc_holder/spell/invoked/mending/proc/frame_needs_mending(obj/item/bodypart/limb)
+	if(limb.get_damage())
+		return TRUE
+	for(var/datum/wound/wound as anything in limb.wounds)
+		if(wound.whp > 0 && !istype(wound, /datum/wound/integrity))
+			return TRUE
+	return FALSE
+
+/obj/effect/proc_holder/spell/invoked/mending/proc/mend_frame(obj/item/bodypart/limb, mob/living/carbon/human/patient, mob/living/user)
+	if(!frame_needs_mending(limb))
+		to_chat(user, span_info("[limb] has no damage I can mend."))
+		revert_cast(user)
+		return FALSE
+	to_chat(user, span_notice("I begin mending [limb]."))
+	var/completed = do_after(user, 4 SECONDS, TRUE, patient, TRUE, extra_checks = CALLBACK(src, PROC_REF(arcane_speech_allowed), user))
+	if(QDELETED(src) || QDELETED(user))
+		return FALSE
+	if(!completed || !can_mend_frame(limb, patient) || !frame_needs_mending(limb))
+		revert_cast(user)
+		return FALSE
+	var/repair = limb.max_damage * (repair_percent + user.STAINT * 0.01)
+	limb.heal_damage(repair, repair)
+	limb.heal_wounds(repair, excluded_wound = /datum/wound/integrity)
+	patient.update_damage_overlays()
+	user.visible_message(span_info("[limb] glows in a faint mending light."))
+	playsound(patient, 'sound/foley/sewflesh.ogg', 50, TRUE, -2)
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/mending/lesser

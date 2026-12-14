@@ -87,6 +87,7 @@
 	smeltresult = /obj/item/ingot/iron
 
 /obj/item/clothing/under/roguetown/chainlegs/skirt
+	can_drape_over_taur = TRUE
 	name = "steel chain skirt"
 	desc = "A knee-length maille skirt, warding cuts against the thighs without slowing the feet."
 	icon_state = "chain_skirt"

@@ -65,9 +65,13 @@
 	var/nodmg = FALSE
 	var/health_before_projectile = health
 	if(!P.nodamage && on_hit_state != BULLET_ACT_BLOCK)
+		if(!QDELETED(P) && P.damage > 0)
+			show_projectile_hit_location_balloon(def_zone)
 		if(!apply_damage(P.damage, P.damage_type, def_zone, armor))
 			nodmg = TRUE
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+		else
+			record_assassin_mark_hit(P.firer)
 		apply_effects(stun = P.stun, knockdown = P.knockdown, unconscious = P.unconscious, slur = P.slur, stutter = P.stutter, eyeblur = P.eyeblur, drowsy = P.drowsy, blocked = armor, stamina = P.stamina, jitter = P.jitter, paralyze = P.paralyze, immobilize = P.immobilize)
 		if(!nodmg)
 			if(P.dismemberment)
@@ -106,6 +110,20 @@
 		SEND_SIGNAL(P.fired_from, COMSIG_PROJECTILE_ENCHANTMENT_HIT, P.firer, src, P.Angle)
 	return on_hit_state ? BULLET_ACT_HIT : BULLET_ACT_BLOCK
 
+/mob/living/proc/show_projectile_hit_location_balloon(hit_zone)
+	if(!client || QDELETED(src))
+		return
+	if(ishuman(src))
+		var/mob/living/carbon/human/human_target = src
+		var/obj/item/bodypart/impact_part = human_target.get_bodypart(check_zone(hit_zone))
+		if(!impact_part && length(human_target.bodyparts))
+			impact_part = human_target.bodyparts[1]
+		show_hit_location_balloon(impact_part ? hit_zone : null, "shot", impact_part)
+	else if(istype(src, /mob/living/simple_animal))
+		show_hit_location_balloon(null, "shot", zone_label = simple_limb_hit(hit_zone))
+	else
+		show_hit_location_balloon(has_limbs ? hit_zone : null, "shot")
+
 /mob/living/proc/check_projectile_dismemberment(obj/projectile/P, def_zone)
 	return 0
 
@@ -142,6 +160,7 @@
 				nodmg = TRUE
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			if(!nodmg)
+				record_assassin_mark_hit(throwingdatum?.thrower)
 				if(iscarbon(src))
 					var/obj/item/bodypart/affecting = get_bodypart(zone)
 					if(affecting)
@@ -384,10 +403,7 @@
 	if(!ishuman(src))
 		return FALSE
 	var/mob/living/carbon/human/target = src
-	if(!target.has_status_effect(/datum/status_effect/buff/clash))
-		return FALSE
-	target.simple_clash(attacker, target.get_active_held_item())
-	return TRUE
+	return target.process_clash(attacker)
 
 /mob/living/ex_act(severity, target)
 	..()
@@ -409,7 +425,7 @@
 	if(shock_damage < 1)
 		return FALSE
 	if(!(flags & SHOCK_ILLUSION))
-		adjustFireLoss(shock_damage)
+		adjustFireLoss(shock_damage + (has_construct_integrity() ? 50 : 0))
 	else
 		adjustStaminaLoss(shock_damage)
 	visible_message(

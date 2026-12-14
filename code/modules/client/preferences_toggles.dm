@@ -152,6 +152,7 @@
 		list("id" = "mouseover_role", "label" = "Show Mouseover Role", "enabled" = !!owner.prefs.show_mouseover_role, "desc" = "Show role text under player names on mouseover."),
 		list("id" = "examine_blocks", "label" = "Hide Examine Blocks", "enabled" = !!owner.prefs.no_examine_blocks, "desc" = "Hide inspect details for items inside containers."),
 		list("id" = "language_fonts", "label" = "Disable Language Fonts", "enabled" = !!owner.prefs.no_language_fonts, "desc" = "Use normal fonts instead of stylized language fonts."),
+		list("id" = "accent_fonts", "label" = "Disable Accent Fonts", "enabled" = !!owner.prefs.no_accent_fonts, "desc" = "Use normal fonts for speech styled by a character accent."),
 		list("id" = "language_icon", "label" = "Disable Language Icon", "enabled" = !!owner.prefs.no_language_icon, "desc" = "Hide language icon prefixes in chat."),
 		list("id" = "floating_text", "label" = "Show Floating Text", "enabled" = !!(owner.prefs.floating_text_toggles & FLOATING_TEXT), "desc" = "Show floating combat/feedback text popups."),
 		list("id" = "xp_text", "label" = "Show XP Text", "enabled" = !!(owner.prefs.floating_text_toggles & XP_TEXT), "desc" = "Show floating XP gain popups."),
@@ -306,6 +307,8 @@
 				owner.toggle_wildshape_name()
 			if("language_fonts")
 				owner.toggle_language_fonts()
+			if("accent_fonts")
+				owner.toggle_accent_fonts()
 			if("language_icon")
 				owner.toggle_language_icon()
 			if("floating_text")
@@ -1158,6 +1161,18 @@
 			to_chat(src, "You will no longer see languages in their stylized fonts.")
 		else
 			to_chat(src, "You will now see languages in their stylized fonts.")
+
+/client/verb/toggle_accent_fonts()
+	set category = "Options"
+	set name = "Toggle Accent Fonts"
+	set hidden = 1
+	if(prefs)
+		prefs.no_accent_fonts = !prefs.no_accent_fonts
+		prefs.save_preferences()
+		if(prefs.no_accent_fonts)
+			to_chat(src, "You will now see accented speech in the normal font.")
+		else
+			to_chat(src, "You will now see accents in their stylized fonts.")
 
 /client/verb/toggle_language_icon()
 	set category = "Options"

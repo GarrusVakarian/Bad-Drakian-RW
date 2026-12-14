@@ -1447,7 +1447,7 @@
 /mob/living/proc/looks_dead()
 	return stat == DEAD || HAS_TRAIT(src, TRAIT_FAKEDEATH)
 
-/mob/living/proc/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE)
+/mob/living/proc/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE, allow_inactive_mind = FALSE)
 	if(src == user)
 		return FALSE
 	if(stat < DEAD)
@@ -1455,8 +1455,11 @@
 		return FALSE
 	if(!mind)
 		return FALSE
-	if(!mind.active)
+	if(!mind.active && !allow_inactive_mind)
 		to_chat(user, span_warning("They are unresponsive to my attempts. For now."))
+		return FALSE
+	if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+		to_chat(user, span_danger("Their soul is bound to a profane dagger. The binds must be shattered first."))
 		return FALSE
 	if(HAS_TRAIT(src, TRAIT_DNR))
 		to_chat(user, span_danger("None of the divine have them. Their only chance is spent. Where did they go?"))
@@ -1486,7 +1489,7 @@
 	var/obj/item/organ/brain/B = getorganslot(ORGAN_SLOT_BRAIN)
 	return B?.is_foreign_to(src)
 
-/mob/living/carbon/human/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE)
+/mob/living/carbon/human/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE, allow_inactive_mind = FALSE)
 	. = ..()
 	if(!.)
 		return
@@ -1496,8 +1499,8 @@
 
 /// The single DEAD-to-alive transition, every revival and rise routes through it.
 /// Returns whether the flip happened, NOT whether they stayed alive, updatehealth re-kills if the caller skipped a health floor
-/mob/living/proc/become_alive(new_stat = CONSCIOUS, bypass_foreign_brain_check = FALSE)
-	if(stat != DEAD)
+/mob/living/proc/become_alive(new_stat = CONSCIOUS, bypass_foreign_brain_check = FALSE, admin_revive = FALSE)
+	if(stat != DEAD || (!admin_revive && HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER)))
 		return FALSE
 	if(!bypass_foreign_brain_check && iscarbon(src))
 		var/mob/living/carbon/C = src
@@ -1517,11 +1520,13 @@
 //Proc used to resuscitate a mob, for full_heal see fully_heal()
 /// bypass_foreign_brain_check pierces only that gate, health and rot still apply. The chair is its one caller (Pestrians too now, go forth flesh abominations!)
 /mob/living/proc/revive(full_heal = FALSE, admin_revive = FALSE, bypass_foreign_brain_check = FALSE)
+	if(!admin_revive && HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+		return FALSE
 	SEND_SIGNAL(src, COMSIG_LIVING_REVIVE, full_heal, admin_revive)
 	if(full_heal)
 		fully_heal(admin_revive = admin_revive, break_restraints = admin_revive)
 	if(stat == DEAD && (admin_revive || can_be_revived())) //in some cases you can't revive (e.g. no brain)
-		if(!become_alive(CONSCIOUS, admin_revive || bypass_foreign_brain_check)) // Refused, nothing flipped, nothing to tidy
+		if(!become_alive(CONSCIOUS, admin_revive || bypass_foreign_brain_check, admin_revive)) // Refused, nothing flipped, nothing to tidy
 			return
 		// Runs even if become_alive's updatehealth re-killed us, or the corpse keeps its
 		// rot, its dormant deadite datum and the monochrome death filter
@@ -2105,9 +2110,8 @@
 // The src mob is trying to strip an item from someone
 // Override if a certain type of mob should be behave differently when stripping items (can't, for example)
 /mob/living/stripPanelUnequip(obj/item/what, mob/who, where)
-	if(where == SLOT_MOUTH && ishuman(src) && ishuman(who) && istype(what, /obj/item/natural/cloth))
-		var/obj/item/natural/cloth/gag = what
-		gag.remove_mouth_gag(who, src)
+	if(where == SLOT_MOUTH && ishuman(src) && ishuman(who) && what?.is_mouth_gag)
+		what.remove_mouth_gag(who, src)
 		if(!QDELETED(who) && Adjacent(who))
 			who.show_inv(src, TRUE)
 		return
@@ -2199,11 +2203,9 @@
 		where_list = where
 		final_where = where_list[1]
 
-	var/obj/item/natural/cloth/gag
-	if(final_where == SLOT_MOUTH && istype(what, /obj/item/natural/cloth))
-		gag = what
-		if(gag.mouth_gag_is_blocked(who, src))
-			return FALSE
+	var/gagging_target = final_where == SLOT_MOUTH && what.is_mouth_gag
+	if(gagging_target && what.mouth_gag_is_blocked(who, src))
+		return FALSE
 	if(!what.mob_can_equip(who, src, final_where, TRUE, TRUE))
 		to_chat(src, span_warning("\The [what.name] doesn't fit in that place!"))
 		return FALSE
@@ -2228,7 +2230,7 @@
 			return TRUE
 		if(istype(target) && target.cmode && (target.mobility_flags & MOBILITY_STAND))
 			return TRUE
-		if(gag && gag.mouth_gag_is_blocked(who, src))
+		if(gagging_target && what.mouth_gag_is_blocked(who, src))
 			return TRUE
 		if(what.mob_can_equip(who, src, final_where, TRUE, TRUE) && temporarilyRemoveItemFromInventory(what))
 			if(where_list)

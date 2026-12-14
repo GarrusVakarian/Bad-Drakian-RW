@@ -217,7 +217,7 @@ SUBSYSTEM_DEF(dbcore)
 	shutting_down = TRUE
 	can_fire = FALSE
 	var/initial_msg = "Clearing DB Queries. (Standby: [length(queries_standby)]; Active: [length(queries_active)]; All: [length(all_queries)])"
-	to_chat(world, span_boldannounce(initial_msg))
+	message_admins(initial_msg)
 	log_world(initial_msg)
 	var/start_time = REALTIMEOFDAY
 	//This is as close as we can get to the true round end before Disconnect() without changing where it's called, defeating the reason this is a subsystem
@@ -232,8 +232,8 @@ SUBSYSTEM_DEF(dbcore)
 		query_round_shutdown.Execute(FALSE)
 		qdel(query_round_shutdown)
 
-	var/completed_message = "Done clearing DB queries in [DisplayTimeText(REALTIMEOFDAY - start_time)] (Standby: [length(queries_standby)]; Active: [length(queries_active)]; All: [length(all_queries)])]"
-	to_chat(world, span_boldannounce(completed_message))
+	var/completed_message = "Done clearing DB queries in [DisplayTimeText(REALTIMEOFDAY - start_time)] (Standby: [length(queries_standby)]; Active: [length(queries_active)]; All: [length(all_queries)])"
+	message_admins(completed_message)
 	log_world(completed_message)
 	if(connection)
 		Disconnect()

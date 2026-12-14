@@ -1,9 +1,11 @@
 /obj/item/legwears
+	parent_type = /obj/item/clothing/undergarment
 	name = "stockings(under)"
 	desc = "A legwear made just for the pure aesthetics. Popular in courts and brothels alike."
 	icon = 'modular_hearthstone/icons/obj/items/clothes/stockings.dmi'
 	icon_state = "stockings"
-	slot_flags = ITEM_SLOT_MOUTH
+	slot_flags = ITEM_SLOT_MOUTH|ITEM_SLOT_HANDS|ITEM_SLOT_POCKET|ITEM_SLOT_INBACK
+	headwear_sprite = "stockings"
 	resistance_flags = FLAMMABLE
 	w_class = WEIGHT_CLASS_TINY
 	obj_flags = CAN_BE_HIT
@@ -23,25 +25,26 @@
 	var/sprite_acc = /datum/sprite_accessory/legwear/stockings
 
 /obj/item/legwears/attack(mob/M, mob/user, def_zone)
-	if(ishuman(M))
-		var/mob/living/carbon/human/H = M
-		if(!H.legwear_socks)
-			if(!get_location_accessible(H, BODY_ZONE_PRECISE_L_FOOT))
-				return
-			if(!get_location_accessible(H, BODY_ZONE_PRECISE_R_FOOT))
-				return
-			if(!legwears_feature)
-				var/datum/bodypart_feature/legwear/legwear_new = new /datum/bodypart_feature/legwear()
-				legwear_new.set_accessory_type(sprite_acc, color, H)
-				legwears_feature = legwear_new
-			user.visible_message(span_notice("[user] tries to put [src] on [H]..."))
-			if(do_after(user, 50, needhand = 1, target = H))
-				var/obj/item/bodypart/chest = H.get_bodypart(BODY_ZONE_CHEST)
-				user.dropItemToGround(src)
-				forceMove(H)
-				H.legwear_socks = src
-				legwears_feature.accessory_colors = color
-				chest.add_bodypart_feature(legwears_feature)
+	if(try_apply_mouth_gag(M, user))
+		return TRUE
+	var/mob/living/carbon/human/H = M
+	if(!istype(H) || H.legwear_socks || !get_location_accessible(H, BODY_ZONE_PRECISE_L_FOOT) || !get_location_accessible(H, BODY_ZONE_PRECISE_R_FOOT))
+		return
+	user.visible_message(span_notice("[user] tries to put [src] on [H]..."))
+	if(!do_after(user, 50, needhand = 1, target = H))
+		return
+	var/obj/item/bodypart/chest = H.get_bodypart(BODY_ZONE_CHEST)
+	if(QDELETED(src) || !chest || H.legwear_socks || !user.is_holding(src) || !get_location_accessible(H, BODY_ZONE_PRECISE_L_FOOT) || !get_location_accessible(H, BODY_ZONE_PRECISE_R_FOOT))
+		return
+	if(!user.transferItemToLoc(src, H) || loc != H)
+		return
+	if(!legwears_feature)
+		legwears_feature = new
+	legwears_feature.accessory_type = sprite_acc
+	legwears_feature.accessory_colors = color
+	legwears_feature.legwear_item = src
+	H.legwear_socks = src
+	chest.add_bodypart_feature(legwears_feature)
 
 /obj/item/legwears/Destroy()
 	legwears_feature = null
@@ -69,6 +72,7 @@
 //Silk variants
 
 /obj/item/legwears/silk
+	headwear_sprite = "silk"
 	name = "silk stockings"
 	desc = "A legwear made just for the pure aesthetics. Made out of thin silk. Popular among nobles."
 	icon_state = "silk"
@@ -95,6 +99,7 @@
 //Fishnets
 
 /obj/item/legwears/fishnet
+	headwear_sprite = "fishnet"
 	name = "fishnet stockings"
 	desc = "A legwear popular among wenches."
 	icon_state = "fishnet"
@@ -119,6 +124,7 @@
 	color = "#664357"
 
 /obj/item/legwears/thigh_high
+	headwear_sprite = "thigh"
 	name = "thigh-high stockings"
 	desc = "A legwear popular among those who plan to venture into colder climates."
 	icon_state = "thigh"
@@ -131,6 +137,7 @@
 	color = "#e6e5e5"
 
 /obj/item/legwears/knee_high
+	headwear_sprite = "knee"
 	name = "knee-high stockings"
 	desc = "A legwear popular among those who enjoy taller boots."
 	icon_state = "knee"
