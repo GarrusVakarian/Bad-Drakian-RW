@@ -198,8 +198,12 @@
 	content_entries += list(
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allows injury-causing ERP effects, extreme tailmaw actions, spiked chastity devices, and viewing nearby related messages."),
-		list("id" = "accept_oviposition", "label" = "Accept Egg Implantation", "enabled" = !!owner.prefs.accept_oviposition, "desc" = "Allow partners with an ovipositor to implant eggs in you."),
-		list("id" = "maneater_encounters", "label" = "Enable Maneater Oviposition", "enabled" = !!owner.prefs.maneater_encounters, "desc" = "Maneaters will implant eggs instead of removing limbs. The first egg can fracture the pelvis with Size Sensitive and Extreme ERP. Requires ERP Panel Interactions and Egg Implantation."),
+		list("id" = "oviposition_content", "label" = "Enable Oviposition Content", "enabled" = !!owner.prefs.oviposition_content, "desc" = "Show oviposition action messages, the swollen belly, and related examine text. Turning this off also turns off implantation consent."),
+	)
+	if(owner.prefs.oviposition_content)
+		content_entries += list(list("id" = "accept_egg_implantation", "label" = "Accept Egg Implementation", "enabled" = !!owner.prefs.accept_egg_implantation, "desc" = "Allow eggs to be implanted in your character."))
+	content_entries += list(
+		list("id" = "maneater_encounters", "label" = "Enable Maneater Oviposition", "enabled" = !!owner.prefs.maneater_encounters, "desc" = "Maneaters will implant eggs instead of removing limbs. The first egg can fracture the pelvis with Size Sensitive and Extreme ERP. Requires ERP Panel Interactions, Enable Oviposition Content, and Accept Egg Implementation."),
 		list("id" = "edging", "label" = "Enable Edging Content", "enabled" = !!owner.prefs.edging, "desc" = "Allow edging-related ERP content."),
 		list("id" = "free_use_default", "label" = "Toggle Free Use Default", "enabled" = !!owner.prefs.free_use_default, "desc" = "Start with Free Use enabled by default. You can manually disable it at any point in the ERP panel."),
 		list("id" = "facial_branding", "label" = "Enable Facial Branding", "enabled" = !!owner.prefs.facial_brands, "desc" = "Allow others to brand your face."),
@@ -213,7 +217,7 @@
 		list("id" = "stat_drainable", "label" = "Enable Erotic Stat and Energy Drain", "enabled" = !!owner.prefs.stat_drainable, "stat_loss_limit" = owner.prefs.stat_drainable ? owner.prefs.stat_drain_max_loss : null, "gnoll_drain_type" = owner.prefs.gnoll_drain_type, "desc" = "Allow giving and receiving stat or energy drain when both players enable it. Giving it requires the matching quirk or innate access. Turning it off clears active stat drain and stops future energy transfers."),
 		list("id" = "manticore_tail_messages", "label" = "Enable Tailmaw Content", "enabled" = !!owner.prefs.manticore_tail_messages, "desc" = "Show flavor messages from your manticore tail when moving or during intimate actions, and see tail maw descriptions when examining others."),
 		list("id" = "hypnosis_content", "label" = "Enable Hypnosis Content", "enabled" = !!owner.prefs.hypnosis_content, "desc" = "Show hypnosis examine text and allow casting and receiving hypnotic spells. Disabling clears your current hypnosis effect."),
-		list("id" = "cumflation_content", "label" = "Enable Cumflation Content", "enabled" = !!owner.prefs.cumflation_content, "desc" = "Enable the Stuffed effect from accumulated leakage or Erotic Fluid, and see its examine text. Disabling clears your current Stuffed effect."),
+		list("id" = "cumflation_content", "label" = "Enable Cumflation Content", "enabled" = !!owner.prefs.cumflation_content, "desc" = "Enable the Stuffed effect from accumulated leakage or Erotic Fluid, and see its belly visual and examine text. Disabling clears your current Stuffed effect."),
 	)
 
 	data["categories"] = list(
@@ -371,8 +375,10 @@
 				owner.toggle_Chastity_Hardmode()
 			if("extreme_erp")
 				owner.toggle_extreme_ERP()
-			if("accept_oviposition")
-				owner.toggle_accept_oviposition()
+			if("oviposition_content")
+				owner.toggle_oviposition_content()
+			if("accept_egg_implantation")
+				owner.toggle_accept_egg_implantation()
 			if("maneater_encounters")
 				owner.toggle_maneater_encounters()
 			if("edging")
@@ -965,18 +971,25 @@
 		else
 			to_chat(src, "You will no longer ENDVRE through orgasms.")
 
-/client/verb/toggle_accept_oviposition()
+/client/verb/toggle_oviposition_content()
 	set category = "Options"
-	set name = "Toggle Egg Implantation"
+	set name = "Toggle Oviposition Content"
 	set hidden = 1
-	if(prefs)
-		prefs.accept_oviposition = !prefs.accept_oviposition
-		recheck_maneater_consent()
-		prefs.save_preferences()
-		if(prefs.accept_oviposition)
-			to_chat(src, "Partners with an ovipositor can now implant eggs in you.")
-		else
-			to_chat(src, "Partners with an ovipositor can no longer implant eggs in you.")
+	if(!prefs)
+		return
+	prefs.set_oviposition_content(!prefs.oviposition_content)
+	refresh_temporary_plump_preference()
+	recheck_maneater_consent()
+	prefs.save_preferences()
+	to_chat(src, prefs.oviposition_content ? "Oviposition content enabled." : "Oviposition content disabled.")
+
+/client/proc/toggle_accept_egg_implantation()
+	if(!prefs?.oviposition_content)
+		return
+	prefs.accept_egg_implantation = !prefs.accept_egg_implantation
+	recheck_maneater_consent()
+	prefs.save_preferences()
+	to_chat(src, prefs.accept_egg_implantation ? "Eggs can now be implanted in you." : "Eggs can no longer be implanted in you.")
 
 /client/proc/toggle_maneater_encounters()
 	if(!prefs)
