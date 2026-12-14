@@ -383,6 +383,18 @@ function draw_status() {
     // complex handling needed
     let div;
     const base = part[0].trim();
+    if (base === 'calendar') {
+      div = document.createElement('div');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'calendar-button';
+      button.textContent = part[1];
+      button.onclick = () => Byond.sendMessage('Open-Calendar');
+      div.appendChild(button);
+      table.appendChild(div);
+      lastdiv = div;
+      continue;
+    }
     if (base === 'tod') {
       div = document.createElement('div');
       lastdiv = div;
@@ -850,7 +862,8 @@ function is_emote_tab(cat) {
 }
 
 function make_verb_onclick(command) {
-  return () => {
+  return (event) => {
+    event.preventDefault();
     run_after_focus(() => {
       Byond.command(command);
     });

@@ -166,11 +166,10 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	GLOB.OOC_COLOR = null
 	if(!check_rights(0))
 		return
-/client/verb/colorooc()
+/client/proc/colorooc()
 	set name = "Set Your OOC Color"
-	set category = "Preferences.Options"
-	set hidden = 1
-	if(!holder)
+	set category = "Admin.Preferences"
+	if(!holder || !prefs)
 		return
 	if(!check_rights(0))
 		return
@@ -185,12 +184,11 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Set OOC Color") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 	return
 
-/client/verb/resetcolorooc()
+/client/proc/resetcolorooc()
 	set name = "Reset Your OOC Color"
 	set desc = ""
-	set category = "Preferences.Options"
-	set hidden = 1
-	if(!holder)
+	set category = "Admin.Preferences"
+	if(!holder || !prefs)
 		return
 	if(!check_rights(0))
 		return
@@ -355,12 +353,11 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	to_chat(src, "You are [(C.key in prefs.ignoring) ? "now" : "no longer"] ignoring [displayed_key] on the OOC channel.")
 	prefs.save_preferences()
 
-/client/verb/select_ignore()
+/client/proc/select_ignore()
 	set name = "Ignore"
-	set category = "Preferences.Options"
+	set category = "Admin.Preferences"
 	set desc ="Ignore a player's messages on the OOC channel"
-	set hidden = 1
-	if(!holder)
+	if(!holder || !prefs)
 		return
 
 	var/see_ghost_names = isobserver(mob)

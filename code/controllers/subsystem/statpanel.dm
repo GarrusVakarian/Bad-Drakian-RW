@@ -107,10 +107,13 @@ SUBSYSTEM_DEF(statpanels)
 	if(SSgamemode.roundvoteend)
 		global_data += "ROUND END: [DisplayTimeText(SSgamemode.round_ends_at - world.time)]"
 
+	var/list/calendar_events = get_active_calendar_event_titles()
+	var/calendar_label = length(calendar_events) ? "Calendar ([jointext(calendar_events, ", ")])" : "Calendar"
 	global_data += list(
 		list("god", LOWER_TEXT(SSgamemode.storyteller_name), "STORYTELLER: ", SSgamemode.storyteller_name),
 		list("tod", tod_class(), "TIMEOFDAY: [weekday_name()] ᛉ [uppertext(GLOB.tod)] ᛉ [station_time_timestamp("hh:mm")]", uppertext(GLOB.tod)),
-		list("IC Date: ", "[get_current_ic_date_as_string()] (click for calendar)", "statbrowser_calendar=1"),
+		"IC Date: [get_current_ic_date_as_string()]",
+		list("calendar", calendar_label),
 		"IC Time: [station_time_timestamp()] [station_time()]",
 		list("load", load_class(world.map_cpu), "TIME DILATION: [round(SStime_track.time_dilation_current,1)]% AVG:([round(SStime_track.time_dilation_avg_fast,1)]%, [round(SStime_track.time_dilation_avg,1)]%, [round(SStime_track.time_dilation_avg_slow,1)]%) | Map Tick: ", "[round(world.map_cpu, 1)]%"),
 	)

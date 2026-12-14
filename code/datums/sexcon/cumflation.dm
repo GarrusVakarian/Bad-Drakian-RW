@@ -145,7 +145,7 @@
 	icon_state = "stuffed"
 
 /client/verb/toggle_cumflation_content()
-	set category = "Options"
+	set category = null
 	set name = "Toggle Cumflation Content"
 	set hidden = 1
 	if(!prefs)

@@ -71,7 +71,7 @@
 /client/verb/reportissue()
 	set name = "Report Issue"
 	set desc = ""
-	set category = "-Admin-"
+	set category = "Admin.Admin"
 	var/message = "This will open Bad Drakian's feedback channel in Discord. Are you sure?"
 	if(GLOB.revdata.testmerge.len)
 		message += "<br>The following experimental changes are active and are probably the cause of any new or sudden issues you may experience. Please check for an existing thread about your issue before posting a new report:<br>"
@@ -98,9 +98,9 @@
 		GLOB.changelog_tgui.ui_interact(mob)
 
 /client/verb/hotkeys_help()
-	set name = "_Help-Controls"
+	set name = "Help-Controls"
 	set category = "OOC"
-	mob.hotkey_help()
+	mob?.hotkey_help()
 
 
 /mob/proc/hotkey_help()

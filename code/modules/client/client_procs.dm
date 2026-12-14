@@ -95,9 +95,6 @@ GLOBAL_LIST_EMPTY(respawncounts)
 	if(href_list["reload_statbrowser"])
 		stat_panel?.reinitialize()
 		return
-	if(href_list["statbrowser_calendar"])
-		open_calendar_ui()
-		return
 	//Logs all hrefs, except chat pings
 	if(!(href_list["_src_"] == "chat" && href_list["proc"] == "ping" && LAZYLEN(href_list) == 2))
 		log_href("[src] (usr:[usr]\[[COORD(usr)]\]) : [hsrc ? "[hsrc] " : ""][href]")
@@ -1502,6 +1499,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 			SSstatpanels.immediate_send_stat_data(src)
 		if("Emote-Favourite")
 			toggle_emote_favourite(payload)
+		if("Open-Calendar")
+			open_calendar_ui()
 
 /client/verb/fix_stat_panel()
 	set name = "Fix Stat Panel"

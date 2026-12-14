@@ -44,7 +44,7 @@
 
 /client/verb/close_all_windows()
 	set name = "Close All Windows"
-	set category = "Options"
+	set category = "Preferences"
 	set desc = "Close open popup windows while staying connected."
 
 	SStgui.close_user_uis(mob)
@@ -766,7 +766,7 @@
 			to_chat(src, "Chastity content disabled.")
 
 /client/verb/toggle_Quiet_Chastity() // Mutes automatic feedback without changing device visibility or panel interactions.
-	set category = "Options"
+	set category = null
 	set name = "Toggle Quiet Chastity"
 	set hidden = 1
 	if(!prefs)
@@ -942,7 +942,7 @@
 			to_chat(src, "You will no longer ENDVRE through orgasms.")
 
 /client/verb/toggle_oviposition_content()
-	set category = "Options"
+	set category = null
 	set name = "Toggle Oviposition Content"
 	set hidden = 1
 	if(!prefs)
@@ -1028,7 +1028,7 @@
 	to_chat(src, "Other players can no longer milk you.")
 
 /client/verb/toggle_transform_druggable() // Toggles transformation reagents.
-	set category = "Options"
+	set category = null
 	set name = "Toggle Transform Drugs"
 	set hidden = 1
 	if(!prefs)
@@ -1041,7 +1041,7 @@
 	to_chat(src, "Your character's body can no longer be altered by taking various drugs.")
 
 /client/verb/toggle_stat_drainable()
-	set category = "Options"
+	set category = null
 	set name = "Toggle Stat and Energy Drain"
 	set hidden = 1
 	if(!prefs)
@@ -1155,7 +1155,7 @@
 			to_chat(src, "You will now see languages in their stylized fonts.")
 
 /client/verb/toggle_accent_fonts()
-	set category = "Options"
+	set category = null
 	set name = "Toggle Accent Fonts"
 	set hidden = 1
 	if(prefs)
@@ -1531,12 +1531,11 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 			var/mob/dead/observer/O = mob
 			O.update_icon()
 
-/client/verb/pick_ghost_customization()
+/client/proc/pick_ghost_customization()
 	set name = "Ghost Customization"
-	set category = "Preferences.Options"
+	set category = "Admin.Preferences"
 	set desc = ""
-	set hidden = 1
-	if(!holder)
+	if(!holder || !prefs)
 		return
 	if(is_content_unlocked())
 		switch(alert("Which setting do you want to change?",,"Ghost Form","Ghost Orbit","Ghost Accessories"))
@@ -1549,12 +1548,11 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	else
 		pick_ghost_accs()
 
-/client/verb/pick_ghost_others()
+/client/proc/pick_ghost_others()
 	set name = "Ghosts of Others"
-	set category = "Preferences.Options"
+	set category = "Admin.Preferences"
 	set desc = ""
-	set hidden = 1
-	if(!holder)
+	if(!holder || !prefs)
 		return
 	var/new_ghost_others = alert("Do you want the ghosts of others to show up as their own setting, as their default sprites or always as the default white ghost?",,"Their Setting", "Default Sprites", "White Ghost")
 	if(new_ghost_others)
@@ -1570,45 +1568,42 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 			var/mob/dead/observer/O = mob
 			O.update_sight()
 
-/client/verb/toggle_intent_style()
+/client/proc/toggle_intent_style()
 	set name = "Toggle Intent Selection Style"
-	set category = "Preferences.Options"
+	set category = "Admin.Preferences"
 	set desc = ""
-	set hidden = 1
-	if(!holder)
+	if(!holder || !prefs)
 		return
 	prefs.toggles ^= INTENT_STYLE
 	to_chat(src, "[(prefs.toggles & INTENT_STYLE) ? "Clicking directly on intents selects them." : "Clicking on intents rotates selection clockwise."]")
 	prefs.save_preferences()
 	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Toggle Intent Selection", "[prefs.toggles & INTENT_STYLE ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
-/client/verb/toggle_ghost_hud_pref()
+/client/proc/toggle_ghost_hud_pref()
 	set name = "Toggle Ghost HUD"
-	set category = "Preferences.Options"
+	set category = "Admin.Preferences"
 	set desc = ""
-	set hidden = 1
-	if(!holder)
+	if(!holder || !prefs)
 		return
 	prefs.ghost_hud = !prefs.ghost_hud
 	to_chat(src, "Ghost HUD will now be [prefs.ghost_hud ? "visible" : "hidden"].")
 	prefs.save_preferences()
 	if(isobserver(mob))
-		mob.hud_used.show_hud()
+		mob.hud_used?.show_hud()
 	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Toggle Ghost HUD", "[prefs.ghost_hud ? "Enabled" : "Disabled"]"))
 
-/client/verb/toggle_inquisition() // warning: unexpected inquisition
+/client/proc/toggle_inquisition() // warning: unexpected inquisition
 	set name = "Toggle Inquisitiveness"
 	set desc = ""
-	set category = "Preferences.Options"
-	set hidden = 1
-	if(!holder)
+	set category = "Admin.Preferences"
+	if(!holder || !prefs)
 		return
 	prefs.inquisitive_ghost = !prefs.inquisitive_ghost
 	prefs.save_preferences()
 	if(prefs.inquisitive_ghost)
-		to_chat(src, span_notice("I will now examine everything you click on."))
+		to_chat(src, span_notice("I will now examine things I click while observing."))
 	else
-		to_chat(src, span_notice("I will no longer examine things you click on."))
+		to_chat(src, span_notice("I will no longer examine things I click while observing."))
 	SSblackbox.record_feedback("nested tally", "preferences_verb", 1, list("Toggle Ghost Inquisitiveness", "[prefs.inquisitive_ghost ? "Enabled" : "Disabled"]"))
 
 //Admin Preferences
@@ -1749,7 +1744,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	to_chat(src, "You will [prefs.admin_chat_toggles & CHAT_ADMINSPAWN ? "see" : "not see any"] spawn logs.")
 
 /client/verb/toggle_hypnosis_content()
-	set category = "Options"
+	set category = null
 	set name = "Toggle Hypnosis Content"
 	set hidden = 1
 	if(!prefs)

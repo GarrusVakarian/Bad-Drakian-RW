@@ -375,6 +375,8 @@ img {
 }
 
 .grid-container {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 10em), 1fr));
 	margin: -0.15em;
 }
 
@@ -385,7 +387,6 @@ img {
 	user-select: none;
 	-ms-user-select: none; /* Remove after Byond 516 */
 	width: 100%;
-	max-height: 1.6em;
 	text-decoration: none;
 	background-color: transparent;
 }
@@ -394,7 +395,7 @@ img {
 	display: block;
 	overflow: hidden;
 	text-overflow: ellipsis;
-	white-space: nowrap;
+	overflow-wrap: anywhere;
 	pointer-events: none;
 	width: 100%;
 	margin: 1px;
@@ -445,44 +446,19 @@ img {
 	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
 }
 
-@media only screen and (min-width: 300px) {
-	.grid-item {
-		width: 50%;
-	}
-}
-
-@media only screen and (min-width: 430px) {
-	.grid-item {
-		width: 33%;
-	}
-}
-
-@media only screen and (min-width: 560px) {
-	.grid-item {
-		width: 25%;
-	}
-}
-
-@media only screen and (min-width: 770px) {
-	.grid-item {
-		width: 20%;
-	}
-}
-
 .status-info {
 	margin: 0 0.33em 0.25em;
 }
 
 .verb-search {
 	display: block;
-	width: 12em;
-	max-width: 100%;
+	width: 100%;
 	box-sizing: border-box;
-	margin: 0 0 0.375rem auto;
+	margin: 0 0 0.375rem;
 	padding: 0.125rem 0.375rem 0.063rem;
 	border-width: 1px;
 	border-style: solid;
-	border-color: transparent;
+	border-color: var(--tab-hover-border);
 	border-radius: 0;
 	background: transparent;
 	box-shadow: none;
@@ -629,6 +605,7 @@ img {
 }
 
 .emote-toolbar .verb-search {
+	flex: 1;
 	min-width: 0;
 	margin: 0;
 }
@@ -688,4 +665,14 @@ img {
 
 .emote-star.active {
 	color: var(--emote-star-active);
+}
+
+.calendar-button {
+	margin: 0.25em 0;
+	padding: 0.2em 0.55em;
+	border: 1px solid var(--tab-hover-border);
+	background: var(--tab-hover-grad);
+	color: var(--link);
+	font: inherit;
+	cursor: pointer;
 }
