@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "Guard, ripostes, and weapon clashes now work while prone."
-  - bugfix: "Guard now stops melee strikes and applies riposte debuffs when either combatant is unarmed."

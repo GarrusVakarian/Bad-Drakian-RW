@@ -745,3 +745,9 @@
   - rscadd: Added a Lore Primer to the character sheet and Encyclopedia, with chapters
       on the world of Grimoria and its history.
   - qol: Reordered the guides in the Encyclopedia.
+2026-12-14:
+  mypingishuge:
+  - balance: Guard, ripostes, and weapon clashes now work while prone.
+  - bugfix: Guard now stops melee strikes and applies riposte debuffs when either
+      combatant is unarmed.
+  - qol: The Taur Body picker now explains shared limb health.
