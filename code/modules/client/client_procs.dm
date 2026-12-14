@@ -1463,8 +1463,9 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(show_verb_panel && !use_legacy && mob)
 		mob.listed_turf = null
 	show_verb_panel = use_legacy
-	var/show_browser = !use_legacy && stat_panel?.is_ready()
-	winset(src, null, "statwindow.statbrowser.is-visible=[show_browser ? "true" : "false"];statwindow.stat.is-visible=[use_legacy ? "true" : "false"]")
+	// The browser must be visible before its first ready message can arrive.
+	winset(src, "statbrowser", "is-visible=[use_legacy ? "false" : "true"]")
+	winset(src, "stat", "is-visible=[use_legacy ? "true" : "false"]")
 	if(use_legacy)
 		if(mob?.listed_turf)
 			LAZYREMOVE(mob.listed_turf.panel_listeners, src)

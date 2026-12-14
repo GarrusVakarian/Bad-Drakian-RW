@@ -214,7 +214,7 @@ window "statwindow"
 		anchor1 = 0,0
 		anchor2 = 100,100
 		background-color = #080808
-		is-visible = false
+		is-visible = true
 		saved-params = ""
 
 window "popupwindow"
