@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Assassin commands now follow the role on body transfer and are removed when the role ends."
+  - code_imp: "Avoid duplicate Assassin command registration and unchanged Plump overlay redraws."
