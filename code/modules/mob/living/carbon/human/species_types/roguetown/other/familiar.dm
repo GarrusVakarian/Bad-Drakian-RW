@@ -87,6 +87,43 @@
 		if("idle", "cidle", "chuckle", "laugh", "giggle", "whimper", "sigh")
 			return pick('sound/vo/mobs/vw/idle (1).ogg', 'sound/vo/mobs/vw/idle (2).ogg', 'sound/vo/mobs/vw/idle (3).ogg', 'sound/vo/mobs/vw/idle (4).ogg')
 
+/// Explicit emotes whose sounds depend on the familiar's current form.
+/mob/living/carbon/human/species/familiar/proc/get_form_emote_sound(key)
+	switch(key)
+		if("blink")
+			return 'sound/vo/blink.ogg'
+		if("sniff")
+			return sniff_emote_sound
+	switch(type)
+		if(/mob/living/carbon/human/species/familiar/ripplefox, /mob/living/carbon/human/species/familiar/cerberus, /mob/living/carbon/human/species/familiar/bigdog, /mob/living/carbon/human/species/familiar/planar/infernal)
+			return get_canine_emote_sound(key)
+		if(/mob/living/carbon/human/species/familiar/emberdrake, /mob/living/carbon/human/species/familiar/planar/drakeling)
+			return get_draconic_emote_sound(key)
+		if(/mob/living/carbon/human/species/familiar/mist_lynx, /mob/living/carbon/human/species/familiar/magicat)
+			switch(key)
+				if("meow")
+					return pick('sound/vo/mobs/cat/cat_meow1.ogg', 'sound/vo/mobs/cat/cat_meow2.ogg', 'sound/vo/mobs/cat/cat_meow3.ogg', 'sound/vo/mobs/cat/cat_meow4.ogg')
+				if("purr")
+					return pick('sound/vo/mobs/cat/cat_purr1.ogg', 'sound/vo/mobs/cat/cat_purr2.ogg', 'sound/vo/mobs/cat/cat_purr3.ogg', 'sound/vo/mobs/cat/cat_purr4.ogg')
+		if(/mob/living/carbon/human/species/familiar/ashcoiler, /mob/living/carbon/human/species/familiar/gravemoss_serpent)
+			if(key == "hiss")
+				return 'sound/vo/mobs/snake/hiss.ogg'
+		if(/mob/living/carbon/human/species/familiar/rune_rat)
+			if(key == "squeak")
+				return 'sound/vo/mobs/mouse/squeak.ogg'
+		if(/mob/living/carbon/human/species/familiar/starfield_crow)
+			if(key == "caw")
+				return pick('sound/vo/mobs/bird/CROW_01.ogg', 'sound/vo/mobs/bird/CROW_03.ogg')
+
+/mob/living/carbon/human/species/familiar/proc/has_clapping_form()
+	var/static/list/forms_with_hands = list(
+		/mob/living/carbon/human/species/familiar/imp,
+		/mob/living/carbon/human/species/familiar/planar/sprite,
+		/mob/living/carbon/human/species/familiar/planar/elemental,
+		/mob/living/carbon/human/species/familiar/planar/infernal/armour,
+	)
+	return type in forms_with_hands
+
 /mob/living/carbon/human/species/familiar/proc/get_snake_sound(input)
 	switch(input)
 		if("aggro", "rage", "warcry", "pain", "paincrit", "painscream", "agony", "firescream", "scream")
@@ -321,6 +358,7 @@
 
 /mob/living/carbon/human/species/familiar/ashcoiler
 	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
+	sniff_emote_sound = 'sound/vo/sniff.ogg'
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Ashcoiler"
 	desc = "This long-bodied snake coils slowly, like a heated rope. Its breath carries a faint scent of burnt herbs."
@@ -513,6 +551,7 @@
 
 /mob/living/carbon/human/species/familiar/imp
 	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
+	sniff_emote_sound = 'sound/vo/sniff.ogg'
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Imp"
 	desc = "A small, mischievous demon with a mystical air."
