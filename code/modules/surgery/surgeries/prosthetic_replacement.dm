@@ -93,12 +93,33 @@
 		return FALSE
 	. = ..()
 
+/datum/surgery_step/add_prosthetic/can_do_step(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent, try_to_fail = FALSE)
+	var/mob/living/carbon/human/patient = target
+	if(!user || !istype(patient) || !(target_zone in possible_locs) || !user.Adjacent(patient) || !tool_check(user, tool))
+		return FALSE
+
+	var/obj/item/bodypart/replacement = tool
+	if(replacement.body_zone != target_zone)
+		return ..()
+
+	var/obj/item/bodypart/installed_limb = patient.get_bodypart(target_zone)
+	if(!installed_limb)
+		return ..()
+
+	// The surgery picker probes both the ordinary step and its Construct variant.
+	if(type == /datum/surgery_step/add_prosthetic)
+		var/limb_name = parse_zone(target_zone)
+		if(installed_limb.is_repairable_prosthetic())
+			to_chat(user, span_warning("Their [limb_name] is a prosthetic. I need to remove it before I can attach a replacement."))
+		else
+			to_chat(user, span_warning("Their [limb_name] is still attached. I can only attach a replacement to an empty slot."))
+	return FALSE
+
 /datum/surgery_step/add_prosthetic/preop(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent)
 	var/obj/item/bodypart/bodypart = tool
 	if(target_zone != bodypart.body_zone) //so we can't replace a leg with an arm, or a human arm with a monkey arm.
 		to_chat(user, span_warning("[tool] isn't the right type for [parse_zone(target_zone)]."))
 		return FALSE
-
 	if(bodypart.original_owner != target)
 		if(target.has_status_effect(/datum/status_effect/buff/necras_vow) || HAS_TRAIT(target, TRAIT_NECRAS_VOW))	//Status effects are cleared upon death, just in case you want to... attach a permakilled corpse's limbs.
 			to_chat(user, span_warning("This one has pledged a vow to Necra. The sinews reject the false flesh. It requires their own flesh and blood."))
