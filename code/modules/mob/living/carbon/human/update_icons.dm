@@ -405,8 +405,9 @@ There are several things that need to be remembered:
 
 	if(wear_neck)
 		var/mutable_appearance/neck_overlay
+		var/obj/item/clothing/neck/roguetown/neckwear = wear_neck
 
-		if(!(SLOT_NECK in check_obscured_slots()))
+		if((istype(neckwear) && neckwear.is_coif_raised()) || !(SLOT_NECK in check_obscured_slots()))
 			neck_overlay = wear_neck.build_worn_icon(default_layer = NECK_LAYER, default_icon_file = 'icons/roguetown/clothing/onmob/neck.dmi')
 			if(gender == MALE)
 				if(OFFSET_NECK in dna.species.offset_features)
@@ -470,7 +471,8 @@ There are several things that need to be remembered:
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_GLOVES]
 		inv.update_icon()
 
-	if(!gloves && bloody_hands && dna?.species?.id != "dragon")
+	var/static/list/species_without_bloody_hands_overlay = list("dragon", "gnoll", "werewolf")
+	if(!gloves && bloody_hands && !(dna?.species?.id in species_without_bloody_hands_overlay))
 		var/mutable_appearance/bloody_overlay = mutable_appearance('icons/effects/blood.dmi', "bloodyhands", -GLOVES_LAYER)
 		if(get_num_arms(FALSE) < 2)
 			if(has_left_hand(FALSE))
@@ -1399,7 +1401,8 @@ There are several things that need to be remembered:
 	remove_overlay(SHIRTSLEEVE_LAYER)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
-	var/icon/c_mask = taur?.clip_mask
+	var/draped_over_taur = taur?.clip_mask && taur.can_drape_garments && wear_shirt?.taur_garment_draped
+	var/icon/c_mask = draped_over_taur ? null : (taur?.clip_mask)
 	var/obj/item/bodypart/taur/equine/horse
 	if(istype(taur, /obj/item/bodypart/taur/equine))
 		horse = taur
@@ -1432,7 +1435,7 @@ There are several things that need to be remembered:
 				if(OFFSET_SHIRT_F in dna.species.offset_features)
 					shirt_overlay.pixel_x += dna.species.offset_features[OFFSET_SHIRT_F][1]
 					shirt_overlay.pixel_y += dna.species.offset_features[OFFSET_SHIRT_F][2]
-			if(horse)
+			if(horse && !draped_over_taur)
 				var/list/human_clothing = list(shirt_overlay)
 				horse.occlude_north_clothing(human_clothing)
 				shirt_overlay = human_clothing[1]
@@ -1497,7 +1500,8 @@ There are several things that need to be remembered:
 	remove_overlay(ARMORSLEEVE_LAYER)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
-	var/icon/c_mask = taur?.clip_mask
+	var/draped_over_taur = taur?.clip_mask && taur.can_drape_garments && wear_armor?.taur_garment_draped
+	var/icon/c_mask = draped_over_taur ? null : (taur?.clip_mask)
 	var/obj/item/bodypart/taur/equine/horse
 	if(istype(taur, /obj/item/bodypart/taur/equine))
 		horse = taur
@@ -1535,7 +1539,7 @@ There are several things that need to be remembered:
 				if(OFFSET_ARMOR_F in dna.species.offset_features)
 					armor_overlay.pixel_x += dna.species.offset_features[OFFSET_ARMOR_F][1]
 					armor_overlay.pixel_y += dna.species.offset_features[OFFSET_ARMOR_F][2]
-			if(horse)
+			if(horse && !draped_over_taur)
 				var/list/human_clothing = list(armor_overlay)
 				horse.occlude_north_clothing(human_clothing)
 				armor_overlay = human_clothing[1]
@@ -1597,7 +1601,8 @@ There are several things that need to be remembered:
 	remove_overlay(LEGSLEEVE_LAYER)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
-	var/icon/c_mask = taur?.clip_mask_legs || taur?.clip_mask
+	var/draped_over_taur = taur?.clip_mask && taur.can_drape_garments && wear_pants?.taur_garment_draped
+	var/icon/c_mask = draped_over_taur ? null : (taur?.clip_mask_legs || taur?.clip_mask)
 
 	var/icon/clip_mask_init
 
@@ -1615,7 +1620,7 @@ There are several things that need to be remembered:
 			var/racecustom
 			var/legsindex = get_limbloss_index(LEG_RIGHT, LEG_LEFT)
 			var/mutable_appearance/pants_overlay
-			if(isharpy(src))
+			if(isharpy(src) && !draped_over_taur)
 				clip_mask_init = icon(icon = 'icons/roguetown/mob/bodies/f/harpy.dmi', icon_state = "harpy_clipmask")
 				c_mask = clip_mask_init
 			racecustom = get_custom_clothing_id()

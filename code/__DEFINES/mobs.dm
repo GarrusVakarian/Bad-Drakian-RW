@@ -626,6 +626,8 @@
 #define CONSTRUCT_SILVER "94B9C0" //Ice grey, at least that's what microsoft paint says
 #define CONSTRUCT_COPPER "b87333" //Orange
 #define CONSTRUCT_GOLD "d4af37" //Gold
+#define CONSTRUCT_WOOD "8B4513"
+#define CONSTRUCT_PORCELAIN "FFF5EE"
 #define CONSTRUCT_RUST "B71F1F" //Dark red
 #define CONSTRUCT_OBSIDIAN "19132a" //Black
 #define CONSTRUCT_LAPIS "26619C" //Deep blue

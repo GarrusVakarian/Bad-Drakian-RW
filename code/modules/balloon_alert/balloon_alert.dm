@@ -37,6 +37,18 @@
 
 		balloon_alert(hearer, (hearer == src && self_message) || message, x_offset, y_offset)
 
+/// Queue one private combat cue on the defender. Return whether it replaces their observer cue.
+/mob/living/proc/show_hit_location_balloon(hit_zone, verb_text = "struck", obj/item/bodypart/impact_part, zone_label)
+	if(QDELETED(src) || !(client?.prefs?.floating_text_toggles & FLOATING_TEXT))
+		return FALSE
+	if(impact_part && (!hit_zone || check_zone(hit_zone) != impact_part.body_zone))
+		hit_zone = impact_part.body_zone
+	var/zone_name = zone_label ? capitalize(zone_label) : bodyzone2readablezone(hit_zone)
+	if(!zone_name && hit_zone == BODY_ZONE_TAUR)
+		zone_name = capitalize(parse_zone(hit_zone))
+	balloon_alert(src, zone_name ? "[zone_name] [verb_text]!" : "[capitalize(verb_text)]!")
+	return TRUE
+
 // Do not use.
 // MeasureText blocks. I have no idea for how long.
 // I would've made the maptext_height update on its own, but I don't know
@@ -109,7 +121,7 @@
 #define BALLOON_Y_OFFSET_TIER3 25
 
 ///Proc for creating a balloon alert that only someone with a specific trait would see.
-/atom/proc/filtered_balloon_alert(trait, text, x_offset, y_offset, show_self = TRUE)
+/atom/proc/filtered_balloon_alert(trait, text, x_offset, y_offset, show_self = TRUE, mob/excluded_viewer)
 	var/list/candidates = get_hearers_in_view(DEFAULT_MESSAGE_RANGE, src, RECURSIVE_CONTENTS_CLIENT_MOBS)
 	if(trait)	
 		for(var/mob/living/carbon/human/H in candidates)
@@ -121,6 +133,8 @@
 	if(!show_self)
 		candidates |= src // candidates are ignored recipients, so add the source to exclude it.
 
+	if(excluded_viewer)
+		candidates |= excluded_viewer
 	balloon_alert_to_viewers(text, null, DEFAULT_MESSAGE_RANGE, candidates, x_offset, y_offset)
 
 

@@ -85,9 +85,11 @@
 #define TRAIT_SOURCE_UNIT_TESTS "unit_tests"
 
 // BEGIN_INCLUDE
+#include "alpha_curse_cure.dm"
 #include "anchored_mobs.dm"
 #include "anvil_recipes.dm"
 #include "baseturfs.dm"
+#include "campfire_cookware.dm"
 #include "castifico_outlaw_decree.dm"
 #include "colorblind_hud_palette.dm"
 #include "component_tests.dm"
@@ -116,6 +118,8 @@
 #include "spawn_triumph_refund.dm"
 #include "species_whitelists.dm"
 #include "subsystem_init.dm"
+#include "taur_hit_feedback.dm"
+#include "taur_limb_durability.dm"
 #include "timer_sanity.dm"
 #include "timers.dm"
 #include "unit_test.dm"

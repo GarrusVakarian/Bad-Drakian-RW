@@ -8,6 +8,17 @@
 	key_third_person = "blushes"
 	message = "blushes."
 
+/datum/emote/living/carbon/human/strip
+	key = "strip"
+	mob_type_allowed_typecache = /mob/living/carbon/human
+	mute_time = 0
+
+/datum/emote/living/carbon/human/strip/run_emote(mob/user, params, type_override, intentional)
+	if(!intentional || !can_run_emote(user, status_check = FALSE, intentional = intentional))
+		return FALSE
+	INVOKE_ASYNC(user, TYPE_PROC_REF(/mob/living/carbon/human, strip_own_clothing))
+	return TRUE
+
 /datum/emote/living/pray
 	key = "pray"
 	key_third_person = "prays"
@@ -1513,7 +1524,7 @@
 	else
 		. = FALSE
 
-/datum/emote/living/custom/run_emote(mob/user, params, type_override = null, intentional = FALSE)
+/datum/emote/living/custom/run_emote(mob/user, params, type_override = null, intentional = FALSE, targetted = FALSE, anthro_noise = FALSE, suppress_chat = FALSE, travel = null, erp = FALSE, voice_color)
 	if(!can_run_emote(user, TRUE, intentional))
 		return FALSE
 	if(is_banned_from(user.ckey, "Emote"))

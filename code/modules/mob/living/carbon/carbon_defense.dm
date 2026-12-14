@@ -236,7 +236,8 @@
 	if(statforce)
 		next_attack_msg.Cut()
 		affecting.bodypart_attacked_by(user.used_intent.blade_class, statforce, crit_message = TRUE, weapon = I)
-		apply_damage(statforce, I.damtype, affecting)
+		if(apply_damage(statforce, I.damtype, affecting))
+			animate_hit_flinch(user)
 		if(I.damtype == BRUTE && affecting.status == BODYPART_ORGANIC)
 			if(prob(statforce))
 				I.add_mob_blood(src)
@@ -329,7 +330,9 @@
 	if(affecting)
 		dam_zone = affecting.body_zone
 		if(affecting.get_damage() >= affecting.max_damage)
-			affecting.dismember(BRUTE, attacker.a_intent.blade_class, attacker, attacker.zone_selected)
+			var/was_alive = stat != DEAD
+			if(affecting.dismember(BRUTE, attacker.a_intent.blade_class, attacker, attacker.zone_selected) || (was_alive && stat == DEAD))
+				show_hit_location_balloon(dam_zone, "mauled")
 			return null
 		return affecting.body_zone
 	return dam_zone

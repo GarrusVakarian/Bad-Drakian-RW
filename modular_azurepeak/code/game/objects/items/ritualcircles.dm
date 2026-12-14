@@ -673,7 +673,7 @@
 		marked_location = T
 		visible_message(span_warning("[src] shatters on impact!"))
 		playsound(src, 'sound/magic/lightning.ogg', 50, TRUE)
-		var/mob/thrower = throwingdatum?.thrower
+		var/mob/thrower = throwingdatum?.get_thrower()
 		if(thrower && HAS_TRAIT(thrower, TRAIT_HERESIARCH) && upgraded_rune_type)
 			rune_type = upgraded_rune_type
 		new rune_type(T)
@@ -1669,12 +1669,33 @@
 	H.drop_all_held_items()
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/full/matthios
 	pants = /obj/item/clothing/under/roguetown/platelegs/matthios
+	shirt = /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/matthios
 	shoes = /obj/item/clothing/shoes/roguetown/boots/armor/matthios
 	gloves = /obj/item/clothing/gloves/roguetown/plate/matthios
+	wrists = /obj/item/clothing/wrists/roguetown/bracers/matthios
 	head = /obj/item/clothing/head/roguetown/helmet/heavy/matthios
-	neck = /obj/item/clothing/neck/roguetown/chaincoif/chainmantle
-	backr = /obj/item/rogueweapon/flail/peasantwarflail/matthios
-	H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/mending/lesser)
+	neck = /obj/item/clothing/neck/roguetown/chaincoif/chainmantle/matthios
+	var/weapons = list("Gilded Warflail", "Emancipator (Longsword)", "Drakkyrmaw (Katar)", "Kingslayer (Kriegmesser)")
+	var/weapon_choice = input(H, "Choose your weapon.", "ARMS OF MATTHIOS") as anything in weapons
+	switch(weapon_choice)
+		if("Gilded Warflail")
+			backr = /obj/item/rogueweapon/flail/peasantwarflail/matthios
+		if("Emancipator (Longsword)")
+			backr = /obj/item/rogueweapon/sword/long/matthios
+		if("Drakkyrmaw (Katar)")
+			l_hand = /obj/item/rogueweapon/katar/drakkyrmaw
+		if("Kingslayer (Kriegmesser)")
+			backr = /obj/item/rogueweapon/sword/long/oathbreaker_matthios
+	if(istype(H.wear_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin))//prevents getting free gilded armor for your hedge knight buddy if you have natural armor
+		armor = null
+	if(istype(H.wear_shirt, /obj/item/clothing/suit/roguetown/armor/regenerating/skin))
+		shirt = null
+
+	var/obj/effect/proc_holder/spell/mending = H.mind.get_spell(/obj/effect/proc_holder/spell/invoked/mending, specific = TRUE)
+	if(istype(mending))
+		H.mind.RemoveSpell(mending)
+	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/mending/lesser))
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/mending/lesser)
 
 /obj/structure/ritualcircle/matthios/proc/matthiosconversion(mob/living/carbon/human/target)
 	if(!target || QDELETED(target) || target.loc != loc)
@@ -2160,6 +2181,8 @@
 			var/mob/living/carbon/human/target = input(user, "Choose a host") as null|anything in valids_on_rune
 			if(!target || QDELETED(target) || target.loc != loc)
 				return
+			if(QDELETED(src) || QDELETED(user) || !Adjacent(user) || user.has_status_effect(/datum/status_effect/debuff/ritesexpended_lesser))
+				return
 			if(do_after(user, 5 SECONDS))
 				to_chat(user, span_warning("You reach out, a hold upon [user.p_their()] lux..."))
 				if(do_after(user, 5 SECONDS))
@@ -2169,8 +2192,8 @@
 						user.emote("cry")
 						loc.visible_message(span_cult("[user] weeps silver tears."))
 						if(do_after(user, 5 SECONDS))
-							psydonadmonishment(target, user)
 							user.apply_status_effect(/datum/status_effect/debuff/ritesexpended_lesser)
+							psydonadmonishment(target, user)
 		if("Freedom")//Strip folks in rite armour.
 			if(!HAS_TRAIT(user, TRAIT_LUX_FREAK))
 				to_chat(user, span_smallred("This isn't something I'm capable of. The conduction and manipulation of lux is beyond me."))
@@ -2220,7 +2243,7 @@
 			to_chat(target, span_userdanger("UNIMAGINABLE PAIN!"))
 			target.emote("Agony")
 			target.apply_damage(100, BURN, BODY_ZONE_HEAD)
-			loc.visible_message(span_cult("[target] is violently thrashing atop the rune, writhing, as their former patron punishes their defiance."))
+			loc.visible_message(span_cult("[target] violently thrashes atop the rune, writhing as their former patron punishes their defiance!!"))
 		addtimer(CALLBACK(src, PROC_REF(psydonconversion_stage2), target), 20)
 	if(prompt == "NAE")
 		to_chat(target, span_warning("You brace. Why do you brace? Nothing comes."))
@@ -2250,68 +2273,7 @@
 				loc.visible_message(span_warning("The divine curse on [target] is transferred to [user]"))
 				user.add_curse(curse_type)
 
-	var/datum/antagonist/werewolf/Were = target.mind.has_antag_datum(/datum/antagonist/werewolf/)
-	var/datum/antagonist/werewolf/lesser/Wereless = target.mind.has_antag_datum(/datum/antagonist/werewolf/lesser/)
-	var/datum/antagonist/vampire/Vamp = target.mind.has_antag_datum(/datum/antagonist/vampire)
-
-	//Werewolf deconversion
-	if(Were && !Wereless) //The roundstart elder/alpha werewolf, it cannot be saved
-		to_chat(target, span_userdanger("This wretched rite weighs heavy on my soul. Dendor's blessing shall not be quit of me so easily"))
-		loc.visible_message(span_danger("[target] viscerally rejects the One's admonishment. They cannot be saved."))
-		target.Stun(30)
-		target.Knockdown(30)
-		return
-
-	else if(Wereless) //A lesser werewolf can be deconverted
-		if(Wereless.transformed == TRUE)
-			var/mob/living/carbon/human/I = target.stored_mob
-			to_chat(target, span_userdanger("THIS FOUL RITE! MY BODY RENDS ITSELF ASUNDER!"))
-			target.werewolf_untransform()
-			Wereless.on_removal()
-			ADD_TRAIT(I, TRAIT_SILVER_BLESSED, POULTICE_TRAIT)
-			ADD_TRAIT(I, TRAIT_PACIFISM, POULTICE_TRAIT)
-			I.emote("agony", forced = TRUE)
-			I.Stun(30)
-			I.Knockdown(30)
-			I.Jitter(30)
-			return
-		else
-			target.fullscreen_redflash("redflash3")
-			target.emote("agony", forced = TRUE)
-			to_chat(target, span_userdanger("THIS FOUL RITE! IT BURNS ME TO MY CORE!"))
-			Were.on_removal()
-			ADD_TRAIT(target, TRAIT_SILVER_BLESSED, POULTICE_TRAIT)
-			target.poultice_pacify()
-			target.Stun(30)
-			target.Knockdown(30)
-			target.Jitter(30)
-			return
-
-	else if(Vamp)
-		if(Vamp.generation >= GENERATION_METHUSELAH || HAS_TRAIT(target, TRAIT_BLOODPOOL_BORN)) //Vampire Lords + their bloodpool summons cannot be deconverted.
-			to_chat(target, span_userdanger("This wretched rite weighs heavy on my soul. An insult I shall never forget, for as long as I die."))
-			loc.visible_message(span_danger("[target] viscerally rejects the One's admonishment. They cannot be saved."))
-			target.Stun(30)
-			target.Knockdown(30)
-			return
-
-		if(alert(target, "The rite is burning my nature from my veins! Do I resist the anointment?", "Rite of Admonishment", "YIELD", "RESIST") == "RESIST") //Opt in convert, opt in deconvert
-			to_chat(target, span_userdanger("This wretched rite weighs heavy on my soul. But I am consigned to my reverie, and my heart remains still."))
-			loc.visible_message(span_danger("[target] viscerally rejects the One's admonishment. They refuse to be saved."))
-			target.Stun(30)
-			target.Knockdown(30)
-			return
-		else
-			target.fullscreen_redflash("redflash3")
-			target.emote("agony", forced = TRUE)
-			to_chat(target, span_userdanger("THIS FOUL RITE! MY STILL HEART QUICKENS ONCE MORE!"))
-			Vamp.on_removal()
-			ADD_TRAIT(target, TRAIT_SILVER_BLESSED, POULTICE_TRAIT)
-			target.poultice_pacify()
-			target.Stun(30)
-			target.Knockdown(30)
-			target.Jitter(30)
-			return
+	target.try_silver_cure(user, src)
 
 
 /obj/structure/ritualcircle/psydon/proc/psydonstrip(mob/living/carbon/human/target)

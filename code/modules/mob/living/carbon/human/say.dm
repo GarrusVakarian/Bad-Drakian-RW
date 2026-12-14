@@ -103,7 +103,7 @@
 					say(temp)
 				winset(client, "input", "text=[null]")
 
-/mob/living/carbon/human/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message)
+/mob/living/carbon/human/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color)
 	. = ..()
 	if(message_mode != MODE_WHISPER)
 		send_voice(message)
@@ -111,7 +111,7 @@
 /mob/living/carbon/human/proc/send_voice(message, skip_thingy)
 	if(!message || !length(message))
 		return
-	if(dna.species)
+	if(dna.species && dna.species != saved_bark_species)
 		dna.species.send_voice(src)
 
 /datum/species/proc/send_voice(mob/living/carbon/human/H)

@@ -47,14 +47,14 @@
 		return wound
 
 /// Heals wounds on this bodypart by the specified amount
-/obj/item/bodypart/proc/heal_wounds(heal_amount)
+/obj/item/bodypart/proc/heal_wounds(heal_amount, excluded_wound)
 	if(!length(wounds))
 		return FALSE
 	if(HAS_TRAIT(owner, TRAIT_SILVER_WEAK) && owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
 		return
 	var/healed_any = FALSE
 	for(var/datum/wound/wound as anything in wounds)
-		if(heal_amount <= 0)
+		if(heal_amount <= 0 || (excluded_wound && istype(wound, excluded_wound)))
 			continue
 
 		var/amount_healed = wound.heal_wound(heal_amount)
@@ -300,7 +300,7 @@
 			else if(istype(user.rmb_intent, /datum/rmb_intent/aimed))
 				used += 10
 		if(prob(used))
-			attempted_wounds += /datum/wound/artery
+			attempted_wounds += (owner.has_construct_integrity() ? /datum/wound/integrity : /datum/wound/artery)
 	if(bclass in GLOB.whipping_bclasses)
 		used = round(damage_dividend * 20 + (dam / 3))
 		if(user)
@@ -311,7 +311,7 @@
 			if(HAS_TRAIT(user, TRAIT_DUNGEONMASTER))
 				used *= 2
 		if(HAS_TRAIT(src, TRAIT_CRITICAL_WEAKNESS))
-			attempted_wounds += /datum/wound/artery		//basically does sword-tier wounds.
+			attempted_wounds += (owner.has_construct_integrity() ? /datum/wound/integrity : /datum/wound/artery) // Sword-tier wound.
 		if(prob(used))
 			attempted_wounds += /datum/wound/scarring
 	if((bclass in GLOB.sunder_bclasses))
@@ -399,9 +399,9 @@
 			if(zone_precise == BODY_ZONE_PRECISE_STOMACH)
 				attempted_wounds += /datum/wound/slash/disembowel
 			if(owner.has_wound(/datum/wound/fracture/chest) || (bclass in GLOB.artery_heart_bclasses) || HAS_TRAIT(owner, TRAIT_CRITICAL_WEAKNESS))
-				attempted_wounds += /datum/wound/artery/chest
+				attempted_wounds += (owner.has_construct_integrity() ? /datum/wound/integrity/chest : /datum/wound/artery/chest)
 			else
-				attempted_wounds += /datum/wound/artery
+				attempted_wounds += (owner.has_construct_integrity() ? /datum/wound/integrity : /datum/wound/artery)
 	if(bclass in GLOB.whipping_bclasses)
 		used = round(damage_dividend * 20 + (dam / 4))
 		if(user)
@@ -413,7 +413,7 @@
 				used *= 2
 		if(prob(used))
 			if(HAS_TRAIT(owner, TRAIT_CRITICAL_WEAKNESS))
-				attempted_wounds += /datum/wound/artery/chest
+				attempted_wounds += (owner.has_construct_integrity() ? /datum/wound/integrity/chest : /datum/wound/artery/chest)
 			else
 				attempted_wounds += /datum/wound/scarring
 	if(bclass in GLOB.sunder_bclasses)
@@ -515,7 +515,7 @@
 					used += 10
 		var/artery_type = /datum/wound/artery
 		if(zone_precise == BODY_ZONE_PRECISE_NECK)
-			artery_type = /datum/wound/artery/neck
+			artery_type = owner.has_construct_integrity() ? /datum/wound/integrity/neck : /datum/wound/artery/neck
 		if(prob(used))
 			attempted_wounds += artery_type
 			if(bclass in GLOB.stab_bclasses)

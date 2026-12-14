@@ -65,9 +65,13 @@
 	var/nodmg = FALSE
 	var/health_before_projectile = health
 	if(!P.nodamage && on_hit_state != BULLET_ACT_BLOCK)
+		if(!QDELETED(P) && P.damage > 0)
+			show_projectile_hit_location_balloon(def_zone)
 		if(!apply_damage(P.damage, P.damage_type, def_zone, armor))
 			nodmg = TRUE
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+		else
+			record_assassin_mark_hit(P.firer)
 		apply_effects(stun = P.stun, knockdown = P.knockdown, unconscious = P.unconscious, slur = P.slur, stutter = P.stutter, eyeblur = P.eyeblur, drowsy = P.drowsy, blocked = armor, stamina = P.stamina, jitter = P.jitter, paralyze = P.paralyze, immobilize = P.immobilize)
 		if(!nodmg)
 			if(P.dismemberment)
@@ -106,6 +110,20 @@
 		SEND_SIGNAL(P.fired_from, COMSIG_PROJECTILE_ENCHANTMENT_HIT, P.firer, src, P.Angle)
 	return on_hit_state ? BULLET_ACT_HIT : BULLET_ACT_BLOCK
 
+/mob/living/proc/show_projectile_hit_location_balloon(hit_zone)
+	if(!client || QDELETED(src))
+		return
+	if(ishuman(src))
+		var/mob/living/carbon/human/human_target = src
+		var/obj/item/bodypart/impact_part = human_target.get_bodypart(check_zone(hit_zone))
+		if(!impact_part && length(human_target.bodyparts))
+			impact_part = human_target.bodyparts[1]
+		show_hit_location_balloon(impact_part ? hit_zone : null, "shot", impact_part)
+	else if(istype(src, /mob/living/simple_animal))
+		show_hit_location_balloon(null, "shot", zone_label = simple_limb_hit(hit_zone))
+	else
+		show_hit_location_balloon(has_limbs ? hit_zone : null, "shot")
+
 /mob/living/proc/check_projectile_dismemberment(obj/projectile/P, def_zone)
 	return 0
 
@@ -142,25 +160,28 @@
 				nodmg = TRUE
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			if(!nodmg)
+				record_assassin_mark_hit(throwingdatum?.thrower)
 				if(iscarbon(src))
 					var/obj/item/bodypart/affecting = get_bodypart(zone)
 					if(affecting)
 						var/throwee = null
 						if(throwingdatum)
-							throwee = isliving(throwingdatum.thrower) ? throwingdatum.thrower : null
+							var/atom/throwing_mob = throwingdatum.get_thrower()
+							throwee = isliving(throwing_mob) ? throwing_mob : null
 						affecting.bodypart_attacked_by(I.thrown_bclass, effective_throwforce, throwee, affecting.body_zone, crit_message = TRUE, weapon = I)
-					I.do_special_attack_effect(I.thrownby, affecting, null, src, zone, thrown = TRUE)
+					I.do_special_attack_effect(I.get_thrownby(), affecting, null, src, zone, thrown = TRUE)
 				else
 					simple_woundcritroll(I.thrown_bclass, effective_throwforce, null, zone, crit_message = TRUE)
 					if(((throwingdatum ? throwingdatum.speed : I.throw_speed) >= EMBED_THROWSPEED_THRESHOLD) || I.embedding.embedded_ignore_throwspeed_threshold)
 						if(can_embed(I) && prob(I.embedding.embed_chance) && HAS_TRAIT(src, TRAIT_SIMPLE_WOUNDS) && !HAS_TRAIT(src, TRAIT_PIERCEIMMUNE))
 							simple_add_embedded_object(I, silent = FALSE, crit_message = TRUE)
-					I.do_special_attack_effect(I.thrownby, null, null, src, null, thrown = TRUE)
+					I.do_special_attack_effect(I.get_thrownby(), null, null, src, null, thrown = TRUE)
 			visible_message("<span class='danger'>[src] is hit by [I]![next_attack_msg.Join()]</span>", \
 							"<span class='danger'>I'm hit by [I]![next_attack_msg.Join()]</span>")
 			next_attack_msg.Cut()
-			if(I.thrownby)
-				log_combat(I.thrownby, src, "threw and hit", I)
+			var/mob/thrower = I.get_thrownby()
+			if(thrower)
+				log_combat(thrower, src, "threw and hit", I)
 		else
 			return 1
 
@@ -407,7 +428,7 @@
 	if(shock_damage < 1)
 		return FALSE
 	if(!(flags & SHOCK_ILLUSION))
-		adjustFireLoss(shock_damage)
+		adjustFireLoss(shock_damage + (has_construct_integrity() ? 50 : 0))
 	else
 		adjustStaminaLoss(shock_damage)
 	visible_message(

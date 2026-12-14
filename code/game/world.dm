@@ -38,6 +38,8 @@ GLOBAL_VAR(restart_counter)
 
 /world/New()
 
+	Profile(PROFILE_RESTART)
+
 	log_world("World loaded at [time_stamp()]!")
 
 	SetupExternalRSC()
@@ -55,8 +57,7 @@ GLOBAL_VAR(restart_counter)
 
 	//SetupLogs depends on the RoundID, so lets check
 	//DB schema and set RoundID if we can
-//	SSdbcore.CheckSchemaVersion()
-	SSdbcore.SetRoundID()
+	SSdbcore.InitializeRound()
 	var/timestamp = replacetext(time_stamp(), ":", ".")
 
 	if(!GLOB.round_id) // we do not have a db connected, back to pointless random numbers
@@ -286,7 +287,6 @@ GLOBAL_VAR(restart_counter)
 //			message_admins("[key_name_admin(usr)] Has requested an immediate world restart via client side debugging tools")
 //		to_chat(world, span_boldannounce("Rebooting World immediately due to host request."))
 //	else
-//	to_chat(world, span_boldannounce("<b><u><a href='byond://winset?command=.reconnect'>CLICK TO RECONNECT</a></u></b>"))
 
 	var/round_end_sound = pick(
 		'sound/roundend/knave.ogg',
@@ -300,7 +300,7 @@ GLOBAL_VAR(restart_counter)
 			continue
 		thing << sound(round_end_sound, volume = overall_volume(thing))
 
-	to_chat(world, "Please be patient as the server restarts. You will be automatically reconnected in about 60 seconds.")
+	to_chat_immediate(world, span_boldannounce("The server is restarting. Your client will try to reconnect automatically."))
 	Master.Shutdown()	//run SS shutdowns? rtchange
 	round_end_status_file()
 

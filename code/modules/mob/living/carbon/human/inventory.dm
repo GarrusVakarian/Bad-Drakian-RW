@@ -369,6 +369,8 @@
 		update_hair()
 	if(I.flags_inv & HIDEEYES)
 		update_inv_glasses()
+	if((I.flags_inv | initial(I.flags_inv)) & HIDENECK)
+		update_inv_neck()
 	..()
 
 /mob/living/carbon/human/head_update(obj/item/I, forced)
@@ -382,6 +384,8 @@
 		update_inv_glasses()
 	if(I.flags_inv & HIDEEARS || forced)
 		update_body()
+	if((I.flags_inv | initial(I.flags_inv)) & HIDENECK)
+		update_inv_neck()
 	..()
 
 /mob/living/carbon/human/proc/equipOutfit(outfit, visualsOnly = FALSE)
@@ -538,8 +542,9 @@
 		to_chat(src, span_warning("I need an empty hand to take off my clothing."))
 		return
 
+	var/list/original_equipment = get_self_strip_equipment()
 	var/list/clothes = list()
-	for(var/obj/item/garment in get_self_strip_equipment())
+	for(var/obj/item/garment in original_equipment)
 		if(can_self_strip_clothing(garment))
 			clothes += garment
 	if(!length(clothes))
@@ -556,6 +561,9 @@
 	var/removed = 0
 	for(var/obj/item/garment in clothes)
 		if(!can_self_strip_clothing(garment))
+			continue
+		// Taking off the belt also drops anything currently attached to it.
+		if(garment == belt && ((beltr && !(beltr in original_equipment)) || (beltl && !(beltl in original_equipment))))
 			continue
 		if(garment == decoration && garment.loc == skin_armor)
 			var/datum/component/storage/storage = get_talon_decoration_storage()
@@ -578,7 +586,18 @@
 	return clothes
 
 /mob/living/carbon/human/proc/can_self_strip_clothing(obj/item/garment)
-	if(QDELETED(garment) || !istype(garment, /obj/item/clothing))
+	var/static/list/outfit_types = typecacheof(list(
+		/obj/item/clothing,
+		/obj/item/storage/belt,
+		/obj/item/storage/backpack,
+		/obj/item/storage/hip/orestore,
+		/obj/item/storage/roguebag,
+		/obj/item/storage/magebag,
+		/obj/item/storage/meatbag,
+		/obj/item/rogueweapon/scabbard,
+		/obj/item/quiver/javelin,
+	))
+	if(QDELETED(garment) || !outfit_types[garment.type])
 		return FALSE
 	if(!can_self_strip_item(garment))
 		return FALSE

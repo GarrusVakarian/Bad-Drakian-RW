@@ -238,3 +238,9 @@
 
 #undef COMBAT_TAG_DURATION
 
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/body/goldenserpent
+	name = "dragon's skin"
+	desc = "Gilded scales run across my skin, granting the protection of Matthios."
+	armor = ARMOR_DRAGONSKIN
+	max_integrity = 450

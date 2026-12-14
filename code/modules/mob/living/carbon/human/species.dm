@@ -290,6 +290,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		clothes_id = id
 	if(customizers)
 		customizers += /datum/customizer/organ/belly
+		if((/datum/customizer/organ/breasts/human in customizers) || (/datum/customizer/organ/breasts/animal in customizers) || (/datum/customizer/organ/breasts/ooze in customizers))
+			customizers += /datum/customizer/bodypart_feature/chest_piercings
 	..()
 
 /datum/species/proc/after_creation(mob/living/carbon/human/H)
@@ -1435,6 +1437,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		target.lastattackerckey = user.ckey
 		target.lastattacker_weakref = WEAKREF(user)
 		user.dna.species.spec_unarmedattacked(user, target)
+		var/showed_hit = damage > 0 && target.show_hit_location_balloon(selzone, "punched", affecting)
 
 		target.next_attack_msg.Cut()
 
@@ -1444,6 +1447,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			nodmg = TRUE
 			target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
+			target.record_assassin_mark_hit(user)
+			target.animate_hit_flinch(user)
 			affecting.bodypart_attacked_by(user.used_intent.blade_class, damage, user, selzone, crit_message = TRUE)
 			SEND_SIGNAL(target, COMSIG_ATOM_ATTACK_HAND, user)
 			if(affecting.body_zone == BODY_ZONE_HEAD)
@@ -1454,7 +1459,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		log_combat(user, target, "punched", null, "(AIMED: [uppertext(parse_zone(user.zone_selected))])")
 		if(ishuman(user))
 			var/text = "[bodyzone2readablezone(selzone)]..."
-			user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)
+			user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, excluded_viewer = showed_hit ? target : null)
 
 		if(!nodmg)
 			if(user.limb_destroyer)
@@ -1478,7 +1483,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			message_verb = "[pick(user.used_intent.attack_verb)]"
 		var/message_hit_area = ""
 		if(selzone)
-			message_hit_area = " in the [span_userdanger(parse_zone(selzone, affecting))]"
+			message_hit_area = " in the [span_userdanger(parse_zone(selzone, affecting, precise_taur_hit = TRUE))]"
 		var/attack_message = "[user] [message_verb] [target][message_hit_area]!"
 		var/attack_message_local = "[user] [message_verb] me[message_hit_area]!"
 		target.visible_message(span_danger("[attack_message][target.next_attack_msg.Join()]"),\
@@ -1718,12 +1723,14 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			var/talons = HAS_TRAIT(user, TRAIT_TALONKICKS)
 			var/kick_bclass = talons ? BCLASS_CUT : BCLASS_BLUNT
 			var/armor_block = target.run_armor_check(selzone, talons ? "slash" : "blunt", blade_dulling = kick_bclass, damage = damage)
+			var/showed_hit = damage > 0 && target.show_hit_location_balloon(affecting ? selzone : null, "kicked", affecting)
 			target.next_attack_msg.Cut()
 			var/nodmg = FALSE
 			if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block))
 				nodmg = TRUE
 				target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			else
+				target.record_assassin_mark_hit(user)
 				if(affecting)
 					affecting.bodypart_attacked_by(kick_bclass, damage, user, selzone, crit_message = TRUE)
 					if(talons)
@@ -1742,7 +1749,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 			if(ishuman(user))
 				var/text = "[bodyzone2readablezone(selzone)]..."
-				user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)
+				user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, excluded_viewer = showed_hit ? target : null)
 
 			user.do_attack_animation_simple(target, ATTACK_EFFECT_KICK, TRUE)
 			if(!nodmg)
@@ -1884,9 +1891,13 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		var/kick_bclass = talons ? BCLASS_CUT : BCLASS_BLUNT
 		var/armor_block = target.run_armor_check(selzone, talons ? "slash" : "blunt", blade_dulling = kick_bclass)
 		var/damage = user.get_punch_dmg()
+		if(damage > 0)
+			target.show_hit_location_balloon(affecting ? selzone : null, "kicked", affecting)
 		if(!target.apply_damage(damage, user.dna.species.attack_type, affecting, armor_block))
 			target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
+			target.record_assassin_mark_hit(user)
+			target.animate_hit_flinch(user)
 			affecting.bodypart_attacked_by(kick_bclass, damage, user, selzone)
 		playsound(target, 'sound/combat/hits/kick/kick.ogg', 100, TRUE, -1)
 		target.lastattacker = user.real_name
@@ -2010,14 +2021,15 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 
 	var/used_intfactor = user.used_intent.get_integrity_damage_factor()
 
+	var/showed_hit = Iforce > 0 && H.show_hit_location_balloon(selzone, impact_part = affecting)
 	if(ishuman(user) && user.used_intent.blade_class != BCLASS_PEEL)
 		var/text = "[bodyzone2readablezone(selzone)]..."
 		if(HAS_TRAIT(user, TRAIT_DECEIVING_MEEKNESS))
 			if(prob(10))
 				text = "<i>I can't tell...</i>"
-				user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)
+				user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, excluded_viewer = showed_hit ? H : null)
 		else
-			user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text)
+			user.filtered_balloon_alert(TRAIT_COMBAT_AWARE, text, excluded_viewer = showed_hit ? H : null)
 
 	var/armor_block = H.run_armor_check(selzone, I.d_type, "", "",pen, damage = Iforce, blade_dulling=bladec, peeldivisor = user.used_intent.peel_divisor, intdamfactor = used_intfactor, used_weapon = I)
 
@@ -2035,9 +2047,12 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				//Blunt chipping, no matter what. Assuming it has damage. This is done after armour damage.
 				if(user.used_intent.blunt_chipping)//We won't check for blunt. Just that it's able. For funny reasons.
 					var/blunt_chip_block = H.run_armor_check(selzone, "blunt", armor_penetration = 80)//I hate this. So much.
-					H.apply_damage(Iforce * user.used_intent.blunt_chip_strength, BRUTE, def_zone, blunt_chip_block)//, spread_damage = TRUE)
+					if(H.apply_damage(Iforce * user.used_intent.blunt_chip_strength, BRUTE, def_zone, blunt_chip_block))
+						H.record_assassin_mark_hit(user)
 					H.next_attack_msg += " <span class='warning'>and yet the force punches through!</span>"//But sometimes it lies!
 		if(!nodmg)
+			H.record_assassin_mark_hit(user)
+			H.animate_hit_flinch(user)
 			var/datum/wound/crit_wound = affecting.bodypart_attacked_by(user.used_intent.blade_class, (Iforce * weakness) * ((100-(armor_block+armor))/100), user, selzone, crit_message = TRUE, weapon = I, armor_penetration = pen)
 			if(should_embed_weapon(crit_wound, I))
 				var/can_impale = TRUE

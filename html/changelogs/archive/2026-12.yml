@@ -543,3 +543,205 @@
   - rscadd: Familiar lore terms in understood in-character speech now show definitions
       on hover.
   - rscadd: The Encyclopedia now has a Glossary with the same terms and definitions.
+2026-12-12:
+  GarrusVakarian:
+  - rscadd: u can now eat samd
+  - balance: Removed infinite stamina, strong kick and no damage slowdown from werewolves.
+  - map: Smollhill manor has a new basement floor.
+  Guidesu:
+  - rscadd: You are able to tie people underneath your belly as taur if you hold them
+      with one hand and click the rope/chain on yourself with the free hand.
+  _Rarity:
+  - rscadd: The Second Voice quirk now lets you customize and preview a second vocal
+      bark.
+  - qol: Characters mumble when they try to speak through a gag, muzzle, or mouth
+      grab.
+  - qol: Blocked speech shows the unsent message privately to the speaker.
+  - rscadd: Wild Familiars can also choose to spawn at the Adventurer Carriage.
+  - bugfix: Wild Familiars will no longer spawn at the Cursed Mire mana fountain.
+  - bugfix: "Fixed raised coifs turning invisible while wearing Ravox\u2019s tabard\
+      \ gorget."
+  - rscadd: Added per-slot customization for Gnolls, Dragons, Familiars, and Werewolves.
+  - qol: Familiar Preferences now shows clickable previews for all Familiar types.
+  - qol: Added new Say and Emote keybinds that use your Second Voice for a single
+      message.
+  mypingishuge:
+  - bugfix: (CentralSmith) Taking off a temporary cloak hood drops its cosmetic attachments.
+  - balance: (wikimody) Sawbones gains +3 Perception in place of +3 Fortune.
+  - balance: (AlucardHellsingChapel) Reduce the durability of the Avantyne billhook,
+      kriegmesser, greatsword and longsword.
+  - qol: (Xander3359) Dust Runner and Bomb Supply packages refill as the cycle progresses.
+  - qol: (ophaq) Death's Door takes eligible carried passengers along. Necran spades
+      can Scoop one-handed, and Locate Corpse gives areas and distances with a lower
+      cooldown and devotion cost.
+  - bugfix: Death's Door stops interrupted portal interactions and leaves undead passengers
+      behind at the shrine.
+  - admin: (Useroth) Add LoudAsay and admin mentions.
+  - bugfix: (Useroth) Reset prosthetic limbs and resting posture when reusing the
+      character preview.
+  - bugfix: (RandomGooberCoder) Summon Weapon can recall a marked blade from its scabbard.
+  - balance: (AlucardHellsingChapel) New Moon Spellblades lose their Constitution
+      penalty.
+  - bugfix: (AlucardHellsingChapel) Hairpins can stab using their stab intent.
+  - rscadd: (IronDragoon) Seal Bearer and Intellectual stash a custom seal and the
+      supplies to use it.
+  - image: (ronfino) Characters flinch away from damaging melee hits.
+  - qol: (ronfino) Animate loose item placement and let players drag loose items to
+      an adjacent tile.
+  - bugfix: (AlucardHellsingChapel) Use a detached Revenant head's location for mouth
+      reach checks.
+  - rscadd: (MrShibaa) Add hidden dagger bracers and give leather versions to the
+      Confessor and Inspector.
+  - map: (IronDragoon) Add Dunworld's court chaplain tower and Whitevein gambling
+      machines.
+  - rscadd: (SirSwagmeyer) Add Psydonic relics, siege stakes, and Litanies for blessing
+      weapons. Expand Marquette stock.
+  - balance: (SirSwagmeyer) Revise Inquisition role loadouts, arrival-slip payouts
+      and red-tallow bonuses.
+  - sound: (SirSwagmeyer) Add separate combat music for the Inspector and Arbiter.
+  - rscadd: (AlucardHellsingChapel) Add Chosen of Matthios and Golden Serpent, the
+      Gilded Dragon form, and new Matthios miracles, ritual equipment and summoned
+      tools.
+  - server: (Useroth) Modernize subsystem startup and database pooling, with optional
+      server performance telemetry.
+  - qol: "The sapling badge now appears directly above the character\u2019s name in\
+      \ examine."
+  - rscadd: Added an account toggle to keep your sapling badge visible at any PQ.
+  - qol: Cerberus, Imp, Greater Hound, and Penumbral Stalker no longer have a placeholder
+      spell. The familiar picker shows their summoner buffs.
+  - bugfix: "Devil's Luck now grants the Imp\u2019s summoner +1 Luck."
+  - qol: The Secrets picker shows all eight antagonist choices, and the editor explains
+      that Secrets can be written as OOC notes.
+  - bugfix: Chat saves a second local snapshot so more of the log can be recovered
+      after a crash or sudden disconnect.
+  - rscadd: Metal Constructs and Dolls can now play selected court and military roles,
+      including Knight, Marshal, Veteran, and Ruler.
+  - rscadd: Neophytes, Godsblood Witches, Excommunicated Vagabonds, Sworn Missionaries,
+      Heretic Monks, and Spirit Caller Wild Witches can choose the Eclectic miracle
+      path.
+  - bugfix: Eclectic research respects class tier limits when granting patron traits.
+  - balance: Taur lower bodies have twice the limb health and follow the normal wound
+      bleeding caps, including when armored.
+  - bugfix: Moth wings keep their base color and gradients after revival.
+  - bugfix: Hide the misplaced bloody-hands overlay on werewolves and gnolls.
+  - rscadd: Use *combat to propose a light-hearted fight, lewd fight, or emote battle
+      to nearby witnesses.
+  - qol: Combat chat shows which taur leg or foot was struck by a weapon or punch.
+      Taur Body Type and injury examine explain the shared lower-body health.
+  - qol: "The familiar species picker now shows each familiar\u2019s sprite and abilities\
+      \ before you choose."
+  - bugfix: List pickers choose the highlighted result reliably, and failed popups
+      no longer lock preferences.
+  - bugfix: The glossary and trade descriptions identify Rockhill as a duchy. The
+      glossary distinguishes it from Rotwood Vale and describes the wilds around Rockhill.
+  - rscadd: Treefather, Dreamwalker, Murderwood, Cursed Mire, Dendor's Madness, Lux,
+      and Arcyne now have glossary definitions and speech tooltips.
+  - bugfix: Campfires show pots, pans, food, and stew colors again.
+  - qol: Crafting tooltips explain how to pin recipes for the round and save them
+      across rounds.
+2026-12-13:
+  _Rarity:
+  - bugfix: Fixed sub-character Traits & Loadout failing to open after reconnecting.
+  - admin: "Restore Prefs now uses the sub-character\u2019s own saved settings without\
+      \ switching the player\u2019s selected slot."
+  - bugfix: Restored the round-end reconnect notice and moved database cleanup messages
+      to admin chat.
+  - qol: Added a player toggle to disable stylized accent fonts in chat and overhead
+      speech.
+  mypingishuge:
+  - rscadd: Marked for Reckoning lets you choose whether Assassins hunt you for punishment
+      or death.
+  - qol: "The profane dagger shows each target\u2019s contract and tracks in paces,\
+      \ levels, and named regions."
+  - rscadd: "(mumblemancer) Veiled Whispers recognizes the Profane Dagger. Necra\u2019\
+      s Shatter the Binds rite frees its souls once the dagger\u2019s master is dead."
+  - qol: (mumblemancer, dopamiin0) Assassins can locate their own daggers and use
+      the updated dagger rite picker.
+  - bugfix: (mumblemancer, effyank) Peculate rechecks its target while channeling.
+      Assassin disguises copy vocal barks and public rumours.
+  - bugfix: "Peculate binds a death mark\u2019s original corpse when their form reverts\
+      \ on death."
+  - bugfix: Failed attacks no longer count toward bringing someone down for punishment
+      credit.
+  - bugfix: Remember Targets shows the correct contract while a mark is shapeshifted
+      and omits resolved marks.
+  - bugfix: Punishment waits for the mark to recover from critical blood loss before
+      paying out.
+  - rscadd: Quicksilver and the Rite of Admonishment can now cure alpha werewolves
+      and all vampires. Previously resistant characters can accept or decline each
+      attempt.
+  - rscadd: The original 17 familiars now gain planar abilities alongside their signature
+      powers and summoner buffs.
+  - qol: Familiar selection shows starting abilities, nightfall unlocks, and summoner
+      bonuses.
+  - bugfix: "Verdant Veil no longer cuts longer invisibility short, and Starseer\u2019\
+      s Cry fully ends the invisibility it reveals."
+  - bugfix: Familiar picker ability names use commas between them.
+  - bugfix: Regular Me emotes keep their line breaks in saved chat logs.
+  - bugfix: Dreamwalkers now start with 10 Fortune regardless of their prior mood.
+  - bugfix: Exactly zero stress is treated as neutral.
+  - qol: Parish Assignments explains target availability, Shift-click eligibility
+      checks, and how to use quest items.
+  - balance: Hostile Parish Assignment item use takes six seconds.
+  - qol: Assassins receive a chat notice when a new Marked for Death target arrives
+      mid-round.
+  - rscadd: Chaos packages can now delay the first round extension vote by 30 minutes
+      or one hour. The one-hour option requires at least 10 lobby players.
+  - qol: Incoming weapon hits, punches, kicks, animal attacks, and projectiles show
+      a private hit-location balloon, including hits absorbed by armor.
+  - bugfix: Strip All now removes worn belts, bags, satchels, backpacks, sheaths,
+      scabbards, and greatweapon straps.
+  - qol: Type *strip in Say to use Strip All.
+  - bugfix: "Smollhill\u2019s basement bath now shows consistent submersion, keeps\
+      \ shallow water on the stairs, and draws its north rim behind characters."
+  - balance: Player werewolves under open sky during the day lose 5 Strength, Constitution,
+      Willpower, and Speed until they reach cover, daylight ends, or they shift back.
+  - balance: Seelie werewolves have the same base Speed as other werewolves.
+  - bugfix: Hyper styles with skin-matched breast color now have a separate nipple
+      color picker that saves with the character.
+  - qol: Gags and mouth grabs now make blocked speech appear as a muffled noise in
+      chat.
+  - qol: "The Master Warden\u2019s issued trophy-cloak now shows their first name."
+  - qol: Renamed Character Customization to Character Loadout and updated the colors
+      for Character Loadout, Sub-Character Customization, Save, and Undo.
+  - bugfix: Keep vegetation and other generated objects off leyline crystal tiles
+      on Neuhill and Smollhill.
+  - map: "Move Smollhill\u2019s tamed leyline crystal one tile south of the tree."
+  - qol: (Azure Peak) Select Feed on coal or charcoal to refuel Constructs and Dolls.
+      Fuel now restores a share of maximum energy.
+  - rscadd: (Kolibri-B) Added Wood and Porcelain finishes for Metal Constructs and
+      Dolls.
+  - rscadd: (Azure Peak) Mending and Lesser Mending can repair a Metal Construct or
+      Doll's frame.
+  - rscadd: (Azure Peak) Fractures on Metal Constructs and Dolls can be braced with
+      iron scrap for an assisted hammer repair.
+  - rscadd: (Juubo) Metal Constructs and Dolls can repair and recharge at artificer
+      tables.
+  - rscadd: (Azure Peak) Metal Constructs and Dolls can mine by walking into natural
+      rock and can work held stone, timber, and iron scrap by hand.
+  - balance: Stones, gemstones, ores, and ingots offer different ways to recharge
+      or repair Metal Constructs and Dolls.
+  - rscadd: (Azure Peak) Expert engineers can craft a clockwork drill and use Wind-Up
+      to revive willing Metal Constructs and Dolls.
+  - rscadd: (Azure Peak) Constructs and Dolls can suffer lethal integrity wounds and
+      be stabilized with temporary braces for assisted repairs.
+  - bugfix: Sending stones can no longer be eaten or absorbed, and assisted refueling
+      stops when the recipient goes out of sight.
+  - balance: Dreamwalkers now have 16 Willpower and Constitution. Dreamstep travels
+      up to four tiles and steps toward distant targets.
+  - balance: Dream Jaunt cannot be used for 60 seconds after taking damage.
+  - rscadd: Dreamwalker marks can reject the dreamer's gaze for 20 minutes of immunity
+      while the Dreamwalker seeks another target.
+  - rscadd: Added eight chest piercing styles to character creation and PURITY.
+  - rscadd: Taurs can middle-click supported skirts and dresses to drape the garment
+      over their taur body.
+  - map: "Add a lantern, sign and Rosewall to Smollhill\u2019s Lowtown Baths."
+  - rscadd: Wear dyed underwear in the Head, Mask, or Mouth slot, and stockings in
+      the Mouth slot. Both can be tucked into headwear cosmetic slots without showing.
+  - rscadd: Use underwear and stockings as improvised gags, with the same application
+      and removal as cloth and bandages.
+  - bugfix: Cancelling a clothing change no longer leaves behind an extra pair of
+      underwear or stockings.
+  - rscadd: Added a Lore Primer to the character sheet and Encyclopedia, with chapters
+      on the world of Grimoria and its history.
+  - qol: Reordered the guides in the Encyclopedia.

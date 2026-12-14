@@ -398,10 +398,10 @@
 		. += str
 
 	//mouth
-	if(istype(mouth, /obj/item/natural/cloth))
+	if(mouth?.is_mouth_gag)
 		var/gag_tooltip = mouth.get_hover_examine_html(user, src == user)
 		var/gag_name = "<span data-component='TooltipHTML' data-position='bottom-start' data-html=\"[html_encode(gag_tooltip)]\">[html_encode(mouth.name)]</span>"
-		. += "<a href='?src=[REF(src)];remove_mouth_gag=[REF(mouth)]'><span class='warning'>[m3] a [gag_name] gagging [m2] mouth!</span></a>"
+		. += "<a href='?src=[REF(src)];remove_mouth_gag=[REF(mouth)]'><span class='warning'>A gag covers [m2] mouth ([gag_name]).</span></a>"
 	else if(mouth && !(SLOT_MOUTH in obscured))
 		var/str
 		if(istype(mouth, /obj/item/clothing))
@@ -840,6 +840,15 @@
 	for(var/line in lines)
 		. += span_info(line)
 
+	var/obj/item/bodypart/chest/pierced_chest = get_bodypart(BODY_ZONE_CHEST)
+	var/obj/item/chest_piercings/piercings = pierced_chest?.chest_piercings
+	if(piercings?.fitted_feature?.get_icon_cache_key(pierced_chest))
+		var/piercing_description = "wearing [piercings.name]"
+		var/datum/mob_descriptor/breasts/chest_descriptor = MOB_DESCRIPTOR(/datum/mob_descriptor/breasts)
+		if(chest_descriptor.user_allows_descriptor_color(user))
+			piercing_description = "<span style='color:[chest_descriptor.descriptor_color]'>[piercing_description]</span>"
+		. += span_info("[m1] [piercing_description] on [m2] chest.")
+
 	var/baotha_mark_line = get_baotha_mark_examine_line(user)
 	if(baotha_mark_line)
 		. += baotha_mark_line
@@ -947,9 +956,9 @@
 				if(length(mouth_brand_text) && get_location_accessible(src, BODY_ZONE_PRECISE_MOUTH))
 					. += span_info("[capitalize(m2)] mouth has been written on: ") + span_beautiful_fem(mouth_brand_text)
 
-	// Characters with the marked for death flaw will freak out if they can't see someone's face.
+	// A lethal mark makes a concealed face unnerving.
 	if(!appears_dead)
-		if(skipface && HAS_TRAIT(user, TRAIT_ASSASSIN_TARGET) && user != src)
+		if(skipface && user != src && iscarbon(user) && get_assassin_mark_type(user) == ASSASSIN_MARK_DEATH)
 			user.add_stress(/datum/stressevent/hunted)
 
 	if(dna?.species?.type == /datum/species/gnoll)
@@ -1097,11 +1106,12 @@
 			display1 = span_info("This is <EM>[used_name]</EM>, the [race_name] [used_title].")
 		else
 			display1 = span_info("This is the <EM>[used_name]</EM>, the [race_name].")
-		if(can_show_pq_sapling(user) && user.client)
-			var/datum/asset/badge = get_asset_datum(/datum/asset/simple/pq_sapling)
-			badge.send(user.client)
-			var/sapling_asset = SSassets.transport.get_asset_url("pq-sapling.png")
-			display2 += {" <img data-examine-icon src="[sapling_asset]" width="24" height="24" style="vertical-align:middle" title="They're new to these lands." alt="They're new to these lands.">"}
+		if(user.client && can_show_pq_sapling(user))
+			// Inline the small sprite so chat can display it without a separate asset request.
+			var/static/sapling_image
+			if(!sapling_image)
+				sapling_image = icon2base64(icon('icons/pq-sapling.png'))
+			. += {"<span class="info" style="color:#b6e0a5" title="This player may welcome a little guidance."><img data-examine-icon src="data:image/png;base64,[sapling_image]" style="width:1em;height:1em;vertical-align:middle" alt=""> They are new to these lands.</span>"}
 		. += "[display1] [display2]"
 
 		if(HAS_TRAIT(src, TRAIT_WITCH))
@@ -1373,7 +1383,10 @@
 		// Shouldn't be able to tell they are unrevivable through a mask as a Necran
 		if(HAS_TRAIT(src, TRAIT_DNR) && src != user)
 			if(HAS_TRAIT(user, TRAIT_DEATHSIGHT))
-				. += span_danger("They extrude a pale aura. Their soul [looks_dead() ? "was not" : "is not"] clean. This is it for them.")
+				if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+					. += span_danger("A dark thread leads away from this body. Their soul is bound to a profane dagger.")
+				else
+					. += span_danger("They extrude a pale aura. Their soul [looks_dead() ? "was not" : "is not"] clean. This is it for them.")
 			else if(looks_dead())
 				. += span_danger("This was their only chance at lyfe.")
 

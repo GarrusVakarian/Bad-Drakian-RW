@@ -151,6 +151,8 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 	switch(action)
 		if("open_book")
 			changed = open_book(ustate, params["path"])
+			if(changed && ustate["book_path"] == "[/obj/item/recipe_book/lore_primer]")
+				user.client.prefs?.dismiss_character_sheet_feature(user, "lore_primer")
 
 		if("back_to_library")
 			ustate["recipe"] = null
@@ -288,6 +290,16 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 
 	var/datum/recipe_wiki/wiki = get_recipe_wiki()
 	wiki.show_to_user(mob, list(/datum/book_entry/getting_started), "Getting Started", /obj/item/recipe_book/getting_started, /datum/book_entry/getting_started/character)
+
+/// Opens the first Lore Primer chapter from the character sheet.
+/client/verb/lore_primer_guide()
+	set name = "Lore-Primer"
+	set category = "OOC"
+	set hidden = TRUE
+
+	var/datum/recipe_wiki/wiki = get_recipe_wiki()
+	prefs?.dismiss_character_sheet_feature(mob, "lore_primer")
+	wiki.show_to_user(mob, list(/datum/book_entry/lore_primer), "Lore Primer", /obj/item/recipe_book/lore_primer, /datum/book_entry/lore_primer/world)
 
 /mob/living/carbon/human
 	var/getting_started_reminder_scheduled = FALSE

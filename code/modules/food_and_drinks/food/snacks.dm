@@ -181,6 +181,10 @@ All foods are distributed among various categories. Use common sense.
 		cooktime = 0
 		if(istype(src.loc, /obj/item/cooking/platter/))
 			src.loc.update_icon()
+		else if(istype(loc, /obj/machinery/light/rogue/campfire))
+			var/obj/machinery/light/rogue/campfire/fire = loc
+			if(fire.pan_food == src)
+				fire.update_cookware_overlays()
 		record_round_statistic(STATS_FOOD_ROTTED)
 		return TRUE
 
@@ -849,15 +853,6 @@ All foods are distributed among various categories. Use common sense.
 		contents += W
 		stored_item = 1
 		return 1 // no afterattack here
-
-/obj/item/reagent_containers/food/snacks/MouseDrop(atom/over)
-	var/turf/T = get_turf(src)
-	var/obj/structure/table/TB = locate(/obj/structure/table) in T
-	if(TB)
-		TB.MouseDrop(over)
-	else
-		return ..()
-
 
 /obj/item/reagent_containers/food/snacks/badrecipe
 	name = "burned mess"

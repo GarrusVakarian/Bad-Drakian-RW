@@ -11,7 +11,7 @@
 	icon = 'icons/mob/taurs.dmi'
 	icon_state = ""
 	attack_verb = list("hit")
-	max_damage = 200
+	max_damage = 400
 	body_zone = BODY_ZONE_TAUR
 	body_part = LEGS
 	body_damage_coeff = 1
@@ -21,7 +21,6 @@
 	subtargets = list(BODY_ZONE_L_LEG, BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_R_FOOT)
 	grabtargets = list(BODY_ZONE_L_LEG, BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_R_LEG, BODY_ZONE_PRECISE_R_FOOT)
 	dismember_wound = /datum/wound/dismemberment/taur
-	unlimited_bleeding = TRUE
 
 	// Taur stuff!
 	// offset_x forces the limb_icon to be shifted on x relative to the human (since these are >32x32)
@@ -60,6 +59,8 @@
 	// Specifically: update_inv_cloak, update_inv_shirt, update_inv_armor, and update_inv_pants.
 	var/icon/clip_mask_icon = 'icons/mob/taurs.dmi'
 	var/clip_mask_state = "taur_clip_mask_def"
+	/// Digitigrade leg replacements use taur rendering but keep their fitted clothing.
+	var/can_drape_garments = TRUE
 	// Separate clip mask for legs only (shoes and pants) - used for digitigrade legs that don't need body clipping
 	var/clip_mask_legs_state = null
 	// Instantiated at runtime for speed
@@ -204,6 +205,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 
 // Ported from Ochre-Valley bf7ad24875 by SomeDeviant.
 /obj/item/bodypart/taur/biglegs
+	can_drape_garments = FALSE
 	name = "Digitigrade Big Legs"
 	icon = 'icons/mob/taurs/big_legs.dmi'
 	taur_icon_state = "biglegs_s"
@@ -212,6 +214,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	uses_taur_genital_sprites = FALSE
 
 /obj/item/bodypart/taur/biglegsstanced
+	can_drape_garments = FALSE
 	name = "Digitigrade Big Legs, Stanced"
 	icon = 'icons/mob/taurs/big_legs.dmi'
 	taur_icon_state = "biglegsstanced_s"
@@ -363,6 +366,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 	has_taur_color = TRUE
 
 /obj/item/bodypart/taur/goat
+	can_drape_garments = FALSE
 	name = "Goat Legs"
 
 	offset_x = -16

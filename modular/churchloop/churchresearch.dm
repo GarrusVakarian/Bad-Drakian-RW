@@ -475,6 +475,9 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 	var/datum/devotion/D = H?.devotion
 	if(istype(D) && isnum(D.miracle_learning_tier_limit))
 		limit = min(limit, D.miracle_learning_tier_limit)
+	var/class_limit = H.mind?.eclectic_miracle_tier_limit
+	if(isnum(class_limit))
+		limit = min(limit, class_limit)
 	return limit
 
 /proc/_miracle_tier_for_learner(mob/living/carbon/human/H, obj/effect/proc_holder/spell/S)
@@ -539,7 +542,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 
 	if(islist(P.mob_traits) && P.mob_traits.len)
 		var/source = "relation_t4_[ckey(patron_name)]"
-		var/blocked = !_can_access_miracle_patron(H, patron_name)
+		var/blocked = _miracle_learning_tier_limit(H) < CLERIC_T4 || !_can_access_miracle_patron(H, patron_name)
 		var/had_zizo_sight = HAS_TRAIT(H, TRAIT_ZIZOSIGHT)
 		var/had_noc_sight = HAS_TRAIT(H, TRAIT_NOCSIGHT)
 		for(var/trait in P.mob_traits)
@@ -1039,13 +1042,13 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 
 	html += "<div style='color:#e74c3c; text-align:center; margin:6px 0;'>"
 	html += "<b>How it works:</b><br>"
-	html += "You get up to three different quest themes.<br>"
+	html += "You get up to three different quest themes. Quests that target another player only roll if there is a possible target online. Some tasks require you to prepare the target first.<br>"
 	html += "Each quest can have <u>Easy / Medium / Hard</u> variants, or just one special task.<br>"
 	html += "When you click <b>Get special item</b> on one row, you lock that quest to that difficulty and receive a quest item.<br>"
 	html += "Other rows for that quest lock until reroll.<br>"
 	html += "Each quest item can complete one quest. You can hand it to another player, and the quest owner still receives the reward.<br>"
-	html += "For quests that target another player, the recipient must accept outside combat mode. In combat mode, you can complete the quest without their acceptance.<br>"
-	html += "Hold an assignment item in your active hand and Shift-click someone to check if they qualify.<br>"
+	html += "Outside combat mode, an eligible target can accept the item to receive Parish Boon. In combat mode, stay within reach for a six-second uninterrupted use to force the item on an eligible target and give them Parish Scorn.<br>"
+	html += "Hold the quest item in your <b>active hand</b> and <b>Shift-click</b> someone. If they qualify, their examine says they are a suitable subject for your assignment.<br>"
 	html += "</div></center><hr>"
 
 	var/quest_count = islist(H.quest_ui_entries) ? H.quest_ui_entries.len : 0
@@ -1534,7 +1537,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 		if(istype(QI, /obj/item/quest_token/reliquary))
 			use_desc = " Self-completion item."
 		else if(!istype(QI, /obj/item/quest_token/coin_chest) && !istype(QI, /obj/item/quest_token/donation_box))
-			use_desc = " Peaceful use gives Boon. Combat-mode use forces to accept and gives Scorn."
+			use_desc = " Outside combat mode, the target can accept it to receive Parish Boon. In combat mode, a six-second use forces it on an eligible target and gives them Parish Scorn."
 
 		QI.desc = "[base_desc] Reward goes to the token owner ([QBASE.reward_amount] Favor).[use_desc]"
 
