@@ -18,7 +18,7 @@
 
 /obj/item/reagent_containers/food/snacks/egg/laid/examine(mob/user)
 	. = ..()
-	if(!user?.client?.prefs?.accept_oviposition)
+	if(!user?.can_view_oviposition())
 		return
 	if(mother_name)
 		. += span_notice("It was laid by [mother_name].")

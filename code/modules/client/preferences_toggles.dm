@@ -198,8 +198,12 @@
 	content_entries += list(
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allows injury-causing ERP effects, extreme tailmaw actions, spiked chastity devices, and viewing nearby related messages."),
-		list("id" = "accept_oviposition", "label" = "Accept Egg Implantation", "enabled" = !!owner.prefs.accept_oviposition, "desc" = "Allows partners with an ovipositor to implant eggs in you and shows the swollen-belly visual. Required to see who laid or carried an egg when you examine it."),
-		list("id" = "maneater_encounters", "label" = "Enable Maneater Oviposition", "enabled" = !!owner.prefs.maneater_encounters, "desc" = "Maneaters will implant eggs instead of removing limbs. The first egg can fracture the pelvis with Size Sensitive and Extreme ERP. Requires ERP Panel Interactions and Egg Implantation."),
+		list("id" = "oviposition_content", "label" = "Enable Oviposition Content", "enabled" = !!owner.prefs.oviposition_content, "desc" = "Show oviposition action messages, the swollen belly, and related examine text."),
+	)
+	if(owner.prefs.oviposition_content)
+		content_entries += list(list("id" = "accept_egg_implantation", "label" = "Accept Egg Implementation", "enabled" = !!owner.prefs.accept_egg_implantation, "desc" = "Allow eggs to be implanted in your character."))
+	content_entries += list(
+		list("id" = "maneater_encounters", "label" = "Enable Maneater Oviposition", "enabled" = !!owner.prefs.maneater_encounters, "desc" = "Maneaters will implant eggs instead of removing limbs. The first egg can fracture the pelvis with Size Sensitive and Extreme ERP. Requires ERP Panel Interactions, Enable Oviposition Content, and Accept Egg Implementation."),
 		list("id" = "edging", "label" = "Enable Edging Content", "enabled" = !!owner.prefs.edging, "desc" = "Allow edging-related ERP content."),
 		list("id" = "free_use_default", "label" = "Toggle Free Use Default", "enabled" = !!owner.prefs.free_use_default, "desc" = "Start with Free Use enabled by default. You can manually disable it at any point in the ERP panel."),
 		list("id" = "facial_branding", "label" = "Enable Facial Branding", "enabled" = !!owner.prefs.facial_brands, "desc" = "Allow others to brand your face."),
@@ -370,8 +374,10 @@
 				owner.toggle_Chastity_Hardmode()
 			if("extreme_erp")
 				owner.toggle_extreme_ERP()
-			if("accept_oviposition")
-				owner.toggle_accept_oviposition()
+			if("oviposition_content")
+				owner.toggle_oviposition_content()
+			if("accept_egg_implantation")
+				owner.toggle_accept_egg_implantation()
 			if("maneater_encounters")
 				owner.toggle_maneater_encounters()
 			if("edging")
@@ -957,19 +963,25 @@
 		else
 			to_chat(src, "You will no longer ENDVRE through orgasms.")
 
-/client/verb/toggle_accept_oviposition()
+/client/verb/toggle_oviposition_content()
 	set category = "Options"
-	set name = "Toggle Egg Implantation"
+	set name = "Toggle Oviposition Content"
 	set hidden = 1
-	if(prefs)
-		prefs.accept_oviposition = !prefs.accept_oviposition
-		refresh_temporary_plump_preference()
-		recheck_maneater_consent()
-		prefs.save_preferences()
-		if(prefs.accept_oviposition)
-			to_chat(src, "Partners with an ovipositor can now implant eggs in you.")
-		else
-			to_chat(src, "Partners with an ovipositor can no longer implant eggs in you.")
+	if(!prefs)
+		return
+	prefs.oviposition_content = !prefs.oviposition_content
+	refresh_temporary_plump_preference()
+	recheck_maneater_consent()
+	prefs.save_preferences()
+	to_chat(src, prefs.oviposition_content ? "Oviposition content enabled." : "Oviposition content disabled.")
+
+/client/proc/toggle_accept_egg_implantation()
+	if(!prefs?.oviposition_content)
+		return
+	prefs.accept_egg_implantation = !prefs.accept_egg_implantation
+	recheck_maneater_consent()
+	prefs.save_preferences()
+	to_chat(src, prefs.accept_egg_implantation ? "Eggs can now be implanted in you." : "Eggs can no longer be implanted in you.")
 
 /client/proc/toggle_maneater_encounters()
 	if(!prefs)

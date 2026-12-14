@@ -145,7 +145,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	/// Mute automatic device sounds and notifications without hiding exposed devices.
 	var/quiet_chastity = FALSE
 	var/extreme_erp = FALSE
-	var/accept_oviposition = FALSE
+	var/oviposition_content = FALSE
+	var/accept_egg_implantation = TRUE
 	var/maneater_encounters = FALSE
 	var/edging = FALSE
 	var/free_use_default = FALSE
@@ -724,10 +725,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 #define APPEARANCE_CATEGORY_COLUMN "<td valign='top' width='14%'>"
 #define MAX_MUTANT_ROWS 4
 
+/datum/preferences/proc/allows_egg_implantation()
+	return !!(oviposition_content && accept_egg_implantation)
+
 /datum/preferences/proc/has_customized_content_toggles()
 	// Match the account preferences exposed by the toggles menu, ignoring unrelated character choices.
 	var/static/list/boolean_settings = list(
-		"accept_oviposition",
+		"oviposition_content",
+		"accept_egg_implantation",
 		"always_show_sapling_badge",
 		"maneater_encounters",
 		"autoconsume",

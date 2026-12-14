@@ -72,7 +72,7 @@ GLOBAL_DATUM_INIT(temporary_plump_hud, /datum/atom_hud/temporary_plump, new)
 
 /datum/atom_hud/temporary_plump/proc/can_see_belly(mob/viewer, mob/living/carbon/human/host)
 	var/datum/preferences/prefs = viewer?.client?.prefs
-	return plump_sources_visible(host.temporary_plump_sources, prefs?.cumflation_content, prefs?.accept_oviposition)
+	return plump_sources_visible(host.temporary_plump_sources, prefs?.cumflation_content, viewer?.can_view_oviposition())
 
 /proc/plump_sources_visible(sources, see_stuffed, see_eggs)
 	return !!(((sources & PLUMP_SOURCE_STUFFED) && see_stuffed) || ((sources & PLUMP_SOURCE_EGGS) && see_eggs))
@@ -85,7 +85,7 @@ GLOBAL_DATUM_INIT(temporary_plump_hud, /datum/atom_hud/temporary_plump, new)
 
 /datum/atom_hud/temporary_plump/proc/refresh_viewer(mob/viewer)
 	var/datum/preferences/prefs = viewer?.client?.prefs
-	if(!prefs?.cumflation_content && !prefs?.accept_oviposition)
+	if(!prefs?.cumflation_content && !viewer?.can_view_oviposition())
 		forget_viewer(viewer)
 		return
 	if(!hudusers[viewer])
