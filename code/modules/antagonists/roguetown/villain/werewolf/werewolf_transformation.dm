@@ -154,7 +154,9 @@
 /mob/living/carbon/human/species/werewolf/death(gibbed, nocutscene = FALSE)
 	if(werewolf_untransform(TRUE, gibbed, nocutscene))
 		return
-	return ..()
+	. = ..()
+	if(stat == DEAD)
+		update_daylight_exposure()
 
 /mob/living/carbon/human/proc/werewolf_transform()
 	if(!mind)
@@ -206,6 +208,7 @@
 		if(custom_name && (CONFIG_GET(flag/force_random_names) || is_banned_from(ckey, "Appearance") || check_nameban(ckey) || client?.blacklisted() == 1))
 			custom_name = null
 		W.real_name = custom_name || Were.wolfname
+		W.pref_base_name = W.real_name
 		W.name = W.real_name
 		W.dna.real_name = W.real_name
 		Were.transformed = TRUE
@@ -274,8 +277,6 @@
 	W.STASTR = 20
 	W.STACON = 20
 	W.STAWIL = 20
-	if(isseelie(W.stored_mob))
-		W.change_stat(STATKEY_SPD, -3)
 
 	W.AddSpell(new /obj/effect/proc_holder/spell/self/howl)
 	W.AddSpell(new /obj/effect/proc_holder/spell/self/claws)
@@ -308,6 +309,7 @@
 	ADD_TRAIT(W, TRAIT_EXTREME_TEMPERATURE_IMMUNE, TRAIT_GENERIC)
 
 	form?.apply_to_transformation(W, src)
+	W.start_daylight_tracking()
 	set_mob_invisibility(oldinv)
 
 /mob/living/carbon/human/species/werewolf/could_speak_in_language(datum/language/dt)
@@ -321,6 +323,8 @@
 	var/turf/destination = get_turf(src)
 	if(!istype(original_body) || QDELETED(original_body) || !destination)
 		return FALSE
+	if(istype(wolf))
+		wolf.stop_daylight_tracking()
 	for(var/datum/charflaw/vice as anything in vices)
 		vice.on_removal(src)
 	QDEL_LIST(vices)

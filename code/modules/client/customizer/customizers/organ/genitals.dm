@@ -550,6 +550,8 @@
 
 /datum/customizer_entry/organ/breasts
 	var/breast_size = DEFAULT_BREASTS_SIZE
+	/// Optional color for the second layer of Hyper styles with a skin-matched base.
+	var/hyper_nipple_color
 	/// LACTATION_* mode. Keeps this name because savefiles store it by name.
 	var/lactating = LACTATION_DISABLED
 
@@ -564,6 +566,45 @@
 		/datum/sprite_accessory/breasts/pecs/nippleless,
 	)
 	allows_accessory_color_customization = FALSE
+
+/datum/customizer_choice/organ/breasts/human/validate_entry(datum/preferences/prefs, datum/customizer_entry/organ/breasts/entry)
+	..()
+	entry.hyper_nipple_color = istext(entry.hyper_nipple_color) && length(entry.hyper_nipple_color) ? sanitize_hexcolor(entry.hyper_nipple_color, 6, TRUE) : null
+
+/datum/customizer_choice/organ/breasts/human/imprint_organ_dna(datum/organ_dna/organ_dna, datum/customizer_entry/organ/breasts/entry, datum/preferences/prefs)
+	..()
+	if(ispath(entry.accessory_type, /datum/sprite_accessory/breasts/hyper) && entry.hyper_nipple_color)
+		var/list/colors = color_string_to_list(organ_dna.accessory_colors)
+		colors[2] = entry.hyper_nipple_color
+		organ_dna.accessory_colors = color_list_to_string(colors)
+
+/datum/customizer_choice/organ/breasts/human/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/organ/breasts/entry, customizer_type)
+	..()
+	if(!ispath(entry.accessory_type, /datum/sprite_accessory/breasts/hyper))
+		return
+	var/list/color_sources = color_key_source_list_from_prefs(prefs)
+	var/color = sanitize_hexcolor(entry.hyper_nipple_color || color_sources[KEY_CHEST_COLOR], 6, TRUE, "#FFFFFF")
+	var/color_link = "?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task="
+	dat += "<br>Nipples: <a href='[color_link]hyper_nipple_color'><span class='color_holder_box' style='background-color:[color]'></span></a>"
+	if(entry.hyper_nipple_color)
+		dat += " <a href='[color_link]reset_hyper_nipple_color'>Default</a>"
+
+/datum/customizer_choice/organ/breasts/human/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/organ/breasts/entry, customizer_type)
+	switch(href_list["customizer_task"])
+		if("hyper_nipple_color")
+			var/style = entry.accessory_type
+			if(!ispath(style, /datum/sprite_accessory/breasts/hyper))
+				return
+			var/list/color_sources = color_key_source_list_from_prefs(prefs)
+			var/current_color = sanitize_hexcolor(entry.hyper_nipple_color || color_sources[KEY_CHEST_COLOR], 6, TRUE, "#FFFFFF")
+			var/new_color = color_pick_sanitized(user, "Choose your nipple color:", "Character Preference", current_color)
+			if(new_color && !QDELETED(entry) && entry.accessory_type == style && (entry in prefs.customizer_entries))
+				entry.hyper_nipple_color = sanitize_hexcolor(new_color, 6, TRUE)
+		if("reset_hyper_nipple_color")
+			if(ispath(entry.accessory_type, /datum/sprite_accessory/breasts/hyper))
+				entry.hyper_nipple_color = null
+		else
+			return ..()
 
 /datum/customizer/organ/breasts/animal
 	customizer_choices = list(/datum/customizer_choice/organ/breasts/animal)

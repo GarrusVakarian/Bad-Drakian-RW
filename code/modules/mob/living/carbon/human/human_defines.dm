@@ -39,6 +39,12 @@
 	var/voice_color = "a0a0a0"
 	/// The saved name real_name was built from. Roles may add to it, such as "Ser" or the lord's surname. See get_refreshed_name()
 	var/pref_base_name
+	/// The species using the player's saved speech barks after a live preferences refresh.
+	var/datum/species/saved_bark_species
+	/// Form preference vices keyed by type, so a refresh can remove its own vices.
+	var/list/form_preference_vices
+	/// Paid form languages learned on this body during spawn setup.
+	var/list/form_purchased_languages
 	/// The exact name this body holds in GLOB.chosen_names, even if its displayed name changes.
 	var/reserved_spawn_name
 	var/nickname = "Please Change Me"

@@ -637,3 +637,145 @@
 /obj/item/contraption/linker/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Safe wrench twirling requires Expert Engineering skill.")
+
+/obj/item/contraption/clockwork_drill
+	name = "clockwork drill"
+	desc = "A hand-held drill with a tapered spindle that fits a Construct's core."
+	icon_state = "imprinter"
+	possible_item_intents = list(/datum/intent/use)
+	w_class = WEIGHT_CLASS_NORMAL
+	accepted_power_source = /obj/item/alch/coaldust
+	prime_power_source = /obj/item/alch/firedust
+	charge_per_source = 100
+	charge_per_prime = 200
+	max_stored_charge = 600
+	charge_per_use = 300
+	var/tmp/winding_up = FALSE
+
+/obj/item/contraption/clockwork_drill/hammer_action(obj/item/I, mob/user)
+	return
+
+/obj/item/contraption/clockwork_drill/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Load powdered coal for 100 charge or firedust for 200. With Expert Engineering, use the drill on a dead Metal Construct or Doll whose chest is exposed. Turn combat mode off first. The soul must agree and a successful Wind-Up takes ten seconds and spends 300 charge.")
+
+/mob/living/carbon/human
+	/// Guards against several drills prompting the same soul or trying to revive the same body.
+	var/tmp/wind_up_pending = FALSE
+
+/obj/item/contraption/clockwork_drill/attack(mob/living/target, mob/living/user)
+	if(!ishuman(target))
+		to_chat(user, span_warning("The drill needs a Metal Construct or Doll's core."))
+		return TRUE
+
+	var/mob/living/carbon/human/patient = target
+	if(winding_up || patient.wind_up_pending)
+		to_chat(user, span_warning("A Wind-Up is already underway."))
+		return TRUE
+	var/mob/recipient = get_eligible_wind_up_recipient(patient, user)
+	if(!recipient)
+		return TRUE
+
+	winding_up = TRUE
+	patient.wind_up_pending = TRUE
+	INVOKE_ASYNC(src, PROC_REF(wind_up_with_cleanup), patient, user, recipient)
+	return TRUE
+
+/obj/item/contraption/clockwork_drill/proc/wind_up_with_cleanup(mob/living/carbon/human/patient, mob/living/user, mob/recipient)
+	wind_up(patient, user, recipient)
+	if(!QDELETED(patient))
+		patient.wind_up_pending = FALSE
+	if(!QDELETED(src))
+		winding_up = FALSE
+
+/obj/item/contraption/clockwork_drill/proc/get_wind_up_error(mob/living/carbon/human/patient, mob/living/user)
+	if(QDELETED(src) || QDELETED(patient) || QDELETED(user))
+		return "I can no longer reach the core."
+	if(!istype(patient.dna?.species, /datum/species/construct/metal) || patient.mob_biotypes & MOB_UNDEAD)
+		return "The drill needs a Metal Construct or Doll's core."
+	if(patient.stat != DEAD)
+		return "Their core is still running."
+	if(user.get_active_held_item() != src || user.cmode || user.incapacitated())
+		return "I need the drill in my active hand and combat mode off."
+	if(user.get_skill_level(/datum/skill/craft/engineering) < SKILL_LEVEL_EXPERT)
+		return "I need Expert Engineering to wind up a core."
+	if(!user.Adjacent(patient) || !(patient in view(1, user)))
+		return "I need to be beside them to reach their core."
+	if(!get_location_accessible(patient, BODY_ZONE_CHEST))
+		return "I need to uncover their chest to reach their core."
+	if(current_charge < charge_per_use)
+		return "The drill needs at least [charge_per_use] charge to wind up a core."
+
+/obj/item/contraption/clockwork_drill/proc/get_eligible_wind_up_recipient(mob/living/carbon/human/patient, mob/living/user)
+	var/reason = get_wind_up_error(patient, user)
+	if(reason)
+		if(!QDELETED(user))
+			to_chat(user, span_warning(reason))
+		return
+	var/mob/recipient = get_wind_up_recipient(patient)
+	if(!recipient?.client)
+		to_chat(user, span_warning("I cannot reach their soul."))
+		return
+	// Ghosting detaches the client from the corpse's mind until the ghost consents and returns.
+	if(patient.check_revive(user, allow_inactive_mind = recipient != patient))
+		return recipient
+
+/obj/item/contraption/clockwork_drill/proc/get_wind_up_recipient(mob/living/carbon/human/patient)
+	if(patient.client)
+		return patient
+	var/mob/living/carbon/spirit/spirit = patient.get_spirit()
+	if(spirit?.client && spirit.mind)
+		return spirit
+	if(patient.mind?.current == patient)
+		return patient.get_ghost(ghosts_with_clients = TRUE)
+
+/obj/item/contraption/clockwork_drill/proc/wind_up(mob/living/carbon/human/patient, mob/living/user, mob/recipient)
+	var/client/soul = recipient?.client
+	if(!soul)
+		to_chat(user, span_warning("I cannot reach their soul."))
+		return FALSE
+
+	var/datum/mind/patient_mind = patient.mind
+	var/atom/patient_loc = patient.loc
+	var/atom/user_loc = user.loc
+	to_chat(recipient, span_ghostalert("Someone is trying to restart your core."))
+	if(tgui_alert(recipient, "An engineer is calling you back to your body. Do you want to return?", "Wind-Up", list("Return", "Stay"), timeout = 30 SECONDS, force_tgui = TRUE) != "Return")
+		if(!QDELETED(user))
+			to_chat(user, span_warning("Their soul did not agree to return."))
+		return FALSE
+
+	if(get_eligible_wind_up_recipient(patient, user) != recipient || patient.mind != patient_mind || patient.loc != patient_loc || user.loc != user_loc || QDELETED(recipient) || recipient.client != soul)
+		return FALSE
+
+	user.visible_message(span_notice("[user] sets [src] against [patient]'s chest."), span_notice("I set [src] against [patient]'s chest and begin winding their core."))
+	playsound(patient, 'sound/misc/ratchet.ogg', 35, TRUE)
+	if(!do_after(user, 10 SECONDS, target = patient))
+		return FALSE
+	if(get_eligible_wind_up_recipient(patient, user) != recipient || patient.mind != patient_mind || QDELETED(recipient) || recipient.client != soul)
+		return FALSE
+
+	var/oxygen_loss = patient.getOxyLoss()
+	if(oxygen_loss)
+		patient.setOxyLoss(0)
+	if(QDELETED(patient) || !patient.revive(full_heal = FALSE))
+		if(!QDELETED(patient) && oxygen_loss)
+			patient.setOxyLoss(oxygen_loss)
+		to_chat(user, span_warning("The core will not catch. Their damage may be too severe."))
+		return FALSE
+	charge_deduction(patient, user, charge_per_use)
+
+	if(istype(recipient, /mob/living/carbon/spirit))
+		var/mob/living/carbon/spirit/spirit = recipient
+		spirit.mind.transfer_to(patient, TRUE)
+		if(patient.client == soul)
+			qdel(spirit)
+	else if(isobserver(recipient))
+		var/mob/dead/observer/ghost = recipient
+		ghost.reenter_corpse()
+
+	patient.apply_status_effect(/datum/status_effect/debuff/revived)
+	patient.update_body()
+	playsound(patient, 'sound/misc/clockloop.ogg', 40, TRUE)
+	do_sparks(3, TRUE, patient)
+	patient.visible_message(span_notice("[patient]'s core catches with a mechanical whirr."), span_notice("My core turns again."))
+	return TRUE

@@ -2181,6 +2181,8 @@
 			var/mob/living/carbon/human/target = input(user, "Choose a host") as null|anything in valids_on_rune
 			if(!target || QDELETED(target) || target.loc != loc)
 				return
+			if(QDELETED(src) || QDELETED(user) || !Adjacent(user) || user.has_status_effect(/datum/status_effect/debuff/ritesexpended_lesser))
+				return
 			if(do_after(user, 5 SECONDS))
 				to_chat(user, span_warning("You reach out, a hold upon [user.p_their()] lux..."))
 				if(do_after(user, 5 SECONDS))
@@ -2190,8 +2192,8 @@
 						user.emote("cry")
 						loc.visible_message(span_cult("[user] weeps silver tears."))
 						if(do_after(user, 5 SECONDS))
-							psydonadmonishment(target, user)
 							user.apply_status_effect(/datum/status_effect/debuff/ritesexpended_lesser)
+							psydonadmonishment(target, user)
 		if("Freedom")//Strip folks in rite armour.
 			if(!HAS_TRAIT(user, TRAIT_LUX_FREAK))
 				to_chat(user, span_smallred("This isn't something I'm capable of. The conduction and manipulation of lux is beyond me."))
@@ -2271,68 +2273,7 @@
 				loc.visible_message(span_warning("The divine curse on [target] is transferred to [user]"))
 				user.add_curse(curse_type)
 
-	var/datum/antagonist/werewolf/Were = target.mind.has_antag_datum(/datum/antagonist/werewolf/)
-	var/datum/antagonist/werewolf/lesser/Wereless = target.mind.has_antag_datum(/datum/antagonist/werewolf/lesser/)
-	var/datum/antagonist/vampire/Vamp = target.mind.has_antag_datum(/datum/antagonist/vampire)
-
-	//Werewolf deconversion
-	if(Were && !Wereless) //The roundstart elder/alpha werewolf, it cannot be saved
-		to_chat(target, span_userdanger("This wretched rite weighs heavy on my soul. Dendor's blessing shall not be quit of me so easily"))
-		loc.visible_message(span_danger("[target] viscerally rejects the One's admonishment. They cannot be saved."))
-		target.Stun(30)
-		target.Knockdown(30)
-		return
-
-	else if(Wereless) //A lesser werewolf can be deconverted
-		if(Wereless.transformed == TRUE)
-			var/mob/living/carbon/human/I = target.stored_mob
-			to_chat(target, span_userdanger("THIS FOUL RITE! MY BODY RENDS ITSELF ASUNDER!"))
-			target.werewolf_untransform()
-			Wereless.on_removal()
-			ADD_TRAIT(I, TRAIT_SILVER_BLESSED, POULTICE_TRAIT)
-			ADD_TRAIT(I, TRAIT_PACIFISM, POULTICE_TRAIT)
-			I.emote("agony", forced = TRUE)
-			I.Stun(30)
-			I.Knockdown(30)
-			I.Jitter(30)
-			return
-		else
-			target.fullscreen_redflash("redflash3")
-			target.emote("agony", forced = TRUE)
-			to_chat(target, span_userdanger("THIS FOUL RITE! IT BURNS ME TO MY CORE!"))
-			Were.on_removal()
-			ADD_TRAIT(target, TRAIT_SILVER_BLESSED, POULTICE_TRAIT)
-			target.poultice_pacify()
-			target.Stun(30)
-			target.Knockdown(30)
-			target.Jitter(30)
-			return
-
-	else if(Vamp)
-		if(Vamp.generation >= GENERATION_METHUSELAH || HAS_TRAIT(target, TRAIT_BLOODPOOL_BORN)) //Vampire Lords + their bloodpool summons cannot be deconverted.
-			to_chat(target, span_userdanger("This wretched rite weighs heavy on my soul. An insult I shall never forget, for as long as I die."))
-			loc.visible_message(span_danger("[target] viscerally rejects the One's admonishment. They cannot be saved."))
-			target.Stun(30)
-			target.Knockdown(30)
-			return
-
-		if(alert(target, "The rite is burning my nature from my veins! Do I resist the anointment?", "Rite of Admonishment", "YIELD", "RESIST") == "RESIST") //Opt in convert, opt in deconvert
-			to_chat(target, span_userdanger("This wretched rite weighs heavy on my soul. But I am consigned to my reverie, and my heart remains still."))
-			loc.visible_message(span_danger("[target] viscerally rejects the One's admonishment. They refuse to be saved."))
-			target.Stun(30)
-			target.Knockdown(30)
-			return
-		else
-			target.fullscreen_redflash("redflash3")
-			target.emote("agony", forced = TRUE)
-			to_chat(target, span_userdanger("THIS FOUL RITE! MY STILL HEART QUICKENS ONCE MORE!"))
-			Vamp.on_removal()
-			ADD_TRAIT(target, TRAIT_SILVER_BLESSED, POULTICE_TRAIT)
-			target.poultice_pacify()
-			target.Stun(30)
-			target.Knockdown(30)
-			target.Jitter(30)
-			return
+	target.try_silver_cure(user, src)
 
 
 /obj/structure/ritualcircle/psydon/proc/psydonstrip(mob/living/carbon/human/target)

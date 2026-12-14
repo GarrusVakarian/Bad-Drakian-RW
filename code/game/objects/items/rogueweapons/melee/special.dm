@@ -603,8 +603,9 @@
 /datum/intent/peculate
 	name = "peculate"
 	hitsound = null
-	desc = "Thieve the appearance of another."
+	desc = "Steal a face from a corpse, or claim the soul of a dead or critically wounded death mark. Requires an intact head."
 	icon_state = "inpeculate"
+	no_attack = TRUE
 
 //Unique assassin/antag dagger.
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane
@@ -617,6 +618,9 @@
 	resistance_flags = INDESTRUCTIBLE
 	stealthy_audio = TRUE
 	var/cooldown = 0
+	var/datum/weakref/dagger_owner
+	/// Weak body references keep the identity on the corpse without keeping departed players or deleted bodies alive.
+	var/list/bound_souls
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane/attack_self(mob/user)
 	. = ..()
@@ -628,40 +632,79 @@
 	if(world.time < cooldown)
 		to_chat(H, span_warning("Too soon!"))
 		return
-	var/list/prey_list = list()
+	if(!can_track_assassin_mark(H) || !do_after(H, 2 SECONDS, target = src) || !can_track_assassin_mark(H))
+		return
+	var/list/targets = list()
+	var/list/target_marks = list()
+	var/list/targets_by_mark = list()
+	var/list/marks = assassin_mark_options()
+	for(var/mark_type in marks)
+		targets_by_mark[mark_type] = list()
+	var/mob/living/carbon/human/assassin_identity = H.get_shapeshift_owner()
 	for(var/mob/living/carbon/human/target in GLOB.human_list)
-		if(target == H || target.stat == DEAD)
+		var/mark_type = get_assassin_mark_type(target)
+		if(!mark_type || target.stat == DEAD || target == H || !get_turf(target))
 			continue
-		if(HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
-			prey_list += target
-	if(!length(prey_list))
-		to_chat(H, span_warning("Can't find anyone."))
+		var/mob/living/carbon/human/identity = target.get_shapeshift_owner()
+		if(!identity || identity == assassin_identity || istype(identity, /mob/living/carbon/human/dummy) || target != identity.get_shapeshift_actor())
+			continue
+		var/list/marked_targets = targets_by_mark[mark_type]
+		var/label = "[identity.real_name] — [mark_type]"
+		var/unique_label = label
+		var/number = 2
+		while(marked_targets[unique_label])
+			unique_label = "[label] ([number++])"
+		marked_targets[unique_label] = identity
+	var/list/details = list()
+	for(var/mark_type in marks)
+		var/list/marked_targets = targets_by_mark[mark_type]
+		var/instructions = assassin_mark_instructions(mark_type)
+		for(var/label in marked_targets)
+			targets[label] = marked_targets[label]
+			target_marks[label] = mark_type
+			details[label] = list("description" = instructions)
+	if(!length(targets))
+		to_chat(H, span_warning("The dagger cannot find any marks."))
 		return
-	if(!do_after(H, 2 SECONDS, src))
+
+	var/choice = tgui_input_list(H, "Choose a mark to track.", "Assassin's Marks", targets, strict_modern = TRUE, option_details = details)
+	if(!choice || !can_track_assassin_mark(H))
 		return
-	var/mob/living/carbon/human/prey = input("Choose a target.") as null|anything in prey_list
-	if(!prey || !prey.z)
+	var/mob/living/carbon/human/identity = targets[choice]
+	var/mob/living/carbon/human/prey = identity?.get_shapeshift_actor()
+	var/mark_type = get_assassin_mark_type(prey)
+	var/turf/origin = get_turf(H)
+	var/turf/destination = get_turf(prey)
+	if(!mark_type || prey.stat == DEAD || target_marks[choice] != mark_type || !origin || !destination)
+		to_chat(H, span_warning("The dagger has lost that mark."))
 		return
-	var/dir_text = dir2text(get_dir(H, prey))
-	var/dist = get_dist(H, prey)
-	var/proximity_text = "far away"
-	if(dist <= 5)
-		proximity_text = "very close"
-	else if(dist <= 15)
-		proximity_text = "nearby"
-	var/z_text = ""
-	if(prey.z > H.z)
-		z_text = ", somewhere above"
-	else if(prey.z < H.z)
-		z_text = ", somewhere below"
-	to_chat(H, span_danger("The dagger points toward the [dir_text]. [prey.real_name] feels [proximity_text][z_text]."))
+
+	var/name = html_encode(identity.real_name)
+	to_chat(H, span_notice("[name] — [mark_type]. [assassin_mark_instructions(mark_type)]"))
+	var/map_clue = describe_cross_map_tracking(origin, destination)
+	if(map_clue)
+		to_chat(H, span_notice("The dagger senses [name] [map_clue]."))
+	else if(origin.z != destination.z)
+		to_chat(H, span_notice("The dagger points [describe_cross_level_tracking(origin, destination, "pace", count_levels = TRUE)]."))
+	else if(origin == destination)
+		to_chat(H, span_notice("The dagger tells me [name] is right here."))
+	else
+		var/distance = get_dist(origin, destination)
+		to_chat(H, span_notice("The dagger points [distance] pace\s to the [dir2text(get_dir(origin, destination))]."))
 	cooldown = world.time + 2 MINUTES
+
+/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/can_track_assassin_mark(mob/living/carbon/human/assassin)
+	return !QDELETED(src) && !QDELETED(assassin) && assassin.client && HAS_TRAIT(assassin, TRAIT_ASSASSIN) && assassin.is_holding(src) && !assassin.incapacitated() && world.time >= cooldown
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane/examine(mob/user)
 	. = ..()
 	if(HAS_TRAIT(user, TRAIT_ASSASSIN))
 		. += "profane dagger whispers, \"[span_danger("Here we are!")]\""
 		. += "(Use the dagger in-hand to seek your targets.)"
+	else if(HAS_TRAIT(user, TRAIT_DEATHSIGHT))
+		. += span_gamedeadsay("I recognize the dagger of a soul-thief. Once its master is dead, a Necran ritualist can use Shatter the Binds to free its souls.")
+	if(length(bound_souls) && (HAS_TRAIT(user, TRAIT_ASSASSIN) || HAS_TRAIT(user, TRAIT_DEATHSIGHT)))
+		. += span_gamedeadsay("I hear [length(bound_souls)] bound soul\s whispering within.")
 
 /obj/item/rogueweapon/huntingknife/idagger/steel/profane/pickup(mob/living/M)
 	. = ..()
@@ -694,125 +737,107 @@
 //			H.visible_message("profane dagger whispers, \"[message]\"")
 			to_chat(M, "profane dagger whispers, \"[message]\"")
 
-/obj/item/rogueweapon/huntingknife/idagger/steel/profane/pre_attack(mob/living/carbon/human/target, mob/living/user = usr, params)
-	if(!istype(target))
-		return FALSE
-	if(HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET)) // Check to see if the dagger will do 20 damage or 14
-		force = 20 * 2	//vs trait havers, 2x damage over a steel knife
-	else
-		force = 20 + 4	//vs non-trait havers, 4 more damage over a steel knife
+/obj/item/rogueweapon/huntingknife/idagger/steel/profane/pre_attack(atom/target, mob/living/user, params)
+	if(..())
+		return TRUE
+	if(istype(user?.used_intent, /datum/intent/peculate))
+		if(ishuman(target) && ishuman(user))
+			peculate(target, user)
+		return TRUE
+	var/mob/living/carbon/human/prey = target
+	force = get_assassin_mark_type(istype(prey) ? prey : null) == ASSASSIN_MARK_DEATH ? 40 : 24
 	return FALSE
 
-/obj/item/rogueweapon/huntingknife/idagger/steel/profane/afterattack(mob/living/carbon/human/target, mob/living/user = usr, proximity)
-	. = ..()
-	if(!ishuman(target))
+/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/can_peculate(mob/living/carbon/human/target, mob/living/carbon/human/user, mob/living/carbon/human/identity, datum/mind/target_mind, mark_type)
+	if(QDELETED(src) || QDELETED(user) || QDELETED(target) || QDELETED(identity) || !user.client || user.incapacitated() || !HAS_TRAIT(user, TRAIT_ASSASSIN) || HAS_TRAIT(user, TRAIT_PACIFISM))
+		return FALSE
+	var/datum/mind/master = dagger_owner?.resolve()
+	if(master && master != user.mind)
+		return FALSE
+	if(!user.is_holding(src) || !user.Adjacent(target) || !can_see(user, target, 1) || user.get_shapeshift_owner() == identity || target.get_shapeshift_owner() != identity || identity.get_shapeshift_actor() != target || target.mind != target_mind)
+		return FALSE
+	if(!target.dna || !user.dna || !user.get_bodypart(BODY_ZONE_HEAD) || !target.get_bodypart(BODY_ZONE_HEAD) || get_assassin_mark_type(target) != mark_type)
+		return FALSE
+	if(mark_type == ASSASSIN_MARK_DEATH && target_mind?.key && !HAS_TRAIT_FROM(target, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+		return target.stat == DEAD || target.InCritical() || target.get_blood_volume() <= BLOOD_VOLUME_SURVIVE
+	return !mark_type && target.stat == DEAD && !HAS_TRAIT(target, TRAIT_DISFIGURED)
+
+/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/peculate(mob/living/carbon/human/target, mob/living/carbon/human/user)
+	var/mob/living/carbon/human/identity = target.get_shapeshift_owner()
+	var/datum/mind/target_mind = target.mind
+	var/datum/mind/assassin_mind = user.mind
+	var/mark_type = get_assassin_mark_type(target)
+	if(!can_peculate(target, user, identity, target_mind, mark_type))
+		to_chat(user, span_warning("I need a corpse with an intact face or a vulnerable death mark with an intact head."))
 		return
-	if(target.stat == DEAD || (target.health < target.crit_threshold)) // Trigger soul steal or identity theft if the target is either dead or in crit
-		if(istype(user.used_intent, /datum/intent/peculate))
-			if(!ishuman(user)) // carbons don't have all features of a human
-				to_chat(user, span_danger("You can't do that!"))
-				return
-			var/obj/item/bodypart/head/target_head = target.get_bodypart(BODY_ZONE_HEAD)
-			if(QDELETED(target_head))
-				to_chat(user, span_notice("I need their head or else I can't confirm the blood-bounty!"))
-				return
-
-			var/datum/beam/transfer_beam = user.Beam(target, icon_state = "drain_life", time = 6 SECONDS)
-
-			playsound(
-				user,
-				get_sfx("changeling_absorb"), //todo: turn sound keys into defines.
-				100,
-			)
-			to_chat(user, span_danger("I start absorbing [target]'s identity."))
-			if(!do_after(user, 3 SECONDS, target = target))
-				qdel(transfer_beam)
-				return
-
-			playsound( // and anotha one
-				user,
-				get_sfx("changeling_absorb"),
-				100,
-			)
-
-			if(!do_after(user, 3 SECONDS, target = target))
-				qdel(transfer_beam)
-				return
-
-			if(!user.client)
-				qdel(transfer_beam)
-				return
-			qdel(transfer_beam)
-
-			var/mob/living/carbon/human/human_user = user
-
-			human_user.copy_physical_features(target)
-			to_chat(user, span_purple("I take on a new face.."))
-			ADD_TRAIT(target, TRAIT_DISFIGURED, TRAIT_GENERIC)
-
+	var/claim_soul = mark_type == ASSASSIN_MARK_DEATH
+	to_chat(user, span_danger(claim_soul ? "I begin to draw out [target]'s soul." : "I begin to steal [target]'s likeness."))
+	var/datum/beam/transfer_beam = user.Beam(target, icon_state = "drain_life", time = 10 SECONDS)
+	if(!do_after(user, 10 SECONDS, target = target, extra_checks = CALLBACK(src, PROC_REF(can_peculate), target, user, identity, target_mind, mark_type)) || !can_peculate(target, user, identity, target_mind, mark_type) || user.mind != assassin_mind)
+		qdel(transfer_beam)
+		return
+	qdel(transfer_beam)
+	if(claim_soul)
+		if(target.stat != DEAD)
+			target.death()
+		var/mob/living/carbon/human/corpse = get_peculate_corpse(target, identity, target_mind)
+		if(!corpse || !can_peculate(corpse, user, identity, target_mind, mark_type) || user.mind != assassin_mind)
 			return
+		bind_profane_soul(corpse, user, target_mind)
+		return
+	user.copy_physical_features(target)
+	to_chat(user, span_purple("I take on a new face."))
+	ADD_TRAIT(target, TRAIT_DISFIGURED, TRAIT_GENERIC)
+	log_combat(user, target, "stole the likeness of", name)
 
-		if(HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET)) // The profane dagger only thirsts for those who are hunted, by trait or by zizoid curse.
-			if(target.client == null) //See if the target's soul has left their body
-				to_chat(user, "<span class='danger'>Your target's soul has already escaped its corpse...you try to call it back!</span>")
-				get_profane_ghost(target,user) //Proc to capture a soul that has left the body.
-			else
-				user.adjust_triumphs(1)
-				init_profane_soul(target, user) //If they are still in their body, send them to the dagger!
+/// Shapeshift death can move the same mind back and delete the body we targeted.
+/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/get_peculate_corpse(mob/living/carbon/human/target, mob/living/carbon/human/identity, datum/mind/target_mind)
+	if(QDELETED(target) || target.mind != target_mind)
+		target = identity
+	if(!QDELETED(target) && !QDELETED(target_mind) && target.stat == DEAD && target.mind == target_mind && target_mind.current == target)
+		return target
+	return null
 
-/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/init_profane_soul(mob/living/carbon/human/target, mob/user)
+/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/bind_profane_soul(mob/living/carbon/human/target, mob/living/carbon/human/user, datum/mind/target_mind)
+	var/datum/weakref/body_ref = WEAKREF(target)
+	LAZYSET(bound_souls, body_ref, target.real_name)
+	ADD_TRAIT(target, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER)
+	target_mind.assassin_mark_resolved = TRUE
+	if(!dagger_owner)
+		var/datum/antagonist/assassin/assassin = user.mind?.has_antag_datum(/datum/antagonist/assassin)
+		if(istype(assassin))
+			assassin.register_profane_dagger(src)
+	user.adjust_triumphs(1)
 	record_featured_stat(FEATURED_STATS_CRIMINALS, user)
 	record_round_statistic(STATS_ASSASSINATIONS)
-	var/mob/dead/observer/profane/S = new /mob/dead/observer/profane(src)
-	S.AddComponent(/datum/component/profaned, src)
-	S.name = "soul of [target.real_name]"
-	S.real_name = "soul of [target.real_name]"
-	S.deadchat_name = target.real_name
-	S.ManualFollow(src)
-	S.key = target.key
-	S.language_holder = target.language_holder.copy(S)
-	target.visible_message("<span class='danger'>[target]'s soul is pulled from their body and sucked into the profane dagger!</span>", "<span class='danger'>My soul is trapped within the profane dagger. Damnation!</span>")
+	log_combat(user, target, "bound the soul of", name)
+	target.visible_message(span_danger("A wisp of Lux passes from [target] into [src]."), span_danger("My soul is bound to the dagger. Until its bonds are broken, I cannot be revived."))
+	if(!target.client)
+		var/mob/dead/observer/ghost = target_mind.get_ghost(FALSE, TRUE)
+		to_chat(ghost ? ghost : target.get_spirit(), span_danger("My soul is bound to the dagger. Until its bonds are broken, I cannot be revived."))
 	playsound(src, 'sound/magic/soulsteal.ogg', 100, extrarange = 5)
-	blade_int = max_blade_int // Stealing a soul successfully sharpens the blade.
-	obj_fix(max_integrity) // And fixes the dagger. No blacksmith required!
+	blade_int = max_blade_int
+	obj_integrity = max_integrity
 
-/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/get_profane_ghost(mob/living/carbon/human/target, mob/user)
-	var/mob/dead/observer/chosen_ghost
-	var/mob/living/carbon/spirit/underworld_spirit = target.get_spirit() //Check if a soul has already gone to the underworld
-	if(underworld_spirit) // If they are in the underworld, pull them back to the real world and make them a normal ghost. Necra can't save you now!
-		var/mob/dead/observer/ghost = underworld_spirit.ghostize()
-		chosen_ghost = ghost.get_ghost(TRUE,TRUE)
-	else //Otherwise, try to get a ghost from the real world
-		chosen_ghost = target.get_ghost(TRUE,TRUE)
-	if(!chosen_ghost || !chosen_ghost.client) // If there is no valid ghost or if that ghost has no active player
-		return FALSE
-	user.adjust_triumphs(1)
-	init_profane_soul(target, user) // If we got the soul, store them in the dagger.
-	qdel(target) // Get rid of that ghost!
-	return TRUE
+/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/release_profane_souls()
+	var/list/releasing = bound_souls
+	bound_souls = null
+	for(var/datum/weakref/body_ref as anything in releasing)
+		var/mob/living/carbon/human/body = body_ref.resolve()
+		if(QDELETED(body))
+			continue
+		REMOVE_TRAIT(body, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER)
+		var/mob/dead/observer/ghost = body.mind?.get_ghost(FALSE, TRUE)
+		var/mob/recipient = body.client ? body : (ghost ? ghost : body.get_spirit())
+		to_chat(recipient, span_gamedeadsay("The dagger's hold on my soul has broken."))
 
-/obj/item/rogueweapon/huntingknife/idagger/steel/profane/proc/release_profane_souls(mob/user) // For ways to release the souls trapped within a profane dagger, such as a Necrite burial rite. Returns the number of freed souls.
-	var/freed_souls = 0
-	for(var/mob/dead/observer/profane/A in src) // for every trapped soul in the dagger, whether they have left the game or not
-		to_chat(A, "<b>I have been freed from my vile prison, I await Necra's cold grasp. Salvation!</b>")
-		A.returntolobby() //Send the trapped soul back to the lobby
-		user.visible_message("<span class='warning'>The [A.name] flows out from the profane dagger, finally free of its grasp.</span>")
-		freed_souls += 1
-	user.visible_message("<span class='warning'>The profane dagger shatters into putrid smoke!</span>")
-	qdel(src) // Delete the dagger. Forevermore.
-	return freed_souls
-
-/datum/component/profaned
-	var/atom/movable/container
-
-/datum/component/profaned/Initialize(atom/movable/container)
-	if(!istype(parent, /mob/dead/observer/profane))
-		return COMPONENT_INCOMPATIBLE
-	var/mob/dead/observer/profane/S = parent
-
-	src.container = container
-
-	S.forceMove(container)
+/obj/item/rogueweapon/huntingknife/idagger/steel/profane/Destroy()
+	release_profane_souls()
+	var/datum/mind/master = dagger_owner?.resolve()
+	var/datum/antagonist/assassin/assassin = master?.has_antag_datum(/datum/antagonist/assassin)
+	if(istype(assassin))
+		LAZYREMOVE(assassin.profane_daggers, WEAKREF(src))
+	return ..()
 
 //Standard of the keep.
 //Big ol' flag that they keep to give bonuses, used by the manorguard standard bearer.

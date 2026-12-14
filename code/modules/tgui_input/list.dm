@@ -14,8 +14,9 @@
  * * window_width - Optional starting width in pixels.
  * * window_height - Optional starting height in pixels.
  * * option_groups - Optional section title and description keyed by option name. Provide each section's options consecutively.
+ * * description - Optional help text displayed below the message heading.
  */
-/proc/tgui_input_list(mob/user, message, title = "Select", list/items, default, timeout = 0, strict_modern = FALSE, ui_state = GLOB.tgui_always_state, enable_combat_music_preview = FALSE, list/option_details = null, large_window = FALSE, window_width, window_height, list/option_groups)
+/proc/tgui_input_list(mob/user, message, title = "Select", list/items, default, timeout = 0, strict_modern = FALSE, ui_state = GLOB.tgui_always_state, enable_combat_music_preview = FALSE, list/option_details = null, large_window = FALSE, window_width, window_height, list/option_groups, description)
 	if (!user)
 		user = usr
 	if(!length(items))
@@ -32,8 +33,8 @@
 
 	/// Client does NOT have tgui_input on: Returns regular input
 	if(!user.client.prefs.tgui_pref && !strict_modern)
-		return input(user, message, title, default) as null|anything in items
-	var/datum/tgui_list_input/input = new(user, message, title, items, default, timeout, ui_state, enable_combat_music_preview, option_details, large_window, window_width, window_height, option_groups)
+		return input(user, description ? "[message]\n\n[description]" : message, title, default) as null|anything in items
+	var/datum/tgui_list_input/input = new(user, message, title, items, default, timeout, ui_state, enable_combat_music_preview, option_details, large_window, window_width, window_height, option_groups, description)
 	if(input.invalid)
 		qdel(input)
 		return
@@ -54,6 +55,8 @@
 	var/title
 	/// The textual body of the TGUI window
 	var/message
+	/// Optional help text shown below the message.
+	var/description
 	/// The list of items (responses) provided on the TGUI window
 	var/list/items
 	/// Buttons (strings specifically) mapped to the actual value (e.g. a mob or a verb)
@@ -91,9 +94,10 @@
 	/// Owning client for preview actions.
 	var/client/preview_owner
 
-/datum/tgui_list_input/New(mob/user, message, title, list/items, default, timeout, ui_state, enable_preview, list/option_details, large_window = FALSE, window_width, window_height, list/option_groups)
+/datum/tgui_list_input/New(mob/user, message, title, list/items, default, timeout, ui_state, enable_preview, list/option_details, large_window = FALSE, window_width, window_height, list/option_groups, description)
 	src.title = title
 	src.message = message
+	src.description = description
 	src.items = list()
 	src.items_map = list()
 	src.option_details = list()
@@ -172,6 +176,8 @@
 	data["window_height"] = window_height
 	data["large_buttons"] = FALSE // user.read_preference(/datum/preference/toggle/tgui_large_buttons)
 	data["message"] = message
+	if(description)
+		data["description"] = description
 	data["swapped_buttons"] = FALSE // !user.read_preference(/datum/preference/toggle/tgui_swapped_buttons)
 	data["title"] = title
 	data["enable_preview"] = enable_combat_music_preview

@@ -863,6 +863,7 @@
 			to_chat(owner, span_warning("I feel a sharp pain in my back!"))
 
 /obj/item/bodypart/chest/Destroy()
+	qdel(chest_piercings)
 	QDEL_NULL(cavity_item)
 	return ..()
 

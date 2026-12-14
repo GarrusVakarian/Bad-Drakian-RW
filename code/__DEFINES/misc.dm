@@ -58,6 +58,7 @@
 #define GLOVESLEEVE_LAYER		21
 // Exposed chest artwork draws above arm equipment, including bracers worn over gloves.
 #define EXPOSED_CHEST_LAYER		20.25
+#define CHEST_PIERCINGS_LAYER	20.24
 #define RING_LAYER				20
 #define GLASSES_LAYER			19
 #define NECK_LAYER				18

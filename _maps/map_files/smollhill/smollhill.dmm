@@ -293,26 +293,39 @@
 /turf/open/floor/rogue/twig/platform,
 /area/rogue/outdoors/rtfield/rockhill/above)
 "abd" = (
-/obj/structure/leyline_crystal/tamed,
 /obj/structure/flora/newtree,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/rockhill)
 "abe" = (
 /obj/structure/leyline_crystal/fae,
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/naturalstone{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/woodsrat/north)
 "abf" = (
 /obj/structure/leyline_crystal/infernal,
-/turf/open/floor/rogue/snowrough,
+/turf/open/floor/rogue/snowrough{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/mountains/decap/rockhill)
 "abg" = (
 /obj/structure/leyline_crystal/elemental,
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/grass{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/rtfield/rockhill)
 "abh" = (
 /obj/structure/leyline_crystal/void,
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/grass{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/bograt/south)
+"abi" = (
+/obj/structure/leyline_crystal/tamed,
+/turf/open/floor/rogue/dirt/nospawn{
+	no_map_generation = 1
+	},
+/area/rogue/outdoors/rtfield/rockhill)
 "abl" = (
 /obj/machinery/light/rogue/chand,
 /turf/open/transparent/openspace,
@@ -15356,14 +15369,12 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/outdoors/bogsafe)
 "gSm" = (
-/obj/structure/hotspring{
-	icon_state = "lilypetals2"
-	},
+/obj/effect/lily_petal/two,
 /obj/machinery/light/rogue/candle{
 	pixel_x = 32;
 	pixel_y = -32
 	},
-/turf/open/water/bath,
+/turf/open/water/bath/smollhill,
 /area/rogue/under/town/basement)
 "gSt" = (
 /obj/structure/fluff/traveltile/rockhillentrance{
@@ -23562,7 +23573,7 @@
 /obj/structure/drape/zybantine{
 	pixel_y = 4
 	},
-/obj/structure/fluff/railing/border,
+/obj/structure/fluff/railing/border/bath_rim,
 /obj/item/cushion/zybantine{
 	pixel_y = 4
 	},
@@ -25235,7 +25246,7 @@
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cave)
 "lwq" = (
-/turf/open/water/bath,
+/turf/open/water/bath/smollhill,
 /area/rogue/under/town/basement)
 "lwu" = (
 /turf/open/floor/rogue/ruinedwood{
@@ -30226,7 +30237,7 @@
 /obj/structure/stairs/stone{
 	dir = 8
 	},
-/turf/open/water/bath,
+/turf/open/water/bath/shallow,
 /area/rogue/under/town/basement)
 "nKr" = (
 /obj/structure/flora/roguetree,
@@ -30921,7 +30932,7 @@
 /obj/item/reagent_containers/food/snacks/grown/rogue/rosa_petals{
 	pixel_y = 2
 	},
-/turf/open/water/bath,
+/turf/open/water/bath/smollhill,
 /area/rogue/under/town/basement)
 "ocM" = (
 /obj/item/grown/log/tree/small,
@@ -33952,7 +33963,7 @@
 /obj/machinery/light/rogue/candle{
 	pixel_y = -32
 	},
-/turf/open/water/bath,
+/turf/open/water/bath/shallow,
 /area/rogue/under/town/basement)
 "psr" = (
 /turf/open/floor/rogue/dirt/road,
@@ -47382,7 +47393,7 @@
 /obj/structure/drape/zybantine{
 	pixel_y = 4
 	},
-/obj/structure/fluff/railing/border,
+/obj/structure/fluff/railing/border/bath_rim,
 /obj/item/cushion/zybantine{
 	pixel_y = 5
 	},
@@ -49520,7 +49531,7 @@
 /obj/structure/drape/zybantine{
 	pixel_y = 6
 	},
-/obj/structure/fluff/railing/border,
+/obj/structure/fluff/railing/border/bath_rim,
 /obj/effect/decal/carpet/kover_purple{
 	pixel_y = 13
 	},
@@ -52384,10 +52395,8 @@
 	},
 /area/rogue/outdoors/rtfield/rockhill/above)
 "xFY" = (
-/obj/structure/hotspring{
-	icon_state = "lilypetals2"
-	},
-/turf/open/water/bath,
+/obj/effect/lily_petal/two,
+/turf/open/water/bath/smollhill,
 /area/rogue/under/town/basement)
 "xGa" = (
 /obj/effect/decal/cleanable/blood,
@@ -53840,6 +53849,40 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet)
+
+"aba" = (
+/obj/machinery/light/rogue/lanternpost{
+	dir = 1
+	},
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
+
+"abb" = (
+/obj/structure/fluff/customsign/wrote{
+	pixel_y = -1;
+	wrotesign = "Lowtown Baths"
+	},
+/obj/structure/fluff/railing/corner,
+/obj/structure/fluff/walldeco/flower{
+	dir = 1;
+	pixel_x = -24;
+	pixel_y = 40
+	},
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/rtfield/rockhill)
+
+"abi" = (
+/obj/structure/roguemachine/rosewall{
+	pixel_y = 0
+	},
+/turf/closed/wall/mineral/rogue/wooddark,
+/area/rogue/indoors)
+
+"abj" = (
+/obj/structure/fluff/railing/corner/north_east,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
 
 (1,1,1) = {"
 pMX
@@ -167159,7 +167202,7 @@ wXc
 pbj
 wXc
 qvR
-xvN
+aba
 fxx
 sjP
 fxx
@@ -168065,7 +168108,7 @@ kjI
 hCE
 uaL
 qvR
-fBq
+abj
 fxx
 sjP
 xvN
@@ -168669,7 +168712,7 @@ sjP
 uOC
 vNl
 vNl
-xpU
+abb
 sjP
 fxx
 qvR
@@ -169876,7 +169919,7 @@ aws
 ryI
 fxx
 sjP
-ryI
+abi
 wOD
 pAV
 ryI
@@ -178062,7 +178105,7 @@ uaL
 qvR
 kTN
 abd
-wSn
+abi
 xvN
 wMB
 wMB
