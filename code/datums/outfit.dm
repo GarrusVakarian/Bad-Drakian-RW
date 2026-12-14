@@ -277,6 +277,7 @@
 				if(!QDELETED(carried) && (carried.type in unique_belt_contents))
 					carried_unique_items[carried.type] = TRUE
 
+		var/use_lowtown_key = istype(src, /datum/outfit/job) && istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/smollhill)
 		for(var/list/container_contents in list(belt_contents, backpack_contents))
 			for(var/path in container_contents)
 				if(container_contents == belt_contents && carried_unique_items?[path])
@@ -284,8 +285,9 @@
 				var/number = container_contents[path]
 				if(!isnum(number))//Default to 1
 					number = 1
+				var/item_type = use_lowtown_key && path == /obj/item/roguekey/manor ? /obj/item/roguekey/baron : path
 				for(var/i in 1 to number)
-					var/obj/item/new_item = new path(H)
+					var/obj/item/new_item = new item_type(H)
 					if(container_contents == belt_contents)
 						var/obj/item/starting_belt = H.get_item_by_slot(SLOT_BELT)
 						if(starting_belt && SEND_SIGNAL(starting_belt, COMSIG_TRY_STORAGE_INSERT, new_item, null, TRUE))

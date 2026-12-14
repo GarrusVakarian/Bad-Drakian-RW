@@ -53872,7 +53872,7 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/rtfield/rockhill)
 
-"abi" = (
+"abk" = (
 /obj/structure/roguemachine/rosewall{
 	pixel_y = 0
 	},
@@ -53883,6 +53883,44 @@
 /obj/structure/fluff/railing/corner/north_east,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/rockhill)
+
+"abm" = (
+/obj/structure/roguemachine/withdraw{
+	pixel_y = 0
+	},
+/turf/closed/wall/mineral/rogue/wooddark/horizontal,
+/area/rogue/indoors/town/manor/rockhill)
+
+"abn" = (
+/obj/machinery/gear_painter{
+	density = 0;
+	layer = 3.71
+	},
+/obj/effect/decal/carpet{
+	pixel_x = 16;
+	pixel_y = 12
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/town/manor/rockhill)
+
+"abp" = (
+/obj/structure/mineral_door/wood{
+	name = "Councillor's Room";
+	locked = 1;
+	lockid = "BaronManor"
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/town/manor/rockhill)
+
+"abq" = (
+/obj/structure/mineral_door/wood/donjon{
+	name = "Warehouse";
+	dir = 1;
+	locked = 1;
+	lockid = "BaronManor"
+	},
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/indoors)
 
 (1,1,1) = {"
 pMX
@@ -160245,7 +160283,7 @@ pOX
 qXm
 xbD
 xbD
-uSG
+abq
 fxx
 qvR
 eCS
@@ -165975,7 +166013,7 @@ czk
 sYw
 bLB
 bLB
-dwZ
+abp
 fQy
 fQy
 hla
@@ -167190,7 +167228,7 @@ aGW
 ooF
 ueH
 mNN
-lLx
+abn
 aEQ
 nnF
 xSd
@@ -169919,7 +169957,7 @@ aws
 ryI
 fxx
 sjP
-abi
+abk
 wOD
 pAV
 ryI
@@ -241778,7 +241816,7 @@ xlA
 bLB
 fWV
 sfX
-lMx
+abm
 fWV
 xsj
 lMx

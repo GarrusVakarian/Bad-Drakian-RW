@@ -23,8 +23,14 @@
 
 /obj/item/storage/keyring/Initialize(mapload)
 	. = ..()
-	for(var/X in keys)
-		var/obj/item/new_item = new X(loc)
+	// Job outfits create their starting keyrings in the character's inventory.
+	var/use_lowtown_key = ishuman(loc) && istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/smollhill)
+	for(var/key_type in keys)
+		if(use_lowtown_key && key_type == /obj/item/roguekey/manor)
+			if(/obj/item/roguekey/baron in keys)
+				continue
+			key_type = /obj/item/roguekey/baron
+		var/obj/item/new_item = new key_type(loc)
 		if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, new_item, null, TRUE, TRUE))
 			qdel(new_item)
 
