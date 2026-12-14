@@ -242,6 +242,13 @@
 	craftdiff = SKILL_LEVEL_LEGENDARY
 	display_category = ITEM_CAT_VALUABLES_RINGS
 
+/datum/anvil_recipe/valuables/psycross
+	name = "Psycross"
+	req_bar = /obj/item/ingot/iron
+	created_item = /obj/item/clothing/neck/roguetown/psicross
+	display_category = ITEM_CAT_VALUABLES_HOLY
+	craftdiff = SKILL_LEVEL_NOVICE
+
 /datum/anvil_recipe/valuables/zcross_iron
 	name = "Inverted Psycross"
 	req_bar = /obj/item/ingot/iron
