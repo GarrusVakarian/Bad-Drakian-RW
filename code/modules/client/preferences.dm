@@ -842,6 +842,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/lore_primer
 	id = "lore_primer"
 	label = "Lore Primer"
+	revision = 2
 
 /datum/character_sheet_feature/antagonist_secrets
 	id = "antagonist_secrets"
