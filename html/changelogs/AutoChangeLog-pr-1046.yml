@@ -1,0 +1,8 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Added Combat and Strip to the Emotes tab."
+  - bugfix: "Combat emote proposals appear as yellow notices."
+  - bugfix: "Typing *strip starts Strip All even during an emote cooldown."
+  - bugfix: "Strip All removes worn slings, including slings worn on the wrist."
+  - bugfix: "Strip All shows a completion message after taking off equipment."
