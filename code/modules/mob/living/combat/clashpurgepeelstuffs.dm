@@ -11,7 +11,7 @@
 	else if(human_attacker && !is_guardable_hand_strike(attacker))
 		return FALSE
 	var/obj/item/defending_item = get_active_held_item()
-	if(!(mobility_flags & MOBILITY_STAND) || (!defending_item && !can_guard_unarmed()))
+	if(incapacitated(ignore_restraints = TRUE) || (!defending_item && !can_guard_unarmed()))
 		bad_guard()
 		return FALSE
 	if(attacker == src)
@@ -19,7 +19,7 @@
 		return TRUE
 
 	if(defending_item && attacking_item)
-		if((attacker.mobility_flags & MOBILITY_STAND) && attacker.has_status_effect(/datum/status_effect/buff/clash))
+		if(attacker.has_status_effect(/datum/status_effect/buff/clash) && !attacker.incapacitated(ignore_restraints = TRUE))
 			clash(attacker, defending_item, attacking_item)
 			return TRUE
 		var/sharpness_penalty = 0.15
@@ -201,9 +201,6 @@
 		to_chat(src, span_warning("I'm not skilled enough in the art of unarmed combat to guard without a weapon!"))
 		return FALSE
 	if(r_grab || l_grab || length(grabbedby)) //Not while grabbed.
-		return FALSE
-	if(!(mobility_flags & MOBILITY_STAND))
-		balloon_alert(src, "<font color = '#ffffff'>Can't guard while down!</font>")
 		return FALSE
 	if(IsImmobilized() || IsOffBalanced() || incapacitated(ignore_restraints = TRUE)) //Not while we can't move.
 		balloon_alert(src, "<font color = '#ffffff'>Can't guard while incapacitated!</font>")

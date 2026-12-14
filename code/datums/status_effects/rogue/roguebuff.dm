@@ -1991,7 +1991,7 @@
 
 /datum/status_effect/buff/clash/tick()
 	var/mob/living/carbon/human/defender = owner
-	if(!(defender.mobility_flags & MOBILITY_STAND) || (!defender.get_active_held_item() && !defender.can_guard_unarmed()))
+	if(defender.incapacitated(ignore_restraints = TRUE) || (!defender.get_active_held_item() && !defender.can_guard_unarmed()))
 		defender.bad_guard()
 
 /datum/status_effect/buff/clash/process(wait)
