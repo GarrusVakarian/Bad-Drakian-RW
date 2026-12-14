@@ -18,6 +18,7 @@
 	drop_sound = 'sound/foley/dropsound/wooden_drop.ogg'
 	smeltresult = /obj/item/ingot/iron
 	is_tool = TRUE
+	twirly = SKILL_LEVEL_EXPERT
 
 /datum/intent/flailthresh
 	name = "thresh"
@@ -27,6 +28,9 @@
 	dodgeable_intent = FALSE
 	misscost = 0
 	no_attack = TRUE
+
+/obj/item/rogueweapon/thresher/twirl_user_skill(mob/living/user)
+	return user.get_skill_level(/datum/skill/combat/polearms)
 
 /obj/item/rogueweapon/thresher/getonmobprop(tag)
 	. = ..()
