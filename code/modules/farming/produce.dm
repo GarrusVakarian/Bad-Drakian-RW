@@ -634,6 +634,7 @@
 	. += span_info("At an Alchemy Station, use a plain Fyritius flower with 1 silver dust, 1 cloth, and 45 drams of blessed water to make Quicksilver. Both recipes require Expert Alchemy.")
 	. += span_info("Quicksilver (alternate) uses a bloodied Fyritius flower, 1 cloth, and 45 drams of blessed water.")
 	. += span_info("To get a bloodied flower, use a plain one on a bleeding transformed werewolf or vampire. Aim away from the mouth. Use it before it burns to ash.")
+	. += span_info("Leaving a bloodied Fyritius flower on an ordinary table roughly doubles its shelf life to 40 minutes. A storage chest pauses decay.")
 
 /obj/item/reagent_containers/food/snacks/grown/rogue/fyritius/attack(mob/living/carbon/human/M, mob/user)
 	if(M == user)

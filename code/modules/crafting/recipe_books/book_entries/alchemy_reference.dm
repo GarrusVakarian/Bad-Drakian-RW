@@ -222,6 +222,7 @@
 	return {"
 	<p>Start with the equipment below. For table recipes, use crafting by an Alchemy Station with the listed materials. The skill column shows recipe difficulty.</p>
 	<p>Both Quicksilver recipes make the same poultice. For the alternate recipe, use a plain Fyritius flower on a bleeding transformed werewolf or vampire. Aim away from the mouth. Use the bloodied flower before it burns to ash.</p>
+	<p>Leaving a bloodied Fyritius flower on an ordinary table roughly doubles its shelf life to 40 minutes. A storage chest pauses decay.</p>
 	<h3>Equipment</h3>
 	<table>
 	<tr><th>Recipe</th><th>Materials</th><th>Difficulty</th></tr>
