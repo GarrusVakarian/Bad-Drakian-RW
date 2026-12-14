@@ -302,7 +302,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if("accept_egg_implantation" in S.dir)
 		S["accept_egg_implantation"] >> accept_egg_implantation
 	else
-		accept_egg_implantation = initial(accept_egg_implantation)
+		// Preserve implantation consent for players who opted in before the split.
+		accept_egg_implantation = TRUE
+	set_oviposition_content(oviposition_content)
 	S["maneater_encounters"] >> maneater_encounters
 	S["edging"]				>> edging
 	S["free_use_default"]	>> free_use_default

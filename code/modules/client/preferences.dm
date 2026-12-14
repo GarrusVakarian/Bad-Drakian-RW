@@ -146,7 +146,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/quiet_chastity = FALSE
 	var/extreme_erp = FALSE
 	var/oviposition_content = FALSE
-	var/accept_egg_implantation = TRUE
+	var/accept_egg_implantation = FALSE
 	var/maneater_encounters = FALSE
 	var/edging = FALSE
 	var/free_use_default = FALSE
@@ -724,6 +724,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 #define APPEARANCE_CATEGORY_COLUMN "<td valign='top' width='14%'>"
 #define MAX_MUTANT_ROWS 4
+
+/datum/preferences/proc/set_oviposition_content(enabled)
+	oviposition_content = !!enabled
+	if(!oviposition_content)
+		accept_egg_implantation = FALSE
 
 /datum/preferences/proc/allows_egg_implantation()
 	return !!(oviposition_content && accept_egg_implantation)

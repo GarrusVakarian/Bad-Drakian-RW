@@ -198,7 +198,7 @@
 	content_entries += list(
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allows injury-causing ERP effects, extreme tailmaw actions, spiked chastity devices, and viewing nearby related messages."),
-		list("id" = "oviposition_content", "label" = "Enable Oviposition Content", "enabled" = !!owner.prefs.oviposition_content, "desc" = "Show oviposition action messages, the swollen belly, and related examine text."),
+		list("id" = "oviposition_content", "label" = "Enable Oviposition Content", "enabled" = !!owner.prefs.oviposition_content, "desc" = "Show oviposition action messages, the swollen belly, and related examine text. Turning this off also turns off implantation consent."),
 	)
 	if(owner.prefs.oviposition_content)
 		content_entries += list(list("id" = "accept_egg_implantation", "label" = "Accept Egg Implementation", "enabled" = !!owner.prefs.accept_egg_implantation, "desc" = "Allow eggs to be implanted in your character."))
@@ -969,7 +969,7 @@
 	set hidden = 1
 	if(!prefs)
 		return
-	prefs.oviposition_content = !prefs.oviposition_content
+	prefs.set_oviposition_content(!prefs.oviposition_content)
 	refresh_temporary_plump_preference()
 	recheck_maneater_consent()
 	prefs.save_preferences()
