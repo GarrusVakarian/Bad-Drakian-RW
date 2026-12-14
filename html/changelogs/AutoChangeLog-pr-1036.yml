@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - map: "Add a roadside Dye Station at Smollhill Manor."
-  - bugfix: "Issue Lowtown Manor Keys to the affected Smollhill roles and update the remaining old manor locks."
-  - bugfix: "Give the Lowtown Baths Rosewall and the tamed leyline crystal separate map tile IDs."
