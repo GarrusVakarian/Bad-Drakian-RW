@@ -1,0 +1,4 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - rscadd: "Added ten different body-altering potions, available via loadout and via the new \"Body Shaper\" quirk. They do nothing unless the imbiber has the newly added toggle enabled."
