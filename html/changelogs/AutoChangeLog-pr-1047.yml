@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Restore the classic BYOND Stat Panel, verb tabs and tile contents list."
+  - rscdel: "Remove the browser Stat Panel settings and emote favorites."
