@@ -8,7 +8,6 @@
 /datum/book_entry/alchemy_guide/ingredients/inner_book_html(mob/user)
 	return {"
 	<p>Gather herbs, butcher creatures, or grind materials with an alchemical mortar and pestle. Some grind outputs are bonuses. The numbers show how much each scent contributes to a potion.</p>
-	<p><strong>Fyritius flower:</strong> Search odd groups of flowers in the wild or grow Fyritius from seeds. Save the whole flower for Quicksilver. Use it plain with silver dust or bloodied for the alternate recipe.</p>
 	<table>
 	<tr><th>Ingredient</th><th>Where to get it</th><th>Strong (3)</th><th>Slight (2)</th><th>Weak (1)</th></tr>
 	<tr><td>Air Essentia</td><td>Grind a crow. Seeds, ozium, poppies and westleach can yield it as a bonus.</td><td>Clean air (Potion of Fleet Foot)</td><td>Fresh air (Elixir of Stamina)</td><td>Water (Potion of Keen Mind)</td></tr>
@@ -24,6 +23,7 @@
 	<tr><td>Euphrasia</td><td>Gather or grow the herb.</td><td>Clean air (Potion of Fleet Foot)</td><td>Ardent sweetness (Aphrodisiac Wine)</td><td>Water (Potion of Keen Mind)</td></tr>
 	<tr><td>Feau Dust</td><td>Mix 2 iron dust and 1 gold dust on a wooden table.</td><td>Clean air (Potion of Fleet Foot)</td><td>Fear (Elixir of Mana (Strong))</td><td>Purity (Antidote (Strong))</td></tr>
 	<tr><td>Fire Essentia</td><td>Grind a Fyritius flower. Coal, certain ingots and sunflowers can yield it as a bonus.</td><td>Petrichor (Potion of Mountain Muscles)</td><td>Earth (Potion of Stone Flesh)</td><td>Authority (Potion of Fire Warding)</td></tr>
+	<tr><td>Fyritius flower</td><td>Search odd groups of flowers in the wild or grow Fyritius from seeds.</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
 	<tr><td>Gold Dust</td><td>Grind gold ore, a gold ingot, or a gem used for mineral dust.</td><td>Fear (Elixir of Mana (Strong))</td><td>Earth (Potion of Stone Flesh)</td><td>Fire (Potion of Keen Eye)</td></tr>
 	<tr><td>Hypericum</td><td>Gather or grow the herb.</td><td>Fresh air (Elixir of Stamina)</td><td>Fear (Elixir of Mana (Strong))</td><td>Wet moss (Antidote)</td></tr>
 	<tr><td>Infernal Dust</td><td>Grind an infernal fang.</td><td>Authority (Potion of Fire Warding)</td><td>Stagnant air (Stamina Poison (Strong))</td><td>Water (Potion of Keen Mind)</td></tr>
@@ -221,8 +221,6 @@
 /datum/book_entry/alchemy_guide/workshop/inner_book_html(mob/user)
 	return {"
 	<p>Start with the equipment below. For table recipes, use crafting by an Alchemy Station with the listed materials. The skill column shows recipe difficulty.</p>
-	<p>Both Quicksilver recipes make the same poultice. For the alternate recipe, use a plain Fyritius flower on a bleeding transformed werewolf or vampire. Aim away from the mouth. Use the bloodied flower before it burns to ash.</p>
-	<p>Leaving a bloodied Fyritius flower on an ordinary table roughly doubles its shelf life to 40 minutes. A storage chest pauses decay.</p>
 	<h3>Equipment</h3>
 	<table>
 	<tr><th>Recipe</th><th>Materials</th><th>Difficulty</th></tr>
@@ -260,8 +258,8 @@
 	<tr><td>Ozium (x3)</td><td>3 ash, 3 drams of Berry Poison, 2 dried swampweed</td><td>Journeyman</td></tr>
 	<tr><td>Moondust</td><td>2 ash, 1 westleach leaf, 2 drams of Berry Poison</td><td>Apprentice</td></tr>
 	<tr><td>Moondust (x3)</td><td>3 ash, 2 westleach leaf, 3 drams of Berry Poison</td><td>Journeyman</td></tr>
-	<tr><td>Quicksilver</td><td>1 plain Fyritius flower, 45 drams of blessed water, 1 cloth, 1 silver dust</td><td>Expert</td></tr>
-	<tr><td>Quicksilver (alternate)</td><td>1 bloodied Fyritius flower, 45 drams of blessed water, 1 cloth</td><td>Expert</td></tr>
+	<tr><td>Quicksilver poultice</td><td>1 plain Fyritius flower, 45 drams of blessed water, 1 cloth, 1 silver dust</td><td>Expert</td></tr>
+	<tr><td>Quicksilver poultice (alternate)</td><td>1 bloodied Fyritius flower, 45 drams of blessed water, 1 cloth</td><td>Expert</td></tr>
 	<tr><td>Sui dust</td><td>1 taraxacum seed, 1 euphrasia seed, 1 hypericum seed, 1 salvia seed</td><td>Journeyman</td></tr>
 	<tr><td>Salt pile</td><td>1 ash, 10 drams of Water, 1 fat or 1 mince</td><td>Untrained</td></tr>
 	<tr><td>Handmade mentha zig</td><td>1 zig, 1 mentha</td><td>Novice</td></tr>
