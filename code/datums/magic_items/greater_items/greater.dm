@@ -93,84 +93,37 @@
 	name = "sharpshooting"
 	description = "It has the imprint of a bowstring."
 	var/active_item = FALSE
-	var/masterbow = FALSE
-	var/legendbow = FALSE
-	var/mastercrossbow = FALSE
-	var/legendcrossbow = FALSE
-	var/mastersling = FALSE
-	var/legendsling = FALSE
+	var/datum/skill_holder/boosted_skills
+	var/list/experience_added = list()
 
 /datum/magic_item/greater/sharpshooter/on_equip(obj/item/i, mob/living/user, slot)
-	if(slot == ITEM_SLOT_HANDS)
+	if(slot == ITEM_SLOT_HANDS || active_item)
 		return
-	if(active_item)
-		return
-	else
-		//stat boost
-		user.change_stat(STATKEY_PER, 2)
-
-		//Bow boost
-		if (user.get_skill_level(/datum/skill/combat/bows) == 6)
-			legendbow = TRUE
-			masterbow = FALSE
-		else
-			if (user.get_skill_level(/datum/skill/combat/bows) == 5)
-				user.adjust_skillrank(/datum/skill/combat/bows, 1, TRUE)
-				masterbow = TRUE
-			else
-				user.adjust_skillrank(/datum/skill/combat/bows, 2, TRUE)
-
-		//crossbow boost
-		if (user.get_skill_level(/datum/skill/combat/crossbows) == 6)
-			legendcrossbow = TRUE
-			mastercrossbow = FALSE
-		else
-			if (user.get_skill_level(/datum/skill/combat/crossbows) == 5)
-				user.adjust_skillrank(/datum/skill/combat/crossbows, 1, TRUE)
-				mastercrossbow = TRUE
-			else
-				user.adjust_skillrank(/datum/skill/combat/crossbows, 2, TRUE)
-
-		//sling boost
-		if (user.get_skill_level(/datum/skill/combat/slings) == 6)
-			legendsling = TRUE
-			mastersling = FALSE
-		else
-			if (user.get_skill_level(/datum/skill/combat/slings) == 5)
-				user.adjust_skillrank(/datum/skill/combat/slings, 1, TRUE)
-				mastersling = TRUE
-			else
-				user.adjust_skillrank(/datum/skill/combat/slings, 2, TRUE)
-
-		to_chat(user, span_notice("I feel more dexterious!"))
-		active_item = TRUE
+	active_item = TRUE
+	user.change_stat(STATKEY_PER, 2)
+	boosted_skills = user.ensure_skills()
+	var/static/list/ranged_skills = list(/datum/skill/combat/bows, /datum/skill/combat/crossbows, /datum/skill/combat/slings)
+	for(var/skill in ranged_skills)
+		var/bonus = min(2, SKILL_LEVEL_LEGENDARY - user.get_skill_level(skill))
+		if(bonus <= 0)
+			continue
+		var/datum/skill/skill_ref = GetSkillRef(skill)
+		var/old_experience = boosted_skills.skill_experience[skill_ref]
+		boosted_skills.adjust_skillrank(skill, bonus, TRUE)
+		experience_added[skill] = boosted_skills.skill_experience[skill_ref] - old_experience
+	to_chat(user, span_notice("I feel more dexterious!"))
 
 /datum/magic_item/greater/sharpshooter/on_drop(obj/item/i, mob/living/user)
-	if(active_item)
-		active_item = FALSE
-		user.change_stat(STATKEY_PER, -2)
-		//correct bows
-		if (!legendbow)
-			if (masterbow)
-				user.adjust_skillrank(/datum/skill/combat/bows -1, TRUE)
-			else
-				user.adjust_skillrank(/datum/skill/combat/bows, -2, TRUE)
-
-		//correct crossbows
-		if (!legendcrossbow)
-			if (mastercrossbow)
-				user.adjust_skillrank(/datum/skill/combat/crossbows -1, TRUE)
-			else
-				user.adjust_skillrank(/datum/skill/combat/crossbows, -2, TRUE)
-
-		//correct slings
-		if (!legendsling)
-			if (mastersling)
-				user.adjust_skillrank(/datum/skill/combat/slings -1, TRUE)
-			else
-				user.adjust_skillrank(/datum/skill/combat/slings, -2, TRUE)
-
-		to_chat(user, span_notice("I feel mundane once more"))
+	if(!active_item)
+		return
+	active_item = FALSE
+	user.change_stat(STATKEY_PER, -2)
+	if(!QDELETED(boosted_skills))
+		for(var/skill in experience_added)
+			boosted_skills.adjust_experience(skill, -experience_added[skill], TRUE)
+	boosted_skills = null
+	experience_added.Cut()
+	to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/greater/lifesteal/apply_offensive_effect(obj/item/source, mob/living/user, mob/living/target)
 	var/damage_before = user.getBruteLoss() + user.getFireLoss() + user.getOxyLoss()

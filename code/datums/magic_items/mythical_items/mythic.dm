@@ -99,6 +99,45 @@
 		do_teleport(owner, target_turf, channel = TELEPORT_CHANNEL_QUANTUM)
 		active_item = FALSE
 
+/datum/magic_item/mythic/chaos_storm
+	confirmed_hits_only = TRUE
+	offensive_cooldown = CHAOS_COOLDOWN
+	name = "chaos storm"
+	description = "It crackles with unpredictable energy."
+
+/datum/magic_item/mythic/chaos_storm/apply_offensive_effect(obj/item/source, mob/living/user, mob/living/target)
+	var/health_before = target.health
+	switch(rand(1, 5))
+		if(1)
+			if(!apply_offensive_fire(target, 5))
+				return FALSE
+			target.apply_damage(15, BURN)
+			to_chat(target, span_warning("Chaotic flames engulf you!"))
+		if(2)
+			if(target.buckled || !(target.mobility_flags & MOBILITY_STAND))
+				return FALSE
+			if(!(target.status_flags & CANKNOCKDOWN) || HAS_TRAIT(target, TRAIT_STUNIMMUNE))
+				return FALSE
+			if(target.absorb_stun(0, FALSE))
+				return FALSE
+			target.set_resting(TRUE, TRUE)
+			if(!target.resting)
+				return FALSE
+			to_chat(target, span_warning("Chaotic force knocks you down!"))
+		if(3)
+			if(!target.electrocute_act(12, source, 1) || target.health >= health_before)
+				return FALSE
+			to_chat(target, span_warning("Chaotic lightning courses through you!"))
+		if(4)
+			var/datum/status_effect/offbalance = target.OffBalance(2.5 SECONDS)
+			if(!istype(offbalance) || QDELETED(offbalance))
+				return FALSE
+			to_chat(target, span_warning("Chaotic energy disrupts your coordination!"))
+		if(5)
+			target.confused += 2 SECONDS
+			to_chat(target, span_warning("Chaotic energy scrambles your thoughts!"))
+	return TRUE
+
 
 /datum/magic_item/mythic/infernalflame/apply_offensive_effect(obj/item/source, mob/living/user, mob/living/target)
 	if(!apply_offensive_fire(target, 10))

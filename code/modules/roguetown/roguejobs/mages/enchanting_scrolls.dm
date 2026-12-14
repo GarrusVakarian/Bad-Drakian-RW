@@ -180,19 +180,55 @@ T1 Enchantments below here*/
 	else
 		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
 
+/obj/item/enchantmentscroll/superior/unbreaking
+	name = "enchanting scroll of unbreaking"
+	desc = "Adds 50 current and maximum integrity to clothing or a compatible melee weapon."
+	component = /datum/magic_item/superior/unbreaking
+
+/obj/item/enchantmentscroll/superior/unbreaking/attack_obj(obj/item/O, mob/living/user)
+	if(!..())
+		return
+	if(istype(O,/obj/item/clothing)|| istype(O,/obj/item/rogueweapon))
+		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
+		var/magiceffect= new component
+		O.AddComponent(/datum/component/magic_item, magiceffect)
+		O.name += " of unbreaking"
+		qdel(src)
+		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
+	else
+		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
+
 /obj/item/enchantmentscroll/superior/featherstep
 	name = "enchanting scroll of featherstep"
-	desc = "Wear the enchanted shoes or ring for +1 Speed and lighter steps while sneaking."
+	desc = "Wear the enchanted shoes, ring, or psicross for +1 Speed and lighter steps while sneaking."
 	component = /datum/magic_item/superior/featherstep
 
 /obj/item/enchantmentscroll/superior/featherstep/attack_obj(obj/item/O, mob/living/user)
 	if(!..())
 		return
-	if(istype(O,/obj/item/clothing/shoes)||istype(O,/obj/item/clothing/ring|| istype(O,/obj/item/clothing/neck/roguetown/psicross)))
+	if(istype(O, /obj/item/clothing/shoes) || istype(O, /obj/item/clothing/ring) || istype(O, /obj/item/clothing/neck/roguetown/psicross))
 		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
 		var/magiceffect= new component
 		O.AddComponent(/datum/component/magic_item, magiceffect)
 		O.name += " of featherstep"
+		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
+		qdel(src)
+	else
+		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
+
+/obj/item/enchantmentscroll/superior/fireresist
+	name = "enchanting scroll of fire resistance"
+	desc = "Wear the enchanted clothing to avoid catching fire. Silver weakness prevents this protection."
+	component = /datum/magic_item/superior/fireresist
+
+/obj/item/enchantmentscroll/superior/fireresist/attack_obj(obj/item/O, mob/living/user)
+	if(!..())
+		return
+	if(istype(O,/obj/item/clothing))
+		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
+		var/magiceffect= new component
+		O.AddComponent(/datum/component/magic_item, magiceffect)
+		O.name += " of fire resistance"
 		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
 		qdel(src)
 	else
@@ -218,13 +254,13 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/thievery
 	name = "enchanting scroll of nimble fingers"
-	desc = "Wear the enchanted gloves or ring for up to two ranks in Stealing and one in Lockpicking, capped at Legendary."
+	desc = "Wear the enchanted gloves, ring, or psicross for up to two ranks in Stealing and one in Lockpicking, capped at Legendary."
 	component = /datum/magic_item/superior/thievery
 
 /obj/item/enchantmentscroll/superior/thievery/attack_obj(obj/item/O, mob/living/user)
 	if(!..())
 		return
-	if(istype(O,/obj/item/clothing/gloves)||istype(O,/obj/item/clothing/ring|| istype(O,/obj/item/clothing/neck/roguetown/psicross)))
+	if(istype(O, /obj/item/clothing/gloves) || istype(O, /obj/item/clothing/ring) || istype(O, /obj/item/clothing/neck/roguetown/psicross))
 		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
 		var/magiceffect= new component
 		O.AddComponent(/datum/component/magic_item, magiceffect)
@@ -236,13 +272,13 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/trekk
 	name = "enchanting scroll of longstriding"
-	desc = "Wear the enchanted shoes or ring to reduce slowdown on rough dirt."
+	desc = "Wear the enchanted shoes, ring, or psicross to reduce slowdown on rough dirt."
 	component = /datum/magic_item/superior/trekk
 
 /obj/item/enchantmentscroll/superior/trekk/attack_obj(obj/item/O, mob/living/user)
 	if(!..())
 		return
-	if(istype(O,/obj/item/clothing/shoes)||istype(O,/obj/item/clothing/ring|| istype(O,/obj/item/clothing/neck/roguetown/psicross)))
+	if(istype(O, /obj/item/clothing/shoes) || istype(O, /obj/item/clothing/ring) || istype(O, /obj/item/clothing/neck/roguetown/psicross))
 		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
 		var/magiceffect= new component
 		O.AddComponent(/datum/component/magic_item, magiceffect)
@@ -444,6 +480,25 @@ T1 Enchantments below here*/
 		qdel(src)
 	else
 		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
+
+/obj/item/enchantmentscroll/mythic/chaos_storm
+	name = "enchanting scroll of chaos storm"
+	desc = "A damaging melee hit can ignite, knock down, shock, unbalance, or confuse the target once every 10 seconds. A target knocked down by Chaos Storm can start getting up immediately."
+	component = /datum/magic_item/mythic/chaos_storm
+
+/obj/item/enchantmentscroll/mythic/chaos_storm/attack_obj(obj/item/O, mob/living/user)
+	if(!..())
+		return
+	if(istype(O,/obj/item/rogueweapon))
+		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
+		var/magiceffect= new component
+		O.AddComponent(/datum/component/magic_item, magiceffect)
+		O.name += " of chaos storm"
+		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
+		qdel(src)
+	else
+		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
+
 
 /obj/item/enchantmentscroll/mythic/rewind
 	name = "enchanting scroll of temporal rewind"

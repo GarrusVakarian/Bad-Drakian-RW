@@ -22,6 +22,52 @@
 		active_item = FALSE
 		to_chat(user, span_notice("I feel mundane once more"))
 
+/datum/magic_item/superior/unbreaking
+	name = "unbreaking"
+	description = "It has been reinforced to withstand more damage."
+
+/datum/magic_item/superior/unbreaking/on_apply(obj/item/i)
+	. = ..()
+	i.max_integrity += 50
+	i.obj_integrity += 50
+
+/datum/magic_item/superior/fireresist
+	name = "fire resistance"
+	description = "It protects its wearer from catching fire, unless they are weak to silver."
+	var/mob/living/active_wearer
+
+/datum/magic_item/superior/fireresist/on_equip(obj/item/i, mob/living/user, slot)
+	. = ..()
+	if(slot == ITEM_SLOT_HANDS || active_wearer == user)
+		return
+	if(active_wearer)
+		remove_fire_protection(active_wearer)
+	if(HAS_TRAIT(user, TRAIT_SILVER_WEAK))
+		to_chat(user, span_warning("My silver weakness prevents this enchantment from protecting me against fire."))
+		return
+	active_wearer = user
+	RegisterSignal(user, SIGNAL_ADDTRAIT(TRAIT_SILVER_WEAK), PROC_REF(on_silver_weakness))
+	ADD_TRAIT(user, TRAIT_NOFIRE, REF(src))
+	to_chat(user, span_notice("I feel fire-resistant!"))
+
+/datum/magic_item/superior/fireresist/on_drop(obj/item/i, mob/living/user)
+	if(active_wearer != user)
+		return
+	remove_fire_protection(user)
+	to_chat(user, span_notice("I feel mundane once more"))
+
+/datum/magic_item/superior/fireresist/proc/on_silver_weakness(mob/living/user)
+	SIGNAL_HANDLER
+	if(active_wearer != user)
+		return
+	remove_fire_protection(user)
+	to_chat(user, span_warning("My silver weakness prevents this enchantment from protecting me against fire."))
+
+/datum/magic_item/superior/fireresist/proc/remove_fire_protection(mob/living/user)
+	active_wearer = null
+	UnregisterSignal(user, SIGNAL_ADDTRAIT(TRAIT_SILVER_WEAK))
+	REMOVE_TRAIT(user, TRAIT_NOFIRE, REF(src))
+
 /datum/magic_item/superior/featherstep
 	name = "feather step"
 	description = "It feels as light as a feather"
@@ -35,7 +81,7 @@
 		return
 	else
 		active_item = TRUE
-		ADD_TRAIT(user, TRAIT_LIGHT_STEP, "[type]")
+		ADD_TRAIT(user, TRAIT_LIGHT_STEP, REF(src))
 		user.change_stat(STATKEY_SPD, 1)
 		to_chat(user, span_notice("I feel much more nimble!"))
 
@@ -43,7 +89,7 @@
 /datum/magic_item/superior/featherstep/on_drop(obj/item/i, mob/living/user)
 	if(active_item)
 		active_item = FALSE
-		REMOVE_TRAIT(user, TRAIT_LIGHT_STEP, "[type]")
+		REMOVE_TRAIT(user, TRAIT_LIGHT_STEP, REF(src))
 		user.change_stat(STATKEY_SPD, -1)
 		to_chat(user, span_notice("I feel mundane once more"))
 
@@ -101,10 +147,12 @@
 		return
 	else
 		active_item = TRUE
+		legendstealer = FALSE
+		masterstealer = FALSE
+		legendlockpick = FALSE
 		if (user.get_skill_level(/datum/skill/misc/stealing) == 6)
 			legendstealer = TRUE
-			masterstealer = FALSE
-		if (user.get_skill_level(/datum/skill/misc/stealing)== 5)
+		else if (user.get_skill_level(/datum/skill/misc/stealing)== 5)
 			user.adjust_skillrank(/datum/skill/misc/stealing, 1, TRUE)
 			masterstealer = TRUE
 		else
@@ -143,13 +191,13 @@
 		return
 	else
 		active_item = TRUE
-		ADD_TRAIT(user, TRAIT_LONGSTRIDER, "[type]")
+		ADD_TRAIT(user, TRAIT_LONGSTRIDER, REF(src))
 		to_chat(user, span_notice("I feel like I can move through rough ground easily!"))
 
 /datum/magic_item/superior/trekk/on_drop(obj/item/i, mob/living/user)
 	if(active_item)
 		active_item = FALSE
-		REMOVE_TRAIT(user, TRAIT_LONGSTRIDER, "[type]")
+		REMOVE_TRAIT(user, TRAIT_LONGSTRIDER, REF(src))
 		to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/superior/smithing
