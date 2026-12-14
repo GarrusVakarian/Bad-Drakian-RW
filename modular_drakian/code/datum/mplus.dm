@@ -466,3 +466,6 @@
 // I'll leave it to someone else to make alchemical recipes for this stuff. For now, it being in the loadout is plenty.
 
 
+// Silverface datums
+
+// Again, I'll leave it up to someone else to add these potions to the apothecary silverface.
