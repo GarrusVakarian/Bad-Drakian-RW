@@ -102,16 +102,20 @@
 	active_item = TRUE
 	user.change_stat(STATKEY_PER, 2)
 	boosted_skills = user.ensure_skills()
+	LAZYADD(boosted_skills.sharpshooting_sources, src)
+	apply_skill_bonus()
+	to_chat(user, span_notice("I feel more dexterious!"))
+
+/datum/magic_item/greater/sharpshooter/proc/apply_skill_bonus()
 	var/static/list/ranged_skills = list(/datum/skill/combat/bows, /datum/skill/combat/crossbows, /datum/skill/combat/slings)
 	for(var/skill in ranged_skills)
-		var/bonus = min(2, SKILL_LEVEL_LEGENDARY - user.get_skill_level(skill))
+		var/bonus = min(2, SKILL_LEVEL_LEGENDARY - boosted_skills.get_skill_level(skill))
 		if(bonus <= 0)
 			continue
 		var/datum/skill/skill_ref = GetSkillRef(skill)
 		var/old_experience = boosted_skills.skill_experience[skill_ref]
 		boosted_skills.adjust_skillrank(skill, bonus, TRUE)
 		experience_added[skill] = boosted_skills.skill_experience[skill_ref] - old_experience
-	to_chat(user, span_notice("I feel more dexterious!"))
 
 /datum/magic_item/greater/sharpshooter/on_drop(obj/item/i, mob/living/user)
 	if(!active_item)
@@ -119,11 +123,22 @@
 	active_item = FALSE
 	user.change_stat(STATKEY_PER, -2)
 	if(!QDELETED(boosted_skills))
-		for(var/skill in experience_added)
-			boosted_skills.adjust_experience(skill, -experience_added[skill], TRUE)
+		LAZYREMOVE(boosted_skills.sharpshooting_sources, src)
+		if(length(experience_added))
+			remove_skill_bonus()
+			// Redistribute the available ranks after removing a piece that reached the cap.
+			for(var/datum/magic_item/greater/sharpshooter/enchantment as anything in boosted_skills.sharpshooting_sources)
+				enchantment.remove_skill_bonus()
+			for(var/datum/magic_item/greater/sharpshooter/enchantment as anything in boosted_skills.sharpshooting_sources)
+				enchantment.apply_skill_bonus()
 	boosted_skills = null
 	experience_added.Cut()
 	to_chat(user, span_notice("I feel mundane once more"))
+
+/datum/magic_item/greater/sharpshooter/proc/remove_skill_bonus()
+	for(var/skill in experience_added)
+		boosted_skills.adjust_experience(skill, -experience_added[skill], TRUE)
+	experience_added.Cut()
 
 /datum/magic_item/greater/lifesteal/apply_offensive_effect(obj/item/source, mob/living/user, mob/living/target)
 	var/damage_before = user.getBruteLoss() + user.getFireLoss() + user.getOxyLoss()

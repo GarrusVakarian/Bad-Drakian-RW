@@ -4,44 +4,68 @@
 #define REWIND_COOLDOWN 20 SECONDS
 #define CHAOS_COOLDOWN 10 SECONDS
 //T4 Enchantments
-/datum/magic_item/mythic/proc/can_retaliate_from_armor(obj/item/armor, mob/living/carbon/human/wearer, mob/living/attacker, obj/item/attacking_item)
-	if(!istype(wearer) || !valid_offensive_target(wearer, attacker) || !isclothing(armor) || armor.loc != wearer)
-		return FALSE
-	if(armor == wearer.l_store || armor == wearer.r_store || armor == wearer.s_store)
-		return FALSE
-	return attacking_item?.force > 0 && !(attacking_item.item_flags & NOBLUDGEON) && !attacker.used_intent?.no_attack && !attacker.used_intent?.tranged && !HAS_TRAIT(attacker, TRAIT_PACIFISM)
+/datum/magic_item/mythic/armor_retaliation
+	var/obj/item/retaliating_armor
+	var/mob/living/carbon/human/armor_wearer
+	var/armor_ready_at = 0
+
+/datum/magic_item/mythic/armor_retaliation/on_equip(obj/item/i, mob/living/user, slot)
+	if(!ishuman(user) || !isclothing(i) || i.loc != user || (slot in list(ITEM_SLOT_HANDS, SLOT_HANDS, SLOT_L_STORE, SLOT_R_STORE, SLOT_S_STORE)))
+		return
+	if(armor_wearer == user)
+		return
+	if(armor_wearer)
+		UnregisterSignal(armor_wearer, COMSIG_MOB_INCOMING_MELEE_ATTACK)
+	retaliating_armor = i
+	armor_wearer = user
+	RegisterSignal(user, COMSIG_MOB_INCOMING_MELEE_ATTACK, PROC_REF(on_incoming_melee_attack))
+
+/datum/magic_item/mythic/armor_retaliation/on_drop(obj/item/i, mob/living/user)
+	if(armor_wearer != user)
+		return
+	UnregisterSignal(user, COMSIG_MOB_INCOMING_MELEE_ATTACK)
+	retaliating_armor = null
+	armor_wearer = null
+
+/datum/magic_item/mythic/armor_retaliation/proc/on_incoming_melee_attack(mob/living/carbon/human/wearer, mob/living/attacker)
+	SIGNAL_HANDLER
+	var/obj/item/armor = retaliating_armor
+	if(world.time < armor_ready_at || !valid_offensive_target(wearer, attacker) || QDELETED(armor) || armor.loc != wearer)
+		return
+	if(wearer.is_holding(armor) || armor == wearer.l_store || armor == wearer.r_store || armor == wearer.s_store)
+		return
+	retaliate(armor, attacker)
+
+/datum/magic_item/mythic/armor_retaliation/proc/retaliate(obj/item/item, mob/living/attacker)
+	return
 
 /datum/magic_item/mythic/infernalflame
+	parent_type = /datum/magic_item/mythic/armor_retaliation
 	confirmed_hits_only = TRUE
 	offensive_cooldown = INFERNAL_FLAME_COOLDOWN
 	name = "infernal flame"
 	description = "It glows with white hot heat."
-	var/armor_ready_at = 0
 
 /datum/magic_item/mythic/infernalflame/projectile_hit(atom/fired_from, atom/movable/firer, atom/target, Angle)
 	return trigger_offensive_effect(fired_from, firer, target)
 
-/datum/magic_item/mythic/infernalflame/on_hit_response(obj/item/item, mob/living/carbon/human/owner, mob/living/carbon/human/attacker, obj/item/attacking_item)
-	if(world.time < armor_ready_at || !can_retaliate_from_armor(item, owner, attacker, attacking_item))
-		return
+/datum/magic_item/mythic/infernalflame/retaliate(obj/item/item, mob/living/attacker)
 	if(!apply_offensive_fire(attacker, 10))
 		return
 	armor_ready_at = world.time + INFERNAL_FLAME_ARMOR_COOLDOWN
 	attacker.visible_message(span_danger("[item] sets [attacker] on fire!"))
 
 /datum/magic_item/mythic/freezing
+	parent_type = /datum/magic_item/mythic/armor_retaliation
 	confirmed_hits_only = TRUE
 	offensive_cooldown = FREEZING_COOLDOWN
 	name = "freezing"
 	description = "It feels ice cold."
-	var/armor_ready_at = 0
 
 /datum/magic_item/mythic/freezing/projectile_hit(atom/fired_from, atom/movable/firer, atom/target, Angle)
 	return trigger_offensive_effect(fired_from, firer, target)
 
-/datum/magic_item/mythic/freezing/on_hit_response(obj/item/item, mob/living/carbon/human/owner, mob/living/carbon/human/attacker, obj/item/attacking_item)
-	if(world.time < armor_ready_at || !can_retaliate_from_armor(item, owner, attacker, attacking_item))
-		return
+/datum/magic_item/mythic/freezing/retaliate(obj/item/item, mob/living/attacker)
 	var/datum/status_effect/debuff/cold/greater/active_chill = attacker.has_status_effect(/datum/status_effect/debuff/cold/greater)
 	var/datum/status_effect/debuff/cold/greater/applied = attacker.apply_status_effect(/datum/status_effect/debuff/cold/greater)
 	if(!istype(applied) || QDELETED(applied))
@@ -129,8 +153,10 @@
 				return FALSE
 			to_chat(target, span_warning("Chaotic lightning courses through you!"))
 		if(4)
+			var/datum/status_effect/existing_offbalance = target.IsOffBalanced()
+			var/previous_duration = existing_offbalance?.duration
 			var/datum/status_effect/offbalance = target.OffBalance(2.5 SECONDS)
-			if(!istype(offbalance) || QDELETED(offbalance))
+			if(!istype(offbalance) || QDELETED(offbalance) || (offbalance == existing_offbalance && offbalance.duration <= previous_duration))
 				return FALSE
 			to_chat(target, span_warning("Chaotic energy disrupts your coordination!"))
 		if(5)

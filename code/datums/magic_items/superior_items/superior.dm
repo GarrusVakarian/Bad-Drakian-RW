@@ -38,7 +38,7 @@
 
 /datum/magic_item/superior/fireresist/on_equip(obj/item/i, mob/living/user, slot)
 	. = ..()
-	if(slot == ITEM_SLOT_HANDS || active_wearer == user)
+	if(i.loc != user || active_wearer == user || (slot in list(ITEM_SLOT_HANDS, SLOT_HANDS, SLOT_L_STORE, SLOT_R_STORE, SLOT_S_STORE)))
 		return
 	if(active_wearer)
 		remove_fire_protection(active_wearer)

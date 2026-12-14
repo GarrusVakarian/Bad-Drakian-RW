@@ -38,7 +38,7 @@
 		if(user.is_holding(i))
 			on_equip(i, user, ITEM_SLOT_HANDS)
 		else
-			for(var/slot_id in ALL_ITEM_SLOTS)
+			for(var/slot_id in ALL_ITEM_SLOTS + list(SLOT_BACK, SLOT_BELT, SLOT_GLASSES))
 				if(user.get_item_by_slot(slot_id) == i)
 					on_equip(i, user, slot_id)
 					break
@@ -100,7 +100,7 @@
 
 /datum/magic_item/proc/projectile_hit(atom/fired_from, atom/movable/firer, atom/target, Angle)	//effects when shooting a protectile from an enchanted item
 
-/datum/magic_item/proc/on_hit_response(obj/item/I, mob/living/carbon/human/owner, mob/living/carbon/human/attacker, obj/item/attacking_item)//use for worn items such as armor to have effects on hit.
+/datum/magic_item/proc/on_hit_response(obj/item/I, mob/living/carbon/human/owner, mob/living/carbon/human/attacker)//use for worn items such as armor to have effects on hit.
 
 /datum/magic_item/proc/on_right_click(obj/item/item, mob/living/user)
 	SIGNAL_HANDLER

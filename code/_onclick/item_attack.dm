@@ -118,7 +118,7 @@
 		// Things that are supposed to be held, being worn = cannot block
 		else if(!(worn_thing in held_items))
 			continue
-		worn_thing.hit_response(src, user, I) //checks if clothing has hit response. Refer to Items.dm
+		worn_thing.hit_response(src, user) //checks if clothing has hit response. Refer to Items.dm
 	return I.attack(src, user)
 
 #define ATTACK_OVERRIDE_NODEFENSE 2
@@ -255,6 +255,9 @@
 		return FALSE
 	else if(_attacker_signal & COMPONENT_ITEM_NO_DEFENSE)
 		override_status = ATTACK_OVERRIDE_NODEFENSE
+
+	if(!user.used_intent.tranged)
+		SEND_SIGNAL(M, COMSIG_MOB_INCOMING_MELEE_ATTACK, user)
 
 	if(override_status != ATTACK_OVERRIDE_NODEFENSE)
 		if(M.checkdefense(user.used_intent, user))

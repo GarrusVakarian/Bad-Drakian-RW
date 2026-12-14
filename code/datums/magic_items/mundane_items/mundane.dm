@@ -57,14 +57,14 @@
 	if(active_item)
 		return
 	else
-		user.STALUC += 1
+		user.change_stat(STATKEY_LCK, 1)
 		to_chat(user, span_notice("I feel rather lucky"))
 		active_item = TRUE
 
 /datum/magic_item/mundane/xylix/on_drop(obj/item/i, mob/living/user)
 	if(active_item)
 		active_item = FALSE
-		user.STALUC -= 1
+		user.change_stat(STATKEY_LCK, -1)
 		to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/mundane/unyieldinglight

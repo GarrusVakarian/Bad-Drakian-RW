@@ -926,8 +926,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 		return 1
 	return 0
 
-/obj/item/proc/hit_response(mob/living/carbon/human/owner, mob/living/carbon/human/attacker, obj/item/attacking_item)
-	SEND_SIGNAL(src, COMSIG_ITEM_HIT_RESPONSE, owner, attacker, attacking_item) // Used by worn enchantments.
+/obj/item/proc/hit_response(mob/living/carbon/human/owner, mob/living/carbon/human/attacker)
+	SEND_SIGNAL(src, COMSIG_ITEM_HIT_RESPONSE, owner, attacker) // Used by worn enchantments.
 
 /obj/item/proc/talk_into(mob/M, input, channel, spans, datum/language/language)
 	return ITALICS | REDUCE_RANGE
