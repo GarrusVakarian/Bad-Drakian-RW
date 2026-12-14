@@ -13,7 +13,8 @@
 	name = "mining"
 	description = "It is coated with rock."
 	var/active_item = FALSE
-	var/max_skill = FALSE
+	var/datum/skill_holder/boosted_skills
+	var/mining_experience_added = 0
 
 /datum/magic_item/mundane/mining/on_hit_structure(obj/item/i, turf/target, mob/living/user)
 	if(istype(target, /obj/item/natural/rock))
@@ -23,27 +24,30 @@
 
 /datum/magic_item/mundane/mining/on_equip(obj/item/i, mob/living/user, slot)
 	. = ..()
-	if(active_item)
+	if(slot != ITEM_SLOT_HANDS || active_item)
 		return
-	if(slot == ITEM_SLOT_HANDS)
-		user.change_stat(STATKEY_WIL, 1)
-		if(user.get_skill_level(/datum/skill/labor/mining)== 6)
-			max_skill = TRUE //they are max level, so we skip giving them skills
-		else
-			user.adjust_skillrank(/datum/skill/labor/mining, 1, TRUE)
-		to_chat(user, span_notice("I feel ready to mine!"))
-		active_item = TRUE
-	else
-		return
+	active_item = TRUE
+	user.change_stat(STATKEY_WIL, 1, REF(src))
+	var/datum/skill_holder/skills = user.ensure_skills()
+	if(skills.get_skill_level(/datum/skill/labor/mining) < SKILL_LEVEL_LEGENDARY)
+		var/datum/skill/mining_skill = GetSkillRef(/datum/skill/labor/mining)
+		var/previous_experience = skills.skill_experience[mining_skill]
+		skills.adjust_skillrank(/datum/skill/labor/mining, 1, TRUE)
+		mining_experience_added = skills.skill_experience[mining_skill] - previous_experience
+		boosted_skills = skills
+	to_chat(user, span_notice("I feel ready to mine!"))
 
 /datum/magic_item/mundane/mining/on_drop(obj/item/i, mob/living/user)
 	. = ..()
-	if(active_item)
-		active_item = FALSE
-		if (!max_skill)
-			user.adjust_skillrank(/datum/skill/labor/mining, -1, TRUE) //stripping them a level since they weren't max
-		user.change_stat(STATKEY_WIL, -1)
-		to_chat(user, span_notice("I feel mundane once more"))
+	if(!active_item)
+		return
+	active_item = FALSE
+	user.change_stat(STATKEY_WIL, 0, REF(src))
+	if(mining_experience_added && !QDELETED(boosted_skills))
+		boosted_skills.adjust_experience(/datum/skill/labor/mining, -mining_experience_added, TRUE)
+	boosted_skills = null
+	mining_experience_added = 0
+	to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/mundane/xylix
 	name = "Xylix's boon"
