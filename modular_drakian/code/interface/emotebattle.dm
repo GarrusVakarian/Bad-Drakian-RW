@@ -185,7 +185,7 @@
 /mob/living/verb/emote_combat()
 	set name = "Combat"
 	set category = "Emotes"
-	emote("combat", intentional = TRUE)
+	emote("combat", intentional = TRUE, custom_me = TRUE)
 
 /client/var/combat_emote_picker_open = FALSE
 
