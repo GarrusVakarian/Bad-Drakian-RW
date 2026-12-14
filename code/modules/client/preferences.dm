@@ -1261,8 +1261,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				var/name = ispath(T) ? T::name : "None"
 				var/taur_feature_id = character_sheet_feature_is_new("digitigrade_big_legs") ? "digitigrade_big_legs" : "revenant_customization"
 				dat += "<b>Taur Body Type:</b> [character_sheet_feature_link(taur_feature_id, "?_src_=prefs;preference=taur_type;task=input", "Choose a lower-body appearance", name)]<BR>"
-				var/obj/item/bodypart/taur/taur_body_type = ispath(T, /obj/item/bodypart/taur) ? T : /obj/item/bodypart/taur
-				dat += "<small>A taur's legs and feet share one limb with [taur_body_type::max_damage] base health. If it is disabled, both legs stop working.</small><BR>"
 				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Coat" : "Taur Color"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_color];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_color;task=input'>Change</a><BR>"
 				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Underbelly" : "Taur Markings"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_markings];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_markings;task=input'>Change</a><BR>"
 				if(ispath(T) && T::taur_tertiary_state)
@@ -2721,7 +2719,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 					var/datum/species/editing_species = pref_species
 					var/editing_slot = default_slot
-					var/new_taur_type = tgui_input_list(user, "Choose your character's taur body", "TAUR BODY", taur_selection)
+					var/help_text = "A taur's legs and feet share one limb with [/obj/item/bodypart/taur::max_damage] base health. If it is disabled, both legs stop working."
+					var/new_taur_type = tgui_input_list(user, "Choose your character's taur body.", "TAUR BODY", taur_selection, description = help_text)
 					if(!user?.client || user.client != parent || pref_species != editing_species || default_slot != editing_slot)
 						return
 					if(!new_taur_type)
