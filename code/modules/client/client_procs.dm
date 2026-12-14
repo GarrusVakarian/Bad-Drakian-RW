@@ -92,12 +92,6 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		return
 	if(href_list["reload_tguipanel"])
 		nuke_chat()
-	if(href_list["reload_statbrowser"])
-		stat_panel?.reinitialize()
-		return
-	if(href_list["statbrowser_calendar"])
-		open_calendar_ui()
-		return
 	//Logs all hrefs, except chat pings
 	if(!(href_list["_src_"] == "chat" && href_list["proc"] == "ping" && LAZYLEN(href_list) == 2))
 		log_href("[src] (usr:[usr]\[[COORD(usr)]\]) : [hsrc ? "[hsrc] " : ""][href]")
@@ -386,10 +380,6 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	fps = prefs.clientfps
 	SSfamilytree.RestoreAd(prefs)
 
-	// Instantiate stat panel
-	stat_panel = new(src, "statbrowser")
-	stat_panel.subscribe(src, PROC_REF(on_stat_panel_message))
-
 	// Instantiate tgui panel
 	tgui_panel = new(src, "browseroutput")
 
@@ -467,15 +457,6 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(alert_mob_dupe_login)
 		spawn()
 			alert(mob, "You have logged in already with another key this round, please log out of this one NOW or risk being banned!")
-
-	// Initialize stat panel
-	stat_panel.initialize(
-		assets = list(get_asset_datum(/datum/asset/simple/roguefonts), get_asset_datum(/datum/asset/simple/namespaced/fontawesome)),
-		inline_html = file("html/statbrowser.html"),
-		inline_js = file("html/statbrowser.js"),
-		inline_css = file("html/statbrowser.css"),
-	)
-	addtimer(CALLBACK(src, PROC_REF(check_panel_loaded)), 30 SECONDS)
 
 	tgui_panel.initialize()
 
@@ -689,9 +670,6 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		SSinput.verb_queue -= pending_map_click
 		pending_map_click = null
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
-	if(mob?.listed_turf)
-		LAZYREMOVE(mob.listed_turf.panel_listeners, src)
-	clear_listedturf_appearances()
 	SSmouse_entered.cancel_hover(src)
 	QDEL_NULL(droning_sound)
 	QDEL_NULL(point_ambience?.head_watch)
@@ -1443,101 +1421,3 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	cached_sounds = TRUE
 	for(var/sound_path as anything in SSsounds.all_music_sounds)
 		src << load_resource(sound_path, 0)
-
-/// compiles a full list of verbs and sends it to the browser
-/client/proc/init_verbs()
-	if(!stat_panel?.is_ready() || IsAdminAdvancedProcCall())
-		return
-	var/list/verblist = list()
-	var/list/verbstoprocess = verbs.Copy()
-	if(mob)
-		verbstoprocess += mob.verbs
-		for(var/atom/movable/thing as anything in mob.contents)
-			verbstoprocess += thing.verbs
-	for(var/procpath/verb_to_init as anything in verbstoprocess)
-		if(!verb_to_init)
-			continue
-		if(verb_to_init.hidden)
-			continue
-		if(!istext(verb_to_init.category))
-			continue
-		verblist[++verblist.len] = list(verb_to_init.category, verb_to_init.name)
-	statbrowser_split_tabs = !!(prefs?.admin_chat_toggles & ADMIN_SPLIT_TABS)
-	stat_panel.send_message("init_verbs", list(verblist = verblist, split_admin_tabs = statbrowser_split_tabs))
-	send_emote_panel_data()
-	stat_panel.send_message(has_unread_changelog() ? "unread_changelog" : "read_changelog")
-
-/client/proc/check_panel_loaded()
-	if(!stat_panel || stat_panel.is_ready())
-		return
-	to_chat(src, span_userdanger("Statpanel failed to load, click <a href='byond://?src=[REF(src)];reload_statbrowser=1'>here</a> to reload the panel "))
-
-/**
- * Handles incoming messages from the stat-panel TGUI.
- */
-/client/proc/on_stat_panel_message(type, payload)
-	switch(type)
-		if("ready")
-			panel_tabs.Cut()
-			statbrowser_stats_shown = FALSE
-			statbrowser_admin_tabs_shown = FALSE
-			init_verbs()
-		if("Update-Verbs")
-			init_verbs()
-		if("Sync-Tabs")
-			if(!islist(payload) || length(payload) > 150)
-				return
-			var/list/visible_tabs = list()
-			for(var/tab in payload)
-				if(istext(tab) && length(tab) && length_char(tab) <= 100)
-					visible_tabs |= tab
-			panel_tabs = visible_tabs
-		if("Set-Tab")
-			if(!islist(payload))
-				return
-			var/tab = payload["tab"]
-			if(!istext(tab) || !length(tab) || length_char(tab) > 100 || tab == stat_tab)
-				return
-			stat_tab = tab
-			SSstatpanels.immediate_send_stat_data(src)
-		if("Emote-Favourite")
-			toggle_emote_favourite(payload)
-
-/client/verb/fix_stat_panel()
-	set name = "Fix Stat Panel"
-	set hidden = TRUE
-
-	init_verbs()
-
-/client/proc/toggle_emote_favourite(payload)
-	if(!prefs || !islist(payload))
-		return
-	var/name = payload["name"]
-	if(!istext(name) || !length_char(name) || length_char(name) > MAX_NAME_LEN)
-		return
-	if(name in prefs.emote_favourites)
-		prefs.emote_favourites -= name
-	else
-		if(length(prefs.emote_favourites) >= 200 || !is_available_emote_verb(name))
-			send_emote_panel_data()
-			return
-		prefs.emote_favourites += name
-	addtimer(CALLBACK(prefs, TYPE_PROC_REF(/datum/preferences, save_preferences)), 3 SECONDS, TIMER_UNIQUE)
-	send_emote_panel_data()
-
-/client/proc/is_available_emote_verb(name)
-	if(!mob)
-		return FALSE
-	for(var/procpath/verb_path as anything in (verbs | mob.verbs))
-		if(verb_path.name != name)
-			continue
-		var/category = verb_path.category
-		if(!istext(category))
-			continue
-		if(splittext(category, ".")[1] == "Emotes")
-			return TRUE
-	return FALSE
-
-/client/proc/send_emote_panel_data()
-	if(prefs && stat_panel)
-		stat_panel.send_message("emote_panel_data", list("favourites" = prefs.emote_favourites))

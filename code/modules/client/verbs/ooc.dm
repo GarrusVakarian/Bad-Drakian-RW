@@ -148,6 +148,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		GLOB.dooc_allowed = !GLOB.dooc_allowed
 
 /client/proc/set_ooc(newColor as color)
+	set category = "-GameMaster-"
 	set name = "Set Player OOC Color"
 	set desc = ""
 	set hidden = 1
@@ -158,6 +159,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		return
 
 /client/proc/reset_ooc()
+	set category = "-GameMaster-"
 	set name = "Reset Player OOC Color"
 	set desc = ""
 	set hidden = 1
@@ -168,7 +170,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		return
 /client/verb/colorooc()
 	set name = "Set Your OOC Color"
-	set category = "Preferences.Options"
+	set category = "Preferences"
 	set hidden = 1
 	if(!holder)
 		return
@@ -188,7 +190,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 /client/verb/resetcolorooc()
 	set name = "Reset Your OOC Color"
 	set desc = ""
-	set category = "Preferences.Options"
+	set category = "Preferences"
 	set hidden = 1
 	if(!holder)
 		return
@@ -222,6 +224,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 
 //Checks admin notice
 /client/verb/admin_notice()
+	set category = "-Admin-"
 	set name = "Adminnotice"
 	set desc ="Check the admin notice if it has been set"
 	set hidden = 1
@@ -236,7 +239,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 #ifdef TESTSERVER
 /client/verb/smiteselfverily()
 	set name = "KillSelf"
-	set category = "Debug.Test"
+	set category = "DEBUGTEST"
 /*
 	set hidden = 1
 	if(!check_rights(0))
@@ -251,7 +254,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 /*
 /client/verb/jcoindate()
 	set name = "{CHECKJOINDATE}"
-	set category = "Preferences.Options"
+	set category = "Options"
 	testing("[CheckJoinDate(ckey)]")
 */
 
@@ -297,6 +300,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 //			return "0"
 
 /client/verb/html_chat()
+	set category = "Options"
 	set name = "{Old Chat}"
 	set hidden = FALSE
 
@@ -304,6 +308,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	winset(src, "outputwindow.legacy_output_selector", "left=output_legacy")
 
 /client/verb/motd()
+	set category = "OOC"
 	set name = "MOTD"
 	set desc ="Check the Message of the Day"
 	set hidden = 1
@@ -318,6 +323,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		to_chat(src, span_notice("The Message of the Day has not been set."))
 
 /client/proc/self_notes()
+	set category = "OOC"
 	set name = "View Admin Remarks"
 	set desc = ""
 	set hidden = 1
@@ -357,7 +363,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 
 /client/verb/select_ignore()
 	set name = "Ignore"
-	set category = "Preferences.Options"
+	set category = "Options"
 	set desc ="Ignore a player's messages on the OOC channel"
 	set hidden = 1
 	if(!holder)
@@ -394,6 +400,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	SSticker.show_roundend_report(src, TRUE)
 
 /client/verb/fit_viewport()
+	set category = "Options"
 	set name = "Fit Viewport"
 	set desc = ""
 	set hidden = 1
@@ -442,7 +449,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 
 /client/verb/combat_music() // if you touch this, touch the option in game preferences too
 	set name = "Combat Mode Music"
-	set category = "Preferences.Options"
+	set category = "Options"
 	set desc = ""
 	if(!isliving(mob))
 		to_chat(src, span_warning("You're not alive yet. Set this in your Game Preferences instead."))
@@ -515,7 +522,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 /client/verb/runm()
 	set name = "Run Mode"
 	set desc = "Changes if you run continually or if you stop running when you turn"
-	set category = "Preferences.Options"
+	set category = "Options"
 	prefs.runmode = !prefs.runmode
 	if(prefs.runmode)
 		to_chat(usr, "Running changed (no turning)")
@@ -524,6 +531,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	prefs.save_preferences()
 
 /client/verb/policy()
+	set category = "OOC"
 	set name = "Show Policy"
 	set desc = ""
 	set hidden = 1

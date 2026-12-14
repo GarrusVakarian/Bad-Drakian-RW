@@ -8,16 +8,14 @@ import { useDispatch, useSelector } from 'tgui/backend';
 import { Section, Stack, Tabs } from 'tgui-core/components';
 
 import { ChatPageSettings } from '../chat';
-import { changeSettingsTab, updateSettings } from './actions';
+import { changeSettingsTab } from './actions';
 import { SETTINGS_TABS } from './constants';
-import { selectActiveTab, selectSettings } from './selectors';
+import { selectActiveTab } from './selectors';
 import { SettingsGeneral } from './SettingsGeneral';
-import { SettingsStatPanel } from './SettingsStatPanel';
 import { TextHighlightSettings } from './TextHighlight';
 
 export function SettingsPanel(props) {
   const activeTab = useSelector(selectActiveTab);
-  const { statTabSeen } = useSelector(selectSettings);
   const dispatch = useDispatch();
 
   return (
@@ -28,22 +26,14 @@ export function SettingsPanel(props) {
             {SETTINGS_TABS.map((tab) => (
               <Tabs.Tab
                 key={tab.id}
-                className={
-                  tab.id === 'statPanel' && !statTabSeen
-                    ? 'pulse-hint'
-                    : undefined
-                }
                 selected={tab.id === activeTab}
-                onClick={() => {
-                  if (tab.id === 'statPanel' && !statTabSeen) {
-                    dispatch(updateSettings({ statTabSeen: true }));
-                  }
+                onClick={() =>
                   dispatch(
                     changeSettingsTab({
                       tabId: tab.id,
                     }),
-                  );
-                }}
+                  )
+                }
               >
                 {tab.name}
               </Tabs.Tab>
@@ -55,7 +45,6 @@ export function SettingsPanel(props) {
         {activeTab === 'general' && <SettingsGeneral />}
         {activeTab === 'chatPage' && <ChatPageSettings />}
         {activeTab === 'textHighlight' && <TextHighlightSettings />}
-        {activeTab === 'statPanel' && <SettingsStatPanel />}
       </Stack.Item>
     </Stack>
   );

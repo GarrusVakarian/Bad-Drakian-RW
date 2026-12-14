@@ -74,7 +74,7 @@
 
 /mob/living/carbon/human/proc/take_squire()
 	set name = "Take Squire"
-	set category = "RoleUnique.Noble"
+	set category = "Noble"
 
 	if(stat)
 		return

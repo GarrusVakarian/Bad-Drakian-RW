@@ -545,7 +545,7 @@
 
 /mob/living/carbon/human/mind/proc/setordersheartfelt()
 	set name = "Rehearse Orders"
-	set category = "RoleUnique.Voice of Command"
+	set category = "Voice of Command"
 
 	#define ORDER_INPUT(varname, prompt) \
 		mind.varname = input("Send a message.", prompt) as text|null; \
