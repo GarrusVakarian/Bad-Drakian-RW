@@ -38,6 +38,8 @@
 
 	/// Stores weapon
 	var/obj/item/rogueweapon/sheathed
+	var/locked_sheath = FALSE
+	var/hidden_blade = FALSE
 	/// Sheathe icon used when this scabbard has no state for the sheathed weapon's own sheathe_icon
 	var/fallback_sheathe_icon = ""
 
@@ -127,6 +129,8 @@
 
 
 /obj/item/rogueweapon/scabbard/proc/puke_sword(mob/living/user)
+	if(locked_sheath)
+		return FALSE
 	if(!sheathed)
 		return FALSE
 	if(QDELETED(sheathed) || sheathed.loc != src)
@@ -148,7 +152,7 @@
 	if(!move_after(user, sheathe_time, target = user))
 		return FALSE
 
-	if(QDELETED(src) || QDELETED(drawn) || drawn != sheathed || drawn.loc != src || user.get_active_held_item())
+	if(QDELETED(src) || QDELETED(drawn) || drawn != sheathed || drawn.loc != src || locked_sheath || user.get_active_held_item())
 		return FALSE
 	drawn.forceMove(user.loc)
 	if(QDELETED(drawn))
@@ -212,7 +216,7 @@
 
 
 /obj/item/rogueweapon/scabbard/update_icon(mob/living/user)
-	if(sheathed)
+	if(sheathed && !hidden_blade)
 		icon_state = "[initial(icon_state)]_[sheathed.sheathe_icon]"
 		if(!icon_exists(icon, icon_state))
 			icon_state = "[initial(icon_state)]_[fallback_sheathe_icon]"
@@ -700,6 +704,29 @@
 	icon_state = "doccanesheath"
 	item_state = "doccanesheath"
 	valid_blade = /obj/item/rogueweapon/sword/rapier/courtphysician
+	force = 25
+	wdefense = 9
+	max_integrity = 250
+	locked_sheath = TRUE
+	hidden_blade = TRUE
+
+/obj/item/rogueweapon/scabbard/sheath/courtphysician/proc/can_work_cane_lock(mob/living/carbon/human/user)
+	return user.get_skill_level(/datum/skill/misc/medicine) >= SKILL_LEVEL_LEGENDARY
+
+/obj/item/rogueweapon/scabbard/sheath/courtphysician/hand/can_work_cane_lock(mob/living/carbon/human/user)
+	return user.job == "Hand"
+
+/obj/item/rogueweapon/scabbard/sheath/courtphysician/examine(mob/user)
+	. = ..()
+	if(ishuman(user) && can_work_cane_lock(user))
+		. += span_notice("Middle-click to [locked_sheath ? "unlock" : "lock"] the blade inside the cane.")
+
+/obj/item/rogueweapon/scabbard/sheath/courtphysician/MiddleClick(mob/user, params)
+	if(!ishuman(user) || !Adjacent(user) || user.incapacitated() || !can_work_cane_lock(user))
+		return ..()
+	locked_sheath = !locked_sheath
+	to_chat(user, span_notice("I [locked_sheath ? "lock" : "unlock"] the cane."))
+	return TRUE
 
 /obj/item/rogueweapon/scabbard/sheath/courtphysician/getonmobprop(tag)
 	. = ..()
@@ -949,5 +976,5 @@
 /obj/item/rogueweapon/scabbard/examine(mob/user)
 	. = ..()
 
-	if(sheathed)
+	if(sheathed && !hidden_blade)
 		. += span_notice("The sheath is occupied by [sheathed].")

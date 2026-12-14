@@ -568,7 +568,7 @@
 
 /atom/movable/screen/alert/status_effect/debuff/dazed/longsword
 	name = "CAN'T FUCKING BREATHE"
-	desc = "How HOW THE FUCK DID THEY DO THAT?! MY EARS RING, MY BREATHING IS HEAVY."
+	desc = "HOW THE FUCK DID THEY DO THAT?! MY EARS RING, MY BREATHING IS HEAVY."
 	icon_state = "mstrike"
 
 /datum/status_effect/debuff/dazed/longsword2h
@@ -607,6 +607,17 @@
 	desc = "Urgh! My face! My grip is weakened!"
 	icon_state = "swiped"
 
+/datum/status_effect/debuff/dazed/saigasplitter
+	id = "saigasplitter"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/dazed/saigasplitter
+	effectedstats = list(STATKEY_LCK = -3, STATKEY_INT = -3)
+	duration = 15 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+
+/atom/movable/screen/alert/status_effect/debuff/dazed/saigasplitter
+	name = "THROAT-CHECKED"
+	desc = "THAT PIECE OF SHIT BARBARIAN! MY LUNGS ARE ON FIRE - I CAN'T THINK STRAIGHT."
+	icon_state = "mstrike"
 
 /datum/status_effect/debuff/staggered
 	id = "staggered"
@@ -939,7 +950,7 @@
 ///HARPY FLIGHT STUFF///
 ///////////////////////
 
-/// Handles Page Up and Page Down for winged species with a separate takeoff and landing effect.
+/// Handles altitude changes for mobs in flight.
 /datum/status_effect/debuff/winged_flight
 	var/changing_altitude = FALSE
 
@@ -957,10 +968,19 @@
 	return COMPONENT_HANDLED_FLIGHT_MOVE
 
 /datum/status_effect/debuff/winged_flight/proc/can_change_altitude()
-	return owner.flying && owner.stat == CONSCIOUS && !owner.resting && (owner.mobility_flags & MOBILITY_STAND) && !owner.buckled && !owner.pulledby && isturf(owner.loc)
+	return owner.is_flying() && owner.stat == CONSCIOUS && !owner.resting && (owner.mobility_flags & MOBILITY_STAND) && !owner.buckled && !owner.pulledby && isturf(owner.loc)
 
 /datum/status_effect/debuff/winged_flight/proc/get_flight_passenger()
 	return null
+
+/datum/status_effect/debuff/winged_flight/proc/get_altitude_travel_time(direction)
+	return direction == UP ? 1.5 SECONDS : 0.75 SECONDS
+
+/datum/status_effect/debuff/winged_flight/proc/get_altitude_stamina_cost(direction)
+	return direction == UP ? max(10 - owner.get_skill_level(/datum/skill/misc/athletics), 1) : 0
+
+/datum/status_effect/debuff/winged_flight/proc/prepare_altitude_change(direction, travel_time)
+	return move_after(owner, travel_time, target = owner)
 
 /datum/status_effect/debuff/winged_flight/proc/change_altitude(direction)
 	if(changing_altitude || (direction != UP && direction != DOWN) || !can_change_altitude())
@@ -975,8 +995,8 @@
 		to_chat(flyer, span_warning("There is no clear passage in that direction."))
 		return FALSE
 
-	var/travel_time = direction == UP ? 1.5 SECONDS : 0.75 SECONDS
-	var/stamina_cost = direction == UP ? max(10 - flyer.get_skill_level(/datum/skill/misc/athletics), 1) : 0
+	var/travel_time = get_altitude_travel_time(direction)
+	var/stamina_cost = get_altitude_stamina_cost(direction)
 	if(passenger)
 		travel_time *= 2
 		stamina_cost *= 2
@@ -987,7 +1007,7 @@
 	changing_altitude = TRUE
 	var/start_z = flyer.z
 	var/atom/movable/initial_pull = flyer.pulling
-	var/prepared = move_after(flyer, travel_time, target = flyer)
+	var/prepared = prepare_altitude_change(direction, travel_time)
 	if(QDELETED(src) || QDELETED(flyer))
 		return FALSE
 	changing_altitude = FALSE
@@ -1007,6 +1027,29 @@
 	if(stamina_cost)
 		flyer.stamina_add(stamina_cost)
 	return TRUE
+
+/// Altitude controls for forms that are already airborne. Their bodies own the movement flags.
+/datum/status_effect/debuff/winged_flight/innate
+	id = "innate_flight"
+	alert_type = null
+	status_type = STATUS_EFFECT_UNIQUE
+	needs_processing = FALSE
+	on_remove_on_mob_delete = TRUE
+	var/altitude_travel_time
+
+/datum/status_effect/debuff/winged_flight/innate/on_creation(mob/living/new_owner, travel_time)
+	altitude_travel_time = travel_time
+	return ..()
+
+/datum/status_effect/debuff/winged_flight/innate/get_altitude_travel_time(direction)
+	return altitude_travel_time
+
+/datum/status_effect/debuff/winged_flight/innate/get_altitude_stamina_cost(direction)
+	return 0
+
+/datum/status_effect/debuff/winged_flight/innate/prepare_altitude_change(direction, travel_time)
+	owner.visible_message(span_notice("[owner] begins to [direction == UP ? "ascend" : "descend"]!"), span_notice("You take flight..."))
+	return ..()
 
 /datum/status_effect/debuff/seelie_flight
 	parent_type = /datum/status_effect/debuff/winged_flight
@@ -1747,3 +1790,42 @@
 		linked_alert.desc = highest_loss ? "I feel weakened by the drain." : initial(linked_alert.desc)
 
 #undef STAT_DRAIN_CYCLES_PER_RANK
+
+// Swallowed glass. Shards stack, and the only way out is coughing them up in blood.
+/datum/status_effect/debuff/glass_gut
+	id = "glass_gut"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/glass_gut
+	duration = 3 MINUTES
+	tick_interval = 10 SECONDS
+	var/shards = 1
+
+/atom/movable/screen/alert/status_effect/debuff/glass_gut
+	name = "Glass Gut"
+	desc = "I ate glass. It is still in there, cutting its way through."
+	icon_state = "bleed1"
+
+/datum/status_effect/debuff/glass_gut/refresh()
+	. = ..()
+	shards = min(shards + 1, 5)
+	to_chat(owner, span_userdanger("Another shard joins the others. My gut screams."))
+
+/datum/status_effect/debuff/glass_gut/tick(wait, delta_time)
+	if(!iscarbon(owner) || owner.stat == DEAD)
+		return
+	var/mob/living/carbon/victim = owner
+	victim.apply_damage(3 * shards, BRUTE, BODY_ZONE_CHEST)
+	victim.bleed(5 * shards)
+	if(prob(35))
+		victim.vomit(0, TRUE)
+		// Sometimes a shard comes up with the blood
+		if(prob(30))
+			shards--
+			to_chat(victim, span_notice("Something sharp comes up with the blood. One less, at least."))
+			if(shards <= 0)
+				victim.remove_status_effect(/datum/status_effect/debuff/glass_gut)
+		return
+	to_chat(victim, span_danger(pick("Something tears inside my gut.", \
+		"I feel every shard as it moves.", \
+		"My stomach is full of knives.", \
+		"Each breath sends glass deeper into me.")))
+	victim.emote(pick("painmoan", "groan", "cough"))

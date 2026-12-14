@@ -145,7 +145,7 @@
 		/datum/body_marking/construct_psyclops_eye,
 	)
 
-	restricted_virtues = list(/datum/virtue/utility/deathless)
+	restricted_virtues = list(/datum/virtue/utility/deathless, /datum/virtue/thinblood)
 	restricted_quirks = list(/datum/quirk/noble)
 
 /datum/species/construct/metal/check_roundstart_eligible()
@@ -294,7 +294,7 @@
 	M.visible_message(span_notice("[M] absorbs [src]."), span_notice("I absorb [src] into myself, becoming more skilled."))
 	if(M.get_skill_level(real_skill) >= 4)
 		to_chat(M, span_boldgreen("Gaining such exquisite expertise in [LOWER_TEXT(skill_choice)] is a true TRIUMPH."))
-		M.adjust_triumphs(1)
+		M.adjust_triumphs(1, earned = TRUE)
 	M.allmig_reward++
 	qdel(src)
 

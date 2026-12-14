@@ -84,7 +84,7 @@ GLOBAL_VAR_INIT(dream_mark_link_sequence, 0)
 			mark_component.set_marked_target(target)
 		watch_living_mark(target)
 	tracking_spell.offer_gaze_rejection(mark_player_key(target))
-	to_chat(user, span_notice("You mark [target.real_name] for pursuit."))
+	to_chat(user, span_notice("You mark [html_encode(target.real_name)] for pursuit.[tracking_spell.recall_secret_link(user, target)]"))
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/watch_living_mark(mob/living/target)
@@ -321,6 +321,7 @@ GLOBAL_VAR_INIT(dream_mark_link_sequence, 0)
 	var/performing_revival = FALSE
 	var/mark_lost = FALSE
 	var/body_revision = 0
+	var/recall_link_id
 	releasedrain = 75
 	chargedrain = 1
 	chargetime = 0
@@ -368,6 +369,36 @@ GLOBAL_VAR_INIT(dream_mark_link_sequence, 0)
 		return
 	if(parent_spell.reject_gaze(src, requester.ckey, link_sequence))
 		to_chat(requester, "<span style='color: [COLOR_PALE_PURPLE_GRAY]'>I shut the dreamer out. I cannot be marked for 20 minutes.</span>")
+
+/// Remote recall is valid only while this spell belongs to the active Dreamwalker and tracks this body.
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/get_recall_secret(mob/living/viewer, mob/living/carbon/human/target)
+	if(!istype(viewer) || QDELETED(viewer) || !viewer.client || viewer.stat == DEAD)
+		return null
+	if(!istype(target) || QDELETED(target) || viewer == target || mark_lost || marked_target != target)
+		return null
+	var/datum/mind/viewer_mind = viewer.mind
+	if(!viewer_mind || viewer_mind.current != viewer || !(src in viewer_mind.spell_list))
+		return null
+	var/datum/antagonist/dreamwalker/dreamwalker = viewer_mind.has_antag_datum(/datum/antagonist/dreamwalker)
+	if(!istype(dreamwalker) || dreamwalker.has_awakened)
+		return null
+	if(QDELETED(parent_spell) || parent_spell.tracking_spell != src || !parent_spell.is_on_main_map(get_turf(target)))
+		return null
+	if(revival_mark)
+		if(!can_track_revival_target(target))
+			return null
+	else if(target.stat == DEAD || target.mind != parent_spell.living_mark_mind)
+		return null
+
+	var/secret = target.antagonist_secrets?["Dreamwalker"]
+	return istext(secret) && length(secret) ? secret : null
+
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/recall_secret_link(mob/living/viewer, mob/living/carbon/human/target)
+	if(!get_recall_secret(viewer, target))
+		return ""
+	if(!recall_link_id)
+		recall_link_id = next_antagonist_recall_link_id()
+	return " (<a href='?src=[REF(target)];task=recall_dreamwalker_secret;dream_mark=[REF(src)];recall_id=[recall_link_id]'>Recall Secrets</a>)"
 
 /obj/effect/proc_holder/spell/invoked/track_mark/cast(list/targets, mob/user)
 	if(mark_lost || performing_revival)

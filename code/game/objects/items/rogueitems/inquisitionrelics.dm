@@ -668,7 +668,7 @@ Inquisitorial armory down here
 			M.set_blood_volume(max(M.get_blood_volume()-30, 0))
 			M.handle_blood()
 			icon_state = "indexer_used"
-			if(HAS_TRAIT(M, TRAIT_HEMOPHAGE))
+			if(HAS_TRAIT(M, TRAIT_HEMOPHAGE) || HAS_TRAIT(M, TRAIT_THINBLOOD))
 				cursedblood = 1
 			if(M.mind)
 				if(M.mind.has_antag_datum(/datum/antagonist/werewolf, FALSE))
@@ -714,7 +714,7 @@ Inquisitorial armory down here
 
 /obj/item/inqarticles/tallowpot
 	name = "tallowpot"
-	desc = "A small metal pot meant for holding waxes or melted tallow. Convenient for coating signet rings or seals and making an imprint. The warmth of a torch, lamptern, or candle should be enough to melt the contained tallow."
+	desc = "A small metal pot meant for holding waxes or melted tallow. Convenient for coating signet rings or seals and making an imprint. The warmth of a torch, lamptern, or candle should be enough to melt the contained tallow. It has a small loop to attach it to a keyring."
 	icon = 'icons/roguetown/items/misc.dmi'
 	icon_state = "tallowpot"
 	item_state = "tallowpot"

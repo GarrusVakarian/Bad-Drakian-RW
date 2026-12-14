@@ -11,6 +11,7 @@
 //AWE
 /datum/coven_power/presence/awe
 	name = "Awe"
+	var/datum/weakref/secret_recall_ref
 	desc = "Make those around you admire and want to be closer to you."
 	gif = "Awe.gif"
 
@@ -45,6 +46,8 @@
 
 /datum/coven_power/presence/awe/activate(mob/living/carbon/human/target)
 	. = ..()
+	if(.)
+		offer_secret_recall(target)
 	target.remove_overlay(MUTATIONS_LAYER)
 	var/mutable_appearance/presence_overlay = mutable_appearance('icons/effects/clan.dmi', "presence", -MUTATIONS_LAYER)
 	presence_overlay.pixel_z = 1
@@ -60,6 +63,22 @@
 		to_chat(target, "<span class='userlove'><b>COME HERE</b></span>")
 		owner.say("COME HERE!!")
 
+
+/datum/coven_power/presence/awe/proc/offer_secret_recall(mob/living/carbon/human/target)
+	qdel(secret_recall_ref?.resolve())
+	secret_recall_ref = null
+	if(!istype(target) || target == owner || target.stat == DEAD || !length(target.antagonist_secrets?["Vampire"]))
+		return
+	var/datum/antagonist/vampire/vampire = owner?.mind?.has_antag_datum(/datum/antagonist/vampire)
+	if(!istype(vampire))
+		return
+	var/datum/antagonist_secret_recall/recall = new(owner, vampire, target, target, "Vampire", src)
+	secret_recall_ref = WEAKREF(recall)
+	if(!recall.get_secret(owner, target))
+		qdel(recall)
+		secret_recall_ref = null
+		return
+	to_chat(owner, span_notice("Your presence brushes against something hidden within [html_encode(target.real_name)].[recall.chat_link()]"))
 
 /datum/coven_power/presence/awe/deactivate(mob/living/carbon/human/target, direct = FALSE)
 	. = ..()

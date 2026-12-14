@@ -118,6 +118,9 @@
 
 	REMOVE_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
+
+	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/projectile/divineblast))
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
 	to_chat(H, span_notice("I follow the Orthodox path."))
 
 /datum/job/roguetown/druid/proc/grant_radical_path(mob/living/carbon/human/H)
@@ -128,6 +131,9 @@
 	H.miracle_points += 3
 	H.church_favor += 1600
 	H.reset_clergy_devotion(CLERIC_T4, CLERIC_REGEN_MAJOR, TRUE, CLERIC_REQ_4)
+
+	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/projectile/divineblast))
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
 	to_chat(H, span_notice("I follow the Eclectic path."))
 
 /datum/job/roguetown/druid/proc/_delayed_path_choice(mob/living/carbon/human/H)

@@ -255,7 +255,7 @@
 		wear_armor = null
 		if(!QDELETED(src)) //no need to update we're getting deleted anyway
 			if(I.flags_inv & HIDEJUMPSUIT)
-				update_inv_w_uniform()
+				update_inv_shirt()
 			update_inv_armor()
 	else if(I == wear_pants)
 		if(invdrop)

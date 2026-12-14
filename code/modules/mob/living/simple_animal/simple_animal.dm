@@ -196,8 +196,13 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	var/caparison_over_barding = FALSE
 	var/barding_speed_mult = 1
 
+	/// Time needed for an innately flying animal to climb or descend.
+	var/innate_flight_time = 2 SECONDS
+
 /mob/living/simple_animal/Initialize(mapload)
 	. = ..()
+	if(is_flying())
+		apply_status_effect(/datum/status_effect/debuff/winged_flight/innate, innate_flight_time)
 	GLOB.simple_animals[AIStatus] += src
 	if(gender == PLURAL)
 		gender = pick(MALE,FEMALE)
@@ -739,10 +744,6 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		remove_movespeed_modifier(MOVESPEED_ID_SIMPLEMOB_VARSPEED, TRUE)
 	add_movespeed_modifier(MOVESPEED_ID_SIMPLEMOB_VARSPEED, TRUE, 100, multiplicative_slowdown = speed, override = TRUE)
 
-/mob/living/simple_animal/Stat()
-	..()
-	return //RTCHANGE
-
 /mob/living/simple_animal/proc/drop_loot()
 	for(var/i in loot) // If someone puts a turf in this list I'm going to kill you.
 		new i(loc)
@@ -941,7 +942,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode()
+		execute_mode()
 
 /mob/living/simple_animal/swap_hand(hand_index)
 	if(!dextrous)
