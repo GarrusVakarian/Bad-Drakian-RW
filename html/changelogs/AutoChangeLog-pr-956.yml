@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Champions of the Vale now ranks gameplay-earned Triumphs for the current month and shows past months in an archive. Click the Triumphs button to see!"
