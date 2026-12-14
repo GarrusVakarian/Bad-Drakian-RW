@@ -26,11 +26,25 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 
 /mob/proc/attach_typing_indicator(atom/anchor)
 	anchor.add_overlay(typing_indicator_current)
+	update_blind_typing_indicator(anchor)
+
+/mob/proc/update_blind_typing_indicator(atom/anchor)
+	// Client images can ignore their anchor's invisibility. Keep the ordinary overlay for hidden speakers.
+	if(max(invisibility, anchor.invisibility) > SEE_INVISIBLE_LIVING)
+		anchor.remove_alt_appearance("blind_typing")
+		return
 	var/image/blind_indicator = image(loc = anchor)
 	blind_indicator.appearance = typing_indicator_current
 	blind_indicator.plane = HUD_PLANE
 	blind_indicator.appearance_flags |= KEEP_APART
 	anchor.add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/blind_typing, "blind_typing", blind_indicator, NONE)
+
+/// Keep the HUD copy in sync with invisibility changes during an active typing session.
+/mob/proc/set_mob_invisibility(new_invisibility)
+	var/was_hidden = invisibility > SEE_INVISIBLE_LIVING
+	invisibility = new_invisibility
+	if(typing_indicator_current && was_hidden != (invisibility > SEE_INVISIBLE_LIVING))
+		update_blind_typing_indicator(QDELETED(overhead_indicator_anchor) ? src : overhead_indicator_anchor)
 
 /// Fetches the typing indicator we'll use from GLOB.typing_indicator_overlays
 /mob/proc/get_indicator_overlay(state)
@@ -104,17 +118,21 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	plane = FULLSCREEN_PLANE
 	alpha = 175
 
-/// Only Blindness vice holders receive the copy above their fullscreen restriction.
+/// Show the indicator above the fullscreen restriction for players whose vision is blocked.
 /datum/atom_hud/alternate_appearance/basic/blind_typing/New(key, image/I, options = NONE)
 	..()
 	for(var/mob/viewer in GLOB.player_list)
 		onNewMob(viewer)
 
 /datum/atom_hud/alternate_appearance/basic/blind_typing/mobShouldSee(mob/viewer)
-	if(!ishuman(viewer) || !HAS_TRAIT_FROM(viewer, TRAIT_BLIND_NITE_VISION, "[/datum/charflaw/noeyeall]"))
+	var/mob/living/living_viewer = viewer
+	if(!istype(living_viewer) || !living_viewer.client || living_viewer.stat == DEAD)
 		return FALSE
-	var/mob/living/carbon/human/human_viewer = viewer
-	return human_viewer.stat < UNCONSCIOUS && !human_viewer.eyesclosed && !human_viewer.IsSleeping()
+	if(target && target.invisibility > living_viewer.see_invisible)
+		return FALSE
+	if(living_viewer.eyesclosed || living_viewer.stat == UNCONSCIOUS)
+		return TRUE
+	return ishuman(living_viewer) && !living_viewer.IsSleeping() && HAS_TRAIT_FROM(living_viewer, TRAIT_BLIND_NITE_VISION, "[/datum/charflaw/noeyeall]")
 
 /datum/atom_hud/alternate_appearance/basic/blind_typing/onNewMob(mob/viewer)
 	if(mobShouldSee(viewer))
@@ -127,6 +145,8 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 		remove_hud_from(viewer)
 
 /mob/proc/refresh_blind_typing_indicators()
+	if(!client)
+		return
 	for(var/datum/atom_hud/alternate_appearance/basic/blind_typing/indicator in GLOB.active_alternate_appearances)
 		indicator.onNewMob(src)
 

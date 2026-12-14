@@ -1207,6 +1207,8 @@
 //	update_tod_hud()
 	update_spd()
 	if(stat != old_stat)
+		if(stat == UNCONSCIOUS || old_stat == UNCONSCIOUS)
+			refresh_blind_typing_indicators()
 		update_action_buttons_icon()
 		SEND_SIGNAL(src, COMSIG_LIVING_CONSCIOUSNESS_CHANGED, old_stat, stat)
 	update_critical_alert()

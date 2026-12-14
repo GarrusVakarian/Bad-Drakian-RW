@@ -385,7 +385,7 @@
 
 	animate(target, alpha = 0, time = 1 SECONDS, easing = EASE_IN)
 	target.set_invisibility_expiry(world.time + base_dur)
-	user.invisibility = (SEE_INVISIBLE_LIVING)+3 //Gnolls are harder to spot when using their evil magicks.
+	user.set_mob_invisibility((SEE_INVISIBLE_LIVING)+3) //Gnolls are harder to spot when using their evil magicks.
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living, update_sneak_invis), TRUE), base_dur)
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[target] lunges out of the shadows!"), span_notice("Your invisibility fades.")), base_dur)
 

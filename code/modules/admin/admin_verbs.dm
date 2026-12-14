@@ -556,10 +556,10 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	set desc = ""
 	if(holder && mob)
 		if(mob.invisibility == INVISIBILITY_OBSERVER)
-			mob.invisibility = initial(mob.invisibility)
+			mob.set_mob_invisibility(initial(mob.invisibility))
 			to_chat(mob, span_boldannounce("Invisimin off. Invisibility reset."))
 		else
-			mob.invisibility = INVISIBILITY_OBSERVER
+			mob.set_mob_invisibility(INVISIBILITY_OBSERVER)
 			to_chat(mob, span_adminnotice("<b>Invisimin on. You are now as invisible as a ghost.</b>"))
 
 /client/proc/check_antagonists()
