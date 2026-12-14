@@ -82,25 +82,33 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/light
 	name = "enchanting scroll of unyielding light"
-	desc = "A scroll imbued with an enchantment of unyielding light. Causes an enchanted item to glow with light."
+	desc = "Doubles the light range of a torch or lamptern. Light it as usual."
 	component = /datum/magic_item/mundane/unyieldinglight
 
 /obj/item/enchantmentscroll/basic/light/attack_obj(obj/item/O, mob/living/user)
 	if(!..())
 		return
-	if(istype(O,/obj/item/clothing)|| istype(O,/obj/item/rogueweapon))
-		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
-		var/magiceffect= new component
-		O.AddComponent(/datum/component/magic_item, magiceffect)
-		O.name += " of unyielding light"
-		qdel(src)
-		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
-	else
-		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
+	if(!istype(O, /obj/item/flashlight/flare/torch) || O.light_power <= 0 || O.light_outer_range <= 0)
+		to_chat(user, span_notice("I can apply this scroll to a torch or lamptern that gives off light."))
+		return
+	var/obj/item/flashlight/flare/torch/light_source = O
+	if(light_source.fuel <= 0 && !istype(light_source, /obj/item/flashlight/flare/torch/lantern/pumpkin))
+		to_chat(user, span_warning("[O] is out of fuel."))
+		return
+	var/datum/component/magic_item/enchantments = O.GetComponent(/datum/component/magic_item)
+	if(enchantments && (locate(/datum/magic_item/mundane/unyieldinglight) in enchantments.magical_effects))
+		to_chat(user, span_warning("[O] already has Unyielding Light."))
+		return
+	to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
+	var/magiceffect = new component
+	O.AddComponent(/datum/component/magic_item, magiceffect)
+	O.name += " of unyielding light"
+	O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
+	qdel(src)
 
 /obj/item/enchantmentscroll/basic/holding
 	name = "enchanting scroll of storage"
-	desc = "A scroll imbued with an enchantment of storage. Doubles the storage space of a container."
+	desc = "Increases a container's storage capacity."
 	component = /datum/magic_item/mundane/holding
 	w_class = WEIGHT_CLASS_HUGE
 
@@ -119,7 +127,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/revealing
 	name = "enchanting scroll of revealing"
-	desc = "A scroll imbued with an enchantment of revealing. Doubles the range of lightsources."
+	desc = "Gives clothing or a weapon a white light. Right-click the enchanted item while holding or wearing it to toggle the light."
 	component = /datum/magic_item/mundane/revealing
 
 /obj/item/enchantmentscroll/basic/revealing/attack_obj(obj/item/O, mob/living/user)

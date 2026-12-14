@@ -94,7 +94,10 @@
 		<li>Click the array with an empty hand and choose the enchantment. A successful ritual consumes the ingredients and leaves the finished scroll on the array.</li>
 		<li>Hold the finished scroll and use it on compatible gear. Examine the scroll and the gear for their effects. Enchantments have limited space on each item. Fair Seeming and Revealing Light are activated by right-clicking the item while holding or wearing it.</li>
 		</ol>
-		<p><strong>Fair Seeming</strong> cleans grime after a brief channel and works on clothing and hand mirrors. <strong>Revealing Light</strong> toggles a white light and works on clothing and weapons.</p>
+		<p><strong>Fair Seeming</strong> cleans grime after a brief channel and works on clothing and hand mirrors.</p>
+		<p><strong>Revealing Light</strong> gives clothing or a weapon a white light. Right-click the enchanted item while holding or wearing it to toggle the light.</p>
+		<p><strong>Unyielding Light</strong> doubles the light range of a torch or lamptern. Light it as usual. A light source can only take this enchantment once.</p>
+		<p><strong>Compact Storing</strong> increases a container's storage capacity.</p>
 		[scroll_recipe_table()]
 	"}
 

@@ -32,7 +32,7 @@
 
 /datum/runeritual/enchanting/light
 	name = "Unyielding Light"
-	desc = "Provides light!"
+	desc = "Doubles the light range of a torch or lamptern."
 	blacklisted = FALSE
 	tier = 1
 	required_atoms = list(/obj/item/rogueore/cinnabar = 1, /obj/item/paper/scroll = 1, /obj/item/magic/infernal/ash = 4)
@@ -56,7 +56,7 @@
 
 /datum/runeritual/enchanting/revealing
 	name = "Revealing Light"
-	desc = "Lets enchanted clothing or a weapon shine with white light."
+	desc = "Gives clothing or a weapon a white light you can toggle with right-click."
 	blacklisted = FALSE
 	tier = 1
 	required_atoms = list(/obj/item/rogueore/cinnabar = 1, /obj/item/paper/scroll = 1, /obj/item/magic/infernal/ash = 4)

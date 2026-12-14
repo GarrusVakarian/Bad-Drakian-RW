@@ -69,18 +69,15 @@
 
 /datum/magic_item/mundane/unyieldinglight
 	name = "unyielding light"
-	description = "It emits a shining light."
-	var/active = FALSE
+	description = "Its light reaches twice as far when lit."
 
-/datum/magic_item/mundane/unyieldinglight/on_use(obj/item/i, mob/living/user)
-	if(!active)
-		active = TRUE
-
-		i.light_color = "#3FBAFD"
-		to_chat(user, span_notice("I grip [i] lightly, and it abruptly lights up with shining light"))
-		i.set_light(TRUE)
-		i.light_outer_range = 6
+/datum/magic_item/mundane/unyieldinglight/on_apply(obj/item/i)
 	. = ..()
+	var/datum/component/overlay_lighting/lighting = i.GetComponent(/datum/component/overlay_lighting)
+	var/outer_range = (lighting?.range || i.light_outer_range) * 2
+	if(lighting)
+		lighting.max_range = max(lighting.max_range, outer_range)
+	i.set_light_range(i.light_inner_range * 2, outer_range)
 
 /datum/magic_item/mundane/holding
 	name = "storage"
@@ -96,7 +93,7 @@
 
 /datum/magic_item/mundane/revealing
 	name = "revealing light"
-	description = "Right-click this item while holding or wearing it to kindle its light or put it out."
+	description = "Right-click this item while holding or wearing it to kindle its white light or put it out."
 	activates_on_right_click = TRUE
 	var/active = FALSE
 
