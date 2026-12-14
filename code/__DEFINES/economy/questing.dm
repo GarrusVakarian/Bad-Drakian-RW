@@ -116,8 +116,8 @@ GLOBAL_LIST_INIT(defense_quest_tier_costs, list(
 #define QUEST_ACTIVE_FELLOWSHIP_BONUS_PAIR 1
 #define QUEST_ACTIVE_FELLOWSHIP_BONUS_BAND 2
 
-// Townie cannot sign contract within the first hour
-#define CONTRACT_TOWNIE_GATE_TIME (1 HOURS)
+// Time since round start before townsfolk can sign ledger contracts.
+#define CONTRACT_TOWNIE_GATE_TIME (15 MINUTES)
 
 #define QUEST_KILL_FRACTION 0.05
 #define QUEST_KILL_CEILING_OFFSET 3
