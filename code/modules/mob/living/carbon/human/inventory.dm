@@ -573,7 +573,7 @@
 		if(garment.loc == src && dropItemToGround(garment))
 			removed++
 
-	to_chat(src, span_notice(removed ? "I finish taking off my clothing." : "I couldn't take off any clothing."))
+	to_chat(src, span_notice((removed ? "I finish taking off my clothing." : "I couldn't take off any clothing.")))
 
 /mob/living/carbon/human/proc/can_strip_own_clothing()
 	return client && (mobility_flags & MOBILITY_USE) && !incapacitated(check_immobilized = TRUE) && !HAS_TRAIT(src, TRAIT_CHUNKYFINGERS) && !HAS_TRAIT(src, TRAIT_STUCKITEMS) && has_hand_for_held_index(active_hand_index, TRUE) && !check_arm_grabbed(active_hand_index)
@@ -596,6 +596,7 @@
 		/obj/item/storage/meatbag,
 		/obj/item/rogueweapon/scabbard,
 		/obj/item/quiver/javelin,
+		/obj/item/gun/ballistic/revolver/grenadelauncher/sling,
 	))
 	if(QDELETED(garment) || !outfit_types[garment.type])
 		return FALSE

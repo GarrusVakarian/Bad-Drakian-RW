@@ -186,6 +186,7 @@
 
 /datum/emote/living/combat_proposal
 	key = "combat"
+	use_notice_style = TRUE
 	emote_type = EMOTE_VISIBLE
 	message_param = "%t"
 	use_params_for_runechat = TRUE
