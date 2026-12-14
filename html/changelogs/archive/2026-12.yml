@@ -746,6 +746,8 @@
       on the world of Grimoria and its history.
   - qol: Reordered the guides in the Encyclopedia.
 2026-12-14:
+  _Rarity:
+  - rscadd: Plain psycrosses can now be forged at an anvil from one iron bar.
   mypingishuge:
   - balance: Guard, ripostes, and weapon clashes now work while prone.
   - bugfix: Guard now stops melee strikes and applies riposte debuffs when either
