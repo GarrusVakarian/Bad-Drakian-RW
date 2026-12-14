@@ -807,7 +807,7 @@
 		var/datum/antagonist/assassin/assassin = user.mind?.has_antag_datum(/datum/antagonist/assassin)
 		if(istype(assassin))
 			assassin.register_profane_dagger(src)
-	user.adjust_triumphs(1)
+	user.adjust_triumphs(1, earned = TRUE)
 	record_featured_stat(FEATURED_STATS_CRIMINALS, user)
 	record_round_statistic(STATS_ASSASSINATIONS)
 	log_combat(user, target, "bound the soul of", name)
@@ -911,10 +911,10 @@
 		ADD_TRAIT(user, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)//AND KEEP UP!!!
 		if(HAS_TRAIT(user, TRAIT_STANDARD_BEARER))
 			to_chat(user, span_suppradio("<small>It remains ready for your word. You need only ask.</small>"))
-			user.verbs |= /mob/proc/standard_position
-			user.verbs |= /mob/proc/standard_recuperate
-			user.verbs |= /mob/proc/standard_steady
-			user.verbs |= /mob/proc/standard_rally
+			add_verb(user, /mob/proc/standard_position)
+			add_verb(user, /mob/proc/standard_recuperate)
+			add_verb(user, /mob/proc/standard_steady)
+			add_verb(user, /mob/proc/standard_rally)
 	else
 		to_chat(user, span_suicide("The standard's runes pulse, rejecting me as its <b>master</b>."))
 
@@ -934,10 +934,10 @@
 		REMOVE_TRAIT(user, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
 		if(HAS_TRAIT(user, TRAIT_STANDARD_BEARER))
 			to_chat(user, span_monkeyhive("<small>You feel ill. Was that a mistake?</small>"))
-			user.verbs -= /mob/proc/standard_position
-			user.verbs -= /mob/proc/standard_recuperate
-			user.verbs -= /mob/proc/standard_steady
-			user.verbs -= /mob/proc/standard_rally
+			remove_verb(user, /mob/proc/standard_position)
+			remove_verb(user, /mob/proc/standard_recuperate)
+			remove_verb(user, /mob/proc/standard_steady)
+			remove_verb(user, /mob/proc/standard_rally)
 	else
 		to_chat(user, span_suicide("The standard's runes pulse, as if sighing in relief once I let go."))
 
@@ -961,7 +961,7 @@
 /obj/item/rogueweapon/spear/keep_standard/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()

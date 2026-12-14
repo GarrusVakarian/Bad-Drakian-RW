@@ -221,7 +221,7 @@
 		if(win)
 			for(var/datum/mind/M in members)
 				if(considered_alive(M))
-					M.adjust_triumphs(5)
+					M.adjust_triumphs(5, earned = TRUE)
 			to_chat(world, span_greentext("The Peasant Rebellion has triumphed!"))
 		else
 			to_chat(world, span_redtext("The Peasant Rebellion has FAILED!"))

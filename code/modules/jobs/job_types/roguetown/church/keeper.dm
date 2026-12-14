@@ -140,6 +140,9 @@
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_MAJOR, start_maxed = TRUE)
 
+	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/projectile/divineblast))
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
+
 	to_chat(H, span_notice("I follow Pestra's Orthodox teachings."))
 
 
@@ -154,6 +157,9 @@
 
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_MAJOR, start_maxed = TRUE)
+
+	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/projectile/divineblast))
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast, H)
 
 	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/self/learnmiracle))
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/learnmiracle, H)

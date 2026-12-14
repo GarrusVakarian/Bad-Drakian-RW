@@ -83,7 +83,7 @@
 			vagina_new.Insert(H, TRUE, FALSE)
 		if(penis_dna)
 			H.dna.organ_dna[ORGAN_SLOT_PENIS] = penis_dna
-			var/obj/item/organ/vagina/penis_new = new penis_dna.organ_type
+			var/obj/item/organ/penis/penis_new = new penis_dna.organ_type
 			penis_dna.imprint_organ(penis_new)
 			penis_new.Insert(H, TRUE, FALSE)
 

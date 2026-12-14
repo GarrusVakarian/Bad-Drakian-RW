@@ -17,6 +17,7 @@
 			var/mob/living/carbon/human/H = src
 			icon_state = dna.species.get_custom_posture_icon(lying)
 			H.update_inv_armor_special()
+			H.update_gnoll_pintle_overlay()
 		else
 			ntransform.TurnTo(old_lying_prev , lying)
 		if(!lying) //Lying to standing

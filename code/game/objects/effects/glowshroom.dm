@@ -31,7 +31,7 @@
 	if(isliving(mover) && mover.z == z)
 		var/throwdir = get_dir(src, mover)
 		var/mob/living/L = mover
-		if(L.get_mountable_mount())
+		if(L.is_flying() || L.get_mountable_mount())
 			return TRUE
 
 		if(HAS_TRAIT(L, TRAIT_KNEESTINGER_IMMUNITY) || HAS_TRAIT(L, TRAIT_BOGWALKER)) //Dendor kneestinger immunity

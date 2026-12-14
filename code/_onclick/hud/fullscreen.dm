@@ -103,6 +103,8 @@
 			else
 				client.screen -= screen
 		push_screen_to_observers(screen, !show_screen)
+	if(isliving(src))
+		refresh_blind_typing_indicators()
 
 /atom/movable/screen/fullscreen
 	icon = 'icons/mob/screen_full.dmi'

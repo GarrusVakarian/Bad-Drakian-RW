@@ -37,15 +37,20 @@
 /datum/outfit/job/roguetown/wretch/heretic
 	has_loadout = TRUE
 
-/datum/outfit/job/roguetown/wretch/heretic/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/wretch/heretic/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
+	var/client/loadout_client = H.client
 	to_chat(H, span_warning("You father your unholy cause through the most time-tested of ways: hard, heavy steel in both arms and armor."))
 	H.set_blindness(0)
 	if(H.mind)
 		if(H.mind.current)
 			H.mind.current.faction += "[H.name]_faction"
 		var/weapons = list("Longsword", "Mace", "Flail", "Axe", "Billhook")
-		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		var/weapon_choice
+		if(!visualsOnly && loadout_client)
+			weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+			if(QDELETED(H) || H.client != loadout_client)
+				return
 		switch(weapon_choice)
 			if("Longsword")
 				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
@@ -81,7 +86,10 @@
 					r_hand = /obj/item/rogueweapon/spear/billhook
 		var/datum/devotion/C = new /datum/devotion(H, H.patron)
 		C.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_MINOR, start_maxed = TRUE)	//Minor regen, starts maxed out.
-		wretch_select_bounty(H)
+		if(!visualsOnly)
+			wretch_select_bounty(H)
+			if(QDELETED(H) || H.client != loadout_client)
+				return
 
 	// You can convert those the church has shunned.
 	H.mind?.AddSpell(new /obj/effect/proc_holder/spell/invoked/convert_heretic)
@@ -117,7 +125,12 @@
 		H.change_stat(STATKEY_INT, 2) //We double down on the mental bonuses.
 		H.change_stat(STATKEY_PER, 2)
 /datum/outfit/job/roguetown/wretch/heretic/choose_loadout(mob/living/carbon/human/H)
+	if(QDELETED(H))
+		return
 	. = ..()
+	var/client/loadout_client = H.client
+	if(!loadout_client)
+		return
 	var/helmets = list(
 		"Pigface Bascinet"	= /obj/item/clothing/head/roguetown/helmet/bascinet/pigface,
 		"Guard Helmet"		= /obj/item/clothing/head/roguetown/helmet/heavy/guard,
@@ -135,6 +148,14 @@
 		"Volfskulle Bascinet" = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate,
 		"Roundface Bascinet"	= /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/roundface,
 		"Snouted Roundface Bascinet"	= /obj/item/clothing/head/roguetown/helmet/bascinet/pigface/roundface/snouted,
+		"Froggemund Helmet" = /obj/item/clothing/head/roguetown/helmet/heavy/frogmouth,
+		"Froggemund Helmet With Greatplume" = /obj/item/clothing/head/roguetown/helmet/heavy/frogmouth/greatplume,
+		"Visored Barbute" = /obj/item/clothing/head/roguetown/helmet/heavy/barbute/visor,
+		"Great Barbute" = /obj/item/clothing/head/roguetown/helmet/heavy/barbute/great,
+		"Beaked Helmet" = /obj/item/clothing/head/roguetown/helmet/heavy/beakhelm,
+		"Owl Armet" = /obj/item/clothing/head/roguetown/helmet/heavy/knight/armet/owl,
+		"Aventailed Bascinet" = /obj/item/clothing/head/roguetown/helmet/bascinet/aventail,
+		"Aventailed Hounskull" = /obj/item/clothing/head/roguetown/helmet/heavy/aventail,
 		"None"
 		)
 
@@ -165,13 +186,13 @@
 			H.change_stat(STATKEY_STR, 2)
 		if(/datum/patron/divine/astrata)
 			H.equip_to_slot_or_del(new /obj/item/clothing/neck/roguetown/psicross/astrata, SLOT_RING, TRUE)
-			H.equip_to_slot_or_del(new /obj/item/clothing/cloak/templar/astratan, SLOT_CLOAK, TRUE)
+			H.equip_to_slot_or_del(new /obj/item/clothing/cloak/templar/astratancleric, SLOT_CLOAK, TRUE)
 			H.adjust_skillrank(/datum/skill/magic/holy, 1, TRUE)
 			H.change_stat(STATKEY_INT, 2)
 			H.change_stat(STATKEY_PER, 2)
 			helmets += list(
 				"Old Astratan Helm" = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm,
-				"Astratan Plumed Helm" = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/visor
+				"Astratan Plumed Helm" = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/cleric
 				)
 		if(/datum/patron/divine/abyssor)
 			H.equip_to_slot_or_del(new /obj/item/clothing/neck/roguetown/psicross/abyssor, SLOT_RING, TRUE)
@@ -237,15 +258,17 @@
 			H.equip_to_slot_or_del(new /obj/item/clothing/neck/roguetown/psicross/ravox, SLOT_RING, TRUE)
 			H.adjust_skillrank(/datum/skill/misc/athletics, 1, TRUE)
 			H.adjust_skillrank(/datum/skill/magic/holy, 1, TRUE)
-			helmets += list("Ravox Helmet" = /obj/item/clothing/head/roguetown/helmet/heavy/ravoxhelm)
-			if(H.mind)
+			helmets += list("Ravox Helmet" = /obj/item/clothing/head/roguetown/helmet/heavy/ravoxhelm/cleric)
+			if(H.mind && loadout_client)
 				var/cloaks = list("Tabard", "Cloak")
 				var/cloakchoice = input(H,"Choose your covering", "TAKE UP FASHION") as anything in cloaks
+				if(QDELETED(H) || H.client != loadout_client)
+					return
 				switch(cloakchoice)
 					if("Tabard")
 						H.equip_to_slot_or_del(new /obj/item/clothing/cloak/templar/ravox, SLOT_CLOAK, TRUE)
 					if("Cloak")
-						H.equip_to_slot_or_del(new /obj/item/clothing/cloak/cleric/ravox, SLOT_CLOAK, TRUE)
+						H.equip_to_slot_or_del(new /obj/item/clothing/cloak/templar/ravoxcleric, SLOT_CLOAK, TRUE)
 		if(/datum/patron/divine/malum)
 			H.change_stat(STATKEY_INT, 2)
 			H.change_stat(STATKEY_PER, 2)
@@ -270,7 +293,11 @@
 				"Psydonic Volfskulle Bascinet" = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate/psydonic,
 				"Psydonic Bucket Helm" = /obj/item/clothing/head/roguetown/helmet/heavy/psybucket)
 			var/heavypsyfashion = list("Traditionalist", "Orthodoxist", "Reformist") //Only outfits differ.
-			var/heavypsyfashion_choice = input(H, "What is your faith in HIM like?", "HE LYVES, HE ENDURES, HE DIES") as anything in heavypsyfashion
+			var/heavypsyfashion_choice
+			if(loadout_client)
+				heavypsyfashion_choice = input(H, "What is your faith in HIM like?", "HE LYVES, HE ENDURES, HE DIES") as anything in heavypsyfashion
+				if(QDELETED(H) || H.client != loadout_client)
+					return
 			switch(heavypsyfashion_choice)
 				if("Traditionalist") //You look like any other Heretic.
 					to_chat(H, span_warning("PSYDON LYVES, but HE sacrificed HIMSELF for us. We do not hear HIM, nor does HE hear us, but all roads lead to HIM, and back to us. One day, PSYDON will return and Creation will be at peace again, turning it into true PARADYSE. The Orthodoxy and the Holy See have twisted the scriptures, the tales. The Ten wish to turn the world to their own image, unwilling to help wake our LORD. Meanwhile, the Orthodoxists lie in HIS name, straying from the path of peace and filling the world with pain that HE, through all of Creation, feels, delaying HIS awakening. "))
@@ -295,9 +322,11 @@
 					H.equip_to_slot_or_del(new /obj/item/clothing/gloves/roguetown/angle, SLOT_GLOVES, TRUE)
 					H.equip_to_slot_or_del(new /obj/item/clothing/shoes/roguetown/boots/leather/reinforced/short, SLOT_SHOES, TRUE)
 					H.equip_to_slot_or_del(new /obj/item/clothing/cloak/reformtabard, SLOT_CLOAK, TRUE)
-	if(H.mind)
+	if(H.mind && loadout_client)
 		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
-		if(helmchoice != "None")
+		if(QDELETED(H) || H.client != loadout_client)
+			return
+		if(helmchoice && helmchoice != "None")
 			var/helmet_path = helmets[helmchoice]
 			H.equip_to_slot_or_del(new helmet_path(H), SLOT_HEAD, TRUE)
 	H.equip_to_slot_or_del(new /obj/item/clothing/suit/roguetown/armor/plate/half, SLOT_ARMOR, TRUE)
@@ -678,27 +707,27 @@
 			if("Atgervi Shaman") //Pick this and Unarmed. Now you are a true Atgervi Shaman.
 				to_chat(H, span_warning("Unlike your more opportunistic fellows who bend their knees and betray their beast-gods for a coin, you haven't strayed from your path. Why grovel, when you can take what you want with unrestrained brutality?"))
 				head = /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood
-				gloves = /obj/item/clothing/gloves/roguetown/angle/gronnfur
-				armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/atgervi
+				gloves = /obj/item/clothing/gloves/roguetown/angle/hammerholdfur
+				armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/atgervi
 				shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 				pants = /obj/item/clothing/under/roguetown/trou/leather/atgervi
 				wrists = /obj/item/clothing/wrists/roguetown/bracers
-				shoes = /obj/item/clothing/shoes/roguetown/boots/leather/atgervi
+				shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced/atgervi
 				switch(H.patron?.type)
 					if(/datum/patron/inhumen/zizo)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/pagan
 					if(/datum/patron/inhumen/graggar)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/graggar/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/graggar/pagan
 					if(/datum/patron/inhumen/matthios)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/pagan
 					if(/datum/patron/inhumen/baotha)
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/baotha/pagan
 					if(/datum/patron/divine/abyssor)
-						id = /obj/item/clothing/neck/roguetown/psicross/abyssor/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/abyssor/pagan
 					if(/datum/patron/divine/dendor)
-						id = /obj/item/clothing/neck/roguetown/psicross/dendor/gronn
+						id = /obj/item/clothing/neck/roguetown/psicross/dendor/pagan
 					else
-						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/gronn/special
+						id = /obj/item/clothing/neck/roguetown/psicross/inhumen/pagan/special
 			if("Disgraced Disciple (Natural Armor)") //Orthodoxist Disciple. You get Disciple's Natural Armor.
 				to_chat(H, span_warning("Once you served mortal men and their books. Today and from now on, you serve HIM and HIM alone."))
 				head = /obj/item/clothing/head/roguetown/roguehood/psydon
@@ -717,7 +746,7 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, 4, TRUE)
 				switch(style_choice)
 					if("Atgervi Shaman")
-						beltr = /obj/item/rogueweapon/handclaw/gronn
+						beltr = /obj/item/rogueweapon/handclaw/hammerhold
 					if("Disgraced Disciple (Natural Armor)")
 						beltr = /obj/item/rogueweapon/knuckles/psydon/old //Worse than steel or bronze knuckledusters, that's the price you pay for the drip and the natural armor.
 					else

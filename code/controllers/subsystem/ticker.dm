@@ -339,7 +339,7 @@ SUBSYSTEM_DEF(ticker)
 	if(!recipient || !character.mind || !early_riser_winners[recipient.ckey])
 		return
 	early_riser_winners -= recipient.ckey
-	recipient.adjust_triumphs(1, reason = "Early Riser Bonus!")
+	recipient.adjust_triumphs(1, reason = "Early Riser Bonus!", earned = TRUE)
 	if(add_roundpoints(2, recipient.ckey))
 		to_chat(character, span_notice("Early Riser Bonus! You earned 2 round contributor points."))
 
@@ -654,6 +654,7 @@ SUBSYSTEM_DEF(ticker)
 				SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
 				try_apply_character_post_equipment(living)
 			living.update_energy(refill = TRUE)
+			SStriumphs.earned_leaderboard.record_character(living.ckey, living.real_name)
 		else
 			continue
 	if(livings.len)

@@ -88,6 +88,8 @@
 #include "alpha_curse_cure.dm"
 #include "anchored_mobs.dm"
 #include "anvil_recipes.dm"
+#include "arachnid_cocoon.dm"
+#include "arachnid_weaving.dm"
 #include "baseturfs.dm"
 #include "campfire_cookware.dm"
 #include "castifico_outlaw_decree.dm"

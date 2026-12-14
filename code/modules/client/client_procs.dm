@@ -92,6 +92,12 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		return
 	if(href_list["reload_tguipanel"])
 		nuke_chat()
+	if(href_list["reload_statbrowser"])
+		stat_panel?.reinitialize()
+		return
+	if(href_list["statbrowser_calendar"])
+		open_calendar_ui()
+		return
 	//Logs all hrefs, except chat pings
 	if(!(href_list["_src_"] == "chat" && href_list["proc"] == "ping" && LAZYLEN(href_list) == 2))
 		log_href("[src] (usr:[usr]\[[COORD(usr)]\]) : [hsrc ? "[hsrc] " : ""][href]")
@@ -217,7 +223,17 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		if(QDELETED(real_src))
 			return
 
+	//fun fact: Topic() acts like a verb and is executed at the end of the tick like other verbs. So we have to queue it if the server is
+	//overloaded
+	if(hsrc && hsrc != holder && DEFAULT_TRY_QUEUE_VERB(VERB_CALLBACK(src, PROC_REF(_Topic), hsrc, href, href_list)))
+		return
 	..()	//redirect to hsrc.Topic()
+
+///dumb workaround because byond doesnt seem to recognize the Topic() typepath for /datum/proc/Topic() from the client Topic,
+///so we cant queue it without this
+/client/proc/_Topic(datum/hsrc, href, list/href_list)
+	if(!QDELETED(hsrc))
+		return hsrc.Topic(href, href_list)
 
 /client/proc/view_stats()
 	set name = "View Chronicle"
@@ -330,7 +346,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		holder.owner = src
 		connecting_admin = TRUE
 	else if(GLOB.deadmins[ckey])
-		verbs += /client/proc/readmin
+		add_verb(src, /client/proc/readmin)
 		connecting_admin = TRUE
 	if(CONFIG_GET(flag/autoadmin))
 		if(!GLOB.admin_datums[ckey])
@@ -370,11 +386,15 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	fps = prefs.clientfps
 	SSfamilytree.RestoreAd(prefs)
 
+	// Instantiate stat panel
+	stat_panel = new(src, "statbrowser")
+	stat_panel.subscribe(src, PROC_REF(on_stat_panel_message))
+
 	// Instantiate tgui panel
 	tgui_panel = new(src, "browseroutput")
 
 	if(fexists(roundend_report_file()))
-		verbs += /client/proc/show_previous_roundend_report
+		add_verb(src, /client/proc/show_previous_roundend_report)
 
 	var/full_version = "[byond_version].[byond_build ? byond_build : "xxx"]"
 	log_access("Login: [key_name(src)] from [address ? address : "localhost"]-[computer_id] || BYOND v[full_version]")
@@ -447,6 +467,15 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(alert_mob_dupe_login)
 		spawn()
 			alert(mob, "You have logged in already with another key this round, please log out of this one NOW or risk being banned!")
+
+	// Initialize stat panel
+	stat_panel.initialize(
+		assets = list(get_asset_datum(/datum/asset/simple/roguefonts), get_asset_datum(/datum/asset/simple/namespaced/fontawesome)),
+		inline_html = file("html/statbrowser.html"),
+		inline_js = file("html/statbrowser.js"),
+		inline_css = file("html/statbrowser.css"),
+	)
+	addtimer(CALLBACK(src, PROC_REF(check_panel_loaded)), 30 SECONDS)
 
 	tgui_panel.initialize()
 
@@ -544,16 +573,13 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		to_chat(src, span_info("You have unread updates in the changelog."))
 		if(CONFIG_GET(flag/aggressive_changelog))
 			changelog()
-		else
-			winset(src, "infobuttons.changelog", "font-style=bold")
 
 	if(prefs.toggles & TOGGLE_FULLSCREEN)
 		toggle_fullscreeny(TRUE)
 	else
 		toggle_fullscreeny(FALSE)
 
-	if(prefs.anonymize)
-		GLOB.anonymize |= ckey
+	sync_player_anonymize(ckey, prefs.anonymize)
 
 	if(ckey in GLOB.clientmessages)
 		for(var/message in GLOB.clientmessages[ckey])
@@ -659,7 +685,13 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	QDEL_IN(src, 1) // Let the disconnect notice reach Dream Seeker first.
 
 /client/Destroy()
+	if(pending_map_click)
+		SSinput.verb_queue -= pending_map_click
+		pending_map_click = null
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
+	if(mob?.listed_turf)
+		LAZYREMOVE(mob.listed_turf.panel_listeners, src)
+	clear_listedturf_appearances()
 	SSmouse_entered.cancel_hover(src)
 	QDEL_NULL(droning_sound)
 	QDEL_NULL(point_ambience?.head_watch)
@@ -714,6 +746,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		log_access("Failed Login: [key] - Unwhitelisted account attempting to connect during whitelist bunker")
 		message_admins(span_adminnotice("Failed Login: [key] - Unwhitelisted account attempting to connect during whitelist bunker"))
 		to_chat(src, CONFIG_GET(string/whitelist_bunker_message))
+		qdel(query_client_in_db)
 		qdel(src)
 		return
 	if(!query_client_in_db.NextRow())
@@ -1034,6 +1067,34 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 //			to_chat(src, span_danger("My previous click was ignored because you've done too many in a second"))
 			return
 
+	flush_pending_map_click()
+	if(control == SKIN_MAPWINDOW_MAP && isatom(object) && !QDELETED(object) && TICK_USAGE >= VERB_HIGH_PRIORITY_QUEUE_THRESHOLD)
+		var/datum/callback/verb_callback/queued_click = VERB_CALLBACK(src, PROC_REF(execute_map_click), object, location, control, params, mob)
+		if(TRY_QUEUE_VERB(queued_click, VERB_HIGH_PRIORITY_QUEUE_THRESHOLD, SSinput, control))
+			pending_map_click = queued_click
+			return
+
+	prepare_map_click(object, location, control, params)
+	return ..()
+
+/client/var/datum/callback/verb_callback/pending_map_click
+
+/client/proc/flush_pending_map_click()
+	var/datum/callback/verb_callback/pending = pending_map_click
+	if(!pending)
+		return
+	pending_map_click = null
+	SSinput.verb_queue -= pending
+	pending.Invoke()
+
+/client/proc/execute_map_click(atom/object, atom/location, control, params, mob/actor)
+	pending_map_click = null
+	if(QDELETED(object) || QDELETED(actor) || mob != actor || HAS_TRAIT(actor, TRAIT_IN_FRENZY))
+		return
+	prepare_map_click(object, location, control, params)
+	object.Click(location, control, params)
+
+/client/proc/prepare_map_click(atom/object, atom/location, control, params)
 	if (prefs.hotkeys)
 		// If hotkey mode is enabled, then clicking the map will automatically
 		// unfocus the text bar. This removes the red color from the text bar
@@ -1045,20 +1106,22 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 	SEND_SIGNAL(src, COMSIG_CLIENT_CLICK, object, location, control, params, usr)
 
-	..()
-
 /client/proc/add_verbs_from_config()
 	if(CONFIG_GET(flag/see_own_notes))
-		verbs += /client/proc/self_notes
+		add_verb(src, /client/proc/self_notes)
 	if(CONFIG_GET(flag/use_exp_tracking))
-		verbs += /client/proc/self_playtime
+		add_verb(src, /client/proc/self_playtime)
 
 /// Refresh the OOC verb after a mob transfer, admin status change, or round end.
 /client/proc/update_ooc_verb_visibility()
-	if(can_send_ooc())
-		verbs |= /client/verb/ooc
+	var/ooc_available = !!can_send_ooc()
+	var/ooc_registered = (/client/verb/ooc in verbs)
+	if(ooc_available == ooc_registered)
+		return
+	if(ooc_available)
+		add_verb(src, /client/verb/ooc)
 	else
-		verbs -= /client/verb/ooc
+		remove_verb(src, /client/verb/ooc)
 
 
 #undef UPLOAD_LIMIT
@@ -1380,3 +1443,101 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	cached_sounds = TRUE
 	for(var/sound_path as anything in SSsounds.all_music_sounds)
 		src << load_resource(sound_path, 0)
+
+/// compiles a full list of verbs and sends it to the browser
+/client/proc/init_verbs()
+	if(!stat_panel?.is_ready() || IsAdminAdvancedProcCall())
+		return
+	var/list/verblist = list()
+	var/list/verbstoprocess = verbs.Copy()
+	if(mob)
+		verbstoprocess += mob.verbs
+		for(var/atom/movable/thing as anything in mob.contents)
+			verbstoprocess += thing.verbs
+	for(var/procpath/verb_to_init as anything in verbstoprocess)
+		if(!verb_to_init)
+			continue
+		if(verb_to_init.hidden)
+			continue
+		if(!istext(verb_to_init.category))
+			continue
+		verblist[++verblist.len] = list(verb_to_init.category, verb_to_init.name)
+	statbrowser_split_tabs = !!(prefs?.admin_chat_toggles & ADMIN_SPLIT_TABS)
+	stat_panel.send_message("init_verbs", list(verblist = verblist, split_admin_tabs = statbrowser_split_tabs))
+	send_emote_panel_data()
+	stat_panel.send_message(has_unread_changelog() ? "unread_changelog" : "read_changelog")
+
+/client/proc/check_panel_loaded()
+	if(!stat_panel || stat_panel.is_ready())
+		return
+	to_chat(src, span_userdanger("Statpanel failed to load, click <a href='byond://?src=[REF(src)];reload_statbrowser=1'>here</a> to reload the panel "))
+
+/**
+ * Handles incoming messages from the stat-panel TGUI.
+ */
+/client/proc/on_stat_panel_message(type, payload)
+	switch(type)
+		if("ready")
+			panel_tabs.Cut()
+			statbrowser_stats_shown = FALSE
+			statbrowser_admin_tabs_shown = FALSE
+			init_verbs()
+		if("Update-Verbs")
+			init_verbs()
+		if("Sync-Tabs")
+			if(!islist(payload) || length(payload) > 150)
+				return
+			var/list/visible_tabs = list()
+			for(var/tab in payload)
+				if(istext(tab) && length(tab) && length_char(tab) <= 100)
+					visible_tabs |= tab
+			panel_tabs = visible_tabs
+		if("Set-Tab")
+			if(!islist(payload))
+				return
+			var/tab = payload["tab"]
+			if(!istext(tab) || !length(tab) || length_char(tab) > 100 || tab == stat_tab)
+				return
+			stat_tab = tab
+			SSstatpanels.immediate_send_stat_data(src)
+		if("Emote-Favourite")
+			toggle_emote_favourite(payload)
+
+/client/verb/fix_stat_panel()
+	set name = "Fix Stat Panel"
+	set hidden = TRUE
+
+	init_verbs()
+
+/client/proc/toggle_emote_favourite(payload)
+	if(!prefs || !islist(payload))
+		return
+	var/name = payload["name"]
+	if(!istext(name) || !length_char(name) || length_char(name) > MAX_NAME_LEN)
+		return
+	if(name in prefs.emote_favourites)
+		prefs.emote_favourites -= name
+	else
+		if(length(prefs.emote_favourites) >= 200 || !is_available_emote_verb(name))
+			send_emote_panel_data()
+			return
+		prefs.emote_favourites += name
+	addtimer(CALLBACK(prefs, TYPE_PROC_REF(/datum/preferences, save_preferences)), 3 SECONDS, TIMER_UNIQUE)
+	send_emote_panel_data()
+
+/client/proc/is_available_emote_verb(name)
+	if(!mob)
+		return FALSE
+	for(var/procpath/verb_path as anything in (verbs | mob.verbs))
+		if(verb_path.name != name)
+			continue
+		var/category = verb_path.category
+		if(!istext(category))
+			continue
+		if(splittext(category, ".")[1] == "Emotes")
+			return TRUE
+	return FALSE
+
+/client/proc/send_emote_panel_data()
+	if(prefs && stat_panel)
+		stat_panel.send_message("emote_panel_data", list("favourites" = prefs.emote_favourites))

@@ -529,6 +529,9 @@
 	else if(istype(user.rmb_intent, /datum/rmb_intent/weak))
 		newforce *= WEAK_STANCE_DMG_MULT
 
+	if(newforce > 0 && (user.used_intent.min_intent_damage || user.used_intent.max_intent_damage < INFINITY))
+		newforce = clamp(newforce, user.used_intent.min_intent_damage, user.used_intent.max_intent_damage)
+
 	testing("endforce [newforce]")
 	return newforce
 

@@ -320,19 +320,41 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	w_class = WEIGHT_CLASS_TINY
 
 /obj/item/alchserum/matthios_goodnite/attack(mob/living/target, mob/user)
+	if(target.stat == DEAD || !target.client)
+		return TRUE
+	if(target.is_mouth_covered())
+		to_chat(user, span_warning("I must remove the face covering first."))
+		return TRUE
 	if(HAS_TRAIT(target, TRAIT_NOSLEEP))
 		to_chat(user, span_warning("[target] resists the effects entirely."))
 		return TRUE
-	if(!do_after(user, 6 SECONDS, target = target))
+	var/client/offerer_client = user.client
+	var/datum/mind/offerer_mind = user.mind
+	var/client/recipient_client = target.client
+	var/datum/mind/recipient_mind = target.mind
+	if(!do_after(user, 12 SECONDS, target = target))
 		return TRUE
-	if(QDELETED(src) || QDELETED(target) || user.get_active_held_item() != src || !user.Adjacent(target) || HAS_TRAIT(target, TRAIT_NOSLEEP))
+	if(!can_complete_offer(target, user, recipient_client, recipient_mind, offerer_client, offerer_mind))
+		return TRUE
+	var/answer = tgui_alert(recipient_client, "[user] offers you a draught of restorative sleep. Will you accept?", "Vial of Goodnite", list("Accept", "Refuse"))
+	if(!can_complete_offer(target, user, recipient_client, recipient_mind, offerer_client, offerer_mind))
+		return TRUE
+	if(answer != "Accept")
+		to_chat(user, span_warning("The draught was refused."))
 		return TRUE
 	to_chat(target, span_notice("A heavy calm overtakes your body."))
-	target.SetSleeping(600)
+	target.SetSleeping(120)
 	target.SetUnconscious(0)
 	target.apply_status_effect(/datum/status_effect/buff/matthios_restful_sleep)
 	qdel(src)
 	return TRUE
+
+/obj/item/alchserum/matthios_goodnite/proc/can_complete_offer(mob/living/target, mob/user, client/recipient_client, datum/mind/recipient_mind, client/offerer_client, datum/mind/offerer_mind)
+	return !QDELETED(src) && !QDELETED(user) && !QDELETED(target) && user.stat != DEAD && target.stat != DEAD \
+		&& recipient_client && target.client == recipient_client && target.mind == recipient_mind \
+		&& user.client == offerer_client && user.mind == offerer_mind \
+		&& user.get_active_held_item() == src && user.Adjacent(target) \
+		&& !target.is_mouth_covered() && !HAS_TRAIT(target, TRAIT_NOSLEEP)
 
 /datum/status_effect/buff/matthios_restful_sleep
 	id = "matthios_restful_sleep"
@@ -531,7 +553,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	if(!istype(target))
 		return ..()
 	var/is_vampire = target.mind?.has_antag_datum(/datum/antagonist/vampire)
-	var/is_blood_drinker = is_vampire || HAS_TRAIT(target, TRAIT_HEMOPHAGE) || HAS_TRAIT(target, TRAIT_ORGAN_EATER)
+	var/is_blood_drinker = is_vampire || target.get_vampire_generation() || HAS_TRAIT(target, TRAIT_HEMOPHAGE) || HAS_TRAIT(target, TRAIT_ORGAN_EATER)
 	if(target == user && user.zone_selected == BODY_ZONE_PRECISE_MOUTH && is_blood_drinker)
 		if(is_vampire)
 			target.adjust_bloodpool(100)

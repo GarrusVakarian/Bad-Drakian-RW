@@ -55,7 +55,7 @@
 			var/infinite_recursion = 0 //I don't want to know how someone could put something inside itself but these are wizards so let's be safe
 			while(!isturf(item_to_retrieve.loc) && infinite_recursion < 10) //if it's in something you get the whole thing.
 				var/obj/item/rogueweapon/scabbard/sheath = item_to_retrieve.loc
-				if(item_to_retrieve == marked_item && istype(sheath) && sheath.sheathed == item_to_retrieve)
+				if(item_to_retrieve == marked_item && istype(sheath) && sheath.sheathed == item_to_retrieve && !sheath.locked_sheath)
 					break // Exited() clears the scabbard when the weapon moves to the caster.
 				if(isitem(item_to_retrieve.loc))
 					var/obj/item/I = item_to_retrieve.loc

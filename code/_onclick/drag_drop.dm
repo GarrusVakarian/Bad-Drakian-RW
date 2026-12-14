@@ -113,6 +113,7 @@
 	return null
 
 /client/MouseDown(object, location, control, params)
+	flush_pending_map_click()
 	item_pickup_press_params = null
 	item_pickup_press_turf = null
 	charge_was_blocked_by_cooldown = FALSE
@@ -166,10 +167,8 @@
 		return
 
 	if(!mob.fixedeye)
-		mob.tempfixeye = TRUE
+		mob.set_tempfixeye(TRUE)
 		mob.nodirchange = TRUE
-		for(var/atom/movable/screen/eye_intent/eyet in mob.hud_used.static_inventory)
-			eyet.update_icon(mob)
 
 	if(!delay && mob.cmode && isitem(object) && is_plain_item_pickup_click(modifiers) && !mob.get_active_held_item() && !mob.in_throw_mode)
 		var/obj/item/item = object
@@ -268,6 +267,7 @@
 	return TRUE
 
 /client/MouseUp(object, location, control, params)
+	flush_pending_map_click()
 	var/press_params = item_pickup_press_params
 	var/turf/press_turf = item_pickup_press_turf
 	item_pickup_press_params = null
@@ -290,9 +290,7 @@
 		if(!mob.fixedeye)
 			mob.nodirchange = FALSE
 
-	if(mob.hud_used)
-		for(var/atom/movable/screen/eye_intent/eyet in mob.hud_used.static_inventory)
-			eyet.update_icon(mob) //Update eye icon
+	mob.update_eye_intent_hud()
 
 	if(!mob.atkswinging)
 		return
@@ -533,6 +531,7 @@
 	return
 
 /client/MouseDrop(src_object, over_object, src_location, over_location, src_control, over_control, params)
+	flush_pending_map_click()
 	if (middragatom == src_object)
 		middragtime = 0
 		middragatom = null

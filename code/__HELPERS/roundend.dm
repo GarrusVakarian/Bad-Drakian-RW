@@ -96,7 +96,7 @@
 	ai_controller?.set_ai_status(AI_STATUS_OFF)
 	if(client)
 		client.update_ooc_verb_visibility()
-		client.verbs |= /client/proc/view_stats
+		add_verb(client, /client/proc/view_stats)
 		client.show_game_over()
 
 /mob/living/do_game_over()
@@ -358,7 +358,7 @@
 	if(!previous)
 		var/list/report_parts = list(personal_report(C), GLOB.common_report)
 		content = report_parts.Join()
-		C.verbs -= /client/proc/show_previous_roundend_report
+		remove_verb(C, /client/proc/show_previous_roundend_report)
 		fdel(filename)
 		text2file(content, filename)
 	else

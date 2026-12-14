@@ -5,7 +5,7 @@
  */
 
 import type { Store } from 'common/redux';
-import { storage } from 'common/storage';
+import { IMPL_IFRAME_INDEXED_DB, storage } from 'common/storage';
 import DOMPurify from 'dompurify';
 
 import { connectionLost } from '../game/actions';
@@ -36,6 +36,17 @@ import { MAX_CHAT_MESSAGES, MESSAGE_SAVE_INTERVAL } from './constants';
 import { createMessage, serializeMessage } from './model';
 import { chatRenderer } from './renderer';
 import { selectChat, selectCurrentChatPage } from './selectors';
+import { SequenceTracker } from './sequences';
+
+storage.subscribe((diagnostic) => {
+  if (diagnostic.level === 'info') return;
+  const notice = document.createElement('span');
+  notice.className = 'warning';
+  notice.textContent = diagnostic.message;
+  chatRenderer.processBatch([
+    createMessage({ type: 'internal/storage', html: notice.outerHTML }),
+  ]);
+});
 
 // List of blacklisted tags
 const FORBID_TAGS = ['a', 'iframe', 'link', 'video'];
@@ -48,10 +59,14 @@ const CHAT_STORAGE_READ_TIMEOUT = 1500;
 class InvalidChatSnapshot extends Error {}
 
 const readChatStorage = async (key: string) => {
+  if ((await storage.getImpl()) === IMPL_IFRAME_INDEXED_DB) {
+    // Iframe reads already enforce their own deadline.
+    return storage.get(key, true);
+  }
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
-      storage.get(key),
+      storage.get(key, true),
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => {
           reject(new Error(`Timed out reading ${key}.`));
@@ -67,6 +82,20 @@ type ChatHistory = {
   revision: number;
   savedAt?: number;
   messages: ReturnType<typeof serializeMessage>[];
+};
+
+const writeChatHistory = async (key: string, snapshot: ChatHistory) => {
+  await storage.set(key, snapshot);
+  if ((await storage.getImpl()) === IMPL_IFRAME_INDEXED_DB) {
+    // The iframe protocol posts writes without an acknowledgement.
+    const saved = await readChatStorage(key);
+    if (
+      saved?.revision !== snapshot.revision ||
+      saved?.savedAt !== snapshot.savedAt
+    ) {
+      throw new Error(`Could not verify the chat snapshot at ${key}.`);
+    }
+  }
 };
 
 // A reconnect divider alone must not make a damaged snapshot outrank readable chat.
@@ -232,6 +261,8 @@ const loadChatFromStorage = async (
   store: Store,
   onTabReadError: (error: unknown) => void,
 ) => {
+  // Start the per-read deadline after selecting the storage backend.
+  await storage.getImpl();
   const [state, { key, history, protectedKey, fallback }] = await Promise.all([
     readChatStorage('chat-state').catch((error) => {
       console.warn('Could not restore chat tab settings.', error);
@@ -361,7 +392,7 @@ export const chatMiddleware = (store: Store) => {
       };
       const writtenKey = checkpoint.nextKey;
       const otherKey = otherHistoryKey(writtenKey);
-      await storage.set(writtenKey, snapshot);
+      await writeChatHistory(writtenKey, snapshot);
       checkpoint = {
         ...checkpoint,
         nextKey: otherKey === checkpoint.protectedKey ? writtenKey : otherKey,
@@ -369,7 +400,7 @@ export const chatMiddleware = (store: Store) => {
       };
       // A successful Clear must also replace the snapshot used for fallback.
       if (cleared) {
-        await storage.set(otherKey, snapshot);
+        await writeChatHistory(otherKey, snapshot);
         checkpoint.protectedKey = undefined;
         checkpoint.nextKey = otherKey;
       }
@@ -390,8 +421,7 @@ export const chatMiddleware = (store: Store) => {
     }
   };
   chatRenderer.events.on('mounted', flushPendingSave);
-  const sequences: number[] = [];
-  const sequences_requested: number[] = [];
+  const sequences = new SequenceTracker();
   chatRenderer.events.on('batchProcessed', (countByType) => {
     // Use this flag to workaround unread messages caused by
     // loading them from storage. Side effect of that, is that
@@ -435,37 +465,15 @@ export const chatMiddleware = (store: Store) => {
         return;
       }
 
-      const sequence: number = payload_obj.sequence;
-      if (sequences.includes(sequence)) {
-        return;
+      const { show, request } = sequences.receive(payload_obj.sequence);
+      for (const missing of request) {
+        Byond.sendMessage('chat/resend', missing);
       }
-
-      const sequence_count = sequences.length;
-      seq_check: if (sequence_count > 0) {
-        if (sequences_requested.includes(sequence)) {
-          sequences_requested.splice(sequences_requested.indexOf(sequence), 1);
-          // if we are receiving a message we requested, we can stop reliability checks
-          break seq_check;
+      if (show) {
+        chatRenderer.processBatch([payload_obj.content]);
+        if (++messageChanges === 1 && checkpoint) {
+          void saveChat();
         }
-
-        // cannot do reliability if we don't have any messages
-        const expected_sequence = sequences[sequence_count - 1] + 1;
-        if (sequence !== expected_sequence) {
-          for (
-            let requesting = expected_sequence;
-            requesting < sequence;
-            requesting++
-          ) {
-            sequences_requested.push(requesting);
-            Byond.sendMessage('chat/resend', requesting);
-          }
-        }
-      }
-
-      chatRenderer.processBatch([payload_obj.content]);
-      sequences.push(sequence);
-      if (++messageChanges === 1 && checkpoint) {
-        void saveChat();
       }
       return;
     }

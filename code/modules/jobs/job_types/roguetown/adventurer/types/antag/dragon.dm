@@ -39,7 +39,7 @@
 		if(H.mind && !H.mind.has_antag_datum(/datum/antagonist/dragon))
 			var/datum/antagonist/new_antag = new /datum/antagonist/dragon()
 			H.mind.add_antag_datum(new_antag)
-			H.verbs |= /mob/living/carbon/human/proc/dragon_inspect_skin
+			add_verb(H, /mob/living/carbon/human/proc/dragon_inspect_skin)
 
 
 /mob/living/carbon/human/proc/apply_dragon_bark()

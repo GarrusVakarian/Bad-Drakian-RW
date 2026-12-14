@@ -259,12 +259,12 @@
 	list_reagents = list(/datum/reagent/consumable/ethanol/nred = 50)
 	desc = "A bottle with the City of Norwandine cork-seal. A red ale brewed to perfection in the lands of Hammerhold."
 
-/obj/item/reagent_containers/glass/bottle/rogue/beer/gronnmead
+/obj/item/reagent_containers/glass/bottle/rogue/beer/hammerholdmead
 	name = "Bottle of Shieldmaiden Mead"
 	icon = 'icons/obj/alcohol.dmi'
 	icon_state = "red_wine"
-	list_reagents = list(/datum/reagent/consumable/ethanol/gronnmead = 50)
-	desc = "A bottle with a Shieldmaiden Berewrey cork-seal. A deep red honey-wine, refined with the red berries native to Gronns highlands."
+	list_reagents = list(/datum/reagent/consumable/ethanol/hammerholdmead = 50)
+	desc = "A bottle with a Shieldmaiden Brewery cork-seal. A deep red honey-wine, refined with the red berries native to the Hammerholdian highlands."
 
 /obj/item/reagent_containers/glass/bottle/rogue/beer/avarmead
 	name = "Bottle of Golden Mead"
@@ -368,9 +368,9 @@
 	list_reagents = list(/datum/reagent/consumable/ethanol/nred = 75)
 	desc = "A clay bottle with the City of Norwandine cork-seal. A red ale brewed to perfection in the lands of Hammerhold."
 
-/obj/item/reagent_containers/glass/bottle/claybottle/gronnmead
-	list_reagents = list(/datum/reagent/consumable/ethanol/gronnmead = 75)
-	desc = "A clay bottle with a Shieldmaiden Berewrey cork-seal. A deep red honey-wine, refined with the red berries native to Gronns highlands."
+/obj/item/reagent_containers/glass/bottle/claybottle/hammerholdmead
+	list_reagents = list(/datum/reagent/consumable/ethanol/hammerholdmead = 75)
+	desc = "A clay bottle with a Shieldmaiden Brewery cork-seal. A deep red honey-wine, refined with the red berries native to the Hammerholdian highlands."
 
 /obj/item/reagent_containers/glass/bottle/claybottle/whitewine
 	list_reagents = list(/datum/reagent/consumable/ethanol/whitewine = 75)
@@ -379,3 +379,10 @@
 /obj/item/reagent_containers/glass/bottle/rogue/emberwine
 	list_reagents = list(/datum/reagent/consumable/ethanol/beer/emberwine = 24)
 	desc = "A bottle with an unmarked, tannin-tinted cork-seal. Zybantine red or another such cheap wine, in all likelihood."
+
+// Legacy paths used by existing maps or saved data.
+/obj/item/reagent_containers/glass/bottle/rogue/beer/gronnmead
+	parent_type = /obj/item/reagent_containers/glass/bottle/rogue/beer/hammerholdmead
+
+/obj/item/reagent_containers/glass/bottle/claybottle/gronnmead
+	parent_type = /obj/item/reagent_containers/glass/bottle/claybottle/hammerholdmead

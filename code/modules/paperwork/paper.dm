@@ -8,7 +8,7 @@
 #ifdef TESTSERVER
 
 /client/verb/textperp()
-	set category = "PAPER"
+	set category = "IC.Paper"
 	set name = "textper+"
 	set desc = ""
 
@@ -25,7 +25,7 @@
 			P.read(mob)
 
 /client/verb/textperm()
-	set category = "PAPER"
+	set category = "IC.Paper"
 	set name = "textper-"
 	set desc = ""
 
@@ -146,7 +146,7 @@
 
 	var/chunk_html = null
 	if(length(chunk_input))
-		chunk_html = parsepencode(chunk_input, P, user, FALSE, sanitize_writer_font(writer_font))
+		chunk_html = parsepencode(html_encode(chunk_input), P, user, FALSE, sanitize_writer_font(writer_font))
 		if(!chunk_html)
 			to_chat(user, span_warning("I have nothing to add."))
 			return FALSE
@@ -184,7 +184,7 @@
 
 	var/obj/item/P = get_writer_tool(user)
 	var/saved_fields = fields
-	var/chunk_preview = parsepencode(writer_draft, P, user, FALSE, sanitize_writer_font(writer_font))
+	var/chunk_preview = parsepencode(html_encode(writer_draft), P, user, FALSE, sanitize_writer_font(writer_font))
 	fields = saved_fields
 	if(!chunk_preview)
 		return preview
@@ -225,6 +225,7 @@
 /obj/item/paper/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
+		writer_action_seq = 0
 		ui = new(user, src, "PaperWriterPanel", "Letter Editor")
 		ui.set_autoupdate(FALSE)
 		ui.open()

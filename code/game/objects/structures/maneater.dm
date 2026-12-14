@@ -180,7 +180,7 @@
 /mob/living/carbon/human/proc/maneater_encounter_allowed()
 	return !QDELETED(src) && stat == CONSCIOUS && client?.prefs?.maneater_encounters && erp_panel_enabled() && accepts_oviposition() && can_do_sex()
 
-/// Called by each of the three preferences that permit the alternate encounter.
+/// Called when an encounter preference changes.
 /mob/living/carbon/human/proc/recheck_maneater_consent()
 	var/obj/structure/flora/roguegrass/maneater/real/plant = buckled
 	if(istype(plant) && plant.encounter_victim == src && !maneater_encounter_allowed())
@@ -333,7 +333,7 @@
 	var/list/excluded = list()
 	for(var/mob/observer in hearers(DEFAULT_MESSAGE_RANGE, victim))
 		var/datum/preferences/preferences = observer.client?.prefs
-		if(!preferences?.sexable || !preferences.accept_oviposition || (extreme_only && !preferences.extreme_erp))
+		if(!preferences?.sexable || !preferences.oviposition_content || (extreme_only && !preferences.extreme_erp))
 			excluded += observer
 	victim.visible_message(message, self_message, ignored_mobs = excluded)
 

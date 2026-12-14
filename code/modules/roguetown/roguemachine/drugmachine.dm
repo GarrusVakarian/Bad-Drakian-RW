@@ -185,7 +185,8 @@
 			var/O = text2path(params["ref"])
 			if(!ispath(O) || !(O in held_items))
 				return TRUE
-			var/base = held_items[O]["PRICE"]
+			var/list/product = held_items[O]
+			var/base = product["PRICE"]
 			if(!base)
 				return TRUE
 			var/tax_amt = FLOOR(SStreasury.get_tax_rate(TAX_CATEGORY_IMPORT_TARIFF) * base, 1)
@@ -220,8 +221,10 @@
 					record_round_statistic(STATS_TAXES_COLLECTED, tax_amt)
 					record_round_statistic(STATS_REVENUE_IMPORT_TARIFF, tax_amt)
 					tariff_collected_here += tax_amt
-			var/obj/item/I = new O(get_turf(src))
-			H.put_in_hands(I)
+			var/turf/delivery = get_turf(src)
+			H.put_in_hands(new O(delivery))
+			for(var/item_type as anything in product["EXTRAS"])
+				H.put_in_hands(new item_type(delivery))
 			return TRUE
 		if("toggle_tax")
 			if(H.job != "Bathmaster")
@@ -358,6 +361,17 @@
 	held_items[/obj/item/reagent_containers/glass/bottle/alchemical/fermented_crab] = list("PRICE" = rand(50,70), "NAME" = "fermented crab")
 	// azure peak addition end
 	held_items[/obj/item/reagent_containers/glass/bottle/rogue/emberwine] = list("PRICE" = rand(100,140),"NAME" = "unlabeled emberwine")
+
+	held_items[/obj/item/clothing/mask/rogue/horsey] = list(
+		"PRICE" = 80,
+		"NAME" = "Bit, Blinders & Barding (full set)",
+		"EXTRAS" = list(
+			/obj/item/clothing/head/roguetown/horsey,
+			/obj/item/clothing/gloves/roguetown/leather/horsey,
+			/obj/item/clothing/shoes/roguetown/boots/horsey,
+			/obj/item/clothing/suit/roguetown/armor/leather/studded/bikini/horsey,
+		),
+	)
 
 #undef DRUGRADE_MONEYA
 #undef DRUGRADE_MONEYB

@@ -42,8 +42,8 @@
 		if(H.mind && !H.mind.has_antag_datum(/datum/antagonist/gnoll))
 			var/datum/antagonist/new_antag = new /datum/antagonist/gnoll()
 			H.mind.add_antag_datum(new_antag)
-			H.verbs |= /mob/living/carbon/human/proc/gnoll_inspect_skin
-			H.verbs |= /mob/living/carbon/human/proc/gnoll_view_tracked_char
+			add_verb(H, /mob/living/carbon/human/proc/gnoll_inspect_skin)
+			add_verb(H, /mob/living/carbon/human/proc/gnoll_view_tracked_char)
 
 
 /mob/living/carbon/human/proc/apply_gnoll_preferences(initial_setup = TRUE, keep_name = FALSE, load_character_anatomy = TRUE)
@@ -166,7 +166,9 @@
 	return TRUE
 
 /mob/living/carbon/human/proc/apply_gnoll_anatomy(datum/preferences/character_prefs, load_character_anatomy, live_refresh = FALSE)
-	apply_form_anatomy(character_prefs, character_prefs.gnoll_prefs.genitals, load_character_anatomy, live_refresh)
+	var/datum/gnoll_prefs/prefs = character_prefs.gnoll_prefs
+	var/pintle_type = prefs.pintle_style == "sledge" ? /obj/item/organ/penis/gnoll_sledge : /obj/item/organ/penis/knotted/big
+	apply_form_anatomy(character_prefs, prefs.genitals, load_character_anatomy, live_refresh, pintle_type)
 
 /mob/living/carbon/human/proc/reset_gnoll_sprite_scale()
 	if(!dna?.features)
@@ -227,7 +229,7 @@
 
 /mob/living/carbon/human/proc/gnoll_inspect_skin()
 	set name = "Inspect Pelt"
-	set category = "Gnoll"
+	set category = "RoleUnique.Gnoll"
 	set desc = "Examine your gnoll skin armor"
 	if(!istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor))
 		to_chat(src, span_warning("You don't have any gnoll skin armor to inspect!"))
@@ -237,7 +239,7 @@
 
 /mob/living/carbon/human/proc/gnoll_view_tracked_char()
 	set name = "Remember Your Prey"
-	set category = "Gnoll"
+	set category = "RoleUnique.Gnoll"
 	set desc = "View your Track target's flavortext panel."
 	var/datum/antagonist/gnoll/gnoll_antag = mind?.has_antag_datum(/datum/antagonist/gnoll)
 	if(!gnoll_antag)

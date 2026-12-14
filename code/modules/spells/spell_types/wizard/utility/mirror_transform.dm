@@ -10,7 +10,7 @@
 	releasedrain = 35
 	chargedrain = 1  // Fixed from chargeddrain to chargedrain
 	chargetime = 10
-	recharge_time = 300 SECONDS
+	recharge_time = 150 SECONDS
 	warnie = "spellwarning"
 	no_early_release = TRUE
 	movement_interrupt = FALSE
@@ -33,34 +33,86 @@
 
 	ADD_TRAIT(H, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
 	H.visible_message(span_notice("[H]'s reflection shimmers briefly."), span_notice("You feel a connection to mirrors forming..."))
-	
-	addtimer(CALLBACK(src, PROC_REF(remove_mirror_magic), H), 5 MINUTES)
-	return TRUE  // Return TRUE for successful cast
 
-/obj/effect/proc_holder/spell/invoked/mirror_transform/proc/remove_mirror_magic(mob/living/carbon/human/H)
-	if(!QDELETED(H))
-		REMOVE_TRAIT(H, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
-		to_chat(H, span_warning("Your connection to mirrors fades away."))
+	addtimer(CALLBACK(H, TYPE_PROC_REF(/mob/living/carbon/human, remove_mirror_magic)), 5 MINUTES, TIMER_UNIQUE | TIMER_OVERRIDE)
+	return TRUE
 
-/proc/perform_mirror_transform(mob/living/carbon/human/H, datum/instant_transform_session/session, obj/reflection_source)
-	// Handles the actual appearance changing part of the spell. For reasons unknown to man, this previously lived exclusively on the mirror object.
-	var/guarded = !isnull(session)
-	if(!H || (guarded && (QDELETED(session) || !session.is_valid(H))))
+/mob/living/carbon/human/proc/remove_mirror_magic()
+	REMOVE_TRAIT(src, TRAIT_MIRROR_MAGIC, TRAIT_GENERIC)
+	to_chat(src, span_warning("Your connection to mirrors fades away."))
+
+/mob/living/carbon/human
+	var/datum/instant_transform_session/appearance_editor
+
+/// Mirror, water and Ooze Reshape use the cosmetic editor. Instant Transform supplies its own session.
+/proc/perform_mirror_transform(mob/living/carbon/human/H, datum/instant_transform_session/session, atom/reflection_source)
+	if(QDELETED(H) || (!QDELETED(H.appearance_editor) && H.appearance_editor.is_valid(H)))
 		return
+	var/instant = !isnull(session)
+	if(!instant)
+		session = new(H, reflection_source)
+	if(!QDELETED(session) && session.is_valid(H))
+		H.appearance_editor = session
+		open_mirror_appearance_editor(H, session, instant)
+		if(!QDELETED(H) && H.appearance_editor == session)
+			H.appearance_editor = null
+	if(!instant)
+		qdel(session)
+
+/proc/open_mirror_appearance_editor(mob/living/carbon/human/H, datum/instant_transform_session/session, guarded)
 	var/should_update = FALSE
 	var/force_bodypart_update = FALSE
-	var/list/choices = list("reset appearance", "hairstyle", "facial hairstyle", "accessory", "pubes", "pits", "face detail", "crest", "horns", "horn color", "ears", "ear color one", "ear color two", "tail", "tail color one", "tail color two", "tail feature", "tail feature color", "wings", "wing color one", "wing color two", "frills", "frill color", "antennas", "antenna color", "snout", "snout color", "head feature", "head feature color", "neck feature", "neck feature color", "back feature", "back feature color", "descriptors", "hair color", "facial hair color", "eye color", "skin color", "mutant color", "mutant color 2", "mutant color 3", "natural gradient", "natural gradient color", "dye gradient", "dye gradient color", "penis", "penis color", "penis color 2", "testicles", "testicles color", "breasts", "breasts color", "vagina", "vagina color", "breast size", "penis size", "testicle size")
-	if(session)
+	var/static/list/organ_categories = list(
+		"antennae" = ORGAN_SLOT_ANTENNAS, "back feature" = ORGAN_SLOT_BACK_FEATURE,
+		"breasts" = ORGAN_SLOT_BREASTS, "ears" = ORGAN_SLOT_EARS, "frills" = ORGAN_SLOT_FRILLS,
+		"head feature" = ORGAN_SLOT_HEAD_FEATURE, "horns" = ORGAN_SLOT_HORNS,
+		"neck feature" = ORGAN_SLOT_NECK_FEATURE, "penis" = ORGAN_SLOT_PENIS,
+		"snout" = ORGAN_SLOT_SNOUT, "tail" = ORGAN_SLOT_TAIL, "tail feature" = ORGAN_SLOT_TAIL_FEATURE,
+		"testicles" = ORGAN_SLOT_TESTICLES, "vagina" = ORGAN_SLOT_VAGINA, "wings" = ORGAN_SLOT_WINGS,
+	)
+	var/list/choices = list("reset appearance", "descriptors", "mutant color", "mutant color 2", "mutant color 3")
+	var/obj/item/bodypart/chest = H.get_bodypart(BODY_ZONE_CHEST)
+	if(chest)
+		choices += "pits"
+	if(session.expected_head)
+		choices += list("accessory", "crest", "dye gradient", "dye gradient color", "eye color",
+			"face detail", "facial hair color", "facial hairstyle", "hair color", "hairstyle",
+			"natural gradient", "natural gradient color")
+	var/obj/item/bodypart/taur/taur = session.expected_taur
+	if(chest && !taur)
+		choices += "pubes"
+	if(H.dna.species.use_skintones)
+		choices += "skin color"
+	if(taur?.has_taur_color)
+		choices += "taur color"
+		if(taur.taur_markings_state)
+			choices += "taur markings color"
+		if(taur.taur_tertiary_state)
+			choices += "taur accent color"
+	if(!guarded)
+		for(var/category in organ_categories)
+			if(H.getorganslot(organ_categories[category]))
+				choices += category
+		choices = sort_list(choices)
+	if(guarded)
 		choices = list(
 			"penis", "penis size", "penis color", "penis color 2",
 			"testicles", "testicle size", "testicles color",
 			"vagina", "vagina color", "breasts", "breast size", "breasts color", "hairstyle",
 		)
-	var/chosen = input(H, "Change what?", "Appearance") as null|anything in choices
-	if(guarded && (QDELETED(session) || !session.is_valid(H)))
+	var/list/labels = list()
+	for(var/key in choices)
+		labels[capitalize(key)] = key
+	var/label = input(H, "Change what?", "Appearance") as null|anything in labels
+	var/chosen = label ? labels[label] : null
+	if(QDELETED(session) || !session.is_valid(H))
 		return
 
 	if(!(chosen in choices))
+		return
+
+	if(!guarded && organ_categories[chosen])
+		edit_mirror_organ_appearance(H, session, organ_categories[chosen], label)
 		return
 
 	if(guarded)
@@ -88,49 +140,31 @@
 
 	switch(chosen)
 		if("reset appearance")
-			if(!H.client || !H.client.prefs)
-				to_chat(H, span_warning("You don't have character preferences saved!"))
+			var/datum/preferences/prefs = H.client.prefs
+			if(!can_reset_mirror_appearance(H, prefs))
+				to_chat(H, span_warning("Load this character's original slot to reset its appearance."))
 				return
-			
-			// Verify this is the same character by checking if the preference slot's name matches
-			if(H.client.prefs.real_name != H.real_name)
-				to_chat(H, span_warning("You can only reset to the appearance of the character you are currently playing!"))
+			var/list/installed_organs = H.internal_organs.Copy()
+			var/list/attached_limbs = H.bodyparts.Copy()
+			var/confirm = alert(H, "Restore saved colors, styling and descriptors on your current body?", "Reset Appearance", "Yes", "No")
+			if(confirm != "Yes" || QDELETED(session) || !session.is_valid(H) || !can_reset_mirror_appearance(H, prefs))
 				return
-			
-			var/confirm = alert(H, "Reset your appearance to match your character preferences? This will reapply all physical features, colors, and descriptors but won't change your name, skills, or abilities.", "Reset Appearance", "Yes", "No")
-			if(confirm != "Yes")
+			if(length(installed_organs) != length(H.internal_organs) || length(installed_organs - H.internal_organs))
 				return
-			
-			if(!H.client || !H.client.prefs)
+			if(length(attached_limbs) != length(H.bodyparts) || length(attached_limbs - H.bodyparts))
 				return
-			
-			// Double-check after the alert (in case player switched slots)
-			if(H.client.prefs.real_name != H.real_name)
-				to_chat(H, span_warning("You can only reset to the appearance of the character you are currently playing!"))
-				return
-			
-			// Store the original name, age, and other non-physical attributes
-			var/original_name = H.real_name
-			var/original_age = H.age
-			
-			// Apply preferences but only physical appearance
-			// We'll manually restore what we don't want changed
-			H.client.prefs.copy_to(H, icon_updates = FALSE, roundstart_checks = FALSE, character_setup = TRUE)
-			
-			// Restore non-physical attributes
-			H.real_name = original_name
-			H.name = original_name
-			H.dna.real_name = original_name
-			if(H.mind)
-				H.mind.name = original_name
-			H.age = original_age
-			
-			// Update visuals
-			H.update_body()
-			H.update_hair()
-			H.update_body_parts(TRUE)
-			
+			reset_mirror_appearance(H, prefs)
 			to_chat(H, span_notice("Your appearance has been reset to match your character preferences."))
+			should_update = TRUE
+
+		if("taur color", "taur markings color", "taur accent color")
+			var/static/list/color_vars = list("taur color" = "taur_color",
+				"taur markings color" = "taur_markings", "taur accent color" = "taur_tertiary")
+			var/color_var = color_vars[chosen]
+			var/new_color = color_pick_sanitized(H, "Choose your [chosen]", "Taur Colors", taur.vars[color_var])
+			if(!new_color || QDELETED(session) || !session.is_valid(H))
+				return
+			taur.vars[color_var] = new_color
 			should_update = TRUE
 
 		if("hairstyle")
@@ -142,7 +176,7 @@
 				valid_hairstyles[hair.name] = hair_type
 
 			var/new_style = input(H, "Choose your hairstyle", "Hair Styling") as null|anything in valid_hairstyles
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
@@ -178,12 +212,11 @@
 
 						head.remove_bodypart_feature(current_hair)
 						head.add_bodypart_feature(new_hair)
-						H.update_hair()
 						should_update = TRUE
 
 		if("hair color")
 			var/new_hair_color = color_pick_sanitized(H, "Choose your hair color", "Hair Color", H.hair_color)
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_hair_color)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
@@ -211,15 +244,11 @@
 						head.remove_bodypart_feature(current_hair)
 						head.add_bodypart_feature(new_hair)
 
-						H.dna.species.handle_body(H)
-						H.update_body()
-						H.update_hair()
-						H.update_body_parts()
 						should_update = TRUE
 
 		if("facial hair color")
 			var/new_facial_hair_color = color_pick_sanitized(H, "Choose your facial hair color", "Facial Hair Color", H.facial_hair_color)
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_facial_hair_color)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
@@ -248,60 +277,50 @@
 						should_update = TRUE
 
 		if("eye color")
+			session.watch_organ(ORGAN_SLOT_EYES)
 			var/new_eye_color = color_pick_sanitized(H, "Choose your eye color", "Eye Color", H.eye_color)
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_eye_color)
 				new_eye_color = sanitize_hexcolor(new_eye_color, 6, TRUE)
 				var/obj/item/organ/eyes/eyes = H.getorganslot(ORGAN_SLOT_EYES)
 				if(eyes)
-					if(!guarded)
-						eyes.Remove(H)
 					eyes.eye_color = new_eye_color
-					if(!guarded)
-						eyes.Insert(H, TRUE, FALSE)
 				H.eye_color = new_eye_color
 				H.dna.features["eye_color"] = new_eye_color
 				H.dna.update_ui_block(DNA_EYE_COLOR_BLOCK)
-				if(guarded)
-					H.dna.species.handle_body(H)
-				H.update_body_parts()
 				should_update = TRUE
 
 		if("skin color")
 			var/new_color = color_pick_sanitized(H, "Choose your skin color", "Skin Color", H.skin_tone)
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_color)
 				H.skin_tone = new_color
-				H.update_body()
 				should_update = TRUE
 
 		if("mutant color")
 			var/new_color = color_pick_sanitized(H, "Choose your mutant color", "Mutant Color", H.dna.features["mcolor"] || "#FFFFFF")
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_color)
 				H.dna.features["mcolor"] = new_color
-				H.update_body()
 				should_update = TRUE
 
 		if("mutant color 2")
 			var/new_color = color_pick_sanitized(H, "Choose your mutant color 2", "Mutant Color 2", H.dna.features["mcolor2"] || "#FFFFFF")
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_color)
 				H.dna.features["mcolor2"] = new_color
-				H.update_body()
 				should_update = TRUE
 
 		if("mutant color 3")
 			var/new_color = color_pick_sanitized(H, "Choose your mutant color 3", "Mutant Color 3", H.dna.features["mcolor3"] || "#FFFFFF")
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_color)
 				H.dna.features["mcolor3"] = new_color
-				H.update_body()
 				should_update = TRUE
 
 		if("natural gradient")
@@ -311,7 +330,7 @@
 				valid_gradients[gradient_type] = gradient_type
 
 			var/new_style = input(H, "Choose your natural gradient", "Hair Gradient") as null|anything in valid_gradients
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
@@ -340,7 +359,7 @@
 
 		if("natural gradient color")
 			var/new_gradient_color = color_pick_sanitized(H, "Choose your natural gradient color", "Natural Gradient Color", H.hair_color)
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_gradient_color)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
@@ -377,7 +396,7 @@
 				valid_gradients[gradient_type] = gradient_type
 
 			var/new_style = input(H, "Choose your dye gradient", "Hair Gradient") as null|anything in valid_gradients
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
@@ -406,7 +425,7 @@
 
 		if("dye gradient color")
 			var/new_gradient_color = color_pick_sanitized(H, "Choose your dye gradient color", "Dye Gradient Color", H.hair_color)
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_gradient_color)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
@@ -444,7 +463,7 @@
 				valid_facial_hairstyles[facial.name] = facial_type
 
 			var/new_style = input(H, "Choose your facial hairstyle", "Hair Styling") as null|anything in valid_facial_hairstyles
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
@@ -468,7 +487,6 @@
 
 						head.remove_bodypart_feature(current_facial)
 						head.add_bodypart_feature(new_facial)
-						H.update_hair()
 						should_update = TRUE
 
 		if("accessory")
@@ -479,7 +497,7 @@
 				valid_accessories[acc.name] = accessory_type
 
 			var/new_style = input(H, "Choose your accessory", "Accessory Styling") as null|anything in valid_accessories
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
@@ -506,17 +524,9 @@
 			var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
 			if(!head)
 				return
-			var/client/selecting_client = H.client
 			var/new_detail = input(H, "Choose your face detail", "Face Detail") as null|anything in valid_details
-			if(QDELETED(H) || H.client != selecting_client || H.get_bodypart(BODY_ZONE_HEAD) != head)
+			if(QDELETED(session) || !session.is_valid(H))
 				return
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
-				return
-			if(reflection_source)
-				if(QDELETED(reflection_source) || reflection_source.obj_broken || !HAS_TRAIT(H, TRAIT_MIRROR_MAGIC) || !H.canUseTopic(reflection_source, BE_CLOSE, FALSE, NO_TK))
-					return
-				if(istype(reflection_source, /obj/item/handmirror) && !(reflection_source in H.held_items))
-					return
 			if(new_detail)
 				// Remove existing face detail if any
 				for(var/datum/bodypart_feature/face_detail/old_detail in head.bodypart_features)
@@ -541,9 +551,10 @@
 				valid_pubes[pube_accessory.name] = pubes_type
 
 			var/new_pubes = input(H, "Style your pubic hair", "Pube Styling") as null|anything in valid_pubes
+			if(QDELETED(session) || !session.is_valid(H))
+				return
 			if(new_pubes)
-				var/obj/item/bodypart/chest = H.get_bodypart(BODY_ZONE_CHEST)
-				if(chest)
+				if(chest == H.get_bodypart(BODY_ZONE_CHEST))
 					var/datum/bodypart_feature/pubes/current_pubes
 					for(var/datum/bodypart_feature/pubes/pubes_feature in chest.bodypart_features)
 						current_pubes = pubes_feature
@@ -586,9 +597,10 @@
 				valid_pits[pits_accessory.name] = pits_type
 
 			var/new_pits = input(H, "Style your armpit hair", "Pithair Styling") as null|anything in valid_pits
+			if(QDELETED(session) || !session.is_valid(H))
+				return
 			if(new_pits)
-				var/obj/item/bodypart/chest = H.get_bodypart(BODY_ZONE_CHEST)
-				if(chest)
+				if(chest == H.get_bodypart(BODY_ZONE_CHEST))
 					var/datum/bodypart_feature/pits/current_pits
 					for(var/datum/bodypart_feature/pits/pits_feature in chest.bodypart_features)
 						current_pits = pits_feature
@@ -637,7 +649,7 @@
 				)
 
 			var/new_style = input(H, "Choose your penis type", "Penis Customization") as null|anything in valid_penis_types
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_style)
 				if(new_style == "none")
@@ -645,7 +657,6 @@
 					if(penis)
 						penis.Remove(H)
 						qdel(penis)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/list/selection = valid_penis_types[new_style]
@@ -682,46 +693,7 @@
 					if(guarded)
 						// Default palette resolution needs the installed organ's owner.
 						penis.set_accessory_type(penis.accessory_type, new_colors)
-					H.update_body()
 					should_update = TRUE
-
-		if("penis color")
-			var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
-			if(penis)
-				var/list/current_colors = list()
-				if(penis.accessory_colors)
-					current_colors = color_string_to_list(penis.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF", H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your primary penis color", "Penis Color", current_colors[1])
-				if(new_color)
-					penis.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					penis.accessory_colors = color_list_to_string(current_colors)
-					penis.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have a penis!"))
-
-		if("penis color 2")
-			var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
-			if(penis)
-				var/list/current_colors = list()
-				if(penis.accessory_colors)
-					current_colors = color_string_to_list(penis.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF", H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your secondary penis color (sheath/detail)", "Penis Color 2", current_colors[2])
-				if(new_color)
-					penis.Remove(H)
-					current_colors[2] = sanitize_hexcolor(new_color, 6, TRUE)
-					penis.accessory_colors = color_list_to_string(current_colors)
-					penis.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have a penis!"))
 
 		if("testicles")
 			var/list/valid_testicle_types = list("none")
@@ -730,7 +702,7 @@
 				valid_testicle_types[testicles.name] = testicle_path
 
 			var/new_style = input(H, "Choose your testicles type", "Testicles Customization") as null|anything in valid_testicle_types
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_style)
 				if(new_style == "none")
@@ -738,7 +710,6 @@
 					if(testicles)
 						testicles.Remove(H)
 						qdel(testicles)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/testicles/testicles = H.getorganslot(ORGAN_SLOT_TESTICLES)
@@ -751,27 +722,7 @@
 						testicles.accessory_type = valid_testicle_types[new_style]
 						// Use build_colors_for_accessory to properly set colors from character
 						testicles.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
-
-		if("testicles color")
-			var/obj/item/organ/testicles/testicles = H.getorganslot(ORGAN_SLOT_TESTICLES)
-			if(testicles)
-				var/list/current_colors = list()
-				if(testicles.accessory_colors)
-					current_colors = color_string_to_list(testicles.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your testicles color", "Testicles Color", current_colors[1])
-				if(new_color)
-					testicles.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					testicles.accessory_colors = color_list_to_string(current_colors)
-					testicles.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have testicles!"))
 
 		if("breasts")
 			var/list/valid_breast_types = list("none")
@@ -782,7 +733,7 @@
 				valid_breast_types[breasts.name] = breast_path
 
 			var/new_style = input(H, "Choose your breast type", "Breast Customization") as null|anything in valid_breast_types
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 
 			if(new_style)
@@ -791,7 +742,6 @@
 					if(breasts)
 						breasts.Remove(H)
 						qdel(breasts)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
@@ -808,27 +758,7 @@
 					var/datum/sprite_accessory/breasts/style = SPRITE_ACCESSORY(breasts.accessory_type)
 					if(breasts.breast_size > MAX_STANDARD_BREASTS_SIZE && breasts.breast_size > style.max_size)
 						breasts.set_breast_size(style.max_size)
-					H.update_body()
 					should_update = TRUE
-
-		if("breasts color")
-			var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
-			if(breasts)
-				var/list/current_colors = list()
-				if(breasts.accessory_colors)
-					current_colors = color_string_to_list(breasts.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your breasts color", "Breasts Color", current_colors[1])
-				if(new_color)
-					breasts.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					breasts.accessory_colors = color_list_to_string(current_colors)
-					breasts.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have breasts!"))
 
 		if("vagina")
 			var/list/valid_vagina_types = list("none")
@@ -837,7 +767,7 @@
 				valid_vagina_types[vagina.name] = vagina_path
 
 			var/new_style = input(H, "Choose your vagina type", "Vagina Customization") as null|anything in valid_vagina_types
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 
 			if(new_style)
@@ -846,7 +776,6 @@
 					if(vagina)
 						vagina.Remove(H)
 						qdel(vagina)
-						H.update_body()
 						should_update = TRUE
 				else
 					var/obj/item/organ/vagina/vagina = H.getorganslot(ORGAN_SLOT_VAGINA)
@@ -859,27 +788,7 @@
 						vagina.accessory_type = valid_vagina_types[new_style]
 						// Use build_colors_for_accessory to properly set colors from character
 						vagina.build_colors_for_accessory(null)
-					H.update_body()
 					should_update = TRUE
-
-		if("vagina color")
-			var/obj/item/organ/vagina/vagina = H.getorganslot(ORGAN_SLOT_VAGINA)
-			if(vagina)
-				var/list/current_colors = list()
-				if(vagina.accessory_colors)
-					current_colors = color_string_to_list(vagina.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your vagina color", "Vagina Color", current_colors[1])
-				if(new_color)
-					vagina.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					vagina.accessory_colors = color_list_to_string(current_colors)
-					vagina.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have a vagina!"))
 
 		if("breast size")
 			var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
@@ -888,28 +797,26 @@
 			var/accessory_type = breasts.accessory_type
 			var/list/sizes = get_breast_size_options(accessory_type)
 			var/new_size = input(H, "Choose your breast size", "Breast Size", find_key_by_value(sizes, breasts.breast_size)) as null|anything in sizes
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if((new_size in sizes) && H.getorganslot(ORGAN_SLOT_BREASTS) == breasts && breasts.accessory_type == accessory_type)
 				breasts.set_breast_size(sizes[new_size])
-				H.update_body()
 				should_update = TRUE
 
 		if("penis size")
 			var/new_size = input(H, "Choose your penis size", "Penis Size") as null|anything in GLOB.named_penis_sizes
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_size)
 				var/obj/item/organ/penis/penis = H.getorganslot(ORGAN_SLOT_PENIS)
 				if(penis)
 					penis.penis_size = GLOB.named_penis_sizes[new_size]
-					H.update_body()
 					should_update = TRUE
 
 		if("testicle size")
 			var/list/testicle_sizes = list("small", "average", "large")
 			var/new_size = input(H, "Choose your testicle size", "Testicle Size") as null|anything in testicle_sizes
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_size)
 				var/obj/item/organ/testicles/testicles = H.getorganslot(ORGAN_SLOT_TESTICLES)
@@ -924,521 +831,7 @@
 							size_num = 3
 
 					testicles.ball_size = size_num
-					H.update_body()
 					should_update = TRUE
-
-		if("tail")
-			var/list/valid_tails = list("none")
-			for(var/tail_path in subtypesof(/datum/sprite_accessory/tail))
-				var/datum/sprite_accessory/tail/tail = new tail_path()
-				valid_tails[tail.name] = tail_path
-
-			var/new_style = input(H, "Choose your tail", "Tail Customization") as null|anything in valid_tails
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/tail/tail = H.getorganslot(ORGAN_SLOT_TAIL)
-					if(tail)
-						tail.Remove(H)
-						qdel(tail)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/tail/tail = H.getorganslot(ORGAN_SLOT_TAIL)
-					var/new_accessory_type = valid_tails[new_style]
-					var/wants_tail_maw = new_accessory_type == /datum/sprite_accessory/tail/manticore
-					if(!tail || wants_tail_maw != istype(tail, /obj/item/organ/tail/manticore))
-						var/new_tail_type = wants_tail_maw ? /obj/item/organ/tail/manticore : /obj/item/organ/tail/anthro
-						tail = new new_tail_type()
-						tail.Insert(H, TRUE, FALSE)
-					tail.accessory_type = new_accessory_type
-					// Use build_colors_for_accessory to properly set colors from character
-					tail.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("tail color one")
-			var/obj/item/organ/tail/tail = H.getorganslot(ORGAN_SLOT_TAIL)
-			if(tail)
-				var/list/current_colors = list()
-				if(tail.accessory_colors)
-					current_colors = color_string_to_list(tail.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF", H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your primary tail color", "Tail Color One", current_colors[1])
-				if(new_color)
-					tail.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					tail.accessory_colors = color_list_to_string(current_colors)
-					tail.Insert(H, TRUE, FALSE)
-					H.dna.features["tail_color"] = current_colors[1]  // Update DNA features
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have a tail!"))
-
-		if("tail color two")
-			var/obj/item/organ/tail/tail = H.getorganslot(ORGAN_SLOT_TAIL)
-			if(tail)
-				var/list/current_colors = list()
-				if(tail.accessory_colors)
-					current_colors = color_string_to_list(tail.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF", H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your secondary tail color", "Tail Color Two", current_colors[2])
-				if(new_color)
-					tail.Remove(H)
-					current_colors[2] = sanitize_hexcolor(new_color, 6, TRUE)
-					tail.accessory_colors = color_list_to_string(current_colors)
-					tail.Insert(H, TRUE, FALSE)
-					H.dna.features["tail_color2"] = current_colors[2]  // Update DNA features
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have a tail!"))
-		if("ears")
-			var/list/valid_ears = list("none")
-			for(var/ears_path in subtypesof(/datum/sprite_accessory/ears))
-				var/datum/sprite_accessory/ears/ears = new ears_path()
-				valid_ears[ears.name] = ears_path
-
-			var/new_style = input(H, "Choose your ears", "Ears Customization") as null|anything in valid_ears
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
-					if(ears)
-						ears.Remove(H)
-						qdel(ears)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
-					if(!ears)
-						ears = new /obj/item/organ/ears()
-						ears.Insert(H, TRUE, FALSE)
-					ears.accessory_type = valid_ears[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					ears.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("ear color one")
-			var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
-			if(ears)
-				var/list/current_colors = list()
-				if(ears.accessory_colors)
-					current_colors = color_string_to_list(ears.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF", H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your primary ear color", "Ear Color One", current_colors[1])
-				if(new_color)
-					ears.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					ears.accessory_colors = color_list_to_string(current_colors)
-					ears.Insert(H, TRUE, FALSE)
-					H.dna.features["ears_color"] = current_colors[1]  // Update DNA features
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have ears!"))
-
-		if("ear color two")
-			var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
-			if(ears)
-				var/list/current_colors = list()
-				if(ears.accessory_colors)
-					current_colors = color_string_to_list(ears.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF", H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your secondary ear color", "Ear Color Two", current_colors[2])
-				if(new_color)
-					ears.Remove(H)
-					current_colors[2] = sanitize_hexcolor(new_color, 6, TRUE)
-					ears.accessory_colors = color_list_to_string(current_colors)
-					ears.Insert(H, TRUE, FALSE)
-					H.dna.features["ears_color2"] = current_colors[2]  // Update DNA features
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have ears!"))
-
-		if("wings")
-			var/list/valid_wings = list("none")
-			for(var/wings_path in subtypesof(/datum/sprite_accessory/wings))
-				var/datum/sprite_accessory/wings/wings = new wings_path()
-				valid_wings[wings.name] = wings_path
-
-			var/new_style = input(H, "Choose your wings", "Wings Customization") as null|anything in valid_wings
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/wings/wings = H.getorganslot(ORGAN_SLOT_WINGS)
-					if(wings)
-						wings.Remove(H)
-						qdel(wings)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/wings/wings = H.getorganslot(ORGAN_SLOT_WINGS)
-					if(!wings)
-						wings = new /obj/item/organ/wings()
-						wings.Insert(H, TRUE, FALSE)
-					wings.accessory_type = valid_wings[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					wings.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("wing color one")
-			var/obj/item/organ/wings/wings = H.getorganslot(ORGAN_SLOT_WINGS)
-			if(wings)
-				var/list/current_colors = list()
-				if(wings.accessory_colors)
-					current_colors = color_string_to_list(wings.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF", H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your primary wing color", "Wing Color One", current_colors[1])
-				if(new_color)
-					wings.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					wings.accessory_colors = color_list_to_string(current_colors)
-					wings.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have wings!"))
-
-		if("wing color two")
-			var/obj/item/organ/wings/wings = H.getorganslot(ORGAN_SLOT_WINGS)
-			if(wings)
-				var/list/current_colors = list()
-				if(wings.accessory_colors)
-					current_colors = color_string_to_list(wings.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || "#FFFFFF", H.dna.features["mcolor"] || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your secondary wing color", "Wing Color Two", current_colors[2])
-				if(new_color)
-					wings.Remove(H)
-					current_colors[2] = sanitize_hexcolor(new_color, 6, TRUE)
-					wings.accessory_colors = color_list_to_string(current_colors)
-					wings.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have wings!"))
-
-		if("frills")
-			var/list/valid_frills = list("none")
-			for(var/frills_path in subtypesof(/datum/sprite_accessory/frills))
-				var/datum/sprite_accessory/frills/frills = new frills_path()
-				valid_frills[frills.name] = frills_path
-
-			var/new_style = input(H, "Choose your frills", "Frills Customization") as null|anything in valid_frills
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/frills/frills = H.getorganslot(ORGAN_SLOT_FRILLS)
-					if(frills)
-						frills.Remove(H)
-						qdel(frills)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/frills/frills = H.getorganslot(ORGAN_SLOT_FRILLS)
-					if(!frills)
-						frills = new /obj/item/organ/frills()
-						frills.Insert(H, TRUE, FALSE)
-					frills.accessory_type = valid_frills[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					frills.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("frill color")
-			var/obj/item/organ/frills/frills = H.getorganslot(ORGAN_SLOT_FRILLS)
-			if(frills)
-				var/list/current_colors = list()
-				if(frills.accessory_colors)
-					current_colors = color_string_to_list(frills.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || H.skin_tone || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your frill color", "Frill Color", current_colors[1])
-				if(new_color)
-					frills.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					frills.accessory_colors = color_list_to_string(current_colors)
-					frills.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have frills!"))
-
-		if("antennas")
-			var/list/valid_antennas = list("none")
-			for(var/antennas_path in subtypesof(/datum/sprite_accessory/antenna))
-				var/datum/sprite_accessory/antenna/antennas = new antennas_path()
-				valid_antennas[antennas.name] = antennas_path
-
-			var/new_style = input(H, "Choose your antennas", "Antennas Customization") as null|anything in valid_antennas
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/antennas/antennas = H.getorganslot(ORGAN_SLOT_ANTENNAS)
-					if(antennas)
-						antennas.Remove(H)
-						qdel(antennas)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/antennas/antennas = H.getorganslot(ORGAN_SLOT_ANTENNAS)
-					if(!antennas)
-						antennas = new /obj/item/organ/antennas()
-						antennas.Insert(H, TRUE, FALSE)
-					antennas.accessory_type = valid_antennas[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					antennas.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("antenna color")
-			var/obj/item/organ/antennas/antennas = H.getorganslot(ORGAN_SLOT_ANTENNAS)
-			if(antennas)
-				var/list/current_colors = list()
-				if(antennas.accessory_colors)
-					current_colors = color_string_to_list(antennas.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || H.skin_tone || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your antenna color", "Antenna Color", current_colors[1])
-				if(new_color)
-					antennas.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					antennas.accessory_colors = color_list_to_string(current_colors)
-					antennas.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have antennas!"))
-
-		if("snout")
-			var/list/valid_snouts = list("none")
-			for(var/snout_path in subtypesof(/datum/sprite_accessory/snout))
-				var/datum/sprite_accessory/snout/snout = new snout_path()
-				valid_snouts[snout.name] = snout_path
-
-			var/new_style = input(H, "Choose your snout", "Snout Customization") as null|anything in valid_snouts
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/snout/snout = H.getorganslot(ORGAN_SLOT_SNOUT)
-					if(snout)
-						snout.Remove(H)
-						qdel(snout)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/snout/snout = H.getorganslot(ORGAN_SLOT_SNOUT)
-					if(!snout)
-						snout = new /obj/item/organ/snout()
-						snout.Insert(H, TRUE, FALSE)
-					snout.accessory_type = valid_snouts[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					snout.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("snout color")
-			var/obj/item/organ/snout/snout = H.getorganslot(ORGAN_SLOT_SNOUT)
-			if(snout)
-				var/list/current_colors = list()
-				if(snout.accessory_colors)
-					current_colors = color_string_to_list(snout.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || H.skin_tone || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your snout color", "Snout Color", current_colors[1])
-				if(new_color)
-					snout.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					snout.accessory_colors = color_list_to_string(current_colors)
-					snout.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have a snout!"))
-
-		if("tail feature")
-			var/list/valid_tail_features = list("none")
-			for(var/tail_feature_path in subtypesof(/datum/sprite_accessory/tail_feature))
-				var/datum/sprite_accessory/tail_feature/tail_feature = new tail_feature_path()
-				valid_tail_features[tail_feature.name] = tail_feature_path
-
-			var/new_style = input(H, "Choose your tail feature", "Tail Feature Customization") as null|anything in valid_tail_features
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/tail_feature/tail_feature = H.getorganslot(ORGAN_SLOT_TAIL_FEATURE)
-					if(tail_feature)
-						tail_feature.Remove(H)
-						qdel(tail_feature)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/tail_feature/tail_feature = H.getorganslot(ORGAN_SLOT_TAIL_FEATURE)
-					if(!tail_feature)
-						tail_feature = new /obj/item/organ/tail_feature()
-						tail_feature.Insert(H, TRUE, FALSE)
-					tail_feature.accessory_type = valid_tail_features[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					tail_feature.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("tail feature color")
-			var/obj/item/organ/tail_feature/tail_feature = H.getorganslot(ORGAN_SLOT_TAIL_FEATURE)
-			if(tail_feature)
-				var/list/current_colors = list()
-				if(tail_feature.accessory_colors)
-					current_colors = color_string_to_list(tail_feature.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || H.skin_tone || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your tail feature color", "Tail Feature Color", current_colors[1])
-				if(new_color)
-					tail_feature.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					tail_feature.accessory_colors = color_list_to_string(current_colors)
-					tail_feature.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have a tail feature!"))
-
-		if("head feature")
-			var/list/valid_head_features = list("none")
-			for(var/head_feature_path in subtypesof(/datum/sprite_accessory/head_feature))
-				var/datum/sprite_accessory/head_feature/head_feature = new head_feature_path()
-				valid_head_features[head_feature.name] = head_feature_path
-
-			var/new_style = input(H, "Choose your head feature", "Head Feature Customization") as null|anything in valid_head_features
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/head_feature/head_feature = H.getorganslot(ORGAN_SLOT_HEAD_FEATURE)
-					if(head_feature)
-						head_feature.Remove(H)
-						qdel(head_feature)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/head_feature/head_feature = H.getorganslot(ORGAN_SLOT_HEAD_FEATURE)
-					if(!head_feature)
-						head_feature = new /obj/item/organ/head_feature()
-						head_feature.Insert(H, TRUE, FALSE)
-					head_feature.accessory_type = valid_head_features[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					head_feature.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("head feature color")
-			var/obj/item/organ/head_feature/head_feature = H.getorganslot(ORGAN_SLOT_HEAD_FEATURE)
-			if(head_feature)
-				var/list/current_colors = list()
-				if(head_feature.accessory_colors)
-					current_colors = color_string_to_list(head_feature.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || H.skin_tone || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your head feature color", "Head Feature Color", current_colors[1])
-				if(new_color)
-					head_feature.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					head_feature.accessory_colors = color_list_to_string(current_colors)
-					head_feature.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have a head feature!"))
-
-		if("neck feature")
-			var/list/valid_neck_features = list("none")
-			for(var/neck_feature_path in subtypesof(/datum/sprite_accessory/neck_feature))
-				var/datum/sprite_accessory/neck_feature/neck_feature = new neck_feature_path()
-				valid_neck_features[neck_feature.name] = neck_feature_path
-
-			var/new_style = input(H, "Choose your neck feature", "Neck Feature Customization") as null|anything in valid_neck_features
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/neck_feature/neck_feature = H.getorganslot(ORGAN_SLOT_NECK_FEATURE)
-					if(neck_feature)
-						neck_feature.Remove(H)
-						qdel(neck_feature)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/neck_feature/neck_feature = H.getorganslot(ORGAN_SLOT_NECK_FEATURE)
-					if(!neck_feature)
-						neck_feature = new /obj/item/organ/neck_feature()
-						neck_feature.Insert(H, TRUE, FALSE)
-					neck_feature.accessory_type = valid_neck_features[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					neck_feature.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("neck feature color")
-			var/obj/item/organ/neck_feature/neck_feature = H.getorganslot(ORGAN_SLOT_NECK_FEATURE)
-			if(neck_feature)
-				var/list/current_colors = list()
-				if(neck_feature.accessory_colors)
-					current_colors = color_string_to_list(neck_feature.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || H.skin_tone || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your neck feature color", "Neck Feature Color", current_colors[1])
-				if(new_color)
-					neck_feature.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					neck_feature.accessory_colors = color_list_to_string(current_colors)
-					neck_feature.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have a neck feature!"))
-
-		if("back feature")
-			var/list/valid_back_features = list("none")
-			for(var/back_feature_path in subtypesof(/datum/sprite_accessory/back_feature))
-				var/datum/sprite_accessory/back_feature/back_feature = new back_feature_path()
-				valid_back_features[back_feature.name] = back_feature_path
-
-			var/new_style = input(H, "Choose your back feature", "Back Feature Customization") as null|anything in valid_back_features
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/back_feature/back_feature = H.getorganslot(ORGAN_SLOT_BACK_FEATURE)
-					if(back_feature)
-						back_feature.Remove(H)
-						qdel(back_feature)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/back_feature/back_feature = H.getorganslot(ORGAN_SLOT_BACK_FEATURE)
-					if(!back_feature)
-						back_feature = new /obj/item/organ/back_feature()
-						back_feature.Insert(H, TRUE, FALSE)
-					back_feature.accessory_type = valid_back_features[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					back_feature.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("back feature color")
-			var/obj/item/organ/back_feature/back_feature = H.getorganslot(ORGAN_SLOT_BACK_FEATURE)
-			if(back_feature)
-				var/list/current_colors = list()
-				if(back_feature.accessory_colors)
-					current_colors = color_string_to_list(back_feature.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || H.skin_tone || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your back feature color", "Back Feature Color", current_colors[1])
-				if(new_color)
-					back_feature.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					back_feature.accessory_colors = color_list_to_string(current_colors)
-					back_feature.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have a back feature!"))
 
 		if("crest")
 			var/datum/customizer_choice/bodypart_feature/crest/crest_choice = CUSTOMIZER_CHOICE(/datum/customizer_choice/bodypart_feature/crest)
@@ -1448,6 +841,8 @@
 				valid_crests[crest.name] = crest_type
 
 			var/new_style = input(H, "Choose your crest", "Crest Styling") as null|anything in valid_crests
+			if(QDELETED(session) || !session.is_valid(H))
+				return
 			if(new_style)
 				var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
 				if(head && head.bodypart_features)
@@ -1466,14 +861,14 @@
 		if("descriptors")
 			// Build list of descriptor categories
 			var/list/descriptor_categories = list()
-			for(var/choice_type in typesof(/datum/descriptor_choice))
+			for(var/choice_type in H.dna.species.descriptor_choices)
 				if(is_abstract(choice_type))
 					continue
 				var/datum/descriptor_choice/choice = DESCRIPTOR_CHOICE(choice_type)
 				descriptor_categories[choice.name] = choice_type
 			
 			var/chosen_category = input(H, "Which descriptor category?", "Descriptor Category") as null|anything in descriptor_categories
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(!chosen_category)
 				return
@@ -1489,77 +884,21 @@
 				descriptor_options[desc.name] = desc_type
 			
 			var/chosen_descriptor_name = input(H, "Choose your [chosen_category]", "[chosen_category] Selection") as null|anything in descriptor_options
-			if(guarded && (QDELETED(session) || !session.is_valid(H)))
+			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(!chosen_descriptor_name)
 				return
 			
 			var/new_descriptor_type = descriptor_options[chosen_descriptor_name]
 			
-			// Remove old descriptor from the same slot
-			var/datum/mob_descriptor/new_desc = MOB_DESCRIPTOR(new_descriptor_type)
-			if(H.mob_descriptors)
-				for(var/old_desc_type in H.mob_descriptors)
-					var/datum/mob_descriptor/old_desc = MOB_DESCRIPTOR(old_desc_type)
-					if(old_desc.slot == new_desc.slot)
-						H.remove_mob_descriptor(old_desc_type)
-						break
-			
-			// Add new descriptor
-			H.add_mob_descriptor(new_descriptor_type)
+			set_mirror_descriptor(H, new_descriptor_type)
 			to_chat(H, span_notice("Your [chosen_category] has been changed to [chosen_descriptor_name]."))
-
-		if("horns")
-			var/list/valid_horns = list("none")
-			for(var/horns_path in subtypesof(/datum/sprite_accessory/horns))
-				var/datum/sprite_accessory/horns/horns = new horns_path()
-				valid_horns[horns.name] = horns_path
-
-			var/new_style = input(H, "Choose your horns", "Horns Customization") as null|anything in valid_horns
-			if(new_style)
-				if(new_style == "none")
-					var/obj/item/organ/horns/horns = H.getorganslot(ORGAN_SLOT_HORNS)
-					if(horns)
-						horns.Remove(H)
-						qdel(horns)
-						H.update_body()
-						should_update = TRUE
-				else
-					var/obj/item/organ/horns/horns = H.getorganslot(ORGAN_SLOT_HORNS)
-					if(!horns)
-						horns = new /obj/item/organ/horns()
-						horns.Insert(H, TRUE, FALSE)
-					horns.accessory_type = valid_horns[new_style]
-					// Use build_colors_for_accessory to properly set colors from character
-					horns.build_colors_for_accessory(null)
-					H.update_body()
-					should_update = TRUE
-
-		if("horn color")
-			var/obj/item/organ/horns/horns = H.getorganslot(ORGAN_SLOT_HORNS)
-			if(horns)
-				var/list/current_colors = list()
-				if(horns.accessory_colors)
-					current_colors = color_string_to_list(horns.accessory_colors)
-				if(!length(current_colors))
-					current_colors = list(H.dna.features["mcolor"] || H.skin_tone || "#FFFFFF")
-				var/new_color = color_pick_sanitized(H, "Choose your horn color", "Horn Color", current_colors[1])
-				if(new_color)
-					horns.Remove(H)
-					current_colors[1] = sanitize_hexcolor(new_color, 6, TRUE)
-					horns.accessory_colors = color_list_to_string(current_colors)
-					horns.Insert(H, TRUE, FALSE)
-					H.update_body()
-					should_update = TRUE
-			else
-				to_chat(H, span_warning("You don't have horns!"))
 
 
 	if(should_update)
-		H.update_hair()
-		H.update_body()
-		H.update_body_parts(force_bodypart_update)
-		if(H.sexcon)
+		H.rebuild_obscured_flags()
+		H.update_body(force_bodypart_update || !guarded)
+		if(guarded && H.sexcon)
 			H.sexcon.update_erect_state()
 
 /proc/instant_transform_organ_color(mob/living/carbon/human/human, datum/instant_transform_session/session, choice, channel)
@@ -1577,5 +916,146 @@
 		return
 	colors[channel] = sanitize_hexcolor(new_color, 6, TRUE)
 	organ.set_accessory_type(organ.accessory_type, color_list_to_string(colors))
-	human.update_body()
-	human.update_body_parts(TRUE)
+	human.update_body(TRUE)
+
+/// Limit style changes to artwork supported by the existing organ and body form.
+/proc/mirror_style_fits(obj/item/organ/organ, datum/customizer_choice/organ/choice, datum/sprite_accessory/style)
+	if(!style || !istype(choice) || choice.organ_type != organ.type || choice.organ_slot != organ.slot)
+		return FALSE
+	if(istype(organ, /obj/item/organ/breasts))
+		var/obj/item/organ/breasts/breasts = organ
+		var/datum/sprite_accessory/breasts/breast_style = style
+		return istype(breast_style) && (breasts.is_pecs() == ispath(style.type, /datum/sprite_accessory/breasts/pecs)) && breasts.breast_size <= max(breast_style.max_size, MAX_STANDARD_BREASTS_SIZE)
+	if(istype(organ, /obj/item/organ/penis))
+		var/obj/item/organ/penis/penis = organ
+		var/datum/customizer_choice/organ/penis/penis_choice = choice
+		var/datum/sprite_accessory/penis/penis_style = style
+		return istype(penis_choice) && istype(penis_style) && penis.penis_size >= penis_choice.min_penis_size && (!penis.penis_taur_mode || penis_style.has_taur_artwork())
+	return TRUE
+
+/proc/get_mirror_organ_styles(mob/living/carbon/human/H, obj/item/organ/organ)
+	var/list/styles = list()
+	var/list/customizer_types = H.dna.species.customizers
+	var/obj/item/organ/penis/penis = organ
+	if(istype(penis) && penis.penis_taur_mode)
+		customizer_types = list(/datum/customizer/organ/penis/anthro)
+	for(var/customizer_type in customizer_types)
+		var/datum/customizer/customizer = CUSTOMIZER(customizer_type)
+		if(!customizer || customizer.get_shared_organ_slot() != organ.slot)
+			continue
+		for(var/choice_type in customizer.customizer_choices)
+			var/datum/customizer_choice/organ/choice = CUSTOMIZER_CHOICE(choice_type)
+			if(!istype(choice) || choice.organ_type != organ.type)
+				continue
+			for(var/style_type in choice.sprite_accessories)
+				var/datum/sprite_accessory/style = SPRITE_ACCESSORY(style_type)
+				if(mirror_style_fits(organ, choice, style))
+					styles[style.name] = style_type
+	return styles
+
+/proc/edit_mirror_organ_appearance(mob/living/carbon/human/H, datum/instant_transform_session/session, slot, title)
+	session.watch_organ(slot)
+	var/obj/item/organ/organ = session.expected_organ
+	if(!organ)
+		return
+	var/original_style = organ.accessory_type
+	var/datum/sprite_accessory/style = SPRITE_ACCESSORY(original_style)
+	var/list/styles = get_mirror_organ_styles(H, organ)
+	var/list/choices = list()
+	if(length(styles))
+		choices += "Style"
+	var/max_colors = 0
+	if(style && !style.color_disabled)
+		max_colors = style.color_keys + !!style.optional_color_icon
+	for(var/channel in 1 to max_colors)
+		choices += "Color [channel]"
+	if(!length(choices))
+		to_chat(H, span_notice("There are no compatible appearance options for this feature."))
+		return
+	var/choice = input(H, "Change what?", title) as null|anything in choices
+	if(!choice || QDELETED(session) || !session.is_valid(H) || organ.accessory_type != original_style)
+		return
+	if(choice == "Style")
+		var/selection = input(H, "Choose a style.", title) as null|anything in styles
+		if(!selection || QDELETED(session) || !session.is_valid(H) || organ.accessory_type != original_style)
+			return
+		organ.set_accessory_type(styles[selection], organ.accessory_colors)
+	else
+		var/channel = choices.Find(choice) - ("Style" in choices)
+		var/list/colors = color_string_to_list(style.validate_color_keys_for_owner(H, organ.accessory_colors))
+		if(style.optional_color_icon && channel == max_colors && channel == length(colors) + 1)
+			colors += "#FFFFFF"
+		if(channel < 1 || channel > length(colors))
+			return
+		var/new_color = color_pick_sanitized(H, "Choose a color.", title, colors[channel])
+		if(!new_color || QDELETED(session) || !session.is_valid(H) || organ.accessory_type != original_style)
+			return
+		colors[channel] = sanitize_hexcolor(new_color, 6, TRUE)
+		organ.set_accessory_type(original_style, color_list_to_string(colors))
+	H.update_body(TRUE)
+
+/proc/can_reset_mirror_appearance(mob/living/carbon/human/H, datum/preferences/prefs)
+	return prefs && H.client?.prefs == prefs && H.roleplay_ad_form == GALLERY_FORM_CHARACTER && H.roleplay_ad_owner == H.client.ckey && H.roleplay_ad_slot == prefs.default_slot && H.dna.species.type == prefs.pref_species?.type
+
+/proc/reset_mirror_appearance(mob/living/carbon/human/H, datum/preferences/prefs)
+	H.skin_tone = prefs.skin_tone
+	H.hair_color = prefs.hair_color
+	H.facial_hair_color = prefs.facial_hair_color
+	H.eye_color = prefs.eye_color
+	H.dna.features["mcolor"] = prefs.features["mcolor"]
+	H.dna.features["mcolor2"] = prefs.features["mcolor2"]
+	H.dna.features["mcolor3"] = prefs.features["mcolor3"]
+	H.dna.features["eye_color"] = prefs.eye_color
+	H.dna.update_ui_block(DNA_HAIR_COLOR_BLOCK)
+	H.dna.update_ui_block(DNA_FACIAL_HAIR_COLOR_BLOCK)
+	H.dna.update_ui_block(DNA_EYE_COLOR_BLOCK)
+	var/obj/item/organ/eyes/eyes = H.getorganslot(ORGAN_SLOT_EYES)
+	if(eyes)
+		eyes.eye_color = prefs.eye_color
+
+	var/list/active_entries = prefs.get_active_customizer_entries()
+	for(var/datum/customizer_entry/entry as anything in (prefs.customizer_entries - active_entries) + active_entries)
+		var/datum/customizer_choice/choice = CUSTOMIZER_CHOICE(entry.customizer_choice_type)
+		if(istype(choice, /datum/customizer_choice/organ) && (entry in active_entries))
+			var/datum/customizer_choice/organ/organ_choice = choice
+			var/obj/item/organ/organ = H.getorganslot(organ_choice.organ_slot)
+			var/datum/sprite_accessory/style = SPRITE_ACCESSORY(entry.accessory_type)
+			if(organ && mirror_style_fits(organ, organ_choice, style))
+				var/colors = organ_choice.allows_accessory_color_customization ? entry.accessory_colors : null
+				organ.set_accessory_type(entry.accessory_type, colors)
+		else if(istype(choice, /datum/customizer_choice/bodypart_feature))
+			// These choices edit overlays on existing body parts. Other customizer subclasses can change gameplay.
+			var/datum/customizer_choice/bodypart_feature/feature_choice = choice
+			var/datum/bodypart_feature/feature_type = feature_choice.feature_type
+			if(!ispath(feature_type, /datum/bodypart_feature/hair) && !ispath(feature_type, /datum/bodypart_feature/crest) && !ispath(feature_type, /datum/bodypart_feature/face_detail) && !ispath(feature_type, /datum/bodypart_feature/accessory) && !ispath(feature_type, /datum/bodypart_feature/pubes) && !ispath(feature_type, /datum/bodypart_feature/pits))
+				continue
+			var/obj/item/bodypart/part = H.get_bodypart(initial(feature_type.body_zone))
+			if(!part)
+				continue
+			if(entry in active_entries)
+				feature_choice.apply_customizer_to_character(H, prefs, entry)
+			else if(entry.disabled)
+				var/datum/bodypart_feature/feature = locate(feature_type) in part.bodypart_features
+				if(feature)
+					part.remove_bodypart_feature(feature)
+
+	var/obj/item/bodypart/taur/taur = H.get_taur_tail()
+	if(taur?.has_taur_color && taur.type == prefs.taur_type)
+		taur.taur_color = "#[prefs.taur_color]"
+		taur.taur_markings = "#[prefs.taur_markings]"
+		taur.taur_tertiary = "#[prefs.taur_tertiary]"
+	for(var/choice_type in H.dna.species.descriptor_choices)
+		var/datum/descriptor_entry/entry = prefs.get_descriptor_entry_for_choice(choice_type)
+		if(entry?.descriptor_type)
+			set_mirror_descriptor(H, entry.descriptor_type)
+
+/proc/set_mirror_descriptor(mob/living/carbon/human/H, descriptor_type)
+	var/datum/mob_descriptor/new_descriptor = MOB_DESCRIPTOR(descriptor_type)
+	if(!new_descriptor || (descriptor_type in H.mob_descriptors))
+		return
+	for(var/old_type in H.mob_descriptors)
+		var/datum/mob_descriptor/old_descriptor = MOB_DESCRIPTOR(old_type)
+		if(old_descriptor?.slot == new_descriptor.slot)
+			H.remove_mob_descriptor(old_type)
+			break
+	H.add_mob_descriptor(descriptor_type)

@@ -338,7 +338,7 @@
 /datum/component/riding/human/proc/start_piggyback(mob/living/rider)
 	piggyback_rider = rider
 	RegisterSignal(rider, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_piggyback_rider_turn))
-	rider.verbs |= /mob/living/proc/switch_piggyback_position
+	add_verb(rider, /mob/living/proc/switch_piggyback_position)
 	refresh_piggyback_position()
 	to_chat(rider, span_notice("With combat mode off, right-click your carrier with an empty active hand to switch between front and back. You can also use Switch Piggyback Position in the IC menu."))
 	var/mob/living/carrier = parent
@@ -491,7 +491,7 @@
 	steering_generation++
 	if(piggyback_rider == M)
 		UnregisterSignal(M, COMSIG_ATOM_DIR_CHANGE)
-		M.verbs -= /mob/living/proc/switch_piggyback_position
+		remove_verb(M, /mob/living/proc/switch_piggyback_position)
 		piggyback_rider = null
 		piggyback_in_front = FALSE
 		H.layer = MOB_LAYER

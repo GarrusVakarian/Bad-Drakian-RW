@@ -21,6 +21,16 @@
 	if(miracle_use)
 		. += span_notice("Through some miraculous happenstance, there is enough for one more use.")
 
+/obj/item/quicksilver/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Select Use intent and use the poultice on another living person. You cannot anoint yourself or someone already blessed with silver.")
+	. += span_info("You do not need Holy magic or Inquisition training to apply it. Followers of Inhumen patrons cannot apply it.")
+	. += span_info("Start the rite within five tiles of a visible, placed pantheon cross or crucifix. A crafted wooden pantheon cross works. A worn cross does not count. Stand on a different tile from the cross.")
+	. += span_info("Anointing takes 10 seconds. Vampires and werewolves burn during the ritual and require another 10 seconds to complete it.")
+	. += span_info("The blessing protects against vampyrism and lycanthropy. Anointment can lift either curse. Elder werewolves and vampires must accept the cure.")
+	. += span_info("A completed anointment uses a dose even if the curse resists removal.")
+	. += span_info("Otavan Emissaries and Inquisition members who can manipulate lux can get two uses from a fresh poultice. Other users get one.")
+
 /obj/item/quicksilver/attack(mob/living/carbon/human/M, mob/living/carbon/human/user)
 	anoint(M, user)
 
@@ -39,10 +49,6 @@
 
 	if(HAS_TRAIT(M, TRAIT_SILVER_BLESSED))
 		to_chat(user, span_warning("Upon closer inspection, [M] is already anointed with quicksilver."))
-		return
-
-	if(!inquisitor && user.get_skill_level(/datum/skill/magic/holy) < SKILL_LEVEL_EXPERT)
-		to_chat(user, span_warning("I do not have the divine knowledge to properly apply [src]."))
 		return
 
 	if(user.patron in ALL_INHUMEN_PATRONS)
@@ -139,7 +145,7 @@
 	if(!curse)
 		return FALSE
 
-	var/resists_silver = werewolf ? !istype(werewolf, /datum/antagonist/werewolf/lesser) : (vampire.generation >= GENERATION_METHUSELAH || HAS_TRAIT(src, TRAIT_BLOODPOOL_BORN))
+	var/resists_silver = werewolf ? !istype(werewolf, /datum/antagonist/werewolf/lesser) : (get_vampire_generation() >= GENERATION_METHUSELAH || HAS_TRAIT(src, TRAIT_BLOODPOOL_BORN))
 	if(resists_silver || vampire)
 		var/datum/mind/recipient_mind = mind
 		var/client/recipient_client = client
@@ -205,9 +211,9 @@
 		We speak of the werevolf and the vampyre. Herein lies the method.<br><br>Gather an ore of silver, a vessel of blessed water- a bottle's worth shall suffice, and a
 		simple strip of cloth to add structure to the poultice. Take the warm bud of a fyritius flower, and immerse it in the bleeding wound of an unholy creecher. The warmth
 		of the bud will congeal this foul ichor- but make haste, as it doth soon burn itself to ash. Induce the bloodied flower to your materials- grind the silver ore into dust
-		via the mortar and pestle. Any expert of the craft of alchemy may intuit the process.<br><br>The ritual anointment is complex, and must be performed by a learned holy
-		cleric in proximity of a cross of the pantheon. Inquisitor, your training doth empower you, as well. When the work is finished, the recipient now is inundated with holy
-		silver- and shall be fortified against the fell turning of these unholy creechers.<br><br>Take heed! This act may also lift the curse of vampyrism or lycanthropy, even from the eldest. Their body's accursed resistance excites the Quicksilver to fire.
+		via the mortar and pestle. Any expert of the craft of alchemy may intuit the process.<br><br>Even one untrained in holy rites may anoint another near a cross of the pantheon.
+		Followers of the Inhumen cannot perform the rite. Inquisitor, your training may spare a second dose. The holy silver shall fortify the recipient against the fell turning
+		of these unholy creechers.<br><br>Take heed! This act may also lift the curse of vampyrism or lycanthropy, even from the eldest. Their body's accursed resistance excites the Quicksilver to fire.
 		Complete the rite, and they too may be saved. Elder werevolves and all vampyres, even those born of a bloodpool, must accept the cure.<br><br>Share of this missive with any agents or
 		employs that need direction in this rite.<br><br><b>PSYDON ENDURES,</b><br><i>Holy Fellowship of Research, the Grand Cathedral, the Sovereignty of Otava.</i></font>
 		"}

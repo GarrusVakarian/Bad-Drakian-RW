@@ -200,3 +200,9 @@
 /datum/action/item_action/remove_taur_caparison
 	name = "Remove Caparison"
 	desc = "Remove the decorative cloth from your taur body."
+
+/obj/item/caparison/fogbeast/heartfelt
+	name = "Heartfelt caparison"
+	desc = "A decorative piece of cloth meant to be used as a saddle decoration. It's adorned with the colours of Heartfelt. This one fits on a Fogbeast."
+	caparison_state = "heartfelt_caparison"
+	female_caparison_state = "heartfelt_caparison"

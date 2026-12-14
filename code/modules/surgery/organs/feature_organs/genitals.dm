@@ -86,6 +86,9 @@
 /obj/item/organ/penis/knotted/big
 	penis_size = MAX_PENIS_SIZE
 
+/obj/item/organ/penis/gnoll_sledge
+	penis_size = MAX_PENIS_SIZE
+
 /obj/item/organ/penis/equine
 	name = "equine penis"
 	icon_state = "penis_equine"
