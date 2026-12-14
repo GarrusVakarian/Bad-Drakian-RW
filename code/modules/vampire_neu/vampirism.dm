@@ -190,6 +190,8 @@
 
 /// What a mouthful of the victim's blood does for the vampire
 /datum/component/vampirism/proc/feed(mob/living/carbon/human/vampire, mob/living/carbon/victim)
+	if(QDELETED(vampire) || QDELETED(victim) || parent != vampire)
+		return
 	var/datum/antagonist/vampire/VDrinker = vampire.mind?.has_antag_datum(/datum/antagonist/vampire)
 	var/datum/antagonist/vampire/VVictim = victim.mind?.has_antag_datum(/datum/antagonist/vampire)
 	if(!VDrinker)
@@ -252,18 +254,23 @@
 			victim.death()
 			return
 
-	if(siring_prompt_open)
+	if(siring_prompt_open || generation <= GENERATION_FLEDGLING || vampire.stat == DEAD || !ishuman(victim) || victim.get_blood_volume() > BLOOD_VOLUME_BAD)
 		return
-	if(!victim.clan && victim.mind && ishuman(victim) && !HAS_TRAIT(victim, TRAIT_UNLYCKERABLE) && generation > GENERATION_FLEDGLING && victim.get_blood_volume() <= BLOOD_VOLUME_BAD)
-		siring_prompt_open = TRUE
-		var/answer = alert(vampire, "Would you like to sire a new spawn?", "THE CURSE OF KAIN", "MAKE IT SO", "I RESCIND")
-		siring_prompt_open = FALSE
-		if(QDELETED(vampire) || QDELETED(victim))
-			return
-		if(answer != "MAKE IT SO")
-			to_chat(vampire, span_warning("I decide [victim] is unworthy."))
-		else
-			INVOKE_ASYNC(victim, TYPE_PROC_REF(/mob/living/carbon/human, vampire_conversion_prompt), vampire)
+	var/mob/living/carbon/human/recipient = victim
+	if(!recipient.can_accept_vampire_conversion())
+		return
+	var/datum/mind/recipient_mind = recipient.mind
+	siring_prompt_open = TRUE
+	var/answer = alert(vampire, "Would you like to sire a new spawn?", "THE CURSE OF KAIN", "MAKE IT SO", "I RESCIND")
+	siring_prompt_open = FALSE
+	if(QDELETED(src) || QDELETED(vampire) || QDELETED(recipient) || QDELETED(VDrinker) || VDrinker.owner?.current != vampire || vampire.stat == DEAD || generation <= GENERATION_FLEDGLING)
+		return
+	if(recipient.mind != recipient_mind || !recipient.can_accept_vampire_conversion() || recipient.get_blood_volume() > BLOOD_VOLUME_BAD)
+		return
+	if(answer != "MAKE IT SO")
+		to_chat(vampire, span_warning("I decide [recipient] is unworthy."))
+	else
+		INVOKE_ASYNC(recipient, TYPE_PROC_REF(/mob/living/carbon/human, vampire_conversion_prompt), vampire)
 
 /// Sets vampire eyes into them, remembering the colour of the ones they had for disguise purposes
 /mob/living/carbon/human/proc/implant_vampire_eyes()

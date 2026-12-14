@@ -66,19 +66,19 @@
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/mob/living/carbon, vomit), 0, TRUE), rand(8 SECONDS, 15 SECONDS))
 
 /mob/living/carbon/human/proc/vampire_conversion_prompt(mob/living/carbon/sire)
-	if(!mind)
+	if(!can_accept_vampire_conversion())
 		return
 
 	var/datum/antagonist/vampire/VDrinker = sire?.mind?.has_antag_datum(/datum/antagonist/vampire)
-	if(!istype(VDrinker))
-		return
+	if(!istype(VDrinker) || sire.stat == DEAD || !sire.clan || sire.get_vampire_generation() <= GENERATION_FLEDGLING)
+		return FALSE
 
 	var/datum/mind/original_mind = mind
 
-	var/answer = alert(src, "Would you like to rise as a vampire spawn? Warning: refusal may or may not mortally wound you.", "THE CURSE OF KAIN", "MAKE IT SO", "I RESCIND")
-	if(QDELETED(src) || QDELETED(sire) || QDELETED(original_mind) || mind != original_mind || original_mind.current != src)
+	var/answer = prompt_vampire_conversion()
+	if(QDELETED(src) || QDELETED(sire) || QDELETED(VDrinker) || QDELETED(original_mind) || mind != original_mind || original_mind.current != src)
 		return FALSE
-	if(sire.mind?.has_antag_datum(/datum/antagonist/vampire) != VDrinker || original_mind.has_antag_datum(/datum/antagonist/vampire))
+	if(sire.mind?.has_antag_datum(/datum/antagonist/vampire) != VDrinker || sire.stat == DEAD || !sire.clan || !can_accept_vampire_conversion())
 		return FALSE
 	var/sire_generation = sire.get_vampire_generation()
 	if(sire_generation <= GENERATION_FLEDGLING)
@@ -94,12 +94,6 @@
 		ADD_TRAIT(src, TRAIT_REFUSED_VAMP_CONVERT, REF(sire))
 		return
 
-	if(sire.stat == DEAD) // If you accept the prompt as a corpse, you get turned into a corpse vampire, which RR's you pretty much
-		return FALSE
-
-	if(HAS_TRAIT(src, TRAIT_UNLYCKERABLE)) // Cannot turn Gnolls to Sires
-		return FALSE
-
 	revive(full_heal = TRUE)
 	visible_message(span_danger("Some dark energy begins to flow from [sire] into [src]..."))
 	visible_message(span_red("[src] rises as a new spawn!"))
@@ -108,3 +102,10 @@
 	mind?.add_antag_datum(new_antag)
 	adjust_bloodpool(500)
 	remove_sleep_depravation(TRUE)
+
+/mob/living/carbon/human/proc/prompt_vampire_conversion()
+	return alert(src, "Would you like to rise as a vampire spawn? Warning: refusal may or may not mortally wound you.", "THE CURSE OF KAIN", "MAKE IT SO", "I RESCIND")
+
+/// Recheck after consent in case the recipient was anointed or converted while deciding.
+/mob/living/carbon/human/proc/can_accept_vampire_conversion()
+	return !QDELETED(mind) && mind.current == src && !clan && !HAS_TRAIT(src, TRAIT_SILVER_BLESSED) && !HAS_TRAIT(src, TRAIT_UNLYCKERABLE) && !mind.has_antag_datum(/datum/antagonist/vampire)

@@ -37,6 +37,9 @@
 	var/bullet_sizzle = FALSE //used by ammo_casing/bounce_away() to determine if the shell casing should make a sizzle sound when it's ejected over the turf
 							//IE if the turf is supposed to be water, set TRUE.
 
+	/// Set on mapped tiles that procedural generators must leave alone.
+	var/no_map_generation = FALSE
+
 	var/tiled_dirt = FALSE // use smooth tiled dirt decal
 
 	var/turf_integrity	//defaults to max_integrity
@@ -177,7 +180,7 @@
 		return can_see_sky()
 	var/turf/CT = src
 	var/area/A = get_area(src)
-	for(var/i in 1 to 6)
+	for(var/i in 1 to SKY_VISIBILITY_DEPTH)
 		CT = get_step_multiz(CT, UP)
 		if(!CT)
 			if(!A.outdoors)
@@ -232,6 +235,8 @@
 				A.contents -= src
 				nuarea.contents += src
 				change_area(A, nuarea)
+
+	SEND_SIGNAL(src, COMSIG_TURF_SKY_UPDATED)
 
 /turf/proc/can_traverse_safely(atom/movable/traveler)
 	return TRUE

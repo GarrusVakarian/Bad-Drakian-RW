@@ -76,6 +76,13 @@
 	emote_type = EMOTE_AUDIBLE
 	stat_allowed = SOFT_CRIT
 
+/datum/emote/living/carbon/muffled_speech
+	key = "muffled_speech"
+	message = "makes a muffled noise."
+	emote_type = EMOTE_AUDIBLE
+	stat_allowed = SOFT_CRIT
+	only_forced_audio = TRUE
+
 /datum/emote/living/moan
 	key = "moan"
 	key_third_person = "moans"

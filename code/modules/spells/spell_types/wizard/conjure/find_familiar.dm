@@ -407,6 +407,7 @@
 	if (!summoner)
 		awakener.free_spawn_ckey = spawn_ckey
 	awakener.fully_replace_character_name(null, prefs.familiar_name)
+	awakener.pref_base_name = awakener.real_name
 	awakener.pronouns = prefs.familiar_pronouns
 	awakener.add_atom_colour("#[prefs.familiar_color]", FIXED_COLOUR_PRIORITY)
 
@@ -444,23 +445,7 @@
 	if(!summoner)
 		grant_free_familiar_bond_spells(awakener)
 
-	if(istype(awakener, /mob/living/carbon/human/species/familiar/planar/elemental))
-		var/mob/living/carbon/human/species/familiar/planar/elemental/elemental = awakener
-		elemental.grant_crafting_skills()
-	if(istype(awakener, /mob/living/carbon/human/species/familiar/planar/sprite))
-		awakener.adjust_skillrank_up_to(/datum/skill/craft/alchemy, SKILL_LEVEL_APPRENTICE)
-
-	// Add familiar's inherent spells
-	var/mob/living/carbon/human/species/familiar/planar/planar = istype(awakener, /mob/living/carbon/human/species/familiar/planar) ? awakener : null
-	if (awakener.inherent_spell)
-		for (var/spell_path in awakener.inherent_spell)
-			if (ispath(spell_path))
-				var/obj/effect/proc_holder/spell/spell_instance = new spell_path
-				if (spell_instance)
-					if(planar)
-						planar.grant_planar_spell(spell_instance)
-					else
-						mind_datum.AddSpell(spell_instance)
+	awakener.grant_awakening_abilities()
 
 	// Statpacks build on the familiar type's own stats, and quirk spells are added after spell reset.
 	var/datum/preferences/form_customization/form = client_ref.prefs.get_form_customization(/datum/preferences/form_customization/familiar)

@@ -269,6 +269,10 @@
 	icon_state = "border"
 	pass_crawl = FALSE
 
+/obj/structure/fluff/railing/border/bath_rim/getwlayer(dirin)
+	plane = GAME_PLANE
+	return BELOW_MOB_LAYER
+
 /obj/structure/fluff/railing/fence
 	name = "palisade"
 	desc = "A rudimentary barrier that might keep the monsters at bay."

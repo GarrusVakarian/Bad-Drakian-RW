@@ -4,6 +4,7 @@
 //LIGHT ARMOR//
 
 /obj/item/clothing/suit/roguetown/armor/armordress
+	can_drape_over_taur = TRUE
 	slot_flags = ITEM_SLOT_ARMOR
 	name = "padded dress"
 	desc = "This dress has been padded with leather for extra protection. Bolts and arrows punch right through it."

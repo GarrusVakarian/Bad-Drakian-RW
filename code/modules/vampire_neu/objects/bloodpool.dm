@@ -72,8 +72,9 @@
 		available_options_lord["Manage Projects"] = "manage"
 
 	var/choice = input(user, "What to do?", "VAMPYRE") as null|anything in available_options_lord
-	if(!choice)
+	if(!choice || QDELETED(src) || QDELETED(user) || QDELETED(vampire) || user.mind?.has_antag_datum(/datum/antagonist/vampire) != vampire)
 		return
+	lord = (user.clan?.clan_leader == user)
 
 	var/action_lord = available_options_lord[choice]
 	var/action_contributor = available_options_contributor[choice]
@@ -101,6 +102,9 @@
 		return
 
 	if(!project.confirm_start(user))
+		qdel(project)
+		return
+	if(QDELETED(src) || QDELETED(user) || !user.is_kindred() || user.clan?.clan_leader != user || !project.can_start(user, src) || active_projects[project_type])
 		qdel(project)
 		return
 
@@ -131,7 +135,8 @@
 	var/project_type = project_choices[choice]
 	var/datum/vampire_project/project = active_projects[project_type]
 
-	project.handle_contribution(user)
+	if(!QDELETED(project) && !QDELETED(user) && user.is_kindred())
+		project.handle_contribution(user)
 
 /obj/structure/vampire/bloodpool/proc/handle_project_management(mob/living/user)
 	if(!active_projects.len)
@@ -150,14 +155,19 @@
 
 	var/project_type = project_options[choice]
 	var/datum/vampire_project/project = active_projects[project_type]
+	if(QDELETED(project) || QDELETED(user) || !user.is_kindred() || user.clan?.clan_leader != user)
+		return
 
 	var/action = input(user, "What would you like to do?", "MANAGEMENT") as null|anything in list("View Details", "Cancel Project")
+	if(QDELETED(src) || QDELETED(project) || QDELETED(user) || !user.is_kindred() || user.clan?.clan_leader != user || active_projects[project_type] != project)
+		return
 
 	switch(action)
 		if("View Details")
 			project.show_details(user)
 		if("Cancel Project")
-			if(alert(user, "Cancel [project.display_name]?<BR>All invested vitae will be refunded.", "CANCELLATION", "Yes", "No") == "Yes")
+			var/confirm = alert(user, "Cancel [project.display_name]?<BR>All invested vitae will be refunded.", "CANCELLATION", "Yes", "No")
+			if(confirm == "Yes" && !QDELETED(src) && !QDELETED(user) && user.is_kindred() && user.clan?.clan_leader == user && active_projects[project_type] == project)
 				cancel_project(project_type)
 
 /obj/structure/vampire/bloodpool/proc/complete_project(project_type)
@@ -240,7 +250,7 @@
 
 	var/contribution = input(user, "How much vitae to contribute? (Max: [max_contribution])", "CONTRIBUTION") as num|null
 
-	if(!contribution || contribution <= 0)
+	if(!contribution || contribution <= 0 || QDELETED(user) || !user.is_kindred())
 		return
 
 	// Revalidate after the blocking prompt - the project may have finished, been cancelled, or been paid down further
@@ -302,8 +312,7 @@
 		if(lord && !lord.ascended)
 			var/mob/living/carbon/human/lord_body = user
 			to_chat(user, span_greentext("My power grows through collective sacrifice."))
-			for(var/S in MOBSTATS)
-				lord_body.change_stat(S, 2)
+			lord.add_lord_stat_bonus(lord_body)
 			lord_body.adjust_maxbloodpool(1000)
 			bloodpool.available_project_types -= /datum/vampire_project/power_growth
 			bloodpool.available_project_types += /datum/vampire_project/power_growth_2
@@ -322,8 +331,7 @@
 		if(lord && !lord.ascended)
 			var/mob/living/carbon/human/lord_body = user
 			to_chat(user, span_greentext("My power grows through collective sacrifice."))
-			for(var/S in MOBSTATS)
-				lord_body.change_stat(S, 2)
+			lord.add_lord_stat_bonus(lord_body)
 			lord_body.adjust_maxbloodpool(1000)
 			bloodpool.available_project_types -= /datum/vampire_project/power_growth_2
 			bloodpool.available_project_types += /datum/vampire_project/power_growth_3
@@ -342,8 +350,7 @@
 		if(lord && !lord.ascended)
 			var/mob/living/carbon/human/lord_body = user
 			to_chat(user, span_greentext("My power grows through collective sacrifice."))
-			for(var/S in MOBSTATS)
-				lord_body.change_stat(S, 2)
+			lord.add_lord_stat_bonus(lord_body)
 			lord_body.adjust_maxbloodpool(1000)
 			bloodpool.available_project_types -= /datum/vampire_project/power_growth_3
 			bloodpool.available_project_types += /datum/vampire_project/power_growth_4
@@ -361,8 +368,7 @@
 		var/datum/antagonist/vampire/lord/lord = user.mind?.has_antag_datum(/datum/antagonist/vampire/lord)
 		if(lord && !lord.ascended)
 			var/mob/living/carbon/human/lord_body = user
-			for(var/S in MOBSTATS)
-				lord_body.change_stat(S, 2)
+			lord.add_lord_stat_bonus(lord_body)
 			lord_body.adjust_maxbloodpool(1000)
 			to_chat(user, span_danger("I AM ANCIENT, I AM THE LAND. EVEN THE SUN BOWS TO ME."))
 			lord.ascended = TRUE

@@ -1,5 +1,6 @@
 
 /obj/item/clothing/under/roguetown/skirt
+	can_drape_over_taur = TRUE
 	name = "skirt"
 	desc = "Long, flowing, and modest."
 	icon_state = "skirt"

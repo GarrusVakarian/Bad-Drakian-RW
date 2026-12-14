@@ -159,3 +159,59 @@
 	grid_height = 32
 	dropshrink = 0.7
 	anvilrepair = /datum/skill/craft/blacksmithing //for empty kit code
+
+/obj/item/scrap/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Outside combat mode, use this on a Construct or Doll to reclaim iron ore. The scrap braces an integrity wound or a targeted fracture first. Someone else can hammer the brace into place to repair the wound.")
+
+/obj/item/scrap/attack(mob/living/M, mob/user)
+	if(user.cmode || !ishuman(M) || !isliving(user))
+		return ..()
+	var/mob/living/carbon/human/patient = M
+	if(try_brace_construct_integrity(patient, user))
+		return TRUE
+	if(!istype(patient.dna?.species, /datum/species/construct/metal))
+		return ..()
+	var/mob/living/installer = user
+	if(installer.incapacitated() || installer.doing || patient.stat == DEAD)
+		return
+	if(installer.get_active_held_item() != src || (installer != patient && !installer.Adjacent(patient)))
+		return
+	var/zone = check_zone(installer.zone_selected)
+	var/obj/item/bodypart/part = patient.get_bodypart(zone)
+	var/datum/wound/fracture/fracture
+	var/already_braced = FALSE
+	for(var/datum/wound/fracture/candidate in part?.wounds)
+		if(!candidate.can_jury_rig(patient, part))
+			continue
+		if(candidate.jury_rig_until > world.time)
+			already_braced = TRUE
+			continue
+		fracture = candidate
+		break
+	if(!fracture)
+		if(already_braced)
+			to_chat(installer, span_warning("That fracture already has a brace."))
+			return TRUE
+		if(type == /obj/item/scrap)
+			return try_construct_material_work(patient, installer)
+		return
+	if(!get_location_accessible(patient, zone))
+		to_chat(installer, span_warning("I need to uncover [part] first."))
+		return
+	if(!do_mob(installer, patient, 4 SECONDS))
+		return
+	if(QDELETED(src) || QDELETED(installer) || QDELETED(fracture) || !fracture.can_jury_rig(patient, part))
+		return
+	if(installer.get_active_held_item() != src || installer.cmode || installer.incapacitated() || check_zone(installer.zone_selected) != zone)
+		return
+	if(fracture.jury_rig_until > world.time || patient.get_bodypart(zone) != part || (installer != patient && !installer.Adjacent(patient)) || !get_location_accessible(patient, zone))
+		return
+	fracture.jury_rig_until = world.time + 6 MINUTES
+	playsound(patient, 'sound/items/bsmith1.ogg', 45, TRUE)
+	if(installer == patient)
+		installer.visible_message(span_notice("[installer] fits a scrap brace to [installer.p_their()] [part.name]."), span_notice("I brace my [part.name]. Someone else can hammer it into place."))
+	else
+		installer.visible_message(span_notice("[installer] fits a scrap brace to [patient]'s [part.name]."), span_notice("I brace [patient]'s [part.name]."))
+		to_chat(patient, span_notice("[installer] braces my [part.name]."))
+	qdel(src)

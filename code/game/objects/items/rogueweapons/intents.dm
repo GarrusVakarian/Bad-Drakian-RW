@@ -370,6 +370,10 @@
 	releasedrain = 0
 	blade_class = BCLASS_PUNCH
 
+/datum/intent/use/feed_construct
+	name = "feed"
+	desc = "Feed this fuel to a Construct or Doll."
+
 /datum/intent/give
 	name = "give"
 	dodgeable_intent = FALSE

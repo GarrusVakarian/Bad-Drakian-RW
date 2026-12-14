@@ -1,3 +1,5 @@
+#define BATH_SUBMERSION_MASK "bath_submersion_mask"
+
 ///////////// OVERLAY EFFECTS /////////////
 /obj/effect/overlay/water
 	icon = 'icons/turf/newwater.dmi'
@@ -43,6 +45,8 @@
 	var/swim_skill = FALSE
 	nomouseover = FALSE
 	var/swimdir = FALSE
+	/// Clip the submerged part of each bather independently of the shared water overlay.
+	var/clip_bathers = FALSE
 	temperature = 210
 
 /turf/open/water/proc/lower_water_overlay()
@@ -97,6 +101,8 @@
 
 /turf/open/water/Exited(atom/movable/AM, atom/newloc)
 	. = ..()
+	if(clip_bathers && isliving(AM))
+		clear_bath_submersion(AM)
 	var/mob/living/carbon/human/FM = AM
 	if(is_seelie_hovering(FM))
 		return
@@ -250,6 +256,10 @@
 		else
 			if(water_level == 2)
 				living_movable.SoakMob(BELOW_CHEST)
+		if(clip_bathers && living_movable.loc == src)
+			var/static/icon/submersion_mask = icon('icons/effects/icon_cutter.dmi', "icon_cutter")
+			living_movable.add_filter(BATH_SUBMERSION_MASK, 1, alpha_mask_filter(0, -2, submersion_mask, null, MASK_INVERSE))
+			living_movable.update_vision_cone()
 		if(water_overlay)
 			if(water_level > 1 && !istype(oldLoc, type))
 				playsound(AM, 'sound/foley/waterenter.ogg', 100, FALSE)
@@ -401,6 +411,9 @@
 	return TRUE
 
 /turf/open/water/Destroy()
+	if(clip_bathers)
+		for(var/mob/living/bather in src)
+			clear_bath_submersion(bather)
 	. = ..()
 	if(water_overlay)
 		QDEL_NULL(water_overlay)
@@ -449,6 +462,19 @@
 /turf/open/water/bath/Initialize(mapload)
 	.  = ..()
 	icon_state = "bathtile"
+
+/turf/open/water/proc/clear_bath_submersion(mob/living/bather)
+	if(bather.get_filter(BATH_SUBMERSION_MASK))
+		bather.remove_filter(BATH_SUBMERSION_MASK)
+		bather.update_vision_cone()
+
+/turf/open/water/bath/shallow
+	water_level = 1
+
+/turf/open/water/bath/smollhill
+	clip_bathers = TRUE
+
+#undef BATH_SUBMERSION_MASK
 
 /turf/open/water/sewer
 	name = "sewage"

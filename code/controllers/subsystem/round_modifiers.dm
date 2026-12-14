@@ -20,19 +20,18 @@
 			return 12
 	return 0
 
-/// Draw distinct triples from the eligible packages. Each triple's weight is the product of its modifiers' weights.
-/datum/controller/subsystem/gamemode/proc/draw_chaos_packages(chaos_level)
+/// Enumerate eligible triples and record the product of their modifiers' weights.
+/datum/controller/subsystem/gamemode/proc/get_eligible_chaos_packages(chaos_level, player_count, list/package_weights)
 	var/budget_cap = get_chaos_budget_cap(chaos_level)
 	var/list/pool = list()
 	for(var/datum/round_modifier/modifier_type as anything in subtypesof(/datum/round_modifier))
 		if(chaos_level < initial(modifier_type.min_chaos) || chaos_level > initial(modifier_type.max_chaos))
 			continue
-		if(initial(modifier_type.hidden) || initial(modifier_type.weight) <= 0)
+		if(player_count < initial(modifier_type.min_players) || initial(modifier_type.hidden) || initial(modifier_type.weight) <= 0)
 			continue
 		pool += new modifier_type
 
 	var/list/eligible_packages = list()
-	var/list/package_weights = list()
 	var/pool_size = length(pool)
 	if(pool_size >= 3)
 		for(var/i in 1 to (pool_size - 2))
@@ -51,6 +50,12 @@
 					eligible_packages[label] = list(first.type, second.type, third.type)
 					package_weights[label] = first.weight * second.weight * third.weight
 
+	return eligible_packages
+
+/// Draw up to three distinct packages from the available combinations.
+/datum/controller/subsystem/gamemode/proc/draw_chaos_packages(chaos_level, player_count = length(GLOB.new_player_list))
+	var/list/package_weights = list()
+	var/list/eligible_packages = get_eligible_chaos_packages(chaos_level, player_count, package_weights)
 	var/list/offered_packages = list()
 	while(length(offered_packages) < 3 && length(package_weights))
 		var/label = pickweight(package_weights)
@@ -71,6 +76,7 @@
 	var/datum/forecast/forecast = SSParticleWeather?.selected_forecast
 
 	for(var/datum/round_modifier/M in active_modifiers)
+		GLOB.round_timer += M.round_duration_bonus
 		for(var/job_title in M.job_slots)
 			slots[job_title] += M.job_slots[job_title]
 		for(var/event_type in M.villain_events)

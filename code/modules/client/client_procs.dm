@@ -371,6 +371,9 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	prefs = GLOB.preferences_datums[ckey]
 	if(prefs)
 		prefs.parent = src
+		for(var/form_type in prefs.form_customizations)
+			var/datum/preferences/form_customization/form = prefs.form_customizations[form_type]
+			form.parent = src
 	else
 		prefs = new /datum/preferences(src)
 		GLOB.preferences_datums[ckey] = prefs

@@ -66,6 +66,8 @@
 				playsound(src, 'sound/combat/vulnerable_pop.ogg', 100, TRUE)
 				visible_message(span_biginfo("[src] is struck while vulnerable!"))
 				remove_status_effect(/datum/status_effect/debuff/vulnerable)
+			if(newforce > 0)
+				show_hit_location_balloon(null, zone_label = hitlim)
 			var/dealt_damage = apply_damage(newforce, I.damtype, hitlim, armor)
 			if(dealt_damage)
 				animate_hit_flinch(user)
@@ -170,6 +172,8 @@
 			var/armor = run_armor_check(null, haha, armor_penetration = M.used_intent.penfactor, damage = damage)
 			if(armor > 0)
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+			if(damage > 0)
+				show_hit_location_balloon(null, "punched", zone_label = hitlim)
 			if(attack_threshold_check(damage, hitlim, armorcheck = armor) && damage > armor)
 				animate_hit_flinch(M)
 			log_combat(M, src, "attacked")
@@ -284,6 +288,8 @@
 		var/armor = run_armor_check(null, haha, armor_penetration = M.armor_penetration, damage = damage)
 		if(armor > 0)
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
+		if(damage > 0)
+			show_hit_location_balloon(null, "mauled", zone_label = hitlim)
 		if(attack_threshold_check(damage, hitlim, M.melee_damage_type, armor) && damage > armor)
 			animate_hit_flinch(M)
 		simple_woundcritroll(M.a_intent.blade_class, damage, M, hitlim)
@@ -353,6 +359,7 @@
 
 		target.Move(target_shove_turf, shove_dir)
 
+		target.show_hit_location_balloon(null, "kicked")
 		target.visible_message(span_danger("[user.name] kicks [target.name]!"),
 						span_danger("I'm kicked by [user.name]!"), span_hear("I hear aggressive shuffling!"), COMBAT_MESSAGE_RANGE, user)
 		to_chat(user, span_danger("I kick [target.name]!"))
