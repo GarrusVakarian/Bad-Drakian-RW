@@ -1440,6 +1440,53 @@
 	icon_state = "invertedcross"
 	divine = FALSE
 
+	/// Only crosses placed by a map can recall the Herald's instrument.
+	var/recalls_ztratocaster = FALSE
+
+/obj/structure/fluff/psycross/zizocross/Initialize(mapload)
+	. = ..()
+	recalls_ztratocaster = !!mapload
+
+/obj/structure/fluff/psycross/zizocross/examine(mob/user)
+	. = ..()
+	if(recalls_ztratocaster && is_herald_of_progress(user))
+		. += span_notice("I can click this cross with an empty hand to recall my ztratocaster.")
+
+/obj/structure/fluff/psycross/zizocross/attack_hand(mob/user)
+	. = ..()
+	if(. || !ishuman(user))
+		return
+	return recall_ztratocaster(user)
+
+/obj/structure/fluff/psycross/zizocross/proc/recall_ztratocaster(mob/living/carbon/human/herald)
+	if(!recalls_ztratocaster || !is_herald_of_progress(herald) || herald.incapacitated() || !Adjacent(herald))
+		return FALSE
+
+	var/turf/cross_turf = get_turf(src)
+	if(!cross_turf)
+		return FALSE
+
+	var/obj/item/rogue/instrument/ztratocaster/instrument = herald.mind.herald_ztratocaster?.resolve()
+	if(!instrument)
+		instrument = new(cross_turf)
+		herald.mind.herald_ztratocaster = WEAKREF(instrument)
+	else if(herald.is_holding(instrument))
+		to_chat(herald, span_notice("I already have my ztratocaster in hand."))
+		return TRUE
+	else if(ismob(instrument.loc))
+		var/mob/holder = instrument.loc
+		// Unequipping also stops music and clears wielding, band membership and HUD state.
+		if(!holder.transferItemToLoc(instrument, cross_turf, force = TRUE) || QDELETED(instrument))
+			return FALSE
+	else if(instrument.loc != cross_turf && !instrument.remove_item_from_storage(cross_turf))
+		instrument.forceMove(cross_turf)
+
+	if(herald.put_in_hands(instrument))
+		to_chat(herald, span_notice("My ztratocaster answers the cross and returns to my hands."))
+	else
+		to_chat(herald, span_notice("My ztratocaster answers the cross and falls at my feet."))
+	return TRUE
+
 /obj/structure/fluff/psycross/zizocross/stone
 	name = "stone inverted cross"
 	desc = "An unholy symbol, the knowledge that something so sturdy was able to be put up in reverence of the dark star, completely unattended... is a difficult anchovy to swallow for many."

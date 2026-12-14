@@ -54,6 +54,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/cached_player_notes_html
 
 	var/datum/job/assigned_role
+	/// The Herald's personal instrument, even when it is in someone else's hands.
+	var/datum/weakref/herald_ztratocaster
 	var/special_role
 	var/list/restricted_roles = list()
 
