@@ -286,8 +286,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["hide_tongue_noise_warnings"] >> hide_tongue_noise_warnings
 	S["crt"]				>> crt
 	S["grain"]				>> grain
-	S["use_legacy_stat_panel"] >> use_legacy_stat_panel
-	use_legacy_stat_panel = sanitize_integer(use_legacy_stat_panel, 0, 1, initial(use_legacy_stat_panel))
+	S["enable_new_stat_panel"] >> enable_new_stat_panel
+	enable_new_stat_panel = sanitize_integer(enable_new_stat_panel, 0, 1, initial(enable_new_stat_panel))
 	S["standardize_own_sprite"] >> standardize_own_sprite
 	standardize_own_sprite = sanitize_integer(standardize_own_sprite, 0, 1, initial(standardize_own_sprite))
 	S["sexable"]			>> sexable
@@ -546,7 +546,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["prevent_combat_self_hits"], prevent_combat_self_hits)
 	WRITE_FILE(S["hide_tongue_noise_warnings"], hide_tongue_noise_warnings)
 	WRITE_FILE(S["crt"], crt)
-	WRITE_FILE(S["use_legacy_stat_panel"], use_legacy_stat_panel)
+	WRITE_FILE(S["enable_new_stat_panel"], enable_new_stat_panel)
 	WRITE_FILE(S["standardize_own_sprite"], standardize_own_sprite)
 	WRITE_FILE(S["sexable"], sexable)
 	WRITE_FILE(S["erp_visuals"], erp_visuals)

@@ -132,4 +132,4 @@
 	window.send_message("chat/checkpoint")
 
 /datum/tgui_panel/proc/send_stat_panel_mode()
-	window.send_message("statPanel/mode", list("legacy" = !!client?.prefs?.use_legacy_stat_panel))
+	window.send_message("statPanel/mode", list("legacy" = !client?.browser_stat_panel_active))

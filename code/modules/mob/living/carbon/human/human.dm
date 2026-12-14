@@ -1742,7 +1742,7 @@
 
 /mob/living/carbon/human/Stat()
 	..()
-	if(!client?.prefs?.use_legacy_stat_panel)
+	if(!client || client.browser_stat_panel_active)
 		return
 	if(get_vampire_generation() && statpanel("Stats"))
 		stat("Vitae:", bloodpool)

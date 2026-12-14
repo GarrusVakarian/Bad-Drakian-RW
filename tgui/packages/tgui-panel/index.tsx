@@ -56,6 +56,7 @@ function setupApp() {
   }
 
   setGlobalStore(store);
+  document.documentElement.classList.add('legacy-stat-panel');
 
   setupGlobalEvents({
     ignoreWindowFocus: true,

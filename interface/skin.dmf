@@ -186,9 +186,18 @@ window "statwindow"
 		background-color = #000000
 		saved-params = "pos;size"
 		is-pane = true
+	elem "statbrowser"
+		type = BROWSER
+		pos = 0,0
+		size = 640x480
+		anchor1 = 0,0
+		anchor2 = 100,100
+		background-color = #080808
+		is-visible = false
+		saved-params = ""
 	elem "stat"
 		type = INFO
-		is-visible = false
+		is-visible = true
 		pos = 0,0
 		size = 640x480
 		anchor1 = 0,0
@@ -207,15 +216,6 @@ window "statwindow"
 		tab-font-size = 20
 		prefix-color = #f9bb00
 		suffix-color = #d6dbd5
-	elem "statbrowser"
-		type = BROWSER
-		pos = 0,0
-		size = 640x480
-		anchor1 = 0,0
-		anchor2 = 100,100
-		background-color = #080808
-		is-visible = true
-		saved-params = ""
 
 window "popupwindow"
 	elem "popupwindow"

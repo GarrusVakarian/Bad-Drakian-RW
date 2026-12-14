@@ -7,7 +7,7 @@
 		//////////////////////
 	parent_type = /datum
 	/// hides the byond verb panel as we use our own custom version
-	show_verb_panel = FALSE
+	show_verb_panel = TRUE
 		////////////////
 		//ADMIN THINGS//
 		////////////////
@@ -161,11 +161,17 @@
 	var/list/panel_tabs = list()
 
 	var/datum/tgui_window/stat_panel
+	var/browser_stat_panel_active = FALSE
+	var/statbrowser_load_timer
+	var/statbrowser_generation = 0
+	var/list/statbrowser_last_stats
+	var/next_listedturf_check = 0
+	var/turf/watched_browser_turf
 
-	var/listedturf_sig
 	var/list/listedturf_looks
 	var/list/listedturf_items
 	var/listedturf_dirty = FALSE
+	var/listedturf_has_more = FALSE
 	var/list/listedturf_appearances
 
 	var/statbrowser_stats_shown = FALSE

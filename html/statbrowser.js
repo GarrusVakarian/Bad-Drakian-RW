@@ -14,6 +14,10 @@ if (!String.prototype.trim) {
   };
 }
 
+function send_stat_panel_message(type, data) {
+  Byond.sendMessage(type, { generation: statPanelGeneration, data });
+}
+
 // Status panel implementation ------------------------------------------------
 //status_tab_parts expects a list to be returned, to which we'll send a list within a list
 //with just "loading" to not appear broken.
@@ -55,7 +59,6 @@ function load_emote_state() {
   } catch (e) {}
 }
 var changelogUnread = false;
-var verbsReceived = false;
 var tickets = [];
 var sdql2 = [];
 var permanent_tabs = []; // tabs that won't be cleared by wipes
@@ -232,7 +235,7 @@ function wipe_verbs() {
 
 function update_verbs() {
   wipe_verbs();
-  Byond.sendMessage('Update-Verbs');
+  send_stat_panel_message('Update-Verbs');
 }
 
 var tabReportTimer = null;
@@ -240,7 +243,7 @@ function reportTabsToByond() {
   if (tabReportTimer !== null) return;
   tabReportTimer = setTimeout(() => {
     tabReportTimer = null;
-    Byond.sendMessage('Sync-Tabs', Array.from(new Set(permanent_tabs.concat(verb_tabs))));
+    send_stat_panel_message('Sync-Tabs', Array.from(new Set(permanent_tabs.concat(verb_tabs))));
   }, 0);
 }
 
@@ -276,7 +279,7 @@ function tab_change(tab) {
 }
 
 function set_byond_tab(tab) {
-  Byond.sendMessage('Set-Tab', { tab: tab });
+  send_stat_panel_message('Set-Tab', { tab: tab });
 }
 
 function draw_debug() {
@@ -353,11 +356,57 @@ function draw_debug() {
   document.getElementById('statcontent').appendChild(table3);
 }
 
+let renderedStatusParts = [];
+let statusTable;
+
+// Fast path for periodic updates. Keep the calendar button, links and focus
+// intact unless the shape of the data or one of the structured rows changes.
+function update_status_rows() {
+  if (
+    statusTable?.parentNode !== statcontentdiv ||
+    renderedStatusParts.length !== status_tab_parts.length ||
+    statusTable.children.length !== status_tab_parts.length
+  ) {
+    return false;
+  }
+  const changes = [];
+  for (let i = 0; i < status_tab_parts.length; i++) {
+    const oldPart = renderedStatusParts[i];
+    const newPart = status_tab_parts[i];
+    if (oldPart === newPart) continue;
+    const row = statusTable.children[i];
+    if (typeof oldPart === 'string' && typeof newPart === 'string'
+      && oldPart.trim() && newPart.trim()) {
+      changes.push(() => { row.textContent = newPart; });
+      continue;
+    }
+    if (Array.isArray(oldPart) && Array.isArray(newPart)) {
+      if (oldPart.length === newPart.length &&
+        oldPart.every((value, index) => value === newPart[index])) continue;
+      if (oldPart[0] === 'load' && newPart[0] === 'load' &&
+        oldPart.length === 4 && newPart.length === 4) {
+        changes.push(() => {
+          row.firstChild.textContent = newPart[2];
+          const value = row.lastChild;
+          value.className = 'load-' + newPart[1];
+          value.textContent = newPart[3];
+        });
+        continue;
+      }
+    }
+    return false;
+  }
+  for (const update of changes) update();
+  renderedStatusParts = status_tab_parts;
+  return true;
+}
+
 function draw_status() {
   if (!document.getElementById('Round Info')) {
     createStatusTab('Round Info');
     current_tab = 'Round Info';
   }
+  if (update_status_rows()) return;
   statcontentdiv.textContent = '';
   let lastdiv;
   const table = document.createElement('table');
@@ -386,7 +435,7 @@ function draw_status() {
       button.type = 'button';
       button.className = 'calendar-button';
       button.textContent = part[1];
-      button.onclick = () => Byond.sendMessage('Open-Calendar');
+      button.onclick = () => send_stat_panel_message('Open-Calendar');
       div.appendChild(button);
       table.appendChild(div);
       lastdiv = div;
@@ -490,6 +539,8 @@ function draw_status() {
     }
   }
   document.getElementById('statcontent').appendChild(table);
+  statusTable = table;
+  renderedStatusParts = status_tab_parts;
 }
 
 function draw_mc() {
@@ -1041,7 +1092,7 @@ function make_emote_cell(command) {
   star.setAttribute('aria-pressed', favourite ? 'true' : 'false');
   star.textContent = '\u2605';
   star.onclick = function () {
-    Byond.sendMessage('Emote-Favourite', { name: command });
+    send_stat_panel_message('Emote-Favourite', { name: command });
   };
   cell.appendChild(star);
   return cell;
@@ -1184,16 +1235,6 @@ if (!current_tab) {
   tab_change(defaultTab);
 }
 
-Byond.sendMessage('Update-Verbs');
-var verbRetries = 0;
-var verbRetryTimer = setInterval(() => {
-  if (verbsReceived || ++verbRetries > 10) {
-    clearInterval(verbRetryTimer);
-    return;
-  }
-  Byond.sendMessage('Update-Verbs');
-}, 3000);
-
 Byond.subscribeTo('remove_verb_list', (v) => {
   var to_remove = v;
   for (var i = 0; i < to_remove.length; i++) {
@@ -1209,7 +1250,6 @@ Byond.subscribeTo('remove_verb_list', (v) => {
 Byond.subscribeTo('init_verbs', (payload) => {
   split_admin_tabs = !!payload.split_admin_tabs;
   wipe_verbs();
-  verbsReceived = true;
   add_verb_list(payload.verblist || [], false);
   if (verb_tabs.includes(current_tab)) {
     document.getElementById(current_tab)?.classList.add('active');
@@ -1306,7 +1346,8 @@ Byond.subscribeTo('create_debug', () => {
 });
 
 Byond.subscribeTo('create_listedturf', (TN) => {
-  remove_listedturf(); // remove the last one if we had one
+  storedimages = [];
+  turfcontents = [];
   turfname = TN;
   addPermanentTab(turfTab);
   tab_change(turfTab);
@@ -1403,3 +1444,5 @@ Byond.subscribeTo('emote_panel_data', (payload) => {
 Byond.subscribeTo('set_theme', (payload) => set_theme(payload));
 
 set_theme('dark');
+
+send_stat_panel_message('Stat-Panel-Ready');

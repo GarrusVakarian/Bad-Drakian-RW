@@ -1575,7 +1575,7 @@
 
 /mob/living/Stat()
 	..()
-	if(!client?.prefs?.use_legacy_stat_panel)
+	if(!client || client.browser_stat_panel_active)
 		return
 	if(statpanel("Stats"))
 		stat("STR: \Roman [STASTR]")
@@ -1589,6 +1589,6 @@
 
 /mob/living/carbon/Stat()
 	..()
-	if(!client?.prefs?.use_legacy_stat_panel)
+	if(!client || client.browser_stat_panel_active)
 		return
 	add_abilities_to_panel()

@@ -271,7 +271,7 @@
 
 /mob/living/carbon/spirit/Stat()
 	..()
-	if(!client?.prefs?.use_legacy_stat_panel)
+	if(!client || client.browser_stat_panel_active)
 		return
 	if(statpanel("Status"))
 		stat(null, "Intent: [a_intent]")

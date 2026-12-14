@@ -39,7 +39,7 @@
 	else
 		target.verbs |= verbs_list
 
-	if(target.prefs?.use_legacy_stat_panel || !target.stat_panel?.is_ready())
+	if(!target.browser_stat_panel_active || !target.stat_panel?.is_ready())
 		return
 	var/list/output_list = list()
 	for(var/thing in verbs_list)
@@ -93,7 +93,7 @@
 	else
 		target.verbs -= verbs_list
 
-	if(target.prefs?.use_legacy_stat_panel || !target.stat_panel?.is_ready())
+	if(!target.browser_stat_panel_active || !target.stat_panel?.is_ready())
 		return
 	var/list/output_list = list()
 	for(var/thing in verbs_list)

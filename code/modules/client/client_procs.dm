@@ -93,8 +93,9 @@ GLOBAL_LIST_EMPTY(respawncounts)
 	if(href_list["reload_tguipanel"])
 		nuke_chat()
 	if(href_list["reload_statbrowser"])
-		if(!prefs?.use_legacy_stat_panel)
-			stat_panel?.reinitialize()
+		if(prefs?.enable_new_stat_panel)
+			stop_stat_browser()
+			sync_stat_panel_mode()
 		return
 	//Logs all hrefs, except chat pings
 	if(!(href_list["_src_"] == "chat" && href_list["proc"] == "ping" && LAZYLEN(href_list) == 2))
@@ -384,10 +385,6 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	fps = prefs.clientfps
 	SSfamilytree.RestoreAd(prefs)
 
-	// Instantiate stat panel
-	stat_panel = new(src, "statbrowser")
-	stat_panel.subscribe(src, PROC_REF(on_stat_panel_message))
-
 	// Instantiate tgui panel
 	tgui_panel = new(src, "browseroutput")
 
@@ -676,13 +673,14 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	QDEL_IN(src, 1) // Let the disconnect notice reach Dream Seeker first.
 
 /client/Destroy()
+	SSstatpanels?.remove_viewer(src)
+	if(statbrowser_load_timer)
+		deltimer(statbrowser_load_timer)
 	if(pending_map_click)
 		SSinput.verb_queue -= pending_map_click
 		pending_map_click = null
+	stop_watching_listed_turf()
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
-	if(mob?.listed_turf)
-		LAZYREMOVE(mob.listed_turf.panel_listeners, src)
-	clear_listedturf_appearances()
 	SSmouse_entered.cancel_hover(src)
 	QDEL_NULL(droning_sound)
 	QDEL_NULL(point_ambience?.head_watch)
@@ -1437,7 +1435,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 /// compiles a full list of verbs and sends it to the browser
 /client/proc/init_verbs()
-	if(prefs?.use_legacy_stat_panel || !stat_panel?.is_ready() || IsAdminAdvancedProcCall())
+	if(!browser_stat_panel_active || !stat_panel?.is_ready() || IsAdminAdvancedProcCall())
 		return
 	var/list/verblist = list()
 	var/list/verbstoprocess = verbs.Copy()
@@ -1455,56 +1453,91 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	send_emote_panel_data()
 	stat_panel.send_message(has_unread_changelog() ? "unread_changelog" : "read_changelog")
 
-/// Switch both controls together. A legacy login does not need to load the browser panel.
+/// The native panel stays available until the opt-in browser confirms readiness.
 /client/proc/sync_stat_panel_mode()
-	var/use_legacy = !!prefs?.use_legacy_stat_panel
-	if(show_verb_panel && !use_legacy && mob)
-		mob.listed_turf = null
-	show_verb_panel = use_legacy
-	if(tgui_panel?.is_ready())
-		tgui_panel.send_stat_panel_mode()
-	// The browser must be visible before its first ready message can arrive.
-	winset(src, "statbrowser", "is-visible=[use_legacy ? "false" : "true"]")
-	winset(src, "stat", "is-visible=[use_legacy ? "true" : "false"]")
-	if(use_legacy)
-		if(mob?.listed_turf)
-			LAZYREMOVE(mob.listed_turf.panel_listeners, src)
-			mob.listed_turf = null
-		if(listedturf_sig)
-			update_listed_turf()
+	if(!prefs?.enable_new_stat_panel)
+		if(stat_panel)
+			stop_stat_browser()
 		return
-	if(stat_panel?.is_ready())
-		init_verbs()
-		SSstatpanels.immediate_send_stat_data(src)
-	else if(stat_panel?.status == TGUI_WINDOW_CLOSED)
-		initialize_stat_browser()
-
-/client/proc/initialize_stat_browser()
-	stat_panel.initialize(
+	if(browser_stat_panel_active || statbrowser_load_timer)
+		return
+	if(!stat_panel)
+		stat_panel = new(src, "statbrowser")
+		stat_panel.is_browser = TRUE
+		stat_panel.subscribe(src, PROC_REF(on_stat_panel_message))
+	// Dream Seeker needs the browser control visible to load its page.
+	winset(src, "statbrowser", "is-visible=true")
+	var/generation = ++statbrowser_generation
+	statbrowser_load_timer = addtimer(CALLBACK(src, PROC_REF(check_panel_loaded), generation), 30 SECONDS, TIMER_STOPPABLE)
+	var/static/browser_script = file2text("html/statbrowser.js")
+	if(!stat_panel.initialize(
 		assets = list(get_asset_datum(/datum/asset/simple/roguefonts), get_asset_datum(/datum/asset/simple/namespaced/fontawesome)),
 		inline_html = file("html/statbrowser.html"),
-		inline_js = file("html/statbrowser.js"),
+		inline_js = "const statPanelGeneration = [generation];\n[browser_script]",
 		inline_css = file("html/statbrowser.css"),
-	)
-	addtimer(CALLBACK(src, PROC_REF(check_panel_loaded)), 30 SECONDS)
+	))
+		check_panel_loaded(generation)
 
-/client/proc/check_panel_loaded()
-	if(prefs?.use_legacy_stat_panel || !stat_panel || stat_panel.is_ready())
+/client/proc/stop_stat_browser()
+	statbrowser_generation++
+	if(statbrowser_load_timer)
+		deltimer(statbrowser_load_timer)
+		statbrowser_load_timer = null
+	if(browser_stat_panel_active)
+		SSstatpanels.remove_viewer(src)
+		clear_browser_listed_turf(notify = FALSE)
+		browser_stat_panel_active = FALSE
+		statbrowser_last_stats = null
+		if(tgui_panel?.is_ready())
+			tgui_panel.send_stat_panel_mode()
+	show_verb_panel = TRUE
+	winset(src, "statbrowser", "is-visible=false")
+	winset(src, "stat", "is-visible=true")
+	if(stat_panel && stat_panel.status != TGUI_WINDOW_CLOSED)
+		stat_panel.fatally_errored = FALSE
+		stat_panel.close(FALSE)
+
+/client/proc/check_panel_loaded(generation)
+	if(generation != statbrowser_generation || !statbrowser_load_timer)
 		return
-	to_chat(src, span_userdanger("Statpanel failed to load, click <a href='byond://?src=[REF(src)];reload_statbrowser=1'>here</a> to reload the panel "))
+	stop_stat_browser()
+	to_chat(src, span_userdanger("The new Stat Panel failed to load. <a href='byond://?src=[REF(src)];reload_statbrowser=1'>Try again</a>."))
 
-/**
- * Handles incoming messages from the stat-panel TGUI.
- */
 /client/proc/on_stat_panel_message(type, payload)
-	if(type != "ready" && prefs?.use_legacy_stat_panel)
+	// Control the embedded window through the opt-in setting. Generic lifecycle
+	// messages from a replaced page must not close or reload the current page.
+	if(type == "close" || type == "suspend" || type == "cacheReloaded")
+		return TRUE
+	if(!islist(payload) || payload["generation"] != statbrowser_generation)
+		return
+	payload = payload["data"]
+	if(type == "Stat-Panel-Ready")
+		if(!prefs?.enable_new_stat_panel || (!statbrowser_load_timer && !browser_stat_panel_active))
+			return
+		if(statbrowser_load_timer)
+			deltimer(statbrowser_load_timer)
+			statbrowser_load_timer = null
+		if(browser_stat_panel_active)
+			clear_browser_listed_turf(notify = FALSE)
+		else if(mob)
+			mob.listed_turf = null
+		browser_stat_panel_active = TRUE
+		stat_tab = "Round Info"
+		panel_tabs.Cut()
+		statbrowser_stats_shown = FALSE
+		statbrowser_admin_tabs_shown = FALSE
+		statbrowser_last_stats = null
+		SSstatpanels.add_viewer(src)
+		show_verb_panel = FALSE
+		winset(src, "stat", "is-visible=false")
+		if(tgui_panel?.is_ready())
+			tgui_panel.send_stat_panel_mode()
+		init_verbs()
+		SSstatpanels.immediate_send_stat_data(src)
+		return
+	if(!browser_stat_panel_active)
 		return
 	switch(type)
-		if("ready")
-			panel_tabs.Cut()
-			statbrowser_stats_shown = FALSE
-			statbrowser_admin_tabs_shown = FALSE
-			sync_stat_panel_mode()
 		if("Update-Verbs")
 			init_verbs()
 		if("Sync-Tabs")
@@ -1521,6 +1554,10 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 			var/tab = payload["tab"]
 			if(!istext(tab) || !length(tab) || length_char(tab) > 100 || tab == stat_tab)
 				return
+			if(stat_tab == "Listed Turf")
+				stop_watching_listed_turf()
+			if(tab == "Stats")
+				statbrowser_last_stats = null
 			stat_tab = tab
 			SSstatpanels.immediate_send_stat_data(src)
 		if("Emote-Favourite")

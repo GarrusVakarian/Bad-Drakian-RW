@@ -16,7 +16,7 @@ const initialState = {
   roundTime: null,
   connectionLostAt: null,
   reconnecting: false,
-  legacyStatPanel: false,
+  legacyStatPanel: true,
 };
 
 export const gameReducer = (state = initialState, action) => {

@@ -1,8 +1,7 @@
 /mob/Logout()
 	if(client)
-		if(listed_turf)
-			LAZYREMOVE(listed_turf.panel_listeners, client)
-		client.clear_listedturf_appearances()
+		if(client.browser_stat_panel_active && (listed_turf || client.watched_browser_turf))
+			client.clear_browser_listed_turf()
 		if(client.pending_map_click)
 			SSinput.verb_queue -= client.pending_map_click
 			client.pending_map_click = null

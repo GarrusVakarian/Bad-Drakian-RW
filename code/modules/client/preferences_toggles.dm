@@ -146,7 +146,7 @@
 	)
 
 	var/list/visual_entries = list(
-		list("id" = "legacy_stat_panel", "label" = "Use Legacy Stat Panel", "enabled" = !!owner.prefs.use_legacy_stat_panel, "desc" = "Use the classic BYOND Stat Panel and verb tabs."),
+		list("id" = "new_stat_panel", "label" = "Enable New Stat Panel (Test Version)", "enabled" = !!owner.prefs.enable_new_stat_panel, "desc" = "Try the new browser Stat Panel."),
 		list("id" = "screen_shake", "label" = "Screen Shake", "enabled" = !!owner.prefs.shake, "desc" = "Enable camera shake during impactful events."),
 		list("id" = "no_redflash", "label" = "Anti-Eyestrain Mode", "enabled" = !!owner.prefs.no_redflash, "desc" = "Disables red & white overlays flashing on screen from pain or other events."),
 		list("id" = "chat_headshot", "label" = "Headshot in Chat", "enabled" = !!owner.prefs.chatheadshot, "desc" = "Show character headshot images next to chat when available."),
@@ -274,10 +274,10 @@
 					body.sync_standardized_sprite()
 			if("tgui_multiline")
 				owner.mob?.toggle_tgui_multiline()
-			if("legacy_stat_panel")
+			if("new_stat_panel")
 				if(ui.user?.client != owner)
 					return FALSE
-				owner.prefs.use_legacy_stat_panel = !owner.prefs.use_legacy_stat_panel
+				owner.prefs.enable_new_stat_panel = !owner.prefs.enable_new_stat_panel
 				owner.prefs.save_preferences()
 				owner.sync_stat_panel_mode()
 			if("screen_shake")
@@ -1770,7 +1770,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 /client/proc/toggle_split_admin_tabs()
 	set category = null
 	set name = "Toggle Split Admin Tabs"
-	if(!holder || prefs?.use_legacy_stat_panel)
+	if(!holder || !browser_stat_panel_active)
 		return
 	if(!prefs)
 		return
@@ -1783,7 +1783,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 /client/proc/toggle_fast_mc_refresh()
 	set category = null
 	set name = "Toggle Fast MC Refresh"
-	if(!holder || prefs?.use_legacy_stat_panel)
+	if(!holder || !browser_stat_panel_active)
 		return
 	if(!prefs)
 		return

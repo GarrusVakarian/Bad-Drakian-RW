@@ -9,27 +9,49 @@ SUBSYSTEM_DEF(statpanels)
 	priority = FIRE_PRIORITY_STATPANEL
 	runlevels = RUNLEVELS_DEFAULT | RUNLEVEL_LOBBY
 	ss_flags = SS_NO_INIT
+	can_fire = FALSE
 	init_stage = INITSTAGE_EARLY
+	var/list/viewers = list()
 	var/list/currentrun = list()
+	var/next_status_update = 0
+	var/refresh_status = FALSE
+	var/encoded_global_data
+	var/calendar_date
+	var/calendar_label = "Calendar"
 	var/list/global_data
 	var/list/mc_data
 
 	///how many subsystem fires between most tab updates
 	var/default_wait = 10
-	///how many subsystem fires between updates of the status tab
-	var/status_wait = 2
 	///how many subsystem fires between updates of the MC tab
 	var/mc_wait = 5
 	///how many full runs this subsystem has completed. used for variable rate refreshes.
 	var/num_fires = 0
 
+/datum/controller/subsystem/statpanels/Recover()
+	viewers = SSstatpanels.viewers
+	can_fire = !!length(viewers)
+
+/datum/controller/subsystem/statpanels/proc/add_viewer(client/viewer)
+	viewers |= viewer
+	can_fire = TRUE
+
+/datum/controller/subsystem/statpanels/proc/remove_viewer(client/viewer)
+	viewers -= viewer
+	if(!length(viewers))
+		can_fire = FALSE
+
 /datum/controller/subsystem/statpanels/fire(resumed = FALSE)
 	if (!resumed)
-		if(!length(GLOB.clients))
+		if(!length(viewers))
 			return
 		num_fires++
 		global_data = null
-		src.currentrun = GLOB.clients.Copy()
+		encoded_global_data = null
+		src.currentrun = viewers.Copy()
+		refresh_status = world.time >= next_status_update
+		if(refresh_status)
+			next_status_update = max(next_status_update + 1 SECONDS, world.time + wait)
 		mc_data = null
 
 	var/list/currentrun = src.currentrun
@@ -37,24 +59,24 @@ SUBSYSTEM_DEF(statpanels)
 		var/client/target = currentrun[length(currentrun)]
 		currentrun.len--
 
-		if(QDELETED(target) || target.prefs?.use_legacy_stat_panel || !target.stat_panel?.is_ready())
+		if(QDELETED(target) || !target.browser_stat_panel_active || !target.stat_panel?.is_ready())
+			remove_viewer(target)
 			continue
 
-		if(target.stat_tab == "Round Info" && num_fires % status_wait == 0)
+		if(target.stat_tab == "Round Info" && refresh_status)
 			set_status_tab(target)
 
 		if(isliving(target.mob))
 			if(!target.statbrowser_stats_shown)
 				target.stat_panel.send_message("add_stats_tab")
 				target.statbrowser_stats_shown = TRUE
-			if(target.stat_tab == "Stats" && num_fires % status_wait == 0)
+			if(target.stat_tab == "Stats" && refresh_status)
 				set_stats_tab(target)
 		else if(target.statbrowser_stats_shown)
 			target.stat_panel.send_message("remove_stats_tab")
 			target.statbrowser_stats_shown = FALSE
 
-		if((target.mob?.listed_turf || target.listedturf_sig) && (target.listedturf_dirty || (num_fires % status_wait == 0)))
-			target.listedturf_dirty = FALSE
+		if((target.mob?.listed_turf || target.listedturf_looks) && (target.listedturf_dirty || refresh_status))
 			target.update_listed_turf()
 
 		if(!target.holder)
@@ -107,12 +129,15 @@ SUBSYSTEM_DEF(statpanels)
 	if(SSgamemode.roundvoteend)
 		global_data += "ROUND END: [DisplayTimeText(SSgamemode.round_ends_at - world.time)]"
 
-	var/list/calendar_events = get_active_calendar_event_titles()
-	var/calendar_label = length(calendar_events) ? "Calendar ([jointext(calendar_events, ", ")])" : "Calendar"
+	var/ic_date = get_current_ic_date_as_string()
+	if(ic_date != calendar_date)
+		calendar_date = ic_date
+		var/list/calendar_events = get_active_calendar_event_titles()
+		calendar_label = length(calendar_events) ? "Calendar ([jointext(calendar_events, ", ")])" : "Calendar"
 	global_data += list(
 		list("god", LOWER_TEXT(SSgamemode.storyteller_name), "STORYTELLER: ", SSgamemode.storyteller_name),
 		list("tod", tod_class(), "TIMEOFDAY: [weekday_name()] ᛉ [uppertext(GLOB.tod)] ᛉ [station_time_timestamp("hh:mm")]", uppertext(GLOB.tod)),
-		"IC Date: [get_current_ic_date_as_string()]",
+		"IC Date: [ic_date]",
 		list("calendar", calendar_label),
 		"IC Time: [station_time_timestamp()] [station_time()]",
 		list("load", load_class(world.map_cpu), "TIME DILATION: [round(SStime_track.time_dilation_current,1)]% AVG:([round(SStime_track.time_dilation_avg_fast,1)]%, [round(SStime_track.time_dilation_avg,1)]%, [round(SStime_track.time_dilation_avg_slow,1)]%) | Map Tick: ", "[round(world.map_cpu, 1)]%"),
@@ -158,18 +183,22 @@ SUBSYSTEM_DEF(statpanels)
  * with the second/third entry matching #3 (text & url), allowing you to have 2 clickable links on one line.
  */
 /datum/controller/subsystem/statpanels/proc/set_status_tab(client/target)
-	if(!global_data)
+	if(isnull(encoded_global_data))
 		generate_status_data()
-	target.stat_panel.send_message("update_stat", list(
-		"global_data" = global_data,
-		"other_str" = target.mob?.get_status_tab_items() || list(),
-	))
+		encoded_global_data = url_encode(json_encode(global_data))
+	// Round data is shared by all viewers. Serialize only the private rows per client.
+	var/other_data = url_encode(json_encode(target.mob?.get_status_tab_items() || list()))
+	target.stat_panel.send_raw_message("%7b%22type%22%3a%22update_stat%22%2c%22payload%22%3a%7b%22global_data%22%3a[encoded_global_data]%2c%22other_str%22%3a[other_data]%7d%7d")
 
 /datum/controller/subsystem/statpanels/proc/set_stats_tab(client/target)
 	var/mob/M = target.mob
 	if(!M)
 		return
-	target.stat_panel.send_message("update_stats", M.get_stats_tab_items())
+	var/list/items = M.get_stats_tab_items()
+	if(target.statbrowser_last_stats && compare_list(items, target.statbrowser_last_stats))
+		return
+	target.statbrowser_last_stats = items
+	target.stat_panel.send_message("update_stats", items)
 
 /datum/controller/subsystem/statpanels/proc/load_class(percent)
 	if(percent >= 80)
@@ -223,7 +252,7 @@ SUBSYSTEM_DEF(statpanels)
 
 ///immediately update the active statpanel tab of the target client
 /datum/controller/subsystem/statpanels/proc/immediate_send_stat_data(client/target)
-	if(target.prefs?.use_legacy_stat_panel || !target.stat_panel?.is_ready())
+	if(!target.browser_stat_panel_active || !target.stat_panel?.is_ready())
 		return FALSE
 
 	if(target.stat_tab == "Round Info")
@@ -235,7 +264,7 @@ SUBSYSTEM_DEF(statpanels)
 		return TRUE
 
 	if(target.mob?.listed_turf && target.stat_tab == "Listed Turf")
-		target.send_listed_turf()
+		target.watch_listed_turf(target.mob.listed_turf)
 		return TRUE
 
 	if(!target.holder)
@@ -258,7 +287,7 @@ SUBSYSTEM_DEF(statpanels)
 		set_SDQL2_tab(target)
 
 /mob/proc/open_listed_turf(turf/T)
-	if(!client || client.prefs?.use_legacy_stat_panel)
+	if(!client || !client.browser_stat_panel_active)
 		listed_turf = T
 		if(client)
 			client.statpanel = T.name
@@ -266,34 +295,56 @@ SUBSYSTEM_DEF(statpanels)
 	client.open_browser_listed_turf(T)
 
 /client/proc/open_browser_listed_turf(turf/T)
-	if(!stat_panel?.is_ready())
+	if(stat_tab == "Listed Turf" && watched_browser_turf == T)
+		listedturf_dirty = TRUE
+		update_listed_turf()
 		return
-	if(mob.listed_turf)
-		LAZYREMOVE(mob.listed_turf.panel_listeners, src)
+	stop_watching_listed_turf()
 	mob.listed_turf = T
-	LAZYADD(T.panel_listeners, src)
-	listedturf_sig = null
+	stat_tab = "Listed Turf"
 	stat_panel.send_message("create_listedturf", "[T]")
-	send_listed_turf()
+	watch_listed_turf(T)
 
-/client/proc/listedturf_signature(turf/T)
-	return "[REF(T)]|[length(T.contents)]|[mob?.see_invisible]"
+/client/proc/watch_listed_turf(turf/T)
+	watched_browser_turf = T
+	RegisterSignal(T, list(COMSIG_TURF_ENTERED, COMSIG_TURF_EXITED), PROC_REF(mark_browser_turf_dirty))
+	update_listed_turf(force = TRUE)
 
-/client/proc/update_listed_turf()
+/client/proc/mark_browser_turf_dirty()
+	SIGNAL_HANDLER
+	listedturf_dirty = TRUE
+
+/client/proc/stop_watching_listed_turf()
+	if(watched_browser_turf)
+		UnregisterSignal(watched_browser_turf, list(COMSIG_TURF_ENTERED, COMSIG_TURF_EXITED))
+		watched_browser_turf = null
+	listedturf_dirty = FALSE
+	listedturf_looks = null
+	listedturf_has_more = FALSE
+	listedturf_items = null
+	clear_listedturf_appearances()
+
+/client/proc/clear_browser_listed_turf(notify = TRUE)
+	stop_watching_listed_turf()
+	if(mob)
+		mob.listed_turf = null
+	if(notify && stat_panel?.is_ready())
+		stat_panel.send_message("remove_listedturf")
+
+/client/proc/update_listed_turf(force = FALSE)
 	var/turf/T = mob?.listed_turf
 	if(!T || !mob.TurfAdjacent(T))
-		if(listedturf_sig != null)
-			if(T)
-				LAZYREMOVE(T.panel_listeners, src)
-			mob?.listed_turf = null
-			listedturf_sig = null
-			listedturf_looks = null
-			listedturf_items = null
-			clear_listedturf_appearances()
-			stat_panel.send_message("remove_listedturf")
+		clear_browser_listed_turf()
 		return
-	if(stat_tab == "Listed Turf" && listedturf_changed(T))
-		send_listed_turf()
+	if(stat_tab != "Listed Turf")
+		return
+	if(!force && !listedturf_dirty && world.time < next_listedturf_check)
+		return
+	listedturf_dirty = FALSE
+	next_listedturf_check = world.time + 2 SECONDS
+	var/list/things = listedturf_things(T)
+	if(force || listedturf_changed(T, things))
+		send_listed_turf(T, things)
 
 /client/proc/listedturf_things(turf/T)
 	var/list/overrides = list()
@@ -314,11 +365,10 @@ SUBSYSTEM_DEF(statpanels)
 			continue
 		. += thing
 
-/client/proc/listedturf_changed(turf/T)
-	if(listedturf_sig != listedturf_signature(T))
-		return TRUE
+/client/proc/listedturf_changed(turf/T, list/things)
 	var/list/looks = listedturf_looks
-	var/list/things = listedturf_things(T)
+	if(!looks || ((length(things) > STATBROWSER_TURF_HARD_CAP) != listedturf_has_more))
+		return TRUE
 	if(length(looks) != min(length(things), STATBROWSER_TURF_HARD_CAP) + 2)
 		return TRUE
 	if(looks[1] != mob.appearance || looks[2] != T.appearance)
@@ -329,11 +379,8 @@ SUBSYSTEM_DEF(statpanels)
 			return TRUE
 	return FALSE
 
-/client/proc/send_listed_turf()
-	var/turf/T = mob?.listed_turf
-	if(!T || !mob.TurfAdjacent(T))
-		return
-	listedturf_sig = listedturf_signature(T)
+/client/proc/send_listed_turf(turf/T, list/things)
+	listedturf_has_more = (length(things) > STATBROWSER_TURF_HARD_CAP)
 	var/list/old_appearances = listedturf_appearances
 	listedturf_appearances = null
 	listedturf_looks = list(mob.appearance, T.appearance)
@@ -345,7 +392,7 @@ SUBSYSTEM_DEF(statpanels)
 	var/shown = 0
 	var/item_icons = 0
 	var/icon_count = 0
-	for(var/atom/thing as anything in listedturf_things(T))
+	for(var/atom/thing as anything in things)
 		if(shown >= STATBROWSER_TURF_HARD_CAP)
 			data += list(list("...more contents not shown", null, null, FALSE, "item"))
 			break
@@ -426,7 +473,7 @@ SUBSYSTEM_DEF(statpanels)
 
 /mob/Stat()
 	..()
-	if(!client?.prefs?.use_legacy_stat_panel)
+	if(!client || client.browser_stat_panel_active)
 		return
 	// && check_rights(R_ADMIN,0)
 	var/time_left = SSgamemode.round_ends_at - world.time

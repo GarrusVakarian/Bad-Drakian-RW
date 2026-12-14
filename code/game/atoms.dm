@@ -1346,7 +1346,7 @@
 	if(!href_list["statpanel_item_click"] && !href_list["statpanel_item_drop"])
 		return
 	var/client/usr_client = usr.client
-	if(usr_client.prefs?.use_legacy_stat_panel)
+	if(!usr_client.browser_stat_panel_active)
 		return
 	if(istype(src, /obj/effect/statclick))
 		if(!href_list["statpanel_item_click"] || href_list["statpanel_item_drop"])
