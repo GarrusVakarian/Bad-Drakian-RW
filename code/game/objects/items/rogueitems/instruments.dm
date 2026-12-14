@@ -371,7 +371,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 				playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
 				var/infile = input(user, "CHOOSE A NEW SONG", src) as null|file
 
-				if(!infile)
+				if(!infile || QDELETED(src) || QDELETED(user))
 					return
 				if(playing || !(src in user.held_items) && !(not_held) || user.get_inactive_held_item() && !can_play_with_occupied_offhand)
 					return
@@ -388,10 +388,13 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 					return
 				lastfilechange = world.time
 				fcopy(infile,"[SONG_UPLOAD_FOLDER][user.ckey]/[filename]")
-				curfile = file("[SONG_UPLOAD_FOLDER][user.ckey]/[filename]")
+				var/uploaded_song = file("[SONG_UPLOAD_FOLDER][user.ckey]/[filename]")
 				var/songname = input(user, "Name your song:", "Song Name") as text|null
+				if(QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
+					return
+				curfile = uploaded_song
 				if(songname)
-					song_list[songname] = curfile
+					song_list[songname] = uploaded_song
 				return
 			curfile = song_list[choice]
 			last_played = choice
