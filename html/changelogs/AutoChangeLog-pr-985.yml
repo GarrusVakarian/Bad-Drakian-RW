@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Restored the ability to apply quicksilver without Holy magic or Inquisition training."
+  - qol: "Added Mechanics instructions for quicksilver poultice and absolving silver."
