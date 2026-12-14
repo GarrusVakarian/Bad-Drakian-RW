@@ -1,7 +1,7 @@
 
 /client/verb/who()
 	set name = "Whom"
-	set category = "OOC"
+	set category = "Options"
 
 	var/msg = ""
 
@@ -97,7 +97,7 @@
 	to_chat(src, msg)
 
 /client/verb/adminwho()
-	set category = "Admin.Admin"
+	set category = "-Admin-"
 	set name = "Adminwho"
 	set desc = "Lists all admins currently online."
 

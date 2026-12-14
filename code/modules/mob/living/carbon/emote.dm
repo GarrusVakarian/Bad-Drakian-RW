@@ -37,7 +37,7 @@
 
 /mob/living/carbon/human/verb/emote_clap()
 	set name = "Clap"
-	set category = "Emotes.Noises"
+	set category = "Noises"
 
 	emote("clap", intentional = TRUE)
 
@@ -51,7 +51,7 @@
 
 /mob/living/carbon/human/verb/emote_slowclap()
 	set name = "Slow clap"
-	set category = "Emotes.Noises"
+	set category = "Noises"
 
 	emote("slowclap", intentional = TRUE)
 
@@ -65,7 +65,7 @@
 
 /mob/living/carbon/human/verb/emote_clap1()
 	set name = "Clap once"
-	set category = "Emotes.Noises"
+	set category = "Noises"
 
 	emote("clap1", intentional = TRUE)
 
@@ -92,7 +92,7 @@
 
 /mob/living/carbon/human/verb/emote_moan()
 	set name = "Moan"
-	set category = "Emotes.Noises"
+	set category = "Noises"
 
 	emote("moan")
 

@@ -1,7 +1,5 @@
 /**
- * handles adding verbs and updating the stat panel browser
- *
- * pass the verb type path to this instead of adding it directly to verbs so the statpanel can update
+ * Adds a verb or a nested list of verbs to a client or mob.
  * Arguments:
  * * target - Who the verb is being added to, client or mob typepath
  * * verb - typepath to a verb, or a list of verbs, supports lists of lists
@@ -34,22 +32,8 @@
 
 	if(mob_target)
 		mob_target.verbs |= verbs_list
-		if(!target)
-			return //Our work is done.
 	else
 		target.verbs |= verbs_list
-
-	if(!target.stat_panel?.is_ready())
-		return
-	var/list/output_list = list()
-	for(var/thing in verbs_list)
-		var/procpath/verb_to_add = thing
-		if(!verb_to_add || verb_to_add.hidden || !istext(verb_to_add.category))
-			continue
-		output_list[++output_list.len] = list(verb_to_add.category, verb_to_add.name)
-
-	if(length(output_list))
-		target.stat_panel.send_message("add_verb_list", output_list)
 
 
 /**
@@ -87,19 +71,5 @@
 
 	if(mob_target)
 		mob_target.verbs -= verbs_list
-		if(!target)
-			return //Our work is done.
 	else
 		target.verbs -= verbs_list
-
-	if(!target.stat_panel?.is_ready())
-		return
-	var/list/output_list = list()
-	for(var/thing in verbs_list)
-		var/procpath/verb_to_remove = thing
-		if(!verb_to_remove || verb_to_remove.hidden || !istext(verb_to_remove.category) || (thing in target.verbs) || (target.mob && (thing in target.mob.verbs)))
-			continue
-		output_list[++output_list.len] = list(verb_to_remove.category, verb_to_remove.name)
-
-	if(length(output_list))
-		target.stat_panel.send_message("remove_verb_list", output_list)

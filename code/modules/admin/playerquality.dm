@@ -128,7 +128,7 @@
 		log_admin("[admin] adjusted [key]'s PQ by [amt] for reason: [reason]")
 
 /client/proc/check_pq()
-	set category = "Admin.Special"
+	set category = "-Special Verbs-"
 	set name = "PQ - Check"
 	if(!holder)
 		return
@@ -188,7 +188,7 @@
 	popup.open()
 
 /client/proc/adjust_pq()
-	set category = "Admin.Special"
+	set category = "-Special Verbs-"
 	set name = "PQ - Adjust"
 	if(!holder)
 		return
@@ -345,7 +345,7 @@
 	return bonus
 
 /client/proc/recalc_pq_bulk()
-	set category = "Server"
+	set category = "-Special Verbs-"
 	set name = "PQ - Recalc From Commends (Bulk)"
 	set waitfor = FALSE
 	if(!holder || !check_rights(R_ADMIN, 0))
@@ -376,7 +376,7 @@
 	log_admin(bulk_msg)
 
 /client/proc/recalc_pq_single()
-	set category = "Server"
+	set category = "-Special Verbs-"
 	set name = "PQ - Recalc From Commends (Single)"
 	if(!holder || !check_rights(R_ADMIN, 0))
 		return

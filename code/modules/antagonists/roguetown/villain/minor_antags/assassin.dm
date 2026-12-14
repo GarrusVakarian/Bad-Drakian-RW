@@ -76,7 +76,7 @@
 
 /mob/living/carbon/human/proc/who_targets() // Verb for the assassin to remember their targets.
 	set name = "Remember Targets"
-	set category = "RoleUnique.Graggar"
+	set category = "Graggar"
 	if(!mind || !HAS_TRAIT(src, TRAIT_ASSASSIN))
 		return
 	mind.recall_targets(src)
@@ -87,7 +87,7 @@
 
 /mob/living/carbon/human/proc/locate_profane_dagger()
 	set name = "Locate Dagger"
-	set category = "RoleUnique.Graggar"
+	set category = "Graggar"
 	var/datum/antagonist/assassin/assassin = mind?.has_antag_datum(/datum/antagonist/assassin)
 	if(!istype(assassin) || !client || incapacitated())
 		return
@@ -124,7 +124,7 @@
 
 /mob/living/carbon/human/proc/draw_graggar_sigil()
 	set name = "Draw Blood Sigil"
-	set category = "RoleUnique.Graggar"
+	set category = "Graggar"
 	if(incapacitated() || stat >= UNCONSCIOUS)
 		return
 	if(!get_bleed_rate())
@@ -259,7 +259,7 @@
 
 /mob/living/carbon/human/proc/address_assassin_mark(mob/living/carbon/human/target as mob in oview(1))
 	set name = "Address Mark"
-	set category = "RoleUnique.Graggar"
+	set category = "Graggar"
 	var/datum/antagonist/assassin/assassin = mind?.has_antag_datum(/datum/antagonist/assassin)
 	if(!istype(assassin) || !can_address_assassin_mark(target))
 		return

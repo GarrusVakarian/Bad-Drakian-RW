@@ -1,6 +1,6 @@
 /mob/living/carbon/human/proc/disguise_verb()
 	set name = "Disguise"
-	set category = "RoleUnique.Vampire"
+	set category = "VAMPIRE"
 
 	var/datum/component/vampire_disguise/disguise_comp = GetComponent(/datum/component/vampire_disguise)
 	if(!disguise_comp)

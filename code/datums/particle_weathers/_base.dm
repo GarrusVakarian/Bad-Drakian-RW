@@ -365,7 +365,7 @@
 	return TRUE
 
 /client/proc/run_particle_weather()
-	set category = "Game Master.Events"
+	set category = "-GameMaster-"
 	set name = "Weather - Particle"
 	set desc = "Triggers a particle weather"
 
@@ -384,7 +384,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Run Particle Weather")
 
 /client/proc/run_custom_particle_weather()
-	set category = "Game Master.Events"
+	set category = "-GameMaster-"
 	set name = "Weather - Color Particle"
 	set desc = "Triggers a particle weather"
 

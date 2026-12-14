@@ -53,7 +53,7 @@
 
 
 /mob/living/simple_animal/hostile/retaliate/bat/crow/proc/change_stance()
-	set category = "RoleUnique.Winged Form"
+	set category = "Winged Form"
 	set name = "Change Stance"
 	sitting = !sitting
 	update_icon()
@@ -70,7 +70,7 @@
 	return !sitting && ..()
 
 /mob/living/simple_animal/hostile/retaliate/bat/crow/proc/emote_caw()
-	set category = "RoleUnique.Winged Form"
+	set category = "Winged Form"
 	set name = "Caw"
 	emote("caw", intentional = TRUE, anthro_noise = TRUE)
 
@@ -79,12 +79,12 @@
 		return pick('sound/vo/mobs/bird/CROW_01.ogg', 'sound/vo/mobs/bird/CROW_02.ogg', 'sound/vo/mobs/bird/CROW_03.ogg')
 
 /mob/living/simple_animal/hostile/retaliate/bat/proc/fly_up()
-	set category = "RoleUnique.Winged Form"
+	set category = "Winged Form"
 	set name = "Fly Up"
 	try_flight_move(UP)
 
 /mob/living/simple_animal/hostile/retaliate/bat/proc/fly_down()
-	set category = "RoleUnique.Winged Form"
+	set category = "Winged Form"
 	set name = "Fly Down"
 	try_flight_move(DOWN)
 
