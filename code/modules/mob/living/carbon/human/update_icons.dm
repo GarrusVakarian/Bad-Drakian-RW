@@ -2230,13 +2230,13 @@ generate/load female uniform sprites matching all previously decided variables
 		return
 
 	defer_overlay_vision_updates()
-	if(temporary_plump_sources)
-		refresh_temporary_plump()
 	remove_overlay(BODYPARTS_LAYER)
 
 	if(!redraw && limb_icon_cache[icon_render_key])
 		load_limb_from_cache()
 		update_damage_overlays()
+		if(temporary_plump_sources)
+			refresh_temporary_plump(body_redrawn = TRUE)
 		resume_overlay_vision_updates()
 		return
 
@@ -2257,6 +2257,8 @@ generate/load female uniform sprites matching all previously decided variables
 
 	apply_overlay(BODYPARTS_LAYER)
 	update_damage_overlays()
+	if(temporary_plump_sources)
+		refresh_temporary_plump(body_redrawn = TRUE)
 	resume_overlay_vision_updates()
 
 /mob/proc/update_body_parts_head_only()
