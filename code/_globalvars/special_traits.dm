@@ -84,15 +84,15 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 			stash_key = "[display_name] ([suffix++])"
 		character.mind.special_items[stash_key] = new /datum/stashed_loadout_item(item, prefs, slot)
 
-/proc/apply_voicepacks(mob/living/carbon/human/character, client/player)
-	if(!player?.prefs)
+/proc/apply_voicepacks(mob/living/carbon/human/character, client/player, use_saved_voicepack = FALSE, datum/preferences/prefs = player?.prefs)
+	if(!prefs || !character.dna?.species)
 		return
-	if(istype(character.dna?.species, /datum/species/dragon) || istype(character.dna?.species, /datum/species/gnoll))
+	if(!use_saved_voicepack && (istype(character.dna.species, /datum/species/dragon) || istype(character.dna.species, /datum/species/gnoll)))
 		return
-	if(player.prefs.voice_pack != "Default")
-		var/datum/voicepack/VP = GLOB.voice_packs_list[player.prefs.voice_pack]
-		character.dna.species.soundpack_m = new VP()
-		character.dna.species.soundpack_f = new VP()
+	var/voicepack_type = GLOB.voice_packs_list[prefs.voice_pack]
+	if(ispath(voicepack_type, /datum/voicepack))
+		character.dna.species.soundpack_m = new voicepack_type()
+		character.dna.species.soundpack_f = new voicepack_type()
 
 /proc/apply_prefs_virtue(mob/living/carbon/human/character, client/player)
 	if (!player)
@@ -198,6 +198,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		return FALSE
 	if(Q.carries_to_beast_form)
 		LAZYOR(character.beast_form_quirks, Q)
+	if(istype(Q, /datum/quirk/assassintarget) && character.mind)
+		character.mind.assassin_mark_type = sanitize_assassin_mark_type(customization.assassin_mark_type)
 	if(istype(Q, /datum/quirk/secondvoice))
 		character.second_voice_bark = customization.second_voice_bark?.Copy()
 	if(istype(Q, /datum/quirk/hunted))

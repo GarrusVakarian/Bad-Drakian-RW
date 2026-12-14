@@ -170,20 +170,18 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	return "[spanpart1][spanpart2][colorpart][freqpart][languageicon][compose_track_href(speaker, namepart)][namepart][compose_job(speaker, message_language, raw_message, radio_freq)][arrowpart][endspanpart][messagepart]"
 
 /atom/movable/proc/handle_language_spans(list/spans)
+	spans?.Remove(SPAN_ACCENT_FONT)
 	return spans
 
 /mob/handle_language_spans(list/spans)
-	if(spans && client?.prefs?.no_language_fonts)
-		var/list/accent_font_spans = list()
-		if(GLOB.accent_spans)
-			for(var/accent_name in GLOB.accent_spans)
-				var/list/accent_span_list = GLOB.accent_spans[accent_name]
-				if(islist(accent_span_list) && accent_span_list.len)
-					accent_font_spans |= accent_span_list
-		for(var/language_span in LANGUAGE_SPANS)
-			if(accent_font_spans?.len && (language_span in accent_font_spans))
-				continue
-			spans -= language_span
+	if(!length(spans))
+		return spans
+	if(SPAN_ACCENT_FONT in spans)
+		spans -= SPAN_ACCENT_FONT
+		if(client?.prefs?.no_accent_fonts)
+			spans -= LANGUAGE_SPANS
+	else if(client?.prefs?.no_language_fonts)
+		spans -= LANGUAGE_SPANS
 	return spans
 
 /atom/movable/proc/show_language_icon()

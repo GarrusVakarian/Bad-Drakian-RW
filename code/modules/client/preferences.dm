@@ -103,6 +103,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/virtue/background/virtue_background = new /datum/virtue/background/none
 	var/list/quirks = list()
 	var/virgin_attraction = list("Any")
+	var/assassin_mark_type = ASSASSIN_MARK_DEATH
 	var/gnoll_tracking_unwarned = FALSE
 	var/selected_title = "None"
 	var/age = AGE_ADULT						//age of character
@@ -396,6 +397,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/no_examine_blocks = FALSE
 	var/no_autopunctuate = FALSE
 	var/no_language_fonts = FALSE
+	var/no_accent_fonts = FALSE
 	var/no_language_icon = FALSE
 	var/hide_unavailable_emotes = FALSE
 	var/hide_tongue_noise_warnings = FALSE
@@ -751,6 +753,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"cumflation_content",
 		"masked_examine",
 		"mute_anthro_noises",
+		"no_accent_fonts",
 		"no_autopunctuate",
 		"no_examine_blocks",
 		"no_language_fonts",
@@ -820,6 +823,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/character_sheet_feature/roleplay_ad/is_eligible(datum/preferences/preferences)
 	return !length(trim(preferences.roleplay_ad))
+
+/datum/character_sheet_feature/lore_primer
+	id = "lore_primer"
+	label = "Lore Primer"
 
 /datum/character_sheet_feature/antagonist_secrets
 	id = "antagonist_secrets"
@@ -1055,6 +1062,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(feature_id == "hypnosis_consent")
 			to_chat(user, span_notice("New content toggles are available. Open Content Toggles to clear the NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
+		if(feature_id == "lore_primer")
+			to_chat(user, span_notice("<b>Lore Primer</b> is now available. Read about the world of Grimoria and its history. Open the button to dismiss its NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
+			continue
 		if(feature_id == "antagonist_secrets")
 			to_chat(user, span_notice("<b>Set Secrets</b> is below Rumours &amp; Noble Gossip on the character sheet. Use it to write secrets that certain antagonists can discover about your character. Open Set Secrets to clear the <b>NEW</b> badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
@@ -1130,6 +1140,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += character_sheet_feature_link(content_toggles_feature_id(), "?_src_=prefs;preference=toggles", "Gameplay, display, sound and content preferences.")
 			dat += "<br>"
 			dat += character_sheet_feature_link("roleplay_ad", "?_src_=prefs;preference=roleplay_ad;task=input", "Save an advertisement for this character to post automatically when you spawn.")
+			dat += "<br>"
+			dat += character_sheet_feature_link("lore_primer", "byond://winset?command=Lore-Primer", "Read about the world of Grimoria and its history.")
 			dat += "</td>"
 			dat += "</tr>"
 
@@ -1249,8 +1261,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				var/name = ispath(T) ? T::name : "None"
 				var/taur_feature_id = character_sheet_feature_is_new("digitigrade_big_legs") ? "digitigrade_big_legs" : "revenant_customization"
 				dat += "<b>Taur Body Type:</b> [character_sheet_feature_link(taur_feature_id, "?_src_=prefs;preference=taur_type;task=input", "Choose a lower-body appearance", name)]<BR>"
-				var/obj/item/bodypart/taur/taur_body_type = ispath(T, /obj/item/bodypart/taur) ? T : /obj/item/bodypart/taur
-				dat += "<small>A taur's legs and feet share one limb with [taur_body_type::max_damage] base health. If it is disabled, both legs stop working.</small><BR>"
 				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Coat" : "Taur Color"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_color];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_color;task=input'>Change</a><BR>"
 				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Underbelly" : "Taur Markings"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_markings];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_markings;task=input'>Change</a><BR>"
 				if(ispath(T) && T::taur_tertiary_state)
@@ -1282,7 +1292,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			if(statpack.name != "Virtuous")
 				virtuetwo = GLOB.virtues[/datum/virtue/none]
 			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
-			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
+			dat += "<b style='color:#9b3131'>Character Loadout:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
 			dat += "<b>Faith:</b> <a href='?_src_=prefs;preference=faith;task=input'>[selected_faith?.name || "FUCK!"]</a><BR>"
 			dat += "<b>Patron:</b> <a href='?_src_=prefs;preference=patron;task=input'>[selected_patron?.name || "FUCK!"]</a><BR>"
@@ -1300,7 +1310,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[preferred_map || "No Preference"]</a><br>"
 
-			dat += "<br><b>Sub-Character Customization:</b><br>"
+			dat += "<br><b style='color:#9b3131'>Sub-Character Customization:</b><br>"
 			dat += "<a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a><br>"
 			dat += "<a href='?_src_=prefs;preference=dragon_customization;task=input'>Dragon Preferences</a><br>"
 			dat += "<a href='?_src_=prefs;preference=familiar_prefs;task=input'>Familiar Preferences</a><br>"
@@ -1657,10 +1667,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(istype(N))
 		villains_link = "<a href='byond://?src=[REF(N)];villains=1'><b><font color='red'>VILLAINS</font></b></a>"
 	var/close_link = "<a href='?_src_=prefs;preference=close_prefs'><b>CLOSE</b></a>"
+	var/sheet_action_style = character_sheet ? " style='color:red'" : ""
 	var/undo_link
 	if(!IsGuestKey(user.key))
-		dat += "<a href='?_src_=prefs;preference=save'>Save</a><br>"
-		undo_link = "<a href='?_src_=prefs;preference=load'>Undo</a>"
+		dat += "<a href='?_src_=prefs;preference=save'[sheet_action_style]>Save</a><br>"
+		undo_link = "<a href='?_src_=prefs;preference=load'[sheet_action_style]>Undo</a>"
 	if(character_sheet && villains_link)
 		dat += "<div style='display:flex;align-items:baseline'>"
 		dat += "<div style='width:33.333%'>[undo_link]</div>"
@@ -2708,7 +2719,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 					var/datum/species/editing_species = pref_species
 					var/editing_slot = default_slot
-					var/new_taur_type = tgui_input_list(user, "Choose your character's taur body", "TAUR BODY", taur_selection)
+					var/help_text = "A taur's legs and feet share one limb with [/obj/item/bodypart/taur::max_damage] base health. If it is disabled, both legs stop working."
+					var/new_taur_type = tgui_input_list(user, "Choose your character's taur body.", "TAUR BODY", taur_selection, description = help_text)
 					if(!user?.client || user.client != parent || pref_species != editing_species || default_slot != editing_slot)
 						return
 					if(!new_taur_type)

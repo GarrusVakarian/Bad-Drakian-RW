@@ -197,7 +197,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	if(!can_speak_vocal(message) && !using_tongueless_speech)
 		var/mob/living/carbon/speaker = src
 		if(istype(speaker) && (speaker.is_muzzled() || speaker.is_mouth_blocked()))
-			emote("mumble")
+			emote("muffled_speech")
 		if(client && !forced)
 			to_chat(src, "[span_warning("I can't talk. Message unsent.")]<br>[html_encode(unfiltered_message)]", type = MESSAGE_TYPE_WARNING, avoid_highlighting = TRUE)
 		else
@@ -249,6 +249,8 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			//Priority 2: Accent spans for imperial language (only if no species spans)
 			if(!chosen_spans?.len && L.type == /datum/language/common && H.char_accent && GLOB.accent_spans)
 				chosen_spans = GLOB.accent_spans[H.char_accent]
+				if(length(chosen_spans))
+					spans |= SPAN_ACCENT_FONT
 			//Priority 3: Default language spans
 			if(!chosen_spans?.len && L.spans?.len)
 				chosen_spans = L.spans

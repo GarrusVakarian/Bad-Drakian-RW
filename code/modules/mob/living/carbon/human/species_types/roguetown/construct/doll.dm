@@ -148,6 +148,8 @@
 /datum/species/construct/metal/porcelain/get_skin_list()
 	return list(
 		"Porcelain" = DOLL_PORCELAIN,
+		"Warm Porcelain" = CONSTRUCT_PORCELAIN,
+		"Wood" = CONSTRUCT_WOOD,
 		"Sienna" = DOLL_SIENNA,
 		"Lotus" = DOLL_KAZENGUN,
 		"Scarlet" = DOLL_SCARLET_REACH,
@@ -159,6 +161,8 @@
 /datum/species/construct/metal/porcelain/get_skin_list_tooltip()
 	return list(
 		"Porcelain <span style='border: 1px solid #161616; background-color: #[DOLL_PORCELAIN];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>" = DOLL_PORCELAIN,
+		"Warm Porcelain <span style='border: 1px solid #161616; background-color: #[CONSTRUCT_PORCELAIN];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>" = CONSTRUCT_PORCELAIN,
+		"Wood <span style='border: 1px solid #161616; background-color: #[CONSTRUCT_WOOD];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>" = CONSTRUCT_WOOD,
 		"Sienna <span style='border: 1px solid #161616; background-color: #[DOLL_SIENNA];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>" = DOLL_SIENNA,
 		"Lotus <span style='border: 1px solid #161616; background-color: #[DOLL_KAZENGUN];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>" = DOLL_KAZENGUN,
 		"Scarlet Reach <span style='border: 1px solid #161616; background-color: #[DOLL_SCARLET_REACH];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>" = DOLL_SCARLET_REACH,

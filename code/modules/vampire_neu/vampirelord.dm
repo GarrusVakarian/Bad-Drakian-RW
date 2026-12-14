@@ -15,6 +15,9 @@
 	)
 	show_in_roundend = TRUE
 	var/ascended = FALSE
+	var/datum/weakref/lord_bonus_body
+	var/was_ambushable
+	var/list/lord_stat_bonus_bodies = list()
 
 /datum/antagonist/vampire/lord/get_antag_cap_weight()
 	return 3
@@ -38,13 +41,43 @@
 	H.begin_credits_setup()
 	H.equipOutfit(/datum/outfit/job/vamplord)
 	H.set_patron(/datum/patron/inhumen/zizo)
+	apply_lord_bonuses(H)
+	H.forceMove(pick(GLOB.vlord_starts))
+	H.add_credit()
+
+/datum/antagonist/vampire/lord/proc/apply_lord_bonuses(mob/living/carbon/human/H)
+	lord_bonus_body = WEAKREF(H)
+	was_ambushable = H.ambushable
+	H.ambushable = FALSE
 	H.verbs |= /mob/living/carbon/human/proc/demand_submission
 	H.adjust_maxbloodpool(3000)
 	H.adjust_bloodpool(3000)
+	add_lord_stat_bonus(H)
+
+/datum/antagonist/vampire/lord/proc/add_lord_stat_bonus(mob/living/body)
+	lord_stat_bonus_bodies += WEAKREF(body)
+	var/bonus_number = length(lord_stat_bonus_bodies)
 	for(var/S in MOBSTATS)
-		H.change_stat(S, 2)
-	H.forceMove(pick(GLOB.vlord_starts))
-	H.add_credit()
+		body.change_stat(S, 2, "[REF(src)]_[bonus_number]_[S]")
+
+/datum/antagonist/vampire/lord/on_removal()
+	var/mob/living/carbon/human/H = lord_bonus_body?.resolve()
+	if(H)
+		H.verbs -= /mob/living/carbon/human/proc/demand_submission
+		H.ambushable = was_ambushable
+	for(var/bonus_number in 1 to length(lord_stat_bonus_bodies))
+		var/datum/weakref/body_ref = lord_stat_bonus_bodies[bonus_number]
+		var/mob/living/body = body_ref.resolve()
+		if(body)
+			for(var/stat in MOBSTATS)
+				body.change_stat(stat, 0, "[REF(src)]_[bonus_number]_[stat]")
+	. = ..()
+	// Clan removal resets the current body's pool. Also clean up the old body after a mind transfer.
+	for(var/datum/weakref/body_ref as anything in lord_stat_bonus_bodies)
+		var/mob/living/body = body_ref.resolve()
+		if(body && !body.is_kindred())
+			body.reset_maxbloodpool()
+			body.adjust_bloodpool(-body.get_bloodpool(), visible = FALSE)
 
 /datum/antagonist/vampire/lord/greet()
 	to_chat(owner.current, span_userdanger(role_selection_intro))
@@ -72,7 +105,6 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots
 	backl = /obj/item/storage/backpack/rogue/satchel/black
 	l_hand = /obj/item/rogueweapon/sword/long/judgement/vlord
-	H.ambushable = FALSE
 
 /*------VERBS-----*/
 
@@ -80,6 +112,9 @@
 /mob/living/carbon/human/proc/demand_submission()
 	set name = "Demand Submission"
 	set category = "VAMPIRE"
+	var/datum/antagonist/vampire/lord/lord = mind?.has_antag_datum(/datum/antagonist/vampire/lord)
+	if(!lord)
+		return
 	if(SSmapping.retainer.king_submitted)
 		to_chat(src, span_warning("I am already the Master of [SSmapping.current_map.map_name]."))
 		return
@@ -96,7 +131,8 @@
 
 	switch(alert(ruler, "Submit and Pledge Allegiance to [name]?", "SUBMISSION", "Yes", "No"))
 		if("Yes")
-			SSmapping.retainer.king_submitted = TRUE
+			if(!QDELETED(lord) && lord.owner?.current == src)
+				SSmapping.retainer.king_submitted = TRUE
 		if("No")
 			to_chat(ruler, span_boldnotice("I refuse!"))
 			to_chat(src, span_boldnotice("[p_they(TRUE)] refuse[ruler.p_s()]!"))

@@ -477,6 +477,7 @@
 	return ..()
 
 /obj/item/clothing/suit/roguetown/shirt/dress
+	can_drape_over_taur = TRUE
 	slot_flags = ITEM_SLOT_ARMOR
 	name = "dress"
 	desc = "A simple dress worn by women and the bold."
@@ -1490,6 +1491,7 @@
 	open_wear = TRUE
 
 /obj/item/clothing/suit/roguetown/shirt/robe/nun_dress
+	can_drape_over_taur = TRUE
 	name = "nun dress"
 	desc = ""
 	icon_state = "nun_dress"
@@ -1564,6 +1566,7 @@
 	sleeved = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi'
 
 /obj/item/clothing/suit/roguetown/shirt/tunic/rosa
+	can_drape_over_taur = TRUE
 	name = "ivory dress"
 	desc = "A finely crafted dress adorned with rosas. A common sight among less silver inclined Otavan nobility."
 	icon_state = "rosadress1"

@@ -147,7 +147,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	START_PROCESSING(SSweather,W)
 	if(isopenspa)
 		var/turf/belo = get_step_multiz(W, DOWN)
-		for(var/x in 1 to 5)
+		for(var/x in 1 to SKY_VISIBILITY_DEPTH)
 			if(belo)
 				belo.update_see_sky()
 				START_PROCESSING(SSweather,belo)

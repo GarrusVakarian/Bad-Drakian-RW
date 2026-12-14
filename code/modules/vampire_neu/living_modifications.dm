@@ -45,7 +45,7 @@
 	return TRUE
 
 /mob/living/proc/is_kindred()
-	return !isnull(mind?.has_antag_datum(/datum/antagonist/vampire))
+	return !!mind?.has_antag_datum(/datum/antagonist/vampire)
 
 /// Full-antagonists only, and supernatural ones only too.
 /// Yes, Gnolls aren't immune. They can just use cmode, but this gives hunted vampires a card to play to maybe get (1/2 free escapes)
