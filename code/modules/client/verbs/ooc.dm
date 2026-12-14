@@ -168,7 +168,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		return
 /client/proc/colorooc()
 	set name = "Set Your OOC Color"
-	set category = "Preferences"
+	set category = null
 	if(!holder || !prefs)
 		return
 	if(!check_rights(0))
@@ -187,7 +187,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 /client/proc/resetcolorooc()
 	set name = "Reset Your OOC Color"
 	set desc = ""
-	set category = "Preferences"
+	set category = null
 	if(!holder || !prefs)
 		return
 	if(!check_rights(0))
@@ -295,6 +295,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 //			return "0"
 
 /client/verb/html_chat()
+	set category = "Options"
 	set name = "{Old Chat}"
 	set hidden = FALSE
 
@@ -355,7 +356,7 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 
 /client/proc/select_ignore()
 	set name = "Ignore"
-	set category = "Options"
+	set category = null
 	set desc ="Ignore a player's messages on the OOC channel"
 	if(!holder || !prefs)
 		return

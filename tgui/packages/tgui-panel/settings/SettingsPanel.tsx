@@ -15,8 +15,13 @@ import { SettingsGeneral } from './SettingsGeneral';
 import { SettingsStatPanel } from './SettingsStatPanel';
 import { TextHighlightSettings } from './TextHighlight';
 
-export function SettingsPanel(props) {
-  const activeTab = useSelector(selectActiveTab);
+export function SettingsPanel({ legacyStatPanel }) {
+  const selectedTab = useSelector(selectActiveTab);
+  const activeTab =
+    legacyStatPanel && selectedTab === 'statPanel' ? 'general' : selectedTab;
+  const tabs = legacyStatPanel
+    ? SETTINGS_TABS.filter((tab) => tab.id !== 'statPanel')
+    : SETTINGS_TABS;
   const { statTabSeen } = useSelector(selectSettings);
   const dispatch = useDispatch();
 
@@ -25,7 +30,7 @@ export function SettingsPanel(props) {
       <Stack.Item>
         <Section fitted fill minHeight="8em">
           <Tabs vertical>
-            {SETTINGS_TABS.map((tab) => (
+            {tabs.map((tab) => (
               <Tabs.Tab
                 key={tab.id}
                 className={

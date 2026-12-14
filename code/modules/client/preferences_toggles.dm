@@ -1540,7 +1540,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/pick_ghost_customization()
 	set name = "Ghost Customization"
-	set category = "Preferences"
+	set category = null
 	set desc = ""
 	if(!holder || !prefs)
 		return
@@ -1557,7 +1557,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/pick_ghost_others()
 	set name = "Ghosts of Others"
-	set category = "Preferences"
+	set category = null
 	set desc = ""
 	if(!holder || !prefs)
 		return
@@ -1577,7 +1577,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggle_intent_style()
 	set name = "Toggle Intent Selection Style"
-	set category = "Preferences"
+	set category = null
 	set desc = ""
 	if(!holder || !prefs)
 		return
@@ -1588,7 +1588,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggle_ghost_hud_pref()
 	set name = "Toggle Ghost HUD"
-	set category = "Preferences"
+	set category = null
 	set desc = ""
 	if(!holder || !prefs)
 		return
@@ -1602,7 +1602,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 /client/proc/toggle_inquisition() // warning: unexpected inquisition
 	set name = "Toggle Inquisitiveness"
 	set desc = ""
-	set category = "Preferences"
+	set category = null
 	if(!holder || !prefs)
 		return
 	prefs.inquisitive_ghost = !prefs.inquisitive_ghost
@@ -1770,7 +1770,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 /client/proc/toggle_split_admin_tabs()
 	set category = null
 	set name = "Toggle Split Admin Tabs"
-	if(!holder)
+	if(!holder || prefs?.use_legacy_stat_panel)
 		return
 	if(!prefs)
 		return
@@ -1783,7 +1783,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 /client/proc/toggle_fast_mc_refresh()
 	set category = null
 	set name = "Toggle Fast MC Refresh"
-	if(!holder)
+	if(!holder || prefs?.use_legacy_stat_panel)
 		return
 	if(!prefs)
 		return

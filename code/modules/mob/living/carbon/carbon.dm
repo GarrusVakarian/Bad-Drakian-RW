@@ -1572,3 +1572,23 @@
 		return
 	last_pain_hud_threshold = threshold
 	mark_pain_hud_dirty()
+
+/mob/living/Stat()
+	..()
+	if(!client?.prefs?.use_legacy_stat_panel)
+		return
+	if(statpanel("Stats"))
+		stat("STR: \Roman [STASTR]")
+		stat("PER: \Roman [STAPER]")
+		stat("INT: \Roman [STAINT]")
+		stat("CON: \Roman [STACON]")
+		stat("WIL: \Roman [STAWIL]")
+		stat("SPD: \Roman [STASPD]")
+		stat("FOR: \Roman [STALUC]")
+		stat("PATRON: [patron]")
+
+/mob/living/carbon/Stat()
+	..()
+	if(!client?.prefs?.use_legacy_stat_panel)
+		return
+	add_abilities_to_panel()

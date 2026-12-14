@@ -93,7 +93,8 @@ GLOBAL_LIST_EMPTY(respawncounts)
 	if(href_list["reload_tguipanel"])
 		nuke_chat()
 	if(href_list["reload_statbrowser"])
-		stat_panel?.reinitialize()
+		if(!prefs?.use_legacy_stat_panel)
+			stat_panel?.reinitialize()
 		return
 	//Logs all hrefs, except chat pings
 	if(!(href_list["_src_"] == "chat" && href_list["proc"] == "ping" && LAZYLEN(href_list) == 2))
@@ -1460,6 +1461,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	if(show_verb_panel && !use_legacy && mob)
 		mob.listed_turf = null
 	show_verb_panel = use_legacy
+	if(tgui_panel?.is_ready())
+		tgui_panel.send_stat_panel_mode()
 	// The browser must be visible before its first ready message can arrive.
 	winset(src, "statbrowser", "is-visible=[use_legacy ? "false" : "true"]")
 	winset(src, "stat", "is-visible=[use_legacy ? "true" : "false"]")
@@ -1494,6 +1497,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
  * Handles incoming messages from the stat-panel TGUI.
  */
 /client/proc/on_stat_panel_message(type, payload)
+	if(type != "ready" && prefs?.use_legacy_stat_panel)
+		return
 	switch(type)
 		if("ready")
 			panel_tabs.Cut()

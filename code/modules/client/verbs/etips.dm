@@ -1,7 +1,7 @@
 /client/proc/toggle_tips()
 	set name = "Toggle Examine Tooltips"
 	set desc = ""
-	set category = "Preferences"
+	set category = null
 	if(!holder || !prefs)
 		return
 	prefs.enable_tips = !prefs.enable_tips
@@ -11,7 +11,7 @@
 /client/proc/change_tip_delay()
 	set name = "Set Examine Tooltip Delay"
 	set desc = ""
-	set category = "Preferences"
+	set category = null
 	if(!holder || !prefs)
 		return
 	var/indelay = stripped_input(usr, "Enter the tooltip delay in milliseconds (default: 500)", "Enter tooltip delay", "", 10)

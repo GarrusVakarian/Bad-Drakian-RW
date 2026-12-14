@@ -96,6 +96,7 @@
 		))
 		// Replace the browser's stored default before its first track starts
 		set_streamed_volume()
+		send_stat_panel_mode()
 		return TRUE
 	if(type == "audio/openSettings")
 		if(!COOLDOWN_FINISHED(src, open_settings_cooldown))
@@ -129,3 +130,6 @@
 
 /datum/tgui_panel/proc/checkpoint_chat()
 	window.send_message("chat/checkpoint")
+
+/datum/tgui_panel/proc/send_stat_panel_mode()
+	window.send_message("statPanel/mode", list("legacy" = !!client?.prefs?.use_legacy_stat_panel))

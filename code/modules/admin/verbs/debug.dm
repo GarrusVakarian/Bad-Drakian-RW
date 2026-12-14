@@ -1591,7 +1591,7 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 /client/proc/debug_statpanel()
 	set name = "Debug Stat Panel"
 	set desc = "Toggles local debug of the stat panel"
-	set category = "Debug"
-	if(!check_rights(R_DEBUG))
+	set category = null
+	if(prefs?.use_legacy_stat_panel || !check_rights(R_DEBUG))
 		return
 	stat_panel.send_message("create_debug")

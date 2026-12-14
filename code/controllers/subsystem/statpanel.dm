@@ -257,13 +257,15 @@ SUBSYSTEM_DEF(statpanels)
 	else if(can_mc && length(GLOB.sdql2_queries) && target.stat_tab == "SDQL2")
 		set_SDQL2_tab(target)
 
-/client/proc/open_listed_turf(turf/T)
-	if(!mob || !T || !mob.TurfAdjacent(T))
+/mob/proc/open_listed_turf(turf/T)
+	if(!client || client.prefs?.use_legacy_stat_panel)
+		listed_turf = T
+		if(client)
+			client.statpanel = T.name
 		return
-	if(prefs?.use_legacy_stat_panel)
-		mob.listed_turf = T
-		statpanel = T.name
-		return
+	client.open_browser_listed_turf(T)
+
+/client/proc/open_browser_listed_turf(turf/T)
 	if(!stat_panel?.is_ready())
 		return
 	if(mob.listed_turf)
@@ -426,6 +428,7 @@ SUBSYSTEM_DEF(statpanels)
 	..()
 	if(!client?.prefs?.use_legacy_stat_panel)
 		return
+	// && check_rights(R_ADMIN,0)
 	var/time_left = SSgamemode.round_ends_at - world.time
 	var/days = "TWILIGHT"
 	switch(GLOB.dayspassed)
@@ -479,9 +482,10 @@ SUBSYSTEM_DEF(statpanels)
 			stat("Instances:", "[num2text(world.contents.len, 10)]")
 			stat("World Time:", "[world.time]")
 			GLOB.show_legacy_stat_entry("Globals:")
-			config.show_legacy_stat_entry("[config]:")
+			config.show_legacy_stat_entry("[config.name]:")
 			stat(null)
 			if(Master)
+				stat("Byond:", "(FPS:[world.fps]) (TickCount:[world.time/world.tick_lag]) (TickDrift:[round(Master.tickdrift,1)]([world.time ? round(Master.tickdrift / (world.time / world.tick_lag) * 100, 0.1) : 0]%))")
 				Master.show_legacy_stat_entry("Master Controller:")
 			else
 				stat("Master Controller:", "ERROR")
@@ -492,37 +496,19 @@ SUBSYSTEM_DEF(statpanels)
 			if(Master)
 				stat(null)
 				for(var/datum/controller/subsystem/SS in Master.subsystems)
-					SS.show_legacy_stat_entry("\[[SS.state_letter()]][SS.name]")
+					SS.show_legacy_stat_entry(SS.can_fire ? "\[[SS.state_letter()]][SS.name]" : SS.name)
 		if(length(GLOB.sdql2_queries))
 			if(statpanel("SDQL2"))
 				stat("Access Global SDQL2 List", GLOB.sdql2_vv_statobj)
 				for(var/i in GLOB.sdql2_queries)
 					var/datum/SDQL2_query/Q = i
-					for(var/list/row as anything in Q.generate_stat())
-						stat(row[1], locate(row[3]))
+					Q.generate_stat(native = TRUE)
 
 	if(check_rights(R_AHELP, FALSE))
 		if(statpanel("Tickets"))
-			for(var/list/row as anything in GLOB.ahelp_tickets.stat_entry())
-				stat(null, locate(row[4]))
+			GLOB.ahelp_tickets.stat_entry(native = TRUE)
 
-	if(isliving(src) && statpanel("Stats"))
-		for(var/entry in get_stats_tab_items())
-			stat(null, entry)
-
-	if(istype(src, /mob/living/carbon/spirit) && statpanel("Status"))
-		var/mob/living/carbon/spirit/spirit = src
-		stat(null, "Intent: [spirit.a_intent]")
-		stat(null, "Move Mode: [spirit.m_intent]")
-	if(ishuman(src) && (mind?.assigned_role in list("Shepherd", "Inquisitor")) && statpanel("Status"))
-		stat(null, "Confessions sent: [GLOB.confessors.len]")
-
-	if(iscarbon(src))
-		var/mob/living/carbon/character = src
-		for(var/obj/effect/proc_holder/ability in character.abilities)
-			statpanel(ability.panel, ability.get_panel_text(), ability)
-
-	if(listed_turf)
+	if(listed_turf && client)
 		if(!TurfAdjacent(listed_turf))
 			listed_turf = null
 		else

@@ -268,3 +268,12 @@
 		SSdroning.kill_droning(ghost.client)
 		ghost.remove_client_colour(/datum/client_colour/monochrome)
 	ghost.returntolobby()
+
+/mob/living/carbon/spirit/Stat()
+	..()
+	if(!client?.prefs?.use_legacy_stat_panel)
+		return
+	if(statpanel("Status"))
+		stat(null, "Intent: [a_intent]")
+		stat(null, "Move Mode: [m_intent]")
+	return

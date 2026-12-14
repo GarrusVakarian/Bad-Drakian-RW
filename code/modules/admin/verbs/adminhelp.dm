@@ -90,10 +90,14 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	ui_interact(usr)
 
 //Tickets statpanel
-/datum/admin_help_tickets/proc/stat_entry()
+/datum/admin_help_tickets/proc/stat_entry(native = FALSE)
 	SHOULD_CALL_PARENT(TRUE)
 	var/label = "Open Ticket Manager ([active_tickets.len] active)"
-	return list(list("", "[astatclick.update(label)]", null, REF(astatclick)))
+	astatclick.update(label)
+	if(native)
+		stat(null, astatclick)
+		return
+	return list(list("", "[astatclick]", null, REF(astatclick)))
 
 //Reassociate still open ticket if one exists
 /datum/admin_help_tickets/proc/ClientLogin(client/C)

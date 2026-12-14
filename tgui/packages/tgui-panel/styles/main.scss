@@ -56,6 +56,19 @@
   background-color: #242424;
 }
 
+:root.legacy-stat-panel {
+  --color-base: hsl(0, 0%, 0%);
+  --color-section: hsl(from var(--color-base) h s calc(l - 4.2));
+
+  .Button {
+    background-color: black;
+  }
+
+  .Button:hover {
+    background-color: #222;
+  }
+}
+
 @keyframes pulse-hint {
   0%,
   100% {

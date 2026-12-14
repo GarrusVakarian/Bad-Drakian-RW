@@ -991,10 +991,13 @@ function draw_verbs(cat) {
       a.href = '#';
       a.onclick = make_verb_onclick(command.replace(/\s/g, '-'));
       a.className = 'grid-item';
-      a.setAttribute('data-label', command);
+      var label = command === '_Help-Controls' ? 'Help-Controls'
+        : command === 'open-changelog' ? 'Open Changelog'
+        : command;
+      a.setAttribute('data-label', label);
       if (command == 'Changelog' && changelogUnread) a.classList.add('unread');
       var t = document.createElement('span');
-      t.textContent = command;
+      t.textContent = label;
       t.className = 'grid-item-text';
       a.appendChild(t);
       (subCat ? additions[subCat] : table).appendChild(a);

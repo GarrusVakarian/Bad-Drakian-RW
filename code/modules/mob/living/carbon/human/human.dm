@@ -1739,3 +1739,16 @@
 
 /mob/living/carbon/human/Topic(href, href_list)
 	..()
+
+/mob/living/carbon/human/Stat()
+	..()
+	if(!client?.prefs?.use_legacy_stat_panel)
+		return
+	if(get_vampire_generation() && statpanel("Stats"))
+		stat("Vitae:", bloodpool)
+	if(mind)
+		if((mind.assigned_role == "Shepherd") || (mind.assigned_role == "Inquisitor"))
+			if(statpanel("Status"))
+				stat("Confessions sent: [GLOB.confessors.len]")
+
+	return //RTchange
