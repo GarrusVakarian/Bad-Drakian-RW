@@ -748,8 +748,20 @@
 2026-12-14:
   _Rarity:
   - rscadd: Plain psycrosses can now be forged at an anvil from one iron bar.
+  - rscadd: Gnolls can choose between Warhammer and Sledge pintles in Gnoll Preferences.
   mypingishuge:
   - balance: Guard, ripostes, and weapon clashes now work while prone.
   - bugfix: Guard now stops melee strikes and applies riposte debuffs when either
       combatant is unarmed.
   - qol: The Taur Body picker now explains shared limb health.
+  - bugfix: Restored the ability to apply quicksilver without Holy magic or Inquisition
+      training.
+  - qol: Added Mechanics instructions for quicksilver poultice and absolving silver.
+  - qol: Dreamwalker marking, Gnoll tracking, the Assassin Hitlist, and Vampire Awe
+      can reveal player-written Secrets for those roles.
+  - qol: Champions of the Vale now ranks gameplay-earned Triumphs for the current
+      month and shows past months in an archive. Click the Triumphs button to see!
+  - bugfix: Characters paralyzed by an injury can fall asleep in armor, even on the
+      floor or with Nude Sleeper.
+  - balance: Broken necks, skull cracks, and skull pierces now heal slowly during
+      sleep.
