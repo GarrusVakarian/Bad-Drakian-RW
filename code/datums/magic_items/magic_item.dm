@@ -38,7 +38,7 @@
 		if(user.is_holding(i))
 			on_equip(i, user, ITEM_SLOT_HANDS)
 		else
-			for(var/slot_id in ALL_ITEM_SLOTS)
+			for(var/slot_id in ALL_ITEM_SLOTS + list(SLOT_BACK, SLOT_BELT, SLOT_GLASSES))
 				if(user.get_item_by_slot(slot_id) == i)
 					on_equip(i, user, slot_id)
 					break

@@ -118,10 +118,11 @@
 	if(!stat)
 		return
 	if(amt == 0 && index)
-		if(statindex[index])
-			change_stat(statindex[index]["stat"], -1*statindex[index]["amt"])
-			statindex[index] = null
-			return
+		var/list/removed_modifier = statindex[index]
+		if(removed_modifier)
+			statindex -= index
+			change_stat(removed_modifier["stat"], -removed_modifier["amt"])
+		return
 	if(!amt)
 		return
 	if(index)
