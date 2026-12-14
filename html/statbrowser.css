@@ -454,8 +454,8 @@ img {
 	display: block;
 	width: 100%;
 	box-sizing: border-box;
-	margin: 0 0 0.375rem;
-	padding: 0.125rem 0.375rem 0.063rem;
+	margin: 0;
+	padding: 0 0.3em;
 	border-width: 1px;
 	border-style: solid;
 	border-color: var(--tab-hover-border);
@@ -465,6 +465,7 @@ img {
 	color: var(--text);
 	font-family: var(--font);
 	font-size: 0.875rem;
+	line-height: 1.1;
 	letter-spacing: 0.05em;
 	text-shadow: var(--text-shadow);
 	outline: none;

@@ -273,9 +273,6 @@ function tab_change(tab) {
   } else {
     statcontentdiv.textContent = 'Loading...';
   }
-  Byond.winset(Byond.windowId, {
-    'is-visible': true,
-  });
 }
 
 function set_byond_tab(tab) {

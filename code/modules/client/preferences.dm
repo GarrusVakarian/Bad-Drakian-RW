@@ -458,6 +458,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/crt = FALSE
 	var/grain = TRUE
+	var/use_legacy_stat_panel = FALSE
 	var/standardize_own_sprite = FALSE
 	var/dnr_pref = FALSE
 

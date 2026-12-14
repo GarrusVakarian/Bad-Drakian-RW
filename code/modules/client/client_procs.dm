@@ -465,14 +465,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		spawn()
 			alert(mob, "You have logged in already with another key this round, please log out of this one NOW or risk being banned!")
 
-	// Initialize stat panel
-	stat_panel.initialize(
-		assets = list(get_asset_datum(/datum/asset/simple/roguefonts), get_asset_datum(/datum/asset/simple/namespaced/fontawesome)),
-		inline_html = file("html/statbrowser.html"),
-		inline_js = file("html/statbrowser.js"),
-		inline_css = file("html/statbrowser.css"),
-	)
-	addtimer(CALLBACK(src, PROC_REF(check_panel_loaded)), 30 SECONDS)
+	sync_stat_panel_mode()
 
 	tgui_panel.initialize()
 
@@ -1443,7 +1436,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 /// compiles a full list of verbs and sends it to the browser
 /client/proc/init_verbs()
-	if(!stat_panel?.is_ready() || IsAdminAdvancedProcCall())
+	if(prefs?.use_legacy_stat_panel || !stat_panel?.is_ready() || IsAdminAdvancedProcCall())
 		return
 	var/list/verblist = list()
 	var/list/verbstoprocess = verbs.Copy()
@@ -1458,14 +1451,44 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 			continue
 		if(!istext(verb_to_init.category))
 			continue
-		verblist[++verblist.len] = list(verb_to_init.category, verb_to_init.name)
+		verblist[++verblist.len] = list(get_browser_verb_category(verb_to_init), verb_to_init.name)
 	statbrowser_split_tabs = !!(prefs?.admin_chat_toggles & ADMIN_SPLIT_TABS)
 	stat_panel.send_message("init_verbs", list(verblist = verblist, split_admin_tabs = statbrowser_split_tabs))
 	send_emote_panel_data()
 	stat_panel.send_message(has_unread_changelog() ? "unread_changelog" : "read_changelog")
 
+/// Switch both controls together. A legacy login does not need to load the browser panel.
+/client/proc/sync_stat_panel_mode()
+	var/use_legacy = !!prefs?.use_legacy_stat_panel
+	if(show_verb_panel && !use_legacy && mob)
+		mob.listed_turf = null
+	show_verb_panel = use_legacy
+	var/show_browser = !use_legacy && stat_panel?.is_ready()
+	winset(src, null, "statwindow.statbrowser.is-visible=[show_browser ? "true" : "false"];statwindow.stat.is-visible=[use_legacy ? "true" : "false"]")
+	if(use_legacy)
+		if(mob?.listed_turf)
+			LAZYREMOVE(mob.listed_turf.panel_listeners, src)
+			mob.listed_turf = null
+		if(listedturf_sig)
+			update_listed_turf()
+		return
+	if(stat_panel?.is_ready())
+		init_verbs()
+		SSstatpanels.immediate_send_stat_data(src)
+	else if(stat_panel?.status == TGUI_WINDOW_CLOSED)
+		initialize_stat_browser()
+
+/client/proc/initialize_stat_browser()
+	stat_panel.initialize(
+		assets = list(get_asset_datum(/datum/asset/simple/roguefonts), get_asset_datum(/datum/asset/simple/namespaced/fontawesome)),
+		inline_html = file("html/statbrowser.html"),
+		inline_js = file("html/statbrowser.js"),
+		inline_css = file("html/statbrowser.css"),
+	)
+	addtimer(CALLBACK(src, PROC_REF(check_panel_loaded)), 30 SECONDS)
+
 /client/proc/check_panel_loaded()
-	if(!stat_panel || stat_panel.is_ready())
+	if(prefs?.use_legacy_stat_panel || !stat_panel || stat_panel.is_ready())
 		return
 	to_chat(src, span_userdanger("Statpanel failed to load, click <a href='byond://?src=[REF(src)];reload_statbrowser=1'>here</a> to reload the panel "))
 
@@ -1478,7 +1501,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 			panel_tabs.Cut()
 			statbrowser_stats_shown = FALSE
 			statbrowser_admin_tabs_shown = FALSE
-			init_verbs()
+			sync_stat_panel_mode()
 		if("Update-Verbs")
 			init_verbs()
 		if("Sync-Tabs")

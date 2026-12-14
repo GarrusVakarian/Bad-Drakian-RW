@@ -37,7 +37,7 @@ SUBSYSTEM_DEF(statpanels)
 		var/client/target = currentrun[length(currentrun)]
 		currentrun.len--
 
-		if(QDELETED(target) || !target.stat_panel?.is_ready())
+		if(QDELETED(target) || target.prefs?.use_legacy_stat_panel || !target.stat_panel?.is_ready())
 			continue
 
 		if(target.stat_tab == "Round Info" && num_fires % status_wait == 0)
@@ -223,7 +223,7 @@ SUBSYSTEM_DEF(statpanels)
 
 ///immediately update the active statpanel tab of the target client
 /datum/controller/subsystem/statpanels/proc/immediate_send_stat_data(client/target)
-	if(!target.stat_panel?.is_ready())
+	if(target.prefs?.use_legacy_stat_panel || !target.stat_panel?.is_ready())
 		return FALSE
 
 	if(target.stat_tab == "Round Info")
@@ -258,7 +258,13 @@ SUBSYSTEM_DEF(statpanels)
 		set_SDQL2_tab(target)
 
 /client/proc/open_listed_turf(turf/T)
-	if(!stat_panel?.is_ready() || !mob || !T || !mob.TurfAdjacent(T))
+	if(!mob || !T || !mob.TurfAdjacent(T))
+		return
+	if(prefs?.use_legacy_stat_panel)
+		mob.listed_turf = T
+		statpanel = T.name
+		return
+	if(!stat_panel?.is_ready())
 		return
 	if(mob.listed_turf)
 		LAZYREMOVE(mob.listed_turf.panel_listeners, src)
@@ -415,3 +421,126 @@ SUBSYSTEM_DEF(statpanels)
 #undef STATBROWSER_TURF_HARD_CAP
 #undef STATBROWSER_TURF_ICON_CAP
 #undef STATBROWSER_TOTAL_ICON_CAP
+
+/mob/Stat()
+	..()
+	if(!client?.prefs?.use_legacy_stat_panel)
+		return
+	var/time_left = SSgamemode.round_ends_at - world.time
+	var/days = "TWILIGHT"
+	switch(GLOB.dayspassed)
+		if(1)
+			days = "MOON'S DAE"
+		if(2)
+			days = "TIW'S DAE"
+		if(3)
+			days = "WEDDING'S DAE"
+		if(4)
+			days = "THULE'S DAE"
+		if(5)
+			days = "FREYJA'S DAE"
+		if(6)
+			days = "SATURN'S DAE"
+		if(7)
+			days = "SUN'S DAE"
+
+	if(client)
+		if(statpanel("RoundInfo"))
+			stat(null, "MAP: [SSmapping.current_map?.map_name || "Loading..."]")
+			var/datum/map_config/cached = SSmap_vote.next_map_config
+			if(cached)
+				stat(null, "Next Map: [cached.map_name]")
+			stat(null, "ROUND ID: [GLOB.rogue_round_id ? GLOB.rogue_round_id : "NULL"]")
+			stat(null, "ROUND TIME: [time2text(STATION_TIME_PASSED(), "hh:mm:ss", 0)] [world.time - SSticker.round_start_time]")
+
+			if(SSgamemode.roundvoteend)
+				stat("ROUND END: [DisplayTimeText(time_left)]")
+			if(client?.holder)
+				stat(null, "ROUND TrueTime: [worldtime2text()] [world.time]")
+			stat(null, "STORYTELLER: [SSgamemode.storyteller_name]")
+			stat(null, "TIMEOFDAY: [days] ᛉ [uppertext(GLOB.tod)] ᛉ [station_time_timestamp("hh:mm")]")
+			stat(null, "IC Time: [station_time_timestamp()] [station_time()]")
+			stat(null, "PING: [round(client.lastping, 1)]ms (Average: [round(client.avgping, 1)]ms)")
+			stat(null, "TIME DILATION: [round(SStime_track.time_dilation_current,1)]% AVG:([round(SStime_track.time_dilation_avg_fast,1)]%, [round(SStime_track.time_dilation_avg,1)]%, [round(SStime_track.time_dilation_avg_slow,1)]%)")
+			if(!CONFIG_GET(flag/disable_memory_stats))
+				stat(null, "Memory: [SSmemory_stats.last_rss_mb ? "[SSmemory_stats.last_rss_mb] MB/3900 MB" : "sampling..."]")
+			if(check_rights(R_ADMIN,0))
+				stat(null, SSmigrants.get_status_line())
+				stat(null, "Player count: [GLOB.clients.len]") // If someone deletes this again I will slap your balls
+
+	if(client && client.holder && check_rights(R_DEBUG,0))
+		if(statpanel("MC"))
+			var/turf/T = get_turf(client.eye)
+			stat("Location:", COORD(T))
+			stat("CPU:", "[world.cpu] ([world.map_cpu] map + [world.cpu - world.map_cpu] process)")
+			stat("Maptick Percent:", "[world.cpu ? round(world.map_cpu / world.cpu * 100) : 0]%")
+			if(!CONFIG_GET(flag/disable_memory_stats))
+				stat("Memory:", SSmemory_stats.last_rss_mb ? "[SSmemory_stats.last_rss_mb] MB/3900 MB" : "sampling...")
+			stat("Instances:", "[num2text(world.contents.len, 10)]")
+			stat("World Time:", "[world.time]")
+			GLOB.show_legacy_stat_entry("Globals:")
+			config.show_legacy_stat_entry("[config]:")
+			stat(null)
+			if(Master)
+				Master.show_legacy_stat_entry("Master Controller:")
+			else
+				stat("Master Controller:", "ERROR")
+			if(Failsafe)
+				Failsafe.show_legacy_stat_entry("Failsafe Controller:")
+			else
+				stat("Failsafe Controller:", "ERROR")
+			if(Master)
+				stat(null)
+				for(var/datum/controller/subsystem/SS in Master.subsystems)
+					SS.show_legacy_stat_entry("\[[SS.state_letter()]][SS.name]")
+		if(length(GLOB.sdql2_queries))
+			if(statpanel("SDQL2"))
+				stat("Access Global SDQL2 List", GLOB.sdql2_vv_statobj)
+				for(var/i in GLOB.sdql2_queries)
+					var/datum/SDQL2_query/Q = i
+					for(var/list/row as anything in Q.generate_stat())
+						stat(row[1], locate(row[3]))
+
+	if(check_rights(R_AHELP, FALSE))
+		if(statpanel("Tickets"))
+			for(var/list/row as anything in GLOB.ahelp_tickets.stat_entry())
+				stat(null, locate(row[4]))
+
+	if(isliving(src) && statpanel("Stats"))
+		for(var/entry in get_stats_tab_items())
+			stat(null, entry)
+
+	if(istype(src, /mob/living/carbon/spirit) && statpanel("Status"))
+		var/mob/living/carbon/spirit/spirit = src
+		stat(null, "Intent: [spirit.a_intent]")
+		stat(null, "Move Mode: [spirit.m_intent]")
+	if(ishuman(src) && (mind?.assigned_role in list("Shepherd", "Inquisitor")) && statpanel("Status"))
+		stat(null, "Confessions sent: [GLOB.confessors.len]")
+
+	if(iscarbon(src))
+		var/mob/living/carbon/character = src
+		for(var/obj/effect/proc_holder/ability in character.abilities)
+			statpanel(ability.panel, ability.get_panel_text(), ability)
+
+	if(listed_turf)
+		if(!TurfAdjacent(listed_turf))
+			listed_turf = null
+		else
+			statpanel(listed_turf.name, null, listed_turf)
+			var/list/overrides = list()
+			for(var/image/I in client.images)
+				if(I.loc && I.loc.loc == listed_turf && I.override)
+					overrides += I.loc
+			for(var/atom/A in listed_turf)
+				if(!A.mouse_opacity)
+					continue
+				if(A.invisibility > see_invisible)
+					continue
+				if(overrides.len && (A in overrides))
+					continue
+				statpanel(listed_turf.name, null, A)
+
+/datum/controller/proc/show_legacy_stat_entry(title)
+	if(!statclick)
+		statclick = new /obj/effect/statclick/debug(null, "Initializing...", src)
+	stat(title, statclick.update(stat_entry()))

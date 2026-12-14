@@ -39,14 +39,14 @@
 	else
 		target.verbs |= verbs_list
 
-	if(!target.stat_panel?.is_ready())
+	if(target.prefs?.use_legacy_stat_panel || !target.stat_panel?.is_ready())
 		return
 	var/list/output_list = list()
 	for(var/thing in verbs_list)
 		var/procpath/verb_to_add = thing
 		if(!verb_to_add || verb_to_add.hidden || !istext(verb_to_add.category))
 			continue
-		output_list[++output_list.len] = list(verb_to_add.category, verb_to_add.name)
+		output_list[++output_list.len] = list(get_browser_verb_category(verb_to_add), verb_to_add.name)
 
 	if(length(output_list))
 		target.stat_panel.send_message("add_verb_list", output_list)
@@ -92,14 +92,20 @@
 	else
 		target.verbs -= verbs_list
 
-	if(!target.stat_panel?.is_ready())
+	if(target.prefs?.use_legacy_stat_panel || !target.stat_panel?.is_ready())
 		return
 	var/list/output_list = list()
 	for(var/thing in verbs_list)
 		var/procpath/verb_to_remove = thing
 		if(!verb_to_remove || verb_to_remove.hidden || !istext(verb_to_remove.category) || (thing in target.verbs) || (target.mob && (thing in target.mob.verbs)))
 			continue
-		output_list[++output_list.len] = list(verb_to_remove.category, verb_to_remove.name)
+		output_list[++output_list.len] = list(get_browser_verb_category(verb_to_remove), verb_to_remove.name)
 
 	if(length(output_list))
 		target.stat_panel.send_message("remove_verb_list", output_list)
+
+/// Toggles has its original native tab and its existing browser grouping.
+/proc/get_browser_verb_category(procpath/entry)
+	if(entry == /client/verb/toggle_options_menu)
+		return "Preferences.Options"
+	return entry.category
