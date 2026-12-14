@@ -535,6 +535,11 @@
 	set category = "IC"
 	strip_own_clothing()
 
+/mob/living/carbon/human/verb/emote_strip()
+	set name = "Strip"
+	set category = "Emotes"
+	strip_own_clothing()
+
 /mob/living/carbon/human/proc/strip_own_clothing()
 	if(doing || !can_strip_own_clothing())
 		return

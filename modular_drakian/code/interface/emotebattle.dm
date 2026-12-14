@@ -182,6 +182,11 @@
 	var/datum/battle_request_helper/lewd_fight/helper = new(src)
 	helper.do_battle_request()
 
+/mob/living/verb/emote_combat()
+	set name = "Combat"
+	set category = "Emotes"
+	emote("combat", intentional = TRUE)
+
 /client/var/combat_emote_picker_open = FALSE
 
 /datum/emote/living/combat_proposal
