@@ -226,13 +226,6 @@
 				REMOVE_TRAIT(pulling, TRAIT_PREVENT_Z_FALL, "z_transition")
 		carbon_flyer.stamina_add(stamina_cost_final)
 		to_chat(carbon_flyer, span_notice("I fly upwards."))
-	else if(istype(flyer, /mob/living/simple_animal/hostile/retaliate/bat))
-		var/mob/living/simple_animal/hostile/retaliate/bat/mobius = flyer
-		var/turf/open/transparent/openspace/turf_above = get_step_multiz(mobius, UP)
-		if(mobius.canZMove(UP, turf_above))
-			if(!do_after(mobius, mobius.fly_time))
-				return
-			mobius.forceMove(turf_above)
 	else if(flyer.flying)
 		var/mob/mobius = flyer
 		if(mobius.zMove(UP, TRUE))
@@ -291,13 +284,6 @@
 				REMOVE_TRAIT(pulling, TRAIT_PREVENT_Z_FALL, "z_transition")
 		carbon_flyer.stamina_add(stamina_cost_final)
 		to_chat(carbon_flyer, span_notice("I fly downwards."))
-	else if(istype(flyer, /mob/living/simple_animal/hostile/retaliate/bat))
-		var/mob/living/simple_animal/hostile/retaliate/bat/mobius = flyer
-		var/turf/open/transparent/openspace/turf_below = get_step_multiz(mobius, DOWN)
-		if(mobius.canZMove(DOWN, turf_below))
-			if(!do_after(mobius, mobius.fly_time))
-				return
-			mobius.forceMove(turf_below)
 	else if(flyer.flying)
 		var/mob/mobius = flyer
 		if(mobius.zMove(DOWN, TRUE))

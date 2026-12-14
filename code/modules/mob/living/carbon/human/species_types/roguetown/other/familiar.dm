@@ -38,11 +38,18 @@
 /mob/living/carbon/human/species/familiar/Initialize(mapload)
 	. = ..()
 	if(flight_capable)
-		flying = TRUE
-		verbs += list(
-			/mob/living/carbon/human/species/familiar/proc/fly_up,
-			/mob/living/carbon/human/species/familiar/proc/fly_down
-		)
+		enable_familiar_flight()
+
+/mob/living/carbon/human/species/familiar/proc/enable_familiar_flight()
+	flight_capable = TRUE
+	flying = TRUE
+	setMovetype(movement_type | FLYING)
+	update_turf_movespeed(loc)
+	apply_status_effect(/datum/status_effect/debuff/winged_flight/innate, flight_time)
+	verbs |= list(
+		/mob/living/carbon/human/species/familiar/proc/fly_up,
+		/mob/living/carbon/human/species/familiar/proc/fly_down
+	)
 
 /// Grant this body's starting abilities after the player's mind arrives.
 /mob/living/carbon/human/species/familiar/proc/grant_awakening_abilities()
@@ -193,22 +200,12 @@
 /mob/living/carbon/human/species/familiar/proc/fly_up()
 	set category = "Flight"
 	set name = "Fly Up"
-	familiar_fly(UP)
+	try_flight_move(UP)
 
 /mob/living/carbon/human/species/familiar/proc/fly_down()
 	set category = "Flight"
 	set name = "Fly Down"
-	familiar_fly(DOWN)
-
-/mob/living/carbon/human/species/familiar/proc/familiar_fly(vertical_dir)
-	var/going_up = (vertical_dir == UP)
-	if(pulledby)
-		to_chat(src, span_notice("I can't fly away while being grabbed!"))
-		return
-	visible_message(span_notice("[src] begins to [going_up ? "ascend" : "descend"]!"), span_notice("You take flight..."))
-	if(do_after(src, flight_time) && !pulledby)
-		zMove(vertical_dir, TRUE)
-		to_chat(src, span_notice("I fly [going_up ? "up" : "down"]."))
+	try_flight_move(DOWN)
 
 /datum/species/familiar
 	name = "familiar"
