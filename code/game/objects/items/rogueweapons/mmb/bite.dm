@@ -1,3 +1,6 @@
+/mob/living/carbon/human
+	var/bite_venom = /datum/reagent/lam_venom
+
 /datum/intent/bite
 	name = "bite"
 	chargedrain = 0
@@ -169,9 +172,8 @@
 	return TRUE
 
 // Checking if the unit can bite
-/mob/living/carbon/human/proc/can_bite()
-	// if(mouth?.muteinmouth && mouth?.type != /obj/item/grabbing/bite) // This one allows continued first biting rather than having to chew
-	if(mouth?.muteinmouth)
+/mob/living/carbon/human/proc/can_bite(obj/item/grabbing/bite/held_bite)
+	if(mouth != held_bite && mouth?.muteinmouth)
 		return FALSE
 	for(var/obj/item/grabbing/grab in grabbedby) // Grabbed by the mouth
 		if(grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH)
@@ -232,11 +234,13 @@
 ///Chewing after bite
 ///User is the one biting.
 /obj/item/grabbing/bite/proc/bitelimb(mob/living/carbon/human/user) //implies limb_grabbed and sublimb are things
+	if(!istype(user) || user.mouth != src)
+		return FALSE
 	var/datum/species/dullahan/user_species
-	if(isdullahan(user) && ishuman(grabbed))
+	if(isdullahan(user))
+		user_species = user.dna.species
+	if(user_species && ishuman(grabbed))
 		var/mob/living/carbon/human/target_human = grabbed
-		var/mob/living/carbon/human/user_human = user
-		user_species = user_human.dna.species
 		var/obj/item/bodypart/head/dullahan/user_head = user_species.my_head
 
 		var/same_tile = (get_turf(user_head) == get_turf(target_human))
@@ -249,9 +253,25 @@
 		return
 	if(world.time <= user.next_move)
 		return
-	/*if(!user.can_bite()) // If this is enabled, check can_bite or else won't be able to chew after biting
-		to_chat(user, span_warning("My mouth has something in it."))
-		return FALSE*/
+	if(HAS_TRAIT(user, TRAIT_NO_BITE))
+		to_chat(user, span_warning("I can't bite."))
+		return FALSE
+	if(!user.can_bite(src))
+		to_chat(user, span_warning("My mouth is blocked."))
+		return FALSE
+	if(!HAS_TRAIT(user, TRAIT_BITERHELM))
+		if(user_species?.headless)
+			var/obj/item/bodypart/head/dullahan/detached_head = user_species.my_head
+			if(QDELETED(detached_head))
+				return FALSE
+			for(var/slot in detached_head.head_items)
+				var/obj/item/gear = detached_head.head_items[slot]
+				if(gear?.surgery_cover && zone2covered(BODY_ZONE_PRECISE_MOUTH, gear.body_parts_covered_dynamic))
+					to_chat(user, span_warning("My mouth is blocked."))
+					return FALSE
+		else if(!get_location_accessible(user, BODY_ZONE_PRECISE_MOUTH, ignored_item = src))
+			to_chat(user, span_warning("My mouth is blocked."))
+			return FALSE
 
 	user.changeNext_move(CLICK_CD_GRABBING)
 	user.break_invisibility()
@@ -286,14 +306,8 @@
 				if(!existing_zombie && caused_wound?.zombie_infect_attempt(user))   // infect_attempt on wound
 					to_chat(user, span_danger("You feel your gift trickling into [C]'s wound...")) //message to the zombie they infected the target
 
-			/*
-				LAMIA CHEW. VENOM INJECTION.
-			*/
 			if(HAS_TRAIT(user, TRAIT_VENOMOUS))
-				if(C.reagents)
-					var/poison = user.STACON/4
-					C.reagents.add_reagent(/datum/reagent/lam_venom, poison)
-					to_chat(user, span_necrosis("You inject venom into [C]!"))
+				user.inject_bite_venom(C)
 
 /*
 	Code below is for a zombie smashing the brains of unit. The code expects the brain to be part of the head which is not the case with AP. Kept for posterity in case it's used in an overhaul.
@@ -321,6 +335,20 @@
 	to_chat(user, span_danger("I bite [C]'s [parse_zone(sublimb_grabbed)].[C.next_attack_msg.Join()]"))
 	C.next_attack_msg.Cut()
 	log_combat(user, C, "limb chewed [sublimb_grabbed] ")
+
+/mob/living/carbon/human/proc/inject_bite_venom(mob/living/carbon/target)
+	if(bite_venom == /datum/reagent/consumable/ethanol/beer/emberwine)
+		var/mob/living/carbon/human/recipient = target
+		if(!istype(recipient) || !recipient.sexcon || !recipient.client?.prefs?.sexable)
+			return FALSE
+	var/reagent_type = bite_venom
+	if(reagent_type == /datum/reagent/sleep_powder/bite && target.cmode)
+		reagent_type = /datum/reagent/sleep_powder/bite/combat
+	var/dose = reagent_type == /datum/reagent/toxin/spidervenom_paralytic ? 1 : STACON / 4
+	if(!target.reagents?.add_reagent(reagent_type, dose))
+		return FALSE
+	to_chat(src, span_necrosis("You inject venom into [target]!"))
+	return TRUE
 
 //this is for carbon mobs being drink only
 /obj/item/grabbing/bite/proc/drinklimb(mob/living/user) //implies limb_grabbed and sublimb are things

@@ -201,6 +201,7 @@ GLOBAL_LIST_EMPTY(anonymize)
 	if(get_playerquality(client.ckey) <= -5)
 		client.prefs.anonymize = FALSE
 		client.prefs.save_preferences()
+		sync_player_anonymize(client.ckey, client.prefs.anonymize)
 		to_chat(src, span_warning("Your PQ is too low!"))
 		return
 //	if(!check_whitelist(client.ckey))
@@ -213,8 +214,8 @@ GLOBAL_LIST_EMPTY(anonymize)
 				return
 			client.prefs.anonymize = FALSE
 			client.prefs.save_preferences()
+			sync_player_anonymize(client.ckey, client.prefs.anonymize)
 			to_chat(src, "No longer anonymous.")
-			GLOB.anonymize -= client.ckey
 	else
 		if(alert(src, "Enable Anonymize? This will hide your BYOND name from anyone except \
 		Dungeon Masters while playing here, useful for dealing with negative OOC bias or \
@@ -224,8 +225,8 @@ GLOBAL_LIST_EMPTY(anonymize)
 				return
 			client.prefs.anonymize = TRUE
 			client.prefs.save_preferences()
+			sync_player_anonymize(client.ckey, client.prefs.anonymize)
 			to_chat(src, "Anonymous... OK")
-			GLOB.anonymize |= client.ckey
 
 GLOBAL_LIST_EMPTY(temporary_donators)
 

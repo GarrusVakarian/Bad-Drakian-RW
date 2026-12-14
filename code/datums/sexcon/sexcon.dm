@@ -1028,7 +1028,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(received >= 3)
 			continue
 		GLOB.panel_triumph_received[recipient.ckey] = received + 1
-		recipient.adjust_triumphs(1)
+		recipient.adjust_triumphs(1, earned = TRUE)
 
 /// Stop tracking immediately on cancellation, completion or controller deletion.
 /datum/sex_controller/proc/clear_panel_triumph_action()
@@ -1150,12 +1150,12 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(target_goodlover)
 			if(!user.mob_timers["cumtri"])
 				user.mob_timers["cumtri"] = world.time
-				user.adjust_triumphs(1)
+				user.adjust_triumphs(1, earned = TRUE)
 				to_chat(user, span_love("Our loving is a true TRIUMPH!"))
 		if(user_goodlover)
 			if(!effective_target.mob_timers["cumtri"])
 				effective_target.mob_timers["cumtri"] = world.time
-				effective_target.adjust_triumphs(1)
+				effective_target.adjust_triumphs(1, earned = TRUE)
 				to_chat(effective_target, span_love("Our loving is a true TRIUMPH!"))
 	var/user_beautiful = HAS_TRAIT(user, TRAIT_BEAUTIFUL)
 	var/user_ugly = HAS_TRAIT(user, TRAIT_UNSEEMLY) || HAS_TRAIT(user, TRAIT_DISFIGURED)
@@ -1235,12 +1235,18 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 	if(penis && hascall(penis, "update_erect_state"))
 		penis.update_erect_state()
+	user.update_gnoll_pintle_overlay()
 	var/obj/item/organ/tail/manticore/tail = get_manticore_tail(user)
 	tail?.update_maw_state()
 	// The oviduct reads arousal directly; the body cache detects sprite changes.
 	var/obj/item/organ/vagina/vagina = user.getorganslot(ORGAN_SLOT_VAGINA)
 	if(vagina?.accessory_type == /datum/sprite_accessory/vagina/bee_tail)
 		user.update_body_parts()
+
+/datum/sex_controller/proc/should_show_species_pintle()
+	if(hide_pintle_visuals || has_chastity_penis() || !user.getorganslot(ORGAN_SLOT_PENIS))
+		return FALSE
+	return manual_arousal == SEX_MANUAL_AROUSAL_PARTIAL || manual_arousal == SEX_MANUAL_AROUSAL_FULL || (manual_arousal == SEX_MANUAL_AROUSAL_DEFAULT && arousal >= 10)
 
 /datum/sex_controller/proc/update_exposure()
 	user.regenerate_icons()

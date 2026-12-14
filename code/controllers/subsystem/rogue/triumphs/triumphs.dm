@@ -38,9 +38,7 @@ SUBSYSTEM_DEF(triumphs)
 	name = "Triumphs"
 	ss_flags = SS_NO_FIRE
 
-	// List of top ten for display in browser page on button click
-	var/list/triumph_leaderboard = list()
-	var/triumph_leaderboard_positions_tracked = 21
+	var/datum/earned_triumph_leaderboard/earned_leaderboard = new
 
 	// A cache for triumphs
 	// Basically when client first hops in for the session we will cram their ckey in and retrieve from file
@@ -87,7 +85,8 @@ SUBSYSTEM_DEF(triumphs)
 
 /datum/controller/subsystem/triumphs/Initialize()
 
-	prep_the_triumphs_leaderboard()
+	// Load leaderboard data after the server starts processing timers.
+	addtimer(CALLBACK(earned_leaderboard, TYPE_PROC_REF(/datum/earned_triumph_leaderboard, prepare_archives)), 1 SECONDS)
 
 
 	for(var/cur_path in subtypesof(/datum/triumph_buy))
@@ -221,28 +220,15 @@ SUBSYSTEM_DEF(triumphs)
 */
 /datum/controller/subsystem/triumphs/proc/end_triumph_saving_time()
 	to_chat(world, span_boldannounce(" Recording VICTORIES to the WORLD END MACHINE. "))
-	//for(var/target_ckey in triumph_amount_cache)
-	//	var/list/saving_data = list()
-	//	// this will be for example "data/player_saves/a/ass/triumphs.json" if their ckey was ass
-	//	var/target_file = file("data/player_saves/[target_ckey[1]]/[target_ckey]/triumphs.json")
-	//	if(fexists(target_file))
-	//		fdel(target_file)
-//
-//		saving_data["triumph_wipe_season"] = GLOB.triumph_wipe_season
-//		saving_data["triumph_count"] = triumph_amount_cache[target_ckey]
-//
-//		WRITE_FILE(target_file, json_encode(saving_data))
+	earned_leaderboard.flush()
+	earned_leaderboard.schedule_save()
 
-	// handle the leaderboard here too i guess
-	var/leaderboard_file = file("data/triumph_leaderboards/triumphs_leaderboard_season_[GLOB.triumph_wipe_season].json")
-	if(fexists(leaderboard_file))
-		fdel(leaderboard_file)
-	WRITE_FILE(leaderboard_file, json_encode(triumph_leaderboard))
+/datum/controller/subsystem/triumphs/Shutdown()
+	earned_leaderboard.flush()
+	return ..()
 
-
-
-// Adjust triumphs
-/datum/controller/subsystem/triumphs/proc/triumph_adjust(amt, target_ckey)
+/// Add to the ranking only when the caller explicitly marks a positive gameplay award as earned.
+/datum/controller/subsystem/triumphs/proc/triumph_adjust(amt, target_ckey, earned = FALSE)
 	if(target_ckey in triumph_amount_cache)
 		triumph_amount_cache[target_ckey] += amt
 		// Prevent negative triumphs - clamp to minimum of 0
@@ -261,6 +247,8 @@ SUBSYSTEM_DEF(triumphs)
 		WRITE_FILE(backup_file, json_encode(saving_data))
 		fcopy("[backup_file]", "[target_file]") //This sucks
 		fdel(backup_file)
+		if(earned && amt > 0)
+			earned_leaderboard.record_award(target_ckey, amt)
 
 
 
@@ -284,10 +272,6 @@ SUBSYSTEM_DEF(triumphs)
 	var/list/wipe_season = list("current_wipe_season" = GLOB.triumph_wipe_season)
 	fdel(target_file)
 	WRITE_FILE(target_file, json_encode(wipe_season))
-
-	// Wipe the leaderboard list, time for a fresh season.
-	// But leave the old leaderboard file in, we mite do somethin w it later
-	triumph_leaderboard = list()
 
 /// Gets the legacy triumph value to inherit the old triumphs for the first season, assuming legacy data was converted to ckeys
 /datum/controller/subsystem/triumphs/proc/get_legacy_triumph_value(target_ckey)
@@ -331,78 +315,3 @@ SUBSYSTEM_DEF(triumphs)
 		return cur_client_triumph_count
 
 	return triumph_amount_cache[target_ckey]
-
-
-/*
-	TRIUMPH LEADERBOARD STUFF
-*/
-// Display leaderboard browser popup
-/datum/controller/subsystem/triumphs/proc/show_triumph_leaderboard(client/C)
-
-	var/webpagu = "<B>CHAMPIONS OF THE VALE</B><br>"
-	webpagu += "Current Season: [GLOB.triumph_wipe_season]"
-	webpagu += "<hr><br>"
-
-	if(triumph_leaderboard.len)
-		var/position_number = 0
-		for(var/key in triumph_leaderboard)
-			position_number++
-			webpagu += "[position_number]. [key] - [triumph_leaderboard[key]]<br>"
-			if(position_number >= triumph_leaderboard_positions_tracked)
-				break
-	else
-		webpagu += "The hall of triumphs is quite empty, Yes?"
-
-	C << browse(webpagu, "window=triumph_leaderboard;size=300x500")
-
-// PREP THE BOARD
-/datum/controller/subsystem/triumphs/proc/prep_the_triumphs_leaderboard()
-	var/json_file = file("data/triumph_leaderboards/triumphs_leaderboard_season_[GLOB.triumph_wipe_season].json")
-	if(!fexists(json_file)) // If theres no file then fuck you!
-		return // we got a empty list up there neways
-
-	triumph_leaderboard = json_decode(file2text(json_file))
-
-	sort_leaderboard()
-
-// Adjust leaderboard
-// I want a key here so it looks pretty
-/datum/controller/subsystem/triumphs/proc/adjust_leaderboard(CLIENT_KEY_not_CKEY)
-	var/user_key = CLIENT_KEY_not_CKEY
-	var/triumph_total = triumph_amount_cache[ckey(CLIENT_KEY_not_CKEY)]
-
-	if(5 > triumph_total) // You aren't tracked at all unless you got at least 5, no iterating a bunch of losers repeatedly
-		return
-
-	// You automatically get added in if we haven't filled in all the crap
-	if(triumph_leaderboard_positions_tracked > triumph_leaderboard.len)
-		triumph_leaderboard[user_key] = triumph_total
-
-	else
-		// Guy in last place is still greater than this guy
-		if(triumph_leaderboard[triumph_leaderboard[triumph_leaderboard.len]] > triumph_total)
-			return
-
-		triumph_leaderboard.Cut(triumph_leaderboard.len) // Cut the end
-		triumph_leaderboard[user_key] = triumph_total // Add our guy to the end
-
-	sort_leaderboard() // Now sort it, sort it NOW!
-
-// Sort what we got
-/datum/controller/subsystem/triumphs/proc/sort_leaderboard()
-	if(triumph_leaderboard.len > 1) // If we got more than one guy in here time to sort lol
-		var/list/sorted_list = list()
-		for(var/cache_key in triumph_leaderboard)
-			if(!sorted_list.len)
-				sorted_list[cache_key] = triumph_leaderboard[cache_key]
-
-			for(var/sorted_key in sorted_list)
-				if(sorted_list[sorted_key] < triumph_leaderboard[cache_key])
-					sorted_list.Insert(sorted_list.Find(sorted_key), cache_key)
-					sorted_list[cache_key] = triumph_leaderboard[cache_key]
-					break
-
-			if(sorted_list.Find(cache_key))
-				continue
-
-		triumph_leaderboard = sorted_list

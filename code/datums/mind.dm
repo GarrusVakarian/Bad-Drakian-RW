@@ -54,6 +54,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/cached_player_notes_html
 
 	var/datum/job/assigned_role
+	/// The Herald's personal instrument, even when it is in someone else's hands.
+	var/datum/weakref/herald_ztratocaster
 	var/special_role
 	var/list/restricted_roles = list()
 
@@ -677,7 +679,10 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 			continue
 		output += "<br>[html_encode(original.real_name)] — [mark_type]"
 		if(original.job)
-			output += " - [original.job]"
+			output += " - [html_encode(original.job)]"
+		var/mob/living/carbon/human/human_original = original
+		if(istype(human_original))
+			output += antagonist_secret_recall_link(recipient, human_original.get_shapeshift_actor(), "Assassin")
 	output += "<br>Use the profane dagger to track a mark and learn the terms of their contract."
 
 	if(window)

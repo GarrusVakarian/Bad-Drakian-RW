@@ -950,7 +950,7 @@
 ///HARPY FLIGHT STUFF///
 ///////////////////////
 
-/// Handles Page Up and Page Down for winged species with a separate takeoff and landing effect.
+/// Handles altitude changes for mobs in flight.
 /datum/status_effect/debuff/winged_flight
 	var/changing_altitude = FALSE
 
@@ -968,10 +968,19 @@
 	return COMPONENT_HANDLED_FLIGHT_MOVE
 
 /datum/status_effect/debuff/winged_flight/proc/can_change_altitude()
-	return owner.flying && owner.stat == CONSCIOUS && !owner.resting && (owner.mobility_flags & MOBILITY_STAND) && !owner.buckled && !owner.pulledby && isturf(owner.loc)
+	return owner.is_flying() && owner.stat == CONSCIOUS && !owner.resting && (owner.mobility_flags & MOBILITY_STAND) && !owner.buckled && !owner.pulledby && isturf(owner.loc)
 
 /datum/status_effect/debuff/winged_flight/proc/get_flight_passenger()
 	return null
+
+/datum/status_effect/debuff/winged_flight/proc/get_altitude_travel_time(direction)
+	return direction == UP ? 1.5 SECONDS : 0.75 SECONDS
+
+/datum/status_effect/debuff/winged_flight/proc/get_altitude_stamina_cost(direction)
+	return direction == UP ? max(10 - owner.get_skill_level(/datum/skill/misc/athletics), 1) : 0
+
+/datum/status_effect/debuff/winged_flight/proc/prepare_altitude_change(direction, travel_time)
+	return move_after(owner, travel_time, target = owner)
 
 /datum/status_effect/debuff/winged_flight/proc/change_altitude(direction)
 	if(changing_altitude || (direction != UP && direction != DOWN) || !can_change_altitude())
@@ -986,8 +995,8 @@
 		to_chat(flyer, span_warning("There is no clear passage in that direction."))
 		return FALSE
 
-	var/travel_time = direction == UP ? 1.5 SECONDS : 0.75 SECONDS
-	var/stamina_cost = direction == UP ? max(10 - flyer.get_skill_level(/datum/skill/misc/athletics), 1) : 0
+	var/travel_time = get_altitude_travel_time(direction)
+	var/stamina_cost = get_altitude_stamina_cost(direction)
 	if(passenger)
 		travel_time *= 2
 		stamina_cost *= 2
@@ -998,7 +1007,7 @@
 	changing_altitude = TRUE
 	var/start_z = flyer.z
 	var/atom/movable/initial_pull = flyer.pulling
-	var/prepared = move_after(flyer, travel_time, target = flyer)
+	var/prepared = prepare_altitude_change(direction, travel_time)
 	if(QDELETED(src) || QDELETED(flyer))
 		return FALSE
 	changing_altitude = FALSE
@@ -1018,6 +1027,29 @@
 	if(stamina_cost)
 		flyer.stamina_add(stamina_cost)
 	return TRUE
+
+/// Altitude controls for forms that are already airborne. Their bodies own the movement flags.
+/datum/status_effect/debuff/winged_flight/innate
+	id = "innate_flight"
+	alert_type = null
+	status_type = STATUS_EFFECT_UNIQUE
+	needs_processing = FALSE
+	on_remove_on_mob_delete = TRUE
+	var/altitude_travel_time
+
+/datum/status_effect/debuff/winged_flight/innate/on_creation(mob/living/new_owner, travel_time)
+	altitude_travel_time = travel_time
+	return ..()
+
+/datum/status_effect/debuff/winged_flight/innate/get_altitude_travel_time(direction)
+	return altitude_travel_time
+
+/datum/status_effect/debuff/winged_flight/innate/get_altitude_stamina_cost(direction)
+	return 0
+
+/datum/status_effect/debuff/winged_flight/innate/prepare_altitude_change(direction, travel_time)
+	owner.visible_message(span_notice("[owner] begins to [direction == UP ? "ascend" : "descend"]!"), span_notice("You take flight..."))
+	return ..()
 
 /datum/status_effect/debuff/seelie_flight
 	parent_type = /datum/status_effect/debuff/winged_flight

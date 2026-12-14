@@ -769,6 +769,7 @@ Traitors and the like can also be revived with the previous role mostly intact.
 		ADMIN_PUNISHMENT_PSYDON,
 		ADMIN_PUNISHMENT_DIVINE_WRATH,
 		ADMIN_PUNISHMENT_TIE_LACES,
+		ADMIN_PUNISHMENT_FORCE_TRIP,
 		ADMIN_PUNISHMENT_CHASTITY_CAGE,
 	)
 
@@ -898,6 +899,11 @@ Traitors and the like can also be revived with the previous role mostly intact.
 				to_chat(usr, span_warning("[wearer]'s shoelaces are already tied together!"))
 				return
 			wearer.apply_status_effect(/datum/status_effect/tied_laces, wearer.shoes)
+		if(ADMIN_PUNISHMENT_FORCE_TRIP)
+			if(!isliving(target))
+				to_chat(usr, span_warning("Target must be a living mob!"))
+				return
+			target.trip_and_fall("[target] trips and goes down hard!", "I trip and fall flat on my face!")
 		if(ADMIN_PUNISHMENT_CHASTITY_CAGE)
 			smite_chastity_cage(target)
 			return

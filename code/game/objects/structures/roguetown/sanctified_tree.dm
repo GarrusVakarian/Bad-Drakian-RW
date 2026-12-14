@@ -227,8 +227,8 @@
 
 	thegroom.marriedto = thebride.real_name
 	thebride.marriedto = thegroom.real_name
-	thegroom.adjust_triumphs(1)
-	thebride.adjust_triumphs(1)
+	thegroom.adjust_triumphs(1, earned = TRUE)
+	thebride.adjust_triumphs(1, earned = TRUE)
 
 	visible_message(span_green("The [src.name] blazes with golden light — Dendor and Eora both bless this union!"))
 	playsound(get_turf(src), 'sound/misc/bell.ogg', 80, FALSE)

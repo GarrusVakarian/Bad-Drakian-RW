@@ -23,7 +23,7 @@
 	stolen_count++
 	if(stolen_count >= required_count)
 		to_chat(owner.current, span_greentext("You have stolen enough items to complete Matthios' objective!"))
-		owner.current.adjust_triumphs(1)
+		owner.current.adjust_triumphs(1, earned = TRUE)
 		completed = TRUE
 		adjust_storyteller_influence("Matthios", 10)
 		escalate_objective()

@@ -445,6 +445,7 @@
 	if(!HAS_TRAIT(src, TRAIT_BLIND))
 		update_blindness()
 	if(source == "eyelids")
+		refresh_blind_typing_indicators()
 		SEND_SIGNAL(src, COMSIG_LIVING_EYELIDS_UPDATED, eyesclosed)
 
 /mob/living/proc/become_blind(source)
@@ -454,6 +455,7 @@
 	else
 		ADD_TRAIT(src, TRAIT_BLIND, source)
 	if(source == "eyelids")
+		refresh_blind_typing_indicators()
 		SEND_SIGNAL(src, COMSIG_LIVING_EYELIDS_UPDATED, eyesclosed)
 
 /mob/living/proc/cure_nearsighted(source)

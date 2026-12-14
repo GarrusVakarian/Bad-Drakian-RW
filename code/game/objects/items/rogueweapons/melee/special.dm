@@ -807,7 +807,7 @@
 		var/datum/antagonist/assassin/assassin = user.mind?.has_antag_datum(/datum/antagonist/assassin)
 		if(istype(assassin))
 			assassin.register_profane_dagger(src)
-	user.adjust_triumphs(1)
+	user.adjust_triumphs(1, earned = TRUE)
 	record_featured_stat(FEATURED_STATS_CRIMINALS, user)
 	record_round_statistic(STATS_ASSASSINATIONS)
 	log_combat(user, target, "bound the soul of", name)

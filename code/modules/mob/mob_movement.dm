@@ -629,10 +629,10 @@
 		if(!wallpressed)
 			animate(src, alpha = initial(alpha), time = 10)
 			addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), 10)
-			invisibility = initial(invisibility) //Ditto. Stops you from getting stuck invisible.
+			set_mob_invisibility(initial(invisibility)) //Ditto. Stops you from getting stuck invisible.
 		else
 			animate(src, alpha = 255, time = 10)
-			invisibility = initial(invisibility) //fucking lol lmao
+			set_mob_invisibility(initial(invisibility)) //fucking lol lmao
 
 		sneak_faded = FALSE
 		rogue_sneaking = FALSE
@@ -655,12 +655,12 @@
 			// a reset is somebody forcibly revealing us, so it puts our alpha back whether we faded it or not
 			if(sneak_faded || reset)
 				if(!wallpressed) // so we can stay partially invisible if wallpressed
-					invisibility = initial(invisibility) //Prevents a super rare edge case where you would stay super invisible and evil forever. Why does this happen? SPAWN() is the beast of satan
+					set_mob_invisibility(initial(invisibility)) //Prevents a super rare edge case where you would stay super invisible and evil forever. Why does this happen? SPAWN() is the beast of satan
 					animate(src, alpha = initial(alpha), time =	used_time) //sneak skill makes you reveal slower but not as drastic as disappearing speed
 					addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), used_time)
 				else
 					if(alpha != 255)
-						invisibility = initial(invisibility) //Ensure to set this back to type default (Always 0 for mobs). Execute BEFORE the animate so you can see them fade in.
+						set_mob_invisibility(initial(invisibility)) //Ensure to set this back to type default (Always 0 for mobs). Execute BEFORE the animate so you can see them fade in.
 						animate(src, alpha = 255, time = used_time)
 				sneak_faded = FALSE
 			rogue_sneaking = FALSE
@@ -684,7 +684,7 @@
 			if(light_amount < light_threshold)
 				animate(src, alpha = get_lying_alpha(), time = used_time) //THIS PART CONTROLS REGULAR SNEAKING. USE INVIS HERE.
 				addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), used_time + 5)
-				invisibility = held_invis_value //At 5 sneak, you get a total of ~24 invis - 3.75 bonus
+				set_mob_invisibility(held_invis_value) //At 5 sneak, you get a total of ~24 invis - 3.75 bonus
 				sneak_faded = TRUE
 				rogue_sneaking = TRUE
 	return

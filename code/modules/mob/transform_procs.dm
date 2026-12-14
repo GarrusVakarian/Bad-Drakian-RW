@@ -32,7 +32,7 @@
 
 	icon = null
 	cut_overlays()
-	invisibility = INVISIBILITY_MAXIMUM
+	set_mob_invisibility(INVISIBILITY_MAXIMUM)
 	new /obj/effect/temp_visual/monkeyify/humanify(loc)
 	sleep(22)
 
@@ -136,7 +136,7 @@
 		dropItemToGround(W)
 	regenerate_icons()
 	icon = null
-	invisibility = INVISIBILITY_MAXIMUM
+	set_mob_invisibility(INVISIBILITY_MAXIMUM)
 	for(var/t in bodyparts)	//this really should not be necessary
 		qdel(t)
 
@@ -167,7 +167,7 @@
 
 	regenerate_icons()
 	icon = null
-	invisibility = INVISIBILITY_MAXIMUM
+	set_mob_invisibility(INVISIBILITY_MAXIMUM)
 
 	for(var/t in bodyparts)
 		qdel(t)

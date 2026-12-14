@@ -21,6 +21,8 @@
 	var/buff_given
 	var/list/inherent_spell = list()
 	var/summoning_emote
+	/// Sound for the shared *sniff emote.
+	var/sniff_emote_sound = 'sound/vo/sniff.ogg'
 	var/flight_capable = FALSE
 	var/flight_time = 2 SECONDS
 	/// Icon state used on familiars.dmi; the human icon_state is cleared on init, so it is kept here.
@@ -36,11 +38,18 @@
 /mob/living/carbon/human/species/familiar/Initialize(mapload)
 	. = ..()
 	if(flight_capable)
-		flying = TRUE
-		add_verb(src, list(
-			/mob/living/carbon/human/species/familiar/proc/fly_up,
-			/mob/living/carbon/human/species/familiar/proc/fly_down
-		))
+		enable_familiar_flight()
+
+/mob/living/carbon/human/species/familiar/proc/enable_familiar_flight()
+	flight_capable = TRUE
+	flying = TRUE
+	setMovetype(movement_type | FLYING)
+	update_turf_movespeed(loc)
+	apply_status_effect(/datum/status_effect/debuff/winged_flight/innate, flight_time)
+	add_verb(src, list(
+		/mob/living/carbon/human/species/familiar/proc/fly_up,
+		/mob/living/carbon/human/species/familiar/proc/fly_down
+	))
 
 /// Grant this body's starting abilities after the player's mind arrives.
 /mob/living/carbon/human/species/familiar/proc/grant_awakening_abilities()
@@ -84,6 +93,43 @@
 			return pick('sound/vo/mobs/vw/pain (1).ogg', 'sound/vo/mobs/vw/pain (2).ogg', 'sound/vo/mobs/vw/pain (3).ogg')
 		if("idle", "cidle", "chuckle", "laugh", "giggle", "whimper", "sigh")
 			return pick('sound/vo/mobs/vw/idle (1).ogg', 'sound/vo/mobs/vw/idle (2).ogg', 'sound/vo/mobs/vw/idle (3).ogg', 'sound/vo/mobs/vw/idle (4).ogg')
+
+/// Explicit emotes whose sounds depend on the familiar's current form.
+/mob/living/carbon/human/species/familiar/proc/get_form_emote_sound(key)
+	switch(key)
+		if("blink")
+			return 'sound/vo/blink.ogg'
+		if("sniff")
+			return sniff_emote_sound
+	switch(type)
+		if(/mob/living/carbon/human/species/familiar/ripplefox, /mob/living/carbon/human/species/familiar/cerberus, /mob/living/carbon/human/species/familiar/bigdog, /mob/living/carbon/human/species/familiar/planar/infernal)
+			return get_canine_emote_sound(key)
+		if(/mob/living/carbon/human/species/familiar/emberdrake, /mob/living/carbon/human/species/familiar/planar/drakeling)
+			return get_draconic_emote_sound(key)
+		if(/mob/living/carbon/human/species/familiar/mist_lynx, /mob/living/carbon/human/species/familiar/magicat)
+			switch(key)
+				if("meow")
+					return pick('sound/vo/mobs/cat/cat_meow1.ogg', 'sound/vo/mobs/cat/cat_meow2.ogg', 'sound/vo/mobs/cat/cat_meow3.ogg', 'sound/vo/mobs/cat/cat_meow4.ogg')
+				if("purr")
+					return pick('sound/vo/mobs/cat/cat_purr1.ogg', 'sound/vo/mobs/cat/cat_purr2.ogg', 'sound/vo/mobs/cat/cat_purr3.ogg', 'sound/vo/mobs/cat/cat_purr4.ogg')
+		if(/mob/living/carbon/human/species/familiar/ashcoiler, /mob/living/carbon/human/species/familiar/gravemoss_serpent)
+			if(key == "hiss")
+				return 'sound/vo/mobs/snake/hiss.ogg'
+		if(/mob/living/carbon/human/species/familiar/rune_rat)
+			if(key == "squeak")
+				return 'sound/vo/mobs/mouse/squeak.ogg'
+		if(/mob/living/carbon/human/species/familiar/starfield_crow)
+			if(key == "caw")
+				return pick('sound/vo/mobs/bird/CROW_01.ogg', 'sound/vo/mobs/bird/CROW_03.ogg')
+
+/mob/living/carbon/human/species/familiar/proc/has_clapping_form()
+	var/static/list/forms_with_hands = list(
+		/mob/living/carbon/human/species/familiar/imp,
+		/mob/living/carbon/human/species/familiar/planar/sprite,
+		/mob/living/carbon/human/species/familiar/planar/elemental,
+		/mob/living/carbon/human/species/familiar/planar/infernal/armour,
+	)
+	return type in forms_with_hands
 
 /mob/living/carbon/human/species/familiar/proc/get_snake_sound(input)
 	switch(input)
@@ -154,22 +200,12 @@
 /mob/living/carbon/human/species/familiar/proc/fly_up()
 	set category = "Flight"
 	set name = "Fly Up"
-	familiar_fly(UP)
+	try_flight_move(UP)
 
 /mob/living/carbon/human/species/familiar/proc/fly_down()
 	set category = "Flight"
 	set name = "Fly Down"
-	familiar_fly(DOWN)
-
-/mob/living/carbon/human/species/familiar/proc/familiar_fly(vertical_dir)
-	var/going_up = (vertical_dir == UP)
-	if(pulledby)
-		to_chat(src, span_notice("I can't fly away while being grabbed!"))
-		return
-	visible_message(span_notice("[src] begins to [going_up ? "ascend" : "descend"]!"), span_notice("You take flight..."))
-	if(do_after(src, flight_time) && !pulledby)
-		zMove(vertical_dir, TRUE)
-		to_chat(src, span_notice("I fly [going_up ? "up" : "down"]."))
+	try_flight_move(DOWN)
 
 /datum/species/familiar
 	name = "familiar"
@@ -319,6 +355,7 @@
 
 /mob/living/carbon/human/species/familiar/ashcoiler
 	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
+	sniff_emote_sound = 'sound/vo/sniff.ogg'
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Ashcoiler"
 	desc = "This long-bodied snake coils slowly, like a heated rope. Its breath carries a faint scent of burnt herbs."
@@ -426,6 +463,7 @@
 /mob/living/carbon/human/species/familiar/emberdrake
 	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
+	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Emberdrake"
 	desc = "Tiny and warm to the touch, this drake's wingbeats stir old memories. Runes flicker behind it like afterimages."
 	familiar_icon_state = "emberdrake"
@@ -444,6 +482,7 @@
 /mob/living/carbon/human/species/familiar/ripplefox
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
+	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Ripplefox"
 	desc = "They flicker when not directly observed. They leave no tracks. You're not always sure they're still nearby."
 	familiar_icon_state = "ripple"
@@ -493,6 +532,7 @@
 /mob/living/carbon/human/species/familiar/cerberus
 	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
+	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Cerberus"
 	desc = "A three-headed dog with a fearsome presence and an aura of infernal power."
 	familiar_icon_state = "cerberus"
@@ -508,6 +548,7 @@
 
 /mob/living/carbon/human/species/familiar/imp
 	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
+	sniff_emote_sound = 'sound/vo/sniff.ogg'
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Imp"
 	desc = "A small, mischievous demon with a mystical air."
@@ -528,6 +569,7 @@
 /mob/living/carbon/human/species/familiar/bigdog
 	parent_type = /mob/living/carbon/human/species/familiar/planar/elemental
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
+	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Greater Hound"
 	desc = "A large, loyal canine companion. It's said these large dogs are the spirits of the hunt."
 	familiar_icon_state = "bigdog"

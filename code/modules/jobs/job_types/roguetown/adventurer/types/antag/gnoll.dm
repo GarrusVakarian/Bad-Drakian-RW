@@ -166,7 +166,9 @@
 	return TRUE
 
 /mob/living/carbon/human/proc/apply_gnoll_anatomy(datum/preferences/character_prefs, load_character_anatomy, live_refresh = FALSE)
-	apply_form_anatomy(character_prefs, character_prefs.gnoll_prefs.genitals, load_character_anatomy, live_refresh)
+	var/datum/gnoll_prefs/prefs = character_prefs.gnoll_prefs
+	var/pintle_type = prefs.pintle_style == "sledge" ? /obj/item/organ/penis/gnoll_sledge : /obj/item/organ/penis/knotted/big
+	apply_form_anatomy(character_prefs, prefs.genitals, load_character_anatomy, live_refresh, pintle_type)
 
 /mob/living/carbon/human/proc/reset_gnoll_sprite_scale()
 	if(!dna?.features)

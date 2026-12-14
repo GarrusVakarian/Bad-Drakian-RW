@@ -196,8 +196,13 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	var/caparison_over_barding = FALSE
 	var/barding_speed_mult = 1
 
+	/// Time needed for an innately flying animal to climb or descend.
+	var/innate_flight_time = 2 SECONDS
+
 /mob/living/simple_animal/Initialize(mapload)
 	. = ..()
+	if(is_flying())
+		apply_status_effect(/datum/status_effect/debuff/winged_flight/innate, innate_flight_time)
 	GLOB.simple_animals[AIStatus] += src
 	if(gender == PLURAL)
 		gender = pick(MALE,FEMALE)
