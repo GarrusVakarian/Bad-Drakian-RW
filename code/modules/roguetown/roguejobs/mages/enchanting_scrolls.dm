@@ -28,7 +28,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/woodcut
 	name = "enchanting scroll of woodcutting"
-	desc = "A scroll imbued with an enchantment of woodcutting. Good for cutting wood."
+	desc = "Enchant a compatible axe to deal extra damage to trees and other flora."
 	component = /datum/magic_item/mundane/woodcut
 
 /obj/item/enchantmentscroll/basic/woodcut/attack_obj(obj/item/O, mob/living/user)
@@ -46,7 +46,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/mining
 	name = "enchanting scroll of mining"
-	desc = "A scroll imbued with an enchantment of mining. Good for mining rock."
+	desc = "Enchant a pick to break rocks faster. Holding it grants +1 Willpower and up to one Mining rank."
 	component = /datum/magic_item/mundane/mining
 
 /obj/item/enchantmentscroll/basic/mining/attack_obj(obj/item/O, mob/living/user)
@@ -64,7 +64,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/xylix
 	name = "enchanting scroll of xylix's grace"
-	desc = "A scroll imbued with an enchantment of luck. Grants luck to its wearer."
+	desc = "Wear the enchanted clothing for +1 Fortune."
 	component = /datum/magic_item/mundane/xylix
 
 /obj/item/enchantmentscroll/basic/xylix/attack_obj(obj/item/O, mob/living/user)
@@ -82,7 +82,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/light
 	name = "enchanting scroll of unyielding light"
-	desc = "Doubles the light range of a torch or lamptern. Light it as usual."
+	desc = "Doubles the light range of a torch or lamptern once per item. Light it as usual."
 	component = /datum/magic_item/mundane/unyieldinglight
 
 /obj/item/enchantmentscroll/basic/light/attack_obj(obj/item/O, mob/living/user)
@@ -108,7 +108,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/holding
 	name = "enchanting scroll of storage"
-	desc = "Gives the storage window room for two more columns. Containers that only accept Small items can also take Normal-sized items."
+	desc = "Adds room for two columns in the storage window. Containers limited to Small items can take Normal items. The item-count and total-weight limits stay the same."
 	component = /datum/magic_item/mundane/holding
 	w_class = WEIGHT_CLASS_HUGE
 
@@ -127,7 +127,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/revealing
 	name = "enchanting scroll of revealing"
-	desc = "Gives clothing or a weapon a white light. Right-click the enchanted item while holding or wearing it to toggle the light."
+	desc = "Gives clothing or a weapon a white light. Right-click the enchanted item while holding or wearing it to turn the light on or off."
 	component = /datum/magic_item/mundane/revealing
 
 /obj/item/enchantmentscroll/basic/revealing/attack_obj(obj/item/O, mob/living/user)
@@ -145,7 +145,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/fairseeming
 	name = "enchanting scroll of fair seeming"
-	desc = "A scroll that lets enchanted clothing or a hand mirror wash away its user's grime."
+	desc = "Right-click the enchanted clothing or hand mirror while holding or wearing it. After two seconds, it washes away grime and eases sewer-related stress."
 	component = /datum/magic_item/mundane/fairseeming
 
 /obj/item/enchantmentscroll/basic/fairseeming/attack_obj(obj/item/O, mob/living/user)
@@ -164,7 +164,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/nightvision
 	name = "enchanting scroll of darkvision"
-	desc = "A scroll imbued with an enchantment of darkvision. Good for seeing in the dark."
+	desc = "Wear the enchanted clothing to see better in the dark."
 	component = /datum/magic_item/superior/nightvision
 
 /obj/item/enchantmentscroll/superior/nightvision/attack_obj(obj/item/O, mob/living/user)
@@ -182,7 +182,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/featherstep
 	name = "enchanting scroll of featherstep"
-	desc = "Wear the enchanted item for +1 Speed and lighter steps while sneaking."
+	desc = "Wear the enchanted shoes or ring for +1 Speed and lighter steps while sneaking."
 	component = /datum/magic_item/superior/featherstep
 
 /obj/item/enchantmentscroll/superior/featherstep/attack_obj(obj/item/O, mob/living/user)
@@ -200,7 +200,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/climbing
 	name = "enchanting scroll of spider-climbing"
-	desc = "A scroll imbued with an enchantment of spider-climbing. Helps you clamber up difficult surfaces."
+	desc = "Wear the enchanted clothing for up to two ranks in Climbing, capped at Legendary."
 	component = /datum/magic_item/superior/climbing
 
 /obj/item/enchantmentscroll/superior/climbing/attack_obj(obj/item/O, mob/living/user)
@@ -218,7 +218,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/thievery
 	name = "enchanting scroll of nimble fingers"
-	desc = "A scroll imbued with an enchantment of thievery. Helps you steal and pick locks."
+	desc = "Wear the enchanted gloves or ring for up to two ranks in Stealing and one in Lockpicking, capped at Legendary."
 	component = /datum/magic_item/superior/thievery
 
 /obj/item/enchantmentscroll/superior/thievery/attack_obj(obj/item/O, mob/living/user)
@@ -236,7 +236,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/trekk
 	name = "enchanting scroll of longstriding"
-	desc = "Wear the enchanted item to move more easily over rough dirt."
+	desc = "Wear the enchanted shoes or ring to reduce slowdown on rough dirt."
 	component = /datum/magic_item/superior/trekk
 
 /obj/item/enchantmentscroll/superior/trekk/attack_obj(obj/item/O, mob/living/user)
@@ -254,7 +254,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/smithing
 	name = "enchanting scroll of smithing"
-	desc = "A scroll imbued with an enchantment of smithing. Provides more effective hammer strikes on anvils."
+	desc = "Doubles a compatible hammer’s quality, improving the effectiveness of its strikes on an anvil."
 	component = /datum/magic_item/superior/smithing
 
 /obj/item/enchantmentscroll/superior/smithing/attack_obj(obj/item/O, mob/living/user)
@@ -274,7 +274,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/lifesteal
 	name = "enchanting scroll of lyfestealing"
-	desc = "A damaging melee-weapon hit on a living foe can heal up to 25 points of brute, burn, or suffocation damage. This can occur once every 10 seconds."
+	desc = "A damaging melee hit on a living foe can heal up to 25 brute, burn, or suffocation damage. This can occur once every 10 seconds."
 	component = /datum/magic_item/greater/lifesteal
 
 /obj/item/enchantmentscroll/greater/lifesteal/attack_obj(obj/item/O, mob/living/user)
@@ -292,7 +292,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/lightning
 	name = "enchanting scroll of lightning"
-	desc = "A scroll imbued with an enchantment of lightning. This enchantment shocks foes with a chance to spread to nearby friends and foes alike."
+	desc = "A damaging melee hit shocks the target and can arc to allies or foes within two tiles. This can occur once every 40 seconds."
 	component = /datum/magic_item/greater/lightning
 
 /obj/item/enchantmentscroll/greater/lightning/attack_obj(obj/item/O, mob/living/user)
@@ -310,7 +310,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/frostveil
 	name = "enchanting scroll of frostveil"
-	desc = "A scroll imbued with an enchantment of frostveil. Slows enemies that hit you when applied on armor, or enemies that you hit when applied on weapons."
+	desc = "Damaging melee hits chill your target. Worn enchanted clothing can chill a melee attacker. The chill reduces Speed by 2 for 12 seconds and can trigger once every 20 seconds."
 	component = /datum/magic_item/greater/frostveil
 
 /obj/item/enchantmentscroll/greater/frostveil/attack_obj(obj/item/O, mob/living/user)
@@ -345,7 +345,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/woundclosing
 	name = "enchanting scroll of wound closure"
-	desc = "Wear the enchanted ring to cast Wound Closure on a nearby organic body part. Remove embedded objects other than leeches first."
+	desc = "Wear the enchanted ring to cast Wound Closure on a nearby organic body part. It seals eligible wounds. Remove embedded objects other than leeches first."
 	component = /datum/magic_item/greater/woundclosing
 
 /obj/item/enchantmentscroll/greater/woundclosing/attack_obj(obj/item/O, mob/living/user)
@@ -363,7 +363,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/returningweapon
 	name = "enchanting scroll of returning weapon"
-	desc = "Wear the enchanted ring, psicross, or gloves to cast Summon Weapon. Cast while holding a compatible weapon to bind it, then cast again to call it back."
+	desc = "Wear the enchanted ring, psicross, or gloves to cast Summon Weapon. Bind a compatible weapon while holding it, then cast again to recall it."
 	component = /datum/magic_item/greater/returningweapon
 
 /obj/item/enchantmentscroll/greater/returningweapon/attack_obj(obj/item/O, mob/living/user)
@@ -381,7 +381,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/sharpshooter
 	name = "enchanting scroll of sharpshooting"
-	desc = "A scroll imbued with an enchantment of sharpshooting. Provides the wearer with better ranged weapon skills."
+	desc = "Wear the enchanted ring, psicross, gloves, or bracers for +2 Perception and up to two ranks each in Bows, Crossbows, and Slings."
 	component = /datum/magic_item/greater/sharpshooter
 
 /obj/item/enchantmentscroll/greater/sharpshooter/attack_obj(obj/item/O, mob/living/user)
@@ -399,9 +399,19 @@ T1 Enchantments below here*/
 
 //T4 below here
 
+/obj/item/enchantmentscroll/mythic/attack_obj(obj/item/O, mob/living/user)
+	if(!..())
+		return FALSE
+	if(isclothing(O) && (component == /datum/magic_item/mythic/infernalflame || component == /datum/magic_item/mythic/freezing))
+		var/datum/component/magic_item/enchantments = O.GetComponent(/datum/component/magic_item)
+		if(enchantments && (locate(component) in enchantments.magical_effects))
+			to_chat(user, span_warning("[O] already has this enchantment."))
+			return FALSE
+	return TRUE
+
 /obj/item/enchantmentscroll/mythic/infernalflame
 	name = "enchanting scroll of infernalflame"
-	desc = "A damaging hit with an enchanted melee or ranged weapon can set the target on fire. This can occur once every 20 seconds."
+	desc = "A damaging hit with an enchanted melee weapon, bow, crossbow, or sling can ignite the target once every 20 seconds. Worn clothing or armor can ignite a melee attacker once per minute."
 	component = /datum/magic_item/mythic/infernalflame
 
 /obj/item/enchantmentscroll/mythic/infernalflame/attack_obj(obj/item/O, mob/living/user)
@@ -419,7 +429,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/mythic/freeze
 	name = "enchanting scroll of freezing"
-	desc = "A damaging hit with an enchanted melee or ranged weapon can trap the target in ice for up to 10 seconds. This can occur once every 20 seconds."
+	desc = "A damaging hit with an enchanted melee weapon, bow, crossbow, or sling can trap the target in ice for up to 10 seconds. Worn clothing or armor instead reduces a melee attacker's Speed by 3 for 20 seconds. Either effect can trigger once every 20 seconds."
 	component = /datum/magic_item/mythic/freezing
 
 /obj/item/enchantmentscroll/mythic/freeze/attack_obj(obj/item/O, mob/living/user)
@@ -437,7 +447,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/mythic/rewind
 	name = "enchanting scroll of temporal rewind"
-	desc = "Attacking with the enchanted weapon or taking a melee attack while wearing enchanted clothing marks your position. Five seconds later, you return to that spot."
+	desc = "Attacking with the enchanted weapon or taking a melee attack while wearing enchanted clothing marks your position. You return to that spot five seconds later."
 	component = /datum/magic_item/mythic/rewind
 
 /obj/item/enchantmentscroll/mythic/rewind/attack_obj(obj/item/O, mob/living/user)
@@ -455,7 +465,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/mythic/briars
 	name = "enchanting scroll of briar's curse"
-	desc = "A scroll imbued with an enchantment of briar's curse. A weapon with this enchantment does more damage, but damages its wielder in return."
+	desc = "Adds 10 force to a melee weapon, whether held in one hand or wielded in both. Attacking a living target deals 10 brute damage to you."
 	component = /datum/magic_item/mythic/briarcurse
 
 /obj/item/enchantmentscroll/mythic/briars/attack_obj(obj/item/O, mob/living/user)

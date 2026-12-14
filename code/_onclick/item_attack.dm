@@ -118,7 +118,7 @@
 		// Things that are supposed to be held, being worn = cannot block
 		else if(!(worn_thing in held_items))
 			continue
-		worn_thing.hit_response(src, user) //checks if clothing has hit response. Refer to Items.dm
+		worn_thing.hit_response(src, user, I) //checks if clothing has hit response. Refer to Items.dm
 	return I.attack(src, user)
 
 #define ATTACK_OVERRIDE_NODEFENSE 2
