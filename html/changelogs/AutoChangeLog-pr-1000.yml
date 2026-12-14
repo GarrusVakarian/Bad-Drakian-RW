@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - rscadd: "Gnolls can choose between Warhammer and Sledge pintles in Gnoll Preferences."
