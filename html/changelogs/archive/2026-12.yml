@@ -754,6 +754,9 @@
   - rscadd: Plain psycrosses can now be forged at an anvil from one iron bar.
   - rscadd: Gnolls can choose between Warhammer and Sledge pintles in Gnoll Preferences.
   - bugfix: The Second Voice Say hotkey now plays your configured Second Voice bark.
+  - admin: Added the Force Trip smite. Not having shoes won't save you now
+  - bugfix: Flying over kneestingers no longer zaps you.
+  - qol: Bat, zad forms, Mist Form, and flying familiars can move while changing z-level.
   mypingishuge:
   - balance: Guard, ripostes, and weapon clashes now work while prone.
   - bugfix: Guard now stops melee strikes and applies riposte debuffs when either
