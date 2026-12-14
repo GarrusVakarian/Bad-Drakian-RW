@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "The Second Voice Say hotkey now plays your configured Second Voice bark."
