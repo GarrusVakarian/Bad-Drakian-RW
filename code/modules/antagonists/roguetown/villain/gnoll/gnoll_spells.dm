@@ -55,7 +55,7 @@
 	if(is_valid_hunted(target) && target != user)
 		tracked_target_ref = WEAKREF(gnoll_tracking_owner(target))
 		sync_antag_tracked_target(user, target)
-		to_chat(user, span_notice("You catch the scent of <a href='?src=[REF(user)];task=gnoll_view_tracked;'>[html_encode(target.real_name)]</a>. The hunt begins!"))
+		to_chat(user, span_notice("You catch the scent of <a href='?src=[REF(user)];task=gnoll_view_tracked;'>[html_encode(target.real_name)]</a>. The hunt begins![antagonist_secret_recall_link(user, target, "Gnoll")]"))
 		notify_tracked_target(user, target)
 		user.playsound_local(get_turf(user), 'sound/vo/mobs/wwolf/sniff.ogg', 50, TRUE)
 	else if(!gnoll_tracking_actor(tracked_target_ref?.resolve()))
@@ -121,7 +121,7 @@
 
 	tracked_target_ref = WEAKREF(selected_owner)
 	sync_antag_tracked_target(user, selected_target)
-	to_chat(user, "<span class='notice'>You focus your senses on [html_encode(selected_target.real_name)].</span> [selection != last_selection ? "(<a href='?src=[REF(user)];task=gnoll_view_tracked;'>View</a>)" : ""]")
+	to_chat(user, "<span class='notice'>You focus your senses on [html_encode(selected_target.real_name)].</span> [selection != last_selection ? "(<a href='?src=[REF(user)];task=gnoll_view_tracked;'>View</a>)" : ""][antagonist_secret_recall_link(user, selected_target, "Gnoll")]")
 	notify_tracked_target(user, selected_target)
 	give_tracking_directions(user)
 	last_selection = selection

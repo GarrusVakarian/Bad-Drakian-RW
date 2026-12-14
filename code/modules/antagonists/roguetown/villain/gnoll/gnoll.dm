@@ -30,6 +30,7 @@
 	job_rank = ROLE_GNOLL
 	var/introduced_to_pack = FALSE
 	var/datum/weakref/tracked_target_ref = null
+	var/tracked_target_revision = 0
 
 /mob/living/carbon/human
 	/// Per character body: reapplying the shared Hunted quirk must not repeat the announcement.
@@ -98,11 +99,12 @@
 	tracked_target_ref = null
 
 /datum/antagonist/gnoll/proc/set_tracked_target(mob/living/target)
-	if(!target || QDELETED(target) || target.stat == DEAD)
-		tracked_target_ref = null
-		return
-
-	tracked_target_ref = WEAKREF(gnoll_tracking_owner(target))
+	var/datum/weakref/new_target
+	if(!QDELETED(target) && target.stat != DEAD)
+		new_target = WEAKREF(gnoll_tracking_owner(target))
+	if(new_target != tracked_target_ref)
+		tracked_target_ref = new_target
+		tracked_target_revision++
 
 /// Track the original body so a scent survives temporary forms and their deletion.
 /proc/gnoll_tracking_owner(mob/living/target)
@@ -143,7 +145,7 @@
 	var/mob/living/cached_target = gnoll_tracking_actor(tracked_target_ref?.resolve())
 	if(cached_target)
 		return cached_target
-	tracked_target_ref = null
+	set_tracked_target(null)
 
 	var/mob/living/current_mob = owner?.current
 	if(!current_mob)
