@@ -26,30 +26,17 @@
 		else
 			real_name = "bat"
 
-/mob/living/carbon/human/species/wildshape/proc/winged_form_fly(vertical_dir)
-	if(pulledby != null)
-		to_chat(src, span_notice("I can't fly away while being grabbed!"))
-		return
-	var/flying_up = (vertical_dir == UP)
-	visible_message(span_notice("[src] begins to [flying_up ? "ascend" : "descend"]!"), span_notice("You take flight..."))
-	if(do_after(src, 3 SECONDS, target = src))
-		if(pulledby == null)
-			zMove(vertical_dir, TRUE)
-			to_chat(src, span_notice("I fly [flying_up ? "up" : "down"]."))
-		else
-			to_chat(src, span_notice("I can't fly away while being grabbed!"))
-
 /mob/living/carbon/human/species/wildshape/bat/proc/fly_up()
 	set category = "Winged Form"
 	set name = "Fly Up"
 
-	winged_form_fly(UP)
+	try_flight_move(UP)
 
 /mob/living/carbon/human/species/wildshape/bat/proc/fly_down()
 	set category = "Winged Form"
 	set name = "Fly Down"
 
-	winged_form_fly(DOWN)
+	try_flight_move(DOWN)
 
 /datum/species/shapebat
 	name = "bat"
@@ -116,6 +103,7 @@
 		H.pass_flags |= PASSTABLE | PASSMOB
 		H.movement_type |= FLYING
 		H.flying = TRUE
+		H.apply_status_effect(/datum/status_effect/debuff/winged_flight/innate, 3 SECONDS)
 		for(var/obj/item/held in H.held_items)
 			if(held)
 				H.dropItemToGround(held, TRUE)
@@ -127,6 +115,7 @@
 /datum/species/shapebat/on_species_loss(mob/living/carbon/human/C, datum/species/new_species, pref_load)
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 	C.pass_flags &= ~(PASSTABLE | PASSMOB)
+	C.remove_status_effect(/datum/status_effect/debuff/winged_flight/innate)
 	C.movement_type &= ~FLYING
 	C.flying = FALSE
 	C.verbs -= list(
@@ -178,6 +167,9 @@
 		return FALSE
 	return ..()
 
+/mob/living/carbon/human/species/wildshape/crow/canZMove(direction, turf/target)
+	return !sitting && ..()
+
 /mob/living/carbon/human/species/wildshape/crow/proc/update_crow_stance()
 	icon_state = sitting ? "crow" : "crow_flying"
 	regenerate_icons()
@@ -186,13 +178,13 @@
 	set category = "Winged Form"
 	set name = "Fly Up"
 
-	winged_form_fly(UP)
+	try_flight_move(UP)
 
 /mob/living/carbon/human/species/wildshape/crow/proc/fly_down()
 	set category = "Winged Form"
 	set name = "Fly Down"
 
-	winged_form_fly(DOWN)
+	try_flight_move(DOWN)
 
 /mob/living/carbon/human/species/wildshape/crow/proc/change_stance()
 	set category = "Winged Form"
@@ -273,6 +265,7 @@
 		H.pass_flags |= PASSTABLE | PASSMOB
 		H.movement_type |= FLYING
 		H.flying = TRUE
+		H.apply_status_effect(/datum/status_effect/debuff/winged_flight/innate, 3 SECONDS)
 		for(var/obj/item/held in H.held_items)
 			if(held)
 				H.dropItemToGround(held, TRUE)
@@ -286,6 +279,7 @@
 /datum/species/shapecrow/on_species_loss(mob/living/carbon/human/C, datum/species/new_species, pref_load)
 	UnregisterSignal(C, COMSIG_MOB_SAY)
 	C.pass_flags &= ~(PASSTABLE | PASSMOB)
+	C.remove_status_effect(/datum/status_effect/debuff/winged_flight/innate)
 	C.movement_type &= ~FLYING
 	C.flying = FALSE
 	C.verbs -= list(

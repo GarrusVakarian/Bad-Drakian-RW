@@ -320,10 +320,8 @@
 	consumed_essences += plane
 	switch(plane)
 		if("fae")
-			flight_capable = TRUE
-			flying = TRUE
+			enable_familiar_flight()
 			pass_flags |= PASSTABLE
-			verbs += list(/mob/living/carbon/human/species/familiar/proc/fly_up, /mob/living/carbon/human/species/familiar/proc/fly_down)
 			grant_planar_spell(new /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void)
 			grant_planar_spell(new /obj/effect/proc_holder/spell/self/fey_shroud)
 		if("infernal")
