@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - sound: "Add blink and sniff sounds for transformed werewolves, gnolls, player dragons and player-controlled familiars."
+  - sound: "Add form-specific creature noises and standard clap sounds for creatures with two usable hands. Give werewolves their own howl and dragons their own roar."
