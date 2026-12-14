@@ -53884,32 +53884,11 @@
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/rtfield/rockhill)
 
-"abm" = (
-/obj/structure/roguemachine/withdraw{
-	pixel_y = 0
-	},
-/turf/closed/wall/mineral/rogue/decowood,
-/area/rogue/indoors/town/manor/rockhill)
-
 "abn" = (
 /obj/machinery/gear_painter{
 	density = 0
 	},
 /turf/open/floor/rogue/cobble/mossy,
-/area/rogue/outdoors/rtfield/rockhill)
-
-"abp" = (
-/obj/structure/ladder{
-	icon_state = "ladder01"
-	},
-/turf/open/floor/rogue/ruinedwood/platform,
-/area/rogue/outdoors/rtfield/rockhill/above)
-
-"abq" = (
-/obj/structure/ladder{
-	icon_state = "ladder10"
-	},
-/turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/rtfield/rockhill)
 
 "abr" = (
@@ -53930,21 +53909,6 @@
 	},
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors)
-
-"abt" = (
-/obj/structure/bars{
-	name = "reinforced bars";
-	layer = 2;
-	color = "#b0a497";
-	plane = -6;
-	max_integrity = 2000
-	},
-/obj/structure/roguewindow,
-/obj/structure/curtain/directional/black{
-	dir = 4
-	},
-/turf/open/floor/rogue/ruinedwood,
-/area/rogue/indoors/town/manor/rockhill)
 
 (1,1,1) = {"
 pMX
@@ -163318,7 +163282,7 @@ qvR
 uaL
 wSn
 fxx
-abq
+wSn
 uaL
 sjP
 fxx
@@ -240329,7 +240293,7 @@ xlA
 xlA
 xlA
 xlA
-abp
+xlA
 xlA
 xlA
 xlA
@@ -240630,8 +240594,8 @@ xlA
 xlA
 xlA
 bLB
-abm
-abt
+sfX
+jmd
 sfX
 fWV
 sfX
