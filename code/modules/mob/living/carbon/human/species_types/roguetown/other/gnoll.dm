@@ -1,3 +1,8 @@
+/mob/living/carbon/human/proc/update_gnoll_pintle_overlay()
+	var/datum/species/gnoll/species = dna?.species
+	if(istype(species))
+		species.update_pintle_overlay(src)
+
 /mob/living/carbon/human/species/gnoll
 	race = /datum/species/gnoll
 	footstep_type = FOOTSTEP_MOB_HEAVY
@@ -104,7 +109,29 @@
 	H.base_intents = gnoll_base_intents
 	H.update_damage_overlays()
 	H.update_inv_armor_special()
+	update_pintle_overlay(H)
 	return TRUE
+
+/datum/species/gnoll/proc/update_pintle_overlay(mob/living/carbon/human/H)
+	var/new_state
+	if(!H.lying && H.sexcon?.should_show_species_pintle())
+		var/style = istype(H.getorganslot(ORGAN_SLOT_PENIS), /obj/item/organ/penis/gnoll_sledge) ? "sledge" : "warhammer"
+		new_state = "[custom_base_icon]_[style]"
+	var/pintle_layer = -BODY_LAYER
+	if(new_state && (H.mobility_flags & MOBILITY_STAND) && istype(H.skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor) && H.skin_armor.icon_state)
+		pintle_layer = ARMOR_LAYER + 0.1
+
+	var/mutable_appearance/current_pintle = H.overlays_standing[BODY_FRONT_LAYER]
+	if(current_pintle?.icon_state == new_state && (!new_state || current_pintle.layer == pintle_layer))
+		return
+
+	H.remove_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
+	if(new_state)
+		// Warhammer and Sledge pintle sprites by zawizardmanse
+		H.overlays_standing[BODY_FRONT_LAYER] = mutable_appearance('modular_drakian/icons/mob/monster/gnoll_dick.dmi', new_state, layer = pintle_layer)
+		H.apply_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
+	if(H.skin_armor && isnull(current_pintle) != isnull(new_state))
+		H.update_inv_armor_special()
 
 /datum/species/gnoll/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	. = ..()
@@ -127,6 +154,7 @@
 
 /datum/species/gnoll/on_species_loss(mob/living/carbon/C)
 	. = ..()
+	C.remove_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
 	if(villain_drain_trait)
 		REMOVE_TRAIT(C, villain_drain_trait, VILLAIN_DRAIN_TRAIT)
 	UnregisterSignal(C, COMSIG_MOB_SAY)

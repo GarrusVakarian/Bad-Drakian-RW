@@ -552,7 +552,7 @@
 /mob/living/carbon/human
 	var/form_customization_applied = FALSE
 
-/mob/living/carbon/human/proc/apply_form_anatomy(datum/preferences/character_prefs, list/anatomy, load_character_anatomy = TRUE, live_refresh = FALSE)
+/mob/living/carbon/human/proc/apply_form_anatomy(datum/preferences/character_prefs, list/anatomy, load_character_anatomy = TRUE, live_refresh = FALSE, pintle_type = /obj/item/organ/penis/knotted/big)
 	if(character_prefs && load_character_anatomy)
 		var/list/inherited_slots = list()
 		if(anatomy["penis"] == "inherit")
@@ -570,12 +570,12 @@
 		if(anatomy["penis"])
 			// The Gnoll species trait grants the gameplay effects to a Large pintle.
 			// A carried-over pintle of any other kind is swapped out.
-			if(penis && penis.type != /obj/item/organ/penis/knotted/big)
+			if(penis && penis.type != pintle_type)
 				penis.Remove(src)
 				qdel(penis)
 				penis = null
 			if(!penis)
-				penis = new /obj/item/organ/penis/knotted/big()
+				penis = new pintle_type()
 				penis.Insert(src, TRUE, FALSE)
 			if(!testicles)
 				testicles = new()
