@@ -19,6 +19,8 @@
 	var/sound //Sound to play when emote is called
 	/// Plays locally for recipients of the visible emote.
 	var/visual_notification
+	/// Use the yellow notice style for the chat line.
+	var/use_notice_style = FALSE
 	var/vary = FALSE	//used for the honk borg emote
 	var/only_forced_audio = FALSE //can only code call this event instead of the player.
 	var/nomsg = FALSE
@@ -149,6 +151,8 @@
 			msg = "<span style='color:#[voice_color];text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;'><b>[emotelocation]</b></span> " + msg
 		else
 			msg = "<b>[emotelocation]</b> " + msg
+		if(use_notice_style)
+			msg = span_notice(msg)
 		var/sound/notification = visual_notification ? sound(visual_notification, volume = snd_vol) : null
 		var/list/hidden_ghosts = get_hidden_ghosts_for_target(user)
 		for(var/mob/M in GLOB.dead_mob_list)
