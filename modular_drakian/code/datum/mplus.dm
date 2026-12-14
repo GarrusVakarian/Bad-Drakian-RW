@@ -271,7 +271,6 @@
 	M.update_body()
 
 
-
 // Bottles containing all of these.
 
 // Dick++
@@ -363,4 +362,107 @@
 /obj/item/reagent_containers/glass/bottle/rogue/body_altering/accipi
 	list_reagents = list(/datum/reagent/medicine/body_altering/acci/accipi = 50)
 	desc = "A bottle labeled as containing Accipi, a ballsack removing compound."
+
+// Bag holding all of them at once.
+/obj/item/storage/roguebag/body_altering_potions
+	populate_contents = list(
+		/obj/item/reagent_containers/glass/bottle/rogue/body_altering/manner,
+		/obj/item/reagent_containers/glass/bottle/rogue/body_altering/fulmanne,
+		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/fulmanner,
+		/obj/item/reagent_containers/glass/bottle/rogue/body_altering/womanne,
+		/obj/item/reagent_containers/glass/bottle/rogue/body_altering/womanno,
+		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/pregante,
+		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/noslitto,
+		/obj/item/reagent_containers/glass/bottle/rogue/body_altering/bouler,
+		/obj/item/reagent_containers/glass/bottle/rogue/body_altering/acci,
+		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/accipi
+	)
+
+
+// Loadout items for a mixture of bottles and vials.
+
+// Dick++
+/datum/loadout_item/manner
+	name = "Manner"
+	path = /obj/item/reagent_containers/glass/bottle/rogue/body_altering/manner
+	sort_category = "Personal Care"
+	triumph_cost = 1
+
+// Dick-
+/datum/loadout_item/fulmanne
+	name = "Fulmanne"
+	path = /obj/item/reagent_containers/glass/bottle/rogue/body_altering/fulmanne
+	sort_category = "Personal Care"
+	triumph_cost = 1
+
+// Dick--
+/datum/loadout_item/fulmanner
+	name = "Fulmanner"
+	path = /obj/item/reagent_containers/glass/bottle/alchemical/body_altering/fulmanner
+	sort_category = "Personal Care"
+	triumph_cost = 1
+
+// Boobs+
+/datum/loadout_item/womanne
+	name = "Womanne"
+	path = /obj/item/reagent_containers/glass/bottle/rogue/body_altering/womanne
+	sort_category = "Personal Care"
+	triumph_cost = 1
+
+// Boobs-
+/datum/loadout_item/womanno
+	name = "Womanno"
+	path = /obj/item/reagent_containers/glass/bottle/rogue/body_altering/womanno
+	sort_category = "Personal Care"
+	triumph_cost = 1
+
+// Pussy+
+/datum/loadout_item/pregante
+	name = "Pregante"
+	path = /obj/item/reagent_containers/glass/bottle/alchemical/body_altering/pregante
+	sort_category = "Personal Care"
+	triumph_cost = 1
+
+// Pussy-
+/datum/loadout_item/noslitto
+	name = "Noslitto"
+	path = /obj/item/reagent_containers/glass/bottle/alchemical/body_altering/noslitto
+	sort_category = "Personal Care"
+	triumph_cost = 1
+
+// Balls++
+/datum/loadout_item/bouler
+	name = "Bouler"
+	path = /obj/item/reagent_containers/glass/bottle/rogue/body_altering/bouler
+	sort_category = "Personal Care"
+	triumph_cost = 1
+
+// Balls-
+/datum/loadout_item/acci
+	name = "Acci"
+	path = /obj/item/reagent_containers/glass/bottle/rogue/body_altering/acci
+	sort_category = "Personal Care"
+	triumph_cost = 1
+
+// Balls--
+/datum/loadout_item/accipi
+	name = "Accipi"
+	path = /obj/item/reagent_containers/glass/bottle/alchemical/body_altering/accipi
+	sort_category = "Personal Care"
+	triumph_cost = 1
+
+
+// Quirk for a bag with all of them.
+/datum/quirk/bodyshaper
+	name = "Body Shaper"
+	desc = "I have a keen interest in shaping the bodies of myself and those around me. I keep a sack full of body-altering potions, stashed for just the right moment in time."
+	custom_text = "Adds a Bag of Body Altering Potions containing a set of draughts -- which can be used to grow, shrink, add or remove genitalia and boobs -- to your stash."
+	added_stashed_items = list("Bag of Body Altering Potions" = /obj/item/storage/roguebag/body_altering_potions)
+	point_cost = 3
+
+
+// Crafting recipes
+
+// I'll leave it to someone else to make alchemical recipes for this stuff. For now, it being in the loadout is plenty.
+
 
