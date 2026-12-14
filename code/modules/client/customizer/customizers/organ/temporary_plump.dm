@@ -21,13 +21,18 @@ GLOBAL_DATUM_INIT(temporary_plump_hud, /datum/atom_hud/temporary_plump, new)
 	if(temporary_plump_sources && !active_partner_dance && !invisibility && !(mob_timers[MT_INVISIBILITY] > world.time) && dna?.species && !(NO_ORGAN_FEATURES in dna.species.species_traits) && !getorganslot(ORGAN_SLOT_BELLY))
 		var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
 		if(chest && !chest.skeletonized && is_human_part_visible(src, HIDEBOOB | HIDEJUMPSUIT))
-			var/datum/sprite_accessory/belly/accessory = SPRITE_ACCESSORY(/datum/sprite_accessory/belly/pair)
-			var/colors = accessory.get_default_colors(color_key_source_list_from_carbon(src))
-			var/list/offsets = dna.species.offset_features[gender == FEMALE ? OFFSET_BELT_F : OFFSET_BELT]
+			var/datum/species/species = dna.species
+			var/list/offsets = species.offset_features[gender == FEMALE ? OFFSET_BELT_F : OFFSET_BELT]
 			var/ooze = isooze(src)
-			// Plump uses a fixed icon state. Only color, species offsets and ooze alpha vary.
-			render_key = "[colors]|[offsets?[1]]|[offsets?[2]]|[ooze]"
+			// Plump uses the same chest marking or skin color as the Corpulent accessory.
+			var/chest_color = get_chest_color()
+			if(!chest_color)
+				var/mutant_color = (MUTCOLORS in species.species_traits) || (species.mutant_skin_option && mutant_skin)
+				chest_color = mutant_color ? dna.features["mcolor"] : skin_tone
+			render_key = "[chest_color]|[offsets?[1]]|[offsets?[2]]|[ooze]"
 			if(!old_image || temporary_plump_render_key != render_key)
+				var/datum/sprite_accessory/belly/accessory = SPRITE_ACCESSORY(/datum/sprite_accessory/belly/pair)
+				var/colors = accessory.get_default_colors(color_key_source_list_from_carbon(src))
 				var/list/parts = accessory.get_appearance(null, chest, colors)
 				if(length(parts))
 					plump = parts[1]
