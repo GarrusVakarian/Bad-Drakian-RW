@@ -350,6 +350,13 @@ GLOBAL_LIST(teleport_runes)
 	desc = "subtype used for arcane rituals- you should not be seeing this."
 	magictype = "arcyne"
 	can_be_scribed = FALSE
+	/// Usage instructions for the arcyne runes drawn with ordinary chalk.
+	var/list/chalk_mechanics
+
+/obj/effect/decal/cleanable/roguerune/arcyne/get_mechanics_examine(mob/user)
+	if(tier > 2 || !length(chalk_mechanics) || !isarcyne(user))
+		return ..()
+	return chalk_mechanics
 
 /obj/effect/decal/cleanable/roguerune/arcyne/attack_hand(mob/living/user)
 	if(!isarcyne(user))
@@ -360,7 +367,11 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/knowledge
 	name = "Knowledge rune"
-	desc = "arcane symbols pulse upon the ground..."
+	desc = "Arcane symbols pulse upon the ground. This rune sharpens the mind of the mage who invokes it."
+	chalk_mechanics = list(
+		"Place one piece of crystalized mana directly on the rune.",
+		"Click the rune with an empty hand. It consumes the mana and gives you +2 Intelligence for 10 minutes."
+	)
 	icon_state = "6"
 	invocation = "Thal' un'vethar!"
 	color = "#3A0B61"
@@ -397,7 +408,13 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/empowerment
 	name = "Empowerment Array"
-	desc = "arcane symbols pulse upon the ground..."
+	desc = "Arcane symbols pulse upon the ground. This array lends temporary power to those gathered around it."
+	chalk_mechanics = list(
+		"Click the array with an empty hand and choose a ritual. It can improve Strength, Constitution, Speed, Perception, or Willpower, or grant darksight.",
+		"Place the chosen ritual’s ingredients on the ground within one tile of the center. If anything is missing, the array tells you what to bring.",
+		"For Lesser Arcane Augmentation of Strength, use two elemental motes and one piece of crystalized mana.",
+		"Invoke the ritual while everyone you want to empower is within one tile of the center. A successful ritual consumes its ingredients and buffs creatures in that area."
+	)
 	icon = 'icons/effects/96x96.dmi'
 	icon_state = "empowerment"
 	tier = 2
@@ -432,7 +449,12 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/enchantment
 	name = "Imbuement Array"
-	desc = "arcane symbols pulse upon the ground..."
+	desc = "Arcane symbols pulse upon the ground. This array binds enchantments into scrolls."
+	chalk_mechanics = list(
+		"Click the array with an empty hand and choose a Tier 1 or 2 enchantment. You need Arcane Magic skill and either Arcyne Training or Leyline Attunement. The array can be used away from a leyline.",
+		"Put one blank scroll, one cinnabar, and the recipe’s other ingredients on the ground within one tile of the center. The Enchanting guide’s Making and Applying Scrolls chapter lists the recipes. The array also reports missing ingredients.",
+		"Invoke the enchantment to consume the ingredients and produce a scroll. Pick up the finished scroll and use it on compatible gear. Examine the scroll to see what it does and what it can enchant."
+	)
 	icon = 'icons/effects/96x96.dmi'
 	icon_state = "imbuement"
 	tier = 2
@@ -485,7 +507,13 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/wall
 	name = "wall accession matrix"
-	desc = "arcane symbols litter the ground- is that a wall of some sort?"
+	desc = "Arcane symbols form the outline of a wall. This matrix raises a barrier of arcyne force."
+	chalk_mechanics = list(
+		"Put the ingredients directly on the matrix. Stand on it and face the direction you want the barrier to appear. Click the matrix with an empty hand and choose a wall ritual.",
+		"Lesser Arcyne Wall needs two elemental motes, one piece of crystalized mana, and one arcanic meld. It makes one row up to five tiles wide, two tiles in front of the matrix.",
+		"Greater Arcyne Wall needs four elemental motes, two pieces of crystalized mana, and one arcanic meld. It adds a second row one tile farther out.",
+		"A successful ritual consumes its ingredients. You can walk through your own barrier. Click the matrix again to dismiss it."
+	)
 	icon_state = "wall"
 	tier = 2
 	invocation = "Fren'aleth ar'quor!"
@@ -690,7 +718,13 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/teleport
 	name = "planar convergence matrix"
-	desc = "A large spiraling sigil that seems to thrum with power."
+	desc = "A large spiraling sigil thrums with power. This matrix sends nearby creatures and loose objects to another convergence matrix."
+	chalk_mechanics = list(
+		"Draw a second planar convergence matrix at the destination. Keep its center clear so arrivals have somewhere to land.",
+		"Put one runed artifact, one leyline shard, and one dense arcanic meld on the ground within two tiles of the departure matrix.",
+		"Click the departure matrix with an empty hand and choose the destination from the list. Stay beside the departure matrix until you confirm.",
+		"The matrix consumes the ingredients once the destination is clear. It attempts to transport you, other creatures, and loose objects within two tiles of the departure matrix."
+	)
 	icon = 'icons/effects/160x160.dmi'
 	icon_state = "portal"
 	tier = 2
@@ -796,7 +830,13 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning	//32x32 rune t1(one tile)
 	name = "confinement matrix"
-	desc = "A basic summoning circle. Draw it within seven tiles of a leyline to call creatures through the veil."
+	desc = "A basic summoning circle. Draw it within seven tiles of a leyline to call creatures through the veil. This matrix can perform Tier 1 encounters."
+	chalk_mechanics = list(
+		"Draw the matrix within seven tiles of a leyline crystal on the same level. If several crystals are in range, the nearest supplies the ritual. Leave room for the summoned creatures.",
+		"Click the matrix with an empty hand and choose a Tier 1 encounter. One arcane caster can lead it. The crystal must support the encounter and have a use remaining, and you need a personal attunement charge.",
+		"Stay beside the matrix without moving and remain able to speak until the chant finishes. A successful summon spends one personal charge and one crystal use. Your available charges grow by one each day, and the crystal’s uses reset daily.",
+		"Be ready to fight what comes through. The crystal’s realm affects the size of the group, and the ritual can surge and bring reinforcements. The Enchanting guide explains encounters and their drops."
+	)
 	ritual_number = TRUE
 	icon = 'icons/effects/leyline_matrix_lesser.dmi'
 	icon_state = "summon"
@@ -819,7 +859,13 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/mid// 96x96 rune t2(3x3 tile)
 	name = "sealate confinement matrix"
-	desc = "An adept summoning circle that can call more dangerous creatures through a leyline."
+	desc = "An adept summoning circle that can call more dangerous creatures through a leyline. This matrix can perform encounters up to Tier 2."
+	chalk_mechanics = list(
+		"Draw the matrix within seven tiles of a leyline crystal on the same level. If several crystals are in range, the nearest supplies the ritual. Leave room for the summoned creatures.",
+		"Click the matrix with an empty hand and choose an encounter. One arcane caster can lead Tier 1 and 2 encounters. Examine the crystal to check its tier and remaining uses, and make sure you have a personal attunement charge.",
+		"Stay beside the matrix without moving and remain able to speak until the chant finishes. A successful summon spends one personal charge and one crystal use. Your available charges grow by one each day, and the crystal’s uses reset daily.",
+		"Be ready to fight what comes through. Ordinary encounters include stronger realm creatures, Leyline Lycans, and Voidstone Obelisks. The crystal’s realm can affect group size, and surges can bring reinforcements. The Enchanting guide explains encounters and their drops."
+	)
 	icon = 'icons/effects/leyline_matrices.dmi'
 	icon_state = "summonmid"
 	runesize = 1
