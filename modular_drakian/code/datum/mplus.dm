@@ -34,6 +34,23 @@
 	if(cprefs)
 		cprefs.customize_organ(O)
 
+// Returns the organ_dna attached to the specified customizer_type for the given mob.
+// Returns null if the mob has no client or if the client has no prefs or if the mob is not a human.
+/datum/reagent/medicine/body_altering/proc/get_organ_dna(mob/living/carbon/human/M, customizer_type)
+	if(!istype(M))
+		return null
+	if(!ispath(customizer_type, /datum/customizer_entry))
+		return null
+	var/datum/preferences/cprefs = M?.client?.prefs
+	if(!cprefs)
+		return null
+	var/datum/customizer_entry/entry = locate(customizer_type) in cprefs?.customizer_entries
+	if(!entry)
+		return null
+	var/datum/customizer_choice/customizer_choice = CUSTOMIZER_CHOICE(entry.customizer_choice_type)
+	//var/datum/customizer/customizer = CUSTOMIZER(entry.customizer_type)
+	return customizer_choice.create_organ_dna(entry, cprefs)
+
 // Dick++, enlarges pintles or grows one if it isn't there yet.
 /datum/reagent/medicine/body_altering/manner
 	name = "Pintle Grower"
@@ -45,14 +62,21 @@
 	..()
 	if(!consume_dosage(M))
 		return
+
 	var/obj/item/organ/penis/penis = M.getorganslot(ORGAN_SLOT_PENIS)
 	if(!penis)
-		var/obj/item/organ/penis/penis_new = new /obj/item/organ/penis()
-		customize_organ(M, penis_new)
+		var/datum/organ_dna/penis/dna = get_organ_dna(M, /datum/customizer_entry/organ/penis)
+		var/obj/item/organ/penis/penis_new
+		if(dna && istype(dna))
+			penis_new = new dna.organ_type
+			dna.imprint_organ(penis_new)
+		else
+			penis_new = new /obj/item/organ/penis()
 		penis_new.penis_size = MIN_PENIS_SIZE
 		penis_new.Insert(M, TRUE, FALSE)
 		M.update_body()
 		return
+
 	if(penis.penis_size >= MAX_PENIS_SIZE)
 		return
 	penis.penis_size = penis.penis_size + 1
@@ -101,14 +125,21 @@
 	..()
 	if(!consume_dosage(M))
 		return
+
 	var/obj/item/organ/breasts/breasts = M.getorganslot(ORGAN_SLOT_BREASTS)
 	if(!breasts)
-		var/obj/item/organ/breasts/breasts_new = new /obj/item/organ/breasts()
-		customize_organ(M, breasts_new)
+		var/datum/organ_dna/breasts/dna = get_organ_dna(M, /datum/customizer_entry/organ/breasts)
+		var/obj/item/organ/breasts/breasts_new
+		if(dna && istype(dna))
+			breasts_new = new dna.organ_type
+			dna.imprint_organ(breasts_new)
+		else
+			breasts_new = new /obj/item/organ/breasts()
 		breasts_new.breast_size = MIN_BREASTS_SIZE + 1
 		breasts_new.Insert(M, TRUE, FALSE)
 		M.update_body()
 		return
+
 	if(breasts.breast_size >= MAX_STANDARD_BREASTS_SIZE)
 		return
 	breasts.breast_size = breasts.breast_size + 1 // Doesn't really do anything visually for pecs, but whatever.
@@ -147,8 +178,14 @@
 	var/obj/item/organ/vagina/vagina = M.getorganslot(ORGAN_SLOT_VAGINA)
 	if(vagina)
 		return
-	var/obj/item/organ/vagina/vagina_new = new /obj/item/organ/vagina()
-	customize_organ(M, vagina_new)
+
+	var/datum/organ_dna/vagina/dna = get_organ_dna(M, /datum/customizer_entry/organ/vagina)
+	var/obj/item/organ/vagina/vagina_new
+	if(dna && istype(dna))
+		vagina_new = new dna.organ_type
+		dna.imprint_organ(vagina_new)
+	else
+		vagina_new = new /obj/item/organ/vagina()
 	vagina_new.Insert(M, TRUE, FALSE)
 	M.update_body()
 
@@ -181,14 +218,21 @@
 	..()
 	if(!consume_dosage(M))
 		return
+
 	var/obj/item/organ/testicles/testicles = M.getorganslot(ORGAN_SLOT_TESTICLES)
 	if(!testicles)
-		var/obj/item/organ/testicles/testicles_new = new /obj/item/organ/testicles()
-		customize_organ(M, testicles_new)
+		var/datum/organ_dna/testicles/dna = get_organ_dna(M, /datum/customizer_entry/organ/testicles)
+		var/obj/item/organ/testicles/testicles_new
+		if(dna && istype(dna))
+			testicles_new = new dna.organ_type
+			dna.imprint_organ(testicles_new)
+		else
+			testicles_new = new /obj/item/organ/testicles()
 		testicles_new.ball_size = MIN_TESTICLES_SIZE
 		testicles_new.Insert(M, TRUE, FALSE)
 		M.update_body()
 		return
+
 	if(testicles.ball_size >= MAX_TESTICLES_SIZE)
 		return
 	testicles.ball_size = testicles.ball_size + 1
