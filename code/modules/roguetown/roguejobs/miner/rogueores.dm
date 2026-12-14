@@ -1,4 +1,5 @@
 /obj/item/rogueore
+	possible_item_intents = list(/datum/intent/use, /datum/intent/use/feed_construct)
 	name = "ore"
 	icon = 'icons/roguetown/items/ore.dmi'
 	icon_state = "ore"
@@ -7,6 +8,12 @@
 	experimental_inhand = FALSE
 	grid_width = 64
 	grid_height = 32
+
+/obj/item/rogueore/attack(mob/living/M, mob/user)
+	if(istype(user.used_intent, /datum/intent/use/feed_construct) && !istype(src, /obj/item/rogueore/coal))
+		feed_construct_mineral(M, user)
+		return
+	return ..()
 
 /obj/item/rogueore/gold
 	name = "raw gold"
@@ -109,6 +116,13 @@
 	grid_width = 64
 	grid_height = 32
 	dropshrink = 0.8
+
+/obj/item/ingot/attack(mob/living/M, mob/user)
+	if(!user.cmode && M.construct && !istype(src, /obj/item/ingot/component) && !currecipe)
+		if(!try_brace_construct_integrity(M, user))
+			feed_construct_mineral(M, user)
+		return
+	return ..()
 
 /obj/item/ingot/examine()
 	. += ..()

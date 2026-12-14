@@ -1618,6 +1618,22 @@
 	owner.clear_fullscreen("sunlight")
 	owner.update_fov_angles()
 
+/datum/status_effect/debuff/werewolf_daylight
+	id = "werewolf_daylight"
+	status_type = STATUS_EFFECT_UNIQUE
+	needs_processing = FALSE
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/werewolf_daylight
+	effectedstats = list(STATKEY_STR = -5, STATKEY_CON = -5, STATKEY_WIL = -5, STATKEY_SPD = -5)
+
+/atom/movable/screen/alert/status_effect/debuff/werewolf_daylight
+	name = "Daylight's Scorn"
+	desc = "The sun saps my strength. I need to find cover."
+
+/atom/movable/screen/alert/status_effect/debuff/werewolf_daylight/Initialize(mapload)
+	. = ..()
+	var/static/icon/sun = icon('icons/mob/werewolf_daylight.dmi', "sun")
+	add_overlay(sun)
+
 /// BAOTHA STAT DRAIN
 
 #define STAT_DRAIN_CYCLES_PER_RANK 18

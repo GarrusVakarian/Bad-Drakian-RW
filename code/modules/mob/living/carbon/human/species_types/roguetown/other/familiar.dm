@@ -44,6 +44,11 @@
 			/mob/living/carbon/human/species/familiar/proc/fly_down
 		)
 
+/// Grant this body's starting abilities after the player's mind arrives.
+/mob/living/carbon/human/species/familiar/proc/grant_awakening_abilities()
+	for(var/spell_path in inherent_spell)
+		mind.AddSpell(new spell_path)
+
 /mob/living/carbon/human/species/familiar/death(gibbed, nocutscene = FALSE)
 	var/was_alive = (stat != DEAD)
 	. = ..()
@@ -87,10 +92,10 @@
 		if("aggro", "rage", "warcry", "pain", "paincrit", "painscream", "agony", "firescream", "scream")
 			return 'sound/vo/mobs/snake/hiss.ogg'
 
-/mob/living/carbon/human/species/familiar/proc/apply_familiar_anatomy(datum/familiar_prefs/preferences)
+/mob/living/carbon/human/species/familiar/proc/apply_familiar_anatomy(datum/familiar_prefs/preferences, live_refresh = FALSE)
 	if(!preferences)
 		return FALSE
-	apply_form_anatomy(preferences.prefs, preferences.genitals)
+	apply_form_anatomy(preferences.prefs, preferences.genitals, live_refresh = live_refresh)
 	return TRUE
 
 /// Replacement system for old familiar preferences proc. It's worth noting this is based of of existing 
@@ -199,9 +204,9 @@
 		ORGAN_SLOT_GUTS = /obj/item/organ/guts,
 	)
 
-/datum/species/familiar/proc/cancel_default_bark(datum/source, list/hearers, distance, volume, pitch)
+/datum/species/familiar/proc/cancel_default_bark(mob/living/carbon/human/source, list/hearers, distance, volume, pitch)
 	SIGNAL_HANDLER
-	return TRUE
+	return source.saved_bark_species != src
 
 /datum/species/familiar/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	. = ..()
@@ -229,6 +234,8 @@
 	return TRUE
 
 /mob/living/carbon/human/species/familiar/pondstone_toad
+	parent_type = /mob/living/carbon/human/species/familiar/planar/elemental
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Pondstone Toad"
 	desc = "This damp, heavy toad pulses with unseen strength. Its skin is cool and lined with mineral veins."
 	familiar_icon_state = "pondstone"
@@ -248,11 +255,13 @@
 			return pick(SPOOKY_FROG)
 
 /mob/living/carbon/human/species/familiar/mist_lynx
+	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Mist Lynx"
 	desc = "A ghostlike lynx, its eyes gleaming like twin moons. It never seems to blink, even when you're not looking."
 	familiar_icon_state = "mist"
 	alpha = 150
-	pass_flags = PASSGRILLE|PASSMOB
+	pass_flags = PASSTABLE|PASSGRILLE|PASSMOB
 	summoning_emote = "Mist coils into feline shape, resolving into a lynx with pale fur and unblinking silver eyes."
 	buff_given = /datum/status_effect/buff/familiar/silver_glance
 	inherent_spell = list(/obj/effect/proc_holder/spell/self/lurking_step, /obj/effect/proc_holder/spell/invoked/veilbound_shift)
@@ -268,6 +277,8 @@
 	return get_feline_sound(input)
 
 /mob/living/carbon/human/species/familiar/rune_rat
+	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Rune Rat"
 	desc = "This rat leaves fading runes in the air as it twitches. The smell of old paper clings to its fur."
 	familiar_icon_state = "runerat"
@@ -291,6 +302,8 @@
 			return pick('sound/vo/mobs/rat/rat_life.ogg', 'sound/vo/mobs/rat/rat_life2.ogg', 'sound/vo/mobs/rat/rat_life3.ogg')
 
 /mob/living/carbon/human/species/familiar/vaporroot_wisp
+	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Vaporroot Wisp"
 	desc = "This vaporroot wisp shimmers and shifts like smoke but feels solid enough to lean on."
 	familiar_icon_state = "vaporroot"
@@ -307,6 +320,8 @@
 	STASPD = 8
 
 /mob/living/carbon/human/species/familiar/ashcoiler
+	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Ashcoiler"
 	desc = "This long-bodied snake coils slowly, like a heated rope. Its breath carries a faint scent of burnt herbs."
 	familiar_icon_state = "ashcoiler"
@@ -325,6 +340,8 @@
 	return get_snake_sound(input)
 
 /mob/living/carbon/human/species/familiar/glimmer_hare
+	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Glimmer Hare"
 	desc = "A quick, nervy creature. Light bends strangely around its translucent body."
 	familiar_icon_state = "glimmer"
@@ -347,6 +364,8 @@
 			return pick('sound/vo/mobs/rabbit/rabbit_pain1.ogg', 'sound/vo/mobs/rabbit/rabbit_pain2.ogg')
 
 /mob/living/carbon/human/species/familiar/hollow_antlerling
+	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Hollow Antlerling"
 	desc = "A dog-sized deer with gleaming hollow antlers that emit flute-like sounds."
 	familiar_icon_state = "antlerling"
@@ -366,6 +385,9 @@
 		QDEL_IN(petal, rand(50, 60))
 
 /mob/living/carbon/human/species/familiar/gravemoss_serpent
+	parent_type = /mob/living/carbon/human/species/familiar/planar/elemental
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
+	STACON = 10
 	name = "Gravemoss Serpent"
 	desc = "Its scales are flecked with lichen and grave-dust. Wherever it passes, roots twitch faintly in the soil."
 	familiar_icon_state = "gravemoss"
@@ -384,6 +406,9 @@
 	return get_snake_sound(input)
 
 /mob/living/carbon/human/species/familiar/starfield_crow
+	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
+	STASPD = 10
 	name = "Starfield Zad"
 	desc = "Its glossy feathers shimmer with shifting constellations, eyes gleaming with uncanny awareness even in the darkest shadows."
 	familiar_icon_state = "crow_flying"
@@ -401,6 +426,8 @@
 	STALUC = 11
 
 /mob/living/carbon/human/species/familiar/emberdrake
+	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Emberdrake"
 	desc = "Tiny and warm to the touch, this drake's wingbeats stir old memories. Runes flicker behind it like afterimages."
@@ -418,6 +445,8 @@
 	STALUC = 8
 
 /mob/living/carbon/human/species/familiar/ripplefox
+	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Ripplefox"
 	desc = "They flicker when not directly observed. They leave no tracks. You're not always sure they're still nearby."
@@ -432,6 +461,9 @@
 	STALUC = 11
 
 /mob/living/carbon/human/species/familiar/whisper_stoat
+	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
+	first_night_spells = list(/obj/effect/proc_holder/spell/self/natures_bounty)
 	name = "Whisper Stoat"
 	desc = "Its gaze is too knowing. It tilts its head as if listening to something inside your skull."
 	familiar_icon_state = "whisper"
@@ -447,6 +479,8 @@
 	STALUC = 9
 
 /mob/living/carbon/human/species/familiar/thornback_turtle
+	parent_type = /mob/living/carbon/human/species/familiar/planar/elemental
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Thornback Turtle"
 	desc = "It barely moves, but seems unshakable. Vines twist gently around its limbs."
 	familiar_icon_state = "thornback"
@@ -461,6 +495,8 @@
 	STALUC = 8
 
 /mob/living/carbon/human/species/familiar/cerberus
+	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Cerberus"
 	desc = "A three-headed dog with a fearsome presence and an aura of infernal power."
@@ -476,6 +512,8 @@
 	STALUC = 8
 
 /mob/living/carbon/human/species/familiar/imp
+	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Imp"
 	desc = "A small, mischievous demon with a mystical air."
 	familiar_icon_state = "imp"
@@ -493,6 +531,8 @@
 	STALUC = 11
 
 /mob/living/carbon/human/species/familiar/bigdog
+	parent_type = /mob/living/carbon/human/species/familiar/planar/elemental
+	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Greater Hound"
 	desc = "A large, loyal canine companion. It's said these large dogs are the spirits of the hunt."
@@ -508,6 +548,10 @@
 	STALUC = 8
 
 /mob/living/carbon/human/species/familiar/magicat
+	parent_type = /mob/living/carbon/human/species/familiar/planar
+	planar_start_spells = list(/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void)
+	first_night_spells = list(/obj/effect/proc_holder/spell/self/fey_shroud/penumbral)
+	second_night_spells = list(/obj/effect/proc_holder/spell/invoked/projectile/aberrant_beam)
 	name = "Penumbral Stalker"
 	desc = "A shadowy feline that moves with an eerie grace. Its eyes gleam with an unsettling wisdom."
 	familiar_icon_state = "cat"

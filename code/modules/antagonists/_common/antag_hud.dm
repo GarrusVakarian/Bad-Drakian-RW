@@ -27,6 +27,7 @@
 		CRASH("leave_hud(): [M] ([M.type]) is not a mob!")
 	remove_from_hud(M)
 	remove_hud_from(M)
+	next_time_allowed -= M
 	if(M.mind)
 		M.mind.antag_hud = null
 
