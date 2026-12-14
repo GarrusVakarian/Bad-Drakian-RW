@@ -6,5 +6,9 @@
 #define CHANGETURF_RECALC_ADJACENT 32 //Immediately recalc adjacent atmos turfs instead of queuing.
 
 #define TURF_NO_LIQUID_SPREAD (1<<2)
+
+/// Max vertical distance for sky visibility and roof-change cache invalidation.
+#define SKY_VISIBILITY_DEPTH 6
+
 /// Effects
 #define TURF_EFFECT_AFFECTABLE (1<<6)

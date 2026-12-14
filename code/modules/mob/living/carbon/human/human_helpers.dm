@@ -279,7 +279,9 @@ GLOBAL_LIST_INIT(antagonist_secret_roles, list(
 			scent_revision = gnoll.tracked_target_revision
 			required_trait = TRAIT_GNOLL_HUNTED
 		if("Assassin")
-			required_trait = TRAIT_ASSASSIN_TARGET
+			RegisterSignal(marked_body, SIGNAL_REMOVETRAIT(TRAIT_ASSASSIN_TARGET), PROC_REF(revoke))
+			if(target != marked_body)
+				RegisterSignal(target, SIGNAL_REMOVETRAIT(TRAIT_ASSASSIN_TARGET), PROC_REF(revoke))
 		if("Vampire")
 			awe_ref = WEAKREF(awe)
 			duration = 30 SECONDS
@@ -311,7 +313,8 @@ GLOBAL_LIST_INIT(antagonist_secret_roles, list(
 			if(gnoll.get_tracked_target() != marked_body || gnoll.tracked_target_revision != scent_revision || gnoll_tracking_owner(marked_body) != target)
 				return null
 		if("Assassin")
-			if(target.get_shapeshift_actor() != marked_body)
+			var/mob/living/carbon/assassin_mark = marked_body
+			if(!istype(assassin_mark) || target.get_shapeshift_actor() != assassin_mark || !get_assassin_mark_type(assassin_mark))
 				return null
 		if("Vampire")
 			var/datum/coven_power/presence/awe/awe = awe_ref?.resolve()

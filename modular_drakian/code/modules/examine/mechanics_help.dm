@@ -167,6 +167,10 @@
 	. += span_info("Target Mouth and use a single cloth or bandage on someone to gag them. Remove any mask or helmet covering their mouth first. Click the gag in examine to remove it. Use a Cut or Chop intent to cut it free faster.")
 	. += span_info("Severe wounds can bleed through bandages and need further treatment.")
 
+/obj/item/clothing/undergarment/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Target Mouth and use this on someone to gag them. Remove any mask or helmet covering their mouth first. Click the gag in examine to remove it. Use a Cut or Chop intent to cut it free faster.")
+
 /obj/item/natural/thorn/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Forage bushes for thorns and fibers. Craft them into a needle through the Craft menu.")

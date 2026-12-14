@@ -1,7 +1,12 @@
+#define DREAM_MARK_IMMUNITY_DURATION (20 MINUTES)
+#define DREAM_JAUNT_DAMAGE_LOCKOUT (60 SECONDS)
+
+GLOBAL_LIST_EMPTY(dream_mark_immunity)
+GLOBAL_VAR_INIT(dream_mark_link_sequence, 0)
 
 /obj/effect/proc_holder/spell/invoked/mark_target
 	name = "Mark Target"
-	desc = "Favors fallen players and risen player deadites of any job before choosing a living mark. The mark stays if a corpse rises. Channel Track Marked Target for 10 seconds beside a downed deadite to cure them for one Sylveric. Hit an ordinary living mark with a dream weapon to summon them later."
+	desc = "Favors fallen players and risen player deadites of any job before choosing a living mark. The mark stays if a corpse rises. Channel Track Marked Target for 10 seconds beside a downed deadite to cure them for one Sylveric. Hit an ordinary living mark with a dream weapon to summon them later. A mark can reject your gaze and force you to seek someone else."
 	releasedrain = 75
 	chargedrain = 1
 	chargetime = 1.5 SECONDS
@@ -78,6 +83,7 @@
 			living_mark_component = mark_component
 			mark_component.set_marked_target(target)
 		watch_living_mark(target)
+	tracking_spell.offer_gaze_rejection(mark_player_key(target))
 	to_chat(user, span_notice("You mark [html_encode(target.real_name)] for pursuit.[tracking_spell.recall_secret_link(user, target)]"))
 	return TRUE
 
@@ -197,8 +203,36 @@
 		finish_recharge()
 		to_chat(user, span_notice("No other mark is available. I can cast Mark Target again."))
 
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/mark_player_key(mob/living/target)
+	return ckey(target.mind?.key) || target.ckey
+
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/mark_identity(mob/living/target)
-	return ckey(target.mind?.key) || target.mind
+	return mark_player_key(target) || target.mind
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/is_mark_excluded(mob/living/target, excluded_identity)
+	if(excluded_identity && excluded_identity == mark_identity(target))
+		return TRUE
+	var/player_key = mark_player_key(target)
+	if(!player_key)
+		return FALSE
+	var/immunity_until = GLOB.dream_mark_immunity[player_key]
+	if(immunity_until > world.time)
+		return TRUE
+	if(immunity_until)
+		GLOB.dream_mark_immunity -= player_key
+	return FALSE
+
+/obj/effect/proc_holder/spell/invoked/mark_target/proc/reject_gaze(obj/effect/proc_holder/spell/invoked/track_mark/mark, player_key, link_sequence)
+	if(!player_key || QDELETED(mark) || tracking_spell != mark || mark.mark_lost || mark.performing_revival || QDELETED(marked_target))
+		return FALSE
+	if(mark.marked_player_key != player_key || link_sequence != "[mark.gaze_link_sequence]")
+		return FALSE
+	// Write immunity before rerolling, including when the rejected mark was a corpse.
+	GLOB.dream_mark_immunity[player_key] = world.time + DREAM_MARK_IMMUNITY_DURATION
+	if(!QDELETED(living_mark_component))
+		living_mark_component.set_marked_target(null)
+	queue_mark_reroll("My mark has turned away from the dream. My gaze seeks another.", player_key)
+	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/is_on_main_map(turf/location)
 	return location && SSmapping.main_map_region?.contains(location)
@@ -235,7 +269,7 @@
 	for(var/mob/living/carbon/human/deadite as anything in GLOB.human_list)
 		if(deadite == user || deadite == marked_target || !is_player_deadite(deadite))
 			continue
-		if(deadite.buried || failed_corpse_marks?[deadite] || !is_on_main_map(get_turf(deadite)) || (excluded_identity && excluded_identity == mark_identity(deadite)))
+		if(deadite.buried || failed_corpse_marks?[deadite] || !is_on_main_map(get_turf(deadite)) || is_mark_excluded(deadite, excluded_identity))
 			continue
 		revival_targets += deadite
 	return length(revival_targets) ? revival_targets : living_targets
@@ -246,7 +280,7 @@
 	return target.mind?.current == target && ckey(target.mind.key) && HAS_TRAIT(target, TRAIT_DEADITE) && target.is_risen_deadite()
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/is_valid_target(mob/living/carbon/human/target, list/returnable_bodies, list/spirit_keys, excluded_identity)
-	if(QDELETED(target) || !target.mind || (excluded_identity && excluded_identity == mark_identity(target)) || !is_on_main_map(get_turf(target)))
+	if(QDELETED(target) || !target.mind || is_mark_excluded(target, excluded_identity) || !is_on_main_map(get_turf(target)))
 		return FALSE
 	if(target.stat != DEAD)
 		var/datum/job/assigned_job = target.mind.assigned_role
@@ -282,6 +316,8 @@
 	var/obj/effect/proc_holder/spell/invoked/mark_target/parent_spell = null
 	var/revival_mark = FALSE
 	var/datum/mind/revival_mind
+	var/marked_player_key
+	var/gaze_link_sequence
 	var/performing_revival = FALSE
 	var/mark_lost = FALSE
 	var/body_revision = 0
@@ -296,6 +332,43 @@
 	movement_interrupt = FALSE
 	charging_slowdown = 1
 	associated_skill = /datum/skill/magic/arcane
+
+/obj/effect/proc_holder/spell/invoked/track_mark/Destroy()
+	UnregisterSignal(SSdcs, COMSIG_GLOB_PLAYER_LOGIN)
+	return ..()
+
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/offer_gaze_rejection(player_key)
+	if(!player_key)
+		return
+	marked_player_key = player_key
+	gaze_link_sequence = ++GLOB.dream_mark_link_sequence
+	var/client/recipient = GLOB.directory[player_key]
+	if(recipient)
+		send_gaze_notice(recipient)
+	else
+		RegisterSignal(SSdcs, COMSIG_GLOB_PLAYER_LOGIN, PROC_REF(on_gaze_recipient_login))
+
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/on_gaze_recipient_login(datum/source, mob/player)
+	SIGNAL_HANDLER
+	var/client/recipient = player.client
+	if(!recipient || recipient.ckey != marked_player_key)
+		return
+	UnregisterSignal(SSdcs, COMSIG_GLOB_PLAYER_LOGIN)
+	if(!mark_lost && !QDELETED(parent_spell) && parent_spell.tracking_spell == src)
+		send_gaze_notice(recipient)
+
+/obj/effect/proc_holder/spell/invoked/track_mark/proc/send_gaze_notice(client/recipient)
+	to_chat(recipient, "<span style='color: [COLOR_PALE_PURPLE_GRAY]'>A gaze from Abyssor's dream settles on me. A Dreamwalker has marked me.<br><a style='color: [COLOR_PALE_PURPLE_GRAY]' href='?src=[REF(src)];reject_dream_gaze=[gaze_link_sequence]'>Reject the Dreamer’s Gaze</a> to break the mark and prevent new marks for 20 minutes.</span>")
+
+/obj/effect/proc_holder/spell/invoked/track_mark/Topic(href, href_list)
+	var/link_sequence = href_list["reject_dream_gaze"]
+	if(!link_sequence)
+		return ..()
+	var/client/requester = usr?.client
+	if(!requester || QDELETED(parent_spell))
+		return
+	if(parent_spell.reject_gaze(src, requester.ckey, link_sequence))
+		to_chat(requester, "<span style='color: [COLOR_PALE_PURPLE_GRAY]'>I shut the dreamer out. I cannot be marked for 20 minutes.</span>")
 
 /// Remote recall is valid only while this spell belongs to the active Dreamwalker and tracks this body.
 /obj/effect/proc_holder/spell/invoked/track_mark/proc/get_recall_secret(mob/living/viewer, mob/living/carbon/human/target)
@@ -459,7 +532,7 @@
 
 /obj/effect/proc_holder/spell/invoked/jaunt
 	name = "Dream Jaunt"
-	desc = "Teleports you to a random coastal area after a short channel, leaving a temporary portal behind. You may be followed."
+	desc = "Teleports you to a random coastal area after a short channel, leaving a temporary portal behind. You may be followed. Taking damage prevents casting for 60 seconds."
 	chargedrain = 0
 	chargetime = 2 SECONDS
 	recharge_time = 15 MINUTES
@@ -470,10 +543,82 @@
 	associated_skill = /datum/skill/magic/arcane
 	overlay_state = "dream_jaunt"
 
+	/// The spell keeps the lockout if the Dreamwalker's mind changes bodies.
+	var/mob/jaunt_body
+	var/list/jaunt_damage_snapshot
+	var/jaunt_locked_until = 0
+
+/obj/effect/proc_holder/spell/invoked/jaunt/Destroy()
+	watch_jaunt_body(null)
+	return ..()
+
+/obj/effect/proc_holder/spell/invoked/jaunt/proc/watch_jaunt_body(mob/body)
+	if(!QDELETED(jaunt_body))
+		UnregisterSignal(jaunt_body, list(COMSIG_MIND_TRANSFER, COMSIG_LIVING_HEALTH_UPDATE))
+	jaunt_body = body
+	jaunt_damage_snapshot = null
+	if(QDELETED(body))
+		return
+	RegisterSignal(body, COMSIG_MIND_TRANSFER, PROC_REF(on_jaunt_body_transfer))
+	if(isliving(body))
+		jaunt_damage_snapshot = get_jaunt_damage(body)
+		RegisterSignal(body, COMSIG_LIVING_HEALTH_UPDATE, PROC_REF(on_jaunt_health_update))
+
+/obj/effect/proc_holder/spell/invoked/jaunt/proc/on_jaunt_body_transfer(mob/old_body, mob/new_body)
+	SIGNAL_HANDLER
+	watch_jaunt_body(new_body)
+
+/obj/effect/proc_holder/spell/invoked/jaunt/proc/get_jaunt_damage(mob/living/body)
+	return list(body.getBruteLoss(), body.getFireLoss(), body.getToxLoss(), body.getOxyLoss(), body.getCloneLoss())
+
+/obj/effect/proc_holder/spell/invoked/jaunt/proc/on_jaunt_health_update(mob/living/body)
+	SIGNAL_HANDLER
+	if(body != jaunt_body || !jaunt_damage_snapshot)
+		return
+	var/list/previous_damage = jaunt_damage_snapshot
+	jaunt_damage_snapshot = get_jaunt_damage(body)
+	for(var/index in 1 to length(jaunt_damage_snapshot))
+		if(jaunt_damage_snapshot[index] > previous_damage[index])
+			jaunt_locked_until = world.time + DREAM_JAUNT_DAMAGE_LOCKOUT
+			break
+
+/obj/effect/proc_holder/spell/invoked/jaunt/proc/jaunt_damage_blocked(mob/user, warn_user = FALSE)
+	if(world.time >= jaunt_locked_until)
+		return FALSE
+	if(warn_user)
+		var/seconds_left = CEILING((jaunt_locked_until - world.time) / (1 SECONDS), 1)
+		to_chat(user, span_warning("The pain keeps me from slipping into the dream. I can try again in [seconds_left] seconds."))
+	return TRUE
+
+/obj/effect/proc_holder/spell/invoked/jaunt/Click()
+	var/mob/living/user = usr
+	if(istype(user) && active && jaunt_damage_blocked(user))
+		deactivate(user)
+		update_icon()
+		return
+	if(jaunt_damage_blocked(user, TRUE))
+		return
+	return ..()
+
+/obj/effect/proc_holder/spell/invoked/jaunt/check_cast_requirements(skipcharge, mob/user, check_charge = TRUE)
+	if(check_charge && jaunt_damage_blocked(user, TRUE))
+		return FALSE
+	return ..()
+
+/obj/effect/proc_holder/spell/invoked/jaunt/InterceptClickOn(mob/living/caller, params, atom/target)
+	var/list/modifiers = params2list(params)
+	if(caller.ranged_ability == src && modifiers["middle"] && jaunt_damage_blocked(caller, TRUE))
+		caller.stop_attack()
+		return TRUE
+	return ..()
+
 /obj/effect/proc_holder/spell/invoked/jaunt/cast(list/targets, mob/user)
+	if(jaunt_damage_blocked(user, TRUE))
+		user.stop_attack()
+		return FALSE
 	var/turf/original_turf = get_turf(user)
 	if(!original_turf)
-		revert_cast()
+		revert_cast(user)
 		return
 
 	// Find destination area
@@ -487,7 +632,7 @@
 	)
 	var/area/destination_area = GLOB.areas_by_type[pick(possible_areas)]
 	if(!destination_area)
-		revert_cast()
+		revert_cast(user)
 		return
 
 	// Find safe turfs in destination area
@@ -506,7 +651,7 @@
 			safe_turfs += T
 
 	if(!safe_turfs.len)
-		revert_cast()
+		revert_cast(user)
 		return
 
 	var/turf/destination = pick(safe_turfs)
@@ -521,7 +666,7 @@
 		return TRUE
 
 	qdel(portal)
-	revert_cast()
+	revert_cast(user)
 	return FALSE
 
 // Summon marked target spell
@@ -715,3 +860,6 @@
 	// The spell removes itself after the cast finishes.
 	addtimer(CALLBACK(dreamwalker, TYPE_PROC_REF(/datum/antagonist/dreamwalker, wake_from_dream), user), 0)
 	return TRUE
+
+#undef DREAM_MARK_IMMUNITY_DURATION
+#undef DREAM_JAUNT_DAMAGE_LOCKOUT

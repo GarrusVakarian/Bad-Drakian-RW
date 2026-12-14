@@ -39,6 +39,7 @@ type ListInputData = {
   items: string[];
   large_buttons: boolean;
   message: string;
+  description?: string;
   previewing: boolean;
   stash_picker?: boolean;
   stash_items?: string[];
@@ -58,6 +59,7 @@ export const ListInputModal = (props) => {
     option_groups,
     large_window = false,
     message = '',
+    description,
     init_value,
     large_buttons,
     timeout,
@@ -191,7 +193,15 @@ export const ListInputModal = (props) => {
     }
   }, [stash_picker, searchBarVisible, selectedIndex, selectedEntry]);
   const windowWidth = window_width ?? (expandedWindow ? 900 : 325);
-  const messageHeight = Math.ceil(message.length / 3) + (large_buttons ? 5 : 0);
+  const descriptionHeight = description
+    ? 8 +
+      18 *
+        Math.ceil(
+          description.length / Math.max(20, Math.floor((windowWidth - 40) / 8)),
+        )
+    : 0;
+  const messageHeight =
+    Math.ceil(message.length / 3) + descriptionHeight + (large_buttons ? 5 : 0);
   let windowHeight = 325 + messageHeight;
   if (expandedWindow) {
     // Reserve space for the title, controls, and the fixed-width option names.
@@ -294,6 +304,11 @@ export const ListInputModal = (props) => {
           title={message}
         >
           <Stack fill vertical>
+            {!!description && (
+              <Stack.Item>
+                <Box color="label">{description}</Box>
+              </Stack.Item>
+            )}
             <Stack.Item grow>
               {stash_picker && !items.length && (
                 <Section>No items left in the stash.</Section>

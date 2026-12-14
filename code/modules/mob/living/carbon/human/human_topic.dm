@@ -6,8 +6,8 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 
 	if(href_list["remove_mouth_gag"])
 		var/mob/living/carbon/human/user = usr
-		var/obj/item/natural/cloth/gag = mouth
-		if(!istype(user) || !istype(gag) || href_list["remove_mouth_gag"] != REF(gag) || !user.canUseTopic(src, BE_CLOSE))
+		var/obj/item/gag = mouth
+		if(!istype(user) || !gag?.is_mouth_gag || href_list["remove_mouth_gag"] != REF(gag) || !user.canUseTopic(src, BE_CLOSE))
 			return
 		var/obj/item/blade
 		if(user.a_intent?.blade_class == BCLASS_CUT || user.a_intent?.blade_class == BCLASS_CHOP)

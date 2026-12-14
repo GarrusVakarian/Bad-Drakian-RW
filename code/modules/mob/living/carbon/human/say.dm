@@ -111,7 +111,7 @@
 /mob/living/carbon/human/proc/send_voice(message, skip_thingy)
 	if(!message || !length(message))
 		return
-	if(dna.species)
+	if(dna.species && dna.species != saved_bark_species)
 		dna.species.send_voice(src)
 
 /datum/species/proc/send_voice(mob/living/carbon/human/H)

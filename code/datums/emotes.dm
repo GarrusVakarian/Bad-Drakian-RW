@@ -140,6 +140,9 @@
 			pre_color_msg = trim(pre_color_msg, MAX_MESSAGE_LEN)
 		// captured before the wrap below. Not pre_color_msg, that one is runechat text with its punctuation stripped
 		var/seen_log_msg = "[emotelocation] [msg]"
+		if(istype(src, /datum/emote/living/custom))
+			var/static/regex/line_break = regex("(?:\\r\\n?|\\n)", "g")
+			msg = line_break.Replace(msg, "<br>")
 		// Checks to see if we're emoting on the body while we have a head, or if we're emoting on the head.
 		voice_color = voice_color || human?.voice_color
 		if(voice_color)

@@ -5,6 +5,8 @@
 	var/weight = 10
 	var/min_chaos = 1
 	var/max_chaos = 3
+	var/min_players = 0
+	var/round_duration_bonus = 0
 	var/hidden = FALSE
 	var/list/incompatible
 	var/list/villain_events
@@ -14,6 +16,21 @@
 
 /datum/round_modifier/proc/is_compatible_with(datum/round_modifier/other)
 	return !(other.type in incompatible) && !(type in other.incompatible)
+
+/datum/round_modifier/longer_round
+	name = "+30 Minutes"
+	desc = "The first round extension vote starts 30 minutes later."
+	cost = 2
+	round_duration_bonus = 30 MINUTES
+	incompatible = list(/datum/round_modifier/longest_round)
+
+/datum/round_modifier/longest_round
+	name = "+1 Hour"
+	desc = "The first round extension vote starts one hour later."
+	cost = 3
+	min_players = 10
+	round_duration_bonus = 1 HOURS
+	incompatible = list(/datum/round_modifier/longer_round)
 
 /datum/round_modifier/adventure
 	name = "Adventure"
