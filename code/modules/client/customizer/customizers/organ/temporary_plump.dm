@@ -3,6 +3,7 @@ GLOBAL_DATUM_INIT(temporary_plump_hud, /datum/atom_hud/temporary_plump, new)
 /mob/living/carbon/human
 	/// Independently removable causes of the temporary, viewer-filtered Plump appearance.
 	var/temporary_plump_sources = NONE
+	var/tmp/temporary_plump_render_key
 
 /mob/living/carbon/human/proc/set_temporary_plump_source(source_flag, enabled)
 	var/new_sources = enabled ? (temporary_plump_sources | source_flag) : (temporary_plump_sources & ~source_flag)
@@ -11,42 +12,63 @@ GLOBAL_DATUM_INIT(temporary_plump_hud, /datum/atom_hud/temporary_plump, new)
 	temporary_plump_sources = new_sources
 	refresh_temporary_plump(source_changed = TRUE)
 
-/mob/living/carbon/human/proc/refresh_temporary_plump(source_changed = FALSE)
+/mob/living/carbon/human/proc/refresh_temporary_plump(source_changed = FALSE, body_redrawn = FALSE)
 	if(QDELETED(src))
 		return
 	var/image/old_image = hud_list?["temporary_plump"]
 	var/mutable_appearance/plump
+	var/render_key
 	if(temporary_plump_sources && !active_partner_dance && !invisibility && !(mob_timers[MT_INVISIBILITY] > world.time) && dna?.species && !(NO_ORGAN_FEATURES in dna.species.species_traits) && !getorganslot(ORGAN_SLOT_BELLY))
 		var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
 		if(chest && !chest.skeletonized && is_human_part_visible(src, HIDEBOOB | HIDEJUMPSUIT))
 			var/datum/sprite_accessory/belly/accessory = SPRITE_ACCESSORY(/datum/sprite_accessory/belly/pair)
 			var/colors = accessory.get_default_colors(color_key_source_list_from_carbon(src))
-			var/list/parts = accessory.get_appearance(null, chest, colors)
-			if(length(parts))
-				plump = parts[1]
-				plump.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-				if(isooze(src))
-					plump.alpha = 180
+			var/list/offsets = dna.species.offset_features[gender == FEMALE ? OFFSET_BELT_F : OFFSET_BELT]
+			var/ooze = isooze(src)
+			// Plump uses a fixed icon state. Only color, species offsets and ooze alpha vary.
+			render_key = "[colors]|[offsets?[1]]|[offsets?[2]]|[ooze]"
+			if(!old_image || temporary_plump_render_key != render_key)
+				var/list/parts = accessory.get_appearance(null, chest, colors)
+				if(length(parts))
+					plump = parts[1]
+					plump.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+					if(ooze)
+						plump.alpha = 180
 
 	var/datum/atom_hud/temporary_plump/hud = GLOB.temporary_plump_hud
 	if(plump)
-		if(!old_image)
+		temporary_plump_render_key = render_key
+		if(old_image)
+			old_image.appearance = plump
+		else
 			var/image/belly_image = image(loc = src)
 			belly_image.appearance = plump
 			hud.add_belly(src, belly_image)
-		else
-			old_image.appearance = plump
-			if(source_changed)
-				for(var/mob/viewer as anything in hud.hudusers)
-					hud.add_to_single_hud(viewer, src)
+	else if(old_image && render_key && temporary_plump_render_key == render_key)
+		if(!source_changed)
+			if(body_redrawn)
+				refresh_linked_plump_copies()
+			return
 	else if(old_image)
+		temporary_plump_render_key = null
 		hud.remove_belly(src)
 	else
 		return
 
+	// A source change can change consent visibility even when the art is the same.
+	if(source_changed && old_image && temporary_plump_render_key)
+		for(var/mob/viewer as anything in hud.hudusers)
+			hud.add_to_single_hud(viewer, src)
+
 	if(standardized_sprite)
 		standardized_sprite.queue_refresh()
 	request_overlay_vision_update()
+	refresh_linked_plump_copies()
+
+/// These viewers render a snapshot of the whole body, not just the belly image.
+/mob/living/carbon/human/proc/refresh_linked_plump_copies()
+	if(!pulledby && !buckled && !has_buckled_mobs())
+		return
 	for(var/mob/living/viewer in list(pulledby, buckled) | buckled_mobs)
 		viewer.request_overlay_vision_update()
 
