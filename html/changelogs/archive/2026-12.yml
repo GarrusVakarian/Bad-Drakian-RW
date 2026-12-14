@@ -746,6 +746,10 @@
       on the world of Grimoria and its history.
   - qol: Reordered the guides in the Encyclopedia.
 2026-12-14:
+  GarrusVakarian:
+  - rscadd: Added ten different body-altering potions, available via loadout and via
+      the new "Body Shaper" quirk. They do nothing unless the imbiber has the newly
+      added toggle enabled.
   _Rarity:
   - rscadd: Plain psycrosses can now be forged at an anvil from one iron bar.
   - rscadd: Gnolls can choose between Warhammer and Sledge pintles in Gnoll Preferences.
