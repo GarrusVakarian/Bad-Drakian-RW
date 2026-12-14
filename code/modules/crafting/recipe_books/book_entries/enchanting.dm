@@ -92,12 +92,9 @@
 		<li>Draw an <strong>Imbuement Array</strong> for Tier 1 or 2 scrolls, or a <strong>Greater Imbuement Array</strong> for any tier. You can set up the array back in town.</li>
 		<li>Put one blank scroll, one cinnabar, and the ingredients listed below on the floor within the array. The smaller array reaches one tile from its center and the greater array reaches two.</li>
 		<li>Click the array with an empty hand and choose the enchantment. A successful ritual consumes the ingredients and leaves the finished scroll on the array.</li>
-		<li>Hold the finished scroll and use it on compatible gear. Examine the scroll and the gear for their effects. Enchantments have limited space on each item. Fair Seeming and Revealing Light are activated by right-clicking the item while holding or wearing it.</li>
+		<li>Hold the finished scroll and use it on compatible gear. Examine the scroll and the gear for their effects. Enchantments have limited space on each item.</li>
 		</ol>
-		<p><strong>Fair Seeming</strong> cleans grime after a brief channel and works on clothing and hand mirrors.</p>
-		<p><strong>Revealing Light</strong> gives clothing or a weapon a white light. Right-click the enchanted item while holding or wearing it to toggle the light.</p>
-		<p><strong>Unyielding Light</strong> doubles the light range of a torch or lamptern. Light it as usual. A light source can only take this enchantment once.</p>
-		<p><strong>Compact Storing</strong> increases a container's storage capacity.</p>
+		<p>See <strong>06. Enchantments</strong> for each scroll's effects.</p>
 		[scroll_recipe_table()]
 	"}
 
@@ -115,4 +112,22 @@
 		html += "<tr><td>[entry.tier]</td><td>[html_encode(entry.name)]</td><td>[ingredients.Join(", ")]</td></tr>"
 		qdel(entry)
 	html += "</table>"
+	return html.Join()
+
+/datum/book_entry/enchanting/enchantments
+	name = "06. Enchantments"
+
+/datum/book_entry/enchanting/enchantments/inner_book_html(mob/user)
+	var/list/html = list()
+	var/list/listed_scrolls = list()
+	for(var/datum/runeritual/enchanting/recipe as anything in subtypesof(/datum/runeritual/enchanting))
+		if(initial(recipe.blacklisted))
+			continue
+		var/datum/runeritual/enchanting/entry = new recipe
+		for(var/obj/item/enchantmentscroll/scroll as anything in entry.result_atoms)
+			if(!ispath(scroll, /obj/item/enchantmentscroll) || (scroll in listed_scrolls))
+				continue
+			listed_scrolls += scroll
+			html += "<p><strong>[html_encode(entry.name)]</strong> (Tier [entry.tier])<br>[html_encode(initial(scroll.desc))]</p>"
+		qdel(entry)
 	return html.Join()
