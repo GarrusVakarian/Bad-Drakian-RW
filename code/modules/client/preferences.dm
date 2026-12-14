@@ -1156,7 +1156,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<br>"
 			dat += character_sheet_feature_link("roleplay_ad", "?_src_=prefs;preference=roleplay_ad;task=input", "Save an advertisement for this character to post automatically when you spawn.")
 			dat += "<br>"
-			dat += character_sheet_feature_link("lore_primer", "byond://winset?command=Lore-Primer", "Read about the world of Grimoria and its history.")
+			dat += character_sheet_feature_link("lore_primer", "byond://winset?command=Open-Encyclopedia-Lore-Primer", "Read about the world of Grimoria and its history.")
 			dat += "</td>"
 			dat += "</tr>"
 
