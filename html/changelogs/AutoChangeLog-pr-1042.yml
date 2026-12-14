@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Stuffed and carrying at least six implanted eggs can show the Plump sprite to viewers with the corresponding content setting enabled. The swollen-belly examine line also requires six implanted eggs."
-  - qol: "Enable Oviposition Content now controls nearby action messages, belly visuals, and related examine text. Use Accept Egg Implementation to choose whether eggs can be implanted in your character. Turning off Oviposition Content also turns off implantation consent."
-  - qol: "Laid oviposition eggs resist footsteps and rot. Their examine text shows who laid them and who carried them, if applicable, to viewers with Oviposition Content enabled."
