@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Flying familiars use Fly Down when clicking the opening below them and keep their flight and normal movement speed after descending."
-  - bugfix: "Climbing preserves the climber's existing movement flags."

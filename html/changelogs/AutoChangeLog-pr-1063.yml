@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Restore missing sleep advancement so characters can earn cooking XP and progress through sleep again."
-  - bugfix: "Prevent projectile hits from aborting normal armor wear."
-  - bugfix: "Fix playing-card deck Mechanics help and let players correct oversized text submissions."

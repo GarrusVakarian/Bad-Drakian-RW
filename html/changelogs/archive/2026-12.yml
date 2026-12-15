@@ -1034,3 +1034,17 @@
       timing easier to read.
   - bugfix: Move Hiss, PHiss, and Chitter back into the Noises tab.
   - bugfix: Equip or Store All can hang items from a belt equipped in the same batch.
+  - qol: The Dreamwalker latejoin entry now uses the same compact layout as Werewolf.
+  - bugfix: The Warden Master's Oath axe and the Necran Templar's Respite greataxe
+      display their proper sprites when held, wielded, or sheathed in a greatweapon
+      strap.
+  - bugfix: Restore missing sleep advancement so characters can earn cooking XP and
+      progress through sleep again.
+  - bugfix: Prevent projectile hits from aborting normal armor wear.
+  - bugfix: Fix playing-card deck Mechanics help and let players correct oversized
+      text submissions.
+  - bugfix: Flying familiars use Fly Down when clicking the opening below them and
+      keep their flight and normal movement speed after descending.
+  - bugfix: Climbing preserves the climber's existing movement flags.
+  - qol: Underwear and stockings can be tucked into existing cosmetic slots on armor,
+      shirt-slot gear, pants, boots, and gloves without showing on the outfit.
