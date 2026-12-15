@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Equip or Store All can hang items from a belt equipped in the same batch."

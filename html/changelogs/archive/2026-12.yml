@@ -1033,3 +1033,4 @@
   - qol: The familiar picker now lists each familiar's abilities and makes unlock
       timing easier to read.
   - bugfix: Move Hiss, PHiss, and Chitter back into the Noises tab.
+  - bugfix: Equip or Store All can hang items from a belt equipped in the same batch.
