@@ -303,7 +303,9 @@
 		user.stop_pulling(FALSE)
 	for(var/mob/M in user.buckled_mobs)
 		if(M == grabbed)
-			user.unbuckle_mob(M, force = TRUE)
+			var/datum/component/taur_mount/taur_mount = user.GetComponent(/datum/component/taur_mount)
+			if(taur_mount?.underbelly_captive != M)
+				user.unbuckle_mob(M, force = TRUE)
 	if(QDELETED(src))
 		return
 	qdel(src)
