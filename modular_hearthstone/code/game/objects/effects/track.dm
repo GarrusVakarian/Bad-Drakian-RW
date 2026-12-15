@@ -4,67 +4,67 @@
 
 //Base probabilities to leave a track.
 /turf/open/floor/rogue/dirt
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/grass
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/grassyel
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/grassred
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/grasscold
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/snow
-	track_prob = 20
+	track_prob = 40
 
 /turf/open/floor/rogue/AzureSand
-	track_prob = 20
+	track_prob = 40
 
 /turf/open/floor/rogue/snowrough
-	track_prob = 10
-
-/turf/open/floor/carpet
-	track_prob = 10
-
-/turf/open/floor/rogue/wood
-	track_prob = 5
-
-/turf/open/floor/rogue/dirt/road
-	track_prob = 10
-
-/turf/open/floor/rogue/concrete
-	track_prob = 5
-
-/turf/open/floor/rogue/rooftop
-	track_prob = 10
-
-/turf/open/floor/rogue/cobble
-	track_prob = 3
-
-/turf/open/floor/rogue/blocks
-	track_prob = 10
-
-/turf/open/floor/rogue/tile/bath
 	track_prob = 20
 
-/turf/open/floor/rogue/tile
+/turf/open/floor/carpet
+	track_prob = 20
+
+/turf/open/floor/rogue/wood
 	track_prob = 10
+
+/turf/open/floor/rogue/dirt/road
+	track_prob = 20
+
+/turf/open/floor/rogue/concrete
+	track_prob = 10
+
+/turf/open/floor/rogue/rooftop
+	track_prob = 20
+
+/turf/open/floor/rogue/cobble
+	track_prob = 6
+
+/turf/open/floor/rogue/blocks
+	track_prob = 20
+
+/turf/open/floor/rogue/tile/bath
+	track_prob = 40
+
+/turf/open/floor/rogue/tile
+	track_prob = 20
 
 /turf/open/floor/rogue/hexstone
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/churchmarble
-	track_prob = 5
+	track_prob = 10
 
 /turf/open/floor/rogue/churchbrick
-	track_prob = 5
+	track_prob = 10
 
 /turf/open/floor/rogue/cobblerock
-	track_prob = 10
+	track_prob = 20
 
 //Probabilities end (albeit mud is handled seperately).
 
