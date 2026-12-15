@@ -403,7 +403,7 @@
 		TEST_ASSERT_EQUAL(length(player_mind.spell_list), starting_count + length(awake.first_night_spells) + length(awake.second_night_spells), "[familiar_name] did not receive exactly one copy of each spell")
 		for(var/obj/effect/proc_holder/spell/ability as anything in player_mind.spell_list)
 			TEST_ASSERT_EQUAL(ability.required_familiar_body?.resolve(), awake, "[familiar_name] received a spell that can follow its mind off its body")
-		var/description = picker_details[familiar_name]["description"]
+		var/description = picker_details[familiar_name]["description_details"]
 		TEST_ASSERT(findtext(description, "At awakening") && findtext(description, "First night") && findtext(description, "Second night") && findtext(description, "Summoner bond"), "[familiar_name] is missing picker progression or bond text")
 		if(familiar_name == "Whisper Stoat")
 			TEST_ASSERT(player_mind.get_spell(/obj/effect/proc_holder/spell/self/phantasm_fade, TRUE) && !player_mind.get_spell(/obj/effect/proc_holder/spell/self/fey_shroud, TRUE), "Whisper Stoat should have one invisibility spell, named Phantasm Fade")
