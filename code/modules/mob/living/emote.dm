@@ -1670,6 +1670,25 @@
 	show_runechat = FALSE
 	anthro_noise = TRUE
 
+/datum/emote/living/meow/mggaow
+	key = "mggaow"
+	key_third_person = "meows loudly"
+	message = "meows loudly!"
+	// Nova Sector #2886, added by tmyqlfpir. The source OGG is unchanged.
+	// https://github.com/NovaSector/NovaSector/commit/636808474efbfad1bfc78944670d7cd1849fec15
+	sound = 'sound/vo/mobs/cat/mggaow.ogg'
+	snd_vol = 25
+
+/datum/emote/living/meow/mggaow/can_run_emote(mob/user, status_check = TRUE, intentional = FALSE)
+	if(!..() || !ishuman(user))
+		return FALSE
+	var/mob/living/carbon/human/human_user = user
+	if(!istype(human_user.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
+		if(intentional)
+			human_user.show_tongue_noise_warning()
+		return FALSE
+	return TRUE
+
 /mob/living/carbon/human/proc/update_tongue_noise_verbs()
 	var/static/list/all_tongue_noise_verbs = list(
 		/mob/living/carbon/human/verb/emote_gnash,
@@ -1681,6 +1700,7 @@
 		/mob/living/carbon/human/verb/emote_construct_creak,
 		/mob/living/carbon/human/verb/emote_construct_spark,
 		/mob/living/carbon/human/verb/emote_meow,
+		/mob/living/carbon/human/verb/emote_mggaow,
 		/mob/living/carbon/human/verb/emote_mrrp,
 		/mob/living/carbon/human/verb/emote_caw,
 		/mob/living/carbon/human/verb/emote_peep,
@@ -1717,6 +1737,7 @@
 	)
 	var/static/list/wild_tongue_noise_verbs = list(
 		/mob/living/carbon/human/verb/emote_meow,
+		/mob/living/carbon/human/verb/emote_mggaow,
 		/mob/living/carbon/human/verb/emote_mrrp,
 		/mob/living/carbon/human/verb/emote_caw,
 		/mob/living/carbon/human/verb/emote_peep,
@@ -1831,6 +1852,11 @@
 	else
 		show_tongue_noise_warning()
 		return
+
+/mob/living/carbon/human/verb/emote_mggaow()
+	set name = "Mggaow"
+	set category = "Noises"
+	emote("mggaow", intentional = TRUE)
 
 /datum/emote/living/mrrp
 	key = "mrrp"
