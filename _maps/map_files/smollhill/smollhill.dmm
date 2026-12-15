@@ -21573,7 +21573,7 @@
 /area/rogue/outdoors/rtfield/rockhill/above)
 "jIA" = (
 /obj/structure/mineral_door/wood{
-	lockid = garrison;
+	lockid = "garrison";
 	name = "Squire's Quarters";
 	locked = 1
 	},
@@ -24249,7 +24249,7 @@
 /area/rogue/outdoors/rtfield/rockhill)
 "kYh" = (
 /obj/structure/mineral_door/wood{
-	lockid = knight;
+	lockid = "knight";
 	name = "Knight's Quarters"
 	},
 /turf/open/floor/rogue/church,
@@ -53913,6 +53913,34 @@
 	lockid = "BaronManor"
 	},
 /turf/open/floor/rogue/ruinedwood,
+/area/rogue/indoors)
+"abp" = (
+/obj/structure/roguemachine/goldface/public/smith,
+/turf/closed/wall/mineral/rogue/craftstone,
+/area/rogue/indoors)
+"abq" = (
+/obj/structure/roguemachine/goldface/public/tailor,
+/turf/closed/wall/mineral/rogue/craftstone,
+/area/rogue/indoors)
+"abt" = (
+/obj/structure/roguemachine/scomm/receive_only{
+	pixel_y = 0
+	},
+/turf/closed/wall/mineral/rogue/craftstone,
+/area/rogue/indoors)
+"abu" = (
+/obj/structure/roguemachine/scomm/receive_only{
+	pixel_y = 0
+	},
+/turf/closed/wall/mineral/rogue/decowood,
+/area/rogue/indoors/town/shop)
+"abv" = (
+/obj/structure/roguemachine/scomm/receive_only{
+	pixel_y = 0
+	},
+/turf/closed/wall/mineral/rogue/wooddark/end{
+	dir = 1
+	},
 /area/rogue/indoors)
 
 (1,1,1) = {"
@@ -173290,7 +173318,7 @@ uaL
 qvR
 pzO
 sjP
-dlR
+abq
 lBw
 hHF
 pai
@@ -173894,7 +173922,7 @@ sjP
 nrs
 fxx
 fxx
-dlR
+abp
 jWy
 hHF
 tSj
@@ -177804,7 +177832,7 @@ qvR
 wSn
 qQZ
 mML
-gKp
+abu
 mEz
 gKp
 gLn
@@ -178122,7 +178150,7 @@ wsY
 wsY
 hBH
 xou
-dlR
+abt
 dlR
 mgA
 kQW
@@ -181429,7 +181457,7 @@ wSn
 xFA
 wXn
 bLL
-skP
+abv
 jTp
 hGp
 bOw
