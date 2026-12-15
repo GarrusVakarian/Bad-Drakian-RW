@@ -325,6 +325,8 @@
 
 /datum/tgui_list_input/stash/proc/distribute_stash_gear(mob/living/carbon/human/user)
 	var/list/ground_items = list()
+	var/list/deferred_hip_slots = list()
+	var/static/list/hip_slots = list(SLOT_BELT_L, SLOT_BELT_R)
 	for(var/entry in offered_items)
 		if(!can_claim(user))
 			return
@@ -344,17 +346,29 @@
 				slots |= list(SLOT_BACK_L, SLOT_BACK_R)
 			else
 				slots |= priority_slot
-		for(var/slot in slots)
-			if(user.get_item_by_slot(slot) || !user.dna?.species?.can_equip(item, slot, TRUE, user, TRUE) || !item.mob_can_equip(user, null, slot, TRUE, TRUE))
-				continue
-			if(!user.dna.species.can_equip(item, slot, TRUE, user, FALSE, still_available))
-				return
-			if(!still_available.Invoke())
-				return
-			if(!user.get_item_by_slot(slot) && user.equip_to_slot_if_possible(item, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
-				break
+		// A later stash entry may provide the belt these hip slots need.
+		var/list/retry_slots
+		if(!user.belt && (item.slot_flags & ITEM_SLOT_HIP))
+			retry_slots = slots & hip_slots
+		var/equip_result = try_stash_equip(user, item, slots, still_available)
+		if(!isnull(equip_result) && !equip_result)
+			return
 		if(!QDELETED(item) && item.loc == origin)
 			ground_items[item] = origin
+			if(length(retry_slots))
+				deferred_hip_slots[item] = retry_slots
+
+	if(user.belt)
+		for(var/obj/item/item as anything in deferred_hip_slots)
+			if(!can_claim(user))
+				return
+			var/atom/origin = ground_items[item]
+			var/datum/callback/still_available = CALLBACK(src, PROC_REF(can_place_item), user, item, origin)
+			if(!still_available.Invoke())
+				continue
+			var/equip_result = try_stash_equip(user, item, deferred_hip_slots[item], still_available)
+			if(!isnull(equip_result) && !equip_result)
+				return
 
 	var/static/list/cosmetic_slots = list(SLOT_HEAD, SLOT_ARMOR, SLOT_SHIRT)
 	var/static/list/storage_slots = list(SLOT_BACK, SLOT_BACK_L, SLOT_BACK_R, SLOT_BELT, SLOT_BELT_L, SLOT_BELT_R, SLOT_CLOAK)
@@ -380,6 +394,19 @@
 			var/storage_result = try_stash_storage(user, item, origin, storage_slots)
 			if(!isnull(storage_result) && !storage_result)
 				return
+
+/// TRUE after equipping, FALSE if interrupted, or null if no slot accepted the item.
+/datum/tgui_list_input/stash/proc/try_stash_equip(mob/living/carbon/human/user, obj/item/item, list/slots, datum/callback/still_available)
+	for(var/slot in slots)
+		if(user.get_item_by_slot(slot) || !user.dna?.species?.can_equip(item, slot, TRUE, user, TRUE) || !item.mob_can_equip(user, null, slot, TRUE, TRUE))
+			continue
+		if(!user.dna.species.can_equip(item, slot, TRUE, user, FALSE, still_available) || !still_available.Invoke())
+			return FALSE
+		if(!user.belt && (slot == SLOT_BELT_L || slot == SLOT_BELT_R))
+			continue
+		if(!user.get_item_by_slot(slot) && user.equip_to_slot_if_possible(item, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+			return TRUE
+	return null
 
 /datum/tgui_list_input/stash/proc/try_stash_storage(mob/living/carbon/human/user, obj/item/item, atom/origin, list/slots, cosmetic = FALSE)
 	if(!user.canUseStorage())
