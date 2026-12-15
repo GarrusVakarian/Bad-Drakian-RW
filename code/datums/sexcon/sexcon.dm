@@ -1285,7 +1285,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(breathplay_safety_notice_shown || !current_action || desire_stop || target != recipient || user == recipient || QDELETED(user))
 		return
 	breathplay_safety_notice_shown = TRUE
-	to_chat(user, span_love("<i>If they faint, they should come round once I let them breathe again.</i>"))
+	to_chat(user, span_love("<i>They can survive the lack of air even if they pass out. Once I let them breathe again, they should come round.</i>"))
 
 /// Apply panel resistance and cap before the ordinary oxygen health update.
 /mob/living/carbon/human/proc/adjust_panel_oxygen_loss(amount, datum/sex_controller/action_controller, use_damage_event = FALSE, datum/sex_controller/notice_controller = action_controller)
