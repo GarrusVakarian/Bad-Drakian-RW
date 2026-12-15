@@ -1030,3 +1030,6 @@
   - spellcheck: The Enchanting guide uses confinement matrix terminology and lists
       the exact rune names to select when drawing.
   - balance: Doubled the standard terrain chances of leaving tracks.
+  - qol: The familiar picker now lists each familiar's abilities and makes unlock
+      timing easier to read.
+  - bugfix: Move Hiss, PHiss, and Chitter back into the Noises tab.

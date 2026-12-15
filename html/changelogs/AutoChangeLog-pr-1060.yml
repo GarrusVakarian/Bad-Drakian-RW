@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Move Hiss, PHiss, and Chitter back into the Noises tab."
