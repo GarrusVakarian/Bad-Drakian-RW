@@ -587,6 +587,7 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	desc = "With strong intent, I am a violent partner in bed. Breaking pelvis and spirit alike."
 	warning_text = "This quirk costs nothing and does not apply if you are playing a role that is already a bedbreaker!"
 	point_cost = 0
+	carries_to_beast_form = TRUE
 	added_traits = list(TRAIT_DEATHBYSNUSNU)
 	incompatible_traits = list(TRAIT_DEATHBYSNUSNU)
 
