@@ -403,15 +403,15 @@
 				"Elemental essence: +2 Constitution, Create Stone, and Void Forge.",
 			)
 		var/bond_description = get_familiar_bond_description(familiar_type)
-		if(bond_description)
-			description_details += "Summoner bond: [bond_description]"
 		var/list/abilities = list()
 		var/bond_name
 		if(bond_description)
 			var/datum/status_effect/buff/familiar/buff_type = initial(familiar_type.buff_given)
 			var/atom/movable/screen/alert/buff_alert = initial(buff_type.alert_type)
 			bond_name = buff_alert ? initial(buff_alert.name) : null
-			abilities += bond_name ? "Summoner Bond: [bond_name]" : "Summoner Bond"
+			var/bond_label = bond_name ? "Summoner bond ([bond_name])" : "Summoner bond"
+			description_details += "[bond_label]: [bond_description]"
+			abilities += "Summoner Bond"
 		for(var/ability_name in ability_blurbs)
 			if(ability_name != "Planar Abilities" && ability_name != bond_name)
 				abilities |= ability_name
