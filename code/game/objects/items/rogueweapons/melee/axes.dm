@@ -132,6 +132,7 @@
 	name = "oath"
 	desc = "A hefty, steel-forged axe marred by the touch of countless Wardens. Despite it's weathered etchings and worn grip, the blade has been honed to a razor's edge and you can see your reflection in the finely polished metal."
 	icon_state = "oath"
+	icon = 'icons/roguetown/weapons/axes64.dmi'
 	max_blade_int = 500
 	dropshrink = 0.75
 	wlength = WLENGTH_LONG
@@ -702,6 +703,7 @@
 	desc = "An axe, anointed in censer soot and wrapped with linens. The tool of a headsman, for a purpose far greater than mere servitude. \
 	Fit with a well-honed head, coupled to a well balanced shaft. It bears the blessing of respite."
 	icon_state = "necroberd"
+	icon = 'icons/roguetown/weapons/64.dmi'
 	force = 18//+3, typical of Templar weapons.
 	force_wielded = 33//As above. No peel, unlike Tidecleaver.
 	max_blade_int = 300//+50

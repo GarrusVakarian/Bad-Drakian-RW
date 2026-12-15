@@ -42,7 +42,7 @@
 	if(!istype(storing) || is_type_in_list(storing, cant_hold))
 		return FALSE
 	// we only want aesthetically armor/cloak items, like tabards and shirts, to be addable
-	if(!(storing.slot_flags & (ITEM_SLOT_CLOAK|ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT)))
+	if(!(storing.slot_flags & (ITEM_SLOT_CLOAK|ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT)) && !istype(storing, /obj/item/clothing/undergarment))
 		return FALSE
 	// any sort of armoured item is forbidden, it's aesthetic only
 	if(storing.armor?.stab > 0 || storing.armor?.blunt > 0)
@@ -91,6 +91,11 @@
 /obj/item/clothing/suit/roguetown/armor/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)
 
+/obj/item/clothing/suit/roguetown/armor/get_mechanics_examine(mob/user)
+	. = ..()
+	if(attachment_component == /datum/component/storage/concrete/roguetown/armor)
+		. += span_notice("You can tuck underwear and stockings into the cosmetic slot without showing them.")
+
 /obj/item/clothing/suit/roguetown/armor/get_examine_name(mob/user)
 	var/default_examine_name = ..()
 	if(attachment_component)
@@ -119,6 +124,8 @@
 		var/datum/component/storage/concrete/roguetown/our_component = GetComponent(attachment_component)
 		if(our_component && length(our_component.item_to_grid_coordinates))
 			for(var/obj/item/thing as anything in our_component.item_to_grid_coordinates)
+				if(istype(thing, /obj/item/clothing/undergarment))
+					continue
 				var/mutable_appearance/thing_appearance = thing.build_worn_icon(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, clip_mask)
 				thing_appearance.appearance_flags = RESET_COLOR
 				thing_appearance.pixel_x += standing.pixel_x

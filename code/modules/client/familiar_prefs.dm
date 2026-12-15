@@ -328,6 +328,57 @@
 			)
 	return null
 
+/// List the spells a picker choice can unlock without creating an awakened mob.
+/datum/familiar_prefs/proc/get_familiar_picker_kit(mob/living/simple_animal/pet/familiar/familiar_type)
+	var/list/spells = list()
+	if(familiar_type == /mob/living/simple_animal/pet/familiar/magicat)
+		spells = list(
+			/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void,
+			/obj/effect/proc_holder/spell/self/fey_shroud/penumbral,
+			/obj/effect/proc_holder/spell/invoked/projectile/aberrant_beam,
+		)
+	else
+		var/plane = familiar_type == /mob/living/simple_animal/pet/familiar/bigdog ? "elemental" : initial(familiar_type.familiar_plane)
+		switch(plane)
+			if("fae")
+				spells = list(
+					/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar,
+					/obj/effect/proc_holder/spell/self/natures_bounty,
+					/obj/effect/proc_holder/spell/self/alchemical_stomach,
+					/obj/effect/proc_holder/spell/invoked/alchemical_bite,
+				)
+				if(familiar_type != /mob/living/simple_animal/pet/familiar/whisper_stoat)
+					spells.Insert(2, /obj/effect/proc_holder/spell/self/fey_shroud)
+			if("elemental")
+				spells = list(
+					/obj/effect/proc_holder/spell/self/familiar_create_stone,
+					/obj/effect/proc_holder/spell/self/planar_shape,
+					/obj/effect/proc_holder/spell/self/planar_shape/wall,
+					/obj/effect/proc_holder/spell/self/planar_shape/greater,
+				)
+			if("infernal")
+				spells = list(
+					/obj/effect/proc_holder/spell/self/infernal_warmth,
+					/obj/effect/proc_holder/spell/invoked/incendiary_bite,
+					/obj/effect/proc_holder/spell/self/planar_shape/infernal,
+					/obj/effect/proc_holder/spell/self/infernal_flame,
+					/obj/effect/proc_holder/spell/self/infernal_flame/surge,
+				)
+			if("void")
+				spells = list(
+					/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void,
+					/obj/effect/proc_holder/spell/self/fey_shroud,
+					/obj/effect/proc_holder/spell/invoked/projectile/aberrant_beam,
+					/obj/effect/proc_holder/spell/self/familiar_create_stone,
+					/obj/effect/proc_holder/spell/self/planar_shape/void,
+				)
+	var/list/abilities = list()
+	for(var/obj/effect/proc_holder/spell/spell_type as anything in spells)
+		abilities += initial(spell_type.name)
+	if(familiar_type == /mob/living/simple_animal/pet/familiar/void_drakeling)
+		abilities += "Flight"
+	return abilities
+
 /// The picker displays the default sprites. Cache these at native resolution by species.
 /datum/familiar_prefs/proc/get_familiar_species_picker_details(list/options)
 	var/static/list/thumbnail_cache = list()
@@ -341,26 +392,36 @@
 			thumbnail_cache[familiar_type] = thumbnail
 		var/list/ability_blurbs = GLOB.familiar_ability_blurbs[familiar_type]
 		var/list/progression = get_familiar_progression(familiar_type)
-		var/list/description = list(GLOB.familiar_lore_blurbs[familiar_type])
+		var/list/description_details = list()
 		for(var/stage in progression)
-			description += "[stage] — [progression[stage]]"
+			description_details += "[stage]: [progression[stage]]"
+		if(familiar_type == /mob/living/simple_animal/pet/familiar/void_drakeling)
+			description_details += list(
+				"Consume: Feed on mindless familiars to absorb their essence.",
+				"Fae essence: Flight, Grasp of the Void, and Fey Shroud.",
+				"Infernal essence: Fire and lava immunity and Aberrant Beam.",
+				"Elemental essence: +2 Constitution, Create Stone, and Void Forge.",
+			)
 		var/bond_description = get_familiar_bond_description(familiar_type)
-		if(bond_description)
-			description += "Summoner bond — [bond_description]"
 		var/list/abilities = list()
-		var/datum/status_effect/buff/familiar/buff_type = initial(familiar_type.buff_given)
-		var/atom/movable/screen/alert/buff_alert = buff_type ? initial(buff_type.alert_type) : null
+		var/bond_name
+		if(bond_description)
+			var/datum/status_effect/buff/familiar/buff_type = initial(familiar_type.buff_given)
+			var/atom/movable/screen/alert/buff_alert = initial(buff_type.alert_type)
+			bond_name = buff_alert ? initial(buff_alert.name) : null
+			var/bond_label = bond_name ? "Summoner bond ([bond_name])" : "Summoner bond"
+			description_details += "[bond_label]: [bond_description]"
+			abilities += "Summoner Bond"
 		for(var/ability_name in ability_blurbs)
-			if(ability_name == "Planar Abilities")
-				abilities += ability_blurbs[ability_name]
-			else if(buff_alert && ability_name == initial(buff_alert.name))
-				abilities += "[ability_name]: [ability_blurbs[ability_name]]"
-			else
-				abilities += ability_name
-		if(initial(familiar_type.flight_capable) && initial(familiar_type.familiar_plane) != "fae")
+			if(ability_name != "Planar Abilities" && ability_name != bond_name)
+				abilities |= ability_name
+		abilities |= get_familiar_picker_kit(familiar_type)
+		var/mob/living/carbon/human/species/familiar/player_type = GLOB.familiar_player_types[familiar_type]
+		if(player_type && initial(player_type.flight_capable))
 			abilities |= "Flight"
 		details[name] = list(
-			"description" = jointext(description, "\n"),
+			"description" = GLOB.familiar_lore_blurbs[familiar_type],
+			"description_details" = jointext(description_details, "\n"),
 			"thumbnail" = thumbnail,
 			"subtitle" = jointext(abilities, ", "),
 		)

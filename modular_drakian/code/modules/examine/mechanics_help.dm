@@ -738,7 +738,8 @@
 	if(istype(src, /obj/item/toy/cards/deck/tarot))
 		. += span_info("Use the deck in your hand to shuffle the cards. Draw a card by clicking on it with an empty hand.")
 		return
-	. += span_info(card_table_mode ? "<b>Status:</b> Card table set up." : "<b>Status:</b> Deck packed.")
+	var/deck_status = card_table_mode ? "<b>Status:</b> Card table set up." : "<b>Status:</b> Deck packed."
+	. += span_info(deck_status)
 	. += span_info("<b>Packed deck:</b> Use it in hand to shuffle, or click it with an empty hand to draw a card.")
 	. += span_info("Set the packed deck down and right-click it to set up a Blackjack or Poker table.")
 	. += span_info("Click a set-up deck with an empty hand to open the table. Choose <b>Sit</b> to play or <b>Watch</b> to spectate.")

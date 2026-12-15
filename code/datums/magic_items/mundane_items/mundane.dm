@@ -12,9 +12,7 @@
 /datum/magic_item/mundane/mining
 	name = "mining"
 	description = "It is coated with rock."
-	var/active_item = FALSE
-	var/datum/skill_holder/boosted_skills
-	var/mining_experience_added = 0
+	var/mob/living/active_wearer
 
 /datum/magic_item/mundane/mining/on_hit_structure(obj/item/i, turf/target, mob/living/user)
 	if(istype(target, /obj/item/natural/rock))
@@ -24,29 +22,20 @@
 
 /datum/magic_item/mundane/mining/on_equip(obj/item/i, mob/living/user, slot)
 	. = ..()
-	if(slot != ITEM_SLOT_HANDS || active_item)
+	if(slot != ITEM_SLOT_HANDS || active_wearer)
 		return
-	active_item = TRUE
+	active_wearer = user
+	user.mining_enchantment_ranks++
 	user.change_stat(STATKEY_WIL, 1, REF(src))
-	var/datum/skill_holder/skills = user.ensure_skills()
-	if(skills.get_skill_level(/datum/skill/labor/mining) < SKILL_LEVEL_LEGENDARY)
-		var/datum/skill/mining_skill = GetSkillRef(/datum/skill/labor/mining)
-		var/previous_experience = skills.skill_experience[mining_skill]
-		skills.adjust_skillrank(/datum/skill/labor/mining, 1, TRUE)
-		mining_experience_added = skills.skill_experience[mining_skill] - previous_experience
-		boosted_skills = skills
 	to_chat(user, span_notice("I feel ready to mine!"))
 
 /datum/magic_item/mundane/mining/on_drop(obj/item/i, mob/living/user)
 	. = ..()
-	if(!active_item)
+	if(active_wearer != user)
 		return
-	active_item = FALSE
+	active_wearer = null
+	user.mining_enchantment_ranks--
 	user.change_stat(STATKEY_WIL, 0, REF(src))
-	if(mining_experience_added && !QDELETED(boosted_skills))
-		boosted_skills.adjust_experience(/datum/skill/labor/mining, -mining_experience_added, TRUE)
-	boosted_skills = null
-	mining_experience_added = 0
 	to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/mundane/xylix

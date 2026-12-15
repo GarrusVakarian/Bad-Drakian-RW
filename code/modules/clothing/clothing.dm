@@ -880,7 +880,7 @@ BLIND     // can't see anything
 	wear *= integrity_factor
 	if(damage_flag == "blunt" && protection > 0)
 		wear *= 1 - protection / 200
-	if(weapon?.is_silver && ((smeltresult in list(/obj/item/ingot/aaslag, /obj/item/ingot/decrepit, /obj/item/ingot/gilbranze)) || GetComponent(/datum/component/cursed_item)))
+	if(istype(weapon) && weapon.is_silver && ((smeltresult in list(/obj/item/ingot/aaslag, /obj/item/ingot/decrepit, /obj/item/ingot/gilbranze)) || GetComponent(/datum/component/cursed_item)))
 		var/datum/component/silverbless/blessing = weapon.GetComponent(/datum/component/silverbless)
 		if(blessing?.is_blessed)
 			wear = round(wear * blessing.cursed_item_intdamage)

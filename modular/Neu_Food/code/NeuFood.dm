@@ -143,7 +143,7 @@
 	
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		H.mind.add_sleep_experience(/datum/skill/craft/cooking, H.STAINT * active_recipe.experience_per_step)
+		H.mind?.add_sleep_experience(/datum/skill/craft/cooking, H.STAINT * active_recipe.experience_per_step)
 	if(req_reagent)
 		// Re-verify reagent exists after the timer
 		if(!I.reagents || !I.reagents.has_reagent(req_reagent, req_amt))
