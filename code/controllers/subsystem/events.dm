@@ -85,7 +85,7 @@ SUBSYSTEM_DEF(events)
 // REEEEEEEEE
 /client/proc/forceEvent()
 	set name = "Trigger Event"
-	set category = "Game Master.Events"
+	set category = "-GameMaster-"
 	if(!holder ||!check_rights(R_FUN))
 		return
 	holder.forceEvent(usr)
@@ -95,7 +95,7 @@ SUBSYSTEM_DEF(events)
 
 /client/proc/forceGamemode()
 	set name = "Open Storyteller Panel"
-	set category = "Game Master.Events"
+	set category = "-GameMaster-"
 	if(!holder ||!check_rights(R_FUN))
 		return
 	holder.forceGamemode(usr)

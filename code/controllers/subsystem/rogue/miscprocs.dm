@@ -220,7 +220,7 @@
 // Debug verb
 /mob/living/carbon/human/proc/devotionchange()
 	set name = "(DEBUG)Change Devotion"
-	set category = "Admin.Special"
+	set category = "-Special Verbs-"
 
 	if(!devotion)
 		return FALSE
@@ -233,7 +233,7 @@
 
 /mob/living/carbon/human/proc/devotionreport()
 	set name = "Check Devotion"
-	set category = "RoleUnique.Cleric"
+	set category = "Cleric"
 
 	if(!devotion)
 		return FALSE
@@ -243,7 +243,7 @@
 
 /mob/living/carbon/human/proc/clericpray()
 	set name = "Give Prayer"
-	set category = "RoleUnique.Cleric"
+	set category = "Cleric"
 
 	if(!devotion)
 		return FALSE
@@ -364,7 +364,7 @@
 
 /mob/living/carbon/human/proc/togglecombatawareness()
 	set name = "Toggle Combat Awareness"
-	set category = "RoleUnique.Virtue"
+	set category = "IC"
 
 	if(HAS_TRAIT(src, TRAIT_COMBAT_AWARE))
 		REMOVE_TRAIT(src, TRAIT_COMBAT_AWARE, TRAIT_VIRTUE)

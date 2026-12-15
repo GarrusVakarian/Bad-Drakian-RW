@@ -347,7 +347,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/clientfps = 100//0 is sync
 
-	var/list/emote_favourites = list()
 
 	var/parallax
 

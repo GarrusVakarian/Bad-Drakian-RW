@@ -363,7 +363,7 @@
 
 /mob/dead/new_player/verb/do_rp_prompt()
 	set name = "Lore Primer"
-	set category = "IC.Memory"
+	set category = "IC"
 	client?.lore_primer_guide()
 
 //When you cop out of the round (NB: this HAS A SLEEP FOR PLAYER INPUT IN IT)

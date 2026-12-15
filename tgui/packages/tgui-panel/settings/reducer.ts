@@ -39,13 +39,6 @@ const initialState = {
     activeTab: SETTINGS_TABS[0].id,
   },
   initialized: false,
-  statLinked: false,
-  statFontSize: 16,
-  statTabFontSize: 27,
-  statVerbFontSize: 16,
-  statTabsStyle: 'default',
-  settingsSeen: false,
-  statTabSeen: false,
 } as const;
 
 export function settingsReducer(
@@ -63,13 +56,7 @@ export function settingsReducer(
 
     case loadSettings.type: {
       {
-        if (payload) {
-          payload.settingsSeen ??= true;
-          payload.statTabSeen ??= true;
-        }
         if (payload && (payload.version || 0) < 2) {
-          payload.statLinked = false;
-          payload.statFontSize = 16;
           payload.version = 2;
         }
         // Validate version and/or migrate state

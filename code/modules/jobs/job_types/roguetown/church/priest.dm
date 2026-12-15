@@ -190,7 +190,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 
 /mob/living/carbon/human/proc/coronate_lord()
 	set name = "Coronate"
-	set category = "RoleUnique.Priest"
+	set category = "Priest"
 	if(!mind)
 		return
 	if(world.time < 30 MINUTES)
@@ -233,7 +233,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 
 /mob/living/carbon/human/proc/churchannouncement()
 	set name = "Announcement"
-	set category = "RoleUnique.Priest"
+	set category = "Priest"
 
 	if(stat)
 		return
@@ -279,7 +279,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 
 /mob/living/carbon/human/proc/completesermon()
 	set name = "Sermon"
-	set category = "RoleUnique.Priest"
+	set category = "Priest"
 
 	if (!mind)
 		return
@@ -344,7 +344,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 
 /mob/living/carbon/human/proc/churcheapostasy(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Apostasy"
-	set category = "RoleUnique.Priest"
+	set category = "Priest"
 
 	if (stat)
 		return
@@ -413,7 +413,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 
 /mob/living/carbon/human/proc/churchexcommunicate(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Excommunicate"
-	set category = "RoleUnique.Priest"
+	set category = "Priest"
 
 	if (stat)
 		return
@@ -483,7 +483,7 @@ GLOBAL_LIST_EMPTY(heretical_players)
 code\modules\admin\verbs\divinewrath.dm has a variant with all the gods so keep that updated if this gets any changes.*/
 /mob/living/carbon/human/proc/churchpriestcurse(mob/living/carbon/human/H in GLOB.player_list)
 	set name = "Divine Curse"
-	set category = "RoleUnique.Priest"
+	set category = "Priest"
 
 	if (stat)
 		return

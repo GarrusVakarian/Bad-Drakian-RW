@@ -350,6 +350,8 @@
 // /obj/item signals
 #define COMSIG_ITEM_QUENCHED "item_quenched"					//from base of /obj/item/roguebin/attackby() : (obj/item/I, mob/user, params)
 #define COMSIG_ITEM_ATTACK "item_attack"						//from base of obj/item/attack(): (/mob/living/target, /mob/living/user)
+// To the defender after a melee swing passes reach, miss, and veto checks but before defense: (mob/living/attacker)
+#define COMSIG_MOB_INCOMING_MELEE_ATTACK "incoming_melee_attack"
 #define COMSIG_ITEM_ATTACK_SUCCESS "item_attack_success"		//from base of obj/item/attack(): (/mob/living/target, /mob/living/user) upon successful attacking
 #define COMSIG_ITEM_ENCHANTMENT_HIT "item_enchantment_hit" // Weapon dealt health damage: (target, user).
 #define COMSIG_PROJECTILE_ENCHANTMENT_HIT "projectile_enchantment_hit" // Resolved projectile dealt health damage: (firer, target, angle).

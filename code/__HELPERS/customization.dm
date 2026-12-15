@@ -16,8 +16,8 @@
 		return "#FFFFFF"
 	return eyes.eye_color
 
-/mob/living/carbon/human/proc/get_chest_color()
-	var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
+/mob/living/carbon/human/proc/get_chest_color(obj/item/bodypart/chest)
+	chest ||= get_bodypart(BODY_ZONE_CHEST)
 	if(!chest)
 		return null
 	for(var/marking_name in chest.markings)

@@ -19,8 +19,14 @@
 	)
 	antag_flags = FLAG_FAKE_ANTAG
 
+	var/static/list/assassin_verbs = list(
+		/mob/living/carbon/human/proc/who_targets,
+		/mob/living/carbon/human/proc/address_assassin_mark,
+		/mob/living/carbon/human/proc/draw_graggar_sigil,
+		/mob/living/carbon/human/proc/locate_profane_dagger,
+	)
+
 	var/traits_assassin = list(
-		TRAIT_ASSASSIN,
 		TRAIT_NOSTINK,
 		TRAIT_STEELHEARTED,
 		TRAIT_DODGEEXPERT,
@@ -76,7 +82,7 @@
 
 /mob/living/carbon/human/proc/who_targets() // Verb for the assassin to remember their targets.
 	set name = "Remember Targets"
-	set category = "RoleUnique.Graggar"
+	set category = "Graggar"
 	if(!mind || !HAS_TRAIT(src, TRAIT_ASSASSIN))
 		return
 	mind.recall_targets(src)
@@ -87,7 +93,7 @@
 
 /mob/living/carbon/human/proc/locate_profane_dagger()
 	set name = "Locate Dagger"
-	set category = "RoleUnique.Graggar"
+	set category = "Graggar"
 	var/datum/antagonist/assassin/assassin = mind?.has_antag_datum(/datum/antagonist/assassin)
 	if(!istype(assassin) || !client || incapacitated())
 		return
@@ -124,7 +130,7 @@
 
 /mob/living/carbon/human/proc/draw_graggar_sigil()
 	set name = "Draw Blood Sigil"
-	set category = "RoleUnique.Graggar"
+	set category = "Graggar"
 	if(incapacitated() || stat >= UNCONSCIOUS)
 		return
 	if(!get_bleed_rate())
@@ -178,20 +184,23 @@
 	if(owner.current)
 		for(var/trait in traits_assassin)
 			REMOVE_TRAIT(owner.current, trait, TRAIT_GENERIC)
-		remove_verb(owner.current, /mob/living/carbon/human/proc/address_assassin_mark)
-		remove_verb(owner.current, /mob/living/carbon/human/proc/locate_profane_dagger)
 	if(!silent && owner.current)
 		to_chat(owner.current,"<span class='danger'>The red fog in my mind is fading. I am no longer an [name]!</span>")
 	return ..()
 
-/datum/antagonist/assassin/on_life(mob/user)
-	if(!user)
+/datum/antagonist/assassin/apply_innate_effects(mob/living/mob_override)
+	var/mob/living/carbon/human/body = mob_override || owner?.current
+	if(!istype(body))
 		return
-	var/mob/living/carbon/human/H = user
-	add_verb(H, /mob/living/carbon/human/proc/who_targets)
-	add_verb(H, /mob/living/carbon/human/proc/address_assassin_mark)
-	add_verb(H, /mob/living/carbon/human/proc/draw_graggar_sigil)
-	add_verb(H, /mob/living/carbon/human/proc/locate_profane_dagger)
+	ADD_TRAIT(body, TRAIT_ASSASSIN, REF(src))
+	add_verb(body, assassin_verbs)
+
+/datum/antagonist/assassin/remove_innate_effects(mob/living/mob_override)
+	var/mob/living/carbon/human/body = mob_override || owner?.current
+	if(!istype(body))
+		return
+	REMOVE_TRAIT(body, TRAIT_ASSASSIN, REF(src))
+	remove_verb(body, assassin_verbs)
 
 /datum/antagonist/assassin/roundend_report()
 	var/traitorwin = completed_reckoning
@@ -236,7 +245,7 @@
 	var/list/details = list()
 	for(var/mark_type in options)
 		details[mark_type] = list("description" = assassin_mark_description(mark_type))
-	return tgui_input_list(user, "Choose what the Assassin was hired to do.", "Marked for Reckoning", options, default = default_choice, strict_modern = TRUE, option_details = details, window_height = 380)
+	return tgui_input_list(user, "Choose what the Assassin was hired to do.", "Marked for Reckoning", options, default = default_choice, strict_modern = TRUE, option_details = details, window_width = 1000, window_height = 380)
 
 /proc/get_assassin_mark_type(mob/living/carbon/target)
 	if(QDELETED(target))
@@ -259,7 +268,7 @@
 
 /mob/living/carbon/human/proc/address_assassin_mark(mob/living/carbon/human/target as mob in oview(1))
 	set name = "Address Mark"
-	set category = "RoleUnique.Graggar"
+	set category = "Graggar"
 	var/datum/antagonist/assassin/assassin = mind?.has_antag_datum(/datum/antagonist/assassin)
 	if(!istype(assassin) || !can_address_assassin_mark(target))
 		return

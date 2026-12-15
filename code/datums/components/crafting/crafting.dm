@@ -976,6 +976,7 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 
 
 /client/verb/toggle_legacycraft()
+	set category = "Options"
 	set name = "Toggle legacy craft"
 	set desc = "Toggles between legacy and miacraft"
 	set hidden = 1

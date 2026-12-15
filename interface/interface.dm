@@ -60,7 +60,7 @@
 /client/verb/mentorhelp()
 	set name = "Mentorhelp"
 	set desc = ""
-	set category = "Admin.Admin"
+	set category = "-Admin-"
 	if(mob)
 		var/msg = input("Submit your question to the Voices:", "Mentorhelp Input") as text|null
 		if(msg)
@@ -84,14 +84,14 @@
 /client/verb/recent_changelog()
 	set name = "Recent Changes"
 	set category = "OOC"
-	to_chat(src, "<a href='byond://?command=Open-Changelog' style='display:inline-block;padding:4px 10px;border:1px solid #6f8f5f;border-radius:4px;background:#22331d;color:#d8f0c8;text-decoration:none;'><b>Open Changelog</b></a>")
+	to_chat(src, "<a href='byond://?command=open-changelog' style='display:inline-block;padding:4px 10px;border:1px solid #6f8f5f;border-radius:4px;background:#22331d;color:#d8f0c8;text-decoration:none;'><b>Open Changelog</b></a>")
 	if(GLOB.changelog.len)
 		to_chat(src, "Recent Changes:")
 		for(var/change in GLOB.changelog)
 			to_chat(src, span_info("- [change]"))
 
 /client/verb/open_changelog()
-	set name = "Open Changelog"
+	set name = "open-changelog"
 	set category = "OOC"
 	set hidden = 1
 	if(mob)
@@ -144,7 +144,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 
 /client/verb/set_fixed()
 	set name = "IconSize"
-	set category = "Preferences.Options"
+	set category = "Options"
 
 	if(winget(src, "mapwindow.map", "icon-size") == "64")
 		to_chat(src, "Stretch-to-fit... OK")
@@ -155,7 +155,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 
 /client/verb/set_stretch()
 	set name = "IconScaling"
-	set category = "Preferences.Options"
+	set category = "Options"
 	if(prefs)
 		if(prefs.crt == TRUE)
 			to_chat(src, "CRT mode is on.")
@@ -172,6 +172,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 		sync_character_preview_sampling()
 
 /client/verb/crtmode()
+	set category = "Options"
 	set name = "ToggleCRT"
 	set hidden = 1
 	if(!prefs)
@@ -194,6 +195,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 			S.alpha = 70
 
 /client/verb/grainfilter()
+	set category = "Options"
 	set name = "ToggleGrain"
 	set hidden = 1
 	if(!prefs)
@@ -264,7 +266,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 */
 
 /client/verb/changefps()
-	set category = "Preferences.Options"
+	set category = "Options"
 	set name = "ChangeFPS"
 	if(!prefs)
 		return
@@ -275,6 +277,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 		prefs.save_preferences()
 
 /client/verb/set_picinchat()
+	set category = "Options"
 	set name = "Headshot in Chat"
 	set hidden = 1
 
@@ -299,17 +302,16 @@ Hotkey-Mode: (hotkey-mode must be on)
 	if(GLOB.changelog_tgui.ui_interact(mob) && has_unread_changelog())
 		prefs.lastchangelog = GLOB.changelog_hash
 		prefs.save_preferences()
-		stat_panel?.send_message("read_changelog")
 
 /*
 /client/verb/set_blur()
 	set name = "AAOn"
-	set category = "Preferences.Options"
+	set category = "Options"
 
 	winset(src, "mapwindow.map", "zoom-mode=blur")
 
 /client/verb/set_normal()
 	set name = "AAOff"
-	set category = "Preferences.Options"
+	set category = "Options"
 
 	winset(src, "mapwindow.map", "zoom-mode=normal")*/

@@ -7,6 +7,13 @@
 	else
 		. = ..()
 
+/mob/living/carbon/human/check_emote(message, forced)
+	// Strip All is a timed IC action and uses the verb's own eligibility checks.
+	if(!forced && LOWER_TEXT(message) == "*strip")
+		INVOKE_ASYNC(src, PROC_REF(strip_own_clothing))
+		return TRUE
+	return ..()
+
 /mob/living/carbon/human/GetVoice()
 	if(GetSpecialVoice())
 		return GetSpecialVoice()

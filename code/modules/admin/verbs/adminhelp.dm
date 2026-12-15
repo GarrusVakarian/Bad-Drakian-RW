@@ -93,7 +93,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 /datum/admin_help_tickets/proc/stat_entry()
 	SHOULD_CALL_PARENT(TRUE)
 	var/label = "Open Ticket Manager ([active_tickets.len] active)"
-	return list(list("", "[astatclick.update(label)]", null, REF(astatclick)))
+	stat(null, astatclick.update(label))
 
 //Reassociate still open ticket if one exists
 /datum/admin_help_tickets/proc/ClientLogin(client/C)
@@ -1072,7 +1072,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	adminhelp(msg)
 
 /client/verb/adminhelp(msg as message)
-	set category = "Admin.Admin"
+	set category = "-Admin-"
 	set name = "Adminhelp"
 
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
@@ -1113,7 +1113,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	new /datum/admin_help(msg, src, FALSE)
 
 /client/verb/reopenticket()
-	set category = "Admin.Admin"
+	set category = "-Admin-"
 	set name = "View Ticket"
 	set desc = "Reopen your admin help ticket chat window"
 	
@@ -1291,7 +1291,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 //
 
 /client/proc/open_ticket_panel()
-	set category = "Admin.Admin"
+	set category = "Admin"
 	set name = "Open Ticket Panel"
 	
 	if(!check_rights(R_AHELP))

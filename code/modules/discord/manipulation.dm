@@ -1,5 +1,6 @@
 // Verb to manipulate IDs and ckeys
 /client/proc/discord_id_manipulation()
+	set category = "-Admin-"
 	set name = "Discord Manipulation"
 	set hidden = 1
 

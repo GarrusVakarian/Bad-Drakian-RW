@@ -13,7 +13,8 @@
 	name = "mining"
 	description = "It is coated with rock."
 	var/active_item = FALSE
-	var/max_skill = FALSE
+	var/datum/skill_holder/boosted_skills
+	var/mining_experience_added = 0
 
 /datum/magic_item/mundane/mining/on_hit_structure(obj/item/i, turf/target, mob/living/user)
 	if(istype(target, /obj/item/natural/rock))
@@ -23,27 +24,30 @@
 
 /datum/magic_item/mundane/mining/on_equip(obj/item/i, mob/living/user, slot)
 	. = ..()
-	if(active_item)
+	if(slot != ITEM_SLOT_HANDS || active_item)
 		return
-	if(slot == ITEM_SLOT_HANDS)
-		user.change_stat(STATKEY_WIL, 1)
-		if(user.get_skill_level(/datum/skill/labor/mining)== 6)
-			max_skill = TRUE //they are max level, so we skip giving them skills
-		else
-			user.adjust_skillrank(/datum/skill/labor/mining, 1, TRUE)
-		to_chat(user, span_notice("I feel ready to mine!"))
-		active_item = TRUE
-	else
-		return
+	active_item = TRUE
+	user.change_stat(STATKEY_WIL, 1, REF(src))
+	var/datum/skill_holder/skills = user.ensure_skills()
+	if(skills.get_skill_level(/datum/skill/labor/mining) < SKILL_LEVEL_LEGENDARY)
+		var/datum/skill/mining_skill = GetSkillRef(/datum/skill/labor/mining)
+		var/previous_experience = skills.skill_experience[mining_skill]
+		skills.adjust_skillrank(/datum/skill/labor/mining, 1, TRUE)
+		mining_experience_added = skills.skill_experience[mining_skill] - previous_experience
+		boosted_skills = skills
+	to_chat(user, span_notice("I feel ready to mine!"))
 
 /datum/magic_item/mundane/mining/on_drop(obj/item/i, mob/living/user)
 	. = ..()
-	if(active_item)
-		active_item = FALSE
-		if (!max_skill)
-			user.adjust_skillrank(/datum/skill/labor/mining, -1, TRUE) //stripping them a level since they weren't max
-		user.change_stat(STATKEY_WIL, -1)
-		to_chat(user, span_notice("I feel mundane once more"))
+	if(!active_item)
+		return
+	active_item = FALSE
+	user.change_stat(STATKEY_WIL, 0, REF(src))
+	if(mining_experience_added && !QDELETED(boosted_skills))
+		boosted_skills.adjust_experience(/datum/skill/labor/mining, -mining_experience_added, TRUE)
+	boosted_skills = null
+	mining_experience_added = 0
+	to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/mundane/xylix
 	name = "Xylix's boon"
@@ -57,30 +61,27 @@
 	if(active_item)
 		return
 	else
-		user.STALUC += 1
+		user.change_stat(STATKEY_LCK, 1, REF(src))
 		to_chat(user, span_notice("I feel rather lucky"))
 		active_item = TRUE
 
 /datum/magic_item/mundane/xylix/on_drop(obj/item/i, mob/living/user)
 	if(active_item)
 		active_item = FALSE
-		user.STALUC -= 1
+		user.change_stat(STATKEY_LCK, 0, REF(src))
 		to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/mundane/unyieldinglight
 	name = "unyielding light"
-	description = "It emits a shining light."
-	var/active = FALSE
+	description = "Its light reaches twice as far when lit."
 
-/datum/magic_item/mundane/unyieldinglight/on_use(obj/item/i, mob/living/user)
-	if(!active)
-		active = TRUE
-
-		i.light_color = "#3FBAFD"
-		to_chat(user, span_notice("I grip [i] lightly, and it abruptly lights up with shining light"))
-		i.set_light(TRUE)
-		i.light_outer_range = 6
+/datum/magic_item/mundane/unyieldinglight/on_apply(obj/item/i)
 	. = ..()
+	var/datum/component/overlay_lighting/lighting = i.GetComponent(/datum/component/overlay_lighting)
+	var/outer_range = (lighting?.range || i.light_outer_range) * 2
+	if(lighting)
+		lighting.max_range = max(lighting.max_range, outer_range)
+	i.set_light_range(i.light_inner_range * 2, outer_range)
 
 /datum/magic_item/mundane/holding
 	name = "storage"
@@ -96,7 +97,7 @@
 
 /datum/magic_item/mundane/revealing
 	name = "revealing light"
-	description = "Right-click this item while holding or wearing it to kindle its light or put it out."
+	description = "Right-click this item while holding or wearing it to kindle its white light or put it out."
 	activates_on_right_click = TRUE
 	var/active = FALSE
 

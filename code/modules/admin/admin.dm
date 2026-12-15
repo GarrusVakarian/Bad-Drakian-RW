@@ -281,7 +281,7 @@
 
 /datum/admins/proc/admin_heal(mob/living/M in GLOB.mob_list)
 	set name = "Show Health Panel"
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 
 	if(!check_rights(R_ADMIN))
 		return
@@ -773,7 +773,7 @@
 
 /datum/admins/proc/admin_show_inventory(mob/living/M in GLOB.mob_list)
 	set name = "Show Inventory Panel"
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 
 	if(!check_rights(R_ADMIN))
 		return
@@ -784,7 +784,7 @@
 	holder?.show_inventory_panel(M)
 
 /datum/admins/proc/show_player_panel(mob/M in GLOB.mob_list)
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 	set name = "Show Player Panel"
 	set desc="Edit player (respawn, ban, heal, etc)"
 
@@ -799,7 +799,7 @@
 /datum/admins/proc/admin_revive(mob/living/M in GLOB.mob_list)
 	set name = "Mob - Revive"
 	set desc = "Resuscitate a mob"
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 
 	if(!check_rights())
 		return
@@ -825,7 +825,7 @@
 /datum/admins/proc/admin_sleep(mob/living/M in GLOB.mob_list)
 	set name = "Toggle Sleeping"
 	set desc = "Toggle a mob's sleeping state"
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 
 	if(!check_rights())
 		return
@@ -842,7 +842,7 @@
 /datum/admins/proc/start_vote()
 	set name = "Start Vote"
 	set desc = "Start a vote"
-	set category = "Server"
+	set category = "-Server-"
 
 	if(!check_rights(R_POLL))
 		to_chat(usr, span_warning("You do not have the rights to start a vote."))
@@ -863,6 +863,7 @@
 	SSvote.initiate_vote(type, usr.key)
 
 /datum/admins/proc/adjustpq(mob/living/M in GLOB.mob_list)
+	set category = "-GameMaster-"
 	set name = "Adjust PQ of Anything"
 	set desc = "Adjust a player's PQ"
 	set hidden = 1
@@ -925,7 +926,7 @@
 
 
 /datum/admins/proc/restart()
-	set category = "Server"
+	set category = "-Server-"
 	set name = "Reboot World"
 	set desc="Restarts the world immediately"
 	if (!usr.client.holder)
@@ -960,7 +961,7 @@
 					world.TgsEndProcess()
 
 /datum/admins/proc/end_round()
-	set category = "Server"
+	set category = "-Server-"
 	set name = "End Round"
 	set desc = ""
 
@@ -975,7 +976,7 @@
 
 
 /datum/admins/proc/announce()
-	set category = "Admin.Special"
+	set category = "-Special Verbs-"
 	set name = "Announce"
 	set desc="Announce your desires to the world"
 	if(!check_rights(0))
@@ -990,7 +991,7 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Announce") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/set_admin_notice()
-	set category = "Server"
+	set category = "-Server-"
 	set name = "Set Admin Notice"
 	set desc ="Set an announcement that appears to everyone who joins the server. Only lasts this round"
 	if(!check_rights(0))
@@ -1013,7 +1014,7 @@
 	return
 
 /datum/admins/proc/toggleooc()
-	set category = "Server"
+	set category = "-Server-"
 	set desc="Toggle dis bitch"
 	set name="Toggle OOC"
 	toggle_ooc()
@@ -1022,7 +1023,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle OOC", "[GLOB.ooc_allowed ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleoocdead()
-	set category = "Server"
+	set category = "-Server-"
 	set desc="Toggle dis bitch"
 	set name="Toggle Dead OOC"
 	toggle_dooc()
@@ -1032,7 +1033,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Dead OOC", "[GLOB.dooc_allowed ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/startnow()
-	set category = "Server"
+	set category = "-Server-"
 	set desc="Start the round RIGHT NOW"
 	set name="Start Now"
 	if(SSticker.current_state == GAME_STATE_PREGAME || SSticker.current_state == GAME_STATE_STARTUP)
@@ -1052,7 +1053,7 @@
 	return 0
 
 /datum/admins/proc/toggleenter()
-	set category = "Server"
+	set category = "-Server-"
 	set desc="People can't enter"
 	set name="Toggle Entering"
 	GLOB.enter_allowed = !( GLOB.enter_allowed )
@@ -1066,6 +1067,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Entering", "[GLOB.enter_allowed ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleAI()
+	set category = "-Server-"
 	set desc="People can't be AI"
 	set name="Toggle AI"
 	set hidden = 1
@@ -1080,6 +1082,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle AI", "[!alai ? "Disabled" : "Enabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleaban()
+	set category = "-Server-"
 	set desc="Respawn basically"
 	set name="Toggle Respawn"
 	set hidden = 1
@@ -1095,7 +1098,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Respawn", "[!new_nores ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/delay()
-	set category = "Server"
+	set category = "-Server-"
 	set desc="Delay the game start"
 	set name="Delay pre-game"
 
@@ -1115,7 +1118,7 @@
 		SSblackbox.record_feedback("tally", "admin_verb", 1, "Delay Game Start") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/unprison(mob/M in GLOB.mob_list)
-	set category = "Admin.Admin"
+	set category = "-Admin-"
 	set name = "Unprison"
 	if (is_centcom_level(M.z))
 		SSjob.SendToLateJoin(M)
@@ -1128,7 +1131,7 @@
 ////////////////////////////////////////////////////////////////////////////////////////////////ADMIN HELPER PROCS
 
 /datum/admins/proc/spawn_atom(object as text)
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 	set desc = ""
 	set name = "Spawn"
 
@@ -1201,7 +1204,7 @@
 
 
 /datum/admins/proc/show_traitor_panel(mob/M in GLOB.mob_list)
-	set category = "Admin.Admin"
+	set category = "-Admin-"
 	set desc = ""
 	set name = "Show Traitor Panel"
 
@@ -1230,6 +1233,7 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Tinted Welding Helmets", "[GLOB.tinted_weldhelh ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleguests()
+	set category = "-Server-"
 	set desc="Guests can't enter"
 	set name="Toggle guests"
 	set hidden = 1
@@ -1359,7 +1363,7 @@
 
 
 /client/proc/returntolobby()
-	set category = "Admin.Special"
+	set category = "-Special Verbs-"
 	set name = "Back to Lobby"
 
 	var/mob/living/carbon/human/H = mob
@@ -1416,7 +1420,7 @@
 
 /datum/admins/proc/sleep_view()
 	set name = "inview Sleep"
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 	set hidden = FALSE
 
 	if(!check_rights(R_ADMIN))
@@ -1431,7 +1435,7 @@
 
 /datum/admins/proc/wake_view()
 	set name = "inview Wake"
-	set category = "Game Master.Misc"
+	set category = "-GameMaster-"
 	set hidden = FALSE
 
 	if(!check_rights(R_ADMIN))
@@ -1450,7 +1454,7 @@
 GLOBAL_VAR_INIT(extend_round_timestamp, 0)
 /datum/admins/proc/extend_round()
 	set name = "Extend Round"
-	set category = "Server"
+	set category = "-Server-"
 	set hidden = FALSE
 
 	if(!check_rights(R_ADMIN))

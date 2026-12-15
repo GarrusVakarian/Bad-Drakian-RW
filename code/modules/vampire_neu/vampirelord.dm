@@ -111,7 +111,7 @@
 // NEW VERBS
 /mob/living/carbon/human/proc/demand_submission()
 	set name = "Demand Submission"
-	set category = "RoleUnique.Vampire"
+	set category = "VAMPIRE"
 	var/datum/antagonist/vampire/lord/lord = mind?.has_antag_datum(/datum/antagonist/vampire/lord)
 	if(!lord)
 		return
@@ -139,7 +139,7 @@
 
 /mob/living/carbon/human/proc/punish_spawn()
 	set name = "Punish Minion"
-	set category = "RoleUnique.Vampire"
+	set category = "VAMPIRE"
 
 	if(!clan_position)
 		to_chat(src, span_warning("You have no subordinates to punish."))

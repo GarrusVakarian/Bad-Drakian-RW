@@ -20,10 +20,6 @@ import { setDisplayScaling } from './scaling';
 import { selectSettings } from './selectors';
 import { exportChatSettings } from './settingsImExport';
 
-let statFontTimer: NodeJS.Timeout;
-let statTabsTimer: NodeJS.Timeout;
-let statTabFontTimer: NodeJS.Timeout;
-let statVerbFontTimer: NodeJS.Timeout;
 let overrideRule: HTMLStyleElement;
 let overrideFontFamily: string | undefined;
 let overrideFontSize: string;
@@ -51,51 +47,12 @@ function updateGlobalOverrideRule() {
   document.body.style.setProperty('font-size', overrideFontSize);
 }
 
-function setGlobalFontSize(
-  fontSize: string,
-  statFontSize: string,
-  statLinked: boolean,
-) {
+function setGlobalFontSize(fontSize: string) {
   overrideFontSize = `${fontSize}px`;
-
-  // Used solution from theme.ts
-  clearInterval(statFontTimer);
-  Byond.command(
-    `.output statbrowser:set_font_size ${statLinked ? fontSize : statFontSize}px`,
-  );
-  statFontTimer = setTimeout(() => {
-    Byond.command(
-      `.output statbrowser:set_font_size ${statLinked ? fontSize : statFontSize}px`,
-    );
-  }, 1500);
 }
 
 function setGlobalFontFamily(fontFamily: string) {
   overrideFontFamily = fontFamily === FONTS_DISABLED ? undefined : fontFamily;
-}
-
-function setStatTabsStyle(style: string) {
-  clearInterval(statTabsTimer);
-  Byond.command(`.output statbrowser:set_tabs_style ${style}`);
-  statTabsTimer = setTimeout(() => {
-    Byond.command(`.output statbrowser:set_tabs_style ${style}`);
-  }, 1500);
-}
-
-function setStatTabFontSize(size: number) {
-  clearInterval(statTabFontTimer);
-  Byond.command(`.output statbrowser:set_tab_font_size ${size}px`);
-  statTabFontTimer = setTimeout(() => {
-    Byond.command(`.output statbrowser:set_tab_font_size ${size}px`);
-  }, 1500);
-}
-
-function setStatVerbFontSize(size: number) {
-  clearInterval(statVerbFontTimer);
-  Byond.command(`.output statbrowser:set_verb_font_size ${size}px`);
-  statVerbFontTimer = setTimeout(() => {
-    Byond.command(`.output statbrowser:set_verb_font_size ${size}px`);
-  }, 1500);
 }
 
 export function settingsMiddleware(store) {
@@ -145,17 +102,8 @@ export function settingsMiddleware(store) {
     //   setClientTheme(settings.theme);
     // }
 
-    // Update stat panel settings
-    setStatTabsStyle(settings.statTabsStyle);
-    setStatTabFontSize(settings.statTabFontSize);
-    setStatVerbFontSize(settings.statVerbFontSize);
-
-    // Update global UI font size
-    setGlobalFontSize(
-      settings.fontSize,
-      settings.statFontSize,
-      settings.statLinked,
-    );
+    // Update the chat font.
+    setGlobalFontSize(settings.fontSize);
     setGlobalFontFamily(settings.fontFamily);
     updateGlobalOverrideRule();
 

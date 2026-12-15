@@ -27,13 +27,13 @@
 			real_name = "bat"
 
 /mob/living/carbon/human/species/wildshape/bat/proc/fly_up()
-	set category = "RoleUnique.Winged Form"
+	set category = "Winged Form"
 	set name = "Fly Up"
 
 	try_flight_move(UP)
 
 /mob/living/carbon/human/species/wildshape/bat/proc/fly_down()
-	set category = "RoleUnique.Winged Form"
+	set category = "Winged Form"
 	set name = "Fly Down"
 
 	try_flight_move(DOWN)
@@ -175,26 +175,26 @@
 	regenerate_icons()
 
 /mob/living/carbon/human/species/wildshape/crow/proc/fly_up()
-	set category = "RoleUnique.Winged Form"
+	set category = "Winged Form"
 	set name = "Fly Up"
 
 	try_flight_move(UP)
 
 /mob/living/carbon/human/species/wildshape/crow/proc/fly_down()
-	set category = "RoleUnique.Winged Form"
+	set category = "Winged Form"
 	set name = "Fly Down"
 
 	try_flight_move(DOWN)
 
 /mob/living/carbon/human/species/wildshape/crow/proc/change_stance()
-	set category = "RoleUnique.Winged Form"
+	set category = "Winged Form"
 	set name = "Change Stance"
 
 	sitting = !sitting
 	update_crow_stance()
 
 /mob/living/carbon/human/species/wildshape/crow/proc/crow_caw()
-	set category = "RoleUnique.Winged Form"
+	set category = "Winged Form"
 	set name = "Caw"
 
 	emote("caw", intentional = TRUE, anthro_noise = TRUE)
