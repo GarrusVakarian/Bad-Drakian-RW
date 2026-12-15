@@ -586,6 +586,18 @@ SUBSYSTEM_DEF(gamemode)
 /datum/controller/subsystem/gamemode/proc/make_antag_chance(mob/living/carbon/human/character)
 	return
 
+/// Round Info shows the same elapsed deadline that check_finished uses to start the vote.
+/datum/controller/subsystem/gamemode/proc/get_round_vote_status()
+	if(!SSticker.IsRoundInProgress() || roundvoteend)
+		return null
+	if(istype(SSvote.current_vote, /datum/vote/endround))
+		return "In progress"
+	if(SSticker.roundend_check_paused)
+		return "Paused"
+	if(SSvote.current_vote && STATION_TIME_PASSED() >= GLOB.round_timer)
+		return "Waiting for current vote"
+	return time2text(GLOB.round_timer, "hh:mm", 0)
+
 /datum/controller/subsystem/gamemode/proc/check_finished(force_ending) //to be called by SSticker
 	if(!SSticker.setup_done)
 		return FALSE
