@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "The character sheet's Lore Primer button opens the Encyclopedia and clears the NEW badge."
+  - bugfix: "The Lore Primer badge reappears once for players who dismissed it before the link was fixed."
+  - qol: "Content Toggles shows NEW for the transformation potion consent setting."
