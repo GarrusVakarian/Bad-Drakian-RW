@@ -35,7 +35,7 @@
 
 /datum/component/storage/concrete/roguetown/shoes/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
 	// only shoes can be added
-	if(!(storing.slot_flags & ITEM_SLOT_SHOES))
+	if(!(storing.slot_flags & ITEM_SLOT_SHOES) && !istype(storing, /obj/item/clothing/undergarment))
 		return FALSE
 	// any sort of armoured item is forbidden, it's aesthetic only
 	if(storing.armor?.stab > 0 || storing.armor?.blunt > 0)
@@ -86,7 +86,7 @@
 		return ..()
 	if(attachment_component)
 		var/datum/component/storage/concrete/roguetown/shoes/storage_component = GetComponent(attachment_component)
-		if(storage_component && length(storage_component.item_to_grid_coordinates))
+		if(storage_component?.has_visible_cosmetic_attachments())
 			hide_base = !hide_base
 			var/mob/living/carbon/human/H = user
 			H.update_inv_shoes()
@@ -163,9 +163,11 @@
 	if(attachment_component)
 		AddComponent(attachment_component)
 
-/obj/item/clothing/gloves/roguetown/get_mechanics_examine(mob/user)
+/obj/item/clothing/shoes/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_notice("You can slot in shoes with no armor as cosmetic.")
+	if(attachment_component)
+		. += span_notice("You can slot in shoes with no armor as cosmetic.")
+		. += span_notice("You can tuck underwear and stockings into the cosmetic slot without showing them.")
 
 /obj/item/clothing/shoes/ShiftRightClick(mob/user)
 	if(attachment_component)
@@ -192,9 +194,11 @@
 	if(attachment_component)
 		var/datum/component/storage/concrete/roguetown/our_component = GetComponent(attachment_component)
 		if(our_component && length(our_component.item_to_grid_coordinates))
-			if(hide_base)
+			if(hide_base && our_component.has_visible_cosmetic_attachments())
 				standing.alpha = 0
 			for(var/obj/item/thing as anything in our_component.item_to_grid_coordinates)
+				if(istype(thing, /obj/item/clothing/undergarment))
+					continue
 				var/mutable_appearance/thing_appearance = thing.build_worn_icon(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, clip_mask)
 				thing_appearance.appearance_flags = RESET_COLOR|RESET_ALPHA
 				thing_appearance.pixel_x += standing.pixel_x

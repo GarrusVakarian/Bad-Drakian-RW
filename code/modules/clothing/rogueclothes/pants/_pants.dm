@@ -35,7 +35,7 @@
 
 /datum/component/storage/concrete/roguetown/under/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
 	// we only want aesthetically armor/cloak items, like tabards and shirts, to be addable
-	if(!(storing.slot_flags & ITEM_SLOT_PANTS))
+	if(!(storing.slot_flags & ITEM_SLOT_PANTS) && !istype(storing, /obj/item/clothing/undergarment))
 		return FALSE
 	// don't allow recursive nesting, it must be empty
 	if(length(storing.contents))
@@ -80,6 +80,8 @@
 /obj/item/clothing/under/roguetown/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_notice("You can slot in pants with no armor as cosmetic.")
+	if(attachment_component)
+		. += span_notice("You can tuck underwear and stockings into the cosmetic slot without showing them.")
 	. += span_notice("Middle-click to hide pants as long as you have a cosmetic pants.")
 	. += span_notice("Middle-click to hide tail as long as there are no cosmetic pants in the slot")
 
@@ -110,7 +112,7 @@
 		return
 	if(attachment_component)
 		var/datum/component/storage/concrete/roguetown/under/storage_component = GetComponent(attachment_component)
-		if(storage_component && length(storage_component.item_to_grid_coordinates))
+		if(storage_component?.has_visible_cosmetic_attachments())
 			hide_base = !hide_base
 			H.update_inv_pants()
 			return
@@ -146,9 +148,11 @@
 	if(attachment_component)
 		var/datum/component/storage/concrete/roguetown/our_component = GetComponent(attachment_component)
 		if(our_component && length(our_component.item_to_grid_coordinates))
-			if(hide_base)
+			if(hide_base && our_component.has_visible_cosmetic_attachments())
 				standing.alpha = 0
 			for(var/obj/item/thing as anything in our_component.item_to_grid_coordinates)
+				if(istype(thing, /obj/item/clothing/undergarment))
+					continue
 				var/mutable_appearance/thing_appearance = thing.build_worn_icon(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, clip_mask)
 				thing_appearance.appearance_flags = RESET_COLOR|RESET_ALPHA
 				thing_appearance.pixel_x += standing.pixel_x
