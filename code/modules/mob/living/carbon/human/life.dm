@@ -74,8 +74,9 @@
 	if(advsetup)
 		Stun(50)
 
-	if(mind)
-		mind.sleep_adv.add_stress_cycle(get_stress_amount())
+	if(!QDELETED(mind))
+		var/datum/sleep_adv/advancement = mind.get_sleep_advancement()
+		advancement?.add_stress_cycle(get_stress_amount())
 		for(var/datum/antagonist/A as anything in mind.antag_datums)
 			A.on_life(src)
 
@@ -91,8 +92,7 @@
 				if(world.time > last_sleep + 35 SECONDS) //35 seconds of delay for every progress, letting people wake up before the second sleep removal happens
 					last_sleep = world.time
 					remove_sleep_depravation()
-					if(mind)
-						mind.sleep_adv.advance_cycle()
+					advance_sleep_progression()
 	if(leprosy == 1)
 		adjustToxLoss(2)
 	else if(leprosy == 2)
@@ -491,7 +491,11 @@
 	if(coffin.opened)
 		return
 	remove_status_effect(/datum/status_effect/debuff/vamp_dreams)
-	mind.sleep_adv.advance_cycle()
+	advance_sleep_progression()
+
+/mob/living/carbon/human/proc/advance_sleep_progression()
+	var/datum/sleep_adv/advancement = mind?.get_sleep_advancement()
+	advancement?.advance_cycle()
 
 #undef THERMAL_PROTECTION_HEAD
 #undef THERMAL_PROTECTION_CHEST

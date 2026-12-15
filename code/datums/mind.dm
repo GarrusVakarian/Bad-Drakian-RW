@@ -140,14 +140,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	src.key = key
 	soulOwner = src
 	martial_art = default_martial_art
-	set_assigned_role(SSjob.GetJobType(/datum/job/unassigned))
 	sleep_adv = new /datum/sleep_adv(src)
+	set_assigned_role(SSjob.GetJobType(/datum/job/unassigned))
 
 /datum/mind/Destroy()
 	SSticker.minds -= src
 	GLOB.personal_objective_minds -= src
 	QDEL_NULL(player_card)
-	QDEL_NULL(sleep_adv)
 	QDEL_NULL(language_holder)
 	if(islist(antag_datums))
 		QDEL_LIST(antag_datums)
@@ -160,6 +159,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 			if(carbon_current.last_mind == src)
 				carbon_current.last_mind = null
 	current = null
+	QDEL_NULL(sleep_adv)
 	soulOwner = null
 	martial_art = null
 	champion = null
@@ -1148,8 +1148,19 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	mind.assigned_role = ROLE_PAI
 	mind.special_role = ""
 
+/// Restore progression for a live mind if its auxiliary datum is missing.
+/datum/mind/proc/get_sleep_advancement()
+	if(QDELETED(src))
+		return null
+	if(QDELETED(sleep_adv))
+		if(QDELETED(current) || current.mind != src)
+			return null
+		sleep_adv = new /datum/sleep_adv(src)
+	return sleep_adv
+
 /datum/mind/proc/add_sleep_experience(skill, amt, silent = FALSE, show_xp_popup = TRUE)
-	sleep_adv.add_sleep_experience(skill, amt, silent, show_xp_popup = show_xp_popup)
+	var/datum/sleep_adv/advancement = get_sleep_advancement()
+	advancement?.add_sleep_experience(skill, amt, silent, show_xp_popup = show_xp_popup)
 
 /datum/mind/proc/add_personal_objective(datum/objective/O)
 	if(!istype(O))
