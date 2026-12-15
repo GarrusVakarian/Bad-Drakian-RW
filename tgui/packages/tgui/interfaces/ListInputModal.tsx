@@ -26,6 +26,7 @@ import { Loader } from './common/Loader';
 type OptionDetails = {
   label?: string;
   description: string;
+  description_details?: string;
   cost?: string;
   subtitle?: string;
   thumbnail?: string;
@@ -547,6 +548,11 @@ const ListDisplay = (props) => {
                 <span className="ListInput__OptionDescription">
                   {optionDetails[item]?.description ||
                     'No description available.'}
+                  {!!optionDetails[item]?.description_details && (
+                    <span className="ListInput__OptionCost">
+                      {optionDetails[item].description_details}
+                    </span>
+                  )}
                 </span>
               </>
             ) : (
