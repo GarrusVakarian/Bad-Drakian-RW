@@ -432,11 +432,15 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/allow_unconscious = !radio_freq && (!is_whisper || (speaker && speaker.z == z && (get_dist(src, speaker) in 0 to 1)))
 	if(hypnotic_speech && hypnotic_pending?.capture(src, speaker, message_language, raw_message, radio_freq, message_mode, allow_unconscious))
 		message = span_hypnophrase(message)
+	show_message(message, MSG_AUDIBLE, deaf_message, deaf_type, allow_unconscious = allow_unconscious)
 	if(local_vocal_speech && iscarbon(src) && stat != DEAD && (stat != UNCONSCIOUS || allow_unconscious))
 		var/faith = patron?.associated_faith
 		if((faith == /datum/faith/divine || faith == /datum/faith/old_god) && has_ascendant_speech_highlight(message) && can_hear())
-			add_stress(/datum/stressevent/heard_ascendant_name)
-	show_message(message, MSG_AUDIBLE, deaf_message, deaf_type, allow_unconscious = allow_unconscious)
+			var/datum/stressevent/event = get_stress_event(/datum/stressevent/heard_ascendant_name)
+			var/show_notice = !event || event.time_added + event.timer <= world.time
+			event = add_stress(/datum/stressevent/heard_ascendant_name)
+			if(show_notice && event)
+				to_chat(src, event.desc)
 	return message
 
 /mob/living/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color, list/bark_settings)
