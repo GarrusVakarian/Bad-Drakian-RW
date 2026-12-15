@@ -41,6 +41,8 @@
 	/// Identity and progress deadline of the current action loop.
 	var/panel_action_session = 0
 	var/panel_action_deadline = 0
+	/// Whether the active player has seen the Breathplay Safety cue for this action.
+	var/breathplay_safety_notice_shown = FALSE
 	/// Oxygen-dealing controllers and their active sessions, for a recipient already in oxygen crit.
 	var/list/panel_oxygen_crit_sessions
 	var/obj/item/grabbing/panel_tackle_pin
@@ -1279,8 +1281,14 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return
 	action_target.adjust_panel_oxygen_loss(oxyloss_amt, src)
 
+/datum/sex_controller/proc/notify_breathplay_safety(mob/living/carbon/human/recipient)
+	if(breathplay_safety_notice_shown || !current_action || desire_stop || target != recipient || user == recipient || QDELETED(user))
+		return
+	breathplay_safety_notice_shown = TRUE
+	to_chat(user, span_love("<i>If they faint, they should come round once I let them breathe again.</i>"))
+
 /// Apply panel resistance and cap before the ordinary oxygen health update.
-/mob/living/carbon/human/proc/adjust_panel_oxygen_loss(amount, datum/sex_controller/action_controller, use_damage_event = FALSE)
+/mob/living/carbon/human/proc/adjust_panel_oxygen_loss(amount, datum/sex_controller/action_controller, use_damage_event = FALSE, datum/sex_controller/notice_controller = action_controller)
 	if(amount > 0 && HAS_TRAIT(src, TRAIT_RESILIENT_LOVER))
 		amount /= 3
 	var/oxygen_before
@@ -1304,6 +1312,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			if(!QDELETED(action_controller) && round(oxygen_before - oxygen_cap, DAMAGE_PRECISION) == 0 && holds_panel_oxygen_crit())
 				record_panel_oxygen_session(action_controller, use_damage_event)
 			return FALSE
+		if(damage_multiplier > 0 && stat != DEAD && !(status_flags & GODMODE) && !QDELETED(notice_controller))
+			notice_controller.notify_breathplay_safety(src)
 	var/result = use_damage_event ? apply_damage(amount, OXY) : adjustOxyLoss(amount)
 	if(!isnull(oxygen_before) && getOxyLoss() > oxygen_before && panel_oxygen_at_critical_level())
 		record_panel_oxygen_session(action_controller, use_damage_event)
@@ -2084,6 +2094,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	suppress_action_messages = FALSE
 	desire_stop = FALSE
 	orison_indulgence_notice_shown = FALSE
+	breathplay_safety_notice_shown = FALSE
 	current_action = null
 	bed = null
 	target_on_bed = FALSE
@@ -2699,14 +2710,16 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			target.confused += 25
 			target.OffBalance(30 SECONDS)
 		if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER))
+			var/has_breathplay_safety = HAS_TRAIT(target, TRAIT_PANEL_OXYGEN_SAFETY)
 			if(popwarning == FALSE)
-				to_chat(user, span_danger("I can feel [target]'s brain squishing around my shaft; I may <b><i>END</i></b> them if I keep going."))
+				if(!has_breathplay_safety)
+					to_chat(user, span_danger("I can feel [target]'s brain squishing around my shaft; I may <b><i>END</i></b> them if I keep going."))
 				to_chat(target, span_danger("My... mind feels... fuzzy... [user] needs to... stop..."))
 				popwarning = TRUE
 			if(prob(1))
 				var/list/excluded = get_extreme_content_excluded_mobs(user)
 				user.visible_message(span_userdanger("[user]'s shaft delves too deep into [target]'s ear; a horrible <i>SQLCH</i> is heard as [target] goes limp!"), vision_distance = (do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE), ignored_mobs = excluded)
-				if(HAS_TRAIT(target, TRAIT_PANEL_OXYGEN_SAFETY))
+				if(has_breathplay_safety)
 					target.adjust_panel_oxygen_loss(300, src, use_damage_event = TRUE)
 				else
 					target.apply_damage(300, OXY)
