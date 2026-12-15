@@ -18,6 +18,7 @@ import {
   Stack,
 } from 'tgui-core/components';
 import { isAlphabetic, isNumeric, KEY } from 'tgui-core/keys';
+import { classes } from 'tgui-core/react';
 
 import { InputButtons } from './common/InputButtons';
 import { Loader } from './common/Loader';
@@ -28,6 +29,7 @@ type OptionDetails = {
   cost?: string;
   subtitle?: string;
   thumbnail?: string;
+  scene_quirk?: boolean;
 };
 
 type ListInputData = {
@@ -483,7 +485,7 @@ const ListDisplay = (props) => {
         const key = onSubmit ? item : index;
         const button = (
           <Button
-            className={
+            className={classes([
               onSubmit
                 ? 'candystripe ListInput__StashRow'
                 : hasDetails
@@ -492,8 +494,9 @@ const ListDisplay = (props) => {
                     : 'candystripe ListInput__DetailedRow'
                   : largeWindow
                     ? 'candystripe ListInput__PlainExpandedRow'
-                    : 'candystripe'
-            }
+                    : 'candystripe',
+              optionDetails[item]?.scene_quirk && 'ListInput__SceneQuirk',
+            ])}
             color="transparent"
             captureKeys={!onSubmit}
             fluid

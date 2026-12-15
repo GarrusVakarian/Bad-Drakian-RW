@@ -24,7 +24,7 @@
   .ListInput__OptionName,
   .ListInput__OptionDescription,
   &.ListInput__PlainExpandedRow > .Button__content {
-    color: inherit;
+    color: var(--list-input-selected-option-text, inherit);
   }
 }
 
@@ -117,5 +117,10 @@
 .ListInput__OptionName,
 .ListInput__OptionDescription,
 .ListInput__PlainExpandedRow > .Button__content {
-  color: #aa8f8f;
+  color: var(--list-input-option-text, #aa8f8f);
+}
+
+.ListInput__SceneQuirk {
+  --list-input-option-text: #c49aa4;
+  --list-input-selected-option-text: #ffe5ec;
 }

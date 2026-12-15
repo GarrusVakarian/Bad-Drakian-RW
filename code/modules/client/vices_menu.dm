@@ -2213,7 +2213,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				prompt_text += "\n(Costs [triumph_collateral] TRIUMPHS)"
 			var/mob/quirk_editor = usr
 			var/quirk_editing_slot = default_slot
-			var/choice = tgui_input_list(quirk_editor, prompt_text, "Quirk Selection", quirks_available, option_details = get_customization_picker_details(quirks_available))
+			var/choice = tgui_input_list(quirk_editor, prompt_text, "Quirk Selection", quirks_available, option_details = get_customization_picker_details(quirks_available, tint_scene_quirks = TRUE))
 
 			if(choice in quirks_available)
 				if(!owns_customization(quirk_editor) || default_slot != quirk_editing_slot)
@@ -2879,7 +2879,36 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	return tgui_input_list(editor, "Choose the type of milk your character produces.", "Milk Variety", GLOB.breast_milk_types, previous_choice, option_details = details)
 
 /// Display metadata only; original names remain the authoritative return values.
-/datum/preferences/proc/get_customization_picker_details(list/options, vice_slot = 0)
+/datum/preferences/proc/get_customization_picker_details(list/options, vice_slot = 0, tint_scene_quirks = FALSE)
+	var/static/list/scene_quirk_types = list(
+		/datum/quirk/accursedtastes,
+		/datum/quirk/acquiredtastes,
+		/datum/quirk/bodyshaper,
+		/datum/quirk/clicker_trained,
+		/datum/quirk/dulled_sensitivity,
+		/datum/quirk/endowed_by_baotha,
+		/datum/quirk/erotic_drainer,
+		/datum/quirk/erotic_energy_drainer,
+		/datum/quirk/fabledlover,
+		/datum/quirk/fat_knot,
+		/datum/quirk/heightened_sensitivity,
+		/datum/quirk/high_milk_production,
+		/datum/quirk/high_production,
+		/datum/quirk/hypnotic_gaze,
+		/datum/quirk/hypnotic_presence,
+		/datum/quirk/instant_transform,
+		/datum/quirk/milk_variety,
+		/datum/quirk/orgasmdenier,
+		/datum/quirk/overly_fertile,
+		/datum/quirk/panel_oxygen_safety,
+		/datum/quirk/poppable,
+		/datum/quirk/quick_egg_production,
+		/datum/quirk/quick_load_recovery,
+		/datum/quirk/resilientlover,
+		/datum/quirk/roughlover,
+		/datum/quirk/saccharine_keepsake,
+		/datum/quirk/virgin,
+	)
 	var/list/details = list()
 	for(var/option in options)
 		var/value = options[option]
@@ -2914,7 +2943,12 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				description = replacetext(description, "Costs [pick.triumph_cost] TRIUMPHS.", "")
 		else
 			continue
-		details[option] = list("label" = label, "description" = customization_picker_plain_text(description), "cost" = cost)
+		var/list/detail = list("label" = label, "description" = customization_picker_plain_text(description), "cost" = cost)
+		if(tint_scene_quirks && istype(value, /datum/quirk))
+			var/datum/quirk/quirk = value
+			if(quirk.type in scene_quirk_types)
+				detail["scene_quirk"] = TRUE
+		details[option] = detail
 	return details
 
 /// Render existing description formatting as plain text, never executable HTML.
