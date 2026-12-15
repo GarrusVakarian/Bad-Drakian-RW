@@ -468,7 +468,7 @@ GLOBAL_LIST(teleport_runes)
 
 
 /obj/effect/decal/cleanable/roguerune/arcyne/knowledge
-	name = "Knowledge rune"
+	name = "Knowledge Rune"
 	desc = "arcane symbols pulse upon the ground..."
 	icon_state = "6"
 	invocation = "Thal' un'vethar!"
@@ -593,7 +593,7 @@ GLOBAL_LIST(teleport_runes)
 
 
 /obj/effect/decal/cleanable/roguerune/arcyne/wall
-	name = "wall accession matrix"
+	name = "Wall Accession Matrix"
 	desc = "arcane symbols litter the ground- is that a wall of some sort?"
 	icon_state = "wall"
 	tier = 2
@@ -701,7 +701,7 @@ GLOBAL_LIST(teleport_runes)
 	do_invoke_glow()
 
 /obj/effect/decal/cleanable/roguerune/arcyne/wallgreater
-	name = "fortress accession matrix"
+	name = "Fortress Accession Matrix"
 	desc = "A massive sigil- is that a wall in the center?"
 	icon = 'icons/effects/160x160.dmi'
 	icon_state = "wall"
@@ -798,7 +798,7 @@ GLOBAL_LIST(teleport_runes)
 	do_invoke_glow()
 
 /obj/effect/decal/cleanable/roguerune/arcyne/teleport
-	name = "planar convergence matrix"
+	name = "Planar Convergence Matrix"
 	desc = "A large spiraling sigil that seems to thrum with power."
 	icon = 'icons/effects/160x160.dmi'
 	icon_state = "portal"
@@ -904,7 +904,7 @@ GLOBAL_LIST(teleport_runes)
 		fail_invoke()
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning	//32x32 rune t1(one tile)
-	name = "confinement matrix"
+	name = "Confinement Matrix"
 	desc = "A basic summoning circle. Draw it within seven tiles of a leyline to call creatures through the veil."
 	ritual_number = TRUE
 	icon = 'icons/effects/leyline_matrix_lesser.dmi'
@@ -927,7 +927,7 @@ GLOBAL_LIST(teleport_runes)
 	rune_in_use = FALSE
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/mid// 96x96 rune t2(3x3 tile)
-	name = "sealate confinement matrix"
+	name = "Sealate Confinement Matrix"
 	desc = "An adept summoning circle that can call more dangerous creatures through a leyline."
 	icon = 'icons/effects/leyline_matrices.dmi'
 	icon_state = "summonmid"
@@ -939,7 +939,7 @@ GLOBAL_LIST(teleport_runes)
 	can_be_scribed = TRUE
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/adv	//160x160 rune t2(5x5 tile)
-	name = "warded sealate confinement matrix"
+	name = "Warded Sealate Confinement Matrix"
 	desc = "A warded summoning circle. Its greater encounters require two arcyne chanters."
 	icon = 'icons/effects/leyline_matrices.dmi'
 	icon_state = "summonadv"
@@ -951,7 +951,7 @@ GLOBAL_LIST(teleport_runes)
 	can_be_scribed = TRUE
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/max	//224x224 rune t3(7x7 tile)
-	name = "noc's eye warded sealate confinement matrix"
+	name = "Noc's Eye Warded Sealate Confinement Matrix"
 	desc = "A grand summoning circle marked with Noc's eye. Its strongest encounters require three arcyne chanters."
 	icon = 'icons/effects/leyline_matrices.dmi'
 	icon_state = "summonmax"
