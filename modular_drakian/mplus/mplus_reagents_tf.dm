@@ -26,12 +26,12 @@
 
 // FemaleFrame, gives you a female frame and she/her pronouns.
 /datum/reagent/medicine/body_altering/transformation/femafra
-	name = "Male Frame"
+	name = "Female Frame"
 	description = "Gives you a masculine frame and female pronouns."
 	color = "#FF7AA2"
 	taste_description = "estrogen"
 
-/datum/reagent/medicine/body_altering/transformation/mafra/on_mob_life(mob/living/carbon/M)
+/datum/reagent/medicine/body_altering/transformation/femafra/on_mob_life(mob/living/carbon/M)
 	..()
 	if(!consume_dosage(M))
 		return

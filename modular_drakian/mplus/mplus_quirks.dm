@@ -11,7 +11,7 @@
 	name = "Body Transformer"
 	desc = "I have stashed away a set of vials that will allow me to change my form to male, female, dickgirl or hermaphrodite as needed."
 	custom_text = "Adds a Bag of Instant Transformation Potions containing a set of draughts -- which can be used to turn yourself into a man, a woman, a dickgirl or a hermaphrodite -- to your stash."
-	added_stashed_items = list("Bag of Instant Transformation Potions" = /obj/item/storage/roguebag/body_altering_potions)
+	added_stashed_items = list("Bag of Instant Transformation Potions" = /obj/item/storage/roguebag/instant_transformation_potions)
 	point_cost = 2
 
 // Quirk for a bag with a bunch of estrogen and testosterone in it.

@@ -42,20 +42,20 @@
 
 // Removes the mob's penis, if it has one.
 /datum/reagent/medicine/body_altering/proc/remove_dick(mob/living/carbon/M)
-	remove_organ(ORGAN_SLOT_PENIS)
+	remove_organ(M, ORGAN_SLOT_PENIS)
 
 // Removes the mob's boobs, if it has any.
 // I don't think this function will be used, since you can just set their size to minimum to make them have a flat chest. Basically the same thing.
 /datum/reagent/medicine/body_altering/proc/remove_boobs(mob/living/carbon/M)
-	remove_organ(ORGAN_SLOT_BREASTS)
+	remove_organ(M, ORGAN_SLOT_BREASTS)
 
 // Removes the mob's vagina, if it has one.
 /datum/reagent/medicine/body_altering/proc/remove_pussy(mob/living/carbon/M)
-	remove_organ(ORGAN_SLOT_VAGINA)
+	remove_organ(M, ORGAN_SLOT_VAGINA)
 
 // Removes the mob's balls, if it has any.
 /datum/reagent/medicine/body_altering/proc/remove_balls(mob/living/carbon/M)
-	remove_organ(ORGAN_SLOT_TESTICLES)
+	remove_organ(M, ORGAN_SLOT_TESTICLES)
 
 // Returns the organ_dna attached to the specified customizer_type for the given mob.
 // Returns null if the mob has no client or if the client has no prefs or if the mob is not a human.

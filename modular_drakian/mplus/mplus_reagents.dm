@@ -56,7 +56,7 @@
 /datum/reagent/medicine/body_altering/womanne
 	name = "Breast Enhancer"
 	description = "Increases the size of your boobs. Grows boobs if you don't have any."
-	color = "#FFC0CB"
+	color = "#FF7AA2"
 	taste_description = "estrogen"
 
 /datum/reagent/medicine/body_altering/womanne/on_mob_life(mob/living/carbon/M)

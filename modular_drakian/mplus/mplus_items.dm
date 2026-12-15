@@ -195,6 +195,24 @@
 // A bag full of hormones.
 /obj/item/storage/roguebag/hormone_pills
 	populate_contents = list(
-		/obj/item/reagent_containers/food/snacks/estrogen = 10,
-		/obj/item/reagent_containers/food/snacks/testosterone = 10
+		/obj/item/reagent_containers/food/snacks/estrogen,
+		/obj/item/reagent_containers/food/snacks/estrogen,
+		/obj/item/reagent_containers/food/snacks/estrogen,
+		/obj/item/reagent_containers/food/snacks/estrogen,
+		/obj/item/reagent_containers/food/snacks/estrogen,
+		/obj/item/reagent_containers/food/snacks/estrogen,
+		/obj/item/reagent_containers/food/snacks/estrogen,
+		/obj/item/reagent_containers/food/snacks/estrogen,
+		/obj/item/reagent_containers/food/snacks/estrogen,
+		/obj/item/reagent_containers/food/snacks/estrogen,
+		/obj/item/reagent_containers/food/snacks/testosterone,
+		/obj/item/reagent_containers/food/snacks/testosterone,
+		/obj/item/reagent_containers/food/snacks/testosterone,
+		/obj/item/reagent_containers/food/snacks/testosterone,
+		/obj/item/reagent_containers/food/snacks/testosterone,
+		/obj/item/reagent_containers/food/snacks/testosterone,
+		/obj/item/reagent_containers/food/snacks/testosterone,
+		/obj/item/reagent_containers/food/snacks/testosterone,
+		/obj/item/reagent_containers/food/snacks/testosterone,
+		/obj/item/reagent_containers/food/snacks/testosterone
 	)
