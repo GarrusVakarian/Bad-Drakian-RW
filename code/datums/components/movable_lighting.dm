@@ -2,6 +2,7 @@
 #define LIGHTING_ON (1<<0)
 ///Is the parent attached to something else, its loc? Then we need to keep an eye of this.
 #define LIGHTING_ATTACHED (1<<1)
+#define MAX_LIGHT_MASK_RANGE 6
 
 #define GET_PARENT (parent_attached_to || parent)
 
@@ -24,6 +25,8 @@
 /datum/component/overlay_lighting
 	///How far the light reaches, float.
 	var/range = 1
+	/// Extended lights scale the largest mask beyond the normal range limit.
+	var/max_range = MAX_LIGHT_MASK_RANGE
 	///Ceiling of range, integer without decimal entries.
 	var/lumcount_range = 0
 	///How much this light affects the dynamic_lumcount of turfs.
@@ -279,8 +282,9 @@
 		return
 	if(range == 0)
 		turn_off()
-	range = clamp(CEILING(new_outer_range, 0.5), 1, 6)
-	var/pixel_bounds = ((range - 1) * 64) + 32
+	range = clamp(CEILING(new_outer_range, 0.5), 1, max_range)
+	var/mask_range = min(range, MAX_LIGHT_MASK_RANGE)
+	var/pixel_bounds = ((mask_range - 1) * 64) + 32
 	lumcount_range = CEILING(range, 1)
 	visible_mask.icon = light_overlays["[pixel_bounds]"]
 	if(pixel_bounds == 32)
@@ -288,9 +292,15 @@
 		return
 	var/offset = (pixel_bounds - 32) * 0.5
 	var/matrix/transform = new
+	if(range > mask_range)
+		var/scaled_bounds = ((range - 1) * 64) + 32
+		transform.Scale(scaled_bounds / pixel_bounds)
 	transform.Translate(-offset, -offset)
 	visible_mask.transform = transform
 	if(overlay_lighting_flags & LIGHTING_ON)
+		if(max_range > MAX_LIGHT_MASK_RANGE && current_holder)
+			LAZYSET(current_holder.affected_dynamic_lights, src, lumcount_range + 1)
+			current_holder.update_dynamic_luminosity()
 		make_luminosity_update()
 
 
@@ -365,4 +375,5 @@
 
 #undef LIGHTING_ON
 #undef LIGHTING_ATTACHED
+#undef MAX_LIGHT_MASK_RANGE
 #undef GET_PARENT

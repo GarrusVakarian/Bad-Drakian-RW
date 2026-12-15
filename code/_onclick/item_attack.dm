@@ -256,6 +256,9 @@
 	else if(_attacker_signal & COMPONENT_ITEM_NO_DEFENSE)
 		override_status = ATTACK_OVERRIDE_NODEFENSE
 
+	if(!user.used_intent.tranged)
+		SEND_SIGNAL(M, COMSIG_MOB_INCOMING_MELEE_ATTACK, user)
+
 	if(override_status != ATTACK_OVERRIDE_NODEFENSE)
 		if(M.checkdefense(user.used_intent, user))
 			return
