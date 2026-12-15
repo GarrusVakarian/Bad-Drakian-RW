@@ -837,7 +837,11 @@ GLOBAL_VAR_INIT(mobids, 1)
 			if(cached)
 				stat(null, "Next Map: [cached.map_name]")
 			stat(null, "ROUND ID: [GLOB.rogue_round_id ? GLOB.rogue_round_id : "NULL"]")
-			stat(null, "ROUND TIME: [time2text(STATION_TIME_PASSED(), "hh:mm:ss", 0)] [world.time - SSticker.round_start_time]")
+			var/round_time = "ROUND TIME: [time2text(STATION_TIME_PASSED(), "hh:mm:ss", 0)] [world.time - SSticker.round_start_time]"
+			var/vote_status = SSgamemode.get_round_vote_status()
+			if(vote_status)
+				round_time += " | VOTE: [vote_status]"
+			stat(null, round_time)
 
 			if(SSgamemode.roundvoteend)
 				stat("ROUND END: [DisplayTimeText(time_left)]")
