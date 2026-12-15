@@ -13,7 +13,9 @@
 /datum/vote/endround/finalize_vote(winning_option)
 	if(winning_option == "Continue Playing")
 		log_game("LOG VOTE: CONTINUE PLAYING AT [REALTIMEOFDAY]")
-		GLOB.round_timer = STATION_TIME_PASSED() + ROUND_EXTENSION_TIME
+		// Keep the scheduled cadence and skip any deadlines that have already passed.
+		var/elapsed_since_deadline = STATION_TIME_PASSED() - GLOB.round_timer
+		GLOB.round_timer += ROUND_EXTENSION_TIME + max(0, FLOOR(elapsed_since_deadline, ROUND_EXTENSION_TIME))
 		return
 
 	log_game("LOG VOTE: ROUNDVOTEEND [REALTIMEOFDAY]")
