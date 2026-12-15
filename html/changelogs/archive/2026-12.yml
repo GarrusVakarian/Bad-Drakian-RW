@@ -1065,3 +1065,7 @@
       their glossary tooltips. Tennites and Psydonites gain brief stress when they
       hear the names spoken.
   - sound: Add Mggaow to the Wild Tongue emotes in Noises.
+  - qol: Round Info shows when the next extension vote is due.
+  - bugfix: Voting to continue now moves the scheduled vote time back by 30 minutes.
+  - qol: Breathplay Safety gives your partner a private cue when the action starts
+      affecting your breathing.

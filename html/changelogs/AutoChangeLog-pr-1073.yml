@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Round Info shows when the next extension vote is due."
-  - bugfix: "Voting to continue now moves the scheduled vote time back by 30 minutes."
