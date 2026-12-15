@@ -406,8 +406,14 @@
 		if(bond_description)
 			description_details += "Summoner bond: [bond_description]"
 		var/list/abilities = list()
+		var/bond_name
+		if(bond_description)
+			var/datum/status_effect/buff/familiar/buff_type = initial(familiar_type.buff_given)
+			var/atom/movable/screen/alert/buff_alert = initial(buff_type.alert_type)
+			bond_name = buff_alert ? initial(buff_alert.name) : null
+			abilities += bond_name ? "Summoner Bond: [bond_name]" : "Summoner Bond"
 		for(var/ability_name in ability_blurbs)
-			if(ability_name != "Planar Abilities")
+			if(ability_name != "Planar Abilities" && ability_name != bond_name)
 				abilities |= ability_name
 		abilities |= get_familiar_picker_kit(familiar_type)
 		var/mob/living/carbon/human/species/familiar/player_type = GLOB.familiar_player_types[familiar_type]
