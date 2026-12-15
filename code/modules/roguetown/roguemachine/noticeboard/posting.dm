@@ -68,31 +68,36 @@
 		return null
 	var/datum/noticeboard_posting/existing = noticeboard_find_post_by_truename(tier, poster.real_name)
 	if(existing)
-		noticeboard_remove_posting(existing)
+		noticeboard_remove_posting(existing, refresh_boards = FALSE)
 	var/datum/noticeboard_posting/new_post = new(tier, title, body, poster_name, poster_title, poster.real_name, poster.job)
 	target_list += new_post
 	// ES: reset the "have I seen the newest posting" tracker so examine() flags it again.
 	GLOB.board_viewers = list()
 	if(tier == POSTING_TIER_NOTICE)
 		new_post.expiry_timer_id = addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(noticeboard_remove_posting), new_post), NOTICEBOARD_NOTICE_LIFETIME, TIMER_STOPPABLE)
-	noticeboard_broadcast_post_change(poster)
+	noticeboard_broadcast_post_change(poster, new_post)
 	return new_post
 
-/proc/noticeboard_remove_posting(datum/noticeboard_posting/post)
+/proc/noticeboard_remove_posting(datum/noticeboard_posting/post, refresh_boards = TRUE)
 	if(!post)
 		return
 	var/list/target_list = noticeboard_get_list_for_tier(post.tier)
 	if(target_list)
 		target_list -= post
 	qdel(post)
-	noticeboard_broadcast_post_change()
+	if(refresh_boards)
+		noticeboard_broadcast_post_change()
 
-/proc/noticeboard_broadcast_post_change(mob/excluding)
+/proc/noticeboard_broadcast_post_change(mob/excluding, datum/noticeboard_posting/new_post)
 	var/turf/excluding_turf = excluding ? get_turf(excluding) : null
+	var/announcement
+	if(new_post)
+		var/posting_kind = new_post.tier == POSTING_TIER_LISTING ? "standing listing" : "notice"
+		announcement = span_boldnotice("A zad delivers a new [posting_kind] to the board. “[html_encode(new_post.title)]” is ready to read.")
 	for(var/obj/structure/roguemachine/noticeboard/board in SSroguemachine.noticeboards)
 		board.update_icon()
 		SStgui.update_uis(board)
-		if(excluding_turf && get_dist(board, excluding_turf) <= 1)
+		if(!announcement || (excluding_turf && get_dist(board, excluding_turf) <= 1))
 			continue
 		playsound(board, 'sound/ambience/noises/birds (7).ogg', 50, FALSE, -1)
-		board.visible_message(span_smallred("A ZAD lands, delivering a new posting!"))
+		board.visible_message(announcement)
