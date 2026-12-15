@@ -131,3 +131,18 @@
 			html += "<p><strong>[html_encode(entry.name)]</strong> (Tier [entry.tier])<br>[html_encode(initial(scroll.desc))]</p>"
 		qdel(entry)
 	return html.Join()
+
+/datum/book_entry/enchanting/arcane_runes
+	name = "07. Arcane Runes"
+
+/datum/book_entry/enchanting/arcane_runes/inner_book_html(mob/user)
+	var/list/html = list()
+	for(var/obj/effect/decal/cleanable/roguerune/arcyne/rune as anything in GLOB.arcyne_rune_guides)
+		var/list/guide = GLOB.arcyne_rune_guides[rune]
+		html += "<p><strong>[html_encode(initial(rune.name))]</strong> (Tier [initial(rune.tier)])<br>[html_encode(initial(rune.desc))]<br>[html_encode(guide["purpose"])]</p>"
+		html += "<ol>"
+		var/list/steps = guide["steps"]
+		for(var/step in steps)
+			html += "<li>[html_encode(step)]</li>"
+		html += "</ol>"
+	return html.Join()
