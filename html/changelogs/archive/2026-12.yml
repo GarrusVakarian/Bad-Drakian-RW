@@ -1034,3 +1034,34 @@
       timing easier to read.
   - bugfix: Move Hiss, PHiss, and Chitter back into the Noises tab.
   - bugfix: Equip or Store All can hang items from a belt equipped in the same batch.
+  - qol: The Dreamwalker latejoin entry now uses the same compact layout as Werewolf.
+  - bugfix: The Warden Master's Oath axe and the Necran Templar's Respite greataxe
+      display their proper sprites when held, wielded, or sheathed in a greatweapon
+      strap.
+  - bugfix: Restore missing sleep advancement so characters can earn cooking XP and
+      progress through sleep again.
+  - bugfix: Prevent projectile hits from aborting normal armor wear.
+  - bugfix: Fix playing-card deck Mechanics help and let players correct oversized
+      text submissions.
+  - bugfix: Flying familiars use Fly Down when clicking the opening below them and
+      keep their flight and normal movement speed after descending.
+  - bugfix: Climbing preserves the climber's existing movement flags.
+  - qol: Underwear and stockings can be tucked into existing cosmetic slots on armor,
+      shirt-slot gear, pants, boots, and gloves without showing on the outfit.
+  - bugfix: The Rough Lover quirk now carries Bed Breaker into Beast Form and Lesser
+      Shapeshift.
+  - rscadd: Sui Dust can be offered to an adjacent character who has enabled Transformation
+      Drugs. The recipient chooses any changes.
+  - rscadd: The 2 Q-Point Sui Dust Stash quirk adds three doses to your starting stash.
+  - bugfix: Transformation Drugs consent saves across reconnects and also applies
+      to self-use of Sui Dust.
+  - bugfix: Sui Dust can select either supported frame and spends a dose only if it
+      changes the recipient after the final delay.
+  - qol: The Sui Dust Stash and Dream Dust quirks explain what their starting items
+      do.
+  - qol: Examine Zizo's Bane and other grindable ingredients for tool and output instructions
+      in Mechanics.
+  - rscadd: Zizo, Graggar, Matthios, and Baotha appear in red in speech chat and keep
+      their glossary tooltips. Tennites and Psydonites gain brief stress when they
+      hear the names spoken.
+  - sound: Add Mggaow to the Wild Tongue emotes in Noises.

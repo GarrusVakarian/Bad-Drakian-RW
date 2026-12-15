@@ -404,7 +404,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		return FALSE
 	return TRUE
 
-/mob/living/Hear(message, atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, message_mode, original_message, hypnotic_speech = FALSE, voice_color)
+/mob/living/Hear(message, atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, message_mode, original_message, hypnotic_speech = FALSE, voice_color, local_vocal_speech = FALSE)
 	. = ..()
 	if(!client)
 		return
@@ -433,6 +433,14 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	if(hypnotic_speech && hypnotic_pending?.capture(src, speaker, message_language, raw_message, radio_freq, message_mode, allow_unconscious))
 		message = span_hypnophrase(message)
 	show_message(message, MSG_AUDIBLE, deaf_message, deaf_type, allow_unconscious = allow_unconscious)
+	if(local_vocal_speech && iscarbon(src) && stat != DEAD && (stat != UNCONSCIOUS || allow_unconscious))
+		var/faith = patron?.associated_faith
+		if((faith == /datum/faith/divine || faith == /datum/faith/old_god) && has_ascendant_speech_highlight(message) && can_hear())
+			var/datum/stressevent/event = get_stress_event(/datum/stressevent/heard_ascendant_name)
+			var/show_notice = !event || event.time_added + event.timer <= world.time
+			event = add_stress(/datum/stressevent/heard_ascendant_name)
+			if(show_notice && event)
+				to_chat(src, event.desc)
 	return message
 
 /mob/living/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color, list/bark_settings)
@@ -507,6 +515,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 					if(!(listener in listening))
 						listening[listener] = "v"
 	var/alist/admin_listeners = alist()
+	var/list/admin_only_listeners
 	var/do_ghost_protection = has_ghost_protection(src)
 	if(Zs_all)
 		for(var/mob/potential_listener as anything in GLOB.player_list)
@@ -535,6 +544,8 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 				continue
 		if(!is_in_zweb(src.z,observer.z))
 			continue
+		if(!(observer in listening))
+			LAZYADD(admin_only_listeners, observer)
 		listening |= observer
 		admin_listeners[observer] = TRUE
 	if(do_ghost_protection) // don't loop over the whole listening list unless we really have to
@@ -554,6 +565,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/list/heard_message = list()
 
 	var/rendered = compose_message(src, message_language, message, null, spans, message_mode, voice_color = voice_color)
+	var/is_vocal_speech = message_language && !(initial(message_language.flags) & TONGUELESS_SPEECH)
 	var/alist/speaker_ceiling_nearby = alist()
 	if(Zs_too && !Zs_all && !speaker_has_ceiling && speaker_ceiling) // only generate this lookup if we need it
 		// can't just check for living, ghosts want to hear too
@@ -594,11 +606,13 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			var/datum/species/dullahan/target_species = target.dna?.species
 			if(istype(target_species) && target_species.headless)
 				tocheck = target_species.my_head
-		if(eavesdrop_range && get_dist(source, tocheck) > message_range+keenears && !(admin_listeners[AM]))
+		var/is_eavesdropping = eavesdrop_range && get_dist(source, tocheck) > message_range + keenears
+		if(is_eavesdropping && !admin_listeners[AM])
 			AM.Hear(eavesrendered, src, message_language, eavesdropping, null, spans, message_mode, original_message, FALSE, voice_color)
 			heard_message += AM
 		else
-			AM.Hear(rendered, src, message_language, highlighted_message || message, null, spans, message_mode, original_message, TRUE, voice_color)
+			var/local_vocal_speech = is_vocal_speech && !is_eavesdropping && !(admin_only_listeners && (AM in admin_only_listeners))
+			AM.Hear(rendered, src, message_language, highlighted_message || message, null, spans, message_mode, original_message, TRUE, voice_color, local_vocal_speech)
 			heard_message += AM
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_LIVING_SAY_SPECIAL, src, message)
 
