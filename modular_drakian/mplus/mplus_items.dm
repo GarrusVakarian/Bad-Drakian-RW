@@ -130,9 +130,38 @@
 // Estrogen and testosterone pills.
 
 // Estrogen pills.
-
+/obj/item/reagent_containers/food/snacks/estrogen
+	name = "estrogen pill"
+	desc = "A pill containing estrogen. Will make you more effeminate."
+	icon = 'modular_drakian/mplus/chemical.dmi'
+	icon_state = "pill10"
+	faretype = FARE_NEUTRAL
+	fried_type = null
+	bitesize = 1
+	slice_path = null
+	tastes = list("estrogen" = 1)
+	w_class = WEIGHT_CLASS_TINY
+	rotprocess = null
+	list_reagents = list(/datum/reagent/medicine/body_altering/estrogen = 5)
+	drop_sound = 'sound/foley/dropsound/gen_drop.ogg'
+	eat_effect = null
 
 // Testosterone pills.
+/obj/item/reagent_containers/food/snacks/testosterone
+	name = "testosterone pill"
+	desc = "A pill containing testosterone. Will make you more masculine."
+	icon = 'modular_drakian/mplus/chemical.dmi'
+	icon_state = "pill8"
+	faretype = FARE_NEUTRAL
+	fried_type = null
+	bitesize = 1
+	slice_path = null
+	tastes = list("testosterone" = 1)
+	w_class = WEIGHT_CLASS_TINY
+	rotprocess = null
+	list_reagents = list(/datum/reagent/medicine/body_altering/testosterone = 5)
+	drop_sound = 'sound/foley/dropsound/gen_drop.ogg'
+	eat_effect = null
 
 
 // Bags holding these various potions and vials.
@@ -161,4 +190,11 @@
 		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/transformation/becowoma,
 		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/transformation/becodigi,
 		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/transformation/becoher
+	)
+
+// A bag full of hormones.
+/obj/item/storage/roguebag/hormone_pills
+	populate_contents = list(
+		/obj/item/reagent_containers/food/snacks/estrogen = 10,
+		/obj/item/reagent_containers/food/snacks/testosterone = 10
 	)

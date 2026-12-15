@@ -13,3 +13,11 @@
 	custom_text = "Adds a Bag of Instant Transformation Potions containing a set of draughts -- which can be used to turn yourself into a man, a woman, a dickgirl or a hermaphrodite -- to your stash."
 	added_stashed_items = list("Bag of Instant Transformation Potions" = /obj/item/storage/roguebag/body_altering_potions)
 	point_cost = 2
+
+// Quirk for a bag with a bunch of estrogen and testosterone in it.
+/datum/quirk/hormoneexpert
+	name = "Hormone Expert"
+	desc = "I have stashed away a bunch of hormone pills, able to make people more feminine or more masculine."
+	custom_text = "Adds a Bag of Hormone Pills, containing a bunch of estrogen and testosterone, to your stash."
+	added_stashed_items = list("Bag of Hormone Pills" = /obj/item/storage/roguebag/hormone_pills)
+	point_cost = 1

@@ -402,6 +402,8 @@
 				owner.toggle_milkable()
 			if("transform_druggable")
 				owner.toggle_transform_druggable()
+			if("body_transform_druggable")
+				owner.toggle_body_transform_druggable()
 			if("stat_drainable")
 				owner.toggle_stat_drainable()
 			if("cumflation_content")
@@ -1062,7 +1064,7 @@
 		return
 	to_chat(src, "Other players can no longer milk you.")
 
-/client/verb/toggle_transform_druggable() // Toggles transformation reagents.
+/client/verb/toggle_transform_druggable() // Toggles feature transformation reagents.
 	set category = "Options"
 	set name = "Toggle Transform Drugs"
 	set hidden = 1
@@ -1071,7 +1073,20 @@
 	prefs.transform_druggable = !prefs.transform_druggable
 	prefs.save_preferences()
 	if(prefs.transform_druggable)
-		to_chat(src, "Your character's body can now be altered by taking various drugs.")
+		to_chat(src, "Your character's features can now be altered by taking various drugs.")
+		return
+	to_chat(src, "Your character's features can no longer be altered by taking various drugs.")
+
+/client/verb/toggle_body_transform_druggable() // Toggles body transformation reagents.
+	set category = "Options"
+	set name = "Toggle Body Transformation Drugs"
+	set hidden = 1
+	if(!prefs)
+		return
+	prefs.body_transform_druggable = !prefs.body_transform_druggable
+	prefs.save_preferences()
+	if(prefs.body_transform_druggable)
+		to_chat(src, "Your character's body (and pronouns) can now be altered by taking various drugs.")
 		return
 	to_chat(src, "Your character's body can no longer be altered by taking various drugs.")
 

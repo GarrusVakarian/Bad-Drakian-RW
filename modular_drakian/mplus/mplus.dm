@@ -93,7 +93,7 @@
 // If the passed size is null (but not 0), then the preferences-defined size will be used.
 // Any already-present penis will be removed.
 /datum/reagent/medicine/body_altering/proc/add_dick(mob/living/carbon/M, size = null)
-	remove_penis(M)
+	remove_dick(M)
 	var/obj/item/organ/penis/penis_new = create_pref_customized_organ(M, /datum/customizer_entry/organ/penis, /datum/organ_dna/penis, /obj/item/organ/penis)
 
 	if(!isnull(size))
@@ -138,5 +138,3 @@
 
 	testicles_new.Insert(M, TRUE, FALSE)
 	M.update_body()
-
-
