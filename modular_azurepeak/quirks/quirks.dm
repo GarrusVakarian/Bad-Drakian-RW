@@ -314,6 +314,17 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 /datum/quirk/hobbyistmusician/apply_to_human(mob/living/carbon/human/recipient)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/customization_trait, pick_stashed_instrument), recipient), 50)
 
+/datum/quirk/sui_dust_stash
+	name = "Sui Dust Stash"
+	desc = "I've set aside a few doses of the dust of self."
+	point_cost = 2
+	custom_text = "Three doses of Sui Dust are available from your starting stash."
+	added_stashed_items = list(
+		"Sui Dust (1 of 3)" = /obj/item/alch/transisdust,
+		"Sui Dust (2 of 3)" = /obj/item/alch/transisdust,
+		"Sui Dust (3 of 3)" = /obj/item/alch/transisdust,
+	)
+
 /datum/quirk/largeframe
 	added_traits = list(TRAIT_LARGE_FRAME)
 	name = "Large Frame"

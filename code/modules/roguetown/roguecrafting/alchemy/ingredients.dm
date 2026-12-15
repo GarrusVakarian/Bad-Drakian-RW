@@ -293,35 +293,114 @@
 	med_pot = /datum/alch_cauldron_recipe/lck_potion
 	minor_pot = /datum/alch_cauldron_recipe/int_potion
 
+/mob/living/carbon/human
+	var/obj/item/alch/transisdust/pending_sui_dust
+
 /obj/item/alch/transisdust
 	name = "sui dust"
-	desc = "A long mix of herbs resulting in a special dust. For you. Use it while held."
+	desc = "A mix of herbs that can change a person's pronouns or frame. Use it in hand on yourself or click an adjacent character while holding it. The recipient chooses the changes and must enable Transformation Drugs."
 	icon_state = "transisdust"
+	var/applying = FALSE
+	var/application_interrupted = FALSE
+	var/static/list/participant_interrupt_signals = list(COMSIG_MOVABLE_MOVED, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH)
+	var/static/list/dust_interrupt_signals = list(COMSIG_MOVABLE_MOVED, COMSIG_ITEM_DROPPED)
 
 /obj/item/alch/transisdust/attack_self(mob/living/user)
 	..()
+	if(ishuman(user))
+		apply_dust(user, user)
 
-	if(alert("Do you wish to change your self?", "Dust of Self", "Yes", "No") != "Yes")
+/obj/item/alch/transisdust/pre_attack(atom/A, mob/living/user, params)
+	if(..())
+		return TRUE
+	if(!ishuman(A))
+		return FALSE
+	apply_dust(user, A)
+	return TRUE
+
+/obj/item/alch/transisdust/proc/can_apply_dust(mob/living/user, mob/living/carbon/human/target, client/recipient)
+	return !application_interrupted && !QDELETED(src) && !QDELETED(user) && !QDELETED(target) && user.client && !user.incapacitated() \
+		&& target.stat == CONSCIOUS && recipient && target.client == recipient && recipient.prefs?.transform_druggable \
+		&& user.get_active_held_item() == src && (user == target || (user.Adjacent(target) && user.CanReach(target, src)))
+
+/obj/item/alch/transisdust/proc/apply_dust(mob/living/user, mob/living/carbon/human/target)
+	var/client/recipient = target.client
+	if(!recipient?.prefs?.transform_druggable)
+		to_chat(user, span_warning(user == target ? "I need to enable Transformation Drugs to use Sui Dust." : "They must enable Transformation Drugs to receive Sui Dust."))
 		return
-	user.visible_message(
-		span_warn("[user] begins to use [src]."),
-		span_warn("I begin to apply [src] on myself.")
-	)
-	if(!do_after(user, 5 SECONDS))
+	if(!can_apply_dust(user, target, recipient))
+		return
+	if(applying || !QDELETED(target.pending_sui_dust))
+		to_chat(user, span_warning("Sui Dust is already being applied."))
 		return
 
-	var/p_input = input(user, "Choose your character's pronouns", "Pronouns") as null|anything in GLOB.pronouns_list
-	if(p_input)
-		user.pronouns = p_input
-	if(alert("Do you wish to change your frame?", "Body Type", "Yes", "No") == "Yes")
-		user.gender = "male" ? "female" : "male"
+	applying = TRUE
+	target.pending_sui_dust = src
+	RegisterSignal(src, dust_interrupt_signals, PROC_REF(interrupt_application))
+	RegisterSignal(user, participant_interrupt_signals, PROC_REF(interrupt_application))
+	if(user != target)
+		RegisterSignal(target, participant_interrupt_signals, PROC_REF(interrupt_application))
 
-	if(!do_after(user, 5 SECONDS))
+	var/applied = choose_dust_changes(user, target, recipient)
+	if(!QDELETED(target) && target.pending_sui_dust == src)
+		target.pending_sui_dust = null
+	if(QDELETED(src))
 		return
+	UnregisterSignal(src, dust_interrupt_signals)
+	UnregisterSignal(user, participant_interrupt_signals)
+	if(user != target)
+		UnregisterSignal(target, participant_interrupt_signals)
+	applying = FALSE
+	application_interrupted = FALSE
+	if(applied)
+		qdel(src)
 
-	user.regenerate_icons()
-	to_chat(user, span_notice("Tis' complete."))
-	qdel(src)
+/obj/item/alch/transisdust/proc/interrupt_application()
+	SIGNAL_HANDLER
+	application_interrupted = TRUE
+
+/obj/item/alch/transisdust/proc/choose_dust_changes(mob/living/user, mob/living/carbon/human/target, client/recipient)
+	var/question = user == target ? "Do you wish to change your self?" : "[user] offers to apply Sui Dust. Do you wish to change your self?"
+	if(tgui_alert(target, question, "Dust of Self", list("Yes", "No"), timeout = 30 SECONDS, force_tgui = TRUE) != "Yes" || !can_apply_dust(user, target, recipient))
+		return FALSE
+
+	if(user == target)
+		user.visible_message(span_warn("[user] begins to use [src]."), span_warn("I begin to apply [src] on myself."))
+	else
+		user.visible_message(span_warn("[user] begins to apply [src] to [target]."), span_warn("I begin to apply [src] to [target]."))
+	if(!do_after(user, 5 SECONDS, target = target) || !can_apply_dust(user, target, recipient))
+		return FALSE
+
+	var/keep_pronouns = "Keep current pronouns"
+	var/new_pronouns = tgui_input_list(target, "Choose your character's pronouns.", "Pronouns", list(keep_pronouns) + GLOB.pronouns_list, default = keep_pronouns, timeout = 30 SECONDS, strict_modern = TRUE)
+	if(isnull(new_pronouns) || !can_apply_dust(user, target, recipient))
+		return FALSE
+	var/datum/species/frame_species = target.dna?.species
+	var/new_gender
+	if(frame_species?.sexes && !(AGENDER in frame_species.species_traits))
+		var/frame = tgui_alert(target, "Choose your character's frame.", "Body Type", list("Keep current", "Masculine", "Feminine"), timeout = 30 SECONDS, force_tgui = TRUE)
+		if(isnull(frame) || !can_apply_dust(user, target, recipient))
+			return FALSE
+		new_gender = frame == "Masculine" ? MALE : frame == "Feminine" ? FEMALE : null
+
+	var/change_pronouns = (new_pronouns in GLOB.pronouns_list) && new_pronouns != target.pronouns
+	var/change_frame = new_gender && new_gender != target.gender
+	if(!change_pronouns && !change_frame)
+		return FALSE
+	if(!do_after(user, 5 SECONDS, target = target) || !can_apply_dust(user, target, recipient))
+		return FALSE
+
+	if(change_frame && frame_species != target.dna?.species)
+		return FALSE
+	if(change_pronouns)
+		target.pronouns = new_pronouns
+	if(change_frame)
+		target.gender = new_gender
+	target.regenerate_icons()
+	to_chat(target, span_notice("Tis' complete."))
+	if(user != target)
+		to_chat(user, span_notice("I finish applying [src] to [target]."))
+	return TRUE
 
 /obj/item/alch/puresalt
 	name = "purified salts"
