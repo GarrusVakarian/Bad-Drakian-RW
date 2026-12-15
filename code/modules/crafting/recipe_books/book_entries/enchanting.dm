@@ -7,13 +7,13 @@
 
 /datum/book_entry/enchanting/preparation/inner_book_html(mob/user)
 	return {"
-		<p>Find a leyline, draw a summoning matrix, and bring allies to help defeat what comes through. Bring the recovered materials back to an imbuement array to make enchantment scrolls.</p>
+		<p>Find a leyline, draw a confinement matrix, and bring allies to help defeat what comes through. Bring the recovered materials back to an imbuement array to make enchantment scrolls.</p>
 		<h3>Who can enchant?</h3>
 		<p>You need some skill in Arcane Magic and either Arcyne Training or Leyline Attunement. The Enchanter's Apprentice background grants both the skill and Leyline Attunement. An enchanter can make a scroll for someone else to apply.</p>
 		<h3>What to bring</h3>
 		<ul>
-		<li>A <strong>stick of chalk</strong> for lesser and ordinary summoning matrices and the Imbuement Array. Use it in hand to choose a rune. Apply cinnabar to a partly used stick to refill it.</li>
-		<li>An <strong>arcyne silver dagger</strong> for greater and grand summoning matrices and the Greater Imbuement Array. Use it in hand to bloody the blade, then use it again to choose a rune.</li>
+		<li>A <strong>stick of chalk</strong> to draw the <strong>Confinement Matrix</strong>, <strong>Sealate Confinement Matrix</strong>, or <strong>Imbuement Array</strong>. Use it in hand to choose a rune. Apply cinnabar to a partly used stick to refill it.</li>
+		<li>An <strong>arcyne silver dagger</strong> to carve the <strong>Warded Sealate Confinement Matrix</strong>, <strong>Noc's Eye Warded Sealate Confinement Matrix</strong>, or <strong>Greater Imbuement Array</strong>. Use it in hand to bloody the blade, then use it again to choose a rune.</li>
 		<li>A <strong>blank scroll</strong>, <strong>cinnabar</strong>, and the ritual materials for each enchantment. The Encounter Loot and Scroll Recipes chapters list what to collect.</li>
 		</ul>
 		<p>Stand on the tile where you want to draw. Leave space for the rune and keep walls, structures, and other runes clear of its footprint. Summoning needs room for creatures to walk around the circle.</p>
@@ -34,7 +34,7 @@
 		<tr><td>Earthen (Elemental)</td><td>Inland Rockhill fields on either map (45, 247, 2)</td><td>4</td><td>2</td></tr>
 		<tr><td>Unstable (Void)</td><td>Southern bog on either map (93, 82, 2)</td><td>5</td><td>2</td></tr>
 		</table>
-		<p>Examine a crystal for its current tier and remaining uses. Draw a summoning matrix within seven tiles on the same level. If more than one crystal is nearby, the circle draws power from the closest.</p>
+		<p>Examine a crystal for its current tier and remaining uses. Draw a confinement matrix within seven tiles on the same level. If more than one crystal is nearby, the circle draws power from the closest.</p>
 	"}
 
 /datum/book_entry/enchanting/rituals
@@ -43,13 +43,13 @@
 /datum/book_entry/enchanting/rituals/inner_book_html(mob/user)
 	return {"
 		<ol>
-		<li>Draw a matrix within seven tiles of a crystal. Keep the center and nearby ground clear, and give your group somewhere to stand when the creatures arrive.</li>
-		<li>Click the matrix with an empty hand and choose an encounter. At least one caster with arcane skill must lead. From Tier 3 onward, bring other arcane casters who can speak and stand within three tiles of the circle.</li>
+		<li>Draw a confinement matrix within seven tiles of a crystal. Keep the center and nearby ground clear, and give your group somewhere to stand when the creatures arrive.</li>
+		<li>Click the confinement matrix with an empty hand and choose an encounter. At least one caster with arcane skill must lead. From Tier 3 onward, bring other arcane casters who can speak and stand within three tiles of the circle.</li>
 		<li>Stay beside the circle while you chant. Moving or losing too many chanters interrupts the ritual. A successful ritual spends one of your attunement charges and one of that crystal's uses.</li>
 		<li>Defeat the creatures and pick up their drops. Ordinary encounters can surge and summon up to two extra creatures, so leave room for reinforcements.</li>
 		</ol>
 		<table>
-		<tr><th>Ritual tier</th><th>Matrix needed</th><th>Chanters</th><th>Earliest day</th></tr>
+		<tr><th>Ritual tier</th><th>Confinement matrix</th><th>Chanters</th><th>Earliest day</th></tr>
 		<tr><td>1</td><td>Confinement Matrix</td><td>1</td><td>1</td></tr>
 		<tr><td>2</td><td>Sealate Confinement Matrix</td><td>1</td><td>1</td></tr>
 		<tr><td>3</td><td>Warded Sealate Confinement Matrix</td><td>2</td><td>1</td></tr>
@@ -59,7 +59,7 @@
 		<p>You gain one attunement charge per day, starting with one. Crystal uses are shared and reset each day. Matching the crystal to the encounter's realm gives the normal group size. A mismatch usually costs one creature. Tamed crystals are neutral. The unstable crystal adds one creature to ordinary encounters, even if the realms differ.</p>
 		<p>Realm encounters normally call three creatures at Tiers 1 and 2, two of the chosen tier and two of the previous tier at Tier 3, or one of the chosen tier and three of the previous tier at Tier 4.</p>
 		<h3>Calling the Void Dragon</h3>
-		<p>On day 5 or later, use a grand matrix at the unstable crystal with three chanters. Set out five runed artifacts, three voidstones, three leyline shards, one abyssal flame, one sylvan essence, and one elemental relic within one tile of the center. The offerings are consumed after a successful chant. The Void Dragon arrives alone.</p>
+		<p>On day 5 or later, use a Noc's Eye Warded Sealate Confinement Matrix at the unstable crystal with three chanters. Set out five runed artifacts, three voidstones, three leyline shards, one abyssal flame, one sylvan essence, and one elemental relic within one tile of the center. The offerings are consumed after a successful chant. The Void Dragon arrives alone.</p>
 	"}
 
 /datum/book_entry/enchanting/loot
