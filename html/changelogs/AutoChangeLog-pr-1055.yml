@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Adult and scene-oriented quirk names and descriptions have a muted pink tint in Quirk Selection. Pink quirks appear alphabetically after the other quirks."
+  - balance: "Body Shaper costs 2 Q-Points instead of 3."
