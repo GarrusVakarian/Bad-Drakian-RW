@@ -234,26 +234,37 @@ GLOBAL_VAR_INIT(free_rot_cure_claimed, FALSE)
 		return SSmerchant_trade.silverface_margin_percent / 100
 	return extra_fee
 
-/obj/structure/roguemachine/goldface/proc/compute_pack_price(datum/supply_pack/PA)
-	var/cost = PA.cost + PA.cost * get_effective_fee()
-	if(!(upgrade_flags & UPGRADE_NOTAX) && !bypass_tax)
-		cost += compute_pack_tax(PA)
-	return round(cost)
+/obj/structure/roguemachine/goldface/proc/get_pack_price_multiplier(datum/supply_pack/PA)
+	return 1
+
+/obj/structure/roguemachine/goldface/public/smith/get_pack_price_multiplier(datum/supply_pack/PA)
+	if(!istype(SSmapping.map_adjustment, /datum/map_adjustment/template/smollhill))
+		return 1
+	if(istype(PA, /datum/supply_pack/rogue/steel_weapons) || istype(PA, /datum/supply_pack/rogue/armor_steel))
+		return 2
+	// The Smithy also sells steel weapons and shields in mixed-material categories.
+	switch(PA.type)
+		if(/datum/supply_pack/rogue/ranged_weapons/tossbladesteel, /datum/supply_pack/rogue/ranged_weapons/javelinsteel, /datum/supply_pack/rogue/ranged_weapons/hurlbat, /datum/supply_pack/rogue/iron_weapons/buckler, /datum/supply_pack/rogue/iron_weapons/tower)
+			return 2
+	return 1
+
+/obj/structure/roguemachine/goldface/proc/compute_ordinary_pack_price(datum/supply_pack/PA, tariff)
+	return round(PA.cost + PA.cost * get_effective_fee()) + tariff
 
 /obj/structure/roguemachine/goldface/proc/compute_pack_tax(datum/supply_pack/PA)
 	return round(SStreasury.get_tax_rate(TAX_CATEGORY_IMPORT_TARIFF) * PA.cost)
 
 /obj/structure/roguemachine/goldface/proc/serialize_pack(datum/supply_pack/PA, tariff_active)
-	var/base = round(PA.cost + PA.cost * get_effective_fee())
 	var/tariff = tariff_active ? compute_pack_tax(PA) : 0
+	var/price = compute_ordinary_pack_price(PA, tariff) * get_pack_price_multiplier(PA)
 	return list(
 		"ref" = "[PA.type]",
 		"name" = PA.name,
 		"category" = PA.group,
 		"qty" = PA.no_name_quantity ? 1 : PA.contains.len,
-		"price_base" = base,
+		"price_base" = price - tariff,
 		"price_tariff" = tariff,
-		"price" = base + tariff,
+		"price" = price,
 	)
 
 /obj/structure/roguemachine/goldface/update_icon()
@@ -776,18 +787,20 @@ GLOBAL_VAR_INIT(free_rot_cure_claimed, FALSE)
 				return TRUE
 			if(is_public && locked)
 				return TRUE
-			var/cost = compute_pack_price(PA)
+			var/tariff_active = !(upgrade_flags & UPGRADE_NOTAX) && !bypass_tax
 			var/tax_amt = compute_pack_tax(PA)
+			var/ordinary_cost = compute_ordinary_pack_price(PA, tariff_active ? tax_amt : 0)
+			var/cost = ordinary_cost * get_pack_price_multiplier(PA)
 			if(budget < cost)
 				say("Not enough!")
 				return TRUE
 			budget -= cost
 			record_round_statistic(value_record_key, cost)
-			record_round_statistic(STATS_TRADE_VALUE_IMPORTED, cost)
+			record_round_statistic(STATS_TRADE_VALUE_IMPORTED, ordinary_cost)
 			playsound(loc, 'sound/misc/gold_misc.ogg', 70, FALSE, -1)
-			if(!(upgrade_flags & UPGRADE_NOTAX) && !bypass_tax)
+			if(tariff_active)
 				SStreasury.mint(SStreasury.discretionary_fund, tax_amt, "[TAX_CATEGORY_IMPORT_TARIFF] ([src.name])")
-				SStreasury.apply_concordat_tithe(cost, TAX_CATEGORY_IMPORT_TARIFF, "[src.name]")
+				SStreasury.apply_concordat_tithe(ordinary_cost, TAX_CATEGORY_IMPORT_TARIFF, "[src.name]")
 				record_featured_stat(FEATURED_STATS_TAX_PAYERS, H, tax_amt)
 				record_round_statistic(STATS_TAXES_COLLECTED, tax_amt)
 				record_round_statistic(STATS_REVENUE_IMPORT_TARIFF, tax_amt)
@@ -802,7 +815,7 @@ GLOBAL_VAR_INIT(free_rot_cure_claimed, FALSE)
 					SSmerchant_trade.gnome_margin_collected += margin
 					SSmerchant_trade.log_fund_movement("Gnomes margin ([src.name])", margin)
 			if(cost > 0 && SSmerchant_trade)
-				var/passive = round(cost * FAVOR_PASSIVE_TRADE_FRACTION)
+				var/passive = round(ordinary_cost * FAVOR_PASSIVE_TRADE_FRACTION)
 				SSmerchant_trade.adjust_merchant_favor(passive)
 				if(is_public)
 					SSmerchant_trade.favor_from_silverface += passive
