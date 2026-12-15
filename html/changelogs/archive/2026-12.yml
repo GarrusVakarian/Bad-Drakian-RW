@@ -1000,3 +1000,14 @@
       \ bonuses."
   - bugfix: Enchanted Mining picks remove their temporary rank when put down and preserve
       earned Mining experience.
+2026-12-15:
+  GarrusVakarian:
+  - balance: Vanguards have an iron chain coif and a gambeson.
+  mypingishuge:
+  - bugfix: The character sheet's Lore Primer button opens the Encyclopedia and clears
+      the NEW badge.
+  - bugfix: The Lore Primer badge reappears once for players who dismissed it before
+      the link was fixed.
+  - qol: Content Toggles shows NEW for the transformation potion consent setting.
+  - bugfix: Enchanted Mining picks let you keep earning Mining XP toward your next
+      permanent rank even if their temporary bonus puts you at Legendary.

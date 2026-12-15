@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Enchanted Mining picks let you keep earning Mining XP toward your next permanent rank even if their temporary bonus puts you at Legendary."
