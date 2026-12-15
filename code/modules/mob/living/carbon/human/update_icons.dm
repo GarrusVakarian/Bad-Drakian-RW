@@ -66,13 +66,13 @@ There are several things that need to be remembered:
 		return null
 	return species.clothes_id
 
-/mob/living/carbon/human/update_body()
+/mob/living/carbon/human/update_body(redraw = FALSE)
 	var/obj/item/bodypart/head/HD = get_bodypart(BODY_ZONE_HEAD)
 	var/new_cache_key = "[HD ? HD.skeletonized : "nohead"]|[HAS_TRAIT(src, TRAIT_HUSK)]|[lip_style]|[lip_color]|[gender]|[dna?.species?.hairyness]|[hair_color]"
 	if(body_overlay_cache_key != new_cache_key)
 		dna?.species?.handle_body(src)
 		body_overlay_cache_key = new_cache_key
-	..() // always do update_body_parts when we call this
+	..(redraw) // always do update_body_parts when we call this
 
 #define SUNDER_FILTER "sunder_filter"
 
@@ -546,7 +546,11 @@ There are several things that need to be remembered:
 			if(hud_used.inventory_shown)
 				client.screen += wear_wrists
 		update_observer_view(wear_wrists,1)
-		if(dna && dna.species.sexes)
+		var/hide_wrists = FALSE
+		if(istype(wear_wrists, /obj/item/clothing/wrists/roguetown))
+			var/obj/item/clothing/wrists/roguetown/hide_check = wear_wrists
+			hide_wrists = hide_check.hide_worn
+		if(dna && dna.species.sexes && !hide_wrists)
 			var/racecustom
 			racecustom = get_custom_clothing_id()
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
@@ -1706,12 +1710,20 @@ There are several things that need to be remembered:
 
 	if(!skin_armor)
 		return
+	// Impure skin provides protection without a worn sprite.
+	if(!skin_armor.icon_state && istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor/impure))
+		return
 
+	var/armor_icon = skin_armor.icon
 	var/armor_icon_state = skin_armor.icon_state
 	if(!(src.mobility_flags & MOBILITY_STAND))
 		armor_icon_state = "[skin_armor.icon_state]_down"
-	
-	var/mutable_appearance/armor_overlay = mutable_appearance(skin_armor.icon, armor_icon_state, layer = ARMOR_LAYER)
+	else if(!lying && istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor) && is_species(src, /datum/species/gnoll) && sexcon?.should_show_species_pintle())
+		var/static/list/gnoll_armor_states = icon_states('modular_drakian/icons/mob/monster/gnoll_armor_no_loincloth.dmi')
+		if(armor_icon_state in gnoll_armor_states)
+			armor_icon = 'modular_drakian/icons/mob/monster/gnoll_armor_no_loincloth.dmi'
+
+	var/mutable_appearance/armor_overlay = mutable_appearance(armor_icon, armor_icon_state, layer = ARMOR_LAYER)
 
 	overlays_standing[ARMOR_LAYER] = armor_overlay
 
@@ -1734,7 +1746,7 @@ There are several things that need to be remembered:
 	return mutable_appearance(GLOB.female_clothing_icons[t_color], layer = -layer)
 
 /proc/wear_dismembered_version(t_color, icon, layer, sleeveindex, type)
-	var/index = "[t_color][sleeveindex][icon]"
+	var/index = "[icon]|[t_color]|[sleeveindex]|[type]"
 	var/icon/clothing_icon = GLOB.dismembered_clothing_icons[index]
 	if(!clothing_icon) 	//Create standing/laying icons if they don't exist
 		generate_dismembered_clothing(index,t_color,icon,sleeveindex, type)
@@ -1836,6 +1848,8 @@ generate/load female uniform sprites matching all previously decided variables
 
 
 */
+#define CLOTHING_BLOOD_ICON_CACHE_LEN 256
+
 /obj/item/proc/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null)
 	var/t_state
 	var/sleevejazz = sleevetype
@@ -1884,10 +1898,12 @@ generate/load female uniform sprites matching all previously decided variables
 			sleeveindex -= 2
 
 	var/mutable_appearance/standing
+	var/cut_sleeves
 //	if(femaleuniform)
 //		standing = wear_female_version(t_state,file2use,layer2use,femaleuniform)
 	if(sleeved && sleevejazz && sleeveindex < 4) //cut out sleeves from north/south sprites
 		if(!nodismemsleeves)
+			cut_sleeves = "[sleeveindex]|[sleevejazz]"
 			standing = wear_dismembered_version(t_state,file2use,layer2use,sleeveindex,sleevejazz)
 		else
 			sleeveindex = 4
@@ -1901,33 +1917,34 @@ generate/load female uniform sprites matching all previously decided variables
 //		for(var/mutable_appearance/MA in worn_overlays)
 //			MA.blend_mode = BLEND_MULTIPLY
 		standing.overlays.Add(worn_overlays)
-	if(!isinhands && boobed_overlay && boobed)
+	var/draw_fitted_chest = !isinhands && boobed_overlay && boobed
+	if(draw_fitted_chest)
 		var/mutable_appearance/boob_overlay = mutable_appearance(file2use, "[t_state]_boob", -layer2use)
 		standing.overlays.Add(boob_overlay)
 
 	var/detail_state = get_detail_state(t_state)
 
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(file2use, "[detail_state][get_detail_tag()]"), -layer2use)
+		var/mutable_appearance/pic = mutable_appearance(file2use, "[detail_state][get_detail_tag()]", -layer2use)
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
 		standing.overlays.Add(pic)
-		if(!isinhands && boobed_overlay && boobed_detail && boobed)
-			pic = mutable_appearance(icon(file2use, "[detail_state]_boob[get_detail_tag()]"), -layer2use)
+		if(draw_fitted_chest && boobed_detail)
+			pic = mutable_appearance(file2use, "[detail_state]_boob[get_detail_tag()]", -layer2use)
 			pic.appearance_flags = RESET_COLOR
 			if(get_detail_color())
 				pic.color = get_detail_color()
 			standing.overlays.Add(pic)
 
 	if(get_altdetail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(file2use, "[detail_state][get_altdetail_tag()]"), -layer2use)
+		var/mutable_appearance/pic = mutable_appearance(file2use, "[detail_state][get_altdetail_tag()]", -layer2use)
 		pic.appearance_flags = RESET_COLOR
 		if(get_altdetail_color())
 			pic.color = get_altdetail_color()
 		standing.overlays.Add(pic)
-		if(!isinhands && boobed_overlay && boobed_detail && boobed)
-			pic = mutable_appearance(icon(file2use, "[detail_state]_boob[get_altdetail_tag()]"), -layer2use)
+		if(draw_fitted_chest && boobed_detail)
+			pic = mutable_appearance(file2use, "[detail_state]_boob[get_altdetail_tag()]", -layer2use)
 			pic.appearance_flags = RESET_COLOR
 			if(get_altdetail_color())
 				pic.color = get_altdetail_color()
@@ -1935,19 +1952,17 @@ generate/load female uniform sprites matching all previously decided variables
 
 
 	if(!isinhands && HAS_BLOOD_DNA(src))
-		var/index = "[t_state][sleeveindex][file2use]"
 		var/static/list/bloody_onmob = list()
-		var/icon/clothing_icon = bloody_onmob["[index][(boobed_overlay) ? "_boob" : ""]"]
+		var/blood_key = "[file2use]|[t_state]|[cut_sleeves]|[draw_fitted_chest]|[bloody_icon]|[bloody_icon_state]"
+		var/icon/clothing_icon = bloody_onmob[blood_key]
 		if(!clothing_icon)
-			if(sleeved && sleeveindex < 4) //cut out sleeves from north/south sprites
-				clothing_icon = icon(GLOB.dismembered_clothing_icons[index])
-			else
-				clothing_icon = icon(file2use, t_state)
-			if(boobed_overlay && boobed)
+			clothing_icon = icon(standing.icon, standing.icon_state)
+			if(draw_fitted_chest)
 				clothing_icon.Blend(icon(file2use, "[t_state]_boob"), ICON_OVERLAY)
 			clothing_icon.Blend("#fff", ICON_ADD) 			//fills the icon_state with white (except where it's transparent)
 			clothing_icon.Blend(icon(bloody_icon, bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
-			bloody_onmob["[index][(boobed_overlay) ? "_boob" : ""]"] = fcopy_rsc(clothing_icon)
+			bloody_onmob[blood_key] = fcopy_rsc(clothing_icon)
+			trim_cache(bloody_onmob, CLOTHING_BLOOD_ICON_CACHE_LEN)
 		var/mutable_appearance/pic = mutable_appearance(clothing_icon, -layer2use)
 		standing.overlays.Add(pic)
 
@@ -1998,10 +2013,26 @@ generate/load female uniform sprites matching all previously decided variables
 				return TRUE
 	return FALSE
 
+/// The selected sleeve state already distinguishes its side, fit, and held pose.
+/obj/item/proc/build_bloody_sleeve(sleeve_state, layer)
+	var/static/list/sleeve_blood_icons = list()
+	var/blood_key = "[sleeved]|[sleeve_state]|[bloody_icon]|[bloody_icon_state]"
+	var/icon/blood_overlay = sleeve_blood_icons[blood_key]
+	if(!blood_overlay)
+		blood_overlay = icon(sleeved, sleeve_state)
+		blood_overlay.Blend("#fff", ICON_ADD)
+		blood_overlay.Blend(icon(bloody_icon, bloody_icon_state), ICON_MULTIPLY)
+		sleeve_blood_icons[blood_key] = fcopy_rsc(blood_overlay)
+		trim_cache(sleeve_blood_icons, CLOTHING_BLOOD_ICON_CACHE_LEN)
+	return mutable_appearance(blood_overlay, layer = layer)
+
+#undef CLOTHING_BLOOD_ICON_CACHE_LEN
+
 /mob/living/carbon/proc/get_sleeves_layer(obj/item/I,sleeveindex,layer2use)
 	if(!I)
 		return
 	var/list/sleeves = list()
+	var/original_sleeveindex = sleeveindex
 
 	if(I.r_sleeve_status == SLEEVE_TORN || I.r_sleeve_status == SLEEVE_ROLLED)
 		if(sleeveindex == 4 || sleeveindex == 2)
@@ -2013,8 +2044,6 @@ generate/load female uniform sprites matching all previously decided variables
 	var/racecustom
 	racecustom = get_custom_clothing_id()
 	var/index = "[I.icon_state][((gender == FEMALE && !dna.species.use_m)|| dna.species.use_f) ? "_f" : ""][racecustom ? "_[racecustom]" : ""]"
-	var/static/list/bloody_r = list()
-	var/static/list/bloody_l = list()
 	if(I.nodismemsleeves && sleeveindex) //armor pauldrons that show up above arms but don't get dismembered
 		sleeveindex = 4
 
@@ -2040,21 +2069,14 @@ generate/load female uniform sprites matching all previously decided variables
 		sleeves += r_sleeve
 
 		if(I.get_detail_tag() && I.sleeved_detail)
-			var/mutable_appearance/pic = mutable_appearance(icon(I.sleeved, "[used][I.get_detail_tag()]"), layer=-layer2use)
+			var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][I.get_detail_tag()]", -layer2use)
 //			pic.appearance_flags = RESET_COLOR
 			if(I.get_detail_color())
 				pic.color = I.get_detail_color()
 			sleeves += pic
 
 		if(HAS_BLOOD_DNA(I))
-			var/icon/blood_overlay = bloody_r[used]
-			if(!blood_overlay)
-				blood_overlay = icon(I.sleeved, used)
-				blood_overlay.Blend("#fff", ICON_ADD) 			//fills the icon_state with white (except where it's transparent)
-				blood_overlay.Blend(icon(I.bloody_icon, I.bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
-				bloody_r[used] = fcopy_rsc(blood_overlay)
-			var/mutable_appearance/pic = mutable_appearance(blood_overlay, layer=-layer2use)
-			sleeves += pic
+			sleeves += I.build_bloody_sleeve(used, -layer2use)
 
 	if(sleeveindex == 3 || sleeveindex == 4 || !sleeveindex)
 		var/used = "l_[index]"
@@ -2066,23 +2088,54 @@ generate/load female uniform sprites matching all previously decided variables
 		l_sleeve.alpha = I.alpha
 		sleeves += l_sleeve
 
-		if(I.get_detail_tag() && I.sleeved_detail)
-			var/mutable_appearance/pic = mutable_appearance(icon(I.sleeved, "[used][I.get_detail_tag()]"), layer=-layer2use)
-//			pic.appearance_flags = RESET_COLOR
-			if(I.get_detail_color())
-				pic.color = I.get_detail_color()
-			sleeves += pic
+		if(I.sleeved_detail)
+			var/detail = I.alternate_left_sleeve_detail ? I.get_altdetail_tag() : I.get_detail_tag()
+			if(detail)
+				var/mutable_appearance/pic = mutable_appearance(I.sleeved, "[used][detail]", -layer2use)
+				pic.color = I.alternate_left_sleeve_detail ? I.get_altdetail_color() : I.get_detail_color()
+				sleeves += pic
 
 		if(HAS_BLOOD_DNA(I))
-			var/icon/blood_overlay = bloody_l[used]
-			if(!blood_overlay)
-				blood_overlay = icon(I.sleeved, used)
-				blood_overlay.Blend("#fff", ICON_ADD) 			//fills the icon_state with white (except where it's transparent)
-				blood_overlay.Blend(icon(I.bloody_icon, I.bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
-				bloody_l[used] = fcopy_rsc(blood_overlay)
-			var/mutable_appearance/pic = mutable_appearance(blood_overlay, layer=-layer2use)
-			sleeves += pic
+			sleeves += I.build_bloody_sleeve(used, -layer2use)
 
+	// cosmetic gloves need their own limb sleeves too, or they vanish on east/west
+	if(istype(I, /obj/item/clothing/gloves/roguetown))
+		var/obj/item/clothing/gloves/roguetown/parent_gloves = I
+		if(parent_gloves.attachment_component)
+			var/datum/component/storage/concrete/roguetown/gloves/comp = parent_gloves.GetComponent(parent_gloves.attachment_component)
+			if(comp && length(comp.item_to_grid_coordinates))
+				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
+					if(!thing.sleeved)
+						continue
+					var/list/extra_sleeves = get_sleeves_layer(thing, original_sleeveindex, layer2use - 0.01)
+					if(extra_sleeves)
+						sleeves += extra_sleeves
+	if(istype(I, /obj/item/clothing/under/roguetown))
+		var/obj/item/clothing/under/roguetown/parent_pants = I
+		if(parent_pants.attachment_component)
+			var/datum/component/storage/concrete/roguetown/under/comp = parent_pants.GetComponent(parent_pants.attachment_component)
+			if(comp && length(comp.item_to_grid_coordinates))
+				if(parent_pants.hide_base)
+					sleeves.Cut()
+				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
+					if(!thing.sleeved)
+						continue
+					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					if(extra_sleeves)
+						sleeves += extra_sleeves
+	if(istype(I, /obj/item/clothing/shoes))
+		var/obj/item/clothing/shoes/parent_shoes = I
+		if(parent_shoes.attachment_component)
+			var/datum/component/storage/concrete/roguetown/shoes/comp = parent_shoes.GetComponent(parent_shoes.attachment_component)
+			if(comp && length(comp.item_to_grid_coordinates))
+				if(parent_shoes.hide_base)
+					sleeves.Cut()
+				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
+					if(!thing.sleeved)
+						continue
+					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					if(extra_sleeves)
+						sleeves += extra_sleeves
 	return sleeves
 
 
@@ -2170,6 +2223,7 @@ generate/load female uniform sprites matching all previously decided variables
 	return FALSE
 
 /mob/living/carbon/human/update_body_parts(redraw = FALSE)
+	update_gnoll_pintle_overlay()
 	var/oldkey = icon_render_key
 	icon_render_key = generate_icon_render_key()
 	if(oldkey == icon_render_key && !redraw)
@@ -2181,6 +2235,8 @@ generate/load female uniform sprites matching all previously decided variables
 	if(!redraw && limb_icon_cache[icon_render_key])
 		load_limb_from_cache()
 		update_damage_overlays()
+		if(temporary_plump_sources)
+			refresh_temporary_plump(body_redrawn = TRUE)
 		resume_overlay_vision_updates()
 		return
 
@@ -2201,6 +2257,8 @@ generate/load female uniform sprites matching all previously decided variables
 
 	apply_overlay(BODYPARTS_LAYER)
 	update_damage_overlays()
+	if(temporary_plump_sources)
+		refresh_temporary_plump(body_redrawn = TRUE)
 	resume_overlay_vision_updates()
 
 /mob/proc/update_body_parts_head_only()

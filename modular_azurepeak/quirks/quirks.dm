@@ -17,6 +17,27 @@
 		return "Licker"
 	return ..()
 
+GLOBAL_LIST_INIT(bite_venom_types, list(
+	"Lamia Venom" = /datum/reagent/lam_venom,
+	"Emberwine" = /datum/reagent/consumable/ethanol/beer/emberwine,
+	"Paralytic Venom" = /datum/reagent/toxin/spidervenom_paralytic,
+	"Sleep Venom" = /datum/reagent/sleep_powder/bite,
+))
+
+/proc/sanitize_bite_venom_choice(choice)
+	return (istext(choice) && (choice in GLOB.bite_venom_types)) ? choice : "Lamia Venom"
+
+/datum/quirk/venomous_bite
+	name = "Venomous Bite"
+	point_cost = 2
+	desc = "My bite carries a venom of my choosing."
+	custom_text = "After biting someone, chew to inject venom if you damage them and cause a wound. Use the button below to choose what your venom does. If you use it on another player, follow up with a roleplay scene, even if you used it in combat."
+	added_traits = list(TRAIT_VENOMOUS)
+	carries_to_beast_form = TRUE
+
+/datum/quirk/venomous_bite/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
+	form.bite_venom = original.bite_venom
+
 /datum/quirk/amphibious
 	carries_to_beast_form = TRUE
 	name = "Amphibious"
@@ -594,8 +615,8 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 
 /datum/quirk/secondvoice/apply_to_human(mob/living/carbon/human/recipient)
 	recipient.second_voice_bark = recipient.client?.prefs?.second_voice_bark?.Copy()
-	recipient.verbs += /mob/living/carbon/human/proc/changevoice
-	recipient.verbs += /mob/living/carbon/human/proc/swapvoice
+	add_verb(recipient, /mob/living/carbon/human/proc/changevoice)
+	add_verb(recipient, /mob/living/carbon/human/proc/swapvoice)
 
 /datum/quirk/ugly
 	name = "Ugly"
@@ -639,3 +660,15 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	recipient.anal_virginity = TRUE
 	recipient.AddComponent(/datum/component/virgin_nerves)
 	recipient.AddComponent(/datum/component/anal_inexperience)
+
+/datum/quirk/resident
+	name = "Resident"
+	desc = "I'm a resident of these lands. I have an account in the city's treasury and a home in the city."
+	point_cost = 2
+	added_traits = list(TRAIT_RESIDENT)
+	incompatible_traits = list(TRAIT_RESIDENT)
+	incompatible_virtues = list(/datum/virtue/utility/resident)
+
+/datum/quirk/resident/handle_traits(mob/living/carbon/human/recipient)
+	ADD_TRAIT(recipient, TRAIT_RESIDENT, /datum/quirk/resident)
+	recipient.apply_resident_benefits()

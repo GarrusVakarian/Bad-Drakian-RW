@@ -40,6 +40,9 @@
 				return span_boldwarning("An Ancient Vampire. I must be careful!")
 
 /datum/antagonist/werewolf/on_gain()
+	if(ishuman(owner.current))
+		var/mob/living/carbon/human/wolf = owner.current
+		wolf.shed_thin_blood()
 	greet()
 	owner.special_role = name
 	if(increase_votepwr)
@@ -83,7 +86,7 @@
 /mob/living/carbon/human/proc/can_werewolf()
 	if(!mind || !meets_antagonist_min_pq(ckey || mind.key, ROLE_WEREWOLF))
 		return FALSE
-	if(mind.has_antag_datum(/datum/antagonist/vampire))
+	if(get_vampire_generation() || mind.has_antag_datum(/datum/antagonist/vampire))
 		return FALSE
 	if(mind.has_antag_datum(/datum/antagonist/werewolf))
 		return FALSE

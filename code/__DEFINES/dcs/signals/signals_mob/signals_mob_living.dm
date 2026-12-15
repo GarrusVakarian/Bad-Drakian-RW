@@ -26,3 +26,12 @@
 #define COMPONENT_STAKE_VULNERABLE (1<<0)
 #define COMPONENT_STAKE_HANDLED (1<<0)
 #define COMPONENT_BLOCK_OPEN_EYES (1<<0)
+
+/// From healing miracles, before they sear an undead instead of healing them (mob/living/caster)
+#define COMSIG_LIVING_MIRACLE_SEAR "living_miracle_sear"
+	/// The miracle does nothing to them
+	#define COMPONENT_MIRACLE_SEAR_REFUSED (1<<0)
+
+/// From /mob/living/carbon/proc/vomit(), before anything comes up
+#define COMSIG_CARBON_PRE_VOMIT "carbon_pre_vomit"
+	#define COMPONENT_CANCEL_VOMIT (1<<0)

@@ -323,7 +323,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 			loop_label = "Song Loop: [loop_state]"
 			volume_label = "Volume: [curvol]"
 			playdecision = input(user, "How do you want to play?", "Music") as null|anything in list("Play Song", " ", "Band Lobby", "  ", loop_label, "   ", volume_label)
-			if(!playdecision)
+			if(!playdecision || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 				return
 			if(playdecision == " " || playdecision == "  " || playdecision == "   ")
 				continue
@@ -336,7 +336,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 				continue
 			if(playdecision == volume_label)
 				volume_selection = input(user, "How loud should this instrument be? (10-100)", "Music Volume", curvol) as num|null
-				if(isnull(volume_selection) || !user)
+				if(isnull(volume_selection) || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 					return
 				volume_selection = clamp(round(volume_selection), 10, 100)
 				if(volume_selection == curvol)
@@ -371,7 +371,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 				playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
 				var/infile = input(user, "CHOOSE A NEW SONG", src) as null|file
 
-				if(!infile)
+				if(!infile || QDELETED(src) || QDELETED(user))
 					return
 				if(playing || !(src in user.held_items) && !(not_held) || user.get_inactive_held_item() && !can_play_with_occupied_offhand)
 					return
@@ -388,10 +388,13 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 					return
 				lastfilechange = world.time
 				fcopy(infile,"[SONG_UPLOAD_FOLDER][user.ckey]/[filename]")
-				curfile = file("[SONG_UPLOAD_FOLDER][user.ckey]/[filename]")
+				var/uploaded_song = file("[SONG_UPLOAD_FOLDER][user.ckey]/[filename]")
 				var/songname = input(user, "Name your song:", "Song Name") as text|null
+				if(QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
+					return
+				curfile = uploaded_song
 				if(songname)
-					song_list[songname] = curfile
+					song_list[songname] = uploaded_song
 				return
 			curfile = song_list[choice]
 			last_played = choice
@@ -447,7 +450,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 
 /obj/item/rogue/instrument/proc/open_band_lobby_menu(mob/living/user, stressevent, note_color)
 	var/choice = input(user, "Band Lobby", "Band Lobby") as null|anything in list("Register My Band", "Search Bands", "Start My Band", "Leave Band")
-	if(!choice)
+	if(!choice || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 		return
 
 	if(choice == "Register My Band")
@@ -455,7 +458,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 			to_chat(user, span_warning("Stop playing first."))
 			return
 		var/song_choice = input(user, "Pick your song for this band slot", "Band Lobby", name) as null|anything in song_list
-		if(!song_choice)
+		if(!song_choice || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 			return
 		var/song_file = song_list[song_choice]
 		if(!song_file)
@@ -497,7 +500,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 		if(!chosen_lobby)
 			return
 		var/join_song_choice = input(user, "Pick your song for this band slot", "Band Lobby", name) as null|anything in song_list
-		if(!join_song_choice)
+		if(!join_song_choice || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 			return
 		var/join_song = song_list[join_song_choice]
 		if(!join_song)
@@ -518,7 +521,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 			return
 		if(!curfile)
 			var/owner_song_choice = input(user, "Pick your song for this band slot", "Band Lobby", name) as null|anything in song_list
-			if(!owner_song_choice)
+			if(!owner_song_choice || QDELETED(src) || QDELETED(user) || (!not_held && !user.is_holding(src)))
 				return
 			curfile = song_list[owner_song_choice]
 		if(!curfile)
@@ -526,7 +529,7 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 		owned_lobby.add_or_replace_member(user, src, curfile)
 
 		// Gather ready members after the delay, since someone may start playing while it runs.
-		if(!do_after(user, 1))
+		if(!do_after(user, 1) || QDELETED(src) || (!not_held && !user.is_holding(src)))
 			return
 		if(GLOB.instrument_band_lobbies[member_id] != owned_lobby)
 			return
@@ -774,6 +777,11 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 	smeltresult = null
 	wdefense = 6
 	wbalance = WBALANCE_HEAVY
+
+/obj/item/rogue/instrument/ztratocaster/examine(mob/user)
+	. = ..()
+	if(is_herald_of_progress(user))
+		. += span_notice("I can recall my ztratocaster by clicking an inverted psycross already on the map with an empty hand.")
 
 /obj/item/rogue/instrument/ztratocaster/Initialize(mapload)
 	. = ..()

@@ -297,7 +297,14 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	else // Preserve the saved setting from the earlier test branch.
 		S["private_chastity"] >> quiet_chastity
 	S["extreme_erp"]		>> extreme_erp
-	S["accept_oviposition"]	>> accept_oviposition
+	// Keep the original key as the saved content preference.
+	S["accept_oviposition"] >> oviposition_content
+	if("accept_egg_implantation" in S.dir)
+		S["accept_egg_implantation"] >> accept_egg_implantation
+	else
+		// Preserve implantation consent for players who opted in before the split.
+		accept_egg_implantation = TRUE
+	set_oviposition_content(oviposition_content)
 	S["maneater_encounters"] >> maneater_encounters
 	S["edging"]				>> edging
 	S["free_use_default"]	>> free_use_default
@@ -543,7 +550,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["chastity_hardmode"], chastity_hardmode)
 	WRITE_FILE(S["quiet_chastity"], quiet_chastity)
 	WRITE_FILE(S["extreme_erp"], extreme_erp)
-	WRITE_FILE(S["accept_oviposition"], accept_oviposition)
+	WRITE_FILE(S["accept_oviposition"], oviposition_content)
+	WRITE_FILE(S["accept_egg_implantation"], accept_egg_implantation)
 	WRITE_FILE(S["maneater_encounters"], maneater_encounters)
 	WRITE_FILE(S["edging"], edging)
 	WRITE_FILE(S["free_use_default"], free_use_default)
@@ -701,6 +709,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	var/saved_milk_size
 	S["milk_production_size"] >> saved_milk_size
 	milk_production_size = sanitize_milk_production_size(saved_milk_size)
+	var/saved_bite_venom
+	S["bite_venom_choice"] >> saved_bite_venom
+	bite_venom_choice = sanitize_bite_venom_choice(saved_bite_venom)
 	var/saved_milk_choice
 	S["breast_milk_choice"] >> saved_milk_choice
 	breast_milk_choice = sanitize_breast_milk_choice(saved_milk_choice)
@@ -1461,6 +1472,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["hypnotic_presence_text"], hypnotic_presence_text)
 	WRITE_FILE(S["hypnotic_presence_style"], hypnotic_presence_style)
 	WRITE_FILE(S["milk_production_size"], milk_production_size)
+	WRITE_FILE(S["bite_venom_choice"], bite_venom_choice)
 	WRITE_FILE(S["breast_milk_choice"], breast_milk_choice)
 	WRITE_FILE(S["feature_mcolor"]		, features["mcolor"])
 	WRITE_FILE(S["feature_mcolor2"]		, features["mcolor2"])

@@ -29,23 +29,29 @@
 		add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/standardized_sprite, "standardized_own_sprite", owner_image, AA_TARGET_SEE_APPEARANCE | AA_MATCH_TARGET_OVERLAYS)
 
 /mob/living/carbon/human/update_sneak_invis(reset = FALSE)
-	if(!standardized_sprite)
+	if(!standardized_sprite && !temporary_plump_sources)
 		return ..()
 	var/was_faded = sneak_faded
 	var/previous_invisibility = invisibility
 	. = ..()
 	if(reset || sneak_faded != was_faded || invisibility != previous_invisibility)
 		standardized_sprite?.queue_refresh()
+	if(temporary_plump_sources && invisibility != previous_invisibility)
+		refresh_temporary_plump()
 
 /mob/living/carbon/human/set_invisibility_expiry(expiry)
-	if(!standardized_sprite)
+	if(!standardized_sprite && !temporary_plump_sources)
 		return ..()
 	var/was_invisible = mob_timers[MT_INVISIBILITY] > world.time
 	. = ..()
 	if(was_invisible != (expiry > world.time))
 		standardized_sprite?.queue_refresh()
+		if(temporary_plump_sources)
+			refresh_temporary_plump()
 
 /mob/living/carbon/human/refresh_partner_dance_rendering()
+	if(temporary_plump_sources)
+		refresh_temporary_plump()
 	standardized_sprite?.refresh()
 	return ..()
 
@@ -152,6 +158,7 @@
 			shrink = min(1, shrink * (48 / 44))
 		if(shrink < 0.999)
 			theImage.appearance = body.appearance
+			body.add_temporary_plump_to_copy(theImage, body)
 			theImage.loc = body
 			theImage.dir = body.dir
 			theImage.override = TRUE

@@ -511,17 +511,27 @@
 	if(!user || !target)
 		return
 	if(ishuman(user) && ishuman(target))
-		var/mob/living/carbon/human/H = user
+		var/mob/living/carbon/human/human_user = user
+
+		if(human_user.zone_selected == BODY_ZONE_PRECISE_MOUTH)
+			var/obj/item/clothing/mask/cigarette/user_cig = human_user.get_item_by_slot(SLOT_MOUTH)
+			var/obj/item/clothing/mask/cigarette/target_cig = target.get_item_by_slot(SLOT_MOUTH)
+			if(istype(user_cig) && istype(target_cig))
+				if(user_cig.lit && !target_cig.lit)
+					target_cig.light(span_notice("[human_user] smoothly lights [target]'s [target_cig.name] with [human_user.p_their()] own during the kiss."))
+				else if(!user_cig.lit && target_cig.lit)
+					user_cig.light(span_notice("[human_user] smoothly lights [human_user.p_their()] [user_cig.name] from [target]'s own during the kiss."))
+
 		var/do_change
 		if(target.loc == user.loc)
 			do_change = TRUE
 		if(!do_change)
-			if(H.pulling == target)
+			if(human_user.pulling == target)
 				do_change = TRUE
 		if(do_change)
-			if(H.zone_selected == BODY_ZONE_PRECISE_MOUTH)
+			if(human_user.zone_selected == BODY_ZONE_PRECISE_MOUTH)
 				message_param = "kisses %t deeply."
-			else if(H.zone_selected == BODY_ZONE_PRECISE_EARS)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_EARS)
 				message_param = "kisses %t on the ear."
 				if(!HAS_TRAIT(target, TRAIT_DECEIVING_MEEKNESS) && !HAS_TRAIT(target, TRAIT_NOMOOD))
 					var/mob/living/carbon/human/E = target
@@ -529,20 +539,20 @@
 						if(!E.cmode)
 							to_chat(target, span_love("It tickles..."))
 							E.emote("eflick", intentional = TRUE)
-			else if(H.zone_selected == BODY_ZONE_PRECISE_R_EYE || H.zone_selected == BODY_ZONE_PRECISE_L_EYE)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_R_EYE || human_user.zone_selected == BODY_ZONE_PRECISE_L_EYE)
 				message_param = "kisses %t on the brow."
-			else if(H.zone_selected == BODY_ZONE_PRECISE_SKULL)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_SKULL)
 				message_param = "kisses %t on the forehead."
-			else if(H.zone_selected == BODY_ZONE_HEAD)
+			else if(human_user.zone_selected == BODY_ZONE_HEAD)
 				message_param = "kisses %t on the cheek."
-			else if(H.zone_selected == BODY_ZONE_PRECISE_GROIN)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_GROIN)
 				message_param = "kisses %t between the legs."
 				var/mob/living/carbon/human/L = target
 				if(isliving(L))
 					if(!L.cmode)
 						to_chat(target, span_love("It's somewhat stimulating..."))
 			else
-				message_param = "kisses %t on \the [parse_zone(H.zone_selected)]."
+				message_param = "kisses %t on \the [parse_zone(human_user.zone_selected)]."
 	playsound(target.loc, pick('sound/vo/kiss (1).ogg','sound/vo/kiss (2).ogg'), 100, FALSE, -1)
 	if(ishuman(user) && ishuman(target))
 		var/mob/living/carbon/human/kisser = user
@@ -1787,12 +1797,14 @@
 	)
 
 	if(!client?.prefs?.hide_unavailable_emotes)
-		verbs -= all_tongue_noise_verbs
-		verbs += all_tongue_noise_verbs
+		remove_verb(src, all_tongue_noise_verbs)
+		add_verb(src, all_tongue_noise_verbs)
 		return
 
+	if(istype(dna?.species, /datum/species/dragon))
+		allowed_verbs += list(/mob/living/carbon/human/verb/emote_hiss, /mob/living/carbon/human/verb/emote_roar, /mob/living/carbon/human/verb/emote_growl)
 	if(istype(tongue, /obj/item/organ/tongue/wild_tongue))
-		allowed_verbs += wild_tongue_noise_verbs
+		allowed_verbs |= wild_tongue_noise_verbs
 	if(istype(tongue, /obj/item/organ/tongue/harpy))
 		allowed_verbs += harpy_tongue_noise_verbs
 	if(istype(tongue, /obj/item/organ/tongue/lizard))
@@ -1804,9 +1816,9 @@
 	if(istype(wings, /obj/item/organ/wings/moth))
 		allowed_verbs += moth_wing_noise_verbs
 
-	verbs -= all_tongue_noise_verbs
+	remove_verb(src, all_tongue_noise_verbs)
 	if(length(allowed_verbs))
-		verbs += allowed_verbs
+		add_verb(src, allowed_verbs)
 
 /mob/living/carbon/human/proc/show_tongue_noise_warning()
 	to_chat(src, span_warning("Your tongue doesn't do that"))
@@ -2022,13 +2034,13 @@
 	anthro_noise = TRUE
 
 /mob/living/carbon/human/verb/emote_hiss()
-	if(istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
+	if(istype(dna?.species, /datum/species/dragon) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
 		set name = "Hiss"
 		set category = "Noises"
 		emote("hiss", intentional = TRUE, anthro_noise = TRUE)
 	else if (istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/lizard))
 		set name = "Hiss"
-		set category = "Noises"
+		set category = "Emotes.Wildtongue"
 		emote("hiss", intentional = TRUE, anthro_noise = TRUE)
 	else
 		show_tongue_noise_warning()
@@ -2051,7 +2063,7 @@
 		emote("phiss", intentional = TRUE, anthro_noise = TRUE)
 	else if (istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/lizard))
 		set name = "PHiss"
-		set category = "Noises"
+		set category = "Emotes.Wildtongue"
 		emote("hiss", intentional = TRUE, anthro_noise = TRUE)
 	else
 		show_tongue_noise_warning()
@@ -2139,7 +2151,7 @@
 	show_runechat = FALSE
 
 /mob/living/carbon/human/verb/emote_roar()
-	if(istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
+	if(istype(dna?.species, /datum/species/dragon) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
 		set name = "Roar"
 		set category = "Noises"
 		emote("roar", intentional = TRUE)
@@ -2369,7 +2381,7 @@
 	anthro_noise = TRUE
 
 /mob/living/carbon/human/verb/emote_growl()
-	if(istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/harpy))
+	if(istype(dna?.species, /datum/species/dragon) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/harpy))
 		set name = "Growl"
 		set category = "Noises"
 		emote("growl", intentional = TRUE, anthro_noise = TRUE)
@@ -2413,7 +2425,7 @@
 		emote("chitter", intentional = TRUE, anthro_noise = TRUE)
 	else if (istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
 		set name = "Chitter"
-		set category = "Noises"
+		set category = "Emotes.Wildtongue"
 		emote("chitter", intentional = TRUE, anthro_noise = TRUE)
 	else
 		show_tongue_noise_warning()

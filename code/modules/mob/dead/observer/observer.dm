@@ -147,14 +147,15 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 /mob/dead/observer/Initialize(mapload)
 	set_invisibility(GLOB.observer_default_invisibility)
 
-	verbs += list(
+	add_verb(src, list(
 		/mob/dead/observer/proc/dead_tele,
 		/mob/dead/observer/proc/open_spawners_menu,
-		/mob/dead/observer/proc/tray_view)
+		/mob/dead/observer/proc/tray_view))
 
 	if(!istype(src, /mob/dead/observer/rogue/arcaneeye))
 		if(!istype(src, /mob/dead/observer/screye))
-			client?.verbs += GLOB.ghost_verbs
+			if(client)
+				add_verb(client, GLOB.ghost_verbs)
 			to_chat(src, span_danger("Click the <b>SKULL</b> on the left of your HUD to respawn."))
 
 	if(icon_state in GLOB.ghost_forms_with_directions_list)
@@ -241,8 +242,8 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	real_name = name
 
 	if(!fun_verbs)
-		verbs -= /mob/dead/observer/verb/boo
-		verbs -= /mob/dead/observer/verb/possess
+		remove_verb(src, /mob/dead/observer/verb/boo)
+		remove_verb(src, /mob/dead/observer/verb/possess)
 
 	GLOB.dead_mob_list += src
 
@@ -263,7 +264,8 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	if(!(istype(src, /mob/dead/observer/rogue/arcaneeye)))
 		if(istype(src, /mob/dead/observer/screye))
 			return
-		client?.verbs += GLOB.ghost_verbs
+		if(client)
+			add_verb(client, GLOB.ghost_verbs)
 		to_chat(src, span_danger("Click the <b>SKULL</b> on the left of your HUD to respawn."))
 
 /mob/dead/observer/narsie_act()
@@ -538,14 +540,15 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	SSdroning.kill_droning(src.client)
 	remove_client_colour(/datum/client_colour/monochrome)
 	client.change_view(CONFIG_GET(string/default_view))
-	client?.verbs -= GLOB.ghost_verbs
+	if(client)
+		remove_verb(client, GLOB.ghost_verbs)
 	SStgui.on_transfer(src, mind.current) // Transfer NanoUIs.
 	mind.current.key = key
 	return TRUE
 
 /mob/dead/observer/returntolobby(modifier as num)
-	set name = "{RETURN TO LOBBY}"
 	set category = "Options"
+	set name = "{RETURN TO LOBBY}"
 	set hidden = 1
 	if (CONFIG_GET(flag/norespawn))
 		return
@@ -587,7 +590,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		qdel(M)
 		return
 
-	client.verbs -= GLOB.ghost_verbs
+	remove_verb(client, GLOB.ghost_verbs)
 	M.key = key
 	return
 
@@ -817,17 +820,17 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	to_chat(src, span_danger("I are dead! You have no mind to store memory!"))
 
 /mob/dead/observer/verb/toggle_ghostsee()
+	set category = "Ghost"
 	set name = "Toggle Ghost Vision"
 	set desc = ""
-	set category = "Ghost"
 	set hidden = 1
 	ghostvision = !(ghostvision)
 	update_sight()
 	to_chat(usr, span_boldnotice("I [(ghostvision?"now":"no longer")] have ghost vision."))
 
 /mob/dead/observer/verb/toggle_darkness()
-	set name = "Toggle Darkness"
 	set category = "Ghost"
+	set name = "Toggle Darkness"
 	set hidden = 1
 	switch(lighting_alpha)
 		if (LIGHTING_PLANE_ALPHA_VISIBLE)
@@ -945,8 +948,8 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	return TRUE
 
 /mob/dead/observer/verb/view_manifest()
-	set name = "View Crew Manifest"
 	set category = "Ghost"
+	set name = "View Crew Manifest"
 	set hidden = 1
 	if(!check_rights(R_WATCH))
 		return
@@ -1002,9 +1005,9 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		H.remove_hud_from(src)
 
 /mob/dead/observer/verb/toggle_data_huds()
+	set category = "Ghost"
 	set name = "Toggle Sec/Med/Diag HUD"
 	set desc = ""
-	set category = "Ghost"
 	set hidden = 1
 	if(!check_rights(R_WATCH))
 		return
@@ -1018,9 +1021,9 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		data_huds_on = 1
 
 /mob/dead/observer/verb/toggle_health_scan()
+	set category = "Ghost"
 	set name = "Toggle Health Scan"
 	set desc = ""
-	set category = "Ghost"
 	set hidden = 1
 	if(!check_rights(R_WATCH))
 		return
@@ -1032,9 +1035,9 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		health_scan = TRUE
 
 /mob/dead/observer/verb/toggle_gas_scan()
+	set category = "Ghost"
 	set name = "Toggle Gas Scan"
 	set desc = ""
-	set category = "Ghost"
 	set hidden = 1
 	if(!check_rights(R_WATCH))
 		return
@@ -1046,10 +1049,10 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		gas_scan = TRUE
 
 /mob/dead/observer/verb/restore_ghost_appearance()
+	set category = "Ghost"
 	set name = "Restore Ghost Character"
 	set desc = "Sets your deadchat name and ghost appearance to your \
 		roundstart character."
-	set category = "Ghost"
 	set hidden = 1
 	if(!check_rights(R_WATCH))
 		return
@@ -1094,11 +1097,11 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 			ghostimage_simple.icon_state = icon_state
 		if("fun_verbs")
 			if(fun_verbs)
-				verbs += /mob/dead/observer/verb/boo
-				verbs += /mob/dead/observer/verb/possess
+				add_verb(src, /mob/dead/observer/verb/boo)
+				add_verb(src, /mob/dead/observer/verb/possess)
 			else
-				verbs -= /mob/dead/observer/verb/boo
-				verbs -= /mob/dead/observer/verb/possess
+				remove_verb(src, /mob/dead/observer/verb/boo)
+				remove_verb(src, /mob/dead/observer/verb/possess)
 
 /mob/dead/observer/reset_perspective(atom/A)
 	cleanup_observe()
@@ -1251,8 +1254,8 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		watcher.client.color = client?.color || ""
 
 /mob/dead/observer/verb/observe()
-	set name = "Observe"
 	set category = "OOC"
+	set name = "Observe"
 	set hidden = 1
 	if(!check_rights(R_WATCH))
 		return
@@ -1298,9 +1301,9 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	GLOB.observer_default_invisibility = amount
 
 /mob/dead/observer/proc/open_spawners_menu()
+	set category = "Ghost"
 	set name = "Spawners Menu"
 	set desc = ""
-	set category = "Ghost"
 	set hidden = 1
 	if(!check_rights(R_DEBUG))
 		return
@@ -1601,8 +1604,8 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		return list("priority" = 11, "group" = "major", "label" = "Ancillae Vampire")
 	if(istype(A, /datum/antagonist/vampire/licker))
 		return list("priority" = 12, "group" = "major", "label" = "Lesser Vampire")
-	if(istype(A, /datum/antagonist/vampire/thinblood))
-		return list("priority" = 13, "group" = "major", "label" = "Thinblood Vampire")
+	if(istype(A, /datum/antagonist/vampire/fledgling))
+		return list("priority" = 13, "group" = "major", "label" = "Fledgling Vampire")
 	if(istype(A, /datum/antagonist/vampire))
 		var/datum/antagonist/vampire/V = A
 		if(V.generation >= GENERATION_METHUSELAH)

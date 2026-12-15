@@ -145,7 +145,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	/// Mute automatic device sounds and notifications without hiding exposed devices.
 	var/quiet_chastity = FALSE
 	var/extreme_erp = FALSE
-	var/accept_oviposition = FALSE
+	var/oviposition_content = FALSE
+	var/accept_egg_implantation = FALSE
 	var/maneater_encounters = FALSE
 	var/edging = FALSE
 	var/free_use_default = FALSE
@@ -158,6 +159,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/cursed_collarable = FALSE
 	/// Allow container milking by others and lactation from the two hand-panel breast-rubbing actions.
 	var/milkable = FALSE
+	// Allows users to have their body changed through reagents.
+	var/transform_druggable = FALSE
 	/// If we are participating in stat draining, requires both parties to have it enabled for it to work
 	var/stat_drainable = FALSE
 	var/stat_drain_max_loss = STAT_DRAIN_DEFAULT_LOSS
@@ -344,6 +347,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/clientfps = 100//0 is sync
 
+
 	var/parallax
 
 	var/ambientocclusion = TRUE
@@ -438,6 +442,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/hypnotic_presence_text = "There is something strangely compelling about their presence."
 	var/hypnotic_presence_style = "Hypnotext"
 	var/milk_production_size = LARGE_BREASTS_SIZE
+	var/bite_venom_choice = "Lamia Venom"
 	var/breast_milk_choice = "Regular Milk"
 
 	var/list/random_match = list()
@@ -724,10 +729,19 @@ GLOBAL_LIST_EMPTY(chosen_names)
 #define APPEARANCE_CATEGORY_COLUMN "<td valign='top' width='14%'>"
 #define MAX_MUTANT_ROWS 4
 
+/datum/preferences/proc/set_oviposition_content(enabled)
+	oviposition_content = !!enabled
+	if(!oviposition_content)
+		accept_egg_implantation = FALSE
+
+/datum/preferences/proc/allows_egg_implantation()
+	return !!(oviposition_content && accept_egg_implantation)
+
 /datum/preferences/proc/has_customized_content_toggles()
 	// Match the account preferences exposed by the toggles menu, ignoring unrelated character choices.
 	var/static/list/boolean_settings = list(
-		"accept_oviposition",
+		"oviposition_content",
+		"accept_egg_implantation",
 		"always_show_sapling_badge",
 		"maneater_encounters",
 		"autoconsume",

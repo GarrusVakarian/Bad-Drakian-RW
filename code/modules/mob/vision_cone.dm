@@ -125,6 +125,7 @@
 		if(ishuman(src))
 			var/mob/living/carbon/human/body = src
 			body.standardized_sprite?.apply_to_cone(I)
+			body.add_temporary_plump_to_copy(I, src)
 		client.images += I
 		client.hidden_images += I
 		add_twirl_visuals(I)
@@ -135,6 +136,9 @@
 			riding_partner = riding.piggyback_rider
 	if(riding_partner)
 		var/image/IB = image(riding_partner, riding_partner)
+		if(ishuman(riding_partner))
+			var/mob/living/carbon/human/rider = riding_partner
+			rider.add_temporary_plump_to_copy(IB, src)
 		IB.override = 1
 		IB.plane = GAME_PLANE_UPPER
 		IB.layer = IB.layer
@@ -148,6 +152,9 @@
 		if(pulled_mob?.active_partner_dance)
 			return
 		var/image/IB = image(pulling, pulling)
+		if(ishuman(pulling))
+			var/mob/living/carbon/human/pulled_human = pulling
+			pulled_human.add_temporary_plump_to_copy(IB, src)
 		IB.override = 1
 		IB.plane = GAME_PLANE_UPPER
 		IB.layer = IB.layer
@@ -238,48 +245,16 @@
 		if(L.InCone(src, src.dir))
 			return TRUE
 		return FALSE
-	if(hud_used && hud_used.fov)
-		if(hud_used.fov.alpha != 0)
-			var/list/mobs2hide = list()
-
-			if(fovangle & FOV_RIGHT)
-				if(fovangle & FOV_LEFT)
-					var/dirlist = list(turn(src.dir, 180),turn(src.dir, -90),turn(src.dir, 90))
-					mobs2hide |= cone(src, dirlist, list(L))
-				else
-					if(fovangle & FOV_BEHIND)
-						var/dirlist = list(turn(src.dir, -90))
-						mobs2hide |= behind(src, list(turn(src.dir, 180)), list(L))
-						mobs2hide |= cone(src, dirlist, list(L))
-					else
-						var/dirlist = list(turn(src.dir, 180),turn(src.dir, -90))
-						mobs2hide |= cone(src, dirlist, list(L))
-			else
-				if(fovangle & FOV_LEFT)
-					if(fovangle & FOV_BEHIND)
-						var/dirlist = list(turn(src.dir, 90))
-						mobs2hide |= behind(src, list(turn(src.dir, 180)), list(L))
-						mobs2hide |= cone(src, dirlist, list(L))
-					else
-						var/dirlist = list(turn(src.dir, 180),turn(src.dir, 90))
-						mobs2hide |= cone(src, dirlist, list(L))
-				else
-					if(fovangle & FOV_BEHIND)
-						mobs2hide |= behind(src, list(turn(src.dir, 180)), list(L))
-					else//default
-						mobs2hide |= cone(src, list(turn(src.dir, 180)), list(L))
-
-			if(L in mobs2hide)
-/*				I = image("split", M)
-				I.override = 1
-				src.client.images += I
-				src.client.hidden_atoms += I
-				if(src.pulling == M)//If we're pulling them we don't want them to be invisible, too hard to play like that.
-					I.override = 0
-				if(src.pulledby == M)
-					I.icon = 'icons/mob/mob.dmi'
-					I.icon_state = "anon"*/
-				return FALSE
+	if(!hud_used?.fov || hud_used.fov.alpha == 0)
+		return TRUE
+	var/back = turn(dir, 180)
+	var/both_sides = (fovangle & (FOV_LEFT|FOV_RIGHT)) == (FOV_LEFT|FOV_RIGHT)
+	if(((fovangle & FOV_BEHIND) && !both_sides) ? L.BehindAtom(src, back) : L.InCone(src, back))
+		return FALSE
+	if((fovangle & FOV_RIGHT) && L.InCone(src, turn(dir, -90)))
+		return FALSE
+	if((fovangle & FOV_LEFT) && L.InCone(src, turn(dir, 90)))
+		return FALSE
 	return TRUE
 
 /mob/proc/update_cone_show()
@@ -382,8 +357,6 @@
 	if(hud_used?.fov)
 		hud_used.fov.alpha = 255
 		hud_used.fov_blocker.alpha = 255
-	var/atom/movable/screen/plane_master/game_world_fov_hidden/PM = locate(/atom/movable/screen/plane_master/game_world_fov_hidden) in client.screen
-	PM.backdrop(src)
 
 /mob/proc/hide_cone()
 	if(!client)
@@ -394,8 +367,6 @@
 	if(hud_used?.fov)
 		hud_used.fov.alpha = 0
 		hud_used.fov_blocker.alpha = 0
-	var/atom/movable/screen/plane_master/game_world_fov_hidden/PM = locate(/atom/movable/screen/plane_master/game_world_fov_hidden) in client.screen
-	PM.backdrop(src)
 
 /atom/movable/screen/fov_blocker
 	icon = 'icons/mob/vision_cone.dmi'

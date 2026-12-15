@@ -207,7 +207,7 @@
 		update_devotion(max_devotion, CLERIC_REQ_4, silent = TRUE)
 	else
 		update_devotion(50, 50, silent = TRUE)
-	H.verbs += list(/mob/living/carbon/human/proc/devotionreport, /mob/living/carbon/human/proc/clericpray)
+	add_verb(H, list(/mob/living/carbon/human/proc/devotionreport, /mob/living/carbon/human/proc/clericpray))
 
 	if(_is_learnmiracle_eligible(H))
 		var/miracle_menu_path = text2path("/obj/effect/proc_holder/spell/self/learnmiracle")
@@ -305,7 +305,7 @@
 		second_voice = sanitize_hexcolor(newcolor)
 		if(using_second_voice)
 			voice_color = second_voice
-		src.verbs -= /mob/living/carbon/human/proc/changevoice
+		remove_verb(src, /mob/living/carbon/human/proc/changevoice)
 		return TRUE
 	else
 		return FALSE

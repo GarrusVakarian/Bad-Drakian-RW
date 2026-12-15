@@ -309,9 +309,9 @@
 		revert_cast()
 		return FALSE
 
-	var/obj/item/roguecoin/silver/C = new(get_turf(target))
-	C.pixel_x = rand(-6, 6)
-	C.pixel_y = rand(-6, 6)
+	var/obj/item/roguecoin/silver/silver_coin = new(get_turf(target))
+	silver_coin.pixel_x = rand(-6, 6)
+	silver_coin.pixel_y = rand(-6, 6)
 
 	to_chat(user, span_notice("You gather coins from [target.real_name]'s remains."))
 	to_chat(target, span_danger("Your worldly wealth slips away with the rite..."))
@@ -447,12 +447,13 @@
 /obj/effect/proc_holder/spell/targeted/locate_dead/cast(list/targets, mob/living/user = usr)
 	. = ..()
 	var/list/bodies = list()
+	var/list/body_titles = list()
 	var/list/used_labels = list()
 	for(var/mob/living/body in GLOB.dead_mob_list)
-		add_locatable_body(body, bodies, used_labels)
+		add_locatable_body(body, bodies, body_titles, used_labels)
 	for(var/mob/living/carbon/human/body as anything in GLOB.human_list)
 		if(body.stat != DEAD && HAS_TRAIT(body, TRAIT_DEADITE))
-			add_locatable_body(body, bodies, used_labels)
+			add_locatable_body(body, bodies, body_titles, used_labels)
 
 	if(!length(bodies))
 		to_chat(user, span_warning("The Undermaiden's grasp lets slip."))
@@ -538,8 +539,8 @@
 	var/area/corpse_area = get_area(turf_corpse)
 	var/area_text = corpse_area ? corpse_area.name : "an unknown place"
 
-	var/location_text = seeking_deadite ? "It lurks within" : "Its resting place lies within"
-	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] [location_text] <b>[area_text]</b>."))
+	var/location_verb = seeking_deadite ? "lurks" : "rests"
+	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] The [body_titles[selected]] [location_verb] within <b>[area_text]</b>."))
 
 /obj/effect/proc_holder/spell/targeted/locate_dead/proc/can_locate_body(mob/living/body)
 	if(QDELETED(body) || !body.mind?.key || body.contract_spawned)
@@ -552,7 +553,7 @@
 			return FALSE
 	return TRUE
 
-/obj/effect/proc_holder/spell/targeted/locate_dead/proc/add_locatable_body(mob/living/body, list/bodies, list/used_labels)
+/obj/effect/proc_holder/spell/targeted/locate_dead/proc/add_locatable_body(mob/living/body, list/bodies, list/body_titles, list/used_labels)
 	if(!can_locate_body(body))
 		return
 	var/body_label = "Risen deadite"
@@ -577,3 +578,4 @@
 	var/area_label = body_area ? body_area.name : "an unknown place"
 	var/label = avoid_assoc_duplicate_keys("[body_label] of \a [descriptor_name]... - [area_label]", used_labels)
 	bodies[label] = body
+	body_titles[label] = descriptor_name

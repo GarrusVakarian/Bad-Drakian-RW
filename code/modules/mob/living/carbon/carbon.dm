@@ -131,7 +131,7 @@
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode() // Activate held item
+		execute_mode() // Activate held item
 
 /mob/living/carbon/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/rogueweapon/huntingknife/scissors) && user.used_intent.type == /datum/intent/snip && (user.zone_selected == BODY_ZONE_HEAD || user.zone_selected == BODY_ZONE_PRECISE_SKULL))
@@ -684,6 +684,8 @@
 /mob/living/carbon/proc/vomit(lost_nutrition = 100, blood = FALSE, stun = TRUE, distance = 1, message = TRUE, toxic = FALSE, harm = FALSE, force = FALSE)
 	if(HAS_TRAIT(src, TRAIT_TOXINLOVER) && !force)
 		return TRUE
+	if(SEND_SIGNAL(src, COMSIG_CARBON_PRE_VOMIT) & COMPONENT_CANCEL_VOMIT)
+		return TRUE
 
 	mob_timers["puke"] = world.time
 
@@ -1207,6 +1209,8 @@
 //	update_tod_hud()
 	update_spd()
 	if(stat != old_stat)
+		if(stat == UNCONSCIOUS || old_stat == UNCONSCIOUS)
+			refresh_blind_typing_indicators()
 		update_action_buttons_icon()
 		SEND_SIGNAL(src, COMSIG_LIVING_CONSCIOUSNESS_CHANGED, old_stat, stat)
 	update_critical_alert()

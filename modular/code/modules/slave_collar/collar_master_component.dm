@@ -851,22 +851,22 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	. = ..()
 	var/mob/master = mindparent?.current
 	if(master)
-		master.verbs |= master_verbs
+		add_verb(master, master_verbs)
 		RegisterSignal(master, COMSIG_MIND_TRANSFER, PROC_REF(on_master_body_transfer))
 
 /datum/component/collar_master/_RemoveFromParent()
 	var/mob/master = mindparent?.current
 	if(master)
-		master.verbs -= master_verbs
+		remove_verb(master, master_verbs)
 		UnregisterSignal(master, COMSIG_MIND_TRANSFER)
 	. = ..()
 
 /datum/component/collar_master/proc/on_master_body_transfer(mob/previous_body, mob/new_body)
 	SIGNAL_HANDLER
 	UnregisterSignal(previous_body, COMSIG_MIND_TRANSFER)
-	previous_body.verbs -= master_verbs
+	remove_verb(previous_body, master_verbs)
 	if(mindparent.current == new_body)
-		new_body.verbs |= master_verbs
+		add_verb(new_body, master_verbs)
 		RegisterSignal(new_body, COMSIG_MIND_TRANSFER, PROC_REF(on_master_body_transfer))
 
 // Transfers a broad portion of master's suffering state to pet as punishment/support mechanic.

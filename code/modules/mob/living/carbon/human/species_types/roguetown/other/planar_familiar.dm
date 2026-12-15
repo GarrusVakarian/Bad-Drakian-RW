@@ -235,6 +235,7 @@
 	summoning_emote = "Crystal spires glow as a clockwork beetle stirs!"
 
 /mob/living/carbon/human/species/familiar/planar/infernal
+	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Hellhound"
 	desc = "A lesser hound of the Hells that radiates campfire warmth."
 	familiar_icon_state = "hellhound"
@@ -279,6 +280,7 @@
 	return TRUE
 
 /mob/living/carbon/human/species/familiar/planar/infernal/armour
+	sniff_emote_sound = 'sound/vo/sniff.ogg'
 	name = "Infernal Armour"
 	desc = "A hollow suit of armour held together by infernal fire."
 	familiar_icon_state = "infernal_armour"
@@ -286,6 +288,7 @@
 	summoning_emote = "An empty suit of armour flashes with unlyfe!"
 
 /mob/living/carbon/human/species/familiar/planar/infernal/blade
+	sniff_emote_sound = 'sound/vo/sniff.ogg'
 	name = "Infernal Blade"
 	desc = "An accursed blade that sings in the wind."
 	familiar_icon_state = "infernal_blade"
@@ -293,6 +296,7 @@
 	summoning_emote = "A blade rises from the Hells, singing against the wind!"
 
 /mob/living/carbon/human/species/familiar/planar/drakeling
+	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Void Drakeling"
 	desc = "A small draconic being with a voracious gleam in its eyes."
 	familiar_icon_state = "drakeling"
@@ -320,10 +324,8 @@
 	consumed_essences += plane
 	switch(plane)
 		if("fae")
-			flight_capable = TRUE
-			flying = TRUE
+			enable_familiar_flight()
 			pass_flags |= PASSTABLE
-			verbs += list(/mob/living/carbon/human/species/familiar/proc/fly_up, /mob/living/carbon/human/species/familiar/proc/fly_down)
 			grant_planar_spell(new /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void)
 			grant_planar_spell(new /obj/effect/proc_holder/spell/self/fey_shroud)
 		if("infernal")

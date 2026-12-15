@@ -81,7 +81,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 
 	return new_msg
 
-/mob/living/say(message, bubble_type,list/spans = list(), sanitize = TRUE, datum/language/language = null, ignore_spam = FALSE, forced = null, message_mode = null, count_for_stats = TRUE, voice_color)
+/mob/living/say(message, bubble_type,list/spans = list(), sanitize = TRUE, datum/language/language = null, ignore_spam = FALSE, forced = null, message_mode = null, count_for_stats = TRUE, voice_color, list/bark_settings)
 	var/static/list/crit_allowed_modes = list(MODE_WHISPER = TRUE, MODE_CHANGELING = TRUE, MODE_ALIEN = TRUE)
 	var/static/list/unconscious_allowed_modes = list(MODE_CHANGELING = TRUE, MODE_ALIEN = TRUE)
 	var/talk_key = get_key(message)
@@ -278,7 +278,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	if(D.flags & SIGNLANG)
 		send_speech_sign(message, message_range, src, bubble_type, spans, language, message_mode, original_message)
 	else
-		send_speech(message, message_range, src, bubble_type, spans, language, message_mode, original_message, voice_color)
+		send_speech(message, message_range, src, bubble_type, spans, language, message_mode, original_message, voice_color, bark_settings)
 
 	if(succumbed)
 		succumb(1)
@@ -435,7 +435,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	show_message(message, MSG_AUDIBLE, deaf_message, deaf_type, allow_unconscious = allow_unconscious)
 	return message
 
-/mob/living/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color)
+/mob/living/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color, list/bark_settings)
 	var/static/list/eavesdropping_modes = list(MODE_WHISPER = TRUE, MODE_WHISPER_CRIT = TRUE)
 	var/eavesdrop_range = 0
 	var/Zs_too = FALSE
@@ -627,21 +627,30 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	I.pixel_y += indicator_offset[2]
 	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flick_overlay), I, speech_bubble_recipients, 30)
 
+	var/datum/bark/second_bark
+	if(bark_settings)
+		second_bark = GLOB.bark_list[bark_settings["id"]]
+
 	//Listening gets trimmed here if a vocal bark's present. If anyone ever makes this proc return listening, make sure to instead initialize a copy of listening in here to avoid wonkiness
-	if(SEND_SIGNAL(src, COMSIG_MOVABLE_QUEUE_BARK, listening, args) || vocal_bark || vocal_bark_id)
+	if(SEND_SIGNAL(src, COMSIG_MOVABLE_QUEUE_BARK, listening, args) || second_bark || vocal_bark || vocal_bark_id)
 		var/list/hears_barks = list()
 		for(var/mob/M in listening)
 			if(M.client?.prefs?.hear_barks)
 				hears_barks += M
 		var/is_yell = Zs_yell || Zs_all
-		var/barks = min(round((length(message) / vocal_speed)) + 1, BARK_MAX_BARKS)
+		var/bark_speed = second_bark ? bark_settings["speed"] : vocal_speed
+		var/bark_pitch = second_bark ? bark_settings["pitch"] : vocal_pitch
+		var/bark_variance = second_bark ? bark_settings["variance"] : vocal_pitch_range
+		var/sound/bark_sound = second_bark ? sound(initial(second_bark.soundpath)) : null
+		var/bark_interval = bark_speed / BARK_SPEED_BASELINE
+		var/barks = min(round((length(message) / bark_speed)) + 1, BARK_MAX_BARKS)
 		var/total_delay = 0
 		vocal_current_bark = world.time
 		for(var/i in 1 to barks)
 			if(total_delay > BARK_MAX_TIME)
 				break
-			addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, bark), hears_barks, message_range, (vocal_volume * (is_yell ? 1.5 : 1)), BARK_DO_VARY(vocal_pitch, vocal_pitch_range), vocal_current_bark), total_delay)
-			total_delay += rand(DS2TICKS(vocal_speed / BARK_SPEED_BASELINE), DS2TICKS(vocal_speed / BARK_SPEED_BASELINE) + DS2TICKS((vocal_speed / BARK_SPEED_BASELINE) * (is_yell ? 0.5 : 1))) TICKS
+			addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, bark), hears_barks, message_range, (vocal_volume * (is_yell ? 1.5 : 1)), BARK_DO_VARY(bark_pitch, bark_variance), vocal_current_bark, bark_sound), total_delay)
+			total_delay += rand(DS2TICKS(bark_interval), DS2TICKS(bark_interval) + DS2TICKS(bark_interval * (is_yell ? 0.5 : 1))) TICKS
 
 /mob/proc/binarycheck()
 	return FALSE

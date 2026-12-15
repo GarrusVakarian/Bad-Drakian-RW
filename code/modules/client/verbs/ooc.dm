@@ -148,9 +148,9 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		GLOB.dooc_allowed = !GLOB.dooc_allowed
 
 /client/proc/set_ooc(newColor as color)
+	set category = "-GameMaster-"
 	set name = "Set Player OOC Color"
 	set desc = ""
-	set category = "-GameMaster-"
 	set hidden = 1
 	if(!holder)
 		return
@@ -159,9 +159,9 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		return
 
 /client/proc/reset_ooc()
+	set category = "-GameMaster-"
 	set name = "Reset Player OOC Color"
 	set desc = ""
-	set category = "-GameMaster-"
 	set hidden = 1
 	if(!holder)
 		return
@@ -211,17 +211,21 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		return
 	// Flip preference
 	prefs.anonymize = !prefs.anonymize
-	if(prefs.anonymize)
-		GLOB.anonymize |= ckey
-	else
-		GLOB.anonymize -= ckey
 	prefs.save_preferences()
+	sync_player_anonymize(ckey, prefs.anonymize)
 	to_chat(src, span_notice("OOC Anonymize is now [prefs.anonymize ? "ENABLED (your handle will be randomized)" : "DISABLED (your ckey will be shown)"]."))
+
+/proc/sync_player_anonymize(account, enabled)
+	if(enabled)
+		GLOB.anonymize |= account
+	else
+		GLOB.anonymize -= account
+	SStriumphs.earned_leaderboard.set_private(account, enabled)
 
 //Checks admin notice
 /client/verb/admin_notice()
-	set name = "Adminnotice"
 	set category = "-Admin-"
+	set name = "Adminnotice"
 	set desc ="Check the admin notice if it has been set"
 	set hidden = 1
 	if(!holder)
@@ -296,16 +300,16 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 //			return "0"
 
 /client/verb/html_chat()
-	set name = "{Old Chat}"
 	set category = "Options"
+	set name = "{Old Chat}"
 	set hidden = FALSE
 
 	to_chat(src, "Going back to old chat.")
 	winset(src, "outputwindow.legacy_output_selector", "left=output_legacy")
 
 /client/verb/motd()
-	set name = "MOTD"
 	set category = "OOC"
+	set name = "MOTD"
 	set desc ="Check the Message of the Day"
 	set hidden = 1
 	if(!holder)
@@ -319,8 +323,8 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		to_chat(src, span_notice("The Message of the Day has not been set."))
 
 /client/proc/self_notes()
-	set name = "View Admin Remarks"
 	set category = "OOC"
+	set name = "View Admin Remarks"
 	set desc = ""
 	set hidden = 1
 	if(!holder)
@@ -396,8 +400,8 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	SSticker.show_roundend_report(src, TRUE)
 
 /client/verb/fit_viewport()
-	set name = "Fit Viewport"
 	set category = "Options"
+	set name = "Fit Viewport"
 	set desc = ""
 	set hidden = 1
 	if(!holder)
@@ -527,9 +531,9 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 	prefs.save_preferences()
 
 /client/verb/policy()
+	set category = "OOC"
 	set name = "Show Policy"
 	set desc = ""
-	set category = "OOC"
 	set hidden = 1
 	if(!holder)
 		return

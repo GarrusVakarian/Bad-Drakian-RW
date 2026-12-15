@@ -2,6 +2,7 @@
 	icon = 'icons/turf/floors.dmi'
 	level = 1
 
+
 	///what /mob/oranges_ear instance is already assigned to us as there should only ever be one.
 	///used for guaranteeing there is only one oranges_ear per turf when assigned, speeds up view() iteration
 	var/mob/oranges_ear/assigned_oranges_ear
@@ -127,7 +128,8 @@
 
 	ComponentInitialize()
 
-	queue_smooth_neighbors(src)
+	if(!mapload)
+		queue_smooth_neighbors(src)
 
 	return INITIALIZE_HINT_NORMAL
 

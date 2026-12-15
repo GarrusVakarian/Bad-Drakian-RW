@@ -19,6 +19,8 @@
 	var/sound //Sound to play when emote is called
 	/// Plays locally for recipients of the visible emote.
 	var/visual_notification
+	/// Use the yellow notice style for the chat line.
+	var/use_notice_style = FALSE
 	var/vary = FALSE	//used for the honk borg emote
 	var/only_forced_audio = FALSE //can only code call this event instead of the player.
 	var/nomsg = FALSE
@@ -149,6 +151,8 @@
 			msg = "<span style='color:#[voice_color];text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;'><b>[emotelocation]</b></span> " + msg
 		else
 			msg = "<b>[emotelocation]</b> " + msg
+		if(use_notice_style)
+			msg = span_notice(msg)
 		var/sound/notification = visual_notification ? sound(visual_notification, volume = snd_vol) : null
 		var/list/hidden_ghosts = get_hidden_ghosts_for_target(user)
 		for(var/mob/M in GLOB.dead_mob_list)
@@ -199,17 +203,36 @@
 	if(sound)
 		return sound
 	else
-		if(istype(user, /mob/living/carbon/human/species/familiar))
-			return user.get_sound(key)
 		if(ishuman(user))
 			var/mob/living/carbon/human/H = user
+			var/mob/living/carbon/human/species/familiar/familiar = H
+			var/is_clap = key == "clap" || key == "clap1" || key == "slowclap"
+			var/familiar_sound
+			if(istype(familiar) && !is_clap)
+				familiar_sound = familiar.get_form_emote_sound(key)
+				if(!familiar_sound)
+					return familiar.get_sound(key)
 			var/used_sound
 			var/possible_sounds
 			var/modifier
 			if(H.age == AGE_OLD)
 				modifier = "old"
-			if((!ignore_silent && (H.silent)) || (!ignore_silent && !is_emote_muffled(H)) || (!ignore_silent && HAS_TRAIT(H, TRAIT_MUTE)) ||  (!ignore_silent && HAS_TRAIT(H, TRAIT_BAGGED)))
+			if(!ignore_silent && (H.silent || !is_emote_muffled(H) || HAS_TRAIT(H, TRAIT_MUTE) || HAS_TRAIT(H, TRAIT_BAGGED)))
 				modifier = "silenced"
+			if(familiar_sound)
+				if(modifier == "silenced")
+					return
+				return familiar_sound
+			if(is_clap && (istype(familiar) || istype(H.dna.species, /datum/species/werewolf) || istype(H.dna.species, /datum/species/gnoll) || istype(H.dna.species, /datum/species/dragon)))
+				if(modifier == "silenced" || (istype(familiar) && !familiar.has_clapping_form()) || !H.has_hand_for_held_index(1, TRUE) || !H.has_hand_for_held_index(2, TRUE))
+					return
+				switch(key)
+					if("clap")
+						return pick('sound/body/clap (1).ogg', 'sound/body/clap (2).ogg', 'sound/body/clap (3).ogg', 'sound/body/clap (4).ogg')
+					if("clap1")
+						return 'sound/body/claponce.ogg'
+					if("slowclap")
+						return 'sound/body/slowclap.ogg'
 			if(user.gender == FEMALE && H.dna.species.soundpack_f)
 				possible_sounds = H.dna.species.soundpack_f.get_sound(key,modifier)
 			else if(H.dna.species.soundpack_m)

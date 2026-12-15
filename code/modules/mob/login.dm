@@ -54,6 +54,7 @@
 
 	//readd this mob's HUDs (antag, med, etc)
 	reload_huds()
+	GLOB.temporary_plump_hud.refresh_viewer(src)
 
 	reload_fullscreen() // Reload any fullscreen overlays this mob has.
 
@@ -124,7 +125,7 @@
 		return TRUE
 	if(CONFIG_GET(flag/auto_deadmin_players) || (client.prefs?.toggles & DEADMIN_ALWAYS))
 		return client.holder.auto_deadmin()
-	if(mind.has_antag_datum(/datum/antagonist) && (CONFIG_GET(flag/auto_deadmin_antagonists) || client.prefs?.toggles & DEADMIN_ANTAGONIST))
+	if(mind?.has_antag_datum(/datum/antagonist) && (CONFIG_GET(flag/auto_deadmin_antagonists) || client.prefs?.toggles & DEADMIN_ANTAGONIST))
 		return client.holder.auto_deadmin()
 	if(job)
 		return SSjob.handle_auto_deadmin_roles(client, job)

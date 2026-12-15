@@ -4,7 +4,7 @@
 
 /obj/item/construction/repairkit/structure
 	name = "structure repair kit"
-	desc = "a structure repairkit, able to broken doors and windows. A skilled carpenter can use this to reinforce them as well"
+	desc = "A structure repair kit for doors, windows and wooden handcarts. A skilled carpenter can use this to reinforce them as well"
 	icon = 'icons/roguetown/items/crafting.dmi'
 	icon_state = "strucrepairkit"
 	grid_width = 32
@@ -21,14 +21,23 @@
 	w_class = WEIGHT_CLASS_NORMAL
 	sellprice = 0
 
-/obj/item/construction/repairkit/structure/attack_obj(obj/O, mob/living/user)
+/obj/item/construction/repairkit/structure/examine(mob/user)
 	. = ..()
-	if(!(isliving(user)))
-		return
-	if(!istype(user.get_active_held_item(), /obj/item/construction/repairkit/structure))
-		return
+	. += span_bold("Uses remaining: [obj_integrity].")
 
-	var/obj/item/construction/repairkit/structure/I = user.get_active_held_item()
+/obj/item/construction/repairkit/structure/proc/use_repair()
+	obj_integrity = max(obj_integrity - 1, 0)
+	if(!obj_integrity)
+		qdel(src)
+
+/obj/item/construction/repairkit/structure/attack_obj(obj/O, mob/living/user)
+	if(!isliving(user) || user.get_active_held_item() != src)
+		return FALSE
+	if(obj_integrity <= 0)
+		qdel(src)
+		return TRUE
+	. = ..()
+	var/repair_time = 150 / max(1, user.get_skill_level(/datum/skill/craft/carpentry))
 	if(istype(O, /obj/structure/mineral_door/))
 		var/obj/structure/mineral_door/doorrepair = O
 		if(doorrepair.obj_integrity < doorrepair.max_integrity)
@@ -36,8 +45,8 @@
 			user.visible_message(span_notice("[user] starts repairing [doorrepair.name]."), \
 			span_notice("I start repairing [doorrepair.name]."))
 			playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
-			if(do_after(user, (150 / user.get_skill_level(/datum/skill/craft/carpentry)), target = O)) // making this generic carpentry, even though it could be masonry
-				qdel(I)
+			if(do_after(user, repair_time, target = O) && !QDELETED(src) && !QDELETED(O) && user.Adjacent(O) && user.get_active_held_item() == src && doorrepair.obj_integrity < doorrepair.max_integrity)
+				use_repair()
 				playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
 				doorrepair.icon_state = "[doorrepair.base_state]"
 				doorrepair.density = TRUE
@@ -61,8 +70,8 @@
 			user.visible_message(span_notice("[user] starts repairing [windowrepair.name]."), \
 			span_notice("I start repairing [windowrepair.name]."))
 			playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
-			if(do_after(user, (150 / user.get_skill_level(/datum/skill/craft/carpentry)), target = O)) // making this generic carpentry, even though it could be masonry
-				qdel(I)
+			if(do_after(user, repair_time, target = O) && !QDELETED(src) && !QDELETED(O) && user.Adjacent(O) && user.get_active_held_item() == src && windowrepair.obj_integrity < windowrepair.max_integrity)
+				use_repair()
 				playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
 				windowrepair.icon_state = "[windowrepair.base_state]"
 				windowrepair.density = TRUE

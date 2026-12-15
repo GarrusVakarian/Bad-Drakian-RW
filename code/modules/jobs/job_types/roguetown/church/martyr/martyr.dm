@@ -7,10 +7,7 @@
 	title = "Martyr"
 	department_flag = CHURCHMEN
 	faction = "Station"
-	tutorial = "Prayer. Conviction. Intent. \
-	Words they'd drilled into your skull, from the moment of induction, up until your assignment as the Prelate's ward. \
-	A crimson gild upon your soul, a taint that can't be cleared. For you are a weapon of the Holy See. No more. No less. \
-	Defend the Prelate. Give up no hallowed ground. Die for the Ten."
+	tutorial = "Martyrs are hand-picked among the most devout of the Holy See, serving under the Prelate. They are given one of the See's cherished relics to protect the Church, and to inspire hope and lead by example of grace, kindness and vicious intolerance to any who do not share the belief of the Ten. Any who sway from this path to foolhardy ends shall be struck by the very Gods who watch over you. Your position is not to be taken lightly. They have sworn an Oath in the sight of the gods, and will fulfill it to the bitter end. "
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = RACES_NO_CONSTRUCT
 	allowed_patrons = ALL_DIVINE_PATRONS
@@ -117,7 +114,7 @@
 		)
 	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
 	if(H.mind)
-		var/helmets = list("Holy Silver Bascinet","Holy Silver Armet")
+		var/helmets = list("Holy Silver Bascinet","Holy Silver Armet", "Holy Silver Barbute")
 		var/helmets_choice = input(H, "Choose your helmet.", "TAKE UP ARMS") as anything in helmets
 		H.set_blindness(0)
 		switch(helmets_choice)
@@ -125,6 +122,8 @@
 				head = /obj/item/clothing/head/roguetown/helmet/heavy/holysee
 			if("Holy Silver Armet")
 				head = /obj/item/clothing/head/roguetown/helmet/heavy/holysee/alt
+			if("Holy Silver Barbute")
+				head = /obj/item/clothing/head/roguetown/helmet/heavy/holyseebarbute
 
 /datum/outfit/job/roguetown/martyr/basic/choose_loadout(mob/living/carbon/human/H)
 	. = ..()

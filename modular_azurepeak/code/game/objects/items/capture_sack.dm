@@ -1,4 +1,5 @@
 /obj/item/capture_sack
+	share_onmob_sprite = FALSE
 	name = "capture sack"
 	desc = "A broad cloth sack with a draw-rope and carrying straps. It is meant to move a subdued captive quickly."
 	icon = 'modular_azurepeak/icons/obj/items/capture_sack.dmi'

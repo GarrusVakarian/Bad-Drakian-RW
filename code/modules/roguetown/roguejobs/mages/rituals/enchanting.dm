@@ -32,7 +32,7 @@
 
 /datum/runeritual/enchanting/light
 	name = "Unyielding Light"
-	desc = "Provides light!"
+	desc = "Doubles the light range of a torch or lamptern."
 	blacklisted = FALSE
 	tier = 1
 	required_atoms = list(/obj/item/rogueore/cinnabar = 1, /obj/item/paper/scroll = 1, /obj/item/magic/infernal/ash = 4)
@@ -56,7 +56,7 @@
 
 /datum/runeritual/enchanting/revealing
 	name = "Revealing Light"
-	desc = "Lets enchanted clothing or a weapon shine with white light."
+	desc = "Gives clothing or a weapon a white light you can toggle with right-click."
 	blacklisted = FALSE
 	tier = 1
 	required_atoms = list(/obj/item/rogueore/cinnabar = 1, /obj/item/paper/scroll = 1, /obj/item/magic/infernal/ash = 4)
@@ -73,6 +73,14 @@
 	required_atoms = list(/obj/item/rogueore/cinnabar = 1, /obj/item/paper/scroll = 1, /obj/item/magic/fae/scale = 2)
 	result_atoms = list(/obj/item/enchantmentscroll/superior/nightvision)
 
+/datum/runeritual/enchanting/unbreaking
+	name = "Unbreaking"
+	desc = "Adds 50 integrity to clothing or a melee weapon."
+	blacklisted = FALSE
+	tier = 2
+	required_atoms = list(/obj/item/rogueore/cinnabar = 1,/obj/item/paper/scroll = 1,/obj/item/magic/artifact = 1, /obj/item/magic/elemental/shard = 1, /obj/item/magic/manacrystal = 1, /obj/item/magic/melded/t1 = 1)
+	result_atoms = list(/obj/item/enchantmentscroll/superior/unbreaking)
+
 /datum/runeritual/enchanting/featherstep
 	name = "Feather Step"
 	desc = "Makes your step lighter and speedier!"
@@ -80,6 +88,14 @@
 	tier = 2
 	required_atoms = list(/obj/item/rogueore/cinnabar = 1, /obj/item/paper/scroll = 1, /obj/item/magic/fae/scale = 2)
 	result_atoms = list(/obj/item/enchantmentscroll/superior/featherstep)
+
+/datum/runeritual/enchanting/fireresist
+	name = "Fire Resistance"
+	desc = "Protects the wearer from catching fire unless they are weak to silver."
+	blacklisted = FALSE
+	tier = 2
+	required_atoms = list(/obj/item/rogueore/cinnabar = 1,/obj/item/paper/scroll = 1,/obj/item/magic/infernal/fang = 1, /obj/item/magic/infernal/ash = 1, /obj/item/magic/melded/t1 = 1)
+	result_atoms = list(/obj/item/enchantmentscroll/superior/fireresist)
 
 /datum/runeritual/enchanting/climbing
 	name = "Spider movements"
@@ -199,6 +215,15 @@
 	tier = 4
 	required_atoms = list(/obj/item/rogueore/cinnabar = 1, /obj/item/paper/scroll = 1, /obj/item/magic/leyline = 1, /obj/item/magic/elemental/relic = 1)
 	result_atoms = list(/obj/item/enchantmentscroll/mythic/freeze)
+
+
+/datum/runeritual/enchanting/chaosstorm
+	name = "Chaos Storm"
+	desc = "A damaging melee hit can unleash one of five chaotic effects."
+	blacklisted = FALSE
+	tier = 4
+	required_atoms = list(/obj/item/rogueore/cinnabar = 1,/obj/item/paper/scroll = 1,/obj/item/magic/obsidian = 1, /obj/item/magic/manacrystal = 1,  /obj/item/magic/melded/t4 = 1)
+	result_atoms = list(/obj/item/enchantmentscroll/mythic/chaos_storm)
 
 
 /datum/runeritual/enchanting/rewind

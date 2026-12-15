@@ -89,7 +89,7 @@
 			/obj/item/reagent_containers/glass/bottle/rogue/healthpot = 1,
 			/obj/item/powderflask = 1,
 			)
-		H.verbs |= /mob/proc/haltyell
+		add_verb(H, /mob/proc/haltyell)
 
 //They get a mount, regardless of loadout.
 	if (H.mind)

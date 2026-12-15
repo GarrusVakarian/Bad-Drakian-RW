@@ -92,6 +92,8 @@
 	var/altdetail_color
 	var/boobed_detail = TRUE
 	var/sleeved_detail = TRUE
+	/// Two-tone hosen use the alternate detail artwork and color for the left leg.
+	var/alternate_left_sleeve_detail = FALSE
 	var/list/original_armor //For restoring broken armor
 	var/ducal_primary = FALSE // Uses duchy primary color for base color
 	var/ducal_detail = FALSE // Uses duchy secondary color for detail_color

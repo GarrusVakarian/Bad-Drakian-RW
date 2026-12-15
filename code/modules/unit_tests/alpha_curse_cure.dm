@@ -21,7 +21,7 @@
 /mob/living/carbon/human/consistent/silver_cure_test/do_after_coefficent()
 	return 0.1
 
-/datum/unit_test/silver_cure_holy_skill/Run()
+/datum/unit_test/silver_cure_untrained_anointment/Run()
 	var/turf/site = run_loc_floor_bottom_left
 	var/mob/living/carbon/human/consistent/recipient = allocate(/mob/living/carbon/human/consistent, site)
 	var/mob/living/carbon/human/consistent/silver_cure_test/officiant = allocate(/mob/living/carbon/human/consistent/silver_cure_test, site)
@@ -31,13 +31,11 @@
 	officiant.mind_initialize()
 	recipient.mind_initialize()
 	TEST_ASSERT_EQUAL(recipient.can_accept_vampire_conversion(), TRUE, "An unprotected mortal must be eligible for conversion")
-	officiant.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_JOURNEYMAN)
+	TEST_ASSERT_EQUAL(officiant.get_skill_level(/datum/skill/magic/holy), SKILL_LEVEL_NONE, "The officiant must be untrained")
+	TEST_ASSERT_EQUAL(!!HAS_TRAIT(officiant, TRAIT_PURITAN), FALSE, "The officiant must not be an Otavan Emissary")
+	TEST_ASSERT_EQUAL(!!HAS_TRAIT(officiant, TRAIT_INQUISITION), FALSE, "The officiant must not be an Inquisition member")
 	poultice.anoint(recipient, officiant)
-	TEST_ASSERT_EQUAL(!!HAS_TRAIT(recipient, TRAIT_SILVER_BLESSED), FALSE, "A Journeyman must not be able to anoint")
-	TEST_ASSERT_EQUAL(poultice.miracle_use, 0, "An unqualified attempt must not use the poultice")
-	officiant.adjust_skillrank_up_to(/datum/skill/magic/holy, SKILL_LEVEL_EXPERT)
-	poultice.anoint(recipient, officiant)
-	TEST_ASSERT_EQUAL(!!HAS_TRAIT(recipient, TRAIT_SILVER_BLESSED), TRUE, "An Expert must be able to anoint")
+	TEST_ASSERT_EQUAL(!!HAS_TRAIT(recipient, TRAIT_SILVER_BLESSED), TRUE, "An untrained non-Inquisitor must be able to anoint")
 	TEST_ASSERT_EQUAL(recipient.can_accept_vampire_conversion(), FALSE, "Silver applied after a siring offer must invalidate acceptance")
 
 /datum/unit_test/cure_alpha_with_quicksilver/Run()

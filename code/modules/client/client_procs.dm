@@ -217,7 +217,17 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		if(QDELETED(real_src))
 			return
 
+	//fun fact: Topic() acts like a verb and is executed at the end of the tick like other verbs. So we have to queue it if the server is
+	//overloaded
+	if(hsrc && hsrc != holder && DEFAULT_TRY_QUEUE_VERB(VERB_CALLBACK(src, PROC_REF(_Topic), hsrc, href, href_list)))
+		return
 	..()	//redirect to hsrc.Topic()
+
+///dumb workaround because byond doesnt seem to recognize the Topic() typepath for /datum/proc/Topic() from the client Topic,
+///so we cant queue it without this
+/client/proc/_Topic(datum/hsrc, href, list/href_list)
+	if(!QDELETED(hsrc))
+		return hsrc.Topic(href, href_list)
 
 /client/proc/view_stats()
 	set name = "View Chronicle"
@@ -330,7 +340,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		holder.owner = src
 		connecting_admin = TRUE
 	else if(GLOB.deadmins[ckey])
-		verbs += /client/proc/readmin
+		add_verb(src, /client/proc/readmin)
 		connecting_admin = TRUE
 	if(CONFIG_GET(flag/autoadmin))
 		if(!GLOB.admin_datums[ckey])
@@ -374,7 +384,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	tgui_panel = new(src, "browseroutput")
 
 	if(fexists(roundend_report_file()))
-		verbs += /client/proc/show_previous_roundend_report
+		add_verb(src, /client/proc/show_previous_roundend_report)
 
 	var/full_version = "[byond_version].[byond_build ? byond_build : "xxx"]"
 	log_access("Login: [key_name(src)] from [address ? address : "localhost"]-[computer_id] || BYOND v[full_version]")
@@ -544,16 +554,13 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		to_chat(src, span_info("You have unread updates in the changelog."))
 		if(CONFIG_GET(flag/aggressive_changelog))
 			changelog()
-		else
-			winset(src, "infobuttons.changelog", "font-style=bold")
 
 	if(prefs.toggles & TOGGLE_FULLSCREEN)
 		toggle_fullscreeny(TRUE)
 	else
 		toggle_fullscreeny(FALSE)
 
-	if(prefs.anonymize)
-		GLOB.anonymize |= ckey
+	sync_player_anonymize(ckey, prefs.anonymize)
 
 	if(ckey in GLOB.clientmessages)
 		for(var/message in GLOB.clientmessages[ckey])
@@ -659,6 +666,9 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	QDEL_IN(src, 1) // Let the disconnect notice reach Dream Seeker first.
 
 /client/Destroy()
+	if(pending_map_click)
+		SSinput.verb_queue -= pending_map_click
+		pending_map_click = null
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	SSmouse_entered.cancel_hover(src)
 	QDEL_NULL(droning_sound)
@@ -714,6 +724,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		log_access("Failed Login: [key] - Unwhitelisted account attempting to connect during whitelist bunker")
 		message_admins(span_adminnotice("Failed Login: [key] - Unwhitelisted account attempting to connect during whitelist bunker"))
 		to_chat(src, CONFIG_GET(string/whitelist_bunker_message))
+		qdel(query_client_in_db)
 		qdel(src)
 		return
 	if(!query_client_in_db.NextRow())
@@ -1034,6 +1045,34 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 //			to_chat(src, span_danger("My previous click was ignored because you've done too many in a second"))
 			return
 
+	flush_pending_map_click()
+	if(control == SKIN_MAPWINDOW_MAP && isatom(object) && !QDELETED(object) && TICK_USAGE >= VERB_HIGH_PRIORITY_QUEUE_THRESHOLD)
+		var/datum/callback/verb_callback/queued_click = VERB_CALLBACK(src, PROC_REF(execute_map_click), object, location, control, params, mob)
+		if(TRY_QUEUE_VERB(queued_click, VERB_HIGH_PRIORITY_QUEUE_THRESHOLD, SSinput, control))
+			pending_map_click = queued_click
+			return
+
+	prepare_map_click(object, location, control, params)
+	return ..()
+
+/client/var/datum/callback/verb_callback/pending_map_click
+
+/client/proc/flush_pending_map_click()
+	var/datum/callback/verb_callback/pending = pending_map_click
+	if(!pending)
+		return
+	pending_map_click = null
+	SSinput.verb_queue -= pending
+	pending.Invoke()
+
+/client/proc/execute_map_click(atom/object, atom/location, control, params, mob/actor)
+	pending_map_click = null
+	if(QDELETED(object) || QDELETED(actor) || mob != actor || HAS_TRAIT(actor, TRAIT_IN_FRENZY))
+		return
+	prepare_map_click(object, location, control, params)
+	object.Click(location, control, params)
+
+/client/proc/prepare_map_click(atom/object, atom/location, control, params)
 	if (prefs.hotkeys)
 		// If hotkey mode is enabled, then clicking the map will automatically
 		// unfocus the text bar. This removes the red color from the text bar
@@ -1045,20 +1084,22 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 
 	SEND_SIGNAL(src, COMSIG_CLIENT_CLICK, object, location, control, params, usr)
 
-	..()
-
 /client/proc/add_verbs_from_config()
 	if(CONFIG_GET(flag/see_own_notes))
-		verbs += /client/proc/self_notes
+		add_verb(src, /client/proc/self_notes)
 	if(CONFIG_GET(flag/use_exp_tracking))
-		verbs += /client/proc/self_playtime
+		add_verb(src, /client/proc/self_playtime)
 
 /// Refresh the OOC verb after a mob transfer, admin status change, or round end.
 /client/proc/update_ooc_verb_visibility()
-	if(can_send_ooc())
-		verbs |= /client/verb/ooc
+	var/ooc_available = !!can_send_ooc()
+	var/ooc_registered = (/client/verb/ooc in verbs)
+	if(ooc_available == ooc_registered)
+		return
+	if(ooc_available)
+		add_verb(src, /client/verb/ooc)
 	else
-		verbs -= /client/verb/ooc
+		remove_verb(src, /client/verb/ooc)
 
 
 #undef UPLOAD_LIMIT

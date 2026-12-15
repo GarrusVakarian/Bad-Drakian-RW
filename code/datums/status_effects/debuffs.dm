@@ -914,8 +914,7 @@
 	. = ..()
 	owner.stay_awake = FALSE
 	owner.eyesclosed = TRUE
-	for(var/atom/movable/screen/eye_intent/eyet in owner.hud_used.static_inventory)
-		eyet.update_icon(owner)
+	owner.update_eye_intent_hud()
 	owner.become_blind("eyelids")
 	owner.Sleeping(sleeping_amount)
 

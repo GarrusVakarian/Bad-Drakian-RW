@@ -256,6 +256,9 @@
 	else if(_attacker_signal & COMPONENT_ITEM_NO_DEFENSE)
 		override_status = ATTACK_OVERRIDE_NODEFENSE
 
+	if(!user.used_intent.tranged)
+		SEND_SIGNAL(M, COMSIG_MOB_INCOMING_MELEE_ATTACK, user)
+
 	if(override_status != ATTACK_OVERRIDE_NODEFENSE)
 		if(M.checkdefense(user.used_intent, user))
 			return
@@ -528,6 +531,9 @@
 		newforce += (I.force_dynamic * STRONG_STANCE_DMG_BONUS)
 	else if(istype(user.rmb_intent, /datum/rmb_intent/weak))
 		newforce *= WEAK_STANCE_DMG_MULT
+
+	if(newforce > 0 && (user.used_intent.min_intent_damage || user.used_intent.max_intent_damage < INFINITY))
+		newforce = clamp(newforce, user.used_intent.min_intent_damage, user.used_intent.max_intent_damage)
 
 	testing("endforce [newforce]")
 	return newforce

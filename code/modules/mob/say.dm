@@ -14,9 +14,7 @@
 	set hidden = TRUE
 	set category = "IC"
 
-	var/voice_color = get_second_voice_color()
-	if(voice_color)
-		return open_say_input(voice_color)
+	return open_say_input(use_second_voice = TRUE)
 
 /mob/proc/get_second_voice_color()
 	var/mob/living/carbon/human/human = src
@@ -24,9 +22,14 @@
 		return human.second_voice
 	to_chat(src, span_info("I haven't decided on my second voice yet."))
 
-/mob/proc/open_say_input(voice_color)
-	if(!client || (voice_color && get_say_hotkey_channel() != "say"))
+/mob/proc/open_say_input(use_second_voice = FALSE)
+	if(!client || (use_second_voice && get_say_hotkey_channel() != "say"))
 		return
+	if(use_second_voice)
+		var/mob/living/carbon/human/human = src
+		if(!istype(human) || (!human.second_voice && !human.second_voice_bark))
+			to_chat(src, span_info("I haven't decided on my second voice yet."))
+			return
 	var/client/input_client = client
 	switch(get_say_hotkey_channel())
 		if("ooc")
@@ -37,12 +40,12 @@
 
 	display_typing_indicator()
 	var/mutable_appearance/indicator = typing_indicator_current
-	var/message = input(src, "", voice_color ? "Say (Second Voice)" : "say") as text|null
+	var/message = input(src, "", use_second_voice ? "Say (Second Voice)" : "say") as text|null
 	if(typing_indicator_current == indicator)
 		clear_typing_indicator(length(message) ? "sent" : "closed input")
 	if(!length(message) || client != input_client || get_say_hotkey_channel() != "say")
 		return
-	return send_say_message(message, FALSE, voice_color)
+	return send_say_message(message, FALSE, use_second_voice)
 
 /mob/proc/get_say_hotkey_channel()
 	if(isnewplayer(src))
@@ -52,13 +55,13 @@
 	return "say"
 
 /mob/verb/say_verb(message as text)
-	set name = "Say"
 	set category = "IC"
+	set name = "Say"
 	set hidden = 1
 
 	return send_say_message(message)
 
-/mob/proc/send_say_message(message, clear_indicator = TRUE, voice_color)
+/mob/proc/send_say_message(message, clear_indicator = TRUE, use_second_voice = FALSE)
 	if(!length(message))
 		return
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
@@ -67,18 +70,27 @@
 	if(clear_indicator)
 		clear_typing_indicator("sent")		// clear it immediately!
 
-	say(message, voice_color = voice_color)
+	// Queue speech under load so the Master Controller can budget its cost.
+	QUEUE_OR_CALL_VERB_FOR(VERB_CALLBACK(src, PROC_REF(deliver_say_message), message, use_second_voice), SSspeech_controller)
+
+/mob/proc/deliver_say_message(message, use_second_voice)
+	if(use_second_voice)
+		var/mob/living/carbon/human/human = src
+		if(istype(human))
+			human.say(message, voice_color = human.second_voice, bark_settings = human.second_voice_bark)
+		return
+	say(message)
 
 ///Whisper verb
 /mob/verb/whisper_verb(message as text)
-	set name = "Whisper"
 	set category = "IC"
+	set name = "Whisper"
 	set hidden = 1
 
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
 		to_chat(usr, span_danger("Speech is currently admin-disabled."))
 		return
-	whisper(message)
+	QUEUE_OR_CALL_VERB_FOR(VERB_CALLBACK(src, TYPE_PROC_REF(/mob, whisper), message), SSspeech_controller)
 
 ///whisper a message
 /mob/proc/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language = null, ignore_spam = FALSE, forced = null, count_for_stats = TRUE)
@@ -113,8 +125,8 @@
 
 ///The me emote verb
 /mob/verb/me_verb(message as text)
-	set name = "Me"
 	set category = "IC"
+	set name = "Me"
 	set hidden = 1
 	return send_me_message(message)
 
@@ -135,11 +147,14 @@
 	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
 	if(check_subtler(message, FALSE))
 		return
+	QUEUE_OR_CALL_VERB_FOR(VERB_CALLBACK(src, PROC_REF(deliver_me_message), message, voice_color), SSspeech_controller)
+
+/mob/proc/deliver_me_message(message, voice_color)
 	emote("me", 1, message, TRUE, custom_me = TRUE, voice_color = voice_color)
 
 /mob/verb/me_big_verb_indicator()
-	set name = "me_big_indicator"
 	set category = "IC"
+	set name = "me_big_indicator"
 	set hidden = 1
 
 	var/client/input_client = client
@@ -154,8 +169,8 @@
 
 ///The me emote verb
 /mob/verb/me_big_verb(message as message)
-	set name = "Me(big)"
 	set category = "IC"
+	set name = "Me(big)"
 	set hidden = 1
 	return send_long_me_message(message)
 
@@ -183,8 +198,8 @@
 
 ///The subtle emote verb
 /mob/verb/subtle_verb()
-	set name = "Subtle"
 	set category = "IC"
+	set name = "Subtle"
 	set hidden = 1
 #ifndef MATURESERVER
 	return
@@ -205,8 +220,8 @@
 
 ///The subtle emote verb
 /mob/verb/subtle_big_verb()
-	set name = "Subtle(big)"
 	set category = "IC"
+	set name = "Subtle(big)"
 	set hidden = 1
 #ifndef MATURESERVER
 	return

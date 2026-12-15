@@ -7,6 +7,13 @@
 	else
 		. = ..()
 
+/mob/living/carbon/human/check_emote(message, forced)
+	// Strip All is a timed IC action and uses the verb's own eligibility checks.
+	if(!forced && LOWER_TEXT(message) == "*strip")
+		INVOKE_ASYNC(src, PROC_REF(strip_own_clothing))
+		return TRUE
+	return ..()
+
 /mob/living/carbon/human/GetVoice()
 	if(GetSpecialVoice())
 		return GetSpecialVoice()
@@ -103,7 +110,7 @@
 					say(temp)
 				winset(client, "input", "text=[null]")
 
-/mob/living/carbon/human/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color)
+/mob/living/carbon/human/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color, list/bark_settings)
 	. = ..()
 	if(message_mode != MODE_WHISPER)
 		send_voice(message)

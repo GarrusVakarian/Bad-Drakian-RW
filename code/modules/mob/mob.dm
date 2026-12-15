@@ -501,12 +501,16 @@ GLOBAL_VAR_INIT(mobids, 1)
  * for why this isn't atom/verb/examine()
  */
 /mob/verb/examinate(atom/A as mob|obj|turf in view()) //It used to be oview(12), but I can't really say why
-	set name = "Examine"
 	set category = "IC"
+	set name = "Examine"
 	set hidden = 1
 
-	if(!istype(A) || QDELETED(A))
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(run_examinate), A))
+
+/mob/proc/run_examinate(atom/A)
+	if(!istype(A) || QDELETED(A)) // since this can run async we might have had the atom get qdeleted already
 		return
+
 	if(isturf(A) && !(sight & SEE_TURFS) && !(A in view(client ? client.view : world.view, src)))
 		// shift-click catcher may issue examinate() calls for out-of-sight turfs
 		return
@@ -610,6 +614,10 @@ GLOBAL_VAR_INIT(mobids, 1)
 	set hidden = 1
 	set src = usr
 
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(execute_mode)))
+
+///proc version to finish /mob/verb/mode() execution. used in case the proc needs to be queued for the tick after its first called
+/mob/proc/execute_mode()
 	if(incapacitated())
 		return
 
@@ -654,8 +662,8 @@ GLOBAL_VAR_INIT(mobids, 1)
  * Only works if flag/norespawn is allowed in config
  */
 /mob/verb/abandon_mob()
-	set name = "{ABANDON MOB}"
 	set category = "Options"
+	set name = "{ABANDON MOB}"
 	set hidden = 1
 	if(!check_rights(0))
 		return
@@ -801,12 +809,6 @@ GLOBAL_VAR_INIT(mobids, 1)
 /mob/proc/is_muzzled()
 	return 0
 
-/**
- * Output an update to the stat panel for the client
- *
- * calculates client ping, round id, server time, time dilation and other data about the round
- * and puts it in the mob status panel on a regular loop
- */
 /mob/Stat()
 	..()
 	// && check_rights(R_ADMIN,0)
@@ -857,7 +859,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 			var/turf/T = get_turf(client.eye)
 			stat("Location:", COORD(T))
 			stat("CPU:", "[world.cpu] ([world.map_cpu] map + [world.cpu - world.map_cpu] process)")
-			stat("Maptick Percent:", "[round((world.map_cpu/world.cpu) * 100)]%")
+			stat("Maptick Percent:", "[world.cpu ? round(world.map_cpu / world.cpu * 100) : 0]%")
 			if(!CONFIG_GET(flag/disable_memory_stats))
 				stat("Memory:", SSmemory_stats.last_rss_mb ? "[SSmemory_stats.last_rss_mb] MB/3900 MB" : "sampling...")
 			stat("Instances:", "[num2text(world.contents.len, 10)]")
@@ -905,27 +907,6 @@ GLOBAL_VAR_INIT(mobids, 1)
 				if(overrides.len && (A in overrides))
 					continue
 				statpanel(listed_turf.name, null, A)
-
-
-//	if(mind)
-//		add_spells_to_statpanel(mind.spell_list)
-//	add_spells_to_statpanel(mob_spell_list)
-
-/**
- * Convert a list of spells into a displyable list for the statpanel
- *
- * Shows charge and other important info
- */
-/mob/proc/add_spells_to_statpanel(list/spells)
-	for(var/obj/effect/proc_holder/spell/S in spells)
-		if(S.can_be_cast_by(src))
-			switch(S.charge_type)
-				if("recharge")
-					statpanel("[S.panel]","[S.charge_counter/10.0]/[S.recharge_time/10]",S)
-				if("charges")
-					statpanel("[S.panel]","[S.charge_counter]/[S.recharge_time]",S)
-				if("holdervar")
-					statpanel("[S.panel]","[S.holder_var_type] [S.holder_var_amount]",S)
 
 #define MOB_FACE_DIRECTION_DELAY 1
 

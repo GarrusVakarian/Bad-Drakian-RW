@@ -44,7 +44,7 @@
 			H.remove_sleep_depravation()
 			to_chat(M, span_green("I feel more focused from that coffee!"))
 			M.visible_message(span_info("[M] gains a look of focus in their eyes, the weary expression lifting from [M.p_them()]."))
-			M.adjust_triumphs(1)
+			M.adjust_triumphs(1, earned = TRUE)
 			if(M.mind?.sleep_adv)
 				M.mind.sleep_adv.sleep_adv_points += 3
 				M.mind.sleep_adv.advance_cycle()
@@ -52,7 +52,7 @@
 			H.remove_sleep_depravation(TRUE)
 			to_chat(M, span_green("I feel SO much more focused from that coffee!"))
 			M.visible_message(span_info("[M] visibly wakes up, their eyes opening fully and the weary tired expression lifting from [M.p_them()]."))
-			M.adjust_triumphs(2)
+			M.adjust_triumphs(2, earned = TRUE)
 			if(M.mind?.sleep_adv)
 				M.mind.sleep_adv.sleep_adv_points += 5
 				M.mind.sleep_adv.advance_cycle()

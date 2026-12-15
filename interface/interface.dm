@@ -277,8 +277,8 @@ Hotkey-Mode: (hotkey-mode must be on)
 		prefs.save_preferences()
 
 /client/verb/set_picinchat()
-	set name = "Headshot in Chat"
 	set category = "Options"
+	set name = "Headshot in Chat"
 	set hidden = 1
 
 	if(prefs)
@@ -302,7 +302,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 	if(GLOB.changelog_tgui.ui_interact(mob) && has_unread_changelog())
 		prefs.lastchangelog = GLOB.changelog_hash
 		prefs.save_preferences()
-		winset(src, "infobuttons.changelog", "font-style=;")
 
 /*
 /client/verb/set_blur()

@@ -19,8 +19,14 @@
 	)
 	antag_flags = FLAG_FAKE_ANTAG
 
+	var/static/list/assassin_verbs = list(
+		/mob/living/carbon/human/proc/who_targets,
+		/mob/living/carbon/human/proc/address_assassin_mark,
+		/mob/living/carbon/human/proc/draw_graggar_sigil,
+		/mob/living/carbon/human/proc/locate_profane_dagger,
+	)
+
 	var/traits_assassin = list(
-		TRAIT_ASSASSIN,
 		TRAIT_NOSTINK,
 		TRAIT_STEELHEARTED,
 		TRAIT_DODGEEXPERT,
@@ -178,20 +184,23 @@
 	if(owner.current)
 		for(var/trait in traits_assassin)
 			REMOVE_TRAIT(owner.current, trait, TRAIT_GENERIC)
-		owner.current.verbs -= /mob/living/carbon/human/proc/address_assassin_mark
-		owner.current.verbs -= /mob/living/carbon/human/proc/locate_profane_dagger
 	if(!silent && owner.current)
 		to_chat(owner.current,"<span class='danger'>The red fog in my mind is fading. I am no longer an [name]!</span>")
 	return ..()
 
-/datum/antagonist/assassin/on_life(mob/user)
-	if(!user)
+/datum/antagonist/assassin/apply_innate_effects(mob/living/mob_override)
+	var/mob/living/carbon/human/body = mob_override || owner?.current
+	if(!istype(body))
 		return
-	var/mob/living/carbon/human/H = user
-	H.verbs |= /mob/living/carbon/human/proc/who_targets
-	H.verbs |= /mob/living/carbon/human/proc/address_assassin_mark
-	H.verbs |= /mob/living/carbon/human/proc/draw_graggar_sigil
-	H.verbs |= /mob/living/carbon/human/proc/locate_profane_dagger
+	ADD_TRAIT(body, TRAIT_ASSASSIN, REF(src))
+	add_verb(body, assassin_verbs)
+
+/datum/antagonist/assassin/remove_innate_effects(mob/living/mob_override)
+	var/mob/living/carbon/human/body = mob_override || owner?.current
+	if(!istype(body))
+		return
+	REMOVE_TRAIT(body, TRAIT_ASSASSIN, REF(src))
+	remove_verb(body, assassin_verbs)
 
 /datum/antagonist/assassin/roundend_report()
 	var/traitorwin = completed_reckoning
@@ -236,7 +245,7 @@
 	var/list/details = list()
 	for(var/mark_type in options)
 		details[mark_type] = list("description" = assassin_mark_description(mark_type))
-	return tgui_input_list(user, "Choose what the Assassin was hired to do.", "Marked for Reckoning", options, default = default_choice, strict_modern = TRUE, option_details = details, window_height = 380)
+	return tgui_input_list(user, "Choose what the Assassin was hired to do.", "Marked for Reckoning", options, default = default_choice, strict_modern = TRUE, option_details = details, window_width = 1000, window_height = 380)
 
 /proc/get_assassin_mark_type(mob/living/carbon/target)
 	if(QDELETED(target))
@@ -320,4 +329,4 @@
 	target_mind.assassin_warning_at = 0
 	if(!QDELETED(assassin))
 		assassin.completed_reckoning = TRUE
-		assassin.owner.current?.adjust_triumphs(1, reason = "Assassin’s Mark")
+		assassin.owner.current?.adjust_triumphs(1, earned = TRUE, reason = "Assassin’s Mark")

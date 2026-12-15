@@ -49,7 +49,7 @@
 	lord_bonus_body = WEAKREF(H)
 	was_ambushable = H.ambushable
 	H.ambushable = FALSE
-	H.verbs |= /mob/living/carbon/human/proc/demand_submission
+	add_verb(H, /mob/living/carbon/human/proc/demand_submission)
 	H.adjust_maxbloodpool(3000)
 	H.adjust_bloodpool(3000)
 	add_lord_stat_bonus(H)
@@ -63,7 +63,7 @@
 /datum/antagonist/vampire/lord/on_removal()
 	var/mob/living/carbon/human/H = lord_bonus_body?.resolve()
 	if(H)
-		H.verbs -= /mob/living/carbon/human/proc/demand_submission
+		remove_verb(H, /mob/living/carbon/human/proc/demand_submission)
 		H.ambushable = was_ambushable
 	for(var/bonus_number in 1 to length(lord_stat_bonus_bodies))
 		var/datum/weakref/body_ref = lord_stat_bonus_bodies[bonus_number]

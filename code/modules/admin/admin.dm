@@ -863,9 +863,9 @@
 	SSvote.initiate_vote(type, usr.key)
 
 /datum/admins/proc/adjustpq(mob/living/M in GLOB.mob_list)
+	set category = "-GameMaster-"
 	set name = "Adjust PQ of Anything"
 	set desc = "Adjust a player's PQ"
-	set category = "-GameMaster-"
 	set hidden = 1
 
 	if(!check_rights())

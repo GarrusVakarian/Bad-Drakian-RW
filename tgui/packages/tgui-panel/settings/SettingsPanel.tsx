@@ -45,7 +45,6 @@ export function SettingsPanel(props) {
         {activeTab === 'general' && <SettingsGeneral />}
         {activeTab === 'chatPage' && <ChatPageSettings />}
         {activeTab === 'textHighlight' && <TextHighlightSettings />}
-        {/* {activeTab === 'statPanel' && <SettingsStatPanel />} */}
       </Stack.Item>
     </Stack>
   );
