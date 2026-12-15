@@ -383,13 +383,17 @@
 			return FALSE
 		new_gender = frame == "Masculine" ? MALE : frame == "Feminine" ? FEMALE : null
 
-	var/change_pronouns = (new_pronouns in GLOB.pronouns_list) && new_pronouns != target.pronouns
-	var/change_frame = new_gender && new_gender != target.gender
-	if(!change_pronouns && !change_frame)
+	if(!(new_pronouns in GLOB.pronouns_list))
+		new_pronouns = null
+	if((!new_pronouns || new_pronouns == target.pronouns) && (!new_gender || new_gender == target.gender))
 		return FALSE
 	if(!do_after(user, 5 SECONDS, target = target) || !can_apply_dust(user, target, recipient))
 		return FALSE
 
+	var/change_pronouns = new_pronouns && new_pronouns != target.pronouns
+	var/change_frame = new_gender && new_gender != target.gender
+	if(!change_pronouns && !change_frame)
+		return FALSE
 	if(change_frame && frame_species != target.dna?.species)
 		return FALSE
 	if(change_pronouns)
