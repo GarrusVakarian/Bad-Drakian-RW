@@ -524,6 +524,11 @@
 	stressadd = 4
 	desc = span_boldred("I hear the voices of the damned from this cursed blade!")
 
+/datum/stressevent/heard_ascendant_name
+	timer = 2 MINUTES
+	stressadd = 2
+	desc = span_red("The name of an Ascendant rings in my ears.")
+
 /datum/stressevent/fermented_crab_bad
 	stressadd = 2
 	desc = span_red("That fermented crab was truly rancid, abhorrent and disgusting.")
