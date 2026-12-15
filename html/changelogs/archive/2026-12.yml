@@ -1003,6 +1003,15 @@
 2026-12-15:
   GarrusVakarian:
   - balance: Vanguards have an iron chain coif and a gambeson.
+  - rscadd: Estrogen & testosterone pills. You can get ten of each in a bag using
+      a new quirk (Hormone Expert).
+  - rscadd: Instant transformation potions (male, female, dickgirl, hermaphrodite).
+      You can get all four in a bag using a new quirk (Body Transformer).
+  - rscadd: Male & Female body shape potions, included in the already-existing Body
+      Shaper quirk.
+  - rscadd: A new toggle for body-shape and pronoun changing reagents. The old toggle
+      has been renamed to make it more clear that it concerns features being reshaped.
+  - bugfix: The "enable transformation drugs" toggle now properly saves and loads.
   mypingishuge:
   - bugfix: The character sheet's Lore Primer button opens the Encyclopedia and clears
       the NEW badge.
