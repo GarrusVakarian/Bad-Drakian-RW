@@ -1,0 +1,8 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Sui Dust can be offered to an adjacent character who has enabled Transformation Drugs. The recipient chooses any changes."
+  - rscadd: "The 2 Q-Point Sui Dust Stash quirk adds three doses to your starting stash."
+  - bugfix: "Transformation Drugs consent saves across reconnects and also applies to self-use of Sui Dust."
+  - bugfix: "Sui Dust can select either supported frame and spends a dose only if it changes the recipient after the final delay."
+  - qol: "The Sui Dust Stash and Dream Dust quirks explain what their starting items do."
