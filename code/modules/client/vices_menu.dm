@@ -2207,13 +2207,23 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				return
 
 			quirks_available = sort_list(quirks_available)
+			var/list/quirk_details = get_customization_picker_details(quirks_available, tint_scene_quirks = TRUE)
+			var/list/ordered_names = list()
+			var/list/scene_names = list()
+			for(var/quirk_name in quirks_available)
+				var/list/detail = quirk_details[quirk_name]
+				if(detail?["scene_quirk"])
+					scene_names += quirk_name
+				else
+					ordered_names += quirk_name
+			ordered_names += scene_names
 			var/prompt_text = "Choose a quirk to add. Erotic quirks are in pink. ([points_remaining] point[points_remaining == 1 ? "" : "s"] available)"
 			var/triumph_collateral = get_triumph_collateral()
 			if(triumph_collateral)
 				prompt_text += "\n(Costs [triumph_collateral] TRIUMPHS)"
 			var/mob/quirk_editor = usr
 			var/quirk_editing_slot = default_slot
-			var/choice = tgui_input_list(quirk_editor, prompt_text, "Quirk Selection", quirks_available, option_details = get_customization_picker_details(quirks_available, tint_scene_quirks = TRUE))
+			var/choice = tgui_input_list(quirk_editor, prompt_text, "Quirk Selection", ordered_names, option_details = quirk_details)
 
 			if(choice in quirks_available)
 				if(!owns_customization(quirk_editor) || default_slot != quirk_editing_slot)
