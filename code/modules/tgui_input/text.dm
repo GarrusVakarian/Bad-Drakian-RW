@@ -159,17 +159,14 @@
 		return
 	switch(action)
 		if("submit")
-			if(count_unicode_characters)
-				if(!istext(params["entry"]))
-					return TRUE
-				if(max_length && length_char(params["entry"]) > max_length)
-					to_chat(ui.user, span_warning("Text can be up to [max_length] characters."))
-					return TRUE
-			else if(max_length)
-				if(length_char(params["entry"]) > max_length)
-					CRASH("[ui.user] typed a text string longer than the max length")
-				if(encode && (length_char(html_encode(params["entry"])) > max_length))
-					to_chat(ui.user, span_notice("Your message was clipped due to special character usage."))
+			var/entry = params["entry"]
+			if(!istext(entry))
+				return TRUE
+			if(max_length && length_char(entry) > max_length)
+				to_chat(ui.user, span_warning("Text can be up to [max_length] characters."))
+				return TRUE
+			if(!count_unicode_characters && max_length && encode && length_char(html_encode(entry)) > max_length)
+				to_chat(ui.user, span_notice("Your message was clipped due to special character usage."))
 			set_entry(params["entry"])
 			closed = TRUE
 			SStgui.close_uis(src)
