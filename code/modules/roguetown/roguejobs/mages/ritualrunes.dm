@@ -469,7 +469,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/knowledge
 	name = "Knowledge rune"
-	desc = "Arcane symbols pulse upon the ground."
+	desc = "arcane symbols pulse upon the ground..."
 	icon_state = "6"
 	invocation = "Thal' un'vethar!"
 	color = "#3A0B61"
@@ -506,7 +506,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/empowerment
 	name = "Empowerment Array"
-	desc = "Arcane symbols pulse upon the ground."
+	desc = "arcane symbols pulse upon the ground..."
 	icon = 'icons/effects/96x96.dmi'
 	icon_state = "empowerment"
 	tier = 2
@@ -541,7 +541,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/enchantment
 	name = "Imbuement Array"
-	desc = "Arcane symbols pulse upon the ground."
+	desc = "arcane symbols pulse upon the ground..."
 	icon = 'icons/effects/96x96.dmi'
 	icon_state = "imbuement"
 	tier = 2
@@ -582,7 +582,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/enchantment/greater	//used for better quality of learning, grants temporary 2 minute INT bonus.
 	name = "Greater Imbuement Array"
-	desc = "Arcane symbols pulse across a wide circle."
+	desc = "arcane symbols pulse upon the ground..."
 	icon = 'icons/effects/160x160.dmi'
 	icon_state = "imbuement"
 	tier = 4
@@ -594,7 +594,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/wall
 	name = "wall accession matrix"
-	desc = "Arcane symbols form the outline of a wall."
+	desc = "arcane symbols litter the ground- is that a wall of some sort?"
 	icon_state = "wall"
 	tier = 2
 	invocation = "Fren'aleth ar'quor!"
@@ -702,7 +702,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/wallgreater
 	name = "fortress accession matrix"
-	desc = "A massive sigil takes the shape of a battlement."
+	desc = "A massive sigil- is that a wall in the center?"
 	icon = 'icons/effects/160x160.dmi'
 	icon_state = "wall"
 	tier = 3
@@ -799,7 +799,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/teleport
 	name = "planar convergence matrix"
-	desc = "A large spiraling sigil thrums with power."
+	desc = "A large spiraling sigil that seems to thrum with power."
 	icon = 'icons/effects/160x160.dmi'
 	icon_state = "portal"
 	tier = 2
@@ -905,7 +905,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning	//32x32 rune t1(one tile)
 	name = "confinement matrix"
-	desc = "A small ring of arcane symbols is drawn on the ground."
+	desc = "A basic summoning circle. Draw it within seven tiles of a leyline to call creatures through the veil."
 	ritual_number = TRUE
 	icon = 'icons/effects/leyline_matrix_lesser.dmi'
 	icon_state = "summon"
@@ -928,7 +928,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/mid// 96x96 rune t2(3x3 tile)
 	name = "sealate confinement matrix"
-	desc = "An intricate ring of arcane symbols is drawn on the ground."
+	desc = "An adept summoning circle that can call more dangerous creatures through a leyline."
 	icon = 'icons/effects/leyline_matrices.dmi'
 	icon_state = "summonmid"
 	runesize = 1
@@ -940,7 +940,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/adv	//160x160 rune t2(5x5 tile)
 	name = "warded sealate confinement matrix"
-	desc = "Warding marks surround an elaborate circle."
+	desc = "A warded summoning circle. Its greater encounters require two arcyne chanters."
 	icon = 'icons/effects/leyline_matrices.dmi'
 	icon_state = "summonadv"
 	runesize = 1
@@ -952,7 +952,7 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/max	//224x224 rune t3(7x7 tile)
 	name = "noc's eye warded sealate confinement matrix"
-	desc = "An eye is drawn at the heart of a heavily warded circle."
+	desc = "A grand summoning circle marked with Noc's eye. Its strongest encounters require three arcyne chanters."
 	icon = 'icons/effects/leyline_matrices.dmi'
 	icon_state = "summonmax"
 	runesize = 1
