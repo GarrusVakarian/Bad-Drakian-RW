@@ -458,7 +458,7 @@
 	desc = "I have a keen interest in shaping the bodies of myself and those around me. I keep a sack full of body-altering potions, stashed for just the right moment in time."
 	custom_text = "Adds a Bag of Body Altering Potions containing a set of draughts -- which can be used to grow, shrink, add or remove genitalia and boobs -- to your stash."
 	added_stashed_items = list("Bag of Body Altering Potions" = /obj/item/storage/roguebag/body_altering_potions)
-	point_cost = 3
+	point_cost = 2
 
 
 // Crafting recipes
