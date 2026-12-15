@@ -142,7 +142,7 @@
 
 /datum/preferences/proc/check_vice_vice_conflict(vice_type, list/selected_vices, show_message = FALSE, mob/user = null)
 	// Check for vice conflicts
-	
+
 	// === EYE-RELATED CONFLICTS ===
 	// Bad Sight conflicts with: Cyclops (R), Cyclops (L), Blindness
 	if(vice_type == /datum/charflaw/badsight)
@@ -162,7 +162,7 @@
 			if(show_message && user)
 				to_chat(user, span_warning("Bad Sight vice conflicts with Colorblind vice!"))
 			return TRUE
-	
+
 	// Cyclops (R) conflicts with: Bad Sight, Cyclops (L), Blindness, Colorblind
 	if(vice_type == /datum/charflaw/noeyer)
 		if(/datum/charflaw/badsight in selected_vices)
@@ -181,7 +181,7 @@
 			if(show_message && user)
 				to_chat(user, span_warning("Cyclops (R) vice conflicts with Colorblind vice!"))
 			return TRUE
-	
+
 	// Cyclops (L) conflicts with: Bad Sight, Cyclops (R), Blindness, Colorblind
 	if(vice_type == /datum/charflaw/noeyel)
 		if(/datum/charflaw/badsight in selected_vices)
@@ -200,7 +200,7 @@
 			if(show_message && user)
 				to_chat(user, span_warning("Cyclops (L) vice conflicts with Colorblind vice!"))
 			return TRUE
-	
+
 	// Blindness conflicts with: Bad Sight, Cyclops (R), Cyclops (L), Colorblind
 	if(vice_type == /datum/charflaw/noeyeall)
 		if(/datum/charflaw/badsight in selected_vices)
@@ -219,7 +219,7 @@
 			if(show_message && user)
 				to_chat(user, span_warning("Blindness vice conflicts with Colorblind vice!"))
 			return TRUE
-	
+
 	// Colorblind conflicts with: Bad Sight, Cyclops (R), Cyclops (L), Blindness
 	if(vice_type == /datum/charflaw/colorblind)
 		if(/datum/charflaw/badsight in selected_vices)
@@ -238,7 +238,7 @@
 			if(show_message && user)
 				to_chat(user, span_warning("Colorblind vice conflicts with Blindness vice!"))
 			return TRUE
-	
+
 	// === SLEEP-RELATED CONFLICTS ===
 	if(vice_type == /datum/charflaw/heavy_eyelids)
 		if((/datum/charflaw/narcoleptic in selected_vices) || (/datum/charflaw/sleepless in selected_vices))
@@ -257,14 +257,14 @@
 			if(show_message && user)
 				to_chat(user, span_warning("Narcoleptic vice conflicts with Sleepless vice - you can't have both sleep disorders!"))
 			return TRUE
-	
+
 	// Insomnia conflicts with: Narcoleptic
 	if(vice_type == /datum/charflaw/sleepless)
 		if(/datum/charflaw/narcoleptic in selected_vices)
 			if(show_message && user)
 				to_chat(user, span_warning("Sleepless vice conflicts with Narcoleptic vice - you can't have both sleep disorders!"))
 			return TRUE
-	
+
 	// === SPEECH-RELATED CONFLICTS ===
 	// Mute conflicts with: Unintelligible (can't have both speech impediments)
 	if(vice_type == /datum/charflaw/mute)
@@ -272,7 +272,7 @@
 			if(show_message && user)
 				to_chat(user, span_warning("Mute vice conflicts with Unintelligible vice - you can't have both speech impediments!"))
 			return TRUE
-	
+
 	// Unintelligible conflicts with: Mute
 	if(vice_type == /datum/charflaw/unintelligible)
 		if(/datum/charflaw/mute in selected_vices)
@@ -289,7 +289,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	// Initialize history list if null
 	if(!customization_history)
 		customization_history = list()
-	
+
 	// Save current state to history (max 10 entries)
 	var/list/snapshot = list(
 		"statpack" = statpack,
@@ -374,10 +374,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"extra_language_1" = extra_language_1,
 		"extra_language_2" = extra_language_2
 	)
-	
+
 	// Add to history
 	customization_history.Insert(1, list(snapshot))
-	
+
 	// Keep only last 10 entries
 	if(customization_history.len > 10)
 		customization_history.Cut(11)
@@ -385,10 +385,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 /datum/preferences/proc/undo_last_change()
 	if(!customization_history || !customization_history.len)
 		return FALSE
-	
+
 	// Get the last snapshot
 	var/list/snapshot = customization_history[1]
-	
+
 	// Restore all values
 	statpack = snapshot["statpack"]
 	virtue = snapshot["virtue"]
@@ -473,16 +473,16 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	extra_language = snapshot["extra_language"]
 	extra_language_1 = snapshot["extra_language_1"]
 	extra_language_2 = snapshot["extra_language_2"]
-	
+
 	// Remove this snapshot from history
 	customization_history.Cut(1, 2)
-	
+
 	return TRUE
 
 /datum/preferences/proc/save_preset(preset_slot)
 	if(preset_slot < 1 || preset_slot > 3)
 		return FALSE
-	
+
 	vars["loadout_preset_[preset_slot]"] = capture_customization()
 	return TRUE
 
@@ -571,15 +571,15 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"extra_language_1" = extra_language_1,
 		"extra_language_2" = extra_language_2
 	)
-	
+
 /datum/preferences/proc/load_preset(preset_slot)
 	if(preset_slot < 1 || preset_slot > 3)
 		return FALSE
-	
+
 	var/list/preset = vars["loadout_preset_[preset_slot]"]
 	if(!preset || !istype(preset, /list) || !preset.len)
 		return FALSE
-	
+
 	// Save current state to history before loading preset
 	save_to_history()
 	return apply_customization_preset(preset)
@@ -592,13 +592,13 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		statpack = new statpack_type()
 	else
 		statpack = customization_allows_empty_statpack ? null : new /datum/statpack/wildcard/fated()
-	
+
 	var/virtue_type = string_to_typepath(preset["virtue"])
 	if(virtue_type && ispath(virtue_type, /datum/virtue))
 		virtue = new virtue_type()
 	else
 		virtue = new /datum/virtue/none()
-	
+
 	var/virtuetwo_type = string_to_typepath(preset["virtuetwo"])
 	if(virtuetwo_type && ispath(virtuetwo_type, /datum/virtue))
 		virtuetwo = new virtuetwo_type()
@@ -632,25 +632,25 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		vice1 = new vice1_type()
 	else
 		vice1 = null
-	
+
 	var/vice2_type = string_to_typepath(preset["vice2"])
 	if(vice2_type && ispath(vice2_type, /datum/charflaw))
 		vice2 = new vice2_type()
 	else
 		vice2 = null
-	
+
 	var/vice3_type = string_to_typepath(preset["vice3"])
 	if(vice3_type && ispath(vice3_type, /datum/charflaw))
 		vice3 = new vice3_type()
 	else
 		vice3 = null
-	
+
 	var/vice4_type = string_to_typepath(preset["vice4"])
 	if(vice4_type && ispath(vice4_type, /datum/charflaw))
 		vice4 = new vice4_type()
 	else
 		vice4 = null
-	
+
 	var/vice5_type = string_to_typepath(preset["vice5"])
 	if(vice5_type && ispath(vice5_type, /datum/charflaw))
 		vice5 = new vice5_type()
@@ -674,62 +674,62 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(preset["hypnotic_presence_text"])
 	hypnotic_presence_style = sanitize_hypnotic_gaze_style(preset["hypnotic_presence_style"])
 	milk_production_size = sanitize_milk_production_size(preset["milk_production_size"])
-	
+
 	// Load loadout types and instantiate them if valid
 	var/loadout_type = string_to_typepath(preset["loadout"])
 	if(loadout_type && ispath(loadout_type, /datum/loadout_item))
 		loadout = new loadout_type()
 	else
 		loadout = null
-	
+
 	var/loadout_type2 = string_to_typepath(preset["loadout2"])
 	if(loadout_type2 && ispath(loadout_type2, /datum/loadout_item))
 		loadout2 = new loadout_type2()
 	else
 		loadout2 = null
-	
+
 	var/loadout_type3 = string_to_typepath(preset["loadout3"])
 	if(loadout_type3 && ispath(loadout_type3, /datum/loadout_item))
 		loadout3 = new loadout_type3()
 	else
 		loadout3 = null
-	
+
 	var/loadout_type4 = string_to_typepath(preset["loadout4"])
 	if(loadout_type4 && ispath(loadout_type4, /datum/loadout_item))
 		loadout4 = new loadout_type4()
 	else
 		loadout4 = null
-	
+
 	var/loadout_type5 = string_to_typepath(preset["loadout5"])
 	if(loadout_type5 && ispath(loadout_type5, /datum/loadout_item))
 		loadout5 = new loadout_type5()
 	else
 		loadout5 = null
-	
+
 	var/loadout_type6 = string_to_typepath(preset["loadout6"])
 	if(loadout_type6 && ispath(loadout_type6, /datum/loadout_item))
 		loadout6 = new loadout_type6()
 	else
 		loadout6 = null
-	
+
 	var/loadout_type7 = string_to_typepath(preset["loadout7"])
 	if(loadout_type7 && ispath(loadout_type7, /datum/loadout_item))
 		loadout7 = new loadout_type7()
 	else
 		loadout7 = null
-	
+
 	var/loadout_type8 = string_to_typepath(preset["loadout8"])
 	if(loadout_type8 && ispath(loadout_type8, /datum/loadout_item))
 		loadout8 = new loadout_type8()
 	else
 		loadout8 = null
-	
+
 	var/loadout_type9 = string_to_typepath(preset["loadout9"])
 	if(loadout_type9 && ispath(loadout_type9, /datum/loadout_item))
 		loadout9 = new loadout_type9()
 	else
 		loadout9 = null
-	
+
 	var/loadout_type10 = string_to_typepath(preset["loadout10"])
 	loadout10 = ispath(loadout_type10, /datum/loadout_item) ? new loadout_type10() : null
 
@@ -754,7 +754,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout_10_name = preset["loadout_10_name"]
 	loadout_11_name = preset["loadout_11_name"]
 	loadout_12_name = preset["loadout_12_name"]
-	
+
 	loadout_1_desc = preset["loadout_1_desc"]
 	loadout_2_desc = preset["loadout_2_desc"]
 	loadout_3_desc = preset["loadout_3_desc"]
@@ -767,7 +767,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout_10_desc = preset["loadout_10_desc"]
 	loadout_11_desc = preset["loadout_11_desc"]
 	loadout_12_desc = preset["loadout_12_desc"]
-	
+
 	loadout_1_hex = preset["loadout_1_hex"]
 	loadout_2_hex = preset["loadout_2_hex"]
 	loadout_3_hex = preset["loadout_3_hex"]
@@ -780,38 +780,38 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout_10_hex = preset["loadout_10_hex"]
 	loadout_11_hex = preset["loadout_11_hex"]
 	loadout_12_hex = preset["loadout_12_hex"]
-	
+
 	// JSON turns type paths into strings; restore and validate every language slot.
 	for(var/language_slot in list("extra_language", "extra_language_1", "extra_language_2"))
 		var/language_path = string_to_typepath(preset[language_slot])
 		vars[language_slot] = ispath(language_path, /datum/language) ? language_path : "None"
-	
+
 	return TRUE
 
 /datum/preferences/proc/clear_preset(preset_slot)
 	if(preset_slot < 1 || preset_slot > 3)
 		return FALSE
-	
+
 	vars["loadout_preset_[preset_slot]"] = null
 	return TRUE
 
 /datum/preferences/proc/get_preset_summary(preset_slot)
 	if(preset_slot < 1 || preset_slot > 3)
 		return "Invalid Slot"
-	
+
 	var/list/preset = vars["loadout_preset_[preset_slot]"]
 	if(!preset || !preset.len)
 		return "Empty"
-	
+
 	// Build summary string
 	var/summary = ""
-	
+
 	// Statpack - use string_to_typepath for JSON-decoded strings
 	var/statpack_path = string_to_typepath(preset["statpack"])
 	if(ispath(statpack_path, /datum/statpack))
 		var/datum/statpack/sp_temp = new statpack_path()
 		summary += "[sp_temp.name]"
-	
+
 	// Virtue - use string_to_typepath for JSON-decoded strings
 	var/virtue_path = string_to_typepath(preset["virtue"])
 	if(ispath(virtue_path, /datum/virtue))
@@ -845,7 +845,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			vice_count++
 	if(vice_count > 0)
 		summary += " | [vice_count] vice[vice_count > 1 ? "s" : ""]"
-	
+
 	// Count loadout items
 	var/loadout_count = 0
 	for(var/i = 1 to LOADOUT_SLOT_COUNT)
@@ -855,7 +855,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			loadout_count++
 	if(loadout_count > 0)
 		summary += " | [loadout_count] item[loadout_count > 1 ? "s" : ""]"
-	
+
 	return summary || (customization_traits_only ? "No quirks" : "")
 
 /datum/preferences/proc/owns_customization(mob/user)
@@ -909,7 +909,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"panel_dark" = "#00000044",
 		"button_hover" = "rgba(123, 83, 83, 0.3)"
 	)
-	
+
 	var/html = {"
 		<!DOCTYPE html>
 		<html lang="en">
@@ -1147,21 +1147,21 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				for(var i = 0; i < contents.length; i++) {
 					contents\[i\].classList.remove('active');
 				}
-				
+
 				// Remove active from all tabs
 				var tabs = document.getElementsByClassName('tab');
 				for(var i = 0; i < tabs.length; i++) {
 					tabs\[i\].classList.remove('active');
 				}
-				
+
 				// Show selected tab content
 				document.getElementById(tabName).classList.add('active');
 				event.target.classList.add('active');
-				
+
 				// Save current tab to cookie
 				document.cookie = '[tab_cookie]_tab=' + tabName + '; path=/';
 			}
-			
+
 			// Restore active tab on load
 			window.onload = function() {
 				var focusVice = [focus_vice ? "true" : "false"];
@@ -1174,14 +1174,14 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 						break;
 					}
 				}
-				
+
 				// Activate the saved tab
 				if(activeTab && document.getElementById(activeTab)) {
 					var contents = document.getElementsByClassName('tab-content');
 					for(var i = 0; i < contents.length; i++) {
 						contents\[i\].classList.remove('active');
 					}
-					
+
 					var tabs = document.getElementsByClassName('tab');
 					for(var i = 0; i < tabs.length; i++) {
 						tabs\[i\].classList.remove('active');
@@ -1189,7 +1189,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 							tabs\[i\].classList.add('active');
 						}
 					}
-					
+
 					document.getElementById(activeTab).classList.add('active');
 				}
 				var viceSelection = document.getElementById('vice-selection');
@@ -1205,7 +1205,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					<a class='btn' href='byond://?src=\ref[src];undo_action=undo' style='font-size: 0.85em;'>⟲ Undo Last Change ([customization_history.len] available)</a>
 				</div>
 			</div>
-			
+
 			<div class="tabs">
 				<a class="tab active" onclick="showTab('traits')">[customization_has_virtues ? "Traits &amp; Virtues" : "Traits"]</a>
 "}
@@ -1223,7 +1223,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		<div class="statpack-section">
 			<h2>Statpack Selection</h2>
 			<div class="statpack-current">"}
-	
+
 		// Build statpack name with stats inline
 		if(statpack)
 			var/stats_string = statpack.generate_modifier_string()
@@ -1247,12 +1247,12 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		<div class="statpack-section">
 			<h2>Virtue Selection</h2>
 			<div class="statpack-current">"}
-	
+
 		var/virtue_name = virtue ? virtue.name : "None"
 		var/virtue_desc = virtue ? virtue.desc : ""
 		html += "<div class=\"statpack-name\">Primary Virtue: [virtue_name]</div>"
 		html += "<div class=\"statpack-desc\">[virtue_desc]</div>"
-	
+
 		if(virtue && virtue.custom_text)
 			html += "<div class='statpack-stats' style='margin-top: 4px;'>" + virtue.custom_text + "</div>"
 
@@ -1325,7 +1325,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				for(var/item_name in virtuetwo.added_stashed_items)
 					html += "• [item_name]<br>"
 				html += "</div>"
-	
+
 		html += {"
 				<div class="actions">
 					<a class='btn btn-select' href='byond://?src=\ref[src];virtue_action=change_primary'>Change Primary Virtue</a>"}
@@ -1531,7 +1531,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		<h2 id='vice-selection' style='color: [theme["text"]]; padding: 0 20px; margin: 20px 0 10px 0; border-bottom: 1px solid [theme["border"]]; padding-bottom: 10px;'>Vices</h2>
 		<p style='color: [theme["label"]]; padding: 0 20px; margin: 0 0 15px 0; font-size: 0.9em;'>Select up to [customization_vice_slots] vices. Each selected vice grants +1 loadout point <span style='color: #4CAF50;'>(you have [get_total_points()] total)</span>.<br>[customization_requires_first_vice ? "Your <b>first</b> vice is required and grants no Q-Points.<br>Additional vices can grant Q-Points." : "Both slots are optional. Either vice can grant Q-Points."]</p>			<div class="vices-grid">
 	"}
-	
+
 		var/no_flaw_active = customization_requires_first_vice && istype(vice1, /datum/charflaw/noflaw)
 		var/other_vices_populated = (vice2 || vice3 || vice4 || vice5 || vice6)
 		for(var/i in 1 to customization_vice_slots)
@@ -1600,7 +1600,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		<div id="loadout" class="tab-content">
 			<h2 style='color: [theme["text"]]; margin: 0 0 10px 0; font-size: 1.1em;'>Loadout Selection</h2>
 	"}
-	
+
 	// Calculate point costs for loadout
 	var/total_points = get_total_points()
 	var/loadout_spent = 0
@@ -1611,12 +1611,12 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 	// Loadout uses its own point pool (not shared with languages)
 	var/loadout_remaining = total_points - loadout_spent
-	
+
 	html += {"
 			<div class='statpack-section'>
 				<div style='font-size: 0.85em; margin-bottom: 5px;'>
-					<span style='color: #4CAF50;'>Available Points: [loadout_remaining]</span> | 
-					<span style='color: [theme["text"]];'>Spent (Loadout): [loadout_spent]</span> / 
+					<span style='color: #4CAF50;'>Available Points: [loadout_remaining]</span> |
+					<span style='color: [theme["text"]];'>Spent (Loadout): [loadout_spent]</span> /
 					<span>Total Points: [total_points]</span>
 				</div>
 				<div style='background: rgba(123, 83, 83, 0.2); border: 1px solid [theme["border"]]; padding: 8px; margin-top: 8px; font-size: 0.7em;'>
@@ -1630,7 +1630,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			</div>
 			<div style='display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;'>
 	"}
-	
+
 	// Generate loadout slots with original styling
 	for(var/i = 1 to LOADOUT_SLOT_COUNT)
 		var/slot_var = i == 1 ? "loadout" : "loadout[i]"
@@ -1638,26 +1638,26 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		var/custom_name = vars["loadout_[i]_name"]
 		var/custom_desc = vars["loadout_[i]_desc"]
 		var/item_color = vars["loadout_[i]_hex"]
-		
+
 		html += "<div class='vice-slot'>"
 		html += "<div class='slot-header'>"
 		html += "<span class='slot-number'>Slot [i]</span>"
-		
+
 		if(current_item && current_item.triumph_cost)
 			html += "<span class='slot-cost'>[current_item.triumph_cost] Points</span>"
-		
+
 		html += "</div>"
-		
+
 		if(current_item)
 			// Item is selected - show with icon
 			var/obj/item/sample = current_item.path
 			var/icon_file = initial(sample.icon)
 			var/icon_state = initial(sample.icon_state)
 			var/item_desc = initial(sample.desc)
-			
+
 			html += "<div style='display: flex; align-items: center; margin-bottom: 6px;'>"
 			html += "<div style='width: 48px; height: 48px; background: rgba(0,0,0,0.6); border: 1px solid #444; margin-right: 8px; display: flex; align-items: center; justify-content: center;'>"
-			
+
 			// Use the item's icon with caching
 			if(icon_file && icon_state)
 				var/cache_key = "[icon_file]_[icon_state]"
@@ -1668,22 +1668,22 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					GLOB.cached_loadout_icons[cache_key] = icon(icon_file, icon_state)
 				user << browse_rsc(GLOB.cached_loadout_icons[cache_key], "loadout_icon_[i].png")
 				html += "<img src='loadout_icon_[i].png' style='max-width: 46px; max-height: 46px;' />"
-			
+
 			html += "</div>"
 			html += "<div style='flex: 1;'>"
 			html += "<div class='vice-name'>[custom_name ? get_loadout_text(i, TRUE, TRUE) : current_item.name]</div>"
 			html += "<div class='vice-desc'>[custom_desc ? get_loadout_text(i, FALSE, TRUE) : (item_desc ? item_desc : current_item.desc)]</div>"
-			
+
 			if(custom_name || custom_desc)
 				html += "<div style='margin-top: 3px; font-size: 0.7em; color: [theme["label"]];'>✎ Customized</div>"
-			
+
 			if(item_color)
 				var/color_hex = clothing_color2hex(item_color)
 				html += "<div style='margin-top: 3px; font-size: 0.7em; display: flex; align-items: center;'><span style='color: [color_hex];'>●</span> <span style='color: [theme["label"]]; margin-left: 3px;'>Color: [item_color]</span></div>"
-			
+
 			html += "</div>"
 			html += "</div>"
-			
+
 			html += "<div class='actions loadout-actions'>"
 			html += "<a class='btn btn-select' href='byond://?src=\ref[src];loadout_action=item;slot=[i]'>Change Item</a>"
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];loadout_action=rename;slot=[i]'>Rename</a>"
@@ -1698,17 +1698,17 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "Empty Slot<br><br>"
 			html += "<a class='btn btn-select' href='byond://?src=\ref[src];loadout_action=item;slot=[i]'>Select Item</a>"
 			html += "</div>"
-		
+
 		html += "</div>"
-	
+
 	html += {"
 			</div>
 		</div>
-		
+
 		<div id="languages" class="tab-content">
 			<h2 style='color: [theme["text"]]; margin: 0 0 20px 0;'>📜 Additional Language Selection 📜</h2>
 	"}
-	
+
 	// Calculate language costs using actual player TRIUMPHS (slot 1 = 2 triumphs, slot 2 = 4 triumphs)
 	var/lang_spent = 0
 	if(extra_language_1 && extra_language_1 != "None")
@@ -1719,19 +1719,19 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	// Languages use ACTUAL triumph pool from player, NOT the vice/point pool
 	var/total_triumphs = user.get_triumphs()
 	var/lang_remaining = total_triumphs - lang_spent
-	
+
 	html += {"
 			<div class='statpack-section' style='background: rgba(76, 175, 80, 0.1); border: 1px solid #4CAF50; padding: 15px; margin-bottom: 20px;'>
 				<p style='margin: 0 0 10px 0;'>ℹ You get <b>one free language</b>[customization_has_virtues ? " from background" : ""], plus up to 2 additional languages. Slot 1 costs 2 Triumphs, Slot 2 costs 4 Triumphs. Your race may grant languages by default.</p>
 				<div style='font-size: 1em;'>
-					<span style='color: #4CAF50;'>Available Triumphs: [lang_remaining]</span> | 
-					<span style='color: [theme["text"]];'>Spent (Languages): [lang_spent]</span> / 
+					<span style='color: #4CAF50;'>Available Triumphs: [lang_remaining]</span> |
+					<span style='color: [theme["text"]];'>Spent (Languages): [lang_spent]</span> /
 					<span>Total Triumphs: [total_triumphs]</span>
 				</div>
 			</div>
 			<div style='display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;'>
 	"}
-	
+
 	// FREE LANGUAGE SLOT
 	var/origin_lang = origin?.origin_language
 
@@ -1778,30 +1778,30 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		var/slot_var = i == 1 ? "extra_language_1" : "extra_language_2"
 		var/current_lang_path = vars[slot_var]
 		var/slot_cost = i == 1 ? 2 : 4
-		
+
 		html += "<div class='vice-slot'>"
 		html += "<div class='slot-header'>"
 		html += "<span class='slot-number'>Language Slot [i]</span>"
 		if(current_lang_path && current_lang_path != "None")
 			html += "<span class='slot-cost'>[slot_cost] Triumphs</span>"
 		html += "</div>"
-		
+
 		if(current_lang_path && current_lang_path != "None")
 			// Language is selected
 			var/datum/language/lang = new current_lang_path()
-			
+
 			html += "<div class='vice-display'>"
 			html += "<div class='vice-info'>"
 			html += "<div class='vice-name'>[lang.name]</div>"
 			html += "<div class='vice-desc'>[lang.desc]</div>"
 			html += "</div>"
 			html += "</div>"
-			
+
 			html += "<div class='actions'>"
 			html += "<a class='btn btn-select' href='byond://?src=\ref[src];language_action=change;slot=[i]'>Change Language</a>"
 			html += "<a class='btn btn-clear' href='byond://?src=\ref[src];language_action=clear;slot=[i]'>Clear</a>"
 			html += "</div>"
-			
+
 			qdel(lang)
 		else
 			html += "<div class='empty-slot'>"
@@ -1809,9 +1809,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "<a class='btn btn-select' href='byond://?src=\ref[src];language_action=select;slot=[i]'>Select Language</a>"
 			html += "</div>"
 		html += "</div>"
-	
+
 	html += "</div>"
-	
+
 	return html + "</div>" + customization_preset_footer(theme)
 
 /datum/preferences/proc/customization_preset_footer(list/theme)
@@ -1842,11 +1842,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				</div>
 			</div>
 		</div>
-		
+
 	</body>
 	</html>
 	"}
-	
+
 /datum/preferences/proc/edit_second_voice_bark(mob/editor, action)
 	var/quirk_type = /datum/quirk/secondvoice
 	if(!owns_customization(editor) || !has_quirk(quirk_type))
@@ -1908,24 +1908,24 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	. = ..()
 	if(!owns_customization(usr))
 		return
-	
+
 	// Handle loadout item selection from icon menu
 	if(href_list["select_loadout_item"])
 		if(!temp_loadout_selection)
 			return
-		
+
 		var/item_id = href_list["select_loadout_item"]
 		var/slot = text2num(href_list["slot"])
 		var/list/selection_data = temp_loadout_selection
-		
+
 		var/list/items = selection_data["items"]
 		var/datum/loadout_item/selected = items[item_id]
-		
+
 		if(!selected || slot < 1 || slot > LOADOUT_SLOT_COUNT || slot != round(slot))
 			temp_loadout_selection = null
 			usr << browse(null, "window=loadout_select")
 			return
-		
+
 		// Check if this item is already selected in another slot
 		for(var/i = 1 to LOADOUT_SLOT_COUNT)
 			if(i == slot)
@@ -1936,12 +1936,12 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				temp_loadout_selection = null
 				usr << browse(null, "window=loadout_select")
 				return
-		
+
 		// Check point cost against loadout pool (not shared with languages)
 		if(selected.triumph_cost)
 			var/total_points = get_total_points()
 			var/spent_points = 0
-			
+
 			// Calculate current loadout spent (excluding this slot if changing)
 			for(var/i = 1 to LOADOUT_SLOT_COUNT)
 				if(i == slot)
@@ -1949,29 +1949,29 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				var/datum/loadout_item/other_slot = vars[i == 1 ? "loadout" : "loadout[i]"]
 				if(other_slot && other_slot.triumph_cost)
 					spent_points += other_slot.triumph_cost
-			
+
 			if(spent_points + selected.triumph_cost > total_points)
 				to_chat(usr, span_warning("Not enough points! Need [selected.triumph_cost], but only have [total_points - spent_points] remaining."))
 				temp_loadout_selection = null
 				usr << browse(null, "window=loadout_select")
 				return
-		
+
 		set_loadout_item(slot, selected)
 		to_chat(usr, span_notice("Selected [selected.name] for slot [slot]."))
-		
+
 		temp_loadout_selection = null
 		usr << browse(null, "window=loadout_select")
 		customization_changed(usr)
 		return
-	
+
 	// Handle preset actions
 	if(href_list["preset_action"])
 		var/action = href_list["preset_action"]
 		var/slot = text2num(href_list["slot"])
-		
+
 		if(!(slot in 1 to 3))
 			return
-		
+
 		switch(action)
 			if("save")
 				if(save_preset(slot))
@@ -1995,7 +1995,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				else
 					to_chat(usr, span_warning("Failed to clear preset."))
 		return
-	
+
 	// Handle undo action
 	if(href_list["undo_action"])
 		if(href_list["undo_action"] == "undo")
@@ -2005,10 +2005,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			else
 				to_chat(usr, span_warning("No more changes to undo!"))
 		return
-	
+
 	if(href_list["virtue_action"])
 		var/action = href_list["virtue_action"]
-		
+
 		if(action == "change_primary")
 			// Save state before change
 			save_to_history()
@@ -2035,11 +2035,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				if(length(V.get_fitted_prosthetics()) && (check_pick_vice_conflict(V.type, TRUE, usr) || (virtuetwo && check_pick_virtue_conflict(V.type, virtuetwo.type, TRUE, usr))))
 					continue
 				virtues_available[V.name] = V
-			
+
 			virtues_available = sort_list(virtues_available)
 			var/current_choice = get_customization_picker_default(virtues_available, virtue)
 			var/choice = tgui_input_list(usr, "Choose your primary virtue:", "Virtue Selection", virtues_available, default = current_choice, option_details = get_customization_picker_details(virtues_available))
-			
+
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
 				if(virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type, TRUE, usr))
@@ -2053,15 +2053,15 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				to_chat(usr, "<span class='info'>[selected.desc]</span>")
 				open_vices_menu(usr)
 			return
-		
+
 		if(action == "change_secondary")
 			if(statpack.name != "Virtuous")
 				to_chat(usr, span_warning("Second virtue is only available with the Virtuous statpack!"))
 				return
-			
+
 			// Save state before change
 			save_to_history()
-			
+
 			// Build virtue list
 			var/list/virtues_available = list()
 			for(var/path as anything in GLOB.virtues)
@@ -2091,11 +2091,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				if(check_virtue_quirk_conflict(V.type, TRUE, usr))
 					continue
 				virtues_available[V.name] = V
-			
+
 			virtues_available = sort_list(virtues_available)
 			var/current_choice = get_customization_picker_default(virtues_available, virtuetwo)
 			var/choice = tgui_input_list(usr, "Choose your second virtue:", "Second Virtue Selection", virtues_available, default = current_choice, option_details = get_customization_picker_details(virtues_available))
-			
+
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
 				if(virtue && check_pick_virtue_conflict(selected.type, virtue.type, TRUE, usr))
@@ -2277,7 +2277,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		if(href_list["statpack_action"] == "change")
 			// Save state before change
 			save_to_history()
-			
+
 			// Build statpack list
 			var/list/statpacks_available = list()
 			for (var/path as anything in GLOB.statpacks)
@@ -2292,11 +2292,11 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				if(stats)
 					display_name = "[SP.name] [stats]"
 				statpacks_available[display_name] = SP
-			
+
 			statpacks_available = sort_list(statpacks_available)
 			var/current_choice = get_customization_picker_default(statpacks_available, statpack)
 			var/choice = tgui_input_list(usr, "Choose your statpack:", "Statpack Selection", statpacks_available, default = current_choice, large_window = TRUE)
-			
+
 			if(choice)
 				if(!owns_customization(usr))
 					return
@@ -2304,16 +2304,16 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				statpack = selected
 				to_chat(usr, span_notice("Selected [choice] statpack."))
 				to_chat(usr, "<span class='info'>[selected.description_string()]</span>")
-				
+
 				// Handle virtuetwo based on statpack
 				if(statpack.name == "Virtuous")
 					// Keep virtuetwo if we have it
 				else
 					virtuetwo = GLOB.virtues[/datum/virtue/none]
-				
+
 				customization_changed(usr)
 			return
-	
+
 	if(href_list["assassin_mark_action"] == "configure")
 		if(!has_quirk(/datum/quirk/assassintarget))
 			return
@@ -2503,7 +2503,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	if(href_list["vice_action"])
 		var/action = href_list["vice_action"]
 		var/slot = text2num(href_list["slot"])
-		
+
 		if(!slot || slot < 1 || slot > customization_vice_slots || slot != round(slot))
 			return
 
@@ -2524,25 +2524,25 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					var/datum/charflaw/existing_vice = vars["vice[i]"]
 					if(existing_vice)
 						selected_vices += existing_vice.type
-				
+
 				var/list/vice_options = get_vice_picker_options()
 				for(var/vice_name in vice_options)
 					var/vice_type = vice_options[vice_name]
-					
+
 					// Skip if already selected in another slot
 					var/datum/charflaw/current_vice = vars[slot_var]
 					if((vice_type in selected_vices) && current_vice?.type != vice_type)
 						continue
-					
+
 					if(check_vice_pick_conflict(vice_type, TRUE, usr))
 						continue
 
 					// Check for conflicting vices (eye-related)
 					if(check_vice_vice_conflict(vice_type, selected_vices, TRUE, usr))
 						continue
-					
+
 					vices_available[vice_name] = vice_type
-				
+
 				vices_available = sort_list(vices_available)
 				var/mob/editor = usr
 				var/client/editing_client = editor?.client
@@ -2550,7 +2550,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				var/editing_revision = bounty_preset_slot_revision
 				var/datum/charflaw/previous_vice = vars[slot_var]
 				var/choice = tgui_input_list(editor, "Select a vice for slot [slot]:", "Vice Selection", vices_available, option_details = get_customization_picker_details(vices_available, slot))
-			
+
 				if(choice)
 					if(QDELETED(editor) || !editing_client || editor.client != editing_client || parent != editing_client || !owns_customization(editor) || editing_client.mob != editor)
 						return
@@ -2574,7 +2574,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					save_to_history()
 					vars[slot_var] = new selected()
 					var/datum/charflaw/new_vice = vars[slot_var]
-					
+
 					// Clear legacy charflaw when using new vice system
 					charflaw = null
 					if(customization_requires_first_vice)
@@ -2586,12 +2586,12 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 						var/mob/living/carbon/human/H = editor
 						if(H.real_name == real_name)
 							to_chat(editor, span_notice("Vice changes saved. They will apply next time you spawn."))
-					
+
 					to_chat(editor, span_notice("Selected [choice] for vice slot [slot]."))
 					if(new_vice.desc)
 						to_chat(editor, "<span class='info'>[new_vice.desc]</span>")
 					customization_changed(editor, focus_vice = TRUE)
-			
+
 			if("clear")
 				// Clearing slot 1 falls back to No Flaw rather than leaving it empty.
 				// Slots 2-6 must be cleared first, or you'd have No Flaw and other vices at once.
@@ -2610,7 +2610,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 						to_chat(usr, span_notice("Vice changes saved. They will apply next time you spawn."))
 
 				customization_changed(usr, focus_vice = TRUE)
-	
+
 	var/armor_field = href_list["edit_natural_armor"]
 	if(armor_field == "name" || armor_field == "description")
 		var/mob/editor = usr
@@ -2634,10 +2634,10 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 		var/action = href_list["loadout_action"]
 		var/slot = text2num(href_list["slot"])
-		
+
 		if(!slot || slot < 1 || slot > LOADOUT_SLOT_COUNT || slot != round(slot))
 			return
-		
+
 		var/slot_var = (slot == 1) ? "loadout" : "loadout[slot]"
 
 		if(action == "preview")
@@ -2652,7 +2652,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			if("item")
 				open_loadout_menu(usr, slot)
 				return
-			
+
 			if("clear")
 				vars[slot_var] = null
 				vars["loadout_[slot]_name"] = null
@@ -2663,7 +2663,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				loadout_markdown_fields -= "loadout_[slot]_desc"
 				customization_changed(usr)
 				return
-			
+
 			if("rename", "describe")
 				var/datum/loadout_item/current = vars[slot_var]
 				if(!istype(current))
@@ -2681,7 +2681,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				if(set_loadout_custom_text(slot, is_name, new_text))
 					customization_changed(editor)
 				return
-			
+
 			if("color")
 				var/datum/loadout_item/current = vars[slot_var]
 				if(!istype(current))
@@ -2735,9 +2735,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	if(href_list["language_action"])
 		// Save state before any language change
 		save_to_history()
-		
+
 		var/action = href_list["language_action"]
-		
+
 		// Handle free language
 		if(action == "free_select" || action == "free_change")
 			var/static/list/selectable_languages = list(
@@ -2766,7 +2766,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				var/datum/language/a_language = new language()
 				choices[a_language.name] = language
 				qdel(a_language)
-			
+
 			var/chosen_language = input(usr, "Choose your character's extra language:", "EXTRA LANGUAGE") as null|anything in choices
 			if(chosen_language)
 				if(!owns_customization(usr))
@@ -2777,15 +2777,15 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					extra_language = choices[chosen_language]
 			customization_changed(usr)
 			return
-		
+
 		// Handle triumph languages
 		var/slot = text2num(href_list["slot"])
-		
+
 		if(!(slot in 1 to 2))
 			return
-		
+
 		var/slot_var = slot == 1 ? "extra_language_1" : "extra_language_2"
-		
+
 		switch(action)
 			if("clear")
 				vars[slot_var] = "None"
@@ -2812,27 +2812,27 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					/datum/language/thievescant/signlanguage,
 					/datum/language/abyssal,
 				)
-				
+
 				var/list/choices = list("None")
 				for(var/language in selectable_languages)
 					if(language in pref_species.languages)
 						continue
-					
+
 					// Check if already selected in other slot
 					var/other_slot_var = slot == 1 ? "extra_language_2" : "extra_language_1"
 					if(vars[other_slot_var] == language)
 						continue
-					
+
 					// Check if already selected as free language
 					if(extra_language == language)
 						continue
-					
+
 					var/datum/language/a_language = new language()
 					choices[a_language.name] = language
 					qdel(a_language)
-				
+
 				var/chosen_language = input(usr, "Choose a language (Slot 1: 2 Triumphs, Slot 2: 4 Triumphs):", "Language Selection") as null|anything in choices
-				
+
 				if(chosen_language)
 					if(!owns_customization(usr))
 						return
@@ -2840,7 +2840,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 						vars[slot_var] = "None"
 					else
 						var/language_path = choices[chosen_language]
-						
+
 						// Check triumph cost against ACTUAL player triumph pool (not vice points)
 						var/slot_cost = slot == 1 ? 2 : 4
 						var/total_triumphs = usr.get_triumphs()
@@ -2894,6 +2894,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		/datum/quirk/accursedtastes,
 		/datum/quirk/acquiredtastes,
 		/datum/quirk/bodyshaper,
+		/datum/quirk/bodytransformer,
+		/datum/quirk/hormoneexpert,
 		/datum/quirk/clicker_trained,
 		/datum/quirk/dream_dust,
 		/datum/quirk/dulled_sensitivity,
