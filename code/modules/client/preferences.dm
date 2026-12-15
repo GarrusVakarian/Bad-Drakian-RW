@@ -161,6 +161,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/milkable = FALSE
 	// Allows users to have their body changed through reagents.
 	var/transform_druggable = FALSE
+	// Allows users to have their body type and pronouns changed through reagents.
+	var/body_transform_druggable = FALSE
 	/// If we are participating in stat draining, requires both parties to have it enabled for it to work
 	var/stat_drainable = FALSE
 	var/stat_drain_max_loss = STAT_DRAIN_DEFAULT_LOSS
