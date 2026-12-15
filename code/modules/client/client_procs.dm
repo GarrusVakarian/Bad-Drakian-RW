@@ -1560,6 +1560,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 				statbrowser_last_stats = null
 			stat_tab = tab
 			SSstatpanels.immediate_send_stat_data(src)
+		if("Listed-Turf-Thumbnails")
+			request_listed_turf_thumbnails(payload)
 		if("Emote-Favourite")
 			toggle_emote_favourite(payload)
 		if("Open-Calendar")

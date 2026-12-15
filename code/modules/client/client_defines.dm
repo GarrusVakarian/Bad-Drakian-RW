@@ -168,11 +168,18 @@
 	var/next_listedturf_check = 0
 	var/turf/watched_browser_turf
 
-	var/list/listedturf_looks
+	var/list/listedturf_names
 	var/list/listedturf_items
 	var/listedturf_dirty = FALSE
 	var/listedturf_has_more = FALSE
 	var/list/listedturf_appearances
+	var/list/listedturf_row_order
+	var/list/listedturf_rows
+	var/list/listedturf_atoms
+	var/list/listedturf_thumbnail_refs
+	var/list/listedturf_thumbnail_urls
+	var/listedturf_thumbnails_dirty = FALSE
+	var/listedturf_epoch = 0
 
 	var/statbrowser_stats_shown = FALSE
 	var/statbrowser_admin_tabs_shown = FALSE

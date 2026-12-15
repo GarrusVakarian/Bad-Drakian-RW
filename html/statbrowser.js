@@ -62,7 +62,6 @@ var changelogUnread = false;
 var tickets = [];
 var sdql2 = [];
 var permanent_tabs = []; // tabs that won't be cleared by wipes
-var turfcontents = [];
 var turfname = '';
 var turfTab = 'Listed Turf';
 var imageRetryDelay = 500;
@@ -79,7 +78,6 @@ statcontentdiv.addEventListener('mouseover', (e) => {
     !!text && text.scrollWidth > text.clientWidth,
   );
 });
-var storedimages = [];
 var southedimages = {};
 var split_admin_tabs = false;
 
@@ -251,6 +249,7 @@ function tab_change(tab) {
   if (tab == current_tab) return;
   if (document.getElementById(current_tab))
     document.getElementById(current_tab).className = 'button'; // disable active on last button
+  if (current_tab === turfTab) reset_listed_turf_rows();
   current_tab = tab;
   set_byond_tab(tab);
   if (document.getElementById(tab))
@@ -272,7 +271,7 @@ function tab_change(tab) {
   } else if (tab == 'SDQL2') {
     draw_sdql2();
   } else if (tab == turfTab) {
-    draw_listedturf();
+    statcontentdiv.textContent = "Loading...";
   } else {
     statcontentdiv.textContent = 'Loading...';
   }
@@ -606,8 +605,9 @@ function iconError(e) {
   // dead icons spun up N full-grid rebuilds every tick. Keeping the node lets the
   // cap actually terminate.
   var node = e.target;
+  var failedSrc = node.src;
   setTimeout(() => {
-    if (current_tab != turfTab) {
+    if (current_tab != turfTab || !node.isConnected || node.src !== failedSrc || node.style.display === 'none') {
       return;
     }
     var current_attempts = Number(node.getAttribute('data-attempts')) || 0;
@@ -744,97 +744,141 @@ var turfSectionTitles = {
   item: 'Items',
 };
 
+const turfRows = new Map();
+const visibleTurfRows = new Set();
+let turfEpoch = null;
+let retiredTurfEpoch = -1;
+let turfObserver;
+let turfGrids;
+let turfThumbnailTimer;
+let lastTurfRequest = [];
+
+function reset_listed_turf_rows() {
+  end_turf_drag();
+  if (turfEpoch != null) retiredTurfEpoch = Math.max(retiredTurfEpoch, turfEpoch);
+  turfObserver?.disconnect();
+  turfObserver = null;
+  if (turfThumbnailTimer != null) clearTimeout(turfThumbnailTimer);
+  turfThumbnailTimer = null;
+  visibleTurfRows.clear();
+  turfRows.clear();
+  turfGrids = null;
+  turfEpoch = null;
+  lastTurfRequest = [];
+}
+
+function queue_turf_thumbnails() {
+  if (turfThumbnailTimer != null || current_tab !== turfTab) return;
+  turfThumbnailTimer = setTimeout(() => {
+    turfThumbnailTimer = null;
+    if (current_tab !== turfTab || turfEpoch == null) return;
+    const refs = [...visibleTurfRows].filter(ref => turfRows.has(ref)).slice(0, 32);
+    if (refs.length === lastTurfRequest.length &&
+        refs.every((ref, i) => ref === lastTurfRequest[i])) return;
+    lastTurfRequest = refs;
+    send_stat_panel_message('Listed-Turf-Thumbnails', { epoch: turfEpoch, refs });
+  }, 80);
+}
+
 function draw_listedturf() {
+  if (turfGrids) return;
   statcontentdiv.textContent = '';
-  // Kill the native right-click menu and middle-click autoscroll, which
-  // otherwise eat the button before navigation fires.
-  var suppress = (e) => {
-    if (e && e.preventDefault) e.preventDefault();
-    return false;
-  };
-  var top = document.createElement('table');
+  const top = document.createElement('table');
   top.className = 'turf-grid';
   statcontentdiv.appendChild(top);
-  var sections = {};
-  for (var i = 0; i < turfcontents.length; i++) {
-    var part = turfcontents[i];
-    var section = part[4];
-    var big = section == 'furniture';
-    var container = top;
-    if (section) {
-      if (!sections[section]) {
-        var title = document.createElement('div');
-        title.className = 'turf-section-title';
-        title.textContent = turfSectionTitles[section] || section;
-        var grid = document.createElement('div');
-        grid.className = big ? 'turf-big-grid' : 'turf-grid';
-        sections[section] = [title, grid];
-      }
-      container = sections[section][1];
-    }
-    var iconsrc = part[2] || storedimages[part[1]];
-    var row = document.createElement('div');
-    row.className =
-      'turf-entry' + (part[3] ? ' turf-self' : '') + (big ? ' turf-big' : '');
-    row.setAttribute('data-fullname', part[0]);
-    if (part[1]) {
-      row.dataset.ref = part[1];
-      row.onmousedown = (e) => {
-        suppress(e);
-        turfDrag = {
-          ref: e.currentTarget.dataset.ref,
-          button: turf_button(e),
-          event: { shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey },
-          offset: turf_icon_offset(e, e.target),
-          x: e.clientX,
-          y: e.clientY,
-          dragging: false,
-        };
-        return false;
-      };
-    }
-    row.oncontextmenu = suppress;
-    if (iconsrc) {
-      if (part[2]) {
-        storedimages[part[1]] = part[2];
-      }
-      var img = document.createElement('img');
-      img.setAttribute('data-origin', iconsrc);
-      img.src = southedimages[iconsrc] || iconsrc;
-      img.id = part[1];
-      img.className = big ? 'turf-icon turf-big-icon' : 'turf-icon';
-      img.draggable = false;
-      img.onerror = iconError;
-      img.onload = iconLoad;
-      row.appendChild(img);
-    } else {
-      var placeholder = document.createElement('span');
-      placeholder.className =
-        'turf-icon turf-icon-placeholder' + (big ? ' turf-big-icon' : '');
-      row.appendChild(placeholder);
-    }
-    if (!big) {
-      var b = document.createElement('span');
-      b.className = 'link turf-name';
-      b.textContent = part[0];
-      row.appendChild(b);
-    }
-    container.appendChild(row);
+  turfGrids = { top };
+  for (const [kind, title] of Object.entries(turfSectionTitles)) {
+    const wrapper = document.createElement('div');
+    wrapper.style.display = 'none';
+    const heading = document.createElement('div');
+    heading.className = 'turf-section-title';
+    heading.textContent = title;
+    const grid = document.createElement('div');
+    grid.className = kind === 'furniture' ? 'turf-big-grid' : 'turf-grid';
+    wrapper.append(heading, grid);
+    statcontentdiv.appendChild(wrapper);
+    turfGrids[kind] = grid;
   }
-  ['mob', 'furniture', 'item'].forEach((key) => {
-    if (!sections[key]) return;
-    statcontentdiv.appendChild(sections[key][0]);
-    statcontentdiv.appendChild(sections[key][1]);
-  });
+  if (typeof IntersectionObserver === 'function') {
+    turfObserver = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const ref = entry.target.dataset.ref;
+        // Ignore late callbacks for a row that a newer snapshot removed.
+        if (turfRows.get(ref)?.node !== entry.target) continue;
+        if (entry.isIntersecting) visibleTurfRows.add(ref);
+        else visibleTurfRows.delete(ref);
+      }
+      queue_turf_thumbnails();
+    }, { root: statcontentdiv });
+  }
+}
+
+function make_turf_entry(ref) {
+  const node = document.createElement('div');
+  node.oncontextmenu = e => e.preventDefault();
+  const image = document.createElement('img');
+  const placeholder = document.createElement('span');
+  const name = document.createElement('span');
+  image.draggable = false;
+  image.onerror = iconError;
+  image.onload = iconLoad;
+  placeholder.style.display = '';
+  image.style.display = 'none';
+  name.className = 'link turf-name';
+  node.append(image, placeholder, name);
+  if (ref) {
+    node.dataset.ref = ref;
+    image.id = ref;
+    node.onmousedown = e => {
+      e.preventDefault();
+      turfDrag = {
+        ref,
+        button: turf_button(e),
+        event: { shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, altKey: e.altKey },
+        offset: turf_icon_offset(e, e.target),
+        x: e.clientX,
+        y: e.clientY,
+        dragging: false,
+      };
+      return false;
+    };
+  }
+  return { node, image, placeholder, name, section: 'top' };
+}
+
+function update_turf_entry(entry, [name, , self, section]) {
+  const big = section === 'furniture';
+  entry.section = section || 'top';
+  entry.node.className =
+    'turf-entry' + (self ? ' turf-self' : '') + (big ? ' turf-big' : '');
+  entry.node.setAttribute('data-fullname', name);
+  entry.image.className = big ? 'turf-icon turf-big-icon' : 'turf-icon';
+  entry.placeholder.className =
+    'turf-icon turf-icon-placeholder' + (big ? ' turf-big-icon' : '');
+  entry.name.style.display = big ? 'none' : '';
+  entry.name.textContent = name;
+}
+
+function set_turf_thumbnail(entry, url) {
+  const image = entry.image;
+  if (url) {
+    image.style.display = '';
+    entry.placeholder.style.display = 'none';
+    image.setAttribute('data-origin', url);
+    image.setAttribute('data-attempts', '0');
+    image.src = southedimages[url] || url;
+  } else {
+    image.style.display = 'none';
+    image.removeAttribute('src');
+    entry.placeholder.style.display = '';
+  }
 }
 
 function remove_listedturf() {
+  reset_listed_turf_rows();
   removePermanentTab(turfTab);
   checkStatusTab();
-  storedimages = [];
-  if (current_tab == turfTab) {
-    tab_change(defaultTab);
-  }
+  if (current_tab == turfTab) tab_change(defaultTab);
 }
 
 function remove_mc() {
@@ -1346,11 +1390,11 @@ Byond.subscribeTo('create_debug', () => {
 });
 
 Byond.subscribeTo('create_listedturf', (TN) => {
-  storedimages = [];
-  turfcontents = [];
+  reset_listed_turf_rows();
   turfname = TN;
   addPermanentTab(turfTab);
   tab_change(turfTab);
+  statcontentdiv.textContent = "Loading...";
 });
 
 Byond.subscribeTo('remove_admin_tabs', () => {
@@ -1360,10 +1404,57 @@ Byond.subscribeTo('remove_admin_tabs', () => {
   remove_sdql2();
 });
 
-Byond.subscribeTo('update_listedturf', (TC) => {
-  turfcontents = TC;
-  if (current_tab == turfTab) {
+Byond.subscribeTo('update_listedturf', ({ epoch, changed, removed, order }) => {
+  if (current_tab !== turfTab) return;
+  if (turfEpoch !== epoch) {
+    if (epoch <= retiredTurfEpoch || (turfEpoch != null && epoch < turfEpoch) ||
+        !order || order.length !== changed.length || removed.length) return;
+    reset_listed_turf_rows();
+    turfEpoch = epoch;
     draw_listedturf();
+  }
+  for (const id of removed) {
+    const row = turfRows.get(id);
+    if (!row) continue;
+    if (turfDrag?.ref === id) end_turf_drag();
+    turfObserver?.unobserve(row.node);
+    visibleTurfRows.delete(id);
+    turfRows.delete(id);
+    row.node.remove();
+  }
+  for (const [id, part] of changed) {
+    let row = turfRows.get(id);
+    if (!row) {
+      row = make_turf_entry(part[1]);
+      turfRows.set(id, row);
+      if (part[1]) turfObserver?.observe(row.node);
+    }
+    update_turf_entry(row, part);
+  }
+  if (order) {
+    const previousRows = new Map();
+    for (const id of order) {
+      const row = turfRows.get(id);
+      if (!row) continue;
+      const grid = turfGrids[row.section] || turfGrids.top;
+      const previous = previousRows.get(grid);
+      const next = previous ? previous.nextSibling : grid.firstChild;
+      if (row.node !== next) grid.insertBefore(row.node, next);
+      previousRows.set(grid, row.node);
+    }
+    for (const kind of Object.keys(turfSectionTitles)) {
+      const grid = turfGrids[kind];
+      grid.parentNode.style.display = grid.firstChild ? '' : 'none';
+    }
+  }
+  if (removed.length) queue_turf_thumbnails();
+});
+
+Byond.subscribeTo('update_listedturf_thumbnails', ({ epoch, changed }) => {
+  if (current_tab !== turfTab || epoch !== turfEpoch) return;
+  for (const [ref, url] of changed) {
+    const row = turfRows.get(ref);
+    if (row) set_turf_thumbnail(row, url);
   }
 });
 

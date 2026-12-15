@@ -1,7 +1,6 @@
 /// Listed-turf lag guard: hard-cap total entries shown.
 #define STATBROWSER_TURF_HARD_CAP 250
-#define STATBROWSER_TURF_ICON_CAP 25
-#define STATBROWSER_TOTAL_ICON_CAP 60
+#define STATBROWSER_VIEWPORT_ICON_CAP 32
 
 SUBSYSTEM_DEF(statpanels)
 	name = "Stat Panels"
@@ -76,8 +75,10 @@ SUBSYSTEM_DEF(statpanels)
 			target.stat_panel.send_message("remove_stats_tab")
 			target.statbrowser_stats_shown = FALSE
 
-		if((target.mob?.listed_turf || target.listedturf_looks) && (target.listedturf_dirty || refresh_status))
+		if((target.mob?.listed_turf || target.watched_browser_turf) && (target.listedturf_dirty || refresh_status))
 			target.update_listed_turf()
+		if(target.listedturf_thumbnails_dirty)
+			target.update_listed_turf_thumbnails()
 
 		if(!target.holder)
 			if(target.statbrowser_admin_tabs_shown)
@@ -319,7 +320,14 @@ SUBSYSTEM_DEF(statpanels)
 		UnregisterSignal(watched_browser_turf, list(COMSIG_TURF_ENTERED, COMSIG_TURF_EXITED))
 		watched_browser_turf = null
 	listedturf_dirty = FALSE
-	listedturf_looks = null
+	listedturf_thumbnails_dirty = FALSE
+	listedturf_epoch++
+	listedturf_row_order = null
+	listedturf_rows = null
+	listedturf_atoms = null
+	listedturf_thumbnail_refs = null
+	listedturf_thumbnail_urls = null
+	listedturf_names = null
 	listedturf_has_more = FALSE
 	listedturf_items = null
 	clear_listedturf_appearances()
@@ -345,72 +353,135 @@ SUBSYSTEM_DEF(statpanels)
 	var/list/things = listedturf_things(T)
 	if(force || listedturf_changed(T, things))
 		send_listed_turf(T, things)
+	if(length(listedturf_thumbnail_refs))
+		listedturf_thumbnails_dirty = TRUE
 
-/client/proc/listedturf_things(turf/T)
-	var/list/overrides = list()
+/client/proc/listedturf_overrides(turf/T)
+	. = list()
 	for(var/image/override_image in images)
 		if(override_image.override && override_image.loc?.loc == T)
-			overrides += override_image.loc
+			. += override_image.loc
+
+/client/proc/can_list_turf_atom(atom/thing, list/overrides)
+	return (!QDELETED(thing) && (thing.mouse_opacity || ismob(thing)) && thing.invisibility <= mob.see_invisible && (ismob(thing) || !(thing in overrides)))
+
+/client/proc/listedturf_things(turf/T)
+	var/list/overrides = listedturf_overrides(T)
 	. = list()
 	for(var/atom/thing in T)
 		if(length(.) > STATBROWSER_TURF_HARD_CAP)
 			break
-		if(thing == mob)
-			continue
-		if(!thing.mouse_opacity && !ismob(thing))
-			continue
-		if(thing.invisibility > mob.see_invisible)
-			continue
-		if(length(overrides) && !ismob(thing) && (thing in overrides))
-			continue
-		. += thing
+		if(thing != mob && can_list_turf_atom(thing, overrides))
+			. += thing
 
 /client/proc/listedturf_changed(turf/T, list/things)
-	var/list/looks = listedturf_looks
-	if(!looks || ((length(things) > STATBROWSER_TURF_HARD_CAP) != listedturf_has_more))
+	if(!listedturf_row_order || ((length(things) > STATBROWSER_TURF_HARD_CAP) != listedturf_has_more))
 		return TRUE
-	if(length(looks) != min(length(things), STATBROWSER_TURF_HARD_CAP) + 2)
+	if(length(listedturf_items) != min(length(things), STATBROWSER_TURF_HARD_CAP))
 		return TRUE
-	if(looks[1] != mob.appearance || looks[2] != T.appearance)
+	if(listedturf_names[1] != T.name)
 		return TRUE
-	for(var/i in 1 to length(looks) - 2)
+	for(var/i in 1 to length(listedturf_items))
 		var/atom/thing = things[i]
-		if(listedturf_items[i] != thing || thing.appearance != looks[i + 2])
+		if(listedturf_items[i] != thing || thing.name != listedturf_names[i + 1])
 			return TRUE
 	return FALSE
 
 /client/proc/send_listed_turf(turf/T, list/things)
 	listedturf_has_more = (length(things) > STATBROWSER_TURF_HARD_CAP)
+	listedturf_items = things.Copy(1, min(length(things), STATBROWSER_TURF_HARD_CAP) + 1)
+	listedturf_names = list(T.name)
+	var/list/rows = list()
+	var/list/atoms = list()
+	var/list/order = list()
+	var/list/changed = list()
+	var/section_changed = FALSE
+	var/list/removed = list()
+
+	var/list/objects = list(mob, T) + listedturf_items
+	for(var/atom/thing as anything in objects)
+		var/ref = REF(thing)
+		var/is_self = thing == mob
+		var/is_header = is_self || thing == T
+		var/list/row = list(is_self ? "You" : statpanel_strip_article("[thing]"), ref, is_self, is_header ? null : thing.statpanel_section)
+		order += ref
+		rows[ref] = row
+		atoms[ref] = thing
+		var/list/prior = LAZYACCESS(listedturf_rows, ref)
+		if(!compare_list(prior, row))
+			changed += list(list(ref, row))
+			if(prior && prior[4] != row[4])
+				section_changed = TRUE
+		if(!is_header)
+			listedturf_names += thing.name
+	if(listedturf_has_more)
+		order += "overflow"
+		var/list/overflow = list("...more contents not shown", null, FALSE, "item")
+		rows["overflow"] = overflow
+		if(!LAZYACCESS(listedturf_rows, "overflow"))
+			changed += list(list("overflow", overflow))
+	for(var/ref in listedturf_rows)
+		if(!rows[ref])
+			removed += ref
+	var/order_changed = section_changed || !compare_list(listedturf_row_order, order)
+	if(order_changed || length(changed) || length(removed))
+		stat_panel.send_message("update_listedturf", list(
+			"epoch" = listedturf_epoch,
+			"changed" = changed,
+			"removed" = removed,
+			"order" = order_changed ? order : null,
+		))
+	listedturf_row_order = order
+	listedturf_rows = rows
+	listedturf_atoms = atoms
+
+/client/proc/request_listed_turf_thumbnails(list/request)
+	if(!islist(request) || request["epoch"] != listedturf_epoch || stat_tab != "Listed Turf" || !watched_browser_turf)
+		return
+	var/list/refs = request["refs"]
+	if(!islist(refs) || length(refs) > STATBROWSER_VIEWPORT_ICON_CAP)
+		return
+	var/list/validated = list()
+	for(var/ref as anything in refs)
+		if(istext(ref) && LAZYACCESS(listedturf_atoms, ref))
+			validated |= ref
+	listedturf_thumbnail_refs = validated
+	listedturf_thumbnails_dirty = TRUE
+
+/client/proc/update_listed_turf_thumbnails()
+	listedturf_thumbnails_dirty = FALSE
+	var/turf/T = watched_browser_turf
+	if(!T || !mob || mob.listed_turf != T || !mob.TurfAdjacent(T) || stat_tab != "Listed Turf")
+		clear_listedturf_appearances()
+		listedturf_thumbnail_urls = null
+		return
 	var/list/old_appearances = listedturf_appearances
 	listedturf_appearances = null
-	listedturf_looks = list(mob.appearance, T.appearance)
-	listedturf_items = list()
-	var/list/data = list(
-		list("You", REF(mob), listedturf_icon(mob, old_appearances), TRUE),
-		list(statpanel_strip_article("[T]"), REF(T), listedturf_icon(T, old_appearances)),
-	)
-	var/shown = 0
-	var/item_icons = 0
-	var/icon_count = 0
-	for(var/atom/thing as anything in things)
-		if(shown >= STATBROWSER_TURF_HARD_CAP)
-			data += list(list("...more contents not shown", null, null, FALSE, "item"))
-			break
-		var/section = thing.statpanel_section
-		var/thing_icon
-		if(icon_count < STATBROWSER_TOTAL_ICON_CAP && (section != "item" || item_icons++ < STATBROWSER_TURF_ICON_CAP))
-			thing_icon = listedturf_icon(thing, old_appearances)
-			icon_count++
-		data += list(list(statpanel_strip_article("[thing]"), REF(thing), thing_icon, FALSE, section))
-		listedturf_items += thing
-		listedturf_looks += thing.appearance
-		shown++
+	var/list/urls = list()
+	var/list/changed = list()
+	var/list/overrides = listedturf_overrides(T)
+	for(var/ref in listedturf_thumbnail_refs)
+		var/atom/thing = LAZYACCESS(listedturf_atoms, ref)
+		if(QDELETED(thing))
+			continue
+		if(thing != mob && thing != T && (thing.loc != T || !can_list_turf_atom(thing, overrides)))
+			continue
+		var/url = listedturf_icon(thing, old_appearances)
+		if(url)
+			urls[ref] = url
+			if(url != LAZYACCESS(listedturf_thumbnail_urls, ref))
+				changed += list(list(ref, url))
+	for(var/ref in listedturf_thumbnail_urls)
+		if(!urls[ref])
+			changed += list(list(ref, null))
 	var/datum/hud/our_hud = mob?.hud_used
 	if(our_hud?.vis_holder)
-		for(var/old_appearance in old_appearances)
-			if(!LAZYACCESS(listedturf_appearances, old_appearance))
-				our_hud.vis_holder.vis_contents -= old_appearances[old_appearance]
-	stat_panel.send_message("update_listedturf", data)
+		for(var/appearance_key in old_appearances)
+			if(!LAZYACCESS(listedturf_appearances, appearance_key))
+				our_hud.vis_holder.vis_contents -= old_appearances[appearance_key]
+	listedturf_thumbnail_urls = urls
+	if(length(changed))
+		stat_panel.send_message("update_listedturf_thumbnails", list("epoch" = listedturf_epoch, "changed" = changed))
 
 /client/proc/statpanel_can_drag(atom/thing)
 	if(!mob || QDELETED(thing))
@@ -468,8 +539,7 @@ SUBSYSTEM_DEF(statpanels)
 	return name
 
 #undef STATBROWSER_TURF_HARD_CAP
-#undef STATBROWSER_TURF_ICON_CAP
-#undef STATBROWSER_TOTAL_ICON_CAP
+#undef STATBROWSER_VIEWPORT_ICON_CAP
 
 /mob/Stat()
 	..()
