@@ -1,9 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - map: "Moved Smollhill’s stable leyline crystal one tile north and cleared the tree from its new spot."
-  - map: "Added a Smithy Silverface, a Tailor Silverface, and three RCOMs to Smollhill."
-  - balance: "Steel weapons, armor, and shields cost twice as much at Smollhill’s Smithy Silverface."
-  - map: "Fixed the locks on the Squire’s Quarters and Knight’s Quarters doors."
-  - qol: "Nearby notice boards announce new post titles in full-size bold text."
-  - bugfix: "Taking down or expiring a post no longer announces a new delivery."

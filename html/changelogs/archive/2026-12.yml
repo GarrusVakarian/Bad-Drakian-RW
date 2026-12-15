@@ -1011,3 +1011,22 @@
   - qol: Content Toggles shows NEW for the transformation potion consent setting.
   - bugfix: Enchanted Mining picks let you keep earning Mining XP toward your next
       permanent rank even if their temporary bonus puts you at Legendary.
+  - map: "Moved Smollhill\u2019s stable leyline crystal one tile north and cleared\
+      \ the tree from its new spot."
+  - map: Added a Smithy Silverface, a Tailor Silverface, and three RCOMs to Smollhill.
+  - balance: "Steel weapons, armor, and shields cost twice as much at Smollhill\u2019\
+      s Smithy Silverface."
+  - map: "Fixed the locks on the Squire\u2019s Quarters and Knight\u2019s Quarters\
+      \ doors."
+  - qol: Nearby notice boards announce new post titles in full-size bold text.
+  - bugfix: Taking down or expiring a post no longer announces a new delivery.
+  - qol: Adult and scene-oriented quirk names and descriptions have a muted pink tint
+      in Quirk Selection. Pink quirks appear alphabetically after the other quirks.
+  - balance: Body Shaper costs 2 Q-Points instead of 3.
+  - qol: Arcane runes explain their purpose and show a Mechanics tutorial on examine
+      for characters with Arcane skill. The Enchanting guide lists the same instructions
+      for each rune.
+  - spellcheck: Standardized the capitalization of arcane rune names.
+  - spellcheck: The Enchanting guide uses confinement matrix terminology and lists
+      the exact rune names to select when drawing.
+  - balance: Doubled the standard terrain chances of leaving tracks.

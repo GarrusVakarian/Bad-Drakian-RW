@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Arcane runes explain their purpose and show a Mechanics tutorial on examine for characters with Arcane skill. The Enchanting guide lists the same instructions for each rune."
-  - spellcheck: "Standardized the capitalization of arcane rune names."
-  - spellcheck: "The Enchanting guide uses confinement matrix terminology and lists the exact rune names to select when drawing."
