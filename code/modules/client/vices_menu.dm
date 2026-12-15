@@ -2207,7 +2207,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				return
 
 			quirks_available = sort_list(quirks_available)
-			var/prompt_text = "Choose a quirk to add ([points_remaining] point[points_remaining == 1 ? "" : "s"] available)"
+			var/prompt_text = "Choose a quirk to add. Erotic quirks are in pink. ([points_remaining] point[points_remaining == 1 ? "" : "s"] available)"
 			var/triumph_collateral = get_triumph_collateral()
 			if(triumph_collateral)
 				prompt_text += "\n(Costs [triumph_collateral] TRIUMPHS)"
