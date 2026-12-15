@@ -65,7 +65,7 @@
 			zone_text = "mouth"
 			// Original direct damage call retained for rollback; use panel resistance instead.
 			// recipient.adjustOxyLoss(3) // we're choking the orally knotted recipient
-			recipient.adjust_panel_oxygen_loss(3) // use the recipient's panel-specific resistance
+			recipient.adjust_panel_oxygen_loss(3, notice_controller = user.sexcon)
 		if(SEX_PART_SLIT_SHEATH)
 			pleasure_target = 2
 			zone_text = "sheath"
