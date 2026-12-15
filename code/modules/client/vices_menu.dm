@@ -2885,6 +2885,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		/datum/quirk/acquiredtastes,
 		/datum/quirk/bodyshaper,
 		/datum/quirk/clicker_trained,
+		/datum/quirk/dream_dust,
 		/datum/quirk/dulled_sensitivity,
 		/datum/quirk/endowed_by_baotha,
 		/datum/quirk/erotic_drainer,
@@ -2907,6 +2908,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		/datum/quirk/resilientlover,
 		/datum/quirk/roughlover,
 		/datum/quirk/saccharine_keepsake,
+		/datum/quirk/venomous_bite,
 		/datum/quirk/virgin,
 	)
 	var/list/details = list()
