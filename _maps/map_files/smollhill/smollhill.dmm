@@ -321,8 +321,13 @@
 	},
 /area/rogue/outdoors/bograt/south)
 "abi" = (
-/obj/structure/leyline_crystal/tamed,
 /turf/open/floor/rogue/dirt/nospawn{
+	no_map_generation = 1
+	},
+/area/rogue/outdoors/rtfield/rockhill)
+"abm" = (
+/obj/structure/leyline_crystal/tamed,
+/turf/open/floor/rogue/grass/nospawn{
 	no_map_generation = 1
 	},
 /area/rogue/outdoors/rtfield/rockhill)
@@ -178130,7 +178135,7 @@ thr
 uaL
 qvR
 kTN
-abd
+abm
 abi
 xvN
 wMB
