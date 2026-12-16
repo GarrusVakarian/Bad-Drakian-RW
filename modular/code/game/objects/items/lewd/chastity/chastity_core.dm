@@ -406,10 +406,10 @@ GLOBAL_LIST_INIT(chastity_standard_traits, list(
 		H.add_stress(/datum/stressevent/chastity_masochist)
 
     if((H.mind?.assigned_role in GLOB.church_positions) \
-        || (H.mind?.assigned_role in GLOB.inquisition_positions) \
-        || HAS_TRAIT(H, TRAIT_INQUISITION) \
-        || H.advjob == "Stigmata" \
-        || H.advjob == "Sworn Stigmata")
+    || (H.mind?.assigned_role in GLOB.inquisition_positions) \
+    || HAS_TRAIT(H, TRAIT_INQUISITION) \
+    || H.advjob == "Stigmata" \
+    || H.advjob == "Sworn Stigmata")
         H.add_stress(/datum/stressevent/chastity_church)
 
 	if(H.has_flaw(/datum/charflaw/addiction/lovefiend) || istype(H.patron, /datum/patron/inhumen/baotha))
