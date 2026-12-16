@@ -563,29 +563,19 @@ img {
 	font-size: 1rem;
 }
 
-.turf-entry.turf-big {
-	padding: 0.25rem;
-}
-
 .turf-icon-placeholder {
 	outline: 1px dashed var(--line-border);
-	outline-offset: -0.375rem;
+	outline-offset: -3px;
 }
 
-.turf-icon-placeholder.turf-big-icon {
-	outline-offset: -0.75rem;
-}
-
-.turf-icon.turf-big-icon {
-	width: 4rem;
-	height: 4rem;
+img.turf-big-icon {
 	cursor: crosshair;
 }
 
 .turf-icon {
 	flex: 0 0 auto;
-	width: 2rem;
-	height: 2rem;
+	width: 16px;
+	height: 16px;
 }
 
 .turf-name {
