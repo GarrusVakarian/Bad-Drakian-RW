@@ -56,7 +56,8 @@
 		return
 	to_chat(src, "<i>[message]</i>")
 
-	var/user_loc
+	var/turf/user_loc = get_turf(src)
+	var/user_chat_z = get_chat_z()
 	if(choice == "1-Tile Range")
 		distance = 1
 	else if(choice == "Same Tile")
@@ -66,8 +67,7 @@
 		if(!isliving(target) || QDELETED(target)) // mob has since been deleted/destroyed, skip
 			to_chat(src, span_boldwarning("The subtle emote target no longer exists, try again."))
 			return
-		user_loc = get_turf(src)
-		if(target.stat < DEAD && user_loc && target.z == z && get_dist(get_turf(target), user_loc) <= distance)
+		if(target.can_receive_subtle_emote(user_loc, user_chat_z, distance))
 			to_chat(target, "<i>[message]</i>")
 			target.playsound_local(target, 'sound/misc/subtle_emote.ogg', 100)
 		else
@@ -76,10 +76,14 @@
 
 	if(!mobsinview.len) // nobody to target, don't test distance
 		return
-	user_loc = get_turf(src)
 	for(var/mob/living/L in mobsinview)
-		if(!isliving(L) || QDELETED(L) || L.stat == DEAD || !user_loc || L.z != z) // recheck after the target picker
-			continue
-		if(get_dist(get_turf(L), user_loc) <= distance)
+		if(L.can_receive_subtle_emote(user_loc, user_chat_z, distance))
 			to_chat(L, "<i>[message]</i>")
 			L.playsound_local(L, 'sound/misc/subtle_emote.ogg', 100)
+
+/// Recheck a recipient's location after the target picker closes.
+/mob/living/proc/can_receive_subtle_emote(turf/sender_turf, sender_chat_z, distance)
+	if(QDELETED(src) || stat >= DEAD || !sender_turf || get_chat_z() != sender_chat_z)
+		return FALSE
+	var/turf/recipient_turf = get_turf(src)
+	return recipient_turf && get_dist(recipient_turf, sender_turf) <= distance

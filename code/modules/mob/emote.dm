@@ -1,3 +1,27 @@
+/// A rescue cocoon represents its occupant for nearby chat, including while the mob has a raw z of zero.
+/atom/proc/get_chat_rescue_cocoon()
+	var/obj/structure/spider/rescue_cocoon/cocoon = loc
+	if(istype(cocoon) && !cocoon.opened && cocoon.occupant == src)
+		return cocoon
+
+/atom/proc/get_chat_z()
+	var/obj/structure/spider/rescue_cocoon/cocoon = get_chat_rescue_cocoon()
+	if(cocoon)
+		var/turf/cocoon_turf = get_turf(cocoon)
+		return cocoon_turf?.z
+	return z
+
+/// Keep native hearers and add the occupants of visible rescue cocoons.
+/atom/proc/get_emote_hearers(message_distance)
+	var/obj/structure/spider/rescue_cocoon/cocoon = get_chat_rescue_cocoon()
+	var/atom/origin = cocoon || src
+	var/list/listeners = hearers(message_distance, origin)
+	if(length(GLOB.occupied_rescue_cocoons))
+		for(var/mob/listener in get_hearers_in_view(message_distance, origin))
+			if(listener.get_chat_rescue_cocoon())
+				listeners |= listener
+	return listeners
+
 //The code execution of the emote datum is located at code/datums/emotes.dm
 /mob/proc/emote(act, m_type = null, message = null, intentional = FALSE, forced = FALSE, targetted = FALSE, custom_me = FALSE, animal = FALSE, suppress_chat = FALSE, anthro_noise = FALSE, travel = null, erp = FALSE, voice_color)
 	var/oldact = act

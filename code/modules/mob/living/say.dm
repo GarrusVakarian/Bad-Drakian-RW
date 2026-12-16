@@ -452,6 +452,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/listener_has_ceiling	= TRUE
 	var/speaker_has_ceiling		= TRUE
 	var/turf/speaker_turf = get_turf(source)
+	var/speaker_chat_z = get_chat_z()
 	var/turf/speaker_ceiling = GET_TURF_ABOVE(speaker_turf)
 	var/line_of_sight_only = FALSE
 
@@ -529,7 +530,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 				var/mob/dead/observer/potential_observer = potential_listener
 				if(!potential_observer.bypasses_ghost_protection(potential_listener))
 					continue
-			if(!is_in_zweb(src.z,potential_listener.z))
+			if(!is_in_zweb(speaker_chat_z, potential_listener.get_chat_z()))
 				continue
 			listening |= potential_listener
 	// show to admins with ghostears/ghostwhisper on
@@ -542,7 +543,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(get_dist(observer, src) > message_range) //they're out of range of normal hearing
 			if(eavesdropping_modes[message_mode] && !(admin.prefs.chat_toggles & CHAT_GHOSTWHISPER)) //they're whispering and we have hearing whispers at any range off
 				continue
-		if(!is_in_zweb(src.z,observer.z))
+		if(!is_in_zweb(speaker_chat_z, observer.get_chat_z()))
 			continue
 		if(!(observer in listening))
 			LAZYADD(admin_only_listeners, observer)
@@ -578,7 +579,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(istype(AM, /obj/item/listeningdevice)) // Very evil snowflake code.
 			hearall = TRUE
 		listener_has_ceiling = listener_ceiling && !istransparentturf(listener_ceiling)
-		if(!hearall && !Zs_too && !admin_listeners[AM] && AM.z != src.z)
+		if(!hearall && !Zs_too && !admin_listeners[AM] && AM.get_chat_z() != speaker_chat_z)
 			continue
 		var/keenears = HAS_TRAIT(AM, TRAIT_KEENEARS)
 		if(!hearall && Zs_too && listener_turf.z != speaker_turf.z && !Zs_all)
