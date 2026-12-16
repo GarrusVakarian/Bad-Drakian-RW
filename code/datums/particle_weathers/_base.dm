@@ -286,8 +286,6 @@
  * If we are affected by weather (i.e damage), do effect and send severity message
  */
 /datum/particle_weather/proc/try_weather_act(mob/living/L)
-	if(!L.mind)
-		return
 	if(!can_weather(L))
 		weather_sound_effect(L, FALSE)
 		messagedMobs[L] = 0 //resend a message next time they go outside

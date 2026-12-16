@@ -71,7 +71,8 @@
 		clear_typing_indicator("sent")		// clear it immediately!
 
 	// Queue speech under load so the Master Controller can budget its cost.
-	QUEUE_OR_CALL_VERB_FOR(VERB_CALLBACK(src, PROC_REF(deliver_say_message), message, use_second_voice), SSspeech_controller)
+	if(!QDELETED(src) && !TRY_QUEUE_VERB_FOR(VERB_CALLBACK(src, PROC_REF(deliver_say_message), message, use_second_voice), SSspeech_controller))
+		deliver_say_message(message, use_second_voice)
 
 /mob/proc/deliver_say_message(message, use_second_voice)
 	if(use_second_voice)
@@ -90,7 +91,8 @@
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
 		to_chat(usr, span_danger("Speech is currently admin-disabled."))
 		return
-	QUEUE_OR_CALL_VERB_FOR(VERB_CALLBACK(src, TYPE_PROC_REF(/mob, whisper), message), SSspeech_controller)
+	if(!QDELETED(src) && !TRY_QUEUE_VERB_FOR(VERB_CALLBACK(src, TYPE_PROC_REF(/mob, whisper), message), SSspeech_controller))
+		whisper(message)
 
 ///whisper a message
 /mob/proc/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language = null, ignore_spam = FALSE, forced = null, count_for_stats = TRUE)
@@ -147,7 +149,8 @@
 	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
 	if(check_subtler(message, FALSE))
 		return
-	QUEUE_OR_CALL_VERB_FOR(VERB_CALLBACK(src, PROC_REF(deliver_me_message), message, voice_color), SSspeech_controller)
+	if(!QDELETED(src) && !TRY_QUEUE_VERB_FOR(VERB_CALLBACK(src, PROC_REF(deliver_me_message), message, voice_color), SSspeech_controller))
+		deliver_me_message(message, voice_color)
 
 /mob/proc/deliver_me_message(message, voice_color)
 	emote("me", 1, message, TRUE, custom_me = TRUE, voice_color = voice_color)
