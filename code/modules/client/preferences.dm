@@ -3816,7 +3816,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	return FALSE
 
 
-/datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, dragon_special_race = FALSE, keep_name = FALSE)
+/datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, dragon_special_race = FALSE, keep_name = FALSE, apply_free_use_default = TRUE)
+	if(apply_free_use_default && character.sexcon && free_use_default)
+		character.sexcon.freeuse = TRUE
+
 	if(skip_normal_prefs)
 		// Gnoll ads use the separate gnoll preferences, never the normal slot's ad.
 		character.roleplay_ad = gnoll_prefs?.roleplay_ad
@@ -3921,9 +3924,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	character.cmode_music_override_name = combat_music.name
 	character.highlight_color = highlight_color
 	character.nickname = nickname
-
-	if(character.sexcon && free_use_default)
-		character.sexcon.freeuse = TRUE
 
 	character.eye_color = eye_color
 	if(!dragon_special_race)
