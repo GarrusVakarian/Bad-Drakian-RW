@@ -80,7 +80,7 @@
 			message_range = 1
 			break
 	var/list/ignored = list(src)
-	for(var/mob/viewer in hearers(message_range, src))
+	for(var/mob/viewer in get_local_message_hearers(message_range))
 		if(!cumflation_content_enabled(viewer))
 			ignored += viewer
 	visible_message(span_love("[src]'s belly distends, audibly sloshing as it's filled up!"), vision_distance = message_range, ignored_mobs = ignored)

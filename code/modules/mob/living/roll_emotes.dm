@@ -174,7 +174,7 @@ GLOBAL_LIST_INIT(rollable_stats, list(
 			continue
 		if(observer.stat == DEAD && (observer.client.prefs?.chat_toggles & CHAT_GHOSTSIGHT) && !(observer in viewers(emote_turf, null)))
 			observer.show_message(message)
-	emotelocation.visible_message(message, runechat_message = runechat, log_seen = SEEN_LOG_EMOTE, ignored_mobs = hidden_ghosts, include_rescue_cocoons = TRUE)
+	emotelocation.visible_message(message, runechat_message = runechat, log_seen = SEEN_LOG_EMOTE, ignored_mobs = hidden_ghosts)
 
 ///////////////////////////////// ROLL DICE EMOTE //////////////////////////////////
 

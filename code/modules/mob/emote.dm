@@ -11,15 +11,25 @@
 		return cocoon_turf?.z
 	return z
 
-/// Keep native hearers and add the occupants of visible rescue cocoons.
-/atom/proc/get_emote_hearers(message_distance)
-	var/obj/structure/spider/rescue_cocoon/cocoon = get_chat_rescue_cocoon()
-	var/atom/origin = cocoon || src
+/// Keep native hearers and add the occupants of visible rescue cocoons within range.
+/atom/proc/get_local_message_hearers(message_distance)
+	var/obj/structure/spider/rescue_cocoon/source_cocoon = get_chat_rescue_cocoon()
+	var/atom/origin = source_cocoon || src
 	var/list/listeners = hearers(message_distance, origin)
-	if(length(GLOB.occupied_rescue_cocoons))
+	if(!length(GLOB.occupied_rescue_cocoons))
+		return listeners
+
+	var/turf/origin_turf = get_turf(origin)
+	if(!origin_turf)
+		return listeners
+	for(var/obj/structure/spider/rescue_cocoon/cocoon as anything in GLOB.occupied_rescue_cocoons)
+		var/turf/cocoon_turf = get_turf(cocoon)
+		if(!cocoon_turf || cocoon_turf.z != origin_turf.z || get_dist(origin_turf, cocoon_turf) > message_distance)
+			continue
 		for(var/mob/listener in get_hearers_in_view(message_distance, origin))
 			if(listener.get_chat_rescue_cocoon())
 				listeners |= listener
+		break
 	return listeners
 
 //The code execution of the emote datum is located at code/datums/emotes.dm

@@ -67,7 +67,7 @@
 		if(!isliving(target) || QDELETED(target)) // mob has since been deleted/destroyed, skip
 			to_chat(src, span_boldwarning("The subtle emote target no longer exists, try again."))
 			return
-		if(target.can_receive_subtle_emote(user_loc, user_chat_z, distance))
+		if(target.can_receive_subtle_emote(user_loc, user_chat_z, distance) && (target in get_hearers_in_view(distance, src)))
 			to_chat(target, "<i>[message]</i>")
 			target.playsound_local(target, 'sound/misc/subtle_emote.ogg', 100)
 		else
@@ -76,6 +76,7 @@
 
 	if(!mobsinview.len) // nobody to target, don't test distance
 		return
+	mobsinview &= get_hearers_in_view(distance, src)
 	for(var/mob/living/L in mobsinview)
 		if(L.can_receive_subtle_emote(user_loc, user_chat_z, distance))
 			to_chat(L, "<i>[message]</i>")

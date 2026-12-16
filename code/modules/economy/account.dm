@@ -77,12 +77,18 @@
 			if(card_holder.can_hear())
 				to_chat(card_holder, "[icon2html(icon_source, card_holder)] *[message]*")
 		else if(isturf(A.loc)) //If on the ground
-			for(var/mob/M in hearers(1,get_turf(A)))
-				if(M.client && !(M.client.prefs.chat_toggles & CHAT_BANKCARD) && !force)
-					return
-				playsound(A, 'sound/blank.ogg', 50, TRUE)
-				A.audible_message("[icon2html(icon_source, hearers(A))] *[message]*", null, 1)
-				break
+			var/list/listeners = A.get_local_message_hearers(1)
+			if(!length(listeners))
+				continue
+			var/list/ignored = list()
+			if(!force)
+				for(var/mob/listener as anything in listeners)
+					if(listener.client && !(listener.client.prefs.chat_toggles & CHAT_BANKCARD))
+						ignored += listener
+			if(length(ignored) == length(listeners))
+				continue
+			playsound(A, 'sound/blank.ogg', 50, TRUE)
+			A.audible_message("[icon2html(icon_source, listeners)] *[message]*", hearing_distance = 1, ignored_mobs = ignored)
 		else
 			for(var/mob/M in A.loc) //If inside a container with other mobs (e.g. locker)
 				if(M.client && !(M.client.prefs.chat_toggles & CHAT_BANKCARD) && !force)

@@ -1,5 +1,12 @@
 GLOBAL_LIST_INIT(department_radio_prefixes, list(":", "."))
 
+/mob/living/proc/can_hear_speech_while_unconscious(atom/movable/speaker, radio_freq, message_mode)
+	if(radio_freq)
+		return FALSE
+	if(message_mode != MODE_WHISPER && message_mode != MODE_WHISPER_CRIT)
+		return TRUE
+	return speaker && speaker.get_chat_z() == get_chat_z() && (get_dist(src, speaker) in 0 to 1)
+
 GLOBAL_LIST_INIT(department_radio_keys, list(
 	// Location
 	MODE_KEY_R_HAND = MODE_R_HAND,
@@ -313,7 +320,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 					continue
 				if(!(M.client.prefs.chat_toggles & CHAT_GHOSTEARS)) //they're talking normally and we have hearing at any range off
 					continue
-		if(!is_in_zweb(src.z,M.z))
+		if(!is_in_zweb(get_chat_z(), M.get_chat_z()))
 			continue
 		listening |= M
 		the_dead[M] = TRUE
@@ -428,8 +435,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	// Recompose message for AI hrefs, language incomprehension.
 	message = compose_message(speaker, message_language, raw_message, radio_freq, spans, message_mode, voice_color = voice_color)
 	// Local speech remains intelligible while unconscious; whispers still require adjacency.
-	var/is_whisper = message_mode == MODE_WHISPER || message_mode == MODE_WHISPER_CRIT
-	var/allow_unconscious = !radio_freq && (!is_whisper || (speaker && speaker.z == z && (get_dist(src, speaker) in 0 to 1)))
+	var/allow_unconscious = can_hear_speech_while_unconscious(speaker, radio_freq, message_mode)
 	if(hypnotic_speech && hypnotic_pending?.capture(src, speaker, message_language, raw_message, radio_freq, message_mode, allow_unconscious))
 		message = span_hypnophrase(message)
 	show_message(message, MSG_AUDIBLE, deaf_message, deaf_type, allow_unconscious = allow_unconscious)
@@ -593,9 +599,9 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			else if(abs((listener_turf.z - speaker_turf.z)) >= 2)	//We're yelling with only one "!", and the listener is 2 or more z levels above or below us.
 				continue
 			if(src != AM && !Zs_yell && !keenears)	//We always hear ourselves. Zs_yell will allow a "!" shout to bypass walls one z level up or below.
-				if(!speaker_ceiling || speaker_has_ceiling || AM.z != speaker_ceiling.z || !speaker_ceiling_nearby[AM])
+				if(!speaker_ceiling || speaker_has_ceiling || AM.get_chat_z() != speaker_ceiling.z || !speaker_ceiling_nearby[AM])
 					// only check if the listener is unobstructed if the speaker is obstructed
-					if(!listener_ceiling || listener_has_ceiling || z != listener_ceiling.z || !(src in hearers(world.view, listener_ceiling)))
+					if(!listener_ceiling || listener_has_ceiling || speaker_chat_z != listener_ceiling.z || !(src in listener_ceiling.get_local_message_hearers(DEFAULT_MESSAGE_RANGE)))
 						continue
 		var/highlighted_message
 		var/atom/movable/tocheck = AM

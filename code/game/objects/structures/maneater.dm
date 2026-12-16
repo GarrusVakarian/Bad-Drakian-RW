@@ -331,7 +331,7 @@
 
 /obj/structure/flora/roguegrass/maneater/real/proc/maneater_encounter_message(mob/living/carbon/human/victim, message, self_message, extreme_only = FALSE)
 	var/list/excluded = list()
-	for(var/mob/observer in hearers(DEFAULT_MESSAGE_RANGE, victim))
+	for(var/mob/observer in victim.get_local_message_hearers(DEFAULT_MESSAGE_RANGE))
 		var/datum/preferences/preferences = observer.client?.prefs
 		if(!preferences?.sexable || !preferences.oviposition_content || (extreme_only && !preferences.extreme_erp))
 			excluded += observer

@@ -82,7 +82,7 @@
 
 /proc/get_extreme_content_excluded_mobs(atom/source)
 	var/list/excluded = list()
-	for(var/mob/M in get_hearers_in_view(DEFAULT_MESSAGE_RANGE, source))
+	for(var/mob/M in source.get_local_message_hearers(DEFAULT_MESSAGE_RANGE))
 		if(M == source || !M.client?.prefs)
 			continue
 		if(!M.client.prefs.extreme_erp)
