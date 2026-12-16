@@ -95,17 +95,8 @@
 // Then prompts the target for consent.
 // Finally, notifies both parties of the outcome.
 /datum/battle_request_helper/proc/do_battle_request()
-	if(!challenger_client.mob)
-		return
-
 	challenger_ckey = challenger_client.ckey
 	challenger = challenger_client.mob
-	if(!challenger_client.holder && istype(challenger, /mob/dead/new_player))
-		to_chat(challenger_client, span_danger("I cannot ask someone while in the lobby. Join the round first."))
-		return
-	if(istype(challenger, /mob/dead))
-		to_chat(challenger_client, span_danger("I cannot ask someone while dead."))
-		return
 
 	target = get_target()
 	if(!istype(target) || QDELETED(target) || target.stat == DEAD || !target.client)
@@ -146,40 +137,41 @@
 	rules = "You have entered a lewd fight. Rather than trying to kill your foe, attempt to establish dominance over them so that you can engage in sexual acts. \
 	Wrestling, shoving and kicking are all fair game. Try to give your opponent time to emote their sexual actions, if desired; or stick to purely mechanical acts."
 
-// Emote battle verb.
-/client/verb/emotebattle()
-	set name = "Emote Battle"
-	set desc = "Ask another player to engage in an emoted fight."
+/client/var/fight_invite_picker_open = FALSE
+
+/client/verb/fight_invite()
+	set name = "Fight Invite"
+	set desc = "Invite a nearby player to a Light-Hearted Fight, Lewd Fight, or Emote Battle."
 	set category = "OOC"
-	do_emotebattle()
 
-// Asks another player to do an emoted-out battle.
-/client/proc/do_emotebattle()
-	var/datum/battle_request_helper/emote_battle/helper = new(src)
-	helper.do_battle_request()
+	var/mob/requester = mob
+	if(QDELETED(requester) || fight_invite_picker_open)
+		return
+	if(!holder && istype(requester, /mob/dead/new_player))
+		to_chat(src, span_danger("I cannot ask someone while in the lobby. Join the round first."))
+		return
+	if(istype(requester, /mob/dead))
+		to_chat(src, span_danger("I cannot ask someone while dead."))
+		return
 
-// Light-hearted fight verb.
-/client/verb/lightheartedfight()
-	set name = "Light-Hearted Fight"
-	set desc = "Ask another player to engage in less-than-serious combat."
-	set category = "OOC"
-	do_lightheartedfight()
+	var/static/list/invite_types = list(
+		"Light-Hearted Fight" = /datum/battle_request_helper/lighthearted_fight,
+		"Lewd Fight" = /datum/battle_request_helper/lewd_fight,
+		"Emote Battle" = /datum/battle_request_helper/emote_battle,
+	)
+	var/datum/mind/original_mind = requester.mind
+	fight_invite_picker_open = TRUE
+	var/choice = tgui_input_list(requester, "What kind of fight would you like to invite someone to?", "Fight Invite", invite_types)
+	if(QDELETED(src))
+		return
+	fight_invite_picker_open = FALSE
+	if(!choice || QDELETED(requester) || mob != requester || requester.client != src || requester.mind != original_mind)
+		return
 
-// Asks another player to engage in a light-hearted fight.
-/client/proc/do_lightheartedfight()
-	var/datum/battle_request_helper/lighthearted_fight/helper = new(src)
-	helper.do_battle_request()
-
-// Lewd fight verb.
-/client/verb/lewdfight()
-	set name = "Lewd Fight"
-	set desc = "Ask another player to engage in sexual combat."
-	set category = "OOC"
-	do_lewdfight()
-
-// Asks another player to engage in a lewd fight.
-/client/proc/do_lewdfight()
-	var/datum/battle_request_helper/lewd_fight/helper = new(src)
+	var/invite_type = invite_types[choice]
+	if(!invite_type)
+		return
+	var/datum/battle_request_helper/helper = new invite_type(src)
 	helper.do_battle_request()
 
 /mob/living/verb/emote_combat()
