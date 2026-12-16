@@ -140,7 +140,7 @@
 /client/var/fight_invite_picker_open = FALSE
 
 /client/verb/fight_invite()
-	set name = "Fight Invite"
+	set name = "Combat Invite"
 	set desc = "Invite a nearby player to a Light-Hearted Fight, Lewd Fight, or Emote Battle."
 	set category = "OOC"
 
@@ -161,7 +161,7 @@
 	)
 	var/datum/mind/original_mind = requester.mind
 	fight_invite_picker_open = TRUE
-	var/choice = tgui_input_list(requester, "What kind of fight would you like to invite someone to?", "Fight Invite", invite_types)
+	var/choice = tgui_input_list(requester, "What kind of fight would you like to invite someone to?", "Combat Invite", invite_types)
 	if(QDELETED(src))
 		return
 	fight_invite_picker_open = FALSE
