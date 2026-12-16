@@ -493,6 +493,7 @@
 
 /datum/emote/living/kiss
 	key = "kiss"
+	requires_picker_target = TRUE
 	key_third_person = "kisses"
 	message = "blows a kiss."
 	message_param = "kisses %t."
@@ -651,6 +652,7 @@
 
 /datum/emote/living/hug
 	key = "hug"
+	requires_picker_target = TRUE
 	key_third_person = "hugs"
 	message = ""
 	message_param = "hugs %t."
@@ -721,6 +723,7 @@
 
 /datum/emote/living/pat
 	key = "pat"
+	requires_picker_target = TRUE
 	key_third_person = "pats"
 	message = ""
 	message_param = "pats %t"
