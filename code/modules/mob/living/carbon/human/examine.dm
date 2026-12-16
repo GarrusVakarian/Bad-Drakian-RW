@@ -226,7 +226,7 @@
 					if((debt_viewer.job in GLOB.garrison_positions) || (debt_viewer.job in GLOB.courtier_positions) || (debt_viewer.job in GLOB.noble_positions))
 						. += span_userdanger("DEFAULT DEBTOR OF THE CROWN!")
 
-		if(HAS_TRAIT(src, TRAIT_ARREARS))
+		if(!obscure_name && !(name in GLOB.unknown_examine_names) && HAS_TRAIT(src, TRAIT_ARREARS))
 			// Poll-tax arrears: a soft mark. Authority roles can read it off a subject, but
 			// only as a hint - the amount owed lives with the Steward's ledger.
 			if(ishuman(user))
