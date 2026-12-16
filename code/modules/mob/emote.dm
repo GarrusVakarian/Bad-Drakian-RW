@@ -1,33 +1,78 @@
-/// A rescue cocoon represents its occupant for nearby chat, including while the mob has a raw z of zero.
-/atom/proc/get_chat_rescue_cocoon()
-	var/obj/structure/spider/rescue_cocoon/cocoon = loc
-	if(istype(cocoon) && !cocoon.opened && cocoon.occupant == src)
-		return cocoon
+/// Map each enclosed listener to the object visible on the map, including chests in handcarts.
+GLOBAL_LIST_EMPTY(container_chat_anchors)
+
+/mob/living/proc/set_chat_container(obj/structure/container)
+	// Login and logout update player_list before their signals, even during a body transfer.
+	if(container && stat != DEAD && (src in GLOB.player_list))
+		GLOB.container_chat_anchors[src] = container
+	else
+		GLOB.container_chat_anchors -= src
+	set_overhead_indicator_anchor(container)
+
+/// Track living listeners only. A buried body can come back to life while enclosed.
+/obj/structure/proc/update_stored_chat(atom/movable/cargo, leaving = FALSE)
+	if(isliving(cargo))
+		var/mob/living/passenger = cargo
+		if(leaving)
+			UnregisterSignal(passenger, list(COMSIG_LIVING_DEATH, COMSIG_LIVING_BECAME_ALIVE, COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT))
+			GLOB.container_chat_anchors -= passenger
+			if(istype(passenger.overhead_indicator_anchor, /obj/structure/closet) || istype(passenger.overhead_indicator_anchor, /obj/structure/handcart))
+				passenger.set_overhead_indicator_anchor(null)
+		else if(passenger.loc == src)
+			RegisterSignal(passenger, list(COMSIG_LIVING_DEATH, COMSIG_LIVING_BECAME_ALIVE, COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT), PROC_REF(refresh_chat_passenger))
+			refresh_chat_passenger(passenger)
+	else if(istype(cargo, /obj/structure/closet))
+		// A full chest can be loaded onto a cart, and a coffin can be buried.
+		var/obj/structure/closet/storage = cargo
+		storage.move_chat_occupants(leaving ? storage : outer_chat_container())
+
+/obj/structure/closet/proc/move_chat_occupants(obj/structure/anchor)
+	for(var/mob/living/occupant in src)
+		occupant.set_chat_container(anchor)
+	for(var/obj/structure/closet/nested in src)
+		nested.move_chat_occupants(anchor)
+
+/obj/structure/proc/refresh_chat_passenger(mob/living/passenger)
+	SIGNAL_HANDLER
+	if(passenger.loc != src)
+		return
+	passenger.set_chat_container(outer_chat_container())
+
+/obj/structure/proc/outer_chat_container()
+	var/obj/structure/outer = src
+	while(istype(outer.loc, /obj/structure/closet) || istype(outer.loc, /obj/structure/handcart))
+		outer = outer.loc
+	return outer
+
+/// Scripted messages can come from an enclosed body without a connected player.
+/atom/proc/local_chat_origin()
+	if(!z && isliving(src))
+		if(istype(loc, /obj/structure/closet) || istype(loc, /obj/structure/handcart) || istype(loc, /obj/structure/spider/rescue_cocoon))
+			var/obj/structure/container = loc
+			return container.outer_chat_container()
+	return src
 
 /atom/proc/get_chat_z()
-	var/obj/structure/spider/rescue_cocoon/cocoon = get_chat_rescue_cocoon()
-	if(cocoon)
-		var/turf/cocoon_turf = get_turf(cocoon)
-		return cocoon_turf?.z
-	return z
+	if(z)
+		return z
+	var/atom/origin = local_chat_origin()
+	return origin.z
 
-/// Keep native hearers and add the occupants of visible rescue cocoons within range.
+/// Keep native listeners and only query the spatial grid if a container is within reach.
 /atom/proc/get_local_message_hearers(message_distance)
-	var/obj/structure/spider/rescue_cocoon/source_cocoon = get_chat_rescue_cocoon()
-	var/atom/origin = source_cocoon || src
+	var/atom/origin = local_chat_origin()
 	var/list/listeners = hearers(message_distance, origin)
-	if(!length(GLOB.occupied_rescue_cocoons))
+	if(!length(GLOB.container_chat_anchors))
 		return listeners
-
 	var/turf/origin_turf = get_turf(origin)
 	if(!origin_turf)
 		return listeners
-	for(var/obj/structure/spider/rescue_cocoon/cocoon as anything in GLOB.occupied_rescue_cocoons)
-		var/turf/cocoon_turf = get_turf(cocoon)
-		if(!cocoon_turf || cocoon_turf.z != origin_turf.z || get_dist(origin_turf, cocoon_turf) > message_distance)
+	for(var/mob/living/occupant as anything in GLOB.container_chat_anchors)
+		var/atom/container = GLOB.container_chat_anchors[occupant]
+		if(container.z != origin_turf.z || get_dist(origin_turf, container) > message_distance)
 			continue
 		for(var/mob/listener in get_hearers_in_view(message_distance, origin))
-			if(listener.get_chat_rescue_cocoon())
+			if(GLOB.container_chat_anchors[listener])
 				listeners |= listener
 		break
 	return listeners

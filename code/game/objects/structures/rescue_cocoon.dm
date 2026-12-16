@@ -1,5 +1,3 @@
-GLOBAL_LIST_EMPTY(occupied_rescue_cocoons)
-
 /// Player-woven rescue silk; deliberately independent of the Mire Lurker cocoon.
 /obj/structure/spider/rescue_cocoon
 	name = "silk cocoon"
@@ -29,8 +27,8 @@ GLOBAL_LIST_EMPTY(occupied_rescue_cocoons)
 		return FALSE
 	if(patient.on_fire && !smother_flames())
 		return FALSE
-	GLOB.occupied_rescue_cocoons += src
-	patient.set_overhead_indicator_anchor(src)
+	patient.set_chat_container(src)
+	RegisterSignal(patient, list(COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT), PROC_REF(refresh_chat_passenger))
 	was_conscious = patient.stat == CONSCIOUS
 	RegisterSignal(patient, COMSIG_LIVING_DEATH, PROC_REF(on_patient_death))
 	RegisterSignal(patient, COMSIG_LIVING_BECAME_ALIVE, PROC_REF(on_patient_revived))
@@ -65,6 +63,7 @@ GLOBAL_LIST_EMPTY(occupied_rescue_cocoons)
 
 /obj/structure/spider/rescue_cocoon/proc/on_patient_death()
 	SIGNAL_HANDLER
+	GLOB.container_chat_anchors -= occupant
 	REMOVE_TRAIT(occupant, TRAIT_SILK_COMPRESSION, REF(src))
 	was_conscious = FALSE
 	STOP_PROCESSING(SSobj, src)
@@ -72,6 +71,7 @@ GLOBAL_LIST_EMPTY(occupied_rescue_cocoons)
 /obj/structure/spider/rescue_cocoon/proc/on_patient_revived(mob/living/patient)
 	SIGNAL_HANDLER
 	if(!opened && patient == occupant && patient.loc == src)
+		patient.set_chat_container(src)
 		start_treatment()
 
 /obj/structure/spider/rescue_cocoon/proc/on_patient_deleted()
@@ -83,11 +83,11 @@ GLOBAL_LIST_EMPTY(occupied_rescue_cocoons)
 
 /obj/structure/spider/rescue_cocoon/proc/clear_patient()
 	STOP_PROCESSING(SSobj, src)
-	GLOB.occupied_rescue_cocoons -= src
 	if(occupant)
+		GLOB.container_chat_anchors -= occupant
 		if(occupant.overhead_indicator_anchor == src)
 			occupant.set_overhead_indicator_anchor(null)
-		UnregisterSignal(occupant, list(COMSIG_LIVING_DEATH, COMSIG_LIVING_BECAME_ALIVE, COMSIG_QDELETING, COMSIG_LIVING_IGNITED))
+		UnregisterSignal(occupant, list(COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH, COMSIG_LIVING_BECAME_ALIVE, COMSIG_QDELETING, COMSIG_LIVING_IGNITED))
 		REMOVE_TRAIT(occupant, TRAIT_SILK_COMPRESSION, REF(src))
 	occupant = null
 
