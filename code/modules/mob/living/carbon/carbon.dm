@@ -32,8 +32,9 @@
 	if(!item)
 		return
 	underwear = null
-	if(istype(item, /obj/item/dildo))
-		item.forceMove(drop_location())
+	var/atom/drop_target = istype(item, /obj/item/dildo) ? drop_location() : null
+	if(drop_target)
+		item.forceMove(drop_target)
 		queue_icon_update(PENDING_UPDATE_BODY)
 	else
 		qdel(item)

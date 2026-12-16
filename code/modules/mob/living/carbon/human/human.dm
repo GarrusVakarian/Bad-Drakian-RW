@@ -42,7 +42,7 @@
 				return
 			var/obj/item/undies = underwear
 			src.visible_message(span_notice("[user] begins to take off [(src==user)?" ":"[src]'s"][undies]..."))
-			if(do_after(user, 30, needhand = 1, target = src) && underwear == undies && !QDELETED(undies) && undies.loc == src)
+			if(do_after(user, 30, needhand = 1, target = src) && underwear == undies && !QDELETED(undies) && undies.loc == src && get_location_accessible(src, BODY_ZONE_PRECISE_GROIN))
 				clear_worn_underwear(undies)
 				undies.forceMove(get_turf(src))
 				user.put_in_hands(undies)
@@ -420,14 +420,17 @@
 		return FALSE
 	var/obj/item/original = underwear
 	user.visible_message(span_warning("[user] starts taking off [src]'s [underwear.name]."),span_warning("I start taking off [src]'s [underwear.name]..."))
-	if(do_after(user, 50, needhand = 1, target = src) && underwear == original && !QDELETED(original) && original.loc == src)
-		clear_worn_underwear(original)
-		original.forceMove(get_turf(src))
-		if(iscarbon(user))
-			var/mob/living/carbon/C = user
-			C.put_in_hands(original)
-		return TRUE
-	return FALSE
+	if(!do_after(user, 50, needhand = 1, target = src) || underwear != original || QDELETED(original) || original.loc != src)
+		return FALSE
+	var/turf/ground = get_turf(src)
+	if(!ground || !user.canUseTopic(src, BE_CLOSE, NO_DEXTERITY) || !get_location_accessible(src, BODY_ZONE_PRECISE_GROIN))
+		return FALSE
+	clear_worn_underwear(original)
+	original.forceMove(ground)
+	if(iscarbon(user))
+		var/mob/living/carbon/stripper = user
+		stripper.put_in_hands(original)
+	return TRUE
 
 /mob/living/carbon/human/proc/strip_panel_remove_legwear(mob/user)
 	if(!get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, grabs = FALSE, skipundies = TRUE))
