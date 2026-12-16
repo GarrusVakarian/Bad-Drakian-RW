@@ -868,7 +868,8 @@
 	// for underwears that don't cover from the rear, genital descriptions are still shown
 	if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN) && src.underwear)
 		//separate these conditions to not throw an error when no underwear is worn at all
-		if(user.InCone(src, turn(src.dir, 180)) && !src.underwear.covers_rear)
+		var/obj/item/undies/garment = underwear
+		if(istype(garment) && user.InCone(src, turn(src.dir, 180)) && !garment.covers_rear)
 			var/list/descriptors = list()
 			//only populate the descriptors for genitals you have
 			if(src.getorganslot(ORGAN_SLOT_PENIS))
