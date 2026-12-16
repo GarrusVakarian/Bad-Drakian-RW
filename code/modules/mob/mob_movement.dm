@@ -108,8 +108,7 @@
 		return FALSE
 
 	if(mob.shifting)
-		var/mob/pose_target = mob.get_pixel_shift_target()
-		pose_target?.pixel_shift(direct)
+		mob.shift_pixel_pose(direct)
 		return FALSE
 	else if(mob.is_shifted)
 		mob.unpixel_shift()

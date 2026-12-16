@@ -165,14 +165,19 @@
 			theImage.mouse_opacity = body.mouse_opacity ? MOUSE_OPACITY_ICON : MOUSE_OPACITY_TRANSPARENT
 			pose.Scale(shrink, shrink)
 			theImage.transform = pose
-			if(istype(body.dna?.species, /datum/species/dragon))
-				// Dream Seeker already anchors the scaled canvas. Compensate for the artwork's vertical padding.
-				theImage.pixel_x = round((body.pixel_x - body.get_standard_pixel_x_offset()) * shrink, 1)
-				theImage.pixel_y = (body.lying ? -5 : -11) + round((body.pixel_y - body.get_standard_pixel_y_offset(body.lying)) * shrink, 1)
-			else if(is_gnoll || istype(body.dna?.species, /datum/species/werewolf))
-				var/list/anchor = standardized_beast_sprite_anchor(is_gnoll, body.lying, body.dir)
-				theImage.pixel_x = anchor[1] + round((body.pixel_x - body.get_standard_pixel_x_offset(body.lying)) * shrink, 1)
-				theImage.pixel_y = anchor[2] + round((body.pixel_y - body.get_standard_pixel_y_offset(body.lying)) * shrink, 1)
+			if(is_gnoll || istype(body.dna?.species, /datum/species/dragon) || istype(body.dna?.species, /datum/species/werewolf))
+				// Keep cosmetic adjustments relative to the standard placement of the scaled sprite.
+				var/list/shoulder_pose = body.mob_offsets["shoulder_pose"]
+				var/custom_x = body.pixel_x - body.get_standard_pixel_x_offset(body.lying) + (shoulder_pose ? shoulder_pose["x"] : 0)
+				var/custom_y = body.pixel_y - body.get_standard_pixel_y_offset(body.lying) + (shoulder_pose ? shoulder_pose["y"] : 0)
+				if(istype(body.dna?.species, /datum/species/dragon))
+					// Dream Seeker already anchors the scaled canvas. Compensate for the artwork's vertical padding.
+					theImage.pixel_x = round(custom_x * shrink, 1)
+					theImage.pixel_y = (body.lying ? -5 : -11) + round(custom_y * shrink, 1)
+				else
+					var/list/anchor = standardized_beast_sprite_anchor(is_gnoll, body.lying, body.dir)
+					theImage.pixel_x = anchor[1] + round(custom_x * shrink, 1)
+					theImage.pixel_y = anchor[2] + round(custom_y * shrink, 1)
 			else
 				theImage.pixel_x = standardized_sprite_offset(body.pixel_x, frame["width"], world.icon_size, shrink)
 				theImage.pixel_y = standardized_sprite_offset(body.pixel_y, frame["height"], world.icon_size, shrink, !body.lying)
