@@ -23,7 +23,7 @@
 	<tr><td>Euphrasia</td><td>Gather or grow the herb.</td><td>Clean air (Potion of Fleet Foot)</td><td>Ardent sweetness (Aphrodisiac Wine)</td><td>Water (Potion of Keen Mind)</td></tr>
 	<tr><td>Feau Dust</td><td>Mix 2 iron dust and 1 gold dust on a wooden table.</td><td>Clean air (Potion of Fleet Foot)</td><td>Fear (Elixir of Mana (Strong))</td><td>Purity (Antidote (Strong))</td></tr>
 	<tr><td>Fire Essentia</td><td>Grind a Fyritius flower. Coal, certain ingots and sunflowers can yield it as a bonus.</td><td>Petrichor (Potion of Mountain Muscles)</td><td>Earth (Potion of Stone Flesh)</td><td>Authority (Potion of Fire Warding)</td></tr>
-	<tr><td>Fyritius flower</td><td>Search odd groups of flowers, such as those in Smollhill's snowy northwest mountains and Woods Above, or grow Fyritius from seeds.</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
+	<tr><td>Fyritius flower</td><td>Search odd groups of flowers on Mount Decap or in the woods above the Murderwood. You can also grow Fyritius from seeds.</td><td>&mdash;</td><td>&mdash;</td><td>&mdash;</td></tr>
 	<tr><td>Gold Dust</td><td>Grind gold ore, a gold ingot, or a gem used for mineral dust.</td><td>Fear (Elixir of Mana (Strong))</td><td>Earth (Potion of Stone Flesh)</td><td>Fire (Potion of Keen Eye)</td></tr>
 	<tr><td>Hypericum</td><td>Gather or grow the herb.</td><td>Fresh air (Elixir of Stamina)</td><td>Fear (Elixir of Mana (Strong))</td><td>Wet moss (Antidote)</td></tr>
 	<tr><td>Infernal Dust</td><td>Grind an infernal fang.</td><td>Authority (Potion of Fire Warding)</td><td>Stagnant air (Stamina Poison (Strong))</td><td>Water (Potion of Keen Mind)</td></tr>
