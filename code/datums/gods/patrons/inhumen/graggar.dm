@@ -58,6 +58,9 @@
 /datum/patron/inhumen/graggar/proc/on_drink_blood(mob/living/drinker, mob/living/target)
 	SIGNAL_HANDLER
 
+	// Blood Drinker already hydrates from the actual volume of the sip.
+	if(HAS_TRAIT(drinker, TRAIT_BLOOD_DRINKER) && !HAS_TRAIT(drinker, TRAIT_HEMOPHAGE) && !drinker.get_vampire_generation())
+		return
 	drinker.adjust_hydration(8)
 
 /datum/patron/inhumen/graggar/on_loss(mob/living/living)

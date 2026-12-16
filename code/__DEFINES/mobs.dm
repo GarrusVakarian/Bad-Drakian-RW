@@ -41,6 +41,8 @@
 #define BLOOD_VOLUME_MAXIMUM 1120
 #define BLOOD_VOLUME_SLIME_SPLIT 1120
 #define BLOOD_VOLUME_NORMAL 560
+/// Hydration per unit of blood consumed with Blood Drinker.
+#define BLOOD_DRINKER_HYDRATION_PER_UNIT 4
 #define BLOOD_VOLUME_SAFE 475
 #define BLOOD_VOLUME_OKAY 336
 #define BLOOD_VOLUME_BAD 224

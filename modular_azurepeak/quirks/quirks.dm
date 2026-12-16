@@ -7,7 +7,7 @@
 	name = "Blood Drinker"
 	point_cost = 1
 	desc = "Blood quenches my thirst without turning my stomach."
-	custom_text = "Drinking blood, including dirty blood, restores one third as much thirst as the same amount of water, without blood-induced nausea. Normal food and water remain usable."
+	custom_text = "Drinking blood directly from a bleeding limb or from a container, including dirty blood, quenches one third as much thirst as the same amount of water without making you retch. Normal food and water remain usable."
 	warning_text = "This quirk costs nothing and does not apply to Hemophages, Vampires, Lickers, or others who already do not need food or water when their quirks are applied."
 	added_traits = list(TRAIT_BLOOD_DRINKER)
 	incompatible_traits = list(TRAIT_HEMOPHAGE, TRAIT_NOHUNGER)
