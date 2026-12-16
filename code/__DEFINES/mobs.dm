@@ -668,7 +668,7 @@
 /// Starting delay for a fresh living deadite infection, before resistance or repeat bites.
 #define ZOMBIE_INFECTION_TIME (3 MINUTES)
 /// Chance for a qualifying deadite bite to infect.
-#define ZOMBIE_INFECTION_PROBABILITY 20
+#define ZOMBIE_INFECTION_PROBABILITY 10
 
 #define PIXEL_ROTATION_STANDING_LIMIT 30
 #define PIXEL_ROTATION_FULL_TURN 360
