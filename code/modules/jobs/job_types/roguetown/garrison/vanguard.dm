@@ -48,10 +48,10 @@
 	backr = /obj/item/storage/backpack/rogue/satchel
 	head = /obj/item/clothing/head/roguetown/helmet/kettle/iron
 	cloak = /obj/item/clothing/cloak/sash/vanguard
-	neck = /obj/item/clothing/neck/roguetown/gorget
+	neck = /datum/anvil_recipe/armor/iron/chaincoif
 	gloves = /obj/item/clothing/gloves/roguetown/leather/black
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather
-	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/vanguard
+	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
 
 	shoes = /obj/item/clothing/shoes/roguetown/boots
 	belt = /obj/item/storage/belt/rogue/leather

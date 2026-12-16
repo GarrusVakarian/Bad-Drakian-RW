@@ -214,7 +214,8 @@
 		list("id" = "descriptor_color", "label" = "Enable Colored Descriptors", "enabled" = !!owner.prefs.descriptor_color, "desc" = "Color genital descriptors based on arousal and body hair descriptors based on hair color."),
 		list("id" = "cursed_collars", "label" = "Enable Cursed Collars", "enabled" = !!owner.prefs.cursed_collarable, "desc" = "Allow others to equip a cursed collar on you."),
 		list("id" = "milkable", "label" = "Enable Breast Milking", "enabled" = !!owner.prefs.milkable, "desc" = "Allow other characters to draw milk from you by hand, by mouth, or with a container while you are lactating. This also applies when you start an action where someone else drinks your milk. Rubbing your own chest and milking yourself with a container still work when disabled."),
-		list("id" = "transform_druggable", "label" = "Enable Transformation Drugs", "enabled" = !!owner.prefs.transform_druggable, "desc" = "Allows your character's body to be changed through various reagents. Examples include bigger breasts, smaller pintle or even growing a pussy. With this toggle enabled, you may be transformed without warning."),
+		list("id" = "transform_druggable", "label" = "Enable Feature Transformation Drugs", "enabled" = !!owner.prefs.transform_druggable, "desc" = "Allows your character's features (dick, boobs, balls, pussy) to be changed through various reagents. Examples include bigger breasts, smaller pintle or even growing a pussy. With this toggle enabled, you may be transformed without warning. Also enables Sui Dust."),
+		list("id" = "body_transform_druggable", "label" = "Enable Body Transformation Drugs", "enabled" = !!owner.prefs.body_transform_druggable, "desc" = "Allows your character's body type and pronouns to be changed through various reagents. Examples include getting she/her pronouns and a female frame, or getting he/him pronouns and a male frame. With this toggle enabled, you may be transformed without warning. Does nothing without feature transformation drugs being enabled."), // Maybe only make it show up if that's the case?
 		list("id" = "stat_drainable", "label" = "Enable Erotic Stat and Energy Drain", "enabled" = !!owner.prefs.stat_drainable, "stat_loss_limit" = owner.prefs.stat_drainable ? owner.prefs.stat_drain_max_loss : null, "gnoll_drain_type" = owner.prefs.gnoll_drain_type, "desc" = "Allow giving and receiving stat or energy drain when both players enable it. Giving it requires the matching quirk or innate access. Turning it off clears active stat drain and stops future energy transfers."),
 		list("id" = "manticore_tail_messages", "label" = "Enable Tailmaw Content", "enabled" = !!owner.prefs.manticore_tail_messages, "desc" = "Show flavor messages from your manticore tail when moving or during intimate actions, and see tail maw descriptions when examining others."),
 		list("id" = "hypnosis_content", "label" = "Enable Hypnosis Content", "enabled" = !!owner.prefs.hypnosis_content, "desc" = "Show hypnosis examine text and allow casting and receiving hypnotic spells. Disabling clears your current hypnosis effect."),
@@ -408,6 +409,8 @@
 				owner.toggle_milkable()
 			if("transform_druggable")
 				owner.toggle_transform_druggable()
+			if("body_transform_druggable")
+				owner.toggle_body_transform_druggable()
 			if("stat_drainable")
 				owner.toggle_stat_drainable()
 			if("cumflation_content")
@@ -1034,7 +1037,7 @@
 		return
 	to_chat(src, "Other players can no longer milk you.")
 
-/client/verb/toggle_transform_druggable() // Toggles transformation reagents.
+/client/verb/toggle_transform_druggable() // Toggles feature transformation reagents.
 	set category = "Options"
 	set name = "Toggle Transform Drugs"
 	set hidden = 1
@@ -1043,7 +1046,20 @@
 	prefs.transform_druggable = !prefs.transform_druggable
 	prefs.save_preferences()
 	if(prefs.transform_druggable)
-		to_chat(src, "Your character's body can now be altered by taking various drugs.")
+		to_chat(src, "Your character's features can now be altered by taking various drugs.")
+		return
+	to_chat(src, "Your character's features can no longer be altered by taking various drugs.")
+
+/client/verb/toggle_body_transform_druggable() // Toggles body transformation reagents.
+	set category = "Options"
+	set name = "Toggle Body Transformation Drugs"
+	set hidden = 1
+	if(!prefs)
+		return
+	prefs.body_transform_druggable = !prefs.body_transform_druggable
+	prefs.save_preferences()
+	if(prefs.body_transform_druggable)
+		to_chat(src, "Your character's body (and pronouns) can now be altered by taking various drugs.")
 		return
 	to_chat(src, "Your character's body can no longer be altered by taking various drugs.")
 

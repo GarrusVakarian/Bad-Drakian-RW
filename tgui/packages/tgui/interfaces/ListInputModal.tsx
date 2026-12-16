@@ -18,6 +18,7 @@ import {
   Stack,
 } from 'tgui-core/components';
 import { isAlphabetic, isNumeric, KEY } from 'tgui-core/keys';
+import { classes } from 'tgui-core/react';
 
 import { InputButtons } from './common/InputButtons';
 import { Loader } from './common/Loader';
@@ -25,9 +26,11 @@ import { Loader } from './common/Loader';
 type OptionDetails = {
   label?: string;
   description: string;
+  description_details?: string;
   cost?: string;
   subtitle?: string;
   thumbnail?: string;
+  scene_quirk?: boolean;
 };
 
 type ListInputData = {
@@ -483,7 +486,7 @@ const ListDisplay = (props) => {
         const key = onSubmit ? item : index;
         const button = (
           <Button
-            className={
+            className={classes([
               onSubmit
                 ? 'candystripe ListInput__StashRow'
                 : hasDetails
@@ -492,8 +495,9 @@ const ListDisplay = (props) => {
                     : 'candystripe ListInput__DetailedRow'
                   : largeWindow
                     ? 'candystripe ListInput__PlainExpandedRow'
-                    : 'candystripe'
-            }
+                    : 'candystripe',
+              optionDetails[item]?.scene_quirk && 'ListInput__SceneQuirk',
+            ])}
             color="transparent"
             captureKeys={!onSubmit}
             fluid
@@ -544,6 +548,11 @@ const ListDisplay = (props) => {
                 <span className="ListInput__OptionDescription">
                   {optionDetails[item]?.description ||
                     'No description available.'}
+                  {!!optionDetails[item]?.description_details && (
+                    <span className="ListInput__OptionCost">
+                      {optionDetails[item].description_details}
+                    </span>
+                  )}
                 </span>
               </>
             ) : (

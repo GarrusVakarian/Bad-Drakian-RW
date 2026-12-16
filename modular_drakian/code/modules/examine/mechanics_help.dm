@@ -200,12 +200,16 @@
 	. += span_info("Use on a bladed weapon to sharpen it. Move away to stop.")
 	. += span_info("Hand sharpening reduces maximum sharpness. Use a grindstone to preserve it.")
 	. += span_info("Strike objects to create sparks and light fires.")
+	. += span_info("Use a millstone to grind it into coarse minerals.")
+	if(type == /obj/item/natural/stone)
+		. += span_info("Use a mortar and pestle to make stone dust, with a chance of an extra portion.")
 
 /obj/item/natural/whetstone/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Use on a bladed weapon to sharpen it. Move away to stop.")
 	. += span_info("Hand sharpening reduces maximum sharpness. Use a grindstone to preserve it.")
 	. += span_info("Strike objects to create sparks and light fires.")
+	. += span_info("Use a millstone to grind it into coarse minerals.")
 
 /obj/item/natural/rock/get_mechanics_examine(mob/user)
 	. = ..()
@@ -614,6 +618,42 @@
 	. = ..()
 	. += span_info("Pick up ingots with the tongs, heat them at a forge and place them on an anvil. Activate in hand to release the ingot.")
 
+/obj/item/reagent_containers/food/snacks/zizo_bane/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Use a millstone to make loose sleep powder. With the mushroom in an alchemical mortar, middle-click the mortar while holding a pestle to collect 5 drams of sleep powder in the mortar.")
+
+/obj/item/magic/manacrystal/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Use a millstone to make sparkling blue powder. With the crystal in an alchemical mortar, middle-click the mortar while holding a pestle to collect 20 drams of Mana Potion in the mortar.")
+
+/obj/item/reagent_containers/food/snacks/grown/rice/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Use a millstone to make flour. With the grain in an alchemical mortar, middle-click the mortar while holding a pestle to collect 10 drams of flour in the mortar.")
+
+/obj/item/reagent_containers/food/snacks/grown/nut/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Use a millstone to make rocknut powder. With the nut in an alchemical mortar, middle-click the mortar while holding a pestle to collect 4 drams of Acorn Powder in the mortar.")
+
+/obj/item/reagent_containers/food/snacks/roastseeds/pumpkin/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Use a millstone to grind the roasted seeds into pumpkin spice.")
+
+/obj/item/reagent_containers/food/snacks/rogue/breadslice/toast/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Use a millstone to grind the toast into toast crumbs.")
+
+/obj/item/alch/rosa/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Use a millstone to separate the petals, or grind the rosa with a mortar and pestle to make a rosa seed.")
+
+/obj/item/reagent_containers/food/snacks/grown/manabloom/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Grind in a mortar with a pestle to make manabloom powder, with a chance of an extra portion.")
+
+/obj/item/reagent_containers/food/snacks/grown/berries/rogue/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Grind ordinary jacksberries in a mortar with a pestle to make berry powder, with a chance of Water Essentia.")
+
 /obj/item/millstone/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Grind ingredients into powder. Wet flour, knead it and add the remaining flour to make dough.")
@@ -738,7 +778,8 @@
 	if(istype(src, /obj/item/toy/cards/deck/tarot))
 		. += span_info("Use the deck in your hand to shuffle the cards. Draw a card by clicking on it with an empty hand.")
 		return
-	. += span_info(card_table_mode ? "<b>Status:</b> Card table set up." : "<b>Status:</b> Deck packed.")
+	var/deck_status = card_table_mode ? "<b>Status:</b> Card table set up." : "<b>Status:</b> Deck packed."
+	. += span_info(deck_status)
 	. += span_info("<b>Packed deck:</b> Use it in hand to shuffle, or click it with an empty hand to draw a card.")
 	. += span_info("Set the packed deck down and right-click it to set up a Blackjack or Poker table.")
 	. += span_info("Click a set-up deck with an empty hand to open the table. Choose <b>Sit</b> to play or <b>Watch</b> to spectate.")

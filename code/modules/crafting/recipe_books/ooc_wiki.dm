@@ -293,7 +293,7 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 
 /// Opens the first Lore Primer chapter from the character sheet.
 /client/verb/lore_primer_guide()
-	set name = "Lore-Primer"
+	set name = "Open-Encyclopedia-Lore-Primer"
 	set category = "OOC"
 	set hidden = TRUE
 

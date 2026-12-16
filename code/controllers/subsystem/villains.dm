@@ -62,8 +62,6 @@
 				var/below_minimum = minimum_pq > 0 && player_pq < minimum_pq
 				var/pq_class = below_minimum ? " class='job-unavailable'" : ""
 				open_villains += "<a[pq_class] href='byond://?src=[REF(src)];villain_latejoin=[role]'>Join as a [role]</a> ([slots] open)[villain_pq_requirement(below_minimum, minimum_pq)]<br>"
-				if(role == ROLE_DREAMWALKER)
-					open_villains += client.prefs.villain_selection_details(ROLE_DREAMWALKER)
 		for(var/track in SSmigrants.track_forming)
 			var/datum/migrant_wave/wave = MIGRANT_WAVE(SSmigrants.track_forming[track])
 			if(!wave || wave.hidden)

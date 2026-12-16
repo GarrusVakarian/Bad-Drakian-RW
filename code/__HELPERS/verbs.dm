@@ -178,7 +178,7 @@ GLOBAL_LIST_INIT(browser_stat_category_overrides, list(
 	/client/verb/change_master_vol = "Preferences.Audio",
 	/client/verb/change_music_vol = "Preferences.Audio",
 	/client/verb/changefps = "Preferences.Options",
-	/client/verb/close_all_windows = "Preferences",
+	/client/verb/close_all_windows = "Preferences.Options",
 	/client/verb/combat_music = "Preferences.Options",
 	/client/verb/html_chat = "",
 	/client/verb/keybindings_menu = "Preferences.Options",

@@ -35,7 +35,7 @@
 
 /datum/component/storage/concrete/roguetown/gloves/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
 	// we only want aesthetically armor/cloak items, like tabards and shirts, to be addable
-	if(!(storing.slot_flags & (ITEM_SLOT_GLOVES|ITEM_SLOT_WRISTS)))
+	if(!(storing.slot_flags & (ITEM_SLOT_GLOVES|ITEM_SLOT_WRISTS)) && !istype(storing, /obj/item/clothing/undergarment))
 		return FALSE
 	// any sort of armoured item is forbidden, it's aesthetic only
 	if(storing.armor?.stab > 0 || storing.armor?.blunt > 0)
@@ -71,6 +71,7 @@
 	. = ..()
 	if(attachment_component)
 		. += span_notice("Non-armoured gloves and wristwear can be attached as cosmetics.")
+		. += span_notice("You can tuck underwear and stockings into the cosmetic slot without showing them.")
 
 /obj/item/clothing/gloves/roguetown/ShiftRightClick(mob/user)
 	if(attachment_component)
@@ -98,6 +99,8 @@
 		var/datum/component/storage/concrete/roguetown/our_component = GetComponent(attachment_component)
 		if(our_component && length(our_component.item_to_grid_coordinates))
 			for(var/obj/item/thing as anything in our_component.item_to_grid_coordinates)
+				if(istype(thing, /obj/item/clothing/undergarment))
+					continue
 				var/mutable_appearance/thing_appearance = thing.build_worn_icon(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, clip_mask)
 				thing_appearance.appearance_flags = RESET_COLOR|RESET_ALPHA
 				thing_appearance.pixel_x += standing.pixel_x

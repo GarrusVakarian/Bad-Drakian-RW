@@ -161,6 +161,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/milkable = FALSE
 	// Allows users to have their body changed through reagents.
 	var/transform_druggable = FALSE
+	// Allows users to have their body type and pronouns changed through reagents.
+	var/body_transform_druggable = FALSE
 	/// If we are participating in stat draining, requires both parties to have it enabled for it to work
 	var/stat_drainable = FALSE
 	var/stat_drain_max_loss = STAT_DRAIN_DEFAULT_LOSS
@@ -828,7 +830,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
 	// Shared NEW reminder for additions to Content Toggles.
-	revision = 7
+	revision = 8
 	label = "Content Toggles"
 
 /datum/character_sheet_feature/roleplay_ad
@@ -843,6 +845,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/lore_primer
 	id = "lore_primer"
 	label = "Lore Primer"
+	revision = 2
 
 /datum/character_sheet_feature/antagonist_secrets
 	id = "antagonist_secrets"
@@ -1157,7 +1160,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<br>"
 			dat += character_sheet_feature_link("roleplay_ad", "?_src_=prefs;preference=roleplay_ad;task=input", "Save an advertisement for this character to post automatically when you spawn.")
 			dat += "<br>"
-			dat += character_sheet_feature_link("lore_primer", "byond://winset?command=Lore-Primer", "Read about the world of Grimoria and its history.")
+			dat += character_sheet_feature_link("lore_primer", "byond://winset?command=Open-Encyclopedia-Lore-Primer", "Read about the world of Grimoria and its history.")
 			dat += "</td>"
 			dat += "</tr>"
 

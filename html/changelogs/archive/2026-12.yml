@@ -1000,3 +1000,81 @@
       \ bonuses."
   - bugfix: Enchanted Mining picks remove their temporary rank when put down and preserve
       earned Mining experience.
+2026-12-15:
+  GarrusVakarian:
+  - balance: Vanguards have an iron chain coif and a gambeson.
+  - rscadd: Estrogen & testosterone pills. You can get ten of each in a bag using
+      a new quirk (Hormone Expert).
+  - rscadd: Instant transformation potions (male, female, dickgirl, hermaphrodite).
+      You can get all four in a bag using a new quirk (Body Transformer).
+  - rscadd: Male & Female body shape potions, included in the already-existing Body
+      Shaper quirk.
+  - rscadd: A new toggle for body-shape and pronoun changing reagents. The old toggle
+      has been renamed to make it more clear that it concerns features being reshaped.
+  - bugfix: The "enable transformation drugs" toggle now properly saves and loads.
+  mypingishuge:
+  - bugfix: The character sheet's Lore Primer button opens the Encyclopedia and clears
+      the NEW badge.
+  - bugfix: The Lore Primer badge reappears once for players who dismissed it before
+      the link was fixed.
+  - qol: Content Toggles shows NEW for the transformation potion consent setting.
+  - bugfix: Enchanted Mining picks let you keep earning Mining XP toward your next
+      permanent rank even if their temporary bonus puts you at Legendary.
+  - map: "Moved Smollhill\u2019s stable leyline crystal one tile north and cleared\
+      \ the tree from its new spot."
+  - map: Added a Smithy Silverface, a Tailor Silverface, and three RCOMs to Smollhill.
+  - balance: "Steel weapons, armor, and shields cost twice as much at Smollhill\u2019\
+      s Smithy Silverface."
+  - map: "Fixed the locks on the Squire\u2019s Quarters and Knight\u2019s Quarters\
+      \ doors."
+  - qol: Nearby notice boards announce new post titles in full-size bold text.
+  - bugfix: Taking down or expiring a post no longer announces a new delivery.
+  - qol: Adult and scene-oriented quirk names and descriptions have a muted pink tint
+      in Quirk Selection. Pink quirks appear alphabetically after the other quirks.
+  - balance: Body Shaper costs 2 Q-Points instead of 3.
+  - qol: Arcane runes explain their purpose and show a Mechanics tutorial on examine
+      for characters with Arcane skill. The Enchanting guide lists the same instructions
+      for each rune.
+  - spellcheck: Standardized the capitalization of arcane rune names.
+  - spellcheck: The Enchanting guide uses confinement matrix terminology and lists
+      the exact rune names to select when drawing.
+  - balance: Doubled the standard terrain chances of leaving tracks.
+  - qol: The familiar picker now lists each familiar's abilities and makes unlock
+      timing easier to read.
+  - bugfix: Move Hiss, PHiss, and Chitter back into the Noises tab.
+  - bugfix: Equip or Store All can hang items from a belt equipped in the same batch.
+  - qol: The Dreamwalker latejoin entry now uses the same compact layout as Werewolf.
+  - bugfix: The Warden Master's Oath axe and the Necran Templar's Respite greataxe
+      display their proper sprites when held, wielded, or sheathed in a greatweapon
+      strap.
+  - bugfix: Restore missing sleep advancement so characters can earn cooking XP and
+      progress through sleep again.
+  - bugfix: Prevent projectile hits from aborting normal armor wear.
+  - bugfix: Fix playing-card deck Mechanics help and let players correct oversized
+      text submissions.
+  - bugfix: Flying familiars use Fly Down when clicking the opening below them and
+      keep their flight and normal movement speed after descending.
+  - bugfix: Climbing preserves the climber's existing movement flags.
+  - qol: Underwear and stockings can be tucked into existing cosmetic slots on armor,
+      shirt-slot gear, pants, boots, and gloves without showing on the outfit.
+  - bugfix: The Rough Lover quirk now carries Bed Breaker into Beast Form and Lesser
+      Shapeshift.
+  - rscadd: Sui Dust can be offered to an adjacent character who has enabled Transformation
+      Drugs. The recipient chooses any changes.
+  - rscadd: The 2 Q-Point Sui Dust Stash quirk adds three doses to your starting stash.
+  - bugfix: Transformation Drugs consent saves across reconnects and also applies
+      to self-use of Sui Dust.
+  - bugfix: Sui Dust can select either supported frame and spends a dose only if it
+      changes the recipient after the final delay.
+  - qol: The Sui Dust Stash and Dream Dust quirks explain what their starting items
+      do.
+  - qol: Examine Zizo's Bane and other grindable ingredients for tool and output instructions
+      in Mechanics.
+  - rscadd: Zizo, Graggar, Matthios, and Baotha appear in red in speech chat and keep
+      their glossary tooltips. Tennites and Psydonites gain brief stress when they
+      hear the names spoken.
+  - sound: Add Mggaow to the Wild Tongue emotes in Noises.
+  - qol: Round Info shows when the next extension vote is due.
+  - bugfix: Voting to continue now moves the scheduled vote time back by 30 minutes.
+  - qol: Breathplay Safety gives your partner a private cue when the action starts
+      affecting your breathing.

@@ -28,9 +28,9 @@
 	. = ..()
 	ADD_TRAIT(src, TRAIT_PERSIST_WOUNDS, BODYPART_TRAIT)
 
-/obj/item/bodypart/head/Hear(message, atom/movable/speaker, message_language, raw_message, radio_freq, list/spans, message_mode)
+/obj/item/bodypart/head/Hear(message, atom/movable/speaker, message_language, raw_message, radio_freq, list/spans, message_mode, original_message, hypnotic_speech = FALSE, voice_color, local_vocal_speech = FALSE)
 	. = ..()
-	src.original_owner.Hear(message, speaker, message_language, raw_message, radio_freq, spans, message_mode)
+	src.original_owner.Hear(message, speaker, message_language, raw_message, radio_freq, spans, message_mode, null, FALSE, null, local_vocal_speech)
 
 // Support dropping yourself on a detached head. Check sexcon_helpers for original code with docs.
 /obj/item/bodypart/head/dullahan/MiddleMouseDrop_T(atom/movable/dragged, mob/living/user)
@@ -570,6 +570,7 @@
 	// AZURE EDIT END
 	var/list/listening = get_hearers_in_view(message_range+eavesdrop_range, source)
 	var/list/the_dead = list()
+	var/list/relay_only_listeners
 	for(var/_M in GLOB.player_list)
 		var/mob/M = _M
 		var/atom/movable/tocheck = M
@@ -581,7 +582,8 @@
 			continue
 		if(!M.client)
 			continue
-		if(get_dist(tocheck, src) > message_range) //they're out of range of normal hearing
+		var/out_of_range = get_dist(tocheck, src) > message_range
+		if(out_of_range) //they're out of range of normal hearing
 			if(M.client.prefs)
 				if(eavesdropping_modes[message_mode] && !(M.client.prefs.chat_toggles & CHAT_GHOSTWHISPER)) //they're whispering and we have hearing whispers at any range off
 					continue
@@ -589,6 +591,9 @@
 					continue
 		if(!is_in_zweb(src.z,tocheck.z))
 			continue
+		// A nearby detached head can receive local speech through its owner's relay.
+		if(!(M in listening) && (tocheck == M || out_of_range))
+			LAZYADD(relay_only_listeners, M)
 		listening |= M
 		the_dead[M] = TRUE
 	// the owner, not the head: log_seen keeps no entry for a non-mob, so a headless dullahan spoke with
@@ -602,6 +607,7 @@
 		eavesrendered = compose_message(src, message_language, eavesdropping, , spans, message_mode)
 
 	var/rendered = compose_message(src, message_language, message, , spans, message_mode)
+	var/is_vocal_speech = message_language && !(initial(message_language.flags) & TONGUELESS_SPEECH)
 	for(var/_AM in listening)
 		var/atom/movable/AM = _AM
 		var/turf/listener_turf = get_turf(AM)
@@ -651,12 +657,12 @@
 			var/mob/living/carbon/human/target = AM
 			var/datum/species/dullahan/target_species = target.dna.species
 			tocheck = target_species.headless ? target_species.my_head : AM
-		if(eavesdrop_range && get_dist(source, tocheck) > message_range+keenears && !(the_dead[AM]))
+		var/is_eavesdropping = eavesdrop_range && get_dist(source, tocheck) > message_range + keenears
+		if(is_eavesdropping && !the_dead[AM])
 			AM.Hear(eavesrendered, src, message_language, eavesdropping, , spans, message_mode, original_message)
-		else if(highlighted_message)
-			AM.Hear(rendered, src, message_language, highlighted_message, , spans, message_mode, original_message)
 		else
-			AM.Hear(rendered, src, message_language, message, , spans, message_mode, original_message)
+			var/local_vocal_speech = is_vocal_speech && !is_eavesdropping && !(relay_only_listeners && (AM in relay_only_listeners))
+			AM.Hear(rendered, src, message_language, highlighted_message || message, , spans, message_mode, original_message, FALSE, null, local_vocal_speech)
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_LIVING_SAY_SPECIAL, src, message)
 
 /obj/item/bodypart/head/dullahan/say_mod(input, message_mode)

@@ -317,6 +317,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["descriptor_color"]	>> descriptor_color
 	S["cursed_collarable"] 	>> cursed_collarable
 	S["milkable"]			>> milkable
+	S["transform_druggable"] >> transform_druggable
+	transform_druggable = sanitize_integer(transform_druggable, 0, 1, FALSE)
+	S["body_transform_druggable"]	>> body_transform_druggable
+	body_transform_druggable = sanitize_integer(body_transform_druggable, 0, 1, FALSE)
 	S["stat_drainable"] >> stat_drainable
 	stat_drainable = sanitize_integer(stat_drainable, 0, 1, FALSE)
 	S["stat_drain_max_loss"] >> stat_drain_max_loss
@@ -566,6 +570,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["descriptor_color"], descriptor_color)
 	WRITE_FILE(S["cursed_collarable"], cursed_collarable)
 	WRITE_FILE(S["milkable"], milkable)
+	WRITE_FILE(S["transform_druggable"], transform_druggable)
+	WRITE_FILE(S["body_transform_druggable"], body_transform_druggable)
 	WRITE_FILE(S["stat_drainable"], stat_drainable)
 	WRITE_FILE(S["stat_drain_max_loss"], stat_drain_max_loss)
 	WRITE_FILE(S["gnoll_drain_type"], gnoll_drain_type)

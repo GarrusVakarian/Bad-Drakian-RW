@@ -1,3 +1,5 @@
+#define ASCENDANT_SPEECH_NAME_START "<span class='ascendant-speech-name' style='color:#ff6666'>"
+
 // In-character speech glossary. Use lowercase keys and keep definitions public lore.
 GLOBAL_LIST_INIT(speech_lore, list(
 	"gorestar" = "Heretical term used when referring to the ascendant god Graggar.",
@@ -180,7 +182,11 @@ GLOBAL_LIST_INIT(speech_lore, list(
 			var/label = copytext(visible, part_start, part_end)
 			var/key = LOWER_TEXT(phrases.group[1])
 			var/definition = GLOB.speech_lore[key] || GLOB.speech_lore[html_decode(key)]
-			output += SPAN_TOOLTIP(definition, "<span style='color:#e594b7'>[label]</span>")
+			var/label_start = "<span style='color:#e594b7'>"
+			switch(key)
+				if("zizo", "graggar", "matthios", "baotha")
+					label_start = ASCENDANT_SPEECH_NAME_START
+			output += SPAN_TOOLTIP(definition, "[label_start][label]</span>")
 			position = part_end
 			if(position == match_end)
 				regex_start = phrases.Find(visible, position)
@@ -191,3 +197,9 @@ GLOBAL_LIST_INIT(speech_lore, list(
 			output += tags[i]
 		position = run_end
 	return output.Join()
+
+/// The glossary adds this markup only to understood Ascendant names in the rendered utterance.
+/proc/has_ascendant_speech_highlight(message)
+	return !!findtextEx(message, ASCENDANT_SPEECH_NAME_START)
+
+#undef ASCENDANT_SPEECH_NAME_START
