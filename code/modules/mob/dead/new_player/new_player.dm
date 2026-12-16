@@ -411,6 +411,9 @@
 		admin_observer.apply_admin_ghost_name()
 	observer.update_icon()
 	observer.stop_sound_channel(CHANNEL_LOBBYMUSIC)
+	// A lobby observer has no body to return to. Release only the mind we're discarding.
+	if(mind && observer.mind == mind)
+		observer.mind = null
 	QDEL_NULL(mind)
 	qdel(src)
 	return TRUE
