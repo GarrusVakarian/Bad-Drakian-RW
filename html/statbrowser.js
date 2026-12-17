@@ -853,6 +853,10 @@ function update_turf_entry(entry, [name, , self, section]) {
     'turf-entry' +
     (self ? ' turf-self' : '') +
     (section === 'furniture' ? ' turf-furniture' : '');
+  // Loadout names can include rendered Markdown. Keep the row and tooltip plain.
+  if (name && name.includes('<')) {
+    name = name.replace(/<\/?(?:font|b|i|u|s|strong|em|small|big|hr|ol|ul|li|h[1-6])(?:\s[^<>]*)?>/gi, '');
+  }
   entry.node.setAttribute('data-fullname', name);
   entry.name.textContent = name;
 }
