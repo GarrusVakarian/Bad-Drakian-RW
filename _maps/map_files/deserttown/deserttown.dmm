@@ -19388,9 +19388,7 @@
 /turf/open/floor/rogue/desert_grass,
 /area/rogue/outdoors/desertdeep)
 "fnm" = (
-/obj/structure/fluff/headstake{
-	victim = "/obj/item/bodypart/head"
-	},
+/obj/structure/fluff/headstake,
 /turf/open/floor/rogue/dunes,
 /area/rogue/outdoors/desertdeep)
 "fnn" = (
