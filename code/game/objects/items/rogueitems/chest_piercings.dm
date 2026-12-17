@@ -214,7 +214,7 @@
 	var/chest_piercing_offer_pending = FALSE
 
 /mob/living/carbon/human/proc/has_exposed_piercing_chest()
-	if(underwear?.covers_breasts || !is_human_part_visible(src, HIDEBOOB|HIDEJUMPSUIT))
+	if(underwear_covers_breasts() || !is_human_part_visible(src, HIDEBOOB|HIDEJUMPSUIT))
 		return FALSE
 	// Use the garment's current coverage. Opening a garment can leave its surgery mask unchanged.
 	for(var/obj/item/garment as anything in get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))

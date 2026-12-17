@@ -23,6 +23,22 @@
 	SIGNAL_HANDLER
 	update_action_buttons_icon()
 
+/mob/living/carbon/proc/underwear_covers_breasts()
+	var/obj/item/undies/garment = underwear
+	return istype(garment) && garment.covers_breasts
+
+/mob/living/carbon/proc/discard_underwear()
+	var/obj/item/item = underwear
+	if(!item)
+		return
+	underwear = null
+	var/atom/drop_target = istype(item, /obj/item/dildo) ? drop_location() : null
+	if(drop_target)
+		item.forceMove(drop_target)
+		queue_icon_update(PENDING_UPDATE_BODY)
+	else
+		qdel(item)
+
 /mob/living/carbon/Destroy()
 	if(critical_alert_timer)
 		deltimer(critical_alert_timer)

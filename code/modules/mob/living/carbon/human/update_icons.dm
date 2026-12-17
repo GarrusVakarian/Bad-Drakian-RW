@@ -2192,7 +2192,7 @@ generate/load female uniform sprites matching all previously decided variables
 	. += "[obscured_flags]"	//features are drawn through is_visible(), which reads this
 	// These change organ visibility/layers without changing clothing or organ appearance keys.
 	. += "crotch:[sexcon?.bottom_exposed]-sprites:[sexcon?.hide_pintle_visuals]-underwear:[!!underwear]"
-	. += "chest-cover:[!!underwear?.covers_breasts]"
+	. += "chest-cover:[underwear_covers_breasts()]"
 
 	if(HAS_TRAIT(src, TRAIT_HUSK))
 		. += "husk"

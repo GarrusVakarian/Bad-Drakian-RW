@@ -42,7 +42,7 @@
 	///only used by humans.
 	var/obj/item/clothing/ears = null
 
-	var/obj/item/undies/underwear = null	//Underwear item
+	var/obj/item/underwear = null // Cloth underwear or a wearable dildo.
 	var/obj/item/legwears/legwear_socks = null	//legwear item
 	var/obj/item/chastity/chastity_device = null // Chastity item reference.
 
