@@ -248,7 +248,7 @@
 	var/msg_adm = "<font color='#6699CC'><b><span class='prefix'>[pfx]:</span> <EM>[s_name][admin_info]:</EM> <span class='message'>[msg]</span></b></font>"
 	var/msg_rem = "<font color='#003458'><b>(R) <span class='prefix'>[pfx]:</span> <EM>[s_name][admin_info]:</EM> <span class='message'>[msg]</span></b></font>"
 
-	var/list/hearers = wp ? get_hearers_in_range(7, S) : get_hearers_in_view(7, S)
+	var/list/hearers = wp ? get_wall_piercing_looc_hearers(S) : get_hearers_in_view(7, S)
 	var/list/seen = list()
 
 	for(var/mob/M in hearers)
@@ -266,3 +266,17 @@
 			continue
 		
 		to_chat(C, msg_rem, MESSAGE_TYPE_LOOC)
+
+/// Wall Pierce uses the same horizontal range on each directly linked floor.
+/proc/get_wall_piercing_looc_hearers(atom/source)
+	var/turf/center = get_turf(source)
+	if(!center)
+		return
+	var/list/hearers = get_hearers_in_range(7, center)
+	var/turf/above = GET_TURF_ABOVE(center)
+	if(above)
+		hearers |= get_hearers_in_range(7, above)
+	var/turf/below = GET_TURF_BELOW(center)
+	if(below)
+		hearers |= get_hearers_in_range(7, below)
+	return hearers
