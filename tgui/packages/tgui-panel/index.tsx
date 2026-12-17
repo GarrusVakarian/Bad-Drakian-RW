@@ -56,7 +56,6 @@ function setupApp() {
   }
 
   setGlobalStore(store);
-  document.documentElement.classList.add('legacy-stat-panel');
 
   setupGlobalEvents({
     ignoreWindowFocus: true,
@@ -69,15 +68,7 @@ function setupApp() {
   store.subscribe(() => render(<Panel />));
 
   // Dispatch incoming messages as store actions
-  Byond.subscribe((type, payload) => {
-    if (type === 'statPanel/mode') {
-      document.documentElement.classList.toggle(
-        'legacy-stat-panel',
-        Boolean(payload.legacy),
-      );
-    }
-    store.dispatch({ type, payload });
-  });
+  Byond.subscribe((type, payload) => store.dispatch({ type, payload }));
 
   // Unhide the panel
   Byond.winset('outputwindow.legacy_output_selector', {

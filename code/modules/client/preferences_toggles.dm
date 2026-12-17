@@ -146,7 +146,7 @@
 	)
 
 	var/list/visual_entries = list(
-		list("id" = "new_stat_panel", "label" = "Enable New Stat Panel (Test Version)", "enabled" = !!owner.prefs.enable_new_stat_panel, "desc" = "Try the new Stat Panel. It also slightly lightens your chat background, chat controls and the color of buttons when you hover over them."),
+		list("id" = "new_stat_panel", "label" = "Enable New Stat Panel (Test Version)", "enabled" = !!owner.prefs.enable_new_stat_panel, "desc" = "Try the new browser Stat Panel."),
 		list("id" = "screen_shake", "label" = "Screen Shake", "enabled" = !!owner.prefs.shake, "desc" = "Enable camera shake during impactful events."),
 		list("id" = "no_redflash", "label" = "Anti-Eyestrain Mode", "enabled" = !!owner.prefs.no_redflash, "desc" = "Disables red & white overlays flashing on screen from pain or other events."),
 		list("id" = "chat_headshot", "label" = "Headshot in Chat", "enabled" = !!owner.prefs.chatheadshot, "desc" = "Show character headshot images next to chat when available."),

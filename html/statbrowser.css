@@ -232,6 +232,14 @@ img {
 	font-size: 1rem;
 }
 
+.statcontent:has(> .verb-search, > .emote-toolbar > .verb-search) {
+	padding-top: 0.3em;
+}
+
+#under-menu:has(+ .statcontent > .verb-search, + .statcontent > .emote-toolbar > .verb-search) {
+	height: 0.1565rem;
+}
+
 .statcontent table {
 	width: 100%;
 	border-collapse: collapse;

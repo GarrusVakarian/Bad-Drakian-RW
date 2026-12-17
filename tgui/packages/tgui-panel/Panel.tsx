@@ -51,23 +51,13 @@ export const Panel = (props) => {
               </Stack.Item>
               <Stack.Item>
                 <Button
-                  className={
-                    game.legacyStatPanel || settings.settingsSeen
-                      ? undefined
-                      : 'pulse-hint'
-                  }
                   icon={settings.visible ? 'times' : 'cog'}
                   selected={settings.visible}
                   tooltip={
                     settings.visible ? 'Close settings' : 'Open settings'
                   }
                   tooltipPosition="bottom-start"
-                  onClick={() => {
-                    if (!game.legacyStatPanel && !settings.settingsSeen) {
-                      settings.update({ settingsSeen: true });
-                    }
-                    settings.toggle();
-                  }}
+                  onClick={() => settings.toggle()}
                 />
               </Stack.Item>
             </Stack>
