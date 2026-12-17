@@ -12,7 +12,7 @@
 :root.dark {
 	--font: "Pterra", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
 	--tab-font: "Blackmoor LET", "Palatino Linotype", Palatino, Georgia, serif;
-	--bg-base: #080808;
+	--bg-base: #000;
 	--bg-panel: #111111;
 	--text: #b3aba4;
 	--text-muted: #857e78;
@@ -21,21 +21,18 @@
 	--line-border: rgba(255, 255, 255, 0.08);
 	--rule: rgba(255, 255, 255, 0.32);
 
-	--tab-grad: linear-gradient(180deg, #201e1c 0%, #161513 55%, #0c0b09 100%);
-	--tab-border: #6c6763 #252321 #0d0c0b #504c49;
-	--tab-hover-grad: linear-gradient(
-		180deg,
-		#2e2b28 0%,
-		#201e1c 52%,
-		#12110f 100%
-	);
-	--tab-hover-border: #a09a94 #3c3835 #171514 #7e7975;
-	--tab-active-grad: linear-gradient(180deg, #3f3b37 0%, #312e2b 100%);
-	--tab-active-border: #d8cec3 #5c544c #36302a #b8ada1;
-	--tab-active-text: #fffaf3;
+	/* Match the horizontal chat tabs against the black chat background. */
+	--tab-grad: var(--bg-base);
+	--tab-border: #404040;
+	--tab-hover-grad: #181818;
+	--tab-hover-border: var(--tab-border);
+	--tab-active-grad: #262626;
+	--tab-active-border: var(--tab-border);
+	--tab-active-text: #dce6ef;
+	--tab-text: rgba(255, 255, 255, 0.5);
+	--tab-hover-text: var(--tab-text);
+	--tab-inset: none;
 	--emote-star-active: #f2ebe3;
-	--tab-inset:
-		inset 0 1px 0 rgba(255, 255, 255, 0.07), inset 0 -1px 0 rgba(0, 0, 0, 0.78);
 	--text-shadow: 0 1px 0 #000, 0 0 4px rgba(0, 0, 0, 0.35);
 
 	--link: #ebe3da;
@@ -77,6 +74,8 @@
 	--tab-active-grad: linear-gradient(180deg, #82693f 0%, #6e5836 100%);
 	--tab-active-border: #c8a050 #4a3a22 #2c2114 #917a49;
 	--tab-active-text: #f0dca8;
+	--tab-text: var(--link);
+	--tab-hover-text: var(--link-hover);
 	--emote-star-active: #c8a050;
 	--tab-inset:
 		inset 0 1px 0 rgba(212, 192, 144, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
@@ -190,14 +189,14 @@ img {
 	border-radius: 0;
 	background: var(--tab-grad);
 	box-shadow: var(--tab-inset);
-	color: var(--link);
+	color: var(--tab-text);
 	text-shadow: var(--text-shadow);
 }
 
 .button:hover {
 	background: var(--tab-hover-grad);
 	border-color: var(--tab-hover-border);
-	color: var(--link-hover);
+	color: var(--tab-hover-text);
 }
 
 .button.active {
@@ -662,4 +661,18 @@ img {
 	color: var(--link);
 	font: inherit;
 	cursor: pointer;
+}
+
+:root:not(.light) .button.active {
+	box-shadow: inset 0 -1px currentColor;
+}
+
+:root:not(.light) .calendar-button {
+	background: var(--bg-base);
+}
+
+:root:not(.light) .calendar-button:hover,
+:root:not(.light) .emote-star:hover,
+:root:not(.light) .grid-item:hover .grid-item-text {
+	background-color: #222;
 }
