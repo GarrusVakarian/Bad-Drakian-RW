@@ -229,6 +229,8 @@
 	W.cmode_music_override = cmode_music_override
 	W.cmode_music_override_name = cmode_music_override_name
 	W.dna.species.apply_villain_drain_preference(W, null, client?.prefs, GNOLL_DRAIN_ENERGY)
+	if(W.sexcon)
+		W.sexcon.freeuse = !!sexcon?.freeuse
 	mind.transfer_to(W)
 	// Mind transfer restores the Character Sheet card before we stamp the form's own profile.
 	if(form)

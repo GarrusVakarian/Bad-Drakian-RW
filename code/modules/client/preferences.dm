@@ -3816,9 +3816,13 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	return FALSE
 
 
-/datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, dragon_special_race = FALSE, keep_name = FALSE, apply_free_use_default = TRUE)
-	if(apply_free_use_default && character.sexcon && free_use_default)
+/datum/preferences/proc/apply_saved_free_use(mob/living/carbon/human/character)
+	if(character.sexcon && free_use_default)
 		character.sexcon.freeuse = TRUE
+
+/datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, dragon_special_race = FALSE, keep_name = FALSE, apply_free_use_default = TRUE)
+	if(apply_free_use_default)
+		apply_saved_free_use(character)
 
 	if(skip_normal_prefs)
 		// Gnoll ads use the separate gnoll preferences, never the normal slot's ad.
