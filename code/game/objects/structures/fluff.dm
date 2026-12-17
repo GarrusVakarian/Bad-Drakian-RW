@@ -1818,16 +1818,13 @@
 	density = FALSE
 	anchored = TRUE
 	dir = SOUTH
-	var/obj/item/grown/log/tree/stake/stake
-	var/obj/item/bodypart/head/victim
-
 
 /obj/structure/fluff/headstake/CheckParts(list/parts_list)
 	..()
-	victim = locate(/obj/item/bodypart/head) in parts_list
-	name = "[victim.name] on a stake"
+	var/obj/item/bodypart/head/displayed_head = locate() in contents
+	if(displayed_head)
+		name = "[displayed_head.name] on a stake"
 	update_icon()
-	stake = locate(/obj/item/grown/log/tree/stake) in parts_list
 
 ///obj/structure/fluff/headstake/Initialize()
 //	. = ..()
@@ -1852,11 +1849,16 @@
 	. = ..()
 	if(.)
 		return
+	var/atom/destination = drop_location()
+	if(QDELETED(destination))
+		return
 	to_chat(user, span_notice("I take down [src]."))
-	victim.forceMove(drop_location())
-	victim = null
-	stake.forceMove(drop_location())
-	stake = null
+	var/obj/item/bodypart/head/displayed_head = locate() in contents
+	if(!QDELETED(displayed_head))
+		displayed_head.forceMove(destination)
+	var/obj/item/grown/log/tree/stake/displayed_stake = locate() in contents
+	if(!QDELETED(displayed_stake))
+		displayed_stake.forceMove(destination)
 	qdel(src)
 
 /obj/structure/fluff/statue/noc
