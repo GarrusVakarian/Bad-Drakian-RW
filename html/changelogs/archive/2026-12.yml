@@ -1091,6 +1091,8 @@
   - admin: Removed inline mute buttons from LOOC and SLOOC admin logs.
   - balance: "Vampires and Thinbloods now spawn with 85\u2013100% of their max vitae\
       \ capacity."
+  - bugfix: Brassface, Crier and Steward machines, Streetpipes, and peddler cart ALSO
+      now accept valid keys on keyrings.
   mypingishuge:
   - qol: Champions of the Vale now shows the top 20 players in Monthly and Past Months.
   - bugfix: Concealing your identity hides the unpaid-tax notice on examine.
