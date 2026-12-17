@@ -16,6 +16,7 @@ SUBSYSTEM_DEF(statpanels)
 	var/refresh_status = FALSE
 	var/encoded_global_data
 	var/calendar_date
+	var/calendar_deadline
 	var/calendar_label = "Calendar"
 	var/list/global_data
 	var/list/mc_data
@@ -135,9 +136,17 @@ SUBSYSTEM_DEF(statpanels)
 		global_data += "ROUND END: [DisplayTimeText(SSgamemode.round_ends_at - world.time)]"
 
 	var/ic_date = get_current_ic_date_as_string()
-	if(ic_date != calendar_date)
+	var/deadline = SSticker.round_start_time + GLOB.round_timer
+	if(SSgamemode.roundvoteend)
+		deadline = max(deadline, SSgamemode.round_ends_at)
+	if(SSgamemode.reb_end_time && SSmapping.retainer?.head_rebel_decree)
+		deadline = min(deadline, SSticker.round_start_time + SSgamemode.reb_end_time)
+	if(GLOB.todoverride)
+		deadline = 0
+	if(ic_date != calendar_date || deadline != calendar_deadline)
 		calendar_date = ic_date
-		var/list/calendar_events = get_weekly_calendar_event_titles()
+		calendar_deadline = deadline
+		var/list/calendar_events = get_round_calendar_event_titles(deadline)
 		calendar_label = length(calendar_events) ? "Calendar ([jointext(calendar_events, ", ")])" : "Calendar"
 	global_data += list(
 		list("god", LOWER_TEXT(SSgamemode.storyteller_name), "STORYTELLER: ", SSgamemode.storyteller_name),
@@ -161,22 +170,7 @@ SUBSYSTEM_DEF(statpanels)
 	return GLOB.tod || ""
 
 /datum/controller/subsystem/statpanels/proc/weekday_name()
-	switch(GLOB.dayspassed)
-		if(1)
-			return "MOON'S DAE"
-		if(2)
-			return "TIW'S DAE"
-		if(3)
-			return "WEDDING'S DAE"
-		if(4)
-			return "THULE'S DAE"
-		if(5)
-			return "FREYJA'S DAE"
-		if(6)
-			return "SATURN'S DAE"
-		if(7)
-			return "SUN'S DAE"
-	return "TWILIGHT"
+	return GLOB.dayspassed ? uppertext(get_current_day_of_week_name()) : "TWILIGHT"
 
 /*
  * send_message for the stat panel can be sent 1 of 4 things:
@@ -555,22 +549,7 @@ SUBSYSTEM_DEF(statpanels)
 		return
 	// && check_rights(R_ADMIN,0)
 	var/time_left = SSgamemode.round_ends_at - world.time
-	var/days = "TWILIGHT"
-	switch(GLOB.dayspassed)
-		if(1)
-			days = "MOON'S DAE"
-		if(2)
-			days = "TIW'S DAE"
-		if(3)
-			days = "WEDDING'S DAE"
-		if(4)
-			days = "THULE'S DAE"
-		if(5)
-			days = "FREYJA'S DAE"
-		if(6)
-			days = "SATURN'S DAE"
-		if(7)
-			days = "SUN'S DAE"
+	var/days = SSstatpanels.weekday_name()
 
 	if(client)
 		if(statpanel("RoundInfo"))
