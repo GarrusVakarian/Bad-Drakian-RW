@@ -198,7 +198,7 @@
 	content_entries += list(
 		list("id" = "permanent_binding", "label" = "Enable Permanent Binding", "enabled" = (owner.prefs.chastity_hardmode == CHASTITY_HARDMODE_ENABLED), "desc" = "Enable irreversible key-only chastity lock behavior."),
 		list("id" = "extreme_erp", "label" = "Enable Extreme ERP Content", "enabled" = !!owner.prefs.extreme_erp, "desc" = "Allows injury-causing ERP effects, extreme tailmaw actions, spiked chastity devices, and viewing nearby related messages."),
-		list("id" = "oviposition_content", "label" = "Enable Oviposition Content", "enabled" = !!owner.prefs.oviposition_content, "desc" = "Show oviposition action messages, the swollen belly, and related examine text. Turning this off also turns off implantation consent."),
+		list("id" = "oviposition_content", "label" = "Enable Oviposition Content", "enabled" = !!owner.prefs.oviposition_content, "desc" = "Show oviposition action messages, the swollen belly, and related examine text. Turning this off pauses egg implantation consent and remembers your choice."),
 	)
 	if(owner.prefs.oviposition_content)
 		content_entries += list(list("id" = "accept_egg_implantation", "label" = "Accept Egg Implementation", "enabled" = !!owner.prefs.accept_egg_implantation, "desc" = "Allow eggs to be implanted in your character."))
@@ -214,7 +214,10 @@
 		list("id" = "cursed_collars", "label" = "Enable Cursed Collars", "enabled" = !!owner.prefs.cursed_collarable, "desc" = "Allow others to equip a cursed collar on you."),
 		list("id" = "milkable", "label" = "Enable Breast Milking", "enabled" = !!owner.prefs.milkable, "desc" = "Allow other characters to draw milk from you by hand, by mouth, or with a container while you are lactating. This also applies when you start an action where someone else drinks your milk. Rubbing your own chest and milking yourself with a container still work when disabled."),
 		list("id" = "transform_druggable", "label" = "Enable Feature Transformation Drugs", "enabled" = !!owner.prefs.transform_druggable, "desc" = "Allows your character's features (dick, boobs, balls, pussy) to be changed through various reagents. Examples include bigger breasts, smaller pintle or even growing a pussy. With this toggle enabled, you may be transformed without warning. Also enables Sui Dust."),
-		list("id" = "body_transform_druggable", "label" = "Enable Body Transformation Drugs", "enabled" = !!owner.prefs.body_transform_druggable, "desc" = "Allows your character's body type and pronouns to be changed through various reagents. Examples include getting she/her pronouns and a female frame, or getting he/him pronouns and a male frame. With this toggle enabled, you may be transformed without warning. Does nothing without feature transformation drugs being enabled."), // Maybe only make it show up if that's the case?
+	)
+	if(owner.prefs.transform_druggable)
+		content_entries += list(list("id" = "body_transform_druggable", "label" = "Enable Body Transformation Drugs", "enabled" = !!owner.prefs.body_transform_druggable, "desc" = "Allows your character's body type and pronouns to be changed through various reagents. Examples include getting she/her pronouns and a female frame, or getting he/him pronouns and a male frame. With this toggle enabled, you may be transformed without warning."))
+	content_entries += list(
 		list("id" = "stat_drainable", "label" = "Enable Erotic Stat and Energy Drain", "enabled" = !!owner.prefs.stat_drainable, "stat_loss_limit" = owner.prefs.stat_drainable ? owner.prefs.stat_drain_max_loss : null, "gnoll_drain_type" = owner.prefs.gnoll_drain_type, "desc" = "Allow giving and receiving stat or energy drain when both players enable it. Giving it requires the matching quirk or innate access. Turning it off clears active stat drain and stops future energy transfers."),
 		list("id" = "manticore_tail_messages", "label" = "Enable Tailmaw Content", "enabled" = !!owner.prefs.manticore_tail_messages, "desc" = "Show flavor messages from your manticore tail when moving or during intimate actions, and see tail maw descriptions when examining others."),
 		list("id" = "hypnosis_content", "label" = "Enable Hypnosis Content", "enabled" = !!owner.prefs.hypnosis_content, "desc" = "Show hypnosis examine text and allow casting and receiving hypnotic spells. Disabling clears your current hypnosis effect."),
@@ -1081,7 +1084,7 @@
 	set category = "Options"
 	set name = "Toggle Body Transformation Drugs"
 	set hidden = 1
-	if(!prefs)
+	if(!prefs?.transform_druggable)
 		return
 	prefs.body_transform_druggable = !prefs.body_transform_druggable
 	prefs.save_preferences()

@@ -733,8 +733,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/preferences/proc/set_oviposition_content(enabled)
 	oviposition_content = !!enabled
-	if(!oviposition_content)
-		accept_egg_implantation = FALSE
 
 /datum/preferences/proc/allows_egg_implantation()
 	return !!(oviposition_content && accept_egg_implantation)
