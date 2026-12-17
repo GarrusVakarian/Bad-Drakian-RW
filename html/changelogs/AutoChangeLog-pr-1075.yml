@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Champions of the Vale now shows the top 20 players in Monthly and Past Months."
