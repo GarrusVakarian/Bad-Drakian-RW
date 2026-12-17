@@ -75,10 +75,12 @@ SUBSYSTEM_DEF(statpanels)
 			target.stat_panel.send_message("remove_stats_tab")
 			target.statbrowser_stats_shown = FALSE
 
+		// Share overrides only across this viewer's synchronous row and thumbnail updates.
+		var/list/turf_overrides = null
 		if((target.mob?.listed_turf || target.watched_browser_turf) && (target.listedturf_dirty || refresh_status))
-			target.update_listed_turf()
+			turf_overrides = target.update_listed_turf()
 		if(target.listedturf_thumbnails_dirty)
-			target.update_listed_turf_thumbnails()
+			target.update_listed_turf_thumbnails(turf_overrides)
 
 		if(!target.holder)
 			if(target.statbrowser_admin_tabs_shown)
@@ -352,11 +354,13 @@ SUBSYSTEM_DEF(statpanels)
 		return
 	listedturf_dirty = FALSE
 	next_listedturf_check = world.time + 2 SECONDS
-	var/list/things = listedturf_things(T)
+	var/list/overrides = listedturf_overrides(T)
+	var/list/things = listedturf_things(T, overrides)
 	if(force || listedturf_changed(T, things))
 		send_listed_turf(T, things)
 	if(length(listedturf_thumbnail_refs))
 		listedturf_thumbnails_dirty = TRUE
+	return overrides
 
 /client/proc/listedturf_overrides(turf/T)
 	. = list()
@@ -367,8 +371,9 @@ SUBSYSTEM_DEF(statpanels)
 /client/proc/can_list_turf_atom(atom/thing, list/overrides)
 	return (!QDELETED(thing) && (thing.mouse_opacity || ismob(thing)) && thing.invisibility <= mob.see_invisible && (ismob(thing) || !(thing in overrides)))
 
-/client/proc/listedturf_things(turf/T)
-	var/list/overrides = listedturf_overrides(T)
+/client/proc/listedturf_things(turf/T, list/overrides = null)
+	if(isnull(overrides))
+		overrides = listedturf_overrides(T)
 	. = list()
 	for(var/atom/thing in T)
 		if(length(.) > STATBROWSER_TURF_HARD_CAP)
@@ -450,7 +455,7 @@ SUBSYSTEM_DEF(statpanels)
 	listedturf_thumbnail_refs = validated
 	listedturf_thumbnails_dirty = TRUE
 
-/client/proc/update_listed_turf_thumbnails()
+/client/proc/update_listed_turf_thumbnails(list/overrides = null)
 	listedturf_thumbnails_dirty = FALSE
 	var/turf/T = watched_browser_turf
 	if(!T || !mob || mob.listed_turf != T || !mob.TurfAdjacent(T) || stat_tab != "Listed Turf")
@@ -461,7 +466,8 @@ SUBSYSTEM_DEF(statpanels)
 	listedturf_appearances = null
 	var/list/urls = list()
 	var/list/changed = list()
-	var/list/overrides = listedturf_overrides(T)
+	if(isnull(overrides) && length(listedturf_thumbnail_refs))
+		overrides = listedturf_overrides(T)
 	for(var/ref in listedturf_thumbnail_refs)
 		var/atom/thing = LAZYACCESS(listedturf_atoms, ref)
 		if(QDELETED(thing))
