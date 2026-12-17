@@ -1091,3 +1091,14 @@
   - admin: Removed inline mute buttons from LOOC and SLOOC admin logs.
   - balance: "Vampires and Thinbloods now spawn with 85\u2013100% of their max vitae\
       \ capacity."
+  mypingishuge:
+  - qol: Champions of the Vale now shows the top 20 players in Monthly and Past Months.
+  - bugfix: Concealing your identity hides the unpaid-tax notice on examine.
+  - rscadd: You can now wear finished and unfinished dildos in the underwear slot.
+  - qol: Type *pat, *hug, *kiss, *lick, *pinch, *slap, or *spit to pick a nearby target.
+      The emote picker now checks reach and closes quietly on cancel.
+  - bugfix: Slap uses the selected body zone when you confirm the target.
+  - qol: Body Transformation Drugs appears only while Feature Transformation Drugs
+      is enabled.
+  - qol: Turning off Oviposition Content pauses egg implantation consent and remembers
+      your choice.

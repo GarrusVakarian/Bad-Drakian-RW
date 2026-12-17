@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Type *pat, *hug, *kiss, *lick, *pinch, *slap, or *spit to pick a nearby target. The emote picker now checks reach and closes quietly on cancel."
-  - bugfix: "Slap uses the selected body zone when you confirm the target."
