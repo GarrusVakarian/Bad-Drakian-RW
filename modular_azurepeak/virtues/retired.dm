@@ -135,3 +135,10 @@
 	desc = "This virtue has been retired - its role now lives in the Background slot (Rogue Alchemist). Pick a new virtue; it grants nothing anymore."
 	unlisted = TRUE
 	retired = TRUE
+
+// Thinblood, a crazy overpowered virtue that gave vampire superpowers to anyone.
+/datum/virtue/thinblood
+	name = "Thinblooded (Retired)"
+	desc = "This virtue has been retired - it was deemed far too powerful. Pick a new virtue; it grants nothing anymore."
+	unlisted = TRUE
+	retired = TRUE
