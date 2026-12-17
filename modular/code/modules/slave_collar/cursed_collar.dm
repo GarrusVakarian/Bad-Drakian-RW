@@ -187,6 +187,11 @@
 	to_chat(user, span_userdanger("You feel the collar being imprinted with your will."))
 
 
+/obj/item/clothing/neck/roguetown/cursed_collar/can_fit_species(mob/living/carbon/human/wearer)
+	if(transferring_binding && wearer.suspended_cursed_collar == src && istype(wearer, /mob/living/carbon/human/species/wildshape))
+		return TRUE
+	return ..()
+
 /obj/item/clothing/neck/roguetown/cursed_collar/equipped(mob/living/carbon/human/user, slot)
 	. = ..()
 	if(slot != SLOT_NECK)
