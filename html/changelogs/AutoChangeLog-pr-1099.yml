@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Long overhead speech keeps name highlights, colors, bold and italics when shortened."
