@@ -1285,3 +1285,5 @@
   - admin: Group admin-only preferences together and clarify how Inquisitiveness works.
   - bugfix: Clicking an offered item's sprite with Punch selected now takes it if
       you have a free active hand.
+  - qol: Type *bow to pick someone to bow to, or choose Bow without a target to bow
+      to the room.
