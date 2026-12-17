@@ -139,9 +139,12 @@ GLOBAL_LIST_EMPTY(signal_flare_codebook)
 	update_gun_icon()
 
 /obj/item/signal_flare_gun/Destroy()
-	if(canister)
-		canister.forceMove(drop_location())
-		canister = null
+	if(!QDELETED(canister) && canister.loc == src)
+		var/atom/destination = drop_location()
+		if(!QDELETED(destination))
+			canister.forceMove(destination)
+	// Parent cleanup deletes any canister still inside the gun.
+	canister = null
 	return ..()
 
 /obj/item/signal_flare_gun/Exited(atom/movable/gone, atom/newLoc)
