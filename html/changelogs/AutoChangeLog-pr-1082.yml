@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Blood Drinker quenches thirst without retching when drinking directly from a bleeding limb."
+  - bugfix: "Gnolls, werewolves, dragons, and other characters that can stomach fresh blood can drink it directly. Familiars can drink blood from a wound or container."
+  - bugfix: "Dullahans can drink blood through a detached head with a valid bite grab."
