@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Players in silk cocoons, storage, graves and handcarts can exchange emotes, subtle emotes and whispers with nearby players. Say, emote and LOOC typing icons appear above the container."
-  - bugfix: "Unconscious occupants can hear adjacent whispers. Subtle emotes and subtle LOOC recheck line of sight when sent."
