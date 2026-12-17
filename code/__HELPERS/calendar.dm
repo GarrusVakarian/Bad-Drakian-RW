@@ -140,6 +140,28 @@ Months 1 - 3: Spring, 4 - 6: Summer, 7 - 9: Autumn, 10 - 12: Winter
 			matches += event
 	return matches
 
+/// Months contain four complete weeks. Include multi-day events that overlap this week.
+/proc/get_weekly_calendar_event_titles()
+	var/list/parts = resolve_ic_date_parts(GLOB.dayspassed)
+	var/today = parts[1]
+	var/week_start = today - ((today - 1) % CALENDAR_DAYS_IN_WEEK)
+	var/list/titles = list()
+	for(var/datum/calendar_event/event in get_calendar_events_for_month(parts[2]))
+		var/last_day = event.recur_day + event.duration_days - 1
+		if(last_day < week_start || event.recur_day >= week_start + CALENDAR_DAYS_IN_WEEK)
+			continue
+		var/timing = "today"
+		if(event.recur_day > today)
+			var/until_start = event.recur_day - today
+			timing = "in [until_start] day[until_start == 1 ? "" : "s"]"
+		else if(last_day < today)
+			var/since_end = today - last_day
+			timing = "[since_end] day[since_end == 1 ? "" : "s"] ago"
+			if(event.duration_days > 1)
+				timing = "ended [timing]"
+		titles += "[event.title] — [timing]"
+	return titles
+
 /proc/get_active_calendar_event_titles()
 	var/list/parts = resolve_ic_date_parts(GLOB.dayspassed)
 	var/list/titles = list()

@@ -137,7 +137,7 @@ SUBSYSTEM_DEF(statpanels)
 	var/ic_date = get_current_ic_date_as_string()
 	if(ic_date != calendar_date)
 		calendar_date = ic_date
-		var/list/calendar_events = get_active_calendar_event_titles()
+		var/list/calendar_events = get_weekly_calendar_event_titles()
 		calendar_label = length(calendar_events) ? "Calendar ([jointext(calendar_events, ", ")])" : "Calendar"
 	global_data += list(
 		list("god", LOWER_TEXT(SSgamemode.storyteller_name), "STORYTELLER: ", SSgamemode.storyteller_name),

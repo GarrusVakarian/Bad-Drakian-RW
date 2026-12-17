@@ -194,6 +194,7 @@ GLOBAL_LIST_INIT(browser_stat_category_overrides, list(
 	/client/verb/stop_sounds_rogue = "Preferences.Audio",
 	/client/verb/toggle_Quiet_Chastity = "",
 	/client/verb/toggle_accent_fonts = "",
+	/client/verb/toggle_body_transform_druggable = "",
 	/client/verb/toggle_cumflation_content = "",
 	/client/verb/toggle_hypnosis_content = "",
 	/client/verb/toggle_options_menu = "Preferences.Options",
