@@ -773,7 +773,16 @@
 	restraint_check = TRUE
 
 
-/datum/emote/living/slap/run_emote(mob/user, params, type_override, intentional)
+/mob/living/carbon/human/verb/emote_slap()
+	set name = "Slap"
+	set category = "Emotes"
+
+	emote("slap", intentional = TRUE, targetted = TRUE)
+
+/datum/emote/living/slap/adjacentaction(mob/user, mob/target)
+	. = ..()
+	if(!user || !target)
+		return
 	message_param = initial(message_param)
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
@@ -785,18 +794,6 @@
 			message_param = "slaps %t's hand!"
 		else if(H.zone_selected == BODY_ZONE_CHEST)
 			message_param = "slaps %t's chest!"
-	..()
-
-/mob/living/carbon/human/verb/emote_slap()
-	set name = "Slap"
-	set category = "Emotes"
-
-	emote("slap", intentional = TRUE, targetted = TRUE)
-
-/datum/emote/living/slap/adjacentaction(mob/user, mob/target)
-	. = ..()
-	if(!user || !target)
-		return
 	if(ishuman(target))
 		var/mob/living/carbon/human/H = target
 		H.fullscreen_redflash("redflash3")
