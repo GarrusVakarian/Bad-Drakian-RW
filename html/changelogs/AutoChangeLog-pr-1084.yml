@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - rscadd: "Player-controlled humanoid NPCs now have all six right-click combat intents in the standard order and gain Combat Aware."
