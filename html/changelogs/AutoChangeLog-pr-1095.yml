@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "Deadite bites and chewing wounds now have a 10% infection chance. Further bites no longer hasten transformation."
