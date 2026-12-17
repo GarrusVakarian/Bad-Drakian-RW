@@ -87,25 +87,62 @@
 /datum/chatmessage/proc/on_parent_qdel()
 	qdel(src)
 
-/// Shorten maptext without splitting an HTML entity or a Unicode character.
+/// Shorten maptext by visible characters while keeping entities and formatting intact.
 /datum/chatmessage/proc/clip_text(text, max_length)
+	max_length = round(max_length)
 	if(length_char(text) <= max_length)
 		return text
 
-	var/static/regex/html_entity = new(@"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
+	// Scan whole tags (including quoted attributes) and entities before counting text.
+	var/static/regex/markup = new(@"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);|<(/?)([A-Za-z][A-Za-z0-9]*)(?=[\s/>])(?:[^<>\x22']|\x22[^\x22]*\x22|'[^']*')*>")
+	var/static/list/standalone_tags = list("br", "hr", "img", "wbr")
+	var/list/open_tags
 	var/start = 1
-	var/entity_start
-	while((entity_start = html_entity.Find(text, start)))
-		var/preceding_length = length_char(copytext(text, start, entity_start))
-		if(preceding_length >= max_length)
-			break
-		max_length -= preceding_length + 1
-		start = entity_start + length(html_entity.match)
+	var/token_start
+	var/cutoff
 
-	var/tail = copytext(text, start)
-	if(length_char(tail) <= max_length)
-		return text
-	return copytext(text, 1, start) + copytext_char(tail, 1, max_length + 1) + "..."
+	while((token_start = markup.Find(text, start)))
+		var/plain_text = copytext(text, start, token_start)
+		var/plain_length = length_char(plain_text)
+		if(plain_length > max_length)
+			if(!cutoff)
+				cutoff = start + length(copytext_char(plain_text, 1, max_length + 1))
+			break
+		max_length -= plain_length
+		if(!max_length && !cutoff)
+			cutoff = token_start
+
+		var/token = markup.match
+		var/token_end = token_start + length(token)
+		var/tag = copytext(token, 1, 2) == "<" ? LOWER_TEXT(markup.group[2]) : null
+		if(!tag || (tag in standalone_tags))
+			// An entity, line break or image occupies one position in the visible text.
+			if(!max_length)
+				break
+			max_length--
+			if(!max_length)
+				cutoff = token_end
+		else if(max_length)
+			if(markup.group[1] == "/")
+				for(var/index = length(open_tags); index > 0; index--)
+					if(open_tags[index] == tag)
+						open_tags.Cut(index, index + 1)
+						break
+			else if(copytext(token, -2) != "/>")
+				LAZYADD(open_tags, tag)
+		start = token_end
+
+	if(!token_start)
+		var/tail = copytext(text, start)
+		if(length_char(tail) <= max_length)
+			return text
+		if(!cutoff)
+			cutoff = start + length(copytext_char(tail, 1, max_length + 1))
+
+	var/clipped = copytext(text, 1, cutoff) + "..."
+	for(var/index = length(open_tags); index > 0; index--)
+		clipped += "</[open_tags[index]]>"
+	return clipped
 
 /**
  * Generates a chat message image representation
