@@ -323,7 +323,8 @@
 			playsound_erp(src, 'sound/misc/mat/bed damage.ogg', broken_percentage>>2, TRUE, travel = SOUND_TRAVEL_LEAKING)
 
 /obj/structure/bed/rogue/OnCrafted(dirin)
-	dirin = turn(dirin, 180)
+	if(dirin != EAST && dirin != WEST)
+		dirin = turn(dirin, 180)
 	. = ..(dirin)
 	update_icon()
 
