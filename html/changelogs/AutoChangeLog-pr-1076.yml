@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Body Transformation Drugs appears only while Feature Transformation Drugs is enabled."
+  - qol: "Turning off Oviposition Content pauses egg implantation consent and remembers your choice."
