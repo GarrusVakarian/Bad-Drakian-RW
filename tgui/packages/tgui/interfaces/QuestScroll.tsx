@@ -347,6 +347,20 @@ export const QuestScroll = () => {
         <div style={parchment}>
           {data.title && <div style={titleHint}>{data.title}</div>}
 
+          {!!data.split_count && (
+            <div>
+              Reward split {data.split_count} ways. Amounts below are estimates
+              for the whole fellowship. Each share is taxed separately. Unbanked
+              shares and change go to a registered member.
+            </div>
+          )}
+          {!!data.pending_defenders && (
+            <div>
+              For shared rewards, gather within seven tiles of the site before
+              the first wave.
+            </div>
+          )}
+
           {!!bearer && !!data.is_notorious && (
             <BountyHeader
               reward={reward}

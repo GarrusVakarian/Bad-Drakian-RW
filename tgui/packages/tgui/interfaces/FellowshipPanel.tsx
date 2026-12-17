@@ -12,6 +12,7 @@ type Member = {
 };
 
 type OutgoingInvite = {
+  ref: string;
   name: string;
   expires_at: number;
 };
@@ -35,6 +36,7 @@ type FellowshipData = {
   // In fellowship
   fellowship_name?: string;
   is_leader?: BooleanLike;
+  split_rewards?: BooleanLike;
   leader_name?: string | null;
   leader_present?: BooleanLike;
   members?: Member[];
@@ -171,9 +173,19 @@ const FellowshipView = () => {
       </Stack.Item>
       <Stack.Item>
         <Section title="Shared Contracts">
-          Any member may turn in a fellow&apos;s completed contract at the Grand
-          Contract Ledger, even if the holder has fallen. The reward is credited
-          to whoever hands it in, using their own tax exemption status, if any.
+          <Button.Checkbox
+            checked={!!data.split_rewards}
+            disabled={!isLeader}
+            onClick={() => act('toggle_rewards')}
+          >
+            Split contract rewards
+          </Button.Checkbox>
+          <div>
+            Any member may turn in a completed contract. Shares go to members
+            at signing, or to nearby defenders when the first wave starts.
+            With splitting off, new contracts pay the person turning them in
+            or the bearer for field payments.
+          </div>
         </Section>
       </Stack.Item>
       <Stack.Item grow>
@@ -221,7 +233,7 @@ const FellowshipView = () => {
             ) : (
               <Table>
                 {outgoing.map((inv) => (
-                  <Table.Row key={inv.name}>
+                  <Table.Row key={inv.ref}>
                     <Table.Cell>
                       {inv.name}
                       <span style={{ opacity: 0.6 }}>
@@ -232,7 +244,7 @@ const FellowshipView = () => {
                     <Table.Cell collapsing>
                       <Button
                         icon="times"
-                        onClick={() => act('rescind', { name: inv.name })}
+                        onClick={() => act('rescind', { ref: inv.ref })}
                       >
                         Rescind
                       </Button>

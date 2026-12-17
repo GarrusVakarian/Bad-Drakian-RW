@@ -50,6 +50,7 @@
 	var/list/living = F.get_members()
 	var/mob/living/lead = F.get_leader()
 	data["in_fellowship"] = TRUE
+	data["split_rewards"] = F.split_rewards
 	data["fellowship_name"] = F.name
 	data["is_leader"] = (lead == holder)
 	data["leader_name"] = lead ? lead.real_name : null
@@ -63,11 +64,12 @@
 		))
 	data["members"] = member_data
 	var/list/invite_data = list()
-	for(var/invitee_name in F.pending_invites)
-		var/list/entry = F.pending_invites[invitee_name]
+	for(var/datum/weakref/invitee_ref as anything in F.pending_invites)
+		var/list/entry = F.pending_invites[invitee_ref]
 		invite_data += list(list(
-			"name" = invitee_name,
-			"expires_at" = entry[1],
+			"name" = entry["target"],
+			"ref" = REF(invitee_ref),
+			"expires_at" = entry["expires"],
 		))
 	data["outgoing_invites"] = invite_data
 	return data
@@ -76,20 +78,19 @@
 	var/list/invites = list()
 	for(var/datum/weakref/W as anything in user.incoming_fellowship_invites.Copy())
 		var/datum/fellowship/F = W.resolve()
-		if(QDELETED(F) || !(user.real_name in F.pending_invites))
+		if(QDELETED(F) || !(WEAKREF(user) in F.pending_invites))
 			user.incoming_fellowship_invites -= W
 			continue
-		var/list/entry = F.pending_invites[user.real_name]
-		if(entry[1] < world.time)
-			F.remove_pending_invite(user.real_name)
+		var/list/entry = F.pending_invites[WEAKREF(user)]
+		if(entry["expires"] < world.time)
+			F.remove_pending_invite(WEAKREF(user))
 			continue
-		var/mob/living/lead = F.get_leader()
 		invites += list(list(
 			"fellowship_name" = F.name,
-			"leader_name" = lead ? lead.real_name : "Unknown",
+			"leader_name" = entry["inviter"],
 			"member_count" = length(F.get_members()),
 			"max_members" = FELLOWSHIP_MAX_MEMBERS,
-			"expires_at" = entry[1],
+			"expires_at" = entry["expires"],
 			"ref" = REF(F),
 		))
 	return invites
@@ -99,6 +100,13 @@
 	if(.)
 		return
 	switch(action)
+		if("toggle_rewards")
+			var/datum/fellowship/F = holder.current_fellowship
+			if(F?.is_leader(holder))
+				F.split_rewards = !F.split_rewards
+				F.notify_members(F.split_rewards ? "Contract rewards will be shared." : "New contracts will pay a single recipient.")
+				F.push_updates()
+			return TRUE
 		if("create")
 			return handle_create(params)
 		if("leave")
@@ -120,7 +128,7 @@
 	var/raw = params["name"]
 	if(!raw)
 		raw = tgui_input_text(holder, "Name your fellowship:", "Fellowship", max_length = FELLOWSHIP_NAME_MAX_LEN)
-	if(!raw)
+	if(!raw || QDELETED(holder) || holder.current_fellowship || istype(holder, /mob/living/carbon/human/species/skeleton/npc))
 		return TRUE
 	var/candidate = trim(raw)
 	if(length(candidate) < FELLOWSHIP_NAME_MIN_LEN)
@@ -167,7 +175,7 @@
 	for(var/mob/living/carbon/human/H in view(7, holder))
 		if(H == holder)
 			continue
-		if(H.current_fellowship)
+		if(H.current_fellowship || istype(H, /mob/living/carbon/human/species/skeleton/npc))
 			continue
 		if(F.has_member(H))
 			continue
@@ -207,7 +215,9 @@
 	var/datum/fellowship/F = holder.current_fellowship
 	if(!F || !F.is_leader(holder))
 		return TRUE
-	F.rescind_invite(holder, params["name"])
+	var/datum/weakref/invitee_ref = locate(params["ref"]) in F.pending_invites
+	if(invitee_ref)
+		F.rescind_invite(holder, invitee_ref)
 	return TRUE
 
 /datum/fellowship_ui/proc/handle_accept(list/params)

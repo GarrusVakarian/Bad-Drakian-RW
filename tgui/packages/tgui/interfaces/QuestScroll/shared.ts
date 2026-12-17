@@ -3,6 +3,8 @@ import type { BooleanLike } from 'tgui-core/react';
 
 export type QuestScrollData = {
   empty?: BooleanLike;
+  split_count?: number;
+  pending_defenders?: BooleanLike;
   title?: string;
   realm_name?: string;
   ruler_title?: string;

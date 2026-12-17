@@ -216,6 +216,8 @@
 		fail_quest("landmark_lost")
 		return
 	current_wave = wave_num
+	if(wave_num == 1)
+		lock_payout_roster(quest_receiver_reference?.resolve(), get_turf(landmark))
 	var/defenders = count_defenders(landmark)
 	max_defenders_seen = max(max_defenders_seen, defenders)
 	tp_budget = wave_tp_budget(defenders)
@@ -387,45 +389,32 @@
 	var/mob/coin_recipient
 	var/payout = round(reward_amount * reward_turnout_mult())
 	if(payout > 0)
-		if(lead && SStreasury.has_account(lead))
-			var/datum/fund/lead_account = SStreasury.get_account(lead)
-			if(SStreasury.mint(lead_account, payout, "Blockade defense reward ([quest_giver_name || "Crown"] -> [lead.real_name])"))
-				coin_recipient = lead
-			var/tax_amt = 0
-			if(!levy_exempt)
-				tax_amt = SStreasury.apply_tax(lead_account, payout, TAX_CATEGORY_CONTRACT_LEVY, "Blockade defense")
-				if(tax_amt > 0)
-					record_featured_stat(FEATURED_STATS_TAX_PAYERS, lead, tax_amt)
-					record_round_statistic(STATS_TAXES_COLLECTED, tax_amt)
+		coin_recipient = pay_defenders(payout, lead, "Blockade defense reward", TAX_CATEGORY_CONTRACT_LEVY)
+		if(coin_recipient)
 			record_round_statistic(STATS_BLOCKADE_REWARDS_PAID, payout)
-			announce_to_bearer("The final wave breaks. The rewards have been transferred to your account. Gross: [payout] mammons. Tax: [tax_amt] mammons. Net: [payout - tax_amt] mammons.")
-		else
-			SStreasury.mint(SStreasury.discretionary_fund, payout, "Blockade defense reward (unbanked bearer)")
-			announce_to_bearer("The final wave breaks. The Crown holds your share - return to the Nerve Master to collect.")
 	else
 		announce_to_bearer("The final wave breaks. This was a Request - no reward is due.")
 	var/datum/threat_region/TR = SSregionthreat.get_region(region)
 	if(TR && TR.banditry_hoard > 0)
 		var/spoils = TR.banditry_hoard
 		TR.banditry_hoard = 0
-		if(lead && SStreasury.has_account(lead))
-			var/datum/fund/spoils_account = SStreasury.get_account(lead)
-			if(SStreasury.mint(spoils_account, spoils, "Recovered Spoils ([region])"))
-				coin_recipient = lead
-			var/spoils_tax = SStreasury.apply_tax(spoils_account, spoils, TAX_CATEGORY_RECOVERED_SPOILS, region)
-			if(spoils_tax > 0)
-				record_featured_stat(FEATURED_STATS_TAX_PAYERS, lead, spoils_tax)
-				record_round_statistic(STATS_TAXES_COLLECTED, spoils_tax)
-			announce_to_bearer("The bandits' hoard is seized - [spoils] mammons of stolen coin. The Crown claims [spoils_tax] as Recovered Spoils. Net: [spoils - spoils_tax] mammons.")
-		else
-			SStreasury.mint(SStreasury.discretionary_fund, spoils, "Recovered Spoils (unbanked bearer, [region])")
-			announce_to_bearer("The bandits' hoard of [spoils] mammons is seized in the Crown's name.")
+		coin_recipient = pay_defenders(spoils, lead, "Recovered Spoils ([region])", TAX_CATEGORY_RECOVERED_SPOILS)
 		GLOB.azure_round_stats[STATS_BANDITRY_HOARD_OUTSTANDING] = SSeconomy.total_banditry_hoard()
 	if(cleared_blockade || quest_type == QUEST_HOARD_RECOVERY)
 		award_defender_triumphs(coin_recipient)
 	var/obj/item/quest_writ/S = quest_scroll
 	if(S && !QDELETED(S))
 		qdel(S)
+
+/datum/quest/kill/blockade_defense/proc/pay_defenders(amount, mob/lead, reason, category)
+	var/list/shares = reward_shares(amount, lead)
+	if(!length(shares))
+		SStreasury.mint(SStreasury.discretionary_fund, amount, "[reason] (unbanked defenders)")
+		announce_to_bearer("The Crown has taken the [amount] mammon as no defender had a registered account.")
+		return
+	for(var/mob/payee as anything in shares)
+		pay_share(payee, shares[payee], reason, category)
+	return (lead in shares) ? lead : shares[1]
 
 // The on-request Hoard Recovery: a writ raised at the Grand Contract Ledger (by a
 // Fellowship's own pledge, or commissioned by the Steward) once a region's banditry hoard
