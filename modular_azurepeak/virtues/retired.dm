@@ -142,3 +142,4 @@
 	desc = "This virtue has been retired - it was deemed far too powerful. Pick a new virtue; it grants nothing anymore."
 	unlisted = TRUE
 	retired = TRUE
+
