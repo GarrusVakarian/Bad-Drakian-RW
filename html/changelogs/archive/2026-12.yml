@@ -1263,3 +1263,5 @@
       both Quicksilver Poultice recipes.
   - qol: The OOC tab groups Light-Hearted Fight, Lewd Fight, and Emote Battle under
       one Combat Invite picker.
+  - balance: Deadite bites and chewing wounds now have a 10% infection chance. Further
+      bites no longer hasten transformation.
