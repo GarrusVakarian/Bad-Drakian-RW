@@ -2,6 +2,8 @@
 #define VITAE_LEVEL_HUNGRY 250
 #define VITAE_LEVEL_FED 500
 
+#define VITAE_SPAWN_MIN_PERCENT 85
+
 #define BLOOD_PREFERENCE_ALL (BLOOD_PREFERENCE_RATS | BLOOD_PREFERENCE_HOLY | BLOOD_PREFERENCE_SLEEPING | BLOOD_PREFERENCE_LIVING | BLOOD_PREFERENCE_FANCY)
 
 #define BLOOD_PREFERENCE_DEAD (1<<0)
@@ -86,7 +88,6 @@ GLOBAL_LIST_INIT(vampire_sight_capture_planes, list(
 
 /// Vitae cap of the thinblooded
 #define THINBLOOD_MAX_VITAE 1000
-#define THINBLOOD_START_VITAE 500
 /// Vitae lost every life tick
 #define THINBLOOD_VITAE_DRAIN 0.1
 /// Vitae per sip from the living, multiplied by CLIENT_VITAE_MULTIPLIER for anyone with a mind

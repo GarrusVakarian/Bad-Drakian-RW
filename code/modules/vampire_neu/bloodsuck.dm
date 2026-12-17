@@ -100,7 +100,6 @@
 	original_mind?.transfer_to(src, TRUE)
 	var/datum/antagonist/vampire/new_antag = new /datum/antagonist/vampire(incoming_clan = sire.clan, forced_clan = TRUE, generation = sire_generation - 1)
 	mind?.add_antag_datum(new_antag)
-	adjust_bloodpool(500)
 	remove_sleep_depravation(TRUE)
 
 /mob/living/carbon/human/proc/prompt_vampire_conversion()
