@@ -83,7 +83,6 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	owner.current.adjust_bloodpool()
 	if(ishuman(owner.current))
 		var/mob/living/carbon/human/vampdude = owner.current
-		vampdude.shed_thin_blood()
 		vampdude.AddComponent(/datum/component/vampirism, generation)
 		vampdude.hud_used?.shutdown_bloodpool()
 		vampdude.hud_used?.initialize_bloodpool()

@@ -3380,7 +3380,6 @@
 #include "code\modules\vampire_neu\death_knight.dm"
 #include "code\modules\vampire_neu\frenzy.dm"
 #include "code\modules\vampire_neu\living_modifications.dm"
-#include "code\modules\vampire_neu\thinblood.dm"
 #include "code\modules\vampire_neu\torpor.dm"
 #include "code\modules\vampire_neu\torpor_effect.dm"
 #include "code\modules\vampire_neu\vampire.dm"
