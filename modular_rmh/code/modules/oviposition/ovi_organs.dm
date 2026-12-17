@@ -134,7 +134,7 @@
 /// Filter bystanders while keeping the usual visibility rules and personal action feedback.
 /mob/proc/oviposition_visible_message(message, self_message, vision_distance = DEFAULT_MESSAGE_RANGE)
 	var/list/excluded = list()
-	for(var/mob/viewer in hearers(vision_distance, src))
+	for(var/mob/viewer in get_local_message_hearers(vision_distance))
 		if(viewer != src && viewer.client && !viewer.can_view_oviposition())
 			excluded += viewer
 	visible_message(message, self_message, vision_distance = vision_distance, ignored_mobs = excluded)

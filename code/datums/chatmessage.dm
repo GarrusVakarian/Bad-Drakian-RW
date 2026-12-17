@@ -28,6 +28,8 @@
 	var/image/message
 	/// The speaker used for message replacement, even if the image follows a temporary sprite.
 	var/atom/message_loc
+	/// Restore the usual height when a speaker leaves a shared container.
+	var/base_pixel_y
 	/// The client who heard this message
 	var/client/owned_by
 	/// Contains the scheduled destruction time
@@ -228,11 +230,25 @@
 	message.alpha = 0
 	var/list/indicator_offset = get_mob_indicator_offset(message_loc)
 	message.pixel_x = indicator_offset[1]
-	message.pixel_y = owner.bound_height * 0.95 + indicator_offset[2]
+	base_pixel_y = owner.bound_height * 0.95 + indicator_offset[2]
 	message.maptext_width = CHAT_MESSAGE_WIDTH
 	message.maptext_height = mheight
 	message.maptext_x = (CHAT_MESSAGE_WIDTH - owner.bound_width) * -0.5
 	message.maptext = complete_text
+	position_chat_image(anchor)
+
+/// Stack only messages that this client can see on the same shared object.
+/datum/chatmessage/proc/position_chat_image(atom/anchor)
+	message.loc = anchor
+	message.pixel_y = base_pixel_y
+	if(!istype(anchor, /obj/structure/closet) && !istype(anchor, /obj/structure/handcart))
+		return
+	var/next_y = base_pixel_y + message.maptext_height
+	for(var/other in owned_by?.seen_messages)
+		for(var/datum/chatmessage/line as anything in owned_by.seen_messages[other])
+			if(line != src && line.message?.loc == anchor)
+				line.message.pixel_y = next_y
+				next_y += line.message.maptext_height
 
 /**
  * Applies final animations to overlay CHAT_MESSAGE_EOL_FADE deciseconds prior to message deletion

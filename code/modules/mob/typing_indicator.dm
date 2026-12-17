@@ -7,6 +7,8 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 /mob
 	/// Temporary visual that represents this mob while its real sprite is hidden.
 	var/atom/overhead_indicator_anchor
+	/// Separate visuals survive cargo icon updates and simultaneous typing in shared containers.
+	var/obj/effect/overlay/typing_indicator/container_indicator
 
 /mob/proc/set_overhead_indicator_anchor(atom/new_anchor)
 	var/atom/previous_anchor = overhead_indicator_anchor || src
@@ -16,28 +18,50 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 		return
 	var/atom/draw_anchor = QDELETED(current_anchor) ? null : current_anchor
 	for(var/datum/chatmessage/chat as anything in active_runechat_messages)
-		chat.message.loc = draw_anchor
+		chat.position_chat_image(draw_anchor)
 	if(!typing_indicator_current)
 		return
-	previous_anchor.remove_alt_appearance("blind_typing")
-	previous_anchor.cut_overlay(typing_indicator_current)
+	detach_typing_indicator(previous_anchor)
 	if(draw_anchor)
 		attach_typing_indicator(draw_anchor)
 
 /mob/proc/attach_typing_indicator(atom/anchor)
-	anchor.add_overlay(typing_indicator_current)
+	if(istype(anchor, /obj/structure/closet) || istype(anchor, /obj/structure/handcart))
+		var/obj/structure/container = anchor
+		container_indicator = new(null)
+		container_indicator.appearance = typing_indicator_current
+		var/list/used_offsets = list()
+		for(var/obj/effect/overlay/typing_indicator/other in container.vis_contents)
+			used_offsets += other.pixel_x
+		while(container_indicator.pixel_x in used_offsets)
+			container_indicator.pixel_x += 12
+		container.vis_contents += container_indicator
+	else
+		anchor.add_overlay(typing_indicator_current)
 	update_blind_typing_indicator(anchor)
+
+/mob/proc/detach_typing_indicator(atom/anchor)
+	anchor.remove_alt_appearance(container_indicator ? "blind_typing_[REF(src)]" : "blind_typing")
+	if(container_indicator)
+		var/obj/structure/container = anchor
+		container.vis_contents -= container_indicator
+		QDEL_NULL(container_indicator)
+	else
+		anchor.cut_overlay(typing_indicator_current)
 
 /mob/proc/update_blind_typing_indicator(atom/anchor)
 	// Client images can ignore their anchor's invisibility. Keep the ordinary overlay for hidden speakers.
+	var/key_name = container_indicator ? "blind_typing_[REF(src)]" : "blind_typing"
 	if(max(invisibility, anchor.invisibility) > SEE_INVISIBLE_LIVING)
-		anchor.remove_alt_appearance("blind_typing")
+		anchor.remove_alt_appearance(key_name)
 		return
 	var/image/blind_indicator = image(loc = anchor)
 	blind_indicator.appearance = typing_indicator_current
+	if(container_indicator)
+		blind_indicator.pixel_x = container_indicator.pixel_x
 	blind_indicator.plane = HUD_PLANE
 	blind_indicator.appearance_flags |= KEEP_APART
-	anchor.add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/blind_typing, "blind_typing", blind_indicator, NONE)
+	anchor.add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/blind_typing, key_name, blind_indicator, NONE)
 
 /// Keep the HUD copy in sync with invisibility changes during an active typing session.
 /mob/proc/set_mob_invisibility(new_invisibility)
@@ -97,11 +121,9 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
  * Removes typing indicator. reason, if given, is appended to the stopped typing log entry.
  */
 /mob/proc/clear_typing_indicator(reason)
-	var/atom/anchor = QDELETED(overhead_indicator_anchor) ? src : overhead_indicator_anchor
-	anchor.remove_alt_appearance("blind_typing")
 	if(typing_indicator_current)
+		detach_typing_indicator(overhead_indicator_anchor || src)
 		log_message("stopped typing[reason ? " ([reason])" : ""]", LOG_ATTACK, log_globally = FALSE)
-	anchor.cut_overlay(typing_indicator_current)
 	update_vision_cone()
 	typing_indicator_current = null
 	if(typing_indicator_timerid)
