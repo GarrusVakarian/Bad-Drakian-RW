@@ -36,7 +36,7 @@
 	thinblood.AddComponent(/datum/component/sunlight_vulnerability, damage = THINBLOOD_SUN_DAMAGE, drain = THINBLOOD_SUN_DRAIN)
 	thinblood.AddComponent(/datum/component/vampire_disguise/thinblood, 0, THINBLOOD_DISGUISE_VITAE)
 	thinblood.AddComponent(/datum/component/vitae_blood, THINBLOOD_VITAE_PER_BLOOD_LOST)
-	thinblood.set_bloodpool(THINBLOOD_START_VITAE)
+	thinblood.set_bloodpool(thinblood.get_maxbloodpool() * rand(VITAE_SPAWN_MIN_PERCENT, 100) / 100)
 	blood_skill_granted = max(0, SKILL_LEVEL_APPRENTICE - thinblood.get_skill_level(/datum/skill/magic/blood))
 	thinblood.adjust_skillrank_up_to(/datum/skill/magic/blood, SKILL_LEVEL_APPRENTICE, TRUE)
 	to_chat(thinblood, span_bloody("My thin blood stirs. I must drink of the living, shun the sun and silver, and find a coffin to rest in."))

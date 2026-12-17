@@ -45,13 +45,15 @@
 	H.forceMove(pick(GLOB.vlord_starts))
 	H.add_credit()
 
+/datum/antagonist/vampire/lord/after_gain()
+	owner.current.adjust_maxbloodpool(3000)
+	return ..()
+
 /datum/antagonist/vampire/lord/proc/apply_lord_bonuses(mob/living/carbon/human/H)
 	lord_bonus_body = WEAKREF(H)
 	was_ambushable = H.ambushable
 	H.ambushable = FALSE
 	add_verb(H, /mob/living/carbon/human/proc/demand_submission)
-	H.adjust_maxbloodpool(3000)
-	H.adjust_bloodpool(3000)
 	add_lord_stat_bonus(H)
 
 /datum/antagonist/vampire/lord/proc/add_lord_stat_bonus(mob/living/body)
