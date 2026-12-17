@@ -460,7 +460,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/crt = FALSE
 	var/grain = TRUE
-	var/enable_new_stat_panel = FALSE
+	var/enable_new_stat_panel = TRUE
 	var/standardize_own_sprite = FALSE
 	var/dnr_pref = FALSE
 
