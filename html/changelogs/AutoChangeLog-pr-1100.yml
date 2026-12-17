@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Clicking an offered item's sprite with Punch selected now takes it if you have a free active hand."
