@@ -1,0 +1,5 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - image: "Fixed the west-facing Large flaccid humanoid pintle sprite."
+  - bugfix: "Fixed the gilded visored sallet being invisible when worn."
