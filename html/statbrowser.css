@@ -503,6 +503,7 @@ img {
 
 .turf-entry {
 	position: relative;
+	min-height: 16px;
 	display: flex;
 	align-items: center;
 	gap: 0.25rem;
@@ -512,8 +513,7 @@ img {
 	cursor: pointer;
 }
 
-.turf-entry.truncated:hover::after,
-.turf-entry.turf-big:hover::after {
+.turf-entry.truncated:hover::after {
 	content: attr(data-fullname);
 	position: absolute;
 	left: 0;
@@ -564,19 +564,7 @@ img {
 	letter-spacing: 0.05em;
 }
 
-.turf-big-grid {
-	display: flex;
-	flex-wrap: wrap;
-	gap: 0.25rem;
-	font-size: 1rem;
-}
-
-.turf-icon-placeholder {
-	outline: 1px dashed var(--line-border);
-	outline-offset: -3px;
-}
-
-img.turf-big-icon {
+.turf-furniture .turf-icon {
 	cursor: crosshair;
 }
 

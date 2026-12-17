@@ -668,11 +668,13 @@ function turf_button(e) {
   return e.button == 1 ? 'middle' : e.button == 2 ? 'right' : 'left';
 }
 
-function turf_icon_offset(e, img) {
-  if (!img || !img.classList || !img.classList.contains('turf-big-icon')) {
-    return '';
+function turf_icon_offset(e, target) {
+  if (!target?.closest('.turf-furniture')) return '';
+  // Names and row padding aim at the center, even when no preview is loaded.
+  if (!target.classList.contains('turf-icon')) {
+    return ';statpanel_item_x=0.500;statpanel_item_y=0.500';
   }
-  var rect = img.getBoundingClientRect();
+  var rect = target.getBoundingClientRect();
   var fx = (e.clientX - rect.left) / rect.width;
   var fy = 1 - (e.clientY - rect.top) / rect.height;
   if (fx < 0 || fx > 1 || fy < 0 || fy > 1) return '';
@@ -794,7 +796,7 @@ function draw_listedturf() {
     heading.className = 'turf-section-title';
     heading.textContent = title;
     const grid = document.createElement('div');
-    grid.className = kind === 'furniture' ? 'turf-big-grid' : 'turf-grid';
+    grid.className = 'turf-grid';
     wrapper.append(heading, grid);
     statcontentdiv.appendChild(wrapper);
     turfGrids[kind] = grid;
@@ -817,15 +819,14 @@ function make_turf_entry(ref) {
   const node = document.createElement('div');
   node.oncontextmenu = e => e.preventDefault();
   const image = document.createElement('img');
-  const placeholder = document.createElement('span');
+  image.className = 'turf-icon';
   const name = document.createElement('span');
   image.draggable = false;
   image.onerror = iconError;
   image.onload = iconLoad;
-  placeholder.style.display = '';
   image.style.display = 'none';
   name.className = 'link turf-name';
-  node.append(image, placeholder, name);
+  node.append(image, name);
   if (ref) {
     node.dataset.ref = ref;
     image.id = ref;
@@ -843,19 +844,16 @@ function make_turf_entry(ref) {
       return false;
     };
   }
-  return { node, image, placeholder, name, section: 'top' };
+  return { node, image, name, section: 'top' };
 }
 
 function update_turf_entry(entry, [name, , self, section]) {
-  const big = section === 'furniture';
   entry.section = section || 'top';
   entry.node.className =
-    'turf-entry' + (self ? ' turf-self' : '') + (big ? ' turf-big' : '');
+    'turf-entry' +
+    (self ? ' turf-self' : '') +
+    (section === 'furniture' ? ' turf-furniture' : '');
   entry.node.setAttribute('data-fullname', name);
-  entry.image.className = big ? 'turf-icon turf-big-icon' : 'turf-icon';
-  entry.placeholder.className =
-    'turf-icon turf-icon-placeholder' + (big ? ' turf-big-icon' : '');
-  entry.name.style.display = big ? 'none' : '';
   entry.name.textContent = name;
 }
 
@@ -863,14 +861,12 @@ function set_turf_thumbnail(entry, url) {
   const image = entry.image;
   if (url) {
     image.style.display = '';
-    entry.placeholder.style.display = 'none';
     image.setAttribute('data-origin', url);
     image.setAttribute('data-attempts', '0');
     image.src = southedimages[url] || url;
   } else {
     image.style.display = 'none';
     image.removeAttribute('src');
-    entry.placeholder.style.display = '';
   }
 }
 
