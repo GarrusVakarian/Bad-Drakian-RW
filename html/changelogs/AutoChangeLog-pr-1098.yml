@@ -1,0 +1,8 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Add a customizable Stat Panel with verb search. Open the chat settings cog to adjust tabs and font sizes."
+  - rscadd: "Add a Calendar button to Round Info showing active in-game holidays."
+  - rscadd: "Enable the new Stat Panel by default. Switch back to classic under Preferences > Options > Toggles > Visuals."
+  - qol: "Show 20x20 thumbnails and plain item names in the new Alt-right-click tile list."
+  - admin: "Group admin-only preferences together and clarify how Inquisitiveness works."
