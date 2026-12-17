@@ -621,9 +621,8 @@
 	if(!ishuman(user) || !user.canUseTopic(src, BE_CLOSE) || obj_broken)
 		return
 	var/obj/item/I = user.get_active_held_item()
-	if(istype(I, /obj/item/roguekey))
-		var/obj/item/roguekey/K = I
-		if(K.lockid != keycontrol)
+	if(istype(I, /obj/item/roguekey) || istype(I, /obj/item/storage/keyring))
+		if(!key_fits(I))
 			to_chat(user, span_warning("Wrong key."))
 			return
 		anchored = !anchored
