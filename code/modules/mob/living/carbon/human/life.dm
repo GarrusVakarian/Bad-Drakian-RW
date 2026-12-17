@@ -51,6 +51,21 @@
 	. = ..()
 	if(client?.standardizes_own_sprite())
 		sync_standardized_sprite()
+	if(client)
+		if(!(rmb_intent?.type in get_rmb_intents()))
+			swap_rmb_intent(num = 1)
+		// Goblin role bodies share the NPC body type but can spawn with AI off.
+		if(mode != NPC_AI_OFF || initial(mode) != NPC_AI_OFF || istype(src, /mob/living/carbon/human/species/goblin))
+			ADD_TRAIT(src, TRAIT_COMBAT_AWARE, TRAIT_NPC_PLAYER_CONTROL)
+
+/mob/living/carbon/human/Logout()
+	REMOVE_TRAIT(src, TRAIT_COMBAT_AWARE, TRAIT_NPC_PLAYER_CONTROL)
+	// Return an exclusive player intent to an AI-compatible stance on release.
+	if(rmb_intent && !(rmb_intent.type in possible_rmb_intents))
+		rmb_intent = null
+		if(length(possible_rmb_intents))
+			swap_rmb_intent(type = possible_rmb_intents[1])
+	return ..()
 
 /mob/living/carbon/human/Life()
 	if (notransform)
