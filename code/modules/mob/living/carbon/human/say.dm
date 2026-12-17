@@ -8,10 +8,15 @@
 		. = ..()
 
 /mob/living/carbon/human/check_emote(message, forced)
-	// Strip All is a timed IC action and uses the verb's own eligibility checks.
-	if(!forced && LOWER_TEXT(message) == "*strip")
-		INVOKE_ASYNC(src, PROC_REF(strip_own_clothing))
-		return TRUE
+	if(!forced && copytext_char(message, 1, 2) == "*")
+		switch(LOWER_TEXT(message))
+			if("*strip")
+				// Strip All is a timed IC action and uses the verb's own eligibility checks.
+				INVOKE_ASYNC(src, PROC_REF(strip_own_clothing))
+				return TRUE
+			if("*pat", "*hug", "*kiss", "*lick", "*pinch", "*slap", "*spit")
+				emote(copytext_char(message, 2), intentional = TRUE, targetted = TRUE)
+				return TRUE
 	return ..()
 
 /mob/living/carbon/human/GetVoice()

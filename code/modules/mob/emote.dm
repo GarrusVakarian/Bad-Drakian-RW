@@ -1,5 +1,7 @@
 //The code execution of the emote datum is located at code/datums/emotes.dm
 /mob/proc/emote(act, m_type = null, message = null, intentional = FALSE, forced = FALSE, targetted = FALSE, custom_me = FALSE, animal = FALSE, suppress_chat = FALSE, anthro_noise = FALSE, travel = null, erp = FALSE, voice_color)
+	if(targetted && emote_target_picker_open)
+		return
 	var/oldact = act
 	act = LOWER_TEXT(act)
 	var/param = message

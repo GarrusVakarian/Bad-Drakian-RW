@@ -271,6 +271,7 @@
 
 	var/last_used_double_attack = 0 //Used for Dual Wielder virtue, holds the timer since the double attack was last used
 	var/next_emote = 0
+	var/tmp/emote_target_picker_open = FALSE
 	var/next_me_emote = 0
 	var/lastpoint = 0
 
