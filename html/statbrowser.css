@@ -28,9 +28,7 @@
 	--tab-hover-border: var(--tab-border);
 	--tab-active-grad: #262626;
 	--tab-active-border: var(--tab-border);
-	--tab-active-text: #dce6ef;
-	--tab-text: rgba(255, 255, 255, 0.5);
-	--tab-hover-text: var(--tab-text);
+	--tab-active-text: var(--link);
 	--tab-inset: none;
 	--emote-star-active: #f2ebe3;
 	--text-shadow: 0 1px 0 #000, 0 0 4px rgba(0, 0, 0, 0.35);
@@ -74,8 +72,6 @@
 	--tab-active-grad: linear-gradient(180deg, #82693f 0%, #6e5836 100%);
 	--tab-active-border: #c8a050 #4a3a22 #2c2114 #917a49;
 	--tab-active-text: #f0dca8;
-	--tab-text: var(--link);
-	--tab-hover-text: var(--link-hover);
 	--emote-star-active: #c8a050;
 	--tab-inset:
 		inset 0 1px 0 rgba(212, 192, 144, 0.1), inset 0 -1px 0 rgba(0, 0, 0, 0.5);
@@ -189,14 +185,14 @@ img {
 	border-radius: 0;
 	background: var(--tab-grad);
 	box-shadow: var(--tab-inset);
-	color: var(--tab-text);
+	color: var(--link);
 	text-shadow: var(--text-shadow);
 }
 
 .button:hover {
 	background: var(--tab-hover-grad);
 	border-color: var(--tab-hover-border);
-	color: var(--tab-hover-text);
+	color: var(--link-hover);
 }
 
 .button.active {
@@ -502,7 +498,7 @@ img {
 
 .turf-entry {
 	position: relative;
-	min-height: 16px;
+	min-height: 20px;
 	display: flex;
 	align-items: center;
 	gap: 0.25rem;
@@ -569,8 +565,8 @@ img {
 
 .turf-icon {
 	flex: 0 0 auto;
-	width: 16px;
-	height: 16px;
+	width: 20px;
+	height: 20px;
 }
 
 .turf-name {
