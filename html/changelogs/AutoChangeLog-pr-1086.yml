@@ -1,7 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Safely cleans up loaded Wolkenmaws previews"
-  - bugfix: "Fixed taking down head stakes with missing parts."
-  - bugfix: "Fixed an eye surgery error when the eyes are replaced during extraction."
-  - admin: "Fixed Select Loadout when an admin observer becomes human."

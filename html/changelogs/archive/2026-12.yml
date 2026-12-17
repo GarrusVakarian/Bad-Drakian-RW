@@ -1234,6 +1234,10 @@
       now accept valid keys on keyrings.
   - rscadd: Player-controlled humanoid NPCs now have all six right-click combat intents
       in the standard order and gain Combat Aware.
+  - bugfix: Safely cleans up loaded Wolkenmaws previews
+  - bugfix: Fixed taking down head stakes with missing parts.
+  - bugfix: Fixed an eye surgery error when the eyes are replaced during extraction.
+  - admin: Fixed Select Loadout when an admin observer becomes human.
   mypingishuge:
   - qol: Champions of the Vale now shows the top 20 players in Monthly and Past Months.
   - bugfix: Concealing your identity hides the unpaid-tax notice on examine.
@@ -1265,3 +1269,4 @@
       one Combat Invite picker.
   - balance: Deadite bites and chewing wounds now have a 10% infection chance. Further
       bites no longer hasten transformation.
+  - bugfix: Testament restores all four attack intents when unfolded.
