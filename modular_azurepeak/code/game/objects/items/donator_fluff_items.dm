@@ -55,7 +55,6 @@
 	icon_state = "gildedsallet_visor"
 	item_state = "gildedsallet_visor"
 	icon = 'modular_azurepeak/icons/clothing/donor_clothes.dmi'
-	mob_overlay_icon = 'modular_azurepeak/icons/clothing/onmob/donor_clothes.dmi'
 
 //Bigfoot's donator item - knight helmet with gilded pattern
 /obj/item/clothing/head/roguetown/helmet/heavy/knight/gilded

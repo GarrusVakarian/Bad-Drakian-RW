@@ -1914,16 +1914,21 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	return dat.Join()
 
 /datum/sex_controller/proc/show_ui()
+	var/datum/browser/popup = new(user, "sexcon", "<center>Sate Desire</center>", 560, 550)
+	if(QDELETED(target) || QDELETED(target.sexcon))
+		popup.set_content("<center>The selected target is no longer available.</center>")
+		popup.open()
+		return
 	var/list/dat = list()
 	dat += get_controls_html()
 	if(target == user)
 		dat += "<center>Doing unto yourself</center>"
 	else
 		dat += "<center>Doing unto [target]'s</center>"
+	dat += "<center><a href='?src=[REF(src)];task=refresh'>Refresh</a>"
 	if((current_action && !desire_stop) || next_panel_switch)
-		dat += "<center><a href='?src=[REF(src)];task=stop'>Stop</a></center>"
-	else
-		dat += "<br>"
+		dat += " | <a href='?src=[REF(src)];task=stop'>Stop</a>"
+	dat += "</center>"
 	dat += "<center><a href='?src=[REF(src)];task=category_misc'>[action_category == SEX_CATEGORY_MISC ? "<font color='#eac8de'>OTHER</font>" : "OTHER"]</a> | "
 	dat += "<a href='?src=[REF(src)];task=category_hands'>[action_category == SEX_CATEGORY_HANDS ? "<font color='#eac8de'>HANDS</font>" : "HANDS"]</a> | "
 	dat += "<a href='?src=[REF(src)];task=category_penetrate'>[action_category == SEX_CATEGORY_PENETRATE ? "<font color='#eac8de'>PENETRATE</font>" : "PENETRATE"]</a></center>"
@@ -1957,7 +1962,6 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			dat += "</tr><tr>"
 
 	dat += "</tr></table>"
-	var/datum/browser/popup = new(user, "sexcon", "<center>Sate Desire</center>", 560, 550)
 	popup.set_content(dat.Join())
 	popup.open()
 	return
@@ -1966,6 +1970,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(usr != user)
 		return
 	switch(href_list["task"])
+		if("refresh")
+			return show_ui()
 		if("action")
 			var/action_path = text2path(href_list["action_type"])
 			var/datum/sex_action/action = SEX_ACTION(action_path)
