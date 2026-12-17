@@ -3260,8 +3260,20 @@
 	accept_offered_item(offerer, offered_item, stealthy)
 	return TRUE
 
-/mob/living/proc/accept_offered_item(mob/living/offerer, obj/offered_item, stealthy)
-	transferItemToLoc(offered_item, src)
+/mob/living/proc/accept_offered_item(mob/living/offerer, obj/item/offered_item, stealthy)
+	var/datum/weakref/offer = offerer.offered_item_ref
+	if(!IS_WEAKREF_OF(offered_item, offer) || offered_item.loc != offerer || !offerer.is_holding(offered_item))
+		return
+
+	// Keep the sprite available for the handover animation while unequipping the item.
+	offerer.offered_item_ref = null
+	if(!offerer.transferItemToLoc(offered_item, src))
+		offerer.offered_item_ref = offer
+		return
+	if(QDELETED(offered_item) || offered_item.loc != src)
+		offerer.stop_offering_item()
+		return
+
 	if(!put_in_active_hand(offered_item))
 		offered_item.forceMove(drop_location())
 		offerer.stop_offering_item()
