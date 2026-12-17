@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Wall Pierce LOOC now reaches seven tiles on the directly linked floors above and below you."
