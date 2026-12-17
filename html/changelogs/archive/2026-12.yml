@@ -1088,3 +1088,6 @@
   - bugfix: Potion sellers now accept valid keys on keyrings.
   - bugfix: Corrected the east and west facings of newly crafted beds.
   - qol: Added a Refresh button to ERP window.
+  - admin: Removed inline mute buttons from LOOC and SLOOC admin logs.
+  - balance: "Vampires and Thinbloods now spawn with 85\u2013100% of their max vitae\
+      \ capacity."
