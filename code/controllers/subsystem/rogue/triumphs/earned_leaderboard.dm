@@ -273,7 +273,7 @@
 		var/amount = show_archive ? archive_row[2] : ranks[account]
 		var/character_name = istext(name) ? html_encode(html_decode(name)) : "Unknown"
 		html += "<tr><td>[++position]</td><td>[character_name]</td><td>[num2text(amount, 24)]</td></tr>"
-		if(position == 21)
+		if(position == 20)
 			break
 	if(!position)
 		html += "<tr><td colspan='3'>No earned Triumphs recorded for this period.</td></tr>"
