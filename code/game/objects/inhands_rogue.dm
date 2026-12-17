@@ -735,7 +735,7 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 			new /obj/item/roguecoin/gold/pile(T)
 /*
 /client/verb/wwolf()
-	set category = "DEBUGTEST"
+	set category = "Debug.Test"
 	set name = "Werewolf"
 	if(mob.mind)
 		if(mob.mind.has_antag_datum(/datum/antagonist/werewolf, TRUE))

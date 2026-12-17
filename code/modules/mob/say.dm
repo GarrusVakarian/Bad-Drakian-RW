@@ -55,8 +55,8 @@
 	return "say"
 
 /mob/verb/say_verb(message as text)
-	set category = "IC"
 	set name = "Say"
+	set category = "IC"
 	set hidden = 1
 
 	return send_say_message(message)
@@ -83,7 +83,6 @@
 
 ///Whisper verb
 /mob/verb/whisper_verb(message as text)
-	set category = "IC"
 	set name = "Whisper"
 	set hidden = 1
 
@@ -125,7 +124,6 @@
 
 ///The me emote verb
 /mob/verb/me_verb(message as text)
-	set category = "IC"
 	set name = "Me"
 	set hidden = 1
 	return send_me_message(message)
@@ -153,7 +151,6 @@
 	emote("me", 1, message, TRUE, custom_me = TRUE, voice_color = voice_color)
 
 /mob/verb/me_big_verb_indicator()
-	set category = "IC"
 	set name = "me_big_indicator"
 	set hidden = 1
 
@@ -169,7 +166,6 @@
 
 ///The me emote verb
 /mob/verb/me_big_verb(message as message)
-	set category = "IC"
 	set name = "Me(big)"
 	set hidden = 1
 	return send_long_me_message(message)
@@ -198,7 +194,6 @@
 
 ///The subtle emote verb
 /mob/verb/subtle_verb()
-	set category = "IC"
 	set name = "Subtle"
 	set hidden = 1
 #ifndef MATURESERVER
@@ -220,7 +215,6 @@
 
 ///The subtle emote verb
 /mob/verb/subtle_big_verb()
-	set category = "IC"
 	set name = "Subtle(big)"
 	set hidden = 1
 #ifndef MATURESERVER

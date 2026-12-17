@@ -16,10 +16,14 @@ const initialState = {
   roundTime: null,
   connectionLostAt: null,
   reconnecting: false,
+  legacyStatPanel: true,
 };
 
 export const gameReducer = (state = initialState, action) => {
   const { type, payload } = action;
+  if (type === 'statPanel/mode') {
+    return { ...state, legacyStatPanel: Boolean(payload.legacy) };
+  }
   if (type === connectionLost.type) {
     return {
       ...state,

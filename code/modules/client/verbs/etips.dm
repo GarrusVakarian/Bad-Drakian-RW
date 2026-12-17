@@ -1,20 +1,18 @@
-/client/verb/toggle_tips()
+/client/proc/toggle_tips()
 	set name = "Toggle Examine Tooltips"
 	set desc = ""
-	set category = "Preferences"
-	set hidden = 1
-	if(!holder)
+	set category = null
+	if(!holder || !prefs)
 		return
 	prefs.enable_tips = !prefs.enable_tips
 	prefs.save_preferences()
 	to_chat(usr, span_danger("Examine tooltips [prefs.enable_tips ? "en" : "dis"]abled."))
 
-/client/verb/change_tip_delay()
+/client/proc/change_tip_delay()
 	set name = "Set Examine Tooltip Delay"
 	set desc = ""
-	set category = "Preferences"
-	set hidden = 1
-	if(!holder)
+	set category = null
+	if(!holder || !prefs)
 		return
 	var/indelay = stripped_input(usr, "Enter the tooltip delay in milliseconds (default: 500)", "Enter tooltip delay", "", 10)
 	indelay = text2num(indelay)

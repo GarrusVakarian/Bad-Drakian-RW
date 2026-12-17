@@ -349,6 +349,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/clientfps = 100//0 is sync
 
+	var/list/emote_favourites = list()
 
 	var/parallax
 
@@ -459,6 +460,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/crt = FALSE
 	var/grain = TRUE
+	var/enable_new_stat_panel = TRUE
 	var/standardize_own_sprite = FALSE
 	var/dnr_pref = FALSE
 
@@ -826,7 +828,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
 	// Shared NEW reminder for additions to Content Toggles.
-	revision = 8
+	revision = 9
 	label = "Content Toggles"
 
 /datum/character_sheet_feature/roleplay_ad

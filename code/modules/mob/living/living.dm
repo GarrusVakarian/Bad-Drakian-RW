@@ -1207,7 +1207,6 @@
 
 
 /mob/living/verb/stop_pulling1()
-	set category = "IC"
 	set name = "Stop Pulling"
 	set hidden = 1
 	stop_pulling()
@@ -1303,7 +1302,6 @@
 // MOB PROCS //END
 
 /mob/living/proc/mob_sleep()
-	set category = "IC"
 	set name = "Sleep"
 	set hidden = 1
 	if(IsSleeping())
@@ -1319,7 +1317,6 @@
 
 
 /mob/living/proc/lay_down()
-	set category = "IC"
 	set name = "Lay down"
 	set hidden = 1
 	if(stat)
@@ -1331,7 +1328,6 @@
 		set_resting(TRUE, FALSE)
 
 /mob/living/proc/stand_up()
-	set category = "IC"
 	set name = "Stand up"
 	set hidden = 1
 	if(stat)
@@ -1355,7 +1351,6 @@
 			return FALSE
 
 /mob/living/proc/toggle_rest()
-	set category = "IC"
 	set name = "Rest/Stand"
 	set hidden = 1
 	if(stat)
@@ -1767,7 +1762,6 @@
 	return !((next_move > world.time) || incapacitated(ignore_restraints = TRUE, ignore_stasis = TRUE))
 
 /mob/living/verb/resist()
-	set category = "IC"
 	set name = "Resist"
 	set hidden = 1
 
@@ -1837,7 +1831,6 @@
 			return
 
 /mob/living/proc/submit(instant = FALSE)
-	set category = "IC"
 	set name = "Yield"
 	set hidden = 1
 	if(surrendering || stat == DEAD)
@@ -1871,7 +1864,6 @@
 	log_combat(src, src, "stopped surrendering")
 
 /mob/living/proc/toggle_compliance()
-	set category = "IC"
 	set name = "Toggle Compliance"
 	set hidden = 1
 

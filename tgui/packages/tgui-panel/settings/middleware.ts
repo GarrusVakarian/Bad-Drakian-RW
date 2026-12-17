@@ -47,12 +47,22 @@ function updateGlobalOverrideRule() {
   document.body.style.setProperty('font-size', overrideFontSize);
 }
 
-function setGlobalFontSize(fontSize: string) {
-  overrideFontSize = `${fontSize}px`;
-}
-
 function setGlobalFontFamily(fontFamily: string) {
   overrideFontFamily = fontFamily === FONTS_DISABLED ? undefined : fontFamily;
+}
+
+function sendStatPanelSettings(settings: ReturnType<typeof selectSettings>) {
+  const size = settings.statLinked ? settings.fontSize : settings.statFontSize;
+  Byond.command('.output statbrowser:set_font_size ' + size + 'px');
+  Byond.command('.output statbrowser:set_tabs_style ' + settings.statTabsStyle);
+  Byond.command(
+    '.output statbrowser:set_tab_font_size ' + settings.statTabFontSize + 'px',
+  );
+  Byond.command(
+    '.output statbrowser:set_verb_font_size ' +
+      settings.statVerbFontSize +
+      'px',
+  );
 }
 
 export function settingsMiddleware(store) {
@@ -69,6 +79,13 @@ export function settingsMiddleware(store) {
       storage.get('panel-settings').then((settings) => {
         store.dispatch(loadSettings(settings));
       });
+    }
+    if (type === 'statPanel/mode') {
+      const result = next(action);
+      if (!payload.legacy) {
+        sendStatPanelSettings(selectSettings(store.getState()));
+      }
+      return result;
     }
     if (type === exportSettings.type) {
       const state = store.getState();
@@ -102,8 +119,11 @@ export function settingsMiddleware(store) {
     //   setClientTheme(settings.theme);
     // }
 
-    // Update the chat font.
-    setGlobalFontSize(settings.fontSize);
+    if (!store.getState().game.legacyStatPanel) {
+      sendStatPanelSettings(settings);
+    }
+
+    overrideFontSize = settings.fontSize + 'px';
     setGlobalFontFamily(settings.fontFamily);
     updateGlobalOverrideRule();
 

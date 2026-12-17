@@ -92,6 +92,11 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		return
 	if(href_list["reload_tguipanel"])
 		nuke_chat()
+	if(href_list["reload_statbrowser"])
+		if(prefs?.enable_new_stat_panel)
+			stop_stat_browser()
+			sync_stat_panel_mode()
+		return
 	//Logs all hrefs, except chat pings
 	if(!(href_list["_src_"] == "chat" && href_list["proc"] == "ping" && LAZYLEN(href_list) == 2))
 		log_href("[src] (usr:[usr]\[[COORD(usr)]\]) : [hsrc ? "[hsrc] " : ""][href]")
@@ -458,6 +463,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 		spawn()
 			alert(mob, "You have logged in already with another key this round, please log out of this one NOW or risk being banned!")
 
+	sync_stat_panel_mode()
+
 	tgui_panel.initialize()
 
 	connection_time = world.time
@@ -666,9 +673,13 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	QDEL_IN(src, 1) // Let the disconnect notice reach Dream Seeker first.
 
 /client/Destroy()
+	SSstatpanels?.remove_viewer(src)
+	if(statbrowser_load_timer)
+		deltimer(statbrowser_load_timer)
 	if(pending_map_click)
 		SSinput.verb_queue -= pending_map_click
 		pending_map_click = null
+	stop_watching_listed_turf()
 	. = ..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	SSmouse_entered.cancel_hover(src)
 	QDEL_NULL(droning_sound)
@@ -1421,3 +1432,176 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	cached_sounds = TRUE
 	for(var/sound_path as anything in SSsounds.all_music_sounds)
 		src << load_resource(sound_path, 0)
+
+/// compiles a full list of verbs and sends it to the browser
+/client/proc/init_verbs()
+	if(!browser_stat_panel_active || !stat_panel?.is_ready() || IsAdminAdvancedProcCall())
+		return
+	var/list/verblist = list()
+	var/list/verbstoprocess = verbs.Copy()
+	if(mob)
+		verbstoprocess += mob.verbs
+		for(var/atom/movable/thing as anything in mob.contents)
+			verbstoprocess += thing.verbs
+	for(var/procpath/verb_to_init as anything in verbstoprocess)
+		var/category = get_browser_verb_category(verb_to_init)
+		if(!length(category))
+			continue
+		verblist[++verblist.len] = list(category, verb_to_init.name)
+	statbrowser_split_tabs = !!(prefs?.admin_chat_toggles & ADMIN_SPLIT_TABS)
+	stat_panel.send_message("init_verbs", list(verblist = verblist, split_admin_tabs = statbrowser_split_tabs))
+	send_emote_panel_data()
+	stat_panel.send_message(has_unread_changelog() ? "unread_changelog" : "read_changelog")
+
+/// The native panel stays available until the opt-in browser confirms readiness.
+/client/proc/sync_stat_panel_mode()
+	if(!prefs?.enable_new_stat_panel)
+		if(stat_panel)
+			stop_stat_browser()
+		return
+	if(browser_stat_panel_active || statbrowser_load_timer)
+		return
+	if(!stat_panel)
+		stat_panel = new(src, "statbrowser")
+		stat_panel.is_browser = TRUE
+		stat_panel.subscribe(src, PROC_REF(on_stat_panel_message))
+	// Dream Seeker needs the browser control visible to load its page.
+	winset(src, "statbrowser", "is-visible=true")
+	var/generation = ++statbrowser_generation
+	statbrowser_load_timer = addtimer(CALLBACK(src, PROC_REF(check_panel_loaded), generation), 30 SECONDS, TIMER_STOPPABLE)
+	var/static/browser_script = file2text("html/statbrowser.js")
+	if(!stat_panel.initialize(
+		assets = list(get_asset_datum(/datum/asset/simple/roguefonts), get_asset_datum(/datum/asset/simple/namespaced/fontawesome)),
+		inline_html = file("html/statbrowser.html"),
+		inline_js = "const statPanelGeneration = [generation];\n[browser_script]",
+		inline_css = file("html/statbrowser.css"),
+	))
+		check_panel_loaded(generation)
+
+/client/proc/stop_stat_browser()
+	statbrowser_generation++
+	if(statbrowser_load_timer)
+		deltimer(statbrowser_load_timer)
+		statbrowser_load_timer = null
+	if(browser_stat_panel_active)
+		SSstatpanels.remove_viewer(src)
+		clear_browser_listed_turf(notify = FALSE)
+		browser_stat_panel_active = FALSE
+		statbrowser_last_stats = null
+		if(tgui_panel?.is_ready())
+			tgui_panel.send_stat_panel_mode()
+	show_verb_panel = TRUE
+	winset(src, "statbrowser", "is-visible=false")
+	winset(src, "stat", "is-visible=true")
+	if(stat_panel && stat_panel.status != TGUI_WINDOW_CLOSED)
+		stat_panel.fatally_errored = FALSE
+		stat_panel.close(FALSE)
+
+/client/proc/check_panel_loaded(generation)
+	if(generation != statbrowser_generation || !statbrowser_load_timer)
+		return
+	stop_stat_browser()
+	to_chat(src, span_userdanger("The new Stat Panel failed to load. <a href='byond://?src=[REF(src)];reload_statbrowser=1'>Try again</a>."))
+
+/client/proc/on_stat_panel_message(type, payload)
+	// Control the embedded window through the opt-in setting. Generic lifecycle
+	// messages from a replaced page must not close or reload the current page.
+	if(type == "close" || type == "suspend" || type == "cacheReloaded")
+		return TRUE
+	if(!islist(payload) || payload["generation"] != statbrowser_generation)
+		return
+	payload = payload["data"]
+	if(type == "Stat-Panel-Ready")
+		if(!prefs?.enable_new_stat_panel || (!statbrowser_load_timer && !browser_stat_panel_active))
+			return
+		if(statbrowser_load_timer)
+			deltimer(statbrowser_load_timer)
+			statbrowser_load_timer = null
+		if(browser_stat_panel_active)
+			clear_browser_listed_turf(notify = FALSE)
+		else if(mob)
+			mob.listed_turf = null
+		browser_stat_panel_active = TRUE
+		stat_tab = "Round Info"
+		panel_tabs.Cut()
+		statbrowser_stats_shown = FALSE
+		statbrowser_admin_tabs_shown = FALSE
+		statbrowser_last_stats = null
+		SSstatpanels.add_viewer(src)
+		show_verb_panel = FALSE
+		winset(src, "stat", "is-visible=false")
+		if(tgui_panel?.is_ready())
+			tgui_panel.send_stat_panel_mode()
+		init_verbs()
+		SSstatpanels.immediate_send_stat_data(src)
+		return
+	if(!browser_stat_panel_active)
+		return
+	switch(type)
+		if("Update-Verbs")
+			init_verbs()
+		if("Sync-Tabs")
+			if(!islist(payload) || length(payload) > 150)
+				return
+			var/list/visible_tabs = list()
+			for(var/tab in payload)
+				if(istext(tab) && length(tab) && length_char(tab) <= 100)
+					visible_tabs |= tab
+			panel_tabs = visible_tabs
+		if("Set-Tab")
+			if(!islist(payload))
+				return
+			var/tab = payload["tab"]
+			if(!istext(tab) || !length(tab) || length_char(tab) > 100 || tab == stat_tab)
+				return
+			if(stat_tab == "Listed Turf")
+				stop_watching_listed_turf()
+			if(tab == "Stats")
+				statbrowser_last_stats = null
+			stat_tab = tab
+			SSstatpanels.immediate_send_stat_data(src)
+		if("Listed-Turf-Thumbnails")
+			request_listed_turf_thumbnails(payload)
+		if("Emote-Favourite")
+			toggle_emote_favourite(payload)
+		if("Open-Calendar")
+			open_calendar_ui()
+
+/client/verb/fix_stat_panel()
+	set name = "Fix Stat Panel"
+	set hidden = TRUE
+
+	init_verbs()
+
+/client/proc/toggle_emote_favourite(payload)
+	if(!prefs || !islist(payload))
+		return
+	var/name = payload["name"]
+	if(!istext(name) || !length_char(name) || length_char(name) > MAX_NAME_LEN)
+		return
+	if(name in prefs.emote_favourites)
+		prefs.emote_favourites -= name
+	else
+		if(length(prefs.emote_favourites) >= 200 || !is_available_emote_verb(name))
+			send_emote_panel_data()
+			return
+		prefs.emote_favourites += name
+	addtimer(CALLBACK(prefs, TYPE_PROC_REF(/datum/preferences, save_preferences)), 3 SECONDS, TIMER_UNIQUE)
+	send_emote_panel_data()
+
+/client/proc/is_available_emote_verb(name)
+	if(!mob)
+		return FALSE
+	for(var/procpath/verb_path as anything in (verbs | mob.verbs))
+		if(verb_path.name != name)
+			continue
+		var/category = get_browser_verb_category(verb_path)
+		if(!length(category))
+			continue
+		if(splittext(category, ".")[1] == "Emotes")
+			return TRUE
+	return FALSE
+
+/client/proc/send_emote_panel_data()
+	if(prefs && stat_panel)
+		stat_panel.send_message("emote_panel_data", list("favourites" = prefs.emote_favourites))

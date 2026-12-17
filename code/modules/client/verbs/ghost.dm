@@ -52,7 +52,6 @@ GLOBAL_LIST_INIT(ghost_verbs, list(
 		O.reenter_corpse()
 
 /mob/verb/returntolobby()
-	set category = "Options"
 	set name = "{RETURN TO LOBBY}"
 	set hidden = 1
 
