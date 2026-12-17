@@ -97,6 +97,7 @@
 
 /datum/emote/living/bow
 	key = "bow"
+	picker_untargeted_option = "Bow without a target"
 	key_third_person = "bows"
 	message = "bows."
 	message_param = "bows to %t."

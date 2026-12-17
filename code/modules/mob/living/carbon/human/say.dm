@@ -14,7 +14,7 @@
 				// Strip All is a timed IC action and uses the verb's own eligibility checks.
 				INVOKE_ASYNC(src, PROC_REF(strip_own_clothing))
 				return TRUE
-			if("*pat", "*hug", "*kiss", "*lick", "*pinch", "*slap", "*spit")
+			if("*pat", "*hug", "*kiss", "*lick", "*pinch", "*slap", "*spit", "*bow")
 				emote(copytext_char(message, 2), intentional = TRUE, targetted = TRUE)
 				return TRUE
 	return ..()
