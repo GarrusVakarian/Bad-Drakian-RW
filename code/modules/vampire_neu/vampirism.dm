@@ -311,16 +311,34 @@
 
 /// The pale skin, dark hair and red eyes of the Curse
 /mob/living/carbon/human/proc/take_vampire_look()
+	var/obj/item/organ/ears/ears = getorganslot(ORGAN_SLOT_EARS)
+	if(ears)
+		ears.accessory_colors = get_skin_tinted_ear_colors(ears, "#c9d3de")
 	skin_tone = "c9d3de"
 	set_hair_color("#181a1d", null, null, null, null, FALSE)
 	set_facial_hair_color("#181a1d", null, null, null, null, FALSE)
 	set_eye_color("#FF0000", "#FF0000", TRUE)
-	var/obj/item/organ/ears/ears = getorganslot(ORGAN_SLOT_EARS)
-	ears?.accessory_colors = "#c9d3de"
 	var/obj/item/organ/breasts/breasts = getorganslot(ORGAN_SLOT_BREASTS)
 	breasts?.accessory_colors = "#c9d3de"
 	update_body()
 	update_body_parts(redraw = TRUE)
+
+/mob/living/carbon/human/proc/get_skin_tinted_ear_colors(obj/item/organ/ears/ears, tint)
+	var/datum/sprite_accessory/accessory = SPRITE_ACCESSORY(ears.accessory_type)
+	if(!length(accessory?.color_key_defaults))
+		return ears.accessory_colors
+
+	var/list/colors = color_string_to_list(ears.accessory_colors)
+	var/list/color_sources = color_key_source_list_from_carbon(src)
+	var/skin_color = sanitize_hexcolor(color_sources[KEY_SKIN_COLOR], 6, TRUE)
+	for(var/index in 1 to min(length(colors), accessory.color_keys, length(accessory.color_key_defaults)))
+		if(accessory.color_key_defaults[index] != KEY_SKIN_COLOR)
+			continue
+		if(length(accessory.default_colors) >= index && !isnull(accessory.default_colors[index]))
+			continue
+		if(LOWER_TEXT(colors[index]) == skin_color)
+			colors[index] = tint
+	return color_list_to_string(colors)
 
 /// Rids them of the sun's scorn and the mortal guise, leaving them looking as they did before either
 /mob/living/carbon/human/proc/remove_vampire_weaknesses()
