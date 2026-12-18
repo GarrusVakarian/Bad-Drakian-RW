@@ -1294,5 +1294,7 @@
   - rscadd: Ten new gnoll pintle colors.
   - map: Jester on Smollhill.
   - map: Vaultbank on Smollhill.
+  _Rarity:
+  - bugfix: Fixed custom ear colors turning white when a vampire's disguise drops.
   mypingishuge:
   - bugfix: Metal Constructs and Dolls can now choose the Noble quirk.
