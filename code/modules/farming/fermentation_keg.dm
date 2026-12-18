@@ -175,7 +175,9 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	update_overlays()
 
 /obj/structure/fermentation_keg/examine(mob/user)
-	. =..()
+	. = ..()
+	if(!tapped)
+		. += market_value_line(user)
 	if(heated)
 		. += "Internal Temperature of around [heat - 271.3]C."
 	if(ready_to_bottle)
@@ -543,12 +545,13 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	if(sealed)
 		. += span_notice("The bottle is sealed. It can sell for something.")
 	else
-		. += span_notice("The bottle has been unsealed. It cannot be sold anymore.")
+		. += span_notice("The bottle has been unsealed. Its contents can be sold by volume.")
 
-/obj/item/reagent_containers/glass/bottle/brewing_bottle/rmb_self(mob/user)
-	. = ..()
+// All uncorking actions break the seal, even if the bottle is later recorked.
+/obj/item/reagent_containers/glass/bottle/brewing_bottle/do_open(mob/user, no_msg = FALSE, no_snd = FALSE)
 	sealed = FALSE
 	sellprice = 0
+	return ..()
 
 /obj/structure/fermentation_keg/MouseDrop_T(atom/over, mob/living/user)
 	if(!istype(over, /obj/structure/fermentation_keg))

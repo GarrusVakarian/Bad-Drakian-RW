@@ -39,6 +39,35 @@
 		return null
 	return list("text" = "Quality: <b>[capitalize(word)]</b> ([qpct]% value)", "style" = style)
 
+/obj/proc/market_value_line(mob/user, simpleton_price = FALSE)
+	var/list/liquid_values = navigator_liquid_values()
+	var/derived_cat = length(liquid_values) ? GLOB.derived_categories?[type] : get_derived_category(type)
+	var/display_cat = derived_cat
+	if(length(liquid_values) || derived_cat || istype(src, /obj/structure/fermentation_keg) || istype(src, /obj/item/reagent_containers/glass/bottle/brewing_bottle))
+		var/bucket = get_navigator_bucket_for_item(src, derived_cat)
+		if(bucket && !get_navigator_refusal_message(bucket))
+			display_cat = bucket
+			if(length(liquid_values))
+				display_cat = jointext(liquid_values, " + ")
+				if(!(bucket in liquid_values) && (sellprice || GLOB.derived_sellprices?[type] || lookup_derived_subtype_price(type)))
+					display_cat += " + [bucket] (container)"
+	var/cat_tag = display_cat ? "<b>[display_cat]</b>" : ""
+
+	// The price traits gate ONLY the mammon value - category and quality are always shown.
+	var/value_line = "Value: Unknown"
+	if(HAS_TRAIT(user, TRAIT_SEEPRICES) || simpleton_price || isobserver(user))
+		var/appraised_value = appraise_price(liquid_values)
+		if(appraised_value > 0)
+			value_line = "Value: [appraised_value] mammon"
+	else if(HAS_TRAIT(user, TRAIT_SEEPRICES_SHITTY))
+		var/real_value = appraise_price(liquid_values)
+		if(real_value > 0)
+			var/static/fumbling_seed = text2num(GLOB.rogue_round_id)
+			var/fumbled_value = max(1, round(real_value + (real_value * clamp(noise_hash(real_value, fumbling_seed) - 0.25, -0.25, 0.25)), 1))
+			value_line = "Value: ~[fumbled_value] mammon (uncertain)"
+	// Category always rides along with the value line.
+	return span_info("[value_line][cat_tag ? " - [cat_tag]" : ""].")
+
 /obj/item/examine(mob/user) //This might be spammy. Remove?
 	. = ..()
 
@@ -50,29 +79,8 @@
 		var/highlight_explanation = get_examine_highlight_explanation(highlight_status[1])
 		. += span_info(SPAN_TOOLTIP_DANGEROUS_HTML(highlight_explanation, highlight_description))
 
-	var/derived_cat = get_derived_category(type)
-	var/display_cat = derived_cat
-	if(derived_cat)
-		var/bucket = get_navigator_bucket_for_item(src, derived_cat)
-		if(bucket && bucket != NAVIGATOR_BUCKET_REFUSED_FOOD && bucket != NAVIGATOR_BUCKET_REFUSED_BULK)
-			display_cat = bucket
-	var/cat_tag = display_cat ? "<b>[display_cat]</b>" : ""
+	. += market_value_line(user, simpleton_price)
 
-	// The price traits gate ONLY the mammon value - category and quality are always shown.
-	var/value_line = "Value: Unknown"
-	if(HAS_TRAIT(user, TRAIT_SEEPRICES) || simpleton_price || isobserver(user))
-		var/appraised_value = appraise_price()
-		if(appraised_value > 0)
-			value_line = "Value: [appraised_value] mammon"
-	else if(HAS_TRAIT(user, TRAIT_SEEPRICES_SHITTY))
-		var/real_value = appraise_price()
-		if(real_value > 0)
-			var/static/fumbling_seed = text2num(GLOB.rogue_round_id)
-			var/fumbled_value = max(1, round(real_value + (real_value * clamp(noise_hash(real_value, fumbling_seed) - 0.25, -0.25, 0.25)), 1))
-			value_line = "Value: ~[fumbled_value] mammon (uncertain)"
-	// Category always rides along with the value line.
-	. += span_info("[value_line][cat_tag ? " - [cat_tag]" : ""].")
-	
 	var/list/quality_data = quality_examine_suffix()
 	if(quality_data)
 		switch(quality_data["style"])
