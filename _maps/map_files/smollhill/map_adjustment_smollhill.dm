@@ -26,7 +26,6 @@
 		/datum/job/roguetown/tribalrabble,
 		/datum/job/roguetown/tribalvillager,
 
-		/datum/job/roguetown/jester,
 		/datum/job/roguetown/steward,
 		/datum/job/roguetown/clerk,
 		/datum/job/roguetown/butler,
