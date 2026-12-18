@@ -1,7 +1,7 @@
 /obj/effect/proc_holder/spell/invoked/minion_order
 	name = "Order Minions"
-	desc = "Command visible minions within 12 tiles. Middle-click yourself to have them follow, a tile to send them there, or an enemy to focus their attacks. Middle-click one minion to toggle its aggression.<br>\
-	Your summoned Mossback stops fighting when recalled or sent to a tile. While peaceful it never retaliates. An attack order lets it fight only that target."
+	desc = "Command visible minions within 12 tiles. Middle-click yourself to have them follow you, a tile to send them there, or an enemy to focus their attacks.<br>\
+	Middle-click one of your minions to toggle its aggression."
 	overlay_icon = 'icons/mob/actions/zizomiracles.dmi'
 	action_icon = 'icons/mob/actions/zizomiracles.dmi'
 	overlay_state = "ZIZO"

@@ -275,7 +275,10 @@
 //t3, possible t4 if I put in land surf, summon mossback
 /obj/effect/proc_holder/spell/invoked/call_mossback
 	name = "Call Mossback"
-	desc = "Calls a Mossback to follow you. It starts peaceful, even when attacked. Cast again to replace it.<br>Use Order Minions within 12 tiles. Middle-click yourself to call it back and stop all attacks, a tile to send it there peacefully, an enemy to attack only them, or your Mossback to toggle aggression."
+	desc = "Summons a peaceful Mossback that follows you. While peaceful, it never retaliates, even when attacked. Cast again to replace it.<br>\
+	Use Order Minions while your Mossback is in sight and within 12 tiles.<br>\
+	Middle-click yourself to call it back or a tile to send it there. Both orders stop it from fighting.<br>\
+	Middle-click an enemy to have it attack only that target, or your Mossback to switch between peaceful and aggressive."
 	overlay_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	action_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	overlay_state = "crab"
