@@ -42,7 +42,7 @@
 	H.adjust_skillrank(/datum/skill/labor/butchering, 2, TRUE) //rearin' beasts
 	H.adjust_skillrank(/datum/skill/craft/sewing, 1, TRUE) //makin' sacks
 
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	head = /obj/item/clothing/head/roguetown/strawhat
 	shoes = /obj/item/clothing/shoes/roguetown/simpleshoes
 	backl = /obj/item/storage/backpack/rogue/backpack
