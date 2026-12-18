@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Fae familiars can take and return alchemical ingredients, including when feeding themselves."
-  - qol: "Alchemical Bite fills open containers in one cast and draws from them only when your stomach is empty."

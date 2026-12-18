@@ -1322,3 +1322,17 @@
   - balance: Reduced revival offerings for Dendor, Malum, Noc, Pestra, Ravox and Baotha.
   - qol: Player starting rope belts are now pouch-fitted and have six slots.
   - bugfix: Harpies can once again wear anklets and footwraps over their talon scales.
+  - bugfix: The Decrepit Spear is correctly named in the loadout menu.
+  - bugfix: Greatweapon Straps display the stored weapon's tint and regain their own
+      color when emptied.
+  - bugfix: Followers of Zizo, Graggar and Baotha can recognize fellow worshippers
+      on examine.
+  - bugfix: Fixed the Duelist cape, vicious cloak, both Minotaur cloaks and Citywatch
+      Captain's cloak disappearing when both hands were full.
+  - bugfix: Fae familiars can take and return alchemical ingredients, including when
+      feeding themselves.
+  - qol: Alchemical Bite fills open containers in one cast and draws from them only
+      when your stomach is empty.
+  - balance: Wounds that paralyze your whole body heal faster when you sleep on the
+      ground or in a poor bed.
+  - qol: You get a chat notice when a paralyzing injury starts healing during sleep.
