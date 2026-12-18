@@ -84,6 +84,25 @@
 	if(istype(claimant) && claimant.current_fellowship)
 		fellowship_ref = WEAKREF(claimant.current_fellowship)
 
+/datum/quest/kill/notorious_bounty/region_faction_weights(datum/threat_region/TR)
+	var/list/pool = ..()
+	if(!(SSmapping.current_map.map_name in list("Neuhill", "Smollhill")))
+		return pool
+	pool = pool.Copy()
+	switch(TR.region_name)
+		if(THREAT_REGION_ROCKHILL_WOODS_NORTH)
+			pool[QUEST_FACTION_MOUNT_REAVER] = 20
+		if(THREAT_REGION_ROCKHILL_WOODS_SOUTH)
+			pool[QUEST_FACTION_ORC] = 20
+		if(THREAT_REGION_ROCKHILL_BOG_NORTH)
+			pool[QUEST_FACTION_BLEAKISLE_REAVER] = 15
+		if(THREAT_REGION_ROCKHILL_BOG_SOUTH)
+			pool[QUEST_FACTION_HELL_GOBLIN] = 15
+		if(THREAT_REGION_ROCKHILL_BOG_WEST)
+			// The Sunken Mire only has hard and defense landmarks on these maps.
+			pool[QUEST_FACTION_DROW] = 15
+	return pool
+
 /datum/quest/kill/notorious_bounty/preview(obj/effect/landmark/quest_spawner/landmark)
 	if(!landmark)
 		return FALSE
@@ -225,9 +244,28 @@
 	M.real_name = boss_name
 	M.name = boss_name
 
+// Reveal runs after the NPC's delayed outfit setup and before the ghost poll.
+/datum/quest/kill/notorious_bounty/proc/prepare_boss(mob/living/carbon/human/boss)
+	if(istype(boss, /mob/living/carbon/human/species/goblin/npc/large))
+		REMOVE_TRAIT(boss, TRAIT_CRITICAL_WEAKNESS, list(SPECIES_TRAIT, TRAIT_GENERIC))
+	else if(istype(boss, /mob/living/carbon/human/species/human/northern/bog_deserters/better_gear))
+		boss.STASTR = max(boss.STASTR, 13)
+		boss.STACON = max(boss.STACON, 12)
+		boss.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
+	else if(istype(boss, /mob/living/carbon/human/species/orc/npc/warlord))
+		boss.STASTR = 16
+		boss.STACON = 15
+		boss.STAWIL = 14
+
+	// Belts also have a whip skill, so only train actual weapons and shields.
+	for(var/obj/item/rogueweapon/weapon in boss.held_items + boss.get_equipped_items(TRUE))
+		if(ispath(weapon.associated_skill, /datum/skill/combat))
+			boss.adjust_skillrank_up_to(weapon.associated_skill, SKILL_LEVEL_EXPERT, TRUE)
+
 /datum/quest/kill/notorious_bounty/proc/offer_boss_control(mob/living/carbon/human/boss)
 	if(QDELETED(boss) || boss.stat == DEAD || boss.client || complete || failed)
 		return
+	prepare_boss(boss)
 	var/list/candidates = pollGhostCandidates("A hunting party stalks [boss_name || "a notorious bounty"]! Will you take up the mantle of the hunted and defend yourself?", ROLE_NOTORIOUS_BOUNTY, null, null, NOTORIOUS_BOUNTY_POLL_TIME, POLL_IGNORE_NOTORIOUS_BOUNTY, poll_width = NOTORIOUS_BOUNTY_POLL_WIDTH, poll_height = NOTORIOUS_BOUNTY_POLL_HEIGHT)
 	if(QDELETED(boss) || boss.stat == DEAD || boss.client || complete || failed)
 		return
