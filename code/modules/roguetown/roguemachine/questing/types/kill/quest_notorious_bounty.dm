@@ -86,7 +86,7 @@
 
 /datum/quest/kill/notorious_bounty/region_faction_weights(datum/threat_region/TR)
 	var/list/pool = ..()
-	if(!(SSmapping.current_map.map_name in list("Neuhill", "Smollhill")))
+	if(!uses_underdark_hunts())
 		return pool
 	pool = pool.Copy()
 	switch(TR.region_name)
@@ -98,9 +98,8 @@
 			pool[QUEST_FACTION_BLEAKISLE_REAVER] = 15
 		if(THREAT_REGION_ROCKHILL_BOG_SOUTH)
 			pool[QUEST_FACTION_HELL_GOBLIN] = 15
-		if(THREAT_REGION_ROCKHILL_BOG_WEST)
-			// The Sunken Mire only has hard and defense landmarks on these maps.
-			pool[QUEST_FACTION_DROW] = 15
+		if(THREAT_REGION_ROCKHILL_BOG_SUNKMIRE)
+			pool -= QUEST_FACTION_DROW
 	return pool
 
 /datum/quest/kill/notorious_bounty/preview(obj/effect/landmark/quest_spawner/landmark)
@@ -108,11 +107,15 @@
 		return FALSE
 	pending_landmark_ref = WEAKREF(landmark)
 	target_spawn_area = get_area_name(get_turf(landmark))
-	region = landmark.region
-	var/datum/threat_region/TR = SSregionthreat.get_region(region)
-	if(!TR)
-		return FALSE
-	faction = pick_region_faction_for(TR)
+	if(landmark.is_underdark_hunt_site())
+		region = QUEST_REGION_UNDERDARK
+		faction = get_quest_faction(QUEST_FACTION_DROW)
+	else
+		region = landmark.region
+		var/datum/threat_region/TR = SSregionthreat.get_region(region)
+		if(!TR)
+			return FALSE
+		faction = pick_region_faction_for(TR)
 	if(!faction)
 		return FALSE
 	faction_id = faction.id

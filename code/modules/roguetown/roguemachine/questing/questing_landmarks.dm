@@ -95,6 +95,26 @@
 		return FALSE
 	return TRUE
 
+/proc/uses_underdark_hunts()
+	return (SSmapping.current_map.map_name in list("Neuhill", "Smollhill"))
+
+/obj/effect/landmark/quest_spawner/proc/is_underdark_hunt_site()
+	if(!uses_underdark_hunts())
+		return FALSE
+	var/area/A = get_area(src)
+	return istype(A, /area/rogue/under/underdark/rockhill) || istype(A, /area/rogue/under/underdarker/rockhill)
+
+// The Mire has no Notorious landmarks on these maps. Its board slots fund underground hunts.
+/proc/quest_destination_region(quest_type, region)
+	if(quest_type == QUEST_NOTORIOUS_BOUNTY && region == THREAT_REGION_ROCKHILL_BOG_SUNKMIRE && uses_underdark_hunts())
+		return QUEST_REGION_UNDERDARK
+	return region
+
+/obj/effect/landmark/quest_spawner/proc/matches_quest_region(quest_type, destination)
+	if(quest_type == QUEST_NOTORIOUS_BOUNTY && destination == QUEST_REGION_UNDERDARK)
+		return is_underdark_hunt_site()
+	return region == destination
+
 /proc/find_quest_landmark(type, region = null, datum/quest/claiming_quest = null)
 	// Pre-filtered by type via the landmarks_by_type index. The type-in-landmark.quest_type
 	// check from the old passes is now implicit in the index membership, and pick() at the
@@ -106,11 +126,12 @@
 	var/obj/effect/landmark/quest_spawner/picked
 
 	if(region)
+		var/destination = quest_destination_region(type, region)
 		var/list/region_matches = list()
 		for(var/obj/effect/landmark/quest_spawner/landmark as anything in candidates)
 			if(QDELETED(landmark))
 				continue
-			if(landmark.region != region)
+			if(!landmark.matches_quest_region(type, destination))
 				continue
 			if(!landmark.is_available_for_quest())
 				continue
@@ -148,6 +169,8 @@
 	return picked
 
 /proc/landmark_region_allows_type(obj/effect/landmark/quest_spawner/landmark, quest_type)
+	if(quest_type == QUEST_NOTORIOUS_BOUNTY && landmark.is_underdark_hunt_site())
+		return FALSE // Never relocate a surface hunt underground during a fallback.
 	if(!landmark.region)
 		return TRUE
 	var/datum/threat_region/TR = SSregionthreat.get_region(landmark.region)

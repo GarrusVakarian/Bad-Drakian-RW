@@ -73,11 +73,15 @@ SUBSYSTEM_DEF(questpool)
 	if(!Q?.region || !delta)
 		return
 	if(is_kill_type(Q.quest_type))
-		var/new_count = (kill_count_by_region[Q.region] || 0) + delta
+		// Count underground hunts against the slot they used, without awarding surface threat relief.
+		var/quota_region = Q.region
+		if(Q.quest_type == QUEST_NOTORIOUS_BOUNTY && Q.region == QUEST_REGION_UNDERDARK)
+			quota_region = THREAT_REGION_ROCKHILL_BOG_SUNKMIRE
+		var/new_count = (kill_count_by_region[quota_region] || 0) + delta
 		if(new_count <= 0)
-			kill_count_by_region -= Q.region
+			kill_count_by_region -= quota_region
 		else
-			kill_count_by_region[Q.region] = new_count
+			kill_count_by_region[quota_region] = new_count
 	else if(is_evergreen_type(Q.quest_type))
 		var/new_count = (evergreen_count_by_region[Q.region] || 0) + delta
 		if(new_count <= 0)
@@ -110,10 +114,11 @@ SUBSYSTEM_DEF(questpool)
 	var/list/candidates = landmarks_by_type[type]
 	if(!length(candidates))
 		return FALSE
+	var/destination = quest_destination_region(type, region)
 	for(var/obj/effect/landmark/quest_spawner/landmark as anything in candidates)
 		if(QDELETED(landmark))
 			continue
-		if(region && landmark.region != region)
+		if(region && !landmark.matches_quest_region(type, destination))
 			continue
 		if(available_only && !landmark.is_available_for_quest())
 			continue
@@ -618,7 +623,7 @@ SUBSYSTEM_DEF(questpool)
 	if(landmark && !QDELETED(landmark))
 		return landmark
 	landmark = find_quest_landmark(Q.quest_type, Q.region, Q)
-	if(!landmark)
+	if(!landmark && Q.region != QUEST_REGION_UNDERDARK)
 		landmark = find_quest_landmark(Q.quest_type, null, Q)
 	if(landmark)
 		Q.pending_landmark_ref = WEAKREF(landmark)
