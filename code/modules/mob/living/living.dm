@@ -2234,6 +2234,7 @@
 			return FALSE
 		if(target.compliance || target.surrendering)
 			surrender_mod = 0.5
+			extra_delay = 0
 
 	var/obj/item/clothing/neck/roguetown/cursed_collar/collar = what
 	if(final_where == SLOT_NECK && !where_list && istype(collar) && ishuman(who))

@@ -287,7 +287,7 @@
 		return FALSE
 	if(blade && user.get_active_held_item() != blade)
 		return FALSE
-	var/delay = (user == wearer) ? 10 SECONDS : 5 SECONDS
+	var/delay = (user == wearer) ? 5 SECONDS : 3 SECONDS
 	if(blade)
 		delay = 1 SECONDS
 	var/message = blade ? "I start cutting away [src]..." : "I start removing [src]..."
