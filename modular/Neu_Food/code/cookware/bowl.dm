@@ -33,15 +33,19 @@
 			var/serving_time = bonuses[effect] * soup.volume
 			if(serving_time * min(1, amount_per_gulp / reagents.total_volume) >= 1)
 				durations[effect] += serving_time
-	if(durations[/datum/status_effect/buff/greatsnackbuff] >= 1)
+	if(stew_buff_ready(user, /datum/status_effect/buff/greatsnackbuff, durations[/datum/status_effect/buff/greatsnackbuff]))
 		durations -= /datum/status_effect/buff/snackbuff
-	if(durations[/datum/status_effect/buff/greatmealbuff] >= 1)
+	if(stew_buff_ready(user, /datum/status_effect/buff/greatmealbuff, durations[/datum/status_effect/buff/greatmealbuff]))
 		durations -= /datum/status_effect/buff/mealbuff
 	for(var/datum/status_effect/effect as anything in durations)
 		var/atom/movable/screen/alert/alert = initial(effect.alert_type)
-		var/bonus_time = min(durations[effect], initial(effect.duration))
-		if(bonus_time >= 1)
-			. += span_smallnotice("This serving can grant <b>[html_encode(initial(alert.name))]</b> for up to [DisplayTimeText(bonus_time)].")
+		if(!stew_buff_ready(user, effect, durations[effect]))
+			. += span_smallnotice("This serving contributes toward <b>[html_encode(initial(alert.name))]</b>. Eat at least a quarter of an ingredient's worth to gain the buff.")
+			continue
+		var/mob/living/eater = user
+		var/previous = istype(eater) ? eater.pending_stew_buffs?[effect] : 0
+		var/bonus_time = min(durations[effect] + previous, initial(effect.duration))
+		. += span_smallnotice("This serving can grant <b>[html_encode(initial(alert.name))]</b> for up to [DisplayTimeText(bonus_time)].")
 
 /obj/item/reagent_containers/glass/bowl/decrepit
 	name = "decrepit bowl"

@@ -41,6 +41,13 @@
 	var/from_stew = FALSE
 
 /datum/status_effect/buff/food/on_creation(mob/living/new_owner, stew_duration)
+	// Starting this buff from any source spends or clears its saved portion.
+	if(new_owner?.pending_stew_buffs)
+		new_owner.pending_stew_buffs -= type
+		if(type == /datum/status_effect/buff/greatsnackbuff)
+			new_owner.pending_stew_buffs -= /datum/status_effect/buff/snackbuff
+		if(type == /datum/status_effect/buff/greatmealbuff)
+			new_owner.pending_stew_buffs -= /datum/status_effect/buff/mealbuff
 	if(stew_duration)
 		from_stew = TRUE
 		duration = min(stew_duration, initial(duration))

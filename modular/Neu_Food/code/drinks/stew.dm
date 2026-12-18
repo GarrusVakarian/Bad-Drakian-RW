@@ -40,6 +40,18 @@
 		data = data.Copy()
 		data -= "stew_buffs"
 
+/// Track unspent portions separately for each diner and each of the four food effects.
+/mob/living/var/list/pending_stew_buffs
+
+/proc/stew_buff_ready(mob/living/eater, datum/status_effect/effect, dose)
+	if(istype(eater))
+		var/datum/status_effect/active = eater.has_status_effect(effect)
+		if(active && (active.duration == -1 || active.duration > world.time))
+			return TRUE
+		dose += eater.pending_stew_buffs?[effect]
+	// Repeated transfers of thirds can land a fraction of a tick below an exact quarter.
+	return dose + 0.001 >= initial(effect.duration) / 4
+
 /datum/reagent/consumable/soup/on_transfer(atom/target, method, trans_volume)
 	. = ..()
 	var/list/bonuses = data?["stew_buffs"]
@@ -49,14 +61,23 @@
 	if(HAS_TRAIT(eater, TRAIT_HEMOPHAGE) || HAS_TRAIT(eater, TRAIT_ROTMAN) || eater.GetComponent(/datum/component/vampirism))
 		return
 	for(var/datum/status_effect/effect as anything in bonuses)
-		if(effect == /datum/status_effect/buff/snackbuff && eater.has_status_effect(/datum/status_effect/buff/greatsnackbuff))
+		if(effect == /datum/status_effect/buff/snackbuff && stew_buff_ready(eater, /datum/status_effect/buff/greatsnackbuff, 0))
 			continue
-		if(effect == /datum/status_effect/buff/mealbuff && eater.has_status_effect(/datum/status_effect/buff/greatmealbuff))
+		if(effect == /datum/status_effect/buff/mealbuff && stew_buff_ready(eater, /datum/status_effect/buff/greatmealbuff, 0))
 			continue
 		var/dose = bonuses[effect] * trans_volume
 		if(dose < 1)
 			continue
 		var/datum/status_effect/active = eater.has_status_effect(effect)
+		if(active && active.duration != -1 && active.duration <= world.time)
+			eater.remove_status_effect(effect)
+			active = null
+		if(!active)
+			if(!stew_buff_ready(eater, effect, dose))
+				LAZYINITLIST(eater.pending_stew_buffs)
+				eater.pending_stew_buffs[effect] += dose
+				continue
+			dose += eater.pending_stew_buffs?[effect]
 		if(active)
 			if(active.duration == -1 || active.duration >= world.time + initial(effect.duration))
 				continue
