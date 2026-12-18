@@ -1294,6 +1294,9 @@
   - rscadd: Ten new gnoll pintle colors.
   - map: Jester on Smollhill.
   - map: Vaultbank on Smollhill.
+  JackSage:
+  - rscadd: Added the Otavan Orthodoxy
+  - rscdel: Nuked the Otavan Holy See from orbit with my webedit machine
   _Rarity:
   - bugfix: Fixed custom ear colors turning white when a vampire's disguise drops.
   mypingishuge:
