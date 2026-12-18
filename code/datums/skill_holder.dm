@@ -1,5 +1,6 @@
 /mob
 	var/datum/skill_holder/skills
+	var/mining_enchantment_ranks = 0
 
 /mob/proc/ensure_skills()
 	RETURN_TYPE(/datum/skill_holder)
@@ -8,8 +9,8 @@
 		skills.set_current(src)
 	return skills
 
-/mob/proc/get_skill_level(skill)
-	return ensure_skills().get_skill_level(skill)
+/mob/proc/get_skill_level(skill, for_progression = FALSE)
+	return ensure_skills().get_skill_level(skill, for_progression)
 
 /mob/proc/adjust_experience(skill, amt, silent=FALSE, check_apprentice=TRUE)
 	return ensure_skills().adjust_experience(skill, amt, silent, check_apprentice)
@@ -48,6 +49,7 @@
 	var/list/known_skills = list()
 	///Assoc list of skills - exp
 	var/list/skill_experience = list()
+	var/list/sharpshooting_sources
 	///Cooldown for level up effects. Duplicate from sleep_adv
 	COOLDOWN_DECLARE(level_up)
 	// Mentor & Apprentice system. Each person may only have one mentor and apprentice per round.
@@ -255,9 +257,13 @@
 	var/datum/skill/S = GetSkillRef(skill)
 	return S.get_skill_speed_modifier(get_skill_level(skill))
 
-/datum/skill_holder/proc/get_skill_level(skill)
+/datum/skill_holder/proc/get_skill_level(skill, for_progression = FALSE)
 	var/datum/skill/S = GetSkillRef(skill)
 	var/level = known_skills[S] || SKILL_LEVEL_NONE
+	if(istype(S, /datum/skill/labor/mining))
+		if(for_progression)
+			return level
+		level += current?.mining_enchantment_ranks || 0
 	if(S?.abstract_type in list(/datum/skill/labor, /datum/skill/craft))
 		level += current?.get_inspirational_bonus() || 0
 	// Fallback patron bonuses for paths where rank adjustment timing is missed.
@@ -324,6 +330,8 @@
 	var/datum/skill/music_skill = GetSkillRef(/datum/skill/misc/music)
 	if(get_skill_level(/datum/skill/misc/music) > SKILL_LEVEL_NONE)
 		shown_skills |= music_skill
+	if(current?.mining_enchantment_ranks)
+		shown_skills |= GetSkillRef(/datum/skill/labor/mining)
 	if(!length(shown_skills))
 		to_chat(user, span_warning("I don't have any skills."))
 		return
@@ -340,8 +348,9 @@
 		var/skill_level = get_skill_level(i.type)
 		var/raw_skill_level = known_skills[i]
 		var/effective_cap = get_effective_skill_cap(i)
-		var/is_legendary = (skill_level >= SKILL_LEVEL_LEGENDARY)
-		var/is_capped = !is_legendary && (skill_level >= effective_cap)
+		var/progression_level = istype(i, /datum/skill/labor/mining) ? raw_skill_level : skill_level
+		var/is_legendary = progression_level >= SKILL_LEVEL_LEGENDARY
+		var/is_capped = !is_legendary && progression_level >= effective_cap
 
 		var/can_advance_post = current?.mind?.sleep_adv.enough_sleep_xp_to_advance(i.type, 1)
 		var/capped_post = current?.mind?.sleep_adv.enough_sleep_xp_to_advance(i.type, 2)

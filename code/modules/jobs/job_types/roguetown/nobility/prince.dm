@@ -7,7 +7,7 @@
 	total_positions = 2
 	spawn_positions = 2
 	f_title = "Princess"
-	allowed_races = RACES_TOLERATED_UP //the duke isn't giving up their throne to a goblin
+	allowed_races = list(RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT) //the duke isn't giving up their throne to a goblin
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_ages = list(AGE_ADULT)
 	advclass_cat_rolls = list(CTAG_HEIR = 20)
@@ -33,7 +33,7 @@
 
 /datum/outfit/job/roguetown/heir/pre_equip(mob/living/carbon/human/H)
 	..()
-	H.verbs |= /mob/living/carbon/human/proc/declarechampion
+	add_verb(H, /mob/living/carbon/human/proc/declarechampion)
 
 /datum/advclass/heir/daring
 	name = "Daring Twit"
@@ -71,7 +71,7 @@
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heir
 	if(should_wear_femme_clothes(H))
 		shirt = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/heiress
-	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/heavy
+	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/heavy
 	pants = /obj/item/clothing/under/roguetown/tights
 	shoes = /obj/item/clothing/shoes/roguetown/boots/nobleboot
 	belt = /obj/item/storage/belt/rogue/leather

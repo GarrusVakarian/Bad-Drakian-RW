@@ -1,7 +1,6 @@
 SUBSYSTEM_DEF(job)
 	name = "Jobs"
-	init_order = INIT_ORDER_JOBS
-	flags = SS_NO_FIRE
+	ss_flags = SS_NO_FIRE
 
 	var/list/occupations = list()		//List of all jobs
 	var/list/datum/job/name_occupations = list()	//Dict of all jobs, keys are titles
@@ -15,13 +14,13 @@ SUBSYSTEM_DEF(job)
 	var/overflow_role = "Fuckyou"
 	var/list/level_order = list(JP_HIGH,JP_MEDIUM,JP_LOW)
 
-/datum/controller/subsystem/job/Initialize(timeofday)
+/datum/controller/subsystem/job/Initialize()
 	SSmapping.HACK_LoadMapConfig()
 	if(!occupations.len)
 		SetupOccupations()
 	set_overflow_role(CONFIG_GET(string/overflow_job))
 	build_townie_contract_gate_exempt_cache() // AP Quest 2: cache townie-gate-exempt role names
-	return ..()
+	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/job/proc/set_overflow_role(new_overflow_role)
 	var/datum/job/new_overflow = GetJob(new_overflow_role)
@@ -768,38 +767,34 @@ SUBSYSTEM_DEF(job)
 
 		if(!handled_resident_spawn)
 			var/obj/S = null
-			var/datum/preferences/p=M.client?.prefs
-			if(p &&istype(p.virtue, /datum/virtue/utility/resident)||istype(p.virtuetwo, /datum/virtue/utility/resident)||istype(p.virtue, /datum/virtue/pack/pubman)||istype(p.virtuetwo, /datum/virtue/pack/pubman)||istype(p.virtue, /datum/virtue/pack/hobbyist)||istype(p.virtuetwo, /datum/virtue/pack/hobbyist)||istype(p.virtue, /datum/virtue/pack/patchjob)||istype(p.virtuetwo, /datum/virtue/pack/patchjob)||istype(p.virtue, /datum/virtue/pack/pitfighter)||istype(p.virtuetwo, /datum/virtue/pack/pitfighter)||istype(p.virtue, /datum/virtue/pack/volfsheep)||istype(p.virtuetwo, /datum/virtue/pack/volfsheep)||istype(p.virtue, /datum/virtue/pack/streetfencer)||istype(p.virtuetwo, /datum/virtue/pack/streetfencer)||istype(p.virtue, /datum/virtue/pack/collector)||istype(p.virtuetwo, /datum/virtue/pack/collector)||istype(p.virtue, /datum/virtue/pack/oneinthedrawstring)||istype(p.virtuetwo, /datum/virtue/pack/oneinthedrawstring)||istype(p.virtue, /datum/virtue/pack/knightstale)||istype(p.virtuetwo, /datum/virtue/pack/knightstale)||istype(p.virtue, /datum/virtue/pack/logger)||istype(p.virtuetwo, /datum/virtue/pack/logger)||istype(p.virtue, /datum/virtue/pack/butcher)||istype(p.virtuetwo, /datum/virtue/pack/butcher)||istype(p.virtue, /datum/virtue/pack/locksmith)||istype(p.virtuetwo, /datum/virtue/pack/locksmith)||istype(p.virtue, /datum/virtue/pack/citizen_militia)||istype(p.virtuetwo, /datum/virtue/pack/citizen_militia)||istype(p.virtue, /datum/virtue/pack/coal_runner)||istype(p.virtuetwo, /datum/virtue/pack/coal_runner))
-				spawn_resident_in_tavern(H)
-			else
+			for(var/obj/effect/landmark/start/sloc in GLOB.start_landmarks_list)
+				if(sloc.name != spawn_rank)
+					continue
+				if(locate(/mob/living) in sloc.loc)
+					continue
+				S = sloc
+				sloc.used = TRUE
+				break
+			if(!S)
 				for(var/obj/effect/landmark/start/sloc in GLOB.start_landmarks_list)
 					if(sloc.name != spawn_rank)
-						continue
-					if(locate(/mob/living) in sloc.loc)
 						continue
 					S = sloc
 					sloc.used = TRUE
 					break
-				if(!S)
-					for(var/obj/effect/landmark/start/sloc in GLOB.start_landmarks_list)
-						if(sloc.name != spawn_rank)
-							continue
-						S = sloc
-						sloc.used = TRUE
-						break
-				if(!S)//danger will robinson something went wrong
-					log_game("Could not find a landmark for [spawn_rank]!!!!!!")
-					for(var/obj/effect/landmark/start/sloc in GLOB.start_landmarks_list)
-						S = sloc
-						sloc.used = TRUE
-						break
-				if(length(GLOB.jobspawn_overrides[spawn_rank]))
-					S = pick(GLOB.jobspawn_overrides[spawn_rank])
-				if(S)
-					S.JoinPlayerHere(H, FALSE)
-				if(!S) //if there isn't a spawnpoint send them to latejoin, if there's no latejoin go yell at your mapper
-					log_world("Couldn't find a round start spawn point for [spawn_rank]")
-					SendToLateJoin(H)
+			if(!S)//danger will robinson something went wrong
+				log_game("Could not find a landmark for [spawn_rank]!!!!!!")
+				for(var/obj/effect/landmark/start/sloc in GLOB.start_landmarks_list)
+					S = sloc
+					sloc.used = TRUE
+					break
+			if(length(GLOB.jobspawn_overrides[spawn_rank]))
+				S = pick(GLOB.jobspawn_overrides[spawn_rank])
+			if(S)
+				S.JoinPlayerHere(H, FALSE)
+			if(!S) //if there isn't a spawnpoint send them to latejoin, if there's no latejoin go yell at your mapper
+				log_world("Couldn't find a round start spawn point for [spawn_rank]")
+				SendToLateJoin(H)
 
 
 	if(H.mind)
@@ -955,15 +950,9 @@ SUBSYSTEM_DEF(job)
 
 /datum/controller/subsystem/job/proc/SendToLateJoin(mob/M, buckle = TRUE)
 	var/atom/destination
-	var/forcetowner=FALSE
-	var/datum/preferences/p=M.client?.prefs
-	// Gnolls use separate preferences. The regular character's virtues should never redirect their spawn.
-	if(p && M.mind?.assigned_role != "Gnoll")
-		if(p &&istype(p.virtue, /datum/virtue/utility/resident)||istype(p.virtuetwo, /datum/virtue/utility/resident)||istype(p.virtue, /datum/virtue/pack/pubman)||istype(p.virtuetwo, /datum/virtue/pack/pubman)||istype(p.virtue, /datum/virtue/pack/hobbyist)||istype(p.virtuetwo, /datum/virtue/pack/hobbyist)||istype(p.virtue, /datum/virtue/pack/patchjob)||istype(p.virtuetwo, /datum/virtue/pack/patchjob)||istype(p.virtue, /datum/virtue/pack/pitfighter)||istype(p.virtuetwo, /datum/virtue/pack/pitfighter)||istype(p.virtue, /datum/virtue/pack/volfsheep)||istype(p.virtuetwo, /datum/virtue/pack/volfsheep)||istype(p.virtue, /datum/virtue/pack/streetfencer)||istype(p.virtuetwo, /datum/virtue/pack/streetfencer)||istype(p.virtue, /datum/virtue/pack/collector)||istype(p.virtuetwo, /datum/virtue/pack/collector)||istype(p.virtue, /datum/virtue/pack/oneinthedrawstring)||istype(p.virtuetwo, /datum/virtue/pack/oneinthedrawstring)||istype(p.virtue, /datum/virtue/pack/knightstale)||istype(p.virtuetwo, /datum/virtue/pack/knightstale)||istype(p.virtue, /datum/virtue/pack/logger)||istype(p.virtuetwo, /datum/virtue/pack/logger)||istype(p.virtue, /datum/virtue/pack/butcher)||istype(p.virtuetwo, /datum/virtue/pack/butcher)||istype(p.virtue, /datum/virtue/pack/locksmith)||istype(p.virtuetwo, /datum/virtue/pack/locksmith)||istype(p.virtue, /datum/virtue/pack/citizen_militia)||istype(p.virtuetwo, /datum/virtue/pack/citizen_militia)||istype(p.virtue, /datum/virtue/pack/coal_runner)||istype(p.virtuetwo, /datum/virtue/pack/coal_runner))
-			forcetowner = TRUE
 	if(ishuman(M))
 		var/mob/living/carbon/human/H = M
-		if(forcetowner || should_use_towner_spawn(H))
+		if(should_use_towner_spawn(H))
 			if(length(GLOB.jobspawn_overrides["Towner"]))
 				destination = pick(GLOB.jobspawn_overrides["Towner"])
 				destination.JoinPlayerHere(M, FALSE)
@@ -1057,29 +1046,65 @@ SUBSYSTEM_DEF(job)
 
 	return FALSE
 
+/mob/living/carbon/human/proc/get_residency_job_title()
+	var/role = mind?.assigned_role
+	if(istype(role, /datum/job))
+		var/datum/job/assigned_job = role
+		return assigned_job.title
+	return job || role
+
+/proc/virtue_grants_residency(datum/virtue/selection)
+	if(istype(selection, /datum/virtue/utility/resident))
+		return TRUE
+	if(istype(selection, /datum/virtue/pack))
+		var/datum/virtue/pack/pack = selection
+		return /datum/virtue/utility/resident in pack.granted_virtues
+	return FALSE
+
+/datum/preferences/proc/has_resident_virtue(mob/living/carbon/human/recipient, available_triumphs = 0)
+	if(virtue_grants_residency(virtue) && (!recipient || (virtue.triumph_cost <= available_triumphs && virtue.prosthetics_fit_character(recipient))))
+		return TRUE
+	if(statpack?.name != "Virtuous" || !virtue_grants_residency(virtuetwo) || check_pick_virtue_conflict(virtuetwo.type, virtue?.type))
+		return FALSE
+	if(!recipient)
+		return TRUE
+	var/primary_cost = virtue?.triumph_cost || 0
+	if(primary_cost && (primary_cost > available_triumphs || !virtue_check(virtue, istype(selected_patron, /datum/patron/inhumen)) || !virtue.prosthetics_fit_character(recipient)))
+		primary_cost = 0
+	return virtuetwo.triumph_cost + primary_cost <= available_triumphs && virtuetwo.prosthetics_fit_character(recipient)
+
+/datum/controller/subsystem/job/proc/is_resident_wanderer(role)
+	var/static/list/wanderers = list("Adventurer", "Mercenary", "Court Agent")
+	return role in wanderers
+
 /datum/controller/subsystem/job/proc/should_use_towner_spawn(mob/living/carbon/human/H, client/fallback_client)
 	if(!H)
 		return FALSE
+	var/role = H.get_residency_job_title()
+	if(role == "Gnoll" || istype(H.dna?.species, /datum/species/gnoll) || istype(H.dna?.species, /datum/species/dragon))
+		return FALSE
+	var/is_wanderer = is_resident_wanderer(role)
+	if(HAS_TRAIT_FROM(H, TRAIT_RESIDENT, TRAIT_VIRTUE) || (is_wanderer && HAS_TRAIT(H, TRAIT_RESIDENT)))
+		return TRUE
 
-	var/assigned_role = H.mind?.assigned_role || H.job
-	if(!(assigned_role in list("Adventurer", "Mercenary", "Court Agent")))
+	var/client/player = H.client || fallback_client
+	var/datum/preferences/prefs = player?.prefs
+	if(!prefs)
 		return FALSE
 
-	if(HAS_TRAIT(H, TRAIT_RESIDENT))
+	var/datum/job/assigned_job = GetJob(role)
+	if(!assigned_job?.no_virtue && prefs.has_resident_virtue() && prefs.has_resident_virtue(H, SStriumphs.get_triumphs(player.ckey)))
 		return TRUE
-
-	var/client/C = H.client || fallback_client
-	var/datum/preferences/P = C?.prefs
-	if(!P)
+	if(!is_wanderer || !prefs.has_quirk(/datum/quirk/resident))
 		return FALSE
+	if(assigned_job && (/datum/quirk/resident in assigned_job.quirk_restrictions))
+		return FALSE
+	// Class selection can happen after arrival. Do not redirect a build with unaffordable collateral.
+	return prefs.get_triumph_collateral() <= SStriumphs.get_triumphs(player.ckey)
 
-	if(istype(P.virtue, /datum/virtue/utility/resident))
-		return TRUE
-
-	if(P.statpack?.name == "Virtuous" && istype(P.virtuetwo, /datum/virtue/utility/resident))
-		return TRUE
-
-	return FALSE
+/proc/skip_resident_introduction(datum/mind/first, datum/mind/second)
+	var/static/list/hidden_roles = list(ROLE_VAMPIRE, ROLE_NBEAST, ROLE_BANDIT, ROLE_LICH, ROLE_WRETCH, ROLE_UNBOUND_DEATHKNIGHT)
+	return (!first.special_role && (second.special_role in hidden_roles)) || (!second.special_role && (first.special_role in hidden_roles))
 
 /datum/controller/subsystem/job/proc/spawn_resident_in_tavern(mob/living/carbon/human/H)
 	if(!H)
@@ -1176,40 +1201,37 @@ SUBSYSTEM_DEF(job)
 
 	return open_neighbors >= 2
 
-/datum/controller/subsystem/job/proc/sync_resident_wanderer_knowledge(mob/living/carbon/human/H, include_pref = FALSE)
+/datum/controller/subsystem/job/proc/sync_resident_wanderer_knowledge(mob/living/carbon/human/H)
 	if(!H?.mind)
 		return
 
-	var/assigned_role = H.mind.assigned_role || H.job
-	var/is_resident_wanderer = FALSE
+	var/role = H.get_residency_job_title()
+	var/is_towner = role == "Towner"
+	if(!is_towner && !(is_resident_wanderer(role) && HAS_TRAIT(H, TRAIT_RESIDENT)))
+		return
 
-	if(assigned_role in list("Adventurer", "Mercenary", "Court Agent"))
-		if(HAS_TRAIT(H, TRAIT_RESIDENT))
-			is_resident_wanderer = TRUE
-		else if(include_pref && should_use_towner_spawn(H, H.client))
-			is_resident_wanderer = TRUE
+	if(!is_towner)
+		var/datum/job/towner_job = GetJob("Towner")
+		if(towner_job)
+			for(var/job_ref in towner_job.peopleknowme)
+				for(var/datum/mind/known in get_minds(job_ref))
+					if(known && known != H.mind && !skip_resident_introduction(H.mind, known))
+						H.mind.person_knows_me(known)
+			for(var/job_ref in towner_job.peopleiknow)
+				for(var/datum/mind/known in get_minds(job_ref))
+					if(known && known != H.mind && !skip_resident_introduction(H.mind, known))
+						H.mind.i_know_person(known)
 
-	if(is_resident_wanderer)
-		for(var/mob/living/carbon/human/other in GLOB.human_list)
-			if(other == H || !other.mind)
+	for(var/mob/living/carbon/human/other in GLOB.human_list)
+		if(other == H || !other.mind)
+			continue
+		var/other_role = other.get_residency_job_title()
+		if(other_role == "Towner")
+			if(is_towner)
 				continue
-
-			var/other_role = other.mind.assigned_role || other.job
-			if(other_role == "Towner")
-				H.mind.i_know_person(other.mind)
-				H.mind.person_knows_me(other.mind)
-				continue
-
-			if((other_role in list("Adventurer", "Mercenary", "Court Agent")) && HAS_TRAIT(other, TRAIT_RESIDENT))
-				H.mind.i_know_person(other.mind)
-				H.mind.person_knows_me(other.mind)
-
-	else if(assigned_role == "Towner")
-		for(var/mob/living/carbon/human/other in GLOB.human_list)
-			if(other == H || !other.mind)
-				continue
-
-			var/other_role = other.mind.assigned_role || other.job
-			if((other_role in list("Adventurer", "Mercenary", "Court Agent")) && HAS_TRAIT(other, TRAIT_RESIDENT))
-				H.mind.i_know_person(other.mind)
-				H.mind.person_knows_me(other.mind)
+		else if(!is_resident_wanderer(other_role) || !HAS_TRAIT(other, TRAIT_RESIDENT))
+			continue
+		if(skip_resident_introduction(H.mind, other.mind))
+			continue
+		H.mind.i_know_person(other.mind)
+		H.mind.person_knows_me(other.mind)

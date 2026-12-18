@@ -28,7 +28,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/woodcut
 	name = "enchanting scroll of woodcutting"
-	desc = "A scroll imbued with an enchantment of woodcutting. Good for cutting wood."
+	desc = "Enchant a compatible axe to deal extra damage to trees and other flora."
 	component = /datum/magic_item/mundane/woodcut
 
 /obj/item/enchantmentscroll/basic/woodcut/attack_obj(obj/item/O, mob/living/user)
@@ -46,7 +46,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/mining
 	name = "enchanting scroll of mining"
-	desc = "A scroll imbued with an enchantment of mining. Good for mining rock."
+	desc = "Enchant a pick to break rocks faster. Holding it grants +1 Willpower and up to one Mining rank."
 	component = /datum/magic_item/mundane/mining
 
 /obj/item/enchantmentscroll/basic/mining/attack_obj(obj/item/O, mob/living/user)
@@ -64,7 +64,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/xylix
 	name = "enchanting scroll of xylix's grace"
-	desc = "A scroll imbued with an enchantment of luck. Grants luck to its wearer."
+	desc = "Wear the enchanted clothing for +1 Fortune."
 	component = /datum/magic_item/mundane/xylix
 
 /obj/item/enchantmentscroll/basic/xylix/attack_obj(obj/item/O, mob/living/user)
@@ -82,25 +82,33 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/light
 	name = "enchanting scroll of unyielding light"
-	desc = "A scroll imbued with an enchantment of unyielding light. Causes an enchanted item to glow with light."
+	desc = "Doubles the light range of a torch or lamptern once per item. Light it as usual."
 	component = /datum/magic_item/mundane/unyieldinglight
 
 /obj/item/enchantmentscroll/basic/light/attack_obj(obj/item/O, mob/living/user)
 	if(!..())
 		return
-	if(istype(O,/obj/item/clothing)|| istype(O,/obj/item/rogueweapon))
-		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
-		var/magiceffect= new component
-		O.AddComponent(/datum/component/magic_item, magiceffect)
-		O.name += " of unyielding light"
-		qdel(src)
-		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
-	else
-		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
+	if(!istype(O, /obj/item/flashlight/flare/torch) || O.light_power <= 0 || O.light_outer_range <= 0)
+		to_chat(user, span_notice("I can apply this scroll to a torch or lamptern that gives off light."))
+		return
+	var/obj/item/flashlight/flare/torch/light_source = O
+	if(light_source.fuel <= 0 && !istype(light_source, /obj/item/flashlight/flare/torch/lantern/pumpkin))
+		to_chat(user, span_warning("[O] is out of fuel."))
+		return
+	var/datum/component/magic_item/enchantments = O.GetComponent(/datum/component/magic_item)
+	if(enchantments && (locate(/datum/magic_item/mundane/unyieldinglight) in enchantments.magical_effects))
+		to_chat(user, span_warning("[O] already has Unyielding Light."))
+		return
+	to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
+	var/magiceffect = new component
+	O.AddComponent(/datum/component/magic_item, magiceffect)
+	O.name += " of unyielding light"
+	O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
+	qdel(src)
 
 /obj/item/enchantmentscroll/basic/holding
 	name = "enchanting scroll of storage"
-	desc = "A scroll imbued with an enchantment of storage. Doubles the storage space of a container."
+	desc = "Adds room for two columns in the storage window. Containers limited to Small items can take Normal items. The item-count and total-weight limits stay the same."
 	component = /datum/magic_item/mundane/holding
 	w_class = WEIGHT_CLASS_HUGE
 
@@ -119,27 +127,44 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/basic/revealing
 	name = "enchanting scroll of revealing"
-	desc = "A scroll imbued with an enchantment of revealing. Doubles the range of lightsources."
+	desc = "Gives clothing or a weapon a white light. Right-click the enchanted item while holding or wearing it to turn the light on or off."
 	component = /datum/magic_item/mundane/revealing
 
 /obj/item/enchantmentscroll/basic/revealing/attack_obj(obj/item/O, mob/living/user)
 	if(!..())
 		return
-	if(istype(O,/obj/item/flashlight/flare/torch))
+	if(isclothing(O) || istype(O, /obj/item/rogueweapon))
 		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
 		var/magiceffect= new component
 		O.AddComponent(/datum/component/magic_item, magiceffect)
-		O.name += " of revealing"
+		O.name += " of revealing light"
 		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
 		qdel(src)
 	else
 		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
 
+/obj/item/enchantmentscroll/basic/fairseeming
+	name = "enchanting scroll of fair seeming"
+	desc = "Right-click the enchanted clothing or hand mirror while holding or wearing it. After two seconds, it washes away grime and eases sewer-related stress."
+	component = /datum/magic_item/mundane/fairseeming
+
+/obj/item/enchantmentscroll/basic/fairseeming/attack_obj(obj/item/O, mob/living/user)
+	if(!..())
+		return
+	if(!isclothing(O) && !istype(O, /obj/item/handmirror))
+		to_chat(user, span_notice("I can apply this scroll to clothing or a hand mirror."))
+		return
+	var/datum/magic_item/effect = new component
+	O.AddComponent(/datum/component/magic_item, effect)
+	O.name += " of fair seeming"
+	to_chat(user, span_notice("[O] shimmers, and the scroll crumbles to dust."))
+	qdel(src)
+
 //T2 Enchantments below
 
 /obj/item/enchantmentscroll/superior/nightvision
 	name = "enchanting scroll of darkvision"
-	desc = "A scroll imbued with an enchantment of darkvision. Good for seeing in the dark."
+	desc = "Wear the enchanted clothing to see better in the dark."
 	component = /datum/magic_item/superior/nightvision
 
 /obj/item/enchantmentscroll/superior/nightvision/attack_obj(obj/item/O, mob/living/user)
@@ -157,7 +182,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/unbreaking
 	name = "enchanting scroll of unbreaking"
-	desc = "A scroll imbued with an enchantment of unbreakingt. Causes an enchanted item to be able to take more punishment.."
+	desc = "Adds 50 current and maximum integrity to clothing or a compatible melee weapon."
 	component = /datum/magic_item/superior/unbreaking
 
 /obj/item/enchantmentscroll/superior/unbreaking/attack_obj(obj/item/O, mob/living/user)
@@ -175,13 +200,13 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/featherstep
 	name = "enchanting scroll of featherstep"
-	desc = "A scroll imbued with an enchantment of featherstep. Makes you speedier, and makes your footfalls silent."
+	desc = "Wear the enchanted shoes, ring, or psicross for +1 Speed and lighter steps while sneaking."
 	component = /datum/magic_item/superior/featherstep
 
 /obj/item/enchantmentscroll/superior/featherstep/attack_obj(obj/item/O, mob/living/user)
 	if(!..())
 		return
-	if(istype(O,/obj/item/clothing/shoes)||istype(O,/obj/item/clothing/ring|| istype(O,/obj/item/clothing/neck/roguetown/psicross)))
+	if(istype(O, /obj/item/clothing/shoes) || istype(O, /obj/item/clothing/ring) || istype(O, /obj/item/clothing/neck/roguetown/psicross))
 		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
 		var/magiceffect= new component
 		O.AddComponent(/datum/component/magic_item, magiceffect)
@@ -193,7 +218,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/fireresist
 	name = "enchanting scroll of fire resistance"
-	desc = "A scroll imbued with an enchantment of fire resistance. Prevents you from catching fire."
+	desc = "Wear the enchanted clothing to avoid catching fire. Silver weakness prevents this protection."
 	component = /datum/magic_item/superior/fireresist
 
 /obj/item/enchantmentscroll/superior/fireresist/attack_obj(obj/item/O, mob/living/user)
@@ -211,7 +236,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/climbing
 	name = "enchanting scroll of spider-climbing"
-	desc = "A scroll imbued with an enchantment of spider-climbing. Helps you clamber up difficult surfaces."
+	desc = "Wear the enchanted clothing for up to two ranks in Climbing, capped at Legendary."
 	component = /datum/magic_item/superior/climbing
 
 /obj/item/enchantmentscroll/superior/climbing/attack_obj(obj/item/O, mob/living/user)
@@ -229,13 +254,13 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/thievery
 	name = "enchanting scroll of nimble fingers"
-	desc = "A scroll imbued with an enchantment of thievery. Helps you steal and pick locks."
+	desc = "Wear the enchanted gloves, ring, or psicross for up to two ranks in Stealing and one in Lockpicking, capped at Legendary."
 	component = /datum/magic_item/superior/thievery
 
 /obj/item/enchantmentscroll/superior/thievery/attack_obj(obj/item/O, mob/living/user)
 	if(!..())
 		return
-	if(istype(O,/obj/item/clothing/gloves)||istype(O,/obj/item/clothing/ring|| istype(O,/obj/item/clothing/neck/roguetown/psicross)))
+	if(istype(O, /obj/item/clothing/gloves) || istype(O, /obj/item/clothing/ring) || istype(O, /obj/item/clothing/neck/roguetown/psicross))
 		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
 		var/magiceffect= new component
 		O.AddComponent(/datum/component/magic_item, magiceffect)
@@ -247,13 +272,13 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/trekk
 	name = "enchanting scroll of longstriding"
-	desc = "A scroll imbued with an enchantment of longstriding. Provides easy movement through swamps."
+	desc = "Wear the enchanted shoes, ring, or psicross to reduce slowdown on rough dirt."
 	component = /datum/magic_item/superior/trekk
 
 /obj/item/enchantmentscroll/superior/trekk/attack_obj(obj/item/O, mob/living/user)
 	if(!..())
 		return
-	if(istype(O,/obj/item/clothing/shoes)||istype(O,/obj/item/clothing/ring|| istype(O,/obj/item/clothing/neck/roguetown/psicross)))
+	if(istype(O, /obj/item/clothing/shoes) || istype(O, /obj/item/clothing/ring) || istype(O, /obj/item/clothing/neck/roguetown/psicross))
 		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
 		var/magiceffect= new component
 		O.AddComponent(/datum/component/magic_item, magiceffect)
@@ -265,7 +290,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/superior/smithing
 	name = "enchanting scroll of smithing"
-	desc = "A scroll imbued with an enchantment of smithing. Provides more effective hammer strikes on anvils."
+	desc = "Doubles a compatible hammer’s quality, improving the effectiveness of its strikes on an anvil."
 	component = /datum/magic_item/superior/smithing
 
 /obj/item/enchantmentscroll/superior/smithing/attack_obj(obj/item/O, mob/living/user)
@@ -285,7 +310,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/lifesteal
 	name = "enchanting scroll of lyfestealing"
-	desc = "A scroll imbued with an enchantment of lyfe stealing. Heals you occasionally when you hit a living foe."
+	desc = "A damaging melee hit on a living foe can heal up to 25 brute, burn, or suffocation damage. This can occur once every 10 seconds."
 	component = /datum/magic_item/greater/lifesteal
 
 /obj/item/enchantmentscroll/greater/lifesteal/attack_obj(obj/item/O, mob/living/user)
@@ -303,7 +328,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/lightning
 	name = "enchanting scroll of lightning"
-	desc = "A scroll imbued with an enchantment of lightning. This enchantment shocks foes with a chance to spread to nearby friends and foes alike."
+	desc = "A damaging melee hit shocks the target and can arc to allies or foes within two tiles. This can occur once every 40 seconds."
 	component = /datum/magic_item/greater/lightning
 
 /obj/item/enchantmentscroll/greater/lightning/attack_obj(obj/item/O, mob/living/user)
@@ -319,27 +344,9 @@ T1 Enchantments below here*/
 	else
 		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
 
-/obj/item/enchantmentscroll/greater/voidtouched
-	name = "enchanting scroll of voidtouched"
-	desc = "A scroll imbued with an enchantment of voidtouched. This enchantment pulls foes briefly into the void, and spits them out nearby."
-	component = /datum/magic_item/greater/void
-
-/obj/item/enchantmentscroll/greater/voidtouched/attack_obj(obj/item/O, mob/living/user)
-	if(!..())
-		return
-	if(istype(O,/obj/item/rogueweapon))
-		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
-		var/magiceffect= new component
-		O.AddComponent(/datum/component/magic_item, magiceffect)
-		O.name += " of voidtouched"
-		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
-		qdel(src)
-	else
-		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
-
 /obj/item/enchantmentscroll/greater/frostveil
 	name = "enchanting scroll of frostveil"
-	desc = "A scroll imbued with an enchantment of frostveil. Slows enemies that hit you when applied on armor, or enemies that you hit when applied on weapons."
+	desc = "Damaging melee hits chill your target. Worn enchanted clothing can chill a melee attacker. The chill reduces Speed by 2 for 12 seconds and can trigger once every 20 seconds."
 	component = /datum/magic_item/greater/frostveil
 
 /obj/item/enchantmentscroll/greater/frostveil/attack_obj(obj/item/O, mob/living/user)
@@ -356,7 +363,7 @@ T1 Enchantments below here*/
 		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
 /obj/item/enchantmentscroll/greater/phoenixguard
 	name = "enchanting scroll of phoenix guard"
-	desc = "A scroll imbued with an enchantment of phoenixguard. Sets those that strike you on fire."
+	desc = "Worn enchanted clothing can set a melee attacker on fire. This can occur once per minute."
 	component = /datum/magic_item/greater/phoenixguard
 
 /obj/item/enchantmentscroll/greater/phoenixguard/attack_obj(obj/item/O, mob/living/user)
@@ -374,7 +381,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/woundclosing
 	name = "enchanting scroll of wound closure"
-	desc = "A scroll imbued with an enchantment of wound closure. Allows you to periodically seal wounds."
+	desc = "Wear the enchanted ring to cast Wound Closure on a nearby organic body part. It seals eligible wounds. Remove embedded objects other than leeches first."
 	component = /datum/magic_item/greater/woundclosing
 
 /obj/item/enchantmentscroll/greater/woundclosing/attack_obj(obj/item/O, mob/living/user)
@@ -392,7 +399,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/returningweapon
 	name = "enchanting scroll of returning weapon"
-	desc = "A scroll imbued with an enchantment of returning weapon. Enables you to summon an existing weapon back to you."
+	desc = "Wear the enchanted ring, psicross, or gloves to cast Summon Weapon. Bind a compatible weapon while holding it, then cast again to recall it."
 	component = /datum/magic_item/greater/returningweapon
 
 /obj/item/enchantmentscroll/greater/returningweapon/attack_obj(obj/item/O, mob/living/user)
@@ -410,7 +417,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/greater/sharpshooter
 	name = "enchanting scroll of sharpshooting"
-	desc = "A scroll imbued with an enchantment of sharpshooting. Provides the wearer with better ranged weapon skills."
+	desc = "Wear the enchanted ring, psicross, gloves, or bracers for +2 Perception and up to two ranks each in Bows, Crossbows, and Slings."
 	component = /datum/magic_item/greater/sharpshooter
 
 /obj/item/enchantmentscroll/greater/sharpshooter/attack_obj(obj/item/O, mob/living/user)
@@ -428,9 +435,19 @@ T1 Enchantments below here*/
 
 //T4 below here
 
+/obj/item/enchantmentscroll/mythic/attack_obj(obj/item/O, mob/living/user)
+	if(!..())
+		return FALSE
+	if(isclothing(O) && (component == /datum/magic_item/mythic/infernalflame || component == /datum/magic_item/mythic/freezing))
+		var/datum/component/magic_item/enchantments = O.GetComponent(/datum/component/magic_item)
+		if(enchantments && (locate(component) in enchantments.magical_effects))
+			to_chat(user, span_warning("[O] already has this enchantment."))
+			return FALSE
+	return TRUE
+
 /obj/item/enchantmentscroll/mythic/infernalflame
 	name = "enchanting scroll of infernalflame"
-	desc = "A scroll imbued with an enchantment of infernalflame. Hitting an opponent sets them on fire."
+	desc = "A damaging hit with an enchanted melee weapon, bow, crossbow, or sling can ignite the target once every 20 seconds. Worn clothing or armor can ignite a melee attacker once per minute."
 	component = /datum/magic_item/mythic/infernalflame
 
 /obj/item/enchantmentscroll/mythic/infernalflame/attack_obj(obj/item/O, mob/living/user)
@@ -448,7 +465,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/mythic/freeze
 	name = "enchanting scroll of freezing"
-	desc = "A scroll imbued with an enchantment of freezing. Freezes your foe in a block of ice when struck."
+	desc = "A damaging hit with an enchanted melee weapon, bow, crossbow, or sling can trap the target in ice for up to 10 seconds. Worn clothing or armor instead reduces a melee attacker's Speed by 3 for 20 seconds. Either effect can trigger once every 20 seconds."
 	component = /datum/magic_item/mythic/freezing
 
 /obj/item/enchantmentscroll/mythic/freeze/attack_obj(obj/item/O, mob/living/user)
@@ -464,9 +481,28 @@ T1 Enchantments below here*/
 	else
 		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
 
+/obj/item/enchantmentscroll/mythic/chaos_storm
+	name = "enchanting scroll of chaos storm"
+	desc = "A damaging melee hit can ignite, knock down, shock, unbalance, or confuse the target once every 10 seconds. A target knocked down by Chaos Storm can start getting up immediately."
+	component = /datum/magic_item/mythic/chaos_storm
+
+/obj/item/enchantmentscroll/mythic/chaos_storm/attack_obj(obj/item/O, mob/living/user)
+	if(!..())
+		return
+	if(istype(O,/obj/item/rogueweapon))
+		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
+		var/magiceffect= new component
+		O.AddComponent(/datum/component/magic_item, magiceffect)
+		O.name += " of chaos storm"
+		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
+		qdel(src)
+	else
+		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
+
+
 /obj/item/enchantmentscroll/mythic/rewind
 	name = "enchanting scroll of temporal rewind"
-	desc = "A scroll imbued with an enchantment of temporal. Teleports you back to where you were hit, a few seconds after being hit."
+	desc = "Attacking with the enchanted weapon or taking a melee attack while wearing enchanted clothing marks your position. You return to that spot five seconds later."
 	component = /datum/magic_item/mythic/rewind
 
 /obj/item/enchantmentscroll/mythic/rewind/attack_obj(obj/item/O, mob/living/user)
@@ -484,7 +520,7 @@ T1 Enchantments below here*/
 
 /obj/item/enchantmentscroll/mythic/briars
 	name = "enchanting scroll of briar's curse"
-	desc = "A scroll imbued with an enchantment of briar's curse. A weapon with this enchantment does more damage, but damages its wielder in return."
+	desc = "Adds 10 force to a melee weapon, whether held in one hand or wielded in both. Attacking a living target deals 10 brute damage to you."
 	component = /datum/magic_item/mythic/briarcurse
 
 /obj/item/enchantmentscroll/mythic/briars/attack_obj(obj/item/O, mob/living/user)
@@ -495,24 +531,6 @@ T1 Enchantments below here*/
 		var/magiceffect= new component
 		O.AddComponent(/datum/component/magic_item, magiceffect)
 		O.name += " of briar's curse"
-		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
-		qdel(src)
-	else
-		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
-
-/obj/item/enchantmentscroll/mythic/chaos_storm
-	name = "enchanting scroll of chaos storm"
-	desc = "A scroll imbued with an enchantment of chaos. A weapon with this enchantment causes random effects."
-	component = /datum/magic_item/mythic/chaos_storm
-
-/obj/item/enchantmentscroll/mythic/chaos_storm/attack_obj(obj/item/O, mob/living/user)
-	if(!..())
-		return
-	if(istype(O,/obj/item/rogueweapon))
-		to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
-		var/magiceffect= new component
-		O.AddComponent(/datum/component/magic_item, magiceffect)
-		O.name += " of chaos storm"
 		O.filters += filter(type="drop_shadow", x=0, y=0, size=1, offset=2, color=rgb(rand(1,255),rand(1,255),rand(1,255)))
 		qdel(src)
 	else

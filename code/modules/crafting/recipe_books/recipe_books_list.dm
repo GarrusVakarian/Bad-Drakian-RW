@@ -129,7 +129,7 @@
 // TBD - Cauldron Recipes
 /obj/item/recipe_book/alchemy
 	name = "Secrets of Alchemy"
-	wiki_name = "Alchemy"
+	wiki_name = "Alchemy Recipes"
 	icon_state = "book3_0"
 	base_icon_state = "book3"
 
@@ -142,6 +142,18 @@
 		/datum/alch_grind_recipe,
 		/datum/alch_cauldron_recipe
 		)
+
+/obj/item/recipe_book/alchemy_guide
+	name = "Alchemy"
+	wiki_section = "Guides"
+	wiki_order = 5
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(
+		/datum/book_entry/alchemy_guide/ingredients,
+		/datum/book_entry/alchemy_guide/cauldron,
+		/datum/book_entry/alchemy_guide/workshop,
+	)
 
 /obj/item/recipe_book/cooking
 	name = "Guide to Brewing"
@@ -159,7 +171,7 @@
 	name = "Guide to Cooking"
 	wiki_name = "Cooking"
 	wiki_section = "Guides"
-	wiki_order = 4
+	wiki_order = 8
 	desc = "A handwritten guide to ordinary kitchen work and recipes."
 	icon_state = "book7_0"
 	base_icon_state = "book7"
@@ -168,16 +180,25 @@
 /obj/item/recipe_book/surgery
 	name = "Surgery"
 	wiki_section = "Guides"
-	wiki_order = 6
+	wiki_order = 4
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/surgery)
+
+/obj/item/recipe_book/enchanting
+	name = "Enchanting"
+	wiki_name = "Enchanting"
+	wiki_section = "Guides"
+	wiki_order = 6
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/enchanting)
 
 /obj/item/recipe_book/magic
 	name = "The Magister's Grimoire"
 	wiki_name = "Magic"
 	wiki_section = "Guides"
-	wiki_order = 5
+	wiki_order = 7
 	icon_state = "book4_0"
 	base_icon_state = "book4"
 
@@ -214,11 +235,20 @@
 	wiki_only = TRUE
 	types = list(/datum/book_entry/getting_started)
 
+/obj/item/recipe_book/lore_primer
+	name = "Lore Primer"
+	wiki_name = "Lore Primer"
+	wiki_section = "Guides"
+	wiki_order = -0.5
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/lore_primer)
+
 /obj/item/recipe_book/gods
 	name = "Gods"
 	wiki_name = "Gods"
 	wiki_section = "Guides"
-	wiki_order = 2
+	wiki_order = 1
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/gods)
@@ -227,7 +257,7 @@
 	name = "Lands"
 	wiki_name = "Lands"
 	wiki_section = "Guides"
-	wiki_order = 1
+	wiki_order = 0
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/lands)
@@ -236,7 +266,15 @@
 	name = "Racial Features"
 	wiki_name = "Racial Features"
 	wiki_section = "Guides"
-	wiki_order = 0
+	wiki_order = 2
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/racial_features)
+
+/obj/item/recipe_book/glossary
+	name = "Glossary"
+	wiki_section = "Guides"
+	wiki_order = INFINITY
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/glossary)

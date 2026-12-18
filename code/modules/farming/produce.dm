@@ -47,7 +47,7 @@
 
 /// Squashing logic. Returns TRUE if food is squashed and qdeleted, FALSE - otherwise.
 /obj/item/reagent_containers/food/snacks/grown/proc/squash(atom/movable/hit_atom, datum/thrownthing/throwingdatum)
-	var/mob/living/thrower = throwingdatum?.thrower
+	var/mob/living/thrower = throwingdatum?.get_thrower()
 	if(istype(thrower) && (thrower.STASTR < 9 && prob(40 + (20 - thrower.STASTR))))
 		visible_message(span_warning("[src] bounces off [hit_atom]!"))
 		return FALSE // If thrower is weaker than average, it bounces off with no effect just for the pun of it.
@@ -628,6 +628,13 @@
 	w_class = WEIGHT_CLASS_TINY
 	throw_speed = 1
 	throw_range = 3
+
+/obj/item/reagent_containers/food/snacks/grown/rogue/fyritius/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("At an Alchemy Station, use a plain Fyritius flower with 1 silver dust, 1 cloth, and 45 drams of blessed water to make Quicksilver. Both recipes require Expert Alchemy.")
+	. += span_info("Quicksilver (alternate) uses a bloodied Fyritius flower, 1 cloth, and 45 drams of blessed water.")
+	. += span_info("To get a bloodied flower, use a plain one on a bleeding transformed werewolf or vampire. Aim away from the mouth. Use it before it burns to ash.")
+	. += span_info("Leaving a bloodied Fyritius flower on an ordinary table roughly doubles its shelf life to 40 minutes. A storage chest pauses decay.")
 
 /obj/item/reagent_containers/food/snacks/grown/rogue/fyritius/attack(mob/living/carbon/human/M, mob/user)
 	if(M == user)

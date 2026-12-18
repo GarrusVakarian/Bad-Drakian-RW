@@ -108,8 +108,7 @@
 		return FALSE
 
 	if(mob.shifting)
-		var/mob/pose_target = mob.get_pixel_shift_target()
-		pose_target?.pixel_shift(direct)
+		mob.shift_pixel_pose(direct)
 		return FALSE
 	else if(mob.is_shifted)
 		mob.unpixel_shift()
@@ -188,6 +187,11 @@
 				L.toggle_rogmove_intent(MOVE_INTENT_WALK)
 				// Reset our sprint counter if we change direction
 				L.sprinted_tiles = 0
+
+	var/glide_delay = add_delay
+	if(NSCOMPONENT(direct) && EWCOMPONENT(direct))
+		glide_delay *= 2
+	mob.set_glide_size(DELAY_TO_GLIDE_SIZE(glide_delay))
 
 	. = ..()
 
@@ -624,10 +628,10 @@
 		if(!wallpressed)
 			animate(src, alpha = initial(alpha), time = 10)
 			addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), 10)
-			invisibility = initial(invisibility) //Ditto. Stops you from getting stuck invisible.
+			set_mob_invisibility(initial(invisibility)) //Ditto. Stops you from getting stuck invisible.
 		else
 			animate(src, alpha = 255, time = 10)
-			invisibility = initial(invisibility) //fucking lol lmao
+			set_mob_invisibility(initial(invisibility)) //fucking lol lmao
 
 		sneak_faded = FALSE
 		rogue_sneaking = FALSE
@@ -650,12 +654,12 @@
 			// a reset is somebody forcibly revealing us, so it puts our alpha back whether we faded it or not
 			if(sneak_faded || reset)
 				if(!wallpressed) // so we can stay partially invisible if wallpressed
-					invisibility = initial(invisibility) //Prevents a super rare edge case where you would stay super invisible and evil forever. Why does this happen? SPAWN() is the beast of satan
+					set_mob_invisibility(initial(invisibility)) //Prevents a super rare edge case where you would stay super invisible and evil forever. Why does this happen? SPAWN() is the beast of satan
 					animate(src, alpha = initial(alpha), time =	used_time) //sneak skill makes you reveal slower but not as drastic as disappearing speed
 					addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), used_time)
 				else
 					if(alpha != 255)
-						invisibility = initial(invisibility) //Ensure to set this back to type default (Always 0 for mobs). Execute BEFORE the animate so you can see them fade in.
+						set_mob_invisibility(initial(invisibility)) //Ensure to set this back to type default (Always 0 for mobs). Execute BEFORE the animate so you can see them fade in.
 						animate(src, alpha = 255, time = used_time)
 				sneak_faded = FALSE
 			rogue_sneaking = FALSE
@@ -679,7 +683,7 @@
 			if(light_amount < light_threshold)
 				animate(src, alpha = get_lying_alpha(), time = used_time) //THIS PART CONTROLS REGULAR SNEAKING. USE INVIS HERE.
 				addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), used_time + 5)
-				invisibility = held_invis_value //At 5 sneak, you get a total of ~24 invis - 3.75 bonus
+				set_mob_invisibility(held_invis_value) //At 5 sneak, you get a total of ~24 invis - 3.75 bonus
 				sneak_faded = TRUE
 				rogue_sneaking = TRUE
 	return
@@ -884,9 +888,17 @@
 	else
 		fixedeye = 1
 		nodirchange = TRUE
-	for(var/atom/movable/screen/eye_intent/eyet in hud_used.static_inventory)
-		eyet.update_icon(src)
+	update_eye_intent_hud()
 	playsound_local(src, 'sound/misc/click.ogg', 100)
+
+/mob/proc/update_eye_intent_hud()
+	hud_used?.eye_intent?.update_icon()
+
+/mob/proc/set_tempfixeye(value)
+	if(tempfixeye == value)
+		return
+	tempfixeye = value
+	update_eye_intent_hud()
 ///Moves a mob upwards in z level
 
 /mob/proc/ghost_up()

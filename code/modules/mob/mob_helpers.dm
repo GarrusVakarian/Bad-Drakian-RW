@@ -529,7 +529,7 @@
 	. = list()
 	for(var/defintent in intents)
 		. += new defintent(src, Masteritem)
-	
+
 /mob/proc/update_a_intents()
 	stop_attack()
 	QDEL_LIST(possible_a_intents)

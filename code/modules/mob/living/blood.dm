@@ -119,7 +119,7 @@
 
 	// Non-vampiric bloodpool regen.
 	// We assume that in non-vampires bloodpool represents "usable" blood that is regenerated slower than blood_volume
-	if(!clan && blood_volume > BLOOD_VOLUME_SAFE)
+	if(!clan && blood_volume > BLOOD_VOLUME_SAFE && !get_vampire_generation())
 		adjust_bloodpool(BLOODPOL_REGEN, FALSE)
 
 // Takes care blood loss and regeneration
@@ -254,7 +254,8 @@
 							if(prob(50))
 								emote("struggles to breathe, deathly pale!")
 			else if((blood_volume > BLOOD_VOLUME_SURVIVE) || HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) || HAS_TRAIT(src, TRAIT_JOURNEYS_END))
-				if(getOxyLoss())
+				var/mob/living/carbon/human/human = src
+				if(getOxyLoss() && (!ishuman(human) || !human.holds_panel_oxygen_crit()))
 					adjustOxyLoss(-1.6)
 
 	//Bleeding out
@@ -266,7 +267,7 @@
 
 	// Non-vampiric bloodpool regen.
 	// We assume that in non-vampires bloodpool represents "usable" blood that is regenerated slower than blood_volume
-	if(!clan && blood_volume > BLOOD_VOLUME_SAFE)
+	if(!clan && blood_volume > BLOOD_VOLUME_SAFE && !get_vampire_generation())
 		adjust_bloodpool(BLOODPOL_REGEN, FALSE)
 
 /mob/living/proc/get_bleed_rate()

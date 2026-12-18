@@ -181,6 +181,10 @@ All foods are distributed among various categories. Use common sense.
 		cooktime = 0
 		if(istype(src.loc, /obj/item/cooking/platter/))
 			src.loc.update_icon()
+		else if(istype(loc, /obj/machinery/light/rogue/campfire))
+			var/obj/machinery/light/rogue/campfire/fire = loc
+			if(fire.pan_food == src)
+				fire.update_cookware_overlays()
 		record_round_statistic(STATS_FOOD_ROTTED)
 		return TRUE
 
@@ -216,7 +220,7 @@ All foods are distributed among various categories. Use common sense.
 			result = new /obj/item/reagent_containers/food/snacks/badrecipe(A)
 		initialize_cooked_food(result, 1)
 		return result
-	if(istype(A,/obj/machinery/light/rogue/hearth) || istype(A,/obj/machinery/light/rogue/firebowl) || istype(A,/obj/machinery/light/rogue/campfire) || istype(A,/obj/machinery/light/rogue/hearth/mobilestove))
+	if(istype(A, /mob/living/carbon/human/species/familiar/planar/infernal) || istype(A,/obj/machinery/light/rogue/hearth) || istype(A,/obj/machinery/light/rogue/firebowl) || istype(A,/obj/machinery/light/rogue/campfire) || istype(A,/obj/machinery/light/rogue/hearth/mobilestove))
 		var/obj/item/result
 		if(fried_type)
 			result = new fried_type(A)
@@ -485,6 +489,7 @@ All foods are distributed among various categories. Use common sense.
 					reagents.trans_to(M, amt2take, transfered_by = user, method = INGEST)
 				bitecount++
 				On_Consume(M)
+				SEND_SIGNAL(M, COMSIG_LIVING_ATE_FOOD, src)
 				checkLiked(fraction, M)
 				if(bitecount >= bitesize)
 					qdel(src)
@@ -596,15 +601,35 @@ All foods are distributed among various categories. Use common sense.
 			. += span_smallred("It is rotten!")
 		if(/datum/status_effect/debuff/burnedfood)
 			. += span_smallred("It is burned!")
-		if(/datum/status_effect/buff/snackbuff)
-			. += span_smallnotice("It looks good!")
-		if(/datum/status_effect/buff/greatsnackbuff)
-			. += span_smallnotice("It looks great!!")
-		if(/datum/status_effect/buff/mealbuff)
-			. += span_smallnotice("It looks good!")
-		if(/datum/status_effect/buff/greatmealbuff)
-			. += span_smallnotice("It looks great!!")
+		else
+			var/bonus_hint = food_buff_examine_hint(eat_effect)
+			if(bonus_hint)
+				. += bonus_hint
+			if(eat_effect && extra_eat_effect != eat_effect)
+				var/extra_hint = food_buff_examine_hint(extra_eat_effect)
+				if(extra_hint)
+					. += extra_hint
 	. += span_smallnotice("[rotprocess_to_text()]")
+
+/proc/food_buff_examine_hint(datum/status_effect/effect)
+	var/list/stats
+	switch(effect)
+		if(/datum/status_effect/buff/snackbuff)
+			stats = GOOD_SNACK_STATS
+		if(/datum/status_effect/buff/greatsnackbuff)
+			stats = GREAT_SNACK_STATS
+		if(/datum/status_effect/buff/mealbuff)
+			stats = GOOD_MEAL_STATS
+		if(/datum/status_effect/buff/greatmealbuff)
+			stats = GREAT_MEAL_STATS
+		else
+			return null
+	var/atom/movable/screen/alert/alert = initial(effect.alert_type)
+	var/list/bonuses = list()
+	for(var/stat in stats)
+		bonuses += "+[stats[stat]] [capitalize(stat)]"
+	var/duration = duration_label(initial(effect.duration))
+	return span_smallnotice("Eating can grant <b>[html_encode(initial(alert.name))]</b> ([bonuses.Join(", ")] for [duration]).")
 
 /obj/item/reagent_containers/food/snacks/attackby(obj/item/W, mob/user, params)
 	if(istype(W, /obj/item/kitchen/fork))
@@ -829,15 +854,6 @@ All foods are distributed among various categories. Use common sense.
 		contents += W
 		stored_item = 1
 		return 1 // no afterattack here
-
-/obj/item/reagent_containers/food/snacks/MouseDrop(atom/over)
-	var/turf/T = get_turf(src)
-	var/obj/structure/table/TB = locate(/obj/structure/table) in T
-	if(TB)
-		TB.MouseDrop(over)
-	else
-		return ..()
-
 
 /obj/item/reagent_containers/food/snacks/badrecipe
 	name = "burned mess"

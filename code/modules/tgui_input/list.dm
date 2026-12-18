@@ -14,8 +14,9 @@
  * * window_width - Optional starting width in pixels.
  * * window_height - Optional starting height in pixels.
  * * option_groups - Optional section title and description keyed by option name. Provide each section's options consecutively.
+ * * description - Optional help text displayed below the message heading.
  */
-/proc/tgui_input_list(mob/user, message, title = "Select", list/items, default, timeout = 0, strict_modern = FALSE, ui_state = GLOB.tgui_always_state, enable_combat_music_preview = FALSE, list/option_details = null, large_window = FALSE, window_width, window_height, list/option_groups)
+/proc/tgui_input_list(mob/user, message, title = "Select", list/items, default, timeout = 0, strict_modern = FALSE, ui_state = GLOB.tgui_always_state, enable_combat_music_preview = FALSE, list/option_details = null, large_window = FALSE, window_width, window_height, list/option_groups, description)
 	if (!user)
 		user = usr
 	if(!length(items))
@@ -32,8 +33,8 @@
 
 	/// Client does NOT have tgui_input on: Returns regular input
 	if(!user.client.prefs.tgui_pref && !strict_modern)
-		return input(user, message, title, default) as null|anything in items
-	var/datum/tgui_list_input/input = new(user, message, title, items, default, timeout, ui_state, enable_combat_music_preview, option_details, large_window, window_width, window_height, option_groups)
+		return input(user, description ? "[message]\n\n[description]" : message, title, default) as null|anything in items
+	var/datum/tgui_list_input/input = new(user, message, title, items, default, timeout, ui_state, enable_combat_music_preview, option_details, large_window, window_width, window_height, option_groups, description)
 	if(input.invalid)
 		qdel(input)
 		return
@@ -54,6 +55,8 @@
 	var/title
 	/// The textual body of the TGUI window
 	var/message
+	/// Optional help text shown below the message.
+	var/description
 	/// The list of items (responses) provided on the TGUI window
 	var/list/items
 	/// Buttons (strings specifically) mapped to the actual value (e.g. a mob or a verb)
@@ -91,9 +94,10 @@
 	/// Owning client for preview actions.
 	var/client/preview_owner
 
-/datum/tgui_list_input/New(mob/user, message, title, list/items, default, timeout, ui_state, enable_preview, list/option_details, large_window = FALSE, window_width, window_height, list/option_groups)
+/datum/tgui_list_input/New(mob/user, message, title, list/items, default, timeout, ui_state, enable_preview, list/option_details, large_window = FALSE, window_width, window_height, list/option_groups, description)
 	src.title = title
 	src.message = message
+	src.description = description
 	src.items = list()
 	src.items_map = list()
 	src.option_details = list()
@@ -148,7 +152,9 @@
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "ListInputModal")
-		ui.open()
+		if(!ui.open())
+			qdel(ui)
+			ui_close(user)
 
 /datum/tgui_list_input/ui_close(mob/user)
 	. = ..()
@@ -170,6 +176,8 @@
 	data["window_height"] = window_height
 	data["large_buttons"] = FALSE // user.read_preference(/datum/preference/toggle/tgui_large_buttons)
 	data["message"] = message
+	if(description)
+		data["description"] = description
 	data["swapped_buttons"] = FALSE // !user.read_preference(/datum/preference/toggle/tgui_swapped_buttons)
 	data["title"] = title
 	data["enable_preview"] = enable_combat_music_preview
@@ -317,6 +325,8 @@
 
 /datum/tgui_list_input/stash/proc/distribute_stash_gear(mob/living/carbon/human/user)
 	var/list/ground_items = list()
+	var/list/deferred_hip_slots = list()
+	var/static/list/hip_slots = list(SLOT_BELT_L, SLOT_BELT_R)
 	for(var/entry in offered_items)
 		if(!can_claim(user))
 			return
@@ -336,17 +346,29 @@
 				slots |= list(SLOT_BACK_L, SLOT_BACK_R)
 			else
 				slots |= priority_slot
-		for(var/slot in slots)
-			if(user.get_item_by_slot(slot) || !user.dna?.species?.can_equip(item, slot, TRUE, user, TRUE) || !item.mob_can_equip(user, null, slot, TRUE, TRUE))
-				continue
-			if(!user.dna.species.can_equip(item, slot, TRUE, user, FALSE, still_available))
-				return
-			if(!still_available.Invoke())
-				return
-			if(!user.get_item_by_slot(slot) && user.equip_to_slot_if_possible(item, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
-				break
+		// A later stash entry may provide the belt these hip slots need.
+		var/list/retry_slots
+		if(!user.belt && (item.slot_flags & ITEM_SLOT_HIP))
+			retry_slots = slots & hip_slots
+		var/equip_result = try_stash_equip(user, item, slots, still_available)
+		if(!isnull(equip_result) && !equip_result)
+			return
 		if(!QDELETED(item) && item.loc == origin)
 			ground_items[item] = origin
+			if(length(retry_slots))
+				deferred_hip_slots[item] = retry_slots
+
+	if(user.belt)
+		for(var/obj/item/item as anything in deferred_hip_slots)
+			if(!can_claim(user))
+				return
+			var/atom/origin = ground_items[item]
+			var/datum/callback/still_available = CALLBACK(src, PROC_REF(can_place_item), user, item, origin)
+			if(!still_available.Invoke())
+				continue
+			var/equip_result = try_stash_equip(user, item, deferred_hip_slots[item], still_available)
+			if(!isnull(equip_result) && !equip_result)
+				return
 
 	var/static/list/cosmetic_slots = list(SLOT_HEAD, SLOT_ARMOR, SLOT_SHIRT)
 	var/static/list/storage_slots = list(SLOT_BACK, SLOT_BACK_L, SLOT_BACK_R, SLOT_BELT, SLOT_BELT_L, SLOT_BELT_R, SLOT_CLOAK)
@@ -372,6 +394,19 @@
 			var/storage_result = try_stash_storage(user, item, origin, storage_slots)
 			if(!isnull(storage_result) && !storage_result)
 				return
+
+/// TRUE after equipping, FALSE if interrupted, or null if no slot accepted the item.
+/datum/tgui_list_input/stash/proc/try_stash_equip(mob/living/carbon/human/user, obj/item/item, list/slots, datum/callback/still_available)
+	for(var/slot in slots)
+		if(user.get_item_by_slot(slot) || !user.dna?.species?.can_equip(item, slot, TRUE, user, TRUE) || !item.mob_can_equip(user, null, slot, TRUE, TRUE))
+			continue
+		if(!user.dna.species.can_equip(item, slot, TRUE, user, FALSE, still_available) || !still_available.Invoke())
+			return FALSE
+		if(!user.belt && (slot == SLOT_BELT_L || slot == SLOT_BELT_R))
+			continue
+		if(!user.get_item_by_slot(slot) && user.equip_to_slot_if_possible(item, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+			return TRUE
+	return null
 
 /datum/tgui_list_input/stash/proc/try_stash_storage(mob/living/carbon/human/user, obj/item/item, atom/origin, list/slots, cosmetic = FALSE)
 	if(!user.canUseStorage())

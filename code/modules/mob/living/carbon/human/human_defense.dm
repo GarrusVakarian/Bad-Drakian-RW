@@ -34,35 +34,8 @@
 				purge_peel(99)
 		if(used.blocksound)
 			playsound(loc, get_armor_sound(used.blocksound, blade_dulling), 100)
-		var/intdamage = damage
-		var/consume_debuff = TRUE
-		// Penetrative damage splits its total damage between armor and body,
-		// whatever damage armor protected from still lands on the armor and damages it.
-		// AP weapons will break armor slower on average, but not "five intdamage per stab" slower as before.
-		if((damage + armor_penetration) > protection && d_type != "blunt")
-			consume_debuff = FALSE
-			// WE TAUGHT THIS MONKEY ARMOR PIERCING CODE AND IT KILLED ITSELF IMMEDIATELY.
-			// I'm going to try and explain this to the best of my ability after banging my head against it.
-			// AP effectively strips away armor. Forty five AP hitting fifty armor turns that to effectively five armor.
-			// The remaining armor will reduce the damage of any incoming attack, so fifty damage is dampened to forty five.
-			// Damage that got dampened is what gets dealt to the armor as intdamage.
-			// A fifty damage attack is dampened to forty five, with five being dealt as intdamage.
-			// That's really low, so we generate a number that's forty percent of your total force.
-			intdamage = max(protection - armor_penetration, damage * 0.4) // This number serves as an intdamage floor, we use it instead if your intdamage would've otherwise been lower than it.
-			if(armor_penetration >= protection) // If you get COMPLETELY penetrated, half of the damage will be dealt to the armor as well. Your gear shouldn't stay pristine after being totally cleaved.
-				intdamage = damage / 2
-		if(intdamfactor != 1)
-			intdamage *= intdamfactor
-		if(d_type == "blunt")
-			if(used.armor?.getRating("blunt") > 0)
-				var/bluntrating = used.armor.getRating("blunt")
-				intdamage -= intdamage * ((bluntrating / 2) / 100)	//Half of the blunt rating reduces blunt damage taken by %-age.
-		if(istype(used_weapon) && used_weapon.is_silver && ((used.smeltresult in list(/obj/item/ingot/aaslag, /obj/item/ingot/decrepit, /obj/item/ingot/gilbranze)) || used.GetComponent(/datum/component/cursed_item)))
-			// Blessed silver delivers more int damage against "cursed" alloys, see component for multiplier values
-			var/datum/component/silverbless/bless = used_weapon.GetComponent(/datum/component/silverbless)
-			if(bless.is_blessed)
-				// Apply multiplier if the blessing is active.
-				intdamage = round(intdamage * bless.cursed_item_intdamage)
+		var/intdamage = used.get_combat_integrity_damage(damage, d_type, armor_penetration, intdamfactor, used_weapon)
+		var/consume_debuff = d_type == "blunt" || (damage + armor_penetration) <= protection
 
 		if(consume_debuff)	//If this is FALSE, then this is a penetrative hit -- we consume these in bodypart_attacked_by.
 			if(has_status_effect(/datum/status_effect/debuff/exposed))
@@ -238,11 +211,11 @@
 	if(istype(AM, /obj/item))
 		I = AM
 		throwpower = throwingdatum ? throwingdatum.get_effective_throwforce() : I.throwforce
-		if(I.thrownby == src) //No throwing stuff at myself to trigger hit reactions
+		if(I.get_thrownby() == src) //No throwing stuff at myself to trigger hit reactions
 			return ..()
 		else
-			if(ismob(I.thrownby))
-				retaliate(I.thrownby)
+			if(ismob(I.get_thrownby()))
+				retaliate(I.get_thrownby())
 	if(check_shields(AM, throwpower, "\the [AM.name]", THROWN_PROJECTILE_ATTACK))
 		hitpush = FALSE
 		skipcatch = TRUE
@@ -329,11 +302,15 @@
 			zones = pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_PRECISE_NECK, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 		var/dam_zone = dismembering_strike(M, zones)
 		if(!dam_zone) //Dismemberment successful
+			record_assassin_mark_hit(M)
 			return TRUE
 
-		var/obj/item/bodypart/affecting = get_bodypart(ran_zone(dam_zone))
+		var/hit_zone = ran_zone(dam_zone)
+		var/obj/item/bodypart/affecting = get_bodypart(hit_zone)
 		if(!affecting)
 			affecting = get_bodypart(BODY_ZONE_CHEST)
+		if(damage > 0)
+			show_hit_location_balloon(affecting ? hit_zone : null, "mauled", affecting)
 		var/ap = (M.d_type == "blunt") ? BLUNT_DEFAULT_PENFACTOR : M.armor_penetration
 		var/armor = run_armor_check(affecting, M.d_type, armor_penetration = ap, damage = damage)
 		next_attack_msg.Cut()
@@ -343,6 +320,8 @@
 			nodmg = TRUE
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
+			record_assassin_mark_hit(M)
+			animate_hit_flinch(M)
 			SEND_SIGNAL(M, COMSIG_MOB_AFTERATTACK_SUCCESS, src)
 			affecting.bodypart_attacked_by(M.a_intent.blade_class, damage - armor, M, dam_zone, crit_message = TRUE)
 		visible_message(span_danger("\The [M] [pick(M.a_intent.attack_verb)] [src]![next_attack_msg.Join()]"), \
@@ -888,9 +867,10 @@
 		if(bp && istype(bp, /obj/item/clothing))
 			var/obj/item/clothing/C = bp
 			if(zone2covered(def_zone, C.body_parts_covered_dynamic))
-				if(C.max_integrity)
-					if(C.obj_integrity <= 0)
-						continue
+				if(C.max_integrity && C.obj_integrity <= 0)
+					continue
+				if(C.obj_broken && istype(C, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak))
+					continue
 				var/val = C.armor.getRating(d_type)
 				if(val > 0)
 					if(val > protection)

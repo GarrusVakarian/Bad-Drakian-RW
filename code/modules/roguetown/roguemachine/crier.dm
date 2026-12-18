@@ -33,7 +33,7 @@
 			return
 		var/list/keysy = K.contents.Copy()
 		for(var/obj/item/roguekey/KE in keysy)
-			if(KE.lockid == keycontrol)
+			if(KE.lockid == keycontrol || istype(KE, /obj/item/roguekey/lord))
 				locked = !locked
 				playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
 				return

@@ -1,6 +1,8 @@
 
 
 /obj/item/rogueweapon
+	var/previous_grip_intent
+	var/alternate_grip_intent
 	name = ""
 	desc = ""
 	has_item_quality = TRUE
@@ -45,8 +47,6 @@
 
 	/// the durability damage recieved for every work cycle
 	var/hoe_damage = null
-	/// the time it takes to make new soil or till soil
-	var/work_time = 3 SECONDS 
 
 	/// Special datum holder
 	var/datum/special_intent/special
@@ -108,20 +108,65 @@
 	can_parry = initial(can_parry)
 	..()
 
+/obj/item/rogueweapon/equipped(mob/user, slot, initial = FALSE)
+	if(slot == ITEM_SLOT_HANDS)
+		previous_grip_intent = null
+		alternate_grip_intent = null
+	return ..()
+
+/obj/item/rogueweapon/attack_self(mob/user)
+	if(!length(alt_intents))
+		return ..()
+	var/was_altgripped = altgripped
+	var/previous_intent = user.a_intent?.type
+	. = ..()
+	restore_intent_after_alt_grip(user, was_altgripped, previous_intent)
+
 /obj/item/rogueweapon/rmb_self(mob/user)
 	if(length(alt_intents) && (wielded || user.cmode || !twirly))
+		var/was_altgripped = altgripped
+		var/previous_intent = user.a_intent?.type
 		if(altgripped)
 			var/keep_two_handed = wielded && length(gripped_intents)
 			ungrip(user, !keep_two_handed)
 			if(keep_two_handed)
 				wield(user)
-			return
-		if(wielded)
-			ungrip(user)
-		altgrip(user)
-		user.update_inv_hands()
+		else
+			if(wielded)
+				ungrip(user)
+			altgrip(user)
+			user.update_inv_hands()
+		restore_intent_after_alt_grip(user, was_altgripped, previous_intent)
 		return
 	..()
+
+/// Only restore a saved attack when a manual action changed the alternate grip.
+/obj/item/rogueweapon/proc/restore_intent_after_alt_grip(mob/user, was_altgripped, previous_intent)
+	if(was_altgripped == altgripped || user.get_active_held_item() != src)
+		return
+	var/saved_intent
+	if(altgripped)
+		previous_grip_intent = previous_intent
+		saved_intent = alternate_grip_intent
+	else
+		alternate_grip_intent = previous_intent
+		saved_intent = previous_grip_intent
+	if(!length(user.possible_a_intents))
+		return
+	var/intent_index = 1
+	if(saved_intent)
+		for(var/i in 1 to user.possible_a_intents.len)
+			var/datum/intent/choice = user.possible_a_intents[i]
+			if(choice.type == saved_intent)
+				intent_index = i
+				break
+	// The selection verb also writes the active hand's bare-hand preference.
+	var/left_unarmed_index = user.l_ua_index
+	var/right_unarmed_index = user.r_ua_index
+	user.rog_intent_change(intent_index)
+	user.l_ua_index = left_unarmed_index
+	user.r_ua_index = right_unarmed_index
+
 
 /obj/item/shaft
 	name = "debug shaft"

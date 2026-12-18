@@ -238,7 +238,6 @@
 
 
 /client/verb/show_rolls()
-	set category = "Options"
 	set name = "ShowRolls"
 	set hidden = 1
 
@@ -300,13 +299,13 @@
 
 /*
 /client/verb/help_rpguide()
-	set category = "Options"
+	set category = "Preferences.Options"
 	set name = "zHelp-RPGuide"
 
 	src << link("https://cdn.discordapp.com/attachments/844865105040506891/938971395445112922/rpguide.jpg")
 
 /client/verb/help_uihelp()
-	set category = "Options"
+	set category = "Preferences.Options"
 	set name = "zHelp-UIGuide"
 
 	src << link("https://cdn.discordapp.com/attachments/844865105040506891/938275090414579762/unknown.png")

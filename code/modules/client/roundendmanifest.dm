@@ -21,12 +21,20 @@
 	popup.set_content(dat)
 	popup.open(FALSE)
 
+/// Wolves have a separate profile. Temporary disguises share the original listing.
+/mob/living/carbon/human/proc/roleplay_board_owner()
+	if(istype(src, /mob/living/carbon/human/species/werewolf))
+		return src
+	return get_shapeshift_owner()
+
 /client/proc/view_roleplay_ads()
+	if(prefs?.mark_character_sheet_feature_seen("roleplay_ad"))
+		prefs.refresh_character_sheet_if_open(mob)
 	var/mob/living/carbon/human/character = mob
 	var/mob/living/carbon/human/owner
 	if(ishuman(character))
-		owner = character.get_shapeshift_owner()
-	var/datum/browser/popup = new(src, "roleplay_board", "Roleplay Board", 560, 560)
+		owner = character.roleplay_board_owner()
+	var/datum/browser/popup = new(src, "roleplay_board", "Roleplay Board", 650, 600)
 	popup.add_head_content({"
 		<style>
 		.rp-board { padding: 10px; color: #e2cfc2; }
@@ -46,10 +54,12 @@
 	popup.open()
 
 /proc/roleplay_board_content(can_edit, has_ad)
-	var/list/content = list("<div class='rp-board'>", "<p>Browse this round's ads. Click a name or View Examine to see a character's examine.</p>", "<div class='rp-actions'>")
+	var/list/content = list("<div class='rp-board'>", "<p>Browse this round's ads. Click a character's name or <b>View Examine</b> to learn more about them.</p>", "<div class='rp-actions'>")
 	if(can_edit)
 		content += "<a class='rp-button rp-primary' href='?_src_=roleplay_board;action=edit'>[has_ad ? "Edit your ad" : "Set your ad"]</a>"
 	content += "<a class='rp-button' href='?_src_=roleplay_board;action=refresh'>Refresh</a></div>"
+	if(can_edit)
+		content += "<p>Tell people where to find you, what you're up to, how they can join in, or what kind of roleplay you're looking for.</p>"
 	if(length(GLOB.roleplay_ads))
 		for(var/mob_id in GLOB.roleplay_ads)
 			content += GLOB.roleplay_ads[mob_id]
@@ -76,7 +86,8 @@
 	LAZYSET(GLOB.roleplay_ads, mobid, card)
 	if(notify_viewers)
 		var/mob/living/carbon/human/actor = get_shapeshift_actor()
+		var/notice = "<span class='notice' style='font-size: 90%;'>[character_name] has set a <a href='?_src_=roleplay_board;action=refresh'>roleplay ad</a>.</span>"
 		for(var/client/advertisee in GLOB.clients)
 			if(advertisee == actor?.client || !(advertisee.prefs.toggles & ROLEPLAY_ADS))
 				continue
-			to_chat(advertisee, "<span class='notice' style='font-size: 90%;'>[html_encode(real_name)] has set a roleplay ad.</span>")
+			to_chat(advertisee, notice)

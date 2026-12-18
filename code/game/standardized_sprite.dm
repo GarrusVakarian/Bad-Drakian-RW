@@ -29,23 +29,29 @@
 		add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/standardized_sprite, "standardized_own_sprite", owner_image, AA_TARGET_SEE_APPEARANCE | AA_MATCH_TARGET_OVERLAYS)
 
 /mob/living/carbon/human/update_sneak_invis(reset = FALSE)
-	if(!standardized_sprite)
+	if(!standardized_sprite && !temporary_plump_sources)
 		return ..()
 	var/was_faded = sneak_faded
 	var/previous_invisibility = invisibility
 	. = ..()
 	if(reset || sneak_faded != was_faded || invisibility != previous_invisibility)
 		standardized_sprite?.queue_refresh()
+	if(temporary_plump_sources && invisibility != previous_invisibility)
+		refresh_temporary_plump()
 
 /mob/living/carbon/human/set_invisibility_expiry(expiry)
-	if(!standardized_sprite)
+	if(!standardized_sprite && !temporary_plump_sources)
 		return ..()
 	var/was_invisible = mob_timers[MT_INVISIBILITY] > world.time
 	. = ..()
 	if(was_invisible != (expiry > world.time))
 		standardized_sprite?.queue_refresh()
+		if(temporary_plump_sources)
+			refresh_temporary_plump()
 
 /mob/living/carbon/human/refresh_partner_dance_rendering()
+	if(temporary_plump_sources)
+		refresh_temporary_plump()
 	standardized_sprite?.refresh()
 	return ..()
 
@@ -152,20 +158,26 @@
 			shrink = min(1, shrink * (48 / 44))
 		if(shrink < 0.999)
 			theImage.appearance = body.appearance
+			body.add_temporary_plump_to_copy(theImage, body)
 			theImage.loc = body
 			theImage.dir = body.dir
 			theImage.override = TRUE
 			theImage.mouse_opacity = body.mouse_opacity ? MOUSE_OPACITY_ICON : MOUSE_OPACITY_TRANSPARENT
 			pose.Scale(shrink, shrink)
 			theImage.transform = pose
-			if(istype(body.dna?.species, /datum/species/dragon))
-				// Dream Seeker already anchors the scaled canvas. Compensate for the artwork's vertical padding.
-				theImage.pixel_x = round((body.pixel_x - body.get_standard_pixel_x_offset()) * shrink, 1)
-				theImage.pixel_y = (body.lying ? -5 : -11) + round((body.pixel_y - body.get_standard_pixel_y_offset(body.lying)) * shrink, 1)
-			else if(is_gnoll || istype(body.dna?.species, /datum/species/werewolf))
-				var/list/anchor = standardized_beast_sprite_anchor(is_gnoll, body.lying, body.dir)
-				theImage.pixel_x = anchor[1] + round((body.pixel_x - body.get_standard_pixel_x_offset(body.lying)) * shrink, 1)
-				theImage.pixel_y = anchor[2] + round((body.pixel_y - body.get_standard_pixel_y_offset(body.lying)) * shrink, 1)
+			if(is_gnoll || istype(body.dna?.species, /datum/species/dragon) || istype(body.dna?.species, /datum/species/werewolf))
+				// Keep cosmetic adjustments relative to the standard placement of the scaled sprite.
+				var/list/shoulder_pose = body.mob_offsets["shoulder_pose"]
+				var/custom_x = body.pixel_x - body.get_standard_pixel_x_offset(body.lying) + (shoulder_pose ? shoulder_pose["x"] : 0)
+				var/custom_y = body.pixel_y - body.get_standard_pixel_y_offset(body.lying) + (shoulder_pose ? shoulder_pose["y"] : 0)
+				if(istype(body.dna?.species, /datum/species/dragon))
+					// Dream Seeker already anchors the scaled canvas. Compensate for the artwork's vertical padding.
+					theImage.pixel_x = round(custom_x * shrink, 1)
+					theImage.pixel_y = (body.lying ? -5 : -11) + round(custom_y * shrink, 1)
+				else
+					var/list/anchor = standardized_beast_sprite_anchor(is_gnoll, body.lying, body.dir)
+					theImage.pixel_x = anchor[1] + round(custom_x * shrink, 1)
+					theImage.pixel_y = anchor[2] + round(custom_y * shrink, 1)
 			else
 				theImage.pixel_x = standardized_sprite_offset(body.pixel_x, frame["width"], world.icon_size, shrink)
 				theImage.pixel_y = standardized_sprite_offset(body.pixel_y, frame["height"], world.icon_size, shrink, !body.lying)

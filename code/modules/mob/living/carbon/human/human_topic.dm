@@ -6,8 +6,8 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 
 	if(href_list["remove_mouth_gag"])
 		var/mob/living/carbon/human/user = usr
-		var/obj/item/natural/cloth/gag = mouth
-		if(!istype(user) || !istype(gag) || href_list["remove_mouth_gag"] != REF(gag) || !user.canUseTopic(src, BE_CLOSE))
+		var/obj/item/gag = mouth
+		if(!istype(user) || !gag?.is_mouth_gag || href_list["remove_mouth_gag"] != REF(gag) || !user.canUseTopic(src, BE_CLOSE))
 			return
 		var/obj/item/blade
 		if(user.a_intent?.blade_class == BCLASS_CUT || user.a_intent?.blade_class == BCLASS_CHOP)
@@ -483,6 +483,32 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 			popup.open(FALSE)
 		else
 			user.visible_message("[user] fails to assess [src]!")
+		return
+
+	if(href_list["task"] == "recall_linked_antagonist_secret")
+		var/datum/antagonist_secret_recall/recall = locate(href_list["recall"])
+		if(!istype(recall) || QDELETED(recall) || href_list["recall_id"] != "[recall.link_id]")
+			return
+		var/secret = recall.get_secret(usr, src)
+		if(secret)
+			var/message = format_antagonist_secrets(list("[recall.audience]" = secret))
+			to_chat(usr, span_info("<b>You recall a secret about [html_encode(real_name)]...</b><br>[message]"))
+		return
+
+	if(href_list["task"] == "recall_dreamwalker_secret")
+		var/obj/effect/proc_holder/spell/invoked/track_mark/track_spell = locate(href_list["dream_mark"])
+		if(!istype(track_spell) || QDELETED(track_spell) || !track_spell.recall_link_id || href_list["recall_id"] != "[track_spell.recall_link_id]")
+			return
+		var/secret = track_spell.get_recall_secret(usr, src)
+		if(secret)
+			var/message = format_antagonist_secrets(list("Dreamwalker" = secret))
+			to_chat(usr, span_info("<b>The mark draws a memory from the dream...</b><br>[message]"))
+		return
+
+	if(href_list["task"] == "recall_antagonist_secrets")
+		var/message = format_antagonist_secrets(get_examine_antagonist_secrets(usr))
+		if(length(message))
+			to_chat(usr, span_info("<b>You recall what you know about [html_encode(get_examine_display_name(usr))]...</b><br>[message]"))
 		return
 
 	if(href_list["task"] == "view_rumours_gossip")

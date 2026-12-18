@@ -206,11 +206,12 @@
 	for(var/obj/item/covering as anything in target.get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))
 		if(!istype(covering) || (covering in target.held_items))
 			continue
-		if(zone2covered(zone, covering.body_parts_covered_dynamic) || (zone == BODY_ZONE_TAUR && (covering.body_parts_covered_dynamic & (LEG_LEFT|LEG_RIGHT|GROIN))))
+		var/coverage = covering.get_physical_coverage()
+		if(zone2covered(zone, coverage) || (zone == BODY_ZONE_TAUR && (coverage & (LEG_LEFT|LEG_RIGHT|GROIN))))
 			return FALSE
-	var/obj/item/undies/underwear = target.underwear
+	var/obj/item/underwear = target.underwear
 	if(istype(underwear))
-		if(zone == BODY_ZONE_PRECISE_GROIN || zone == BODY_ZONE_TAUR || (zone == BODY_ZONE_CHEST && underwear.covers_breasts))
+		if(zone == BODY_ZONE_PRECISE_GROIN || zone == BODY_ZONE_TAUR || (zone == BODY_ZONE_CHEST && target.underwear_covers_breasts()))
 			return FALSE
 		if(zone == BODY_ZONE_PRECISE_STOMACH && (istype(underwear, /obj/item/undies/leotard) || istype(underwear, /obj/item/undies/athletic_leotard)))
 			return FALSE

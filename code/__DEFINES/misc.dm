@@ -48,6 +48,9 @@
 #define TABARD_LAYER			30
 #define BELT_LAYER				29		//only when looking south
 #define BODY_BELLY_LAYER		33.4
+
+#define PLUMP_SOURCE_STUFFED (1<<0)
+#define PLUMP_SOURCE_EGGS (1<<1)
 #define UNDER_CLOAK_LAYER		28
 #define HANDS_PART_LAYER		27
 #define GLOVES_LAYER			26
@@ -58,6 +61,7 @@
 #define GLOVESLEEVE_LAYER		21
 // Exposed chest artwork draws above arm equipment, including bracers worn over gloves.
 #define EXPOSED_CHEST_LAYER		20.25
+#define CHEST_PIERCINGS_LAYER	20.24
 #define RING_LAYER				20
 #define GLASSES_LAYER			19
 #define NECK_LAYER				18

@@ -620,7 +620,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 				chest.skeletonized = TRUE
 				if(ishuman(src))
 					var/mob/living/carbon/human/H = src
-					qdel(H.underwear)
+					H.discard_underwear()
 				should_update_body = TRUE
 				if(dna && dna.species)
 					if(dna && dna.species && !(NOBLOOD in dna.species.species_traits))
@@ -692,6 +692,10 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 *	Hunger and Hydration.
 */
 
+/mob/living/carbon/proc/can_ignore_sleep_discomfort()
+	// On a mob, this trait represents full-body paralysis, which prevents undressing.
+	return HAS_TRAIT(src, TRAIT_PARALYSIS) || has_status_effect(/datum/status_effect/debuff/sleepytime/t3)
+
 /mob/living/carbon/proc/handle_sleep()
 	if (!client) // not really relevant to NPCs at the moment
 		return
@@ -699,7 +703,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 	if(HAS_TRAIT(src, TRAIT_NOSLEEP))
 		if(!(mobility_flags & MOBILITY_STAND))
 			energy_add(5)
-		if(mind?.has_antag_datum(/datum/antagonist/vampire))
+		if(get_vampire_generation())
 			if(!(mobility_flags & MOBILITY_STAND))
 				energy_add(10)
 			energy_add(4)
@@ -710,6 +714,8 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 		SEND_SIGNAL(src, COMSIG_CARBON_HANDLE_SLEEP)
 		var/can_heal_critical_wounds = HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_DEATHLESS) || HAS_TRAIT(src, TRAIT_ZOMBIE_IMMUNE)
 		var/sleepy_mod = 0.5
+		var/const/tree_comfort = 1.6
+		var/obj/structure/bed/rogue/sleep_bed
 		var/doesnt_hunger = HAS_TRAIT(src, TRAIT_NOHUNGER)
 		if(HAS_TRAIT(src, TRAIT_BETTER_SLEEP))
 			energy_add(sleepy_mod * 4)
@@ -717,6 +723,8 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			sleepy_mod = buckled.sleepy
 		//OV edit
 		if(HAS_TRAIT(src, TRAIT_REGROW_LIMBS))
+			if(isturf(loc) && HAS_TRAIT(src, TRAIT_PARALYSIS))
+				sleep_bed = locate() in loc
 			var/list/limb_list = list(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG)
 			for(var/zone in limb_list)
 				var/obj/item/bodypart/limb = get_bodypart(zone)
@@ -725,14 +733,14 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 					nutrition -= 250
 		//OV edit end
 		else if(isturf(loc)) //No illegal tech.
-			var/obj/structure/bed/rogue/bed = locate() in loc
-			if(bed)
-				sleepy_mod = bed.sleepy
+			sleep_bed = locate() in loc
+			if(sleep_bed)
+				sleepy_mod = sleep_bed.sleepy
 			else
 				if(HAS_TRAIT(src, TRAIT_OUTDOORSMAN))
 					var/obj/structure/flora/newbranch/branch = locate() in loc
 					if(branch)
-						sleepy_mod = 1.6 // little worse than a bedroll
+						sleepy_mod = tree_comfort // little worse than a bedroll
 		if(sleepy_mod >= 2 && bodytemperature < BODYTEMP_NORMAL_MIN) // if we're sleeping on a bedroll or better
 			adjust_bodytemperature(0.5) // not exactly the best way to regain heat but it'll keep you from freezing to death, won't protect you from a snowstorm though
 		if(drunkenness)
@@ -742,23 +750,43 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 		if(hydration > 0 || doesnt_hunger)
 			if(!bleed_rate)
 				set_blood_volume(min(blood_volume + (4 * sleepy_mod), BLOOD_VOLUME_NORMAL))
+			var/paralyzed = HAS_TRAIT(src, TRAIT_PARALYSIS)
+			var/paralysis_comfort = sleepy_mod
+			if(paralyzed)
+				if(istype(buckled, /obj/structure/bed/rogue))
+					sleep_bed = buckled
+				if(sleep_bed)
+					// Even an unbuckled limb regenerator gets bed comfort for paralyzing wounds.
+					paralysis_comfort = sleep_bed.sleepy
+					if(paralysis_comfort < tree_comfort && HAS_TRAIT(src, TRAIT_OUTDOORSMAN))
+						paralysis_comfort = tree_comfort
 			for (var/obj/item/bodypart/affecting in bodyparts)
 				if (!affecting)
 					continue
 
-				if (!can_heal_critical_wounds && affecting.get_bleed_rate() >= 1)
+				var/can_heal_limb = can_heal_critical_wounds || affecting.get_bleed_rate() < 1
+				if (!can_heal_limb && !paralyzed)
 					continue
 
-				if (affecting.heal_damage(sleepy_mod, sleepy_mod, required_status = BODYPART_ORGANIC))
+				if (can_heal_limb && affecting.heal_damage(sleepy_mod, sleepy_mod, required_status = BODYPART_ORGANIC))
 					src.update_damage_overlays()
 
 				var/list/wlist = affecting.wounds
 				if (islist(wlist))
 					for (var/datum/wound/W in wlist)
-						var/sh = W?.sleep_healing
-						if(W && !sh && can_heal_critical_wounds)
+						if(!W)
+							continue
+						var/sh = W.sleep_healing
+						if(!sh && can_heal_critical_wounds)
 							sh = 0.5
-						if (sh)
+						if(!sh)
+							continue
+						if(paralyzed && HAS_TRAIT_FROM(src, TRAIT_PARALYSIS, "[W.type]"))
+							var/healed = W.heal_wound(max(0.8, sh * paralysis_comfort))
+							if(healed > 0 && !QDELETED(sleep_status) && !sleep_status.paralysis_notice_sent && !sleep_status.aghost_unattended && stat != DEAD)
+								sleep_status.paralysis_notice_sent = TRUE
+								to_chat(src, span_notice("I feel my paralyzing injuries slowly mending as I sleep."))
+						else if(can_heal_limb)
 							W.heal_wound(sh * sleepy_mod)
 			adjustToxLoss(-sleepy_mod)
 			if(eyesclosed && !HAS_TRAIT(src, TRAIT_NOSLEEP))
@@ -787,7 +815,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 		if(sleepy_mod > 0)
 			if(eyesclosed && !stay_awake)
 				var/armor_blocked = FALSE
-				if(ishuman(src) && stat == CONSCIOUS)
+				if(ishuman(src) && stat == CONSCIOUS && !can_ignore_sleep_discomfort())
 					var/mob/living/carbon/human/H = src
 					if(H.head && H.head.armor?.stab > 70)
 						var/obj/item/clothing/nodrop_check = H.head
@@ -797,10 +825,8 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 						var/obj/item/clothing/nodrop_check = H.wear_armor
 						if(!HAS_TRAIT(nodrop_check, TRAIT_NODROP))
 							armor_blocked = TRUE
-					if(H.has_status_effect(/datum/status_effect/debuff/sleepytime/t3))
-						armor_blocked = FALSE
 					// Check nude sleeper trait
-					if(HAS_TRAIT(H, TRAIT_NUDE_SLEEPER) && !H.has_status_effect(/datum/status_effect/debuff/sleepytime/t3))
+					if(HAS_TRAIT(H, TRAIT_NUDE_SLEEPER))
 						var/list/worn_items = H.get_equipped_items()
 						for(var/obj/item/I in worn_items)
 							// Skip abstract items
@@ -842,7 +868,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 			if(eyesclosed && !stay_awake)
 				var/armor_blocked = FALSE
 				var/trait_blocked = FALSE
-				if(ishuman(src) && stat == CONSCIOUS)
+				if(ishuman(src) && stat == CONSCIOUS && !can_ignore_sleep_discomfort())
 					var/mob/living/carbon/human/H = src
 					if(H.head && H.head.armor?.stab > 70)
 						var/obj/item/clothing/nodrop_check = H.head
@@ -855,9 +881,6 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 					// Nude sleepers are forbidden from sleeping uncomfortably.
 					if(HAS_TRAIT(H, TRAIT_NUDE_SLEEPER))
 						trait_blocked = TRUE
-					if(H.has_status_effect(/datum/status_effect/debuff/sleepytime/t3))
-						armor_blocked = FALSE
-						trait_blocked = FALSE
 					if(trait_blocked && !fallingas)
 						to_chat(src, span_warning("I need to rest on something more comfortable!"))
 						fallingas = TRUE

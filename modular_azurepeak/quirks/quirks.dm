@@ -7,7 +7,7 @@
 	name = "Blood Drinker"
 	point_cost = 1
 	desc = "Blood quenches my thirst without turning my stomach."
-	custom_text = "Drinking blood, including dirty blood, restores one third as much thirst as the same amount of water, without blood-induced nausea. Normal food and water remain usable."
+	custom_text = "Drinking blood directly from a bleeding limb or from a container, including dirty blood, quenches one third as much thirst as the same amount of water without making you retch. Normal food and water remain usable."
 	warning_text = "This quirk costs nothing and does not apply to Hemophages, Vampires, Lickers, or others who already do not need food or water when their quirks are applied."
 	added_traits = list(TRAIT_BLOOD_DRINKER)
 	incompatible_traits = list(TRAIT_HEMOPHAGE, TRAIT_NOHUNGER)
@@ -16,6 +16,27 @@
 	if(recipient.spawned_as_licker)
 		return "Licker"
 	return ..()
+
+GLOBAL_LIST_INIT(bite_venom_types, list(
+	"Lamia Venom" = /datum/reagent/lam_venom,
+	"Emberwine" = /datum/reagent/consumable/ethanol/beer/emberwine,
+	"Paralytic Venom" = /datum/reagent/toxin/spidervenom_paralytic,
+	"Sleep Venom" = /datum/reagent/sleep_powder/bite,
+))
+
+/proc/sanitize_bite_venom_choice(choice)
+	return (istext(choice) && (choice in GLOB.bite_venom_types)) ? choice : "Lamia Venom"
+
+/datum/quirk/venomous_bite
+	name = "Venomous Bite"
+	point_cost = 2
+	desc = "My bite carries a venom of my choosing."
+	custom_text = "After biting someone, chew to inject venom if you damage them and cause a wound. Use the button below to choose what your venom does. If you use it on another player, follow up with a roleplay scene, even if you used it in combat."
+	added_traits = list(TRAIT_VENOMOUS)
+	carries_to_beast_form = TRUE
+
+/datum/quirk/venomous_bite/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
+	form.bite_venom = original.bite_venom
 
 /datum/quirk/amphibious
 	carries_to_beast_form = TRUE
@@ -58,7 +79,7 @@
 	added_traits = list(TRAIT_HIGH_MILK_PRODUCTION)
 
 /datum/quirk/high_milk_production/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.milk_production_size = sanitize_milk_production_size(recipient.client?.prefs?.milk_production_size)
+	recipient.milk_production_size = sanitize_milk_production_size(recipient.get_character_customization()?.milk_production_size)
 
 /datum/quirk/high_milk_production/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
 	form.milk_production_size = original.milk_production_size
@@ -102,7 +123,7 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	return choice == "Rich Milk" ? 1 : 0
 
 /datum/quirk/milk_variety/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.breast_milk_choice = sanitize_breast_milk_choice(recipient.client?.prefs?.breast_milk_choice)
+	recipient.breast_milk_choice = sanitize_breast_milk_choice(recipient.get_character_customization()?.breast_milk_choice)
 
 /datum/quirk/milk_variety/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
 	form.breast_milk_choice = original.breast_milk_choice
@@ -131,7 +152,7 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	name = "Dream Dust"
 	point_cost = 2
 	desc = "I keep a little dream dust tucked away for when the occasion calls for it."
-	custom_text = "Adds a bag containing three portions of Zizo's Bane powder to your stash."
+	custom_text = "Adds a bag containing three portions of Zizo's Bane powder to your stash. These can put someone to sleep."
 	added_stashed_items = list("Bag of Zizo's Bane Powder" = /obj/item/storage/roguebag/zizobane_stash)
 
 /datum/quirk/overly_fertile
@@ -293,6 +314,17 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 /datum/quirk/hobbyistmusician/apply_to_human(mob/living/carbon/human/recipient)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/datum/customization_trait, pick_stashed_instrument), recipient), 50)
 
+/datum/quirk/sui_dust_stash
+	name = "Sui Dust Stash"
+	desc = "I've set aside a few doses of the dust of self."
+	point_cost = 2
+	custom_text = "Three doses of Sui Dust are available from your starting stash. These can alter someone's gender."
+	added_stashed_items = list(
+		"Sui Dust (1 of 3)" = /obj/item/alch/transisdust,
+		"Sui Dust (2 of 3)" = /obj/item/alch/transisdust,
+		"Sui Dust (3 of 3)" = /obj/item/alch/transisdust,
+	)
+
 /datum/quirk/largeframe
 	added_traits = list(TRAIT_LARGE_FRAME)
 	name = "Large Frame"
@@ -314,6 +346,13 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	point_cost = 0
 	added_traits = list(TRAIT_RESILIENT_LOVER)
 
+/datum/quirk/panel_oxygen_safety
+	name = "Breathplay Safety"
+	desc = "I can lose consciousness without risk of death during breathplay."
+	custom_text = "ERP panel oxygen damage can leave you in critical condition, without risk of death. It stops at -50 health, and passive oxygen recovery resumes when the action stops."
+	point_cost = 0
+	added_traits = list(TRAIT_PANEL_OXYGEN_SAFETY)
+
 /datum/quirk/poppable
 	carries_to_beast_form = TRUE
 	name = "Size Sensitive"
@@ -330,8 +369,8 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	added_traits = list(TRAIT_REDOLENT)
 
 /datum/quirk/redolent/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.redolent_scent_type = recipient.client?.prefs?.redolent_type || "Neutral"
-	recipient.redolent_scent = recipient.client?.prefs?.redolent_scent || ""
+	recipient.redolent_scent_type = recipient.get_character_customization()?.redolent_type || "Neutral"
+	recipient.redolent_scent = recipient.get_character_customization()?.redolent_scent || ""
 
 /datum/quirk/redolent/copy_beast_form_settings(mob/living/carbon/human/original, mob/living/carbon/human/form)
 	form.redolent_scent_type = original.redolent_scent_type
@@ -485,12 +524,17 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 
 /datum/quirk/assassintarget
 	carries_to_beast_form = TRUE
-	name = "Marked for Death"
-	desc = "Something in my past has made me a target. I'm always looking over my shoulder."
-	warning_text = "<span style='font-size:120%;'>THIS QUIRK ENCOURAGES ASSASSINS TO HUNT YOU DOWN!</span><br>\
-	You may be PERMANENTLY KILLED WITHOUT ESCALATION in the process!"
+	name = "Marked for Reckoning"
+	desc = "Something in my past has put a price on me. I can choose what the Assassin was hired to do."
+	warning_text = "Assassins can track you. Your target type determines what they may do under the contract."
 	point_cost = 0
 	added_traits = list(TRAIT_ASSASSIN_TARGET)
+
+/datum/quirk/assassintarget/handle_traits(mob/living/carbon/human/recipient)
+	. = ..()
+	if(recipient.islatejoin && !recipient.assassin_target_latejoin_announced)
+		// Wait for the character to finish equipping before announcing their arrival.
+		addtimer(CALLBACK(recipient, TYPE_PROC_REF(/mob/living/carbon/human, announce_assassin_target_latejoin)), 0)
 
 /datum/quirk/nightowl
 	carries_to_beast_form = TRUE
@@ -554,6 +598,7 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	desc = "With strong intent, I am a violent partner in bed. Breaking pelvis and spirit alike."
 	warning_text = "This quirk costs nothing and does not apply if you are playing a role that is already a bedbreaker!"
 	point_cost = 0
+	carries_to_beast_form = TRUE
 	added_traits = list(TRAIT_DEATHBYSNUSNU)
 	incompatible_traits = list(TRAIT_DEATHBYSNUSNU)
 
@@ -563,15 +608,27 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	point_cost = 0
 	added_traits = list(TRAIT_SCARRED)
 
+/datum/quirk/sealbearer
+	name = "Seal Bearer"
+	desc = "I keep a custom seal of my own, for marking my letters and documents."
+	custom_text = "Adds a blank custom seal, a tallowpot and a lump of soft tallow to your stash. Intellectual and Traveling Scholar already provide the same kit."
+	added_stashed_items = list(
+		"Blank Custom Seal" = /obj/item/seal/custom,
+		"Tallowpot" = /obj/item/inqarticles/tallowpot,
+		"Soft Tallow" = /obj/item/reagent_containers/food/snacks/tallow/soft,
+	)
+	incompatible_virtues = list(/datum/virtue/background/linguist, /datum/virtue/pack/travelingscholar)
+
 /datum/quirk/secondvoice
 	name = "Second Voice"
 	desc = "From performance, deception, or by a need to change yourself in uncanny ways, you've acquired a second, perfect voice. You may switch between them at any point."
-	custom_text = "Grants access to a new 'Memory' tab. It will have the options for setting and changing your voice."
+	custom_text = "Customize and preview your second vocal bark here. Use Swap Voice in the IC tab to change voices, and Change Second Voice to choose its chat color."
 	incompatible_vices = list(/datum/charflaw/mute, /datum/charflaw/unintelligible)
 
 /datum/quirk/secondvoice/apply_to_human(mob/living/carbon/human/recipient)
-	recipient.verbs += /mob/living/carbon/human/proc/changevoice
-	recipient.verbs += /mob/living/carbon/human/proc/swapvoice
+	recipient.second_voice_bark = recipient.client?.prefs?.second_voice_bark?.Copy()
+	add_verb(recipient, /mob/living/carbon/human/proc/changevoice)
+	add_verb(recipient, /mob/living/carbon/human/proc/swapvoice)
 
 /datum/quirk/ugly
 	name = "Ugly"
@@ -615,3 +672,15 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	recipient.anal_virginity = TRUE
 	recipient.AddComponent(/datum/component/virgin_nerves)
 	recipient.AddComponent(/datum/component/anal_inexperience)
+
+/datum/quirk/resident
+	name = "Resident"
+	desc = "I'm a resident of these lands. I have an account in the city's treasury and a home in the city."
+	point_cost = 2
+	added_traits = list(TRAIT_RESIDENT)
+	incompatible_traits = list(TRAIT_RESIDENT)
+	incompatible_virtues = list(/datum/virtue/utility/resident)
+
+/datum/quirk/resident/handle_traits(mob/living/carbon/human/recipient)
+	ADD_TRAIT(recipient, TRAIT_RESIDENT, /datum/quirk/resident)
+	recipient.apply_resident_benefits()

@@ -23,8 +23,7 @@
 		else
 			to_chat(src, "<font color='red'>Invalid name. Your name should be at least 2 and at most [MAX_NAME_LEN] characters long. It may only contain the characters A-Z, a-z, -, ', . and ,.</font>")
 			return
-	GLOB.chosen_names -= old_name
-	GLOB.chosen_names += real_name
+	set_spawn_name_reservation(real_name)
 	if(mind.special_role == "Methuselah")
 		if(gender == FEMALE)
 			real_name = "Lady [real_name]"
@@ -41,6 +40,8 @@
 	if(GLOB.character_ckey_list[old_name])
 		GLOB.character_ckey_list -= old_name
 	GLOB.character_ckey_list[real_name] = ckey
+	if(client && mind?.current == src)
+		SStriumphs.earned_leaderboard.record_character(ckey, real_name)
 	log_character("[ckey] - [real_name] - [input]")
 	log_manifest(ckey,mind,src,latejoin = TRUE)
 	for(var/datum/antagonist/A as anything in mind.antag_datums)

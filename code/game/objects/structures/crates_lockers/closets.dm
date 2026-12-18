@@ -76,6 +76,14 @@
 /obj/structure/closet/proc/PopulateContents()
 	return
 
+/obj/structure/closet/Entered(atom/movable/arrived, atom/old_loc)
+	. = ..()
+	update_stored_chat(arrived)
+
+/obj/structure/closet/Exited(atom/movable/gone, atom/new_loc)
+	update_stored_chat(gone, TRUE)
+	return ..()
+
 /obj/structure/closet/Destroy()
 	dump_contents()
 	return ..()
@@ -352,6 +360,8 @@
 
 		picktime -= (pickskill * 10)
 		picktime = clamp(picktime, 10, 70)
+		if(HAS_TRAIT(user, TRAIT_GILDED_SIGHT))
+			picktime = 15
 
 		moveup += (pickskill * 3)
 		moveup = clamp(moveup, 10, 30)
@@ -384,7 +394,8 @@
 				else
 					continue
 			else
-				playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
+				if(!HAS_TRAIT(user, TRAIT_SILENT_LOCKPICK))
+					playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
 				I.take_damage(1, BRUTE, "blunt")
 				to_chat(user, "<span class='warning'>Clack.</span>")
 				add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/4)

@@ -35,7 +35,7 @@
 /datum/outfit/job/roguetown/tribalguard
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/fur
 	cloak = /obj/item/clothing/cloak/tribal
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	backr = /obj/item/storage/backpack/rogue/satchel
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather
 	shoes = /obj/item/clothing/shoes/roguetown/boots/furlinedanklets
@@ -168,7 +168,7 @@
 	backpack_contents = list(
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.faction += list("orcs", "tribe")
 	H.set_blindness(0)
 	if(H.mind)
@@ -257,7 +257,7 @@
 	backpack_contents = list(
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.faction += list("orcs", "tribe")
 	H.set_blindness(0)
 	if(H.mind)

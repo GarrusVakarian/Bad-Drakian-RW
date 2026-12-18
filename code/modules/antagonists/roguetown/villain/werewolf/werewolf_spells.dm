@@ -48,7 +48,7 @@
 
 		if(!player.mind) continue
 		if(isbrain(player)) continue
-		var/speaker_name = (antag_data && hasvar(antag_data, "wolfname")) ? antag_data:wolfname : user.real_name
+		var/speaker_name = (!istype(user, /mob/living/carbon/human/species/werewolf) && antag_data && hasvar(antag_data, "wolfname")) ? antag_data:wolfname : user.real_name
 
 		// Admin ghost visibility
 		if(IsAdminGhost(player))

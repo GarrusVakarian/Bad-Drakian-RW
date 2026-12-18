@@ -96,7 +96,7 @@
 /obj/item/chalk
 	name = "stick of chalk"
 	desc = "A stark-white stick of chalk, possibly made from quicksilver. "
-	icon = 'icons/roguetown/items/misc.dmi'
+	icon = 'icons/roguetown/items/arcyne_chalk.dmi'
 	icon_state = "chalk"
 	throw_speed = 2
 	throw_range = 5
@@ -169,6 +169,8 @@
 
 /obj/item/rogueweapon/huntingknife/idagger/silver/arcyne
 	name = "arcyne silver dagger"
+	icon = 'icons/roguetown/weapons/arcyne_dagger.dmi'
+	icon_state = "arcynedagger"
 	desc = "This dagger glows a faint purple. Quicksilver runs across its blade."
 	var/is_bled = FALSE
 	var/obj/effect/decal/cleanable/roguerune/rune_to_scribe = null

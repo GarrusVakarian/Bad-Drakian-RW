@@ -1,6 +1,13 @@
 /datum/component/storage/concrete/roguetown
 	grid = TRUE
 
+/// Underwear and stockings can occupy cosmetic storage without replacing the host sprite.
+/datum/component/storage/concrete/roguetown/proc/has_visible_cosmetic_attachments()
+	for(var/obj/item/attachment as anything in item_to_grid_coordinates)
+		if(!istype(attachment, /obj/item/clothing/undergarment))
+			return TRUE
+	return FALSE
+
 /datum/component/storage/concrete/roguetown/satchel
 	screen_max_rows = 4
 	max_w_class = WEIGHT_CLASS_NORMAL
@@ -73,7 +80,7 @@
 
 /datum/component/storage/concrete/roguetown/keyring/New(datum/P, ...)
 	. = ..()
-	can_hold = typecacheof(list(/obj/item/roguekey, /obj/item/seal))
+	can_hold = typecacheof(list(/obj/item/roguekey, /obj/item/seal, /obj/item/inqarticles/tallowpot))
 
 /datum/component/storage/concrete/roguetown/belt/knife_belt
 	screen_max_rows = 3		//Lets you hold a regular knife + keys basically.

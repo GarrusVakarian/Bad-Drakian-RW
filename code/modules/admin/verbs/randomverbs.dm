@@ -117,7 +117,6 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Modify Triumphs") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/cmd_admin_mod_pq(mob/M in GLOB.mob_list, operation)
-	set category = "-Special Verbs-"
 	set name = "Adjust PQ"
 	set hidden = 1
 
@@ -487,7 +486,6 @@ Traitors and the like can also be revived with the previous role mostly intact.
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Create Command Report") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/cmd_change_command_name()
-	set category = "-Special Verbs-"
 	set name = "Change Command Name"
 	set hidden = 1 // May have uses?
 
@@ -659,7 +657,6 @@ Traitors and the like can also be revived with the previous role mostly intact.
 
 
 /client/proc/toggle_combo_hud()
-	set category = "-Admin-"
 	set name = "Toggle Combo HUD"
 	set desc = ""
 	set hidden = 1 // If somebody loves this, I'm sorry, you can unhide it
@@ -692,7 +689,6 @@ Traitors and the like can also be revived with the previous role mostly intact.
 
 
 /client/proc/run_weather()
-	set category = "-GameMaster-"
 	set name = "Run Weather"
 	set desc = ""
 	set hidden = 1 //Replaced by particle weather
@@ -773,6 +769,8 @@ Traitors and the like can also be revived with the previous role mostly intact.
 		ADMIN_PUNISHMENT_PSYDON,
 		ADMIN_PUNISHMENT_DIVINE_WRATH,
 		ADMIN_PUNISHMENT_TIE_LACES,
+		ADMIN_PUNISHMENT_FORCE_TRIP,
+		ADMIN_PUNISHMENT_CHASTITY_CAGE,
 	)
 
 	var/punishment = input("Choose a punishment", "DIVINE SMITING") as null|anything in sortList(punishment_list)
@@ -901,7 +899,74 @@ Traitors and the like can also be revived with the previous role mostly intact.
 				to_chat(usr, span_warning("[wearer]'s shoelaces are already tied together!"))
 				return
 			wearer.apply_status_effect(/datum/status_effect/tied_laces, wearer.shoes)
+		if(ADMIN_PUNISHMENT_FORCE_TRIP)
+			if(!isliving(target))
+				to_chat(usr, span_warning("Target must be a living mob!"))
+				return
+			target.trip_and_fall("[target] trips and goes down hard!", "I trip and fall flat on my face!")
+		if(ADMIN_PUNISHMENT_CHASTITY_CAGE)
+			smite_chastity_cage(target)
+			return
 	punish_log(target, punishment)
+
+/client/proc/smite_chastity_cage(mob/living/target)
+	if(!ishuman(target))
+		to_chat(mob, span_warning("Target must be human!"))
+		return
+
+	var/mob/living/carbon/human/wearer = target
+	if(!wearer.client?.prefs?.chastenable)
+		to_chat(mob, span_warning("[wearer] must have chastity content enabled."))
+		return
+
+	var/datum/mind/target_mind = wearer.mind
+	var/list/options = list("Flat profile", "Anal shield")
+	if(wearer.client.prefs.extreme_erp)
+		options += "Spikes"
+	options += "No key"
+
+	var/list/choices = tgui_input_checkboxes(mob, "Configure the cage for [wearer]. Check No key to skip creating a matching key.", "Chastity Cage", options, min_checked = 0, strict_modern = TRUE)
+	if(isnull(choices) || !check_rights(R_ADMIN) || !check_rights(R_FUN))
+		return
+	if(QDELETED(wearer) || wearer.mind != target_mind)
+		to_chat(mob, span_warning("The target is no longer available."))
+		return
+	if(!wearer.client?.prefs?.chastenable || (("Spikes" in choices) && !wearer.client.prefs.extreme_erp))
+		to_chat(mob, span_warning("[wearer] no longer allows the selected chastity content."))
+		return
+	if(wearer.chastity_device || wearer.suspended_chastity_device)
+		to_chat(mob, span_warning("[wearer] already has a chastity device."))
+		return
+	if(!get_turf(wearer) || !wearer.get_bodypart(BODY_ZONE_CHEST) || !wearer.getorganslot(ORGAN_SLOT_PENIS))
+		to_chat(mob, span_warning("[wearer] cannot wear a chastity cage right now."))
+		return
+
+	var/anal_shield = ("Anal shield" in choices)
+	var/spikes = ("Spikes" in choices)
+	var/cage_type
+	if("Flat profile" in choices)
+		if(spikes)
+			cage_type = anal_shield ? /obj/item/chastity/chastity_cage/flat/spiked_anal : /obj/item/chastity/chastity_cage/flat/spiked
+		else
+			cage_type = anal_shield ? /obj/item/chastity/chastity_cage/flat/anal : /obj/item/chastity/chastity_cage/flat
+	else if(spikes)
+		cage_type = anal_shield ? /obj/item/chastity/chastity_cage/spiked_anal : /obj/item/chastity/chastity_cage/spiked
+	else
+		cage_type = anal_shield ? /obj/item/chastity/chastity_cage/anal : /obj/item/chastity/chastity_cage
+
+	var/no_key = ("No key" in choices)
+	var/mob/key_holder
+	if(!no_key)
+		key_holder = get_turf(mob) ? mob : wearer
+
+	var/obj/item/chastity/chastity_cage/cage = new cage_type()
+	if(!cage.can_cage_target(wearer, mob) || !cage.finish_standard_chastity_equip(wearer, key_holder))
+		qdel(cage)
+		return
+
+	cage.set_chastity_locked_state(wearer, TRUE, mob, interaction_source = "admin_smite")
+	var/key_note = no_key ? ", no key" : ""
+	punish_log(wearer, "[ADMIN_PUNISHMENT_CHASTITY_CAGE] ([cage.name][key_note])")
 
 /client/proc/punish_log(whom, punishment)
 	var/msg = "[key_name_admin(usr)] punished [key_name_admin(whom)] with [punishment]."

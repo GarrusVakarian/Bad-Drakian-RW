@@ -33,14 +33,14 @@ GLOBAL_LIST_EMPTY(graggar_cullings)
 
 	if(winner)
 		winner.remove_stress(/datum/stressevent/graggar_culling_unfinished)
-		winner.verbs -= /mob/living/carbon/human/proc/remember_culling
+		remove_verb(winner, /mob/living/carbon/human/proc/remember_culling)
 		winner.add_stress(/datum/stressevent/graggar_culling_finished)
 		winner.mind.RemoveSpell(/obj/effect/proc_holder/spell/invoked/extract_heart)
 		to_chat(winner, span_notice("Your rival's heart has been DESTROYED! While not the glorious consumption Graggar desired, he acknowledges you as not weak."))
-		winner.adjust_triumphs(1)
+		winner.adjust_triumphs(1, earned = TRUE)
 	if(loser)
 		loser.remove_stress(/datum/stressevent/graggar_culling_unfinished)
-		loser.verbs -= /mob/living/carbon/human/proc/remember_culling
+		remove_verb(loser, /mob/living/carbon/human/proc/remember_culling)
 		loser.mind.RemoveSpell(/obj/effect/proc_holder/spell/invoked/extract_heart)
 		to_chat(loser, span_red("You have FAILED Graggar, weakling!"))
 		loser.change_stat(STATKEY_STR, -1)
@@ -54,20 +54,20 @@ GLOBAL_LIST_EMPTY(graggar_cullings)
 
 /datum/culling_duel/proc/process_win(mob/living/winner, mob/living/loser)
 	winner.remove_stress(/datum/stressevent/graggar_culling_unfinished)
-	winner.verbs -= /mob/living/carbon/human/proc/remember_culling
+	remove_verb(winner, /mob/living/carbon/human/proc/remember_culling)
 	winner.change_stat(STATKEY_STR, 1)
 	winner.change_stat(STATKEY_WIL, 1)
 	winner.change_stat(STATKEY_CON, 1)
 	winner.change_stat(STATKEY_SPD, 1)
 	winner.change_stat(STATKEY_LCK, 1)
 	to_chat(winner, span_notice("You have proven your strength to Graggar by consuming your rival's heart! Your rival's power is now YOURS!"))
-	winner.adjust_triumphs(2)
+	winner.adjust_triumphs(2, earned = TRUE)
 	winner.add_stress(/datum/stressevent/graggar_culling_finished)
 	winner.playsound_local(winner, 'sound/ambience/noises/genspooky (1).ogg', 100)
 
 	if(loser)
 		loser.remove_stress(/datum/stressevent/graggar_culling_unfinished)
-		loser.verbs -= /mob/living/carbon/human/proc/remember_culling
+		remove_verb(loser, /mob/living/carbon/human/proc/remember_culling)
 		to_chat(loser, span_boldred("You have FAILED Graggar for the LAST TIME!"))
 		loser.gib()
 
@@ -88,31 +88,28 @@ GLOBAL_LIST_EMPTY(graggar_cullings)
 	weight = 8
 	earliest_start = 25 MINUTES
 	max_occurrences = 1
-	min_players = 35
+	min_players = 5
 	allowed_storytellers = list(/datum/storyteller/graggar)
 
 /datum/round_event_control/graggar_culling/canSpawnEvent(players_amt, gamemode, fake_check)
 	. = ..()
 	if(!.)
 		return FALSE
-	if(GLOB.patron_follower_counts["Graggar"] < 3)
-		return FALSE
+	return length(get_graggar_culling_contenders()) >= 2
+
+/proc/get_graggar_culling_contenders()
+	var/list/followers = get_divine_event_followers(/datum/patron/inhumen/graggar)
+	if(length(followers) < 3)
+		return null
+
+	var/list/contenders = list()
+	for(var/mob/living/carbon/human/follower in followers)
+		if(follower.getorganslot(ORGAN_SLOT_HEART))
+			contenders += follower
+	return contenders
 
 /datum/round_event/graggar_culling/start()
-	var/list/contenders = list()
-	for(var/mob/living/carbon/human/human_mob in GLOB.player_list)
-		if(!istype(human_mob) || human_mob.stat == DEAD || !human_mob.client)
-			continue
-
-		if(!human_mob.patron || !istype(human_mob.patron, /datum/patron/inhumen/graggar))
-			continue
-
-		var/obj/item/organ/heart/heart = human_mob.getorganslot(ORGAN_SLOT_HEART)
-		if(!heart)
-			continue
-
-		contenders += human_mob
-
+	var/list/contenders = get_graggar_culling_contenders()
 	if(length(contenders) < 2)
 		return
 
@@ -136,7 +133,7 @@ GLOBAL_LIST_EMPTY(graggar_cullings)
 		// Notify first chosen
 		first_chosen.add_stress(/datum/stressevent/graggar_culling_unfinished)
 		first_chosen.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/extract_heart)
-		first_chosen.verbs |= /mob/living/carbon/human/proc/remember_culling
+		add_verb(first_chosen, /mob/living/carbon/human/proc/remember_culling)
 		to_chat(first_chosen, span_userdanger("YOU ARE GRAGGAR'S CHOSEN!"))
 		to_chat(first_chosen, span_red("Weak should feed the strong, that is Graggar's will. Prove that you are not weak by eating the heart of [span_notice(second_chosen.real_name)], the [second_chosen.job] and gain unimaginable power in turn. Fail, and you will be the one eaten."))
 		to_chat(first_chosen, span_red("[span_notice("[second_chosen.real_name]")], the [second_chosen.job] is somewhere in [span_notice("[second_chosen_location]")]. Eat their heart before they eat yours! Graggar decrees that their head must remain on their shoulders, for strength must be proven; heart pulsing or naught"))
@@ -147,7 +144,7 @@ GLOBAL_LIST_EMPTY(graggar_cullings)
 		// Notify second chosen
 		second_chosen.add_stress(/datum/stressevent/graggar_culling_unfinished)
 		second_chosen.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/extract_heart)
-		second_chosen.verbs |= /mob/living/carbon/human/proc/remember_culling
+		add_verb(second_chosen, /mob/living/carbon/human/proc/remember_culling)
 		to_chat(second_chosen, span_userdanger("YOU ARE GRAGGAR'S CHOSEN!"))
 		to_chat(second_chosen, span_red("Weak should feed the strong, that is Graggar's will. Prove that you are not weak by eating the heart of [span_notice(first_chosen.real_name)], the [first_chosen.job] and gain unimaginable power in turn. Fail, and you will be the one eaten."))
 		to_chat(second_chosen, span_red("[span_notice("[first_chosen.real_name]")], the [first_chosen.job] is somewhere in [span_notice("[first_chosen_location]")]. Eat their heart before they eat yours! Graggar decrees that their head must remain on their shoulders, for strength must be proven; heart pulsing or naught"))

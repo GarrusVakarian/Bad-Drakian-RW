@@ -146,6 +146,7 @@
 	firefuel = 5 MINUTES
 	resistance_flags = FLAMMABLE
 	slot_flags = ITEM_SLOT_MOUTH|ITEM_SLOT_HIP
+	is_mouth_gag = TRUE
 	body_parts_covered = null
 	experimental_onhip = FALSE //rip
 	max_integrity = 20
@@ -169,12 +170,7 @@
 	var/medicine_quality
 	var/medicine_amount = 0
 
-/obj/item/natural/cloth/mob_can_equip(mob/living/M, mob/living/equipper, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE)
-	if(slot == SLOT_MOUTH && mouth_gag_is_blocked(M, equipper, disable_warning))
-		return FALSE
-	return ..()
-
-/obj/item/natural/cloth/proc/mouth_gag_is_blocked(mob/wearer, mob/user, silent = FALSE)
+/obj/item/proc/mouth_gag_is_blocked(mob/wearer, mob/user, silent = FALSE)
 	var/mob/living/carbon/human/target = wearer
 	if(!istype(target))
 		return FALSE
@@ -265,14 +261,20 @@
 
 // BANDAGING
 /obj/item/natural/cloth/attack(mob/living/M, mob/user)
-	if(ishuman(user) && ishuman(M) && user != M && user.zone_selected == BODY_ZONE_PRECISE_MOUTH)
-		var/mob/living/applier = user
-		applier.try_equip_item_on(src, M, SLOT_MOUTH)
+	if(try_apply_mouth_gag(M, user))
 		return TRUE
 	bandage(M, user)
 
-/obj/item/natural/cloth/proc/can_remove_mouth_gag(mob/living/carbon/human/wearer, mob/living/carbon/human/user)
-	if(QDELETED(src) || QDELETED(wearer) || QDELETED(user) || wearer.mouth != src || loc != wearer)
+/// Handle an aimed interaction even when the attempt is blocked, so it cannot fall through to another action.
+/obj/item/proc/try_apply_mouth_gag(mob/target, mob/user)
+	if(!is_mouth_gag || !ishuman(user) || !ishuman(target) || user == target || user.zone_selected != BODY_ZONE_PRECISE_MOUTH)
+		return FALSE
+	var/mob/living/applier = user
+	applier.try_equip_item_on(src, target, SLOT_MOUTH)
+	return TRUE
+
+/obj/item/proc/can_remove_mouth_gag(mob/living/carbon/human/wearer, mob/living/carbon/human/user)
+	if(QDELETED(src) || !is_mouth_gag || QDELETED(wearer) || QDELETED(user) || wearer.mouth != src || loc != wearer)
 		return FALSE
 	if(!user.Adjacent(wearer) || user.incapacitated() || HAS_TRAIT(user, TRAIT_CHUNKYFINGERS))
 		return FALSE
@@ -280,7 +282,7 @@
 		return FALSE
 	return canStrip(user, wearer) && (user != wearer || allow_self_unequip)
 
-/obj/item/natural/cloth/proc/wait_to_remove_mouth_gag(mob/living/carbon/human/wearer, mob/living/carbon/human/user, obj/item/blade)
+/obj/item/proc/wait_to_remove_mouth_gag(mob/living/carbon/human/wearer, mob/living/carbon/human/user, obj/item/blade)
 	if(!can_remove_mouth_gag(wearer, user))
 		return FALSE
 	if(blade && user.get_active_held_item() != blade)
@@ -294,7 +296,7 @@
 		return FALSE
 	return !blade || (!QDELETED(blade) && user.get_active_held_item() == blade)
 
-/obj/item/natural/cloth/proc/remove_mouth_gag(mob/living/carbon/human/wearer, mob/living/carbon/human/user, obj/item/blade)
+/obj/item/proc/remove_mouth_gag(mob/living/carbon/human/wearer, mob/living/carbon/human/user, obj/item/blade)
 	if(!wait_to_remove_mouth_gag(wearer, user, blade) || !wearer.dropItemToGround(src))
 		return FALSE
 	user.visible_message(span_notice("[user] removes [src] from [wearer]'s mouth."), span_notice("I remove [src] from [wearer]'s mouth."))
@@ -308,16 +310,19 @@
 		if(cmode || zone_selected != BODY_ZONE_PRECISE_MOUTH)
 			return FALSE
 		wearer = target
-	else if(istype(target, /obj/item/natural/cloth) && ishuman(target.loc))
-		wearer = target.loc
-		if(wearer.mouth != target)
+	else
+		var/obj/item/item_target = target
+		if(!istype(item_target) || !item_target.is_mouth_gag || !ishuman(item_target.loc))
 			return FALSE
-	if(!istype(wearer) || !istype(wearer.mouth, /obj/item/natural/cloth) || get_active_held_item() != blade)
+		wearer = item_target.loc
+		if(wearer.mouth != item_target)
+			return FALSE
+	var/obj/item/gag = wearer.mouth
+	if(!gag?.is_mouth_gag || get_active_held_item() != blade)
 		return FALSE
 	if(!Adjacent(wearer))
 		to_chat(src, span_warning("I need to get closer to cut the gag free."))
 		return TRUE
-	var/obj/item/natural/cloth/gag = wearer.mouth
 	gag.remove_mouth_gag(wearer, src, blade)
 	return TRUE
 
@@ -373,7 +378,7 @@
 /obj/item/natural/cloth/update_icon()
 	cut_overlays()
 	if(medicine_amount > 0)
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()

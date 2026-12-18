@@ -33,6 +33,11 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 
 
 /datum/mind
+	var/assassin_mark_type = ASSASSIN_MARK_DEATH
+	var/assassin_mark_resolved = FALSE
+	var/datum/weakref/assassin_warning_due
+	var/datum/weakref/assassin_warning_body
+	var/assassin_warning_at = 0
 	var/key
 	var/name				//replaces mob/var/original_name
 	var/ghostname			//replaces name for observers name if set
@@ -49,10 +54,14 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/cached_player_notes_html
 
 	var/datum/job/assigned_role
+	/// The Herald's personal instrument, even when it is in someone else's hands.
+	var/datum/weakref/herald_ztratocaster
 	var/special_role
 	var/list/restricted_roles = list()
 
 	var/list/spell_list = list() // Wizard mode & "Give Spell" badmin button.
+	/// Class limit for Eclectic study, kept if a rite replaces the body's devotion.
+	var/eclectic_miracle_tier_limit
 
 	var/spell_points
 	var/used_spell_points
@@ -131,14 +140,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	src.key = key
 	soulOwner = src
 	martial_art = default_martial_art
-	set_assigned_role(SSjob.GetJobType(/datum/job/unassigned))
 	sleep_adv = new /datum/sleep_adv(src)
+	set_assigned_role(SSjob.GetJobType(/datum/job/unassigned))
 
 /datum/mind/Destroy()
 	SSticker.minds -= src
 	GLOB.personal_objective_minds -= src
 	QDEL_NULL(player_card)
-	QDEL_NULL(sleep_adv)
 	QDEL_NULL(language_holder)
 	if(islist(antag_datums))
 		QDEL_LIST(antag_datums)
@@ -151,6 +159,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 			if(carbon_current.last_mind == src)
 				carbon_current.last_mind = null
 	current = null
+	QDEL_NULL(sleep_adv)
 	soulOwner = null
 	martial_art = null
 	champion = null
@@ -377,6 +386,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/mob/living/old_current = current
 	if(current)
 		current.transfer_observers_to(new_character)	//transfer anyone observing the old character to the new one
+		if(current != new_character)
+			hud_to_transfer?.leave_hud(current)
 	current = new_character								//associate ourself with our new body
 	if(curses && curses.len)
 		apply_curses_to_mob(current, src)
@@ -651,24 +662,32 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	if(ishuman(recipient))
 		var/mob/living/carbon/human/human_recipient = recipient
 		recipient_identity = human_recipient.get_shapeshift_owner()
-	var/list/listed_targets = list()
 	for(var/mob/living/carbon/target in GLOB.mob_living_list)
-		if(QDELETED(target) || !HAS_TRAIT(target, TRAIT_ASSASSIN_TARGET))
+		if(QDELETED(target) || target.stat == DEAD)
+			continue
+		var/mark_type = get_assassin_mark_type(target)
+		if(!mark_type)
 			continue
 		var/mob/living/carbon/original = target
 		if(ishuman(target))
 			var/mob/living/carbon/human/human_target = target
-			original = human_target.get_shapeshift_owner()
-		if(!original || original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy) || (original in listed_targets))
+			var/mob/living/carbon/human/identity = human_target.get_shapeshift_owner()
+			if(human_target != identity?.get_shapeshift_actor())
+				continue
+			original = identity
+		if(original == recipient_identity || original == recipient || istype(original, /mob/living/carbon/human/dummy))
 			continue
-		listed_targets += original
-		output += "<br>[original.real_name]"
+		output += "<br>[html_encode(original.real_name)] — [mark_type]"
 		if(original.job)
-			output += " - [original.job]"
-	output += "<br>Your creed is blood, your faith is steel. You will not rest until these souls are yours. Use the profane dagger to trap their souls for Graggar."
+			output += " - [html_encode(original.job)]"
+		var/mob/living/carbon/human/human_original = original
+		if(istype(human_original))
+			output += antagonist_secret_recall_link(recipient, human_original.get_shapeshift_actor(), "Assassin")
+	output += "<br>Use the profane dagger to track a mark and learn the terms of their contract."
 
 	if(window)
 		recipient << browse(output,"window=memory")
+	return output
 
 // Graggar culling event - tells people where the other is.
 /datum/mind/proc/recall_culling(mob/recipient, window=1)
@@ -1029,6 +1048,10 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		if(QDELETED(S))
 			spell_list -= S
 			continue
+		if(S.required_familiar_body && !S.can_cast_from_body(new_character))
+			if(S.action?.owner)
+				S.action.Remove(S.action.owner)
+			continue
 		S.action?.Grant(new_character)
 
 /datum/mind/proc/disrupt_spells(delay, list/exceptions = new())
@@ -1125,8 +1148,19 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	mind.assigned_role = ROLE_PAI
 	mind.special_role = ""
 
+/// Restore progression for a live mind if its auxiliary datum is missing.
+/datum/mind/proc/get_sleep_advancement()
+	if(QDELETED(src))
+		return null
+	if(QDELETED(sleep_adv))
+		if(QDELETED(current) || current.mind != src)
+			return null
+		sleep_adv = new /datum/sleep_adv(src)
+	return sleep_adv
+
 /datum/mind/proc/add_sleep_experience(skill, amt, silent = FALSE, show_xp_popup = TRUE)
-	sleep_adv.add_sleep_experience(skill, amt, silent, show_xp_popup = show_xp_popup)
+	var/datum/sleep_adv/advancement = get_sleep_advancement()
+	advancement?.add_sleep_experience(skill, amt, silent, show_xp_popup = show_xp_popup)
 
 /datum/mind/proc/add_personal_objective(datum/objective/O)
 	if(!istype(O))

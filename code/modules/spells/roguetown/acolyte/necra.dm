@@ -1,4 +1,43 @@
 // Necrite
+/obj/effect/proc_holder/spell/invoked/shatter_profane_binds
+	name = "Shatter the Binds"
+	desc = "Place a profane dagger on the ground and invoke this rite beside it after its master dies. This frees the souls it holds so they can be revived by other means."
+	overlay_icon = 'icons/mob/actions/necramiracles.dmi'
+	action_icon = 'icons/mob/actions/necramiracles.dmi'
+	overlay_state = "consecrateburial"
+	range = 1
+	human_req = TRUE
+	miracle = TRUE
+	devotion_cost = 15
+	recharge_time = 30 SECONDS
+	associated_skill = /datum/skill/magic/holy
+
+/obj/effect/proc_holder/spell/invoked/shatter_profane_binds/cast(list/targets, mob/living/user)
+	if(QDELETED(user))
+		return FALSE
+	var/obj/item/rogueweapon/huntingknife/idagger/steel/profane/dagger = length(targets) ? targets[1] : null
+	if(!istype(dagger) || !can_shatter_dagger(user, dagger))
+		to_chat(user, span_warning("I need a soul-bearing profane dagger on the ground beside me. Its master must be dead."))
+		revert_cast(user)
+		return FALSE
+	user.visible_message(span_notice("[user] begins invoking Necra over [dagger]."), span_notice("I start calling the bound souls into Necra's keeping."))
+	var/datum/mind/ritualist = user.mind
+	if(!do_after(user, 20 SECONDS, target = dagger, extra_checks = CALLBACK(src, PROC_REF(can_shatter_dagger), user, dagger)) || !can_shatter_dagger(user, dagger) || user.mind != ritualist)
+		if(!QDELETED(src) && !QDELETED(user) && user.mind == ritualist)
+			revert_cast(user)
+		return FALSE
+	user.visible_message(span_notice("[dagger] shatters and the bound souls slip free."))
+	qdel(dagger)
+	return TRUE
+
+/obj/effect/proc_holder/spell/invoked/shatter_profane_binds/proc/can_shatter_dagger(mob/living/user, obj/item/rogueweapon/huntingknife/idagger/steel/profane/dagger)
+	if(QDELETED(user) || QDELETED(dagger) || !user.client || user.incapacitated() || !istype(user.patron, /datum/patron/divine/necra) || !isturf(dagger.loc) || !length(dagger.bound_souls))
+		return FALSE
+	var/datum/mind/master = dagger.dagger_owner?.resolve()
+	var/mob/master_body = master?.current
+	var/master_alive = considered_alive(master, enforce_human = FALSE) && !istype(master_body, /mob/living/carbon/spirit)
+	return user.Adjacent(dagger) && can_see(user, dagger, 1) && !master_alive
+
 /obj/effect/proc_holder/spell/targeted/burialrite
 	name = "Burial Rites"
 	desc = "Consecrate a coffin or a grave. Sending any spirits within to Necras realm."
@@ -270,9 +309,9 @@
 		revert_cast()
 		return FALSE
 
-	var/obj/item/roguecoin/silver/C = new(get_turf(target))
-	C.pixel_x = rand(-6, 6)
-	C.pixel_y = rand(-6, 6)
+	var/obj/item/roguecoin/silver/silver_coin = new(get_turf(target))
+	silver_coin.pixel_x = rand(-6, 6)
+	silver_coin.pixel_y = rand(-6, 6)
 
 	to_chat(user, span_notice("You gather coins from [target.real_name]'s remains."))
 	to_chat(target, span_danger("Your worldly wealth slips away with the rite..."))
@@ -399,8 +438,8 @@
 	req_items = list(/obj/item/clothing/neck/roguetown/psicross)
 	invocations = list("Undermaiden, guide my hand to those who have lost their way.")
 	invocation_type = "whisper"
-	recharge_time = 15 SECONDS
-	devotion_cost = 35
+	recharge_time = 5 SECONDS
+	devotion_cost = 15
 
 /obj/effect/proc_holder/spell/targeted/locate_dead/choose_targets(mob/user = usr)
 	perform(null, user = user)
@@ -408,12 +447,13 @@
 /obj/effect/proc_holder/spell/targeted/locate_dead/cast(list/targets, mob/living/user = usr)
 	. = ..()
 	var/list/bodies = list()
+	var/list/body_titles = list()
 	var/list/used_labels = list()
 	for(var/mob/living/body in GLOB.dead_mob_list)
-		add_locatable_body(body, bodies, used_labels)
+		add_locatable_body(body, bodies, body_titles, used_labels)
 	for(var/mob/living/carbon/human/body as anything in GLOB.human_list)
 		if(body.stat != DEAD && HAS_TRAIT(body, TRAIT_DEADITE))
-			add_locatable_body(body, bodies, used_labels)
+			add_locatable_body(body, bodies, body_titles, used_labels)
 
 	if(!length(bodies))
 		to_chat(user, span_warning("The Undermaiden's grasp lets slip."))
@@ -490,7 +530,8 @@
 		direction_text += "<br>Vertical: <b>[vertical_arrow]</b> [vertical_text]"
 
 	if(horizontal_text)
-		direction_text += "<br>Horizontal: <b>[horizontal_arrow]</b> [horizontal_text]"
+		var/horizontal_distance = max(abs(turf_corpse.x - turf_user.x), abs(turf_corpse.y - turf_user.y))
+		direction_text += "<br>Horizontal: <b>[horizontal_arrow]</b> [horizontal_text], [horizontal_distance] [horizontal_distance == 1 ? "pace" : "paces"]"
 
 	if(!length(direction_text))
 		direction_text = "<br><b>•</b> nowhere discernible"
@@ -498,8 +539,8 @@
 	var/area/corpse_area = get_area(turf_corpse)
 	var/area_text = corpse_area ? corpse_area.name : "an unknown place"
 
-	var/location_text = seeking_deadite ? "It lurks within" : "Its resting place lies within"
-	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] [location_text] <b>[area_text]</b>."))
+	var/location_verb = seeking_deadite ? "lurks" : "rests"
+	to_chat(user, span_notice("The Undermaiden pulls on your hand.[direction_text]<br>[distance_text] The [body_titles[selected]] [location_verb] within <b>[area_text]</b>."))
 
 /obj/effect/proc_holder/spell/targeted/locate_dead/proc/can_locate_body(mob/living/body)
 	if(QDELETED(body) || !body.mind?.key || body.contract_spawned)
@@ -512,7 +553,7 @@
 			return FALSE
 	return TRUE
 
-/obj/effect/proc_holder/spell/targeted/locate_dead/proc/add_locatable_body(mob/living/body, list/bodies, list/used_labels)
+/obj/effect/proc_holder/spell/targeted/locate_dead/proc/add_locatable_body(mob/living/body, list/bodies, list/body_titles, list/used_labels)
 	if(!can_locate_body(body))
 		return
 	var/body_label = "Risen deadite"
@@ -533,5 +574,8 @@
 	var/descriptor_name = "[trait_desc] [stature_desc]"
 	if(descriptor_name == " ")
 		descriptor_name = "Unknown"
-	var/label = avoid_assoc_duplicate_keys("[body_label] of \a [descriptor_name]...", used_labels)
+	var/area/body_area = get_area(body)
+	var/area_label = body_area ? body_area.name : "an unknown place"
+	var/label = avoid_assoc_duplicate_keys("[body_label] of \a [descriptor_name]... - [area_label]", used_labels)
 	bodies[label] = body
+	body_titles[label] = descriptor_name

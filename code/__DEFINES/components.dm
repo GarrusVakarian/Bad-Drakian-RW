@@ -99,6 +99,8 @@
 #define COMSIG_GLOB_PLAYER_LOGIN "!player_login"
 /// from base of /mob/Logout(): (mob)
 #define COMSIG_GLOB_PLAYER_LOGOUT "!player_logout"
+/// Sent once per transition into night.
+#define COMSIG_GLOB_NIGHTFALL "!nightfall"
 /// global living say plug - use sparingly: (mob/speaker , message)
 #define COMSIG_GLOB_LIVING_SAY_SPECIAL "!say_special"
 /// job subystem has spawned and equipped a new mob
@@ -194,6 +196,7 @@
 #define COMSIG_AREA_EXITED "area_exited" 							//from base of area/Exited(): (atom/movable/M)
 
 // /turf signals
+#define COMSIG_TURF_SKY_UPDATED "turf_sky_updated" //from turf/update_see_sky()
 #define COMSIG_TURF_CHANGE "turf_change"						//from base of turf/ChangeTurf(): (path, list/new_baseturfs, flags, list/transferring_comps)
 #define COMSIG_TURF_MULTIZ_NEW "turf_multiz_new"				//from base of turf/New(): (turf/source, direction)
 
@@ -347,6 +350,8 @@
 // /obj/item signals
 #define COMSIG_ITEM_QUENCHED "item_quenched"					//from base of /obj/item/roguebin/attackby() : (obj/item/I, mob/user, params)
 #define COMSIG_ITEM_ATTACK "item_attack"						//from base of obj/item/attack(): (/mob/living/target, /mob/living/user)
+// To the defender after a melee swing passes reach, miss, and veto checks but before defense: (mob/living/attacker)
+#define COMSIG_MOB_INCOMING_MELEE_ATTACK "incoming_melee_attack"
 #define COMSIG_ITEM_ATTACK_SUCCESS "item_attack_success"		//from base of obj/item/attack(): (/mob/living/target, /mob/living/user) upon successful attacking
 #define COMSIG_ITEM_ENCHANTMENT_HIT "item_enchantment_hit" // Weapon dealt health damage: (target, user).
 #define COMSIG_PROJECTILE_ENCHANTMENT_HIT "projectile_enchantment_hit" // Resolved projectile dealt health damage: (firer, target, angle).

@@ -1,5 +1,12 @@
 GLOBAL_LIST_INIT(department_radio_prefixes, list(":", "."))
 
+/mob/living/proc/can_hear_speech_while_unconscious(atom/movable/speaker, radio_freq, message_mode)
+	if(radio_freq)
+		return FALSE
+	if(message_mode != MODE_WHISPER && message_mode != MODE_WHISPER_CRIT)
+		return TRUE
+	return speaker && speaker.get_chat_z() == get_chat_z() && (get_dist(src, speaker) in 0 to 1)
+
 GLOBAL_LIST_INIT(department_radio_keys, list(
 	// Location
 	MODE_KEY_R_HAND = MODE_R_HAND,
@@ -81,7 +88,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 
 	return new_msg
 
-/mob/living/say(message, bubble_type,list/spans = list(), sanitize = TRUE, datum/language/language = null, ignore_spam = FALSE, forced = null, message_mode = null, count_for_stats = TRUE)
+/mob/living/say(message, bubble_type,list/spans = list(), sanitize = TRUE, datum/language/language = null, ignore_spam = FALSE, forced = null, message_mode = null, count_for_stats = TRUE, voice_color, list/bark_settings)
 	var/static/list/crit_allowed_modes = list(MODE_WHISPER = TRUE, MODE_CHANGELING = TRUE, MODE_ALIEN = TRUE)
 	var/static/list/unconscious_allowed_modes = list(MODE_CHANGELING = TRUE, MODE_ALIEN = TRUE)
 	var/talk_key = get_key(message)
@@ -195,8 +202,13 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	// Allow sign languages and other tongueless speech to bypass the vocal speech check
 	var/using_tongueless_speech = language && (initial(language.flags) & TONGUELESS_SPEECH)
 	if(!can_speak_vocal(message) && !using_tongueless_speech)
-		emote("custom", message = "makes a muffled noise")
-		to_chat(src, span_warning("I can't talk."))
+		var/mob/living/carbon/speaker = src
+		if(istype(speaker) && (speaker.is_muzzled() || speaker.is_mouth_blocked()))
+			emote("muffled_speech")
+		if(client && !forced)
+			to_chat(src, "[span_warning("I can't talk. Message unsent.")]<br>[html_encode(unfiltered_message)]", type = MESSAGE_TYPE_WARNING, avoid_highlighting = TRUE)
+		else
+			to_chat(src, span_warning("I can't talk."))
 		return
 
 	var/message_range = 7
@@ -244,6 +256,8 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			//Priority 2: Accent spans for imperial language (only if no species spans)
 			if(!chosen_spans?.len && L.type == /datum/language/common && H.char_accent && GLOB.accent_spans)
 				chosen_spans = GLOB.accent_spans[H.char_accent]
+				if(length(chosen_spans))
+					spans |= SPAN_ACCENT_FONT
 			//Priority 3: Default language spans
 			if(!chosen_spans?.len && L.spans?.len)
 				chosen_spans = L.spans
@@ -271,11 +285,11 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	if(D.flags & SIGNLANG)
 		send_speech_sign(message, message_range, src, bubble_type, spans, language, message_mode, original_message)
 	else
-		send_speech(message, message_range, src, bubble_type, spans, language, message_mode, original_message)
+		send_speech(message, message_range, src, bubble_type, spans, language, message_mode, original_message, voice_color, bark_settings)
 
 	if(succumbed)
 		succumb(1)
-		to_chat(src, compose_message(src, language, message, , spans, message_mode))
+		to_chat(src, compose_message(src, language, message, , spans, message_mode, voice_color = voice_color))
 
 	return 1
 
@@ -306,7 +320,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 					continue
 				if(!(M.client.prefs.chat_toggles & CHAT_GHOSTEARS)) //they're talking normally and we have hearing at any range off
 					continue
-		if(!is_in_zweb(src.z,M.z))
+		if(!is_in_zweb(get_chat_z(), M.get_chat_z()))
 			continue
 		listening |= M
 		the_dead[M] = TRUE
@@ -397,7 +411,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		return FALSE
 	return TRUE
 
-/mob/living/Hear(message, atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, message_mode, original_message, hypnotic_speech = FALSE)
+/mob/living/Hear(message, atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, message_mode, original_message, hypnotic_speech = FALSE, voice_color, local_vocal_speech = FALSE)
 	. = ..()
 	if(!client)
 		return
@@ -413,21 +427,29 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 
 	// Create map text prior to modifying message for goonchat
 	if(can_see_runechat(speaker) && can_hear())
-		create_chat_message(speaker, message_language, raw_message, spans, message_mode)
-	if(raw_message == last_heard_raw_message)
+		create_chat_message(speaker, message_language, raw_message, spans, message_mode, voice_color)
+	if(raw_message == last_heard_raw_message && world.time == last_heard_raw_message_time)
 		return
 	last_heard_raw_message = raw_message
+	last_heard_raw_message_time = world.time
 	// Recompose message for AI hrefs, language incomprehension.
-	message = compose_message(speaker, message_language, raw_message, radio_freq, spans, message_mode)
+	message = compose_message(speaker, message_language, raw_message, radio_freq, spans, message_mode, voice_color = voice_color)
 	// Local speech remains intelligible while unconscious; whispers still require adjacency.
-	var/is_whisper = message_mode == MODE_WHISPER || message_mode == MODE_WHISPER_CRIT
-	var/allow_unconscious = !radio_freq && (!is_whisper || (speaker && speaker.z == z && (get_dist(src, speaker) in 0 to 1)))
+	var/allow_unconscious = can_hear_speech_while_unconscious(speaker, radio_freq, message_mode)
 	if(hypnotic_speech && hypnotic_pending?.capture(src, speaker, message_language, raw_message, radio_freq, message_mode, allow_unconscious))
 		message = span_hypnophrase(message)
 	show_message(message, MSG_AUDIBLE, deaf_message, deaf_type, allow_unconscious = allow_unconscious)
+	if(local_vocal_speech && iscarbon(src) && stat != DEAD && (stat != UNCONSCIOUS || allow_unconscious))
+		var/faith = patron?.associated_faith
+		if((faith == /datum/faith/divine || faith == /datum/faith/old_god) && has_ascendant_speech_highlight(message) && can_hear())
+			var/datum/stressevent/event = get_stress_event(/datum/stressevent/heard_ascendant_name)
+			var/show_notice = !event || event.time_added + event.timer <= world.time
+			event = add_stress(/datum/stressevent/heard_ascendant_name)
+			if(show_notice && event)
+				to_chat(src, event.desc)
 	return message
 
-/mob/living/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message)
+/mob/living/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color, list/bark_settings)
 	var/static/list/eavesdropping_modes = list(MODE_WHISPER = TRUE, MODE_WHISPER_CRIT = TRUE)
 	var/eavesdrop_range = 0
 	var/Zs_too = FALSE
@@ -436,6 +458,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/listener_has_ceiling	= TRUE
 	var/speaker_has_ceiling		= TRUE
 	var/turf/speaker_turf = get_turf(source)
+	var/speaker_chat_z = get_chat_z()
 	var/turf/speaker_ceiling = GET_TURF_ABOVE(speaker_turf)
 	var/line_of_sight_only = FALSE
 
@@ -499,6 +522,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 					if(!(listener in listening))
 						listening[listener] = "v"
 	var/alist/admin_listeners = alist()
+	var/list/admin_only_listeners
 	var/do_ghost_protection = has_ghost_protection(src)
 	if(Zs_all)
 		for(var/mob/potential_listener as anything in GLOB.player_list)
@@ -512,7 +536,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 				var/mob/dead/observer/potential_observer = potential_listener
 				if(!potential_observer.bypasses_ghost_protection(potential_listener))
 					continue
-			if(!is_in_zweb(src.z,potential_listener.z))
+			if(!is_in_zweb(speaker_chat_z, potential_listener.get_chat_z()))
 				continue
 			listening |= potential_listener
 	// show to admins with ghostears/ghostwhisper on
@@ -525,8 +549,10 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(get_dist(observer, src) > message_range) //they're out of range of normal hearing
 			if(eavesdropping_modes[message_mode] && !(admin.prefs.chat_toggles & CHAT_GHOSTWHISPER)) //they're whispering and we have hearing whispers at any range off
 				continue
-		if(!is_in_zweb(src.z,observer.z))
+		if(!is_in_zweb(speaker_chat_z, observer.get_chat_z()))
 			continue
+		if(!(observer in listening))
+			LAZYADD(admin_only_listeners, observer)
 		listening |= observer
 		admin_listeners[observer] = TRUE
 	if(do_ghost_protection) // don't loop over the whole listening list unless we really have to
@@ -540,12 +566,13 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	var/eavesrendered
 	if(eavesdrop_range)
 		eavesdropping = stars(message)
-		eavesrendered = compose_message(src, message_language, eavesdropping, null, spans, message_mode)
+		eavesrendered = compose_message(src, message_language, eavesdropping, null, spans, message_mode, voice_color = voice_color)
 
 	/// List of mobs that actually heard the message fully
 	var/list/heard_message = list()
 
-	var/rendered = compose_message(src, message_language, message, null, spans, message_mode)
+	var/rendered = compose_message(src, message_language, message, null, spans, message_mode, voice_color = voice_color)
+	var/is_vocal_speech = message_language && !(initial(message_language.flags) & TONGUELESS_SPEECH)
 	var/alist/speaker_ceiling_nearby = alist()
 	if(Zs_too && !Zs_all && !speaker_has_ceiling && speaker_ceiling) // only generate this lookup if we need it
 		// can't just check for living, ghosts want to hear too
@@ -558,7 +585,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(istype(AM, /obj/item/listeningdevice)) // Very evil snowflake code.
 			hearall = TRUE
 		listener_has_ceiling = listener_ceiling && !istransparentturf(listener_ceiling)
-		if(!hearall && !Zs_too && !admin_listeners[AM] && AM.z != src.z)
+		if(!hearall && !Zs_too && !admin_listeners[AM] && AM.get_chat_z() != speaker_chat_z)
 			continue
 		var/keenears = HAS_TRAIT(AM, TRAIT_KEENEARS)
 		if(!hearall && Zs_too && listener_turf.z != speaker_turf.z && !Zs_all)
@@ -572,9 +599,9 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			else if(abs((listener_turf.z - speaker_turf.z)) >= 2)	//We're yelling with only one "!", and the listener is 2 or more z levels above or below us.
 				continue
 			if(src != AM && !Zs_yell && !keenears)	//We always hear ourselves. Zs_yell will allow a "!" shout to bypass walls one z level up or below.
-				if(!speaker_ceiling || speaker_has_ceiling || AM.z != speaker_ceiling.z || !speaker_ceiling_nearby[AM])
+				if(!speaker_ceiling || speaker_has_ceiling || AM.get_chat_z() != speaker_ceiling.z || !speaker_ceiling_nearby[AM])
 					// only check if the listener is unobstructed if the speaker is obstructed
-					if(!listener_ceiling || listener_has_ceiling || z != listener_ceiling.z || !(src in hearers(world.view, listener_ceiling)))
+					if(!listener_ceiling || listener_has_ceiling || speaker_chat_z != listener_ceiling.z || !(src in listener_ceiling.get_local_message_hearers(DEFAULT_MESSAGE_RANGE)))
 						continue
 		var/highlighted_message
 		var/atom/movable/tocheck = AM
@@ -586,11 +613,13 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 			var/datum/species/dullahan/target_species = target.dna?.species
 			if(istype(target_species) && target_species.headless)
 				tocheck = target_species.my_head
-		if(eavesdrop_range && get_dist(source, tocheck) > message_range+keenears && !(admin_listeners[AM]))
-			AM.Hear(eavesrendered, src, message_language, eavesdropping, null, spans, message_mode, original_message)
+		var/is_eavesdropping = eavesdrop_range && get_dist(source, tocheck) > message_range + keenears
+		if(is_eavesdropping && !admin_listeners[AM])
+			AM.Hear(eavesrendered, src, message_language, eavesdropping, null, spans, message_mode, original_message, FALSE, voice_color)
 			heard_message += AM
 		else
-			AM.Hear(rendered, src, message_language, highlighted_message || message, null, spans, message_mode, original_message, TRUE)
+			var/local_vocal_speech = is_vocal_speech && !is_eavesdropping && !(admin_only_listeners && (AM in admin_only_listeners))
+			AM.Hear(rendered, src, message_language, highlighted_message || message, null, spans, message_mode, original_message, TRUE, voice_color, local_vocal_speech)
 			heard_message += AM
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_LIVING_SAY_SPECIAL, src, message)
 
@@ -619,21 +648,30 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	I.pixel_y += indicator_offset[2]
 	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flick_overlay), I, speech_bubble_recipients, 30)
 
+	var/datum/bark/second_bark
+	if(bark_settings)
+		second_bark = GLOB.bark_list[bark_settings["id"]]
+
 	//Listening gets trimmed here if a vocal bark's present. If anyone ever makes this proc return listening, make sure to instead initialize a copy of listening in here to avoid wonkiness
-	if(SEND_SIGNAL(src, COMSIG_MOVABLE_QUEUE_BARK, listening, args) || vocal_bark || vocal_bark_id)
+	if(SEND_SIGNAL(src, COMSIG_MOVABLE_QUEUE_BARK, listening, args) || second_bark || vocal_bark || vocal_bark_id)
 		var/list/hears_barks = list()
 		for(var/mob/M in listening)
 			if(M.client?.prefs?.hear_barks)
 				hears_barks += M
 		var/is_yell = Zs_yell || Zs_all
-		var/barks = min(round((length(message) / vocal_speed)) + 1, BARK_MAX_BARKS)
+		var/bark_speed = second_bark ? bark_settings["speed"] : vocal_speed
+		var/bark_pitch = second_bark ? bark_settings["pitch"] : vocal_pitch
+		var/bark_variance = second_bark ? bark_settings["variance"] : vocal_pitch_range
+		var/sound/bark_sound = second_bark ? sound(initial(second_bark.soundpath)) : null
+		var/bark_interval = bark_speed / BARK_SPEED_BASELINE
+		var/barks = min(round((length(message) / bark_speed)) + 1, BARK_MAX_BARKS)
 		var/total_delay = 0
 		vocal_current_bark = world.time
 		for(var/i in 1 to barks)
 			if(total_delay > BARK_MAX_TIME)
 				break
-			addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, bark), hears_barks, message_range, (vocal_volume * (is_yell ? 1.5 : 1)), BARK_DO_VARY(vocal_pitch, vocal_pitch_range), vocal_current_bark), total_delay)
-			total_delay += rand(DS2TICKS(vocal_speed / BARK_SPEED_BASELINE), DS2TICKS(vocal_speed / BARK_SPEED_BASELINE) + DS2TICKS((vocal_speed / BARK_SPEED_BASELINE) * (is_yell ? 0.5 : 1))) TICKS
+			addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, bark), hears_barks, message_range, (vocal_volume * (is_yell ? 1.5 : 1)), BARK_DO_VARY(bark_pitch, bark_variance), vocal_current_bark, bark_sound), total_delay)
+			total_delay += rand(DS2TICKS(bark_interval), DS2TICKS(bark_interval) + DS2TICKS(bark_interval * (is_yell ? 0.5 : 1))) TICKS
 
 /mob/proc/binarycheck()
 	return FALSE

@@ -1,3 +1,100 @@
+// Shared by rune examine and the Enchanting guide.
+GLOBAL_LIST_INIT(arcyne_rune_guides, list(
+	/obj/effect/decal/cleanable/roguerune/arcyne/knowledge = list(
+		"purpose" = "This rune sharpens the mind of the mage who invokes it.",
+		"steps" = list(
+			"Place one piece of crystalized mana directly on the rune.",
+			"Click the rune with an empty hand. It consumes the mana and gives you +2 Intelligence for 10 minutes.",
+		),
+	),
+	/obj/effect/decal/cleanable/roguerune/arcyne/empowerment = list(
+		"purpose" = "This array lends temporary power to those gathered around it.",
+		"steps" = list(
+			"Click the array with an empty hand and choose a ritual. It can improve Strength, Constitution, Speed, Perception, or Willpower, or grant darksight.",
+			"Place the chosen ritual’s ingredients on the ground within one tile of the center. If anything is missing, the array tells you what to bring.",
+			"For Lesser Arcane Augmentation of Strength, use two elemental motes and one piece of crystalized mana.",
+			"Invoke the ritual while everyone you want to empower is within one tile of the center. A successful ritual consumes its ingredients and buffs creatures in that area.",
+		),
+	),
+	/obj/effect/decal/cleanable/roguerune/arcyne/enchantment = list(
+		"purpose" = "This array binds enchantments into scrolls.",
+		"steps" = list(
+			"Click the array with an empty hand and choose a Tier 1 or 2 enchantment. You need Arcane Magic skill and either Arcyne Training or Leyline Attunement. The array can be used away from a leyline.",
+			"Put one blank scroll, one cinnabar, and the recipe’s other ingredients on the ground within one tile of the center. The Enchanting guide’s Making and Applying Scrolls chapter lists the recipes. The array also reports missing ingredients.",
+			"Invoke the enchantment to consume the ingredients and produce a scroll. Pick up the finished scroll and use it on compatible gear. Examine the scroll to see what it does and what it can enchant.",
+		),
+	),
+	/obj/effect/decal/cleanable/roguerune/arcyne/wall = list(
+		"purpose" = "This matrix raises a barrier of arcyne force.",
+		"steps" = list(
+			"Put the ingredients directly on the matrix. Stand on it and face the direction you want the barrier to appear. Click the matrix with an empty hand and choose a wall ritual.",
+			"Lesser Arcyne Wall needs two elemental motes, one piece of crystalized mana, and one arcanic meld. It makes one row up to five tiles wide, two tiles in front of the matrix.",
+			"Greater Arcyne Wall needs four elemental motes, two pieces of crystalized mana, and one arcanic meld. It adds a second row one tile farther out.",
+			"A successful ritual consumes its ingredients. You can walk through your own barrier. Click the matrix again to dismiss it.",
+		),
+	),
+	/obj/effect/decal/cleanable/roguerune/arcyne/teleport = list(
+		"purpose" = "This matrix sends nearby creatures and loose objects to another convergence matrix.",
+		"steps" = list(
+			"Draw a second planar convergence matrix at the destination. Keep its center clear so arrivals have somewhere to land.",
+			"Put one runed artifact, one leyline shard, and one dense arcanic meld on the ground within two tiles of the departure matrix.",
+			"Click the departure matrix with an empty hand and choose the destination from the list. Stay beside the departure matrix until you confirm.",
+			"The matrix consumes the ingredients once the destination is clear. It attempts to transport you, other creatures, and loose objects within two tiles of the departure matrix.",
+		),
+	),
+	/obj/effect/decal/cleanable/roguerune/arcyne/summoning = list(
+		"purpose" = "This matrix calls creatures through a leyline for Tier 1 encounters.",
+		"steps" = list(
+			"Draw the matrix within seven tiles of a leyline crystal on the same level. If several crystals are in range, the nearest supplies the ritual. Leave room for the summoned creatures.",
+			"Click the matrix with an empty hand and choose a Tier 1 encounter. One arcane caster can lead it. The crystal must support the encounter and have a use remaining, and you need a personal attunement charge.",
+			"Stay beside the matrix without moving and remain able to speak until the chant finishes. A successful summon spends one personal charge and one crystal use. Your available charges grow by one each day, and the crystal’s uses reset daily.",
+			"Be ready to fight what comes through. The crystal’s realm affects the size of the group, and the ritual can surge and bring reinforcements. The Enchanting guide explains encounters and their drops.",
+		),
+	),
+	/obj/effect/decal/cleanable/roguerune/arcyne/summoning/mid = list(
+		"purpose" = "This matrix calls creatures through a leyline for encounters up to Tier 2.",
+		"steps" = list(
+			"Draw the matrix within seven tiles of a leyline crystal on the same level. If several crystals are in range, the nearest supplies the ritual. Leave room for the summoned creatures.",
+			"Click the matrix with an empty hand and choose an encounter. One arcane caster can lead Tier 1 and 2 encounters. Examine the crystal to check its tier and remaining uses, and make sure you have a personal attunement charge.",
+			"Stay beside the matrix without moving and remain able to speak until the chant finishes. A successful summon spends one personal charge and one crystal use. Your available charges grow by one each day, and the crystal’s uses reset daily.",
+			"Be ready to fight what comes through. Ordinary encounters include stronger realm creatures, Leyline Lycans, and Voidstone Obelisks. The crystal’s realm can affect group size, and surges can bring reinforcements. The Enchanting guide explains encounters and their drops.",
+		),
+	),
+	/obj/effect/decal/cleanable/roguerune/arcyne/enchantment/greater = list(
+		"purpose" = "This array binds enchantments of any tier into scrolls.",
+		"steps" = list(
+			"Use an arcyne silver dagger to carve this array. You need Arcane Magic skill and either Arcyne Training or Leyline Attunement. The array can be used away from a leyline.",
+			"Place one blank scroll, one cinnabar, and the recipe’s other ingredients on the ground within two tiles of the center. The Making and Applying Scrolls chapter lists the recipes.",
+			"Click with an empty hand and choose the enchantment. A successful ritual uses up the ingredients and leaves a scroll. Examine the scroll, then use it on compatible gear.",
+		),
+	),
+	/obj/effect/decal/cleanable/roguerune/arcyne/wallgreater = list(
+		"purpose" = "This matrix raises an arcyne fortress around its center.",
+		"steps" = list(
+			"Carve the matrix with an arcyne silver dagger on open ground. Leave ample space in every direction. The ritual can remove nearby structures and dense objects.",
+			"Place three runed artifacts, three pieces of crystalized mana, and one sorcerous weave on the ground within two tiles of the center.",
+			"Click the matrix with an empty hand to raise the fortress. A successful invocation consumes the materials.",
+		),
+	),
+	/obj/effect/decal/cleanable/roguerune/arcyne/summoning/adv = list(
+		"purpose" = "This matrix calls creatures through a leyline for encounters up to Tier 3.",
+		"steps" = list(
+			"Use an arcyne silver dagger to carve the matrix within seven tiles of a leyline crystal on the same level. The closest crystal must support the chosen tier and have a use left. The leader needs a personal attunement charge.",
+			"Click the matrix with an empty hand and choose an encounter. Tier 3 requires two conscious chanters with Arcane skill who can speak. The assisting chanter must stand within three tiles of the center.",
+			"The leader must stay beside the matrix and hold still until the chant finishes. A successful summon spends one personal charge and one crystal use. Be ready for a mix of stronger and weaker creatures.",
+		),
+	),
+	/obj/effect/decal/cleanable/roguerune/arcyne/summoning/max = list(
+		"purpose" = "This matrix can call the strongest leyline encounters, including the Void Dragon.",
+		"steps" = list(
+			"Carve the matrix with an arcyne silver dagger within seven tiles of a leyline crystal on the same level. The closest crystal must support the encounter and have a use left. The leader needs a personal attunement charge.",
+			"Click with an empty hand and choose an encounter. Tier 4 opens on day 4. Tier 5 opens on day 5. Both require three conscious Arcane-skilled chanters who can speak. Assistants must stay within three tiles of the center.",
+			"For Void Dragon Calling, use the unstable crystal. Place five runed artifacts, three voidstones, three leyline shards, one abyssal flame, one sylvan essence, and one elemental relic within one tile of the center.",
+			"The leader must stay beside the matrix and hold still until the chant finishes. Success spends one personal charge and one crystal use and consumes any required offerings. The Void Dragon arrives alone.",
+		),
+	),
+))
+
 #define QDEL_LIST_CONTENTS(L) if(L) { for(var/I in L) qdel(I); L.Cut(); }
 /obj/effect/decal/cleanable/roguerune	// basis for all rituals
 	name = "ritualrune"
@@ -205,7 +302,11 @@ GLOBAL_LIST(teleport_runes)
 			if(!pickritual1 || pickritual1 == null)
 				rune_in_use = FALSE
 				return
-			if(pickritual1.tier > src.tier)
+			if(ispath(pickritual1, /datum/runeritual/enchanting) && !has_leyline_attunement(user))
+				to_chat(user, span_warning("I must be attuned to the leylines to enchant."))
+				rune_in_use = FALSE
+				return
+			if(initial(pickritual1.tier) > src.tier && !ispath(pickritual1, /datum/runeritual/summoning/leyline_encounter))
 				to_chat(user, span_hierophant_warning("Your ritual rune is not strong enough to perform this ritual."))
 				rune_in_use = FALSE
 				return
@@ -347,6 +448,18 @@ GLOBAL_LIST(teleport_runes)
 	magictype = "arcyne"
 	can_be_scribed = FALSE
 
+/obj/effect/decal/cleanable/roguerune/arcyne/examine(mob/user)
+	. = ..()
+	var/list/guide = GLOB.arcyne_rune_guides[type]
+	if(guide && isarcyne(user))
+		. += guide["purpose"]
+
+/obj/effect/decal/cleanable/roguerune/arcyne/get_mechanics_examine(mob/user)
+	var/list/guide = GLOB.arcyne_rune_guides[type]
+	if(!guide || !isarcyne(user))
+		return ..()
+	return guide["steps"]
+
 /obj/effect/decal/cleanable/roguerune/arcyne/attack_hand(mob/living/user)
 	if(!isarcyne(user))
 		to_chat(user, span_warning("You aren't able to understand the words of [src]."))
@@ -355,7 +468,7 @@ GLOBAL_LIST(teleport_runes)
 
 
 /obj/effect/decal/cleanable/roguerune/arcyne/knowledge
-	name = "Knowledge rune"
+	name = "Knowledge Rune"
 	desc = "arcane symbols pulse upon the ground..."
 	icon_state = "6"
 	invocation = "Thal' un'vethar!"
@@ -441,7 +554,16 @@ GLOBAL_LIST(teleport_runes)
 	ritual_number = TRUE
 
 
+/obj/effect/decal/cleanable/roguerune/arcyne/enchantment/attack_hand(mob/living/user)
+	if(!has_leyline_attunement(user))
+		to_chat(user, span_warning("I must be attuned to the leylines to enchant."))
+		return
+	return ..()
+
 /obj/effect/decal/cleanable/roguerune/arcyne/enchantment/invoke(list/invokers, datum/runeritual/runeritual)
+	if(!length(invokers) || !has_leyline_attunement(invokers[1]))
+		rune_in_use = FALSE
+		return
 	if(!..())	//VERY important. Calls parent and checks if it fails. parent/invoke has all the checks for ingredients
 		return
 	if(ritual_result)
@@ -471,7 +593,7 @@ GLOBAL_LIST(teleport_runes)
 
 
 /obj/effect/decal/cleanable/roguerune/arcyne/wall
-	name = "wall accession matrix"
+	name = "Wall Accession Matrix"
 	desc = "arcane symbols litter the ground- is that a wall of some sort?"
 	icon_state = "wall"
 	tier = 2
@@ -579,7 +701,7 @@ GLOBAL_LIST(teleport_runes)
 	do_invoke_glow()
 
 /obj/effect/decal/cleanable/roguerune/arcyne/wallgreater
-	name = "fortress accession matrix"
+	name = "Fortress Accession Matrix"
 	desc = "A massive sigil- is that a wall in the center?"
 	icon = 'icons/effects/160x160.dmi'
 	icon_state = "wall"
@@ -676,7 +798,7 @@ GLOBAL_LIST(teleport_runes)
 	do_invoke_glow()
 
 /obj/effect/decal/cleanable/roguerune/arcyne/teleport
-	name = "planar convergence matrix"
+	name = "Planar Convergence Matrix"
 	desc = "A large spiraling sigil that seems to thrum with power."
 	icon = 'icons/effects/160x160.dmi'
 	icon_state = "portal"
@@ -782,91 +904,33 @@ GLOBAL_LIST(teleport_runes)
 		fail_invoke()
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning	//32x32 rune t1(one tile)
-	name = "confinement matrix"
-	desc = "A relatively basic confinement matrix used to hold small things when summoned."
+	name = "Confinement Matrix"
+	desc = "A basic summoning circle. Draw it within seven tiles of a leyline to call creatures through the veil."
 	ritual_number = TRUE
+	icon = 'icons/effects/leyline_matrix_lesser.dmi'
 	icon_state = "summon"
 	invocation = "Rhegal vex'ultraa!"
 	max_integrity = 0
 	resistance_flags = INDESTRUCTIBLE | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 	tier = 1
 	can_be_scribed = TRUE
-	var/summoning = FALSE
-	var/mob/living/simple_animal/summoned_mob
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/ex_act(severity, target)
 	return
 
-/obj/effect/decal/cleanable/roguerune/arcyne/summoning/Destroy()
-	if(summoning)
-		REMOVE_TRAIT(summoned_mob, TRAIT_PACIFISM, TRAIT_GENERIC)	//can't kill while planar bound.
-		summoned_mob.status_flags -= GODMODE//remove godmode
-		summoned_mob.mob_can_dodge = TRUE
-		summoned_mob.binded = FALSE
-		summoned_mob.move_resist = MOVE_RESIST_DEFAULT
-		summoned_mob.SetParalyzed(0)
-		summoned_mob = null
-		summoning = FALSE
-	.=..()
-
-/obj/effect/decal/cleanable/roguerune/arcyne/summoning/attack_hand(mob/living/user)
-	if(summoning && isarcyne(user))
-		to_chat(user, span_warning("You release the summon from it's containment!"))
-		playsound(usr, 'sound/magic/teleport_diss.ogg', 75, TRUE)
-		do_invoke_glow()
-		clear_obstacles(user)
-		sleep(20)
-		if(!summoning || QDELETED(summoned_mob))
-			summoned_mob = null
-			summoning = FALSE
-			return
-		animate(summoned_mob, color = null,time = 5)
-		REMOVE_TRAIT(summoned_mob, TRAIT_PACIFISM, TRAIT_GENERIC)	//can't kill while planar bound.
-		summoned_mob.status_flags -= GODMODE//remove godmode
-		summoned_mob.mob_can_dodge = TRUE
-		summoned_mob.binded = FALSE
-		summoned_mob.move_resist = MOVE_RESIST_DEFAULT
-		summoned_mob.SetParalyzed(0)
-		summoned_mob = null
-		summoning = FALSE
-		return
-	. = ..()
-
-/obj/effect/decal/cleanable/roguerune/arcyne/summoning/invoke(list/invokers, datum/runeritual/runeritual)
-	if(!..())	//VERY important. Calls parent and checks if it fails. parent/invoke has all the checks for ingredients
-		return
-	// All the components have been invisibled, time to actually do the ritual. Call on_finished_recipe
-	// (Note: on_finished_recipe may sleep in the case of some rituals like summons, which expect ghost candidates.)
-	// - If the ritual was success (Returned TRUE), proceede to clean up the atoms involved in the ritual. The result has already been spawned by this point.
-	// - If the ritual failed for some reason (Returned FALSE), likely due to no ghosts taking a role or an error, we shouldn't clean up anything, and reset.
-	if(ismob(ritual_result))
-		summoned_mob = ritual_result
-		src.summoning = TRUE
-	if(ritual_result)
-		pickritual.cleanup_atoms(selected_atoms)
-
-	for(var/atom/invoker in invokers)
-		if(!isliving(invoker))
-			continue
-		var/mob/living/living_invoker = invoker
-		if(invocation)
-			living_invoker.say(invocation, language = /datum/language/common, ignore_spam = TRUE, forced = "cult invocation")
-		if(invoke_damage)
-			living_invoker.apply_damage(invoke_damage, BRUTE)
-			to_chat(living_invoker,  span_italics("[src] saps your strength!"))
-	do_invoke_glow()
-
-/obj/effect/decal/cleanable/roguerune/arcyne/summoning/proc/clear_obstacles(mob/living/user)
-	for(var/turf/closed/wall/anticheese in range(loc, runesize))
-		anticheese.visible_message(span_warning("[anticheese] crumbles under the force of the releasing wards."))
-		anticheese.ChangeTurf(/turf/open/floor/rogue/blocks)
-		continue
+/obj/effect/decal/cleanable/roguerune/arcyne/summoning/invoke(list/invokers, datum/runeritual/ritual_path)
+	if(ispath(ritual_path, /datum/runeritual/summoning/leyline_encounter) && length(invokers))
+		var/datum/runeritual/summoning/leyline_encounter/encounter = new ritual_path
+		if(!encounter.blacklisted && encounter.tier <= (tier == 4 ? 5 : tier))
+			encounter.perform(invokers[1], src)
+		qdel(encounter)
+	rune_in_use = FALSE
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/mid// 96x96 rune t2(3x3 tile)
-	name = "sealate confinement matrix"
-	desc = "An adept confinement matrix improved with the addition of a sealate matrix; used to hold things when summoned."
-	icon = 'icons/effects/96x96.dmi'
-	icon_state = "sealate"
+	name = "Sealate Confinement Matrix"
+	desc = "An adept summoning circle that can call more dangerous creatures through a leyline."
+	icon = 'icons/effects/leyline_matrices.dmi'
+	icon_state = "summonmid"
 	runesize = 1
 	tier = 2
 	pixel_x = -32 //So the big ol' 96x96 sprite shows up right
@@ -875,27 +939,26 @@ GLOBAL_LIST(teleport_runes)
 	can_be_scribed = TRUE
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/adv	//160x160 rune t2(5x5 tile)
-	name = "warded sealate confinement matrix"
-	desc = "An thoroughly warded confinement matrix improved with the addition of a sealate matrix; used to hold larger, dangerous things when summoned."
-	icon = 'icons/effects/160x160.dmi'
-	icon_state = "warded"
-	runesize = 2
+	name = "Warded Sealate Confinement Matrix"
+	desc = "A warded summoning circle. Its greater encounters require two arcyne chanters."
+	icon = 'icons/effects/leyline_matrices.dmi'
+	icon_state = "summonadv"
+	runesize = 1
 	tier = 3
-	pixel_x = -64 //So the big ol' 160x160 sprite shows up right
-	pixel_y = -64
+	pixel_x = -32 //So the big ol' 160x160 sprite shows up right
+	pixel_y = -32
 	pixel_z = 0
 	can_be_scribed = TRUE
 
 /obj/effect/decal/cleanable/roguerune/arcyne/summoning/max	//224x224 rune t3(7x7 tile)
-	name = "noc's eye warded sealate confinement matrix"
-	desc = "An thoroughly warded confinement matrix improved with a Noc's eye sealing measure and the addition of a sealate matrix; used to hold the largest, most dangerous things summonable."
-	icon = 'icons/effects/224x224.dmi'
-	icon_state = "huge_runeblued"
-	runesize = 3
-	req_invokers = 3
+	name = "Noc's Eye Warded Sealate Confinement Matrix"
+	desc = "A grand summoning circle marked with Noc's eye. Its strongest encounters require three arcyne chanters."
+	icon = 'icons/effects/leyline_matrices.dmi'
+	icon_state = "summonmax"
+	runesize = 1
 	tier = 4
-	pixel_x = -96 //So the big ol' 96x96 sprite shows up right
-	pixel_y = -96
+	pixel_x = -32 //So the big ol' 96x96 sprite shows up right
+	pixel_y = -32
 	pixel_z = 0
 	can_be_scribed = TRUE
 

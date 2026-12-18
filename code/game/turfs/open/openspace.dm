@@ -125,6 +125,14 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 		var/mob/living/L = user
 		if(L.stat != CONSCIOUS)
 			return
+		if(!pilot_check && L.is_flying())
+			if(get_turf(L) != src)
+				to_chat(L, span_warning("I need to fly over the opening before descending."))
+				return TRUE
+			if(L.try_flight_move(DOWN))
+				return TRUE
+		if(!ishuman(L))
+			return
 		var/turf/target = get_step_multiz(src, DOWN)
 		if(!target)
 			to_chat(user, span_warning("I can't climb there."))
@@ -150,11 +158,9 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 			if(ismob(pulling))
 				user.pulling.forceMove(target)
 			var/climber_armor_class = climber.highest_ac_worn()
-			if((climber_armor_class <= ARMOR_CLASS_LIGHT) && !(ismob(pulling))) // if our armour is not light or none OR we are pulling someone we eat shit and die and can't climb vertically at all, except for 'vaulting' aka we got a sold turf we can walk on in front of us
-				user.movement_type |= FLYING
+			var/prevent_fall = climber_armor_class <= ARMOR_CLASS_LIGHT && !ismob(pulling)
 			L.stamina_add(stamina_cost_final)
-			user.forceMove(target)
-			user.movement_type &= ~FLYING
+			L.move_during_climb(target, prevent_fall)
 			if(istype(user.loc, /turf/open/transparent/openspace)) // basically only apply this slop after we moved. if we are hovering on the openspace turf, then good, we are doing an 'active climb' instead of the usual vaulting action
 				climber.set_wallpressed(climber2wall_dir)
 				switch(climber2wall_dir)// we are pressed against the wall after all that shit and are facing it, also hugging it too bcoz sou
@@ -199,7 +205,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 	var/turf/climb_target = src
 	var/mob/living/carbon/human/climber = user // https://discord.com/channels/1389349752700928050/1389452066493169765/1413195734441922580
 	if(!(climber.stat != CONSCIOUS))
-		if(!(climber.movement_type == FLYING)) // if you fly then fuck off
+		if(!climber.is_flying())
 			var/pulling = climber.pulling
 			if(ismob(pulling)) // if you are grabbing someone then fuck off, could forceMove() both grabber and the grabee for fun doe
 				climber.visible_message(span_info("I can't get a good grip while dragging someone."))
@@ -238,20 +244,18 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 				var/baseline_stamina_cost = 15
 				if(climber.m_intent == MOVE_INTENT_SNEAK)
 					climb_along_delay = climb_along_delay * 1.5
-				if(do_after(climber, climb_along_delay, target = wall_for_message, extra_checks = pilot_check) && (!pilot_check || pilot_check.Invoke()))
+				if(do_after(climber, climb_along_delay, target = wall_for_message, extra_checks = pilot_check) && (!pilot_check || pilot_check.Invoke()) && !climber.is_flying())
 					climber.visible_message(span_info("[climber] climbs along [wall_for_message]..."))
 					climber_armor_class = climber.highest_ac_worn()
-					if(!(climber_armor_class <= ARMOR_CLASS_LIGHT))
-						climber.visible_message(span_danger("The armor weighs me down!")) // if you can actually shuffle along the wall but wearing heavy armor, you get a grip on it... but fall, as a little treat
-					else
-						climber.movement_type = FLYING // the way this works is that we only really ever fall if we enter the open space turf with GROUND move type, otherwise we can just hover over indefinetely
+					var/prevent_fall = climber_armor_class <= ARMOR_CLASS_LIGHT
+					if(!prevent_fall)
+						climber.visible_message(span_danger("The armor weighs me down!"))
 					if((istype(climber.backr, /obj/item/clothing/climbing_gear)) || (istype(climber.backl, /obj/item/clothing/climbing_gear)))
 						climb_gear_bonus = 2
 					var/stamina_cost_final = round(((baseline_stamina_cost / climbing_skill) / climb_gear_bonus), 1)
 					climber.stamina_add(stamina_cost_final) // eat some of climber's stamina when we move onto the next tile
 					climber.apply_status_effect(/datum/status_effect/debuff/climbing_lfwb) // continious drain of STAMINA and checks to remove the status effect if we are on solid stuff or branches
-					climber.forceMove(climb_target) // while our MOVEMENT TYPE is FLYING, we move onto next tile and can't fall cos of the flying
-					climber.movement_type = GROUND // if we move and it's an empty space tile, we fall. otherwise we either just walk into a wall along which we climb and don't fall, or walk onto a solid turf, like... floor or water
+					climber.move_during_climb(climb_target, prevent_fall)
 					if(climber.m_intent != MOVE_INTENT_SNEAK)
 						playsound(climber, 'sound/foley/climb.ogg', sfx_vol)
 					else

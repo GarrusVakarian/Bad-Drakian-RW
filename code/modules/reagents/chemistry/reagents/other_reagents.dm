@@ -9,6 +9,8 @@
 	glass_name = "glass of tomato juice"
 	glass_desc = ""
 	shot_glass_icon_state = "shotglassred"
+	/// Whether the drinker made use of it this tick, rather than being sickened by it
+	var/digested = FALSE
 /datum/reagent/blood/shitty
 	name = "Dirty blood"
 	color = "#941010" // rgb: 148, 16, 16
@@ -59,6 +61,9 @@
 /datum/reagent/blood/on_mob_life(mob/living/carbon/H)//I hate you
 	var/absorbed_blood = min(volume, metabolization_rate)
 	..()
+	digested = SEND_SIGNAL(H, COMSIG_LIVING_DIGEST_BLOOD, src) & COMPONENT_BLOOD_DIGESTED
+	if(digested)
+		return
 	if(HAS_TRAIT(H, TRAIT_HEMOPHAGE))
 		H.adjust_nutrition(12)
 		H.adjust_hydration(12)
@@ -66,9 +71,9 @@
 			H.set_blood_volume(min(H.get_blood_volume()+5, BLOOD_VOLUME_NORMAL)) //water should be toxic to hemophages, increasing it so it becomes a water replacement
 		return
 	if(HAS_TRAIT(H, TRAIT_BLOOD_DRINKER))
-		H.adjust_hydration(absorbed_blood * 4) // One third of water's hydration per unit; small amounts hydrate proportionally.
+		H.adjust_hydration(absorbed_blood * BLOOD_DRINKER_HYDRATION_PER_UNIT)
 		return
-	if(HAS_TRAIT(H, TRAIT_NASTY_EATER))
+	if(HAS_TRAIT(H, TRAIT_NASTY_EATER) || istype(H, /mob/living/carbon/human/species/familiar))
 		return
 	H.add_nausea(12) //Over 8 units will cause puking
 
@@ -77,6 +82,8 @@
 		..()
 /datum/reagent/blood/shitty/on_mob_life(mob/living/carbon/H)
 	..()
+	if(digested)
+		return
 	if(HAS_TRAIT(H, TRAIT_HEMOPHAGE)) // this should be ass
 		H.adjust_nutrition(2)
 		H.adjust_hydration(2)
@@ -86,7 +93,7 @@
 			to_chat(H, span_red("This will hardly do... I must procure a better source of lyfeblood..."))
 		return
 	// The parent blood metabolism already supplies the quirk's hydration.
-	if(HAS_TRAIT(H, TRAIT_BLOOD_DRINKER))
+	if(HAS_TRAIT(H, TRAIT_BLOOD_DRINKER) || istype(H, /mob/living/carbon/human/species/familiar))
 		return
 	if(HAS_TRAIT(H, TRAIT_NASTY_EATER) && HAS_TRAIT(H, TRAIT_WILD_EATER))
 		return
@@ -932,7 +939,7 @@
 						H.update_inv_armor()
 				else if(H.wear_pants)
 					if(SEND_SIGNAL(H.wear_pants, COMSIG_COMPONENT_CLEAN_ACT, CLEAN_STRENGTH_BLOOD))
-						H.update_inv_w_uniform()
+						H.update_inv_pants()
 				if(H.shoes)
 					if(SEND_SIGNAL(H.shoes, COMSIG_COMPONENT_CLEAN_ACT, CLEAN_STRENGTH_BLOOD))
 						H.update_inv_shoes()

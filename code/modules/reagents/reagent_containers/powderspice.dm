@@ -91,7 +91,7 @@
 			if(reagents.total_volume)
 				playsound(C, 'sound/items/sniff.ogg', 100, FALSE)
 				record_round_statistic(STATS_DRUGS_SNORTED)
-				reagents.trans_to(C, 1, transfered_by = thrownthing.thrower, method = "swallow")
+				reagents.trans_to(C, 1, transfered_by = thrownthing.get_thrower(), method = "swallow")
 	qdel(src)
 
 /obj/item/reagent_containers/powder/attack(mob/M, mob/user, def_zone)
@@ -108,7 +108,7 @@
 			if(!C.can_smell())
 				to_chat(user, span_warning("[C.p_theyre(TRUE)] has no nose!"))
 			for(var/obj/item/clothing/CL in C.get_equipped_items())
-				if(CL.body_parts_covered & NOSE)
+				if(CL.get_physical_coverage() & NOSE)
 					to_chat(user, span_warning("[C.p_theyre(TRUE)] has something covering [C.p_their()] nose."))
 					return FALSE
 			
@@ -551,6 +551,18 @@
 			to_chat(M, span_warning("I feel my tense body slow down a little."))
 	return ..()
 
+
+// Keep combat and noncombat bite doses separate from each other and from ordinary powder.
+/datum/reagent/sleep_powder/bite
+	name = "Sleep Venom"
+
+/datum/reagent/sleep_powder/bite/on_mob_add(mob/living/M)
+	. = ..()
+	combat_application = initial(combat_application)
+
+/datum/reagent/sleep_powder/bite/combat
+	name = "Sleep Venom (Combat)"
+	combat_application = TRUE
 
 /obj/item/reagent_containers/powder/sleep_powder
 	name = "powder"

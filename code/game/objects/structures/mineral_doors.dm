@@ -514,12 +514,12 @@
 
 /obj/structure/mineral_door/attacked_by(obj/item/I, mob/living/user)
 	var/turf/hit_turf = get_turf(src)
+	var/was_broken = brokenstate || obj_broken || obj_destroyed
 	// Not returned, as door hits have always ended the attack chain here
 	if(..())
 		add_forensic_action(user, "hit with [format_text(I.name)]")
-	if(obj_broken || obj_destroyed)
-		var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, hit_turf)
-		new_track.handle_creation(user)
+	if(!was_broken && (brokenstate || obj_broken || obj_destroyed))
+		leave_structure_clue(hit_turf, user, "The door was broken by a blow.", I)
 
 /obj/structure/mineral_door/proc/repairdoor(obj/item/I, mob/user)
 	if(brokenstate)
@@ -757,6 +757,9 @@
 			picktime = picktime+(10*lockdifficulty)//add a flat 10 per level
 			pickchance = pickchance/(lockdifficulty*0.75)//reduce the chance by .75 per level
 
+		if(HAS_TRAIT(user, TRAIT_GILDED_SIGHT))
+			picktime = 15
+
 		if(lockdifficulty > 2 && P.picklvl < 1) //disallowing lesser knock and poor locks from being used
 			to_chat(user, "<span class='warning'>my lockpick is too poor to handle this lock</span>")
 			playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
@@ -785,15 +788,15 @@
 						log_admin("[H.real_name]([key_name(user)]) successfully lockpicked [src.name].")
 						record_featured_stat(FEATURED_STATS_CRIMINALS, user)
 						record_round_statistic(STATS_LOCKS_PICKED)
-						var/obj/effect/track/structure/new_track = SStracks.get_track(/obj/effect/track/structure, get_turf(src))
-						new_track.handle_creation(user)
+						leave_structure_clue(get_turf(src), user, "The lock was picked.", P, hand_traces = TRUE)
 					add_forensic_action(user, "lockpicked")
 					lock_toggle(user)
 					break
 				else
 					continue
 			else
-				playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
+				if(!HAS_TRAIT(user, TRAIT_SILENT_LOCKPICK))
+					playsound(loc, 'sound/items/pickbad.ogg', 40, TRUE)
 				I.take_damage(1, BRUTE, "blunt")
 				to_chat(user, "<span class='warning'>Clack.</span>")
 				add_sleep_experience(L, /datum/skill/misc/lockpicking, L.STAINT/4)

@@ -22,7 +22,6 @@
 	class_categories = TRUE
 	social_rank = SOCIAL_RANK_PEASANT
 	job_subclasses = list(
-		/datum/advclass/mercenary/atgervi,
 		/datum/advclass/mercenary/atgervi/shaman,
 		/datum/advclass/mercenary/condottiero,
 		/datum/advclass/mercenary/crocs,
@@ -45,7 +44,10 @@
 		/datum/advclass/mercenary/grenzelhoft/halberdier,
 		/datum/advclass/mercenary/grenzelhoft/crossbowman,
 		/datum/advclass/mercenary/grenzelhoft/mage,
-	    /datum/advclass/mercenary/gronnheavy,
+		/datum/advclass/mercenary/gronn/warrior,
+		/datum/advclass/mercenary/gronn/heavy,
+		/datum/advclass/mercenary/hammerhold,
+		/datum/advclass/mercenary/hammerhold_heavy,
 		/datum/advclass/mercenary/routier,
 		/datum/advclass/mercenary/rumaclan,
 		/datum/advclass/mercenary/rumaclan/sasu,

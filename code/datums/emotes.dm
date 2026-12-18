@@ -10,6 +10,8 @@
 	var/message_param = "" //Message to display if a param was given
 	var/message_muffled = null //Message to display if the user is muffled
 	var/emote_type = EMOTE_VISIBLE //Whether the emote is visible or audible
+	var/picker_untargeted_option // Optional label for performing the emote without a recipient.
+	var/requires_picker_target = FALSE // Skip the untargeted message when there is nobody to pick.
 	var/restraint_check = FALSE //Checks if the mob is restrained before performing the emote
 	var/muzzle_ignore = FALSE //Will only work if the emote is EMOTE_AUDIBLE
 	var/list/mob_type_allowed_typecache = /mob //Types that are allowed to use that emote
@@ -17,6 +19,10 @@
 	var/list/mob_type_ignore_stat_typecache
 	var/stat_allowed = CONSCIOUS
 	var/sound //Sound to play when emote is called
+	/// Plays locally for recipients of the visible emote.
+	var/visual_notification
+	/// Use the yellow notice style for the chat line.
+	var/use_notice_style = FALSE
 	var/vary = FALSE	//used for the honk borg emote
 	var/only_forced_audio = FALSE //can only code call this event instead of the player.
 	var/nomsg = FALSE
@@ -62,24 +68,42 @@
 /datum/emote/proc/adjacentaction(mob/user, mob/target)
 	return
 
-/datum/emote/proc/run_emote(mob/user, params, type_override, intentional = FALSE, targetted = FALSE, anthro_noise = FALSE, suppress_chat = FALSE, travel = null, erp = FALSE)
+/datum/emote/proc/run_emote(mob/user, params, type_override, intentional = FALSE, targetted = FALSE, anthro_noise = FALSE, suppress_chat = FALSE, travel = null, erp = FALSE, voice_color)
 	. = TRUE
 	if(!can_run_emote(user, TRUE, intentional))
 		return FALSE
 	if(only_forced_audio && intentional)
 		return FALSE
 	if(targetted)
-		var/list/mobsadjacent = list()
-		var/mob/chosenmob
-		for(var/mob/living/M in range(user, 2))
-			if(M != user)
-				mobsadjacent += M
-		if(mobsadjacent.len)
-			chosenmob = tgui_input_list(user, "[key] who?", "XYLIX", mobsadjacent)
-		if(chosenmob)
-			if(user.Adjacent(chosenmob))
-				params = chosenmob.name
-				adjacentaction(user, chosenmob)
+		var/client/chooser = user.client
+		if(!chooser)
+			return FALSE
+		var/list/adjacent_mobs = list()
+		for(var/mob/living/candidate in range(user, 2))
+			if(candidate != user && user.Adjacent(candidate))
+				adjacent_mobs += candidate
+		if(length(adjacent_mobs))
+			if(picker_untargeted_option)
+				adjacent_mobs.Insert(1, picker_untargeted_option)
+			user.emote_target_picker_open = TRUE
+			var/choice = tgui_input_list(user, "[key] who?", "XYLIX", adjacent_mobs)
+			if(QDELETED(user))
+				return FALSE
+			user.emote_target_picker_open = FALSE
+			if(isnull(choice) || !chooser || user.client != chooser)
+				return FALSE
+			if(user.next_emote > world.time || !can_run_emote(user, TRUE, intentional))
+				return FALSE
+			if(choice == picker_untargeted_option)
+				params = null
+			else
+				var/mob/living/target = choice
+				if(QDELETED(target) || !user.Adjacent(target))
+					return FALSE
+				params = target.name
+				adjacentaction(user, target)
+		else if(requires_picker_target)
+			return FALSE
 	var/raw_msg = select_message_type(user, intentional)
 	var/msg = raw_msg
 	if(params && message_param)
@@ -138,11 +162,18 @@
 			pre_color_msg = trim(pre_color_msg, MAX_MESSAGE_LEN)
 		// captured before the wrap below. Not pre_color_msg, that one is runechat text with its punctuation stripped
 		var/seen_log_msg = "[emotelocation] [msg]"
+		if(istype(src, /datum/emote/living/custom))
+			var/static/regex/line_break = regex("(?:\\r\\n?|\\n)", "g")
+			msg = line_break.Replace(msg, "<br>")
 		// Checks to see if we're emoting on the body while we have a head, or if we're emoting on the head.
-		if(human && human.voice_color)
-			msg = "<span style='color:#[human.voice_color];text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;'><b>[emotelocation]</b></span> " + msg
+		voice_color = voice_color || human?.voice_color
+		if(voice_color)
+			msg = "<span style='color:#[voice_color];text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;'><b>[emotelocation]</b></span> " + msg
 		else
 			msg = "<b>[emotelocation]</b> " + msg
+		if(use_notice_style)
+			msg = span_notice(msg)
+		var/sound/notification = visual_notification ? sound(visual_notification, volume = snd_vol) : null
 		var/list/hidden_ghosts = get_hidden_ghosts_for_target(user)
 		for(var/mob/M in GLOB.dead_mob_list)
 			if(!M.client || isnewplayer(M))
@@ -151,14 +182,14 @@
 				continue
 			var/T = get_turf(emotelocation)
 			if(M.stat == DEAD && M.client && (M.client.prefs?.chat_toggles & CHAT_GHOSTSIGHT) && !(M in viewers(T, null)))
-				M.show_message(msg)
+				M.show_message(msg, notification = notification)
 		var/runechat_msg_to_use = null
 		if(show_runechat)
 			runechat_msg_to_use = runechat_msg ? runechat_msg : pre_color_msg
 		if(emote_type == EMOTE_AUDIBLE)
 			emotelocation.audible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts, allow_unconscious = TRUE)
 		else
-			emotelocation.visible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts)
+			emotelocation.visible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts, notification = notification)
 
 /mob/living/proc/get_emote_pitch()
 	return clamp(voice_pitch, 0.5, 2)
@@ -192,17 +223,36 @@
 	if(sound)
 		return sound
 	else
-		if(istype(user, /mob/living/carbon/human/species/familiar))
-			return user.get_sound(key)
 		if(ishuman(user))
 			var/mob/living/carbon/human/H = user
+			var/mob/living/carbon/human/species/familiar/familiar = H
+			var/is_clap = key == "clap" || key == "clap1" || key == "slowclap"
+			var/familiar_sound
+			if(istype(familiar) && !is_clap)
+				familiar_sound = familiar.get_form_emote_sound(key)
+				if(!familiar_sound)
+					return familiar.get_sound(key)
 			var/used_sound
 			var/possible_sounds
 			var/modifier
 			if(H.age == AGE_OLD)
 				modifier = "old"
-			if((!ignore_silent && (H.silent)) || (!ignore_silent && !is_emote_muffled(H)) || (!ignore_silent && HAS_TRAIT(H, TRAIT_MUTE)) ||  (!ignore_silent && HAS_TRAIT(H, TRAIT_BAGGED)))
+			if(!ignore_silent && (H.silent || !is_emote_muffled(H) || HAS_TRAIT(H, TRAIT_MUTE) || HAS_TRAIT(H, TRAIT_BAGGED)))
 				modifier = "silenced"
+			if(familiar_sound)
+				if(modifier == "silenced")
+					return
+				return familiar_sound
+			if(is_clap && (istype(familiar) || istype(H.dna.species, /datum/species/werewolf) || istype(H.dna.species, /datum/species/gnoll) || istype(H.dna.species, /datum/species/dragon)))
+				if(modifier == "silenced" || (istype(familiar) && !familiar.has_clapping_form()) || !H.has_hand_for_held_index(1, TRUE) || !H.has_hand_for_held_index(2, TRUE))
+					return
+				switch(key)
+					if("clap")
+						return pick('sound/body/clap (1).ogg', 'sound/body/clap (2).ogg', 'sound/body/clap (3).ogg', 'sound/body/clap (4).ogg')
+					if("clap1")
+						return 'sound/body/claponce.ogg'
+					if("slowclap")
+						return 'sound/body/slowclap.ogg'
 			if(user.gender == FEMALE && H.dna.species.soundpack_f)
 				possible_sounds = H.dna.species.soundpack_f.get_sound(key,modifier)
 			else if(H.dna.species.soundpack_m)

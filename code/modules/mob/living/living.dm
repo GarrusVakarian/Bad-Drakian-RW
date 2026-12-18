@@ -888,6 +888,9 @@
 		return FALSE
 	if(throwing || !(mobility_flags & MOBILITY_PULL))
 		return FALSE
+	if(has_status_effect(/datum/status_effect/debuff/seelie_flight))
+		to_chat(src, span_warning("I must land before grabbing anything."))
+		return FALSE
 	if(!(isliving(AM)) && isseelie(src))	//Seelie grabbing non living object
 		to_chat(src, span_warning("My hands are too small to grab that."))
 		return FALSE
@@ -1205,7 +1208,6 @@
 
 /mob/living/verb/stop_pulling1()
 	set name = "Stop Pulling"
-	set category = "IC"
 	set hidden = 1
 	stop_pulling()
 
@@ -1301,7 +1303,6 @@
 
 /mob/living/proc/mob_sleep()
 	set name = "Sleep"
-	set category = "IC"
 	set hidden = 1
 	if(IsSleeping())
 		to_chat(src, span_warning("I am already sleeping!"))
@@ -1317,7 +1318,6 @@
 
 /mob/living/proc/lay_down()
 	set name = "Lay down"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -1329,7 +1329,6 @@
 
 /mob/living/proc/stand_up()
 	set name = "Stand up"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -1353,7 +1352,6 @@
 
 /mob/living/proc/toggle_rest()
 	set name = "Rest/Stand"
-	set category = "IC"
 	set hidden = 1
 	if(stat)
 		return
@@ -1405,6 +1403,25 @@
 	update_rest_hud_icon()
 	update_mobility()
 
+/mob/living/carbon/verb/swap_lying_direction()
+	set name = "Swap Lying Direction"
+	set category = "IC"
+
+	if(!lying)
+		to_chat(src, span_warning("I need to be lying down first."))
+		return FALSE
+	if(!(mobility_flags & MOBILITY_MOVE) || !rotate_on_lying || dna?.species?.custom_rotation_icon || (lying != 90 && lying != 270))
+		to_chat(src, span_warning("I can't turn over right now."))
+		return FALSE
+
+	lying = 360 - lying
+	update_transform()
+	var/mob/living/puller = pulledby
+	if(istype(puller) && puller.pulling == src)
+		puller.request_overlay_vision_update()
+	visible_message(span_notice("[src] shifts around and turns the other way."), span_notice("I shift around and turn the other way."))
+	return TRUE
+
 //Recursive function to find everything a mob is holding. Really shitty proc tbh.
 /mob/living/get_contents()
 	var/list/ret = list()
@@ -1444,7 +1461,7 @@
 /mob/living/proc/looks_dead()
 	return stat == DEAD || HAS_TRAIT(src, TRAIT_FAKEDEATH)
 
-/mob/living/proc/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE)
+/mob/living/proc/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE, allow_inactive_mind = FALSE)
 	if(src == user)
 		return FALSE
 	if(stat < DEAD)
@@ -1452,8 +1469,11 @@
 		return FALSE
 	if(!mind)
 		return FALSE
-	if(!mind.active)
+	if(!mind.active && !allow_inactive_mind)
 		to_chat(user, span_warning("They are unresponsive to my attempts. For now."))
+		return FALSE
+	if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+		to_chat(user, span_danger("Their soul is bound to a profane dagger. The binds must be shattered first."))
 		return FALSE
 	if(HAS_TRAIT(src, TRAIT_DNR))
 		to_chat(user, span_danger("None of the divine have them. Their only chance is spent. Where did they go?"))
@@ -1483,7 +1503,7 @@
 	var/obj/item/organ/brain/B = getorganslot(ORGAN_SLOT_BRAIN)
 	return B?.is_foreign_to(src)
 
-/mob/living/carbon/human/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE)
+/mob/living/carbon/human/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE, allow_inactive_mind = FALSE)
 	. = ..()
 	if(!.)
 		return
@@ -1493,8 +1513,8 @@
 
 /// The single DEAD-to-alive transition, every revival and rise routes through it.
 /// Returns whether the flip happened, NOT whether they stayed alive, updatehealth re-kills if the caller skipped a health floor
-/mob/living/proc/become_alive(new_stat = CONSCIOUS, bypass_foreign_brain_check = FALSE)
-	if(stat != DEAD)
+/mob/living/proc/become_alive(new_stat = CONSCIOUS, bypass_foreign_brain_check = FALSE, admin_revive = FALSE)
+	if(stat != DEAD || (!admin_revive && HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER)))
 		return FALSE
 	if(!bypass_foreign_brain_check && iscarbon(src))
 		var/mob/living/carbon/C = src
@@ -1514,11 +1534,13 @@
 //Proc used to resuscitate a mob, for full_heal see fully_heal()
 /// bypass_foreign_brain_check pierces only that gate, health and rot still apply. The chair is its one caller (Pestrians too now, go forth flesh abominations!)
 /mob/living/proc/revive(full_heal = FALSE, admin_revive = FALSE, bypass_foreign_brain_check = FALSE)
+	if(!admin_revive && HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+		return FALSE
 	SEND_SIGNAL(src, COMSIG_LIVING_REVIVE, full_heal, admin_revive)
 	if(full_heal)
 		fully_heal(admin_revive = admin_revive, break_restraints = admin_revive)
 	if(stat == DEAD && (admin_revive || can_be_revived())) //in some cases you can't revive (e.g. no brain)
-		if(!become_alive(CONSCIOUS, admin_revive || bypass_foreign_brain_check)) // Refused, nothing flipped, nothing to tidy
+		if(!become_alive(CONSCIOUS, admin_revive || bypass_foreign_brain_check, admin_revive)) // Refused, nothing flipped, nothing to tidy
 			return
 		// Runs even if become_alive's updatehealth re-killed us, or the corpse keeps its
 		// rot, its dormant deadite datum and the monochrome death filter
@@ -1741,8 +1763,12 @@
 
 /mob/living/verb/resist()
 	set name = "Resist"
-	set category = "IC"
 	set hidden = 1
+
+	DEFAULT_QUEUE_OR_CALL_VERB(VERB_CALLBACK(src, PROC_REF(execute_resist)))
+
+///proc extender of [/mob/living/verb/resist] meant to make the process queable if the server is overloaded when the verb is called
+/mob/living/proc/execute_resist()
 	//giving up on a struggle must not wait on the breakout cooldown that same struggle charged up front
 	if(cancel_restraint_struggle())
 		return
@@ -1806,7 +1832,6 @@
 
 /mob/living/proc/submit(instant = FALSE)
 	set name = "Yield"
-	set category = "IC"
 	set hidden = 1
 	if(surrendering || stat == DEAD)
 		return
@@ -1840,7 +1865,6 @@
 
 /mob/living/proc/toggle_compliance()
 	set name = "Toggle Compliance"
-	set category = "IC"
 	set hidden = 1
 
 	var/notifyme = TRUE
@@ -2102,9 +2126,8 @@
 // The src mob is trying to strip an item from someone
 // Override if a certain type of mob should be behave differently when stripping items (can't, for example)
 /mob/living/stripPanelUnequip(obj/item/what, mob/who, where)
-	if(where == SLOT_MOUTH && ishuman(src) && ishuman(who) && istype(what, /obj/item/natural/cloth))
-		var/obj/item/natural/cloth/gag = what
-		gag.remove_mouth_gag(who, src)
+	if(where == SLOT_MOUTH && ishuman(src) && ishuman(who) && what?.is_mouth_gag)
+		what.remove_mouth_gag(who, src)
 		if(!QDELETED(who) && Adjacent(who))
 			who.show_inv(src, TRUE)
 		return
@@ -2196,11 +2219,9 @@
 		where_list = where
 		final_where = where_list[1]
 
-	var/obj/item/natural/cloth/gag
-	if(final_where == SLOT_MOUTH && istype(what, /obj/item/natural/cloth))
-		gag = what
-		if(gag.mouth_gag_is_blocked(who, src))
-			return FALSE
+	var/gagging_target = final_where == SLOT_MOUTH && what.is_mouth_gag
+	if(gagging_target && what.mouth_gag_is_blocked(who, src))
+		return FALSE
 	if(!what.mob_can_equip(who, src, final_where, TRUE, TRUE))
 		to_chat(src, span_warning("\The [what.name] doesn't fit in that place!"))
 		return FALSE
@@ -2225,7 +2246,7 @@
 			return TRUE
 		if(istype(target) && target.cmode && (target.mobility_flags & MOBILITY_STAND))
 			return TRUE
-		if(gag && gag.mouth_gag_is_blocked(who, src))
+		if(gagging_target && what.mouth_gag_is_blocked(who, src))
 			return TRUE
 		if(what.mob_can_equip(who, src, final_where, TRUE, TRUE) && temporarilyRemoveItemFromInventory(what))
 			if(where_list)
@@ -2672,10 +2693,6 @@
 	A.on_lose(src)
 	if(A.action)
 		A.action.Remove(src)
-
-/mob/living/proc/add_abilities_to_panel()
-	for(var/obj/effect/proc_holder/A in abilities)
-		statpanel("[A.panel]",A.get_panel_text(),A)
 
 /mob/living/lingcheck()
 	return LINGHIVE_NONE
@@ -3243,8 +3260,20 @@
 	accept_offered_item(offerer, offered_item, stealthy)
 	return TRUE
 
-/mob/living/proc/accept_offered_item(mob/living/offerer, obj/offered_item, stealthy)
-	transferItemToLoc(offered_item, src)
+/mob/living/proc/accept_offered_item(mob/living/offerer, obj/item/offered_item, stealthy)
+	var/datum/weakref/offer = offerer.offered_item_ref
+	if(!IS_WEAKREF_OF(offered_item, offer) || offered_item.loc != offerer || !offerer.is_holding(offered_item))
+		return
+
+	// Keep the sprite available for the handover animation while unequipping the item.
+	offerer.offered_item_ref = null
+	if(!offerer.transferItemToLoc(offered_item, src))
+		offerer.offered_item_ref = offer
+		return
+	if(QDELETED(offered_item) || offered_item.loc != src)
+		offerer.stop_offering_item()
+		return
+
 	if(!put_in_active_hand(offered_item))
 		offered_item.forceMove(drop_location())
 		offerer.stop_offering_item()
@@ -3289,3 +3318,7 @@
 	if(QDELETED(src) || stat != DEAD) // skip if it was somehow revived in the meantime
 		return
 	dust()
+
+/mob/living/proc/add_abilities_to_panel()
+	for(var/obj/effect/proc_holder/A in abilities)
+		statpanel("[A.panel]",A.get_panel_text(),A)

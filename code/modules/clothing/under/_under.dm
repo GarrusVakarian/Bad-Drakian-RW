@@ -122,7 +122,8 @@
 
 			if(ishuman(loc))
 				var/mob/living/carbon/human/H = loc
-				H.update_inv_w_uniform()
+				if(H.wear_pants == src)
+					H.update_inv_pants()
 				H.update_inv_wear_suit()
 
 			return TRUE
@@ -143,7 +144,8 @@
 
 		if(ishuman(loc))
 			var/mob/living/carbon/human/H = loc
-			H.update_inv_w_uniform()
+			if(H.wear_pants == src)
+				H.update_inv_pants()
 			H.update_inv_wear_suit()
 
 

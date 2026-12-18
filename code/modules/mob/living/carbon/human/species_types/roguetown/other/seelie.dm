@@ -114,15 +114,34 @@
 		var/mob/living/carbon/human/H = C
 		H.update_seelie_wings()
 	C.set_light(3, 1, 1, l_color = "#d4fcac")
-	C.verbs |= (/mob/living/carbon/human/proc/Turnlight)
-	C.verbs |= (/mob/living/carbon/proc/switchaura)
+	add_verb(C, (/mob/living/carbon/human/proc/Turnlight))
+	add_verb(C, (/mob/living/carbon/proc/switchaura))
 	// Innate magic belongs to the body, including before a mind is assigned.
+	C.AddSpell(new /obj/effect/proc_holder/spell/self/seelie_flight)
 	C.AddSpell(new /obj/effect/proc_holder/spell/invoked/seelie_dust)
 	C.AddSpell(new /obj/effect/proc_holder/spell/invoked/summon_rat)
 	C.AddSpell(new /obj/effect/proc_holder/spell/targeted/seelie_kiss)
 	C.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/splash)
 	C.AddSpell(new /obj/effect/proc_holder/spell/targeted/roustame)
 	C.AddSpell(new /obj/effect/proc_holder/spell/invoked/strip)
+
+/datum/species/seelie/help(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style)
+	if(user == target || !isturf(target.loc) || !target.Adjacent(user) || target.buckled || target.has_buckled_mobs())
+		return ..()
+	if(!(user.mobility_flags & MOBILITY_PICKUP) || user.get_active_held_item())
+		return ..()
+
+	var/obj/item/clothing/head/mob_holder/seelie/holder = new(target.loc, target, null, null, null, null, FALSE)
+	if(!user.put_in_active_hand(holder))
+		qdel(holder)
+		return ..()
+
+	target.pulledby?.stop_pulling()
+	target.stop_pulling()
+	user.visible_message(span_notice("[user] scoops up [target]."), span_notice("I scoop up [target]."), ignored_mobs = target)
+	to_chat(target, span_notice("[user] scoops me up. I can move or resist to wriggle free."))
+	log_combat(user, target, "picked up")
+	return TRUE
 
 /datum/species/seelie/after_creation(mob/living/carbon/C)
 	..()
@@ -131,8 +150,10 @@
 /datum/species/seelie/on_species_loss(mob/living/carbon/C)
 	. = ..()
 	UnregisterSignal(C, COMSIG_MOB_SAY)
-	C.verbs -= /mob/living/carbon/human/proc/Turnlight
-	C.verbs -= /mob/living/carbon/proc/switchaura
+	remove_verb(C, /mob/living/carbon/human/proc/Turnlight)
+	remove_verb(C, /mob/living/carbon/proc/switchaura)
+	C.remove_status_effect(/datum/status_effect/debuff/seelie_flight)
+	C.RemoveSpell(/obj/effect/proc_holder/spell/self/seelie_flight)
 	C.RemoveSpell(/obj/effect/proc_holder/spell/invoked/seelie_dust)
 	C.RemoveSpell(/obj/effect/proc_holder/spell/invoked/summon_rat)
 	C.RemoveSpell(/obj/effect/proc_holder/spell/targeted/seelie_kiss)
@@ -163,6 +184,7 @@
 		ADD_TRAIT(src, TRAIT_NOFALLDAMAGE1, source)
 		set_mob_offsets("pixie_hover", _x = 0, _y = 10)
 	else
+		remove_status_effect(/datum/status_effect/debuff/seelie_flight)
 		REMOVE_TRAIT(src, TRAIT_NOFALLDAMAGE1, source)
 		animate(src)
 		reset_offsets("pixie_hover")

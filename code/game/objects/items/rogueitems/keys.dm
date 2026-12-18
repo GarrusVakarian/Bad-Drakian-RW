@@ -65,6 +65,7 @@
 	w_class = WEIGHT_CLASS_TINY
 	experimental_onhip = FALSE
 	possible_item_intents = list(/datum/intent/use, /datum/intent/stab)
+	sharpness = IS_SHARP
 	force = 10
 	throwforce = 5
 	max_integrity = null
@@ -833,6 +834,12 @@
 /obj/item/roguekey/baronguest
 	name = "Lowtown Manor Guest Key"
 	desc = "A key to the guest rooms of the Lowtown Manor."
+	icon_state = "brownkey"
+	lockid = "BaronManorGuest"
+
+/obj/item/roguekey/baronprince
+	name = "Lowtown Manor Prince Key"
+	desc = "A key to the prince's room at the Lowtown Manor."
 	icon_state = "brownkey"
 	lockid = "BaronManorGuest"
 

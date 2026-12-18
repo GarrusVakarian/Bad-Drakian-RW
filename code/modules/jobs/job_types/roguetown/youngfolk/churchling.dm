@@ -65,7 +65,7 @@
 		armor = /obj/item/clothing/suit/roguetown/shirt/robe
 		shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
 	pants = /obj/item/clothing/under/roguetown/tights
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	shoes = /obj/item/clothing/shoes/roguetown/simpleshoes
 	belt_contents = list(/obj/item/storage/keyring/churchie = 1)
 
@@ -136,7 +136,7 @@
 		/datum/patron/divine/xylix,
 		/datum/patron/divine/pestra
 	)
-	extra_context = "Tennite only, and lacks the per-God bonuses Templars usually get. Bears T1 miracles of your chosen patron (Orthodox only), and Journeyman level combat skills in one of the following: Swords (and Shields), Maces, Whips/Flails, Polearms and Axes "
+	extra_context = "Tennite only, and lacks the per-God bonuses Templars usually get. Bears T1 miracles through Orthodox devotion or Eclectic study, and Journeyman level combat skills in one of the following: Swords (and Shields), Maces, Whips/Flails, Polearms and Axes "
 
 /datum/outfit/job/roguetown/churchling/neophyte/pre_equip(mob/living/carbon/human/H, visualsOnly)
 	. = ..()
@@ -145,7 +145,7 @@
 	armor = /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk/iron
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
 	backl = /obj/item/storage/backpack/rogue/satchel
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	belt_contents = list(/obj/item/storage/keyring/churchie = 1)
 	pants = /obj/item/clothing/under/roguetown/chainlegs/iron
 	gloves = /obj/item/clothing/gloves/roguetown/chain/iron
@@ -216,4 +216,8 @@
 
 /datum/outfit/job/roguetown/churchling/neophyte/post_equip(mob/living/carbon/human/H, visualsOnly)
 	. = ..()
+	if(visualsOnly)
+		return
+	if(!choose_miracle_doctrine(H, "Neophyte Doctrine", CLERIC_T1))
+		return
 	H.reset_clergy_devotion(CLERIC_T1, CLERIC_REGEN_DEVOTEE, FALSE, CLERIC_REQ_1)

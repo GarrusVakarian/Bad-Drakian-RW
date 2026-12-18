@@ -5,7 +5,7 @@
 	weight = 7
 	earliest_start = 5 MINUTES
 	max_occurrences = 1
-	min_players = 20
+	min_players = 5
 
 	tags = list(
 		TAG_BOON,
@@ -29,9 +29,7 @@
 		return FALSE
 
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(!istype(H) || H.stat == DEAD || !H.client)
-			continue
-		if(H.patron && istype(H.patron, /datum/patron/divine/eora))
+		if(H.can_be_selected_for_divine_event(/datum/patron/divine/eora))
 			return TRUE
 
 	return FALSE
@@ -40,9 +38,7 @@
 	var/list/valid_targets = list()
 
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(!istype(H) || H.stat == DEAD || !H.client)
-			continue
-		if(H.patron && istype(H.patron, /datum/patron/divine/eora))
+		if(H.can_be_selected_for_divine_event(/datum/patron/divine/eora))
 			valid_targets += H
 
 	if(!length(valid_targets))

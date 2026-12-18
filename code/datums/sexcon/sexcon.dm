@@ -41,6 +41,10 @@
 	/// Identity and progress deadline of the current action loop.
 	var/panel_action_session = 0
 	var/panel_action_deadline = 0
+	/// Whether the active player has seen the Breathplay Safety cue for this action.
+	var/breathplay_safety_notice_shown = FALSE
+	/// Oxygen-dealing controllers and their active sessions, for a recipient already in oxygen crit.
+	var/list/panel_oxygen_crit_sessions
 	var/obj/item/grabbing/panel_tackle_pin
 	var/panel_tackle_pin_id
 	var/mob/living/carbon/human/panel_pinned_target
@@ -345,6 +349,13 @@
 
 /datum/sex_action/proc/check_location_accessible(mob/living/carbon/human/user, mob/living/carbon/human/target, location = BODY_ZONE_CHEST, grabs = FALSE)
 	var/obj/item/bodypart/bodypart = target.get_bodypart(location)
+	var/atom/reach_target = target
+	if(!bodypart && location == BODY_ZONE_PRECISE_MOUTH && isdullahan(target))
+		var/datum/species/dullahan/revenant = target.dna.species
+		var/obj/item/bodypart/head/dullahan/head = revenant.my_head
+		if(revenant.headless && !QDELETED(head) && get_turf(head))
+			bodypart = head
+			reach_target = ismob(head.loc) ? head.loc : head
 	if(!bodypart)
 		return FALSE
 
@@ -357,9 +368,9 @@
 	// Adjacency is still enforced so people can't reach across the map.
 	if(target.sexcon.freeuse)
 		if(src.ranged_los_action)
-			if(!(target in view(src.ranged_los_distance, user)))
+			if(!(reach_target in view(src.ranged_los_distance, user)))
 				return FALSE
-		else if(!user.sexcon.Adjacent_Or_Closet(target))
+		else if(!user.sexcon.Adjacent_Or_Closet(reach_target))
 			return FALSE
 
 		if(!isnull(user_controller.current_action) && user_controller.current_action == src.type)
@@ -384,9 +395,9 @@
 
 	if(!(sigbitflags & SKIP_ADJACENCY_CHECK))
 		if(src.ranged_los_action)
-			if(!(target in view(src.ranged_los_distance, user)))
+			if(!(reach_target in view(src.ranged_los_distance, user)))
 				return FALSE
-		else if(!user.sexcon.Adjacent_Or_Closet(target))
+		else if(!user.sexcon.Adjacent_Or_Closet(reach_target))
 			return FALSE
 
 	if(!self_target && !isnull(target.buckled) && istype(target.buckled, /obj/structure/bondage/gloryhole)) // gloryhole buckled mobs ignore tile/grab checks
@@ -394,7 +405,7 @@
 		grabs = FALSE
 
 	if(src.check_same_tile && (user != target || self_target) && !(sigbitflags & SKIP_TILE_CHECK))
-		var/same_tile = (get_turf(user) == get_turf(target))
+		var/same_tile = (get_turf(user) == get_turf(reach_target))
 		var/grab_bypass = (src.aggro_grab_instead_same_tile && user.get_highest_grab_state_on(target) == GRAB_AGGRESSIVE)
 		if(!same_tile && !grab_bypass)
 			return FALSE
@@ -426,6 +437,7 @@
 /datum/sex_controller/proc/adjust_force(amt)
 	var/max_setting = (HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || HAS_TRAIT(user, TRAIT_DEPRAVED) || user.has_status_effect(/datum/status_effect/debuff/emberwine)) ? SEX_FORCE_MAX : SEX_FORCE_MAX - 1
 	force = clamp(force + amt, SEX_FORCE_MIN, max_setting)
+
 /datum/sex_controller/proc/adjust_arousal_manual(amt)
 	manual_arousal = clamp(manual_arousal + amt, SEX_MANUAL_AROUSAL_MIN, SEX_MANUAL_AROUSAL_MAX)
 	update_erect_state()
@@ -1018,7 +1030,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(received >= 3)
 			continue
 		GLOB.panel_triumph_received[recipient.ckey] = received + 1
-		recipient.adjust_triumphs(1)
+		recipient.adjust_triumphs(1, earned = TRUE)
 
 /// Stop tracking immediately on cancellation, completion or controller deletion.
 /datum/sex_controller/proc/clear_panel_triumph_action()
@@ -1140,12 +1152,12 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(target_goodlover)
 			if(!user.mob_timers["cumtri"])
 				user.mob_timers["cumtri"] = world.time
-				user.adjust_triumphs(1)
+				user.adjust_triumphs(1, earned = TRUE)
 				to_chat(user, span_love("Our loving is a true TRIUMPH!"))
 		if(user_goodlover)
 			if(!effective_target.mob_timers["cumtri"])
 				effective_target.mob_timers["cumtri"] = world.time
-				effective_target.adjust_triumphs(1)
+				effective_target.adjust_triumphs(1, earned = TRUE)
 				to_chat(effective_target, span_love("Our loving is a true TRIUMPH!"))
 	var/user_beautiful = HAS_TRAIT(user, TRAIT_BEAUTIFUL)
 	var/user_ugly = HAS_TRAIT(user, TRAIT_UNSEEMLY) || HAS_TRAIT(user, TRAIT_DISFIGURED)
@@ -1225,12 +1237,18 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 	if(penis && hascall(penis, "update_erect_state"))
 		penis.update_erect_state()
+	user.update_gnoll_pintle_overlay()
 	var/obj/item/organ/tail/manticore/tail = get_manticore_tail(user)
 	tail?.update_maw_state()
 	// The oviduct reads arousal directly; the body cache detects sprite changes.
 	var/obj/item/organ/vagina/vagina = user.getorganslot(ORGAN_SLOT_VAGINA)
 	if(vagina?.accessory_type == /datum/sprite_accessory/vagina/bee_tail)
 		user.update_body_parts()
+
+/datum/sex_controller/proc/should_show_species_pintle()
+	if(hide_pintle_visuals || has_chastity_penis() || !user.getorganslot(ORGAN_SLOT_PENIS))
+		return FALSE
+	return manual_arousal == SEX_MANUAL_AROUSAL_PARTIAL || manual_arousal == SEX_MANUAL_AROUSAL_FULL || (manual_arousal == SEX_MANUAL_AROUSAL_DEFAULT && arousal >= 10)
 
 /datum/sex_controller/proc/update_exposure()
 	user.regenerate_icons()
@@ -1261,15 +1279,86 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	oxyloss_amt *= oxyloss_multiplier
 	if(oxyloss_amt <= 0)
 		return
-	// Original direct damage call retained for rollback; the helper applies the quirk resistance.
-	// action_target.adjustOxyLoss(oxyloss_amt)
-	action_target.adjust_panel_oxygen_loss(oxyloss_amt)
+	action_target.adjust_panel_oxygen_loss(oxyloss_amt, src)
 
-/// Keep this resistance scoped to panel mechanics, without changing general oxygen damage or healing.
-/mob/living/carbon/human/proc/adjust_panel_oxygen_loss(amount)
+/datum/sex_controller/proc/notify_breathplay_safety(mob/living/carbon/human/recipient)
+	if(breathplay_safety_notice_shown || !current_action || desire_stop || target != recipient || user == recipient || QDELETED(user))
+		return
+	breathplay_safety_notice_shown = TRUE
+	to_chat(user, span_love("<i>They can survive the lack of air even if they pass out. Once I let them breathe again, they should come round.</i>"))
+
+/// Apply panel resistance and cap before the ordinary oxygen health update.
+/mob/living/carbon/human/proc/adjust_panel_oxygen_loss(amount, datum/sex_controller/action_controller, use_damage_event = FALSE, datum/sex_controller/notice_controller = action_controller)
 	if(amount > 0 && HAS_TRAIT(src, TRAIT_RESILIENT_LOVER))
 		amount /= 3
-	return adjustOxyLoss(amount)
+	var/oxygen_before
+	if(amount > 0 && HAS_TRAIT(src, TRAIT_PANEL_OXYGEN_SAFETY))
+		// These bodies skip the normal passive oxygen recovery used when the action ends.
+		var/list/species_traits = dna?.species?.species_traits
+		if((species_traits && (NOBLOOD in species_traits)) || HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) || HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
+			return FALSE
+		oxygen_before = getOxyLoss()
+		var/oxygen_cap = maxHealth + 50
+		var/damage_multiplier = CONFIG_GET(number/damage_multiplier)
+		if(use_damage_event && dna?.species)
+			// Match the additional scaling in the species' OXY damage event.
+			damage_multiplier *= max(0, 1 - dna.species.armor / 100)
+			damage_multiplier *= max(0, 1 - physiology.damage_resistance / 100) * physiology.oxy_mod
+		if(damage_multiplier > 0)
+			// The health calculation uses maxHealth - oxygen loss when oxygen is the worst damage.
+			amount = min(amount, max(0, oxygen_cap - oxygen_before) / damage_multiplier)
+		if(amount <= 0)
+			// A second active action can maintain an existing hold even at the damage cap.
+			if(!QDELETED(action_controller) && round(oxygen_before - oxygen_cap, DAMAGE_PRECISION) == 0 && holds_panel_oxygen_crit())
+				record_panel_oxygen_session(action_controller, use_damage_event)
+			return FALSE
+		if(damage_multiplier > 0 && stat != DEAD && !(status_flags & GODMODE) && !QDELETED(notice_controller))
+			notice_controller.notify_breathplay_safety(src)
+	var/result = use_damage_event ? apply_damage(amount, OXY) : adjustOxyLoss(amount)
+	if(!isnull(oxygen_before) && getOxyLoss() > oxygen_before && panel_oxygen_at_critical_level())
+		record_panel_oxygen_session(action_controller, use_damage_event)
+	return result
+
+/mob/living/carbon/human/proc/record_panel_oxygen_session(datum/sex_controller/controller, extreme_hit)
+	if(QDELETED(controller) || QDELETED(sexcon) || stat == DEAD)
+		return
+	LAZYINITLIST(sexcon.panel_oxygen_crit_sessions)
+	var/datum/weakref/source = WEAKREF(controller)
+	var/list/session = sexcon.panel_oxygen_crit_sessions[source]
+	var/required_force = extreme_hit ? SEX_FORCE_LUDICROUS : SEX_FORCE_HIGH
+	if(session && session["id"] == controller.panel_action_session)
+		session["force"] = min(session["force"], required_force)
+		return
+	sexcon.panel_oxygen_crit_sessions[source] = list("id" = controller.panel_action_session, "force" = required_force)
+
+/mob/living/carbon/human/proc/panel_oxygen_at_critical_level()
+	return round(maxHealth - getOxyLoss(), DAMAGE_PRECISION) <= HEALTH_THRESHOLD_FULLCRIT
+
+/// Healing can clear the hold even when the caller defers the health update.
+/mob/living/carbon/human/proc/clear_ended_panel_oxygen_crit()
+	if(length(sexcon?.panel_oxygen_crit_sessions) && (stat == DEAD || !panel_oxygen_at_critical_level()))
+		sexcon.panel_oxygen_crit_sessions = null
+
+/// Pause passive oxygen recovery and crit deterioration while the damaging session is active.
+/mob/living/carbon/human/proc/holds_panel_oxygen_crit()
+	var/list/sessions = sexcon?.panel_oxygen_crit_sessions
+	if(!length(sessions))
+		return FALSE
+	if(stat == DEAD || !panel_oxygen_at_critical_level() || !HAS_TRAIT(src, TRAIT_PANEL_OXYGEN_SAFETY))
+		sexcon.panel_oxygen_crit_sessions = null
+		return FALSE
+	for(var/index = length(sessions), index >= 1, index--)
+		var/datum/weakref/source = sessions[index]
+		var/datum/sex_controller/controller = source.resolve()
+		var/list/session = sessions[source]
+		if(!QDELETED(controller) && (controller.target == src || controller.user == src) && controller.force >= session["force"] \
+			&& world.time < controller.panel_action_deadline && controller.panel_action_still_active(session["id"]) \
+			&& controller.user.stat == CONSCIOUS && controller.panel_switch_pair_available() \
+			&& (session["force"] < SEX_FORCE_LUDICROUS || controller.can_deal_extreme_panel_oxygen(src)))
+			return TRUE
+		sessions.Cut(index, index + 1)
+	sexcon.panel_oxygen_crit_sessions = null
+	return FALSE
 
 /// Apply magical protection and any Resilient Lover reduction before panel brute damage.
 /mob/living/carbon/human/proc/apply_panel_brute_damage(amount, zone, apply_resilient_lover = TRUE)
@@ -1825,16 +1914,21 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	return dat.Join()
 
 /datum/sex_controller/proc/show_ui()
+	var/datum/browser/popup = new(user, "sexcon", "<center>Sate Desire</center>", 560, 550)
+	if(QDELETED(target) || QDELETED(target.sexcon))
+		popup.set_content("<center>The selected target is no longer available.</center>")
+		popup.open()
+		return
 	var/list/dat = list()
 	dat += get_controls_html()
 	if(target == user)
 		dat += "<center>Doing unto yourself</center>"
 	else
 		dat += "<center>Doing unto [target]'s</center>"
+	dat += "<center><a href='?src=[REF(src)];task=refresh'>Refresh</a>"
 	if((current_action && !desire_stop) || next_panel_switch)
-		dat += "<center><a href='?src=[REF(src)];task=stop'>Stop</a></center>"
-	else
-		dat += "<br>"
+		dat += " | <a href='?src=[REF(src)];task=stop'>Stop</a>"
+	dat += "</center>"
 	dat += "<center><a href='?src=[REF(src)];task=category_misc'>[action_category == SEX_CATEGORY_MISC ? "<font color='#eac8de'>OTHER</font>" : "OTHER"]</a> | "
 	dat += "<a href='?src=[REF(src)];task=category_hands'>[action_category == SEX_CATEGORY_HANDS ? "<font color='#eac8de'>HANDS</font>" : "HANDS"]</a> | "
 	dat += "<a href='?src=[REF(src)];task=category_penetrate'>[action_category == SEX_CATEGORY_PENETRATE ? "<font color='#eac8de'>PENETRATE</font>" : "PENETRATE"]</a></center>"
@@ -1868,7 +1962,6 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			dat += "</tr><tr>"
 
 	dat += "</tr></table>"
-	var/datum/browser/popup = new(user, "sexcon", "<center>Sate Desire</center>", 560, 550)
 	popup.set_content(dat.Join())
 	popup.open()
 	return
@@ -1877,6 +1970,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(usr != user)
 		return
 	switch(href_list["task"])
+		if("refresh")
+			return show_ui()
 		if("action")
 			var/action_path = text2path(href_list["action_type"])
 			var/datum/sex_action/action = SEX_ACTION(action_path)
@@ -2005,6 +2100,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	suppress_action_messages = FALSE
 	desire_stop = FALSE
 	orison_indulgence_notice_shown = FALSE
+	breathplay_safety_notice_shown = FALSE
 	current_action = null
 	bed = null
 	target_on_bed = FALSE
@@ -2363,6 +2459,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 /datum/sex_controller/proc/get_speed_multiplier()
 	switch(speed)
+		if(SEX_SPEED_SLUGGISH)
+			return 0.6
 		if(SEX_SPEED_LOW)
 			return 1.0
 		if(SEX_SPEED_MID)
@@ -2430,6 +2528,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 /datum/sex_controller/proc/get_speed_pain_multiplier(passed_speed)
 	switch(passed_speed)
+		if(SEX_SPEED_SLUGGISH)
+			return 0.4
 		if(SEX_SPEED_LOW)
 			return 0.8
 		if(SEX_SPEED_MID)
@@ -2453,8 +2553,11 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			return "<font color='#d146f5'>BRUTAL</font>"
 		if(SEX_FORCE_LUDICROUS)
 			return "<font color='#d61a43'>FERAL</font>"
+
 /datum/sex_controller/proc/get_speed_string()
 	switch(speed)
+		if(SEX_SPEED_SLUGGISH)
+			return "<font color='#ece2e9'>TANTRIC</font>"
 		if(SEX_SPEED_LOW)
 			return "<font color='#eac8de'>SLOW</font>"
 		if(SEX_SPEED_MID)
@@ -2465,6 +2568,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			return "<font color='#d146f5'>UNRELENTING</font>"
 		if(SEX_SPEED_LUDICROUS)
 			return "<font color='#d61a43'>FURIOUS</font>"
+
 /datum/sex_controller/proc/get_manual_arousal_string()
 	switch(manual_arousal)
 		if(SEX_MANUAL_AROUSAL_DEFAULT)
@@ -2601,23 +2705,31 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 					var/obj/item/bodypart/skull = target.get_bodypart(check_zone(BODY_ZONE_HEAD))
 					skull.add_wound(/datum/wound/fracture/head)
 
+/datum/sex_controller/proc/can_deal_extreme_panel_oxygen(mob/living/carbon/human/recipient)
+	return istype(user?.rmb_intent, /datum/rmb_intent/strong) && force == SEX_FORCE_LUDICROUS \
+		&& user.erp_panel_extreme_enabled() && recipient?.erp_panel_extreme_enabled()
+
 /datum/sex_controller/proc/try_brain_crush(mob/living/carbon/human/target)
-	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && force == SEX_FORCE_LUDICROUS)
-		if(user?.client?.prefs?.extreme_erp && target?.client?.prefs?.extreme_erp)
-			if(prob(10) && !target.has_status_effect(/datum/status_effect/quivering))
-				target.apply_status_effect(/datum/status_effect/quivering)
-				target.confused += 25
-				target.OffBalance(30 SECONDS)
-			if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER))
-				if(popwarning == FALSE)
+	if(can_deal_extreme_panel_oxygen(target))
+		if(prob(10) && !target.has_status_effect(/datum/status_effect/quivering))
+			target.apply_status_effect(/datum/status_effect/quivering)
+			target.confused += 25
+			target.OffBalance(30 SECONDS)
+		if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER))
+			var/has_breathplay_safety = HAS_TRAIT(target, TRAIT_PANEL_OXYGEN_SAFETY)
+			if(popwarning == FALSE)
+				if(!has_breathplay_safety)
 					to_chat(user, span_danger("I can feel [target]'s brain squishing around my shaft; I may <b><i>END</i></b> them if I keep going."))
-					to_chat(target, span_danger("My... mind feels... fuzzy... [user] needs to... stop..."))
-					popwarning = TRUE
-				if(prob(1))
-					var/list/excluded = get_extreme_content_excluded_mobs(user)
-					user.visible_message(span_userdanger("[user]'s shaft delves too deep into [target]'s ear; a horrible <i>SQLCH</i> is heard as [target] goes limp!"), vision_distance = (do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE), ignored_mobs = excluded)
+				to_chat(target, span_danger("My... mind feels... fuzzy... [user] needs to... stop..."))
+				popwarning = TRUE
+			if(prob(1))
+				var/list/excluded = get_extreme_content_excluded_mobs(user)
+				user.visible_message(span_userdanger("[user]'s shaft delves too deep into [target]'s ear; a horrible <i>SQLCH</i> is heard as [target] goes limp!"), vision_distance = (do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE), ignored_mobs = excluded)
+				if(has_breathplay_safety)
+					target.adjust_panel_oxygen_loss(300, src, use_damage_event = TRUE)
+				else
 					target.apply_damage(300, OXY)
-					popwarning = FALSE
+				popwarning = FALSE
 
 /datum/sex_controller/proc/try_jaw_crush(mob/living/carbon/human/target)
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && force > SEX_FORCE_MID)

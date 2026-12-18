@@ -1,5 +1,5 @@
 ///the essential proc to call when an obj must receive damage of any kind.
-/obj/proc/take_damage(damage_amount, damage_type = BRUTE, damage_flag = "", sound_effect = TRUE, attack_dir, armor_penetration = 0)
+/obj/proc/take_damage(damage_amount, damage_type = BRUTE, damage_flag = "", sound_effect = TRUE, attack_dir, armor_penetration = 0, direct_equipment_hit = FALSE)
 	if(QDELETED(src))
 		stack_trace("[src] taking damage after deletion")
 		return
@@ -7,10 +7,17 @@
 		play_attack_sound(damage_amount, damage_type, damage_flag)
 	if((resistance_flags & INDESTRUCTIBLE) || !max_integrity)
 		return
-	damage_amount = run_obj_armor(damage_amount, damage_type, damage_flag, attack_dir, armor_penetration)
+	damage_amount = run_obj_armor(damage_amount, damage_type, damage_flag, attack_dir, armor_penetration, direct_equipment_hit)
+	// A physical hit can break dropped gear, after which further blows only chip it.
+	if(direct_equipment_hit && damage_type == BRUTE && damage_amount >= DAMAGE_PRECISION)
+		var/break_threshold = integrity_failure * max_integrity
+		if(obj_broken)
+			damage_amount = min(damage_amount, 1)
+		else if(break_threshold && obj_integrity > break_threshold)
+			damage_amount = min(damage_amount, obj_integrity - break_threshold)
 	SEND_SIGNAL(src, COMSIG_OBJ_TAKE_DAMAGE, damage_amount, damage_type, damage_flag, sound_effect, attack_dir, armor_penetration)
 	testing("damamount [damage_amount]")
-	if(damage_amount < DAMAGE_PRECISION)
+	if(damage_amount <= 0 || (!direct_equipment_hit && damage_amount < DAMAGE_PRECISION))
 		return
 	. = damage_amount
 	obj_integrity = max(obj_integrity - damage_amount, 0)
@@ -29,7 +36,9 @@
 
 
 ///returns the damage value of the attack after processing the obj's various armor protections
-/obj/proc/run_obj_armor(damage_amount, damage_type, damage_flag = 0, attack_dir, armor_penetration = 0)
+/obj/proc/run_obj_armor(damage_amount, damage_type, damage_flag = 0, attack_dir, armor_penetration = 0, direct_equipment_hit = FALSE)
+	if(direct_equipment_hit && damage_type == BRUTE)
+		return round(damage_amount, DAMAGE_PRECISION)
 	if((damage_flag == "blunt" || damage_flag == "slash" || damage_flag == "stab") && damage_amount < damage_deflection)
 		testing("damtest55")
 		return 1

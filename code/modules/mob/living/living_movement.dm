@@ -39,7 +39,7 @@
 	if(buckled == mover || (mover in buckled_mobs))
 		return TRUE
 	if(mover?.throwing)
-		return (!density || !(mobility_flags & MOBILITY_STAND) || wallpressed || (mover.throwing.thrower == src && !ismob(mover)))
+		return (!density || !(mobility_flags & MOBILITY_STAND) || wallpressed || (mover.throwing.get_thrower() == src && !ismob(mover)))
 	if(ismob(mover))
 		if(isliving(mover))
 			var/mob/living/M = mover
@@ -148,6 +148,16 @@
 				return
 
 	remove_movespeed_modifier(MOVESPEED_ID_BULKY_DRAGGING)
+
+/// Use airborne entry rules during a climb without clearing innate flight or other movement flags.
+/mob/living/proc/move_during_climb(turf/destination, prevent_fall)
+	if(!prevent_fall || is_flying())
+		return forceMove(destination)
+
+	movement_type |= FLYING
+	. = forceMove(destination)
+	if(!QDELETED(src))
+		setMovetype(movement_type & ~FLYING)
 
 /mob/living/can_zFall(turf/T, levels)
 	// A passenger shares the mount's fall; do not start a separate fall while

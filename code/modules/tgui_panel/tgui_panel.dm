@@ -44,13 +44,17 @@
 	set waitfor = FALSE
 	// Minimal sleep to defer initialization to after client constructor
 	sleep(1 TICKS)
+	if(QDELETED(src) || QDELETED(client) || client.tgui_panel != src || window?.client != client)
+		return
 	initialized_at = world.time
 	// Perform a clean initialization
-	window.initialize(
+	if(!window.initialize(
 		strict_mode = TRUE,
 		assets = list(
 			get_asset_datum(/datum/asset/simple/tgui_panel),
-		))
+		)))
+		window.status = TGUI_WINDOW_CLOSED
+		return
 	window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/fontawesome))
 	window.send_asset(get_asset_datum(/datum/asset/simple/namespaced/tgfont))
 	window.send_asset(get_asset_datum(/datum/asset/simple/roguefonts))
@@ -92,6 +96,7 @@
 		))
 		// Replace the browser's stored default before its first track starts
 		set_streamed_volume()
+		send_stat_panel_mode()
 		return TRUE
 	if(type == "audio/openSettings")
 		if(!COOLDOWN_FINISHED(src, open_settings_cooldown))
@@ -125,3 +130,6 @@
 
 /datum/tgui_panel/proc/checkpoint_chat()
 	window.send_message("chat/checkpoint")
+
+/datum/tgui_panel/proc/send_stat_panel_mode()
+	window.send_message("statPanel/mode", list("legacy" = !client?.browser_stat_panel_active))

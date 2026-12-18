@@ -2,6 +2,7 @@
 	icon = 'icons/turf/floors.dmi'
 	level = 1
 
+
 	///what /mob/oranges_ear instance is already assigned to us as there should only ever be one.
 	///used for guaranteeing there is only one oranges_ear per turf when assigned, speeds up view() iteration
 	var/mob/oranges_ear/assigned_oranges_ear
@@ -34,6 +35,9 @@
 	var/bullet_bounce_sound = 'sound/blank.ogg' //sound played when a shell casing is ejected ontop of the turf.
 	var/bullet_sizzle = FALSE //used by ammo_casing/bounce_away() to determine if the shell casing should make a sizzle sound when it's ejected over the turf
 							//IE if the turf is supposed to be water, set TRUE.
+
+	/// Set on mapped tiles that procedural generators must leave alone.
+	var/no_map_generation = FALSE
 
 	var/tiled_dirt = FALSE // use smooth tiled dirt decal
 
@@ -124,7 +128,8 @@
 
 	ComponentInitialize()
 
-	queue_smooth_neighbors(src)
+	if(!mapload)
+		queue_smooth_neighbors(src)
 
 	return INITIALIZE_HINT_NORMAL
 
@@ -174,7 +179,7 @@
 		return can_see_sky()
 	var/turf/CT = src
 	var/area/A = get_area(src)
-	for(var/i in 1 to 6)
+	for(var/i in 1 to SKY_VISIBILITY_DEPTH)
 		CT = get_step_multiz(CT, UP)
 		if(!CT)
 			if(!A.outdoors)
@@ -229,6 +234,8 @@
 				A.contents -= src
 				nuarea.contents += src
 				change_area(A, nuarea)
+
+	SEND_SIGNAL(src, COMSIG_TURF_SKY_UPDATED)
 
 /turf/proc/can_traverse_safely(atom/movable/traveler)
 	return TRUE

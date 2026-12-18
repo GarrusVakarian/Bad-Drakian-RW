@@ -23,6 +23,22 @@
 	SIGNAL_HANDLER
 	update_action_buttons_icon()
 
+/mob/living/carbon/proc/underwear_covers_breasts()
+	var/obj/item/undies/garment = underwear
+	return istype(garment) && garment.covers_breasts
+
+/mob/living/carbon/proc/discard_underwear()
+	var/obj/item/item = underwear
+	if(!item)
+		return
+	underwear = null
+	var/atom/drop_target = istype(item, /obj/item/dildo) ? drop_location() : null
+	if(drop_target)
+		item.forceMove(drop_target)
+		queue_icon_update(PENDING_UPDATE_BODY)
+	else
+		qdel(item)
+
 /mob/living/carbon/Destroy()
 	if(critical_alert_timer)
 		deltimer(critical_alert_timer)
@@ -131,7 +147,7 @@
 	if(selhand != active_hand_index)
 		swap_hand(selhand)
 	else
-		mode() // Activate held item
+		execute_mode() // Activate held item
 
 /mob/living/carbon/attackby(obj/item/I, mob/user, params)
 	if(istype(I, /obj/item/rogueweapon/huntingknife/scissors) && user.used_intent.type == /datum/intent/snip && (user.zone_selected == BODY_ZONE_HEAD || user.zone_selected == BODY_ZONE_PRECISE_SKULL))
@@ -618,21 +634,16 @@
 			used = 1
 		return used
 
-/mob/living/Stat()
-	..()
-	if(statpanel("Stats"))
-		stat("STR: \Roman [STASTR]")
-		stat("PER: \Roman [STAPER]")
-		stat("INT: \Roman [STAINT]")
-		stat("CON: \Roman [STACON]")
-		stat("WIL: \Roman [STAWIL]")
-		stat("SPD: \Roman [STASPD]")
-		stat("FOR: \Roman [STALUC]")
-		stat("PATRON: [patron]")
-
-/mob/living/carbon/Stat()
-	..()
-	add_abilities_to_panel()
+/mob/living/get_stats_tab_items()
+	. = ..()
+	. += "STR: \Roman [STASTR]"
+	. += "PER: \Roman [STAPER]"
+	. += "INT: \Roman [STAINT]"
+	. += "CON: \Roman [STACON]"
+	. += "WIL: \Roman [STAWIL]"
+	. += "SPD: \Roman [STASPD]"
+	. += "FOR: \Roman [STALUC]"
+	. += "PATRON: [patron]"
 
 /mob/living/carbon/attack_ui(slot)
 	if(!has_hand_for_held_index(active_hand_index))
@@ -683,6 +694,8 @@
 // made gag requirement = to starving
 /mob/living/carbon/proc/vomit(lost_nutrition = 100, blood = FALSE, stun = TRUE, distance = 1, message = TRUE, toxic = FALSE, harm = FALSE, force = FALSE)
 	if(HAS_TRAIT(src, TRAIT_TOXINLOVER) && !force)
+		return TRUE
+	if(SEND_SIGNAL(src, COMSIG_CARBON_PRE_VOMIT) & COMPONENT_CANCEL_VOMIT)
 		return TRUE
 
 	mob_timers["puke"] = world.time
@@ -915,6 +928,13 @@
 	else
 		remove_client_colour(/datum/client_colour/nocshaded)
 		clear_fullscreen("inqvision")
+
+	if(HAS_TRAIT(src, TRAIT_GILDED_SIGHT))
+		lighting_alpha = min(lighting_alpha, LIGHTING_PLANE_ALPHA_NOCSHADES)
+		see_in_dark = max(see_in_dark, 12)
+		add_client_colour(/datum/client_colour/gildsight)
+	else
+		remove_client_colour(/datum/client_colour/gildsight)
 
 	if(HAS_TRAIT(src, TRAIT_SANDSTORMED))
 		if(!HAS_TRAIT(src, TRAIT_SANDSTORM_GOGGLES))
@@ -1200,6 +1220,8 @@
 //	update_tod_hud()
 	update_spd()
 	if(stat != old_stat)
+		if(stat == UNCONSCIOUS || old_stat == UNCONSCIOUS)
+			refresh_blind_typing_indicators()
 		update_action_buttons_icon()
 		SEND_SIGNAL(src, COMSIG_LIVING_CONSCIOUSNESS_CHANGED, old_stat, stat)
 	update_critical_alert()
@@ -1514,13 +1536,19 @@
 	. = ..()
 	if(!.)
 		return
-	if(mouth?.muteinmouth)
+	if(is_mouth_blocked())
 		return FALSE
-	for(var/obj/item/grabbing/grab in grabbedby)
-		if((grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH) && (get_location_accessible(src, BODY_ZONE_PRECISE_MOUTH)))
-			return FALSE
 	if(istype(loc, /turf/open/water) && !(mobility_flags & MOBILITY_STAND))
 		return FALSE
+
+/// Whether a held item or a mouth grab prevents vocal speech.
+/mob/living/carbon/proc/is_mouth_blocked()
+	if(mouth?.muteinmouth)
+		return TRUE
+	for(var/obj/item/grabbing/grab in grabbedby)
+		if(grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH && get_location_accessible(src, BODY_ZONE_PRECISE_MOUTH))
+			return TRUE
+	return FALSE
 
 /mob/living/carbon/resist_leash()
 	to_chat(src, span_notice("I reach for the hook on my collar..."))
@@ -1560,3 +1588,23 @@
 		return
 	last_pain_hud_threshold = threshold
 	mark_pain_hud_dirty()
+
+/mob/living/Stat()
+	..()
+	if(!client || client.browser_stat_panel_active)
+		return
+	if(statpanel("Stats"))
+		stat("STR: \Roman [STASTR]")
+		stat("PER: \Roman [STAPER]")
+		stat("INT: \Roman [STAINT]")
+		stat("CON: \Roman [STACON]")
+		stat("WIL: \Roman [STAWIL]")
+		stat("SPD: \Roman [STASPD]")
+		stat("FOR: \Roman [STALUC]")
+		stat("PATRON: [patron]")
+
+/mob/living/carbon/Stat()
+	..()
+	if(!client || client.browser_stat_panel_active)
+		return
+	add_abilities_to_panel()

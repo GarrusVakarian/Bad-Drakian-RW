@@ -983,6 +983,17 @@
 	icon = 'icons/mob/roguehud.dmi'
 	icon_state = "eye"
 
+	var/iris_color
+	var/atom/movable/screen/hud_component/layer/iris
+
+/atom/movable/screen/eye_intent/New()
+	. = ..()
+	iris = create_hud_component_layer(layer_offset = 0.01)
+
+/atom/movable/screen/eye_intent/Destroy()
+	QDEL_NULL(iris)
+	return ..()
+
 /atom/movable/screen/eye_intent/handle_click(location,control,params)
 	var/list/modifiers = params2list(params)
 	var/_y = text2num(modifiers["icon-y"])
@@ -1049,38 +1060,25 @@
 		to_chat(user, span_notice(message))
 	update_icon()
 
-/atom/movable/screen/eye_intent/update_icon_state()
-	. = ..()
-	var/mob/living/L = hud.mymob
-	if(!istype(L))
-		icon_state = "eye"
+/atom/movable/screen/eye_intent/update_icon()
+	var/mob/living/L = hud?.mymob
+	var/new_state = "eye"
+	if(istype(L))
+		if(L.eyesclosed)
+			new_state = "eye_closed"
+		else if(L.tempfixeye)
+			new_state = "eye_target"
+		else if(L.fixedeye)
+			new_state = "eye_fixed"
+	var/mob/living/carbon/human/human = L
+	var/new_color = ishuman(human) ? human.get_eye_color() : null
+	if(new_state == icon_state && new_color == iris_color && iris.icon == icon)
 		return
-	if(L.eyesclosed)
-		icon_state = "eye_closed"
-	else if(L.tempfixeye)
-		icon_state = "eye_target"
-	else if(L.fixedeye)
-		icon_state = "eye_fixed"
-	else
-		icon_state = "eye"
-
-/atom/movable/screen/eye_intent/update_overlays()
-	. = ..()
-	var/mob/living/carbon/human/human = hud.mymob
-	if(!istype(human))
-		return
-	var/mutable_appearance/iris = mutable_appearance(src.icon, "oeye")
-	switch(icon_state)
-		if("eye_closed")
-			iris.icon_state = "oeye_closed"
-		if("eye_target")
-			iris.icon_state = "oeye_target"
-		if("eye_fixed")
-			iris.icon_state = "oeye_fixed"
-		else
-			iris.icon_state = "oeye"
-	iris.color = human.get_eye_color()
-	. += iris
+	icon_state = new_state
+	iris_color = new_color
+	iris.icon = icon
+	iris.icon_state = iris_color ? "o[icon_state]" : null
+	iris.color = iris_color
 
 /atom/movable/screen/eye_intent/proc/toggle(mob/user)
 	if(isobserver(user))
@@ -2157,7 +2155,7 @@
 	var/cnt
 	var/i = 15
 	var/they = 0.02
-	for(var/X in M.possible_rmb_intents)
+	for(var/X in M.get_rmb_intents())
 		if(M.rmb_intent?.type == X)
 			continue
 		var/atom/movable/screen/rintent_selection/R = new(M.client)
@@ -2210,19 +2208,30 @@
 			to_chat(M, "<span class='info'>[name]: [desc]</span>")
 			to_chat(M, "<span class='info'>* --- *</span>")
 
+/// Intents available for selection by the HUD, the hotkeys, and AI callers.
+/mob/living/proc/get_rmb_intents()
+	return possible_rmb_intents
+
+/mob/living/carbon/human/get_rmb_intents()
+	var/static/list/player_rmb_intents = DEFAULT_HUMAN_RMB_INTENTS
+	if(client)
+		return player_rmb_intents
+	return ..()
+
 /mob/living/proc/swap_rmb_intent(type, num)
-	if(!possible_rmb_intents?.len)
+	var/list/available_intents = get_rmb_intents()
+	if(!length(available_intents))
 		return
 	if(type)
-		if(type in possible_rmb_intents)
+		if(type in available_intents)
 			rmb_intent = new type()
 			if(hud_used?.rmb_intent)
 				hud_used.rmb_intent.update_icon()
 				hud_used.rmb_intent.collapse_intents()
 	if(num)
-		if(possible_rmb_intents.len < num)
+		if(available_intents.len < num)
 			return
-		var/A = possible_rmb_intents[num]
+		var/A = available_intents[num]
 		if(A)
 			rmb_intent = new A()
 			if(hud_used?.rmb_intent)
@@ -2230,13 +2239,12 @@
 				hud_used.rmb_intent.collapse_intents()
 
 /mob/living/proc/cycle_rmb_intent()
-	if(!possible_rmb_intents?.len)
+	var/list/available_intents = get_rmb_intents()
+	if(!length(available_intents))
 		return
 
-	// Find the index of the current intent
-	var/index = possible_rmb_intents.Find(rmb_intent?.type)
-
-	index == -1 ? swap_rmb_intent(possible_rmb_intents[1]) : swap_rmb_intent(possible_rmb_intents[(index % possible_rmb_intents.len) + 1])
+	var/index = available_intents.Find(rmb_intent?.type)
+	swap_rmb_intent(num = (index % available_intents.len) + 1)
 
 /atom/movable/screen/time
 	name = "Sir Sun"

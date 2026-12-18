@@ -26,14 +26,12 @@
 		/datum/job/roguetown/tribalrabble,
 		/datum/job/roguetown/tribalvillager,
 
-		/datum/job/roguetown/jester,
 		/datum/job/roguetown/steward,
 		/datum/job/roguetown/clerk,
 		/datum/job/roguetown/butler,
 		/datum/job/roguetown/chaplain,
 		/datum/job/roguetown/magician,
 
-		/datum/job/roguetown/prince,
 		/datum/job/roguetown/hand,
 		/datum/job/roguetown/lady,
 		/datum/job/roguetown/baron,
@@ -69,10 +67,11 @@
 
 		)
 	slot_adjust = list(
+		/datum/job/roguetown/prince = 1,
 		/datum/job/roguetown/knight = 1,
 		/datum/job/roguetown/squire = 1,
 		/datum/job/roguetown/wapprentice = 1,
-		/datum/job/roguetown/nightmaiden = 1,
+		/datum/job/roguetown/nightmaiden = 4,
 		/datum/job/roguetown/councillor = 1,
 		/datum/job/roguetown/warden = 6,
 		/datum/job/roguetown/templar = 2,

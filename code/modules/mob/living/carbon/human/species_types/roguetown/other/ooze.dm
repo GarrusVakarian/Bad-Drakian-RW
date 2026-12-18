@@ -21,6 +21,7 @@
 	disliked_food = NONE
 	liked_food = NONE
 	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | RACE_SWAP | SLIME_EXTRACT
+	restricted_virtues = list(/datum/virtue/thinblood)
 	limbs_icon_m = 'icons/roguetown/mob/bodies/m/mt.dmi'
 	limbs_icon_f = 'icons/roguetown/mob/bodies/f/fm.dmi'
 	dam_icon = 'icons/roguetown/mob/bodies/dam/dam_male.dmi'
@@ -61,6 +62,7 @@
 		/obj/item/bodypart/taur/goat,
 		/obj/item/bodypart/taur/deer,
 		/obj/item/bodypart/taur/redpanda,
+		/obj/item/bodypart/taur/bunny,
 		/obj/item/bodypart/taur/rat,
 		/obj/item/bodypart/taur/skunk,
 		/obj/item/bodypart/taur/kitsune,

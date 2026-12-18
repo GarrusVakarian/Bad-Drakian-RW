@@ -46,13 +46,13 @@
 
 /datum/outfit/job/roguetown/vanguard
 	backr = /obj/item/storage/backpack/rogue/satchel
-	head = /obj/item/clothing/head/roguetown/helmet/skullcap
-	cloak = /obj/item/clothing/cloak/shadowcloak/vanguard
-	neck = /obj/item/clothing/neck/roguetown/chaincoif
+	head = /obj/item/clothing/head/roguetown/helmet/kettle/iron
+	cloak = /obj/item/clothing/cloak/sash/vanguard
+	neck = /datum/anvil_recipe/armor/iron/chaincoif
 	gloves = /obj/item/clothing/gloves/roguetown/leather/black
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
-	pants = /obj/item/clothing/under/roguetown/trou/leather
+
 	shoes = /obj/item/clothing/shoes/roguetown/boots
 	belt = /obj/item/storage/belt/rogue/leather
 	job_bitflag = BITFLAG_GARRISON
@@ -96,6 +96,7 @@
 	backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow
 	beltr = /obj/item/quiver/arrows //replaces sword
 	beltl = /obj/item/rogueweapon/huntingknife/idagger/steel
+	pants = /obj/item/clothing/under/roguetown/tights/clothlegs
 	id = /obj/item/scomstone/bad/garrison
 	belt_contents = list(/obj/item/roguekey/walls = 1)
 	backpack_contents = list(
@@ -104,7 +105,7 @@
 		/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,
 		/obj/item/signal_horn = 1
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.set_blindness(0)
 
 
@@ -148,6 +149,7 @@
 
 /datum/outfit/job/roguetown/vanguard/footman/pre_equip(mob/living/carbon/human/H)
 	..()
+	pants = /obj/item/clothing/under/roguetown/chainlegs/iron/hose/dyeable/barony
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/half/iron
 	backl = /obj/item/rogueweapon/scabbard/gwstrap
 	beltr = /obj/item/rogueweapon/sword
@@ -160,7 +162,7 @@
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		/obj/item/signal_horn = 1
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.set_blindness(0)
 
 /datum/advclass/vanguard/goon
@@ -211,7 +213,7 @@
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		/obj/item/signal_horn = 1
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.set_blindness(0)
 
 /datum/advclass/vanguard/fusilier
@@ -265,5 +267,5 @@
 		/obj/item/quiver/bullet/lead= 1,
 		/obj/item/powderflask = 1
 		)
-	H.verbs |= /mob/proc/haltyell
+	add_verb(H, /mob/proc/haltyell)
 	H.set_blindness(0)

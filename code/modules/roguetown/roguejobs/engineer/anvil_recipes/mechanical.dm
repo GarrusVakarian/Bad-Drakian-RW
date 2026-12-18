@@ -101,3 +101,10 @@
 	created_item = /obj/item/rogueweapon/pick/woodcutter/dolabra/gold
 	createditem_num = 1
 	craftdiff = 5
+
+/datum/anvil_recipe/engineering/clockwork_drill
+	name = "Clockwork Drill (+1 Iron Ingot, +1 Gear, +1 Wooden Plank)"
+	req_bar = /obj/item/ingot/bronze
+	additional_items = list(/obj/item/ingot/iron, /obj/item/roguegear, /obj/item/natural/wood/plank)
+	created_item = /obj/item/contraption/clockwork_drill
+	craftdiff = SKILL_LEVEL_EXPERT

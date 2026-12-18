@@ -332,13 +332,15 @@
 /datum/component/riding/human
 	del_on_unbuckle_all = TRUE
 	var/steering_generation = 0
+	/// Passenger picked up through the shoulder carry action.
+	var/mob/living/shoulder_passenger
 	var/mob/living/piggyback_rider
 	var/piggyback_in_front = FALSE
 
 /datum/component/riding/human/proc/start_piggyback(mob/living/rider)
 	piggyback_rider = rider
 	RegisterSignal(rider, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_piggyback_rider_turn))
-	rider.verbs |= /mob/living/proc/switch_piggyback_position
+	add_verb(rider, /mob/living/proc/switch_piggyback_position)
 	refresh_piggyback_position()
 	to_chat(rider, span_notice("With combat mode off, right-click your carrier with an empty active hand to switch between front and back. You can also use Switch Piggyback Position in the IC menu."))
 	var/mob/living/carrier = parent
@@ -476,8 +478,44 @@
 /datum/component/riding/human/proc/continue_climb(mob/user, generation)
 	return !QDELETED(src) && generation == steering_generation && can_rider_steer(user)
 
+/datum/component/riding/human/proc/shift_shoulder_passenger(direction)
+	var/mob/living/carbon/human/carrier = parent
+	var/mob/living/passenger = shoulder_passenger
+	if(QDELETED(passenger) || passenger.buckled != carrier || !(passenger in carrier.buckled_mobs))
+		return FALSE
+	if(passenger.notransform || passenger.loc != carrier.loc || !isturf(carrier.loc))
+		return FALSE
+
+	var/list/offset = passenger.mob_offsets["shoulder_pose"]
+	var/old_x = offset ? offset["x"] : 0
+	var/old_y = offset ? offset["y"] : 0
+	var/new_x = clamp(old_x + !!CHECK_BITFIELD(direction, EAST) - !!CHECK_BITFIELD(direction, WEST), -PIXEL_SHIFT_MAXIMUM, PIXEL_SHIFT_MAXIMUM)
+	var/new_y = clamp(old_y + !!CHECK_BITFIELD(direction, NORTH) - !!CHECK_BITFIELD(direction, SOUTH), -PIXEL_SHIFT_MAXIMUM, PIXEL_SHIFT_MAXIMUM)
+	if(new_x != old_x || new_y != old_y)
+		passenger.set_mob_offsets("shoulder_pose", new_x, new_y)
+		// Shifted sprites retain their raw pixels when their normal placement is refreshed.
+		if(passenger.is_shifted)
+			passenger.pixel_x += new_x - old_x
+			passenger.pixel_y += new_y - old_y
+		passenger.on_pixel_pose_changed()
+	return TRUE
+
+/datum/component/riding/human/proc/reset_shoulder_pose(mob/living/passenger)
+	if(QDELETED(passenger))
+		return
+	var/list/offset = passenger.mob_offsets["shoulder_pose"]
+	if(!offset)
+		return
+	if(passenger.is_shifted)
+		passenger.pixel_x -= offset["x"]
+		passenger.pixel_y -= offset["y"]
+	passenger.reset_offsets("shoulder_pose")
+	passenger.on_pixel_pose_changed()
+
 /datum/component/riding/human/vehicle_moved(datum/source, atom/old_loc, direction, forced = FALSE)
 	var/mob/living/carbon/human/mount = parent
+	if(old_loc != mount.loc)
+		reset_shoulder_pose(shoulder_passenger)
 	// Normal Move carries buckled mobs already. Cliff climbing and wall
 	// traversal use forceMove, which otherwise leaves passengers behind.
 	if(forced && HAS_TRAIT(mount, TRAIT_PONYGIRL_RIDEABLE) && isturf(mount.loc) && mount.has_buckled_mobs())
@@ -489,9 +527,12 @@
 /datum/component/riding/human/vehicle_mob_unbuckle(datum/source, mob/living/M, force = FALSE)
 	var/mob/living/carbon/human/H = parent
 	steering_generation++
+	if(shoulder_passenger == M)
+		shoulder_passenger = null
+		reset_shoulder_pose(M)
 	if(piggyback_rider == M)
 		UnregisterSignal(M, COMSIG_ATOM_DIR_CHANGE)
-		M.verbs -= /mob/living/proc/switch_piggyback_position
+		remove_verb(M, /mob/living/proc/switch_piggyback_position)
 		piggyback_rider = null
 		piggyback_in_front = FALSE
 		H.layer = MOB_LAYER

@@ -4,6 +4,72 @@
 /// state = overlay/image/object/type/whatever add_overlay will accept
 GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 
+/mob
+	/// Temporary visual that represents this mob while its real sprite is hidden.
+	var/atom/overhead_indicator_anchor
+	/// Separate visuals survive cargo icon updates and simultaneous typing in shared containers.
+	var/obj/effect/overlay/typing_indicator/container_indicator
+
+/mob/proc/set_overhead_indicator_anchor(atom/new_anchor)
+	var/atom/previous_anchor = overhead_indicator_anchor || src
+	overhead_indicator_anchor = new_anchor
+	var/atom/current_anchor = new_anchor || src
+	if(previous_anchor == current_anchor)
+		return
+	var/atom/draw_anchor = QDELETED(current_anchor) ? null : current_anchor
+	for(var/datum/chatmessage/chat as anything in active_runechat_messages)
+		chat.position_chat_image(draw_anchor)
+	if(!typing_indicator_current)
+		return
+	detach_typing_indicator(previous_anchor)
+	if(draw_anchor)
+		attach_typing_indicator(draw_anchor)
+
+/mob/proc/attach_typing_indicator(atom/anchor)
+	if(istype(anchor, /obj/structure/closet) || istype(anchor, /obj/structure/handcart))
+		var/obj/structure/container = anchor
+		container_indicator = new(null)
+		container_indicator.appearance = typing_indicator_current
+		var/list/used_offsets = list()
+		for(var/obj/effect/overlay/typing_indicator/other in container.vis_contents)
+			used_offsets += other.pixel_x
+		while(container_indicator.pixel_x in used_offsets)
+			container_indicator.pixel_x += 12
+		container.vis_contents += container_indicator
+	else
+		anchor.add_overlay(typing_indicator_current)
+	update_blind_typing_indicator(anchor)
+
+/mob/proc/detach_typing_indicator(atom/anchor)
+	anchor.remove_alt_appearance(container_indicator ? "blind_typing_[REF(src)]" : "blind_typing")
+	if(container_indicator)
+		var/obj/structure/container = anchor
+		container.vis_contents -= container_indicator
+		QDEL_NULL(container_indicator)
+	else
+		anchor.cut_overlay(typing_indicator_current)
+
+/mob/proc/update_blind_typing_indicator(atom/anchor)
+	// Client images can ignore their anchor's invisibility. Keep the ordinary overlay for hidden speakers.
+	var/key_name = container_indicator ? "blind_typing_[REF(src)]" : "blind_typing"
+	if(max(invisibility, anchor.invisibility) > SEE_INVISIBLE_LIVING)
+		anchor.remove_alt_appearance(key_name)
+		return
+	var/image/blind_indicator = image(loc = anchor)
+	blind_indicator.appearance = typing_indicator_current
+	if(container_indicator)
+		blind_indicator.pixel_x = container_indicator.pixel_x
+	blind_indicator.plane = HUD_PLANE
+	blind_indicator.appearance_flags |= KEEP_APART
+	anchor.add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/blind_typing, key_name, blind_indicator, NONE)
+
+/// Keep the HUD copy in sync with invisibility changes during an active typing session.
+/mob/proc/set_mob_invisibility(new_invisibility)
+	var/was_hidden = invisibility > SEE_INVISIBLE_LIVING
+	invisibility = new_invisibility
+	if(typing_indicator_current && was_hidden != (invisibility > SEE_INVISIBLE_LIVING))
+		update_blind_typing_indicator(QDELETED(overhead_indicator_anchor) ? src : overhead_indicator_anchor)
+
 /// Fetches the typing indicator we'll use from GLOB.typing_indicator_overlays
 /mob/proc/get_indicator_overlay(state)
 	. = GLOB.typing_indicator_overlays[state]
@@ -47,12 +113,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	typing_indicator_current = state_override
 	// panel context only, like its stop below. On disk it would bury the combat an admin is grepping for
 	log_message("started typing", LOG_ATTACK, log_globally = FALSE)
-	add_overlay(state_override)
-	var/image/blind_indicator = image(loc = src)
-	blind_indicator.appearance = state_override
-	blind_indicator.plane = HUD_PLANE
-	blind_indicator.appearance_flags |= KEEP_APART
-	add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/blind_typing, "blind_typing", blind_indicator, NONE)
+	attach_typing_indicator(QDELETED(overhead_indicator_anchor) ? src : overhead_indicator_anchor)
 	update_vision_cone()
 	typing_indicator_timerid = addtimer(CALLBACK(src, PROC_REF(clear_typing_indicator), "timed out"), timeout_override, TIMER_STOPPABLE)
 
@@ -60,10 +121,9 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
  * Removes typing indicator. reason, if given, is appended to the stopped typing log entry.
  */
 /mob/proc/clear_typing_indicator(reason)
-	remove_alt_appearance("blind_typing")
 	if(typing_indicator_current)
+		detach_typing_indicator(overhead_indicator_anchor || src)
 		log_message("stopped typing[reason ? " ([reason])" : ""]", LOG_ATTACK, log_globally = FALSE)
-	cut_overlay(typing_indicator_current)
 	update_vision_cone()
 	typing_indicator_current = null
 	if(typing_indicator_timerid)
@@ -80,17 +140,21 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	plane = FULLSCREEN_PLANE
 	alpha = 175
 
-/// Only Blindness vice holders receive the copy above their fullscreen restriction.
+/// Show the indicator above the fullscreen restriction for players whose vision is blocked.
 /datum/atom_hud/alternate_appearance/basic/blind_typing/New(key, image/I, options = NONE)
 	..()
 	for(var/mob/viewer in GLOB.player_list)
 		onNewMob(viewer)
 
 /datum/atom_hud/alternate_appearance/basic/blind_typing/mobShouldSee(mob/viewer)
-	if(!ishuman(viewer) || !HAS_TRAIT_FROM(viewer, TRAIT_BLIND_NITE_VISION, "[/datum/charflaw/noeyeall]"))
+	var/mob/living/living_viewer = viewer
+	if(!istype(living_viewer) || !living_viewer.client || living_viewer.stat == DEAD)
 		return FALSE
-	var/mob/living/carbon/human/human_viewer = viewer
-	return human_viewer.stat < UNCONSCIOUS && !human_viewer.eyesclosed && !human_viewer.IsSleeping()
+	if(target && target.invisibility > living_viewer.see_invisible)
+		return FALSE
+	if(living_viewer.eyesclosed || living_viewer.stat == UNCONSCIOUS)
+		return TRUE
+	return ishuman(living_viewer) && !living_viewer.IsSleeping() && HAS_TRAIT_FROM(living_viewer, TRAIT_BLIND_NITE_VISION, "[/datum/charflaw/noeyeall]")
 
 /datum/atom_hud/alternate_appearance/basic/blind_typing/onNewMob(mob/viewer)
 	if(mobShouldSee(viewer))
@@ -103,6 +167,8 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 		remove_hud_from(viewer)
 
 /mob/proc/refresh_blind_typing_indicators()
+	if(!client)
+		return
 	for(var/datum/atom_hud/alternate_appearance/basic/blind_typing/indicator in GLOB.active_alternate_appearances)
 		indicator.onNewMob(src)
 

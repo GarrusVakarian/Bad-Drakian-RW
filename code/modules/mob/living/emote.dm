@@ -8,6 +8,17 @@
 	key_third_person = "blushes"
 	message = "blushes."
 
+/datum/emote/living/carbon/human/strip
+	key = "strip"
+	mob_type_allowed_typecache = /mob/living/carbon/human
+	mute_time = 0
+
+/datum/emote/living/carbon/human/strip/run_emote(mob/user, params, type_override, intentional)
+	if(!intentional || !can_run_emote(user, status_check = FALSE, intentional = intentional))
+		return FALSE
+	INVOKE_ASYNC(user, TYPE_PROC_REF(/mob/living/carbon/human, strip_own_clothing))
+	return TRUE
+
 /datum/emote/living/pray
 	key = "pray"
 	key_third_person = "prays"
@@ -86,6 +97,7 @@
 
 /datum/emote/living/bow
 	key = "bow"
+	picker_untargeted_option = "Bow without a target"
 	key_third_person = "bows"
 	message = "bows."
 	message_param = "bows to %t."
@@ -482,6 +494,7 @@
 
 /datum/emote/living/kiss
 	key = "kiss"
+	requires_picker_target = TRUE
 	key_third_person = "kisses"
 	message = "blows a kiss."
 	message_param = "kisses %t."
@@ -500,17 +513,27 @@
 	if(!user || !target)
 		return
 	if(ishuman(user) && ishuman(target))
-		var/mob/living/carbon/human/H = user
+		var/mob/living/carbon/human/human_user = user
+
+		if(human_user.zone_selected == BODY_ZONE_PRECISE_MOUTH)
+			var/obj/item/clothing/mask/cigarette/user_cig = human_user.get_item_by_slot(SLOT_MOUTH)
+			var/obj/item/clothing/mask/cigarette/target_cig = target.get_item_by_slot(SLOT_MOUTH)
+			if(istype(user_cig) && istype(target_cig))
+				if(user_cig.lit && !target_cig.lit)
+					target_cig.light(span_notice("[human_user] smoothly lights [target]'s [target_cig.name] with [human_user.p_their()] own during the kiss."))
+				else if(!user_cig.lit && target_cig.lit)
+					user_cig.light(span_notice("[human_user] smoothly lights [human_user.p_their()] [user_cig.name] from [target]'s own during the kiss."))
+
 		var/do_change
 		if(target.loc == user.loc)
 			do_change = TRUE
 		if(!do_change)
-			if(H.pulling == target)
+			if(human_user.pulling == target)
 				do_change = TRUE
 		if(do_change)
-			if(H.zone_selected == BODY_ZONE_PRECISE_MOUTH)
+			if(human_user.zone_selected == BODY_ZONE_PRECISE_MOUTH)
 				message_param = "kisses %t deeply."
-			else if(H.zone_selected == BODY_ZONE_PRECISE_EARS)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_EARS)
 				message_param = "kisses %t on the ear."
 				if(!HAS_TRAIT(target, TRAIT_DECEIVING_MEEKNESS) && !HAS_TRAIT(target, TRAIT_NOMOOD))
 					var/mob/living/carbon/human/E = target
@@ -518,20 +541,20 @@
 						if(!E.cmode)
 							to_chat(target, span_love("It tickles..."))
 							E.emote("eflick", intentional = TRUE)
-			else if(H.zone_selected == BODY_ZONE_PRECISE_R_EYE || H.zone_selected == BODY_ZONE_PRECISE_L_EYE)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_R_EYE || human_user.zone_selected == BODY_ZONE_PRECISE_L_EYE)
 				message_param = "kisses %t on the brow."
-			else if(H.zone_selected == BODY_ZONE_PRECISE_SKULL)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_SKULL)
 				message_param = "kisses %t on the forehead."
-			else if(H.zone_selected == BODY_ZONE_HEAD)
+			else if(human_user.zone_selected == BODY_ZONE_HEAD)
 				message_param = "kisses %t on the cheek."
-			else if(H.zone_selected == BODY_ZONE_PRECISE_GROIN)
+			else if(human_user.zone_selected == BODY_ZONE_PRECISE_GROIN)
 				message_param = "kisses %t between the legs."
 				var/mob/living/carbon/human/L = target
 				if(isliving(L))
 					if(!L.cmode)
 						to_chat(target, span_love("It's somewhat stimulating..."))
 			else
-				message_param = "kisses %t on \the [parse_zone(H.zone_selected)]."
+				message_param = "kisses %t on \the [parse_zone(human_user.zone_selected)]."
 	playsound(target.loc, pick('sound/vo/kiss (1).ogg','sound/vo/kiss (2).ogg'), 100, FALSE, -1)
 	if(ishuman(user) && ishuman(target))
 		var/mob/living/carbon/human/kisser = user
@@ -630,6 +653,7 @@
 
 /datum/emote/living/hug
 	key = "hug"
+	requires_picker_target = TRUE
 	key_third_person = "hugs"
 	message = ""
 	message_param = "hugs %t."
@@ -700,6 +724,7 @@
 
 /datum/emote/living/pat
 	key = "pat"
+	requires_picker_target = TRUE
 	key_third_person = "pats"
 	message = ""
 	message_param = "pats %t"
@@ -749,7 +774,16 @@
 	restraint_check = TRUE
 
 
-/datum/emote/living/slap/run_emote(mob/user, params, type_override, intentional)
+/mob/living/carbon/human/verb/emote_slap()
+	set name = "Slap"
+	set category = "Emotes"
+
+	emote("slap", intentional = TRUE, targetted = TRUE)
+
+/datum/emote/living/slap/adjacentaction(mob/user, mob/target)
+	. = ..()
+	if(!user || !target)
+		return
 	message_param = initial(message_param)
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
@@ -761,18 +795,6 @@
 			message_param = "slaps %t's hand!"
 		else if(H.zone_selected == BODY_ZONE_CHEST)
 			message_param = "slaps %t's chest!"
-	..()
-
-/mob/living/carbon/human/verb/emote_slap()
-	set name = "Slap"
-	set category = "Emotes"
-
-	emote("slap", intentional = TRUE, targetted = TRUE)
-
-/datum/emote/living/slap/adjacentaction(mob/user, mob/target)
-	. = ..()
-	if(!user || !target)
-		return
 	if(ishuman(target))
 		var/mob/living/carbon/human/H = target
 		H.fullscreen_redflash("redflash3")
@@ -1513,7 +1535,7 @@
 	else
 		. = FALSE
 
-/datum/emote/living/custom/run_emote(mob/user, params, type_override = null, intentional = FALSE)
+/datum/emote/living/custom/run_emote(mob/user, params, type_override = null, intentional = FALSE, targetted = FALSE, anthro_noise = FALSE, suppress_chat = FALSE, travel = null, erp = FALSE, voice_color)
 	if(!can_run_emote(user, TRUE, intentional))
 		return FALSE
 	if(is_banned_from(user.ckey, "Emote"))
@@ -1649,6 +1671,25 @@
 	show_runechat = FALSE
 	anthro_noise = TRUE
 
+/datum/emote/living/meow/mggaow
+	key = "mggaow"
+	key_third_person = "meows loudly"
+	message = "meows loudly!"
+	// Nova Sector #2886, added by tmyqlfpir. The source OGG is unchanged.
+	// https://github.com/NovaSector/NovaSector/commit/636808474efbfad1bfc78944670d7cd1849fec15
+	sound = 'sound/vo/mobs/cat/mggaow.ogg'
+	snd_vol = 25
+
+/datum/emote/living/meow/mggaow/can_run_emote(mob/user, status_check = TRUE, intentional = FALSE)
+	if(!..() || !ishuman(user))
+		return FALSE
+	var/mob/living/carbon/human/human_user = user
+	if(!istype(human_user.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
+		if(intentional)
+			human_user.show_tongue_noise_warning()
+		return FALSE
+	return TRUE
+
 /mob/living/carbon/human/proc/update_tongue_noise_verbs()
 	var/static/list/all_tongue_noise_verbs = list(
 		/mob/living/carbon/human/verb/emote_gnash,
@@ -1660,6 +1701,7 @@
 		/mob/living/carbon/human/verb/emote_construct_creak,
 		/mob/living/carbon/human/verb/emote_construct_spark,
 		/mob/living/carbon/human/verb/emote_meow,
+		/mob/living/carbon/human/verb/emote_mggaow,
 		/mob/living/carbon/human/verb/emote_mrrp,
 		/mob/living/carbon/human/verb/emote_caw,
 		/mob/living/carbon/human/verb/emote_peep,
@@ -1696,6 +1738,7 @@
 	)
 	var/static/list/wild_tongue_noise_verbs = list(
 		/mob/living/carbon/human/verb/emote_meow,
+		/mob/living/carbon/human/verb/emote_mggaow,
 		/mob/living/carbon/human/verb/emote_mrrp,
 		/mob/living/carbon/human/verb/emote_caw,
 		/mob/living/carbon/human/verb/emote_peep,
@@ -1776,12 +1819,14 @@
 	)
 
 	if(!client?.prefs?.hide_unavailable_emotes)
-		verbs -= all_tongue_noise_verbs
-		verbs += all_tongue_noise_verbs
+		remove_verb(src, all_tongue_noise_verbs)
+		add_verb(src, all_tongue_noise_verbs)
 		return
 
+	if(istype(dna?.species, /datum/species/dragon))
+		allowed_verbs += list(/mob/living/carbon/human/verb/emote_hiss, /mob/living/carbon/human/verb/emote_roar, /mob/living/carbon/human/verb/emote_growl)
 	if(istype(tongue, /obj/item/organ/tongue/wild_tongue))
-		allowed_verbs += wild_tongue_noise_verbs
+		allowed_verbs |= wild_tongue_noise_verbs
 	if(istype(tongue, /obj/item/organ/tongue/harpy))
 		allowed_verbs += harpy_tongue_noise_verbs
 	if(istype(tongue, /obj/item/organ/tongue/lizard))
@@ -1793,9 +1838,9 @@
 	if(istype(wings, /obj/item/organ/wings/moth))
 		allowed_verbs += moth_wing_noise_verbs
 
-	verbs -= all_tongue_noise_verbs
+	remove_verb(src, all_tongue_noise_verbs)
 	if(length(allowed_verbs))
-		verbs += allowed_verbs
+		add_verb(src, allowed_verbs)
 
 /mob/living/carbon/human/proc/show_tongue_noise_warning()
 	to_chat(src, span_warning("Your tongue doesn't do that"))
@@ -1808,6 +1853,11 @@
 	else
 		show_tongue_noise_warning()
 		return
+
+/mob/living/carbon/human/verb/emote_mggaow()
+	set name = "Mggaow"
+	set category = "Noises"
+	emote("mggaow", intentional = TRUE)
 
 /datum/emote/living/mrrp
 	key = "mrrp"
@@ -2011,7 +2061,7 @@
 	anthro_noise = TRUE
 
 /mob/living/carbon/human/verb/emote_hiss()
-	if(istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
+	if(istype(dna?.species, /datum/species/dragon) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
 		set name = "Hiss"
 		set category = "Noises"
 		emote("hiss", intentional = TRUE, anthro_noise = TRUE)
@@ -2128,7 +2178,7 @@
 	show_runechat = FALSE
 
 /mob/living/carbon/human/verb/emote_roar()
-	if(istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
+	if(istype(dna?.species, /datum/species/dragon) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue))
 		set name = "Roar"
 		set category = "Noises"
 		emote("roar", intentional = TRUE)
@@ -2358,7 +2408,7 @@
 	anthro_noise = TRUE
 
 /mob/living/carbon/human/verb/emote_growl()
-	if(istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/harpy))
+	if(istype(dna?.species, /datum/species/dragon) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/wild_tongue) || istype(usr.getorganslot(ORGAN_SLOT_TONGUE), /obj/item/organ/tongue/harpy))
 		set name = "Growl"
 		set category = "Noises"
 		emote("growl", intentional = TRUE, anthro_noise = TRUE)

@@ -82,7 +82,7 @@ GLOBAL_LIST_EMPTY(tennite_schisms)
 				for(var/obj/effect/proc_holder/spell/self/choose_schism_side/spell in supporter.mind.spell_list)
 					if(spell.chose_early)
 						to_chat(supporter, span_notice("Astrata's light prevails! Your steadfast devotion is rewarded with many triumphs."))
-						supporter.adjust_triumphs(3)
+						supporter.adjust_triumphs(3, earned = TRUE)
 					else
 						to_chat(supporter, span_notice("Astrata's light prevails, but your late support goes unrewarded."))
 					break
@@ -108,7 +108,7 @@ GLOBAL_LIST_EMPTY(tennite_schisms)
 				for(var/obj/effect/proc_holder/spell/self/choose_schism_side/spell in supporter.mind.spell_list)
 					if(spell.chose_early)
 						to_chat(supporter, span_notice("[challenger.name]'s challenge succeeds! Your persistent faith is rewarded with triumphs."))
-						supporter.adjust_triumphs(2)
+						supporter.adjust_triumphs(2, earned = TRUE)
 					else
 						to_chat(supporter, span_notice("[challenger.name] succeeds, but your late support goes unrewarded."))
 					break
@@ -116,7 +116,7 @@ GLOBAL_LIST_EMPTY(tennite_schisms)
 				for(var/obj/effect/proc_holder/spell/self/choose_schism_side/spell in supporter.mind.spell_list)
 					if(spell.chose_early)
 						to_chat(supporter, span_notice("[challenger.name]'s challenge succeeds against Astrata's tyranny! Your support is rewarded with a triumph."))
-						supporter.adjust_triumphs(1)
+						supporter.adjust_triumphs(1, earned = TRUE)
 					else
 						to_chat(supporter, span_notice("[challenger.name]'s challenge succeeds, but your late support goes unrewarded."))
 					break
@@ -166,11 +166,11 @@ GLOBAL_LIST_EMPTY(tennite_schisms)
 			D.passive_devotion_gain = 1
 			D.passive_progression_gain = 1
 			START_PROCESSING(SSobj, D)
-		selected_priest.verbs |= /mob/living/carbon/human/proc/devotionreport
-		selected_priest.verbs |= /mob/living/carbon/human/proc/clericpray
-		selected_priest.verbs |= /mob/living/carbon/human/proc/churchexcommunicate
+		add_verb(selected_priest, /mob/living/carbon/human/proc/devotionreport)
+		add_verb(selected_priest, /mob/living/carbon/human/proc/clericpray)
+		add_verb(selected_priest, /mob/living/carbon/human/proc/churchexcommunicate)
 		//selected_priest.verbs |= /mob/living/carbon/human/proc/churchcurse	- Add this back seperate later in a seperate PR. Good feature, PR too big tho.
-		selected_priest.verbs |= /mob/living/carbon/human/proc/churchannouncement
+		add_verb(selected_priest, /mob/living/carbon/human/proc/churchannouncement)
 
 		priority_announce("[challenger.name] has selected [selected_priest.real_name] as a new Bishop! Power sharing begins!", "Bishop rises", 'sound/magic/inspire_02.ogg')
 
@@ -293,37 +293,15 @@ GLOBAL_LIST_EMPTY(tennite_schisms)
 
 /datum/round_event_control/schism_within_ten
 	name = "Schism within the Ten"
-	track = EVENT_TRACK_INTERVENTION
+	// Admin-triggered only. Keep it in the event panel without adding it to a rollable track.
+	track = null
 	typepath = /datum/round_event/schism_within_ten
-	weight = 0.25
+	weight = 0
 	max_occurrences = 1
-	min_players = 55
+	min_players = 5
 	earliest_start = 20 MINUTES
-	allowed_storytellers = list(/datum/storyteller/noc, /datum/storyteller/ravox, /datum/storyteller/necra, /datum/storyteller/xylix, /datum/storyteller/pestra, /datum/storyteller/abyssor, /datum/storyteller/dendor, /datum/storyteller/malum)
-	//Once more 'generic' god interventions are in, add to Psydon as well.
 
 /datum/round_event_control/schism_within_ten/canSpawnEvent(players_amt, gamemode, fake_check)
-	. = ..()
-	if(!.)
-		return FALSE
-
-	var/alternative_events = FALSE
-	for(var/datum/round_event_control/E in SSgamemode.control)
-		if(E.track != EVENT_TRACK_INTERVENTION)
-			continue
-		if(E == src)
-			continue
-		if(E.canSpawnEvent(players_amt, gamemode, fake_check))
-			alternative_events = TRUE
-			break
-
-	if(!alternative_events)
-		return FALSE
-
-	var/datum/patron/challenger = find_strongest_challenger()
-	if(!challenger)
-		return FALSE
-
 	return FALSE
 
 /datum/round_event/schism_within_ten/start()

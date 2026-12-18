@@ -64,7 +64,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	var/ephemeral = FALSE // This flaw is currently disabled and will not process
 	var/point_value = 1 // Quirk points granted by this vice. Insignificant vices set this to zero.
 
-/datum/charflaw/proc/on_mob_creation(mob/user)
+/datum/charflaw/proc/on_mob_creation(mob/user, live_refresh = FALSE)
 	return
 
 /datum/charflaw/proc/fits_prosthetic_preferences(datum/preferences/prefs)
@@ -294,32 +294,48 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	desc = "I lost my right eye long ago."
 	point_value = 2
 
-/datum/charflaw/noeyer/on_mob_creation(mob/user)
+	var/datum/wound/vice_eye_wound
+
+/datum/charflaw/noeyer/on_mob_creation(mob/user, live_refresh = FALSE)
 	..()
 	if(!ishuman(user))
 		return
 	var/mob/living/carbon/human/H = user
-	if(!H.wear_mask)
+	if(!live_refresh && !H.wear_mask)
 		H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/eyepatch(H), SLOT_WEAR_MASK)
 	var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
-	head?.add_wound(/datum/wound/facial/eyes/right/permanent)
+	vice_eye_wound = head?.add_wound(/datum/wound/facial/eyes/right/permanent)
 	H.update_fov_angles()
+
+/datum/charflaw/noeyer/on_removal(mob/living/carbon/human/user)
+	var/obj/item/bodypart/head/head = user.get_bodypart(BODY_ZONE_HEAD)
+	if(vice_eye_wound && (vice_eye_wound in head?.wounds))
+		head.remove_wound(vice_eye_wound)
+		user.update_fov_angles()
 
 /datum/charflaw/noeyel
 	name = "Cyclops (L)"
 	desc = "I lost my left eye long ago."
 	point_value = 2
 
-/datum/charflaw/noeyel/on_mob_creation(mob/user)
+	var/datum/wound/vice_eye_wound
+
+/datum/charflaw/noeyel/on_mob_creation(mob/user, live_refresh = FALSE)
 	..()
 	if(!ishuman(user))
 		return
 	var/mob/living/carbon/human/H = user
-	if(!H.wear_mask)
+	if(!live_refresh && !H.wear_mask)
 		H.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/eyepatch/left(H), SLOT_WEAR_MASK)
 	var/obj/item/bodypart/head/head = H.get_bodypart(BODY_ZONE_HEAD)
-	head?.add_wound(/datum/wound/facial/eyes/left/permanent)
+	vice_eye_wound = head?.add_wound(/datum/wound/facial/eyes/left/permanent)
 	H.update_fov_angles()
+
+/datum/charflaw/noeyel/on_removal(mob/living/carbon/human/user)
+	var/obj/item/bodypart/head/head = user.get_bodypart(BODY_ZONE_HEAD)
+	if(vice_eye_wound && (vice_eye_wound in head?.wounds))
+		head.remove_wound(vice_eye_wound)
+		user.update_fov_angles()
 
 /datum/charflaw/noeyeall
 	name = "Blindness"
@@ -338,41 +354,31 @@ GLOBAL_LIST_INIT(character_flaws, list(
 		H.equip_to_slot_or_del(new /obj/item/clothing/glasses/blindfold(H), SLOT_WEAR_MASK)
 	H.overlay_fullscreen("blind_flaw", /atom/movable/screen/fullscreen/impaired, 2)
 	ADD_TRAIT(H, TRAIT_BLIND_NITE_VISION, "[type]")
-	RegisterSignal(H, list(
-		COMSIG_LIVING_DEATH,
-		COMSIG_LIVING_BECAME_ALIVE,
-		COMSIG_LIVING_EYELIDS_UPDATED,
-		COMSIG_LIVING_CONSCIOUSNESS_CHANGED,
-	), PROC_REF(on_awareness_changed), TRUE)
 	H.update_sight()
 	H.refresh_blind_typing_indicators()
 
 /datum/charflaw/noeyeall/on_removal(mob/user)
 	..()
-	UnregisterSignal(user, list(
-		COMSIG_LIVING_DEATH,
-		COMSIG_LIVING_BECAME_ALIVE,
-		COMSIG_LIVING_EYELIDS_UPDATED,
-		COMSIG_LIVING_CONSCIOUSNESS_CHANGED,
-	))
 	REMOVE_TRAIT(user, TRAIT_BLIND_NITE_VISION, "[type]")
 	user.clear_fullscreen("blind_flaw")
 	user.update_sight()
 	user.refresh_blind_typing_indicators()
-
-/datum/charflaw/noeyeall/proc/on_awareness_changed(mob/living/source)
-	SIGNAL_HANDLER
-	if(source.client)
-		source.refresh_blind_typing_indicators()
 
 /datum/charflaw/colorblind
 	name = "Colorblind"
 	desc = "I was cursed with flawed eyesight from birth, and can't discern things others can. Incompatible with Night-eyed virtue."
 	point_value = 2
 
+	var/datum/client_colour/vice_colour
+
 /datum/charflaw/colorblind/on_mob_creation(mob/user)
 	..()
-	user.add_client_colour(/datum/client_colour/monochrome)
+	if(!user.get_client_color(/datum/client_colour/monochrome))
+		vice_colour = user.add_client_colour(/datum/client_colour/monochrome)
+
+/datum/charflaw/colorblind/on_removal(mob/user)
+	if(vice_colour && user.get_client_color(/datum/client_colour/monochrome) == vice_colour)
+		user.remove_client_colour(/datum/client_colour/monochrome)
 
 /datum/charflaw/compliant
 	name = "Compliant"
@@ -514,6 +520,9 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	desc = "I cannot speak the common tongue!"
 	point_value = 2
 
+	var/list/removed_common_sources
+	var/removed_reading_ranks = 0
+
 /datum/charflaw/unintelligible/on_mob_creation(mob/user)
 	var/mob/living/carbon/human/recipient = user
 	addtimer(CALLBACK(src, PROC_REF(unintelligible_apply), recipient), 5 SECONDS)
@@ -522,8 +531,19 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	if(user.advsetup)
 		addtimer(CALLBACK(src, PROC_REF(unintelligible_apply), user), 5 SECONDS)
 		return
+	var/datum/language_holder/holder = user.get_language_holder()
+	var/list/common_sources = holder?.languages?[/datum/language/common]
+	removed_common_sources = common_sources?.Copy()
 	user.remove_language(/datum/language/common, source = LANGUAGE_SOURCE_ALL)
+	var/reading_rank = user.get_skill_level(/datum/skill/misc/reading)
 	user.adjust_skillrank(/datum/skill/misc/reading, -6, TRUE)
+	removed_reading_ranks = reading_rank - user.get_skill_level(/datum/skill/misc/reading)
+
+/datum/charflaw/unintelligible/on_removal(mob/living/carbon/human/user)
+	for(var/source in removed_common_sources)
+		user.grant_language(/datum/language/common, source = source)
+	if(removed_reading_ranks)
+		user.adjust_skillrank(/datum/skill/misc/reading, removed_reading_ranks, TRUE)
 
 /datum/charflaw/greedy
 	name = "Greedy"
@@ -538,7 +558,10 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/greedy/on_mob_creation(mob/user)
 	next_mammon_increase = world.time + rand(25 MINUTES, 35 MINUTES)
 	last_passed_check = world.time
-	ADD_TRAIT(user, TRAIT_SEEPRICES_SHITTY, "[type]")
+	ADD_TRAIT(user, TRAIT_SEEPRICES_SHITTY, REF(src))
+
+/datum/charflaw/greedy/on_removal(mob/user)
+	REMOVE_TRAIT(user, TRAIT_SEEPRICES_SHITTY, REF(src))
 
 /datum/charflaw/greedy/flaw_on_life(mob/user)
 	if(!first_tick)
@@ -718,8 +741,11 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	var/drugged_up = FALSE
 
 /datum/charflaw/narcoleptic/on_mob_creation(mob/user)
-	ADD_TRAIT(user, TRAIT_FASTSLEEP, "[type]")
+	ADD_TRAIT(user, TRAIT_FASTSLEEP, REF(src))
 	reset_timer()
+
+/datum/charflaw/narcoleptic/on_removal(mob/user)
+	REMOVE_TRAIT(user, TRAIT_FASTSLEEP, REF(src))
 
 /datum/charflaw/narcoleptic/proc/reset_timer()
 	do_sleep = FALSE
@@ -849,7 +875,12 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/mind_broken/apply_post_equipment(mob/living/carbon/human/insane_fool)
 	insane_fool.hallucination = INFINITY
-	ADD_TRAIT(insane_fool, TRAIT_PSYCHOSIS, TRAIT_GENERIC)
+	ADD_TRAIT(insane_fool, TRAIT_PSYCHOSIS, REF(src))
+
+/datum/charflaw/mind_broken/on_removal(mob/living/carbon/human/user)
+	REMOVE_TRAIT(user, TRAIT_PSYCHOSIS, REF(src))
+	if(user.hallucination == INFINITY && !HAS_TRAIT(user, TRAIT_PSYCHOSIS))
+		user.hallucination = 0
 
 /datum/charflaw/marked_by_baotha
 	name = "Marked by Baotha"
@@ -901,13 +932,12 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	point_value = 2
 
 /datum/charflaw/hemophage/on_mob_creation(mob/living/carbon/human/vamp_wannabe)
-	ADD_TRAIT(vamp_wannabe, TRAIT_HEMOPHAGE, TRAIT_GENERIC)
-	ADD_TRAIT(vamp_wannabe, TRAIT_VAMPBITE, TRAIT_GENERIC)
+	ADD_TRAIT(vamp_wannabe, TRAIT_HEMOPHAGE, REF(src))
+	ADD_TRAIT(vamp_wannabe, TRAIT_VAMPBITE, REF(src))
 
-/datum/charflaw/silverweakness/on_removal(mob/user)
-	..()
-	REMOVE_TRAIT(user, TRAIT_HEMOPHAGE, TRAIT_GENERIC)
-	REMOVE_TRAIT(user, TRAIT_VAMPBITE, TRAIT_GENERIC)
+/datum/charflaw/hemophage/on_removal(mob/user)
+	REMOVE_TRAIT(user, TRAIT_HEMOPHAGE, REF(src))
+	REMOVE_TRAIT(user, TRAIT_VAMPBITE, REF(src))
 
 /datum/charflaw/weak
 	name = "Feeble-bodied"
@@ -917,7 +947,10 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/weak/apply_post_equipment(mob/user)
 	var/mob/living/carbon/human/H = user
 	to_chat(user, "You are weaker than most")
-	H.change_stat(STATKEY_STR, -4)
+	H.change_stat(STATKEY_STR, -4, REF(src))
+
+/datum/charflaw/weak/on_removal(mob/living/user)
+	user.change_stat(STATKEY_STR, 0, REF(src))
 
 /datum/charflaw/frail
 	name = "Frail"
@@ -927,7 +960,10 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/frail/apply_post_equipment(mob/user)
 	var/mob/living/carbon/human/H = user
 	to_chat(user, "You are more vulnerable than most")
-	H.change_stat(STATKEY_CON, -4)
+	H.change_stat(STATKEY_CON, -4, REF(src))
+
+/datum/charflaw/frail/on_removal(mob/living/user)
+	user.change_stat(STATKEY_CON, 0, REF(src))
 
 /datum/charflaw/slow
 	name = "Doddering"
@@ -947,7 +983,10 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/dull/apply_post_equipment(mob/user)
 	var/mob/living/carbon/human/H = user
 	to_chat(user, "You are duller than most")
-	H.change_stat(STATKEY_INT, -4)
+	H.change_stat(STATKEY_INT, -4, REF(src))
+
+/datum/charflaw/dull/on_removal(mob/living/user)
+	user.change_stat(STATKEY_INT, 0, REF(src))
 
 /datum/charflaw/unlucky
 	name = "Unlucky"
@@ -957,7 +996,10 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/unlucky/apply_post_equipment(mob/user)
 	var/mob/living/carbon/human/H = user
 	to_chat(user, "You are unluckier than most")
-	H.change_stat(STATKEY_LCK, -4)
+	H.change_stat(STATKEY_LCK, -4, REF(src))
+
+/datum/charflaw/unlucky/on_removal(mob/living/user)
+	user.change_stat(STATKEY_LCK, 0, REF(src))
 
 // bank_accounts here are integer balances keyed by mob (not
 // /datum/fund), so the debt is deducted directly, bypassing give_money_account's fine path on

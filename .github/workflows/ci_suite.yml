@@ -21,6 +21,15 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+      - name: Check for Roguetest map override
+        shell: bash
+        run: |
+          if grep -inE '^[[:blank:]]*#[[:blank:]]*include[[:blank:]]*"(\.[/\\])*_maps[/\\]+roguetest\.dm"' roguetown.dme; then
+            echo '::error file=roguetown.dme::Remove the Roguetest include. It forces the map and bypasses the server configuration.'
+            exit 1
+          else
+            test "$?" -eq 1
+          fi
       - name: Setup cache
         uses: actions/cache@v4
         with:
@@ -117,6 +126,10 @@ jobs:
             ${{ runner.os }}-build-${{ secrets.CACHE_PURGE_KEY }}-
             ${{ runner.os }}-build-
             ${{ runner.os }}-
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.2.16"
       - name: Compile
         run: pwsh tools/ci/build.ps1
         env:

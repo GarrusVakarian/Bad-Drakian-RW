@@ -91,6 +91,9 @@
 	repairmsg_stop = "My skin stops mending from the onslaught!"
 	repairmsg_end = "My skin has become taut with newfound vigor!"
 
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/get_physical_coverage()
+	return NONE
+
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/Initialize(mapload)
 	. = ..()
 	ADD_TRAIT(src, TRAIT_NODROP, CURSED_ITEM_TRAIT)
@@ -182,7 +185,11 @@
 	var/mob/living/carbon/human/wearer = scales.loc
 	if(!istype(wearer) || QDELETED(wearer) || wearer != user || wearer.skin_armor != scales || !wearer.get_num_legs(FALSE))
 		return FALSE
-	if(!istype(storing) || length(storing.contents) || storing.GetComponent(/datum/component/storage))
+	if(!istype(storing) || length(storing.contents))
+		return FALSE
+	// Even empty anklets and footwraps have cosmetic shoe storage.
+	var/datum/component/storage/storage = storing.GetComponent(/datum/component/storage)
+	if(storage && !istype(storage, /datum/component/storage/concrete/roguetown/shoes))
 		return FALSE
 	if(!..())
 		return FALSE
@@ -235,3 +242,9 @@
 
 #undef COMBAT_TAG_DURATION
 
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/body/goldenserpent
+	name = "dragon's skin"
+	desc = "Gilded scales run across my skin, granting the protection of Matthios."
+	armor = ARMOR_DRAGONSKIN
+	max_integrity = 450

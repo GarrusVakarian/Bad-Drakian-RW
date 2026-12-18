@@ -74,12 +74,12 @@
 	if(host.implanted_egg_count() >= OVI_HOST_MAX_EGGS)
 		to_chat(owner, span_warning("[host] is already too full of eggs to take any more."))
 		return 0
-	var/count = host.receive_implanted_eggs(min(eggs_stored, limit), get_oviposition_egg_appearance(egg_settings, owner))
+	var/count = host.receive_implanted_eggs(min(eggs_stored, limit), get_oviposition_egg_appearance(egg_settings, owner, host))
 	if(!count)
 		return 0
 	eggs_stored -= count
 	var/egg_text = count == 1 ? "an egg" : "[count] eggs"
-	owner.visible_message(span_love("[owner] pumps [egg_text] deep into [host]!"), span_love("I pump [egg_text] deep into [host]!"), vision_distance = subtle ? 1 : DEFAULT_MESSAGE_RANGE)
+	owner.oviposition_visible_message(span_love("[owner] pumps [egg_text] deep into [host]!"), span_love("I pump [egg_text] deep into [host]!"), vision_distance = subtle ? 1 : DEFAULT_MESSAGE_RANGE)
 	to_chat(host, span_love("I feel [egg_text] settle heavily inside me."))
 	return count
 
@@ -123,7 +123,18 @@
 			laid += egg_organ.lay_stored_eggs(user.climax_egg_count - laid)
 	if(laid)
 		var/egg_text = laid == 1 ? "an egg" : "[laid] eggs"
-		user.visible_message(span_love("[user] lays [egg_text]!"), span_love("I lay [egg_text]!"))
+		user.oviposition_visible_message(span_love("[user] lays [egg_text]!"), span_love("I lay [egg_text]!"))
 
 /mob/living/carbon/human/proc/accepts_oviposition()
-	return !!client?.prefs?.accept_oviposition
+	return !!client?.prefs?.allows_egg_implantation()
+
+/mob/proc/can_view_oviposition()
+	return !!client?.prefs?.oviposition_content
+
+/// Filter bystanders while keeping the usual visibility rules and personal action feedback.
+/mob/proc/oviposition_visible_message(message, self_message, vision_distance = DEFAULT_MESSAGE_RANGE)
+	var/list/excluded = list()
+	for(var/mob/viewer in get_local_message_hearers(vision_distance))
+		if(viewer != src && viewer.client && !viewer.can_view_oviposition())
+			excluded += viewer
+	visible_message(message, self_message, vision_distance = vision_distance, ignored_mobs = excluded)

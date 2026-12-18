@@ -72,26 +72,20 @@ export const Panel = (props) => {
         )}
         {settings.visible && (
           <Stack.Item fontSize={1.2}>
-            <SettingsPanel />
+            <SettingsPanel legacyStatPanel={game.legacyStatPanel} />
           </Stack.Item>
         )}
         <Stack.Item grow>
           <Section fill fitted position="relative">
-            <Pane.Content scrollable>
+            <Pane.Content scrollable id="chat-pane">
               <ChatPanel lineHeight={settings.lineHeight} />
             </Pane.Content>
             <Notifications>
               {game.connectionLostAt && (
                 <Notifications.Item rightSlot={<ReconnectButton />}>
-                  You are either AFK, experiencing lag or the connection has
-                  closed.
-                </Notifications.Item>
-              )}
-              {game.roundRestartedAt && (
-                <Notifications.Item>
-                  The connection has been closed because the server is
-                  restarting. Auto-reconnect will keep trying for up to 10
-                  minutes.
+                  {game.reconnecting
+                    ? 'Connection lost. Trying to reconnect for up to 10 minutes.'
+                    : 'Disconnected from the server.'}
                 </Notifications.Item>
               )}
             </Notifications>

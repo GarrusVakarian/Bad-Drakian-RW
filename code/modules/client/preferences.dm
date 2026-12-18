@@ -39,6 +39,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	//Antag preferences
 	var/list/be_special = list()		//Special role selection
+	var/list/disabled_divine_event_gods = list()
 	var/tmp/old_be_special = 0			//Bitflag version of be_special, used to update old savefiles and nothing more
 										//If it's 0, that's good, if it's anything but 0, the owner of this prefs file's antag choices were,
 										//autocorrected this round, not that you'd need to check that.
@@ -78,7 +79,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/ghost_hud = 1
 	var/inquisitive_ghost = 1
 	var/allow_midround_antag = 1
-	var/preferred_map = null
 	var/pda_style = MONO
 	var/pda_color = "#808000"
 
@@ -102,6 +102,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/virtue/background/virtue_background = new /datum/virtue/background/none
 	var/list/quirks = list()
 	var/virgin_attraction = list("Any")
+	var/assassin_mark_type = ASSASSIN_MARK_DEATH
 	var/gnoll_tracking_unwarned = FALSE
 	var/selected_title = "None"
 	var/age = AGE_ADULT						//age of character
@@ -143,7 +144,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	/// Mute automatic device sounds and notifications without hiding exposed devices.
 	var/quiet_chastity = FALSE
 	var/extreme_erp = FALSE
-	var/accept_oviposition = FALSE
+	var/oviposition_content = FALSE
+	var/accept_egg_implantation = FALSE
 	var/maneater_encounters = FALSE
 	var/edging = FALSE
 	var/free_use_default = FALSE
@@ -156,6 +158,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/cursed_collarable = FALSE
 	/// Allow container milking by others and lactation from the two hand-panel breast-rubbing actions.
 	var/milkable = FALSE
+	// Allows users to have their body changed through reagents.
+	var/transform_druggable = FALSE
+	// Allows users to have their body type and pronouns changed through reagents.
+	var/body_transform_druggable = FALSE
 	/// If we are participating in stat draining, requires both parties to have it enabled for it to work
 	var/stat_drainable = FALSE
 	var/stat_drain_max_loss = STAT_DRAIN_DEFAULT_LOSS
@@ -216,7 +222,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 // Points gained from additional selected vices (+1 per vice after slot one)
 /datum/preferences/proc/get_vice_points()
 	var/points = 0
-	for(var/i = 1 to 6)
+	for(var/i = 1 to customization_vice_slots)
 		if(vars["vice[i]"])
 			points++
 	return points
@@ -224,7 +230,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 // Quirk points gained from selected vices. Your first vice doesn't give any at all.
 /datum/preferences/proc/get_quirk_points_earned()
 	var/points = 0
-	for(var/i = 2 to 6)
+	for(var/i in (customization_requires_first_vice ? 2 : 1) to customization_vice_slots)
 		var/datum/charflaw/vice = vars["vice[i]"]
 		if(vice && vice.fits_prosthetic_preferences(src))
 			points += vice.point_value
@@ -246,6 +252,49 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(remaining >= 0)
 		return 0
 	return -remaining * 2
+
+/datum/preferences/proc/pick_vocal_bark(mob/user, title)
+	var/list/bark_options = list()
+	for(var/id in GLOB.bark_list)
+		var/datum/bark/bark_definition = GLOB.bark_list[id]
+		if(initial(bark_definition.ignore))
+			continue
+		var/list/allowed = initial(bark_definition.ckeys_allowed)
+		if(allowed && !(user.client.ckey in allowed))
+			continue
+		bark_options[initial(bark_definition.name)] = id
+	var/choice = input(user, "Choose your desired vocal bark", title) as null|anything in bark_options
+	return choice ? bark_options[choice] : null
+
+/datum/preferences/proc/preview_vocal_bark(mob/user, id, speed, pitch, variance)
+	if(SSticker.current_state == GAME_STATE_STARTUP)
+		to_chat(user, span_warning("Bark previews can't play during initialization!"))
+		return
+	if(!COOLDOWN_FINISHED(src, bark_previewing) || !parent?.mob)
+		return
+	var/atom/movable/barkbox = new(get_turf(parent.mob))
+	if(!barkbox.set_bark(id))
+		qdel(barkbox)
+		return
+	COOLDOWN_START(src, bark_previewing, 5 SECONDS)
+	var/total_delay = 0
+	for(var/i in 1 to (round((32 / speed)) + 1))
+		addtimer(CALLBACK(barkbox, TYPE_PROC_REF(/atom/movable, bark), list(parent.mob), 7, 70, BARK_DO_VARY(pitch, variance)), total_delay)
+		total_delay += rand(DS2TICKS(speed/4), DS2TICKS(speed/4) + DS2TICKS(speed/4)) TICKS
+	QDEL_IN(barkbox, total_delay)
+
+/datum/preferences/proc/sanitize_second_voice_bark(list/settings)
+	if(!islist(settings) || !istext(settings["id"]))
+		return null
+	var/datum/bark/bark_definition = GLOB.bark_list[settings["id"]]
+	if(!bark_definition)
+		return null
+	return list(
+		"id" = settings["id"],
+		"speed" = round(clamp(isnum(settings["speed"]) ? settings["speed"] : bark_speed, initial(bark_definition.minspeed), initial(bark_definition.maxspeed)), 1),
+		"pitch" = clamp(isnum(settings["pitch"]) ? settings["pitch"] : bark_pitch, initial(bark_definition.minpitch), initial(bark_definition.maxpitch)),
+		"variance" = clamp(isnum(settings["variance"]) ? settings["variance"] : bark_variance, initial(bark_definition.minvariance), initial(bark_definition.maxvariance)),
+	)
 
 /datum/preferences/proc/get_quirk_typepaths()
 	var/list/types = list()
@@ -299,6 +348,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/clientfps = 100//0 is sync
 
+	var/list/emote_favourites = list()
+
 	var/parallax
 
 	var/ambientocclusion = TRUE
@@ -332,6 +383,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/anonymize = FALSE
 	var/masked_examine = FALSE
 	var/top_examine = FALSE
+	var/always_show_sapling_badge = FALSE
 	var/show_mouseover_role = FALSE
 	var/nsfw_examine_always = FALSE
 	var/gallery_plain = FALSE
@@ -351,6 +403,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/no_examine_blocks = FALSE
 	var/no_autopunctuate = FALSE
 	var/no_language_fonts = FALSE
+	var/no_accent_fonts = FALSE
 	var/no_language_icon = FALSE
 	var/hide_unavailable_emotes = FALSE
 	var/hide_tongue_noise_warnings = FALSE
@@ -391,6 +444,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/hypnotic_presence_text = "There is something strangely compelling about their presence."
 	var/hypnotic_presence_style = "Hypnotext"
 	var/milk_production_size = LARGE_BREASTS_SIZE
+	var/bite_venom_choice = "Lamia Venom"
 	var/breast_milk_choice = "Regular Milk"
 
 	var/list/random_match = list()
@@ -405,6 +459,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/crt = FALSE
 	var/grain = TRUE
+	var/enable_new_stat_panel = TRUE
 	var/standardize_own_sprite = FALSE
 	var/dnr_pref = FALSE
 
@@ -442,7 +497,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/bark_speed = 4
 	var/bark_pitch = 1
 	var/bark_variance = 0.2
+	var/list/second_voice_bark
 	COOLDOWN_DECLARE(bark_previewing)
+	COOLDOWN_DECLARE(voice_pack_preview)
 	COOLDOWN_DECLARE(descriptor_preview)
 	/// Saves and Undo each open the whole savefile, which stalls the server for longer the more slots it holds
 	COOLDOWN_DECLARE(savefile_cooldown)
@@ -533,6 +590,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/rumour
 
 	var/noble_gossip
+	var/list/antagonist_secrets
+	var/antagonist_secret_edit_revision = 0
 
 	var/nsfwflavortext
 
@@ -567,6 +626,16 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/tgui_pref = TRUE
 
 	var/race_bonus
+
+/datum/preferences
+	var/customization_title = "Character Customization"
+	var/customization_window = "character_custom"
+	var/customization_has_virtues = TRUE
+	var/customization_traits_only = FALSE
+	var/customization_vice_slots = 6
+	var/customization_requires_first_vice = TRUE
+	var/customization_has_worn_preview = TRUE
+	var/customization_allows_empty_statpack = FALSE
 
 /datum/preferences/New(client/C)
 	parent = C
@@ -663,10 +732,18 @@ GLOBAL_LIST_EMPTY(chosen_names)
 #define APPEARANCE_CATEGORY_COLUMN "<td valign='top' width='14%'>"
 #define MAX_MUTANT_ROWS 4
 
+/datum/preferences/proc/set_oviposition_content(enabled)
+	oviposition_content = !!enabled
+
+/datum/preferences/proc/allows_egg_implantation()
+	return !!(oviposition_content && accept_egg_implantation)
+
 /datum/preferences/proc/has_customized_content_toggles()
 	// Match the account preferences exposed by the toggles menu, ignoring unrelated character choices.
 	var/static/list/boolean_settings = list(
-		"accept_oviposition",
+		"oviposition_content",
+		"accept_egg_implantation",
+		"always_show_sapling_badge",
 		"maneater_encounters",
 		"autoconsume",
 		"autopicking",
@@ -691,6 +768,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"cumflation_content",
 		"masked_examine",
 		"mute_anthro_noises",
+		"no_accent_fonts",
 		"no_autopunctuate",
 		"no_examine_blocks",
 		"no_language_fonts",
@@ -749,17 +827,24 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
 	// Shared NEW reminder for additions to Content Toggles.
-	revision = 6
+	revision = 9
 	label = "Content Toggles"
 
 /datum/character_sheet_feature/roleplay_ad
 	id = "roleplay_ad"
+	revision = 2
 	label = "Set Roleplay Ad"
 	explanation = "Save an advertisement for this character to post automatically when you spawn."
 	location = "in the character sheet's upper-right corner, below Content Toggles"
 
-/datum/character_sheet_feature/roleplay_ad/is_eligible(datum/preferences/preferences)
-	return !length(trim(preferences.roleplay_ad))
+/datum/character_sheet_feature/lore_primer
+	id = "lore_primer"
+	label = "Lore Primer"
+	revision = 2
+
+/datum/character_sheet_feature/antagonist_secrets
+	id = "antagonist_secrets"
+	label = "Set Secrets"
 
 /datum/character_sheet_feature/sprite_offset
 	id = "sprite_offset"
@@ -991,6 +1076,21 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(feature_id == "hypnosis_consent")
 			to_chat(user, span_notice("New content toggles are available. Open Content Toggles to clear the NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
+		if(feature_id == "roleplay_ad")
+			// Show the announcement once, independently of the dismissible badge.
+			var/datum/character_sheet_feature/board = features[feature_id]
+			if(seen_character_sheet_features["roleplay_board_notice"] >= board.revision)
+				continue
+			seen_character_sheet_features["roleplay_board_notice"] = board.revision
+			save_preferences()
+			to_chat(user, span_notice("New! Open <a href='?_src_=roleplay_board;action=refresh'><b>OOC &gt; Roleplay Board</b></a> to find other players or post an ad for this round. Open the board or Set Roleplay Ad to clear the NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
+			continue
+		if(feature_id == "lore_primer")
+			to_chat(user, span_notice("<b>Lore Primer</b> is now available. Read about the world of Grimoria and its history. Open the button to dismiss its NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
+			continue
+		if(feature_id == "antagonist_secrets")
+			to_chat(user, span_notice("<b>Set Secrets</b> is below Rumours &amp; Noble Gossip on the character sheet. Use it to write secrets that certain antagonists can discover about your character. Open Set Secrets to clear the <b>NEW</b> badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
+			continue
 		var/datum/character_sheet_feature/feature = features[feature_id]
 		to_chat(user, span_notice("<b>[html_encode(feature.label)]</b> is [html_encode(feature.location)]. [html_encode(feature.explanation)] Open the button to dismiss its NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
 
@@ -1053,7 +1153,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<a href='?_src_=prefs;preference=parchment_skin'>Parchment: [get_parchment_skin_display_name()]</a>"
 			dat += "</td>"
 
-			dat += "<td style='width:33%;text-align:center'>"
+			dat += "<td style='width:33%;text-align:center;vertical-align:top'>"
+			dat += "<a href='?_src_=prefs;preference=storyteller_selection;task=menu'>Storyteller Selection</a>"
+			dat += "<br>"
 			dat += "<a href='?_src_=prefs;preference=antag;task=menu'>Villain Selection</a>"
 			dat += "</td>"
 
@@ -1061,6 +1163,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += character_sheet_feature_link(content_toggles_feature_id(), "?_src_=prefs;preference=toggles", "Gameplay, display, sound and content preferences.")
 			dat += "<br>"
 			dat += character_sheet_feature_link("roleplay_ad", "?_src_=prefs;preference=roleplay_ad;task=input", "Save an advertisement for this character to post automatically when you spawn.")
+			dat += "<br>"
+			dat += character_sheet_feature_link("lore_primer", "byond://winset?command=Open-Encyclopedia-Lore-Primer", "Read about the world of Grimoria and its history.")
 			dat += "</td>"
 			dat += "</tr>"
 
@@ -1132,7 +1236,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			// LETHALSTONE EDIT BEGIN: add voice type prefs
 			dat += "<b>Voice Identity</b>: <a href='?_src_=prefs;preference=voicetype;task=input'>[voice_type]</a><BR>"
 			// LETHALSTONE EDIT END
-			dat += "<b>Voice Pack</b>: <a href='?_src_=prefs;preference=voicepack;task=input'>[voice_pack]</a><BR>"
+			dat += {"
+				<b>Voice Pack</b>: <a href='?_src_=prefs;preference=voicepack;task=input'>[voice_pack]</a>
+				<a href='?_src_=prefs;preference=voicepack_preview' title='Preview Voice Pack' aria-label='Preview Voice Pack'>
+					<svg width='13' height='13' viewBox='0 0 16 16' style='vertical-align:middle' aria-hidden='true' focusable='false'>
+						<path fill='currentColor' d='M1 6h3l4-3v10l-4-3H1z'/>
+						<path fill='none' stroke='currentColor' stroke-linecap='round' d='M10 6a3 3 0 0 1 0 4m2-6a6 6 0 0 1 0 8'/>
+					</svg></a><BR>
+			"}
 
 			dat += "<BR>"
 			dat += "<b>Race:</b> <a href='?_src_=prefs;preference=species;task=input'>[pref_species.name]</a>[spec_check(user) ? "" : " (!)"]<BR>"
@@ -1175,7 +1286,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				dat += "<b>Taur Body Type:</b> [character_sheet_feature_link(taur_feature_id, "?_src_=prefs;preference=taur_type;task=input", "Choose a lower-body appearance", name)]<BR>"
 				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Coat" : "Taur Color"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_color];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_color;task=input'>Change</a><BR>"
 				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Underbelly" : "Taur Markings"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_markings];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_markings;task=input'>Change</a><BR>"
-				dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Tail" : "Taur Tertiary"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_tertiary];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_tertiary;task=input'>Change</a><BR>"
+				if(ispath(T) && T::taur_tertiary_state)
+					dat += "<b>[taur_type == /obj/item/bodypart/taur/equine ? "Horse Tail" : "Taur Tertiary"]:</b> <span style='border: 1px solid #161616; background-color: #[taur_tertiary];'>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span> <a href='?_src_=prefs;preference=taur_tertiary;task=input'>Change</a><BR>"
 
 			dat += "<b>Age:</b> <a href='?_src_=prefs;preference=age;task=input'>[age]</a><BR>"
 			if(origin)
@@ -1202,10 +1314,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						quirks -= Q
 			if(statpack.name != "Virtuous")
 				virtuetwo = GLOB.virtues[/datum/virtue/none]
-			dat += "<b>Character Customization:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>Configure All</a>"
-			if(vice_onboarding)
-				dat += " <a href='?_src_=prefs;preference=vices_menu;task=input' style='color:#f1d669;font-weight:bold;'><small style='margin-left:6px;border:1px solid currentColor;padding:0 3px;'>PICK A VICE</small></a>"
-			dat += "<BR>"
+			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
+			dat += "<b style='color:#9b3131'>Character Loadout:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
 			dat += "<b>Faith:</b> <a href='?_src_=prefs;preference=faith;task=input'>[selected_faith?.name || "FUCK!"]</a><BR>"
 			dat += "<b>Patron:</b> <a href='?_src_=prefs;preference=patron;task=input'>[selected_patron?.name || "FUCK!"]</a><BR>"
@@ -1221,11 +1331,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			dat += "<b>Unrevivable:</b> <a href='?_src_=prefs;preference=dnr;task=input'>[dnr_pref ? "Yes" : "No"]</a><BR>"
 
-			dat += "<b>Be a Familiar:</b><a href='?_src_=prefs;preference=familiar_prefs;task=input'>Familiar Preferences</a><br>"
-
-			dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[preferred_map || "No Preference"]</a><br>"
-
-			dat += "<br><b>Gnoll Customization:</b><a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a>"
+			dat += "<br><b style='color:#9b3131'>Sub-Character Customization:</b><br>"
+			dat += "<a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a><br>"
+			dat += "<a href='?_src_=prefs;preference=dragon_customization;task=input'>Dragon Preferences</a><br>"
+			dat += "<a href='?_src_=prefs;preference=familiar_prefs;task=input'>Familiar Preferences</a><br>"
+			dat += "<a href='?_src_=prefs;preference=werewolf_customization;task=input'>Werewolf Preferences</a><br>"
 
 /*
 			dat += "<br><br><b>Special Names:</b><BR>"
@@ -1334,6 +1444,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			// Rumours / Gossip
 			dat += "<br><b>Rumours & Noble Gossip:</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><br><a href='?_src_=prefs;preference=rumour;task=input'>Set Rumours</a><a href='?_src_=prefs;preference=gossip;task=input'>Set Gossip</a><a href='?_src_=prefs;preference=rumour_preview;task=input'><i>Preview</i></a>"
+			dat += "<br><b>Secrets:</b> [character_sheet_feature_link("antagonist_secrets", "?_src_=prefs;preference=antagonist_secret;task=input", "Set optional secrets for certain antagonists.")] <a href='?_src_=prefs;preference=antagonist_secret_preview;task=input'><i>Preview</i></a>"
 
 			dat += "<br><b>ERP Preferences:</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><a href='?_src_=prefs;preference=erpprefs;task=input'>Change</a>"
 			dat += "<br><b>Song:</b> <a href='?_src_=prefs;preference=ooc_extra;task=input'>Change URL</a>"
@@ -1421,28 +1532,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 //			if (CONFIG_GET(string/default_view) != CONFIG_GET(string/default_view_square))
 //				dat += "<b>Widescreen:</b> <a href='?_src_=prefs;preference=widescreenpref'>[widescreenpref ? "Enabled ([CONFIG_GET(string/default_view)])" : "Disabled ([CONFIG_GET(string/default_view_square)])"]</a><br>"
 
-/*			if (CONFIG_GET(flag/maprotation))
-				var/p_map = preferred_map
-				if (!p_map)
-					p_map = "Default"
-					if (config.defaultmap)
-						p_map += " ([config.defaultmap.map_name])"
-				else
-					if (p_map in config.maplist)
-						var/datum/map_config/VM = config.maplist[p_map]
-						if (!VM)
-							p_map += " (No longer exists)"
-						else
-							p_map = VM.map_name
-					else
-						p_map += " (No longer exists)"
-				if(CONFIG_GET(flag/preference_map_voting))
-					dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[p_map]</a><br>"
-*/
-
 //			dat += "<b>Play Lobby Music:</b> <a href='?_src_=prefs;preference=lobby_music'>[(toggles & SOUND_LOBBY) ? "Enabled":"Disabled"]</a><br>"
 
-			dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[preferred_map || "Default"]</a><br>"
 			dat += "</td><td width='300px' height='300px' valign='top'>"
 
 			dat += "<h2>Special Role Settings</h2>"
@@ -1577,10 +1668,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(istype(N))
 		villains_link = "<a href='byond://?src=[REF(N)];villains=1'><b><font color='red'>VILLAINS</font></b></a>"
 	var/close_link = "<a href='?_src_=prefs;preference=close_prefs'><b>CLOSE</b></a>"
+	var/sheet_action_style = character_sheet ? " style='color:red'" : ""
 	var/undo_link
 	if(!IsGuestKey(user.key))
-		dat += "<a href='?_src_=prefs;preference=save'>Save</a><br>"
-		undo_link = "<a href='?_src_=prefs;preference=load'>Undo</a>"
+		dat += "<a href='?_src_=prefs;preference=save'[sheet_action_style]>Save</a><br>"
+		undo_link = "<a href='?_src_=prefs;preference=load'[sheet_action_style]>Undo</a>"
 	if(character_sheet && villains_link)
 		dat += "<div style='display:flex;align-items:baseline'>"
 		dat += "<div style='width:33.333%'>[undo_link]</div>"
@@ -1736,6 +1828,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		used_name = job.f_title
 	var/requirement = job_preference_requirement(user, job)
 	var/list/row = list("id" = rank, "name" = used_name, "requirement" = requirement)
+	if(rank == ROLE_WILD_FAMILIAR)
+		row["opens_familiar_setup"] = TRUE
 	if(requirement)
 		return row
 
@@ -1788,6 +1882,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if("replay")
 			ResetLastClass(user)
 			return TRUE
+		if("familiar_setup")
+			if(isnewplayer(user))
+				familiar_prefs?.fam_show_ui(user)
+			return FALSE
 		if("priority", "details", "ban_details")
 			if(!istext(params["job"]) || !SSjob)
 				return FALSE
@@ -2003,6 +2101,26 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
 
+/proc/divine_event_god_types()
+	var/static/list/gods = subtypesof(/datum/patron/divine) + subtypesof(/datum/patron/inhumen) + list(/datum/patron/old_god)
+	return gods
+
+/datum/preferences/proc/show_storyteller_selection(mob/user)
+	var/list/dat = list("<p>Choose which gods can select you for God's Chosen quests and Divine Interventions.</p>")
+	dat += "<table style='width:100%'>"
+	for(var/god_type in divine_event_god_types())
+		var/datum/patron/god = GLOB.patronlist[god_type]
+		if(!god)
+			continue
+		var/god_href = url_encode("[god_type]")
+		dat += "<tr><td>[god.name]</td><td style='text-align:right'><a href='?_src_=prefs;preference=storyteller_selection;task=toggle;god=[god_href]'>[(god_type in disabled_divine_event_gods) ? "Disabled" : "Enabled"]</a></td></tr>"
+	dat += "</table><br><center><a href='?_src_=prefs;preference=storyteller_selection;task=close'>Done</a></center>"
+
+	var/datum/browser/noclose/popup = new(user, "storyteller_selection", "<div align='center'>Storyteller Selection</div>", 380, 680)
+	popup.set_window_options("can_close=0")
+	popup.set_content(dat.Join())
+	popup.open(FALSE)
+
 /datum/preferences/proc/toggle_villain_selection(mob/user, role)
 	var/antagonist_type = GLOB.special_roles_rogue[role]
 	if(!antagonist_type || is_banned_from(user.ckey, list(ROLE_SYNDICATE, role)))
@@ -2017,7 +2135,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/preferences/proc/villain_selection_details(role)
 	var/static/list/roles_with_job_details = list(ROLE_GNOLL, ROLE_DRAGON, ROLE_ASSASSIN)
 	var/static/list/variants = list(
-		ROLE_PREBEL = list(/datum/antagonist/prebel/head),
 		ROLE_ASPIRANT = list(/datum/antagonist/aspirant/supporter, /datum/antagonist/aspirant/loyalist),
 		ROLE_WEREWOLF = list(/datum/antagonist/werewolf/lesser),
 	)
@@ -2101,13 +2218,101 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(ishuman(user))
 		var/mob/living/carbon/human/actor = user
 		var/mob/living/carbon/human/H = actor.get_shapeshift_owner()
-		if(H && !H.roleplay_ad_is_gnoll && H.roleplay_ad_slot == ad_slot && H.roleplay_ad_owner == parent?.ckey)
+		if(H && H.roleplay_ad_form == GALLERY_FORM_CHARACTER && H.roleplay_ad_slot == ad_slot && H.roleplay_ad_owner == parent?.ckey)
 			H.roleplay_ad = roleplay_ad
 			H.publish_roleplay_ad()
 	to_chat(user, span_notice(roleplay_ad ? "Roleplay ad saved." : "Saved roleplay ad cleared."))
 	return TRUE
 
+/datum/preferences/proc/edit_antagonist_secret(mob/user)
+	var/client/editor = user?.client
+	if(!editor || editor != parent || editor.prefs != src)
+		return
+	if(mark_character_sheet_feature_seen("antagonist_secrets"))
+		refresh_character_sheet_if_open(user)
+	var/edit_revision = ++antagonist_secret_edit_revision
+	var/audience = tgui_input_list(user, "Who should know this secret?", "Secrets", GLOB.antagonist_secret_roles.Copy(), window_height = 420)
+	if(!(audience in GLOB.antagonist_secret_roles) || QDELETED(user) || user.client != editor || editor.prefs != src || edit_revision != antagonist_secret_edit_revision)
+		return
+
+	var/instructions = "Only [audience] characters can recall this secret when they examine you."
+	switch(audience)
+		if("Assassin")
+			instructions = "Assassins can recall this secret when you are on their hit list."
+		if("Dreamwalker")
+			instructions = "A Dreamwalker can recall this secret while they have you marked."
+		if("Gnoll")
+			instructions = "Gnolls can recall this secret when you are marked as hunted quarry."
+	var/new_secret = tgui_input_text(user, "[instructions] Give them a short roleplay hook. You can write this as an out-of-character (OOC) note. Leave this blank to clear it.", "[audience] Secret", antagonist_secrets?[audience], max_length = MAX_ANTAGONIST_SECRET_LENGTH, multiline = TRUE, encode = FALSE, bigmodal = TRUE, count_unicode_characters = TRUE)
+	if(!istext(new_secret) || QDELETED(user) || user.client != editor || editor.prefs != src || edit_revision != antagonist_secret_edit_revision)
+		return
+	new_secret = trim(new_secret)
+	if(length_char(new_secret) > MAX_ANTAGONIST_SECRET_LENGTH)
+		to_chat(user, span_warning("Secrets can be up to [MAX_ANTAGONIST_SECRET_LENGTH] characters."))
+		return
+	if(length(new_secret))
+		LAZYSET(antagonist_secrets, audience, new_secret)
+	else
+		LAZYREMOVE(antagonist_secrets, audience)
+	to_chat(user, span_notice("Secret updated. Save your character to keep the change."))
+
+/datum/preferences/proc/get_voice_pack_preview_clip()
+	var/datum/voicepack/pack
+	var/pack_type = GLOB.voice_packs_list[voice_pack]
+	if(ispath(pack_type, /datum/voicepack))
+		pack = new pack_type()
+	else
+		var/use_feminine_voice = voice_type ? voice_type != VOICE_TYPE_MASC : gender == FEMALE
+		var/default_pack = pref_species?.soundpack_m
+		if(use_feminine_voice && pref_species?.soundpack_f)
+			default_pack = pref_species.soundpack_f
+		if(istype(default_pack, /datum/voicepack))
+			pack = default_pack
+		else if(ispath(default_pack, /datum/voicepack))
+			pack = new default_pack()
+		else
+			pack = use_feminine_voice ? new /datum/voicepack/female : new /datum/voicepack/male
+
+	var/static/list/common_samples = list("laugh", "chuckle", "sigh", "grumble", "gasp", "groan", "pain", "moan", "painmoan", "whimper")
+	var/static/list/signature_samples = list(
+		/datum/voicepack/female/elf = "hmm",
+		/datum/voicepack/female/harpy = "trill",
+		/datum/voicepack/male/harpy = "trill",
+		/datum/voicepack/female/tabaxi = "meow",
+		/datum/voicepack/male/tabaxi = "meow",
+		/datum/voicepack/female/rotman = "idle",
+		/datum/voicepack/male/rotman = "idle",
+		/datum/voicepack/werewolf = "idle",
+	)
+	var/list/samples = common_samples.Copy()
+	var/signature_sample = signature_samples[pack.type]
+	if(signature_sample && !(signature_sample in samples))
+		samples += signature_sample
+	shuffle_inplace(samples)
+	var/modifier = age == AGE_OLD ? "old" : null
+	for(var/emote in samples)
+		var/clip = pack.get_sound(emote, modifier)
+		if(islist(clip))
+			clip = length(clip) ? pick(clip) : null
+		if(isfile(clip))
+			return clip
+	return null
+
+/datum/preferences/proc/preview_voice_pack(mob/user)
+	if(!user?.client || user.client != parent || !COOLDOWN_FINISHED(src, voice_pack_preview))
+		return
+	COOLDOWN_START(src, voice_pack_preview, 0.5 SECONDS)
+	var/clip = get_voice_pack_preview_clip()
+	if(!isfile(clip))
+		return
+	var/sound/sample = sound(clip, wait = 0, channel = CHANNEL_VOICE_PACK_PREVIEW, volume = at_overall(mastervol) * 0.7)
+	sample.frequency = clamp(isnum(voice_pitch) && voice_pitch ? voice_pitch : 1, MIN_VOICE_PITCH, MAX_VOICE_PITCH)
+	SEND_SOUND(parent, sample)
+
 /datum/preferences/proc/process_link(mob/user, list/href_list)
+	if(href_list["preference"] == "voicepack_preview")
+		preview_voice_pack(user)
+		return
 	if(href_list["preference"] == "dismiss_vice_onboarding")
 		finish_vice_onboarding(user)
 		return
@@ -2154,6 +2359,25 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				SetAntag(user)
 			else
 				SetAntag(user)
+	else if(href_list["preference"] == "storyteller_selection")
+		if(!user?.client || user.client != parent || parent.prefs != src)
+			return
+		switch(href_list["task"])
+			if("close")
+				user << browse(null, "window=storyteller_selection")
+			if("toggle")
+				var/god_type = text2path(href_list["god"])
+				if(!(god_type in divine_event_god_types()))
+					return
+				if(god_type in disabled_divine_event_gods)
+					disabled_divine_event_gods -= god_type
+				else
+					disabled_divine_event_gods += god_type
+				save_preferences()
+				show_storyteller_selection(user)
+			if("menu")
+				show_storyteller_selection(user)
+		return TRUE
 	else if(href_list["preference"] == "tgui_ui_prefs")
 		tgui_pref = !tgui_pref
 	else if(href_list["preference"] == "triumphs")
@@ -2428,23 +2652,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						ResetJobs()
 						to_chat(user, "<font color='red'>Classes reset.</font>")
 
-				if("map_preference")
-					var/list/available_maps = list("Default")
-
-					for(var/map_name in config.maplist)
-						available_maps += map_name
-
-					var/new_map = tgui_input_list(user, "Choose your preferred map.", "MAP PREFERENCE", available_maps)
-
-					if(new_map)
-						if(new_map == "Default")
-							preferred_map = null
-						else
-							preferred_map = new_map
-
-						to_chat(user, span_notice("Preferred map set to: [new_map]"))
-
-					return
 				// LETHALSTONE EDIT: add pronouns
 				if ("pronouns")
 					var pronouns_input = tgui_input_list(user, "Choose your character's pronouns", "PRONOUNS", GLOB.pronouns_list)
@@ -2496,7 +2703,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 					var/datum/species/editing_species = pref_species
 					var/editing_slot = default_slot
-					var/new_taur_type = tgui_input_list(user, "Choose your character's taur body", "TAUR BODY", taur_selection)
+					var/help_text = "A taur's legs and feet share one limb with [/obj/item/bodypart/taur::max_damage] base health. If it is disabled, both legs stop working."
+					var/new_taur_type = tgui_input_list(user, "Choose your character's taur body.", "TAUR BODY", taur_selection, description = help_text)
 					if(!user?.client || user.client != parent || pref_species != editing_species || default_slot != editing_slot)
 						return
 					if(!new_taur_type)
@@ -2678,19 +2886,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						voice_pitch = new_voice_pitch
 
 				if("barksound")
-					var/list/woof_woof = list()
-					for(var/path in GLOB.bark_list)
-						var/datum/bark/B = GLOB.bark_list[path]
-						if(initial(B.ignore))
-							continue
-						if(initial(B.ckeys_allowed))
-							var/list/allowed = initial(B.ckeys_allowed)
-							if(!allowed.Find(user.client.ckey))
-								continue
-						woof_woof[initial(B.name)] = initial(B.id)
-					var/new_bork = input(user, "Choose your desired vocal bark", "Character Preference") as null|anything in woof_woof
-					if(new_bork)
-						bark_id = woof_woof[new_bork]
+					var/new_bark = pick_vocal_bark(user, "Character Preference")
+					if(new_bark)
+						bark_id = new_bark
 						var/datum/bark/B = GLOB.bark_list[bark_id] //Now we need sanitization to take into account bark-specific min/max values
 						bark_speed = round(clamp(bark_speed, initial(B.minspeed), initial(B.maxspeed)), 1)
 						bark_pitch = clamp(bark_pitch, initial(B.minpitch), initial(B.maxpitch))
@@ -2715,21 +2913,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						bark_variance = clamp(borkset, initial(B.minvariance), initial(B.maxvariance))
 
 				if("barkpreview")
-					if(SSticker.current_state == GAME_STATE_STARTUP) //Timers don't tick at all during game startup, so let's just give an error message
-						to_chat(user, "<span class='warning'>Bark previews can't play during initialization!</span>")
-						return
-					if(!COOLDOWN_FINISHED(src, bark_previewing))
-						return
-					if(!parent || !parent.mob)
-						return
-					COOLDOWN_START(src, bark_previewing, (5 SECONDS))
-					var/atom/movable/barkbox = new(get_turf(parent.mob))
-					barkbox.set_bark(bark_id)
-					var/total_delay = 0
-					for(var/i in 1 to (round((32 / bark_speed)) + 1))
-						addtimer(CALLBACK(barkbox, TYPE_PROC_REF(/atom/movable, bark), list(parent.mob), 7, 70, BARK_DO_VARY(bark_pitch, bark_variance)), total_delay)
-						total_delay += rand(DS2TICKS(bark_speed/4), DS2TICKS(bark_speed/4) + DS2TICKS(bark_speed/4)) TICKS
-					QDEL_IN(barkbox, total_delay)
+					preview_vocal_bark(user, bark_id, bark_speed, bark_pitch, bark_variance)
 
 				if("highlight_color")
 					var/new_color = color_pick_sanitized(user, "Choose your character's nickname highlight color:", "Character Preference","#"+highlight_color)
@@ -2845,6 +3029,16 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					to_chat(user, span_notice("Successfully updated Noble Gossip"))
 					log_game("[user] has set their noble gossip'.")
 
+				if("antagonist_secret")
+					edit_antagonist_secret(user)
+
+				if("antagonist_secret_preview")
+					var/secret_preview = format_antagonist_secrets(antagonist_secrets)
+					var/datum/browser/noclose/popup = new(user, "antagonist_secrets_preview", "Secrets Preview", 480, 300)
+					popup.set_content(length(secret_preview) ? secret_preview : "You have no secrets set.")
+					popup.open(FALSE)
+					return
+
 				if("nsfwflavortext")
 					skip_preview = FALSE
 					to_chat(user, "<span class='notice'>["<span class='bold'>NSFW Flavortext can be used for setting things like body descriptions and other physical details that may be conisdered explicit.</span>"]</span>")
@@ -2957,10 +3151,17 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					log_game("[user] has set their song title.")
 
 				if("familiar_prefs")
-					familiar_prefs.fam_show_ui()
+					familiar_prefs.fam_show_ui(user)
 
 				if("gnoll_prefs")
 					gnoll_prefs.gnoll_show_ui(user)
+
+				if("dragon_customization")
+					var/datum/preferences/form_customization/dragon/form = get_form_customization(/datum/preferences/form_customization/dragon)
+					form.show_champion_form(user)
+				if("werewolf_customization")
+					var/datum/preferences/form_customization/werewolf/form = get_form_customization(/datum/preferences/form_customization/werewolf)
+					form.show_champion_form(user)
 
 				if("species")
 					var/list/species = list()
@@ -3187,21 +3388,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					var/department = input(user, "Choose your preferred security department:", "Security Departments") as null|anything in GLOB.security_depts_prefs
 					if(department)
 						prefered_security_department = department
-
-				if ("preferred_map")
-					var/maplist = list()
-					var/no_preference = "No Preference"
-					for(var/M in config.maplist)
-						var/datum/map_config/VM = config.maplist[M]
-
-						if(!VM.votable)
-							continue
-
-						maplist[VM.map_name] = VM.map_name
-					maplist[no_preference] = null
-					var/pickedmap = input(user, "Choose a map to vote for automatically when you do not cast a ballot and auto-voting is enabled.", "Character Preference")  as null|anything in sortList(maplist)
-					if (pickedmap)
-						preferred_map = maplist[pickedmap]
 
 				if ("clientfps")
 					var/desiredfps = input(user, "Choose your desired fps. (0 = synced with server tick rate (currently:[world.fps]))", "Character Preference", clientfps)  as null|num
@@ -3582,13 +3768,20 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	return FALSE
 
 
-/datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, dragon_special_race = FALSE, keep_name = FALSE)
+/datum/preferences/proc/apply_saved_free_use(mob/living/carbon/human/character)
+	if(character.sexcon && free_use_default)
+		character.sexcon.freeuse = TRUE
+
+/datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, dragon_special_race = FALSE, keep_name = FALSE, apply_free_use_default = TRUE)
+	if(apply_free_use_default)
+		apply_saved_free_use(character)
+
 	if(skip_normal_prefs)
 		// Gnoll ads use the separate gnoll preferences, never the normal slot's ad.
 		character.roleplay_ad = gnoll_prefs?.roleplay_ad
 		character.roleplay_ad_slot = default_slot
 		character.roleplay_ad_owner = parent?.ckey
-		character.roleplay_ad_is_gnoll = TRUE
+		character.roleplay_ad_form = GALLERY_FORM_GNOLL
 		// For gnolls spawning from a non-gnoll base slot, we must not apply any base-slot state.
 		// Set species to gnoll immediately so advclass check_requirements can read dna.species.type.
 		character.set_species(/datum/species/gnoll, icon_update = FALSE)
@@ -3641,7 +3834,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	character.age = age
 	character.dna.features = features.Copy()
 	character.gender = gender
+	var/datum/preferences/form_customization/dragon/dragon_form
 	if(dragon_special_race)
+		dragon_form = get_form_customization(/datum/preferences/form_customization/dragon)
+		character.gender = dragon_form.form_body_type || gender
 		character.set_species(/datum/species/dragon, icon_update = FALSE, pref_load = src)
 	else
 		character.set_species(chosen_species, icon_update = FALSE, pref_load = src)
@@ -3663,10 +3859,13 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				else if(firstspace == name_length)
 					real_name += "[pick(GLOB.last_names)]"
 
-		if(real_name in GLOB.chosen_names)
-			character.real_name = pref_species.random_name(gender)
+		var/chosen_name = real_name
+		if(dragon_form?.form_name && !CONFIG_GET(flag/force_random_names) && (!parent || (!is_banned_from(parent.ckey, "Appearance") && !check_nameban(parent.ckey) && parent.blacklisted() != 1)))
+			chosen_name = dragon_form.form_name
+		if(chosen_name in GLOB.chosen_names)
+			character.real_name = dragon_form ? character.dna.species.random_name(character.gender) : pref_species.random_name(gender)
 		else
-			character.real_name = real_name
+			character.real_name = chosen_name
 		character.name = character.real_name
 		character.pref_base_name = character.real_name
 	if(!character_setup)
@@ -3682,20 +3881,15 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	character.highlight_color = highlight_color
 	character.nickname = nickname
 
-	if(character.sexcon && free_use_default)
-		character.sexcon.freeuse = TRUE
-
 	character.eye_color = eye_color
-	var/origin_lang = FALSE
-	if(origin && origin.origin_language)
-		origin_lang = TRUE
-	if(!origin_lang && extra_language && extra_language != "None")
-		character.grant_language(extra_language)
-	if(extra_language_1 && extra_language_1 != "None")
-		character.grant_language(extra_language_1)
-	if(extra_language_2 && extra_language_2 != "None")
-		character.grant_language(extra_language_2)
-	character.voice_color = voice_color
+	if(!dragon_special_race)
+		if(!origin?.origin_language && extra_language && extra_language != "None")
+			character.grant_language(extra_language)
+		if(extra_language_1 && extra_language_1 != "None")
+			character.grant_language(extra_language_1)
+		if(extra_language_2 && extra_language_2 != "None")
+			character.grant_language(extra_language_2)
+	character.voice_color = dragon_form?.form_voice_color || voice_color
 	character.voice_pitch = voice_pitch
 	var/obj/item/organ/eyes/organ_eyes = character.getorgan(/obj/item/organ/eyes)
 	if(organ_eyes)
@@ -3757,12 +3951,12 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	for(var/trait in origin?.origin_traits)
 		ADD_TRAIT(character, trait, ORIGIN_TRAIT)
 
-	character.statpack = statpack
+	character.statpack = dragon_form ? dragon_form.statpack : statpack
 
 	character.flavortext = flavortext
 
 	character.ooc_notes = ooc_notes
-	character.roleplay_ad_is_gnoll = FALSE
+	character.roleplay_ad_form = GALLERY_FORM_CHARACTER
 	character.roleplay_ad = roleplay_ad
 	character.roleplay_ad_slot = default_slot
 	character.roleplay_ad_owner = parent?.ckey
@@ -3770,6 +3964,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	// Rumours / Noble gossip
 	character.rumour = rumour
 	character.noble_gossip = noble_gossip
+	character.antagonist_secrets = antagonist_secrets?.Copy()
 
 	character.nsfwflavortext = nsfwflavortext
 
@@ -3792,9 +3987,12 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	character.song_title = song_title
 
 	character.song_artist = song_artist
+	if(dragon_form)
+		dragon_form.apply_champion_profile(character)
+		character.apply_form_anatomy(src, dragon_form.form_anatomy)
 	// LETHALSTONE ADDITION BEGIN: additional customizations
 
-	character.pronouns = pronouns
+	character.pronouns = dragon_form?.form_pronouns || pronouns
 	character.voice_type = voice_type
 
 	// LETHALSTONE ADDITION END

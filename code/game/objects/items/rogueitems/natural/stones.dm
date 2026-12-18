@@ -144,6 +144,21 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 	sharpening_factor = 12
 	spark_chance = 35
 
+/obj/item/natural/stone/enduring
+	name = "ENDURING stone"
+	desc = "A stone manifested out of sheer force of WILL. Mundane in appearance, yet hefty with its caster's FAITH."
+	force = 10
+	throwforce = 25
+	magic_power = 5
+	sharpening_factor = 10
+	spark_chance = 80
+	is_silver = TRUE //hilarious
+
+/obj/item/natural/stone/enduring/stone_lore()
+	. = ..()
+	name = "ENDURING stone"
+	magic_power = 15
+
 /obj/item/natural/stone/Initialize(mapload)
 	. = ..()
 	stone_lore()
@@ -281,7 +296,7 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 	desc = stone_desc
 	force += bonus_force // This will result in a stone that has only 40 max at a extremely low chance damage at this time of this PR.
 	throwforce += bonus_force // It gets added to throw damage too
-	possible_item_intents = given_intent_list // And heres ur new extra intents too
+	possible_item_intents = given_intent_list
 
 /obj/item/natural/stone/attackby(obj/item/W, mob/living/user, params)
 	user.changeNext_move(CLICK_CD_MELEE)
@@ -348,41 +363,54 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 	else
 		..()
 
-//rock munching
 /obj/item/natural/stone/attack(mob/living/M, mob/user)
-	testing("attack")
-	if(!user.cmode)
-
-		if(M.construct)
-			var/healydoodle = magic_power+1
-			M.apply_status_effect(/datum/status_effect/buff/rockmuncher, healydoodle)
-			qdel(src)
-			if(M == user)
-				user.visible_message(span_notice("[user] presses the stone to [user]'s body, and it is absorbed."), span_notice("I absorb the stone."))
-			else
-				user.visible_message(span_notice("[user] presses the stone to [M]'s body, and it is absorbed."), span_notice("I press the stone to [M], and it is absorbed."))
-
-		if(iskobold(M))
-			if(M == user)
-				user.visible_message(span_warning("[user] is attempting to eat [src]!"), span_warning("I begin to eat [src]!"))
-			else
-				user.visible_message(span_warning("[user] begins to force [M] to eat [src]!"), span_warning("I attempt to force [M] to eat [src]!"))
-			if(do_after(user, 40))
-				M.reagents.add_reagent(/datum/reagent/consumable/nutriment, magic_power*1.2)
-				var/healydoodle_again = magic_power+1
-				M.apply_status_effect(/datum/status_effect/buff/rockmuncher_lesser, healydoodle_again)
-				playsound(get_turf(src), 'modular_azurepeak/sound/spellbooks/icicle.ogg', 100)
-				qdel(src)
-				if(M == user)
-					user.visible_message(span_danger("[user] eats [src]!"), span_danger("I devour [src]!"))
-				else
-					user.visible_message(span_danger("[user] forces [M] to eat [src]!"), span_danger("I force [M] to eat [src]!"))
-
-
-		else // if theyre not either a construct or kobold, and we're not in cmode, beat them 2 death with rocks.
-			return ..()
-	else // if we're in cmode, beat them to death with rocks.
+	if(user.cmode)
 		return ..()
+	if(istype(src, /obj/item/natural/stone/sending) && (M.construct || iskobold(M)))
+		to_chat(user, span_warning("A sending stone cannot be absorbed or eaten."))
+		return TRUE
+	if(M.construct)
+		if(!try_brace_construct_integrity(M, user))
+			repair_construct_with_stone(M, user)
+		return
+	if(!iskobold(M))
+		return ..()
+
+	if(M == user)
+		user.visible_message(span_warning("[user] is attempting to eat [src]!"), span_warning("I begin to eat [src]!"))
+	else
+		user.visible_message(span_warning("[user] begins to force [M] to eat [src]!"), span_warning("I attempt to force [M] to eat [src]!"))
+	if(do_after(user, 40))
+		M.reagents.add_reagent(/datum/reagent/consumable/nutriment, magic_power*1.2)
+		var/healydoodle_again = magic_power+1
+		M.apply_status_effect(/datum/status_effect/buff/rockmuncher_lesser, healydoodle_again)
+		playsound(get_turf(src), 'modular_azurepeak/sound/spellbooks/icicle.ogg', 100)
+		qdel(src)
+		if(M == user)
+			user.visible_message(span_danger("[user] eats [src]!"), span_danger("I devour [src]!"))
+		else
+			user.visible_message(span_danger("[user] forces [M] to eat [src]!"), span_danger("I force [M] to eat [src]!"))
+
+/obj/item/natural/stone/proc/repair_construct_with_stone(mob/living/target, mob/user)
+	if(target.stat == DEAD || user.stat != CONSCIOUS)
+		return
+	if(GetComponent(/datum/component/quest_object))
+		to_chat(user, span_warning("[src] is marked for a quest and should not be absorbed."))
+		return
+	if(target.has_status_effect(/datum/status_effect/buff/rockmuncher))
+		to_chat(user, span_notice((target == user ? "My frame is still absorbing the last mineral." : "[target]'s frame is still absorbing the last mineral.")))
+		return
+	if(!target.can_repair_construct_frame() && !target.can_recharge_construct_core())
+		to_chat(user, span_notice((target == user ? "My frame has no need of a stone right now." : "[target]'s frame has no need of a stone right now.")))
+		return
+	if(!target.apply_status_effect(/datum/status_effect/buff/rockmuncher, magic_power))
+		return
+	target.energy_add(5 + 10 * max(0, magic_power), award_athletics_xp = FALSE)
+	if(target == user)
+		user.visible_message(span_notice("[user] presses the stone to [user]'s body, and it is absorbed."), span_notice("I absorb the stone."))
+	else
+		user.visible_message(span_notice("[user] presses the stone to [target]'s body, and it is absorbed."), span_notice("I press the stone to [target], and it is absorbed."))
+	qdel(src)
 
 /obj/item/natural/rock
 	name = "boulder"

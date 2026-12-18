@@ -64,6 +64,9 @@
 	var/intent_intdamage_factor = 1
 	/// Null retains BD's item modifier; selected tool intents override it.
 	var/demolition_mod = null
+	/// Limits used by individual weapon intents after damage modifiers.
+	var/min_intent_damage = 0
+	var/max_intent_damage = INFINITY
 	/// Changes the item's attack type ("blunt" - area-pressure attack, "slash" - line-pressure attack, "stab" - point-pressure attack)
 	var/item_d_type = "blunt"
 	var/charging_slowdown = 0
@@ -234,6 +237,13 @@
 
 	to_chat(user, "[inspec.Join()]")
 
+/// Combine weapon and intent wear modifiers as used by worn armor.
+/datum/intent/proc/get_integrity_damage_factor()
+	var/higher = max(masteritem?.intdamage_factor, intent_intdamage_factor)
+	if(higher > 1)
+		return higher
+	return min(masteritem?.intdamage_factor, intent_intdamage_factor, 1)
+
 /datum/intent/proc/get_chargetime()
 	if(chargetime)
 		return chargetime
@@ -359,6 +369,10 @@
 	no_attack = TRUE
 	releasedrain = 0
 	blade_class = BCLASS_PUNCH
+
+/datum/intent/use/feed_construct
+	name = "feed"
+	desc = "Feed this fuel to a Construct or Doll."
 
 /datum/intent/give
 	name = "give"

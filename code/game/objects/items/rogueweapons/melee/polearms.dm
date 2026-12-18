@@ -647,7 +647,7 @@
 	name = "enduring spear"
 	desc = "An ornate spear, its silver tarnished by neglect. HE still guides the faithful's hand, if not this weapon."
 	icon_state = "psyspear"
-	force = 15
+	force = 25
 	force_wielded = 25
 	is_silver = FALSE
 	smeltresult = /obj/item/ingot/steel
@@ -730,8 +730,8 @@
 	unenchantable = TRUE
 	possible_item_intents = list(SPEAR_THRUST_1H, SPEAR_CUT_1H)
 	gripped_intents = list(SPEAR_THRUST, SPEAR_CUT, /datum/intent/spear/cut/bardiche/cleave, /datum/intent/spear/cut/glaive/sweep)
-	max_blade_int = 300
-	max_integrity = 400
+	max_blade_int = 250
+	max_integrity = 300
 	force = 30
 	force_wielded = 35
 	wdefense = 9
@@ -1104,7 +1104,7 @@
 /obj/item/rogueweapon/halberd/blacksteel/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -1275,7 +1275,7 @@
 /obj/item/rogueweapon/eaglebeak/blacksteel/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -1345,7 +1345,7 @@
 /obj/item/rogueweapon/spear/bronze/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -1377,7 +1377,7 @@
 /obj/item/rogueweapon/spear/bronze/winged/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -1529,8 +1529,8 @@
 	unenchantable = TRUE
 	force = 20
 	force_wielded = 40
-	max_blade_int = 500
-	max_integrity = 500
+	max_blade_int = 350
+	max_integrity = 400
 
 /obj/item/rogueweapon/greatsword/zizo/Initialize(mapload)
 	. = ..()
@@ -1938,7 +1938,7 @@
 /obj/item/rogueweapon/spear/otava
 	name = "banner of Otava"
 	desc = "A banner carrying the colors of the Principality of Otava, turned into a formidable steel pike. \
-	Only seen held by the most loyal of the Otavan Holy See's men."
+	Only seen held by the most loyal of the Otavan Orthodoxy's men."
 	icon = 'icons/roguetown/weapons/polearms64.dmi'
 	icon_state = "standard"
 	force = 15	//ideally, two-hands
@@ -1952,7 +1952,7 @@
 /obj/item/rogueweapon/spear/otava/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		pic.color = "#FFA500"
 		add_overlay(pic)
@@ -2031,7 +2031,7 @@
 /obj/item/rogueweapon/spear/lance/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -2265,8 +2265,8 @@
 	if(attack_type == THROWN_PROJECTILE_ATTACK)
 		if(istype(hitby, /obj/item))
 			I = hitby
-		if(I?.thrownby)
-			attacker = I.thrownby
+		if(I?.get_thrownby())
+			attacker = I.get_thrownby()
 	if(attack_type == PROJECTILE_ATTACK)
 		var/obj/projectile/P = hitby
 		if(P?.firer)

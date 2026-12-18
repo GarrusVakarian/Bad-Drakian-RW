@@ -57,7 +57,7 @@
 	H.adjust_blindness(-3)
 	shoes = /obj/item/clothing/shoes/roguetown/simpleshoes
 	gloves = /obj/item/clothing/gloves/roguetown/leather
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	belt_contents = list(/obj/item/roguekey/crafterguild = 1)
 	backr = /obj/item/storage/backpack/rogue/satchel
 	backpack_contents = list(

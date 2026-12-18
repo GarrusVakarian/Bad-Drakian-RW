@@ -191,8 +191,171 @@
 		return if_no_face
 	return real_name
 
+GLOBAL_LIST_INIT(unknown_examine_names, list("Unknown", "Unknown Man", "Unknown Woman"))
+
+/// The name shown in the examine header after its face-visibility checks.
+/mob/living/carbon/human/proc/get_examine_display_name(mob/viewer)
+	if(name in GLOB.unknown_examine_names)
+		return name
+	if(isobserver(viewer))
+		return real_name
+	if(HAS_TRAIT(src, TRAIT_SCARRED))
+		var/descriptor_name = get_anonymous_descriptor_name(get_mob_descriptors())
+		return descriptor_name || "Unknown [(gender == FEMALE) ? "Woman" : "Man"]"
+	return name
+
+GLOBAL_LIST_INIT(antagonist_secret_roles, list(
+	"Assassin" = /datum/antagonist/assassin,
+	"Bandit" = /datum/antagonist/bandit,
+	"Dreamwalker" = /datum/antagonist/dreamwalker,
+	"Gnoll" = /datum/antagonist/gnoll,
+	"Rebel" = /datum/antagonist/prebel,
+	"Vampire" = /datum/antagonist/vampire,
+	"Werewolf" = /datum/antagonist/werewolf,
+	"Wretch" = /datum/antagonist/wretch,
+))
+
+/// Use the same current visibility and role checks for the examine entry and its chat link.
+/mob/living/carbon/human/proc/get_examine_antagonist_secrets(mob/living/carbon/human/viewer)
+	if(!length(antagonist_secrets) || !istype(viewer) || viewer == src || !viewer.client || viewer.stat == DEAD)
+		return null
+	var/datum/mind/viewer_mind = viewer.mind
+	if(!length(viewer_mind?.antag_datums) || viewer_mind.current != viewer)
+		return null
+	if(!isturf(loc) || !isturf(viewer.loc) || invisibility > viewer.see_invisible || is_blind(viewer))
+		return null
+	if(get_face_name("") != real_name || HAS_TRAIT(viewer, TRAIT_PROSOPAGNOSIA))
+		return null
+
+	var/list/readable
+	for(var/audience in antagonist_secrets)
+		if(!viewer_mind.has_antag_datum(GLOB.antagonist_secret_roles[audience]))
+			continue
+		switch(audience)
+			if("Assassin")
+				if(!HAS_TRAIT(src, TRAIT_ASSASSIN_TARGET))
+					continue
+			if("Dreamwalker")
+				var/datum/component/dreamwalker_mark/mark = viewer.GetComponent(/datum/component/dreamwalker_mark)
+				if(mark?.marked_target != src)
+					continue
+			if("Gnoll")
+				if(!HAS_TRAIT(src, TRAIT_GNOLL_HUNTED))
+					continue
+		LAZYSET(readable, audience, antagonist_secrets[audience])
+	if(length(readable) && (src in view(viewer.client.view, viewer)))
+		return readable
+	return null
+
+/// Ref numbers can be recycled after a link's datum is deleted.
+/proc/next_antagonist_recall_link_id()
+	var/static/next_id = 0
+	return ++next_id
+
+/// A short-lived, viewer-bound link created by a role action that can reveal a Secret.
+/datum/antagonist_secret_recall
+	var/audience
+	var/link_id
+	var/datum/weakref/viewer_ref
+	var/datum/weakref/role_ref
+	var/datum/weakref/target_ref
+	var/datum/weakref/marked_body_ref
+	var/datum/weakref/awe_ref
+	var/scent_revision
+	var/expires_at
+	var/required_trait
+
+/datum/antagonist_secret_recall/New(mob/living/viewer, datum/antagonist/role, mob/living/carbon/human/target, mob/living/marked_body, secret_audience, datum/coven_power/presence/awe/awe)
+	audience = secret_audience
+	link_id = next_antagonist_recall_link_id()
+	viewer_ref = WEAKREF(viewer)
+	role_ref = WEAKREF(role)
+	target_ref = WEAKREF(target)
+	marked_body_ref = WEAKREF(marked_body)
+	var/duration = 2 MINUTES
+	switch(audience)
+		if("Gnoll")
+			var/datum/antagonist/gnoll/gnoll = role
+			scent_revision = gnoll.tracked_target_revision
+			required_trait = TRAIT_GNOLL_HUNTED
+		if("Assassin")
+			RegisterSignal(marked_body, SIGNAL_REMOVETRAIT(TRAIT_ASSASSIN_TARGET), PROC_REF(revoke))
+			if(target != marked_body)
+				RegisterSignal(target, SIGNAL_REMOVETRAIT(TRAIT_ASSASSIN_TARGET), PROC_REF(revoke))
+		if("Vampire")
+			awe_ref = WEAKREF(awe)
+			duration = 30 SECONDS
+	expires_at = world.time + duration
+	RegisterSignal(viewer, list(COMSIG_LIVING_DEATH, COMSIG_MIND_TRANSFER, COMSIG_QDELETING), PROC_REF(revoke))
+	RegisterSignal(marked_body, list(COMSIG_LIVING_DEATH, COMSIG_MIND_TRANSFER, COMSIG_QDELETING), PROC_REF(revoke))
+	if(required_trait)
+		RegisterSignal(marked_body, SIGNAL_REMOVETRAIT(required_trait), PROC_REF(revoke))
+	QDEL_IN(src, duration)
+
+/datum/antagonist_secret_recall/proc/revoke()
+	SIGNAL_HANDLER
+	qdel(src)
+
+/datum/antagonist_secret_recall/proc/get_secret(mob/living/viewer, mob/living/carbon/human/target)
+	if(!istype(viewer) || QDELETED(viewer) || !viewer.client || viewer.stat == DEAD || viewer_ref.resolve() != viewer)
+		return null
+	if(QDELETED(target) || target_ref.resolve() != target || world.time >= expires_at)
+		return null
+	var/datum/antagonist/role = role_ref.resolve()
+	if(QDELETED(role) || viewer.mind?.current != viewer || viewer.mind.has_antag_datum(GLOB.antagonist_secret_roles[audience]) != role)
+		return null
+	var/mob/living/marked_body = marked_body_ref.resolve()
+	if(QDELETED(marked_body) || marked_body.stat == DEAD || (required_trait && !HAS_TRAIT(marked_body, required_trait)))
+		return null
+	switch(audience)
+		if("Gnoll")
+			var/datum/antagonist/gnoll/gnoll = role
+			if(gnoll.get_tracked_target() != marked_body || gnoll.tracked_target_revision != scent_revision || gnoll_tracking_owner(marked_body) != target)
+				return null
+		if("Assassin")
+			var/mob/living/carbon/assassin_mark = marked_body
+			if(!istype(assassin_mark) || target.get_shapeshift_actor() != assassin_mark || !get_assassin_mark_type(assassin_mark))
+				return null
+		if("Vampire")
+			var/datum/coven_power/presence/awe/awe = awe_ref?.resolve()
+			if(QDELETED(awe) || awe.owner != viewer || awe.secret_recall_ref?.resolve() != src)
+				return null
+
+	var/secret = target.antagonist_secrets?[audience]
+	return istext(secret) && length(secret) ? secret : null
+
+/datum/antagonist_secret_recall/proc/chat_link()
+	return " (<a href='?src=[REF(target_ref.resolve())];task=recall_linked_antagonist_secret;recall=[REF(src)];recall_id=[link_id]'>Recall Secrets</a>)"
+
+/proc/antagonist_secret_recall_link(mob/living/viewer, mob/living/marked_body, secret_audience)
+	if(!istype(viewer) || !viewer.client || !istype(marked_body) || viewer == marked_body || marked_body.stat == DEAD)
+		return ""
+	var/mob/living/carbon/human/target = gnoll_tracking_owner(marked_body)
+	if(!istype(target) || QDELETED(target) || target == viewer || !length(target.antagonist_secrets?[secret_audience]))
+		return ""
+	var/datum/antagonist/role = viewer.mind?.has_antag_datum(GLOB.antagonist_secret_roles[secret_audience])
+	if(!istype(role))
+		return ""
+	var/datum/antagonist_secret_recall/recall = new(viewer, role, target, marked_body, secret_audience)
+	if(!recall.get_secret(viewer, target))
+		qdel(recall)
+		return ""
+	return recall.chat_link()
+
+/proc/format_antagonist_secrets(list/secrets)
+	var/list/sections = list()
+	for(var/audience in secrets)
+		if(!(audience in GLOB.antagonist_secret_roles))
+			continue
+		var/secret_text = secrets[audience]
+		if(istext(secret_text) && length(secret_text))
+			sections += "<b>[audience]</b><br>[parsemarkdown_basic(html_encode(secret_text))]"
+	return jointext(sections, "<br><br>")
+
 /mob/living/carbon/human/proc/can_show_pq_sapling(mob/viewer)
-	if(!client?.has_pq_sapling || !viewer || name != real_name || istype(src, /mob/living/carbon/human/species/wildshape))
+	if(!client || (!client.has_pq_sapling && !client.prefs?.always_show_sapling_badge))
+		return FALSE
+	if(!viewer || name != real_name || istype(src, /mob/living/carbon/human/species/wildshape))
 		return FALSE
 	if(HAS_TRAIT(viewer, TRAIT_PROSOPAGNOSIA) || HAS_TRAIT(src, TRAIT_SCARRED))
 		return FALSE
@@ -377,9 +540,22 @@
 
 /mob/living/carbon/human/proc/do_invisibility(timeinvis)
 	animate(src, alpha = 0, time = 0 SECONDS, easing = EASE_IN)
-	src.set_invisibility_expiry(world.time + timeinvis)
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/mob/living/carbon/human, update_sneak_invis), TRUE), timeinvis)
-	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[src] fades back into view."), span_notice("You become visible again.")), timeinvis)
+	var/expires_at = world.time + timeinvis
+	set_invisibility_expiry(expires_at)
+	addtimer(CALLBACK(src, PROC_REF(finish_timed_invisibility), expires_at), timeinvis)
+
+/mob/living/carbon/human/proc/finish_timed_invisibility(expires_at)
+	if(mob_timers[MT_INVISIBILITY] != expires_at)
+		return FALSE
+	if(stat == DEAD)
+		invisibility = initial(invisibility)
+		animate(src, alpha = initial(alpha), time = 1 SECONDS, easing = EASE_IN)
+		addtimer(CALLBACK(src, PROC_REF(regenerate_icons)), 1 SECONDS)
+		sneak_faded = FALSE
+		rogue_sneaking = FALSE
+	update_sneak_invis(TRUE)
+	visible_message(span_warning("[src] fades back into view."), span_notice("You become visible again."))
+	return TRUE
 
 /mob/living/carbon/human/proc/create_walk_to(duration, mob/living/walk_to)
 	ADD_TRAIT(src, TRAIT_MOVEMENT_BLOCKED, VAMPIRE_TRAIT)

@@ -61,7 +61,7 @@
 	max_integrity = 1000
 	break_sound = 'sound/combat/hits/onstone/stonedeath.ogg'
 	attacked_sound = list('sound/combat/hits/onstone/wallhit.ogg', 'sound/combat/hits/onstone/wallhit2.ogg', 'sound/combat/hits/onstone/wallhit3.ogg')
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/sandbrick/cardinal_smooth(adjacencies)
 	roguesmooth(adjacencies)
@@ -95,7 +95,7 @@
 	break_sound = 'sound/combat/hits/onstone/stonedeath.ogg'
 	attacked_sound = list('sound/combat/hits/onstone/wallhit.ogg', 'sound/combat/hits/onstone/wallhit2.ogg', 'sound/combat/hits/onstone/wallhit3.ogg')
 	abstract_type = /turf/open/floor/rogue/citybrick
-	track_prob = 10
+	track_prob = 20
 /turf/open/floor/rogue/citybrick/Initialize()
 	. = ..()
 	dir = pick(GLOB.cardinals)
@@ -155,7 +155,7 @@
 	//clawfootstep = FOOTSTEP_SAND
 	heavyfootstep = FOOTSTEP_GENERIC_HEAVY
 	smooth = SMOOTH_TRUE
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/lightpath/cardinal_smooth(adjacencies)
 	roguesmooth(adjacencies)
@@ -176,7 +176,7 @@
 	//clawfootstep = FOOTSTEP_SAND
 	heavyfootstep = FOOTSTEP_GENERIC_HEAVY
 	smooth = SMOOTH_TRUE
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/darkpath/cardinal_smooth(adjacencies)
 	roguesmooth(adjacencies)
@@ -280,7 +280,7 @@
 	break_sound = 'sound/combat/hits/onstone/stonedeath.ogg'
 	attacked_sound = list('sound/combat/hits/onstone/wallhit.ogg', 'sound/combat/hits/onstone/wallhit2.ogg', 'sound/combat/hits/onstone/wallhit3.ogg')
 	abstract_type = /turf/open/floor/rogue/deserttile
-	track_prob = 20
+	track_prob = 40
 
 /turf/open/floor/rogue/naturalstone/sandstone
 	name = "rough sandstone ground"
@@ -290,7 +290,7 @@
 	canSmoothWith = list(/turf/open/floor/rogue,
 						/turf/closed/mineral,
 						/turf/closed/wall/mineral)
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/deserttempletile
 	icon_state = "temple_floor"
@@ -307,7 +307,7 @@
 	break_sound = 'sound/combat/hits/onstone/stonedeath.ogg'
 	attacked_sound = list('sound/combat/hits/onstone/wallhit.ogg', 'sound/combat/hits/onstone/wallhit2.ogg', 'sound/combat/hits/onstone/wallhit3.ogg')
 	abstract_type = /turf/open/floor/rogue/deserttempletile
-	track_prob = 10
+	track_prob = 20
 
 /turf/open/floor/rogue/deserttempletile/stair
 	icon_state = "temple_stairs"

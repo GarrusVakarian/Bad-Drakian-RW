@@ -107,8 +107,11 @@
 
 /obj/item/reagent_containers/food/snacks/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Pour liquid or sprinkle powder onto this food to add up to five drams in total.")
-	. += span_info("Matching recipes take priority and consume their required ingredients; other reagents in the mixture are not automatically added to the result. Apply additions to finished food to avoid losing them during preparation. Slicing shares additives between slices.")
+	if(!reagents || in_container)
+		return .
+	. += span_info("Use Sprinkle to add powders to this food. Examples include salt, allspice, and ground Zizo's Bane.")
+	. += span_info("To add liquid, hold an open cup or bottle, select Feed, and left-click the food. Liquid and powder share a five-dram limit.")
+	. += span_info("If what you add matches a recipe step, the recipe uses only what it calls for. Add any seasoning to the finished dish. If you slice it afterward, each slice gets a share of the seasoning.")
 
 /obj/item/reagent_containers/proc/can_sprinkle_into_drink(mob/living/user, obj/item/reagent_containers/glass/vessel)
 	if(!istype(user) || QDELETED(user) || !istype(vessel) || QDELETED(vessel) || vessel == src || QDELETED(src))

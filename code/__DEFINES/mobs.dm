@@ -41,6 +41,8 @@
 #define BLOOD_VOLUME_MAXIMUM 1120
 #define BLOOD_VOLUME_SLIME_SPLIT 1120
 #define BLOOD_VOLUME_NORMAL 560
+/// Hydration per unit of blood consumed with Blood Drinker.
+#define BLOOD_DRINKER_HYDRATION_PER_UNIT 4
 #define BLOOD_VOLUME_SAFE 475
 #define BLOOD_VOLUME_OKAY 336
 #define BLOOD_VOLUME_BAD 224
@@ -626,6 +628,8 @@
 #define CONSTRUCT_SILVER "94B9C0" //Ice grey, at least that's what microsoft paint says
 #define CONSTRUCT_COPPER "b87333" //Orange
 #define CONSTRUCT_GOLD "d4af37" //Gold
+#define CONSTRUCT_WOOD "8B4513"
+#define CONSTRUCT_PORCELAIN "FFF5EE"
 #define CONSTRUCT_RUST "B71F1F" //Dark red
 #define CONSTRUCT_OBSIDIAN "19132a" //Black
 #define CONSTRUCT_LAPIS "26619C" //Deep blue
@@ -666,7 +670,7 @@
 /// Starting delay for a fresh living deadite infection, before resistance or repeat bites.
 #define ZOMBIE_INFECTION_TIME (3 MINUTES)
 /// Chance for a qualifying deadite bite to infect.
-#define ZOMBIE_INFECTION_PROBABILITY 20
+#define ZOMBIE_INFECTION_PROBABILITY 10
 
 #define PIXEL_ROTATION_STANDING_LIMIT 30
 #define PIXEL_ROTATION_FULL_TURN 360

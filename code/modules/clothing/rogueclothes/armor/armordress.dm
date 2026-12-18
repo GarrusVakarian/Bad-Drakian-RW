@@ -4,6 +4,7 @@
 //LIGHT ARMOR//
 
 /obj/item/clothing/suit/roguetown/armor/armordress
+	can_drape_over_taur = TRUE
 	slot_flags = ITEM_SLOT_ARMOR
 	name = "padded dress"
 	desc = "This dress has been padded with leather for extra protection. Bolts and arrows punch right through it."
@@ -47,7 +48,7 @@
 /obj/item/clothing/suit/roguetown/armor/armordress/winterdress/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()

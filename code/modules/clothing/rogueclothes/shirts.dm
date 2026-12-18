@@ -200,7 +200,7 @@
 /obj/item/clothing/suit/roguetown/shirt/dress/royal/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -477,6 +477,7 @@
 	return ..()
 
 /obj/item/clothing/suit/roguetown/shirt/dress
+	can_drape_over_taur = TRUE
 	slot_flags = ITEM_SLOT_ARMOR
 	name = "dress"
 	desc = "A simple dress worn by women and the bold."
@@ -615,7 +616,7 @@
 /obj/item/clothing/suit/roguetown/shirt/jester/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -699,7 +700,7 @@
 /obj/item/clothing/suit/roguetown/shirt/dress/noble/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -923,7 +924,7 @@
 /obj/item/clothing/suit/roguetown/shirt/courtphysician/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -949,7 +950,7 @@
 /obj/item/clothing/suit/roguetown/shirt/courtphysician/female/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -1041,7 +1042,7 @@
 /obj/item/clothing/suit/roguetown/shirt/dress/etrdress3/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -1490,6 +1491,7 @@
 	open_wear = TRUE
 
 /obj/item/clothing/suit/roguetown/shirt/robe/nun_dress
+	can_drape_over_taur = TRUE
 	name = "nun dress"
 	desc = ""
 	icon_state = "nun_dress"
@@ -1564,6 +1566,7 @@
 	sleeved = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi'
 
 /obj/item/clothing/suit/roguetown/shirt/tunic/rosa
+	can_drape_over_taur = TRUE
 	name = "ivory dress"
 	desc = "A finely crafted dress adorned with rosas. A common sight among less silver inclined Otavan nobility."
 	icon_state = "rosadress1"
@@ -1635,7 +1638,7 @@
 /obj/item/clothing/suit/roguetown/shirt/elven/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		add_overlay(pic)
 
 /obj/item/clothing/suit/roguetown/shirt/elven/coat
@@ -1663,7 +1666,7 @@
 /obj/item/clothing/suit/roguetown/shirt/elven/coat/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		add_overlay(pic)
 
 /obj/item/clothing/suit/roguetown/shirt/elven/coat/alt
@@ -1688,7 +1691,7 @@
 /obj/item/clothing/suit/roguetown/shirt/elven/coat/alt/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		add_overlay(pic)
 
 /obj/item/clothing/suit/roguetown/shirt/hammerhold

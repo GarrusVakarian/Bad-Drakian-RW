@@ -249,6 +249,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["buttons_locked"]		>> buttons_locked
 	S["windowflash"]		>> windowflashing
 	S["be_special"] 		>> be_special
+	S["disabled_divine_event_gods"] >> disabled_divine_event_gods
 	S["triumphs"]			>> triumphs
 	S["musicvol"]			>> musicvol
 	S["adminmusicvol"]		>> adminmusicvol
@@ -265,6 +266,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["ghost_protection"]	>> ghost_protection
 	S["masked_examine"]		>> masked_examine
 	S["top_examine"]		>> top_examine
+	S["always_show_sapling_badge"] >> always_show_sapling_badge
 	S["show_mouseover_role"] >> show_mouseover_role
 	S["nsfw_examine_always"]>> nsfw_examine_always
 	load_gallery_toggles(S)
@@ -276,12 +278,16 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["no_examine_blocks"]	>> no_examine_blocks
 	S["no_autopunctuate"]	>> no_autopunctuate
 	S["no_language_fonts"]	>> no_language_fonts
+	S["no_accent_fonts"]	>> no_accent_fonts
+	no_accent_fonts = sanitize_integer(no_accent_fonts, FALSE, TRUE, initial(no_accent_fonts))
 	S["no_language_icon"]	>> no_language_icon
 	S["hide_unavailable_emotes"] >> hide_unavailable_emotes
 	S["prevent_combat_self_hits"] >> prevent_combat_self_hits
 	S["hide_tongue_noise_warnings"] >> hide_tongue_noise_warnings
 	S["crt"]				>> crt
 	S["grain"]				>> grain
+	S["enable_new_stat_panel"] >> enable_new_stat_panel
+	enable_new_stat_panel = sanitize_integer(enable_new_stat_panel, 0, 1, initial(enable_new_stat_panel))
 	S["standardize_own_sprite"] >> standardize_own_sprite
 	standardize_own_sprite = sanitize_integer(standardize_own_sprite, 0, 1, initial(standardize_own_sprite))
 	S["sexable"]			>> sexable
@@ -293,7 +299,14 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	else // Preserve the saved setting from the earlier test branch.
 		S["private_chastity"] >> quiet_chastity
 	S["extreme_erp"]		>> extreme_erp
-	S["accept_oviposition"]	>> accept_oviposition
+	// Keep the original key as the saved content preference.
+	S["accept_oviposition"] >> oviposition_content
+	if("accept_egg_implantation" in S.dir)
+		S["accept_egg_implantation"] >> accept_egg_implantation
+	else
+		// Preserve implantation consent for players who opted in before the split.
+		accept_egg_implantation = !!oviposition_content
+	set_oviposition_content(oviposition_content)
 	S["maneater_encounters"] >> maneater_encounters
 	S["edging"]				>> edging
 	S["free_use_default"]	>> free_use_default
@@ -304,6 +317,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["descriptor_color"]	>> descriptor_color
 	S["cursed_collarable"] 	>> cursed_collarable
 	S["milkable"]			>> milkable
+	S["transform_druggable"] >> transform_druggable
+	transform_druggable = sanitize_integer(transform_druggable, 0, 1, FALSE)
+	S["body_transform_druggable"]	>> body_transform_druggable
+	body_transform_druggable = sanitize_integer(body_transform_druggable, 0, 1, FALSE)
 	S["stat_drainable"] >> stat_drainable
 	stat_drainable = sanitize_integer(stat_drainable, 0, 1, FALSE)
 	S["stat_drain_max_loss"] >> stat_drain_max_loss
@@ -342,12 +359,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["ghost_others"]		>> ghost_others
 	S["admin_ghost_icon"]	>> admin_ghost_icon
 	S["admin_ghost_name"]	>> admin_ghost_name
-	S["preferred_map"]		>> preferred_map
 	S["ignoring"]			>> ignoring
 	S["ghost_hud"]			>> ghost_hud
 	S["inquisitive_ghost"]	>> inquisitive_ghost
 	S["uses_glasses_colour"]>> uses_glasses_colour
 	S["clientfps"]			>> clientfps
+	load_emote_favourites(S)
 	S["parallax"]			>> parallax
 	S["ambientocclusion"]	>> ambientocclusion
 	S["auto_fit_viewport"]	>> auto_fit_viewport
@@ -411,6 +428,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		admin_ghost_name = null
 	menuoptions		= SANITIZE_LIST(menuoptions)
 	be_special		= SANITIZE_LIST(be_special)
+	disabled_divine_event_gods = SANITIZE_LIST(disabled_divine_event_gods) & divine_event_god_types()
 	pda_style		= sanitize_inlist(pda_style, GLOB.pda_styles, initial(pda_style))
 	pda_color		= sanitize_hexcolor(pda_color, 6, 1, initial(pda_color))
 	key_bindings 	= sanitize_islist(key_bindings, list())
@@ -513,6 +531,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["anonymize"], anonymize)
 	WRITE_FILE(S["masked_examine"], masked_examine)
 	WRITE_FILE(S["top_examine"], top_examine)
+	WRITE_FILE(S["always_show_sapling_badge"], always_show_sapling_badge)
 	WRITE_FILE(S["show_mouseover_role"], show_mouseover_role)
 	WRITE_FILE(S["nsfw_examine_always"], nsfw_examine_always)
 	save_gallery_toggles(S)
@@ -524,11 +543,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["no_examine_blocks"], no_examine_blocks)
 	WRITE_FILE(S["no_autopunctuate"], no_autopunctuate)
 	WRITE_FILE(S["no_language_fonts"], no_language_fonts)
+	WRITE_FILE(S["no_accent_fonts"], no_accent_fonts)
 	WRITE_FILE(S["no_language_icon"], no_language_icon)
 	WRITE_FILE(S["hide_unavailable_emotes"], hide_unavailable_emotes)
 	WRITE_FILE(S["prevent_combat_self_hits"], prevent_combat_self_hits)
 	WRITE_FILE(S["hide_tongue_noise_warnings"], hide_tongue_noise_warnings)
 	WRITE_FILE(S["crt"], crt)
+	WRITE_FILE(S["enable_new_stat_panel"], enable_new_stat_panel)
 	WRITE_FILE(S["standardize_own_sprite"], standardize_own_sprite)
 	WRITE_FILE(S["sexable"], sexable)
 	WRITE_FILE(S["erp_visuals"], erp_visuals)
@@ -536,7 +557,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["chastity_hardmode"], chastity_hardmode)
 	WRITE_FILE(S["quiet_chastity"], quiet_chastity)
 	WRITE_FILE(S["extreme_erp"], extreme_erp)
-	WRITE_FILE(S["accept_oviposition"], accept_oviposition)
+	WRITE_FILE(S["accept_oviposition"], oviposition_content)
+	WRITE_FILE(S["accept_egg_implantation"], accept_egg_implantation)
 	WRITE_FILE(S["maneater_encounters"], maneater_encounters)
 	WRITE_FILE(S["edging"], edging)
 	WRITE_FILE(S["free_use_default"], free_use_default)
@@ -547,6 +569,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["descriptor_color"], descriptor_color)
 	WRITE_FILE(S["cursed_collarable"], cursed_collarable)
 	WRITE_FILE(S["milkable"], milkable)
+	WRITE_FILE(S["transform_druggable"], transform_druggable)
+	WRITE_FILE(S["body_transform_druggable"], body_transform_druggable)
 	WRITE_FILE(S["stat_drainable"], stat_drainable)
 	WRITE_FILE(S["stat_drain_max_loss"], stat_drain_max_loss)
 	WRITE_FILE(S["gnoll_drain_type"], gnoll_drain_type)
@@ -576,6 +600,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["buttons_locked"], buttons_locked)
 	WRITE_FILE(S["windowflash"], windowflashing)
 	WRITE_FILE(S["be_special"], be_special)
+	WRITE_FILE(S["disabled_divine_event_gods"], disabled_divine_event_gods)
 	WRITE_FILE(S["default_slot"], default_slot)
 	WRITE_FILE(S["toggles"], toggles)
 	WRITE_FILE(S["chat_toggles"], chat_toggles)
@@ -588,12 +613,12 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["ghost_others"], ghost_others)
 	WRITE_FILE(S["admin_ghost_icon"], admin_ghost_icon)
 	WRITE_FILE(S["admin_ghost_name"], admin_ghost_name)
-	WRITE_FILE(S["preferred_map"], preferred_map)
 	WRITE_FILE(S["ignoring"], ignoring)
 	WRITE_FILE(S["ghost_hud"], ghost_hud)
 	WRITE_FILE(S["inquisitive_ghost"], inquisitive_ghost)
 	WRITE_FILE(S["uses_glasses_colour"], uses_glasses_colour)
 	WRITE_FILE(S["clientfps"], clientfps)
+	save_emote_favourites(S)
 	WRITE_FILE(S["parallax"], parallax)
 	WRITE_FILE(S["ambientocclusion"], ambientocclusion)
 	WRITE_FILE(S["auto_fit_viewport"], auto_fit_viewport)
@@ -693,6 +718,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	var/saved_milk_size
 	S["milk_production_size"] >> saved_milk_size
 	milk_production_size = sanitize_milk_production_size(saved_milk_size)
+	var/saved_bite_venom
+	S["bite_venom_choice"] >> saved_bite_venom
+	bite_venom_choice = sanitize_bite_venom_choice(saved_bite_venom)
 	var/saved_milk_choice
 	S["breast_milk_choice"] >> saved_milk_choice
 	breast_milk_choice = sanitize_breast_milk_choice(saved_milk_choice)
@@ -774,6 +802,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 /datum/preferences/proc/_load_quirks(S)
 	virgin_attraction = list("Any")
+	assassin_mark_type = ASSASSIN_MARK_DEATH
+	S["assassin_mark_type"] >> assassin_mark_type
+	assassin_mark_type = sanitize_assassin_mark_type(assassin_mark_type)
 	gnoll_tracking_unwarned = FALSE
 	S["gnoll_tracking_unwarned"] >> gnoll_tracking_unwarned
 	gnoll_tracking_unwarned = gnoll_tracking_unwarned == TRUE
@@ -904,6 +935,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	bark_pitch = clamp(bark_pitch, initial(B.minpitch), initial(B.maxpitch))
 	bark_variance = clamp(bark_variance, initial(B.minvariance), initial(B.maxvariance))
 
+	var/list/saved_second_voice_bark
+	S["second_voice_bark"] >> saved_second_voice_bark
+	second_voice_bark = sanitize_second_voice_bark(saved_second_voice_bark)
+
 /datum/preferences/proc/_load_appearence(S)
 	S["real_name"]			>> real_name
 	S["gender"]				>> gender
@@ -953,19 +988,53 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["taur_tertiary"]		>> taur_tertiary
 
 
-/datum/preferences/proc/load_character(slot)
+/// Temporary preferences loaded solely to refresh a live form from an inactive slot.
+/datum/preferences/form_refresh_snapshot/Destroy()
+	QDEL_LIST_ASSOC_VAL(form_customizations)
+	QDEL_NULL(familiar_prefs)
+	QDEL_NULL(gnoll_prefs)
+	QDEL_NULL(migrant)
+	parent = null
+	return ..()
+
+/// Read another slot for a live form without moving the account's selected slot or writing its save.
+/datum/preferences/proc/preferences_for_form_slot(slot)
+	RETURN_TYPE(/datum/preferences)
+	if(!slot || slot == default_slot)
+		return src
+	if(!path || !fexists(path) || slot < 1 || slot > max_save_slots || slot != round(slot))
+		return null
+
+	var/savefile/source = new(path)
+	var/slot_directory = "character[slot]"
+	if(!(slot_directory in source.dir))
+		return null
+	var/savefile/snapshot = new
+	snapshot.ImportText("/[slot_directory]", source.ExportText("/[slot_directory]"))
+	var/datum/preferences/form_refresh_snapshot/slot_prefs = new
+	slot_prefs.max_save_slots = max_save_slots
+	if(!slot_prefs.load_character(slot, snapshot))
+		qdel(slot_prefs)
+		return null
+	slot_prefs.parent = parent
+	return slot_prefs
+
+/datum/preferences/proc/load_character(slot, savefile/S)
+	second_voice_bark = null
 	begin_gallery_load()
+	antagonist_secrets = null
+	antagonist_secret_edit_revision++
+	QDEL_LIST_ASSOC_VAL(form_customizations)
 	bounty_preset_slot_revision++
 	automatic_egg_laying_default = initial(automatic_egg_laying_default)
 	// Invalidate queued portraits even if the player switches away and back.
 	credits_revision++
-	if(!path)
-		return FALSE
-	if(!fexists(path))
-		return FALSE
-	var/savefile/S = new /savefile(path)
 	if(!S)
-		return FALSE
+		if(!path || !fexists(path))
+			return FALSE
+		S = new /savefile(path)
+		if(!S)
+			return FALSE
 	S.cd = "/"
 	if(!slot)
 		slot = default_slot
@@ -978,6 +1047,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	bounty_presets = list()
 	var/needs_update = savefile_needs_update(S)
 	if(needs_update == -2)		//fatal, can't load any data
+		QDEL_NULL(gnoll_prefs)
+		gnoll_prefs = new(src)
 		return FALSE
 
 	//Species
@@ -1000,6 +1071,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	// LETHALSTONE edit: jank-ass load our statpack choice
 	_load_statpack(S)
+	load_form_customizations(S)
 
 	_load_loadout_slots(S)
 	_load_loadout_presets(S)
@@ -1094,6 +1166,13 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["ooc_extra"]			>> ooc_extra
 	S["rumour"]				>> rumour
 	S["noble_gossip"]		>> noble_gossip
+	var/list/saved_secrets
+	S["antagonist_secrets"] >> saved_secrets
+	if(islist(saved_secrets))
+		for(var/audience in GLOB.antagonist_secret_roles)
+			var/secret_text = saved_secrets[audience]
+			if(istext(secret_text) && length(trim(secret_text)))
+				LAZYSET(antagonist_secrets, audience, copytext_char(secret_text, 1, MAX_ANTAGONIST_SECRET_LENGTH + 1))
 	S["song_artist"]		>> song_artist
 	S["song_title"]			>> song_title
 	S["nsfwflavortext"]	>> nsfwflavortext
@@ -1272,6 +1351,72 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["bounty_presets"], presets)
 	return TRUE
 
+/// Open the active character's existing save without writing pending lobby edits.
+/datum/preferences/proc/open_crafting_pins_save(slot)
+	if(!path || !fexists(path) || !isnum(slot) || slot < 1 || slot > max_save_slots)
+		return null
+	var/savefile/save = new(path)
+	save.cd = "/character[slot]"
+	var/version
+	save["version"] >> version
+	if(!isnum(version) || version < SAVEFILE_VERSION_MIN)
+		return null
+	return save
+
+/// Open the slot for a targeted save without writing the ordinary character's preferences.
+/datum/preferences/proc/open_character_slot_savefile()
+	if(!path)
+		return null
+	var/savefile/file = new /savefile(path)
+	if(file)
+		var/slot = sanitize_integer(default_slot, 1, max_save_slots, initial(default_slot))
+		file.cd = "/character[slot]"
+	return file
+
+/datum/preferences/proc/save_form_customization(datum/preferences/form_customization/form)
+	if(form?.account_preferences != src || !form.is_current())
+		return FALSE
+	var/savefile/file = open_character_slot_savefile()
+	if(!file)
+		return FALSE
+	var/version
+	file["version"] >> version
+	if(version < SAVEFILE_VERSION_MIN)
+		return save_character()
+	form.write_form_customization(file)
+	return TRUE
+
+/// Persist gnoll appearance and profile edits without writing the ordinary character's preferences.
+/datum/preferences/proc/save_gnoll_customization()
+	if(!gnoll_prefs)
+		return FALSE
+	var/savefile/file = open_character_slot_savefile()
+	if(!file)
+		return FALSE
+	var/version
+	file["version"] >> version
+	if(version < SAVEFILE_VERSION_MIN)
+		// A new slot needs a complete character record before it can be loaded.
+		return save_character()
+	if(!gnoll_prefs.save_gnoll_prefs(file))
+		return FALSE
+	saved_gnoll_gallery = gnoll_gallery_state()
+	gallery_changed()
+	return TRUE
+
+/// Persist familiar appearance without writing the ordinary character's preferences.
+/datum/preferences/proc/save_familiar_customization()
+	if(!familiar_prefs)
+		return FALSE
+	var/savefile/file = open_character_slot_savefile()
+	if(!file)
+		return FALSE
+	var/version
+	file["version"] >> version
+	if(version < SAVEFILE_VERSION_MIN)
+		return save_character()
+	return familiar_prefs.save_familiar_prefs(file)
+
 /datum/preferences/proc/save_character()
 	if(!path)
 		return FALSE
@@ -1336,6 +1481,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["hypnotic_presence_text"], hypnotic_presence_text)
 	WRITE_FILE(S["hypnotic_presence_style"], hypnotic_presence_style)
 	WRITE_FILE(S["milk_production_size"], milk_production_size)
+	WRITE_FILE(S["bite_venom_choice"], bite_venom_choice)
 	WRITE_FILE(S["breast_milk_choice"], breast_milk_choice)
 	WRITE_FILE(S["feature_mcolor"]		, features["mcolor"])
 	WRITE_FILE(S["feature_mcolor2"]		, features["mcolor2"])
@@ -1389,6 +1535,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["bark_speed"]				, bark_speed)
 	WRITE_FILE(S["bark_pitch"]				, bark_pitch)
 	WRITE_FILE(S["bark_variance"]			, bark_variance)
+	WRITE_FILE(S["second_voice_bark"]		, second_voice_bark)
 	WRITE_FILE(S["hear_barks"]				, hear_barks)
 
 	WRITE_FILE(S["dnr"] , dnr_pref)
@@ -1401,6 +1548,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["ooc_extra"] ,	ooc_extra)
 	WRITE_FILE(S["rumour"] , html_decode(rumour))
 	WRITE_FILE(S["noble_gossip"] , html_decode(noble_gossip))
+	WRITE_FILE(S["antagonist_secrets"], antagonist_secrets)
 	WRITE_FILE(S["song_artist"] , song_artist)
 	WRITE_FILE(S["song_title"] , song_title)
 	WRITE_FILE(S["char_accent"] , char_accent)
@@ -1426,6 +1574,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["natural_armor_desc"], natural_armor_desc)
 	WRITE_FILE(S["quirks"], get_quirk_typepaths())
 	WRITE_FILE(S["virgin_attraction"], sanitize_virgin_attraction(virgin_attraction))
+	WRITE_FILE(S["assassin_mark_type"], sanitize_assassin_mark_type(assassin_mark_type))
 	WRITE_FILE(S["gnoll_tracking_unwarned"], (gnoll_tracking_unwarned == TRUE))
 	WRITE_FILE(S["race_bonus"], race_bonus)
 	WRITE_FILE(S["combat_music"], preferences_typepath_or_null(combat_music))
@@ -1436,6 +1585,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["automatic_egg_laying_default"], automatic_egg_laying_default)
 	_save_loadout_slots(S)
 	_save_loadout_presets(S)
+	save_form_customizations(S)
 
 	// External pref datums have their save/load moved to local procs, to avoid constant reference access
 
@@ -1485,3 +1635,18 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S.ImportText("/",file("[path].txt"))
 
 #endif
+
+/datum/preferences/proc/load_emote_favourites(savefile/preferences_file)
+	var/list/saved
+	preferences_file["emote_favourites"] >> saved
+	emote_favourites = list()
+	if(!islist(saved))
+		return
+	for(var/name in saved)
+		if(istext(name) && length_char(name) && length_char(name) <= MAX_NAME_LEN)
+			emote_favourites |= name
+			if(length(emote_favourites) >= 200)
+				break
+
+/datum/preferences/proc/save_emote_favourites(savefile/preferences_file)
+	WRITE_FILE(preferences_file["emote_favourites"], emote_favourites)

@@ -240,27 +240,21 @@
 
 /obj/effect/proc_holder/spell/invoked/resurrect/abyssor
 	name = "Abyssal Revival"
-	desc = "Abyssor gives back what the deep has taken. Raise the dead beside ocean water with an offering from the catch. A dreamfiend will sap the one you revive until they summon and confront it.<br><b>Cast on yourself to see the required offerings and where to perform the rite.</b>"
+	desc = "Abyssor gives back what the deep has taken. Raise the dead beside ocean water with an offering of any whole fish or shellfish. A dreamfiend will sap the one you revive until they summon and confront it.<br><b>Cast on yourself to see the required offerings and where to perform the rite.</b>"
 	ritual_site_name = "ocean water"
 	overlay_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	action_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	overlay_state = "resurrect"
 	sound = 'sound/magic/whale.ogg'
-	//A medley of common ocean fish, totalling 10
-	required_items = list(
-		/obj/item/reagent_containers/food/snacks/fish/sole = 3,
-		/obj/item/reagent_containers/food/snacks/fish/cod = 3,
-		/obj/item/reagent_containers/food/snacks/fish/bass = 2,
-		/obj/item/reagent_containers/food/snacks/fish/plaice = 1,
-		/obj/item/reagent_containers/food/snacks/fish/lobster = 1,
-	)
-	alt_required_items = list(
-		/obj/item/reagent_containers/food/snacks/fish/plaice = 2,
-		/obj/item/reagent_containers/food/snacks/fish/angler = 1
-	)
+	required_items = list(/obj/item/reagent_containers/food/snacks/fish = 8)
+	alt_required_items = list(/obj/item/reagent_containers/food/snacks/fish = 4)
+	ritual_offering_note = "Any mix of whole fish or shellfish works, including freshwater catches and duplicates."
 	debuff_type = /datum/status_effect/debuff/dreamfiend_curse
 	//This will be Abyssor's statue soon.
 	required_structure = /turf/open/water/ocean
+
+/obj/effect/proc_holder/spell/invoked/resurrect/abyssor/matches_required_item(obj/item/offering, item_type)
+	return istype(offering, item_type)
 
 /datum/status_effect/debuff/dreamfiend_curse
 	id = "dreamfiend_curse"
@@ -374,11 +368,10 @@
 	overlay_state = "resurrect"
 	sound = 'sound/magic/slimesquish.ogg'
 	required_items = list(
-		/obj/item/heart_blood_canister/filled = 1,
 		/obj/item/heart_blood_vial/filled = 2
 	)
 	alt_required_items = list(
-		/obj/item/heart_blood_vial/filled = 2
+		/obj/item/heart_blood_vial/filled = 1
 	)
 	pestrian_freaks = TRUE
 	harms_undead = FALSE   // cough, cough, there is a reason pestrians are looked at with suspicion
@@ -578,7 +571,7 @@
 	action_icon = 'icons/mob/actions/malummiracles.dmi'
 	overlay_state = "resurrect"
 	required_items = list(
-		/obj/item/ingot/iron = 3
+		/obj/item/ingot/iron = 2
 	)
 	alt_required_items = list(
 		/obj/item/ingot/copper = 1
@@ -595,10 +588,10 @@
 	// The items here are somewhat hard to pick as it still has to be something a ravox acolyte would reasonably obtain.
 	// Bones insinuate that mayhaps, they went out there to delete some skeletons for justice?
 	required_items = list(
-		/obj/item/natural/bone = 10
+		/obj/item/natural/bone = 6
 	)
 	alt_required_items = list(
-		/obj/item/natural/bone = 7
+		/obj/item/natural/bone = 3
 	)
 	debuff_type = /datum/status_effect/debuff/ravox_revival
 
@@ -609,11 +602,11 @@
 	//Herbs that have to do with intelligence mostly. Easier to remember.
 	required_items = list(
 		/obj/item/carvedwood/heart = 1,
-		/obj/item/alch/blessedseedpowder = 4,
+		/obj/item/alch/blessedseedpowder = 2,
 	)
 	alt_required_items = list(
 		/obj/item/carvedwood/heart = 1,
-		/obj/item/alch/blessedseedpowder = 2,
+		/obj/item/alch/blessedseedpowder = 1,
 	)
 	debuff_type = /datum/status_effect/debuff/dendor_revival
 	required_structure = /obj/structure/flora/roguetree/wise
@@ -648,10 +641,10 @@
 	action_icon = 'icons/mob/actions/nocmiracles.dmi'
 	overlay_state = "resurrect"
 	required_items = list(
-		/obj/item/paper/scroll = 6
+		/obj/item/paper/scroll = 3
 	)
 	alt_required_items = list(
-		/obj/item/paper = 10
+		/obj/item/paper = 5
 	)
 	debuff_type = /datum/status_effect/debuff/noc_revival
 	sound = 'sound/magic/owlhoot.ogg'

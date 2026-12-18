@@ -107,7 +107,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 			return SLEEP_EXP_LEGENDARY
 
 /datum/sleep_adv/proc/enough_sleep_xp_to_advance(skill_type, level_amount)
-	var/skill_level = mind.current.get_skill_level(skill_type)
+	var/skill_level = mind.current.get_skill_level(skill_type, for_progression = TRUE)
 	if(skill_level == SKILL_LEVEL_LEGENDARY)
 		return FALSE
 	var/needed_xp = get_requried_sleep_xp_for_skill(skill_type, level_amount)
@@ -116,7 +116,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	return TRUE
 
 /datum/sleep_adv/proc/get_requried_sleep_xp_for_skill(skill_type, level_amount)
-	var/skill_level = mind.current.get_skill_level(skill_type)
+	var/skill_level = mind.current.get_skill_level(skill_type, for_progression = TRUE)
 	var/next_skill_level = skill_level
 	var/needed_xp = 0
 	for(var/i in 1 to level_amount)
@@ -129,10 +129,10 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	var/show_xp = TRUE
 	if(!(L.client?.prefs.floating_text_toggles & XP_TEXT))
 		show_xp = FALSE
-	if((L.get_skill_level(skill) < SKILL_LEVEL_APPRENTICE) && !is_considered_sleeping())
-		var/org_lvl = L.get_skill_level(skill)
+	if((L.get_skill_level(skill, for_progression = TRUE) < SKILL_LEVEL_APPRENTICE) && !is_considered_sleeping())
+		var/org_lvl = L.get_skill_level(skill, for_progression = TRUE)
 		L.adjust_experience(skill, amt)
-		var/new_lvl = L.get_skill_level(skill)
+		var/new_lvl = L.get_skill_level(skill, for_progression = TRUE)
 		var/capped_post_check = enough_sleep_xp_to_advance(skill, 2)
 		// Hide only numeric XP popups when requested; keep advancement notifications.
 		if(show_xp_popup && COOLDOWN_FINISHED(src, xp_show))
@@ -153,7 +153,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	#endif
 
 	// Using this prevent a bug where you can bank xp to go one beyond cap
-	if(trait_capped_level && enough_sleep_xp_to_advance(skill, trait_capped_level - mind.current.get_skill_level(skill)))
+	if(trait_capped_level && enough_sleep_xp_to_advance(skill, trait_capped_level - mind.current.get_skill_level(skill, for_progression = TRUE)))
 		amt = 0
 
 		if(L.client?.prefs.skillcap_notifs)
@@ -176,7 +176,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	var/can_advance_post = enough_sleep_xp_to_advance(skill, 1)
 	var/capped_post = enough_sleep_xp_to_advance(skill, 2)
 
-	if(capped_post || capped_pre || L.get_skill_level(skill) == SKILL_LEVEL_LEGENDARY)
+	if(capped_post || capped_pre || L.get_skill_level(skill, for_progression = TRUE) == SKILL_LEVEL_LEGENDARY)
 		show_xp = FALSE
 	if(!can_advance_pre && can_advance_post && !silent)
 		to_chat(mind.current, span_nicegreen(pick(list(
@@ -363,7 +363,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 /datum/sleep_adv/proc/get_next_level_for_skill(skill_type)
 	if(!mind.current)
 		return 0
-	var/next_level = mind.current.get_skill_level(skill_type) + 1
+	var/next_level = mind.current.get_skill_level(skill_type, for_progression = TRUE) + 1
 	return next_level
 
 /datum/sleep_adv/proc/get_skill_cost(skill_type)
@@ -408,7 +408,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 			continue
 		if(enough_sleep_xp_to_advance(skill_type, 1))
 			continue
-		var/current_skill_level = mind.current.get_skill_level(skill_type)
+		var/current_skill_level = mind.current.get_skill_level(skill_type, for_progression = TRUE)
 		if(current_skill_level >= INSPIRATION_MAX_SKILL_LEVEL)
 			continue
 		var/required_level_to_cap = INSPIRATION_MAX_SKILL_LEVEL - current_skill_level
@@ -460,12 +460,6 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	if(HAS_TRAIT(mind.current, TRAIT_STUDENT))
 		REMOVE_TRAIT(mind.current, TRAIT_STUDENT, null)
 		to_chat(mind.current, span_nicegreen("I feel that I can be educated in a skill once more."))
-	if(HAS_TRAIT(mind.current, TRAIT_EXPLOSIVE_SUPPLY))
-		mind.has_bomb = TRUE
-		to_chat(mind.current, span_smallnotice("I need to check on HERMES. I think a new package has arrived."))
-	if(HAS_TRAIT(mind.current, TRAIT_DRUG_SUPPLY))
-		mind.has_drug_delivery = TRUE
-		to_chat(mind.current, span_smallnotice("The Guild left something for me. I should check HERMES for my delivery."))
 	for(var/obj/effect/proc_holder/spell/self/martial_prowess/martialspell in mind.spell_list)
 		to_chat(mind.current, span_nicegreen("My old body feels rested and renewed. I can take on another protegé."))
 		martialspell.charges++

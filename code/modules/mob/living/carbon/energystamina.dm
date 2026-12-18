@@ -50,10 +50,14 @@
 
 	update_stamina_hud()
 
-/mob/living/proc/update_energy()
+/mob/living/proc/update_energy(refill = FALSE)
 	var/athletics_skill = 0
 	athletics_skill = get_skill_level(/datum/skill/misc/athletics)
 	max_energy = (STAWIL + (athletics_skill/2 ) ) * 100
+	if(refill)
+		energy = max_energy
+		update_energy_hud()
+		return
 	if(cmode)
 		if(!HAS_TRAIT(src, TRAIT_BREADY))
 			energy_add(-2)

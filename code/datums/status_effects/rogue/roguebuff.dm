@@ -38,7 +38,7 @@
 /datum/status_effect/buff/snackbuff
 	id = "snack"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/snackbuff
-	effectedstats = list(STATKEY_WIL = 1)
+	effectedstats = GOOD_SNACK_STATS
 	duration = 8 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/snackbuff
@@ -56,7 +56,7 @@
 /datum/status_effect/buff/greatsnackbuff
 	id = "greatsnack"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/greatsnackbuff
-	effectedstats = list(STATKEY_CON = 1,STATKEY_WIL = 1)
+	effectedstats = GREAT_SNACK_STATS
 	duration = 10 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/greatsnackbuff
@@ -73,7 +73,7 @@
 /datum/status_effect/buff/mealbuff
 	id = "meal"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/mealbuff
-	effectedstats = list(STATKEY_CON = 1)
+	effectedstats = GOOD_MEAL_STATS
 	duration = 30 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/mealbuff
@@ -90,7 +90,7 @@
 /datum/status_effect/buff/greatmealbuff
 	id = "greatmeal"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/greatmealbuff
-	effectedstats = list(STATKEY_CON = 1, STATKEY_WIL = 1)
+	effectedstats = GREAT_MEAL_STATS
 	duration = 30 MINUTES
 
 /atom/movable/screen/alert/status_effect/buff/greatmealbuff
@@ -523,7 +523,7 @@
 
 /datum/status_effect/buff/wardenbuff/forester
 	alert_type = /atom/movable/screen/alert/status_effect/buff/wardenbuff/forester
-	effectedstats = list(STATKEY_CON = 2, STATKEY_WIL = 3)
+	effectedstats = list(STATKEY_CON = 1,STATKEY_WIL = 1, STATKEY_SPD = 1, STATKEY_PER = 1)
 
 /atom/movable/screen/alert/status_effect/buff/wardenbuff/forester
 	name = "Stalwart Forester"
@@ -1126,27 +1126,65 @@
 
 /datum/status_effect/buff/rockmuncher
 	id = "rockmuncher"
+	status_type = STATUS_EFFECT_UNIQUE
 	duration = 10 SECONDS
-	var/healing_on_tick = 4
+	var/wound_budget = 0
+	var/body_damage_budget = 0
+	var/secondary_damage_budget = 0
+	var/brain_damage_budget = 0
+	var/energy_budget = 0
 
-/datum/status_effect/buff/rockmuncher/on_creation(mob/living/new_owner, new_healing_on_tick)
-	healing_on_tick = new_healing_on_tick
+/datum/status_effect/buff/rockmuncher/on_creation(mob/living/new_owner, strength, body_factor, energy)
+	if(isnull(body_factor))
+		var/stone_quality = clamp(strength, 0, 5)
+		wound_budget = 15 + stone_quality * 3
+		body_damage_budget = 10 + stone_quality * 2
+		secondary_damage_budget = 1.5 * (1 + stone_quality)
+		brain_damage_budget = secondary_damage_budget
+	else
+		wound_budget = strength * 10
+		body_damage_budget = wound_budget * body_factor
+		secondary_damage_budget = body_damage_budget
+		brain_damage_budget = wound_budget * 0.15
+		energy_budget = energy
 	return ..()
 
-/datum/status_effect/buff/rockmuncher/tick()
-	var/obj/effect/temp_visual/heal/H = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
-	H.color = "#FF0000"
-	var/list/wCount = owner.get_wounds()
-	if(owner.construct)
-		if(wCount.len > 0)
-			owner.heal_wounds(healing_on_tick)
-			owner.update_damage_overlays()
-		owner.adjustBruteLoss(0.15*-healing_on_tick, 0)
-		owner.adjustFireLoss(0.15*-healing_on_tick, 0)
-		owner.adjustOxyLoss(0.15*-healing_on_tick, 0)
-		owner.adjustToxLoss(0.15*-healing_on_tick, 0)
-		owner.adjustOrganLoss(ORGAN_SLOT_BRAIN, 0.15*-healing_on_tick)
-		owner.adjustCloneLoss(0.15*-healing_on_tick, 0)
+/datum/status_effect/buff/rockmuncher/tick(wait, delta_time)
+	repair_frame(min(world.time, duration))
+
+/datum/status_effect/buff/rockmuncher/on_remove()
+	// Process the final fraction even when expiry happens before the next scheduled tick.
+	if(world.time > duration)
+		repair_frame(duration)
+	return ..()
+
+/datum/status_effect/buff/rockmuncher/proc/repair_frame(until_time)
+	if(QDELETED(owner) || !owner.construct || owner.stat == DEAD || until_time <= last_tick_time)
+		return
+	var/progress_start = 1 - (duration - last_tick_time) / initial(duration)
+	var/progress_end = 1 - (duration - until_time) / initial(duration)
+	if(energy_budget)
+		owner.energy_add(energy_budget * (progress_end - progress_start), award_athletics_xp = FALSE)
+	if(!wound_budget)
+		return
+	var/wound_repair = round(wound_budget * progress_end, DAMAGE_PRECISION) - round(wound_budget * progress_start, DAMAGE_PRECISION)
+	var/body_repair = round(body_damage_budget * progress_end, DAMAGE_PRECISION) - round(body_damage_budget * progress_start, DAMAGE_PRECISION)
+	var/secondary_repair = round(secondary_damage_budget * progress_end, DAMAGE_PRECISION) - round(secondary_damage_budget * progress_start, DAMAGE_PRECISION)
+	var/obj/effect/temp_visual/heal/visual = new /obj/effect/temp_visual/heal_rogue(get_turf(owner))
+	visual.color = "#FF0000"
+	var/static/list/mineral_repair_exclusions = list(/datum/wound/integrity)
+	if(wound_repair && owner.heal_wounds(wound_repair, excluded_types = mineral_repair_exclusions))
+		owner.update_damage_overlays()
+	owner.adjustBruteLoss(-body_repair, FALSE)
+	owner.adjustFireLoss(-body_repair, FALSE)
+	if(secondary_repair)
+		owner.adjustOxyLoss(-secondary_repair, FALSE)
+		owner.adjustToxLoss(-secondary_repair, FALSE)
+		owner.adjustCloneLoss(-secondary_repair, FALSE)
+	var/brain_repair = round(brain_damage_budget * progress_end, DAMAGE_PRECISION) - round(brain_damage_budget * progress_start, DAMAGE_PRECISION)
+	if(brain_repair)
+		owner.adjustOrganLoss(ORGAN_SLOT_BRAIN, -brain_repair)
+	owner.updatehealth()
 
 //A very brief burst heal, from eating gems. Not stones.
 //The better the gem, the better the heal.
@@ -1676,42 +1714,54 @@
 	desc = "A death worthy of song!"
 	icon_state = "buff"
 
-/datum/status_effect/buff/journey_ending
+/datum/status_effect/buff/journey_ending //stage 1, self inflictable - 3 weighted
 	id = "journey_ending"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_ending
-	effectedstats = list(STATKEY_SPD = 2, STATKEY_WIL = 2)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN coughs out a portion of blood. They appear to be quicker..</font>"
+	effectedstats = list(STATKEY_CON = 3)
 	duration = -1
 
-/datum/status_effect/buff/journey_end
+/datum/status_effect/buff/journey_end //stage 2, strongest in relative terms - 7 weighted + fortitude
 	id = "journey_end"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end
-	effectedstats = list(STATKEY_STR = 2, STATKEY_SPD = 3, STATKEY_WIL = 2, STATKEY_CON = 2)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN is infused with an unatural determination to fight! Their muscles have seemed to have hardened.</font>"
+	effectedstats = list(STATKEY_STR = 1, STATKEY_SPD = 1, STATKEY_CON = 3)
 	duration = -1
 
-/datum/status_effect/buff/journey_end_final //takes ages for them to die to bloodloss, but they *do* die to it
+/datum/status_effect/buff/journey_end_final //stage 3, win now or die soon - 11 weighted + fortitude + guidance
 	id = "journey_end_final"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/journey_end_final
-	effectedstats = list(STATKEY_STR = 3, STATKEY_SPD = 4, STATKEY_WIL = 4, STATKEY_CON = 4)
-	examine_text = "<font color= 'blue'>SUBJECTPRONOUN appears to have a final burst of strength! You dont think you will be able to hold them down..</font>"
+	effectedstats = list(STATKEY_STR = 2, STATKEY_SPD = 2, STATKEY_CON = 3)
 	duration = -1
 
 /datum/status_effect/buff/journey_end_final/on_apply()
 	. = ..()
+	ADD_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC)
+	ADD_TRAIT(owner, TRAIT_GUIDANCE, TRAIT_GENERIC) //your final moment, budget master skill without feint bonus
+	ADD_TRAIT(owner, TRAIT_HARDDISMEMBER, INNATE_TRAIT)
+	owner.balloon_alert_to_viewers("TEMPESTUOUS.", "TEMPESTUOUS.")
 	to_chat(owner, span_warning("You feel a wave of calming tides throughout your body... Are you truly free?"))
+	examine_text = "<font color='#5454FF'>SUBJECTPRONOUN [owner.p_are(FALSE)] drawing from [owner.p_their(FALSE)] final reserves, pushing the body to its limits!</font>"
 
 /datum/status_effect/buff/journey_end_final/on_remove()
 	. = ..()
+	REMOVE_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC)
+	REMOVE_TRAIT(owner, TRAIT_GUIDANCE, TRAIT_GENERIC)
+	REMOVE_TRAIT(owner, TRAIT_HARDDISMEMBER, INNATE_TRAIT)
 	to_chat(owner, span_warning("The tides of your failures were too strong.. It seems your freedom will have to wait another dae.."))
 
 /datum/status_effect/buff/journey_end/on_apply()
 	. = ..()
+	ADD_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC) //strike hard, strike fast
+	owner.balloon_alert_to_viewers("RISING.", "RISING.")
 	to_chat(owner, span_warning("You feel the raging currents coursing through your veins.."))
+	examine_text = "<font color='#5454FF'>SUBJECTPRONOUN [owner.p_have(FALSE)] steadied [owner.p_their(FALSE)] resolve, clinging to fading embers!</font>"
 
 /datum/status_effect/buff/journey_ending/on_apply()
 	. = ..()
 	to_chat(owner, span_warning("You feel the lake of guilt swallowing you whole."))
+
+/datum/status_effect/buff/journey_end/on_remove()
+	. = ..()
+	REMOVE_TRAIT(owner, TRAIT_FORTITUDE, TRAIT_GENERIC)
 
 /datum/status_effect/buff/stagehands_silence
 	id = "Stagehand"
@@ -1890,6 +1940,7 @@
 
 
 	RegisterSignal(new_owner, COMSIG_MOB_ATTACKED_BY_HAND, PROC_REF(process_touch))
+	RegisterSignal(new_owner, COMSIG_HUMAN_MELEE_UNARMED_ATTACK, PROC_REF(process_outgoing_hand_strike))
 	RegisterSignal(new_owner, COMSIG_MOB_ON_KICK, PROC_REF(guard_disrupted))
 	RegisterSignal(new_owner, COMSIG_MOB_KICKED, PROC_REF(guard_disrupted))
 	RegisterSignal(new_owner, COMSIG_LIVING_ONJUMP, PROC_REF(guard_disrupted))
@@ -1904,26 +1955,25 @@
 	return swingdelay_mod
 
 /datum/status_effect/buff/clash/proc/process_touch(mob/living/carbon/human/parent, mob/living/carbon/human/attacker, mob/living/carbon/human/defender)
-	var/obj/item/I = defender.get_active_held_item()
-	defender.process_clash(attacker, I, null)
+	if(defender.process_clash(attacker))
+		return COMPONENT_HAND_NO_ATTACK
 
-/datum/status_effect/buff/clash/proc/process_attack(mob/living/parent, mob/living/target, mob/user, obj/item/I)
-	var/bad_guard = FALSE
-	var/mob/living/U = user
-	//We have Guard / Clash active, and are hitting someone who doesn't. Cheesing a 'free' hit with a defensive buff is a no-no. You get punished.
-	if(U.has_status_effect(/datum/status_effect/buff/clash) && !target.has_status_effect(/datum/status_effect/buff/clash))
-		if(user == parent)
-			bad_guard = TRUE
-	if(ishuman(target) && target.get_active_held_item() && !bad_guard)
-		var/mob/living/carbon/human/HM = target
-		var/obj/item/IM = target.get_active_held_item()
-		var/obj/item/IU
-		if(user.used_intent.masteritem)
-			IU = user.used_intent.masteritem
-		HM.process_clash(user, IM, IU)
-		return COMPONENT_NO_ATTACK
-	if(bad_guard)
+/datum/status_effect/buff/clash/proc/process_outgoing_hand_strike(mob/living/attacker, atom/target, proximity)
+	if(!proximity || !isliving(target) || !is_guardable_hand_strike(attacker) || HAS_TRAIT(attacker, TRAIT_PACIFISM))
+		return
+	var/mob/living/defender = target
+	if(!defender.has_status_effect(/datum/status_effect/buff/clash))
 		guard_cancelled()
+
+/datum/status_effect/buff/clash/proc/process_attack(mob/living/parent, mob/living/target, mob/living/user, obj/item/weapon)
+	if(user == parent && !target.has_status_effect(/datum/status_effect/buff/clash))
+		// Attacking someone who isn't guarding costs the attacker's Guard.
+		guard_cancelled()
+		return
+	if(ishuman(target))
+		var/mob/living/carbon/human/defender = target
+		if(defender.process_clash(user, weapon))
+			return COMPONENT_ITEM_NO_ATTACK
 
 //Mostly here so the child (limbguard) can have special behaviour.
 /datum/status_effect/buff/clash/proc/guard_struck_by_projectile()
@@ -1952,9 +2002,9 @@
 		playsound(H, sfx_on_apply, 100, TRUE)
 
 /datum/status_effect/buff/clash/tick()
-	if(!owner.get_active_held_item() || !(owner.mobility_flags & MOBILITY_STAND))
-		var/mob/living/carbon/human/H = owner
-		H.bad_guard()
+	var/mob/living/carbon/human/defender = owner
+	if(defender.incapacitated(ignore_restraints = TRUE) || (!defender.get_active_held_item() && !defender.can_guard_unarmed()))
+		defender.bad_guard()
 
 /datum/status_effect/buff/clash/process(wait)
 	if(duration != -1 && duration < world.time)
@@ -1968,6 +2018,7 @@
 		owner.balloon_alert_to_viewers("<font color = '#ffffff'>Guard expired!</font>")
 	UnregisterSignal(owner, COMSIG_ATOM_BULLET_ACT)
 	UnregisterSignal(owner, COMSIG_MOB_ATTACKED_BY_HAND)
+	UnregisterSignal(owner, COMSIG_HUMAN_MELEE_UNARMED_ATTACK)
 	UnregisterSignal(owner, COMSIG_MOB_ITEM_ATTACK)
 	UnregisterSignal(owner, COMSIG_MOB_ITEM_BEING_ATTACKED)
 	UnregisterSignal(owner, COMSIG_MOB_ON_KICK)

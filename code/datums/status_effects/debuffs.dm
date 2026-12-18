@@ -88,6 +88,8 @@
 	var/aghost_unattended = FALSE
 	/// Only sleep that began with damage or wounds can send a recovery notice.
 	var/pending_healed_notice = FALSE
+	/// Show the first successful paralysis recovery once per sleep session.
+	var/paralysis_notice_sent = FALSE
 
 /datum/status_effect/incapacitating/sleeping/on_creation(mob/living/new_owner, updating_canmove)
 	. = ..()
@@ -914,8 +916,7 @@
 	. = ..()
 	owner.stay_awake = FALSE
 	owner.eyesclosed = TRUE
-	for(var/atom/movable/screen/eye_intent/eyet in owner.hud_used.static_inventory)
-		eyet.update_icon(owner)
+	owner.update_eye_intent_hud()
 	owner.become_blind("eyelids")
 	owner.Sleeping(sleeping_amount)
 

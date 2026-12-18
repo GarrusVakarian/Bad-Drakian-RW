@@ -511,17 +511,40 @@
 	alert_type =  /atom/movable/screen/alert/status_effect/debuff/cold
 	effectedstats = list(STATKEY_SPD = -2)
 	duration = 12 SECONDS
+	var/cold_color = "#88BFFF"
 
 /datum/status_effect/debuff/cold/on_apply()
-	. = ..()
-	var/mob/living/target = owner
-	var/newcolor = rgb(136, 191, 255)
-	target.add_atom_colour(newcolor, TEMPORARY_COLOUR_PRIORITY)
-	addtimer(CALLBACK(target, TYPE_PROC_REF(/atom, remove_atom_colour), TEMPORARY_COLOUR_PRIORITY, newcolor), 12 SECONDS)
+	if(!..())
+		return FALSE
+	if(type == /datum/status_effect/debuff/cold/greater || !owner.has_status_effect(/datum/status_effect/debuff/cold/greater))
+		owner.add_atom_colour(cold_color, TEMPORARY_COLOUR_PRIORITY)
+	return TRUE
+
+/datum/status_effect/debuff/cold/on_remove()
+	if(owner.atom_colours?[TEMPORARY_COLOUR_PRIORITY] == cold_color)
+		var/other_type = type == /datum/status_effect/debuff/cold/greater ? /datum/status_effect/debuff/cold : /datum/status_effect/debuff/cold/greater
+		var/datum/status_effect/debuff/cold/other = owner.has_status_effect(other_type)
+		if(istype(other) && !QDELETED(other))
+			owner.add_atom_colour(other.cold_color, TEMPORARY_COLOUR_PRIORITY)
+		else
+			owner.remove_atom_colour(TEMPORARY_COLOUR_PRIORITY, cold_color)
+	return ..()
 
 /atom/movable/screen/alert/status_effect/debuff/cold
 	name = "Cold"
 	desc = "Something has chilled me to the bone! It's hard to move."
+	icon_state = "muscles"
+
+/datum/status_effect/debuff/cold/greater
+	id = "Frozen"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/cold/greater
+	effectedstats = list(STATKEY_SPD = -3)
+	duration = 20 SECONDS
+	cold_color = "#64A0FF"
+
+/atom/movable/screen/alert/status_effect/debuff/cold/greater
+	name = "Frozen"
+	desc = "An intense cold has seized my body! I can barely move."
 	icon_state = "muscles"
 
 /datum/status_effect/debuff/blackvitae
@@ -568,7 +591,7 @@
 
 /atom/movable/screen/alert/status_effect/debuff/dazed/longsword
 	name = "CAN'T FUCKING BREATHE"
-	desc = "How HOW THE FUCK DID THEY DO THAT?! MY EARS RING, MY BREATHING IS HEAVY."
+	desc = "HOW THE FUCK DID THEY DO THAT?! MY EARS RING, MY BREATHING IS HEAVY."
 	icon_state = "mstrike"
 
 /datum/status_effect/debuff/dazed/longsword2h
@@ -607,6 +630,17 @@
 	desc = "Urgh! My face! My grip is weakened!"
 	icon_state = "swiped"
 
+/datum/status_effect/debuff/dazed/saigasplitter
+	id = "saigasplitter"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/dazed/saigasplitter
+	effectedstats = list(STATKEY_LCK = -3, STATKEY_INT = -3)
+	duration = 15 SECONDS
+	status_type = STATUS_EFFECT_REFRESH
+
+/atom/movable/screen/alert/status_effect/debuff/dazed/saigasplitter
+	name = "THROAT-CHECKED"
+	desc = "THAT PIECE OF SHIT BARBARIAN! MY LUNGS ARE ON FIRE - I CAN'T THINK STRAIGHT."
+	icon_state = "mstrike"
 
 /datum/status_effect/debuff/staggered
 	id = "staggered"
@@ -939,7 +973,156 @@
 ///HARPY FLIGHT STUFF///
 ///////////////////////
 
+/// Handles altitude changes for mobs in flight.
+/datum/status_effect/debuff/winged_flight
+	var/changing_altitude = FALSE
+
+/datum/status_effect/debuff/winged_flight/on_apply()
+	. = ..()
+	RegisterSignal(owner, COMSIG_MOB_FLIGHT_MOVE, PROC_REF(on_flight_move))
+
+/datum/status_effect/debuff/winged_flight/on_remove()
+	UnregisterSignal(owner, COMSIG_MOB_FLIGHT_MOVE)
+	return ..()
+
+/datum/status_effect/debuff/winged_flight/proc/on_flight_move(datum/source, direction)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(change_altitude), direction)
+	return COMPONENT_HANDLED_FLIGHT_MOVE
+
+/datum/status_effect/debuff/winged_flight/proc/can_change_altitude()
+	return owner.is_flying() && owner.stat == CONSCIOUS && !owner.resting && (owner.mobility_flags & MOBILITY_STAND) && !owner.buckled && !owner.pulledby && isturf(owner.loc)
+
+/datum/status_effect/debuff/winged_flight/proc/get_flight_passenger()
+	return null
+
+/datum/status_effect/debuff/winged_flight/proc/get_altitude_travel_time(direction)
+	return direction == UP ? 1.5 SECONDS : 0.75 SECONDS
+
+/datum/status_effect/debuff/winged_flight/proc/get_altitude_stamina_cost(direction)
+	return direction == UP ? max(10 - owner.get_skill_level(/datum/skill/misc/athletics), 1) : 0
+
+/datum/status_effect/debuff/winged_flight/proc/prepare_altitude_change(direction, travel_time)
+	return move_after(owner, travel_time, target = owner)
+
+/datum/status_effect/debuff/winged_flight/proc/change_altitude(direction)
+	if(changing_altitude || (direction != UP && direction != DOWN) || !can_change_altitude())
+		return FALSE
+	var/mob/living/flyer = owner
+	var/mob/living/passenger = get_flight_passenger()
+	if(length(flyer.buckled_mobs) != (passenger ? 1 : 0) || (flyer.pulling && flyer.pulling != passenger))
+		to_chat(flyer, span_warning("I cannot change altitude with this load."))
+		return FALSE
+	var/turf/destination = get_step_multiz(flyer, direction)
+	if(!flyer.canZMove(direction, destination))
+		to_chat(flyer, span_warning("There is no clear passage in that direction."))
+		return FALSE
+
+	var/travel_time = get_altitude_travel_time(direction)
+	var/stamina_cost = get_altitude_stamina_cost(direction)
+	if(passenger)
+		travel_time *= 2
+		stamina_cost *= 2
+	if(stamina_cost && flyer.stamina + stamina_cost >= flyer.max_stamina)
+		to_chat(flyer, span_warning("I am too tired to climb higher."))
+		return FALSE
+
+	changing_altitude = TRUE
+	var/start_z = flyer.z
+	var/atom/movable/initial_pull = flyer.pulling
+	var/prepared = prepare_altitude_change(direction, travel_time)
+	if(QDELETED(src) || QDELETED(flyer))
+		return FALSE
+	changing_altitude = FALSE
+	if(!prepared || !can_change_altitude() || flyer.z != start_z || flyer.pulling != initial_pull || passenger != get_flight_passenger() || length(flyer.buckled_mobs) != (passenger ? 1 : 0))
+		return FALSE
+	// Use our current tile so we can steer during the climb or descent.
+	destination = get_step_multiz(flyer, direction)
+	if(!flyer.canZMove(direction, destination))
+		return FALSE
+	if(stamina_cost && flyer.stamina + stamina_cost >= flyer.max_stamina)
+		return FALSE
+
+	// Move the carrier first so moving the rider onto them preserves the grab.
+	flyer.forceMove(destination)
+	if(!QDELETED(passenger) && passenger.buckled == flyer && flyer.loc == destination)
+		passenger.forceMove(destination)
+	if(stamina_cost)
+		flyer.stamina_add(stamina_cost)
+	return TRUE
+
+/// Altitude controls for forms that are already airborne. Their bodies own the movement flags.
+/datum/status_effect/debuff/winged_flight/innate
+	id = "innate_flight"
+	alert_type = null
+	status_type = STATUS_EFFECT_UNIQUE
+	needs_processing = FALSE
+	on_remove_on_mob_delete = TRUE
+	var/altitude_travel_time
+
+/datum/status_effect/debuff/winged_flight/innate/on_creation(mob/living/new_owner, travel_time)
+	altitude_travel_time = travel_time
+	return ..()
+
+/datum/status_effect/debuff/winged_flight/innate/get_altitude_travel_time(direction)
+	return altitude_travel_time
+
+/datum/status_effect/debuff/winged_flight/innate/get_altitude_stamina_cost(direction)
+	return 0
+
+/datum/status_effect/debuff/winged_flight/innate/prepare_altitude_change(direction, travel_time)
+	owner.visible_message(span_notice("[owner] begins to [direction == UP ? "ascend" : "descend"]!"), span_notice("You take flight..."))
+	return ..()
+
+/datum/status_effect/debuff/seelie_flight
+	parent_type = /datum/status_effect/debuff/winged_flight
+	id = "seelie_flight"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/seelie_flight
+	var/started_flight = FALSE
+
+/datum/status_effect/debuff/seelie_flight/on_apply()
+	if(!is_seelie_hovering(owner) || owner.flying || (owner.movement_type & FLYING) || owner.pulling || owner.pulledby || length(owner.buckled_mobs) || !isturf(owner.loc))
+		return FALSE
+	. = ..()
+	started_flight = TRUE
+	owner.flying = TRUE
+	owner.movement_type |= FLYING
+	owner.remove_movespeed_modifier(MOVESPEED_ID_LIVING_TURF_SPEEDMOD)
+	RegisterSignal(owner, COMSIG_MOVABLE_PREBUCKLE, PROC_REF(block_rider))
+
+/datum/status_effect/debuff/seelie_flight/proc/block_rider()
+	SIGNAL_HANDLER
+	return COMPONENT_BLOCK_BUCKLE
+
+/datum/status_effect/debuff/seelie_flight/can_change_altitude()
+	return ..() && is_seelie_hovering(owner)
+
+/datum/status_effect/debuff/seelie_flight/tick()
+	if(!can_change_altitude() || owner.stamina >= owner.max_stamina)
+		qdel(src)
+		return
+	owner.stamina_add(2)
+
+/datum/status_effect/debuff/seelie_flight/on_remove()
+	. = ..()
+	if(!started_flight)
+		return
+	UnregisterSignal(owner, COMSIG_MOVABLE_PREBUCKLE)
+	owner.flying = FALSE
+	owner.movement_type &= ~FLYING
+	if(isturf(owner.loc))
+		var/turf/landing = owner.loc
+		landing.zFall(owner)
+	if(isopenturf(owner.loc))
+		owner.update_turf_movespeed(owner.loc)
+
+/atom/movable/screen/alert/status_effect/debuff/seelie_flight
+	name = "Seelie Flight"
+	desc = "Use Fly Up or Fly Down to change altitude."
+	icon_state = "muscles"
+
 /datum/status_effect/debuff/harpy_flight
+	parent_type = /datum/status_effect/debuff/winged_flight
 	id = "harpy_flight"
 	alert_type = /atom/movable/screen/alert/status_effect/debuff/harpy_flight
 	tick_interval = 10
@@ -979,6 +1162,14 @@
 	var/mob/buckled_rider = harpy.buckled_mobs[1]
 	buckled_mob = WEAKREF(buckled_rider)
 	buckled_rider.movement_type |= FLYING
+
+/datum/status_effect/debuff/harpy_flight/can_change_altitude()
+	return ..() && harpy.getorganslot(ORGAN_SLOT_WINGS) == harpy_wings
+
+/datum/status_effect/debuff/harpy_flight/get_flight_passenger()
+	var/mob/living/rider = buckled_mob?.resolve()
+	if(rider?.buckled == harpy && rider.loc == harpy.loc)
+		return rider
 
 /datum/status_effect/debuff/harpy_flight/tick()
 	. = ..()
@@ -1091,9 +1282,8 @@
 /// Updates flight when a mob is unbuckled as a harpy is already in flight
 /datum/status_effect/debuff/harpy_flight/proc/harpy_mob_unbuckle(datum/source, mob/living/M, force = FALSE)
 	SIGNAL_HANDLER
-	var/mob/living/unbuckling_mob = buckled_mob.resolve()
-	if(!unbuckling_mob && isnull(M))
-		buckled_mob = null
+	var/mob/living/unbuckling_mob = buckled_mob?.resolve()
+	if(!unbuckling_mob || unbuckling_mob != M)
 		return
 	unbuckling_mob.movement_type &= ~FLYING
 	var/turf/tile_under_rider = get_turf(unbuckling_mob)
@@ -1494,6 +1684,22 @@
 	owner.clear_fullscreen("sunlight")
 	owner.update_fov_angles()
 
+/datum/status_effect/debuff/werewolf_daylight
+	id = "werewolf_daylight"
+	status_type = STATUS_EFFECT_UNIQUE
+	needs_processing = FALSE
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/werewolf_daylight
+	effectedstats = list(STATKEY_STR = -5, STATKEY_CON = -5, STATKEY_WIL = -5, STATKEY_SPD = -5)
+
+/atom/movable/screen/alert/status_effect/debuff/werewolf_daylight
+	name = "Daylight's Scorn"
+	desc = "The sun saps my strength. I need to find cover."
+
+/atom/movable/screen/alert/status_effect/debuff/werewolf_daylight/Initialize(mapload)
+	. = ..()
+	var/static/icon/sun = icon('icons/mob/werewolf_daylight.dmi', "sun")
+	add_overlay(sun)
+
 /// BAOTHA STAT DRAIN
 
 #define STAT_DRAIN_CYCLES_PER_RANK 18
@@ -1607,3 +1813,42 @@
 		linked_alert.desc = highest_loss ? "I feel weakened by the drain." : initial(linked_alert.desc)
 
 #undef STAT_DRAIN_CYCLES_PER_RANK
+
+// Swallowed glass. Shards stack, and the only way out is coughing them up in blood.
+/datum/status_effect/debuff/glass_gut
+	id = "glass_gut"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/glass_gut
+	duration = 3 MINUTES
+	tick_interval = 10 SECONDS
+	var/shards = 1
+
+/atom/movable/screen/alert/status_effect/debuff/glass_gut
+	name = "Glass Gut"
+	desc = "I ate glass. It is still in there, cutting its way through."
+	icon_state = "bleed1"
+
+/datum/status_effect/debuff/glass_gut/refresh()
+	. = ..()
+	shards = min(shards + 1, 5)
+	to_chat(owner, span_userdanger("Another shard joins the others. My gut screams."))
+
+/datum/status_effect/debuff/glass_gut/tick(wait, delta_time)
+	if(!iscarbon(owner) || owner.stat == DEAD)
+		return
+	var/mob/living/carbon/victim = owner
+	victim.apply_damage(3 * shards, BRUTE, BODY_ZONE_CHEST)
+	victim.bleed(5 * shards)
+	if(prob(35))
+		victim.vomit(0, TRUE)
+		// Sometimes a shard comes up with the blood
+		if(prob(30))
+			shards--
+			to_chat(victim, span_notice("Something sharp comes up with the blood. One less, at least."))
+			if(shards <= 0)
+				victim.remove_status_effect(/datum/status_effect/debuff/glass_gut)
+		return
+	to_chat(victim, span_danger(pick("Something tears inside my gut.", \
+		"I feel every shard as it moves.", \
+		"My stomach is full of knives.", \
+		"Each breath sends glass deeper into me.")))
+	victim.emote(pick("painmoan", "groan", "cough"))

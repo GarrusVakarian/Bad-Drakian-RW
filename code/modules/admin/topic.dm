@@ -604,7 +604,7 @@
 			to_chat(M, span_danger("I have been kicked from the server by [usr.client.holder.fakekey ? "an Administrator" : "[usr.client.key]"]."))
 			log_admin("[key_name(usr)] kicked [key_name(M)].")
 			message_admins(span_adminnotice("[key_name_admin(usr)] kicked [key_name_admin(M)]."))
-			qdel(M.client)
+			M.client.kick_from_server()
 
 	else if(href_list["addmessage"])
 		if(!check_rights(R_BAN))
@@ -746,7 +746,7 @@
 	else if(href_list["messageedits"])
 		if(!check_rights(R_BAN))
 			return
-		var/datum/DBQuery/query_get_message_edits = SSdbcore.NewQuery(
+		var/datum/db_query/query_get_message_edits = SSdbcore.NewQuery(
 			"SELECT edits FROM [format_table_name("messages")] WHERE id = :message_id",
 			list("message_id" = href_list["messageedits"])
 		)

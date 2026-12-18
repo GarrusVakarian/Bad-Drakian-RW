@@ -52,11 +52,16 @@
 		I.forceMove(src)
 	..()
 
+/obj/item/clothing/neck/roguetown/proc/is_coif_raised()
+	if(!coif_headtop_cycle || adjustable == CADJUSTED_MORE)
+		return FALSE
+	var/datum/component/adjustable_clothing/adjustment = GetComponent(/datum/component/adjustable_clothing)
+	return !adjustment?.toggled_open
+
 /obj/item/clothing/neck/roguetown/MiddleClick(mob/user, params)
-	if(coif_headtop_cycle && ishuman(user) && loc == user)
+	if(ishuman(user) && loc == user && is_coif_raised())
 		var/mob/living/carbon/human/wearer = user
-		var/datum/component/adjustable_clothing/adjustment = GetComponent(/datum/component/adjustable_clothing)
-		if((wearer.head == src || wearer.wear_neck == src) && adjustable != CADJUSTED_MORE && !adjustment?.toggled_open)
+		if(wearer.head == src || wearer.wear_neck == src)
 			cycle_headtop(wearer)
 			if(wearer.head == src)
 				wearer.update_inv_head()
@@ -279,6 +284,59 @@
 	smeltresult = /obj/item/ingot/iron
 	max_integrity = ARMOR_INT_SIDE_IRON
 
+/obj/item/clothing/neck/roguetown/chaincoif/iron/full
+	name = "full iron chain coif"
+	icon_state = "ifullchaincoif"
+	item_state = "ifullchaincoif"
+	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDEFACIALHAIR|HIDESNOUT
+	resistance_flags = FIRE_PROOF
+	body_parts_covered = NECK|MOUTH|NOSE|HAIR|EARS|HEAD
+	adjustable = CAN_CADJUST
+	smeltresult = /obj/item/ingot/iron
+
+/obj/item/clothing/neck/roguetown/chaincoif/iron/full/ComponentInitialize()
+	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
+
+/obj/item/clothing/neck/roguetown/chaincoif/iron/full/ResetAdjust(mob/user)
+	. = ..()
+	item_state = initial(item_state)
+
+/obj/item/clothing/neck/roguetown/chaincoif/iron/full/AdjustClothes(mob/user)
+	if(!user || !is_worn_or_stored_by(user))
+		return
+	if(adjustable == CAN_CADJUST)
+		adjustable = CADJUSTED
+		if(toggle_icon_state)
+			icon_state = "ichaincoif"
+		flags_inv = adjust_inv_flags(HIDEHAIR) & ~HIDESNOUT
+		body_parts_covered = NECK|HAIR|EARS|HEAD
+	else if(adjustable == CADJUSTED)
+		adjustable = CADJUSTED_MORE
+		if(toggle_icon_state)
+			icon_state = "ichaincoif_t"
+		flags_inv = null
+		body_parts_covered = NECK
+	else if(adjustable == CADJUSTED_MORE)
+		ResetAdjust(user)
+	item_state = icon_state
+	if(ishuman(user))
+		var/mob/living/carbon/human/wearer = user
+		wearer.update_inv_neck()
+		wearer.update_inv_head()
+
+/obj/item/clothing/neck/roguetown/gorget/aventail/iron
+	name = "iron aventail"
+	desc = "A thick garment of iron maille and padding, traditionally attached to bascinets. It's burdensome on the shoulders of those who aren't properly \
+	trained to wear knightly garments."
+	icon_state = "iaventailbase"
+	item_state = "iaventailbase"
+	smeltresult = /obj/item/ingot/iron
+	body_parts_covered = NECK|MOUTH
+	slot_flags = ITEM_SLOT_NECK
+	max_integrity = ARMOR_INT_SIDE_IRON + ARMOR_INT_SIDE_COVERAGE_BONUS
+	flags_inv = HIDEFACE|HIDEFACIALHAIR|HIDESNOUT
+	armor_class = ARMOR_CLASS_MEDIUM
+
 /obj/item/clothing/neck/roguetown/chaincoif/bronze
 	name = "bronze chain coif"
 	desc = "A maille-hood, fashioned from interlinked bronze rings. As preached by the Pantheon, these maille-hoods were originally made in mimicry of what was worn by the earliest priests."
@@ -379,6 +437,17 @@
 	. = ..()
 	AddComponent(/datum/component/cursed_item, TRAIT_CABAL, "ARMOR")
 
+/obj/item/clothing/neck/roguetown/chaincoif/chainmantle/matthios
+	name = "gilded chain mantle"
+	desc = "The world is yours, as they say - yet, why doth the Gods still led us astray?"
+	icon_state = "matthioschainmantle"
+	item_state = "matthioschainmantle"
+	max_integrity = ARMOR_INT_SIDE_ANTAG
+	armor = ARMOR_PLATE_BSTEEL
+
+/obj/item/clothing/neck/roguetown/chaincoif/chainmantle/matthios/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/cursed_item, TRAIT_COMMIE, "ARMOR")
 /obj/item/clothing/neck/roguetown/gorget/steel/graggar
 	name = "vicious gorget"
 	desc = "Curled plate, cradling the neck. Once, they were chains - now, they've allowed you to break free."
@@ -533,7 +602,7 @@
 /obj/item/clothing/neck/roguetown/fencerguard/update_icon()
 	cut_overlays()
 	if(get_detail_tag())
-		var/mutable_appearance/pic = mutable_appearance(icon(icon, "[icon_state][detail_tag]"))
+		var/mutable_appearance/pic = mutable_appearance(icon, "[icon_state][detail_tag]")
 		pic.appearance_flags = RESET_COLOR
 		if(get_detail_color())
 			pic.color = get_detail_color()
@@ -569,6 +638,7 @@
 	max_integrity = ARMOR_INT_SIDE_DECREPIT
 	resistance_flags = FIRE_PROOF
 	slot_flags = ITEM_SLOT_NECK
+	allowed_race = list(CLOTHED_RACE_PATHS, /datum/species/gnoll, /datum/species/familiar)
 	body_parts_covered = NECK
 	prevent_crits = list()
 	blocksound = PLATEHIT
@@ -768,13 +838,18 @@
 	desc = "'The horrors persist, but so do I!'"
 	icon_state = "psycross_s"
 	item_state = "psycross_s"
+	slot_flags = ITEM_SLOT_NECK|ITEM_SLOT_HIP|ITEM_SLOT_WRISTS|ITEM_SLOT_RING
 	sellprice = 50
 	is_silver = TRUE
 
 /obj/item/clothing/neck/roguetown/psicross/silver/equipped(mob/user, slot)
 	. = ..()
-	if(isliving(user) && (slot_flags & slotdefine2slotbit(slot))) //worn in a slot this cross actually goes in
+	if(!isliving(user))
+		return
+	if(slot_flags & slotdefine2slotbit(slot))
 		ADD_TRAIT(user, TRAIT_WORN_SILVER_PSICROSS, REF(src))
+	else
+		REMOVE_TRAIT(user, TRAIT_WORN_SILVER_PSICROSS, REF(src))
 
 /obj/item/clothing/neck/roguetown/psicross/silver/dropped(mob/user)
 	. = ..()
@@ -1190,21 +1265,23 @@
 	if(QDELETED(user) || user != collar_wearer || user.get_item_by_slot(SLOT_NECK) != src)
 		qdel(src)
 		return
+	var/clears_outlaw_decree = FALSE
 	if(penance_record)
 		if(QDELETED(penance_record) || penance_record.active_collar != src || GLOB.castifico_penance_records[penance_record.subject_name] != penance_record)
 			qdel(src)
 			return
+		clears_outlaw_decree = penance_record.clears_outlaw_decree
+		GLOB.castifico_completed_penance[penance_record.subject_name] = TRUE
 		qdel(penance_record)
 		penance_record = null
 	visible_message(span_notice("The Castifico collar opens with a click, falling from [user]'s neck as their penance ends."))
 	say("YOUR PENANCE IS COMPLETE.")
-	// Finishing an older sentence does not pardon a newly posted crime.
-	if(!user.has_current_bounty())
+	if(clears_outlaw_decree && (user.real_name in GLOB.outlawed_players))
+		GLOB.outlawed_players -= user.real_name
+		priority_announce("[user.real_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
+	if(!(user.real_name in GLOB.outlawed_players))
 		REMOVE_TRAIT(user, TRAIT_OUTLAW, TRAIT_GENERIC)
-		REMOVE_TRAIT(user, TRAIT_OUTLAW, JOB_TRAIT)
-		if(user.real_name in GLOB.outlawed_players)
-			GLOB.outlawed_players -= user.real_name
-			priority_announce("[user.real_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
+	REMOVE_TRAIT(user, TRAIT_OUTLAW, JOB_TRAIT)
 	playsound(src, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
 	qdel(src)
 

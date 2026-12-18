@@ -20,6 +20,12 @@
 #define DRINK_FANTASTIC	4
 #define FOOD_AMAZING 5
 
+// Shared by food status effects and item examine, which cannot read initial list values.
+#define GOOD_SNACK_STATS list(STATKEY_WIL = 1)
+#define GREAT_SNACK_STATS list(STATKEY_CON = 1, STATKEY_WIL = 1)
+#define GOOD_MEAL_STATS list(STATKEY_CON = 1)
+#define GREAT_MEAL_STATS list(STATKEY_CON = 1, STATKEY_WIL = 1)
+
 #define FARE_IMPOVERISHED 1
 #define FARE_POOR 2
 #define FARE_NEUTRAL 3

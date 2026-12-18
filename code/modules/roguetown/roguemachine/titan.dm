@@ -386,6 +386,10 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 		if(H.real_name == raw_message)
 			found_human = H
 			break
+	// A decree changed during penance is independent of the sentence being served.
+	var/datum/castifico_penance_record/record = GLOB.castifico_penance_records[raw_message]
+	if(record)
+		record.clears_outlaw_decree = FALSE
 	if(raw_message in GLOB.outlawed_players)
 		GLOB.outlawed_players -= raw_message
 		priority_announce("[raw_message] is no longer an outlaw in [SSticker.realm_name].", "The [SSticker.rulertype] Decrees", 'sound/misc/royal_decree.ogg', "Captain")

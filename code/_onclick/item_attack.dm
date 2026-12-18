@@ -217,14 +217,10 @@
 	//We have Guard / Clash active, and are hitting someone who doesn't. Cheesing a 'free' hit with a defensive buff is a no-no. You get punished.
 	if(user.has_status_effect(/datum/status_effect/buff/clash) && !M.has_status_effect(/datum/status_effect/buff/clash))
 		bad_guard = TRUE
-	if(M.has_status_effect(/datum/status_effect/buff/clash) && M.get_active_held_item() && ishuman(M) && !bad_guard)
-		var/mob/living/carbon/human/HM = M
-		var/obj/item/IM = M.get_active_held_item()
-		var/obj/item/IU
-		if(user.used_intent.masteritem)
-			IU = user.used_intent.masteritem
-		HM.process_clash(user, IM, IU)
-		return
+	if(ishuman(M) && !bad_guard)
+		var/mob/living/carbon/human/defender = M
+		if(defender.process_clash(user, src))
+			return
 	if(bad_guard)
 		if(ishuman(user))
 			var/mob/living/carbon/human/H = user
@@ -259,6 +255,9 @@
 		return FALSE
 	else if(_attacker_signal & COMPONENT_ITEM_NO_DEFENSE)
 		override_status = ATTACK_OVERRIDE_NODEFENSE
+
+	if(!user.used_intent.tranged)
+		SEND_SIGNAL(M, COMSIG_MOB_INCOMING_MELEE_ATTACK, user)
 
 	if(override_status != ATTACK_OVERRIDE_NODEFENSE)
 		if(M.checkdefense(user.used_intent, user))
@@ -383,7 +382,7 @@
 	return FALSE
 
 
-/proc/get_complex_damage(obj/item/I, mob/living/user, blade_dulling, turf/closed/mineral/T)
+/proc/get_complex_damage(obj/item/I, mob/living/user, blade_dulling, turf/closed/mineral/T, datum/intent/damage_intent)
 	var/dullfactor = 1
 	if(!I?.force)
 		return 0
@@ -391,6 +390,8 @@
 	testing("startforce [newforce]")
 	if(!istype(user))
 		return newforce
+	if(!damage_intent)
+		damage_intent = user.used_intent
 
 	var/dullness_ratio
 	if(I.max_blade_int && I.sharpness != IS_BLUNT)
@@ -433,7 +434,7 @@
 
 	switch(blade_dulling)
 		if(DULLING_CUT) //wooden that can't be attacked by clubs (trees, bushes, grass)
-			switch(user.used_intent.blade_class)
+			switch(damage_intent.blade_class)
 				if(BCLASS_CUT)
 					var/mob/living/lumberjacker = user
 					var/lumberskill = lumberjacker.get_skill_level(/datum/skill/labor/lumberjacking)
@@ -455,7 +456,7 @@
 			if(!cont)
 				return 0
 		if(DULLING_BASH) //stone/metal, can't be attacked by cutting
-			switch(user.used_intent.blade_class)
+			switch(damage_intent.blade_class)
 				if(BCLASS_BLUNT)
 					cont = TRUE
 				if(BCLASS_SMASH)
@@ -467,7 +468,7 @@
 			if(!cont)
 				return 0
 		if(DULLING_BASHCHOP) //structures that can be attacked by clubs also (doors fences etc)
-			switch(user.used_intent.blade_class)
+			switch(damage_intent.blade_class)
 				if(BCLASS_CUT)
 					if(!I.remove_bintegrity(1))
 						dullfactor = 0.8
@@ -494,7 +495,7 @@
 			if(!(user.mobility_flags & MOBILITY_STAND))
 				to_chat(user, span_warning("I need to stand up to get a proper swing."))
 				return 0
-			if(user.used_intent.blade_class != BCLASS_PICK)
+			if(damage_intent.blade_class != BCLASS_PICK)
 				return 0
 			var/mob/living/miner = user
 			var/mineskill = miner.get_skill_level(/datum/skill/labor/mining)
@@ -504,8 +505,8 @@
 		if(DULLING_SHAFT_CONJURED)
 			dullfactor = DULLFACTOR_COUNTERED_BY
 
-	var/newdam = (I.force_dynamic * user.used_intent.damfactor) - I.force_dynamic
-	if(user.used_intent.damfactor > 1 && I.sharpness != IS_BLUNT)	//Only relevant if damfactor actually adds damage.
+	var/newdam = (I.force_dynamic * damage_intent.damfactor) - I.force_dynamic
+	if(damage_intent.damfactor > 1 && I.sharpness != IS_BLUNT)	//Only relevant if damfactor actually adds damage.
 		if(dullness_ratio <= SHARPNESS_TIER1_FLOOR)
 			newdam = 0
 		else if(dullness_ratio <= SHARPNESS_TIER1_THRESHOLD)
@@ -513,7 +514,7 @@
 			newdam *= damflerp
 			newdam = round(newdam)	//floors it, making the scaling harsher
 	newforce = (newforce + newdam) * dullfactor
-	if(user.used_intent.get_chargetime() && user.client?.chargedprog < 100)
+	if(damage_intent.get_chargetime() && user.client?.chargedprog < 100)
 		newforce = newforce * 0.5
 	if(!(user.mobility_flags & MOBILITY_STAND))
 		newforce *= 0.5
@@ -531,19 +532,32 @@
 	else if(istype(user.rmb_intent, /datum/rmb_intent/weak))
 		newforce *= WEAK_STANCE_DMG_MULT
 
+	if(newforce > 0 && (user.used_intent.min_intent_damage || user.used_intent.max_intent_damage < INFINITY))
+		newforce = clamp(newforce, user.used_intent.min_intent_damage, user.used_intent.max_intent_damage)
+
 	testing("endforce [newforce]")
 	return newforce
 
 /obj/attacked_by(obj/item/I, mob/living/user)
 	user.changeNext_move(CLICK_CD_INTENTCAP)
-	var/newforce = get_complex_damage(I, user, blade_dulling)
-	if(isclothing(src) || istype(src, /obj/item/rogueweapon))
-		newforce = min(newforce, 5)
-	newforce *= isnull(user.used_intent.demolition_mod) ? I.demolition_mod : user.used_intent.demolition_mod
+	var/obj/item/clothing/target_armor = isclothing(src) ? src : null
+	var/target_rogueweapon = istype(src, /obj/item/rogueweapon)
+	var/direct_equipment_hit = FALSE
+	if(isturf(loc) && I.damtype == BRUTE)
+		if(target_armor)
+			var/datum/armor/ratings = target_armor.original_armor || target_armor.armor
+			direct_equipment_hit = target_armor.armor_class || (istype(ratings) && (ratings.blunt > 0 || ratings.slash > 0 || ratings.stab > 0 || ratings.piercing > 0))
+		else
+			direct_equipment_hit = target_rogueweapon
+	var/newforce = get_complex_damage(I, user, direct_equipment_hit ? null : blade_dulling)
+	if(!direct_equipment_hit)
+		if(target_armor || target_rogueweapon)
+			newforce = min(newforce, 5)
+		newforce *= isnull(user.used_intent.demolition_mod) ? I.demolition_mod : user.used_intent.demolition_mod
 	if(!newforce)
 		testing("dam33")
 		return 0
-	if(newforce < damage_deflection)
+	if(!direct_equipment_hit && newforce < damage_deflection)
 		testing("dam44")
 		return 0
 	if(user.used_intent.no_attack)
@@ -559,7 +573,15 @@
 			newforce = 1
 	else
 		user.visible_message(span_warning("[user] [verbu] [src] with [I]!"))
-	take_damage(newforce, I.damtype, I.d_type, 1)
+	var/integrity_damage = newforce
+	if(direct_equipment_hit && target_armor)
+		var/penetration = I.d_type == "blunt" ? BLUNT_DEFAULT_PENFACTOR : I.armor_penetration + user.used_intent.penfactor
+		integrity_damage = target_armor.get_combat_integrity_damage(newforce, I.d_type, penetration, user.used_intent.get_integrity_damage_factor(), I)
+	if(direct_equipment_hit)
+		// Some item overrides forward their arguments without declaring the equipment-hit flag.
+		take_damage(integrity_damage, I.damtype, I.d_type, TRUE, null, 0, TRUE)
+	else
+		take_damage(integrity_damage, I.damtype, I.d_type, TRUE)
 	if(newforce > 1)
 		I.take_damage(1, BRUTE, I.d_type)
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_OBJ, I, user)
@@ -645,6 +667,17 @@
 			return "body"
 	return "body"
 
+/// Recoil from a confirmed melee hit without changing size, posture or facing.
+/mob/living/proc/animate_hit_flinch(mob/living/attacker)
+	if(QDELETED(src) || QDELETED(attacker) || attacker == src || !isturf(loc))
+		return
+	var/direction = get_dir(attacker, src) || attacker.dir
+	var/offset = rand(3, 5)
+	var/dx = (direction & EAST) ? offset : ((direction & WEST) ? -offset : 0)
+	var/dy = (direction & NORTH) ? offset : ((direction & SOUTH) ? -offset : 0)
+	animate(src, pixel_w = dx, pixel_z = dy, time = 0.75, flags = ANIMATION_PARALLEL | ANIMATION_RELATIVE)
+	animate(pixel_w = -dx, pixel_z = -dy, time = 1.5, easing = SINE_EASING, flags = ANIMATION_RELATIVE)
+
 /obj/item/proc/funny_attack_effects(mob/living/target, mob/living/user, nodmg)
 	pass()
 
@@ -672,7 +705,8 @@
 	I.funny_attack_effects(src, user)
 	if(I.force_dynamic)
 		var/newforce = get_complex_damage(I, user)
-		apply_damage(newforce, I.damtype, def_zone = hitlim)
+		if(apply_damage(newforce, I.damtype, def_zone = hitlim))
+			animate_hit_flinch(user)
 		I.remove_bintegrity(1)
 		if(I.damtype == BRUTE)
 			next_attack_msg.Cut()
@@ -754,7 +788,7 @@
 			else
 				use_override = TRUE
 	var/message_hit_area = ""
-	hit_area = parse_zone(hit_area, BP)
+	hit_area = parse_zone(hit_area, BP, precise_taur_hit = TRUE)
 	if(user.used_intent)
 		if(!use_override)
 			message_verb = "[pick(user.used_intent.attack_verb)]"

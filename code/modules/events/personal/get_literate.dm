@@ -5,7 +5,7 @@
 	weight = 10
 	earliest_start = 5 MINUTES
 	max_occurrences = 1
-	min_players = 20
+	min_players = 5
 
 /datum/round_event_control/noc_literacy/canSpawnEvent(players_amt, gamemode, fake_check)
 	. = ..()
@@ -14,9 +14,7 @@
 
 	var/has_valid_target = FALSE
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(!istype(H) || H.stat == DEAD || !H.client)
-			continue
-		if(!H.is_literate() && H.patron && istype(H.patron, /datum/patron/divine/noc))
+		if(H.can_be_selected_for_divine_event(/datum/patron/divine/noc) && !H.is_literate())
 			has_valid_target = TRUE
 			break
 
@@ -26,9 +24,7 @@
 	var/list/illiterate_noc_followers = list()
 
 	for(var/mob/living/carbon/human/H in GLOB.player_list)
-		if(!istype(H) || H.stat == DEAD || !H.client)
-			continue
-		if(!H.is_literate() && H.patron && istype(H.patron, /datum/patron/divine/noc))
+		if(H.can_be_selected_for_divine_event(/datum/patron/divine/noc) && !H.is_literate())
 			illiterate_noc_followers += H
 
 	if(!length(illiterate_noc_followers))

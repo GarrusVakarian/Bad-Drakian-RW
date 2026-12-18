@@ -23,8 +23,14 @@
 
 /obj/item/storage/keyring/Initialize(mapload)
 	. = ..()
-	for(var/X in keys)
-		var/obj/item/new_item = new X(loc)
+	// Job outfits create their starting keyrings in the character's inventory.
+	var/use_lowtown_key = ishuman(loc) && istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/smollhill)
+	for(var/key_type in keys)
+		if(use_lowtown_key && key_type == /obj/item/roguekey/manor)
+			if(/obj/item/roguekey/baron in keys)
+				continue
+			key_type = /obj/item/roguekey/baron
+		var/obj/item/new_item = new key_type(loc)
 		if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, new_item, null, TRUE, TRUE))
 			qdel(new_item)
 
@@ -249,6 +255,11 @@
 /obj/item/storage/keyring/guardknight
 	keys = list(/obj/item/roguekey/dungeon, /obj/item/roguekey/garrison, /obj/item/roguekey/walls, /obj/item/roguekey/manor, /obj/item/roguekey/armory, /obj/item/roguekey/knight)
 
+/obj/item/storage/keyring/guardknight/Initialize(mapload)
+	if(istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/smollhill))
+		keys = keys | list(/obj/item/roguekey/warden, /obj/item/roguekey/walls, /obj/item/roguekey/baron)
+	return ..()
+
 /obj/item/storage/keyring/vtavern
 	keys = list(/obj/item/roguekey/tavern/village, /obj/item/roguekey/roomvi/village, /obj/item/roguekey/roomv/village, /obj/item/roguekey/roomiv/village, /obj/item/roguekey/roomiii/village, /obj/item/roguekey/roomii/village, /obj/item/roguekey/roomi/village)
 
@@ -415,7 +426,7 @@
 /obj/item/storage/keyring/baronmaster
 	name = "baronial keyring"
 	desc = "The baron's personal keyring, with warden and slaver access."
-	keys = list(/obj/item/roguekey/warden, /obj/item/roguekey/walls, /obj/item/roguekey/slaverdungeon, /obj/item/roguekey/slaverpillory, /obj/item/roguekey/slaverhouse, /obj/item/roguekey/baron, /obj/item/roguekey/baronguest)
+	keys = list(/obj/item/roguekey/warden, /obj/item/roguekey/walls, /obj/item/roguekey/slaverdungeon, /obj/item/roguekey/slaverpillory, /obj/item/roguekey/slaverhouse, /obj/item/roguekey/baron, /obj/item/roguekey/baronguest, /obj/item/roguekey/baronprince)
 
 /obj/item/storage/keyring/tribalchief
 	keys = list(/obj/item/roguekey/tribal, /obj/item/roguekey/tribalchief)
@@ -425,3 +436,21 @@
 
 /obj/item/storage/keyring/rockhillslaves
 	keys = list(/obj/item/roguekey/slaverhouse)
+
+/obj/item/storage/keyring/heartfeltlord
+	keys = list(/obj/item/seal/heartfelt_lord, /obj/item/inqarticles/tallowpot)
+
+/obj/item/storage/keyring/heartfelthand
+	keys = list(/obj/item/seal/heartfelt_hand, /obj/item/inqarticles/tallowpot)
+
+/obj/item/storage/keyring/grenzelhoftenvoy
+	keys = list(/obj/item/seal/grenzelhoft_envoy, /obj/item/inqarticles/tallowpot)
+
+/obj/item/storage/keyring/zybantineenvoy
+	keys = list(/obj/item/seal/zybantine_envoy, /obj/item/inqarticles/tallowpot)
+
+/obj/item/storage/keyring/otavanenvoy
+	keys = list(/obj/item/seal/otavan_envoy, /obj/item/inqarticles/tallowpot)
+
+/obj/item/storage/keyring/czwartekilord
+	keys = list(/obj/item/seal/czwarteki_lord, /obj/item/inqarticles/tallowpot)

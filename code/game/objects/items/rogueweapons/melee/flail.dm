@@ -14,6 +14,7 @@
 	w_class = WEIGHT_CLASS_NORMAL
 	slot_flags = ITEM_SLOT_HIP | ITEM_SLOT_BACK
 	associated_skill = /datum/skill/combat/whipsflails
+	twirly = SKILL_LEVEL_EXPERT
 	anvilrepair = /datum/skill/craft/weaponsmithing
 	smeltresult = /obj/item/ingot/iron
 	parrysound = list('sound/combat/parry/parrygen.ogg')
@@ -361,6 +362,7 @@
 	wdefense = 7 //on par with blacksteel version, i've seen this thing get broken far to often
 	max_integrity = 350 // 50+ compared to steel, on par with silver blessed
 	special = /datum/special_intent/greatflail_swing//snowflake version of greatsword special that does blunt
+	unenchantable = TRUE
 
 /obj/item/rogueweapon/flail/peasantwarflail/matthios/Initialize(mapload)
 	. = ..()

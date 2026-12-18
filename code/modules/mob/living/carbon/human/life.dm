@@ -51,6 +51,21 @@
 	. = ..()
 	if(client?.standardizes_own_sprite())
 		sync_standardized_sprite()
+	if(client)
+		if(!(rmb_intent?.type in get_rmb_intents()))
+			swap_rmb_intent(num = 1)
+		// Goblin role bodies share the NPC body type but can spawn with AI off.
+		if(mode != NPC_AI_OFF || initial(mode) != NPC_AI_OFF || istype(src, /mob/living/carbon/human/species/goblin))
+			ADD_TRAIT(src, TRAIT_COMBAT_AWARE, TRAIT_NPC_PLAYER_CONTROL)
+
+/mob/living/carbon/human/Logout()
+	REMOVE_TRAIT(src, TRAIT_COMBAT_AWARE, TRAIT_NPC_PLAYER_CONTROL)
+	// Return an exclusive player intent to an AI-compatible stance on release.
+	if(rmb_intent && !(rmb_intent.type in possible_rmb_intents))
+		rmb_intent = null
+		if(length(possible_rmb_intents))
+			swap_rmb_intent(type = possible_rmb_intents[1])
+	return ..()
 
 /mob/living/carbon/human/Life()
 	if (notransform)
@@ -74,8 +89,9 @@
 	if(advsetup)
 		Stun(50)
 
-	if(mind)
-		mind.sleep_adv.add_stress_cycle(get_stress_amount())
+	if(!QDELETED(mind))
+		var/datum/sleep_adv/advancement = mind.get_sleep_advancement()
+		advancement?.add_stress_cycle(get_stress_amount())
 		for(var/datum/antagonist/A as anything in mind.antag_datums)
 			A.on_life(src)
 
@@ -91,8 +107,7 @@
 				if(world.time > last_sleep + 35 SECONDS) //35 seconds of delay for every progress, letting people wake up before the second sleep removal happens
 					last_sleep = world.time
 					remove_sleep_depravation()
-					if(mind)
-						mind.sleep_adv.advance_cycle()
+					advance_sleep_progression()
 	if(leprosy == 1)
 		adjustToxLoss(2)
 	else if(leprosy == 2)
@@ -123,8 +138,7 @@
 	if(mind && HAS_TRAIT(src, TRAIT_REDOLENT))
 		handle_redolent_scent()
 	
-	if(health <= 0)
-		adjustOxyLoss(0.5)
+	handle_critical_oxygen_loss()
 	if(mode == NPC_AI_OFF && !client && !HAS_TRAIT(src, TRAIT_NOSLEEP))
 		if(mob_timers["slo"])
 			if(world.time > mob_timers["slo"] + 90 SECONDS)
@@ -149,6 +163,10 @@
 
 	if(stat != DEAD)
 		return 1
+
+/mob/living/carbon/human/proc/handle_critical_oxygen_loss()
+	if(health <= 0 && !holds_panel_oxygen_crit())
+		adjustOxyLoss(0.5)
 
 /mob/living/carbon/human/Moved(atom/OldLoc, Dir)
 	. = ..()
@@ -488,7 +506,11 @@
 	if(coffin.opened)
 		return
 	remove_status_effect(/datum/status_effect/debuff/vamp_dreams)
-	mind.sleep_adv.advance_cycle()
+	advance_sleep_progression()
+
+/mob/living/carbon/human/proc/advance_sleep_progression()
+	var/datum/sleep_adv/advancement = mind?.get_sleep_advancement()
+	advancement?.advance_cycle()
 
 #undef THERMAL_PROTECTION_HEAD
 #undef THERMAL_PROTECTION_CHEST

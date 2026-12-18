@@ -49,14 +49,14 @@
 /obj/structure/roguemachine/headeater/treasureseeker/proc/announce_arrival(obj/item/I, turf/destination)
 	if(!destination)
 		return
-	for(var/mob/M in hearers(7, destination))
+	for(var/mob/M in destination.get_local_message_hearers(7))
 		to_chat(M, span_notice("[I] suddenly appears in a golden flash upon the ground of the vault."))
 
 /// Same as above but for multiple items at once to stop message spam
 /obj/structure/roguemachine/headeater/treasureseeker/proc/announce_bulk_arrival(turf/destination, count)
 	if(!destination || count <= 0)
 		return
-	for(var/mob/M in hearers(7, destination))
+	for(var/mob/M in destination.get_local_message_hearers(7))
 		to_chat(M, span_notice("[count] items of treasure suddenly appear in a golden flash upon the ground of the vault."))
 
 /obj/structure/roguemachine/headeater/treasureseeker/attackby(obj/item/I, mob/user, params)

@@ -24,7 +24,7 @@
   .ListInput__OptionName,
   .ListInput__OptionDescription,
   &.ListInput__PlainExpandedRow > .Button__content {
-    color: inherit;
+    color: var(--list-input-selected-option-text, inherit);
   }
 }
 
@@ -56,6 +56,42 @@
   width: 100%;
 }
 
+.ListInput__DetailedRow--thumbnail > .Button__content {
+  align-items: center;
+}
+
+.ListInput__Thumbnail {
+  flex: 0 0 76px;
+  height: 54px;
+  margin-right: 12px;
+  display: grid;
+  place-items: center;
+
+  img {
+    width: 64px;
+    height: 52px;
+    object-fit: contain;
+    image-rendering: pixelated;
+  }
+}
+
+@media (max-width: 620px) {
+  .ListInput__Thumbnail {
+    flex-basis: 52px;
+    margin-right: 7px;
+
+    img {
+      width: 48px;
+      height: 44px;
+    }
+  }
+
+  .ListInput__DetailedRow--thumbnail .ListInput__OptionName {
+    flex-basis: 9rem;
+    padding-right: 0.5rem;
+  }
+}
+
 .ListInput__OptionName {
   flex: 0 0 13rem;
   padding-right: 1rem;
@@ -81,5 +117,10 @@
 .ListInput__OptionName,
 .ListInput__OptionDescription,
 .ListInput__PlainExpandedRow > .Button__content {
-  color: #aa8f8f;
+  color: var(--list-input-option-text, #aa8f8f);
+}
+
+.ListInput__SceneQuirk {
+  --list-input-option-text: #d5a0b4;
+  --list-input-selected-option-text: #ffe1ef;
 }

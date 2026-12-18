@@ -3,7 +3,7 @@
 	typepath = /datum/round_event/vines
 	weight = 15
 	max_occurrences = 3
-	min_players = 10
+	min_players = 5
 
 /datum/round_event/vines/start()
 	var/list/turfs = list() //list of all the empty floor turfs in the hallway areas

@@ -7,6 +7,18 @@
 	else
 		. = ..()
 
+/mob/living/carbon/human/check_emote(message, forced)
+	if(!forced && copytext_char(message, 1, 2) == "*")
+		switch(LOWER_TEXT(message))
+			if("*strip")
+				// Strip All is a timed IC action and uses the verb's own eligibility checks.
+				INVOKE_ASYNC(src, PROC_REF(strip_own_clothing))
+				return TRUE
+			if("*pat", "*hug", "*kiss", "*lick", "*pinch", "*slap", "*spit", "*bow")
+				emote(copytext_char(message, 2), intentional = TRUE, targetted = TRUE)
+				return TRUE
+	return ..()
+
 /mob/living/carbon/human/GetVoice()
 	if(GetSpecialVoice())
 		return GetSpecialVoice()
@@ -103,7 +115,7 @@
 					say(temp)
 				winset(client, "input", "text=[null]")
 
-/mob/living/carbon/human/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message)
+/mob/living/carbon/human/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color, list/bark_settings)
 	. = ..()
 	if(message_mode != MODE_WHISPER)
 		send_voice(message)
@@ -111,7 +123,7 @@
 /mob/living/carbon/human/proc/send_voice(message, skip_thingy)
 	if(!message || !length(message))
 		return
-	if(dna.species)
+	if(dna.species && dna.species != saved_bark_species)
 		dna.species.send_voice(src)
 
 /datum/species/proc/send_voice(mob/living/carbon/human/H)

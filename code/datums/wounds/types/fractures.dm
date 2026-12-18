@@ -21,6 +21,8 @@
 	werewolf_infection_probability = 0
 	/// Whether or not we can be surgically set
 	var/can_set = TRUE
+	/// A temporary iron brace fitted to this exact fracture.
+	var/jury_rig_until = 0
 	/// Emote we use when applied
 	var/gain_emote = "paincrit"
 
@@ -41,6 +43,26 @@
 	. = ..()
 	if(passive_healing)
 		. += " <span class='green'>(set)</span>"
+	if(has_active_jury_rig())
+		. += " <span class='green'>(jury-rigged)</span>"
+
+/datum/wound/fracture/get_check_name(mob/user)
+	. = ..()
+	if(. && has_active_jury_rig())
+		. += " <span class='green'>(jury-rigged)</span>"
+
+/datum/wound/fracture/proc/has_active_jury_rig()
+	if(jury_rig_until <= world.time)
+		return FALSE
+	var/mob/living/carbon/human/patient = owner
+	return istype(patient) && can_jury_rig(patient, bodypart_owner)
+
+/// Only a healable fracture on a Construct's or Doll's own attached frame can be braced.
+/datum/wound/fracture/proc/can_jury_rig(mob/living/carbon/human/patient, obj/item/bodypart/part)
+	return !QDELETED(src) && !QDELETED(patient) && !QDELETED(part) \
+		&& owner == patient && bodypart_owner == part && part.owner == patient \
+		&& patient.stat != DEAD && istype(patient.dna?.species, /datum/species/construct/metal) \
+		&& !part.is_repairable_prosthetic() && !isnull(whp) && whp > 0 && !should_persist()
 
 /datum/wound/fracture/can_stack_with(datum/wound/other)
 	if(istype(other, /datum/wound/fracture) && (type == other.type))
@@ -90,6 +112,7 @@
 	if(knockout)
 		affected.Unconscious(knockout)
 	if(paralysis)
+		sleep_healing = max(sleep_healing, 0.5)
 		ADD_TRAIT(affected, TRAIT_NO_BITE, "[type]")
 		ADD_TRAIT(affected, TRAIT_PARALYSIS, "[type]")
 		ADD_TRAIT(affected, TRAIT_NOPAIN, "[type]")
@@ -235,6 +258,7 @@
 		"The spine is broken!",
 	)
 	whp = 100
+	sleep_healing = 0.5
 
 /datum/wound/fracture/neck/on_mob_gain(mob/living/affected)
 	. = ..()

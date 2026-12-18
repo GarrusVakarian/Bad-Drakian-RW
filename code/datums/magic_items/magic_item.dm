@@ -4,6 +4,7 @@
 	var/confirmed_hits_only = FALSE
 	var/offensive_cooldown = 0
 	var/offensive_trigger_running = FALSE
+	var/activates_on_right_click = FALSE
 
 /datum/magic_item/proc/do_literally_anything_thanks()
 	return
@@ -29,13 +30,15 @@
 	RegisterSignal(i, COMSIG_ITEM_DROPPED, PROC_REF(on_drop))
 	RegisterSignal(i, COMSIG_ITEM_ATTACK_SELF, PROC_REF(on_use))
 	RegisterSignal(i, COMSIG_ITEM_HIT_RESPONSE, PROC_REF(on_hit_response))
+	if(activates_on_right_click)
+		RegisterSignal(i, COMSIG_ATOM_ATTACK_RIGHT, PROC_REF(on_right_click))
 	// If the item is already on a mob, fire on_equip immediately so stat effects apply without re-equip
 	if(isliving(i.loc))
 		var/mob/living/user = i.loc
 		if(user.is_holding(i))
 			on_equip(i, user, ITEM_SLOT_HANDS)
 		else
-			for(var/slot_id in ALL_ITEM_SLOTS)
+			for(var/slot_id in ALL_ITEM_SLOTS + list(SLOT_BACK, SLOT_BELT, SLOT_GLASSES))
 				if(user.get_item_by_slot(slot_id) == i)
 					on_equip(i, user, slot_id)
 					break
@@ -98,3 +101,15 @@
 /datum/magic_item/proc/projectile_hit(atom/fired_from, atom/movable/firer, atom/target, Angle)	//effects when shooting a protectile from an enchanted item
 
 /datum/magic_item/proc/on_hit_response(obj/item/I, mob/living/carbon/human/owner, mob/living/carbon/human/attacker)//use for worn items such as armor to have effects on hit.
+
+/datum/magic_item/proc/on_right_click(obj/item/item, mob/living/user)
+	SIGNAL_HANDLER
+	if(!can_activate_enchantment(item, user))
+		return
+	INVOKE_ASYNC(src, PROC_REF(activate_enchantment), item, user)
+
+/datum/magic_item/proc/can_activate_enchantment(obj/item/item, mob/living/user)
+	return isliving(user) && !QDELETED(user) && !QDELETED(item) && item.loc == user && !user.incapacitated()
+
+/datum/magic_item/proc/activate_enchantment(obj/item/item, mob/living/user)
+	return

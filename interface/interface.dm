@@ -100,7 +100,7 @@
 /client/verb/hotkeys_help()
 	set name = "_Help-Controls"
 	set category = "OOC"
-	mob.hotkey_help()
+	mob?.hotkey_help()
 
 
 /mob/proc/hotkey_help()
@@ -172,7 +172,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 		sync_character_preview_sampling()
 
 /client/verb/crtmode()
-	set category = "Options"
 	set name = "ToggleCRT"
 	set hidden = 1
 	if(!prefs)
@@ -195,7 +194,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 			S.alpha = 70
 
 /client/verb/grainfilter()
-	set category = "Options"
 	set name = "ToggleGrain"
 	set hidden = 1
 	if(!prefs)
@@ -227,16 +225,17 @@ Hotkey-Mode: (hotkey-mode must be on)
 	if(!ishuman(mob))
 		return
 	var/mob/living/carbon/human/C = mob
-	var/mob/living/carbon/human/owner = C.get_shapeshift_owner()
+	var/mob/living/carbon/human/owner = C.roleplay_board_owner()
 	if(!owner)
 		return
-	var/msg = tgui_input_text(C, "Describe the roleplay you are looking for this round. Click a character's name or View Examine on the Roleplay Board to open their examine. Leave empty to remove your ad for this round. Use Character Setup or Gnoll Customization to save an ad for future rounds.", "Roleplay Board", owner.roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
-	if(isnull(msg) || mob != C || QDELETED(C) || C.client != src || QDELETED(owner) || C.get_shapeshift_owner() != owner)
+	var/ad_duration = istype(owner, /mob/living/carbon/human/species/werewolf) ? "until you revert" : "for this round"
+	var/msg = tgui_input_text(C, "Where can people find you? What are you doing, or what kind of roleplay would you like to find?\n\nLeave empty to remove your ad [ad_duration]. To save an ad for future rounds, use Character Setup or your form's customization menu.", "Roleplay Board", owner.roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	if(isnull(msg) || mob != C || QDELETED(C) || C.client != src || QDELETED(owner) || C.roleplay_board_owner() != owner)
 		return
-	msg = copytext(msg, 1, MAX_MESSAGE_LEN + 1)
+	msg = copytext_char(msg, 1, MAX_MESSAGE_LEN + 1)
 	owner.roleplay_ad = length(trim(msg)) ? msg : null
 	owner.publish_roleplay_ad()
-	to_chat(C, span_info(owner.roleplay_ad ? "Roleplay ad set for this round only." : "Roleplay ad removed for this round only."))
+	to_chat(C, span_info("Roleplay ad [owner.roleplay_ad ? "set" : "removed"] [ad_duration]."))
 	log_game("[C] has set their Roleplay Ad to '[owner.roleplay_ad]'.")
 	return TRUE
 
@@ -253,7 +252,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 
 /client/verb/set_picinchat()
 	set name = "Headshot in Chat"
-	set category = "Options"
 	set hidden = 1
 
 	if(prefs)
@@ -277,17 +275,17 @@ Hotkey-Mode: (hotkey-mode must be on)
 	if(GLOB.changelog_tgui.ui_interact(mob) && has_unread_changelog())
 		prefs.lastchangelog = GLOB.changelog_hash
 		prefs.save_preferences()
-		winset(src, "infobuttons.changelog", "font-style=;")
+		stat_panel?.send_message("read_changelog")
 
 /*
 /client/verb/set_blur()
 	set name = "AAOn"
-	set category = "Options"
+	set category = "Preferences.Options"
 
 	winset(src, "mapwindow.map", "zoom-mode=blur")
 
 /client/verb/set_normal()
 	set name = "AAOff"
-	set category = "Options"
+	set category = "Preferences.Options"
 
 	winset(src, "mapwindow.map", "zoom-mode=normal")*/

@@ -170,6 +170,12 @@
 		return list()
 	if(QDELETED(src) || QDELETED(user))
 		return result
+	var/list/cooking_hints
+	if(isitem(src) && SScooking)
+		cooking_hints = SScooking.get_ingredient_examine(src, user)
+	if(length(cooking_hints))
+		result = result.Copy()
+		result += cooking_hints
 	var/list/mechanics = get_mechanics_examine(user)
 	if(!islist(mechanics) || !length(mechanics))
 		return result
@@ -179,7 +185,8 @@
 			lines += "<span class='smallnotice'> - </span>[line]"
 	if(!length(lines))
 		return result
-	result = result.Copy()
+	if(!length(cooking_hints))
+		result = result.Copy()
 	result += "<details class='examine-mechanics'><summary><span class='smallnotice'>Mechanics</span></summary>[lines.Join("<br>")]</details>"
 	return result
 
@@ -253,6 +260,9 @@
 
 	QDEL_NULL(light)
 	QDEL_NULL(ai_controller)
+
+	if(smooth & SMOOTH_QUEUED)
+		SSicon_smooth.remove_from_queues(src)
 
 	return ..()
 
@@ -423,6 +433,9 @@
 /atom/proc/get_inspect_button()
 	return ""
 
+/atom/proc/can_show_reagent_names(mob/user)
+	return (reagents?.flags & TRANSPARENT) && (user.can_see_reagents() || (user.Adjacent(src) && (user.get_skill_level(/datum/skill/craft/alchemy) >= 2 || HAS_TRAIT(user, TRAIT_CICERONE))))
+
 /**
  * Called when a mob examines (shift click or verb) this atom
  *
@@ -440,7 +453,7 @@
 	if(reagents)
 		if(reagents.flags & TRANSPARENT)
 			if(length(reagents.reagent_list))
-				if(user.can_see_reagents() || (user.Adjacent(src) && (user.get_skill_level(/datum/skill/craft/alchemy) >= 2 || HAS_TRAIT(user, TRAIT_CICERONE)))) //Show each individual reagent
+				if(can_show_reagent_names(user))
 					. += "It contains:"
 					for(var/datum/reagent/R in reagents.reagent_list)
 						. += "[round(R.volume, 0.1)] [UNIT_FORM_STRING(round(R.volume, 0.1))] of <font color=[R.color]>[R.name]</font>"
@@ -1325,3 +1338,63 @@
 		qdel(src)
 	else
 		src.dir = pick(dir_list) //Random directions are fun :)
+
+/atom/Topic(href, list/href_list)
+	. = ..()
+	if(!usr?.client)
+		return
+	if(!href_list["statpanel_item_click"] && !href_list["statpanel_item_drop"])
+		return
+	var/client/usr_client = usr.client
+	if(!usr_client.browser_stat_panel_active)
+		return
+	if(istype(src, /obj/effect/statclick))
+		if(!href_list["statpanel_item_click"] || href_list["statpanel_item_drop"])
+			return
+		var/admin_right = (istype(src, /obj/effect/statclick/ticket_list) || istype(src, /obj/effect/statclick/ahelp)) ? R_AHELP : R_DEBUG
+		if(!check_rights_for(usr_client, admin_right))
+			return
+	else if(!usr_client.statpanel_can_drag(src))
+		return
+	var/list/paramslist = list()
+	var/icon_fraction_x = text2num(href_list["statpanel_item_x"])
+	var/icon_fraction_y = text2num(href_list["statpanel_item_y"])
+	if(isnum(icon_fraction_x) && isnum(icon_fraction_y))
+		paramslist["icon-x"] = "[clamp(round(icon_fraction_x * world.icon_size) + 1, 1, world.icon_size)]"
+		paramslist["icon-y"] = "[clamp(round(icon_fraction_y * world.icon_size) + 1, 1, world.icon_size)]"
+
+	if(href_list["statpanel_item_click"])
+		switch(href_list["statpanel_item_click"])
+			if("left")
+				paramslist["left"] = "1"
+			if("right")
+				paramslist["right"] = "1"
+			if("middle")
+				paramslist["middle"] = "1"
+			else
+				return
+
+		if(href_list["statpanel_item_shiftclick"])
+			paramslist["shift"] = "1"
+		if(href_list["statpanel_item_ctrlclick"])
+			paramslist["ctrl"] = "1"
+		if(href_list["statpanel_item_altclick"])
+			paramslist["alt"] = "1"
+
+		var/mouseparams = list2params(paramslist)
+		usr_client.Click(src, loc, null, mouseparams)
+		return TRUE
+
+	if(href_list["statpanel_item_drop"])
+		var/atom/over = locate(href_list["statpanel_item_drop"])
+		if(!istype(over) || over == src || !usr_client.statpanel_can_drag(over))
+			return
+		paramslist[href_list["statpanel_item_button"] == "middle" ? "middle" : "left"] = "1"
+		if(href_list["statpanel_item_shiftclick"])
+			paramslist["shift"] = "1"
+		if(href_list["statpanel_item_ctrlclick"])
+			paramslist["ctrl"] = "1"
+		if(href_list["statpanel_item_altclick"])
+			paramslist["alt"] = "1"
+		usr_client.MouseDrop(src, over, loc, over.loc, null, null, list2params(paramslist))
+		return TRUE

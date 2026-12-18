@@ -502,6 +502,11 @@
 		orbiting.end_orbit(src)
 		orbiting = null
 
+	if(move_packet)
+		if(!QDELETED(move_packet))
+			qdel(move_packet)
+		move_packet = null
+
 	LAZYNULL(client_mobs_in_contents)
 
 	if(length(vis_locs)) // according to tg checking this pre-cut is actually faster
@@ -683,12 +688,13 @@
 
 	var/datum/thrownthing/TT = new()
 	TT.thrownthing = src
-	TT.target = target
+	TT.initial_target = WEAKREF(target)
 	TT.target_turf = get_turf(target)
 	TT.init_dir = get_dir(src, target)
 	TT.maxrange = range
 	TT.speed = speed
-	TT.thrower = thrower
+	if(thrower)
+		TT.thrower = WEAKREF(thrower)
 	TT.diagonals_first = diagonals_first
 	TT.force = force
 	TT.bonus_throwforce = bonus_throwforce
@@ -1329,6 +1335,8 @@ GLOBAL_VAR_INIT(pixel_diff_time, 1)
 
 ///Clears the clients channel of this mob
 /mob/proc/clear_important_client_contents()
+	if(!(src in LAZYACCESS(important_recursive_contents, RECURSIVE_CONTENTS_CLIENT_MOBS)))
+		return
 	var/turf/our_turf = get_turf(src)
 	SSspatial_grid.remove_grid_membership(src, our_turf, SPATIAL_GRID_CONTENTS_TYPE_CLIENTS)
 

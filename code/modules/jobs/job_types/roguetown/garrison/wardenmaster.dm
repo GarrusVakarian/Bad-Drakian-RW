@@ -45,8 +45,13 @@
 	beltl = /obj/item/rogueweapon/stoneaxe/woodcut/wardenpick
 	id = /obj/item/scomstone/garrison
 
-/datum/outfit/job/roguetown/wardenmaster/post_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/wardenmaster/post_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	. = ..()
+	var/obj/item/clothing/cloak/darkcloak/bear/wardenmaster/trophy_cloak = H.cloak
+	if(!visualsOnly && istype(trophy_cloak) && H.real_name)
+		var/first_name = copytext(H.real_name, 1, findtext(H.real_name, " "))
+		trophy_cloak.name = "[initial(trophy_cloak.name)] ([first_name])"
+
 	if(istype(H.belt, /obj/item/storage/belt/rogue/leather))
 		if(locate(/obj/item/signal_flare_gun) in H.belt)
 			return
@@ -106,7 +111,7 @@
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/hold)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/focustarget)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/convertrole/vanguard)
-	H.verbs |= list(/mob/living/carbon/human/proc/request_outlaw, /mob/proc/haltyell, /mob/living/carbon/human/mind/proc/setorders)
+	add_verb(H, list(/mob/living/carbon/human/proc/request_outlaw, /mob/proc/haltyell, /mob/living/carbon/human/mind/proc/setorders))
 	belt_contents = list(/obj/item/storage/keyring/wardenmaster = 1)
 	backpack_contents = list(
 		/obj/item/rogueweapon/huntingknife/idagger/steel/special = 1,

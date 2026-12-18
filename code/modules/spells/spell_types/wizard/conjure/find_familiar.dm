@@ -242,18 +242,23 @@
 	var/selected_pronoun = pronoun_display[pref.familiar_pronouns] ? pronoun_display[pref.familiar_pronouns] : "they/them"
 	dat += "<div align='center'><font size=3 color='#bbbbbb'>[selected_pronoun]</font></div>"
 
-	if (valid_headshot_link(null, pref.familiar_headshot_link, TRUE))
-		dat += "<div align='center'><img src='[pref.familiar_headshot_link]' width='325px' height='325px'></div>"
+	var/datum/champion_profile/profile = pref.get_champion_profile()
+	var/headshot = profile ? profile.headshot_link : pref.familiar_headshot_link
+	if(valid_headshot_link(null, headshot, TRUE))
+		dat += "<div align='center'><img src='[GALLERY_ATTRIBUTE_LINK(headshot)]' width='325px' height='325px'></div>"
 
-	if (pref.familiar_flavortext_display)
-		dat += "<div align='left'>[pref.familiar_flavortext_display]</div>"
+	var/flavortext = profile ? profile.flavortext : pref.familiar_flavortext
+	if(length(flavortext))
+		dat += "<div align='left'>[replacetext(html_encode(parsemarkdown_basic(flavortext)), "\n", "<br>")]</div>"
 
-	if (pref.familiar_ooc_notes_display)
+	var/ooc_notes = profile ? profile.ooc_notes : pref.familiar_ooc_notes
+	if(length(ooc_notes))
 		dat += "<br><div align='center'><b>OOC notes</b></div>"
-		dat += "<div align='left'>[pref.familiar_ooc_notes_display]</div>"
+		dat += "<div align='left'>[replacetext(html_encode(parsemarkdown_basic(ooc_notes)), "\n", "<br>")]</div>"
 
-	if (pref.familiar_ooc_extra)
-		dat += pref.familiar_ooc_extra
+	var/extra_image = profile ? profile.ooc_extra_img : pref.familiar_ooc_extra
+	if(extra_image)
+		dat += extra_image
 
 	var/datum/browser/popup = new(user, "Familiar Inspect", nwidth = 600, nheight = 800)
 	popup.set_content(dat.Join("\n"))
@@ -358,16 +363,12 @@
 	awaken_familiar(chosen_one, get_step(user, user.dir), user)
 
 /// Moves a player into a new familiar built from their familiar preferences. Without a summoner it is a free familiar.
-/proc/awaken_familiar(mob/chosen_one, turf/spawn_turf, mob/living/carbon/summoner)
+/proc/awaken_familiar(mob/chosen_one, turf/spawn_turf, mob/living/carbon/summoner, defer_client = FALSE)
 	if (!chosen_one || !spawn_turf)
 		return null
 	var/mob/notify = summoner || chosen_one
 
-	// Handle if the chosen one is a new player lobby mob
 	var/from_lobby = isnewplayer(chosen_one)
-	if (from_lobby)
-		var/mob/dead/new_player/new_chosen = chosen_one
-		new_chosen.close_spawn_windows()
 
 	// Ensure the chosen one has a valid client and preferences
 	var/client/client_ref = chosen_one.client
@@ -389,17 +390,26 @@
 		to_chat(notify, span_warning("Familiar summoning failed: Target has no mind to transfer."))
 		return null
 
+	if (from_lobby)
+		var/mob/dead/new_player/new_chosen = chosen_one
+		new_chosen.close_spawn_windows()
+		if (QDELETED(chosen_one) || chosen_one.client != client_ref || !chosen_one.mind)
+			return null
+
 	var/spawn_ckey = chosen_one.ckey
 	var/mob/living/carbon/human/species/familiar/awakener = new player_familiar_type(spawn_turf)
 	if (!awakener)
 		to_chat(notify, span_warning("Familiar summoning failed: Could not create familiar."))
 		return null
 
+	client_ref.prefs.apply_saved_free_use(awakener)
+
 	// Set summoner and name
 	awakener.familiar_summoner = summoner
 	if (!summoner)
 		awakener.free_spawn_ckey = spawn_ckey
 	awakener.fully_replace_character_name(null, prefs.familiar_name)
+	awakener.pref_base_name = awakener.real_name
 	awakener.pronouns = prefs.familiar_pronouns
 	awakener.add_atom_colour("#[prefs.familiar_color]", FIXED_COLOUR_PRIORITY)
 
@@ -412,7 +422,9 @@
 		summoner.apply_status_effect(awakener.buff_given)
 
 	// Transfer player's mind to the familiar
-	chosen_one.mind.transfer_to(awakener, 1)
+	if (defer_client)
+		chosen_one.mind.active = FALSE
+	chosen_one.mind.transfer_to(awakener, !defer_client)
 	var/datum/mind/mind_datum = awakener.mind
 	if (!mind_datum)
 		to_chat(notify, span_warning("Familiar summoning failed: Mind transfer failed."))
@@ -420,12 +432,14 @@
 		return null
 	awakener.apply_familiar_anatomy(prefs)
 	awakener.apply_familiar_preferences(prefs)
+	awakener.publish_roleplay_ad(FALSE)
 	GLOB.actors_list["Wanderers"] += list("[awakener.mobid]" = "[awakener.real_name] as a Familiar<BR>")
-	if (from_lobby)
+	if (from_lobby && !defer_client)
 		awakener.stop_sound_channel(CHANNEL_LOBBYMUSIC)
 
 	// Clear existing spells, then grant familiar communication
-	mind_datum.RemoveAllSpells()
+	if (!defer_client)
+		mind_datum.RemoveAllSpells()
 	if(summoner)
 		mind_datum.AddSpell(new /obj/effect/proc_holder/spell/self/message_summoner)
 	if(summoner?.mind && !summoner.mind.has_spell(/obj/effect/proc_holder/spell/self/message_familiar))
@@ -433,13 +447,15 @@
 	if(!summoner)
 		grant_free_familiar_bond_spells(awakener)
 
-	// Add familiar's inherent spells
-	if (awakener.inherent_spell)
-		for (var/spell_path in awakener.inherent_spell)
-			if (ispath(spell_path))
-				var/obj/effect/proc_holder/spell/spell_instance = new spell_path
-				if (spell_instance)
-					mind_datum.AddSpell(spell_instance)
+	awakener.grant_awakening_abilities()
+
+	// Statpacks build on the familiar type's own stats, and quirk spells are added after spell reset.
+	var/datum/preferences/form_customization/form = client_ref.prefs.get_form_customization(/datum/preferences/form_customization/familiar)
+	awakener.statpack = form.statpack
+	awakener.statpack?.apply_to_human(awakener)
+	awakener.apply_form_customization_to_spawn()
+	awakener.fill_starting_milk()
+	mind_datum.start_spawn_triumph_refund()
 
 	if (summoner)
 		var/faction_to_add = "[summoner.mind.current.real_name]_faction" //Should stop necromancer's skellies from murdering the necromancer's pet.
@@ -451,7 +467,7 @@
 	if (summoner)
 		log_game("[key_name(summoner)] has summoned [key_name(awakener)] as familiar '[awakener.name]' ([awakener.type]).")
 	else
-		log_game("[key_name(awakener)] has spawned as familiar '[awakener.name]' ([awakener.type]) without a summoner.")
+		log_game("[defer_client ? spawn_ckey : key_name(awakener)] has spawned as familiar '[awakener.name]' ([awakener.type]) without a summoner.")
 	return awakener
 
 /// Adds bonding actions to familiars that entered the round independently.
@@ -461,13 +477,27 @@
 	if(!familiar.mind.has_spell(/obj/effect/proc_holder/spell/self/familiar_bond))
 		familiar.mind.AddSpell(new /obj/effect/proc_holder/spell/self/familiar_bond)
 
-/// Finds an open tile near a random mana fountain, or null if there is no fountain with room around it.
-/proc/get_familiar_fountain_spawn_turf()
+/proc/get_familiar_carriage_spawn_turf()
+	var/list/carriage_spawns = GLOB.jobspawn_overrides["Adventurer"]
+	if (length(carriage_spawns))
+		return get_turf(pick(carriage_spawns))
+	return null
+
+/// Collect the map's mana fountains once for the current batch of familiar spawns.
+/proc/get_familiar_fountains()
 	var/list/fountains = list()
 	for (var/obj/structure/well/fountain/mana/fountain in world)
 		if (isturf(fountain.loc))
 			fountains += fountain
+	return fountains
+
+/// Finds an open tile near a random mana fountain, or null if there is no fountain with room around it.
+/proc/get_familiar_fountain_spawn_turf(list/fountains)
+	if (isnull(fountains))
+		fountains = get_familiar_fountains()
 	for (var/obj/structure/well/fountain/mana/fountain as anything in shuffle(fountains))
+		if (QDELETED(fountain) || !isturf(fountain.loc) || !fountain.allow_familiar_spawns)
+			continue
 		var/list/candidates = list()
 		for (var/turf/open/floor/candidate in orange(FAMILIAR_FOUNTAIN_SPAWN_RANGE, fountain))
 			if (!candidate.is_blocked_turf(TRUE))

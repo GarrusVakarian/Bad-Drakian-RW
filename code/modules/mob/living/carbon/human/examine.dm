@@ -118,11 +118,6 @@
 		if(HAS_TRAIT(L, TRAIT_PROSOPAGNOSIA))
 			obscure_name = TRUE
 
-	var/static/list/unknown_names = list(
-		"Unknown",
-		"Unknown Man",
-		"Unknown Woman",
-	)
 	if(get_face_name() != real_name)
 		obscure_name = TRUE
 
@@ -130,7 +125,7 @@
 		obscure_name = FALSE
 
 	if(user.client?.prefs?.top_examine)
-		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, unknown_names, deadite_viewer)
+		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, deadite_viewer)
 
 	if(HAS_TRAIT(src, TRAIT_GNOLL_HUNTED) && ishuman(user) && istype(user, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = user
@@ -193,7 +188,7 @@
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 
-		if(HAS_TRAIT(H, TRAIT_INTELLECTUAL) || H.get_skill_level(H, /datum/skill/craft/blacksmithing) >= SKILL_EXP_EXPERT)
+		if(HAS_TRAIT(H, TRAIT_INTELLECTUAL) || H.get_skill_level(/datum/skill/craft/blacksmithing) >= SKILL_LEVEL_EXPERT)
 			is_smart = TRUE	//Most of this is determining integrity of objects + seeing multiple layers.
 		if(((H?.STAINT - 10) + round((H?.STAPER - 10) / 2) + H.get_skill_level(/datum/skill/misc/reading)) < 0 && !is_smart)
 			is_stupid = TRUE
@@ -231,7 +226,7 @@
 					if((debt_viewer.job in GLOB.garrison_positions) || (debt_viewer.job in GLOB.courtier_positions) || (debt_viewer.job in GLOB.noble_positions))
 						. += span_userdanger("DEFAULT DEBTOR OF THE CROWN!")
 
-		if(HAS_TRAIT(src, TRAIT_ARREARS))
+		if(!obscure_name && !(name in GLOB.unknown_examine_names) && HAS_TRAIT(src, TRAIT_ARREARS))
 			// Poll-tax arrears: a soft mark. Authority roles can read it off a subject, but
 			// only as a hint - the amount owed lives with the Steward's ledger.
 			if(ishuman(user))
@@ -403,10 +398,10 @@
 		. += str
 
 	//mouth
-	if(istype(mouth, /obj/item/natural/cloth))
+	if(mouth?.is_mouth_gag)
 		var/gag_tooltip = mouth.get_hover_examine_html(user, src == user)
 		var/gag_name = "<span data-component='TooltipHTML' data-position='bottom-start' data-html=\"[html_encode(gag_tooltip)]\">[html_encode(mouth.name)]</span>"
-		. += "<a href='?src=[REF(src)];remove_mouth_gag=[REF(mouth)]'><span class='warning'>[m3] a [gag_name] gagging [m2] mouth!</span></a>"
+		. += "<a href='?src=[REF(src)];remove_mouth_gag=[REF(mouth)]'><span class='warning'>A gag covers [m2] mouth ([gag_name]).</span></a>"
 	else if(mouth && !(SLOT_MOUTH in obscured))
 		var/str
 		if(istype(mouth, /obj/item/clothing))
@@ -753,19 +748,13 @@
 					if(dna.species.examine_relief_event)
 						user.add_stress(dna.species.examine_relief_event)
 				else
-					. += dna.species.stress_desc
+					if(dna.species.type != /datum/species/gnoll)
+						. += dna.species.stress_desc
 					if(dna.species.examine_stress_ignores_tolerant || !HAS_TRAIT(user, TRAIT_TOLERANT))//They're given the stress event if they qualify for racism and aren't tolerant.
 						var/stress_type = dna.species.examine_stress_event
 						if(HAS_TRAIT(user, TRAIT_XENOPHOBIC))//Xenophobic are hit worse. By a bit.
 							stress_type = dna.species.examine_stress_event_xenophobic
 						user.add_stress(stress_type)
-
-	if(user != src)
-		switch(dna.species.type)
-			if(/datum/species/werewolf)
-				. += span_red(SPAN_TOOLTIP("Most folk know verevolfs from warnings about Dendor's madness made manifest. A beast seen under the moon is cause to bar the door.", "Gods above... a Verevolf!!"))
-			if(/datum/species/dragon)
-				. += span_red(SPAN_TOOLTIP("Few folk ever see a dragon. The stories name them as Matthios's champions, guardians of ancient hoards and fiercely defended territory. They may strike bargains with mortals who bring something worth offering.", "A towering dragon with heavy scales and broad wings!"))
 
 	if((user != src) && isliving(user))
 		var/mob/living/L = user
@@ -851,6 +840,15 @@
 	for(var/line in lines)
 		. += span_info(line)
 
+	var/obj/item/bodypart/chest/pierced_chest = get_bodypart(BODY_ZONE_CHEST)
+	var/obj/item/chest_piercings/piercings = pierced_chest?.chest_piercings
+	if(piercings?.fitted_feature?.get_icon_cache_key(pierced_chest))
+		var/piercing_description = "wearing [piercings.name]"
+		var/datum/mob_descriptor/breasts/chest_descriptor = MOB_DESCRIPTOR(/datum/mob_descriptor/breasts)
+		if(chest_descriptor.user_allows_descriptor_color(user))
+			piercing_description = "<span style='color:[chest_descriptor.descriptor_color]'>[piercing_description]</span>"
+		. += span_info("[m1] [piercing_description] on [m2] chest.")
+
 	var/baotha_mark_line = get_baotha_mark_examine_line(user)
 	if(baotha_mark_line)
 		. += baotha_mark_line
@@ -870,7 +868,8 @@
 	// for underwears that don't cover from the rear, genital descriptions are still shown
 	if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN) && src.underwear)
 		//separate these conditions to not throw an error when no underwear is worn at all
-		if(user.InCone(src, turn(src.dir, 180)) && !src.underwear.covers_rear)
+		var/obj/item/undies/garment = underwear
+		if(istype(garment) && user.InCone(src, turn(src.dir, 180)) && !garment.covers_rear)
 			var/list/descriptors = list()
 			//only populate the descriptors for genitals you have
 			if(src.getorganslot(ORGAN_SLOT_PENIS))
@@ -958,9 +957,9 @@
 				if(length(mouth_brand_text) && get_location_accessible(src, BODY_ZONE_PRECISE_MOUTH))
 					. += span_info("[capitalize(m2)] mouth has been written on: ") + span_beautiful_fem(mouth_brand_text)
 
-	// Characters with the marked for death flaw will freak out if they can't see someone's face.
+	// A lethal mark makes a concealed face unnerving.
 	if(!appears_dead)
-		if(skipface && HAS_TRAIT(user, TRAIT_ASSASSIN_TARGET) && user != src)
+		if(skipface && user != src && iscarbon(user) && get_assassin_mark_type(user) == ASSASSIN_MARK_DEATH)
 			user.add_stress(/datum/stressevent/hunted)
 
 	if(dna?.species?.type == /datum/species/gnoll)
@@ -982,7 +981,7 @@
 			. += " <span class='info' style='color: #eaeaea'> ø ------------ ø\n [temporary_flavortext_formatted]</span>"
 
 	if(!user.client?.prefs?.top_examine)
-		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, unknown_names, deadite_viewer)
+		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, deadite_viewer)
 
 	//Keep these at the bottom
 	if(Adjacent(user))
@@ -1020,9 +1019,25 @@
 		if(!obscure_name || (obscure_name && client?.prefs.masked_examine) || observer_privilege)
 			. += "<a href='?src=[REF(src)];task=view_rumours_gossip;'>Recall Rumours & Gossip</a>"
 
+	if(length(get_examine_antagonist_secrets(user)))
+		. += "<a href='?src=[REF(src)];task=recall_antagonist_secrets'>Recall Secrets</a>"
+
 	SEND_SIGNAL(src, COMSIG_PARENT_EXAMINE, user, .)
 
-/mob/living/carbon/human/proc/generate_main_examine_body(mob/user, m1, m2, m3, obscure_name, race_name, observer_privilege, list/unknown_names, deadite_viewer = FALSE)
+/mob/living/carbon/human/proc/get_antagonist_form_warning(mob/user)
+	if(user == src)
+		return
+	switch(dna.species.type)
+		if(/datum/species/gnoll)
+			var/mob/living/carbon/human/viewer = user
+			if(istype(viewer) && viewer.dna?.species && viewer.dna.species.name != dna.species.name && viewer.patron?.type != dna.species.examine_relief_patron)
+				return dna.species.stress_desc
+		if(/datum/species/werewolf)
+			return span_red(SPAN_TOOLTIP("Most folk know verevolfs from warnings about Dendor's madness made manifest. A beast seen under the moon is cause to bar the door.", "Gods above... a Verevolf!!"))
+		if(/datum/species/dragon)
+			return span_red(SPAN_TOOLTIP("Few folk ever see a dragon. The stories name them as Matthios's champions, guardians of ancient hoards and fiercely defended territory. They may strike bargains with mortals who bring something worth offering.", "Gods above... a Dragon!!"))
+
+/mob/living/carbon/human/proc/generate_main_examine_body(mob/user, m1, m2, m3, obscure_name, race_name, observer_privilege, deadite_viewer = FALSE)
 	. = list()
 	if(!user.client?.prefs?.top_examine)
 		. += "ø ------------ ø"
@@ -1034,12 +1049,17 @@
 		else
 			. += "ø ------------ ø"
 
-	var/face_recognizable = !obscure_name && !(name in unknown_names)
+	var/unknown_name = (name in GLOB.unknown_examine_names)
+	var/face_recognizable = !obscure_name && !unknown_name
+	var/form_warning = get_antagonist_form_warning(user)
 	var/list/wanted_status_lines = get_wanted_status_lines(face_recognizable)
-	if(!face_recognizable && length(wanted_status_lines))
-		. += wanted_status_lines
+	if(!face_recognizable)
+		if(form_warning)
+			. += form_warning
+		if(length(wanted_status_lines))
+			. += wanted_status_lines
 
-	if(name in unknown_names)
+	if(unknown_name)
 		. += span_info("This is <EM>[name]</EM>.")
 		if(HAS_TRAIT(user, TRAIT_HERETIC_SEER))
 			var/heretic_text = get_heretic_text(user)
@@ -1053,16 +1073,7 @@
 				. += span_notice(heretic_text)
 	else
 		on_examine_face(user)
-		var/used_name = name
-		// Scarred trait only hides the name, nothing else
-		if(HAS_TRAIT(src, TRAIT_SCARRED) && !observer_privilege)
-			// Use descriptor system like masked characters
-			var/descriptor_name = get_anonymous_descriptor_name(get_mob_descriptors())
-			if(descriptor_name)
-				used_name = descriptor_name
-			else
-				// Fallback to gender-based unknown name
-				used_name = "Unknown [(gender == FEMALE) ? "Woman" : "Man"]"
+		var/used_name = get_examine_display_name(user)
 		var/used_title = get_role_title()
 		// Check for cosmetic class titles (for advclass cosmetic variants)
 		if(mind && mind.cosmetic_class_title)
@@ -1073,8 +1084,6 @@
 			used_title = "[used_title]" + " Regent"
 		var/display_as_wanderer = FALSE
 		var/display_as_lowlife = FALSE
-		if(observer_privilege)
-			used_name = real_name
 		if(job)
 			var/datum/job/J = SSjob.GetJob(job)
 			if(!J || J.wanderer_examine)
@@ -1098,11 +1107,12 @@
 			display1 = span_info("This is <EM>[used_name]</EM>, the [race_name] [used_title].")
 		else
 			display1 = span_info("This is the <EM>[used_name]</EM>, the [race_name].")
-		if(can_show_pq_sapling(user) && user.client)
-			var/datum/asset/badge = get_asset_datum(/datum/asset/simple/pq_sapling)
-			badge.send(user.client)
-			var/sapling_asset = SSassets.transport.get_asset_url("pq-sapling.png")
-			display2 += {" <img data-examine-icon src="[sapling_asset]" width="24" height="24" style="vertical-align:middle" title="They're new to these lands." alt="They're new to these lands.">"}
+		if(user.client && can_show_pq_sapling(user))
+			// Inline the small sprite so chat can display it without a separate asset request.
+			var/static/sapling_image
+			if(!sapling_image)
+				sapling_image = icon2base64(icon('icons/pq-sapling.png'))
+			. += {"<span class="info" style="color:#b6e0a5" title="This player may welcome a little guidance."><img data-examine-icon src="data:image/png;base64,[sapling_image]" style="width:1em;height:1em;vertical-align:middle" alt=""> They are new to these lands.</span>"}
 		. += "[display1] [display2]"
 
 		if(HAS_TRAIT(src, TRAIT_WITCH))
@@ -1218,6 +1228,10 @@
 				. += span_info(pick("Where...", "Home...", "I remember...", "Where am I..."))
 			else
 				. += span_info("[capitalize(m2)] ancestry is [origin].")
+		if(form_warning)
+			. += form_warning
+			if(length(wanted_status_lines))
+				. += wanted_status_lines
 		if(HAS_TRAIT(src, TRAIT_OVERWEIGHT))
 			. += span_info(span_yellow("[m1] quite chubby."))
 
@@ -1230,7 +1244,7 @@
 		if (gang_message)
 			. += gang_message
 
-		if(length(wanted_status_lines))
+		if(!form_warning && length(wanted_status_lines))
 			. += wanted_status_lines
 
 		if(HAS_TRAIT(user, TRAIT_JUSTICARSIGHT) && !HAS_TRAIT(src, TRAIT_DECEIVING_MEEKNESS))
@@ -1370,7 +1384,10 @@
 		// Shouldn't be able to tell they are unrevivable through a mask as a Necran
 		if(HAS_TRAIT(src, TRAIT_DNR) && src != user)
 			if(HAS_TRAIT(user, TRAIT_DEATHSIGHT))
-				. += span_danger("They extrude a pale aura. Their soul [looks_dead() ? "was not" : "is not"] clean. This is it for them.")
+				if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+					. += span_danger("A dark thread leads away from this body. Their soul is bound to a profane dagger.")
+				else
+					. += span_danger("They extrude a pale aura. Their soul [looks_dead() ? "was not" : "is not"] clean. This is it for them.")
 			else if(looks_dead())
 				. += span_danger("This was their only chance at lyfe.")
 
@@ -1410,14 +1427,15 @@
 	if(HAS_TRAIT(examiner, TRAIT_HERETIC_SEER))
 		seer = TRUE
 
+	var/runner_text
 	if(HAS_TRAIT(src, TRAIT_DUSTRUNNER))
 		var/mob/living/living_examiner = examiner
 		if(HAS_TRAIT(examiner, TRAIT_DUSTRUNNER))
-			heretic_text += "Fellow runner. The dust moves."
+			runner_text = "Fellow runner. The dust moves."
 		else if(isliving(examiner) && living_examiner.patron?.type == /datum/patron/inhumen/matthios)
-			heretic_text += "A Guild runner, by the look of them."
+			runner_text = "A Guild runner, by the look of them."
 		else if(examiner.job == "Bathhouse Attendant" || examiner.job == "Bathmaster")
-			heretic_text += "One of the Guild's runners. I know the signs."
+			runner_text = "One of the Guild's runners. I know the signs."
 
 	if(HAS_TRAIT(src, TRAIT_COMMIE))
 		if(seer)
@@ -1426,22 +1444,24 @@
 				heretic_text += " To share with. To take with. For all, and us."
 		else if(HAS_TRAIT(examiner, TRAIT_COMMIE))
 			heretic_text += "Comrade!"
-	else if((HAS_TRAIT(src, TRAIT_CABAL)))
-		if(seer)
+	else if(HAS_TRAIT(src, TRAIT_CABAL))
+		if(seer || (examiner != src && HAS_TRAIT(examiner, TRAIT_CABAL)))
 			heretic_text += "A member of Zizo's cabal."
 			if(HAS_TRAIT(examiner, TRAIT_CABAL))
 				heretic_text += " May their ambitions not interfere with mine."
-	else if((HAS_TRAIT(src, TRAIT_HORDE)))
-		if(seer)
+	else if(HAS_TRAIT(src, TRAIT_HORDE))
+		if(seer || (examiner != src && HAS_TRAIT(examiner, TRAIT_HORDE)))
 			heretic_text += "Hardened by Graggar's Rituals."
 			if(HAS_TRAIT(examiner, TRAIT_HORDE))
 				heretic_text += " Mine were a glorious memory."
-	else if((HAS_TRAIT(src, TRAIT_DEPRAVED)))
-		if(seer)
+	else if(HAS_TRAIT(src, TRAIT_DEPRAVED))
+		if(seer || (examiner != src && HAS_TRAIT(examiner, TRAIT_DEPRAVED)))
 			heretic_text += "Baotha's Touched."
 			if(HAS_TRAIT(examiner, TRAIT_DEPRAVED))
 				heretic_text += " She leads us to the greatest ends."
 
+	if(runner_text)
+		return heretic_text ? "[runner_text] [heretic_text]" : runner_text
 	return heretic_text
 
 /// Same as get_heretic_text, but returns a simple symbol depending on the type of heretic!
@@ -1500,32 +1520,41 @@
 
 	var/datum/castifico_penance_record/record = get_castifico_penance_record()
 	var/recognized_heretic_sentence = record && record.heretic_recognition >= required_recognition
-	if(is_serving_penance())
-		if(face_recognizable || bounty_heretic || recognized_heretic_sentence)
-			return list(span_notice("SERVING PENANCE"))
-		return
-
+	var/recognized_outlaw_sentence = record && record.outlaw_recognition >= required_recognition
+	var/show_excommunication = !bounty_heretic && face_recognizable && ((real_name in GLOB.excommunicated_players) || HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
 	var/list/status_lines
-	var/escaped_heretic = recognized_heretic_sentence && record.escaped
-	if(escaped_heretic)
+	if(is_serving_penance())
+		if(face_recognizable || recognized_heretic_sentence || recognized_outlaw_sentence)
+			LAZYADD(status_lines, span_notice("SERVING PENANCE"))
+		if(bounty_heretic)
+			LAZYADD(status_lines, span_userdanger("HERETIC!"))
+		if(bounty_outlaw)
+			LAZYADD(status_lines, span_userdanger("OUTLAW!"))
+		if(show_excommunication)
+			LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
+		return status_lines
+
+	if(recognized_heretic_sentence && record.escaped)
 		LAZYADD(status_lines, span_userdanger("ESCAPED HERETIC!"))
 	else if(bounty_heretic)
 		LAZYADD(status_lines, span_userdanger("HERETIC!"))
 	else
 		var/mob/living/carbon/human/subject = src
 		var/datum/species/body_species = istype(subject) ? subject.dna?.species : null
-		var/heretical_form = istype(body_species, /datum/species/dragon) || istype(body_species, /datum/species/werewolf)
-		if(heretical_form || (face_recognizable && (name in GLOB.excommunicated_players)))
+		var/heretical_form = istype(body_species, /datum/species/dragon) || istype(body_species, /datum/species/werewolf) || istype(body_species, /datum/species/gnoll)
+		if(heretical_form)
 			LAZYADD(status_lines, span_userdanger("HERETIC! SHAME!"))
-		if(face_recognizable)
-			if(HAS_TRAIT(src, TRAIT_EXCOMMUNICATED))
-				LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
-			if(istype(subject) && length(subject.curses))
-				LAZYADD(status_lines, span_userdanger("CURSED BY THE DIVINE!"))
+		if(face_recognizable && istype(subject) && length(subject.curses))
+			LAZYADD(status_lines, span_userdanger("CURSED BY THE DIVINE!"))
 
-	if(!escaped_heretic && (bounty_outlaw || (face_recognizable && (name in GLOB.outlawed_players))))
-		var/label = record?.escaped ? "ESCAPED OUTLAW!" : "OUTLAW!"
-		LAZYADD(status_lines, span_userdanger(label))
+	if(recognized_outlaw_sentence && record.escaped)
+		LAZYADD(status_lines, span_userdanger("ESCAPED OUTLAW!"))
+	else if(bounty_outlaw || (face_recognizable && (real_name in GLOB.outlawed_players)))
+		LAZYADD(status_lines, span_userdanger("OUTLAW!"))
+	if(show_excommunication)
+		LAZYADD(status_lines, span_userdanger("EXCOMMUNICATED! SHAME!"))
+	if(face_recognizable && !record && real_name && GLOB.castifico_completed_penance[real_name])
+		LAZYADD(status_lines, span_biginfo("Penance served."))
 	return status_lines
 
 /// Returns antagonist-related examine text for the mob, if any. Can return null.

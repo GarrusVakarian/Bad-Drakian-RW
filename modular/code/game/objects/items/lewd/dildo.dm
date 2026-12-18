@@ -58,9 +58,47 @@
 	desc = "To quench the woman's thirst."
 	can_custom = FALSE
 
+/obj/item/dildo/proc/can_wear_as_underwear(mob/living/carbon/human/wearer)
+	if(QDELETED(src) || QDELETED(wearer) || wearer.incapacitated() || wearer.cmode)
+		return FALSE
+	if(wearer.get_active_held_item() != src || is_attached_to_belt || wearer.underwear || wearer.chastity_device)
+		return FALSE
+	if(!wearer.get_bodypart(BODY_ZONE_CHEST) || !wearer.dna?.species || (NO_UNDERWEAR in wearer.dna.species.species_traits))
+		return FALSE
+	return get_location_accessible(wearer, BODY_ZONE_PRECISE_GROIN)
+
+/obj/item/dildo/pre_attack(atom/target, mob/living/user, params)
+	. = ..()
+	if(. || target != user || !ishuman(user) || user.zone_selected != BODY_ZONE_PRECISE_GROIN)
+		return
+	var/mob/living/carbon/human/wearer = user
+	if(wearer.chastity_device)
+		return
+	if(!can_wear_as_underwear(wearer))
+		to_chat(wearer, span_warning("I can't wear [src] there right now."))
+		return TRUE
+	to_chat(wearer, span_notice("I start putting on [src]."))
+	if(do_after(wearer, 5 SECONDS, needhand = TRUE, target = wearer) && can_wear_as_underwear(wearer) && wearer.transferItemToLoc(src, wearer) && !QDELETED(src) && loc == wearer)
+		wearer.underwear = src
+		wearer.queue_icon_update(PENDING_UPDATE_BODY)
+	return TRUE
+
+/obj/item/dildo/Moved(atom/oldloc, direction, forced)
+	. = ..()
+	if(oldloc != loc && ishuman(oldloc))
+		var/mob/living/carbon/human/wearer = oldloc
+		wearer.clear_worn_underwear(src)
+
+/obj/item/dildo/Destroy()
+	if(ishuman(loc))
+		var/mob/living/carbon/human/wearer = loc
+		wearer.clear_worn_underwear(src)
+	return ..()
+
 /obj/item/dildo/examine()
 	. = ..()
 	. += "[span_notice("It can be attached onto most belts and chastity devices.")]"
+	. += span_info("Target your groin and click yourself with this in hand to wear it in your underwear slot.")
 
 /obj/item/dildo/afterattack(atom/target, mob/user, proximity_flag, click_parameters)  // lets you mount the dildo directly onto a chastity device or belt by clicking on the mob wearing it with the dildo in hand
 	. = ..()

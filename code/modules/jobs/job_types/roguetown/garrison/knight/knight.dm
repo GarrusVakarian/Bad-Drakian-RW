@@ -5,7 +5,7 @@
 	faction = "Station"
 	total_positions = 2
 	spawn_positions = 2
-	allowed_races = RACES_TOLERATED_UP
+	allowed_races = list(RACES_TOLERATED, RACES_RESPECTED, RACES_CONSTRUCT)
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_ages = list(AGE_ADULT, AGE_MIDDLEAGED, AGE_OLD)
 	tutorial = "Having proven yourself both loyal and capable, you have been knighted to serve the realm as the royal family's sentry. \
@@ -70,7 +70,7 @@
 
 /datum/outfit/job/roguetown/knight/pre_equip(mob/living/carbon/human/H)
 	..()
-	H.verbs |= /mob/living/carbon/human/proc/take_squire
+	add_verb(H, /mob/living/carbon/human/proc/take_squire)
 
 /mob/living/carbon/human/proc/take_squire()
 	set name = "Take Squire"
@@ -110,7 +110,7 @@
 				var/datum/status_effect/buff/squire_prox/new_squire = guy.apply_status_effect(/datum/status_effect/buff/squire_prox)
 				new_squire.knight = src
 				new_knight.squire = guy
-				src.verbs -= /mob/living/carbon/human/proc/take_squire//You get one chance at actually retaining this guy. Sorry, buddy.
+				remove_verb(src, /mob/living/carbon/human/proc/take_squire)//You get one chance at actually retaining this guy. Sorry, buddy.
 
 /*
 Firstly, the squire's buffs and boons or whatever.

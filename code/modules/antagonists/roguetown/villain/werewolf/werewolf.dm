@@ -83,7 +83,7 @@
 /mob/living/carbon/human/proc/can_werewolf()
 	if(!mind || !meets_antagonist_min_pq(ckey || mind.key, ROLE_WEREWOLF))
 		return FALSE
-	if(mind.has_antag_datum(/datum/antagonist/vampire))
+	if(get_vampire_generation() || mind.has_antag_datum(/datum/antagonist/vampire))
 		return FALSE
 	if(mind.has_antag_datum(/datum/antagonist/werewolf))
 		return FALSE

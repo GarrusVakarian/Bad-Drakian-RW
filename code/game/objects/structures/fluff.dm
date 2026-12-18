@@ -269,6 +269,10 @@
 	icon_state = "border"
 	pass_crawl = FALSE
 
+/obj/structure/fluff/railing/border/bath_rim/getwlayer(dirin)
+	plane = GAME_PLANE
+	return BELOW_MOB_LAYER
+
 /obj/structure/fluff/railing/fence
 	name = "palisade"
 	desc = "A rudimentary barrier that might keep the monsters at bay."
@@ -629,22 +633,7 @@
 	. = ..()
 	if(obj_broken)
 		return
-	var/day = "... actually, WHAT dae is it?"
-	switch(GLOB.dayspassed)
-		if(1)
-			day = "Moon's dae."
-		if(2)
-			day = "Tiw's dae."
-		if(3)
-			day = "Wedding's dae."
-		if(4)
-			day = "Thule's dae."
-		if(5)
-			day = "Freyja's dae."
-		if(6)
-			day = "Saturn's dae."
-		if(7)
-			day = "Sun's dae."
+	var/day = GLOB.dayspassed ? "[replacetext(get_current_day_of_week_name(), "Dae", "dae")]." : "... actually, WHAT dae is it?"
 	. += "Oh no, it's [station_time_timestamp("hh:mm")] on a [day]"
 //		if(SSshuttle.emergency.mode == SHUTTLE_DOCKED)
 //			if(SSshuttle.emergency.timeLeft() < 30 MINUTES)
@@ -694,22 +683,7 @@
 	. = ..()
 	if(obj_broken)
 		return
-	var/day = "... actually, WHAT dae is it?"
-	switch(GLOB.dayspassed)
-		if(1)
-			day = "Moon's dae."
-		if(2)
-			day = "Tiw's dae."
-		if(3)
-			day = "Wedding's dae."
-		if(4)
-			day = "Thule's dae."
-		if(5)
-			day = "Freyja's dae."
-		if(6)
-			day = "Saturn's dae."
-		if(7)
-			day = "Sun's dae."
+	var/day = GLOB.dayspassed ? "[replacetext(get_current_day_of_week_name(), "Dae", "dae")]." : "... actually, WHAT dae is it?"
 	. += "Oh no, it's [station_time_timestamp("hh:mm")] on a [day]"
 //		testing("mode is [SSshuttle.emergency.mode] should be [SHUTTLE_DOCKED]")
 //		if(SSshuttle.emergency.mode == SHUTTLE_DOCKED)
@@ -1436,6 +1410,53 @@
 	icon_state = "invertedcross"
 	divine = FALSE
 
+	/// Only crosses placed by a map can recall the Herald's instrument.
+	var/recalls_ztratocaster = FALSE
+
+/obj/structure/fluff/psycross/zizocross/Initialize(mapload)
+	. = ..()
+	recalls_ztratocaster = !!mapload
+
+/obj/structure/fluff/psycross/zizocross/examine(mob/user)
+	. = ..()
+	if(recalls_ztratocaster && is_herald_of_progress(user))
+		. += span_notice("I can click this cross with an empty hand to recall my ztratocaster.")
+
+/obj/structure/fluff/psycross/zizocross/attack_hand(mob/user)
+	. = ..()
+	if(. || !ishuman(user))
+		return
+	return recall_ztratocaster(user)
+
+/obj/structure/fluff/psycross/zizocross/proc/recall_ztratocaster(mob/living/carbon/human/herald)
+	if(!recalls_ztratocaster || !is_herald_of_progress(herald) || herald.incapacitated() || !Adjacent(herald))
+		return FALSE
+
+	var/turf/cross_turf = get_turf(src)
+	if(!cross_turf)
+		return FALSE
+
+	var/obj/item/rogue/instrument/ztratocaster/instrument = herald.mind.herald_ztratocaster?.resolve()
+	if(!instrument)
+		instrument = new(cross_turf)
+		herald.mind.herald_ztratocaster = WEAKREF(instrument)
+	else if(herald.is_holding(instrument))
+		to_chat(herald, span_notice("I already have my ztratocaster in hand."))
+		return TRUE
+	else if(ismob(instrument.loc))
+		var/mob/holder = instrument.loc
+		// Unequipping also stops music and clears wielding, band membership and HUD state.
+		if(!holder.transferItemToLoc(instrument, cross_turf, force = TRUE) || QDELETED(instrument))
+			return FALSE
+	else if(instrument.loc != cross_turf && !instrument.remove_item_from_storage(cross_turf))
+		instrument.forceMove(cross_turf)
+
+	if(herald.put_in_hands(instrument))
+		to_chat(herald, span_notice("My ztratocaster answers the cross and returns to my hands."))
+	else
+		to_chat(herald, span_notice("My ztratocaster answers the cross and falls at my feet."))
+	return TRUE
+
 /obj/structure/fluff/psycross/zizocross/stone
 	name = "stone inverted cross"
 	desc = "An unholy symbol, the knowledge that something so sturdy was able to be put up in reverence of the dark star, completely unattended... is a difficult anchovy to swallow for many."
@@ -1562,8 +1583,8 @@
 							// Set marriedto fields
 							thegroom.marriedto = thebride.real_name
 							thebride.marriedto = thegroom.real_name
-							thegroom.adjust_triumphs(1)
-							thebride.adjust_triumphs(1)
+							thegroom.adjust_triumphs(1, earned = TRUE)
+							thebride.adjust_triumphs(1, earned = TRUE)
 							// After surname is set, have the priest say the wedding line
 							if(user && surname)
 								user.say("I hereby wed you as [surname]s.")
@@ -1767,16 +1788,13 @@
 	density = FALSE
 	anchored = TRUE
 	dir = SOUTH
-	var/obj/item/grown/log/tree/stake/stake
-	var/obj/item/bodypart/head/victim
-
 
 /obj/structure/fluff/headstake/CheckParts(list/parts_list)
 	..()
-	victim = locate(/obj/item/bodypart/head) in parts_list
-	name = "[victim.name] on a stake"
+	var/obj/item/bodypart/head/displayed_head = locate() in contents
+	if(displayed_head)
+		name = "[displayed_head.name] on a stake"
 	update_icon()
-	stake = locate(/obj/item/grown/log/tree/stake) in parts_list
 
 ///obj/structure/fluff/headstake/Initialize()
 //	. = ..()
@@ -1801,11 +1819,16 @@
 	. = ..()
 	if(.)
 		return
+	var/atom/destination = drop_location()
+	if(QDELETED(destination))
+		return
 	to_chat(user, span_notice("I take down [src]."))
-	victim.forceMove(drop_location())
-	victim = null
-	stake.forceMove(drop_location())
-	stake = null
+	var/obj/item/bodypart/head/displayed_head = locate() in contents
+	if(!QDELETED(displayed_head))
+		displayed_head.forceMove(destination)
+	var/obj/item/grown/log/tree/stake/displayed_stake = locate() in contents
+	if(!QDELETED(displayed_stake))
+		displayed_stake.forceMove(destination)
 	qdel(src)
 
 /obj/structure/fluff/statue/noc

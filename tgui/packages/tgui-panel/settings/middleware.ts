@@ -20,8 +20,6 @@ import { setDisplayScaling } from './scaling';
 import { selectSettings } from './selectors';
 import { exportChatSettings } from './settingsImExport';
 
-let statFontTimer: NodeJS.Timeout;
-let statTabsTimer: NodeJS.Timeout;
 let overrideRule: HTMLStyleElement;
 let overrideFontFamily: string | undefined;
 let overrideFontSize: string;
@@ -49,35 +47,22 @@ function updateGlobalOverrideRule() {
   document.body.style.setProperty('font-size', overrideFontSize);
 }
 
-function setGlobalFontSize(
-  fontSize: string,
-  statFontSize: string,
-  statLinked: boolean,
-) {
-  overrideFontSize = `${fontSize}px`;
-
-  // Used solution from theme.ts
-  clearInterval(statFontTimer);
-  Byond.command(
-    `.output statbrowser:set_font_size ${statLinked ? fontSize : statFontSize}px`,
-  );
-  statFontTimer = setTimeout(() => {
-    Byond.command(
-      `.output statbrowser:set_font_size ${statLinked ? fontSize : statFontSize}px`,
-    );
-  }, 1500);
-}
-
 function setGlobalFontFamily(fontFamily: string) {
   overrideFontFamily = fontFamily === FONTS_DISABLED ? undefined : fontFamily;
 }
 
-function setStatTabsStyle(style: string) {
-  clearInterval(statTabsTimer);
-  Byond.command(`.output statbrowser:set_tabs_style ${style}`);
-  statTabsTimer = setTimeout(() => {
-    Byond.command(`.output statbrowser:set_tabs_style ${style}`);
-  }, 1500);
+function sendStatPanelSettings(settings: ReturnType<typeof selectSettings>) {
+  const size = settings.statLinked ? settings.fontSize : settings.statFontSize;
+  Byond.command('.output statbrowser:set_font_size ' + size + 'px');
+  Byond.command('.output statbrowser:set_tabs_style ' + settings.statTabsStyle);
+  Byond.command(
+    '.output statbrowser:set_tab_font_size ' + settings.statTabFontSize + 'px',
+  );
+  Byond.command(
+    '.output statbrowser:set_verb_font_size ' +
+      settings.statVerbFontSize +
+      'px',
+  );
 }
 
 export function settingsMiddleware(store) {
@@ -94,6 +79,13 @@ export function settingsMiddleware(store) {
       storage.get('panel-settings').then((settings) => {
         store.dispatch(loadSettings(settings));
       });
+    }
+    if (type === 'statPanel/mode') {
+      const result = next(action);
+      if (!payload.legacy) {
+        sendStatPanelSettings(selectSettings(store.getState()));
+      }
+      return result;
     }
     if (type === exportSettings.type) {
       const state = store.getState();
@@ -127,15 +119,11 @@ export function settingsMiddleware(store) {
     //   setClientTheme(settings.theme);
     // }
 
-    // Update stat panel settings
-    setStatTabsStyle(settings.statTabsStyle);
+    if (!store.getState().game.legacyStatPanel) {
+      sendStatPanelSettings(settings);
+    }
 
-    // Update global UI font size
-    setGlobalFontSize(
-      settings.fontSize,
-      settings.statFontSize,
-      settings.statLinked,
-    );
+    overrideFontSize = settings.fontSize + 'px';
     setGlobalFontFamily(settings.fontFamily);
     updateGlobalOverrideRule();
 

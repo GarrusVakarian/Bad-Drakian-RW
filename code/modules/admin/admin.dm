@@ -865,7 +865,6 @@
 /datum/admins/proc/adjustpq(mob/living/M in GLOB.mob_list)
 	set name = "Adjust PQ of Anything"
 	set desc = "Adjust a player's PQ"
-	set category = "-GameMaster-"
 	set hidden = 1
 
 	if(!check_rights())
@@ -1067,7 +1066,6 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Entering", "[GLOB.enter_allowed ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleAI()
-	set category = "-Server-"
 	set desc="People can't be AI"
 	set name="Toggle AI"
 	set hidden = 1
@@ -1082,7 +1080,6 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle AI", "[!alai ? "Disabled" : "Enabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleaban()
-	set category = "-Server-"
 	set desc="Respawn basically"
 	set name="Toggle Respawn"
 	set hidden = 1
@@ -1233,7 +1230,6 @@
 	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle Tinted Welding Helmets", "[GLOB.tinted_weldhelh ? "Enabled" : "Disabled"]")) //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /datum/admins/proc/toggleguests()
-	set category = "-Server-"
 	set desc="Guests can't enter"
 	set name="Toggle guests"
 	set hidden = 1
@@ -1312,7 +1308,7 @@
 			if(message)
 				to_chat(C, message)
 			kicked_client_names.Add("[C.key]")
-			qdel(C)
+			C.kick_from_server()
 	return kicked_client_names
 
 //returns 1 to let the dragdrop code know we are trapping this event
@@ -1391,7 +1387,8 @@
 				GLOB.head_bounties -= removing_bounty
 	else if(admin)
 		to_chat(admin, span_warning("Target has no mind!"))
-	GLOB.chosen_names -= body.real_name
+	if(istype(body))
+		body.set_spawn_name_reservation(null)
 	if(!mob_job)
 		LAZYREMOVE(GLOB.actors_list[SSjob.bitflag_to_department(WANDERERS, FALSE)], body.mobid)
 	else
@@ -1466,7 +1463,7 @@ GLOBAL_VAR_INIT(extend_round_timestamp, 0)
 		to_chat(usr, "<span class='notice'>Someone recently pressed this button! Wait a minute before pressing it again.</span>")
 		return
 
-	if((GLOB.round_timer > world.time + (3 * ROUND_EXTENSION_TIME)) || SSgamemode.round_ends_at - world.time > (3 * ROUND_EXTENSION_TIME))
+	if((GLOB.round_timer > STATION_TIME_PASSED() + (3 * ROUND_EXTENSION_TIME)) || SSgamemode.round_ends_at - world.time > (3 * ROUND_EXTENSION_TIME))
 		to_chat(usr, "<span class='notice'>Failsafe! Round end is already over 3 times out! Ignoring.</span>")
 		return
 	if(SSgamemode.round_ends_at != 0) // End round is already ticking.

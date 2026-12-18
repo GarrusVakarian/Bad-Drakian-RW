@@ -282,7 +282,7 @@
 	if(traitorwin)
 		if(count)
 			if(owner)
-				owner.adjust_triumphs(count)
+				owner.adjust_triumphs(count, earned = TRUE)
 		to_chat(world, span_greentext("The [special_role_text] has TRIUMPHED!"))
 		if(owner?.current)
 			owner.current.playsound_local(get_turf(owner.current), 'sound/misc/triumph.ogg', 100, FALSE, pressure_affected = FALSE)
