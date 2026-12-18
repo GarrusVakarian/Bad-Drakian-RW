@@ -370,7 +370,7 @@
 	var/original_name = H.real_name
 	var/original_age = H.age
 
-	H.client.prefs.copy_to(H, icon_updates = FALSE, roundstart_checks = FALSE, character_setup = TRUE)
+	H.client.prefs.copy_to(H, icon_updates = FALSE, roundstart_checks = FALSE, character_setup = TRUE, apply_free_use_default = FALSE)
 
 	H.real_name = original_name
 	H.name = original_name
