@@ -471,8 +471,12 @@
 		worn_y_dimension = 64
 		icon = sheathed.icon
 		icon_state = sheathed.icon_state
+		// The back sprite renderer multiplies by a text tint.
+		color = istext(sheathed.color) ? sheathed.color : null
 		experimental_onback = TRUE
 	else
+		if(experimental_onback)
+			update_atom_colour()
 		icon = initial(icon)
 		icon_state = initial(icon_state)
 		worn_x_dimension = initial(worn_x_dimension)

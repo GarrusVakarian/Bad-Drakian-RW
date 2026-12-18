@@ -267,7 +267,7 @@
 /datum/outfit/job/roguetown/gronn/slave/pre_equip(mob/living/carbon/human/H)
 	..()
 	neck = /obj/item/clothing/neck/roguetown/cursed_collar
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	beltl = /obj/item/storage/belt/rogue/pouch
 	beltr = /obj/item/flint
 	shoes = /obj/item/clothing/shoes/roguetown/shortboots
