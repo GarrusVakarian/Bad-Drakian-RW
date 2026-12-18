@@ -1345,3 +1345,5 @@
       the weapon. Picking it up starts fresh.
   - bugfix: Tools, grabs, and other hand actions use the standard intent selection
       rules.
+  - qol: Widened the Alt+RMB tile view columns and increased names and section headings
+      by 2px.
