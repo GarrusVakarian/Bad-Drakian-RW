@@ -402,6 +402,8 @@
 		to_chat(notify, span_warning("Familiar summoning failed: Could not create familiar."))
 		return null
 
+	client_ref.prefs.apply_saved_free_use(awakener)
+
 	// Set summoner and name
 	awakener.familiar_summoner = summoner
 	if (!summoner)

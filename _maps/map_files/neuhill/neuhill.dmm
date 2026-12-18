@@ -42774,7 +42774,7 @@
 "iJh" = (
 /obj/effect/mapping_helpers/secret_door_creator{
 	secret_door_access = list(/datum/job/roguetown/baron,/datum/job/roguetown/baron_retainer);
-	secret_door_locale = "retainer room escape tunnel"
+	secret_door_locale = "baron's stash"
 	},
 /turf/closed/wall/mineral/rogue/stone{
 	max_integrity = 6000
@@ -107570,7 +107570,7 @@
 "wmu" = (
 /obj/effect/mapping_helpers/secret_door_creator{
 	secret_door_access = list(/datum/job/roguetown/baron,/datum/job/roguetown/baron_retainer);
-	secret_door_locale = "baron's stash"
+	secret_door_locale = "retainer room passage"
 	},
 /turf/closed/wall/mineral/rogue/stone{
 	max_integrity = 6000

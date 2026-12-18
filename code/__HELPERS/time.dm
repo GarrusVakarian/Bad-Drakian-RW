@@ -62,8 +62,6 @@ GLOBAL_VAR_INIT(date_override_offset, 0)
 			if(GLOB.mirage_controller)
 				GLOB.mirage_controller.MoveOasis()
 			GLOB.dayspassed++
-			if(GLOB.dayspassed == 8)
-				GLOB.dayspassed = 1
 			scom_announce_new_dawn() // IC calendar: announce active feast/holy daes
 			SStreasury.tick_rural_tax()
 			SStreasury.distribute_estate_incomes()
@@ -93,24 +91,7 @@ GLOBAL_VAR_INIT(date_override_offset, 0)
 	if(!mind)
 		return
 	if(GLOB.tod == "dawn")
-		var/text_to_show
-		switch(GLOB.dayspassed)
-			if(1)
-				text_to_show = "DAWN OF THE FIRST DAE\nMOON'S DAE"
-			if(2)
-				text_to_show = "DAWN OF THE SECOND DAE\nTIW'S DAE"
-			if(3)
-				text_to_show = "DAWN OF THE THIRD DAE\nWEDDING'S DAE"
-			if(4)
-				text_to_show = "DAWN OF THE FOURTH DAE\nTHULE'S DAE"
-			if(5)
-				text_to_show = "DAWN OF THE FIFTH DAE\nFREYJA'S DAE"
-			if(6)
-				text_to_show = "DAWN OF THE SIXTH DAE\nSATURN'S DAE"
-			if(7)
-				text_to_show = "DAWN OF THE SEVENTH DAE\nSUN'S DAE"
-		if(!text_to_show)
-			return
+		var/text_to_show = "DAWN OF THE [uppertext(get_event_day_ordinal(GLOB.dayspassed))] DAE\n[uppertext(get_current_day_of_week_name())]"
 		// IC calendar: stamp the date and any active feast daes onto the dawn splash. Also makes the
 		// dedup key date-unique, so rounds running past a week still get their splash each dawn.
 		text_to_show += "\n[uppertext(get_ic_date_short_as_string())]"

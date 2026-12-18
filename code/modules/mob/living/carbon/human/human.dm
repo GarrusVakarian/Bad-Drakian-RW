@@ -1711,7 +1711,7 @@
 	var/list/preserved_languages = language_holder?.languages?.Copy()
 	var/selected_default_language = language_holder?.selected_default_language
 
-	client.prefs.copy_to(src, TRUE, FALSE, keep_name = TRUE)
+	client.prefs.copy_to(src, TRUE, FALSE, keep_name = TRUE, apply_free_use_default = FALSE)
 	refresh_live_vocal_preferences()
 
 	if(language_holder && length(preserved_languages))
