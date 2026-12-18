@@ -1292,5 +1292,7 @@
   - balance: Necran revival toll costs 6 lux-thread instead of 10
   GarrusVakarian:
   - rscadd: Ten new gnoll pintle colors.
+  - map: Jester on Smollhill.
+  - map: Vaultbank on Smollhill.
   mypingishuge:
   - bugfix: Metal Constructs and Dolls can now choose the Noble quirk.
