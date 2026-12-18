@@ -393,7 +393,7 @@
 		if(coin_recipient)
 			record_round_statistic(STATS_BLOCKADE_REWARDS_PAID, payout)
 	else
-		announce_to_bearer("The final wave breaks. This was a Request - no reward is due.")
+		announce_to_bearer("The final wave breaks. A Request carries no reward.")
 	var/datum/threat_region/TR = SSregionthreat.get_region(region)
 	if(TR && TR.banditry_hoard > 0)
 		var/spoils = TR.banditry_hoard
@@ -408,12 +408,27 @@
 
 /datum/quest/kill/blockade_defense/proc/pay_defenders(amount, mob/lead, reason, category)
 	var/list/shares = reward_shares(amount, lead)
+	var/spoils = category == TAX_CATEGORY_RECOVERED_SPOILS
+	var/opening = quest_type == QUEST_HOARD_RECOVERY ? "The hoard is recovered." : "The blockade breaks."
 	if(!length(shares))
 		SStreasury.mint(SStreasury.discretionary_fund, amount, "[reason] (unbanked defenders)")
-		announce_to_bearer("The Crown has taken the [amount] mammon as no defender had a registered account.")
+		if(spoils)
+			announce_to_bearer("No defender has a bank account. The brigands' hoard of [amount] mammon went to the Treasury.")
+		else
+			announce_to_bearer("[opening] No defender has a bank account. The reward went to the Treasury.")
 		return
+	var/split = length(payout_roster) > 1 && should_split_reward()
 	for(var/mob/payee as anything in shares)
-		pay_share(payee, shares[payee], reason, category)
+		var/share = shares[payee]
+		var/net = pay_share(payee, share, reason, category)
+		if(isnull(net))
+			continue
+		if(spoils)
+			var/claim = split ? "your share of the brigands' hoard," : "the brigands' hoard of"
+			to_chat(payee, span_notice("You seize [claim] [share] mammon. The Crown takes [share - net] as Recovered Spoils. You keep [net] mammon."))
+		else
+			var/reward_label = split ? "Your share of the reward" : "Your reward"
+			to_chat(payee, span_notice("[opening] [reward_label] has been paid to your account. Gross: [share]m. Tax: [share - net]m. Net: [net]m."))
 	return (lead in shares) ? lead : shares[1]
 
 // The on-request Hoard Recovery: a writ raised at the Grand Contract Ledger (by a

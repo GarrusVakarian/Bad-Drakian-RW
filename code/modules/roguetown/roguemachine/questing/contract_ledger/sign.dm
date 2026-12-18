@@ -107,8 +107,15 @@
 		return
 	var/mob/beneficiary = (mode == QUEST_TURNIN_OFFICIAL) ? holder : user
 	var/list/shares = Q.reward_shares(Q.reward_amount, beneficiary)
+	var/holder_name = holder ? "[holder]" : Q.quest_receiver_name
+	var/split_ways = Q.should_split_reward() ? length(Q.payout_roster) : 0
 	if(!length(shares))
-		say("No recipient has an account on record. Register with a Nervelock before turning in the contract.")
+		if(split_ways)
+			say("No fellow has a bank account. Register with a Nervelock before turning in the contract.")
+		else if(mode == QUEST_TURNIN_OFFICIAL)
+			say("[holder_name] has no bank account. The reward can't be paid.")
+		else
+			say("You have no bank account. Register with a Nervelock before turning in the contract.")
 		return
 
 	// Consume the writ before calling any payout hooks.
@@ -119,22 +126,56 @@
 
 	var/list/totals = list("tax" = 0, "guild" = 0)
 	var/guild_rate = (Q.source == QUEST_SOURCE_DEFENSE || Q.guild_cut_exempt) ? 0 : GUILD_REFERRAL_FEE_PCT
+	var/list/nets = list()
 	var/distributed = 0
 	for(var/mob/payee as anything in shares)
 		var/share = shares[payee]
 		// Round cumulatively so splitting never changes the total Guild cut.
 		var/fee = round((distributed + share) * guild_rate) - round(distributed * guild_rate)
 		distributed += share
-		Q.pay_share(payee, share, "Contract reward", guild_fee = fee, totals = totals)
+		nets[payee] = Q.pay_share(payee, share, "Contract reward", guild_fee = fee, totals = totals)
 	var/gross = Q.reward_amount + refund
 	if(Q.source == QUEST_SOURCE_RUMOR)
 		pay_rumor_referral(Q, gross)
 	SSquestpool.record_completion(user, Q, gross - totals["tax"] - totals["guild"], totals["tax"])
-	var/refund_text = refund ? " The [refund] mammon deposit was returned to the original payer." : ""
-	if(length(shares) > 1)
-		say("The reward of [Q.reward_amount] mammon has been shared among [length(shares)] fellowship accounts.[refund_text]")
+	var/base_reward = Q.reward_amount
+	var/tax_amt = totals["tax"]
+	var/guild_fee_paid = totals["guild"]
+	var/take_home = base_reward - tax_amt - guild_fee_paid
+	var/unbanked = max(0, split_ways - length(shares))
+	var/list/deductions = list()
+	if(tax_amt > 0)
+		deductions += "[tax_amt] mammon of contract levy"
+	if(guild_fee_paid > 0)
+		deductions += "[guild_fee_paid] mammon for the Guild's cut"
+	var/deductions_clause = length(deductions) ? ", less [english_list(deductions)]" : ""
+	var/deposit_clause = refund > 0 ? " The deposit of [refund] mammon is also returned." : ""
+	if(split_ways > 1)
+		var/mob/sink = (holder in shares) ? holder : shares[1]
+		var/leftover_clause = unbanked > 0 ? " Because [unbanked] member[unbanked == 1 ? " does" : "s do"] not have an account, the remainder is included in [sink]'s payment." : ""
+		var/list/net_values = list()
+		for(var/mob/payee as anything in nets)
+			net_values |= nets[payee]
+		var/net_clause
+		if(!unbanked && length(net_values) == 1)
+			net_clause = "Each member receives [net_values[1]] mammon."
+		else
+			var/list/net_lines = list()
+			for(var/mob/payee as anything in nets)
+				net_lines += "[payee] [nets[payee]]"
+			net_clause = "Shares: [jointext(net_lines, ", ")]."
+		say("The reward of [base_reward] mammon[deductions_clause] for a purse of [take_home], has been split [split_ways] ways between [holder_name]'s fellowship. [net_clause][leftover_clause][deposit_clause]")
+	else if(shares[1] != beneficiary)
+		say("The reward of [base_reward] mammon has been credited to [shares[1]]'s account[deductions_clause].[deposit_clause]")
 	else
-		say("The reward of [Q.reward_amount] mammon has been credited to [shares[1]]'s account.[refund_text]")
+		var/net_suffix = length(deductions) ? ", net [take_home] mammon" : ""
+		switch(mode)
+			if(QUEST_TURNIN_OFFICIAL)
+				say("On behalf of [holder_name], a reward of [base_reward] mammon has been credited to their account[deductions_clause][net_suffix].[deposit_clause]")
+			if(QUEST_TURNIN_FELLOWSHIP)
+				say("You turned in [holder_name]'s contract. [base_reward] mammon has been credited to you[deductions_clause][net_suffix].[deposit_clause]")
+			else
+				say("Your reward of [base_reward] mammon has been credited[deductions_clause][net_suffix].[deposit_clause]")
 	qdel(Q)
 	qdel(scroll)
 

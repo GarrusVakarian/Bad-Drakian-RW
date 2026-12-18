@@ -384,8 +384,10 @@
 			record_round_statistic(STATS_TAXES_COLLECTED, tax)
 	if(guild_fee && !SStreasury.transfer(account, SStreasury.innkeeper_fund, guild_fee, "Guild Cut - [quest_type]"))
 		guild_fee = 0
-	var/fee_text = guild_fee ? " Guild cut: [guild_fee]." : ""
-	to_chat(payee, span_notice("[reason]. Gross: [amount] mammon. Tax: [tax].[fee_text] Net: [amount - tax - guild_fee] mammon."))
+	var/net = amount - tax - guild_fee
 	if(totals)
+		var/fee_text = guild_fee ? " Guild cut: [guild_fee]m." : ""
+		to_chat(payee, span_notice("Contract reward. Gross: [amount]m. Tax: [tax]m.[fee_text] Net: [net]m."))
 		totals["tax"] += tax
 		totals["guild"] += guild_fee
+	return net

@@ -104,7 +104,10 @@
 			var/datum/fellowship/F = holder.current_fellowship
 			if(F?.is_leader(holder))
 				F.split_rewards = !F.split_rewards
-				F.notify_members(F.split_rewards ? "Contract rewards will be shared." : "New contracts will pay a single recipient.")
+				if(F.split_rewards)
+					F.notify_members("Contract rewards will now be split evenly among fellowship members.")
+				else
+					F.notify_members("Contract rewards will now go to whoever turns the contract in.")
 				F.push_updates()
 			return TRUE
 		if("create")

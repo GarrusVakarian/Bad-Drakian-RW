@@ -349,15 +349,13 @@ export const QuestScroll = () => {
 
           {!!data.split_count && (
             <div>
-              Reward split {data.split_count} ways. Amounts below are estimates
-              for the whole fellowship. Each share is taxed separately. Unbanked
-              shares and change go to a registered member.
+              Rewards: Split {data.split_count} ways. Totals shown before the split.
             </div>
           )}
           {!!data.pending_defenders && (
             <div>
-              For shared rewards, gather within seven tiles of the site before
-              the first wave.
+              For a share, stand within seven tiles of the site when the first
+              wave starts.
             </div>
           )}
 

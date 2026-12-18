@@ -133,6 +133,7 @@ const FellowshipView = () => {
   const members = data.members || [];
   const outgoing = data.outgoing_invites || [];
   const isLeader = !!data.is_leader;
+  const split = !!data.split_rewards;
   return (
     <Stack vertical fill>
       <Stack.Item>
@@ -172,20 +173,23 @@ const FellowshipView = () => {
         </Section>
       </Stack.Item>
       <Stack.Item>
-        <Section title="Shared Contracts">
-          <Button.Checkbox
-            checked={!!data.split_rewards}
-            disabled={!isLeader}
-            onClick={() => act('toggle_rewards')}
-          >
-            Split contract rewards
-          </Button.Checkbox>
-          <div>
-            Any member may turn in a completed contract. Shares go to members
-            at signing, or to nearby defenders when the first wave starts.
-            With splitting off, new contracts pay the person turning them in
-            or the bearer for field payments.
-          </div>
+        <Section
+          title="Shared Contracts"
+          buttons={
+            <Button
+              icon={split ? 'users' : 'user'}
+              disabled={!isLeader}
+              onClick={() => act('toggle_rewards')}
+            >
+              {split ? 'Split evenly' : 'Whoever turns in'}
+            </Button>
+          }
+        >
+          Any member may turn in a fellow&apos;s completed contract at the Grand
+          Contract Ledger, even if the holder has fallen.{' '}
+          {split
+            ? 'The reward is split evenly among everyone in the fellowship when the contract was taken.'
+            : 'The reward is credited to whoever hands it in.'}
         </Section>
       </Stack.Item>
       <Stack.Item grow>
