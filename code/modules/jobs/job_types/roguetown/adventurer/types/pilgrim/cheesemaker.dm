@@ -60,7 +60,7 @@
 	backpack_contents = list(
 		/obj/item/reagent_containers/powder/salt = 3,
 		/obj/item/reagent_containers/food/snacks/rogue/cheddar = 2,
-		/obj/item/reagent_containers/glass/bottle/waterskin,
+		/obj/item/reagent_containers/glass/bottle/waterskin/milk = 1,
 		/obj/item/reagent_containers/food/snacks/grown/wheat = 6,
 		/obj/item/natural/cloth = 2,
 		/obj/item/book/rogue/yeoldecookingmanual = 1,
