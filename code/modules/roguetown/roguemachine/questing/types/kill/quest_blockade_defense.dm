@@ -80,11 +80,14 @@
 
 /datum/quest/kill/blockade_defense/populate_scroll_ui_static_data(list/data)
 	data["blockade_total_waves"] = BLOCKADE_TOTAL_WAVES
+	data["hoard_recovery"] = (quest_type == QUEST_HOARD_RECOVERY)
+	data["helper_range"] = BLOCKADE_TRIUMPH_HELPER_RANGE
+
+/datum/quest/kill/blockade_defense/populate_scroll_ui_data(list/data)
 	data["blockade_current_wave"] = current_wave
 	data["blockade_armed"] = armed ? TRUE : FALSE
 	data["blockade_failed"] = failed ? TRUE : FALSE
 
-/datum/quest/kill/blockade_defense/populate_scroll_ui_data(list/data)
 	if(current_wave > 0 && wave_timer_id)
 		var/left = timeleft(wave_timer_id)
 		if(left > 0)
@@ -133,7 +136,7 @@
 	if(get_dist(bearer_turf, landmark_turf) > 7)
 		return
 	armed = FALSE
-	announce_to_bearer("<b>You have reached the blockade.</b> Ready yourselves.")
+	announce_to_bearer("<b>You have reached the [quest_type == QUEST_HOARD_RECOVERY ? "hoard" : "blockade"].</b> Ready yourselves.")
 	spawn_wave(1)
 
 /datum/quest/kill/blockade_defense/proc/count_defenders(obj/effect/landmark/quest_spawner/landmark)
@@ -160,6 +163,28 @@
 /datum/quest/kill/blockade_defense/proc/reward_turnout_mult()
 	var/n = clamp(max_defenders_seen, BLOCKADE_DEFENDER_SCALE_MIN, BLOCKADE_DEFENDER_SCALE_MAX)
 	return 1 + (n - BLOCKADE_DEFENDER_SCALE_MIN) * BLOCKADE_REWARD_PER_EXTRA_DEFENDER
+
+/// Freeze the bearer, their whole fellowship and nearby players once, before wave one.
+/datum/quest/kill/blockade_defense/lock_payout_roster(mob/living/bearer, turf/site)
+	if(payout_roster || !istype(bearer))
+		return
+	..(bearer)
+	if(!payout_fellowship)
+		split_reward = TRUE
+	payout_roster |= WEAKREF(bearer)
+	for(var/mob/living/helper as anything in nearby_helpers(site))
+		payout_roster |= WEAKREF(helper)
+
+/datum/quest/kill/blockade_defense/proc/nearby_helpers(turf/center)
+	var/list/helpers = list()
+	if(center)
+		for(var/mob/living/helper in GLOB.player_list)
+			if(QDELETED(helper) || !helper.client || helper.stat == DEAD || QDELETED(helper.mind))
+				continue
+			var/turf/helper_turf = get_turf(helper)
+			if(helper_turf && helper_turf.z == center.z && get_dist(helper_turf, center) <= BLOCKADE_TRIUMPH_HELPER_RANGE)
+				helpers += helper
+	return helpers
 
 /// Snapshot once, so late fellowship changes cannot manufacture extra rewards.
 /datum/quest/kill/blockade_defense/proc/record_triumph_fellowship()
@@ -188,13 +213,8 @@
 		if(!QDELETED(member_mind))
 			candidates |= member_mind
 	var/turf/center = QDELETED(coin_recipient) ? null : get_turf(coin_recipient)
-	if(center)
-		for(var/mob/living/helper in GLOB.player_list)
-			if(QDELETED(helper) || !helper.client || helper.stat == DEAD || QDELETED(helper.mind))
-				continue
-			var/turf/helper_turf = get_turf(helper)
-			if(helper_turf && helper_turf.z == center.z && get_dist(helper_turf, center) <= BLOCKADE_TRIUMPH_HELPER_RANGE)
-				candidates |= helper.mind
+	for(var/mob/living/helper as anything in nearby_helpers(center))
+		candidates |= helper.mind
 	var/list/rewarded_accounts = list()
 	var/reward_reason = quest_type == QUEST_HOARD_RECOVERY ? "You helped recover a bandit hoard, making the realm safer." : "You helped clear a blockade, making the realm safer."
 	for(var/datum/mind/recipient in candidates)
@@ -216,6 +236,8 @@
 		fail_quest("landmark_lost")
 		return
 	current_wave = wave_num
+	if(wave_num == 1)
+		lock_payout_roster(quest_receiver_reference?.resolve(), get_turf(landmark))
 	var/defenders = count_defenders(landmark)
 	max_defenders_seen = max(max_defenders_seen, defenders)
 	tp_budget = wave_tp_budget(defenders)
@@ -294,7 +316,7 @@
 		return
 	failed = TRUE
 	clear_wave_timers()
-	announce_to_bearer("<b>The blockade holds.</b> The scroll smolders and crumbles in your grip.")
+	announce_to_bearer("<b>[quest_type == QUEST_HOARD_RECOVERY ? "The hoard is lost." : "The blockade holds."]</b> The scroll smolders and crumbles in your grip.")
 	record_round_statistic(STATS_BLOCKADE_CONTRACTS_FAILED, 1)
 	var/datum/blockade/B = blockade_ref?.resolve()
 	if(B)
@@ -387,45 +409,47 @@
 	var/mob/coin_recipient
 	var/payout = round(reward_amount * reward_turnout_mult())
 	if(payout > 0)
-		if(lead && SStreasury.has_account(lead))
-			var/datum/fund/lead_account = SStreasury.get_account(lead)
-			if(SStreasury.mint(lead_account, payout, "Blockade defense reward ([quest_giver_name || "Crown"] -> [lead.real_name])"))
-				coin_recipient = lead
-			var/tax_amt = 0
-			if(!levy_exempt)
-				tax_amt = SStreasury.apply_tax(lead_account, payout, TAX_CATEGORY_CONTRACT_LEVY, "Blockade defense")
-				if(tax_amt > 0)
-					record_featured_stat(FEATURED_STATS_TAX_PAYERS, lead, tax_amt)
-					record_round_statistic(STATS_TAXES_COLLECTED, tax_amt)
+		coin_recipient = pay_defenders(payout, lead, "Blockade defense reward", TAX_CATEGORY_CONTRACT_LEVY)
+		if(coin_recipient)
 			record_round_statistic(STATS_BLOCKADE_REWARDS_PAID, payout)
-			announce_to_bearer("The final wave breaks. The rewards have been transferred to your account. Gross: [payout] mammons. Tax: [tax_amt] mammons. Net: [payout - tax_amt] mammons.")
-		else
-			SStreasury.mint(SStreasury.discretionary_fund, payout, "Blockade defense reward (unbanked bearer)")
-			announce_to_bearer("The final wave breaks. The Crown holds your share - return to the Nerve Master to collect.")
 	else
-		announce_to_bearer("The final wave breaks. This was a Request - no reward is due.")
+		announce_to_bearer("The final wave breaks. A Request carries no reward.")
 	var/datum/threat_region/TR = SSregionthreat.get_region(region)
 	if(TR && TR.banditry_hoard > 0)
 		var/spoils = TR.banditry_hoard
 		TR.banditry_hoard = 0
-		if(lead && SStreasury.has_account(lead))
-			var/datum/fund/spoils_account = SStreasury.get_account(lead)
-			if(SStreasury.mint(spoils_account, spoils, "Recovered Spoils ([region])"))
-				coin_recipient = lead
-			var/spoils_tax = SStreasury.apply_tax(spoils_account, spoils, TAX_CATEGORY_RECOVERED_SPOILS, region)
-			if(spoils_tax > 0)
-				record_featured_stat(FEATURED_STATS_TAX_PAYERS, lead, spoils_tax)
-				record_round_statistic(STATS_TAXES_COLLECTED, spoils_tax)
-			announce_to_bearer("The bandits' hoard is seized - [spoils] mammons of stolen coin. The Crown claims [spoils_tax] as Recovered Spoils. Net: [spoils - spoils_tax] mammons.")
-		else
-			SStreasury.mint(SStreasury.discretionary_fund, spoils, "Recovered Spoils (unbanked bearer, [region])")
-			announce_to_bearer("The bandits' hoard of [spoils] mammons is seized in the Crown's name.")
+		coin_recipient = pay_defenders(spoils, lead, "Recovered Spoils ([region])", TAX_CATEGORY_RECOVERED_SPOILS)
 		GLOB.azure_round_stats[STATS_BANDITRY_HOARD_OUTSTANDING] = SSeconomy.total_banditry_hoard()
 	if(cleared_blockade || quest_type == QUEST_HOARD_RECOVERY)
 		award_defender_triumphs(coin_recipient)
 	var/obj/item/quest_writ/S = quest_scroll
 	if(S && !QDELETED(S))
 		qdel(S)
+
+/datum/quest/kill/blockade_defense/proc/pay_defenders(amount, mob/lead, reason, category)
+	var/list/shares = reward_shares(amount, lead)
+	var/spoils = category == TAX_CATEGORY_RECOVERED_SPOILS
+	var/opening = quest_type == QUEST_HOARD_RECOVERY ? "The hoard is recovered." : "The blockade breaks."
+	if(!length(shares))
+		SStreasury.mint(SStreasury.discretionary_fund, amount, "[reason] (unbanked defenders)")
+		if(spoils)
+			announce_to_bearer("No defender has a bank account. The brigands' hoard of [amount] mammon went to the Treasury.")
+		else
+			announce_to_bearer("[opening] No defender has a bank account. The reward went to the Treasury.")
+		return
+	var/split = length(payout_roster) > 1 && should_split_reward()
+	for(var/mob/payee as anything in shares)
+		var/share = shares[payee]
+		var/net = pay_share(payee, share, reason, category)
+		if(isnull(net))
+			continue
+		if(spoils)
+			var/claim = split ? "your share of the brigands' hoard," : "the brigands' hoard of"
+			to_chat(payee, span_notice("You seize [claim] [share] mammon. The Crown takes [share - net] as Recovered Spoils. You keep [net] mammon."))
+		else
+			var/reward_label = split ? "Your share of the reward" : "Your reward"
+			to_chat(payee, span_notice("[opening] [reward_label] has been paid to your account. Gross: [share]m. Tax: [share - net]m. Net: [net]m."))
+	return (lead in shares) ? lead : shares[1]
 
 // The on-request Hoard Recovery: a writ raised at the Grand Contract Ledger (by a
 // Fellowship's own pledge, or commissioned by the Steward) once a region's banditry hoard
