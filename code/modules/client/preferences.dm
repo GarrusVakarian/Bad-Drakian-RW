@@ -79,7 +79,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/ghost_hud = 1
 	var/inquisitive_ghost = 1
 	var/allow_midround_antag = 1
-	var/preferred_map = null
 	var/pda_style = MONO
 	var/pda_color = "#808000"
 
@@ -1325,8 +1324,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 			dat += "<b>Unrevivable:</b> <a href='?_src_=prefs;preference=dnr;task=input'>[dnr_pref ? "Yes" : "No"]</a><BR>"
 
-			dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[preferred_map || "No Preference"]</a><br>"
-
 			dat += "<br><b style='color:#9b3131'>Sub-Character Customization:</b><br>"
 			dat += "<a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a><br>"
 			dat += "<a href='?_src_=prefs;preference=dragon_customization;task=input'>Dragon Preferences</a><br>"
@@ -1528,28 +1525,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 //			if (CONFIG_GET(string/default_view) != CONFIG_GET(string/default_view_square))
 //				dat += "<b>Widescreen:</b> <a href='?_src_=prefs;preference=widescreenpref'>[widescreenpref ? "Enabled ([CONFIG_GET(string/default_view)])" : "Disabled ([CONFIG_GET(string/default_view_square)])"]</a><br>"
 
-/*			if (CONFIG_GET(flag/maprotation))
-				var/p_map = preferred_map
-				if (!p_map)
-					p_map = "Default"
-					if (config.defaultmap)
-						p_map += " ([config.defaultmap.map_name])"
-				else
-					if (p_map in config.maplist)
-						var/datum/map_config/VM = config.maplist[p_map]
-						if (!VM)
-							p_map += " (No longer exists)"
-						else
-							p_map = VM.map_name
-					else
-						p_map += " (No longer exists)"
-				if(CONFIG_GET(flag/preference_map_voting))
-					dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[p_map]</a><br>"
-*/
-
 //			dat += "<b>Play Lobby Music:</b> <a href='?_src_=prefs;preference=lobby_music'>[(toggles & SOUND_LOBBY) ? "Enabled":"Disabled"]</a><br>"
 
-			dat += "<b>Preferred Map:</b> <a href='?_src_=prefs;preference=preferred_map;task=input'>[preferred_map || "Default"]</a><br>"
 			dat += "</td><td width='300px' height='300px' valign='top'>"
 
 			dat += "<h2>Special Role Settings</h2>"
@@ -2668,23 +2645,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						ResetJobs()
 						to_chat(user, "<font color='red'>Classes reset.</font>")
 
-				if("map_preference")
-					var/list/available_maps = list("Default")
-
-					for(var/map_name in config.maplist)
-						available_maps += map_name
-
-					var/new_map = tgui_input_list(user, "Choose your preferred map.", "MAP PREFERENCE", available_maps)
-
-					if(new_map)
-						if(new_map == "Default")
-							preferred_map = null
-						else
-							preferred_map = new_map
-
-						to_chat(user, span_notice("Preferred map set to: [new_map]"))
-
-					return
 				// LETHALSTONE EDIT: add pronouns
 				if ("pronouns")
 					var pronouns_input = tgui_input_list(user, "Choose your character's pronouns", "PRONOUNS", GLOB.pronouns_list)
@@ -3422,21 +3382,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					if(department)
 						prefered_security_department = department
 
-				if ("preferred_map")
-					var/maplist = list()
-					var/no_preference = "No Preference"
-					for(var/M in config.maplist)
-						var/datum/map_config/VM = config.maplist[M]
-
-						if(!VM.votable)
-							continue
-
-						maplist[VM.map_name] = VM.map_name
-					maplist[no_preference] = null
-					var/pickedmap = input(user, "Choose a map to vote for automatically when you do not cast a ballot and auto-voting is enabled.", "Character Preference")  as null|anything in sortList(maplist)
-					if (pickedmap)
-						preferred_map = maplist[pickedmap]
-
 				if ("clientfps")
 					var/desiredfps = input(user, "Choose your desired fps. (0 = synced with server tick rate (currently:[world.fps]))", "Character Preference", clientfps)  as null|num
 					if (!isnull(desiredfps))
@@ -3816,7 +3761,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	return FALSE
 
 
-/datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, dragon_special_race = FALSE, keep_name = FALSE)
+/datum/preferences/proc/apply_saved_free_use(mob/living/carbon/human/character)
+	if(character.sexcon && free_use_default)
+		character.sexcon.freeuse = TRUE
+
+/datum/preferences/proc/copy_to(mob/living/carbon/human/character, icon_updates = 1, roundstart_checks = TRUE, character_setup = FALSE, antagonist = FALSE, skip_normal_prefs = FALSE, dragon_special_race = FALSE, keep_name = FALSE, apply_free_use_default = TRUE)
+	if(apply_free_use_default)
+		apply_saved_free_use(character)
+
 	if(skip_normal_prefs)
 		// Gnoll ads use the separate gnoll preferences, never the normal slot's ad.
 		character.roleplay_ad = gnoll_prefs?.roleplay_ad
@@ -3921,9 +3873,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	character.cmode_music_override_name = combat_music.name
 	character.highlight_color = highlight_color
 	character.nickname = nickname
-
-	if(character.sexcon && free_use_default)
-		character.sexcon.freeuse = TRUE
 
 	character.eye_color = eye_color
 	if(!dragon_special_race)

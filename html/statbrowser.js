@@ -59,7 +59,7 @@ function load_emote_state() {
   } catch (e) {}
 }
 var changelogUnread = false;
-var tickets = [];
+var ticketLink = null;
 var sdql2 = [];
 var permanent_tabs = []; // tabs that won't be cleared by wipes
 var turfname = '';
@@ -193,6 +193,7 @@ function check_verbs() {
 }
 
 function verbs_cat_check(cat) {
+  if (cat === 'Admin' && ticketLink) return;
   var tabCat = cat;
   if (cat.indexOf('.') != -1) {
     var splitName = cat.split('.');
@@ -266,8 +267,6 @@ function tab_change(tab) {
     draw_verbs(tab);
   } else if (tab == 'Debug Stat Panel') {
     draw_debug();
-  } else if (tab == 'Tickets') {
-    draw_tickets();
   } else if (tab == 'SDQL2') {
     draw_sdql2();
   } else if (tab == turfTab) {
@@ -579,12 +578,10 @@ function draw_mc() {
 }
 
 function remove_tickets() {
-  if (tickets) {
-    tickets = [];
-    removePermanentTab('Tickets');
-    if (current_tab == 'Tickets') tab_change(defaultTab);
-  }
-  checkStatusTab();
+  if (!ticketLink) return;
+  ticketLink = null;
+  if (current_tab === 'Admin') draw_verbs('Admin');
+  verbs_cat_check('Admin');
 }
 
 function remove_sdql2() {
@@ -912,41 +909,11 @@ function draw_sdql2() {
   document.getElementById('statcontent').appendChild(table);
 }
 
-function draw_tickets() {
-  statcontentdiv.textContent = '';
-  var table = document.createElement('table');
-  if (!tickets) {
-    return;
-  }
-  for (var i = 0; i < tickets.length; i++) {
-    var part = tickets[i];
-    var tr = document.createElement('tr');
-    var td1 = document.createElement('td');
-    td1.textContent = part[0];
-    var td2 = document.createElement('td');
-    if (part[2]) {
-      var a = document.createElement('a');
-      a.href =
-        'byond://?_src_=holder;admin_token=' +
-        href_token +
-        ';ahelp=' +
-        part[2] +
-        ';ahelp_action=ticket;statpanel_item_click=left;action=ticket';
-      a.textContent = part[1];
-      td2.appendChild(a);
-    } else if (part[3]) {
-      var a = document.createElement('a');
-      a.href = 'byond://?src=' + part[3] + ';statpanel_item_click=left';
-      a.textContent = part[1];
-      td2.appendChild(a);
-    } else {
-      td2.textContent = part[1];
-    }
-    tr.appendChild(td1);
-    tr.appendChild(td2);
-    table.appendChild(tr);
-  }
-  document.getElementById('statcontent').appendChild(table);
+function update_ticket_link(rows) {
+  var row = rows[0];
+  ticketLink.href = 'byond://?src=' + row[3] + ';statpanel_item_click=left';
+  ticketLink.firstChild.textContent = row[1];
+  if (current_tab === 'Admin' && verbSearch) filterVerbs();
 }
 
 function is_emote_tab(cat) {
@@ -1099,19 +1066,27 @@ function draw_verbs(cat) {
     }
   }
 
+  if (cat === 'Admin' && ticketLink) {
+    var heading = document.createElement('h3');
+    heading.textContent = 'Tickets';
+    var ticketGrid = document.createElement('div');
+    ticketGrid.className = 'grid-container';
+    ticketGrid.appendChild(ticketLink);
+    statcontentdiv.appendChild(heading);
+    statcontentdiv.appendChild(ticketGrid);
+  }
+
   // Append base table to view
   var content = document.getElementById('statcontent');
   content.appendChild(table);
 
-  // Append additional sub-categories if relevant
-  for (var cat in additions) {
-    if (Object.hasOwn(additions, cat)) {
-      // do addition here
-      var header = document.createElement('h3');
-      header.textContent = cat;
-      content.appendChild(header);
-      content.appendChild(additions[cat]);
-    }
+  for (var section in additions) {
+    if (!Object.hasOwn(additions, section)) continue;
+    var header = document.createElement('h3');
+    header.textContent = section;
+    var before = cat === 'IC' && section === 'Role Unique' ? table : null;
+    content.insertBefore(header, before);
+    content.insertBefore(additions[section], before);
   }
   filterVerbs();
 }
@@ -1295,6 +1270,7 @@ Byond.subscribeTo('init_verbs', (payload) => {
   split_admin_tabs = !!payload.split_admin_tabs;
   wipe_verbs();
   add_verb_list(payload.verblist || [], false);
+  if (ticketLink) ensure_admin_tab();
   if (verb_tabs.includes(current_tab)) {
     document.getElementById(current_tab)?.classList.add('active');
     draw_verbs(current_tab);
@@ -1471,6 +1447,13 @@ Byond.subscribeTo('update_split_admin_tabs', (status) => {
   split_admin_tabs = status;
 });
 
+function ensure_admin_tab() {
+  if (!verb_tabs.includes('Admin')) {
+    verb_tabs.push('Admin');
+    createStatusTab('Admin');
+  }
+}
+
 Byond.subscribeTo('add_admin_tabs', (payload) => {
   href_token = payload.href_token;
   if (payload.mc) {
@@ -1479,7 +1462,17 @@ Byond.subscribeTo('add_admin_tabs', (payload) => {
     remove_mc();
   }
   if (payload.tickets) {
-    addPermanentTab('Tickets');
+    if (!ticketLink) {
+      ticketLink = document.createElement('a');
+      ticketLink.className = 'grid-item';
+      ticketLink.style.gridColumn = '1 / -1';
+      var label = document.createElement('span');
+      label.className = 'grid-item-text';
+      ticketLink.appendChild(label);
+      ensure_admin_tab();
+      if (current_tab === 'Admin') draw_verbs('Admin');
+    }
+    update_ticket_link(payload.tickets);
   } else {
     remove_tickets();
   }
@@ -1497,14 +1490,7 @@ Byond.subscribeTo('update_sdql2', (S) => {
 });
 
 Byond.subscribeTo('update_tickets', (T) => {
-  tickets = T;
-  if (!verb_tabs.includes('Tickets')) {
-    verb_tabs.push('Tickets');
-    addPermanentTab('Tickets');
-  }
-  if (current_tab == 'Tickets') {
-    draw_tickets();
-  }
+  if (ticketLink) update_ticket_link(T);
 });
 
 Byond.subscribeTo('remove_listedturf', remove_listedturf);

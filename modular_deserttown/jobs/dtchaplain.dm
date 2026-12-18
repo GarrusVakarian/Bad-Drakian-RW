@@ -67,7 +67,7 @@
 	neck = /obj/item/clothing/neck/roguetown/psicross/silver
 	cloak = /obj/item/clothing/cloak/psydontabard/alt
 
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	beltr = /obj/item/storage/belt/rogue/pouch/coins/mid//court money
 	beltl = /obj/item/storage/keyring/chaplain
 	backl = /obj/item/storage/backpack/rogue/satchel

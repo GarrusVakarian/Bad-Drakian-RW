@@ -92,6 +92,8 @@
 	max_length = round(max_length)
 	if(length_char(text) <= max_length)
 		return text
+	if(!findtextEx(text, "<") && !findtextEx(text, "&"))
+		return copytext_char(text, 1, max_length + 1) + "..."
 
 	// Scan whole tags (including quoted attributes) and entities before counting text.
 	var/static/regex/markup = new(@"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);|<(/?)([A-Za-z][A-Za-z0-9]*)(?=[\s/>])(?:[^<>\x22']|\x22[^\x22]*\x22|'[^']*')*>")

@@ -33,7 +33,7 @@
 
 /datum/outfit/job/roguetown/tribalrabble
 	cloak = /obj/item/clothing/cloak/tribal
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	backr = /obj/item/storage/backpack/rogue/satchel
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather
 	head = /obj/item/clothing/head/roguetown/helmet/leather/volfhelm

@@ -268,7 +268,7 @@
 	shoes = /obj/item/clothing/shoes/roguetown/sandals
 	armor = /obj/item/clothing/suit/roguetown/shirt/robe/monk
 	backl = /obj/item/storage/backpack/rogue/satchel/otavan
-	belt = /obj/item/storage/belt/rogue/leather/rope/dark
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded/dark
 	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants/otavan
 	beltl = /obj/item/book/rogue/bibble/psy
 	beltr = /obj/item/flashlight/flare/torch/lantern

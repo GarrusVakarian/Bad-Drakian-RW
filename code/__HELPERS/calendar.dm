@@ -140,6 +140,34 @@ Months 1 - 3: Spring, 4 - 6: Summer, 7 - 9: Autumn, 10 - 12: Winter
 			matches += event
 	return matches
 
+/// Count dawns through the scheduled vote or final countdown. Dawn starts strictly after the threshold.
+/proc/get_round_calendar_event_titles(deadline)
+	var/remaining = max(0, deadline - world.time) * SSticker.station_time_rate_multiplier
+	var/since_dawn = MODULUS(station_time() - SSnightshift.nightshift_dawn_start - 1, MIDNIGHT_ROLLOVER)
+	var/dawns_left = round((since_dawn + remaining) / MIDNIGHT_ROLLOVER)
+	var/last_day = max(CALENDAR_DAYS_IN_WEEK, GLOB.dayspassed + dawns_left)
+	var/list/titles = list()
+	// Keep the original week visible and add only the extra dates the round reaches.
+	var/first_day = min(1, GLOB.dayspassed)
+	for(var/day in first_day to last_day)
+		var/list/parts = resolve_ic_date_parts(day)
+		for(var/datum/calendar_event/event in get_calendar_events_for_day(parts[2], parts[1]))
+			if(day > first_day && event.recur_day != parts[1])
+				continue
+			var/start = day - (parts[1] - event.recur_day)
+			var/end = start + event.duration_days - 1
+			var/timing = "today"
+			if(start > GLOB.dayspassed)
+				var/until_start = start - GLOB.dayspassed
+				timing = "in [until_start] day[until_start == 1 ? "" : "s"]"
+			else if(end < GLOB.dayspassed)
+				var/since_end = GLOB.dayspassed - end
+				timing = "[since_end] day[since_end == 1 ? "" : "s"] ago"
+				if(event.duration_days > 1)
+					timing = "ended [timing]"
+			titles += "[event.title] — [timing]"
+	return titles
+
 /proc/get_active_calendar_event_titles()
 	var/list/parts = resolve_ic_date_parts(GLOB.dayspassed)
 	var/list/titles = list()
@@ -178,20 +206,13 @@ GLOBAL_LIST_INIT(event_day_ordinals, list(
 		scom_announce(line)
 
 /proc/get_current_day_of_week()
-	return GLOB.dayspassed
+	var/day = GLOB.dayspassed
+	if(GLOB.date_override_enabled)
+		day += GLOB.date_override_offset
+	return MODULUS(day - 1, CALENDAR_DAYS_IN_WEEK) + 1
 
 /proc/get_current_day_of_week_name()
-	var/round_id = text2num(GLOB.round_id) || 0
-	var/days_since_epoch = (round_id) * CALENDAR_DAYS_IN_WEEK + (GLOB.dayspassed - 1)
-
-	if(GLOB.date_override_enabled)
-		days_since_epoch += GLOB.date_override_offset
-
-	var/day_of_year = MODULUS(days_since_epoch, CALENDAR_DAYS_IN_YEAR) + 1
-	var/day_of_month = MODULUS((day_of_year - 1), CALENDAR_DAYS_IN_MONTH) + 1
-	var/day_of_week = MODULUS((day_of_month - 1), CALENDAR_DAYS_IN_WEEK) + 1
-
-	switch(day_of_week)
+	switch(get_current_day_of_week())
 		if(1)
 			return "Moon's Dae"
 		if(2)

@@ -956,6 +956,7 @@
 	desc = "Minotaur fur and straw roughly sewn into a long mantle."
 	icon_state = "mino"
 	item_state = "mino"
+	inhand_mod = FALSE
 	salvage_result = /obj/item/natural/hide/cured
 	salvage_amount = 4
 
@@ -1909,7 +1910,7 @@
 	slot_flags = ITEM_SLOT_BACK_R|ITEM_SLOT_CLOAK
 	sleeved = 'icons/roguetown/clothing/onmob/cloaks.dmi'
 	sleevetype = "shirt"
-	inhand_mod = TRUE
+	inhand_mod = FALSE
 	cold_protection = CHEST | GROIN | ARM_LEFT | ARM_RIGHT
 	min_cold_protection_temperature = 50
 	heat_protection =  CHEST | GROIN | ARM_LEFT | ARM_RIGHT
@@ -2143,7 +2144,7 @@
 	boobed = TRUE
 	sleeved = 'icons/roguetown/clothing/onmob/cloaks.dmi'
 	sleevetype = "shirt"
-	inhand_mod = TRUE
+	inhand_mod = FALSE
 	hoodtype = null
 	toggle_icon_state = FALSE
 	cold_protection = CHEST | ARM_RIGHT | ARM_LEFT
@@ -2171,7 +2172,8 @@
 	boobed = TRUE
 	sleeved = 'icons/roguetown/clothing/onmob/cloaks.dmi'
 	sleevetype = "shirt"
-	inhand_mod = TRUE
+	inhand_mod = FALSE
+	sleeved_detail = FALSE
 	detail_tag = "_detail"
 	detail_color = CLOTHING_BLACK
 

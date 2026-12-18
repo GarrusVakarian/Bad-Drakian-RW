@@ -141,24 +141,24 @@
 	return ..()
 
 /mob/living/carbon/human/species/familiar/planar/sprite/attackby(obj/item/item, mob/living/user, params)
-	if(alchemical_reserve && istype(item, /obj/item/alch) && user.a_intent == INTENT_HELP)
+	if(alchemical_reserve && istype(item, /obj/item/alch) && !user.cmode && user.is_holding(item))
 		if(length(brew_ingredients) >= 4 || (locate(item.type) in brew_ingredients))
 			to_chat(user, span_notice("[src] can't take that ingredient."))
 			return TRUE
 		if(user.transferItemToLoc(item, src))
 			LAZYADD(brew_ingredients, item)
-			to_chat(user, span_notice("I feed [item] to [src]."))
+			to_chat(user, span_notice((user == src ? "I swallow [item]." : "I feed [item] to [src].")))
 		return TRUE
 	return ..()
 
 /mob/living/carbon/human/species/familiar/planar/sprite/attack_hand(mob/living/user)
-	if(user.a_intent == INTENT_HELP && !user.cmode && length(brew_ingredients))
+	if(length(brew_ingredients) && !user.cmode && user.used_intent?.type == INTENT_HELP && !offered_item_ref)
 		var/obj/item/alch/ingredient = brew_ingredients[length(brew_ingredients)]
 		brew_ingredients -= ingredient
 		if(!QDELETED(ingredient) && ingredient.loc == src)
 			ingredient.forceMove(drop_location())
 			user.put_in_hands(ingredient)
-			to_chat(user, span_notice("I take [ingredient] back from [src]."))
+			to_chat(user, span_notice((user == src ? "I bring [ingredient] back up." : "I take [ingredient] back from [src].")))
 		return TRUE
 	return ..()
 

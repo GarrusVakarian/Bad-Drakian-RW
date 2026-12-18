@@ -1427,14 +1427,15 @@
 	if(HAS_TRAIT(examiner, TRAIT_HERETIC_SEER))
 		seer = TRUE
 
+	var/runner_text
 	if(HAS_TRAIT(src, TRAIT_DUSTRUNNER))
 		var/mob/living/living_examiner = examiner
 		if(HAS_TRAIT(examiner, TRAIT_DUSTRUNNER))
-			heretic_text += "Fellow runner. The dust moves."
+			runner_text = "Fellow runner. The dust moves."
 		else if(isliving(examiner) && living_examiner.patron?.type == /datum/patron/inhumen/matthios)
-			heretic_text += "A Guild runner, by the look of them."
+			runner_text = "A Guild runner, by the look of them."
 		else if(examiner.job == "Bathhouse Attendant" || examiner.job == "Bathmaster")
-			heretic_text += "One of the Guild's runners. I know the signs."
+			runner_text = "One of the Guild's runners. I know the signs."
 
 	if(HAS_TRAIT(src, TRAIT_COMMIE))
 		if(seer)
@@ -1443,22 +1444,24 @@
 				heretic_text += " To share with. To take with. For all, and us."
 		else if(HAS_TRAIT(examiner, TRAIT_COMMIE))
 			heretic_text += "Comrade!"
-	else if((HAS_TRAIT(src, TRAIT_CABAL)))
-		if(seer)
+	else if(HAS_TRAIT(src, TRAIT_CABAL))
+		if(seer || (examiner != src && HAS_TRAIT(examiner, TRAIT_CABAL)))
 			heretic_text += "A member of Zizo's cabal."
 			if(HAS_TRAIT(examiner, TRAIT_CABAL))
 				heretic_text += " May their ambitions not interfere with mine."
-	else if((HAS_TRAIT(src, TRAIT_HORDE)))
-		if(seer)
+	else if(HAS_TRAIT(src, TRAIT_HORDE))
+		if(seer || (examiner != src && HAS_TRAIT(examiner, TRAIT_HORDE)))
 			heretic_text += "Hardened by Graggar's Rituals."
 			if(HAS_TRAIT(examiner, TRAIT_HORDE))
 				heretic_text += " Mine were a glorious memory."
-	else if((HAS_TRAIT(src, TRAIT_DEPRAVED)))
-		if(seer)
+	else if(HAS_TRAIT(src, TRAIT_DEPRAVED))
+		if(seer || (examiner != src && HAS_TRAIT(examiner, TRAIT_DEPRAVED)))
 			heretic_text += "Baotha's Touched."
 			if(HAS_TRAIT(examiner, TRAIT_DEPRAVED))
 				heretic_text += " She leads us to the greatest ends."
 
+	if(runner_text)
+		return heretic_text ? "[runner_text] [heretic_text]" : runner_text
 	return heretic_text
 
 /// Same as get_heretic_text, but returns a simple symbol depending on the type of heretic!
