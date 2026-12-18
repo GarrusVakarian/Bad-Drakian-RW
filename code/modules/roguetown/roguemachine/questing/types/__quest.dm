@@ -326,8 +326,8 @@
 	SStreasury.mint(account, deposit_amount, "Contract deposit returned", bypass_debt = TRUE)
 	return deposit_amount
 
-/// Field writs lock at wave one. Keep this separate from the broader Triumph roster.
-/datum/quest/proc/lock_payout_roster(mob/living/bearer, turf/site)
+/// Ledger writs lock at signing. Field writs add nearby helpers at wave one.
+/datum/quest/proc/lock_payout_roster(mob/living/bearer)
 	if(!istype(bearer) || payout_roster)
 		return
 	payout_roster = list()
@@ -337,10 +337,6 @@
 	payout_fellowship = WEAKREF(F)
 	split_reward = F.split_rewards
 	for(var/mob/living/member in F.get_members())
-		if(site)
-			var/turf/position = get_turf(member)
-			if(member.stat == DEAD || !position || position.z != site.z || get_dist(position, site) > BLOCKADE_DEFENDER_SCAN_RANGE)
-				continue
 		payout_roster += WEAKREF(member)
 
 /datum/quest/proc/should_split_reward()

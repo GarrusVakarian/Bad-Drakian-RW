@@ -5,6 +5,8 @@ export type QuestScrollData = {
   empty?: BooleanLike;
   split_count?: number;
   pending_defenders?: BooleanLike;
+  helper_range?: number;
+  hoard_recovery?: BooleanLike;
   title?: string;
   realm_name?: string;
   ruler_title?: string;

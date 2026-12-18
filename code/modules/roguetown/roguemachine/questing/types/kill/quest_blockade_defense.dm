@@ -80,11 +80,14 @@
 
 /datum/quest/kill/blockade_defense/populate_scroll_ui_static_data(list/data)
 	data["blockade_total_waves"] = BLOCKADE_TOTAL_WAVES
+	data["hoard_recovery"] = (quest_type == QUEST_HOARD_RECOVERY)
+	data["helper_range"] = BLOCKADE_TRIUMPH_HELPER_RANGE
+
+/datum/quest/kill/blockade_defense/populate_scroll_ui_data(list/data)
 	data["blockade_current_wave"] = current_wave
 	data["blockade_armed"] = armed ? TRUE : FALSE
 	data["blockade_failed"] = failed ? TRUE : FALSE
 
-/datum/quest/kill/blockade_defense/populate_scroll_ui_data(list/data)
 	if(current_wave > 0 && wave_timer_id)
 		var/left = timeleft(wave_timer_id)
 		if(left > 0)
@@ -133,7 +136,7 @@
 	if(get_dist(bearer_turf, landmark_turf) > 7)
 		return
 	armed = FALSE
-	announce_to_bearer("<b>You have reached the blockade.</b> Ready yourselves.")
+	announce_to_bearer("<b>You have reached the [quest_type == QUEST_HOARD_RECOVERY ? "hoard" : "blockade"].</b> Ready yourselves.")
 	spawn_wave(1)
 
 /datum/quest/kill/blockade_defense/proc/count_defenders(obj/effect/landmark/quest_spawner/landmark)
@@ -160,6 +163,28 @@
 /datum/quest/kill/blockade_defense/proc/reward_turnout_mult()
 	var/n = clamp(max_defenders_seen, BLOCKADE_DEFENDER_SCALE_MIN, BLOCKADE_DEFENDER_SCALE_MAX)
 	return 1 + (n - BLOCKADE_DEFENDER_SCALE_MIN) * BLOCKADE_REWARD_PER_EXTRA_DEFENDER
+
+/// Freeze the bearer, their whole fellowship and nearby players once, before wave one.
+/datum/quest/kill/blockade_defense/lock_payout_roster(mob/living/bearer, turf/site)
+	if(payout_roster || !istype(bearer))
+		return
+	..(bearer)
+	if(!payout_fellowship)
+		split_reward = TRUE
+	payout_roster |= WEAKREF(bearer)
+	for(var/mob/living/helper as anything in nearby_helpers(site))
+		payout_roster |= WEAKREF(helper)
+
+/datum/quest/kill/blockade_defense/proc/nearby_helpers(turf/center)
+	var/list/helpers = list()
+	if(center)
+		for(var/mob/living/helper in GLOB.player_list)
+			if(QDELETED(helper) || !helper.client || helper.stat == DEAD || QDELETED(helper.mind))
+				continue
+			var/turf/helper_turf = get_turf(helper)
+			if(helper_turf && helper_turf.z == center.z && get_dist(helper_turf, center) <= BLOCKADE_TRIUMPH_HELPER_RANGE)
+				helpers += helper
+	return helpers
 
 /// Snapshot once, so late fellowship changes cannot manufacture extra rewards.
 /datum/quest/kill/blockade_defense/proc/record_triumph_fellowship()
@@ -188,13 +213,8 @@
 		if(!QDELETED(member_mind))
 			candidates |= member_mind
 	var/turf/center = QDELETED(coin_recipient) ? null : get_turf(coin_recipient)
-	if(center)
-		for(var/mob/living/helper in GLOB.player_list)
-			if(QDELETED(helper) || !helper.client || helper.stat == DEAD || QDELETED(helper.mind))
-				continue
-			var/turf/helper_turf = get_turf(helper)
-			if(helper_turf && helper_turf.z == center.z && get_dist(helper_turf, center) <= BLOCKADE_TRIUMPH_HELPER_RANGE)
-				candidates |= helper.mind
+	for(var/mob/living/helper as anything in nearby_helpers(center))
+		candidates |= helper.mind
 	var/list/rewarded_accounts = list()
 	var/reward_reason = quest_type == QUEST_HOARD_RECOVERY ? "You helped recover a bandit hoard, making the realm safer." : "You helped clear a blockade, making the realm safer."
 	for(var/datum/mind/recipient in candidates)
@@ -296,7 +316,7 @@
 		return
 	failed = TRUE
 	clear_wave_timers()
-	announce_to_bearer("<b>The blockade holds.</b> The scroll smolders and crumbles in your grip.")
+	announce_to_bearer("<b>[quest_type == QUEST_HOARD_RECOVERY ? "The hoard is lost." : "The blockade holds."]</b> The scroll smolders and crumbles in your grip.")
 	record_round_statistic(STATS_BLOCKADE_CONTRACTS_FAILED, 1)
 	var/datum/blockade/B = blockade_ref?.resolve()
 	if(B)

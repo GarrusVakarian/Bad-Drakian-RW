@@ -74,6 +74,8 @@ GLOBAL_LIST_EMPTY(quest_scrolls)
 		return
 	if(!assigned_quest.quest_receiver_reference)
 		. += span_notice("This contract hasn't been claimed yet. Open it to claim it for yourself!")
+	else if(istype(assigned_quest, /datum/quest/kill/blockade_defense))
+		. += span_notice("\nThe Crown pays automatically after the last wave.")
 	else if(assigned_quest.complete)
 		. += span_notice("\nThis contract is complete! Return it to the Contract Ledger to claim your reward.")
 		. += span_info("\nPlace it on the marked area or put it on the ledger.")

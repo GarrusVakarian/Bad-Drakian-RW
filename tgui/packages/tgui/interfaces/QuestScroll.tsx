@@ -18,6 +18,7 @@ import {
   COMMISSION_SEAL,
   EXEMPT_SEAL,
   SealBannerView,
+  SealLine,
 } from './QuestScroll/Seals';
 import type { QuestScrollData } from './QuestScroll/shared';
 import {
@@ -39,6 +40,7 @@ import {
   WRIT_TYPE_RECOVERY,
   WRIT_TYPE_TOWNER,
   writBody,
+  writParagraph,
 } from './QuestScroll/shared';
 import { TownerWrit } from './QuestScroll/TownerWrit';
 import { UndeadWrit } from './QuestScroll/UndeadWrit';
@@ -109,7 +111,7 @@ const MarginaliaSection = (props: MarginaliaSectionProps) => {
       )}
       {!!data.blockade_armed && !data.blockade_timer_label && (
         <div style={marginaliaLine}>
-          <i>Travel to the blockade, waves descend on arrival.</i>
+          <i>Travel to the marked region. The first wave begins when you arrive.</i>
         </div>
       )}
       {!!data.is_towner && !data.complete && (
@@ -174,6 +176,31 @@ const WritBody = (props: WritBodyProps) => {
     recoveryCircumstance: data.circumstance,
   };
 
+  if (data.blockade_total_waves) {
+    return (
+      <>
+        <p style={writParagraph}>By writ of the {rulerTitle},</p>
+        <p style={writParagraph}>
+          {data.hoard_recovery ? 'Reclaim the hoard' : 'Break the blockade'}
+          {data.target_region && <> in <b>{data.target_region}</b></>}. Rout all{' '}
+          {data.blockade_total_waves} waves of {data.faction_name_plural || 'raiders'}.
+        </p>
+        <p style={writParagraph}>
+          {reward > 0 ? (
+            <>
+              The bounty of{' '}
+              <b>{reward} mammon</b> rises with the number of defenders.
+            </>
+          ) : (
+            'A Request carries no bounty.'
+          )}{' '}
+          Payment is automatic after the last wave. The Crown taxes any recovered
+          hoard as Recovered Spoils.
+        </p>
+        <SealLine {...sealProps} />
+      </>
+    );
+  }
   if (data.writ_type === WRIT_TYPE_RECOVERY) {
     return (
       <RecoveryWrit
@@ -354,8 +381,8 @@ export const QuestScroll = () => {
           )}
           {!!data.pending_defenders && (
             <div>
-              For a share, stand within seven tiles of the site when the first
-              wave starts.
+              Shared rewards go to the whole fellowship and anyone within{' '}
+              {data.helper_range} tiles of the site when the first wave starts.
             </div>
           )}
 
@@ -394,7 +421,7 @@ export const QuestScroll = () => {
             />
           )}
 
-          {data.complete ? (
+          {data.complete && !data.blockade_total_waves ? (
             <>
               <hr style={divider} />
               <div style={completionStamp}>THIS WORK IS DONE</div>
@@ -417,7 +444,7 @@ export const QuestScroll = () => {
             <>
               <hr style={divider} />
               <div style={failedStamp}>
-                THE BLOCKADE HELD, THIS WRIT HAS LAPSED
+                {data.hoard_recovery ? 'THE HOARD WAS LOST' : 'THE BLOCKADE HELD'}, THIS WRIT HAS LAPSED
               </div>
             </>
           ) : null}
