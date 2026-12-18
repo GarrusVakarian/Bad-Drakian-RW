@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Player starting rope belts are now pouch-fitted and have six slots."
