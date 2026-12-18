@@ -1320,3 +1320,5 @@
   - balance: Abyssal Revival accepts any mix of 8 whole fish or shellfish, or 4 with
       enhanced resurrection research.
   - balance: Reduced revival offerings for Dendor, Malum, Noc, Pestra, Ravox and Baotha.
+  - qol: Player starting rope belts are now pouch-fitted and have six slots.
+  - bugfix: Harpies can once again wear anklets and footwraps over their talon scales.
