@@ -489,7 +489,7 @@ img {
 	display: grid;
 	grid-template-columns: repeat(
 		auto-fill,
-		minmax(min(10rem, calc((100% - 1rem) / 3)), 1fr)
+		minmax(min(100%, 13rem), 1fr)
 	);
 	font-size: 1rem;
 	column-gap: 0.5rem;
