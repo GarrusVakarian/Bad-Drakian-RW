@@ -58,34 +58,12 @@
 
 	return VOTE_AVAILABLE
 
-/datum/vote/map_vote/get_vote_result(list/non_voters)
-	// Even if we have default no vote off,
-	// if our default map is null for some reason, we shouldn't continue
-	if(CONFIG_GET(flag/default_no_vote))
-		return ..()
-
-	for(var/non_voter_ckey in non_voters)
-		var/client/non_voter_client = non_voters[non_voter_ckey]
-
-		var/their_preferred_map = non_voter_client?.prefs?.preferred_map
-
-		// No preferred map = abstain
-		if(isnull(their_preferred_map) || (non_voter_ckey in choices_by_ckey))
-			continue
-
-		if(their_preferred_map in choices)
-			choices[their_preferred_map] += 1
-			choices_by_ckey[non_voter_ckey] = their_preferred_map
-
-	return ..()
-
 /datum/vote/map_vote/get_simple_winner()
 	eligible_maps = SSmap_vote.get_eligible_maps_at_close(choices)
 	valid_tally = list()
 	valid_ballots = 0
 	cooldown_map = null
 
-	// The per-player selections are the ballot record, including saved preferences.
 	for(var/ckey in choices_by_ckey)
 		var/map_id = choices_by_ckey[ckey]
 		if(map_id in eligible_maps)

@@ -35,7 +35,7 @@
 /datum/outfit/job/roguetown/tribalguard
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/fur
 	cloak = /obj/item/clothing/cloak/tribal
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	backr = /obj/item/storage/backpack/rogue/satchel
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather
 	shoes = /obj/item/clothing/shoes/roguetown/boots/furlinedanklets

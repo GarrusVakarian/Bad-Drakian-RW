@@ -185,7 +185,11 @@
 	var/mob/living/carbon/human/wearer = scales.loc
 	if(!istype(wearer) || QDELETED(wearer) || wearer != user || wearer.skin_armor != scales || !wearer.get_num_legs(FALSE))
 		return FALSE
-	if(!istype(storing) || length(storing.contents) || storing.GetComponent(/datum/component/storage))
+	if(!istype(storing) || length(storing.contents))
+		return FALSE
+	// Even empty anklets and footwraps have cosmetic shoe storage.
+	var/datum/component/storage/storage = storing.GetComponent(/datum/component/storage)
+	if(storage && !istype(storage, /datum/component/storage/concrete/roguetown/shoes))
 		return FALSE
 	if(!..())
 		return FALSE

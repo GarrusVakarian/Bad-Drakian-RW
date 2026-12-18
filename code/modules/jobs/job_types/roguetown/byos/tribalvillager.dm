@@ -53,7 +53,7 @@
 		cloak = /obj/item/clothing/cloak/tribal
 		armor = null
 		shirt = /obj/item/clothing/suit/roguetown/shirt/tribalrag
-		belt = /obj/item/storage/belt/rogue/leather/rope
+		belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 		pants = /obj/item/clothing/under/roguetown/loincloth/brown
 		wrists = null
 		shoes = null

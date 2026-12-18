@@ -1298,3 +1298,47 @@
   - bugfix: Fixed custom ear colors turning white when a vampire's disguise drops.
   mypingishuge:
   - bugfix: Metal Constructs and Dolls can now choose the Noble quirk.
+  - balance: Air Blade now casts instantly like Arcyne Bolt.
+  - bugfix: Corrected the Retainer passage and stash hints in Recall Passphrases on
+      Smollhill and Neuhill.
+  - balance: Wretched Toiler now has two slots.
+  - bugfix: Gnolls now start with the saved Free Use default, including migrant Gnolls.
+  - bugfix: Familiars now start with the saved Free Use default.
+  - bugfix: Werewolves carry their current Free Use setting into wolf form.
+  - admin: Moved the ticket manager and active count to the top of the Admin tab in
+      the new stat panel.
+  - qol: Moved RoleUnique commands to the top of the IC tab under Role Unique.
+  - qol: Moved the separate Noises tab into Emotes in the new stat panel.
+  - qol: Hid three guide shortcuts and Show Map Vote Rotation from the new OOC tab.
+      The guides are available through Encyclopedia.
+  - bugfix: Removed the stray Body Transformation Drugs shortcut and its extra Options
+      tab from the new stat panel.
+  - qol: The Calendar button now shows holidays for the week and any extra dates covered
+      by round extensions, with relative day counts.
+  - bugfix: Extended rounds advance to day eight and beyond. Dates and daily economy
+      updates now continue as weekdays cycle.
+  - balance: Abyssal Revival accepts any mix of 8 whole fish or shellfish, or 4 with
+      enhanced resurrection research.
+  - balance: Reduced revival offerings for Dendor, Malum, Noc, Pestra, Ravox and Baotha.
+  - qol: Player starting rope belts are now pouch-fitted and have six slots.
+  - bugfix: Harpies can once again wear anklets and footwraps over their talon scales.
+  - bugfix: The Decrepit Spear is correctly named in the loadout menu.
+  - bugfix: Greatweapon Straps display the stored weapon's tint and regain their own
+      color when emptied.
+  - bugfix: Followers of Zizo, Graggar and Baotha can recognize fellow worshippers
+      on examine.
+  - bugfix: Fixed the Duelist cape, vicious cloak, both Minotaur cloaks and Citywatch
+      Captain's cloak disappearing when both hands were full.
+  - bugfix: Fae familiars can take and return alchemical ingredients, including when
+      feeding themselves.
+  - qol: Alchemical Bite fills open containers in one cast and draws from them only
+      when your stomach is empty.
+  - balance: Wounds that paralyze your whole body heal faster when you sleep on the
+      ground or in a poor bed.
+  - qol: You get a chat notice when a paralyzing injury starts healing during sleep.
+  - rscdel: Removed Preferred Map from the character sheet. Skipping a map vote now
+      means you abstain.
+  - qol: Weapon intent memory applies only to alternate-grip swaps while you hold
+      the weapon. Picking it up starts fresh.
+  - bugfix: Tools, grabs, and other hand actions use the standard intent selection
+      rules.
