@@ -1317,3 +1317,6 @@
       by round extensions, with relative day counts.
   - bugfix: Extended rounds advance to day eight and beyond. Dates and daily economy
       updates now continue as weekdays cycle.
+  - balance: Abyssal Revival accepts any mix of 8 whole fish or shellfish, or 4 with
+      enhanced resurrection research.
+  - balance: Reduced revival offerings for Dendor, Malum, Noc, Pestra, Ravox and Baotha.
