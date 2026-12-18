@@ -26,7 +26,7 @@
 			to_chat(src, message)
 		return
 	var/list/ignored = list()
-	for(var/mob/listener in hearers(vision_distance, src))
+	for(var/mob/listener in get_local_message_hearers(vision_distance))
 		if(!modular_chastity_observer_on(listener))
 			ignored += listener
 	visible_message(message, vision_distance = vision_distance, ignored_mobs = ignored)

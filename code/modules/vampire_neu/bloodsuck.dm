@@ -33,7 +33,9 @@
 	last_drinkblood_use = world.time
 	changeNext_move(CLICK_CD_MELEE)
 
-	victim.set_blood_volume(max(victim.get_blood_volume() - 5, 0))
+	var/victim_blood = victim.get_blood_volume()
+	var/blood_drunk = min(victim_blood, 5)
+	victim.set_blood_volume(victim_blood - blood_drunk)
 	victim.handle_blood()
 
 	playsound(loc, 'sound/misc/drink_blood.ogg', 100, FALSE, -4)
@@ -57,8 +59,12 @@
 			if(H.get_blood_volume() < BLOOD_VOLUME_NORMAL)
 				H.set_blood_volume(min(H.get_blood_volume() + 35, BLOOD_VOLUME_NORMAL))
 		return
-	if(!HAS_TRAIT(src, TRAIT_HORDE))
-		retch_blood()
+	if(HAS_TRAIT(src, TRAIT_BLOOD_DRINKER))
+		adjust_hydration(blood_drunk * BLOOD_DRINKER_HYDRATION_PER_UNIT)
+		return
+	if(HAS_TRAIT(src, TRAIT_HORDE) || HAS_TRAIT(src, TRAIT_NASTY_EATER) || istype(src, /mob/living/carbon/human/species/familiar))
+		return
+	retch_blood()
 
 /// Throws up the blood they had no business drinking
 /mob/living/proc/retch_blood()
@@ -100,7 +106,6 @@
 	original_mind?.transfer_to(src, TRUE)
 	var/datum/antagonist/vampire/new_antag = new /datum/antagonist/vampire(incoming_clan = sire.clan, forced_clan = TRUE, generation = sire_generation - 1)
 	mind?.add_antag_datum(new_antag)
-	adjust_bloodpool(500)
 	remove_sleep_depravation(TRUE)
 
 /mob/living/carbon/human/proc/prompt_vampire_conversion()

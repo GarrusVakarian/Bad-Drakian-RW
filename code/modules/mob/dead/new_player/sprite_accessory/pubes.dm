@@ -76,7 +76,7 @@
 	return "[icon_state]_[get_pits_suffix(owner)]"
 
 /datum/sprite_accessory/pits/is_visible(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
-	if(owner.underwear && owner.underwear.covers_breasts)
+	if(owner.underwear_covers_breasts())
 		return FALSE
 	if(!get_location_accessible(owner, BODY_ZONE_CHEST))
 		return FALSE

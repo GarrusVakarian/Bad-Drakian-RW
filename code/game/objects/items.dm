@@ -147,6 +147,8 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	var/datum/skill/associated_skill
 
 	var/list/possible_item_intents = list(/datum/intent/use)
+	/// Intent type paths for normal, two-handed and alternate grips. Allocated on the first non-default choice.
+	var/list/saved_grip_intents
 
 	var/bigboy = FALSE //used to center screen_loc when in hand
 	var/wielded = FALSE
@@ -1616,6 +1618,10 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 				H.update_inv_wrists()
 			if(H.mouth == src)
 				H.update_inv_mouth()
+
+/obj/item/proc/grip_intent_slot()
+	// Alternate grips can also set wielded, so they take precedence.
+	return altgripped ? 3 : (wielded ? 2 : 1)
 
 /obj/item/proc/ungrip(mob/living/carbon/user, show_message = TRUE)
 	if(!user)

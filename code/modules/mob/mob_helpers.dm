@@ -464,53 +464,45 @@
 	set hidden = 1
 	if(atkswinging)
 		stop_attack()
-	if(offhand)
-		if(numb)
-			if(numb > possible_offhand_intents.len)
-				return
-			else
-				if(active_hand_index == 1)
-					r_index = numb
-				else
-					l_index = numb
-				o_intent = possible_offhand_intents[numb]
-		else
-			if(active_hand_index == 1)
-				r_index = numb
-			else
-				l_index = numb
-			o_intent = null
-		if(o_intent)
-			o_intent.afterchange()
+	var/list/choices = offhand ? possible_offhand_intents : possible_a_intents
+	if(numb < 0 || numb > length(choices) || numb != round(numb))
+		return
+	var/datum/intent/selected = numb ? choices[numb] : null
+	var/left_hand = offhand ? active_hand_index != 1 : active_hand_index == 1
+	if(left_hand)
+		l_index = numb
 	else
-		if(numb)
-			if(numb > possible_a_intents.len)
-				return
-			else
-				if(active_hand_index == 1)
-					l_ua_index = numb
-					l_index = numb
-				else
-					r_ua_index = numb
-					r_index = numb
-				a_intent = possible_a_intents[numb]
+		r_index = numb
+
+	// Only explicit selections change memory. Rebuilding the HUD must not save a temporary fallback.
+	if(selected)
+		var/obj/item/held_item = selected.masteritem
+		if(held_item)
+			if(!held_item.saved_grip_intents && numb > 1)
+				// Relics and medical tools with attack intents should return to their utility action.
+				if(!istype(held_item, /obj/item/flashlight/flare/torch/lantern/psycenser) && !istype(held_item, /obj/item/inqarticles/indexer) && !istype(held_item, /obj/item/rogueweapon/surgery/cautery) && !istype(held_item, /obj/item/rogueweapon/surgery/hammer))
+					held_item.saved_grip_intents = list(null, null, null)
+			if(held_item.saved_grip_intents)
+				held_item.saved_grip_intents[held_item.grip_intent_slot()] = selected.type
+		else if(left_hand)
+			l_ua_index = numb
 		else
-			if(active_hand_index == 1)
-				l_ua_index = numb
-				l_index = numb
-			else
-				r_ua_index = numb
-				r_index = numb
-			a_intent = null
-		if(a_intent)
-			a_intent.afterchange()
+			r_ua_index = numb
+	if(offhand)
+		o_intent = selected
+	else
+		a_intent = selected
+	selected?.afterchange()
+	if(!offhand)
 		used_intent = a_intent
 	if(hud_used?.action_intent)
 		hud_used.action_intent.switch_intent(r_index,l_index,oactive)
 
 /mob/proc/update_hand_intent(active = TRUE)
 	var/list/intents
+	var/left_hand = active ? active_hand_index == 1 : active_hand_index != 1
 	var/obj/item/Masteritem = active ? get_active_held_item() : get_inactive_held_item()
+	var/intent_index = 1
 	if(Masteritem)
 		if(Masteritem.altgripped)
 			intents = Masteritem.alt_intents
@@ -518,18 +510,25 @@
 			intents = Masteritem.gripped_intents
 		else
 			intents = Masteritem.possible_item_intents
+		if(Masteritem.saved_grip_intents && length(intents))
+			var/saved_type = Masteritem.saved_grip_intents[Masteritem.grip_intent_slot()]
+			if(saved_type)
+				intent_index = intents.Find(saved_type)
 	else
-		// If active = TRUE, index 1 is left and 2 is right. If active == FALSE, index 1 is right and 2 is left.
-		var/do_left = (active_hand_index == 1) ^ active
-		if(do_left)
-			l_index = l_ua_index
-		else
-			r_index = r_ua_index
 		intents = base_intents
+		intent_index = left_hand ? l_ua_index : r_ua_index
+	if(!length(intents))
+		intent_index = 0
+	else if(intent_index < 1 || intent_index > length(intents))
+		intent_index = 1
+	if(left_hand)
+		l_index = intent_index
+	else
+		r_index = intent_index
 	. = list()
 	for(var/defintent in intents)
 		. += new defintent(src, Masteritem)
-	
+
 /mob/proc/update_a_intents()
 	stop_attack()
 	QDEL_LIST(possible_a_intents)
@@ -538,23 +537,19 @@
 		return
 	possible_a_intents = update_hand_intent(active = TRUE)
 	possible_offhand_intents = update_hand_intent(active = FALSE)
+	var/left_active = active_hand_index == 1
+	var/active_index = left_active ? l_index : r_index
+	var/offhand_index = left_active ? r_index : l_index
+	a_intent = active_index ? possible_a_intents[active_index] : null
+	o_intent = offhand_index ? possible_offhand_intents[offhand_index] : null
+	a_intent?.afterchange()
+	used_intent = a_intent
+	o_intent?.afterchange()
 	if(hud_used?.action_intent)
-		if(active_hand_index == 1)
+		if(left_active)
 			hud_used.action_intent.update_icon(possible_a_intents,possible_offhand_intents,oactive)
 		else
 			hud_used.action_intent.update_icon(possible_offhand_intents,possible_a_intents,oactive)
-	if(active_hand_index == 1)
-		if(l_index <= possible_a_intents.len)
-			rog_intent_change(l_index)
-		else
-			rog_intent_change(1)
-		rog_intent_change(r_index, 1)
-	else
-		if(r_index <= possible_a_intents.len)
-			rog_intent_change(r_index)
-		else
-			rog_intent_change(1)
-		rog_intent_change(l_index, 1)
 
 /mob/verb/mmb_intent_change(input as text)
 	set name = "mmb-change"

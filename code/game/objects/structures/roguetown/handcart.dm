@@ -433,6 +433,7 @@
 /obj/structure/handcart/Entered(atom/movable/AM, atom/oldLoc)
 	. = ..()
 	track_cargo(AM)
+	update_stored_chat(AM)
 
 /obj/structure/handcart/proc/track_cargo(atom/movable/AM)
 	if((AM in contained_items) || (AM in installed_cogs))
@@ -447,6 +448,7 @@
 		update_icon()
 
 /obj/structure/handcart/Exited(atom/movable/AM, atom/newLoc)
+	update_stored_chat(AM, TRUE)
 	. = ..()
 	if(AM in installed_cogs)
 		remove_cog(AM)

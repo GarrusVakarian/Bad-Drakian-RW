@@ -10,6 +10,8 @@
 	var/message_param = "" //Message to display if a param was given
 	var/message_muffled = null //Message to display if the user is muffled
 	var/emote_type = EMOTE_VISIBLE //Whether the emote is visible or audible
+	var/picker_untargeted_option // Optional label for performing the emote without a recipient.
+	var/requires_picker_target = FALSE // Skip the untargeted message when there is nobody to pick.
 	var/restraint_check = FALSE //Checks if the mob is restrained before performing the emote
 	var/muzzle_ignore = FALSE //Will only work if the emote is EMOTE_AUDIBLE
 	var/list/mob_type_allowed_typecache = /mob //Types that are allowed to use that emote
@@ -73,17 +75,35 @@
 	if(only_forced_audio && intentional)
 		return FALSE
 	if(targetted)
-		var/list/mobsadjacent = list()
-		var/mob/chosenmob
-		for(var/mob/living/M in range(user, 2))
-			if(M != user)
-				mobsadjacent += M
-		if(mobsadjacent.len)
-			chosenmob = tgui_input_list(user, "[key] who?", "XYLIX", mobsadjacent)
-		if(chosenmob)
-			if(user.Adjacent(chosenmob))
-				params = chosenmob.name
-				adjacentaction(user, chosenmob)
+		var/client/chooser = user.client
+		if(!chooser)
+			return FALSE
+		var/list/adjacent_mobs = list()
+		for(var/mob/living/candidate in range(user, 2))
+			if(candidate != user && user.Adjacent(candidate))
+				adjacent_mobs += candidate
+		if(length(adjacent_mobs))
+			if(picker_untargeted_option)
+				adjacent_mobs.Insert(1, picker_untargeted_option)
+			user.emote_target_picker_open = TRUE
+			var/choice = tgui_input_list(user, "[key] who?", "XYLIX", adjacent_mobs)
+			if(QDELETED(user))
+				return FALSE
+			user.emote_target_picker_open = FALSE
+			if(isnull(choice) || !chooser || user.client != chooser)
+				return FALSE
+			if(user.next_emote > world.time || !can_run_emote(user, TRUE, intentional))
+				return FALSE
+			if(choice == picker_untargeted_option)
+				params = null
+			else
+				var/mob/living/target = choice
+				if(QDELETED(target) || !user.Adjacent(target))
+					return FALSE
+				params = target.name
+				adjacentaction(user, target)
+		else if(requires_picker_target)
+			return FALSE
 	var/raw_msg = select_message_type(user, intentional)
 	var/msg = raw_msg
 	if(params && message_param)

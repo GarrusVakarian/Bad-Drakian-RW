@@ -21,6 +21,8 @@ const COLORS = {
   },
 };
 
+let setClientThemeTimer: NodeJS.Timeout;
+
 /**
  * Darkmode preference, originally by Kmc2000.
  *
@@ -32,6 +34,14 @@ const COLORS = {
  * It's painful but it works, and is the way Lummox suggested.
  */
 export const setClientTheme = (name) => {
+  // Transmit once for fast updates and again in a little while in case we won
+  // the race against statbrowser init.
+  clearInterval(setClientThemeTimer);
+  Byond.command(`.output statbrowser:set_theme ${name}`);
+  setClientThemeTimer = setTimeout(() => {
+    Byond.command(`.output statbrowser:set_theme ${name}`);
+  }, 1500);
+
   const themeColor = COLORS[name.toUpperCase()];
   if (!themeColor) {
     return;

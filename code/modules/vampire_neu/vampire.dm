@@ -1,5 +1,4 @@
 GLOBAL_LIST_EMPTY(vampire_objects)
-#define INITIAL_BLOODPOOL_PERCENTAGE 40
 #define VAMPIRE_INTRO "A child of Kaine."
 /datum/antagonist/vampire
 	name = "Vampire"
@@ -84,7 +83,6 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	owner.current.adjust_bloodpool()
 	if(ishuman(owner.current))
 		var/mob/living/carbon/human/vampdude = owner.current
-		vampdude.shed_thin_blood()
 		vampdude.AddComponent(/datum/component/vampirism, generation)
 		vampdude.hud_used?.shutdown_bloodpool()
 		vampdude.hud_used?.initialize_bloodpool()
@@ -158,7 +156,8 @@ GLOBAL_LIST_EMPTY(vampire_objects)
 	to_chat(vampdude, span_notice("You are now a member of the [custom_clan_name] clan with [length(selected_covens)] coven(s)."))
 
 /datum/antagonist/vampire/proc/after_gain()
-	owner.current.set_bloodpool(owner.current.get_maxbloodpool() / 100 * INITIAL_BLOODPOOL_PERCENTAGE)
+	var/starting_percent = rand(VITAE_SPAWN_MIN_PERCENT, 100)
+	owner.current.set_bloodpool(owner.current.get_maxbloodpool() * starting_percent / 100)
 	antag_hud_name = get_hud_icon()
 	add_antag_hud(antag_hud_type, antag_hud_name, owner.current)
 

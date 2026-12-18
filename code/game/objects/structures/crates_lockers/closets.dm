@@ -76,6 +76,14 @@
 /obj/structure/closet/proc/PopulateContents()
 	return
 
+/obj/structure/closet/Entered(atom/movable/arrived, atom/old_loc)
+	. = ..()
+	update_stored_chat(arrived)
+
+/obj/structure/closet/Exited(atom/movable/gone, atom/new_loc)
+	update_stored_chat(gone, TRUE)
+	return ..()
+
 /obj/structure/closet/Destroy()
 	dump_contents()
 	return ..()

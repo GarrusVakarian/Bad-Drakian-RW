@@ -350,12 +350,8 @@
 	to_chat(src, span_necrosis("You inject venom into [target]!"))
 	return TRUE
 
-//this is for carbon mobs being drink only
-/obj/item/grabbing/bite/proc/drinklimb(mob/living/user) //implies limb_grabbed and sublimb are things
-	if(!user.Adjacent(grabbed))
-		qdel(src)
-		return
-
+/// Drinks from a bleeding limb after Click validates the bite grab and its owner.
+/obj/item/grabbing/bite/proc/drinklimb(mob/living/user)
 	if(!limb_grabbed.get_bleed_rate())
 		to_chat(user, span_warning("Sigh. It's not bleeding."))
 		return

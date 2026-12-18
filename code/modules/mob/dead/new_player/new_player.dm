@@ -47,7 +47,7 @@
 ///Say verb
 /mob/dead/new_player/say_verb(message as text)
 	set name = "Say"
-	set category = "IC"
+	set category = null
 	set hidden = 1
 
 #ifdef MATURESERVER

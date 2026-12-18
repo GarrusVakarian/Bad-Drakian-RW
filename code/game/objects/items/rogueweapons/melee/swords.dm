@@ -3262,14 +3262,18 @@
 	possible_item_intents = list(/datum/intent/sword/cut/sabre, /datum/intent/sword/cut/sabre/slow, /datum/intent/sword/thrust/sabre, /datum/intent/sword/strike)
 	special = /datum/special_intent/shin_swipe
 	var/extended = TRUE
+	/// The active intent list saved before the blade was folded.
+	var/list/extended_intents
 
 /obj/item/rogueweapon/sword/rapier/psy/folding/relic/ComponentInitialize()
 	AddComponent(/datum/component/silverbless, pre_blessed = BLESSING_PSYDONIAN, silver_type = SILVER_PSYDONIAN, added_blade_int = 100, added_int = 100, added_def = 2)
 
 /obj/item/rogueweapon/sword/rapier/psy/folding/relic/attack_self(mob/user)
+	if(extended)
+		extended_intents = possible_item_intents
 	extended = !extended
 	icon_state = extended ? "psyfoldingblade_on" : "psyfoldingblade_off"
-	possible_item_intents = extended ? initial(possible_item_intents) : list(/datum/intent/sword/strike)
+	possible_item_intents = extended ? extended_intents : list(/datum/intent/sword/strike)
 	special = extended ? initial(special) : null
 	sharpness = extended ? initial(sharpness) : IS_BLUNT
 	wlength = extended ? initial(wlength) : WLENGTH_SHORT

@@ -1213,7 +1213,6 @@
 
 
 /mob/living/verb/stop_pulling1()
-	set category = "IC"
 	set name = "Stop Pulling"
 	set hidden = 1
 	stop_pulling()
@@ -1309,7 +1308,6 @@
 // MOB PROCS //END
 
 /mob/living/proc/mob_sleep()
-	set category = "IC"
 	set name = "Sleep"
 	set hidden = 1
 	if(IsSleeping())
@@ -1325,7 +1323,6 @@
 
 
 /mob/living/proc/lay_down()
-	set category = "IC"
 	set name = "Lay down"
 	set hidden = 1
 	if(stat)
@@ -1337,7 +1334,6 @@
 		set_resting(TRUE, FALSE)
 
 /mob/living/proc/stand_up()
-	set category = "IC"
 	set name = "Stand up"
 	set hidden = 1
 	if(stat)
@@ -1361,7 +1357,6 @@
 			return FALSE
 
 /mob/living/proc/toggle_rest()
-	set category = "IC"
 	set name = "Rest/Stand"
 	set hidden = 1
 	if(stat)
@@ -1773,7 +1768,6 @@
 	return !((next_move > world.time) || incapacitated(ignore_restraints = TRUE, ignore_stasis = TRUE))
 
 /mob/living/verb/resist()
-	set category = "IC"
 	set name = "Resist"
 	set hidden = 1
 
@@ -1843,7 +1837,6 @@
 			return
 
 /mob/living/proc/submit(instant = FALSE)
-	set category = "IC"
 	set name = "Yield"
 	set hidden = 1
 	if(surrendering || stat == DEAD)
@@ -1877,7 +1870,6 @@
 	log_combat(src, src, "stopped surrendering")
 
 /mob/living/proc/toggle_compliance()
-	set category = "IC"
 	set name = "Toggle Compliance"
 	set hidden = 1
 
@@ -3274,8 +3266,20 @@
 	accept_offered_item(offerer, offered_item, stealthy)
 	return TRUE
 
-/mob/living/proc/accept_offered_item(mob/living/offerer, obj/offered_item, stealthy)
-	transferItemToLoc(offered_item, src)
+/mob/living/proc/accept_offered_item(mob/living/offerer, obj/item/offered_item, stealthy)
+	var/datum/weakref/offer = offerer.offered_item_ref
+	if(!IS_WEAKREF_OF(offered_item, offer) || offered_item.loc != offerer || !offerer.is_holding(offered_item))
+		return
+
+	// Keep the sprite available for the handover animation while unequipping the item.
+	offerer.offered_item_ref = null
+	if(!offerer.transferItemToLoc(offered_item, src))
+		offerer.offered_item_ref = offer
+		return
+	if(QDELETED(offered_item) || offered_item.loc != src)
+		offerer.stop_offering_item()
+		return
+
 	if(!put_in_active_hand(offered_item))
 		offered_item.forceMove(drop_location())
 		offerer.stop_offering_item()

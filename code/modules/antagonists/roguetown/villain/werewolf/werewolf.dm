@@ -40,9 +40,6 @@
 				return span_boldwarning("An Ancient Vampire. I must be careful!")
 
 /datum/antagonist/werewolf/on_gain()
-	if(ishuman(owner.current))
-		var/mob/living/carbon/human/wolf = owner.current
-		wolf.shed_thin_blood()
 	greet()
 	owner.special_role = name
 	if(increase_votepwr)

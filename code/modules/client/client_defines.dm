@@ -6,6 +6,8 @@
 		//BLACK MAGIC THINGS//
 		//////////////////////
 	parent_type = /datum
+	/// hides the byond verb panel as we use our own custom version
+	show_verb_panel = TRUE
 		////////////////
 		//ADMIN THINGS//
 		////////////////
@@ -151,6 +153,37 @@
 
 	/// Messages currently seen by this client
 	var/list/seen_messages
+
+	/// our current tab
+	var/stat_tab
+
+	/// list of all tabs
+	var/list/panel_tabs = list()
+
+	var/datum/tgui_window/stat_panel
+	var/browser_stat_panel_active = FALSE
+	var/statbrowser_load_timer
+	var/statbrowser_generation = 0
+	var/list/statbrowser_last_stats
+	var/next_listedturf_check = 0
+	var/turf/watched_browser_turf
+
+	var/list/listedturf_names
+	var/list/listedturf_items
+	var/listedturf_dirty = FALSE
+	var/listedturf_has_more = FALSE
+	var/list/listedturf_appearances
+	var/list/listedturf_row_order
+	var/list/listedturf_rows
+	var/list/listedturf_atoms
+	var/list/listedturf_thumbnail_refs
+	var/list/listedturf_thumbnail_urls
+	var/listedturf_thumbnails_dirty = FALSE
+	var/listedturf_epoch = 0
+
+	var/statbrowser_stats_shown = FALSE
+	var/statbrowser_admin_tabs_shown = FALSE
+	var/statbrowser_split_tabs = FALSE
 
 	var/list/current_weathers = list()
 	var/last_lighting_update = 0

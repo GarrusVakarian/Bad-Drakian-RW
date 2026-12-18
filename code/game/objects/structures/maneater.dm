@@ -259,7 +259,7 @@
 			end_maneater_encounter()
 			return
 	else if(victim.underwear)
-		var/obj/item/undies/underwear = victim.underwear
+		var/obj/item/underwear = victim.underwear
 		var/turf/ground = get_turf(victim)
 		if(!ground || QDELETED(underwear) || underwear.loc != victim || HAS_TRAIT(underwear, TRAIT_NODROP) || (underwear.item_flags & DROPDEL))
 			end_maneater_encounter()
@@ -267,9 +267,7 @@
 		if(!underwear.forceMove(ground) || underwear.loc != ground)
 			end_maneater_encounter()
 			return
-		var/obj/item/bodypart/chest = victim.get_bodypart(BODY_ZONE_CHEST)
-		chest?.remove_bodypart_feature(underwear.undies_feature)
-		victim.underwear = null
+		victim.clear_worn_underwear(underwear)
 		maneater_encounter_message(victim, span_warning("[src]'s tendrils pull off [victim]'s [underwear]."), span_warning("[src]'s tendrils pull off my [underwear]."))
 		next_delay = MANEATER_IMPLANT_INTERVAL
 	else if(!encounter_announced_implant)
@@ -331,7 +329,7 @@
 
 /obj/structure/flora/roguegrass/maneater/real/proc/maneater_encounter_message(mob/living/carbon/human/victim, message, self_message, extreme_only = FALSE)
 	var/list/excluded = list()
-	for(var/mob/observer in hearers(DEFAULT_MESSAGE_RANGE, victim))
+	for(var/mob/observer in victim.get_local_message_hearers(DEFAULT_MESSAGE_RANGE))
 		var/datum/preferences/preferences = observer.client?.prefs
 		if(!preferences?.sexable || !preferences.oviposition_content || (extreme_only && !preferences.extreme_erp))
 			excluded += observer

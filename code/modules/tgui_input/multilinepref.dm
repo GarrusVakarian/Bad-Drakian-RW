@@ -2,7 +2,6 @@
 	var/tgui_multiline = TRUE
 
 /mob/verb/toggle_tgui_multiline()
-	set category = "Options"
 	set name = "Toggle TGUI Multiline"
 	set hidden = 1
 

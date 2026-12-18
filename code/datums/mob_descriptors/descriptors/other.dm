@@ -280,7 +280,7 @@
 	var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
 	if(!breasts)
 		return FALSE
-	if(H.underwear && H.underwear.covers_breasts)
+	if(H.underwear_covers_breasts())
 		return FALSE
 	if(!get_location_accessible(H, BODY_ZONE_CHEST))
 		return FALSE
@@ -412,7 +412,7 @@
 	var/datum/bodypart_feature/pits/feature = get_pits_feature(H)
 	if(!feature?.accessory_type)
 		return FALSE
-	if(H.underwear && H.underwear.covers_breasts)
+	if(H.underwear_covers_breasts())
 		return FALSE
 	if(!get_location_accessible(H, BODY_ZONE_CHEST))
 		return FALSE

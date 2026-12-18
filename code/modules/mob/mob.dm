@@ -214,7 +214,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 		hidden_ghosts = get_hidden_ghosts_for_target(src)
 		if(length(hidden_ghosts))
 			ignored_mobs += hidden_ghosts
-	var/list/hearers = hearers(vision_distance, src) //caches the hearers and then removes ignored mobs.
+	var/list/hearers = get_local_message_hearers(vision_distance)
 	hearers -= ignored_mobs
 	if(self_message)
 		hearers -= src
@@ -250,7 +250,7 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * hearing_distance (optional) is the range, how many tiles away the message can be heard.
  */
 /atom/proc/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, allow_unconscious = FALSE)
-	var/list/hearers = hearers(hearing_distance, src) // get_hearers_in_view is slower because we don't care about SCOMs and etc here
+	var/list/hearers = get_local_message_hearers(hearing_distance)
 	if(!islist(ignored_mobs))
 		ignored_mobs = list(ignored_mobs)
 	hearers -= ignored_mobs
@@ -273,7 +273,8 @@ GLOBAL_VAR_INIT(mobids, 1)
  */
 
 /atom/proc/loud_message(message, hearing_distance = DEFAULT_MESSAGE_RANGE, directional = TRUE)
-	var/list/listening = hearers(hearing_distance, src)
+	var/list/listening = get_local_message_hearers(hearing_distance)
+	var/source_chat_z = get_chat_z()
 	for(var/_M in GLOB.player_list)
 		var/mob/M = _M
 		if(!M.client) //client is so that ghosts don't have to listen to mice
@@ -286,7 +287,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 			if(M.client.prefs)
 				if(!(M.client.prefs.chat_toggles & CHAT_GHOSTEARS)) //they're talking normally and we have hearing at any range off
 					continue
-		if(!is_in_zweb(src.z,M.z))
+		if(!is_in_zweb(source_chat_z, M.get_chat_z()))
 			continue
 		if(M in listening)
 			continue
@@ -299,15 +300,16 @@ GLOBAL_VAR_INIT(mobids, 1)
 	for(var/mob/living/L in listening)
 		var/strz
 		var/strdir
-		if(L.z != src.z)
-			var/zdiff = abs(L.z - src.z)
-			if(L.z > src.z)
+		var/listener_chat_z = L.get_chat_z()
+		if(listener_chat_z != source_chat_z)
+			var/zdiff = abs(listener_chat_z - source_chat_z)
+			if(listener_chat_z > source_chat_z)
 				switch(zdiff)
 					if(1)
 						strz = "below"
 					if(2 to 999)
 						strz = "far below"
-			if(L.z < src.z)
+			if(listener_chat_z < source_chat_z)
 				switch(zdiff)
 					if(1)
 						strz = "above"
@@ -501,7 +503,6 @@ GLOBAL_VAR_INIT(mobids, 1)
  * for why this isn't atom/verb/examine()
  */
 /mob/verb/examinate(atom/A as mob|obj|turf in view()) //It used to be oview(12), but I can't really say why
-	set category = "IC"
 	set name = "Examine"
 	set hidden = 1
 
@@ -662,7 +663,6 @@ GLOBAL_VAR_INIT(mobids, 1)
  * Only works if flag/norespawn is allowed in config
  */
 /mob/verb/abandon_mob()
-	set category = "Options"
 	set name = "{ABANDON MOB}"
 	set hidden = 1
 	if(!check_rights(0))
@@ -809,108 +809,19 @@ GLOBAL_VAR_INIT(mobids, 1)
 /mob/proc/is_muzzled()
 	return 0
 
-/mob/Stat()
-	..()
-	// && check_rights(R_ADMIN,0)
-	var/time_left = SSgamemode.round_ends_at - world.time
-	var/days = "TWILIGHT"
-	switch(GLOB.dayspassed)
-		if(1)
-			days = "MOON'S DAE"
-		if(2)
-			days = "TIW'S DAE"
-		if(3)
-			days = "WEDDING'S DAE"
-		if(4)
-			days = "THULE'S DAE"
-		if(5)
-			days = "FREYJA'S DAE"
-		if(6)
-			days = "SATURN'S DAE"
-		if(7)
-			days = "SUN'S DAE"
+/mob/proc/get_status_tab_items()
+	. = list()
+	if(!client)
+		return
+	if(client.holder)
+		. += "ROUND TrueTime: [worldtime2text()] [world.time]"
+	. += "PING: [round(client.lastping, 1)]ms (Average: [round(client.avgping, 1)]ms)"
+	if(check_rights_for(client, R_ADMIN))
+		. += SSmigrants.get_status_line()
+		. += "Player count: [GLOB.clients.len]" // If someone deletes this again I will slap your balls
 
-	if(client)
-		if(statpanel("RoundInfo"))
-			stat(null, "MAP: [SSmapping.current_map?.map_name || "Loading..."]")
-			var/datum/map_config/cached = SSmap_vote.next_map_config
-			if(cached)
-				stat(null, "Next Map: [cached.map_name]")
-			stat(null, "ROUND ID: [GLOB.rogue_round_id ? GLOB.rogue_round_id : "NULL"]")
-			var/round_time = "ROUND TIME: [time2text(STATION_TIME_PASSED(), "hh:mm:ss", 0)] [world.time - SSticker.round_start_time]"
-			var/vote_status = SSgamemode.get_round_vote_status()
-			if(vote_status)
-				round_time += " | VOTE: [vote_status]"
-			stat(null, round_time)
-
-			if(SSgamemode.roundvoteend)
-				stat("ROUND END: [DisplayTimeText(time_left)]")
-			if(client?.holder)
-				stat(null, "ROUND TrueTime: [worldtime2text()] [world.time]")
-			stat(null, "STORYTELLER: [SSgamemode.storyteller_name]")
-			stat(null, "TIMEOFDAY: [days] ᛉ [uppertext(GLOB.tod)] ᛉ [station_time_timestamp("hh:mm")]")
-			stat(null, "IC Time: [station_time_timestamp()] [station_time()]")
-			stat(null, "PING: [round(client.lastping, 1)]ms (Average: [round(client.avgping, 1)]ms)")
-			stat(null, "TIME DILATION: [round(SStime_track.time_dilation_current,1)]% AVG:([round(SStime_track.time_dilation_avg_fast,1)]%, [round(SStime_track.time_dilation_avg,1)]%, [round(SStime_track.time_dilation_avg_slow,1)]%)")
-			if(!CONFIG_GET(flag/disable_memory_stats))
-				stat(null, "Memory: [SSmemory_stats.last_rss_mb ? "[SSmemory_stats.last_rss_mb] MB/3900 MB" : "sampling..."]")
-			if(check_rights(R_ADMIN,0))
-				stat(null, SSmigrants.get_status_line())
-				stat(null, "Player count: [GLOB.clients.len]") // If someone deletes this again I will slap your balls
-
-	if(client && client.holder && check_rights(R_DEBUG,0))
-		if(statpanel("MC"))
-			var/turf/T = get_turf(client.eye)
-			stat("Location:", COORD(T))
-			stat("CPU:", "[world.cpu] ([world.map_cpu] map + [world.cpu - world.map_cpu] process)")
-			stat("Maptick Percent:", "[world.cpu ? round(world.map_cpu / world.cpu * 100) : 0]%")
-			if(!CONFIG_GET(flag/disable_memory_stats))
-				stat("Memory:", SSmemory_stats.last_rss_mb ? "[SSmemory_stats.last_rss_mb] MB/3900 MB" : "sampling...")
-			stat("Instances:", "[num2text(world.contents.len, 10)]")
-			stat("World Time:", "[world.time]")
-			GLOB.stat_entry()
-			config.stat_entry()
-			stat(null)
-			if(Master)
-				Master.stat_entry()
-			else
-				stat("Master Controller:", "ERROR")
-			if(Failsafe)
-				Failsafe.stat_entry()
-			else
-				stat("Failsafe Controller:", "ERROR")
-			if(Master)
-				stat(null)
-				for(var/datum/controller/subsystem/SS in Master.subsystems)
-					SS.stat_entry()
-		if(length(GLOB.sdql2_queries))
-			if(statpanel("SDQL2"))
-				stat("Access Global SDQL2 List", GLOB.sdql2_vv_statobj)
-				for(var/i in GLOB.sdql2_queries)
-					var/datum/SDQL2_query/Q = i
-					Q.generate_stat()
-
-	if(check_rights(R_AHELP, FALSE))
-		if(statpanel("Tickets"))
-			GLOB.ahelp_tickets.stat_entry()
-
-	if(listed_turf && client)
-		if(!TurfAdjacent(listed_turf))
-			listed_turf = null
-		else
-			statpanel(listed_turf.name, null, listed_turf)
-			var/list/overrides = list()
-			for(var/image/I in client.images)
-				if(I.loc && I.loc.loc == listed_turf && I.override)
-					overrides += I.loc
-			for(var/atom/A in listed_turf)
-				if(!A.mouse_opacity)
-					continue
-				if(A.invisibility > see_invisible)
-					continue
-				if(overrides.len && (A in overrides))
-					continue
-				statpanel(listed_turf.name, null, A)
+/mob/proc/get_stats_tab_items()
+	return list()
 
 #define MOB_FACE_DIRECTION_DELAY 1
 

@@ -23,6 +23,22 @@
 	SIGNAL_HANDLER
 	update_action_buttons_icon()
 
+/mob/living/carbon/proc/underwear_covers_breasts()
+	var/obj/item/undies/garment = underwear
+	return istype(garment) && garment.covers_breasts
+
+/mob/living/carbon/proc/discard_underwear()
+	var/obj/item/item = underwear
+	if(!item)
+		return
+	underwear = null
+	var/atom/drop_target = istype(item, /obj/item/dildo) ? drop_location() : null
+	if(drop_target)
+		item.forceMove(drop_target)
+		queue_icon_update(PENDING_UPDATE_BODY)
+	else
+		qdel(item)
+
 /mob/living/carbon/Destroy()
 	if(critical_alert_timer)
 		deltimer(critical_alert_timer)
@@ -618,21 +634,16 @@
 			used = 1
 		return used
 
-/mob/living/Stat()
-	..()
-	if(statpanel("Stats"))
-		stat("STR: \Roman [STASTR]")
-		stat("PER: \Roman [STAPER]")
-		stat("INT: \Roman [STAINT]")
-		stat("CON: \Roman [STACON]")
-		stat("WIL: \Roman [STAWIL]")
-		stat("SPD: \Roman [STASPD]")
-		stat("FOR: \Roman [STALUC]")
-		stat("PATRON: [patron]")
-
-/mob/living/carbon/Stat()
-	..()
-	add_abilities_to_panel()
+/mob/living/get_stats_tab_items()
+	. = ..()
+	. += "STR: \Roman [STASTR]"
+	. += "PER: \Roman [STAPER]"
+	. += "INT: \Roman [STAINT]"
+	. += "CON: \Roman [STACON]"
+	. += "WIL: \Roman [STAWIL]"
+	. += "SPD: \Roman [STASPD]"
+	. += "FOR: \Roman [STALUC]"
+	. += "PATRON: [patron]"
 
 /mob/living/carbon/attack_ui(slot)
 	if(!has_hand_for_held_index(active_hand_index))
@@ -1577,3 +1588,23 @@
 		return
 	last_pain_hud_threshold = threshold
 	mark_pain_hud_dirty()
+
+/mob/living/Stat()
+	..()
+	if(!client || client.browser_stat_panel_active)
+		return
+	if(statpanel("Stats"))
+		stat("STR: \Roman [STASTR]")
+		stat("PER: \Roman [STAPER]")
+		stat("INT: \Roman [STAINT]")
+		stat("CON: \Roman [STACON]")
+		stat("WIL: \Roman [STAWIL]")
+		stat("SPD: \Roman [STASPD]")
+		stat("FOR: \Roman [STALUC]")
+		stat("PATRON: [patron]")
+
+/mob/living/carbon/Stat()
+	..()
+	if(!client || client.browser_stat_panel_active)
+		return
+	add_abilities_to_panel()

@@ -72,7 +72,7 @@ export const Panel = (props) => {
         )}
         {settings.visible && (
           <Stack.Item fontSize={1.2}>
-            <SettingsPanel />
+            <SettingsPanel legacyStatPanel={game.legacyStatPanel} />
           </Stack.Item>
         )}
         <Stack.Item grow>

@@ -229,6 +229,17 @@
 	if(target && target != mob)
 		mob.update_vision_cone()
 
+/mob/proc/shift_pixel_pose(direction)
+	var/mob/target = get_pixel_shift_target()
+	target?.pixel_shift(direction)
+
+/mob/living/carbon/human/shift_pixel_pose(direction)
+	if(stat == CONSCIOUS && !notransform && has_buckled_mobs() && has_active_hand() && !get_active_held_item())
+		var/datum/component/riding/human/riding = GetComponent(/datum/component/riding/human)
+		if(riding?.shift_shoulder_passenger(direction))
+			return
+	return ..()
+
 /// Resolve the pose target afresh so hand swaps and released grabs take effect immediately.
 /mob/proc/get_pixel_shift_target(allow_buckled_rotation = FALSE)
 	return src

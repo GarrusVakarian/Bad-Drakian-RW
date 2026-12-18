@@ -28,6 +28,8 @@
 	var/image/message
 	/// The speaker used for message replacement, even if the image follows a temporary sprite.
 	var/atom/message_loc
+	/// Restore the usual height when a speaker leaves a shared container.
+	var/base_pixel_y
 	/// The client who heard this message
 	var/client/owned_by
 	/// Contains the scheduled destruction time
@@ -85,25 +87,62 @@
 /datum/chatmessage/proc/on_parent_qdel()
 	qdel(src)
 
-/// Shorten maptext without splitting an HTML entity or a Unicode character.
+/// Shorten maptext by visible characters while keeping entities and formatting intact.
 /datum/chatmessage/proc/clip_text(text, max_length)
+	max_length = round(max_length)
 	if(length_char(text) <= max_length)
 		return text
 
-	var/static/regex/html_entity = new(@"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);")
+	// Scan whole tags (including quoted attributes) and entities before counting text.
+	var/static/regex/markup = new(@"&(?:#[0-9]+|#[xX][0-9a-fA-F]+|[A-Za-z][A-Za-z0-9]*);|<(/?)([A-Za-z][A-Za-z0-9]*)(?=[\s/>])(?:[^<>\x22']|\x22[^\x22]*\x22|'[^']*')*>")
+	var/static/list/standalone_tags = list("br", "hr", "img", "wbr")
+	var/list/open_tags
 	var/start = 1
-	var/entity_start
-	while((entity_start = html_entity.Find(text, start)))
-		var/preceding_length = length_char(copytext(text, start, entity_start))
-		if(preceding_length >= max_length)
-			break
-		max_length -= preceding_length + 1
-		start = entity_start + length(html_entity.match)
+	var/token_start
+	var/cutoff
 
-	var/tail = copytext(text, start)
-	if(length_char(tail) <= max_length)
-		return text
-	return copytext(text, 1, start) + copytext_char(tail, 1, max_length + 1) + "..."
+	while((token_start = markup.Find(text, start)))
+		var/plain_text = copytext(text, start, token_start)
+		var/plain_length = length_char(plain_text)
+		if(plain_length > max_length)
+			if(!cutoff)
+				cutoff = start + length(copytext_char(plain_text, 1, max_length + 1))
+			break
+		max_length -= plain_length
+		if(!max_length && !cutoff)
+			cutoff = token_start
+
+		var/token = markup.match
+		var/token_end = token_start + length(token)
+		var/tag = copytext(token, 1, 2) == "<" ? LOWER_TEXT(markup.group[2]) : null
+		if(!tag || (tag in standalone_tags))
+			// An entity, line break or image occupies one position in the visible text.
+			if(!max_length)
+				break
+			max_length--
+			if(!max_length)
+				cutoff = token_end
+		else if(max_length)
+			if(markup.group[1] == "/")
+				for(var/index = length(open_tags); index > 0; index--)
+					if(open_tags[index] == tag)
+						open_tags.Cut(index, index + 1)
+						break
+			else if(copytext(token, -2) != "/>")
+				LAZYADD(open_tags, tag)
+		start = token_end
+
+	if(!token_start)
+		var/tail = copytext(text, start)
+		if(length_char(tail) <= max_length)
+			return text
+		if(!cutoff)
+			cutoff = start + length(copytext_char(tail, 1, max_length + 1))
+
+	var/clipped = copytext(text, 1, cutoff) + "..."
+	for(var/index = length(open_tags); index > 0; index--)
+		clipped += "</[open_tags[index]]>"
+	return clipped
 
 /**
  * Generates a chat message image representation
@@ -228,11 +267,25 @@
 	message.alpha = 0
 	var/list/indicator_offset = get_mob_indicator_offset(message_loc)
 	message.pixel_x = indicator_offset[1]
-	message.pixel_y = owner.bound_height * 0.95 + indicator_offset[2]
+	base_pixel_y = owner.bound_height * 0.95 + indicator_offset[2]
 	message.maptext_width = CHAT_MESSAGE_WIDTH
 	message.maptext_height = mheight
 	message.maptext_x = (CHAT_MESSAGE_WIDTH - owner.bound_width) * -0.5
 	message.maptext = complete_text
+	position_chat_image(anchor)
+
+/// Stack only messages that this client can see on the same shared object.
+/datum/chatmessage/proc/position_chat_image(atom/anchor)
+	message.loc = anchor
+	message.pixel_y = base_pixel_y
+	if(!istype(anchor, /obj/structure/closet) && !istype(anchor, /obj/structure/handcart))
+		return
+	var/next_y = base_pixel_y + message.maptext_height
+	for(var/other in owned_by?.seen_messages)
+		for(var/datum/chatmessage/line as anything in owned_by.seen_messages[other])
+			if(line != src && line.message?.loc == anchor)
+				line.message.pixel_y = next_y
+				next_y += line.message.maptext_height
 
 /**
  * Applies final animations to overlay CHAT_MESSAGE_EOL_FADE deciseconds prior to message deletion

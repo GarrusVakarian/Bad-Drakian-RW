@@ -40,14 +40,12 @@
 			if(!underwear)
 				modular_handle_chastity_middleclick_strip(user)
 				return
-			var/obj/item/undies/undies = underwear
+			var/obj/item/undies = underwear
 			src.visible_message(span_notice("[user] begins to take off [(src==user)?" ":"[src]'s"][undies]..."))
-			if(do_after(user, 30, needhand = 1, target = src) && underwear == undies && !QDELETED(undies) && undies.loc == src)
-				var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
-				underwear = null
+			if(do_after(user, 30, needhand = 1, target = src) && underwear == undies && !QDELETED(undies) && undies.loc == src && get_location_accessible(src, BODY_ZONE_PRECISE_GROIN))
+				clear_worn_underwear(undies)
 				undies.forceMove(get_turf(src))
 				user.put_in_hands(undies)
-				chest?.remove_bodypart_feature(undies.undies_feature)
 			return
 	if((user.zone_selected == BODY_ZONE_L_LEG) || (user.zone_selected == BODY_ZONE_R_LEG))
 		if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, skipundies = TRUE))
@@ -218,16 +216,16 @@
 	// after the parent chain, or damage overlay updates during it put us straight back in
 	STOP_PROCESSING(SSdamoverlays, src)
 
-/mob/living/carbon/human/Stat()
-	..()
-	if(get_vampire_generation() && statpanel("Stats"))
-		stat("Vitae:", bloodpool)
+/mob/living/carbon/human/get_stats_tab_items()
+	. = ..()
+	if(get_vampire_generation())
+		. += "Vitae: [bloodpool]"
+
+/mob/living/carbon/human/get_status_tab_items()
+	. = ..()
 	if(mind)
 		if((mind.assigned_role == "Shepherd") || (mind.assigned_role == "Inquisitor"))
-			if(statpanel("Status"))
-				stat("Confessions sent: [GLOB.confessors.len]")
-
-	return //RTchange
+			. += "Confessions sent: [GLOB.confessors.len]"
 
 /mob/living/carbon/human/show_inv(mob/user, refresh = FALSE)
 	if(refresh)
@@ -404,24 +402,35 @@
 		user.stripPanelEquip(null, src, where)
 	return TRUE
 
+/mob/living/carbon/human/proc/clear_worn_underwear(obj/item/item)
+	if(underwear != item)
+		return
+	underwear = null
+	if(istype(item, /obj/item/undies))
+		var/obj/item/undies/garment = item
+		var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
+		chest?.remove_bodypart_feature(garment.undies_feature)
+	queue_icon_update(PENDING_UPDATE_BODY)
+
 /mob/living/carbon/human/proc/strip_panel_remove_underwear(mob/user)
 	if(!get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, grabs = FALSE, skipundies = TRUE))
 		to_chat(user, span_warning("I can't reach that! Something is covering it."))
 		return FALSE
 	if(!underwear)
 		return FALSE
-	var/obj/item/undies/original = underwear
+	var/obj/item/original = underwear
 	user.visible_message(span_warning("[user] starts taking off [src]'s [underwear.name]."),span_warning("I start taking off [src]'s [underwear.name]..."))
-	if(do_after(user, 50, needhand = 1, target = src) && underwear == original && !QDELETED(original) && original.loc == src)
-		var/obj/item/bodypart/chest = get_bodypart(BODY_ZONE_CHEST)
-		underwear = null
-		chest?.remove_bodypart_feature(original.undies_feature)
-		original.forceMove(get_turf(src))
-		if(iscarbon(user))
-			var/mob/living/carbon/C = user
-			C.put_in_hands(original)
-		return TRUE
-	return FALSE
+	if(!do_after(user, 50, needhand = 1, target = src) || underwear != original || QDELETED(original) || original.loc != src)
+		return FALSE
+	var/turf/ground = get_turf(src)
+	if(!ground || !user.canUseTopic(src, BE_CLOSE, NO_DEXTERITY) || !get_location_accessible(src, BODY_ZONE_PRECISE_GROIN))
+		return FALSE
+	clear_worn_underwear(original)
+	original.forceMove(ground)
+	if(iscarbon(user))
+		var/mob/living/carbon/stripper = user
+		stripper.put_in_hands(original)
+	return TRUE
 
 /mob/living/carbon/human/proc/strip_panel_remove_legwear(mob/user)
 	if(!get_location_accessible(src, BODY_ZONE_PRECISE_GROIN, grabs = FALSE, skipundies = TRUE))
@@ -1110,6 +1119,8 @@
 	//stop_pulling()
 	riding_datum.handle_vehicle_layer()
 	. = ..(target, force, check_loc)
+	if(. && lying_buckle == 90)
+		riding_datum.shoulder_passenger = target
 
 /mob/living/carbon/human/proc/is_shove_knockdown_blocked() //If you want to add more things that block shove knockdown, extend this
 	var/list/body_parts = list(head, wear_mask, wear_armor, wear_pants, back, gloves, shoes, belt, s_store, glasses, ears, wear_ring) //Everything but pockets. Pockets are l_store and r_store. (if pockets were allowed, putting something armored, gloves or hats for example, would double up on the armor)
@@ -1222,7 +1233,8 @@
 	lip_style = target.lip_style
 	lip_color = target.lip_color
 	age = target.age
-	underwear = target.underwear
+	if(!istype(underwear, /obj/item/dildo) && !istype(target.underwear, /obj/item/dildo))
+		underwear = target.underwear
 	shavelevel = target.shavelevel
 	socks = target.socks
 	has_stubble = target.has_stubble
@@ -1739,3 +1751,16 @@
 
 /mob/living/carbon/human/Topic(href, href_list)
 	..()
+
+/mob/living/carbon/human/Stat()
+	..()
+	if(!client || client.browser_stat_panel_active)
+		return
+	if(get_vampire_generation() && statpanel("Stats"))
+		stat("Vitae:", bloodpool)
+	if(mind)
+		if((mind.assigned_role == "Shepherd") || (mind.assigned_role == "Inquisitor"))
+			if(statpanel("Status"))
+				stat("Confessions sent: [GLOB.confessors.len]")
+
+	return //RTchange

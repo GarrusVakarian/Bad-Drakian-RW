@@ -12,6 +12,18 @@ GLOBAL_PROTECT(admin_verbs_default)
 	/client/proc/hearallasghost,
 	/client/proc/hearglobalLOOC,
 	/client/proc/togglespawnmessages,
+	/client/proc/toggle_split_admin_tabs,
+	/client/proc/toggle_fast_mc_refresh,
+	/client/proc/toggle_inquisition,
+	/client/proc/pick_ghost_customization,
+	/client/proc/pick_ghost_others,
+	/client/proc/toggle_intent_style,
+	/client/proc/toggle_ghost_hud_pref,
+	/client/proc/colorooc,
+	/client/proc/resetcolorooc,
+	/client/proc/select_ignore,
+	/client/proc/toggle_tips,
+	/client/proc/change_tip_delay,
 	/client/proc/toggle_aghost_invis,
 	/client/proc/set_admin_ghost_image,
 	/client/proc/clear_admin_ghost_image,
@@ -217,6 +229,7 @@ GLOBAL_PROTECT(admin_verbs_debug)
 	/client/proc/cmd_debug_del_all,
 	/client/proc/cmd_controller_view_ui,
 	/client/proc/restart_controller,
+	/client/proc/debug_statpanel,
 	/client/proc/enable_debug_verbs,
 	/client/proc/callproc,
 	/client/proc/callproc_datum,
@@ -586,7 +599,6 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	settod()
 
 /client/proc/stresstest_chat()
-	set category = "Debug"
 	set name = "Stress Chat"
 	set hidden = TRUE
 
@@ -639,7 +651,6 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "Game Panel") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/secrets()
-	set category = "-Admin-"
 	set name = "Secrets"
 	set hidden = 1
 	if (holder)
@@ -921,7 +932,6 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	update_ooc_verb_visibility()
 
 /client/proc/toggle_AI_interact()
-	set category = "-Admin-"
 	set name = "Toggle Admin AI Interact"
 	set desc = ""
 	set hidden = 1
@@ -943,7 +953,6 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	to_chat(src, span_interface("Lobby OOC visibility is now [show_lobby_ooc ? "ON" : "OFF"]."))
 
 /client/proc/end_party()
-	set category = "-GameMaster-"
 	set name = "EndPlaytest"
 	set hidden = 1
 	if(!holder)

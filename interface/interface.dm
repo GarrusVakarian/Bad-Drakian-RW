@@ -100,7 +100,7 @@
 /client/verb/hotkeys_help()
 	set name = "_Help-Controls"
 	set category = "OOC"
-	mob.hotkey_help()
+	mob?.hotkey_help()
 
 
 /mob/proc/hotkey_help()
@@ -172,7 +172,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 		sync_character_preview_sampling()
 
 /client/verb/crtmode()
-	set category = "Options"
 	set name = "ToggleCRT"
 	set hidden = 1
 	if(!prefs)
@@ -195,7 +194,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 			S.alpha = 70
 
 /client/verb/grainfilter()
-	set category = "Options"
 	set name = "ToggleGrain"
 	set hidden = 1
 	if(!prefs)
@@ -277,7 +275,6 @@ Hotkey-Mode: (hotkey-mode must be on)
 		prefs.save_preferences()
 
 /client/verb/set_picinchat()
-	set category = "Options"
 	set name = "Headshot in Chat"
 	set hidden = 1
 
@@ -302,16 +299,17 @@ Hotkey-Mode: (hotkey-mode must be on)
 	if(GLOB.changelog_tgui.ui_interact(mob) && has_unread_changelog())
 		prefs.lastchangelog = GLOB.changelog_hash
 		prefs.save_preferences()
+		stat_panel?.send_message("read_changelog")
 
 /*
 /client/verb/set_blur()
 	set name = "AAOn"
-	set category = "Options"
+	set category = "Preferences.Options"
 
 	winset(src, "mapwindow.map", "zoom-mode=blur")
 
 /client/verb/set_normal()
 	set name = "AAOff"
-	set category = "Options"
+	set category = "Preferences.Options"
 
 	winset(src, "mapwindow.map", "zoom-mode=normal")*/

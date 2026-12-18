@@ -226,7 +226,7 @@
 					if((debt_viewer.job in GLOB.garrison_positions) || (debt_viewer.job in GLOB.courtier_positions) || (debt_viewer.job in GLOB.noble_positions))
 						. += span_userdanger("DEFAULT DEBTOR OF THE CROWN!")
 
-		if(HAS_TRAIT(src, TRAIT_ARREARS))
+		if(!obscure_name && !(name in GLOB.unknown_examine_names) && HAS_TRAIT(src, TRAIT_ARREARS))
 			// Poll-tax arrears: a soft mark. Authority roles can read it off a subject, but
 			// only as a hint - the amount owed lives with the Steward's ledger.
 			if(ishuman(user))
@@ -868,7 +868,8 @@
 	// for underwears that don't cover from the rear, genital descriptions are still shown
 	if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN) && src.underwear)
 		//separate these conditions to not throw an error when no underwear is worn at all
-		if(user.InCone(src, turn(src.dir, 180)) && !src.underwear.covers_rear)
+		var/obj/item/undies/garment = underwear
+		if(istype(garment) && user.InCone(src, turn(src.dir, 180)) && !garment.covers_rear)
 			var/list/descriptors = list()
 			//only populate the descriptors for genitals you have
 			if(src.getorganslot(ORGAN_SLOT_PENIS))

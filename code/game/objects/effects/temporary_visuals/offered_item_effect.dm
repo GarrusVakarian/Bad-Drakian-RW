@@ -128,21 +128,18 @@
 /obj/effect/temp_visual/offered_item_effect/attack_hand(mob/living/user)
 	. = ..()
 	var/mob/living/offerer = offerer_weak_ref.resolve()
-	var/obj/offered_thing = offered_thing_weak_ref.resolve()
-	if(isnull(offered_thing) || isnull(offerer))
+	var/obj/item/offered_thing = offered_thing_weak_ref.resolve()
+	if(fading_out || !offered_thing || !offerer)
 		return
 
 	if(user == offerer)
 		offerer.cancel_offering_item(stealthy)
 		return
 
-	if(user.used_intent.type == INTENT_HARM)
-		offerer.attack_hand(arglist(args))
-		user.changeNext_move(CLICK_CD_MELEE) // this sux
-		return
-
-	if(fading_out)
-		return
+	// Punch on the item sprite accepts a current offer intended for the clicker.
+	if(user.used_intent?.type == INTENT_HARM)
+		if(user != offered_to_weak_ref.resolve() || !user.Adjacent(offerer))
+			return
 
 	user.try_accept_offered_item(offerer, offered_thing, stealthy)
 

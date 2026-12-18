@@ -41,6 +41,8 @@
 #define BLOOD_VOLUME_MAXIMUM 1120
 #define BLOOD_VOLUME_SLIME_SPLIT 1120
 #define BLOOD_VOLUME_NORMAL 560
+/// Hydration per unit of blood consumed with Blood Drinker.
+#define BLOOD_DRINKER_HYDRATION_PER_UNIT 4
 #define BLOOD_VOLUME_SAFE 475
 #define BLOOD_VOLUME_OKAY 336
 #define BLOOD_VOLUME_BAD 224
@@ -668,7 +670,7 @@
 /// Starting delay for a fresh living deadite infection, before resistance or repeat bites.
 #define ZOMBIE_INFECTION_TIME (3 MINUTES)
 /// Chance for a qualifying deadite bite to infect.
-#define ZOMBIE_INFECTION_PROBABILITY 20
+#define ZOMBIE_INFECTION_PROBABILITY 10
 
 #define PIXEL_ROTATION_STANDING_LIMIT 30
 #define PIXEL_ROTATION_FULL_TURN 360

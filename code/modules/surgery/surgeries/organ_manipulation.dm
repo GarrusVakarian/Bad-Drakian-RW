@@ -129,21 +129,32 @@ GLOBAL_LIST_INIT(moldable_organs, list(BODY_ZONE_PRECISE_GROIN=list(ORGAN_SLOT_P
 			span_notice("[user] inserts something into [target]'s [parse_zone(target_zone)]!"))
 		return TRUE
 	var/obj/item/organ/selected_organ = target.getorganslot(user.organ_slot_selected)
-	if(QDELETED(selected_organ) || (selected_organ.owner != target))
+	var/atom/destination = target.drop_location()
+	if(QDELETED(selected_organ) || selected_organ.owner != target || QDELETED(destination))
 		display_results(user, target, span_warning("I can't extract anything from [target]'s [parse_zone(target_zone)]!"),
 			span_notice("[user] can't seem to extract anything from [target]'s [parse_zone(target_zone)]!"),
 			span_notice("[user] can't seem to extract anything from [target]'s [parse_zone(target_zone)]!"))
 		return FALSE
-	display_results(user, target, span_notice("I successfully extract [selected_organ] from [target]'s [parse_zone(target_zone)]."),
-		span_notice("[user] successfully extracts [selected_organ] from [target]'s [parse_zone(target_zone)]!"),
-		span_notice("[user] successfully extracts something from [target]'s [parse_zone(target_zone)]!"))
-	log_combat(user, target, "surgically removed [selected_organ.name] from")
-
 	if(selected_organ == ORGAN_SLOT_BRAIN && isdullahan(target))
 		target.death()
 
+	var/organ_name = selected_organ.name
 	selected_organ.Remove(target)
-	selected_organ.forceMove(target.drop_location())
+	if(!QDELETED(selected_organ) && !selected_organ.owner)
+		selected_organ.forceMove(destination)
+
+	if(QDELETED(selected_organ) || selected_organ.owner)
+		// A removal hook can consume or reinsert the organ after a successful surgery roll.
+		display_results(user, target, span_notice("I finish the procedure, but there is no organ to recover from [target]'s [parse_zone(target_zone)]."),
+			span_notice("[user] finishes operating on [target]'s [parse_zone(target_zone)] without retrieving an organ."),
+			span_notice("[user] finishes operating on [target]'s [parse_zone(target_zone)]."))
+		log_combat(user, target, "surgically manipulated [organ_name] in")
+		return TRUE
+
+	display_results(user, target, span_notice("I successfully extract [selected_organ] from [target]'s [parse_zone(target_zone)]."),
+		span_notice("[user] successfully extracts [selected_organ] from [target]'s [parse_zone(target_zone)]!"),
+		span_notice("[user] successfully extracts something from [target]'s [parse_zone(target_zone)]!"))
+	log_combat(user, target, "surgically removed [organ_name] from")
 	user.put_in_hands(selected_organ)
 	return TRUE
 
