@@ -2143,7 +2143,7 @@
 	boobed = TRUE
 	sleeved = 'icons/roguetown/clothing/onmob/cloaks.dmi'
 	sleevetype = "shirt"
-	inhand_mod = TRUE
+	inhand_mod = FALSE
 	hoodtype = null
 	toggle_icon_state = FALSE
 	cold_protection = CHEST | ARM_RIGHT | ARM_LEFT
