@@ -1813,7 +1813,7 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 	keep_loadout_stats = TRUE
 
 /datum/loadout_item/ancient_spear
-	name = "Ancient Spear"
+	name = "Decrepit Spear"
 	path = /obj/item/rogueweapon/spear/ancient/decrepit
 	triumph_cost = 4
 	keep_loadout_weapon_stats = TRUE
