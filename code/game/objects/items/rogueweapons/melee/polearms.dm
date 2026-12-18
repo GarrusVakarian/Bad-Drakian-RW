@@ -1938,7 +1938,7 @@
 /obj/item/rogueweapon/spear/otava
 	name = "banner of Otava"
 	desc = "A banner carrying the colors of the Principality of Otava, turned into a formidable steel pike. \
-	Only seen held by the most loyal of the Otavan Holy See's men."
+	Only seen held by the most loyal of the Otavan Orthodoxy's men."
 	icon = 'icons/roguetown/weapons/polearms64.dmi'
 	icon_state = "standard"
 	force = 15	//ideally, two-hands
