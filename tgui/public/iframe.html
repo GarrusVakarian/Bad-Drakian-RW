@@ -62,7 +62,7 @@
             });
             break;
           case 'set':
-            set(messageEvent.data.key, messageEvent.data.value);
+            set(messageEvent.data.key, messageEvent.data.value, messageEvent.ports[0]);
             break;
           case 'remove':
             remove(messageEvent.data.key);
@@ -93,9 +93,18 @@
         });
       };
 
-      const set = async (key, value) => {
-        const store = await getStore(READ_WRITE);
-        store.put(value, key);
+      const set = async (key, value, reply) => {
+        try {
+          const store = await getStore(READ_WRITE);
+          store.put(value, key);
+          if (reply) {
+            store.transaction.oncomplete = () => reply.postMessage(true);
+            store.transaction.onabort = () => reply.postMessage(false);
+          }
+        } catch (error) {
+          if (!reply) throw error;
+          reply.postMessage(false);
+        }
       };
 
       const remove = async (key) => {
@@ -109,6 +118,8 @@
       };
 
       dbPromise.then(() => {
+        // Advertise before ready so older panels can ignore this message.
+        window.parent.postMessage('supports-write-receipts', '*');
         window.parent.postMessage("ready", "*");
       });
     </script>
