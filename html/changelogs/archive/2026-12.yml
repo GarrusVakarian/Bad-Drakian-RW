@@ -1288,5 +1288,9 @@
   - qol: Type *bow to pick someone to bow to, or choose Bow without a target to bow
       to the room.
 2026-12-18:
+  DabTheBold:
+  - balance: Necran revival toll costs 6 lux-thread instead of 10
+  GarrusVakarian:
+  - rscadd: Ten new gnoll pintle colors.
   mypingishuge:
   - bugfix: Metal Constructs and Dolls can now choose the Noble quirk.
