@@ -23,6 +23,26 @@
 	. += span_info("Left-click an appropriate source of liquids while the 'FILL' intent is selected to fill the bowl.")
 	. += span_info("Some containers have to be manually poured into the bowl, instead. This can be done by left-clicking the bowl while the container's 'FEED' intent is selected.")
 
+/obj/item/reagent_containers/glass/bowl/examine(mob/user)
+	. = ..()
+	var/list/durations = list()
+	for(var/datum/reagent/consumable/soup/soup in reagents?.reagent_list)
+		var/list/bonuses = soup.data?["stew_buffs"]
+		for(var/effect in bonuses)
+			// A trace too dilute to grant even one decisecond per gulp cannot override Good.
+			var/serving_time = bonuses[effect] * soup.volume
+			if(serving_time * min(1, amount_per_gulp / reagents.total_volume) >= 1)
+				durations[effect] += serving_time
+	if(durations[/datum/status_effect/buff/greatsnackbuff] >= 1)
+		durations -= /datum/status_effect/buff/snackbuff
+	if(durations[/datum/status_effect/buff/greatmealbuff] >= 1)
+		durations -= /datum/status_effect/buff/mealbuff
+	for(var/datum/status_effect/effect as anything in durations)
+		var/atom/movable/screen/alert/alert = initial(effect.alert_type)
+		var/bonus_time = min(durations[effect], initial(effect.duration))
+		if(bonus_time >= 1)
+			. += span_smallnotice("This serving can grant <b>[html_encode(initial(alert.name))]</b> for up to [DisplayTimeText(bonus_time)].")
+
 /obj/item/reagent_containers/glass/bowl/decrepit
 	name = "decrepit bowl"
 	icon_state = "abowl"

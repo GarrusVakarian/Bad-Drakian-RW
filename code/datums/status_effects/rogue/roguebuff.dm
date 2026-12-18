@@ -35,7 +35,31 @@
 	effectedstats = list(STATKEY_STR = 1, STATKEY_WIL = 1)
 	duration = 2 MINUTES
 
+/// Stew grants stat time in portions. Only a regular food application grants the mood event.
+/datum/status_effect/buff/food
+	var/mood_event
+	var/from_stew = FALSE
+
+/datum/status_effect/buff/food/on_creation(mob/living/new_owner, stew_duration)
+	if(stew_duration)
+		from_stew = TRUE
+		duration = min(stew_duration, initial(duration))
+	return ..()
+
+/datum/status_effect/buff/food/on_apply()
+	. = ..()
+	if(!from_stew && mood_event)
+		owner.add_stress(mood_event)
+
+/datum/status_effect/buff/food/refresh()
+	. = ..()
+	if(from_stew)
+		from_stew = FALSE
+		owner.add_stress(mood_event)
+
 /datum/status_effect/buff/snackbuff
+	parent_type = /datum/status_effect/buff/food
+	mood_event = /datum/stressevent/goodsnack
 	id = "snack"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/snackbuff
 	effectedstats = GOOD_SNACK_STATS
@@ -48,12 +72,13 @@
 
 /datum/status_effect/buff/snackbuff/on_apply() //can't stack two snack buffs, it'll keep the highest one
 	. = ..()
-	owner.add_stress(/datum/stressevent/goodsnack)
 	if(owner.has_status_effect(/datum/status_effect/buff/greatsnackbuff))
 		owner.remove_status_effect(/datum/status_effect/buff/snackbuff)
 
 
 /datum/status_effect/buff/greatsnackbuff
+	parent_type = /datum/status_effect/buff/food
+	mood_event = /datum/stressevent/greatsnack
 	id = "greatsnack"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/greatsnackbuff
 	effectedstats = GREAT_SNACK_STATS
@@ -66,11 +91,12 @@
 
 /datum/status_effect/buff/greatsnackbuff/on_apply()
 	. = ..()
-	owner.add_stress(/datum/stressevent/greatsnack)
 	if(owner.has_status_effect(/datum/status_effect/buff/snackbuff)) //most of the time you technically shouldn't need to check this, but otherwise you get runtimes, so keep it
 		owner.remove_status_effect(/datum/status_effect/buff/snackbuff)
 
 /datum/status_effect/buff/mealbuff
+	parent_type = /datum/status_effect/buff/food
+	mood_event = /datum/stressevent/goodmeal
 	id = "meal"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/mealbuff
 	effectedstats = GOOD_MEAL_STATS
@@ -83,11 +109,12 @@
 
 /datum/status_effect/buff/mealbuff/on_apply()
 	. = ..()
-	owner.add_stress(/datum/stressevent/goodmeal)
 	if(owner.has_status_effect(/datum/status_effect/buff/greatmealbuff))
 		owner.remove_status_effect(/datum/status_effect/buff/mealbuff)
 
 /datum/status_effect/buff/greatmealbuff
+	parent_type = /datum/status_effect/buff/food
+	mood_event = /datum/stressevent/greatmeal
 	id = "greatmeal"
 	alert_type = /atom/movable/screen/alert/status_effect/buff/greatmealbuff
 	effectedstats = GREAT_MEAL_STATS
@@ -100,7 +127,6 @@
 
 /datum/status_effect/buff/greatmealbuff/on_apply()
 	. = ..()
-	owner.add_stress(/datum/stressevent/greatmeal)
 	if(owner.has_status_effect(/datum/status_effect/buff/mealbuff))
 		owner.remove_status_effect(/datum/status_effect/buff/mealbuff) //can't stack two meal buffs, it'll keep the highest one
 

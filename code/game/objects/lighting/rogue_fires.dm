@@ -724,7 +724,11 @@
 
 	var/temperature = pot.reagents.chem_temp
 	pot.reagents.remove_reagent(/datum/reagent/water, VOLUME_PER_STEW_COOK, safety = TRUE)
-	if(!pot.reagents.add_reagent(recipe.output, VOLUME_PER_STEW_COOK, reagtemp = temperature))
+	var/list/stew_data
+	if(ispath(recipe.output, /datum/reagent/consumable/soup) && istype(ingredient, /obj/item/reagent_containers/food/snacks))
+		var/obj/item/reagent_containers/food/snacks/food = ingredient
+		stew_data = food.stew_buff_data(VOLUME_PER_STEW_COOK)
+	if(!pot.reagents.add_reagent(recipe.output, VOLUME_PER_STEW_COOK, data = stew_data, reagtemp = temperature))
 		pot.reagents.add_reagent(/datum/reagent/water, VOLUME_PER_STEW_COOK, reagtemp = temperature)
 		release_stew_ingredient(ingredient)
 		return

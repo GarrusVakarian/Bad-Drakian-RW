@@ -1,6 +1,75 @@
 /*	........   Reagents   ................ */// These are for the pot, if more vegetables are added and need to be integrated into the pot brewing you need to add them here
 /datum/reagent/consumable/soup // so you get hydrated without the flavor system messing it up. Works like water with less hydration
 	var/hydration = 6
+
+/// Store deciseconds per dram so ordinary pours preserve concentration.
+/obj/item/reagent_containers/food/snacks/proc/stew_buff_data(yield_volume)
+	if(!eat_effect || ispath(eat_effect, /datum/status_effect/debuff) || bitecount >= bitesize)
+		return
+	var/remaining = (bitesize - bitecount) / bitesize
+	var/list/bonuses = list()
+	for(var/datum/status_effect/effect as anything in list(eat_effect, extra_eat_effect))
+		switch(effect)
+			if(/datum/status_effect/buff/snackbuff, /datum/status_effect/buff/greatsnackbuff, /datum/status_effect/buff/mealbuff, /datum/status_effect/buff/greatmealbuff)
+				bonuses[effect] = initial(effect.duration) * remaining / yield_volume
+	if(length(bonuses))
+		return list("stew_buffs" = bonuses)
+
+/datum/reagent/consumable/soup/on_merge(list/incoming, amount)
+	. = ..()
+	if(isliving(holder.my_atom))
+		return
+	var/list/old_buffs = data?["stew_buffs"]
+	var/list/new_buffs = incoming?["stew_buffs"]
+	if(!old_buffs && !new_buffs)
+		return
+
+	// The holder has already added amount to volume. Never mutate a shared transfer list.
+	var/list/mixed = list()
+	for(var/effect in old_buffs)
+		mixed[effect] = old_buffs[effect] * (volume - amount) / volume
+	for(var/effect in new_buffs)
+		mixed[effect] += new_buffs[effect] * amount / volume
+	data = data ? data.Copy() : list()
+	data["stew_buffs"] = mixed
+
+/datum/reagent/consumable/soup/on_mob_add(mob/living/eater)
+	. = ..()
+	// The source grants the dose on ingestion. Extracted liquid cannot grant it again.
+	if(data?["stew_buffs"])
+		data = data.Copy()
+		data -= "stew_buffs"
+
+/datum/reagent/consumable/soup/on_transfer(atom/target, method, trans_volume)
+	. = ..()
+	var/list/bonuses = data?["stew_buffs"]
+	if(!bonuses || method != INGEST || !iscarbon(target) || trans_volume <= 0)
+		return
+	var/mob/living/carbon/eater = target
+	if(HAS_TRAIT(eater, TRAIT_HEMOPHAGE) || HAS_TRAIT(eater, TRAIT_ROTMAN) || eater.GetComponent(/datum/component/vampirism))
+		return
+	for(var/datum/status_effect/effect as anything in bonuses)
+		if(effect == /datum/status_effect/buff/snackbuff && eater.has_status_effect(/datum/status_effect/buff/greatsnackbuff))
+			continue
+		if(effect == /datum/status_effect/buff/mealbuff && eater.has_status_effect(/datum/status_effect/buff/greatmealbuff))
+			continue
+		var/dose = bonuses[effect] * trans_volume
+		if(dose < 1)
+			continue
+		var/datum/status_effect/active = eater.has_status_effect(effect)
+		if(active)
+			if(active.duration == -1 || active.duration >= world.time + initial(effect.duration))
+				continue
+			active.duration = min(max(world.time, active.duration) + dose, world.time + initial(effect.duration))
+			continue
+
+		// Release the weaker bonus before the new stat increase is clamped at 20.
+		if(effect == /datum/status_effect/buff/greatsnackbuff)
+			eater.remove_status_effect(/datum/status_effect/buff/snackbuff)
+		if(effect == /datum/status_effect/buff/greatmealbuff)
+			eater.remove_status_effect(/datum/status_effect/buff/mealbuff)
+		eater.apply_status_effect(effect, dose)
+
 /datum/reagent/consumable/soup/on_mob_life(mob/living/carbon/M)
 	if(SEND_SIGNAL(M, COMSIG_LIVING_ATE_FOOD, src) & COMPONENT_FOOD_REJECTED)
 		M.reagents.remove_reagent(type, volume)
