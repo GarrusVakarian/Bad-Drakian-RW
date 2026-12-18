@@ -68,7 +68,7 @@
 
 /obj/effect/proc_holder/spell/self/alchemical_stomach
 	name = "Alchemical Stomach"
-	desc = "Brew the ingredients fed to you into a potion. Your stomach can hold 90 drams."
+	desc = "Brew up to four different ingredients into a potion of up to 90 drams. Outside combat mode, click yourself with an ingredient to swallow it. Use Touch with an empty hand to retrieve the last one. Others can do this for you too."
 	recharge_time = 10 SECONDS
 
 /obj/effect/proc_holder/spell/self/alchemical_stomach/cast(list/targets, mob/living/carbon/human/species/familiar/planar/sprite/user)
@@ -79,7 +79,7 @@
 
 /obj/effect/proc_holder/spell/invoked/alchemical_bite
 	name = "Alchemical Bite"
-	desc = "Deliver five drams to a nearby creature, or exchange liquid with an open container."
+	desc = "Give a nearby creature up to five drams, or pour as much as will fit into an open container. With an empty stomach, draw as much as you can from it instead."
 	range = 1
 	recharge_time = 10 SECONDS
 
@@ -90,11 +90,14 @@
 		return FALSE
 	var/obj/item/reagent_containers/container = target
 	if(istype(container) && container.is_open_container() && container.reagents)
-		if(user.alchemical_reserve.total_volume && !container.reagents.holder_full())
-			if(user.alchemical_reserve.trans_to(container, 5, transfered_by = user))
+		var/datum/reagents/reserve = user.alchemical_reserve
+		if(reserve.total_volume)
+			if(!container.reagents.holder_full() && reserve.trans_to(container, reserve.total_volume, transfered_by = user))
 				return TRUE
-		else if(container.reagents.trans_to(user.alchemical_reserve, 5, transfered_by = user))
+		else if(container.reagents.trans_to(reserve, container.reagents.total_volume, transfered_by = user))
 			return TRUE
+		revert_cast(user)
+		return FALSE
 	var/mob/living/carbon/victim = target
 	var/atom/start = user.loc
 	var/datum/mind/caster = user.mind
