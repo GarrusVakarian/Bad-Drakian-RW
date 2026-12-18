@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Widened the Alt+RMB tile view columns and increased names and section headings by 2px."
