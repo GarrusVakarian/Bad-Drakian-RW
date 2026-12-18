@@ -197,7 +197,7 @@
 				/obj/item/clothing/under/roguetown/skirt/red,
 		))
 	belt = pick(/obj/item/storage/belt/rogue/leather,
-			/obj/item/storage/belt/rogue/leather/rope,
+			/obj/item/storage/belt/rogue/leather/rope/upgraded,
 			/obj/item/storage/belt/rogue/leather/sash,
 			/obj/item/storage/belt/rogue/leather/plaquesilver,
 			/obj/item/storage/belt/rogue/leather/black,

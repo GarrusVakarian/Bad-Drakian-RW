@@ -16,6 +16,7 @@ SUBSYSTEM_DEF(statpanels)
 	var/refresh_status = FALSE
 	var/encoded_global_data
 	var/calendar_date
+	var/calendar_deadline
 	var/calendar_label = "Calendar"
 	var/list/global_data
 	var/list/mc_data
@@ -87,20 +88,21 @@ SUBSYSTEM_DEF(statpanels)
 				target.stat_panel.send_message("remove_admin_tabs")
 				target.statbrowser_admin_tabs_shown = FALSE
 		else
-			target.statbrowser_admin_tabs_shown = TRUE
 			var/split_tabs = !!(target.prefs?.admin_chat_toggles & ADMIN_SPLIT_TABS)
 			if(split_tabs != target.statbrowser_split_tabs)
 				target.statbrowser_split_tabs = split_tabs
 				target.stat_panel.send_message("update_split_admin_tabs", split_tabs)
 			var/can_mc = !!check_rights_for(target, R_DEBUG)
 			var/can_tickets = !!check_rights_for(target, R_AHELP)
-			if(("MC" in target.panel_tabs) != can_mc || ("Tickets" in target.panel_tabs) != can_tickets)
-				target.stat_panel.send_message("add_admin_tabs", list("href_token" = target.holder.href_token, "mc" = can_mc, "tickets" = can_tickets))
+			if(!target.statbrowser_admin_tabs_shown || ("MC" in target.panel_tabs) != can_mc || can_tickets != (!isnull(target.statbrowser_ticket_count)))
+				target.statbrowser_admin_tabs_shown = TRUE
+				target.statbrowser_ticket_count = can_tickets ? length(GLOB.ahelp_tickets.active_tickets) : null
+				target.stat_panel.send_message("add_admin_tabs", list("href_token" = target.holder.href_token, "mc" = can_mc, "tickets" = can_tickets ? GLOB.ahelp_tickets.stat_entry() : null))
 
 			if(can_mc && target.stat_tab == "MC" && Master.init_stage_completed >= INITSTAGE_MAX && (num_fires % mc_wait == 0 || (target.prefs?.admin_chat_toggles & ADMIN_FAST_MC_REFRESH)))
 				set_MC_tab(target)
 
-			if(can_tickets && target.stat_tab == "Tickets" && num_fires % default_wait == 0)
+			if(can_tickets && target.stat_tab == "Admin" && num_fires % default_wait == 0)
 				set_tickets_tab(target)
 
 			if((!can_mc || !length(GLOB.sdql2_queries)) && ("SDQL2" in target.panel_tabs))
@@ -135,9 +137,17 @@ SUBSYSTEM_DEF(statpanels)
 		global_data += "ROUND END: [DisplayTimeText(SSgamemode.round_ends_at - world.time)]"
 
 	var/ic_date = get_current_ic_date_as_string()
-	if(ic_date != calendar_date)
+	var/deadline = SSticker.round_start_time + GLOB.round_timer
+	if(SSgamemode.roundvoteend)
+		deadline = max(deadline, SSgamemode.round_ends_at)
+	if(SSgamemode.reb_end_time && SSmapping.retainer?.head_rebel_decree)
+		deadline = min(deadline, SSticker.round_start_time + SSgamemode.reb_end_time)
+	if(GLOB.todoverride)
+		deadline = 0
+	if(ic_date != calendar_date || deadline != calendar_deadline)
 		calendar_date = ic_date
-		var/list/calendar_events = get_active_calendar_event_titles()
+		calendar_deadline = deadline
+		var/list/calendar_events = get_round_calendar_event_titles(deadline)
 		calendar_label = length(calendar_events) ? "Calendar ([jointext(calendar_events, ", ")])" : "Calendar"
 	global_data += list(
 		list("god", LOWER_TEXT(SSgamemode.storyteller_name), "STORYTELLER: ", SSgamemode.storyteller_name),
@@ -161,22 +171,7 @@ SUBSYSTEM_DEF(statpanels)
 	return GLOB.tod || ""
 
 /datum/controller/subsystem/statpanels/proc/weekday_name()
-	switch(GLOB.dayspassed)
-		if(1)
-			return "MOON'S DAE"
-		if(2)
-			return "TIW'S DAE"
-		if(3)
-			return "WEDDING'S DAE"
-		if(4)
-			return "THULE'S DAE"
-		if(5)
-			return "FREYJA'S DAE"
-		if(6)
-			return "SATURN'S DAE"
-		if(7)
-			return "SUN'S DAE"
-	return "TWILIGHT"
+	return GLOB.dayspassed ? uppertext(get_current_day_of_week_name()) : "TWILIGHT"
 
 /*
  * send_message for the stat panel can be sent 1 of 4 things:
@@ -220,8 +215,11 @@ SUBSYSTEM_DEF(statpanels)
 	target.stat_panel.send_message("update_mc", list("mc_data" = mc_data, "coord_entry" = coord_entry))
 
 /datum/controller/subsystem/statpanels/proc/set_tickets_tab(client/target)
-	var/list/ahelp_tickets = GLOB.ahelp_tickets.stat_entry()
-	target.stat_panel.send_message("update_tickets", ahelp_tickets)
+	var/count = length(GLOB.ahelp_tickets.active_tickets)
+	if(!target.statbrowser_admin_tabs_shown || isnull(target.statbrowser_ticket_count) || target.statbrowser_ticket_count == count)
+		return
+	target.statbrowser_ticket_count = count
+	target.stat_panel.send_message("update_tickets", GLOB.ahelp_tickets.stat_entry())
 
 /datum/controller/subsystem/statpanels/proc/set_SDQL2_tab(client/target)
 	target.stat_panel.send_message("update_sdql2", collect_SDQL2_rows(GLOB.sdql2_queries))
@@ -281,7 +279,7 @@ SUBSYSTEM_DEF(statpanels)
 		set_MC_tab(target)
 		return TRUE
 
-	if(check_rights_for(target, R_AHELP) && target.stat_tab == "Tickets")
+	if(target.stat_tab == "Admin" && check_rights_for(target, R_AHELP))
 		set_tickets_tab(target)
 		return TRUE
 
@@ -555,22 +553,7 @@ SUBSYSTEM_DEF(statpanels)
 		return
 	// && check_rights(R_ADMIN,0)
 	var/time_left = SSgamemode.round_ends_at - world.time
-	var/days = "TWILIGHT"
-	switch(GLOB.dayspassed)
-		if(1)
-			days = "MOON'S DAE"
-		if(2)
-			days = "TIW'S DAE"
-		if(3)
-			days = "WEDDING'S DAE"
-		if(4)
-			days = "THULE'S DAE"
-		if(5)
-			days = "FREYJA'S DAE"
-		if(6)
-			days = "SATURN'S DAE"
-		if(7)
-			days = "SUN'S DAE"
+	var/days = SSstatpanels.weekday_name()
 
 	if(client)
 		if(statpanel("RoundInfo"))

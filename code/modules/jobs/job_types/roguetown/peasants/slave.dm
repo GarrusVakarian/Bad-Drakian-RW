@@ -33,7 +33,7 @@
 	neck = /obj/item/clothing/neck/roguetown/collar/leather
 	shirt = /obj/item/clothing/suit/roguetown/shirt/tunic
 	pants = /obj/item/clothing/under/roguetown/tights/random
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather
 	belt_contents = list(/obj/item/storage/keyring/rockhillslaves = 1)
 

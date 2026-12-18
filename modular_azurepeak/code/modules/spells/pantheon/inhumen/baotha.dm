@@ -529,7 +529,7 @@
 	ritual_site_name = "a spider cross or webbed spider cross"
 	debuff_type = /datum/status_effect/debuff/baotha_addiction
 	alt_required_items = list(/obj/item/natural/thorn = 3)
-	required_items = list(/obj/item/natural/thorn = 7)
+	required_items = list(/obj/item/natural/thorn = 5)
 	sound = 'sound/magic/slimesquish.ogg'
 	chargedloop = /datum/looping_sound/invokeascendant
 	harms_undead = FALSE

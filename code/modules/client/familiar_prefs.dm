@@ -312,7 +312,7 @@
 			return list(
 				"At awakening" = "Flight and Grasp of Nature, which draws loose items to you.",
 				"First night" = first_night,
-				"Second night" = "Alchemical Stomach brews up to 90 drams. Alchemical Bite transfers up to five drams.",
+				"Second night" = "Alchemical Stomach brews up to 90 drams. Alchemical Bite gives creatures up to five drams and fills or drains open containers in bulk.",
 			)
 		if("elemental")
 			return list(
