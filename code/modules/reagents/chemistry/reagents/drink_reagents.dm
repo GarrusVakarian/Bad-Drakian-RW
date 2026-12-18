@@ -118,8 +118,28 @@
 	glass_desc = ""
 	var/hydration = 10
 
+/datum/reagent/consumable/deliciousmilk/on_mob_add(mob/living/recipient)
+	. = ..()
+	// Both drinking and direct transfers add the milk to the recipient's reagent holder.
+	// The holder discards volumes below 0.1 after this hook.
+	if(volume >= 0.1)
+		apply_snack_effects(recipient)
+
+/datum/reagent/consumable/deliciousmilk/on_merge(data)
+	. = ..()
+	apply_snack_effects(holder?.my_atom)
+
+/datum/reagent/consumable/deliciousmilk/proc/apply_snack_effects(mob/living/recipient)
+	if(!iscarbon(recipient) || holder != recipient.reagents)
+		return
+	if(ishuman(recipient))
+		var/mob/living/carbon/human/drinker = recipient
+		if(drinker.get_breast_milk_reagent() == /datum/reagent/consumable/deliciousmilk)
+			return
+	recipient.apply_status_effect(/datum/status_effect/buff/greatsnackbuff)
+	recipient.apply_status_effect(/datum/status_effect/debuff/milk_haze)
+
 /datum/reagent/consumable/deliciousmilk/on_mob_life(mob/living/carbon/M)
-	M.apply_status_effect(/datum/status_effect/buff/greatsnackbuff)
 	if(M.getBruteLoss() && prob(20))
 		M.heal_bodypart_damage(1,0, 0)
 		. = 1

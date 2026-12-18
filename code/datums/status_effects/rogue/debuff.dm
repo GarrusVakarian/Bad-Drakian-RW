@@ -1,6 +1,21 @@
 /datum/status_effect/debuff
 	status_type = STATUS_EFFECT_REFRESH
 
+/datum/status_effect/debuff/milk_haze
+	id = "milk_haze"
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/milk_haze
+	effectedstats = list(STATKEY_INT = -1)
+	duration = 10 MINUTES
+
+/atom/movable/screen/alert/status_effect/debuff/milk_haze
+	name = "Milk Haze"
+	desc = "I keep thinking about another sip. It’s hard to focus on much else. −1 Intelligence."
+
+/atom/movable/screen/alert/status_effect/debuff/milk_haze/Initialize(mapload)
+	. = ..()
+	var/static/icon/milk_glass = icon('icons/obj/drinks.dmi', "glass_white")
+	add_overlay(milk_glass)
+
 ///////////////////////////
 
 /datum/status_effect/debuff/hungryt1
