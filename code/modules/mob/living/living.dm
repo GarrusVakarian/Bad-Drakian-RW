@@ -2206,7 +2206,7 @@
 		src << browse(null,"window=mob[REF(who)]")
 
 /// Start the timed equip action without opening the inventory panel. Returns TRUE if an attempt started.
-/mob/living/proc/try_equip_item_on(obj/item/what, mob/who, where)
+/mob/living/proc/try_equip_item_on(obj/item/what, mob/who, where, extra_delay = 0)
 	if(QDELETED(what) || QDELETED(who) || what != get_active_held_item() || !Adjacent(who) || incapacitated())
 		return FALSE
 	if(HAS_TRAIT(what, TRAIT_NODROP))
@@ -2241,7 +2241,7 @@
 
 	who.visible_message(span_notice("[src] tries to put [what] on [who]."), span_notice("[src] tries to put [what] on you."), null, null, src)
 	to_chat(src, span_notice("I try to put [what] on [who]..."))
-	if(do_mob(src, who, what.equip_delay_other * surrender_mod))
+	if(do_mob(src, who, what.equip_delay_other * surrender_mod + extra_delay))
 		if(QDELETED(what) || QDELETED(who) || what != get_active_held_item() || !Adjacent(who) || incapacitated())
 			return TRUE
 		if(istype(target) && target.cmode && (target.mobility_flags & MOBILITY_STAND))
