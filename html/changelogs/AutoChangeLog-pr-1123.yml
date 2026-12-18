@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscdel: "Removed Preferred Map from the character sheet. Skipping a map vote now means you abstain."
