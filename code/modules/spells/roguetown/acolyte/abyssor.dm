@@ -275,7 +275,7 @@
 //t3, possible t4 if I put in land surf, summon mossback
 /obj/effect/proc_holder/spell/invoked/call_mossback
 	name = "Call Mossback"
-	desc = "Calls a Mossback that is friendly to you and that you can command."
+	desc = "Calls a Mossback to follow you. It starts peaceful, even when attacked. Cast again to replace it.<br>Use Order Minions within 12 tiles. Middle-click yourself to call it back and stop all attacks, a tile to send it there peacefully, an enemy to attack only them, or your Mossback to toggle aggression."
 	overlay_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	action_icon = 'icons/mob/actions/abyssormiracles.dmi'
 	overlay_state = "crab"
@@ -301,7 +301,7 @@
 	. = ..()
 	var/turf/T = get_turf(targets[1])
 	if(isopenturf(T))
-		if(!user.mind.has_spell(/obj/effect/proc_holder/spell/invoked/minion_order))
+		if(!user.mind.has_spell(/obj/effect/proc_holder/spell/invoked/minion_order, specific = TRUE))
 			user.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/minion_order)
 		QDEL_NULL(summoned)
 		summoned = new /mob/living/simple_animal/hostile/retaliate/rogue/mossback(T, user, townercrab)
