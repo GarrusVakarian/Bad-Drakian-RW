@@ -67,7 +67,7 @@
 /datum/outfit/job/roguetown/chaplain/pre_equip(mob/living/carbon/human/H)
 	..()
 	H.adjust_blindness(-3)
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	beltr = /obj/item/storage/belt/rogue/pouch/coins/mid//court money
 	belt_contents = list(/obj/item/storage/keyring/chaplain = 1)
 	backl = /obj/item/storage/backpack/rogue/satchel

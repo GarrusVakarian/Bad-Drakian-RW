@@ -1311,8 +1311,8 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 	path = /obj/item/storage/belt/rogue/leather/jafar
 
 /datum/loadout_item/belt_rope
-	name = "Rope Belt"
-	path = /obj/item/storage/belt/rogue/leather/rope
+	name = "Pouch-Fitted Rope Belt"
+	path = /obj/item/storage/belt/rogue/leather/rope/upgraded
 
 // Religious Amulets.
 

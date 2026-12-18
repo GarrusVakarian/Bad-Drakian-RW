@@ -76,7 +76,7 @@
 	armor = /obj/item/clothing/suit/roguetown/shirt/robe/merchant
 	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/sailor
 	pants = /obj/item/clothing/under/roguetown/tights/sailor
-	belt = /obj/item/storage/belt/rogue/leather/rope
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	belt_contents = list(/obj/item/storage/keyring/merchant = 1)
 	beltl = /obj/item/gun/ballistic/firearm/arquebus_pistol
 	beltr = /obj/item/storage/belt/rogue/pouch/coins/rich
