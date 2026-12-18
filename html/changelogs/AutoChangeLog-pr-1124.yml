@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Weapon intent memory applies only to alternate-grip swaps while you hold the weapon. Picking it up starts fresh."
-  - bugfix: "Tools, grabs, and other hand actions use the standard intent selection rules."

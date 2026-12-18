@@ -1336,3 +1336,9 @@
   - balance: Wounds that paralyze your whole body heal faster when you sleep on the
       ground or in a poor bed.
   - qol: You get a chat notice when a paralyzing injury starts healing during sleep.
+  - rscdel: Removed Preferred Map from the character sheet. Skipping a map vote now
+      means you abstain.
+  - qol: Weapon intent memory applies only to alternate-grip swaps while you hold
+      the weapon. Picking it up starts fresh.
+  - bugfix: Tools, grabs, and other hand actions use the standard intent selection
+      rules.
