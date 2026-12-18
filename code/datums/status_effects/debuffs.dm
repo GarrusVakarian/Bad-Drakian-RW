@@ -88,6 +88,8 @@
 	var/aghost_unattended = FALSE
 	/// Only sleep that began with damage or wounds can send a recovery notice.
 	var/pending_healed_notice = FALSE
+	/// Show the first successful paralysis recovery once per sleep session.
+	var/paralysis_notice_sent = FALSE
 
 /datum/status_effect/incapacitating/sleeping/on_creation(mob/living/new_owner, updating_canmove)
 	. = ..()
