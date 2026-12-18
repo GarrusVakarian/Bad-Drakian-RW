@@ -177,6 +177,12 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 	jobspawn_override = list("Prince")
 	delete_after_roundstart = FALSE
 
+/obj/effect/landmark/start/jesterlate
+	name = "Jesterlate"
+	icon_state = "arrow"
+	jobspawn_override = list("Jester")
+	delete_after_roundstart = FALSE
+
 /obj/effect/landmark/start/lord
 	name = "Grand Duke"
 	icon_state = "arrow"
