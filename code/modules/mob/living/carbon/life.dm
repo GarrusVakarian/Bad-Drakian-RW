@@ -760,14 +760,20 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 				var/list/wlist = affecting.wounds
 				if (islist(wlist))
 					for (var/datum/wound/W in wlist)
-						// A skull pierce can keep bleeding until the fracture itself heals.
-						if(!W || (!can_heal_limb && !HAS_TRAIT_FROM(src, TRAIT_PARALYSIS, "[W.type]")))
+						if(!W)
 							continue
 						var/sh = W.sleep_healing
 						if(!sh && can_heal_critical_wounds)
 							sh = 0.5
-						if (sh)
-							W.heal_wound(sh * sleepy_mod)
+						if(!sh)
+							continue
+						var/healing = sh * sleepy_mod
+						// Only the paralyzing wound can bypass bleeding or receive the minimum.
+						if((!can_heal_limb || healing < 0.8) && HAS_TRAIT_FROM(src, TRAIT_PARALYSIS, "[W.type]"))
+							healing = max(healing, 0.8)
+						else if(!can_heal_limb)
+							continue
+						W.heal_wound(healing)
 			adjustToxLoss(-sleepy_mod)
 			if(eyesclosed && !HAS_TRAIT(src, TRAIT_NOSLEEP))
 				teleport_to_dream(src, 10000, 2)
