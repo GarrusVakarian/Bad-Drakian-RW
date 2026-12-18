@@ -1287,3 +1287,14 @@
       you have a free active hand.
   - qol: Type *bow to pick someone to bow to, or choose Bow without a target to bow
       to the room.
+2026-12-18:
+  DabTheBold:
+  - balance: Necran revival toll costs 6 lux-thread instead of 10
+  GarrusVakarian:
+  - rscadd: Ten new gnoll pintle colors.
+  - map: Jester on Smollhill.
+  - map: Vaultbank on Smollhill.
+  _Rarity:
+  - bugfix: Fixed custom ear colors turning white when a vampire's disguise drops.
+  mypingishuge:
+  - bugfix: Metal Constructs and Dolls can now choose the Noble quirk.

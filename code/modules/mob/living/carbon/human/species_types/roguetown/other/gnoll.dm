@@ -127,8 +127,10 @@
 
 	H.remove_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
 	if(new_state)
-		// Warhammer and Sledge pintle sprites by zawizardmanse
-		H.overlays_standing[BODY_FRONT_LAYER] = mutable_appearance('modular_drakian/icons/mob/monster/gnoll_dick.dmi', new_state, layer = pintle_layer)
+		// Warhammer and Sledge pintle sprites by zawizardmanse.
+		// Additional colors by TinkeringTurian.
+		var/pintle_file = H?.client?.prefs?.gnoll_prefs?.get_pintle_file() || 'modular_drakian/icons/mob/monster/gnoll_dick_default.dmi'
+		H.overlays_standing[BODY_FRONT_LAYER] = mutable_appearance(pintle_file, new_state, layer = pintle_layer)
 		H.apply_overlay(BODY_FRONT_LAYER, update_vision = FALSE)
 	if(H.skin_armor && isnull(current_pintle) != isnull(new_state))
 		H.update_inv_armor_special()

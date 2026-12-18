@@ -5,6 +5,7 @@
 	var/pelt_type = "firepelt"
 	var/gnoll_body_type
 	var/pintle_style = "warhammer"
+	var/pintle_color = "default"
 	var/list/genitals = list(
 		"penis" = FALSE,
 		"vagina" = FALSE,
@@ -63,6 +64,38 @@
 		"Sledge (Unknotted)" = "sledge"
 	)
 	return pintle_options
+
+/datum/gnoll_prefs/proc/get_pintle_color_options()
+	var/static/list/pintle_color_options = list(
+		"Default" = "default",
+		"Black" = "black",
+		"Bright Red" = "bred",
+		"Filthy" = "filthy",
+		"Fleshy" = "fleshy",
+		"Grey" = "grey",
+		"Muted" = "muted",
+		"Pink" = "pink",
+		"Red" = "red",
+		"Sickly" = "sickly",
+		"White" = "white"
+	)
+	return pintle_color_options
+
+/datum/gnoll_prefs/proc/get_pintle_file()
+	var/static/list/pintle_color_to_file = list(
+		"default" = 'modular_drakian/icons/mob/monster/gnoll_dick_default.dmi',
+		"black" = 'modular_drakian/icons/mob/monster/gnoll_dick_black.dmi',
+		"bred" = 'modular_drakian/icons/mob/monster/gnoll_dick_bred.dmi',
+		"filthy" = 'modular_drakian/icons/mob/monster/gnoll_dick_filthy.dmi',
+		"fleshy" = 'modular_drakian/icons/mob/monster/gnoll_dick_fleshy.dmi',
+		"grey" = 'modular_drakian/icons/mob/monster/gnoll_dick_grey.dmi',
+		"muted" = 'modular_drakian/icons/mob/monster/gnoll_dick_muted.dmi',
+		"pink" = 'modular_drakian/icons/mob/monster/gnoll_dick_pink.dmi',
+		"red" = 'modular_drakian/icons/mob/monster/gnoll_dick_red.dmi',
+		"sickly" = 'modular_drakian/icons/mob/monster/gnoll_dick_sickly.dmi',
+		"white" = 'modular_drakian/icons/mob/monster/gnoll_dick_white.dmi'
+	)
+	return pintle_color_to_file[pintle_color] || pintle_color_to_file["default"]
 
 /datum/gnoll_prefs/proc/get_descriptor_options(slot)
 	var/static/list/descriptor_options_by_slot = list(
@@ -232,6 +265,8 @@
 	if(genitals["penis"] == TRUE)
 		var/pintle_label = get_selected_label(get_pintle_options(), pintle_style)
 		page += "&nbsp;Pintle Style: <a href='[gnoll_link];action=choose_pintle'>[pintle_label]</a><br>"
+		var/pintle_color_label = get_selected_label(get_pintle_color_options(), pintle_color)
+		page += "&nbsp;Pintle Color: <a href='[gnoll_link];action=choose_pintle_color'>[pintle_color_label]</a><br>"
 
 	page += "<br><a href='[gnoll_link];action=character_customization'>Traits &amp; Loadout</a><br>"
 
@@ -334,6 +369,16 @@
 			if(!selected_style || !can_edit_slot(user, editor, prefs, generation) || genitals["penis"] != TRUE)
 				return
 			pintle_style = pintle_options[selected_style]
+
+		if("choose_pintle_color")
+			if(genitals["penis"] != TRUE)
+				return
+			var/list/pintle_color_options = get_pintle_color_options()
+			var/current_color = get_selected_label(pintle_color_options, pintle_color)
+			var/selected_color = input(user, "Choose pintle color", "Gnoll Customization", current_color) as null|anything in pintle_color_options
+			if(!selected_color || !can_edit_slot(user, editor, prefs, generation) || genitals["penis"] != TRUE)
+				return
+			pintle_color = pintle_color_options[selected_color]
 
 		if("choose_descriptor")
 			var/slot = href_list["slot"]
@@ -564,6 +609,9 @@
 		var/saved_pintle_style
 		S["gnoll_pintle_style"]				>> saved_pintle_style
 		pintle_style = list_has_value(get_pintle_options(), saved_pintle_style) ? saved_pintle_style : initial(pintle_style)
+		var/saved_pintle_color
+		S["gnoll_pintle_color"]				>> saved_pintle_color
+		pintle_color = list_has_value(get_pintle_color_options(), saved_pintle_color) ? saved_pintle_color : initial(pintle_color)
 		S["gnoll_genitals_penis"]			>> genitals["penis"]
 		S["gnoll_genitals_vagina"]			>> genitals["vagina"]
 		S["gnoll_genitals_breasts"]			>> genitals["breasts"]
@@ -586,7 +634,7 @@
 		if(!ispath(descriptor_expression, /datum/mob_descriptor/face_exp/gnoll))
 			descriptor_expression = /datum/mob_descriptor/face_exp/gnoll/alert
 
-	
+
 	S["gnoll_voice_color"]			>> gnoll_voice_color
 	if(color_hex2num("#" + sanitize_hexcolor(gnoll_voice_color)) < 230)
 		gnoll_voice_color = "a0a0a0"
@@ -620,6 +668,7 @@
 		WRITE_FILE(S["gnoll_pelt_type"] , pelt_type)
 		WRITE_FILE(S["gnoll_body_type"], gnoll_body_type)
 		WRITE_FILE(S["gnoll_pintle_style"] , pintle_style)
+		WRITE_FILE(S["gnoll_pintle_color"] , pintle_color)
 		WRITE_FILE(S["gnoll_genitals_penis"] , genitals["penis"])
 		WRITE_FILE(S["gnoll_genitals_vagina"] , genitals["vagina"])
 		WRITE_FILE(S["gnoll_genitals_breasts"] , genitals["breasts"])
@@ -630,7 +679,7 @@
 		WRITE_FILE(S["gnoll_descriptor_muzzle"] , descriptor_muzzle)
 		WRITE_FILE(S["gnoll_descriptor_expression"] , descriptor_expression)
 
-		WRITE_FILE(S["gnoll_voice_color"] , gnoll_voice_color) 
+		WRITE_FILE(S["gnoll_voice_color"] , gnoll_voice_color)
 
 		save_gallery_images(S, src, "gnoll_")
 		WRITE_FILE(S["gnoll_roleplay_ad"], roleplay_ad)
@@ -638,10 +687,10 @@
 		WRITE_FILE(S["gnoll_ooc_notes"] , html_decode(ooc_notes))
 		WRITE_FILE(S["gnoll_ooc_extra"] ,	ooc_extra)
 		WRITE_FILE(S["gnoll_song_artist"] , song_artist)
-		WRITE_FILE(S["gnoll_song_title"] , song_title)		
+		WRITE_FILE(S["gnoll_song_title"] , song_title)
 		WRITE_FILE(S["gnoll_rumour"] , html_decode(rumour))
 		WRITE_FILE(S["gnoll_noble_gossip"] , html_decode(noble_gossip))
 		WRITE_FILE(S["gnoll_nsfwflavortext"] , html_decode(nsfwflavortext))
 		WRITE_FILE(S["gnoll_erpprefs"] , html_decode(erpprefs))
-	
+
 	return TRUE

@@ -1179,16 +1179,16 @@
 
 /obj/item/soulthread/examine(mob/user)
 	. = ..()
-	. += "</br>[strungtogether] threads are gathered of 10..."
+	. += "</br>[strungtogether] threads are gathered of 6..."
 
 /obj/item/soulthread/attackby(obj/item/attacking_item, mob/user)
 	if(istype(attacking_item, /obj/item/soulthread))
 		var/obj/item/soulthread/thread2combine = attacking_item
 		strungtogether += thread2combine.strungtogether
 		sellprice += 3
-		to_chat(user, "...[strungtogether] of 10 to the toll...")
+		to_chat(user, "...[strungtogether] of 6 to the toll...")
 		qdel(thread2combine)
-	if(strungtogether >= 10)
+	if(strungtogether >= 6)
 		to_chat(user, "The lux-stuff coalesces into a toll!")
 		new /obj/item/thetoll((get_turf(user)))
 		qdel(src)
@@ -1197,7 +1197,7 @@
 	grid_width = 32
 	grid_height = 32
 	name = "toll"
-	desc = "Proof of ten souls being sent to Necra, formed of a material that is not metal, constantly weeping a minute amount of blood. Ten souls for one, the Ferryman may send one back before Necra fully has them."
+	desc = "Proof of six souls being sent to Necra, formed of a material that is not metal, constantly weeping a minute amount of blood. Six souls for one, the Ferryman may send one back before Necra fully has them."
 	icon = 'icons/roguetown/underworld/enigma_husks.dmi'
 	icon_state = "soultoken"
 	sellprice = 30
