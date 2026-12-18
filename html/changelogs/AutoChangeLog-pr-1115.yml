@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Gnolls now start with the saved Free Use default, including migrant Gnolls."
+  - bugfix: "Familiars now start with the saved Free Use default."
+  - bugfix: "Werewolves carry their current Free Use setting into wolf form."
