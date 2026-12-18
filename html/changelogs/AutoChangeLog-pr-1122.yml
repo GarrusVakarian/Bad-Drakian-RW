@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "The Decrepit Spear is correctly named in the loadout menu."
+  - bugfix: "Greatweapon Straps display the stored weapon's tint and regain their own color when emptied."
+  - bugfix: "Followers of Zizo, Graggar and Baotha can recognize fellow worshippers on examine."
