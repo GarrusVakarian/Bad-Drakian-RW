@@ -112,8 +112,9 @@
 	var/list/data = list()
 	var/datum/job/mob_job = user?.job ? SSjob.GetJob(user.job) : null
 	data["is_handler"] = !!mob_job?.is_quest_giver
-	data["balance"] = SStreasury.get_balance(user)
-	data["has_account"] = SStreasury.has_account(user)
+	var/datum/fund/account = SStreasury.get_account(user)
+	data["has_account"] = istype(account)
+	data["balance"] = data["has_account"] ? account.balance : 0
 	var/active_base = mob_job?.max_active_quests || QUEST_MAX_ACTIVE_PER_PLAYER
 	var/active_bonus = get_active_quest_fellowship_bonus(user)
 	data["active_max"] = active_base + active_bonus
@@ -286,11 +287,11 @@ GLOBAL_LIST_INIT(contract_proxy_officials, list(
 	if(!F || length(F.get_members()) < BLOCKADE_FELLOWSHIP_REQUIREMENT)
 		to_chat(user, span_warning("Only a Fellowship of [BLOCKADE_FELLOWSHIP_REQUIREMENT] or more may call for a Hoard Recovery."))
 		return
-	if(!SStreasury.has_account(user))
+	var/datum/fund/pledge_account = SStreasury.get_account(user)
+	if(!istype(pledge_account))
 		to_chat(user, span_warning("No account on record - register with a Nervelock before calling for a recovery."))
 		return
-	var/datum/fund/pledge_account = SStreasury.get_account(user)
-	if(SStreasury.get_balance(user) < HOARD_RECOVERY_PLEDGE)
+	if(pledge_account.balance < HOARD_RECOVERY_PLEDGE)
 		to_chat(user, span_warning("Raising a recovery writ requires a pledge of [HOARD_RECOVERY_PLEDGE] mammons."))
 		return
 	if(!SStreasury.burn(pledge_account, HOARD_RECOVERY_PLEDGE, "Hoard Recovery pledge ([TR.region_name])"))

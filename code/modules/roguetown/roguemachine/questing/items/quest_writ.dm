@@ -142,7 +142,7 @@ GLOBAL_LIST_EMPTY(quest_scrolls)
 		if(assigned_quest.quest_giver_name && assigned_quest.quest_giver_name == user.real_name)
 			to_chat(user, span_warning("You cannot take a contract you yourself issued."))
 			return
-		if(!SStreasury.has_account(user))
+		if(!istype(SStreasury.get_account(user), /datum/fund))
 			to_chat(user, span_warning("No account on record - register with a Nervelock before taking a contract, lest there be no purse to pay you."))
 			return
 		assigned_quest.on_claim(user)

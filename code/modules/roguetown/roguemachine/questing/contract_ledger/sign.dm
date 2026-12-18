@@ -130,6 +130,9 @@
 	var/distributed = 0
 	for(var/mob/payee as anything in shares)
 		var/share = shares[payee]
+		if(!share)
+			nets[payee] = 0
+			continue
 		// Round cumulatively so splitting never changes the total Guild cut.
 		var/fee = round((distributed + share) * guild_rate) - round(distributed * guild_rate)
 		distributed += share
