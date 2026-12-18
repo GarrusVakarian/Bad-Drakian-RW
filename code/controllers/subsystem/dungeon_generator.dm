@@ -84,7 +84,7 @@ SUBSYSTEM_DEF(dungeon_generator)
 		var/list/true_list = created_types.Copy()
 		while(picking)
 			if(!GET_TURF_ABOVE(creator))
-				message_admins("[ADMIN_JMP(creator)] A dungeon piece was set to spawn on a top level z. This is not intended, their is a bad template.")
+				message_admins("A dungeon piece was set to spawn on a top level z in [ADMIN_VERBOSEJMP(creator)]. This is not intended, their is a bad template.")
 				return
 			if(!length(true_list))
 				return

@@ -44,8 +44,8 @@
 		add_forensic_action(user, "hit with [format_text(item.name)]")
 	if(!was_broken && (brokenstate || obj_broken || obj_destroyed))
 		leave_structure_clue(hit_turf, user, "The window was broken by a blow.", item)
-		message_admins("Window [obj_destroyed ? "destroyed" : "broken"] by [user?.real_name] using [item] [ADMIN_JMP(src)]")
-		log_admin("Window [obj_destroyed ? "destroyed" : "broken"] by [user?.real_name] at X:[src.x] Y:[src.y] Z:[src.z] in area: [get_area(src)]")
+		message_admins("Window [obj_destroyed ? "destroyed" : "broken"] by [user?.real_name] using [item] in [ADMIN_VERBOSEJMP(hit_turf)]")
+		log_admin("Window [obj_destroyed ? "destroyed" : "broken"] by [user?.real_name] in [AREACOORD(hit_turf)]")
 
 /obj/structure/roguewindow/bullet_act(obj/projectile/projectile)
 	if(brokenstate || obj_broken || obj_destroyed)
