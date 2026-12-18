@@ -1080,15 +1080,13 @@ function draw_verbs(cat) {
   var content = document.getElementById('statcontent');
   content.appendChild(table);
 
-  // Append additional sub-categories if relevant
-  for (var cat in additions) {
-    if (Object.hasOwn(additions, cat)) {
-      // do addition here
-      var header = document.createElement('h3');
-      header.textContent = cat;
-      content.appendChild(header);
-      content.appendChild(additions[cat]);
-    }
+  for (var section in additions) {
+    if (!Object.hasOwn(additions, section)) continue;
+    var header = document.createElement('h3');
+    header.textContent = section;
+    var before = cat === 'IC' && section === 'Role Unique' ? table : null;
+    content.insertBefore(header, before);
+    content.insertBefore(additions[section], before);
   }
   filterVerbs();
 }
