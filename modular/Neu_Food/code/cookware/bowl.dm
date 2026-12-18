@@ -33,6 +33,9 @@
 			var/serving_time = bonuses[effect] * soup.volume
 			if(serving_time * min(1, amount_per_gulp / reagents.total_volume) >= 1)
 				durations[effect] += serving_time
+	var/mob/living/carbon/eater = user
+	if(!length(durations) || (istype(eater) && !eater.can_receive_stew_buffs()))
+		return
 	if(stew_buff_ready(user, /datum/status_effect/buff/greatsnackbuff, durations[/datum/status_effect/buff/greatsnackbuff]))
 		durations -= /datum/status_effect/buff/snackbuff
 	if(stew_buff_ready(user, /datum/status_effect/buff/greatmealbuff, durations[/datum/status_effect/buff/greatmealbuff]))
@@ -42,7 +45,6 @@
 		if(!stew_buff_ready(user, effect, durations[effect]))
 			. += span_smallnotice("This serving contributes toward <b>[html_encode(initial(alert.name))]</b>. Eat at least a quarter of an ingredient's worth to gain the buff.")
 			continue
-		var/mob/living/eater = user
 		var/previous = istype(eater) ? eater.pending_stew_buffs?[effect] : 0
 		var/bonus_time = min(durations[effect] + previous, initial(effect.duration))
 		. += span_smallnotice("This serving can grant <b>[html_encode(initial(alert.name))]</b> for up to [DisplayTimeText(bonus_time)].")

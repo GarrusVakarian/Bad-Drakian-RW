@@ -52,13 +52,16 @@
 	// Repeated transfers of thirds can land a fraction of a tick below an exact quarter.
 	return dose + 0.001 >= initial(effect.duration) / 4
 
+/mob/living/carbon/proc/can_receive_stew_buffs()
+	return !HAS_TRAIT(src, TRAIT_HEMOPHAGE) && !HAS_TRAIT(src, TRAIT_ROTMAN) && !GetComponent(/datum/component/vampirism)
+
 /datum/reagent/consumable/soup/on_transfer(atom/target, method, trans_volume)
 	. = ..()
 	var/list/bonuses = data?["stew_buffs"]
 	if(!bonuses || method != INGEST || !iscarbon(target) || trans_volume <= 0)
 		return
 	var/mob/living/carbon/eater = target
-	if(HAS_TRAIT(eater, TRAIT_HEMOPHAGE) || HAS_TRAIT(eater, TRAIT_ROTMAN) || eater.GetComponent(/datum/component/vampirism))
+	if(!eater.can_receive_stew_buffs())
 		return
 	for(var/datum/status_effect/effect as anything in bonuses)
 		if(effect == /datum/status_effect/buff/snackbuff && stew_buff_ready(eater, /datum/status_effect/buff/greatsnackbuff, 0))
