@@ -126,6 +126,7 @@ GLOBAL_LIST_INIT(browser_stat_category_groups, list(
 	"Japes" = "RoleUnique.Japes",
 	"Mapping" = "Debug.Mapping",
 	"Noble" = "RoleUnique.Noble",
+	"Noises" = "Emotes.Noises",
 	"PAPER" = "IC.Paper",
 	"Prefs - Admin" = "Admin.Preferences",
 	"Priest" = "RoleUnique.Priest",
