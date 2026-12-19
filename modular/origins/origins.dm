@@ -46,7 +46,7 @@
 		if(TRAIT_HEARTY_DRINKER)
 			return "Strong alcohol grants +1 Luck. The five-minute buff refreshes while the alcohol is being metabolized."
 		if(TRAIT_BATTLE_CRY)
-			return "Using Warcry grants the Battle Cry buff for one minute, increasing your pain threshold by 10."
+			return "For 5 minutes after using Warcry, your pain threshold increases by 10 and your Willpower counts as 1 higher when resisting pain."
 		if(TRAIT_METICULOUS)
 			return "When Intelligence is above 10, adds another 2 percentage points of success chance per point above 10 to qualifying crafting checks. Skill requirements and the normal chance cap still apply."
 		if(TRAIT_SLOW_METABOLISM)
