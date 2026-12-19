@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - sound: "Lowered the shared Gnoll, werewolf and familiar sniff sound by 50%."
