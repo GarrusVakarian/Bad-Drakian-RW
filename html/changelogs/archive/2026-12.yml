@@ -1354,6 +1354,9 @@
       :cl:'
   Colfer1:
   - balance: Made construct conduit breaks able to be repaired by the user
+  - rscadd: Adds a crafting recipe for the construct self service skill exhibitor
+  GarrusVakarian:
+  - rscadd: Sisseans can have orca and shark snouts now.
   mypingishuge:
   - rscadd: (WeNeedMorePhoron) Fellowships now share contract rewards by default.
       Leaders can change this in the Fellowship panel.
