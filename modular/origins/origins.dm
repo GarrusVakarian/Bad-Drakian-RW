@@ -8,21 +8,25 @@
 	var/origin_language = null
 	var/list/origin_traits
 
-/// Read-only shared presentation for origin-selection chat and the Lands guide.
-/datum/origin/proc/get_traits_html()
+/// Read-only shared presentation for the origin preview, selection chat and Lands guide.
+/datum/origin/proc/get_traits_html(expandable = FALSE)
 	if(!length(origin_traits))
 		return "<p>No regional traits.</p>"
-	. = "<ul>"
+	. = expandable ? "" : "<ul>"
 	for(var/trait in origin_traits)
 		var/description = GLOB.roguetraits[trait]
 		if(description)
 			description = html_encode(GLOB.html_tags.Replace(description, ""))
 		var/mechanics = get_trait_mechanics(trait)
-		. += "<li><strong>[html_encode(trait)]</strong>[description ? ": [description]" : ""]"
+		if(expandable)
+			. += "<details><summary>[html_encode(trait)]</summary>[description]"
+		else
+			. += "<li><strong>[html_encode(trait)]</strong>[description ? ": [description]" : ""]"
 		if(mechanics)
 			. += "<br><strong>Effect:</strong> [html_encode(mechanics)]"
-		. += "</li>"
-	. += "</ul>"
+		. += expandable ? "</details>" : "</li>"
+	if(!expandable)
+		. += "</ul>"
 
 /// Display-only explanations verified against the trait's consumers; never grant bonuses here.
 /datum/origin/proc/get_trait_mechanics(trait)
@@ -180,10 +184,28 @@ GLOBAL_LIST_INIT(origins, build_origins())
 	map_y = 374
 
 /datum/preferences/proc/open_origin_map(mob/user)
+	user << browse(null, "window=origin_info")
 	var/html = build_origin_map_html()
 	user << browse_rsc(file("html/rwmap1.png"), "rwmap1.png")
 	user << browse(html, "window=origin_map;size=685x540")
 	onclose(user, "origin_map", src)
+
+/datum/preferences/proc/open_origin_info(mob/user, datum/origin/region)
+	var/region_name = html_encode(region.name)
+	var/confirm = "byond://?src=\ref[src];preference=origin_select;type=[url_encode("[region.type]")];slot=[default_slot]"
+	var/html = {"<html><head><style>
+		body {background:#1a1209;color:#e8dcc8;font-family:Georgia,serif;padding:10px;}
+		h2,h3,a {color:#e8c87a;}
+		h2 {text-align:center;font-size:18px;}
+		summary {color:#ccbb82;cursor:pointer;font-style:italic;}
+		details {margin:6px 0;}
+	</style></head><body>
+	<h2>[region_name]</h2><hr>[html_encode(region.desc)]
+	<h3>Region Traits</h3>[region.get_traits_html(TRUE)]
+	<p align='center'>Is [region_name] my homeland?<br>
+	<a href='[confirm]'>Affirm</a> | <a href='byond://?src=\ref[src];preference=origin_cancel'>Deny</a></p>
+	</body></html>"}
+	user << browse(html, "window=origin_info;size=400x450")
 
 /datum/preferences/proc/build_origin_map_html()
 	var/html = ""
@@ -209,8 +231,10 @@ GLOBAL_LIST_INIT(origins, build_origins())
 		var/datum/origin/O = GLOB.origins[otype]
 		var/sel_cls = (origin == O) ? " selected" : ""
 		var/safe_name = replacetext(O.name, "'", "\\'")
-		var/safe_desc = replacetext(O.desc, "'", "\\'")
-		var/node_href = "byond://?src=\ref[src];preference=origin_select;type=[url_encode("[otype]")]"
+		var/sentence_end = findtext(O.desc, ". ")
+		var/short_desc = sentence_end ? copytext(O.desc, 1, sentence_end + 1) : O.desc
+		var/safe_desc = replacetext(short_desc, "'", "\\'")
+		var/node_href = "byond://?src=\ref[src];preference=origin_view;type=[url_encode("[otype]")];slot=[default_slot]"
 		html += "<div class='pin[sel_cls]' style='left:[O.map_x]px;top:[O.map_y]px;' "
 		html += "onclick=\"window.location.href='[node_href]'; return false;\" "
 		html += "onmouseenter=\"showTip(event,'[safe_name]','[safe_desc]')\" "

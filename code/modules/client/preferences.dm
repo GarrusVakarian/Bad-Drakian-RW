@@ -2166,12 +2166,18 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		var/client/C = usr.client
 		if(C)
 			C.clear_character_previews()
-	if(href_list["preference"] == "origin_select")
-		select_origin(usr, href_list["type"])
-		return
+	switch(href_list["preference"])
+		if("origin_cancel")
+			usr << browse(null, "window=origin_info")
+		if("origin_view", "origin_select")
+			if(href_list["slot"] != "[default_slot]")
+				usr << browse(null, "window=origin_info")
+				usr << browse(null, "window=origin_map")
+				return
+			select_origin(usr, href_list["type"], href_list["preference"] == "origin_view")
 
 /// Both the origin map's direct links and preference links use the same checked selection path.
-/datum/preferences/proc/select_origin(mob/user, type_text)
+/datum/preferences/proc/select_origin(mob/user, type_text, preview_only = FALSE)
 	if(!ismob(user) || QDELETED(user) || !user.client || user.client != parent || parent.prefs != src || parent.mob != user)
 		return FALSE
 	if(!istext(type_text))
@@ -2182,6 +2188,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/origin/chosen_origin = GLOB.origins[chosen_type]
 	if(!istype(chosen_origin))
 		return FALSE
+	if(preview_only)
+		open_origin_info(user, chosen_origin)
+		return TRUE
+	user << browse(null, "window=origin_info")
 	origin = chosen_origin
 	save_character()
 	to_chat(user, "<b>Origin: [html_encode(chosen_origin.name)]</b><br><b>Region Traits</b>[chosen_origin.get_traits_html()]", type = MESSAGE_TYPE_INFO)
@@ -2410,6 +2420,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(origin)
 			origin = null
 			save_character()
+			user << browse(null, "window=origin_info")
 			user << browse(null, "window=origin_map")
 			ShowChoices(user)
 		return
