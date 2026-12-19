@@ -18,7 +18,7 @@
 		/datum/skill/misc/tracking = SKILL_LEVEL_JOURNEYMAN, // Treasure maps, ahoy!
 		/datum/skill/combat/firearms = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
-		/datum/skill/combat/swords = SKILL_LEVEL_JOURNEYMAN,
+		/datum/skill/combat/swords = SKILL_LEVEL_EXPERT,
 		/datum/skill/misc/swimming = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN, // Drunken brawling.
@@ -60,8 +60,6 @@
 			if("Captain") // No gun, decent stats for melee, command orders and a sabre.
 				H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/retreat)
 				H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/order/bolster)
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 				cloak = /obj/item/clothing/cloak/cape/blkknight
 				l_hand = /obj/item/rogueweapon/sword/sabre
 				H.change_stat(STATKEY_STR, 1)
@@ -77,7 +75,6 @@
 					/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,
 				)
 			if("Pistoleer") // The baseline. Arequebus pistol, expert gun skill, expert sword skill. Shitty sabre, and poor stats for melee combat.
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_EXPERT, TRUE)
 				beltl = /obj/item/gun/ballistic/firearm/arquebus_pistol
 				l_hand = /obj/item/rogueweapon/sword/cutlass
@@ -90,7 +87,7 @@
 					/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,
 				)
 			if("Gunner") // Better gun skill, worse gun (two-handed), worse melee.
-				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_MASTER, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_EXPERT, TRUE)
 				backl = /obj/item/gun/ballistic/firearm/arquebus
 				l_hand = /obj/item/rogueweapon/sword/cutlass
 				belt_contents = list(/obj/item/rope/chain = 1, /obj/item/powderflask = 1)
