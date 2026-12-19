@@ -205,7 +205,7 @@ GLOBAL_LIST_INIT(origins, build_origins())
 	<p align='center'>Is [region_name] my homeland?<br>
 	<a href='[confirm]'>Affirm</a> | <a href='byond://?src=\ref[src];preference=origin_cancel'>Deny</a></p>
 	</body></html>"}
-	user << browse(html, "window=origin_info;size=400x450")
+	user << browse(html, "window=origin_info;size=400x600")
 
 /datum/preferences/proc/build_origin_map_html()
 	var/html = ""
