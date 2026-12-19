@@ -659,6 +659,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/loaded_preferences_successfully = load_preferences()
 	if(is_new_preferences_account && !loaded_preferences_successfully)
 		if(path)
+			masked_examine = TRUE
 			content_toggles_intro = "pending"
 			vice_onboarding = "pending"
 		acknowledge_current_character_sheet_features()
@@ -739,6 +740,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	return !!(oviposition_content && accept_egg_implantation)
 
 /datum/preferences/proc/has_customized_content_toggles()
+	// Only legacy accounts without the intro can treat Masked Examine being on as proof of customization.
+	if(!content_toggles_intro && masked_examine)
+		return TRUE
 	// Match the account preferences exposed by the toggles menu, ignoring unrelated character choices.
 	var/static/list/boolean_settings = list(
 		"oviposition_content",
@@ -766,7 +770,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"hide_unavailable_emotes",
 		"hypnosis_content",
 		"cumflation_content",
-		"masked_examine",
 		"mute_anthro_noises",
 		"no_accent_fonts",
 		"no_autopunctuate",
