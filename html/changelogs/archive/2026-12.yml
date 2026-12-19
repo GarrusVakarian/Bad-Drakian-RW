@@ -1357,6 +1357,9 @@
   - rscadd: Adds a crafting recipe for the construct self service skill exhibitor
   GarrusVakarian:
   - rscadd: Sisseans can have orca and shark snouts now.
+  _Rarity:
+  - bugfix: Bogcat ATC has grounded all flights of Mist Lynx, Rune Rat, Glimmer Hare,
+      Hollow Antlerling, Ripplefox, and Whisper Stoat.
   mypingishuge:
   - rscadd: (WeNeedMorePhoron) Fellowships now share contract rewards by default.
       Leaders can change this in the Fellowship panel.
