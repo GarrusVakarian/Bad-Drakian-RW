@@ -286,6 +286,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["hide_tongue_noise_warnings"] >> hide_tongue_noise_warnings
 	S["crt"]				>> crt
 	S["grain"]				>> grain
+	// Older saves without a grain setting displayed no overlay.
+	grain = sanitize_integer(grain, FALSE, TRUE, FALSE)
 	S["enable_new_stat_panel"] >> enable_new_stat_panel
 	enable_new_stat_panel = sanitize_integer(enable_new_stat_panel, 0, 1, initial(enable_new_stat_panel))
 	S["standardize_own_sprite"] >> standardize_own_sprite
@@ -549,6 +551,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["prevent_combat_self_hits"], prevent_combat_self_hits)
 	WRITE_FILE(S["hide_tongue_noise_warnings"], hide_tongue_noise_warnings)
 	WRITE_FILE(S["crt"], crt)
+	WRITE_FILE(S["grain"], grain)
 	WRITE_FILE(S["enable_new_stat_panel"], enable_new_stat_panel)
 	WRITE_FILE(S["standardize_own_sprite"], standardize_own_sprite)
 	WRITE_FILE(S["sexable"], sexable)
