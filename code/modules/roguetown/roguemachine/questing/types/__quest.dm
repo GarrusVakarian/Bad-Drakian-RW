@@ -10,6 +10,11 @@
 	var/quest_difficulty = ""
 	var/reward_amount = 0
 	var/deposit_amount = 0
+	/// Only a successful ledger debit creates a refundable deposit.
+	var/datum/weakref/deposit_account
+	var/list/payout_roster
+	var/datum/weakref/payout_fellowship
+	var/split_reward = FALSE
 	var/complete = FALSE
 
 	/// Where this contract originated. See QUEST_SOURCE_* defines.
@@ -310,3 +315,75 @@
 /datum/quest/proc/on_claim(mob/user)
 	quest_receiver_reference = WEAKREF(user)
 	quest_receiver_name = user.real_name
+	if(!istype(src, /datum/quest/kill/blockade_defense))
+		lock_payout_roster(user)
+
+/datum/quest/proc/refund_deposit()
+	var/datum/fund/account = deposit_account?.resolve()
+	if(!account)
+		return 0
+	deposit_account = null
+	SStreasury.mint(account, deposit_amount, "Contract deposit returned", bypass_debt = TRUE)
+	return deposit_amount
+
+/// Ledger writs lock at signing. Field writs add nearby helpers at wave one.
+/datum/quest/proc/lock_payout_roster(mob/living/bearer)
+	if(!istype(bearer) || payout_roster)
+		return
+	payout_roster = list()
+	var/datum/fellowship/F = bearer.current_fellowship
+	if(!F)
+		return
+	payout_fellowship = WEAKREF(F)
+	split_reward = F.split_rewards
+	for(var/mob/living/member in F.get_members())
+		payout_roster += WEAKREF(member)
+
+/datum/quest/proc/should_split_reward()
+	if(!length(payout_roster))
+		return FALSE
+	if(split_reward)
+		return TRUE
+	var/mob/living/bearer = quest_receiver_reference?.resolve()
+	var/datum/fellowship/F = payout_fellowship?.resolve()
+	return F && F == bearer?.current_fellowship && F.split_rewards
+
+/// Divide whole mammons once. The bearer handles change and any unbanked shares.
+/datum/quest/proc/reward_shares(amount, mob/fallback)
+	var/list/shares = list()
+	if(!should_split_reward())
+		if(fallback && istype(SStreasury.get_account(fallback), /datum/fund))
+			shares[fallback] = amount
+		return shares
+	var/share = round(amount / length(payout_roster))
+	for(var/datum/weakref/W as anything in payout_roster)
+		var/mob/living/member = W.resolve()
+		if(member && istype(SStreasury.get_account(member), /datum/fund))
+			shares[member] = share
+	if(length(shares))
+		var/mob/bearer = quest_receiver_reference?.resolve()
+		var/mob/recipient = (bearer in shares) ? bearer : shares[1]
+		shares[recipient] += amount - share * length(shares)
+	return shares
+
+/datum/quest/proc/pay_share(mob/payee, amount, reason, tax_category = TAX_CATEGORY_CONTRACT_LEVY, guild_fee = 0, list/totals)
+	var/datum/fund/account = SStreasury.get_account(payee)
+	if(!SStreasury.mint(account, amount, reason))
+		return
+	var/tax = 0
+	if(levy_exempt && tax_category == TAX_CATEGORY_CONTRACT_LEVY)
+		SStreasury.record_tax_exemption(tax_category, FLOOR(amount * SStreasury.get_tax_rate(tax_category), 1))
+	else
+		tax = SStreasury.apply_tax(account, amount, tax_category, reason)
+		if(tax > 0)
+			record_featured_stat(FEATURED_STATS_TAX_PAYERS, payee, tax)
+			record_round_statistic(STATS_TAXES_COLLECTED, tax)
+	if(guild_fee && !SStreasury.transfer(account, SStreasury.innkeeper_fund, guild_fee, "Guild Cut - [quest_type]"))
+		guild_fee = 0
+	var/net = amount - tax - guild_fee
+	if(totals)
+		var/fee_text = guild_fee ? " Guild cut: [guild_fee]m." : ""
+		to_chat(payee, span_notice("Contract reward. Gross: [amount]m. Tax: [tax]m.[fee_text] Net: [net]m."))
+		totals["tax"] += tax
+		totals["guild"] += guild_fee
+	return net

@@ -1347,3 +1347,40 @@
       rules.
   - qol: Widened the Alt+RMB tile view columns and increased names and section headings
       by 2px.
+2026-12-19:
+  Battlezoz:
+  - rscadd: 'Falling Sun
+
+      :cl:'
+  Colfer1:
+  - balance: Made construct conduit breaks able to be repaired by the user
+  - rscadd: Adds a crafting recipe for the construct self service skill exhibitor
+  GarrusVakarian:
+  - rscadd: Sisseans can have orca and shark snouts now.
+  _Rarity:
+  - bugfix: Bogcat ATC has grounded all flights of Mist Lynx, Rune Rat, Glimmer Hare,
+      Hollow Antlerling, Ripplefox, and Whisper Stoat.
+  mypingishuge:
+  - rscadd: (WeNeedMorePhoron) Fellowships now share contract rewards by default.
+      Leaders can change this in the Fellowship panel.
+  - qol: (WeNeedMorePhoron) Blockades and Hoard Recovery share pay and recovered spoils
+      with the whole fellowship and players within 15 tiles of the site when the first
+      wave starts.
+  - bugfix: Ledger receipts show zero shares correctly. Hand-delivered writs reject
+      invalid Nervelock accounts.
+  - bugfix: Both field writs explain that payment is automatic after the final wave.
+  - qol: (WeNeedMorePhoron) Contract scrolls show sharing details and each recipient
+      gets a breakdown of their Nervelock payment.
+  - bugfix: Contract deposits return to the original payer even when a fellow delivers
+      the writ.
+  - bugfix: (WeNeedMorePhoron) Fellowship invitations use visible names until accepted.
+      Summoned skeletons can no longer join fellowships.
+  - balance: The mouth-targeting shortcut takes 4 seconds, or 1 second if the target
+      is yielding or compliant. Removing a gag by hand takes 5 seconds on yourself
+      and 3 seconds on someone else.
+  - bugfix: Fixed cutting gags free and the message shown when removing them by hand.
+  - balance: You can no longer pin someone underwater. Going underwater breaks an
+      active tackle pin.
+  - sound: Lowered the shared Gnoll, werewolf and familiar sniff sound by 50%.
+  - bugfix: The Baron can now recruit Vanguards as Wardens.
+  - bugfix: Emote target menus no longer reveal invisible characters you can't see.
