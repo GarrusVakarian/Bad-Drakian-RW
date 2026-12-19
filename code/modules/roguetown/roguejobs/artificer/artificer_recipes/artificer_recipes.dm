@@ -169,6 +169,13 @@
 	hammers_per_item = 10
 	skill_level = 3
 
+/datum/artificer_recipe/bronze/tools/skillcore/blackmarket
+	name = "Self-Service Golem Skill Exhibitor (+4 Cog +1 Bronze)"
+	created_item = /obj/item/construct_skill_core/blackmarket
+	additional_items = list(/obj/item/roguegear/bronze, /obj/item/roguegear/bronze, /obj/item/ingot/bronze, /obj/item/roguegear/bronze, /obj/item/roguegear/bronze)
+	hammers_per_item = 10
+	skill_level = 5
+
 /datum/artificer_recipe/bronze/tools/headhook
 	name = "Headhook (+2 Fibers)"
 	created_item = /obj/item/storage/hip/headhook/bronze
