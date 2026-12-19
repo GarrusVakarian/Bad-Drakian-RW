@@ -73,6 +73,7 @@
 		to_chat(src, span_notice("Message: [msg]"))
 		return
 
+	var/datum/admin_help/reply_ticket = current_ticket
 	var/client/recipient
 	var/irc = 0
 	if(istext(whom))
@@ -106,8 +107,11 @@
 				if(msg)
 					to_chat(src, msg)
 				return
-			else if(msg) // you want to continue if there's no message instead of returning now
-				current_ticket.MessageNoRecipient(msg)
+			else
+				if(msg)
+					send_ticket_reply(reply_ticket, msg)
+				else
+					to_chat(src, span_notice("That administrator is offline. Reply through View Ticket."))
 				return
 
 		//get message text, limit it's length.and clean/escape html
@@ -121,11 +125,14 @@
 				to_chat(src, span_danger("Error: Admin-PM: You are unable to use admin PM-s (muted)."))
 				return
 
+			if(!holder && (!reply_ticket || current_ticket != reply_ticket || reply_ticket.state != AHELP_ACTIVE))
+				to_chat(src, span_notice("That ticket is no longer active."))
+				return
 			if(!recipient)
 				if(holder)
 					to_chat(src, span_danger("Error: Admin-PM: Client not found."))
 				else
-					current_ticket.MessageNoRecipient(msg)
+					send_ticket_reply(reply_ticket, msg)
 				return
 
 	if (src.handle_spam_prevention(msg,MUTE_ADMINHELP))
@@ -163,6 +170,8 @@
 
 			else		//recipient is an admin but sender is not
 				var/replymsg = "Reply PM from-<b>[key_name(src, recipient, 1)]</b>: <span class='linkify'>[keywordparsedmsg]</span>"
+				// Store the player text without the admin-only links from keywords_lookup.
+				reply_ticket.AddInteraction("<font color='red'>[reply_ticket.initiator_key_name]: [msg]</font>")
 				admin_ticket_log(src, "<font color='red'>[replymsg]</font>")
 				to_chat(recipient, type = MESSAGE_TYPE_ADMINPM, html = span_danger("[replymsg]"))
 				to_chat(src, type = MESSAGE_TYPE_ADMINPM, html = span_notice("PM to-<b>Admins</b>: <span class='linkify'>[msg]</span>"))
@@ -177,11 +186,13 @@
 				created_ticket = new /datum/admin_help(msg, recipient, TRUE)
 			else
 				created_ticket = recipient.current_ticket
+				created_ticket.AddInteraction("<font color='blue'>PM from [key_name_ahelp(src)]: [msg]</font>")
 
 			to_chat(recipient, type = MESSAGE_TYPE_ADMINPM, html = "<font color='red' size='4'><b>-- Administrator private message --</b></font>")
 			to_chat(recipient, type = MESSAGE_TYPE_ADMINPM, html = span_adminsay("Admin PM from-<b>[key_name(src, recipient, 0)]</b>: <span class='linkify'>[msg]</span>"))
 			// Provide explicit ticket controls for the new ticket system
-			to_chat(recipient, type = MESSAGE_TYPE_ADMINPM, html = span_adminsay("<i><a href='?viewticket=1'>View ticket</a> | <a href='?replyticket=1'>Quick reply</a></i>"))
+			if(!QDELETED(created_ticket))
+				to_chat(recipient, type = MESSAGE_TYPE_ADMINPM, html = span_adminsay("<i><a href='?viewticket=1'>View ticket</a> | <a href='?replyticket=1;ticket_id=[created_ticket.id]'>Quick reply</a></i>"))
 			to_chat(src, type = MESSAGE_TYPE_ADMINPM, html = span_notice("Admin PM to-<b>[key_name(recipient, src, 1)]</b>: <span class='linkify'>[msg]</span>"))
 
 			admin_ticket_log(recipient, "<font color='purple'>PM From [key_name_admin(src)]: [keywordparsedmsg]</font>")
@@ -190,12 +201,12 @@
 			SEND_SOUND(recipient, sound('sound/adminhelp.ogg'))
 
 			//AdminPM popup for ApocStation and anybody else who wants to use it. Set it with POPUP_ADMIN_PM in config.txt ~Carn
-			if(CONFIG_GET(flag/popup_admin_pm))
-				INVOKE_ASYNC(src, PROC_REF(popup_admin_pm), recipient, msg)
+			if(!QDELETED(created_ticket) && CONFIG_GET(flag/popup_admin_pm))
+				INVOKE_ASYNC(src, PROC_REF(popup_admin_pm), recipient, msg, created_ticket)
 
 			// Open the admin ticket panel with this ticket pre-selected for the sender,
 			// so admins always see their own (admin-facing) view and not the player's chat.
-			if(created_ticket && usr)
+			if(!QDELETED(created_ticket) && usr)
 				GLOB.ahelp_tickets.selected_tickets[usr.ckey] = created_ticket.id
 				GLOB.ahelp_tickets.ui_interact(usr)
 
@@ -215,15 +226,33 @@
 			if(X.key!=key && X.key!=recipient.key)	//check client/X is an admin and isn't the sender or recipient
 				to_chat(X, type = MESSAGE_TYPE_ADMINPM, html = span_notice("<B>PM: [key_name(src, X, 0)]-&gt;[key_name(recipient, X, 0)]:</B> [keywordparsedmsg]") )
 
-/client/proc/popup_admin_pm(client/recipient, msg)
-	var/sender = src
-	var/sendername = key
-	var/reply = input(recipient, msg,"Admin PM from-[sendername]", "") as message|null		//show message and await a reply
-	if(recipient && reply)
-		if(sender)
-			recipient.cmd_admin_pm(sender,reply)										//sender is still about, let's reply to them
-		else
-			adminhelp(reply)													//sender has left, adminhelp instead
+/client/proc/send_ticket_reply(datum/admin_help/reply_ticket, msg)
+	if(!reply_ticket || current_ticket != reply_ticket || reply_ticket.state != AHELP_ACTIVE)
+		to_chat(src, span_notice("That ticket is no longer active."))
+		return
+	if(GLOB.say_disabled || (prefs.muted & MUTE_ADMINHELP))
+		to_chat(src, span_danger("You cannot send adminhelps right now."))
+		return
+	if(handle_spam_prevention(msg, MUTE_ADMINHELP))
+		return
+	msg = sanitize_preserve_newlines(trim(msg))
+	if(msg)
+		reply_ticket.MessageNoRecipient(msg, FALSE)
+		reply_ticket.TimeoutVerb()
+
+/client/proc/popup_admin_pm(client/recipient, msg, datum/admin_help/reply_ticket)
+	if(!recipient || !reply_ticket || recipient.current_ticket != reply_ticket)
+		return
+	var/reply = input(recipient, msg,"Admin PM from-[key_name_ahelp(src)]", "") as message|null
+	if(!recipient || !reply)
+		return
+	if(!reply_ticket || recipient.current_ticket != reply_ticket || reply_ticket.state != AHELP_ACTIVE)
+		to_chat(recipient, span_notice("That ticket is no longer active."))
+		return
+	if(src)
+		recipient.cmd_admin_pm(src, reply)
+	else
+		recipient.send_ticket_reply(reply_ticket, reply)
 
 #define IRC_AHELP_USAGE "Usage: ticket <close|resolve|icissue|reject|reopen \[ticket #\]|list>"
 /proc/IrcPm(target,msg,sender)

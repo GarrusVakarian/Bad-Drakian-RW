@@ -135,15 +135,14 @@ GLOBAL_LIST_EMPTY(respawncounts)
 
 	// Quick reply to the current ticket using the adminhelp system
 	if(href_list["replyticket"])
-		if(!current_ticket)
-			to_chat(src, span_notice("You don't have an active admin help ticket to reply to."))
+		var/datum/admin_help/reply_ticket = current_ticket
+		if(!reply_ticket || (href_list["ticket_id"] && text2num(href_list["ticket_id"]) != reply_ticket.id))
+			to_chat(src, span_notice("That ticket is no longer active."))
 			return
-		var/msg = input(src, "Reply to the admin team:", "Adminhelp reply") as message|null
+		var/msg = trim(input(src, "Reply to the admin team:", "Adminhelp reply") as message|null)
 		if(!msg)
 			return
-		// Route through the normal adminhelp flow so spam checks and
-		// ticket reuse logic continue to apply.
-		adminhelp(msg)
+		send_ticket_reply(reply_ticket, msg)
 		return
 
 	if(href_list["playerlistrogue"])
