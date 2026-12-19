@@ -192,7 +192,7 @@
 	if(action == "ooc_extra")
 		prompt = "Enter a direct HTTPS link to an MP3. Leave it blank to remove the song."
 	else if(action == "roleplay_ad")
-		prompt = "This ad posts whenever you take this form. If you're playing this form, saving also updates your current listing. Leave blank to clear both. On the Roleplay Board, click a name or View Examine to learn more about that character."
+		prompt = "Your ad posts whenever you take this form. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character."
 	var/value = tgui_input_text(user, prompt, label, profile.vars[field], max_length = limit, multiline = multiline, encode = FALSE, bigmodal = multiline)
 	if(isnull(value) || !owns_customization(user))
 		return

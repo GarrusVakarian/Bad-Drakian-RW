@@ -291,10 +291,10 @@
 	var/datum/preferences/P = ad_client.prefs
 	if(!P || P.gnoll_prefs != src)
 		return FALSE
-	to_chat(user, span_notice("Your saved gnoll ad posts automatically when you spawn as a gnoll. Open OOC > Roleplay Board to browse ads or edit yours for the current round."))
+	to_chat(user, span_notice("For a temporary ad, open OOC > Roleplay Board and choose Set temporary ad."))
 	var/ad_slot = P.default_slot
 	var/generation = P.character_gallery_generation
-	var/new_ad = tgui_input_text(user, "This ad posts whenever you spawn as this gnoll. If you're playing this gnoll, saving also updates your current listing. Leave blank to clear both. On the Roleplay Board, click a name or View Examine to learn more about that character.", "Gnoll Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	var/new_ad = tgui_input_text(user, "Your ad posts whenever you spawn as this gnoll. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character.", "Gnoll Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 	if(isnull(new_ad))
 		return FALSE
 	if(!ad_client || QDELETED(user) || user.client != ad_client || ad_client.mob != user || ad_client.prefs != P)
