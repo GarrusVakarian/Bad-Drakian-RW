@@ -1383,3 +1383,4 @@
       active tackle pin.
   - sound: Lowered the shared Gnoll, werewolf and familiar sniff sound by 50%.
   - bugfix: The Baron can now recruit Vanguards as Wardens.
+  - bugfix: Emote target menus no longer reveal invisible characters you can't see.
