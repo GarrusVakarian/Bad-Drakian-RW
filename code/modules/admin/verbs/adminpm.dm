@@ -139,7 +139,7 @@
 		return
 
 	//clean the message if it's not sent by a high-rank admin
-	if(!check_rights(R_SERVER|R_DEBUG,0)||irc)//no sending html to the poor bots
+	if(!check_rights_for(src, R_SERVER|R_DEBUG) || irc)//no sending html to the poor bots
 		msg = trim(sanitize(copytext(msg,1,MAX_MESSAGE_LEN)))
 		if(!msg)
 			return
@@ -202,7 +202,7 @@
 
 			//AdminPM popup for ApocStation and anybody else who wants to use it. Set it with POPUP_ADMIN_PM in config.txt ~Carn
 			if(!QDELETED(created_ticket) && CONFIG_GET(flag/popup_admin_pm))
-				INVOKE_ASYNC(src, PROC_REF(popup_admin_pm), recipient, msg, created_ticket)
+				INVOKE_ASYNC(recipient, PROC_REF(popup_admin_pm), src, msg, created_ticket)
 
 			// Open the admin ticket panel with this ticket pre-selected for the sender,
 			// so admins always see their own (admin-facing) view and not the player's chat.
@@ -240,19 +240,21 @@
 		reply_ticket.MessageNoRecipient(msg, FALSE)
 		reply_ticket.TimeoutVerb()
 
-/client/proc/popup_admin_pm(client/recipient, msg, datum/admin_help/reply_ticket)
-	if(!recipient || !reply_ticket || recipient.current_ticket != reply_ticket)
+/client/proc/popup_admin_pm(client/sender, msg, datum/admin_help/reply_ticket)
+	if(!sender || !reply_ticket || current_ticket != reply_ticket)
 		return
-	var/reply = input(recipient, msg,"Admin PM from-[key_name_ahelp(src)]", "") as message|null
-	if(!recipient || !reply)
+	var/reply = input(src, msg, "Admin PM from-[key_name_ahelp(sender)]", "") as message|null
+	if(!src || !reply)
 		return
-	if(!reply_ticket || recipient.current_ticket != reply_ticket || reply_ticket.state != AHELP_ACTIVE)
-		to_chat(recipient, span_notice("That ticket is no longer active."))
+	if(!reply_ticket || current_ticket != reply_ticket || reply_ticket.state != AHELP_ACTIVE)
+		to_chat(src, span_notice("That ticket is no longer active."))
 		return
-	if(src)
-		recipient.cmd_admin_pm(src, reply)
+	// The popup was opened by staff. Attribute the reply to the player in AddInteraction.
+	usr = mob
+	if(sender?.holder)
+		cmd_admin_pm(sender, reply)
 	else
-		recipient.send_ticket_reply(reply_ticket, reply)
+		send_ticket_reply(reply_ticket, reply)
 
 #define IRC_AHELP_USAGE "Usage: ticket <close|resolve|icissue|reject|reopen \[ticket #\]|list>"
 /proc/IrcPm(target,msg,sender)
