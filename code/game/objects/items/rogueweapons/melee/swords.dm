@@ -3355,3 +3355,42 @@
 	damfactor = 2.17	//Base damage of 15
 	max_intent_damage = 16 //Never better than ANY real sword
 	min_intent_damage = 7.5	//I've decided after testing that even with the big sharpness buff you'll still get cucked out of your damage pretty fast. This is a stopgap that leaves you at ~50% minimum damage.
+
+/obj/item/rogueweapon/greatsword/fallingsun
+	name = "falling sun"
+	desc = "A ridiculously unwieldy weapon, requiring both skill and strength to use properly, they are widely known as \"Suicide Blades\", because they often get their users killed."
+	icon = 'icons/roguetown/weapons/swords64.dmi'
+	icon_state = "fallingsun"
+	alt_intents = null
+	swingsound = BLADEWOOSH_HUGE
+	pickup_sound = 'sound/foley/equip/swordlarge2.ogg'
+	slot_flags = ITEM_SLOT_BACK
+	equip_delay_self = 2 SECONDS
+	unequip_delay_self = 2 SECONDS
+	inv_storage_delay = 1.5 SECONDS
+	wbalance = WBALANCE_HEAVY
+	minstr = 12
+	minstr_req = TRUE
+	damage_deflection = 14
+	thrown_bclass = BCLASS_CUT
+	flags_1 = CONDUCT_1
+	smeltresult = /obj/item/ingot/steel
+	smelt_bar_num = 4
+	sellprice = 84
+	max_blade_int = 240
+	wdefense = 4
+	force = 14
+	force_wielded = 40
+
+/obj/item/rogueweapon/greatsword/fallingsun/getonmobprop(tag)
+	. = ..()
+	if(tag)
+		switch(tag)
+			if("gen")
+				return list("shrink" = 0.6,"sx" = -6,"sy" = 6,"nx" = 6,"ny" = 7,"wx" = 0,"wy" = 5,"ex" = -1,"ey" = 7,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0,"nturn" = -50,"sturn" = 40,"wturn" = 50,"eturn" = -50,"nflip" = 0,"sflip" = 8,"wflip" = 8,"eflip" = 0)
+			if("wielded")
+				return list("shrink" = 0.6,"sx" = 9,"sy" = -2,"nx" = -7,"ny" = 1,"wx" = -9,"wy" = 2,"ex" = 10,"ey" = 2,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0,"nturn" = 5,"sturn" = -5,"wturn" = -170,"eturn" = -10,"nflip" = 4,"sflip" = 0,"wflip" = 1,"eflip" = 0)
+			if("onbelt")
+				return list("shrink" = 0.3,"sx" = -2,"sy" = -5,"nx" = 4,"ny" = -5,"wx" = 0,"wy" = -5,"ex" = 2,"ey" = -5,"nturn" = 0,"sturn" = 0,"wturn" = 0,"eturn" = 0,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 0,"southabove" = 1,"eastabove" = 1,"westabove" = 0)
+			if("onback")
+				return list("shrink" = 0.6,"sx" = -1,"sy" = 1,"nx" = 0,"ny" = 1,"wx" = 2,"wy" = 0,"ex" = 0,"ey" = 0,"nturn" = 0,"sturn" = 0,"wturn" = 70,"eturn" = 15,"nflip" = 0,"sflip" = 0,"wflip" = 0,"eflip" = 0,"northabove" = 1,"southabove" = 0,"eastabove" = 0,"westabove" = 0)

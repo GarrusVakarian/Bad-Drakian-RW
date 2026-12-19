@@ -28,7 +28,7 @@
 	return ..()
 
 /// Lazy-reset of the daily directive quota. Called wherever directive state is read or
-/// mutated — cheap comparison, auto-rolls over when GLOB.dayspassed advances.
+/// mutated â€” cheap comparison, auto-rolls over when GLOB.dayspassed advances.
 /obj/structure/roguemachine/contractledger/proc/refresh_directive_quota()
 	if(directives_day_stamp != GLOB.dayspassed)
 		directives_day_stamp = GLOB.dayspassed
@@ -46,8 +46,9 @@
 	. += span_info("<b>Innkeepers and Towners</b> may spend Rumor Points to draft rumors or post them as standing contracts.")
 	. += span_info("The <b>[english_list(GLOB.crown_authority_roles)]</b> may commission defense writs here - paid from the Burgher Pledge, the Crown's Purse, or issued as an unfunded Request. The Steward is the primary commissioner; the others substitute if the Steward is absent. A Regent sitting in the Lord's absence inherits commission authority for the duration of their regency.")
 	. += span_info("<b>Townsfolk</b> may post contracts of their own using their own coin. It can be pinned to the board or handed over in person. The <b>[english_list(GLOB.crown_authority_roles)]</b> may commission any of them, but it will draw from the Crown's Purse at double the price. Only the poster may open what is recovered.")
-	. += span_info("Your <b>fellowship</b> may turn in contracts you hold on your behalf, should you fall in battle. The reward and levy is credited to the one who turns it in, using their tax exempt status, if any.")
-	. += span_info("The <b>[english_list(GLOB.contract_proxy_officials)]</b> may turn in any completed contract on the holder's behalf, crediting the reward to the holder's own account. They take no cut.")
+	. += span_info("Your <b>fellowship</b> can turn in contracts you hold if you fall in battle. By default the reward is split evenly between everyone in the fellowship when the contract was taken. Each share is taxed separately. The leader can switch to paying whoever turns it in. Contracts taken while rewards were split stay split.")
+	. += span_info("For <b>Blockades</b> and <b>Hoard Recovery</b>, the whole fellowship and anyone within [BLOCKADE_TRIUMPH_HELPER_RANGE] tiles of the site when the first wave starts share the spoils and reward. Payment is automatic after the last wave. With sharing off, the bearer is paid.")
+	. += span_info("The <b>[english_list(GLOB.contract_proxy_officials)]</b> may turn in any completed contract on the holder's behalf. If rewards are not split, the reward goes to the holder's own account. They take no cut.")
 
 /obj/structure/roguemachine/contractledger/attackby(obj/item/P, mob/living/carbon/human/user, params)
 	. = ..()
@@ -111,8 +112,9 @@
 	var/list/data = list()
 	var/datum/job/mob_job = user?.job ? SSjob.GetJob(user.job) : null
 	data["is_handler"] = !!mob_job?.is_quest_giver
-	data["balance"] = SStreasury.get_balance(user)
-	data["has_account"] = SStreasury.has_account(user)
+	var/datum/fund/account = SStreasury.get_account(user)
+	data["has_account"] = istype(account)
+	data["balance"] = data["has_account"] ? account.balance : 0
 	var/active_base = mob_job?.max_active_quests || QUEST_MAX_ACTIVE_PER_PLAYER
 	var/active_bonus = get_active_quest_fellowship_bonus(user)
 	data["active_max"] = active_base + active_bonus
@@ -285,11 +287,11 @@ GLOBAL_LIST_INIT(contract_proxy_officials, list(
 	if(!F || length(F.get_members()) < BLOCKADE_FELLOWSHIP_REQUIREMENT)
 		to_chat(user, span_warning("Only a Fellowship of [BLOCKADE_FELLOWSHIP_REQUIREMENT] or more may call for a Hoard Recovery."))
 		return
-	if(!SStreasury.has_account(user))
+	var/datum/fund/pledge_account = SStreasury.get_account(user)
+	if(!istype(pledge_account))
 		to_chat(user, span_warning("No account on record - register with a Nervelock before calling for a recovery."))
 		return
-	var/datum/fund/pledge_account = SStreasury.get_account(user)
-	if(SStreasury.get_balance(user) < HOARD_RECOVERY_PLEDGE)
+	if(pledge_account.balance < HOARD_RECOVERY_PLEDGE)
 		to_chat(user, span_warning("Raising a recovery writ requires a pledge of [HOARD_RECOVERY_PLEDGE] mammons."))
 		return
 	if(!SStreasury.burn(pledge_account, HOARD_RECOVERY_PLEDGE, "Hoard Recovery pledge ([TR.region_name])"))
