@@ -131,3 +131,14 @@
 	name = "Ogre Mask"
 	created_item = /obj/item/clothing/mask/rogue/facemask/steel/kazengun/full
 	display_category = ITEM_CAT_ARMOR_MASKS
+
+// Some stuff inspired from Kenshi
+
+/datum/anvil_recipe/kazengunite/fallingsun
+	name = "Falling Sun (+3 Steel)"
+	additional_items = list(/obj/item/ingot/steel, /obj/item/ingot/steel, /obj/item/ingot/steel)
+	appro_skill = /datum/skill/craft/weaponsmithing
+	i_type = "Weapons"
+	req_blade = /obj/item/blade/steel_sword
+	created_item = /obj/item/rogueweapon/greatsword/fallingsun
+	display_category = ITEM_CAT_WEAPONS_SWORDS

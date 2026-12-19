@@ -550,7 +550,7 @@
 
 	icon_state = "saya0"
 	item_state = "saya"
-	valid_blades = list(/obj/item/rogueweapon/greatsword/nodachi)
+	valid_blades = list(/obj/item/rogueweapon/greatsword/nodachi, /obj/item/rogueweapon/greatsword/fallingsun)
 	experimental_onback = TRUE
 
 /obj/item/rogueweapon/scabbard/gwstrap/weapon_check(mob/living/user, obj/item/A)

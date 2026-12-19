@@ -12,6 +12,7 @@ type Member = {
 };
 
 type OutgoingInvite = {
+  ref: string;
   name: string;
   expires_at: number;
 };
@@ -35,6 +36,7 @@ type FellowshipData = {
   // In fellowship
   fellowship_name?: string;
   is_leader?: BooleanLike;
+  split_rewards?: BooleanLike;
   leader_name?: string | null;
   leader_present?: BooleanLike;
   members?: Member[];
@@ -131,6 +133,7 @@ const FellowshipView = () => {
   const members = data.members || [];
   const outgoing = data.outgoing_invites || [];
   const isLeader = !!data.is_leader;
+  const split = !!data.split_rewards;
   return (
     <Stack vertical fill>
       <Stack.Item>
@@ -170,10 +173,23 @@ const FellowshipView = () => {
         </Section>
       </Stack.Item>
       <Stack.Item>
-        <Section title="Shared Contracts">
+        <Section
+          title="Shared Contracts"
+          buttons={
+            <Button
+              icon={split ? 'users' : 'user'}
+              disabled={!isLeader}
+              onClick={() => act('toggle_rewards')}
+            >
+              {split ? 'Split evenly' : 'Whoever turns in'}
+            </Button>
+          }
+        >
           Any member may turn in a fellow&apos;s completed contract at the Grand
-          Contract Ledger, even if the holder has fallen. The reward is credited
-          to whoever hands it in, using their own tax exemption status, if any.
+          Contract Ledger, even if the holder has fallen.{' '}
+          {split
+            ? 'The reward is split evenly among everyone in the fellowship when the contract was taken.'
+            : 'The reward is credited to whoever hands it in.'}
         </Section>
       </Stack.Item>
       <Stack.Item grow>
@@ -221,7 +237,7 @@ const FellowshipView = () => {
             ) : (
               <Table>
                 {outgoing.map((inv) => (
-                  <Table.Row key={inv.name}>
+                  <Table.Row key={inv.ref}>
                     <Table.Cell>
                       {inv.name}
                       <span style={{ opacity: 0.6 }}>
@@ -232,7 +248,7 @@ const FellowshipView = () => {
                     <Table.Cell collapsing>
                       <Button
                         icon="times"
-                        onClick={() => act('rescind', { name: inv.name })}
+                        onClick={() => act('rescind', { ref: inv.ref })}
                       >
                         Rescind
                       </Button>
