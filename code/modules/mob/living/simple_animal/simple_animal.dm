@@ -392,13 +392,26 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 					tame_chance += bonus_tame_chance
 
 
+/mob/living/simple_animal/is_watched_target(datum/thing)
+	return owner == thing
+
+/mob/living/simple_animal/on_enemy_destroyed(datum/source)
+	. = ..()
+	if(owner == source)
+		owner = null
+
 ///Extra effects to add when the mob is tamed, such as adding a riding component
 /mob/living/simple_animal/proc/tamed(mob/user)
 	INVOKE_ASYNC(src, PROC_REF(emote), "lower_head", null, null, null, TRUE)
 	tame = TRUE
 	stop_automated_movement_when_pulled = TRUE
 	if(user)
-		owner = user
+		if(owner != user)
+			if(owner && !(owner in enemies))
+				UnregisterSignal(owner, COMSIG_QDELETING)
+			owner = user
+			if(!(owner in enemies))
+				RegisterSignal(owner, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
 		SEND_SIGNAL(user, COMSIG_ANIMAL_TAMED, src)
 	return
 

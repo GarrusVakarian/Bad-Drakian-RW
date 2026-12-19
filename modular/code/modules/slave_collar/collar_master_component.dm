@@ -217,6 +217,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	// Register all signals including attack signals
 	RegisterSignal(pet, COMSIG_MOB_SAY, PROC_REF(on_pet_say))
 	RegisterSignal(pet, COMSIG_MOB_DEATH, PROC_REF(on_pet_death))
+	RegisterSignal(pet, COMSIG_QDELETING, PROC_REF(on_pet_deleted))
 
 	register_pet(pet)
 	send_pet_gain_signal(pet, control_item)
@@ -228,6 +229,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 /datum/component/collar_master/proc/register_suspended_collar(mob/living/carbon/human/pet)
 	suspended_collar_pets |= pet
 	RegisterSignal(pet, COMSIG_MOB_DEATH, PROC_REF(on_pet_death))
+	RegisterSignal(pet, COMSIG_QDELETING, PROC_REF(on_pet_deleted))
 
 // Sends post-bind flavor feedback to both pet and master.
 /datum/component/collar_master/proc/give_control_feedback(mob/living/carbon/human/pet, obj/item/control_item)
@@ -718,6 +720,10 @@ GLOBAL_LIST_EMPTY(collar_masters)
 		to_chat(user, span_warning("\nThey wear a strange collar around their neck."))
 
 // Releases all pet-facing signal hooks used during cleanup.
+/datum/component/collar_master/proc/on_pet_deleted(mob/living/carbon/human/source)
+	SIGNAL_HANDLER
+	detach_pet_for_transfer(source)
+
 /datum/component/collar_master/proc/cleanup_pet_signals(mob/living/carbon/human/pet)
 	if(!pet)
 		return FALSE
@@ -725,6 +731,7 @@ GLOBAL_LIST_EMPTY(collar_masters)
 	UnregisterSignal(pet, list(
 		COMSIG_MOB_SAY,
 		COMSIG_MOB_DEATH,
+		COMSIG_QDELETING,
 		COMSIG_HUMAN_MELEE_UNARMED_ATTACK,
 		COMSIG_MOB_ATTACK_HAND,
 		COMSIG_ITEM_ATTACK,

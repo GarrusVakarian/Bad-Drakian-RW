@@ -289,6 +289,9 @@
 	// Unequipping the deleted item can clear the pull before releasing the other hand.
 	if(release_pin_pull)
 		release_tackle_grips(pin_holder, pin_recipient)
+	grabbed = null
+	limb_grabbed = null
+	sublimb_grabbed = null
 
 /obj/item/grabbing/dropped(mob/living/user, show_message = TRUE)
 	SHOULD_CALL_PARENT(FALSE)

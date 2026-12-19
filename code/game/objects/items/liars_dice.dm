@@ -131,10 +131,12 @@
 		if(players.len >= 2)
 			opts += "Start game now"
 		var/choice = input(joiner, "You are already in the lobby. ([players.len]/[max_players] players)", "Liar's Dice") as null|anything in opts
+		if(QDELETED(src) || QDELETED(joiner) || !joining || !(joiner in players))
+			return
 		if(choice == "Start game now")
 			start_game()
 		else if(choice == "Leave game")
-			players -= joiner
+			remove_player_data(joiner)
 			game_bag.visible_message(span_notice("[joiner] left the pre-game lobby. ([players.len]/[max_players])"))
 			if(!players.len)
 				cancel_game(joiner)
@@ -145,6 +147,7 @@
 		return
 
 	players += joiner
+	RegisterSignal(joiner, COMSIG_QDELETING, PROC_REF(on_player_deleted))
 	die_counts[joiner] = 5
 	cups[joiner] = list()
 	round_rolled[joiner] = FALSE
@@ -158,6 +161,18 @@
 	game_bag.active_game = null
 	qdel(src)
 
+/datum/liars_dice_game/proc/remove_player_data(mob/living/leaver)
+	players -= leaver
+	UnregisterSignal(leaver, COMSIG_QDELETING)
+	die_counts -= leaver
+	cups -= leaver
+	round_rolled -= leaver
+	eliminated -= leaver
+
+/datum/liars_dice_game/proc/on_player_deleted(mob/living/source)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(leave_game), source)
+
 /datum/liars_dice_game/proc/leave_game(mob/living/leaver)
 	if(!(leaver in players))
 		to_chat(leaver, span_warning("You are not in this Liar's Dice game."))
@@ -168,12 +183,12 @@
 	if(!joining && was_current)
 		next_after_current = get_next_active_player_after(leaver)
 
-	players -= leaver
-	die_counts -= leaver
-	cups -= leaver
-	round_rolled -= leaver
-	eliminated -= leaver
+	remove_player_data(leaver)
 
+	if(current_bidder == leaver)
+		current_bidder = null
+		bid_face = 0
+		bid_quantity = 0
 	if(last_loser == leaver)
 		last_loser = null
 
@@ -559,6 +574,10 @@ Each player starts with 5 dice, rolled in secret. You see only your own dice.<br
 <br>
 <b>Next Round:</b> The loser of the round starts the next round's bidding. All dice re-roll.<br>
 </div>"}
+
+/obj/item/storage/pill_bottle/dice/liars_dice/Destroy()
+	QDEL_NULL(active_game)
+	return ..()
 
 /obj/item/storage/pill_bottle/dice/liars_dice/proc/show_rules(mob/living/user)
 	if(!user)
