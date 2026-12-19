@@ -222,6 +222,7 @@
 		list("id" = "stat_drainable", "label" = "Enable Erotic Stat and Energy Drain", "enabled" = !!owner.prefs.stat_drainable, "stat_loss_limit" = owner.prefs.stat_drainable ? owner.prefs.stat_drain_max_loss : null, "gnoll_drain_type" = owner.prefs.gnoll_drain_type, "desc" = "Allow giving and receiving stat or energy drain when both players enable it. Giving it requires the matching quirk or innate access. Turning it off clears active stat drain and stops future energy transfers."),
 		list("id" = "manticore_tail_messages", "label" = "Enable Tailmaw Content", "enabled" = !!owner.prefs.manticore_tail_messages, "desc" = "Show flavor messages from your manticore tail when moving or during intimate actions, and see tail maw descriptions when examining others."),
 		list("id" = "hypnosis_content", "label" = "Enable Hypnosis Content", "enabled" = !!owner.prefs.hypnosis_content, "desc" = "Show hypnosis examine text and allow casting and receiving hypnotic spells. Disabling clears your current hypnosis effect."),
+		list("id" = "venomous_bites", "label" = "Enable Venomous Bites", "enabled" = !!owner.prefs.venomous_bites, "desc" = "Allow bites from characters with the Venomous Bite quirk to inject venom into you."),
 		list("id" = "cumflation_content", "label" = "Enable Cumflation Content", "enabled" = !!owner.prefs.cumflation_content, "desc" = "Enable the Stuffed effect from accumulated leakage or Erotic Fluid, and see its belly visual and examine text. Disabling clears your current Stuffed effect."),
 	)
 
@@ -420,6 +421,10 @@
 				owner.toggle_cumflation_content()
 			if("hypnosis_content")
 				owner.toggle_hypnosis_content()
+			if("venomous_bites")
+				owner.prefs.venomous_bites = !owner.prefs.venomous_bites
+				owner.prefs.save_preferences()
+				to_chat(owner, "Venomous bites are now [owner.prefs.venomous_bites ? "enabled" : "disabled"].")
 			if("manticore_tail_messages")
 				owner.toggle_manticore_tail_messages_pref()
 			if("voting_popup")
