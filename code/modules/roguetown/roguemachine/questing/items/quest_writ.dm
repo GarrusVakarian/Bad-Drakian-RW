@@ -30,14 +30,7 @@ GLOBAL_LIST_EMPTY(quest_scrolls)
 	GLOB.quest_scrolls -= src
 	if(assigned_quest)
 		if(!assigned_quest.complete)
-			var/refund = assigned_quest.calculate_deposit()
-			var/mob/giver = assigned_quest.quest_giver_reference?.resolve()
-			if(refund > 0 && giver && SStreasury.has_account(giver))
-				SStreasury.give_money_account(refund, giver, "contract scroll refund to [giver.real_name]")
-			else if(refund > 0 && assigned_quest.quest_receiver_reference)
-				var/mob/receiver = assigned_quest.quest_receiver_reference.resolve()
-				if(receiver && SStreasury.has_account(receiver))
-					SStreasury.give_money_account(refund, receiver, "contract scroll refund to [receiver.real_name]")
+			assigned_quest.refund_deposit()
 		qdel(assigned_quest)
 		assigned_quest = null
 	STOP_PROCESSING(SSprocessing, src)
@@ -81,6 +74,8 @@ GLOBAL_LIST_EMPTY(quest_scrolls)
 		return
 	if(!assigned_quest.quest_receiver_reference)
 		. += span_notice("This contract hasn't been claimed yet. Open it to claim it for yourself!")
+	else if(istype(assigned_quest, /datum/quest/kill/blockade_defense))
+		. += span_notice("\nThe Crown pays automatically after the last wave.")
 	else if(assigned_quest.complete)
 		. += span_notice("\nThis contract is complete! Return it to the Contract Ledger to claim your reward.")
 		. += span_info("\nPlace it on the marked area or put it on the ledger.")
@@ -147,7 +142,7 @@ GLOBAL_LIST_EMPTY(quest_scrolls)
 		if(assigned_quest.quest_giver_name && assigned_quest.quest_giver_name == user.real_name)
 			to_chat(user, span_warning("You cannot take a contract you yourself issued."))
 			return
-		if(!SStreasury.has_account(user))
+		if(!istype(SStreasury.get_account(user), /datum/fund))
 			to_chat(user, span_warning("No account on record - register with a Nervelock before taking a contract, lest there be no purse to pay you."))
 			return
 		assigned_quest.on_claim(user)
@@ -229,6 +224,10 @@ GLOBAL_LIST_EMPTY(quest_scrolls)
 	data["z_hint"] = last_z_level_hint
 	data["objective"] = assigned_quest.get_objective_text()
 	data["reward"] = assigned_quest.reward_amount
+	if(length(assigned_quest.payout_roster) > 1 && assigned_quest.should_split_reward())
+		data["split_count"] = length(assigned_quest.payout_roster)
+	else if(istype(assigned_quest, /datum/quest/kill/blockade_defense) && !assigned_quest.payout_roster)
+		data["pending_defenders"] = TRUE
 	data["progress_current"] = assigned_quest.progress_current
 	data["complete"] = assigned_quest.complete
 	data["levy_exempt"] = assigned_quest.levy_exempt

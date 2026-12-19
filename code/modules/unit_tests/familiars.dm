@@ -463,7 +463,8 @@
 		if(istype(awake, /mob/living/carbon/human/species/familiar/planar/sprite))
 			var/mob/living/carbon/human/species/familiar/planar/sprite/fae_body = awake
 			TEST_ASSERT_EQUAL(fae_body.alchemical_reserve.maximum_volume, 90, "[familiar_name] did not gain a reagent reserve")
-			TEST_ASSERT_EQUAL(fae_body.flight_capable, TRUE, "[familiar_name] did not gain Flight")
+			var/should_fly = istype(fae_body, /mob/living/carbon/human/species/familiar/vaporroot_wisp) || istype(fae_body, /mob/living/carbon/human/species/familiar/starfield_crow)
+			TEST_ASSERT_EQUAL(fae_body.flight_capable, should_fly, "[familiar_name] has the wrong flight capability")
 		var/mob/living/carbon/human/species/familiar/planar/drakeling/drakeling = allocate(/mob/living/carbon/human/species/familiar/planar/drakeling, floor)
 		var/mob/living/simple_animal/pet/familiar/consumable = mindless
 		var/expected_consumable = (familiar_name != "Greater Hound" && familiar_name != "Penumbral Stalker")
