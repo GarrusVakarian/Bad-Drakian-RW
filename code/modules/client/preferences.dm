@@ -829,7 +829,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
 	// Shared NEW reminder for additions to Content Toggles.
-	revision = 9
+	revision = 10
 	label = "Content Toggles"
 
 /datum/character_sheet_feature/roleplay_ad
