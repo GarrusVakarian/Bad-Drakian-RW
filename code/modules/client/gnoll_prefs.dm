@@ -294,7 +294,7 @@
 	to_chat(user, span_notice("Your saved gnoll ad posts automatically when you spawn as a gnoll. Open OOC > Roleplay Board to browse ads or edit yours for the current round."))
 	var/ad_slot = P.default_slot
 	var/generation = P.character_gallery_generation
-	var/new_ad = tgui_input_text(user, "Describe the roleplay you are looking for as your gnoll. On the Roleplay Board, click a character's name or View Examine to open their examine. Leave empty to remove the saved ad.", "Gnoll Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	var/new_ad = tgui_input_text(user, "This ad posts whenever you spawn as this gnoll. If you're playing this gnoll, saving also updates your current listing. Leave blank to clear both. On the Roleplay Board, click a name or View Examine to learn more about that character.", "Gnoll Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 	if(isnull(new_ad))
 		return FALSE
 	if(!ad_client || QDELETED(user) || user.client != ad_client || ad_client.mob != user || ad_client.prefs != P)

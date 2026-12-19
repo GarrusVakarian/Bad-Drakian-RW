@@ -2205,7 +2205,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	to_chat(user, span_notice("Your saved ad posts automatically when this character spawns. Open OOC > Roleplay Board to browse ads or edit yours for the current round."))
 	var/ad_slot = default_slot
 	var/generation = character_gallery_generation
-	var/new_ad = tgui_input_text(user, "Describe the roleplay you are looking for. On the Roleplay Board, click a character's name or View Examine to open their examine. Leave empty to remove your saved ad.", "Permanent roleplay ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	var/new_ad = tgui_input_text(user, "This ad posts whenever this character spawns. If you're playing this character, saving also updates your current listing. Leave blank to clear both. On the Roleplay Board, click a name or View Examine to learn more about that character.", "Permanent roleplay ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 	if(isnull(new_ad))
 		return FALSE
 	if(!ad_client || QDELETED(user) || user.client != ad_client || ad_client.mob != user || ad_client.prefs != src)

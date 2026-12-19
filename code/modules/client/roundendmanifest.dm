@@ -70,7 +70,7 @@
 		for(var/mob_id in GLOB.roleplay_ads)
 			content += GLOB.roleplay_ads[mob_id]
 	else
-		content += "<div class='rp-ad'>No roleplay ads have been posted this round.</div>"
+		content += "<div class='rp-ad'>No roleplay ads are currently listed.</div>"
 	content += "</div>"
 	return content.Join()
 

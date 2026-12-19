@@ -252,7 +252,7 @@ Hotkey-Mode: (hotkey-mode must be on)
 	if(!owner)
 		return
 	var/ad_duration = istype(owner, /mob/living/carbon/human/species/werewolf) ? "until you revert" : "for this round"
-	var/msg = tgui_input_text(C, "Where can people find you? What are you doing, or what kind of roleplay would you like to find?\n\nLeave empty to remove your ad [ad_duration]. Use Set permanent ad to post automatically in future rounds.", "Temporary roleplay ad", owner.roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	var/msg = tgui_input_text(C, "Where can people find you? What are you doing, or what kind of roleplay would you like to find?\n\nThis changes your listing [ad_duration]. Leave blank to remove it. Your saved ad stays the same.", "Temporary roleplay ad", owner.roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 	if(isnull(msg) || mob != C || QDELETED(C) || C.client != src || QDELETED(owner) || C.roleplay_board_owner() != owner)
 		return
 	msg = copytext_char(msg, 1, MAX_MESSAGE_LEN + 1)
