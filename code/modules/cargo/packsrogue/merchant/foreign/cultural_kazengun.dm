@@ -158,3 +158,10 @@
 	ship_qty_min = 1
 	ship_qty_max = 1
 	ship_chance = 15
+
+/datum/supply_pack/rogue/kazengun/fallingsun
+	name = "Falling Sun"
+	cost = 350
+	contains = list(/obj/item/rogueweapon/greatsword/fallingsun)
+	ship_qty_min = 1
+	ship_qty_max = 2

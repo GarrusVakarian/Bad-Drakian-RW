@@ -65,6 +65,9 @@
 	mob_type_blacklist_typecache = typecacheof(mob_type_blacklist_typecache)
 	mob_type_ignore_stat_typecache = typecacheof(mob_type_ignore_stat_typecache)
 
+/datum/emote/proc/can_pick_target(mob/user, mob/living/target)
+	return !QDELETED(target) && target != user && target.invisibility <= user.see_invisible && target.alpha && user.Adjacent(target)
+
 /datum/emote/proc/adjacentaction(mob/user, mob/target)
 	return
 
@@ -80,7 +83,7 @@
 			return FALSE
 		var/list/adjacent_mobs = list()
 		for(var/mob/living/candidate in range(user, 2))
-			if(candidate != user && user.Adjacent(candidate))
+			if(can_pick_target(user, candidate))
 				adjacent_mobs += candidate
 		if(length(adjacent_mobs))
 			if(picker_untargeted_option)
@@ -98,7 +101,7 @@
 				params = null
 			else
 				var/mob/living/target = choice
-				if(QDELETED(target) || !user.Adjacent(target))
+				if(!can_pick_target(user, target))
 					return FALSE
 				params = target.name
 				adjacentaction(user, target)
