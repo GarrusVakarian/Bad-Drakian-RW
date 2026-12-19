@@ -504,8 +504,7 @@
 		// The climax already delivered the load. For an internal knot, only start the deferred leakage.
 		var/knot_orifice = knot_part & (SEX_PART_CUNT | SEX_PART_ANUS | SEX_PART_SLIT_SHEATH | SEX_PART_EARS)
 		if(knot_orifice & ~SEX_PART_EARS)
-			if(top?.dna?.species?.id == "gnoll")
-				btm.has_gnoll_scent_this_round = TRUE
+			btm.apply_beast_scent(top)
 			var/top_redolent = HAS_TRAIT(top, TRAIT_REDOLENT)
 			var/bottom_redolent = HAS_TRAIT(btm, TRAIT_REDOLENT)
 			if(top_redolent && !bottom_redolent)

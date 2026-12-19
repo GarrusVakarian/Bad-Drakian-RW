@@ -12,21 +12,16 @@
 	var/ssd_text = get_ssd_examine_text(m3) || get_away_examine_text()
 	if(ssd_text)
 		lines += ssd_text
-	var/user_is_gnoll = FALSE
-	var/user_is_clergy = FALSE
-	var/user_is_inquisition = FALSE
-	if(ishuman(user))
-		var/mob/living/carbon/human/H = user
-		user_is_gnoll = H.dna?.species?.id == "gnoll"
-		user_is_inquisition = HAS_TRAIT(H, TRAIT_INQUISITION) || (H.mind?.assigned_role in GLOB.inquisition_positions)
-		user_is_clergy = user_is_inquisition || (H.mind?.assigned_role in GLOB.church_positions)
-		if(user_is_gnoll)
-			if(src.has_gnoll_scent_this_round)
-				lines += span_cultsmall("They have gnoll scent, a breeder!")
-	if(src.has_gnoll_scent_this_round && !user_is_gnoll)
-		if(user_is_inquisition)
+	if(has_gnoll_scent_this_round || has_werewolf_scent_this_round)
+		var/mob/living/carbon/human/viewer = ishuman(user) ? user : null
+		var/viewer_species = viewer?.dna?.species?.id
+		if(has_gnoll_scent_this_round && viewer_species == "gnoll")
+			lines += span_cultsmall("They have gnoll scent, a breeder!")
+		else if(has_werewolf_scent_this_round && viewer_species == "werewolf")
+			lines += span_cultsmall("They have verevolf scent, a breeder!")
+		else if(viewer && (HAS_TRAIT(viewer, TRAIT_INQUISITION) || (viewer.mind?.assigned_role in GLOB.inquisition_positions)))
 			lines += span_warning("They reek of profane beast-taint. This demands scrutiny.")
-		else if(user_is_clergy)
+		else if(viewer && (viewer.mind?.assigned_role in GLOB.church_positions))
 			lines += span_warning("A profane, feral scent clings to them.")
 		else
 			lines += span_warning("They have a strange scent about them...")
