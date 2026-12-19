@@ -210,7 +210,9 @@
 	//need a mind
 	if(!recruit.mind)
 		return FALSE
-	//only migrants and peasants
+	if(recruit.job == "Vanguard" && new_role == "Warden")
+		// Passing null would use the default "Unknown" for a hidden face.
+		return !!recruit.get_face_name("")
 	if(!(recruit.job in GLOB.peasant_positions) && \
 		!(recruit.job in GLOB.yeoman_positions) && \
 		!(recruit.job in GLOB.wanderer_positions))
