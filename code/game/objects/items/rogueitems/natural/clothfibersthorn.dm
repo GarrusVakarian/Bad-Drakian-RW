@@ -270,7 +270,7 @@
 	if(!is_mouth_gag || !ishuman(user) || !ishuman(target) || user == target || user.zone_selected != BODY_ZONE_PRECISE_MOUTH)
 		return FALSE
 	var/mob/living/applier = user
-	applier.try_equip_item_on(src, target, SLOT_MOUTH)
+	applier.try_equip_item_on(src, target, SLOT_MOUTH, extra_delay = 2 SECONDS)
 	return TRUE
 
 /obj/item/proc/can_remove_mouth_gag(mob/living/carbon/human/wearer, mob/living/carbon/human/user)
@@ -287,10 +287,11 @@
 		return FALSE
 	if(blade && user.get_active_held_item() != blade)
 		return FALSE
-	var/delay = (user == wearer) ? 10 SECONDS : 5 SECONDS
+	var/delay = (user == wearer) ? 5 SECONDS : 3 SECONDS
 	if(blade)
 		delay = 1 SECONDS
-	to_chat(user, span_notice(blade ? "I start cutting away [src]..." : "I start removing [src]..."))
+	var/message = blade ? "I start cutting away [src]..." : "I start removing [src]..."
+	to_chat(user, span_notice(message))
 	// Gag removal uses fixed times regardless of the wearer's or helper's action speed.
 	if(!do_after(user, delay / user.do_after_coefficent(), target = wearer) || !can_remove_mouth_gag(wearer, user))
 		return FALSE

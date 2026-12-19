@@ -107,18 +107,10 @@
 		say("\"So I have heard...\" A rumor is whispered into the Guild's ledger.")
 		to_chat(innkeeper, span_notice("Rumor posted to the board: <b>[dispatched.title || dispatched.quest_type]</b>[lucrative_tail]."))
 
-/obj/structure/roguemachine/contractledger/proc/pay_innkeeper_referral_fees(datum/fund/benef_account, datum/quest/completed_quest, base_reward, datum/fund/rumor_referral_account, deposit_return)
-	var/gross_reward = base_reward + deposit_return
-	if(gross_reward <= 0)
-		return 0
-	var/datum/fund/tavern_fund = SStreasury.innkeeper_fund
-	var/guild_paid = 0
-	if(completed_quest.source != QUEST_SOURCE_DEFENSE && !completed_quest.guild_cut_exempt)
-		var/guild_fee = round(base_reward * GUILD_REFERRAL_FEE_PCT)
-		if(SStreasury.transfer(benef_account, tavern_fund, guild_fee, "Guild Cut - [completed_quest.quest_type]"))
-			guild_paid = guild_fee
-	if(rumor_referral_account)
-		var/rumor_fee = round(gross_reward * RUMOR_CONTACT_FEE_PCT)
-		if(rumor_fee > 0)
-			SStreasury.mint(rumor_referral_account, rumor_fee, "Contact Referral Fee - [completed_quest.quest_type]")
-	return guild_paid
+/obj/structure/roguemachine/contractledger/proc/pay_rumor_referral(datum/quest/Q, gross_reward)
+	var/datum/fund/account = SStreasury.innkeeper_fund
+	if(Q.rumor_referral_issuer)
+		account = SStreasury.get_account(Q.rumor_referral_issuer.resolve())
+	var/fee = round(gross_reward * RUMOR_CONTACT_FEE_PCT)
+	if(istype(account) && fee > 0)
+		SStreasury.mint(account, fee, "Contact Referral Fee - [Q.quest_type]")

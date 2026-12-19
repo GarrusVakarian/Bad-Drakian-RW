@@ -290,6 +290,7 @@
 
 /mob/living/carbon/human/species/familiar/mist_lynx
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Mist Lynx"
 	desc = "A ghostlike lynx, its eyes gleaming like twin moons. It never seems to blink, even when you're not looking."
@@ -312,6 +313,7 @@
 
 /mob/living/carbon/human/species/familiar/rune_rat
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Rune Rat"
 	desc = "This rat leaves fading runes in the air as it twitches. The smell of old paper clings to its fur."
@@ -376,6 +378,7 @@
 
 /mob/living/carbon/human/species/familiar/glimmer_hare
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Glimmer Hare"
 	desc = "A quick, nervy creature. Light bends strangely around its translucent body."
@@ -400,6 +403,7 @@
 
 /mob/living/carbon/human/species/familiar/hollow_antlerling
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Hollow Antlerling"
 	desc = "A dog-sized deer with gleaming hollow antlers that emit flute-like sounds."
@@ -481,6 +485,7 @@
 
 /mob/living/carbon/human/species/familiar/ripplefox
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Ripplefox"
@@ -497,6 +502,7 @@
 
 /mob/living/carbon/human/species/familiar/whisper_stoat
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
+	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	first_night_spells = list(/obj/effect/proc_holder/spell/self/natures_bounty)
 	name = "Whisper Stoat"

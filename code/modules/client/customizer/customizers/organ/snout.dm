@@ -36,6 +36,8 @@
 		/datum/sprite_accessory/snout/front/roundlight,
 		/datum/sprite_accessory/snout/stubby,
 		/datum/sprite_accessory/snout/stubbyalt,
+		/datum/sprite_accessory/snout/shark,
+		/datum/sprite_accessory/snout/orca,
 		)
 
 /datum/customizer/organ/snout/vulpkanin
