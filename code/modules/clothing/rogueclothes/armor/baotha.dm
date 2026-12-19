@@ -218,6 +218,7 @@
 
 /obj/item/clothing/neck/roguetown/gorget/boatha
 	name = "blacksteel collar"
+	allowed_race = COLLAR_RACES_TYPES
 	desc = "Submission to darkness."
 	icon_state = "iwolfcollaralt"
 	armor = ARMOR_ASCENDANT

@@ -932,6 +932,12 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 	if(record && !QDELETED(record.active_collar))
 		say("THIS ONE ALREADY BEARS THEIR PENANCE.")
 		return
+	// Check before stripping the wolf. The sentence must fit when they revert.
+	if(istype(M, /mob/living/carbon/human/species/werewolf))
+		var/mob/living/carbon/human/original = M.stored_mob
+		if(istype(original) && original.wear_neck)
+			say("COLLARING FAILED. THE BOUNTY REMAINS.")
+			return
 	var/obj/item/old_neck_item = M.get_item_by_slot(SLOT_NECK)
 	if(istype(old_neck_item, /obj/item/clothing/neck/roguetown/collar/prisoner))
 		say("THIS ONE ALREADY BEARS THEIR PENANCE.")
