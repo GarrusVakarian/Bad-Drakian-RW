@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "You can no longer pin someone underwater. Going underwater breaks an active tackle pin."
