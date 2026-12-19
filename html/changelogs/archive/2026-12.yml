@@ -1378,3 +1378,4 @@
   - bugfix: Fixed cutting gags free and the message shown when removing them by hand.
   - balance: You can no longer pin someone underwater. Going underwater breaks an
       active tackle pin.
+  - sound: Lowered the shared Gnoll, werewolf and familiar sniff sound by 50%.
