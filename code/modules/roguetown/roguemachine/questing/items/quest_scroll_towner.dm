@@ -13,7 +13,7 @@
 		if(Q.quest_giver_name && Q.quest_giver_name == user.real_name)
 			to_chat(user, span_warning("You cannot take a contract you yourself issued. Put it in another's hands."))
 			return
-		if(!SStreasury.has_account(user))
+		if(!istype(SStreasury.get_account(user), /datum/fund))
 			to_chat(user, span_warning("No account on record - register with a Nervelock before taking a contract."))
 			return
 		if(!Q.can_claim(user))
