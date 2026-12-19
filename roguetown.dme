@@ -2152,6 +2152,7 @@
 #include "code\modules\jobs\job_types\roguetown\adventurer\types\wretch\plaguebearer.dm"
 #include "code\modules\jobs\job_types\roguetown\adventurer\types\wretch\poacher.dm"
 #include "code\modules\jobs\job_types\roguetown\adventurer\types\wretch\pyromaniac.dm"
+#include "code\modules\jobs\job_types\roguetown\adventurer\types\wretch\spellsword.dm"
 #include "code\modules\jobs\job_types\roguetown\adventurer\types\wretch\vigilante.dm"
 #include "code\modules\jobs\job_types\roguetown\adventurer\types\wretch\wildwitch.dm"
 #include "code\modules\jobs\job_types\roguetown\adventurer\types\wretch\wretchedtoiler.dm"
