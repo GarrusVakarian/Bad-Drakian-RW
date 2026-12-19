@@ -50,16 +50,22 @@
 		.rp-board .rp-description { font-family: Verdana, sans-serif; font-size: 13px; line-height: 1.55; }
 		</style>
 	"})
-	popup.set_content(roleplay_board_content(owner, !!owner?.roleplay_ad))
+	popup.set_content(roleplay_board_content(!!owner, owner || isnewplayer(mob)))
 	popup.open()
 
-/proc/roleplay_board_content(can_edit, has_ad)
+/proc/roleplay_board_content(can_edit, can_save)
 	var/list/content = list("<div class='rp-board'>", "<p>Browse this round's ads. Click a character's name or <b>View Examine</b> to learn more about them.</p>", "<div class='rp-actions'>")
 	if(can_edit)
-		content += "<a class='rp-button rp-primary' href='?_src_=roleplay_board;action=edit'>[has_ad ? "Edit your ad" : "Set your ad"]</a>"
+		content += "<a class='rp-button rp-primary' href='?_src_=roleplay_board;action=edit'>Set temporary ad</a>"
+	else if(can_save)
+		content += "<span class='rp-button' style='opacity:0.55' title='Join the round to post a temporary ad.'>Set temporary ad</span>"
+	if(can_save)
+		content += "<a class='rp-button' href='?_src_=roleplay_board;action=permanent'>Set permanent ad</a>"
 	content += "<a class='rp-button' href='?_src_=roleplay_board;action=refresh'>Refresh</a></div>"
 	if(can_edit)
 		content += "<p>Tell people where to find you, what you're up to, how they can join in, or what kind of roleplay you're looking for.</p>"
+	else if(can_save)
+		content += "<p>Join the round to post a temporary ad. A permanent ad posts automatically when your selected character spawns.</p>"
 	if(length(GLOB.roleplay_ads))
 		for(var/mob_id in GLOB.roleplay_ads)
 			content += GLOB.roleplay_ads[mob_id]

@@ -143,7 +143,7 @@
 	character.roleplay_ad_slot = default_slot
 	character.roleplay_ad_owner = account_preferences.parent?.ckey
 
-/datum/preferences/form_customization/proc/edit_champion_profile(mob/user, action)
+/datum/preferences/form_customization/proc/edit_champion_profile(mob/user, action, reopen_form = TRUE)
 	if(!gallery_form || !owns_customization(user))
 		return
 	var/datum/champion_profile/profile = get_champion_profile()
@@ -200,8 +200,10 @@
 	var/static/list/song_extensions = list("mp3")
 	if(action == "ooc_extra" && value && !valid_headshot_link(user, value, FALSE, song_extensions))
 		return
+	var/previous_value = profile.vars[field]
 	profile.vars[field] = value
 	if(!save_character())
+		profile.vars[field] = previous_value
 		to_chat(user, span_warning("Could not save [label]."))
 		return
 	if(action == "roleplay_ad" && ishuman(user))
@@ -212,4 +214,6 @@
 			owner.publish_roleplay_ad()
 	log_game("[user] changed [gallery_form] profile field [field].")
 	account_preferences.refresh_character_gallery(values_changed = FALSE)
-	show_champion_form(user)
+	if(reopen_form)
+		show_champion_form(user)
+	return TRUE

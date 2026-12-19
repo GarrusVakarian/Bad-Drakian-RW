@@ -217,8 +217,13 @@ GLOBAL_LIST_EMPTY(respawncounts)
 			switch(href_list["action"])
 				if("refresh")
 					view_roleplay_ads()
-				if("edit")
-					if(roleplay_ad_set())
+				if("edit", "permanent")
+					if(inprefs)
+						return
+					inprefs = TRUE
+					var/updated = href_list["action"] == "edit" ? roleplay_ad_set() : roleplay_ad_save()
+					inprefs = FALSE
+					if(updated)
 						view_roleplay_ads()
 			return
 

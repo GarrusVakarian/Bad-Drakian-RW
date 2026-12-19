@@ -302,9 +302,11 @@
 	if(P.character_gallery_generation != generation || P.default_slot != ad_slot || P.gnoll_prefs != src)
 		to_chat(user, span_warning("Your character slot changed. Reopen Gnoll Customization to edit its ad."))
 		return FALSE
-	new_ad = copytext(new_ad, 1, MAX_MESSAGE_LEN + 1)
+	new_ad = copytext_char(new_ad, 1, MAX_MESSAGE_LEN + 1)
+	var/previous_ad = roleplay_ad
 	roleplay_ad = length(trim(new_ad)) ? new_ad : null
 	if(!P.save_gnoll_customization())
+		roleplay_ad = previous_ad
 		to_chat(user, span_warning("Could not save the gnoll roleplay ad."))
 		return FALSE
 	if(ishuman(user))
@@ -646,7 +648,7 @@
 	if(!istext(roleplay_ad))
 		roleplay_ad = null
 	else
-		roleplay_ad = copytext(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
+		roleplay_ad = copytext_char(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
 	S["gnoll_flavortext"]			>> flavortext
 	S["gnoll_ooc_notes"]			>> ooc_notes
 	S["gnoll_ooc_extra"]			>> ooc_extra

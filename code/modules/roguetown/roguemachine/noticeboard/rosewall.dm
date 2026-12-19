@@ -207,23 +207,7 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 		if("set_temporary_ad")
 			H.client.roleplay_ad_set()
 		if("set_renewing_ad")
-			var/datum/preferences/P = H.client.prefs
-			if(!P)
-				return FALSE
-			var/mob/living/carbon/human/owner = H.roleplay_board_owner()
-			if(!owner || owner.roleplay_ad_owner != H.ckey || owner.roleplay_ad_slot != P.default_slot)
-				to_chat(H, span_warning("Select this character's slot in Character Setup before changing its renewing ad."))
-				return FALSE
-			switch(owner.roleplay_ad_form)
-				if(GALLERY_FORM_GNOLL)
-					if(!P.gnoll_prefs)
-						return FALSE
-					P.gnoll_prefs.edit_roleplay_ad(H)
-				if(GALLERY_FORM_DRAGON, GALLERY_FORM_FAMILIAR, GALLERY_FORM_WEREWOLF)
-					var/datum/preferences/form_customization/form = P.get_gallery_customization(owner.roleplay_ad_form)
-					form.edit_champion_profile(H, "roleplay_ad")
-				else
-					P.edit_roleplay_ad(H)
+			H.client.roleplay_ad_save()
 		else
 			return FALSE
 	return TRUE
