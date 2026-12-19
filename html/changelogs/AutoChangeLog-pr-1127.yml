@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "The mouth-targeting shortcut takes 4 seconds, or 1 second if the target is yielding or compliant. Removing a gag by hand takes 5 seconds on yourself and 3 seconds on someone else."
-  - bugfix: "Fixed cutting gags free and the message shown when removing them by hand."
