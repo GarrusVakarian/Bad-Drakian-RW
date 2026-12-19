@@ -1,0 +1,4 @@
+author: "Colfer1"
+delete-after: True
+changes:
+  - rscadd: "Adds a crafting recipe for the construct self service skill exhibitor"
