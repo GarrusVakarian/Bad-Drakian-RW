@@ -15,7 +15,7 @@
 		STATKEY_CON = 1,
 		STATKEY_WIL = 1,
 	)
-	subclass_spellpoints = 16
+	subclass_spellpoints = 14
 	subclass_skills = list(
 		/datum/skill/misc/climbing = SKILL_LEVEL_EXPERT,
 		/datum/skill/combat/shields = SKILL_LEVEL_JOURNEYMAN,
@@ -30,14 +30,14 @@
 
 /datum/outfit/job/roguetown/wretch/spellsword/pre_equip(mob/living/carbon/human/H)
 	..()
-	to_chat(H, span_warning("You are skilled in both the arcyne art and the art of the blade. Make them pay for casting you out."))
+	to_chat(H, span_warning("You are skilled in both the arcyne arts and the art of the blade. Make them pay for casting you out."))
 	head = /obj/item/clothing/head/roguetown/helmet/kettle
 	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants
 	armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat
 	cloak = /obj/item/clothing/cloak/stabard/dungeon
 	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson
 	backl = /obj/item/storage/backpack/rogue/satchel/short
-	belt = /obj/item/storage/belt/rogue/leather/knifebelt/black/steel
+	belt = /obj/item/storage/belt/rogue/leather
 	gloves = /obj/item/clothing/gloves/roguetown/fingerless_leather
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	neck = /obj/item/clothing/neck/roguetown/coif/heavypadding
