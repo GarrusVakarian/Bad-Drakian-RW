@@ -538,9 +538,9 @@
 			icon_state = "bs_tongsi0"
 
 /obj/item/rogueweapon/hammer/proc/finish_integrity_repair(mob/living/carbon/human/patient, mob/living/repairer, obj/item/bodypart/part, datum/wound/integrity/wound, zone)
-	if(repairer == patient)
+/*	if(repairer == patient)
 		to_chat(repairer, span_warning("I need someone else to hammer this brace into place."))
-		return FALSE
+		return FALSE*/// Lets not guarentee that constructs will never heal, nobody plays artificer
 	var/datum/status_effect/debuff/integrity_rig/brace = patient.has_status_effect(/datum/status_effect/debuff/integrity_rig)
 	if(!brace)
 		to_chat(repairer, span_warning("I need to brace the damaged conduit first."))

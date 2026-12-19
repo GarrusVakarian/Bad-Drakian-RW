@@ -83,6 +83,7 @@
 
 		/datum/supply_pack/rogue/kazengun/kanabo,
 		/datum/supply_pack/rogue/kazengun/ssangsudo,
+		/datum/supply_pack/rogue/kazengun/fallingsun,
 		/datum/supply_pack/rogue/kazengun/haraate,
 		/datum/supply_pack/rogue/kazengun/mentorhat,
 		/datum/supply_pack/rogue/kazengun/mask_full,
