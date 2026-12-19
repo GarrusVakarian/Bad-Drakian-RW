@@ -8,6 +8,8 @@ SUBSYSTEM_DEF(questpool)
 	var/list/recent_takes = list()
 	var/list/event_log = list()
 	var/list/registered_ledgers = list()
+	/// Fixed at map load so moving a ledger cannot change Notorious travel pay.
+	var/turf/notorious_town_origin
 	var/list/kill_count_by_region = list()
 	var/list/evergreen_count_by_region = list()
 	var/list/landmarks_by_type = list()
@@ -16,6 +18,13 @@ SUBSYSTEM_DEF(questpool)
 /datum/controller/subsystem/questpool/Initialize()
 	cache_delivery_area_types()
 	init_quest_factions()
+	for(var/obj/structure/roguemachine/mail/office as anything in SSroguemachine.hermailers)
+		if(office.mailtag == "Mercenary's Guild")
+			notorious_town_origin = get_turf(office)
+			break
+	if(!notorious_town_origin)
+		var/obj/effect/landmark/start/merchant/shop = locate() in GLOB.start_landmarks_list
+		notorious_town_origin = get_turf(shop)
 	for(var/obj/effect/landmark/quest_spawner/landmark as anything in GLOB.quest_landmarks_list)
 		register_landmark(landmark)
 	// Front-load every region to its full target so roundstart has a healthy mix.

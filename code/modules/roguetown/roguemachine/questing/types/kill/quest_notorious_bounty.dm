@@ -147,7 +147,42 @@
 		return 0
 	var/boss_threat = initial(target_mob_type.threat_point) || 0
 	var/goon_threat = (total_spawned_tp > 0) ? total_spawned_tp : tp_budget
-	return (boss_threat * QUEST_NOTORIOUS_BOUNTY_THREAT_MULT) + (goon_threat * QUEST_KILL_THREAT_MULT)
+	// Adjust the posted bounty without changing NPC threat costs or the ghost poll bonuses.
+	var/static/list/difficulty_adjustments = list(
+		QUEST_FACTION_HIGHWAYMAN = -15,
+		QUEST_FACTION_FOREST_GOBLIN = -10,
+		QUEST_FACTION_MOON_GOBLIN = -10,
+		QUEST_FACTION_HELL_GOBLIN = -10,
+		QUEST_FACTION_ORC = 5,
+		QUEST_FACTION_DROW = 10,
+		QUEST_FACTION_LICH_DEADITE = 25,
+	)
+	var/reward = (boss_threat * QUEST_NOTORIOUS_BOUNTY_THREAT_MULT) + (goon_threat * QUEST_KILL_THREAT_MULT)
+	reward += (difficulty_adjustments[faction_id] || 0)
+	if(region == QUEST_REGION_UNDERDARK)
+		reward += 10
+	var/turf/town = SSquestpool.notorious_town_origin
+	if(town && target_turf)
+		// Horizontal tile distance works across z-levels. Underground access is paid separately.
+		var/distance = max(abs(target_turf.x - town.x), abs(target_turf.y - town.y))
+		reward += travel_adjustment(distance)
+	return reward
+
+/datum/quest/kill/notorious_bounty/proc/travel_adjustment(distance)
+	switch(distance)
+		if(0 to 49)
+			return -20
+		if(50 to 74)
+			return -10
+		if(75 to 124)
+			return 0
+		if(125 to 149)
+			return 5
+		if(150 to 174)
+			return 10
+		if(175 to 199)
+			return 15
+	return 20
 
 /datum/quest/kill/notorious_bounty/estimate_mob_count()
 	return 1
