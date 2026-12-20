@@ -49,6 +49,19 @@
 	/// Can select equipment after you spawn in.
 	var/has_loadout = FALSE
 
+/// Keep a sequence of equipment choices with the original client. Finish with default gear on disconnect.
+/datum/outfit/job/roguetown/proc/choose_outfit_option(mob/living/carbon/human/H, client/setup_client, message, title, list/options)
+	if(QDELETED(H) || !H.mind)
+		return
+	if(!setup_client || H.client != setup_client)
+		return options[1]
+	var/choice = input(H, message, title) as anything in options
+	if(QDELETED(H) || !H.mind)
+		return
+	if(!setup_client || H.client != setup_client || isnull(choice))
+		return options[1]
+	return choice
+
 ///Asks for a plain or snouted cut of an otherwise fixed helmet.
 /datum/outfit/job/roguetown/proc/snouthelm_pick(mob/living/carbon/human/H, plain_path, snouted_path)
 	if(!H || !H.mind)

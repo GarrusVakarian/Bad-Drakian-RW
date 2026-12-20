@@ -391,7 +391,8 @@
 				return
 		if(W.melee_attack_chain(src, A, params))
 			return
-		if((A != src || !blocks_combat_self_hits()) && isliving(src))
+		// The primary strike may have destroyed the target.
+		if(!QDELETED(A) && (A != src || !blocks_combat_self_hits()) && isliving(src))
 			var/mob/living/L = src
 			var/obj/item/offh = L.get_inactive_held_item()
 			if(offh && HAS_TRAIT(L, TRAIT_DUALWIELDER) && istype(offh, /obj/item/rogueweapon))//Check if theres even a weapon in the second hand

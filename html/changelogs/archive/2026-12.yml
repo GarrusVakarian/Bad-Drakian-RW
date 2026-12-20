@@ -1417,6 +1417,16 @@
   - rscadd: Adds new pistoleer class to buccaneer. They start with four pistols. The
       original pistoleer has been renamed to "pirate".
   - rscadd: Added gnoll runt class. It's weak. For people who want to lose.
+  _Rarity:
+  - bugfix: Dual-wielding no longer attempts a second strike against destroyed targets.
+  - bugfix: Fixed several character preview errors affecting Exorcists, Atgervi Shamans
+      and Ferentian mercenaries.
+  - bugfix: Fixed issues with HUD action updates, radial menus, meditation replies
+      and the Roleplay Board.
+  - bugfix: Fixed tame animals registering their owners as enemies.
+  - bugfix: Fixed NPC retaliation against ownerless projectiles and improved AI recovery
+      when movement targets disappear.
+  - rscadd: Werewolves can now leave their scent on others, just like gnolls.
   mypingishuge:
   - rscadd: Added the Enable Venomous Bites content toggle. Turn it on to receive
       venom from the Venomous Bite quirk.
@@ -1486,3 +1496,5 @@
   - bugfix: Compatible materials now show their anvil recipes. Swapping a workpiece
       during selection can no longer apply the old choice to its replacement.
   - bugfix: Recipe icons now appear for matching recipes in the autosmither.
+  - bugfix: "Player familiars now show \u201CFamiliar\u201D instead of \u201CUnassigned\u201D\
+      \ on mouse-over."

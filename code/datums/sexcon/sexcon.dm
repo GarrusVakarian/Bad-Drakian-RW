@@ -586,8 +586,8 @@
 			else
 				add_oral_intake_reagent(splashed_user, (source_part & SEX_PART_TAIL_MAW) ? get_tailmaw_fluid() : /datum/reagent/erpjuice/femcum, 2)
 			apply_cum_consumed_buff(splashed_user)
-		if(!oral && user?.dna?.species?.id == "gnoll")
-			splashed_user.has_gnoll_scent_this_round = TRUE
+		if(!oral)
+			splashed_user.apply_beast_scent(user)
 		var/user_redolent = HAS_TRAIT(user, TRAIT_REDOLENT)
 		var/target_redolent = HAS_TRAIT(splashed_user, TRAIT_REDOLENT)
 		if(user_redolent && !target_redolent)
@@ -609,6 +609,13 @@
 	after_ejaculation(consume_charge)
 	if(consume_charge)
 		after_intimate_climax(oral, splashed_user)
+
+/mob/living/carbon/human/proc/apply_beast_scent(mob/living/carbon/human/source)
+	switch(source?.dna?.species?.id)
+		if("gnoll")
+			has_gnoll_scent_this_round = TRUE
+		if("werewolf")
+			has_werewolf_scent_this_round = TRUE
 
 /proc/apply_creampie_drip(mob/living/carbon/human/target, orifice, use_long = FALSE, added_duration = 60 SECONDS, load_color, silent = FALSE)
 	if(!ishuman(target) || QDELETED(target) || !isnum(added_duration) || added_duration <= 0)

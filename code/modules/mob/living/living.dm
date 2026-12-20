@@ -87,7 +87,8 @@
 	if(!new_enemy || new_enemy == src)
 		return
 	add_enemy(new_enemy)
-	enemies[new_enemy] = value
+	if(new_enemy in enemies)
+		enemies[new_enemy] = value
 
 /mob/living/proc/add_enemies(list/new_enemies)
 	for(var/mob/living/new_enemy as anything in new_enemies)
