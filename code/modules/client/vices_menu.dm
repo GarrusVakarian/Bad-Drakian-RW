@@ -36,6 +36,50 @@
 			types += P.granted_virtues
 	return types
 
+/datum/preferences/proc/has_intellectual_background()
+	if(!customization_has_virtues)
+		return FALSE
+	if(istype(virtue_background, /datum/virtue/background/linguist))
+		return TRUE
+	if(/datum/virtue/background/linguist in get_virtue_effective_types(virtue?.type))
+		return TRUE
+	return statpack?.name == "Virtuous" && (/datum/virtue/background/linguist in get_virtue_effective_types(virtuetwo?.type))
+
+/datum/preferences/proc/sanitize_intellectual_languages(list/saved)
+	var/list/result = list()
+	if(!islist(saved))
+		return result
+	var/list/options = intellectual_language_options()
+	for(var/lang in saved)
+		if(istext(lang) && options[lang])
+			result |= lang
+			if(length(result) == 3)
+				break
+	return result
+
+/datum/preferences/proc/available_intellectual_languages()
+	var/list/options = intellectual_language_options()
+	var/list/available = list()
+	var/free_language = origin?.origin_language || extra_language
+	for(var/lang in options)
+		var/path = options[lang]
+		if((path in pref_species.languages) || path == free_language || path == extra_language_1 || path == extra_language_2)
+			continue
+		available += lang
+	return available
+
+/datum/preferences/proc/get_intellectual_languages()
+	if(!has_intellectual_background())
+		return list()
+	return intellectual_languages & available_intellectual_languages()
+
+/datum/preferences/proc/get_intellectual_language_paths()
+	var/list/paths = list()
+	var/list/options = intellectual_language_options()
+	for(var/lang in get_intellectual_languages())
+		paths += options[lang]
+	return paths
+
 /datum/preferences/proc/check_pick_virtue_conflict(pick_type, existing_type, show_message = FALSE, mob/user = null)
 	if(!pick_type || !existing_type)
 		return FALSE
@@ -372,7 +416,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout_12_hex" = loadout_12_hex,
 		"extra_language" = extra_language,
 		"extra_language_1" = extra_language_1,
-		"extra_language_2" = extra_language_2
+		"extra_language_2" = extra_language_2,
+		"intellectual_languages" = intellectual_languages.Copy()
 	)
 
 	// Add to history
@@ -473,6 +518,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	extra_language = snapshot["extra_language"]
 	extra_language_1 = snapshot["extra_language_1"]
 	extra_language_2 = snapshot["extra_language_2"]
+	intellectual_languages = sanitize_intellectual_languages(snapshot["intellectual_languages"])
 
 	// Remove this snapshot from history
 	customization_history.Cut(1, 2)
@@ -569,7 +615,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"loadout_12_hex" = loadout_12_hex,
 		"extra_language" = extra_language,
 		"extra_language_1" = extra_language_1,
-		"extra_language_2" = extra_language_2
+		"extra_language_2" = extra_language_2,
+		"intellectual_languages" = intellectual_languages.Copy()
 	)
 
 /datum/preferences/proc/load_preset(preset_slot)
@@ -781,6 +828,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	loadout_11_hex = preset["loadout_11_hex"]
 	loadout_12_hex = preset["loadout_12_hex"]
 
+	intellectual_languages = sanitize_intellectual_languages(preset["intellectual_languages"])
 	// JSON turns type paths into strings; restore and validate every language slot.
 	for(var/language_slot in list("extra_language", "extra_language_1", "extra_language_2"))
 		var/language_path = string_to_typepath(preset[language_slot])
@@ -1731,6 +1779,19 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			</div>
 			<div style='display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px;'>
 	"}
+
+	if(has_intellectual_background())
+		var/list/selected = get_intellectual_languages()
+		html += "<div class='vice-slot' style='grid-column: 1 / -1;'>"
+		html += "<div class='slot-header'><span class='slot-number'>Intellectual ([length(selected)]/3)</span><span class='slot-cost'>FREE</span></div>"
+		html += "<div class='vice-desc'>Choose up to three bonus languages. Click a selected language to remove it. You can choose any remaining languages on spawn.</div>"
+		html += "<div class='actions'>"
+		for(var/lang_name in available_intellectual_languages())
+			if(lang_name in selected)
+				html += "<a class='btn btn-select' href='byond://?src=\ref[src];language_action=intellectual_remove;lang=[lang_name]'>[lang_name] &times;</a>"
+			else if(length(selected) < 3)
+				html += "<a class='btn' href='byond://?src=\ref[src];language_action=intellectual_add;lang=[lang_name]'>+ [lang_name]</a>"
+		html += "</div></div>"
 
 	// FREE LANGUAGE SLOT
 	var/origin_lang = origin?.origin_language
@@ -2733,10 +2794,27 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				return
 
 	if(href_list["language_action"])
-		// Save state before any language change
-		save_to_history()
-
 		var/action = href_list["language_action"]
+		if(action == "intellectual_add" || action == "intellectual_remove")
+			var/lang = href_list["lang"]
+			if(!has_intellectual_background() || !(lang in available_intellectual_languages()))
+				return
+			var/list/selected = get_intellectual_languages()
+			if(action == "intellectual_add")
+				if(length(selected) >= 3 || (lang in selected))
+					return
+				selected += lang
+			else
+				if(!(lang in selected))
+					return
+				selected -= lang
+			save_to_history()
+			intellectual_languages = selected
+			customization_changed(usr)
+			return
+
+		save_to_history()
+		var/list/reserved = get_intellectual_language_paths()
 
 		// Handle free language
 		if(action == "free_select" || action == "free_change")
@@ -2761,7 +2839,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			)
 			var/list/choices = list("None")
 			for(var/language in selectable_languages)
-				if(language in pref_species.languages || language == extra_language_1 || language == extra_language_2)
+				if((language in pref_species.languages) || (language in reserved) || language == extra_language_1 || language == extra_language_2)
 					continue
 				var/datum/language/a_language = new language()
 				choices[a_language.name] = language
@@ -2815,7 +2893,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 				var/list/choices = list("None")
 				for(var/language in selectable_languages)
-					if(language in pref_species.languages)
+					if((language in pref_species.languages) || (language in reserved))
 						continue
 
 					// Check if already selected in other slot
