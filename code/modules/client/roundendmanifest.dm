@@ -51,7 +51,7 @@
 		</style>
 	"})
 	popup.set_content(roleplay_board_content(!!owner, owner || isnewplayer(mob)))
-	popup.open()
+	popup.open(FALSE)
 
 /proc/roleplay_board_content(can_edit, can_save)
 	var/list/content = list("<div class='rp-board'>", "<p>Browse this round's ads. Click a character's name or <b>View Examine</b> to learn more about them.</p>", "<div class='rp-actions'>")
