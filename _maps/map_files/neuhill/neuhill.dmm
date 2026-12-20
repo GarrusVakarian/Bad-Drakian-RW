@@ -29998,6 +29998,10 @@
 /obj/structure/fluff/railing/corner,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/outdoors/town/rockhill)
+"gIv" = (
+/obj/effect/landmark/events/haunts/goblins_only,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/bograt/north)
 "gah" = (
 /obj/structure/table/wood{
 	icon_state = "largetable";
@@ -68695,7 +68699,7 @@
 /mob/living/simple_animal/hostile/retaliate/rogue/infernal/hellhound{
 	wander = 0
 	},
-/obj/effect/landmark/events/haunts,
+/obj/effect/landmark/events/haunts/no_goblins,
 /turf/open/floor/rogue/greenstone,
 /area/rogue/under/dungeon/wizarddungeon)
 "ocu" = (
@@ -291227,7 +291231,7 @@ lOV
 rNO
 qxd
 qxd
-ljM
+gIv
 qxd
 lOV
 qxd
