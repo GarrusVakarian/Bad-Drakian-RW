@@ -64,7 +64,7 @@
 		penis_organ.Remove(target)
 		penis_organ.forceMove(drop_turf)
 		if(chest && !chest.has_wound(/datum/wound/cbt))
-			chest.add_wound(/datum/wound/cbt)
+			chest.add_panel_wound(/datum/wound/cbt)
 	else if(penis_organ)
 		// Cock-only: device and organ torn free together.
 		if(action_type == "pull")
@@ -83,7 +83,7 @@
 			target.visible_message(span_userdanger("With a vicious final corkscrew, [target]'s spiked [get_chastity_device_name(target)] wrenches itself entirely loose — tearing free of [target.p_their()] body and leaving nothing but ruin."))
 		playsound_erp(drop_turf, pick('modular/sound/masomoans/agony/CBTScreamFemale1.ogg', 'modular/sound/masomoans/agony/CBTScreamFemale2.ogg'), 85, FALSE, 2, travel = SOUND_TRAVEL_LEAKING)
 		target.add_splatter_floor(drop_turf)
-		chest.add_wound(/datum/wound/cbt)
+		chest.add_panel_wound(/datum/wound/cbt)
 	else
 		return // No qualifying anatomy found; nothing to tear.
 
