@@ -32,6 +32,7 @@
 		/datum/advclass/gnoll/knight,
 		/datum/advclass/gnoll/templar,
 		/datum/advclass/gnoll/shaman,
+		/datum/advclass/gnoll/runt,
 	)
 
 /datum/job/roguetown/gnoll/after_spawn(mob/living/L, mob/M, latejoin = TRUE)
