@@ -23,25 +23,25 @@ SUBSYSTEM_DEF(cooking)
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/cooking/proc/init_recipes()
-	for(var/R in typesof(/datum/food_recipe) - /datum/food_recipe)
-		var/datum/food_recipe/recipe = new R()
-		if(!recipe.base_item) 
+	for(var/recipe_path in typesof(/datum/food_recipe) - /datum/food_recipe)
+		var/datum/food_recipe/recipe = new recipe_path()
+		if(!recipe.base_item || !length(recipe.ingredients))
 			continue
-		if(!recipe_index[recipe.base_item])
-			recipe_index[recipe.base_item] = list()
-		recipe_index[recipe.base_item] += recipe
+		for(var/base_path in (islist(recipe.base_item) ? recipe.base_item : list(recipe.base_item)))
+			LAZYADD(recipe_index[base_path], recipe)
 		for(var/requirement in recipe.ingredients)
 			if(ispath(requirement, /datum/reagent))
 				if(!reagent_ingredient_index[requirement])
 					reagent_ingredient_index[requirement] = list()
 				reagent_ingredient_index[requirement] |= recipe
 				continue
-			if(!ispath(requirement, /obj/item))
-				continue
-			for(var/ingredient_type in typesof(requirement))
-				if(!ingredient_index[ingredient_type])
-					ingredient_index[ingredient_type] = list()
-				ingredient_index[ingredient_type] |= recipe
+			for(var/option in (islist(requirement) ? requirement : list(requirement)))
+				if(!ispath(option, /obj/item))
+					continue
+				for(var/ingredient_type in typesof(option))
+					if(!ingredient_index[ingredient_type])
+						ingredient_index[ingredient_type] = list()
+					ingredient_index[ingredient_type] |= recipe
 		if(recipe.result_type && !result_index[recipe.result_type])
 			result_index[recipe.result_type] = recipe
 
@@ -70,18 +70,28 @@ SUBSYSTEM_DEF(cooking)
 	if(ispath(ingredient_type, /obj/item/reagent_containers/food/snacks/grown/berries/rogue/poison))
 		ingredient_type = /obj/item/reagent_containers/food/snacks/grown/berries/rogue
 	for(var/datum/food_recipe/recipe as anything in ingredient_index[ingredient_type])
-		var/list/steps = list()
-		for(var/i in 1 to length(recipe.ingredients))
-			if(!ispath(ingredient_type, recipe.ingredients[i]))
-				continue
-			if(i == 1 && get_recipe_for_base(recipe.base_item, ingredient_type) != recipe)
-				continue
-			steps += "[i]"
-		if(!length(steps))
+		var/list/matching_bases = list()
+		for(var/atom/base_type as anything in (islist(recipe.base_item) ? recipe.base_item : list(recipe.base_item)))
+			var/list/steps = list()
+			for(var/i in 1 to length(recipe.ingredients))
+				var/req = recipe.ingredients[i]
+				if(ispath(req, /datum/reagent))
+					continue
+				var/matches_step = FALSE
+				for(var/option in (islist(req) ? req : list(req)))
+					if(ispath(ingredient_type, option))
+						matches_step = TRUE
+						break
+				if(!matches_step)
+					continue
+				if(i == 1 && get_recipe_for_base(base_type, ingredient_type) != recipe)
+					continue
+				steps += "[i]"
+			if(length(steps))
+				matching_bases += "[html_encode(initial(base_type.name))] at [length(steps) == 1 ? "step" : "steps"] [steps.Join(", ")]"
+		if(!length(matching_bases))
 			continue
-		var/atom/base = recipe.base_item
-		var/step_label = length(steps) == 1 ? "step" : "steps"
-		LAZYADD(uses, "[recipe.get_examine_link()] (add to [html_encode(initial(base.name))] at [step_label] [steps.Join(", ")])")
+		LAZYADD(uses, "[recipe.get_examine_link()] (add to [matching_bases.Join(" or ")])")
 
 	if(ingredient.reagents?.total_volume)
 		var/show_reagents = ingredient.can_show_reagent_names(user)
@@ -97,9 +107,13 @@ SUBSYSTEM_DEF(cooking)
 			for(var/datum/food_recipe/recipe as anything in recipes)
 				if(volume < recipe.ingredients[reagent_type])
 					continue
-				var/atom/base = recipe.base_item
 				var/step = recipe.ingredients.Find(reagent_type)
-				LAZYADD(uses, "[recipe.get_examine_link()] (add [html_encode(recipe.step_label(reagent_type))] to [html_encode(initial(base.name))] at step [step])")
+				if(!step)
+					continue
+				var/list/base_names = list()
+				for(var/atom/base as anything in (islist(recipe.base_item) ? recipe.base_item : list(recipe.base_item)))
+					base_names |= html_encode(initial(base.name))
+				LAZYADD(uses, "[recipe.get_examine_link()] (add [html_encode(recipe.step_label(step))] to [base_names.Join(" or ")] at step [step])")
 	if(length(uses) == 1)
 		LAZYADD(hints, span_smallnotice("Used in [uses[1]]."))
 	else if(length(uses))
@@ -123,6 +137,7 @@ SUBSYSTEM_DEF(cooking)
 				direct_ingredient_hints[item_type] = list()
 			direct_ingredient_hints[item_type] |= instruction
 
+/// Returns the recipe that the ingredient starts on the base. When several fit, the one asking for the closest type wins.
 /datum/controller/subsystem/cooking/proc/get_recipe(obj/item/base, obj/item/ingredient)
 	return get_recipe_for_base(base.type, ingredient.type, ingredient.reagents)
 
@@ -130,16 +145,24 @@ SUBSYSTEM_DEF(cooking)
 	if(!recipe_index[base_type])
 		return null
 
-	for(var/datum/food_recipe/R in recipe_index[base_type])
-		var/first_req = R.ingredients[1]
+	var/datum/food_recipe/best_recipe
+	var/best_score = 0
+	for(var/datum/food_recipe/recipe as anything in recipe_index[base_type])
+		var/first_req = recipe.ingredients[1]
+		var/score = 0
 		if(ispath(first_req, /datum/reagent))
-			var/amt = R.ingredients[first_req]
+			var/amt = recipe.ingredients[first_req]
 			if(ingredient_reagents?.has_reagent(first_req, amt))
-				return R
-		else if(ispath(ingredient_type, first_req))
-			return R
+				score = 1
+		else
+			for(var/option in (islist(first_req) ? first_req : list(first_req)))
+				if(ispath(ingredient_type, option))
+					score = max(score, length("[option]"))
+		if(score > best_score)
+			best_recipe = recipe
+			best_score = score
 
-	return null
+	return best_recipe
 
 /// Describe existing item transformations without adding any executable cooking recipes.
 /datum/controller/subsystem/cooking/proc/init_preparation_recipes()
@@ -158,6 +181,8 @@ SUBSYSTEM_DEF(cooking)
 			var/intent = initial(source.slice_bclass) == BCLASS_CHOP ? "CHOP" : "CUT"
 			add_preparation_recipe(source, initial(source.slice_path), "Slice it on a table with a short blade using [intent] intent.", initial(source.slices_num))
 		add_preparation_recipe(source, initial(source.dried_type), "Dry it on a drying rack.")
+		add_preparation_recipe(source, initial(source.boiled_type), "Boil it in a pot of boiling water over a hearth or campfire.")
+		add_preparation_recipe(source, initial(source.smoked_type), "Smoke it in a smoker.")
 
 /datum/controller/subsystem/cooking/proc/add_preparation_recipe(source, result, instruction, amount = 1)
 	if(!ispath(result, /obj/item/reagent_containers/food/snacks) || source == result || result_index[result])
@@ -219,11 +244,7 @@ SUBSYSTEM_DEF(cooking)
 		/obj/item/reagent_containers/food/snacks/grown/berries/rogue,
 		/obj/item/reagent_containers/food/snacks/chocolate,
 	), "Knead it into butter dough on a table to prepare a <b>flavored loaf</b>.")
-	add_direct_ingredient_hint(list(
-		/obj/item/reagent_containers/food/snacks/grown/fruit/plum,
-		/obj/item/reagent_containers/food/snacks/grown/fruit/tangerine,
-		/obj/item/reagent_containers/food/snacks/chocolate,
-	), "Mix it into sliced butter dough on a table to prepare <b>flavored biscuits</b>.")
+
 	add_direct_ingredient_hint(list(
 		/obj/item/reagent_containers/food/snacks/grown/fruit/tangerine,
 		/obj/item/reagent_containers/food/snacks/grown/fruit/plum,

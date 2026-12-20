@@ -1,12 +1,14 @@
 /datum/food_recipe
 	abstract_type = /datum/food_recipe
 	var/name = "Generic Recipe"
-	/// What item is used to start a recipe, e.g a piece of raw steak
+	/// What item is used to start a recipe, e.g a piece of raw steak. Can be a list if several items work
 	var/base_item = null
-	/// Ingredients in order of completion
+	/// Ingredients in order of completion. A nested list means any one of its items works. Give reagents an amount, and tools COOKSTEP_TOOL
 	var/list/ingredients = list()
 	/// Resulting item
 	var/result_type = null
+	/// How many of the resulting item are made. Only used when needs_cooking is FALSE
+	var/result_amount = 1
 	/// Whether or not this needs to be cooked
 	var/needs_cooking = FALSE
 	/// How long it takes to add items
@@ -20,13 +22,35 @@
 
 // Recipe links/step labels adapted from WeNeedMorePhoron, Azure-Peak/Azure-Peak PR #7567 (AGPL-3.0).
 // https://github.com/Azure-Peak/Azure-Peak/pull/7567
-/datum/food_recipe/proc/step_label(entry)
-	if(ispath(entry, /datum/reagent))
-		var/datum/reagent/reagent = entry
-		var/amount = ingredients[entry]
-		return "[amount] [UNIT_FORM_STRING(amount)] of [initial(reagent.name)]"
-	var/atom/ingredient = entry
-	return initial(ingredient.name)
+/// Returns how closely an item fits the given step, or 0 if it does not fit. Higher means a closer type.
+/datum/food_recipe/proc/step_match(step, obj/item/ingredient)
+	if(step > length(ingredients))
+		return 0
+	var/requirement = ingredients[step]
+	if(ispath(requirement, /datum/reagent))
+		return ingredient.reagents?.has_reagent(requirement, ingredients[requirement]) ? 1 : 0
+	var/best_score = 0
+	for(var/option in (islist(requirement) ? requirement : list(requirement)))
+		if(istype(ingredient, option))
+			best_score = max(best_score, length("[option]"))
+	return best_score
+
+/// Returns TRUE if the given step uses a tool, which is not used up.
+/datum/food_recipe/proc/step_is_tool(step)
+	var/requirement = ingredients[step]
+	return ispath(requirement, /obj/item) && ingredients[requirement] == COOKSTEP_TOOL
+
+/// Returns a readable name for what the given step needs.
+/datum/food_recipe/proc/step_label(step)
+	var/requirement = ingredients[step]
+	if(ispath(requirement, /datum/reagent))
+		var/datum/reagent/needed_reagent = requirement
+		var/amount = ingredients[requirement]
+		return "[amount] [UNIT_FORM_STRING(amount)] of [initial(needed_reagent.name)]"
+	var/list/option_names = list()
+	for(var/atom/option as anything in (islist(requirement) ? requirement : list(requirement)))
+		option_names |= initial(option.name)
+	return english_list(option_names, and_text = " or ")
 
 /datum/food_recipe/proc/get_examine_link(label)
 	return "<a href='byond://?src=[REF(src)];show_recipe=1'>[html_encode(label || name)]</a>"
@@ -36,7 +60,13 @@
 	if(!href_list["show_recipe"] || !usr?.client)
 		return
 	// Only the persistent recipes registered by the cooking subsystem can serve pages.
-	if(!(src in SScooking?.recipe_index[base_item]) && !(src in SScooking?.preparation_recipes))
+	var/is_registered = (src in SScooking?.preparation_recipes)
+	if(!is_registered && base_item)
+		for(var/base_path in (islist(base_item) ? base_item : list(base_item)))
+			if(src in SScooking?.recipe_index[base_path])
+				is_registered = TRUE
+				break
+	if(!is_registered)
 		return
 	var/datum/browser/popup = new(usr, "food_recipe", name, 650, 650)
 	popup.set_content(generate_html(usr))
@@ -45,27 +75,29 @@
 /datum/food_recipe/proc/generate_html(mob/user)
 	var/html = "<h2>[name]</h2>"
 
-	var/atom/base = base_item
-	if(base)
-		html += "<p><b>Start with:</b> [food_recipe_icon(base, user)] [item_recipe_label(base)]</p>"
+	if(base_item)
+		var/list/base_labels = list()
+		for(var/atom/base as anything in (islist(base_item) ? base_item : list(base_item)))
+			base_labels += "[food_recipe_icon(base, user)] [item_recipe_label(base)]"
+		html += "<p><b>Start with:</b> [english_list(base_labels, and_text = " or ")]</p>"
 
 	if(length(ingredients))
 		html += "<p>Prepare the ingredients on a table.</p>"
 		html += "<h3>Then add, in order:</h3><ul>"
-		for(var/i in 1 to length(ingredients))
-			var/entry = ingredients[i]
-			if(ispath(entry, /datum/reagent))
-				var/amt = ingredients[entry]
-				var/datum/reagent/R = entry
-				html += "<li>[amt] [UNIT_FORM_STRING(amt)] of [initial(R.name)]</li>"
-			else
-				var/atom/A = entry
-				html += "<li>[food_recipe_icon(A, user)] [item_recipe_label(A)]</li>"
+		for(var/step in 1 to length(ingredients))
+			var/requirement = ingredients[step]
+			if(ispath(requirement, /datum/reagent))
+				html += "<li>[step_label(step)]</li>"
+				continue
+			var/list/option_labels = list()
+			for(var/atom/option as anything in (islist(requirement) ? requirement : list(requirement)))
+				option_labels += "[food_recipe_icon(option, user)] [item_recipe_label(option)]"
+			html += "<li>[english_list(option_labels, and_text = " or ")][step_is_tool(step) ? " (not used up)" : ""]</li>"
 		html += "</ul>"
 
 	var/atom/result = result_type
 	if(result)
-		html += "<p><b>Produces:</b> [food_recipe_icon(result, user)] [initial(result.name)]</p>"
+		html += "<p><b>Produces:</b> [food_recipe_icon(result, user)] [result_amount > 1 ? "[result_amount] x " : ""][initial(result.name)]</p>"
 		var/result_details = describe_food_result(result)
 		if(result_details)
 			html += result_details
@@ -95,7 +127,6 @@
 /// Read-only pages generated from item variables, never used by food assembly.
 /datum/food_recipe/preparation
 	var/instruction
-	var/result_amount = 1
 
 /datum/food_recipe/preparation/generate_html(mob/user)
 	var/atom/base = base_item

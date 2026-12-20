@@ -941,11 +941,11 @@
 /// (follow_target / guard_turf / enemies / target) instead of ai_controller blackboard keys.
 /obj/effect/proc_holder/spell/invoked/minion_order/lesser_dryad
 	name = "Order Dryad"
+	recharge_time = 3 SECONDS
 	desc = "Command your lesser dryad. Cast and click yourself to follow, a tile to guard there, or an enemy to attack."
 	faction_ordering = FALSE
 
-/obj/effect/proc_holder/spell/invoked/minion_order/lesser_dryad/process_minions(order_type, turf/target_location, mob/living/target, faction_tag)
-	var/mob/living/carbon/human/caster = usr
+/obj/effect/proc_holder/spell/invoked/minion_order/lesser_dryad/process_minions(order_type, turf/target_location, mob/living/target, faction_tag, mob/living/carbon/human/caster)
 	if(!caster?.mind)
 		return
 	var/mob/living/simple_animal/hostile/retaliate/rogue/fae/dryad/lesser/D = null

@@ -1,13 +1,13 @@
 /datum/round_event_control/worldsiege/goblin
 	name = "Goblin Siege"
 	typepath = /datum/round_event/worldsiege/goblin
-	weight = 10
+	weight = 0
 	max_occurrences = 1
 	min_players = 10
 	todreq = null
 	earliest_start = 35 MINUTES
 	tags = list(TAG_HAUNTED, TAG_COMBAT, TAG_RAID)
-	track = EVENT_TRACK_RAIDS
+	track = null
 
 	raid_text = "The goblin horde approaches."
 

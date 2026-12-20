@@ -1384,3 +1384,105 @@
   - sound: Lowered the shared Gnoll, werewolf and familiar sniff sound by 50%.
   - bugfix: The Baron can now recruit Vanguards as Wardens.
   - bugfix: Emote target menus no longer reveal invisible characters you can't see.
+2026-12-20:
+  Battlezoz:
+  - rscadd: Adds 131 new cooking recipes
+  - rscadd: Adds 62 new drinks, please review original PR for more details
+  - rscadd: Adds the smoker from Ratwood, ported from Azure Peak
+  - rscadd: Adds 16 new crops, with seeds and spores sold by the merchant. They have
+      stockpile slots and are affected by blockades.
+  - rscadd: Boars and hogs now drop can now provide rib racks when butchered, and
+      swordfish can be caught.
+  - qol: You can cook four foods at a time in a frypan
+  - qol: Adds the bakers trough from RW, ported over from AP; lets you make 20 dough
+      from one fill
+  - qol: Washing rice speed now scales with your cooking skill
+  - rscdel: Replaced the plum, tangerine and chocolate biscuits with scones. Add sugar
+      to a butter dough piece
+  GarrusVakarian:
+  - balance: All buccaneers now have expert swords.
+  - balance: The gunner buccaneer now only has expert firearms, down from master.
+  - qol: Each player now has 100 character slots.
+  - rscadd: Spellsword, a wretch version of the Spellblade.
+  - rscadd: Dual shortswords options for the inquisitor inspector.
+  - rscadd: Handmace option for the inquisitor inspector.
+  - rscdel: Removed inquisitor inspector's bracers.
+  - bugfix: Inquisitor inspector's powderflask no longer spawns in an overfull bag.
+  - bugfix: Inquisitor inspector's silver psycross no longer spawns on the floor.
+  - rscadd: You can now buy bullets, grapeshot, powderflasks and volkenmaw cartridges
+      from the smithy's silverface. The merchant can also order them.
+  - balance: The love potion (a roleplaying tool) now costs 150 mammon instead of
+      300 mammon.
+  - bugfix: Nudist wretched toilers can now wear their not-cursed-collar.
+  - rscadd: Adds new pistoleer class to buccaneer. They start with four pistols. The
+      original pistoleer has been renamed to "pirate".
+  - rscadd: Added gnoll runt class. It's weak. For people who want to lose.
+  mypingishuge:
+  - rscadd: Added the Enable Venomous Bites content toggle. Turn it on to receive
+      venom from the Venomous Bite quirk.
+  - qol: Biters get a private chat message when the Venomous Bites setting blocks
+      their venom.
+  - qol: The Content Toggles NEW notice highlights Enable Venomous Bites the first
+      time you open the menu with the notice active.
+  - balance: Traveling Scholar now costs 6 Triumphs instead of 8.
+  - bugfix: Merchants can no longer take Blacksmith's Apprentice through Patchjob.
+  - balance: Dreamwalker, +30 Minutes and +1 Hour each have half their previous weight
+      in Chaos votes.
+  - bugfix: Loose Mana Blooms display when placed in a helmet's cosmetic slot.
+  - qol: (Kroto-Ker) Preview a region and expand its traits to see their effects before
+      choosing your homeland.
+  - bugfix: Correct Gronn's Battle Cry description to show its 5-minute duration and
+      both pain bonuses.
+  - qol: Choose chest piercings under Breasts in character setup.
+  - rscadd: Flat, Pecs and Pecs (Nippleless) can now wear rings and beads.
+  - rscadd: You can now set Egg layer to After Impregnation to start forming eggs
+      after your first pregnancy.
+  - bugfix: Fresh waterskins can be filled and poured from immediately.
+  - bugfix: Milk waterskins start corked. Cheesemakers now start with one in their
+      backpack.
+  - qol: "Abyssor\u2019s summoned Mossback follows you peacefully, even under attack.\
+      \ Use Order Minions to recall it, move it, focus one enemy or toggle aggression."
+  - qol: Order Minions has a one-second base cooldown. Shift-click the spell for controls.
+  - bugfix: "Changing one minion\u2019s stance no longer interrupts other minions\u2019\
+      \ orders. Knowing a specialized order no longer prevents Call Mossback from\
+      \ granting Order Minions."
+  - rscadd: Stews and porridges grant snack and meal buffs once you eat at least a
+      quarter of an ingredient's worth. Eat more for a longer bonus. Examine a bowl
+      to see its bonuses.
+  - qol: Open the Roleplay Board from the character sheet or OOC to browse ads and
+      set temporary or permanent ads.
+  - qol: "Each roleplay ad has a View Examine button beside the character\u2019s name."
+  - qol: Click a roleplay ad notification to open the board.
+  - bugfix: Werewolves edit their wolf ad instead of their human ad through the board
+      and Rosewall.
+  - bugfix: Wooden and reinforced windows show the right daylight sprites when built
+      or repaired. Brick windows stay visible during the day.
+  - bugfix: Cats can no longer kill a rat that escaped their reach or went into a
+      bag during the chase.
+  - admin: Fixed an error when using Restore Ghost Character after observing from
+      the lobby.
+  - server: Reduced repeated work during rain, tracking, stress checks, speech and
+      daylight changes.
+  - server: Fixed lingering references after NPCs despawn, projectiles hit, temporary
+      effects end or players observe from the lobby.
+  - server: Garbage collection now logs forced deletions and slow passes over 50 ms
+      in qdel.log.
+  - rscdel: Temporarily removed Skeleton Siege, Goblin Siege and Skeleton Omen from
+      random events.
+  - map: Moved a possible Gob Invasion portal from the Abandoned Wizard Tower to the
+      noose south of Vanguard Gate on both maps. Removed the town basement and graveyard
+      from Neuhill's Gob Invasion locations.
+  - balance: Gnoll Stalk takes four seconds to charge, slows movement while charging
+      and is interrupted by hits.
+  - qol: Gnolls can climb and open doors without losing Stalk.
+  - bugfix: In-chat AHelp PM replies now appear in ticket history. Quick reply sends
+      directly to the linked ticket.
+  - balance: Jury-Rigged now costs Constructs and Dolls 4 Strength and 4 Speed. It
+      no longer adds stress or lowers Willpower and Fortune.
+  - qol: Dreamwalkers now get a chat hint explaining how to revive a marked corpse
+      or cure a marked deadite.
+  - qol: Anvils and artificer tables now use the crafting browser with search, categories,
+      recipe details and personal pins.
+  - bugfix: Compatible materials now show their anvil recipes. Swapping a workpiece
+      during selection can no longer apply the old choice to its replacement.
+  - bugfix: Recipe icons now appear for matching recipes in the autosmither.

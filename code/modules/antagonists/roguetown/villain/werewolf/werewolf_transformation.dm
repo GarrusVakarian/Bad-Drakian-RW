@@ -312,6 +312,7 @@
 	ADD_TRAIT(W, TRAIT_EXTREME_TEMPERATURE_IMMUNE, TRAIT_GENERIC)
 
 	form?.apply_to_transformation(W, src)
+	carry_form_egg_production(W)
 	W.start_daylight_tracking()
 	set_mob_invisibility(oldinv)
 
@@ -354,6 +355,7 @@
 		curse.ready_to_untransform = FALSE
 		curse.tf_stage = 0
 	mind?.transfer_to(original_body)
+	carry_form_egg_production(original_body, reverting = TRUE)
 	transfer_cursed_collar_to(original_body)
 	transfer_chastity_to(original_body, reverting = TRUE)
 

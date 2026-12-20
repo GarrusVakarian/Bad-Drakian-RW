@@ -95,7 +95,7 @@
 
 		var/datum/component/forging/forging_comp = current_workpiece.GetComponent(/datum/component/forging)
 		if(!forging_comp)
-			ui_interact(user)
+			user.open_station_crafting(src, current_workpiece)
 			return
 
 		advance_multiplier = 1
@@ -166,122 +166,25 @@
 			break
 	return
 
-/obj/machinery/anvil/ui_interact(mob/user, datum/tgui/ui)
-	ui = SStgui.try_update_ui(user, src, ui)
-	if(!ui)
-		ui = new(user, src, "Anvil", "Anvil")
-		ui.open()
+/obj/machinery/anvil/proc/start_recipe(datum/anvil_recipe/recipe, mob/living/user)
+	var/datum/component/forging/forging_comp = current_workpiece.AddComponent(/datum/component/forging, recipe.type)
 
-/obj/machinery/anvil/ui_assets(mob/user)
-	return list(
-		get_asset_datum(/datum/asset/spritesheet/anvil_recipes)
-	)
+	var/quality_value = 1
+	if(istype(current_workpiece, /obj/item/ingot))
+		var/obj/item/ingot/ingot_ref = current_workpiece
+		quality_value = ingot_ref.item_quality
+	else if(istype(current_workpiece, /obj/item/blade))
+		var/obj/item/blade/blade_ref = current_workpiece
+		quality_value = blade_ref.quality
 
-/obj/machinery/anvil/ui_data(mob/user)
-	var/list/data = ..()
-	data["hingot_type"] = current_workpiece?.type
-	return data
+	forging_comp.bar_health = 50 * (quality_value + 1)
+	forging_comp.material_quality += quality_value
+	forging_comp.current_recipe?.track_input_quality(current_workpiece)
+	previous_material_quality = quality_value
 
-/obj/machinery/anvil/ui_static_data(mob/user)
-	var/list/data = ..()
-	var/list/recipes = list()
-	var/datum/asset/spritesheet/spritesheet = get_asset_datum(/datum/asset/spritesheet/anvil_recipes)
-
-	for(var/datum/anvil_recipe/R in GLOB.anvil_recipes)
-		if(R.req_trait && !HAS_TRAIT(user, R.req_trait))
-			continue
-		var/valid_recipe = FALSE
-
-		if(current_workpiece)
-			if((R.req_bar && istype(current_workpiece, R.req_bar)) || (R.req_blade && istype(current_workpiece, R.req_blade)))
-				valid_recipe = TRUE
-		if(!current_workpiece || valid_recipe || (!R.req_bar && !R.req_blade))
-			UNTYPED_LIST_ADD(recipes, list(
-				"name" = R.name,
-				"category" = R.i_type,
-				"req_bar" = R.req_bar,
-				"req_blade" = R.req_blade,
-				"ref" = REF(R),
-				"icon" = spritesheet.icon_class_name(sanitize_css_class_name("recipe_[REF(R)]"))
-			))
-	data["recipes"] = recipes
-	return data
-
-/obj/machinery/anvil/ui_act(action, list/params, datum/tgui/ui)
-	. = ..()
-	if(.)
-		return
-
-	var/mob/user = ui.user
-
-	switch(action)
-		if("choose_recipe")
-			var/datum/anvil_recipe/recipe = locate(params["ref"])
-			if(!istype(recipe))
-				return TRUE
-			var/has_required_item = FALSE
-
-			// Check both bar and blade requirements
-			if(recipe.req_bar && istype(current_workpiece, recipe.req_bar))
-				has_required_item = TRUE
-			if(recipe.req_blade && istype(current_workpiece, recipe.req_blade))
-				has_required_item = TRUE
-
-			if(!has_required_item)
-				return TRUE
-
-			if(recipe.req_trait && !HAS_TRAIT(user, recipe.req_trait))
-				return TRUE
-
-			var/smith_exp = user.get_skill_level(recipe.appro_skill)
-			if(smith_exp < recipe.craftdiff)
-				if(alert(user, "This recipe needs [SSskills.level_names_plain[recipe.craftdiff]] skill.","IT'S TOO DIFFICULT!","CONFIRM","CANCEL") != "CONFIRM")
-					return TRUE
-
-			// Half to check this again because we alert()ed
-			if(!has_required_item)
-				return TRUE
-
-			// Add forging component to the workpiece
-			var/datum/component/forging/existing_forging = current_workpiece.GetComponent(/datum/component/forging)
-			var/recipe_reset = FALSE
-			if(existing_forging)
-				if(alert(user, "This item already has an active recipe ([existing_forging.current_recipe.name]). Change to [recipe.name]?","CHANGE RECIPE?","CONFIRM","CANCEL") != "CONFIRM")
-					return TRUE
-
-				// Remove existing forging component and any quenchable components
-				qdel(existing_forging)
-				var/datum/component/anvil_quenchable/existing_quench = current_workpiece.GetComponent(/datum/component/anvil_quenchable)
-				if(existing_quench)
-					qdel(existing_quench)
-				recipe_reset = TRUE
-
-			// Add forging component to the workpiece
-			if(!existing_forging || recipe_reset)
-				var/datum/component/forging/forging_comp = current_workpiece.AddComponent(/datum/component/forging, recipe.type)
-
-				var/quality_value = 1
-				if(istype(current_workpiece, /obj/item/ingot))
-					var/obj/item/ingot/ingot_ref = current_workpiece
-					quality_value = ingot_ref.item_quality
-				else if(istype(current_workpiece, /obj/item/blade))
-					var/obj/item/blade/blade_ref = current_workpiece
-					quality_value = blade_ref.quality
-
-				forging_comp.bar_health = 50 * (quality_value + 1)
-				forging_comp.material_quality += quality_value
-				forging_comp.current_recipe?.track_input_quality(current_workpiece)
-				previous_material_quality = quality_value
-
-
-			ui.close()
-
-			// if we have a hammer in our hand, start working immediately
-			var/obj/item/rogueweapon/hammer/hammer = usr.get_active_held_item()
-			if(istype(hammer))
-				attackby(hammer, user)
-
-			return TRUE
+	var/obj/item/rogueweapon/hammer/hammer = user.get_active_held_item()
+	if(istype(hammer))
+		attackby(hammer, user)
 
 /obj/machinery/anvil/attack_hand(mob/user, params)
 	if(current_workpiece)

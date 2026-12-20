@@ -260,7 +260,7 @@
 			to_chat(wife, span_love("I feel a strange surge of warmth inside me... Am I pregnant?"))
 			wife.mpreg = TRUE
 			record_round_statistic(STATS_IMPREGNATIONS)
-			wife.start_impregnation_lactation()
+			wife.start_impregnation_production()
 		else
 			wife.mpreg_chance = min(prob_for_impreg + IMPREG_PROB_INCREMENT, IMPREG_PROB_MAX)
 
@@ -279,12 +279,19 @@
 	if(prob(chance))
 		if(reproductive_organ.be_impregnated(src))
 			record_round_statistic(STATS_IMPREGNATIONS)
-			receiver.start_impregnation_lactation()
+			receiver.start_impregnation_production()
 		return IMPREG_PROB_DEFAULT
 	return min(chance + IMPREG_PROB_INCREMENT, IMPREG_PROB_MAX)
 
-/// Only affects breasts set to lactate after impregnation, and only the ones present right now
-/mob/living/carbon/human/proc/start_impregnation_lactation()
+/// A new pregnancy can activate either organ independently, including a tailmaw pregnancy.
+/mob/living/carbon/human/proc/start_impregnation_production()
+	var/obj/item/organ/vagina/womb = getorganslot(ORGAN_SLOT_VAGINA)
+	if(womb?.egg_settings && womb.egg_settings["awaiting_impregnation"])
+		womb.egg_settings["awaiting_impregnation"] = FALSE
+		womb.next_egg_time = 0
+		womb.process_egg_production()
+		to_chat(src, span_love("I feel something stirring within my womb... I can feel eggs beginning to form."))
+
 	var/obj/item/organ/breasts/breasts = has_breasts()
 	if(!breasts?.lactates_on_impregnation)
 		return

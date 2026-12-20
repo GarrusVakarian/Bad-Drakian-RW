@@ -1,6 +1,11 @@
 // Oviposition - egg forming organs (ovipositors and egg-laying wombs) and eggs implanted into hosts.
 // Implementation lives in modular_rmh/code/modules/oviposition.
 
+// Keep 0 and 1 compatible with the saved egg_layer toggle.
+#define EGG_LAYER_DISABLED 0
+#define EGG_LAYER_ENABLED 1
+#define EGG_LAYER_AFTER_IMPREGNATION 2
+
 /// Most eggs an organ can hold in a clutch.
 #define OVI_EGG_MAX_CLUTCH 6
 /// Default clutch size for new characters.
