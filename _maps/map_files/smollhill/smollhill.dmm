@@ -361,10 +361,10 @@
 /area/rogue/under/dungeon/wizarddungeon)
 "abm" = (
 /obj/structure/leyline_crystal/tamed,
-/turf/open/floor/rogue/grass/nospawn{
+/turf/open/floor/rogue/cobblerock/nospawn{
 	no_map_generation = 1
 	},
-/area/rogue/outdoors/rtfield/rockhill)
+/area/rogue/outdoors/bograt/north)
 "abn" = (
 /obj/machinery/gear_painter{
 	density = 0
@@ -177323,7 +177323,7 @@ cuM
 cuM
 rtg
 fPd
-lOV
+abm
 ljM
 lOV
 fPd
@@ -178197,7 +178197,7 @@ thr
 uaL
 qvR
 kTN
-abm
+abd
 abi
 xvN
 wMB
