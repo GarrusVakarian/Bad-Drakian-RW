@@ -1008,7 +1008,7 @@
 /mob/living/carbon/human/proc/retaliate(mob/living/L)
 	if(!wander)
 		wander = TRUE
-	if(L == src)
+	if(!isliving(L) || QDELETED(L) || L == src)
 		return
 	if(mode != NPC_AI_OFF)
 		if(L.alpha == 0 && L.rogue_sneaking)
