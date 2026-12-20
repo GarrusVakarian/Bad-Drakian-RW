@@ -337,6 +337,9 @@
 	log_combat(user, C, "limb chewed [sublimb_grabbed] ")
 
 /mob/living/carbon/human/proc/inject_bite_venom(mob/living/carbon/target)
+	if(HAS_TRAIT_FROM(src, TRAIT_VENOMOUS, TRAIT_VIRTUE) && (target.client || target.mind?.key) && !target.client?.prefs?.venomous_bites)
+		to_chat(src, span_warning("My venom has no effect on them."))
+		return FALSE
 	if(bite_venom == /datum/reagent/consumable/ethanol/beer/emberwine)
 		var/mob/living/carbon/human/recipient = target
 		if(!istype(recipient) || !recipient.sexcon || !recipient.client?.prefs?.sexable)

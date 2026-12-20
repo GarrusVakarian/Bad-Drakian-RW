@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Box,
   Button,
   Dropdown,
   Input,
@@ -19,6 +20,7 @@ type ToggleEntry = {
   enabled: BooleanLike;
   desc: string;
   disabled?: BooleanLike;
+  is_new?: BooleanLike;
   stat_loss_limit?: number | null;
   gnoll_drain_type?: string;
 };
@@ -105,12 +107,26 @@ const ToggleEntryRow = ({ entry }: { entry: ToggleEntry }) => {
               fluid
               onClick={() => act('toggle', { id: entry.id })}
             >
-              {entry.label}
+              {entry.is_new ? (
+                <Box as="span" color="yellow" bold>
+                  {entry.label}
+                  <Box
+                    as="small"
+                    ml={1}
+                    px={0.5}
+                    style={{ border: '1px solid currentColor' }}
+                  >
+                    NEW
+                  </Box>
+                </Box>
+              ) : (
+                entry.label
+              )}
             </Button.Checkbox>
           </Tooltip>
         </Table.Cell>
       </Table.Row>
-      {!!entry.enabled && entry.stat_loss_limit != null && (
+      {!!entry.enabled && typeof entry.stat_loss_limit === 'number' && (
         <DrainOptionsRow
           key={entry.stat_loss_limit}
           value={entry.stat_loss_limit}

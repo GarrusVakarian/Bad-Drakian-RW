@@ -3,13 +3,22 @@ import {
   memo,
   useCallback,
   useEffect,
-  useMemo,
   useState,
 } from 'react';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 import { CraftingBrowser, type CraftingEntry } from './common/CraftingBrowser';
+import {
+  type ActFn,
+  type CatalogData,
+  CraftingPin,
+  craftingPinHelp,
+  emptyCatalog,
+  type PinScope,
+  type Recipe,
+  useCraftingCatalog,
+} from './common/CraftingCatalog';
 import {
   FONT_BODY,
   FONT_SMALL,
@@ -23,13 +32,6 @@ import {
   SERIF,
 } from './common/parchment';
 
-type Recipe = {
-  name: string;
-  path: string;
-  aliases?: string;
-  category: string;
-};
-
 type RecipeDetails = {
   req_text: string;
   tool_text: string;
@@ -39,75 +41,12 @@ type RecipeDetails = {
   has_item_quality: number;
 };
 
-export type PinScope = 'saved' | 'round';
-
-type ActFn = (action: string, params?: Record<string, unknown>) => void;
-
-type Data = {
+type Data = CatalogData & {
   showonlycraftable: number;
   craftability?: Record<string, number>;
-  catalog_version?: string;
-  catalog_batches?: number;
-  [batchKey: `catalog_${string}_${number}`]: Recipe[] | undefined;
   detail_version: number;
   [detailKey: `recipe_detail:${number}:${string}`]: RecipeDetails | undefined;
-  pins?: Record<string, PinScope>;
-  can_pin: number;
-  can_save_pins: number;
 };
-
-const emptyCatalog: CraftingEntry[] = [];
-
-// As in #892, a pooled TGUI page keeps its last complete catalog across reopen.
-let cachedCatalog: { version: string; entries: CraftingEntry[] } | undefined;
-
-function useCraftingCatalog(data: Data, act: ActFn) {
-  const { catalog_version: version, catalog_batches: batchCount } = data;
-  const entries = useMemo(() => {
-    if (!version || batchCount === undefined) {
-      return undefined;
-    }
-    if (cachedCatalog?.version === version) {
-      return cachedCatalog.entries;
-    }
-    if (batchCount && !data[`catalog_${version}_${batchCount}`]) {
-      return undefined;
-    }
-    const recipes: CraftingEntry[] = [];
-    for (let index = 1; index <= batchCount; index++) {
-      const batch = data[`catalog_${version}_${index}`];
-      if (!batch) {
-        return undefined;
-      }
-      for (const recipe of batch) {
-        recipes.push({
-          ...recipe,
-          searchText: [
-            recipe.name.toLowerCase(),
-            recipe.aliases?.toLowerCase() || '',
-          ],
-        });
-      }
-    }
-    return recipes.sort((a, b) => a.name.localeCompare(b.name));
-  }, [data, version, batchCount]);
-
-  useEffect(() => {
-    if (!version || batchCount === undefined) {
-      return;
-    }
-    if (entries) {
-      cachedCatalog = { version, entries };
-      return;
-    }
-    const request = () => act('load_catalog', { version });
-    request();
-    const retry = setInterval(request, 2000);
-    return () => clearInterval(retry);
-  }, [act, batchCount, entries, version]);
-
-  return entries;
-}
 
 const labelStyle: CSSProperties = {
   flex: '0 0 130px',
@@ -150,15 +89,6 @@ const CraftingRecipe = memo(
   }) => {
     const { recipe, craftable, details, pin, canPin, canSavePins, act } = props;
     const [open, setOpen] = useState(false);
-    const pinLabel =
-      pin === 'saved'
-        ? 'Saved to this character. Click to unpin.'
-        : pin === 'round'
-          ? canSavePins
-            ? 'Pinned for this round. Click to save to this character.'
-            : 'Pinned for this round. Click to unpin.'
-          : 'Pin for this round';
-
     useEffect(() => {
       if (open && !details) {
         act('recipe_details', { item: recipe.path });
@@ -195,15 +125,12 @@ const CraftingRecipe = memo(
             &#128296;
           </button>
           {canPin && (
-            <button
-              type="button"
-              style={inkButtonStyle({ color: pin ? SEAL_AMBER : INK_FAINT })}
-              title={pin ? pinLabel : props.pinHelp}
-              aria-label={pinLabel}
+            <CraftingPin
+              pin={pin}
+              canSavePins={canSavePins}
+              pinHelp={props.pinHelp}
               onClick={() => act('cycle_pin', { item: recipe.path })}
-            >
-              {pin === 'saved' ? '📌' : pin === 'round' ? '★' : '☆'}
-            </button>
+            />
           )}
           <button
             type="button"
@@ -295,9 +222,7 @@ export const MiaCraft = () => {
   const { act, data } = useBackend<Data>();
   const onlyCraftable = !!data.showonlycraftable;
   const entries = useCraftingCatalog(data, act);
-  const pinHelp = data.can_save_pins
-    ? 'Click the star once to pin a recipe for this round. Click it again to save the recipe to this character across rounds.'
-    : 'Click the star to pin a recipe for this round.';
+  const pinHelp = craftingPinHelp(!!data.can_save_pins);
 
   const renderRow = useCallback(
     (recipe: CraftingEntry) => (

@@ -48,11 +48,19 @@
 /proc/sanitize_oviposition_color(color_input)
 	if(!istext(color_input) || !findtext(color_input, regex(@"^#[0-9a-fA-F]{6}$")))
 		return ""
-	return lowertext(color_input)
+	return LOWER_TEXT(color_input)
 
 /// Adds the egg settings rows to a genital customizer panel.
-/proc/oviposition_pref_choices(list/dat, datum/preferences/prefs, list/settings, customizer_type, enabled, toggle_label)
-	dat += "<br>[toggle_label]: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=ovi_toggle'>[enabled ? "YES" : "NO"]</a>"
+/proc/oviposition_pref_choices(list/dat, datum/preferences/prefs, list/settings, customizer_type, enabled, is_womb = FALSE)
+	var/toggle_label = is_womb ? "Egg layer" : "Ovipositor"
+	var/mode = enabled ? "YES" : "NO"
+	var/hint = ""
+	if(is_womb)
+		mode = enabled ? "Enabled" : "Disabled"
+		if(enabled == EGG_LAYER_AFTER_IMPREGNATION)
+			mode = "After Impregnation"
+		hint = " title='After Impregnation starts egg production only when you become pregnant. Sterility can prevent this.'"
+	dat += "<br>[toggle_label]: <a[hint] href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=ovi_toggle'>[mode]</a>"
 	if(!enabled)
 		return
 	dat += "<br>Auto Egg Laying: <a title='Controls automatic laying at climax and when implanted eggs become overdue.' href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=ovi_automatic_laying'>[prefs.automatic_egg_laying_default ? "On" : "Off"]</a>"

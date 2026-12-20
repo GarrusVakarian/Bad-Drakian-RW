@@ -56,6 +56,10 @@ GLOBAL_VAR_INIT(date_override_offset, 0)
 		SSParticleWeather.check_forecast(GLOB.tod)
 
 	if(GLOB.tod != oldtod)
+		// Windows share one daylight sprite across dawn, day and dusk.
+		if(oldtod == "night" || GLOB.tod == "night")
+			for(var/obj/window in GLOB.TodUpdate)
+				window.update_tod(GLOB.tod)
 		if(GLOB.tod == "night")
 			SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NIGHTFALL)
 		if(GLOB.tod == "dawn")

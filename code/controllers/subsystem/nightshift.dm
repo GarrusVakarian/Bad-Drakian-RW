@@ -72,10 +72,9 @@ SUBSYSTEM_DEF(nightshift)
 
 /datum/controller/subsystem/nightshift/proc/update_nightshift()
 	set waitfor = FALSE
-	for(var/obj/A in GLOB.TodUpdate)
-		A.update_tod(GLOB.tod)
-	for(var/mob/living/M in GLOB.mob_list)
-		M.update_tod(GLOB.tod)
+	// Only humans implement the mob time change hook, including NPCs and corpses.
+	for(var/mob/living/carbon/human/H in GLOB.human_list)
+		H.update_tod(GLOB.tod)
 
 /datum/controller/subsystem/nightshift/proc/apply_desert_times()
 	// 50% day during desert map, 50% night

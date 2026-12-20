@@ -143,7 +143,7 @@
 	character.roleplay_ad_slot = default_slot
 	character.roleplay_ad_owner = account_preferences.parent?.ckey
 
-/datum/preferences/form_customization/proc/edit_champion_profile(mob/user, action)
+/datum/preferences/form_customization/proc/edit_champion_profile(mob/user, action, reopen_form = TRUE)
 	if(!gallery_form || !owns_customization(user))
 		return
 	var/datum/champion_profile/profile = get_champion_profile()
@@ -192,7 +192,7 @@
 	if(action == "ooc_extra")
 		prompt = "Enter a direct HTTPS link to an MP3. Leave it blank to remove the song."
 	else if(action == "roleplay_ad")
-		prompt = "Describe the roleplay you are looking for. This ad is posted when you spawn in this form. Leave it blank to disable the ad."
+		prompt = "Your ad posts whenever you take this form. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character."
 	var/value = tgui_input_text(user, prompt, label, profile.vars[field], max_length = limit, multiline = multiline, encode = FALSE, bigmodal = multiline)
 	if(isnull(value) || !owns_customization(user))
 		return
@@ -200,8 +200,10 @@
 	var/static/list/song_extensions = list("mp3")
 	if(action == "ooc_extra" && value && !valid_headshot_link(user, value, FALSE, song_extensions))
 		return
+	var/previous_value = profile.vars[field]
 	profile.vars[field] = value
 	if(!save_character())
+		profile.vars[field] = previous_value
 		to_chat(user, span_warning("Could not save [label]."))
 		return
 	if(action == "roleplay_ad" && ishuman(user))
@@ -212,4 +214,6 @@
 			owner.publish_roleplay_ad()
 	log_game("[user] changed [gallery_form] profile field [field].")
 	account_preferences.refresh_character_gallery(values_changed = FALSE)
-	show_champion_form(user)
+	if(reopen_form)
+		show_champion_form(user)
+	return TRUE

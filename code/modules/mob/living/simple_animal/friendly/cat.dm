@@ -264,6 +264,12 @@
 					if(!M.dead)
 						walk_towards(src, M, 1)
 						sleep(3)
+						// Stop BYOND from holding the rat as a walk target after the hunt.
+						walk(src, 0)
+						if(QDELETED(src) || stat == DEAD || resting || buckled || !isturf(loc))
+							return
+						if(QDELETED(M) || M.dead || !isturf(M.loc) || !Adjacent(M))
+							break
 						visible_message("<span class='notice'>\The [src] kills the rat!</span>")
 						M.obj_destruction()
 						stop_automated_movement = 0

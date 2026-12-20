@@ -12,7 +12,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	//doohickeys for savefiles
 	var/path
 	var/default_slot = 1				//Holder so it doesn't default to slot 1, rather the last one used
-	var/max_save_slots = 60
+	var/max_save_slots = 100
 
 	//non-preference stuff
 	var/muted = 0
@@ -170,6 +170,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/manticore_tail_messages = FALSE
 	var/rosewall_detection = FALSE
 	var/hypnosis_content = FALSE
+	var/venomous_bites = FALSE
 	var/cumflation_content = FALSE
 	var/voting_popup = TRUE
 	var/compliance_notifs = TRUE
@@ -765,6 +766,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"hear_barks",
 		"hide_unavailable_emotes",
 		"hypnosis_content",
+		"venomous_bites",
 		"cumflation_content",
 		"masked_examine",
 		"mute_anthro_noises",
@@ -827,17 +829,15 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
 	// Shared NEW reminder for additions to Content Toggles.
-	revision = 9
+	revision = 10
 	label = "Content Toggles"
 
 /datum/character_sheet_feature/roleplay_ad
 	id = "roleplay_ad"
-	label = "Set Roleplay Ad"
+	revision = 2
+	label = "Roleplay Board"
 	explanation = "Save an advertisement for this character to post automatically when you spawn."
 	location = "in the character sheet's upper-right corner, below Content Toggles"
-
-/datum/character_sheet_feature/roleplay_ad/is_eligible(datum/preferences/preferences)
-	return !length(trim(preferences.roleplay_ad))
 
 /datum/character_sheet_feature/lore_primer
 	id = "lore_primer"
@@ -1078,6 +1078,15 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(feature_id == "hypnosis_consent")
 			to_chat(user, span_notice("New content toggles are available. Open Content Toggles to clear the NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
+		if(feature_id == "roleplay_ad")
+			// Show the announcement once, independently of the dismissible badge.
+			var/datum/character_sheet_feature/board = features[feature_id]
+			if(seen_character_sheet_features["roleplay_board_notice"] >= board.revision)
+				continue
+			seen_character_sheet_features["roleplay_board_notice"] = board.revision
+			save_preferences()
+			to_chat(user, span_notice("New! Open <a href='?_src_=roleplay_board;action=refresh'><b>OOC &gt; Roleplay Board</b></a> to find other players or post an ad for this round. Open the board to clear the NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
+			continue
 		if(feature_id == "lore_primer")
 			to_chat(user, span_notice("<b>Lore Primer</b> is now available. Read about the world of Grimoria and its history. Open the button to dismiss its NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
 			continue
@@ -1155,7 +1164,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<td style='width:33%;text-align:right;vertical-align:top'>"
 			dat += character_sheet_feature_link(content_toggles_feature_id(), "?_src_=prefs;preference=toggles", "Gameplay, display, sound and content preferences.")
 			dat += "<br>"
-			dat += character_sheet_feature_link("roleplay_ad", "?_src_=prefs;preference=roleplay_ad;task=input", "Save an advertisement for this character to post automatically when you spawn.")
+			dat += character_sheet_feature_link("roleplay_ad", "?_src_=roleplay_board;action=refresh", "Browse ads, post a temporary ad or save a permanent ad.")
 			dat += "<br>"
 			dat += character_sheet_feature_link("lore_primer", "byond://winset?command=Open-Encyclopedia-Lore-Primer", "Read about the world of Grimoria and its history.")
 			dat += "</td>"
@@ -2166,12 +2175,18 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		var/client/C = usr.client
 		if(C)
 			C.clear_character_previews()
-	if(href_list["preference"] == "origin_select")
-		select_origin(usr, href_list["type"])
-		return
+	switch(href_list["preference"])
+		if("origin_cancel")
+			usr << browse(null, "window=origin_info")
+		if("origin_view", "origin_select")
+			if(href_list["slot"] != "[default_slot]")
+				usr << browse(null, "window=origin_info")
+				usr << browse(null, "window=origin_map")
+				return
+			select_origin(usr, href_list["type"], href_list["preference"] == "origin_view")
 
 /// Both the origin map's direct links and preference links use the same checked selection path.
-/datum/preferences/proc/select_origin(mob/user, type_text)
+/datum/preferences/proc/select_origin(mob/user, type_text, preview_only = FALSE)
 	if(!ismob(user) || QDELETED(user) || !user.client || user.client != parent || parent.prefs != src || parent.mob != user)
 		return FALSE
 	if(!istext(type_text))
@@ -2182,6 +2197,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/datum/origin/chosen_origin = GLOB.origins[chosen_type]
 	if(!istype(chosen_origin))
 		return FALSE
+	if(preview_only)
+		open_origin_info(user, chosen_origin)
+		return TRUE
+	user << browse(null, "window=origin_info")
 	origin = chosen_origin
 	save_character()
 	to_chat(user, "<b>Origin: [html_encode(chosen_origin.name)]</b><br><b>Region Traits</b>[chosen_origin.get_traits_html()]", type = MESSAGE_TYPE_INFO)
@@ -2195,19 +2214,24 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(mark_character_sheet_feature_seen("roleplay_ad"))
 		refresh_character_sheet_if_open(user)
 	var/client/ad_client = user.client
-	to_chat(user, span_notice("Your roleplay ad is saved for this character and posted automatically when you spawn. In-game, open OOC > Roleplay Ad (View) to browse ads, or Roleplay Ad (Set) to edit or remove yours for the current round only. To change your saved ad for future rounds, use this character customization menu. Leave this field empty to disable automatic posting."))
+	to_chat(user, span_notice("For a temporary ad, open OOC > Roleplay Board and choose Set temporary ad."))
 	var/ad_slot = default_slot
-	var/new_ad = tgui_input_text(user, "Describe the roleplay you are looking for. Leave empty to remove your saved ad.", "Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	var/generation = character_gallery_generation
+	var/new_ad = tgui_input_text(user, "Your ad posts whenever this character spawns. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character.", "Permanent roleplay ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 	if(isnull(new_ad))
 		return FALSE
 	if(!ad_client || QDELETED(user) || user.client != ad_client || ad_client.mob != user || ad_client.prefs != src)
 		return FALSE
-	if(default_slot != ad_slot)
+	if(default_slot != ad_slot || generation != character_gallery_generation)
 		to_chat(user, span_warning("Your character slot changed. Reopen the roleplay ad editor for the character you want to edit."))
 		return FALSE
-	new_ad = copytext(new_ad, 1, MAX_MESSAGE_LEN + 1)
+	new_ad = copytext_char(new_ad, 1, MAX_MESSAGE_LEN + 1)
+	var/previous_ad = roleplay_ad
 	roleplay_ad = length(trim(new_ad)) ? new_ad : null
-	save_character()
+	if(!save_character())
+		roleplay_ad = previous_ad
+		to_chat(user, span_warning("Could not confirm that your roleplay ad was saved."))
+		return FALSE
 	if(ishuman(user))
 		var/mob/living/carbon/human/actor = user
 		var/mob/living/carbon/human/H = actor.get_shapeshift_owner()
@@ -2410,6 +2434,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(origin)
 			origin = null
 			save_character()
+			user << browse(null, "window=origin_info")
 			user << browse(null, "window=origin_map")
 			ShowChoices(user)
 		return
@@ -2951,9 +2976,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					var/datum/browser/popup = new(user, "Formatting Help", nwidth = 400, nheight = 450)
 					popup.set_content(dat.Join())
 					popup.open(FALSE)
-				if("roleplay_ad")
-					if(!edit_roleplay_ad(user))
-						return
 				if("flavortext")
 					skip_preview = FALSE
 					to_chat(user, "<span class='notice'>["<span class='bold'>Flavortext should not include nonphysical nonsensory attributes such as backstory or the character's internal thoughts.</span>"]</span>")

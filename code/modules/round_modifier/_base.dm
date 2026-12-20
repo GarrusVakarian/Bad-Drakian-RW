@@ -21,6 +21,7 @@
 	name = "+30 Minutes"
 	desc = "The first round extension vote starts 30 minutes later."
 	cost = 2
+	weight = 5
 	round_duration_bonus = 30 MINUTES
 	incompatible = list(/datum/round_modifier/longest_round)
 
@@ -28,6 +29,7 @@
 	name = "+1 Hour"
 	desc = "The first round extension vote starts one hour later."
 	cost = 3
+	weight = 5
 	min_players = 10
 	round_duration_bonus = 1 HOURS
 	incompatible = list(/datum/round_modifier/longer_round)

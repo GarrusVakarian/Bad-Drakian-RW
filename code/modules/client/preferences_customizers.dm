@@ -250,6 +250,9 @@
 	dat += "<td valign='top' width='33%'>"
 	var/iterated_customizers = 0
 	for(var/customizer_type in customizers)
+		// The Breasts controls render this saved entry inline.
+		if(customizer_type == /datum/customizer/bodypart_feature/chest_piercings)
+			continue
 		var/datum/customizer/customizer = CUSTOMIZER(customizer_type)
 		if(!customizer)
 			continue

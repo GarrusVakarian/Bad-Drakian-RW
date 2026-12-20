@@ -131,7 +131,7 @@
 			"name" = recipe.name || "Unknown Recipe",
 			"category" = recipe.i_type || recipe.category || "Unknown Category",
 			"ref" = REF(recipe),
-			"icon" = spritesheet.icon_class_name(sanitize_css_class_name("recipe_[REF(recipe)]")),
+			"icon" = spritesheet.icon_class_name(station_recipe_icon_id(recipe)),
 			"icon_file" = "[initial(recipe.created_item:icon)]",
 			"icon_state" = "[initial(recipe.created_item:icon_state)]",
 			"created_num" = recipe.createditem_num,
@@ -157,7 +157,7 @@
 			"index" = i,
 			"name" = recipe.name,
 			"category" = recipe.i_type || recipe.category,
-			"icon" = spritesheet.icon_class_name(sanitize_css_class_name("recipe_[REF(recipe)]")),
+			"icon" = spritesheet.icon_class_name(station_recipe_icon_id(recipe)),
 			"created_num" = recipe.createditem_num,
 			"active" = (queue_entry.id == current_queue_id)
 		))

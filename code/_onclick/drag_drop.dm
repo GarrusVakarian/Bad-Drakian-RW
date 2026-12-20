@@ -117,6 +117,10 @@
 	item_pickup_press_params = null
 	item_pickup_press_turf = null
 	charge_was_blocked_by_cooldown = FALSE
+	// A second press cancels the charge before the normal mouse-up cleanup.
+	if(charging && istype(charging_spell, /obj/effect/proc_holder/spell/invoked/invisibility/gnoll))
+		mob.stop_attack()
+		return
 	charging_spell = null
 	var/list/modifiers = params2list(params)
 
@@ -276,6 +280,10 @@
 	if(charging && isliving(mob))
 		update_to_mob(mob, 0)
 		was_charging = TRUE
+		if(istype(charging_spell, /obj/effect/proc_holder/spell/invoked/invisibility/gnoll))
+			var/list/release = params2list(params)
+			if(mob.atkswinging != "middle" || mob.stat != CONSCIOUS || !release["middle"] || release["left"] || release["right"])
+				mob.stop_attack()
 
 	charging = 0
 
