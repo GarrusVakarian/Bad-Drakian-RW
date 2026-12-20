@@ -144,11 +144,16 @@
 	return get_dist(corpse, user) < CORPSE_SCENT_RANGE
 
 /obj/effect/proc_holder/spell/invoked/blink/glimmer_hare
-	invocations = list("") //"Natural" abilty, no incantation.
+	invocation_type = "none"
+	invocations = null
 	chargetime = 0
 	releasedrain = 0
 	chargedrain = 0
 	xp_gain = FALSE
+
+// Keep Blink's charge and grab checks while skipping the inherited mage incantation.
+/obj/effect/proc_holder/spell/invoked/blink/glimmer_hare/arcane_speech_error(mob/living/user)
+	return null
 
 /obj/effect/proc_holder/spell/self/inscription_cache
 	name = "Inscription Cache"
@@ -301,6 +306,7 @@
 
 /obj/effect/proc_holder/spell/invoked/pyroclastic_puff
 	name = "Pyroclastic Puff"
+	invocation_type = "none"
 	recharge_time = 1 SECONDS
 	sound = list('sound/magic/whiteflame.ogg')
 

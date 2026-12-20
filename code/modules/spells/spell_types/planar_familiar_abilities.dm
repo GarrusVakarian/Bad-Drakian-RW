@@ -8,6 +8,10 @@
 	invocation_type = "none"
 	invocations = null
 
+// Both Grasp variants inherit Fetch's mage speech check even without an invocation.
+/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/arcane_speech_error(mob/living/user)
+	return null
+
 /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void
 	name = "Grasp of the Void"
 
@@ -351,6 +355,7 @@
 
 /obj/effect/proc_holder/spell/invoked/projectile/aberrant_beam
 	name = "Aberrant Beam"
+	invocation_type = "none"
 	desc = "Fire a bolt of void energy."
 	range = 7
 	recharge_time = 30 SECONDS
