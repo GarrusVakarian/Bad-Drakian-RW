@@ -618,6 +618,7 @@
 
 /obj/item/clothing/neck/roguetown/gorget/forlorncollar
 	name = "vreccale"
+	leashable = TRUE
 	allowed_race = COLLAR_RACES_TYPES
 	desc = "Nature knows not of mercy."
 	icon_state = "iwolfcollaralt"
@@ -1590,6 +1591,7 @@
 
 /obj/item/clothing/neck/roguetown/ruffle
 	name = "ruffled collar"
+	leashable = TRUE
 	allowed_race = COLLAR_RACES_TYPES
 	desc = "A ridiculous lace collar typically worn by jesters."
 	icon_state = "ruffle"

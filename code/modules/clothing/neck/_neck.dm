@@ -174,6 +174,7 @@
 
 /obj/item/clothing/neck/petcollar
 	name = "pet collar"
+	leashable = TRUE
 	allowed_race = list(COLLAR_EXTRA_RACE_PATHS)
 	desc = ""
 	icon_state = "petcollar"
