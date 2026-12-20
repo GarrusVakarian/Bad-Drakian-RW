@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "In-chat AHelp PM replies now appear in ticket history. Quick reply sends directly to the linked ticket."
