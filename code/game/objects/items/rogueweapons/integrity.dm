@@ -87,10 +87,13 @@
 	user.stamina_add(user.get_swifstrong_stam_penalty())
 	. = ..()
 
-/obj/item/attackby(obj/item/I, mob/user, params)
+/obj/item/proc/apply_attackby_cost(mob/user)
 	if(!no_use_cd)
 		user.changeNext_move(user.get_rmb_clickcd(user.used_intent.clickcd))
 		user.stamina_add(user.get_swifstrong_stam_penalty())
+
+/obj/item/attackby(obj/item/I, mob/user, params)
+	apply_attackby_cost(user)
 	if(max_blade_int)
 		if(istype(I, /obj/item/natural))
 			var/obj/item/natural/ST = I
