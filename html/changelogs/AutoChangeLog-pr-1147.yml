@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fresh waterskins can be filled and poured from immediately."
+  - bugfix: "Milk waterskins start corked. Cheesemakers now start with one in their backpack."
