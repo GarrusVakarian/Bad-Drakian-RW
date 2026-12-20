@@ -266,6 +266,10 @@
 	bucket.reagents.add_reagent(/datum/reagent/water, 105)
 	var/obj/effect/proc_holder/spell/invoked/alchemical_bite/bite = allocate(/obj/effect/proc_holder/spell/invoked/alchemical_bite)
 	fae.grant_planar_spell(bite)
+	fae.silent = 10
+	TEST_ASSERT_EQUAL(bite.action.IsAvailable(), TRUE, "Silence disabled Alchemical Bite")
+	TEST_ASSERT_EQUAL(bite.cast_check(TRUE, fae), TRUE, "Silence prevented targeting Alchemical Bite")
+	fae.silent = 0
 	TEST_ASSERT(bite.cast(list(bucket), fae), "Bite did not fill an already partly full container")
 	TEST_ASSERT_EQUAL(bucket.reagents.total_volume, 120, "Bite did not fill the bucket to capacity")
 	TEST_ASSERT_EQUAL(fae.alchemical_reserve.total_volume, 5, "The excess should stay in the stomach")
