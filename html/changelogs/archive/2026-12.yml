@@ -1399,6 +1399,7 @@
       from the smithy's silverface. The merchant can also order them.
   - balance: The love potion (a roleplaying tool) now costs 150 mammon instead of
       300 mammon.
+  - bugfix: Nudist wretched toilers can now wear their not-cursed-collar.
   mypingishuge:
   - rscadd: Added the Enable Venomous Bites content toggle. Turn it on to receive
       venom from the Venomous Bite quirk.
@@ -1461,3 +1462,5 @@
       directly to the linked ticket.
   - balance: Jury-Rigged now costs Constructs and Dolls 4 Strength and 4 Speed. It
       no longer adds stress or lowers Willpower and Fortune.
+  - qol: Dreamwalkers now get a chat hint explaining how to revive a marked corpse
+      or cure a marked deadite.
