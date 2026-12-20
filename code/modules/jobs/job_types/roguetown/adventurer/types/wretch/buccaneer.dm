@@ -93,6 +93,8 @@
 				beltr = /obj/item/gun/ballistic/firearm/arquebus_pistol
 				l_hand = /obj/item/gun/ballistic/firearm/arquebus_pistol
 				r_hand = /obj/item/gun/ballistic/firearm/arquebus_pistol
+				H.change_stat(STATKEY_CON, -1)
+				H.change_stat(STATKEY_WIL, -1)
 				belt_contents = list(/obj/item/rope/chain = 1, /obj/item/powderflask = 1, /obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1)
 				backr = /obj/item/storage/backpack/rogue/satchel
 				backl = /obj/item/storage/backpack/rogue/backpack
