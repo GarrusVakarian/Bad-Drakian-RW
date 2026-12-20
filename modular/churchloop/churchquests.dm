@@ -674,10 +674,16 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return FALSE
 
 	if(_quest_user_in_combat_mode(user))
-		user.visible_message(
-			span_warning("[user] forces [src] upon [H]."),
-			span_warning("I force [src] upon [H].")
-		)
+		if(istype(src, /obj/item/quest_token/ration_delivery))
+			user.visible_message(
+				span_warning("[user] mutters a vile prayer over the bread before forcing it down [H]'s throat!"),
+				span_warning("I mutter a vile prayer over the bread before forcing it down [H]'s throat!")
+			)
+		else
+			user.visible_message(
+				span_warning("[user] forces [src] upon [H]."),
+				span_warning("I force [src] upon [H].")
+			)
 		_apply_parish_scorn(H)
 		_payout(reward_amount, user)
 		qdel(src)
@@ -711,6 +717,8 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return FALSE
 
 	_apply_parish_boon(H)
+	if(istype(src, /obj/item/quest_token/ration_delivery))
+		H.put_in_hands(new /obj/item/reagent_containers/food/snacks/rogue/raisinbreadslice(get_turf(H)))
 	_payout(reward_amount, user)
 	qdel(src)
 	return TRUE
@@ -955,10 +963,14 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 /obj/item/quest_token/ration_delivery
-	name = "charity ration"
-	desc = "A ration set aside for a parish assignment."
+	name = "sacramental bread"
+	desc = "Bread set aside for a blessing or a curse."
 	icon_state = "questration"
 	assignment_kind = "ration_delivery"
+
+/obj/item/quest_token/ration_delivery/get_mechanics_examine(mob/user)
+	. = ..()
+	. += "An accepted offer gives the recipient a slice of raisin bread. Forced use consumes the cursed bread."
 
 /obj/item/quest_token/ration_delivery/attack(target, user)
 	if(!istype(target, /mob/living/carbon/human)) return ..()
@@ -981,15 +993,6 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
 		return
-
-	var/obj/item/reagent_containers/food/snacks/rogue/raisinbreadslice/B = new /obj/item/reagent_containers/food/snacks/rogue/raisinbreadslice(get_turf(H))
-	if(hascall(H, "put_in_hands"))
-		var/success = call(H, "put_in_hands")(B)
-		if(!success)
-			B.forceMove(get_turf(H))
-	else
-		B.forceMove(get_turf(H))
-	return
 
 /obj/item/quest_token/donation_box
 	name = "offering coffer"
@@ -1332,7 +1335,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		ration_diffs[dn6] = list(
 			"diff"       = dn6,
-			"desc"       = "Use the Charity Ration on someone in any of these professions: [jobs_desc_txt].",
+			"desc"       = "Offer blessed bread or force cursed bread upon someone in any of these professions: [jobs_desc_txt].",
 			"reward"     = rew6,
 			"token_path" = /obj/item/quest_token/ration_delivery,
 			"params"     = list("target_options" = picked_jobs),
