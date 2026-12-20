@@ -133,3 +133,8 @@
 	contains = list(
 					/obj/item/clothing/mask/rogue/spectacles/goggles
 				)
+
+/datum/supply_pack/rogue/luxury/paperfan
+	name = "Paper Fan"
+	cost = 15
+	contains = list(/obj/item/rogueweapon/shield/paperfan)
