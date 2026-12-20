@@ -1047,8 +1047,8 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 	html += "When you click <b>Get special item</b> on one row, you lock that quest to that difficulty and receive a quest item.<br>"
 	html += "Other rows for that quest lock until reroll.<br>"
 	html += "Each quest item can complete one quest. You can hand it to another player, and the quest owner still receives the reward.<br>"
-	html += "Outside combat mode, an eligible target can accept the item to receive Parish Boon. In combat mode, stay within reach for a six-second uninterrupted use to force the item on an eligible target and give them Parish Scorn.<br>"
 	html += "Hold the quest item in your <b>active hand</b> and <b>Shift-click</b> someone. If they qualify, their examine says they are a suitable subject for your assignment.<br>"
+	html += "<br>For assignments that use an item on another character:<br>[_rt_targeted_assignment_usage()]<br>"
 	html += "</div></center><hr>"
 
 	var/quest_count = islist(H.quest_ui_entries) ? H.quest_ui_entries.len : 0
@@ -1532,12 +1532,12 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 					RL.bonus_patron_names = P["bonus_patron_names"]
 
 		var/base_desc = "[D["desc"]]"
-		var/use_desc = " Single-use quest item."
+		var/use_desc = ""
 
 		if(istype(QI, /obj/item/quest_token/reliquary))
 			use_desc = " Self-completion item."
-		else if(!istype(QI, /obj/item/quest_token/coin_chest) && !istype(QI, /obj/item/quest_token/donation_box))
-			use_desc = " Outside combat mode, the target can accept it to receive Parish Boon. In combat mode, a six-second use forces it on an eligible target and gives them Parish Scorn."
+		else if(!QI.assignment_kind)
+			use_desc = " Single-use quest item."
 
 		QI.desc = "[base_desc] Reward goes to the token owner ([QBASE.reward_amount] Favor).[use_desc]"
 

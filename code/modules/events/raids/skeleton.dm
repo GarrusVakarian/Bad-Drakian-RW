@@ -1,12 +1,12 @@
 /datum/round_event_control/worldsiege
 	name = "Skeleton Siege"
 	typepath = /datum/round_event/worldsiege
-	weight = 10
+	weight = 0
 	max_occurrences = 1
 	min_players = 10
 	earliest_start = 35 MINUTES
 	tags = list(TAG_HAUNTED, TAG_COMBAT, TAG_RAID)
-	track = EVENT_TRACK_RAIDS
+	track = null
 	var/last_siege
 	var/raid_text = "The skeleton horde approaches."
 

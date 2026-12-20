@@ -21,6 +21,8 @@ Note that for any of these tools to work `TESTING` must be defined.
 By using these methods of finding references, you can make your life far, far easier when dealing with `qdel()` failures.
 */
 
+#define GC_SLOW_MS 50
+
 SUBSYSTEM_DEF(garbage)
 	name = "Garbage"
 	priority = FIRE_PRIORITY_GARBAGE
@@ -37,6 +39,7 @@ SUBSYSTEM_DEF(garbage)
 	var/totaldels = 0
 	var/totalgcs = 0
 
+	var/slow_hard_deletes = 0
 	var/highest_del_time = 0
 	var/highest_del_tickusage = 0
 
@@ -107,6 +110,10 @@ SUBSYSTEM_DEF(garbage)
 
 /datum/controller/subsystem/garbage/fire()
 	//the fact that this resets its processing each fire (rather then resume where it left off) is intentional.
+	// Measure one MC slice, without timing each entry or including time spent paused.
+	var/start_usage = TICK_USAGE
+	var/previous_slow = slow_hard_deletes
+	var/previous_dels = totaldels
 	var/queue = GC_QUEUE_FILTER
 
 	while (state == SS_RUNNING)
@@ -123,8 +130,9 @@ SUBSYSTEM_DEF(garbage)
 					state = SS_RUNNING
 				break
 
-
-
+	var/elapsed_ms = TICK_USAGE_TO_MS(start_usage)
+	if(elapsed_ms > GC_SLOW_MS && previous_slow == slow_hard_deletes && GLOB.world_qdel_log)
+		log_qdel("Slow GC slice at world [world.time], round [world.time - SSticker?.round_start_time] ds: [elapsed_ms] ms, [totaldels - previous_dels] hard deletes, none over [GC_SLOW_MS] ms.")
 
 /datum/controller/subsystem/garbage/proc/HandleQueue(level = GC_QUEUE_FILTER)
 	if (level == GC_QUEUE_FILTER)
@@ -263,21 +271,26 @@ SUBSYSTEM_DEF(garbage)
 	tick = (TICK_USAGE-tick+((world.time-ticktime)/world.tick_lag*100))
 
 
+	time = world.timeofday - time
 	trash.hard_deletes++
-	trash.hard_delete_time += TICK_DELTA_TO_MS(tick)
-
+	var/elapsed_ms = TICK_DELTA_TO_MS(tick)
+	trash.hard_delete_time += elapsed_ms
+	if(elapsed_ms > GC_SLOW_MS && GLOB.world_qdel_log)
+		slow_hard_deletes++
+		log_qdel("Slow hard delete at world [ticktime], round [ticktime - SSticker?.round_start_time] ds: [type] took [elapsed_ms] ms.")
 
 	if (tick > highest_del_tickusage)
 		highest_del_tickusage = tick
-	time = world.timeofday - time
-	if (!time && TICK_DELTA_TO_MS(tick) > 1)
-		time = TICK_DELTA_TO_MS(tick)/100
+	if (!time && elapsed_ms > 1)
+		time = elapsed_ms/100
 	if (time > highest_del_time)
 		highest_del_time = time
 	if (time > (1 SECONDS))
 		log_game("Error: [type]([refID]) took longer than 1 second to delete (took [time/(1 SECONDS)] seconds to delete)")
 		message_admins("Error: [type]([refID]) took longer than 1 second to delete (took [time/(1 SECONDS)] seconds to delete).")
 		postpone(time)
+
+#undef GC_SLOW_MS
 
 /datum/controller/subsystem/garbage/proc/InitQueues()
 	if (isnull(queues)) // Only init the queues if they don't already exist, prevents overriding of recovered lists

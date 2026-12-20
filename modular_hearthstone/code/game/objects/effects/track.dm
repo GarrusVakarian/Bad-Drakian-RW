@@ -169,9 +169,11 @@
 	/// Time for age to add one point of difficulty to spotting and reading this track.
 	var/age_penalty_interval = 60 SECONDS
 
-/obj/effect/track/Initialize(mapload)
-	. = ..()
-	real_image = image(icon, src, real_icon_state, ABOVE_OPEN_TURF_LAYER) //Default image in case manually created.
+/// Most footprints expire unseen. Special clues can provide their own image and layer.
+/obj/effect/track/proc/get_track_image()
+	if(!real_image)
+		real_image = image(icon, src, real_icon_state, ABOVE_OPEN_TURF_LAYER, original_dir || SOUTH)
+	return real_image
 
 /obj/effect/track/Destroy(force)
 	for(var/knowing_one as anything in known_by.Copy())
@@ -303,7 +305,7 @@
 			facing = "southwest"
 		if(SOUTHEAST)
 			facing = "southeast"
-	real_image = image(icon, src, real_icon_state, ABOVE_OPEN_TURF_LAYER, track_source.dir) //Recreate image with correct dir.
+	real_image = null
 	original_dir = track_source.dir
 	expiry_time = world.time + 15 MINUTES //Tracks naturally expire after 15 minutes
 	SStracks.add_track(src)
@@ -334,17 +336,18 @@
 
 /obj/effect/track/proc/update_viewer_image(mob/living/tracker)
 	SIGNAL_HANDLER
-	if(!(tracker in known_by) || !tracker.client || !real_image)
+	if(!(tracker in known_by) || !tracker.client || in_track_pool)
 		clear_viewer_image(tracker)
 		return
-	var/desired_state = should_highlight(tracker) ? "tracks_marked" : real_image.icon_state
+	var/image/template = get_track_image()
+	var/desired_state = should_highlight(tracker) ? "tracks_marked" : template.icon_state
 	var/image/view_image = viewer_images[tracker]
 	if(view_image && viewer_clients[tracker] == tracker.client)
 		if(view_image.icon_state != desired_state)
 			view_image.icon_state = desired_state
 		return
 	clear_viewer_image(tracker)
-	view_image = image(real_image)
+	view_image = image(template)
 	view_image.loc = src
 	view_image.icon_state = desired_state
 	viewer_images[tracker] = view_image

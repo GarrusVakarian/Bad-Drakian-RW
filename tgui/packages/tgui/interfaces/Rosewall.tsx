@@ -207,12 +207,20 @@ const OwnControls = (props: {
 
 const PERSONAL_AD_ACTIONS = [
   [
-    'View Personal Ads',
-    'Browse the current personal ads.',
+    'Open Roleplay Board',
+    "Browse this round's ads and examine characters.",
     'view_personal_ads',
   ],
-  ['Set Temporary Ad', 'For the current week.', 'set_temporary_ad'],
-  ['Set Renewing Ad', 'Constantly renewed every week.', 'set_renewing_ad'],
+  [
+    'Set temporary ad',
+    'Change your current listing without changing your saved ad.',
+    'set_temporary_ad',
+  ],
+  [
+    'Set permanent ad',
+    'Save an ad to post now and whenever you play this character or form.',
+    'set_renewing_ad',
+  ],
 ] as const;
 
 const PersonalAds = ({ act }: { act: ActFn }) => (

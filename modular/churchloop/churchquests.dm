@@ -462,6 +462,15 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/assignment_kind
 	var/list/assignment_options
 
+/proc/_rt_targeted_assignment_usage()
+	return "<b>Peaceful use.</b> With combat mode off, click an eligible character with the item to ask them to accept it. If they accept, they gain Boon of the Parish for 20 minutes (+1 Perception and +1 Intelligence).<br><br>" + \
+		"<b>Forced use.</b> With combat mode on, click an eligible character with the item and stay within reach until the action completes (6 seconds at normal speed). This applies Scorn of the Parish for 20 minutes (-1 Perception and -1 Intelligence) without asking them to accept."
+
+/obj/item/quest_token/get_mechanics_examine(mob/user)
+	. = ..()
+	if(assignment_kind)
+		. += _rt_targeted_assignment_usage()
+
 /obj/item/quest_token/Initialize()
 	. = ..()
 	if(!length(owner_name))
@@ -665,10 +674,16 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return FALSE
 
 	if(_quest_user_in_combat_mode(user))
-		user.visible_message(
-			span_warning("[user] forces [src] upon [H]."),
-			span_warning("I force [src] upon [H].")
-		)
+		if(istype(src, /obj/item/quest_token/ration_delivery))
+			user.visible_message(
+				span_warning("[user] mutters a vile prayer over the bread before forcing it down [H]'s throat!"),
+				span_warning("I mutter a vile prayer over the bread before forcing it down [H]'s throat!")
+			)
+		else
+			user.visible_message(
+				span_warning("[user] forces [src] upon [H]."),
+				span_warning("I force [src] upon [H].")
+			)
 		_apply_parish_scorn(H)
 		_payout(reward_amount, user)
 		qdel(src)
@@ -702,6 +717,8 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return FALSE
 
 	_apply_parish_boon(H)
+	if(istype(src, /obj/item/quest_token/ration_delivery))
+		H.put_in_hands(new /obj/item/reagent_containers/food/snacks/rogue/raisinbreadslice(get_turf(H)))
 	_payout(reward_amount, user)
 	qdel(src)
 	return TRUE
@@ -712,7 +729,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/skill_bless
 	name = "mark of craft"
-	desc = "Find a target who is expert in one of the listed skills. Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "A token for an assignment concerning skilled trades."
 	icon_state = "questbless"
 	assignment_kind = "skill_bless"
 
@@ -740,7 +757,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/blood_draw
 	name = "sanctified lancet"
-	desc = "Use on a target of one of the listed bloodlines. Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "A lancet for an assignment concerning bloodlines."
 	icon_state = "questblood"
 	assignment_kind = "blood_draw"
 
@@ -946,10 +963,14 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 		return
 
 /obj/item/quest_token/ration_delivery
-	name = "charity ration"
-	desc = "Give this to a target of one of the listed professions. Peaceful use gives Boon, combat-mode use gives Scorn."
+	name = "sacramental bread"
+	desc = "Bread set aside for a blessing or a curse."
 	icon_state = "questration"
 	assignment_kind = "ration_delivery"
+
+/obj/item/quest_token/ration_delivery/get_mechanics_examine(mob/user)
+	. = ..()
+	. += "An accepted offer gives the recipient a slice of raisin bread. Forced use consumes the cursed bread."
 
 /obj/item/quest_token/ration_delivery/attack(target, user)
 	if(!istype(target, /mob/living/carbon/human)) return ..()
@@ -972,15 +993,6 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	if(!_complete_target_quest(H, U))
 		in_use = FALSE
 		return
-
-	var/obj/item/reagent_containers/food/snacks/rogue/raisinbreadslice/B = new /obj/item/reagent_containers/food/snacks/rogue/raisinbreadslice(get_turf(H))
-	if(hascall(H, "put_in_hands"))
-		var/success = call(H, "put_in_hands")(B)
-		if(!success)
-			B.forceMove(get_turf(H))
-	else
-		B.forceMove(get_turf(H))
-	return
 
 /obj/item/quest_token/donation_box
 	name = "offering coffer"
@@ -1016,7 +1028,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/sermon_minor
 	name = "sermon token"
-	desc = "Use on a follower of the listed patron(s). Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "A sermon token for an assignment concerning patronage."
 	icon_state = "questbless"
 	assignment_kind = "sermon_minor"
 
@@ -1069,7 +1081,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/sermon_witness
 	name = "pharmacology probe"
-	desc = "Use on a target bearing one of the listed effects. Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "An instrument for recording a subject's reaction."
 	icon_state = "questflaw"
 	assignment_kind = "sermon_witness"
 
@@ -1110,7 +1122,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/flaw_aid
 	name = "mercy charm"
-	desc = "Use on a target bearing one of the listed flaws. Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "A charm for an assignment concerning vices."
 	icon_state = "questflaw"
 	assignment_kind = "flaw_aid"
 
@@ -1259,7 +1271,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		skill_diffs[dn2] = list(
 			"diff"       = dn2,
-			"desc"       = "Bless an EXPERT of ANY of skills: [skills_desc_txt].",
+			"desc"       = "Bless or curse someone with Expert rank or higher in any of these skills: [skills_desc_txt].",
 			"reward"     = rew2,
 			"token_path" = /obj/item/quest_token/skill_bless,
 			"params"     = list("target_options" = picked_skills),
@@ -1323,7 +1335,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		ration_diffs[dn6] = list(
 			"diff"       = dn6,
-			"desc"       = "Deliver a ration to ANY of: [jobs_desc_txt].",
+			"desc"       = "Offer blessed bread or force cursed bread upon someone in any of these professions: [jobs_desc_txt].",
 			"reward"     = rew6,
 			"token_path" = /obj/item/quest_token/ration_delivery,
 			"params"     = list("target_options" = picked_jobs),
@@ -1383,7 +1395,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		sermon_minor_diffs[dn8] = list(
 			"diff"       = dn8,
-			"desc"       = "Deliver a Minor Sermon to a follower of ANY of: [patrons_desc_txt].",
+			"desc"       = "Offer a Minor Sermon to a follower of any of these patrons or force it upon them: [patrons_desc_txt].",
 			"reward"     = rew8,
 			"token_path" = /obj/item/quest_token/sermon_minor,
 			"params"     = list("target_options" = picked_patrons),
@@ -1476,7 +1488,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		flaw_diffs[dn10] = list(
 			"diff"       = dn10,
-			"desc"       = "Soothe a player bearing ANY of: [flaws_desc_txt].",
+			"desc"       = "Soothe or scorn someone with any of these vices: [flaws_desc_txt].",
 			"reward"     = rew10,
 			"token_path" = /obj/item/quest_token/flaw_aid,
 			"params"     = list("target_options" = picked_flaws),

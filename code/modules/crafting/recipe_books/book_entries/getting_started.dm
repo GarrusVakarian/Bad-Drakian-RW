@@ -71,7 +71,7 @@
 	return {"
 		<p>Use <strong>Say (default hotkey is T) for your character&#39;s speech and Whisper (start a Say message with #) for quieter speech. Starting a Say message with *</strong> writes an emote, describing what your character does.</p>
 		<p><strong>LOOC (default hotkey is Y)</strong> is local out-of-character chat. Use it for a brief clarification, such as asking how a control works or checking a scene preference. Keep your character&#39;s speech and knowledge separate from OOC discussion.</p>
-		<p><strong>Set Roleplay Ad</strong>, below Content Toggles on the character sheet, lets you advertise the kind of roleplay you are seeking, including that you’re new and seeking instructions.</p>
+		<p><strong>Roleplay Board</strong>, below Content Toggles on the character sheet, lets you browse ads or ask for help getting started. Set a temporary ad for this round or a permanent ad that posts whenever your character spawns.</p>
 		<p>Ask another player (usually in LOOC) for mechanical help when appropriate. Use <strong>Adminhelp</strong> for administrator assistance, rule questions or problems that need mediation. It’s fine to ask admins for help if you’re stuck or dead!</p>
 	"}
 

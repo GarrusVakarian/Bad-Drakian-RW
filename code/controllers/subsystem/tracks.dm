@@ -46,7 +46,6 @@ PROCESSING_SUBSYSTEM_DEF(tracks)
 
 		if(world.time >= T.expiry_time)
 			recycle_track(T)
-			processing -= T
 
 		if (MC_TICK_CHECK)
 			return

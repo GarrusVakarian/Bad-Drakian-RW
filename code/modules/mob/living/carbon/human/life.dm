@@ -284,6 +284,7 @@
 			var/obj/item/clothing/C = bp
 			if(zone2covered(BODY_ZONE_HEAD, C.body_parts_covered))
 				coverhead = TRUE
+				break
 //			if(zone2covered(BODY_ZONE_PRECISE_L_FOOT, C.body_parts_covered))
 //				coverfeet = TRUE
 	if(locations & HEAD)

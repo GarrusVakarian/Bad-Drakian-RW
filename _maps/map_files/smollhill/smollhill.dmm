@@ -13497,6 +13497,10 @@
 /mob/living/carbon/human/species/human/northern/highwayman/dk_goon,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cavewet)
+"gIv" = (
+/obj/effect/landmark/events/haunts/goblins_only,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/bograt/north)
 "gap" = (
 /obj/structure/lever/wall/dragon_gate_control{
 	dir = 8;
@@ -31041,7 +31045,7 @@
 /mob/living/simple_animal/hostile/retaliate/rogue/infernal/hellhound{
 	wander = 0
 	},
-/obj/effect/landmark/events/haunts,
+/obj/effect/landmark/events/haunts/no_goblins,
 /turf/open/floor/rogue/greenstone,
 /area/rogue/under/dungeon/wizarddungeon)
 "ocE" = (
@@ -175197,7 +175201,7 @@ lOV
 rNO
 qxd
 qxd
-ljM
+gIv
 qxd
 lOV
 qxd

@@ -222,6 +222,12 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		AddSpell(newspell)
 
 /mob/living/simple_animal/Destroy()
+	// Wounds hold a reference back to the animal until removed.
+	for(var/datum/wound/wound in simple_wounds)
+		if(wound.owner == src && !wound.bodypart_owner)
+			qdel(wound)
+	simple_wounds = null
+
 	// Clear every status list rather than the one AIStatus names. Remove() takes out a single copy
 	// starting from the end, so one subtraction against a stale status or a duplicated entry
 	// leaves a reference behind and the mob hard deletes.

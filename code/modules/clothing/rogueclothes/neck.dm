@@ -641,6 +641,7 @@
 	slot_flags = ITEM_SLOT_NECK
 	allowed_race = COLLAR_RACES_TYPES
 	body_parts_covered = NECK
+	nudist_approved = TRUE
 	prevent_crits = list()
 	blocksound = PLATEHIT
 	leashable = TRUE

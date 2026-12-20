@@ -216,52 +216,51 @@ Hotkey-Mode: (hotkey-mode must be on)
 	set name = "Commend Someone"
 	commendsomeone()
 
-/client/verb/roleplay_ad_view()
+/client/verb/roleplay_board()
 	set category = "OOC"
-	set name = "Roleplay Ad (View)"
+	set name = "Roleplay Board"
 	view_roleplay_ads()
 
-/client/verb/roleplay_ad_set()
-	set category = "OOC"
-	set name = "Roleplay Ad (Set)"
+/// Shared by the Roleplay Board and Rosewall. Never save a live ad to a different slot.
+/client/proc/roleplay_ad_save()
+	if(!prefs)
+		return FALSE
+	if(isnewplayer(mob))
+		return prefs.edit_roleplay_ad(mob)
+	if(!ishuman(mob))
+		return FALSE
+	var/mob/living/carbon/human/actor = mob
+	var/mob/living/carbon/human/owner = actor.roleplay_board_owner()
+	if(!owner || owner.roleplay_ad_owner != actor.ckey || owner.roleplay_ad_slot != prefs.default_slot)
+		to_chat(actor, span_warning("Select this character's slot in Character Setup before changing its permanent ad."))
+		return FALSE
+	switch(owner.roleplay_ad_form)
+		if(GALLERY_FORM_CHARACTER)
+			return prefs.edit_roleplay_ad(actor)
+		if(GALLERY_FORM_GNOLL)
+			return prefs.gnoll_prefs?.edit_roleplay_ad(actor)
+		if(GALLERY_FORM_DRAGON, GALLERY_FORM_FAMILIAR, GALLERY_FORM_WEREWOLF)
+			var/datum/preferences/form_customization/form = prefs.get_gallery_customization(owner.roleplay_ad_form)
+			return form?.edit_champion_profile(actor, "roleplay_ad", FALSE)
+	return FALSE
+
+/client/proc/roleplay_ad_set()
 	if(!ishuman(mob))
 		return
 	var/mob/living/carbon/human/C = mob
-	var/mob/living/carbon/human/owner = C.get_shapeshift_owner()
+	var/mob/living/carbon/human/owner = C.roleplay_board_owner()
 	if(!owner)
 		return
-	var/msg = tgui_input_text(C, "Set an advertisement for the roleplay you are looking for this round only. Leave empty to remove your ad for this round. To save an ad for future rounds, use Set a Roleplay Ad in the character customization menu (Gnoll Customization for gnolls).", "Roleplay Ad", owner.roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
-	if(isnull(msg) || mob != C || QDELETED(C) || C.client != src || QDELETED(owner) || C.get_shapeshift_owner() != owner)
+	var/ad_duration = istype(owner, /mob/living/carbon/human/species/werewolf) ? "until you revert" : "for this round"
+	var/msg = tgui_input_text(C, "Where are you, and what kind of roleplay would you like? This ad lasts [ad_duration]. Leave blank to remove it without changing your saved ad.", "Temporary roleplay ad", owner.roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	if(isnull(msg) || mob != C || QDELETED(C) || C.client != src || QDELETED(owner) || C.roleplay_board_owner() != owner)
 		return
-	msg = copytext(msg, 1, MAX_MESSAGE_LEN + 1)
+	msg = copytext_char(msg, 1, MAX_MESSAGE_LEN + 1)
 	owner.roleplay_ad = length(trim(msg)) ? msg : null
 	owner.publish_roleplay_ad()
-	to_chat(C, span_info(owner.roleplay_ad ? "Roleplay ad set for this round only." : "Roleplay ad removed for this round only."))
+	to_chat(C, span_info("Roleplay ad [owner.roleplay_ad ? "set" : "removed"] [ad_duration]."))
 	log_game("[C] has set their Roleplay Ad to '[owner.roleplay_ad]'.")
-
-	// Legacy setter retained for reference: publication now shares the saved-ad/examine-link path.
-/*
-	if(mob)
-		if(!ishuman(mob))
-			return
-		var/mob/living/carbon/human/C = mob
-		var/has_old_ad = FALSE
-		if(LAZYACCESS(GLOB.roleplay_ads,C.mobid))
-			to_chat(C, span_info(LAZYACCESS(GLOB.roleplay_ads,C.mobid)))
-			has_old_ad = TRUE
-		var/msg = input("Set an advertisement for what kind of roleplay you are looking to engage in. Others will be able to see it with the Roleplay Ad (View) command. Do not abuse this. Leave empty and press OK to remove your roleplay ad.", "I LOVE TO ROLEPLAY") as message|null
-		if(msg)
-			LAZYSET(GLOB.roleplay_ads,C.mobid,"<b>[C.real_name]</b> - [html_encode(msg)]<BR>")
-			to_chat(C, span_info("Roleplay ad set."))
-			log_game("[C] has set their Roleplay Ad to '[msg]'.")
-			for(var/client/advertisee in (GLOB.clients - src))
-				if(!(advertisee.prefs.toggles & ROLEPLAY_ADS))
-					continue
-				to_chat(advertisee, span_info("[C.real_name] has set a roleplay ad."))
-		else if(has_old_ad)
-			LAZYREMOVE(GLOB.roleplay_ads,C.mobid)
-			to_chat(C, span_info("Roleplay ad removed."))
-*/
+	return TRUE
 
 /client/verb/changefps()
 	set category = "Options"
