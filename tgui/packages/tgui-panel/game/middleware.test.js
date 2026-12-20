@@ -78,7 +78,7 @@ describe('automatic reconnects', () => {
     expect(command).toHaveBeenCalledWith('.reconnect');
   });
 
-  it('retries an unexpected disconnect every 15 seconds for 10 minutes', () => {
+  it('retries an unexpected disconnect every 15 seconds for 10 minutes', async () => {
     advance(CONNECTION_LOST_AFTER - 1);
     expect(command).not.toHaveBeenCalled();
     advance(1);
@@ -88,6 +88,7 @@ describe('automatic reconnects', () => {
     advance(RECONNECT_INTERVAL - 1);
     expect(command).toHaveBeenCalledTimes(1);
     advance(1);
+    await Promise.resolve();
     expect(command).toHaveBeenCalledTimes(2);
 
     for (
@@ -96,6 +97,7 @@ describe('automatic reconnects', () => {
       elapsed += RECONNECT_INTERVAL
     ) {
       advance(RECONNECT_INTERVAL);
+      await Promise.resolve();
     }
     expect(command).toHaveBeenCalledTimes(40);
     advance(RECONNECT_INTERVAL);
@@ -218,9 +220,117 @@ describe('automatic reconnects', () => {
     expect(command).toHaveBeenCalledTimes(1);
   });
 
+  it('limits a silent unexpected outage to attempts at 45 and 120 seconds', async () => {
+    winget.mockResolvedValue('server:1234');
+    advance(45000);
+    expect(store.getState().game.waitingForRound).toBe(false);
+    expect(command).toHaveBeenCalledTimes(1);
+    advance(15000);
+    await Promise.resolve();
+    advance(59999);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(1);
+    advance(1);
+    expect(command).toHaveBeenCalledTimes(2);
+    advance(15000);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(2);
+    winget.mockResolvedValue('');
+    advance(15000);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(3);
+  });
+
+  it('resets the silence clock but never rearms a spent fallback on a lone reply', async () => {
+    winget.mockResolvedValue('server:0');
+    advance(45000);
+    advance(55000);
+    store.dispatch(pingSuccess({ id: 1, sentAt: now }));
+    tick();
+    advance(119999);
+    await Promise.resolve();
+    expect(store.getState().game.waitingForRound).toBe(false);
+    expect(store.getState().game.reconnecting).toBe(true);
+    expect(command).toHaveBeenCalledTimes(1);
+    advance(1);
+    expect(command).toHaveBeenCalledTimes(2);
+    store.dispatch(pingSoft({ afk: false }));
+    tick();
+    advance(120000);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(2);
+    advance(305000);
+    expect(store.getState().game.reconnecting).toBe(false);
+  });
+
+  it('spaces the extra attempt after a delayed confirmed disconnect', async () => {
+    advance(45000);
+    advance(70000);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(2);
+    winget.mockResolvedValue('server:1234');
+    advance(5000);
+    expect(command).toHaveBeenCalledTimes(2);
+    advance(10000);
+    expect(command).toHaveBeenCalledTimes(3);
+  });
+
+  it('invalidates an unexpected outage check on manual reconnect', async () => {
+    advance(45000);
+    advance(15000);
+    store.dispatch(manualReconnect());
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(2);
+    winget.mockResolvedValue('server:1234');
+    advance(60000);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(2);
+  });
+
+  it('cancels an in-flight outage check and honors a late restart notice', async () => {
+    advance(45000);
+    advance(15000);
+    expect(winget).toHaveBeenCalledTimes(1);
+    advance(1000);
+    store.dispatch(roundRestarted());
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(1);
+    winget.mockResolvedValue('server:1234');
+    advance(59999);
+    expect(winget).toHaveBeenCalledTimes(1);
+    advance(1);
+    await Promise.resolve();
+    expect(winget).toHaveBeenCalledTimes(2);
+    advance(59999);
+    expect(command).toHaveBeenCalledTimes(1);
+    advance(1);
+    expect(command).toHaveBeenCalledTimes(2);
+    advance(464000);
+    expect(store.getState().game.reconnecting).toBe(false);
+  });
+
+  it('preserves manual suppression and the outage cutoff through a late notice', async () => {
+    winget.mockResolvedValue('server:1234');
+    advance(45000);
+    store.dispatch(manualReconnect());
+    store.dispatch(pingSuccess({ id: 1, sentAt: now }));
+    tick();
+    store.dispatch(roundRestarted());
+    advance(120000);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(2);
+    advance(480000);
+    expect(store.getState().game.reconnecting).toBe(false);
+    expect(store.getState().game.connectionLostAt).toBe(
+      now - RECONNECT_TIMEOUT,
+    );
+  });
+
   it('stops on a recovered connection and starts fresh on the next loss', () => {
     advance(CONNECTION_LOST_AFTER);
     expect(command).toHaveBeenCalledTimes(1);
+    store.dispatch(pingSoft({ afk: false }));
+    advance(3000);
     store.dispatch(pingSoft({ afk: false }));
     tick();
     expect(store.getState().game.connectionLostAt).toBeNull();

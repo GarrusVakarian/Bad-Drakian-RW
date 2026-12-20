@@ -26,16 +26,23 @@ import { selectGame } from './selectors';
 export const gameMiddleware = (store) => {
   let lastPingedAt;
   let nextReconnectAt = 0;
-  let restart;
+  let recovery;
   let pendingCheck;
   let disconnectedIntentionally = false;
 
-  // Every attempt consumes the one forced retry for this restart. Invalidate
-  // outstanding URL replies before Dream Seeker begins loading again.
-  const requestReconnect = (now) => {
+  // A confirmed outage may turn into a stalled login. Keep the extra
+  // attempt for unexpected outages, spaced out from the previous command.
+  const requestReconnect = (now, confirmed = false) => {
     pendingCheck = undefined;
-    if (restart) {
-      restart.allowFallback = false;
+    if (recovery) {
+      if (confirmed && !recovery.announced && now < recovery.fallbackAt) {
+        recovery.fallbackAt = Math.max(
+          recovery.fallbackAt,
+          now + RECONNECT_INTERVAL,
+        );
+      } else {
+        recovery.fallbackAt = Infinity;
+      }
     }
     nextReconnectAt = now + RECONNECT_INTERVAL;
     Byond.command('.reconnect');
@@ -45,18 +52,16 @@ export const gameMiddleware = (store) => {
     if (game.connectionLostAt === null) {
       // A single login reply may clear the banner without completing startup.
       // Keep the original retry deadline until regular heartbeats return.
-      if (restart) {
-        restart.lostAt ??= now;
-      }
+      recovery.lostAt ??= now;
       store.dispatch(
-        connectionLost({ at: restart?.lostAt ?? now, reconnecting: true }),
+        connectionLost({ at: recovery.lostAt, reconnecting: true }),
       );
     }
-    requestReconnect(now);
+    requestReconnect(now, true);
   };
 
   // Only confirmed disconnects may trigger repeated attempts.
-  const checkRestart = async (game, now) => {
+  const checkConnection = async (game, now) => {
     const check = { expires: now + RECONNECT_INTERVAL };
     pendingCheck = check;
     let url;
@@ -71,8 +76,8 @@ export const gameMiddleware = (store) => {
     const checkedAt = Date.now();
     if (
       checkedAt >= check.expires ||
-      (restart.lostAt !== null &&
-        checkedAt >= restart.lostAt + RECONNECT_TIMEOUT)
+      (recovery.lostAt !== null &&
+        checkedAt >= recovery.lostAt + RECONNECT_TIMEOUT)
     ) {
       return;
     }
@@ -98,7 +103,7 @@ export const gameMiddleware = (store) => {
     }
 
     // Give Dream Seeker's own round-reboot reconnect time to finish.
-    if (restart && now < restart.at + RESTART_RECONNECT_DELAY) {
+    if (recovery && now < recovery.graceUntil) {
       return;
     }
 
@@ -109,7 +114,7 @@ export const gameMiddleware = (store) => {
       return;
     }
 
-    const connectionLostAt = restart?.lostAt ?? game.connectionLostAt;
+    const connectionLostAt = recovery?.lostAt ?? game.connectionLostAt;
     if (
       connectionLostAt !== null &&
       now >= connectionLostAt + RECONNECT_TIMEOUT
@@ -124,19 +129,30 @@ export const gameMiddleware = (store) => {
       return;
     }
 
-    if (!restart) {
-      if (now >= nextReconnectAt) {
-        reconnect(game, now);
-      }
+    if (!recovery) {
+      recovery = {
+        announced: false,
+        graceUntil: now,
+        fallbackAt: lastPingedAt + RESTART_FALLBACK_DELAY,
+        lostAt: now,
+        lastSoft: -Infinity,
+      };
+      reconnect(game, now);
       return;
     }
 
     if (game.connectionLostAt === null && !game.waitingForRound) {
-      store.dispatch(restartWaiting());
+      if (recovery.lostAt === null) {
+        store.dispatch(restartWaiting());
+      } else {
+        store.dispatch(
+          connectionLost({ at: recovery.lostAt, reconnecting: true }),
+        );
+      }
     }
     // A stale URL is indistinguishable from a slow login. Make one attempt
     // at the deadline even if the last check is still pending.
-    if (restart.allowFallback && now >= restart.at + RESTART_FALLBACK_DELAY) {
+    if (now >= recovery.fallbackAt) {
       requestReconnect(now);
       return;
     }
@@ -144,7 +160,7 @@ export const gameMiddleware = (store) => {
       return;
     }
     nextReconnectAt = now + RECONNECT_INTERVAL;
-    void checkRestart(game, now);
+    void checkConnection(game, now);
   }, 1000);
 
   return (next) => (action) => {
@@ -155,17 +171,17 @@ export const gameMiddleware = (store) => {
       (action.type === pingSuccess.type && lastPingedAt !== undefined)
     ) {
       const now = Date.now();
-      if (restart) {
+      if (recovery) {
+        if (!recovery.announced && recovery.fallbackAt !== Infinity) {
+          recovery.fallbackAt = now + RESTART_FALLBACK_DELAY;
+        }
         // A final shutdown ping or initial login reply is not proof the
         // new round is running. Wait for two regular server heartbeats.
-        if (
-          action.type === pingSoft.type &&
-          now >= restart.at + RESTART_RECONNECT_DELAY
-        ) {
-          if (now - restart.lastSoft < CONNECTION_LOST_AFTER) {
-            restart = undefined;
+        if (action.type === pingSoft.type && now >= recovery.graceUntil) {
+          if (now - recovery.lastSoft < CONNECTION_LOST_AFTER) {
+            recovery = undefined;
           } else {
-            restart.lastSoft = now;
+            recovery.lastSoft = now;
           }
         }
       }
@@ -176,17 +192,24 @@ export const gameMiddleware = (store) => {
 
     if (
       action.type === roundRestarted.type &&
-      !restart &&
+      !recovery?.announced &&
       !disconnectedIntentionally
     ) {
       const now = Date.now();
       // A panel may receive the restart notice before its first heartbeat.
       lastPingedAt ??= now;
       pendingCheck = undefined;
-      restart = {
-        at: now,
-        allowFallback: true,
-        lostAt: selectGame(store.getState()).connectionLostAt,
+      recovery = {
+        announced: true,
+        graceUntil: now + RESTART_RECONNECT_DELAY,
+        // A late notice supersedes an outage probe, not a spent attempt
+        // or the original ten-minute deadline.
+        fallbackAt:
+          recovery?.fallbackAt === Infinity
+            ? Infinity
+            : now + RESTART_FALLBACK_DELAY,
+        lostAt:
+          recovery?.lostAt ?? selectGame(store.getState()).connectionLostAt,
         lastSoft: -Infinity,
       };
       nextReconnectAt = 0;
@@ -200,7 +223,7 @@ export const gameMiddleware = (store) => {
     if (action.type === intentionalDisconnect.type) {
       // A final heartbeat may still arrive. The next login creates a fresh panel.
       pendingCheck = undefined;
-      restart = undefined;
+      recovery = undefined;
       disconnectedIntentionally = true;
       return next(reconnectStopped());
     }
