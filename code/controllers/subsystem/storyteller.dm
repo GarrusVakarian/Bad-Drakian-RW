@@ -213,7 +213,6 @@ SUBSYSTEM_DEF(gamemode)
 			continue // event isn't good for this map no point in trying to add it to the list
 		control += event //add it to the list of all events (controls)
 
-	load_config_vars()
 	load_event_config_vars()
 
 	///Seeding events into track event pools needs to happen after event config vars are loaded
@@ -223,9 +222,7 @@ SUBSYSTEM_DEF(gamemode)
 			continue
 		event_pools[event.track] += event //Add it to the categorized event pools
 
-	// Avoid failed automatic rolls while both horde sieges are out of rotation.
-	if(!length(event_pools[EVENT_TRACK_RAIDS]))
-		point_gain_multipliers[EVENT_TRACK_RAIDS] = 0
+	load_config_vars()
 
 	load_roundstart_data()
 
@@ -684,7 +681,7 @@ SUBSYSTEM_DEF(gamemode)
 	point_gain_multipliers[EVENT_TRACK_INTERVENTION] = CONFIG_GET(number/major_point_gain_multiplier)
 	point_gain_multipliers[EVENT_TRACK_CHARACTER_INJECTION] = CONFIG_GET(number/roleset_point_gain_multiplier)
 	point_gain_multipliers[EVENT_TRACK_OMENS] = CONFIG_GET(number/objectives_point_gain_multiplier)
-	point_gain_multipliers[EVENT_TRACK_RAIDS] = RAID_POINT_GAIN_MULTIPLIER
+	point_gain_multipliers[EVENT_TRACK_RAIDS] = length(event_pools[EVENT_TRACK_RAIDS]) ? RAID_POINT_GAIN_MULTIPLIER : 0
 
 	roundstart_point_multipliers[EVENT_TRACK_MUNDANE] = CONFIG_GET(number/mundane_roundstart_point_multiplier)
 	roundstart_point_multipliers[EVENT_TRACK_PERSONAL] = CONFIG_GET(number/moderate_roundstart_point_multiplier)
