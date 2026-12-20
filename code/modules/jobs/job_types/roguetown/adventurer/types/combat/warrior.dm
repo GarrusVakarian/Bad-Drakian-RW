@@ -491,13 +491,15 @@
 
 /datum/outfit/job/roguetown/adventurer/mhunter/pre_equip(mob/living/carbon/human/H, visualsOnly)
 	..()
-	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
-	to_chat(H, span_warning("You are a specialist who hunts terrible monsters; nitebeasts, vampyres, deadites and more. Your humenity might be limiting - but with silver weapons and steel maille, you may yet slight the odds in your favor."))
-	add_verb(H, /mob/living/carbon/human/proc/faith_test) //Allows the Exorcist to interrogate others for their faith. Trait's agnostically worded, to allow more flexiable usage by Pantheoneers and Ascendants in this role.
-	add_verb(H, /mob/living/carbon/human/proc/torture_victim) //Not as scary as it sounds. Mostly. Okay, just a little bit.
-	if(H.mind)
+	var/client/setup_client = H.client
+	if(!visualsOnly)
+		H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
+		to_chat(H, span_warning("You are a specialist who hunts terrible monsters; nitebeasts, vampyres, deadites and more. Your humenity might be limiting - but with silver weapons and steel maille, you may yet slight the odds in your favor."))
+		add_verb(H, /mob/living/carbon/human/proc/faith_test) //Allows the Exorcist to interrogate others for their faith. Trait's agnostically worded, to allow more flexiable usage by Pantheoneers and Ascendants in this role.
+		add_verb(H, /mob/living/carbon/human/proc/torture_victim) //Not as scary as it sounds. Mostly. Okay, just a little bit.
+	if(!visualsOnly && H.mind)
 		var/silver = list("Silver Dagger","Silver Tanto","Silver Shortsword","Silver Arming Sword","Silver Kodachi","Silver Hwando","Silver Rapier","Silver Longsword","Silver Broadsword","Silver Executioner Sword","Silver Ssangsudo","Silver Mace","Silver Warhammer","Silver Morningstar","Silver Greatflail, 13 STR MIN","Silver Whip","Silver Urumi","Silver War Axe","Silver Poleaxe","Silver Spear","Silver Quarterstaff")
-		var/silver_choice = input(H, "Choose your WEAPON.", "PREPARE YOUR ARMS.") as anything in silver //Trim down to five or six choices, later? See what's the most popular, first. Gives people a chance to experiment with all of the new silver weapons.
+		var/silver_choice = choose_outfit_option(H, setup_client, "Choose your WEAPON.", "PREPARE YOUR ARMS.", silver) //Trim down to five or six choices, later? See what's the most popular, first. Gives people a chance to experiment with all of the new silver weapons.
 		switch(silver_choice)
 			if("Silver Dagger")
 				H.adjust_skillrank_up_to(/datum/skill/combat/knives, SKILL_LEVEL_JOURNEYMAN, TRUE)
@@ -578,7 +580,7 @@
 				backr = /obj/item/rogueweapon/scabbard/gwstrap
 
 		var/sidearm = list("Dagger", "Parrying Dagger", "Seax", "Blessed Silver Stake", "Blessed Silver Shovel", "Greatshield")
-		var/sidearm_choice = input(H, "Choose your SIDEARM.", "SAY YOUR PRAYERS.") as anything in sidearm
+		var/sidearm_choice = choose_outfit_option(H, setup_client, "Choose your SIDEARM.", "SAY YOUR PRAYERS.", sidearm)
 		switch(sidearm_choice)
 			if("Dagger")
 				l_hand = /obj/item/rogueweapon/huntingknife/idagger/steel
@@ -599,7 +601,7 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/shields, SKILL_LEVEL_JOURNEYMAN, TRUE)
 
 		var/discipline = list("Traditionalist - Bewitched Alchemics + Hauberk", "Reformist - Dodge Expert + Haubergeon", "Orthodoxist - Plate Training + Cuirass")
-		var/discipline_choice = input(H, "Choose your DISCIPLINE.", "FACE YOUR NIGHTMARE.") as anything in discipline
+		var/discipline_choice = choose_outfit_option(H, setup_client, "Choose your DISCIPLINE.", "FACE YOUR NIGHTMARE.", discipline)
 		switch(discipline_choice)
 			if("Traditionalist - Bewitched Alchemics + Hauberk")
 				ADD_TRAIT(H, TRAIT_MEDIUMARMOR, TRAIT_GENERIC)
@@ -636,7 +638,7 @@
 				shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/puritan
 				belt = /obj/item/storage/belt/rogue/leather/black
 				var/helmets = list("Puritan's Armored Hat", "Visored Sallet", "Snouted Visored Sallet", "Volfskulle Bascinet", "Fluted Armet")
-				var/helmet_choice = input(H, "Choose your VISAGE.", "GET PSYCHED.") as anything in helmets
+				var/helmet_choice = choose_outfit_option(H, setup_client, "Choose your VISAGE.", "GET PSYCHED.", helmets)
 				switch(helmet_choice)
 					if("Puritan's Armored Hat")
 						head = /obj/item/clothing/head/roguetown/puritan/armored
@@ -661,8 +663,19 @@
 		/obj/item/rogueweapon/scabbard/sheath = 1,
 		/obj/item/rogueweapon/huntingknife = 1, //Ensures that Exorcists who take the Shovel can still butcher wildlife. Minor oversight on my part.
 		)
+	if(visualsOnly)
+		// Traditionalist preview
+		head = /obj/item/clothing/head/roguetown/puritan/armored
+		armor = /obj/item/clothing/suit/roguetown/shirt/undershirt/puritan
+		shirt = /obj/item/clothing/suit/roguetown/armor/chainmail/hauberk
+		belt = /obj/item/storage/belt/rogue/leather/black
+		wrists = /obj/item/clothing/neck/roguetown/psicross/silver/undivided
+		return
+
 	var/cross = list("The Pantheon Arisen", "The Old God Mourning")
-	var/cross_choice = input(H, "Whose symbol you bear?", "CHOOSE YOUR TOOL.") as anything in cross
+	var/cross_choice = choose_outfit_option(H, setup_client, "Whose symbol you bear?", "CHOOSE YOUR TOOL.", cross)
+	if(isnull(cross_choice))
+		return
 	switch(cross_choice)
 		if("The Pantheon Arisen")
 			wrists = /obj/item/clothing/neck/roguetown/psicross/silver/undivided
