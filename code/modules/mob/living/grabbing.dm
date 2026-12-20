@@ -167,8 +167,8 @@
 		location_name = parse_zone(sublimb_grabbed)
 	var/generic_text = "<font color='[color]'>[label]</font>"
 	var/detailed_text = location_name ? "<font color='[color]'>[html_encode(location_name)] [label]</font>" : generic_text
-	victim.balloon_alert(grabbee, HAS_TRAIT(grabbee, TRAIT_COMBAT_AWARE) ? detailed_text : generic_text)
-	victim.balloon_alert(victim, HAS_TRAIT(victim, TRAIT_COMBAT_AWARE) ? detailed_text : generic_text)
+	victim.balloon_alert(grabbee, HAS_TRAIT(grabbee, TRAIT_COMBAT_AWARE) ? detailed_text : generic_text, follow_dance = TRUE)
+	victim.balloon_alert(victim, HAS_TRAIT(victim, TRAIT_COMBAT_AWARE) ? detailed_text : generic_text, follow_dance = TRUE)
 
 /obj/item/grabbing/intercept_zImpact(atom/movable/AM, levels = 1) // with this shit it doesn't generate "X falls through open space". thank u guppyluxx
 	. = ..()
