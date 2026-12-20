@@ -519,6 +519,10 @@
 			C.dropItemToGround(C.shoes, force = TRUE)
 		C.update_inv_shoes()
 		C.update_inv_pants()
+	if(C && iscritter(C))
+		if(!special)
+			C.regenerate_icons()
+		C.update_inv_wrists()
 
 /obj/item/bodypart/head/drop_limb(special)
 	if(!special)
@@ -631,6 +635,13 @@
 	if(!special)
 		C.update_mobility()
 	return TRUE
+
+/obj/item/bodypart/taur/attach_limb(mob/living/carbon/C, special)
+	. = ..()
+	if(. && iscritter(C))
+		if(!special)
+			C.regenerate_icons()
+		C.update_inv_wrists()
 
 /obj/item/bodypart/head/attach_limb(mob/living/carbon/C, special)
 	//Transfer some head appearance vars over

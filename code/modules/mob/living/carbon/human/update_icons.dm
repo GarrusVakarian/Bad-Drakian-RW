@@ -57,6 +57,36 @@ There are several things that need to be remembered:
 			jazz += 2
 	return jazz
 
+/// Always copy upper-body art. Limb and damage appearances can be shared by other characters.
+/mob/living/carbon/human/proc/raised_critter_layer(image/source_layer)
+	var/mutable_appearance/raised = new(source_layer)
+	raised.pixel_y += CRITTER_TAUR_LIFT
+	return raised
+
+/mob/living/carbon/human/apply_overlay(cache_index, update_vision = TRUE)
+	if(overlays_standing[cache_index] && istype(dna?.species, /datum/species/anthromorphsmall) && bodyparts_by_zone[BODY_ZONE_TAUR])
+		switch(cache_index)
+			if(BODY_LAYER, DAMAGE_LAYER, ARM_DAMAGE_LAYER, \
+				SHIRT_LAYER, SHIRTSLEEVE_LAYER, ARMOR_LAYER, ARMORSLEEVE_LAYER, UNDER_ARMOR_CACHE_INDEX, \
+				TABARD_LAYER, CLOAK_LAYER, CLOAK_BEHIND_LAYER, UNDER_CLOAK_LAYER, \
+				HEAD_LAYER, MASK_LAYER, MOUTH_LAYER, NECK_LAYER, RING_LAYER, \
+				GLOVES_LAYER, GLOVESLEEVE_LAYER, WRISTS_LAYER, WRISTSLEEVE_LAYER, \
+				HANDS_LAYER, HANDS_BEHIND_LAYER, HANDCUFF_LAYER, \
+				BELT_LAYER, BELT_BEHIND_LAYER, BACK_LAYER, BACK_BEHIND_LAYER)
+				var/obj/item/bodypart/taur/taur = bodyparts_by_zone[BODY_ZONE_TAUR]
+				var/original = overlays_standing[cache_index]
+				if(islist(original))
+					var/list/raised = list()
+					for(var/image/part as anything in original)
+						// Barding, tassets, saddlebags and saddles follow the lower body.
+						raised += (part.icon == taur.taur_clothing_icon ? part : raised_critter_layer(part))
+					overlays_standing[cache_index] = raised
+				else
+					var/image/single = original
+					if(single.icon != taur.taur_clothing_icon)
+						overlays_standing[cache_index] = raised_critter_layer(single)
+	return ..()
+
 /// Choose clothing variants per wearer without mutating shared species settings.
 /mob/living/carbon/proc/get_custom_clothing_id()
 	var/datum/species/species = dna?.species
@@ -1980,7 +2010,11 @@ generate/load female uniform sprites matching all previously decided variables
 	standing.color = color // Always apply color (will be null if no color set, which is fine)
 
 	if(istype(clip_mask)) //For taur bodies/tails clipping off parts of uniforms and suits.
-		standing.filters += filter(type = "alpha", icon = clip_mask)
+		// Keep the mask at the waist when the garment moves up with the torso.
+		var/mask_y = 0
+		if((default_layer == SHIRT_LAYER || default_layer == ARMOR_LAYER || default_layer == CLOAK_LAYER) && iscritter(loc))
+			mask_y = -CRITTER_TAUR_LIFT
+		standing.filters += filter(type = "alpha", icon = clip_mask, y = mask_y)
 
 	return standing
 
@@ -2241,10 +2275,16 @@ generate/load female uniform sprites matching all previously decided variables
 		return
 
 	var/list/new_limbs = list()
+	var/obj/item/bodypart/taur/critter_taur = istype(dna?.species, /datum/species/anthromorphsmall) ? get_taur_tail() : null
 
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
 		BP.update_limb()
-		new_limbs += BP.get_limb_icon(hideaux = should_hide_bodypart_aux(BP))
+		var/list/parts = BP.get_limb_icon(hideaux = should_hide_bodypart_aux(BP))
+		if(critter_taur && BP != critter_taur)
+			for(var/image/part as anything in parts)
+				new_limbs += raised_critter_layer(part)
+		else
+			new_limbs += parts
 
 	if(isooze(src))
 		for(var/image/limb_alpha in new_limbs)
