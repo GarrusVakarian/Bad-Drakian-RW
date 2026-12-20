@@ -231,6 +231,9 @@
 			return "Lowlife"
 	return ..()
 
+/mob/living/carbon/human/species/familiar/get_mouseover_role_title()
+	return "Familiar"
+
 /atom/movable/screen
 	nomouseover = TRUE
 
