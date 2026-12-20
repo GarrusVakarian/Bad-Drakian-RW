@@ -203,7 +203,10 @@
 		H.apply_gnoll_preferences()
 		H.set_blindness(0)
 		H.regenerate_icons()
-		H.AddSpell(new /obj/effect/proc_holder/spell/self/claws/gnoll)
+		var/obj/effect/proc_holder/spell/self/claws/gnoll/claws = new()
+		if(istype(src, /datum/outfit/job/roguetown/gnoll/knight) || istype(src, /datum/outfit/job/roguetown/gnoll/templar))
+			claws.claw_type = /obj/item/rogueweapon/werewolf_claw/gnoll/armored
+		H.AddSpell(claws)
 		H.AddSpell(new /obj/effect/proc_holder/spell/self/howl/gnoll)
 		H.AddSpell(new /obj/effect/proc_holder/spell/self/message/gnoll)
 		H.AddComponent(/datum/component/gnoll_combat_tracker)
