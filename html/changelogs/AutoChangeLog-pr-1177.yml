@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Player familiars now show “Familiar” instead of “Unassigned” on mouse-over."
