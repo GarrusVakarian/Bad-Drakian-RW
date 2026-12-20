@@ -640,6 +640,7 @@
 	slot_flags = ITEM_SLOT_NECK
 	allowed_race = list(CLOTHED_RACE_PATHS, /datum/species/gnoll, /datum/species/familiar)
 	body_parts_covered = NECK
+	nudist_approved = TRUE
 	prevent_crits = list()
 	blocksound = PLATEHIT
 	leashable = TRUE

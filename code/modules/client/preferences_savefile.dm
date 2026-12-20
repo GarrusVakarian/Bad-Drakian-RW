@@ -335,6 +335,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	rosewall_detection = sanitize_integer(rosewall_detection, 0, 1, FALSE)
 	S["hypnosis_content"] >> hypnosis_content
 	hypnosis_content = sanitize_integer(hypnosis_content, 0, 1, FALSE)
+	S["venomous_bites"] >> venomous_bites
+	venomous_bites = sanitize_integer(venomous_bites, 0, 1, FALSE)
 	S["cumflation_content"] >> cumflation_content
 	cumflation_content = sanitize_integer(cumflation_content, 0, 1, FALSE)
 	S["aural_interactions"] >> aural_interactions
@@ -580,6 +582,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["manticore_tail_messages"], manticore_tail_messages)
 	WRITE_FILE(S["rosewall_detection"], rosewall_detection)
 	WRITE_FILE(S["hypnosis_content"], hypnosis_content)
+	WRITE_FILE(S["venomous_bites"], venomous_bites)
 	WRITE_FILE(S["cumflation_content"], cumflation_content)
 	WRITE_FILE(S["aural_interactions"], aural_interactions)
 	WRITE_FILE(S["shake"], shake)
@@ -1165,7 +1168,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(!istext(roleplay_ad))
 		roleplay_ad = null
 	else
-		roleplay_ad = copytext(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
+		roleplay_ad = copytext_char(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
 	S["ooc_extra"]			>> ooc_extra
 	S["rumour"]				>> rumour
 	S["noble_gossip"]		>> noble_gossip

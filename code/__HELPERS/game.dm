@@ -92,8 +92,12 @@
 */
 /atom/movable/flick_visual
 	var/atom/movable/container = null
+	var/expiry_timer
 
 /atom/movable/flick_visual/Destroy()
+	// Early removal would otherwise leave the visual in the global qdel callback.
+	if(expiry_timer)
+		deltimer(expiry_timer)
 	if(container)
 		container.vis_contents -= src
 		container = null
@@ -122,7 +126,7 @@
 	var/atom/movable/lies_to_children = src
 	lies_to_children.vis_contents += visual
 	visual.container = lies_to_children
-	QDEL_IN_CLIENT_TIME(visual, duration)
+	visual.expiry_timer = QDEL_IN_CLIENT_TIME(visual, duration)
 	return visual
 
 /area/flick_overlay_view(mutable_appearance/display, duration)

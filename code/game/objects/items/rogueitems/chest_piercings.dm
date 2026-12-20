@@ -2,7 +2,7 @@
 // https://github.com/Azure-Peak/Azure-Peak/pull/5367
 
 /datum/customizer/bodypart_feature/chest_piercings
-	name = "Chest Piercings (Pair, Sizes 1–5)"
+	name = "Chest Piercings"
 	customizer_choices = list(/datum/customizer_choice/bodypart_feature/chest_piercings)
 	allows_disabling = TRUE
 	default_disabled = TRUE
@@ -59,9 +59,22 @@
 	if(!species || bodypart?.skeletonized || (NO_ORGAN_FEATURES in species.species_traits) || (NO_BODYPART_FEATURES in species.species_traits))
 		return null
 	var/obj/item/organ/breasts/chest_shape = owner.getorganslot(ORGAN_SLOT_BREASTS)
-	if(chest_shape?.accessory_type != /datum/sprite_accessory/breasts/pair || chest_shape.breast_size < 1 || chest_shape.breast_size > 5)
+	if(!chest_shape)
 		return null
-	return "[icon_state]-[chest_shape.breast_size][chest_shape.is_jiggling ? "-jiggle" : ""]"
+	var/fit = get_chest_piercing_fit(chest_shape.accessory_type, chest_shape.breast_size)
+	if(!fit)
+		return null
+	return "[icon_state]-[fit][chest_shape.is_jiggling && fit != "flat" ? "-jiggle" : ""]"
+
+// Pecs use one sprite across sizes. Flat uses the underlying torso.
+/proc/get_chest_piercing_fit(accessory_type, size)
+	if(!is_valid_breast_size(size) || size > MAX_STANDARD_BREASTS_SIZE)
+		return null
+	if(ispath(accessory_type, /datum/sprite_accessory/breasts/pecs))
+		return "pecs"
+	if(accessory_type == /datum/sprite_accessory/breasts/pair && size <= 5)
+		return size ? size : "flat"
+	return null
 
 /datum/sprite_accessory/chest_piercings/is_visible(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	if(!ishuman(owner))

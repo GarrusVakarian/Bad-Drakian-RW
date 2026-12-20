@@ -23,6 +23,32 @@
 	. += span_info("Left-click an appropriate source of liquids while the 'FILL' intent is selected to fill the bowl.")
 	. += span_info("Some containers have to be manually poured into the bowl, instead. This can be done by left-clicking the bowl while the container's 'FEED' intent is selected.")
 
+/obj/item/reagent_containers/glass/bowl/examine(mob/user)
+	. = ..()
+	var/list/durations = list()
+	for(var/datum/reagent/consumable/soup/soup in reagents?.reagent_list)
+		var/list/bonuses = soup.data?["stew_buffs"]
+		for(var/effect in bonuses)
+			// A trace too dilute to grant even one decisecond per gulp cannot override Good.
+			var/serving_time = bonuses[effect] * soup.volume
+			if(serving_time * min(1, amount_per_gulp / reagents.total_volume) >= 1)
+				durations[effect] += serving_time
+	var/mob/living/carbon/eater = user
+	if(!length(durations) || (istype(eater) && !eater.can_receive_stew_buffs()))
+		return
+	if(stew_buff_ready(user, /datum/status_effect/buff/greatsnackbuff, durations[/datum/status_effect/buff/greatsnackbuff]))
+		durations -= /datum/status_effect/buff/snackbuff
+	if(stew_buff_ready(user, /datum/status_effect/buff/greatmealbuff, durations[/datum/status_effect/buff/greatmealbuff]))
+		durations -= /datum/status_effect/buff/mealbuff
+	for(var/datum/status_effect/effect as anything in durations)
+		var/atom/movable/screen/alert/alert = initial(effect.alert_type)
+		if(!stew_buff_ready(user, effect, durations[effect]))
+			. += span_smallnotice("This serving contributes toward <b>[html_encode(initial(alert.name))]</b>. Eat at least a quarter of an ingredient's worth to gain the buff.")
+			continue
+		var/previous = istype(eater) ? eater.pending_stew_buffs?[effect] : 0
+		var/bonus_time = min(durations[effect] + previous, initial(effect.duration))
+		. += span_smallnotice("This serving can grant <b>[html_encode(initial(alert.name))]</b> for up to [DisplayTimeText(bonus_time)].")
+
 /obj/item/reagent_containers/glass/bowl/decrepit
 	name = "decrepit bowl"
 	icon_state = "abowl"

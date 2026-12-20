@@ -85,6 +85,11 @@ GLOBAL_VAR_INIT(dream_mark_link_sequence, 0)
 		watch_living_mark(target)
 	tracking_spell.offer_gaze_rejection(mark_player_key(target))
 	to_chat(user, span_notice("You mark [html_encode(target.real_name)] for pursuit.[tracking_spell.recall_secret_link(user, target)]"))
+	if(tracking_spell.revival_mark)
+		if(target.stat == DEAD)
+			to_chat(user, span_notice("My mark has fallen. I must cast Track Marked Target beside their body to bring them back to lyfe."))
+		else
+			to_chat(user, span_notice("My mark has risen as a deadite. I must cast Track Marked Target beside them while they are downed to draw out the rot."))
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/mark_target/proc/watch_living_mark(mob/living/target)

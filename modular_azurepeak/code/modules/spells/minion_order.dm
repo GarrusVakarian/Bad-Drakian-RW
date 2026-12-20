@@ -1,8 +1,7 @@
 /obj/effect/proc_holder/spell/invoked/minion_order
 	name = "Order Minions"
-	desc = "Cast on turf to head in that direction ignoring all else. \
-	Cast on a minion to set to aggressive, cast on self to passive and follow, cast on target to focus them. \
-	Does not work on greater skeletons."
+	desc = "Command visible minions within 12 tiles. Middle-click yourself to have them follow you, a tile to send them there, or an enemy to focus their attacks.<br>\
+	Middle-click one of your minions to toggle its aggression."
 	overlay_icon = 'icons/mob/actions/zizomiracles.dmi'
 	action_icon = 'icons/mob/actions/zizomiracles.dmi'
 	overlay_state = "ZIZO"
@@ -11,7 +10,7 @@
 	chargedrain = 1
 	chargetime = 0 SECONDS
 	releasedrain = 0
-	recharge_time = 3 SECONDS
+	recharge_time = 1 SECONDS
 	var/order_range = 12
 	var/faction_ordering = FALSE ///this sets whether it orders mobs the user is aligned with in range or just mobs who are the character's 'friends' (ie, their summons)
 
@@ -19,78 +18,84 @@
 	faction_ordering = TRUE
 
 /obj/effect/proc_holder/spell/invoked/minion_order/cast(list/targets, mob/user)
-	var/mob/caster = user
-	var/target = targets[1]
-	var/faction_tag = "[caster.mind.current.real_name]_faction"
-
-	// Target is one of our own minions
-	if(ismob(target) && istype(target, /mob/living/simple_animal))
-		var/mob/living/simple_animal/minion = target
-		if(faction_tag in minion.faction)
-			src.process_minions(order_type = "toggle_stance", target = minion, faction_tag = faction_tag)
-			return
-
-	// Minions goto turf
+	if(!user?.mind?.current || !length(targets))
+		return FALSE
+	var/atom/target = targets[1]
+	var/faction_tag = "[user.mind.current.real_name]_faction"
 	if(isturf(target))
-		src.process_minions(order_type = "goto", target_location = target, faction_tag = faction_tag)
-		return
+		return process_minions("goto", target, faction_tag = faction_tag, caster = user)
+	if(!isliving(target))
+		revert_cast(user)
+		return FALSE
 
-	// Target is the caster (set minions to passive and follow)
-	else if(target == caster)
-		src.process_minions(order_type = "follow", target = caster, faction_tag = faction_tag)
-		return
+	var/mob/living/recipient = target
+	var/order_type = "attack"
+	if(recipient == user)
+		order_type = "follow"
+	else if(istype(recipient, /mob/living/simple_animal/hostile/retaliate/rogue/mossback) && recipient.summoner)
+		var/mob/living/simple_animal/crab = recipient
+		if(crab.owner == user)
+			order_type = "toggle_stance"
+		else if(faction_tag in recipient.faction)
+			revert_cast(user)
+			return FALSE
+	else if(faction_tag in recipient.faction)
+		order_type = istype(recipient, /mob/living/simple_animal) ? "toggle_stance" : "aggressive"
+	return process_minions(order_type, target = recipient, faction_tag = faction_tag, caster = user)
 
-	// Target is another mob
-	else if(ismob(target))
-		var/mob/living/mob_target = target
-		if(faction_tag in mob_target.faction)//We're only checking for faction tagged individuals. Potential issue may arise with commanded mobs attacking mobs with same faction leading to cheese circumstances, but most mobs are retaliatory.
-			src.process_minions(order_type = "aggressive", target = target, faction_tag = faction_tag)
-			return
-		else
-			// Set all minions to focus on the enemy target
-			src.process_minions(order_type = "attack", target = target, faction_tag = faction_tag)
-			return
-	else
-		revert_cast()
-		return
-
-/obj/effect/proc_holder/spell/invoked/minion_order/proc/process_minions(order_type, turf/target_location = null, mob/living/target = null, faction_tag = null)
-	var/mob/caster = usr
+/obj/effect/proc_holder/spell/invoked/minion_order/proc/process_minions(order_type, turf/target_location, mob/living/target, faction_tag, mob/caster)
 	var/count = 0
-	var/msg = ""
+	var/msg
+	for(var/mob/living/simple_animal/minion in oview(order_range, caster))
+		if(minion.client || !minion.ai_controller || (order_type == "toggle_stance" && minion != target))
+			continue
+		var/is_mossback = istype(minion, /mob/living/simple_animal/hostile/retaliate/rogue/mossback) && minion.summoner
+		if(is_mossback)
+			// A name change or Primordial Mark can change the faction tag. The summoner owns the crab.
+			if(minion.owner != caster || order_type == "aggressive")
+				continue
+		else if(faction_ordering ? !caster.faction_check_mob(minion) : !(faction_tag in minion.faction))
+			continue
 
-	for (var/mob/other_mob in oview(src.order_range, caster))
-		if (istype(other_mob, /mob/living/simple_animal) && !other_mob.client) // Only simple_mobs for now
-			var/mob/living/simple_animal/minion = other_mob
+		var/datum/ai_controller/controller = minion.ai_controller
+		controller.CancelActions()
+		controller.clear_blackboard_key(BB_FOLLOW_TARGET)
+		controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET)
+		controller.clear_blackboard_key(BB_TRAVEL_DESTINATION)
+		controller.clear_blackboard_key(BB_BASIC_MOB_RETALIATE_LIST)
+		if(is_mossback)
+			controller.clear_blackboard_key(BB_ATTACK_TARGET)
+			controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET_HIDING_LOCATION)
+			if(order_type != "toggle_stance")
+				controller.set_blackboard_key(BB_BASIC_MOB_TAMED, TRUE)
+				minion.faction |= "neutral"
 
-			if ((faction_ordering && caster.faction_check_mob(minion)) || (!faction_ordering && faction_tag && (faction_tag in minion.faction)))
-				minion.ai_controller.CancelActions()	//this should immediately halt present actions/orders given.
-				minion.ai_controller.clear_blackboard_key(BB_FOLLOW_TARGET)
-				minion.ai_controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET)
-				minion.ai_controller.clear_blackboard_key(BB_TRAVEL_DESTINATION)
-				minion.ai_controller.clear_blackboard_key(BB_BASIC_MOB_RETALIATE_LIST)
-				count += 1
-				switch (order_type)
-					if ("goto")
-						minion.ai_controller.set_blackboard_key(BB_TRAVEL_DESTINATION, target_location)
-						msg = "go to [target_location]"
-					if ("follow")
-						minion.ai_controller.set_blackboard_key(BB_FOLLOW_TARGET, target)
-						msg = "follow you."
-					if ("aggressive")
-						msg = "roam free."
-					if ("attack")
-						minion.ai_controller.set_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET, target)
-						msg = "attack [target.name]"
-					if("toggle_stance")
-						if(minion == target) // single minion clicked
-							if("neutral" in minion.faction) // currently passive → switch to aggressive
-								minion.faction -= "neutral"
-								msg = "[minion.name] becomes hostile to nearby strangers."
-							else
-								minion.faction += "neutral"
-								msg = "[minion.name] calms down."
-	if(count>0)
-		to_chat(caster, "Ordered [count] minions to " + msg)
-	else
+		count++
+		switch(order_type)
+			if("goto")
+				controller.set_blackboard_key(BB_TRAVEL_DESTINATION, target_location)
+				msg = "go to [target_location]."
+			if("follow")
+				controller.set_blackboard_key(BB_FOLLOW_TARGET, target)
+				msg = "follow you."
+			if("aggressive")
+				msg = "roam free."
+			if("attack")
+				controller.set_blackboard_key(is_mossback ? BB_ATTACK_TARGET : BB_BASIC_MOB_CURRENT_TARGET, target)
+				msg = "attack [target.name]."
+			if("toggle_stance")
+				var/peaceful = is_mossback ? !controller.blackboard[BB_BASIC_MOB_TAMED] : !("neutral" in minion.faction)
+				if(is_mossback)
+					controller.set_blackboard_key(BB_BASIC_MOB_TAMED, peaceful)
+				if(peaceful)
+					minion.faction |= "neutral"
+					msg = "calm down."
+				else
+					minion.faction -= "neutral"
+					msg = "attack nearby strangers."
+	if(!count)
 		to_chat(caster, "We weren't able to order anyone.")
+		revert_cast(caster)
+		return FALSE
+	to_chat(caster, "Ordered [count] minion[count == 1 ? "" : "s"] to [msg]")
+	return TRUE

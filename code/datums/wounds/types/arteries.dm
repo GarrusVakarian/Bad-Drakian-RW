@@ -262,25 +262,11 @@
 	status_type = STATUS_EFFECT_UNIQUE
 	tick_interval = INFINITY
 	alert_type = /atom/movable/screen/alert/status_effect/integrity_rig
-	effectedstats = list(STATKEY_STR = -7, STATKEY_WIL = -7, STATKEY_LCK = -7)
+	effectedstats = list(STATKEY_STR = -4, STATKEY_SPD = -4)
 
 /datum/status_effect/debuff/integrity_rig/on_creation(mob/living/new_owner, brace_duration)
 	duration = brace_duration
 	return ..()
-
-/datum/status_effect/debuff/integrity_rig/on_apply()
-	. = ..()
-	if(.)
-		owner.add_stress(/datum/stressevent/integrity_rig)
-
-/datum/status_effect/debuff/integrity_rig/on_remove()
-	owner?.remove_stress(/datum/stressevent/integrity_rig)
-	return ..()
-
-/datum/stressevent/integrity_rig
-	stressadd = 20
-	desc = span_boldred("My core strains against the temporary brace.")
-	timer = 999 MINUTES
 
 /atom/movable/screen/alert/status_effect/integrity_rig
 	name = "Jury-Rigged"

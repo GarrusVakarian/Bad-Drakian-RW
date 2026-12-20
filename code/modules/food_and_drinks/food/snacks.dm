@@ -58,6 +58,10 @@ All foods are distributed among various categories. Use common sense.
 	var/portable = TRUE
 	var/fried_type = null	//instead of becoming
 	var/deep_fried_type = null
+	/// What this becomes when boiled in a pot of water
+	var/boiled_type = null
+	/// What this becomes when cured in a smoker
+	var/smoked_type = null
 	var/filling_color = "#FFFFFF" //color to use when added to custom food.
 	var/custom_food_type = null  //for food customizing. path of the custom food to create
 	var/junkiness = 0  //for junk food. used to lower human satiety.
@@ -181,10 +185,8 @@ All foods are distributed among various categories. Use common sense.
 		cooktime = 0
 		if(istype(src.loc, /obj/item/cooking/platter/))
 			src.loc.update_icon()
-		else if(istype(loc, /obj/machinery/light/rogue/campfire))
-			var/obj/machinery/light/rogue/campfire/fire = loc
-			if(fire.pan_food == src)
-				fire.update_cookware_overlays()
+		else if(istype(src.loc, /obj/item/cooking/pan))
+			src.loc.update_icon()
 		record_round_statistic(STATS_FOOD_ROTTED)
 		return TRUE
 

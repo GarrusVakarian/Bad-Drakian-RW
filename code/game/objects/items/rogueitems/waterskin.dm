@@ -7,6 +7,7 @@
 	volume = 75 // 3 cups
 	dropshrink = 1
 	closed = FALSE
+	spillable = TRUE
 	slot_flags = ITEM_SLOT_HIP|ITEM_SLOT_NECK
 	obj_flags = CAN_BE_HIT
 	reagent_flags = OPENCONTAINER
@@ -21,6 +22,9 @@
 	return FALSE
 
 /obj/item/reagent_containers/glass/bottle/waterskin/milk // Filled subtype used by the cheesemaker
+	closed = TRUE
+	spillable = FALSE
+	reagent_flags = TRANSPARENT
 	list_reagents = list(/datum/reagent/consumable/milk = 64)
 
 /obj/item/reagent_containers/glass/bottle/waterskin/purifier

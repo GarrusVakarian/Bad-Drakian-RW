@@ -78,6 +78,8 @@
 /datum/toggle_options_menu
 	var/client/owner
 	var/datum/guidance_notifications_menu/guidance_menu
+	/// Capture the reminder before acknowledging it, for this opening only.
+	var/highlight_venomous_bites = FALSE
 
 /datum/toggle_options_menu/New(client/C)
 	. = ..()
@@ -91,13 +93,15 @@
 	return ..()
 
 /datum/toggle_options_menu/ui_interact(mob/user, datum/tgui/ui)
-	ui = SStgui.try_update_ui(user, src, ui)
-	if(!ui)
-		ui = new(user, src, "ToggleOptionsMenu", "Toggles")
-		ui.set_state(GLOB.always_state)
-		if(!ui.open())
-			return
 	if(!owner?.prefs || user?.client != owner)
+		return
+	if(SStgui.try_update_ui(user, src, ui))
+		return
+	// Venomous Bites was introduced in revision 10 of the shared update reminder.
+	highlight_venomous_bites = !(owner.prefs.disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES) && owner.prefs.character_sheet_feature_is_new("hypnosis_consent") && owner.prefs.seen_character_sheet_features["hypnosis_consent"] < 10
+	ui = new(user, src, "ToggleOptionsMenu", "Toggles")
+	ui.set_state(GLOB.always_state)
+	if(!ui.open())
 		return
 	// Marking Hypnosis Consent also marks Content Toggles. Fall back when consent is already seen.
 	if(owner.prefs.mark_character_sheet_feature_seen("hypnosis_consent") || owner.prefs.mark_character_sheet_feature_seen("content_toggles"))
@@ -222,6 +226,7 @@
 		list("id" = "stat_drainable", "label" = "Enable Erotic Stat and Energy Drain", "enabled" = !!owner.prefs.stat_drainable, "stat_loss_limit" = owner.prefs.stat_drainable ? owner.prefs.stat_drain_max_loss : null, "gnoll_drain_type" = owner.prefs.gnoll_drain_type, "desc" = "Allow giving and receiving stat or energy drain when both players enable it. Giving it requires the matching quirk or innate access. Turning it off clears active stat drain and stops future energy transfers."),
 		list("id" = "manticore_tail_messages", "label" = "Enable Tailmaw Content", "enabled" = !!owner.prefs.manticore_tail_messages, "desc" = "Show flavor messages from your manticore tail when moving or during intimate actions, and see tail maw descriptions when examining others."),
 		list("id" = "hypnosis_content", "label" = "Enable Hypnosis Content", "enabled" = !!owner.prefs.hypnosis_content, "desc" = "Show hypnosis examine text and allow casting and receiving hypnotic spells. Disabling clears your current hypnosis effect."),
+		list("id" = "venomous_bites", "label" = "Enable Venomous Bites", "enabled" = !!owner.prefs.venomous_bites, "is_new" = highlight_venomous_bites && !(owner.prefs.disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES), "desc" = "Allow bites from characters with the Venomous Bite quirk to inject venom into you."),
 		list("id" = "cumflation_content", "label" = "Enable Cumflation Content", "enabled" = !!owner.prefs.cumflation_content, "desc" = "Enable the Stuffed effect from accumulated leakage or Erotic Fluid, and see its belly visual and examine text. Disabling clears your current Stuffed effect."),
 	)
 
@@ -420,6 +425,10 @@
 				owner.toggle_cumflation_content()
 			if("hypnosis_content")
 				owner.toggle_hypnosis_content()
+			if("venomous_bites")
+				owner.prefs.venomous_bites = !owner.prefs.venomous_bites
+				owner.prefs.save_preferences()
+				to_chat(owner, "Venomous bites are now [owner.prefs.venomous_bites ? "enabled" : "disabled"].")
 			if("manticore_tail_messages")
 				owner.toggle_manticore_tail_messages_pref()
 			if("voting_popup")

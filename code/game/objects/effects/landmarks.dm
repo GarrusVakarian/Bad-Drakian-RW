@@ -56,9 +56,23 @@ INITIALIZE_IMMEDIATE(/obj/effect/landmark)
 	name = "hauntz"
 	icon_state = "generic_event"
 
+	var/allow_haunts = TRUE
+	var/allow_goblins = TRUE
+
+/obj/effect/landmark/events/haunts/goblins_only
+	name = "Gob Invasion only"
+	allow_haunts = FALSE
+
+/obj/effect/landmark/events/haunts/no_goblins
+	name = "haunts except Gob Invasion"
+	allow_goblins = FALSE
+
 /obj/effect/landmark/events/haunts/Initialize(mapload)
 	. = ..()
-	GLOB.hauntstart += get_turf(src)
+	if(allow_haunts)
+		GLOB.hauntstart += get_turf(src)
+	if(allow_goblins)
+		GLOB.goblin_invasion_spawns += get_turf(src)
 	icon_state = ""
 	return INITIALIZE_HINT_QDEL
 

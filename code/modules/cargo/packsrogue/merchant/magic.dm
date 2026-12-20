@@ -69,7 +69,7 @@
 
 /datum/supply_pack/rogue/magic/lovepotion
 	name = "Love Potion"
-	cost = 300
+	cost = 150
 	contains = list(/obj/item/lovepotion)
 
 /datum/supply_pack/rogue/magic/suidust

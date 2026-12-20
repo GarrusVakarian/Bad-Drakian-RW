@@ -537,7 +537,6 @@
 	point_ambience_category = /datum/point_ambience_category/fire
 	heat_level = 3
 	var/obj/item/attachment = null
-	var/obj/item/food = null
 	var/mob/living/carbon/human/lastuser
 	var/datum/looping_sound/boilloop/boilloop
 
@@ -559,8 +558,8 @@
 	. = ..()
 	if(attachment)
 		if(istype(attachment, /obj/item/cooking/pan))
-			if(food)
-				. += "There's \a [attachment.name] on it with \a [food.name] in it."
+			if(length(attachment.contents))
+				. += "There's \a [attachment.name] on it with [english_list(attachment.contents)] in it."
 			else
 				. += "There's \a [attachment.name] on it."
 		else if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot))
@@ -613,27 +612,11 @@
 			to_chat(user, "<span class='notice'>Remove the pot from the hearth first.</span>")
 			return
 		if(istype(attachment, /obj/item/cooking/pan))
-			if(W.type in subtypesof(/obj/item/reagent_containers/food/snacks))
-				var/obj/item/reagent_containers/food/snacks/S = W
-				if(istype(W, /obj/item/reagent_containers/food/snacks/egg)) // added
-					if(W.icon_state != "rawegg")
-						playsound(get_turf(user), 'modular/Neu_Food/sound/eggbreak.ogg', 100, TRUE, -1)
-						sleep(25) // to get egg crack before frying hiss
-						W.icon_state = "rawegg" // added
-				if(!food)
-					S.forceMove(src)
-					food = S
-					update_icon()
+			var/obj/item/cooking/pan/frying_pan = attachment
+			if(frying_pan.place_food(W, user))
+				if(W.loc == frying_pan)
 					playsound(src.loc, 'sound/misc/frying.ogg', 80, FALSE, extrarange = 5)
-					return
-			if(W.type in subtypesof(/obj/item/seeds))
-				var/obj/item/seeds/S = W
-				if(!food)
-					S.forceMove(src)
-					food = S
-					update_icon()
-					playsound(src.loc, 'sound/misc/frying.ogg', 80, FALSE, extrarange = 5)
-					return
+				return
 // Stew + Deep Frying code - refactored!!
 		else if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot))
 			var/obj/item/reagent_containers/glass/bucket/pot = attachment
@@ -662,6 +645,22 @@
 						qdel(S)
 						pot.reagents.remove_reagent(/datum/reagent/consumable/oil/tallow, OIL_CONSUMED)
 						return
+				if(S.boiled_type)
+					if(!pot.reagents.has_reagent(/datum/reagent/water, VOLUME_PER_BOIL))
+						to_chat(user, span_notice("Not enough water."))
+						return
+					if(pot.reagents.chem_temp < MIN_STEW_TEMPERATURE)
+						to_chat(user, span_notice("[pot] isn't boiling!"))
+						return
+					if(do_after(user, DEEP_FRY_TIME / cooktime_divisor, target = src))
+						if(QDELETED(S) || QDELETED(pot) || pot != attachment || !pot.reagents.has_reagent(/datum/reagent/water, VOLUME_PER_BOIL))
+							return
+						user.visible_message(span_info("[user] boils [S] in the pot."))
+						add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT)
+						new S.boiled_type(loc)
+						qdel(S)
+						pot.reagents.remove_reagent(/datum/reagent/water, VOLUME_PER_BOIL)
+					return
 			if(try_cook_stew(pot, W, user, cooktime_divisor))
 				return
 	. = ..()
@@ -724,7 +723,11 @@
 
 	var/temperature = pot.reagents.chem_temp
 	pot.reagents.remove_reagent(/datum/reagent/water, VOLUME_PER_STEW_COOK, safety = TRUE)
-	if(!pot.reagents.add_reagent(recipe.output, VOLUME_PER_STEW_COOK, reagtemp = temperature))
+	var/list/stew_data
+	if(ispath(recipe.output, /datum/reagent/consumable/soup) && istype(ingredient, /obj/item/reagent_containers/food/snacks))
+		var/obj/item/reagent_containers/food/snacks/food = ingredient
+		stew_data = food.stew_buff_data(VOLUME_PER_STEW_COOK)
+	if(!pot.reagents.add_reagent(recipe.output, VOLUME_PER_STEW_COOK, data = stew_data, reagtemp = temperature))
 		pot.reagents.add_reagent(/datum/reagent/water, VOLUME_PER_STEW_COOK, reagtemp = temperature)
 		release_stew_ingredient(ingredient)
 		return
@@ -769,15 +772,30 @@
 	icon_state = "[base_state][on]"
 	if(attachment)
 		if(istype(attachment, /obj/item/cooking/pan) || istype(attachment, /obj/item/reagent_containers/glass/bucket/pot)  || istype(attachment, /obj/item/reagent_containers/glass/crucible))
-			var/obj/item/I = attachment
-			I.pixel_x = 0
-			I.pixel_y = 0
-			add_overlay(new /mutable_appearance(I))
-			if(food)
-				I = food
-				I.pixel_x = 0
-				I.pixel_y = 0
-				add_overlay(new /mutable_appearance(I))
+			var/obj/item/cookware = attachment
+			cookware.pixel_x = 0
+			cookware.pixel_y = 0
+			add_overlay(new /mutable_appearance(cookware))
+
+/// Takes the pan, pot or crucible off the hearth and puts it in the user's hand. Food stays in the pan.
+/obj/machinery/light/rogue/hearth/proc/take_attachment(mob/user)
+	if(!attachment)
+		return FALSE
+	SEND_SIGNAL(attachment, COMSIG_TRY_STORAGE_HIDE_ALL)
+	if(!user.put_in_active_hand(attachment))
+		attachment.forceMove(user.loc)
+	attachment = null
+	boilloop.stop()
+	update_icon()
+	return TRUE
+
+/obj/machinery/light/rogue/hearth/MiddleClick(mob/user, params)
+	. = ..()
+	if(.)
+		return
+	if(user.incapacitated() || !user.CanReach(src))
+		return
+	return take_attachment(user)
 
 /obj/machinery/light/rogue/hearth/attack_hand(mob/user)
 	. = ..()
@@ -785,23 +803,10 @@
 		return
 
 	if(attachment)
-		if(istype(attachment, /obj/item/cooking/pan))
-			if(food)
-				if(!user.put_in_active_hand(food))
-					food.forceMove(user.loc)
-				food = null
-				update_icon()
-			else
-				if(!user.put_in_active_hand(attachment))
-					attachment.forceMove(user.loc)
-				attachment = null
-				update_icon()
-		if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot) || istype(attachment, /obj/item/reagent_containers/glass/crucible))
-			if(!user.put_in_active_hand(attachment))
-				attachment.forceMove(user.loc)
-			attachment = null
-			update_icon()
-			boilloop.stop()
+		if(istype(attachment, /obj/item/cooking/pan) && length(attachment.contents))
+			SEND_SIGNAL(attachment, COMSIG_TRY_STORAGE_SHOW, user)
+			return TRUE
+		take_attachment(user)
 	else
 		if(on)
 			var/mob/living/carbon/human/H = user
@@ -838,11 +843,8 @@
 			else if(!on)
 				crucible.cool_down(crucible.cool_rate)
 		if(istype(attachment, /obj/item/cooking/pan))
-			if(food)
-				var/obj/item/C = food.cooking(20 * cooktime_divisor, 20, src)
-				if(C)
-					qdel(food)
-					food = C
+			var/obj/item/cooking/pan/frying_pan = attachment
+			frying_pan.cook_contents(20 * cooktime_divisor, 20, src)
 	var/boiling = FALSE
 	if(on && istype(attachment, /obj/item/reagent_containers/glass/bucket/pot) && attachment.loc == src && attachment.reagents)
 		attachment.reagents.expose_temperature(400, 0.033)
@@ -889,15 +891,10 @@
 /obj/machinery/light/rogue/hearth/wooden_spit/update_icon()
 	cut_overlays()
 	if(attachment)
-		var/obj/item/I = attachment
-		I.pixel_x = 0
-		I.pixel_y = 0
-		add_overlay(new /mutable_appearance(I))
-		if(food)
-			I = food
-			I.pixel_x = 0
-			I.pixel_y = 0
-			add_overlay(new /mutable_appearance(I))
+		var/obj/item/cookware = attachment
+		cookware.pixel_x = 0
+		cookware.pixel_y = 0
+		add_overlay(new /mutable_appearance(cookware))
 
 /obj/machinery/light/rogue/hearth/wooden_spit/OnCrafted(dirin, mob/user)
 	var/obj/machinery/light/rogue/campfire/fire = locate(/obj/machinery/light/rogue/campfire) in loc
@@ -934,26 +931,7 @@
 	if(.)
 		return
 
-	if(attachment)
-		if(istype(attachment, /obj/item/cooking/pan))
-			if(!food)
-				if(!user.put_in_active_hand(attachment))
-					attachment.forceMove(user.loc)
-				attachment = null
-				update_icon()
-				return
-			if(!user.put_in_active_hand(food))
-				food.forceMove(user.loc)
-			food = null
-			update_icon()
-			return
-		if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot))
-			if(!user.put_in_active_hand(attachment))
-				attachment.forceMove(user.loc)
-			attachment = null
-			update_icon()
-			boilloop.stop()
-	else
+	if(!attachment)
 		if(!on)
 			user.visible_message(span_notice("[user] begins packing up \the [src]."))
 			if(!do_after(user, 2 SECONDS, TRUE, src))
@@ -1034,10 +1012,8 @@
 	var/datum/status_effect/buff/stamina_status_effect = /datum/status_effect/buff/campfire_stamina
 	var/obj/item/reagent_containers/glass/bucket/pot/pot
 	var/obj/item/cooking/pan/pan
-	var/obj/item/pan_food
-	/// Unmodified appearances backing the current pan and food overlays.
+	/// Unmodified appearance backing the current pan overlay.
 	var/tmp/rendered_pan_appearance
-	var/tmp/rendered_food_appearance
 	var/pan_cooktime_divisor = 1
 	var/datum/looping_sound/boilloop/boilloop
 	var/pot_cooking = FALSE
@@ -1049,8 +1025,6 @@
 /obj/machinery/light/rogue/campfire/Destroy()
 	cancel_stews()
 	QDEL_NULL(boilloop)
-	if(pan_food)
-		pan_food.forceMove(get_turf(src))
 	if(pan)
 		pan.forceMove(get_turf(src))
 	if(pot)
@@ -1063,11 +1037,6 @@
 	. = ..()
 	if(gone == pan)
 		pan = null
-		if(pan_food)
-			pan_food.forceMove(get_turf(src))
-		update_icon()
-	if(gone == pan_food)
-		pan_food = null
 		update_icon()
 	if(gone == pot)
 		pot = null
@@ -1082,7 +1051,10 @@
 	if(pot)
 		. += span_notice("[pot] is on the fire. Left-click with an empty hand to remove it.")
 	if(pan)
-		. += span_notice("[pan] is on the fire. Left-click with an empty hand to remove [pan_food ? "the food first, then the pan" : "it"].")
+		if(length(pan.contents))
+			. += span_notice("[pan] is on the fire with [english_list(pan.contents)] in it. Left-click with an empty hand to take food out, or middle-click to remove [pan].")
+		else
+			. += span_notice("[pan] is on the fire. Left-click or middle-click to remove it.")
 
 /obj/machinery/light/rogue/campfire/update_icon()
 	. = ..()
@@ -1096,7 +1068,6 @@
 /obj/machinery/light/rogue/campfire/proc/update_cookware_overlays()
 	cut_overlays()
 	rendered_pan_appearance = pan?.appearance
-	rendered_food_appearance = pan_food?.appearance
 	if(pot)
 		var/mutable_appearance/pot_overlay = new(pot)
 		pot_overlay.transform *= 0.85
@@ -1113,13 +1084,6 @@
 		pan_overlay.layer = layer + 0.1
 		pan_overlay.appearance_flags |= RESET_COLOR
 		add_overlay(pan_overlay)
-		if(pan_food)
-			var/mutable_appearance/food_overlay = new(pan_food)
-			food_overlay.pixel_x = 0
-			food_overlay.pixel_y = 3
-			food_overlay.layer = layer + 0.2
-			food_overlay.appearance_flags |= RESET_COLOR
-			add_overlay(food_overlay)
 
 /obj/machinery/light/rogue/campfire/attack_right(mob/user)
 	if(!on || (!pot && !pan))
@@ -1134,13 +1098,10 @@
 		heat_pan(cooktime_divisor)
 
 /obj/machinery/light/rogue/campfire/proc/heat_pan(cooktime_divisor = pan_cooktime_divisor)
-	if(!on || QDELETED(pan) || pan.loc != src || QDELETED(pan_food) || pan_food.loc != src)
+	if(!on || QDELETED(pan) || pan.loc != src)
 		return
-	var/obj/item/cooked_food = pan_food.cooking(20 * cooktime_divisor, 20, src)
-	if(cooked_food)
-		qdel(pan_food)
-		pan_food = cooked_food
-	if(pan?.appearance != rendered_pan_appearance || pan_food?.appearance != rendered_food_appearance)
+	pan.cook_contents(20 * cooktime_divisor, 20, src)
+	if(pan?.appearance != rendered_pan_appearance)
 		update_icon()
 
 /obj/machinery/light/rogue/campfire/proc/heat_pot()
@@ -1165,20 +1126,15 @@
 		playsound(src, 'sound/foley/dropsound/shovel_drop.ogg', 40, TRUE, -1)
 		update_icon()
 		return TRUE
-	if(pan && (istype(W, /obj/item/reagent_containers/food/snacks) || istype(W, /obj/item/seeds)))
-		if(pan_food)
-			to_chat(user, span_notice("Something is already cooking."))
-			return TRUE
-		if(W.loc != user || !user.transferItemToLoc(W, src))
-			return TRUE
-		pan_food = W
-		pan_cooktime_divisor = get_cooktime_divisor(user.get_skill_level(/datum/skill/craft/cooking))
-		if(istype(W, /obj/item/reagent_containers/food/snacks/egg) && W.icon_state != "rawegg")
-			playsound(src, 'modular/Neu_Food/sound/eggbreak.ogg', 100, TRUE, -1)
-			W.icon_state = "rawegg"
-		if(on)
-			playsound(src, 'sound/misc/frying.ogg', 80, FALSE, extrarange = 5)
-		update_icon()
+	if(pan && pan.place_food(W, user))
+		if(W.loc == pan)
+			pan_cooktime_divisor = get_cooktime_divisor(user.get_skill_level(/datum/skill/craft/cooking))
+			if(istype(W, /obj/item/reagent_containers/food/snacks/egg) && W.icon_state != "rawegg")
+				playsound(src, 'modular/Neu_Food/sound/eggbreak.ogg', 100, TRUE, -1)
+				W.icon_state = "rawegg"
+				pan.update_icon()
+			if(on)
+				playsound(src.loc, 'sound/misc/frying.ogg', 80, FALSE, extrarange = 5)
 		return TRUE
 	if(istype(W, /obj/item/reagent_containers/glass/bucket/pot) && !pot && !pan)
 		if(W.loc != user || !user.transferItemToLoc(W, src))
@@ -1216,6 +1172,10 @@
 		reagent_needed = /datum/reagent/consumable/oil/tallow
 		amount_needed = OIL_CONSUMED
 		item_output = snack.deep_fried_type
+	else if(snack?.boiled_type)
+		reagent_needed = /datum/reagent/water
+		amount_needed = VOLUME_PER_BOIL
+		item_output = snack.boiled_type
 	else
 		return try_cook_stew(cooking_pot, food, user, divisor, oil_cooking = pot_cooking)
 	if(!on)
@@ -1231,12 +1191,19 @@
 
 /obj/machinery/light/rogue/campfire/proc/finish_pot_cooking(obj/item/food, mob/living/user, obj/item/reagent_containers/glass/bucket/pot/cooking_pot, generation, divisor, reagent_needed, amount_needed, reagent_output, item_output, fat_yield)
 	if(reagent_needed && !cooking_pot.reagents.has_reagent(reagent_needed, amount_needed))
-		to_chat(user, span_warning("The pot needs more tallow."))
+		var/datum/reagent/needed_reagent_type = reagent_needed
+		to_chat(user, span_warning("The pot needs more [initial(needed_reagent_type.name)]."))
+		return TRUE
+	if(reagent_needed == /datum/reagent/water && cooking_pot.reagents.chem_temp < MIN_STEW_TEMPERATURE)
+		to_chat(user, span_notice("[cooking_pot] isn't boiling!"))
 		return TRUE
 	var/action_time = item_output ? DEEP_FRY_TIME : 2 SECONDS
 	if(!do_after(user, action_time / divisor, target = src))
 		return TRUE
 	if(QDELETED(src) || QDELETED(food) || QDELETED(cooking_pot) || !on || pot != cooking_pot || cooking_pot.loc != src || generation != cooking_generation)
+		return TRUE
+	if(reagent_needed == /datum/reagent/water && cooking_pot.reagents.chem_temp < MIN_STEW_TEMPERATURE)
+		to_chat(user, span_notice("[cooking_pot] isn't boiling!"))
 		return TRUE
 	if(food.loc != user || !user.transferItemToLoc(food, cooking_pot))
 		return TRUE
@@ -1300,21 +1267,48 @@
 		L.visible_message("<span class='info'>[L] snuffs [src].</span>")
 		burn_out()
 
+/// Takes the pan off the campfire and puts it in the user's hand. Food stays in the pan.
+/obj/machinery/light/rogue/campfire/proc/take_pan(mob/user)
+	if(!pan)
+		return FALSE
+	var/obj/item/cooking/pan/removed_pan = pan
+	SEND_SIGNAL(removed_pan, COMSIG_TRY_STORAGE_HIDE_ALL)
+	if(!user.put_in_active_hand(removed_pan))
+		removed_pan.forceMove(get_turf(user))
+	return TRUE
+
+/// Takes the pot off the campfire and puts it in the user's hand.
+/obj/machinery/light/rogue/campfire/proc/take_pot(mob/user)
+	if(!pot)
+		return FALSE
+	var/obj/item/removed_pot = pot
+	if(!user.put_in_active_hand(removed_pot))
+		removed_pot.forceMove(get_turf(user))
+	return TRUE
+
+/obj/machinery/light/rogue/campfire/MiddleClick(mob/user, params)
+	. = ..()
+	if(.)
+		return
+	if(user.incapacitated() || !user.CanReach(src))
+		return
+	if(pan)
+		return take_pan(user)
+	if(pot)
+		return take_pot(user)
+
 /obj/machinery/light/rogue/campfire/attack_hand(mob/user)
 	if(pan)
 		if(!user.CanReach(src))
 			return TRUE
-		var/obj/item/removing = pan_food ? pan_food : pan
-		if(!user.put_in_active_hand(removing))
-			removing.forceMove(get_turf(user))
-		return TRUE
+		if(length(pan.contents))
+			SEND_SIGNAL(pan, COMSIG_TRY_STORAGE_SHOW, user)
+			return TRUE
+		return take_pan(user)
 	if(pot)
 		if(!user.CanReach(src))
 			return TRUE
-		var/obj/item/removing = pot
-		if(!user.put_in_active_hand(removing))
-			removing.forceMove(get_turf(user))
-		return TRUE
+		return take_pot(user)
 
 	. = ..()
 	if(.)

@@ -60,6 +60,10 @@
 		if (townercrab)
 			faction = list("neutral", "[summoner]_faction")
 			tamed(user)
+			ai_controller.add_to_top(/datum/ai_planning_subtree/being_a_minion/summoned_mossback)
+			ai_controller.set_blackboard_key(BB_TARGETTING_DATUM, new /datum/targetting_datum/basic/summoned_mossback)
+			ai_controller.set_blackboard_key(BB_BASIC_MOB_TAMED, TRUE)
+			ai_controller.set_blackboard_key(BB_FOLLOW_TARGET, user)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/mossback/get_sound(input)
 	switch(input)
@@ -72,7 +76,14 @@
 	..()
 	update_icon()
 
+/mob/living/simple_animal/hostile/retaliate/rogue/mossback/Retaliate()
+	if(summoner && ai_controller?.blackboard[BB_BASIC_MOB_TAMED])
+		return FALSE
+	return ..()
+
 /mob/living/simple_animal/hostile/retaliate/rogue/mossback/taunted(mob/user)
+	if(summoner && ai_controller?.blackboard[BB_BASIC_MOB_TAMED])
+		return
 	emote("aggro")
 	Retaliate()
 	GiveTarget(user)
@@ -80,7 +91,7 @@
 
 /mob/living/simple_animal/hostile/retaliate/rogue/mossback/Life()
 	..()
-	if(pulledby)
+	if(pulledby && !(summoner && ai_controller?.blackboard[BB_BASIC_MOB_TAMED]))
 		Retaliate()
 		GiveTarget(pulledby)
 

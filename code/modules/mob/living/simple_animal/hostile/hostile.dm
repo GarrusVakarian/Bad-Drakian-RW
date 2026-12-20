@@ -78,6 +78,9 @@
 
 
 /mob/living/simple_animal/hostile/Destroy()
+	// Native pursuit can hold the target independently of the target field.
+	walk(src, 0)
+	target = null
 	targets_from = null
 	return ..()
 

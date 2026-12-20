@@ -312,19 +312,46 @@
 	var/last_damage_time = 0
 	var/death_loot_given = FALSE
 	var/channeling_abduction = FALSE
+	/// Only Stalk's own invisibility can survive travel interactions.
+	var/stalk_expiry = 0
 
 /datum/component/gnoll_combat_tracker/Initialize()
 	if(!isliving(parent))
 		return COMPONENT_INCOMPATIBLE
 	RegisterSignal(parent, COMSIG_MOB_APPLY_DAMGE, PROC_REF(on_damage))
 	RegisterSignal(parent, COMSIG_LIVING_DEATH, PROC_REF(on_death))
+	RegisterSignal(parent, COMSIG_MOB_LOGOUT, PROC_REF(cancel_stalk_charge))
+
+/mob/proc/is_gnoll_stalking()
+	if(mob_timers[MT_INVISIBILITY] <= world.time || invisibility != SEE_INVISIBLE_LIVING + 3)
+		return FALSE
+	var/datum/component/gnoll_combat_tracker/tracker = GetComponent(/datum/component/gnoll_combat_tracker)
+	return tracker && tracker.stalk_expiry == mob_timers[MT_INVISIBILITY]
+
+/datum/component/gnoll_combat_tracker/proc/cancel_stalk_charge()
+	SIGNAL_HANDLER
+	var/mob/living/gnoll = parent
+	if(gnoll.client?.charging)
+		if(!istype(gnoll.client.charging_spell, /obj/effect/proc_holder/spell/invoked/invisibility/gnoll))
+			return FALSE
+	// Logout can detach the client before the body's charge has been cleaned up.
+	else if(!istype(gnoll.ranged_ability, /obj/effect/proc_holder/spell/invoked/invisibility/gnoll) || gnoll.used_intent?.type != INTENT_SPELL || !gnoll.has_movespeed_modifier(MOVESPEED_ID_CHARGING))
+		return FALSE
+	gnoll.stop_attack()
+	return TRUE
 
 /datum/component/gnoll_combat_tracker/proc/on_damage(datum/source, damage, damagetype, def_zone)
 	SIGNAL_HANDLER
 	var/mob/living/carbon/human/H = parent
 	last_damage_time = world.time
 	damage_taken += damage
-	H.invisibility = initial(H.invisibility) //Prevent any potential issues with gnolls becoming invisible (THIS SHOULD NEVER BE NECESSARY, but the timer may fail!)
+	if(cancel_stalk_charge())
+		to_chat(H, span_warning("The pain interrupts my concentration!"))
+	// Direct damage can bypass the usual reveal in run_armor_check().
+	if(H.is_gnoll_stalking())
+		H.break_invisibility()
+	else
+		H.invisibility = initial(H.invisibility)
 	if(channeling_abduction && ishuman(parent) && get_recent_damage() >= GNOLL_ABDUCT_DAMAGE_THRESHOLD)
 		// micro stun to break any do_afters
 		// Defer to preserve signal behavior. Stun() never sleeps, so INVOKE_ASYNC would run it
@@ -335,6 +362,7 @@
 
 /datum/component/gnoll_combat_tracker/proc/on_death()
 	SIGNAL_HANDLER
+	cancel_stalk_charge()
 	if(!death_loot_given)
 		var/obj/item/loot = pick(/obj/item/reagent_containers/food/snacks/rogue/meat/steak/gnoll, /obj/item/roguegem/blood_diamond)
 		var/mob/living/gnoll = parent
@@ -353,29 +381,37 @@
 
 /obj/effect/proc_holder/spell/invoked/invisibility/gnoll
 	name = "Stalk"
-	desc = "Fade from view. Lasts until you attack. Taking damage makes it impossible to go invisible for a minute."
+	desc = "Fade from view until you attack. Charging takes four seconds and slows your movement. Being hit interrupts the charge and prevents you from using Stalk for one minute."
+	chargetime = 4 SECONDS
+	charging_slowdown = 2
 	recharge_time = 2 MINUTES
 	overlay_icon = 'icons/mob/actions/gnollmiracles.dmi'
 	action_icon = 'icons/mob/actions/gnollmiracles.dmi'
 	overlay_state = "stalk"
 	action_icon_state = "stalk"
 
+/obj/effect/proc_holder/spell/invoked/invisibility/gnoll/calculate_chargetime(mob/living/user)
+	return chargetime
+
+/obj/effect/proc_holder/spell/invoked/invisibility/gnoll/cast_check(skipcharge, mob/user = usr)
+	if(isliving(user))
+		var/datum/component/gnoll_combat_tracker/tracker = user.GetComponent(/datum/component/gnoll_combat_tracker)
+		if(tracker && !tracker.can_cast_stealth())
+			if(skipcharge && user.atkswinging == "middle")
+				user.stop_attack()
+			var/wait = (tracker.last_damage_time + GNOLL_STEALTH_TIMER - world.time) / 10
+			to_chat(user, span_warning("Your blood is pumping too fast to use it to shroud yourself! Wait [ceil(wait)] seconds."))
+			return FALSE
+	return ..()
+
 /obj/effect/proc_holder/spell/invoked/invisibility/gnoll/cast(list/targets, mob/living/user)
 	var/mob/living/target = user
 	if(!isliving(target))
-		revert_cast()
 		return FALSE
 
-	// Check Damage Tracker Component
 	var/datum/component/gnoll_combat_tracker/tracker = user.GetComponent(/datum/component/gnoll_combat_tracker)
-	if(tracker && !tracker.can_cast_stealth())
-		var/wait = (tracker.last_damage_time + 60 SECONDS - world.time) / 10
-		to_chat(user, span_warning("Your blood is pumping too fast to use it to shroud yourself! Wait [round(wait)] seconds."))
-		revert_cast()
-		return FALSE
-
-	if(target.anti_magic_check(TRUE, TRUE))
-		revert_cast()
+	if((tracker && !tracker.can_cast_stealth()) || target.anti_magic_check(TRUE, TRUE))
+		revert_cast(user)
 		return FALSE
 
 	// Practically indefinite
@@ -385,6 +421,8 @@
 
 	animate(target, alpha = 0, time = 1 SECONDS, easing = EASE_IN)
 	target.set_invisibility_expiry(world.time + base_dur)
+	if(tracker)
+		tracker.stalk_expiry = target.mob_timers[MT_INVISIBILITY]
 	user.set_mob_invisibility((SEE_INVISIBLE_LIVING)+3) //Gnolls are harder to spot when using their evil magicks.
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living, update_sneak_invis), TRUE), base_dur)
 	addtimer(CALLBACK(target, TYPE_PROC_REF(/atom/movable, visible_message), span_warning("[target] lunges out of the shadows!"), span_notice("Your invisibility fades.")), base_dur)
