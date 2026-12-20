@@ -650,6 +650,9 @@ There are several things that need to be remembered:
 	return
 
 
+/// Draw order only. Footwear always stays in the SHOES_LAYER cache slot.
+/mob/living/carbon/human/var/tmp/shoe_layer = SHOES_LAYER
+
 /mob/living/carbon/human/update_inv_shoes()
 	queue_icon_update(PENDING_UPDATE_INV_SHOES)
 
@@ -679,9 +682,9 @@ There are several things that need to be remembered:
 		var/mutable_appearance/shoes_overlay
 		racecustom = get_custom_clothing_id()
 		if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
-			shoes_overlay = visible_footwear.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
+			shoes_overlay = visible_footwear.build_worn_icon(default_layer = shoe_layer, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 		else
-			shoes_overlay = visible_footwear.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = footindex, clip_mask = c_mask)
+			shoes_overlay = visible_footwear.build_worn_icon(default_layer = shoe_layer, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = footindex, clip_mask = c_mask)
 
 		if(OFFSET_SHOES in dna.species.offset_features)
 			shoes_overlay.pixel_x += dna.species.offset_features[OFFSET_SHOES][1]
@@ -690,7 +693,7 @@ There are several things that need to be remembered:
 		if(visible_footwear == shoes)
 			laces = has_status_effect(/datum/status_effect/tied_laces)
 		if(laces)
-			overlays_standing[SHOES_LAYER] = list(shoes_overlay, laces.get_overlay())
+			overlays_standing[SHOES_LAYER] = list(shoes_overlay, laces.get_overlay(shoe_layer))
 		else
 			overlays_standing[SHOES_LAYER] = shoes_overlay
 
@@ -1601,6 +1604,17 @@ There are several things that need to be remembered:
 	queue_icon_update(PENDING_UPDATE_INV_PANTS)
 
 /mob/living/carbon/human/update_inv_pants_real()
+	// Cosmetic legs draw 0.01 above the base. Place footwear just above the padded pair.
+	var/new_shoe_layer = SHOES_LAYER
+	if(wear_pants && (locate(/obj/item/clothing/under/roguetown/tights/clothlegs) in wear_pants))
+		new_shoe_layer = LEGSLEEVE_LAYER - 0.015
+	else if(istype(wear_pants, /obj/item/clothing/under/roguetown/tights/clothlegs))
+		new_shoe_layer = LEGSLEEVE_LAYER - 0.005
+	if(shoe_layer != new_shoe_layer)
+		shoe_layer = new_shoe_layer
+		if(overlays_standing[SHOES_LAYER])
+			update_inv_shoes_real()
+
 	remove_overlay(PANTS_LAYER)
 	remove_overlay(LEGSLEEVE_LAYER)
 
