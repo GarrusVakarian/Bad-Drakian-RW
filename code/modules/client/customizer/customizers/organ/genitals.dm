@@ -526,6 +526,15 @@
 			lactation_label = "After Impregnation"
 	dat += "<br>Breast size: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=breast_size'>[find_key_by_value(GLOB.named_breast_sizes, breasts_entry.breast_size)]</a>"
 	dat += "<br>Lactation: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=lactating''>[lactation_label]</a>"
+	if(!get_chest_piercing_fit(entry.accessory_type, breasts_entry.breast_size))
+		return
+	var/datum/customizer_entry/piercings = prefs.get_customizer_entry_for_customizer_type(/datum/customizer/bodypart_feature/chest_piercings)
+	if(!piercings)
+		return
+	dat += "<br><a href='?_src_=prefs;task=change_customizer;customizer=[piercings.customizer_type];customizer_task=toggle_missing' [piercings.disabled ? "" : "class='linkOn'"]>Piercings</a>"
+	if(!piercings.disabled)
+		var/datum/customizer_choice/choice = CUSTOMIZER_CHOICE(piercings.customizer_choice_type)
+		dat += choice.show_pref_choices(prefs, piercings, piercings.customizer_type)
 
 /datum/customizer_choice/organ/breasts/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
