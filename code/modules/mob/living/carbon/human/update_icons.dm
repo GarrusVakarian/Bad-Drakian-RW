@@ -1604,12 +1604,19 @@ There are several things that need to be remembered:
 	queue_icon_update(PENDING_UPDATE_INV_PANTS)
 
 /mob/living/carbon/human/update_inv_pants_real()
-	// Cosmetic legs draw 0.01 above the base. Place footwear just above the padded pair.
+	// Fit shoes between fitted cosmetics (+0.002) and other outer garments (+0.01).
 	var/new_shoe_layer = SHOES_LAYER
-	if(wear_pants && (locate(/obj/item/clothing/under/roguetown/tights/clothlegs) in wear_pants))
-		new_shoe_layer = LEGSLEEVE_LAYER - 0.015
-	else if(istype(wear_pants, /obj/item/clothing/under/roguetown/tights/clothlegs))
-		new_shoe_layer = LEGSLEEVE_LAYER - 0.005
+	var/obj/item/clothing/under/roguetown/pants = wear_pants
+	if(istype(pants))
+		var/show_over_pants = pants.shoes_over_legs
+		for(var/obj/item/clothing/under/roguetown/cosmetic in pants)
+			if(cosmetic.shoes_over_legs)
+				show_over_pants = TRUE
+				break
+			if(pants.hide_base)
+				show_over_pants = FALSE
+		if(show_over_pants)
+			new_shoe_layer = LEGSLEEVE_LAYER - 0.005
 	if(shoe_layer != new_shoe_layer)
 		shoe_layer = new_shoe_layer
 		if(overlays_standing[SHOES_LAYER])
@@ -2134,7 +2141,9 @@ generate/load female uniform sprites matching all previously decided variables
 				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
 					if(!thing.sleeved || istype(thing, /obj/item/clothing/undergarment))
 						continue
-					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					var/obj/item/clothing/under/roguetown/cosmetic = thing
+					var/offset = (istype(cosmetic) && cosmetic.shoes_over_legs) ? 0.002 : 0.01
+					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - offset)
 					if(extra_sleeves)
 						sleeves += extra_sleeves
 	if(istype(I, /obj/item/clothing/shoes))
