@@ -115,14 +115,8 @@
 /datum/outfit/job/roguetown/mercenary/atgervishaman
 	allowed_patrons = ALL_ATGERVI_PATRONS //Variant of the 'ALL_INHUMEN_PATRONS' tag, with Abyssor and Dendor as situational additions. Do not add any more to this, no matter what.
 
-/datum/outfit/job/roguetown/mercenary/atgervishaman/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/mercenary/atgervishaman/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
-	H.set_blindness(0)
-	to_chat(H, span_warning("You are a Shaman of the Fjall, The Northern Empty. Shamans are savage combatants who commune with the Ecclesial Beast Gods through ritualistic violence, rather than idle prayer."))
-	if(H.mind?.current)
-		H.mind.current.faction += "[H.name]_faction"
-	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
-
 	head = /obj/item/clothing/head/roguetown/helmet/leather/shaman_hood
 	armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat/atgervi
 	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt
@@ -133,33 +127,6 @@
 	belt = /obj/item/storage/belt/rogue/leather/hammerhold_sash
 	neck = /obj/item/storage/belt/rogue/pouch/coins/poor
 	beltl = /obj/item/flashlight/flare/torch
-	
-	var/unarmed = list("Claws", "Pure Unarmed")
-	var/unarmed_choice = input(H,"Choose your Ritual Weapon.", "HONOR THE ANCESTORS.") as anything in unarmed
-	switch(unarmed_choice)
-		if("Claws")//dual claws
-			ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
-			gloves = /obj/item/clothing/gloves/roguetown/angle/hammerholdfur
-			r_hand = /obj/item/rogueweapon/handclaw/hammerhold
-			l_hand = /obj/item/rogueweapon/handclaw/hammerhold
-		if("Pure Unarmed")//very good but unlike other pure unarmed subclasses, they dont get rage nor master unarmed since they're miraclists
-			H.change_stat(STATKEY_INT, 1)//no malus for pure unarmed
-			H.change_stat(STATKEY_PER, 1)
-			ADD_TRAIT(H, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
-			ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
-			gloves = /obj/item/clothing/gloves/roguetown/plate/atgervi
-
-	var/techniques = list("Dropkick - Pushback + Extra Damage", "Chokeslam - Stamina Damage", "Stunner - Dazed Debuff", "Headbutt - Vulnerable Debuff") // cool wrestling moves
-	var/technique_choice = input(H,"Choose your TECHNIQUE.", "TOSS THEM.") as anything in techniques
-	switch(technique_choice)
-		if("Dropkick - Pushback + Extra Damage")
-			H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/dropkick)
-		if("Chokeslam - Stamina Damage")
-			H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/chokeslam)
-		if("Stunner - Dazed Debuff")
-			H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/stunner)
-		if("Headbutt - Vulnerable Debuff")
-			H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/headbutt)
 
 	switch(H.patron?.type)
 		if(/datum/patron/inhumen/zizo)
@@ -176,6 +143,48 @@
 			id = /obj/item/clothing/neck/roguetown/psicross/dendor/pagan
 		else
 			id = /obj/item/clothing/neck/roguetown/psicross/inhumen/pagan/special //Failsafe. Gives a specially-fluffed version of Zizo's talisman, which can be reinterpreted as needed.
+
+	if(visualsOnly || !H.mind)
+		gloves = /obj/item/clothing/gloves/roguetown/angle/hammerholdfur
+		r_hand = /obj/item/rogueweapon/handclaw/hammerhold
+		l_hand = /obj/item/rogueweapon/handclaw/hammerhold
+		return
+
+	var/client/setup_client = H.client
+	H.set_blindness(0)
+	to_chat(H, span_warning("You are a Shaman of the Fjall, The Northern Empty. Shamans are savage combatants who commune with the Ecclesial Beast Gods through ritualistic violence, rather than idle prayer."))
+	if(H.mind?.current)
+		H.mind.current.faction += "[H.name]_faction"
+	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
+	
+	var/unarmed = list("Claws", "Pure Unarmed")
+	var/unarmed_choice = choose_outfit_option(H, setup_client, "Choose your Ritual Weapon.", "HONOR THE ANCESTORS.", unarmed)
+	switch(unarmed_choice)
+		if("Claws")//dual claws
+			ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
+			gloves = /obj/item/clothing/gloves/roguetown/angle/hammerholdfur
+			r_hand = /obj/item/rogueweapon/handclaw/hammerhold
+			l_hand = /obj/item/rogueweapon/handclaw/hammerhold
+		if("Pure Unarmed")//very good but unlike other pure unarmed subclasses, they dont get rage nor master unarmed since they're miraclists
+			H.change_stat(STATKEY_INT, 1)//no malus for pure unarmed
+			H.change_stat(STATKEY_PER, 1)
+			ADD_TRAIT(H, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
+			ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
+			gloves = /obj/item/clothing/gloves/roguetown/plate/atgervi
+
+	var/techniques = list("Dropkick - Pushback + Extra Damage", "Chokeslam - Stamina Damage", "Stunner - Dazed Debuff", "Headbutt - Vulnerable Debuff") // cool wrestling moves
+	var/technique_choice = choose_outfit_option(H, setup_client, "Choose your TECHNIQUE.", "TOSS THEM.", techniques)
+	if(QDELETED(H) || !H.mind)
+		return
+	switch(technique_choice)
+		if("Dropkick - Pushback + Extra Damage")
+			H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/dropkick)
+		if("Chokeslam - Stamina Damage")
+			H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/chokeslam)
+		if("Stunner - Dazed Debuff")
+			H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/stunner)
+		if("Headbutt - Vulnerable Debuff")
+			H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/headbutt)
 
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.grant_miracles(H, cleric_tier = CLERIC_T2, passive_gain = CLERIC_REGEN_WEAK, devotion_limit = CLERIC_REQ_1, start_maxed = TRUE)	//Capped to T2 miracles.
