@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Added the Enable Venomous Bites content toggle. Turn it on to receive venom from the Venomous Bite quirk."
+  - qol: "Biters get a private chat message when the Venomous Bites setting blocks their venom."
+  - qol: "The Content Toggles NEW notice highlights Enable Venomous Bites the first time you open the menu with the notice active."
