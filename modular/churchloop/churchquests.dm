@@ -1268,7 +1268,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		skill_diffs[dn2] = list(
 			"diff"       = dn2,
-			"desc"       = "Use the Mark of Craft on someone with Expert rank or higher in any of these skills: [skills_desc_txt].",
+			"desc"       = "Bless or curse someone with Expert rank or higher in any of these skills: [skills_desc_txt].",
 			"reward"     = rew2,
 			"token_path" = /obj/item/quest_token/skill_bless,
 			"params"     = list("target_options" = picked_skills),
@@ -1392,7 +1392,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		sermon_minor_diffs[dn8] = list(
 			"diff"       = dn8,
-			"desc"       = "Use the Sermon Token on a follower of any of these patrons: [patrons_desc_txt].",
+			"desc"       = "Offer a Minor Sermon to a follower of any of these patrons or force it upon them: [patrons_desc_txt].",
 			"reward"     = rew8,
 			"token_path" = /obj/item/quest_token/sermon_minor,
 			"params"     = list("target_options" = picked_patrons),
@@ -1485,7 +1485,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		flaw_diffs[dn10] = list(
 			"diff"       = dn10,
-			"desc"       = "Use the Mercy Charm on someone with any of these vices: [flaws_desc_txt].",
+			"desc"       = "Soothe or scorn someone with any of these vices: [flaws_desc_txt].",
 			"reward"     = rew10,
 			"token_path" = /obj/item/quest_token/flaw_aid,
 			"params"     = list("target_options" = picked_flaws),
