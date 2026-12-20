@@ -1,0 +1,5 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - balance: "All buccaneers now have expert swords."
+  - balance: "The gunner buccaneer now only has expert firearms, down from master."
