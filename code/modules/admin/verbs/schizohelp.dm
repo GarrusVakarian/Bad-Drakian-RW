@@ -56,16 +56,17 @@ GLOBAL_LIST_EMPTY_TYPED(schizohelps, /datum/schizohelp)
 	return "[adjective] [noun]"
 
 /client/proc/answer_schizohelp(datum/schizohelp/schizo)
-	if(QDELETED(schizo))
+	if(!istype(schizo) || QDELETED(schizo) || !(schizo in GLOB.schizohelps) || QDELETED(schizo.owner))
 		to_chat(src, span_warning("This meditation can no longer be answered..."))
 		return
 	if(schizo.owner == src.mob)
 		to_chat(src, span_warning("I can't answer my own meditation!"))
 		return
+	var/mob/voice = mob
 	var/answer = input("Answer their meditations...", "VOICE")
-	if(!answer || QDELETED(schizo))
+	if(!answer || QDELETED(voice) || mob != voice || QDELETED(schizo) || !(schizo in GLOB.schizohelps) || QDELETED(schizo.owner))
 		return
-	schizo.answer_schizo(answer, src.mob)
+	schizo.answer_schizo(answer, voice)
 
 /datum/schizohelp
 	/// Guy who made this schizohelp "ticket"
