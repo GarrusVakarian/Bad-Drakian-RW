@@ -304,8 +304,7 @@
 
 /datum/reagent/moondust/on_mob_metabolize(mob/living/M)
 	M.fullscreen_redflash("whiteflash")
-	animate(M.client, pixel_y = 1, time = 1, loop = -1, flags = ANIMATION_RELATIVE)
-	animate(pixel_y = -1, time = 1, flags = ANIMATION_RELATIVE)
+	M.client?.start_camera_tremor()
 
 /datum/reagent/moondust/on_mob_end_metabolize(mob/living/M)
 	animate(M.client)
@@ -353,8 +352,7 @@
 /datum/reagent/moondust_purest/on_mob_metabolize(mob/living/M)
 	M.playsound_local(M, 'sound/ravein/small/hello_my_friend.ogg', 100, FALSE)
 	M.fullscreen_redflash("whiteflash")
-	animate(M.client, pixel_y = 1, time = 1, loop = -1, flags = ANIMATION_RELATIVE)
-	animate(pixel_y = -1, time = 1, flags = ANIMATION_RELATIVE)
+	M.client?.start_camera_tremor()
 
 /datum/reagent/moondust_purest/on_mob_end_metabolize(mob/living/M)
 	animate(M.client)
@@ -400,8 +398,7 @@
 	L.add_movespeed_modifier(type, update=TRUE, priority=100, multiplicative_slowdown=-0.5, blacklisted_movetypes=(FLYING|FLOATING))
 	L.playsound_local(L, 'sound/ravein/small/hello_my_friend.ogg', 100, FALSE)
 	L.fullscreen_redflash("whiteflash")
-	animate(L.client, pixel_y = 1, time = 1, loop = -1, flags = ANIMATION_RELATIVE)
-	animate(pixel_y = -1, time = 1, flags = ANIMATION_RELATIVE)
+	L.client?.start_camera_tremor()
 
 /datum/reagent/starsugar/on_mob_end_metabolize(mob/living/L)
 	L.remove_status_effect(/datum/status_effect/buff/starsugar)

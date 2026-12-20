@@ -1720,7 +1720,7 @@
 	..()
 	if(olddir != dir)
 		if(!active_partner_dance?.swapping)
-			stop_looking()
+			stop_looking(turning = TRUE)
 		if(client)
 			update_vision_cone()
 
@@ -3160,11 +3160,19 @@
 	update_cone_show()
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 
-/mob/living/proc/stop_looking()
+/mob/living/proc/stop_looking(turning = FALSE)
 	if(!client || active_partner_dance?.owns_camera(src))
+		return
+	// Sight traits can change between turns even when the camera is already centered.
+	if(turning && !active_partner_dance && isturf(loc) && !isdullahan(src) \
+		&& client.eye == src && client.perspective == MOB_PERSPECTIVE \
+		&& !client.pixel_x && !client.pixel_y && !client.camera_shake_needs_reset && !screens["remote_view"])
+		update_sight()
+		update_cone_show()
 		return
 	animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
 	if(client)
+		client.camera_shake_needs_reset = FALSE
 		client.pixel_x = 0
 		client.pixel_y = 0
 	if(isdullahan(src))
