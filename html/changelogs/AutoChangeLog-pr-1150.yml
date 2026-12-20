@@ -1,9 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Wooden and reinforced windows show the right daylight sprites when built or repaired. Brick windows stay visible during the day."
-  - bugfix: "Cats can no longer kill a rat that escaped their reach or went into a bag during the chase."
-  - admin: "Fixed an error when using Restore Ghost Character after observing from the lobby."
-  - server: "Reduced repeated work during rain, tracking, stress checks, speech and daylight changes."
-  - server: "Fixed lingering references after NPCs despawn, projectiles hit, temporary effects end or players observe from the lobby."
-  - server: "Garbage collection now logs forced deletions and slow passes over 50 ms in qdel.log."

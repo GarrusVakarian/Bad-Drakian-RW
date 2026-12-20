@@ -1389,6 +1389,7 @@
   - balance: All buccaneers now have expert swords.
   - balance: The gunner buccaneer now only has expert firearms, down from master.
   - qol: Each player now has 100 character slots.
+  - rscadd: Spellsword, a wretch version of the Spellblade.
   mypingishuge:
   - rscadd: Added the Enable Venomous Bites content toggle. Turn it on to receive
       venom from the Venomous Bite quirk.
@@ -1421,3 +1422,21 @@
   - rscadd: Stews and porridges grant snack and meal buffs once you eat at least a
       quarter of an ingredient's worth. Eat more for a longer bonus. Examine a bowl
       to see its bonuses.
+  - qol: Open the Roleplay Board from the character sheet or OOC to browse ads and
+      set temporary or permanent ads.
+  - qol: "Each roleplay ad has a View Examine button beside the character\u2019s name."
+  - qol: Click a roleplay ad notification to open the board.
+  - bugfix: Werewolves edit their wolf ad instead of their human ad through the board
+      and Rosewall.
+  - bugfix: Wooden and reinforced windows show the right daylight sprites when built
+      or repaired. Brick windows stay visible during the day.
+  - bugfix: Cats can no longer kill a rat that escaped their reach or went into a
+      bag during the chase.
+  - admin: Fixed an error when using Restore Ghost Character after observing from
+      the lobby.
+  - server: Reduced repeated work during rain, tracking, stress checks, speech and
+      daylight changes.
+  - server: Fixed lingering references after NPCs despawn, projectiles hit, temporary
+      effects end or players observe from the lobby.
+  - server: Garbage collection now logs forced deletions and slow passes over 50 ms
+      in qdel.log.
