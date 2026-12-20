@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "(Kroto-Ker) Preview a region and expand its traits to see their effects before choosing your homeland."
-  - bugfix: "Correct Gronn's Battle Cry description to show its 5-minute duration and both pain bonuses."

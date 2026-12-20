@@ -1401,3 +1401,11 @@
   - balance: Dreamwalker, +30 Minutes and +1 Hour each have half their previous weight
       in Chaos votes.
   - bugfix: Loose Mana Blooms display when placed in a helmet's cosmetic slot.
+  - qol: (Kroto-Ker) Preview a region and expand its traits to see their effects before
+      choosing your homeland.
+  - bugfix: Correct Gronn's Battle Cry description to show its 5-minute duration and
+      both pain bonuses.
+  - qol: Choose chest piercings under Breasts in character setup.
+  - rscadd: Flat, Pecs and Pecs (Nippleless) can now wear rings and beads.
+  - rscadd: You can now set Egg layer to After Impregnation to start forming eggs
+      after your first pregnancy.
