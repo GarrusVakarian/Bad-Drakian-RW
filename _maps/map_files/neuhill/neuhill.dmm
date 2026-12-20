@@ -10118,7 +10118,7 @@
 /turf/open/floor/rogue/woodturned,
 /area/rogue/indoors/town)
 "bYg" = (
-/obj/effect/landmark/events/haunts,
+/obj/effect/landmark/events/haunts/no_goblins,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/town/basement)
 "bYi" = (
@@ -92525,7 +92525,7 @@
 /turf/open/floor/rogue/blocks/stonered/tiny,
 /area/rogue/indoors/town/manor/rockhill)
 "teU" = (
-/obj/effect/landmark/events/haunts,
+/obj/effect/landmark/events/haunts/no_goblins,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/town/graveyard)
 "teW" = (
