@@ -239,13 +239,17 @@ GLOBAL_LIST_INIT(stress_messages, world.file2list("strings/rt/stress_messages.tx
 	var/wpmodifier = willpowerresistance / 3
 	if(HAS_TRAIT(src, TRAIT_NOMOOD))
 		return 0
+	if(!length(stressors))
+		return 0
+	var/bad_mood = HAS_TRAIT(src, TRAIT_BAD_MOOD)
+	var/serene = HAS_TRAIT(src, TRAIT_EORAN_SERENE)
 	var/total_stress = 0
 	for(var/stressor_type in stressors)
 		var/datum/stressevent/event = stressors[stressor_type]
 		var/stress_amt = event.get_stress(src)
-		if(stress_amt > 0 && HAS_TRAIT(src, TRAIT_BAD_MOOD))
+		if(stress_amt > 0 && bad_mood)
 			stress_amt *= 2
-		if(stress_amt > 0 && HAS_TRAIT(src, TRAIT_EORAN_SERENE))
+		if(stress_amt > 0 && serene)
 			stress_amt = (stress_amt * -1)	//We make the bad things feel good.
 		if((stress_amt >= 0) && (wpmodifier > 0))
 			stress_amt = CLAMP((stress_amt -= wpmodifier), 0, INFINITY)

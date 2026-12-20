@@ -53,6 +53,12 @@
 	stop_offering_item()
 
 	GLOB.mob_living_list -= src
+	var/datum/particle_weather/weather = SSParticleWeather?.runningWeather
+	if(weather)
+		if(!isnull(weather.messagedMobs[src]))
+			weather.messagedMobs -= src
+		if(weather.currentSounds[src])
+			weather.stop_weather_sound_effect(src)
 	for(var/s in ownedSoullinks)
 		var/datum/soullink/S = s
 		S.ownerDies(FALSE)
