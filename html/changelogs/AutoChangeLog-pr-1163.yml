@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Anvils and artificer tables now use the crafting browser with search, categories, recipe details and personal pins."
-  - bugfix: "Compatible materials now show their anvil recipes. Swapping a workpiece during selection can no longer apply the old choice to its replacement."
-  - bugfix: "Recipe icons now appear for matching recipes in the autosmither."
