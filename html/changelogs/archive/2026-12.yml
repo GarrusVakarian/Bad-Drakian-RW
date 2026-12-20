@@ -1395,6 +1395,10 @@
   - rscdel: Removed inquisitor inspector's bracers.
   - bugfix: Inquisitor inspector's powderflask no longer spawns in an overfull bag.
   - bugfix: Inquisitor inspector's silver psycross no longer spawns on the floor.
+  - rscadd: You can now buy bullets, grapeshot, powderflasks and volkenmaw cartridges
+      from the smithy's silverface. The merchant can also order them.
+  - balance: The love potion (a roleplaying tool) now costs 150 mammon instead of
+      300 mammon.
   mypingishuge:
   - rscadd: Added the Enable Venomous Bites content toggle. Turn it on to receive
       venom from the Venomous Bite quirk.
@@ -1455,3 +1459,5 @@
   - qol: Gnolls can climb and open doors without losing Stalk.
   - bugfix: In-chat AHelp PM replies now appear in ticket history. Quick reply sends
       directly to the linked ticket.
+  - balance: Jury-Rigged now costs Constructs and Dolls 4 Strength and 4 Speed. It
+      no longer adds stress or lowers Willpower and Fortune.
