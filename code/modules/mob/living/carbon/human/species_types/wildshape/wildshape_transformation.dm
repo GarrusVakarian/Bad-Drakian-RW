@@ -23,20 +23,7 @@
 		if(istype(target_breasts))
 			target_breasts.milk_stored = istype(source_breasts) ? min(source_breasts.milk_stored, target_breasts.get_milk_capacity()) : 0
 
-	if(!HAS_TRAIT_FROM(src, TRAIT_QUICK_EGG_PRODUCTION, TRAIT_VIRTUE))
-		return
-	recipient.automatic_egg_laying = automatic_egg_laying
-	recipient.climax_egg_count = climax_egg_count
-	for(var/slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_VAGINA))
-		var/obj/item/organ/source_organ = getorganslot(slot)
-		var/obj/item/organ/target_organ = recipient.getorganslot(slot)
-		if(!target_organ)
-			continue
-		if(!reverting)
-			target_organ.set_egg_settings(source_organ?.egg_settings)
-		if(target_organ.egg_settings)
-			target_organ.eggs_stored = min(source_organ?.eggs_stored || 0, target_organ.egg_settings["clutch"])
-			target_organ.next_egg_time = source_organ?.next_egg_time || 0
+	carry_form_egg_production(recipient, reverting, HAS_TRAIT_FROM(src, TRAIT_QUICK_EGG_PRODUCTION, TRAIT_VIRTUE))
 
 /// Compare the snapshot by instance so an original spell keeps its configuration and cooldown.
 /mob/living/carbon/human/proc/remove_form_only_self_spells(list/original_spells)

@@ -15,7 +15,46 @@
 	if(!egg_settings)
 		eggs_stored = 0
 		return
+	// Only delayed wombs carry this key. FALSE means production has already started.
+	if(istype(src, /obj/item/organ/vagina) && !isnull(new_settings["awaiting_impregnation"]))
+		egg_settings["awaiting_impregnation"] = !!new_settings["awaiting_impregnation"]
+		if(egg_settings["awaiting_impregnation"])
+			eggs_stored = 0
+			next_egg_time = 0
 	eggs_stored = min(eggs_stored, egg_settings["clutch"])
+
+/proc/egg_formation_time(mob/producer)
+	return HAS_TRAIT(producer, TRAIT_QUICK_EGG_PRODUCTION) ? OVI_EGG_FORM_TIME / OVI_QUICK_EGG_FORM_MULTIPLIER : OVI_EGG_FORM_TIME
+
+/// Carry delayed production through form changes even without Quick Egg Production.
+/mob/living/carbon/human/proc/carry_form_egg_production(mob/living/carbon/human/recipient, reverting = FALSE, carry_all = FALSE)
+	var/obj/item/organ/vagina/womb = getorganslot(ORGAN_SLOT_VAGINA)
+	var/delayed = womb?.egg_settings && !isnull(womb.egg_settings["awaiting_impregnation"])
+	if(!carry_all && !delayed)
+		return
+	recipient.automatic_egg_laying = automatic_egg_laying
+	recipient.climax_egg_count = climax_egg_count
+	for(var/slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_VAGINA))
+		if(!carry_all && slot != ORGAN_SLOT_VAGINA)
+			continue
+		var/obj/item/organ/source_organ = getorganslot(slot)
+		var/obj/item/organ/target_organ = recipient.getorganslot(slot)
+		if(!target_organ)
+			continue
+		if(!reverting)
+			target_organ.set_egg_settings(source_organ?.egg_settings)
+		if(!target_organ.egg_settings)
+			continue
+		if(reverting && !isnull(target_organ.egg_settings["awaiting_impregnation"]))
+			if(!delayed)
+				continue
+			target_organ.egg_settings["awaiting_impregnation"] = womb.egg_settings["awaiting_impregnation"]
+		target_organ.eggs_stored = min(source_organ?.eggs_stored || 0, target_organ.egg_settings["clutch"])
+		target_organ.next_egg_time = source_organ?.next_egg_time || 0
+		// Wolf and human forms can have different quirks. Preserve the fraction already formed.
+		if(delayed && slot == ORGAN_SLOT_VAGINA && target_organ.next_egg_time > world.time)
+			var/remaining = target_organ.next_egg_time - world.time
+			target_organ.next_egg_time = world.time + remaining * egg_formation_time(recipient) / egg_formation_time(src)
 
 /obj/item/organ/proc/get_oviposition_location_name()
 	return name
@@ -25,12 +64,14 @@
 		return
 	if(ishuman(owner))
 		var/mob/living/carbon/human/human_owner = owner
+		var/mob/living/carbon/human/form = human_owner.loc
+		if(istype(form) && form.stored_mob == human_owner && !isnull(egg_settings["awaiting_impregnation"]))
+			return
 		human_owner.grant_egg_verbs()
-	if(world.time < next_egg_time)
+	if(egg_settings["awaiting_impregnation"] || world.time < next_egg_time)
 		return
 	var/was_forming = next_egg_time > 0
-	var/formation_time = HAS_TRAIT(owner, TRAIT_QUICK_EGG_PRODUCTION) ? OVI_EGG_FORM_TIME / OVI_QUICK_EGG_FORM_MULTIPLIER : OVI_EGG_FORM_TIME
-	next_egg_time = world.time + formation_time
+	next_egg_time = world.time + egg_formation_time(owner)
 	if(!was_forming)
 		return
 	var/clutch = egg_settings["clutch"]
@@ -94,7 +135,7 @@
 	var/refilled = FALSE
 	for(var/slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_VAGINA))
 		var/obj/item/organ/egg_organ = getorganslot(slot)
-		if(!egg_organ?.egg_settings)
+		if(!egg_organ?.egg_settings || egg_organ.egg_settings["awaiting_impregnation"])
 			continue
 		var/clutch = egg_organ.egg_settings["clutch"]
 		if(egg_organ.eggs_stored < clutch)
