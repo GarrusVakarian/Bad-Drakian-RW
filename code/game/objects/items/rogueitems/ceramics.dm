@@ -808,7 +808,9 @@
 			dice_count++
 		if(dice_count)
 			dice_count = min(3, dice_count)
-		add_overlay(mutable_appearance(icon, "[icon_state]dice[dice_count]"))
+			var/dice_state = "[icon_state]dice[dice_count]"
+			if(icon_exists(icon, dice_state))
+				add_overlay(mutable_appearance(icon, dice_state))
 
 /obj/item/reagent_containers/glass/cup/porcelain/attackby(obj/item/I, mob/living/carbon/human/user)
 	. = ..()

@@ -656,7 +656,8 @@
 
 /obj/item/millstone/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Grind ingredients into powder. Wet flour, knead it and add the remaining flour to make dough.")
+	. += span_info("Left-click with one ingredient to mill it. Right-click to mill everything within reach on the ground and nearby tables. Cooking skill speeds up milling.")
+	. += span_info("Wet flour, knead it and add the remaining flour to make dough.")
 
 /obj/machinery/light/rogue/oven/get_mechanics_examine(mob/user)
 	. = ..()
@@ -967,7 +968,7 @@
 
 /obj/item/reagent_containers/glass/mortar/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Left click with a pestle to grind the item inside into alchemical ingredients. Middle Click with a pestle to grind or juice them. Right click to remove it.")
+	. += span_info("Left click with a pestle to grind the item inside into alchemical ingredients. Middle-click with a pestle to grind, juice fruit, or extract honey from a comb. Right click to remove it.")
 
 /obj/structure/roguemachine/mail/get_mechanics_examine(mob/user)
 	. = ..()

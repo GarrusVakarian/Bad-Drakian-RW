@@ -70,32 +70,50 @@
 /obj/item/reagent_containers/glass/mortar/MiddleClick(mob/user)
 	if(!ishuman(user))
 		return
-	var/mob/living/carbon/human/H = user
-	var/pestle = H.get_active_held_item()
+	var/pestle = user.get_active_held_item()
 	if(!istype(pestle, /obj/item/pestle))
 		to_chat(user, "<span class='warning'>You need a pestle to grind!</span>")
 		return
 	if(!to_grind)
 		to_chat(user, "<span class='warning'>There's nothing to grind.</span>")
 		return
-	if((!to_grind.juice_results && !to_grind?.grind_results?.len)) // A lot of reagents are grindable but empty
-		to_chat(user, "<span class='warning'>You don't think that will work!</span>")
+	if(istype(to_grind, /obj/item/reagent_containers/food/snacks/rogue/honey))
+		if(!to_grind.reagents?.total_volume || reagents.total_volume + to_grind.reagents.total_volume > reagents.maximum_volume)
+			to_chat(user, span_warning("I need honey and enough room in [src] to extract it."))
+			return
+		to_grind.reagents.trans_to(src, to_grind.reagents.total_volume, transfered_by = user)
+		onfill(to_grind, user, silent = FALSE)
+		to_chat(user, span_notice("I press the honey out of [to_grind]."))
+		QDEL_NULL(to_grind)
 		return
-	if(to_grind.juice_results) //prioritize juicing
+	if(length(to_grind.juice_results))
+		var/obj/item/reagent_containers/food/snacks/food = to_grind
+		if(istype(food) && food.bitecount)
+			to_chat(user, span_warning("I need a whole [food] for juicing."))
+			return
+		var/required_space = istype(food) ? food.added_reagent_volume() : to_grind.reagents?.total_volume
+		for(var/juice_type in to_grind.juice_results)
+			required_space += to_grind.juice_results[juice_type]
+		if(reagents.total_volume + required_space > reagents.maximum_volume)
+			to_chat(user, span_warning("There isn't enough room in [src] for the juice."))
+			return
 		to_grind.on_juice()
 		reagents.add_reagent_list(to_grind.juice_results)
 		to_chat(user, span_notice("I juice [to_grind] into a fine liquid."))
-		if(to_grind.reagents) //food and pills
+		if(istype(food))
+			food.remove_natural_reagents()
+		if(to_grind.reagents?.total_volume)
 			to_grind.reagents.trans_to(src, to_grind.reagents.total_volume, transfered_by = user)
-			onfill(to_grind, user, silent = FALSE)
+		onfill(to_grind, user, silent = FALSE)
 		QDEL_NULL(to_grind)
 		return
-	if(to_grind.grind_results.len) // grind, if there's a grind result
-		to_grind.on_grind()
-		reagents.add_reagent_list(to_grind.grind_results)
-		to_chat(user, span_notice("I break [to_grind] into powder."))
-		QDEL_NULL(to_grind)
+	if(!length(to_grind.grind_results))
+		to_chat(user, span_warning("You don't think that will work!"))
 		return
+	to_grind.on_grind()
+	reagents.add_reagent_list(to_grind.grind_results)
+	to_chat(user, span_notice("I break [to_grind] into powder."))
+	QDEL_NULL(to_grind)
 
 /obj/item/reagent_containers/glass/mortar/attackby(obj/item/I, mob/living/carbon/human/user)
 	if(istype(I,/obj/item/pestle))

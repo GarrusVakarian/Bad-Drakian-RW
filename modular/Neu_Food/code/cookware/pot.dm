@@ -25,6 +25,7 @@
 	. = ..()
 	. += span_info("Pots can be placed atop a hearth or campfire by left-clicking it. A lit fire heats the contents. Left-click a campfire with an empty hand to remove its pot.")
 	. += span_info("Right-click a hearth or ordinary campfire to fan its flames and heat the pot faster. Right-clicking a fireplace extinguishes it instead.")
+	. += span_info("Away from heat, crush one fruit into [POT_JUICE_VOLUME] drams of clean water. For lemonade, use one sugar per [POT_JUICE_VOLUME] drams each of lemon juice and water. Add strawberries before the sugar for strawberry lemonade.")
 	. += span_info("Once boiling, left-clicking the hearthbound pot with an ingredient will drop it inside. The larger a pot is, the more ingredients can be dropped in at any given time.")
 	. += span_info("After the first ingredient is placed in, the pot will begin turning it - and any other subsequent ingredients - into a brew, over the course of a minute.")
 	. += span_info("Specific ingredients can create specific brews; dried rosa petals for a refreshing tea, coffee beans for a revitalizing drink, and more..")
@@ -51,14 +52,79 @@
 			add_overlay(filling)
 
 
-/obj/item/reagent_containers/glass/bucket/pot/attackby(obj/item/I, mob/user, params)
-	if(istype(I, /obj/item/reagent_containers/glass/bowl))
+/obj/item/reagent_containers/glass/bucket/pot/attackby(obj/item/attacking_item, mob/user, params)
+	if(istype(attacking_item, /obj/item/reagent_containers/glass/bowl))
 		to_chat(user, "<span class='notice'>Filling the bowl...</span>")
 		playsound(user, pick('sound/foley/waterwash (1).ogg','sound/foley/waterwash (2).ogg'), 70, FALSE)
 		if(do_after(user,2 SECONDS, target = src))
-			reagents.trans_to(I, reagents.total_volume)
+			reagents.trans_to(attacking_item, reagents.total_volume)
+		return TRUE
+	if(try_cold_recipe(attacking_item, user))
 		return TRUE
 	return ..()
+
+/// A mounted pot must stay on the same unlit fire, without water reserved for a stew.
+/obj/item/reagent_containers/glass/bucket/pot/proc/can_mix_cold()
+	if(reagents.chem_temp >= MIN_STEW_TEMPERATURE)
+		return FALSE
+	var/obj/machinery/light/rogue/fire = loc
+	if(istype(fire))
+		return !fire.on && fire.get_stew_pot() == src && !length(fire.pending_stew_ingredients)
+	return TRUE
+
+/// Each fruit replaces one serving of water. Sugar combines a serving of lemon juice with a serving of water.
+/obj/item/reagent_containers/glass/bucket/pot/proc/try_cold_recipe(obj/item/reagent_containers/food/snacks/ingredient, mob/living/user)
+	if(!istype(ingredient) || !can_mix_cold())
+		return FALSE
+	var/sweetening = istype(ingredient, /obj/item/reagent_containers/food/snacks/sugar)
+	if(sweetening)
+		if(!reagents.has_reagent(/datum/reagent/consumable/juice/lemon))
+			return FALSE
+		if(!reagents.has_reagent(/datum/reagent/consumable/juice/lemon, POT_JUICE_VOLUME))
+			to_chat(user, span_warning("I need [POT_JUICE_VOLUME] drams of lemon juice for each sugar."))
+			return TRUE
+	else if(!istype(ingredient, /obj/item/reagent_containers/food/snacks/grown) || !length(ingredient.juice_results))
+		return FALSE
+	if(ingredient.bitecount)
+		to_chat(user, span_warning("I need a whole [ingredient] for this."))
+		return TRUE
+	if(!reagents.has_reagent(/datum/reagent/water, POT_JUICE_VOLUME))
+		to_chat(user, span_warning("I need [POT_JUICE_VOLUME] drams of clean water in [src]."))
+		return TRUE
+
+	var/atom/start_loc = loc
+	update_cooktime(user)
+	if(!do_after(user, short_cooktime, target = istype(loc, /obj/machinery/light/rogue) ? loc : src))
+		return TRUE
+	if(QDELETED(src) || QDELETED(ingredient) || ingredient.bitecount || ingredient.loc != user || loc != start_loc || !can_mix_cold())
+		return TRUE
+	if(!reagents.has_reagent(/datum/reagent/water, POT_JUICE_VOLUME) || (sweetening && !reagents.has_reagent(/datum/reagent/consumable/juice/lemon, POT_JUICE_VOLUME)))
+		return TRUE
+	if(reagents.total_volume + ingredient.added_reagent_volume() > reagents.maximum_volume)
+		to_chat(user, span_warning("There isn't enough room in [src] for everything in [ingredient]."))
+		return TRUE
+
+	reagents.remove_reagent(/datum/reagent/water, POT_JUICE_VOLUME, safety = TRUE)
+	if(sweetening)
+		user.visible_message(span_notice("[user] stirs [ingredient] into [src]."), span_notice("I stir [ingredient] into [src], making lemonade."))
+		reagents.remove_reagent(/datum/reagent/consumable/juice/lemon, POT_JUICE_VOLUME, safety = TRUE)
+		reagents.add_reagent(/datum/reagent/consumable/virgin_drink/lemonade, POT_JUICE_VOLUME * 2)
+	else
+		user.visible_message(span_notice("[user] crushes [ingredient] into [src]."), span_notice("I crush [ingredient] into [src]."))
+		ingredient.on_juice()
+		var/total_yield = 0
+		for(var/juice_type in ingredient.juice_results)
+			total_yield += ingredient.juice_results[juice_type]
+		for(var/juice_type in ingredient.juice_results)
+			reagents.add_reagent(juice_type, POT_JUICE_VOLUME * ingredient.juice_results[juice_type] / total_yield)
+	ingredient.remove_natural_reagents()
+	if(ingredient.reagents?.total_volume)
+		ingredient.reagents.trans_to(src, ingredient.reagents.total_volume, transfered_by = user)
+	playsound(src, 'modular/Neu_Food/sound/splishy.ogg', 60, TRUE, -1)
+	qdel(ingredient)
+	add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT * 0.5)
+	update_icon()
+	return TRUE
 
 /obj/item/reagent_containers/glass/bucket/pot/decrepit
 	name = "decrepit pot"
