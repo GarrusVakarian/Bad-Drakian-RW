@@ -307,7 +307,8 @@
 		knot_remove(forceful_removal = TRUE)
 		return
 	var/dist = get_dist(top, btm)
-	if(dist > 1 &&  dist < 6) // attempt to move the knot recipient to a minimum of 1 tiles away from the knot owner, so they trail behind
+	var/dragging = dist > 1 && dist < 6
+	if(dragging)
 		btm.sexcon.tugging_knot = TRUE
 		for(var/i in 1 to 3) // try moving three times
 			step_towards(btm, top)
@@ -343,10 +344,11 @@
 			return
 	btm.face_atom(top)
 	top.set_pull_offsets(btm, GRAB_AGGRESSIVE)
-	if(!top.IsStun()) // Dragging can cause a stun, especially in combat mode.
-		if(prob(top.cmode ? 20 : 7))
-			top.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
-			top.Stun(15)
+	// Charge only the completed drag step, without a persistent speed modifier.
+	if(dragging && top.client)
+		top.client.move_delay = max(world.time, top.client.move_delay) + 0.5
+	if(!top.IsStun() && prob(top.cmode ? 20 : 7))
+		top.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
 	if(!btm.IsStun())
 		if(prob(5))
 			btm.emote_erp("groan")
