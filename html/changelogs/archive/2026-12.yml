@@ -1409,3 +1409,15 @@
   - rscadd: Flat, Pecs and Pecs (Nippleless) can now wear rings and beads.
   - rscadd: You can now set Egg layer to After Impregnation to start forming eggs
       after your first pregnancy.
+  - bugfix: Fresh waterskins can be filled and poured from immediately.
+  - bugfix: Milk waterskins start corked. Cheesemakers now start with one in their
+      backpack.
+  - qol: "Abyssor\u2019s summoned Mossback follows you peacefully, even under attack.\
+      \ Use Order Minions to recall it, move it, focus one enemy or toggle aggression."
+  - qol: Order Minions has a one-second base cooldown. Shift-click the spell for controls.
+  - bugfix: "Changing one minion\u2019s stance no longer interrupts other minions\u2019\
+      \ orders. Knowing a specialized order no longer prevents Call Mossback from\
+      \ granting Order Minions."
+  - rscadd: Stews and porridges grant snack and meal buffs once you eat at least a
+      quarter of an ingredient's worth. Eat more for a longer bonus. Examine a bowl
+      to see its bonuses.

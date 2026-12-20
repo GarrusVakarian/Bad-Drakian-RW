@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Abyssor’s summoned Mossback follows you peacefully, even under attack. Use Order Minions to recall it, move it, focus one enemy or toggle aggression."
-  - qol: "Order Minions has a one-second base cooldown. Shift-click the spell for controls."
-  - bugfix: "Changing one minion’s stance no longer interrupts other minions’ orders. Knowing a specialized order no longer prevents Call Mossback from granting Order Minions."
