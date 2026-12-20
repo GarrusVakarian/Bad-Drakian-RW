@@ -170,6 +170,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/manticore_tail_messages = FALSE
 	var/rosewall_detection = FALSE
 	var/hypnosis_content = FALSE
+	var/venomous_bites = FALSE
 	var/cumflation_content = FALSE
 	var/voting_popup = TRUE
 	var/compliance_notifs = TRUE
@@ -765,6 +766,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"hear_barks",
 		"hide_unavailable_emotes",
 		"hypnosis_content",
+		"venomous_bites",
 		"cumflation_content",
 		"masked_examine",
 		"mute_anthro_noises",
@@ -827,7 +829,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
 	// Shared NEW reminder for additions to Content Toggles.
-	revision = 9
+	revision = 10
 	label = "Content Toggles"
 
 /datum/character_sheet_feature/roleplay_ad
