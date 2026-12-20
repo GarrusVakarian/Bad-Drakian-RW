@@ -1390,6 +1390,11 @@
   - balance: The gunner buccaneer now only has expert firearms, down from master.
   - qol: Each player now has 100 character slots.
   - rscadd: Spellsword, a wretch version of the Spellblade.
+  - rscadd: Dual shortswords options for the inquisitor inspector.
+  - rscadd: Handmace option for the inquisitor inspector.
+  - rscdel: Removed inquisitor inspector's bracers.
+  - bugfix: Inquisitor inspector's powderflask no longer spawns in an overfull bag.
+  - bugfix: Inquisitor inspector's silver psycross no longer spawns on the floor.
   mypingishuge:
   - rscadd: Added the Enable Venomous Bites content toggle. Turn it on to receive
       venom from the Venomous Bite quirk.
