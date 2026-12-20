@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "Gnoll Stalk takes four seconds to charge, slows movement while charging and is interrupted by hits."
+  - qol: "Gnolls can climb and open doors without losing Stalk."
