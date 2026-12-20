@@ -781,7 +781,7 @@ will handle it, but:
 			if(washgloves)
 				SEND_SIGNAL(H, COMSIG_COMPONENT_CLEAN_ACT, CLEAN_STRENGTH_BLOOD)
 
-			if(!H.is_mouth_covered())
+			if(!isnull(H.lip_style) && !H.is_mouth_covered())
 				H.lip_style = null
 				H.update_body()
 

@@ -124,7 +124,7 @@
 
 	if(!islist(penis_entry.egg_settings))
 		penis_entry.egg_settings = default_oviposition_settings()
-	oviposition_pref_choices(dat, prefs, penis_entry.egg_settings, customizer_type, penis_entry.ovipositor, "Ovipositor")
+	oviposition_pref_choices(dat, prefs, penis_entry.egg_settings, customizer_type, penis_entry.ovipositor)
 
 /datum/customizer_choice/organ/penis/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
@@ -526,6 +526,15 @@
 			lactation_label = "After Impregnation"
 	dat += "<br>Breast size: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=breast_size'>[find_key_by_value(GLOB.named_breast_sizes, breasts_entry.breast_size)]</a>"
 	dat += "<br>Lactation: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=lactating''>[lactation_label]</a>"
+	if(!get_chest_piercing_fit(entry.accessory_type, breasts_entry.breast_size))
+		return
+	var/datum/customizer_entry/piercings = prefs.get_customizer_entry_for_customizer_type(/datum/customizer/bodypart_feature/chest_piercings)
+	if(!piercings)
+		return
+	dat += "<br><a href='?_src_=prefs;task=change_customizer;customizer=[piercings.customizer_type];customizer_task=toggle_missing' [piercings.disabled ? "" : "class='linkOn'"]>Piercings</a>"
+	if(!piercings.disabled)
+		var/datum/customizer_choice/choice = CUSTOMIZER_CHOICE(piercings.customizer_choice_type)
+		dat += choice.show_pref_choices(prefs, piercings, piercings.customizer_type)
 
 /datum/customizer_choice/organ/breasts/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
 	..()
@@ -653,13 +662,13 @@
 /datum/customizer_entry/organ/vagina
 	var/vagina_taur_enabled = TRUE
 	var/fertility = TRUE
-	var/egg_layer = FALSE
+	var/egg_layer = EGG_LAYER_DISABLED
 	var/list/egg_settings
 
 /datum/customizer_choice/organ/vagina/validate_entry(datum/preferences/prefs, datum/customizer_entry/entry)
 	..()
 	var/datum/customizer_entry/organ/vagina/vagina_entry = entry
-	vagina_entry.egg_layer = !!vagina_entry.egg_layer
+	vagina_entry.egg_layer = sanitize_integer(vagina_entry.egg_layer, EGG_LAYER_DISABLED, EGG_LAYER_AFTER_IMPREGNATION, EGG_LAYER_DISABLED)
 	vagina_entry.egg_settings = sanitize_oviposition_settings(vagina_entry.egg_settings)
 	vagina_entry.vagina_taur_enabled = !!vagina_entry.vagina_taur_enabled
 
@@ -669,6 +678,8 @@
 	var/datum/customizer_entry/organ/vagina/vagina_entry = entry
 	vagina_dna.fertility = vagina_entry.fertility
 	vagina_dna.egg_settings = vagina_entry.egg_layer ? sanitize_oviposition_settings(vagina_entry.egg_settings) : null
+	if(vagina_entry.egg_layer == EGG_LAYER_AFTER_IMPREGNATION)
+		vagina_dna.egg_settings["awaiting_impregnation"] = TRUE
 	vagina_dna.vagina_taur_enabled = vagina_entry.vagina_taur_enabled
 
 /datum/customizer_choice/organ/vagina/generate_pref_choices(list/dat, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
@@ -677,7 +688,7 @@
 	dat += "<br>Fertile: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=fertile''>[vagina_entry.fertility ? "Fertile" : "Sterile"]</a>"
 	if(!islist(vagina_entry.egg_settings))
 		vagina_entry.egg_settings = default_oviposition_settings()
-	oviposition_pref_choices(dat, prefs, vagina_entry.egg_settings, customizer_type, vagina_entry.egg_layer, "Egg layer")
+	oviposition_pref_choices(dat, prefs, vagina_entry.egg_settings, customizer_type, vagina_entry.egg_layer, is_womb = TRUE)
 	dat += "<br><span title='Show vagina sprites on taur bodies'>Taur Vagina: <a href='?_src_=prefs;task=change_customizer;customizer=[customizer_type];customizer_task=vagina_taur_enabled'>[vagina_entry.vagina_taur_enabled ? "Enabled" : "Disabled"]</a></span>"
 
 /datum/customizer_choice/organ/vagina/handle_topic(mob/user, list/href_list, datum/preferences/prefs, datum/customizer_entry/entry, customizer_type)
@@ -691,7 +702,13 @@
 		if("vagina_taur_enabled")
 			vagina_entry.vagina_taur_enabled = !vagina_entry.vagina_taur_enabled
 		if("ovi_toggle")
-			vagina_entry.egg_layer = !vagina_entry.egg_layer
+			switch(vagina_entry.egg_layer)
+				if(EGG_LAYER_DISABLED)
+					vagina_entry.egg_layer = EGG_LAYER_ENABLED
+				if(EGG_LAYER_ENABLED)
+					vagina_entry.egg_layer = EGG_LAYER_AFTER_IMPREGNATION
+				else
+					vagina_entry.egg_layer = EGG_LAYER_DISABLED
 		else
 			oviposition_pref_topic(user, prefs, href_list["customizer_task"], vagina_entry.egg_settings)
 

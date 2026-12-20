@@ -291,10 +291,10 @@
 	var/datum/preferences/P = ad_client.prefs
 	if(!P || P.gnoll_prefs != src)
 		return FALSE
-	to_chat(user, span_notice("Your gnoll roleplay ad is saved separately from your normal character's ad and posted automatically when you spawn as a gnoll. Open OOC > Roleplay Ad (View) in-game to browse ads, or Roleplay Ad (Set) to edit or remove yours for the current round only. To change your saved gnoll ad for future rounds, use this Gnoll Customization menu. Leave empty to disable automatic posting."))
+	to_chat(user, span_notice("For a temporary ad, open OOC > Roleplay Board and choose Set temporary ad."))
 	var/ad_slot = P.default_slot
 	var/generation = P.character_gallery_generation
-	var/new_ad = tgui_input_text(user, "Describe the roleplay you are looking for as your gnoll. Leave empty to remove the saved ad.", "Gnoll Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	var/new_ad = tgui_input_text(user, "Your ad posts whenever you spawn as this gnoll. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character.", "Gnoll Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 	if(isnull(new_ad))
 		return FALSE
 	if(!ad_client || QDELETED(user) || user.client != ad_client || ad_client.mob != user || ad_client.prefs != P)
@@ -302,9 +302,11 @@
 	if(P.character_gallery_generation != generation || P.default_slot != ad_slot || P.gnoll_prefs != src)
 		to_chat(user, span_warning("Your character slot changed. Reopen Gnoll Customization to edit its ad."))
 		return FALSE
-	new_ad = copytext(new_ad, 1, MAX_MESSAGE_LEN + 1)
+	new_ad = copytext_char(new_ad, 1, MAX_MESSAGE_LEN + 1)
+	var/previous_ad = roleplay_ad
 	roleplay_ad = length(trim(new_ad)) ? new_ad : null
 	if(!P.save_gnoll_customization())
+		roleplay_ad = previous_ad
 		to_chat(user, span_warning("Could not save the gnoll roleplay ad."))
 		return FALSE
 	if(ishuman(user))
@@ -646,7 +648,7 @@
 	if(!istext(roleplay_ad))
 		roleplay_ad = null
 	else
-		roleplay_ad = copytext(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
+		roleplay_ad = copytext_char(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
 	S["gnoll_flavortext"]			>> flavortext
 	S["gnoll_ooc_notes"]			>> ooc_notes
 	S["gnoll_ooc_extra"]			>> ooc_extra

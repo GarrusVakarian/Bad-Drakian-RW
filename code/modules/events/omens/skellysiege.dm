@@ -1,8 +1,8 @@
 /datum/round_event_control/skellysiege
 	name = "Skeleton Omen"
-	track = EVENT_TRACK_OMENS
+	track = null
 	typepath = /datum/round_event/skellysiege
-	weight = 10
+	weight = 0
 	max_occurrences = 2
 	min_players = 0
 	req_omen = TRUE

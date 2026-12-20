@@ -140,6 +140,37 @@
 					/obj/item/quiver/sling/steel,
 				)
 
+/datum/supply_pack/rogue/ranged_weapons/bullets
+	name = "Lead Balls, Pouch (8)"
+	cost = 60
+	contains = list(
+					/obj/item/quiver/bullet/lead,
+				)
+
+/datum/supply_pack/rogue/ranged_weapons/grapeshot
+	name = "Grapeshot, Pouch (8)"
+	cost = 70
+	contains = list(
+					/obj/item/quiver/bullet/grapeshot,
+				)
+
+/datum/supply_pack/rogue/ranged_weapons/flares
+	name = "Volkenmaw Cartridges (4)"
+	cost = 40
+	contains = list(
+					/obj/item/signal_flare,
+					/obj/item/signal_flare,
+					/obj/item/signal_flare,
+					/obj/item/signal_flare,
+				)
+
+/datum/supply_pack/rogue/ranged_weapons/powderflask
+	name = "Powderflask"
+	cost = 40
+	contains = list(
+					/obj/item/powderflask,
+				)
+
 /datum/supply_pack/rogue/ranged_weapons/net
 	name = "Net"
 	cost = 20

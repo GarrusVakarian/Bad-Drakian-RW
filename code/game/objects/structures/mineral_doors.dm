@@ -238,7 +238,7 @@
 	last_bump = world.time
 	if(ismob(AM))
 		var/mob/user = AM
-		if(HAS_TRAIT(user, TRAIT_BASHDOORS))
+		if(HAS_TRAIT(user, TRAIT_BASHDOORS) && (locked || !user.is_gnoll_stalking()))
 			// Throwing your weight through a door is not a subtle act, so it should break invisibility
 			user.break_invisibility()
 			if(locked)

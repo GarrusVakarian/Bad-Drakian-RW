@@ -381,6 +381,8 @@
 /mob/proc/resolveAdjacentClick(atom/A,obj/item/W,params,used_hand)
 	if(!A)
 		return
+	var/start_z = z
+	var/closed_door = !W && A.density && (istype(A, /obj/structure/mineral_door) || istype(A, /obj/structure/fence/door))
 	if(W)
 		if(ishuman(src))
 			var/mob/living/carbon/human/user = src
@@ -405,6 +407,11 @@
 			changeNext_move(get_rmb_clickcd(used_intent.clickcd))
 		UnarmedAttack(A,1,params)
 
+	// Check the outcome after the interaction. Never restore stealth lost during a climb.
+	if(mob_timers[MT_INVISIBILITY] > world.time && !QDELETED(A))
+		var/climbed = start_z != z && (istype(A, /obj/structure/ladder) || (!W && (isclosedturf(A) || isopenspace(A))))
+		if((climbed || (closed_door && !A.density)) && is_gnoll_stalking())
+			return
 	break_invisibility()
 
 ///Drops any active invisibility spell. Call from anything that should give away a hidden mob.

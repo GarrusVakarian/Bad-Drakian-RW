@@ -56,7 +56,7 @@
 			if(length(contained_items) >= max_contained_items)
 				to_chat(user, span_warn("\The [src] is already full!"))
 				return
-			if(add_item(tongs.hingot, user))
+			if(add_item(tongs.hingot, user, tongs))
 				tongs.hingot = null
 				tongs.update_icon()
 		else
@@ -97,6 +97,9 @@
 		. = ..()
 		if(!.) //False/null if using the item as fuel. If true, we want to try smelt it so go onto next segment.
 			return
+		// Another prompt may have already used this item.
+		if(QDELETED(src) || QDELETED(user) || QDELETED(attacking_item) || user.get_active_held_item() != attacking_item || !user.Adjacent(src) || user.incapacitated())
+			return
 
 	if(attacking_item.smeltresult)
 		add_item(attacking_item, user) // Adds the item to the smelter's contained_items list, if it can be smelted.
@@ -113,6 +116,9 @@
 	if(actively_smelting)
 		to_chat(user, span_warning("The furnace is currently smelting. Wait for it to finish."))
 		return FALSE
+	var/turf/drop_turf = get_turf(src)
+	if(!drop_turf)
+		return FALSE
 	var/datum/component/storage/storage = bag.GetComponent(/datum/component/storage)
 	if(!storage || storage.locked)
 		return FALSE
@@ -124,11 +130,11 @@
 			break
 		if(!bagged_item.smeltresult && !is_scrap_ingredient(bagged_item))
 			continue
-		if(!SEND_SIGNAL(bag, COMSIG_TRY_STORAGE_TAKE, bagged_item, get_turf(src)))
+		if(!SEND_SIGNAL(bag, COMSIG_TRY_STORAGE_TAKE, bagged_item, drop_turf))
 			continue
-		if(add_item(bagged_item, user))
+		if(add_item(bagged_item, user, drop_turf))
 			loaded++
-		else
+		else if(!QDELETED(bagged_item) && bagged_item.loc == drop_turf)
 			SEND_SIGNAL(bag, COMSIG_TRY_STORAGE_INSERT, bagged_item, user)
 	if(!loaded)
 		to_chat(user, span_warning("No items could be loaded from the sack. Check its contents and the furnace's capacity."))
@@ -162,16 +168,21 @@
 	return ..()
 
 /// Puts [smelting_item] inside to be smelted. Returns TRUE if it went in.
-/obj/machinery/light/rogue/smelter/proc/add_item(obj/item/smelting_item, mob/user)
-	if(!smelting_item)
+/obj/machinery/light/rogue/smelter/proc/add_item(obj/item/smelting_item, mob/user, atom/source = user)
+	if(QDELETED(smelting_item) || smelting_item.loc != source || (smelting_item in contained_items))
 		return FALSE
 
 	if(length(contained_items) >= max_contained_items)
 		to_chat(user, span_warning("\The [smelting_item.name] can be smelted, but \the [src] is full."))
 		return FALSE
 
-	user.dropItemToGround(smelting_item)
-	smelting_item.forceMove(src)
+	if(source == user)
+		if(!user.transferItemToLoc(smelting_item, src))
+			return FALSE
+	else
+		smelting_item.forceMove(src)
+	if(QDELETED(smelting_item) || smelting_item.loc != src)
+		return FALSE
 	contained_items += smelting_item
 	contained_items[smelting_item] = roll_smelt_quality(user)
 	user.visible_message(span_warning("[user] puts something in \the [src]."))

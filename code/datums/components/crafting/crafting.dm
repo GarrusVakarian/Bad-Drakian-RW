@@ -794,23 +794,33 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 		return null
 	return preferences?.open_crafting_pins_save(pin_profile_slot)
 
-/datum/component/personal_crafting/proc/crafting_pins(mob/user, savefile/character)
+/// Keep the original save key for personal crafting and isolate each station's saved pins.
+/datum/component/personal_crafting/proc/pin_storage_key(recipe_base)
+	switch(recipe_base)
+		if(/datum/anvil_recipe)
+			return "smithing_pins"
+		if(/datum/artificer_recipe)
+			return "artificer_pins"
+	return "crafting_pins"
+
+/datum/component/personal_crafting/proc/crafting_pins(mob/user, savefile/character, recipe_base = /datum/crafting_recipe)
 	var/list/pins = list()
 	for(var/path in user.mind?.round_crafting_pins)
-		pins[path] = "round"
+		if(ispath(text2path(path), recipe_base))
+			pins[path] = "round"
 	var/list/saved_pins
 	if(character)
-		character["crafting_pins"] >> saved_pins
+		character[pin_storage_key(recipe_base)] >> saved_pins
 	for(var/path in saved_pins)
-		var/datum/crafting_recipe/recipe_type = istext(path) ? text2path(path) : null
-		if(ispath(recipe_type, /datum/crafting_recipe) && initial(recipe_type.abstract_type) != recipe_type)
+		var/datum/recipe_type = istext(path) ? text2path(path) : null
+		if(ispath(recipe_type, recipe_base) && initial(recipe_type.abstract_type) != recipe_type)
 			pins[path] = "saved"
 	return pins
 
-/datum/component/personal_crafting/proc/cycle_crafting_pin(mob/user, path, savefile/character)
+/datum/component/personal_crafting/proc/cycle_crafting_pin(mob/user, path, savefile/character, recipe_base = /datum/crafting_recipe)
 	if(!user.mind)
 		return FALSE
-	var/list/pins = crafting_pins(user, character)
+	var/list/pins = crafting_pins(user, character, recipe_base)
 	var/list/saved_pins = list()
 	for(var/pin as anything in pins)
 		if(pins[pin] == "saved")
@@ -818,11 +828,11 @@ GLOBAL_VAR_INIT(crafting_tech_revision, 0)
 	switch(pins[path])
 		if("saved")
 			saved_pins -= path
-			WRITE_FILE(character["crafting_pins"], saved_pins)
+			WRITE_FILE(character[pin_storage_key(recipe_base)], saved_pins)
 		if("round")
 			if(character)
 				saved_pins += path
-				WRITE_FILE(character["crafting_pins"], saved_pins)
+				WRITE_FILE(character[pin_storage_key(recipe_base)], saved_pins)
 			LAZYREMOVE(user.mind.round_crafting_pins, path)
 		else
 			if(length(pins) >= MAX_CRAFTING_PINS)

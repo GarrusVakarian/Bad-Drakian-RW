@@ -57,3 +57,8 @@
 	name = "Heater Shield"
 	cost =	30
 	contains = list(/obj/item/rogueweapon/shield/heater)
+
+/datum/supply_pack/rogue/blackmarket_arms/bullets
+	name = "Lead Balls, Pouch (8)"
+	cost = 60
+	contains = list(/obj/item/quiver/bullet/lead)

@@ -201,6 +201,9 @@
 		var/obj/item/organ/egg_organ = getorganslot(slot)
 		if(!egg_organ?.egg_settings)
 			continue
+		if(egg_organ.egg_settings["awaiting_impregnation"])
+			report += "My womb is awaiting impregnation before it can form eggs."
+			continue
 		var/clutch = egg_organ.egg_settings["clutch"]
 		var/line = "My [egg_organ.get_oviposition_location_name()] holds [egg_organ.eggs_stored] of [clutch] eggs."
 		if(egg_organ.eggs_stored < clutch)

@@ -40,7 +40,7 @@
 	var/tackle_pin_id = 0
 	var/tackle_pin_active = FALSE
 
-/obj/item/grabbing/proc/can_maintain_tackle_pin()
+/obj/item/grabbing/proc/can_maintain_tackle_pin(show_warning = FALSE)
 	var/mob/living/recipient = grabbed
 	if(QDELETED(src) || QDELETED(grabbee) || !istype(recipient) || QDELETED(recipient) || grabbee == recipient)
 		return FALSE
@@ -48,10 +48,14 @@
 		return FALSE
 	if(!isturf(grabbee.loc) || grabbee.loc != recipient.loc || grabbee.buckled || grabbee.incapacitated())
 		return FALSE
+	if(istype(recipient.loc, /turf/open/water))
+		if(show_warning)
+			to_chat(grabbee, span_warning("I can't pin them underwater!"))
+		return FALSE
 	return (grabbee.mobility_flags & MOBILITY_STAND) && !(recipient.mobility_flags & MOBILITY_STAND) && recipient.stat != DEAD
 
 /obj/item/grabbing/proc/begin_tackle_pin(mob/living/recipient, upkeep_cost, stun_duration, immobilize_duration)
-	if(recipient.active_tackle_pin || !can_maintain_tackle_pin())
+	if(recipient.active_tackle_pin || !can_maintain_tackle_pin(show_warning = TRUE))
 		return FALSE
 	var/mob/living/holder = grabbee
 	if(!isnull(upkeep_cost))

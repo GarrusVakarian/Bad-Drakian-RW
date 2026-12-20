@@ -115,6 +115,7 @@ export const CraftingBrowser = (props: {
   pinHelp: string;
   renderRow: (recipe: CraftingEntry) => ReactNode;
   headerExtra: ReactNode;
+  groups?: Record<string, string[]>;
 }) => {
   const {
     recipes,
@@ -124,6 +125,7 @@ export const CraftingBrowser = (props: {
     pinHelp,
     renderRow,
     headerExtra,
+    groups,
     catalogLoading,
   } = props;
   const [openOn, setOpenOn] = useState<string>();
@@ -190,7 +192,21 @@ export const CraftingBrowser = (props: {
     if (view !== RAIL_ALL && view !== RAIL_PINNED && !counts.has(view)) {
       categories.push(view);
     }
+    const headings = new Map<string, string>();
     categories.sort((a, b) => a.localeCompare(b));
+    if (groups) {
+      const ordered: string[] = [];
+      for (const [heading, keys] of Object.entries(groups)) {
+        const present = keys.filter((key) => categories.includes(key));
+        if (present.length) {
+          headings.set(present[0], heading);
+          ordered.push(...present);
+        }
+      }
+      const rest = categories.filter((key) => !ordered.includes(key));
+      if (rest.length) headings.set(rest[0], 'Other');
+      categories.splice(0, categories.length, ...ordered, ...rest);
+    }
     return [
       {
         key: RAIL_PINNED,
@@ -201,11 +217,12 @@ export const CraftingBrowser = (props: {
       { key: RAIL_ALL, label: 'All', count: visible.length },
       ...categories.map((category) => ({
         key: category,
+        heading: headings.get(category),
         label: category,
         count: counts.get(category) || 0,
       })),
     ];
-  }, [counts, pinHelp, pinned.length, view, visible.length]);
+  }, [counts, groups, pinHelp, pinned.length, view, visible.length]);
 
   const sections = useMemo(() => {
     if (loading) {

@@ -569,6 +569,8 @@
 			forceMove(T)
 			trajectory_ignore_forcemove = FALSE
 			after_z_change(old, loc)
+			if(QDELETED(src))
+				return
 			if(!hitscanning)
 				pixel_x = trajectory.return_px()
 				pixel_y = trajectory.return_py()
@@ -576,6 +578,9 @@
 			hitscan_last = loc
 		else if(T != loc)
 			step_towards(src, T)
+			// An impact can delete us even on the last iteration, before animation.
+			if(QDELETED(src))
+				return
 			hitscan_last = loc
 		
 		if(arcshot && starting && target_z && z > target_z)
@@ -591,6 +596,8 @@
 					forceMove(below)
 					trajectory_ignore_forcemove = FALSE
 					after_z_change(old, loc)
+					if(QDELETED(src))
+						return
 					if(trajectory)
 						trajectory.z = below.z
 					forcemoved = TRUE
@@ -766,13 +773,13 @@
 		finalize_hitscan_and_generate_tracers()
 	STOP_PROCESSING(SSprojectiles, src)
 	cleanup_beam_segments()
-	qdel(trajectory)
+	QDEL_NULL(trajectory)
 	return ..()
 
 /obj/projectile/proc/cleanup_beam_segments()
 	QDEL_LIST_ASSOC(beam_segments)
 	beam_segments = list()
-	qdel(beam_index)
+	QDEL_NULL(beam_index)
 
 /obj/projectile/proc/finalize_hitscan_and_generate_tracers(impacting = TRUE)
 	if(trajectory && beam_index)

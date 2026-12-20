@@ -94,10 +94,10 @@
 			if(do_after(user, (300 / user.get_skill_level(repair_skill)), target = src)) // 1 skill = 30 secs, 2 skill = 15 secs etc.
 				qdel(I)
 				playsound(user, 'sound/misc/wood_saw.ogg', 100, TRUE)
-				icon_state = "[base_state]"
 				density = TRUE
 				set_climbable(FALSE)
 				brokenstate = FALSE
+				update_icon()
 				obj_broken = FALSE
 				opacity = initial(opacity)
 				obj_integrity = max_integrity
@@ -152,6 +152,7 @@
 /obj/structure/roguewindow/openclose
 	icon_state = "woodwindowdir"
 	base_state = "woodwindow"
+	var/has_daylight_sprite = TRUE
 	opacity = TRUE
 	max_integrity = 200
 	integrity_failure = 0.5
@@ -160,11 +161,6 @@
 /obj/structure/roguewindow/openclose/OnCrafted(dirin)
 	dir = turn(dirin, 180)
 	lockdir = dir
-
-/obj/structure/roguewindow/openclose/Initialize(mapload)
-	. = ..()
-	lockdir = dir
-	icon_state = base_state
 
 /obj/structure/roguewindow/openclose/reinforced
 	desc = "A glass window reinforced with a metal mesh, it still won't keep you alive tonight."
@@ -179,25 +175,16 @@
 	dir = turn(dirin, 180)
 	lockdir = dir
 
-/obj/structure/roguewindow/openclose/reinforced/Initialize(mapload)
-	. = ..()
-	lockdir = dir
-	icon_state = base_state
-
 /obj/structure/roguewindow/openclose/reinforced/brick
 	desc = "A glass window reinforced with a metal frame, it should keep you safe from the outside world."
 	icon_state = "brickwindowdir"
 	base_state = "brickwindow"
+	has_daylight_sprite = FALSE
 	max_integrity = 1000	//Better than reinforced by a bit; metal frame.
 
 /obj/structure/roguewindow/openclose/reinforced/brick/OnCrafted(dirin)
 	dir = turn(dirin, 180)
 	lockdir = dir
-
-/obj/structure/roguewindow/openclose/reinforced/brick/Initialize(mapload)
-	. = ..()
-	lockdir = dir
-	icon_state = base_state
 
 /obj/structure/roguewindow/harem1
 	name = "harem window"
@@ -228,37 +215,22 @@
 
 /obj/structure/roguewindow/openclose/Initialize(mapload)
 	lockdir = dir
-	icon_state = base_state
-	GLOB.TodUpdate += src
+	if(has_daylight_sprite)
+		GLOB.TodUpdate += src
 	return ..()
 
 /obj/structure/roguewindow/openclose/Destroy()
-	GLOB.TodUpdate -= src
+	if(has_daylight_sprite)
+		GLOB.TodUpdate -= src
 	return ..()
 
 /obj/structure/roguewindow/openclose/update_tod(todd)
 	update_icon()
 
 /obj/structure/roguewindow/openclose/update_icon()
-	var/isnight = FALSE
-	if(GLOB.tod == "night")
-		isnight = TRUE
-	if(brokenstate)
-		if(isnight)
-			icon_state = "[base_state]br"
-		else
-			icon_state = "w-[base_state]br"
-		return
-	if(climbable)
-		if(isnight)
-			icon_state = "[base_state]op"
-		else
-			icon_state = "w-[base_state]op"
-	else
-		if(isnight)
-			icon_state = "[base_state]"
-		else
-			icon_state = "w-[base_state]"
+	var/prefix = has_daylight_sprite && GLOB.tod != "night" ? "w-" : ""
+	var/suffix = brokenstate ? "br" : (climbable ? "op" : "")
+	icon_state = "[prefix][base_state][suffix]"
 
 /obj/structure/roguewindow/openclose/get_mechanics_examine(mob/user)
 	. = ..()

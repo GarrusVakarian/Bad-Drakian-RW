@@ -1,9 +1,8 @@
-/*
 /datum/round_modifier/low_bandits
 	name = "Low Bandits"
 	desc = "Some free men have come."
 	cost = 1
-	min_chaos = 1
+	min_chaos = 99
 	job_slots = list("Bandit" = 4)
 
 /datum/round_modifier/medium_bandits
@@ -11,7 +10,7 @@
 	desc = "The free men have come."
 	cost = 2
 	weight = 30
-	min_chaos = 2
+	min_chaos = 99
 	incompatible = list(/datum/round_modifier/low_bandits)
 	job_slots = list("Bandit" = 7)
 
@@ -20,10 +19,9 @@
 	desc = "The free men have come in force."
 	cost = 4
 	weight = 15
-	min_chaos = 3
+	min_chaos = 99
 	incompatible = list(/datum/round_modifier/medium_bandits, /datum/round_modifier/low_bandits)
 	job_slots = list("Bandit" = 10)
-*/
 
 /datum/round_modifier/low_gnolls
 	// Two Gnoll slots are guaranteed without spending the random modifier budget.
@@ -91,4 +89,5 @@
 	name = "Dreamwalker"
 	desc = "Abyssor stirs in his slumber."
 	cost = 2
+	weight = 5
 	villain_events = list(/datum/round_event_control/antagonist/solo/dreamwalker)
