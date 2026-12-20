@@ -223,6 +223,10 @@ SUBSYSTEM_DEF(gamemode)
 			continue
 		event_pools[event.track] += event //Add it to the categorized event pools
 
+	// Avoid failed automatic rolls while both horde sieges are out of rotation.
+	if(!length(event_pools[EVENT_TRACK_RAIDS]))
+		point_gain_multipliers[EVENT_TRACK_RAIDS] = 0
+
 	load_roundstart_data()
 
 	check_roundstart_gods_rankings()
