@@ -1,0 +1,8 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - rscadd: "Dual shortswords options for the inquisitor inspector."
+  - rscadd: "Handmace option for the inquisitor inspector."
+  - rscdel: "Removed inquisitor inspector's bracers."
+  - bugfix: "Inquisitor inspector's powderflask no longer spawns in an overfull bag."
+  - bugfix: "Inquisitor inspector's silver psycross no longer spawns on the floor."
