@@ -245,6 +245,27 @@
 	fae.finish_familiar_invisibility(expires_at)
 	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "The old Shroud timer changed the corpse's visibility")
 
+/datum/unit_test/familiar_lynx_trails/Run()
+	var/turf/spot = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/mist_lynx/lynx = allocate(/mob/living/carbon/human/species/familiar/mist_lynx, spot)
+	var/datum/mind/player = allocate(/datum/mind)
+	player.transfer_to(lynx)
+	lynx.grant_awakening_abilities()
+	var/obj/effect/proc_holder/spell/self/veilbound_shift/shift = player.get_spell(/obj/effect/proc_holder/spell/self/veilbound_shift)
+	TEST_ASSERT(shift, "The Mist Lynx did not receive Veilbound Shift")
+	lynx.silent = 10
+	TEST_ASSERT_EQUAL(shift.action.IsAvailable(), TRUE, "Silence disabled Veilbound Shift")
+	TEST_ASSERT_EQUAL(shift.cast_check(FALSE, lynx), TRUE, "Could not start Veilbound Shift")
+	TEST_ASSERT_EQUAL(shift.perform(null, TRUE, lynx), FALSE, "Shift succeeded without a trail")
+	TEST_ASSERT_EQUAL(shift.action.IsAvailable(), TRUE, "An empty trail list spent the cooldown")
+	var/list/trail = list("name" = "garden", "loc" = spot)
+	lynx.saved_trails += list(trail)
+	TEST_ASSERT_EQUAL(shift.valid_trail(lynx, trail), FALSE, "Shift accepted the current tile")
+	lynx.forceMove(get_step(spot, NORTH))
+	TEST_ASSERT_EQUAL(shift.valid_trail(lynx, trail), TRUE, "Shift rejected a saved trail")
+	lynx.saved_trails.Cut()
+	TEST_ASSERT_EQUAL(shift.valid_trail(lynx, trail), FALSE, "Shift accepted a forgotten trail")
+
 /datum/unit_test/planar_bite_and_fire
 	var/datum/mind/player
 

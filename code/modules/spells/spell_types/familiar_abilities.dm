@@ -398,95 +398,121 @@
 		user.visible_message(span_notice("[illusory_familiar.name] flickers and vanishes into nothingness."))
 		qdel(illusory_familiar)
 
+/mob/living/carbon/human/species/familiar/mist_lynx/proc/can_mark_trail(turf/spot)
+	if(!isopenturf(spot) || spot.density || istransparentturf(spot) || spot.teleport_restricted || spot.is_transition_turf())
+		return FALSE
+	var/area/place = get_area(spot)
+	return place && !place.noteleport
+
 /obj/effect/proc_holder/spell/self/lurking_step
 	name = "Lurking Step"
-	desc = "Mark this location with a name, binding it to your hidden trail."
+	desc = "Name your current location so you can return with Veilbound Shift. You can keep three trails. Marking a fourth replaces the oldest."
 	recharge_time = 10 SECONDS
 
 /obj/effect/proc_holder/spell/self/lurking_step/cast(list/targets, mob/living/carbon/human/species/familiar/mist_lynx/user)
-	. = ..()
-	if (!user.saved_trails)
-		user.saved_trails = list()
-	var/spot_name = input(user, "Name this location for future return:", "Mark Trail") as text|null
-	if (!spot_name)
+	..()
+	if(!istype(user) || !user.can_mark_trail(user.loc))
+		to_chat(user, span_warning("I cannot mark a trail here."))
+		revert_cast(user)
 		return FALSE
-	// Prevent duplicate names
-	for (var/trail_entry in user.saved_trails)
-		if (trail_entry["name"] == spot_name)
+	var/turf/spot = user.loc
+	var/client/player = user.client
+	var/spot_name = input(user, "Name this location for future return:", "Mark Trail") as text|null
+	if(QDELETED(src) || QDELETED(user))
+		return FALSE
+	if(!spot_name || !player || user.client != player || user.loc != spot || !user.can_mark_trail(spot) || !check_cast_requirements(TRUE, user, FALSE))
+		revert_cast(user)
+		return FALSE
+	for(var/list/trail in user.saved_trails)
+		if(trail["name"] == spot_name)
 			to_chat(user, span_warning("You already have a trail named '[spot_name]'. Choose a different name."))
-			revert_cast()
+			revert_cast(user)
 			return FALSE
-	// Prevent duplicate locations
-	for (var/trail_entry in user.saved_trails)
-		if (trail_entry["loc"] == user.loc)
+		if(trail["loc"] == spot)
 			to_chat(user, span_warning("You already have a trail marked at this location."))
-			revert_cast()
+			revert_cast(user)
 			return FALSE
-	// Limit to 3 entries
-	if (user.saved_trails.len >= 3)
-		user.saved_trails.Remove(user.saved_trails[1])
-	user.saved_trails += list(list("name" = spot_name, "loc" = user.loc))
+	if(length(user.saved_trails) >= 3)
+		user.saved_trails.Cut(1, 2)
+	user.saved_trails += list(list("name" = spot_name, "loc" = spot))
 	to_chat(user, span_notice("You still yourself. The place is etched into your hidden path."))
 	return TRUE
 
-/obj/effect/proc_holder/spell/invoked/veilbound_shift
+/obj/effect/proc_holder/spell/self/veilbound_shift
 	name = "Veilbound Shift"
-	desc = "Vanish and reappear at a hidden trail you've marked before."
-	chargetime = 20
+	desc = "Click to choose a trail marked with Lurking Step. After four seconds, you vanish into the mist and reappear there."
 	recharge_time = 1 MINUTES
+	var/shifting = FALSE
 
-/obj/effect/proc_holder/spell/invoked/veilbound_shift/cast(list/targets, mob/living/carbon/human/species/familiar/mist_lynx/user)
-	. = ..()
-	if (!user.saved_trails || !user.saved_trails.len)
-		to_chat(user, span_warning("You have no marked paths to return to."))
-		revert_cast()
+/obj/effect/proc_holder/spell/self/veilbound_shift/can_cast(mob/user = usr)
+	return !shifting && ..()
+
+/obj/effect/proc_holder/spell/self/veilbound_shift/cast(list/targets, mob/living/carbon/human/species/familiar/mist_lynx/user)
+	if(shifting)
 		return FALSE
-
-	var/list/trail_names = list()
-	for (var/trail_entry in user.saved_trails)
-		trail_names += trail_entry["name"]
-
-	var/selected_trail_name = input(user, "Choose a hidden trail to return to:", "Veilbound Shift") as null|anything in trail_names
-	if (!selected_trail_name)
-		revert_cast()
+	..()
+	shifting = TRUE
+	var/success = follow_trail(user, user.mind, user.client)
+	if(QDELETED(src) || QDELETED(user))
 		return FALSE
-
-	var/target_location
-	for (var/trail_entry in user.saved_trails)
-		if (trail_entry["name"] == selected_trail_name)
-			target_location = trail_entry["loc"]
-			break
-
-	if (!(isturf(target_location) || isopenturf(target_location)))
-		to_chat(user, span_warning("The path has faded..."))
-		// Remove the invalid entry by name
-		for (var/i = 1, i <= user.saved_trails.len, i++)
-			if (user.saved_trails[i]["name"] == selected_trail_name)
-				user.saved_trails.Cut(i, i+1)
-				break
-		revert_cast()
+	shifting = FALSE
+	if(!success)
+		revert_cast(user)
 		return FALSE
-
-	user.visible_message(span_emote("[user.name] blurs at the edges, dissolving like mist."))
-
-	addtimer(CALLBACK(src, PROC_REF(complete_shift), user, selected_trail_name, target_location), 20)
-
+	charge_counter = 0
 	return TRUE
 
-/obj/effect/proc_holder/spell/invoked/veilbound_shift/proc/complete_shift(mob/living/carbon/human/species/familiar/mist_lynx/user, selected_trail_name, target_location)
-	// Re-find the entry by name to ensure it's still valid
-	var/current_index = 0
-	for (var/i = 1, i <= user.saved_trails.len, i++)
-		if (user.saved_trails[i]["name"] == selected_trail_name)
-			current_index = i
-			break
-	if (!(isturf(target_location) || isopenturf(target_location)))
-		to_chat(user, span_warning("The path has faded..."))
-		if (current_index)
-			user.saved_trails.Cut(current_index, current_index+1)
-		return
-	do_teleport(user, target_location, forceMove = TRUE, channel = TELEPORT_CHANNEL_MAGIC)
+/obj/effect/proc_holder/spell/self/veilbound_shift/proc/follow_trail(mob/living/carbon/human/species/familiar/mist_lynx/user, datum/mind/caster, client/player)
+	if(!istype(user) || !player)
+		return FALSE
+	if(!length(user.saved_trails))
+		to_chat(user, span_warning("You have no marked paths to return to. Use Lurking Step first."))
+		return FALSE
+	var/list/trails = list()
+	for(var/list/entry in user.saved_trails)
+		trails[entry["name"]] = entry
+	var/choice = input(user, "Choose a hidden trail to return to:", "Veilbound Shift") as null|anything in trails
+	if(!choice || !can_shift(user, caster, player))
+		return FALSE
+	var/list/trail = trails[choice]
+	if(!trail || !valid_trail(user, trail))
+		return FALSE
+	user.visible_message(span_emote("[user.name] blurs at the edges, dissolving like mist."))
+	var/speed = user.do_after_coefficent()
+	if(speed <= 0 || !move_after(user, (4 SECONDS) / speed, needhand = FALSE, target = user))
+		if(!QDELETED(user))
+			to_chat(user, span_warning("I lose the trail as the mist clears."))
+		return FALSE
+	if(!can_shift(user, caster, player) || !valid_trail(user, trail))
+		return FALSE
+	var/turf/destination = trail["loc"]
+	if(!do_teleport(user, destination, channel = TELEPORT_CHANNEL_MAGIC) || user.loc != destination)
+		to_chat(user, span_warning("Something bars my passage through the mist."))
+		return FALSE
 	user.visible_message(span_emote("A ripple in the air resolves into fur and paw. [user.name] pads silently into view."))
+	return TRUE
+
+/obj/effect/proc_holder/spell/self/veilbound_shift/proc/can_shift(mob/living/user, datum/mind/caster, client/player)
+	if(QDELETED(src) || QDELETED(user) || QDELETED(caster) || !player || user.client != player || caster.current != user || user.mind != caster)
+		return FALSE
+	if(!isturf(user.loc) || user.buckled)
+		to_chat(user, span_warning("I need to be free to follow the trail."))
+		return FALSE
+	return check_cast_requirements(TRUE, user, FALSE)
+
+/obj/effect/proc_holder/spell/self/veilbound_shift/proc/valid_trail(mob/living/carbon/human/species/familiar/mist_lynx/user, list/trail)
+	var/turf/spot = trail["loc"]
+	if(!(trail in user.saved_trails) || !isturf(spot))
+		to_chat(user, span_warning("The path has faded..."))
+		return FALSE
+	if(user.loc == spot)
+		to_chat(user, span_warning("I am already at the end of this trail."))
+		return FALSE
+	var/area/origin = get_area(user)
+	if(!user.can_mark_trail(spot) || origin?.noteleport)
+		to_chat(user, span_warning("Something bars my passage through the mist."))
+		return FALSE
+	return TRUE
 
 /// Reveal a target only if this familiar spell still owns the invisibility expiry.
 /mob/living/proc/finish_familiar_invisibility(expires_at, announce_fade = FALSE)
