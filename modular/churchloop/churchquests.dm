@@ -462,6 +462,15 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 	var/assignment_kind
 	var/list/assignment_options
 
+/proc/_rt_targeted_assignment_usage()
+	return "<b>Peaceful use.</b> With combat mode off, click an eligible character with the item to ask them to accept it. If they accept, they gain Boon of the Parish for 20 minutes (+1 Perception and +1 Intelligence).<br><br>" + \
+		"<b>Forced use.</b> With combat mode on, click an eligible character with the item and stay within reach until the action completes (6 seconds at normal speed). This applies Scorn of the Parish for 20 minutes (-1 Perception and -1 Intelligence) without asking them to accept."
+
+/obj/item/quest_token/get_mechanics_examine(mob/user)
+	. = ..()
+	if(assignment_kind)
+		. += _rt_targeted_assignment_usage()
+
 /obj/item/quest_token/Initialize()
 	. = ..()
 	if(!length(owner_name))
@@ -712,7 +721,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/skill_bless
 	name = "mark of craft"
-	desc = "Find a target who is expert in one of the listed skills. Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "A token for an assignment concerning skilled trades."
 	icon_state = "questbless"
 	assignment_kind = "skill_bless"
 
@@ -740,7 +749,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/blood_draw
 	name = "sanctified lancet"
-	desc = "Use on a target of one of the listed bloodlines. Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "A lancet for an assignment concerning bloodlines."
 	icon_state = "questblood"
 	assignment_kind = "blood_draw"
 
@@ -947,7 +956,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/ration_delivery
 	name = "charity ration"
-	desc = "Give this to a target of one of the listed professions. Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "A ration set aside for a parish assignment."
 	icon_state = "questration"
 	assignment_kind = "ration_delivery"
 
@@ -1016,7 +1025,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/sermon_minor
 	name = "sermon token"
-	desc = "Use on a follower of the listed patron(s). Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "A sermon token for an assignment concerning patronage."
 	icon_state = "questbless"
 	assignment_kind = "sermon_minor"
 
@@ -1069,7 +1078,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/sermon_witness
 	name = "pharmacology probe"
-	desc = "Use on a target bearing one of the listed effects. Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "An instrument for recording a subject's reaction."
 	icon_state = "questflaw"
 	assignment_kind = "sermon_witness"
 
@@ -1110,7 +1119,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 /obj/item/quest_token/flaw_aid
 	name = "mercy charm"
-	desc = "Use on a target bearing one of the listed flaws. Peaceful use gives Boon, combat-mode use gives Scorn."
+	desc = "A charm for an assignment concerning vices."
 	icon_state = "questflaw"
 	assignment_kind = "flaw_aid"
 
@@ -1259,7 +1268,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		skill_diffs[dn2] = list(
 			"diff"       = dn2,
-			"desc"       = "Bless an EXPERT of ANY of skills: [skills_desc_txt].",
+			"desc"       = "Use the Mark of Craft on someone with Expert rank or higher in any of these skills: [skills_desc_txt].",
 			"reward"     = rew2,
 			"token_path" = /obj/item/quest_token/skill_bless,
 			"params"     = list("target_options" = picked_skills),
@@ -1291,7 +1300,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		blood_diffs[dn3] = list(
 			"diff"       = dn3,
-			"desc"       = "Take blood from ANY of: [races_desc_txt].",
+			"desc"       = "Use the Sanctified Lancet on someone of any of these bloodlines: [races_desc_txt].",
 			"reward"     = rew3,
 			"token_path" = /obj/item/quest_token/blood_draw,
 			"params"     = list("target_options" = picked_races),
@@ -1323,7 +1332,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		ration_diffs[dn6] = list(
 			"diff"       = dn6,
-			"desc"       = "Deliver a ration to ANY of: [jobs_desc_txt].",
+			"desc"       = "Use the Charity Ration on someone in any of these professions: [jobs_desc_txt].",
 			"reward"     = rew6,
 			"token_path" = /obj/item/quest_token/ration_delivery,
 			"params"     = list("target_options" = picked_jobs),
@@ -1383,7 +1392,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		sermon_minor_diffs[dn8] = list(
 			"diff"       = dn8,
-			"desc"       = "Deliver a Minor Sermon to a follower of ANY of: [patrons_desc_txt].",
+			"desc"       = "Use the Sermon Token on a follower of any of these patrons: [patrons_desc_txt].",
 			"reward"     = rew8,
 			"token_path" = /obj/item/quest_token/sermon_minor,
 			"params"     = list("target_options" = picked_patrons),
@@ -1447,7 +1456,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		witness_diffs[dn9] = list(
 			"diff"       = dn9,
-			"desc"       = "Record the reaction while the target has any of these effects:<br>[effects_desc_txt]",
+			"desc"       = "Use the Pharmacology Probe while the subject has any of these effects:<br>[effects_desc_txt]",
 			"reward"     = rew9,
 			"token_path" = /obj/item/quest_token/sermon_witness,
 			"params"     = list("target_options" = picked),
@@ -1476,7 +1485,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		flaw_diffs[dn10] = list(
 			"diff"       = dn10,
-			"desc"       = "Soothe a player bearing ANY of: [flaws_desc_txt].",
+			"desc"       = "Use the Mercy Charm on someone with any of these vices: [flaws_desc_txt].",
 			"reward"     = rew10,
 			"token_path" = /obj/item/quest_token/flaw_aid,
 			"params"     = list("target_options" = picked_flaws),
