@@ -1,0 +1,7 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Open the Roleplay Board from the character sheet or OOC to browse ads and set temporary or permanent ads."
+  - qol: "Each roleplay ad has a View Examine button beside the character’s name."
+  - qol: "Click a roleplay ad notification to open the board."
+  - bugfix: "Werewolves edit their wolf ad instead of their human ad through the board and Rosewall."
