@@ -48,10 +48,9 @@
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	neck = /obj/item/clothing/neck/roguetown/leather
 	wrists = /obj/item/clothing/wrists/roguetown/bracers/leather/heavy
-	beltr = /obj/item/rogueweapon/scabbard/sword
 
 	if(H.mind && !visualsOnly)
-		var/subsubclass = list("Captain", "Pistoleer", "Gunner", "Cannoneer")
+		var/subsubclass = list("Captain","Pirate", "Pistoleer", "Gunner", "Cannoneer")
 		var/subsubclass_choice = input(H, "Who were you?", "A SAILOR'S LOT") as anything in subsubclass
 
 		H.set_blindness(0)
@@ -69,22 +68,41 @@
 				H.change_stat(STATKEY_PER, -2) // Total of +2 STR +2 CON +2 WIL +2 INT +1 SPR +1 PER. They don't get shit for armor, which balances them out.
 				belt_contents = list(/obj/item/rope/chain = 1)
 				backr = /obj/item/storage/backpack/rogue/satchel
+				beltr = /obj/item/rogueweapon/scabbard/sword
 				backpack_contents = list(
 					/obj/item/storage/belt/rogue/pouch/coins/mid = 1,
 					/obj/item/flashlight/flare/torch/lantern/prelit = 1,
 					/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,
 				)
-			if("Pistoleer") // The baseline. Arequebus pistol, expert gun skill, expert sword skill. Shitty sabre, and poor stats for melee combat.
+			if("Pirate") // The baseline. Arquebus pistol, expert gun skill, expert sword skill. Shitty sabre, and poor stats for melee combat.
 				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_EXPERT, TRUE)
 				beltl = /obj/item/gun/ballistic/firearm/arquebus_pistol
 				l_hand = /obj/item/rogueweapon/sword/cutlass
 				belt_contents = list(/obj/item/rope/chain = 1, /obj/item/powderflask = 1)
 				backr = /obj/item/storage/backpack/rogue/satchel
+				beltr = /obj/item/rogueweapon/scabbard/sword
 				backpack_contents = list(
 					/obj/item/quiver/bullet/lead,
 					/obj/item/storage/belt/rogue/pouch/coins/poor = 1,
 					/obj/item/flashlight/flare/torch/lantern/prelit = 1,
 					/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,
+				)
+			if("Pistoleer") // Four Arquebus pistols, expert gun skill, no melee weapon.
+				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_EXPERT, TRUE)
+				beltl = /obj/item/gun/ballistic/firearm/arquebus_pistol
+				beltr = /obj/item/gun/ballistic/firearm/arquebus_pistol
+				l_hand = /obj/item/gun/ballistic/firearm/arquebus_pistol
+				r_hand = /obj/item/gun/ballistic/firearm/arquebus_pistol
+				H.change_stat(STATKEY_CON, -1)
+				H.change_stat(STATKEY_WIL, -1)
+				belt_contents = list(/obj/item/rope/chain = 1, /obj/item/powderflask = 1, /obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1)
+				backr = /obj/item/storage/backpack/rogue/satchel
+				backl = /obj/item/storage/backpack/rogue/backpack
+				backpack_contents = list(
+					/obj/item/quiver/bullet/lead = 4,
+					/obj/item/storage/belt/rogue/pouch/coins/poor = 1,
+					/obj/item/flashlight/flare/torch/lantern/prelit = 1,
+
 				)
 			if("Gunner") // Better gun skill, worse gun (two-handed), worse melee.
 				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_EXPERT, TRUE)
@@ -92,6 +110,7 @@
 				l_hand = /obj/item/rogueweapon/sword/cutlass
 				belt_contents = list(/obj/item/rope/chain = 1, /obj/item/powderflask = 1)
 				backr = /obj/item/storage/backpack/rogue/satchel
+				beltr = /obj/item/rogueweapon/scabbard/sword
 				backpack_contents = list(
 					/obj/item/quiver/bullet/lead,
 					/obj/item/storage/belt/rogue/pouch/coins/poor = 1,
@@ -104,6 +123,7 @@
 				backr = /obj/item/rogueweapon/woodstaff/quarterstaff/bombard_sponge
 				belt_contents = list(/obj/item/rope/chain = 1, /obj/item/powderflask = 1)
 				backl = /obj/item/storage/backpack/rogue/backpack
+				beltr = /obj/item/rogueweapon/scabbard/sword
 				backpack_contents = list(
 					/obj/item/cannon_shell/cannonball = 1,
 					/obj/item/cannon_shell/grapeshot = 1,
