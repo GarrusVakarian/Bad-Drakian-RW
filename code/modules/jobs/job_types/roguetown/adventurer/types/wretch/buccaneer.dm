@@ -87,7 +87,7 @@
 					/obj/item/flashlight/flare/torch/lantern/prelit = 1,
 					/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,
 				)
-			if("Pistoleer") // Four Arquebus pistols, journeyman gun skill, no melee weapon. You have a lot of guns, you don't need to aim.
+			if("Pistoleer") // Four Arquebus pistols, expert gun skill, no melee weapon.
 				H.adjust_skillrank_up_to(/datum/skill/combat/firearms, SKILL_LEVEL_EXPERT, TRUE)
 				beltl = /obj/item/gun/ballistic/firearm/arquebus_pistol
 				beltr = /obj/item/gun/ballistic/firearm/arquebus_pistol
