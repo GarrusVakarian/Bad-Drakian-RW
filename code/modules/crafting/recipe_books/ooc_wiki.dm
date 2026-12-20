@@ -211,8 +211,12 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 			"chapter_order" = chapter_order
 		))
 	if(/datum/food_recipe in types)
+		var/list/seen_recipes = list()
 		for(var/base in SScooking.recipe_index)
 			for(var/datum/food_recipe/recipe as anything in SScooking.recipe_index[base])
+				if(seen_recipes[recipe])
+					continue
+				seen_recipes[recipe] = TRUE
 				add_food_recipe(recipes, recipe)
 		for(var/datum/food_recipe/recipe as anything in SScooking.preparation_recipes)
 			add_food_recipe(recipes, recipe)

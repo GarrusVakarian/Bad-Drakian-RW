@@ -64,12 +64,16 @@
 
 	TEST_ASSERT_EQUAL(cook.put_in_active_hand(egg), TRUE, "The cook must pick up the egg")
 	fire.attackby(egg, cook)
-	TEST_ASSERT_EQUAL(fire.pan_food, egg, "The raw egg must be on the pan")
-	TEST_ASSERT_EQUAL(length(fire.overlays), 2, "A loaded pan must have a separate food appearance")
-	var/mutable_appearance/food_appearance = fire.overlays[2]
+	TEST_ASSERT(egg in pan.contents, "The raw egg must be in the pan")
+	TEST_ASSERT_EQUAL(egg.loc, pan, "The raw egg must move into the pan")
+	TEST_ASSERT_EQUAL(length(fire.overlays), 1, "A loaded pan must still render as a single pan appearance")
+	mounted_pan = fire.overlays[1]
+	TEST_ASSERT_EQUAL(length(mounted_pan.overlays), 1, "A loaded pan must have a food overlay")
+	var/mutable_appearance/food_appearance = mounted_pan.overlays[1]
 	TEST_ASSERT_EQUAL(food_appearance.icon_state, "rawegg", "The pan must show the cracked egg")
-	TEST_ASSERT(food_appearance.layer > mounted_pan.layer, "Food must render above the pan")
-	TEST_ASSERT_EQUAL(food_appearance.pixel_y, 3, "Food must stay centered on the raised pan")
+	TEST_ASSERT_EQUAL(food_appearance.pixel_x, 0, "A lone item must stay centered horizontally")
+	TEST_ASSERT_EQUAL(food_appearance.pixel_y, 0, "A lone item must stay centered vertically")
+	TEST_ASSERT_EQUAL(mounted_pan.appearance_flags & RESET_COLOR, RESET_COLOR, "The fire's sprite tint must not color the pan")
 	fire.fire_act()
 	var/overlay_updates = fire.overlay_update_count
 	var/initial_progress = egg.cooking
@@ -84,34 +88,48 @@
 	TEST_ASSERT_EQUAL(fire.overlay_update_count, overlay_updates + 1, "A changed pan must refresh once")
 
 	fire.heat_pan(100)
-	var/obj/item/reagent_containers/food/snacks/rogue/friedegg/cooked_egg = fire.pan_food
+	var/obj/item/reagent_containers/food/snacks/rogue/friedegg/cooked_egg = length(pan.contents) ? pan.contents[1] : null
 	TEST_ASSERT(istype(cooked_egg), "Cooking must replace the raw egg with a fried egg")
-	food_appearance = fire.overlays[2]
+	mounted_pan = fire.overlays[1]
+	food_appearance = mounted_pan.overlays[1]
 	TEST_ASSERT_EQUAL(food_appearance.icon_state, cooked_egg.icon_state, "The pan must show the cooked food")
 	TEST_ASSERT_EQUAL(food_appearance.icon, cooked_egg.icon, "The pan must use the cooked food's icon file")
 	cooked_egg.pixel_x = 5
-	fire.update_icon()
-	food_appearance = fire.overlays[2]
+	pan.update_icon()
+	mounted_pan = fire.overlays[1]
+	food_appearance = mounted_pan.overlays[1]
 	TEST_ASSERT_EQUAL(food_appearance.pixel_x, 0, "The food must be centered regardless of its dropped offset")
-	TEST_ASSERT_EQUAL(food_appearance.appearance_flags & RESET_COLOR, RESET_COLOR, "The fire's sprite tint must not color the food")
 	cooked_egg.burning(cooked_egg.burntime)
 	TEST_ASSERT_EQUAL(cooked_egg.color, cooked_egg.burned_color, "The food fixture must reach the burned appearance")
 	fire.heat_pan(1)
-	food_appearance = fire.overlays[2]
+	mounted_pan = fire.overlays[1]
+	food_appearance = mounted_pan.overlays[1]
 	TEST_ASSERT_EQUAL(food_appearance.color, cooked_egg.burned_color, "Burning food must update its displayed color")
 	fire.extinguish()
 	TEST_ASSERT_EQUAL(cooked_egg.become_rotten(), TRUE, "The cooked egg must be able to rot")
-	food_appearance = fire.overlays[2]
+	mounted_pan = fire.overlays[1]
+	food_appearance = mounted_pan.overlays[1]
 	TEST_ASSERT_EQUAL(length(food_appearance.overlays), length(cooked_egg.overlays), "Rotting food must show its overlays on an extinguished fire")
 	TEST_ASSERT_EQUAL(food_appearance.color, cooked_egg.color, "Rotting food must update its displayed color")
 
 	fire.attack_hand(cook)
-	TEST_ASSERT_EQUAL(fire.pan_food, null, "Removing food must clear the food reference")
-	TEST_ASSERT_EQUAL(length(fire.overlays), 1, "Removing food must leave the pan visible")
+	TEST_ASSERT_EQUAL(fire.pan, pan, "Clicking a loaded pan must keep the pan mounted while opening it")
+	SEND_SIGNAL(pan, COMSIG_TRY_STORAGE_TAKE, cooked_egg, test_turf)
+	TEST_ASSERT_EQUAL(length(pan.contents), 0, "Taking food from storage must empty the pan")
+	mounted_pan = fire.overlays[1]
+	TEST_ASSERT_EQUAL(length(mounted_pan.overlays), 0, "Emptying the pan must clear its food overlay")
+	TEST_ASSERT_EQUAL(cook.put_in_active_hand(cooked_egg), TRUE, "The cook must pick up the cooked egg")
 	fire.attackby(cooked_egg, cook)
-	TEST_ASSERT_EQUAL(fire.pan_food, cooked_egg, "Cooked food must be accepted back into the pan")
-	pan.forceMove(test_turf)
-	TEST_ASSERT_EQUAL(fire.pan, null, "Moving the pan off the fire must clear its reference")
-	TEST_ASSERT_EQUAL(fire.pan_food, null, "Moving the pan off the fire must clear its food reference")
-	TEST_ASSERT_EQUAL(cooked_egg.loc, test_turf, "Moving the pan off the fire must release its food")
-	TEST_ASSERT_EQUAL(length(fire.overlays), 0, "Moving the pan off the fire must clear its appearance")
+	TEST_ASSERT(cooked_egg in pan.contents, "Cooked food must be accepted back into the pan")
+	fire.MiddleClick(cook)
+	TEST_ASSERT_EQUAL(fire.pan, null, "Middle-clicking the fire must lift the loaded pan")
+	TEST_ASSERT_EQUAL(pan.loc, cook, "The lifted pan must move to the cook")
+	TEST_ASSERT_EQUAL(cooked_egg.loc, pan, "Lifting a loaded pan must keep its food inside")
+	TEST_ASSERT_EQUAL(length(fire.overlays), 0, "Lifting the pan off the fire must clear its appearance")
+
+	fire.attackby(pan, cook)
+	TEST_ASSERT_EQUAL(fire.pan, pan, "The loaded pan must re-mount onto the fire")
+	SEND_SIGNAL(pan, COMSIG_TRY_STORAGE_TAKE, cooked_egg, test_turf)
+	fire.attack_hand(cook)
+	TEST_ASSERT_EQUAL(fire.pan, null, "Left-clicking an empty mounted pan must remove it")
+	TEST_ASSERT_EQUAL(length(fire.overlays), 0, "Removing the pan must clear its appearance")
