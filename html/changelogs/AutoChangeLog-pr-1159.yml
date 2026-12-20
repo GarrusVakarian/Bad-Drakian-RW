@@ -1,0 +1,5 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - rscadd: "You can now buy bullets, grapeshot, powderflasks and volkenmaw cartridges from the smithy's silverface. The merchant can also order them."
+  - balance: "The love potion (a roleplaying tool) now costs 150 mammon instead of 300 mammon."
