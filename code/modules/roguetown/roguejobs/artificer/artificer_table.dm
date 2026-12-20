@@ -57,6 +57,10 @@
 			return TRUE
 	return FALSE
 
+/obj/machinery/artificer_table/ui_interact(mob/living/user, datum/tgui/ui)
+	if(isliving(user) && material)
+		user.open_station_crafting(src, material)
+
 /obj/machinery/artificer_table/attackby(obj/item/I, mob/living/user, params)
 	if(istype(I, /obj/item/natural/wood/plank) || istype(I, /obj/item/ingot)||istype(I, /obj/item/rogueore)||istype(I, /obj/item/storage/backpack/rogue/satchel))
 		if(!material)
@@ -69,7 +73,7 @@
 		if(!material)
 			return
 		if(!material.artrecipe)
-			user.open_station_crafting(src, material)
+			user.open_station_crafting(src, material, TRUE)
 			return
 		hammer_material(I, user)
 		return
