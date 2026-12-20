@@ -15,12 +15,17 @@
 	if(has_gnoll_scent_this_round || has_werewolf_scent_this_round)
 		var/mob/living/carbon/human/viewer = ishuman(user) ? user : null
 		var/viewer_species = viewer?.dna?.species?.id
-		if(has_gnoll_scent_this_round && viewer_species == "gnoll")
+		if(viewer && (HAS_TRAIT(viewer, TRAIT_INQUISITION) || (viewer.mind?.assigned_role in GLOB.inquisition_positions)))
+			if(has_gnoll_scent_this_round && has_werewolf_scent_this_round)
+				lines += span_warning("They reek of an overwhelming mixture of beast-taint. This demands scrutiny.")
+			else if(has_gnoll_scent_this_round)
+				lines += span_warning("They reek of the Gorestar's beast-taint. This demands scrutiny.")
+			else
+				lines += span_warning("They reek of Dendor's beast-taint. This demands scrutiny.")
+		else if(has_gnoll_scent_this_round && viewer_species == "gnoll")
 			lines += span_cultsmall("They have gnoll scent, a breeder!")
 		else if(has_werewolf_scent_this_round && viewer_species == "werewolf")
 			lines += span_cultsmall("They have verevolf scent, a breeder!")
-		else if(viewer && (HAS_TRAIT(viewer, TRAIT_INQUISITION) || (viewer.mind?.assigned_role in GLOB.inquisition_positions)))
-			lines += span_warning("They reek of profane beast-taint. This demands scrutiny.")
 		else if(viewer && (viewer.mind?.assigned_role in GLOB.church_positions))
 			lines += span_warning("A profane, feral scent clings to them.")
 		else
