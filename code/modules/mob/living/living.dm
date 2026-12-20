@@ -2705,13 +2705,11 @@
 	return LINGHIVE_NONE
 
 /mob/living/forceMove(atom/destination)
-//	stop_pulling()
-//	if(buckled)
-//		buckled.unbuckle_mob(src, force = TRUE)
-//	if(has_buckled_mobs())
-//		unbuckle_all_mobs(force = TRUE)
 	. = ..()
 	if(.)
+		// Carriers can move separately from their passengers during a level change.
+		if(isobj(buckled) && loc != buckled && loc != buckled.loc)
+			buckled.unbuckle_mob(src, force = TRUE)
 		if(client)
 			reset_perspective()
 		update_mobility() //if the mob was asleep inside a container and then got forceMoved out we need to make them fall.
