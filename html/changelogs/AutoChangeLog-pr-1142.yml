@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "Traveling Scholar now costs 6 Triumphs instead of 8."
-  - bugfix: "Merchants can no longer take Blacksmith's Apprentice through Patchjob."

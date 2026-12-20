@@ -1388,3 +1388,16 @@
   GarrusVakarian:
   - balance: All buccaneers now have expert swords.
   - balance: The gunner buccaneer now only has expert firearms, down from master.
+  - qol: Each player now has 100 character slots.
+  mypingishuge:
+  - rscadd: Added the Enable Venomous Bites content toggle. Turn it on to receive
+      venom from the Venomous Bite quirk.
+  - qol: Biters get a private chat message when the Venomous Bites setting blocks
+      their venom.
+  - qol: The Content Toggles NEW notice highlights Enable Venomous Bites the first
+      time you open the menu with the notice active.
+  - balance: Traveling Scholar now costs 6 Triumphs instead of 8.
+  - bugfix: Merchants can no longer take Blacksmith's Apprentice through Patchjob.
+  - balance: Dreamwalker, +30 Minutes and +1 Hour each have half their previous weight
+      in Chaos votes.
+  - bugfix: Loose Mana Blooms display when placed in a helmet's cosmetic slot.
