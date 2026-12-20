@@ -90,6 +90,9 @@
 		return
 	if(lucrative)
 		dispatched.reward_amount = round(dispatched.reward_amount * RUMOR_LUCRATIVE_MULT)
+		if(istype(dispatched, /datum/quest/kill/notorious_bounty))
+			var/datum/quest/kill/notorious_bounty/hunt = dispatched
+			hunt.lucrative_rumor = TRUE
 	SStreasury.rumor_issued_today[dup_key] = GLOB.dayspassed
 	SStreasury.rumor_log += list(list(
 		"title" = dispatched.title || dispatched.quest_type,

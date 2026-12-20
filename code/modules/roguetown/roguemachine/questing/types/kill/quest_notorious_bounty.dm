@@ -4,6 +4,7 @@
 	tp_budget = QUEST_TP_BUDGET_NOTORIOUS_GOONS
 	threat_bands_cleared = QUEST_BANDS_NOTORIOUS
 	var/boss_name
+	var/lucrative_rumor = FALSE
 	var/datum/weakref/boss_ref
 	var/turf/leash_origin
 	var/datum/weakref/fellowship_ref
@@ -107,7 +108,7 @@
 		return FALSE
 	pending_landmark_ref = WEAKREF(landmark)
 	target_spawn_area = get_area_name(get_turf(landmark))
-	if(landmark.is_underdark_hunt_site())
+	if(landmark.underdark_hunt_site)
 		region = QUEST_REGION_UNDERDARK
 		faction = get_quest_faction(QUEST_FACTION_DROW)
 	else
@@ -201,6 +202,14 @@
 	addtimer(CALLBACK(src, PROC_REF(preserve_boss_corpse)), 2 SECONDS)
 	return TRUE
 
+/datum/quest/kill/notorious_bounty/proc/join_warband(mob/living/member)
+	member.faction |= "quest"
+	if(faction?.faction_tag)
+		member.faction |= faction.faction_tag
+		if(istype(member, /mob/living/carbon/human/species/goblin))
+			var/mob/living/carbon/human/species/goblin/goblin = member
+			goblin.notorious_faction_tag = faction.faction_tag
+
 /datum/quest/kill/notorious_bounty/proc/spawn_boss(obj/effect/landmark/quest_spawner/landmark)
 	if(!ispath(target_mob_type, /mob/living))
 		return null
@@ -215,9 +224,7 @@
 	if(QDELETED(boss))
 		qdel(spawn_effect)
 		return null
-	boss.faction |= "quest"
-	if(faction?.faction_tag)
-		boss.faction |= faction.faction_tag
+	join_warband(boss)
 	boss.mark_contract_spawned(dust_corpse = FALSE)
 	grant_darkvision(boss)
 	boss.AddComponent(/datum/component/quest_object/kill, src)
@@ -251,9 +258,7 @@
 			spawn_effect.contained_atom = goon
 			spawn_effect.AddComponent(/datum/component/quest_object/mob_spawner, src)
 			register_spawner(spawn_effect)
-		goon.faction |= "quest"
-		if(faction?.faction_tag)
-			goon.faction |= faction.faction_tag
+		join_warband(goon)
 		goon.mark_contract_spawned()
 		grant_darkvision(goon)
 		ADD_TRAIT(goon, TRAIT_FRESHSPAWN, "[type]")
@@ -284,6 +289,8 @@
 
 // Reveal runs after the NPC's delayed outfit setup and before the ghost poll.
 /datum/quest/kill/notorious_bounty/proc/prepare_boss(mob/living/carbon/human/boss)
+	// Some outfits (including the lich skeleton) replace factions after spawning.
+	join_warband(boss)
 	if(istype(boss, /mob/living/carbon/human/species/goblin/npc/large))
 		REMOVE_TRAIT(boss, TRAIT_CRITICAL_WEAKNESS, list(SPECIES_TRAIT, TRAIT_GENERIC))
 	else if(istype(boss, /mob/living/carbon/human/species/human/northern/bog_deserters/better_gear))

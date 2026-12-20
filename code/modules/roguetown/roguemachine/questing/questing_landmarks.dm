@@ -4,6 +4,7 @@
 	icon_state = "quest_marker"
 	var/list/quest_type = list(QUEST_RETRIEVAL, QUEST_COURIER, QUEST_CLEAR_OUT, QUEST_RAID, QUEST_KILL_EASY, QUEST_BOUNTY, QUEST_RECOVERY, QUEST_BLOCKADE_DEFENSE, QUEST_TOWNER_SMITH_CARAVAN, QUEST_TOWNER_MINER_OREVEIN)
 	var/region
+	var/underdark_hunt_site = FALSE
 	var/datum/weakref/claimed_by
 	var/locked_at = 0
 	var/cooldown_until = 0
@@ -11,10 +12,11 @@
 /obj/effect/landmark/quest_spawner/Initialize(mapload)
 	. = ..()
 	GLOB.quest_landmarks_list += src
-	if(!region)
-		var/area/A = get_area(src)
-		if(A)
-			region = A.threat_region
+	var/area/A = get_area(src)
+	if(!region && A)
+		region = A.threat_region
+	if((QUEST_NOTORIOUS_BOUNTY in quest_type) && uses_underdark_hunts())
+		underdark_hunt_site = (istype(A, /area/rogue/under/underdark/rockhill) || istype(A, /area/rogue/under/underdarker/rockhill))
 	// Register in the per-type index so find_quest_landmark can skip the full-list scan.
 	// If SSquestpool hasn't come up yet (landmarks mapload before subsystems init), it
 	// backfills from GLOB.quest_landmarks_list in its own Initialize().
@@ -98,12 +100,6 @@
 /proc/uses_underdark_hunts()
 	return (SSmapping.current_map.map_name in list("Neuhill", "Smollhill"))
 
-/obj/effect/landmark/quest_spawner/proc/is_underdark_hunt_site()
-	if(!uses_underdark_hunts())
-		return FALSE
-	var/area/A = get_area(src)
-	return istype(A, /area/rogue/under/underdark/rockhill) || istype(A, /area/rogue/under/underdarker/rockhill)
-
 // The Mire has no Notorious landmarks on these maps. Its board slots fund underground hunts.
 /proc/quest_destination_region(quest_type, region)
 	if(quest_type == QUEST_NOTORIOUS_BOUNTY && region == THREAT_REGION_ROCKHILL_BOG_SUNKMIRE && uses_underdark_hunts())
@@ -112,7 +108,7 @@
 
 /obj/effect/landmark/quest_spawner/proc/matches_quest_region(quest_type, destination)
 	if(quest_type == QUEST_NOTORIOUS_BOUNTY && destination == QUEST_REGION_UNDERDARK)
-		return is_underdark_hunt_site()
+		return underdark_hunt_site
 	return region == destination
 
 /proc/find_quest_landmark(type, region = null, datum/quest/claiming_quest = null)
@@ -169,7 +165,7 @@
 	return picked
 
 /proc/landmark_region_allows_type(obj/effect/landmark/quest_spawner/landmark, quest_type)
-	if(quest_type == QUEST_NOTORIOUS_BOUNTY && landmark.is_underdark_hunt_site())
+	if(quest_type == QUEST_NOTORIOUS_BOUNTY && landmark.underdark_hunt_site)
 		return FALSE // Never relocate a surface hunt underground during a fallback.
 	if(!landmark.region)
 		return TRUE

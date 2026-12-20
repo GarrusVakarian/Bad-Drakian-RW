@@ -636,7 +636,14 @@ SUBSYSTEM_DEF(questpool)
 		landmark = find_quest_landmark(Q.quest_type, null, Q)
 	if(landmark)
 		Q.pending_landmark_ref = WEAKREF(landmark)
-		Q.target_spawn_area = get_area_name(get_turf(landmark))
+		var/turf/destination = get_turf(landmark)
+		Q.target_spawn_area = get_area_name(destination)
+		if(istype(Q, /datum/quest/kill/notorious_bounty))
+			var/datum/quest/kill/notorious_bounty/hunt = Q
+			// Repicks happen before materialization and the ghost poll. Price the new route once.
+			hunt.reward_amount = hunt.calculate_reward(notorious_town_origin, destination)
+			if(hunt.lucrative_rumor)
+				hunt.reward_amount = round(hunt.reward_amount * RUMOR_LUCRATIVE_MULT)
 	return landmark
 
 /datum/controller/subsystem/questpool/proc/prune_recent_takes(ckey)
