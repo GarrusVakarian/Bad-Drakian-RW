@@ -1,5 +1,12 @@
-/proc/ferentia_locality(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/mercenary/proc/ferentia_locality(mob/living/carbon/human/H, client/setup_client)
+	if(QDELETED(H))
+		return
+	H.merctype = 17
+	if(!setup_client || H.client != setup_client)
+		return
 	var/is_local = input(H, "Are you a local?", "Ferentia Kingdom") as anything in list("I am from these lands", "I am a foreigner")
+	if(QDELETED(H) || !setup_client || H.client != setup_client || !is_local)
+		return
 	switch(is_local)
 		if("I am from these lands")
 			REMOVE_TRAIT(H, TRAIT_OUTLANDER, JOB_TRAIT)
@@ -37,12 +44,13 @@
 	)
 	extra_context = "Chooses between Plate Armor & Medium Armor (if rapier & Buckler was chosen)."
 
-/datum/outfit/job/roguetown/mercenary/ferentia_sellknight/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/mercenary/ferentia_sellknight/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
-	to_chat(H, span_warning("Combat experience and skill doesn't pay for lodging, mammons do. A knight only in appearance, you took to the mercenary guild to sell your services as sword-toting muscle to the highest bidder."))
-	if(H.mind)
+	var/client/setup_client = H.client
+	if(!visualsOnly && H.mind)
+		to_chat(H, span_warning("Combat experience and skill doesn't pay for lodging, mammons do. A knight only in appearance, you took to the mercenary guild to sell your services as sword-toting muscle to the highest bidder."))
 		var/weapons = list("Greatsword", "Longsword & Shield", "Rapier & Buckler - +SPD/PER, -STR/CON", "Axe & Shield", "Warhammer & Shield", "Flail & Shield")
-		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		var/weapon_choice = choose_outfit_option(H, setup_client, "Choose your weapon.", "TAKE UP ARMS", weapons)
 		switch(weapon_choice)
 			if("Greatsword")
 				backl = /obj/item/rogueweapon/scabbard/gwstrap
@@ -107,7 +115,7 @@
 			"Great Barbute" = /obj/item/clothing/head/roguetown/helmet/heavy/barbute/great,
 			"None"
 		)
-		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
+		var/helmchoice = choose_outfit_option(H, setup_client, "Choose your Helm.", "TAKE UP HELMS", helmets)
 		if(helmchoice != "None")
 			head = helmets[helmchoice]
 	wrists = /obj/item/clothing/wrists/roguetown/splintarms //We're lowkey kinda poor, so mostly iron armor for anything which isn't vital
@@ -126,8 +134,8 @@
 		/obj/item/rogueweapon/huntingknife = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1
 		)
-	ferentia_locality(H)
-	H.merctype = 17
+	if(!visualsOnly)
+		ferentia_locality(H, setup_client)
 
 /datum/advclass/mercenary/ferentia/sellspear
 	name = "Sellspear"
@@ -154,12 +162,13 @@
 		/datum/skill/misc/athletics = SKILL_LEVEL_EXPERT,
 	)
 
-/datum/outfit/job/roguetown/mercenary/ferentia_sellspear/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/mercenary/ferentia_sellspear/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
-	to_chat(H, span_warning("Faceless and numerous, the mercenary guild is occupied by many of your ilk. Maille and polearms are as easily used by the unskilled as they are effective."))
-	if(H.mind)
+	var/client/setup_client = H.client
+	if(!visualsOnly && H.mind)
+		to_chat(H, span_warning("Faceless and numerous, the mercenary guild is occupied by many of your ilk. Maille and polearms are as easily used by the unskilled as they are effective."))
 		var/weapons = list("Halberd", "Partizan", "Lucerne", "Billhook", "Greatflail - +STR, -SPD")
-		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		var/weapon_choice = choose_outfit_option(H, setup_client, "Choose your weapon.", "TAKE UP ARMS", weapons)
 		switch(weapon_choice)
 			if("Halberd")
 				r_hand = /obj/item/rogueweapon/halberd
@@ -182,7 +191,7 @@
 			"Skull Cap"			= /obj/item/clothing/head/roguetown/helmet/skullcap,
 			"None"
 		)
-		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
+		var/helmchoice = choose_outfit_option(H, setup_client, "Choose your Helm.", "TAKE UP HELMS", helmets)
 		if(helmchoice != "None")
 			head = helmets[helmchoice]
 	l_hand = /obj/item/rogueweapon/sword
@@ -204,8 +213,8 @@
 		/obj/item/rogueweapon/huntingknife = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1
 		)
-	ferentia_locality(H)
-	H.merctype = 17
+	if(!visualsOnly)
+		ferentia_locality(H, setup_client)
 
 /datum/advclass/mercenary/ferentia/sellblade
 	name = "Sellblade"
@@ -234,12 +243,13 @@
 	)
 	extra_context = "This subclass gains Expert skill in their weapon of choice, be it swords or knives."
 
-/datum/outfit/job/roguetown/mercenary/ferentia_sellblade/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/mercenary/ferentia_sellblade/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
-	to_chat(H, span_warning("An expert with a blade and nimble on your feet, those of your ability are something of a rare sight in the mercenary guild. Nevertheless effective at accomplishing the dirty work of others as you merge with the shadows, striking fast and deadly."))
-	if(H.mind)
+	var/client/setup_client = H.client
+	if(!visualsOnly && H.mind)
+		to_chat(H, span_warning("An expert with a blade and nimble on your feet, those of your ability are something of a rare sight in the mercenary guild. Nevertheless effective at accomplishing the dirty work of others as you merge with the shadows, striking fast and deadly."))
 		var/weapons = list("Rapier", "Dagger", "Kriegmesser", "Longsword")
-		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		var/weapon_choice = choose_outfit_option(H, setup_client, "Choose your weapon.", "TAKE UP ARMS", weapons)
 		switch(weapon_choice)
 			if("Rapier")
 				r_hand = /obj/item/rogueweapon/sword/rapier
@@ -279,8 +289,8 @@
 		/obj/item/rogueweapon/huntingknife = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1
 		)
-	ferentia_locality(H)
-	H.merctype = 17
+	if(!visualsOnly)
+		ferentia_locality(H, setup_client)
 
 /datum/advclass/mercenary/ferentia/thug
 	name = "Hired Thug"
@@ -311,10 +321,11 @@
 	if(!visualsOnly && H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/rage)
 	..()
-	to_chat(H, span_warning("The mercenary guild is teeming with corn-fed brutes looking to make mammons off the only thing they're good at - while simple-minded describes you best, you possess brute strength and a heavy club. Sometimes that's all you need to solve problems in lyfe."))
-	if(H.mind)
+	var/client/setup_client = H.client
+	if(!visualsOnly && H.mind)
+		to_chat(H, span_warning("The mercenary guild is teeming with corn-fed brutes looking to make mammons off the only thing they're good at - while simple-minded describes you best, you possess brute strength and a heavy club. Sometimes that's all you need to solve problems in lyfe."))
 		var/weapons = list("Mace", "Warhammer", "WHO NEEDS A CLUB? I HAVE MY HANDS!")
-		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		var/weapon_choice = choose_outfit_option(H, setup_client, "Choose your weapon.", "TAKE UP ARMS", weapons)
 		switch(weapon_choice)
 			if("Mace")
 				r_hand = /obj/item/rogueweapon/mace/steel
@@ -326,7 +337,7 @@
 				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
 				ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
 		var/techniques = list("Dropkick - Pushback + Extra Damage", "Chokeslam - Stamina Damage", "Stunner - Dazed Debuff", "Headbutt - Vulnerable Debuff") // cool wrestling moves
-		var/technique_choice = input(H,"Choose your TECHNIQUE.", "TOSS THEM.") as anything in techniques
+		var/technique_choice = choose_outfit_option(H, setup_client, "Choose your TECHNIQUE.", "TOSS THEM.", techniques)
 		switch(technique_choice)
 			if("Dropkick - Pushback + Extra Damage")
 				H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/dropkick)
@@ -355,8 +366,8 @@
 		/obj/item/rogueweapon/huntingknife = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1
 		)
-	ferentia_locality(H)
-	H.merctype = 17
+	if(!visualsOnly)
+		ferentia_locality(H, setup_client)
 
 /datum/advclass/mercenary/ferentia/crossbowman
 	name = "Light Crossbowman"
@@ -384,12 +395,13 @@
 		/datum/skill/misc/athletics = SKILL_LEVEL_JOURNEYMAN,
 	)
 
-/datum/outfit/job/roguetown/mercenary/ferentia_crossbowman/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/mercenary/ferentia_crossbowman/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
-	to_chat(H, span_warning("Once a member of a guard, mayhaps - you recieved training in bludgeons and crossbows, serving as a ferentia yet numerous and effective ranged service to the mercenary guild."))
-	if(H.mind)
+	var/client/setup_client = H.client
+	if(!visualsOnly && H.mind)
+		to_chat(H, span_warning("Once a member of a guard, mayhaps - you recieved training in bludgeons and crossbows, serving as a ferentia yet numerous and effective ranged service to the mercenary guild."))
 		var/armor_options = list("Light Brigandine", "Studded Leather Vest")
-		var/armor_choice = input(H, "Choose your armor.", "DRESS UP") as anything in armor_options
+		var/armor_choice = choose_outfit_option(H, setup_client, "Choose your armor.", "DRESS UP", armor_options)
 		switch(armor_choice)
 			if("Light Brigandine")
 				armor = /obj/item/clothing/suit/roguetown/armor/brigandine/light
@@ -404,9 +416,11 @@
 			"Skull Cap"			= /obj/item/clothing/head/roguetown/helmet/skullcap,
 			"None"
 		)
-		var/helmchoice = input(H, "Choose your Helm.", "TAKE UP HELMS") as anything in helmets
+		var/helmchoice = choose_outfit_option(H, setup_client, "Choose your Helm.", "TAKE UP HELMS", helmets)
 		if(helmchoice != "None")
 			head = helmets[helmchoice]
+	else
+		armor = /obj/item/clothing/suit/roguetown/armor/brigandine/light
 	wrists = /obj/item/clothing/wrists/roguetown/bracers
 	belt = /obj/item/storage/belt/rogue/leather
 	neck = /obj/item/clothing/neck/roguetown/chaincoif
@@ -425,8 +439,8 @@
 		/obj/item/rogueweapon/huntingknife = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1
 		)
-	ferentia_locality(H)
-	H.merctype = 17
+	if(!visualsOnly)
+		ferentia_locality(H, setup_client)
 
 /datum/advclass/mercenary/ferentia/longbowman
 	name = "Longbowman"
@@ -461,12 +475,13 @@
 	)
 	extra_context = "This subclass gains Expert skill in their weapon of choice, be it axes or knives. Furthermore, this subclass possesses less stats compared to others to compensate for its Woodsman trait granting it a higher overall stat total when its conditions are met."
 
-/datum/outfit/job/roguetown/mercenary/ferentia_longbowman/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/mercenary/ferentia_longbowman/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	..()
-	to_chat(H, span_warning("You've trained since you were young with a bow hunting game in the forest. You know the woods like you know the vitals of a wild saiga. In the mercenary guild, it's not hard to think of a brigand as a bipedal saiga."))
-	if(H.mind)
+	var/client/setup_client = H.client
+	if(!visualsOnly && H.mind)
+		to_chat(H, span_warning("You've trained since you were young with a bow hunting game in the forest. You know the woods like you know the vitals of a wild saiga. In the mercenary guild, it's not hard to think of a brigand as a bipedal saiga."))
 		var/weapons = list("Axe", "Dagger")
-		var/weapon_choice = input(H, "Choose your weapon.", "TAKE UP ARMS") as anything in weapons
+		var/weapon_choice = choose_outfit_option(H, setup_client, "Choose your weapon.", "TAKE UP ARMS", weapons)
 		switch(weapon_choice)
 			if("Axe")
 				r_hand = /obj/item/rogueweapon/stoneaxe/woodcut/pick
@@ -494,5 +509,5 @@
 		/obj/item/rogueweapon/huntingknife = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1
 		)
-	ferentia_locality(H)
-	H.merctype = 17
+	if(!visualsOnly)
+		ferentia_locality(H, setup_client)

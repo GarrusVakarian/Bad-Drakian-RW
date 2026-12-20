@@ -69,7 +69,10 @@ Also added 'exclude' turf to avoid travelling over; defaults to null
 	while(!l)
 		stoplag(3)
 		l = SSpathfinder.mobs.getfree(caller)
-	var/list/path = AStar(caller, end, dist, maxnodes, maxnodedepth, mintargetdist, adjacent,id, exclude)
+	// Acquiring a slot can sleep. Either endpoint may have left the map.
+	var/list/path
+	if(get_turf(caller) && get_turf(end))
+		path = AStar(caller, end, dist, maxnodes, maxnodedepth, mintargetdist, adjacent, id, exclude)
 
 	SSpathfinder.mobs.found(l)
 	if(!path)

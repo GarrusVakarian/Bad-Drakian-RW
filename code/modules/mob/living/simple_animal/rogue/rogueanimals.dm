@@ -248,6 +248,11 @@
 				production--
 				udder.generateMilk()
 
+/mob/living/simple_animal/hostile/retaliate/rogue/add_enemy(mob/living/new_enemy)
+	if(owner && new_enemy == owner)
+		return
+	return ..()
+
 /mob/living/simple_animal/hostile/retaliate/rogue/Retaliate()
 //	if(!enemies.len && message)
 //		src.visible_message(span_warning("[src] panics!"))
@@ -260,9 +265,11 @@
 			LoseTarget()
 		return 0
 	mob_timers["aggro_time"] = world.time
-	..()
+	// Ownership can change after the enemy was registered.
 	if(owner && (owner in enemies))
+		UnregisterSignal(owner, COMSIG_QDELETING)
 		enemies -= owner
+	..()
 
 /mob/living/simple_animal/hostile/retaliate/rogue/attackby(obj/item/O, mob/user, params)
 	if(!stat && istype(O, /obj/item/reagent_containers/glass))

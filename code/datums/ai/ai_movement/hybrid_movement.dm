@@ -22,8 +22,12 @@
 			continue
 
 		var/atom/movable/movable_pawn = controller.pawn
-		var/turf/target_turf = get_step_towards(movable_pawn, controller.current_movement_target)
-		var/turf/end_turf = get_turf(controller.current_movement_target)
+		var/atom/target = controller.current_movement_target
+		var/turf/end_turf = get_turf(target)
+		if(QDELETED(target) || !end_turf)
+			cancel_invalid_path(controller)
+			continue
+		var/turf/target_turf = get_step_towards(movable_pawn, target)
 		var/advanced = TRUE
 		var/turf/current_turf = get_turf(movable_pawn)
 
@@ -184,8 +188,9 @@
 						continue
 					COOLDOWN_START(controller, repath_cooldown, 1 SECONDS) // Shorter cooldown for anticipatory pathing
 					// Generate the future path and store it in the controller's blackboard
-					var/list/new_future_path = get_path_to(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-						max_path_distance + 1, 250, minimum_distance, id=controller.get_access())
+					var/list/new_future_path = request_path(controller, movable_pawn, target, minimum_distance)
+					if(isnull(new_future_path))
+						continue
 					controller.set_blackboard_key(future_path_blackboard_key, new_future_path)
 					SEND_SIGNAL(controller.pawn, COMSIG_AI_FUTURE_PATH_GENERATED, new_future_path)
 			else
@@ -203,7 +208,34 @@
 				if(QDELETED(controller.current_movement_target) || controller.current_movement_target.loc == movable_pawn)
 					continue
 				COOLDOWN_START(controller, repath_cooldown, 1.5 SECONDS) // Reduced from 2 seconds
-				controller.movement_path = get_path_to(movable_pawn, controller.current_movement_target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
-					max_path_distance + 1, 250, minimum_distance, id=controller.get_access())
+				var/list/new_path = request_path(controller, movable_pawn, target, minimum_distance)
+				if(isnull(new_path))
+					continue
+				controller.movement_path = new_path
 				controller.clear_blackboard_key(future_path_blackboard_key) // Clear any future path as we have a fresh main path
 				SEND_SIGNAL(controller.pawn, COMSIG_AI_PATH_GENERATED, controller.movement_path)
+
+/// Null means the request became obsolete. An empty list is a completed, unsuccessful search.
+/datum/ai_movement/hybrid_pathing/proc/request_path(datum/ai_controller/controller, atom/movable/pawn, atom/target, minimum_distance)
+	if(controller.current_movement_target != target)
+		return null
+	var/list/path = get_path_to(pawn, target, TYPE_PROC_REF(/turf, Heuristic_cardinal_3d),
+		max_path_distance + 1, 250, minimum_distance, id=controller.get_access())
+	// The controller may have stopped, changed pawns or acquired a different target while waiting.
+	if(QDELETED(controller) || !controller.blackboard || controller.pawn != pawn || !(controller in moving_controllers))
+		return null
+	if(QDELETED(pawn) || !get_turf(pawn) || QDELETED(controller.current_movement_target) || !get_turf(controller.current_movement_target))
+		cancel_invalid_path(controller)
+		return null
+	if(controller.current_movement_target != target || target.loc == pawn)
+		return null
+	return path
+
+/datum/ai_movement/hybrid_pathing/proc/cancel_invalid_path(datum/ai_controller/controller)
+	controller.movement_path = null
+	controller.clear_blackboard_key(future_path_blackboard_key)
+	controller.hybrid_fallbacking = FALSE
+	controller.hybrid_fallback_fail = 0
+	stop_moving_towards(controller)
+	controller.set_movement_target(type, null)
+	controller.CancelActions()

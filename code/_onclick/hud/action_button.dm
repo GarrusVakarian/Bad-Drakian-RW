@@ -273,8 +273,8 @@
 //see human and alien hud for specific implementations.
 
 /mob/proc/update_action_buttons_icon(status_only = FALSE)
-	for(var/X in actions)
-		var/datum/action/A = X
+	actions?.RemoveAll(null)
+	for(var/datum/action/A in actions)
 		A.UpdateButtonIcon(status_only)
 
 //This is the proc used to update all the action buttons.
