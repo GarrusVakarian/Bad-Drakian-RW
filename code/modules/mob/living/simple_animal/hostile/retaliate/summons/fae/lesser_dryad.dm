@@ -58,6 +58,7 @@
 	faction |= "neutral"
 	if(owner)
 		owner_mob = owner
+		RegisterSignal(owner, COMSIG_MOVABLE_USED_STAIRS, PROC_REF(on_leader_stairs))
 		conjurer_ckey = owner.ckey
 		// Tag with owner faction so minion_order/lesser_dryad can command it.
 		var/faction_tag = "[owner.real_name]_faction"
@@ -97,6 +98,8 @@
 			return
 	// Follow mode: walk toward the ordered target.
 	if(!QDELETED(follow_target))
+		if(following_stairs)
+			return
 		if(get_dist(src, follow_target) > 2)
 			walk_towards(src, follow_target, move_to_delay)
 		else
