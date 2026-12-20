@@ -9,12 +9,12 @@
 	user.visible_message(span_warning("[user]'s tail rises and blooms open over [target]'s breast, the maw sealing around the soft flesh as feelers spill out to map every curve, latching onto the nipple with a wet, suckling pop."))
 	playsound(target, 'sound/misc/mat/insert (1).ogg', 20, TRUE, ignore_walls = FALSE)
 
-/datum/sex_action/manticore_tail_suck_breast/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/manticore_tail_suck_breast/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	..()
 	var/obj/item/organ/breasts/tits = target.getorganslot(ORGAN_SLOT_BREASTS)
 	var/lactating = tits?.lactating
 	var/message
-	switch(user.sexcon.force)
+	switch(action_controller.force)
 		if(SEX_FORCE_LOW)
 			if(lactating)
 				message = "[user]'s tail maw pulses in slow, coaxing waves around [target]'s breast, feelers tracing circles around the nipple as warm milk beads against the tiny tendrils, each drop eagerly siphoned into the orifice."
@@ -35,14 +35,14 @@
 				message = "[user]'s tail maw swallows [target]'s entire breast, feelers coating every inch in suctioning tendrils that milk with desperate, bruising force, cream overflowing from the orifice's sealed edges as it drinks and drinks."
 			else
 				message = "[user]'s tail maw engulfs [target]'s breast whole, the feelers inside writhing against every inch of captured flesh, suctioning hard enough to leave the skin mottled dark when it finally releases."
-	user.sexcon_action_message(user.sexcon.spanify_force(message))
-	user.sexcon.oralcourse_noise(user)
-	user.sexcon.perform_sex_action(target, 3, 0, TRUE)
-	user.sexcon.perform_sex_action(user, 1, 0, FALSE)
-	user.sexcon.handle_passive_ejaculation(climax_part = SEX_PART_TAIL_MAW)
+	user.sexcon_action_message(action_controller.spanify_force(message), action_controller = action_controller)
+	action_controller.oralcourse_noise(user)
+	action_controller.perform_sex_action(target, 3, 0, TRUE)
+	action_controller.perform_sex_action(user, 1, 0, FALSE)
+	user.sexcon.handle_passive_ejaculation(climax_part = SEX_PART_TAIL_MAW, subtle = action_controller.do_subtle_action)
 
 /datum/sex_action/manticore_tail_suck_breast/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user]'s tail releases [target]'s breast with a wet pop, the feelers peeling free reluctantly, leaving the flesh slick with nectar and covered in small, circular suction marks."))
 
-/datum/sex_action/manticore_tail_suck_breast/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	return target.sexcon.finished_check()
+/datum/sex_action/manticore_tail_suck_breast/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	return action_controller.finished_check(target)

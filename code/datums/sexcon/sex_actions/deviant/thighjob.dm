@@ -12,13 +12,13 @@
 		user.visible_message(span_warning("[user] grabs [target]'s thighs and shoves [user.p_their()] cock inbetween!"))
 
 /datum/sex_action/thighjob/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] fucks [target]'s thighs."), action_controller = action_controller)
+	user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] fucks [target]'s thighs."), action_controller = action_controller)
 	action_controller.outercourse_noise(target, TRUE)
 	action_controller.do_thrust_animate(target)
 
 	action_controller.perform_sex_action(user, 2, 4, TRUE)
 
-	user.sexcon.handle_passive_ejaculation(target)
+	user.sexcon.handle_passive_ejaculation(target, subtle = action_controller.do_subtle_action)
 
 /datum/sex_action/thighjob/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(!(HAS_TRAIT(target, TRAIT_TINY)) && HAS_TRAIT(user, TRAIT_TINY))
@@ -26,7 +26,7 @@
 	else
 		user.visible_message(span_warning("[user] pulls [user.p_their()] cock out from inbetween [target]'s thighs."))
 
-/datum/sex_action/thighjob/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user.sexcon.finished_check())
+/datum/sex_action/thighjob/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	if(action_controller.finished_check())
 		return TRUE
 	return FALSE

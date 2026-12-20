@@ -8,19 +8,19 @@
 	target_sex_part = SEX_PART_ANUS
 	knot_on_finish = TRUE
 
-/datum/sex_action/anal_sex/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/anal_sex/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	if(can_apply_tiny_injury(user, target))
 		user.visible_message(span_warning("[user] forces [user.p_their()] cock into [target]'s tiny butt!"), ignored_mobs = get_extreme_content_excluded_mobs(user))
-		apply_tiny_start_injury(user, target)
+		apply_tiny_start_injury(user, target, action_controller)
 	else
 		user.visible_message(span_warning("[user] slides [user.p_their()] cock into [target]'s butt!"))
 	playsound(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, ignore_walls = FALSE)
 
 /datum/sex_action/anal_sex/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
-	if(!user.sexcon.do_knot_action)
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] fucks [target]'s ass."), action_controller = action_controller)
+	if(!action_controller.do_knot_action)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] fucks [target]'s ass."), action_controller = action_controller)
 	else
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] knot-fucks [target]'s ass."), action_controller = action_controller)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] knot-fucks [target]'s ass."), action_controller = action_controller)
 	target.lose_anal_virginity(user)
 	action_controller.intercourse_noise(target)
 	action_controller.do_thrust_animate(target)
@@ -39,7 +39,7 @@
 	if(user.sexcon.check_active_ejaculation())
 		user.visible_message(span_love("[user] cums into [target]'s butt!"))
 		for(var/i = 1; i <= user.sexcon.get_load_bursts(); i++)
-			user.sexcon.cum_into(splashed_user = target, knot_action = src, orifice = SEX_PART_ANUS, consume_charge = i == 1 ? TRUE : FALSE)
+			user.sexcon.cum_into(splashed_user = target, knot_action = src, orifice = SEX_PART_ANUS, consume_charge = i == 1 ? TRUE : FALSE, driver = action_controller)
 			if(HAS_TRAIT(target, TRAIT_BAOTHA_FERTILITY_BOON) && !target.getorganslot(ORGAN_SLOT_VAGINA))
 				user.try_impregnate(target)
 			else if(HAS_TRAIT(target, TRAIT_OVERLY_FERTILE) && !target.getorganslot(ORGAN_SLOT_VAGINA))
@@ -52,14 +52,14 @@
 	if(user.sexcon.considered_limp())
 		action_controller.perform_sex_action(target, 1.2, 4, FALSE)
 	else
-		action_controller.perform_sex_action(target, 2.4, !user.sexcon.do_knot_action ? 9 : 14, FALSE)
-	target.sexcon.handle_passive_ejaculation()
+		action_controller.perform_sex_action(target, 2.4, !action_controller.do_knot_action ? 9 : 14, FALSE)
+	target.sexcon.handle_passive_ejaculation(subtle = action_controller.do_subtle_action)
 
 /datum/sex_action/anal_sex/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] pulls [user.p_their()] cock out of [target]'s butt."))
 
-/datum/sex_action/anal_sex/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user.sexcon.finished_check())
+/datum/sex_action/anal_sex/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	if(action_controller.finished_check())
 		return TRUE
 	return FALSE
 
@@ -77,19 +77,19 @@
 		return FALSE
 	return ..()
 
-/datum/sex_action/anal_sex/double/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/anal_sex/double/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	if(can_apply_tiny_injury(user, target))
 		user.visible_message(span_warning("[user] forces [user.p_their()] cocks into [target]'s tiny butt!"), ignored_mobs = get_extreme_content_excluded_mobs(user))
-		apply_tiny_start_injury(user, target)
+		apply_tiny_start_injury(user, target, action_controller)
 	else
 		user.visible_message(span_warning("[user] slides [user.p_their()] cocks into [target]'s butt!"))
 	playsound(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, ignore_walls = FALSE)
 
 /datum/sex_action/anal_sex/double/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
-	if(!user.sexcon.do_knot_action)
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] double-fucks [target]'s ass."), action_controller = action_controller)
+	if(!action_controller.do_knot_action)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] double-fucks [target]'s ass."), action_controller = action_controller)
 	else
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] double-knots [target]'s ass."), action_controller = action_controller)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] double-knots [target]'s ass."), action_controller = action_controller)
 	target.lose_anal_virginity(user)
 	action_controller.intercourse_noise(target)
 	action_controller.do_thrust_animate(target)
@@ -107,7 +107,7 @@
 	if(user.sexcon.check_active_ejaculation())
 		user.visible_message(span_love("[user] cums into [target]'s butt!"))
 		for(var/i = 1; i <= user.sexcon.get_load_bursts(); i++)
-			user.sexcon.cum_into(splashed_user = target, knot_action = src, orifice = SEX_PART_ANUS, consume_charge = i == 1 ? TRUE : FALSE)
+			user.sexcon.cum_into(splashed_user = target, knot_action = src, orifice = SEX_PART_ANUS, consume_charge = i == 1 ? TRUE : FALSE, driver = action_controller)
 			if(HAS_TRAIT(target, TRAIT_BAOTHA_FERTILITY_BOON) && !target.getorganslot(ORGAN_SLOT_VAGINA))
 				user.try_impregnate(target)
 			else if(HAS_TRAIT(target, TRAIT_OVERLY_FERTILE) && !target.getorganslot(ORGAN_SLOT_VAGINA))
@@ -121,7 +121,7 @@
 		action_controller.perform_sex_action(target, 1.2, 4, FALSE)
 	else
 		action_controller.perform_sex_action(target, 2.4, 14, FALSE)
-	target.sexcon.handle_passive_ejaculation()
+	target.sexcon.handle_passive_ejaculation(subtle = action_controller.do_subtle_action)
 
 /datum/sex_action/anal_sex/double/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] pulls [user.p_their()] cocks out of [target]'s butt."))

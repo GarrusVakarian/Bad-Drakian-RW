@@ -46,8 +46,50 @@
 	var/handles_target_climax = FALSE
 	/// Minimum arousal accepted by this action's completion handler.
 	var/climax_arousal_threshold = ACTIVE_EJAC_THRESHOLD
-	/// TRUE for acts that use both parts of a paired pintle and occupy its full capacity.
+	/// TRUE for acts that use both cocks of a double pintle and occupy its full capacity.
 	var/uses_both_cocks = FALSE
+	/// Contact not already described by the access checks.
+	var/reserve_user = SEX_PART_NULL
+	var/reserve_target = SEX_PART_NULL
+
+/datum/sex_action/proc/get_panel_item(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	return null
+
+/datum/sex_action/proc/panel_parts(mob/living/carbon/human/user, mob/living/carbon/human/target, initiating)
+	var/parts = initiating ? (user_sex_part | reserve_user) : (target_sex_part | reserve_target)
+	if(initiating && uses_both_cocks)
+		parts |= PANEL_BOTH_PINTLES
+	if(parts & SEX_PART_BREASTS)
+		parts |= SEX_PART_CHEST
+	if(parts & SEX_PART_FEET)
+		parts |= SEX_PART_FOOT
+	if(parts & SEX_PART_TAIL_MAW)
+		parts |= SEX_PART_TAIL
+	return parts
+
+/datum/sex_action/knot_grinding/panel_parts(mob/living/carbon/human/user, mob/living/carbon/human/target, initiating)
+	var/datum/sex_controller/tie = user.sexcon.get_outgoing_knot(target) || user.sexcon.get_received_knot(target)
+	if(!tie)
+		return SEX_PART_NULL
+	if((initiating ? user : target) == tie.knotted_owner)
+		return tie.knotted_part | (tie.knot_uses_both ? PANEL_BOTH_PINTLES : 0)
+	return tie.knotted_part_partner
+
+/datum/sex_action/grind_body/panel_parts(mob/living/carbon/human/user, mob/living/carbon/human/target, initiating)
+	if(initiating)
+		return ..()
+	switch(user.zone_selected)
+		if(BODY_ZONE_PRECISE_GROIN)
+			return user.dir == target.dir ? PANEL_BUTT : SEX_PART_GROIN
+		if(BODY_ZONE_HEAD, BODY_ZONE_PRECISE_MOUTH)
+			return SEX_PART_JAWS
+	return SEX_PART_CHEST
+
+/datum/sex_action/masturbate_container/get_panel_item(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	return user.get_active_held_item()
+
+/datum/sex_action/force_milk_genitals/get_panel_item(mob/living/carbon/human/user, mob/living/carbon/human/target)
+	return user.get_active_held_item()
 
 /// TRUE if this action penetrates with the user's cock, or with the target's cock when cock_on_target is set.
 /datum/sex_action/proc/is_cock_penetration(cock_on_target = FALSE)
@@ -56,11 +98,11 @@
 	var/cock_part = cock_on_target ? target_sex_part : user_sex_part
 	return (cock_part & SEX_PART_COCK) != 0
 
-/datum/sex_action/proc/requires_aural_consent(mob/living/carbon/human/user)
+/datum/sex_action/proc/requires_aural_consent(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return !!(target_sex_part & SEX_PART_EARS)
 
 /datum/sex_action/proc/aural_consent_valid(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	return !requires_aural_consent(user) || both_allow_aural_interactions(user, target)
+	return !requires_aural_consent(user, target) || both_allow_aural_interactions(user, target)
 
 /datum/sex_action/proc/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(solo)
@@ -81,7 +123,7 @@
 /datum/sex_action/proc/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	return
 
-/datum/sex_action/proc/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/proc/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	return FALSE
 
 /// Only panel injuries use this path. A simultaneous attack must keep its normal critical effects.
@@ -102,13 +144,13 @@
 /datum/sex_action/proc/can_apply_tiny_injury(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return HAS_TRAIT(target, TRAIT_TINY) && !HAS_TRAIT(user, TRAIT_TINY) && both_extreme_erp(user, target)
 
-/datum/sex_action/proc/apply_tiny_start_injury(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/proc/apply_tiny_start_injury(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	var/obj/item/bodypart/chest = target.get_bodypart(BODY_ZONE_CHEST)
 	if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER))
 		chest?.add_panel_wound(/datum/wound/fracture/chest)
 		var/obj/item/bodypart/groin = target.get_bodypart(BODY_ZONE_PRECISE_GROIN)
 		groin?.add_wound(/datum/wound/fracture/groin)
-	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && user.sexcon.force > SEX_FORCE_MID)
+	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && action_controller.force > SEX_FORCE_MID)
 		target.apply_panel_brute_damage(30, chest, apply_resilient_lover = FALSE)
 
 /datum/sex_action/proc/user_knows_required_spell(mob/living/carbon/human/user)

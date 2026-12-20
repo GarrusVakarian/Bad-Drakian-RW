@@ -188,7 +188,7 @@
 	if(riders)
 		travellers |= riders
 	for(var/mob/living/carbon/human/H in travellers)
-		var/datum/sex_controller/second_knot = H.sexcon?.second_ear_knot
+		var/datum/sex_controller/second_knot = H.sexcon?.second_ear_knot || H.sexcon?.second_outgoing_knot
 		if((H.sexcon?.knot_requires_manual_release() && H.sexcon.knot_movement_consent_valid()) || (second_knot?.knot_requires_manual_release() && second_knot.knot_movement_consent_valid()))
 			to_chat(L, span_warning("I need to release the knot before travelling."))
 			return TRUE

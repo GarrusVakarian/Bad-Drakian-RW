@@ -9,15 +9,15 @@
 	else
 		user.visible_message(span_warning("[user] starts sucking [target]'s balls..."))
 
-/datum/sex_action/suck_balls/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/suck_balls/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	if(HAS_TRAIT(user, TRAIT_TINY) && !HAS_TRAIT(target, TRAIT_TINY))
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] licks [target]'s balls..."))
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] licks [target]'s balls..."), action_controller = action_controller)
 	else
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] sucks [target]'s balls..."))
-	user.sexcon.oralcourse_noise(user)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] sucks [target]'s balls..."), action_controller = action_controller)
+	action_controller.oralcourse_noise(user)
 
-	user.sexcon.perform_sex_action(target, 1, 3, TRUE)
-	target.sexcon.handle_passive_ejaculation(user)
+	action_controller.perform_sex_action(target, 1, 3, TRUE)
+	target.sexcon.handle_passive_ejaculation(user, subtle = action_controller.do_subtle_action)
 
 /datum/sex_action/suck_balls/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	if(HAS_TRAIT(user, TRAIT_TINY) && !HAS_TRAIT(target, TRAIT_TINY))
@@ -25,7 +25,7 @@
 	else
 		user.visible_message(span_warning("[user] stops sucking [target]'s balls ..."))
 
-/datum/sex_action/suck_balls/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user.sexcon.finished_check())
+/datum/sex_action/suck_balls/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	if(action_controller.finished_check())
 		return TRUE
 	return FALSE

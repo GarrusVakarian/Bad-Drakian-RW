@@ -25,10 +25,10 @@
 
 /datum/sex_action/double_penetration_sex/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	target.lose_anal_virginity(user)
-	if(!user.sexcon.do_knot_action)
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] fucks [target]'s holes together."), action_controller = action_controller)
+	if(!action_controller.do_knot_action)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] fucks [target]'s holes together."), action_controller = action_controller)
 	else
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] knot-fucks [target]'s holes together."), action_controller = action_controller)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] knot-fucks [target]'s holes together."), action_controller = action_controller)
 	action_controller.intercourse_noise(target, TRUE)
 	action_controller.do_thrust_animate(target)
 
@@ -42,7 +42,7 @@
 	if(user.sexcon.check_active_ejaculation())
 		user.visible_message(span_love("[user] cums into [target]'s holes at the same time!"))
 		for(var/i = 1; i <= user.sexcon.get_load_bursts(); i++)
-			user.sexcon.cum_into(splashed_user = target, knot_action = src, orifice = SEX_PART_CUNT|SEX_PART_ANUS, consume_charge = i == 1 ? TRUE : FALSE)
+			user.sexcon.cum_into(splashed_user = target, knot_action = src, orifice = SEX_PART_CUNT|SEX_PART_ANUS, consume_charge = i == 1 ? TRUE : FALSE, driver = action_controller)
 			user.try_impregnate(target)
 			sleep(10)
 			if(still_active && !still_active.Invoke())
@@ -53,13 +53,13 @@
 	if(user.sexcon.considered_limp())
 		action_controller.perform_sex_action(target, 1.4, 4, FALSE)
 	else
-		action_controller.perform_sex_action(target, 2.7, !user.sexcon.do_knot_action ? 9 : 14, FALSE)
-	target.sexcon.handle_passive_ejaculation()
+		action_controller.perform_sex_action(target, 2.7, !action_controller.do_knot_action ? 9 : 14, FALSE)
+	target.sexcon.handle_passive_ejaculation(subtle = action_controller.do_subtle_action)
 
 /datum/sex_action/double_penetration_sex/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] pulls [user.p_their()] twin cocks out of [target]'s holes."))
 
-/datum/sex_action/double_penetration_sex/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user.sexcon.finished_check())
+/datum/sex_action/double_penetration_sex/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	if(action_controller.finished_check())
 		return TRUE
 	return FALSE

@@ -10,14 +10,14 @@
 	user.visible_message(span_warning("[user]'s tail curls between [target]'s legs, the sealed bud pressing against [target]'s rim before pushing inside with a slow, deliberate pressure."))
 	playsound(target, 'sound/misc/mat/insert (1).ogg', 25, TRUE, ignore_walls = FALSE)
 
-/datum/sex_action/manticore_tailpeg/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/manticore_tailpeg/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	target.lose_anal_virginity(user)
 	..()
 	if(HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || user.STASTR > 12)
 		if(istype(user.rmb_intent, /datum/rmb_intent/strong))
-			user.sexcon.try_pelvis_crush(target)
+			action_controller.try_pelvis_crush(target)
 	var/message
-	switch(user.sexcon.force)
+	switch(action_controller.force)
 		if(SEX_FORCE_LOW)
 			message = "[user]'s tail eases in and out of [target]'s rear, the sealed bud's ridged plates dragging across [target]'s walls with each careful stroke."
 		if(SEX_FORCE_MID)
@@ -26,14 +26,14 @@
 			message = "[user]'s tail pistons into [target]'s ass, the sealed bud punching deep enough to make [target]'s stomach bulge, plates rattling with each wet thrust."
 		if(SEX_FORCE_EXTREME to SEX_FORCE_LUDICROUS)
 			message = "[user] ruts [target]'s guts with [user.p_their()] tail like an animal, the bud hammering [target]'s insides without care, each thrust accompanied by a sickening wet slap."
-	user.sexcon_action_message(user.sexcon.spanify_force(message))
-	user.sexcon.intercourse_noise(target, TRUE)
-	user.sexcon.perform_sex_action(target, 2, 3, TRUE)
-	user.sexcon.perform_sex_action(user, 1, 0, TRUE)
-	user.sexcon.handle_passive_ejaculation(climax_part = SEX_PART_TAIL_MAW)
+	user.sexcon_action_message(action_controller.spanify_force(message), action_controller = action_controller)
+	action_controller.intercourse_noise(target, TRUE)
+	action_controller.perform_sex_action(target, 2, 3, TRUE)
+	action_controller.perform_sex_action(user, 1, 0, TRUE)
+	user.sexcon.handle_passive_ejaculation(climax_part = SEX_PART_TAIL_MAW, subtle = action_controller.do_subtle_action)
 
 /datum/sex_action/manticore_tailpeg/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user]'s tail slides free from [target]'s ruined rear, the bud glistening with slick."))
 
-/datum/sex_action/manticore_tailpeg/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	return target.sexcon.finished_check()
+/datum/sex_action/manticore_tailpeg/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	return action_controller.finished_check(target)

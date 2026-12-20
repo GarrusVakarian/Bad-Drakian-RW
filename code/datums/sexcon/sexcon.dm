@@ -31,14 +31,17 @@
 	var/desire_stop = FALSE
 	/// What is the current performed action
 	var/current_action = null
-	/// Secondary outgoing panel action for characters with paired anatomy.
-	var/datum/sex_controller/secondary_panel_action
-	/// The character controller owns preferences, arousal and both outgoing actions.
+	/// Additional simultaneous actions share the character's arousal and preferences.
+	var/list/extra_panel_actions
+	var/panel_user_parts = SEX_PART_NULL
+	var/panel_target_parts = SEX_PART_NULL
+	var/obj/item/panel_item
+	/// Only additional action controllers have an owner.
 	var/datum/sex_controller/panel_owner
-	/// The controller whose target is displayed in the shared browser window.
-	var/datum/sex_controller/displayed_panel
-	/// Number of hemi action delays sharing the character's normal action lock.
-	var/hemi_panel_delays = 0
+	/// Open browser panels indexed by partner. Only the character controller owns this list.
+	var/list/partner_panels
+	/// Number of panel action delays sharing the character's normal action lock.
+	var/panel_delays = 0
 	/// Partner captured when our action starts, separate from the selected UI target.
 	var/mob/living/carbon/human/panel_triumph_target
 	/// Other controllers currently performing partnered actions on us.
@@ -95,12 +98,8 @@
 	var/using_zones = list()
 	/// Cache body parts used for accessibility check
 	var/access_zone_bitfield = SEX_ZONE_NULL
-	/// Menu based variables
-	var/action_category = SEX_CATEGORY_MISC
 	/// Show progress bar
 	var/show_progress = 1
-	/// When TRUE, try_do_moan does nothing (used for actions that can be done subtly)
-	var/suppress_moan = FALSE
 	/// Allow players to decide if they want to subtly do this action or not (only for actions that can be done subtly)
 	var/do_subtle_action = FALSE
 	/// Suppress repeated action messages unless key action state changes.
@@ -114,11 +113,17 @@
 	var/knotted_part = SEX_PART_NULL // which orifice was knotted (bitflag)
 	var/knotted_part_partner = SEX_PART_NULL // which orifice was knotted on partner (bitflag)
 	var/knotted_forced_by_bottom = FALSE
+	/// A tie can outlast its window and action controller.
+	var/knot_force = SEX_FORCE_MID
+	var/knot_subtle = FALSE
 	var/tugging_knot = FALSE
 	var/knot_movement_restoring = FALSE /// Suppresses movement callbacks while restoring a blocked large attachment
 	var/mob/living/carbon/knotted_owner = null // whom has the knot
 	var/mob/living/carbon/knotted_recipient = null // whom took the knot
 	var/datum/sex_controller/second_ear_knot
+	/// Second single-slot tie to a different partner. Independent of running actions and windows.
+	var/datum/sex_controller/second_outgoing_knot
+	var/knot_uses_both = FALSE
 	var/knot_session = 0
 	/// Allow crotch to be exposed and bypass clothes check
 	var/bottom_exposed = FALSE
@@ -141,8 +146,11 @@
 	charge = get_max_charge()
 
 /datum/sex_controller/Destroy()
-	QDEL_NULL(secondary_panel_action)
-	displayed_panel = null
+	QDEL_LIST(extra_panel_actions)
+	panel_item = null
+	var/list/windows = partner_panels
+	partner_panels = null
+	QDEL_LIST_ASSOC_VAL(windows)
 	panel_owner = null
 	next_panel_switch = null
 	panel_switch_target = null
@@ -151,6 +159,7 @@
 		action_controller.clear_panel_triumph_action()
 	panel_triumph_actions = null
 	//remove_from_target_receiving()
+	second_outgoing_knot?.knot_exit()
 	second_ear_knot?.knot_exit()
 	if(knotted_status)
 		knot_exit()
@@ -368,7 +377,7 @@
 		return FALSE
 
 	var/self_target = src.solo
-	var/datum/sex_controller/user_controller = user.sexcon
+	var/datum/sex_controller/user_controller = user.sexcon.get_action_panel_for(user == target ? null : target, type) || user.sexcon
 
 	// Freeuse: target has opted to skip positioning/exposure checks entirely.
 	// Adjacency is still enforced so people can't reach across the map.
@@ -382,7 +391,7 @@
 		if(!isnull(user_controller.current_action) && user_controller.current_action == src.type)
 			target.sexcon.update_current_accessible_body_zones(location, grabs)
 
-		if(user == target && !(bodypart in user_controller.using_zones) && user_controller.current_action == SEX_ACTION(src))
+		if(user == target && !(location in user_controller.using_zones) && user_controller.current_action == type)
 			user_controller.using_zones += location
 
 		return TRUE
@@ -424,23 +433,25 @@
 	if(!isnull(user_controller.current_action) && user_controller.current_action == src.type) // action is active, update the currently accessible body zones
 		target.sexcon.update_current_accessible_body_zones(location, grabs)
 	var/result = user_controller.get_accessible_body_zone(target.sexcon.access_zone_bitfield, location, grabs)
-	if(result && user == target && !(bodypart in user_controller.using_zones) && user_controller.current_action == SEX_ACTION(src))
+	if(result && user == target && !(location in user_controller.using_zones) && user_controller.current_action == type)
 		user_controller.using_zones += location
 
 	return result
 
-/datum/sex_controller/proc/finished_check()
+/datum/sex_controller/proc/finished_check(mob/living/carbon/human/participant = user)
 	if(!do_until_finished)
 		return FALSE
-	if(!just_ejaculated())
+	if(!participant.sexcon.just_ejaculated())
 		return FALSE
 	return TRUE
 
-/datum/sex_controller/proc/adjust_speed(amt)
+/datum/sex_partner_panel/proc/adjust_speed(amt)
+	var/mob/living/carbon/human/user = owner.user
 	var/max_setting = (HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || HAS_TRAIT(user, TRAIT_DEPRAVED) || user.has_status_effect(/datum/status_effect/debuff/emberwine)) ? SEX_SPEED_MAX : SEX_SPEED_MAX - 1
 	speed = clamp(speed + amt, SEX_SPEED_MIN, max_setting)
 
-/datum/sex_controller/proc/adjust_force(amt)
+/datum/sex_partner_panel/proc/adjust_force(amt)
+	var/mob/living/carbon/human/user = owner.user
 	var/max_setting = (HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || HAS_TRAIT(user, TRAIT_DEPRAVED) || user.has_status_effect(/datum/status_effect/debuff/emberwine)) ? SEX_FORCE_MAX : SEX_FORCE_MAX - 1
 	force = clamp(force + amt, SEX_FORCE_MIN, max_setting)
 
@@ -480,22 +491,20 @@
 		user.clear_fullscreen("horny")
 
 /datum/sex_controller/proc/start(mob/living/carbon/human/new_target)
-	if(!ishuman(new_target))
+	if(!ishuman(new_target) || QDELETED(new_target) || !user?.client)
 		return
-	var/datum/sex_controller/panel_view = src
-	if(secondary_panel_action?.current_action && secondary_panel_action.target == new_target && (!current_action || target != new_target))
-		panel_view = secondary_panel_action
-	else if(current_action && !panel_tackle_pin && target != new_target && hemi_panel_action_cost(SEX_ACTION(current_action)))
-		if(secondary_panel_action?.current_action)
-			to_chat(user, span_notice("Stop one of my active actions before choosing another partner."))
-			return
-		panel_view = get_secondary_panel_action()
-	panel_view.set_target(new_target)
-	displayed_panel = panel_view == src ? null : panel_view
-	panel_view.show_ui()
+	var/datum/sex_partner_panel/panel = get_partner_panel(new_target)
+	panel.show()
+
+/datum/sex_controller/proc/get_partner_panel(mob/living/carbon/human/partner)
+	var/datum/sex_partner_panel/panel = LAZYACCESS(partner_panels, partner)
+	if(!panel)
+		panel = new(src, partner)
+		LAZYSET(partner_panels, partner, panel)
+	return panel
 
 // Try to resist orgasm, returns TRUE if we resisted, FALSE if we didn't. ENDVRE. EDGE. WEEP.
-/datum/sex_controller/proc/try_resist_orgasm()
+/datum/sex_controller/proc/try_resist_orgasm(subtle = FALSE)
 	if(try_deny_panel_climax())
 		return TRUE
 	if(!HAS_TRAIT(user, TRAIT_PSYDONIAN_GRIT) || !prob(40))
@@ -512,18 +521,18 @@
 		"[user] clenches hard and steadies [user.p_their()] breathing, choosing the Saints' discipline over indulgence.",
 		"[user] shudders and whispers a penitent prayer, meeting suffering with patience instead of surrender.",
 	)
-	user.visible_message(span_boldwarning(resist_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
+	user.visible_message(span_boldwarning(resist_msg), vision_distance = (subtle ? 1 : DEFAULT_MESSAGE_RANGE))
 	to_chat(user, span_notice("PSYDON, grant me silence and endurance; I will not yield."))
 	user.emote_erp("groan")
 	return TRUE
 
-/datum/sex_controller/proc/cum_onto(mob/living/carbon/human/splashed_user = null, cum_on_face = TRUE)
-	if(try_resist_orgasm())
+/datum/sex_controller/proc/cum_onto(mob/living/carbon/human/splashed_user = null, cum_on_face = TRUE, subtle = FALSE)
+	if(try_resist_orgasm(subtle))
 		return
 	var/mob/living/carbon/human/effective_target = splashed_user || target
 	log_combat(user, effective_target, "Came onto the target")
 	if(effective_target)
-		playsound_erp(effective_target, 'sound/misc/mat/endout.ogg', 50, TRUE, extrarange = 0)
+		playsound_erp(effective_target, 'sound/misc/mat/endout.ogg', subtle ? 12 : 50, TRUE, extrarange = 0)
 	add_cum_floor(get_turf(effective_target || user), do_big_puddle = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE, load_color = get_testicle_load_color())
 	if(splashed_user)
 		if(cum_on_face)
@@ -551,7 +560,7 @@
 		effective_target.sate_addiction(/datum/charflaw/addiction/baothamarked)
 	after_ejaculation()
 
-/datum/sex_controller/proc/cum_into(oral = FALSE, mob/living/carbon/human/splashed_user = null, datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null, orifice = SEX_PART_NULL, skip_knot_try = FALSE, consume_charge = TRUE, source_part = SEX_PART_NULL, oral_extra_volume = null, subtle_implantation = FALSE)
+/datum/sex_controller/proc/cum_into(oral = FALSE, mob/living/carbon/human/splashed_user = null, datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null, orifice = SEX_PART_NULL, skip_knot_try = FALSE, consume_charge = TRUE, source_part = SEX_PART_NULL, oral_extra_volume = null, subtle_implantation = FALSE, datum/sex_controller/driver = src)
 	// splashed_user is the bottom receiving; for top-initiated actions it matches target, for riding/blowjob it is the rider/sucker while target may be null
 	var/mob/living/carbon/human/effective_target = splashed_user || target
 	if((orifice & SEX_PART_EARS) && !both_allow_aural_interactions(user, effective_target))
@@ -563,14 +572,24 @@
 		return
 	if((source_part & SEX_PART_TAIL_MAW) && !get_manticore_tail(user))
 		return
-	log_combat(user, effective_target, "Came inside the target")
-	deadite_sex_infect_attempt(user, effective_target)
 	if(oral)
 		playsound_erp(user, pick(list('sound/misc/mat/mouthend (1).ogg','sound/misc/mat/mouthend (2).ogg')), 100, FALSE, extrarange = 0)
 	else
 		playsound_erp(user, 'sound/misc/mat/endin.ogg', 100, TRUE, extrarange = 0)
 	if(!skip_knot_try && consume_charge && (knot_btm || (user != effective_target && !isnull(effective_target) && istype(effective_target))))
-		knot_try(knot_action = knot_action, knot_swap_roles = knot_swap_roles, knot_btm = knot_btm || effective_target)
+		knot_try(knot_action = knot_action, knot_swap_roles = knot_swap_roles, knot_btm = knot_btm || effective_target, driver = driver)
+		if(knot_action?.knot_on_finish && !knot_action.uses_both_cocks)
+			try_other_panel_knot(driver, knot_btm || effective_target)
+	deliver_panel_climax(splashed_user, orifice, oral, driver, consume_charge, source_part, oral_extra_volume, subtle_implantation)
+	after_ejaculation(consume_charge)
+	if(consume_charge)
+		after_intimate_climax(oral, splashed_user, driver)
+
+/// Apply effects to this recipient without repeating the owner's climax for a second tie.
+/datum/sex_controller/proc/deliver_panel_climax(mob/living/carbon/human/splashed_user, orifice, oral, datum/sex_controller/driver, consume_charge, source_part = SEX_PART_NULL, oral_extra_volume = null, subtle_implantation = FALSE)
+	var/mob/living/carbon/human/effective_target = splashed_user || target
+	log_combat(user, effective_target, "Came inside the target")
+	deadite_sex_infect_attempt(user, effective_target)
 	var/datum/sex_controller/receiver_sexcon = splashed_user?.sexcon
 	var/ear_delivery = !oral && orifice == SEX_PART_EARS
 	var/unoccupied_ear = ear_delivery && !receiver_sexcon?.second_ear_knot
@@ -589,7 +608,7 @@
 			if(oral)
 				splashed_user.visible_message(span_love("[splashed_user] takes a load down their throat!"), span_love("I take a load down my throat!"))
 			else
-				var/message_range = (orifice & SEX_PART_EARS) && do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
+				var/message_range = (orifice & SEX_PART_EARS) && driver.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
 				splashed_user.visible_message(span_love("[splashed_user] takes a load inside them!"), span_love("I take a load inside me!"), vision_distance = message_range)
 		else
 			splashed_type.refresh_cum()
@@ -621,9 +640,6 @@
 		effective_target.sate_addiction(/datum/charflaw/addiction/baothamarked)
 	if(!oral && (orifice & SEX_PART_TAIL_MAW) && !(source_part & SEX_PART_TAIL_MAW))
 		user.try_impregnate(effective_target, SEX_PART_TAIL_MAW)
-	after_ejaculation(consume_charge)
-	if(consume_charge)
-		after_intimate_climax(oral, splashed_user)
 
 /mob/living/carbon/human/proc/apply_beast_scent(mob/living/carbon/human/source)
 	switch(source?.dna?.species?.id)
@@ -904,38 +920,44 @@
 	playsound(owner, pick('sound/misc/bleed (1).ogg', 'sound/misc/bleed (2).ogg', 'sound/misc/bleed (3).ogg'), 20, TRUE, -2, ignore_walls = FALSE)
 	spill_floor_fluid(cur_loc, contents_to_drip, 1, load_color = load_color)
 
-/datum/sex_controller/proc/ejaculate(climax_part = SEX_PART_NULL)
+/datum/sex_controller/proc/ejaculate(climax_part = SEX_PART_NULL, subtle = FALSE, mob/living/carbon/human/knot_partner = null)
 	var/from_tailmaw = get_manticore_tail(user) && ((climax_part & SEX_PART_TAIL_MAW) || (!user.getorganslot(ORGAN_SLOT_TESTICLES) && !user.getorganslot(ORGAN_SLOT_VAGINA)))
-	if(try_resist_orgasm())
+	var/datum/sex_controller/tie = get_outgoing_knot(knot_partner) || src
+	var/mob/living/carbon/human/recipient = tie.knotted_recipient
+	if(tie.knotted_status == KNOTTED_AS_TOP && recipient)
+		var/datum/sex_partner_panel/tied_panel = LAZYACCESS(partner_panels, recipient)
+		subtle = subtle || (tied_panel ? tied_panel.do_subtle_action : tie.knot_subtle)
+	if(try_resist_orgasm(subtle))
 		return
 	SEND_SIGNAL(user, COMSIG_MOB_EJACULATED)
 	log_combat(user, user, "Ejaculated")
-	if(!from_tailmaw && modular_try_handle_chastity_ejaculation())
+	if(!from_tailmaw && modular_try_handle_chastity_ejaculation(subtle))
 		return
-	if((knotted_part_partner & SEX_PART_EARS) && !both_allow_aural_interactions(knotted_owner, knotted_recipient))
-		knot_exit()
-	if(!from_tailmaw && user.getorganslot(ORGAN_SLOT_PENIS) && knotted_status == KNOTTED_AS_TOP && knotted_owner == user && ishuman(knotted_recipient) && !QDELETED(knotted_recipient) && knotted_recipient?.sexcon)
-		var/orifice = knotted_part_partner
+	if((tie.knotted_part_partner & SEX_PART_EARS) && !both_allow_aural_interactions(tie.knotted_owner, recipient))
+		tie.knot_exit()
+		recipient = null
+	if(!from_tailmaw && user.getorganslot(ORGAN_SLOT_PENIS) && tie.knotted_status == KNOTTED_AS_TOP && tie.knotted_owner == user && ishuman(recipient) && !QDELETED(recipient) && recipient?.sexcon)
+		var/orifice = tie.knotted_part_partner
 		var/is_oral_knot = (orifice & SEX_PART_JAWS) != SEX_PART_NULL
-		var/knotted_climax_msg = is_oral_knot ? "[user] climaxes down [knotted_recipient]'s throat!" : "[user] climaxes deep inside [knotted_recipient]!"
-		user.visible_message(span_love(knotted_climax_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
+		var/knotted_climax_msg = is_oral_knot ? "[user] climaxes down [recipient]'s throat!" : "[user] climaxes deep inside [recipient]!"
+		user.visible_message(span_love(knotted_climax_msg), vision_distance = (subtle ? 1 : DEFAULT_MESSAGE_RANGE))
 		//Rolls impreg on deep climax in relevant scenarios
 		if(!is_oral_knot)
 			if(orifice & SEX_PART_CUNT)
-				user.try_impregnate(knotted_recipient)
-			else if((orifice & SEX_PART_ANUS) && HAS_TRAIT(knotted_recipient, TRAIT_BAOTHA_FERTILITY_BOON) && !knotted_recipient.getorganslot(ORGAN_SLOT_VAGINA))
-				user.try_impregnate(knotted_recipient)
-			else if((orifice & SEX_PART_ANUS) && HAS_TRAIT(knotted_recipient, TRAIT_OVERLY_FERTILE) && !knotted_recipient.getorganslot(ORGAN_SLOT_VAGINA))
-				user.try_impregnate(knotted_recipient)
-		cum_into(oral = is_oral_knot, splashed_user = knotted_recipient, orifice = orifice, skip_knot_try = TRUE, subtle_implantation = is_oral_knot && (do_subtle_action || knotted_recipient.sexcon.do_subtle_action))
+				user.try_impregnate(recipient)
+			else if((orifice & SEX_PART_ANUS) && HAS_TRAIT(recipient, TRAIT_BAOTHA_FERTILITY_BOON) && !recipient.getorganslot(ORGAN_SLOT_VAGINA))
+				user.try_impregnate(recipient)
+			else if((orifice & SEX_PART_ANUS) && HAS_TRAIT(recipient, TRAIT_OVERLY_FERTILE) && !recipient.getorganslot(ORGAN_SLOT_VAGINA))
+				user.try_impregnate(recipient)
+		cum_into(oral = is_oral_knot, splashed_user = recipient, orifice = orifice, skip_knot_try = TRUE, subtle_implantation = is_oral_knot && subtle)
 		return
 	var/climax_msg = "[user] makes a mess!"
 	var/modular_climax_msg = from_tailmaw ? null : modular_get_chastity_climax_message(climax_msg)
 	if(istext(modular_climax_msg) && modular_climax_msg != climax_msg)
-		user.chastity_visible_message(span_love(modular_climax_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
+		user.chastity_visible_message(span_love(modular_climax_msg), vision_distance = (subtle ? 1 : DEFAULT_MESSAGE_RANGE))
 	else
-		user.visible_message(span_love(climax_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
-	playsound(user, 'sound/misc/mat/endout.ogg', suppress_moan ? 12 : 50, TRUE, ignore_walls = FALSE)
+		user.visible_message(span_love(climax_msg), vision_distance = (subtle ? 1 : DEFAULT_MESSAGE_RANGE))
+	playsound(user, 'sound/misc/mat/endout.ogg', subtle ? 12 : 50, TRUE, ignore_walls = FALSE)
 	var/semen_vol = get_semen_volume()
 	var/do_big_puddle = get_production_testicle_size() > DEFAULT_TESTICLES_SIZE
 	modular_lay_eggs_on_climax()
@@ -1057,10 +1079,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 /// Stop tracking immediately on cancellation, completion or controller deletion.
 /datum/sex_controller/proc/get_participating_panel_actions()
 	var/list/active_actions = panel_triumph_actions ? panel_triumph_actions.Copy() : list()
-	if(current_action)
-		active_actions |= src
-	if(secondary_panel_action?.current_action)
-		active_actions |= secondary_panel_action
+	active_actions |= get_outgoing_panel_actions()
 	return active_actions
 
 /datum/sex_controller/proc/clear_panel_triumph_action()
@@ -1072,7 +1091,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 /datum/sex_controller/proc/has_partnered_vice_action()
 	if(!ishuman(user) || QDELETED(user))
 		return FALSE
-	if(current_action && !secondary_panel_action?.current_action)
+	if(current_action && length(get_outgoing_panel_actions()) == 1)
 		var/datum/sex_action/own_action = SEX_ACTION(current_action)
 		if(istype(own_action) && own_action.solo)
 			return FALSE
@@ -1168,7 +1187,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(right)
 		new /obj/effect/decal/cleanable/confetti/xylix(right)
 
-/datum/sex_controller/proc/after_intimate_climax(oral, mob/living/carbon/human/climax_target = null)
+/datum/sex_controller/proc/after_intimate_climax(oral, mob/living/carbon/human/climax_target = null, datum/sex_controller/driver = src)
 	var/mob/living/carbon/human/effective_target = climax_target || target
 	if(user == effective_target || isnull(effective_target) || !istype(effective_target) || QDELETED(effective_target))
 		return
@@ -1205,12 +1224,12 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			else
 				effective_target.add_stress(/datum/stressevent/unseemly_made_love)
 			user.add_stress(/datum/stressevent/cummax)
-	if(!oral && force >= SEX_FORCE_HIGH && (user.has_flaw(/datum/charflaw/addiction/sadist) || effective_target.has_flaw(/datum/charflaw/addiction/masochist)))
+	if(!oral && driver.force >= SEX_FORCE_HIGH && (user.has_flaw(/datum/charflaw/addiction/sadist) || effective_target.has_flaw(/datum/charflaw/addiction/masochist)))
 		// Original call retained for rollback; use a softer critical pain sound for quirk holders while retaining vice satisfaction.
 		// effective_target.emote("paincrit", forced = TRUE) // this satiates the sadomasochists in range
 		effective_target.panel_pain_emote("paincrit", forced = TRUE)
-	if(ishuman(user) && ishuman(target) && user.client && target.client)
-		eora_register_consensual_pair(user, target)
+	if(ishuman(user) && ishuman(effective_target) && user.client && effective_target.client)
+		eora_register_consensual_pair(user, effective_target)
 
 /datum/sex_controller/proc/just_ejaculated()
 	return (last_ejaculation_time + 2 SECONDS >= world.time)
@@ -1243,6 +1262,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(amount > arousal)
 		last_arousal_increase_time = world.time
 	arousal = clamp(amount, 0, MAX_AROUSAL)
+	update_panel_arousal()
 	update_pink_screen()
 	update_erect_state()
 
@@ -1460,7 +1480,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			multiplier *= target_penis.get_size_arousal_multiplier(action_target)
 	return multiplier
 
-/datum/sex_controller/proc/perform_sex_action(mob/living/carbon/human/action_target, arousal_amt, pain_amt, giving, obj/item/organ/penis/involved_penis = null, apply_sensitivity = TRUE)
+/datum/sex_controller/proc/perform_sex_action(mob/living/carbon/human/action_target, arousal_amt, pain_amt, giving, obj/item/organ/penis/involved_penis = null, apply_sensitivity = TRUE, datum/sex_controller/driver = src)
 	if(HAS_TRAIT(user, TRAIT_GOODLOVER))
 		arousal_amt *= 1.5
 		if(prob(10))
@@ -1485,7 +1505,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	var/obj/item/organ/penis/pintle = involved_penis || get_penetrating_pintle(action_target)
 	if(pintle?.is_massive())
 		pain_amt *= MASSIVE_PENIS_PAIN_MULTIPLIER
-		if(get_driving_force(action_target) >= SEX_FORCE_HIGH)
+		if(driver.force >= SEX_FORCE_HIGH)
 			pain_amt *= MASSIVE_PENIS_PAIN_MULTIPLIER
 	var/list/modular_adjustments = modular_adjust_action_for_target_chastity(action_target, arousal_amt, pain_amt)
 	if(islist(modular_adjustments) && modular_adjustments.len >= 2)
@@ -1496,45 +1516,38 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			arousal_amt *= involved_penis.get_size_arousal_multiplier(action_target)
 		else
 			arousal_amt *= get_penis_size_arousal_multiplier(action_target)
-	action_target.sexcon.receive_sex_action(arousal_amt, pain_amt, giving, force, speed, apply_sensitivity)
+	action_target.sexcon.receive_sex_action(arousal_amt, pain_amt, giving, driver.force, driver.speed, apply_sensitivity, driver.do_subtle_action)
 	/// modular signal to let other systems know about the sex action, currently used for chastity course to track arousal and apply pain, but can be used for other things in the future
-	modular_emit_received_sex_action_signal(action_target, arousal_amt, pain_amt, giving)
-	if(modular_should_play_chastitycourse_noise(action_target))
-		chastitycourse_noise(action_target)
+	driver.modular_emit_received_sex_action_signal(action_target, arousal_amt, pain_amt, giving)
+	if(driver.modular_should_play_chastitycourse_noise(action_target))
+		driver.chastitycourse_noise(action_target)
 
 /// Our current sex action if it targets partner, otherwise null.
 /datum/sex_controller/proc/get_action_towards(mob/living/carbon/human/partner)
-	if(current_action && target == partner)
-		return SEX_ACTION(current_action)
-	if(secondary_panel_action?.target == partner && secondary_panel_action.current_action)
-		return SEX_ACTION(secondary_panel_action.current_action)
+	var/datum/sex_controller/action_panel = get_action_panel_for(partner)
+	return action_panel ? SEX_ACTION(action_panel.current_action) : null
+
+/datum/sex_controller/proc/get_action_panel_for(mob/living/carbon/human/partner, action_type)
+	if(current_action && (!partner || target == partner) && (!action_type || current_action == action_type))
+		return src
+	for(var/datum/sex_controller/slot in extra_panel_actions)
+		if(slot.current_action && (!partner || slot.target == partner) && (!action_type || slot.current_action == action_type))
+			return slot
 	return null
 
-/// Returns our pintle if it is penetrating partner, in our action or in theirs. Otherwise null.
+/// Only the current action can apply its size modifier. Inverted actions supply the organ explicitly.
 /datum/sex_controller/proc/get_penetrating_pintle(mob/living/carbon/human/partner)
 	if(!partner || partner == user)
 		return null
 	var/obj/item/organ/penis/pintle = user.getorganslot(ORGAN_SLOT_PENIS)
 	if(!pintle)
 		return null
-	var/datum/sex_action/own_act = get_action_towards(partner)
-	if(own_act?.is_cock_penetration())
-		return pintle
-	var/datum/sex_action/their_act = partner.sexcon?.get_action_towards(user)
-	if(their_act?.is_cock_penetration(cock_on_target = TRUE))
+	var/datum/sex_action/own_act = current_action ? SEX_ACTION(current_action) : null
+	if(target == partner && own_act?.is_cock_penetration())
 		return pintle
 	return null
 
-/// The force setting of whoever drives the act with partner: ours if we have an action on them, else theirs if they have one on us.
-/datum/sex_controller/proc/get_driving_force(mob/living/carbon/human/partner)
-	if(get_action_towards(partner))
-		return force
-	var/datum/sex_controller/partner_sexcon = partner?.sexcon
-	if(partner_sexcon?.get_action_towards(user))
-		return partner_sexcon.force
-	return force
-
-/datum/sex_controller/proc/receive_sex_action(arousal_amt, pain_amt, giving, applied_force, applied_speed, apply_sensitivity = TRUE)
+/datum/sex_controller/proc/receive_sex_action(arousal_amt, pain_amt, giving, applied_force, applied_speed, apply_sensitivity = TRUE, subtle = FALSE)
 	arousal_amt *= get_force_pleasure_multiplier(applied_force, giving)
 	pain_amt *= get_force_pain_multiplier(applied_force)
 	pain_amt *= get_speed_pain_multiplier(applied_speed)
@@ -1547,7 +1560,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		adjust_arousal(arousal_amt, apply_sensitivity)
 
 	damage_from_pain(pain_amt)
-	try_do_moan(arousal_amt, pain_amt, applied_force, giving)
+	if(!subtle)
+		try_do_moan(arousal_amt, pain_amt, applied_force, giving)
 	try_do_pain_effect(pain_amt, giving, TRUE)
 
 // Original signature retained; the passive restraint call opts out of panel resistance.
@@ -1567,8 +1581,6 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		user.apply_damage(damage, BRUTE, part)
 
 /datum/sex_controller/proc/try_do_moan(arousal_amt, pain_amt, applied_force, giving)
-	if(suppress_moan)
-		return
 	if(arousal_amt < 1.5)
 		return
 	if(user.stat != CONSCIOUS)
@@ -1691,18 +1703,19 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return FALSE
 	return TRUE
 
-/datum/sex_controller/proc/handle_passive_ejaculation(mob/living/carbon/human/splashed_user = null, climax_part = SEX_PART_NULL)
+/datum/sex_controller/proc/handle_passive_ejaculation(mob/living/carbon/human/splashed_user = null, climax_part = SEX_PART_NULL, subtle = FALSE, mob/living/carbon/human/knot_partner = null)
 	var/mob/living/carbon/human/M = user
 	if(aphrodisiac > 1.5)
 		if(M.check_handholding())
-			if(prob(5)) //Yeah.
+			if(!subtle && prob(5)) //Yeah.
 				try_do_moan(3, 0, 1, 0)
 			if(arousal < 70)
 				adjust_arousal(0.2)
 		if(M.handcuffed)
 			if(prob(8))
 				var/chaffepain = pick(10,10,10,10,20,20,30)
-				try_do_moan(3, chaffepain, 1, 0)
+				if(!subtle)
+					try_do_moan(3, chaffepain, 1, 0)
 				// Original call retained; passive restraint pain is outside panel-action protection.
 				// damage_from_pain(chaffepain)
 				damage_from_pain(chaffepain, panel_action = FALSE)
@@ -1720,7 +1733,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 						return
 					if(has_pending_panel_climax())
 						return
-					ejaculate(climax_part)
+					ejaculate(climax_part, subtle, knot_partner)
 					if(splashed_user)
 						var/datum/status_effect/facial/facial = splashed_user.has_status_effect(/datum/status_effect/facial)
 						if(!facial)
@@ -1738,7 +1751,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return
 	if(has_pending_panel_climax())
 		return
-	ejaculate(climax_part)
+	ejaculate(climax_part, subtle, knot_partner)
 	if(splashed_user)
 		var/datum/status_effect/facial/facial = splashed_user.has_status_effect(/datum/status_effect/facial)
 		if(!facial)
@@ -1763,7 +1776,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		var/mob/living/carbon/human/recipient = action_controller.target
 		if(!ishuman(actor) || QDELETED(actor) || !ishuman(recipient) || QDELETED(recipient) || !action_controller.is_owned_panel_action())
 			continue
-		if(!actor.client?.prefs?.sexable || !recipient.client?.prefs?.sexable)
+		if(!actor.erp_panel_enabled() || !recipient.erp_panel_enabled())
 			continue
 		var/datum/sex_action/action = SEX_ACTION(action_controller.current_action)
 		if(!istype(action) || arousal < action.climax_arousal_threshold)
@@ -1843,7 +1856,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	return has_chastity_penis() || has_chastity_vagina()
 
 /// Returns TRUE if the user's chastity device is a flat-style cage (/obj/item/chastity/chastity_cage/flat).
-/// Base always returns FALSE — flat detection requires device access; overridden in chastity_helpers.dm.
+/// Base always returns FALSE â€” flat detection requires device access; overridden in chastity_helpers.dm.
 /datum/sex_controller/proc/has_chastity_flat()
 	return FALSE
 
@@ -1860,10 +1873,12 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 /datum/sex_controller/proc/process_sexcon(dt)
 	expire_panel_action()
-	secondary_panel_action?.expire_panel_action()
+	for(var/datum/sex_controller/slot in extra_panel_actions)
+		slot.expire_panel_action()
 	handle_arousal_unhorny(dt)
 	handle_charge(dt)
 	handle_passive_ejaculation()
+	update_panel_activity()
 
 /datum/sex_controller/proc/handle_arousal_unhorny(dt)
 	if(arousal_frozen)
@@ -1883,10 +1898,10 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	adjust_arousal(-dt * rate)
 
 /// Fixed cells keep changing labels and conditional controls from moving adjacent links.
-/datum/sex_controller/proc/get_controls_html(datum/sex_controller/panel_view)
+/datum/sex_controller/proc/get_controls_html(datum/sex_partner_panel/panel)
 	var/list/dat = list()
-	var/force_name = get_force_string()
-	var/speed_name = get_speed_string()
+	var/force_name = panel.get_force_string()
+	var/speed_name = panel.get_speed_string()
 	var/manual_arousal_name = get_manual_arousal_string()
 	var/obj/item/organ/penis/got_cock = user.getorganslot(ORGAN_SLOT_PENIS)
 	var/obj/item/organ/vagina/got_pussy = user.getorganslot(ORGAN_SLOT_VAGINA)
@@ -1902,136 +1917,157 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		.sexcon-stepper .sexcon-value { display: table-cell; width: auto; font-size: 12px; line-height: 13px; vertical-align: middle; word-wrap: normal; }
 	</style>"}
 	dat += "<table class='sexcon-settings'><colgroup><col style='width: 37%'><col style='width: 26%'><col style='width: 37%'></colgroup><tr>"
-	dat += "<td><a class='sexcon-label' href='?src=[REF(src)];task=speed_up' oncontextmenu='window.location.href=\"?src=[REF(src)];task=speed_down\";return false;' title='Left-click to increase; right-click to decrease'>SPEED</a><div class='sexcon-stepper'><a href='?src=[REF(src)];task=speed_down'>&lt;</a><a class='sexcon-value' href='?src=[REF(src)];task=speed_up' oncontextmenu='window.location.href=\"?src=[REF(src)];task=speed_down\";return false;' title='Left-click to increase; right-click to decrease'>[speed_name]</a><a href='?src=[REF(src)];task=speed_up'>&gt;</a></div></td>"
-	dat += "<td><a class='sexcon-label' href='?src=[REF(src)];task=force_up' oncontextmenu='window.location.href=\"?src=[REF(src)];task=force_down\";return false;' title='Left-click to increase; right-click to decrease'>FORCE</a><div class='sexcon-stepper'><a href='?src=[REF(src)];task=force_down'>&lt;</a><a class='sexcon-value' href='?src=[REF(src)];task=force_up' oncontextmenu='window.location.href=\"?src=[REF(src)];task=force_down\";return false;' title='Left-click to increase; right-click to decrease'>[force_name]</a><a href='?src=[REF(src)];task=force_up'>&gt;</a></div></td>"
+	dat += "<td><a class='sexcon-label' href='?src=[REF(panel)];task=speed_up' oncontextmenu='window.location.href=\"?src=[REF(panel)];task=speed_down\";return false;' title='Left-click to increase; right-click to decrease'>SPEED</a><div class='sexcon-stepper'><a href='?src=[REF(panel)];task=speed_down'>&lt;</a><a class='sexcon-value' href='?src=[REF(panel)];task=speed_up' oncontextmenu='window.location.href=\"?src=[REF(panel)];task=speed_down\";return false;' title='Left-click to increase; right-click to decrease'>[speed_name]</a><a href='?src=[REF(panel)];task=speed_up'>&gt;</a></div></td>"
+	dat += "<td><a class='sexcon-label' href='?src=[REF(panel)];task=force_up' oncontextmenu='window.location.href=\"?src=[REF(panel)];task=force_down\";return false;' title='Left-click to increase; right-click to decrease'>FORCE</a><div class='sexcon-stepper'><a href='?src=[REF(panel)];task=force_down'>&lt;</a><a class='sexcon-value' href='?src=[REF(panel)];task=force_up' oncontextmenu='window.location.href=\"?src=[REF(panel)];task=force_down\";return false;' title='Left-click to increase; right-click to decrease'>[force_name]</a><a href='?src=[REF(panel)];task=force_up'>&gt;</a></div></td>"
 	dat += "<td>"
 	if(got_cock)
-		dat += "<a class='sexcon-label' href='?src=[REF(src)];task=manual_arousal_up' oncontextmenu='window.location.href=\"?src=[REF(src)];task=manual_arousal_down\";return false;' title='Left-click to increase; right-click to decrease'>AROUSAL</a><div class='sexcon-stepper'><a href='?src=[REF(src)];task=manual_arousal_down'>&lt;</a><a class='sexcon-value' href='?src=[REF(src)];task=manual_arousal_up' oncontextmenu='window.location.href=\"?src=[REF(src)];task=manual_arousal_down\";return false;' title='Left-click to increase; right-click to decrease'>[manual_arousal_name]</a><a href='?src=[REF(src)];task=manual_arousal_up'>&gt;</a></div>"
+		dat += "<a class='sexcon-label' href='?src=[REF(panel)];task=manual_arousal_up' oncontextmenu='window.location.href=\"?src=[REF(panel)];task=manual_arousal_down\";return false;' title='Left-click to increase; right-click to decrease'>AROUSAL</a><div class='sexcon-stepper'><a href='?src=[REF(panel)];task=manual_arousal_down'>&lt;</a><a class='sexcon-value' href='?src=[REF(panel)];task=manual_arousal_up' oncontextmenu='window.location.href=\"?src=[REF(panel)];task=manual_arousal_down\";return false;' title='Left-click to increase; right-click to decrease'>[manual_arousal_name]</a><a href='?src=[REF(panel)];task=manual_arousal_up'>&gt;</a></div>"
 	dat += "</td></tr></table>"
 	dat += "<table class='sexcon-settings'><tr>"
-	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(src)];task=toggle_freeuse'>[freeuse ? "FREEUSE ON" : "FREEUSE OFF"]</a></td>"
-	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(src)];task=toggle_subtle'>[do_subtle_action ? "DOING SUBTLY" : "DOING VISIBLY"]</a></td>"
+	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(panel)];task=toggle_freeuse'>[freeuse ? "FREEUSE ON" : "FREEUSE OFF"]</a></td>"
+	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(panel)];task=toggle_subtle'>[panel.do_subtle_action ? "DOING SUBTLY" : "DOING VISIBLY"]</a></td>"
 	dat += "<td class='sexcon-control'>"
 	if(got_cock || got_pussy || user.getorganslot(ORGAN_SLOT_TESTICLES))
-		dat += "<a class='sexcon-toggle' href='?src=[REF(src)];task=toggle_hide_pintle_visuals' title='Show or hide genital sprites. This does not change physical access or examine descriptions.'>GENITALS [hide_pintle_visuals ? "HIDDEN" : "VISIBLE"]</a>"
+		dat += "<a class='sexcon-toggle' href='?src=[REF(panel)];task=toggle_hide_pintle_visuals' title='Show or hide genital sprites. This does not change physical access or examine descriptions.'>GENITALS [hide_pintle_visuals ? "HIDDEN" : "VISIBLE"]</a>"
 	dat += "</td></tr></table>"
 	dat += "<table class='sexcon-settings'><tr>"
-	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(src)];task=toggle_finished'>[do_until_finished ? "UNTIL IM FINISHED" : "UNTIL I STOP"]</a></td>"
-	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(src)];task=set_arousal'>SET AROUSAL</a></td></tr><tr>"
-	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(src)];task=toggle_bottom_exposed' title='Expose the crotch through clothing for access, examine descriptions, and permitted sprites.'>CROTCH [bottom_exposed ? "EXPOSED" : "CONCEALED"]</a></td>"
-	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(src)];task=freeze_arousal'>[arousal_frozen ? "UNFREEZE AROUSAL" : "FREEZE AROUSAL"]</a></td></tr></table>"
-	var/knot_control = "<span class='sexcon-toggle sexcon-placeholder'></span>"
-	if(panel_view.current_action && !panel_view.desire_stop)
+	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(panel)];task=toggle_finished'>[panel.do_until_finished ? "UNTIL IM FINISHED" : "UNTIL I STOP"]</a></td>"
+	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(panel)];task=set_arousal'>SET AROUSAL</a></td></tr><tr>"
+	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(panel)];task=toggle_bottom_exposed' title='Expose the crotch through clothing for access, examine descriptions, and permitted sprites.'>CROTCH [bottom_exposed ? "EXPOSED" : "CONCEALED"]</a></td>"
+	dat += "<td class='sexcon-control'><a class='sexcon-toggle' href='?src=[REF(panel)];task=freeze_arousal'>[arousal_frozen ? "UNFREEZE AROUSAL" : "FREEZE AROUSAL"]</a></td></tr></table>"
+	var/list/knot_controls = list()
+	for(var/datum/sex_controller/panel_view in get_outgoing_panel_actions())
+		if(panel_view.target != panel.partner || panel_view.desire_stop)
+			continue
 		var/datum/sex_action/action = SEX_ACTION(panel_view.current_action)
 		if(action.knot_on_finish)
 			if((action.user_sex_part & SEX_PART_COCK) && knot_penis_type())
-				knot_control = "<a class='sexcon-toggle' href='?src=[REF(src)];task=toggle_knot'><font color='[do_knot_action ? "#d146f5" : "#eac8de"]'>[do_knot_action ? "USING KNOT" : "NOT USING KNOT"]</font></a>"
+				knot_controls |= "<a class='sexcon-toggle' href='?src=[REF(panel)];task=toggle_knot'><font color='[panel.do_knot_action ? "#d146f5" : "#eac8de"]'>[panel.do_knot_action ? "USING KNOT" : "NOT USING KNOT"]</font></a>"
 			else if((action.target_sex_part & SEX_PART_COCK) && panel_view.target?.sexcon?.knot_penis_type())
-				knot_control = "<a class='sexcon-toggle' href='?src=[REF(src)];task=toggle_knot_bottom'><font color='[do_knot_action_as_bottom ? "#d146f5" : "#eac8de"]'>[do_knot_action_as_bottom ? "FORCING KNOT" : "NOT FORCING KNOT"]</font></a>"
+				knot_controls |= "<a class='sexcon-toggle' href='?src=[REF(panel)];task=toggle_knot_bottom'><font color='[panel.do_knot_action_as_bottom ? "#d146f5" : "#eac8de"]'>[panel.do_knot_action_as_bottom ? "FORCING KNOT" : "NOT FORCING KNOT"]</font></a>"
+	var/knot_control = length(knot_controls) ? knot_controls.Join() : "<span class='sexcon-toggle sexcon-placeholder'></span>"
 	dat += "<table class='sexcon-settings'><tr><td class='sexcon-control'>"
 	if(HAS_TRAIT(user, TRAIT_ORGASM_DENIER))
-		dat += "<a class='sexcon-toggle' href='?src=[REF(src)];task=toggle_partner_denial'>ORGASM DENIAL: [deny_partner_climax ? "ON" : "OFF"]</a>"
+		dat += "<a class='sexcon-toggle' href='?src=[REF(panel)];task=toggle_partner_denial'>ORGASM DENIAL: [deny_partner_climax ? "ON" : "OFF"]</a>"
 	else
 		dat += "<span class='sexcon-toggle sexcon-placeholder'></span>"
 	dat += "</td><td class='sexcon-control'>[knot_control]</td></tr></table>"
 	return dat.Join()
 
-/datum/sex_controller/proc/show_ui()
-	if(!user?.client)
-		return
-	var/datum/browser/popup = new(user, "sexcon", "<center>Sate Desire</center>", 560, 550)
-	if(QDELETED(target) || QDELETED(target.sexcon))
-		popup.set_content("<center>The selected target is no longer available.</center>")
-		popup.open()
-		return
-	var/datum/sex_controller/owner = panel_owner || src
+/// Follow only active, visible links. Rebuild from the viewer each time so a broken link splits the group.
+/datum/sex_controller/proc/get_linked_participants()
+	var/list/members = list(user)
+	if(!user.can_open_erp_panel() || (!length(panel_triumph_actions) && !length(get_outgoing_panel_actions())))
+		return members
+	var/list/visible_targets = view(1, user)
+	for(var/i = 1, i <= length(members), i++)
+		var/mob/living/carbon/human/member = members[i]
+		for(var/datum/sex_controller/slot in member.sexcon.get_participating_panel_actions())
+			if(!slot.panel_triumph_target || slot.target != slot.panel_triumph_target || !slot.panel_action_still_active(slot.panel_action_session))
+				continue
+			var/mob/living/carbon/human/other = slot.user == member ? slot.target : slot.user
+			if(other in members)
+				continue
+			if(!user.is_erp_panel_target(other, visible_targets))
+				continue
+			var/datum/sex_action/action = SEX_ACTION(slot.current_action)
+			if(!action.aural_consent_valid(slot.user, slot.target))
+				continue
+			if(istype(action, /datum/sex_action/chastityplay) && !slot.chastity_content_enabled_for_pair())
+				continue
+			members += other
+	return members
+
+/datum/sex_controller/proc/panel_activity_html(datum/sex_partner_panel/panel, list/members)
 	var/list/dat = list()
-	dat += owner.get_controls_html(src)
-	if(target == user)
+	if(length(members) > 1)
+		var/list/links = list()
+		for(var/mob/living/carbon/human/member in members)
+			if(member == user)
+				continue
+			var/label = html_encode(member.get_visible_name())
+			links += member == panel.partner ? "<b>[label]</b>" : "<a href='?src=[REF(panel)];task=partner;participant=[REF(member)]'>[label]</a>"
+		dat += "<div class='sexcon-row'>Linked with [links.Join(" &middot; ")]</div>"
+	for(var/datum/sex_controller/slot in get_outgoing_panel_actions())
+		if(QDELETED(slot.target) || (slot.desire_stop && !slot.next_panel_switch))
+			continue
+		var/datum/sex_action/action = SEX_ACTION(slot.current_action)
+		var/label = slot.target == user ? "Myself" : html_encode(slot.target.get_visible_name())
+		var/stop_link = "?src=[REF(panel)];task=stop;controller=[REF(slot)];session=[slot.panel_action_session];action_type=[slot.current_action]"
+		dat += "<div class='sexcon-row'>[label] &middot; <a href='[stop_link]'>Stop [html_encode(action.get_display_name(user, slot.target))]</a></div>"
+	for(var/datum/sex_controller/incoming in panel_triumph_actions)
+		if(!incoming.current_action || incoming.desire_stop || incoming.target != user || !(incoming.user in members))
+			continue
+		var/datum/sex_action/action = SEX_ACTION(incoming.current_action)
+		if(!action.aural_consent_valid(incoming.user, user))
+			continue
+		if(istype(action, /datum/sex_action/chastityplay) && !incoming.chastity_content_enabled_for_pair())
+			continue
+		dat += "<div class='sexcon-row'>From [html_encode(incoming.user.get_visible_name())] &middot; [html_encode(action.get_display_name(incoming.user, user))]</div>"
+	return dat.Join()
+
+/datum/sex_controller/proc/update_panel_activity(datum/sex_partner_panel/exclude)
+	if(!length(partner_panels) || !user.client)
+		return
+	var/list/members = get_linked_participants()
+	for(var/mob/living/carbon/human/partner as anything in partner_panels)
+		var/datum/sex_partner_panel/panel = partner_panels[partner]
+		if(panel == exclude || !panel.popup || QDELETED(partner) || !partner.erp_panel_enabled())
+			continue
+		var/activity = panel_activity_html(panel, members)
+		if(activity != panel.last_activity)
+			panel.last_activity = activity
+			panel.refresh_content()
+
+/datum/sex_controller/proc/update_panel_arousal()
+	if(!length(partner_panels) || !user.client)
+		return
+	var/percent = clamp(round(arousal * 100 / ACTIVE_EJAC_THRESHOLD), 0, 100)
+	for(var/mob/living/carbon/human/partner as anything in partner_panels)
+		var/datum/sex_partner_panel/panel = partner_panels[partner]
+		if(panel.popup && panel.last_percent != percent)
+			panel.last_percent = percent
+			user << output("[percent]", "[panel.window_id].browser:updateArousal")
+
+/datum/sex_controller/proc/get_partner_panel_html(datum/sex_partner_panel/panel)
+	var/mob/living/carbon/human/partner = panel.partner
+	var/list/dat = list(get_controls_html(panel))
+	if(partner == user)
 		dat += "<center>Doing unto yourself</center>"
 	else
-		dat += "<center>Doing unto [target]'s</center>"
-	dat += "<center><a href='?src=[REF(src)];task=refresh'>Refresh</a></center>"
-	var/datum/sex_controller/other_panel = panel_owner || secondary_panel_action
-	if(other_panel?.current_action && !other_panel.desire_stop)
-		var/datum/sex_action/other_action = SEX_ACTION(other_panel.current_action)
-		dat += "<center>[html_encode(other_action.get_display_name(user, other_panel.target))] ([other_panel.target]) <a href='?src=[REF(other_panel)];task=stop'>Stop</a></center>"
-	if((current_action && !desire_stop) || next_panel_switch)
-		var/datum/sex_action/active_action = SEX_ACTION(current_action)
-		var/stop_label = active_action ? "Stop [active_action.get_display_name(user, target)]" : "Stop"
-		dat += "<center><a href='?src=[REF(src)];task=stop'>[html_encode(stop_label)]</a></center>"
-	else
-		dat += "<br>"
-	dat += "<center><a href='?src=[REF(src)];task=category_misc'>[action_category == SEX_CATEGORY_MISC ? "<font color='#eac8de'>OTHER</font>" : "OTHER"]</a> | "
-	dat += "<a href='?src=[REF(src)];task=category_hands'>[action_category == SEX_CATEGORY_HANDS ? "<font color='#eac8de'>HANDS</font>" : "HANDS"]</a> | "
-	dat += "<a href='?src=[REF(src)];task=category_penetrate'>[action_category == SEX_CATEGORY_PENETRATE ? "<font color='#eac8de'>PENETRATE</font>" : "PENETRATE"]</a></center>"
-	dat += "<table width='100%'><td width='50%'></td><td width='50%'></td><tr>"
-	var/i = 0
+		dat += "<center>Doing unto [html_encode(partner.get_visible_name())]'s</center>"
+	panel.last_activity = panel_activity_html(panel, get_linked_participants())
+	dat += panel.last_activity
+	dat += "<center><a href='?src=[REF(panel)];task=category_misc'>[panel.action_category == SEX_CATEGORY_MISC ? "<font color='#eac8de'>OTHER</font>" : "OTHER"]</a> | "
+	dat += "<a href='?src=[REF(panel)];task=category_hands'>[panel.action_category == SEX_CATEGORY_HANDS ? "<font color='#eac8de'>HANDS</font>" : "HANDS"]</a> | "
+	dat += "<a href='?src=[REF(panel)];task=category_penetrate'>[panel.action_category == SEX_CATEGORY_PENETRATE ? "<font color='#eac8de'>PENETRATE</font>" : "PENETRATE"]</a> | "
+	dat += "<a href='?src=[REF(panel)];task=refresh'>Refresh</a></center>"
+	dat += "<div class='sexcon-row'><input type='text' id='sexcon-search' placeholder='Search all actions' oninput='filterActions()' onkeyup='filterActions()'></div><div id='sexcon-actions' class='sexcon-row'>"
 	var/user_is_incapacitated = user.incapacitated()
-	var/category = owner.action_category
-	user.sexcon.update_all_accessible_body_zones()
-	if(target && target != user)
-		target.sexcon.update_all_accessible_body_zones()
+	update_partner_panel_access(partner)
 	for(var/action_type in GLOB.sex_actions)
 		var/datum/sex_action/action = SEX_ACTION(action_type)
-		if(!(category & action.category))
+		if(istype(action, /datum/sex_action/chastityplay) && !chastity_content_enabled_for_pair(partner))
 			continue
-		if(istype(action, /datum/sex_action/chastityplay) && !chastity_content_enabled_for_pair())
+		if(!action.aural_consent_valid(user, partner) || !action.shows_on_menu(user, partner))
 			continue
-		if(!action.aural_consent_valid(user, target))
-			continue
-		if(!action.shows_on_menu(user, target))
-			continue
-		dat += "<td>"
 		var/link = ""
-		if(!can_perform_action(action_type, user_is_incapacitated))
-			link = "linkOff"
-		if((next_panel_switch ? next_panel_switch["type"] : current_action) == action_type || (other_panel?.current_action == action_type && other_panel.target == target))
+		var/datum/sex_controller/running = get_action_panel_for(partner, action_type)
+		if(running && !running.desire_stop)
 			link = "linkOn"
-		dat += "<center><a class='[link]' href='?src=[REF(src)];task=action;action_type=[action_type]'>[action.get_display_name(user, target)]</a></center>"
-		dat += "</td>"
-		i++
-		if(i >= 2)
-			i = 0
-			dat += "</tr><tr>"
+		else if(!can_perform_action(action_type, user_is_incapacitated, partner))
+			link = "linkOff"
+		var/in_category = (panel.action_category & action.category) ? 1 : 0
+		dat += "<div class='sexcon-choice' data-current='[in_category]'><a class='[link]' href='?src=[REF(panel)];task=action;action_type=[action_type]'>[html_encode(action.get_display_name(user, partner))]</a></div>"
+	dat += "</div><div class='sexcon-row' id='sexcon-empty'>No matching actions.</div>"
+	return dat.Join()
 
-	dat += "</tr></table>"
-	popup.set_content(dat.Join())
-	popup.open()
-	return
-
-/datum/sex_controller/Topic(href, href_list)
-	if(usr != user || !is_owned_panel_action())
-		return
-	var/task = href_list["task"]
-	if(panel_owner && task != "action" && task != "stop")
-		return panel_owner.Topic(href, href_list)
+/datum/sex_controller/proc/apply_panel_setting(task)
 	switch(task)
-		if("refresh")
-			return show_ui()
-		if("action")
-			var/action_path = text2path(href_list["action_type"])
-			var/datum/sex_action/action = SEX_ACTION(action_path)
-			if(!action)
-				return
-			select_panel_action(action_path)
-		if("stop")
-			try_stop_current_action()
-		if("speed_up")
-			adjust_speed(1)
-		if("speed_down")
-			adjust_speed(-1)
-		if("force_up")
-			adjust_force(1)
-		if("force_down")
-			adjust_force(-1)
 		if("manual_arousal_up")
 			adjust_arousal_manual(1)
 		if("manual_arousal_down")
 			adjust_arousal_manual(-1)
-		if("toggle_finished")
-			do_until_finished = !do_until_finished
-			update_exposure()
 		if("toggle_partner_denial")
 			if(HAS_TRAIT(user, TRAIT_ORGASM_DENIER))
 				deny_partner_climax = !deny_partner_climax
@@ -2060,21 +2096,39 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 				arousal_frozen = !arousal_frozen
 				if(arousal > 60)
 					try_apply_false_sensation()
-		if("category_misc")
-			action_category = SEX_CATEGORY_MISC
-		if("category_hands")
-			action_category = SEX_CATEGORY_HANDS
-		if("category_penetrate")
-			action_category = SEX_CATEGORY_PENETRATE
+
+/datum/sex_partner_panel/proc/change_setting(task)
+	switch(task)
+		if("speed_up")
+			adjust_speed(1)
+		if("speed_down")
+			adjust_speed(-1)
+		if("force_up")
+			adjust_force(1)
+		if("force_down")
+			adjust_force(-1)
+		if("toggle_finished")
+			do_until_finished = !do_until_finished
 		if("toggle_subtle")
 			do_subtle_action = !do_subtle_action
 		if("toggle_knot")
 			do_knot_action = !do_knot_action
 		if("toggle_knot_bottom")
 			do_knot_action_as_bottom = !do_knot_action_as_bottom
-	var/datum/sex_controller/owner = panel_owner || src
-	var/datum/sex_controller/panel_view = owner.displayed_panel || owner
-	panel_view.show_ui()
+		else
+			owner.apply_panel_setting(task)
+			return
+	for(var/datum/sex_controller/slot in owner.get_outgoing_panel_actions())
+		if(slot.target == partner)
+			apply_controls(slot)
+
+/datum/sex_partner_panel/proc/apply_controls(datum/sex_controller/slot)
+	slot.speed = speed
+	slot.force = force
+	slot.do_until_finished = do_until_finished
+	slot.do_subtle_action = do_subtle_action
+	slot.do_knot_action = do_knot_action
+	slot.do_knot_action_as_bottom = do_knot_action_as_bottom
 
 /datum/sex_controller/proc/try_stop_current_action()
 	next_panel_switch = null
@@ -2086,14 +2140,18 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 /datum/sex_controller/proc/try_stop_aural_action()
 	var/datum/sex_action/action = current_action ? SEX_ACTION(current_action) : null
-	if(action?.requires_aural_consent(user))
+	if(action?.requires_aural_consent(user, target))
 		try_stop_current_action()
 
 /datum/sex_controller/proc/revoke_aural_interactions()
 	try_stop_aural_action()
+	for(var/datum/sex_controller/slot in extra_panel_actions)
+		slot.try_stop_aural_action()
 	for(var/datum/sex_controller/action_controller in panel_triumph_actions?.Copy())
 		if(!QDELETED(action_controller))
 			action_controller.try_stop_aural_action()
+	if(second_outgoing_knot?.knotted_part_partner & SEX_PART_EARS)
+		second_outgoing_knot.knot_exit()
 	second_ear_knot?.knot_exit()
 	if(knotted_part_partner & SEX_PART_EARS)
 		knot_exit()
@@ -2141,6 +2199,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	orison_indulgence_notice_shown = FALSE
 	breathplay_safety_notice_shown = FALSE
 	current_action = null
+	panel_user_parts = panel_target_parts = SEX_PART_NULL
+	panel_item = null
 	bed = null
 	target_on_bed = FALSE
 	table_or_pillory = null
@@ -2153,7 +2213,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		finish_target = panel_switch_target
 	panel_switch_target = null
 	// Clear state first: a failed finish callback must not strand this session.
-	if(istype(action) && ishuman(user) && !QDELETED(user) && is_owned_panel_action() && !user.sexcon.knotted_status && ishuman(finish_target) && !QDELETED(finish_target))
+	if(istype(action) && ishuman(user) && !QDELETED(user) && is_owned_panel_action() && ishuman(finish_target) && !QDELETED(finish_target) && !user.sexcon.get_outgoing_knot(finish_target) && !user.sexcon.get_received_knot(finish_target))
 		action.on_finish(user, finish_target, src)
 	if(followup_action && !current_action && !QDELETED(finished_pin) && target == finish_target && finished_pin.tackle_pin_id == finished_pin_id && finished_pin.can_use_panel_while_pinned(user, target))
 		try_start_action(followup_action)
@@ -2174,17 +2234,15 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return
 	var/datum/sex_action/action = SEX_ACTION(action_type)
 	var/obj/item/grabbing/pin = find_panel_tackle_pin()
-	var/datum/sex_controller/other_panel = panel_owner || secondary_panel_action
-	var/datum/sex_controller/owner = panel_owner || src
-	var/shares_hemi_panel = can_share_hemi_panel(action)
-	if((panel_owner || other_panel?.current_action) && (!shares_hemi_panel || pin || (other_panel.current_action && !other_panel.can_share_hemi_panel(SEX_ACTION(other_panel.current_action)))))
-		to_chat(user, span_notice("Stop my other action before starting this one."))
+	var/datum/sex_controller/owner = user.sexcon
+	if(user.doing && !pin && !owner.panel_delays)
 		return
-	if(user.doing && !pin && !(shares_hemi_panel && owner.hemi_panel_delays))
+	if(pin && (!pin.can_use_panel_while_pinned(user, target) || length(owner.get_outgoing_panel_actions())))
 		return
-	if(pin && !pin.can_use_panel_while_pinned(user, target))
+	if(!owner.can_reserve_action(action, target))
 		return
-	sync_secondary_panel_controls()
+	var/datum/sex_partner_panel/window = LAZYACCESS(owner.partner_panels, target)
+	window?.apply_controls(src)
 	if(try_massive_insertion_fail(action))
 		return
 	knot_check_remove(action_type)
@@ -2192,6 +2250,11 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	desire_stop = FALSE
 	orison_indulgence_notice_shown = FALSE
 	current_action = action_type
+	panel_user_parts = action.panel_parts(user, target, TRUE)
+	panel_target_parts = action.panel_parts(user, target, FALSE)
+	if(user == target)
+		panel_user_parts |= panel_target_parts
+	panel_item = action.get_panel_item(user, target)
 	panel_tackle_pin = pin
 	panel_tackle_pin_id = pin?.tackle_pin_id
 	panel_pinned_target = pin ? target : null
@@ -2229,13 +2292,11 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	var/virgin_reaction_checked = FALSE
 	var/energy_drain_start_pending = !action.solo
 	show_progress = 1
-	suppress_moan = FALSE
 	var/datum/callback/action_checks = CALLBACK(src, PROC_REF(panel_action_still_active), session)
 	var/datum/callback/pinned_action_checks = panel_tackle_pin ? action_checks : null
 	var/mob/living/carbon/human/mounted_rider
 	if(!panel_tackle_pin)
 		mounted_rider = get_panel_mounted_rider()
-	sync_secondary_panel_controls()
 	action.on_start(user, target, src)
 	if(!panel_tackle_pin)
 		action_checks = CALLBACK(src, PROC_REF(panel_switch_still_active), session, mounted_rider)
@@ -2243,9 +2304,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	find_occupying_furniture()
 	find_occupying_grass()
 	while(panel_action_still_active(session))
-		if(!target?.erp_panel_enabled())
+		if(!user?.erp_panel_enabled() || !target?.erp_panel_enabled())
 			break
-		sync_secondary_panel_controls()
 		var/athletics_xp = 0
 		// Tackle upkeep already manages stamina and recovery for this pin.
 		if(!panel_tackle_pin)
@@ -2263,11 +2323,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		var/action_delay = action.do_time / get_speed_multiplier()
 		panel_action_deadline = world.time + action_delay * user.do_after_coefficent() + SEX_ACTION_PROGRESS_GRACE
 		var/mob/living/carbon/human/cycle_target = target
-		var/completed_wait
-		if(mounted_rider)
-			completed_wait = move_after(user, action_delay, target = cycle_target, progress = show_progress, extra_checks = action_checks)
-		else
-			completed_wait = wait_for_panel_action(action, action_delay, cycle_target, action_checks)
+		var/completed_wait = wait_for_panel_action(action_delay, cycle_target, action_checks, mounted_rider)
 		if(!completed_wait || (mounted_rider && !action_checks.Invoke()))
 			break
 		if(session != panel_action_session)
@@ -2276,13 +2332,12 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			break
 		if(current_action == null || performed_action_type != current_action)
 			break
-		if(!can_perform_action(current_action, user.incapacitated()))
+		if(!can_perform_action(current_action, user.incapacitated()) || !reservation_still_valid(action))
 			break
-		if(action.is_finished(user, target))
+		if(action.is_finished(user, target, src))
 			break
 		if(desire_stop)
 			break
-		sync_secondary_panel_controls()
 		var/current_knot_mode = FALSE
 		if(action.knot_on_finish)
 			if((action.user_sex_part & SEX_PART_COCK) && knot_penis_type())
@@ -2335,7 +2390,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			apply_completed_cycle_drain(cycle_target)
 
 		// It could want to finish afterwards the performed action
-		if(action.is_finished(user, target))
+		if(action.is_finished(user, target, src))
 			break
 		if(!action.continous)
 			break
@@ -2398,17 +2453,17 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(energy_lost > 0)
 		recipient.energy_add(energy_lost, award_athletics_xp = FALSE, ignore_infinite_stamina = TRUE)
 
-/datum/sex_controller/proc/can_perform_action(action_type, incapacitated)
-	if(!action_type)
+/datum/sex_controller/proc/can_perform_action(action_type, incapacitated, mob/living/carbon/human/action_target = target)
+	if(!action_type || QDELETED(action_target))
 		return FALSE
 	var/datum/sex_action/action = SEX_ACTION(action_type)
-	if(istype(action, /datum/sex_action/chastityplay) && !chastity_content_enabled_for_pair())
+	if(istype(action, /datum/sex_action/chastityplay) && !chastity_content_enabled_for_pair(action_target))
 		return FALSE
-	if(!action.aural_consent_valid(user, target))
+	if(!action.aural_consent_valid(user, action_target))
 		return FALSE
 	if(!inherent_perform_check(action_type, incapacitated))
 		return FALSE
-	if(!action.can_perform(user, target))
+	if(!action.can_perform(user, action_target))
 		return FALSE
 	return TRUE
 
@@ -2419,10 +2474,10 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return TRUE
 	return !!H.client.prefs.chastenable
 
-/datum/sex_controller/proc/chastity_content_enabled_for_pair()
+/datum/sex_controller/proc/chastity_content_enabled_for_pair(mob/living/carbon/human/action_target = target)
 	if(!chastity_content_enabled_for(user))
 		return FALSE
-	if(target && target != user && !chastity_content_enabled_for(target))
+	if(action_target && action_target != user && !chastity_content_enabled_for(action_target))
 		return FALSE
 	return TRUE
 
@@ -2475,8 +2530,6 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 /datum/sex_controller/proc/inherent_perform_check(action_type, incapacitated)
 	var/datum/sex_action/action = SEX_ACTION(action_type)
-	if(!target)
-		return FALSE
 	if(user.stat != CONSCIOUS)
 		return FALSE
 	if(action.check_incapacitated && incapacitated)
@@ -2595,7 +2648,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(SEX_SPEED_LUDICROUS)
 			return 1.6
 
-/datum/sex_controller/proc/get_force_string()
+/datum/sex_partner_panel/proc/get_force_string()
 	switch(force)
 		if(SEX_FORCE_LOW)
 			return "<font color='#eac8de'>GENTLE</font>"
@@ -2608,7 +2661,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(SEX_FORCE_LUDICROUS)
 			return "<font color='#d61a43'>FERAL</font>"
 
-/datum/sex_controller/proc/get_speed_string()
+/datum/sex_partner_panel/proc/get_speed_string()
 	switch(speed)
 		if(SEX_SPEED_SLUGGISH)
 			return "<font color='#ece2e9'>TANTRIC</font>"
@@ -2703,7 +2756,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return
 	refresh_existing_panel_effect(recipient, /datum/status_effect/knot_gaped)
 	var/datum/sex_controller/recipient_controller = recipient.sexcon
-	if(istype(recipient_controller) && recipient_controller.knotted_status == KNOTTED_AS_BTM && recipient_controller.knotted_owner == donor)
+	if(recipient_controller?.get_received_knot(donor))
 		refresh_existing_panel_effect(recipient, /datum/status_effect/knot_fucked_stupid)
 
 /datum/sex_controller/proc/try_pelvis_crush(mob/living/carbon/human/target)
@@ -2887,53 +2940,114 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 /datum/sex_controller/proc/is_owned_panel_action()
 	if(QDELETED(src) || QDELETED(user))
 		return FALSE
-	return panel_owner ? user.sexcon == panel_owner && panel_owner.secondary_panel_action == src : user.sexcon == src
+	return panel_owner ? user.sexcon == panel_owner && (src in panel_owner.extra_panel_actions) : user.sexcon == src
 
-/datum/sex_controller/proc/hemi_panel_action_cost(datum/sex_action/action)
-	if(!action || !double_penis_type())
-		return 0
-	var/parts = action.user_sex_part
-	if(action.solo)
-		parts |= action.target_sex_part
-	if(!(parts & SEX_PART_COCK))
-		return 0
-	return action.uses_both_cocks ? 2 : 1
+/datum/sex_controller/proc/get_outgoing_panel_actions()
+	var/list/actions = list()
+	if(current_action)
+		actions += src
+	for(var/datum/sex_controller/other in extra_panel_actions)
+		if(other.current_action)
+			actions += other
+	return actions
 
-/datum/sex_controller/proc/can_share_hemi_panel(datum/sex_action/action)
-	return !panel_tackle_pin && hemi_panel_action_cost(action) == 1
+/// Reuse idle controllers. A finishing loop still owns its slot until its callback returns.
+/datum/sex_controller/proc/free_panel_action()
+	if(!current_action && !panel_switch_finishing)
+		return src
+	for(var/datum/sex_controller/other in extra_panel_actions)
+		if(!other.current_action && !other.panel_switch_finishing)
+			return other
+	var/datum/sex_controller/slot = new(user)
+	slot.panel_owner = src
+	LAZYADD(extra_panel_actions, slot)
+	return slot
 
-/datum/sex_controller/proc/get_secondary_panel_action()
-	if(!secondary_panel_action)
-		secondary_panel_action = new(user)
-		secondary_panel_action.panel_owner = src
-	return secondary_panel_action
+/// Count reservations from both directions, including actions started by other partners.
+/datum/sex_controller/proc/panel_parts_available(parts, obj/item/required_item, datum/sex_controller/ignore, mob/living/carbon/human/partner)
+	var/occupied = SEX_PART_NULL
+	var/pintles = 0
+	var/ears = 0
+	var/hands = 0
+	// A running action and its retained tie share a slot. A new action with
+	// the same partner replaces that tie, and a double action replaces both.
+	var/list/tied_partners
+	if((parts & SEX_PART_COCK) && !(parts & PANEL_BOTH_PINTLES) && knotted_status == KNOTTED_AS_TOP && !knot_uses_both && double_penis_type())
+		tied_partners = list(knotted_recipient)
+		if(second_outgoing_knot)
+			tied_partners += second_outgoing_knot.knotted_recipient
+		tied_partners -= partner
+	for(var/datum/sex_controller/slot in get_participating_panel_actions())
+		if(slot == ignore || QDELETED(slot) || !slot.current_action || slot.desire_stop)
+			continue
+		if(required_item && slot.panel_item == required_item)
+			return FALSE
+		var/used = slot.user == user ? slot.panel_user_parts : slot.panel_target_parts
+		if(used & SEX_PART_COCK)
+			pintles += (used & PANEL_BOTH_PINTLES) ? 2 : 1
+			if(tied_partners)
+				tied_partners -= (slot.user == user ? slot.target : slot.user)
+		if(used & SEX_PART_EARS)
+			ears++
+		if(used & PANEL_HAND)
+			hands++
+		occupied |= used
+	if(parts & occupied & ~(SEX_PART_COCK | SEX_PART_EARS | PANEL_HAND))
+		return FALSE
+	if((parts & SEX_PART_COCK) && (pintles + length(tied_partners) + ((parts & PANEL_BOTH_PINTLES) ? 2 : 1) > (double_penis_type() ? 2 : 1)))
+		return FALSE
+	if((parts & SEX_PART_EARS) && ears >= 2)
+		return FALSE
+	if(parts & PANEL_HAND)
+		var/free_hands = 0
+		for(var/index in user.get_empty_held_indexes())
+			if(user.has_hand_for_held_index(index, TRUE) && !user.check_arm_grabbed(index))
+				free_hands++
+		if(hands >= free_hands)
+			return FALSE
+	return TRUE
 
-/datum/sex_controller/proc/sync_secondary_panel_controls()
-	if(!panel_owner)
-		return
-	speed = panel_owner.speed
-	force = panel_owner.force
-	do_subtle_action = panel_owner.do_subtle_action
-	do_knot_action = panel_owner.do_knot_action
-	do_knot_action_as_bottom = panel_owner.do_knot_action_as_bottom
+/datum/sex_controller/proc/can_reserve_action(datum/sex_action/action, mob/living/carbon/human/partner, datum/sex_controller/ignore)
+	var/obj/item/required_item = action.get_panel_item(user, partner)
+	var/actor_parts = action.panel_parts(user, partner, TRUE)
+	var/partner_parts = action.panel_parts(user, partner, FALSE)
+	if(user == partner)
+		return panel_parts_available(actor_parts | partner_parts, required_item, ignore, partner)
+	return panel_parts_available(actor_parts, required_item, ignore, partner) && partner.sexcon.panel_parts_available(partner_parts, required_item, ignore, user)
 
-/datum/sex_controller/proc/wait_for_panel_action(datum/sex_action/action, delay, mob/living/carbon/human/partner, datum/callback/action_checks)
-	if(!can_share_hemi_panel(action))
-		return do_after(user, delay, target = partner, progress = show_progress, extra_checks = action_checks, use_action_lock = !panel_tackle_pin)
+/datum/sex_controller/proc/reservation_still_valid(datum/sex_action/action)
+	if(panel_item != action.get_panel_item(user, target) || (panel_item && QDELETED(panel_item)))
+		return FALSE
+	var/parts = action.panel_parts(user, target, TRUE)
+	var/other_parts = action.panel_parts(user, target, FALSE)
+	if(user == target)
+		parts |= other_parts
+	if(parts != panel_user_parts || other_parts != panel_target_parts)
+		return FALSE
+	return user.sexcon.can_reserve_action(action, target, src)
+
+/datum/sex_controller/proc/wait_for_panel_action(delay, mob/living/carbon/human/partner, datum/callback/action_checks, mob/living/carbon/human/mounted_rider)
+	if(panel_tackle_pin)
+		return do_after(user, delay, target = partner, progress = show_progress, extra_checks = action_checks, use_action_lock = FALSE)
 
 	var/datum/sex_controller/owner = panel_owner || src
 	var/mob/living/carbon/human/actor = user
-	if(actor.doing && !owner.hemi_panel_delays)
+	if(actor.doing && !owner.panel_delays)
 		return FALSE
 	actor.doing = TRUE
-	owner.hemi_panel_delays++
-	var/completed = do_after(actor, delay, target = partner, progress = show_progress, extra_checks = CALLBACK(src, PROC_REF(hemi_panel_delay_active), action_checks), use_action_lock = FALSE)
-	owner.hemi_panel_delays--
-	if(!owner.hemi_panel_delays && !QDELETED(actor))
+	owner.panel_delays++
+	var/datum/callback/checks = CALLBACK(src, PROC_REF(panel_delay_active), action_checks)
+	var/completed
+	if(mounted_rider)
+		completed = move_after(actor, delay, target = partner, progress = show_progress, extra_checks = checks, use_action_lock = FALSE)
+	else
+		completed = do_after(actor, delay, target = partner, progress = show_progress, extra_checks = checks, use_action_lock = FALSE)
+	owner.panel_delays--
+	if(!owner.panel_delays && !QDELETED(actor))
 		actor.doing = FALSE
 	return completed
 
-/datum/sex_controller/proc/hemi_panel_delay_active(datum/callback/action_checks)
+/datum/sex_controller/proc/panel_delay_active(datum/callback/action_checks)
 	return user?.doing && action_checks.Invoke()
 
 /datum/sex_controller/proc/panel_switch_pair_available()
@@ -2959,54 +3073,49 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	return null
 
 /datum/sex_controller/proc/panel_switch_still_active(session, mob/living/carbon/human/mounted_rider = null)
-	if(session != panel_action_session || !current_action || desire_stop || target != panel_switch_target || !panel_switch_pair_available() || (panel_owner && !can_share_hemi_panel(SEX_ACTION(current_action))))
+	if(session != panel_action_session || !current_action || desire_stop || target != panel_switch_target || !panel_switch_pair_available())
 		return FALSE
 	return !mounted_rider || get_panel_mounted_rider() == mounted_rider
 
-/datum/sex_controller/proc/select_panel_action(action_type)
-	if(action_type == current_action)
-		try_stop_current_action()
-		return
+/datum/sex_controller/proc/update_partner_panel_access(mob/living/carbon/human/partner)
+	update_all_accessible_body_zones()
+	if(partner != user)
+		partner.sexcon.update_all_accessible_body_zones()
+
+/datum/sex_controller/proc/select_partner_action(mob/living/carbon/human/partner, action_type)
 	var/datum/sex_action/action = SEX_ACTION(action_type)
-	if(panel_switch_finishing || !action || !panel_switch_pair_available())
+	if(!action || QDELETED(partner) || QDELETED(partner.sexcon))
 		return
-	var/datum/sex_controller/other_panel = panel_owner || secondary_panel_action
-	if(other_panel?.current_action == action_type && other_panel.target == target)
-		other_panel.try_stop_current_action()
+	var/datum/sex_controller/active = get_action_panel_for(partner, action_type)
+	if(active)
+		active.try_stop_current_action()
 		return
-	if(!can_perform_action(action_type, user.incapacitated()))
+	update_partner_panel_access(partner)
+	if(!can_perform_action(action_type, user.incapacitated(), partner))
 		return
-	if(panel_owner && !current_action && !other_panel.current_action)
-		other_panel.displayed_panel = null
-		other_panel.set_target(target)
-		other_panel.select_panel_action(action_type)
-		return
-	var/current_cost = hemi_panel_action_cost(SEX_ACTION(current_action))
-	if(current_cost == 2 && hemi_panel_action_cost(action))
-		to_chat(user, span_notice("Both of my action slots are in use."))
-		return
-	if(current_action && can_share_hemi_panel(SEX_ACTION(current_action)))
-		if(can_share_hemi_panel(action))
-			other_panel = other_panel || get_secondary_panel_action()
-			if(!other_panel.current_action && !other_panel.panel_switch_finishing)
-				other_panel.set_target(target)
-				other_panel.try_start_action(action_type)
-			else
-				to_chat(user, span_notice("Both of my action slots are in use."))
+	for(var/datum/sex_controller/slot in get_outgoing_panel_actions())
+		if(slot.target == partner && slot.next_panel_switch)
+			slot.next_panel_switch = null
+		if(slot.panel_tackle_pin)
+			if(slot.target == partner)
+				slot.try_start_action(action_type)
 			return
-		if(action.uses_both_cocks || panel_owner || other_panel?.current_action)
-			to_chat(user, span_notice("Stop my other action before starting this one."))
-			return
-	if(panel_tackle_pin)
-		try_start_action(action_type)
+	if(!can_reserve_action(action, partner))
+		// Keep the existing same-partner switch when a single action can be replaced.
+		for(var/datum/sex_controller/slot in get_outgoing_panel_actions())
+			if(slot.target != partner || slot.desire_stop || slot.panel_switch_finishing)
+				continue
+			if((slot.panel_user_parts & PANEL_BOTH_PINTLES) || action.uses_both_cocks)
+				continue
+			if(can_reserve_action(action, partner, slot))
+				slot.try_stop_current_action()
+				slot.next_panel_switch = list("type" = action_type, "user_location" = user.loc, "target_location" = partner.loc)
+				return
+		to_chat(user, span_notice("I don't have the free body parts or item needed for that action."))
 		return
-	if(!current_action)
-		try_start_action(action_type)
-		return
-	if(target != panel_switch_target || (desire_stop && !next_panel_switch))
-		return
-	try_stop_current_action()
-	next_panel_switch = list("type" = action_type, "user_location" = user.loc, "target_location" = target.loc)
+	var/datum/sex_controller/available = free_panel_action()
+	available.set_target(partner)
+	available.try_start_action(action_type)
 
 /datum/sex_controller/proc/finish_panel_switch(session)
 	if(session != panel_action_session || !current_action)
@@ -3027,6 +3136,194 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	panel_switch_target = null
 	var/list/followup = next_panel_switch
 	next_panel_switch = null
-	if(!followup || target != previous_target || !panel_switch_pair_available() || user.doing || user.loc != followup["user_location"] || target.loc != followup["target_location"])
+	if(!followup || target != previous_target || !panel_switch_pair_available() || (user.doing && !user.sexcon.panel_delays) || user.loc != followup["user_location"] || target.loc != followup["target_location"])
 		return
-	select_panel_action(followup["type"])
+	var/datum/sex_action/next_action = SEX_ACTION(followup["type"])
+	if(next_action && !user.sexcon.get_action_panel_for(target, next_action.type) && user.sexcon.can_reserve_action(next_action, target))
+		try_start_action(next_action.type)
+
+/// A browser window belongs to one ordered player-partner pair. Opening it does not assign an action slot.
+/datum/sex_partner_panel
+	var/datum/sex_controller/owner
+	var/mob/living/carbon/human/partner
+	var/window_id
+	var/datum/browser/popup
+	var/action_category = SEX_CATEGORY_MISC
+	var/static/next_window_id = 0
+	var/last_percent
+	var/last_activity
+	var/speed = SEX_SPEED_MID
+	var/force = SEX_FORCE_MID
+	var/do_until_finished = TRUE
+	var/do_subtle_action = FALSE
+	var/do_knot_action = FALSE
+	var/do_knot_action_as_bottom = FALSE
+
+/datum/sex_partner_panel/New(datum/sex_controller/panel_owner, mob/living/carbon/human/panel_partner)
+	owner = panel_owner
+	partner = panel_partner
+	var/datum/sex_controller/running = owner.get_action_panel_for(partner)
+	if(running)
+		speed = running.speed
+		force = running.force
+		do_until_finished = running.do_until_finished
+		do_subtle_action = running.do_subtle_action
+		do_knot_action = running.do_knot_action
+		do_knot_action_as_bottom = running.do_knot_action_as_bottom
+	window_id = "sexcon_[++next_window_id]"
+	RegisterSignal(partner, COMSIG_QDELETING, PROC_REF(on_panel_closed))
+	RegisterSignal(owner.user, COMSIG_MOB_LOGOUT, PROC_REF(on_panel_closed))
+
+/datum/sex_partner_panel/Destroy()
+	if(!QDELETED(owner))
+		LAZYREMOVE(owner.partner_panels, partner)
+	var/client/client = owner?.user?.client
+	if(client)
+		client.open_popups -= window_id
+		if(popup?.user)
+			popup.close()
+	QDEL_NULL(popup)
+	UnregisterSignal(partner, COMSIG_QDELETING)
+	UnregisterSignal(owner?.user, COMSIG_MOB_LOGOUT)
+	owner = null
+	partner = null
+	return ..()
+
+/datum/sex_partner_panel/proc/on_panel_closed()
+	SIGNAL_HANDLER
+	qdel(src)
+
+/datum/sex_partner_panel/proc/get_page()
+	return {"
+	<style>
+		.sexcon-row { text-align: center; margin: 5px 0; }
+		.sexcon-meter { height: 17px; position: relative; margin: 4px; background: #30262e; border: 1px solid #67455c; }
+		#sexcon-fill { height: 100%; background: #9a4479; }
+		#sexcon-percent { position: absolute; top: 0; width: 100%; text-align: center; line-height: 17px; color: white; }
+		#sexcon-search {
+			box-sizing: border-box;
+			width: calc(100% - 8px);
+			margin: 4px 0;
+			padding: 4px 8px;
+			border: 1px solid #7b5353;
+			border-radius: 0;
+			background: rgba(0, 0, 0, 0.4);
+			color: #eac0b9;
+			font: 14px/18px Pterra, Georgia, serif;
+		}
+		#sexcon-search::placeholder { color: #aa8f8f; opacity: 1; }
+		#sexcon-search:hover { background: #000; }
+		#sexcon-search:focus { background: #000; border-color: #eac0b9; outline: none; }
+		.sexcon-choice { display: inline-block; width: 49%; vertical-align: middle; margin: 2px 0; }
+	</style>
+	<div class='sexcon-meter'><div id='sexcon-fill' style='width:[last_percent]%'></div><div id='sexcon-percent'>Arousal [last_percent]%</div></div>
+	<div id='sexcon-content'>[owner.get_partner_panel_html(src)]</div>
+	<script>
+	function updateArousal(percent) {
+		document.getElementById('sexcon-fill').style.width = percent + '%';
+		document.getElementById('sexcon-percent').innerText = 'Arousal ' + percent + '%';
+	}
+	function filterActions() {
+		var query = document.getElementById('sexcon-search').value.toLowerCase();
+		var entries = document.getElementById('sexcon-actions').getElementsByTagName('div');
+		var count = 0;
+		for (var i = 0; i < entries.length; i++) {
+			var entry = entries.item(i);
+			var match = query ? (entry.textContent || entry.innerText).toLowerCase().indexOf(query) >= 0 : entry.getAttribute('data-current') == '1';
+			entry.style.display = match ? 'inline-block' : 'none';
+			if (match) count++;
+		}
+		document.getElementById('sexcon-empty').style.display = count ? 'none' : 'block';
+	}
+	function refreshPanel(content, clearSearch) {
+		var field = document.getElementById('sexcon-search');
+		var focused = field === document.activeElement;
+		var query = field.value;
+		document.getElementById('sexcon-content').innerHTML = content;
+		field = document.getElementById('sexcon-search');
+		if (clearSearch != '1') field.value = query;
+		if (focused) field.focus();
+		filterActions();
+	}
+	filterActions();
+	</script>
+	"}
+
+/datum/sex_partner_panel/proc/refresh_content(clear_search = FALSE)
+	if(!popup || !owner?.user?.client || QDELETED(partner))
+		return
+	owner.user << output(list2params(list(owner.get_partner_panel_html(src), "[clear_search]")), "[window_id].browser:refreshPanel")
+
+/datum/sex_partner_panel/proc/show()
+	var/mob/living/carbon/human/user = owner?.user
+	if(!user?.client || !owner.is_owned_panel_action() || QDELETED(partner) || QDELETED(partner.sexcon))
+		return
+	var/first_open = !popup
+	if(first_open)
+		popup = new(user, window_id, "Sate Desire - [html_encode(partner.get_visible_name())]", 560, 640)
+	last_percent = clamp(round(owner.arousal * 100 / ACTIVE_EJAC_THRESHOLD), 0, 100)
+	popup.set_content(get_page())
+	popup.open(FALSE)
+	if(first_open)
+		register_window_close()
+
+/datum/sex_partner_panel/proc/register_window_close()
+	set waitfor = FALSE
+	for(var/i in 1 to 10)
+		var/mob/living/carbon/human/user = owner?.user
+		if(QDELETED(src) || !user?.client)
+			return
+		if(winexists(user, window_id))
+			if(!QDELETED(src) && user.client)
+				winset(user, window_id, "on-close=\".windowclose [REF(src)]\"")
+			return
+
+/datum/sex_partner_panel/Topic(href, href_list)
+	var/mob/living/carbon/human/user = owner?.user
+	if(QDELETED(src) || !user || usr != user || !owner.is_owned_panel_action())
+		return
+	if(href_list["close"])
+		QDEL_NULL(popup)
+		qdel(src)
+		return
+	if(QDELETED(partner) || !user.erp_panel_enabled() || !partner.erp_panel_enabled())
+		return
+	var/task = href_list["task"]
+	switch(task)
+		if("action")
+			owner.select_partner_action(partner, text2path(href_list["action_type"]))
+		if("stop")
+			var/action_type = text2path(href_list["action_type"])
+			if(!action_type)
+				return
+			for(var/datum/sex_controller/slot in owner.get_outgoing_panel_actions())
+				if(slot.current_action != action_type)
+					continue
+				if(href_list["controller"])
+					if(href_list["controller"] != REF(slot) || href_list["session"] != "[slot.panel_action_session]")
+						continue
+				else if(slot.target != partner)
+					continue
+				slot.try_stop_current_action()
+				break
+		if("partner")
+			for(var/mob/living/carbon/human/member in owner.get_linked_participants())
+				if(member != user && REF(member) == href_list["participant"])
+					user.open_erp_panel_on_target(member)
+					break
+			return
+		if("category_misc")
+			action_category = SEX_CATEGORY_MISC
+		if("category_hands")
+			action_category = SEX_CATEGORY_HANDS
+		if("category_penetrate")
+			action_category = SEX_CATEGORY_PENETRATE
+		if("refresh")
+			show()
+			return
+		else
+			change_setting(task)
+	if(!QDELETED(src))
+		if(task == "action" || task == "stop")
+			owner.update_panel_activity(src)
+		refresh_content(task in list("category_misc", "category_hands", "category_penetrate"))

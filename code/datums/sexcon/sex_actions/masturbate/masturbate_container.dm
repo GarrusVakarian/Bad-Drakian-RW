@@ -1,4 +1,5 @@
 /datum/sex_action/masturbate_container
+	reserve_user = PANEL_HAND
 	handles_user_climax = TRUE
 	climax_arousal_threshold = PASSIVE_EJAC_THRESHOLD
 	name = "Masturbate cock into container"
@@ -27,7 +28,7 @@
 		container_name = "container"
 	var/chosen_verb = pick(list("pleasures themself over \the [container_name]", "sensually massages themself over \the [container_name]", "masturbates over \the [container_name]"))
 
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] [chosen_verb]."), action_controller = action_controller)
+	user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] [chosen_verb]."), action_controller = action_controller)
 
 	action_controller.generic_sex_noise()
 
@@ -38,7 +39,7 @@
 /datum/sex_action/masturbate_container/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] stops masturbating into the container."))
 
-/datum/sex_action/masturbate_container/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user.sexcon.finished_check())
+/datum/sex_action/masturbate_container/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	if(action_controller.finished_check())
 		return TRUE
 	return FALSE

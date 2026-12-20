@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/cage_twist
+	reserve_user = PANEL_HAND
 	name = "Twist their cage"
 	category = SEX_CATEGORY_HANDS
 	target_sex_part = SEX_PART_COCK
@@ -10,31 +11,31 @@
 		return
 	user.visible_message(span_warning("[user] takes hold of [target]'s [get_chastity_device_name(target)] with both hands and begins to rotate it."))
 
-/datum/sex_action/chastityplay/cage_twist/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/chastityplay/cage_twist/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	if(HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU))
-		user.sexcon.try_pelvis_crush(target)
+		action_controller.try_pelvis_crush(target)
 
 	if(HAS_TRAIT(target, TRAIT_CHASTITY_SPIKED))
 		play_chastity_impact_sound(target, 'sound/combat/fracture/fracturedry (1).ogg', 50)
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] corkscrews [target]'s spiked [get_chastity_device_name(target)], driving the inward spikes in a slow, terrible circle..."))
-		user.sexcon.perform_sex_action(target, 0.2, 8.8, TRUE)
-		user.sexcon.try_do_pain_scream(target, 8.8)
-		target.sexcon.handle_passive_ejaculation(user)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] corkscrews [target]'s spiked [get_chastity_device_name(target)], driving the inward spikes in a slow, terrible circle..."), action_controller = action_controller)
+		action_controller.perform_sex_action(target, 0.2, 8.8, TRUE)
+		action_controller.try_do_pain_scream(target, 8.8)
+		target.sexcon.handle_passive_ejaculation(user, subtle = action_controller.do_subtle_action)
 		// At extreme force the corkscrew motion can catastrophically avulse trapped anatomy.
-		if(user.sexcon.force >= SEX_FORCE_EXTREME && prob(15))
+		if(action_controller.force >= SEX_FORCE_EXTREME && prob(15))
 			_try_spiked_catastrophe(user, target, "twist")
 		return
 	play_chastity_impact_sound(target, list('sound/combat/hits/onmetal/grille (2).ogg', 'sound/combat/hits/onmetal/grille (3).ogg'), 42, 50)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] torques [target]'s [get_chastity_device_name(target)] against its mount, metal grinding as the whole device rolls against trapped skin..."))
-	user.sexcon.perform_sex_action(target, 0.4, 6, TRUE)
-	user.sexcon.try_do_pain_scream(target, 6)
-	target.sexcon.handle_passive_ejaculation(user)
+	user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] torques [target]'s [get_chastity_device_name(target)] against its mount, metal grinding as the whole device rolls against trapped skin..."), action_controller = action_controller)
+	action_controller.perform_sex_action(target, 0.4, 6, TRUE)
+	action_controller.try_do_pain_scream(target, 6)
+	target.sexcon.handle_passive_ejaculation(user, subtle = action_controller.do_subtle_action)
 
 /datum/sex_action/chastityplay/cage_twist/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] releases the torque and lets [target]'s [get_chastity_device_name(target)] creak back into position."))
 
-/datum/sex_action/chastityplay/cage_twist/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(target.sexcon.finished_check())
+/datum/sex_action/chastityplay/cage_twist/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	if(action_controller.finished_check(target))
 		return TRUE
 	return FALSE
 

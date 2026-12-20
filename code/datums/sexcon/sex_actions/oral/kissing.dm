@@ -4,27 +4,27 @@
 	user_sex_part = SEX_PART_JAWS
 	target_sex_part = SEX_PART_JAWS
 
-/datum/sex_action/kissing/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/kissing/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	..()
-	user.sexcon.start_kissing_oxygen_healing(target)
+	action_controller.start_kissing_oxygen_healing(target)
 	user.visible_message(span_warning("[user] starts making out with [target]..."))
 
-/datum/sex_action/kissing/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] makes out with [target]..."))
-	if(user.sexcon.force > SEX_FORCE_MID)
-		user.sexcon.oralcourse_noise(target)
+/datum/sex_action/kissing/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
+	user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] makes out with [target]..."), action_controller = action_controller)
+	if(action_controller.force > SEX_FORCE_MID)
+		action_controller.oralcourse_noise(target)
 	else
-		user.sexcon.make_sucking_noise()
+		action_controller.make_sucking_noise()
 
-	user.sexcon.perform_sex_action(user, 1, 2, TRUE)
-	user.sexcon.handle_passive_ejaculation()
+	action_controller.perform_sex_action(user, 1, 2, TRUE)
+	user.sexcon.handle_passive_ejaculation(subtle = action_controller.do_subtle_action)
 
-	user.sexcon.perform_sex_action(target, 1, 2, TRUE)
-	target.sexcon.handle_passive_ejaculation()
+	action_controller.perform_sex_action(target, 1, 2, TRUE)
+	target.sexcon.handle_passive_ejaculation(subtle = action_controller.do_subtle_action)
 
-/datum/sex_action/kissing/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/kissing/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	..()
-	user.sexcon.kissing_oxygen_session++
+	action_controller.kissing_oxygen_session++
 	user.visible_message(span_warning("[user] stops making out with [target] ..."))
 
 /// A separate clock keeps oxygen recovery independent of panel speed and action duration.
@@ -37,7 +37,7 @@
 		return
 	if(panel_tackle_pin && !panel_action_still_active(panel_action_session))
 		return
-	if(QDELETED(user) || QDELETED(recipient) || target != recipient || !user.client || user.sexcon != src)
+	if(QDELETED(user) || QDELETED(recipient) || target != recipient || !user.client || !is_owned_panel_action())
 		return
 	// Temporary ineligibility skips healing but retains the clock. The main action loop
 	// owns cancellation; a brief failed check must not leave a valid action without recovery.

@@ -14,7 +14,7 @@
 /datum/sex_action/manticore_frot_engulf/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	..()
 	var/message
-	switch(user.sexcon.force)
+	switch(action_controller.force)
 		if(SEX_FORCE_LOW)
 			message = "[user]'s tail maw pulses around both cocks in lazy, milking waves, the feelers individually tending to each shaft, curling between them where the two press together."
 		if(SEX_FORCE_MID)
@@ -23,7 +23,7 @@
 			message = "[user]'s tail clenches both cocks together with crushing pressure, the feelers going wild, suctioning to every inch of flesh as the maw pumps in hard, rhythmic contractions."
 		if(SEX_FORCE_EXTREME to SEX_FORCE_LUDICROUS)
 			message = "[user]'s tail bears down on both cocks with bruising, desperate force, feelers writhing between the two shafts in frenzied knots, the maw's muscular walls spasming as it tries to milk both to completion simultaneously."
-	user.sexcon_action_message(user.sexcon.spanify_force(message), action_controller = action_controller)
+	user.sexcon_action_message(action_controller.spanify_force(message), action_controller = action_controller)
 	action_controller.intercourse_noise(user, TRUE)
 	action_controller.perform_sex_action(user, 3, 0, TRUE)
 	action_controller.perform_sex_action(target, 3, 0, TRUE)
@@ -33,7 +33,7 @@
 /datum/sex_action/manticore_frot_engulf/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user]'s tail reluctantly releases both cocks, the maw peeling open to reveal both shafts glistening with nectar and each other's spend."))
 
-/datum/sex_action/manticore_frot_engulf/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user.sexcon.finished_check() || target.sexcon.finished_check())
+/datum/sex_action/manticore_frot_engulf/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	if(action_controller.finished_check() || action_controller.finished_check(target))
 		return TRUE
 	return FALSE

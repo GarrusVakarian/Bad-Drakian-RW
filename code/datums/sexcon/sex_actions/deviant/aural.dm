@@ -21,10 +21,10 @@
 		return FALSE
 	return check_location_accessible(user, target, BODY_ZONE_PRECISE_EARS, grabs = TRUE)
 
-/datum/sex_action/aural/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/aural/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	if(!both_allow_aural_interactions(user, target))
 		return
-	user.visible_message(span_warning("[user] shoves [user.p_their()] cock into [target]'s ear!"), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
+	user.visible_message(span_warning("[user] shoves [user.p_their()] cock into [target]'s ear!"), vision_distance = (action_controller.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 	playsound(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, ignore_walls = FALSE)
 
 /datum/sex_action/aural/proc/apply_force_effects(mob/living/carbon/human/target, force)
@@ -57,28 +57,28 @@
 		target.mob_timers["aural_ringing"] = world.time + 10 SECONDS
 		target.playsound_local(target, 'sound/combat/bombard/flash_ring.ogg', ringing_volume, FALSE)
 
-/datum/sex_action/aural/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active)
+/datum/sex_action/aural/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	if(!both_allow_aural_interactions(user, target))
 		return
-	apply_force_effects(target, user.sexcon.force)
-	if(!user.sexcon.do_knot_action)
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] fucks [target]'s ear."))
+	apply_force_effects(target, action_controller.force)
+	if(!action_controller.do_knot_action)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] fucks [target]'s ear."), action_controller = action_controller)
 	else
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] knot-fucks [target]'s ear."))
-	user.sexcon.intercourse_noise(target)
-	user.sexcon.do_thrust_animate(target)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] knot-fucks [target]'s ear."), action_controller = action_controller)
+	action_controller.intercourse_noise(target)
+	action_controller.do_thrust_animate(target)
 
 	if(HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || (user.STASTR > 12))
 		if(istype(user.rmb_intent, /datum/rmb_intent/strong))
-			user.sexcon.try_skull_crack(target)
+			action_controller.try_skull_crack(target)
 			if(HAS_TRAIT(target, TRAIT_POPPABLE))
-				user.sexcon.try_brain_crush(target)
-	
-	user.sexcon.perform_sex_action(user, 2, 0, TRUE)
+				action_controller.try_brain_crush(target)
+
+	action_controller.perform_sex_action(user, 2, 0, TRUE)
 	if(user.sexcon.check_active_ejaculation())
-		user.visible_message(span_love("[user] cums into [target]'s ear!"), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
+		user.visible_message(span_love("[user] cums into [target]'s ear!"), vision_distance = (action_controller.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 		for(var/i = 1; i <= user.sexcon.get_load_bursts(); i++)
-			user.sexcon.cum_into(splashed_user = target, orifice = SEX_PART_EARS, consume_charge = i == 1 ? TRUE : FALSE)
+			user.sexcon.cum_into(splashed_user = target, knot_action = src, orifice = SEX_PART_EARS, consume_charge = i == 1 ? TRUE : FALSE, driver = action_controller)
 			sleep(10)
 			if(!both_allow_aural_interactions(user, target) || (still_active && !still_active.Invoke()))
 				return
@@ -86,17 +86,17 @@
 			target.apply_status_effect(/datum/status_effect/knot_fucked_stupid)
 
 	if(user.sexcon.considered_limp())
-		user.sexcon.perform_sex_action(target, 1.2, 4, FALSE)
+		action_controller.perform_sex_action(target, 1.2, 4, FALSE)
 	else
-		user.sexcon.perform_sex_action(target, 2.4, !user.sexcon.do_knot_action ? 9 : 14, FALSE)
-	target.sexcon.handle_passive_ejaculation() 
+		action_controller.perform_sex_action(target, 2.4, !action_controller.do_knot_action ? 9 : 14, FALSE)
+	target.sexcon.handle_passive_ejaculation(subtle = action_controller.do_subtle_action)
 
-/datum/sex_action/aural/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/aural/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	if(!both_allow_aural_interactions(user, target))
 		return
-	user.visible_message(span_warning("[user] pulls [user.p_their()] cock out [target]'s ear."), vision_distance = (user.sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
+	user.visible_message(span_warning("[user] pulls [user.p_their()] cock out [target]'s ear."), vision_distance = (action_controller.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 
-/datum/sex_action/aural/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user.sexcon.finished_check())
+/datum/sex_action/aural/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	if(action_controller.finished_check())
 		return TRUE
 	return FALSE
