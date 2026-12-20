@@ -72,6 +72,7 @@
 
 /obj/effect/proc_holder/spell/invoked/minion_order/primordial
 	name = "Order Primordial"
+	recharge_time = 3 SECONDS
 	refundable = FALSE
 /obj/effect/proc_holder/spell/invoked/primordialmark
 	name = "Primordial Mark"
