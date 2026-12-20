@@ -1445,3 +1445,13 @@
       effects end or players observe from the lobby.
   - server: Garbage collection now logs forced deletions and slow passes over 50 ms
       in qdel.log.
+  - rscdel: Temporarily removed Skeleton Siege, Goblin Siege and Skeleton Omen from
+      random events.
+  - map: Moved a possible Gob Invasion portal from the Abandoned Wizard Tower to the
+      noose south of Vanguard Gate on both maps. Removed the town basement and graveyard
+      from Neuhill's Gob Invasion locations.
+  - balance: Gnoll Stalk takes four seconds to charge, slows movement while charging
+      and is interrupted by hits.
+  - qol: Gnolls can climb and open doors without losing Stalk.
+  - bugfix: In-chat AHelp PM replies now appear in ticket history. Quick reply sends
+      directly to the linked ticket.

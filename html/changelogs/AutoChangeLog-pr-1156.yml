@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscdel: "Temporarily removed Skeleton Siege, Goblin Siege and Skeleton Omen from random events."
-  - map: "Moved a possible Gob Invasion portal from the Abandoned Wizard Tower to the noose south of Vanguard Gate on both maps. Removed the town basement and graveyard from Neuhill's Gob Invasion locations."
