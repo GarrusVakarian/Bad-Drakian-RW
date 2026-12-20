@@ -834,12 +834,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/character_sheet_feature/roleplay_ad
 	id = "roleplay_ad"
-	label = "Set Roleplay Ad"
+	revision = 2
+	label = "Roleplay Board"
 	explanation = "Save an advertisement for this character to post automatically when you spawn."
 	location = "in the character sheet's upper-right corner, below Content Toggles"
-
-/datum/character_sheet_feature/roleplay_ad/is_eligible(datum/preferences/preferences)
-	return !length(trim(preferences.roleplay_ad))
 
 /datum/character_sheet_feature/lore_primer
 	id = "lore_primer"
@@ -1080,6 +1078,15 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(feature_id == "hypnosis_consent")
 			to_chat(user, span_notice("New content toggles are available. Open Content Toggles to clear the NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
+		if(feature_id == "roleplay_ad")
+			// Show the announcement once, independently of the dismissible badge.
+			var/datum/character_sheet_feature/board = features[feature_id]
+			if(seen_character_sheet_features["roleplay_board_notice"] >= board.revision)
+				continue
+			seen_character_sheet_features["roleplay_board_notice"] = board.revision
+			save_preferences()
+			to_chat(user, span_notice("New! Open <a href='?_src_=roleplay_board;action=refresh'><b>OOC &gt; Roleplay Board</b></a> to find other players or post an ad for this round. Open the board to clear the NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
+			continue
 		if(feature_id == "lore_primer")
 			to_chat(user, span_notice("<b>Lore Primer</b> is now available. Read about the world of Grimoria and its history. Open the button to dismiss its NEW badge, or <a href='[dismiss_href]'>dismiss this reminder</a>."))
 			continue
@@ -1157,7 +1164,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<td style='width:33%;text-align:right;vertical-align:top'>"
 			dat += character_sheet_feature_link(content_toggles_feature_id(), "?_src_=prefs;preference=toggles", "Gameplay, display, sound and content preferences.")
 			dat += "<br>"
-			dat += character_sheet_feature_link("roleplay_ad", "?_src_=prefs;preference=roleplay_ad;task=input", "Save an advertisement for this character to post automatically when you spawn.")
+			dat += character_sheet_feature_link("roleplay_ad", "?_src_=roleplay_board;action=refresh", "Browse ads, post a temporary ad or save a permanent ad.")
 			dat += "<br>"
 			dat += character_sheet_feature_link("lore_primer", "byond://winset?command=Open-Encyclopedia-Lore-Primer", "Read about the world of Grimoria and its history.")
 			dat += "</td>"
@@ -2207,19 +2214,24 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(mark_character_sheet_feature_seen("roleplay_ad"))
 		refresh_character_sheet_if_open(user)
 	var/client/ad_client = user.client
-	to_chat(user, span_notice("Your roleplay ad is saved for this character and posted automatically when you spawn. In-game, open OOC > Roleplay Ad (View) to browse ads, or Roleplay Ad (Set) to edit or remove yours for the current round only. To change your saved ad for future rounds, use this character customization menu. Leave this field empty to disable automatic posting."))
+	to_chat(user, span_notice("For a temporary ad, open OOC > Roleplay Board and choose Set temporary ad."))
 	var/ad_slot = default_slot
-	var/new_ad = tgui_input_text(user, "Describe the roleplay you are looking for. Leave empty to remove your saved ad.", "Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
+	var/generation = character_gallery_generation
+	var/new_ad = tgui_input_text(user, "Your ad posts whenever this character spawns. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character.", "Permanent roleplay ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
 	if(isnull(new_ad))
 		return FALSE
 	if(!ad_client || QDELETED(user) || user.client != ad_client || ad_client.mob != user || ad_client.prefs != src)
 		return FALSE
-	if(default_slot != ad_slot)
+	if(default_slot != ad_slot || generation != character_gallery_generation)
 		to_chat(user, span_warning("Your character slot changed. Reopen the roleplay ad editor for the character you want to edit."))
 		return FALSE
-	new_ad = copytext(new_ad, 1, MAX_MESSAGE_LEN + 1)
+	new_ad = copytext_char(new_ad, 1, MAX_MESSAGE_LEN + 1)
+	var/previous_ad = roleplay_ad
 	roleplay_ad = length(trim(new_ad)) ? new_ad : null
-	save_character()
+	if(!save_character())
+		roleplay_ad = previous_ad
+		to_chat(user, span_warning("Could not confirm that your roleplay ad was saved."))
+		return FALSE
 	if(ishuman(user))
 		var/mob/living/carbon/human/actor = user
 		var/mob/living/carbon/human/H = actor.get_shapeshift_owner()
@@ -2964,9 +2976,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					var/datum/browser/popup = new(user, "Formatting Help", nwidth = 400, nheight = 450)
 					popup.set_content(dat.Join())
 					popup.open(FALSE)
-				if("roleplay_ad")
-					if(!edit_roleplay_ad(user))
-						return
 				if("flavortext")
 					skip_preview = FALSE
 					to_chat(user, "<span class='notice'>["<span class='bold'>Flavortext should not include nonphysical nonsensory attributes such as backstory or the character's internal thoughts.</span>"]</span>")

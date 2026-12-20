@@ -213,6 +213,19 @@ GLOBAL_LIST_EMPTY(respawncounts)
 			. = prefs.gnoll_prefs.gnoll_process_link(usr,href_list)
 			inprefs = FALSE
 			return
+		if("roleplay_board")
+			switch(href_list["action"])
+				if("refresh")
+					view_roleplay_ads()
+				if("edit", "permanent")
+					if(inprefs)
+						return
+					inprefs = TRUE
+					var/updated = href_list["action"] == "edit" ? roleplay_ad_set() : roleplay_ad_save()
+					inprefs = FALSE
+					if(updated)
+						view_roleplay_ads()
+			return
 
 	switch(href_list["action"])
 		if("openLink")

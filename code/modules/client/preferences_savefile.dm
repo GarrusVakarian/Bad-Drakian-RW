@@ -1165,7 +1165,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	if(!istext(roleplay_ad))
 		roleplay_ad = null
 	else
-		roleplay_ad = copytext(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
+		roleplay_ad = copytext_char(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
 	S["ooc_extra"]			>> ooc_extra
 	S["rumour"]				>> rumour
 	S["noble_gossip"]		>> noble_gossip
