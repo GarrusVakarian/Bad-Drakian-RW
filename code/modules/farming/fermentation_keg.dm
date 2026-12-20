@@ -547,6 +547,13 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	else
 		. += span_notice("The bottle has been unsealed. Its contents can be sold by volume.")
 
+// A zero sellprice normally falls back to the glass bottle's crafting price.
+// After breaking the seal, only the remaining liquid has sale value.
+/obj/item/reagent_containers/glass/bottle/brewing_bottle/get_real_price()
+	if(!sealed)
+		return 0
+	return ..()
+
 // All uncorking actions break the seal, even if the bottle is later recorked.
 /obj/item/reagent_containers/glass/bottle/brewing_bottle/do_open(mob/user, no_msg = FALSE, no_snd = FALSE)
 	sealed = FALSE
