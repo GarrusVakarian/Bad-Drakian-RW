@@ -309,8 +309,11 @@ SUBSYSTEM_DEF(statpanels)
 	watch_listed_turf(T)
 
 /client/proc/watch_listed_turf(turf/T)
-	watched_browser_turf = T
-	RegisterSignal(T, list(COMSIG_TURF_ENTERED, COMSIG_TURF_EXITED), PROC_REF(mark_browser_turf_dirty))
+	if(watched_browser_turf != T)
+		if(watched_browser_turf)
+			stop_watching_listed_turf()
+		watched_browser_turf = T
+		RegisterSignal(T, list(COMSIG_TURF_ENTERED, COMSIG_TURF_EXITED), PROC_REF(mark_browser_turf_dirty))
 	update_listed_turf(force = TRUE)
 
 /client/proc/mark_browser_turf_dirty()
