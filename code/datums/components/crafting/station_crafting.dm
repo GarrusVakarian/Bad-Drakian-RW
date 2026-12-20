@@ -46,7 +46,7 @@
 
 	var/category = menu_category(output, group, market)
 	var/datum/asset/spritesheet/icons = get_asset_datum(sheet)
-	var/icon_class = icons.icon_class_name(sanitize_css_class_name("recipe_[REF(recipe)]"))
+	var/icon_class = icons.icon_class_name(station_recipe_icon_id(recipe))
 	var/extra_text = material_text(extra, blade)
 	var/product_name = ispath(output, /atom) ? output::name : recipe_name
 	var/suffix = findtext(recipe_name, " (+")
@@ -73,6 +73,10 @@
 			blade = FALSE
 			continue
 		var/label = ispath(ingredient, /atom) ? ingredient::name : "[ingredient]"
+		if(ingredient == /obj/item/roguegear)
+			label = "any cog"
+		else if(ingredient == /obj/item/roguegear/bronze)
+			label = "bronze cog"
 		counts[label] = (counts[label] || 0) + 1
 	var/list/parts = list()
 	for(var/label in counts)
