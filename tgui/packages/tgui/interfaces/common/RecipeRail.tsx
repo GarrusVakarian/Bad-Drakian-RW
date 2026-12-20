@@ -1,4 +1,10 @@
-import { type CSSProperties, type ReactNode, useEffect, useRef } from 'react';
+import {
+  type CSSProperties,
+  Fragment,
+  type ReactNode,
+  useEffect,
+  useRef,
+} from 'react';
 
 import {
   FONT_BODY,
@@ -19,6 +25,7 @@ export type RailNode = {
   label: string;
   count: number;
   title?: string;
+  heading?: string;
 };
 
 export const recipeGroupHeaderStyle: CSSProperties = {
@@ -72,12 +79,16 @@ export const RecipeRail = (props: {
   return (
     <>
       {nodes.map((node) => (
-        <RailRow
-          key={node.key}
-          node={node}
-          active={node.key === selected}
-          onSelect={onSelect}
-        />
+        <Fragment key={node.key}>
+          {node.heading && (
+            <div style={recipeGroupHeaderStyle}>{node.heading}</div>
+          )}
+          <RailRow
+            node={node}
+            active={node.key === selected}
+            onSelect={onSelect}
+          />
+        </Fragment>
       ))}
     </>
   );

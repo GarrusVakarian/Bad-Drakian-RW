@@ -804,6 +804,7 @@
 #include "code\datums\components\connect\connect_range.dm"
 #include "code\datums\components\crafting\crafting.dm"
 #include "code\datums\components\crafting\recipes.dm"
+#include "code\datums\components\crafting\station_crafting.dm"
 #include "code\datums\components\decals\blood.dm"
 #include "code\datums\components\storage\storage.dm"
 #include "code\datums\components\storage\storage_types.dm"
