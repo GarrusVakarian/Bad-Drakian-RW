@@ -1,0 +1,4 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - rscadd: "Adds new pistoleer class to buccaneer. They start with four pistols. The original pistoleer has been renamed to \"pirate\"."
