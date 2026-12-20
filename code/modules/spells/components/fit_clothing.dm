@@ -80,6 +80,7 @@
 		if(!is_fix) // Obj fix already increase durability.
 			I.max_integrity += DURABILITY_INCREASE
 			I.obj_integrity += DURABILITY_INCREASE
+			I.update_equipped_slot_integrity()
 		var/durability_filter = I.get_filter(DURABILITY_FILTER)
 		if(!durability_filter)
 			I.add_filter(DURABILITY_FILTER, 2, list("type" = "outline", "color" = GLOW_COLOR_METAL, "alpha" = 100, "size" = 1))
@@ -91,6 +92,7 @@
 		if(I.max_integrity != initial(I.max_integrity))
 			I.max_integrity -= DURABILITY_INCREASE // Jank ass "temporary" fix I sure hope no one else modify max integrity
 		I.obj_integrity = min(I.obj_integrity, I.max_integrity - DURABILITY_INCREASE)
+		I.update_equipped_slot_integrity()
 		I.remove_filter(DURABILITY_FILTER)
 	else
 		return

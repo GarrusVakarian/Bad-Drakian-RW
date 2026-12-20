@@ -853,7 +853,7 @@
 	else if(world.time > src.last_repair + src.repair_time)
 		src.last_repair = world.time
 		src.visible_message(span_notice("The [src] begin to swirl, repairing their integrity..."), vision_distance = 1)
-		obj_integrity = min(obj_integrity + src.repair_amount, src.max_integrity)
+		repair_integrity(repair_amount)
 		if(obj_broken)
 			obj_fix(full_repair = FALSE)
 	..()

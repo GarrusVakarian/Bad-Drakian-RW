@@ -51,7 +51,7 @@
 
 /// Recursive loop that fixes the armor
 /obj/item/clothing/suit/roguetown/armor/regenerating/proc/armour_regen(repair_percent = 0.2 * max_integrity, skip_message = FALSE)
-	obj_integrity = min(obj_integrity + repair_percent, max_integrity)
+	repair_integrity(repair_percent)
 	if(obj_broken)
 		obj_fix(full_repair = FALSE)
 

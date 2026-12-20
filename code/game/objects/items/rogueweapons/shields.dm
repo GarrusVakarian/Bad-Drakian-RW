@@ -586,11 +586,23 @@
 	anvilrepair = /datum/skill/craft/weaponsmithing
 	smeltresult = /obj/item/ingot/steel
 
+/obj/item/rogueweapon/shield/buckler/proc/can_grip_buckler(mob/user, disable_warning = FALSE)
+	if(!HAS_TRAIT(user, TRAIT_GNARLYDIGITS))
+		return TRUE
+	if(!disable_warning)
+		to_chat(user, span_danger("Woe! the handle of the [src] is too small for me to hold onto!"))
+	return FALSE
+
+/obj/item/rogueweapon/shield/buckler/mob_can_equip(mob/living/M, mob/living/equipper, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE)
+	if(slot != SLOT_IN_BACKPACK && !can_grip_buckler(M, disable_warning))
+		return FALSE
+	return ..()
+
+// Forced equips bypass the normal hand and slot checks.
 /obj/item/rogueweapon/shield/buckler/equipped(mob/user, slot, initial)
 	. = ..()
-	if(HAS_TRAIT(user, TRAIT_GNARLYDIGITS))
-		to_chat(user, span_danger("Woe! the handle of the [src] is too small for me to hold onto!"))
-		forceMove(user.loc)
+	if(!can_grip_buckler(user))
+		user.dropItemToGround(src, force = TRUE)
 
 /obj/item/rogueweapon/shield/buckler/examine(mob/living/user)
 	. = ..()

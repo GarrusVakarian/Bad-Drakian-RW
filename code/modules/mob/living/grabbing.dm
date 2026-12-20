@@ -281,6 +281,7 @@
 			grabbee.l_grab = null
 		if(grabbee.mouth == src)
 			grabbee.mouth = null
+			grabbee.update_inv_mouth()
 			grabbee.update_action_buttons_icon()
 		grabbee = null
 	for(var/datum/D in dependents)
