@@ -30,20 +30,32 @@ export const gameMiddleware = (store) => {
   let pendingCheck;
   let disconnectedIntentionally = false;
 
-  const reconnect = (game, now) => {
-    if (game.connectionLostAt === null) {
-      store.dispatch(
-        connectionLost({
-          at: now,
-          reconnecting: true,
-        }),
-      );
+  // Every attempt consumes the one forced retry for this restart. Invalidate
+  // outstanding URL replies before Dream Seeker begins loading again.
+  const requestReconnect = (now) => {
+    pendingCheck = undefined;
+    if (restart) {
+      restart.allowFallback = false;
     }
+    nextReconnectAt = now + RECONNECT_INTERVAL;
     Byond.command('.reconnect');
   };
 
-  // A positive URL can mean Dream Seeker is still downloading resources.
-  // Never guess that such a connection has died, even if later checks fail.
+  const reconnect = (game, now) => {
+    if (game.connectionLostAt === null) {
+      // A single login reply may clear the banner without completing startup.
+      // Keep the original retry deadline until regular heartbeats return.
+      if (restart) {
+        restart.lostAt ??= now;
+      }
+      store.dispatch(
+        connectionLost({ at: restart?.lostAt ?? now, reconnecting: true }),
+      );
+    }
+    requestReconnect(now);
+  };
+
+  // Only confirmed disconnects may trigger repeated attempts.
   const checkRestart = async (game, now) => {
     const check = { expires: now + RECONNECT_INTERVAL };
     pendingCheck = check;
@@ -59,34 +71,14 @@ export const gameMiddleware = (store) => {
     const checkedAt = Date.now();
     if (
       checkedAt >= check.expires ||
-      (game.connectionLostAt !== null &&
-        checkedAt >= game.connectionLostAt + RECONNECT_TIMEOUT)
+      (restart.lostAt !== null &&
+        checkedAt >= restart.lostAt + RECONNECT_TIMEOUT)
     ) {
       return;
     }
     if (url === null || url === '') {
-      restart.allowFallback = false;
-      nextReconnectAt = checkedAt + RECONNECT_INTERVAL;
       reconnect(game, checkedAt);
-    } else if (url) {
-      restart.allowFallback = false;
-    } else {
-      inconclusive(checkedAt);
     }
-  };
-
-  const inconclusive = (now) => {
-    restart.failures++;
-    if (
-      !restart.allowFallback ||
-      restart.failures < 2 ||
-      now < restart.at + RESTART_FALLBACK_DELAY
-    ) {
-      return;
-    }
-    restart.allowFallback = false;
-    nextReconnectAt = now + RECONNECT_INTERVAL;
-    Byond.command('.reconnect');
   };
 
   setInterval(() => {
@@ -117,36 +109,41 @@ export const gameMiddleware = (store) => {
       return;
     }
 
-    const { connectionLostAt } = game;
+    const connectionLostAt = restart?.lostAt ?? game.connectionLostAt;
     if (
       connectionLostAt !== null &&
       now >= connectionLostAt + RECONNECT_TIMEOUT
     ) {
-      if (game.reconnecting) {
+      if (game.connectionLostAt === null) {
+        store.dispatch(
+          connectionLost({ at: connectionLostAt, reconnecting: false }),
+        );
+      } else if (game.reconnecting) {
         store.dispatch(reconnectStopped());
       }
       return;
     }
 
-    if (now < nextReconnectAt) {
-      // Check for a stalled request on the existing tick. If the panel was
-      // suspended through the whole interval, get fresh evidence instead.
-      if (pendingCheck && now >= pendingCheck.expires - 5000) {
-        pendingCheck = undefined;
-        inconclusive(now);
+    if (!restart) {
+      if (now >= nextReconnectAt) {
+        reconnect(game, now);
       }
       return;
     }
 
-    nextReconnectAt = now + RECONNECT_INTERVAL;
-    if (!restart) {
-      reconnect(game, now);
-      return;
-    }
-
-    if (connectionLostAt === null && !game.waitingForRound) {
+    if (game.connectionLostAt === null && !game.waitingForRound) {
       store.dispatch(restartWaiting());
     }
+    // A stale URL is indistinguishable from a slow login. Make one attempt
+    // at the deadline even if the last check is still pending.
+    if (restart.allowFallback && now >= restart.at + RESTART_FALLBACK_DELAY) {
+      requestReconnect(now);
+      return;
+    }
+    if (now < nextReconnectAt) {
+      return;
+    }
+    nextReconnectAt = now + RECONNECT_INTERVAL;
     void checkRestart(game, now);
   }, 1000);
 
@@ -159,7 +156,6 @@ export const gameMiddleware = (store) => {
     ) {
       const now = Date.now();
       if (restart) {
-        restart.failures = 0;
         // A final shutdown ping or initial login reply is not proof the
         // new round is running. Wait for two regular server heartbeats.
         if (
@@ -178,7 +174,11 @@ export const gameMiddleware = (store) => {
       lastPingedAt = now;
     }
 
-    if (action.type === roundRestarted.type) {
+    if (
+      action.type === roundRestarted.type &&
+      !restart &&
+      !disconnectedIntentionally
+    ) {
       const now = Date.now();
       // A panel may receive the restart notice before its first heartbeat.
       lastPingedAt ??= now;
@@ -186,17 +186,14 @@ export const gameMiddleware = (store) => {
       restart = {
         at: now,
         allowFallback: true,
-        failures: 0,
+        lostAt: selectGame(store.getState()).connectionLostAt,
         lastSoft: -Infinity,
       };
       nextReconnectAt = 0;
     }
 
     if (action.type === manualReconnect.type) {
-      pendingCheck = undefined;
-      if (restart) restart.allowFallback = false;
-      nextReconnectAt = Date.now() + RECONNECT_INTERVAL;
-      Byond.command('.reconnect');
+      requestReconnect(Date.now());
       return;
     }
 

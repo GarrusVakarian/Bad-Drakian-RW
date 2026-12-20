@@ -132,26 +132,28 @@ describe('automatic reconnects', () => {
     expect(store.getState().game.reconnecting).toBe(false);
   });
 
-  it('protects a slow startup and starts retrying if the connection later closes', async () => {
+  it('forces one retry at two minutes, then waits for a real disconnect', async () => {
     winget.mockResolvedValue('127.0.0.1:35492');
     store.dispatch(roundRestarted());
-    advance(RESTART_RECONNECT_DELAY);
+    advance(60000);
     await Promise.resolve();
-    for (
-      let elapsed = 0;
-      elapsed < RECONNECT_TIMEOUT;
-      elapsed += RECONNECT_INTERVAL
-    ) {
+    advance(59999);
+    await Promise.resolve();
+    expect(command).not.toHaveBeenCalled();
+    advance(1);
+    expect(command).toHaveBeenCalledTimes(1);
+    expect(command).toHaveBeenCalledWith('.reconnect');
+    store.dispatch(roundRestarted());
+    for (let i = 0; i < 80; i++) {
       advance(RECONNECT_INTERVAL);
       await Promise.resolve();
     }
-    expect(command).not.toHaveBeenCalled();
+    expect(command).toHaveBeenCalledTimes(1);
     expect(store.getState().game.connectionLostAt).toBeNull();
-
     winget.mockResolvedValue('');
     advance(RECONNECT_INTERVAL);
     await Promise.resolve();
-    expect(command).toHaveBeenCalledWith('.reconnect');
+    expect(command).toHaveBeenCalledTimes(2);
     expect(store.getState().game.connectionLostAt).toBe(now);
   });
 
@@ -229,74 +231,63 @@ describe('automatic reconnects', () => {
     expect(command).toHaveBeenCalledTimes(2);
   });
 
-  it('offers a manual reconnect after grace without interrupting a local game', async () => {
-    winget.mockResolvedValue('127.0.0.1:0');
-    store.dispatch(roundRestarted());
-    advance(RESTART_RECONNECT_DELAY - 1);
-    expect(store.getState().game.waitingForRound).toBeFalsy();
-    advance(1);
-    await Promise.resolve();
-    expect(store.getState().game.waitingForRound).toBe(true);
-    for (let i = 0; i < 50; i++) {
-      advance(RECONNECT_INTERVAL);
-      await Promise.resolve();
-    }
-    expect(command).not.toHaveBeenCalled();
-    store.dispatch(pingSoft({ afk: true }));
-    tick();
-    expect(store.getState().game.waitingForRound).toBe(false);
-  });
-
-  for (const mode of ['missing', 'failed', 'hung']) {
-    it('tries only once for persistently ' + mode + ' URL checks', async () => {
-      winget.mockImplementation(() => {
-        if (mode === 'hung') return new Promise(() => {});
-        if (mode === 'failed') return Promise.reject(new Error('no status'));
-        return Promise.resolve(undefined);
-      });
-      store.dispatch(roundRestarted());
-      for (let i = 1; i <= 900; i++) {
-        advance(1000);
-        await Promise.resolve();
-        await Promise.resolve();
-        if (i === 119) expect(command).not.toHaveBeenCalled();
-        if (i === 135) expect(command).toHaveBeenCalledTimes(1);
-      }
-      expect(command).toHaveBeenCalledTimes(1);
-      expect(store.getState().game.waitingForRound).toBe(true);
-    });
+  for (const mode of ['local', 'missing', 'failed', 'hung']) {
+    it(
+      'forces one retry for ' + mode + ' URL checks during a long restart',
+      async () => {
+        winget.mockImplementation(() => {
+          if (mode === 'local') return Promise.resolve('127.0.0.1:0');
+          if (mode === 'hung') return new Promise(() => {});
+          if (mode === 'failed') return Promise.reject(new Error('no status'));
+          return Promise.resolve(undefined);
+        });
+        store.dispatch(roundRestarted());
+        for (let i = 1; i <= 900; i++) {
+          advance(1000);
+          await Promise.resolve();
+          if (i === 59) {
+            expect(store.getState().game.waitingForRound).toBe(false);
+          }
+          if (i === 60) {
+            expect(store.getState().game.waitingForRound).toBe(true);
+          }
+          if (i === 119) expect(command).not.toHaveBeenCalled();
+          if (i === 120) expect(command).toHaveBeenCalledTimes(1);
+        }
+        expect(command).toHaveBeenCalledTimes(1);
+        expect(store.getState().game.waitingForRound).toBe(true);
+      },
+    );
   }
 
-  it('never forces a retry after seeing a live address during a slow start', async () => {
-    winget
-      .mockResolvedValueOnce('127.0.0.1:35492')
-      .mockResolvedValue(undefined);
-    store.dispatch(roundRestarted());
-    advance(RESTART_RECONNECT_DELAY);
-    await Promise.resolve();
-    for (let i = 0; i < 60; i++) {
-      advance(RECONNECT_INTERVAL);
+  it('does not add a forced attempt to a manual or confirmed retry', async () => {
+    for (const manual of [true, false]) {
+      command.mockClear();
+      winget.mockResolvedValue('127.0.0.1:35492');
+      if (!manual) winget.mockResolvedValueOnce('');
+      store.dispatch(roundRestarted());
+      advance(60000);
       await Promise.resolve();
+      if (manual) store.dispatch(manualReconnect());
+      expect(command).toHaveBeenCalledTimes(1);
+      for (let i = 0; i < 12; i++) {
+        advance(RECONNECT_INTERVAL);
+        await Promise.resolve();
+      }
+      expect(command).toHaveBeenCalledTimes(1);
+      store.dispatch(pingSoft({ afk: true }));
+      advance(3000);
+      store.dispatch(pingSoft({ afk: true }));
+      tick();
     }
-    expect(command).not.toHaveBeenCalled();
-    winget.mockResolvedValue('');
-    advance(RECONNECT_INTERVAL);
-    await Promise.resolve();
-    expect(command).toHaveBeenCalledTimes(1);
-    winget.mockResolvedValue('127.0.0.1:35492');
-    for (let i = 0; i < 50; i++) {
-      advance(RECONNECT_INTERVAL);
-      await Promise.resolve();
-    }
-    expect(command).toHaveBeenCalledTimes(1);
   });
 
-  it('ignores a late loss report after a heartbeat, kick or manual retry', async () => {
-    for (const action of [
-      pingSoft({ afk: false }),
-      manualReconnect(),
-      intentionalDisconnect(),
-    ]) {
+  for (const [event, action, expected] of [
+    ['heartbeat', pingSoft({ afk: false }), 0],
+    ['manual retry', manualReconnect(), 1],
+    ['kick', intentionalDisconnect(), 0],
+  ]) {
+    it('ignores a late loss report after a ' + event, async () => {
       let resolve;
       winget.mockImplementation(
         () =>
@@ -307,13 +298,43 @@ describe('automatic reconnects', () => {
       store.dispatch(roundRestarted());
       advance(RESTART_RECONNECT_DELAY);
       store.dispatch(action);
-      const count = command.mock.calls.length;
+      expect(command).toHaveBeenCalledTimes(expected);
       resolve('');
       await Promise.resolve();
       advance(1000);
-      expect(command).toHaveBeenCalledTimes(count);
+      expect(command).toHaveBeenCalledTimes(expected);
+    });
+  }
+
+  it('keeps the ten-minute cutoff for confirmed restart outages', async () => {
+    winget.mockResolvedValue('');
+    store.dispatch(roundRestarted());
+    advance(RESTART_RECONNECT_DELAY);
+    await Promise.resolve();
+    for (let i = 0; i < 60; i++) {
+      advance(RECONNECT_INTERVAL);
+      await Promise.resolve();
     }
+    expect(command).toHaveBeenCalledTimes(40);
+    expect(store.getState().game.reconnecting).toBe(false);
+  });
+
+  it('keeps the original retry cutoff across isolated login replies', async () => {
+    winget.mockResolvedValue('');
+    store.dispatch(roundRestarted());
+    advance(RESTART_RECONNECT_DELAY);
+    await Promise.resolve();
     expect(command).toHaveBeenCalledTimes(1);
+    advance(RECONNECT_TIMEOUT - 30000);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(2);
+    store.dispatch(pingSuccess({ id: 1, sentAt: now }));
+    tick();
+    advance(CONNECTION_LOST_AFTER);
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(2);
+    expect(store.getState().game.reconnecting).toBe(false);
+    expect(store.getState().game.connectionLostAt).not.toBeNull();
   });
 
   it('keeps checking the URL after a single late shutdown heartbeat', async () => {
@@ -343,26 +364,49 @@ describe('automatic reconnects', () => {
     expect(winget).toHaveBeenCalledTimes(1);
   });
 
-  it('does not force a retry on a single missing response after suspension', async () => {
-    winget
-      .mockResolvedValueOnce(undefined)
-      .mockResolvedValue('127.0.0.1:35492');
+  it('ignores an outstanding URL reply across the forced retry', async () => {
+    let resolve;
+    winget.mockImplementation(
+      () =>
+        new Promise((done) => {
+          resolve = done;
+        }),
+    );
     store.dispatch(roundRestarted());
+    advance(119000);
+    advance(1000);
+    expect(command).toHaveBeenCalledTimes(1);
+    resolve('');
+    await Promise.resolve();
+    expect(command).toHaveBeenCalledTimes(1);
+    expect(store.getState().game.connectionLostAt).toBeNull();
+  });
+
+  it('respects recovery and intentional disconnects before the deadline', () => {
+    store.dispatch(roundRestarted());
+    advance(115000);
+    store.dispatch(pingSoft({ afk: true }));
+    advance(3000);
+    store.dispatch(pingSoft({ afk: true }));
+    advance(2000);
+    expect(command).not.toHaveBeenCalled();
+    expect(store.getState().game.waitingForRound).toBe(false);
+    store.dispatch(roundRestarted());
+    store.dispatch(intentionalDisconnect());
     advance(180000);
-    await Promise.resolve();
-    advance(RECONNECT_INTERVAL);
-    await Promise.resolve();
     expect(command).not.toHaveBeenCalled();
   });
 
-  it('checks again after a stalled request before interrupting a slow start', async () => {
-    winget
-      .mockImplementationOnce(() => new Promise(() => {}))
-      .mockResolvedValue('127.0.0.1:35492');
-    store.dispatch(roundRestarted());
-    advance(105000);
-    advance(RECONNECT_INTERVAL);
-    await Promise.resolve();
-    expect(command).not.toHaveBeenCalled();
+  it('allows a new forced retry only after the next round starts', () => {
+    for (let round = 1; round <= 2; round++) {
+      store.dispatch(roundRestarted());
+      advance(120000);
+      expect(command).toHaveBeenCalledTimes(round);
+      store.dispatch(pingSoft({ afk: false }));
+      advance(3000);
+      store.dispatch(pingSoft({ afk: false }));
+      tick();
+      expect(store.getState().game.waitingForRound).toBe(false);
+    }
   });
 });
