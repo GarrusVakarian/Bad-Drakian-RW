@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "You can now set Egg layer to After Impregnation to start forming eggs after your first pregnancy."
