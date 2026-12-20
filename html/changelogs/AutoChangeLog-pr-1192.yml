@@ -1,8 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Dual-wielding no longer attempts a second strike against destroyed targets."
-  - bugfix: "Fixed several character preview errors affecting Exorcists, Atgervi Shamans and Ferentian mercenaries."
-  - bugfix: "Fixed issues with HUD action updates, radial menus, meditation replies and the Roleplay Board."
-  - bugfix: "Fixed tame animals registering their owners as enemies."
-  - bugfix: "Fixed NPC retaliation against ownerless projectiles and improved AI recovery when movement targets disappear."
