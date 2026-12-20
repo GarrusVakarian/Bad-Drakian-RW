@@ -1300,7 +1300,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		blood_diffs[dn3] = list(
 			"diff"       = dn3,
-			"desc"       = "Use the Sanctified Lancet on someone of any of these bloodlines: [races_desc_txt].",
+			"desc"       = "Take blood from ANY of: [races_desc_txt].",
 			"reward"     = rew3,
 			"token_path" = /obj/item/quest_token/blood_draw,
 			"params"     = list("target_options" = picked_races),
@@ -1456,7 +1456,7 @@ var/global/list/Q_WITNESS_EFFECTS = list(
 
 		witness_diffs[dn9] = list(
 			"diff"       = dn9,
-			"desc"       = "Use the Pharmacology Probe while the subject has any of these effects:<br>[effects_desc_txt]",
+			"desc"       = "Record the reaction while the target has any of these effects:<br>[effects_desc_txt]",
 			"reward"     = rew9,
 			"token_path" = /obj/item/quest_token/sermon_witness,
 			"params"     = list("target_options" = picked),
