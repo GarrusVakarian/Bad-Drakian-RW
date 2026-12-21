@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "Dragging a knotted partner now slows the dragger slightly instead of randomly stunning them."
