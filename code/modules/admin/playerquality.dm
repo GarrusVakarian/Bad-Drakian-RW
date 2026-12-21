@@ -162,8 +162,9 @@
 		theykey = selection
 	check_pq_menu(theykey)
 
-/proc/check_pq_menu(ckey)
-	if(!fexists("data/player_saves/[copytext(ckey,1,2)]/[ckey]/preferences.sav"))
+/proc/check_pq_menu(player_key)
+	var/ckey = ckey(player_key)
+	if(!ckey || !fexists("data/player_saves/[copytext(ckey,1,2)]/[ckey]/preferences.sav"))
 		to_chat(usr, span_boldwarning("User does not exist."))
 		return
 	var/popup_window_data = "<center>[ckey]</center>"
