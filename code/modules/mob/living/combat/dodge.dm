@@ -247,9 +247,7 @@
 		var/dist = (attacker.used_intent?.reach - get_dist(src, attacker)) - 1 //-1 because we already are in range and triggered this check to begin with.
 		if(dist > 0)
 			probclip += dist * 10
-		if(STALUC != attacker.STALUC)
-			var/lucmod = STALUC - attacker.STALUC
-			probclip += lucmod * 10
+		probclip += (attacker.STALUC - STALUC) * 10
 		if(prob(probclip) && IS && IU)
 			var/intdam = IS.max_blade_int ? INTEG_PARRY_DECAY : INTEG_PARRY_DECAY_NOSHARP
 			var/sharp_loss = SHARPNESS_ONHIT_DECAY

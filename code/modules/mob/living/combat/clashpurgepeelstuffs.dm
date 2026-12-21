@@ -109,40 +109,40 @@
 	//Weapon checks.
 	var/lengthdiff = IM.wlength - IU.wlength //The longer the weapon the better.
 	var/wieldeddiff = IM.wielded - IU.wielded //If ours is wielded but theirs is not.
-	var/weightdiff = (IM.wbalance < IU.wbalance) //If our weapon is heavy-balanced and theirs is not.
+	var/weightdiff = IU.wbalance - IM.wbalance //Lower balance is heavier.
 	var/wildcard = pick(-1,0,1)
 
-	var/list/wepdiffs = list(lengthdiff, wieldeddiff, weightdiff)
+	var/list/wepdiffs = list(lengthdiff, wieldeddiff, weightdiff, skilldiff)
 
-	var/prob_us = 0
-	var/prob_opp = 0
+	var/defender_chance = 0
+	var/attacker_chance = 0
 
 	//Stat checks only matter if their difference is 2 or more.
 	for(var/statdiff in statdiffs)
 		if(statdiff >= 2)
-			prob_us += 10
+			defender_chance += 10
 		else if(statdiff <= -2)
-			prob_opp += 10
+			attacker_chance += 10
 	
 	for(var/wepdiff in wepdiffs)
 		if(wepdiff > 0)
-			prob_us += 10
+			defender_chance += 10
 		else if(wepdiff < 0)
-			prob_opp += 10
+			attacker_chance += 10
 
 	//Wildcard modifier that can go either way or to neither.
 	if(wildcard > 0)
-		prob_us += 10
+		defender_chance += 10
 	else if(wildcard < 0 )
-		prob_opp += 10
+		attacker_chance += 10
 	
 	//Small bonus to the first one to strike in a Clash.
 	var/initiator_bonus = rand(5, 10)
-	prob_us += initiator_bonus
+	attacker_chance += initiator_bonus
 
 	if(has_duelist_ring() && HU.has_duelist_ring())
-		prob_us = max(prob_us, prob_opp)
-		prob_opp = max(prob_us, prob_opp)
+		defender_chance = max(defender_chance, attacker_chance)
+		attacker_chance = defender_chance
 
 	if((!instantloss && !instantwin) || (instantloss && instantwin))	//We are both using normal weapons OR we're both using memes. Either way, proceed as normal.
 		visible_message(span_boldwarning("[src] and [HU] clash!"))
@@ -153,19 +153,19 @@
 		S.set_up(1, 1, front)
 		S.start()
 		var/success
-		if(prob(prob_us))
+		if(prob(attacker_chance))
 			HU.play_overhead_indicator('icons/mob/overhead_effects.dmi', "clashtwo", 1 SECONDS, OBJ_LAYER, soundin = 'sound/combat/clash_disarm_us.ogg', y_offset = 24)
 			disarmed(IM)
 			Slowdown(5)
 			success = TRUE
-		if(prob(prob_opp))
+		if(prob(defender_chance))
 			HU.disarmed(IU)
 			HU.Slowdown(5)
 			play_overhead_indicator('icons/mob/overhead_effects.dmi', "clashtwo", 1 SECONDS, OBJ_LAYER, soundin = 'sound/combat/clash_disarm_opp.ogg', y_offset = 24)
 			success = TRUE
 		if(!success)
-			to_chat(src, span_warningbig("Draw! Opponent's chances were... [prob_opp]%"))
-			to_chat(HU, span_warningbig("Draw! Opponent's chances were... [prob_us]%"))
+			to_chat(src, span_warningbig("Draw! Opponent's chances were... [attacker_chance]%"))
+			to_chat(HU, span_warningbig("Draw! Opponent's chances were... [defender_chance]%"))
 			playsound(src, 'sound/combat/clash_draw.ogg', 100, TRUE)
 	else
 		if(instantloss)
