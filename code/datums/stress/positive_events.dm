@@ -454,7 +454,7 @@
 
 /datum/stressevent/guillotinekill
 	stressadd = -5
-	desc = span_green("A nice modern entertainmant.")
+	desc = span_green("Justice was served.")
 	timer = 10 MINUTES
 
 /datum/stressevent/gazeuponme

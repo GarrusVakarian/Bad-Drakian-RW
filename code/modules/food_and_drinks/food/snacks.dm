@@ -770,12 +770,27 @@ All foods are distributed among various categories. Use common sense.
 			trash = null
 			return
 
-/obj/item/reagent_containers/food/snacks/proc/update_snack_overlays(obj/item/reagent_containers/food/snacks/S)
+/obj/item/reagent_containers/food/snacks/proc/update_snack_overlays(obj/item/reagent_containers/food/snacks/source_snack)
 	cut_overlays()
-	var/mutable_appearance/filling = mutable_appearance(icon, "[initial(icon_state)]_filling")
+	var/filling_state = "[initial(icon_state)]_filling"
+	// A missing state would draw the icon file's unnamed placeholder sprite over the food
+	if(!icon_exists(icon, filling_state))
+		return
+	var/mutable_appearance/filling = mutable_appearance(icon, filling_state)
 	filling.color = filling_color
 
 	add_overlay(filling)
+
+/// Reserve room for seasonings and other additions before using the food up.
+/obj/item/reagent_containers/food/snacks/proc/added_reagent_volume()
+	. = 0
+	for(var/datum/reagent/ingredient as anything in reagents?.reagent_list)
+		. += max(0, ingredient.volume - list_reagents?[ingredient.type])
+
+/// Leave any extra amount of the same reagent intact.
+/obj/item/reagent_containers/food/snacks/proc/remove_natural_reagents()
+	for(var/natural_reagent in list_reagents)
+		reagents?.remove_reagent(natural_reagent, list_reagents[natural_reagent], safety = TRUE)
 
 // initialize_cooked_food() is called when microwaving the food
 /obj/item/reagent_containers/food/snacks/proc/initialize_cooked_food(obj/item/reagent_containers/food/snacks/S, cooking_efficiency = 1)

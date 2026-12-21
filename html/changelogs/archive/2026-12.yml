@@ -1498,3 +1498,21 @@
   - bugfix: Recipe icons now appear for matching recipes in the autosmither.
   - bugfix: "Player familiars now show \u201CFamiliar\u201D instead of \u201CUnassigned\u201D\
       \ on mouse-over."
+2026-12-21:
+  _Rarity:
+  - rscadd: Added cold-pot juicing, lemonade and bulk milling.
+  - bugfix: Fixed several frying pan, smoking, boiling and cooking interactions.
+  - bugfix: Fixed poisonous berries producing double poison when juiced.
+  - bugfix: Fixed honey extraction, wine aging and invalid drink preferences.
+  - image: Fixed inventory outlines appearing on food in frying pans and restored
+      the sliced tomato sprite.
+  - bugfix: Needles can once again repair belts, satchels, whips, sheaths and other
+      sewable items.
+  - bugfix: Weak intent now reduces bite and chewing damage by 80%.
+  - qol: Removed forced witness emotes during guillotine executions and updated their
+      stress descriptions.
+  - bugfix: Repeated chalk examines no longer build up duplicate uses text.
+  - qol: Nude Sleepers can now sleep while wearing an unbound cursed collar.
+  mypingishuge:
+  - bugfix: Right-clicking a loaded anvil lets you change recipes again.
+  - rscadd: Right-click a loaded artificer table to change recipes.

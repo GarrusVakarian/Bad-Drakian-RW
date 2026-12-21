@@ -28,6 +28,10 @@
 	if(!culinary_preferences)
 		culinary_preferences = list()
 
+	for(var/key in list(CULINARY_FAVOURITE_DRINK, CULINARY_HATED_DRINK))
+		if(is_drink_category(culinary_preferences[key]))
+			culinary_preferences[key] = null
+
 	if(!culinary_preferences[CULINARY_FAVOURITE_FOOD])
 		culinary_preferences[CULINARY_FAVOURITE_FOOD] = get_default_food()
 
@@ -88,7 +92,7 @@
 		if("confirm_drink")
 			var/drink_type = text2path(href_list["drink_type"])
 			var/preference_type = href_list["preference_type"]
-			if(ispath(drink_type, /datum/reagent/consumable))
+			if(ispath(drink_type, /datum/reagent/consumable) && !is_drink_category(drink_type))
 				var/opposite_preference = (preference_type == CULINARY_FAVOURITE_DRINK) ? CULINARY_HATED_DRINK : CULINARY_FAVOURITE_DRINK
 				if(culinary_preferences[opposite_preference] == drink_type)
 					to_chat(user, span_warning("You can't set the same drink as both favorite and hated!"))

@@ -148,16 +148,7 @@ SUBSYSTEM_DEF(cooking)
 	var/datum/food_recipe/best_recipe
 	var/best_score = 0
 	for(var/datum/food_recipe/recipe as anything in recipe_index[base_type])
-		var/first_req = recipe.ingredients[1]
-		var/score = 0
-		if(ispath(first_req, /datum/reagent))
-			var/amt = recipe.ingredients[first_req]
-			if(ingredient_reagents?.has_reagent(first_req, amt))
-				score = 1
-		else
-			for(var/option in (islist(first_req) ? first_req : list(first_req)))
-				if(ispath(ingredient_type, option))
-					score = max(score, length("[option]"))
+		var/score = recipe.step_match_type(1, ingredient_type, ingredient_reagents)
 		if(score > best_score)
 			best_recipe = recipe
 			best_score = score
