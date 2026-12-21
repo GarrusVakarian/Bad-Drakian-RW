@@ -1,0 +1,8 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - rscadd: "Added cold-pot juicing, lemonade and bulk milling."
+  - bugfix: "Fixed several frying pan, smoking, boiling and cooking interactions."
+  - bugfix: "Fixed poisonous berries producing double poison when juiced."
+  - bugfix: "Fixed honey extraction, wine aging and invalid drink preferences."
+  - image: "Fixed inventory outlines appearing on food in frying pans and restored the sliced tomato sprite."
