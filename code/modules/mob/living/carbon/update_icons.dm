@@ -101,7 +101,7 @@
 	START_PROCESSING(SSiconupdates, src)
 
 /// Process all pending icon updates in a single batch
-/mob/living/carbon/proc/process_pending_icon_updates()
+/mob/living/carbon/proc/process_pending_icon_updates(datum/controller/subsystem/processing/iconupdates/metrics)
 	if(!pending_icon_updates)
 		return
 	var/updates = pending_icon_updates
@@ -111,7 +111,10 @@
 	if(updates & PENDING_UPDATE_BODY)
 		update_body_parts()
 	if(updates & PENDING_UPDATE_HAIR)
+		var/start_hair = TICK_USAGE_REAL
 		update_hair()
+		if(metrics)
+			metrics.hair_ms = TICK_USAGE_TO_MS(start_hair)
 	if(updates & PENDING_UPDATE_DAMAGE)
 		update_damage_overlays()
 	if(updates & PENDING_UPDATE_INV_HANDS)
@@ -123,17 +126,32 @@
 	if(updates & PENDING_UPDATE_INV_HEAD)
 		update_inv_head_real()
 	if(updates & PENDING_UPDATE_INV_BELT)
+		var/start_belt = TICK_USAGE_REAL
 		update_inv_belt_real()
+		if(metrics)
+			metrics.belt_ms = TICK_USAGE_TO_MS(start_belt)
 	if(updates & PENDING_UPDATE_INV_BACK)
+		var/start_back = TICK_USAGE_REAL
 		update_inv_back_real()
+		if(metrics)
+			metrics.back_ms = TICK_USAGE_TO_MS(start_back)
 	if(updates & PENDING_UPDATE_INV_ARMOR)
+		var/start_armor = TICK_USAGE_REAL
 		update_inv_armor_real()
+		if(metrics)
+			metrics.armor_ms = TICK_USAGE_TO_MS(start_armor)
 	if(updates & PENDING_UPDATE_INV_SHIRT)
+		var/start_shirt = TICK_USAGE_REAL
 		update_inv_shirt_real()
+		if(metrics)
+			metrics.shirt_ms = TICK_USAGE_TO_MS(start_shirt)
 	if(updates & PENDING_UPDATE_INV_PANTS)
 		update_inv_pants_real()
 	if(updates & PENDING_UPDATE_INV_CLOAK)
+		var/start_cloak = TICK_USAGE_REAL
 		update_inv_cloak_real()
+		if(metrics)
+			metrics.cloak_ms = TICK_USAGE_TO_MS(start_cloak)
 	resume_overlay_vision_updates()
 
 // Base implementations for carbon mobs - these are just stubs in case someone makes a non-human carbon mob some day

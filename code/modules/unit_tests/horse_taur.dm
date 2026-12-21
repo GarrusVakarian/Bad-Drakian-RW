@@ -329,6 +329,28 @@
 	TEST_ASSERT_NULL(detail_north.GetPixel(16, 10), "Armor details must not bypass the body's north occlusion.")
 	var/icon/original_north = icon(source.icon, "", NORTH)
 	TEST_ASSERT_NOTNULL(original_north.GetPixel(16, 10), "Clipping must not mutate the shared original icon.")
+	// Only pixels are shared. A second wearer must keep their own dye and offsets.
+	var/mob/living/carbon/human/other_wearer = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	other_wearer.Taurize(/obj/item/bodypart/taur/equine)
+	var/obj/item/bodypart/taur/equine/other_horse = other_wearer.get_taur_tail()
+	var/mutable_appearance/dyed = mutable_appearance(source.icon)
+	dyed.color = "#aa1122"
+	var/list/second = list(dyed)
+	var/hits_before = SSiconupdates.horse_cache_hits
+	other_horse.occlude_north_clothing(second)
+	TEST_ASSERT_EQUAL(SSiconupdates.horse_cache_hits, hits_before + 1, "Identical horse masks should reuse the same pixels.")
+	var/mutable_appearance/reused = second[1]
+	TEST_ASSERT_EQUAL(reused.color, dyed.color, "The cached pixels must keep the second wearer's dye.")
+	TEST_ASSERT_EQUAL(length(reused.overlays), 0, "The first wearer's details must not leak to the second.")
+	var/icon/reused_north = icon(reused.icon, "", NORTH)
+	TEST_ASSERT_NULL(reused_north.GetPixel(16, 10), "Cached clothing must remain clipped.")
+	dyed.pixel_y = 18
+	second = list(dyed)
+	other_horse.occlude_north_clothing(second)
+	var/mutable_appearance/raised = second[1]
+	var/icon/raised_north = icon(raised.icon, "", NORTH)
+	TEST_ASSERT_NOTNULL(raised_north.GetPixel(16, 10), "A shifted garment must use its own mask.")
+	TEST_ASSERT_NULL(clipped_north.GetPixel(16, 10), "Moving a second garment must not change the original.")
 	human.Taurize(/obj/item/bodypart/taur/horse)
 	human.update_inv_armor_real()
 	var/list/saiga = human.overlays_standing[ARMOR_LAYER]
