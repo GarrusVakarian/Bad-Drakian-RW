@@ -491,6 +491,9 @@
 	var/creation_time
 	var/fruit_doubled = FALSE
 
+/obj/structure/eoran_pomegranate_tree/park
+	aura_range = 1
+
 /obj/structure/eoran_pomegranate_tree/proc/get_farming_skill(mob/user)
 	return user.get_skill_level(/datum/skill/labor/farming)
 
@@ -529,7 +532,7 @@
 			to_chat(user, span_warning("Covering the tree in additional ash seems to anger it, leaves flare out and the ash flutters to the floor. The aura is renewed."))
 			qdel(I)
 			ash_offered = FALSE
-			aura_range = 7
+			aura_range = initial(aura_range)
 			return TRUE
 
 		qdel(I)
@@ -661,7 +664,7 @@
 /obj/structure/eoran_pomegranate_tree/take_damage(damage_amount, damage_type = BRUTE, damage_flag = "", sound_effect = TRUE, attack_dir, armor_penetration = 0)
 	if(ash_offered)
 		ash_offered = FALSE
-		aura_range = 7
+		aura_range = initial(aura_range)
 		visible_message(span_notice("The tree shudders as it is harmmed, ash previously covering the leaves is shaken off, and the aura ignites once more."))
 	else
 		visible_message(span_notice("The tree shudders as it is harmed. You feel dread emanating from it."))
