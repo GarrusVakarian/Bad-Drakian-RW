@@ -16,6 +16,7 @@
 		STATKEY_PER = 2,//You're on a budget here, buddy! Stab sure, stab often!
 	)
 	subclass_skills = list(
+		/datum/skill/combat/polearms = SKILL_LEVEL_EXPERT,//SWING THAT THING.
 		/datum/skill/combat/wrestling = SKILL_LEVEL_EXPERT,//OR THOSE ARMS, I GUESS.
 		/datum/skill/combat/unarmed = SKILL_LEVEL_JOURNEYMAN,
 		/datum/skill/combat/knives = SKILL_LEVEL_JOURNEYMAN,
@@ -52,10 +53,8 @@
 		H.set_blindness(0)
 		switch(weapon_choice)
 			if("Pike")
-				H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = /obj/item/rogueweapon/spear/keep_standard
 			if("Poleaxe")
-				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = /obj/item/rogueweapon/spear/keep_standard/poleaxe
 
 //These are really hacky, but it works.
