@@ -1637,3 +1637,17 @@
       even when you leave an empty floor behind.
   - balance: "Unarmed chokes deal more oxygen damage at 1\u201314 STR and less at\
       \ 15\u201319 STR. They reach maximum damage at 20 STR."
+  - rscadd: Paladins of the Ten and Inhumen can choose Warpriest for T2 Orthodox or
+      Eclectic miracles, Missionary garb and an iron haubergeon in exchange for their
+      hauberk and Heavy Armor Training. Warpriests start on Parry.
+  - bugfix: Paladin Crusaders receive a greatweapon strap for their silver spear or
+      silver greatflail, even when they also choose a regular spear.
+  - map: Replaced the burnt tree behind the park bench on Neuhill and Smollhill with
+      an Eoran pomegranate tree whose aura reaches two tiles.
+  - qol: Examine any Eoran pomegranate tree and expand Mechanics to learn how to tend
+      it and how far its aura reaches.
+  - image: Wild-Kin, Critterkin, Half-Kin, Revenants, Oozes and Constructs gain 13
+      taur options with matching markings and barding where available.
+  - image: Lamias gain Fat Naga, Alt Naga Tailmaw and Tentacle Body Alt.
+  - bugfix: Failing a Tight Grab roll leaves your grip passive.
+  - balance: You can no longer throw someone who has you in a tight grab.
