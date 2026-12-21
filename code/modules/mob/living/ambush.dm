@@ -54,7 +54,7 @@ GLOBAL_VAR_INIT(ambush_mobconsider_cooldown, 2 MINUTES) // Cooldown for each ind
 #ifdef MATURESERVER
 	if(ishuman(src))
 		var/mob/living/carbon/human/M = src
-		if(M?.sexcon.current_action && !M?.sexcon.desire_stop) // if we're fucking in the bushes, don't spawn ambush
+		if(length(M?.sexcon?.get_outgoing_panel_actions())) // if we're fucking in the bushes, don't spawn ambush
 			return FALSE
 #endif
 	var/victims = 1

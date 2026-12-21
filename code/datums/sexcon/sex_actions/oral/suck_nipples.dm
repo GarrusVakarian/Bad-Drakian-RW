@@ -7,12 +7,12 @@
 /datum/sex_action/suck_nipples/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] starts sucking [target]'s nipples..."))
 
-/datum/sex_action/suck_nipples/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] sucks [target]'s nipples..."))
-	user.sexcon.oralcourse_noise(user)
+/datum/sex_action/suck_nipples/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
+	user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] sucks [target]'s nipples..."), action_controller = action_controller)
+	action_controller.oralcourse_noise(user)
 
-	user.sexcon.perform_sex_action(target, 1, 3, TRUE)
-	target.sexcon.handle_passive_ejaculation()
+	action_controller.perform_sex_action(target, 1, 3, TRUE)
+	target.sexcon.handle_passive_ejaculation(subtle = action_controller.do_subtle_action)
 
 	if(!target.client?.prefs?.milkable)
 		return
@@ -33,7 +33,7 @@
 /datum/sex_action/suck_nipples/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] stops sucking [target]'s nipples ..."))
 
-/datum/sex_action/suck_nipples/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user.sexcon.finished_check())
+/datum/sex_action/suck_nipples/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	if(action_controller.finished_check())
 		return TRUE
 	return FALSE

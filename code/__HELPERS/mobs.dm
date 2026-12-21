@@ -326,13 +326,14 @@ GLOBAL_LIST_EMPTY(species_list)
 		qdel(progbar)
 
 /// do_after copypasta but you can move
-/proc/move_after(mob/user, delay, needhand = 1, atom/target = null, progress = 1, datum/callback/extra_checks = null, same_direction = FALSE)
-	if(!user)
+/proc/move_after(mob/user, delay, needhand = 1, atom/target = null, progress = 1, datum/callback/extra_checks = null, same_direction = FALSE, use_action_lock = TRUE)
+	if(!user || (!use_action_lock && !extra_checks))
 		return 0
 
-	if(user.doing)
+	if(use_action_lock && user.doing)
 		return 0
-	user.doing = 1
+	if(use_action_lock)
+		user.doing = 1
 
 	var/atom/Tloc = null
 	if(target && !isturf(target))
@@ -395,7 +396,8 @@ GLOBAL_LIST_EMPTY(species_list)
 			if(user.get_active_held_item() != holding)
 				. = 0
 				break
-	user.doing = 0
+	if(use_action_lock)
+		user.doing = 0
 	if (progress)
 		qdel(progbar)
 

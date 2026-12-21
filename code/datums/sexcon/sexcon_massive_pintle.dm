@@ -64,14 +64,11 @@ GLOBAL_LIST_INIT(massive_pintle_mouth_panic_lines, list(
 
 /// TRUE if anyone near us is riding or sucking our cock right now.
 /datum/sex_controller/proc/is_pintle_occupied()
-	var/list/nearby = range(1, user)
-	if(!isturf(user.loc))
-		nearby |= user.loc.contents
-	for(var/mob/living/carbon/human/partner in nearby)
-		if(partner == user)
+	for(var/datum/sex_controller/slot in panel_triumph_actions)
+		if(slot.target != user || !slot.current_action || slot.desire_stop)
 			continue
-		var/datum/sex_action/their_act = partner.sexcon?.get_action_towards(user)
-		if(their_act?.is_cock_penetration(cock_on_target = TRUE))
+		var/datum/sex_action/incoming = SEX_ACTION(slot.current_action)
+		if(incoming.is_cock_penetration(cock_on_target = TRUE))
 			return TRUE
 	return FALSE
 
@@ -86,7 +83,7 @@ GLOBAL_LIST_INIT(massive_pintle_mouth_panic_lines, list(
 		return FALSE
 	// Already knotted together: it's inside, so it clearly fits.
 	var/mob/living/carbon/human/owner = receiver == target ? user : target
-	if(owner.sexcon.knotted_status == KNOTTED_AS_TOP && owner.sexcon.knotted_recipient == receiver)
+	if(owner.sexcon.get_outgoing_knot(receiver))
 		return FALSE
 	if(!prob(MASSIVE_PENIS_INSERT_FAIL_CHANCE))
 		return FALSE
@@ -108,9 +105,9 @@ GLOBAL_LIST_INIT(massive_pintle_mouth_panic_lines, list(
 		return
 	// If we're riding/sucking and our partner is also thrusting a massive pintle into us, let their loop roll the lines so we don't get them twice.
 	if(receiver == user)
-		var/datum/sex_controller/partner_sexcon = target.sexcon
-		if(partner_sexcon?.get_massive_pintle_receiver(partner_sexcon.get_action_towards(user)) == user)
-			return
+		for(var/datum/sex_controller/slot in user.sexcon.panel_triumph_actions)
+			if(slot.user == target && slot.current_action && slot.get_massive_pintle_receiver(SEX_ACTION(slot.current_action)) == user)
+				return
 	var/rough = force >= SEX_FORCE_HIGH
 	if(!prob(rough ? MASSIVE_PENIS_ROUGH_LINE_CHANCE : MASSIVE_PENIS_LINE_CHANCE))
 		return
