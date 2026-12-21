@@ -10,7 +10,7 @@
 	item_state = "cursed_collar"
 	w_class = WEIGHT_CLASS_SMALL
 	slot_flags = ITEM_SLOT_NECK
-	allowed_race = list(CLOTHED_RACE_PATHS, /datum/species/gnoll, /datum/species/familiar)
+	allowed_race = COLLAR_RACES_TYPES
 	body_parts_covered = NECK
 	resistance_flags = INDESTRUCTIBLE
 	leashable = TRUE
