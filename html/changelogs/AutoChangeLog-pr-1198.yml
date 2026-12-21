@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - admin: "Added a round log for slow icon updates and a summary of the worst spike."
+  - code_imp: "Reduced unnecessary work when temporary images expire together."
