@@ -14,6 +14,7 @@
 	body_parts_covered = NECK
 	resistance_flags = INDESTRUCTIBLE
 	leashable = TRUE
+	nudist_approved = TRUE
 	var/mob/living/carbon/human/victim = null
 	var/datum/mind/collar_master = null
 	var/silenced = FALSE
