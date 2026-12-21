@@ -1635,3 +1635,5 @@
   - bugfix: Shoes and tied laces show over padded chausses and hosen when facing sideways.
   - bugfix: Primordials and other summons on Follow can follow you up and down stairs,
       even when you leave an empty floor behind.
+  - balance: "Unarmed chokes deal more oxygen damage at 1\u201314 STR and less at\
+      \ 15\u201319 STR. They reach maximum damage at 20 STR."
