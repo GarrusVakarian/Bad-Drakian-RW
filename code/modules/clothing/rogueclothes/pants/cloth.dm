@@ -99,6 +99,7 @@
 	sleeved = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_pants.dmi'
 
 /obj/item/clothing/under/roguetown/tights/hose
+	shoes_over_legs = TRUE
 	name = "cloth hosen"
 	alternate_left_sleeve_detail = TRUE
 	icon_state = "hose"
@@ -137,6 +138,7 @@
 
 
 /obj/item/clothing/under/roguetown/tights/clothlegs
+	shoes_over_legs = TRUE
 	name = "padded chausses"
 	alternate_left_sleeve_detail = TRUE
 	render_ground_detail_colors = TRUE

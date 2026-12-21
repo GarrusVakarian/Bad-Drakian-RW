@@ -680,6 +680,9 @@ There are several things that need to be remembered:
 	return
 
 
+/// Draw order only. Footwear always stays in the SHOES_LAYER cache slot.
+/mob/living/carbon/human/var/tmp/shoe_layer = SHOES_LAYER
+
 /mob/living/carbon/human/update_inv_shoes()
 	queue_icon_update(PENDING_UPDATE_INV_SHOES)
 
@@ -709,9 +712,9 @@ There are several things that need to be remembered:
 		var/mutable_appearance/shoes_overlay
 		racecustom = get_custom_clothing_id()
 		if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
-			shoes_overlay = visible_footwear.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
+			shoes_overlay = visible_footwear.build_worn_icon(default_layer = shoe_layer, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 		else
-			shoes_overlay = visible_footwear.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = footindex, clip_mask = c_mask)
+			shoes_overlay = visible_footwear.build_worn_icon(default_layer = shoe_layer, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = footindex, clip_mask = c_mask)
 
 		if(OFFSET_SHOES in dna.species.offset_features)
 			shoes_overlay.pixel_x += dna.species.offset_features[OFFSET_SHOES][1]
@@ -720,7 +723,7 @@ There are several things that need to be remembered:
 		if(visible_footwear == shoes)
 			laces = has_status_effect(/datum/status_effect/tied_laces)
 		if(laces)
-			overlays_standing[SHOES_LAYER] = list(shoes_overlay, laces.get_overlay())
+			overlays_standing[SHOES_LAYER] = list(shoes_overlay, laces.get_overlay(shoe_layer))
 		else
 			overlays_standing[SHOES_LAYER] = shoes_overlay
 
@@ -1623,6 +1626,24 @@ There are several things that need to be remembered:
 	queue_icon_update(PENDING_UPDATE_INV_PANTS)
 
 /mob/living/carbon/human/update_inv_pants_real()
+	// Fit shoes between fitted cosmetics (+0.002) and other outer garments (+0.01).
+	var/new_shoe_layer = SHOES_LAYER
+	var/obj/item/clothing/under/roguetown/pants = wear_pants
+	if(istype(pants))
+		var/show_over_pants = pants.shoes_over_legs
+		for(var/obj/item/clothing/under/roguetown/cosmetic in pants)
+			if(cosmetic.shoes_over_legs)
+				show_over_pants = TRUE
+				break
+			if(pants.hide_base)
+				show_over_pants = FALSE
+		if(show_over_pants)
+			new_shoe_layer = LEGSLEEVE_LAYER - 0.005
+	if(shoe_layer != new_shoe_layer)
+		shoe_layer = new_shoe_layer
+		if(overlays_standing[SHOES_LAYER])
+			update_inv_shoes_real()
+
 	remove_overlay(PANTS_LAYER)
 	remove_overlay(LEGSLEEVE_LAYER)
 
@@ -2140,7 +2161,9 @@ generate/load female uniform sprites matching all previously decided variables
 				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
 					if(!thing.sleeved || istype(thing, /obj/item/clothing/undergarment))
 						continue
-					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					var/obj/item/clothing/under/roguetown/cosmetic = thing
+					var/offset = (istype(cosmetic) && cosmetic.shoes_over_legs) ? 0.002 : 0.01
+					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - offset)
 					if(extra_sleeves)
 						sleeves += extra_sleeves
 	if(istype(I, /obj/item/clothing/shoes))

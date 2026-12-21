@@ -103,8 +103,8 @@
 	playsound(src, "bodyfall", 80, TRUE)
 	Knockdown(2 SECONDS)
 
-/datum/status_effect/tied_laces/proc/get_overlay()
-	var/mutable_appearance/laces = mutable_appearance('icons/roguetown/mob/tiedlaces.dmi', "tiedlaces", -(SHOES_LAYER - 0.1))
+/datum/status_effect/tied_laces/proc/get_overlay(shoe_layer = SHOES_LAYER)
+	var/mutable_appearance/laces = mutable_appearance('icons/roguetown/mob/tiedlaces.dmi', "tiedlaces", -shoe_layer + (shoe_layer == SHOES_LAYER ? 0.1 : 0.002))
 	var/mob/living/carbon/human/H = owner
 	if(istype(H) && H.dna?.species && (OFFSET_SHOES in H.dna.species.offset_features))
 		laces.pixel_x += H.dna.species.offset_features[OFFSET_SHOES][1]
