@@ -24,14 +24,6 @@
 				return
 			if(user.pulling != L)
 				return
-			if(L.butcher_results)
-				for(var/item in L.butcher_results)
-					if(ispath(item, /obj/item/reagent_containers/food/snacks))
-						L.butcher_results[item] += 1
-			if(L.guaranteed_butcher_results)
-				for(var/item in L.guaranteed_butcher_results)
-					if(ispath(item, /obj/item/reagent_containers/food/snacks))
-						L.guaranteed_butcher_results[item] += 1
 			playsound(src.loc, 'sound/foley/butcher.ogg', 25, TRUE)
 			L.visible_message(span_danger("[user] hangs [L] on [src]!"), span_danger("[user] hangs you on [src]]!"))
 			L.forceMove(drop_location())
@@ -40,15 +32,6 @@
 			L.adjustBruteLoss(30)
 			L.setDir(2)
 			buckle_mob(L, force=1)
-			var/matrix/rot = matrix(L.transform)
-			if(ispath(L, /mob/living/simple_animal))
-				rot.Turn(90)
-				animate(L, transform = rot, time = 3)
-			else
-				rot.Turn(180)
-				animate(L, transform = rot, time = 3)
-			L.pixel_y = 0
-			L.pixel_x = 0
 	else if (has_buckled_mobs())
 		for(var/mob/living/L in buckled_mobs)
 			user_unbuckle_mob(L, user)
@@ -83,7 +66,28 @@
 				return
 		release_mob(M)
 
-/obj/structure/meathook/proc/release_mob(mob/living/M)
+/obj/structure/meathook/post_buckle_mob(mob/living/L)
+	. = ..()
+	if(L.butcher_results)
+		for(var/item in L.butcher_results)
+			if(ispath(item, /obj/item/reagent_containers/food/snacks))
+				L.butcher_results[item] += 1
+	if(L.guaranteed_butcher_results)
+		for(var/item in L.guaranteed_butcher_results)
+			if(ispath(item, /obj/item/reagent_containers/food/snacks))
+				L.guaranteed_butcher_results[item] += 1
+	var/matrix/rot = matrix(L.transform)
+	if(ispath(L, /mob/living/simple_animal))
+		rot.Turn(90)
+		animate(L, transform = rot, time = 3)
+	else
+		rot.Turn(180)
+		animate(L, transform = rot, time = 3)
+	L.pixel_y = 0
+	L.pixel_x = 0
+
+/obj/structure/meathook/post_unbuckle_mob(mob/living/M)
+	. = ..()
 	if(M.butcher_results)
 		for(var/item in M.butcher_results)
 			if(ispath(item, /obj/item/reagent_containers/food/snacks))
@@ -99,8 +103,12 @@
 	else
 		rot.Turn(180)
 		animate(M, transform = rot, time = 3)
-	M.pixel_y = 0
-	M.pixel_x = 0
+	M.pixel_y = M.get_standard_pixel_y_offset(M.lying)
+	M.pixel_x = M.get_standard_pixel_x_offset(M.lying)
+
+/obj/structure/meathook/proc/release_mob(mob/living/M)
+	if(M.buckled != src)
+		return
 	M.adjustBruteLoss(30)
 	src.visible_message(span_danger("[M] falls free of [src]!"))
 	unbuckle_mob(M,force=1)
