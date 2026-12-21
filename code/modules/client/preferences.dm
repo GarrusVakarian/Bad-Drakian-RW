@@ -660,6 +660,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/loaded_preferences_successfully = load_preferences()
 	if(is_new_preferences_account && !loaded_preferences_successfully)
 		if(path)
+			masked_examine = TRUE
 			content_toggles_intro = "pending"
 			vice_onboarding = "pending"
 		acknowledge_current_character_sheet_features()
@@ -740,6 +741,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	return !!(oviposition_content && accept_egg_implantation)
 
 /datum/preferences/proc/has_customized_content_toggles()
+	// Accounts with onboarding track dismissal explicitly. Only infer it for legacy saves.
+	if(content_toggles_intro)
+		return FALSE
 	// Match the account preferences exposed by the toggles menu, ignoring unrelated character choices.
 	var/static/list/boolean_settings = list(
 		"oviposition_content",
