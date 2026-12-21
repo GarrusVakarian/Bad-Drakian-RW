@@ -1508,6 +1508,8 @@
   - map: Added basement to low-town smithy on Smollhill.
   - map: Reduced size of the second floor of the low-town smithy on Smollhill and
       Neuhill.
+  JackSage:
+  - qol: Allowed Necrans to exceed the 2 RPH (revives per hour) speed limit.
   _Rarity:
   - rscadd: Added cold-pot juicing, lemonade and bulk milling.
   - bugfix: Fixed several frying pan, smoking, boiling and cooking interactions.
@@ -1677,3 +1679,4 @@
       ads when transforming and get their original ad back when they revert.
   - rscadd: Pick optional tags for your temporary and permanent roleplay ads.
   - qol: You can reopen an unanswered ghost role offer from chat until it expires.
+  - bugfix: Jumping over a lit hearth or wooden spit no longer sets you on fire.

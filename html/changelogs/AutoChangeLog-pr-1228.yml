@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Jumping over a lit hearth or wooden spit no longer sets you on fire."
