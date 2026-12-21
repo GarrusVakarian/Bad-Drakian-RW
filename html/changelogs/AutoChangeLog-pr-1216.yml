@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Shoes and tied laces show over padded chausses and hosen when facing sideways."
