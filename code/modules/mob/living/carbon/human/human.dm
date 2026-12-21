@@ -1539,6 +1539,7 @@
 			form_voice_color = gnoll.gnoll_voice_color
 			dna.species.apply_villain_drain_preference(src, dna.species, prefs, GNOLL_DRAIN_ENERGY)
 			roleplay_ad = gnoll.roleplay_ad
+			roleplay_ad_tags = gnoll.roleplay_ad_tags
 			saved_name = gnoll.ensure_gnoll_name()
 		if(/datum/preferences/form_customization/dragon)
 			var/datum/preferences/form_customization/dragon/dragon = form

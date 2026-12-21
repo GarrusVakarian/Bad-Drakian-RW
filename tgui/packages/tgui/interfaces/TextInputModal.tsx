@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react';
+import { useRef, useState } from 'react';
 import { useBackend } from 'tgui/backend';
 import { Window } from 'tgui/layouts';
 import { Box, Section, Stack, TextArea } from 'tgui-core/components';
@@ -10,6 +10,8 @@ import { Loader } from './common/Loader';
 
 type TextInputData = {
   count_unicode_characters?: BooleanLike;
+  roleplay_tags?: string[];
+  selected_tags?: number;
   large_buttons: boolean;
   max_length: number;
   message: string;
@@ -61,6 +63,7 @@ export const TextInputModal = (props) => {
   } = data;
 
   // Only initialize input from placeholder on first mount
+  const [tags, setTags] = useState(data.selected_tags ?? 0);
   const initialInput = useRef(placeholder || '');
   const [input, setInput] = useState(initialInput.current);
   const inputLength = count_unicode_characters
@@ -95,13 +98,20 @@ export const TextInputModal = (props) => {
   if (bigmodal) windowHeight = 500;
   const windowWidth = bigmodal ? 530 : multiline ? 425 : 325;
 
+  function submit() {
+    act(
+      'submit',
+      data.roleplay_tags ? { entry: input, tags } : { entry: input },
+    );
+  }
+
   function handleKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     if (
       event.key === KEY.Enter &&
       (!visualMultiline || !event.shiftKey) &&
       !overLimit
     ) {
-      act('submit', { entry: input });
+      submit();
     }
     if (isEscape(event.key)) {
       act('cancel');
@@ -124,6 +134,15 @@ export const TextInputModal = (props) => {
             <Stack.Item>
               <Box color="label">{message}</Box>
             </Stack.Item>
+            {data.roleplay_tags && (
+              <Stack.Item>
+                <RoleplayTags
+                  labels={data.roleplay_tags}
+                  mask={tags}
+                  onChange={setTags}
+                />
+              </Stack.Item>
+            )}
             <Stack.Item grow>
               {/* height:100% propagates the Stack.Item's grown height down to the TextArea */}
               <div
@@ -159,6 +178,9 @@ export const TextInputModal = (props) => {
             <Stack.Item>
               <InputButtons
                 disabled={overLimit}
+                on_submit={submit}
+                submitLabel={data.roleplay_tags ? 'Save' : undefined}
+                cancelLabel={data.roleplay_tags ? 'Cancel' : undefined}
                 input={input}
                 message={
                   count_unicode_characters && max_length
@@ -173,3 +195,93 @@ export const TextInputModal = (props) => {
     </Window>
   );
 };
+
+function RoleplayTags({
+  labels,
+  mask,
+  onChange,
+}: {
+  labels: string[];
+  mask: number;
+  onChange: (mask: number) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const selected = labels.filter((_, i) => mask & (1 << i));
+  return (
+    <div
+      style={{ position: 'relative', zIndex: 2 }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          setOpen(false);
+        }
+      }}
+      onKeyDown={(event) => {
+        if (isEscape(event.key) && open) {
+          event.stopPropagation();
+          setOpen(false);
+        } else if (event.key === KEY.Enter) {
+          event.stopPropagation();
+        }
+      }}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        className="Button Button--fluid"
+        style={{
+          width: '100%',
+          background: '#401714',
+          border: '1px solid #75554e',
+          color: '#efddcb',
+          padding: '4px 6px',
+          textAlign: 'left',
+          height: 'auto',
+          whiteSpace: 'normal',
+        }}
+        onClick={() => setOpen(!open)}
+      >
+        <span style={{ float: 'right' }}>{open ? '▲' : '▼'}</span>
+        Tags: {selected.join(', ') || 'Select tags...'}
+      </button>
+      {open && (
+        <div
+          style={{
+            position: 'absolute',
+            top: '100%',
+            left: 0,
+            right: 0,
+            background: '#211817',
+            border: '1px solid #75554e',
+            maxHeight: '50vh',
+            overflowY: 'auto',
+          }}
+        >
+          {labels.map((label, i) => (
+            <label
+              key={label}
+              // Keep focus inside the menu until the label forwards its click.
+              onMouseDown={(event) => {
+                if (event.target === event.currentTarget) {
+                  event.preventDefault();
+                }
+              }}
+              style={{
+                display: 'block',
+                padding: '2px 6px',
+                color: '#efddcb',
+                cursor: 'pointer',
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={!!(mask & (1 << i))}
+                onChange={() => onChange(mask ^ (1 << i))}
+              />{' '}
+              {label}
+            </label>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
