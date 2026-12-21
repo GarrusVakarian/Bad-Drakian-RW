@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Carrying someone on your shoulder with a tight grip now lets you move as fast as with a soft grip."
+  - spellcheck: "Fixed the ellipses in the shoulder and back lift messages."
