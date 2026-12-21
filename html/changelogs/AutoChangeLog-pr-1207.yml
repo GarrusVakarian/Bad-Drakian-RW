@@ -1,0 +1,5 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - map: "Added basement to low-town smithy on Smollhill."
+  - map: "Reduced size of the second floor of the low-town smithy on Smollhill and Neuhill."
