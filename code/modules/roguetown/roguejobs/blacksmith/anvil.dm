@@ -22,6 +22,11 @@
 	if(current_workpiece && hott)
 		. += span_warning("[current_workpiece] is too hot to touch.")
 
+// Right-click reaches the machinery UI even when hammer strikes resume an active recipe.
+/obj/machinery/anvil/ui_interact(mob/living/user, datum/tgui/ui)
+	if(isliving(user) && current_workpiece)
+		user.open_station_crafting(src, current_workpiece)
+
 /obj/machinery/anvil/attackby(obj/item/W, mob/living/user, params)
 	if(istype(W, /obj/item/rogueweapon/tongs))
 		var/obj/item/rogueweapon/tongs/T = W

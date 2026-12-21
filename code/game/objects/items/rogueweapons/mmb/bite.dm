@@ -57,9 +57,15 @@
 /mob/living/onbite(mob/living/carbon/human/user)
 	return
 
-// Initial bite on target
-// src is the target
-///Initial bite on target
+/mob/living/proc/get_bite_damage(chewing = FALSE)
+	var/damage = chewing ? get_punch_dmg() : STASTR / 2
+	if(HAS_TRAIT(src, TRAIT_STRONGBITE))
+		damage *= 2
+	if(istype(rmb_intent, /datum/rmb_intent/weak))
+		damage *= WEAK_STANCE_DMG_MULT
+	return damage
+
+/// Initial bite on target
 /mob/living/carbon/onbite(mob/living/carbon/human/user)
 	if(HAS_TRAIT(user, TRAIT_PACIFISM))
 		to_chat(user, span_warning("I don't want to harm [src]!"))
@@ -93,9 +99,7 @@
 	user.do_attack_animation(src, "bite")
 	playsound(user, 'sound/gore/flesh_eat_01.ogg', 100)
 	var/nodmg = FALSE
-	var/dam2do = 10*(user.STASTR/20)
-	if(HAS_TRAIT(user, TRAIT_STRONGBITE))
-		dam2do *= 2
+	var/dam2do = user.get_bite_damage()
 	if(!HAS_TRAIT(user, TRAIT_STRONGBITE))
 		if(!affecting.has_wound(/datum/wound/bite))
 			nodmg = TRUE
@@ -277,9 +281,7 @@
 	user.break_invisibility()
 	var/mob/living/carbon/C = grabbed
 	var/armor_block = C.run_armor_check(sublimb_grabbed, d_type, armor_penetration = BLUNT_DEFAULT_PENFACTOR)
-	var/damage = user.get_punch_dmg()
-	if(HAS_TRAIT(user, TRAIT_STRONGBITE))
-		damage = damage*2
+	var/damage = user.get_bite_damage(chewing = TRUE)
 	C.next_attack_msg.Cut()
 	user.do_attack_animation(C, "bite")
 	if(C.apply_damage(damage, BRUTE, limb_grabbed, armor_block))

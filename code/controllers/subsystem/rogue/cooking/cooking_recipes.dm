@@ -24,14 +24,18 @@
 // https://github.com/Azure-Peak/Azure-Peak/pull/7567
 /// Returns how closely an item fits the given step, or 0 if it does not fit. Higher means a closer type.
 /datum/food_recipe/proc/step_match(step, obj/item/ingredient)
+	return step_match_type(step, ingredient.type, ingredient.reagents)
+
+/// Recipe selection, examine hints and the actual step must agree on acceptable subtypes.
+/datum/food_recipe/proc/step_match_type(step, ingredient_type, datum/reagents/ingredient_reagents)
 	if(step > length(ingredients))
 		return 0
 	var/requirement = ingredients[step]
 	if(ispath(requirement, /datum/reagent))
-		return ingredient.reagents?.has_reagent(requirement, ingredients[requirement]) ? 1 : 0
+		return ingredient_reagents?.has_reagent(requirement, ingredients[requirement]) ? 1 : 0
 	var/best_score = 0
 	for(var/option in (islist(requirement) ? requirement : list(requirement)))
-		if(istype(ingredient, option))
+		if(ispath(ingredient_type, option))
 			best_score = max(best_score, length("[option]"))
 	return best_score
 
