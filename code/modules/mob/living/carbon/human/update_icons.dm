@@ -2227,6 +2227,8 @@ generate/load female uniform sprites matching all previously decided variables
 	// These change organ visibility/layers without changing clothing or organ appearance keys.
 	. += "crotch:[sexcon?.bottom_exposed]-sprites:[sexcon?.hide_pintle_visuals]-underwear:[!!underwear]"
 	. += "chest-cover:[underwear_covers_breasts()]"
+	if(wear_shirt?.fitted_chest_icon && dna.species.sexes)
+		. += wear_shirt.get_fitted_chest_key()
 
 	if(HAS_TRAIT(src, TRAIT_HUSK))
 		. += "husk"
@@ -2289,6 +2291,9 @@ generate/load female uniform sprites matching all previously decided variables
 	if(isooze(src))
 		for(var/image/limb_alpha in new_limbs)
 			limb_alpha.alpha = 180
+
+	if(wear_shirt?.fitted_chest_icon && dna?.species?.sexes)
+		new_limbs += wear_shirt.get_fitted_chest_overlays(src, new_limbs)
 
 	if(length(new_limbs))
 		overlays_standing[BODYPARTS_LAYER] = new_limbs
