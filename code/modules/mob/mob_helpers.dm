@@ -362,6 +362,11 @@
 		p=p+n_mod
 	return copytext_char(sanitize(t),1,MAX_MESSAGE_LEN)
 
+/client/proc/start_camera_tremor()
+	camera_shake_needs_reset = TRUE
+	animate(src, pixel_y = 1, time = 1, loop = -1, flags = ANIMATION_RELATIVE)
+	animate(pixel_y = -1, time = 1, flags = ANIMATION_RELATIVE)
+
 ///Shake the camera of the person viewing the mob SO REAL!
 /proc/shake_camera(mob/M, duration, strength=1)
 	if(!M || !M.client || !M.client.prefs || duration < 1)
@@ -369,6 +374,7 @@
 	if(!M.client.prefs.shake)
 		return
 	var/client/C = M.client
+	C.camera_shake_needs_reset = TRUE
 	var/oldx = C.pixel_x
 	var/oldy = C.pixel_y
 	var/max = strength*world.icon_size
@@ -684,8 +690,7 @@
 			SSdroning.play_combat_music(L.cmode_music, client)
 		overlay_fullscreen("CMODE", /atom/movable/screen/fullscreen/crit/cmode)
 		if(client && HAS_TRAIT(src, TRAIT_PSYCHOSIS))
-			animate(client, pixel_y = 1, time = 1, loop = -1, flags = ANIMATION_RELATIVE)
-			animate(pixel_y = -1, time = 1, flags = ANIMATION_RELATIVE)
+			client.start_camera_tremor()
 	if(hud_used)
 		if(hud_used.cmode_button)
 			hud_used.cmode_button.update_icon()

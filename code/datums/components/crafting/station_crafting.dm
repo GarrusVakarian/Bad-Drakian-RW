@@ -182,14 +182,17 @@
 /// Each window belongs to one crafter and one exact workpiece, even on a shared station.
 /mob/living/var/datum/tgui/station_menu
 
-/mob/living/proc/open_station_crafting(obj/machinery/station, obj/item/material)
+/mob/living/proc/open_station_crafting(obj/machinery/station, obj/item/material, hammer_strike = FALSE)
 	if(!client)
 		return
-	// Repeated hammer clicks shouldn't reset the search or resend the same catalog.
-	if(station_menu?.src_object?.ui_host(src) == station)
+	// Keep the search, but use the latest input if the crafter switched to or from a hammer.
+	var/datum/station_crafting/current = station_menu?.src_object
+	if(current?.ui_host(src) == station)
+		current.hammer_strike = hammer_strike
 		return
 	station_menu?.close()
 	var/datum/station_crafting/picker = new(src, station, material)
+	picker.hammer_strike = hammer_strike
 	if(!length(picker.catalog))
 		qdel(picker)
 		return
@@ -208,6 +211,9 @@
 	var/obj/machinery/anvil/anvil
 	var/obj/machinery/artificer_table/workbench
 	var/obj/item/workpiece
+	/// A second crafter can replace a recipe without moving the material.
+	var/datum/original_recipe
+	var/hammer_strike = FALSE
 	var/recipe_base
 	var/list/choices
 	var/list/catalog = list()
@@ -222,9 +228,11 @@
 	workpiece = material
 	if(istype(station, /obj/machinery/anvil))
 		anvil = station
+		original_recipe = material.GetComponent(/datum/component/forging)
 		recipe_base = /datum/anvil_recipe
 	else
 		workbench = station
+		original_recipe = material.artrecipe
 		recipe_base = /datum/artificer_recipe
 	choices = station_recipe_index(material, !!anvil)
 	// Share a warm catalog only when the material and all recipe permissions match.
@@ -243,9 +251,9 @@
 /datum/station_crafting/ui_host(mob/user)
 	if(user != crafter || QDELETED(crafter) || user.mind != original_mind || QDELETED(workpiece))
 		return null
-	if(anvil && !QDELETED(anvil) && anvil.current_workpiece == workpiece && workpiece.loc == anvil)
+	if(anvil && !QDELETED(anvil) && anvil.current_workpiece == workpiece && workpiece.loc == anvil && workpiece.GetComponent(/datum/component/forging) == original_recipe)
 		return anvil
-	if(workbench && !QDELETED(workbench) && workbench.material == workpiece && workpiece.loc == workbench && !workpiece.artrecipe)
+	if(workbench && !QDELETED(workbench) && workbench.material == workpiece && workpiece.loc == workbench && workpiece.artrecipe == original_recipe)
 		return workbench
 	return null
 
@@ -287,7 +295,7 @@
 		return FALSE
 	if(entry.required_trait && !HAS_TRAIT(crafter, entry.required_trait))
 		return FALSE
-	return !workbench || istype(crafter.get_active_held_item(), /obj/item/rogueweapon/hammer)
+	return !hammer_strike || istype(crafter.get_active_held_item(), /obj/item/rogueweapon/hammer)
 
 /datum/station_crafting/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..() || confirming || params["session"] != session || !ui_host(ui.user) || crafter.station_menu != ui)
@@ -317,28 +325,38 @@
 			if(!can_select(entry, ui))
 				ui.close()
 				return
+			confirming = TRUE
 			if(anvil)
-				confirming = TRUE
 				choose_smithing(entry, ui)
-				confirming = FALSE
 			else
-				var/obj/item/hammer = crafter.get_active_held_item()
-				workpiece.artrecipe = new entry.template.type(workpiece)
-				ui.close()
-				workbench.hammer_material(hammer, crafter)
+				choose_artificing(entry, ui)
+			confirming = FALSE
+
+/datum/station_crafting/proc/choose_artificing(datum/station_recipe/entry, datum/tgui/ui)
+	var/datum/artificer_recipe/recipe = entry.template
+	if(original_recipe)
+		if(alert(crafter, "This item already has an active recipe ([workpiece.artrecipe.name]). Change to [recipe.name]?", "CHANGE RECIPE?", "CONFIRM", "CANCEL") != "CONFIRM")
+			return
+		if(!can_select(entry, ui) || QDELETED(original_recipe))
+			return
+		QDEL_NULL(workpiece.artrecipe)
+	workpiece.artrecipe = new recipe.type(workpiece)
+	ui.close()
+	if(hammer_strike)
+		workbench.hammer_material(crafter.get_active_held_item(), crafter)
 
 /datum/station_crafting/proc/choose_smithing(datum/station_recipe/entry, datum/tgui/ui)
 	var/datum/anvil_recipe/recipe = entry.template
-	var/datum/component/forging/existing = workpiece.GetComponent(/datum/component/forging)
+	var/datum/component/forging/existing = original_recipe
 	if(crafter.get_skill_level(recipe.appro_skill) < recipe.craftdiff)
 		if(alert(crafter, "This recipe needs [SSskills.level_names_plain[recipe.craftdiff]] skill.", "IT'S TOO DIFFICULT!", "CONFIRM", "CANCEL") != "CONFIRM")
 			return
-		if(!can_select(entry, ui) || existing != workpiece.GetComponent(/datum/component/forging))
+		if(!can_select(entry, ui))
 			return
 	if(existing)
 		if(alert(crafter, "This item already has an active recipe ([existing.current_recipe.name]). Change to [recipe.name]?", "CHANGE RECIPE?", "CONFIRM", "CANCEL") != "CONFIRM")
 			return
-		if(!can_select(entry, ui) || QDELETED(existing) || existing != workpiece.GetComponent(/datum/component/forging))
+		if(!can_select(entry, ui) || QDELETED(existing))
 			return
 		qdel(existing)
 		var/datum/component/anvil_quenchable/quench = workpiece.GetComponent(/datum/component/anvil_quenchable)

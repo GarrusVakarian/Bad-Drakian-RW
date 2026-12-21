@@ -168,8 +168,12 @@
 		else
 			to_chat(user, span_warning("[src] is already lit!"))
 		return TRUE
-	if(!istype(attacking_item, /obj/item/reagent_containers/food/snacks))
+	var/obj/item/reagent_containers/food/snacks/food = attacking_item
+	if(!istype(food))
 		return ..()
+	if(!food.smoked_type)
+		to_chat(user, span_warning("[food] can't be smoked."))
+		return TRUE
 	if(length(contents) >= max_food)
 		to_chat(user, span_warning("[src] is already full!"))
 		return TRUE
@@ -180,13 +184,25 @@
 	update_icon()
 	return TRUE
 
+// Opening the door pauses a batch. Changing its contents starts a new one.
+/obj/structure/smoker/Entered(atom/movable/arrived, atom/old_loc)
+	. = ..()
+	smoke_progress = 0
+
+/obj/structure/smoker/Exited(atom/movable/gone, direction)
+	. = ..()
+	smoke_progress = 0
+
 /obj/structure/smoker/process()
 	if(!is_smoking())
 		return PROCESS_KILL
+	var/needed_time = get_smoke_time()
+	if(!needed_time)
+		smoke_progress = 0
+		return PROCESS_KILL
 	var/mob/living/last_user = last_user_ref?.resolve()
 	smoke_progress += SSobj.wait * get_cooktime_divisor(last_user?.get_skill_level(/datum/skill/craft/cooking)) * 0.5
-	var/needed_time = get_smoke_time()
-	if(needed_time && smoke_progress >= needed_time)
+	if(smoke_progress >= needed_time)
 		finish_batch(last_user)
 
 /// Turns everything that can be smoked into its smoked version and uses up the log.

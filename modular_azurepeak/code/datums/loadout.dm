@@ -3678,3 +3678,8 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 	name = "Improvised Surgery Saw"
 	path = /obj/item/rogueweapon/surgery/saw/improv
 	triumph_cost = 1
+
+/datum/loadout_item/paperfan
+	name = "Paper Fan"
+	path = /obj/item/rogueweapon/shield/paperfan
+	sort_category = "Accessories"

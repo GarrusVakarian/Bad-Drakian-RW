@@ -4,6 +4,10 @@ GLOBAL_LIST_INIT(food_with_faretypes, init_food_with_faretypes())
 GLOBAL_LIST_EMPTY(cached_food_flat_icons)
 GLOBAL_LIST_EMPTY(cached_drink_flat_icons)
 
+/// Category names have no drink of their own and do not match their differently named children.
+/proc/is_drink_category(drink_type)
+	return drink_type in list(/datum/reagent/consumable/juice, /datum/reagent/consumable/virgin_drink, /datum/reagent/consumable/tea, /datum/reagent/consumable/brew)
+
 /proc/init_drinks_with_qualities()
 	var/list/blacklisted_drinks = list(
 		/datum/reagent/consumable,
@@ -30,6 +34,8 @@ GLOBAL_LIST_EMPTY(cached_drink_flat_icons)
 	var/list/name_to_type = list()
 
 	for(var/drink_type in drink_types)
+		if(is_drink_category(drink_type))
+			continue
 		var/datum/reagent/consumable/drink_instance = drink_type
 		var/drink_name = initial(drink_instance.name)
 

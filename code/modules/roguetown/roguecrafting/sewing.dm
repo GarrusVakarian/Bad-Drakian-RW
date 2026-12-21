@@ -2823,3 +2823,11 @@
 	display_category = ITEM_CAT_ARMOR_BELTS
 
 // End of Rotwood Vale port
+
+/datum/crafting_recipe/roguetown/sewing/paperfan
+	name = "paper fan"
+	result = list(/obj/item/rogueweapon/shield/paperfan)
+	reqs = list(/obj/item/natural/fibers = 1,
+				/obj/item/paper/scroll = 1)
+	craftdiff = 2
+	sellprice = 15
