@@ -1,4 +1,5 @@
 /datum/sex_action/rub_body
+	passive_target_parts = SEX_PART_CHEST
 	reserve_user = PANEL_HAND
 	name = "Rub their body"
 	check_same_tile = FALSE

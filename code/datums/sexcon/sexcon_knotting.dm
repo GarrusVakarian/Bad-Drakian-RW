@@ -34,8 +34,8 @@
 	if(!action || !user?.sexcon || !target?.sexcon)
 		return
 	var/forced_insertion = force >= SEX_FORCE_EXTREME && speed >= SEX_SPEED_EXTREME
-	user.sexcon.release_overlapping_knot(action.user_sex_part, target, action.uses_both_cocks, forced_insertion)
-	target.sexcon.release_overlapping_knot(action.target_sex_part, user)
+	user.sexcon.release_overlapping_knot(action.user_sex_part & ~action.passive_user_parts, target, action.uses_both_cocks, forced_insertion)
+	target.sexcon.release_overlapping_knot(action.target_sex_part & ~action.passive_target_parts, user)
 
 /datum/sex_controller/proc/release_overlapping_knot(parts, mob/living/carbon/human/partner, uses_both = FALSE, forced = FALSE)
 	var/overlap = parts & knotted_part

@@ -1,4 +1,5 @@
 /datum/sex_action/force_armpit_nuzzle
+	passive_user_parts = SEX_PART_CHEST
 	name = "Force them against armpit"
 	require_grab = TRUE
 	stamina_cost = 1.0

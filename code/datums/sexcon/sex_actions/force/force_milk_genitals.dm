@@ -1,4 +1,5 @@
 /datum/sex_action/force_milk_genitals
+	passive_target_parts = SEX_PART_COCK
 	reserve_user = PANEL_HAND
 	handles_target_climax = TRUE
 	name = "Forcibly milk cock"
@@ -41,6 +42,7 @@
 	return FALSE
 
 /datum/sex_action/force_milk_genitals/cunt
+	passive_target_parts = SEX_PART_CUNT
 	name = "Forcibly milk cunt"
 	target_sex_part = SEX_PART_CUNT
 

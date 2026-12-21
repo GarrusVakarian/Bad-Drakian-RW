@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/cage_twist
+	passive_target_parts = SEX_PART_COCK
 	reserve_user = PANEL_HAND
 	name = "Twist their cage"
 	category = SEX_CATEGORY_HANDS

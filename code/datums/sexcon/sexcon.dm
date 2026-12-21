@@ -2991,6 +2991,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 /// Count reservations from both directions, including actions started by other partners.
 /datum/sex_controller/proc/panel_parts_available(parts, obj/item/required_item, datum/sex_controller/ignore, mob/living/carbon/human/partner, partner_parts = SEX_PART_NULL)
+	if(!parts && !required_item)
+		return TRUE
 	var/occupied = SEX_PART_NULL
 	var/pintles = 0
 	var/ears = 0
@@ -3010,6 +3012,10 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(required_item && slot.panel_item == required_item)
 			return FALSE
 		var/used = slot.user == user ? slot.panel_user_parts : slot.panel_target_parts
+		if(!(parts & used))
+			continue
+		var/datum/sex_action/running = SEX_ACTION(slot.current_action)
+		used &= ~(slot.user == user ? running.passive_user_parts : running.passive_target_parts)
 		if(used & SEX_PART_COCK)
 			pintles += (used & PANEL_BOTH_PINTLES) ? 2 : 1
 			if(tied_partners)
@@ -3048,7 +3054,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	var/partner_parts = action.panel_parts(user, partner, FALSE)
 	if(user == partner)
 		return panel_parts_available(actor_parts | partner_parts, required_item, ignore, partner)
-	return panel_parts_available(actor_parts, required_item, ignore, partner, partner_parts) && partner.sexcon.panel_parts_available(partner_parts, required_item, ignore, user)
+	// Keep the full contact mask for matching a grab, even if the recipient is passive.
+	return panel_parts_available(actor_parts & ~action.passive_user_parts, required_item, ignore, partner, partner_parts) && partner.sexcon.panel_parts_available(partner_parts & ~action.passive_target_parts, required_item, ignore, user)
 
 /datum/sex_controller/proc/reservation_still_valid(datum/sex_action/action)
 	if(panel_item != action.get_panel_item(user, target) || (panel_item && QDELETED(panel_item)))

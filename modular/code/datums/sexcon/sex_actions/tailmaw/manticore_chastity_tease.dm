@@ -1,4 +1,5 @@
 /datum/sex_action/manticore_chastity_tease
+	passive_target_parts = SEX_PART_COCK
 	parent_type = /datum/sex_action/tailmaw
 	name = "Tease their cage with tail feelers"
 	check_same_tile = FALSE
