@@ -1712,8 +1712,11 @@
 		if(!check_rights(R_BAN))
 			return
 		var/mob/M = locate(href_list["mob"]) in GLOB.mob_list
-		var/client/mob_client = M.client
-		check_pq_menu(mob_client.key)
+		var/player_ckey = M?.client?.ckey
+		if(!player_ckey)
+			to_chat(usr, span_warning("That player is no longer available."))
+			return
+		check_pq_menu(player_ckey)
 
 	else if(href_list["edittriumphs"])
 		if(!check_rights(R_BAN))

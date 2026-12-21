@@ -133,6 +133,7 @@ class IFrameIndexedDbBackend implements StorageBackend {
 
   private documentElement: HTMLIFrameElement;
   private iframeWindow: Window;
+  private supportsWriteReceipts = false;
   private onReadTimeout: (key: string) => void;
   // keys we asked for but never heard back about. this is like, so we can differientate them from "keys that just had no value at all"
   private unreadKeys = new Set<string>();
@@ -150,10 +151,10 @@ class IFrameIndexedDbBackend implements StorageBackend {
 
     const completePromise: Promise<boolean> = new Promise((resolve) => {
       const listener = (message: MessageEvent) => {
-        if (
-          message.source === iframe.contentWindow &&
-          message.data === 'ready'
-        ) {
+        if (message.source !== iframe.contentWindow) return;
+        if (message.data === 'supports-write-receipts') {
+          this.supportsWriteReceipts = true;
+        } else if (message.data === 'ready') {
           resolveReady(true);
         }
       };
@@ -225,6 +226,33 @@ class IFrameIndexedDbBackend implements StorageBackend {
   async set(key: string, value: any): Promise<void> {
     if (this.unreadKeys.has(key)) return;
     this.iframeWindow.postMessage({ type: 'set', key: key, value: value }, '*');
+  }
+
+  canConfirm(key: string): boolean {
+    return this.supportsWriteReceipts && !this.unreadKeys.has(key);
+  }
+
+  async setWithReceipt(key: string, value: any): Promise<void> {
+    const { port1, port2 } = new MessageChannel();
+    let timeout: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        timeout = setTimeout(
+          () => reject(new Error(`Timed out saving ${key}.`)),
+          STORAGE_CDN_TIMEOUT,
+        );
+        port1.onmessage = ({ data }) => {
+          if (data === true) resolve();
+          else reject(new Error(`Failed to save ${key}.`));
+        };
+        this.iframeWindow.postMessage({ type: 'set', key, value }, '*', [
+          port2,
+        ]);
+      });
+    } finally {
+      clearTimeout(timeout);
+      port1.close();
+    }
   }
 
   async remove(key: string): Promise<void> {
@@ -407,6 +435,18 @@ class StorageProxy {
   async set(key: string, value: any): Promise<void> {
     const backend = await this.backendPromise;
     return backend.set(key, value);
+  }
+
+  // A legacy iframe accepts writes without confirming them. The caller
+  // must verify those writes before rotating recovery snapshots.
+  async setWithConfirmation(key: string, value: any): Promise<boolean> {
+    const backend = await this.backendPromise;
+    if (backend instanceof IFrameIndexedDbBackend && backend.canConfirm(key)) {
+      await backend.setWithReceipt(key, value);
+      return true;
+    }
+    await backend.set(key, value);
+    return backend.impl !== IMPL_IFRAME_INDEXED_DB;
   }
 
   async remove(key: string): Promise<void> {

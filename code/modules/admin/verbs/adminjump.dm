@@ -41,20 +41,28 @@
 	set category = "-Admin-"
 	set name = "Jump to Mob"
 
-	if(!src.holder)
-		//to_chat(src, "Only administrators may use this command.")
+	if(!holder || !mob)
 		return
 
-	log_admin("[key_name(usr)] jumped to [key_name(M)]")
-	message_admins("[key_name_admin(usr)] jumped to [ADMIN_LOOKUPFLW(M)] at [AREACOORD(M)]")
-	if(src.mob)
-		var/mob/A = src.mob
-		var/turf/T = get_turf(M)
-		if(T && isturf(T))
-			SSblackbox.record_feedback("tally", "admin_verb", 1, "Jump To Mob") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
-			A.forceMove(M.loc)
-		else
-			to_chat(A, "This mob is not located in the game world.")
+	if(QDELETED(M) || !get_turf(M))
+		to_chat(src, "This mob is not located in the game world.")
+		return
+
+	var/atom/destination = M.loc
+	if(isnewplayer(mob))
+		var/mob/dead/new_player/lobby_player = mob
+		if(!lobby_player.make_me_an_observer() || !holder || !isobserver(mob))
+			return
+
+		destination = get_turf(M)
+		if(QDELETED(M) || !destination)
+			to_chat(src, "This mob is not located in the game world.")
+			return
+
+	mob.forceMove(destination)
+	log_admin("[key_name(mob)] jumped to [key_name(M)]")
+	message_admins("[key_name_admin(mob)] jumped to [ADMIN_LOOKUPFLW(M)] at [AREACOORD(M)]")
+	SSblackbox.record_feedback("tally", "admin_verb", 1, "Jump To Mob")
 
 /client/proc/jumptocoord(tx as num, ty as num, tz as num)
 	set category = "-Admin-"

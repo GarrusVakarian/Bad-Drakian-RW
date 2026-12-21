@@ -255,6 +255,16 @@
 	icon_state = "claw_l"
 	wlength = WLENGTH_SHORT
 
+/obj/item/rogueweapon/werewolf_claw/gnoll/armored
+	wdefense = 6
+	wlength = WLENGTH_SHORT
+
+/obj/item/rogueweapon/werewolf_claw/gnoll/armored/right
+	icon_state = "claw_r"
+
+/obj/item/rogueweapon/werewolf_claw/gnoll/armored/left
+	icon_state = "claw_l"
+
 /datum/intent/simple/werewolf/gnoll
 	name = "claw"
 	icon_state = "inchop"

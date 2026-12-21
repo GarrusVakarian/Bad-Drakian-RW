@@ -1517,8 +1517,46 @@
   - qol: Nude Sleepers can now sleep while wearing an unbound cursed collar.
   - rscadd: You can now set a character secret for dragons to recall.
   - bugfix: Roar of the Gorebound Star no longer frightens Graggar's Anointed.
+  - admin: Added area names and coordinates alongside JMP links in several admin logs,
+      including window breakage, lockpicking and trap placement.
+  - bugfix: Restored right-clicking an anvil with a bar on it to select or change
+      its smithing recipe.
+  - admin: Fixed Check PQ for mixed-case BYOND names and restored ghost controls when
+      using Jump to from the lobby.
+  - bugfix: Fixed vampire parasols repeatedly spamming chat with sunlight protection
+      messages.
+  - bugfix: Cursed collars now stay bound through Wild Shape.
   mypingishuge:
   - bugfix: Right-clicking a loaded anvil lets you change recipes again.
   - rscadd: Right-click a loaded artificer table to change recipes.
   - bugfix: Taur hit balloons now identify the left or right leg or foot that was
       struck.
+  - code_imp: Skip redundant camera resets when turning with a centered view.
+  - bugfix: Constructs and Dolls can use stones, ingots, small logs and scrap while
+      braced.
+  - bugfix: "ERP panel injuries no longer trigger instant death from a Doll\u2019\
+      s Critical Weakness."
+  - qol: Jury-Rigged now explains how to repair your own integrity wounds.
+  - balance: Gnoll Knights gain 1 Strength and their armor repair interval drops from
+      32 to 14 seconds.
+  - balance: Gnoll Templars gain 2 Intelligence and 1 Perception.
+  - balance: Gnoll Shamans gain 1 Strength and 1 Speed.
+  - balance: Gnoll Knight and Templar claws now have 6 weapon defense, up from 5.
+  - bugfix: Silenced and mute familiars can use Alchemical Bite, Incendiary Bite and
+      Consume when their mouths are free.
+  - bugfix: Mist Lynxes can use Veilbound Shift while silenced and recover the cooldown
+      if the teleport fails.
+  - qol: Click Veilbound Shift to choose a trail marked with Lurking Step and return
+      there after four seconds.
+  - bugfix: Mute and silenced familiars can use Glimmer Hare Blink, Grasp of Nature,
+      Grasp of the Void, Pyroclastic Puff and Aberrant Beam.
+  - bugfix: Round-start familiars receive their saved vices and loadout items.
+  - bugfix: Fixed Triumph awards that could go missing before you opened your Character
+      Sheet.
+  - qol: Champions of the Vale underlines your name and shows you your rank even outside
+      the top 20, including past months.
+  - bugfix: Teleporting away from furniture now frees you and clears its occupied
+      state.
+  - bugfix: Leaving a meathook by teleport clears the hanging pose.
+  - balance: New Moon Spellblade now follows the standard Mercenary race rules.
+  - bugfix: Reduced chat pauses when autosaving a busy log.

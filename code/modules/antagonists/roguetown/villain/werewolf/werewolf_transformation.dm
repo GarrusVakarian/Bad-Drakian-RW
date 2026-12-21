@@ -269,6 +269,7 @@
 
 	if(form)
 		W.apply_form_anatomy(character_prefs, form.form_anatomy)
+	transfer_castifico_collar_to(W)
 	transfer_cursed_collar_to(W)
 	transfer_chastity_to(W)
 	W.adjust_skillrank(/datum/skill/combat/wrestling, 5, TRUE)
@@ -356,6 +357,7 @@
 		curse.tf_stage = 0
 	mind?.transfer_to(original_body)
 	carry_form_egg_production(original_body, reverting = TRUE)
+	transfer_castifico_collar_to(original_body)
 	transfer_cursed_collar_to(original_body)
 	transfer_chastity_to(original_body, reverting = TRUE)
 

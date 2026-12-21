@@ -13,7 +13,8 @@
 	if(!key)
 		return
 	var/ckeey = ckey(key)
-	SStriumphs.triumph_adjust(amt, ckeey, earned)
+	if(!SStriumphs.triumph_adjust(amt, ckeey, earned))
+		return
 
 	if(amt > 0)
 		if(counted)
@@ -36,7 +37,8 @@
 	if(!amt)
 		return
 
-	SStriumphs.triumph_adjust(amt, ckey, earned)
+	if(!SStriumphs.triumph_adjust(amt, ckey, earned))
+		return
 
 	if(amt > 0)
 		if(counted)
@@ -53,8 +55,8 @@
 /mob/proc/adjust_triumphs(amt, counted = TRUE, reason, earned = FALSE)
 	if(!ckey)
 		return
-	else
-		SStriumphs.triumph_adjust(amt, ckey, earned)
+	if(!SStriumphs.triumph_adjust(amt, ckey, earned))
+		return
 
 	if(amt > 0)
 		if(counted)

@@ -8,6 +8,10 @@
 	invocation_type = "none"
 	invocations = null
 
+// Both Grasp variants inherit Fetch's mage speech check even without an invocation.
+/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/arcane_speech_error(mob/living/user)
+	return null
+
 /obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void
 	name = "Grasp of the Void"
 
@@ -77,11 +81,25 @@
 		return FALSE
 	return TRUE
 
-/obj/effect/proc_holder/spell/invoked/alchemical_bite
-	name = "Alchemical Bite"
-	desc = "Give a nearby creature up to five drams, or pour as much as will fit into an open container. With an empty stomach, draw as much as you can from it instead."
+/// These abilities need a free mouth, but have no spoken incantation.
+/obj/effect/proc_holder/spell/invoked/familiar_bite
+	invocation_type = "none"
 	range = 1
 	recharge_time = 10 SECONDS
+
+/obj/effect/proc_holder/spell/invoked/familiar_bite/proc/mouth_is_free(mob/living/carbon/user)
+	return istype(user) && !user.is_mouth_blocked() && !user.is_muzzled() && !HAS_TRAIT(user, TRAIT_BAGGED)
+
+/obj/effect/proc_holder/spell/invoked/familiar_bite/can_cast(mob/user = usr)
+	return mouth_is_free(user) && ..()
+
+/obj/effect/proc_holder/spell/invoked/familiar_bite/check_cast_requirements(skipcharge, mob/user, check_charge = TRUE)
+	return mouth_is_free(user) && ..()
+
+/obj/effect/proc_holder/spell/invoked/alchemical_bite
+	parent_type = /obj/effect/proc_holder/spell/invoked/familiar_bite
+	name = "Alchemical Bite"
+	desc = "Give a nearby creature up to five drams, or pour as much as will fit into an open container. With an empty stomach, draw as much as you can from it instead."
 
 /obj/effect/proc_holder/spell/invoked/alchemical_bite/cast(list/targets, mob/living/carbon/human/species/familiar/planar/sprite/user)
 	var/atom/target = length(targets) ? targets[1] : null
@@ -123,7 +141,7 @@
 /obj/effect/proc_holder/spell/invoked/alchemical_bite/proc/can_alchemical_bite(mob/living/carbon/human/species/familiar/planar/sprite/user, mob/living/carbon/victim, atom/start, datum/mind/caster, client/starting_client)
 	if(QDELETED(src) || QDELETED(user) || QDELETED(caster) || caster.current != user || user.client != starting_client)
 		return FALSE
-	if(user.loc != start || user.stat != CONSCIOUS || !user.alchemical_reserve?.total_volume)
+	if(user.loc != start || user.stat != CONSCIOUS || !user.alchemical_reserve?.total_volume || !mouth_is_free(user))
 		return FALSE
 	return istype(victim) && !QDELETED(victim) && victim.stat != DEAD && victim.reagents && !victim.reagents.holder_full() && !victim.get_mouth_covering_gear() && user.Adjacent(victim)
 
@@ -277,10 +295,9 @@
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/incendiary_bite
+	parent_type = /obj/effect/proc_holder/spell/invoked/familiar_bite
 	name = "Incendiary Bite"
 	desc = "Bite a nearby target and set them alight."
-	range = 1
-	recharge_time = 10 SECONDS
 
 /obj/effect/proc_holder/spell/invoked/incendiary_bite/cast(list/targets, mob/living/user)
 	var/mob/living/victim = length(targets) ? targets[1] : null
@@ -319,10 +336,9 @@
 	burst = TRUE
 
 /obj/effect/proc_holder/spell/invoked/consume_familiar
+	parent_type = /obj/effect/proc_holder/spell/invoked/familiar_bite
 	name = "Consume"
 	desc = "Absorb the essence of an adjacent mindless planar familiar. Each plane grants power once."
-	range = 1
-	recharge_time = 10 SECONDS
 
 /obj/effect/proc_holder/spell/invoked/consume_familiar/cast(list/targets, mob/living/carbon/human/species/familiar/planar/drakeling/user)
 	var/mob/living/simple_animal/pet/familiar/prey = length(targets) ? targets[1] : null
@@ -331,7 +347,7 @@
 		revert_cast(user)
 		return FALSE
 	var/datum/mind/caster = user.mind
-	if(!do_mob(user, prey, 5 SECONDS) || QDELETED(src) || QDELETED(user) || !user.client || QDELETED(caster) || caster.current != user || !user.finish_consume(prey))
+	if(!do_mob(user, prey, 5 SECONDS) || QDELETED(src) || QDELETED(user) || !user.client || QDELETED(caster) || caster.current != user || !mouth_is_free(user) || !user.finish_consume(prey))
 		if(!QDELETED(src) && !QDELETED(user))
 			revert_cast(user)
 		return FALSE
@@ -339,6 +355,7 @@
 
 /obj/effect/proc_holder/spell/invoked/projectile/aberrant_beam
 	name = "Aberrant Beam"
+	invocation_type = "none"
 	desc = "Fire a bolt of void energy."
 	range = 7
 	recharge_time = 30 SECONDS

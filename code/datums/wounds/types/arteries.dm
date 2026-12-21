@@ -270,5 +270,5 @@
 
 /atom/movable/screen/alert/status_effect/integrity_rig
 	name = "Jury-Rigged"
-	desc = "A temporary brace suppresses integrity shocks. Someone else can hammer it into place to repair one integrity wound."
+	desc = "The brace stops integrity shocks. You or a helper can hammer the exposed part to repair one integrity wound and remove the brace."
 	icon_state = "debuff"

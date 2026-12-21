@@ -50,10 +50,6 @@
 			L.adjustBruteLoss(30)
 			L.setDir(2)
 			buckle_mob(L, force=1)
-			var/matrix/m180 = matrix(L.transform)
-			m180.Turn(180)
-			animate(L, transform = m180, time = 3)
-			L.pixel_y = L.get_standard_pixel_y_offset(180)
 	else if (has_buckled_mobs())
 		for(var/mob/living/L in buckled_mobs)
 			user_unbuckle_mob(L, user)
@@ -91,11 +87,23 @@
 			return
 		release_mob(M)
 
-/obj/structure/kitchenspike/proc/release_mob(mob/living/M)
+/obj/structure/kitchenspike/post_buckle_mob(mob/living/L)
+	. = ..()
+	var/matrix/m180 = matrix(L.transform)
+	m180.Turn(180)
+	animate(L, transform = m180, time = 3)
+	L.pixel_y = L.get_standard_pixel_y_offset(180)
+
+/obj/structure/kitchenspike/post_unbuckle_mob(mob/living/M)
+	. = ..()
 	var/matrix/m180 = matrix(M.transform)
 	m180.Turn(180)
 	animate(M, transform = m180, time = 3)
-	M.pixel_y = M.get_standard_pixel_y_offset(180)
+	M.pixel_y = M.get_standard_pixel_y_offset(M.lying)
+
+/obj/structure/kitchenspike/proc/release_mob(mob/living/M)
+	if(M.buckled != src)
+		return
 	M.adjustBruteLoss(30)
 	src.visible_message(span_danger("[M] falls free of [src]!"))
 	unbuckle_mob(M,force=1)

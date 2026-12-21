@@ -2710,7 +2710,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER) && !target.has_wound(/datum/wound/fracture/head))
 				if(prob(10))
 					var/obj/item/bodypart/skull = target.get_bodypart(check_zone(BODY_ZONE_HEAD))
-					skull.add_wound(/datum/wound/fracture/head)
+					skull.add_panel_wound(/datum/wound/fracture/head)
 
 /datum/sex_controller/proc/can_deal_extreme_panel_oxygen(mob/living/carbon/human/recipient)
 	return istype(user?.rmb_intent, /datum/rmb_intent/strong) && force == SEX_FORCE_LUDICROUS \

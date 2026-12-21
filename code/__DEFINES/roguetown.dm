@@ -281,6 +281,8 @@ Balloon Alert / Floating Text defines
 	/datum/species/arachnid,\
 	/datum/species/ooze
 #define CLOTHED_RACES_TYPES list(CLOTHED_RACE_PATHS)
+#define COLLAR_EXTRA_RACE_PATHS /datum/species/dragon, /datum/species/gnoll, /datum/species/werewolf, /datum/species/familiar
+#define COLLAR_RACES_TYPES list(CLOTHED_RACE_PATHS, COLLAR_EXTRA_RACE_PATHS)
 // Non-dwarf non-kobold non-goblin mostly
 #define NON_DWARVEN_RACE_TYPES list(\
 	/datum/species/human/northern,\

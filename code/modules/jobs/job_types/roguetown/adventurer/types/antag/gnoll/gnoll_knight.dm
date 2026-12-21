@@ -10,6 +10,7 @@
 	traits_applied = list(TRAIT_HEAVYARMOR) // Flavoring
 
 	subclass_stats = list(
+		STATKEY_STR = 1,
 		STATKEY_WIL = 5,
 		STATKEY_CON = 5,
 		STATKEY_SPD = 2,
@@ -42,5 +43,3 @@
 	icon_state = "knight"
 	max_integrity = 800
 	armor = ARMOR_GNOLL_STRONG
-	// Stronger, so it repairs more slowly.
-	repair_time = 32 SECONDS

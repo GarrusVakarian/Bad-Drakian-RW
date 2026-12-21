@@ -174,12 +174,14 @@
 
 /obj/item/clothing/neck/petcollar
 	name = "pet collar"
+	leashable = TRUE
+	allowed_race = list(COLLAR_EXTRA_RACE_PATHS)
 	desc = ""
 	icon_state = "petcollar"
 	var/tagname = null
 
 /obj/item/clothing/neck/petcollar/mob_can_equip(mob/M, mob/equipper, slot, disable_warning = 0)
-	if(ishuman(M))
+	if(ishuman(M) && slot != SLOT_NECK)
 		return FALSE
 	return ..()
 

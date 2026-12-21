@@ -422,8 +422,8 @@ There are several things that need to be remembered:
 		update_hud_neck(wear_neck)
 	rebuild_obscured_flags()
 	update_hair()
-	// Snowflake check to stop species with custom body sprites of having ugly pouches appear on their sprite, unaccustomed to the shape.
-	if(dna.species.custom_base_icon)
+	// Human neck overlays do not line up with these custom bodies.
+	if(dna.species.custom_base_icon || istype(dna.species, /datum/species/werewolf) || istype(dna.species, /datum/species/familiar))
 		return
 
 	apply_overlay(NECK_LAYER)
