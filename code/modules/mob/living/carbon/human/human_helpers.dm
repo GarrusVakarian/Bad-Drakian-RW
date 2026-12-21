@@ -207,6 +207,7 @@ GLOBAL_LIST_INIT(unknown_examine_names, list("Unknown", "Unknown Man", "Unknown 
 GLOBAL_LIST_INIT(antagonist_secret_roles, list(
 	"Assassin" = /datum/antagonist/assassin,
 	"Bandit" = /datum/antagonist/bandit,
+	"Dragon" = /datum/antagonist/dragon,
 	"Dreamwalker" = /datum/antagonist/dreamwalker,
 	"Gnoll" = /datum/antagonist/gnoll,
 	"Rebel" = /datum/antagonist/prebel,
