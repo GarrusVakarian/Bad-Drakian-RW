@@ -1537,6 +1537,11 @@
       the taur and rider.
   - qol: "Tying someone under a taur automatically releases the grab once they\u2019\
       re secured."
+  - bugfix: Fixed inventory slots appearing occupied after removing equipment.
+  - bugfix: Equipment condition indicators now update correctly after damage and repairs.
+  - bugfix: Fixed several inventory inconsistencies involving bites, zigs, No Pouch
+      and Gnoll bucklers.
+  - bugfix: Large weapons remain centered when refreshing the HUD.
   mypingishuge:
   - bugfix: Right-clicking a loaded anvil lets you change recipes again.
   - rscadd: Right-click a loaded artificer table to change recipes.
@@ -1624,3 +1629,6 @@
   - spellcheck: Fixed the ellipses in the shoulder and back lift messages.
   - bugfix: NPCs and disconnected characters can no longer trigger wilderness ambushes.
   - bugfix: The steel poleaxe and Saigasplitter now use Polearms instead of Axes.
+  - bugfix: Shoes and tied laces show over padded chausses and hosen when facing sideways.
+  - bugfix: Primordials and other summons on Follow can follow you up and down stairs,
+      even when you leave an empty floor behind.
