@@ -2193,12 +2193,12 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	suppress_moan = FALSE
 	var/datum/callback/action_checks = CALLBACK(src, PROC_REF(panel_action_still_active), session)
 	var/datum/callback/pinned_action_checks = panel_tackle_pin ? action_checks : null
-	var/mob/living/carbon/human/piggyback_rider
+	var/mob/living/carbon/human/mounted_rider
 	if(!panel_tackle_pin)
-		piggyback_rider = get_panel_piggyback_rider()
+		mounted_rider = get_panel_mounted_rider()
 	action.on_start(user, target)
 	if(!panel_tackle_pin)
-		action_checks = CALLBACK(src, PROC_REF(panel_switch_still_active), session, piggyback_rider)
+		action_checks = CALLBACK(src, PROC_REF(panel_switch_still_active), session, mounted_rider)
 		pinned_action_checks = action_checks
 	find_occupying_furniture()
 	find_occupying_grass()
@@ -2223,11 +2223,11 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		panel_action_deadline = world.time + action_delay * user.do_after_coefficent() + SEX_ACTION_PROGRESS_GRACE
 		var/mob/living/carbon/human/cycle_target = target
 		var/completed_wait
-		if(piggyback_rider)
+		if(mounted_rider)
 			completed_wait = move_after(user, action_delay, target = cycle_target, progress = show_progress, extra_checks = action_checks)
 		else
 			completed_wait = do_after(user, action_delay, target = cycle_target, progress = show_progress, extra_checks = action_checks, use_action_lock = !panel_tackle_pin)
-		if(!completed_wait || (piggyback_rider && !action_checks.Invoke()))
+		if(!completed_wait || (mounted_rider && !action_checks.Invoke()))
 			break
 		if(session != panel_action_session)
 			return
@@ -2845,19 +2845,29 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 /datum/sex_controller/proc/panel_switch_pair_available()
 	return !QDELETED(src) && !QDELETED(user) && !QDELETED(target) && user.sexcon == src && !QDELETED(target.sexcon) && user.erp_panel_enabled() && target.erp_panel_enabled()
 
-/datum/sex_controller/proc/get_panel_piggyback_rider()
+/datum/sex_controller/proc/get_panel_mounted_rider()
 	if(user == target || !isturf(user.loc) || user.loc != target.loc)
 		return null
-	if(user.buckled == target && !target.buckle_lying)
-		return user
-	if(target.buckled == user && !user.buckle_lying)
-		return target
+	var/mob/living/carbon/human/mounted_rider
+	if(user.buckled == target)
+		mounted_rider = user
+	else if(target.buckled == user)
+		mounted_rider = target
+	else
+		return null
+
+	var/mob/living/carbon/human/carrier = mounted_rider.buckled
+	if(!carrier.buckle_lying)
+		return mounted_rider
+	var/datum/component/taur_mount/taur_mount = carrier.GetComponent(/datum/component/taur_mount)
+	if(taur_mount?.underbelly_captive == mounted_rider)
+		return mounted_rider
 	return null
 
-/datum/sex_controller/proc/panel_switch_still_active(session, mob/living/carbon/human/piggyback_rider = null)
+/datum/sex_controller/proc/panel_switch_still_active(session, mob/living/carbon/human/mounted_rider = null)
 	if(session != panel_action_session || !current_action || desire_stop || target != panel_switch_target || !panel_switch_pair_available())
 		return FALSE
-	return !piggyback_rider || get_panel_piggyback_rider() == piggyback_rider
+	return !mounted_rider || get_panel_mounted_rider() == mounted_rider
 
 /datum/sex_controller/proc/select_panel_action(action_type)
 	if(action_type == current_action)
