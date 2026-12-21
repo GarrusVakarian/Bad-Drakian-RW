@@ -742,8 +742,6 @@
 
 /turf/open/floor/rogue/grass/nospawn
 
-/turf/open/floor/rogue/cobblerock/nospawn
-
 /turf/open/floor/rogue/sand
 	name = "sand"
 	desc = "Fine grains shift and hiss softly beneath your step."

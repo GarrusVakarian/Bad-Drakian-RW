@@ -361,9 +361,7 @@
 /area/rogue/under/dungeon/wizarddungeon)
 "abm" = (
 /obj/structure/leyline_crystal/tamed,
-/turf/open/floor/rogue/cobblerock/nospawn{
-	no_map_generation = 1
-	},
+/turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/bograt/north)
 "abn" = (
 /obj/machinery/gear_painter{
