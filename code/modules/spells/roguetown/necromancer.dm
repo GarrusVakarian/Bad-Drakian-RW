@@ -449,7 +449,7 @@
 
 			if ((faction_ordering && caster.faction_check_mob(minion)) || (!faction_ordering && faction_tag && (faction_tag in minion.faction)))
 				minion.ai_controller.CancelActions()	//this should immediately halt present actions/orders given.
-				minion.ai_controller.clear_blackboard_key(BB_FOLLOW_TARGET)
+				minion.ai_controller.set_minion_leader(null)
 				minion.ai_controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET)
 				minion.ai_controller.clear_blackboard_key(BB_TRAVEL_DESTINATION)
 				minion.ai_controller.clear_blackboard_key(BB_BASIC_MOB_RETALIATE_LIST)
@@ -459,7 +459,7 @@
 						minion.ai_controller.set_blackboard_key(BB_TRAVEL_DESTINATION, target_location)
 						minion.visible_message("[minion.name] shambles toward an indicated location.")
 					if ("follow")
-						minion.ai_controller.set_blackboard_key(BB_FOLLOW_TARGET, target)
+						minion.ai_controller.set_minion_leader(target)
 						minion.visible_message("[minion.name] begins following [caster] faithfully.")
 					if ("aggressive")
 					if ("attack")

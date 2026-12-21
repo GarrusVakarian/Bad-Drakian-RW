@@ -32,7 +32,11 @@
 #define ui_belt "CENTER-3:14,SOUTH:5"
 #define ui_back "CENTER-2:14,SOUTH:5"
 
-/proc/ui_hand_position(i) //values based on old hand ui positions (CENTER:-/+16,SOUTH:5)
+/proc/ui_hand_position(i, obj/item/held)
+	if(held?.wielded)
+		return held.bigboy ? "WEST-4:16,SOUTH+7:-16" : "WEST-3:0,SOUTH+7"
+	if(held?.bigboy)
+		return i == 1 ? "WEST-4:0,SOUTH+7:-16" : "WEST-3:0,SOUTH+7:-16"
 	if (i == 2)
 		return"WEST-2:-16,SOUTH+7"
 	if (i == 1)
@@ -191,6 +195,20 @@
 #define rogueui_def "WEST-2,NORTH-5"
 
 #define rogueui_rmbintents "WEST-4:-16,CENTER+1"
+
+/// Keep oversized sprites centered on the same slots during equip and HUD rebuilds.
+/proc/ui_worn_position(obj/item/equipment, position)
+	if(equipment.bigboy)
+		switch(position)
+			if(rogueui_backr)
+				return "WEST-4:-16,SOUTH+5:-16"
+			if(rogueui_backl)
+				return "WEST-2:-16,SOUTH+5:-16"
+			if(rogueui_beltr)
+				return "WEST-4:-16,SOUTH+2:-16"
+			if(rogueui_beltl)
+				return "WEST-2:-16,SOUTH+2:-16"
+	return position
 
 //borgs
 #define ui_borg_health "EAST-1:28,CENTER-1:15"		//borgs have the health display where humans have the pressure damage indicator.

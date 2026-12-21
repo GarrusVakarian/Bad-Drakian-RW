@@ -174,7 +174,7 @@
 			if(total_XP)
 				user.mind.add_sleep_experience(/datum/skill/craft/sewing, user.STAINT * total_XP)
 
-			I.obj_integrity = min(I.obj_integrity + total_repair, I.max_integrity)
+			I.repair_integrity(total_repair)
 			integrity_percentage = (I.obj_integrity / I.max_integrity) * 100
 
 			playsound(loc, 'sound/foley/sewflesh.ogg', 50, TRUE, -2)

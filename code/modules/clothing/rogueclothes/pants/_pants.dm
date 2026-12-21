@@ -69,6 +69,9 @@
 
 	var/attachment_component = /datum/component/storage/concrete/roguetown/under
 
+	/// Fitted leg sprites that extend over the feet should sit beneath footwear.
+	var/shoes_over_legs = FALSE
+
 	/// If TRUE, the pants themselves are not drawn, only the cosmetic pants slotted into them
 	var/hide_base = FALSE
 

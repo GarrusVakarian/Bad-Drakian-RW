@@ -14,13 +14,13 @@
 /datum/sex_action/tailmaw/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return ..() && shows_on_menu(user, target)
 
-/datum/sex_action/tailmaw/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	user.sexcon.do_thrust_animate(target)
+/datum/sex_action/tailmaw/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
+	action_controller.do_thrust_animate(target)
 
-/datum/sex_action/tailmaw/proc/try_tailmaw_bedbreaker_wound(mob/living/carbon/human/user, mob/living/carbon/human/target, wound_zone, datum/wound/wound_type)
+/datum/sex_action/tailmaw/proc/try_tailmaw_bedbreaker_wound(mob/living/carbon/human/user, mob/living/carbon/human/target, wound_zone, datum/wound/wound_type, datum/sex_controller/action_controller)
 	if(!user?.sexcon || !target || (!HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) && user.STASTR <= 12))
 		return FALSE
-	if(!istype(user.rmb_intent, /datum/rmb_intent/strong) || user.sexcon.force <= SEX_FORCE_MID)
+	if(!istype(user.rmb_intent, /datum/rmb_intent/strong) || action_controller.force <= SEX_FORCE_MID)
 		return FALSE
 	if(!both_extreme_erp(user, target) || target.has_wound(wound_type, TRUE) || !prob(10))
 		return FALSE
@@ -39,7 +39,7 @@
 /datum/sex_action/tailmaw/pear/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return ..() && target.get_bodypart(wound_zone)
 
-/datum/sex_action/tailmaw/pear/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/tailmaw/pear/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	if(!can_perform(user, target))
 		return FALSE
 	var/obj/item/bodypart/affected_part = target.get_bodypart(wound_zone)
@@ -47,10 +47,10 @@
 		return FALSE
 	..()
 	// Attempt the scream before the normal pain reaction consumes the moan cooldown.
-	user.sexcon.try_do_pain_scream(target, 10)
+	action_controller.try_do_pain_scream(target, 10)
 	playsound(target, 'sound/combat/wound_tear.ogg', 60, TRUE, ignore_walls = FALSE)
-	user.sexcon.perform_sex_action(target, 0, 10, TRUE)
-	user.sexcon.modular_emit_received_sex_action_signal(user, 0, 0, TRUE)
+	action_controller.perform_sex_action(target, 0, 10, TRUE)
+	action_controller.modular_emit_received_sex_action_signal(user, 0, 0, TRUE)
 	return TRUE
 
 /datum/sex_action/tailmaw/proc/handle_tailmaw_ejaculation(mob/living/carbon/human/user, mob/living/carbon/human/target, mob/living/carbon/human/donor, mob/living/carbon/human/receiver)

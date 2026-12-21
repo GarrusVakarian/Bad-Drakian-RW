@@ -334,7 +334,7 @@ There are several things that need to be remembered:
 		update_hair()
 //		update_inv_w_uniform()
 		update_inv_wear_id()
-		update_inv_gloves()
+		update_inv_wrists() // Also updates gloves.
 //		update_inv_glasses()
 //		update_inv_ears()
 		update_inv_shoes()
@@ -360,7 +360,7 @@ There are several things that need to be remembered:
 	return
 /mob/living/carbon/human/regenerate_clothes()
 	update_inv_wear_id()
-	update_inv_gloves()
+	update_inv_wrists() // Also updates gloves.
 	update_inv_shoes()
 	update_inv_wear_mask()
 	update_inv_head()
@@ -680,6 +680,9 @@ There are several things that need to be remembered:
 	return
 
 
+/// Draw order only. Footwear always stays in the SHOES_LAYER cache slot.
+/mob/living/carbon/human/var/tmp/shoe_layer = SHOES_LAYER
+
 /mob/living/carbon/human/update_inv_shoes()
 	queue_icon_update(PENDING_UPDATE_INV_SHOES)
 
@@ -709,9 +712,9 @@ There are several things that need to be remembered:
 		var/mutable_appearance/shoes_overlay
 		racecustom = get_custom_clothing_id()
 		if((gender == FEMALE && !dna.species.use_m) || dna.species.use_f)
-			shoes_overlay = visible_footwear.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
+			shoes_overlay = visible_footwear.build_worn_icon(default_layer = shoe_layer, default_icon_file = 'icons/mob/clothing/feet.dmi', female = TRUE, customi = racecustom, sleeveindex = footindex, boobed_overlay = has_boobed_overlay(), clip_mask = c_mask)
 		else
-			shoes_overlay = visible_footwear.build_worn_icon(default_layer = SHOES_LAYER, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = footindex, clip_mask = c_mask)
+			shoes_overlay = visible_footwear.build_worn_icon(default_layer = shoe_layer, default_icon_file = 'icons/mob/clothing/feet.dmi', female = FALSE, customi = racecustom, sleeveindex = footindex, clip_mask = c_mask)
 
 		if(OFFSET_SHOES in dna.species.offset_features)
 			shoes_overlay.pixel_x += dna.species.offset_features[OFFSET_SHOES][1]
@@ -720,7 +723,7 @@ There are several things that need to be remembered:
 		if(visible_footwear == shoes)
 			laces = has_status_effect(/datum/status_effect/tied_laces)
 		if(laces)
-			overlays_standing[SHOES_LAYER] = list(shoes_overlay, laces.get_overlay())
+			overlays_standing[SHOES_LAYER] = list(shoes_overlay, laces.get_overlay(shoe_layer))
 		else
 			overlays_standing[SHOES_LAYER] = shoes_overlay
 
@@ -884,10 +887,7 @@ There are several things that need to be remembered:
 		inv.update_icon()
 
 	if(beltr)
-		if(beltr.bigboy)
-			beltr.screen_loc = "WEST-4:-16,SOUTH+2:-16"
-		else
-			beltr.screen_loc = rogueui_beltr
+		beltr.screen_loc = ui_worn_position(beltr, rogueui_beltr)
 		if(client && hud_used && hud_used.hud_shown)
 			client.screen += beltr
 		update_observer_view(beltr)
@@ -945,10 +945,7 @@ There are several things that need to be remembered:
 				standing_front += onbelt_overlay
 
 	if(beltl)
-		if(beltl.bigboy)
-			beltl.screen_loc = "WEST-2:-16,SOUTH+2:-16"
-		else
-			beltl.screen_loc = rogueui_beltl
+		beltl.screen_loc = ui_worn_position(beltl, rogueui_beltl)
 		if(client && hud_used && hud_used.hud_shown)
 			client.screen += beltl
 		update_observer_view(beltl)
@@ -1140,13 +1137,11 @@ There are several things that need to be remembered:
 	var/list/overcloaks = list()
 	var/list/undercloaks = list()
 	var/list/backbehind = list()
-	if(client && hud_used && hud_used.inv_slots[SLOT_BACK])
-		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_BACK]
-		inv.update_icon()
-		inv = hud_used.inv_slots[SLOT_BACK_R]
-		inv.update_icon()
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_BACK_R]
+		inv?.update_icon()
 		inv = hud_used.inv_slots[SLOT_BACK_L]
-		inv.update_icon()
+		inv?.update_icon()
 	if(backr)
 		if(backr.alternate_worn_layer == CLOAK_BEHIND_LAYER)
 			update_inv_cloak()
@@ -1527,6 +1522,10 @@ There are several things that need to be remembered:
 	queue_icon_update(PENDING_UPDATE_INV_ARMOR)
 
 /mob/living/carbon/human/update_inv_armor_real()
+	if(client && hud_used)
+		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_ARMOR]
+		inv?.update_icon()
+
 	// Snowflake check to stop species with custom body sprites of losing their armor when it's handled by the skin armor they wear.
 	if(dna.species.custom_base_icon)
 		return
@@ -1539,10 +1538,6 @@ There are several things that need to be remembered:
 	var/obj/item/bodypart/taur/equine/horse
 	if(istype(taur, /obj/item/bodypart/taur/equine))
 		horse = taur
-
-	if(client && hud_used)
-		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_ARMOR]
-		inv.update_icon()
 
 	if(wear_armor)
 		wear_armor.screen_loc = rogueui_armor					//move the item to the appropriate screen loc
@@ -1631,6 +1626,24 @@ There are several things that need to be remembered:
 	queue_icon_update(PENDING_UPDATE_INV_PANTS)
 
 /mob/living/carbon/human/update_inv_pants_real()
+	// Fit shoes between fitted cosmetics (+0.002) and other outer garments (+0.01).
+	var/new_shoe_layer = SHOES_LAYER
+	var/obj/item/clothing/under/roguetown/pants = wear_pants
+	if(istype(pants))
+		var/show_over_pants = pants.shoes_over_legs
+		for(var/obj/item/clothing/under/roguetown/cosmetic in pants)
+			if(cosmetic.shoes_over_legs)
+				show_over_pants = TRUE
+				break
+			if(pants.hide_base)
+				show_over_pants = FALSE
+		if(show_over_pants)
+			new_shoe_layer = LEGSLEEVE_LAYER - 0.005
+	if(shoe_layer != new_shoe_layer)
+		shoe_layer = new_shoe_layer
+		if(overlays_standing[SHOES_LAYER])
+			update_inv_shoes_real()
+
 	remove_overlay(PANTS_LAYER)
 	remove_overlay(LEGSLEEVE_LAYER)
 
@@ -1835,20 +1848,14 @@ There are several things that need to be remembered:
 
 //update whether our back item appears on our hud.
 /mob/living/carbon/human/update_hud_backr(obj/item/I)
-	if(I.bigboy)
-		I.screen_loc = "WEST-4:-16,SOUTH+5:-16"
-	else
-		I.screen_loc = rogueui_backr
+	I.screen_loc = ui_worn_position(I, rogueui_backr)
 	if(client && hud_used && hud_used.hud_shown)
 		client.screen += I
 	update_observer_view(I)
 
 //update whether our back item appears on our hud.
 /mob/living/carbon/human/update_hud_backl(obj/item/I)
-	if(I.bigboy)
-		I.screen_loc = "WEST-2:-16,SOUTH+5:-16"
-	else
-		I.screen_loc = rogueui_backl
+	I.screen_loc = ui_worn_position(I, rogueui_backl)
 	if(client && hud_used && hud_used.hud_shown)
 		client.screen += I
 	update_observer_view(I)
@@ -2154,7 +2161,9 @@ generate/load female uniform sprites matching all previously decided variables
 				for(var/obj/item/thing as anything in comp.item_to_grid_coordinates)
 					if(!thing.sleeved || istype(thing, /obj/item/clothing/undergarment))
 						continue
-					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - 0.01)
+					var/obj/item/clothing/under/roguetown/cosmetic = thing
+					var/offset = (istype(cosmetic) && cosmetic.shoes_over_legs) ? 0.002 : 0.01
+					var/list/extra_sleeves = get_sleeves_layer(thing, sleeveindex, layer2use - offset)
 					if(extra_sleeves)
 						sleeves += extra_sleeves
 	if(istype(I, /obj/item/clothing/shoes))

@@ -670,62 +670,16 @@
 
 	var/mob/screenmob = viewer || H
 
-	if(screenmob.hud_used.inventory_shown && screenmob.hud_used.hud_shown)
-		if(H.shoes)
-			H.shoes.screen_loc = rogueui_shoes
-			screenmob.client.screen += H.shoes
-		if(H.gloves)
-			H.gloves.screen_loc = rogueui_gloves
-			screenmob.client.screen += H.gloves
-		if(H.wear_mask)
-			H.wear_mask.screen_loc = rogueui_mask
-			screenmob.client.screen += H.wear_mask
-		if(H.mouth)
-			H.mouth.screen_loc = rogueui_mouth
-			screenmob.client.screen += H.mouth
-		if(H.wear_neck)
-			H.wear_neck.screen_loc = rogueui_neck
-			screenmob.client.screen += H.wear_neck
-		if(H.cloak)
-			H.cloak.screen_loc = rogueui_cloak
-			screenmob.client.screen += H.cloak
-		if(H.wear_armor)
-			H.wear_armor.screen_loc = rogueui_armor
-			screenmob.client.screen += H.wear_armor
-		if(H.wear_pants)
-			H.wear_pants.screen_loc = rogueui_pants
-			screenmob.client.screen += H.wear_pants
-		if(H.wear_shirt)
-			H.wear_shirt.screen_loc = rogueui_shirt
-			screenmob.client.screen += H.wear_shirt
-		if(H.wear_ring)
-			H.wear_ring.screen_loc = rogueui_ringr
-			screenmob.client.screen += H.wear_ring
-		if(H.wear_wrists)
-			H.wear_wrists.screen_loc = rogueui_wrists
-			screenmob.client.screen += H.wear_wrists
-		if(H.backr)
-			H.backr.screen_loc = rogueui_backr
-			screenmob.client.screen += H.backr
-		if(H.backl)
-			H.backl.screen_loc = rogueui_backl
-			screenmob.client.screen += H.backl
-		if(H.beltr)
-			H.beltr.screen_loc = rogueui_beltr
-			screenmob.client.screen += H.beltr
-		if(H.belt)
-			H.belt.screen_loc = rogueui_belt
-			screenmob.client.screen += H.belt
-		if(H.beltl)
-			H.beltl.screen_loc = rogueui_beltl
-			screenmob.client.screen += H.beltl
-		if(H.head)
-			H.head.screen_loc = rogueui_head
-			screenmob.client.screen += H.head
-	else
+	if(!screenmob.hud_used.inventory_shown || !screenmob.hud_used.hud_shown)
 		return
 
-
+	// Equipment may have changed while the owner was controlling another body.
+	for(var/atom/movable/screen/inventory/slot in inv_slots)
+		slot.update_icon()
+		var/obj/item/equipped = H.get_item_by_slot(slot.slot_id)
+		if(equipped)
+			equipped.screen_loc = ui_worn_position(equipped, slot.screen_loc)
+			screenmob.client.screen += equipped
 
 /datum/hud/human/persistent_inventory_update(mob/viewer)
 	if(!mymob)
@@ -760,7 +714,7 @@
 
 	if(hud_version != HUD_STYLE_NOHUD)
 		for(var/obj/item/I in H.held_items)
-			I.screen_loc = ui_hand_position(H.get_held_index_of_item(I))
+			I.screen_loc = ui_hand_position(H.get_held_index_of_item(I), I)
 			screenmob.client.screen += I
 	else
 		for(var/obj/item/I in H.held_items)

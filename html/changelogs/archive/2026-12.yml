@@ -1533,6 +1533,18 @@
   - bugfix: Fixed Check Eggs, Lay Eggs, Automatic Egg Laying and Climax Egg Count
       verbs sometimes missing from the IC tab.
   - bugfix: Exotic silk bras now fit your character's breast size and shape.
+  - bugfix: Moving with an underbelly rider no longer interrupts ERP actions between
+      the taur and rider.
+  - qol: "Tying someone under a taur automatically releases the grab once they\u2019\
+      re secured."
+  - bugfix: Fixed inventory slots appearing occupied after removing equipment.
+  - bugfix: Equipment condition indicators now update correctly after damage and repairs.
+  - bugfix: Fixed several inventory inconsistencies involving bites, zigs, No Pouch
+      and Gnoll bucklers.
+  - bugfix: Large weapons remain centered when refreshing the HUD.
+  - qol: ERP panels now open in separate windows for each partner.
+  - rscadd: Characters with hemi pintles can run two pintle-related actions at once.
+      (self serving PR for bogcat GFs)
   mypingishuge:
   - bugfix: Right-clicking a loaded anvil lets you change recipes again.
   - rscadd: Right-click a loaded artificer table to change recipes.
@@ -1609,3 +1621,17 @@
   - bugfix: Fixed a cause of lobby stutters when deadites spawn before round start.
   - admin: Added the source, host type and timing of slow temporary visual deletions
       to qdel.log.
+  - balance: Dragging a knotted partner now slows the dragger slightly instead of
+      randomly stunning them.
+  - rscadd: Towners can choose Tinkerer.
+  - balance: Tinkerers now start with Expert Engineering.
+  - map: "Moved Smollhill\u2019s stable leyline to the cobbled path and restored the\
+      \ tree at its old spot."
+  - bugfix: Carrying someone on your shoulder with a tight grip now lets you move
+      as fast as with a soft grip.
+  - spellcheck: Fixed the ellipses in the shoulder and back lift messages.
+  - bugfix: NPCs and disconnected characters can no longer trigger wilderness ambushes.
+  - bugfix: The steel poleaxe and Saigasplitter now use Polearms instead of Axes.
+  - bugfix: Shoes and tied laces show over padded chausses and hosen when facing sideways.
+  - bugfix: Primordials and other summons on Follow can follow you up and down stairs,
+      even when you leave an empty floor behind.

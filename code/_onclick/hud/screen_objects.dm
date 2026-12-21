@@ -381,16 +381,28 @@
 
 	if(hud?.mymob && slot_id && icon_full)
 		var/obj/item/I = hud.mymob.get_item_by_slot(slot_id)
-		if(I)
-			icon_state = icon_full
-			if(I.max_integrity)
-				if(I.obj_integrity < I.max_integrity)
-					icon_state = "slotdmg"
-					if(I.integrity_failure)
-						if((I.obj_integrity / I.max_integrity) <= I.integrity_failure)
-							icon_state = "slotbroke"
-		else
-			icon_state = icon_empty
+		icon_state = I ? I.get_slot_icon_state(I.obj_integrity, icon_full) : icon_empty
+
+/obj/item/proc/get_slot_icon_state(integrity, intact_state)
+	if(!max_integrity || integrity >= max_integrity)
+		return intact_state
+	if(integrity_failure && integrity / max_integrity <= integrity_failure)
+		return "slotbroke"
+	return "slotdmg"
+
+/// Skip changes within a damage band. Omit old_integrity when the maximum also changed.
+/obj/item/proc/update_equipped_slot_integrity(old_integrity)
+	if(!ishuman(loc) || QDELETED(src))
+		return
+	var/mob/living/carbon/human/wearer = loc
+	if(!wearer.hud_used || wearer.is_holding(src))
+		return
+	if(!isnull(old_integrity) && get_slot_icon_state(old_integrity) == get_slot_icon_state(obj_integrity))
+		return
+	for(var/atom/movable/screen/inventory/slot in wearer.hud_used.inv_slots)
+		if(wearer.get_item_by_slot(slot.slot_id) == src)
+			slot.update_icon()
+			return
 
 /atom/movable/screen/inventory/proc/add_overlays()
 	var/mob/user = hud?.mymob

@@ -330,7 +330,7 @@
 		if(I.obj_broken)
 			continue // Broken items are handled separately
 		if(I.obj_integrity < I.max_integrity)
-			I.obj_integrity = min(I.obj_integrity + I.max_integrity * 0.01, I.max_integrity) // Repair 1% of max integrity
+			I.repair_integrity(I.max_integrity * 0.01) // Repair 1% of max integrity
 			I.update_icon()
 		if(I.blade_int < I.max_blade_int)
 			I.add_bintegrity(min(I.blade_int + I.max_blade_int * 0.01, I.max_blade_int), src.parent) // Sharpen 1% of max sharpness

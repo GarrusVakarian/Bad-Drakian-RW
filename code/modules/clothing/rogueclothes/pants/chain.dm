@@ -89,6 +89,7 @@
 	smeltresult = /obj/item/ingot/iron
 
 /obj/item/clothing/under/roguetown/chainlegs/iron/hose
+	shoes_over_legs = TRUE
 	name = "iron chain hosen"
 	icon_state = "ichainhose"
 	item_state = "ichainhose"
@@ -99,6 +100,7 @@
 	flags_inv = null
 
 /obj/item/clothing/under/roguetown/chainlegs/hose
+	shoes_over_legs = TRUE
 	name = "steel chain hosen"
 	icon_state = "chainhose"
 	item_state = "chainhose"

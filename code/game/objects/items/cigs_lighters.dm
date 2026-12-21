@@ -286,13 +286,16 @@ CIGARETTE PACKETS ARE IN FANCY.DM
 //		M.ignite_mob()
 	smoketime--
 	if(smoketime < 1)
+		var/obj/item/butt = new type_butt(location)
 		if(iscarbon(loc))
 			var/mob/living/carbon/M = loc
+			var/was_in_mouth = M.mouth == src
 			M.dropItemToGround(src, silent = TRUE)
-			M.mouth = new type_butt(M)
+			if(was_in_mouth && !M.mouth && M.equip_to_slot_if_possible(butt, SLOT_MOUTH, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+				// A roach spawns with random offsets for the ground.
+				butt.pixel_x = initial(butt.pixel_x)
+				butt.pixel_y = initial(butt.pixel_y)
 			record_featured_stat(FEATURED_STATS_SMOKERS, M)
-		else
-			new type_butt(location)
 		qdel(src)
 		return
 	open_flame()

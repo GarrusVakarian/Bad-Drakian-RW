@@ -63,7 +63,7 @@
 		return
 	else if(world.time > src.last_repair + src.repair_time)
 		src.last_repair = world.time
-		obj_integrity = min(obj_integrity + src.repair_amount, src.max_integrity)
+		repair_integrity(repair_amount)
 	..()
 
 ///obj/item/rogueweapon/huntingknife/equipped(mob/user, slot, initial = FALSE) // idk if I should remove the sound, I think it's p neat even if a bit gamey

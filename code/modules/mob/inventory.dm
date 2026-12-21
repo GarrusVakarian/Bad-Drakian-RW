@@ -203,6 +203,10 @@
 	return FALSE					//nonliving mobs don't have hands
 
 /mob/living/put_in_hand_check(obj/item/I)
+	if(istype(I, /obj/item/rogueweapon/shield/buckler))
+		var/obj/item/rogueweapon/shield/buckler/buckler = I
+		if(!buckler.can_grip_buckler(src))
+			return FALSE
 	if(I.twohands_required && get_inactive_held_item())
 		return FALSE
 	if((I.is_silver || I.smeltresult == /obj/item/ingot/silver) && HAS_TRAIT(src, TRAIT_SILVER_WEAK) && !has_status_effect(STATUS_EFFECT_ANTIMAGIC))

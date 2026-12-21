@@ -76,8 +76,10 @@
 	if(get_turf(src) == get_turf(target))
 		check_con = TRUE
 
-	if(check_con && target_con.target == user)
-		acceptable += target_con.using_zones
+	if(check_con)
+		for(var/datum/sex_controller/slot in target_con.get_outgoing_panel_actions())
+			if(slot.target == user)
+				acceptable += slot.using_zones
 
 	return user.zone_selected in acceptable
 
