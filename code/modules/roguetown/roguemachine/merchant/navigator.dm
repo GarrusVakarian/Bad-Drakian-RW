@@ -49,7 +49,7 @@
 /obj/item/roguemachine/navigator/blackmarket
 	name = "suspicious navigator"
 	desc = "Freedom has a price."
-	motto = "NA?!G@#OR - ████ ██████ █████████ - FREEDOM OF TRANSACTION."
+	motto = "NA?!G@#OR - â–ˆâ–ˆâ–ˆâ–ˆ â–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆ â–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆâ–ˆ - FREEDOM OF TRANSACTION."
 	fixed_tax = 0.5 // 50% taxation and rip off to encourage people to risk it with merchant / others
 	// Smuggler-grade: dodges the Crown's export duty (recorded as evaded), pays no Guild levy,
 	// earns the Company no favor, and takes unmintable goods.
@@ -299,21 +299,26 @@
 		SSmerchant_trade.unregister_market_watcher(src)
 	set_light(0)
 	return ..()
-/proc/get_reagent_trade_value(obj/item/I)
-	if(!I.reagents || !I.reagents.total_volume)
+
+/// Quote all parts before crediting anything. A full market must leave the whole
+/// container on the pad rather than consume the contents for a partial payment.
+/obj/item/roguemachine/navigator/proc/sell_to_markets(list/prices, list/penalties, list/boosts)
+	var/gross = 0
+	for(var/market in prices)
+		var/saturation = get_market_saturation(market)
+		if(saturation <= 0)
+			return 0
+		gross += prices[market] * saturation * get_market_demand(market)
+	var/prize = round(gross * (1 - fixed_tax))
+	if(prize < 1)
 		return 0
-	var/value = 0
-	for(var/id in GLOB.trade_goods)
-		var/datum/trade_good/TG = GLOB.trade_goods[id]
-		if(!TG.reagent_type || !TG.required_volume)
-			continue
-		var/amt = I.reagents.get_reagent_amount(TG.reagent_type)
-		if(amt <= 0)
-			continue
-		// Scale by fill ratio against the "full bottle" reference volume, rather than requiring
-		// the exact required_volume - a half-full potion should still be worth something.
-		value += round(TG.base_price * (amt / TG.required_volume))
-	return value
+	for(var/market in prices)
+		if(get_market_saturation(market) < 0.6)
+			penalties |= market
+		if(get_market_demand(market) > 1.15)
+			boosts |= market
+		credit_pool(market, prices[market])
+	return prize
 
 /obj/item/roguemachine/navigator/process()
 	if(!anchored)
@@ -340,6 +345,11 @@
 			for(var/obj/I in T)
 				if(I.anchored || !isturf(I.loc) || istype(I, /obj/item/roguecoin)|| istype(I, /obj/structure/handcart)|| istype(I, /obj/item/storage/roguebag))
 					continue
+				// A tapped batch lives in beer_left. Selling added liquids would destroy it.
+				if(istype(I, /obj/structure/fermentation_keg))
+					var/obj/structure/fermentation_keg/keg = I
+					if(keg.tapped)
+						continue
 				if(isitem(I))
 					var/obj/item/IT = I
 					if(IT.is_important)
@@ -353,11 +363,8 @@
 						refused_announced = TRUE
 						I.visible_message(span_warning("The balloon refuses [I] - conjured goods hold no value in trade."))
 					continue
-				var/datum/trade_good/reagent_match = get_reagent_trade_good(I)
-				var/category = reagent_match?.display_category || (GLOB.derived_categories && GLOB.derived_categories[I.type]) || ITEM_CAT_MISCELLANEOUS
+				var/category = GLOB.derived_categories?[I.type]
 				var/base_price = I.get_real_price()
-				if(reagent_match)
-					base_price += round(reagent_match.base_price * (I.reagents.get_reagent_amount(reagent_match.reagent_type) / reagent_match.required_volume))
 				var/bucket = get_navigator_bucket_for_item(I, category)
 				if(bucket == NAVIGATOR_BUCKET_MISCELLANEOUS)
 					if(GLOB.bulk_trade_item_types && GLOB.bulk_trade_item_types[I.type])
@@ -372,19 +379,17 @@
 						refused_announced = TRUE
 						I.visible_message(span_warning(refusal_msg))
 					continue
-				var/saturation_mult = get_market_saturation(bucket)
-				var/demand_mult = get_market_demand(bucket)
-				var/prize = round(base_price * saturation_mult * demand_mult * (1 - fixed_tax))
+				var/list/prices = I.navigator_liquid_values()
+				if(base_price > 0)
+					LAZYINITLIST(prices)
+					prices[bucket] += base_price
+				if(!length(prices))
+					continue
+				var/prize = sell_to_markets(prices, penalty_categories, boost_categories)
 				if(prize >= 1)
 					play_sound=TRUE
 					budgie += prize
-					credit_pool(bucket, base_price)
 					I.visible_message(span_warning("[I] is sucked into the air!"))
-					if(bucket)
-						if(saturation_mult < 0.6 && !(bucket in penalty_categories))
-							penalty_categories += bucket
-						if(demand_mult > 1.15 && !(bucket in boost_categories))
-							boost_categories += bucket
 					if(!quality_announced && isitem(I))
 						var/obj/item/QI = I
 						if(QI.has_item_quality && QI.item_quality != ITEM_QUALITY_STANDARD)
@@ -393,10 +398,9 @@
 								quality_announced = TRUE
 								visible_message(span_info("[src] says, \"[jab]\""))
 					qdel(I)
-				else if(base_price > 0)
-					if(!refused_announced)
-						refused_announced = TRUE
-						I.visible_message(span_warning("[I] is refused by the balloon - the market is choked."))
+				else if(!refused_announced)
+					refused_announced = TRUE
+					I.visible_message(span_warning("[I] is refused by the balloon - the market is choked."))
 			budgie = round(budgie)
 			record_round_statistic(is_bm_export ? STATS_TRADE_VALUE_EXPORTED_BM : STATS_TRADE_VALUE_EXPORTED, budgie)
 			if(budgie > 0)
@@ -599,6 +603,10 @@
 	return length(GLOB.clients)
 
 /proc/get_navigator_bucket_for_item(obj/O, category)
+	if(istype(O, /obj/structure/fermentation_keg))
+		var/obj/structure/fermentation_keg/keg = O
+		if(keg.ready_to_bottle && !keg.tapped && ispath(keg.selected_recipe?.reagent_to_brew, /datum/reagent/consumable/ethanol))
+			return NAVIGATOR_BUCKET_ALCOHOL
 	if(!isitem(O))
 		return NAVIGATOR_BUCKET_MISCELLANEOUS
 	var/obj/item/I = O

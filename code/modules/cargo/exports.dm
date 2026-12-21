@@ -85,15 +85,13 @@
 
 // For appraisal purposes only - calculates total value including contents
 // Used by SEEPRICES trait for examining containers
-/atom/movable/proc/appraise_price()
-	var/total_sellprice = 0
-	if(length(src.contents))
-		for(var/obj/item/I in src.contents)
-			if(I)
-				total_sellprice += I.appraise_price()
-		return total_sellprice + get_real_price()
-	else
-		return get_real_price()
+/atom/movable/proc/appraise_price(list/liquid_values = navigator_liquid_values())
+	var/total_sellprice = get_real_price()
+	for(var/market in liquid_values)
+		total_sellprice += liquid_values[market]
+	for(var/obj/item/I in contents)
+		total_sellprice += I.appraise_price()
+	return total_sellprice
 
 /atom/movable/proc/pre_sell()
 	return

@@ -608,25 +608,68 @@ GLOBAL_LIST_EMPTY(recipe_cost_visiting)
 			if(!GLOB.derived_categories[subtype])
 				GLOB.derived_categories[subtype] = proto_cat
 				
-/// Reagent-keyed trade good match for potions/reagent goods sold by volume, in any container.
-/// Returns the /datum/trade_good matched, or null if the item holds no recognized reagent
-/// at sufficient volume.
-/proc/get_reagent_trade_good(obj/item/I)
-	if(!I.reagents || !I.reagents.total_volume)
-		return null
-	var/datum/trade_good/best
-	var/best_amt = 0
+/// Cache the existing trade goods by reagent. Extra cauldron outputs are Navigator-only
+/// so they do not create new Crown orders or change import prices.
+/proc/navigator_potion_rates()
+	var/list/rates = list(
+		/datum/reagent/buff/temperature_normalize = SELLPRICE_BUFF_POTION / 30,
+		/datum/reagent/buff/endurance = SELLPRICE_BUFF_POTION / 30,
+		/datum/reagent/buff/constitution = SELLPRICE_BUFF_POTION / 30,
+		/datum/reagent/buff/fortune = SELLPRICE_BUFF_POTION / 30,
+		/datum/reagent/fire_resist = SELLPRICE_BUFF_POTION / 30,
+		/datum/reagent/berrypoison = SELLPRICE_ANTIDOTE_POTION / 30,
+		/datum/reagent/stampoison = SELLPRICE_ANTIDOTE_POTION / 30,
+		/datum/reagent/strongpoison = SELLPRICE_STRONG_ANTIDOTE_POTION / 30,
+		/datum/reagent/strongstampoison = SELLPRICE_STRONG_ANTIDOTE_POTION / 30,
+	)
 	for(var/id in GLOB.trade_goods)
-		var/datum/trade_good/TG = GLOB.trade_goods[id]
-		if(!TG.reagent_type || !TG.required_volume)
-			continue
-		var/amt = I.reagents.get_reagent_amount(TG.reagent_type)
-		if(amt <= 0)
-			continue
-		if(amt > best_amt)
-			best = TG
-			best_amt = amt
-	return best
+		var/datum/trade_good/good = GLOB.trade_goods[id]
+		if(good.reagent_type && good.required_volume)
+			rates[good.reagent_type] = good.base_price / good.required_volume
+	return rates
+
+/// Aged variants inherit the original brew. Imported drinks without a local recipe
+/// use the basic beer rate.
+/proc/navigator_alcohol_rate(reagent_path)
+	var/datum/brewing_recipe/recipe
+	while(reagent_path && reagent_path != /datum/reagent/consumable/ethanol)
+		recipe = brew_recipe_for_reagent(reagent_path)
+		if(recipe)
+			break
+		reagent_path = type2parent(reagent_path)
+	if(!recipe)
+		recipe = /datum/brewing_recipe/beer
+	var/batch_volume = initial(recipe.brewed_amount) * initial(recipe.per_brew_amount)
+	return batch_volume > 0 ? initial(recipe.sell_value) / batch_volume : 0
+
+/// Bottled alcohol is prepaid in the sealed bottle price. A finished keg stores
+/// its batch separately, so any physical reagents poured in later are additional.
+/atom/movable/proc/navigator_liquid_values()
+	if(!reagents?.total_volume || loadout_item || istype(src, /obj/item/reagent_containers/food/snacks))
+		return
+	if(istype(src, /obj/item/reagent_containers/glass/bottle/brewing_bottle))
+		var/obj/item/reagent_containers/glass/bottle/brewing_bottle/bottle = src
+		if(bottle.sealed && (locate(/datum/reagent/consumable/ethanol) in reagents.reagent_list))
+			return
+	else if(!istype(src, /obj/item/reagent_containers) && !istype(src, /obj/structure/fermentation_keg) && !istype(src, /obj/item/roguebin) && !is_open_container())
+		return
+	var/static/list/potion_rates
+	if(!potion_rates)
+		potion_rates = navigator_potion_rates()
+	var/potions = 0
+	var/alcohol = 0
+	for(var/datum/reagent/liquid as anything in reagents.reagent_list)
+		if(istype(liquid, /datum/reagent/consumable/ethanol))
+			alcohol += liquid.volume * navigator_alcohol_rate(liquid.type)
+		else if(potion_rates[liquid.type])
+			potions += liquid.volume * potion_rates[liquid.type]
+	// Round once per market, after adding the portions of a mixture.
+	var/list/values
+	if(round(potions) > 0)
+		LAZYSET(values, NAVIGATOR_BUCKET_POTIONS_REAGENTS, round(potions))
+	if(round(alcohol) > 0)
+		LAZYSET(values, NAVIGATOR_BUCKET_ALCOHOL, round(alcohol))
+	return values
 
 /proc/pricing_engine_fingerprint()
 	var/list/parts = list()
