@@ -1811,6 +1811,18 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 
 	return "<br><b><u>THERMAL RESISTANCE:</u></b><br>" + jointext(out, "<br>")
 
+/obj/item/take_damage(damage_amount, damage_type = BRUTE, damage_flag = "", sound_effect = TRUE, attack_dir, armor_penetration = 0, direct_equipment_hit = FALSE)
+	var/old_integrity = obj_integrity
+	. = ..()
+	if(!QDELETED(src) && old_integrity != obj_integrity)
+		update_equipped_slot_integrity(old_integrity)
+
+/// Restore integrity without changing the caller's rules for fixing broken items.
+/obj/item/proc/repair_integrity(amount)
+	var/old_integrity = obj_integrity
+	obj_integrity = isnull(amount) ? max_integrity : min(obj_integrity + amount, max_integrity)
+	update_equipped_slot_integrity(old_integrity)
+
 /obj/item/obj_break(damage_flag)
 	lose_polish()//call to remove polish bonus on armor/weaps when broken. lives in /blacksmith/items.dm
 	..()
@@ -1826,10 +1838,12 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 	to_chat(M, "\The [src] BREAKS...!")
 
 /obj/item/obj_fix(mob/user, full_repair = TRUE)
+	var/old_integrity = obj_integrity
 	..()
 	update_damaged_state()
 	if (shoddy_repair) // if we've been jury-rig repaired, ensure our integrity is only restored to 60%
 		obj_integrity = max_integrity * 0.6
+	update_equipped_slot_integrity(old_integrity)
 
 /obj/item/obj_destruction(damage_flag)
 	if (obj_flags & PREVENTS_DESTRUCTION)

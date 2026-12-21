@@ -478,7 +478,7 @@ Inquisitorial armory down here
 			I.max_blade_int += added_blade_int
 			I.blade_int = I.max_blade_int
 		I.max_integrity += added_int
-		I.obj_integrity = I.max_integrity
+		I.repair_integrity()
 		I.wdefense += added_def
 		if(silver)
 			I.is_silver = silver
@@ -1016,7 +1016,7 @@ Inquisitorial armory down here
 		if(do_after(user, 8 SECONDS))
 			qdel(I)
 			obj_broken = FALSE
-			obj_integrity = max_integrity
+			repair_integrity()
 			icon_state = initial(icon_state)
 			icon_angle = initial(icon_angle)
 			name = initial(name)
@@ -1175,7 +1175,7 @@ Inquisitorial armory down here
 /obj/item/clothing/head/inqarticles/blackbag/equipped(mob/living/carbon/human/user, slot)
 	. = ..()
 	if(user.head == src)
-		obj_integrity = max_integrity
+		repair_integrity()
 		bagging = FALSE
 		user.become_blind("blindfold_[REF(src)]")
 		playsound(user, pick('sound/misc/blackbagequip.ogg', 'sound/misc/blackbagequip2.ogg'), 100, TRUE, 4)
@@ -1188,7 +1188,7 @@ Inquisitorial armory down here
 	if(worn == TRUE)
 		user.cure_blind("blindfold_[REF(src)]")
 		worn = FALSE
-		obj_integrity = max_integrity
+		repair_integrity()
 		REMOVE_TRAIT(user, TRAIT_BAGGED, TRAIT_GENERIC)
 		user.equip_to_slot(headgear, SLOT_HEAD)
 		var/list/datum/wound/w_List = user.get_wounds()
