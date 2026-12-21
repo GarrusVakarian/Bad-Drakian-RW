@@ -107,7 +107,8 @@
 		.rp-board .rp-examine { padding: 1px 8px; }
 		.rp-board .rp-description { font-family: Verdana, sans-serif; font-size: 13px; line-height: 1.55; }
 		.rp-board .rp-tag { display: inline-block; margin: 5px 5px 0 0; padding: 1px 6px; font: 11px/1.4 Verdana, sans-serif; border: 1px solid; border-radius: 3px; white-space: nowrap; }
-		.rp-board .rp-play { color: #f2cc88; border-color: #8e693a; background: #37281a; }
+		.rp-board .rp-pvp { color: #fff0eb; border-color: #ff6257; background: #911a1a; }
+		.rp-board .rp-pve { color: #a2f3ac; border-color: #509b61; background: #173e25; }
 		.rp-board .rp-dynamic { color: #dfb6fb; border-color: #79558d; background: #332339; }
 		.rp-board .rp-position { color: #aacffa; border-color: #48688a; background: #1d2939; }
 		.rp-board .rp-preference { color: #ffadb9; border-color: #934654; background: #401e27; }
@@ -158,7 +159,7 @@
 /proc/roleplay_tag_html(mask)
 	if(!mask)
 		return ""
-	var/static/list/styles = list("play", "play", "dynamic", "dynamic", "dynamic", "position", "position", "position", "preference", "preference")
+	var/static/list/styles = list("pvp", "pve", "dynamic", "dynamic", "dynamic", "position", "position", "position", "preference", "preference")
 	var/list/labels = roleplay_tag_labels()
 	var/list/badges = list()
 	for(var/i in 1 to length(labels))
