@@ -1526,6 +1526,8 @@
   - bugfix: Fixed vampire parasols repeatedly spamming chat with sunlight protection
       messages.
   - bugfix: Cursed collars now stay bound through Wild Shape.
+  - bugfix: Fixed Check Eggs, Lay Eggs, Automatic Egg Laying and Climax Egg Count
+      verbs sometimes missing from the IC tab.
   mypingishuge:
   - bugfix: Right-clicking a loaded anvil lets you change recipes again.
   - rscadd: Right-click a loaded artificer table to change recipes.

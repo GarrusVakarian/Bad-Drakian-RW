@@ -1,4 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Fixed Check Eggs, Lay Eggs, Automatic Egg Laying and Climax Egg Count verbs sometimes missing from the IC tab."
