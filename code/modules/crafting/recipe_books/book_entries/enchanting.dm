@@ -28,7 +28,7 @@
 		<p>On either map, start at the tamed crystal. For stronger rituals, look for these landmarks. The coordinates use the map editor's X, Y and Z.</p>
 		<table>
 		<tr><th>Crystal</th><th>Where to look</th><th>Tier cap</th><th>Uses per day</th></tr>
-		<tr><td>Tamed</td><td>Neuhill mage ritual room (143, 369, 1) or Smollhill, east of the Warden yard dummies (157, 204, 2)</td><td>1</td><td>4</td></tr>
+		<tr><td>Tamed</td><td>Neuhill mage ritual room (143, 369, 1) or Smollhill, just south of the town gate (154, 173, 2)</td><td>1</td><td>4</td></tr>
 		<tr><td>Sylvan (Fae)</td><td>Northern woods on either map (177, 121, 3)</td><td>4</td><td>2</td></tr>
 		<tr><td>Scorched (Infernal)</td><td>Rockhill's Decap mountains on either map (46, 158, 5)</td><td>4</td><td>2</td></tr>
 		<tr><td>Earthen (Elemental)</td><td>Inland Rockhill fields on either map (45, 247, 2)</td><td>4</td><td>2</td></tr>
