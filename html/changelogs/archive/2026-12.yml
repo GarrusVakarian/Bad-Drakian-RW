@@ -1566,3 +1566,25 @@
       types of collars.
   - rscadd: Leashes now attach to ruffled, spiked, blacksteel and pet collars.
   - bugfix: Castifico sentences follow werewolves through transformations.
+  - qol: Masked Examine starts enabled for new players. You can turn it off in Content
+      Toggles.
+  - bugfix: Grain Effect remembers your choice across reconnects.
+  - bugfix: The Content Toggles onboarding badge stays visible until you open the
+      menu or dismiss it.
+  - bugfix: (Useroth) Dice games clear departed players and close when their dice
+      bag is deleted.
+  - code_imp: (Useroth) Reduced stale character references in classes, performances,
+      animal ownership and crafting.
+  - rscadd: Critterkin can now choose all Wild-Kin taur bodies and digitigrade legs
+      in character creation.
+  - balance: Notorious Contracts now feature larger goblins, highwayman captains and
+      tougher deserters and orc warlords. Bosses have at least Expert skill with their
+      starting weapons and shields.
+  - balance: Notorious bounties now pay more for tougher enemies and longer trips,
+      and less for weaker targets and nearby hunts.
+  - rscadd: Neuhill and Smollhill can now offer Notorious Contracts against hell goblins,
+      orcs, Mount Reavers, Bleakisle Reavers and Drow Scourges in the Underdark.
+  - bugfix: Hell goblins recognize their allies, including imps, during Notorious
+      hunts.
+  - bugfix: Notorious bounties update travel pay if the hunt moves before signing.
+  - bugfix: Notorious Drow Scourges now wield their spider whip.

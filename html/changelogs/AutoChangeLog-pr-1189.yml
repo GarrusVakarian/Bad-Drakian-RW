@@ -1,9 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "Notorious Contracts now feature larger goblins, highwayman captains and tougher deserters and orc warlords. Bosses have at least Expert skill with their starting weapons and shields."
-  - balance: "Notorious bounties now pay more for tougher enemies and longer trips, and less for weaker targets and nearby hunts."
-  - rscadd: "Neuhill and Smollhill can now offer Notorious Contracts against hell goblins, orcs, Mount Reavers, Bleakisle Reavers and Drow Scourges in the Underdark."
-  - bugfix: "Hell goblins recognize their allies, including imps, during Notorious hunts."
-  - bugfix: "Notorious bounties update travel pay if the hunt moves before signing."
-  - bugfix: "Notorious Drow Scourges now wield their spider whip."
