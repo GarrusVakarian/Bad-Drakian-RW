@@ -882,7 +882,6 @@
 	AddComponent(/datum/component/cursed_item, TRAIT_HORDE, "AXE", "RENDERED ASUNDER")
 
 /obj/item/rogueweapon/greataxe/poleaxe/saigasplitter
-	associated_skill = /datum/skill/combat/axes
 	name = "\"Saigasplitter\""
 	desc = "A crude fusion of different arms - \
 	the length of the weapon resembles a Naledian staff, stripped of gold, \
