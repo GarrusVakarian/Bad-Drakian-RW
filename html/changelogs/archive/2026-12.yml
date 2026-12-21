@@ -1533,6 +1533,10 @@
   - bugfix: Fixed Check Eggs, Lay Eggs, Automatic Egg Laying and Climax Egg Count
       verbs sometimes missing from the IC tab.
   - bugfix: Exotic silk bras now fit your character's breast size and shape.
+  - bugfix: Moving with an underbelly rider no longer interrupts ERP actions between
+      the taur and rider.
+  - qol: "Tying someone under a taur automatically releases the grab once they\u2019\
+      re secured."
   mypingishuge:
   - bugfix: Right-clicking a loaded anvil lets you change recipes again.
   - rscadd: Right-click a loaded artificer table to change recipes.
@@ -1609,3 +1613,7 @@
   - bugfix: Fixed a cause of lobby stutters when deadites spawn before round start.
   - admin: Added the source, host type and timing of slow temporary visual deletions
       to qdel.log.
+  - balance: Dragging a knotted partner now slows the dragger slightly instead of
+      randomly stunning them.
+  - rscadd: Towners can choose Tinkerer.
+  - balance: Tinkerers now start with Expert Engineering.
