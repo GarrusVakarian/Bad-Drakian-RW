@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - code_imp: "Skip redundant camera resets when turning with a centered view."
