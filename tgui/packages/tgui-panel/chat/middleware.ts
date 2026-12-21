@@ -55,6 +55,7 @@ const CHAT_HISTORY_KEY = 'chat-messages';
 const CHAT_RECOVERY_KEY = 'chat-messages-recovery';
 const CHAT_HISTORY_RETRY_DELAY = 500;
 const CHAT_STORAGE_READ_TIMEOUT = 1500;
+const CHAT_SAVE_SLICE_MS = 2;
 
 class InvalidChatSnapshot extends Error {}
 
@@ -85,9 +86,8 @@ type ChatHistory = {
 };
 
 const writeChatHistory = async (key: string, snapshot: ChatHistory) => {
-  await storage.set(key, snapshot);
-  if ((await storage.getImpl()) === IMPL_IFRAME_INDEXED_DB) {
-    // The iframe protocol posts writes without an acknowledgement.
+  if (!(await storage.setWithConfirmation(key, snapshot))) {
+    // Older storage iframes require a readback.
     const saved = await readChatStorage(key);
     if (
       saved?.revision !== snapshot.revision ||
@@ -364,9 +364,13 @@ export const chatMiddleware = (store: Store) => {
     }
   };
 
-  const saveChat = async () => {
+  let resumeSave: (() => void) | undefined;
+  const saveChat = async (periodic = false) => {
+    if (periodic && saving) return;
     if (!loaded || !chatRenderer.isReady() || saving) {
       savePending = true;
+      // Let a disconnect, restart or clear interrupt a paused autosave.
+      if (!periodic) resumeSave?.();
       return;
     }
     if (!checkpoint) {
@@ -383,12 +387,41 @@ export const chatMiddleware = (store: Store) => {
     const cleared = clearPending;
     clearPending = false;
     try {
+      const source = chatRenderer.messages.slice(-MAX_CHAT_MESSAGES);
+      const messages: ChatHistory['messages'] = [];
+      let started = performance.now();
+      for (let i = 0; i < source.length; i++) {
+        messages.push(serializeMessage(source[i]));
+        if (
+          periodic &&
+          i + 1 < source.length &&
+          (i + 1) % 32 === 0 &&
+          performance.now() - started >= CHAT_SAVE_SLICE_MS
+        ) {
+          await new Promise<void>((resolve) => {
+            // Yield a task without chaining timers in minimized windows.
+            const { port1, port2 } = new MessageChannel();
+            resumeSave = () => {
+              port1.close();
+              port2.close();
+              resolve();
+            };
+            port1.onmessage = resumeSave;
+            port2.postMessage(null);
+          });
+          resumeSave = undefined;
+          // Restart with current messages if a checkpoint superseded this batch.
+          if (savePending) {
+            clearPending ||= cleared;
+            return;
+          }
+          started = performance.now();
+        }
+      }
       const snapshot: ChatHistory = {
         revision: checkpoint.revision + 1,
         savedAt: Date.now(),
-        messages: chatRenderer.messages
-          .slice(-MAX_CHAT_MESSAGES)
-          .map((message) => serializeMessage(message)),
+        messages,
       };
       const writtenKey = checkpoint.nextKey;
       const otherKey = otherHistoryKey(writtenKey);
@@ -439,7 +472,7 @@ export const chatMiddleware = (store: Store) => {
     // Load the chat once settings are loaded
     if (!initialized && settings.initialized) {
       initialized = true;
-      setInterval(saveChat, MESSAGE_SAVE_INTERVAL);
+      setInterval(() => saveChat(true), MESSAGE_SAVE_INTERVAL);
       loadChatFromStorage(store, (error) => {
         // Repair corrupt JSON on save. Preserve settings after other read errors.
         saveTabSettings = error instanceof SyntaxError;
