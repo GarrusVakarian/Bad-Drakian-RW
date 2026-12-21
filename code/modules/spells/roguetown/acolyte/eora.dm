@@ -492,7 +492,7 @@
 	var/fruit_doubled = FALSE
 
 /obj/structure/eoran_pomegranate_tree/park
-	aura_range = 1
+	aura_range = 2
 
 /obj/structure/eoran_pomegranate_tree/proc/get_farming_skill(mob/user)
 	return user.get_skill_level(/datum/skill/labor/farming)
