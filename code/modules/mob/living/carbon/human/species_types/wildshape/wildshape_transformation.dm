@@ -69,7 +69,8 @@
 	playsound(W.loc, 'sound/body/shapeshift-start.ogg', 100, FALSE, 3)
 	src.forceMove(W)
 
-	if (stored_neck)
+	// Bound collars use their own transfer to preserve the curse.
+	if (stored_neck && stored_neck != get_bound_cursed_collar())
 		src.transferItemToLoc(stored_neck, W, force = TRUE)
 
 	// re-equip our stored neck and ring items, if we have them
