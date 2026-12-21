@@ -1516,6 +1516,7 @@
   - bugfix: Repeated chalk examines no longer build up duplicate uses text.
   - qol: Nude Sleepers can now sleep while wearing an unbound cursed collar.
   - rscadd: You can now set a character secret for dragons to recall.
+  - bugfix: Roar of the Gorebound Star no longer frightens Graggar's Anointed.
   mypingishuge:
   - bugfix: Right-clicking a loaded anvil lets you change recipes again.
   - rscadd: Right-click a loaded artificer table to change recipes.
