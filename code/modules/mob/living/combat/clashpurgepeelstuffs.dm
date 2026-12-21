@@ -176,10 +176,13 @@
 	remove_status_effect(/datum/status_effect/buff/clash)
 	HU.remove_status_effect(/datum/status_effect/buff/clash)
 
-///Proc that will try to throw the src's held I and throw it 1 - 5 tiles to their side. 
-///At the moment it doesn't have a get_active_held_item() failsafe, so the I has to be defined first.
-///This is due to, uh, bad code.
+/// Throw only the item involved in this Clash. A dual wielder can strike with either hand.
 /mob/living/carbon/human/proc/disarmed(obj/item/I)
+	if(!I || QDELETED(I))
+		return
+	var/offhand = I != get_active_held_item()
+	if(offhand && I != get_inactive_held_item())
+		return
 	visible_message(span_suicide("[src] is disarmed!"), 
 					span_boldwarning("I'm disarmed!"))
 	var/turnangle = (prob(50) ? 270 : 90)
@@ -187,7 +190,7 @@
 	var/dist = rand(1, 5)
 	var/current_turf = get_turf(src)
 	var/target_turf = get_ranged_target_turf(current_turf, turndir, dist)
-	throw_item(target_turf, FALSE)
+	throw_item(target_turf, offhand)
 	apply_status_effect(/datum/status_effect/debuff/clickcd, 3 SECONDS)
 
 /mob/living/carbon/human/proc/can_guard_unarmed()
