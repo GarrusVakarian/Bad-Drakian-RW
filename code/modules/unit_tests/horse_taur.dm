@@ -329,6 +329,30 @@
 	TEST_ASSERT_NULL(detail_north.GetPixel(16, 10), "Armor details must not bypass the body's north occlusion.")
 	var/icon/original_north = icon(source.icon, "", NORTH)
 	TEST_ASSERT_NOTNULL(original_north.GetPixel(16, 10), "Clipping must not mutate the shared original icon.")
+	// A missing clothing state must not convert a whole sprite sheet or skip valid children.
+	var/mutable_appearance/missing = mutable_appearance('icons/blanks/32x32.dmi', "missing_detail")
+	missing.overlays += mutable_appearance(opaque_icon)
+	var/list/sparse_layers = list(missing)
+	horse.occlude_north_clothing(sparse_layers)
+	var/mutable_appearance/skipped = sparse_layers[1]
+	TEST_ASSERT_EQUAL(skipped.icon, missing.icon, "An absent detail must not be rendered into a new icon.")
+	TEST_ASSERT_EQUAL(skipped.icon_state, missing.icon_state, "Keep the absent state invisible.")
+	var/mutable_appearance/child = skipped.overlays[1]
+	var/icon/child_north = icon(child.icon, "", NORTH)
+	TEST_ASSERT_NULL(child_north.GetPixel(16, 10), "Valid children of missing layers must be clipped.")
+	TEST_ASSERT_NOTNULL(child_north.GetPixel(16, 28), "Visible child pixels must survive clipping.")
+	var/list/fallbacks = list(
+		mutable_appearance('icons/blanks/32x32.dmi', ""),
+		mutable_appearance('icons/roguetown/clothing/onmob/cloaks.dmi', "missing_detail"),
+		mutable_appearance('icons/roguetown/clothing/onmob/cloaks.dmi', ""),
+	)
+	horse.occlude_north_clothing(fallbacks)
+	var/mutable_appearance/no_default = fallbacks[1]
+	var/mutable_appearance/fallback = fallbacks[2]
+	var/mutable_appearance/explicit_default = fallbacks[3]
+	TEST_ASSERT_EQUAL(no_default.icon, missing.icon, "Skip sheets with no default sprite.")
+	TEST_ASSERT_EQUAL(fallback.icon_state, "", "Use the default sprite when one exists.")
+	TEST_ASSERT_EQUAL(fallback.icon, explicit_default.icon, "An implicit default must use the same mask as an explicit one.")
 	// Only pixels are shared. A second wearer must keep their own dye and offsets.
 	var/mob/living/carbon/human/other_wearer = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
 	other_wearer.Taurize(/obj/item/bodypart/taur/equine)

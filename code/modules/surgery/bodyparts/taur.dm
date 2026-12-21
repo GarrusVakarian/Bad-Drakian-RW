@@ -629,8 +629,16 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 		var/mutable_appearance/appearance = new(appearances[index])
 		var/clothing_x = parent_x + appearance.pixel_x
 		var/clothing_y = parent_y + appearance.pixel_y
-		if(appearance.icon)
-			appearance.icon = masked_clothing_icon(appearance.icon, appearance.icon_state, clothing_x, clothing_y)
+		var/source_icon = appearance.icon
+		var/state = appearance.icon_state
+		// A missing state can make icon() copy the entire sheet. Only look up
+		// static files so generated clothing and blood icons never enter the global state cache.
+		if(isfile(source_icon) && length("[source_icon]") && !icon_exists(source_icon, state))
+			state = ""
+			if(!icon_exists(source_icon, state))
+				source_icon = null
+		if(source_icon)
+			appearance.icon = masked_clothing_icon(source_icon, state, clothing_x, clothing_y)
 			appearance.icon_state = ""
 		if(length(appearance.overlays))
 			var/list/details = appearance.overlays.Copy()
