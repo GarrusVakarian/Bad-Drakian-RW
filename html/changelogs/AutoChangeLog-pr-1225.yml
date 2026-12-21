@@ -1,0 +1,5 @@
+author: "Battlezoz"
+delete-after: True
+changes:
+  - rscadd: "Added steel fan."
+  - balance: "lowered the skill requirement for the paper fan so that it only requires novice."
