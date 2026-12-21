@@ -186,6 +186,10 @@
 	if(istype(hammer))
 		attackby(hammer, user)
 
+/obj/machinery/anvil/ui_interact(mob/living/user, datum/tgui/ui)
+	if(isliving(user) && istype(current_workpiece, /obj/item/ingot))
+		user.open_station_crafting(src, current_workpiece)
+
 /obj/machinery/anvil/attack_hand(mob/user, params)
 	if(current_workpiece)
 		// Blades are never hot, so only check hott for ingots
