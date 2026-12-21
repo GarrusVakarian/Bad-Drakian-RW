@@ -84,6 +84,20 @@
 /datum/sex_action/proc/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return FALSE
 
+/// Only panel injuries use this path. A simultaneous attack must keep its normal critical effects.
+/obj/item/bodypart/proc/add_panel_wound(wound_type)
+	if(ispath(wound_type, /datum/wound/integrity))
+		return
+	if(owner?.has_construct_integrity() && HAS_TRAIT(owner, TRAIT_CRITICAL_WEAKNESS) && !is_repairable_prosthetic())
+		if(wound_type == /datum/wound/fracture/chest || ispath(wound_type, /datum/wound/fracture/head))
+			return
+		// Torsion is part of the completed action. Exempt only this instance from instant death.
+		if(wound_type == /datum/wound/cbt && !(owner.status_flags & GODMODE))
+			var/datum/wound/cbt/injury = new
+			injury.critical_weakness_exempt = TRUE
+			return add_wound(injury)
+	return add_wound(wound_type)
+
 /// Check each injury branch so a preference change during an action takes effect immediately.
 /datum/sex_action/proc/can_apply_tiny_injury(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return HAS_TRAIT(target, TRAIT_TINY) && !HAS_TRAIT(user, TRAIT_TINY) && both_extreme_erp(user, target)
@@ -91,7 +105,7 @@
 /datum/sex_action/proc/apply_tiny_start_injury(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	var/obj/item/bodypart/chest = target.get_bodypart(BODY_ZONE_CHEST)
 	if(!HAS_TRAIT(target, TRAIT_RESILIENT_LOVER))
-		chest?.add_wound(/datum/wound/fracture/chest)
+		chest?.add_panel_wound(/datum/wound/fracture/chest)
 		var/obj/item/bodypart/groin = target.get_bodypart(BODY_ZONE_PRECISE_GROIN)
 		groin?.add_wound(/datum/wound/fracture/groin)
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && user.sexcon.force > SEX_FORCE_MID)

@@ -25,7 +25,7 @@
 	if(!both_extreme_erp(user, target) || target.has_wound(wound_type, TRUE) || !prob(10))
 		return FALSE
 	var/obj/item/bodypart/affected_part = target.get_bodypart(wound_zone)
-	return !!affected_part?.add_wound(wound_type)
+	return !!affected_part?.add_panel_wound(wound_type)
 
 /// Wounds belong to the completed action, never to cleanup after an interrupted do_after. This is mostly to prevent combat tailmawing.
 /datum/sex_action/tailmaw/pear
@@ -43,7 +43,7 @@
 	if(!can_perform(user, target))
 		return FALSE
 	var/obj/item/bodypart/affected_part = target.get_bodypart(wound_zone)
-	if(!affected_part?.add_wound(wound_type))
+	if(!affected_part?.add_panel_wound(wound_type))
 		return FALSE
 	..()
 	// Attempt the scream before the normal pain reaction consumes the moan cooldown.
