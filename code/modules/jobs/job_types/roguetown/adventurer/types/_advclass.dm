@@ -68,6 +68,9 @@
 	/// Set to FALSE to skip apply_character_post_equipment() which applies virtue, flaw, loadout
 	var/applies_post_equipment = TRUE
 
+/datum/advclass/proc/get_tutorial(job_title)
+	return tutorial
+
 /// Traits to show in the job information popup.
 /datum/advclass/proc/get_info_traits()
 	return traits_applied

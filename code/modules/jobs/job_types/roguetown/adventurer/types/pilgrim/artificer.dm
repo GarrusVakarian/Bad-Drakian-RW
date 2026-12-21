@@ -1,6 +1,6 @@
 /datum/advclass/artificer
 	name = "Tinkerer"
-	tutorial = "You know your way around gears and levers. With a steady hand and a little arcyne magic, you can build machines that make life easier for the whole town."
+	tutorial = "One of the brilliant minds that survived the disaster that befell Heartfelt. Perhaps you weren't able to prevent what happened in your homeland, but with your knowledge and skill, perhaps you can shape what happens from now on in your life as you venture towards a new beginning."
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = RACES_ALL_KINDS
 	outfit = /datum/outfit/job/roguetown/adventurer/artificer
@@ -32,6 +32,11 @@
 		/datum/skill/misc/reading = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/ceramics = SKILL_LEVEL_JOURNEYMAN,	// I.. really won't even touch this, change it at all. Rarely anyone does pottery. Even normal artificers.
 	)
+
+/datum/advclass/artificer/get_tutorial(job_title)
+	if(job_title == "Towner")
+		return "You know your way around gears and levers. With a steady hand and a little arcyne magic, you can build machines that make life easier for the whole town."
+	return ..()
 
 /datum/outfit/job/roguetown/adventurer/artificer/pre_equip(mob/living/carbon/human/H)
 	..()

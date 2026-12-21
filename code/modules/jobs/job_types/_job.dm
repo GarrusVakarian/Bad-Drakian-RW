@@ -487,7 +487,7 @@
 				dat += "<details><summary><b><font color ='#ece9e9'>[adv_ref.name]</font></b></summary>"
 				dat += "<table align='center'; width='100%'; height='100%';border: 1px solid white;border-collapse: collapse>"
 				dat += "<tr style='vertical-align:top'>"
-				dat += "<td width = 70%><i><font color ='#ece9e9'>[adv_ref.tutorial]</font></i></td>"
+				dat += "<td width = 70%><i><font color ='#ece9e9'>[adv_ref.get_tutorial(title)]</font></i></td>"
 				dat += "<td width = 30%; style='text-align:right'>"
 				if(length(adv_ref.subclass_stats))
 					dat += "<font color ='#7a4d0a'>Stat Bonuses:</font><font color ='#d4b164'>"
