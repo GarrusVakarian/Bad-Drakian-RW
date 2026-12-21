@@ -1,0 +1,7 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Fixed inventory slots appearing occupied after removing equipment."
+  - bugfix: "Equipment condition indicators now update correctly after damage and repairs."
+  - bugfix: "Fixed several inventory inconsistencies involving bites, zigs, No Pouch and Gnoll bucklers."
+  - bugfix: "Large weapons remain centered when refreshing the HUD."
