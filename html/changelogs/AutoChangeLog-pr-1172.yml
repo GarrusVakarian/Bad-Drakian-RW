@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Masked Examine starts enabled for new players. You can turn it off in Content Toggles."
+  - bugfix: "Grain Effect remembers your choice across reconnects."
+  - bugfix: "The Content Toggles onboarding badge stays visible until you open the menu or dismiss it."
