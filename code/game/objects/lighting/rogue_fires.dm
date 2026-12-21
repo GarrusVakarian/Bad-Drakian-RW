@@ -536,7 +536,7 @@
 	point_ambience_category = /datum/point_ambience_category/fire
 	heat_level = 3
 	var/obj/item/attachment = null
-	var/mob/living/carbon/human/lastuser
+	var/datum/weakref/lastuser
 	var/datum/looping_sound/boilloop/boilloop
 
 /obj/machinery/light/rogue/hearth/Initialize(mapload)
@@ -577,8 +577,8 @@
 		try_cook(cooktime_divisor)
 
 /obj/machinery/light/rogue/hearth/attackby(obj/item/W, mob/living/user, params)
-	lastuser = user // For processing food
-	var/datum/skill/craft/cooking/cs = lastuser?.get_skill_level(/datum/skill/craft/cooking)
+	lastuser = WEAKREF(user) // For processing food
+	var/datum/skill/craft/cooking/cs = user?.get_skill_level(/datum/skill/craft/cooking)
 	var/cooktime_divisor = get_cooktime_divisor(cs)
 
 	if(!attachment)
@@ -825,16 +825,12 @@
 			return TRUE //fires that are on always have this interaction with lmb unless its a torch
 
 /obj/machinery/light/rogue/hearth/process()
-	// Edge case is that this depends on the last person to put the pan on the hearth and not the last person to put the food on the pan
-	var/datum/skill/craft/cooking/cs = lastuser?.get_skill_level(/datum/skill/craft/cooking)
-	var/cooktime_divisor = get_cooktime_divisor(cs)
-
 	if(isopenturf(loc))
 		var/turf/open/O = loc
 		if(IS_WET_OPEN_TURF(O))
 			extinguish()
 	if(on)
-		try_cook(cooktime_divisor)
+		try_cook()
 
 /obj/machinery/light/rogue/hearth/proc/try_cook(cooktime_divisor)
 	if(initial(fueluse) > 0)
@@ -851,7 +847,13 @@
 				crucible.cool_down(crucible.cool_rate)
 		if(istype(attachment, /obj/item/cooking/pan))
 			var/obj/item/cooking/pan/frying_pan = attachment
-			frying_pan.cook_contents(20 * cooktime_divisor, 20, src)
+			if(length(frying_pan.contents))
+				if(isnull(cooktime_divisor))
+					var/mob/living/carbon/human/cook = lastuser?.resolve()
+					cooktime_divisor = get_cooktime_divisor(cook?.get_skill_level(/datum/skill/craft/cooking))
+				frying_pan.cook_contents(20 * cooktime_divisor, 20, src)
+			else if(length(frying_pan.rendered_content_appearances))
+				frying_pan.update_icon()
 	var/boiling = FALSE
 	if(on && istype(attachment, /obj/item/reagent_containers/glass/bucket/pot) && attachment.loc == src && attachment.reagents)
 		attachment.reagents.expose_temperature(400, 0.033)

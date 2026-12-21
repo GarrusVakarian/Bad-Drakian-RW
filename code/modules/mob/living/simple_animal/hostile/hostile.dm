@@ -84,6 +84,11 @@
 	targets_from = null
 	return ..()
 
+/mob/living/simple_animal/hostile/on_enemy_destroyed(datum/source)
+	. = ..()
+	if(target == source)
+		LoseTarget()
+
 /mob/living/simple_animal/hostile/Life()
 	. = ..()
 	if(!.) //dead

@@ -2451,18 +2451,23 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 */
 
 /datum/sex_controller/proc/set_target(mob/living/carbon/human/new_target)
-	if(new_target != target)
-		if(panel_tackle_pin)
-			try_stop_current_action()
-		clear_panel_triumph_action()
-	if(new_target != target)
-		next_panel_switch = null
-		if(current_action && !panel_tackle_pin)
-			try_stop_current_action()
-	//remove_from_target_receiving()
-	target = new_target
-	//var/datum/sex_controller/target_con = new_target.sexcon
-	//target_con.receiving += user
+	if(new_target == target)
+		return
+	if(panel_tackle_pin)
+		try_stop_current_action()
+	clear_panel_triumph_action()
+	next_panel_switch = null
+	if(current_action && !panel_tackle_pin)
+		try_stop_current_action()
+	if(target)
+		UnregisterSignal(target, COMSIG_QDELETING)
+	target = QDELETED(new_target) ? null : new_target
+	if(target)
+		RegisterSignal(target, COMSIG_QDELETING, PROC_REF(clear_target))
+
+/datum/sex_controller/proc/clear_target(datum/source)
+	SIGNAL_HANDLER
+	set_target(null)
 
 /datum/sex_controller/proc/get_speed_multiplier()
 	switch(speed)

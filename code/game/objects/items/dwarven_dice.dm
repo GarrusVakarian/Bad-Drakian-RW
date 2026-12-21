@@ -125,10 +125,12 @@
 		if(players.len >= 2)
 			opts += "Start game now"
 		var/choice = input(joiner, "You are already in the lobby. ([players.len]/[max_players] players)", "Dwarven Dice") as null|anything in opts
+		if(QDELETED(src) || QDELETED(joiner) || !joining || !(joiner in players))
+			return
 		if(choice == "Start game now")
 			start_game()
 		else if(choice == "Leave game")
-			players -= joiner
+			remove_player_data(joiner)
 			game_bag.visible_message(span_notice("[joiner] left the pre-game lobby. ([players.len]/[max_players])"))
 			if(!players.len)
 				cancel_game(joiner)
@@ -139,6 +141,7 @@
 		return
 
 	players += joiner
+	RegisterSignal(joiner, COMSIG_QDELETING, PROC_REF(on_player_deleted))
 	scores[joiner] = 0
 	rolled[joiner] = FALSE
 	eliminated[joiner] = FALSE
@@ -151,6 +154,17 @@
 	game_bag.active_game = null
 	qdel(src)
 
+/datum/dwarven_dice_game/proc/remove_player_data(mob/living/leaver)
+	players -= leaver
+	UnregisterSignal(leaver, COMSIG_QDELETING)
+	scores -= leaver
+	rolled -= leaver
+	eliminated -= leaver
+
+/datum/dwarven_dice_game/proc/on_player_deleted(mob/living/source)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(leave_game), source)
+
 /datum/dwarven_dice_game/proc/leave_game(mob/living/leaver)
 	if(!(leaver in players))
 		to_chat(leaver, span_warning("You are not in this Dwarven Dice game."))
@@ -159,10 +173,7 @@
 	var/leaver_index = players.Find(leaver)
 	var/was_current = (leaver_index == current_player_index)
 
-	players -= leaver
-	scores -= leaver
-	rolled -= leaver
-	eliminated -= leaver
+	remove_player_data(leaver)
 
 	game_bag.visible_message(span_notice("[leaver] leaves Dwarven Dice. ([players.len]/[max_players] players remain)"))
 
@@ -423,6 +434,10 @@
 - Instant WIN: 4-5-6 sequence OR any triple same number.<br>
 - Instant LOSE: 1-2-3 sequence OR any paired same number combined with a (1).<br>
 </div>"}
+
+/obj/item/storage/pill_bottle/dice/dwarven/Destroy()
+	QDEL_NULL(active_game)
+	return ..()
 
 /obj/item/storage/pill_bottle/dice/dwarven/proc/show_rules(mob/living/user)
 	if(!user)

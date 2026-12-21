@@ -57,7 +57,7 @@
 	if(!do_after(src, 4 SECONDS, target = rock) || !can_mine_construct_rock(rock) || energy < 50)
 		return FALSE
 	energy_add(-50, award_athletics_xp = FALSE)
-	rock.lastminer = src
+	rock.lastminer = WEAKREF(src)
 	rock.take_damage(250, BRUTE, "blunt")
 	to_chat(src, span_notice("I strike the rock face."))
 	return TRUE

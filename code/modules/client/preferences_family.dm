@@ -357,8 +357,14 @@
 								first.family_member_datum.RemoveSpouse(second.family_member_datum, TRUE)
 								if(first.spouse_mob == second)
 									first.spouse_mob = null
+									if(first.spouse_indicator)
+										first.client?.images.Remove(first.spouse_indicator)
+										first.spouse_indicator = null
 								if(second.spouse_mob == first)
 									second.spouse_mob = null
+									if(second.spouse_indicator)
+										second.client?.images.Remove(second.spouse_indicator)
+										second.spouse_indicator = null
 							if("sibling")
 								first.family_member_datum.siblings.Remove(second.family_member_datum)
 								second.family_member_datum.siblings.Remove(first.family_member_datum)

@@ -80,7 +80,12 @@
 	if(!new_enemy || new_enemy == src || (new_enemy in enemies))
 		return
 	LAZYSET(enemies, new_enemy, null)
-	RegisterSignal(new_enemy, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
+	if(!is_watched_target(new_enemy))
+		RegisterSignal(new_enemy, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
+
+/// A tamed animal must keep watching its owner even when its enemies are cleared.
+/mob/living/proc/is_watched_target(datum/thing)
+	return FALSE
 
 /// As add_enemy, but stores an associated value against the mob.
 /mob/living/proc/set_enemy(mob/living/new_enemy, value)
@@ -100,7 +105,8 @@
 
 /mob/living/proc/clear_enemies()
 	for(var/mob/living/enemy as anything in enemies)
-		UnregisterSignal(enemy, COMSIG_QDELETING)
+		if(!is_watched_target(enemy))
+			UnregisterSignal(enemy, COMSIG_QDELETING)
 	enemies = list()
 
 /mob/living/onZImpact(turf/T, levels)
@@ -931,11 +937,6 @@
 
 	if(isliving(AM))
 		var/mob/living/target = AM
-		if(!iscarbon(src))
-			target.LAssailant = null
-		else
-			target.LAssailant = usr
-
 		target.update_damage_hud()
 
 		if(target.has_status_effect(/datum/status_effect/buff/oiled))

@@ -4,12 +4,19 @@
 	var/list/listening_mobs = list()
 
 /datum/class_register/proc/add_listener(mob/listener)
+	if(QDELETED(listener) || (listener in listening_mobs))
+		return
 	for(var/msg in registered_messages)
 		to_chat(listener, span_notice(msg))
-	listening_mobs += listener
+	listening_mobs |= listener
+	RegisterSignal(listener, COMSIG_QDELETING, PROC_REF(remove_listener))
 
 /datum/class_register/proc/remove_listener(mob/listener)
+	SIGNAL_HANDLER
+	if(!listener)
+		return
 	listening_mobs -= listener
+	UnregisterSignal(listener, COMSIG_QDELETING)
 
 /datum/class_register/proc/add_message(msg, mob/invoker)
 	for(var/mob/listener as anything in listening_mobs)

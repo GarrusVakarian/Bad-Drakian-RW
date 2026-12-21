@@ -63,10 +63,12 @@
 		if(players.len >= 2)
 			opts += "Start game now"
 		var/choice = input(joiner, "You are already in the lobby. ([players.len]/[max_players] players)", "Three's Away") as null|anything in opts
+		if(QDELETED(src) || QDELETED(joiner) || !joining || !(joiner in players))
+			return
 		if(choice == "Start game now")
 			start_game()
 		else if(choice == "Leave game")
-			players -= joiner
+			remove_player_data(joiner)
 			game_bag.visible_message(span_notice("[joiner] left the pre-game lobby. ([players.len]/[max_players])"))
 			if(!players.len)
 				cancel_game(joiner)
@@ -77,6 +79,7 @@
 		return
 
 	players += joiner
+	RegisterSignal(joiner, COMSIG_QDELETING, PROC_REF(on_player_deleted))
 	scores[joiner] = 0
 	rolled[joiner] = FALSE
 	busted[joiner] = FALSE
@@ -84,6 +87,18 @@
 	game_bag.visible_message(span_notice("[joiner] joined Three's Away! ([players.len]/[max_players] players)"))
 	if(players.len >= max_players)
 		start_game()
+
+/datum/threes_away_game/proc/remove_player_data(mob/living/leaver)
+	players -= leaver
+	UnregisterSignal(leaver, COMSIG_QDELETING)
+	scores -= leaver
+	rolled -= leaver
+	busted -= leaver
+	ante_doubled -= leaver
+
+/datum/threes_away_game/proc/on_player_deleted(mob/living/source)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(leave_game), source)
 
 /datum/threes_away_game/proc/leave_game(mob/living/leaver)
 	if(!(leaver in players))
@@ -93,11 +108,7 @@
 	var/leaver_index = players.Find(leaver)
 	var/was_current = (leaver_index == current_player_index)
 
-	players -= leaver
-	scores -= leaver
-	rolled -= leaver
-	busted -= leaver
-	ante_doubled -= leaver
+	remove_player_data(leaver)
 
 	game_bag.visible_message(span_notice("[leaver] leaves Three's Away. ([players.len]/[max_players] players remain)"))
 
@@ -426,6 +437,10 @@ The total of that set is summed.<br>
 Lowest total wins the tie-break.<br>
 If tie-break itself ties, it repeats automatically until one winner remains.<br>
 </div>"}
+
+/obj/item/storage/pill_bottle/dice/threes_away/Destroy()
+	QDEL_NULL(active_game)
+	return ..()
 
 /obj/item/storage/pill_bottle/dice/threes_away/proc/show_rules(mob/living/user)
 	if(!user)
