@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Towners can choose Tinkerer."
+  - balance: "Tinkerers now start with Expert Engineering."
