@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Right-clicking a loaded anvil lets you change recipes again."
+  - rscadd: "Right-click a loaded artificer table to change recipes."
