@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Teleporting away from furniture now frees you and clears its occupied state."
+  - bugfix: "Leaving a meathook by teleport clears the hanging pose."
