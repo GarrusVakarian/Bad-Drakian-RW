@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - code_imp: "Reduced the cost of repeatedly drawing horse taur clothing."
-  - admin: "Added equipment and clothing render times to slow icon update logs."

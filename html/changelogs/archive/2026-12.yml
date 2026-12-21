@@ -1680,3 +1680,5 @@
   - rscadd: Pick optional tags for your temporary and permanent roleplay ads.
   - qol: You can reopen an unanswered ghost role offer from chat until it expires.
   - bugfix: Jumping over a lit hearth or wooden spit no longer sets you on fire.
+  - code_imp: Reduced the cost of repeatedly drawing horse taur clothing.
+  - admin: Added equipment and clothing render times to slow icon update logs.
