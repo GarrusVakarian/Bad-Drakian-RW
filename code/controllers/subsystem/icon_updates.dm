@@ -24,6 +24,18 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/mob_count = 0
 	var/slowest_ms = 0
 	var/slowest_flags = NONE
+	var/slowest_detail
+
+	// Scratch values for one synchronous character update. Never retain mobs or equipment.
+	var/horse_cache_hits = 0
+	var/horse_cache_misses = 0
+	var/horse_mask_ms = 0
+	var/hair_ms = 0
+	var/armor_ms = 0
+	var/shirt_ms = 0
+	var/cloak_ms = 0
+	var/back_ms = 0
+	var/belt_ms = 0
 
 /datum/controller/subsystem/processing/iconupdates/fire(resumed = 0)
 	if(!resumed && !length(image_removal_schedule) && !length(processing))
@@ -39,6 +51,7 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 		mob_count = 0
 		slowest_ms = 0
 		slowest_flags = NONE
+		slowest_detail = null
 		if(length(image_removal_schedule) || length(src.cleanup_run))
 			src.cleanup_run = image_removal_schedule.Copy()
 		if(length(processing) || length(src.currentrun))
@@ -67,13 +80,19 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 		else
 			var/updates = thing.pending_icon_updates
 			if(updates)
+				horse_cache_hits = 0
+				horse_cache_misses = 0
+				horse_mask_ms = 0
 				var/mob_start = TICK_USAGE_REAL
-				thing.process_pending_icon_updates()
+				thing.process_pending_icon_updates(src)
 				var/mob_ms = TICK_USAGE_TO_MS(mob_start)
 				mob_count++
 				if(mob_ms > slowest_ms)
 					slowest_ms = mob_ms
 					slowest_flags = updates
+					slowest_detail = null
+					if(mob_ms >= 10 && !QDELETED(thing))
+						slowest_detail = describe_update(thing, updates)
 			if(!thing.pending_icon_updates)
 				STOP_PROCESSING(SSiconupdates, thing)
 
@@ -88,6 +107,43 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	peak_slice_ms = max(peak_slice_ms, slice_ms)
 	if(active_ms > ICON_SPIKE_MS)
 		record_spike()
+
+/// Only format details for a new slowest character taking at least 10 ms.
+/datum/controller/subsystem/processing/iconupdates/proc/describe_update(mob/living/carbon/thing, flags)
+	var/obj/item/bodypart/taur/tail = thing.get_taur_tail()
+	var/list/details = list("species=[thing.dna?.species?.type]", "taur=[tail ? tail.type : "none"]")
+	if(flags & PENDING_UPDATE_HAIR)
+		details += "hair=[hair_ms]"
+	if(flags & PENDING_UPDATE_INV_BELT)
+		details += "belt=[belt_ms]"
+	if(flags & PENDING_UPDATE_INV_BACK)
+		details += "back=[back_ms]"
+	if(flags & PENDING_UPDATE_INV_ARMOR)
+		details += "armor=[armor_ms]"
+	if(flags & PENDING_UPDATE_INV_SHIRT)
+		details += "shirt=[shirt_ms]"
+	if(flags & PENDING_UPDATE_INV_CLOAK)
+		details += "cloak=[cloak_ms]"
+	if(horse_cache_hits || horse_cache_misses)
+		details += "mask=[horse_mask_ms] ms (included), hits=[horse_cache_hits], misses=[horse_cache_misses]"
+	if(ishuman(thing))
+		var/mob/living/carbon/human/H = thing
+		var/list/garments = list("armor" = H.wear_armor, "shirt" = H.wear_shirt, "cloak" = H.cloak, "backR" = H.backr, "backL" = H.backl, "belt" = H.belt)
+		if(flags & PENDING_UPDATE_INV_BELT)
+			garments["hipR"] = H.beltr
+			garments["hipL"] = H.beltl
+		for(var/slot in garments)
+			var/obj/item/item = garments[slot]
+			if(!item || QDELETED(item))
+				continue
+			var/attachments = 0
+			if(istype(item, /obj/item/clothing/suit/roguetown/armor))
+				var/obj/item/clothing/suit/roguetown/armor/armor = item
+				if(armor.attachment_component)
+					var/datum/component/storage/concrete/roguetown/storage = armor.GetComponent(armor.attachment_component)
+					attachments = length(storage?.item_to_grid_coordinates)
+			details += "[slot]=[item.type][HAS_BLOOD_DNA(item) ? " bloody" : ""][attachments ? " +[attachments] attachments" : ""]"
+	return details.Join(", ")
 
 /datum/controller/subsystem/processing/iconupdates/proc/record_spike()
 	spike_count++
@@ -118,6 +174,8 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	if(!length(updates))
 		updates += "none"
 	var/summary = "Spike #[spike_count] at world [world.time], round [world.time - SSticker?.round_start_time] ds: [active_ms] ms ([active_ms / world.tick_lag]% tick, peak slice [peak_slice_ms] ms), cleanup [cleanup_ms] ms ([image_count] images, [removals] removals), mobs [active_ms - cleanup_ms] ms (updates: [mob_count], slowest [slowest_ms] ms, pending [updates.Join(", ")])."
+	if(slowest_detail)
+		summary += " Slowest update (ms): [slowest_detail]"
 	if(new_peak)
 		worst_spike_ms = active_ms
 		worst_spike = summary
