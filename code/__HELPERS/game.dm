@@ -615,7 +615,11 @@
 	remove_from?.images -= image_to_remove
 
 /// Removes a floating alert and releases its client stack slot.
-/proc/remove_balloon_from_client(image/image_to_remove, client/remove_from)
+/proc/remove_balloon_from_client(image/image_to_remove, client/remove_from, mob/living/dancer)
+	if(dancer?.dance_balloons)
+		dancer.dance_balloons -= image_to_remove
+		if(!length(dancer.dance_balloons))
+			dancer.dance_balloons = null
 	if(!remove_from)
 		return
 	remove_from.images -= image_to_remove
