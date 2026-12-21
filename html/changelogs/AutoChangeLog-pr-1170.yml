@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Dragons, gnolls, werewolves and player-controlled familiars can wear all types of collars."
-  - rscadd: "Leashes now attach to ruffled, spiked, blacksteel and pet collars."
-  - bugfix: "Castifico sentences follow werewolves through transformations."

@@ -1560,3 +1560,7 @@
   - bugfix: Leaving a meathook by teleport clears the hanging pose.
   - balance: New Moon Spellblade now follows the standard Mercenary race rules.
   - bugfix: Reduced chat pauses when autosaving a busy log.
+  - rscadd: Dragons, gnolls, werewolves and player-controlled familiars can wear all
+      types of collars.
+  - rscadd: Leashes now attach to ruffled, spiked, blacksteel and pet collars.
+  - bugfix: Castifico sentences follow werewolves through transformations.
