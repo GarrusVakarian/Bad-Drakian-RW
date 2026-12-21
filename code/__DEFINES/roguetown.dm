@@ -138,6 +138,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/seelie,\
 )
 #define ALL_BUT_BLOODLESS list(\
+	/datum/species/ooze,\
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
 	/datum/species/elf/dark,\
@@ -167,6 +168,7 @@ Balloon Alert / Floating Text defines
 )
 
 #define ALL_BUT_BLOODLESS_DWARF list(\
+	/datum/species/ooze,\
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
 	/datum/species/elf/dark,\

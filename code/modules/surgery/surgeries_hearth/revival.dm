@@ -10,6 +10,54 @@
 	target_mobtypes = list(/mob/living/carbon/human)
 	possible_locs = list(BODY_ZONE_CHEST)
 
+/datum/surgery_step/absorb_lux
+	name = "Absorb Lux"
+	implements = list(/obj/item/reagent_containers/lux = 100)
+	target_mobtypes = list(/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering)
+	surgery_flags = NONE
+	requires_bodypart = FALSE
+	skill_min = 0
+	time = 5 SECONDS
+
+// The normal surgery completion path needs a patient after revival deletes the blob.
+/datum/surgery_step/absorb_lux/try_op(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent, try_to_fail = FALSE)
+	if(try_to_fail || QDELETED(target))
+		return FALSE
+	var/obj/shapeshift_holder/ooze_death/holder = target.get_ooze_revival_holder()
+	if(!holder || holder.absorbing_lux || !can_absorb(user, target, tool, holder, target_zone, intent))
+		return FALSE
+	holder.absorbing_lux = TRUE
+	var/self_use = user == target
+	var/completed = do_after(user, self_use ? 15 SECONDS : time, target = self_use ? tool : target)
+	if(QDELETED(holder))
+		return FALSE
+	holder.absorbing_lux = FALSE
+	if(!completed || QDELETED(target) || target.get_ooze_revival_holder() != holder || !can_absorb(user, target, tool, holder, target_zone, intent))
+		return FALSE
+	var/mob/living/body = holder.stored
+	if(!target.revive())
+		return FALSE
+	qdel(tool)
+	playsound(body, 'sound/magic/slimesquish.ogg', 50, TRUE)
+	body.visible_message(span_notice("[body] reforms as the lux dissolves into the ooze!"), span_notice("I absorb the lux and regain my form!"))
+	return TRUE
+
+/datum/surgery_step/absorb_lux/proc/can_absorb(mob/user, mob/living/target, obj/item/tool, obj/shapeshift_holder/ooze_death/holder, target_zone, datum/intent/intent)
+	if(QDELETED(tool) || QDELETED(user) || target.stat == DEAD || !isturf(target.loc) || user.incapacitated())
+		return FALSE
+	if(!can_do_step(user, target, target_zone, tool, intent))
+		return FALSE
+	if(user == target)
+		if(!isturf(tool.loc) || !target.Adjacent(tool))
+			return FALSE
+	else if(tool.loc != user || user.get_active_held_item() != tool)
+		return FALSE
+	if(holder.stored.has_status_effect(/datum/status_effect/debuff/revived))
+		var/warning = user == target ? "I cannot absorb lux while I have Revival Sickness." : "[target] cannot absorb lux while suffering from Revival Sickness."
+		to_chat(user, span_warning(warning))
+		return FALSE
+	return TRUE
+
 /datum/surgery_step/infuse_lux
 	name = "Infuse Lux"
 	implements = list(

@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "The Roleplay Board now shows a portrait beside your ad. Werewolves switch ads when transforming and get their original ad back when they revert."
+  - rscadd: "Pick optional tags for your temporary and permanent roleplay ads."

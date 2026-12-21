@@ -1501,6 +1501,9 @@
 2026-12-21:
   Battlezoz:
   - rscadd: Added a handheld paper fan.
+  - rscadd: Added steel fan.
+  - balance: lowered the skill requirement for the paper fan so that it only requires
+      novice.
   GarrusVakarian:
   - map: Added basement to low-town smithy on Smollhill.
   - map: Reduced size of the second floor of the low-town smithy on Smollhill and
@@ -1637,3 +1640,36 @@
       even when you leave an empty floor behind.
   - balance: "Unarmed chokes deal more oxygen damage at 1\u201314 STR and less at\
       \ 15\u201319 STR. They reach maximum damage at 20 STR."
+  - rscadd: Paladins of the Ten and Inhumen can choose Warpriest for T2 Orthodox or
+      Eclectic miracles, Missionary garb and an iron haubergeon in exchange for their
+      hauberk and Heavy Armor Training. Warpriests start on Parry.
+  - bugfix: Paladin Crusaders receive a greatweapon strap for their silver spear or
+      silver greatflail, even when they also choose a regular spear.
+  - map: Replaced the burnt tree behind the park bench on Neuhill and Smollhill with
+      an Eoran pomegranate tree whose aura reaches two tiles.
+  - qol: Examine any Eoran pomegranate tree and expand Mechanics to learn how to tend
+      it and how far its aura reaches.
+  - image: Wild-Kin, Critterkin, Half-Kin, Revenants, Oozes and Constructs gain 13
+      taur options with matching markings and barding where available.
+  - image: Lamias gain Fat Naga, Alt Naga Tailmaw and Tentacle Body Alt.
+  - bugfix: Failing a Tight Grab roll leaves your grip passive.
+  - balance: You can no longer throw someone who has you in a tight grab.
+  - balance: Oozes breathe underwater with working lungs, bleed in their body color
+      and can lose fractured or dislocated limbs. Surgeons can skip sawing through
+      bone.
+  - rscadd: Regrow a limb in 15 seconds for 250 nutrition or sleep for 30 seconds
+      per limb at 150 nutrition each. Regrowth and admin full-heal restore the original
+      taur appearance.
+  - rscadd: With Amorphous Landing, Oozes land with a splat and a brief stun instead
+      of taking fall damage.
+  - balance: Suffering blobs have 200 HP and cannot attack or cast spells. Protection
+      lasts two minutes or until another player attacks. Death in voluntary Blob Form
+      triggers a 120-second cooldown.
+  - rscadd: Suffering Oozes can absorb purified Lux or incandescent arils in 15 seconds,
+      or 5 with help. Revival Sickness blocks both methods. Oozes reform with 200
+      nutrition.
+  - bugfix: Gibbing or dusting a humanoid Ooze skips collapse. The Fulmenor chair
+      now finishes revival and updates its gauges correctly.
+  - qol: All Oozes gain Reshape and access to 14 more roles and classes, including
+      Underdweller. Updated organ sprites and descriptions, the racial guide and suffering
+      blob profiles.

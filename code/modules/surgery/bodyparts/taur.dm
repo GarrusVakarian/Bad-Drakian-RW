@@ -671,3 +671,119 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 		clothing_masks[key] = mask
 		trim_cache(clothing_masks, SPRITE_ACCESSORY_ICON_CACHE_LEN)
 	return clothing_masks[key]
+
+// Ochre Valley and Caustic Cove taur bodies.
+
+/obj/item/bodypart/taur/cow
+	name = "Cow Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "cow_s"
+	has_taur_color = TRUE
+	taur_clothing_category = "cow"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/lizard
+	name = "Lizard Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "lizard_s"
+	has_taur_color = TRUE
+	taur_markings_state = "lizard_markings"
+	taur_clothing_category = "lizard"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/tent
+	name = "Tentacle Body Alt"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "tent_s"
+	has_taur_color = TRUE
+	uses_taur_genital_sprites = FALSE
+
+/obj/item/bodypart/taur/slug
+	name = "Slug Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "slug_s"
+	has_taur_color = TRUE
+	taur_clothing_category = "slug"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+	uses_taur_genital_sprites = FALSE
+
+/obj/item/bodypart/taur/wolf
+	name = "Wolf Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "wolf_s"
+	has_taur_color = TRUE
+	taur_markings_state = "wolf_markings"
+	taur_tertiary_state = "wolf_markings_2"
+	taur_clothing_category = "m"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/alraune
+	name = "Alraune Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "alraune_s"
+	has_taur_color = TRUE
+	taur_markings_state = "alraune_markings"
+	uses_taur_genital_sprites = FALSE
+
+/obj/item/bodypart/taur/frog
+	name = "Frog Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "frog_s"
+	has_taur_color = TRUE
+	taur_clothing_category = "frog"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/fatwolf
+	name = "Fat wolf Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "fatwolf_s"
+	has_taur_color = TRUE
+	taur_markings_state = "fatwolf_markings"
+	taur_clothing_category = "m"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/fatfeline
+	name = "Fat feline Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "fatfeline_s"
+	has_taur_color = TRUE
+	taur_markings_state = "fatfeline_markings"
+	taur_tertiary_state = "fatfeline_markings_2"
+	taur_clothing_category = "m"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/altnagatailmaw
+	name = "Alt Naga Tailmaw Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "altnagatailmaw_s"
+	has_taur_color = TRUE
+	taur_markings_state = "altnagatailmaw_markings"
+	taur_tertiary_state = "altnagatailmaw_eyes"
+	taur_clothing_category = "altnaga"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+	uses_taur_genital_sprites = FALSE
+
+/obj/item/bodypart/taur/fatnaga
+	name = "Fat Naga Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "fatnaga_s"
+	has_taur_color = TRUE
+	taur_markings_state = "fatnaga_markings"
+	taur_clothing_category = "fatnaga"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+	uses_taur_genital_sprites = FALSE
+
+/obj/item/bodypart/taur/mammoth
+	name = "Mammoth Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "mammoth_s"
+	has_taur_color = TRUE
+	taur_clothing_category = "mammoth"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/satyr
+	name = "Satyr Legs"
+	icon = 'icons/mob/ochre_satyr.dmi'
+	taur_icon_state = "satyr_s"
+	has_taur_color = TRUE
+	uses_taur_genital_sprites = FALSE

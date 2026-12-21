@@ -51,12 +51,15 @@
 
 /datum/book_entry/racial_features/ooze/inner_book_html(mob/user)
 	return {"
-		<h2>Body and recovery</h2><p>You do not breathe and are immune to deadite infection. Your boneless, bloodless body loses limbs easily. Sleeping can regrow missing arms and legs when you have enough nutrition; eat beforehand, as regrowth consumes it. Your appetite tolerates food that would upset ordinary eaters.</p>
+		<h2>Body and recovery</h2><p>You can breathe underwater and are immune to deadite infection. You can bleed and suffer fractures to your head and chest. Your arms and legs can melt away when fractured or dislocated. Surgeons can skip sawing through bone when operating on your natural limbs or torso. Your appetite tolerates food that would upset ordinary eaters.
+</p>
+		<h2>Regrow Limb</h2><p>Spend 250 nutrition and 15 seconds to regrow a missing arm or leg. Every 30 seconds of sleep can restore one missing limb for 150 nutrition. Eat beforehand.</p>
+		<h2>Amorphous Landing</h2><p>You flatten into a puddle on impact. You take no fall damage but are stunned for five seconds per floor, up to fifteen seconds. You are knocked down for two seconds as you reform.</p>
 		<h2>Closing wounds</h2><p>Ooze wounds cannot be sewn with an ordinary needle. Use a suitable lit torch on the affected body part to singe sewable wounds closed. Medicine improves treatment.</p>
-		<h2>Blob Form</h2><p>This ability lets you temporarily become a small blob. Your humanoid body and equipment are stored while transformed. If the blob is killed, you return to your original body rather than dying with the blob; the ability then has a longer recovery period.</p>
-		<h2>Ooze Reshape</h2><p>This ability opens appearance customization without needing a mirror. It takes a brief uninterrupted action to open. This changes appearance, not your race or class.</p>
-		<h2>Losing your form</h2><p>A fatal injury collapses you into a weak, suffering blob rather than a deadite. This is different from voluntarily using Blob Form. Keep the blob safe and seek help.</p>
-		<h2>Revival</h2><p>Ask someone to restore your suffering blob with a resurrection miracle or a Fulmenor reanimation chair. These return you to your humanoid body. Ordinary Lux surgery and The Toll cannot directly target this blob. DNR does not block its special restoration.</p>
+		<h2>Blob Form</h2><p>This ability lets you temporarily become a small blob. Your humanoid body and equipment are stored while transformed. If the blob dies, you return to your original body and must wait 120 seconds to use Blob Form again.</p>
+		<h2>Ooze Reshape</h2><p>All Oozes can change their appearance without a mirror. It takes a brief uninterrupted action to open. This changes appearance, not your race or class.</p>
+		<h2>Losing your form</h2><p>A fatal injury collapses you into a weak, suffering blob unless your body is gibbed or turned to dust. In this form you cannot attack or cast spells. You have two minutes of protection to seek help. Being attacked by another player ends it early.</p>
+		<h2>Revival</h2><p>While in your suffering form, click purified lux on the ground within reach or have someone feed it to you. Absorbing it yourself takes 15 seconds. With help it takes 5 seconds. Neither method requires Medicine. Revival Sickness prevents both methods. An incandescent aril works just like purified lux. You can also seek a resurrection miracle or a Fulmenor reanimation chair. A priest can cast the miracle directly on your blob. For the chair, move onto its tile and have a physician activate it. You reform with 200 nutrition. Ordinary Lux surgery and The Toll cannot directly target this blob. DNR does not block its special restoration.</p>
 	"}
 
 /datum/book_entry/racial_features/seelie
