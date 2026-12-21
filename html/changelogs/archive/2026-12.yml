@@ -1509,3 +1509,10 @@
   - bugfix: Needles can once again repair belts, satchels, whips, sheaths and other
       sewable items.
   - bugfix: Weak intent now reduces bite and chewing damage by 80%.
+  - qol: Removed forced witness emotes during guillotine executions and updated their
+      stress descriptions.
+  - bugfix: Repeated chalk examines no longer build up duplicate uses text.
+  - qol: Nude Sleepers can now sleep while wearing an unbound cursed collar.
+  mypingishuge:
+  - bugfix: Right-clicking a loaded anvil lets you change recipes again.
+  - rscadd: Right-click a loaded artificer table to change recipes.
