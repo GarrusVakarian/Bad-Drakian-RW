@@ -1522,3 +1522,4 @@
   - rscadd: Right-click a loaded artificer table to change recipes.
   - bugfix: Taur hit balloons now identify the left or right leg or foot that was
       struck.
+  - code_imp: Skip redundant camera resets when turning with a centered view.
