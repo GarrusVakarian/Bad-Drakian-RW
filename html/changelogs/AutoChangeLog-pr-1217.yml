@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Primordials and other summons on Follow can follow you up and down stairs, even when you leave an empty floor behind."
