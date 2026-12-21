@@ -223,8 +223,9 @@
 	var/datum/patron/setup_patron = H.patron
 	var/warpriest = FALSE
 	if(setup_mind && (istype(setup_patron, /datum/patron/divine) || istype(setup_patron, /datum/patron/inhumen)))
-		var/list/paths = list("Knight - Heavy Armour & T1 Miracles", "Warpriest - Iron Haubergeon & T2 Miracles")
-		var/path_choice = prompt_paladin_choice(H, setup_client, "Would you devote yourself to martial pursuits or deepen your faith? Warpriests forgo Heavy Armor Training.", "CHOOSE YOUR PATH.", paths)
+		var/list/paths = list("Knight - Heavy Armor & T1 Miracles", "Warpriest - Light Armor & T2 Miracles")
+		var/path_choice = prompt_paladin_choice(H, setup_client, "Will you favor steel or faith?", "CHOOSE YOUR PATH.", paths,
+			description = "As a Warpriest, you trade your hauberk for an iron haubergeon and gain T2 miracles. You forgo Heavy Armor Training, your helmet, chain coif, gloves and armored leggings.")
 		if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
 			return
 		warpriest = (path_choice == paths[2])
@@ -351,6 +352,7 @@
 	if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
 		return
 	if(warpriest)
+		H.def_intent_change(INTENT_PARRY)
 		REMOVE_TRAIT(H, TRAIT_HEAVYARMOR, ADVENTURER_TRAIT)
 		equip_missionary_garb(H.patron)
 		armor = /obj/item/clothing/suit/roguetown/armor/chainmail/iron
@@ -480,10 +482,10 @@
 			r_hand = /obj/item/rogueweapon/stoneaxe/woodcut
 	H.set_blindness(0)
 
-/datum/outfit/job/roguetown/adventurer/paladin/proc/prompt_paladin_choice(mob/living/carbon/human/H, client/setup_client, message, title, list/choices)
+/datum/outfit/job/roguetown/adventurer/paladin/proc/prompt_paladin_choice(mob/living/carbon/human/H, client/setup_client, message, title, list/choices, description = null)
 	if(!setup_client || H.client != setup_client || setup_client.mob != H)
 		return null
-	var/choice = tgui_input_list(H, message, title, choices)
+	var/choice = tgui_input_list(H, message, title, choices, description = description)
 	if(QDELETED(H) || !setup_client || H.client != setup_client || setup_client.mob != H)
 		return null
 	return choice
