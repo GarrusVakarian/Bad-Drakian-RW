@@ -1,0 +1,8 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Silenced and mute familiars can use Alchemical Bite, Incendiary Bite and Consume when their mouths are free."
+  - bugfix: "Mist Lynxes can use Veilbound Shift while silenced and recover the cooldown if the teleport fails."
+  - qol: "Click Veilbound Shift to choose a trail marked with Lurking Step and return there after four seconds."
+  - bugfix: "Mute and silenced familiars can use Glimmer Hare Blink, Grasp of Nature, Grasp of the Void, Pyroclastic Puff and Aberrant Beam."
+  - bugfix: "Round-start familiars receive their saved vices and loadout items."
