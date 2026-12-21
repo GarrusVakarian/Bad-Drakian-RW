@@ -211,7 +211,7 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 
 #define SAVEFILE_COOLDOWN_TIME (2 SECONDS)
 
-/// Shared by the Ooze picker and the exclusion from automatic Construct options.
+/// Additional lower bodies shared by the Wild-Kin and Ooze pickers.
 #define OCHRE_TAUR_TYPES \
 	/obj/item/bodypart/taur/cow, \
 	/obj/item/bodypart/taur/lizard, \
@@ -253,7 +253,8 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 	/obj/item/bodypart/taur/sloog, \
 	/obj/item/bodypart/taur/ant, \
 	/obj/item/bodypart/taur/wasp, \
-	/obj/item/bodypart/taur/insect \
+	/obj/item/bodypart/taur/insect, \
+	OCHRE_TAUR_TYPES \
 )
 
 /// Raise the Critterkin torso and its equipment above the taur waistline.
