@@ -6,13 +6,6 @@
 	into that of a common sellsword; Noc’s blessings proving rather useful when slaying monsters and men alike. \
 	For whatever reason, you find yourself in the region, offering your skills to the highest bidder. Knowledge is power."
 	allowed_sexes = list(MALE, FEMALE)
-	allowed_races = list(
-		/datum/species/tabaxi,
-		/datum/species/anthromorph,
-		/datum/species/demihuman,
-		/datum/species/elf/wood,
-		/datum/species/tieberian
-	)
 	outfit = /datum/outfit/job/roguetown/mercenary/newmoon
 	cmode_music = 'sound/music/combat_desertrider.ogg'
 	class_select_category = CLASS_CAT_ZYBANTU
@@ -39,8 +32,6 @@
 		/datum/skill/misc/medicine = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/lockpicking = SKILL_LEVEL_NOVICE,
 	)
-
-	extra_context = "Restricted to: Tabaxi | Wild-Kin | Half-Kin | Elves | Tiefling."
 
 /datum/outfit/job/roguetown/mercenary/newmoon
 	allowed_patrons = list(/datum/patron/divine/noc)
