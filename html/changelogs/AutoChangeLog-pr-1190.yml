@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "(Useroth) Dice games clear departed players and close when their dice bag is deleted."
+  - code_imp: "(Useroth) Reduced stale character references in classes, performances, animal ownership and crafting."
