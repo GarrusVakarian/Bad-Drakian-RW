@@ -840,6 +840,12 @@
 	for(var/line in lines)
 		. += span_info(line)
 
+	if(istype(underwear, /obj/item/dildo) && (sexcon?.bottom_exposed || get_location_accessible(src, BODY_ZONE_PRECISE_GROIN)))
+		var/toy_line = "[m1] wearing \a [underwear]."
+		if(!user?.client?.prefs || user.client.prefs.descriptor_color)
+			toy_line = "<span style='color:#ff66cc'>[toy_line]</span>"
+		. += span_info(toy_line)
+
 	var/obj/item/bodypart/chest/pierced_chest = get_bodypart(BODY_ZONE_CHEST)
 	var/obj/item/chest_piercings/piercings = pierced_chest?.chest_piercings
 	if(piercings?.fitted_feature?.get_icon_cache_key(pierced_chest))
@@ -866,7 +872,7 @@
 		. += span_info(chastity_line)
 
 	// for underwears that don't cover from the rear, genital descriptions are still shown
-	if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN) && src.underwear)
+	if(underwear_covers_groin() && get_location_accessible(src, BODY_ZONE_PRECISE_GROIN))
 		//separate these conditions to not throw an error when no underwear is worn at all
 		var/obj/item/undies/garment = underwear
 		if(istype(garment) && user.InCone(src, turn(src.dir, 180)) && !garment.covers_rear)
