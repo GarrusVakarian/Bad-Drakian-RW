@@ -9,6 +9,8 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 
 	var/list/image_removal_schedule = list()
 	var/list/cleanup_run = list()
+	/// Recent blood sprites by resource. Only needed on a horse mask cache miss.
+	var/list/blood_mask_sources = list()
 
 	var/spike_count = 0
 	var/worst_spike_ms = 0
@@ -36,6 +38,16 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/cloak_ms = 0
 	var/back_ms = 0
 	var/belt_ms = 0
+
+/// Retain the generated icon briefly so masking doesn't have to decode the exported resource.
+/datum/controller/subsystem/processing/iconupdates/proc/export_blood_icon(icon/generated)
+	var/resource = fcopy_rsc(generated)
+	// A missing clothing state can produce a copy of the entire source sheet.
+	var/list/states = icon_states(generated)
+	if(resource && length(states) == 1 && states[1] == "")
+		blood_mask_sources[resource] = generated
+		trim_cache(blood_mask_sources, 32)
+	return resource
 
 /datum/controller/subsystem/processing/iconupdates/fire(resumed = 0)
 	if(!resumed && !length(image_removal_schedule) && !length(processing))

@@ -1998,7 +1998,7 @@ generate/load female uniform sprites matching all previously decided variables
 				clothing_icon.Blend(icon(file2use, "[t_state]_boob"), ICON_OVERLAY)
 			clothing_icon.Blend("#fff", ICON_ADD) 			//fills the icon_state with white (except where it's transparent)
 			clothing_icon.Blend(icon(bloody_icon, bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
-			bloody_onmob[blood_key] = fcopy_rsc(clothing_icon)
+			bloody_onmob[blood_key] = SSiconupdates.export_blood_icon(clothing_icon)
 			trim_cache(bloody_onmob, CLOTHING_BLOOD_ICON_CACHE_LEN)
 		var/mutable_appearance/pic = mutable_appearance(clothing_icon, -layer2use)
 		standing.overlays.Add(pic)
@@ -2063,7 +2063,7 @@ generate/load female uniform sprites matching all previously decided variables
 		blood_overlay = icon(sleeved, sleeve_state)
 		blood_overlay.Blend("#fff", ICON_ADD)
 		blood_overlay.Blend(icon(bloody_icon, bloody_icon_state), ICON_MULTIPLY)
-		sleeve_blood_icons[blood_key] = fcopy_rsc(blood_overlay)
+		sleeve_blood_icons[blood_key] = SSiconupdates.export_blood_icon(blood_overlay)
 		trim_cache(sleeve_blood_icons, CLOTHING_BLOOD_ICON_CACHE_LEN)
 	return mutable_appearance(blood_overlay, layer = layer)
 
