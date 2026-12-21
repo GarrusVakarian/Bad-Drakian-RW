@@ -527,7 +527,7 @@
 	var/had_godmode = FALSE
 
 /datum/status_effect/debuff/deadite_grace/on_apply()
-	if(!ishuman(owner))
+	if(!ishuman(owner) && !istype(owner, /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering))
 		return FALSE
 	. = ..()
 	RegisterSignal(owner, COMSIG_ATOM_BULLET_ACT, PROC_REF(on_projectile))
@@ -537,6 +537,8 @@
 	ADD_TRAIT(owner, TRAIT_IGNORESLOWDOWN, id)
 	ADD_TRAIT(owner, TRAIT_LONGSTRIDER, id)
 	ADD_TRAIT(owner, TRAIT_STRONG_GRABBER, id)
+	if(!ishuman(owner))
+		ADD_TRAIT(owner, TRAIT_IGNOREDAMAGESLOWDOWN, id)
 
 /datum/status_effect/debuff/deadite_grace/proc/on_projectile(mob/living/source, obj/projectile/projectile)
 	SIGNAL_HANDLER
@@ -554,7 +556,7 @@
 
 /datum/status_effect/debuff/deadite_grace/on_remove()
 	. = ..()
-	if(!ishuman(owner))
+	if(!ishuman(owner) && !istype(owner, /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering))
 		return
 	UnregisterSignal(owner, list(COMSIG_ATOM_BULLET_ACT, COMSIG_LIVING_IMPACT_ZONE))
 	if(!had_godmode)
@@ -562,6 +564,11 @@
 	REMOVE_TRAIT(owner, TRAIT_IGNORESLOWDOWN, id)
 	REMOVE_TRAIT(owner, TRAIT_LONGSTRIDER, id)
 	REMOVE_TRAIT(owner, TRAIT_STRONG_GRABBER, id)
+	if(!ishuman(owner))
+		REMOVE_TRAIT(owner, TRAIT_IGNOREDAMAGESLOWDOWN, id)
+		if(!QDELETED(owner) && owner.stat != DEAD)
+			to_chat(owner, span_notice("My protection fades."))
+		return
 	to_chat(owner, span_userdanger("My body relaxes for a moment before an unnatural rage wells up inside me. My Lux wanes... I am fading."))
 	if(!HAS_TRAIT(owner, TRAIT_NORUN))
 		to_chat(owner, span_notice("I CAN SPRINT! HUNT THE LYVING! FEAST ON THEIR FLESH!"))

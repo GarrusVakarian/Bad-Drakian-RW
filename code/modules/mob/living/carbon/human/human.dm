@@ -774,6 +774,9 @@
 /mob/living/carbon/human/fully_heal(admin_revive = FALSE, break_restraints = FALSE)
 	dna?.species.spec_fully_heal(src)
 	if(admin_revive)
+		// Restore the saved lower body before ordinary legs can replace it.
+		if(isooze(src))
+			regrow_missing_limb(BODY_ZONE_TAUR)
 		regenerate_limbs()
 		regenerate_organs()
 	spill_embedded_objects()
