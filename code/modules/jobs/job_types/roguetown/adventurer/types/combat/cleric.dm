@@ -403,12 +403,13 @@
 						if("Silver Flail")
 							H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_JOURNEYMAN, TRUE)
 							beltl = /obj/item/rogueweapon/flail/sflail/silver
-						if("Silver Greatflail, 13 STR MIN")
+						if("Silver Greatflail, 13 STR MIN", "Silver Spear")
 							H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
-							l_hand = /obj/item/rogueweapon/flail/peasantwarflail/silver
-						if("Silver Spear")
-							H.adjust_skillrank_up_to(/datum/skill/combat/polearms, SKILL_LEVEL_JOURNEYMAN, TRUE)
-							l_hand = /obj/item/rogueweapon/spear/silver
+							l_hand = crusaderweapon_choice == "Silver Spear" ? /obj/item/rogueweapon/spear/silver : /obj/item/rogueweapon/flail/peasantwarflail/silver
+							// Leave the right back slot for the shield or the regular spear's strap.
+							backl = /obj/item/rogueweapon/scabbard/gwstrap
+							beltl = /obj/item/storage/backpack/rogue/satchel/short
+							starting_bag_slot = SLOT_BELT_L
 						if("Silver Axe")
 							H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_JOURNEYMAN, TRUE)
 							l_hand = /obj/item/rogueweapon/stoneaxe/woodcut/silver
