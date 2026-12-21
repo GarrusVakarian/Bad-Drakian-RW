@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Failing a Tight Grab roll leaves your grip passive."
+  - balance: "You can no longer throw someone who has you in a tight grab."
