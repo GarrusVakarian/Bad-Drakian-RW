@@ -1501,6 +1501,10 @@
 2026-12-21:
   Battlezoz:
   - rscadd: Added a handheld paper fan.
+  GarrusVakarian:
+  - map: Added basement to low-town smithy on Smollhill.
+  - map: Reduced size of the second floor of the low-town smithy on Smollhill and
+      Neuhill.
   _Rarity:
   - rscadd: Added cold-pot juicing, lemonade and bulk milling.
   - bugfix: Fixed several frying pan, smoking, boiling and cooking interactions.
@@ -1528,6 +1532,7 @@
   - bugfix: Cursed collars now stay bound through Wild Shape.
   - bugfix: Fixed Check Eggs, Lay Eggs, Automatic Egg Laying and Climax Egg Count
       verbs sometimes missing from the IC tab.
+  - bugfix: Exotic silk bras now fit your character's breast size and shape.
   mypingishuge:
   - bugfix: Right-clicking a loaded anvil lets you change recipes again.
   - rscadd: Right-click a loaded artificer table to change recipes.
@@ -1601,3 +1606,6 @@
   - bugfix: After an unexpected disconnect, chat retries once after 45 seconds and
       once more after two minutes of silence. Further retries require a confirmed
       disconnect.
+  - bugfix: Fixed a cause of lobby stutters when deadites spawn before round start.
+  - admin: Added the source, host type and timing of slow temporary visual deletions
+      to qdel.log.
