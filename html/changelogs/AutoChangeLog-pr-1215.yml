@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fixed a cause of lobby stutters when deadites spawn before round start."
+  - admin: "Added the source, host type and timing of slow temporary visual deletions to qdel.log."
