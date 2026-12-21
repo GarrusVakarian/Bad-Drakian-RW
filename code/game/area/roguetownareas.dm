@@ -57,7 +57,7 @@ GLOBAL_LIST_INIT(roguetown_areas_typecache, typecacheof(list(/area/rogue/indoors
 		guy.apply_status_effect(/datum/status_effect/buff/viewingbuff)
 	//The funny angry hoardmaster stuff.
 	if((src.hoardmaster_protected == TRUE))//Your greed consumes you.
-		message_admins("[guy.real_name]([key_name(guy)]) was dusted by the Hoardmaster, at [ADMIN_JMP(src)]")
+		message_admins("[guy.real_name]([key_name(guy)]) was dusted by the Hoardmaster in [ADMIN_VERBOSEJMP(guy)]")
 		log_admin("[guy.real_name]([key_name(guy)]) was dusted by the Hoardmaster")
 		playsound(src, 'sound/misc/lava_death.ogg', 100, FALSE)
 		guy.dust()

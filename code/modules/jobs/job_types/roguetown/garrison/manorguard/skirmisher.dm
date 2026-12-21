@@ -197,8 +197,8 @@
 	)
 	playsound(T, 'sound/misc/chains.ogg', 50, TRUE)
 
-	message_admins("[user.real_name]([key_name(user)]) has planted a trap, [ADMIN_JMP(user)]")
-	log_admin("[user.real_name]([key_name(user)]) has planted a trap")
+	message_admins("[user.real_name]([key_name(user)]) has planted a [choice] trap in [ADMIN_VERBOSEJMP(T)]")
+	log_admin("[user.real_name]([key_name(user)]) has planted a [choice] trap")
 
 	pending = FALSE
 	return TRUE
