@@ -1,4 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Restored right-clicking an anvil with a bar on it to select or change its smithing recipe."

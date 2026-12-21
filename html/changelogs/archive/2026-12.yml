@@ -1517,9 +1517,18 @@
   - qol: Nude Sleepers can now sleep while wearing an unbound cursed collar.
   - rscadd: You can now set a character secret for dragons to recall.
   - bugfix: Roar of the Gorebound Star no longer frightens Graggar's Anointed.
+  - admin: Added area names and coordinates alongside JMP links in several admin logs,
+      including window breakage, lockpicking and trap placement.
+  - bugfix: Restored right-clicking an anvil with a bar on it to select or change
+      its smithing recipe.
   mypingishuge:
   - bugfix: Right-clicking a loaded anvil lets you change recipes again.
   - rscadd: Right-click a loaded artificer table to change recipes.
   - bugfix: Taur hit balloons now identify the left or right leg or foot that was
       struck.
   - code_imp: Skip redundant camera resets when turning with a centered view.
+  - bugfix: Constructs and Dolls can use stones, ingots, small logs and scrap while
+      braced.
+  - bugfix: "ERP panel injuries no longer trigger instant death from a Doll\u2019\
+      s Critical Weakness."
+  - qol: Jury-Rigged now explains how to repair your own integrity wounds.

@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Constructs and Dolls can use stones, ingots, small logs and scrap while braced."
-  - bugfix: "ERP panel injuries no longer trigger instant death from a Doll’s Critical Weakness."
-  - qol: "Jury-Rigged now explains how to repair your own integrity wounds."
