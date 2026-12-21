@@ -211,6 +211,22 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 
 #define SAVEFILE_COOLDOWN_TIME (2 SECONDS)
 
+/// Shared by the Ooze picker and the exclusion from automatic Construct options.
+#define OCHRE_TAUR_TYPES \
+	/obj/item/bodypart/taur/cow, \
+	/obj/item/bodypart/taur/lizard, \
+	/obj/item/bodypart/taur/tent, \
+	/obj/item/bodypart/taur/slug, \
+	/obj/item/bodypart/taur/wolf, \
+	/obj/item/bodypart/taur/alraune, \
+	/obj/item/bodypart/taur/frog, \
+	/obj/item/bodypart/taur/fatwolf, \
+	/obj/item/bodypart/taur/fatfeline, \
+	/obj/item/bodypart/taur/altnagatailmaw, \
+	/obj/item/bodypart/taur/fatnaga, \
+	/obj/item/bodypart/taur/mammoth, \
+	/obj/item/bodypart/taur/satyr
+
 /// Share the picker options while keeping a separate list per species.
 #define WILDKIN_TAUR_TYPES list( \
 	/obj/item/bodypart/taur/biglegs, \

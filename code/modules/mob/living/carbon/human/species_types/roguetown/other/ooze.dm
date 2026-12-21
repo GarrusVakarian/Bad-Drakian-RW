@@ -78,7 +78,8 @@
 		/obj/item/bodypart/taur/insect,
 		/obj/item/bodypart/taur/mermaid,
 		/obj/item/bodypart/taur/lamia,
-		/obj/item/bodypart/taur/lamiastriped
+		/obj/item/bodypart/taur/lamiastriped,
+		OCHRE_TAUR_TYPES
 	)
 	enflamed_icon = "widefire"
 	customizers = list(

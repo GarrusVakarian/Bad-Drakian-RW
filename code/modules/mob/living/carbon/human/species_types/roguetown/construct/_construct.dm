@@ -5,7 +5,7 @@
 
 /datum/species/construct/New()
 	. = ..()
-	allowed_taur_types = subtypesof(/obj/item/bodypart/taur)
+	allowed_taur_types = subtypesof(/obj/item/bodypart/taur) - list(OCHRE_TAUR_TYPES)
 
 /datum/species/construct/on_species_gain(mob/living/carbon/C, datum/species/old_species)
 	. = ..()
