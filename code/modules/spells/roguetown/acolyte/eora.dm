@@ -670,6 +670,22 @@
 		visible_message(span_notice("The tree shudders as it is harmed. You feel dread emanating from it."))
 	. = ..()
 
+/obj/structure/eoran_pomegranate_tree/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Once the tree is half-grown, anyone within [initial(aura_range)] tiles who can see it may lose up to 8 Strength and 8 Perception.")
+	. += span_info("The aura may heal the Beautiful and harm the Unseemly. It drains blood from corpses.")
+	. += span_info("Followers of Eora can offer ash to suppress the aura. Offering ash again or damaging the tree restores its full reach.")
+	if(ash_offered)
+		if(aura_range)
+			. += span_info("The aura is fading. It currently reaches [aura_range] tile\s.")
+		else
+			. += span_info("The aura is currently suppressed.")
+	. += span_info("For better fruit, give the tree 20 drams of fresh or blessed water and prune it with scissors or a bauernwehr set to Snip.")
+	. += span_info("Feed it compost at any stage or fertilizer once it starts bearing fruit. Either helps new fruit grow faster.")
+	. += span_info("Offer a rontz, sui dust and an opalescent aril once each. Their benefits last through every harvest.")
+	. += span_info("Only followers of Eora can pick ripe fruit. Click the tree with an empty hand to harvest it. Water, feed and prune again after each harvest.")
+	. += span_info("Use a crimson aril on a damaged tree to mend it at the cost of some of your blood.")
+
 /obj/structure/eoran_pomegranate_tree/examine(mob/user)
 	. = ..()
 	if(!ash_offered)
