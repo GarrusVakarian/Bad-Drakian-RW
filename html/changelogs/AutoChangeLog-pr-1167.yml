@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "Removed forced witness emotes during guillotine executions and updated their stress descriptions."
