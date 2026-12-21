@@ -1525,6 +1525,7 @@
       using Jump to from the lobby.
   - bugfix: Fixed vampire parasols repeatedly spamming chat with sunlight protection
       messages.
+  - bugfix: Cursed collars now stay bound through Wild Shape.
   mypingishuge:
   - bugfix: Right-clicking a loaded anvil lets you change recipes again.
   - rscadd: Right-click a loaded artificer table to change recipes.
@@ -1558,3 +1559,4 @@
       state.
   - bugfix: Leaving a meathook by teleport clears the hanging pose.
   - balance: New Moon Spellblade now follows the standard Mercenary race rules.
+  - bugfix: Reduced chat pauses when autosaving a busy log.
