@@ -363,12 +363,6 @@
 
 /datum/special_trait/nopouch/on_apply(mob/living/carbon/human/character, silent)
 	var/obj/item/pouch = locate(/obj/item/storage/belt/rogue/pouch) in character
-	if(character.wear_neck == pouch)
-		character.wear_neck = null
-	if(character.beltl == pouch)
-		character.beltl = null
-	if(character.beltr == pouch)
-		character.beltr = null
 	qdel(pouch)
 
 /datum/special_trait/hussite

@@ -188,6 +188,9 @@
 	. = "[perf_info.Join(",")]\n"
 	WRITE_LOG_NO_FORMAT(GLOB.perf_log, .)
 
+/proc/log_icon_updates(text)
+	WRITE_LOG(GLOB.world_icon_updates_log, text)
+
 /proc/log_qdel(text)
 	WRITE_LOG(GLOB.world_qdel_log, "\[[logtime]] QDEL: [text]")
 

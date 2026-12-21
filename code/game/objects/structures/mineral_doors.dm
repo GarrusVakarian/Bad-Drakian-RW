@@ -51,7 +51,7 @@
 	var/obj/item/repair_cost_second = null
 	var/repair_skill = null
 	damage_deflection = 10
-	var/mob/last_bumper = null
+	var/datum/weakref/last_bumper = null
 	var/smashable = FALSE
 	/// Whether to grant a resident_key
 	var/grant_resident_key = FALSE
@@ -448,9 +448,10 @@
 	air_update_turf(1)
 	update_icon()
 	isSwitchingStates = FALSE
-	if(autobump && src.Adjacent(last_bumper))
-		if(istype(last_bumper.get_active_held_item(), /obj/item/roguekey) || istype(last_bumper.get_active_held_item(), /obj/item/storage/keyring))
-			src.attack_right(last_bumper)
+	var/mob/bumper = last_bumper?.resolve()
+	if(autobump && bumper && src.Adjacent(bumper))
+		if(istype(bumper.get_active_held_item(), /obj/item/roguekey) || istype(bumper.get_active_held_item(), /obj/item/storage/keyring))
+			src.attack_right(bumper)
 	last_bumper = null
 
 /obj/structure/mineral_door/update_icon()
@@ -697,7 +698,7 @@
 					src.Open()
 					add_forensic_action(user, "opened", routine = TRUE)
 					addtimer(CALLBACK(src, PROC_REF(Close), FALSE, TRUE), 25)
-					src.last_bumper = user
+					src.last_bumper = WEAKREF(user)
 				return
 			else
 				if(user.cmode)
@@ -713,7 +714,7 @@
 				src.Open()
 				add_forensic_action(user, "opened", routine = TRUE)
 				addtimer(CALLBACK(src, PROC_REF(Close), FALSE, TRUE), 25)
-				src.last_bumper = user
+				src.last_bumper = WEAKREF(user)
 			return
 		else
 			to_chat(user, span_warning("This is not the correct key that goes to this door."))
@@ -784,7 +785,7 @@
 					to_chat(user, "<span class='deadsay'>The locking mechanism gives.</span>")
 					if(ishuman(user))
 						var/mob/living/carbon/human/H = user
-						message_admins("[H.real_name]([key_name(user)]) successfully lockpicked [src.name] & [locked ? "unlocked" : "locked"] it. [ADMIN_JMP(src)]")
+						message_admins("[H.real_name]([key_name(user)]) successfully lockpicked [src.name] & [locked ? "unlocked" : "locked"] it in [ADMIN_VERBOSEJMP(src)]")
 						log_admin("[H.real_name]([key_name(user)]) successfully lockpicked [src.name].")
 						record_featured_stat(FEATURED_STATS_CRIMINALS, user)
 						record_round_statistic(STATS_LOCKS_PICKED)
@@ -816,7 +817,7 @@
 		return
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		message_admins("[H.real_name]([key_name(user)]) successfully skeletonkey'd [src.name] & [locked ? "unlocked" : "locked"] it. [ADMIN_JMP(src)]")
+		message_admins("[H.real_name]([key_name(user)]) successfully skeletonkey'd [src.name] & [locked ? "unlocked" : "locked"] it in [ADMIN_VERBOSEJMP(src)]")
 		log_admin("[H.real_name]([key_name(user)]) successfully used a skeleton key on [src.name].")
 	do_sparks(3, FALSE, src)
 	playsound(user, 'sound/items/skeleton_key.ogg', 100)

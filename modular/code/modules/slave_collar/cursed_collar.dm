@@ -10,10 +10,11 @@
 	item_state = "cursed_collar"
 	w_class = WEIGHT_CLASS_SMALL
 	slot_flags = ITEM_SLOT_NECK
-	allowed_race = list(CLOTHED_RACE_PATHS, /datum/species/gnoll, /datum/species/familiar)
+	allowed_race = COLLAR_RACES_TYPES
 	body_parts_covered = NECK
 	resistance_flags = INDESTRUCTIBLE
 	leashable = TRUE
+	nudist_approved = TRUE
 	var/mob/living/carbon/human/victim = null
 	var/datum/mind/collar_master = null
 	var/silenced = FALSE
@@ -186,6 +187,11 @@
 	collar_master = imprinter
 	to_chat(user, span_userdanger("You feel the collar being imprinted with your will."))
 
+
+/obj/item/clothing/neck/roguetown/cursed_collar/can_fit_species(mob/living/carbon/human/wearer)
+	if(transferring_binding && wearer.suspended_cursed_collar == src && istype(wearer, /mob/living/carbon/human/species/wildshape))
+		return TRUE
+	return ..()
 
 /obj/item/clothing/neck/roguetown/cursed_collar/equipped(mob/living/carbon/human/user, slot)
 	. = ..()

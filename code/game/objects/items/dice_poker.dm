@@ -315,15 +315,12 @@
 		if(players.len >= 2)
 			opts += "Start game now"
 		var/choice = input(joiner, "You are already in the lobby. ([players.len]/[max_players] players)", "Dice Poker") as null|anything in opts
+		if(QDELETED(src) || QDELETED(joiner) || !joining || !(joiner in players))
+			return
 		if(choice == "Start game now")
 			start_game()
 		else if(choice == "Leave game")
-			players -= joiner
-			round_wins -= joiner
-			hands -= joiner
-			rolls_used -= joiner
-			selected_reroll -= joiner
-			bet_caps -= joiner
+			remove_player_data(joiner)
 			game_bag.visible_message(span_notice("[joiner] left the pre-game lobby. ([players.len]/[max_players])"))
 			if(!players.len)
 				cancel_game(joiner)
@@ -334,6 +331,7 @@
 		return
 
 	players += joiner
+	RegisterSignal(joiner, COMSIG_QDELETING, PROC_REF(on_player_deleted))
 	round_wins[joiner] = 0
 	round_active[joiner] = TRUE
 	hands[joiner] = list()
@@ -349,12 +347,9 @@
 	if(players.len == max_players)
 		start_game()
 
-/datum/dice_poker_game/proc/leave_game(mob/living/leaver)
-	if(!(leaver in players))
-		to_chat(leaver, span_warning("You are not in this Dice Poker game."))
-		return
-
+/datum/dice_poker_game/proc/remove_player_data(mob/living/leaver)
 	players -= leaver
+	UnregisterSignal(leaver, COMSIG_QDELETING)
 	round_active -= leaver
 	round_wins -= leaver
 	hands -= leaver
@@ -365,6 +360,24 @@
 	bet_caps -= leaver
 	raise_spent -= leaver
 	raised_this_round -= leaver
+
+/datum/dice_poker_game/proc/on_player_deleted(mob/living/source)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(leave_game), source)
+
+/datum/dice_poker_game/proc/leave_game(mob/living/leaver)
+	if(!(leaver in players))
+		to_chat(leaver, span_warning("You are not in this Dice Poker game."))
+		return
+
+	var/mob/living/next_player
+	if(!joining && (round_starter == leaver || current_player == leaver))
+		next_player = get_next_player_in(players, leaver)
+	remove_player_data(leaver)
+	if(last_round_loser == leaver)
+		last_round_loser = null
+	if(round_starter == leaver)
+		round_starter = next_player
 
 	game_bag.visible_message(span_notice("[leaver] leaves Dice Poker."))
 
@@ -389,10 +402,8 @@
 				return
 
 	if(current_player == leaver)
-		current_player = get_next_player_in(players, leaver)
-		current_player_index = players.Find(current_player)
-		if(current_player_index < 1)
-			current_player_index = 1
+		current_player = next_player
+	current_player_index = max(1, players.Find(current_player))
 
 /datum/dice_poker_game/proc/cancel_game(mob/living/canceller)
 	game_bag.visible_message(span_warning("[canceller] has cancelled Dice Poker!"))
@@ -969,6 +980,10 @@ Five-of-a-Kind: All five dice show the same value.<br>
 If hands are perfectly equal (including kickers), Sudden Death starts:
 forced re-roll, repeating until someone wins.<br>
 </div>"}
+
+/obj/item/storage/pill_bottle/dice/dice_poker/Destroy()
+	QDEL_NULL(active_game)
+	return ..()
 
 /obj/item/storage/pill_bottle/dice/dice_poker/proc/show_rules(mob/living/user)
 	if(!user)

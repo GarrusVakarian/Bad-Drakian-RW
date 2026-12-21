@@ -68,7 +68,7 @@
 
 	var/repair_amount = (repair_percent + (user.STAINT * 0.01)) * I.max_integrity
 
-	I.obj_integrity = min(I.obj_integrity + repair_amount, I.max_integrity)
+	I.repair_integrity(repair_amount)
 	user.visible_message(span_info("[I] glows in a faint mending light."))
 	playsound(I, 'sound/foley/sewflesh.ogg', 50, TRUE, -2)
 

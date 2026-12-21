@@ -175,7 +175,9 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	update_overlays()
 
 /obj/structure/fermentation_keg/examine(mob/user)
-	. =..()
+	. = ..()
+	if(!tapped)
+		. += market_value_line(user)
 	if(heated)
 		. += "Internal Temperature of around [heat - 271.3]C."
 	if(ready_to_bottle)
@@ -429,9 +431,17 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	selected_recipe = null
 
 
+/obj/structure/fermentation_keg/proc/current_brew_reagent()
+	. = selected_recipe.reagent_to_brew
+	if(selected_recipe.ages)
+		var/elapsed = world.time - age_start_time
+		for(var/path in selected_recipe.age_times)
+			if(elapsed >= selected_recipe.age_times[path])
+				. = path
+
 /obj/structure/fermentation_keg/proc/bottle(glass_colour)
 	if(ready_to_bottle)
-
+		var/brewed_reagent = current_brew_reagent()
 		ready_to_bottle = FALSE
 		made_item = null
 		tapped = FALSE
@@ -457,12 +467,6 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 				bottle_made.name = "brewer's bottle of [selected_recipe.bottle_name]"
 				bottle_made.sellprice = round(selected_recipe.sell_value / selected_recipe.brewed_amount)
 				bottle_made.desc =	selected_recipe.bottle_desc || "A bottle of locally-brewed [selected_recipe.bottle_name]."
-				var/datum/reagent/brewed_reagent = selected_recipe.reagent_to_brew
-				if(selected_recipe.ages)
-					var/time = world.time - age_start_time
-					for(var/path in selected_recipe.age_times)
-						if(time > selected_recipe.age_times[path])
-							brewed_reagent = path
 				bottle_made.reagents.add_reagent(brewed_reagent, selected_recipe.per_brew_amount)
 		if(selected_recipe.brewed_item)
 			var/items_given
@@ -493,13 +497,7 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 
 	beer_left -= beer_taken
 
-	var/datum/reagent/brewed_reagent = selected_recipe.reagent_to_brew
-	if(selected_recipe.ages)
-		var/time = world.time - age_start_time
-		for(var/path in selected_recipe.age_times)
-			if(time > selected_recipe.age_times[path])
-				brewed_reagent = path
-	container.reagents.add_reagent(brewed_reagent, beer_taken)
+	container.reagents.add_reagent(current_brew_reagent(), beer_taken)
 
 	if(beer_left <= 0)
 		clear_keg(TRUE)
@@ -543,12 +541,20 @@ GLOBAL_LIST_EMPTY(custom_fermentation_recipes)
 	if(sealed)
 		. += span_notice("The bottle is sealed. It can sell for something.")
 	else
-		. += span_notice("The bottle has been unsealed. It cannot be sold anymore.")
+		. += span_notice("The bottle has been unsealed. Its contents can be sold by volume.")
 
-/obj/item/reagent_containers/glass/bottle/brewing_bottle/rmb_self(mob/user)
-	. = ..()
+// A zero sellprice normally falls back to the glass bottle's crafting price.
+// After breaking the seal, only the remaining liquid has sale value.
+/obj/item/reagent_containers/glass/bottle/brewing_bottle/get_real_price()
+	if(!sealed)
+		return 0
+	return ..()
+
+// All uncorking actions break the seal, even if the bottle is later recorked.
+/obj/item/reagent_containers/glass/bottle/brewing_bottle/do_open(mob/user, no_msg = FALSE, no_snd = FALSE)
 	sealed = FALSE
 	sellprice = 0
+	return ..()
 
 /obj/structure/fermentation_keg/MouseDrop_T(atom/over, mob/living/user)
 	if(!istype(over, /obj/structure/fermentation_keg))

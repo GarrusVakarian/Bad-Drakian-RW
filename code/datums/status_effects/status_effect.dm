@@ -48,8 +48,8 @@
 	var/mob_effect_layer = ABOVE_MOB_LAYER
 	var/mob_effect_offset_x
 	var/mob_effect_offset_y
-	///A direct reference to the generated mob effect post-creation. Used for manipulation (or deletion) of the effect. Normally expires.
-	var/atom/movable/flick_visual/mob_effect
+	/// The visual expires on its own timer, even when status processing is paused in the lobby.
+	var/datum/weakref/mob_effect_ref
 
 /datum/status_effect/New(list/arguments)
 	on_creation(arglist(arguments))
@@ -78,7 +78,7 @@
 	if(mob_effect_icon_state)
 		if(!mob_effect_dur)
 			mob_effect_dur = (duration - 1)	//-1 tick juuust in case something goes wrong between status effect deletion and the callback of the appearance itself.
-		mob_effect = owner.play_overhead_indicator_flick(mob_effect_icon, mob_effect_icon_state, mob_effect_dur, mob_effect_layer, null, mob_effect_offset_y, mob_effect_offset_x)
+		mob_effect_ref = WEAKREF(owner.play_overhead_indicator_flick(mob_effect_icon, mob_effect_icon_state, mob_effect_dur, mob_effect_layer, null, mob_effect_offset_y, mob_effect_offset_x))
 	
 	if(duration != -1)
 		duration = world.time + duration
@@ -94,7 +94,9 @@
 	return TRUE
 
 /datum/status_effect/Destroy()
-	QDEL_NULL(mob_effect)
+	if(mob_effect_ref)
+		qdel(mob_effect_ref.resolve())
+		mob_effect_ref = null
 	if(needs_processing)
 		STOP_PROCESSING(SSfastprocess, src)
 	if(owner)

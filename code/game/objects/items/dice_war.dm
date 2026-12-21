@@ -58,9 +58,12 @@
 		if(players.len >= 2)
 			opts += "Start game now"
 		var/choice = input(joiner, "You are already in the lobby. ([players.len]/[max_players] players)", "Dice War") as null|anything in opts
+		if(QDELETED(src) || QDELETED(joiner) || !joining || !(joiner in players))
+			return
 		if(choice == "Start game now")
 			start_game()
 		else if(choice == "Leave game")
+			UnregisterSignal(joiner, COMSIG_QDELETING)
 			players -= joiner
 			hp -= joiner
 			game_bag.visible_message(span_notice("[joiner] left the pre-game lobby. ([players.len]/[max_players])"))
@@ -73,10 +76,15 @@
 		return
 
 	players += joiner
+	RegisterSignal(joiner, COMSIG_QDELETING, PROC_REF(on_player_deleted))
 	hp[joiner] = 50
 	game_bag.visible_message(span_notice("[joiner] joined Dice War! ([players.len]/[max_players] players)"))
 	if(players.len >= max_players)
 		start_game()
+
+/datum/dice_war_game/proc/on_player_deleted(mob/living/source)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(leave_game), source)
 
 /datum/dice_war_game/proc/leave_game(mob/living/leaver)
 	if(!(leaver in players))
@@ -84,6 +92,7 @@
 		return
 
 	players -= leaver
+	UnregisterSignal(leaver, COMSIG_QDELETING)
 	hp -= leaver
 
 	game_bag.visible_message(span_notice("[leaver] leaves Dice War."))
@@ -305,6 +314,10 @@
 - Natural 1: heal 10 HP.<br>
 - Natural 20: roll another d20 for direct damage (ignores halving rules).
 </div>"}
+
+/obj/item/storage/pill_bottle/dice/dice_war/Destroy()
+	QDEL_NULL(active_game)
+	return ..()
 
 /obj/item/storage/pill_bottle/dice/dice_war/proc/show_rules(mob/living/user)
 	if(!user)

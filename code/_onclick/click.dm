@@ -306,8 +306,9 @@
 						return
 */
 
-	// Allows you to click on a box's contents, if that box is on the ground, but no deeper than that
-	if(isturf(A) || isturf(A.loc) || (A.loc && isturf(A.loc.loc)))
+	// Food in a mounted pan sits one level deeper than ordinary ground storage.
+	var/obj/item/cooking/pan/pan = A.loc
+	if(isturf(A) || isturf(A.loc) || (A.loc && isturf(A.loc.loc)) || (istype(pan) && pan.is_mounted()))
 		if(CanReach(A) || CanReach(A, W))
 			if(isopenturf(A))
 				var/turf/T = A
@@ -391,7 +392,8 @@
 				return
 		if(W.melee_attack_chain(src, A, params))
 			return
-		if((A != src || !blocks_combat_self_hits()) && isliving(src))
+		// The primary strike may have destroyed the target.
+		if(!QDELETED(A) && (A != src || !blocks_combat_self_hits()) && isliving(src))
 			var/mob/living/L = src
 			var/obj/item/offh = L.get_inactive_held_item()
 			if(offh && HAS_TRAIT(L, TRAIT_DUALWIELDER) && istype(offh, /obj/item/rogueweapon))//Check if theres even a weapon in the second hand

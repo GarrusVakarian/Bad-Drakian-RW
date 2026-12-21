@@ -210,3 +210,35 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 #define SOUND_DISABLE_TORCH_AMBIENCE	(1<<1)
 
 #define SAVEFILE_COOLDOWN_TIME (2 SECONDS)
+
+/// Share the picker options while keeping a separate list per species.
+#define WILDKIN_TAUR_TYPES list( \
+	/obj/item/bodypart/taur/biglegs, \
+	/obj/item/bodypart/taur/biglegsstanced, \
+	/obj/item/bodypart/taur/otie, \
+	/obj/item/bodypart/taur/canine, \
+	/obj/item/bodypart/taur/venard, \
+	/obj/item/bodypart/taur/drake, \
+	/obj/item/bodypart/taur/dragon, \
+	/obj/item/bodypart/taur/noodle, \
+	/obj/item/bodypart/taur/horse, \
+	/obj/item/bodypart/taur/goat, \
+	/obj/item/bodypart/taur/deer, \
+	/obj/item/bodypart/taur/redpanda, \
+	/obj/item/bodypart/taur/bunny, \
+	/obj/item/bodypart/taur/rat, \
+	/obj/item/bodypart/taur/skunk, \
+	/obj/item/bodypart/taur/kitsune, \
+	/obj/item/bodypart/taur/feline, \
+	/obj/item/bodypart/taur/snep, \
+	/obj/item/bodypart/taur/tiger, \
+	/obj/item/bodypart/taur/spider, \
+	/obj/item/bodypart/taur/centipede, \
+	/obj/item/bodypart/taur/sloog, \
+	/obj/item/bodypart/taur/ant, \
+	/obj/item/bodypart/taur/wasp, \
+	/obj/item/bodypart/taur/insect \
+)
+
+/// Raise the Critterkin torso and its equipment above the taur waistline.
+#define CRITTER_TAUR_LIFT 3

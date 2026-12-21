@@ -25,18 +25,20 @@ GLOBAL_DATUM_INIT(temporary_plump_hud, /datum/atom_hud/temporary_plump, new)
 			var/datum/species/species = dna.species
 			var/list/offsets = species.offset_features[gender == FEMALE ? OFFSET_BELT_F : OFFSET_BELT]
 			var/ooze = isooze(src)
+			var/torso_lift = (istype(species, /datum/species/anthromorphsmall) && bodyparts_by_zone[BODY_ZONE_TAUR]) ? CRITTER_TAUR_LIFT : 0
 			// Plump uses the same chest marking or skin color as the Corpulent accessory.
 			var/chest_color = get_chest_color(chest)
 			if(!chest_color)
 				var/mutant_color = (MUTCOLORS in species.species_traits) || (species.mutant_skin_option && mutant_skin)
 				chest_color = mutant_color ? dna.features["mcolor"] : skin_tone
-			render_key = "[chest_color]|[offsets?[1]]|[offsets?[2]]|[ooze]"
+			render_key = "[chest_color]|[offsets?[1]]|[offsets?[2]]|[ooze]|[torso_lift]"
 			if(!old_image || temporary_plump_render_key != render_key)
 				var/datum/sprite_accessory/belly/accessory = SPRITE_ACCESSORY(/datum/sprite_accessory/belly/pair)
 				var/colors = accessory.get_default_colors(list(KEY_CHEST_COLOR = chest_color))
 				var/list/parts = accessory.get_appearance(null, chest, colors)
 				if(length(parts))
 					plump = parts[1]
+					plump.pixel_y += torso_lift
 					plump.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 					if(ooze)
 						plump.alpha = 180

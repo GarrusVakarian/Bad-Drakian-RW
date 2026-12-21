@@ -299,7 +299,7 @@
 	pass_flags = PASSTABLE|PASSGRILLE|PASSMOB
 	summoning_emote = "Mist coils into feline shape, resolving into a lynx with pale fur and unblinking silver eyes."
 	buff_given = /datum/status_effect/buff/familiar/silver_glance
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/lurking_step, /obj/effect/proc_holder/spell/invoked/veilbound_shift)
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/lurking_step, /obj/effect/proc_holder/spell/self/veilbound_shift)
 	STASTR = 6
 	STAPER = 11
 	STAINT = 9

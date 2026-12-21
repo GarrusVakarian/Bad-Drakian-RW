@@ -453,9 +453,8 @@
 	var/datum/preferences/form_customization/form = client_ref.prefs.get_form_customization(/datum/preferences/form_customization/familiar)
 	awakener.statpack = form.statpack
 	awakener.statpack?.apply_to_human(awakener)
-	awakener.apply_form_customization_to_spawn()
-	awakener.fill_starting_milk()
-	mind_datum.start_spawn_triumph_refund()
+	if(!defer_client)
+		awakener.finish_familiar_spawn()
 
 	if (summoner)
 		var/faction_to_add = "[summoner.mind.current.real_name]_faction" //Should stop necromancer's skellies from murdering the necromancer's pet.
@@ -469,6 +468,14 @@
 	else
 		log_game("[defer_client ? spawn_ckey : key_name(awakener)] has spawned as familiar '[awakener.name]' ([awakener.type]) without a summoner.")
 	return awakener
+
+/// Round-start familiars only have a client and a payer ckey after the lobby handoff.
+/mob/living/carbon/human/species/familiar/proc/finish_familiar_spawn()
+	if(form_customization_applied || !client?.prefs || !mind)
+		return
+	apply_form_customization_to_spawn()
+	fill_starting_milk()
+	mind.start_spawn_triumph_refund()
 
 /// Adds bonding actions to familiars that entered the round independently.
 /proc/grant_free_familiar_bond_spells(mob/living/carbon/human/species/familiar/familiar)

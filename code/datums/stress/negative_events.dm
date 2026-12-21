@@ -127,7 +127,7 @@
 /datum/stressevent/guillotinefail
 	timer = 5 MINUTES
 	stressadd = 3
-	desc = span_red("This execution sucks!")
+	desc = span_red("A horrific display.")
 
 /datum/stressevent/guillotineexecutorfail
 	timer = 15 MINUTES

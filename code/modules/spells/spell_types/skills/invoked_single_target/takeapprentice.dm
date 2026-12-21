@@ -69,11 +69,12 @@
 	. = ..()
 	var/list/choices = list()
 	var/mob/living/L = targets[1]
-	if(user.get_apprentice())
+	// The weak reference records a used slot even after the other body is deleted.
+	if(user.ensure_skills().my_apprentice)
 		to_chat(user, span_warning("You already have an apprentice and cannot take another."))
 		revert_cast()
 		return
-	if(L.get_mentor())
+	if(L.ensure_skills().mentor)
 		to_chat(user, span_warning("[L.name] already has a mentor and cannot take another."))
 		revert_cast()
 		return
@@ -88,6 +89,9 @@
 		to_chat(user, span_warning("Somehow, you do not have any traits that [L.name] can learn."))
 		revert_cast()
 	var/chosen_trait = input(user, "Choose a trait for [L.name] to learn.", "IMPART YOUR KNOWLEDGE") as null|anything in choices
+	if(QDELETED(user) || QDELETED(L))
+		revert_cast()
+		return
 	if(alert(L, "[user.name] is offering to take you as an apprentice, teaching you the basics of being a [chosen_trait]. Do you accept?", "Apprenticeship", "SERVE AND LEARN", "I REFUSE") == "I REFUSE")
 		// Daga Kotowaru
 		to_chat(user, span_warning("[L.name] has declined your offer to take them as an apprentice."))
@@ -95,6 +99,9 @@
 		return
 	if(!chosen_trait)
 		to_chat(user, span_warning("You must choose a trait for [L.name] to learn."))
+		revert_cast()
+		return
+	if(QDELETED(user) || QDELETED(L) || user.ensure_skills().my_apprentice || L.ensure_skills().mentor)
 		revert_cast()
 		return
 	// Give the trait and skills.

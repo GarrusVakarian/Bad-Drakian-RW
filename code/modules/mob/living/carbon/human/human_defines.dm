@@ -169,6 +169,7 @@
 	var/noble_gossip = null
 	var/list/antagonist_secrets
 	var/has_gnoll_scent_this_round = FALSE
+	var/has_werewolf_scent_this_round = FALSE
 	var/song_title
 	var/song_artist
 	var/received_resident_key = FALSE

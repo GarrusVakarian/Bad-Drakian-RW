@@ -165,7 +165,7 @@
 			times_exceeded++
 
 			if(times_exceeded >= SStramprocess.max_exceeding_moves)
-				message_admins("The tram at [ADMIN_JMP(lift_platforms[1])] is taking more than [SStramprocess.max_time] milliseconds per movement, halving its movement speed. if this continues to be a problem you can call reset_lift_contents() on the trams lift_master_datum to reset it to its original state and clear added objects")
+				message_admins("The tram at [ADMIN_VERBOSEJMP(lift_platforms[1])] is taking more than [SStramprocess.max_time] milliseconds per movement, halving its movement speed. if this continues to be a problem you can call reset_lift_contents() on the trams lift_master_datum to reset it to its original state and clear added objects")
 				horizontal_speed = base_horizontal_speed * 2 //halves its speed
 				slowed_down = TRUE
 				times_exceeded = 0

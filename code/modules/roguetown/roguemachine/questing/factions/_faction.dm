@@ -38,10 +38,17 @@ GLOBAL_LIST_EMPTY(quest_factions)
 	
 // Only human bosses can be handed to a ghost
 /datum/quest_faction/proc/get_playable_boss_types()
+	// Ordinary bounties keep their original bosses and weights.
+	var/static/list/notorious_variants = list(
+		/mob/living/carbon/human/species/goblin/npc/ambush/moon = /mob/living/carbon/human/species/goblin/npc/large/moon,
+		/mob/living/carbon/human/species/goblin/npc/ambush/hell = /mob/living/carbon/human/species/goblin/npc/large/hell,
+		/mob/living/carbon/human/species/human/northern/highwayman/ambush = /mob/living/carbon/human/species/human/northern/highwayman/ambush/captain,
+		/mob/living/carbon/human/species/elf/dark/drowraider/scourge = /mob/living/carbon/human/species/elf/dark/drowraider/scourge/notorious,
+	)
 	var/list/playable = list()
 	for(var/path in boss_mob_types)
 		if(ispath(path, /mob/living/carbon/human))
-			playable[path] = boss_mob_types[path]
+			playable[notorious_variants[path] || path] = boss_mob_types[path]
 	return playable
 
 /datum/quest_faction/proc/pick_boss_name()

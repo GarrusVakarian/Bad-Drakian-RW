@@ -9,7 +9,8 @@
 	subclass_stats = list(
 		STATKEY_PER = 2,
 		STATKEY_WIL = 2,
-		STATKEY_SPD = 3,
+		STATKEY_STR = 1,
+		STATKEY_SPD = 4,
 		STATKEY_INT = 2,
 		STATKEY_CON = 1,
 	)

@@ -152,7 +152,7 @@
 	icon_dead = "mist_dead"
 	alpha = 150
 	buff_given = /datum/status_effect/buff/familiar/silver_glance
-	inherent_spell = list(/obj/effect/proc_holder/spell/self/lurking_step, /obj/effect/proc_holder/spell/invoked/veilbound_shift)
+	inherent_spell = list(/obj/effect/proc_holder/spell/self/lurking_step, /obj/effect/proc_holder/spell/self/veilbound_shift)
 	pass_flags = PASSGRILLE | PASSMOB
 	STASTR = 6
 	STAPER = 11

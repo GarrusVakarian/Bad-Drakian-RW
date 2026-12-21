@@ -447,7 +447,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 		return
 	if(item.body_parts_covered != item.body_parts_covered_dynamic)
 		item.repair_coverage()
-	item.obj_integrity = item.max_integrity
+	item.repair_integrity()
 	if(item.obj_broken)
 		item.obj_fix()
 	uses--

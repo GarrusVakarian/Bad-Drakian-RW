@@ -197,6 +197,7 @@
 		SScity_assembly.demote_alderman("Alderman's mob was deleted")
 		SScity_assembly.notify_alderman_lost_ref(departing_name, departing_job, "disconnected")
 	QDEL_NULL(sexcon)
+	QDEL_NULL(inspiration)
 	STOP_PROCESSING(SShumannpc, src)
 	QDEL_NULL(physiology)
 	QDEL_NULL(sunder_light_obj)
@@ -1061,9 +1062,9 @@
 
 	if(can_be_firemanned(target) && !incapacitated(FALSE, TRUE))
 		if(backnotshoulder)
-			visible_message(span_notice("[src] starts lifting [target] onto their back.."))
+			visible_message(span_notice("[src] starts lifting [target] onto their back..."))
 		else
-			visible_message(span_notice("[src] starts lifting [target] onto their shoulder.."))
+			visible_message(span_notice("[src] starts lifting [target] onto their shoulder..."))
 		if(do_after(src, carrydelay, TRUE, target))
 			//Second check to make sure they're still valid to be carried
 			if(can_be_firemanned(target) && !incapacitated(FALSE, TRUE))
@@ -1121,6 +1122,9 @@
 	. = ..(target, force, check_loc)
 	if(. && lying_buckle == 90)
 		riding_datum.shoulder_passenger = target
+		if(pulling == target)
+			update_grab_movespeed()
+			update_pull_movespeed()
 
 /mob/living/carbon/human/proc/is_shove_knockdown_blocked() //If you want to add more things that block shove knockdown, extend this
 	var/list/body_parts = list(head, wear_mask, wear_armor, wear_pants, back, gloves, shoes, belt, s_store, glasses, ears, wear_ring) //Everything but pockets. Pockets are l_store and r_store. (if pockets were allowed, putting something armored, gloves or hats for example, would double up on the armor)

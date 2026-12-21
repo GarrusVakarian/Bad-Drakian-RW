@@ -231,6 +231,11 @@
 			return "Lowlife"
 	return ..()
 
+/mob/living/carbon/human/species/familiar/get_mouseover_role_title()
+	if(stoneform)
+		return
+	return "Familiar"
+
 /atom/movable/screen
 	nomouseover = TRUE
 

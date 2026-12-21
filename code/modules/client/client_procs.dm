@@ -634,6 +634,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 //////////////
 
 /client/Del()
+	if(watched_browser_turf)
+		stop_watching_listed_turf()
 	log_access("Logout: [key_name(src)]")
 	clear_wanted_poster_view(src)
 

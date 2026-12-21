@@ -1,4 +1,3 @@
-#define MIN_STEW_TEMPERATURE 374 // For cooking
 #define VOLUME_PER_STEW_COOK 30 // Water used per ingredient
 #define DEEP_FRY_TIME 5 SECONDS // Default deep fry time
 #define OIL_CONSUMED 5 // Amount of oil consumed per deep fry (1 fat = 4 fry)
@@ -537,7 +536,7 @@
 	point_ambience_category = /datum/point_ambience_category/fire
 	heat_level = 3
 	var/obj/item/attachment = null
-	var/mob/living/carbon/human/lastuser
+	var/datum/weakref/lastuser
 	var/datum/looping_sound/boilloop/boilloop
 
 /obj/machinery/light/rogue/hearth/Initialize(mapload)
@@ -578,8 +577,8 @@
 		try_cook(cooktime_divisor)
 
 /obj/machinery/light/rogue/hearth/attackby(obj/item/W, mob/living/user, params)
-	lastuser = user // For processing food
-	var/datum/skill/craft/cooking/cs = lastuser?.get_skill_level(/datum/skill/craft/cooking)
+	lastuser = WEAKREF(user) // For processing food
+	var/datum/skill/craft/cooking/cs = user?.get_skill_level(/datum/skill/craft/cooking)
 	var/cooktime_divisor = get_cooktime_divisor(cs)
 
 	if(!attachment)
@@ -619,7 +618,9 @@
 				return
 // Stew + Deep Frying code - refactored!!
 		else if(istype(attachment, /obj/item/reagent_containers/glass/bucket/pot))
-			var/obj/item/reagent_containers/glass/bucket/pot = attachment
+			var/obj/item/reagent_containers/glass/bucket/pot/pot = attachment
+			if(!on && pot.try_cold_recipe(W, user))
+				return
 			if(istype(W, /obj/item/reagent_containers/food/snacks))
 				var/obj/item/reagent_containers/food/snacks/S = W
 				if(S.fat_yield)
@@ -646,14 +647,20 @@
 						pot.reagents.remove_reagent(/datum/reagent/consumable/oil/tallow, OIL_CONSUMED)
 						return
 				if(S.boiled_type)
+					if(length(pending_stew_ingredients))
+						to_chat(user, span_notice("Something is already cooking."))
+						return
+					var/generation = stew_generation
 					if(!pot.reagents.has_reagent(/datum/reagent/water, VOLUME_PER_BOIL))
 						to_chat(user, span_notice("Not enough water."))
 						return
-					if(pot.reagents.chem_temp < MIN_STEW_TEMPERATURE)
+					if(!on || pot.reagents.chem_temp < MIN_STEW_TEMPERATURE)
 						to_chat(user, span_notice("[pot] isn't boiling!"))
 						return
 					if(do_after(user, DEEP_FRY_TIME / cooktime_divisor, target = src))
-						if(QDELETED(S) || QDELETED(pot) || pot != attachment || !pot.reagents.has_reagent(/datum/reagent/water, VOLUME_PER_BOIL))
+						if(QDELETED(src) || QDELETED(S) || S.loc != user || QDELETED(pot) || pot != attachment || pot.loc != src || generation != stew_generation)
+							return
+						if(!on || length(pending_stew_ingredients) || pot.reagents.chem_temp < MIN_STEW_TEMPERATURE || !pot.reagents.has_reagent(/datum/reagent/water, VOLUME_PER_BOIL))
 							return
 						user.visible_message(span_info("[user] boils [S] in the pot."))
 						add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT)
@@ -818,16 +825,12 @@
 			return TRUE //fires that are on always have this interaction with lmb unless its a torch
 
 /obj/machinery/light/rogue/hearth/process()
-	// Edge case is that this depends on the last person to put the pan on the hearth and not the last person to put the food on the pan
-	var/datum/skill/craft/cooking/cs = lastuser?.get_skill_level(/datum/skill/craft/cooking)
-	var/cooktime_divisor = get_cooktime_divisor(cs)
-
 	if(isopenturf(loc))
 		var/turf/open/O = loc
 		if(IS_WET_OPEN_TURF(O))
 			extinguish()
 	if(on)
-		try_cook(cooktime_divisor)
+		try_cook()
 
 /obj/machinery/light/rogue/hearth/proc/try_cook(cooktime_divisor)
 	if(initial(fueluse) > 0)
@@ -844,7 +847,13 @@
 				crucible.cool_down(crucible.cool_rate)
 		if(istype(attachment, /obj/item/cooking/pan))
 			var/obj/item/cooking/pan/frying_pan = attachment
-			frying_pan.cook_contents(20 * cooktime_divisor, 20, src)
+			if(length(frying_pan.contents))
+				if(isnull(cooktime_divisor))
+					var/mob/living/carbon/human/cook = lastuser?.resolve()
+					cooktime_divisor = get_cooktime_divisor(cook?.get_skill_level(/datum/skill/craft/cooking))
+				frying_pan.cook_contents(20 * cooktime_divisor, 20, src)
+			else if(length(frying_pan.rendered_content_appearances))
+				frying_pan.update_icon()
 	var/boiling = FALSE
 	if(on && istype(attachment, /obj/item/reagent_containers/glass/bucket/pot) && attachment.loc == src && attachment.reagents)
 		attachment.reagents.expose_temperature(400, 0.033)
@@ -1123,6 +1132,7 @@
 		if(W.loc != user || !user.transferItemToLoc(W, src))
 			return
 		pan = W
+		pan_cooktime_divisor = get_cooktime_divisor(user.get_skill_level(/datum/skill/craft/cooking))
 		playsound(src, 'sound/foley/dropsound/shovel_drop.ogg', 40, TRUE, -1)
 		update_icon()
 		return TRUE
@@ -1153,6 +1163,8 @@
 
 /obj/machinery/light/rogue/campfire/proc/cook_in_pot(obj/item/food, mob/living/user)
 	var/obj/item/reagent_containers/glass/bucket/pot/cooking_pot = pot
+	if(!on && !pot_cooking && cooking_pot.try_cold_recipe(food, user))
+		return TRUE
 	var/generation = cooking_generation
 	var/divisor = get_cooktime_divisor(user.get_skill_level(/datum/skill/craft/cooking))
 	var/reagent_needed
@@ -1394,7 +1406,6 @@
 	can_support_spit = FALSE
 	fueluse = 180 MINUTES
 
-#undef MIN_STEW_TEMPERATURE
 #undef VOLUME_PER_STEW_COOK
 
 //Prestidigitation wisps are fun to decorate with!

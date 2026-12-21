@@ -329,7 +329,19 @@
 	// AKA: No you can't cancel the signal reception of another object by doing an unregister in the same signal.
 	var/list/queued_calls = list()
 	for(var/datum/listening_datum as anything in target)
+		if(isnull(listening_datum))
+			continue
 		queued_calls[listening_datum] = listening_datum.signal_procs[src][sigtype]
+	if(length(queued_calls) != length(target))
+		// Keep the lookup in the same compact form as RegisterSignal and UnregisterSignal.
+		var/list/listeners = target
+		listeners.RemoveAll(null)
+		if(!length(listeners))
+			comp_lookup -= sigtype
+			UNSETEMPTY(comp_lookup)
+		else if(length(listeners) == 1)
+			comp_lookup[sigtype] = listeners[1]
+		log_runtime("Removed null listener for [sigtype] on [type]")
 	for(var/datum/listening_datum as anything in queued_calls)
 		. |= call(listening_datum, queued_calls[listening_datum])(arglist(arguments))
 

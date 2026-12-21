@@ -245,6 +245,49 @@
 	fae.finish_familiar_invisibility(expires_at)
 	TEST_ASSERT_EQUAL(fae.alpha, initial(fae.alpha), "The old Shroud timer changed the corpse's visibility")
 
+/datum/unit_test/familiar_silent_powers/Run()
+	var/mob/living/carbon/human/species/familiar/planar/sprite/fae = allocate(/mob/living/carbon/human/species/familiar/planar/sprite, run_loc_floor_bottom_left)
+	var/datum/mind/player = allocate(/datum/mind)
+	player.transfer_to(fae)
+	fae.silent = 10
+	for(var/power_type in list(
+		/obj/effect/proc_holder/spell/invoked/blink/glimmer_hare,
+		/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar,
+		/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void,
+		/obj/effect/proc_holder/spell/invoked/pyroclastic_puff,
+		/obj/effect/proc_holder/spell/invoked/projectile/aberrant_beam,
+	))
+		var/obj/effect/proc_holder/spell/power = allocate(power_type)
+		fae.grant_planar_spell(power)
+		TEST_ASSERT_EQUAL(power.action.IsAvailable(), TRUE, "Silence disabled [power.type]")
+		TEST_ASSERT_EQUAL(power.cast_check(TRUE, fae), TRUE, "Silence prevented targeting [power.type]")
+	for(var/mage_type in list(/obj/effect/proc_holder/spell/invoked/blink, /obj/effect/proc_holder/spell/invoked/projectile/fetch))
+		var/obj/effect/proc_holder/spell/mage_spell = allocate(mage_type)
+		player.AddSpell(mage_spell)
+		TEST_ASSERT_EQUAL(mage_spell.action.IsAvailable(), FALSE, "Silence allowed ordinary [mage_spell.name]")
+		TEST_ASSERT_EQUAL(mage_spell.cast_check(TRUE, fae), FALSE, "Silence allowed targeting ordinary [mage_spell.name]")
+
+/datum/unit_test/familiar_lynx_trails/Run()
+	var/turf/spot = run_loc_floor_bottom_left
+	var/mob/living/carbon/human/species/familiar/mist_lynx/lynx = allocate(/mob/living/carbon/human/species/familiar/mist_lynx, spot)
+	var/datum/mind/player = allocate(/datum/mind)
+	player.transfer_to(lynx)
+	lynx.grant_awakening_abilities()
+	var/obj/effect/proc_holder/spell/self/veilbound_shift/shift = player.get_spell(/obj/effect/proc_holder/spell/self/veilbound_shift)
+	TEST_ASSERT(shift, "The Mist Lynx did not receive Veilbound Shift")
+	lynx.silent = 10
+	TEST_ASSERT_EQUAL(shift.action.IsAvailable(), TRUE, "Silence disabled Veilbound Shift")
+	TEST_ASSERT_EQUAL(shift.cast_check(FALSE, lynx), TRUE, "Could not start Veilbound Shift")
+	TEST_ASSERT_EQUAL(shift.perform(null, TRUE, lynx), FALSE, "Shift succeeded without a trail")
+	TEST_ASSERT_EQUAL(shift.action.IsAvailable(), TRUE, "An empty trail list spent the cooldown")
+	var/list/trail = list("name" = "garden", "loc" = spot)
+	lynx.saved_trails += list(trail)
+	TEST_ASSERT_EQUAL(shift.valid_trail(lynx, trail), FALSE, "Shift accepted the current tile")
+	lynx.forceMove(get_step(spot, NORTH))
+	TEST_ASSERT_EQUAL(shift.valid_trail(lynx, trail), TRUE, "Shift rejected a saved trail")
+	lynx.saved_trails.Cut()
+	TEST_ASSERT_EQUAL(shift.valid_trail(lynx, trail), FALSE, "Shift accepted a forgotten trail")
+
 /datum/unit_test/planar_bite_and_fire
 	var/datum/mind/player
 
@@ -266,6 +309,10 @@
 	bucket.reagents.add_reagent(/datum/reagent/water, 105)
 	var/obj/effect/proc_holder/spell/invoked/alchemical_bite/bite = allocate(/obj/effect/proc_holder/spell/invoked/alchemical_bite)
 	fae.grant_planar_spell(bite)
+	fae.silent = 10
+	TEST_ASSERT_EQUAL(bite.action.IsAvailable(), TRUE, "Silence disabled Alchemical Bite")
+	TEST_ASSERT_EQUAL(bite.cast_check(TRUE, fae), TRUE, "Silence prevented targeting Alchemical Bite")
+	fae.silent = 0
 	TEST_ASSERT(bite.cast(list(bucket), fae), "Bite did not fill an already partly full container")
 	TEST_ASSERT_EQUAL(bucket.reagents.total_volume, 120, "Bite did not fill the bucket to capacity")
 	TEST_ASSERT_EQUAL(fae.alchemical_reserve.total_volume, 5, "The excess should stay in the stomach")

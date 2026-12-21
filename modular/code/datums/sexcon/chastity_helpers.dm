@@ -219,9 +219,9 @@
 
 /// Attempts to produce a chastity-specific ejaculation spill message when the user climaxes into a device.
 /// Fires on a 50% chance if the user has any front or anal chastity blocking.
-/// Emits a visible_message (range suppressed if suppress_moan is set) and calls cum_onto(user).
+/// Emits a visible_message (range suppressed if the action is subtle) and calls cum_onto(user).
 /// Returns TRUE if the spill happened, FALSE otherwise — callers use this to skip their own generic climax message.
-/datum/sex_controller/proc/modular_try_handle_chastity_ejaculation()
+/datum/sex_controller/proc/modular_try_handle_chastity_ejaculation(subtle = FALSE)
 	if(!(has_chastity_cage() || has_chastity_anal()))
 		return FALSE
 	if(!prob(50))
@@ -232,10 +232,10 @@
 		self_mess_msg = "[user] spurts over [user.p_their()] own spiked chastity!"
 
 	if(modular_chastity_quiet_active(user) || !modular_chastity_exposed(user))
-		user.visible_message(span_love("[user] makes a mess!"), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
+		user.visible_message(span_love("[user] makes a mess!"), vision_distance = (subtle ? 1 : DEFAULT_MESSAGE_RANGE))
 	else
-		user.chastity_visible_message(span_love(self_mess_msg), vision_distance = (suppress_moan ? 1 : DEFAULT_MESSAGE_RANGE))
-	cum_onto(user)
+		user.chastity_visible_message(span_love(self_mess_msg), vision_distance = (subtle ? 1 : DEFAULT_MESSAGE_RANGE))
+	cum_onto(user, subtle = subtle)
 	return TRUE
 
 /// Returns the appropriate climax message string for the user, accounting for chastity state.
@@ -271,11 +271,7 @@
  *   - pain    × get_force_pain_multiplier(force) × get_speed_pain_multiplier(speed)
  *   - Dead targets receive zero effective arousal and pain (no feedback to corpses).
  *
- * action / receiver_part resolution:
- *   1. Tries current_action on the calling sexcon first (action_target == user or target).
- *   2. Falls back to receiver's own current_action if step 1 finds nothing.
- *   Returns FALSE without firing if neither resolves a valid action+part pair.
- *
+ * Resolve the part on the driving action only. The recipient can be doing something unrelated.
  * Returns TRUE if the signal was fired, FALSE if no valid receiver context was found.
  */
 /datum/sex_controller/proc/modular_emit_received_sex_action_signal(mob/living/carbon/human/action_target, arousal_amt, pain_amt, giving)
@@ -296,15 +292,6 @@
 				receiver_part = action.user_sex_part
 			else if(action_target == target)
 				receiver_part = action.target_sex_part
-
-	if(!action || !receiver_part)
-		if(receiver_sexcon.current_action)
-			action = SEX_ACTION(receiver_sexcon.current_action)
-			if(action)
-				if(action_target == receiver_sexcon.user)
-					receiver_part = action.user_sex_part
-				else if(action_target == receiver_sexcon.target)
-					receiver_part = action.target_sex_part
 
 	if(!action || !receiver_part)
 		return FALSE
@@ -337,17 +324,10 @@
 	if(!source.sexcon.double_penis_type())
 		return 1
 
-	var/action_type = source.sexcon.current_action
-	if(ispath(action_type, /datum/sex_action/anal_sex/double))
-		return 2
-	if(ispath(action_type, /datum/sex_action/vaginal_sex/double))
-		return 2
-	if(ispath(action_type, /datum/sex_action/slit_sex/double))
-		return 2
-	if(ispath(action_type, /datum/sex_action/throat_sex/double))
-		return 2
-	if(ispath(action_type, /datum/sex_action/double_penetration_sex))
-		return 2
+	for(var/datum/sex_controller/slot in source.sexcon.get_outgoing_panel_actions())
+		var/datum/sex_action/action = SEX_ACTION(slot.current_action)
+		if(action.uses_both_cocks)
+			return 2
 
 	return 1
 

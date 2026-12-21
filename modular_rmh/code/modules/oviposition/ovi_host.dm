@@ -138,10 +138,12 @@
 /mob/living/carbon/human/proc/grant_egg_verbs()
 	if(/mob/living/carbon/human/proc/lay_eggs in verbs)
 		return
-	verbs += /mob/living/carbon/human/proc/lay_eggs
-	verbs += /mob/living/carbon/human/proc/check_eggs
-	verbs += /mob/living/carbon/human/proc/toggle_automatic_egg_laying
-	verbs += /mob/living/carbon/human/proc/configure_climax_egg_count
+	add_verb(src, list(
+		/mob/living/carbon/human/proc/lay_eggs,
+		/mob/living/carbon/human/proc/check_eggs,
+		/mob/living/carbon/human/proc/toggle_automatic_egg_laying,
+		/mob/living/carbon/human/proc/configure_climax_egg_count
+	))
 
 /mob/living/carbon/human/proc/configure_climax_egg_count()
 	set name = "Climax Egg Count"

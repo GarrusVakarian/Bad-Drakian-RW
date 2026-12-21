@@ -17,10 +17,10 @@
  * * mob/viewer: The mob the text will be shown to. Nullable (But only in the form of it won't runtime).
  * * text: The text to be shown to viewer. Must not be null.
  */
-/atom/proc/balloon_alert(mob/viewer, text, x_offset, y_offset)
+/atom/proc/balloon_alert(mob/viewer, text, x_offset, y_offset, follow_dance = FALSE)
 	SHOULD_NOT_SLEEP(TRUE)
 
-	INVOKE_ASYNC(src, PROC_REF(balloon_alert_perform), viewer, text, x_offset, y_offset)
+	INVOKE_ASYNC(src, PROC_REF(balloon_alert_perform), viewer, text, x_offset, y_offset, follow_dance)
 
 /// Create balloon alerts (text that floats up) to everything within range.
 /// Will only display to people who can see.
@@ -42,7 +42,9 @@
 	if(QDELETED(src) || !(client?.prefs?.floating_text_toggles & FLOATING_TEXT))
 		return FALSE
 	if(impact_part && (!hit_zone || check_zone(hit_zone) != impact_part.body_zone))
-		hit_zone = impact_part.body_zone
+		// A taur's shared limb includes both legs and feet as distinct hit locations.
+		if(impact_part.body_zone != BODY_ZONE_TAUR || !(hit_zone in impact_part.subtargets))
+			hit_zone = impact_part.body_zone
 	var/zone_name = zone_label ? capitalize(zone_label) : bodyzone2readablezone(hit_zone)
 	if(!zone_name && hit_zone == BODY_ZONE_TAUR)
 		zone_name = capitalize(parse_zone(hit_zone))
@@ -53,7 +55,7 @@
 // MeasureText blocks. I have no idea for how long.
 // I would've made the maptext_height update on its own, but I don't know
 // if this would look bad on laggy clients.
-/atom/proc/balloon_alert_perform(mob/viewer, text, x_offset, y_offset)
+/atom/proc/balloon_alert_perform(mob/viewer, text, x_offset, y_offset, follow_dance)
 
 	var/client/viewer_client = viewer?.client
 	if (isnull(viewer_client))
@@ -75,6 +77,13 @@
 	WXH_TO_HEIGHT(viewer_client?.MeasureText(text, null, BALLOON_TEXT_WIDTH), balloon_alert.maptext_height)
 	balloon_alert.maptext_width = BALLOON_TEXT_WIDTH
 
+	// MeasureText can yield across the start or end of a turn.
+	var/mob/living/dancer
+	if(follow_dance && isliving(src) && !QDELETED(src))
+		dancer = src
+		LAZYADD(dancer.dance_balloons, balloon_alert)
+		if(istype(dancer.overhead_indicator_anchor, /obj/effect/partner_dance_visual))
+			balloon_alert.loc = dancer.overhead_indicator_anchor
 	viewer_client?.images += balloon_alert
 
 	var/length_mult = 1 + max(0, length(strip_html_simple(text)) - BALLOON_TEXT_CHAR_LIFETIME_INCREASE_MIN) * BALLOON_TEXT_CHAR_LIFETIME_INCREASE_MULT
@@ -113,7 +122,7 @@
 	// These two timers are not the same
 	// One manages the relation to the atom that spawned us, the other to the client we're displaying to
 	// We could lose our loc, and still need to talk to our client, so they are done seperately
-	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(remove_balloon_from_client), balloon_alert, viewer_client), BALLOON_TEXT_TOTAL_LIFETIME(length_mult))
+	addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(remove_balloon_from_client), balloon_alert, viewer_client, dancer), BALLOON_TEXT_TOTAL_LIFETIME(length_mult))
 
 //These are "standard" separations for 3 tiers. Should work fine with single words.
 #define BALLOON_Y_OFFSET_TIER1 5

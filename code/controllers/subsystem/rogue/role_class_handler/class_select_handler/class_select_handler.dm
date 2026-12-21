@@ -85,7 +85,7 @@
 
 /datum/class_select_handler/Destroy()
 	if(register_id)
-		SSrole_class_handler.remove_class_register_listener(register_id, linked_client.mob)
+		SSrole_class_handler.remove_class_register_listener(register_id, linked_client?.mob)
 	ForceCloseMenus() // force menus closed
 	// Cleanup anything holding references, aka these lists holding refs to class datums and the other two
 	linked_client = null
@@ -321,7 +321,7 @@
 		<body>
 			<div id="top_bloc">
 				<span class="title_shit">Class Name:</span> <span class="post_title_shit">[cur_picked_class]</span><br>
-				<span class="title_shit">Description:</span> <span class="post_title_shit">[cur_picked_class.tutorial]</span>"}
+				<span class="title_shit">Description:</span> <span class="post_title_shit">[cur_picked_class.get_tutorial(linked_client?.mob?.job)]</span>"}
 	if(cur_picked_class.classes)
 		data += {"<br><br><span class="subclassorz">Subclasses:</span>"}
 		for(var/i in cur_picked_class.classes)

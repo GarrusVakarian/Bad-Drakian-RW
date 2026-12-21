@@ -214,19 +214,7 @@
 
 	for(var/obj/item/I in held_items)
 		if(client && hud_used && hud_used.hud_version != HUD_STYLE_NOHUD)
-			if(I.bigboy)
-				if(I.wielded)
-					I.screen_loc = "WEST-4:16,SOUTH+7:-16"
-				else
-					if(get_held_index_of_item(I) == 1)
-						I.screen_loc = "WEST-4:0,SOUTH+7:-16"
-					else
-						I.screen_loc = "WEST-3:0,SOUTH+7:-16"
-			else
-				if(I.wielded)
-					I.screen_loc = "WEST-3:0,SOUTH+7"
-				else
-					I.screen_loc = ui_hand_position(get_held_index_of_item(I))
+			I.screen_loc = ui_hand_position(get_held_index_of_item(I), I)
 			client.screen += I
 			if(observers && observers.len)
 				for(var/M in observers)
@@ -623,7 +611,7 @@
 	var/mutable_appearance/spin_appearance = build_spin_appearance(I, dir)
 	if(!spin_appearance)
 		return
-	var/atom/movable/flick_visual/spin = flick_overlay_view(spin_appearance, speed + 2)
+	var/atom/movable/flick_visual/spin = flick_overlay_view(spin_appearance, speed + 2, "weapon spin")
 	if(!spin)
 		return
 

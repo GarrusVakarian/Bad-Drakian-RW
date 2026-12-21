@@ -110,6 +110,19 @@
 		return
 	return ..()
 
+// Give repairs priority over item interactions such as putting the needle into a belt.
+/obj/item/needle/pre_attack(atom/target, mob/living/user, params)
+	if(..())
+		return TRUE
+	if(!can_repair || !isitem(target))
+		return FALSE
+	var/obj/item/I = target
+	if(!I.sewrepair || !I.max_integrity || I.obj_integrity >= I.max_integrity || !I.ontable(include_stumps = TRUE))
+		return FALSE
+	I.apply_attackby_cost(user)
+	attack_obj(I, user)
+	return TRUE
+
 /obj/item/needle/attack_obj(obj/O, mob/living/user)
 	if(!isitem(O))
 		return
@@ -133,17 +146,13 @@
 			var/failed = prob(BASE_FAIL_CHANCE - (skill * FAIL_REDUCTION_PER_LEVEL))
 			var/sewtime = max(SEW_MIN_TIME, BASE_SEW_TIME - (SEW_TIME_REDUCTION_PER_LEVEL * skill))
 			var/unskilled = skill < SKILL_NO_FAIL
-			var/obj/item/clothing/cloth = I
-			var/integrity_percentage = (cloth.obj_integrity / cloth.max_integrity) * 100
-			if (!istype(cloth, /obj/item/clothing))
-				to_chat(user, span_warning("I can't repair that with a needle."))
-				return
+			var/integrity_percentage = (I.obj_integrity / I.max_integrity) * 100
 
 			if(HAS_TRAIT(user, TRAIT_SQUIRE_REPAIR) || HAS_TRAIT(user, TRAIT_SELF_SUSTENANCE) || HAS_TRAIT(user, TRAIT_DWARF_REPAIR))
 				unskilled = FALSE
 
 			// if we're stupid and the object isn't broken and it's had a field repair, we can't fix it any further for the moment
-			if (unskilled && !cloth.obj_broken && cloth.shoddy_repair && integrity_percentage >= 60)
+			if (unskilled && !I.obj_broken && I.shoddy_repair && integrity_percentage >= 60)
 				to_chat(user, span_warning("I can't do anything else to fix this right now - I should see a skilled craftsman."))
 				return
 
@@ -151,49 +160,49 @@
 				return
 
 			var/total_repair = BASE_SEW_REPAIR + skill * SEW_REPAIR_PER_LEVEL
-			var/repair_line = "[user] repairs [cloth]!"
+			var/repair_line = "[user] repairs [I]!"
 			var/total_XP = failed ? XP_ON_FAIL : XP_ON_SUCCESS
 
 			if (failed)
 				total_repair = total_repair * 0.5 // 50% reduction on failed repairs, but we still repair!
-				repair_line = "[user] makes a little progress towards repairing [cloth]..."
+				repair_line = "[user] makes a little progress towards repairing [I]..."
 
-			if(cloth.body_parts_covered != cloth.body_parts_covered_dynamic)
-				user.visible_message(span_info("[user] repairs [cloth]'s coverage!"))
-				cloth.repair_coverage()
+			if(I.body_parts_covered != I.body_parts_covered_dynamic)
+				user.visible_message(span_info("[user] repairs [I]'s coverage!"))
+				I.repair_coverage()
 
 			if(total_XP)
 				user.mind.add_sleep_experience(/datum/skill/craft/sewing, user.STAINT * total_XP)
 
-			cloth.obj_integrity = min(cloth.obj_integrity + total_repair, cloth.max_integrity)
-			integrity_percentage = (cloth.obj_integrity / cloth.max_integrity) * 100
+			I.repair_integrity(total_repair)
+			integrity_percentage = (I.obj_integrity / I.max_integrity) * 100
 
 			playsound(loc, 'sound/foley/sewflesh.ogg', 50, TRUE, -2)
 			user.visible_message(span_info(repair_line))
 
-			if(cloth.obj_broken)
+			if(I.obj_broken)
 				var/do_fix = FALSE
 				if(unskilled && integrity_percentage >= 60)
 					user.visible_message(span_info("[user] finishes field-repairing [I]."))
 					to_chat(user, span_warning("I should get this properly fixed by a skilled craftsman later."))
-					cloth.shoddy_repair = TRUE
+					I.shoddy_repair = TRUE
 					do_fix = TRUE
 				else if (!unskilled && integrity_percentage >= 100)
 					user.visible_message(span_info("[user] fully repairs [I]."))
-					if (cloth.shoddy_repair)
+					if (I.shoddy_repair)
 						to_chat(user, span_notice("My skilled hand has fully repaired this item."))
-						cloth.shoddy_repair = FALSE
+						I.shoddy_repair = FALSE
 					do_fix = TRUE
 
 				if(do_fix)
-					cloth.obj_fix()
+					I.obj_fix()
 					stringamt -= 1
 					return
-			else if (!cloth.obj_broken && !unskilled && cloth.shoddy_repair && integrity_percentage >= 100)
-				cloth.shoddy_repair = FALSE
+			else if (!I.obj_broken && !unskilled && I.shoddy_repair && integrity_percentage >= 100)
+				I.shoddy_repair = FALSE
 				to_chat(user, span_notice("My skilled hand has fully repaired this item."))
 
-			if(cloth.obj_integrity >= cloth.max_integrity)
+			if(I.obj_integrity >= I.max_integrity)
 				return
 			if(do_after(user, AUTO_SEW_DELAY, target = I) && !QDELETED(I) && I.obj_integrity < I.max_integrity)
 				attack_obj(I, user)

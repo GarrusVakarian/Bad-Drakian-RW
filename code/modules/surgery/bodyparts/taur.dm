@@ -588,7 +588,10 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 
 /// Hide only clothing pixels covered by the horse silhouette when facing north.
 /// Clone cached appearances, including their detail overlays, before changing any icons.
-/obj/item/bodypart/taur/equine/proc/occlude_north_clothing(list/appearances, parent_x = 0, parent_y = 0)
+/obj/item/bodypart/taur/equine/proc/occlude_north_clothing(list/appearances, parent_x = 0, parent_y = null)
+	// Apply the torso offset once, before recursing into clothing details.
+	if(isnull(parent_y))
+		parent_y = iscritter(owner) ? CRITTER_TAUR_LIFT : 0
 	for(var/index in 1 to length(appearances))
 		var/mutable_appearance/appearance = new(appearances[index])
 		var/clothing_x = parent_x + appearance.pixel_x

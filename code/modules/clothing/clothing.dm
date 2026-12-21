@@ -494,11 +494,12 @@
 	if(slot_flags & slotdefine2slotbit(slot))
 		if(!length(allowed_sexes) || (M.gender in allowed_sex))
 			if(length(allowed_race) && H)
-				if(H.dna.species.type in allowed_race)
-					return TRUE
-				return FALSE
+				return can_fit_species(H)
 			return TRUE
 		return FALSE
+
+/obj/item/clothing/proc/can_fit_species(mob/living/carbon/human/wearer)
+	return (wearer.dna.species.type in allowed_race)
 
 /obj/item/clothing/Initialize(mapload)
 	if(CHECK_BITFIELD(clothing_flags, VOICEBOX_TOGGLABLE))

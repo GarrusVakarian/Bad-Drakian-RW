@@ -323,8 +323,8 @@
 		/obj/item/clothing/neck/roguetown/psicross/inhumen/g,
 	)
 
-/datum/food_recipe/zbun/step_match(step, obj/item/ingredient)
-	if(!(ingredient.type in zizo_crosses))
+/datum/food_recipe/zbun/step_match_type(step, ingredient_type, datum/reagents/ingredient_reagents)
+	if(!(ingredient_type in zizo_crosses))
 		return 0
 	return ..()
 

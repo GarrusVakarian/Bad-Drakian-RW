@@ -12,23 +12,23 @@
 	user.visible_message(span_warning("[user] gets on top of [target] and begins riding [target.p_them()] with [user.p_their()] cunt!"))
 	playsound_erp(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, extrarange = 0, travel = SOUND_TRAVEL_LEAKING)
 
-/datum/sex_action/vaginal_ride_sex/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active)
-	if(!user.sexcon.do_knot_action_as_bottom)
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] rides [target]."))
+/datum/sex_action/vaginal_ride_sex/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
+	if(!action_controller.do_knot_action_as_bottom)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] rides [target]."), action_controller = action_controller)
 	else
-		user.sexcon_action_message(user.sexcon.spanify_force("[user] [user.sexcon.get_generic_force_adjective()] knot-rides [target]."))
-	user.sexcon.intercourse_noise(user, TRUE)
-	user.sexcon.do_thrust_animate(target)
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] knot-rides [target]."), action_controller = action_controller)
+	action_controller.intercourse_noise(user, TRUE)
+	action_controller.do_thrust_animate(target)
 
 	if(HAS_TRAIT(user, TRAIT_DEATHBYSNUSNU) || (user.STASTR > 12))
 		if(istype(user.rmb_intent, /datum/rmb_intent/strong))
-			user.sexcon.try_pelvis_crush(target)
+			action_controller.try_pelvis_crush(target)
 
-	target.sexcon.perform_sex_action(target, 2, 0, TRUE, involved_penis = target.getorganslot(ORGAN_SLOT_PENIS))
+	target.sexcon.perform_sex_action(target, 2, 0, TRUE, involved_penis = target.getorganslot(ORGAN_SLOT_PENIS), driver = action_controller)
 	if(target.sexcon.check_active_ejaculation())
 		target.visible_message(span_love("[target] cums into [user]'s cunt!"))
 		for(var/i = 1; i <= target.sexcon.get_load_bursts(); i++)
-			target.sexcon.cum_into(splashed_user = user, knot_action = src, knot_swap_roles = TRUE, knot_btm = user, orifice = SEX_PART_CUNT, consume_charge = i == 1 ? TRUE : FALSE)
+			target.sexcon.cum_into(splashed_user = user, knot_action = src, knot_swap_roles = TRUE, knot_btm = user, orifice = SEX_PART_CUNT, consume_charge = i == 1 ? TRUE : FALSE, driver = action_controller)
 			target.try_impregnate(user)
 			sleep(10)
 			if(still_active && !still_active.Invoke())
@@ -37,15 +37,15 @@
 		user.lose_virginity(target)
 
 	if(target.sexcon.considered_limp())
-		target.sexcon.perform_sex_action(user, 1.2, 3, FALSE, involved_penis = target.getorganslot(ORGAN_SLOT_PENIS))
+		target.sexcon.perform_sex_action(user, 1.2, 3, FALSE, involved_penis = target.getorganslot(ORGAN_SLOT_PENIS), driver = action_controller)
 	else
-		target.sexcon.perform_sex_action(user, 2.4, 7, FALSE, involved_penis = target.getorganslot(ORGAN_SLOT_PENIS))
-	user.sexcon.handle_passive_ejaculation()
+		target.sexcon.perform_sex_action(user, 2.4, 7, FALSE, involved_penis = target.getorganslot(ORGAN_SLOT_PENIS), driver = action_controller)
+	user.sexcon.handle_passive_ejaculation(subtle = action_controller.do_subtle_action)
 
 /datum/sex_action/vaginal_ride_sex/on_finish(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	user.visible_message(span_warning("[user] gets off [target]."))
 
-/datum/sex_action/vaginal_ride_sex/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	if(user.sexcon.finished_check())
+/datum/sex_action/vaginal_ride_sex/is_finished(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
+	if(action_controller.finished_check())
 		return TRUE
 	return FALSE

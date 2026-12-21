@@ -89,6 +89,11 @@ GLOBAL_LIST_INIT(sex_actions, build_sex_actions())
 #define SEX_PART_TAIL_MAW (1<<12) // requires a manticore tail, works like freeuse, groin covered or uncovered
 #define SEX_PART_EARS (1<<13)
 
+// Panel reservations only. These do not change anatomy or clothing requirements.
+#define PANEL_HAND (1<<14)
+#define PANEL_BOTH_PINTLES (1<<15)
+#define PANEL_BUTT (1<<16)
+
 #define ALL_KNOTTABLE_SEX_PARTS (SEX_PART_CUNT | SEX_PART_ANUS | SEX_PART_JAWS | SEX_PART_SLIT_SHEATH | SEX_PART_EARS)
 
 #define SEX_ACTION_INTIMATE_CHECK_NONE 0

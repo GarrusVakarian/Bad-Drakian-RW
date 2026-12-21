@@ -730,6 +730,7 @@
 	damfactor = 1.2
 
 /obj/item/rogueweapon/greataxe/poleaxe
+	associated_skill = /datum/skill/combat/polearms
 	possible_item_intents = POLEAXE_STOCK_INTENTS
 	gripped_intents = POLEAXE_STOCK_GRIPPED_INTENTS
 	name = "poleaxe"

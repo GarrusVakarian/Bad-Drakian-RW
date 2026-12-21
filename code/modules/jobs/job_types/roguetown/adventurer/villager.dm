@@ -25,6 +25,7 @@
 	cmode_music = 'sound/music/cmode/towner/combat_towner.ogg'
 	social_rank = SOCIAL_RANK_PEASANT
 	job_subclasses = list(
+		/datum/advclass/artificer,
 		/datum/advclass/barbersurgeon,
 		/datum/advclass/blacksmith,
 		/datum/advclass/cheesemaker,

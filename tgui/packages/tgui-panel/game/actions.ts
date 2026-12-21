@@ -11,3 +11,5 @@ export const connectionLost = createAction('game/connectionLost');
 export const connectionRestored = createAction('game/connectionRestored');
 export const intentionalDisconnect = createAction('game/intentionalDisconnect');
 export const reconnectStopped = createAction('game/reconnectStopped');
+export const restartWaiting = createAction('game/restartWaiting');
+export const manualReconnect = createAction('game/manualReconnect');

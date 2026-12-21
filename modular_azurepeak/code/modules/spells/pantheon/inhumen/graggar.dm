@@ -31,7 +31,7 @@
 //Roar of the Gorebound Star - frightens nearby enemies, making their dodges unsteady.
 /obj/effect/proc_holder/spell/self/graggar_roar
 	name = "Roar of the Gorebound Star"
-	desc = "Unleash a terrifying warcry that weakens nearby enemies' will. Those who dodge while afraid are knocked to the ground."
+	desc = "Unleash a terrifying warcry that weakens nearby enemies' will. Those who dodge while afraid are knocked to the ground. Graggar's Anointed are immune."
 	overlay_icon = 'icons/mob/actions/graggarmiracles.dmi'
 	action_icon = 'icons/mob/actions/graggarmiracles.dmi'
 	overlay_state = "fear"
@@ -46,7 +46,7 @@
 
 /obj/effect/proc_holder/spell/self/graggar_roar/cast(list/targets, mob/living/user = usr)
 	for(var/mob/living/carbon/target in view(3, get_turf(user)))
-		if(target == user)
+		if(target == user || HAS_TRAIT(target, TRAIT_HORDE))
 			continue
 		target.apply_status_effect(STATUS_EFFECT_GRAGGAR_FEAR)
 	return TRUE

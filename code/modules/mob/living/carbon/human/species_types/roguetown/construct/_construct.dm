@@ -57,7 +57,7 @@
 	if(!do_after(src, 4 SECONDS, target = rock) || !can_mine_construct_rock(rock) || energy < 50)
 		return FALSE
 	energy_add(-50, award_athletics_xp = FALSE)
-	rock.lastminer = src
+	rock.lastminer = WEAKREF(src)
 	rock.take_damage(250, BRUTE, "blunt")
 	to_chat(src, span_notice("I strike the rock face."))
 	return TRUE
@@ -147,10 +147,10 @@
 		return 3 MINUTES
 	return 0
 
-/obj/item/proc/can_brace_construct_integrity(mob/living/patient, mob/living/actor)
+/obj/item/proc/can_use_integrity_material(mob/living/patient, mob/living/actor)
 	if(QDELETED(src) || QDELETED(patient) || QDELETED(actor) || actor.cmode || actor.incapacitated() || !actor.is_holding(src))
 		return FALSE
-	if(patient.stat == DEAD || !patient.has_construct_integrity() || patient.has_status_effect(/datum/status_effect/debuff/integrity_rig))
+	if(patient.stat == DEAD || !patient.has_construct_integrity())
 		return FALSE
 	if(actor != patient && (!actor.Adjacent(patient) || !(patient in view(1, actor))))
 		return FALSE
@@ -163,11 +163,21 @@
 	var/brace_duration = integrity_brace_duration()
 	if(!brace_duration || !patient.has_wound(/datum/wound/integrity))
 		return FALSE
-	if(!can_brace_construct_integrity(patient, actor))
+	if(!can_use_integrity_material(patient, actor))
 		to_chat(actor, span_warning("I cannot brace [patient]'s frame right now."))
 		return TRUE
-	if(actor == patient && (!do_after(actor, 4 SECONDS, target = patient) || !can_brace_construct_integrity(patient, actor)))
-		return TRUE
+	if(patient.has_status_effect(/datum/status_effect/debuff/integrity_rig))
+		to_chat(actor, span_warning((actor == patient ? "My frame is already braced." : "Their frame is already braced.")))
+		// Keep sticks and unsuccessful log processing from falling through to a melee attack.
+		if(type == /obj/item/grown/log/tree/small)
+			try_construct_material_work(patient, actor)
+			return TRUE
+		return type == /obj/item/grown/log/tree/stick
+	if(actor == patient)
+		if(!do_after(actor, 4 SECONDS, target = patient) || !can_use_integrity_material(patient, actor))
+			return TRUE
+		if(patient.has_status_effect(/datum/status_effect/debuff/integrity_rig))
+			return TRUE
 	if(!patient.apply_status_effect(/datum/status_effect/debuff/integrity_rig, brace_duration))
 		return TRUE
 	actor.visible_message(span_notice("[actor] braces [patient]'s damaged frame with [src]."), span_notice("I fit [src] against the damaged conduit. The bracing holds."))

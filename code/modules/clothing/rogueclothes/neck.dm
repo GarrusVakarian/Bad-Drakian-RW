@@ -618,6 +618,8 @@
 
 /obj/item/clothing/neck/roguetown/gorget/forlorncollar
 	name = "vreccale"
+	leashable = TRUE
+	allowed_race = COLLAR_RACES_TYPES
 	desc = "Nature knows not of mercy."
 	icon_state = "iwolfcollaralt"
 
@@ -638,7 +640,7 @@
 	max_integrity = ARMOR_INT_SIDE_DECREPIT
 	resistance_flags = FIRE_PROOF
 	slot_flags = ITEM_SLOT_NECK
-	allowed_race = list(CLOTHED_RACE_PATHS, /datum/species/gnoll, /datum/species/familiar)
+	allowed_race = COLLAR_RACES_TYPES
 	body_parts_covered = NECK
 	nudist_approved = TRUE
 	prevent_crits = list()
@@ -1009,6 +1011,7 @@
 
 /obj/item/clothing/neck/roguetown/collar
 	name = "collar"
+	allowed_race = COLLAR_RACES_TYPES
 	icon = 'modular/icons/obj/leashes_collars.dmi'
 	mob_overlay_icon = 'modular/icons/mob/collars_leashes.dmi'
 	desc = "This is a debug parent item. If you are seeing it meow at the coders."
@@ -1021,6 +1024,14 @@
 	bell = FALSE
 	salvage_result = null
 	nudist_approved = TRUE
+
+// Some collars can also be used as masks or held in the mouth.
+/obj/item/clothing/neck/roguetown/collar/mob_can_equip(mob/M, mob/equipper, slot, disable_warning = FALSE, bypass_equip_delay_self = FALSE)
+	if(slot != SLOT_NECK && (slot_flags & slotdefine2slotbit(slot)) && ishuman(M))
+		var/mob/living/carbon/human/H = M
+		if(H.dna?.species?.type in list(COLLAR_EXTRA_RACE_PATHS))
+			return FALSE
+	return ..()
 
 /obj/item/clothing/neck/roguetown/collar/leather
 	name = "leather collar"
@@ -1223,6 +1234,7 @@
 	var/active_item
 	var/bounty_amount
 	var/mob/living/collar_wearer
+	var/transferring_sentence = FALSE
 	var/sentence_timer
 	var/sentence_duration
 	var/sentence_end_time
@@ -1258,49 +1270,77 @@
 
 /obj/item/clothing/neck/roguetown/collar/prisoner/dropped(mob/living/carbon/human/user)
 	. = ..()
-	if(!QDELETED(src))
+	if(!transferring_sentence && !QDELETED(src))
 		qdel(src)
 
-/obj/item/clothing/neck/roguetown/collar/prisoner/proc/timerup(mob/living/user)
+/// The running timer follows the same collar, even when the wolf body is deleted.
+/mob/living/carbon/human/proc/transfer_castifico_collar_to(mob/living/carbon/human/recipient)
+	var/obj/item/clothing/neck/roguetown/collar/prisoner/collar = wear_neck
+	if(!istype(collar) || QDELETED(collar) || collar.collar_wearer != src || !collar.active_item || QDELETED(recipient) || recipient.wear_neck)
+		return
+	collar.transferring_sentence = TRUE
+	var/removed = temporarilyRemoveItemFromInventory(collar, force = TRUE, idrop = FALSE)
+	if(QDELETED(collar))
+		return
+	collar.transferring_sentence = FALSE
+	if(!removed)
+		return
+	REMOVE_TRAIT(src, TRAIT_PACIFISM, "castificocollar")
+	REMOVE_TRAIT(src, TRAIT_SPELLCOCKBLOCK, "castificocollar")
+	recipient.equip_to_slot(collar, SLOT_NECK)
+
+/obj/item/clothing/neck/roguetown/collar/prisoner/proc/timerup(mob/living/user = collar_wearer)
 	sentence_timer = null
 	if(QDELETED(user) || user != collar_wearer || user.get_item_by_slot(SLOT_NECK) != src)
 		qdel(src)
 		return
 	var/clears_outlaw_decree = FALSE
+	var/subject_name = user.real_name
 	if(penance_record)
 		if(QDELETED(penance_record) || penance_record.active_collar != src || GLOB.castifico_penance_records[penance_record.subject_name] != penance_record)
 			qdel(src)
 			return
 		clears_outlaw_decree = penance_record.clears_outlaw_decree
+		subject_name = penance_record.subject_name
 		GLOB.castifico_completed_penance[penance_record.subject_name] = TRUE
 		qdel(penance_record)
 		penance_record = null
 	visible_message(span_notice("The Castifico collar opens with a click, falling from [user]'s neck as their penance ends."))
 	say("YOUR PENANCE IS COMPLETE.")
-	if(clears_outlaw_decree && (user.real_name in GLOB.outlawed_players))
-		GLOB.outlawed_players -= user.real_name
-		priority_announce("[user.real_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
-	if(!(user.real_name in GLOB.outlawed_players))
-		REMOVE_TRAIT(user, TRAIT_OUTLAW, TRAIT_GENERIC)
-	REMOVE_TRAIT(user, TRAIT_OUTLAW, JOB_TRAIT)
+	if(clears_outlaw_decree && (subject_name in GLOB.outlawed_players))
+		GLOB.outlawed_players -= subject_name
+		priority_announce("[subject_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
+	clear_sentence_outlaw_traits(user, subject_name)
+	if(istype(user, /mob/living/carbon/human/species/werewolf))
+		var/mob/living/carbon/human/species/werewolf/wolf = user
+		clear_sentence_outlaw_traits(wolf.stored_mob, subject_name)
 	playsound(src, pick('sound/items/pickgood1.ogg','sound/items/pickgood2.ogg'), 5, TRUE)
 	qdel(src)
 
+/obj/item/clothing/neck/roguetown/collar/prisoner/proc/clear_sentence_outlaw_traits(mob/living/subject, subject_name)
+	if(!istype(subject) || QDELETED(subject) || subject.real_name != subject_name)
+		return
+	if(!(subject_name in GLOB.outlawed_players))
+		REMOVE_TRAIT(subject, TRAIT_OUTLAW, TRAIT_GENERIC)
+	REMOVE_TRAIT(subject, TRAIT_OUTLAW, JOB_TRAIT)
+
 /obj/item/clothing/neck/roguetown/collar/prisoner/equipped(mob/living/user, slot)
 	. = ..()
-	if(active_item || slot != SLOT_NECK || !isliving(user) || QDELETED(user))
+	if(slot != SLOT_NECK || !isliving(user) || QDELETED(user))
 		return
-	active_item = TRUE
 	collar_wearer = user
 	ADD_TRAIT(user, TRAIT_PACIFISM, "castificocollar")
 	ADD_TRAIT(user, TRAIT_SPELLCOCKBLOCK, "castificocollar")
+	if(active_item)
+		return
+	active_item = TRUE
 	if(HAS_TRAIT(user, TRAIT_RITUALIST))
 		user.apply_status_effect(/datum/status_effect/debuff/ritesexpended)
 	var/duration = isnum(sentence_duration) ? max(1, sentence_duration) : get_castifico_sentence_duration(bounty_amount)
 	sentence_end_time = world.time + duration
 	to_chat(user, span_notice("The collar clicks shut around my neck."))
 	say("YOUR PENANCE WILL BE COMPLETE IN [CEILING(duration, 1 MINUTES) / (1 MINUTES)] MINUTES.")
-	sentence_timer = addtimer(CALLBACK(src, PROC_REF(timerup), user), duration, TIMER_STOPPABLE)
+	sentence_timer = addtimer(CALLBACK(src, PROC_REF(timerup)), duration, TIMER_STOPPABLE)
 
 /obj/item/clothing/neck/roguetown/collar/woolen
 	name = "woolen collar"
@@ -1398,7 +1438,7 @@
 		return
 	else if(world.time > src.last_repair + src.repair_time)
 		src.last_repair = world.time
-		obj_integrity = min(obj_integrity + src.repair_amount, src.max_integrity)
+		repair_integrity(repair_amount)
 	..()
 
 /obj/item/clothing/neck/roguetown/carved
@@ -1551,6 +1591,8 @@
 
 /obj/item/clothing/neck/roguetown/ruffle
 	name = "ruffled collar"
+	leashable = TRUE
+	allowed_race = COLLAR_RACES_TYPES
 	desc = "A ridiculous lace collar typically worn by jesters."
 	icon_state = "ruffle"
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/neck.dmi'

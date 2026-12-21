@@ -9,7 +9,7 @@
 				continue
 			if(!SSquestpool.has_landmark_for_region(qtype, TR.region_name, available_only = TRUE))
 				continue
-			regions += TR.region_name
+			regions += quest_destination_region(qtype, TR.region_name)
 		out[qtype] = regions
 	return out
 
@@ -48,7 +48,7 @@
 	var/region_name = params["region"]
 	var/datum/threat_region/chosen_region
 	for(var/datum/threat_region/TR as anything in SSregionthreat.threat_regions)
-		if(TR.region_name == region_name && TR.allows_quest_type(chosen_type))
+		if(quest_destination_region(chosen_type, TR.region_name) == region_name && TR.allows_quest_type(chosen_type))
 			chosen_region = TR
 			break
 	if(!chosen_region)
@@ -90,11 +90,14 @@
 		return
 	if(lucrative)
 		dispatched.reward_amount = round(dispatched.reward_amount * RUMOR_LUCRATIVE_MULT)
+		if(istype(dispatched, /datum/quest/kill/notorious_bounty))
+			var/datum/quest/kill/notorious_bounty/hunt = dispatched
+			hunt.lucrative_rumor = TRUE
 	SStreasury.rumor_issued_today[dup_key] = GLOB.dayspassed
 	SStreasury.rumor_log += list(list(
 		"title" = dispatched.title || dispatched.quest_type,
 		"type" = dispatched.quest_type,
-		"region" = chosen_region.region_name,
+		"region" = dispatched.region,
 		"in_hands" = in_hands,
 		"lucrative" = lucrative,
 		"day" = GLOB.dayspassed,

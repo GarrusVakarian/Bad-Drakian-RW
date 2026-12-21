@@ -361,10 +361,8 @@
 /area/rogue/under/dungeon/wizarddungeon)
 "abm" = (
 /obj/structure/leyline_crystal/tamed,
-/turf/open/floor/rogue/grass/nospawn{
-	no_map_generation = 1
-	},
-/area/rogue/outdoors/rtfield/rockhill)
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/bograt/north)
 "abn" = (
 /obj/machinery/gear_painter{
 	density = 0
@@ -979,13 +977,9 @@
 	},
 /area/rogue/under/cavewet)
 "aoj" = (
-/obj/structure/closet/crate/roguecloset{
-	locked = 1;
-	keylock = 1;
-	lockid = "towner_blacksmith"
-	},
 /obj/item/clothing/suit/roguetown/shirt/shortshirt,
 /obj/item/clothing/under/roguetown/trou,
+/obj/structure/closet/crate/roguecloset,
 /turf/open/floor/rogue/ruinedwood{
 	icon_state = "vertw";
 	dir = 1
@@ -7423,18 +7417,6 @@
 	},
 /turf/open/floor/rogue/tile/masonic,
 /area/rogue/indoors/town/manor/rockhill)
-"dlP" = (
-/obj/effect/decal/carpet/kover_black{
-	dir = 4;
-	pixel_x = -9;
-	pixel_y = -30;
-	pixel_z = -10
-	},
-/turf/open/floor/rogue/ruinedwood{
-	icon_state = "vertw";
-	dir = 1
-	},
-/area/rogue/indoors)
 "dlR" = (
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/indoors)
@@ -9362,21 +9344,6 @@
 /obj/structure/rack/rogue,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/outdoors/bograt/above)
-"egq" = (
-/obj/structure/closet/crate/chest{
-	pixel_x = 5;
-	locked = 1;
-	lockid = "towner_blacksmith"
-	},
-/obj/structure/fluff/railing/border{
-	dir = 4;
-	pixel_x = 2
-	},
-/turf/open/floor/rogue/ruinedwood{
-	icon_state = "vertw";
-	dir = 1
-	},
-/area/rogue/indoors)
 "egs" = (
 /obj/structure/far_travel,
 /turf/open/floor/rogue/grass,
@@ -12222,16 +12189,6 @@
 /mob/living/carbon/human/species/skeleton/npc/hard,
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/shelter/bog)
-"fuP" = (
-/obj/structure/fluff/railing/border{
-	dir = 6;
-	pixel_x = 2
-	},
-/turf/open/floor/rogue/ruinedwood{
-	icon_state = "vertw";
-	dir = 1
-	},
-/area/rogue/indoors)
 "fuW" = (
 /obj/structure/stairs/stone{
 	dir = 1
@@ -12471,13 +12428,6 @@
 "fAN" = (
 /turf/closed/wall/mineral/rogue/wooddark/window,
 /area/rogue/outdoors/town/roofs)
-"fBk" = (
-/obj/machinery/light/rogue/hearth{
-	pixel_y = 3
-	},
-/obj/machinery/light/rogue/oven/west,
-/turf/open/floor/rogue/concrete,
-/area/rogue/indoors)
 "fBm" = (
 /obj/structure/table/wood{
 	icon_state = "tablewood1";
@@ -13497,10 +13447,6 @@
 /mob/living/carbon/human/species/human/northern/highwayman/dk_goon,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/cavewet)
-"gIv" = (
-/obj/effect/landmark/events/haunts/goblins_only,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/outdoors/bograt/north)
 "gap" = (
 /obj/structure/lever/wall/dragon_gate_control{
 	dir = 8;
@@ -15084,6 +15030,10 @@
 /obj/machinery/light/rogue/torchholder/l,
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/under/town/basement)
+"gIv" = (
+/obj/effect/landmark/events/haunts/goblins_only,
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/bograt/north)
 "gIw" = (
 /turf/open/water/swamp,
 /area/rogue/outdoors/rtfield/rockhill)
@@ -21361,6 +21311,21 @@
 /obj/structure/mineral_door/wood,
 /turf/open/floor/rogue/ruinedwood/platform,
 /area/rogue/outdoors/woodsrat/above)
+"jAP" = (
+/obj/structure/fluff/railing/border{
+	dir = 8
+	},
+/obj/machinery/light/rogue/oven/west,
+/obj/machinery/light/rogue/hearth{
+	pixel_y = 10;
+	pixel_x = 2
+	},
+/obj/machinery/light/rogue/hearth{
+	pixel_y = -5;
+	pixel_x = 2
+	},
+/turf/open/floor/rogue/concrete,
+/area/rogue/indoors)
 "jBc" = (
 /obj/structure/flora/roguegrass/water/reeds,
 /turf/open/floor/rogue/grass,
@@ -41696,27 +41661,15 @@
 /obj/item/natural/feather,
 /obj/item/natural/feather,
 /obj/item/natural/feather,
-/obj/item/natural/cloth{
-	pixel_x = 6;
-	pixel_y = 6
-	},
-/obj/item/natural/cloth{
-	pixel_x = 6;
-	pixel_y = 6
-	},
-/obj/item/natural/cloth{
-	pixel_x = 6;
-	pixel_y = 6
-	},
-/obj/item/natural/cloth{
-	pixel_x = 6;
-	pixel_y = 6
-	},
-/obj/item/natural/cloth{
-	pixel_x = 6;
-	pixel_y = 6
-	},
+/obj/item/natural/cloth,
+/obj/item/natural/cloth,
+/obj/item/natural/cloth,
+/obj/item/natural/cloth,
+/obj/item/natural/cloth,
 /obj/structure/table/wood/poor,
+/obj/structure/roguemachine/mail{
+	mailtag = "Smithy"
+	},
 /turf/open/floor/rogue/ruinedwood{
 	icon_state = "vertw";
 	dir = 1
@@ -45076,15 +45029,6 @@
 /obj/structure/flora/roguegrass/water/reeds,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/woodsrat/south)
-"upM" = (
-/obj/structure/fluff/railing/border{
-	dir = 10
-	},
-/turf/open/floor/rogue/ruinedwood{
-	icon_state = "vertw";
-	dir = 1
-	},
-/area/rogue/indoors)
 "uqw" = (
 /obj/structure/mineral_door/wood/donjon{
 	name = "Back Entrance";
@@ -52854,13 +52798,6 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/dungeon)
-"xOl" = (
-/obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/ruinedwood{
-	icon_state = "vertw";
-	dir = 1
-	},
-/area/rogue/indoors)
 "xOn" = (
 /obj/structure/flora/roguegrass/herb/random,
 /obj/structure/fluff/railing/fence{
@@ -53090,15 +53027,6 @@
 /obj/machinery/light/rogue/candle/r,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/manor/rockhill)
-"xTV" = (
-/obj/structure/roguemachine/mail{
-	mailtag = "Smithy"
-	},
-/turf/open/floor/rogue/ruinedwood{
-	icon_state = "vertw";
-	dir = 1
-	},
-/area/rogue/indoors)
 "xTW" = (
 /obj/machinery/light/rogue/candle/l,
 /obj/structure/fluff/railing/border/north,
@@ -177323,7 +177251,7 @@ cuM
 cuM
 rtg
 fPd
-lOV
+abm
 ljM
 lOV
 fPd
@@ -178197,7 +178125,7 @@ thr
 uaL
 qvR
 kTN
-abm
+abd
 abi
 xvN
 wMB
@@ -250971,8 +250899,8 @@ qjU
 jwk
 tXu
 htF
-ehy
-pll
+aXB
+jAP
 ryI
 xlA
 xlA
@@ -251270,12 +251198,12 @@ xlA
 xlA
 xlA
 qjU
-nqU
-xTV
+tFv
+okk
 sfE
-fuP
-egq
-nqU
+aXB
+tFv
+hHI
 xlA
 xlA
 xlA
@@ -251572,12 +251500,12 @@ xlA
 xlA
 xlA
 qjU
-tFv
-okk
-sfE
-xOl
-fBk
+dlR
+ijn
+ijn
+dlR
 hHI
+fIY
 xlA
 xlA
 xlA
@@ -251873,13 +251801,13 @@ xlA
 xlA
 xlA
 xlA
-qjU
-hHI
-dlP
-sfE
-upM
-tFv
-dlR
+rBH
+eSZ
+eSZ
+eSZ
+eSZ
+eSZ
+hJx
 xlA
 xlA
 xlA
@@ -252175,13 +252103,13 @@ xlA
 xlA
 xlA
 xlA
-qjU
-dlR
-ijn
-ijn
-dlR
-hHI
-fIY
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
 xlA
 xlA
 xlA
@@ -252477,13 +252405,13 @@ xlA
 xlA
 xlA
 xlA
-rBH
-eSZ
-eSZ
-eSZ
-eSZ
-eSZ
-hJx
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
+xlA
 xlA
 xlA
 xlA

@@ -20,29 +20,69 @@
 			return TRUE
 	return FALSE
 
-/datum/sex_controller/proc/knot_check_remove(action_path)
-	var/datum/sex_controller/user_sexcon = user?.sexcon
-	var/datum/sex_controller/target_sexcon = target?.sexcon
-	if(!user_sexcon || !target_sexcon)
-		return
-	if(!user_sexcon.knotted_status && !target_sexcon.knotted_status)
-		return
-	var/datum/sex_action/action = SEX_ACTION(action_path)
-	if(!action)
-		return
-	if(action.user_sex_part & user_sexcon.knotted_part) // check if the knot is not blocking these actions, and thus requires a forceful removal
-		var/forced_insertion = force >= SEX_FORCE_EXTREME && speed >= SEX_SPEED_EXTREME
-		user_sexcon.knot_remove(forceful_removal = forced_insertion)
-	var/overlap = action.target_sex_part & target_sexcon.knotted_part
-	if(overlap && !(overlap == SEX_PART_EARS && target_sexcon.knotted_part_partner == SEX_PART_EARS && target_sexcon.knotted_status == KNOTTED_AS_BTM))
-		target_sexcon.knot_remove()
+/datum/sex_controller/proc/get_outgoing_knot(mob/living/carbon/human/partner)
+	if(knotted_status != KNOTTED_AS_TOP || !partner)
+		return null
+	if(knotted_recipient == partner)
+		return src
+	if(second_outgoing_knot?.knotted_recipient == partner)
+		return second_outgoing_knot
+	return null
 
-/datum/sex_controller/proc/knot_try(datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null)
+/datum/sex_controller/proc/knot_check_remove(action_path)
+	var/datum/sex_action/action = SEX_ACTION(action_path)
+	if(!action || !user?.sexcon || !target?.sexcon)
+		return
+	var/forced_insertion = force >= SEX_FORCE_EXTREME && speed >= SEX_SPEED_EXTREME
+	user.sexcon.release_overlapping_knot(action.user_sex_part, target, action.uses_both_cocks, forced_insertion)
+	target.sexcon.release_overlapping_knot(action.target_sex_part, user)
+
+/datum/sex_controller/proc/release_overlapping_knot(parts, mob/living/carbon/human/partner, uses_both = FALSE, forced = FALSE)
+	var/overlap = parts & knotted_part
+	if(!overlap)
+		return
+	if(knotted_status == KNOTTED_AS_TOP)
+		if(!uses_both && !knot_uses_both && double_penis_type())
+			// A single action with another partner can use the free half.
+			var/datum/sex_controller/existing = get_outgoing_knot(partner)
+			existing?.knot_remove(forceful_removal = forced)
+			return
+		second_outgoing_knot?.knot_remove(forceful_removal = forced)
+	else if(overlap == SEX_PART_EARS && knotted_part_partner == SEX_PART_EARS)
+		return
+	knot_remove(forceful_removal = forced)
+
+/// A single climax ends both action loops. Check the other live action before arousal resets.
+/datum/sex_controller/proc/try_other_panel_knot(datum/sex_controller/driver, mob/living/carbon/human/partner)
+	if(!double_penis_type() || !knot_penis_type() || knot_uses_both || second_outgoing_knot)
+		return
+	for(var/datum/sex_controller/slot in get_participating_panel_actions())
+		if(slot == driver || QDELETED(slot) || !slot.panel_action_still_active(slot.panel_action_session))
+			continue
+		if(slot.target != slot.panel_triumph_target || world.time >= slot.panel_action_deadline)
+			continue
+		var/reversed = slot.target == user
+		var/mob/living/carbon/human/other = reversed ? slot.user : slot.target
+		if(other == partner || other == user || get_outgoing_knot(other))
+			continue
+		var/datum/sex_action/action = SEX_ACTION(slot.current_action)
+		if(!action?.knot_on_finish || action.uses_both_cocks || !(SEX_PART_COCK & (reversed ? action.target_sex_part : action.user_sex_part)))
+			continue
+		if(!slot.panel_switch_pair_available() || !slot.can_perform_action(slot.current_action, slot.user.incapacitated()) || !slot.reservation_still_valid(action))
+			continue
+		knot_try(action, reversed, other, slot)
+		var/datum/sex_controller/tie = get_outgoing_knot(other)
+		if(tie)
+			var/orifice = tie.knotted_part_partner
+			deliver_panel_climax(other, orifice, !!(orifice & SEX_PART_JAWS), slot, FALSE)
+		return
+
+/datum/sex_controller/proc/knot_try(datum/sex_action/knot_action = null, knot_swap_roles = FALSE, mob/living/carbon/human/knot_btm = null, datum/sex_controller/driver = src)
 	var/datum/sex_action/action = knot_action
 	if(!action)
-		if(!user.sexcon.current_action)
+		if(!driver.current_action)
 			return
-		action = SEX_ACTION(user.sexcon.current_action)
+		action = SEX_ACTION(driver.current_action)
 	if(!action.knot_on_finish) // the current action does not support knot climaxing, abort
 		return
 
@@ -60,15 +100,17 @@
 	if(!user_sexcon || !btm_sexcon)
 		return
 
-	if(!user_sexcon.do_knot_action && !(knot_swap_roles && btm_sexcon.do_knot_action_as_bottom))
+	var/datum/sex_partner_panel/top_window = LAZYACCESS(user_sexcon.partner_panels, btm)
+	var/top_uses_knot = knot_swap_roles ? top_window?.do_knot_action : driver.do_knot_action
+	var/btm_forced = knot_swap_roles && driver.do_knot_action_as_bottom && !top_uses_knot
+	if(!top_uses_knot && !btm_forced)
 		return
 	if(!user.sexcon.knot_penis_type()) // don't have that dog in 'em
 		return
-	if(!btm.client?.prefs?.sexable)
+	if(!btm.erp_panel_enabled())
 		return
 	if((bottom_knotted_part & SEX_PART_EARS) && !both_allow_aural_interactions(user, btm))
 		return
-	var/btm_forced = knot_swap_roles && btm_sexcon.do_knot_action_as_bottom && !user_sexcon.do_knot_action
 	if(user_sexcon.considered_limp())
 		if(!user.sexcon.knotted_status)
 			to_chat(user, span_notice("My [user.sexcon.get_knot_synonym()] was too soft to tie."))
@@ -79,6 +121,10 @@
 				to_chat(btm, span_notice("I feel their deflated [user.sexcon.get_knot_synonym()] slip out."))
 		return
 
+	if(user_sexcon.knotted_status == KNOTTED_AS_TOP && !user_sexcon.get_outgoing_knot(btm))
+		if(!double_penis_type() || action.uses_both_cocks || user_sexcon.knot_uses_both || user_sexcon.second_outgoing_knot)
+			return
+
 	var/add_second_ear_knot = bottom_knotted_part == SEX_PART_EARS && btm_sexcon.knotted_status == KNOTTED_AS_BTM && btm_sexcon.knotted_part_partner == SEX_PART_EARS && !btm_sexcon.get_received_knot(user)
 	if(bottom_knotted_part == SEX_PART_EARS && btm_sexcon.second_ear_knot)
 		return
@@ -86,6 +132,7 @@
 	var/target_knotted_part = SEX_PART_NULL
 	if(!add_second_ear_knot && btm_sexcon.knotted_status)
 		btm_sexcon.second_ear_knot?.knot_remove(notify = FALSE)
+		btm_sexcon.second_outgoing_knot?.knot_remove(notify = FALSE)
 		var/repeated_customer = btm.sexcon.knotted_owner == user ? TRUE : FALSE // we're knotting the same character we were already knotted to, don't remove the status effects (this fixes a weird perma stat debuff if we try to remove/apply the same effect in the same tick)
 		var/target_is_a_bottom = btm.sexcon.knotted_status == KNOTTED_AS_BTM // keep the same status effect in place, they're still getting topped
 		if(target_is_a_bottom)
@@ -93,23 +140,19 @@
 		btm.sexcon.knot_remove(notify = FALSE, keep_btm_status = target_is_a_bottom, keep_top_status = repeated_customer)
 		if(target_is_a_bottom && !btm.has_status_effect(/datum/status_effect/knot_fucked_stupid)) // if the target is getting double teamed, give them the fucked stupid status
 			btm.apply_status_effect(/datum/status_effect/knot_fucked_stupid)
-	if(user.sexcon.knotted_status)
-		user_sexcon.second_ear_knot?.knot_remove()
-		var/top_still_topping = user.sexcon.knotted_status == KNOTTED_AS_TOP // top just reknotted a different character, don't retrigger the same status (this fixes a weird perma stat debuff if we try to remove/apply the same effect in the same tick)
-		user.sexcon.knot_remove(keep_top_status = top_still_topping)
+	var/datum/sex_controller/tie = user_sexcon
+	if(user_sexcon.knotted_status == KNOTTED_AS_BTM)
+		user_sexcon.knot_remove_all()
+	else if(user_sexcon.knotted_status == KNOTTED_AS_TOP)
+		tie = new(user)
+		user_sexcon.second_outgoing_knot = tie
 	var/we_got_baothad = user.patron && istype(user.patron, /datum/patron/inhumen/baotha)
 	if(we_got_baothad && !btm.has_status_effect(/datum/status_effect/knot_fucked_stupid)) // as requested, if the top is of the baotha faith
 		btm.apply_status_effect(/datum/status_effect/knot_fucked_stupid)
 
-	user_sexcon.knot_session++
-	user.sexcon.knotted_owner = user
-	user.sexcon.knotted_recipient = btm
-	user.sexcon.knotted_status = KNOTTED_AS_TOP
-	user.sexcon.knotted_part = top_knotted_part
-	user.sexcon.knotted_part_partner = bottom_knotted_part // we store the action bitflags so we can later apply damage based on area, and exclusive status unique to each orifice
-	user_sexcon.knotted_forced_by_bottom = btm_forced
+	tie.bind_outgoing_knot(btm, top_knotted_part, bottom_knotted_part, btm_forced, action.uses_both_cocks, driver.force, driver.do_subtle_action)
 	if(add_second_ear_knot)
-		btm_sexcon.second_ear_knot = user_sexcon
+		btm_sexcon.second_ear_knot = tie
 	else
 		btm_sexcon.knotted_owner = user
 		btm_sexcon.knotted_recipient = btm
@@ -119,8 +162,8 @@
 		btm_sexcon.knotted_forced_by_bottom = btm_forced
 	log_combat(user, btm, "Started knot tugging")
 
-	if(force > SEX_FORCE_MID) // if using force above default
-		if(force >= SEX_FORCE_EXTREME) // damage if set to max force
+	if(driver.force > SEX_FORCE_MID) // if using force above default
+		if(driver.force >= SEX_FORCE_EXTREME) // damage if set to max force
 			var/head_knot = bottom_knotted_part & (SEX_PART_JAWS | SEX_PART_EARS)
 			var/damage = head_knot ? 10 : 30
 			var/body_zone = head_knot ? BODY_ZONE_HEAD : BODY_ZONE_CHEST
@@ -133,7 +176,7 @@
 		else
 			btm.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
 		btm.Stun(80) // stun for dramatic effect
-	var/message_range = (bottom_knotted_part & SEX_PART_EARS) && do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
+	var/message_range = (bottom_knotted_part & SEX_PART_EARS) && driver.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
 	if(btm_forced)
 		var/knot_word_force = user.sexcon.get_knot_synonym()
 		btm.visible_message(span_notice("[btm] forces [btm.p_them()]self down onto [user]'s [knot_word_force]!"), span_notice("I force myself down onto their [knot_word_force]!"), vision_distance = message_range)
@@ -160,11 +203,26 @@
 	if(!user.has_status_effect(/datum/status_effect/knotted)) // only apply status if we don't have it already
 		user.apply_status_effect(/datum/status_effect/knotted)
 	btm.remove_status_effect(/datum/status_effect/knot_gaped)
-	user_sexcon.RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(knot_movement), TRUE)
-	user_sexcon.RegisterSignal(btm, COMSIG_MOVABLE_MOVED, PROC_REF(knot_movement), TRUE)
 	GLOB.azure_round_stats[STATS_KNOTTED]++
 	if(!islupian(user)) // only add to counter if top isn't a Lupian (for lore reasons)
 		GLOB.azure_round_stats[STATS_KNOTTED_NOT_LUPIANS]++
+
+/datum/sex_controller/proc/bind_outgoing_knot(mob/living/carbon/human/partner, own_part, partner_part, forced, uses_both, tie_force, subtle, session = null)
+	// A tie keeps its identity when the other partner leaves.
+	var/static/next_session = 0
+	knot_session = session || ++next_session
+	knotted_owner = user
+	knotted_recipient = partner
+	knotted_status = KNOTTED_AS_TOP
+	knotted_part = own_part
+	knotted_part_partner = partner_part
+	knotted_forced_by_bottom = forced
+	knot_uses_both = uses_both
+	knot_force = tie_force
+	knot_subtle = subtle
+	RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(knot_movement), TRUE)
+	RegisterSignal(partner, COMSIG_MOVABLE_MOVED, PROC_REF(knot_movement), TRUE)
+
 
 /datum/sex_controller/proc/knot_movement_mods_remove_his_knot_ty(mob/living/carbon/human/top, mob/living/carbon/human/btm)
 	var/obj/item/organ/penis/penor = top.getorganslot(ORGAN_SLOT_PENIS)
@@ -179,7 +237,8 @@
 	// to_chat(top, span_userdanger("You feel a sharp pain as your [top.sexcon.get_knot_synonym()] is torn asunder!"))
 	top.show_panel_pain_message(span_userdanger("You feel a sharp pain as your [top.sexcon.get_knot_synonym()] is torn asunder!"))
 	to_chat(btm, span_userdanger("You feel their [top.sexcon.get_knot_synonym()] withdraw faster than you can process!"))
-	knot_remove(forceful_removal = TRUE, notify = FALSE)
+	top.sexcon.second_outgoing_knot?.knot_remove(forceful_removal = TRUE, notify = FALSE)
+	top.sexcon.knot_remove(forceful_removal = TRUE, notify = FALSE)
 	log_combat(btm, top, "Top had their cock ripped off (knot tugged too far)")
 	return TRUE
 
@@ -187,7 +246,7 @@
 	if(knotted_status != KNOTTED_AS_BTM || !owner)
 		return null
 	if(knotted_owner == owner)
-		return owner.sexcon
+		return owner.sexcon?.get_outgoing_knot(user)
 	if(second_ear_knot?.user == owner)
 		return second_ear_knot
 	return null
@@ -210,7 +269,9 @@
 /datum/sex_controller/proc/knot_movement_consent_valid()
 	if(knotted_part_partner & SEX_PART_EARS)
 		return both_allow_aural_interactions(knotted_owner, knotted_recipient)
-	return knotted_owner?.client?.prefs?.sexable && knotted_recipient?.client?.prefs?.sexable
+	var/mob/living/carbon/human/top = knotted_owner
+	var/mob/living/carbon/human/btm = knotted_recipient
+	return ishuman(top) && ishuman(btm) && top.erp_panel_enabled() && btm.erp_panel_enabled()
 
 /datum/sex_controller/proc/restore_knot_movement(mob/living/carbon/human/mover, atom/oldloc)
 	if(!oldloc || QDELETED(oldloc) || mover.loc == oldloc)
@@ -239,17 +300,22 @@
 		return
 	if(knot_movement_restoring || mover_sexcon.knot_movement_restoring)
 		return
-	if(get_knot_size() < DEFAULT_PENIS_SIZE)
-		addtimer(CALLBACK(src, PROC_REF(knot_movement_release_small), knot_session), 1)
+	var/datum/sex_controller/owner = knotted_owner?.sexcon
+	if(!owner || (mover != knotted_owner && mover_sexcon.tugging_knot && get_knot_size() >= DEFAULT_PENIS_SIZE))
 		return
-	if(mover == knotted_owner)
-		addtimer(CALLBACK(src, PROC_REF(knot_movement_top), oldloc, knot_session), 1)
-	else if(!mover_sexcon.tugging_knot)
-		addtimer(CALLBACK(src, PROC_REF(knot_movement_btm), oldloc, knot_session), 1)
+	// The secondary controller may be promoted and deleted before the timer runs.
+	addtimer(CALLBACK(owner, PROC_REF(check_knot_movement), knotted_recipient, knot_session, mover == knotted_owner, oldloc), 1)
 
-/datum/sex_controller/proc/knot_movement_release_small(session)
-	if(knotted_status == KNOTTED_AS_TOP && knot_session == session && get_knot_size() < DEFAULT_PENIS_SIZE)
-		knot_remove()
+/datum/sex_controller/proc/check_knot_movement(mob/living/carbon/human/partner, session, owner_moved, atom/oldloc)
+	var/datum/sex_controller/tie = get_outgoing_knot(partner)
+	if(!tie || tie.knot_session != session)
+		return
+	if(tie.get_knot_size() < DEFAULT_PENIS_SIZE)
+		tie.knot_remove()
+	else if(owner_moved)
+		tie.knot_movement_top(oldloc, session)
+	else
+		tie.knot_movement_btm(oldloc, session)
 
 /datum/sex_controller/proc/handle_dual_ear_knot_movement(mob/living/carbon/human/mover, atom/oldloc)
 	var/mob/living/carbon/human/recipient = knotted_recipient
@@ -259,7 +325,7 @@
 	if(mover.loc == oldloc)
 		return TRUE
 	if(mover == recipient)
-		var/datum/sex_controller/first_knot = receiver.knotted_owner?.sexcon
+		var/datum/sex_controller/first_knot = receiver.get_received_knot(receiver.knotted_owner)
 		for(var/datum/sex_controller/other_knot in list(first_knot, receiver.second_ear_knot))
 			var/mob/living/carbon/human/owner = other_knot?.knotted_owner
 			if(owner && !QDELETED(owner) && other_knot.knot_movement_consent_valid() && other_knot.knot_requires_manual_release() && !recipient.Adjacent(owner))
@@ -284,7 +350,7 @@
 		knot_remove()
 		return
 	var/large_knot = knot_requires_manual_release()
-	if(btm.sexcon.second_ear_knot && !large_knot && considered_limp())
+	if(btm.sexcon.second_ear_knot && !large_knot && top.sexcon.considered_limp())
 		knot_remove()
 		return
 	if(handle_dual_ear_knot_movement(top, oldloc))
@@ -307,7 +373,8 @@
 		knot_remove(forceful_removal = TRUE)
 		return
 	var/dist = get_dist(top, btm)
-	if(dist > 1 &&  dist < 6) // attempt to move the knot recipient to a minimum of 1 tiles away from the knot owner, so they trail behind
+	var/dragging = dist > 1 && dist < 6
+	if(dragging)
 		btm.sexcon.tugging_knot = TRUE
 		for(var/i in 1 to 3) // try moving three times
 			step_towards(btm, top)
@@ -343,10 +410,11 @@
 			return
 	btm.face_atom(top)
 	top.set_pull_offsets(btm, GRAB_AGGRESSIVE)
-	if(!top.IsStun()) // Dragging can cause a stun, especially in combat mode.
-		if(prob(top.cmode ? 20 : 7))
-			top.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
-			top.Stun(15)
+	// Charge only the completed drag step, without a persistent speed modifier.
+	if(dragging && top.client)
+		top.client.move_delay = max(world.time, top.client.move_delay) + 0.5
+	if(!top.IsStun() && prob(top.cmode ? 20 : 7))
+		top.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
 	if(!btm.IsStun())
 		if(prob(5))
 			btm.emote_erp("groan")
@@ -354,7 +422,7 @@
 			btm.Stun(15)
 		else if(prob(3))
 			btm.emote_erp("painmoan", bypass_cooldown = FALSE)
-		else if(top.sexcon.knotted_part_partner&SEX_PART_JAWS && btm.getOxyLoss() < 50) // if the current top knotted them orally
+		else if(knotted_part_partner&SEX_PART_JAWS && btm.getOxyLoss() < 50) // if the current top knotted them orally
 			// Original direct damage call retained for rollback; use panel resistance instead.
 			// btm.adjustOxyLoss(1)
 			btm.adjust_panel_oxygen_loss(1)
@@ -428,7 +496,7 @@
 			btm.emote("groan", forced = TRUE)
 			btm.sexcon.try_do_pain_effect(PAIN_MED_EFFECT, FALSE)
 			btm.Stun(15)
-			if(top.sexcon.knotted_part_partner&SEX_PART_JAWS && btm.getOxyLoss() < 50) // if the current top knotted them orally
+			if(knotted_part_partner&SEX_PART_JAWS && btm.getOxyLoss() < 50) // if the current top knotted them orally
 				// Original direct damage call retained for rollback; use panel resistance instead.
 				// btm.adjustOxyLoss(3)
 				btm.adjust_panel_oxygen_loss(3)
@@ -455,12 +523,18 @@
 		knot_exit(keep_top_status, keep_btm_status)
 		return
 	if(ishuman(btm) && !QDELETED(btm) && ishuman(top) && !QDELETED(top))
-		var/knot_part = top_sexcon.knotted_part_partner
+		var/datum/sex_controller/tie = top_sexcon.get_outgoing_knot(btm)
+		if(!tie)
+			knot_exit(keep_top_status, keep_btm_status)
+			return
+		var/knot_part = tie.knotted_part_partner
 		if((knot_part & SEX_PART_EARS) && !both_allow_aural_interactions(top, btm))
 			knot_exit(keep_top_status, keep_btm_status)
 			return
-		var/datum/sex_controller/remover_sexcon = btm_removed ? btm_sexcon : top_sexcon
-		var/message_range = (knot_part & SEX_PART_EARS) && remover_sexcon.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
+		var/datum/sex_partner_panel/top_window = LAZYACCESS(top_sexcon.partner_panels, btm)
+		var/datum/sex_partner_panel/remover_window = btm_removed ? LAZYACCESS(btm_sexcon.partner_panels, top) : top_window
+		var/subtle = remover_window ? remover_window.do_subtle_action : tie.knot_subtle
+		var/message_range = (knot_part & SEX_PART_EARS) && subtle ? 1 : DEFAULT_MESSAGE_RANGE
 		var/load_color = top_sexcon.get_testicle_load_color()
 		if(forceful_removal)
 			var/head_knot = knot_part & (SEX_PART_JAWS | SEX_PART_EARS)
@@ -470,7 +544,7 @@
 				btm.Knockdown(10)
 				if(notify && !keep_btm_status && !(knot_part & SEX_PART_EARS) && !btm.has_status_effect(/datum/status_effect/knot_gaped)) // apply gaped status if extra forceful pull (only if we're not reknotting target)
 					btm.apply_status_effect(/datum/status_effect/knot_gaped, load_color)
-			if(top.sexcon.force >= SEX_FORCE_EXTREME) // only apply damage if top force is set to max
+			if((top_window ? top_window.force : tie.knot_force) >= SEX_FORCE_EXTREME) // only apply damage if top force is set to max
 				var/body_zone = head_knot ? BODY_ZONE_HEAD : BODY_ZONE_CHEST
 				var/obj/item/bodypart/affecting = btm.get_bodypart(body_zone)
 				if(affecting && affecting.brute_dam < 150-damage) // cap damage applied
@@ -504,8 +578,7 @@
 		// The climax already delivered the load. For an internal knot, only start the deferred leakage.
 		var/knot_orifice = knot_part & (SEX_PART_CUNT | SEX_PART_ANUS | SEX_PART_SLIT_SHEATH | SEX_PART_EARS)
 		if(knot_orifice & ~SEX_PART_EARS)
-			if(top?.dna?.species?.id == "gnoll")
-				btm.has_gnoll_scent_this_round = TRUE
+			btm.apply_beast_scent(top)
 			var/top_redolent = HAS_TRAIT(top, TRAIT_REDOLENT)
 			var/bottom_redolent = HAS_TRAIT(btm, TRAIT_REDOLENT)
 			if(top_redolent && !bottom_redolent)
@@ -517,6 +590,7 @@
 	knot_exit(keep_top_status, keep_btm_status)
 
 /datum/sex_controller/proc/knot_remove_all()
+	second_outgoing_knot?.knot_remove()
 	second_ear_knot?.knot_remove()
 	knot_remove()
 
@@ -525,23 +599,10 @@
 	var/mob/living/carbon/human/btm = knotted_recipient
 	var/datum/sex_controller/top_controller = src
 	if(knotted_status == KNOTTED_AS_BTM)
-		top_controller = top?.sexcon
+		top_controller = top?.sexcon?.get_outgoing_knot(btm)
 	var/datum/sex_controller/bottom_controller = btm?.sexcon
 	if(top_controller?.knotted_status == KNOTTED_AS_TOP && top_controller.knotted_recipient == btm)
-		if(!keep_top_status && top)
-			top.remove_status_effect(/datum/status_effect/knotted)
-		if(top)
-			top_controller.UnregisterSignal(top, COMSIG_MOVABLE_MOVED)
-		if(btm)
-			top_controller.UnregisterSignal(btm, COMSIG_MOVABLE_MOVED)
-		top_controller.knotted_owner = null
-		top_controller.knotted_recipient = null
-		top_controller.knotted_status = KNOTTED_NULL
-		top_controller.knotted_part = SEX_PART_NULL
-		top_controller.knotted_part_partner = SEX_PART_NULL
-		top_controller.knotted_forced_by_bottom = FALSE
-		if(top)
-			log_combat(top, top, "Stopped knot tugging")
+		top_controller.detach_outgoing_knot(keep_top_status)
 	if(bottom_controller?.second_ear_knot)
 		if(bottom_controller.second_ear_knot == top_controller)
 			bottom_controller.second_ear_knot = null
@@ -563,17 +624,49 @@
 		btm.sexcon.knotted_part_partner = SEX_PART_NULL
 		btm.sexcon.knotted_forced_by_bottom = FALSE
 		log_combat(btm, btm, "Stopped knot tugging")
-	if(knotted_status) // this should never trigger, but if it does clear up the invalid state
-		if(src.user)
-			src.user.remove_status_effect(/datum/status_effect/knot_tied)
-			src.user.remove_status_effect(/datum/status_effect/knotted)
-			UnregisterSignal(src.user, COMSIG_MOVABLE_MOVED)
+	if(knotted_status == KNOTTED_AS_BTM)
+		// The recipient's controller may already be detached during deletion.
 		knotted_owner = null
 		knotted_recipient = null
 		knotted_status = KNOTTED_NULL
 		knotted_part = SEX_PART_NULL
 		knotted_part_partner = SEX_PART_NULL
 		knotted_forced_by_bottom = FALSE
+
+/datum/sex_controller/proc/detach_outgoing_knot(keep_top_status)
+	var/datum/sex_controller/owner = user?.sexcon
+	var/datum/sex_controller/remaining = second_outgoing_knot
+	if(knotted_recipient)
+		UnregisterSignal(knotted_recipient, COMSIG_MOVABLE_MOVED)
+	if(user)
+		log_combat(user, user, "Stopped knot tugging")
+	knotted_owner = null
+	knotted_recipient = null
+	knotted_status = KNOTTED_NULL
+	knotted_part = SEX_PART_NULL
+	knotted_part_partner = SEX_PART_NULL
+	knotted_forced_by_bottom = FALSE
+	knot_uses_both = FALSE
+	if(user)
+		UnregisterSignal(user, COMSIG_MOVABLE_MOVED)
+	if(owner?.second_outgoing_knot == src)
+		owner.second_outgoing_knot = null
+		qdel(src)
+		return
+	if(!remaining)
+		if(!keep_top_status && user)
+			user.remove_status_effect(/datum/status_effect/knotted)
+		return
+	// Keep the main controller authoritative even when its original partner leaves first.
+	second_outgoing_knot = null
+	var/mob/living/carbon/human/partner = remaining.knotted_recipient
+	remaining.UnregisterSignal(user, COMSIG_MOVABLE_MOVED)
+	remaining.UnregisterSignal(partner, COMSIG_MOVABLE_MOVED)
+	if(partner.sexcon?.second_ear_knot == remaining)
+		partner.sexcon.second_ear_knot = src
+	bind_outgoing_knot(partner, remaining.knotted_part, remaining.knotted_part_partner, remaining.knotted_forced_by_bottom, remaining.knot_uses_both, remaining.knot_force, remaining.knot_subtle, remaining.knot_session)
+	remaining.knotted_status = KNOTTED_NULL
+	qdel(remaining)
 
 /mob/living/carbon/human/werewolf_transform() // needed to ensure that we safely remove the tie before transitioning
 	if(istype(sexcon) && sexcon.knotted_status)
@@ -683,7 +776,7 @@
 		var/datum/sex_controller/receiver = L.sexcon
 		var/datum/sex_controller/knot = receiver.get_received_knot(receiver.target)
 		if(!knot?.can_recipient_release_knot())
-			knot = receiver.knotted_owner?.sexcon
+			knot = receiver.get_received_knot(receiver.knotted_owner)
 		if(!knot?.can_recipient_release_knot())
 			knot = receiver.second_ear_knot
 		if(knot?.can_recipient_release_knot())
@@ -708,8 +801,18 @@
 	if(!istype(L) || !L.sexcon)
 		return FALSE
 	if(L.sexcon.knotted_status == KNOTTED_AS_TOP)
-		var/do_forceful_removal = L.cmode || L.sexcon.arousal > MAX_AROUSAL / 4 || L.sexcon.manual_arousal > SEX_MANUAL_AROUSAL_PARTIAL // combat mode, or considered still hard, let it rip like a beyblade
-		L.sexcon.knot_remove(forceful_removal = do_forceful_removal)
+		var/datum/sex_controller/knot = L.sexcon
+		if(knot.second_outgoing_knot)
+			var/list/partners = list(knot.knotted_recipient, knot.second_outgoing_knot.knotted_recipient)
+			var/list/sessions = list(knot.knot_session, knot.second_outgoing_knot.knot_session)
+			var/mob/living/carbon/human/partner = tgui_input_list(L, "Which partner do I release?", "Knotted", partners)
+			if(!partner || QDELETED(L) || usr != L)
+				return FALSE
+			knot = L.sexcon?.get_outgoing_knot(partner)
+			if(!knot || knot.knot_session != sessions[partners.Find(partner)])
+				return FALSE
+		var/do_forceful_removal = L.cmode || L.sexcon.arousal > MAX_AROUSAL / 4 || L.sexcon.manual_arousal > SEX_MANUAL_AROUSAL_PARTIAL
+		knot.knot_remove(forceful_removal = do_forceful_removal)
 	return FALSE
 
 /datum/status_effect/jaw_gaped

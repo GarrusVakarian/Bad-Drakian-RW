@@ -173,6 +173,9 @@
 		C.handcuffed = R
 		C.update_handcuffed()
 
+	if(user?.pulling == C)
+		user.stop_pulling()
+
 	C.set_resting(TRUE, silent = TRUE)
 	C.set_glide_size(H.glide_size)
 	C.updating_glide_size = FALSE

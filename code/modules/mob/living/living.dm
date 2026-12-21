@@ -80,14 +80,20 @@
 	if(!new_enemy || new_enemy == src || (new_enemy in enemies))
 		return
 	LAZYSET(enemies, new_enemy, null)
-	RegisterSignal(new_enemy, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
+	if(!is_watched_target(new_enemy))
+		RegisterSignal(new_enemy, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
+
+/// A tamed animal must keep watching its owner even when its enemies are cleared.
+/mob/living/proc/is_watched_target(datum/thing)
+	return FALSE
 
 /// As add_enemy, but stores an associated value against the mob.
 /mob/living/proc/set_enemy(mob/living/new_enemy, value)
 	if(!new_enemy || new_enemy == src)
 		return
 	add_enemy(new_enemy)
-	enemies[new_enemy] = value
+	if(new_enemy in enemies)
+		enemies[new_enemy] = value
 
 /mob/living/proc/add_enemies(list/new_enemies)
 	for(var/mob/living/new_enemy as anything in new_enemies)
@@ -99,7 +105,8 @@
 
 /mob/living/proc/clear_enemies()
 	for(var/mob/living/enemy as anything in enemies)
-		UnregisterSignal(enemy, COMSIG_QDELETING)
+		if(!is_watched_target(enemy))
+			UnregisterSignal(enemy, COMSIG_QDELETING)
 	enemies = list()
 
 /mob/living/onZImpact(turf/T, levels)
@@ -930,11 +937,6 @@
 
 	if(isliving(AM))
 		var/mob/living/target = AM
-		if(!iscarbon(src))
-			target.LAssailant = null
-		else
-			target.LAssailant = usr
-
 		target.update_damage_hud()
 
 		if(target.has_status_effect(/datum/status_effect/buff/oiled))
@@ -1720,7 +1722,7 @@
 	..()
 	if(olddir != dir)
 		if(!active_partner_dance?.swapping)
-			stop_looking()
+			stop_looking(turning = TRUE)
 		if(client)
 			update_vision_cone()
 
@@ -2705,13 +2707,11 @@
 	return LINGHIVE_NONE
 
 /mob/living/forceMove(atom/destination)
-//	stop_pulling()
-//	if(buckled)
-//		buckled.unbuckle_mob(src, force = TRUE)
-//	if(has_buckled_mobs())
-//		unbuckle_all_mobs(force = TRUE)
 	. = ..()
 	if(.)
+		// Carriers can move separately from their passengers during a level change.
+		if(isobj(buckled) && loc != buckled && loc != buckled.loc)
+			buckled.unbuckle_mob(src, force = TRUE)
 		if(client)
 			reset_perspective()
 		update_mobility() //if the mob was asleep inside a container and then got forceMoved out we need to make them fall.
@@ -3160,11 +3160,19 @@
 	update_cone_show()
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 
-/mob/living/proc/stop_looking()
+/mob/living/proc/stop_looking(turning = FALSE)
 	if(!client || active_partner_dance?.owns_camera(src))
+		return
+	// Sight traits can change between turns even when the camera is already centered.
+	if(turning && !active_partner_dance && isturf(loc) && !isdullahan(src) \
+		&& client.eye == src && client.perspective == MOB_PERSPECTIVE \
+		&& !client.pixel_x && !client.pixel_y && !client.camera_shake_needs_reset && !screens["remote_view"])
+		update_sight()
+		update_cone_show()
 		return
 	animate(client, pixel_x = 0, pixel_y = 0, 2, easing = SINE_EASING)
 	if(client)
+		client.camera_shake_needs_reset = FALSE
 		client.pixel_x = 0
 		client.pixel_y = 0
 	if(isdullahan(src))

@@ -13,6 +13,9 @@ GLOBAL_LIST_EMPTY(radial_menus)
 	parent = null
 	return ..()
 
+/atom/movable/screen/radial/proc/can_interact_with_menu(mob/user)
+	return user?.client && !QDELETED(parent) && user.client == parent.current_user
+
 /atom/movable/screen/radial/slice
 	icon_state = "radial_slice"
 	var/choice
@@ -28,7 +31,7 @@ GLOBAL_LIST_EMPTY(radial_menus)
 	icon_state = "radial_slice"
 
 /atom/movable/screen/radial/slice/Click(location, control, params)
-	if(usr.client == parent.current_user)
+	if(can_interact_with_menu(usr))
 		if(next_page)
 			parent.next_page()
 		else
@@ -47,7 +50,7 @@ GLOBAL_LIST_EMPTY(radial_menus)
 	icon_state = "radial_center"
 
 /atom/movable/screen/radial/center/Click(location, control, params)
-	if(usr.client == parent.current_user)
+	if(can_interact_with_menu(usr))
 		parent.finished = TRUE
 
 /datum/radial_menu

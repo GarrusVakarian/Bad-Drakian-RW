@@ -1,3 +1,34 @@
+/obj/item/clothing
+	var/fitted_chest_icon
+
+/obj/item/clothing/proc/get_fitted_chest_key()
+	return "fitted-chest:[fitted_chest_icon]:[icon_state]:[alpha]:[islist(color) ? json_encode(color) : color]"
+
+/obj/item/clothing/proc/get_fitted_chest_overlays(mob/living/carbon/human/wearer, list/limbs)
+	var/list/fitted = list()
+	var/icon/chest_icon
+	for(var/image/part in limbs)
+		if(part.layer == -EXPOSED_CHEST_LAYER)
+			chest_icon = part.icon
+			break
+	if(!chest_icon)
+		return fitted
+
+	var/obj/item/organ/breasts/chest = wearer.getorganslot(ORGAN_SLOT_BREASTS)
+	var/prefix = ispath(chest?.accessory_type, /datum/sprite_accessory/breasts/hyper) ? "[icon_state]_hyper" : icon_state
+	for(var/image/part in limbs)
+		if(part.icon != chest_icon)
+			continue
+		var/state = "[prefix]_[part.icon_state]"
+		if(!icon_exists(fitted_chest_icon, state))
+			continue
+		var/mutable_appearance/panel = mutable_appearance(fitted_chest_icon, state, part.layer + 0.05, alpha = alpha)
+		panel.color = color
+		panel.pixel_x = part.pixel_x
+		panel.pixel_y = part.pixel_y
+		fitted += panel
+	return fitted
+
 /obj/item/clothing/suit/roguetown/shirt
 	slot_flags = ITEM_SLOT_SHIRT
 	body_parts_covered = CHEST|VITALS
@@ -674,6 +705,8 @@
 	item_state = "weddingdress"
 
 /obj/item/clothing/suit/roguetown/shirt/exoticsilkbra
+	fitted_chest_icon = 'icons/roguetown/clothing/onmob/exotic_silk_bra.dmi'
+	boobed = FALSE
 	name = "exotic silk bra"
 	desc = "An exquisite bra crafted from the finest silk and adorned with gold rings. It leaves little to the imagination."
 	icon_state = "exoticsilkbra"
@@ -853,7 +886,7 @@
 	else if(world.time > src.last_repair + src.repair_time)
 		src.last_repair = world.time
 		src.visible_message(span_notice("The [src] begin to swirl, repairing their integrity..."), vision_distance = 1)
-		obj_integrity = min(obj_integrity + src.repair_amount, src.max_integrity)
+		repair_integrity(repair_amount)
 		if(obj_broken)
 			obj_fix(full_repair = FALSE)
 	..()

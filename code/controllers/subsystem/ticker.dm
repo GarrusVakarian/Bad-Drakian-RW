@@ -650,7 +650,10 @@ SUBSYSTEM_DEF(ticker)
 				var/atom/movable/screen/splash/S = new(living.client, TRUE)
 				S.Fade(TRUE)
 			livings += living
-			if(ishuman(living) && !istype(living, /mob/living/carbon/human/species/familiar))
+			if(istype(living, /mob/living/carbon/human/species/familiar))
+				var/mob/living/carbon/human/species/familiar/familiar = living
+				familiar.finish_familiar_spawn()
+			else if(ishuman(living))
 				SSrole_class_handler.setup_class_handler(living, at_spawn = TRUE)
 				try_apply_character_post_equipment(living)
 			living.update_energy(refill = TRUE)

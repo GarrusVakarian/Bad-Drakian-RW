@@ -167,8 +167,8 @@
 		location_name = parse_zone(sublimb_grabbed)
 	var/generic_text = "<font color='[color]'>[label]</font>"
 	var/detailed_text = location_name ? "<font color='[color]'>[html_encode(location_name)] [label]</font>" : generic_text
-	victim.balloon_alert(grabbee, HAS_TRAIT(grabbee, TRAIT_COMBAT_AWARE) ? detailed_text : generic_text)
-	victim.balloon_alert(victim, HAS_TRAIT(victim, TRAIT_COMBAT_AWARE) ? detailed_text : generic_text)
+	victim.balloon_alert(grabbee, HAS_TRAIT(grabbee, TRAIT_COMBAT_AWARE) ? detailed_text : generic_text, follow_dance = TRUE)
+	victim.balloon_alert(victim, HAS_TRAIT(victim, TRAIT_COMBAT_AWARE) ? detailed_text : generic_text, follow_dance = TRUE)
 
 /obj/item/grabbing/intercept_zImpact(atom/movable/AM, levels = 1) // with this shit it doesn't generate "X falls through open space". thank u guppyluxx
 	. = ..()
@@ -281,6 +281,7 @@
 			grabbee.l_grab = null
 		if(grabbee.mouth == src)
 			grabbee.mouth = null
+			grabbee.update_inv_mouth()
 			grabbee.update_action_buttons_icon()
 		grabbee = null
 	for(var/datum/D in dependents)
@@ -289,6 +290,9 @@
 	// Unequipping the deleted item can clear the pull before releasing the other hand.
 	if(release_pin_pull)
 		release_tackle_grips(pin_holder, pin_recipient)
+	grabbed = null
+	limb_grabbed = null
+	sublimb_grabbed = null
 
 /obj/item/grabbing/dropped(mob/living/user, show_message = TRUE)
 	SHOULD_CALL_PARENT(FALSE)
@@ -307,7 +311,9 @@
 		user.stop_pulling(FALSE)
 	for(var/mob/M in user.buckled_mobs)
 		if(M == grabbed)
-			user.unbuckle_mob(M, force = TRUE)
+			var/datum/component/taur_mount/taur_mount = user.GetComponent(/datum/component/taur_mount)
+			if(taur_mount?.underbelly_captive != M)
+				user.unbuckle_mob(M, force = TRUE)
 	if(QDELETED(src))
 		return
 	qdel(src)

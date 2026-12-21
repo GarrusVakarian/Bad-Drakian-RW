@@ -15,6 +15,7 @@
 #define QUEST_TOWNER_SMITH_CARAVAN "Smith Caravan"
 #define QUEST_TOWNER_MINER_OREVEIN "Ore Vein"
 #define QUEST_NOTORIOUS_BOUNTY "Notorious Bounty"
+#define QUEST_REGION_UNDERDARK "Underdark"
 
 #define QUEST_TURNIN_SELF 1
 #define QUEST_TURNIN_FELLOWSHIP 2

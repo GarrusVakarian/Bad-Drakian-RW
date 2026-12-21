@@ -1417,6 +1417,16 @@
   - rscadd: Adds new pistoleer class to buccaneer. They start with four pistols. The
       original pistoleer has been renamed to "pirate".
   - rscadd: Added gnoll runt class. It's weak. For people who want to lose.
+  _Rarity:
+  - bugfix: Dual-wielding no longer attempts a second strike against destroyed targets.
+  - bugfix: Fixed several character preview errors affecting Exorcists, Atgervi Shamans
+      and Ferentian mercenaries.
+  - bugfix: Fixed issues with HUD action updates, radial menus, meditation replies
+      and the Roleplay Board.
+  - bugfix: Fixed tame animals registering their owners as enemies.
+  - bugfix: Fixed NPC retaliation against ownerless projectiles and improved AI recovery
+      when movement targets disappear.
+  - rscadd: Werewolves can now leave their scent on others, just like gnolls.
   mypingishuge:
   - rscadd: Added the Enable Venomous Bites content toggle. Turn it on to receive
       venom from the Venomous Bite quirk.
@@ -1486,3 +1496,142 @@
   - bugfix: Compatible materials now show their anvil recipes. Swapping a workpiece
       during selection can no longer apply the old choice to its replacement.
   - bugfix: Recipe icons now appear for matching recipes in the autosmither.
+  - bugfix: "Player familiars now show \u201CFamiliar\u201D instead of \u201CUnassigned\u201D\
+      \ on mouse-over."
+2026-12-21:
+  Battlezoz:
+  - rscadd: Added a handheld paper fan.
+  GarrusVakarian:
+  - map: Added basement to low-town smithy on Smollhill.
+  - map: Reduced size of the second floor of the low-town smithy on Smollhill and
+      Neuhill.
+  _Rarity:
+  - rscadd: Added cold-pot juicing, lemonade and bulk milling.
+  - bugfix: Fixed several frying pan, smoking, boiling and cooking interactions.
+  - bugfix: Fixed poisonous berries producing double poison when juiced.
+  - bugfix: Fixed honey extraction, wine aging and invalid drink preferences.
+  - image: Fixed inventory outlines appearing on food in frying pans and restored
+      the sliced tomato sprite.
+  - bugfix: Needles can once again repair belts, satchels, whips, sheaths and other
+      sewable items.
+  - bugfix: Weak intent now reduces bite and chewing damage by 80%.
+  - qol: Removed forced witness emotes during guillotine executions and updated their
+      stress descriptions.
+  - bugfix: Repeated chalk examines no longer build up duplicate uses text.
+  - qol: Nude Sleepers can now sleep while wearing an unbound cursed collar.
+  - rscadd: You can now set a character secret for dragons to recall.
+  - bugfix: Roar of the Gorebound Star no longer frightens Graggar's Anointed.
+  - admin: Added area names and coordinates alongside JMP links in several admin logs,
+      including window breakage, lockpicking and trap placement.
+  - bugfix: Restored right-clicking an anvil with a bar on it to select or change
+      its smithing recipe.
+  - admin: Fixed Check PQ for mixed-case BYOND names and restored ghost controls when
+      using Jump to from the lobby.
+  - bugfix: Fixed vampire parasols repeatedly spamming chat with sunlight protection
+      messages.
+  - bugfix: Cursed collars now stay bound through Wild Shape.
+  - bugfix: Fixed Check Eggs, Lay Eggs, Automatic Egg Laying and Climax Egg Count
+      verbs sometimes missing from the IC tab.
+  - bugfix: Exotic silk bras now fit your character's breast size and shape.
+  - bugfix: Moving with an underbelly rider no longer interrupts ERP actions between
+      the taur and rider.
+  - qol: "Tying someone under a taur automatically releases the grab once they\u2019\
+      re secured."
+  - bugfix: Fixed inventory slots appearing occupied after removing equipment.
+  - bugfix: Equipment condition indicators now update correctly after damage and repairs.
+  - bugfix: Fixed several inventory inconsistencies involving bites, zigs, No Pouch
+      and Gnoll bucklers.
+  - bugfix: Large weapons remain centered when refreshing the HUD.
+  - qol: ERP panels now open in separate windows for each partner.
+  - rscadd: Characters with hemi pintles can run two pintle-related actions at once.
+      (self serving PR for bogcat GFs)
+  mypingishuge:
+  - bugfix: Right-clicking a loaded anvil lets you change recipes again.
+  - rscadd: Right-click a loaded artificer table to change recipes.
+  - bugfix: Taur hit balloons now identify the left or right leg or foot that was
+      struck.
+  - code_imp: Skip redundant camera resets when turning with a centered view.
+  - bugfix: Constructs and Dolls can use stones, ingots, small logs and scrap while
+      braced.
+  - bugfix: "ERP panel injuries no longer trigger instant death from a Doll\u2019\
+      s Critical Weakness."
+  - qol: Jury-Rigged now explains how to repair your own integrity wounds.
+  - balance: Gnoll Knights gain 1 Strength and their armor repair interval drops from
+      32 to 14 seconds.
+  - balance: Gnoll Templars gain 2 Intelligence and 1 Perception.
+  - balance: Gnoll Shamans gain 1 Strength and 1 Speed.
+  - balance: Gnoll Knight and Templar claws now have 6 weapon defense, up from 5.
+  - bugfix: Silenced and mute familiars can use Alchemical Bite, Incendiary Bite and
+      Consume when their mouths are free.
+  - bugfix: Mist Lynxes can use Veilbound Shift while silenced and recover the cooldown
+      if the teleport fails.
+  - qol: Click Veilbound Shift to choose a trail marked with Lurking Step and return
+      there after four seconds.
+  - bugfix: Mute and silenced familiars can use Glimmer Hare Blink, Grasp of Nature,
+      Grasp of the Void, Pyroclastic Puff and Aberrant Beam.
+  - bugfix: Round-start familiars receive their saved vices and loadout items.
+  - bugfix: Fixed Triumph awards that could go missing before you opened your Character
+      Sheet.
+  - qol: Champions of the Vale underlines your name and shows you your rank even outside
+      the top 20, including past months.
+  - bugfix: Teleporting away from furniture now frees you and clears its occupied
+      state.
+  - bugfix: Leaving a meathook by teleport clears the hanging pose.
+  - balance: New Moon Spellblade now follows the standard Mercenary race rules.
+  - bugfix: Reduced chat pauses when autosaving a busy log.
+  - rscadd: Dragons, gnolls, werewolves and player-controlled familiars can wear all
+      types of collars.
+  - rscadd: Leashes now attach to ruffled, spiked, blacksteel and pet collars.
+  - bugfix: Castifico sentences follow werewolves through transformations.
+  - qol: Masked Examine starts enabled for new players. You can turn it off in Content
+      Toggles.
+  - bugfix: Grain Effect remembers your choice across reconnects.
+  - bugfix: The Content Toggles onboarding badge stays visible until you open the
+      menu or dismiss it.
+  - bugfix: (Useroth) Dice games clear departed players and close when their dice
+      bag is deleted.
+  - code_imp: (Useroth) Reduced stale character references in classes, performances,
+      animal ownership and crafting.
+  - rscadd: Critterkin can now choose all Wild-Kin taur bodies and digitigrade legs
+      in character creation.
+  - balance: Notorious Contracts now feature larger goblins, highwayman captains and
+      tougher deserters and orc warlords. Bosses have at least Expert skill with their
+      starting weapons and shields.
+  - balance: Notorious bounties now pay more for tougher enemies and longer trips,
+      and less for weaker targets and nearby hunts.
+  - rscadd: Neuhill and Smollhill can now offer Notorious Contracts against hell goblins,
+      orcs, Mount Reavers, Bleakisle Reavers and Drow Scourges in the Underdark.
+  - bugfix: Hell goblins recognize their allies, including imps, during Notorious
+      hunts.
+  - bugfix: Notorious bounties update travel pay if the hunt moves before signing.
+  - bugfix: Notorious Drow Scourges now wield their spider whip.
+  - bugfix: Navigators now count potions, poisons and alcohol by volume and credit
+      the correct markets.
+  - bugfix: Appraisal includes liquid contents and shows which markets a sale uses.
+  - bugfix: "Once you open a brewer\u2019s bottle, only the remaining liquid has sale\
+      \ value."
+  - admin: Added a round log for slow icon updates and a summary of the worst spike.
+  - code_imp: Reduced unnecessary work when temporary images expire together.
+  - bugfix: After a round restart, chat offers a Reconnect button after one minute
+      and retries a stalled login once after two minutes, even if BYOND reports a
+      connection.
+  - bugfix: After an unexpected disconnect, chat retries once after 45 seconds and
+      once more after two minutes of silence. Further retries require a confirmed
+      disconnect.
+  - bugfix: Fixed a cause of lobby stutters when deadites spawn before round start.
+  - admin: Added the source, host type and timing of slow temporary visual deletions
+      to qdel.log.
+  - balance: Dragging a knotted partner now slows the dragger slightly instead of
+      randomly stunning them.
+  - rscadd: Towners can choose Tinkerer.
+  - balance: Tinkerers now start with Expert Engineering.
+  - map: "Moved Smollhill\u2019s stable leyline to the cobbled path and restored the\
+      \ tree at its old spot."
+  - bugfix: Carrying someone on your shoulder with a tight grip now lets you move
+      as fast as with a soft grip.
+  - spellcheck: Fixed the ellipses in the shoulder and back lift messages.
+  - bugfix: NPCs and disconnected characters can no longer trigger wilderness ambushes.
+  - bugfix: The steel poleaxe and Saigasplitter now use Polearms instead of Axes.
+  - bugfix: Shoes and tied laces show over padded chausses and hosen when facing sideways.
+  - bugfix: Primordials and other summons on Follow can follow you up and down stairs,
+      even when you leave an empty floor behind.

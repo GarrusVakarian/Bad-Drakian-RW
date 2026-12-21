@@ -9,6 +9,7 @@ GLOBAL_LIST_INIT(drowraider_aggro, world.file2list("strings/rt/drowaggrolines.tx
 	dodgetime = 3 SECONDS
 	flee_in_pain = TRUE
 	possible_rmb_intents = list()
+	var/raider_outfit = /datum/outfit/job/roguetown/human/species/elf/dark/drowraider
 	var/is_silent = FALSE /// Determines whether or not we will scream our funny lines at people.
 
 	//Whilst smart, they prefer to not take risks and instead will utilize their weapons for special means of attack.
@@ -49,7 +50,7 @@ GLOBAL_LIST_INIT(drowraider_aggro, world.file2list("strings/rt/drowaggrolines.tx
 	ADD_TRAIT(src, TRAIT_LEECHIMMUNE, INNATE_TRAIT)
 	ADD_TRAIT(src, TRAIT_BREADY, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_HEAVYARMOR, TRAIT_GENERIC)
-	equipOutfit(new /datum/outfit/job/roguetown/human/species/elf/dark/drowraider)
+	equipOutfit(new raider_outfit)
 	gender = pick(MALE, FEMALE)
 	regenerate_icons()
 
@@ -177,7 +178,11 @@ GLOBAL_LIST_INIT(drowraider_aggro, world.file2list("strings/rt/drowaggrolines.tx
 	real_name = "[real_name] [pick("the Scourge", "the Lasher", "the Venomed", "the Spiderkin", "the Flenser")]"
 	name = real_name
 	ADD_TRAIT(src, TRAIT_BADTRAINER, TRAIT_GENERIC)
-	equipOutfit(new /datum/outfit/job/roguetown/human/species/elf/dark/drowraider)
+	if(raider_outfit == /datum/outfit/job/roguetown/human/species/elf/dark/drowraider)
+		equipOutfit(new raider_outfit)
+
+/mob/living/carbon/human/species/elf/dark/drowraider/scourge/notorious
+	raider_outfit = /datum/outfit/job/roguetown/human/species/elf/dark/drowraider/scourge
 
 /mob/living/carbon/human/species/elf/dark/drowraider/scourge/death(gibbed, nocutscene = FALSE)
 	. = ..()

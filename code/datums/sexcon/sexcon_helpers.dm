@@ -217,7 +217,7 @@
 		return
 	if(action_target.stat != CONSCIOUS)
 		return
-	if(action_target.sexcon?.suppress_moan)
+	if(do_subtle_action)
 		return
 	if(action_target.sexcon.last_moan + MOAN_COOLDOWN >= world.time)
 		return

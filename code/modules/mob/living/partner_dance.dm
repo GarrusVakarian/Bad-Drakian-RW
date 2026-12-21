@@ -6,6 +6,8 @@
 
 /mob/living
 	var/datum/partner_dance/active_partner_dance
+	/// Private alerts that move with the dancer until they expire.
+	var/list/dance_balloons
 
 /// Handles only right-clicks on the person whose hand we are passively holding.
 /mob/living/proc/try_partner_dance(atom/target)
@@ -181,6 +183,8 @@
 	visual.pixel_x = start_pass["x"]
 	visual.pixel_y = start_pass["y"]
 	dancer.set_overhead_indicator_anchor(visual)
+	for(var/image/balloon as anything in dancer.dance_balloons)
+		balloon.loc = visual
 	// The real body can still be drawn by its own client when hidden by invisibility.
 	dancer.add_filter(DANCE_RENDER_MASK, INFINITY, color_matrix_filter(list(
 		0, 0, 0, 0,
@@ -211,12 +215,20 @@
 	dancer.update_cone()
 
 	var/alist/start_pass = passes[1]
-	viewer.pixel_x = start_pass["x"]
-	viewer.pixel_y = start_pass["y"]
+	// The normal camera follows tile centers. Ease out the sprite's offsets
+	// (including the handhold) so neither camera handoff moves the view.
+	var/alist/end_pass = passes[length(passes)]
+	var/end_x = end_pass["x"] - (dancer.x - origin.x) * world.icon_size
+	var/end_y = end_pass["y"] - (dancer.y - origin.y) * world.icon_size
 	var/step_time = DANCE_TOTAL_TIME / (length(passes) - 1)
 	for(var/i in 2 to length(passes))
 		var/alist/pass = passes[i]
-		var/list/offset = list("pixel_x" = pass["x"], "pixel_y" = pass["y"])
+		var/fraction = (i - 1) / (length(passes) - 1)
+		var/eased = fraction * fraction * (3 - 2 * fraction)
+		var/list/offset = list(
+			"pixel_x" = pass["x"] - LERP(start_pass["x"], end_x, eased),
+			"pixel_y" = pass["y"] - LERP(start_pass["y"], end_y, eased),
+		)
 		animate(viewer, offset, time = step_time, flags = ANIMATION_CONTINUE)
 
 /// Only restore a camera if it is still using the eye installed by this dance.
@@ -243,6 +255,8 @@
 			continue
 		dancer.active_partner_dance = null
 		dancer.set_overhead_indicator_anchor(null)
+		for(var/image/balloon as anything in dancer.dance_balloons)
+			balloon.loc = dancer
 		REMOVE_TRAIT(dancer, TRAIT_MOVEMENT_BLOCKED, "partner_dance")
 		dancer.remove_filter(DANCE_RENDER_MASK)
 		if(owns_camera(dancer))

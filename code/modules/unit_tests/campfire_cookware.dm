@@ -94,11 +94,16 @@
 	food_appearance = mounted_pan.overlays[1]
 	TEST_ASSERT_EQUAL(food_appearance.icon_state, cooked_egg.icon_state, "The pan must show the cooked food")
 	TEST_ASSERT_EQUAL(food_appearance.icon, cooked_egg.icon, "The pan must use the cooked food's icon file")
+	var/datum/component/storage/pan_storage = pan.GetComponent(/datum/component/storage)
+	var/food_underlays = length(cooked_egg.underlays)
+	pan_storage.orient2hud()
 	cooked_egg.pixel_x = 5
 	pan.update_icon()
 	mounted_pan = fire.overlays[1]
 	food_appearance = mounted_pan.overlays[1]
 	TEST_ASSERT_EQUAL(food_appearance.pixel_x, 0, "The food must be centered regardless of its dropped offset")
+	TEST_ASSERT_EQUAL(length(cooked_egg.underlays), food_underlays + 1, "The inventory item must retain its grid frame")
+	TEST_ASSERT_EQUAL(length(food_appearance.underlays), food_underlays, "The mounted pan must not display the inventory grid frame")
 	cooked_egg.burning(cooked_egg.burntime)
 	TEST_ASSERT_EQUAL(cooked_egg.color, cooked_egg.burned_color, "The food fixture must reach the burned appearance")
 	fire.heat_pan(1)
@@ -114,11 +119,11 @@
 
 	fire.attack_hand(cook)
 	TEST_ASSERT_EQUAL(fire.pan, pan, "Clicking a loaded pan must keep the pan mounted while opening it")
-	SEND_SIGNAL(pan, COMSIG_TRY_STORAGE_TAKE, cooked_egg, test_turf)
+	cook.ClickOn(cooked_egg, "icon-x=16;icon-y=16;left=1;button=left")
+	TEST_ASSERT_EQUAL(cook.get_active_held_item(), cooked_egg, "The cook must be able to click food in a mounted pan")
 	TEST_ASSERT_EQUAL(length(pan.contents), 0, "Taking food from storage must empty the pan")
 	mounted_pan = fire.overlays[1]
 	TEST_ASSERT_EQUAL(length(mounted_pan.overlays), 0, "Emptying the pan must clear its food overlay")
-	TEST_ASSERT_EQUAL(cook.put_in_active_hand(cooked_egg), TRUE, "The cook must pick up the cooked egg")
 	fire.attackby(cooked_egg, cook)
 	TEST_ASSERT(cooked_egg in pan.contents, "Cooked food must be accepted back into the pan")
 	fire.MiddleClick(cook)
