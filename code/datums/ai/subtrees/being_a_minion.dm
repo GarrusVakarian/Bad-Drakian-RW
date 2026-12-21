@@ -92,7 +92,9 @@
 	var/delay = stair_follow_delay()
 	var/deadline = world.time + 12 SECONDS
 	while(world.time < deadline)
-		sleep(max(world.tick_lag, delay))
+		sleep(min(max(world.tick_lag, delay), deadline - world.time))
+		if(world.time >= deadline)
+			break
 		if(QDELETED(src) || following_stairs != route)
 			return
 		if(QDELETED(leader) || QDELETED(stairs) || client || stat || pulledby || !isturf(loc) || !is_following_leader(leader))
