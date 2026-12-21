@@ -266,6 +266,11 @@ SUBSYSTEM_DEF(garbage)
 	if(detail)
 		LAZYADD(trash.extra_details, detail)
 
+	var/visual_details
+	if(istype(to_delete, /atom/movable/flick_visual))
+		var/atom/movable/flick_visual/visual = to_delete
+		visual_details = " Source: [visual.visual_source], host: [visual.visual_host_type], icon state: [visual.icon_state], created at world [visual.visual_created_at], queued at [visual.gc_destroyed] ds."
+
 	del(to_delete)
 
 	tick = (TICK_USAGE-tick+((world.time-ticktime)/world.tick_lag*100))
@@ -277,7 +282,7 @@ SUBSYSTEM_DEF(garbage)
 	trash.hard_delete_time += elapsed_ms
 	if(elapsed_ms > GC_SLOW_MS && GLOB.world_qdel_log)
 		slow_hard_deletes++
-		log_qdel("Slow hard delete at world [ticktime], round [ticktime - SSticker?.round_start_time] ds: [type] took [elapsed_ms] ms.")
+		log_qdel("Slow hard delete at world [ticktime], round [ticktime - SSticker?.round_start_time] ds: [type] took [elapsed_ms] ms.[visual_details]")
 
 	if (tick > highest_del_tickusage)
 		highest_del_tickusage = tick

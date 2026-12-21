@@ -862,7 +862,7 @@ GLOBAL_VAR_INIT(pixel_diff_time, 1)
 		// The icon should not rotate.
 		attack_image.appearance_flags = APPEARANCE_UI
 
-		var/atom/movable/flick_visual/attack = A.flick_overlay_view(attack_image, 1 SECONDS)
+		var/atom/movable/flick_visual/attack = A.flick_overlay_view(attack_image, 1 SECONDS, "item attack")
 		var/matrix/copy_transform = new(transform)
 		var/x_sign = 0
 		var/y_sign = 0

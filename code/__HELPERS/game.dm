@@ -93,6 +93,10 @@
 /atom/movable/flick_visual
 	var/atom/movable/container = null
 	var/expiry_timer
+	// Keep only scalars. The container is detached long before a forced deletion.
+	var/visual_source
+	var/visual_host_type
+	var/visual_created_at
 
 /atom/movable/flick_visual/Destroy()
 	// Early removal would otherwise leave the visual in the global qdel callback.
@@ -105,7 +109,7 @@
 
 /// Takes the passed in MA/icon_state, mirrors it onto ourselves, and displays that in world for duration seconds
 /// Returns the displayed object, you can animate it and all, but you don't own it, we'll delete it after the duration
-/atom/proc/flick_overlay_view(mutable_appearance/display, duration)
+/atom/proc/flick_overlay_view(mutable_appearance/display, duration, visual_source = "other")
 	if(!display)
 		return null
 
@@ -120,6 +124,9 @@
 		passed_appearance.layer = layer + 0.1
 	// This is faster then pooling. I promise
 	var/atom/movable/flick_visual/visual = new()
+	visual.visual_source = visual_source
+	visual.visual_host_type = type
+	visual.visual_created_at = world.time
 	visual.appearance = passed_appearance
 	visual.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	// I hate /area

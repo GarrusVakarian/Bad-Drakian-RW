@@ -623,7 +623,7 @@
 	var/mutable_appearance/spin_appearance = build_spin_appearance(I, dir)
 	if(!spin_appearance)
 		return
-	var/atom/movable/flick_visual/spin = flick_overlay_view(spin_appearance, speed + 2)
+	var/atom/movable/flick_visual/spin = flick_overlay_view(spin_appearance, speed + 2, "weapon spin")
 	if(!spin)
 		return
 

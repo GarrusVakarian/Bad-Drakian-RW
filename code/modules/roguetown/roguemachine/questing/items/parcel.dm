@@ -47,7 +47,7 @@
 	if(!I)
 		return
 	I.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-	flick_overlay_view(I, 5 SECONDS)
+	flick_overlay_view(I, 5 SECONDS, "parcel")
 	invisibility = initial(invisibility)
 	QDEL_NULL(proximity_monitor)
 
