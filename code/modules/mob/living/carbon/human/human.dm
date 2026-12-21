@@ -1594,8 +1594,8 @@
 	if(saved_name && !CONFIG_GET(flag/force_random_names) && !is_banned_from(ckey, "Appearance") && !check_nameban(ckey) && client.blacklisted() != 1)
 		if(take_saved_name(saved_name, admin, prefs))
 			dna.real_name = real_name
-	publish_roleplay_ad(FALSE)
 	regenerate_icons()
+	publish_roleplay_ad(FALSE)
 	return TRUE
 
 /// real_name with saved_name in place of the saved name it was built from, keeping what roles added around it,

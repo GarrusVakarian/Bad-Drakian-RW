@@ -130,11 +130,15 @@
 		content += "<p>Tell people where to find you, what you're up to, how they can join in, or what kind of roleplay you're looking for.</p>"
 	else if(can_save)
 		content += "<p>Join the round to post a temporary ad. A permanent ad posts automatically when your selected character spawns.</p>"
-	if(length(GLOB.roleplay_ads))
-		for(var/mob_id in GLOB.roleplay_ads)
-			var/list/ad = GLOB.roleplay_ads[mob_id]
-			content += "<div class='rp-ad'>[ad["portrait"]][ad["content"]]</div>"
-	else
+	var/has_ads = FALSE
+	for(var/mob_id in GLOB.roleplay_ads)
+		var/list/ad = GLOB.roleplay_ads[mob_id]
+		var/datum/weakref/suspended = ad["suspended"]
+		if(suspended?.resolve() || ad["portrait_pending"])
+			continue
+		has_ads = TRUE
+		content += "<div class='rp-ad'>[ad["portrait"]][ad["content"]]</div>"
+	if(!has_ads)
 		content += "<div class='rp-ad'>No roleplay ads are currently listed.</div>"
 	content += "</div>"
 	return content.Join()
@@ -183,6 +187,10 @@
 		<div class='rp-description'>[ad_text]</div>[roleplay_tag_html(roleplay_ad_tags)]
 	</div>"}
 	var/list/ad = list("name" = real_name, "content" = card)
+	if(istype(loc, /mob/living/carbon/human/species/werewolf))
+		var/mob/living/carbon/human/species/werewolf/wolf = loc
+		if(wolf.stored_mob == src)
+			ad["suspended"] = WEAKREF(wolf)
 	LAZYSET(GLOB.roleplay_ads, mobid, ad)
 	update_roleplay_ad_portrait()
 	if(notify_viewers)
@@ -198,6 +206,14 @@
 	var/list/ad = GLOB.roleplay_ads?[mobid]
 	if(!ad || ad["name"] != real_name)
 		return
+	if(istype(src, /mob/living/carbon/human/species/familiar) || istype(src, /mob/living/carbon/human/species/werewolf))
+		var/sprite_key = roleplay_sprite_key()
+		if(!roleplay_form_portrait || roleplay_form_portrait["key"] != sprite_key)
+			ad["portrait_pending"] = TRUE
+			SScrediticons.queue_board_portrait(src)
+		else
+			ad["portrait"] = roleplay_form_portrait["html"]
+		return
 	// A mind can move between bodies with separate listings, including a werewolf's two forms.
 	var/mob/living/carbon/human/actor = get_shapeshift_actor()
 	if(!actor?.mind)
@@ -207,6 +223,77 @@
 		return
 	if(isnull(credit["board_portrait"]))
 		var/icon/headshot = SScrediticons.portrait_from_credit(credit, crop_to_upper_half = TRUE)
-		var/encoded = realm_headshot_has_pixels(headshot) ? icon2base64(headshot) : null
-		credit["board_portrait"] = encoded ? "<img class='rp-portrait' src='data:image/png;base64,[encoded]' alt=''>" : ""
+		credit["board_portrait"] = roleplay_portrait_html(headshot)
 	ad["portrait"] = credit["board_portrait"]
+
+/proc/roleplay_portrait_html(icon/headshot)
+	var/encoded = realm_headshot_has_pixels(headshot) ? icon2base64(headshot) : null
+	return encoded ? "<img class='rp-portrait' src='data:image/png;base64,[encoded]' alt=''>" : ""
+
+/// Alternate bodies have their own sprites and never write to their player's credits record.
+/mob/living/carbon/human/var/list/roleplay_form_portrait
+
+/mob/living/carbon/human/proc/roleplay_sprite_key()
+	return icon_state
+
+/mob/living/carbon/human/species/familiar/roleplay_sprite_key()
+	return "[familiar_icon_file]|[familiar_icon_state]|[atom_colours?[FIXED_COLOUR_PRIORITY]]"
+
+/// Use the credits renderer's crop for wolves. Small familiars can sit entirely below the midpoint.
+/mob/living/carbon/human/proc/render_roleplay_form_portrait()
+	if(istype(src, /mob/living/carbon/human/species/familiar))
+		var/mob/living/carbon/human/species/familiar/familiar = src
+		var/image/sprite = image(familiar.familiar_icon_file, icon_state = familiar.familiar_icon_state, dir = SOUTH)
+		sprite.color = atom_colours?[FIXED_COLOUR_PRIORITY]
+		var/icon/body = getFlatIcon(sprite, SOUTH, no_anim = TRUE)
+		if(!body)
+			return
+		var/scale = min(96 / body.Width(), 48 / body.Height())
+		var/w = max(1, round(body.Width() * scale))
+		var/h = max(1, round(body.Height() * scale))
+		body.Scale(w, h)
+		var/x_offset = FLOOR((96 - w) / 2, 1)
+		var/y_offset = FLOOR((48 - h) / 2, 1)
+		body.Crop(1 - x_offset, 1 - y_offset, 96 - x_offset, 48 - y_offset)
+		return body
+	if(!icon || !icon_state)
+		return
+	var/icon/headshot = crop_credit_headshot(icon(icon, icon_state, SOUTH, 1), src)
+	headshot?.Crop(1, 49, 96, 96)
+	return headshot
+
+/// One board sprite per tick, independent of the five-second credits cooldown.
+/datum/controller/subsystem/crediticons
+	var/list/board_portrait_queue = list()
+	var/board_worker_running = FALSE
+
+/datum/controller/subsystem/crediticons/proc/queue_board_portrait(mob/living/carbon/human/character)
+	if(QDELETED(character) || board_portrait_queue[character.mobid])
+		return
+	board_portrait_queue[character.mobid] = WEAKREF(character)
+	if(!board_worker_running)
+		board_worker_running = TRUE
+		INVOKE_ASYNC(src, PROC_REF(run_board_portrait_queue))
+
+/datum/controller/subsystem/crediticons/proc/run_board_portrait_queue()
+	while(length(board_portrait_queue))
+		var/id = board_portrait_queue[1]
+		var/datum/weakref/body_ref = board_portrait_queue[id]
+		var/mob/living/carbon/human/character = body_ref?.resolve()
+		var/list/ad = GLOB.roleplay_ads?[id]
+		if(character && ad?["portrait_pending"] && ad["name"] == character.real_name)
+			var/sprite_key = character.roleplay_sprite_key()
+			var/portrait = ""
+			try
+				portrait = roleplay_portrait_html(character.render_roleplay_form_portrait())
+			catch(var/exception/error)
+				log_runtime("Roleplay portrait generation failed: [error]")
+			ad = GLOB.roleplay_ads?[id]
+			if(portrait && !QDELETED(character) && ad?["portrait_pending"] && ad["name"] == character.real_name && sprite_key == character.roleplay_sprite_key())
+				character.roleplay_form_portrait = list("key" = sprite_key, "html" = portrait)
+				ad["portrait"] = portrait
+		// A failed render or rename must not leave the listing permanently hidden.
+		ad?.Remove("portrait_pending")
+		board_portrait_queue -= id
+		sleep(world.tick_lag)
+	board_worker_running = FALSE
