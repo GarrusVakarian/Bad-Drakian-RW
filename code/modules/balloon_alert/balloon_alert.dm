@@ -42,7 +42,9 @@
 	if(QDELETED(src) || !(client?.prefs?.floating_text_toggles & FLOATING_TEXT))
 		return FALSE
 	if(impact_part && (!hit_zone || check_zone(hit_zone) != impact_part.body_zone))
-		hit_zone = impact_part.body_zone
+		// A taur's shared limb includes both legs and feet as distinct hit locations.
+		if(impact_part.body_zone != BODY_ZONE_TAUR || !(hit_zone in impact_part.subtargets))
+			hit_zone = impact_part.body_zone
 	var/zone_name = zone_label ? capitalize(zone_label) : bodyzone2readablezone(hit_zone)
 	if(!zone_name && hit_zone == BODY_ZONE_TAUR)
 		zone_name = capitalize(parse_zone(hit_zone))

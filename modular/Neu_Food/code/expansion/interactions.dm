@@ -34,11 +34,10 @@
 	qdel(src)
 
 /obj/item/reagent_containers/powder/cornmeal/attackby(obj/item/attacking_item, mob/living/user, params)
-	if(istype(attacking_item, /obj/item/reagent_containers) && wet_for_kneading(attacking_item, user))
+	if(!water_added && istype(attacking_item, /obj/item/reagent_containers) && wet_for_kneading(attacking_item, user))
 		name = "wet cornmeal"
 		desc = "Golden, damp, and ready to be kneaded by hand."
 		color = "#d9d0cb"
-		water_added = TRUE
 		return TRUE
 	return ..()
 
@@ -61,10 +60,22 @@
 	update_cooktime(user)
 	to_chat(user, span_notice("Adding water, now it's time to work it by hand..."))
 	playsound(src, 'modular/Neu_Food/sound/splishy.ogg', 100, TRUE, -1)
-	if(!do_after(user, short_cooktime, target = src) || !water_source.reagents.has_reagent(/datum/reagent/water, 10))
+	if(!do_after(user, short_cooktime, target = src) || QDELETED(water_source) || !water_source.reagents?.has_reagent(/datum/reagent/water, 10))
+		return FALSE
+	if(!isturf(loc) || !(locate(/obj/structure/table) in loc) || !mark_wet())
 		return FALSE
 	water_source.reagents.remove_reagent(/datum/reagent/water, 10)
 	add_sleep_experience(user, /datum/skill/craft/cooking, user.STAINT * 0.8)
+	return TRUE
+
+/// Claim the dry ingredient after the delay, before spending water or awarding experience.
+/obj/item/reagent_containers/proc/mark_wet()
+	return FALSE
+
+/obj/item/reagent_containers/powder/cornmeal/mark_wet()
+	if(water_added)
+		return FALSE
+	water_added = TRUE
 	return TRUE
 
 /*	..................   Bulgur   ................... */
@@ -72,11 +83,23 @@
 	/// Whether water was added, making it ready to wash by hand.
 	var/water_added = FALSE
 
+/obj/item/reagent_containers/food/snacks/rogue/bulgur_raw/mark_wet()
+	if(water_added)
+		return FALSE
+	water_added = TRUE
+	return TRUE
+
+/obj/item/reagent_containers/food/snacks/rogue/bulgur_raw/has_preparation_interaction(obj/item/ingredient)
+	return (!water_added && ingredient.reagents?.has_reagent(/datum/reagent/water)) || ..()
+
+/obj/item/reagent_containers/food/snacks/rogue/bulgur_raw/get_food_preparation_state()
+	. = ..()
+	. += list(water_added)
+
 /obj/item/reagent_containers/food/snacks/rogue/bulgur_raw/attackby(obj/item/attacking_item, mob/living/user, params)
 	if(!water_added && istype(attacking_item, /obj/item/reagent_containers) && wet_for_kneading(attacking_item, user))
 		name = "wet bulgur"
 		color = "#d9d0cb"
-		water_added = TRUE
 		return TRUE
 	return ..()
 
@@ -362,6 +385,7 @@
 /*	..................   Drowsbane   ................... */
 /datum/reagent/poison/drowsbane
 	name = "drowsbane"
+	harmful = TRUE
 	description = "The searing essence of a small red mushroom. Dark elves should keep well away from it."
 	reagent_state = LIQUID
 	color = "#810e0e"
