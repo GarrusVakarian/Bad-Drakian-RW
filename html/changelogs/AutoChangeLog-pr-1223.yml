@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Paladins of the Ten and Inhumen can choose Warpriest for T2 Orthodox or Eclectic miracles, Missionary garb and an iron haubergeon in exchange for their hauberk and Heavy Armor Training. Warpriests start on Parry."
+  - bugfix: "Paladin Crusaders receive a greatweapon strap for their silver spear or silver greatflail, even when they also choose a regular spear."
