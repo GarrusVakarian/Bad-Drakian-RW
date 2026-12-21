@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Fixed vampire parasols repeatedly spamming chat with sunlight protection messages."
