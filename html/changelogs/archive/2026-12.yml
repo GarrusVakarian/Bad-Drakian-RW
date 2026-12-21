@@ -1619,3 +1619,8 @@
   - balance: Tinkerers now start with Expert Engineering.
   - map: "Moved Smollhill\u2019s stable leyline to the cobbled path and restored the\
       \ tree at its old spot."
+  - bugfix: Carrying someone on your shoulder with a tight grip now lets you move
+      as fast as with a soft grip.
+  - spellcheck: Fixed the ellipses in the shoulder and back lift messages.
+  - bugfix: NPCs and disconnected characters can no longer trigger wilderness ambushes.
+  - bugfix: The steel poleaxe and Saigasplitter now use Polearms instead of Axes.
