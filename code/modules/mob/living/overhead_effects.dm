@@ -87,7 +87,7 @@
 	appearance.pixel_x += x_offset + indicator_offset[1]
 	appearance.pixel_y += y_offset + indicator_offset[2]
 	appearance.appearance_flags = RESET_COLOR
-	var/atom/visual = flick_overlay_view(appearance, clear_time)
+	var/atom/visual = flick_overlay_view(appearance, clear_time, "overhead indicator")
 	if(soundin)
 		playsound(src, soundin, 100, FALSE, extrarange = -1, ignore_walls = FALSE)
 	return visual
