@@ -1498,3 +1498,11 @@
   - bugfix: Recipe icons now appear for matching recipes in the autosmither.
   - bugfix: "Player familiars now show \u201CFamiliar\u201D instead of \u201CUnassigned\u201D\
       \ on mouse-over."
+2026-12-21:
+  _Rarity:
+  - rscadd: Added cold-pot juicing, lemonade and bulk milling.
+  - bugfix: Fixed several frying pan, smoking, boiling and cooking interactions.
+  - bugfix: Fixed poisonous berries producing double poison when juiced.
+  - bugfix: Fixed honey extraction, wine aging and invalid drink preferences.
+  - image: Fixed inventory outlines appearing on food in frying pans and restored
+      the sliced tomato sprite.
