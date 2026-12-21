@@ -1554,3 +1554,7 @@
       Sheet.
   - qol: Champions of the Vale underlines your name and shows you your rank even outside
       the top 20, including past months.
+  - bugfix: Teleporting away from furniture now frees you and clears its occupied
+      state.
+  - bugfix: Leaving a meathook by teleport clears the hanging pose.
+  - balance: New Moon Spellblade now follows the standard Mercenary race rules.
