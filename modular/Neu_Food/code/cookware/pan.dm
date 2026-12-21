@@ -31,6 +31,15 @@
 	. = ..()
 	AddComponent(/datum/component/storage/concrete/grid/pan)
 
+/obj/item/cooking/pan/proc/is_mounted()
+	if(istype(loc, /obj/machinery/light/rogue/hearth))
+		var/obj/machinery/light/rogue/hearth/hearth = loc
+		return hearth.attachment == src
+	if(istype(loc, /obj/machinery/light/rogue/campfire))
+		var/obj/machinery/light/rogue/campfire/fire = loc
+		return fire.pan == src
+	return FALSE
+
 /obj/item/cooking/pan/update_icon()
 	. = ..()
 	if(istype(loc, /obj/machinery/light/rogue/hearth) || istype(loc, /obj/machinery/light/rogue/campfire))
@@ -44,6 +53,9 @@
 	for(var/obj/item/frying_item in contents)
 		rendered_content_appearances[REF(frying_item)] = frying_item.appearance
 		var/mutable_appearance/food_overlay = new(frying_item)
+		// The storage grid belongs on the inventory item only.
+		if(frying_item.storage_grid_underlay)
+			food_overlay.underlays -= frying_item.storage_grid_underlay.appearance
 		food_overlay.plane = FLOAT_PLANE
 		food_overlay.layer = FLOAT_LAYER
 		food_overlay.pixel_x = 0
