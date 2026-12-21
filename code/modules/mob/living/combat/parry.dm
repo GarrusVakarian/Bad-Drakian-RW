@@ -134,29 +134,18 @@
 		prob2defend = clamp(prob2defend, 5, 75) //Caps your max parry to 75 if using armor you're not trained in. Bad dexerity.
 		stamina_drained = stamina_drained + 5 //More stamina usage for not being trained in the armor you're using.
 
-	//Dual Wielding
-	var/defender_dualw
-	var/extradefroll
-
-	//Dual Wielder defense disadvantage
-	if(HAS_TRAIT(src, TRAIT_DUALWIELDER) && (istype(offhand, mainhand) || istype(mainhand, offhand)))
-		extradefroll = prob(prob2defend)
-		defender_dualw = TRUE
+	var/dual_penalty = 0
+	if(has_dual_wield_pair(mainhand, offhand))
+		dual_penalty = min(DUAL_WIELD_DEFENSE_PENALTY, prob2defend - 5)
+		prob2defend -= dual_penalty
 
 	if(client?.prefs.showrolls)
 		var/text = "Roll to parry... [prob2defend]%"
-		if(defender_dualw)
-			text += " Twice! Disadvantage! ([(prob2defend / 100) * (prob2defend / 100) * 100]%)"
-		to_chat(src, span_info("[text]"))
+		if(dual_penalty)
+			text += " (Dual Wielder, -[dual_penalty]%)"
+		to_chat(src, span_info(text))
 
-	var/parry_status = FALSE
-	if(defender_dualw)
-		if((prob(prob2defend) || ancestor_reroll(prob2defend)) && extradefroll)
-			parry_status = TRUE
-	else
-		if((prob(prob2defend) || ancestor_reroll(prob2defend)))
-			parry_status = TRUE
-
+	var/parry_status = prob(prob2defend) || ancestor_reroll(prob2defend)
 	if(parry_status)
 		if(intenty.masteritem)
 			if(intenty.masteritem.wbalance < WBALANCE_NORMAL && attacker.STASTR > STASTR) //enemy weapon is heavy, so get a bonus scaling on strdiff
