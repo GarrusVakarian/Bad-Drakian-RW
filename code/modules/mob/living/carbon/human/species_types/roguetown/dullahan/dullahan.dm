@@ -18,33 +18,7 @@
 
 	species_traits = list(EYECOLOR,HAIR,FACEHAIR,LIPS,STUBBLE,OLDGREY,MUTCOLORS)
 	default_features = MANDATORY_FEATURE_LIST
-	allowed_taur_types = list(
-		/obj/item/bodypart/taur/biglegs,
-		/obj/item/bodypart/taur/biglegsstanced,
-		/obj/item/bodypart/taur/otie,
-		/obj/item/bodypart/taur/canine,
-		/obj/item/bodypart/taur/venard,
-		/obj/item/bodypart/taur/drake,
-		/obj/item/bodypart/taur/dragon,
-		/obj/item/bodypart/taur/noodle,
-		/obj/item/bodypart/taur/horse,
-		/obj/item/bodypart/taur/goat,
-		/obj/item/bodypart/taur/deer,
-		/obj/item/bodypart/taur/redpanda,
-		/obj/item/bodypart/taur/bunny,
-		/obj/item/bodypart/taur/rat,
-		/obj/item/bodypart/taur/skunk,
-		/obj/item/bodypart/taur/kitsune,
-		/obj/item/bodypart/taur/feline,
-		/obj/item/bodypart/taur/snep,
-		/obj/item/bodypart/taur/tiger,
-		/obj/item/bodypart/taur/spider,
-		/obj/item/bodypart/taur/centipede,
-		/obj/item/bodypart/taur/sloog,
-		/obj/item/bodypart/taur/ant,
-		/obj/item/bodypart/taur/wasp,
-		/obj/item/bodypart/taur/insect,
-	)
+	allowed_taur_types = WILDKIN_TAUR_TYPES
 
 	inherent_traits = list(TRAIT_EASYDECAPITATION, TRAIT_NOHUNGER, TRAIT_NOBREATH, TRAIT_ZOMBIE_IMMUNE) //Given the deathless traits inherently as part of their nature as pseudo-undead.
 	use_skintones = 1
