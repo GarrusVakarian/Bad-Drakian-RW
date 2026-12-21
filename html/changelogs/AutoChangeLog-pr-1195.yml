@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Needles can once again repair belts, satchels, whips, sheaths and other sewable items."
