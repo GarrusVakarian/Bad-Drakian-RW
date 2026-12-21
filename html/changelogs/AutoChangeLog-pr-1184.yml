@@ -1,4 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Weak intent now reduces bite and chewing damage by 80%."

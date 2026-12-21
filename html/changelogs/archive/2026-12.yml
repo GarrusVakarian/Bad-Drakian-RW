@@ -1506,3 +1506,6 @@
   - bugfix: Fixed honey extraction, wine aging and invalid drink preferences.
   - image: Fixed inventory outlines appearing on food in frying pans and restored
       the sliced tomato sprite.
+  - bugfix: Needles can once again repair belts, satchels, whips, sheaths and other
+      sewable items.
+  - bugfix: Weak intent now reduces bite and chewing damage by 80%.
