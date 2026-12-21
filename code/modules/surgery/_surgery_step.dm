@@ -188,6 +188,9 @@
 		return FALSE
 
 	var/bodypart_flags = bodypart.get_surgery_flags()
+	// Ooze tissue needs no sawing. Only apply this to surgery, not actual wounds.
+	if(isooze(bodypart.owner))
+		bodypart_flags |= SURGERY_BROKEN
 	if((surgery_flags & bodypart_flags) != surgery_flags)
 		return FALSE
 	if((surgery_flags_blocked & bodypart_flags))

@@ -194,6 +194,9 @@
 			if(user.loc == target.loc)
 				return FALSE
 			else
+				if(istype(target, /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering))
+					var/datum/status_effect/debuff/deadite_grace/grace = target.has_status_effect(/datum/status_effect/debuff/deadite_grace)
+					grace?.end_on_player_attack(user)
 				user.do_attack_animation(target, ATTACK_EFFECT_DISARM)
 				playsound(target, 'sound/combat/shove.ogg', 100, TRUE, -1)
 
@@ -349,6 +352,9 @@
 		to_chat(user, span_warning("I'm too close to get a good kick in."))
 		return FALSE
 	else
+		if(istype(target, /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering))
+			var/datum/status_effect/debuff/deadite_grace/grace = target.has_status_effect(/datum/status_effect/debuff/deadite_grace)
+			grace?.end_on_player_attack(user)
 		user.do_attack_animation(target, ATTACK_EFFECT_DISARM)
 		playsound(target, 'sound/combat/hits/kick/kick.ogg', 100, TRUE, -1)
 

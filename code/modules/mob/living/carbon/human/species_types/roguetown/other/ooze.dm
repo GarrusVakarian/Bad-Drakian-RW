@@ -1,6 +1,8 @@
 /datum/species/ooze
 	name = "Ooze"
 	id = "ooze"
+	/// Only the appearance survives severance. Equipment stays on the discarded limb.
+	var/list/lost_taur
 	race_groups = list("Construct")
 	desc = "<b>Ooze</b><br>\
 	In the dungeons and ruins of the duchy of Rockhill, corpses both ancient and fresh litter the ground. \
@@ -14,7 +16,7 @@
 
 
 	default_color = "79F299"
-	species_traits = list(EYECOLOR,HAIR,FACEHAIR,LIPS,STUBBLE,OLDGREY,MUTCOLORS,INVISBLOOD)
+	species_traits = list(EYECOLOR,HAIR,FACEHAIR,LIPS,STUBBLE,OLDGREY,MUTCOLORS)
 	default_features = MANDATORY_FEATURE_LIST
 	use_skintones = FALSE
 	possible_ages = ALL_AGES_LIST
@@ -43,7 +45,8 @@
 		)
 	race_bonus = list(STAT_CONSTITUTION = 1, STAT_WILLPOWER = 1, STAT_INTELLIGENCE = -1)
 	inherent_traits = list(
-						TRAIT_NOBREATH,
+						TRAIT_WATERBREATHING,
+						TRAIT_NOFALLDAMAGE2,
 						TRAIT_ZOMBIE_IMMUNE,
 						TRAIT_EASYDISMEMBER,
 						TRAIT_REGROW_LIMBS,
@@ -161,7 +164,7 @@
 	organs = list(
 		ORGAN_SLOT_BRAIN = /obj/item/organ/brain/ooze,
 		ORGAN_SLOT_HEART = /obj/item/organ/heart/ooze,
-//		ORGAN_SLOT_LUNGS = /obj/item/organ/lungs/ooze,
+		ORGAN_SLOT_LUNGS = /obj/item/organ/lungs/ooze,
 		ORGAN_SLOT_EYES = /obj/item/organ/eyes/ooze,
 		ORGAN_SLOT_EARS = /obj/item/organ/ears,
 		ORGAN_SLOT_TONGUE = /obj/item/organ/tongue/wild_tongue/ooze,
@@ -171,32 +174,56 @@
 
 ////// ORGAN SPRITES, provided by VelSlime
 /obj/item/organ/brain/ooze
+	desc = "A dense knot of concentrated ooze, serving as the central processing hub for the creature's thoughts, memories, and instincts. Despite its seemingly primitive composition, it is capable of remarkably complex cognition."
 	name = "Ooze Neural Core"
 	icon = 'modular_ochrevalley/icons/obj/velslime.dmi'
 	organ_flags = ORGAN_ORGANIC
 	decoy_override = TRUE
 
+/obj/item/organ/lungs/ooze
+	name = "Ooze Breathing Sac"
+	icon = 'modular_ochrevalley/icons/obj/velslime.dmi'
+	icon_state = "liver" //No lungs sprite, re-using the liver sprite instead.
+	desc = "A porous, gelatinous sac that absorbs and processes gases through its permeable membrane. Its internal structure constantly shifts and contracts to facilitate respiration."
+	organ_flags = ORGAN_ORGANIC
+
 /obj/item/organ/heart/ooze
+	desc = "A pulsing mass of dense, viscous fluid that circulates nutrients and vital compounds throughout the body. Its rhythmic contractions keep the creature's amorphous form alive and cohesive."
 	name = "Ooze Fluid Pump"
+	icon_state = "heart"
 	icon = 'modular_ochrevalley/icons/obj/velslime.dmi'
 	organ_flags = ORGAN_ORGANIC
 
+// The pump uses a single sprite whether beating or stopped.
+/obj/item/organ/heart/ooze/update_icon()
+	icon_state = initial(icon_state)
+
+/obj/item/organ/heart/ooze/prepare_eat(mob/living/carbon/human/user)
+	var/obj/item/reagent_containers/food/snacks/organ/snack = ..()
+	snack.icon_state = initial(icon_state)
+	return snack
+
 /obj/item/organ/eyes/ooze
-	name = "Ooze Occular Sensors"
+	desc = "Clusters of light-sensitive cells suspended within a translucent gelatinous membrane. They allow the creature to perceive its surroundings, though their appearance bears little resemblance to conventional eyes."
+	name = "Ooze Ocular Sensors"
 	icon = 'modular_ochrevalley/icons/obj/velslime.dmi'
 	organ_flags = ORGAN_ORGANIC
 
 /obj/item/organ/tongue/wild_tongue/ooze
+	desc = "A small collection of specialized sensory cells capable of detecting and distinguishing a wide variety of tastes."
 	name = "Ooze Taste Buds"
+	icon_state = "tongue"
 	icon = 'modular_ochrevalley/icons/obj/velslime.dmi'
 	organ_flags = ORGAN_ORGANIC
 
 /obj/item/organ/stomach/ooze
+	desc = "A remarkably elastic chamber capable of dissolving and breaking down ingested matter within a bath of digestive fluids. Its walls continually reshape themselves to accommodate whatever the creature happens to consume."
 	name = "Ooze Digestive Chamber"
 	icon = 'modular_ochrevalley/icons/obj/velslime.dmi'
 	organ_flags = ORGAN_ORGANIC
 
 /obj/item/organ/liver/ooze
+	desc = "A dense, sponge-like organelle responsible for filtering harmful substances and processing toxins throughout the body."
 	name = "Ooze Detoxification Organelle"
 	icon = 'modular_ochrevalley/icons/obj/velslime.dmi'
 	organ_flags = ORGAN_ORGANIC
@@ -205,24 +232,40 @@
 	return TRUE
 
 /datum/species/ooze/intercept_death(mob/living/carbon/human/human, gibbed)
+	// Gibbing and dusting delete the body a suffering blob would need to restore.
+	if(gibbed)
+		return FALSE
 	if(HAS_TRAIT(human, TRAIT_OOZE_SUFFERING))
 		return istype(human.loc, /obj/shapeshift_holder/ooze_death)
 	if(istype(human.loc, /obj/shapeshift_holder))
 		var/obj/shapeshift_holder/old_form = human.loc
 		old_form.restore()
+	var/datum/component/amorphous_landing/landing = human.GetComponent(/datum/component/amorphous_landing)
+	if(landing?.is_landing)
+		landing.restore_landing_sprite()
 	var/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/shape = new(human.loc)
 	shape.color = "#[human.dna.features["mcolor"]]"
 	new /obj/shapeshift_holder/ooze_death(shape, human)
 	shape.name = "[human]"
+	if(shape.mind)
+		shape.apply_status_effect(/datum/status_effect/debuff/deadite_grace/ooze)
 	return TRUE
 
 /datum/species/ooze/on_species_gain(mob/living/carbon/C, datum/species/old_species, datum/preferences/pref_load)
 	. = ..()
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	if(ishuman(C))
+		var/datum/action/cooldown/regrow_limb/regrowth = new()
+		regrowth.Grant(C)
+		C.AddSpell(new /obj/effect/proc_holder/spell/self/oozing)
 
 /datum/species/ooze/on_species_loss(mob/living/carbon/human/C, datum/species/new_species, pref_load)
 	. = ..()
 	UnregisterSignal(C, COMSIG_MOB_SAY)
+	C.RemoveSpell(/obj/effect/proc_holder/spell/self/oozing)
+	for(var/datum/action/cooldown/regrow_limb/regrowth in C.actions)
+		qdel(regrowth)
+	qdel(C.GetComponent(/datum/component/amorphous_landing))
 
 //SLIME FORM WOOO
 
@@ -239,7 +282,7 @@
 	convert_damage = FALSE
 	do_gib = FALSE
 	/// Cooldown applied when the blob form is killed, instead of the normal recharge_time.
-	var/death_recharge_time = 30 SECONDS
+	var/death_recharge_time = 120 SECONDS
 
 /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/transformed
 	melee_damage_lower = 9
@@ -258,25 +301,63 @@
 /obj/shapeshift_holder/ooze_blob/shapeDeath()
 	var/obj/effect/proc_holder/spell/targeted/shapeshift/ooze/blob_spell = source
 	if(blob_spell)
-		blob_spell.charge_counter = blob_spell.recharge_time - blob_spell.death_recharge_time
+		// Set the fixed penalty after start_recharge recalculates the normal cooldown.
 		blob_spell.start_recharge()
+		blob_spell.charge_counter = blob_spell.recharge_time - blob_spell.death_recharge_time
 	return ..()
 
 /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering
 	name = "suffering ooze"
-	melee_damage_lower = 1
-	melee_damage_upper = 1
+	health = 200
+	maxHealth = 200
+	melee_damage_lower = 0
+	melee_damage_upper = 0
 	del_on_deaggro = null
 	defprob = 70
 	move_to_delay = 20
 	STASTR = 2
 	STASPD = 2
 
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/Initialize(mapload)
+	. = ..()
+	ADD_TRAIT(src, TRAIT_PACIFISM, INNATE_TRAIT)
+	ADD_TRAIT(src, TRAIT_SPELLCOCKBLOCK, INNATE_TRAIT)
+
+// Block the inherited chomp, including its knockdown and breath damage.
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/AttackingTarget()
+	return FALSE
+
+// Spell actions have no clicked target, including spells that bypass ordinary silence.
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/can_perform_combat_action(atom/target)
+	return !isnull(target) && !isliving(target) && ..()
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/attackby(obj/item/tool, mob/user, params)
+	if(!istype(tool, /obj/item/reagent_containers/lux))
+		return ..()
+	var/datum/surgery_step/absorb_lux/step = locate() in GLOB.surgery_steps
+	step.try_op(user, src, null, tool)
+	return TRUE
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/UnarmedAttack(atom/A)
+	if(!istype(A, /obj/item/reagent_containers/lux))
+		return ..()
+	var/datum/surgery_step/absorb_lux/step = locate() in GLOB.surgery_steps
+	return step.try_op(src, src, null, A)
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/fully_heal(admin_revive = FALSE, break_restraints = FALSE)
+	. = ..()
+	if(admin_revive)
+		var/obj/shapeshift_holder/ooze_death/H = get_ooze_revival_holder()
+		var/mob/living/carbon/human/body = H?.stored
+		body?.regrow_missing_limb(BODY_ZONE_TAUR)
+
 /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/revive(full_heal = FALSE, admin_revive = FALSE, bypass_foreign_brain_check = FALSE)
 	var/obj/shapeshift_holder/ooze_death/H = get_ooze_revival_holder()
 	if(!H)
 		return FALSE
-	var/mob/living/body = H.stored
+	var/mob/living/carbon/human/body = H.stored
+	if(full_heal && admin_revive)
+		body.regrow_missing_limb(BODY_ZONE_TAUR)
 	H.restore(death = FALSE)
 	return !QDELETED(body) && body.loc != H && !body.notransform && body.stat != DEAD
 
@@ -324,6 +405,7 @@
 /obj/shapeshift_holder/ooze_death
 	/// Collapse time for miracles that only restore a recently lost life.
 	var/collapsed_at
+	var/absorbing_lux = FALSE
 
 /obj/shapeshift_holder/ooze_death/Initialize(mapload,mob/living/caster)
 	if(!caster)
@@ -338,7 +420,7 @@
 		stored.mind.transfer_to(shape)
 	stored.forceMove(src)
 	stored.notransform = TRUE
-	shape.visible_message(span_warning("[stored] has lost their form, they are vulnerable and near death."),span_warningbig("You have been near killed, you can no longer maintain your form. You will need to be revived to return to your humen form."))
+	shape.visible_message(span_warning("[stored] has lost their form, they are vulnerable and near death."),span_warningbig("In a last ditch effort to keep me alive, my body has regressed into a primal, pure state. I can regain my form by clicking purified lux on the ground within reach, or I can have someone feed it to me. I cannot absorb lux while I have Revival Sickness."))
 	playsound(shape.loc, pick('sound/combat/gib (1).ogg','sound/combat/gib (2).ogg'), 200, FALSE, 3)
 	slink = soullink(/datum/soullink/shapeshift, stored , shape)
 	slink.source = src
@@ -371,6 +453,7 @@
 	if(shape && shape.mind)
 		shape.mind?.transfer_to(stored)
 	stored.revive(full_heal = TRUE, admin_revive = FALSE)
+	stored.set_nutrition(200)
 	to_chat(stored, span_notice("Bug notice: If you can no longer see emotes, move to a different z level and back (up/down a level). This is a known bug."))
 	stored.Knockdown(200)
 	stored.Stun(200)
@@ -397,12 +480,310 @@
 	miracle = FALSE
 
 /obj/effect/proc_holder/spell/self/oozing/cast(list/targets, mob/user = usr)
-	if(!ishuman(user))
+	if(!isooze(user))
 		return
 
 	var/mob/living/carbon/human/H = user
 	to_chat(H, span_info("You start considering what to change about yourself..."))
-	if(do_after(H, 2 SECONDS))
+	if(do_after(H, 2 SECONDS) && !QDELETED(src) && isooze(H))
 		perform_mirror_transform(H)
 	return
 //End BD edit
+
+/datum/species/ooze/regenerate_icons(mob/living/carbon/human/H)
+	var/datum/component/amorphous_landing/landing = H.GetComponent(/datum/component/amorphous_landing)
+	if(!landing || !landing.is_landing)
+		return FALSE
+	H.cut_overlays()
+	H.icon = 'modular_ochrevalley/icons/mob/ooze_blob.dmi'
+	H.icon_state = "ooze_dead"
+	H.color = "#[H.dna.features["mcolor"]]"
+	return TRUE
+
+/mob/living/carbon/human/onZImpact(turf/T, levels)
+	if(!isooze(src) || HAS_TRAIT(src, TRAIT_DEADITE))
+		return ..()
+	if(!isgroundlessturf(T))
+		var/datum/component/amorphous_landing/landing = LoadComponent(/datum/component/amorphous_landing)
+		landing.amorphous_landing(levels)
+
+/datum/component/amorphous_landing
+	var/landing_timer
+	var/is_landing = FALSE
+	var/original_icon
+	var/original_icon_state
+	var/original_color
+	var/original_rotate_on_lying
+
+/datum/component/amorphous_landing/Initialize()
+	. = ..()
+	if(!ishuman(parent))
+		return COMPONENT_INCOMPATIBLE
+
+/datum/component/amorphous_landing/Destroy()
+	if(is_landing)
+		restore_landing_sprite()
+	return ..()
+
+/datum/component/amorphous_landing/proc/amorphous_landing(levels)
+	var/mob/living/carbon/human/owner = parent
+	if(!owner)
+		return
+	var/fall_levels = max(levels - 1, 1) // zImpact starts at level 1 and increments before the first drop.
+	var/landing_duration = min(fall_levels * 5 SECONDS, 15 SECONDS)
+	var/has_acrobatics = HAS_TRAIT(owner, TRAIT_LEAPER)
+	if(has_acrobatics)
+		landing_duration /= 2
+	if(landing_timer)
+		deltimer(landing_timer)
+	else
+		RegisterSignal(owner, COMSIG_LIVING_OVERLAYS_APPLIED, PROC_REF(hide_landing_overlays))
+		original_icon = owner.icon
+		original_icon_state = owner.icon_state
+		original_color = owner.color
+		original_rotate_on_lying = owner.rotate_on_lying
+		if(original_rotate_on_lying)
+			var/matrix/landing_transform = matrix(owner.transform)
+			landing_transform.TurnTo(owner.lying_prev, 0)
+			owner.transform = landing_transform
+			owner.rotate_on_lying = FALSE
+
+	is_landing = TRUE
+	owner.Stun(landing_duration, ignore_canstun = TRUE)
+	owner.regenerate_icons()
+	owner.visible_message(
+		span_warning("[owner] splats against the ground, flattening into a puddle of ooze!"),
+		span_warning("I splat against the ground, my body flattening!"),
+	)
+	if(isturf(owner.loc))
+		playsound(owner.loc, "bodyfall", 100, TRUE)
+	playsound(owner.loc, 'sound/magic/splat.ogg', 50, TRUE)
+	landing_timer = addtimer(CALLBACK(src, PROC_REF(finish_landing)), landing_duration, TIMER_STOPPABLE)
+
+/datum/component/amorphous_landing/proc/hide_landing_overlays(mob/living/source)
+	SIGNAL_HANDLER
+	source.cut_overlays()
+
+/datum/component/amorphous_landing/proc/finish_landing()
+	landing_timer = null
+	restore_landing_sprite()
+	var/mob/living/carbon/human/owner = parent
+	if(!owner)
+		return
+	owner.visible_message(
+		span_notice("[owner]'s body reforms, taking shape once more."),
+		span_notice("My body slowly reforms, taking shape once more."),
+	)
+	playsound(owner.loc, 'sound/magic/slimesquish.ogg', 50, TRUE)
+	owner.Knockdown(2 SECONDS, ignore_canstun = TRUE)
+
+/datum/component/amorphous_landing/proc/restore_landing_sprite()
+	var/mob/living/carbon/human/owner = parent
+	if(landing_timer)
+		deltimer(landing_timer)
+		landing_timer = null
+	is_landing = FALSE
+	if(!owner)
+		return
+	UnregisterSignal(owner, COMSIG_LIVING_OVERLAYS_APPLIED)
+	if(original_rotate_on_lying)
+		var/matrix/restored_transform = matrix(owner.transform)
+		if(!owner.dna?.species?.custom_rotation_icon)
+			restored_transform.TurnTo(0, owner.lying_prev)
+		owner.transform = restored_transform
+		owner.rotate_on_lying = original_rotate_on_lying
+	original_rotate_on_lying = null
+	owner.icon = original_icon
+	owner.icon_state = original_icon_state
+	owner.color = original_color
+	original_icon = null
+	original_icon_state = null
+	original_color = null
+	if(!QDELETED(owner))
+		owner.regenerate_icons()
+
+/mob/living/carbon/proc/limb_regrowth_zones()
+	var/static/list/ordinary_zones = list(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_R_LEG, BODY_ZONE_L_LEG)
+	var/static/list/taur_zones = list(BODY_ZONE_R_ARM, BODY_ZONE_L_ARM, BODY_ZONE_TAUR)
+	var/datum/species/ooze/slime = dna?.species
+	return istype(slime) && slime.lost_taur ? taur_zones : ordinary_zones
+
+/mob/living/carbon/proc/regrow_missing_limb(zone)
+	if(get_bodypart(zone))
+		return FALSE
+	if(zone != BODY_ZONE_TAUR)
+		return regenerate_limb(zone)
+	var/datum/species/ooze/slime = dna?.species
+	if(!istype(slime) || !slime.lost_taur || get_bodypart(BODY_ZONE_L_LEG) || get_bodypart(BODY_ZONE_R_LEG))
+		return FALSE
+	var/list/appearance_data = slime.lost_taur
+	var/taur_path = appearance_data["type"]
+	var/obj/item/bodypart/taur/lower_body = new taur_path()
+	lower_body.taur_color = appearance_data["color"]
+	lower_body.taur_markings = appearance_data["secondary"]
+	lower_body.taur_tertiary = appearance_data["tertiary"]
+	lower_body.markings = appearance_data["markings"]
+	lower_body.attach_limb(src, TRUE)
+	update_mobility()
+	regenerate_icons()
+	return get_bodypart(BODY_ZONE_TAUR) == lower_body
+
+/datum/action/cooldown/regrow_limb
+	name = "Regrow Limb"
+	desc = "Spend 250 nutrition and 15 seconds to regrow a missing arm or leg."
+	icon_icon = 'icons/mob/actions/roguespells.dmi'
+	button_icon_state = "heal"
+	check_flags = AB_CHECK_CONSCIOUS|AB_CHECK_STUN
+
+	var/is_regrowing = FALSE
+	var/sound_timer
+
+/datum/action/cooldown/regrow_limb/Activate(atom/target)
+	var/mob/living/carbon/ooze = owner
+	if(!istype(ooze) || !HAS_TRAIT(ooze, TRAIT_REGROW_LIMBS))
+		return FALSE
+	if(is_regrowing)
+		to_chat(ooze, span_warning("I am already reshaping my body."))
+		return FALSE
+	if(ooze.nutrition <= NUTRITION_LEVEL_STARVING)
+		to_chat(ooze, span_warning("I am too starved to regrow a limb."))
+		return FALSE
+	if(ooze.nutrition <= 250)
+		to_chat(ooze, span_warning("I need more nutrition to regrow a limb."))
+		return FALSE
+
+	var/list/missing_limb_options = list()
+	for(var/limb_zone in ooze.limb_regrowth_zones())
+		if(ooze.get_bodypart(limb_zone))
+			continue
+		var/limb_name = limb_zone == BODY_ZONE_TAUR ? "lower body" : LOWER_TEXT(bodyzone2readablezone(limb_zone))
+		missing_limb_options[limb_name] = limb_zone
+	if(!length(missing_limb_options))
+		to_chat(ooze, span_warning("I have no missing limbs to regrow."))
+		return FALSE
+
+	is_regrowing = TRUE
+	var/selected_limb_name = tgui_input_list(ooze, "Which limb should I regrow?", name, missing_limb_options)
+	if(QDELETED(src))
+		return FALSE
+	is_regrowing = FALSE
+	if(!selected_limb_name || QDELETED(ooze) || owner != ooze || !IsAvailable() || !HAS_TRAIT(ooze, TRAIT_REGROW_LIMBS))
+		return FALSE
+	var/selected_limb_zone = missing_limb_options[selected_limb_name]
+	if(!selected_limb_zone || ooze.get_bodypart(selected_limb_zone))
+		to_chat(ooze, span_warning("That limb has already been restored."))
+		return FALSE
+	is_regrowing = TRUE
+	ooze.visible_message(
+		span_notice("[ooze] begins reshaping [ooze.p_their()] body to regrow [ooze.p_their()] [selected_limb_name]..."),
+		span_notice("I begin reshaping my body to regrow my [selected_limb_name]..."),
+	)
+	play_regrowth_sound()
+	var/completed = do_after(ooze, 15 SECONDS, target = ooze)
+	if(QDELETED(src))
+		return FALSE
+	if(sound_timer)
+		deltimer(sound_timer)
+		sound_timer = null
+	is_regrowing = FALSE
+	if(!completed)
+		if(!QDELETED(ooze) && HAS_TRAIT(ooze, TRAIT_REGROW_LIMBS))
+			ooze.visible_message(
+				span_notice("[ooze] stops reshaping [ooze.p_their()] body."),
+				span_notice("I stop reshaping my body."),
+			)
+		return FALSE
+
+	if(QDELETED(ooze) || owner != ooze || !HAS_TRAIT(ooze, TRAIT_REGROW_LIMBS))
+		return FALSE
+	if(!IsAvailable())
+		return FALSE
+	if(ooze.nutrition <= NUTRITION_LEVEL_STARVING)
+		to_chat(ooze, span_warning("I became too starved to finish regrowing my limb."))
+		return FALSE
+	if(ooze.nutrition <= 250)
+		to_chat(ooze, span_warning("I no longer have enough nutrition to finish regrowing my limb."))
+		return FALSE
+	if(ooze.get_bodypart(selected_limb_zone))
+		to_chat(ooze, span_warning("That limb has already been restored."))
+		return FALSE
+	if(!(selected_limb_zone in ooze.limb_regrowth_zones()) || !ooze.regrow_missing_limb(selected_limb_zone))
+		to_chat(ooze, span_warning("I cannot regrow that limb right now."))
+		return FALSE
+
+	ooze.adjust_nutrition(-250)
+	playsound(ooze.loc, 'sound/magic/slimesquish.ogg', 50, TRUE)
+	ooze.visible_message(
+		span_notice("[ooze]'s [selected_limb_name] finishes regrowing."),
+		span_notice("My [selected_limb_name] finishes regrowing."),
+	)
+	return TRUE
+
+/datum/action/cooldown/regrow_limb/proc/play_regrowth_sound()
+	if(!is_regrowing || QDELETED(owner) || !HAS_TRAIT(owner, TRAIT_REGROW_LIMBS))
+		return
+	playsound(owner.loc, 'sound/foley/gross.ogg', 50, TRUE)
+	sound_timer = addtimer(CALLBACK(src, PROC_REF(play_regrowth_sound)), 2 SECONDS, TIMER_STOPPABLE)
+
+/atom/movable/screen/alert/status_effect/debuff/deadite_grace/ooze
+	name = "Amorphous Grace"
+	desc = "My collapsing body is protected for a short time. Being attacked by another player ends this protection."
+
+// Share the Deadite status ID so the same PvP checks can remove either form of grace.
+/datum/status_effect/debuff/deadite_grace/ooze
+	alert_type = /atom/movable/screen/alert/status_effect/debuff/deadite_grace/ooze
+	examine_text = null
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/attacked_by(obj/item/I, mob/living/user)
+	if(I.force_dynamic > 0 && I.damtype != STAMINA)
+		var/datum/status_effect/debuff/deadite_grace/grace = has_status_effect(/datum/status_effect/debuff/deadite_grace)
+		grace?.end_on_player_attack(user)
+	return ..()
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/attack_hand(mob/living/carbon/human/M)
+	if(M.used_intent?.type == INTENT_HARM && !HAS_TRAIT(M, TRAIT_PACIFISM))
+		var/datum/status_effect/debuff/deadite_grace/grace = has_status_effect(/datum/status_effect/debuff/deadite_grace)
+		grace?.end_on_player_attack(M)
+	return ..()
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/attack_animal(mob/living/simple_animal/M)
+	if(!M.swinging && M.melee_damage_upper > 0 && !HAS_TRAIT(M, TRAIT_PACIFISM))
+		var/datum/status_effect/debuff/deadite_grace/grace = has_status_effect(/datum/status_effect/debuff/deadite_grace)
+		grace?.end_on_player_attack(M)
+	return ..()
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/death(gibbed)
+	. = ..()
+	if(!QDELETED(src))
+		qdel(GetComponent(/datum/component/deadite_animal_reanimation))
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/proc/visible_profile(mob/viewer)
+	var/obj/shapeshift_holder/ooze_death/H = get_ooze_revival_holder()
+	var/mob/living/carbon/human/body = H?.stored
+	if(!body || !ismob(viewer))
+		return
+	if(!isobserver(viewer) && !client?.prefs?.masked_examine && (body.get_face_name() != body.real_name || HAS_TRAIT(viewer, TRAIT_PROSOPAGNOSIA)))
+		return
+	return body
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/examine(mob/user)
+	. = ..()
+	if(has_status_effect(/datum/status_effect/debuff/deadite_grace))
+		. += span_warning("Their shifting form is briefly protected.")
+	var/mob/living/carbon/human/body = visible_profile(user)
+	if(!body)
+		return
+	if(body.flavortext || body.headshot_link || body.ooc_notes)
+		. += "<a href='?src=[REF(src)];task=ooze_profile;'>Examine closer</a>"
+	if(user.client?.prefs.chatheadshot && valid_headshot_link(body, body.headshot_link, TRUE))
+		. += body.chat_headshot_markup()
+
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/Topic(href, list/href_list)
+	if(href_list["task"] != "ooze_profile")
+		return ..()
+	var/mob/living/carbon/human/body = visible_profile(usr)
+	if(!body || !usr.client || (!isobserver(usr) && !(src in view(usr))))
+		return
+	var/datum/examine_panel/panel = new(body)
+	panel.viewing = usr
+	panel.ui_interact(usr)
