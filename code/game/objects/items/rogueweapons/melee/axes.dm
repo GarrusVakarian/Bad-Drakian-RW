@@ -730,7 +730,6 @@
 	damfactor = 1.2
 
 /obj/item/rogueweapon/greataxe/poleaxe
-	associated_skill = /datum/skill/combat/polearms
 	possible_item_intents = POLEAXE_STOCK_INTENTS
 	gripped_intents = POLEAXE_STOCK_GRIPPED_INTENTS
 	name = "poleaxe"
@@ -754,7 +753,7 @@
 	barbaric_trainable = uses_stock_poleaxe_kit()
 	// The master's skill and the master's intents go together. No master skill unless using master intents.
 	if(barbaric_trainable)
-		AddComponent(/datum/component/skill_blessed, TRAIT_BARBARICFIGHTER, /datum/skill/combat/polearms, SKILL_LEVEL_EXPERT)
+		AddComponent(/datum/component/skill_blessed, TRAIT_BARBARICFIGHTER, associated_skill, SKILL_LEVEL_EXPERT)
 
 /// Whether this poleaxe is still a plain poleaxe.
 /obj/item/rogueweapon/greataxe/poleaxe/proc/uses_stock_poleaxe_kit()
@@ -807,7 +806,6 @@
 	minstr = 12
 	max_blade_int = 350
 	max_integrity = 150 // compensates for the potential of using it to parry without actually using blunt parry integrity loss
-	associated_skill = /datum/skill/combat/polearms // yes it is located in the axe folder and uses axe subtypes it is a polearm
 	is_silver = TRUE
 	smeltresult = /obj/item/ingot/silver
 
@@ -829,7 +827,6 @@
 	minstr = 12
 	max_blade_int = 350
 	max_integrity = 150 // compensates for the potential of using it to parry without actually using blunt parry integrity loss
-	associated_skill = /datum/skill/combat/polearms // yes it is located in the axe folder and uses axe subtypes it is a polearm
 	is_silver = TRUE
 	smeltresult = /obj/item/ingot/silverblessed
 
@@ -882,7 +879,6 @@
 	AddComponent(/datum/component/cursed_item, TRAIT_HORDE, "AXE", "RENDERED ASUNDER")
 
 /obj/item/rogueweapon/greataxe/poleaxe/saigasplitter
-	associated_skill = /datum/skill/combat/axes
 	name = "\"Saigasplitter\""
 	desc = "A crude fusion of different arms - \
 	the length of the weapon resembles a Naledian staff, stripped of gold, \

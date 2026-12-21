@@ -868,6 +868,7 @@
 //At least, when I make them into their own weapon class.
 //May as well make it unique, in some regard, until that point.
 /obj/item/rogueweapon/spear/keep_standard/poleaxe
+	associated_skill = /datum/skill/combat/axes
 	desc = "The local lord's banner, fashioned to a poleaxe and turned into a deadly instrument of war. \
 	The man who wields this is said to bring great fortune to his house, and those who keep him safe. \
 	<small>Runes glow near the head of the weapon, visible for the faintest of moments. A sure sign of the arcyne.</small>"
