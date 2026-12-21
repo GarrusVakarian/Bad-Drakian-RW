@@ -1532,3 +1532,17 @@
   - bugfix: "ERP panel injuries no longer trigger instant death from a Doll\u2019\
       s Critical Weakness."
   - qol: Jury-Rigged now explains how to repair your own integrity wounds.
+  - balance: Gnoll Knights gain 1 Strength and their armor repair interval drops from
+      32 to 14 seconds.
+  - balance: Gnoll Templars gain 2 Intelligence and 1 Perception.
+  - balance: Gnoll Shamans gain 1 Strength and 1 Speed.
+  - balance: Gnoll Knight and Templar claws now have 6 weapon defense, up from 5.
+  - bugfix: Silenced and mute familiars can use Alchemical Bite, Incendiary Bite and
+      Consume when their mouths are free.
+  - bugfix: Mist Lynxes can use Veilbound Shift while silenced and recover the cooldown
+      if the teleport fails.
+  - qol: Click Veilbound Shift to choose a trail marked with Lurking Step and return
+      there after four seconds.
+  - bugfix: Mute and silenced familiars can use Glimmer Hare Blink, Grasp of Nature,
+      Grasp of the Void, Pyroclastic Puff and Aberrant Beam.
+  - bugfix: Round-start familiars receive their saved vices and loadout items.

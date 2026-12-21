@@ -1,7 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "Gnoll Knights gain 1 Strength and their armor repair interval drops from 32 to 14 seconds."
-  - balance: "Gnoll Templars gain 2 Intelligence and 1 Perception."
-  - balance: "Gnoll Shamans gain 1 Strength and 1 Speed."
-  - balance: "Gnoll Knight and Templar claws now have 6 weapon defense, up from 5."
