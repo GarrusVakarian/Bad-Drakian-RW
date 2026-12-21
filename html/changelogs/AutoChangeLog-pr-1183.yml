@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fixed Triumph awards that could go missing before you opened your Character Sheet."
+  - qol: "Champions of the Vale underlines your name and shows you your rank even outside the top 20, including past months."
