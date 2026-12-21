@@ -231,6 +231,10 @@
 	W.dna.species.apply_villain_drain_preference(W, null, client?.prefs, GNOLL_DRAIN_ENERGY)
 	if(W.sexcon)
 		W.sexcon.freeuse = !!sexcon?.freeuse
+	// Leave the original card intact, including any temporary edits and cached portrait.
+	var/list/original_ad = GLOB.roleplay_ads?[mobid]
+	if(original_ad)
+		original_ad["suspended"] = WEAKREF(W)
 	mind.transfer_to(W)
 	// Mind transfer restores the Character Sheet card before we stamp the form's own profile.
 	if(form)
@@ -355,6 +359,9 @@
 		curse.untransforming = FALSE
 		curse.ready_to_untransform = FALSE
 		curse.tf_stage = 0
+	LAZYREMOVE(GLOB.roleplay_ads, mobid)
+	var/list/original_ad = GLOB.roleplay_ads?[original_body.mobid]
+	original_ad?.Remove("suspended")
 	mind?.transfer_to(original_body)
 	carry_form_egg_production(original_body, reverting = TRUE)
 	transfer_castifico_collar_to(original_body)

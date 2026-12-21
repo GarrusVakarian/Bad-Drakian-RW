@@ -1169,6 +1169,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		roleplay_ad = null
 	else
 		roleplay_ad = copytext_char(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
+	roleplay_ad_tags = read_roleplay_tags(S, "roleplay_ad_tags", roleplay_ad)
 	S["ooc_extra"]			>> ooc_extra
 	S["rumour"]				>> rumour
 	S["noble_gossip"]		>> noble_gossip
@@ -1551,6 +1552,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["flavortext"] , html_decode(flavortext))
 	WRITE_FILE(S["ooc_notes"] , html_decode(ooc_notes))
 	WRITE_FILE(S["roleplay_ad"] , roleplay_ad)
+	WRITE_FILE(S["roleplay_ad_tags"], roleplay_ad_tags)
 	WRITE_FILE(S["ooc_extra"] ,	ooc_extra)
 	WRITE_FILE(S["rumour"] , html_decode(rumour))
 	WRITE_FILE(S["noble_gossip"] , html_decode(noble_gossip))

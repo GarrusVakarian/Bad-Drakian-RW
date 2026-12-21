@@ -157,6 +157,7 @@
 	var/ooc_notes = null
 	/// Ad and originating save slot; retained on the actual body when preferences switch slots.
 	var/roleplay_ad
+	var/roleplay_ad_tags = 0
 	var/roleplay_ad_slot
 	var/roleplay_ad_owner
 	var/roleplay_ad_form = GALLERY_FORM_CHARACTER
