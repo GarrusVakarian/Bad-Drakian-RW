@@ -1,0 +1,5 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "ERP panels now open in separate windows for each partner."
+  - rscadd: "Characters with hemi pintles can run two pintle-related actions at once. (self serving PR for bogcat GFs)"
