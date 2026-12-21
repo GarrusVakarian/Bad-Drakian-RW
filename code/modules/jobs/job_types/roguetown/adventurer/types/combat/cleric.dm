@@ -213,7 +213,7 @@
 		"The Verses and Acts of the Ten" = /obj/item/book/rogue/bibble,
 		"Tome of Psydon" = /obj/item/book/rogue/bibble/psy
 	)
-	extra_context = "Knights start with Heavy Armor Training, maille and T1 miracles. Warpriests trade that training and maille for Missionary garb, an iron breastplate and T2 miracles. \
+	extra_context = "Knights start with Heavy Armor Training, a hauberk and T1 miracles. Warpriests trade that training and hauberk for Missionary garb, an iron haubergeon and T2 miracles. \
 	Both can follow the Orthodox or Eclectic path and choose the Cleric oath for Apprentice Medicine and a potion of lifeblood or the Crusader oath for a silver weapon. \
 	Psydonians choose between the Enduring and Veyled denominations instead."
 
@@ -223,7 +223,7 @@
 	var/datum/patron/setup_patron = H.patron
 	var/warpriest = FALSE
 	if(setup_mind && (istype(setup_patron, /datum/patron/divine) || istype(setup_patron, /datum/patron/inhumen)))
-		var/list/paths = list("Knight - Heavy Armour & T1 Miracles", "Warpriest - Iron Breastplate & T2 Miracles")
+		var/list/paths = list("Knight - Heavy Armour & T1 Miracles", "Warpriest - Iron Haubergeon & T2 Miracles")
 		var/path_choice = prompt_paladin_choice(H, setup_client, "Would you devote yourself to martial pursuits or deepen your faith? Warpriests forgo Heavy Armor Training.", "CHOOSE YOUR PATH.", paths)
 		if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
 			return
@@ -353,7 +353,7 @@
 	if(warpriest)
 		REMOVE_TRAIT(H, TRAIT_HEAVYARMOR, ADVENTURER_TRAIT)
 		equip_missionary_garb(H.patron)
-		armor = /obj/item/clothing/suit/roguetown/armor/plate/half/iron
+		armor = /obj/item/clothing/suit/roguetown/armor/chainmail/iron
 		gloves = null
 		wrists = null
 	else if(!visualsOnly && !(TRAIT_HEAVYARMOR in H.dna.species.banned_traits))
