@@ -256,30 +256,47 @@ function RoleplayTags({
             overflowY: 'auto',
           }}
         >
-          {labels.map((label, i) => (
-            <label
-              key={label}
-              // Keep focus inside the menu until the label forwards its click.
-              onMouseDown={(event) => {
-                if (event.target === event.currentTarget) {
-                  event.preventDefault();
-                }
-              }}
-              style={{
-                display: 'block',
-                padding: '2px 6px',
-                color: '#efddcb',
-                cursor: 'pointer',
-              }}
-            >
-              <input
-                type="checkbox"
-                checked={!!(mask & (1 << i))}
-                onChange={() => onChange(mask ^ (1 << i))}
-              />{' '}
-              {label}
-            </label>
-          ))}
+          {labels.map((label, i) => {
+            const checked = !!(mask & (1 << i));
+            return (
+              <button
+                key={label}
+                type="button"
+                role="checkbox"
+                aria-checked={checked}
+                onClick={() => onChange(mask ^ (1 << i))}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  width: '100%',
+                  height: '24px',
+                  padding: '0 10px',
+                  border: 0,
+                  background: 'transparent',
+                  color: '#efddcb',
+                  font: 'inherit',
+                  cursor: 'pointer',
+                }}
+              >
+                <span
+                  aria-hidden="true"
+                  style={{
+                    width: '13px',
+                    height: '13px',
+                    marginRight: '6px',
+                    borderRadius: '2px',
+                    background: checked ? '#0674df' : '#fff',
+                    color: '#fff',
+                    font: 'bold 12px/13px Arial',
+                    textAlign: 'center',
+                  }}
+                >
+                  {checked && '✓'}
+                </span>
+                {label}
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
