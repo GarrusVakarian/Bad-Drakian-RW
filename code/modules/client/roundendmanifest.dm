@@ -44,7 +44,7 @@
 		.rp-board .rp-primary { border-color: #c69d60; background: #543922; color: #ffe5b2; }
 		.rp-board .rp-button:hover, .rp-board .rp-button:focus { background: #664634; color: #fff0d5; }
 		.rp-board .rp-ad { display: flex; align-items: flex-start; margin-bottom: 8px; padding: 9px 12px; border: 1px solid #75554e; border-left: 3px solid #b18a57; background: #211817; overflow-wrap: break-word; word-wrap: break-word; }
-		.rp-board .rp-portrait { flex: none; width: 96px; height: 48px; margin-right: 4px; image-rendering: pixelated; }
+		.rp-board .rp-portrait { flex: none; align-self: center; width: 96px; height: 48px; margin-right: 4px; image-rendering: pixelated; }
 		.rp-board .rp-copy { flex: 1; min-width: 0; }
 		.rp-board .rp-heading { display: flex; flex-wrap: wrap; align-items: center; margin-bottom: 5px; }
 		.rp-board .rp-name { display: inline-block; min-width: 0; margin: 0 10px 0 0; padding: 0; border: 0; background: transparent; color: #f2cc88; font-weight: bold; text-decoration: underline; }
