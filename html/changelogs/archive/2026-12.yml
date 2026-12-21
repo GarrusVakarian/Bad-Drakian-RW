@@ -1542,6 +1542,9 @@
   - bugfix: Fixed several inventory inconsistencies involving bites, zigs, No Pouch
       and Gnoll bucklers.
   - bugfix: Large weapons remain centered when refreshing the HUD.
+  - qol: ERP panels now open in separate windows for each partner.
+  - rscadd: Characters with hemi pintles can run two pintle-related actions at once.
+      (self serving PR for bogcat GFs)
   mypingishuge:
   - bugfix: Right-clicking a loaded anvil lets you change recipes again.
   - rscadd: Right-click a loaded artificer table to change recipes.
