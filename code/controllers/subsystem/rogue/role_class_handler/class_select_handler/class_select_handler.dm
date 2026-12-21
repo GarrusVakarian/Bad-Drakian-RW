@@ -321,7 +321,7 @@
 		<body>
 			<div id="top_bloc">
 				<span class="title_shit">Class Name:</span> <span class="post_title_shit">[cur_picked_class]</span><br>
-				<span class="title_shit">Description:</span> <span class="post_title_shit">[cur_picked_class.tutorial]</span>"}
+				<span class="title_shit">Description:</span> <span class="post_title_shit">[cur_picked_class.get_tutorial(linked_client?.mob?.job)]</span>"}
 	if(cur_picked_class.classes)
 		data += {"<br><br><span class="subclassorz">Subclasses:</span>"}
 		for(var/i in cur_picked_class.classes)

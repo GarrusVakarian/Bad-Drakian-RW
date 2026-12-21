@@ -4,8 +4,8 @@
 	allowed_sexes = list(MALE, FEMALE)
 	allowed_races = RACES_ALL_KINDS
 	outfit = /datum/outfit/job/roguetown/adventurer/artificer
-	subclass_social_rank = SOCIAL_RANK_PEASANT // a migrant is but a peasant in foreign lands, so no yeoman like the normal one
-	category_tags = list(CTAG_PILGRIM)
+	subclass_social_rank = SOCIAL_RANK_PEASANT
+	category_tags = list(CTAG_PILGRIM, CTAG_TOWNER)
 	cmode_music = 'sound/music/cmode/towner/combat_towner3.ogg'
 	traits_applied = list(TRAIT_TRAINED_SMITH, TRAIT_SMITHING_EXPERT, TRAIT_ARCYNE_T1) // same as the guildsman variant
 	maximum_possible_slots = 5 // We don't need a bunch of nerds running around, five will do, perhaps less, not everyone should be an artificer after all
@@ -23,7 +23,7 @@
 		/datum/skill/craft/crafting = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/carpentry = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/masonry = SKILL_LEVEL_APPRENTICE,
-		/datum/skill/craft/engineering = SKILL_LEVEL_JOURNEYMAN, // They won't be the best from the start. Got practice for that, buddies.
+		/datum/skill/craft/engineering = SKILL_LEVEL_EXPERT,
 		/datum/skill/craft/blacksmithing = SKILL_LEVEL_APPRENTICE, // Can repair stuff, but it is not a blacksmith. Same as the guildsman variant.
 		/datum/skill/magic/arcane = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/misc/climbing = SKILL_LEVEL_JOURNEYMAN, // Keeping this as it is, they got climb stuff to build. And fall eventually as they get a moment of 'fog'. Hah.
@@ -32,6 +32,11 @@
 		/datum/skill/misc/reading = SKILL_LEVEL_APPRENTICE,
 		/datum/skill/craft/ceramics = SKILL_LEVEL_JOURNEYMAN,	// I.. really won't even touch this, change it at all. Rarely anyone does pottery. Even normal artificers.
 	)
+
+/datum/advclass/artificer/get_tutorial(job_title)
+	if(job_title == "Towner")
+		return "You know your way around gears and levers. With a steady hand and a little arcyne magic, you can build machines that make life easier for the whole town."
+	return ..()
 
 /datum/outfit/job/roguetown/adventurer/artificer/pre_equip(mob/living/carbon/human/H)
 	..()
