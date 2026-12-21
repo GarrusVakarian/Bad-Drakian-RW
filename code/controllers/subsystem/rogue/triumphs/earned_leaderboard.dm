@@ -216,7 +216,7 @@
 	var/score_order = cmp_numeric_dsc(a[2], b[2])
 	return score_order || cmp_text_asc(a[1], b[1])
 
-/datum/earned_triumph_leaderboard/proc/render(source_ref, past_month = null)
+/datum/earned_triumph_leaderboard/proc/render(source_ref, past_month = null, viewer_account = null)
 	var/show_archive = !isnull(past_month)
 	if(show_archive)
 		load()
@@ -249,12 +249,14 @@
 			details p { margin: 8px 0; }
 			table { width: 100%; border-collapse: collapse; }
 			th, td { padding: 7px 5px; border-bottom: 1px solid #483232; text-align: left; }
+			tr.personal td { border-top: 2px solid #e5b986; }
 			th:last-child, td:last-child { text-align: right; }
 		</style></head><body>
 		<h1>Champions of the Vale</h1>
 		<nav aria-label="Leaderboard period">[month_link] [archive_link]</nav>
 		<details>
 			<summary>What counts and who can see me?</summary>
+			<p>The top 20 are public. Your name is underlined. If you rank lower, only you see your row below the top 20.</p>
 			<p>Eligible awards include the Early Riser and Ready bonuses, daily survival, ERP panel actions, blockades, God's Chosen objectives, divine interventions, and surviving notorious contracts.</p>
 			<p>Refunds, admin grants, and Triumphs from unspent quirk points go to your wallet only.</p>
 			<p>OOC Anonymize hides your entry from all leaderboard views.</p>
@@ -263,26 +265,42 @@
 		<p>[period]</p>
 		<table><thead><tr><th>Rank</th><th>[name_heading]</th><th>Earned Triumphs</th></tr></thead><tbody>
 	"})
+	var/list/viewer_record = viewer_account ? records[viewer_account] : null
+	var/viewer_hidden = viewer_account && (viewer_record?["private"] || (viewer_account in GLOB.anonymize))
+	var/looking_for_viewer = viewer_account && !viewer_hidden && viewer_record && ranks?[viewer_account]
 	var/position = 0
 	for(var/account in ranks)
 		var/list/record = records[account]
 		if(!record || record["private"] || (account in GLOB.anonymize))
 			continue
+		position++
+		// Count visible places beyond the cutoff without rendering other players' rows.
+		if(position > 20 && account != viewer_account)
+			continue
 		var/list/archive_row = archive_rows?[account]
 		var/name = show_archive ? archive_row[3] : record["character"]
 		var/amount = show_archive ? archive_row[2] : ranks[account]
 		var/character_name = istext(name) ? html_encode(html_decode(name)) : "Unknown"
-		html += "<tr><td>[++position]</td><td>[character_name]</td><td>[num2text(amount, 24)]</td></tr>"
-		if(position == 20)
+		if(account == viewer_account)
+			character_name = "<u>[character_name]</u>"
+			looking_for_viewer = FALSE
+		var/row_tag = position > 20 ? "<tr class='personal'>" : "<tr>"
+		html += "[row_tag]<td>[position]</td><td>[character_name]</td><td>[num2text(amount, 24)]</td></tr>"
+		if(position >= 20 && !looking_for_viewer)
 			break
 	if(!position)
 		html += "<tr><td colspan='3'>No earned Triumphs recorded for this period.</td></tr>"
-	html += "</tbody></table></body></html>"
+	html += "</tbody></table>"
+	if(viewer_hidden)
+		html += "<p>Your ranking is hidden by OOC Anonymize.</p>"
+	else if(viewer_account && ranks && !ranks[viewer_account] && position)
+		html += "<p>You have no earned Triumphs for this period.</p>"
+	html += "</body></html>"
 	return html.Join()
 
 /datum/controller/subsystem/triumphs/proc/show_triumph_leaderboard(client/viewer, past_month = null)
 	if(viewer)
-		viewer << browse(earned_leaderboard.render(REF(src), past_month), "window=triumph_leaderboard;size=560x560")
+		viewer << browse(earned_leaderboard.render(REF(src), past_month, viewer.ckey), "window=triumph_leaderboard;size=560x560")
 
 /datum/controller/subsystem/triumphs/Topic(href, list/href_list)
 	. = ..()

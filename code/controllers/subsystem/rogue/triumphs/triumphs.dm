@@ -229,28 +229,29 @@ SUBSYSTEM_DEF(triumphs)
 
 /// Add to the ranking only when the caller explicitly marks a positive gameplay award as earned.
 /datum/controller/subsystem/triumphs/proc/triumph_adjust(amt, target_ckey, earned = FALSE)
-	if(target_ckey in triumph_amount_cache)
-		triumph_amount_cache[target_ckey] += amt
-		// Prevent negative triumphs - clamp to minimum of 0
-		if(triumph_amount_cache[target_ckey] < 0)
-			triumph_amount_cache[target_ckey] = 0
-		
-		var/list/saving_data = list()
-		var/target_file = file("data/player_saves/[target_ckey[1]]/[target_ckey]/triumphs.json")
-		var/backup_file = file("data/player_saves/[target_ckey[1]]/[target_ckey]/triumphs.backup.json")
+	if(!isnum(amt) || !amt || !istext(target_ckey) || !length(target_ckey) || target_ckey != ckey(target_ckey))
+		return FALSE
+	// An award can arrive before the player has opened their character sheet.
+	var/balance = get_triumphs(target_ckey)
+	if(!isnum(balance))
+		return FALSE
+	triumph_amount_cache[target_ckey] = max(0, balance + amt)
 
-		saving_data["triumph_wipe_season"] = GLOB.triumph_wipe_season
-		saving_data["triumph_count"] = triumph_amount_cache[target_ckey]
-		if(fexists(backup_file))
-			fdel(backup_file)
+	var/list/saving_data = list()
+	var/target_file = file("data/player_saves/[target_ckey[1]]/[target_ckey]/triumphs.json")
+	var/backup_file = file("data/player_saves/[target_ckey[1]]/[target_ckey]/triumphs.backup.json")
 
-		WRITE_FILE(backup_file, json_encode(saving_data))
-		fcopy("[backup_file]", "[target_file]") //This sucks
+	saving_data["triumph_wipe_season"] = GLOB.triumph_wipe_season
+	saving_data["triumph_count"] = triumph_amount_cache[target_ckey]
+	if(fexists(backup_file))
 		fdel(backup_file)
-		if(earned && amt > 0)
-			earned_leaderboard.record_award(target_ckey, amt)
 
-
+	WRITE_FILE(backup_file, json_encode(saving_data))
+	fcopy("[backup_file]", "[target_file]") //This sucks
+	fdel(backup_file)
+	if(earned && amt > 0)
+		earned_leaderboard.record_award(target_ckey, amt)
+	return TRUE
 
 // Wipe the triumphs of one person
 /datum/controller/subsystem/triumphs/proc/wipe_target_triumphs(target_ckey)
@@ -304,13 +305,21 @@ SUBSYSTEM_DEF(triumphs)
 			triumph_amount_cache[target_ckey] = triumph_amount
 			return triumph_amount
 
-		// This is not a new guy
-		var/list/not_new_guy = json_decode(file2text(target_file))
-		if(GLOB.triumph_wipe_season > not_new_guy["triumph_wipe_season"]) // Their file is behind in wipe seasons, time to be set to 0
+		// Never replace an unreadable wallet with the incoming award.
+		var/list/wallet
+		try
+			wallet = json_decode(file2text(target_file))
+		catch(var/exception/error)
+			log_world("Could not read Triumph wallet for [target_ckey]: [error]")
+			return null
+		if(!islist(wallet) || !isnum(wallet["triumph_count"]) || !isnum(wallet["triumph_wipe_season"]))
+			log_world("Invalid Triumph wallet for [target_ckey].")
+			return null
+		if(GLOB.triumph_wipe_season > wallet["triumph_wipe_season"]) // Their file is behind in wipe seasons, time to be set to 0
 			triumph_amount_cache[target_ckey] = 0
 			return 0
 
-		var/cur_client_triumph_count = not_new_guy["triumph_count"]
+		var/cur_client_triumph_count = wallet["triumph_count"]
 		triumph_amount_cache[target_ckey] = cur_client_triumph_count
 		return cur_client_triumph_count
 
