@@ -81,11 +81,13 @@ export const Panel = (props) => {
               <ChatPanel lineHeight={settings.lineHeight} />
             </Pane.Content>
             <Notifications>
-              {game.connectionLostAt && (
+              {(game.waitingForRound || game.connectionLostAt !== null) && (
                 <Notifications.Item rightSlot={<ReconnectButton />}>
-                  {game.reconnecting
-                    ? 'Connection lost. Trying to reconnect for up to 10 minutes.'
-                    : 'Disconnected from the server.'}
+                  {game.waitingForRound
+                    ? 'Waiting for the new round. If loading has stopped, try Reconnect.'
+                    : game.reconnecting
+                      ? 'Connection lost. Trying to reconnect for up to 10 minutes.'
+                      : 'Disconnected from the server.'}
                 </Notifications.Item>
               )}
             </Notifications>

@@ -8,6 +8,7 @@ import {
   connectionLost,
   connectionRestored,
   reconnectStopped,
+  restartWaiting,
 } from './actions';
 
 const initialState = {
@@ -17,6 +18,7 @@ const initialState = {
   connectionLostAt: null,
   reconnecting: false,
   legacyStatPanel: true,
+  waitingForRound: false,
 };
 
 export const gameReducer = (state = initialState, action) => {
@@ -24,9 +26,13 @@ export const gameReducer = (state = initialState, action) => {
   if (type === 'statPanel/mode') {
     return { ...state, legacyStatPanel: Boolean(payload.legacy) };
   }
+  if (type === restartWaiting.type) {
+    return { ...state, waitingForRound: true };
+  }
   if (type === connectionLost.type) {
     return {
       ...state,
+      waitingForRound: false,
       connectionLostAt: payload.at,
       reconnecting: payload.reconnecting,
     };
@@ -34,6 +40,7 @@ export const gameReducer = (state = initialState, action) => {
   if (type === connectionRestored.type) {
     return {
       ...state,
+      waitingForRound: false,
       connectionLostAt: null,
       reconnecting: false,
     };
