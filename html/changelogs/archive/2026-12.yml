@@ -1673,3 +1673,7 @@
   - qol: All Oozes gain Reshape and access to 14 more roles and classes, including
       Underdweller. Updated organ sprites and descriptions, the racial guide and suffering
       blob profiles.
+  - qol: The Roleplay Board now shows a portrait beside your ad. Werewolves switch
+      ads when transforming and get their original ad back when they revert.
+  - rscadd: Pick optional tags for your temporary and permanent roleplay ads.
+  - qol: You can reopen an unanswered ghost role offer from chat until it expires.
