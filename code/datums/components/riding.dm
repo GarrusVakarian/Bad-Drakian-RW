@@ -530,6 +530,8 @@
 	if(shoulder_passenger == M)
 		shoulder_passenger = null
 		reset_shoulder_pose(M)
+		if(H.pulling == M)
+			H.update_grab_movespeed()
 	if(piggyback_rider == M)
 		UnregisterSignal(M, COMSIG_ATOM_DIR_CHANGE)
 		remove_verb(M, /mob/living/proc/switch_piggyback_position)
