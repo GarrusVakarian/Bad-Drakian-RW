@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Navigators now count potions, poisons and alcohol by volume and credit the correct markets."
-  - bugfix: "Appraisal includes liquid contents and shows which markets a sale uses."
-  - bugfix: "Once you open a brewer’s bottle, only the remaining liquid has sale value."

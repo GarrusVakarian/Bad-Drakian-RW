@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "After a round restart, chat offers a Reconnect button after one minute and retries a stalled login once after two minutes, even if BYOND reports a connection."
-  - bugfix: "After an unexpected disconnect, chat retries once after 45 seconds and once more after two minutes of silence. Further retries require a confirmed disconnect."

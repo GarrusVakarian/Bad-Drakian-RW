@@ -1588,3 +1588,16 @@
       hunts.
   - bugfix: Notorious bounties update travel pay if the hunt moves before signing.
   - bugfix: Notorious Drow Scourges now wield their spider whip.
+  - bugfix: Navigators now count potions, poisons and alcohol by volume and credit
+      the correct markets.
+  - bugfix: Appraisal includes liquid contents and shows which markets a sale uses.
+  - bugfix: "Once you open a brewer\u2019s bottle, only the remaining liquid has sale\
+      \ value."
+  - admin: Added a round log for slow icon updates and a summary of the worst spike.
+  - code_imp: Reduced unnecessary work when temporary images expire together.
+  - bugfix: After a round restart, chat offers a Reconnect button after one minute
+      and retries a stalled login once after two minutes, even if BYOND reports a
+      connection.
+  - bugfix: After an unexpected disconnect, chat retries once after 45 seconds and
+      once more after two minutes of silence. Further retries require a confirmed
+      disconnect.
