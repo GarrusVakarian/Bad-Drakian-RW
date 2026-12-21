@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "Unarmed chokes deal more oxygen damage at 1–14 STR and less at 15–19 STR. They reach maximum damage at 20 STR."
