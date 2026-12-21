@@ -59,7 +59,7 @@
 
 		var/datum/ai_controller/controller = minion.ai_controller
 		controller.CancelActions()
-		controller.clear_blackboard_key(BB_FOLLOW_TARGET)
+		controller.set_minion_leader(null)
 		controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET)
 		controller.clear_blackboard_key(BB_TRAVEL_DESTINATION)
 		controller.clear_blackboard_key(BB_BASIC_MOB_RETALIATE_LIST)
@@ -76,7 +76,7 @@
 				controller.set_blackboard_key(BB_TRAVEL_DESTINATION, target_location)
 				msg = "go to [target_location]."
 			if("follow")
-				controller.set_blackboard_key(BB_FOLLOW_TARGET, target)
+				controller.set_minion_leader(target)
 				msg = "follow you."
 			if("aggressive")
 				msg = "roam free."

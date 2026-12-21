@@ -956,6 +956,7 @@
 	if(!D)
 		to_chat(caster, span_warning("No dryad is nearby to command."))
 		return
+	D.following_stairs = null
 	switch(order_type)
 		if("goto")
 			D.follow_target = null

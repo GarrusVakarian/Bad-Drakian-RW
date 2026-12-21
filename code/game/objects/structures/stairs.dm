@@ -53,6 +53,8 @@
 	var/turf/newtarg = get_target_loc(dirmove)
 	if(newtarg)
 		INVOKE_ASYNC(src, GLOBAL_PROC_REF(movable_travel_z_level), AM, newtarg)
+		if(!QDELETED(AM) && AM.loc == newtarg)
+			SEND_SIGNAL(AM, COMSIG_MOVABLE_USED_STAIRS, src, dirmove, newtarg)
 		return TRUE
 	return FALSE
 

@@ -63,7 +63,7 @@
 			ai_controller.add_to_top(/datum/ai_planning_subtree/being_a_minion/summoned_mossback)
 			ai_controller.set_blackboard_key(BB_TARGETTING_DATUM, new /datum/targetting_datum/basic/summoned_mossback)
 			ai_controller.set_blackboard_key(BB_BASIC_MOB_TAMED, TRUE)
-			ai_controller.set_blackboard_key(BB_FOLLOW_TARGET, user)
+			ai_controller.set_minion_leader(user)
 
 /mob/living/simple_animal/hostile/retaliate/rogue/mossback/get_sound(input)
 	switch(input)
