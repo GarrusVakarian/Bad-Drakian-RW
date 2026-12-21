@@ -184,11 +184,11 @@
 /datum/advclass/cleric/paladin
 	name = "Paladin"
 	allowed_races = RACES_ALL_KINDS
-	tutorial = "You are a holy knight, clad in maille and armed with steel. \
+	tutorial = "You are a holy warrior, armed with steel and faith. \
 	Where others of the clergy may have spent their free time studying scriptures, you devoted yourself towards fighting Psydonia's evils \
 	- a longsword in one hand, and a clenched psycross in the other."
 	outfit = /datum/outfit/job/roguetown/adventurer/paladin
-	traits_applied = list(TRAIT_HEAVYARMOR, TRAIT_STEELHEARTED)
+	traits_applied = list(TRAIT_STEELHEARTED)
 	subclass_stats = list(
 		STATKEY_STR = 2,
 		STATKEY_CON = 2,
@@ -213,14 +213,22 @@
 		"The Verses and Acts of the Ten" = /obj/item/book/rogue/bibble,
 		"Tome of Psydon" = /obj/item/book/rogue/bibble/psy
 	)
-	extra_context = "This subclass can choose to take one of two holy items to take along: a potion of lifeblood and Novice skills in Medicine, \
-	or a silver longsword that gives Journeyman skills in Swordsmanship. Psydonics choose between two denominations instead."
+	extra_context = "Knights start with Heavy Armor Training, maille and T1 miracles. Warpriests trade that training and maille for Missionary garb, an iron breastplate and T2 miracles. \
+	Both can follow the Orthodox or Eclectic path and choose the Cleric oath for Apprentice Medicine and a potion of lifeblood or the Crusader oath for a silver weapon. \
+	Psydonians choose between the Enduring and Veyled denominations instead."
 
 /datum/outfit/job/roguetown/adventurer/paladin/pre_equip(mob/living/carbon/human/H, visualsOnly = FALSE)
 	var/client/setup_client = visualsOnly ? null : H.client
 	var/datum/mind/setup_mind = H.mind
 	var/datum/patron/setup_patron = H.patron
-	to_chat(H, span_warning("You are a holy knight, clad in maille and armed with steel. \
+	var/warpriest = FALSE
+	if(setup_mind && (istype(setup_patron, /datum/patron/divine) || istype(setup_patron, /datum/patron/inhumen)))
+		var/list/paths = list("Knight - Heavy Armour & T1 Miracles", "Warpriest - Iron Breastplate & T2 Miracles")
+		var/path_choice = prompt_paladin_choice(H, setup_client, "Would you devote yourself to martial pursuits or deepen your faith? Warpriests forgo Heavy Armor Training.", "CHOOSE YOUR PATH.", paths)
+		if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
+			return
+		warpriest = (path_choice == paths[2])
+	to_chat(H, span_warning("You are a holy warrior, armed with steel and faith. \
 	Where others of the clergy may have spent their free time studying scriptures, you devoted yourself towards fighting Psydonia's evils \
 	- a longsword in one hand, and a clenched psycross in the other."))
 	belt = /obj/item/storage/belt/rogue/leather
@@ -274,7 +282,7 @@
 			H.cmode_music = 'sound/music/cmode/church/combat_astrata.ogg'
 			cloak = /obj/item/clothing/cloak/templar/astrata
 			head = /obj/item/clothing/head/roguetown/helmet/heavy/astratahelm/cleric // Added for Sublass Prewiew.
-			if(H.mind)
+			if(H.mind && !warpriest)
 				var/helmets = list("Barbute", "Visored Barbute","Buckethelm")
 				var/helmet_choice = prompt_paladin_choice(H, setup_client, "Choose your HELMET.", "WALK IN HER LIGHT.", helmets)
 				if(!helmet_choice)
@@ -342,16 +350,27 @@
 
 	if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
 		return
+	if(warpriest)
+		REMOVE_TRAIT(H, TRAIT_HEAVYARMOR, ADVENTURER_TRAIT)
+		equip_missionary_garb(H.patron)
+		armor = /obj/item/clothing/suit/roguetown/armor/plate/half/iron
+		gloves = null
+		wrists = null
+	else if(!visualsOnly && !(TRAIT_HEAVYARMOR in H.dna.species.banned_traits))
+		ADD_TRAIT(H, TRAIT_HEAVYARMOR, ADVENTURER_TRAIT)
 	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
 	if(setup_client && H.client == setup_client && setup_mind && !choose_miracle_doctrine(H, "Paladin Doctrine"))
 		if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
 			return
 		setup_client = null
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
-	C.miracle_learning_tier_limit = CLERIC_T1
+	C.miracle_learning_tier_limit = warpriest ? CLERIC_T2 : CLERIC_T1
 	if(H.mind)
 		if(!istype(H?.patron, /datum/patron/old_god)) //Psydonics are special.
-			C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_WEAK, devotion_limit = CLERIC_REQ_1) //Capped to T1 miracles.
+			if(warpriest)
+				C.grant_miracles(H, cleric_tier = CLERIC_T2, passive_gain = CLERIC_REGEN_MINOR, devotion_limit = CLERIC_REQ_2)
+			else
+				C.grant_miracles(H, cleric_tier = CLERIC_T1, passive_gain = CLERIC_REGEN_WEAK, devotion_limit = CLERIC_REQ_1)
 			var/oaths = list("Cleric - Medicine & Mirth","Crusader - Silver Weapon")
 			var/oath_choice = prompt_paladin_choice(H, setup_client, "Choose your OATH.", "PROFESS YOUR BLESSINGS.", oaths)
 			if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
@@ -687,6 +706,54 @@
 	)
 	extra_context = "This subclass is given access to the strongest miracles in Ferentian lands, at the cost of suffering elsewhere."
 
+/datum/outfit/job/roguetown/adventurer/proc/equip_missionary_garb(datum/patron/patron)
+	cloak = /obj/item/clothing/suit/roguetown/shirt/robe //Anyone who doesn't have cool patron drip sprites just gets generic robes
+	head = /obj/item/clothing/head/roguetown/roguehood
+	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/priest
+	pants = /obj/item/clothing/under/roguetown/trou/leather
+	shoes = /obj/item/clothing/shoes/roguetown/boots
+	neck = null
+	switch(patron?.type)
+		if(/datum/patron/old_god)
+			neck = /obj/item/clothing/neck/roguetown/psicross
+			cloak = /obj/item/clothing/cloak/psydontabard
+			head = /obj/item/clothing/head/roguetown/roguehood/psydon
+		if(/datum/patron/divine/astrata)
+			neck = /obj/item/clothing/neck/roguetown/psicross/astrata
+			head = /obj/item/clothing/head/roguetown/roguehood/astrata
+			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/astrata
+		if(/datum/patron/divine/noc)
+			neck = /obj/item/clothing/neck/roguetown/psicross/noc
+			head = /obj/item/clothing/head/roguetown/nochood
+			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/noc
+		if(/datum/patron/divine/abyssor)
+			neck = /obj/item/clothing/neck/roguetown/psicross/abyssor
+			head = /obj/item/clothing/head/roguetown/roguehood/abyssor
+			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/abyssor
+		if(/datum/patron/divine/dendor)
+			neck = /obj/item/clothing/neck/roguetown/psicross/dendor
+			head = /obj/item/clothing/head/roguetown/dendormask
+			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/dendor
+		if(/datum/patron/divine/necra)
+			neck = /obj/item/clothing/neck/roguetown/psicross/necra
+			head = /obj/item/clothing/head/roguetown/necrahood
+			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/necra
+		if (/datum/patron/divine/malum)
+			neck = /obj/item/clothing/neck/roguetown/psicross/malum
+			cloak = /obj/item/clothing/cloak/templar/malumite
+		if (/datum/patron/divine/eora)
+			neck = /obj/item/clothing/neck/roguetown/psicross/eora
+			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/eora
+			head = /obj/item/clothing/head/roguetown/eoramask
+		if (/datum/patron/divine/xylix)
+			neck = /obj/item/clothing/neck/roguetown/psicross/xylix
+			cloak = /obj/item/clothing/cloak/templar/xylix
+			mask = /obj/item/clothing/mask/rogue/xylixmask
+		if(/datum/patron/divine/pestra)
+			neck = /obj/item/clothing/neck/roguetown/psicross/pestra
+		if(/datum/patron/divine/ravox)
+			neck = /obj/item/clothing/neck/roguetown/psicross/ravox
+
 /datum/outfit/job/roguetown/adventurer/missionary/pre_equip(mob/living/carbon/human/H)
 	to_chat(H, span_warning("You are a devout worshipper of the divine with a strong connection to your patron god. You've spent years studying scriptures and serving your deity - now you wander into foreign lands, spreading the word of your faith."))
 	if(H.mind?.current)
@@ -696,11 +763,7 @@
 		var/datum/inspiration/I = new /datum/inspiration(H)
 		I.grant_inspiration(H, bard_tier = BARD_T2)
 	backl = /obj/item/storage/backpack/rogue/satchel
-	cloak = /obj/item/clothing/suit/roguetown/shirt/robe //Anyone who doesn't have cool patron drip sprites just gets generic robes
-	head = /obj/item/clothing/head/roguetown/roguehood
-	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/priest
-	pants = /obj/item/clothing/under/roguetown/trou/leather
-	shoes = /obj/item/clothing/shoes/roguetown/boots
+	equip_missionary_garb(H.patron)
 	belt = /obj/item/storage/belt/rogue/leather
 	beltr = /obj/item/flashlight/flare/torch/lantern
 	backpack_contents = list(
@@ -713,60 +776,26 @@
 		ADD_TRAIT(H, TRAIT_RITUALIST, TRAIT_GENERIC)
 	H.cmode_music = 'sound/music/cmode/church/combat_reckoning.ogg'
 	switch(H.patron?.type)
-		if(/datum/patron/old_god)
-			neck = /obj/item/clothing/neck/roguetown/psicross
-			cloak = /obj/item/clothing/cloak/psydontabard
-			head = /obj/item/clothing/head/roguetown/roguehood/psydon
 		if(/datum/patron/divine/astrata)
-			neck = /obj/item/clothing/neck/roguetown/psicross/astrata
 			H.cmode_music = 'sound/music/cmode/church/combat_astrata.ogg'
-			head = /obj/item/clothing/head/roguetown/roguehood/astrata
-			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/astrata
-		if(/datum/patron/divine/noc)
-			neck = /obj/item/clothing/neck/roguetown/psicross/noc
-			head =  /obj/item/clothing/head/roguetown/nochood
-			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/noc
-		if(/datum/patron/divine/abyssor)
-			neck = /obj/item/clothing/neck/roguetown/psicross/abyssor
-			head = /obj/item/clothing/head/roguetown/roguehood/abyssor
-			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/abyssor
 		if(/datum/patron/divine/dendor)
-			neck = /obj/item/clothing/neck/roguetown/psicross/dendor
 			H.cmode_music = 'sound/music/cmode/garrison/combat_warden.ogg' // see: druid.dm
-			head = /obj/item/clothing/head/roguetown/dendormask
-			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/dendor
 			H.adjust_skillrank(/datum/skill/labor/farming, SKILL_LEVEL_APPRENTICE, TRUE)
 			H.adjust_skillrank(/datum/skill/misc/hunting, SKILL_LEVEL_NOVICE, TRUE)
 			ADD_TRAIT(H, TRAIT_EXPERT_HUNTER, TRAIT_GENERIC)
 			ADD_TRAIT(H, TRAIT_LONGSTRIDER, TRAIT_GENERIC)
 		if(/datum/patron/divine/necra)
-			neck = /obj/item/clothing/neck/roguetown/psicross/necra
 			H.cmode_music = 'sound/music/cmode/church/combat_necra.ogg'
-			head = /obj/item/clothing/head/roguetown/necrahood
-			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/necra
-		if (/datum/patron/divine/malum)
-			neck = /obj/item/clothing/neck/roguetown/psicross/malum
-			cloak = /obj/item/clothing/cloak/templar/malumite
 		if (/datum/patron/divine/eora)
-			neck = /obj/item/clothing/neck/roguetown/psicross/eora
 			H.cmode_music = 'sound/music/cmode/church/combat_eora.ogg'
-			cloak = /obj/item/clothing/suit/roguetown/shirt/robe/eora
-			head = /obj/item/clothing/head/roguetown/eoramask
 			beltl = /obj/item/rogueweapon/huntingknife/scissors
 			backpack_contents[/obj/item/reagent_containers/eoran_seed] = 1
 			ADD_TRAIT(H, TRAIT_BEAUTIFUL, TRAIT_GENERIC)
 		if (/datum/patron/divine/xylix)
-			neck = /obj/item/clothing/neck/roguetown/psicross/xylix
 			H.cmode_music = 'sound/music/combat_jester.ogg'
-			cloak = /obj/item/clothing/cloak/templar/xylix
-			mask = /obj/item/clothing/mask/rogue/xylixmask
 			if(HAS_TRAIT(H, TRAIT_PERMAMUTE))
 				H.mind?.AddSpell(new /obj/effect/proc_holder/spell/aoe_turf/conjure/mime_wall)
 				H.mind?.AddSpell(new /obj/effect/proc_holder/spell/aoe_turf/conjure/mime_chair)
-		if(/datum/patron/divine/pestra)
-			neck = /obj/item/clothing/neck/roguetown/psicross/pestra
-		if(/datum/patron/divine/ravox)
-			neck = /obj/item/clothing/neck/roguetown/psicross/ravox
 		if(/datum/patron/inhumen/zizo)
 			H.cmode_music = 'sound/music/combat_heretic.ogg'
 			ADD_TRAIT(H, TRAIT_HERESIARCH, TRAIT_GENERIC)
