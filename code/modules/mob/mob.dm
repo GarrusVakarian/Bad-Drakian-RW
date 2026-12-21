@@ -1349,18 +1349,17 @@ GLOBAL_VAR_INIT(mobids, 1)
 /// Updates the grab state of the mob and updates movespeed
 /mob/setGrabState(newstate)
 	. = ..()
-	if(!pulling)
+	update_grab_movespeed()
+
+/mob/proc/update_grab_movespeed()
+	var/datum/component/riding/human/riding
+	if(pulling && grab_state && has_buckled_mobs())
+		riding = GetComponent(/datum/component/riding/human)
+	// A shoulder carry has its own slowdown. Keep the grip without also charging for dragging.
+	if(!pulling || !grab_state || riding?.shoulder_passenger == pulling)
 		remove_movespeed_modifier(MOVESPEED_ID_MOB_GRAB_STATE, update=TRUE)
-	else
-		if(!newstate)
-			remove_movespeed_modifier(MOVESPEED_ID_MOB_GRAB_STATE, update=TRUE)
-		else
-			if(grab_state == GRAB_PASSIVE)
-				remove_movespeed_modifier(MOVESPEED_ID_MOB_GRAB_STATE, update=TRUE)
-			else
-				var/usedmove = grab_state*3
-				if(usedmove)
-					add_movespeed_modifier(MOVESPEED_ID_MOB_GRAB_STATE, update=TRUE, priority=100, override=TRUE, multiplicative_slowdown=usedmove, blacklisted_movetypes=FLOATING)
+		return
+	add_movespeed_modifier(MOVESPEED_ID_MOB_GRAB_STATE, update=TRUE, priority=100, override=TRUE, multiplicative_slowdown=grab_state * 3, blacklisted_movetypes=FLOATING)
 
 /mob/proc/update_equipment_speed_mods()
 	var/speedies = equipped_speed_mods()
