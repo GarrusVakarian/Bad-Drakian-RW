@@ -8,6 +8,8 @@ SUBSYSTEM_DEF(questpool)
 	var/list/recent_takes = list()
 	var/list/event_log = list()
 	var/list/registered_ledgers = list()
+	/// Fixed at map load so moving a ledger cannot change Notorious travel pay.
+	var/turf/notorious_town_origin
 	var/list/kill_count_by_region = list()
 	var/list/evergreen_count_by_region = list()
 	var/list/landmarks_by_type = list()
@@ -16,6 +18,13 @@ SUBSYSTEM_DEF(questpool)
 /datum/controller/subsystem/questpool/Initialize()
 	cache_delivery_area_types()
 	init_quest_factions()
+	for(var/obj/structure/roguemachine/mail/office as anything in SSroguemachine.hermailers)
+		if(office.mailtag == "Mercenary's Guild")
+			notorious_town_origin = get_turf(office)
+			break
+	if(!notorious_town_origin)
+		var/obj/effect/landmark/start/merchant/shop = locate() in GLOB.start_landmarks_list
+		notorious_town_origin = get_turf(shop)
 	for(var/obj/effect/landmark/quest_spawner/landmark as anything in GLOB.quest_landmarks_list)
 		register_landmark(landmark)
 	// Front-load every region to its full target so roundstart has a healthy mix.
@@ -73,11 +82,15 @@ SUBSYSTEM_DEF(questpool)
 	if(!Q?.region || !delta)
 		return
 	if(is_kill_type(Q.quest_type))
-		var/new_count = (kill_count_by_region[Q.region] || 0) + delta
+		// Count underground hunts against the slot they used, without awarding surface threat relief.
+		var/quota_region = Q.region
+		if(Q.quest_type == QUEST_NOTORIOUS_BOUNTY && Q.region == QUEST_REGION_UNDERDARK)
+			quota_region = THREAT_REGION_ROCKHILL_BOG_SUNKMIRE
+		var/new_count = (kill_count_by_region[quota_region] || 0) + delta
 		if(new_count <= 0)
-			kill_count_by_region -= Q.region
+			kill_count_by_region -= quota_region
 		else
-			kill_count_by_region[Q.region] = new_count
+			kill_count_by_region[quota_region] = new_count
 	else if(is_evergreen_type(Q.quest_type))
 		var/new_count = (evergreen_count_by_region[Q.region] || 0) + delta
 		if(new_count <= 0)
@@ -110,10 +123,11 @@ SUBSYSTEM_DEF(questpool)
 	var/list/candidates = landmarks_by_type[type]
 	if(!length(candidates))
 		return FALSE
+	var/destination = quest_destination_region(type, region)
 	for(var/obj/effect/landmark/quest_spawner/landmark as anything in candidates)
 		if(QDELETED(landmark))
 			continue
-		if(region && landmark.region != region)
+		if(region && !landmark.matches_quest_region(type, destination))
 			continue
 		if(available_only && !landmark.is_available_for_quest())
 			continue
@@ -618,11 +632,18 @@ SUBSYSTEM_DEF(questpool)
 	if(landmark && !QDELETED(landmark))
 		return landmark
 	landmark = find_quest_landmark(Q.quest_type, Q.region, Q)
-	if(!landmark)
+	if(!landmark && Q.region != QUEST_REGION_UNDERDARK)
 		landmark = find_quest_landmark(Q.quest_type, null, Q)
 	if(landmark)
 		Q.pending_landmark_ref = WEAKREF(landmark)
-		Q.target_spawn_area = get_area_name(get_turf(landmark))
+		var/turf/destination = get_turf(landmark)
+		Q.target_spawn_area = get_area_name(destination)
+		if(istype(Q, /datum/quest/kill/notorious_bounty))
+			var/datum/quest/kill/notorious_bounty/hunt = Q
+			// Repicks happen before materialization and the ghost poll. Price the new route once.
+			hunt.reward_amount = hunt.calculate_reward(notorious_town_origin, destination)
+			if(hunt.lucrative_rumor)
+				hunt.reward_amount = round(hunt.reward_amount * RUMOR_LUCRATIVE_MULT)
 	return landmark
 
 /datum/controller/subsystem/questpool/proc/prune_recent_takes(ckey)

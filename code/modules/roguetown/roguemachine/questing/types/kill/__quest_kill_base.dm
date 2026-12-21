@@ -150,15 +150,19 @@
 	var/variance = scaled * QUEST_TP_BUDGET_VARIANCE
 	return round(scaled + rand(-variance, variance))
 
+/datum/quest/kill/proc/region_faction_weights(datum/threat_region/TR)
+	return TR.faction_weights
+
 /datum/quest/kill/proc/pick_region_faction_for(datum/threat_region/TR)
+	var/list/pool = region_faction_weights(TR)
 	var/list/weights = list()
-	for(var/id in TR.faction_weights)
+	for(var/id in pool)
 		var/datum/quest_faction/F = get_quest_faction(id)
 		if(!F)
 			continue
 		if(!F.allows_quest_type(quest_type))
 			continue
-		weights[id] = TR.faction_weights[id]
+		weights[id] = pool[id]
 	if(!length(weights))
 		return null
 	var/picked_id = pickweight(weights)

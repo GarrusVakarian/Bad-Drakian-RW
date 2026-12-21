@@ -4,6 +4,7 @@
 	tp_budget = QUEST_TP_BUDGET_NOTORIOUS_GOONS
 	threat_bands_cleared = QUEST_BANDS_NOTORIOUS
 	var/boss_name
+	var/lucrative_rumor = FALSE
 	var/datum/weakref/boss_ref
 	var/turf/leash_origin
 	var/datum/weakref/fellowship_ref
@@ -84,16 +85,38 @@
 	if(istype(claimant) && claimant.current_fellowship)
 		fellowship_ref = WEAKREF(claimant.current_fellowship)
 
+/datum/quest/kill/notorious_bounty/region_faction_weights(datum/threat_region/TR)
+	var/list/pool = ..()
+	if(!uses_underdark_hunts())
+		return pool
+	pool = pool.Copy()
+	switch(TR.region_name)
+		if(THREAT_REGION_ROCKHILL_WOODS_NORTH)
+			pool[QUEST_FACTION_MOUNT_REAVER] = 20
+		if(THREAT_REGION_ROCKHILL_WOODS_SOUTH)
+			pool[QUEST_FACTION_ORC] = 20
+		if(THREAT_REGION_ROCKHILL_BOG_NORTH)
+			pool[QUEST_FACTION_BLEAKISLE_REAVER] = 15
+		if(THREAT_REGION_ROCKHILL_BOG_SOUTH)
+			pool[QUEST_FACTION_HELL_GOBLIN] = 15
+		if(THREAT_REGION_ROCKHILL_BOG_SUNKMIRE)
+			pool -= QUEST_FACTION_DROW
+	return pool
+
 /datum/quest/kill/notorious_bounty/preview(obj/effect/landmark/quest_spawner/landmark)
 	if(!landmark)
 		return FALSE
 	pending_landmark_ref = WEAKREF(landmark)
 	target_spawn_area = get_area_name(get_turf(landmark))
-	region = landmark.region
-	var/datum/threat_region/TR = SSregionthreat.get_region(region)
-	if(!TR)
-		return FALSE
-	faction = pick_region_faction_for(TR)
+	if(landmark.underdark_hunt_site)
+		region = QUEST_REGION_UNDERDARK
+		faction = get_quest_faction(QUEST_FACTION_DROW)
+	else
+		region = landmark.region
+		var/datum/threat_region/TR = SSregionthreat.get_region(region)
+		if(!TR)
+			return FALSE
+		faction = pick_region_faction_for(TR)
 	if(!faction)
 		return FALSE
 	faction_id = faction.id
@@ -125,7 +148,42 @@
 		return 0
 	var/boss_threat = initial(target_mob_type.threat_point) || 0
 	var/goon_threat = (total_spawned_tp > 0) ? total_spawned_tp : tp_budget
-	return (boss_threat * QUEST_NOTORIOUS_BOUNTY_THREAT_MULT) + (goon_threat * QUEST_KILL_THREAT_MULT)
+	// Adjust the posted bounty without changing NPC threat costs or the ghost poll bonuses.
+	var/static/list/difficulty_adjustments = list(
+		QUEST_FACTION_HIGHWAYMAN = -15,
+		QUEST_FACTION_FOREST_GOBLIN = -10,
+		QUEST_FACTION_MOON_GOBLIN = -10,
+		QUEST_FACTION_HELL_GOBLIN = -10,
+		QUEST_FACTION_ORC = 5,
+		QUEST_FACTION_DROW = 10,
+		QUEST_FACTION_LICH_DEADITE = 25,
+	)
+	var/reward = (boss_threat * QUEST_NOTORIOUS_BOUNTY_THREAT_MULT) + (goon_threat * QUEST_KILL_THREAT_MULT)
+	reward += (difficulty_adjustments[faction_id] || 0)
+	if(region == QUEST_REGION_UNDERDARK)
+		reward += 10
+	var/turf/town = SSquestpool.notorious_town_origin
+	if(town && target_turf)
+		// Horizontal tile distance works across z-levels. Underground access is paid separately.
+		var/distance = max(abs(target_turf.x - town.x), abs(target_turf.y - town.y))
+		reward += travel_adjustment(distance)
+	return reward
+
+/datum/quest/kill/notorious_bounty/proc/travel_adjustment(distance)
+	switch(distance)
+		if(0 to 49)
+			return -20
+		if(50 to 74)
+			return -10
+		if(75 to 124)
+			return 0
+		if(125 to 149)
+			return 5
+		if(150 to 174)
+			return 10
+		if(175 to 199)
+			return 15
+	return 20
 
 /datum/quest/kill/notorious_bounty/estimate_mob_count()
 	return 1
@@ -144,6 +202,14 @@
 	addtimer(CALLBACK(src, PROC_REF(preserve_boss_corpse)), 2 SECONDS)
 	return TRUE
 
+/datum/quest/kill/notorious_bounty/proc/join_warband(mob/living/member)
+	member.faction |= "quest"
+	if(faction?.faction_tag)
+		member.faction |= faction.faction_tag
+		if(istype(member, /mob/living/carbon/human/species/goblin))
+			var/mob/living/carbon/human/species/goblin/goblin = member
+			goblin.notorious_faction_tag = faction.faction_tag
+
 /datum/quest/kill/notorious_bounty/proc/spawn_boss(obj/effect/landmark/quest_spawner/landmark)
 	if(!ispath(target_mob_type, /mob/living))
 		return null
@@ -158,9 +224,7 @@
 	if(QDELETED(boss))
 		qdel(spawn_effect)
 		return null
-	boss.faction |= "quest"
-	if(faction?.faction_tag)
-		boss.faction |= faction.faction_tag
+	join_warband(boss)
 	boss.mark_contract_spawned(dust_corpse = FALSE)
 	grant_darkvision(boss)
 	boss.AddComponent(/datum/component/quest_object/kill, src)
@@ -194,9 +258,7 @@
 			spawn_effect.contained_atom = goon
 			spawn_effect.AddComponent(/datum/component/quest_object/mob_spawner, src)
 			register_spawner(spawn_effect)
-		goon.faction |= "quest"
-		if(faction?.faction_tag)
-			goon.faction |= faction.faction_tag
+		join_warband(goon)
 		goon.mark_contract_spawned()
 		grant_darkvision(goon)
 		ADD_TRAIT(goon, TRAIT_FRESHSPAWN, "[type]")
@@ -225,9 +287,30 @@
 	M.real_name = boss_name
 	M.name = boss_name
 
+// Reveal runs after the NPC's delayed outfit setup and before the ghost poll.
+/datum/quest/kill/notorious_bounty/proc/prepare_boss(mob/living/carbon/human/boss)
+	// Some outfits (including the lich skeleton) replace factions after spawning.
+	join_warband(boss)
+	if(istype(boss, /mob/living/carbon/human/species/goblin/npc/large))
+		REMOVE_TRAIT(boss, TRAIT_CRITICAL_WEAKNESS, list(SPECIES_TRAIT, TRAIT_GENERIC))
+	else if(istype(boss, /mob/living/carbon/human/species/human/northern/bog_deserters/better_gear))
+		boss.STASTR = max(boss.STASTR, 13)
+		boss.STACON = max(boss.STACON, 12)
+		boss.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
+	else if(istype(boss, /mob/living/carbon/human/species/orc/npc/warlord))
+		boss.STASTR = 16
+		boss.STACON = 15
+		boss.STAWIL = 14
+
+	// Belts also have a whip skill, so only train actual weapons and shields.
+	for(var/obj/item/rogueweapon/weapon in boss.held_items + boss.get_equipped_items(TRUE))
+		if(ispath(weapon.associated_skill, /datum/skill/combat))
+			boss.adjust_skillrank_up_to(weapon.associated_skill, SKILL_LEVEL_EXPERT, TRUE)
+
 /datum/quest/kill/notorious_bounty/proc/offer_boss_control(mob/living/carbon/human/boss)
 	if(QDELETED(boss) || boss.stat == DEAD || boss.client || complete || failed)
 		return
+	prepare_boss(boss)
 	var/list/candidates = pollGhostCandidates("A hunting party stalks [boss_name || "a notorious bounty"]! Will you take up the mantle of the hunted and defend yourself?", ROLE_NOTORIOUS_BOUNTY, null, null, NOTORIOUS_BOUNTY_POLL_TIME, POLL_IGNORE_NOTORIOUS_BOUNTY, poll_width = NOTORIOUS_BOUNTY_POLL_WIDTH, poll_height = NOTORIOUS_BOUNTY_POLL_HEIGHT)
 	if(QDELETED(boss) || boss.stat == DEAD || boss.client || complete || failed)
 		return
