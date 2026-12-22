@@ -662,30 +662,63 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	usr.forceMove(pick(L))
 	update_parallax_contents()
 
+#define GHOST_PICK_HAUNT "Haunt"
+#define GHOST_PICK_JUMP "Jump to Mob"
+#define GHOST_PICK_OBSERVE "Observe"
+
 /mob/dead/observer/verb/follow()
 	set name = "Orbit" // "Haunt"
 	set desc = ""
 	set hidden = 1
-	var/list/all_mobs = getpois(mobs_only=1,skip_mindless=1)
-	var/list/allowed_mobs = list()
-
-	// admins can see everybody, i think thats fair
+	if(!client || usr != src)
+		return
+	var/list/choices = getpois(mobs_only = TRUE, skip_mindless = TRUE, weak_targets = TRUE)
 	if(!check_rights(R_ADMIN, FALSE))
-		for(var/current_name in all_mobs)
-			var/mob/current_mob = all_mobs[current_name]
+		var/list/visible = list()
+		for(var/label in choices)
+			var/datum/weakref/choice = choices[label]
+			var/mob/target = choice?.resolve()
+			if(target?.client?.prefs && !target.client.prefs.ghost_protection)
+				visible[label] = choice
+		choices = visible
+	client.pick_ghost_target(WEAKREF(src), choices, GHOST_PICK_HAUNT)
 
-			if(current_mob.client)
-				// check if the player is has ghost protection
-				var/datum/preferences/current_prefs = current_mob.client.prefs
-				if(!current_prefs.ghost_protection)
-					allowed_mobs[current_name] = current_mob
-	else
-		allowed_mobs += all_mobs
+/// Let the click and verb return before waiting. Neither usr nor the list may keep a ghost or target alive.
+/client/proc/pick_ghost_target(datum/weakref/observer_ref, list/choices, action)
+	set waitfor = FALSE
+	usr = null
+	var/question = action == GHOST_PICK_HAUNT ? "Who?!" : "Please, select a player!"
+	var/selected = input(src, question, action) as null|anything in choices
+	if(selected && !QDELETED(src))
+		apply_ghost_pick(observer_ref, choices[selected], action)
 
-	var/input = input("Who?!", "Haunt", null, null) as null|anything in allowed_mobs
-	var/mob/target = allowed_mobs[input]
-
-	ManualFollow(target)
+/client/proc/apply_ghost_pick(datum/weakref/observer_ref, datum/weakref/choice, action)
+	var/mob/dead/observer/viewer = observer_ref.resolve()
+	if(!viewer || mob != viewer || viewer.client != src)
+		return
+	var/atom/movable/target = choice?.resolve()
+	var/mob/followed = ismob(target) ? target : null
+	if(followed && (followed.stat == DEAD || followed.client?.holder?.fakekey))
+		return
+	if(action == GHOST_PICK_HAUNT)
+		if(!followed?.mind || !followed.ckey)
+			return
+		if(!check_rights_for(src, R_ADMIN) && (!followed.client?.prefs || followed.client.prefs.ghost_protection))
+			return
+		viewer.ManualFollow(followed)
+		return
+	if(!check_rights_for(src, R_WATCH))
+		return
+	if(action == GHOST_PICK_JUMP)
+		var/turf/destination = target ? get_turf(target) : null
+		if(!destination)
+			to_chat(viewer, span_danger("This mob is not located in the game world."))
+			return
+		viewer.forceMove(destination)
+		viewer.update_parallax_contents()
+	else if(action == GHOST_PICK_OBSERVE && target)
+		viewer.ManualFollow(target)
+		viewer.do_observe(target)
 
 /datum/mind
 	var/list/attackedme = list()
@@ -738,23 +771,9 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	set name = "Jump to Mob"
 	set desc = ""
 	set hidden = 1
-	if(!check_rights(R_WATCH))
+	if(!client || usr != src || !check_rights(R_WATCH))
 		return
-	if(!isobserver(usr))
-		return
-
-	var/list/dest = getpois(mobs_only = TRUE, weak_targets = TRUE)
-	var/target = input("Please, select a player!", "Jump to Mob", null, null) as null|anything in dest
-	if(!target || QDELETED(src) || !client)
-		return
-	var/datum/weakref/destination = dest[target]
-	var/mob/M = destination?.resolve()
-	var/turf/T = M ? get_turf(M) : null
-	if(!T)
-		to_chat(src, span_danger("This mob is not located in the game world."))
-		return
-	forceMove(T)
-	update_parallax_contents()
+	client.pick_ghost_target(WEAKREF(src), getpois(mobs_only = TRUE, weak_targets = TRUE), GHOST_PICK_JUMP)
 
 /mob/dead/observer/verb/change_view_range()
 	set name = "View Range"
@@ -1235,23 +1254,14 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 /mob/dead/observer/verb/observe()
 	set name = "Observe"
 	set hidden = 1
-	if(!check_rights(R_WATCH))
+	if(!client || usr != src || !check_rights(R_WATCH))
 		return
-	var/list/creatures = getpois(weak_targets = TRUE)
-
 	reset_perspective(null)
+	client.pick_ghost_target(WEAKREF(src), getpois(weak_targets = TRUE), GHOST_PICK_OBSERVE)
 
-	var/eye_name = input("Please, select a player!", "Observe", null, null) as null|anything in creatures
-
-	if(!eye_name || QDELETED(src) || !client)
-		return
-
-	var/datum/weakref/choice = creatures[eye_name]
-	var/atom/movable/mob_eye = choice?.resolve()
-	if(!mob_eye)
-		return
-	ManualFollow(mob_eye) //Orbit them as well, so moving away drops the borrowed eyes.
-	do_observe(mob_eye)
+#undef GHOST_PICK_HAUNT
+#undef GHOST_PICK_JUMP
+#undef GHOST_PICK_OBSERVE
 
 /mob/dead/observer/CtrlShiftClick(mob/user)
 	if(isobserver(user) && check_rights(R_SPAWN))

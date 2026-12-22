@@ -306,6 +306,8 @@ Turf and target are separate in case you want to teleport some distance from a t
 	var/types_sort = sortNames(types)
 	for(var/T in types_sort)
 		moblist.Add(types_sort[T])
+	// The shared sorter keeps its last list, even when the next menu has fewer than two choices.
+	types.Cut()
 	return moblist
 
 // Format a power value in W, kW, MW, or GW.
