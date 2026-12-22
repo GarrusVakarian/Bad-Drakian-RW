@@ -1509,7 +1509,7 @@
 	var/bounty_outlaw = FALSE
 	var/bounty_heretic = FALSE
 	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
-		if(QDELETED(bounty) || bounty.target != real_name || bounty.recognition < required_recognition)
+		if(QDELETED(bounty) || !bounty.target || !bounty.matches_subject(real_name) || bounty.recognition < required_recognition)
 			continue
 		if(bounty.church_issued)
 			bounty_heretic = TRUE

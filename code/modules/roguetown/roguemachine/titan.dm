@@ -381,6 +381,11 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 		if(!(last_char in list(".", ",", "!", "?", ";", ":")))
 			break
 		raw_message = copytext(raw_message, 1, length(raw_message))
+	// A pardon may refer to the name announced before facial surgery.
+	for(var/current_name in GLOB.outlawed_players)
+		if(GLOB.outlawed_players[current_name] == raw_message)
+			raw_message = current_name
+			break
 	var/mob/living/carbon/human/found_human
 	for(var/mob/living/carbon/human/H in GLOB.human_list)
 		if(H.real_name == raw_message)
@@ -391,8 +396,9 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 	if(record)
 		record.clears_outlaw_decree = FALSE
 	if(raw_message in GLOB.outlawed_players)
+		var/announced_name = GLOB.outlawed_players[raw_message] || raw_message
 		GLOB.outlawed_players -= raw_message
-		priority_announce("[raw_message] is no longer an outlaw in [SSticker.realm_name].", "The [SSticker.rulertype] Decrees", 'sound/misc/royal_decree.ogg', "Captain")
+		priority_announce("[announced_name] is no longer an outlaw in [SSticker.realm_name].", "The [SSticker.rulertype] Decrees", 'sound/misc/royal_decree.ogg', "Captain")
 		if(istype(found_human))
 			REMOVE_TRAIT(found_human, TRAIT_OUTLAW, TRAIT_GENERIC)
 		return FALSE
