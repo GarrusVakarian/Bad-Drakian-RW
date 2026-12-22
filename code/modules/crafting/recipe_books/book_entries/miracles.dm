@@ -33,7 +33,11 @@
 /datum/book_entry/miracles/proc/miracle_line(obj/effect/proc_holder/spell/spell_type)
 	var/list/stats = list()
 	var/cost = initial(spell_type.devotion_cost)
-	stats += cost < 0 ? "Gain [abs(cost)] devotion" : "[cost] devotion"
+	if(ispath(spell_type, /obj/effect/proc_holder/spell/targeted/touch/orison))
+		stats += "[cost] devotion required to begin"
+		stats += "Cost varies by intent"
+	else
+		stats += cost < 0 ? "Gain [abs(cost)] devotion" : "[cost] devotion"
 	var/charge = initial(spell_type.chargetime)
 	// Massage checks adjacency and times its action inside cast().
 	var/is_massage = spell_type == /obj/effect/proc_holder/spell/invoked/massage
@@ -61,7 +65,14 @@
 	var/line = "<strong>[html_encode(initial(spell_type.name))]</strong>"
 	if(description)
 		line += " — [html_encode(GLOB.html_tags.Replace(description, ""))]"
-	return "<p>[line]<br><em>[stats.Join(" · ")]</em></p>"
+	var/entry = "<p>[line]<br><em>[stats.Join(" · ")]</em></p>"
+	// Use the same static hand descriptions as the spell button.
+	if(ispath(spell_type, /obj/effect/proc_holder/spell/targeted/touch))
+		var/obj/effect/proc_holder/spell/targeted/touch/touch_type = spell_type
+		if(initial(touch_type.show_hand_intent_descriptions))
+			var/obj/item/melee/touch_attack/hand_type = initial(touch_type.hand_path)
+			entry += "<p>[replacetext(initial(hand_type.desc), "\n", "<br>")]</p>"
+	return entry
 
 /datum/book_entry/miracles/inner_book_html(mob/user)
 	var/datum/patron/patron = GLOB.patronlist[patron_type]
