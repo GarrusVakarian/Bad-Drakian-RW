@@ -243,23 +243,15 @@
 
 	invocations = list("Rot, take them!")
 	invocation_type = "shout" //can be none, whisper, emote and shout
-	var/datum/component/infestation_charges/charge_component
-
 
 /obj/effect/proc_holder/spell/invoked/infestation/proc/ensure_charge_component(mob/living/user)
 	if(!user)
 		return FALSE
-	var/datum/component/infestation_charges/existing_component = user.GetComponent(/datum/component/infestation_charges)
-	if(existing_component)
-		charge_component = existing_component
-		charge_component.parent_spell = src
-	else
-		charge_component = user.AddComponent(/datum/component/infestation_charges, src)
-
+	if(!user.GetComponent(/datum/component/infestation_charges))
+		user.AddComponent(/datum/component/infestation_charges)
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/infestation/on_gain(mob/living/user)
-	// Note: there is no logic to remove the component yet, this should be fine
 	. = ..()
 	if(overlay_state && !hide_charge_effect)
 		var/obj/effect/R = new /obj/effect/spell_rune
@@ -267,14 +259,7 @@
 		R.icon_state = "infestation10"
 		action.overlay_alpha = overlay_alpha
 		mob_charge_effect = R
-	if(user && !charge_component)
-		// Sanity check
-		var/datum/component/existing_component = user.GetComponent(/datum/component/infestation_charges)
-		if(existing_component)
-			charge_component = existing_component
-			charge_component.parent_spell = src
-		else
-			charge_component = user.AddComponent(/datum/component/infestation_charges, src)
+	ensure_charge_component(user)
 
 /obj/effect/proc_holder/spell/invoked/infestation/proc/update_charge_overlay(charge_count)
 	overlay_state = "infestation[charge_count]"
@@ -289,7 +274,7 @@
 		var/mob/living/carbon/M = target
 		M.visible_message(span_warning("[M] is surrounded by a cloud of pestilent vermin!"), span_notice("You surround [M] in a cloud of pestilent vermin!"))
 		M.apply_status_effect(/datum/status_effect/buff/infestation/) //apply debuff
-		SEND_SIGNAL(src, COMSIG_INFESTATION_CHARGE_ADD, 10)
+		SEND_SIGNAL(user, COMSIG_INFESTATION_CHARGE_ADD, 10)
 		return TRUE
 	if(SSchimeric_tech.get_node_status("INFESTATION_ROT_SNACKS") && istype(target, /obj/item/reagent_containers/food/snacks))
 		var/obj/item/reagent_containers/food/snacks/snack = target
@@ -323,7 +308,7 @@
 			snack.visible_message(span_warning("[snack] is swarmed by vermin and rapidly rots!"))
 		else
 			snack.visible_message(span_warning("some food is swarmed by vermin and rapidly rots!"))
-		SEND_SIGNAL(src, COMSIG_INFESTATION_CHARGE_ADD, total_charge)
+		SEND_SIGNAL(user, COMSIG_INFESTATION_CHARGE_ADD, total_charge)
 		return TRUE
 	revert_cast()
 	return FALSE
@@ -545,14 +530,11 @@
 	miracle = TRUE
 	// Greater heal, but requires a resource to cast.
 	devotion_cost = 45
-	var/datum/component/infestation_charges/charge_component
 
 /obj/effect/proc_holder/spell/invoked/pestra_heal/cast_check(skipcharge, mob/user = usr)
 	if(!..())
 		return FALSE
-	if(!charge_component)
-		charge_component = user.GetComponent(/datum/component/infestation_charges)
-	// Check again just in case the component got deleted somehow!
+	var/datum/component/infestation_charges/charge_component = user.GetComponent(/datum/component/infestation_charges)
 	if(!charge_component || charge_component.get_charges() < 1)
 		to_chat(user, span_warning("I need at least one infestation charge to cast this spell!"))
 		update_charges(0)
@@ -562,12 +544,8 @@
 /obj/effect/proc_holder/spell/invoked/pestra_heal/cast(list/targets, mob/living/user)
 	. = ..()
 	if(isliving(targets[1]))
-		var/charge_count
-		if(!charge_component)
-			to_chat(user, span_warning("Oopsie woopsie, seems the infestation gear somehow got lost... Make a bug report!"))
-			revert_cast()
-			return FALSE
-		charge_count = charge_component.get_charges()
+		var/datum/component/infestation_charges/charge_component = user.GetComponent(/datum/component/infestation_charges)
+		var/charge_count = charge_component ? charge_component.get_charges() : 0
 		if(charge_count < 1)
 			to_chat(user, span_warning("I need at least one infestation charge to cast this spell!"))
 			update_charges(charge_count)
@@ -660,14 +638,12 @@
 	recharge_time = 30 SECONDS
 	miracle = TRUE
 	devotion_cost = 25
-	var/datum/component/infestation_charges/charge_component
 
 /obj/effect/proc_holder/spell/invoked/pestilent_blade/cast_check(skipcharge, mob/user = usr)
 	if(!..())
 		return FALSE
 
-	if(!charge_component)
-		charge_component = user.GetComponent(/datum/component/infestation_charges)
+	var/datum/component/infestation_charges/charge_component = user.GetComponent(/datum/component/infestation_charges)
 
 	if(!charge_component || charge_component.get_charges() < 1)
 		to_chat(user, span_warning("I need at least one infestation charge to enchant my blade!"))
@@ -686,6 +662,7 @@
 		revert_cast()
 		return FALSE
 
+	var/datum/component/infestation_charges/charge_component = user.GetComponent(/datum/component/infestation_charges)
 	if(!charge_component || charge_component.get_charges() < 1)
 		to_chat(user, span_warning("The infestation charges have been depleted!"))
 		revert_cast()

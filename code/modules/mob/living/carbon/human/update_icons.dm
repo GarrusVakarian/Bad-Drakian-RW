@@ -1542,7 +1542,7 @@ There are several things that need to be remembered:
 /mob/living/carbon/human/update_inv_armor()
 	queue_icon_update(PENDING_UPDATE_INV_ARMOR)
 
-/mob/living/carbon/human/update_inv_armor_real(datum/clothing_render_times/times)
+/mob/living/carbon/human/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE)
 	var/stage_start
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_ARMOR]
@@ -1655,7 +1655,9 @@ There are several things that need to be remembered:
 	update_body()
 	if(times)
 		times.body = TICK_USAGE_TO_MS(stage_start)
-	update_inv_shirt() // fix boob
+	// Fitted shirts depend on armor. A queued shirt runs later in this same batch.
+	if(!shirt_pending)
+		update_inv_shirt()
 
 	if(times)
 		stage_start = TICK_USAGE_REAL

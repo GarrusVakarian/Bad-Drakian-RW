@@ -139,7 +139,7 @@
 		var/start_armor = TICK_USAGE_REAL
 		if(metrics)
 			metrics.armor_times.reset()
-		update_inv_armor_real(metrics?.armor_times)
+		update_inv_armor_real(metrics?.armor_times, updates & PENDING_UPDATE_INV_SHIRT)
 		if(metrics)
 			metrics.armor_ms = TICK_USAGE_TO_MS(start_armor)
 	if(updates & PENDING_UPDATE_INV_SHIRT)
@@ -175,7 +175,7 @@
 /mob/living/carbon/proc/update_inv_back_real()
 	return
 
-/mob/living/carbon/proc/update_inv_armor_real(datum/clothing_render_times/times)
+/mob/living/carbon/proc/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE)
 	return
 
 /mob/living/carbon/proc/update_inv_shirt_real(datum/clothing_render_times/times)
