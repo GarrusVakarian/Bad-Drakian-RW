@@ -29012,6 +29012,10 @@
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/bograt/sunken)
+"nds" = (
+/obj/structure/eoran_pomegranate_tree/park,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/rtfield/rockhill)
 "ndt" = (
 /obj/structure/fermentation_keg,
 /turf/open/floor/rogue/twig,
@@ -167823,7 +167827,7 @@ dsO
 fxx
 sjP
 qvR
-efg
+nds
 poH
 xvN
 leb

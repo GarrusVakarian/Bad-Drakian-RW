@@ -294,19 +294,21 @@
 	to_chat(user, span_notice("For a temporary ad, open OOC > Roleplay Board and choose Set temporary ad."))
 	var/ad_slot = P.default_slot
 	var/generation = P.character_gallery_generation
-	var/new_ad = tgui_input_text(user, "Your ad posts whenever you spawn as this gnoll. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character.", "Gnoll Roleplay Ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
-	if(isnull(new_ad))
+	var/list/ad = prompt_roleplay_ad(user, "Your ad posts whenever you spawn as this gnoll. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character.", "Gnoll Roleplay Ad", roleplay_ad, roleplay_ad_tags)
+	if(!ad)
 		return FALSE
 	if(!ad_client || QDELETED(user) || user.client != ad_client || ad_client.mob != user || ad_client.prefs != P)
 		return FALSE
 	if(P.character_gallery_generation != generation || P.default_slot != ad_slot || P.gnoll_prefs != src)
 		to_chat(user, span_warning("Your character slot changed. Reopen Gnoll Customization to edit its ad."))
 		return FALSE
-	new_ad = copytext_char(new_ad, 1, MAX_MESSAGE_LEN + 1)
 	var/previous_ad = roleplay_ad
-	roleplay_ad = length(trim(new_ad)) ? new_ad : null
+	var/previous_tags = roleplay_ad_tags
+	roleplay_ad = ad["text"]
+	roleplay_ad_tags = ad["tags"]
 	if(!P.save_gnoll_customization())
 		roleplay_ad = previous_ad
+		roleplay_ad_tags = previous_tags
 		to_chat(user, span_warning("Could not save the gnoll roleplay ad."))
 		return FALSE
 	if(ishuman(user))
@@ -314,6 +316,7 @@
 		var/mob/living/carbon/human/H = actor.get_shapeshift_owner()
 		if(H && H.roleplay_ad_form == GALLERY_FORM_GNOLL && H.roleplay_ad_slot == ad_slot && H.roleplay_ad_owner == P.parent?.ckey)
 			H.roleplay_ad = roleplay_ad
+			H.roleplay_ad_tags = roleplay_ad_tags
 			H.publish_roleplay_ad()
 	to_chat(user, span_notice(roleplay_ad ? "Gnoll roleplay ad saved." : "Saved gnoll roleplay ad cleared."))
 	return TRUE
@@ -649,6 +652,7 @@
 		roleplay_ad = null
 	else
 		roleplay_ad = copytext_char(roleplay_ad, 1, MAX_MESSAGE_LEN + 1)
+	roleplay_ad_tags = read_roleplay_tags(S, "gnoll_roleplay_ad_tags", roleplay_ad)
 	S["gnoll_flavortext"]			>> flavortext
 	S["gnoll_ooc_notes"]			>> ooc_notes
 	S["gnoll_ooc_extra"]			>> ooc_extra
@@ -685,6 +689,7 @@
 
 		save_gallery_images(S, src, "gnoll_")
 		WRITE_FILE(S["gnoll_roleplay_ad"], roleplay_ad)
+		WRITE_FILE(S["gnoll_roleplay_ad_tags"], roleplay_ad_tags)
 		WRITE_FILE(S["gnoll_flavortext"] , html_decode(flavortext))
 		WRITE_FILE(S["gnoll_ooc_notes"] , html_decode(ooc_notes))
 		WRITE_FILE(S["gnoll_ooc_extra"] ,	ooc_extra)

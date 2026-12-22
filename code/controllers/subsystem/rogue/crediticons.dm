@@ -185,12 +185,13 @@ SUBSYSTEM_DEF(crediticons)
 	portrait = crop_credit_headshot(portrait, character)
 	if(!portrait)
 		return
-	GLOB.credits_icons[REF(owner)] = list("name" = character_name, "title" = role_title, "icon" = portrait, "vc" = character.voice_color, "character_id" = character_id)
+	GLOB.credits_icons[REF(owner)] = list("name" = character_name, "title" = role_title, "icon" = portrait, "vc" = character.voice_color, "character_id" = character_id, "mob_id" = character.mobid)
 	succeeded = TRUE
 	if(manual)
 		owner.credits_manual_updates++
 	else
 		character.credits_auto_complete = TRUE
+	character.update_roleplay_ad_portrait()
 
 /datum/credit_portrait_request/proc/finish()
 	if(owner?.credits_manual_pending == src)
@@ -221,6 +222,9 @@ SUBSYSTEM_DEF(crediticons)
 	if(!credit || (allow_disconnected && credit["name"] != target.real_name))
 		return null
 
+	return portrait_from_credit(credit, crop_to_upper_half)
+
+/datum/controller/subsystem/crediticons/proc/portrait_from_credit(list/credit, crop_to_upper_half)
 	var/icon/credit_icon = credit["icon"]
 	if(!isicon(credit_icon))
 		return null

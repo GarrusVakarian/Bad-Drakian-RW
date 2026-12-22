@@ -309,9 +309,13 @@
 		playsound(src, 'sound/magic/lightning.ogg', 100, TRUE)
 		do_sparks(8, TRUE, occupant)
 		occupant.visible_message(span_danger("Bolts of electricity course through [occupant]!"))
-		occupant.revive()
+		// Revival deletes the blob. Do not run corpse checks on it afterwards.
+		if(!occupant.revive())
+			return FALSE
 		current_brew -= brew_required
 		charge = 0
+		update_icon()
+		return TRUE
 	//OV edit end
 
 	// Soul-binding: a foreign brain revives only here, at a full tank and a master's hand

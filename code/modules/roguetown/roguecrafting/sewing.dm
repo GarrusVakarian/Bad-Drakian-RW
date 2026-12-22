@@ -2829,5 +2829,5 @@
 	result = list(/obj/item/rogueweapon/shield/paperfan)
 	reqs = list(/obj/item/natural/fibers = 1,
 				/obj/item/paper/scroll = 1)
-	craftdiff = 2
+	craftdiff = 1
 	sellprice = 15
