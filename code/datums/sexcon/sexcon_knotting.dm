@@ -68,7 +68,7 @@
 		var/datum/sex_action/action = SEX_ACTION(slot.current_action)
 		if(!action?.knot_on_finish || action.uses_both_cocks || !(SEX_PART_COCK & (reversed ? action.target_sex_part : action.user_sex_part)))
 			continue
-		if(!slot.panel_switch_pair_available() || !slot.can_perform_action(slot.current_action, slot.user.incapacitated()) || !slot.reservation_still_valid(action))
+		if(!slot.panel_switch_pair_available() || !slot.can_perform_action(slot.current_action, slot.user.erp_panel_incapacitated()) || !slot.reservation_still_valid(action))
 			continue
 		knot_try(action, reversed, other, slot)
 		var/datum/sex_controller/tie = get_outgoing_knot(other)
@@ -175,7 +175,6 @@
 			btm.sexcon.try_do_pain_effect(PAIN_HIGH_EFFECT, FALSE)
 		else
 			btm.sexcon.try_do_pain_effect(PAIN_MILD_EFFECT, FALSE)
-		btm.Stun(80) // stun for dramatic effect
 	var/message_range = (bottom_knotted_part & SEX_PART_EARS) && driver.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE
 	if(btm_forced)
 		var/knot_word_force = user.sexcon.get_knot_synonym()

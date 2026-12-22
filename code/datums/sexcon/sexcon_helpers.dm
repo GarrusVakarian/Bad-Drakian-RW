@@ -94,6 +94,11 @@
 /proc/both_allow_aural_interactions(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return user?.client?.prefs?.aural_interactions && target?.client?.prefs?.aural_interactions && user.erp_panel_enabled() && target.erp_panel_enabled()
 
+/// Rope restraints allow panel actions. Restraining armor still blocks them.
+/mob/living/carbon/human/proc/erp_panel_incapacitated()
+	var/ignore_cuffs = istype(handcuffed, /obj/item/rope) && !wear_armor?.breakouttime
+	return incapacitated(ignore_restraints = ignore_cuffs)
+
 /mob/living/carbon/human/proc/can_open_erp_panel()
 	return !QDELETED(src) && erp_panel_enabled() && sexcon && !QDELETED(sexcon) && stat == CONSCIOUS && !IsSleeping() && can_do_sex()
 

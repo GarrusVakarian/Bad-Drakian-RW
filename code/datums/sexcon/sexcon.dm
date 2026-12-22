@@ -1114,7 +1114,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		var/datum/sex_action/action = SEX_ACTION(action_controller.current_action)
 		if(!istype(action) || action.solo)
 			continue
-		if(action_controller.can_perform_action(action_controller.current_action, actor.incapacitated()))
+		if(action_controller.can_perform_action(action_controller.current_action, actor.erp_panel_incapacitated()))
 			return TRUE
 	return FALSE
 
@@ -1130,7 +1130,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			continue
 		if(user != actor && user != recipient)
 			continue
-		if(!action_controller.can_perform_action(action_controller.current_action, actor.incapacitated()))
+		if(!action_controller.can_perform_action(action_controller.current_action, actor.erp_panel_incapacitated()))
 			continue
 		reward_panel_climax(user == actor ? recipient : actor)
 
@@ -1687,7 +1687,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		var/mob/living/carbon/human/partner = user == actor ? recipient : actor
 		if(!partner.client?.prefs?.sexable || partner.stat == DEAD || !partner.sexcon?.deny_partner_climax || !HAS_TRAIT(partner, TRAIT_ORGASM_DENIER))
 			continue
-		if(!action_controller.can_perform_action(action_controller.current_action, actor.incapacitated()))
+		if(!action_controller.can_perform_action(action_controller.current_action, actor.erp_panel_incapacitated()))
 			continue
 		set_arousal(30)
 		user.add_stress(/datum/stressevent/denied_release)
@@ -1786,7 +1786,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		// Retargeting clears this captured partner before the old loop exits.
 		if(!action.solo && action_controller.panel_triumph_target != recipient)
 			continue
-		if(!action_controller.can_perform_action(action_controller.current_action, actor.incapacitated()))
+		if(!action_controller.can_perform_action(action_controller.current_action, actor.erp_panel_incapacitated()))
 			continue
 		// on_perform may still be delivering another participant's bursts even
 		// after is_finished becomes true. Let loop cleanup release this priority.
@@ -2043,7 +2043,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	dat += "<a href='?src=[REF(panel)];task=category_penetrate'>[panel.action_category == SEX_CATEGORY_PENETRATE ? "<font color='#eac8de'>PENETRATE</font>" : "PENETRATE"]</a> | "
 	dat += "<a href='?src=[REF(panel)];task=refresh'>Refresh</a></center>"
 	dat += "<div class='sexcon-row'><input type='text' id='sexcon-search' placeholder='Search all actions' oninput='filterActions()' onkeyup='filterActions()'></div><div id='sexcon-actions' class='sexcon-row'>"
-	var/user_is_incapacitated = user.incapacitated()
+	var/user_is_incapacitated = user.erp_panel_incapacitated()
 	update_partner_panel_access(partner)
 	for(var/action_type in GLOB.sex_actions)
 		var/datum/sex_action/action = SEX_ACTION(action_type)
@@ -2230,7 +2230,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return
 	if(!action_type)
 		return
-	if(!can_perform_action(action_type, user.incapacitated()))
+	if(!can_perform_action(action_type, user.erp_panel_incapacitated()))
 		return
 	var/datum/sex_action/action = SEX_ACTION(action_type)
 	var/obj/item/grabbing/pin = find_panel_tackle_pin()
@@ -2332,7 +2332,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			break
 		if(current_action == null || performed_action_type != current_action)
 			break
-		if(!can_perform_action(current_action, user.incapacitated()) || !reservation_still_valid(action))
+		if(!can_perform_action(current_action, user.erp_panel_incapacitated()) || !reservation_still_valid(action))
 			break
 		if(action.is_finished(user, target, src))
 			break
@@ -3117,7 +3117,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		active.try_stop_current_action()
 		return
 	update_partner_panel_access(partner)
-	if(!can_perform_action(action_type, user.incapacitated(), partner))
+	if(!can_perform_action(action_type, user.erp_panel_incapacitated(), partner))
 		return
 	for(var/datum/sex_controller/slot in get_outgoing_panel_actions())
 		if(slot.target == partner && slot.next_panel_switch)
