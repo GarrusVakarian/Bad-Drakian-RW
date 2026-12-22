@@ -841,10 +841,11 @@
 		. += span_info(line)
 
 	if(istype(underwear, /obj/item/dildo) && (sexcon?.bottom_exposed || get_location_accessible(src, BODY_ZONE_PRECISE_GROIN)))
-		var/toy_line = "[m1] wearing \a [underwear]."
-		if(!user?.client?.prefs || user.client.prefs.descriptor_color)
-			toy_line = "<span style='color:#ff66cc'>[toy_line]</span>"
-		. += span_info(toy_line)
+		var/toy_description = "wearing \a [underwear]"
+		var/datum/mob_descriptor/penis/groin_descriptor = MOB_DESCRIPTOR(/datum/mob_descriptor/penis)
+		if(groin_descriptor.user_allows_descriptor_color(user))
+			toy_description = "<span style='color:[groin_descriptor.descriptor_color]'>[toy_description]</span>"
+		. += span_info("[m1] [toy_description].")
 
 	var/obj/item/bodypart/chest/pierced_chest = get_bodypart(BODY_ZONE_CHEST)
 	var/obj/item/chest_piercings/piercings = pierced_chest?.chest_piercings
