@@ -108,6 +108,12 @@
 	desc = "A piece of blackstone, it feels off to stare at it for long."
 	w_class = WEIGHT_CLASS_SMALL
 
+/obj/item/magic/voidstone_dust
+	name = "voidstone dust"
+	icon_state = "fairy_dust"
+	color = "#7855A8"
+	desc = "Finely crushed voidstone. Used to upgrade infernal, fae and elemental materials at a crafting table."
+
 // INFERNAL
 /obj/item/magic/infernal
 	w_class = WEIGHT_CLASS_SMALL

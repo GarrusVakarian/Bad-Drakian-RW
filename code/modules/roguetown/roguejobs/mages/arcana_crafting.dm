@@ -205,6 +205,13 @@
 
 //upward conversions of materials
 
+/datum/crafting_recipe/roguetown/arcana/voidstone_dust
+	name = "voidstone dust (x4)"
+	result = list(/obj/item/magic/voidstone_dust, /obj/item/magic/voidstone_dust,
+				/obj/item/magic/voidstone_dust, /obj/item/magic/voidstone_dust)
+	reqs = list(/obj/item/magic/voidstone = 1)
+	craftdiff = 2
+
 //fae conversions
 
 /datum/crafting_recipe/roguetown/arcana/fairydust //T1 mage summon loot
@@ -215,24 +222,27 @@
 	craftdiff = 2
 
 /datum/crafting_recipe/roguetown/arcana/iridescentscale //T2 mage summon loot
-	name = "iridescent scales - (2 fairy dust, 1 fish)"
+	name = "iridescent scales - (2 fairy dust, 1 fish, 1 voidstone dust)"
 	result = /obj/item/magic/fae/scale
 	reqs = list(/obj/item/magic/fae/dust = 2,
-				/obj/item/reagent_containers/food/snacks/fish = 1)
+				/obj/item/reagent_containers/food/snacks/fish = 1,
+				/obj/item/magic/voidstone_dust = 1)
 	craftdiff = 3
 
 /datum/crafting_recipe/roguetown/arcana/heartwoodcore //T3 mage summon loot
-	name = "heartwood core - (2 iridescent scales, 1 small log)"
+	name = "heartwood core - (2 iridescent scales, 1 small log, 1 voidstone dust)"
 	result = /obj/item/magic/fae/core
 	reqs = list(/obj/item/magic/fae/scale = 2,
-				/obj/item/grown/log/tree/small = 1)
+				/obj/item/grown/log/tree/small = 1,
+				/obj/item/magic/voidstone_dust = 1)
 	craftdiff = 4
 
 /datum/crafting_recipe/roguetown/arcana/sylvanessence //T4 mage summon loot
-	name = "sylvan essence - (4 heartwood core, 1 gemerald)"
+	name = "sylvan essence - (4 heartwood core, 1 gemerald, 2 voidstone dust)"
 	result = /obj/item/magic/fae/essence
 	reqs = list(/obj/item/magic/fae/core = 4,
-				/obj/item/roguegem/green = 1)
+				/obj/item/roguegem/green = 1,
+				/obj/item/magic/voidstone_dust = 2)
 	craftdiff = 5
 
 //elemenmtal conversions
@@ -248,21 +258,24 @@
 	name = "elemental shard"
 	result = /obj/item/magic/elemental/shard
 	reqs = list(/obj/item/magic/elemental/mote = 2,
-				/obj/item/rogueore/copper = 1)
+				/obj/item/rogueore/copper = 1,
+				/obj/item/magic/voidstone_dust = 1)
 	craftdiff = 3
 
 /datum/crafting_recipe/roguetown/arcana/elementalfragment //T3 mage summon loot
 	name = "elemental fragment"
 	result = /obj/item/magic/elemental/fragment
 	reqs = list(/obj/item/magic/elemental/shard = 3,
-				/obj/item/rogueore/iron = 1)
+				/obj/item/rogueore/iron = 1,
+				/obj/item/magic/voidstone_dust = 1)
 	craftdiff = 4
 
 /datum/crafting_recipe/roguetown/arcana/elementalrelic //T4 mage summon loot
 	name = "elemental relic"
 	result = /obj/item/magic/elemental/relic
 	reqs = list(/obj/item/magic/elemental/fragment = 4,
-				/obj/item/roguegem/yellow = 1)
+				/obj/item/roguegem/yellow = 1,
+				/obj/item/magic/voidstone_dust = 2)
 	craftdiff = 5
 
 //infernal conversions
@@ -277,21 +290,24 @@
 	name = "hellhound fang"
 	result = /obj/item/magic/infernal/fang
 	reqs = list(/obj/item/magic/infernal/ash = 2,
-				/obj/item/natural/bone = 1)
+				/obj/item/natural/bone = 1,
+				/obj/item/magic/voidstone_dust = 1)
 	craftdiff = 3
 
 /datum/crafting_recipe/roguetown/arcana/infernalcore //T3 mage summon loot
 	name = "infernal core"
 	result = /obj/item/magic/infernal/core
 	reqs = list(/obj/item/magic/infernal/fang = 3,
-				/obj/item/rogueore/coal = 1)
+				/obj/item/rogueore/coal = 1,
+				/obj/item/magic/voidstone_dust = 1)
 	craftdiff = 4
 
 /datum/crafting_recipe/roguetown/arcana/abyssalflame //T4 mage summon loot
 	name = "abyssal flame"
 	result = /obj/item/magic/infernal/flame
 	reqs = list(/obj/item/magic/infernal/core = 2,
-				/obj/item/roguegem/ruby = 1)
+				/obj/item/roguegem/ruby = 1,
+				/obj/item/magic/voidstone_dust = 2)
 	craftdiff = 5
 
 //conversion material for some hard to find materials that don't have a use
