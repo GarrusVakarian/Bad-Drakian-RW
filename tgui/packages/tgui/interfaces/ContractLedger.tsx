@@ -625,8 +625,7 @@ const ContractCard = (props: { contract: Contract }) => {
       )}
       {c.type === 'Notorious Bounty' && (
         <div className="ContractLedger__PvpWarning">
-          <strong>&#9888; This contract may involve PvP.</strong> A ghost may take
-          control of the outlaw and fight back.
+          <strong>&#9888; This contract may involve PvP.</strong>
         </div>
       )}
       <div className="ContractLedger__CardFooter">
