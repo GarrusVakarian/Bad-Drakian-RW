@@ -2963,41 +2963,14 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	LAZYADD(extra_panel_actions, slot)
 	return slot
 
-/// A hand already holding the requested zone can perform that action. Reserve it
-/// once, leaving empty hands available for actions that cannot use the grip.
-/datum/sex_controller/proc/matching_panel_hand(mob/living/carbon/human/partner, partner_parts, reserved)
-	if(!partner_parts || partner == user || QDELETED(partner) || !length(partner.grabbedby))
-		return NONE
-	for(var/index in 1 to length(user.held_items))
-		var/hand = 1 << (index - 1)
-		if(reserved & hand)
-			continue
-		var/obj/item/grabbing/grip = user.held_items[index]
-		if(!istype(grip) || QDELETED(grip) || grip.grabbee != user || grip.grabbed != partner || !(grip in partner.grabbedby))
-			continue
-		var/matching_parts
-		switch(grip.sublimb_grabbed)
-			if(BODY_ZONE_CHEST)
-				matching_parts = SEX_PART_CHEST
-			if(BODY_ZONE_PRECISE_EARS)
-				matching_parts = SEX_PART_EARS
-			if(BODY_ZONE_PRECISE_GROIN)
-				matching_parts = SEX_PART_GROIN | SEX_PART_COCK | SEX_PART_CUNT | SEX_PART_BALLS | SEX_PART_ANUS
-			else
-				continue
-		if((matching_parts & partner_parts) && user.has_hand_for_held_index(index, TRUE) && !user.check_arm_grabbed(index))
-			return hand
-	return NONE
-
 /// Count reservations from both directions, including actions started by other partners.
-/datum/sex_controller/proc/panel_parts_available(parts, obj/item/required_item, datum/sex_controller/ignore, mob/living/carbon/human/partner, partner_parts = SEX_PART_NULL)
+/datum/sex_controller/proc/panel_parts_available(parts, obj/item/required_item, datum/sex_controller/ignore, mob/living/carbon/human/partner, revalidating = FALSE)
 	if(!parts && !required_item)
 		return TRUE
 	var/occupied = SEX_PART_NULL
 	var/pintles = 0
 	var/ears = 0
-	var/empty_hands_needed = 0
-	var/reserved_hands = NONE
+	var/hands_needed = 1 // Include the requested hand action.
 	// A running action and its retained tie share a slot. A new action with
 	// the same partner replaces that tie, and a double action replaces both.
 	var/list/tied_partners
@@ -3007,7 +2980,14 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			tied_partners += second_outgoing_knot.knotted_recipient
 		tied_partners -= partner
 	for(var/datum/sex_controller/slot in get_participating_panel_actions())
-		if(slot == ignore || QDELETED(slot) || !slot.current_action || slot.desire_stop)
+		if(slot == ignore || QDELETED(slot) || !slot.current_action)
+			continue
+		if(slot.desire_stop)
+			// A new action must not take a queued switch's hand. Running actions have priority.
+			if(!revalidating && (parts & PANEL_HAND) && slot.user == user && slot.next_panel_switch)
+				var/datum/sex_action/queued = SEX_ACTION(slot.next_panel_switch["type"])
+				if(queued?.reserve_user & PANEL_HAND)
+					hands_needed++
 			continue
 		if(required_item && slot.panel_item == required_item)
 			return FALSE
@@ -3022,12 +3002,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 				tied_partners -= (slot.user == user ? slot.target : slot.user)
 		if(used & SEX_PART_EARS)
 			ears++
-		if(parts & used & PANEL_HAND)
-			var/hand = slot.user == user ? matching_panel_hand(slot.target, slot.panel_target_parts, reserved_hands) : NONE
-			if(hand)
-				reserved_hands |= hand
-			else
-				empty_hands_needed++
+		if(used & PANEL_HAND)
+			hands_needed++
 		occupied |= used
 	if(parts & occupied & ~(SEX_PART_COCK | SEX_PART_EARS | PANEL_HAND))
 		return FALSE
@@ -3036,26 +3012,30 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if((parts & SEX_PART_EARS) && ears >= 2)
 		return FALSE
 	if(parts & PANEL_HAND)
-		if(!matching_panel_hand(partner, partner_parts, reserved_hands))
-			empty_hands_needed++
-		if(!empty_hands_needed)
-			return TRUE
+		// A grab counts as one usable hand only for panel actions.
 		for(var/index in 1 to length(user.held_items))
-			if(!user.held_items[index] && user.has_hand_for_held_index(index, TRUE) && !user.check_arm_grabbed(index))
-				empty_hands_needed--
-				if(!empty_hands_needed)
-					return TRUE
+			var/obj/item/grabbing/grip = user.held_items[index]
+			if(grip)
+				if(!istype(grip) || QDELETED(grip) || grip.grabbee != user)
+					continue
+				var/atom/movable/held_target = grip.grabbed
+				if(QDELETED(held_target))
+					continue
+			if(!user.has_hand_for_held_index(index, TRUE) || user.check_arm_grabbed(index))
+				continue
+			hands_needed--
+			if(!hands_needed)
+				return TRUE
 		return FALSE
 	return TRUE
 
-/datum/sex_controller/proc/can_reserve_action(datum/sex_action/action, mob/living/carbon/human/partner, datum/sex_controller/ignore)
+/datum/sex_controller/proc/can_reserve_action(datum/sex_action/action, mob/living/carbon/human/partner, datum/sex_controller/ignore, revalidating = FALSE)
 	var/obj/item/required_item = action.get_panel_item(user, partner)
 	var/actor_parts = action.panel_parts(user, partner, TRUE)
 	var/partner_parts = action.panel_parts(user, partner, FALSE)
 	if(user == partner)
-		return panel_parts_available(actor_parts | partner_parts, required_item, ignore, partner)
-	// Keep the full contact mask for matching a grab, even if the recipient is passive.
-	return panel_parts_available(actor_parts & ~action.passive_user_parts, required_item, ignore, partner, partner_parts) && partner.sexcon.panel_parts_available(partner_parts & ~action.passive_target_parts, required_item, ignore, user)
+		return panel_parts_available(actor_parts | partner_parts, required_item, ignore, partner, revalidating)
+	return panel_parts_available(actor_parts & ~action.passive_user_parts, required_item, ignore, partner, revalidating) && partner.sexcon.panel_parts_available(partner_parts & ~action.passive_target_parts, required_item, ignore, user)
 
 /datum/sex_controller/proc/reservation_still_valid(datum/sex_action/action)
 	if(panel_item != action.get_panel_item(user, target) || (panel_item && QDELETED(panel_item)))
@@ -3066,7 +3046,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		parts |= other_parts
 	if(parts != panel_user_parts || other_parts != panel_target_parts)
 		return FALSE
-	return user.sexcon.can_reserve_action(action, target, src)
+	return user.sexcon.can_reserve_action(action, target, src, revalidating = TRUE)
 
 /datum/sex_controller/proc/wait_for_panel_action(delay, mob/living/carbon/human/partner, datum/callback/action_checks, mob/living/carbon/human/mounted_rider)
 	if(panel_tackle_pin)
