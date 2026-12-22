@@ -2979,7 +2979,13 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(second_outgoing_knot)
 			tied_partners += second_outgoing_knot.knotted_recipient
 		tied_partners -= partner
-	for(var/datum/sex_controller/slot in get_participating_panel_actions())
+	// Read the main slot, incoming actions and extra slots in place. Solo actions
+	// are outgoing only, so no slot appears in both lists.
+	var/incoming_count = length(panel_triumph_actions)
+	for(var/i in 0 to incoming_count + length(extra_panel_actions))
+		var/datum/sex_controller/slot = src
+		if(i)
+			slot = i <= incoming_count ? panel_triumph_actions[i] : extra_panel_actions[i - incoming_count]
 		if(slot == ignore || QDELETED(slot) || !slot.current_action)
 			continue
 		if(slot.desire_stop)
@@ -3031,21 +3037,19 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 
 /datum/sex_controller/proc/can_reserve_action(datum/sex_action/action, mob/living/carbon/human/partner, datum/sex_controller/ignore, revalidating = FALSE)
 	var/obj/item/required_item = action.get_panel_item(user, partner)
+	if(revalidating && (!ignore || ignore.panel_item != required_item || (required_item && QDELETED(required_item))))
+		return FALSE
 	var/actor_parts = action.panel_parts(user, partner, TRUE)
 	var/partner_parts = action.panel_parts(user, partner, FALSE)
 	if(user == partner)
-		return panel_parts_available(actor_parts | partner_parts, required_item, ignore, partner, revalidating)
+		actor_parts |= partner_parts
+	if(revalidating && (actor_parts != ignore.panel_user_parts || partner_parts != ignore.panel_target_parts))
+		return FALSE
+	if(user == partner)
+		return panel_parts_available(actor_parts, required_item, ignore, partner, revalidating)
 	return panel_parts_available(actor_parts & ~action.passive_user_parts, required_item, ignore, partner, revalidating) && partner.sexcon.panel_parts_available(partner_parts & ~action.passive_target_parts, required_item, ignore, user)
 
 /datum/sex_controller/proc/reservation_still_valid(datum/sex_action/action)
-	if(panel_item != action.get_panel_item(user, target) || (panel_item && QDELETED(panel_item)))
-		return FALSE
-	var/parts = action.panel_parts(user, target, TRUE)
-	var/other_parts = action.panel_parts(user, target, FALSE)
-	if(user == target)
-		parts |= other_parts
-	if(parts != panel_user_parts || other_parts != panel_target_parts)
-		return FALSE
 	return user.sexcon.can_reserve_action(action, target, src, revalidating = TRUE)
 
 /datum/sex_controller/proc/wait_for_panel_action(delay, mob/living/carbon/human/partner, datum/callback/action_checks, mob/living/carbon/human/mounted_rider)
