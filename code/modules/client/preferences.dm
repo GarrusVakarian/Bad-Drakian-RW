@@ -6,7 +6,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/preferences
 	var/displayed_gallery_headshot
-	var/tmp/list/open_categories = list("identity" = TRUE, "subcharacters" = FALSE, "body" = TRUE, "flavor" = FALSE)
+	var/tmp/list/open_categories = list("identity" = FALSE, "subcharacters" = FALSE, "body" = FALSE, "flavor" = FALSE)
 	var/tmp/sheet_sections_dirty = FALSE
 	var/skip_preview = FALSE
 	var/client/parent
@@ -1382,13 +1382,13 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<b>Vocal Bark Pitch:</b> <a href='?_src_=prefs;preference=barkpitch;task=input'>[bark_pitch]</a><br>"
 			dat += "<b>Vocal Bark Variance:</b> <a href='?_src_=prefs;preference=barkvary;task=input'>[bark_variance]</a><br>"
 			dat += "<b><a href='?_src_=prefs;preference=barkpreview;task=input'>Preview Bark</a></b><br>"
-			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
-			dat += "<b style='color:#9b3131'>Character Loadout:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			dat += "</td>"
 			dat += "</tr></table>"
 			dat += "</details>"
 			dat += "<br>"
-			dat += sheet_section_start("subcharacters", "Sub-Character Customization:", TRUE)
+			dat += sheet_section_start("subcharacters", "Traits and Equipment:", TRUE)
+			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
+			dat += "<b style='color:#9b3131'>Character Loadout:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			dat += "<a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a><br>"
 			dat += "<a href='?_src_=prefs;preference=dragon_customization;task=input'>Dragon Preferences</a><br>"
 			dat += "<a href='?_src_=prefs;preference=familiar_prefs;task=input'>Familiar Preferences</a><br>"
