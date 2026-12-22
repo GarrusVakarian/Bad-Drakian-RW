@@ -586,28 +586,67 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 		overlay.layer = -BODY_ADJ_LAYER + (marking.icon_state == "Hooves_markings" ? 0.2 : 0.1)
 		. += overlay
 
-/// Hide only clothing pixels covered by the horse silhouette when facing north.
-/// Clone cached appearances, including their detail overlays, before changing any icons.
-/obj/item/bodypart/taur/equine/proc/occlude_north_clothing(list/appearances, parent_x = 0, parent_y = null)
-	// Apply the torso offset once, before recursing into clothing details.
-	if(isnull(parent_y))
-		parent_y = iscritter(owner) ? CRITTER_TAUR_LIFT : 0
+// Bound both the number of source resources and the variants kept per resource.
+#define HORSE_CLOTHING_SOURCES 64
+#define HORSE_CLOTHING_VARIANTS 16
+
+/// Cache only the masked pixels. Tint, placement, and child appearances belong to the wearer.
+/obj/item/bodypart/taur/equine/proc/masked_clothing_icon(source_icon, state, clothing_x, clothing_y)
+	var/static/list/sources = list()
+	var/list/variants = sources[source_icon]
+	if(!variants)
+		variants = list()
+		sources[source_icon] = variants
+		trim_cache(sources, HORSE_CLOTHING_SOURCES)
+
+	// Source and state determine the canvas size. Include all silhouette and crop inputs.
+	var/key = json_encode(list(state, clothing_x, clothing_y, "[icon]", taur_icon_state, taur_markings_state, taur_tertiary_state, offset_x))
+	var/icon/result = variants[key]
+	if(result)
+		SSiconupdates.horse_cache_hits++
+		return result
+	SSiconupdates.horse_cache_misses++
+	result = icon(source_icon, state)
+	result.AddAlphaMask(get_north_clothing_mask(result.Width(), result.Height(), clothing_x, clothing_y))
+	variants[key] = result
+	trim_cache(variants, HORSE_CLOTHING_VARIANTS)
+	return result
+
+#undef HORSE_CLOTHING_SOURCES
+#undef HORSE_CLOTHING_VARIANTS
+
+/// Time the whole tree once, including nested detail and blood overlays.
+/obj/item/bodypart/taur/equine/proc/occlude_north_clothing(list/appearances)
+	if(!length(appearances))
+		return
+	var/start = TICK_USAGE_REAL
+	mask_clothing_layers(appearances, 0, iscritter(owner) ? CRITTER_TAUR_LIFT : 0)
+	SSiconupdates.horse_mask_ms += TICK_USAGE_TO_MS(start)
+
+/// Clone appearances before replacing their icons so the input can be shared.
+/obj/item/bodypart/taur/equine/proc/mask_clothing_layers(list/appearances, parent_x, parent_y)
 	for(var/index in 1 to length(appearances))
 		var/mutable_appearance/appearance = new(appearances[index])
 		var/clothing_x = parent_x + appearance.pixel_x
 		var/clothing_y = parent_y + appearance.pixel_y
-		if(appearance.icon)
-			var/icon/clothing_icon = icon(appearance.icon, appearance.icon_state)
-			clothing_icon.AddAlphaMask(get_north_clothing_mask(clothing_icon.Width(), clothing_icon.Height(), clothing_x, clothing_y))
-			appearance.icon = clothing_icon
+		var/source_icon = appearance.icon
+		var/state = appearance.icon_state
+		// A missing state can make icon() copy the entire sheet. Only look up
+		// static files so generated clothing and blood icons never enter the global state cache.
+		if(isfile(source_icon) && length("[source_icon]") && !icon_exists(source_icon, state))
+			state = ""
+			if(!icon_exists(source_icon, state))
+				source_icon = null
+		if(source_icon)
+			appearance.icon = masked_clothing_icon(source_icon, state, clothing_x, clothing_y)
 			appearance.icon_state = ""
 		if(length(appearance.overlays))
 			var/list/details = appearance.overlays.Copy()
-			occlude_north_clothing(details, clothing_x, clothing_y)
+			mask_clothing_layers(details, clothing_x, clothing_y)
 			appearance.overlays = details
 		if(length(appearance.underlays))
 			var/list/background_details = appearance.underlays.Copy()
-			occlude_north_clothing(background_details, clothing_x, clothing_y)
+			mask_clothing_layers(background_details, clothing_x, clothing_y)
 			appearance.underlays = background_details
 		appearances[index] = appearance
 
@@ -632,3 +671,119 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 		clothing_masks[key] = mask
 		trim_cache(clothing_masks, SPRITE_ACCESSORY_ICON_CACHE_LEN)
 	return clothing_masks[key]
+
+// Ochre Valley and Caustic Cove taur bodies.
+
+/obj/item/bodypart/taur/cow
+	name = "Cow Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "cow_s"
+	has_taur_color = TRUE
+	taur_clothing_category = "cow"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/lizard
+	name = "Lizard Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "lizard_s"
+	has_taur_color = TRUE
+	taur_markings_state = "lizard_markings"
+	taur_clothing_category = "lizard"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/tent
+	name = "Tentacle Body Alt"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "tent_s"
+	has_taur_color = TRUE
+	uses_taur_genital_sprites = FALSE
+
+/obj/item/bodypart/taur/slug
+	name = "Slug Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "slug_s"
+	has_taur_color = TRUE
+	taur_clothing_category = "slug"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+	uses_taur_genital_sprites = FALSE
+
+/obj/item/bodypart/taur/wolf
+	name = "Wolf Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "wolf_s"
+	has_taur_color = TRUE
+	taur_markings_state = "wolf_markings"
+	taur_tertiary_state = "wolf_markings_2"
+	taur_clothing_category = "m"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/alraune
+	name = "Alraune Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "alraune_s"
+	has_taur_color = TRUE
+	taur_markings_state = "alraune_markings"
+	uses_taur_genital_sprites = FALSE
+
+/obj/item/bodypart/taur/frog
+	name = "Frog Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "frog_s"
+	has_taur_color = TRUE
+	taur_clothing_category = "frog"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/fatwolf
+	name = "Fat wolf Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "fatwolf_s"
+	has_taur_color = TRUE
+	taur_markings_state = "fatwolf_markings"
+	taur_clothing_category = "m"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/fatfeline
+	name = "Fat feline Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "fatfeline_s"
+	has_taur_color = TRUE
+	taur_markings_state = "fatfeline_markings"
+	taur_tertiary_state = "fatfeline_markings_2"
+	taur_clothing_category = "m"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/altnagatailmaw
+	name = "Alt Naga Tailmaw Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "altnagatailmaw_s"
+	has_taur_color = TRUE
+	taur_markings_state = "altnagatailmaw_markings"
+	taur_tertiary_state = "altnagatailmaw_eyes"
+	taur_clothing_category = "altnaga"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+	uses_taur_genital_sprites = FALSE
+
+/obj/item/bodypart/taur/fatnaga
+	name = "Fat Naga Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "fatnaga_s"
+	has_taur_color = TRUE
+	taur_markings_state = "fatnaga_markings"
+	taur_clothing_category = "fatnaga"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+	uses_taur_genital_sprites = FALSE
+
+/obj/item/bodypart/taur/mammoth
+	name = "Mammoth Body"
+	icon = 'icons/mob/ochre_taurs.dmi'
+	taur_icon_state = "mammoth_s"
+	has_taur_color = TRUE
+	taur_clothing_category = "mammoth"
+	taur_clothing_icon = 'icons/roguetown/clothing/special/onmob/ochre_taur_clothing.dmi'
+
+/obj/item/bodypart/taur/satyr
+	name = "Satyr Legs"
+	icon = 'icons/mob/ochre_satyr.dmi'
+	taur_icon_state = "satyr_s"
+	has_taur_color = TRUE
+	uses_taur_genital_sprites = FALSE

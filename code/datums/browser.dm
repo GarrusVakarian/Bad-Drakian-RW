@@ -167,19 +167,19 @@
 	else
 		WARNING("Browser [title] tried to close with a null ID")
 
-/datum/browser/modal/alert/New(User,Message,Title,Button1="Ok",Button2,Button3,StealFocus = 1,Timeout=6000,Width=350,Height=150)
+/datum/browser/modal/alert/New(User,Message,Title,Button1="Ok",Button2,Button3,StealFocus = 1,Timeout=6000,Width=350,Height=150, button_suffix = "")
 	if (!User)
 		return
 
 	var/output =  {"<center><b>[Message]</b></center><br />
 		<div style="text-align:center">
-		<a style="font-size:large;float:[( Button2 ? "left" : "right" )]" href="?src=[REF(src)];button=1">[Button1]</a>"}
+		<a style="font-size:large;float:[( Button2 ? "left" : "right" )]" href="?src=[REF(src)][button_suffix];button=1">[Button1]</a>"}
 
 	if (Button2)
-		output += {"<a style="font-size:large;[( Button3 ? "" : "float:right" )]" href="?src=[REF(src)];button=2">[Button2]</a>"}
+		output += {"<a style="font-size:large;[( Button3 ? "" : "float:right" )]" href="?src=[REF(src)][button_suffix];button=2">[Button2]</a>"}
 
 	if (Button3)
-		output += {"<a style="font-size:large;float:right" href="?src=[REF(src)];button=3">[Button3]</a>"}
+		output += {"<a style="font-size:large;float:right" href="?src=[REF(src)][button_suffix];button=3">[Button3]</a>"}
 
 	output += {"</div>"}
 
@@ -196,6 +196,74 @@
 			selectedbutton = button
 	opentime = 0
 	close()
+
+/// One modal per eligible recipient. The enclosing poll owns its deadline and cleanup.
+/datum/browser/modal/alert/ghost_poll
+	no_close_movement = TRUE
+	var/client/recipient
+	var/deadline
+	var/list/candidates
+	var/ignore_category
+
+/datum/browser/modal/alert/ghost_poll/New(mob/player, question, list/results, category, expires, poll_width, poll_height)
+	var/static/next_id = 0
+	var/offer_id = "ghostpoll[ckey(GLOB.rogue_round_id)]x[++next_id]"
+	..(player, question, null, "Yes", "No", category ? "Never for this round" : null, TRUE, 0, poll_width, poll_height, ";offer=[offer_id]")
+	window_id = offer_id
+	recipient = player.client
+	deadline = expires
+	candidates = results
+	ignore_category = category
+	RegisterSignal(player, COMSIG_MOB_LOGOUT, PROC_REF(on_poll_logout))
+	LAZYADD(recipient.waiting_browser_modals, src)
+
+/datum/browser/modal/alert/ghost_poll/proc/active_for(mob/player)
+	if(!recipient || QDELETED(player) || player != user || player.client != recipient)
+		return FALSE
+	return !selectedbutton && world.time < deadline
+
+/datum/browser/modal/alert/ghost_poll/proc/show_offer(focus)
+	if(!active_for(user))
+		return FALSE
+	title = "Please answer in [DisplayTimeText(deadline - world.time)]!"
+	// Skip the asynchronous focus restoration so it cannot bury a manual reopen.
+	window_options = "[initial(window_options)]focus=[focus ? "true" : "false"];"
+	head_content = ""
+	open()
+	if(focus)
+		winset(recipient, window_id, "is-visible=true;focus=true")
+	return TRUE
+
+// Closing this window is not an answer. Avoid a delayed winexists callback after expiry.
+/datum/browser/modal/alert/ghost_poll/setup_onclose()
+	return
+
+/datum/browser/modal/alert/ghost_poll/Topic(href, list/href_list)
+	if(!active_for(usr) || href_list["offer"] != window_id)
+		return
+	var/button = href_list["button"]
+	if(button != "1" && button != "2" && !(button == "3" && ignore_category))
+		return
+	selectedbutton = text2num(button)
+	recordCandidatePollChoice(user, selectedbutton, candidates, ignore_category, deadline)
+	retire()
+
+/datum/browser/modal/alert/ghost_poll/proc/on_poll_logout(mob/source)
+	SIGNAL_HANDLER
+	candidates -= source
+	retire()
+
+/datum/browser/modal/alert/ghost_poll/proc/retire()
+	SIGNAL_HANDLER
+	if(recipient)
+		LAZYREMOVE(recipient.waiting_browser_modals, src)
+		recipient << browse(null, "window=[window_id]")
+		recipient = null
+
+/datum/browser/modal/alert/ghost_poll/Destroy()
+	retire()
+	candidates = null
+	return ..()
 
 //designed as a drop in replacement for alert(); functions the same. (outside of needing User specified)
 /proc/tgalert(mob/User, Message, Title, Button1="Ok", Button2, Button3, StealFocus = 1, Timeout = 6000)

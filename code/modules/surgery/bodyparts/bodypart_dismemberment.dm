@@ -131,6 +131,8 @@
 				var/hand_index = human.get_held_index_of_item(grab)
 				human.dropItemToGround(grab)
 				drop_limb()
+				if(QDELETED(src)) // An organic Ooze limb dissolves when detached.
+					return TRUE
 				human.put_in_hand(src, hand_index)
 
 				if(grabbedby)
@@ -146,6 +148,8 @@
 
 
 	drop_limb()
+	if(QDELETED(src)) // An organic Ooze limb dissolves when detached.
+		return TRUE
 	if(dam_type == BURN)
 		burn()
 		return TRUE
@@ -427,7 +431,7 @@
 	var/mob/living/carbon/C = owner
 	. = ..()
 	//OV edit
-	if(isooze(C))
+	if(isooze(C) && status != BODYPART_ROBOTIC)
 		qdel(src)
 	//OV edit end
 	if(C && !special)
@@ -450,7 +454,7 @@
 	var/mob/living/carbon/C = owner
 	. = ..()
 	//OV edit
-	if(isooze(C))
+	if(isooze(C) && status != BODYPART_ROBOTIC)
 		qdel(src)
 	//OV edit end
 	if(C && !special)
@@ -472,7 +476,7 @@
 	var/mob/living/carbon/C = owner
 	. = ..()
 	//OV edit
-	if(isooze(C))
+	if(isooze(C) && status != BODYPART_ROBOTIC)
 		qdel(src)
 	//OV edit end
 	if(C && !special)
@@ -490,7 +494,7 @@
 	var/mob/living/carbon/C = owner
 	. = ..()
 	//OV edit
-	if(isooze(C))
+	if(isooze(C) && status != BODYPART_ROBOTIC)
 		qdel(src)
 	//OV edit end
 	if(C && !special)
@@ -508,6 +512,9 @@
 	var/mob/living/carbon/C = owner
 	. = ..()
 	if(C && !special)
+		if(isooze(C) && !owner)
+			var/datum/species/ooze/slime = C.dna.species
+			slime.lost_taur = list("type" = type, "color" = taur_color, "secondary" = taur_markings, "tertiary" = taur_tertiary, "markings" = markings?.Copy())
 		if(HAS_TRAIT_FROM(C, TRAIT_PONYGIRL_RIDEABLE, BODY_ZONE_TAUR))
 			REMOVE_TRAIT(C, TRAIT_PONYGIRL_RIDEABLE, BODY_ZONE_TAUR)
 		if(C.legcuffed)
@@ -577,6 +584,9 @@
 	if(C.bodyparts_by_zone[body_zone])
 		CRASH("Mob [C] already has a bodypart [C.bodyparts_by_zone[body_zone]] for zone [body_zone], can't add [src]!")
 	C.bodyparts_by_zone[body_zone] = src
+	if((body_zone == BODY_ZONE_TAUR || body_zone == BODY_ZONE_L_LEG || body_zone == BODY_ZONE_R_LEG) && isooze(C))
+		var/datum/species/ooze/slime = C.dna.species
+		slime.lost_taur = null
 	if(src.body_zone == BODY_ZONE_TAUR)
 		ADD_TRAIT(C, TRAIT_PONYGIRL_RIDEABLE, BODY_ZONE_TAUR)
 	if(held_index)

@@ -151,6 +151,13 @@ GLOBAL_LIST_EMPTY(respawncounts)
 		view_rogue_manifest()
 		return
 
+	if(href_list["reopen_ghost_poll"])
+		for(var/datum/browser/modal/alert/ghost_poll/offer in waiting_browser_modals)
+			if(offer.window_id == href_list["reopen_ghost_poll"] && offer.active_for(mob) && offer.show_offer(TRUE))
+				return
+		to_chat(src, span_notice("That ghost role offer is no longer available."))
+		return
+
 	if(href_list["viewstats"])
 		show_round_stats(href_list["featured_stat"])
 		return
