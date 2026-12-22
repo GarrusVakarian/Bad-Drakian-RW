@@ -109,7 +109,7 @@ const RegionRow = ({ region }: { region: ScoutRegion }) => {
         </span>
       </td>
       <td style={cellWithDivider}>
-        {!!region.blockaded ? (
+        {region.blockaded ? (
           <>
             <div
               style={{
@@ -141,7 +141,7 @@ const RegionRow = ({ region }: { region: ScoutRegion }) => {
                 blocking {region.blockade_region_label}
               </div>
             )}
-            {!!region.blockade_writ_out ? (
+            {region.blockade_writ_out ? (
               <div style={{ marginTop: 3 }}>
                 <span style={badgeStyle(SEAL_AMBER)}>WRIT OUT</span>
               </div>
@@ -197,7 +197,7 @@ const HelpPanel = () => (
       A safe region is unlikely to spawn ambushes from common creechurs and
       brigands. A low-threat region may yield lone foes. Diligent wardens can
       render some regions fully safe; others never truly rest, and lands beyond
-      the wardens' charge remain dangerous.
+      the wardens&apos; charge remain dangerous.
     </p>
     <p style={{ margin: '0 0 6px 0' }}>
       Danger is reduced by luring villains and creechurs and killing them when
@@ -205,7 +205,7 @@ const HelpPanel = () => (
       companion contributes less per head than a lone traveler would.
     </p>
     <p style={{ margin: 0 }}>
-      A warden's signal horn provokes a sizeable fight matched to the region's
+      A warden&apos;s signal horn provokes a sizeable fight matched to the region&apos;s
       danger - the surest way to tame it. Bandits and creechurs trickle back in
       over time, generally overnight. Take care with the horn, and bring
       friends.

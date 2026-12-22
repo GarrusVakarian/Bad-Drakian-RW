@@ -319,7 +319,7 @@ export const TradeModal = (props: TradeModalProps) => {
         <div style={{ ...lineStyle, justifyContent: 'center', fontSize: FONT_BODY, color: INK_SOFT, marginBottom: '4px' }}>
           Stockpile: <span style={{ color: INK, fontWeight: 'bold', marginLeft: '4px' }}>
             {quote ? `${quote.stockpile_amount}` : '...'}
-          </span>
+                     </span>
           <span style={{ color: INK_FAINT, marginLeft: '4px' }}>units on hand</span>
         </div>
 
@@ -495,7 +495,7 @@ export const TradeModal = (props: TradeModalProps) => {
             </span>
           </div>
           <div style={lineStyle}>
-            <span style={lineLabelStyle}>Crown's Purse after</span>
+            <span style={lineLabelStyle}>Crown&apos;s Purse after</span>
             <span
               style={{
                 ...lineValueStyle,

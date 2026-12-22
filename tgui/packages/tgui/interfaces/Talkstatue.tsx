@@ -11,15 +11,15 @@ import {
   INK_FAINT,
   INK_SOFT,
   inkButtonStyle,
-  PARCHMENT_SHADOW,
   pageStyle,
+  PARCHMENT_SHADOW,
   rulerStyle,
   SEAL_AMBER,
   SEAL_BLUE,
   SEAL_GREEN,
   SEAL_RED,
-  SERIF,
   sectionHeaderStyle,
+  SERIF,
   subtitleStyle,
   tabBarStyle,
   tabStyle,
@@ -67,7 +67,7 @@ const STATUS_COLOR: Record<string, string> = {
 const RosterRow = (props: {
   entry: RosterEntry;
   showAdvjob: boolean;
-  action?: { label: string; onClick: () => void };
+  action?: { label: string; handleClick: () => void };
 }) => {
   const { entry, showAdvjob, action } = props;
   const color = STATUS_COLOR[entry.status] || INK_SOFT;
@@ -106,7 +106,7 @@ const RosterRow = (props: {
       </div>
       <span style={badgeStyle(color)}>{entry.status}</span>
       {action && (
-        <button type="button" style={inkButtonStyle()} onClick={action.onClick}>
+        <button type="button" style={inkButtonStyle()} onClick={action.handleClick}>
           {action.label}
         </button>
       )}
@@ -330,7 +330,7 @@ const AdventurerTab = (props: { data: Data; act: ActFn }) => {
               entry.status !== 'Do not Disturb'
                 ? {
                     label: 'Message',
-                    onClick: () =>
+                    handleClick: () =>
                       act('contact_adventurer', { key: entry.key }),
                   }
                 : undefined
@@ -420,7 +420,7 @@ const WretchTab = (props: { data: Data; act: ActFn }) => {
               entry.key !== data.my_key
                 ? {
                     label: 'Message',
-                    onClick: () => act('contact_wretch', { key: entry.key }),
+                    handleClick: () => act('contact_wretch', { key: entry.key }),
                   }
                 : undefined
             }

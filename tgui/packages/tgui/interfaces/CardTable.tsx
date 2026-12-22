@@ -1053,7 +1053,7 @@ export const CardTable = () => {
                     {isFinished && dealer_value ? `(${dealer_value})` : ''}
                   </div>
                   <div style={{ opacity: 0.76 }}>
-                    The dealer's hand is shown at their seat.{' '}
+                    The dealer&apos;s hand is shown at their seat.{' '}
                     {dealer_rotation_label}.
                   </div>
                 </div>
