@@ -615,8 +615,9 @@ const BracketRow = (props: BracketRowProps) => {
 
   const preview = (() => {
     if (!t || total === 0) return 'No votes yet.';
-    if (t.vetoed)
-      { return `Would be vetoed (NAE >= ${data.nae_veto_pct}% of ${formatWeight(total)} cast)`; }
+    if (t.vetoed) {
+      return `Would be vetoed (NAE >= ${data.nae_veto_pct}% of ${formatWeight(total)} cast)`;
+    }
     if (t.winning_bracket !== null && t.winning_bracket !== undefined) {
       return `Would carry at ${t.winning_bracket}${props.suffix}/day (${formatWeight(total)} cast)`;
     }

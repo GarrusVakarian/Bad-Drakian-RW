@@ -162,6 +162,64 @@ const computeFillTarget = (quote: TradeQuote | null): number => {
   return Math.max(0, target);
 };
 
+const getTradeControls = (
+  quote: TradeQuote | null,
+  isImport: boolean,
+  quantity: number,
+) => {
+  const bulkMax = quote?.max_units ?? 50;
+  const stockpile = quote?.stockpile_amount ?? 0;
+  const batchCapacity = quote?.batch_capacity ?? 0;
+  const maxUnits = isImport
+    ? bulkMax
+    : Math.max(1, Math.min(bulkMax, stockpile));
+  const fillTarget = computeFillTarget(quote);
+  const canFill = fillTarget >= 1;
+  const atFill = canFill && quantity === fillTarget;
+  const fillTooltip = !quote
+    ? 'Calculating...'
+    : batchCapacity < 1
+      ? 'No capacity left today.'
+      : !canFill
+        ? isImport
+          ? 'The purse cannot cover a single unit.'
+          : 'Nothing in the stockpile to sell.'
+        : atFill
+          ? `Already set to ${fillTarget} - the last unit before saturation.`
+          : `Set quantity to ${fillTarget} - the most you can ${isImport ? 'buy' : 'sell'} before saturation.`;
+
+  const shortStock = !isImport && !!quote && quantity > stockpile;
+  const submitDisabled =
+    !quote?.ok ||
+    (isImport && !quote.can_afford) ||
+    !quote.warrant_ok ||
+    shortStock;
+  const submitTooltip = !quote
+    ? 'Calculating...'
+    : !quote.ok
+      ? quote.reason
+      : shortStock
+        ? `Stockpile holds only ${stockpile} unit${stockpile === 1 ? '' : 's'}.`
+        : isImport && !quote.can_afford
+          ? 'Treasury cannot cover this trade.'
+          : !quote.warrant_ok
+            ? 'Warrant cannot cover this trade.'
+            : '';
+
+  return {
+    bulkMax,
+    stockpile,
+    batchCapacity,
+    maxUnits,
+    fillTarget,
+    canFill,
+    atFill,
+    fillTooltip,
+    submitDisabled,
+    submitTooltip,
+  };
+};
+
 export const TradeModal = (props: TradeModalProps) => {
   const { request, onClose } = props;
   const { act, data } = useBackend<Data>();
@@ -253,44 +311,18 @@ export const TradeModal = (props: TradeModalProps) => {
   const hasEscalation = escalation > 0;
   const escalationColor = SEAL_RED;
 
-  const bulkMax = quote?.max_units ?? 50;
-  const stockpile = quote?.stockpile_amount ?? 0;
-  const batchCapacity = quote?.batch_capacity ?? 0;
-  const maxUnits = isImport
-    ? bulkMax
-    : Math.max(1, Math.min(bulkMax, stockpile));
-  const fillTarget = computeFillTarget(quote);
-  const canFill = fillTarget >= 1;
-  const atFill = canFill && quantity === fillTarget;
-  const fillTooltip = !quote
-    ? 'Calculating...'
-    : batchCapacity < 1
-      ? 'No capacity left today.'
-      : !canFill
-        ? isImport
-          ? 'The purse cannot cover a single unit.'
-          : 'Nothing in the stockpile to sell.'
-        : atFill
-          ? `Already set to ${fillTarget} - the last unit before saturation.`
-          : `Set quantity to ${fillTarget} - the most you can ${isImport ? 'buy' : 'sell'} before saturation.`;
-
-  const shortStock = !isImport && !!quote && quantity > stockpile;
-  const submitDisabled =
-    !quote?.ok ||
-    (isImport && !quote.can_afford) ||
-    !quote.warrant_ok ||
-    shortStock;
-  const submitTooltip = !quote
-    ? 'Calculating...'
-    : !quote.ok
-      ? quote.reason
-      : shortStock
-        ? `Stockpile holds only ${stockpile} unit${stockpile === 1 ? '' : 's'}.`
-        : isImport && !quote.can_afford
-          ? 'Treasury cannot cover this trade.'
-          : !quote.warrant_ok
-            ? 'Warrant cannot cover this trade.'
-            : '';
+  const {
+    bulkMax,
+    stockpile,
+    batchCapacity,
+    maxUnits,
+    fillTarget,
+    canFill,
+    atFill,
+    fillTooltip,
+    submitDisabled,
+    submitTooltip,
+  } = getTradeControls(quote, isImport, quantity);
 
   const change = (delta: number) => {
     setQuantity((q) => {

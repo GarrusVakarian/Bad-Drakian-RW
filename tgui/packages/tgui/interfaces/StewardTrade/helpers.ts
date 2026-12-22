@@ -38,8 +38,8 @@ export const CATEGORY_LABEL: Record<string, string> = {
   misc: 'Misc',
 };
 
-// / Group an array of rows by their category (looked up via good_catalog).
-// / Returns an ordered list of { category, label, rows } preserving CATEGORY_ORDER.
+// Group an array of rows by their category (looked up via good_catalog).
+// Returns an ordered list of { category, label, rows } preserving CATEGORY_ORDER.
 export function groupByCategory<T extends { good_id: string }>(
   rows: T[],
   good_catalog: Record<string, { category: string }>,
