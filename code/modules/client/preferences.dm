@@ -7,7 +7,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/preferences
 	var/displayed_gallery_headshot
 	var/tmp/list/open_categories = list("identity" = FALSE, "subcharacters" = FALSE, "body" = FALSE, "flavor" = FALSE)
-	var/tmp/sheet_sections_dirty = FALSE
 	var/skip_preview = FALSE
 	var/client/parent
 	//doohickeys for savefiles
@@ -1218,7 +1217,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					// Restoring an open details element also fires toggle.
 					if (section.dataset.open === state) return;
 					section.dataset.open = state;
-					window.location.href = 'byond://?src=\ref[src];preference=sheet_section;section=' + section.dataset.key + ';expanded=' + state;
+					window.location.href = 'byond://?_src_=prefs;preference=sheet_section;section=' + section.dataset.key + ';expanded=' + state;
 				}
 				var previewSizeEnlarged = [preview_enlarged ? "true" : "false"];
 				function updatePreviewSize(value) {
@@ -2205,18 +2204,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		if(C)
 			C.clear_character_previews()
 	switch(href_list["preference"])
-		if("sheet_section")
-			var/section = href_list["section"]
-			var/expanded = href_list["expanded"]
-			if(istext(section) && (section in open_categories) && (expanded == "1" || expanded == "0"))
-				var/is_open = (expanded == "1")
-				if(open_categories[section] == is_open)
-					return
-				open_categories[section] = is_open
-				// Batch clicks without delaying the save indefinitely during repeated toggles.
-				if(path)
-					sheet_sections_dirty = TRUE
-					addtimer(CALLBACK(src, PROC_REF(flush_sheet_sections)), 3 SECONDS, TIMER_UNIQUE)
 		if("origin_cancel")
 			usr << browse(null, "window=origin_info")
 		if("origin_view", "origin_select")
@@ -2379,6 +2366,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		return
 	if(href_list["preference"] == "dismiss_sheet_feature")
 		dismiss_character_sheet_feature(user, href_list["feature"])
+		return
+	if(href_list["preference"] == "sheet_section")
+		if(!user?.client || user.client != parent)
+			return
+		var/section = href_list["section"]
+		var/expanded = href_list["expanded"]
+		if(istext(section) && (section in open_categories) && (expanded == "1" || expanded == "0"))
+			open_categories[section] = (expanded == "1")
 		return
 	if(href_list["preference"] == "preview_size")
 		if(!user?.client || user.client != parent || !(href_list["enlarged"] in list("0", "1")))
@@ -3751,7 +3746,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				if("save")
 					if(savefile_ready(user, "saving"))
 						COOLDOWN_START(src, savefile_cooldown, SAVEFILE_COOLDOWN_TIME)
-						save_preferences()
+						save_preferences(save_sheet_sections = TRUE)
 						save_character()
 						to_chat(user, span_notice("CHARACTER SAVED."))
 

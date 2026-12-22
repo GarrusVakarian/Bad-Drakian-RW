@@ -300,7 +300,6 @@ GLOBAL_VAR(restart_counter)
 	for(var/client/thing in GLOB.clients)
 		if(!thing)
 			continue
-		thing.prefs?.flush_sheet_sections()
 		thing << sound(round_end_sound, volume = overall_volume(thing))
 
 	to_chat_immediate(world, span_boldannounce("The server is restarting. Your client will try to reconnect automatically."))
