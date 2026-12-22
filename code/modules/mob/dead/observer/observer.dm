@@ -740,27 +740,21 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	set hidden = 1
 	if(!check_rights(R_WATCH))
 		return
-	if(isobserver(usr)) //Make sure they're an observer!
+	if(!isobserver(usr))
+		return
 
-
-		var/list/dest = list() //List of possible destinations (mobs)
-		var/target = null	   //Chosen target.
-
-		dest += getpois(mobs_only=1) //Fill list, prompt user with list
-		target = input("Please, select a player!", "Jump to Mob", null, null) as null|anything in dest
-
-		if (!target)//Make sure we actually have a target
-			return
-		else
-			var/mob/M = dest[target] //Destination mob
-			var/mob/A = src			 //Source mob
-			var/turf/T = get_turf(M) //Turf of the destination mob
-
-			if(T && isturf(T))	//Make sure the turf exists, then move the source to that destination.
-				A.forceMove(T)
-				A.update_parallax_contents()
-			else
-				to_chat(A, span_danger("This mob is not located in the game world."))
+	var/list/dest = getpois(mobs_only = TRUE, weak_targets = TRUE)
+	var/target = input("Please, select a player!", "Jump to Mob", null, null) as null|anything in dest
+	if(!target || QDELETED(src) || !client)
+		return
+	var/datum/weakref/destination = dest[target]
+	var/mob/M = destination?.resolve()
+	var/turf/T = M ? get_turf(M) : null
+	if(!T)
+		to_chat(src, span_danger("This mob is not located in the game world."))
+		return
+	forceMove(T)
+	update_parallax_contents()
 
 /mob/dead/observer/verb/change_view_range()
 	set name = "View Range"
@@ -1243,16 +1237,19 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	set hidden = 1
 	if(!check_rights(R_WATCH))
 		return
-	var/list/creatures = getpois()
+	var/list/creatures = getpois(weak_targets = TRUE)
 
 	reset_perspective(null)
 
 	var/eye_name = input("Please, select a player!", "Observe", null, null) as null|anything in creatures
 
-	if (!eye_name)
+	if(!eye_name || QDELETED(src) || !client)
 		return
 
-	var/mob/mob_eye = creatures[eye_name]
+	var/datum/weakref/choice = creatures[eye_name]
+	var/atom/movable/mob_eye = choice?.resolve()
+	if(!mob_eye)
+		return
 	ManualFollow(mob_eye) //Orbit them as well, so moving away drops the borrowed eyes.
 	do_observe(mob_eye)
 
