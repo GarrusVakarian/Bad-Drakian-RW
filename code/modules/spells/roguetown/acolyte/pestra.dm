@@ -220,7 +220,33 @@
 
 	return TRUE
 
+/// Mind transfers grant the existing buttons again without calling on_gain.
+/datum/action/spell_action/spell/pestra_charges/Grant(mob/new_owner)
+	. = ..()
+	if(!isliving(owner))
+		return
+	var/datum/component/infestation_charges/charges = owner.GetComponent(/datum/component/infestation_charges)
+	var/count = charges ? charges.get_charges() : 0
+	if(istype(target, /obj/effect/proc_holder/spell/invoked/infestation))
+		var/obj/effect/proc_holder/spell/invoked/infestation/infestation = target
+		infestation.update_charge_overlay(count)
+		// Mind transfers grant actions before moving the caster's Holy skill.
+		if(charges && charges.was_at_max)
+			addtimer(CALLBACK(src, PROC_REF(restore_divine_rebirth)), 1, TIMER_UNIQUE)
+	else
+		var/obj/effect/proc_holder/spell/invoked/pestra_heal/heal = target
+		heal.update_charges(count)
+
+/datum/action/spell_action/spell/pestra_charges/proc/restore_divine_rebirth()
+	// Another body may have spent its charges and removed the mind's miracle.
+	if(QDELETED(owner) || !owner.mind || !(target in owner.mind.spell_list))
+		return
+	var/datum/component/infestation_charges/charges = owner.GetComponent(/datum/component/infestation_charges)
+	if(charges && charges.can_use_divine_rebirth())
+		charges.grant_divine_rebirth()
+
 /obj/effect/proc_holder/spell/invoked/infestation
+	base_action = /datum/action/spell_action/spell/pestra_charges
 	name = "Infestation"
 	desc = "Causes a swarm of bugs to surround your target, bites them and causes sickness. Infecting targets gives you charges to use other spells."
 	overlay_icon = 'icons/mob/actions/pestramiracles.dmi'
@@ -509,6 +535,7 @@
 	return FALSE
 
 /obj/effect/proc_holder/spell/invoked/pestra_heal
+	base_action = /datum/action/spell_action/spell/pestra_charges
 	name = "Rebirth"
 	desc = "A greater heal, more effective on targets affected by some form of greater rot. Requires infestation charges to cast."
 	overlay_icon = 'icons/mob/actions/pestramiracles.dmi'
@@ -565,17 +592,15 @@
 		// 225 healing but slowly released across 10 minutes, can't be refreshed.
 		target.apply_status_effect(/datum/status_effect/buff/pestra_care)
 		remove_infestation_charges(user, 10)
-		// We just reduced it by 1 so we can assume that we might not have enough charges to cast again.
-		update_charges(charge_count - 1)
 		return TRUE
 	revert_cast()
 	return FALSE
 
 /obj/effect/proc_holder/spell/invoked/pestra_heal/proc/update_charges(charge_count)
-	if(charge_count > 0)
-		overlay_state = "heal"
-	else
-		overlay_state = "heal_disabled"
+	var/new_state = charge_count > 0 ? "heal" : "heal_disabled"
+	if(overlay_state == new_state)
+		return
+	overlay_state = new_state
 	update_icon()
 	if(action)
 		action.UpdateButtonIcon(FALSE, TRUE)
@@ -604,9 +629,35 @@
 	devotion_cost = 250
 	chargedloop = /datum/looping_sound/invokeholy
 
+/obj/effect/proc_holder/spell/invoked/divine_rebirth/perform(list/targets, recharge = TRUE, mob/user = usr)
+	. = ..()
+	// Spending the charges deletes this spell before perform finishes scheduling recharge.
+	if(QDELETED(src))
+		STOP_PROCESSING(SSfastprocess, src)
+
+/obj/effect/proc_holder/spell/invoked/divine_rebirth/proc/has_full_infestation(mob/user)
+	if(!isliving(user) || QDELETED(user) || action?.owner != user)
+		return FALSE
+	var/datum/component/infestation_charges/charges = user.GetComponent(/datum/component/infestation_charges)
+	if(!charges)
+		return FALSE
+	return charges.can_use_divine_rebirth()
+
+/obj/effect/proc_holder/spell/invoked/divine_rebirth/charge_check(mob/user, silent = FALSE)
+	if(!has_full_infestation(user))
+		if(user && !silent)
+			to_chat(user, span_warning("I need a full infestation to cast Divine Rebirth!"))
+		return FALSE
+	return ..()
+
 // Given this is Pestra's true T4 spell, and it is limited in availability and gated heavily behind tech, this heal does affect Psydonites.
 // You can't resist Pestra's most divine gift.
 /obj/effect/proc_holder/spell/invoked/divine_rebirth/cast(list/targets, mob/living/user)
+	// Charges can be spent or the caster can change bodies during the channel.
+	if(!has_full_infestation(user))
+		if(!QDELETED(user) && !QDELETED(src) && action?.owner == user)
+			revert_cast(user)
+		return FALSE
 	. = ..()
 	if(isliving(targets[1]))
 		var/mob/living/target = targets[1]
@@ -614,7 +665,7 @@
 		target.apply_status_effect(/datum/status_effect/buff/divine_rebirth_healing)
 		SEND_SIGNAL(user, COMSIG_DIVINE_REBIRTH_CAST, target)
 		return TRUE
-	revert_cast()
+	revert_cast(user)
 	return FALSE
 
 /obj/effect/proc_holder/spell/invoked/pestilent_blade
