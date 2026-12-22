@@ -1,7 +1,7 @@
 /// Map each enclosed listener to the object visible on the map, including chests in handcarts.
 GLOBAL_LIST_EMPTY(container_chat_anchors)
 
-/mob/living/proc/set_chat_container(obj/structure/container)
+/mob/living/proc/set_chat_container(obj/container)
 	// Login and logout update player_list before their signals, even during a body transfer.
 	if(container && stat != DEAD && (src in GLOB.player_list))
 		GLOB.container_chat_anchors[src] = container
@@ -69,6 +69,11 @@ GLOBAL_LIST_EMPTY(container_chat_anchors)
 		return listeners
 	for(var/mob/living/occupant as anything in GLOB.container_chat_anchors)
 		var/atom/container = GLOB.container_chat_anchors[occupant]
+		// Carried forms have no coordinates of their own. Follow the current holder.
+		if(!container.z)
+			container = get_turf(container)
+			if(!container)
+				continue
 		if(container.z != origin_turf.z || get_dist(origin_turf, container) > message_distance)
 			continue
 		for(var/mob/listener in get_hearers_in_view(message_distance, origin))

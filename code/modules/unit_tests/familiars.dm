@@ -148,8 +148,11 @@
 	var/obj/item/rogueweapon/woodstaff/planar/staff = allocate(/obj/item/rogueweapon/woodstaff/planar, spawn_at)
 	TEST_ASSERT(warden.enter_planar_shell(staff), "Staff transformation failed")
 	TEST_ASSERT_EQUAL(warden.loc, staff, "Familiar did not enter staff")
+	TEST_ASSERT_EQUAL(warden.get_chat_z(), spawn_at.z, "Staff form lost its chat floor")
 	staff.forceMove(carrier)
+	TEST_ASSERT_EQUAL(warden.local_chat_origin(), get_turf(carrier), "Carried staff chat did not follow its holder")
 	qdel(staff)
+	TEST_ASSERT_NULL(warden.overhead_indicator_anchor, "Staff deletion left a chat anchor")
 	TEST_ASSERT_EQUAL(warden.loc, get_turf(carrier), "Familiar did not emerge at the staff's carrier")
 	TEST_ASSERT_NULL(warden.planar_shell, "Staff deletion left a shell reference")
 	TEST_ASSERT(!(warden.status_flags & GODMODE), "Staff deletion left the familiar invulnerable")
@@ -168,6 +171,11 @@
 	TEST_ASSERT(QDELETED(displaced_staff), "Forcibly moving out of a shell left the shell behind")
 	TEST_ASSERT_NULL(warden.planar_shell, "Forcibly moving out left a shell reference")
 	TEST_ASSERT_EQUAL(warden.loc, spawn_at, "Shell cleanup moved a familiar that had already escaped")
+
+	var/obj/item/rogueweapon/woodstaff/planar/final_staff = allocate(/obj/item/rogueweapon/woodstaff/planar, spawn_at)
+	TEST_ASSERT_EQUAL(warden.enter_planar_shell(final_staff), TRUE, "Final staff transformation failed")
+	qdel(warden)
+	TEST_ASSERT(QDELETED(final_staff), "Deleting a transformed familiar left its shell behind")
 
 /datum/unit_test/planar_familiar_consume/Run()
 	var/turf/spawn_at = run_loc_floor_bottom_left
