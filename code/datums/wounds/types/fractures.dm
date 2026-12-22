@@ -34,7 +34,7 @@
 
 //Ooze stuff start
 /datum/wound/fracture/can_apply_to_bodypart(obj/item/bodypart/affected)
-	if(isooze(affected.owner))
+	if(isooze(affected.owner) && !istype(affected, /obj/item/bodypart/head) && !istype(affected, /obj/item/bodypart/chest))
 		return FALSE
 	return ..()
 //Ooze stuff end
