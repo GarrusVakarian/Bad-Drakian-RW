@@ -3,7 +3,7 @@
 PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	name = "icon_updates"
 	wait = 1
-	ss_flags = SS_NO_INIT
+	ss_flags = 0
 	priority = FIRE_PRIORITY_MOBS
 	processing_flag = PROCESSING_ICON_UPDATES
 
@@ -33,18 +33,51 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/horse_cache_misses = 0
 	var/horse_mask_ms = 0
 	var/hair_ms = 0
+	var/datum/clothing_render_times/armor_times = new
+	var/datum/clothing_render_times/shirt_times = new
 	var/armor_ms = 0
 	var/shirt_ms = 0
 	var/cloak_ms = 0
 	var/back_ms = 0
 	var/belt_ms = 0
 
+/// Index the common blood sources at startup. The first icon_states() on a large
+/// clothing sheet can otherwise stall a player's first bloody equip.
+/datum/controller/subsystem/processing/iconupdates/Initialize()
+	for(var/sheet in list(
+		'icons/roguetown/clothing/onmob/armor.dmi',
+		'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi',
+		'icons/roguetown/clothing/onmob/shirts.dmi',
+		'icons/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi',
+		'icons/roguetown/clothing/onmob/cloaks.dmi',
+		'icons/effects/blood.dmi',
+	))
+		if(isnull(GLOB.icon_states_cache_lookup[sheet]))
+			compile_icon_states_cache(sheet)
+		CHECK_TICK
+	return SS_INIT_SUCCESS
+
+/// Reused per slot. Only format the breakdown for a slow character.
+/datum/clothing_render_times
+	var/garment = 0
+	var/sleeves = 0
+	var/body = 0
+	var/overlays = 0
+
+/datum/clothing_render_times/proc/reset()
+	garment = 0
+	sleeves = 0
+	body = 0
+	overlays = 0
+
+/datum/clothing_render_times/proc/describe()
+	return "(garment=[garment], sleeves=[sleeves], flags+body=[body], overlays=[overlays])"
+
 /// Retain the generated icon briefly so masking doesn't have to decode the exported resource.
 /datum/controller/subsystem/processing/iconupdates/proc/export_blood_icon(icon/generated)
 	var/resource = fcopy_rsc(generated)
-	// A missing clothing state can produce a copy of the entire source sheet.
-	var/list/states = icon_states(generated)
-	if(resource && length(states) == 1 && states[1] == "")
+	// Callers select a single state before composition. Inspecting the result forces decoding.
+	if(resource)
 		blood_mask_sources[resource] = generated
 		trim_cache(blood_mask_sources, 32)
 	return resource
@@ -131,9 +164,9 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	if(flags & PENDING_UPDATE_INV_BACK)
 		details += "back=[back_ms]"
 	if(flags & PENDING_UPDATE_INV_ARMOR)
-		details += "armor=[armor_ms]"
+		details += "armor=[armor_ms] [armor_times.describe()]"
 	if(flags & PENDING_UPDATE_INV_SHIRT)
-		details += "shirt=[shirt_ms]"
+		details += "shirt=[shirt_ms] [shirt_times.describe()]"
 	if(flags & PENDING_UPDATE_INV_CLOAK)
 		details += "cloak=[cloak_ms]"
 	if(horse_cache_hits || horse_cache_misses)
