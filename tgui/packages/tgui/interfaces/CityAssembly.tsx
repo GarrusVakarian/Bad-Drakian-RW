@@ -4,6 +4,7 @@ import { TextArea } from 'tgui-core/components';
 import { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
+import { SanitizedHTML } from '../components/SanitizedHTML';
 import { Window } from '../layouts';
 import {
   BUTTON_BG,
@@ -741,6 +742,8 @@ const YaeNayRow = (props: YaeNayProps) => {
   );
 };
 
+const historyTextStyle = { color: INK, lineHeight: 1.5, fontSize: FONT_BODY };
+
 const HistoryBlock = (props: { history: HistoryEntry[] }) => {
   if (props.history.length === 0) {
     return (
@@ -763,10 +766,7 @@ const HistoryBlock = (props: { history: HistoryEntry[] }) => {
           <div style={{ color: INK_SOFT, fontSize: FONT_BODY, letterSpacing: '1px' }}>
             Session {h.session} &mdash; Day {h.day}
           </div>
-          <div
-            style={{ color: INK, lineHeight: 1.5, fontSize: FONT_BODY }}
-            dangerouslySetInnerHTML={{ __html: h.text }}
-          />
+          <SanitizedHTML style={historyTextStyle} html={h.text} />
         </div>
       ))}
     </div>
