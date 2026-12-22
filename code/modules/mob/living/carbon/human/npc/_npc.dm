@@ -104,6 +104,129 @@
 		return TRUE
 	return FALSE
 
+// Remember the next action on this grip so a new grab starts with a fresh decision.
+/obj/item/grabbing
+	var/tmp/npc_counter_next
+
+/mob/living/carbon/human/proc/npc_handle_grab()
+	if(!can_resist() || surrendering || HAS_TRAIT(src, TRAIT_PARALYSIS))
+		return
+	var/mob/living/grabber = pulledby
+	if(!istype(grabber) || QDELETED(grabber) || grabber.pulling != src || grabber.compliance \
+		|| !isturf(loc) || !isturf(grabber.loc) || !Adjacent(grabber) || !should_target(grabber))
+		execute_resist()
+		return
+
+	for(var/obj/item/grabbing/grip in grabbedby)
+		if(QDELETED(grip) || grip.grabbee != grabber || grip.grabbed != src)
+			continue
+		// Resist and attacks share next_move. Alternate only while this grip lasts.
+		var/const/poor_escape_chance = 20
+		var/counter = grip.npc_counter_next
+		if(isnull(counter))
+			counter = get_grab_resist_chance(grabber) <= poor_escape_chance
+		else if(!counter && smart_combatant)
+			grip.npc_counter_next = TRUE
+			if(npc_bait_grab(grabber, grip))
+				return
+		if(counter && !has_status_effect(/datum/status_effect/buff/clash) && can_perform_combat_action(grabber))
+			grip.npc_counter_next = FALSE
+			if(npc_counter_grab(grabber, grip))
+				return
+		grip.npc_counter_next = TRUE
+		break
+	execute_resist()
+
+/// On the escape turn after a strike, guess that the opponent is still aiming at the limb they grabbed.
+/mob/living/carbon/human/proc/npc_bait_grab(mob/living/grabber, obj/item/grabbing/grip)
+	if(!ishuman(grabber) || grabber.grab_state < GRAB_AGGRESSIVE || HAS_TRAIT(src, TRAIT_DEADITE))
+		return FALSE
+	var/bait_zone = grip.limb_grabbed?.body_zone
+	if(!bait_zone || bait_zone == BODY_ZONE_CHEST || !(/datum/rmb_intent/aimed in possible_rmb_intents))
+		return FALSE
+	if(has_status_effect(/datum/status_effect/buff/clash) || has_status_effect(/datum/status_effect/debuff/baitcd) || grabber.has_status_effect(/datum/status_effect/debuff/baited))
+		return FALSE
+	if(!can_perform_combat_action(grabber))
+		return FALSE
+	face_atom(grabber)
+	zone_selected = bait_zone
+	return npc_try_rmb_attack(/datum/rmb_intent/aimed, grabber)
+
+/// Return the index so it survives a hand swap, which rebuilds both intent lists.
+/mob/living/carbon/human/proc/npc_counter_intent(hand)
+	if(!(mobility_flags & MOBILITY_USE) || !hand || check_arm_grabbed(hand))
+		return
+	var/obj/item/weapon = get_item_for_held_index(hand)
+	if(!has_hand_for_held_index(hand, !!weapon))
+		return
+	var/list/intents = hand == active_hand_index ? possible_a_intents : possible_offhand_intents
+	if(weapon && !weapon.force_dynamic)
+		return
+	for(var/i in 1 to length(intents))
+		var/datum/intent/attack = intents[i]
+		if(!weapon)
+			if(istype(attack, INTENT_HARM) || istype(attack, /datum/intent/unarmed/claw))
+				return i
+			continue
+		if(attack.no_attack || attack.tranged || attack.tshield)
+			continue
+		if(!attack.allow_offhand)
+			var/other_hand = hand == active_hand_index ? get_inactive_hand_index() : active_hand_index
+			if(get_num_arms(FALSE) < 2 || get_item_for_held_index(other_hand))
+				continue
+		return i
+
+/mob/living/carbon/human/proc/npc_counter_grab(mob/living/grabber, obj/item/grabbing/grip)
+	var/obj/item/weapon = get_active_held_item()
+	var/attack_index = npc_counter_intent(active_hand_index)
+	var/switch_hands = FALSE
+	if(!weapon?.wielded)
+		var/obj/item/other_weapon = get_inactive_held_item()
+		var/other_attack = npc_counter_intent(get_inactive_hand_index())
+		var/stronger_weapon = other_weapon && (!weapon || other_weapon.force_dynamic > weapon.force_dynamic)
+		if(other_attack && (!attack_index || stronger_weapon))
+			attack_index = other_attack
+			switch_hands = TRUE
+
+	var/can_push = ishuman(grabber) && loc != grabber.loc && (mobility_flags & MOBILITY_STAND) && !IsKnockdown() && get_step(grabber, get_dir(src, grabber))
+	// A kick breaks a passive grip outright and can knock a vulnerable grabber down.
+	var/prefer_kick = !attack_index || grabber.grab_state < GRAB_AGGRESSIVE || HAS_TRAIT(src, TRAIT_STRONGKICK) \
+		|| grabber.IsOffBalanced() || grabber.stamina >= grabber.max_stamina
+	if(can_push && prefer_kick && (INTENT_KICK in possible_mmb_intents))
+		if(can_kick(grabber, FALSE) && stamina < max_stamina && !check_leg_grabbed(1) && !check_leg_grabbed(2))
+			zone_selected = BODY_ZONE_CHEST
+			var/datum/intent/kick/kick = new(src)
+			used_intent = kick
+			try_kick(grabber, kick)
+			used_intent = a_intent
+			qdel(kick)
+			return TRUE // A missed or defended kick still spent the action.
+
+	if(!attack_index || (switch_hands && !swap_hand()))
+		return FALSE
+	face_atom(grabber)
+	used_hand = active_hand_index
+	var/grip_hand = grabber.get_held_index_of_item(grip)
+	if(!(mobility_flags & MOBILITY_STAND) && (grabber.mobility_flags & MOBILITY_STAND))
+		zone_selected = pick(BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
+	else if(grip_hand)
+		zone_selected = (grip_hand % 2) ? BODY_ZONE_L_ARM : BODY_ZONE_R_ARM
+	else
+		zone_selected = BODY_ZONE_CHEST
+
+	weapon = get_active_held_item()
+	if(weapon)
+		rog_intent_change(attack_index)
+		weapon.melee_attack_chain(src, grabber)
+		return TRUE
+	// A shove can loosen or break a grip once the grabber reaches 30% pain.
+	var/shove_index = base_intents.Find(INTENT_DISARM)
+	if(can_push && shove_index)
+		var/mob/living/carbon/human/human_holder = grabber
+		if(human_holder.get_complex_pain() >= human_holder.get_pain_threshold() * 0.3 && prob(50))
+			return npc_unarmed_attack(grabber, shove_index)
+	return npc_unarmed_attack(grabber, attack_index)
+
 /mob/living/carbon/human/proc/process_ai()
 	if(!npc_ai_active())
 		walk_to(src, 0)
@@ -126,10 +249,12 @@
 	if(npc_should_resist())
 		resisting = TRUE
 		walk_to(src,0)
-		NPC_THINK("Starting to resist!")
-		execute_resist()
+		if(pulledby && !npc_should_resist(ignore_grab = TRUE))
+			npc_handle_grab()
+		else
+			execute_resist()
 		resisting = FALSE
-		return // Resisting passes your turn, you can't attack.
+		return
 	if((mobility_flags & MOBILITY_CANSTAND) && !(mobility_flags & MOBILITY_STAND) && (world.time >= next_stand_attempt))
 		resisting = TRUE
 		npc_stand()
@@ -951,18 +1076,20 @@
 		Weapon.melee_attack_chain(src, victim)
 		// attackby and attack_obj handles cooldowns already
 		return TRUE
-	else //Unarmed
-		rog_intent_change(4) // punch
-		used_intent = a_intent
-		UnarmedAttack(victim, 1)
-		// handle cooldowns since that's not done directly in UnarmedAttack
-		var/adf = used_intent.clickcd
-		if(istype(rmb_intent, /datum/rmb_intent/aimed))
-			adf = round(adf * 1.4)
-		if(istype(rmb_intent, /datum/rmb_intent/swift))
-			adf = round(adf * 0.6)
-		changeNext_move(adf)
-		return TRUE
+	return npc_unarmed_attack(victim, 4) // punch or claw
+
+/mob/living/carbon/human/proc/npc_unarmed_attack(mob/living/victim, intent_index)
+	rog_intent_change(intent_index)
+	used_intent = a_intent
+	UnarmedAttack(victim, 1)
+	// handle cooldowns since that's not done directly in UnarmedAttack
+	var/adf = used_intent.clickcd
+	if(istype(rmb_intent, /datum/rmb_intent/aimed))
+		adf = round(adf * 1.4)
+	if(istype(rmb_intent, /datum/rmb_intent/swift))
+		adf = round(adf * 0.6)
+	changeNext_move(adf)
+	return TRUE
 
 /mob/living/carbon/human/proc/npc_choose_grab_zone(mob/living/victim)
 	// My life for a better way to handle deadite AI.
