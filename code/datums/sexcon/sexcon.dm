@@ -3256,7 +3256,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		#sexcon-search::placeholder { color: #aa8f8f; opacity: 1; }
 		#sexcon-search:hover { background: #000; }
 		#sexcon-search:focus { background: #000; border-color: #eac0b9; outline: none; }
-		.sexcon-choice { display: inline-block; width: 49%; vertical-align: middle; margin: 2px 0; }
+		#sexcon-actions { margin: 5px 1%; text-align: left; }
+		.sexcon-choice { display: inline-block; width: 50%; text-align: center; vertical-align: middle; margin: 2px 0; }
 	</style>
 	<div class='sexcon-meter'><div id='sexcon-fill' style='width:[last_percent]%'></div><div id='sexcon-percent'>Arousal [last_percent]%</div></div>
 	<div id='sexcon-content'>[owner.get_partner_panel_html(src)]</div>
