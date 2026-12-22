@@ -4,8 +4,7 @@
  * @license MIT
  */
 
-import { useDispatch, useSelector } from 'tgui/backend';
-
+import { useDispatch, useSelector } from '../panelStore';
 import { selectAudio } from './selectors';
 
 export const useAudio = () => {

@@ -990,7 +990,7 @@
 	INVOKE_ASYNC(src, PROC_REF(change_altitude), direction)
 	return COMPONENT_HANDLED_FLIGHT_MOVE
 
-/datum/status_effect/debuff/winged_flight/proc/can_change_altitude()
+/datum/status_effect/debuff/winged_flight/proc/can_change_altitude(direction)
 	return owner.is_flying() && owner.stat == CONSCIOUS && !owner.resting && (owner.mobility_flags & MOBILITY_STAND) && !owner.buckled && !owner.pulledby && isturf(owner.loc)
 
 /datum/status_effect/debuff/winged_flight/proc/get_flight_passenger()
@@ -1006,7 +1006,7 @@
 	return move_after(owner, travel_time, target = owner)
 
 /datum/status_effect/debuff/winged_flight/proc/change_altitude(direction)
-	if(changing_altitude || (direction != UP && direction != DOWN) || !can_change_altitude())
+	if(changing_altitude || (direction != UP && direction != DOWN) || !can_change_altitude(direction))
 		return FALSE
 	var/mob/living/flyer = owner
 	var/mob/living/passenger = get_flight_passenger()
@@ -1034,7 +1034,7 @@
 	if(QDELETED(src) || QDELETED(flyer))
 		return FALSE
 	changing_altitude = FALSE
-	if(!prepared || !can_change_altitude() || flyer.z != start_z || flyer.pulling != initial_pull || passenger != get_flight_passenger() || length(flyer.buckled_mobs) != (passenger ? 1 : 0))
+	if(!prepared || !can_change_altitude(direction) || flyer.z != start_z || flyer.pulling != initial_pull || passenger != get_flight_passenger() || length(flyer.buckled_mobs) != (passenger ? 1 : 0))
 		return FALSE
 	// Use our current tile so we can steer during the climb or descent.
 	destination = get_step_multiz(flyer, direction)
@@ -1134,7 +1134,12 @@
 	/// Buckled mob if someone decides to mount the flying harpy
 	var/datum/weakref/buckled_mob
 
-/datum/status_effect/debuff/harpy_flight/on_creation(mob/living/new_owner, new_stamcost)
+	var/takeoff_armor
+
+/datum/status_effect/debuff/harpy_flight/on_creation(mob/living/new_owner, new_stamcost, armor_class = ARMOR_CLASS_NONE)
+	takeoff_armor = armor_class
+	if(armor_class > ARMOR_CLASS_NONE)
+		duration = 30 SECONDS - (10 SECONDS * (armor_class - 1))
 	stamcost = new_stamcost
 	harpy_wings = new_owner.getorganslot(ORGAN_SLOT_WINGS)
 	return ..()
@@ -1163,8 +1168,13 @@
 	buckled_mob = WEAKREF(buckled_rider)
 	buckled_rider.movement_type |= FLYING
 
-/datum/status_effect/debuff/harpy_flight/can_change_altitude()
-	return ..() && harpy.getorganslot(ORGAN_SLOT_WINGS) == harpy_wings
+/datum/status_effect/debuff/harpy_flight/can_change_altitude(direction)
+	if(!..() || QDELETED(harpy_wings) || harpy.getorganslot(ORGAN_SLOT_WINGS) != harpy_wings)
+		return FALSE
+	if(direction == UP && (takeoff_armor || harpy.highest_ac_worn()))
+		to_chat(harpy, span_warning("I'm too heavy to fly up like this!!"))
+		return FALSE
+	return TRUE
 
 /datum/status_effect/debuff/harpy_flight/get_flight_passenger()
 	var/mob/living/rider = buckled_mob?.resolve()
@@ -1174,6 +1184,9 @@
 /datum/status_effect/debuff/harpy_flight/tick()
 	. = ..()
 	harpy = owner
+	if(harpy.highest_ac_worn() > takeoff_armor)
+		harpy.remove_status_effect(/datum/status_effect/debuff/harpy_flight)
+		return
 	var/stamcost_final = stamcost
 	if(harpy.pulling)
 		stamcost_final = stamcost * 2
@@ -1204,9 +1217,9 @@
 	harpy.remove_status_effect(/datum/status_effect/debuff/flight_sound_loop)
 	harpy.dna.species.speedmod -= 0.3
 	harpy.remove_movespeed_modifier(MOVESPEED_ID_SPECIES, TRUE)
-	var/turf/tile_under_harpy = harpy.loc
+	var/turf/tile_under_harpy = get_turf(harpy)
 	harpy.movement_type &= ~FLYING
-	tile_under_harpy.zFall(harpy)
+	tile_under_harpy?.zFall(harpy)
 	remove_signals()
 	animate(harpy)
 	REMOVE_TRAIT(harpy, TRAIT_SPELLCOCKBLOCK, TRAIT_STATUS_EFFECT(id))
@@ -1214,7 +1227,7 @@
 	if(harpy.is_holding_item_of_type(/obj/item/rogueweapon/huntingknife/idagger/harpy_talons))
 		for(var/obj/item/rogueweapon/huntingknife/idagger/harpy_talons/talons in harpy.held_items)
 			harpy.dropItemToGround(talons, TRUE)
-			return
+			break
 	var/mob/buckled_rider = buckled_mob?.resolve()
 	if(!isnull(buckled_rider))
 		buckled_rider.movement_type &= ~FLYING

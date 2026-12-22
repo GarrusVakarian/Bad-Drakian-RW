@@ -9,10 +9,9 @@ import './styles/main.scss';
 
 import { perf } from 'common/perf';
 import { combineReducers } from 'common/redux';
-import { setGlobalStore } from 'tgui/backend';
+import { setDebugHotKeys } from 'tgui/debug/use-debug';
 import { captureExternalLinks } from 'tgui/links';
 import { render } from 'tgui/renderer';
-import { configureStore } from 'tgui/store';
 import { setupGlobalEvents } from 'tgui-core/events';
 import { setupHotReloading } from 'tgui-dev-server/link/client';
 
@@ -21,6 +20,7 @@ import { chatMiddleware, chatReducer } from './chat';
 import { gameMiddleware, gameReducer } from './game';
 import { Panel } from './Panel';
 import { setupPanelFocusHacks } from './panelFocus';
+import { configureStore, setGlobalStore } from './panelStore';
 import { pingMiddleware, pingReducer } from './ping';
 import { settingsMiddleware, settingsReducer } from './settings';
 import { telemetryMiddleware } from './telemetry';
@@ -63,6 +63,9 @@ function setupApp() {
 
   setupPanelFocusHacks();
   captureExternalLinks();
+  if (process.env.NODE_ENV !== 'production') {
+    setDebugHotKeys();
+  }
 
   // Re-render UI on store updates
   store.subscribe(() => render(<Panel />));

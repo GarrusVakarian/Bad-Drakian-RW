@@ -4,9 +4,9 @@
  * @license MIT
  */
 
-import { useDispatch, useSelector } from 'tgui/backend';
 import { Button, Collapsible, Flex, Section } from 'tgui-core/components';
 
+import { useDispatch, useSelector } from '../panelStore';
 import { selectAudio } from './selectors';
 
 export const NowPlayingWidget = (props) => {

@@ -83,7 +83,7 @@ export function ContestResponse() {
 
   return (
     <Window width={460} height={250} title={title}>
-      <Window.Content onKeyDownCapture={keyDownHandler}>
+      <Window.Content {...{ onKeyDownCapture: keyDownHandler }}>
         <Section fill>
           <Stack fill vertical>
             <Stack.Item>

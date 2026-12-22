@@ -4,8 +4,7 @@
  * @license MIT
  */
 
-import { useSelector } from 'tgui/backend';
-
+import { useSelector } from '../panelStore';
 import { selectGame } from './selectors';
 
 export const useGame = () => {

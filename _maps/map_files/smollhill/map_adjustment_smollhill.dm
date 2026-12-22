@@ -8,6 +8,9 @@
 	map_file_name = "smollhill.dmm"
 	realm_name = "Rockhill"
 	blacklist = list(
+		/datum/job/roguetown/painter,
+		/datum/job/roguetown/dreamer_herald,
+		/datum/job/roguetown/dreamer_maris,
 		/datum/job/roguetown/cataphract,
 		// /datum/job/roguetown/vizier,
 		/datum/job/roguetown/headslave,

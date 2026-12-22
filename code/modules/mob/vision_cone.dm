@@ -117,7 +117,7 @@
 	if(!active_partner_dance)
 		var/image/I = image(src, src)
 		I.override = 1
-		I.plane = GAME_PLANE_UPPER
+		I.plane = GAME_PLANE_FOV_SELF
 		I.layer = layer
 		I.pixel_x = 0
 		I.pixel_y = 0
@@ -140,7 +140,7 @@
 			var/mob/living/carbon/human/rider = riding_partner
 			rider.add_temporary_plump_to_copy(IB, src)
 		IB.override = 1
-		IB.plane = GAME_PLANE_UPPER
+		IB.plane = GAME_PLANE_FOV_SELF
 		IB.layer = IB.layer
 		IB.pixel_x = 0
 		IB.pixel_y = 0
@@ -156,7 +156,7 @@
 			var/mob/living/carbon/human/pulled_human = pulling
 			pulled_human.add_temporary_plump_to_copy(IB, src)
 		IB.override = 1
-		IB.plane = GAME_PLANE_UPPER
+		IB.plane = GAME_PLANE_FOV_SELF
 		IB.layer = IB.layer
 		IB.pixel_x = 0
 		IB.pixel_y = 0
@@ -291,7 +291,7 @@
 			var/datum/species/dullahan/dullahan = H.dna.species
 			head = dullahan.my_head
 
-		var/cyclops_left = HAS_TRAIT(src, TRAIT_CYCLOPS_LEFT) 
+		var/cyclops_left = HAS_TRAIT(src, TRAIT_CYCLOPS_LEFT)
 		var/cyclops_right = HAS_TRAIT(src, TRAIT_CYCLOPS_RIGHT)
 
 		if(head)

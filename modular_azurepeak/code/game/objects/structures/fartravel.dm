@@ -67,6 +67,10 @@
 		for(var/datum/bounty/removing_bounty in GLOB.head_bounties)
 			if(removing_bounty.target == departing_mob.real_name)
 				GLOB.head_bounties -= removing_bounty
+	if(SSticker.rulermob == departing_mob)
+		SSticker.rulermob = null
+	if(SSticker.regentmob == departing_mob)
+		SSticker.regentmob = null
 	var/mob/living/carbon/human/original_body = departing_mob.get_real_body()
 	if(istype(original_body))
 		original_body.set_spawn_name_reservation(null)

@@ -3,8 +3,10 @@
 	var/deploy_sound
 	var/blade_capacity = 2
 	var/restrict_to_stakes = FALSE
+	var/exclude_stakes = FALSE
 
-/datum/component/hidden_blades/Initialize(insert_sound, deploy_sound, blade_capacity = 2, restrict_to_stakes = FALSE)
+/datum/component/hidden_blades/Initialize(insert_sound, deploy_sound, blade_capacity = 2, restrict_to_stakes = FALSE, exclude_stakes = FALSE)
+	src.exclude_stakes = exclude_stakes
 	if(!istype(parent, /obj/item/clothing/wrists))
 		return COMPONENT_INCOMPATIBLE
 	src.insert_sound = insert_sound
@@ -23,8 +25,10 @@
 	SIGNAL_HANDLER
 	if(!istype(blade) || !istype(user) || bracer.loc != user || !user.get_held_index_of_item(blade) || user.used_intent?.type != /datum/intent/use)
 		return NONE
-	if(restrict_to_stakes && !istype(blade, /obj/item/rogueweapon/huntingknife/idagger/stake) && !istype(blade, /obj/item/rogueweapon/huntingknife/idagger/silver/stake))
-		return NONE
+	if(restrict_to_stakes || exclude_stakes)
+		var/is_stake = istype(blade, /obj/item/rogueweapon/huntingknife/idagger/stake) || istype(blade, /obj/item/rogueweapon/huntingknife/idagger/silver/stake)
+		if((restrict_to_stakes && !is_stake) || (exclude_stakes && is_stake))
+			return NONE
 	if(length(bracer.contents) >= blade_capacity)
 		to_chat(user, span_warning("My [bracer] is already full."))
 		return COMPONENT_NO_AFTERATTACK

@@ -6,6 +6,8 @@
 
 import { createLogger } from 'tgui/logging';
 
+import { DEFAULT_ADMIN_MUSIC_VOLUME } from '../settings/constants';
+
 const logger = createLogger('AudioPlayer');
 
 type AudioOptions = {
@@ -26,7 +28,7 @@ function isProtectedError(error: ErrorEvent): boolean {
 export class AudioPlayer {
   element: HTMLAudioElement | null;
   options: AudioOptions;
-  volume: number;
+  volume = DEFAULT_ADMIN_MUSIC_VOLUME;
 
   onPlaySubscribers: { (): void }[];
   onStopSubscribers: { (): void }[];

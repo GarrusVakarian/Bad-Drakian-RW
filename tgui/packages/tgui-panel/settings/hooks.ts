@@ -4,8 +4,7 @@
  * @license MIT
  */
 
-import { useDispatch, useSelector } from 'tgui/backend';
-
+import { useDispatch, useSelector } from '../panelStore';
 import { toggleSettings, updateSettings } from './actions';
 import { selectSettings } from './selectors';
 

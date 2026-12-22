@@ -15,7 +15,7 @@ import {
   updateHighlightSetting,
   updateSettings,
 } from './actions';
-import { FONTS, SETTINGS_TABS } from './constants';
+import { DEFAULT_ADMIN_MUSIC_VOLUME, FONTS, SETTINGS_TABS } from './constants';
 import { createDefaultHighlightSetting } from './model';
 
 const defaultHighlightSetting = createDefaultHighlightSetting();
@@ -25,7 +25,7 @@ const initialState = {
   fontSize: 19,
   fontFamily: FONTS[0],
   lineHeight: 1.2,
-  adminMusicVolume: 0.5,
+  adminMusicVolume: DEFAULT_ADMIN_MUSIC_VOLUME,
   // Keep these two state vars for compatibility with other servers
   highlightText: '',
   highlightColor: '#ffdd44',

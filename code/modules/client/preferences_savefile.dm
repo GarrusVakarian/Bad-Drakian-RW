@@ -767,13 +767,17 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["virtuetwo"] >> virtuetwo_type
 	S["virtue_background"] >> background_type
 
-	// Only instantiate if valid type path exists, otherwise use none
-	if (virtue_type && ispath(virtue_type))
+	// Older saves sometimes contain a virtue instance instead of its path.
+	virtue_type = preferences_typepath_or_null(virtue_type)
+	virtuetwo_type = preferences_typepath_or_null(virtuetwo_type)
+	background_type = preferences_typepath_or_null(background_type)
+
+	if(ispath(virtue_type, /datum/virtue))
 		virtue = new virtue_type()
 	else
 		virtue = new /datum/virtue/none
 
-	if(virtuetwo_type && ispath(virtuetwo_type))
+	if(ispath(virtuetwo_type, /datum/virtue))
 		virtuetwo = new virtuetwo_type()
 	else
 		virtuetwo = new /datum/virtue/none

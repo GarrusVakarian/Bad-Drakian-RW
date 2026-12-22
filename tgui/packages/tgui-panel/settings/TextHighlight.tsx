@@ -1,5 +1,4 @@
 import { useMemo } from 'react';
-import { useDispatch, useSelector } from 'tgui/backend';
 import {
   Box,
   Button,
@@ -13,6 +12,7 @@ import {
 } from 'tgui-core/components';
 
 import { rebuildChat } from '../chat/actions';
+import { useDispatch, useSelector } from '../panelStore';
 import {
   addHighlightSetting,
   removeHighlightSetting,

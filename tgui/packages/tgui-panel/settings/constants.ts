@@ -42,3 +42,5 @@ export const FONTS = [
 ];
 
 export const WARN_AFTER_HIGHLIGHT_AMT = 10;
+
+export const DEFAULT_ADMIN_MUSIC_VOLUME = 0.5;

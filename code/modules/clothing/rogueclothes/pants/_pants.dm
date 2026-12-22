@@ -88,27 +88,6 @@
 	. += span_notice("Middle-click to hide pants as long as you have a cosmetic pants.")
 	. += span_notice("Middle-click to hide tail as long as there are no cosmetic pants in the slot")
 
-/obj/item/clothing/under/roguetown/AdjustClothes(mob/user)
-#ifdef MATURESERVER
-	if(is_worn_or_stored_by(user))
-		if(adjustable == CAN_CADJUST)
-			adjustable = CADJUSTED
-			icon_state = "[initial(icon_state)]_t"
-			body_parts_covered = null
-			slowdown += 2
-			if(ishuman(user))
-				var/mob/living/carbon/H = user
-				H.update_inv_pants()
-		else if(adjustable == CADJUSTED)
-			ResetAdjust(user)
-			if(user)
-				if(ishuman(user))
-					var/mob/living/carbon/H = user
-					H.update_inv_pants()
-#else
-	return
-#endif
-
 /obj/item/clothing/under/roguetown/MiddleClick(mob/user)
 	var/mob/living/carbon/H = user
 	if(!ishuman(user))
@@ -123,7 +102,7 @@
 		flags_inv &= ~HIDETAIL
 	else
 		flags_inv |= HIDETAIL
-	persist_inv_flags(HIDETAIL)	//AdjustClothes() calls ResetAdjust() directly, which wipes flags_inv
+	persist_inv_flags(HIDETAIL)
 	H.update_inv_pants()
 
 /obj/item/clothing/under/roguetown/ShiftRightClick(mob/user)
@@ -162,3 +141,5 @@
 				thing_appearance.pixel_y += standing.pixel_y
 				standing.add_overlay(thing_appearance)
 	return standing
+
+/datum/clothing_adjust_state/pants_down

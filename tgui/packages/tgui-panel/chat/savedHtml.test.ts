@@ -79,7 +79,7 @@ describe('saved examine sprites', () => {
     const live = DOMPurify.sanitize(`${sprite}<b>a sword</b>`);
     expect(live).toContain('data-examine-icon');
     const saved = serializeMessage({ html: live, type: 'info' });
-    expect(DOMPurify.sanitize(saved.html)).toBe(' <b>a sword</b>'.trimStart());
+    expect(DOMPurify.sanitize(saved.html ?? '')).toBe(' <b>a sword</b>'.trimStart());
     expect(live).toContain('AAAA');
   });
 

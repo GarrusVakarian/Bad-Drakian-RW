@@ -1,6 +1,5 @@
-import { useDispatch } from 'tgui/backend';
-
 import type { Page } from '../chat/types';
+import { useDispatch } from '../panelStore';
 import { importSettings } from './actions';
 
 export function exportChatSettings(

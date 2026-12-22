@@ -1,7 +1,7 @@
-import { useDispatch } from 'tgui/backend';
 import { Button } from 'tgui-core/components';
 
 import { manualReconnect } from './game/actions';
+import { useDispatch } from './panelStore';
 
 let url: string | null = null;
 
