@@ -262,6 +262,14 @@
 	wiki_only = TRUE
 	types = list(/datum/book_entry/lands)
 
+/obj/item/recipe_book/miracles
+	name = "Miracles"
+	wiki_section = "Guides"
+	wiki_order = 1.5
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/miracles)
+
 /obj/item/recipe_book/racial_features
 	name = "Racial Features"
 	wiki_name = "Racial Features"
