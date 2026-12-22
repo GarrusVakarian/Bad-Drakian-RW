@@ -38,11 +38,27 @@
 	dropshrink = 0.75
 	var/folded = FALSE
 	var/unfolded_icon_state = "paperfan1"
+	var/randomize_unfolded_state = TRUE
+	var/folded_icon_state = "paperfanfolded1"
+	var/unfolded_force = 6
+	var/folded_force = 6
+	var/unfolded_wdefense = 9
+	var/folded_wdefense = 1
+	var/unfolded_coverage = 10
+	var/folded_coverage = 0
+	var/list/unfolded_intents = list(/datum/intent/use, /datum/intent/fan, /datum/intent/shield/block, /datum/intent/shield/bash)
+	var/list/folded_intents = list(/datum/intent/use, /datum/intent/mace/strike/wood)
+	var/list/unfolded_parrysound = list('sound/combat/parry/shield/towershield (1).ogg', 'sound/combat/parry/shield/towershield (2).ogg', 'sound/combat/parry/shield/towershield (3).ogg')
+	var/list/folded_parrysound = list('sound/combat/parry/parrygen.ogg')
+	var/list/unfolded_swingsound = PUNCHWOOSH
+	var/list/folded_swingsound = BLUNTWOOSH_MED
+	var/broken_fan_verb = "torn"
 	COOLDOWN_DECLARE(fan_cooldown)
 
 /obj/item/rogueweapon/shield/paperfan/New()
 	..()
-	unfolded_icon_state = "paperfan[rand(1,6)]"
+	if(randomize_unfolded_state)
+		unfolded_icon_state = "paperfan[rand(1,6)]"
 	apply_fold_state()
 
 /obj/item/rogueweapon/shield/paperfan/getonmobprop(tag)
@@ -70,29 +86,30 @@
 
 /obj/item/rogueweapon/shield/paperfan/proc/apply_fold_state()
 	if(folded)
-		icon_state = "paperfanfolded1"
+		icon_state = folded_icon_state
 		associated_skill = /datum/skill/combat/maces
-		possible_item_intents = list(/datum/intent/use, /datum/intent/mace/strike/wood)
-		force = 6
-		force_wielded = 6
-		wdefense = 1
-		coverage = 0
+		possible_item_intents = folded_intents.Copy()
+		force = folded_force
+		force_wielded = folded_force
+		wdefense = folded_wdefense
+		coverage = folded_coverage
 		grid_width = 32
 		grid_height = 32
-		parrysound = list('sound/combat/parry/parrygen.ogg')
-		swingsound = BLUNTWOOSH_MED
+		parrysound = folded_parrysound
+		swingsound = folded_swingsound
 	else
 		icon_state = unfolded_icon_state
 		associated_skill = /datum/skill/combat/shields
-		possible_item_intents = list(/datum/intent/use, /datum/intent/fan, /datum/intent/shield/block, /datum/intent/shield/bash)
-		force = 6
-		force_wielded = 6
-		wdefense = 9
-		coverage = 10
+		possible_item_intents = unfolded_intents.Copy()
+		force = unfolded_force
+		force_wielded = unfolded_force
+		wdefense = unfolded_wdefense
+		coverage = unfolded_coverage
 		grid_width = 32
 		grid_height = 64
-		parrysound = list('sound/combat/parry/shield/towershield (1).ogg', 'sound/combat/parry/shield/towershield (2).ogg', 'sound/combat/parry/shield/towershield (3).ogg')
-		swingsound = null
+		parrysound = unfolded_parrysound
+		swingsound = unfolded_swingsound
+	gripped_intents = null
 	if(obj_broken)
 		force /= 5
 		force_wielded /= 5
@@ -154,7 +171,7 @@
 	if(!isliving(target) || !isliving(user) || user.incapacitated() || !user.Adjacent(target))
 		return FALSE
 	if(obj_broken)
-		to_chat(user, span_warning("\The [src] is too torn to fan anyone!"))
+		to_chat(user, span_warning("\The [src] is too [broken_fan_verb] to fan anyone!"))
 		return FALSE
 	if(!COOLDOWN_FINISHED(src, fan_cooldown))
 		return FALSE
@@ -169,3 +186,39 @@
 		target.adjust_bodytemperature(-20, min_temp = BODYTEMP_NORMAL)
 		to_chat(target, span_notice("The cool breeze from \the [src] refreshes me."))
 	return TRUE
+
+/obj/item/rogueweapon/shield/paperfan/steelfan
+	name = "steel fan"
+	desc = "A Kazengunite handheld fan made of steel instead of traditional paper and wood. Often used by agents as both a courtesan tool and a way to defend oneself."
+	icon = 'icons/roguetown/items/paperfans32.dmi'
+	icon_state = "steelfan1"
+	unfolded_icon_state = "steelfan1"
+	randomize_unfolded_state = FALSE
+	folded_icon_state = "paperfanfolded2"
+	force = 20
+	force_wielded = 20
+	unfolded_force = 20
+	folded_force = 20
+	throwforce = 10
+	wdefense = 9
+	unfolded_wdefense = 9
+	folded_wdefense = 2
+	coverage = 20
+	unfolded_coverage = 20
+	folded_coverage = 0
+	max_integrity = 180
+	dropshrink = 0.8
+	resistance_flags = null
+	gripped_intents = null
+	anvilrepair = /datum/skill/craft/weaponsmithing
+	smeltresult = /obj/item/ingot/steel
+	attacked_sound = list('sound/combat/parry/shield/metalshield (1).ogg', 'sound/combat/parry/shield/metalshield (2).ogg', 'sound/combat/parry/shield/metalshield (3).ogg')
+	parrysound = list('sound/combat/parry/shield/metalshield (1).ogg', 'sound/combat/parry/shield/metalshield (2).ogg', 'sound/combat/parry/shield/metalshield (3).ogg')
+	unfolded_parrysound = list('sound/combat/parry/shield/metalshield (1).ogg', 'sound/combat/parry/shield/metalshield (2).ogg', 'sound/combat/parry/shield/metalshield (3).ogg')
+	folded_parrysound = list('sound/combat/parry/parrygen.ogg')
+	unfolded_swingsound = PUNCHWOOSH
+	folded_swingsound = BLUNTWOOSH_MED
+	possible_item_intents = list(/datum/intent/use, /datum/intent/fan, /datum/intent/shield/block, /datum/intent/shield/bash/metal)
+	unfolded_intents = list(/datum/intent/use, /datum/intent/fan, /datum/intent/shield/block, /datum/intent/shield/bash/metal)
+	folded_intents = list(/datum/intent/use, /datum/intent/mace/strike)
+	broken_fan_verb = "damaged"

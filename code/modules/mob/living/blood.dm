@@ -468,6 +468,9 @@
 /mob/living/proc/get_blood_color()
 	if(iscarbon(src))
 		var/mob/living/carbon/C = src
+		// Reshape and mirrors can change the primary color without changing species.
+		if(istype(C.dna?.species, /datum/species/ooze))
+			return "#[C.dna.features["mcolor"]]"
 		return C.dna?.species?.blood_color
 
 //to add a splatter of blood or other mob liquid.

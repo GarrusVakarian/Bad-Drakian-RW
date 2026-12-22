@@ -252,11 +252,11 @@ Hotkey-Mode: (hotkey-mode must be on)
 	if(!owner)
 		return
 	var/ad_duration = istype(owner, /mob/living/carbon/human/species/werewolf) ? "until you revert" : "for this round"
-	var/msg = tgui_input_text(C, "Where are you, and what kind of roleplay would you like? This ad lasts [ad_duration]. Leave blank to remove it without changing your saved ad.", "Temporary roleplay ad", owner.roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
-	if(isnull(msg) || mob != C || QDELETED(C) || C.client != src || QDELETED(owner) || C.roleplay_board_owner() != owner)
+	var/list/ad = prompt_roleplay_ad(C, "Where are you, and what kind of roleplay would you like? This ad lasts [ad_duration]. Leave blank to remove it without changing your saved ad.", "Temporary roleplay ad", owner.roleplay_ad, owner.roleplay_ad_tags)
+	if(!ad || mob != C || QDELETED(C) || C.client != src || QDELETED(owner) || C.roleplay_board_owner() != owner)
 		return
-	msg = copytext_char(msg, 1, MAX_MESSAGE_LEN + 1)
-	owner.roleplay_ad = length(trim(msg)) ? msg : null
+	owner.roleplay_ad = ad["text"]
+	owner.roleplay_ad_tags = ad["tags"]
 	owner.publish_roleplay_ad()
 	to_chat(C, span_info("Roleplay ad [owner.roleplay_ad ? "set" : "removed"] [ad_duration]."))
 	log_game("[C] has set their Roleplay Ad to '[owner.roleplay_ad]'.")

@@ -576,6 +576,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/ooc_notes
 	var/roleplay_ad
+	var/roleplay_ad_tags = 0
 	/// Account-wide discovery state; separate from each character's saved ad.
 	var/list/seen_character_sheet_features = list()
 	/// Cached account-wide discovery eligibility, persisted after the first saved-character scan.
@@ -2249,19 +2250,21 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	to_chat(user, span_notice("For a temporary ad, open OOC > Roleplay Board and choose Set temporary ad."))
 	var/ad_slot = default_slot
 	var/generation = character_gallery_generation
-	var/new_ad = tgui_input_text(user, "Your ad posts whenever this character spawns. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character.", "Permanent roleplay ad", roleplay_ad, max_length = MAX_MESSAGE_LEN, multiline = TRUE, encode = FALSE, bigmodal = TRUE)
-	if(isnull(new_ad))
+	var/list/ad = prompt_roleplay_ad(user, "Your ad posts whenever this character spawns. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character.", "Permanent roleplay ad", roleplay_ad, roleplay_ad_tags)
+	if(!ad)
 		return FALSE
 	if(!ad_client || QDELETED(user) || user.client != ad_client || ad_client.mob != user || ad_client.prefs != src)
 		return FALSE
 	if(default_slot != ad_slot || generation != character_gallery_generation)
 		to_chat(user, span_warning("Your character slot changed. Reopen the roleplay ad editor for the character you want to edit."))
 		return FALSE
-	new_ad = copytext_char(new_ad, 1, MAX_MESSAGE_LEN + 1)
 	var/previous_ad = roleplay_ad
-	roleplay_ad = length(trim(new_ad)) ? new_ad : null
+	var/previous_tags = roleplay_ad_tags
+	roleplay_ad = ad["text"]
+	roleplay_ad_tags = ad["tags"]
 	if(!save_character())
 		roleplay_ad = previous_ad
+		roleplay_ad_tags = previous_tags
 		to_chat(user, span_warning("Could not confirm that your roleplay ad was saved."))
 		return FALSE
 	if(ishuman(user))
@@ -2269,6 +2272,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		var/mob/living/carbon/human/H = actor.get_shapeshift_owner()
 		if(H && H.roleplay_ad_form == GALLERY_FORM_CHARACTER && H.roleplay_ad_slot == ad_slot && H.roleplay_ad_owner == parent?.ckey)
 			H.roleplay_ad = roleplay_ad
+			H.roleplay_ad_tags = roleplay_ad_tags
 			H.publish_roleplay_ad()
 	to_chat(user, span_notice(roleplay_ad ? "Roleplay ad saved." : "Saved roleplay ad cleared."))
 	return TRUE
@@ -3826,6 +3830,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(skip_normal_prefs)
 		// Gnoll ads use the separate gnoll preferences, never the normal slot's ad.
 		character.roleplay_ad = gnoll_prefs?.roleplay_ad
+		character.roleplay_ad_tags = gnoll_prefs?.roleplay_ad_tags || 0
 		character.roleplay_ad_slot = default_slot
 		character.roleplay_ad_owner = parent?.ckey
 		character.roleplay_ad_form = GALLERY_FORM_GNOLL
@@ -4005,6 +4010,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	character.ooc_notes = ooc_notes
 	character.roleplay_ad_form = GALLERY_FORM_CHARACTER
 	character.roleplay_ad = roleplay_ad
+	character.roleplay_ad_tags = roleplay_ad_tags
 	character.roleplay_ad_slot = default_slot
 	character.roleplay_ad_owner = parent?.ckey
 

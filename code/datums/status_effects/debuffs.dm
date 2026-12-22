@@ -90,6 +90,8 @@
 	var/pending_healed_notice = FALSE
 	/// Show the first successful paralysis recovery once per sleep session.
 	var/paralysis_notice_sent = FALSE
+	/// A fresh sleep session starts a fresh regrowth interval.
+	var/next_limb_regrowth = 0
 
 /datum/status_effect/incapacitating/sleeping/on_creation(mob/living/new_owner, updating_canmove)
 	. = ..()
@@ -101,6 +103,7 @@
 		SSdroning.kill_rain(owner.client)
 		if(iscarbon(owner)) //to avoid repeated istypes
 			carbon_owner = owner
+			next_limb_regrowth = world.time + 30 SECONDS
 			pending_healed_notice = has_unhealed_damage()
 		if(ishuman(owner))
 			human_owner = owner
@@ -127,6 +130,17 @@
 		return FALSE
 	pending_healed_notice = FALSE
 	return TRUE
+
+/datum/status_effect/incapacitating/sleeping/proc/try_limb_regrowth()
+	if(world.time < next_limb_regrowth)
+		return
+	next_limb_regrowth = world.time + 30 SECONDS
+	if(carbon_owner.nutrition <= 150)
+		return
+	for(var/zone in carbon_owner.limb_regrowth_zones())
+		if(carbon_owner.regrow_missing_limb(zone))
+			carbon_owner.adjust_nutrition(-150)
+			break
 
 /datum/status_effect/incapacitating/sleeping/on_remove()
 	if(human_owner && human_owner.client)
