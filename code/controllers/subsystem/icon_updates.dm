@@ -37,6 +37,7 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/datum/clothing_render_times/shirt_times = new
 	var/armor_ms = 0
 	var/shirt_ms = 0
+	var/datum/cloak_render_times/cloak_times = new
 	var/cloak_ms = 0
 	var/back_ms = 0
 	var/belt_ms = 0
@@ -72,6 +73,28 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 
 /datum/clothing_render_times/proc/describe()
 	return "(garment=[garment], sleeves=[sleeves], flags+body=[body], overlays=[overlays])"
+
+/// The cloak pass can redraw the right back item even with an empty cloak slot.
+/datum/cloak_render_times
+	var/removal = 0
+	var/setup = 0
+	var/garment = 0
+	var/sleeves = 0
+	var/back_item = 0
+	var/visibility = 0
+	var/application = 0
+
+/datum/cloak_render_times/proc/reset()
+	removal = 0
+	setup = 0
+	garment = 0
+	sleeves = 0
+	back_item = 0
+	visibility = 0
+	application = 0
+
+/datum/cloak_render_times/proc/describe()
+	return "(remove=[removal], setup+HUD=[setup], garment=[garment], sleeves=[sleeves], backR=[back_item], flags+queue=[visibility], apply=[application])"
 
 /// Retain the generated icon briefly so masking doesn't have to decode the exported resource.
 /datum/controller/subsystem/processing/iconupdates/proc/export_blood_icon(icon/generated)
@@ -168,7 +191,7 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	if(flags & PENDING_UPDATE_INV_SHIRT)
 		details += "shirt=[shirt_ms] [shirt_times.describe()]"
 	if(flags & PENDING_UPDATE_INV_CLOAK)
-		details += "cloak=[cloak_ms]"
+		details += "cloak=[cloak_ms] [cloak_times.describe()]"
 	if(horse_cache_hits || horse_cache_misses)
 		details += "mask=[horse_mask_ms] ms (included), hits=[horse_cache_hits], misses=[horse_cache_misses]"
 	if(ishuman(thing))

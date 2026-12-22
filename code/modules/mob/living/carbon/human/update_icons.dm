@@ -1277,11 +1277,17 @@ There are several things that need to be remembered:
 /mob/living/carbon/human/update_inv_cloak()
 	queue_icon_update(PENDING_UPDATE_INV_CLOAK)
 
-/mob/living/carbon/human/update_inv_cloak_real()
+/mob/living/carbon/human/update_inv_cloak_real(datum/cloak_render_times/times)
+	var/stage_start
+	if(times)
+		stage_start = TICK_USAGE_REAL
 	remove_overlay(CLOAK_LAYER)
 	remove_overlay(CLOAK_BEHIND_LAYER)
 	remove_overlay(TABARD_LAYER)
 	remove_overlay(UNDER_ARMOR_CACHE_INDEX)
+	if(times)
+		times.removal = TICK_USAGE_TO_MS(stage_start)
+		stage_start = TICK_USAGE_REAL
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/icon/c_mask = taur?.clip_mask
@@ -1304,6 +1310,9 @@ There are several things that need to be remembered:
 			if(hud_used.inventory_shown)			//if the inventory is open
 				client.screen += cloak					//add it to client's screen
 		update_observer_view(cloak,1)
+		if(times)
+			times.setup = TICK_USAGE_TO_MS(stage_start)
+			stage_start = TICK_USAGE_REAL
 		if(dna && dna.species.sexes)
 			var/racecustom
 			var/mutable_appearance/cloak_overlay
@@ -1347,6 +1356,9 @@ There are several things that need to be remembered:
 				if(draped_cloth)
 					overlays_standing[TABARD_LAYER] = draped_cloth
 
+			if(times)
+				times.garment = TICK_USAGE_TO_MS(stage_start)
+				stage_start = TICK_USAGE_REAL
 			//add sleeve overlays, then offset
 			var/list/cloaksleeves = list()
 			if(cloak.sleeved)
@@ -1366,7 +1378,13 @@ There are several things that need to be remembered:
 				if(horse && !draped_over_taur)
 					horse.occlude_north_clothing(cloaksleeves)
 				cloaklays += cloaksleeves
+			if(times)
+				times.sleeves = TICK_USAGE_TO_MS(stage_start)
+	else if(times)
+		times.setup = TICK_USAGE_TO_MS(stage_start)
 	if(backr && backr.alternate_worn_layer == CLOAK_BEHIND_LAYER)
+		if(times)
+			stage_start = TICK_USAGE_REAL
 		update_hud_backr(backr)
 		if(dna && dna.species.sexes)
 			var/racecustom
@@ -1413,14 +1431,23 @@ There are several things that need to be remembered:
 				if(horse)
 					horse.occlude_north_clothing(cloaksleeves)
 				cloaklays += cloaksleeves
+		if(times)
+			times.back_item = TICK_USAGE_TO_MS(stage_start)
 
+	if(times)
+		stage_start = TICK_USAGE_REAL
 	overlays_standing[CLOAK_LAYER] = cloaklays
 	rebuild_obscured_flags()
 	update_inv_armor() //fixboob
+	if(times)
+		times.visibility = TICK_USAGE_TO_MS(stage_start)
+		stage_start = TICK_USAGE_REAL
 	apply_overlay(TABARD_LAYER)
 	apply_overlay(CLOAK_BEHIND_LAYER)
 	apply_overlay(UNDER_ARMOR_CACHE_INDEX)
 	apply_overlay(CLOAK_LAYER)
+	if(times)
+		times.application = TICK_USAGE_TO_MS(stage_start)
 
 /mob/living/carbon/human/update_inv_shirt()
 	queue_icon_update(PENDING_UPDATE_INV_SHIRT)

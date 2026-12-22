@@ -153,7 +153,9 @@
 		update_inv_pants_real()
 	if(updates & PENDING_UPDATE_INV_CLOAK)
 		var/start_cloak = TICK_USAGE_REAL
-		update_inv_cloak_real()
+		if(metrics)
+			metrics.cloak_times.reset()
+		update_inv_cloak_real(metrics?.cloak_times)
 		if(metrics)
 			metrics.cloak_ms = TICK_USAGE_TO_MS(start_cloak)
 	resume_overlay_vision_updates()
@@ -184,7 +186,7 @@
 /mob/living/carbon/proc/update_inv_pants_real()
 	return
 
-/mob/living/carbon/proc/update_inv_cloak_real()
+/mob/living/carbon/proc/update_inv_cloak_real(datum/cloak_render_times/times)
 	return
 
 /mob/living/carbon/regenerate_icons()
