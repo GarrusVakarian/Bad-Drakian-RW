@@ -6,7 +6,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/preferences
 	var/displayed_gallery_headshot
-	var/tmp/list/open_categories = list("identity" = TRUE, "subcharacters" = TRUE, "body" = TRUE, "flavor" = TRUE)
+	var/tmp/list/open_categories = list("identity" = TRUE, "subcharacters" = FALSE, "body" = TRUE, "flavor" = FALSE)
 	var/skip_preview = FALSE
 	var/client/parent
 	//doohickeys for savefiles
@@ -1380,12 +1380,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<b>Vocal Bark Pitch:</b> <a href='?_src_=prefs;preference=barkpitch;task=input'>[bark_pitch]</a><br>"
 			dat += "<b>Vocal Bark Variance:</b> <a href='?_src_=prefs;preference=barkvary;task=input'>[bark_variance]</a><br>"
 			dat += "<b><a href='?_src_=prefs;preference=barkpreview;task=input'>Preview Bark</a></b><br>"
+			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
+			dat += "<b style='color:#9b3131'>Character Loadout:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			dat += "</td>"
 			dat += "</tr></table>"
 			dat += "</details>"
-			// The single loadout action is always accessible.
-			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
-			dat += "<b style='color:#9b3131'>Character Loadout:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			dat += "<br>"
 			dat += sheet_section_start("subcharacters", "Sub-Character Customization:", TRUE)
 			dat += "<a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a><br>"
