@@ -210,6 +210,16 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		return
 	path = "data/player_saves/[copytext(ckey,1,2)]/[ckey]/[filename]"
 
+/// Save only the account layout. Never commit unsaved character edits on a dropdown click.
+/datum/preferences/proc/flush_sheet_sections()
+	if(!sheet_sections_dirty || !path || !fexists(path))
+		return
+	var/savefile/S = new(path)
+	if(!S)
+		return
+	WRITE_FILE(S["sheet_sections"], open_categories)
+	sheet_sections_dirty = FALSE
+
 /datum/preferences/proc/load_preferences()
 	if(!path)
 		return FALSE
@@ -227,6 +237,15 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	//general preferences
 	load_character_sheet_feature_state(S)
+	// Undo reloads account preferences too. Keep changes that are waiting for their timer.
+	if(!sheet_sections_dirty)
+		var/list/saved_sections
+		S["sheet_sections"] >> saved_sections
+		if(islist(saved_sections))
+			for(var/section in open_categories)
+				var/state = saved_sections[section]
+				if(isnum(state) && (state == TRUE || state == FALSE))
+					open_categories[section] = state
 	S["content_toggles_intro"] >> content_toggles_intro
 	S["vice_onboarding"] >> vice_onboarding
 	if(vice_onboarding != "pending" && vice_onboarding != "shown")
@@ -517,6 +536,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["digitigrade_big_legs_eligible"], digitigrade_big_legs_notice_eligible)
 	WRITE_FILE(S["revenant_customization_eligible"], revenant_customization_eligible)
 	S.cd = "/"
+	WRITE_FILE(S["sheet_sections"], open_categories)
+	sheet_sections_dirty = FALSE
 	WRITE_FILE(S["content_toggles_intro"], content_toggles_intro)
 	WRITE_FILE(S["vice_onboarding"], vice_onboarding)
 	WRITE_FILE(S["asaycolor"], asaycolor)

@@ -7,6 +7,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/preferences
 	var/displayed_gallery_headshot
 	var/tmp/list/open_categories = list("identity" = TRUE, "subcharacters" = FALSE, "body" = TRUE, "flavor" = FALSE)
+	var/tmp/sheet_sections_dirty = FALSE
 	var/skip_preview = FALSE
 	var/client/parent
 	//doohickeys for savefiles
@@ -2208,7 +2209,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			var/section = href_list["section"]
 			var/expanded = href_list["expanded"]
 			if(istext(section) && (section in open_categories) && (expanded == "1" || expanded == "0"))
-				open_categories[section] = (expanded == "1")
+				var/is_open = (expanded == "1")
+				if(open_categories[section] == is_open)
+					return
+				open_categories[section] = is_open
+				// Batch clicks without delaying the save indefinitely during repeated toggles.
+				if(path)
+					sheet_sections_dirty = TRUE
+					addtimer(CALLBACK(src, PROC_REF(flush_sheet_sections)), 3 SECONDS, TIMER_UNIQUE)
 		if("origin_cancel")
 			usr << browse(null, "window=origin_info")
 		if("origin_view", "origin_select")
