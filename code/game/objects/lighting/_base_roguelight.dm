@@ -143,9 +143,12 @@
 			var/turf/T = loc
 			T.trigger_weather(src)
 
+/obj/machinery/light/rogue/proc/is_jumpable_fire()
+	return istype(src, /obj/machinery/light/rogue/campfire) || istype(src, /obj/machinery/light/rogue/hearth)
+
 /obj/machinery/light/rogue/Crossed(atom/movable/AM, oldLoc)
 	..()
-	if(AM.throwing?.jumping && istype(src, /obj/machinery/light/rogue/campfire))
+	if(AM.throwing?.jumping && is_jumpable_fire())
 		return
 	if(crossfire)
 		if(on)

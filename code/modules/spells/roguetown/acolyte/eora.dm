@@ -491,6 +491,9 @@
 	var/creation_time
 	var/fruit_doubled = FALSE
 
+/obj/structure/eoran_pomegranate_tree/park
+	aura_range = 2
+
 /obj/structure/eoran_pomegranate_tree/proc/get_farming_skill(mob/user)
 	return user.get_skill_level(/datum/skill/labor/farming)
 
@@ -529,7 +532,7 @@
 			to_chat(user, span_warning("Covering the tree in additional ash seems to anger it, leaves flare out and the ash flutters to the floor. The aura is renewed."))
 			qdel(I)
 			ash_offered = FALSE
-			aura_range = 7
+			aura_range = initial(aura_range)
 			return TRUE
 
 		qdel(I)
@@ -661,11 +664,41 @@
 /obj/structure/eoran_pomegranate_tree/take_damage(damage_amount, damage_type = BRUTE, damage_flag = "", sound_effect = TRUE, attack_dir, armor_penetration = 0)
 	if(ash_offered)
 		ash_offered = FALSE
-		aura_range = 7
+		aura_range = initial(aura_range)
 		visible_message(span_notice("The tree shudders as it is harmmed, ash previously covering the leaves is shaken off, and the aura ignites once more."))
 	else
 		visible_message(span_notice("The tree shudders as it is harmed. You feel dread emanating from it."))
 	. = ..()
+
+/obj/structure/eoran_pomegranate_tree/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("<b>Growth</b>")
+	. += span_info("The tree grows on its own. Tending it improves the quality of the fruit. Its aura begins when the tree is half-grown.")
+	. += span_info("Once the tree is 40 minutes old, each harvest yields twice as many arils. Rotten fruit contains none.")
+
+	. += span_info("<b>Caring for the tree</b>")
+	. += span_info("Use a container of fresh or blessed water on the tree to give it 20 drams.")
+	. += span_info("Feed it compost at any stage or fertilizer once it starts bearing fruit. Either doubles the rate at which fruit regrows until the next harvest.")
+	. += span_info("Prune the branches with scissors or a bauernwehr set to Snip. Examine the tree to see what it still needs.")
+
+	. += span_info("<b>Offerings</b>")
+	. += span_info("Offer a rontz, sui dust and an opalescent aril once each. Their benefits last through every harvest.")
+	. += span_info("For golden pomegranates, make all three offerings, fully water and feed the tree, and prune its branches.")
+	. += span_info("Use a crimson aril on a damaged tree to mend it at the cost of some of your blood.")
+
+	. += span_info("<b>Harvesting</b>")
+	. += span_info("Only followers of Eora can pick ripe fruit. Click the tree with an empty hand to harvest it, then water, feed and prune again.")
+	. += span_info("With Journeyman Farming or higher, examine a fruiting tree to check ripeness or estimate when the next fruit will appear.")
+
+	. += span_info("<b>Aura</b>")
+	. += span_info("Anyone within [initial(aura_range)] tiles and in sight of the tree may lose up to 8 Strength and 8 Perception.")
+	. += span_info("The aura may heal the Beautiful and harm the Unseemly. It drains blood from corpses.")
+	. += span_info("Followers of Eora can offer ash to suppress the aura. Offering ash again or damaging the tree restores its full reach.")
+	if(ash_offered)
+		if(aura_range)
+			. += span_info("The aura is fading. It currently reaches [aura_range] tile\s.")
+		else
+			. += span_info("The aura is currently suppressed.")
 
 /obj/structure/eoran_pomegranate_tree/examine(mob/user)
 	. = ..()
