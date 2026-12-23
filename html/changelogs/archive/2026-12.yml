@@ -1710,3 +1710,6 @@
       can pardon a renamed outlaw using the name on the original decree.
   - bugfix: Skullcrack and ruptured or shattered Ooze neural cores no longer make
       you unrecognizable.
+  - sound: Added T87-Sulfurhead's Chant Against a Dying World and its instrumental
+      version to the combat music picker.
+  - bugfix: Walls and furniture no longer stay blurry after your eyesight recovers.
