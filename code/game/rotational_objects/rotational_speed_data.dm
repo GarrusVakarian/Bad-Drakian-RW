@@ -78,6 +78,24 @@
 /obj/structure/CanAStarPass(ID, to_dir, requester)
 	. = climbable || ..()
 
+/// An overloaded network retains its configured speed even while the gears are stopped.
+/obj/structure/proc/rotation_rpm_notice()
+	if(rotation_network?.overstressed)
+		return span_warning("RPM: 0 (network overstressed)")
+	return span_notice("RPM: [rotations_per_minute || 0]")
+
+/obj/structure/rotation_piece/cog/examine(mob/user)
+	. = ..()
+	. += rotation_rpm_notice()
+
+/obj/structure/gearbox/examine(mob/user)
+	. = ..()
+	. += rotation_rpm_notice()
+
+/obj/structure/vertical_gearbox/examine(mob/user)
+	. = ..()
+	. += rotation_rpm_notice()
+
 /obj/structure/return_rotation_chat(atom/movable/screen/movable/mouseover/mouseover)
 	if(!rotation_network)
 		return
