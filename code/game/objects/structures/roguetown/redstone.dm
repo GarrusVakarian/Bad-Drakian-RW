@@ -343,7 +343,7 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	. += span_info("<b>Load</b> - Click the launcher with one of the loads below. Click it with an empty hand to unload before switching.")
 	. += span_info("<b>Quiver</b> - Single fires one shot. Spread fires up to three. Arrows and bolts fan out, but javelins all fly straight ahead. Sling pouches do not fit.")
 	. += span_info("<b>Explosives</b> - Load a bomb or impact grenade, or a bag of them. Each signal throws one. The launcher lights the fuse only on bombs loaded directly. An empty bag drops out.")
-	. += span_info("<b>Liquids and flint</b> - Load a spillable container to spray its entire contents into a cloud ahead. Spread makes a larger cloud. Flint sparks the tile ahead on each signal.")
+	. += span_info("<b>Liquids and flint</b> - Load an open container with liquid in it. Each shot sprays all the liquid into a cloud ahead. Spread makes a larger cloud. Flint sparks the tile ahead on each signal.")
 	. += span_info("<b>Link</b> - Charge an engineering wrench with a cog. With Journeyman Engineering, use the wrench on a lever or pressure plate, then on the launcher. Activate the trigger to fire, even while locked.")
 	. += span_info("<b>Relink</b> - Use the wrench in hand to clear its memory. A regular wrench allows one trigger per launcher. The Guild Master's Wrench can add more or clear all links by selecting the launcher twice.")
 	. += span_info("<b>Lock</b> - Fit a finished lock, then right-click with its key or keyring to lock the launcher. Left-click with the same key or keyring to unlock it.")
@@ -491,6 +491,14 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 		return
 	// Reagent containers, bombs, flint, and impact grenades load directly
 	if(!containment && (istype(I, /obj/item/reagent_containers) || istype(I, /obj/item/bomb) || istype(I, /obj/item/impact_grenade) || istype(I, /obj/item/flint)))
+		if(istype(I, /obj/item/reagent_containers))
+			var/obj/item/reagent_containers/container = I
+			if(!container.spillable)
+				to_chat(user, span_warning("The launcher can't spray from this. Use an open container of liquid."))
+				return TRUE
+			if(!(container.reagents?.total_volume > 0))
+				to_chat(user, span_warning("This container is empty. Fill it before loading the launcher."))
+				return TRUE
 		if(!user.transferItemToLoc(I, src))
 			return ..()
 		containment = I
@@ -643,7 +651,7 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 		var/obj/item/reagent_containers/con = launcher_liquid //get the container
 		if(con)
 			if(con.spillable)
-				if(con.reagents.total_volume > 0)
+				if(con.reagents?.total_volume > 0)
 					var/datum/reagents/R = con.reagents
 					var/datum/effect_system/smoke_spread/chem/smoke = new
 					if(spreadmode)
