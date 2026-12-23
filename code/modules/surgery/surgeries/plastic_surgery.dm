@@ -45,13 +45,41 @@
 		if(chosen_name == "Custom...")
 			chosen_name = input(user, "What name?", "Plastic surgery")
 		chosen_name = reject_bad_name(chosen_name)
-		if(!chosen_name)
+		if(!chosen_name || QDELETED(target))
 			return
 		var/oldname = target.real_name
+		if(oldname != chosen_name && ishuman(target))
+			var/mob/living/carbon/human/patient = target
+			if(!patient.can_take_surgery_name(chosen_name))
+				to_chat(user, span_warning("That name is already taken."))
+				return
+			var/posted_name = rename_bounty_records(oldname, chosen_name, preserve_notice = TRUE)
+			// Only the original patient can reclaim a name printed on their posters.
+			if(GLOB.chosen_names[chosen_name])
+				GLOB.chosen_names -= chosen_name
+			patient.set_spawn_name_reservation(chosen_name)
+			if(posted_name)
+				GLOB.chosen_names[oldname] = WEAKREF(patient)
 		target.real_name = chosen_name
 		display_results(user, target, span_notice("I alter [oldname]'s appearance completely, [target.p_they()] is now [target.real_name]."),
 			span_notice("[user] alters [oldname]'s appearance completely, [target.p_they()] is now [target.real_name]!"),
 			span_notice("[user] finishes the operation on [target]'s face."))
+	return TRUE
+
+/// A duplicate name would transfer someone else's warrants or overwrite their sentence.
+/mob/living/carbon/human/proc/can_take_surgery_name(chosen_name)
+	if(chosen_name != reserved_spawn_name && (chosen_name in GLOB.chosen_names))
+		var/datum/weakref/owner = GLOB.chosen_names[chosen_name]
+		if(owner?.resolve() != src)
+			return FALSE
+	if(GLOB.castifico_penance_records[chosen_name] || GLOB.castifico_completed_penance[chosen_name] || (chosen_name in GLOB.outlawed_players) || (chosen_name in GLOB.excommunicated_players))
+		return FALSE
+	for(var/mob/living/carbon/human/other in GLOB.human_list)
+		if(other != src && other.real_name == chosen_name)
+			return FALSE
+	for(var/datum/bounty/warrant as anything in GLOB.head_bounties)
+		if(!QDELETED(warrant) && warrant.matches_subject(chosen_name))
+			return FALSE
 	return TRUE
 
 /datum/surgery_step/reshape_face/failure(mob/user, mob/living/target, target_zone, obj/item/tool, datum/intent/intent, success_prob)
