@@ -1106,10 +1106,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		ShowChoices(user)
 
 /// Keep the controls in the DOM so gallery and label updates also reach closed sections.
-/datum/preferences/proc/sheet_section_start(key, title, small = FALSE)
-	var/heading = small ? "<b style='color:#9b3131'>[title]</b>" : "<h2>[title]</h2>"
+/datum/preferences/proc/sheet_section_start(key, title)
 	var/expanded = open_categories[key]
-	return "<details class='sheet-section' data-key='[key]' data-open='[expanded]' [expanded ? "open" : ""] ontoggle='rememberSheetSection(this)'><summary>[heading]</summary>"
+	return "<details class='sheet-section' data-key='[key]' data-open='[expanded]' [expanded ? "open" : ""] ontoggle='rememberSheetSection(this)'><summary><h2>[title]</h2></summary>"
 
 /datum/preferences/proc/ShowChoices(mob/user, tabchoice, refresh_only = FALSE)
 	var/client/viewer = user?.client
@@ -1202,12 +1201,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			// Reserve the native map's width plus room for browser padding and
 			// its scrollbar. Percentage columns can put text beneath the map.
 			var/preview_column_width = preview_enlarged ? 544 : 204
-			dat += {"<style>
-				.sheet-section > summary { display:block; cursor:pointer; }
-				.sheet-section > summary > * { display:flex; align-items:center; justify-content:space-between; }
-				.sheet-section > summary > *::after { content:'\[ + \]'; white-space:pre; margin-left:4px; }
-				.sheet-section\[open\] > summary > *::after { content:'\[ - \]'; }
-			</style>"}
 			dat += "<table style='width:100%;table-layout:fixed'>"
 			dat += "<colgroup><col><col id='character-preview-column' style='width:[preview_column_width]px'><col></colgroup>"
 			dat += {"<script>
@@ -1225,8 +1218,21 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					var column = document.getElementById('character-preview-column');
 					var spacer = document.getElementById('character-preview-space');
 					var button = document.getElementById('character-preview-size');
-					if (column) column.style.width = (previewSizeEnlarged ? 544 / (window.devicePixelRatio || 1) : 204) + 'px';
-					if (spacer) spacer.style.height = (previewSizeEnlarged ? 580 : 260) + 'px';
+					// Match set_character_preview_layout's native map bounds in browser pixels.
+					var scale = window.devicePixelRatio || 1;
+					var frame = document.getElementById('sheet-preview-frame');
+					var mapWidth = (previewSizeEnlarged ? 512 : 172) / scale;
+					var mapHeight = (previewSizeEnlarged ? 512 : 192) / scale;
+					if (frame) {
+						frame.style.top = (230 / scale - 5) + 'px';
+						frame.style.width = (mapWidth + 10) + 'px';
+						frame.style.height = (mapHeight + 10) + 'px';
+					}
+					if (column) column.style.width = Math.max(204, mapWidth + 32) + 'px';
+					if (spacer) {
+						var extra = scale < 1 ? (230 / scale + mapHeight) * (1 - scale) : 0;
+						spacer.style.height = ((previewSizeEnlarged ? 580 : 260) + extra) + 'px';
+					}
 					if (button) {
 						button.innerHTML = previewSizeEnlarged ? '3x' : 'Default';
 						button.href = '?_src_=prefs;preference=preview_size;enlarged=' + (previewSizeEnlarged ? '0' : '1');
@@ -1248,7 +1254,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 //			dat += "<a href='?_src_=prefs;preference=toggle_random;random_type=[RANDOM_NAME]'>Always Random Name: [(randomise[RANDOM_NAME]) ? "Yes" : "No"]</a>"
 //			dat += "<a href='?_src_=prefs;preference=toggle_random;random_type=[RANDOM_NAME_ANTAG]'>When Antagonist: [(randomise[RANDOM_NAME_ANTAG]) ? "Yes" : "No"]</a>"
 			dat += "<b>Name:</b> "
-			if(check_nameban(user.ckey))
+			var/name_banned = check_nameban(user.ckey)
+			if(name_banned)
 				dat += "<a href='?_src_=prefs;preference=name;task=input'>NAMEBANNED</a><BR>"
 			else
 				dat += "<a href='?_src_=prefs;preference=name;task=input'>[real_name]</a> <a href='?_src_=prefs;preference=name;task=random'>\[R\]</a>"
@@ -1384,8 +1391,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "</td>"
 			dat += "</tr></table>"
 			dat += "</details>"
-			dat += "<br>"
-			dat += sheet_section_start("subcharacters", "Traits and Equipment", TRUE)
+			dat += sheet_section_start("subcharacters", "Traits and Equipment")
 			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
 			dat += "<b style='color:#9b3131'>Character Loadout:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			dat += "<a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a><br>"
@@ -1402,7 +1408,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			// The native map overlays this browser; reserve space for it above
 			// the preview controls so those links remain visible and clickable.
 			var/preview_space = preview_enlarged ? 580 : 260
-			dat += "<div id='character-preview-space' style='height:[preview_space]px'></div>"
+			var/preview_name = name_banned ? "NAMEBANNED" : html_encode(real_name)
+			dat += "<div id='character-preview-space' style='height:[preview_space]px'><div class='sheet-name' title='[preview_name]'>[preview_name]</div></div>"
+			dat += "<div id='sheet-preview-frame' aria-hidden='true'><i></i><i></i><i></i><i></i></div>"
 			var/datum/job/highest_pref
 			for(var/job in job_preferences)
 				if(job_preferences[job] > highest_pref)
@@ -1698,11 +1706,12 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(istype(N))
 		villains_link = "<a href='byond://?src=[REF(N)];villains=1'><b><font color='red'>VILLAINS</font></b></a>"
 	var/close_link = "<a href='?_src_=prefs;preference=close_prefs'><b>CLOSE</b></a>"
-	var/sheet_action_style = character_sheet ? " style='color:red'" : ""
+	if(character_sheet)
+		dat += {"<div class="sheet-divider" aria-hidden="true"><i></i><svg viewBox="0 0 32 32"><path d="M1 18L8 13 9 10 13 10 10 5 17 9Q23 8 30 2L26 9 21 12 31 9 27 14 23 15 31 17 26 20 30 25 24 23 26 30Q19 26 10 29Q19 24 17 18L13 19 12 22 10 20 5 21 3 23Z"/><path d="M4 24L16 21 12 24 6 26Z"/><path fill="#210707" d="M9 15L17 12 13 16ZM3 18L6 17 5 19ZM19 14Q25 17 23 24L21 22Q22 18 19 14Z"/></svg><i></i></div>"}
 	var/undo_link
 	if(!IsGuestKey(user.key))
-		dat += "<a href='?_src_=prefs;preference=save'[sheet_action_style]>Save</a><br>"
-		undo_link = "<a href='?_src_=prefs;preference=load'[sheet_action_style]>Undo</a>"
+		dat += "<a href='?_src_=prefs;preference=save' class='sheet-save'>Save</a><br>"
+		undo_link = "<a href='?_src_=prefs;preference=load' class='sheet-undo'>Undo</a>"
 	if(character_sheet && villains_link)
 		dat += "<div style='display:flex;align-items:baseline'>"
 		dat += "<div style='width:33.333%'>[undo_link]</div>"
@@ -1765,6 +1774,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		// The menu table adds 2px border spacing and 1px cell padding to the shared browser inset.
 		sheet_title = "<div align='center' style='position:relative'>[used_title]<span style='position:absolute;right:3px;top:50%;transform:translateY(-50%);font-size:14px'>[close_link]</span></div>"
 	var/datum/browser/noclose/popup = new(user, "preferences_browser", sheet_title)
+	if(character_sheet && !show_registration)
+		popup.add_stylesheet("character_sheet", 'html/browser/character_sheet.css')
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
