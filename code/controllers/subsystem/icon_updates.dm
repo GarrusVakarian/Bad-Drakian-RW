@@ -3,12 +3,14 @@
 PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	name = "icon_updates"
 	wait = 1
-	ss_flags = SS_NO_INIT
+	ss_flags = 0
 	priority = FIRE_PRIORITY_MOBS
 	processing_flag = PROCESSING_ICON_UPDATES
 
 	var/list/image_removal_schedule = list()
 	var/list/cleanup_run = list()
+	/// Recent blood sprites by resource. Only needed on a horse mask cache miss.
+	var/list/blood_mask_sources = list()
 
 	var/spike_count = 0
 	var/worst_spike_ms = 0
@@ -31,11 +33,77 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/horse_cache_misses = 0
 	var/horse_mask_ms = 0
 	var/hair_ms = 0
+	var/datum/clothing_render_times/armor_times = new
+	var/datum/clothing_render_times/shirt_times = new
 	var/armor_ms = 0
 	var/shirt_ms = 0
+	var/datum/cloak_render_times/cloak_times = new
 	var/cloak_ms = 0
 	var/back_ms = 0
 	var/belt_ms = 0
+
+/// Index the common blood sources at startup. The first icon_states() on a large
+/// clothing sheet can otherwise stall a player's first bloody equip.
+/datum/controller/subsystem/processing/iconupdates/Initialize()
+	for(var/sheet in list(
+		'icons/roguetown/clothing/onmob/armor.dmi',
+		'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi',
+		'icons/roguetown/clothing/onmob/shirts.dmi',
+		'icons/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi',
+		'icons/roguetown/clothing/onmob/cloaks.dmi',
+		'icons/effects/blood.dmi',
+	))
+		if(isnull(GLOB.icon_states_cache_lookup[sheet]))
+			compile_icon_states_cache(sheet)
+		CHECK_TICK
+	return SS_INIT_SUCCESS
+
+/// Reused per slot. Only format the breakdown for a slow character.
+/datum/clothing_render_times
+	var/garment = 0
+	var/sleeves = 0
+	var/body = 0
+	var/overlays = 0
+
+/datum/clothing_render_times/proc/reset()
+	garment = 0
+	sleeves = 0
+	body = 0
+	overlays = 0
+
+/datum/clothing_render_times/proc/describe()
+	return "(garment=[garment], sleeves=[sleeves], flags+body=[body], overlays=[overlays])"
+
+/// The cloak pass can redraw the right back item even with an empty cloak slot.
+/datum/cloak_render_times
+	var/removal = 0
+	var/setup = 0
+	var/garment = 0
+	var/sleeves = 0
+	var/back_item = 0
+	var/visibility = 0
+	var/application = 0
+
+/datum/cloak_render_times/proc/reset()
+	removal = 0
+	setup = 0
+	garment = 0
+	sleeves = 0
+	back_item = 0
+	visibility = 0
+	application = 0
+
+/datum/cloak_render_times/proc/describe()
+	return "(remove=[removal], setup+HUD=[setup], garment=[garment], sleeves=[sleeves], backR=[back_item], flags+queue=[visibility], apply=[application])"
+
+/// Retain the generated icon briefly so masking doesn't have to decode the exported resource.
+/datum/controller/subsystem/processing/iconupdates/proc/export_blood_icon(icon/generated)
+	var/resource = fcopy_rsc(generated)
+	// Callers select a single state before composition. Inspecting the result forces decoding.
+	if(resource)
+		blood_mask_sources[resource] = generated
+		trim_cache(blood_mask_sources, 32)
+	return resource
 
 /datum/controller/subsystem/processing/iconupdates/fire(resumed = 0)
 	if(!resumed && !length(image_removal_schedule) && !length(processing))
@@ -119,11 +187,11 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	if(flags & PENDING_UPDATE_INV_BACK)
 		details += "back=[back_ms]"
 	if(flags & PENDING_UPDATE_INV_ARMOR)
-		details += "armor=[armor_ms]"
+		details += "armor=[armor_ms] [armor_times.describe()]"
 	if(flags & PENDING_UPDATE_INV_SHIRT)
-		details += "shirt=[shirt_ms]"
+		details += "shirt=[shirt_ms] [shirt_times.describe()]"
 	if(flags & PENDING_UPDATE_INV_CLOAK)
-		details += "cloak=[cloak_ms]"
+		details += "cloak=[cloak_ms] [cloak_times.describe()]"
 	if(horse_cache_hits || horse_cache_misses)
 		details += "mask=[horse_mask_ms] ms (included), hits=[horse_cache_hits], misses=[horse_cache_misses]"
 	if(ishuman(thing))

@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/cage_cunnilingus
+	passive_target_parts = SEX_PART_CUNT
 	name = "Lick through their belt"
 	user_sex_part = SEX_PART_JAWS
 	target_sex_part = SEX_PART_CUNT

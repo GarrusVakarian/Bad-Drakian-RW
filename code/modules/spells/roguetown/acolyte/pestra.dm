@@ -220,7 +220,33 @@
 
 	return TRUE
 
+/// Mind transfers grant the existing buttons again without calling on_gain.
+/datum/action/spell_action/spell/pestra_charges/Grant(mob/new_owner)
+	. = ..()
+	if(!isliving(owner))
+		return
+	var/datum/component/infestation_charges/charges = owner.GetComponent(/datum/component/infestation_charges)
+	var/count = charges ? charges.get_charges() : 0
+	if(istype(target, /obj/effect/proc_holder/spell/invoked/infestation))
+		var/obj/effect/proc_holder/spell/invoked/infestation/infestation = target
+		infestation.update_charge_overlay(count)
+		// Mind transfers grant actions before moving the caster's Holy skill.
+		if(charges && charges.was_at_max)
+			addtimer(CALLBACK(src, PROC_REF(restore_divine_rebirth)), 1, TIMER_UNIQUE)
+	else
+		var/obj/effect/proc_holder/spell/invoked/pestra_heal/heal = target
+		heal.update_charges(count)
+
+/datum/action/spell_action/spell/pestra_charges/proc/restore_divine_rebirth()
+	// Another body may have spent its charges and removed the mind's miracle.
+	if(QDELETED(owner) || !owner.mind || !(target in owner.mind.spell_list))
+		return
+	var/datum/component/infestation_charges/charges = owner.GetComponent(/datum/component/infestation_charges)
+	if(charges && charges.can_use_divine_rebirth())
+		charges.grant_divine_rebirth()
+
 /obj/effect/proc_holder/spell/invoked/infestation
+	base_action = /datum/action/spell_action/spell/pestra_charges
 	name = "Infestation"
 	desc = "Causes a swarm of bugs to surround your target, bites them and causes sickness. Infecting targets gives you charges to use other spells."
 	overlay_icon = 'icons/mob/actions/pestramiracles.dmi'
@@ -243,23 +269,15 @@
 
 	invocations = list("Rot, take them!")
 	invocation_type = "shout" //can be none, whisper, emote and shout
-	var/datum/component/infestation_charges/charge_component
-
 
 /obj/effect/proc_holder/spell/invoked/infestation/proc/ensure_charge_component(mob/living/user)
 	if(!user)
 		return FALSE
-	var/datum/component/infestation_charges/existing_component = user.GetComponent(/datum/component/infestation_charges)
-	if(existing_component)
-		charge_component = existing_component
-		charge_component.parent_spell = src
-	else
-		charge_component = user.AddComponent(/datum/component/infestation_charges, src)
-
+	if(!user.GetComponent(/datum/component/infestation_charges))
+		user.AddComponent(/datum/component/infestation_charges)
 	return TRUE
 
 /obj/effect/proc_holder/spell/invoked/infestation/on_gain(mob/living/user)
-	// Note: there is no logic to remove the component yet, this should be fine
 	. = ..()
 	if(overlay_state && !hide_charge_effect)
 		var/obj/effect/R = new /obj/effect/spell_rune
@@ -267,14 +285,7 @@
 		R.icon_state = "infestation10"
 		action.overlay_alpha = overlay_alpha
 		mob_charge_effect = R
-	if(user && !charge_component)
-		// Sanity check
-		var/datum/component/existing_component = user.GetComponent(/datum/component/infestation_charges)
-		if(existing_component)
-			charge_component = existing_component
-			charge_component.parent_spell = src
-		else
-			charge_component = user.AddComponent(/datum/component/infestation_charges, src)
+	ensure_charge_component(user)
 
 /obj/effect/proc_holder/spell/invoked/infestation/proc/update_charge_overlay(charge_count)
 	overlay_state = "infestation[charge_count]"
@@ -289,7 +300,7 @@
 		var/mob/living/carbon/M = target
 		M.visible_message(span_warning("[M] is surrounded by a cloud of pestilent vermin!"), span_notice("You surround [M] in a cloud of pestilent vermin!"))
 		M.apply_status_effect(/datum/status_effect/buff/infestation/) //apply debuff
-		SEND_SIGNAL(src, COMSIG_INFESTATION_CHARGE_ADD, 10)
+		SEND_SIGNAL(user, COMSIG_INFESTATION_CHARGE_ADD, 10)
 		return TRUE
 	if(SSchimeric_tech.get_node_status("INFESTATION_ROT_SNACKS") && istype(target, /obj/item/reagent_containers/food/snacks))
 		var/obj/item/reagent_containers/food/snacks/snack = target
@@ -323,7 +334,7 @@
 			snack.visible_message(span_warning("[snack] is swarmed by vermin and rapidly rots!"))
 		else
 			snack.visible_message(span_warning("some food is swarmed by vermin and rapidly rots!"))
-		SEND_SIGNAL(src, COMSIG_INFESTATION_CHARGE_ADD, total_charge)
+		SEND_SIGNAL(user, COMSIG_INFESTATION_CHARGE_ADD, total_charge)
 		return TRUE
 	revert_cast()
 	return FALSE
@@ -524,6 +535,7 @@
 	return FALSE
 
 /obj/effect/proc_holder/spell/invoked/pestra_heal
+	base_action = /datum/action/spell_action/spell/pestra_charges
 	name = "Rebirth"
 	desc = "A greater heal, more effective on targets affected by some form of greater rot. Requires infestation charges to cast."
 	overlay_icon = 'icons/mob/actions/pestramiracles.dmi'
@@ -545,14 +557,11 @@
 	miracle = TRUE
 	// Greater heal, but requires a resource to cast.
 	devotion_cost = 45
-	var/datum/component/infestation_charges/charge_component
 
 /obj/effect/proc_holder/spell/invoked/pestra_heal/cast_check(skipcharge, mob/user = usr)
 	if(!..())
 		return FALSE
-	if(!charge_component)
-		charge_component = user.GetComponent(/datum/component/infestation_charges)
-	// Check again just in case the component got deleted somehow!
+	var/datum/component/infestation_charges/charge_component = user.GetComponent(/datum/component/infestation_charges)
 	if(!charge_component || charge_component.get_charges() < 1)
 		to_chat(user, span_warning("I need at least one infestation charge to cast this spell!"))
 		update_charges(0)
@@ -562,12 +571,8 @@
 /obj/effect/proc_holder/spell/invoked/pestra_heal/cast(list/targets, mob/living/user)
 	. = ..()
 	if(isliving(targets[1]))
-		var/charge_count
-		if(!charge_component)
-			to_chat(user, span_warning("Oopsie woopsie, seems the infestation gear somehow got lost... Make a bug report!"))
-			revert_cast()
-			return FALSE
-		charge_count = charge_component.get_charges()
+		var/datum/component/infestation_charges/charge_component = user.GetComponent(/datum/component/infestation_charges)
+		var/charge_count = charge_component ? charge_component.get_charges() : 0
 		if(charge_count < 1)
 			to_chat(user, span_warning("I need at least one infestation charge to cast this spell!"))
 			update_charges(charge_count)
@@ -587,17 +592,15 @@
 		// 225 healing but slowly released across 10 minutes, can't be refreshed.
 		target.apply_status_effect(/datum/status_effect/buff/pestra_care)
 		remove_infestation_charges(user, 10)
-		// We just reduced it by 1 so we can assume that we might not have enough charges to cast again.
-		update_charges(charge_count - 1)
 		return TRUE
 	revert_cast()
 	return FALSE
 
 /obj/effect/proc_holder/spell/invoked/pestra_heal/proc/update_charges(charge_count)
-	if(charge_count > 0)
-		overlay_state = "heal"
-	else
-		overlay_state = "heal_disabled"
+	var/new_state = charge_count > 0 ? "heal" : "heal_disabled"
+	if(overlay_state == new_state)
+		return
+	overlay_state = new_state
 	update_icon()
 	if(action)
 		action.UpdateButtonIcon(FALSE, TRUE)
@@ -626,9 +629,35 @@
 	devotion_cost = 250
 	chargedloop = /datum/looping_sound/invokeholy
 
+/obj/effect/proc_holder/spell/invoked/divine_rebirth/perform(list/targets, recharge = TRUE, mob/user = usr)
+	. = ..()
+	// Spending the charges deletes this spell before perform finishes scheduling recharge.
+	if(QDELETED(src))
+		STOP_PROCESSING(SSfastprocess, src)
+
+/obj/effect/proc_holder/spell/invoked/divine_rebirth/proc/has_full_infestation(mob/user)
+	if(!isliving(user) || QDELETED(user) || action?.owner != user)
+		return FALSE
+	var/datum/component/infestation_charges/charges = user.GetComponent(/datum/component/infestation_charges)
+	if(!charges)
+		return FALSE
+	return charges.can_use_divine_rebirth()
+
+/obj/effect/proc_holder/spell/invoked/divine_rebirth/charge_check(mob/user, silent = FALSE)
+	if(!has_full_infestation(user))
+		if(user && !silent)
+			to_chat(user, span_warning("I need a full infestation to cast Divine Rebirth!"))
+		return FALSE
+	return ..()
+
 // Given this is Pestra's true T4 spell, and it is limited in availability and gated heavily behind tech, this heal does affect Psydonites.
 // You can't resist Pestra's most divine gift.
 /obj/effect/proc_holder/spell/invoked/divine_rebirth/cast(list/targets, mob/living/user)
+	// Charges can be spent or the caster can change bodies during the channel.
+	if(!has_full_infestation(user))
+		if(!QDELETED(user) && !QDELETED(src) && action?.owner == user)
+			revert_cast(user)
+		return FALSE
 	. = ..()
 	if(isliving(targets[1]))
 		var/mob/living/target = targets[1]
@@ -636,7 +665,7 @@
 		target.apply_status_effect(/datum/status_effect/buff/divine_rebirth_healing)
 		SEND_SIGNAL(user, COMSIG_DIVINE_REBIRTH_CAST, target)
 		return TRUE
-	revert_cast()
+	revert_cast(user)
 	return FALSE
 
 /obj/effect/proc_holder/spell/invoked/pestilent_blade
@@ -660,14 +689,12 @@
 	recharge_time = 30 SECONDS
 	miracle = TRUE
 	devotion_cost = 25
-	var/datum/component/infestation_charges/charge_component
 
 /obj/effect/proc_holder/spell/invoked/pestilent_blade/cast_check(skipcharge, mob/user = usr)
 	if(!..())
 		return FALSE
 
-	if(!charge_component)
-		charge_component = user.GetComponent(/datum/component/infestation_charges)
+	var/datum/component/infestation_charges/charge_component = user.GetComponent(/datum/component/infestation_charges)
 
 	if(!charge_component || charge_component.get_charges() < 1)
 		to_chat(user, span_warning("I need at least one infestation charge to enchant my blade!"))
@@ -686,6 +713,7 @@
 		revert_cast()
 		return FALSE
 
+	var/datum/component/infestation_charges/charge_component = user.GetComponent(/datum/component/infestation_charges)
 	if(!charge_component || charge_component.get_charges() < 1)
 		to_chat(user, span_warning("The infestation charges have been depleted!"))
 		revert_cast()

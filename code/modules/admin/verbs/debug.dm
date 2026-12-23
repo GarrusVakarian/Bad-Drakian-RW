@@ -236,7 +236,7 @@ But you can call procs that are of type /mob/living/carbon/human/proc/ for that 
 		return
 	var/admin_href_token = "admin_token=[holder.href_token]"
 	
-	var/body = "<html><head><title>Loadout Manager - [H.name]</title>"
+	var/body = "<html><head><meta charset='UTF-8'><title>Loadout Manager - [H.name]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"

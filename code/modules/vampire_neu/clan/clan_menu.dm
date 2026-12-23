@@ -270,6 +270,7 @@
 	var/html = {"
 	<html>
 	<head>
+		<meta charset='UTF-8'>
 		<style>
 			.hierarchy-container {
 				display: flex;

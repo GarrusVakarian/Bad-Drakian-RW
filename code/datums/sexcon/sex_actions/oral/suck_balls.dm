@@ -1,4 +1,5 @@
 /datum/sex_action/suck_balls
+	passive_target_parts = SEX_PART_BALLS
 	name = "Suck their balls"
 	user_sex_part = SEX_PART_JAWS
 	target_sex_part = SEX_PART_BALLS

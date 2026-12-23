@@ -1,4 +1,5 @@
 /datum/sex_action/foot_lick
+	passive_target_parts = SEX_PART_FEET | SEX_PART_FOOT
 	name = "Lick their feet"
 	check_same_tile = FALSE
 	target_sex_part = SEX_PART_FEET

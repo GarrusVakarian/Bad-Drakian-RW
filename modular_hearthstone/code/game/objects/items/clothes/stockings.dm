@@ -47,6 +47,15 @@
 	chest.add_bodypart_feature(legwears_feature)
 
 /obj/item/legwears/Destroy()
+	var/mob/living/carbon/wearer = loc
+	if(istype(wearer) && wearer.legwear_socks == src)
+		wearer.legwear_socks = null
+		// Replacement can already have reassigned this feature to the new pair.
+		if(!QDELETED(wearer) && legwears_feature?.legwear_item == src)
+			var/obj/item/bodypart/chest = wearer.get_bodypart(BODY_ZONE_CHEST)
+			chest?.remove_bodypart_feature(legwears_feature)
+	if(legwears_feature?.legwear_item == src)
+		legwears_feature.legwear_item = null
 	legwears_feature = null
 	return ..()
 

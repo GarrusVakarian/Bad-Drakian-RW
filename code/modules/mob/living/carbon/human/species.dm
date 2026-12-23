@@ -702,7 +702,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				bodyhair_overlay = mutable_appearance(H.dna.species.limbs_icon_m, "[H.dna.species.hairyness]", -BODY_LAYER)
 			else
 				bodyhair_overlay = mutable_appearance(H.dna.species.limbs_icon_f, "[H.dna.species.hairyness]", -BODY_LAYER)
-			bodyhair_overlay.color = "#" + H.hair_color
+			bodyhair_overlay.color = format_hex_color(H.hair_color)
 			standing += bodyhair_overlay
 #endif
 

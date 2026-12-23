@@ -22,10 +22,13 @@
 	if(!ishuman(I.loc))
 		return
 	var/mob/living/carbon/human/user = I.loc
-	if(!HAS_TRAIT(user, required_trait))
+	if(!is_worthy(user))
 		// Deferred, not INVOKE_ASYNC: nothing in punish_unworthy sleeps, so async would burn
 		// the mob inline in the middle of the equip signal. The original spawn(0) deferred it.
 		addtimer(CALLBACK(src, PROC_REF(punish_unworthy), user), 0)
+
+/datum/component/cursed_item/proc/is_worthy(mob/living/carbon/human/user)
+	return HAS_TRAIT(user, required_trait)
 
 /datum/component/cursed_item/proc/punish_unworthy(mob/living/carbon/human/user)
 	to_chat(user, "<font color='red'>UNWORTHY HANDS TOUCHING THIS [item_type], CEASE OR BE [verbed]!</font>")

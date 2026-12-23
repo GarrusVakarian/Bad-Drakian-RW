@@ -432,7 +432,7 @@
 	return TRUE
 
 /proc/fleshcraft_change_head_hair_color(mob/living/carbon/human/H, mob/living/carbon/human/chooser)
-	var/new_hair_color = color_pick_sanitized(chooser, "Choose hair color for [H]", "Hair Color", H.hair_color)
+	var/new_hair_color = color_pick_sanitized(chooser, "Choose hair color for [H]", "Hair Color", format_hex_color(H.hair_color))
 	if(!new_hair_color)
 		return FALSE
 
@@ -504,7 +504,7 @@
 	return TRUE
 
 /proc/fleshcraft_change_facial_hair_color(mob/living/carbon/human/H, mob/living/carbon/human/chooser)
-	var/new_facial_hair_color = color_pick_sanitized(chooser, "Choose facial hair color for [H]", "Facial Hair Color", H.facial_hair_color)
+	var/new_facial_hair_color = color_pick_sanitized(chooser, "Choose facial hair color for [H]", "Facial Hair Color", format_hex_color(H.facial_hair_color))
 	if(!new_facial_hair_color)
 		return FALSE
 
@@ -617,7 +617,7 @@
 	return TRUE
 
 /proc/fleshcraft_change_hair_gradient_color(mob/living/carbon/human/H, mob/living/carbon/human/chooser, natural = TRUE)
-	var/new_gradient_color = color_pick_sanitized(chooser, "Choose [natural ? "natural" : "dye"] gradient color for [H]", "[natural ? "Natural" : "Dye"] Gradient Color", H.hair_color)
+	var/new_gradient_color = color_pick_sanitized(chooser, "Choose [natural ? "natural" : "dye"] gradient color for [H]", "[natural ? "Natural" : "Dye"] Gradient Color", format_hex_color(H.hair_color))
 	if(!new_gradient_color)
 		return FALSE
 
