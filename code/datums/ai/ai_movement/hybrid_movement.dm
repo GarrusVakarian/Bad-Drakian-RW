@@ -103,10 +103,11 @@
 			var/list/future_path = controller.blackboard[future_path_blackboard_key]
 
 			// Path following logic
-			if(length(controller.movement_path))
-				var/turf/last_turf = controller.movement_path[length(controller.movement_path)]
-				var/turf/next_step = controller.movement_path[1]
-				var/remaining_path_length = length(controller.movement_path)
+			var/list/active_path = controller.movement_path
+			if(length(active_path))
+				var/turf/last_turf = active_path[length(active_path)]
+				var/turf/next_step = active_path[1]
+				var/remaining_path_length = length(active_path)
 
 				// Move to the next step in the path
 				if(next_step.z != movable_pawn.z)
@@ -145,6 +146,10 @@
 						controller.clear_blackboard_key(future_path_blackboard_key)
 				else
 					step_to(movable_pawn, next_step, controller.blackboard[BB_CURRENT_MIN_MOVE_DISTANCE], controller.movement_delay)
+
+				// A movement signal can delete the target or replace the route mid-step.
+				if(controller.movement_path != active_path || controller.current_movement_target != target || !(controller in moving_controllers))
+					continue
 
 				// Check if target has moved significantly from the end of our path
 				if(last_turf != get_turf(controller.current_movement_target))
@@ -231,11 +236,15 @@
 		return null
 	return path
 
-/datum/ai_movement/hybrid_pathing/proc/cancel_invalid_path(datum/ai_controller/controller)
+/datum/ai_movement/hybrid_pathing/discard_movement(datum/ai_controller/controller)
 	controller.movement_path = null
-	controller.clear_blackboard_key(future_path_blackboard_key)
+	if(controller.blackboard[future_path_blackboard_key])
+		controller.clear_blackboard_key(future_path_blackboard_key)
 	controller.hybrid_fallbacking = FALSE
 	controller.hybrid_fallback_fail = 0
-	stop_moving_towards(controller)
+	..()
+
+/datum/ai_movement/hybrid_pathing/proc/cancel_invalid_path(datum/ai_controller/controller)
+	discard_movement(controller)
 	controller.set_movement_target(type, null)
 	controller.CancelActions()

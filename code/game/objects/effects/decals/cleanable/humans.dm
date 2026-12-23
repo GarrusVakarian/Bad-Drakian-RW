@@ -173,6 +173,8 @@
 	var/direction = pick(directions)
 	for(var/i in 0 to rand(1,3))
 		sleep(2)
+		if(QDELETED(src))
+			return
 		if(i > 0)
 			new /obj/effect/decal/cleanable/blood/splatter(loc, diseases)
 		if(!step_to(src, get_step(src, direction), 0))
