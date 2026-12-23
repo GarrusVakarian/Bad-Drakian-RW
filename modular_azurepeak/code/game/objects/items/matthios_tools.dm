@@ -47,6 +47,12 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	smoke.set_up(radius, source_turf)
 	smoke.start()
 
+/proc/can_use_freemans_tools(mob/user, required_trait = TRAIT_COMMIE)
+	return HAS_TRAIT(user, required_trait) || knows_eclectic_inhumen_miracle(user, /obj/effect/proc_holder/spell/self/freemans_tools)
+
+/datum/component/cursed_item/freemans_tools/is_worthy(mob/living/carbon/human/user)
+	return can_use_freemans_tools(user, required_trait)
+
 /obj/item/matthios_canister
 	name = "gilded alchemical canister"
 	desc = "A strange, fragile alchemical vessel housing a silent power beyond human comprehension."
@@ -65,7 +71,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 
 /obj/item/matthios_canister/examine(mob/user)
 	. = ..()
-	if(HAS_TRAIT(user, TRAIT_COMMIE))
+	if(can_use_freemans_tools(user))
 		. += span_notice("[freeman_truth()]")
 		. += span_warning("[freeman_progress(user)]")
 
@@ -83,7 +89,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	add_overlay(fluid)
 
 /obj/item/matthios_canister/attackby(obj/item/item, mob/user)
-	if(!HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+	if(!can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		to_chat(user, span_warning("The principle behind this vial escapes me."))
 	return TRUE
 
@@ -124,7 +130,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	return 0
 
 /obj/item/matthios_canister/firstlaw/attackby(obj/item/item, mob/user)
-	if(!HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+	if(!can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		to_chat(user, span_warning("The principle behind this vial escapes me."))
 		return TRUE
 	var/value = get_value(item)
@@ -134,7 +140,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	var/atom/start_location = loc
 	if(!do_after(user, 0.75 SECONDS, target = src))
 		return TRUE
-	if(QDELETED(src) || QDELETED(item) || loc != start_location || !user.Adjacent(src) || user.get_active_held_item() != item || !HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+	if(QDELETED(src) || QDELETED(item) || loc != start_location || !user.Adjacent(src) || user.get_active_held_item() != item || !can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		return TRUE
 	value = get_value(item)
 	if(value <= 0)
@@ -146,7 +152,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	return TRUE
 
 /obj/item/matthios_canister/firstlaw/afterattack(atom/target, mob/user, proximity_flag, params)
-	if(!proximity_flag || !HAS_TRAIT(user, TRAIT_MATTHIOS_EYES) || !isturf(target))
+	if(!proximity_flag || !can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES) || !isturf(target))
 		return
 	var/turf/target_turf = target
 	var/batch_size = 2 + (user.get_skill_level(/datum/skill/magic/holy) * 2)
@@ -158,7 +164,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 			continue
 		if(!do_after(user, 1 SECONDS, target = item))
 			break
-		if(QDELETED(src) || user.get_active_held_item() != src || !HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+		if(QDELETED(src) || user.get_active_held_item() != src || !can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 			break
 		if(QDELETED(item) || item.loc != target_turf || !user.Adjacent(item))
 			continue
@@ -173,11 +179,13 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 		to_chat(user, span_notice("The materials collapse into entropic dust. (Current value: [stored_value])"))
 
 /obj/item/matthios_canister/firstlaw/attack_self(mob/user)
-	if(!HAS_TRAIT(user, TRAIT_MATTHIOS_EYES) || stored_value <= 0)
+	if(!can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES) || stored_value <= 0)
 		to_chat(user, span_warning("The vial contains no transactable value."))
 		return
 	var/choice = input(user, "How shall the First Law resolve?", "First Law") as null|anything in list("Coin begets Coin!", "Return as Stones", "Cancel")
 	if(!choice || choice == "Cancel" || !do_after(user, 2 SECONDS, target = user))
+		return
+	if(QDELETED(src) || QDELETED(user) || !user.is_holding(src) || !can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		return
 	var/turf/result_turf = get_turf(src)
 	if(choice == "Return as Stones")
@@ -185,6 +193,8 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 		while(stored_value > 0)
 			if(!do_after(user, 1 SECONDS, target = user))
 				break
+			if(QDELETED(src) || QDELETED(user) || !user.is_holding(src) || !can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
+				return
 			var/count = min(batch_size, stored_value)
 			for(var/i in 1 to count)
 				new /obj/item/natural/stone(result_turf)
@@ -234,7 +244,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	return "It needs [max(0, max_ingredients - ingredient_count)] more organic offerings."
 
 /obj/item/matthios_canister/kingsfeast/attackby(obj/item/item, mob/user)
-	if(!HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+	if(!can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		to_chat(user, span_warning("This is no alchemy!"))
 		return TRUE
 	if(!(istype(item, /obj/item/reagent_containers/food) || istype(item, /obj/item/natural/bone) || istype(item, /obj/item/natural/fibers) || istype(item, /obj/item/alch/sinew) || istype(item, /obj/item/reagent_containers/powder/salt)))
@@ -262,7 +272,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 		"Bread" = /obj/item/reagent_containers/food/snacks/rogue/bread,
 	)
 	var/food_choice = tgui_input_list(user, "What form shall your offering take?", "Kingsfeast", food_options)
-	if(!food_choice)
+	if(!food_choice || QDELETED(src) || QDELETED(user) || !can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		return
 	var/result_type = food_options[food_choice]
 	var/is_hungry = user.nutrition < NUTRITION_LEVEL_HUNGRY
@@ -296,7 +306,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	return "It requires [max(0, max_ingredients - ingredient_count)] more powdered or alchemical offerings."
 
 /obj/item/matthios_canister/goodnite/attackby(obj/item/item, mob/user)
-	if(!HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+	if(!can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		return TRUE
 	if(!(istype(item, /obj/item/alch/bonemeal) || istype(item, /obj/item/alch/mentha) || istype(item, /obj/item/alch/manabloompowder) || istype(item, /obj/item/reagent_containers/powder) || istype(item, /obj/item/natural/bone)))
 		return TRUE
@@ -389,7 +399,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	return "Scrap: [current_scrap]/3; fiber: [current_fibers]/6; needle: [has_needle ? "bound" : "needed"]."
 
 /obj/item/matthios_canister/warsmith/attackby(obj/item/item, mob/user)
-	if(!HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+	if(!can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		return TRUE
 	if(istype(item, /obj/item/scrap) || istype(item, /obj/item/rogueore/iron) || item.smeltresult == /obj/item/ingot/iron)
 		if(current_scrap >= 3 || !do_after(user, 2 SECONDS))
@@ -472,7 +482,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	return "Progress: [current_liquid]/[needed_liquid]. Path: [path ? uppertext(path) : "UNFORMED"]"
 
 /obj/item/matthios_canister/kingswine/attackby(obj/item/item, mob/user)
-	if(!HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+	if(!can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		return TRUE
 	if(current_liquid >= needed_liquid)
 		return TRUE
@@ -505,7 +515,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	return TRUE
 
 /obj/item/matthios_canister/kingswine/attack(atom/target, mob/user)
-	if(!ishuman(target) || current_liquid >= needed_liquid || !HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+	if(!ishuman(target) || current_liquid >= needed_liquid || !can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		return ..()
 	if(user.get_skill_level(/datum/skill/magic/holy) < SKILL_LEVEL_JOURNEYMAN || (path && path != "blood"))
 		to_chat(user, span_warning("I lack the divine insight to work with blood."))
@@ -524,7 +534,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	return TRUE
 
 /obj/item/matthios_canister/kingswine/afterattack(atom/target, mob/user, proximity_flag, params)
-	if(!proximity_flag || !istype(target, /turf/open/water) || current_liquid >= needed_liquid || !HAS_TRAIT(user, TRAIT_MATTHIOS_EYES))
+	if(!proximity_flag || !istype(target, /turf/open/water) || current_liquid >= needed_liquid || !can_use_freemans_tools(user, TRAIT_MATTHIOS_EYES))
 		return
 	var/is_bloodwater = istype(target, /turf/open/water/bloody)
 	if(is_bloodwater && user.get_skill_level(/datum/skill/magic/holy) < SKILL_LEVEL_JOURNEYMAN)
@@ -765,7 +775,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 
 /obj/item/storage/belt/rogue/pouch/matthios/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/cursed_item, TRAIT_COMMIE, "BLESSED POUCH")
+	AddComponent(/datum/component/cursed_item/freemans_tools, TRAIT_COMMIE, "BLESSED POUCH")
 
 /obj/item/storage/backpack/rogue/backpack/matthios
 	name = "smuggling bag"
@@ -778,7 +788,7 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 
 /obj/item/storage/backpack/rogue/backpack/matthios/Initialize(mapload)
 	. = ..()
-	AddComponent(/datum/component/cursed_item, TRAIT_COMMIE, "BLESSED RUCKSACK")
+	AddComponent(/datum/component/cursed_item/freemans_tools, TRAIT_COMMIE, "BLESSED RUCKSACK")
 
 /obj/item/melee/touch_attack/lesserknock/matthios
 	name = "gilded lockpick"
@@ -803,12 +813,13 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 
 /obj/item/clothing/gloves/roguetown/fingerless_leather/muffle_matthios/equipped(mob/living/carbon/human/user, slot)
 	. = ..()
-	if(slot == SLOT_GLOVES && HAS_TRAIT(user, TRAIT_COMMIE))
+	if(slot == SLOT_GLOVES && can_use_freemans_tools(user))
 		ADD_TRAIT(user, TRAIT_SILENT_LOCKPICK, "matthios_tools")
 
 /obj/item/clothing/gloves/roguetown/fingerless_leather/muffle_matthios/dropped(mob/living/carbon/human/user)
 	. = ..()
-	REMOVE_TRAIT(user, TRAIT_SILENT_LOCKPICK, "matthios_tools")
+	if(iscarbon(user) && user.gloves == src)
+		REMOVE_TRAIT(user, TRAIT_SILENT_LOCKPICK, "matthios_tools")
 
 /obj/item/clothing/shoes/roguetown/boots/muffle_matthios
 	name = "leather boots"
@@ -820,13 +831,13 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 
 /obj/item/clothing/shoes/roguetown/boots/muffle_matthios/equipped(mob/living/carbon/human/user, slot)
 	. = ..()
-	if(slot == SLOT_SHOES && HAS_TRAIT(user, TRAIT_COMMIE))
+	if(slot == SLOT_SHOES && can_use_freemans_tools(user))
 		ADD_TRAIT(user, TRAIT_SILENT_FOOTSTEPS, "matthios_tools")
 		ADD_TRAIT(user, TRAIT_LIGHT_STEP, "matthios_tools")
 
 /obj/item/clothing/shoes/roguetown/boots/muffle_matthios/dropped(mob/living/carbon/human/user)
 	. = ..()
-	if(user.shoes != src)
+	if(iscarbon(user) && user.shoes == src)
 		REMOVE_TRAIT(user, TRAIT_SILENT_FOOTSTEPS, "matthios_tools")
 		REMOVE_TRAIT(user, TRAIT_LIGHT_STEP, "matthios_tools")
 
@@ -838,12 +849,16 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 
 /obj/item/clothing/mask/rogue/spectacles/matthios/equipped(mob/living/carbon/human/user, slot)
 	. = ..()
-	if((slot == SLOT_WEAR_MASK || slot == SLOT_HEAD) && HAS_TRAIT(user, TRAIT_COMMIE))
+	if((slot == SLOT_WEAR_MASK || slot == SLOT_HEAD) && can_use_freemans_tools(user))
 		user.apply_status_effect(/datum/status_effect/buff/matthios_vision)
 
 /obj/item/clothing/mask/rogue/spectacles/matthios/dropped(mob/living/carbon/human/user)
 	. = ..()
-	user.remove_status_effect(/datum/status_effect/buff/matthios_vision)
+	if(!iscarbon(user) || (user.head != src && user.wear_mask != src))
+		return
+	var/obj/item/other = user.head == src ? user.wear_mask : user.head
+	if(!istype(other, /obj/item/clothing/mask/rogue/spectacles/matthios))
+		user.remove_status_effect(/datum/status_effect/buff/matthios_vision)
 
 /atom/movable/screen/alert/status_effect/buff/matthios_vision
 	name = "Gilded True Sight"
@@ -890,15 +905,17 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	aura_color = "#ffe761"
 	var/active_item = FALSE
 	var/grant_chant = FALSE
+	var/grant_luck = FALSE
 	var/swap_type = /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gilded/astrata
 
 /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gilded/attack_self(mob/living/carbon/human/user)
-	if(!HAS_TRAIT(user, TRAIT_COMMIE) || !do_after(user, 1 SECONDS))
+	if(!can_use_freemans_tools(user) || !do_after(user, 1 SECONDS))
+		return
+	if(QDELETED(src) || QDELETED(user) || !user.is_holding(src) || !can_use_freemans_tools(user))
 		return
 	var/obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gilded/replacement = new swap_type(get_turf(user))
-	if(user.is_holding(src))
-		user.temporarilyRemoveItemFromInventory(src)
-		user.put_in_hands(replacement)
+	user.temporarilyRemoveItemFromInventory(src)
+	user.put_in_hands(replacement)
 	qdel(src)
 
 /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gilded/astrata
@@ -913,7 +930,8 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	if(active_item || obj_broken || !(slot == SLOT_NECK || slot == SLOT_RING) || !user.patron || !(user.patron.type in ALL_INHUMEN_PATRONS))
 		return
 	active_item = TRUE
-	if(!istype(src, /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gilded/astrata) && HAS_TRAIT(user, TRAIT_COMMIE))
+	if(!istype(src, /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gilded/astrata) && can_use_freemans_tools(user))
+		grant_luck = TRUE
 		user.change_stat(STATKEY_LCK, 1, "matthios_boldness")
 	if(!user.has_language(/datum/language/thievescant))
 		user.grant_language(/datum/language/thievescant)
@@ -923,7 +941,8 @@ GLOBAL_LIST_INIT(da_bubbles, list(
 	. = ..()
 	if(active_item)
 		active_item = FALSE
-		if(!istype(src, /obj/item/clothing/neck/roguetown/psicross/inhumen/matthios/gilded/astrata) && HAS_TRAIT(user, TRAIT_COMMIE))
+		if(grant_luck)
+			grant_luck = FALSE
 			user.change_stat(STATKEY_LCK, 0, "matthios_boldness")
 		if(grant_chant)
 			user.remove_language(/datum/language/thievescant)
