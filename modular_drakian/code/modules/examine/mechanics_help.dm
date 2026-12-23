@@ -862,10 +862,10 @@
 
 /obj/structure/autogrinder/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Left-click it with an empty hand to switch it on or off; non-skilled engineers will rarely catch their hand under the stone.")
-	. += span_info("It grinds anything millable or anything an alchemy mortar and pestle could grind from its attached hopper and only works while connected to a powered rotational network with enough RPM.")
-	. += span_info("Drop grain or other grindables onto the attached hopper's tile and switch the grinder on; it feeds itself.")
-	. += span_info("Ground product is dropped onto the grinder's own tile.")
+	. += span_info("Connect a shaft on any side. Grinding needs at least [rotations_required] RPM and a network within its stress limit. It uses 8 stress per RPM (64 at 8 RPM).")
+	. += span_info("Drop grain, millable items or ingredients suitable for a mortar and pestle onto the hopper tile east of the grinder.")
+	. += span_info("Left-click with an empty hand to start or stop it. Below Journeyman Engineering, stopping it can catch your hand under the stone.")
+	. += span_info("Faster rotation grinds faster. Collect the ground products from the grinder's own tile.")
 
 /obj/structure/closet/crate/chest/autogrinder/get_mechanics_examine(mob/user)
 	. = ..()
@@ -873,14 +873,67 @@
 
 /obj/structure/infernalengine/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("This engine generates rotational power continuously for connected machinery while it remains active.")
-	. += span_info("Keep it out of wet terrain. Water can extinguish it and stop the engine.")
+	. += span_info("Build it on dry ground with space for a shaft in front or behind. The core drives the shaft automatically.")
+	. += span_info("Supplies 32 RPM and 3072 stress capacity. Keep the combined stress of connected parts and machines within that capacity.")
 
 /obj/structure/windmill/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Place it somewhere with a clear view of the sky - a roof or an upper floor stops it catching the wind.")
-	. += span_info("It spins fastest on the highest level; the wind weakens, halving its output, for each z-level it sits below the top.")
-	. += span_info("Middle-click it with an engineering wrench to disassemble it.")
+	. += span_info("Build high and connect a shaft in front or behind. The top level gives [base_rpm] RPM. Each level down halves the speed. Six or more levels below the top, the mill stalls.")
+	. += span_info("A spinning mill supplies 1024 stress capacity regardless of speed.")
+
+/obj/item/rotation_contraption/get_mechanics_examine(mob/user)
+	. = ..()
+	if(!placed_type)
+		return
+	. += span_info("Click a free tile to place it facing away from you. On your own tile it faces the way you do.")
+	add_rotation_part_help(., placed_type)
+
+/obj/structure/rotation_piece/get_mechanics_examine(mob/user)
+	. = ..()
+	add_rotation_part_help(., type)
+
+/obj/structure/gearbox/get_mechanics_examine(mob/user)
+	. = ..()
+	add_rotation_part_help(., type)
+
+/obj/structure/vertical_gearbox/get_mechanics_examine(mob/user)
+	. = ..()
+	add_rotation_part_help(., type)
+
+/obj/structure/waterwheel/get_mechanics_examine(mob/user)
+	. = ..()
+	add_rotation_part_help(., type)
+
+/obj/structure/minecart_rail/get_mechanics_examine(mob/user)
+	. = ..()
+	add_rotation_part_help(., type)
+
+/// Share the instructions between portable parts and the structures they place.
+/proc/add_rotation_part_help(list/lines, obj/structure/part_type)
+	switch(part_type)
+		if(/obj/structure/rotation_piece)
+			lines += span_info("Line up the two ends with the next shafts or machines. A shaft passes on the same speed and spin. It uses no stress.")
+		if(/obj/structure/rotation_piece/cog, /obj/structure/rotation_piece/cog/large)
+			lines += span_info("Connect shafts to the front and back. This cogwheel uses [initial(part_type.stress_use)] stress. Place two parallel cogwheels side by side to reverse the spin.")
+			lines += span_info("A large cog driving a small one doubles RPM. A small cog driving a large one halves it. Equal sizes keep the same speed.")
+			lines += span_info("Higher RPM increases the stress used by machines. Exceeding 256 RPM can break parts.")
+		if(/obj/structure/gearbox)
+			lines += span_info("Connect shafts on any of the four sides to turn a line or split it into branches. Each output keeps the input speed and spin. Uses [initial(part_type.stress_use)] stress.")
+		if(/obj/structure/vertical_gearbox)
+			lines += span_info("Connect shafts in front and behind. Stack another vertical gearbox directly above or below to carry rotation between floors at the same speed and spin. Uses [initial(part_type.stress_use)] stress.")
+		if(/obj/structure/waterwheel)
+			lines += span_info("Place the wheel in flowing river water with at least 10 units of water. Set the axle across the current. For a river flowing north or south, place the wheel from the east or west.")
+			lines += span_info("Connect shafts in front or behind. The wheel supplies 8 RPM and 1024 stress capacity. The current determines the spin.")
+		if(/obj/structure/minecart_rail, /obj/structure/minecart_rail/railbreak)
+			lines += span_info("Connect a shaft to either side of a straight track. Curves cannot connect. Each powered section uses 4 stress per RPM (32 at 8 RPM).")
+			if(part_type == /obj/structure/minecart_rail/railbreak)
+				lines += span_info("Any positive RPM stops a passing cart while the brake is enabled. A linked lever or pressure plate toggles the brake. Right-click with a standard engineering wrench and choose Rotate to align the track.")
+			else
+				lines += span_info("Carts can coast without power. At 3 RPM the rail offsets the loss of momentum. At 6 RPM or more it speeds up a moving cart.")
+				lines += span_info("Right-click with a standard engineering wrench. Choose Rotate to align the track or Trigger to set an alternate route. A linked lever or pressure plate switches between the two.")
+		else
+			return
+	lines += span_info("Stand beside the installed part and middle-click it with an engineering wrench to take it apart.")
 
 /obj/item/ingot/sylveric/get_mechanics_examine(mob/user)
 	. = ..()
