@@ -87,7 +87,7 @@
 	if(group == "Casting")
 		return group
 	if(group == "Armor" && ispath(product, /obj/item/storage/belt))
-		return "Unarmored"
+		return "Auxiliary Armor"
 	if(ispath(product, /obj/item/rogueweapon/handsaw) || ispath(product, /obj/item/rogueweapon/chisel) || ispath(product, /obj/item/lockpick))
 		return "Tools"
 	if(group == "Ammo" || group == "Ammunition" || market == ITEM_CAT_WEAPONS_AMMO || istype(template, /datum/artificer_recipe/general/smokebomb))
@@ -113,7 +113,7 @@
 				return "Medium Armor"
 			if(ARMOR_CLASS_HEAVY)
 				return "Heavy Armor"
-		return "Unarmored"
+		return "Auxiliary Armor"
 	switch(market)
 		if(ITEM_CAT_TOOLS_COOKWARE)
 			return "Cookware"
