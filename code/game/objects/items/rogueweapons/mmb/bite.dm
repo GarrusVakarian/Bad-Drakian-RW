@@ -91,6 +91,7 @@
 		if(BODY_ZONE_R_LEG)
 			part = "right thigh"
 
+	playsound(user, 'sound/gore/flesh_eat_01.ogg', 30)
 	if(part)
 		visible_message(span_emote("[user] playfully nibbles [src]'s [part]."), span_emote("[user] playfully nibbles my [part]."))
 	else
