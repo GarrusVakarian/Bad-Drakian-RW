@@ -7689,6 +7689,9 @@
 "dsv" = (
 /obj/structure/closet/crate/roguecloset,
 /obj/structure/fluff/walldeco/bath,
+/obj/item/rogueweapon/shield/paperfan,
+/obj/item/rogueweapon/shield/paperfan,
+/obj/item/rogueweapon/shield/paperfan,
 /turf/open/floor/rogue/tile/harem2,
 /area/rogue/under/town/basement)
 "dsx" = (
@@ -46404,6 +46407,7 @@
 /obj/item/reagent_containers/glass/bottle/rogue/manapot,
 /obj/item/bomb,
 /obj/item/bomb,
+/obj/item/rogueweapon/shield/paperfan/steelfan,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/town/shop)
 "uWH" = (
