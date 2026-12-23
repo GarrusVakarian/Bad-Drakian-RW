@@ -1,4 +1,5 @@
 /datum/sex_action/masturbate_penis_other
+	passive_target_parts = SEX_PART_COCK
 	reserve_user = PANEL_HAND
 	name = "Jerk them off"
 	check_same_tile = FALSE

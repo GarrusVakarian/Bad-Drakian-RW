@@ -1114,7 +1114,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		var/datum/sex_action/action = SEX_ACTION(action_controller.current_action)
 		if(!istype(action) || action.solo)
 			continue
-		if(action_controller.can_perform_action(action_controller.current_action, actor.incapacitated()))
+		if(action_controller.can_perform_action(action_controller.current_action, actor.erp_panel_incapacitated()))
 			return TRUE
 	return FALSE
 
@@ -1130,7 +1130,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			continue
 		if(user != actor && user != recipient)
 			continue
-		if(!action_controller.can_perform_action(action_controller.current_action, actor.incapacitated()))
+		if(!action_controller.can_perform_action(action_controller.current_action, actor.erp_panel_incapacitated()))
 			continue
 		reward_panel_climax(user == actor ? recipient : actor)
 
@@ -1687,7 +1687,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		var/mob/living/carbon/human/partner = user == actor ? recipient : actor
 		if(!partner.client?.prefs?.sexable || partner.stat == DEAD || !partner.sexcon?.deny_partner_climax || !HAS_TRAIT(partner, TRAIT_ORGASM_DENIER))
 			continue
-		if(!action_controller.can_perform_action(action_controller.current_action, actor.incapacitated()))
+		if(!action_controller.can_perform_action(action_controller.current_action, actor.erp_panel_incapacitated()))
 			continue
 		set_arousal(30)
 		user.add_stress(/datum/stressevent/denied_release)
@@ -1786,7 +1786,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		// Retargeting clears this captured partner before the old loop exits.
 		if(!action.solo && action_controller.panel_triumph_target != recipient)
 			continue
-		if(!action_controller.can_perform_action(action_controller.current_action, actor.incapacitated()))
+		if(!action_controller.can_perform_action(action_controller.current_action, actor.erp_panel_incapacitated()))
 			continue
 		// on_perform may still be delivering another participant's bursts even
 		// after is_finished becomes true. Let loop cleanup release this priority.
@@ -2043,7 +2043,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	dat += "<a href='?src=[REF(panel)];task=category_penetrate'>[panel.action_category == SEX_CATEGORY_PENETRATE ? "<font color='#eac8de'>PENETRATE</font>" : "PENETRATE"]</a> | "
 	dat += "<a href='?src=[REF(panel)];task=refresh'>Refresh</a></center>"
 	dat += "<div class='sexcon-row'><input type='text' id='sexcon-search' placeholder='Search all actions' oninput='filterActions()' onkeyup='filterActions()'></div><div id='sexcon-actions' class='sexcon-row'>"
-	var/user_is_incapacitated = user.incapacitated()
+	var/user_is_incapacitated = user.erp_panel_incapacitated()
 	update_partner_panel_access(partner)
 	for(var/action_type in GLOB.sex_actions)
 		var/datum/sex_action/action = SEX_ACTION(action_type)
@@ -2230,7 +2230,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return
 	if(!action_type)
 		return
-	if(!can_perform_action(action_type, user.incapacitated()))
+	if(!can_perform_action(action_type, user.erp_panel_incapacitated()))
 		return
 	var/datum/sex_action/action = SEX_ACTION(action_type)
 	var/obj/item/grabbing/pin = find_panel_tackle_pin()
@@ -2332,7 +2332,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 			break
 		if(current_action == null || performed_action_type != current_action)
 			break
-		if(!can_perform_action(current_action, user.incapacitated()) || !reservation_still_valid(action))
+		if(!can_perform_action(current_action, user.erp_panel_incapacitated()) || !reservation_still_valid(action))
 			break
 		if(action.is_finished(user, target, src))
 			break
@@ -2964,11 +2964,13 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	return slot
 
 /// Count reservations from both directions, including actions started by other partners.
-/datum/sex_controller/proc/panel_parts_available(parts, obj/item/required_item, datum/sex_controller/ignore, mob/living/carbon/human/partner)
+/datum/sex_controller/proc/panel_parts_available(parts, obj/item/required_item, datum/sex_controller/ignore, mob/living/carbon/human/partner, revalidating = FALSE)
+	if(!parts && !required_item)
+		return TRUE
 	var/occupied = SEX_PART_NULL
 	var/pintles = 0
 	var/ears = 0
-	var/hands = 0
+	var/hands_needed = 1 // Include the requested hand action.
 	// A running action and its retained tie share a slot. A new action with
 	// the same partner replaces that tie, and a double action replaces both.
 	var/list/tied_partners
@@ -2977,12 +2979,29 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(second_outgoing_knot)
 			tied_partners += second_outgoing_knot.knotted_recipient
 		tied_partners -= partner
-	for(var/datum/sex_controller/slot in get_participating_panel_actions())
-		if(slot == ignore || QDELETED(slot) || !slot.current_action || slot.desire_stop)
+	// Read the main slot, incoming actions and extra slots in place. Solo actions
+	// are outgoing only, so no slot appears in both lists.
+	var/incoming_count = length(panel_triumph_actions)
+	for(var/i in 0 to incoming_count + length(extra_panel_actions))
+		var/datum/sex_controller/slot = src
+		if(i)
+			slot = i <= incoming_count ? panel_triumph_actions[i] : extra_panel_actions[i - incoming_count]
+		if(slot == ignore || QDELETED(slot) || !slot.current_action)
+			continue
+		if(slot.desire_stop)
+			// A new action must not take a queued switch's hand. Running actions have priority.
+			if(!revalidating && (parts & PANEL_HAND) && slot.user == user && slot.next_panel_switch)
+				var/datum/sex_action/queued = SEX_ACTION(slot.next_panel_switch["type"])
+				if(queued?.reserve_user & PANEL_HAND)
+					hands_needed++
 			continue
 		if(required_item && slot.panel_item == required_item)
 			return FALSE
 		var/used = slot.user == user ? slot.panel_user_parts : slot.panel_target_parts
+		if(!(parts & used))
+			continue
+		var/datum/sex_action/running = SEX_ACTION(slot.current_action)
+		used &= ~(slot.user == user ? running.passive_user_parts : running.passive_target_parts)
 		if(used & SEX_PART_COCK)
 			pintles += (used & PANEL_BOTH_PINTLES) ? 2 : 1
 			if(tied_partners)
@@ -2990,7 +3009,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(used & SEX_PART_EARS)
 			ears++
 		if(used & PANEL_HAND)
-			hands++
+			hands_needed++
 		occupied |= used
 	if(parts & occupied & ~(SEX_PART_COCK | SEX_PART_EARS | PANEL_HAND))
 		return FALSE
@@ -2999,32 +3018,39 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if((parts & SEX_PART_EARS) && ears >= 2)
 		return FALSE
 	if(parts & PANEL_HAND)
-		var/free_hands = 0
-		for(var/index in user.get_empty_held_indexes())
-			if(user.has_hand_for_held_index(index, TRUE) && !user.check_arm_grabbed(index))
-				free_hands++
-		if(hands >= free_hands)
-			return FALSE
+		// A grab counts as one usable hand only for panel actions.
+		for(var/index in 1 to length(user.held_items))
+			var/obj/item/grabbing/grip = user.held_items[index]
+			if(grip)
+				if(!istype(grip) || QDELETED(grip) || grip.grabbee != user)
+					continue
+				var/atom/movable/held_target = grip.grabbed
+				if(QDELETED(held_target))
+					continue
+			if(!user.has_hand_for_held_index(index, TRUE) || user.check_arm_grabbed(index))
+				continue
+			hands_needed--
+			if(!hands_needed)
+				return TRUE
+		return FALSE
 	return TRUE
 
-/datum/sex_controller/proc/can_reserve_action(datum/sex_action/action, mob/living/carbon/human/partner, datum/sex_controller/ignore)
+/datum/sex_controller/proc/can_reserve_action(datum/sex_action/action, mob/living/carbon/human/partner, datum/sex_controller/ignore, revalidating = FALSE)
 	var/obj/item/required_item = action.get_panel_item(user, partner)
+	if(revalidating && (!ignore || ignore.panel_item != required_item || (required_item && QDELETED(required_item))))
+		return FALSE
 	var/actor_parts = action.panel_parts(user, partner, TRUE)
 	var/partner_parts = action.panel_parts(user, partner, FALSE)
 	if(user == partner)
-		return panel_parts_available(actor_parts | partner_parts, required_item, ignore, partner)
-	return panel_parts_available(actor_parts, required_item, ignore, partner) && partner.sexcon.panel_parts_available(partner_parts, required_item, ignore, user)
+		actor_parts |= partner_parts
+	if(revalidating && (actor_parts != ignore.panel_user_parts || partner_parts != ignore.panel_target_parts))
+		return FALSE
+	if(user == partner)
+		return panel_parts_available(actor_parts, required_item, ignore, partner, revalidating)
+	return panel_parts_available(actor_parts & ~action.passive_user_parts, required_item, ignore, partner, revalidating) && partner.sexcon.panel_parts_available(partner_parts & ~action.passive_target_parts, required_item, ignore, user)
 
 /datum/sex_controller/proc/reservation_still_valid(datum/sex_action/action)
-	if(panel_item != action.get_panel_item(user, target) || (panel_item && QDELETED(panel_item)))
-		return FALSE
-	var/parts = action.panel_parts(user, target, TRUE)
-	var/other_parts = action.panel_parts(user, target, FALSE)
-	if(user == target)
-		parts |= other_parts
-	if(parts != panel_user_parts || other_parts != panel_target_parts)
-		return FALSE
-	return user.sexcon.can_reserve_action(action, target, src)
+	return user.sexcon.can_reserve_action(action, target, src, revalidating = TRUE)
 
 /datum/sex_controller/proc/wait_for_panel_action(delay, mob/living/carbon/human/partner, datum/callback/action_checks, mob/living/carbon/human/mounted_rider)
 	if(panel_tackle_pin)
@@ -3091,7 +3117,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		active.try_stop_current_action()
 		return
 	update_partner_panel_access(partner)
-	if(!can_perform_action(action_type, user.incapacitated(), partner))
+	if(!can_perform_action(action_type, user.erp_panel_incapacitated(), partner))
 		return
 	for(var/datum/sex_controller/slot in get_outgoing_panel_actions())
 		if(slot.target == partner && slot.next_panel_switch)
@@ -3214,7 +3240,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		#sexcon-search::placeholder { color: #aa8f8f; opacity: 1; }
 		#sexcon-search:hover { background: #000; }
 		#sexcon-search:focus { background: #000; border-color: #eac0b9; outline: none; }
-		.sexcon-choice { display: inline-block; width: 49%; vertical-align: middle; margin: 2px 0; }
+		#sexcon-actions { margin: 5px 1%; text-align: left; }
+		.sexcon-choice { display: inline-block; width: 50%; text-align: center; vertical-align: middle; margin: 2px 0; }
 	</style>
 	<div class='sexcon-meter'><div id='sexcon-fill' style='width:[last_percent]%'></div><div id='sexcon-percent'>Arousal [last_percent]%</div></div>
 	<div id='sexcon-content'>[owner.get_partner_panel_html(src)]</div>

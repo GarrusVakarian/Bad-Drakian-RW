@@ -21,3 +21,8 @@
 	moving_controllers -= controller
 	if(!moving_controllers.len && requires_processing)
 		STOP_PROCESSING(SSai_movement, src)
+
+/// Abandon movement and any route specific to the old mode or target.
+/datum/ai_movement/proc/discard_movement(datum/ai_controller/controller)
+	if(controller in moving_controllers)
+		stop_moving_towards(controller)

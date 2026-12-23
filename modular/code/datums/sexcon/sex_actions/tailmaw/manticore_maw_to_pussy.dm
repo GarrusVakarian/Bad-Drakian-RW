@@ -1,4 +1,5 @@
 /datum/sex_action/manticore_maw_to_pussy
+	passive_target_parts = SEX_PART_CUNT
 	parent_type = /datum/sex_action/tailmaw
 	name = "Seal tail maw over their pussy"
 	check_same_tile = FALSE

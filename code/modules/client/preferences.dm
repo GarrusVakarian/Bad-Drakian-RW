@@ -3641,13 +3641,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 				if("ambientocclusion")
 					ambientocclusion = !ambientocclusion
-					if(parent && parent.screen && parent.screen.len)
-						var/atom/movable/screen/plane_master/game_world/PM = locate(/atom/movable/screen/plane_master/game_world) in parent.screen
-						PM.backdrop(parent.mob)
-						PM = locate(/atom/movable/screen/plane_master/game_world_fov_hidden) in parent.screen
-						PM.backdrop(parent.mob)
-						PM = locate(/atom/movable/screen/plane_master/game_world_above) in parent.screen
-						PM.backdrop(parent.mob)
+					parent?.mob?.refresh_world_planes()
 
 				if("auto_fit_viewport")
 					auto_fit_viewport = !auto_fit_viewport

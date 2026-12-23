@@ -1,4 +1,5 @@
 /datum/sex_action/grind_body
+	passive_target_parts = SEX_PART_CHEST | SEX_PART_GROIN | PANEL_BUTT | SEX_PART_JAWS
 	reserve_user = SEX_PART_GROIN
 	name = "Grind against them"
 	check_same_tile = FALSE

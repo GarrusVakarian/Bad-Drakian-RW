@@ -1,4 +1,5 @@
 /datum/sex_action/cockslap
+	passive_target_parts = SEX_PART_JAWS
 	reserve_target = SEX_PART_JAWS
 	name = "Cockslap them"
 	check_same_tile = FALSE

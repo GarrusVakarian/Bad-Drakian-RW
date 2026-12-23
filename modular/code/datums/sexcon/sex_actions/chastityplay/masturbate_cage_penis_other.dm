@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/masturbate_cage_penis_other
+	passive_target_parts = SEX_PART_COCK
 	reserve_user = PANEL_HAND
 	name = "Stroke their caged cock"
 	category = SEX_CATEGORY_HANDS

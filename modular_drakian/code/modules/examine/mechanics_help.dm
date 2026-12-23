@@ -39,6 +39,11 @@
 	. = ..()
 	. += span_info("Clues last 30 real minutes. With Expert Tracking or higher, right-click a clue with a Good or Perfect read to Mark whoever left it.")
 
+/obj/item/rope/get_mechanics_examine(mob/user)
+	. = ..()
+	if(!istype(src, /obj/item/rope/chain/bindingshackles))
+		. += span_info("While pulling someone, use Tie on a taur to secure them underneath (3.5s). Alt-click the taur to untie them (2.5s).")
+
 /obj/item/restraints/legcuffs/beartrap/get_mechanics_examine(mob/user)
 	. = ..()
 	. += span_info("Activate in hand to arm or disarm the trap. Crafting improves your chance of arming it.")

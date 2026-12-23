@@ -1,4 +1,5 @@
 /datum/sex_action/suck_nipples
+	passive_target_parts = SEX_PART_BREASTS | SEX_PART_CHEST
 	name = "Suck their nipples"
 	check_same_tile = FALSE
 	user_sex_part = SEX_PART_JAWS
