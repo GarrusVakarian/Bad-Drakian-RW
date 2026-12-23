@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Examine an Eoran aril and open Mechanics to learn how to use it and what it costs."
-  - bugfix: "Fractal arils no longer drain Constitution when they cannot clear ugliness."
-  - bugfix: "Removed the server-wide debug message from Ochre aril revival attempts."
