@@ -215,7 +215,7 @@
 						should_update = TRUE
 
 		if("hair color")
-			var/new_hair_color = color_pick_sanitized(H, "Choose your hair color", "Hair Color", H.hair_color)
+			var/new_hair_color = color_pick_sanitized(H, "Choose your hair color", "Hair Color", format_hex_color(H.hair_color))
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_hair_color)
@@ -247,7 +247,7 @@
 						should_update = TRUE
 
 		if("facial hair color")
-			var/new_facial_hair_color = color_pick_sanitized(H, "Choose your facial hair color", "Facial Hair Color", H.facial_hair_color)
+			var/new_facial_hair_color = color_pick_sanitized(H, "Choose your facial hair color", "Facial Hair Color", format_hex_color(H.facial_hair_color))
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_facial_hair_color)
@@ -358,7 +358,7 @@
 						should_update = TRUE
 
 		if("natural gradient color")
-			var/new_gradient_color = color_pick_sanitized(H, "Choose your natural gradient color", "Natural Gradient Color", H.hair_color)
+			var/new_gradient_color = color_pick_sanitized(H, "Choose your natural gradient color", "Natural Gradient Color", format_hex_color(H.hair_color))
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_gradient_color)
@@ -424,7 +424,7 @@
 						should_update = TRUE
 
 		if("dye gradient color")
-			var/new_gradient_color = color_pick_sanitized(H, "Choose your dye gradient color", "Dye Gradient Color", H.hair_color)
+			var/new_gradient_color = color_pick_sanitized(H, "Choose your dye gradient color", "Dye Gradient Color", format_hex_color(H.hair_color))
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_gradient_color)

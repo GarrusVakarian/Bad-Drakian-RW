@@ -4,6 +4,8 @@
 		for(var/name in body_markings[zone])
 			if(!(name in GLOB.body_markings_per_limb[zone]))
 				body_markings[zone] -= name
+				continue
+			body_markings[zone][name] = format_hex_color(body_markings[zone][name], FALSE)
 
 /datum/preferences/proc/handle_body_markings_topic(mob/user, href_list)
 	switch(href_list["preference"])
@@ -30,7 +32,7 @@
 			if(!body_markings[zone] || !body_markings[zone][name])
 				return
 			var/color = body_markings[zone][name]
-			var/new_color = color_pick_sanitized(user, "Choose your markings color:", "Character Preference","#[color]")
+			var/new_color = color_pick_sanitized(user, "Choose your markings color:", "Character Preference", format_hex_color(color))
 			if(new_color)
 				if(!body_markings[zone] || !body_markings[zone][name])
 					return
@@ -159,7 +161,7 @@
 				var/current_index = LAZYFIND(body_markings[zone], key)
 				var/color = body_markings[zone][key]
 				color_line = "<a href='?_src_=prefs;name=[key];key=[zone];preference=reset_color;task=change_marking'>R</a>"
-				color_line += "<a href='?_src_=prefs;name=[key];key=[zone];preference=change_color;task=change_marking'><span class='color_holder_box' style='background-color:["#[color]"]'></span></a>"
+				color_line += "<a href='?_src_=prefs;name=[key];key=[zone];preference=change_color;task=change_marking'><span class='color_holder_box' style='background-color:[format_hex_color(color)]'></span></a>"
 				if(current_index < length(body_markings[zone]))
 					can_move_down = "<a href='?_src_=prefs;name=[key];key=[zone];preference=marking_move_down;task=change_marking'>Down</a>"
 				if(current_index > 1)
