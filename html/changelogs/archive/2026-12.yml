@@ -1697,3 +1697,4 @@
   - bugfix: Worn dildos no longer hide genitals and are highlighted like piercings
       on examine.
   - bugfix: You can now set Wild Familiar priority at any Player Quality score.
+  - qol: Notorious Bounties now warn you about possible PvP above the Sign button.
