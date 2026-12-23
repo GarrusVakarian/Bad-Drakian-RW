@@ -58,6 +58,8 @@
 			continue
 
 		var/datum/ai_controller/controller = minion.ai_controller
+		if(controller.ai_status == AI_STATUS_IDLE)
+			controller.reset_ai_status()
 		controller.CancelActions()
 		controller.set_minion_leader(null)
 		controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET)
