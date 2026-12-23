@@ -1,0 +1,5 @@
+author: "Battlezoz"
+delete-after: True
+changes:
+  - rscadd: "Added 3 paper fans to the basement of the bathhouse."
+  - balance: "lowered the durability of the paper fan down to 30 from 150."
