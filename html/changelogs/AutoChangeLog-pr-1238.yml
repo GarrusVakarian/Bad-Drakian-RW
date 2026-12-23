@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "The Castifico recognizes wanted characters after facial reconstruction. Bounty notices keep their original information, and LIBERTAS escapees can be recaptured without paying the same reward twice."
-  - bugfix: "Facial reconstruction prevents taking someone else's reserved name. Lords can pardon a renamed outlaw using the name on the original decree."

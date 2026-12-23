@@ -1698,3 +1698,13 @@
       on examine.
   - bugfix: You can now set Wild Familiar priority at any Player Quality score.
   - qol: Notorious Bounties now warn you about possible PvP above the Sign button.
+  - qol: You can wear rope, leather and chain leashes in the bracer slot.
+  - bugfix: Moving a leash between your hands and worn slots no longer briefly releases
+      it.
+  - qol: "Smollhill\u2019s stable leyline now sits on dry grass just off the cobbled\
+      \ path south of the town gate."
+  - bugfix: The Castifico recognizes wanted characters after facial reconstruction.
+      Bounty notices keep their original information, and LIBERTAS escapees can be
+      recaptured without paying the same reward twice.
+  - bugfix: Facial reconstruction prevents taking someone else's reserved name. Lords
+      can pardon a renamed outlaw using the name on the original decree.
