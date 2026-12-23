@@ -2,12 +2,12 @@
 	if(!check_rights())
 		return
 	log_admin("[key_name(usr)] checked the player panel.")
-	var/dat = "<html><head><meta http-equiv='X-UA-Compatible' content='IE=edge'/><title>Player Panel</title></head>"
-
-	//javascript, the part that does most of the work~
-	dat += {"
-
+	var/dat = {"
+	<html>
 		<head>
+			<meta charset='UTF-8'>
+			<meta http-equiv='X-UA-Compatible' content='IE=edge'/>
+			<title>Player Panel</title>
 			<script type='text/javascript'>
 
 				var locked_tabs = new Array();
