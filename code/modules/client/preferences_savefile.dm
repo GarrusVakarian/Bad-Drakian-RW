@@ -1241,7 +1241,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	species_filter 	= SANITIZE_LIST(species_filter)
 	extra_language  = string_to_typepath(extra_language) || "None"
 	selected_title  = selected_title
-	voice_color		= voice_color
+	// Imported saves may include a # on colors stored as bare hex here.
+	voice_color = format_hex_color(voice_color, FALSE)
+	highlight_color = format_hex_color(highlight_color, FALSE)
 	voice_pitch		= voice_pitch
 	skin_tone		= skin_tone
 	backpack		= sanitize_inlist(backpack, GLOB.backpacklist, initial(backpack))
