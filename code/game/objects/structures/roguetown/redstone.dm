@@ -309,7 +309,7 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 
 /obj/structure/englauncher
 	name = "Engineer's Launcher"
-	desc = "A engineering contraption made to launch various objects in the direction its pointed."
+	desc = "A contraption that launches its load when it receives a signal."
 	icon = 'icons/roguetown/misc/engineering_structure.dmi'
 	icon_state = "activator"
 	max_integrity = 45 // so it gets destroyed when used to explode a bomb
@@ -334,6 +334,18 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	var/unlocksound = 'sound/foley/doors/woodlock.ogg'
 	var/rattlesound = 'sound/foley/doors/lockrattle.ogg'
 	var/masterkey = TRUE //if masterkey can open this regardless
+
+/obj/structure/englauncher/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("<b>Aim</b> ([dir2text(firedirection)]) - Right-click the launcher while holding an engineering wrench to turn the shot clockwise. Alt-click only turns the frame.")
+	. += span_info("<b>Mode</b> ([spreadmode ? "Spread" : "Single"]) - Put away the wrench and right-click with a hammer to switch modes.")
+	. += span_info("<b>Load</b> - Click the launcher with one of the loads below. Click it with an empty hand to unload before switching.")
+	. += span_info("<b>Quiver</b> - Single fires one shot. Spread fires up to three. Arrows and bolts fan out, but javelins all fly straight ahead. Sling pouches do not fit.")
+	. += span_info("<b>Explosives</b> - Load a bomb or impact grenade, or a bag of them. Each signal throws one. The launcher lights the fuse only on bombs loaded directly. An empty bag drops out.")
+	. += span_info("<b>Liquids and flint</b> - Load a spillable container to spray its entire contents into a cloud ahead. Spread makes a larger cloud. Flint sparks the tile ahead on each signal.")
+	. += span_info("<b>Link</b> - Charge an engineering wrench with a cog. With Journeyman Engineering, use the wrench on a lever or pressure plate, then on the launcher. Activate the trigger to fire, even while locked.")
+	. += span_info("<b>Relink</b> - Use the wrench in hand to clear its memory. A regular wrench allows one trigger per launcher. The Guild Master's Wrench can add more or clear all links by selecting the launcher twice.")
+	. += span_info("<b>Lock</b> - Fit a finished lock, then right-click with its key or keyring to lock the launcher. Left-click with the same key or keyring to unlock it.")
 
 /obj/structure/englauncher/Initialize(mapload)
 	. = ..()
