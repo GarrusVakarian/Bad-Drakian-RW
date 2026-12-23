@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "The stat panel’s Preferences tab now always shows a search bar."
