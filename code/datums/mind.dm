@@ -651,7 +651,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 			antag_obj_count++
 
 	if(window)
-		recipient << browse(output,"window=memory")
+		recipient << browse(browser_html_document(output), "window=memory")
 	else if(all_objectives.len || memory || player_notes || personal_objectives.len)
 		to_chat(recipient, "<i>[output]</i>")
 
@@ -686,7 +686,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	output += "<br>Use the profane dagger to track a mark and learn the terms of their contract."
 
 	if(window)
-		recipient << browse(output,"window=memory")
+		recipient << browse(browser_html_document(output), "window=memory")
 	return output
 
 // Graggar culling event - tells people where the other is.
@@ -749,7 +749,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 				continue
 
 	if(window)
-		recipient << browse(output,"window=memory")
+		recipient << browse(browser_html_document(output), "window=memory")
 
 /datum/mind/Topic(href, href_list)
 	if(href_list["edit_player_notes"])
