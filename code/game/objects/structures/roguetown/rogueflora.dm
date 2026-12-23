@@ -657,6 +657,8 @@
 		addtimer(CALLBACK(src, PROC_REF(release_bush_stuck), L), stuck_time)
 
 		if(L.m_intent == MOVE_INTENT_RUN || (L.buckled)) // running or riding brings injury since they sidestep the slowdown
+			if(HAS_TRAIT(L, TRAIT_KNEESTINGER_IMMUNITY) && !HAS_TRAIT(L, TRAIT_CURSE_DENDOR))
+				return
 			if(!ishuman(L))
 				to_chat(L, span_warning("I'm cut on a thorn!"))
 				L.apply_damage(5, BRUTE)
