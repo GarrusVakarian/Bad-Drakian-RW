@@ -27,7 +27,7 @@
 			return FALSE
 	if(owner.sexcon && owner.sexcon.bottom_exposed == TRUE)
 		return TRUE
-	if(owner.underwear)
+	if(owner.underwear_covers_groin())
 		return FALSE
 	return is_human_part_visible(owner, HIDEJUMPSUIT|HIDECROTCH)
 
@@ -55,7 +55,7 @@
 /datum/sprite_accessory/testicles/adjust_appearance_list(list/appearance_list, obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	generic_gender_feature_adjust(appearance_list, organ, bodypart, owner, OFFSET_BELT, OFFSET_BELT_F)
 	adjust_exposed_genital_layers(appearance_list, owner)
-	if(owner?.sexcon?.bottom_exposed && (owner.underwear || !is_human_part_visible(owner, HIDEJUMPSUIT|HIDECROTCH)))
+	if(owner?.sexcon?.bottom_exposed && (owner.underwear_covers_groin() || !is_human_part_visible(owner, HIDEJUMPSUIT|HIDECROTCH)))
 		hide_clothed_rear_view(appearance_list)
 	if(chastity_shows_testicles(owner))
 		// Keep exposed testicles under cage/flat-cage overlays while still above body base.
@@ -84,7 +84,7 @@
 		return FALSE
 	if(owner.sexcon && owner.sexcon.bottom_exposed == TRUE)
 		return TRUE
-	if(owner.underwear)
+	if(owner.underwear_covers_groin())
 		return FALSE
 	return is_human_part_visible(owner, HIDEJUMPSUIT|HIDECROTCH)
 
@@ -110,6 +110,6 @@
 			return FALSE
 	if(owner.sexcon && owner.sexcon.bottom_exposed)
 		return TRUE
-	if(owner.underwear)
+	if(owner.underwear_covers_groin())
 		return FALSE
 	return is_human_part_visible(owner, HIDECROTCH|HIDEJUMPSUIT)
