@@ -1,4 +1,5 @@
 /datum/sex_action/manticore_maw_rimjob
+	passive_target_parts = SEX_PART_ANUS
 	parent_type = /datum/sex_action/tailmaw
 	name = "Rim their ass with tail maw"
 	check_same_tile = FALSE

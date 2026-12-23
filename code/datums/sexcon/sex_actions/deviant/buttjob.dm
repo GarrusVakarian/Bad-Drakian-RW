@@ -1,4 +1,5 @@
 /datum/sex_action/buttjob
+	passive_target_parts = SEX_PART_COCK
 	name = "Give them a butt job"
 	user_sex_part = SEX_PART_ANUS
 	target_sex_part = SEX_PART_COCK

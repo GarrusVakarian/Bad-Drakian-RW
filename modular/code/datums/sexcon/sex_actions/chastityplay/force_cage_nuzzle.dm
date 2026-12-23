@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/force_cage_nuzzle
+	passive_user_parts = SEX_PART_COCK
 	name = "Force them to nuzzle your cage"
 	require_grab = TRUE
 	stamina_cost = 1.0

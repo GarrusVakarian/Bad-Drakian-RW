@@ -3,6 +3,7 @@
 // it handles anatomy branching (intersex / cock-only / vagina-only) and device stripping in one place
 // so both cage_pull and cage_twist share identical consequences for the worst-case scenario.
 /datum/sex_action/chastityplay/cage_pull
+	passive_target_parts = SEX_PART_COCK
 	reserve_user = PANEL_HAND
 	name = "Tug on their cage"
 	category = SEX_CATEGORY_HANDS
