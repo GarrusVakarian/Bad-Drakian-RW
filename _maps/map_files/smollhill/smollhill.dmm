@@ -8564,7 +8564,7 @@
 	pixel_x = 32;
 	pixel_y = 0
 	},
-/obj/structure/roguemachine/talkstatue/mercenary,
+/obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
 "dNu" = (
@@ -20668,6 +20668,10 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet/dragon_lair)
+"jmO" = (
+/obj/structure/roguemachine/talkstatue/mercenary,
+/turf/open/floor/rogue/cobble,
+/area/rogue/outdoors/rtfield/rockhill)
 "jmR" = (
 /obj/structure/minecart_rail{
 	dir = 8
@@ -171494,8 +171498,8 @@ fxx
 wSn
 fxx
 fxx
-sjP
-qvR
+jXZ
+jmO
 eox
 yiu
 vGc
