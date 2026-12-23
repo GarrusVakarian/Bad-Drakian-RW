@@ -1683,5 +1683,17 @@
   - code_imp: Reduced the cost of repeatedly drawing horse taur clothing.
   - admin: Added equipment and clothing render times to slow icon update logs.
 2026-12-23:
+  Battlezoz:
+  - rscadd: Added 3 paper fans to the basement of the bathhouse.
+  - balance: lowered the durability of the paper fan down to 30 from 150.
+  GarrusVakarian:
+  - rscadd: Love potion in loadout.
+  _Rarity:
+  - map: Fixed missing tavern area assignments on Smollhill.
   mypingishuge:
   - bugfix: "The stat panel\u2019s Preferences tab now always shows a search bar."
+  - rscadd: You can now equip a dildo in another character's underwear slot by targeting
+      Groin and clicking them.
+  - bugfix: Worn dildos no longer hide genitals and are highlighted like piercings
+      on examine.
+  - bugfix: You can now set Wild Familiar priority at any Player Quality score.
