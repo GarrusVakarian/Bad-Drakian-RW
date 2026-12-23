@@ -1688,6 +1688,8 @@
   - balance: lowered the durability of the paper fan down to 30 from 150.
   GarrusVakarian:
   - rscadd: Love potion in loadout.
+  JackSage:
+  - rscadd: Add lore descriptions for undermaiden, carriageman, and allfather
   _Rarity:
   - map: Fixed missing tavern area assignments on Smollhill.
   mypingishuge:
@@ -1713,3 +1715,50 @@
   - sound: Added T87-Sulfurhead's Chant Against a Dying World and its instrumental
       version to the combat music picker.
   - bugfix: Walls and furniture no longer stay blurry after your eyesight recovers.
+  - code_imp: Reduced lag when horse taurs put on bloodied clothing.
+  - bugfix: Infestation no longer gives charges to a body you've left.
+  - bugfix: Pestra's spell icons now reflect your current charges. Switching bodies
+      no longer lets you cast Divine Rebirth for free.
+  - bugfix: Deleted stockings no longer leave a ghost pair on your character.
+  - code_imp: Reduced the chance of a server hitch when an NPC or its target disappears
+      during a chase.
+  - code_imp: Stopped deleted explosion particles from continuing to move.
+  - code_imp: Fixed Jump to Mob, Observe and Haunt keeping deleted ghosts and targets
+      in memory.
+  - admin: Slow icon update logs now show which part of an armor, shirt or cloak refresh
+      took the longest.
+  - qol: Added a Mechanics tip for tying and untying someone beneath a taur.
+  - bugfix: Caffeinated drinks now let you choose skills in Dreams until you press
+      Continue.
+  - bugfix: Regular caffeine and acorn coffee can now clear the highest tier of tiredness
+      at 40 units.
+  - qol: Examine an Eoran aril and open Mechanics to learn how to use it and what
+      it costs.
+  - bugfix: Fractal arils no longer drain Constitution when they cannot clear ugliness.
+  - bugfix: Removed the server-wide debug message from Ochre aril revival attempts.
+  - bugfix: Kneestinger immunity now protects you from thorns in ordinary bushes.
+  - bugfix: Grabs now count as free hands in the ERP panel, regardless of the target
+      or body part.
+  - qol: You can use the ERP panel with your hands tied by any rope or chain.
+  - bugfix: Being knotted no longer stuns you and interrupts your ongoing actions.
+  - bugfix: Kissing can restore oxygen while tied and stops restoring it when either
+      player disables the ERP panel content toggle.
+  - qol: Multiple partners can interact with the same body part while it is in use.
+      Everyone can milk the town cow!
+  - bugfix: Partnered chest actions with Orison or Prestidigitation now require the
+      caster to know the spell throughout the action.
+  - qol: When the last row of the ERP panel has just one button, it now sits on the
+      left instead of in the center.
+  - bugfix: Eclectic Ascendants can use Freeman's Tools and benefit from the People's
+      Banner when they know the corresponding miracle.
+  - bugfix: Removing gilded boots and amulets clears their bonuses. Dropping spare
+      gilded gear preserves the bonuses of worn gear.
+  - bugfix: Lover's Ruin heals Eclectic Ascendants who know it and invokes Baotha
+      when cast.
+  - bugfix: Revel in Slaughter and Persistence now increase pain and bleeding for
+      their intended durations and expire correctly when casts overlap.
+  - qol: Noticeboard alerts now reach you through walls within seven tiles.
+  - bugfix: Transformed familiars can receive nearby emotes and whispers, including
+      while held or equipped.
+  - bugfix: Deleting a familiar in item or wall form no longer tries to delete the
+      familiar twice.

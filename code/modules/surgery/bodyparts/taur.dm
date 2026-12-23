@@ -580,7 +580,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 		if(marking?.taur_body_type != /obj/item/bodypart/taur/equine)
 			continue
 		var/icon/marking_icon = icon(marking.icon, marking.icon_state, dropped ? SOUTH : 0)
-		marking_icon.Blend("#[markings[marking_name]]", ICON_MULTIPLY)
+		marking_icon.Blend(format_hex_color(markings[marking_name]), ICON_MULTIPLY)
 		var/image/overlay = image(marking_icon)
 		overlay.pixel_x = offset_x
 		overlay.layer = -BODY_ADJ_LAYER + (marking.icon_state == "Hooves_markings" ? 0.2 : 0.1)

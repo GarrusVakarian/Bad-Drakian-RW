@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Caffeinated drinks now let you choose skills in Dreams until you press Continue."
-  - bugfix: "Regular caffeine and acorn coffee can now clear the highest tier of tiredness at 40 units."
