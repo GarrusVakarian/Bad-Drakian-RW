@@ -1688,6 +1688,7 @@
   - balance: lowered the durability of the paper fan down to 30 from 150.
   GarrusVakarian:
   - rscadd: Love potion in loadout.
+  - server: Changed the game's icon to Saphira from Kobold Adventure.
   JackSage:
   - rscadd: Add lore descriptions for undermaiden, carriageman, and allfather
   _Rarity:
@@ -1697,6 +1698,8 @@
       lists and other browser windows.
   - admin: Fixed accented character names displaying incorrectly in the Player Panel
       and several other admin interfaces, including searches for accented names.
+  - bugfix: Fixed incorrect name, speech, hair and body marking colors on imported
+      characters.
   mypingishuge:
   - bugfix: "The stat panel\u2019s Preferences tab now always shows a search bar."
   - rscadd: You can now equip a dildo in another character's underwear slot by targeting
@@ -1767,3 +1770,5 @@
       while held or equipped.
   - bugfix: Deleting a familiar in item or wall form no longer tries to delete the
       familiar twice.
+  - bugfix: Removing a paintjob at a dye station now updates both previews immediately.
+  - qol: Bronze lampterns now give off a softer green light.

@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Removing a paintjob at a dye station now updates both previews immediately."
