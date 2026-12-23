@@ -1,0 +1,7 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Eclectic Ascendants can use Freeman's Tools and benefit from the People's Banner when they know the corresponding miracle."
+  - bugfix: "Removing gilded boots and amulets clears their bonuses. Dropping spare gilded gear preserves the bonuses of worn gear."
+  - bugfix: "Lover's Ruin heals Eclectic Ascendants who know it and invokes Baotha when cast."
+  - bugfix: "Revel in Slaughter and Persistence now increase pain and bleeding for their intended durations and expire correctly when casts overlap."
