@@ -361,7 +361,9 @@
 /area/rogue/under/dungeon/wizarddungeon)
 "abm" = (
 /obj/structure/leyline_crystal/tamed,
-/turf/open/floor/rogue/cobblerock,
+/turf/open/floor/rogue/grass/nospawn{
+	no_map_generation = 1
+	},
 /area/rogue/outdoors/bograt/north)
 "abn" = (
 /obj/machinery/gear_painter{
@@ -419,6 +421,11 @@
 	dir = 1
 	},
 /area/rogue/indoors)
+"abw" = (
+/turf/open/floor/rogue/grass/nospawn{
+	no_map_generation = 1
+	},
+/area/rogue/outdoors/bograt/north)
 "abA" = (
 /obj/structure/fluff/walldeco/stone,
 /turf/closed/mineral/random/rogue,
@@ -176978,8 +176985,8 @@ rtg
 cuM
 cuM
 fGG
-fPd
-lbh
+abw
+abm
 fPd
 ljM
 lOV
@@ -177282,7 +177289,7 @@ cuM
 cuM
 rtg
 fPd
-abm
+lOV
 ljM
 lOV
 fPd
