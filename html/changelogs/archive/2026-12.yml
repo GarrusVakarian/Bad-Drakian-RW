@@ -1692,6 +1692,11 @@
   - rscadd: Add lore descriptions for undermaiden, carriageman, and allfather
   _Rarity:
   - map: Fixed missing tavern area assignments on Smollhill.
+  - qol: The "Jerk them off" action now mentions the item in your active hand.
+  - bugfix: Fixed accented characters displaying incorrectly in Notes, Memories, target
+      lists and other browser windows.
+  - admin: Fixed accented character names displaying incorrectly in the Player Panel
+      and several other admin interfaces, including searches for accented names.
   mypingishuge:
   - bugfix: "The stat panel\u2019s Preferences tab now always shows a search bar."
   - rscadd: You can now equip a dildo in another character's underwear slot by targeting
