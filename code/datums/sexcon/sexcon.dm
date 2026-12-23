@@ -36,6 +36,8 @@
 	var/panel_user_parts = SEX_PART_NULL
 	var/panel_target_parts = SEX_PART_NULL
 	var/obj/item/panel_item
+	/// Keep the last item description for the stop message if changing hands interrupts the action.
+	var/action_item_suffix
 	/// Only additional action controllers have an owner.
 	var/datum/sex_controller/panel_owner
 	/// Open browser panels indexed by partner. Only the character controller owns this list.
@@ -2250,6 +2252,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	desire_stop = FALSE
 	orison_indulgence_notice_shown = FALSE
 	current_action = action_type
+	action_item_suffix = null
 	panel_user_parts = action.panel_parts(user, target, TRUE)
 	panel_target_parts = action.panel_parts(user, target, FALSE)
 	if(user == target)
