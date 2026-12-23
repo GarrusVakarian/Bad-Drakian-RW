@@ -318,7 +318,6 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	anchored = TRUE
 	redstone_structure = TRUE
 	var/obj/item/containment
-	var/obj/item/quiver/ammo // used if the contained item is a bow or crossbow
 	var/datum/intent/used_intent = null //fooling it to think we're a person
 	var/mind = null //fooling it to think we're a person
 	var/firedirection = NORTH //fire direction, we'll start north
@@ -407,15 +406,15 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	else if(istype(item, /obj/item/rogueweapon/chisel/assembly))
 		to_chat(user, span_warning("You most use both hands to rename the launcher."))
 	playsound(loc, 'sound/misc/keyboard_enter.ogg', 100, FALSE, -1)
+	var/obj/item/load_to_eject = containment
+	if(!load_to_eject)
+		return TRUE
 	sleep(7)
-	if(containment)
-		playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
-		containment.forceMove(get_turf(src))
-		containment = null
-	if(ammo)
-		playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
-		ammo.forceMove(get_turf(src))
-		ammo = null
+	if(QDELETED(src) || locked || QDELETED(load_to_eject) || containment != load_to_eject)
+		return TRUE
+	playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+	containment = null
+	load_to_eject.forceMove(get_turf(src))
 	update_icon()
 	return TRUE
 
@@ -524,8 +523,13 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 		to_chat(user, span_warning("The launcher can't fire anything out of that bag."))
 		return TRUE
 
-	// Quivers: allow all ammo types including javelins; block only slings
-	if(!ammo && istype(I, /obj/item/quiver))
+	if(istype(I, /obj/item/quiver))
+		if(containment)
+			to_chat(user, span_warning("Unload the launcher before loading a quiver."))
+			return TRUE
+		if(istype(I, /obj/item/quiver/zigs))
+			to_chat(user, span_warning("The launcher can't fire zigs."))
+			return TRUE
 		if(istype(I, /obj/item/quiver/sling))
 			to_chat(user, span_warning("The launcher can't fire sling bullets."))
 			return TRUE
@@ -533,7 +537,6 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 			return
 		playsound(src, 'sound/misc/chestclose.ogg', 25)
 		containment = I
-		ammo = I
 		update_icon()
 		return TRUE
 	return ..()
@@ -562,7 +565,6 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 			// not inside another storage component, so no slot tracking to update.
 			bag.forceMove(get_turf(src))
 			containment = null
-			ammo = null
 			update_icon()
 		return
 
@@ -606,7 +608,8 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 		return
 
 /obj/structure/englauncher/proc/quiver_fire(launcher_direction, launcher_bodyzone)
-	if(!ammo || !ammo.arrows.len)
+	var/obj/item/quiver/ammo = containment
+	if(!istype(ammo) || !ammo.arrows.len)
 		return
 	var/obj/item/ammo_casing/caseless/rogue/AR = ammo.arrows[1]
 	ammo.arrows -= AR
