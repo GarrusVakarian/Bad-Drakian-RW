@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Fixed incorrect name, speech, hair and body marking colors on imported characters."
