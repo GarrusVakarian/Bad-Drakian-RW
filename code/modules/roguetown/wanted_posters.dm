@@ -14,7 +14,8 @@
 /proc/collect_wanted_posters(include_hidden = FALSE)
 	var/list/posters = list()
 	for(var/outlaw_name in GLOB.outlawed_players)
-		posters[outlaw_name] = new /datum/wanted_poster(outlaw_name)
+		var/announced_name = GLOB.outlawed_players[outlaw_name] || outlaw_name
+		posters[announced_name] = new /datum/wanted_poster(announced_name)
 	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
 		if(QDELETED(bounty))
 			continue
@@ -35,20 +36,19 @@
 		var/datum/castifico_penance_record/record = GLOB.castifico_penance_records[subject_name]
 		if(QDELETED(record))
 			continue
-		var/lists_public_crimes = islist(record.public_wanted_crimes)
-		var/lists_hidden_crimes = include_hidden && islist(record.hidden_wanted_crimes)
-		if(!lists_public_crimes && !lists_hidden_crimes)
-			continue
-		var/datum/wanted_poster/poster = posters[subject_name]
-		if(!poster)
-			poster = new /datum/wanted_poster(subject_name)
-			posters[subject_name] = poster
-		poster.penance_status = !QDELETED(record.active_collar) ? "SERVING PENANCE" : "PENANCE INCOMPLETE"
-		poster.claimed_crimes = list()
-		if(lists_public_crimes)
-			poster.claimed_crimes |= record.public_wanted_crimes
-		if(lists_hidden_crimes)
-			poster.claimed_crimes |= record.hidden_wanted_crimes
+		// One sentence can cover warrants issued under several different names.
+		for(var/datum/bounty/claimed as anything in record.claimed_bounties)
+			var/posted_name = claimed.target || (include_hidden ? claimed.target_hidden : null)
+			if(!posted_name)
+				continue
+			var/datum/wanted_poster/poster = posters[posted_name]
+			if(!poster)
+				poster = new /datum/wanted_poster(posted_name)
+				posters[posted_name] = poster
+			poster.penance_status = !QDELETED(record.active_collar) ? "SERVING PENANCE" : "PENANCE INCOMPLETE"
+			LAZYINITLIST(poster.claimed_crimes)
+			if(claimed.reason)
+				poster.claimed_crimes |= claimed.reason
 	. = list()
 	for(var/subject_name in posters)
 		. += posters[subject_name]
@@ -111,9 +111,10 @@
 		var/subject_name = wanted_portrait_queue[1]
 		var/mob/living/carbon/human/target = wanted_portrait_queue[subject_name]
 		var/portrait
-		if(!QDELETED(target) && target.real_name == subject_name)
+		// The queue already validated this body. Surgery may have changed its name.
+		if(!QDELETED(target))
 			try
-				portrait = make_wanted_portrait(target, subject_name)
+				portrait = make_wanted_portrait(target)
 			catch(var/exception/error)
 				log_runtime("Wanted portrait generation failed: [error]")
 		// A new warrant can replace the target while icon generation yields.
@@ -130,7 +131,7 @@
 	wanted_worker_running = FALSE
 
 /// Freeze standing clothing and body layers before yielding. Keep the target's visible headgear.
-/datum/controller/subsystem/crediticons/proc/make_wanted_portrait(mob/living/carbon/human/target, subject_name)
+/datum/controller/subsystem/crediticons/proc/make_wanted_portrait(mob/living/carbon/human/target)
 	var/static/list/excluded_layers = list(HANDS_LAYER, HANDS_BEHIND_LAYER, HANDCUFF_LAYER, LEGCUFF_LAYER, FIRE_LAYER, SUNDER_LAYER, HALO_LAYER, TURF_LAYER, DAMAGE_LAYER, ARM_DAMAGE_LAYER, LEG_DAMAGE_LAYER, MUTATIONS_LAYER, FRONT_MUTATIONS_LAYER, BLACK_ROT_LAYER, POTENCE_LAYER, JOYBRINGER_LAYER)
 	var/list/layers = list()
 	var/list/standing = target.overlays_standing
@@ -158,7 +159,7 @@
 				canvas.Blend(part, ICON_OVERLAY, overlay.pixel_x + 1, overlay.pixel_y + 1)
 		CHECK_TICK
 	// Use the same species-aware head crop as the credits, then trim the label space.
-	if(QDELETED(target) || target.real_name != subject_name)
+	if(QDELETED(target))
 		return
 	var/icon/portrait = crop_credit_headshot(canvas, target)
 	portrait.Crop(1, 49, 96, 96)

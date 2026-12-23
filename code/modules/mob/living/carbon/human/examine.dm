@@ -840,6 +840,13 @@
 	for(var/line in lines)
 		. += span_info(line)
 
+	if(istype(underwear, /obj/item/dildo) && (sexcon?.bottom_exposed || get_location_accessible(src, BODY_ZONE_PRECISE_GROIN)))
+		var/toy_description = "wearing \a [underwear]"
+		var/datum/mob_descriptor/penis/groin_descriptor = MOB_DESCRIPTOR(/datum/mob_descriptor/penis)
+		if(groin_descriptor.user_allows_descriptor_color(user))
+			toy_description = "<span style='color:[groin_descriptor.descriptor_color]'>[toy_description]</span>"
+		. += span_info("[m1] [toy_description].")
+
 	var/obj/item/bodypart/chest/pierced_chest = get_bodypart(BODY_ZONE_CHEST)
 	var/obj/item/chest_piercings/piercings = pierced_chest?.chest_piercings
 	if(piercings?.fitted_feature?.get_icon_cache_key(pierced_chest))
@@ -866,7 +873,7 @@
 		. += span_info(chastity_line)
 
 	// for underwears that don't cover from the rear, genital descriptions are still shown
-	if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN) && src.underwear)
+	if(underwear_covers_groin() && get_location_accessible(src, BODY_ZONE_PRECISE_GROIN))
 		//separate these conditions to not throw an error when no underwear is worn at all
 		var/obj/item/undies/garment = underwear
 		if(istype(garment) && user.InCone(src, turn(src.dir, 180)) && !garment.covers_rear)
@@ -1509,7 +1516,7 @@
 	var/bounty_outlaw = FALSE
 	var/bounty_heretic = FALSE
 	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
-		if(QDELETED(bounty) || bounty.target != real_name || bounty.recognition < required_recognition)
+		if(QDELETED(bounty) || !bounty.target || !bounty.matches_subject(real_name) || bounty.recognition < required_recognition)
 			continue
 		if(bounty.church_issued)
 			bounty_heretic = TRUE

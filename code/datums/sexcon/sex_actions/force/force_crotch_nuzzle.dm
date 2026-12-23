@@ -1,4 +1,5 @@
 /datum/sex_action/force_crotch_nuzzle
+	passive_user_parts = SEX_PART_COCK | SEX_PART_CUNT
 	name = "Force them to nuzzle"
 	require_grab = TRUE
 	stamina_cost = 1.0

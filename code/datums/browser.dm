@@ -1,3 +1,7 @@
+/// Wrap HTML fragments for browse(). Dream Seeker may display a leading <meta> tag as plain text.
+/proc/browser_html_document(body)
+	return "<html><head><meta charset='UTF-8'></head><body>[body]</body></html>"
+
 /datum/browser
 	var/mob/user
 	var/title

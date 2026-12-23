@@ -23,6 +23,9 @@
 	SIGNAL_HANDLER
 	update_action_buttons_icon()
 
+/mob/living/carbon/proc/underwear_covers_groin()
+	return istype(underwear, /obj/item/undies)
+
 /mob/living/carbon/proc/underwear_covers_breasts()
 	var/obj/item/undies/garment = underwear
 	return istype(garment) && garment.covers_breasts

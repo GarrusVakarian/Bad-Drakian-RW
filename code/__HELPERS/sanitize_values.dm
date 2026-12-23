@@ -44,6 +44,14 @@
 				return default
 	return default
 
+/// Change only the optional # prefix. Keep shorthand colors, casing and unset values intact.
+/proc/format_hex_color(color, include_hash = TRUE)
+	if(!istext(color) || !length(color))
+		return color
+	if(copytext(color, 1, 2) == "#")
+		return include_hash ? color : copytext(color, 2)
+	return include_hash ? "#[color]" : color
+
 /proc/sanitize_hexcolor(color, desired_format=6, include_crunch=0, default)
 	var/crunch = include_crunch ? "#" : ""
 	if(!istext(color))

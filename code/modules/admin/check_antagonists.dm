@@ -136,7 +136,7 @@
 	if(!SSticker.HasRoundStarted())
 		alert("The game hasn't started yet!")
 		return
-	var/list/dat = list("<html><head><title>Round Status</title></head><body><h1><B>Round Status</B></h1>")
+	var/list/dat = list("<html><head><meta charset='UTF-8'><title>Round Status</title></head><body><h1><B>Round Status</B></h1>")
 	dat += "<a href='?_src_=holder;[HrefToken()];gamemode_panel=1'>Gamemode Panel</a><br>"
 	dat += "Round Duration: <B>[DisplayTimeText(world.time - SSticker.round_start_time)]</B><BR>"
 	dat += "<BR>"
@@ -277,7 +277,7 @@
 
 	var/subclass_slots_display = subclass_slot_lines.Join("<br>")
 
-	var/list/dat = list("<html><head><title>Gnoll Information</title></head><body><h1><B>Gnoll Information</B></h1>")
+	var/list/dat = list("<html><head><meta charset='UTF-8'><title>Gnoll Information</title></head><body><h1><B>Gnoll Information</B></h1>")
 	dat += "<a href='?_src_=holder;[HrefToken()];check_hunted_targets=1'>Refresh</a><br>"
 	dat += "<br><b>Selection mode:</b> [active_source]"
 	dat += "<br><b>Gnoll spawning:</b> "

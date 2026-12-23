@@ -1,4 +1,5 @@
 /datum/sex_action/force_rimming
+	passive_user_parts = SEX_PART_ANUS
 	name = "Force them to rim you"
 	require_grab = TRUE
 	stamina_cost = 1.0

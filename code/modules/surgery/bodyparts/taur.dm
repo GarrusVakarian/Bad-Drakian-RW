@@ -580,7 +580,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 		if(marking?.taur_body_type != /obj/item/bodypart/taur/equine)
 			continue
 		var/icon/marking_icon = icon(marking.icon, marking.icon_state, dropped ? SOUTH : 0)
-		marking_icon.Blend("#[markings[marking_name]]", ICON_MULTIPLY)
+		marking_icon.Blend(format_hex_color(markings[marking_name]), ICON_MULTIPLY)
 		var/image/overlay = image(marking_icon)
 		overlay.pixel_x = offset_x
 		overlay.layer = -BODY_ADJ_LAYER + (marking.icon_state == "Hooves_markings" ? 0.2 : 0.1)
@@ -606,7 +606,11 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 		SSiconupdates.horse_cache_hits++
 		return result
 	SSiconupdates.horse_cache_misses++
-	result = icon(source_icon, state)
+	// Blood overlays use the default state. Mask a copy, never the original shared by wearers.
+	var/icon/blood_source
+	if(!state)
+		blood_source = SSiconupdates.blood_mask_sources[source_icon]
+	result = blood_source ? icon(blood_source) : icon(source_icon, state)
 	result.AddAlphaMask(get_north_clothing_mask(result.Width(), result.Height(), clothing_x, clothing_y))
 	variants[key] = result
 	trim_cache(variants, HORSE_CLOTHING_VARIANTS)

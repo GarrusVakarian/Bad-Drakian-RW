@@ -1,4 +1,5 @@
 /datum/sex_action/force_titjob
+	passive_target_parts = SEX_PART_COCK
 	reserve_user = SEX_PART_BREASTS
 	name = "Jerk them off with tits"
 	require_grab = TRUE

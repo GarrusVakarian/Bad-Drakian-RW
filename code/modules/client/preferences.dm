@@ -425,7 +425,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 	var/domhand = 2
 	var/nickname = "Please Change Me"
-	var/highlight_color = "#FF0000"
+	var/highlight_color = "FF0000"
 	var/datum/charflaw/charflaw
 	var/list/bounty_presets = list()
 	/// Invalidates preset dialogs when switching away from a character slot.
@@ -2878,7 +2878,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					return
 
 				if("voice")
-					var/new_voice = input(user, "Choose your character's voice color:", "Character Preference","#"+voice_color) as color|null
+					var/new_voice = input(user, "Choose your character's voice color:", "Character Preference", format_hex_color(voice_color)) as color|null
 					if(new_voice)
 						if(color_hex2num(new_voice) < 230)
 							to_chat(user, "<font color='red'>This voice color is too dark for mortals.</font>")
@@ -2973,7 +2973,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					preview_vocal_bark(user, bark_id, bark_speed, bark_pitch, bark_variance)
 
 				if("highlight_color")
-					var/new_color = color_pick_sanitized(user, "Choose your character's nickname highlight color:", "Character Preference","#"+highlight_color)
+					var/new_color = color_pick_sanitized(user, "Choose your character's nickname highlight color:", "Character Preference", format_hex_color(highlight_color || initial(highlight_color)))
 					if(new_color)
 						highlight_color = sanitize_hexcolor(new_color)
 
@@ -3672,13 +3672,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 				if("ambientocclusion")
 					ambientocclusion = !ambientocclusion
-					if(parent && parent.screen && parent.screen.len)
-						var/atom/movable/screen/plane_master/game_world/PM = locate(/atom/movable/screen/plane_master/game_world) in parent.screen
-						PM.backdrop(parent.mob)
-						PM = locate(/atom/movable/screen/plane_master/game_world_fov_hidden) in parent.screen
-						PM.backdrop(parent.mob)
-						PM = locate(/atom/movable/screen/plane_master/game_world_above) in parent.screen
-						PM.backdrop(parent.mob)
+					parent?.mob?.refresh_world_planes()
 
 				if("auto_fit_viewport")
 					auto_fit_viewport = !auto_fit_viewport

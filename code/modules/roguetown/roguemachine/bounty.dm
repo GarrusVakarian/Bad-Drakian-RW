@@ -6,8 +6,6 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 /datum/castifico_penance_record
 	var/subject_name
 	var/list/claimed_bounties = list()
-	var/list/public_wanted_crimes
-	var/list/hidden_wanted_crimes
 	var/paid_amount = 0
 	var/remaining_duration = 0
 	var/escaped = FALSE
@@ -20,8 +18,6 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 	if(subject_name && GLOB.castifico_penance_records[subject_name] == src)
 		GLOB.castifico_penance_records -= subject_name
 	claimed_bounties = null
-	public_wanted_crimes = null
-	hidden_wanted_crimes = null
 	active_collar = null
 	return ..()
 
@@ -29,14 +25,6 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 /datum/castifico_penance_record/proc/archive_bounties(list/bounties)
 	for(var/datum/bounty/claimed_bounty as anything in bounties)
 		claimed_bounties += claimed_bounty
-		if(claimed_bounty.target)
-			LAZYINITLIST(public_wanted_crimes)
-			if(claimed_bounty.reason)
-				public_wanted_crimes |= claimed_bounty.reason
-		else if(claimed_bounty.target_hidden)
-			LAZYINITLIST(hidden_wanted_crimes)
-			if(claimed_bounty.reason)
-				hidden_wanted_crimes |= claimed_bounty.reason
 		if(claimed_bounty.church_issued)
 			heretic_recognition = max(heretic_recognition, claimed_bounty.recognition)
 		else
@@ -89,6 +77,8 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 /datum/bounty
 	var/target
 	var/target_hidden
+	/// Private identity after surgery. Printed names and descriptions stay as issued.
+	var/claim_name
 	var/target_race
 	var/gender
 	var/target_body_type
@@ -114,9 +104,16 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 	var/church_issued = FALSE
 
 /datum/bounty/proc/matches_subject(subject_name)
+	if(claim_name)
+		return claim_name == subject_name
 	return subject_name && (target == subject_name || target_hidden == subject_name)
 
-/datum/bounty/proc/rename_subject(old_name, new_name)
+/datum/bounty/proc/rename_subject(old_name, new_name, preserve_notice = FALSE)
+	if(!matches_subject(old_name))
+		return
+	if(preserve_notice || claim_name)
+		claim_name = new_name
+		return
 	if(target == old_name)
 		target = new_name
 		banner = null

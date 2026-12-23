@@ -100,4 +100,7 @@
 		if(!announcement || (excluding_turf && get_dist(board, excluding_turf) <= 1))
 			continue
 		playsound(board, 'sound/ambience/noises/birds (7).ogg', 50, FALSE, -1)
-		board.visible_message(announcement)
+		// Nearby players can receive delivery alerts through walls.
+		for(var/mob/recipient in get_hearers_in_range(DEFAULT_MESSAGE_RANGE, board, RECURSIVE_CONTENTS_CLIENT_MOBS))
+			if(recipient.see_invisible >= board.invisibility)
+				recipient.show_message(announcement, MSG_VISUAL)
