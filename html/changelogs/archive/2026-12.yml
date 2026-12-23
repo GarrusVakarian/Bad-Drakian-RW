@@ -1688,6 +1688,8 @@
   - balance: lowered the durability of the paper fan down to 30 from 150.
   GarrusVakarian:
   - rscadd: Love potion in loadout.
+  JackSage:
+  - rscadd: Add lore descriptions for undermaiden, carriageman, and allfather
   _Rarity:
   - map: Fixed missing tavern area assignments on Smollhill.
   mypingishuge:
@@ -1747,3 +1749,16 @@
       caster to know the spell throughout the action.
   - qol: When the last row of the ERP panel has just one button, it now sits on the
       left instead of in the center.
+  - bugfix: Eclectic Ascendants can use Freeman's Tools and benefit from the People's
+      Banner when they know the corresponding miracle.
+  - bugfix: Removing gilded boots and amulets clears their bonuses. Dropping spare
+      gilded gear preserves the bonuses of worn gear.
+  - bugfix: Lover's Ruin heals Eclectic Ascendants who know it and invokes Baotha
+      when cast.
+  - bugfix: Revel in Slaughter and Persistence now increase pain and bleeding for
+      their intended durations and expire correctly when casts overlap.
+  - qol: Noticeboard alerts now reach you through walls within seven tiles.
+  - bugfix: Transformed familiars can receive nearby emotes and whispers, including
+      while held or equipped.
+  - bugfix: Deleting a familiar in item or wall form no longer tries to delete the
+      familiar twice.
