@@ -1,0 +1,4 @@
+author: "JackSage"
+delete-after: True
+changes:
+  - rscadd: "Add lore descriptions for undermaiden, carriageman, and allfather"
