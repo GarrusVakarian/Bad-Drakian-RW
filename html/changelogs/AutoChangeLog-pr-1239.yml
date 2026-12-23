@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "You can wear rope, leather and chain leashes in the bracer slot."
+  - bugfix: "Moving a leash between your hands and worn slots no longer briefly releases it."
+  - qol: "Smollhill’s stable leyline now sits on dry grass just off the cobbled path south of the town gate."
