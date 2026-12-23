@@ -66,7 +66,11 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 /// Keep the HUD copy in sync with invisibility changes during an active typing session.
 /mob/proc/set_mob_invisibility(new_invisibility)
 	var/was_hidden = invisibility > SEE_INVISIBLE_LIVING
+	if(invisibility == new_invisibility)
+		return
 	invisibility = new_invisibility
+	if(isturf(loc))
+		SEND_SIGNAL(loc, COMSIG_TURF_MOB_VISIBILITY_CHANGED)
 	if(typing_indicator_current && was_hidden != (invisibility > SEE_INVISIBLE_LIVING))
 		update_blind_typing_indicator(QDELETED(overhead_indicator_anchor) ? src : overhead_indicator_anchor)
 
