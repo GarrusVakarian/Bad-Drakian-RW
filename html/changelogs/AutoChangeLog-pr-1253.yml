@@ -1,0 +1,5 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Fixed accented characters displaying incorrectly in Notes, Memories, target lists and other browser windows."
+  - admin: "Fixed accented character names displaying incorrectly in the Player Panel and several other admin interfaces, including searches for accented names."
