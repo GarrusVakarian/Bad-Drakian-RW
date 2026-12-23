@@ -50,6 +50,11 @@
 		animate(src, alpha = initial(alpha), time = 0)
 	return ..()
 
+/mob/living/carbon/human/species/familiar/planar/local_chat_origin()
+	if(planar_shell && loc == planar_shell)
+		return get_turf(planar_shell) || src
+	return ..()
+
 /mob/living/carbon/human/species/familiar/planar/proc/enter_planar_shell(obj/shell)
 	if(stoneform || !isturf(loc) || QDELETED(shell) || planar_shell || pulledby || buckled)
 		return FALSE
@@ -65,6 +70,7 @@
 	if(loc != shell)
 		leave_planar_shell()
 		return FALSE
+	set_chat_container(shell)
 	reset_perspective(shell)
 	update_cone_show()
 	return TRUE
@@ -91,14 +97,23 @@
 	if(!shell)
 		return
 	planar_shell = null
+	// Forced movement may already have registered a new container.
+	if(GLOB.container_chat_anchors[src] == shell)
+		GLOB.container_chat_anchors -= src
+	if(overhead_indicator_anchor == shell)
+		set_overhead_indicator_anchor(null)
 	UnregisterSignal(shell, list(COMSIG_QDELETING, COMSIG_ITEM_BROKEN))
 	UnregisterSignal(src, list(COMSIG_LIVING_RESIST, COMSIG_MOVABLE_MOVED, COMSIG_MIND_TRANSFER, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH))
 	if(shell_added_godmode)
 		status_flags &= ~GODMODE
 	shell_added_godmode = FALSE
-	if(!QDELETED(src) && loc == shell)
-		var/turf/exit_turf = get_turf(shell) || shell_origin
-		forceMove(exit_turf)
+	if(loc == shell)
+		if(QDELETED(src))
+			// Deleting the shell also deletes its contents. Avoid deleting us twice.
+			moveToNullspace()
+		else
+			var/turf/exit_turf = get_turf(shell) || shell_origin
+			forceMove(exit_turf)
 	shell_origin = null
 	reset_perspective()
 	update_cone_show()
