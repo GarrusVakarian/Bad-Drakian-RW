@@ -308,14 +308,6 @@ GLOBAL_VAR_INIT(blood_sight_viewers, 0)
 			qdel(body.GetComponent(/datum/component/blood_glow))
 	owner = null
 
-/mob/living/proc/refresh_world_planes()
-	if(!hud_used)
-		return
-	for(var/planekey in GLOB.vampire_sight_capture_planes)
-		var/atom/movable/screen/plane_master/PM = hud_used.plane_masters?[planekey]
-		if(PM)
-			PM.backdrop(src)
-
 /datum/vampire_sight/proc/refresh_planes()
 	owner?.refresh_world_planes()
 
