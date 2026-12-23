@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - map: "Fixed missing tavern area assignments on Smollhill."
