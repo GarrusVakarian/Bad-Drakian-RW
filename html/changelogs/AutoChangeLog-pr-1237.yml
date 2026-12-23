@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Notorious Bounties now warn you about possible PvP above the Sign button."
