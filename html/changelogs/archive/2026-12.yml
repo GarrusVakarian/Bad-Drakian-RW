@@ -1682,3 +1682,6 @@
   - bugfix: Jumping over a lit hearth or wooden spit no longer sets you on fire.
   - code_imp: Reduced the cost of repeatedly drawing horse taur clothing.
   - admin: Added equipment and clothing render times to slow icon update logs.
+2026-12-23:
+  mypingishuge:
+  - bugfix: "The stat panel\u2019s Preferences tab now always shows a search bar."
