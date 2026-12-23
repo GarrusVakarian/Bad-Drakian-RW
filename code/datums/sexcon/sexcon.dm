@@ -2967,12 +2967,17 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	return slot
 
 /// Count reservations from both directions, including actions started by other partners.
-/datum/sex_controller/proc/panel_parts_available(parts, obj/item/required_item, datum/sex_controller/ignore, mob/living/carbon/human/partner, revalidating = FALSE)
+/datum/sex_controller/proc/panel_parts_available(parts, obj/item/required_item, datum/sex_controller/ignore, mob/living/carbon/human/partner, revalidating = FALSE, action_type)
 	if(!parts && !required_item)
 		return TRUE
 	var/occupied = SEX_PART_NULL
 	var/pintles = 0
 	var/ears = 0
+	// A toy needs a free ear even when a retained knot has no running action.
+	var/ear_toy = (parts & SEX_PART_EARS) && istype(required_item, /obj/item/dildo)
+	var/count_ear_knot = (parts & SEX_PART_EARS) && knotted_status == KNOTTED_AS_BTM && knotted_part_partner == SEX_PART_EARS
+	if(count_ear_knot && partner == knotted_owner && (action_type == /datum/sex_action/aural || action_type == /datum/sex_action/knot_grinding))
+		count_ear_knot = FALSE
 	var/hands_needed = 1 // Include the requested hand action.
 	// A running action and its retained tie share a slot. A new action with
 	// the same partner replaces that tie, and a double action replaces both.
@@ -3011,6 +3016,10 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 				tied_partners -= (slot.user == user ? slot.target : slot.user)
 		if(used & SEX_PART_EARS)
 			ears++
+			if(istype(slot.panel_item, /obj/item/dildo))
+				ear_toy = TRUE
+			else if(slot.current_action == /datum/sex_action/knot_grinding || (slot.user == knotted_owner && slot.current_action == /datum/sex_action/aural))
+				count_ear_knot = FALSE
 		if(used & PANEL_HAND)
 			hands_needed++
 		occupied |= used
@@ -3018,7 +3027,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return FALSE
 	if((parts & SEX_PART_COCK) && (pintles + length(tied_partners) + ((parts & PANEL_BOTH_PINTLES) ? 2 : 1) > (double_penis_type() ? 2 : 1)))
 		return FALSE
-	if((parts & SEX_PART_EARS) && ears >= 2)
+	if((parts & SEX_PART_EARS) && ears + (ear_toy && count_ear_knot) >= 2)
 		return FALSE
 	if(parts & PANEL_HAND)
 		// A grab counts as one usable hand only for panel actions.
@@ -3049,8 +3058,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(revalidating && (actor_parts != ignore.panel_user_parts || partner_parts != ignore.panel_target_parts))
 		return FALSE
 	if(user == partner)
-		return panel_parts_available(actor_parts, required_item, ignore, partner, revalidating)
-	return panel_parts_available(actor_parts & ~action.passive_user_parts, required_item, ignore, partner, revalidating) && partner.sexcon.panel_parts_available(partner_parts & ~action.passive_target_parts, required_item, ignore, user)
+		return panel_parts_available(actor_parts, required_item, ignore, partner, revalidating, action.type)
+	return panel_parts_available(actor_parts & ~action.passive_user_parts, required_item, ignore, partner, revalidating, action.type) && partner.sexcon.panel_parts_available(partner_parts & ~action.passive_target_parts, required_item, ignore, user, action_type = action.type)
 
 /datum/sex_controller/proc/reservation_still_valid(datum/sex_action/action)
 	return user.sexcon.can_reserve_action(action, target, src, revalidating = TRUE)
