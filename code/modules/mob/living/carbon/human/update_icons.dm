@@ -1696,7 +1696,7 @@ There are several things that need to be remembered:
 /mob/living/carbon/human/update_inv_pants()
 	queue_icon_update(PENDING_UPDATE_INV_PANTS)
 
-/mob/living/carbon/human/update_inv_pants_real()
+/mob/living/carbon/human/update_inv_pants_real(datum/controller/subsystem/processing/iconupdates/metrics)
 	// Fit shoes between fitted cosmetics (+0.002) and other outer garments (+0.01).
 	var/new_shoe_layer = SHOES_LAYER
 	var/obj/item/clothing/under/roguetown/pants = wear_pants
@@ -1713,7 +1713,10 @@ There are several things that need to be remembered:
 	if(shoe_layer != new_shoe_layer)
 		shoe_layer = new_shoe_layer
 		if(overlays_standing[SHOES_LAYER])
+			var/start_shoes = TICK_USAGE_REAL
 			update_inv_shoes_real()
+			if(metrics)
+				metrics.pants_shoes_ms = TICK_USAGE_TO_MS(start_shoes)
 
 	remove_overlay(PANTS_LAYER)
 	remove_overlay(LEGSLEEVE_LAYER)
@@ -1781,7 +1784,10 @@ There are several things that need to be remembered:
 				overlays_standing[LEGSLEEVE_LAYER] = sleeves
 
 	rebuild_obscured_flags()
+	var/start_body = TICK_USAGE_REAL
 	update_body()
+	if(metrics)
+		metrics.pants_body_ms = TICK_USAGE_TO_MS(start_body)
 	apply_overlay(PANTS_LAYER)
 	apply_overlay(LEGSLEEVE_LAYER)
 

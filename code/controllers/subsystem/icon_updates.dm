@@ -33,6 +33,13 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/horse_cache_misses = 0
 	var/horse_mask_ms = 0
 	var/hair_ms = 0
+	var/body_ms = 0
+	var/gloves_ms = 0
+	var/shoes_ms = 0
+	var/pants_ms = 0
+	var/pants_body_ms = 0
+	var/pants_shoes_ms = 0
+	var/vision_ms = 0
 	var/datum/clothing_render_times/armor_times = new
 	var/datum/clothing_render_times/shirt_times = new
 	var/armor_ms = 0
@@ -182,6 +189,15 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/list/details = list("species=[thing.dna?.species?.type]", "taur=[tail ? tail.type : "none"]")
 	if(flags & PENDING_UPDATE_HAIR)
 		details += "hair=[hair_ms]"
+	if(flags & PENDING_UPDATE_BODY)
+		details += "body=[body_ms]"
+	if(flags & PENDING_UPDATE_INV_GLOVES)
+		details += "gloves=[gloves_ms]"
+	if(flags & PENDING_UPDATE_INV_SHOES)
+		details += "shoes=[shoes_ms]"
+	if(flags & PENDING_UPDATE_INV_PANTS)
+		details += "pants=[pants_ms] (includes body=[pants_body_ms], shoe redraw=[pants_shoes_ms])"
+	details += "deferred vision=[vision_ms]"
 	if(flags & PENDING_UPDATE_INV_BELT)
 		details += "belt=[belt_ms]"
 	if(flags & PENDING_UPDATE_INV_BACK)
@@ -197,6 +213,12 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	if(ishuman(thing))
 		var/mob/living/carbon/human/H = thing
 		var/list/garments = list("armor" = H.wear_armor, "shirt" = H.wear_shirt, "cloak" = H.cloak, "backR" = H.backr, "backL" = H.backl, "belt" = H.belt)
+		if(flags & PENDING_UPDATE_INV_GLOVES)
+			garments["gloves"] = H.gloves
+		if(flags & PENDING_UPDATE_INV_SHOES)
+			garments["shoes"] = H.shoes
+		if(flags & PENDING_UPDATE_INV_PANTS)
+			garments["pants"] = H.wear_pants
 		if(flags & PENDING_UPDATE_INV_BELT)
 			garments["hipR"] = H.beltr
 			garments["hipL"] = H.beltl
