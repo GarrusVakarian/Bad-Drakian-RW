@@ -1287,75 +1287,71 @@
 	name = "ochre aril"
 	desc = "A blood-red seed that seems to pulse menacingly."
 	icon_state = "ochre"
-	effect_desc = "Return two nearby corpses in view from necra's embrace, at the cost of your own life."
-	mechanics_desc = "Only followers of Eora can use this sacrifice. Eat to attempt to revive up to two eligible corpses in sight within 7 tiles. Finding even one costs your life, even if revival fails. Those revived suffer Metabolic Acceleration."
+	effect_desc = "Return up to two souls from Necra's embrace at the cost of your own life."
+	mechanics_desc = "Only followers of Eora can make this sacrifice. Eat to revive up to two eligible corpses in sight within 7 tiles. Each needs a head, its own brain, a heart and a soul able to return. If at least one rises, you suffer fatal Wilting. If none rise, only the seed is lost. Those revived suffer Metabolic Acceleration for 15 minutes."
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/ochre/apply_effects(mob/living/carbon/eater)
-	if(ishuman(eater))
-		var/mob/living/carbon/human/H = eater
-		if(H.patron.type == /datum/patron/divine/eora)
-			var/list/mob/living/carbon/human/target_mobs = list()
+	if(!ishuman(eater) || eater.patron?.type != /datum/patron/divine/eora)
+		return
 
-			for(var/mob/living/carbon/human/target in view(7, H))
-				if(target_mobs.len >= 2)
-					break
-				if(target.stat != DEAD)
-					continue
-				if(!target.mind || !target.mind.active)
-					continue
-				if(HAS_TRAIT(target, TRAIT_NECRAS_VOW))
-					continue
-				if(HAS_TRAIT(target, TRAIT_DNR))
-					continue
-				if(target.mob_biotypes & MOB_UNDEAD)
-					continue
-				if(target.has_status_effect(/datum/status_effect/debuff/metabolic_acceleration))
-					continue
-				if(target.has_status_effect(/datum/status_effect/debuff/eoran_wilting))
-					continue
-
-				target_mobs += target
-
-			if(target_mobs.len > 0)
-				H.apply_status_effect(/datum/status_effect/debuff/eoran_wilting)
-				addtimer(CALLBACK(GLOBAL_PROC_REF(process_ochre_revivals), target_mobs), 0)
-
-	return ..()
-
-/proc/process_ochre_revivals(list/mob/living/carbon/human/targets_to_revive)
-	for(var/mob/living/carbon/human/target in targets_to_revive)
-		if(target.stat != DEAD)
+	var/revived = 0
+	for(var/mob/living/carbon/human/target in view(7, eater))
+		if(target == eater || QDELETED(target) || target.stat != DEAD || (target.mob_biotypes & MOB_UNDEAD))
 			continue
+		if(target.has_status_effect(/datum/status_effect/debuff/metabolic_acceleration) || target.has_status_effect(/datum/status_effect/debuff/eoran_wilting))
+			continue
+		// Check silently so the area scan doesn't disclose why individual souls cannot return.
+		if(!target.check_revive(null, allow_inactive_mind = TRUE))
+			continue
+		if(revive_ochre_target(target))
+			revived++
+			if(revived == 2)
+				break
 
-		INVOKE_ASYNC(GLOBAL_PROC_REF(revive_ochre_target), target)
-
-/proc/revive_ochre_target(mob/living/carbon/human/target)
-	if(QDELETED(target) || target.stat != DEAD)
-		return FALSE
-
-	var/mob/living/carbon/spirit/underworld_spirit = target.get_spirit()
-
-	// Perform revival
-	target.adjustOxyLoss(-target.getOxyLoss())
-	if(target.revive(full_heal = FALSE))
-		// Transfer ghost back to body (if they were ghosted)
-		if(underworld_spirit && underworld_spirit.mind) // Ensure spirit exists and has a mind
-			underworld_spirit.mind.transfer_to(target, TRUE) // Transfer mind back to the revived body
-			qdel(underworld_spirit) // Delete the spirit mob
-		else
-			target.grab_ghost(force = TRUE) // This attempts to grab a ghost even if they committed suicide.
-
-		target.emote("breathgasp")
-		target.Jitter(100)
-		target.update_body()
-		target.visible_message(span_notice("[target] is revived by divine magic!"), span_green("I awake from the void."))
-
-		ADD_TRAIT(target, TRAIT_IWASREVIVED, "ochre_aril")
-		target.apply_status_effect(/datum/status_effect/debuff/metabolic_acceleration)
-		return TRUE
+	if(revived)
+		eater.apply_status_effect(/datum/status_effect/debuff/eoran_wilting)
 	else
-		target.visible_message(span_warning("The magic falters, and nothing happens."))
+		to_chat(eater, span_warning("No soul answers Eora's call. My life is spared."))
+
+/obj/item/reagent_containers/food/snacks/eoran_aril/ochre/proc/revive_ochre_target(mob/living/carbon/human/target)
+	// Ghosting clears mind.active. Only accept an absent soul if it can actually return.
+	var/mob/living/carbon/spirit/spirit
+	var/mob/dead/observer/ghost
+	if(!target.mind.active || target.last_logout_time)
+		if(target.key || target.mind.current != target)
+			return FALSE
+		ghost = target.get_ghost(ghosts_with_clients = TRUE)
+		if(!ghost?.client)
+			spirit = target.get_spirit()
+			if(!spirit?.client || !spirit.mind)
+				return FALSE
+
+	var/oxygen_loss = target.getOxyLoss()
+	if(oxygen_loss)
+		target.setOxyLoss(0)
+	if(!target.revive(full_heal = FALSE))
+		if(oxygen_loss && !QDELETED(target))
+			target.setOxyLoss(oxygen_loss)
 		return FALSE
+
+	var/datum/antagonist/zombie/pending_rise = target.mind?.has_antag_datum(/datum/antagonist/zombie)
+	if(pending_rise && !pending_rise.has_turned && pending_rise.deadite_body_ref?.resolve() == target)
+		cancel_deadite_rise(target)
+	if(spirit)
+		var/client/soul = spirit.client
+		spirit.mind.transfer_to(target, TRUE)
+		if(target.client == soul)
+			qdel(spirit)
+	else if(ghost)
+		ghost.reenter_corpse()
+
+	target.emote("breathgasp")
+	target.Jitter(100)
+	target.update_body()
+	target.visible_message(span_notice("[target] is revived by divine magic!"), span_green("I awake from the void."))
+	ADD_TRAIT(target, TRAIT_IWASREVIVED, "ochre_aril")
+	target.apply_status_effect(/datum/status_effect/debuff/metabolic_acceleration)
+	return TRUE
 
 //This is meant to be given guaranteed with T4 pommes for priests but given we don't have eoran priests yet I will implement this when we do.
 /obj/item/reagent_containers/lux/eoran_aril
