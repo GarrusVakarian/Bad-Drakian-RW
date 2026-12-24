@@ -669,8 +669,34 @@
 	buckle_requires_restraints = 1
 	buckle_blocks_spells = TRUE
 
-/obj/structure/table/optable/Initialize(mapload)
-	. = ..()
+/obj/structure/table/optable/should_click_on_mouse_up(atom/original_object)
+	if(!isliving(usr) || !isliving(original_object) || original_object == usr || original_object == usr.pulling)
+		return ..()
+	if(usr.atkswinging == "middle" || !original_object.Adjacent(usr) || !Adjacent(usr))
+		return ..()
+	usr.atkswinging = null
+	return FALSE
+
+/obj/structure/table/optable/mouse_buckle_handling(mob/living/patient, mob/living/user)
+	if(!istype(patient) || !istype(user) || patient == user || user.pulling == patient || (patient.loc == loc && patient.restrained()))
+		return ..()
+	if(!can_drag_patient(patient, user))
+		return FALSE
+	patient.visible_message(span_notice("[user] begins to place [patient] onto [src]..."), \
+		span_danger("[user] begins to place me onto [src]..."))
+	if(!do_after(user, 3.5 SECONDS, target = patient) || QDELETED(src) || !can_drag_patient(patient, user))
+		return FALSE
+	tableplace(user, patient)
+	return TRUE
+
+/obj/structure/table/optable/proc/can_drag_patient(mob/living/patient, mob/living/user)
+	if(QDELETED(patient) || QDELETED(user) || !isturf(loc) || !isturf(patient.loc) || !isturf(user.loc))
+		return FALSE
+	if(user.incapacitated() || !Adjacent(user) || !patient.Adjacent(user) || has_buckled_mobs())
+		return FALSE
+	if(patient.anchored || patient.buckled || patient.has_buckled_mobs() || patient.pulledby || patient.incorporeal_move)
+		return FALSE
+	return patient.can_buckle()
 
 /obj/structure/table/optable/tablepush(mob/living/user, mob/living/pushed_mob)
 	pushed_mob.forceMove(loc)
