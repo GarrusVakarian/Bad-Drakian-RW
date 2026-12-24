@@ -57,7 +57,7 @@
 	. = ..()
 	. += span_info("Click with this held in your active hand on a spear that's on a table to turn it into a fire lance.")
 
-/obj/item/firelance_barrel/proc/get_firelance_type(obj/item/rogueweapon/spear/target)
+/obj/item/firelance_barrel/proc/get_firelance_type(obj/item/rogueweapon/target)
 	var/static/list/spear_to_firelance = list(
 		/obj/item/rogueweapon/spear = /obj/item/rogueweapon/spear/firelance,
 		/obj/item/rogueweapon/spear/stone = /obj/item/rogueweapon/spear/stone/firelance,
@@ -68,51 +68,59 @@
 		/obj/item/rogueweapon/spear/silver = /obj/item/rogueweapon/spear/silver/firelance,
 		/obj/item/rogueweapon/spear/blacksteel = /obj/item/rogueweapon/spear/blacksteel/firelance,
 		/obj/item/rogueweapon/spear/partizan = /obj/item/rogueweapon/spear/partizan/firelance,
+		/obj/item/rogueweapon/spear/ancient/decrepit/scrap = /obj/item/rogueweapon/spear/ancient/decrepit/scrap/firelance,
+		/obj/item/rogueweapon/spear/militia = /obj/item/rogueweapon/spear/militia/firelance,
+		/obj/item/rogueweapon/mace/goden = /obj/item/rogueweapon/mace/goden/firelance,
 	)
 	return spear_to_firelance[target.type]
 
 /obj/item/firelance_barrel/pre_attack(atom/target, mob/living/user, params)
 	if(..())
 		return TRUE
-	if(!istype(target, /obj/item/rogueweapon/spear))
+	if(!istype(target, /obj/item/rogueweapon))
 		return FALSE
-	var/obj/item/rogueweapon/spear/spear = target
-	var/firelance_type = get_firelance_type(spear)
+	var/obj/item/rogueweapon/weapon = target
+	var/firelance_type = get_firelance_type(weapon)
 	if(!firelance_type)
-		to_chat(user, span_warning("I can't fit this [src] onto [spear]."))
+		to_chat(user, span_warning("I can't fit this [src] onto [weapon]."))
 		return TRUE
-	if(!spear.ontable())
-		to_chat(user, span_warning("I need to place [spear] on a table first."))
+	if(!weapon.ontable())
+		to_chat(user, span_warning("I need to place [weapon] on a table first."))
 		return TRUE
-	if(spear.obj_broken)
-		to_chat(user, span_warning("[spear] is too broken to attach this [src] to."))
+	if(weapon.obj_broken)
+		to_chat(user, span_warning("[weapon] is too broken to attach this [src] to."))
 		return TRUE
-	user.visible_message(span_notice("[user] begins tying the [src] onto [spear]..."), span_notice("I begin tying the [src] onto [spear]..."))
-	playsound(spear, 'sound/foley/Building-01.ogg', 80, TRUE)
-	if(!do_after(user, 3 SECONDS, target = spear))
+	var/datum/component/ignitable/ign = weapon.GetComponent(/datum/component/ignitable)
+	if(ign?.is_active)
+		to_chat(user, span_warning("I can't fasten blastpowder onto a burning [weapon]!"))
 		return TRUE
-	if(QDELETED(src) || QDELETED(spear) || QDELETED(user) || !spear.ontable() || spear.obj_broken || user.get_active_held_item() != src)
+	user.visible_message(span_notice("[user] begins tying the [src] onto [weapon]..."), span_notice("I begin tying the [src] onto [weapon]..."))
+	playsound(weapon, 'sound/foley/Building-01.ogg', 80, TRUE)
+	if(!do_after(user, 3 SECONDS, target = weapon))
 		return TRUE
-	var/obj/item/rogueweapon/spear/lance = new firelance_type(spear.loc)
-	lance.pixel_x = spear.pixel_x
-	lance.pixel_y = spear.pixel_y
+	ign = weapon.GetComponent(/datum/component/ignitable)
+	if(QDELETED(src) || QDELETED(weapon) || QDELETED(user) || !weapon.ontable() || weapon.obj_broken || ign?.is_active || user.get_active_held_item() != src)
+		return TRUE
+	var/obj/item/rogueweapon/lance = new firelance_type(weapon.loc)
+	lance.pixel_x = weapon.pixel_x
+	lance.pixel_y = weapon.pixel_y
 	var/datum/component/firelance/comp = lance.GetComponent(/datum/component/firelance)
-	comp?.attach_from_spear(spear)
+	comp?.attach_from_spear(weapon)
 	playsound(lance, 'sound/foley/Building-01.ogg', 100, TRUE)
-	user.visible_message(span_notice("[user] finishes tying the [src] onto [spear], crafting \a [lance]."), span_notice("I finish tying the [src] onto [spear], crafting \a [lance]."))
+	user.visible_message(span_notice("[user] finishes tying the [src] onto [weapon], crafting \a [lance]."), span_notice("I finish tying the [src] onto [weapon], crafting \a [lance]."))
 	qdel(src)
 	return TRUE
 
 /datum/component/firelance
 	var/original_spear_type
-	var/obj/item/rogueweapon/spear/original_spear
+	var/obj/item/rogueweapon/original_spear
 	var/firing = FALSE
 
 /datum/component/firelance/Initialize(spear_type)
-	if(!istype(parent, /obj/item/rogueweapon/spear))
+	if(!istype(parent, /obj/item/rogueweapon))
 		return COMPONENT_INCOMPATIBLE
 	original_spear_type = spear_type
-	var/obj/item/rogueweapon/spear/lance = parent
+	var/obj/item/rogueweapon/lance = parent
 	lance.trigger_guard = TRIGGER_GUARD_NORMAL
 
 /datum/component/firelance/RegisterWithParent()
@@ -133,16 +141,21 @@
 	SIGNAL_HANDLER
 	examine_list += span_notice("A loaded fire lance barrel is tied below the spear head. Wield it in two hands to fire it.")
 
-/datum/component/firelance/proc/attach_from_spear(obj/item/rogueweapon/spear/source_spear)
-	var/obj/item/rogueweapon/spear/lance = parent
+/datum/component/firelance/proc/attach_from_spear(obj/item/rogueweapon/source_spear)
+	var/obj/item/rogueweapon/lance = parent
 	var/datum/component/silverbless/src_bless = source_spear.GetComponent(/datum/component/silverbless)
 	var/datum/component/silverbless/lance_bless = lance.GetComponent(/datum/component/silverbless)
 	if(src_bless?.is_blessed && lance_bless && !lance_bless.is_blessed)
 		lance_bless.apply_bless(src_bless.is_blessed)
-	var/base_name = trim(replacetext(source_spear.name, " spear", ""))
-	if(cmptext(base_name, "spear"))
-		base_name = ""
-	lance.name = length(base_name) ? "[base_name] fire lance" : "fire lance"
+	var/base_default = initial(source_spear.name)
+	var/lance_default = initial(lance.name)
+	if(findtext(source_spear.name, base_default))
+		lance.name = trim(replacetext(source_spear.name, base_default, lance_default))
+	else
+		var/base_name = trim(replacetext(source_spear.name, " spear", ""))
+		if(cmptext(base_name, "spear"))
+			base_name = ""
+		lance.name = length(base_name) ? "[base_name] fire lance" : "fire lance"
 	lance.max_integrity = source_spear.max_integrity
 	lance.obj_integrity = CLAMP(source_spear.obj_integrity, 0, lance.max_integrity)
 	lance.max_blade_int = source_spear.max_blade_int
@@ -182,7 +195,7 @@
 	fire_lance_attack(target, user, FALSE, click_parameters)
 
 /datum/component/firelance/proc/fire_lance_attack(atom/target, mob/living/user, proximity_flag, params)
-	var/obj/item/rogueweapon/spear/lance = parent
+	var/obj/item/rogueweapon/lance = parent
 	if(!target || QDELETED(lance) || QDELETED(user) || firing)
 		return
 	if(!lance.wielded)
@@ -213,7 +226,7 @@
 	addtimer(CALLBACK(src, PROC_REF(discharge_fire_lance), target, fallback_turf, user, params, released_spread), rand(10, 20))
 
 /datum/component/firelance/proc/discharge_fire_lance(atom/target, turf/fallback_turf, mob/living/user, params, released_spread)
-	var/obj/item/rogueweapon/spear/lance = parent
+	var/obj/item/rogueweapon/lance = parent
 	if(QDELETED(lance) || QDELETED(user))
 		firing = FALSE
 		return
@@ -253,7 +266,7 @@
 		if(!M.stat)
 			shake_camera(M, 3, 1)
 	var/lance_name = lance.name
-	var/obj/item/rogueweapon/spear/reverted_spear = revert_to_spear(user)
+	var/obj/item/rogueweapon/reverted_spear = revert_to_spear(user)
 	var/accident_chance = 0
 	var/firearm_skill = user.get_skill_level(/datum/skill/combat/firearms)
 	var/turf/knockback = get_ranged_target_turf(user, turn(user.dir, 180), rand(1, 2))
@@ -283,11 +296,11 @@
 			user.Immobilize(30)
 
 /datum/component/firelance/proc/revert_to_spear(mob/living/user)
-	var/obj/item/rogueweapon/spear/lance = parent
+	var/obj/item/rogueweapon/lance = parent
 	var/turf/fallback_turf = get_turf(lance)
 	var/hand_index = user ? user.get_held_index_of_item(lance) : null
 	var/was_wielded = lance.wielded
-	var/obj/item/rogueweapon/spear/spear = original_spear
+	var/obj/item/rogueweapon/spear = original_spear
 	original_spear = null
 	if(!spear || QDELETED(spear))
 		spear = new original_spear_type(fallback_turf)
@@ -424,3 +437,42 @@
 /obj/item/rogueweapon/spear/partizan/firelance/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/firelance, /obj/item/rogueweapon/spear/partizan)
+
+/obj/item/rogueweapon/spear/ancient/decrepit/scrap/firelance
+	name = "scrap fire lance"
+	desc = "An ancient scrap spear with a fire lance barrel tied below the spear head."
+	icon = 'icons/roguetown/weapons/firelances64.dmi'
+	icon_state = "scrap_ancient_spearfirelance"
+	gripped_intents = list(SPEAR_THRUST, SPEAR_CUT, SPEAR_BASH, /datum/intent/shoot/firelance)
+
+/obj/item/rogueweapon/spear/ancient/decrepit/scrap/firelance/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/firelance, /obj/item/rogueweapon/spear/ancient/decrepit/scrap)
+
+/obj/item/rogueweapon/spear/militia/firelance
+	name = "farmer's fire lance"
+	desc = "A militia spear with a fire lance tube tied onto the side of the pole, just below the prongs."
+	icon = 'icons/roguetown/weapons/firelances64.dmi'
+	icon_state = "peasantwarspearfirelance"
+	gripped_intents = list(SPEAR_THRUST, SPEAR_CUT, SPEAR_BASH, /datum/intent/shoot/firelance)
+	is_loaded = TRUE
+
+/obj/item/rogueweapon/spear/militia/firelance/ComponentInitialize()
+	return
+
+/obj/item/rogueweapon/spear/militia/firelance/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/firelance, /obj/item/rogueweapon/spear/militia)
+
+/obj/item/rogueweapon/mace/goden/firelance
+	name = "goedendag fire lance"
+	desc = "A spiked goedendag with a fire lance barrel tied below the spear head."
+	icon = 'icons/roguetown/weapons/firelances64.dmi'
+	icon_state = "goedendagfirelance"
+	gripped_intents = list(/datum/intent/mace/strike/goden, /datum/intent/mace/smash/goden, /datum/intent/mace/rangedthrust, /datum/intent/shoot/firelance)
+	alt_intents = list(/datum/intent/effect/daze)
+	isaltgripsharp = TRUE
+
+/obj/item/rogueweapon/mace/goden/firelance/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/firelance, /obj/item/rogueweapon/mace/goden)

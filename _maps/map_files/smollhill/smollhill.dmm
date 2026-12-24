@@ -48186,6 +48186,9 @@
 /obj/item/signal_flare,
 /obj/item/signal_flare,
 /obj/item/signal_flare,
+/obj/item/firelance_barrel,
+/obj/item/firelance_barrel,
+/obj/item/firelance_barrel,
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/cell/warden)
 "vMG" = (
