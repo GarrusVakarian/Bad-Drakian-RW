@@ -133,10 +133,9 @@
 	display_category = ITEM_CAT_ARMOR_MASKS
 
 /datum/anvil_recipe/kazengunite/steelfan
-	name = "Steel Fan (+1 Steel)"
+	name = "Steel Fan"
 	appro_skill = /datum/skill/craft/weaponsmithing
 	i_type = "Weapons"
-	additional_items = list(/obj/item/ingot/steel)
 	created_item = /obj/item/rogueweapon/shield/paperfan/steelfan
 	display_category = ITEM_CAT_WEAPONS_SHIELDS
 

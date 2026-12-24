@@ -1358,6 +1358,7 @@
 #include "code\game\objects\items\rogueweapons\ranged\firearms\blunderbuss.dm"
 #include "code\game\objects\items\rogueweapons\ranged\firearms\firearm_ammo.dm"
 #include "code\game\objects\items\rogueweapons\ranged\firearms\firearm_base.dm"
+#include "code\game\objects\items\rogueweapons\ranged\firearms\firelance.dm"
 #include "code\game\objects\items\rogueweapons\ranged\firearms\handgonne.dm"
 #include "code\game\objects\items\rogueweapons\stationary\_bombard_helpers.dm"
 #include "code\game\objects\items\rogueweapons\stationary\bombard.dm"
