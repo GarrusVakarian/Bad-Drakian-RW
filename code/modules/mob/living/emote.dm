@@ -1375,9 +1375,15 @@
 	key = "hmph"
 	key_third_person = "hmphs"
 	message = "hmphs."
-	message_muffled = "makes a muffled sneeze."
+	message_muffled = "makes a muffled hmph."
 	emote_type = EMOTE_AUDIBLE
 	show_runechat = TRUE
+
+/mob/living/carbon/human/verb/emote_hmph()
+	set name = "Hmph"
+	set category = "Noises"
+
+	emote("hmph", intentional = TRUE)
 
 /datum/emote/living/shh
 	key = "shh"
