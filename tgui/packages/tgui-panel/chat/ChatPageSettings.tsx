@@ -4,6 +4,7 @@
  * @license MIT
  */
 
+import { useDispatch, useSelector } from 'tgui/backend';
 import {
   Button,
   Collapsible,
@@ -13,7 +14,6 @@ import {
   Stack,
 } from 'tgui-core/components';
 
-import { useDispatch, useSelector } from '../panelStore';
 import {
   moveChatPageLeft,
   moveChatPageRight,

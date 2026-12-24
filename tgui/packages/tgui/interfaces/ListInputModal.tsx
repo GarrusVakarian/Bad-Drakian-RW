@@ -504,7 +504,7 @@ const ListDisplay = (props) => {
             id={index}
             key={key}
             onClick={() => onClick(index)}
-            {...{ onFocus: () => onClick(index) }}
+            onFocus={() => onClick(index)}
             onDoubleClick={(event) => {
               event.preventDefault();
               if (onSubmit) {

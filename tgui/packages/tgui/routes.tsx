@@ -4,10 +4,8 @@
  * @license MIT
  */
 
-import { useAtomValue } from 'jotai';
-
-import { KitchenSink } from './debug/KitchenSink';
-import { backendStateAtom } from './events/store';
+import { useBackend } from './backend';
+import { useDebug } from './debug';
 import { LoadingScreen } from './interfaces/common/LoadingScreen';
 import { Window } from './layouts';
 
@@ -53,28 +51,26 @@ function RefreshingWindow() {
   );
 }
 
-/** Renders the interface named by the backend config */
-export function RoutedComponent() {
-  const { suspended, config, debug } = useAtomValue(backendStateAtom);
+// Get the component for the current route
+export function getRoutedComponent() {
+  const { suspended, config } = useBackend();
+  const { kitchenSink = false } = useDebug();
 
   if (suspended) {
-    return <SuspendedWindow />;
+    return SuspendedWindow;
   }
   if (config?.refreshing) {
-    return <RefreshingWindow />;
+    return RefreshingWindow;
   }
 
   if (process.env.NODE_ENV !== 'production') {
-    if (debug.kitchenSink) {
-      return <KitchenSink />;
+    // Show a kitchen sink
+    if (kitchenSink) {
+      return require('./debug').KitchenSink;
     }
   }
 
-  const Component = getRoutedComponent(config?.interface?.name);
-  return <Component />;
-}
-
-function getRoutedComponent(name: string) {
+  const name = config?.interface?.name;
   const interfacePathBuilders = [
     (name: string) => `./${name}.tsx`,
     (name: string) => `./${name}.jsx`,

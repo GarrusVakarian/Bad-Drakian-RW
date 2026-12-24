@@ -4,9 +4,6 @@
  * @license MIT
  */
 
-import { useAtomValue } from 'jotai';
-import { KitchenSink } from 'tgui/debug/KitchenSink';
-import { kitchenSinkAtom, store } from 'tgui/events/store';
 import { Pane } from 'tgui/layouts';
 import { Button, Section, Stack } from 'tgui-core/components';
 
@@ -22,9 +19,10 @@ export const Panel = (props) => {
   const audio = useAudio();
   const settings = useSettings();
   const game = useGame();
-  const kitchenSink = useAtomValue(kitchenSinkAtom, { store });
   if (process.env.NODE_ENV !== 'production') {
-    if (kitchenSink) {
+    const { useDebug, KitchenSink } = require('tgui/debug');
+    const debug = useDebug();
+    if (debug.kitchenSink) {
       return <KitchenSink panel />;
     }
   }

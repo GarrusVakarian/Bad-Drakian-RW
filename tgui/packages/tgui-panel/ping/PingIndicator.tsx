@@ -4,11 +4,11 @@
  * @license MIT
  */
 
+import { useSelector } from 'tgui/backend';
 import { Color } from 'tgui-core/color';
 import { Box } from 'tgui-core/components';
 import { toFixed } from 'tgui-core/math';
 
-import { useSelector } from '../panelStore';
 import { selectPing } from './selectors';
 
 export const PingIndicator = (props) => {

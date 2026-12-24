@@ -4,9 +4,9 @@
  * @license MIT
  */
 
+import { useDispatch, useSelector } from 'tgui/backend';
 import { Box, Button, Stack, Tabs } from 'tgui-core/components';
 
-import { useDispatch, useSelector } from '../panelStore';
 import { openChatSettings } from '../settings/actions';
 import { addChatPage, changeChatPage } from './actions';
 import { selectChatPages, selectCurrentChatPage } from './selectors';

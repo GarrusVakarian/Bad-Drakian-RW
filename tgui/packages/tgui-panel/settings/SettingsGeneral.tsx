@@ -6,6 +6,7 @@ import {
   type StorageImplementation,
 } from 'common/storage';
 import { useEffect, useState } from 'react';
+import { useDispatch, useSelector } from 'tgui/backend';
 import {
   Box,
   Button,
@@ -22,7 +23,6 @@ import {
 import { toFixed } from 'tgui-core/math';
 
 import { clearChat, saveChatToDisk } from '../chat/actions';
-import { useDispatch, useSelector } from '../panelStore';
 import { exportSettings, updateSettings } from './actions';
 import { FONTS } from './constants';
 import { selectSettings } from './selectors';

@@ -4,11 +4,11 @@
  * @license MIT
  */
 
-import { useAtomValue } from 'jotai';
 import { Box } from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
-import { debugLayoutAtom } from '../events/store';
+import { useBackend } from '../backend';
+import { useDebug } from '../debug';
 import { Layout } from './Layout';
 
 type BoxProps = React.ComponentProps<typeof Box>;
@@ -20,12 +20,13 @@ type Props = Partial<{
 
 export function Pane(props: Props) {
   const { theme, children, className, ...rest } = props;
-  const debugLayout = useAtomValue(debugLayoutAtom);
+  const { suspended } = useBackend();
+  const { debugLayout = false } = useDebug();
 
   return (
     <Layout className={classes(['Window', className])} theme={theme} {...rest}>
       <Box fillPositionedParent className={debugLayout && 'debug-layout'}>
-        {children}
+        {!suspended && children}
       </Box>
     </Layout>
   );

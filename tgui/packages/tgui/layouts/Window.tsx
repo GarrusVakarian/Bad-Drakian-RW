@@ -17,7 +17,15 @@ import { UI_DISABLED, UI_INTERACTIVE } from 'tgui-core/constants';
 import { type BooleanLike, classes } from 'tgui-core/react';
 import { decodeHtmlEntities } from 'tgui-core/string';
 
-import { useBackend } from '../backend';
+import {
+  backendSuspendStart,
+  backendWindowGeometryReady,
+  globalStore,
+  selectBackend,
+  useBackend,
+  waitsForWindowGeometry,
+} from '../backend';
+import { useDebug } from '../debug/hooks';
 import {
   dragStartHandler,
   recallWindowGeometry,
@@ -25,12 +33,6 @@ import {
   setWindowKey,
   watchPopupWorkArea,
 } from '../drag';
-import { suspendStart } from '../events/handlers/suspense';
-import {
-  waitsForWindowGeometry,
-  windowGeometryReady,
-} from '../events/handlers/update';
-import { backendStateAtom, store } from '../events/store';
 import { createLogger } from '../logging';
 import { Layout } from './Layout';
 import { TitleBar } from './TitleBar';
@@ -66,7 +68,8 @@ export const Window = (props: Props) => {
     onBeforeClose,
   } = props;
 
-  const { config, suspended, windowSession, debug } = useBackend();
+  const { config, suspended, windowSession } = useBackend();
+  const { debugLayout = false } = useDebug();
   const [isReadyToRender, setIsReadyToRender] = useState(false);
 
   // We need to set the window to be invisible before we can set its geometry
@@ -78,10 +81,10 @@ export const Window = (props: Props) => {
     setIsReadyToRender(true);
   }, []);
 
-  const scale = config.window?.scale;
+  const { scale } = config.window;
   const waitForGeometry = waitsForWindowGeometry(config.interface?.name);
   const gallerySession = waitForGeometry ? windowSession : undefined;
-  const galleryKey = waitForGeometry ? config.window?.key : undefined;
+  const galleryKey = waitForGeometry ? config.window.key : undefined;
 
   useEffect(() => {
     if (!suspended && isReadyToRender) {
@@ -103,7 +106,7 @@ export const Window = (props: Props) => {
       let stopWatchingWorkArea: (() => void) | undefined;
       let revealTimer: ReturnType<typeof setTimeout> | undefined;
       const isCurrent = () => {
-        const current = store.get(backendStateAtom);
+        const current = selectBackend(globalStore.getState());
         return (
           active &&
           !current.suspended &&
@@ -128,7 +131,7 @@ export const Window = (props: Props) => {
             if (isCurrent()) {
               revealTimer = setTimeout(() => {
                 if (isCurrent()) {
-                  windowGeometryReady();
+                  globalStore.dispatch(backendWindowGeometryReady());
                   if (fitWorkArea) {
                     stopWatchingWorkArea = watchPopupWorkArea(
                       isCurrent,
@@ -164,6 +167,7 @@ export const Window = (props: Props) => {
     fitWorkArea,
   ]);
 
+  const dispatch = globalStore.dispatch;
   const fancy = config.window?.fancy;
 
   // Determine when to show dimmer
@@ -182,18 +186,13 @@ export const Window = (props: Props) => {
         onClose={() => {
           logger.log('pressed close');
           onBeforeClose?.();
-          suspendStart();
+          dispatch(backendSuspendStart());
         }}
         canClose={canClose}
       >
         {buttons}
       </TitleBar>
-      <div
-        className={classes([
-          'Window__rest',
-          debug.debugLayout && 'debug-layout',
-        ])}
-      >
+      <div className={classes(['Window__rest', debugLayout && 'debug-layout'])}>
         {!suspended && children}
         {showDimmer && <div className="Window__dimmer" />}
       </div>
