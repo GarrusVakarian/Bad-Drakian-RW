@@ -263,7 +263,7 @@ SUBSYSTEM_DEF(vote)
 			SEND_SOUND(new_voter, sound(to_vote.vote_sound, volume = vote_volume))
 
 		if(initialized && new_voter.prefs?.voting_popup)
-			INVOKE_ASYNC(src, TYPE_PROC_REF(/datum/controller/subsystem/vote, ui_interact), new_voter.mob)
+			INVOKE_ASYNC(src, TYPE_PROC_REF(/datum/controller/subsystem/vote, ui_interact), new_voter.mob, null, TRUE)
 
 	return TRUE
 
@@ -310,13 +310,14 @@ SUBSYSTEM_DEF(vote)
 /datum/controller/subsystem/vote/ui_state()
 	return GLOB.always_state
 
-/datum/controller/subsystem/vote/ui_interact(mob/user, datum/tgui/ui)
+/datum/controller/subsystem/vote/ui_interact(mob/user, datum/tgui/ui, automatic_popup = FALSE)
 	// Tracks who is currently voting
 	voting |= user.client?.ckey
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
 		ui = new(user, src, "VotePanel")
-		ui.open()
+		// A separate native window takes focus and moves the chat caret to the end.
+		ui.open(automatic_popup ? "vote_popup" : null)
 
 /datum/controller/subsystem/vote/ui_data(mob/user)
 	var/list/data = list()
@@ -378,6 +379,8 @@ SUBSYSTEM_DEF(vote)
 /datum/controller/subsystem/vote/ui_static_data(mob/user)
 	var/list/data = list()
 	data["VoteCD"] = CONFIG_GET(number/vote_delay)
+	if(isnewplayer(user) && !SSticker.HasRoundStarted())
+		data["lobbyWindow"] = "lobby_window"
 	return data
 
 /datum/controller/subsystem/vote/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)

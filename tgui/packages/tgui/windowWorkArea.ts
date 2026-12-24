@@ -143,6 +143,30 @@ export const placeBeside = (
   return window;
 };
 
+/** Keep an embedded panel inside the game, beside a native window if it covers the center. */
+export const embeddedPanelPlacement = (
+  gameWidth: number,
+  panelWidth: number,
+  minimumWidth: number,
+  anchorLeft: number,
+  anchorWidth: number,
+) => {
+  const center = Math.floor((gameWidth - panelWidth) / 2);
+  const spaceRight = gameWidth - anchorLeft - anchorWidth;
+  if (anchorLeft >= center + panelWidth || spaceRight >= gameWidth - center) {
+    return { left: center, width: panelWidth };
+  }
+  // If neither side fits, keep the right-hand buttons clear where possible.
+  const useRight =
+    spaceRight >= panelWidth ||
+    spaceRight >= anchorLeft ||
+    (anchorLeft < minimumWidth && spaceRight >= minimumWidth / 2);
+  const space = useRight ? spaceRight : anchorLeft;
+  const width = Math.min(panelWidth, Math.max(minimumWidth, space));
+  const left = useRight ? gameWidth - space : space - width;
+  return { left: Math.max(0, Math.min(left, gameWidth - width)), width };
+};
+
 export const readWorkArea = (
   screen: Pick<Screen, 'availWidth' | 'availHeight'> & {
     availLeft?: number;
