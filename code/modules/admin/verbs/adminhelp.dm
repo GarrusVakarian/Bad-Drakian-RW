@@ -230,7 +230,8 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			// Send to player if connected
 			if(ticket.initiator)
 				to_chat(ticket.initiator, span_adminhelp("<b>Admin PM from-<font color='red'>[key_name_ahelp(user)]</font></b>: <span class='linkify'>[message]</span>"))
-				SEND_SOUND(ticket.initiator, sound('sound/adminhelp.ogg'))
+				if(!params["silent"])
+					SEND_SOUND(ticket.initiator, sound('sound/adminhelp.ogg'))
 				window_flash(ticket.initiator, ignorepref = TRUE)
 
 			// Log with real name for accountability (strip <br> for log readability)

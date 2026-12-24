@@ -63,6 +63,7 @@ export const AdminTicketPanel = (props) => {
 
   const [tabIndex, setTabIndex] = useState(0);
   const [inputText, setInputText] = useState('');
+  const [bwoink, setBwoink] = useState(true);
   const [showEmbedInput, setShowEmbedInput] = useState<
     'image' | 'video' | null
   >(null);
@@ -75,11 +76,16 @@ export const AdminTicketPanel = (props) => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [selected_ticket?.messages.length, selected_ticket?.ticket_id]);
 
+  useEffect(() => {
+    setBwoink(true);
+  }, [selected_ticket?.ticket_id]);
+
   const handleSend = () => {
     if (inputText.trim() && selected_ticket) {
       act('send_message', {
         ticket_id: selected_ticket.ticket_id,
         message: inputText,
+        silent: !bwoink,
       });
       setInputText('');
       setInputRows(1);
@@ -595,6 +601,14 @@ export const AdminTicketPanel = (props) => {
                                 />
                               </Stack.Item>
                               <Stack.Item>
+                                <Button.Checkbox
+                                  checked={bwoink}
+                                  disabled={!selected_ticket.can_send}
+                                  tooltip="Play the admin PM sound for the player"
+                                  onClick={() => setBwoink(!bwoink)}
+                                >
+                                  Bwoink
+                                </Button.Checkbox>
                                 <Button
                                   icon="paper-plane"
                                   color="good"
