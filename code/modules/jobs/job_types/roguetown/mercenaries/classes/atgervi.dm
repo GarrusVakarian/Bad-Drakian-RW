@@ -164,10 +164,10 @@
 			r_hand = /obj/item/rogueweapon/handclaw/hammerhold
 			l_hand = /obj/item/rogueweapon/handclaw/hammerhold
 		if("Pure Unarmed")//very good but unlike other pure unarmed subclasses, they dont get rage nor master unarmed since they're miraclists
-			H.change_stat(STATKEY_INT, 1)//no malus for pure unarmed
-			H.change_stat(STATKEY_PER, 1)
+			H.change_stat(STATKEY_STR, 1)
 			ADD_TRAIT(H, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_GENERIC)
 			ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
+			ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
 			gloves = /obj/item/clothing/gloves/roguetown/plate/atgervi
 
 	var/techniques = list("Dropkick - Pushback + Extra Damage", "Chokeslam - Stamina Damage", "Stunner - Dazed Debuff", "Headbutt - Vulnerable Debuff") // cool wrestling moves
