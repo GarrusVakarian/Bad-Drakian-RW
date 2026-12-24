@@ -177,7 +177,7 @@
 	if(istype(W, /mob/living/carbon/human/species/wildshape/volf))
 		to_chat(W, span_notice("Select <b>Bite</b> and middle-click a dead animal to devour it whole and satisfy your hunger."))
 	else if(W.can_eat_raw_food())
-		to_chat(W, span_notice("Select <b>Bite</b> and middle-click a dead animal to butcher it with your teeth."))
+		to_chat(W, span_notice("<b>Bite</b> a dead animal to butcher it."))
 	carry_beast_form_production(W)
 	transfer_cursed_collar_to(W)
 	transfer_chastity_to(W)
