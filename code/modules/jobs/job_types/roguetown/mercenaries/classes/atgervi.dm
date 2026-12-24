@@ -91,7 +91,7 @@
 	subclass_languages = list(/datum/language/hammerholdian)
 	cmode_music = 'sound/music/combat_shaman2.ogg'
 	allowed_races = ALL_BUT_BLOODLESS
-	traits_applied = list(TRAIT_STRONGBITE, TRAIT_CRITICAL_RESISTANCE, TRAIT_NOPAINSTUN)
+	traits_applied = list(TRAIT_CRITICAL_RESISTANCE, TRAIT_NOPAINSTUN)
 	subclass_stats = list(
 		STATKEY_STR = 2,
 		STATKEY_CON = 2,
