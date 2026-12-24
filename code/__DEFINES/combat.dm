@@ -449,4 +449,4 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 #define ACC_MAX 95
 
 // Critical Resistance Defines //
-#define BLOOD_RESISTANCE_EFFECTIVE_BLEEDRATE 0.2
+#define BLOOD_RESISTANCE_EFFECTIVE_BLEEDRATE 0.5
