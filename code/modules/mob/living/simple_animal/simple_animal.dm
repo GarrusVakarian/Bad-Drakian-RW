@@ -566,21 +566,8 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 /mob/living/simple_animal/MiddleClick(mob/living/user, params)
 	if(stat == DEAD)
 		var/obj/item/held_item = user.get_active_held_item()
-		if(held_item)
-			if((butcher_results || guaranteed_butcher_results) && ((held_item.get_sharpness() && held_item.wlength == WLENGTH_SHORT) || istype(held_item, /obj/item/contraption/shears)))
-				var/used_time = 3 SECONDS
-				var/on_meathook = FALSE
-				if((src.buckled && istype(src.buckled, /obj/structure/meathook))|| istype(held_item, /obj/item/contraption/shears))
-					on_meathook = TRUE //will work efficiently if they are using autosheers as well
-					used_time -= 3 SECONDS
-					visible_message("[user] begins to efficiently butcher [src]...")
-				else
-					visible_message("[user] begins to butcher [src]...")
-				if(user.mind)
-					used_time -= (user.get_skill_level(/datum/skill/labor/butchering) * 30)
-				playsound(src, 'sound/foley/gross.ogg', 100, FALSE)
-				if(used_time <= 0 || do_after(user, used_time, target = src))
-					butcher(user, on_meathook)
+		if(held_item && ((held_item.get_sharpness() && held_item.wlength == WLENGTH_SHORT) || istype(held_item, /obj/item/contraption/shears)))
+			start_butchering(user, shears = istype(held_item, /obj/item/contraption/shears))
 
 	else if (stat != DEAD && istype(ssaddle, /obj/item/natural/saddle) && bbarding && ccaparison)
 		var/list/modifiers = params2list(params)
@@ -639,7 +626,39 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 				saddle_storage.show_to(user)
 	..()
 
-/mob/living/simple_animal/proc/butcher(mob/living/user, on_meathook = FALSE)
+/mob/living/carbon/human/proc/can_butcher_by_bite(mob/living/simple_animal/carcass)
+	if(!can_eat_raw_food() || HAS_TRAIT(src, TRAIT_NO_BITE) || !can_bite() || !carcass.Adjacent(src))
+		return FALSE
+	if(isdullahan(src))
+		var/datum/species/dullahan/dullahan = dna.species
+		if(dullahan.headless && (QDELETED(dullahan.my_head) || (!is_holding(dullahan.my_head) && get_turf(dullahan.my_head) != get_turf(carcass))))
+			return FALSE
+	return HAS_TRAIT(src, TRAIT_BITERHELM) || get_location_accessible(src, BODY_ZONE_PRECISE_MOUTH, grabs = "other")
+
+/mob/living/simple_animal/proc/start_butchering(mob/living/user, shears = FALSE, by_bite = FALSE)
+	if(stat != DEAD || !(butcher_results || guaranteed_butcher_results))
+		return
+	var/mob/living/carbon/human/biter = by_bite ? user : null
+	if(biter && (!length(butcher_results) || !biter.can_butcher_by_bite(src)))
+		return
+	var/efficient = shears || istype(buckled, /obj/structure/meathook)
+	var/used_time = efficient ? 0 : 3 SECONDS
+	if(biter)
+		visible_message("[user] begins tearing [src] apart with [user.p_their()] teeth...")
+	else if(efficient)
+		visible_message("[user] begins to efficiently butcher [src]...")
+	else
+		visible_message("[user] begins to butcher [src]...")
+	if(user.mind)
+		used_time -= user.get_skill_level(/datum/skill/labor/butchering) * 30
+	playsound(src, 'sound/foley/gross.ogg', 100, FALSE)
+	if(used_time > 0 && !do_after(user, used_time, target = src))
+		return
+	if(QDELETED(src) || stat != DEAD || (biter && !biter.can_butcher_by_bite(src)))
+		return
+	butcher(user, efficient, biter)
+
+/mob/living/simple_animal/proc/butcher(mob/living/user, on_meathook = FALSE, mob/living/carbon/human/biter)
 	if(ssaddle)
 		ssaddle.forceMove(get_turf(src))
 		ssaddle = null
@@ -676,13 +695,17 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	var/normal_count = 0
 
 	for(var/path in butcher_results)
-		var/amount = butcher_results[path]
-		if(!do_after(user, time_per_cut, target = src))
+		if(!do_after(user, time_per_cut, target = src) || QDELETED(src) || stat != DEAD || (biter && !biter.can_butcher_by_bite(src)))
 			if(botch_count || normal_count || perfect_count)
 				to_chat(user, "<span class='notice'>I stop butchering: [butcher_summary(botch_count, normal_count, perfect_count, botch_chance, perfect_chance)].</span>")
 			else
 				to_chat(user, "<span class='notice'>I stop butchering for now.</span>")
-			break
+			return
+
+		// Another butcher may have finished this cut during the delay.
+		if(!(path in butcher_results))
+			return
+		var/amount = butcher_results[path]
 
 		// Check for botch first
 		if(prob(botch_chance))
@@ -717,7 +740,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		if(user.mind)
 			user.mind.add_sleep_experience(/datum/skill/labor/butchering, user.STAINT * 0.5)
 		playsound(src, 'sound/foley/gross.ogg', 100, FALSE)
-	if(isemptylist(butcher_results))
+	if(!QDELETED(src) && stat == DEAD && isemptylist(butcher_results))
 		to_chat(user, "<span class='notice'>I finish butchering: [butcher_summary(botch_count, normal_count, perfect_count, botch_chance, perfect_chance)].</span>")
 		gib()
 

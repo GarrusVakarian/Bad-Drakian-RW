@@ -250,6 +250,7 @@
 	W.update_a_intents()
 
 	to_chat(W, span_userdanger("I transform into a horrible beast!"))
+	to_chat(W, span_notice("Select <b>Bite</b> and middle-click a dead animal to devour it whole, heal and satisfy your hunger."))
 	W.emote("rage")
 
 	if(getorganslot(ORGAN_SLOT_PENIS))

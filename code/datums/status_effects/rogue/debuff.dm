@@ -82,8 +82,11 @@
 	effectedstats = null
 	duration = 1
 
+/mob/living/proc/can_eat_raw_food()
+	return HAS_TRAIT(src, TRAIT_NASTY_EATER) || HAS_TRAIT(src, TRAIT_ORGAN_EATER) || HAS_TRAIT(src, TRAIT_WILD_EATER) || HAS_TRAIT(src, TRAIT_RAW_EATER)
+
 /datum/status_effect/debuff/uncookedfood/on_apply()
-	if(HAS_TRAIT(owner, TRAIT_NASTY_EATER) || HAS_TRAIT(owner, TRAIT_ORGAN_EATER) || HAS_TRAIT(owner, TRAIT_WILD_EATER) || HAS_TRAIT(owner, TRAIT_RAW_EATER))
+	if(owner.can_eat_raw_food())
 		return ..()
 	if(iscarbon(owner))
 		var/mob/living/carbon/C = owner
