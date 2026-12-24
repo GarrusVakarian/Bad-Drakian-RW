@@ -174,10 +174,6 @@
 	set_mob_invisibility(oldinv)
 
 	W.gain_inherent_skills()
-	if(istype(W, /mob/living/carbon/human/species/wildshape/volf))
-		to_chat(W, span_notice("<b>Bite</b> a dead animal to sate your hunger."))
-	else if(W.can_eat_raw_food())
-		to_chat(W, span_notice("<b>Bite</b> a dead animal to butcher it."))
 	carry_beast_form_production(W)
 	transfer_cursed_collar_to(W)
 	transfer_chastity_to(W)

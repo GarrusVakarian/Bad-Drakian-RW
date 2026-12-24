@@ -139,8 +139,6 @@
 	set_mob_invisibility(oldinv)
 
 	W.gain_inherent_skills()
-	if(W.can_eat_raw_food())
-		to_chat(W, span_notice("<b>Bite</b> a dead animal to butcher it."))
 	carry_beast_form_production(W)
 
 	// Share devotion bar: beast form inherits the human's current devotion amount.
