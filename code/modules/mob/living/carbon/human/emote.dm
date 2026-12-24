@@ -97,6 +97,12 @@
 	key = "pale"
 	message = "goes pale for a second."
 
+/mob/living/carbon/human/verb/emote_pale()
+	set name = "Pale"
+	set category = "Emotes"
+
+	emote("pale", intentional = TRUE)
+
 /datum/emote/living/carbon/human/raise
 	key = "raise"
 	key_third_person = "raises"
@@ -114,6 +120,12 @@
 	key = "shrug"
 	key_third_person = "shrugs"
 	message = "shrugs."
+
+/mob/living/carbon/human/verb/emote_shrug()
+	set name = "Shrug"
+	set category = "Emotes"
+
+	emote("shrug", intentional = TRUE)
 
 /datum/emote/living/carbon/human/wag
 	key = "wag"

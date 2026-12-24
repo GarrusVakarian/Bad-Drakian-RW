@@ -26,6 +26,12 @@
 	key = "blink_r"
 	message = "blinks rapidly."
 
+/mob/living/carbon/human/verb/emote_blink_r()
+	set name = "Rapid Blink"
+	set category = "Emotes"
+
+	emote("blink_r", intentional = TRUE)
+
 /datum/emote/living/carbon/clap
 	key = "clap"
 	key_third_person = "claps"
@@ -112,3 +118,9 @@
 	key = "wink"
 	key_third_person = "winks"
 	message = "winks."
+
+/mob/living/carbon/human/verb/emote_wink()
+	set name = "Wink"
+	set category = "Emotes"
+
+	emote("wink", intentional = TRUE)
