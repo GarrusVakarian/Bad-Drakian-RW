@@ -374,8 +374,7 @@
 		jitteriness += 1000
 		do_jitter_animation(jitteriness)
 		stuttering += 2
-		if(!(flags & SHOCK_NOSCREAM))
-			emote("painscream")
+		emote("painscream")
 	addtimer(CALLBACK(src, PROC_REF(secondary_shock), should_stun), 20)
 	return shock_damage
 

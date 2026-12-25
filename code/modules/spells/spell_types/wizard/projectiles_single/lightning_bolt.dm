@@ -66,4 +66,4 @@
 	target.electrocute_act(1, src, 1, SHOCK_NOSTUN)
 
 /obj/projectile/magic/lightning/bolt/apply_shock(mob/living/target)
-	target.electrocute_act(1, src, 1, SHOCK_NOSTUN | SHOCK_NOSCREAM)
+	target.electrocute_act(1, src, 1, SHOCK_NOSTUN)
