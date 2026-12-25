@@ -53938,13 +53938,9 @@
 /area/rogue/indoors/dreamer)
 "eFp" = (
 /obj/structure/table/finestone,
-/obj/item/dream_material/dream_seed,
-/obj/item/dream_material/dream_seed{
-	pixel_x = -7
-	},
-/obj/item/dream_material/dream_seed{
-	pixel_x = 7
-	},
+/obj/effect/spawner/lootdrop/roguetown/dream_material/seeds,
+/obj/effect/spawner/lootdrop/roguetown/dream_material/geyser,
+/obj/effect/spawner/lootdrop/roguetown/dream_material/geyser,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/indoors/dreamer)
 "fbn" = (
@@ -53960,6 +53956,8 @@
 /area/rogue/indoors/dreamer)
 "hCK" = (
 /obj/structure/table/finestone,
+/obj/effect/spawner/lootdrop/roguetown/dream_material,
+/obj/effect/spawner/lootdrop/roguetown/dream_material,
 /obj/effect/spawner/lootdrop/roguetown/dream_material/tier1,
 /obj/effect/spawner/lootdrop/roguetown/dream_material/tier1,
 /turf/open/floor/rogue/naturalstone,
@@ -54051,6 +54049,17 @@
 	},
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/dreamer)
+"nxe" = (
+/obj/structure/table/finestone,
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_seed{
+	pixel_x = -7
+	},
+/obj/item/dream_material/dream_seed{
+	pixel_x = 7
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/indoors/dreamer)
 "nMx" = (
 /obj/structure/mineral_door/wood/donjon/stone{
 	name = "Abyssor's sanctuary";
@@ -54061,9 +54070,8 @@
 /area/rogue/indoors/dreamer)
 "ovC" = (
 /obj/structure/table/finestone,
-/obj/effect/spawner/lootdrop/roguetown/dream_material/seeds,
-/obj/effect/spawner/lootdrop/roguetown/dream_material/geyser,
-/obj/effect/spawner/lootdrop/roguetown/dream_material/geyser,
+/obj/effect/spawner/lootdrop/roguetown/dream_material/tier1,
+/obj/effect/spawner/lootdrop/roguetown/dream_material/tier1,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/indoors/dreamer)
 "pdR" = (
@@ -90446,10 +90454,10 @@ iMD
 jAv
 jAv
 ttd
-ttd
 hCK
 ovC
 eFp
+nxe
 gSQ
 gSQ
 jAv
