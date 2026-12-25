@@ -1212,6 +1212,19 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					section.dataset.open = state;
 					window.location.href = 'byond://?_src_=prefs;preference=sheet_section;section=' + section.dataset.key + ';expanded=' + state;
 				}
+				// A preferences dialog can block individual toggle messages. Save what is visible now.
+				document.addEventListener('DOMContentLoaded', function () {
+					var save = document.querySelector('a.sheet-save');
+					if (!save) return;
+					var href = save.getAttribute('href');
+					save.addEventListener('click', function () {
+						var url = href;
+						document.querySelectorAll('details.sheet-section').forEach(function (section) {
+							url += ';sheet_' + section.dataset.key + '=' + (section.open ? '1' : '0');
+						});
+						save.setAttribute('href', url);
+					});
+				});
 				var previewSizeEnlarged = [preview_enlarged ? "true" : "false"];
 				function updatePreviewSize(value) {
 					previewSizeEnlarged = value === '1';
@@ -3751,6 +3764,15 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				if("save")
 					if(savefile_ready(user, "saving"))
 						COOLDOWN_START(src, savefile_cooldown, SAVEFILE_COOLDOWN_TIME)
+						if(current_tab == 0)
+							// Only replace the layout when all four known sections have valid states.
+							var/list/visible_sections = list()
+							for(var/key in open_categories)
+								var/state = href_list["sheet_[key]"]
+								if(state == "0" || state == "1")
+									visible_sections[key] = (state == "1")
+							if(visible_sections.len == open_categories.len)
+								open_categories = visible_sections
 						save_preferences(save_sheet_sections = TRUE)
 						save_character()
 						to_chat(user, span_notice("CHARACTER SAVED."))
