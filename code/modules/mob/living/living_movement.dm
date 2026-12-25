@@ -157,8 +157,8 @@
 	return FALSE
 
 /// Use the existing action lock and keep mounted steering checks throughout the climb.
-/mob/living/proc/wait_for_climb(delay, atom/target, datum/callback/pilot_check, mob/living/rider, start_sound, start_message, self_message)
-	if(doing || mid_climb || climb_interrupted)
+/mob/living/proc/wait_for_climb(delay, atom/target, datum/callback/pilot_check, mob/living/rider, start_sound, start_message, self_message, sound_from_target = FALSE)
+	if(doing || mid_climb || climb_interrupted || rider?.doing)
 		return FALSE
 	if(held_for_climb())
 		to_chat(src, span_warning("I can't climb while I'm being held!"))
@@ -172,7 +172,7 @@
 			return FALSE
 	mid_climb = TRUE
 	if(start_sound)
-		playsound(src, start_sound, 100, TRUE)
+		playsound(sound_from_target ? target : src, start_sound, 100, !sound_from_target)
 	if(start_message)
 		var/mob/living/speaker = rider ? rider : src
 		speaker.visible_message(start_message, self_message)
