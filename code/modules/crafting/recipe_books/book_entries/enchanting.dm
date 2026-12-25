@@ -136,6 +136,14 @@
 		/datum/crafting_recipe/roguetown/arcana/meldt4,
 		/datum/crafting_recipe/roguetown/arcana/meldt5,
 	))
+	html += {"
+		<h3>Arcyne Fission</h3>
+		<p>Choose <strong>Arcyne Fission</strong> under Arcana at a crafting table to make several materials at once. Both recipes take 15 drams of salt water, five pieces of clay and one cinnabar. Choose the recipe that matches what you have.</p>
+		<ul>
+		<li><strong>Journeyman</strong> &mdash; Add one essence of wilderness and one skull. You receive three pieces of crystalized mana and one each of infernal ash, hellhound fang, fairy dust, iridescent scales, elemental mote and elemental shard.</li>
+		<li><strong>Master</strong> &mdash; Add one phylactery and one raw silver. You receive five pieces of crystalized mana, two of each of the six materials above, one infernal core, one heartwood core and one elemental fragment.</li>
+		</ul>
+	"}
 	return html.Join()
 
 /datum/book_entry/enchanting/materials/proc/material_table(list/recipes)
