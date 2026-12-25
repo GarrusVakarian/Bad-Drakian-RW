@@ -53998,9 +53998,12 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/dreamer)
 "jOM" = (
-/obj/structure/flora/ausbushes/ywflowers,
+/obj/structure/stairs/dark{
+	dir = 4;
+	name = "stairs to Abyssor's sanctuary"
+	},
 /obj/machinery/light/rogue/candle/blue/l,
-/turf/open/floor/rogue/grass,
+/turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/rtfield/rockhill)
 "kCK" = (
 /obj/machinery/light/rogue/candle/blue,
@@ -166802,9 +166805,9 @@ uHW
 xQw
 tOx
 tOx
+xQw
 jOM
-iVP
-jOM
+xQw
 fxx
 sjP
 fxx
