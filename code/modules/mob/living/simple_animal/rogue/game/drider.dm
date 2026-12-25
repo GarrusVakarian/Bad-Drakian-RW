@@ -201,7 +201,7 @@
 		to_chat(rider, span_warning("My drider cannot find a clear ledge to climb onto here."))
 		return FALSE
 	rider.visible_message(span_notice("[rider] guides [src] up [wall]..."), span_notice("I guide [src] up [wall]..."))
-	if(!do_after(rider, 2 SECONDS, needhand = FALSE, target = src, extra_checks = CALLBACK(src, PROC_REF(can_climb_with), rider)))
+	if(!wait_for_climb(2 SECONDS, src, CALLBACK(src, PROC_REF(can_climb_with), rider), rider))
 		return FALSE
 	if(QDELETED(src) || !can_climb_with(rider) || loc != start || get_climb_target(wall) != landing)
 		return FALSE

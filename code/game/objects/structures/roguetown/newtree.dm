@@ -105,7 +105,7 @@
 		used_time = max(70 - (myskill * 10) - (L.STASPD * 3), (HAS_TRAIT(L, TRAIT_WOODWALKER) ? 15 : 30))
 	playsound(L, 'sound/foley/climb.ogg', 100, TRUE)
 	L.visible_message(span_warning("[L] starts to climb [src]."), span_warning("I start to climb [src]..."))
-	if(do_after(L, used_time, target = src, extra_checks = pilot_check) && (!pilot_check || pilot_check.Invoke()))
+	if(L.wait_for_climb(used_time, src, pilot_check))
 		var/pulling = L.pulling
 		if(ismob(pulling))
 			L.pulling.forceMove(target)

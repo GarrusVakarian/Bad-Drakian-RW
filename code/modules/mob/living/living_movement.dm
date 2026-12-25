@@ -113,7 +113,7 @@
 	if(!HAS_TRAIT(src, TRAIT_TRAM_MOVER))
 		usedslow = T.get_slowdown(src)
 	if(usedslow != 0)
-		add_movespeed_modifier(MOVESPEED_ID_LIVING_TURF_SPEEDMOD, update=TRUE, priority=100, multiplicative_slowdown=usedslow, movetypes=GROUND)
+		add_movespeed_modifier(MOVESPEED_ID_LIVING_TURF_SPEEDMOD, update=TRUE, priority=100, override=TRUE, multiplicative_slowdown=usedslow, movetypes=GROUND)
 	else
 		remove_movespeed_modifier(MOVESPEED_ID_LIVING_TURF_SPEEDMOD)
 
@@ -149,6 +149,29 @@
 
 	remove_movespeed_modifier(MOVESPEED_ID_BULKY_DRAGGING)
 
+/// Use the existing action lock and keep mounted steering checks throughout the climb.
+/mob/living/proc/wait_for_climb(delay, atom/target, datum/callback/pilot_check, mob/living/rider)
+	if(doing || mid_climb || climb_interrupted)
+		return FALSE
+	mid_climb = TRUE
+	var/datum/callback/check = CALLBACK(src, PROC_REF(climb_check), pilot_check)
+	if(target == src && !rider)
+		. = do_mob(src, src, delay, extra_checks = check)
+	else
+		. = do_after(rider ? rider : src, delay, needhand = !rider, target = target, extra_checks = check)
+	. = . && !QDELETED(src) && climb_check(pilot_check)
+	mid_climb = FALSE
+	climb_interrupted = FALSE
+
+/mob/living/proc/climb_check(datum/callback/pilot_check)
+	return mid_climb && (!pilot_check || pilot_check.Invoke())
+
+/mob/living/proc/interrupt_climb()
+	mid_climb = FALSE
+	climb_interrupted = TRUE
+	playsound(src, 'sound/combat/swingdelay_disrupted.ogg', 100, TRUE)
+	visible_message(span_warning("[src]'s grip is broken!"), span_warning("My grip is broken!"))
+
 /// Use airborne entry rules during a climb without clearing innate flight or other movement flags.
 /mob/living/proc/move_during_climb(turf/destination, prevent_fall)
 	if(!prevent_fall || is_flying())
@@ -158,6 +181,8 @@
 	. = forceMove(destination)
 	if(!QDELETED(src))
 		setMovetype(movement_type & ~FLYING)
+		if(isopenspace(loc) && HAS_TRAIT(src, TRAIT_WOODWALKER))
+			update_turf_movespeed(loc)
 
 /mob/living/can_zFall(turf/T, levels)
 	// A passenger shares the mount's fall; do not start a separate fall while

@@ -32,6 +32,14 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 	smooth = SMOOTH_MORE
 	neighborlay_override = "staticedge"
 
+/// Only slow a Woodwalker where the leaves themselves prevent a fall.
+/turf/open/transparent/openspace/get_slowdown(mob/user)
+	. = ..()
+	if(platform_atom_count || !isliving(user) || !HAS_TRAIT(user, TRAIT_WOODWALKER) || HAS_TRAIT(user, TRAIT_DEADITE))
+		return
+	if(locate(/obj/structure/flora/newleaf) in src)
+		. += 3
+
 /turf/open/transparent/openspace/cardinal_smooth(adjacencies)
 	roguesmooth(adjacencies)
 
@@ -144,7 +152,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 			playsound(user, 'sound/foley/climb.ogg', 100, TRUE)
 		user.visible_message(span_warning("[user] starts to climb down."), span_warning("I start to climb down."))
 		var/climber2wall_dir = get_dir(src, L)
-		if(do_after(L, (HAS_TRAIT(L, TRAIT_WOODWALKER) ? 15 : 30), target = src, extra_checks = pilot_check) && (!pilot_check || pilot_check.Invoke()))
+		if(L.wait_for_climb((HAS_TRAIT(L, TRAIT_WOODWALKER) ? 15 : 30), src, pilot_check))
 			if(user.m_intent != MOVE_INTENT_SNEAK)
 				playsound(user, 'sound/foley/climb.ogg', 100, TRUE)
 			var/pulling = user.pulling
@@ -244,7 +252,7 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 				var/baseline_stamina_cost = 15
 				if(climber.m_intent == MOVE_INTENT_SNEAK)
 					climb_along_delay = climb_along_delay * 1.5
-				if(do_after(climber, climb_along_delay, target = wall_for_message, extra_checks = pilot_check) && (!pilot_check || pilot_check.Invoke()) && !climber.is_flying())
+				if(climber.wait_for_climb(climb_along_delay, wall_for_message, pilot_check) && !climber.is_flying())
 					climber.visible_message(span_info("[climber] climbs along [wall_for_message]..."))
 					climber_armor_class = climber.highest_ac_worn()
 					var/prevent_fall = climber_armor_class <= ARMOR_CLASS_LIGHT
