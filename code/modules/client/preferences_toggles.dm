@@ -1768,6 +1768,16 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 	else
 		to_chat(src, span_info("I will now only hear LOOC chatter around me."))
 
+/client/proc/toggle_story_notifications()
+	set category = "Prefs - Admin"
+	set name = "Show Storyteller and Migrant Notifications"
+	set desc = "Toggle admin notices for the storyteller, scheduled events and migrant waves, including cancel and refund links."
+	if(!holder || !prefs)
+		return
+	prefs.admin_chat_toggles ^= ADMIN_HIDE_STORY_NOTICES
+	prefs.save_preferences()
+	to_chat(src, "Storyteller, scheduled event and migrant notifications are now [prefs.admin_chat_toggles & ADMIN_HIDE_STORY_NOTICES ? "off" : "on"].")
+
 /client/proc/togglespawnmessages()
 	set category = "Prefs - Admin"
 	set name = "Show/Hide Spawn Logs"
