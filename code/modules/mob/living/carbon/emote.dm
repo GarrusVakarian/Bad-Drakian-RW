@@ -29,14 +29,15 @@
 	message = "blinks."
 
 /datum/emote/living/carbon/blink_r
-	key = "blink_r"
+	key = "rblink"
+	key_third_person = "blink_r" // Legacy key used by NPCs.
 	message = "blinks rapidly."
 
 /mob/living/carbon/human/verb/emote_blink_r()
 	set name = "Rapid Blink"
 	set category = "Emotes"
 
-	emote("blink_r", intentional = TRUE)
+	emote("rblink", intentional = TRUE)
 
 /datum/emote/living/carbon/clap
 	key = "clap"

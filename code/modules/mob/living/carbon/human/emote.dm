@@ -197,22 +197,19 @@
 	set name = "Wing"
 	set category = "Emotes"
 
-	if(getorganslot(ORGAN_SLOT_WINGS))
-		emote("wing", intentional = TRUE)
+	emote("wing", intentional = TRUE)
 
 /mob/living/carbon/human/proc/emote_flap()
 	set name = "Flap"
 	set category = "Emotes"
 
-	if(getorganslot(ORGAN_SLOT_WINGS))
-		emote("flap", intentional = TRUE)
+	emote("flap", intentional = TRUE)
 
 /mob/living/carbon/human/proc/emote_aflap()
 	set name = "Angry Flap"
 	set category = "Emotes"
 
-	if(getorganslot(ORGAN_SLOT_WINGS))
-		emote("aflap", intentional = TRUE)
+	emote("aflap", intentional = TRUE)
 
 /mob/living/carbon/human/proc/emote_fwing()
 	set name = "Spread Wings"
@@ -226,12 +223,10 @@
 	message = "flaps their wings."
 
 /datum/emote/living/carbon/human/wing/can_run_emote(mob/user, status_check = TRUE, intentional)
-	if(!..())
+	if(!..() || !ishuman(user))
 		return FALSE
-	if(!ishuman(user))
-		return FALSE
-	// Allow even if they can't toggle (they'll just flap)
-	return TRUE
+	var/mob/living/carbon/human/H = user
+	return !!H.getorganslot(ORGAN_SLOT_WINGS)
 
 /datum/emote/living/carbon/human/wing/run_emote(mob/user, params, type_override, intentional)
 	if(!can_run_emote(user, intentional = intentional))

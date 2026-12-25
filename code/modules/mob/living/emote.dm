@@ -308,8 +308,13 @@
 	restraint_check = TRUE
 	var/wing_time = 20
 
-/datum/emote/living/carbon/human/flap/can_run_emote(mob/user, status_check = TRUE , intentional)
-	return FALSE
+/datum/emote/living/flap/can_run_emote(mob/user, status_check = TRUE, intentional = FALSE)
+	if(!..())
+		return FALSE
+	if(!ishuman(user))
+		return TRUE
+	var/mob/living/carbon/human/H = user
+	return !!H.getorganslot(ORGAN_SLOT_WINGS)
 
 /datum/emote/living/flap/aflap
 	key = "aflap"
@@ -318,9 +323,6 @@
 	sound = 'sound/foley/footsteps/flight_sounds/wingflap2.ogg'
 	restraint_check = TRUE
 	wing_time = 10
-
-/datum/emote/living/carbon/human/aflap/can_run_emote(mob/user, status_check = TRUE , intentional)
-	return FALSE
 
 /datum/emote/living/frown
 	key = "frown"
@@ -1554,7 +1556,8 @@
 	emote("twitch", intentional = TRUE)
 
 /datum/emote/living/twitch_s
-	key = "twitch_s"
+	key = "stwitch"
+	key_third_person = "twitch_s" // Legacy key used by automatic reactions.
 	message = "twitches."
 	stat_allowed = UNCONSCIOUS
 	mob_type_ignore_stat_typecache = list(/mob/living/carbon/human)
@@ -1563,7 +1566,7 @@
 	set name = "Subtle Twitch"
 	set category = "Emotes"
 
-	emote("twitch_s", intentional = TRUE)
+	emote("stwitch", intentional = TRUE)
 
 /datum/emote/living/warcry
 	key = "warcry"
