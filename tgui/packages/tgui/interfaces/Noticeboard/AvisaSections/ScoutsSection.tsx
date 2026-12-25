@@ -205,10 +205,10 @@ const HelpPanel = () => (
       companion contributes less per head than a lone traveler would.
     </p>
     <p style={{ margin: 0 }}>
-      A warden&apos;s signal horn provokes a sizeable fight matched to the region&apos;s
-      danger - the surest way to tame it. Bandits and creechurs trickle back in
-      over time, generally overnight. Take care with the horn, and bring
-      friends.
+      A warden&apos;s signal horn provokes a sizeable fight matched to the
+      region&apos;s danger - the surest way to tame it. Bandits and creechurs
+      trickle back in over time, generally overnight. Take care with the horn,
+      and bring friends.
     </p>
   </div>
 );

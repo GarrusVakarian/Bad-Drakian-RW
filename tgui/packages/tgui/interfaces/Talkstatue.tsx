@@ -106,7 +106,11 @@ const RosterRow = (props: {
       </div>
       <span style={badgeStyle(color)}>{entry.status}</span>
       {action && (
-        <button type="button" style={inkButtonStyle()} onClick={action.handleClick}>
+        <button
+          type="button"
+          style={inkButtonStyle()}
+          onClick={action.handleClick}
+        >
           {action.label}
         </button>
       )}
@@ -420,7 +424,8 @@ const WretchTab = (props: { data: Data; act: ActFn }) => {
               entry.key !== data.my_key
                 ? {
                     label: 'Message',
-                    handleClick: () => act('contact_wretch', { key: entry.key }),
+                    handleClick: () =>
+                      act('contact_wretch', { key: entry.key }),
                   }
                 : undefined
             }

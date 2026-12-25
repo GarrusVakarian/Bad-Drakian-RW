@@ -696,7 +696,12 @@ const XylixBlock = (props: {
   );
 };
 
-const getFinalResult = ({ stage, players = [], game_type, dealer_name }: Data) => {
+const getFinalResult = ({
+  stage,
+  players = [],
+  game_type,
+  dealer_name,
+}: Data) => {
   if (stage !== 'finished') return '';
   const playerResultText = players
     .filter((player) => !!player.result)
