@@ -71,7 +71,7 @@ There are several things that need to be remembered:
 				TABARD_LAYER, CLOAK_LAYER, CLOAK_BEHIND_LAYER, UNDER_CLOAK_LAYER, \
 				HEAD_LAYER, MASK_LAYER, MOUTH_LAYER, NECK_LAYER, RING_LAYER, \
 				GLOVES_LAYER, GLOVESLEEVE_LAYER, WRISTS_LAYER, WRISTSLEEVE_LAYER, \
-				HANDS_LAYER, HANDS_BEHIND_LAYER, HANDCUFF_LAYER, \
+				HANDCUFF_LAYER, \
 				BELT_LAYER, BELT_BEHIND_LAYER, BACK_LAYER, BACK_BEHIND_LAYER)
 				var/obj/item/bodypart/taur/taur = bodyparts_by_zone[BODY_ZONE_TAUR]
 				var/original = overlays_standing[cache_index]
@@ -1107,23 +1107,20 @@ There are several things that need to be remembered:
 			update_observer_view(r_store)*/
 
 
+/mob/living/carbon/human/build_worn_mask_overlay()
+	var/mutable_appearance/mask_overlay = ..()
+	if(!mask_overlay)
+		return
+	var/list/mask_offset = dna.species.offset_features[gender == MALE ? OFFSET_FACEMASK : OFFSET_FACEMASK_F]
+	if(mask_offset)
+		mask_overlay.pixel_x += mask_offset[1]
+		mask_overlay.pixel_y += mask_offset[2]
+	return mask_overlay
+
 /mob/living/carbon/human/update_inv_wear_mask()
 	defer_overlay_vision_updates()
 	..()
-	rebuild_obscured_flags()	//outside the overlay check, or taking the mask off never clears its flags
-	var/mutable_appearance/mask_overlay = overlays_standing[MASK_LAYER]
-	if(mask_overlay)
-		remove_overlay(MASK_LAYER)
-		if(gender == MALE)
-			if(OFFSET_FACEMASK in dna.species.offset_features)
-				mask_overlay.pixel_x += dna.species.offset_features[OFFSET_FACEMASK][1]
-				mask_overlay.pixel_y += dna.species.offset_features[OFFSET_FACEMASK][2]
-		else
-			if(OFFSET_FACEMASK_F in dna.species.offset_features)
-				mask_overlay.pixel_x += dna.species.offset_features[OFFSET_FACEMASK_F][1]
-				mask_overlay.pixel_y += dna.species.offset_features[OFFSET_FACEMASK_F][2]
-		overlays_standing[MASK_LAYER] = mask_overlay
-		apply_overlay(MASK_LAYER)
+	rebuild_obscured_flags() // Also clear flags when taking the mask off.
 	resume_overlay_vision_updates()
 	update_body()
 

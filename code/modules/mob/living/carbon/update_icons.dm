@@ -192,6 +192,11 @@
 /mob/living/carbon/regenerate_icons()
 	if(notransform)
 		return 1
+	// A body change can move the grip while the spinning item is hidden from update_inv_hands().
+	if(active_twirl_visuals && iscritter(src))
+		for(var/obj/item/held_item in held_items)
+			if(held_item.inhand_spinning)
+				held_item.refresh_spin(dir)
 	update_inv_hands()
 	update_inv_handcuffed()
 	update_inv_legcuffed()
@@ -304,6 +309,9 @@
 	apply_overlay(DAMAGE_LAYER)
 
 
+/mob/living/carbon/proc/build_worn_mask_overlay()
+	return wear_mask.build_worn_icon(default_layer = MASK_LAYER, default_icon_file = 'icons/mob/clothing/mask.dmi')
+
 /mob/living/carbon/update_inv_wear_mask()
 	remove_overlay(MASK_LAYER)
 
@@ -316,7 +324,7 @@
 
 	if(wear_mask)
 		if(!(SLOT_WEAR_MASK in check_obscured_slots()))
-			overlays_standing[MASK_LAYER] = wear_mask.build_worn_icon(default_layer = MASK_LAYER, default_icon_file = 'icons/mob/clothing/mask.dmi')
+			overlays_standing[MASK_LAYER] = build_worn_mask_overlay()
 		update_hud_wear_mask(wear_mask)
 
 	apply_overlay(MASK_LAYER)
@@ -606,6 +614,12 @@
 					if(OFFSET_HANDS_F in H.dna.species.offset_features)
 						inhand_overlay.pixel_x += H.dna.species.offset_features[OFFSET_HANDS_F][1]
 						inhand_overlay.pixel_y += H.dna.species.offset_features[OFFSET_HANDS_F][2]
+	// Stationary items and twirls share this grip position. Twirls bypass apply_overlay().
+	if(bodyparts_by_zone[BODY_ZONE_TAUR] && iscritter(src))
+		if(inhand_overlay)
+			inhand_overlay.pixel_y += CRITTER_TAUR_LIFT
+		if(behindhand_overlay)
+			behindhand_overlay.pixel_y += CRITTER_TAUR_LIFT
 	.[INHAND_FRONT] = inhand_overlay
 	.[INHAND_BEHIND] = behindhand_overlay
 
