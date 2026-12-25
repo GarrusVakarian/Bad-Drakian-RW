@@ -23,6 +23,7 @@ type PetEntry = {
   mental_state: string;
   suspended?: boolean;
   selected: boolean;
+  listening?: boolean;
   speech_altered: boolean;
   orgasm_denied: boolean;
   arousal_forced: boolean;
@@ -47,6 +48,7 @@ type Data = {
   cooldown_remaining: number;
   high_pop_mode: boolean;
   selected_count: number;
+  listen_target_ref?: string;
   pets: PetEntry[];
 };
 
@@ -134,6 +136,7 @@ const PetSelection = () => {
 const getPetFlags = (pet: PetEntry) => {
   return (
     [
+      pet.listening && 'Listening',
       pet.speech_altered && 'Muted',
       pet.orgasm_denied && 'Denied',
       pet.arousal_forced && 'Aroused',
@@ -293,6 +296,14 @@ const ControlPanel = () => {
       ? 'Select at least one pet'
       : undefined;
   const commandSectionTitle = getCommandSectionTitle(selectedPets);
+  const listenTarget = selectedPets.find(
+    (pet) => pet.ref === data.listen_target_ref,
+  );
+  const listenState = !listenTarget
+    ? 'unavailable'
+    : listenTarget.listening
+      ? 'on'
+      : 'off';
   const speechState = getToggleVisualState(selectedPets, 'speech_altered');
   const clothingState = getToggleVisualState(
     selectedPets,
@@ -348,9 +359,16 @@ const ControlPanel = () => {
               <Stack vertical>
                 <Stack.Item>
                   <CommandButton
-                    label="Listen (First Selected)"
-                    disabled={generalActionDisabled}
-                    tooltip={reasonForGeneralAction}
+                    label={`Listen: ${toggleStateText(listenState, 'ON', 'OFF')}`}
+                    color={toggleStateColor(listenState)}
+                    disabled={generalActionDisabled || !listenTarget?.conscious}
+                    tooltip={
+                      reasonForGeneralAction ??
+                      (listenTarget &&
+                        (listenTarget.conscious
+                          ? `Toggle listening through ${listenTarget.name}`
+                          : `${listenTarget.name} must be conscious`))
+                    }
                     onClick={() => act('listen')}
                   />
                 </Stack.Item>
