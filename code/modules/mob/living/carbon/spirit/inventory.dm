@@ -23,7 +23,7 @@
 				return FALSE
 			return TRUE
 		if(SLOT_BACK)
-			if(back)
+			if(back || has_backpack_conflict(I))
 				return FALSE
 			if( !(I.slot_flags & ITEM_SLOT_BACK) )
 				return FALSE

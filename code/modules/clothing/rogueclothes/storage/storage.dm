@@ -336,7 +336,8 @@
 	item_state = "backpack"
 	icon = 'icons/roguetown/clothing/storage.dmi'
 	w_class = WEIGHT_CLASS_BULKY
-	slot_flags = ITEM_SLOT_BACK_L
+	slot_flags = ITEM_SLOT_BACK
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/back_l.dmi'
 	resistance_flags = FIRE_PROOF
 	max_integrity = 300
 	sellprice = 15
@@ -351,7 +352,8 @@
 	item_state = "artibackpack" 
 	icon = 'icons/roguetown/clothing/storage.dmi'
 	w_class = WEIGHT_CLASS_BULKY
-	slot_flags = ITEM_SLOT_BACK_L
+	slot_flags = ITEM_SLOT_BACK
+	mob_overlay_icon = 'icons/roguetown/clothing/onmob/back_l.dmi'
 	resistance_flags = FIRE_PROOF
 	max_integrity = 300
 	equip_sound = 'sound/blank.ogg'
@@ -387,7 +389,7 @@
 
 /obj/item/storage/backpack/rogue/backpack/bagpack/equipped(mob/living/carbon/human/user, slot)
 	. = ..()
-	if(!tied && (slot == SLOT_BACK_L || slot == SLOT_BACK_R))
+	if(!tied && (slot == SLOT_BACK || slot == SLOT_BACK_L || slot == SLOT_BACK_R))
 		var/datum/component/storage/STR = GetComponent(/datum/component/storage)
 		var/list/things = STR.contents()
 		if(length(things))
