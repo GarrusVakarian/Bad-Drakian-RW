@@ -239,23 +239,27 @@
 /mob/living/carbon/human/species/familiar/roleplay_sprite_key()
 	return "[familiar_icon_file]|[familiar_icon_state]|[atom_colours?[FIXED_COLOUR_PRIORITY]]"
 
-/// Use the credits renderer's crop for wolves. Small familiars can sit entirely below the midpoint.
+/mob/living/carbon/human/species/familiar/proc/familiar_portrait_body()
+	var/image/sprite = image(familiar_icon_file, icon_state = familiar_icon_state, dir = SOUTH)
+	sprite.color = atom_colours?[FIXED_COLOUR_PRIORITY]
+	return getFlatIcon(sprite, SOUTH, no_anim = TRUE)
+
+/proc/fit_familiar_portrait(icon/body)
+	if(!body)
+		return
+	var/scale = min(96 / body.Width(), 48 / body.Height())
+	var/w = max(1, round(body.Width() * scale))
+	var/h = max(1, round(body.Height() * scale))
+	body.Scale(w, h)
+	var/x_offset = FLOOR((96 - w) / 2, 1)
+	var/y_offset = FLOOR((48 - h) / 2, 1)
+	body.Crop(1 - x_offset, 1 - y_offset, 96 - x_offset, 48 - y_offset)
+	return body
+
 /mob/living/carbon/human/proc/render_roleplay_form_portrait()
 	if(istype(src, /mob/living/carbon/human/species/familiar))
 		var/mob/living/carbon/human/species/familiar/familiar = src
-		var/image/sprite = image(familiar.familiar_icon_file, icon_state = familiar.familiar_icon_state, dir = SOUTH)
-		sprite.color = atom_colours?[FIXED_COLOUR_PRIORITY]
-		var/icon/body = getFlatIcon(sprite, SOUTH, no_anim = TRUE)
-		if(!body)
-			return
-		var/scale = min(96 / body.Width(), 48 / body.Height())
-		var/w = max(1, round(body.Width() * scale))
-		var/h = max(1, round(body.Height() * scale))
-		body.Scale(w, h)
-		var/x_offset = FLOOR((96 - w) / 2, 1)
-		var/y_offset = FLOOR((48 - h) / 2, 1)
-		body.Crop(1 - x_offset, 1 - y_offset, 96 - x_offset, 48 - y_offset)
-		return body
+		return fit_familiar_portrait(familiar.familiar_portrait_body())
 	if(!icon || !icon_state)
 		return
 	var/icon/headshot = crop_credit_headshot(icon(icon, icon_state, SOUTH, 1), src)
