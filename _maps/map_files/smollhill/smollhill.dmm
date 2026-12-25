@@ -54019,7 +54019,7 @@
 /obj/structure/lever{
 	redstone_id = "smoll_dreampool"
 	},
-/turf/open/floor/rogue/naturalstone,
+/turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/dreamer)
 "kIF" = (
 /obj/structure/table/finestone,
@@ -88633,7 +88633,7 @@ whb
 dqh
 gSQ
 ngg
-aqz
+kCK
 pmi
 pmi
 pmi
@@ -89235,7 +89235,7 @@ jAv
 jAv
 jAv
 wla
-kCK
+gSQ
 ngg
 aqz
 pmi
