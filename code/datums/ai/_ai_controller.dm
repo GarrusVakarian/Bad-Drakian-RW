@@ -93,12 +93,15 @@ have ways of interacting with a specific atom and control it. They posses a blac
 
 ///Sets the current movement target, with an optional param to override the movement behavior
 /datum/ai_controller/proc/set_movement_target(source, atom/target, datum/ai_movement/new_movement)
-	if(current_movement_target)
-		UnregisterSignal(current_movement_target, list(COMSIG_PREQDELETED))
 	if(!isnull(target) && !isatom(target))
 		stack_trace("[pawn]'s current movement target is not an atom, rather a [target.type]! Did you accidentally set it to a weakref?")
 		CancelActions()
 		return
+	if(current_movement_target)
+		UnregisterSignal(current_movement_target, list(COMSIG_PREQDELETED))
+		// A dead or stunned pursuer may never process the replacement target.
+		if(current_movement_target != target)
+			ai_movement.discard_movement(src)
 	movement_target_source = source
 	current_movement_target = target
 	if(!isnull(current_movement_target))
@@ -108,7 +111,13 @@ have ways of interacting with a specific atom and control it. They posses a blac
 
 ///Overrides the current ai_movement of this controller with a new one
 /datum/ai_controller/proc/change_ai_movement_type(datum/ai_movement/new_movement)
-	ai_movement = SSai_movement.movement_types[new_movement]
+	var/datum/ai_movement/next_movement = SSai_movement.movement_types[new_movement]
+	if(!next_movement || next_movement == ai_movement)
+		return
+	// Behavior setup can switch modes before the previous action finishes.
+	if(istype(ai_movement))
+		ai_movement.discard_movement(src)
+	ai_movement = next_movement
 
 ///Completely replaces the planning_subtrees with a new set based on argument provided, list provided must contain specifically typepaths
 /datum/ai_controller/proc/replace_planning_subtrees(list/typepaths_of_new_subtrees)
@@ -208,6 +217,8 @@ have ways of interacting with a specific atom and control it. They posses a blac
 
 /datum/ai_controller/proc/on_movement_target_delete(atom/source)
 	SIGNAL_HANDLER
+	if(source != current_movement_target)
+		return
 	set_movement_target(source = type, target = null)
 
 /datum/ai_controller/proc/set_new_cells()

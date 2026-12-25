@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/masturbate_cage_anal_other
+	passive_target_parts = SEX_PART_ANUS
 	reserve_user = PANEL_HAND
 	name = "Tease their anal shield"
 	category = SEX_CATEGORY_HANDS

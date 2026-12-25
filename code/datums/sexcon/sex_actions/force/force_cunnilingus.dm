@@ -1,4 +1,5 @@
 /datum/sex_action/force_cunnilingus
+	passive_user_parts = SEX_PART_CUNT
 	name = "Force them to suck"
 	require_grab = TRUE
 	stamina_cost = 1.0

@@ -164,10 +164,7 @@
 			accessory_overlay = mutable_appearance(raised_marking, layer = -aux_layer)
 		else
 			accessory_overlay = mutable_appearance(BM.icon, marking_state, BM.renders_as_hair ? -HAIR_LAYER : specific_layer)
-		if(override_color)
-			accessory_overlay.color = "#[override_color]"
-		else
-			accessory_overlay.color = "#[color]"
+		accessory_overlay.color = format_hex_color(override_color || color)
 		appearance_list += accessory_overlay
 	return appearance_list
 

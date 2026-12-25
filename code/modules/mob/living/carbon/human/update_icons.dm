@@ -1277,11 +1277,17 @@ There are several things that need to be remembered:
 /mob/living/carbon/human/update_inv_cloak()
 	queue_icon_update(PENDING_UPDATE_INV_CLOAK)
 
-/mob/living/carbon/human/update_inv_cloak_real()
+/mob/living/carbon/human/update_inv_cloak_real(datum/cloak_render_times/times)
+	var/stage_start
+	if(times)
+		stage_start = TICK_USAGE_REAL
 	remove_overlay(CLOAK_LAYER)
 	remove_overlay(CLOAK_BEHIND_LAYER)
 	remove_overlay(TABARD_LAYER)
 	remove_overlay(UNDER_ARMOR_CACHE_INDEX)
+	if(times)
+		times.removal = TICK_USAGE_TO_MS(stage_start)
+		stage_start = TICK_USAGE_REAL
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/icon/c_mask = taur?.clip_mask
@@ -1304,6 +1310,9 @@ There are several things that need to be remembered:
 			if(hud_used.inventory_shown)			//if the inventory is open
 				client.screen += cloak					//add it to client's screen
 		update_observer_view(cloak,1)
+		if(times)
+			times.setup = TICK_USAGE_TO_MS(stage_start)
+			stage_start = TICK_USAGE_REAL
 		if(dna && dna.species.sexes)
 			var/racecustom
 			var/mutable_appearance/cloak_overlay
@@ -1347,6 +1356,9 @@ There are several things that need to be remembered:
 				if(draped_cloth)
 					overlays_standing[TABARD_LAYER] = draped_cloth
 
+			if(times)
+				times.garment = TICK_USAGE_TO_MS(stage_start)
+				stage_start = TICK_USAGE_REAL
 			//add sleeve overlays, then offset
 			var/list/cloaksleeves = list()
 			if(cloak.sleeved)
@@ -1366,7 +1378,13 @@ There are several things that need to be remembered:
 				if(horse && !draped_over_taur)
 					horse.occlude_north_clothing(cloaksleeves)
 				cloaklays += cloaksleeves
+			if(times)
+				times.sleeves = TICK_USAGE_TO_MS(stage_start)
+	else if(times)
+		times.setup = TICK_USAGE_TO_MS(stage_start)
 	if(backr && backr.alternate_worn_layer == CLOAK_BEHIND_LAYER)
+		if(times)
+			stage_start = TICK_USAGE_REAL
 		update_hud_backr(backr)
 		if(dna && dna.species.sexes)
 			var/racecustom
@@ -1413,21 +1431,35 @@ There are several things that need to be remembered:
 				if(horse)
 					horse.occlude_north_clothing(cloaksleeves)
 				cloaklays += cloaksleeves
+		if(times)
+			times.back_item = TICK_USAGE_TO_MS(stage_start)
 
+	if(times)
+		stage_start = TICK_USAGE_REAL
 	overlays_standing[CLOAK_LAYER] = cloaklays
 	rebuild_obscured_flags()
 	update_inv_armor() //fixboob
+	if(times)
+		times.visibility = TICK_USAGE_TO_MS(stage_start)
+		stage_start = TICK_USAGE_REAL
 	apply_overlay(TABARD_LAYER)
 	apply_overlay(CLOAK_BEHIND_LAYER)
 	apply_overlay(UNDER_ARMOR_CACHE_INDEX)
 	apply_overlay(CLOAK_LAYER)
+	if(times)
+		times.application = TICK_USAGE_TO_MS(stage_start)
 
 /mob/living/carbon/human/update_inv_shirt()
 	queue_icon_update(PENDING_UPDATE_INV_SHIRT)
 
-/mob/living/carbon/human/update_inv_shirt_real()
+/mob/living/carbon/human/update_inv_shirt_real(datum/clothing_render_times/times)
+	var/stage_start
+	if(times)
+		stage_start = TICK_USAGE_REAL
 	remove_overlay(SHIRT_LAYER)
 	remove_overlay(SHIRTSLEEVE_LAYER)
+	if(times)
+		times.overlays = TICK_USAGE_TO_MS(stage_start)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/draped_over_taur = taur?.clip_mask && taur.can_drape_garments && wear_shirt?.taur_garment_draped
@@ -1447,6 +1479,8 @@ There are several things that need to be remembered:
 				client.screen += wear_shirt					//add it to client's screen
 		update_observer_view(wear_shirt,1)
 		if(dna && dna.species.sexes)
+			if(times)
+				stage_start = TICK_USAGE_REAL
 			var/mutable_appearance/shirt_overlay
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
 			var/racecustom
@@ -1493,6 +1527,9 @@ There are several things that need to be remembered:
 			else
 				overlays_standing[SHIRT_LAYER] = shirt_overlay
 
+			if(times)
+				times.garment = TICK_USAGE_TO_MS(stage_start)
+				stage_start = TICK_USAGE_REAL
 			//add sleeve overlays, then offset
 			var/list/sleeves = list()
 			if(wear_shirt.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(SHIRTSLEEVE_LAYER))
@@ -1511,17 +1548,29 @@ There are several things that need to be remembered:
 				horse?.occlude_north_clothing(sleeves)
 				overlays_standing[SHIRTSLEEVE_LAYER] = sleeves
 
+			if(times)
+				times.sleeves = TICK_USAGE_TO_MS(stage_start)
+
+	if(times)
+		stage_start = TICK_USAGE_REAL
 	rebuild_obscured_flags()
 	update_body() // handles dna.species.handle_body() and update_body_parts() for us
+	if(times)
+		times.body = TICK_USAGE_TO_MS(stage_start)
 	// Note: wrists will update gloves in its own update
 
+	if(times)
+		stage_start = TICK_USAGE_REAL
 	apply_overlay(SHIRT_LAYER)
 	apply_overlay(SHIRTSLEEVE_LAYER)
+	if(times)
+		times.overlays += TICK_USAGE_TO_MS(stage_start)
 
 /mob/living/carbon/human/update_inv_armor()
 	queue_icon_update(PENDING_UPDATE_INV_ARMOR)
 
-/mob/living/carbon/human/update_inv_armor_real()
+/mob/living/carbon/human/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE)
+	var/stage_start
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_ARMOR]
 		inv?.update_icon()
@@ -1529,8 +1578,12 @@ There are several things that need to be remembered:
 	// Snowflake check to stop species with custom body sprites of losing their armor when it's handled by the skin armor they wear.
 	if(dna.species.custom_base_icon)
 		return
+	if(times)
+		stage_start = TICK_USAGE_REAL
 	remove_overlay(ARMOR_LAYER)
 	remove_overlay(ARMORSLEEVE_LAYER)
+	if(times)
+		times.overlays = TICK_USAGE_TO_MS(stage_start)
 
 	var/obj/item/bodypart/taur/taur = get_taur_tail()
 	var/draped_over_taur = taur?.clip_mask && taur.can_drape_garments && wear_armor?.taur_garment_draped
@@ -1546,6 +1599,8 @@ There are several things that need to be remembered:
 				client.screen += wear_armor					//add it to client's screen
 		update_observer_view(wear_armor,1)
 		if(dna && dna.species.sexes)
+			if(times)
+				stage_start = TICK_USAGE_REAL
 			var/racecustom
 			var/armsindex = get_limbloss_index(ARM_RIGHT, ARM_LEFT)
 			var/mutable_appearance/armor_overlay
@@ -1597,6 +1652,9 @@ There are several things that need to be remembered:
 			else
 				overlays_standing[ARMOR_LAYER] = armor_overlay
 
+			if(times)
+				times.garment = TICK_USAGE_TO_MS(stage_start)
+				stage_start = TICK_USAGE_REAL
 			//add sleeve overlays, then offset
 			var/list/sleeves = list()
 			if(wear_armor.sleeved && armsindex > 0 && !should_hide_sleeves_for_layer(ARMORSLEEVE_LAYER))
@@ -1615,12 +1673,25 @@ There are several things that need to be remembered:
 				horse?.occlude_north_clothing(sleeves)
 				overlays_standing[ARMORSLEEVE_LAYER] = sleeves
 
+			if(times)
+				times.sleeves = TICK_USAGE_TO_MS(stage_start)
+
+	if(times)
+		stage_start = TICK_USAGE_REAL
 	rebuild_obscured_flags()
 	update_body()
-	update_inv_shirt() // fix boob
+	if(times)
+		times.body = TICK_USAGE_TO_MS(stage_start)
+	// Fitted shirts depend on armor. A queued shirt runs later in this same batch.
+	if(!shirt_pending)
+		update_inv_shirt()
 
+	if(times)
+		stage_start = TICK_USAGE_REAL
 	apply_overlay(ARMOR_LAYER)
 	apply_overlay(ARMORSLEEVE_LAYER)
+	if(times)
+		times.overlays += TICK_USAGE_TO_MS(stage_start)
 
 /mob/living/carbon/human/update_inv_pants()
 	queue_icon_update(PENDING_UPDATE_INV_PANTS)
@@ -1993,15 +2064,13 @@ generate/load female uniform sprites matching all previously decided variables
 		var/blood_key = "[file2use]|[t_state]|[cut_sleeves]|[draw_fitted_chest]|[bloody_icon]|[bloody_icon_state]"
 		var/icon/clothing_icon = bloody_onmob[blood_key]
 		if(!clothing_icon)
-			clothing_icon = icon(standing.icon, standing.icon_state)
-			if(draw_fitted_chest)
-				clothing_icon.Blend(icon(file2use, "[t_state]_boob"), ICON_OVERLAY)
-			clothing_icon.Blend("#fff", ICON_ADD) 			//fills the icon_state with white (except where it's transparent)
-			clothing_icon.Blend(icon(bloody_icon, bloody_icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
-			bloody_onmob[blood_key] = fcopy_rsc(clothing_icon)
-			trim_cache(bloody_onmob, CLOTHING_BLOOD_ICON_CACHE_LEN)
-		var/mutable_appearance/pic = mutable_appearance(clothing_icon, -layer2use)
-		standing.overlays.Add(pic)
+			clothing_icon = build_clothing_blood(file2use, t_state, cut_sleeves ? standing.icon : null, draw_fitted_chest)
+			if(clothing_icon)
+				bloody_onmob[blood_key] = SSiconupdates.export_blood_icon(clothing_icon)
+				trim_cache(bloody_onmob, CLOTHING_BLOOD_ICON_CACHE_LEN)
+		if(clothing_icon)
+			var/mutable_appearance/pic = mutable_appearance(clothing_icon, -layer2use)
+			standing.overlays.Add(pic)
 
 	standing = center_image(standing, isinhands ? inhand_x_dimension : worn_x_dimension, isinhands ? inhand_y_dimension : worn_y_dimension)
 
@@ -2055,15 +2124,43 @@ generate/load female uniform sprites matching all previously decided variables
 	return FALSE
 
 /// The selected sleeve state already distinguishes its side, fit, and held pose.
+/// A nonexistent state can make icon() return the entire sheet. Respect the default
+/// sprite, and keep runtime resources out of the global static icon lookup.
+/proc/clothing_sprite_state(source_file, state)
+	if(!source_file)
+		return null
+	if(isfile(source_file) && length("[source_file]"))
+		if(icon_exists(source_file, state))
+			return state
+		return icon_exists(source_file, "") ? "" : null
+	var/list/states = icon_states(source_file)
+	if(state in states)
+		return state
+	return ("" in states) ? "" : null
+
+/obj/item/proc/build_clothing_blood(source_file, state, cut_icon, fitted)
+	var/base_state = clothing_sprite_state(source_file, state)
+	var/blood_state = clothing_sprite_state(bloody_icon, bloody_icon_state)
+	if(isnull(base_state) || isnull(blood_state))
+		return null
+	var/icon/result = cut_icon ? icon(cut_icon, "") : icon(source_file, base_state)
+	if(fitted)
+		var/chest_state = clothing_sprite_state(source_file, "[state]_boob")
+		if(!isnull(chest_state))
+			result.Blend(icon(source_file, chest_state), ICON_OVERLAY)
+	result.Blend("#fff", ICON_ADD)
+	result.Blend(icon(bloody_icon, blood_state), ICON_MULTIPLY)
+	return result
+
 /obj/item/proc/build_bloody_sleeve(sleeve_state, layer)
 	var/static/list/sleeve_blood_icons = list()
 	var/blood_key = "[sleeved]|[sleeve_state]|[bloody_icon]|[bloody_icon_state]"
 	var/icon/blood_overlay = sleeve_blood_icons[blood_key]
 	if(!blood_overlay)
-		blood_overlay = icon(sleeved, sleeve_state)
-		blood_overlay.Blend("#fff", ICON_ADD)
-		blood_overlay.Blend(icon(bloody_icon, bloody_icon_state), ICON_MULTIPLY)
-		sleeve_blood_icons[blood_key] = fcopy_rsc(blood_overlay)
+		blood_overlay = build_clothing_blood(sleeved, sleeve_state)
+		if(!blood_overlay)
+			return null
+		sleeve_blood_icons[blood_key] = SSiconupdates.export_blood_icon(blood_overlay)
 		trim_cache(sleeve_blood_icons, CLOTHING_BLOOD_ICON_CACHE_LEN)
 	return mutable_appearance(blood_overlay, layer = layer)
 
@@ -2117,7 +2214,9 @@ generate/load female uniform sprites matching all previously decided variables
 			sleeves += pic
 
 		if(HAS_BLOOD_DNA(I))
-			sleeves += I.build_bloody_sleeve(used, -layer2use)
+			var/mutable_appearance/bloody_sleeve = I.build_bloody_sleeve(used, -layer2use)
+			if(bloody_sleeve)
+				sleeves += bloody_sleeve
 
 	if(sleeveindex == 3 || sleeveindex == 4 || !sleeveindex)
 		var/used = "l_[index]"
@@ -2137,7 +2236,9 @@ generate/load female uniform sprites matching all previously decided variables
 				sleeves += pic
 
 		if(HAS_BLOOD_DNA(I))
-			sleeves += I.build_bloody_sleeve(used, -layer2use)
+			var/mutable_appearance/bloody_sleeve = I.build_bloody_sleeve(used, -layer2use)
+			if(bloody_sleeve)
+				sleeves += bloody_sleeve
 
 	// cosmetic gloves need their own limb sleeves too, or they vanish on east/west
 	if(istype(I, /obj/item/clothing/gloves/roguetown))
@@ -2235,6 +2336,7 @@ generate/load female uniform sprites matching all previously decided variables
 	. += "[obscured_flags]"	//features are drawn through is_visible(), which reads this
 	// These change organ visibility/layers without changing clothing or organ appearance keys.
 	. += "crotch:[sexcon?.bottom_exposed]-sprites:[sexcon?.hide_pintle_visuals]-underwear:[!!underwear]"
+	. += "groin-cover:[underwear_covers_groin()]"
 	. += "chest-cover:[underwear_covers_breasts()]"
 	if(wear_shirt?.fitted_chest_icon && dna.species.sexes)
 		. += wear_shirt.get_fitted_chest_key()

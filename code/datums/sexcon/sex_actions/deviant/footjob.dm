@@ -1,4 +1,5 @@
 /datum/sex_action/footjob
+	passive_target_parts = SEX_PART_COCK
 	name = "Jerk them off with feet"
 	check_same_tile = FALSE
 	user_sex_part = SEX_PART_FEET

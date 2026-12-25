@@ -1,4 +1,5 @@
 /datum/sex_action/force_foot_lick
+	passive_user_parts = SEX_PART_FOOT
 	name = "Force them to lick your feet"
 	check_same_tile = FALSE
 	require_grab = TRUE
