@@ -9,11 +9,11 @@
 	return {"
 		<p>Find a leyline, draw a confinement matrix, and bring allies to help defeat what comes through. Bring the recovered materials back to an imbuement array to make enchantment scrolls.</p>
 		<h3>Who can enchant?</h3>
-		<p>You need some skill in Arcane Magic and either Arcyne Training or Leyline Attunement. The Enchanter's Apprentice background grants both the skill and Leyline Attunement. An enchanter can make a scroll for someone else to apply.</p>
+		<p>One rank in Arcane Magic lets you draw runes and take part in summoning rituals. To make enchantment scrolls, you also need Arcyne Training or Leyline Attunement. The Enchanter's Apprentice background grants Arcane Magic and Leyline Attunement. An enchanter can make a scroll for someone else to apply.</p>
 		<h3>What to bring</h3>
 		<ul>
 		<li>A <strong>stick of chalk</strong> to draw the <strong>Confinement Matrix</strong>, <strong>Sealate Confinement Matrix</strong>, or <strong>Imbuement Array</strong>. Use it in hand to choose a rune. Apply cinnabar to a partly used stick to refill it.</li>
-		<li>An <strong>arcyne silver dagger</strong> to carve the <strong>Warded Sealate Confinement Matrix</strong>, <strong>Noc's Eye Warded Sealate Confinement Matrix</strong>, or <strong>Greater Imbuement Array</strong>. Use it in hand to bloody the blade, then use it again to choose a rune.</li>
+		<li>An <strong>arcyne silver dagger</strong> to carve the <strong>Warded Sealate Confinement Matrix</strong>, <strong>Noc's Eye Warded Sealate Confinement Matrix</strong>, or <strong>Greater Imbuement Array</strong>. Apply cinnabar to a silver dagger to make one. Use it in hand to bloody the blade, then use it again to choose a rune.</li>
 		<li>A <strong>blank scroll</strong>, <strong>cinnabar</strong>, and the ritual materials for each enchantment. See Enchantments for each recipe and Encounter Loot or Materials and Transmutation for its ingredients.</li>
 		</ul>
 		<p>Stand on the tile where you want to draw. Leave space for the rune and keep walls, structures, and other runes clear of its footprint. Summoning needs room for creatures to walk around the circle.</p>
@@ -44,7 +44,7 @@
 	return {"
 		<ol>
 		<li>Draw a confinement matrix within seven tiles of a crystal. Keep the center and nearby ground clear, and give your group somewhere to stand when the creatures arrive.</li>
-		<li>Click the confinement matrix with an empty hand and choose an encounter. At least one caster with arcane skill must lead. From Tier 3 onward, bring other arcane casters who can speak and stand within three tiles of the circle.</li>
+		<li>Click the confinement matrix with an empty hand and choose an encounter. Every chanter, including the leader, needs Arcane Magic skill and must be conscious and able to speak. From Tier 3 onward, gather your assistants within three tiles of the center before you begin.</li>
 		<li>Stay beside the circle while you chant. Moving or losing too many chanters interrupts the ritual. A successful ritual spends one of your attunement charges and one of that crystal's uses.</li>
 		<li>Defeat the creatures and pick up their drops. Ordinary encounters can surge and summon up to two extra creatures, so leave room for reinforcements.</li>
 		</ol>
