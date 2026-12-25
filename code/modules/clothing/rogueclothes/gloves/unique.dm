@@ -48,7 +48,7 @@
 	item_state = "clothwraps"
 	armor = ARMOR_LEATHER
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT)
-	max_integrity = 50
+	max_integrity = 200
 	resistance_flags = FIRE_PROOF
 	blocksound = SOFTHIT
 	blade_dulling = DULLING_BASHCHOP
@@ -58,25 +58,25 @@
 	sewrepair = TRUE
 	nudist_approved = TRUE
 	salvage_result = /obj/item/natural/cloth
-	unarmed_bonus = 1.125 //Sublight armor with minimal durability, but a greater unarmed damage multiplier. More damage than leather, less than maille. Loadout-selectable.
+	unarmed_bonus = 1.125
 	cold_protection = HAND_LEFT | HAND_RIGHT
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	heat_protection = HAND_LEFT | HAND_RIGHT
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
 
-/obj/item/clothing/gloves/roguetown/bandages/get_mechanics_examine(mob/user)
+/obj/item/clothing/gloves/roguetown/bandages/examine(mob/user)
 	. = ..()
 	. += span_info("Increases unarmed damage by [round((unarmed_bonus - 1) * 100, 0.1)]% while worn.")
 
 /obj/item/clothing/gloves/roguetown/bandages/weighted
 	name = "weighted bandages"
 	desc = "Thickly-woven bandages that've been wrapped around the hands, fitted with padded knuckleweights. It soaks up the sweat from your palm, strengthens your fists, and protects your knuckles from dislodged teeth."
-	unarmed_bonus = 1.225 //Craftable. Given to non-specialized Monks and other certain subclasses. Provides a +25% unarmed damage bonus over plate gauntlets.
+	unarmed_bonus = 1.225
 
 /obj/item/clothing/gloves/roguetown/bandages/pugilist
 	name = "pugilistic bandages"
 	desc = "Thickly-woven bandages that've been wrapped around the hands, fitted with alloyed knuckleweights. It soaks up the sweat from your palm, strengthens your fists, and protects your knuckles from dislodged teeth."
-	unarmed_bonus = 1.3 //Non-craftable. Restricted to Monks who've specialized in unarmed combat, and nothing else.
+	unarmed_bonus = 1.3
 
 /obj/item/clothing/gloves/roguetown/bandages/abboteer
 	name = "abboteer's wraps"
