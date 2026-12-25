@@ -2792,7 +2792,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		return
 
 	// Drop before breaking to preserve repairability and prevent a second fling from Loose Straps.
-	recipient.damage_armor_for_removal(gear, 3 * (force - SEX_FORCE_MID), null, allow_container_drop = TRUE)
+	recipient.damage_armor_for_removal(gear, 6 * (force - SEX_FORCE_MID), null, allow_container_drop = TRUE)
 	if(QDELETED(gear) || !gear.obj_broken || QDELETED(recipient))
 		return
 	recipient.update_fov_angles()
