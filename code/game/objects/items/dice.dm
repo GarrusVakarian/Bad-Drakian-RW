@@ -20,6 +20,11 @@
 				)
 	component_type = /datum/component/storage/concrete/roguetown/dice_pouch
 
+// A held bag has no map coordinates for hearers(). Follow it as players pass it around.
+/obj/item/storage/pill_bottle/dice/local_chat_origin()
+	var/turf/origin = get_turf(src)
+	return origin ? origin : src
+
 /obj/item/storage/pill_bottle/dice/PopulateContents()
 	new /obj/item/dice/d4(src)
 	new /obj/item/dice/d6(src)
