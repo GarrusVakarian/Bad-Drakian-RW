@@ -177,6 +177,12 @@
 	emote_type = EMOTE_AUDIBLE
 	show_runechat = FALSE
 
+/mob/living/carbon/human/verb/emote_collapse()
+	set name = "Collapse"
+	set category = "Emotes"
+
+	emote("collapse", intentional = TRUE)
+
 /datum/emote/living/collapse/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
 	if(. && isliving(user))
@@ -1246,6 +1252,23 @@
 	if(.)
 		user.spin(4, 1)
 
+/mob/living/carbon/human/proc/has_flip_role()
+	return job == "Jester" || advjob == "Harlequin" || advjob == "Heartfeltian Jester"
+
+/mob/living/carbon/human/proc/update_flip_verb()
+	var/flip = /mob/living/carbon/human/proc/emote_flip
+	if(has_flip_role())
+		if(!(flip in verbs))
+			add_verb(src, flip)
+	else if(flip in verbs)
+		remove_verb(src, flip)
+
+/mob/living/carbon/human/proc/emote_flip()
+	set name = "Do a Flip"
+	set category = "Emotes"
+
+	emote("flip", intentional = TRUE)
+
 /datum/emote/flip
 	key = "flip"
 	key_third_person = "flips"
@@ -1257,7 +1280,7 @@
 	if(!..())
 		return FALSE
 	var/mob/living/carbon/human/flipper = user
-	if(flipper.job != "Jester" && flipper.advjob != "Harlequin" && flipper.advjob != "Heartfeltian Jester")
+	if(!flipper.has_flip_role())
 		return FALSE
 	if(!status_check)
 		return TRUE
@@ -1457,6 +1480,12 @@
 	snd_range = -4
 	show_runechat = FALSE
 
+/mob/living/carbon/human/verb/emote_snore()
+	set name = "Snore"
+	set category = "Noises"
+
+	emote("snore", intentional = TRUE)
+
 /datum/emote/living/stare
 	key = "stare"
 	key_third_person = "stares"
@@ -1529,6 +1558,12 @@
 	message = "twitches."
 	stat_allowed = UNCONSCIOUS
 	mob_type_ignore_stat_typecache = list(/mob/living/carbon/human)
+
+/mob/living/carbon/human/verb/emote_twitch_s()
+	set name = "Subtle Twitch"
+	set category = "Emotes"
+
+	emote("twitch_s", intentional = TRUE)
 
 /datum/emote/living/warcry
 	key = "warcry"
@@ -1781,6 +1816,7 @@
 	return TRUE
 
 /mob/living/carbon/human/proc/update_tongue_noise_verbs()
+	update_wing_verbs()
 	var/static/list/all_tongue_noise_verbs = list(
 		/mob/living/carbon/human/verb/emote_gnash,
 		/mob/living/carbon/human/verb/emote_lizard_bellow,

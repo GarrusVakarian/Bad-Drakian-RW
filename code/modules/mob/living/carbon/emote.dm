@@ -17,6 +17,12 @@
 	message = "strums an invisible lute."
 	restraint_check = TRUE
 
+/mob/living/carbon/human/verb/emote_airguitar()
+	set name = "Air Guitar"
+	set category = "Emotes"
+
+	emote("airguitar", intentional = TRUE)
+
 /datum/emote/living/carbon/blink
 	key = "blink"
 	key_third_person = "blinks"
@@ -82,6 +88,12 @@
 	emote_type = EMOTE_AUDIBLE
 	stat_allowed = SOFT_CRIT
 
+/mob/living/carbon/human/verb/emote_mumble()
+	set name = "Mumble"
+	set category = "Noises"
+
+	emote("mumble", intentional = TRUE)
+
 /datum/emote/living/carbon/muffled_speech
 	key = "muffled_speech"
 	message = "makes a muffled noise."
@@ -106,6 +118,27 @@
 	. = ..()
 	if(!isnum(text2num(params)))
 		return message
+
+/mob/living/carbon/human/verb/emote_signal()
+	set name = "Signal"
+	set category = "Emotes"
+
+	if(!client || emote_target_picker_open || world.time < next_emote)
+		return
+	var/client/chooser = client
+	var/static/list/counts = list("1", "2", "3", "4", "5", "6", "7", "8", "9", "10")
+	emote_target_picker_open = TRUE
+	var/count = tgui_input_list(src, "How many fingers?", "Signal", counts, timeout = 30 SECONDS)
+	if(QDELETED(src))
+		return
+	emote_target_picker_open = FALSE
+	if(chooser && client == chooser && (count in counts))
+		emote("signal", message = count, intentional = TRUE)
+
+/datum/emote/living/carbon/sign/signal/select_param(mob/user, params)
+	if(params == "1")
+		return "raises one finger."
+	return ..()
 
 /datum/emote/living/carbon/sign/signal
 	key = "signal"

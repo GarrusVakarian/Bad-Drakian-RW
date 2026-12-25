@@ -92,6 +92,13 @@
 	message_param = "shakes hands with %t."
 	restraint_check = TRUE
 	emote_type = EMOTE_AUDIBLE
+	requires_picker_target = TRUE
+
+/mob/living/carbon/human/verb/emote_handshake()
+	set name = "Handshake"
+	set category = "Emotes"
+
+	emote("handshake", intentional = TRUE, targetted = TRUE)
 
 /datum/emote/living/carbon/human/pale
 	key = "pale"
@@ -108,6 +115,12 @@
 	key_third_person = "raises"
 	message = "raises a hand."
 	restraint_check = TRUE
+
+/mob/living/carbon/human/verb/emote_raise()
+	set name = "Raise Hand"
+	set category = "Emotes"
+
+	emote("raise", intentional = TRUE)
 
 /datum/emote/living/carbon/human/salute
 	key = "salute"
@@ -160,6 +173,53 @@
 	if(H.dna.species.is_wagging_tail(H))
 		. = null
 
+/mob/living/carbon/human/proc/update_wing_verbs()
+	if(!client)
+		return
+	var/static/list/wing_verbs = list(
+		/mob/living/carbon/human/proc/emote_wing,
+		/mob/living/carbon/human/proc/emote_flap,
+		/mob/living/carbon/human/proc/emote_aflap,
+	)
+	var/spread = /mob/living/carbon/human/proc/emote_fwing
+	if(getorganslot(ORGAN_SLOT_WINGS))
+		if(!(/mob/living/carbon/human/proc/emote_wing in verbs))
+			add_verb(src, wing_verbs)
+	else if(/mob/living/carbon/human/proc/emote_wing in verbs)
+		remove_verb(src, wing_verbs)
+	if(can_hold_wings_open())
+		if(!(spread in verbs))
+			add_verb(src, spread)
+	else if(spread in verbs)
+		remove_verb(src, spread)
+
+/mob/living/carbon/human/proc/emote_wing()
+	set name = "Wing"
+	set category = "Emotes"
+
+	if(getorganslot(ORGAN_SLOT_WINGS))
+		emote("wing", intentional = TRUE)
+
+/mob/living/carbon/human/proc/emote_flap()
+	set name = "Flap"
+	set category = "Emotes"
+
+	if(getorganslot(ORGAN_SLOT_WINGS))
+		emote("flap", intentional = TRUE)
+
+/mob/living/carbon/human/proc/emote_aflap()
+	set name = "Angry Flap"
+	set category = "Emotes"
+
+	if(getorganslot(ORGAN_SLOT_WINGS))
+		emote("aflap", intentional = TRUE)
+
+/mob/living/carbon/human/proc/emote_fwing()
+	set name = "Spread Wings"
+	set category = "Emotes"
+
+	emote("fwing", intentional = TRUE)
+
 /datum/emote/living/carbon/human/wing
 	key = "wing"
 	key_third_person = "wings"
@@ -174,8 +234,8 @@
 	return TRUE
 
 /datum/emote/living/carbon/human/wing/run_emote(mob/user, params, type_override, intentional)
-	if(!ishuman(user))
-		return
+	if(!can_run_emote(user, intentional = intentional))
+		return FALSE
 	var/mob/living/carbon/human/H = user
 	var/datum/species/S = H.dna?.species
 	if(!S)
