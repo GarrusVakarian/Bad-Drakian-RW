@@ -54,7 +54,7 @@
 	if(!turfy)
 		to_chat(src, span_boldwarning("There's nowhere to dodge to!"))
 		return FALSE
-	if(do_dodge(attacker, turfy, striker, intenty.reach))
+	if(do_dodge(attacker, turfy, striker, intenty))
 		flash_fullscreen("blackflash2")
 		attacker.aftermiss()
 		if(has_status_effect(STATUS_EFFECT_GRAGGAR_FEAR))
@@ -92,7 +92,7 @@
 		dodge_candidates += dodge_candidate
 	return dodge_candidates
 
-/mob/living/proc/do_dodge(mob/living/attacker, turf/turfy, obj/item/striker, strike_reach)
+/mob/living/proc/do_dodge(mob/living/attacker, turf/turfy, obj/item/striker, datum/intent/strike_intent)
 	if(dodge_sanity)
 		return FALSE
 	if(stamina >= max_stamina) // Out of stamina? Out of dodge
@@ -193,8 +193,8 @@
 		visible_message(span_warning("<b>[src]</b> dodges [attacker]'s attack!"))
 	else
 		visible_message(span_warning("<b>[src]</b> easily dodges [attacker]'s attack!"))
-	if(striker && strike_reach)
-		var/spare_reach = strike_reach - get_dist(src, attacker)
+	if(strike_intent?.reach && (striker || istype(strike_intent, INTENT_HARM)))
+		var/spare_reach = strike_intent.reach - get_dist(src, attacker)
 		if(spare_reach >= 0)
 			try_weapon_clip(attacker, striker, spare_reach)
 	if(client && (ishuman(attacker) || attacker.mind) && HAS_TRAIT(src, TRAIT_COMBAT_AWARE))
@@ -211,16 +211,18 @@
 /// Only the dodger's active item is exposed. Spare reach beyond the first tile adds to the chance.
 /mob/living/proc/try_weapon_clip(mob/living/attacker, obj/item/striker, spare_reach)
 	var/obj/item/weapon = get_active_held_item()
-	if(!weapon || !striker || QDELETED(weapon) || QDELETED(striker))
+	if(!weapon || QDELETED(weapon))
 		return
-	if(striker != attacker.get_active_held_item() && striker != attacker.get_inactive_held_item())
+	if(striker && (QDELETED(striker) || (striker != attacker.get_active_held_item() && striker != attacker.get_inactive_held_item())))
 		return
 	if(!istype(weapon, /obj/item/rogueweapon) && !istype(weapon, /obj/item/gun))
 		return
 	var/chance = 50 + (weapon.wlength - WLENGTH_NORMAL) * 10 + max(0, spare_reach - 1) * 10
 	chance += (attacker.STALUC - STALUC) * 5
-	if(striker.associated_skill && weapon.associated_skill)
-		chance += (attacker.get_skill_level(striker.associated_skill) - get_skill_level(weapon.associated_skill)) * 5
+	// Only a punch reaches this point without a striking item.
+	var/strike_skill = striker ? striker.associated_skill : /datum/skill/combat/unarmed
+	if(strike_skill && weapon.associated_skill)
+		chance += (attacker.get_skill_level(strike_skill) - get_skill_level(weapon.associated_skill)) * 5
 	if(weapon.wielded)
 		chance -= 10
 	else if(has_dual_wield_pair(weapon, get_inactive_held_item()))
@@ -236,7 +238,7 @@
 	var/wear = weapon.max_blade_int ? CLIP_BLADE_WEAR : CLIP_NONBLADE_WEAR
 	var/bonus = strong ? CLIP_STRONG_BONUS : 0
 	// Use direct equipment damage so deflection cannot reduce wear to a single point.
-	weapon.take_damage(wear + bonus, BRUTE, striker.d_type, TRUE, null, 0, TRUE)
+	weapon.take_damage(wear + bonus, BRUTE, striker ? striker.d_type : BCLASS_BLUNT, TRUE, null, 0, TRUE)
 	if(!QDELETED(weapon) && weapon.max_blade_int)
 		weapon.remove_bintegrity(CLIP_EDGE_WEAR + bonus, src)
 	attacker.visible_message(span_warning("<b>[attacker]</b> clips [src]'s weapon!"))
