@@ -175,13 +175,14 @@ GLOBAL_LIST_EMPTY(fake_ckeys)
 	var/list/bot = list()
 	var/list/misc = list()
 	var/dat = {"
-	<head><style>
+	<html><head><meta charset='UTF-8'><style>
 		.manifest {border-collapse:collapse;}
 		.manifest td, th {border:1px solid [monochrome?"black":"#DEF; background-color:white; color:black"]; padding:.25em}
 		.manifest th {height: 2em; [monochrome?"border-top-width: 3px":"background-color: #48C; color:white"]}
 		.manifest tr.head th { [monochrome?"border-top-width: 1px":"background-color: #488;"] }
 		.manifest tr.alt td {[monochrome?"border-top-width: 2px":"background-color: #DEF"]}
-	</style></head>
+	</style></head><body>
+	<h4>Crew Manifest</h4>
 	<table class="manifest" width='350px'>
 	<tr class='head'><th>Name</th><th>Rank</th></tr>
 	"}
@@ -265,7 +266,7 @@ GLOBAL_LIST_EMPTY(fake_ckeys)
 			dat += "<tr[even ? " class='alt'" : ""]><td>[name]</td><td>[misc[name]]</td></tr>"
 			even = !even
 
-	dat += "</table>"
+	dat += "</table></body></html>"
 	dat = replacetext(dat, "\n", "")
 	dat = replacetext(dat, "\t", "")
 	return dat

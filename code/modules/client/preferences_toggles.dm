@@ -50,6 +50,7 @@
 	SStgui.close_user_uis(mob)
 	if(mob)
 		SStgui.force_close_all_windows(mob)
+		mob.mind?.sleep_adv?.close_ui()
 
 	for(var/datum/browser/modal/modal as anything in waiting_browser_modals?.Copy())
 		modal.close()

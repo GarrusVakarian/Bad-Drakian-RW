@@ -509,9 +509,9 @@
 	remove_status_effect(/datum/status_effect/debuff/vamp_dreams)
 	advance_sleep_progression()
 
-/mob/living/carbon/human/proc/advance_sleep_progression()
+/mob/living/carbon/human/proc/advance_sleep_progression(caffeine_points = 0)
 	var/datum/sleep_adv/advancement = mind?.get_sleep_advancement()
-	advancement?.advance_cycle()
+	advancement?.advance_cycle(caffeine_points)
 
 #undef THERMAL_PROTECTION_HEAD
 #undef THERMAL_PROTECTION_CHEST

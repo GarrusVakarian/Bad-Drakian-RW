@@ -41,7 +41,7 @@
 		return
 	// Temporary ineligibility skips healing but retains the clock. The main action loop
 	// owns cancellation; a brief failed check must not leave a valid action without recovery.
-	var/can_heal = !QDELETED(recipient.sexcon) && recipient.client?.prefs?.sexable && can_perform_action(current_action, user.incapacitated())
+	var/can_heal = !QDELETED(recipient.sexcon) && user.erp_panel_enabled() && recipient.erp_panel_enabled() && can_perform_action(current_action, user.erp_panel_incapacitated())
 	if(can_heal && Adjacent_Or_Closet(recipient) && !user.is_mouth_covered() && !recipient.is_mouth_covered())
 		if(recipient.stat != DEAD && !HAS_TRAIT(user, TRAIT_NOBREATH) && recipient.getOxyLoss() > 0 && world.time >= recipient.sexcon.kissing_oxygen_next_heal)
 			// Claim the recipient's next interval before applying healing, regardless of initiator.

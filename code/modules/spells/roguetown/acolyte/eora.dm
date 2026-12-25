@@ -1074,6 +1074,7 @@
 	w_class = WEIGHT_CLASS_TINY
 	drop_sound = 'sound/foley/dropsound/food_drop.ogg'
 	var/effect_desc = "Unknown effects."
+	var/mechanics_desc = "Eating this aril grants no special effect."
 	list_reagents = list(/datum/reagent/consumable/nutriment = 1)
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/attack(mob/living/M, mob/living/user, def_zone)
@@ -1092,8 +1093,13 @@
 	. = ..()
 	if(iscarbon(user))
 		var/mob/living/carbon/c = user
-		if(c.patron.type == /datum/patron/divine/eora)
+		if(c.patron?.type == /datum/patron/divine/eora)
 			. += span_info(effect_desc)
+
+/obj/item/reagent_containers/food/snacks/eoran_aril/get_mechanics_examine(mob/user)
+	var/list/hints = ..()
+	hints.Insert(1, span_info(mechanics_desc))
+	return hints
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/proc/apply_effects(mob/living/carbon/eater)
 	return
@@ -1104,6 +1110,7 @@
 	desc = "A blood-red seed that seems to pulse with vitality."
 	icon_state = "crimson"
 	effect_desc = "This fruit heals for a blood price. This seed can be fed to others at the cost of your own blood."
+	mechanics_desc = "Eat to heal wounds, physical injuries, burns, poisoning, suffocation and brain damage. Use on another person to heal them instead. Both cost your own blood and cannot heal undead or constructs. Use on an Eoran tree to restore a quarter of its maximum health at the cost of blood."
 
 	var/heal_amount = 35
 	var/blood_loss = 225
@@ -1163,6 +1170,7 @@
 	desc = "A pink seed that radiates beauty and grace."
 	icon_state = "roseate"
 	effect_desc = "Grants fleeting beauty. Rejects the ugly."
+	mechanics_desc = "Eat to become Beautiful for 10 minutes. Has no effect if you are already Beautiful or Ugly."
 
 	var/beauty_duration = 10 MINUTES
 
@@ -1197,6 +1205,7 @@
 	desc = "An iridescent seed that shifts colors in the light."
 	icon_state = "opalescent"
 	effect_desc = "Transforms held gems into rubies."
+	mechanics_desc = "Eat while holding a gemstone in your other hand to turn it into a rontz. Alternatively, offer one to an Eoran tree to improve every harvest."
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/opalescent/apply_effects(mob/living/eater)
 	for(var/obj/item/roguegem/G in eater.held_items)
@@ -1213,6 +1222,7 @@
 	desc = "A deep blue seed that smells of the ocean."
 	icon_state = "cerulean"
 	effect_desc = "Excellent fishing bait that attracts treasure."
+	mechanics_desc = "Use as fishing bait to attract treasure and certain rare fish while avoiding junk. Eating it grants no special effect."
 	baitpenalty = 5
 	isbait = TRUE
 	fishingMods=list(
@@ -1229,11 +1239,12 @@
 	desc = "A geometrically perfect seed that hurts to look at."
 	icon_state = "fractal"
 	effect_desc = "At a cost to constitution, Eora's mercy will melt unsightfulness away..."
+	mechanics_desc = "Eat to remove the effects of the Ugly quirk at a permanent cost of 1 Constitution. Only works if the quirk is the sole cause of your ugliness."
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/fractal/apply_effects(mob/living/eater)
 	if(ishuman(eater))
 		var/mob/living/carbon/human/H = eater
-		if(HAS_TRAIT(H, TRAIT_UNSEEMLY))
+		if(HAS_TRAIT_FROM(H, TRAIT_UNSEEMLY, TRAIT_VIRTUE) && length(H.status_traits[TRAIT_UNSEEMLY]) == 1)
 			REMOVE_TRAIT(H, TRAIT_UNSEEMLY, TRAIT_VIRTUE)
 			H.change_stat(STATKEY_CON, -1)
 			to_chat(eater, span_good("You feel your imperfections melt away, but your body feels more fragile."))
@@ -1244,12 +1255,14 @@
 	desc = "A golden seed that radiates warmth and life."
 	icon_state = "auric"
 	effect_desc = "Key ingredient in revival potions."
+	mechanics_desc = "Use in either Master Alchemy recipe for Revival Potion. Eating it will not revive you."
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/ashen
 	name = "ashen aril"
 	desc = "A grey seed that feels glacial to the touch. An IMMENSE sense of dread can be felt just looking at it."
 	icon_state = "ashen"
 	effect_desc = "The forbidden aril. This one is not meant for you."
+	mechanics_desc = "Deadly to followers of Eora, who begin Wilting immediately. Others gain beauty and up to +5 to every attribute. The bonus drops by 1 every 6 minutes, turning into penalties, wounds and eventually fatal Wilting. Eating another resets the modifier to zero for 30 minutes before the decline resumes."
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/ashen/apply_effects(mob/living/carbon/eater)
 	if(ishuman(eater))
@@ -1275,6 +1288,7 @@
 	desc = "A blood-red seed that seems to pulse menacingly."
 	icon_state = "ochre"
 	effect_desc = "Return two nearby corpses in view from necra's embrace, at the cost of your own life."
+	mechanics_desc = "Only followers of Eora can use this sacrifice. Eat to attempt to revive up to two eligible corpses in sight within 7 tiles. Finding even one costs your life, even if revival fails. Those revived suffer Metabolic Acceleration."
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/ochre/apply_effects(mob/living/carbon/eater)
 	if(ishuman(eater))
@@ -1316,7 +1330,6 @@
 		INVOKE_ASYNC(GLOBAL_PROC_REF(revive_ochre_target), target)
 
 /proc/revive_ochre_target(mob/living/carbon/human/target)
-	to_chat(world, span_userdanger("ATTEMPTING REVIVAL FOR [target]"))
 	if(QDELETED(target) || target.stat != DEAD)
 		return FALSE
 
@@ -1352,11 +1365,16 @@
 	icon_state = "incandescent"
 	dropshrink = 0.7
 
+/obj/item/reagent_containers/lux/eoran_aril/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Use as purified lux to revive an ooze or refuel a construct. Grind to obtain 5 drams of Vitae.")
+
 /obj/item/reagent_containers/food/snacks/eoran_aril/pearlescent
 	name = "pearlescent aril"
 	desc = "A milky-white seed that pulses with purifying energy."
 	icon_state = "pearlescent"
 	effect_desc = "Transforms poisons within your body into lifeblood at the cost of diluting strong lifeblood."
+	mechanics_desc = "Use on yourself or another person to gradually turn harmful substances in their bloodstream into Health Potion for 10 minutes. This also dilutes Strong Health Potion into ordinary Health Potion."
 
 /obj/item/reagent_containers/food/snacks/eoran_aril/pearlescent/attack(mob/living/M, mob/living/user, def_zone)
 	if(ishuman(M))
@@ -1369,6 +1387,10 @@
 	desc = "A silky soft seed from Eora's sacred tree. It can be used to propagate her gift in fertile soil."
 	icon = 'modular_azurepeak/icons/obj/items/eora_pom.dmi'
 	icon_state = "roseate"
+
+/obj/item/reagent_containers/eoran_seed/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Plant on grass or dirt to grow an Eoran pomegranate tree. Planting takes 30 seconds.")
 
 /obj/item/reagent_containers/eoran_seed/afterattack(atom/target, mob/user, proximity_flag, click_parameters)
 	if(!isturf(target) || !proximity_flag)

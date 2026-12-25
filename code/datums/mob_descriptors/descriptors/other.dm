@@ -34,7 +34,7 @@
 		return FALSE
 	if(H.sexcon && H.sexcon.bottom_exposed == TRUE)
 		return TRUE
-	if(H.underwear)
+	if(H.underwear_covers_groin())
 		return FALSE
 	if(!get_location_accessible(H, BODY_ZONE_PRECISE_GROIN))
 		return FALSE
@@ -143,7 +143,7 @@
 		return FALSE
 	if(H.sexcon && H.sexcon.bottom_exposed == TRUE)
 		return TRUE
-	if(H.underwear)
+	if(H.underwear_covers_groin())
 		return FALSE
 	if(!get_location_accessible(H, BODY_ZONE_PRECISE_GROIN))
 		return FALSE
@@ -203,7 +203,7 @@
 		return FALSE
 	if(H.sexcon && H.sexcon.bottom_exposed == TRUE)
 		return TRUE
-	if(H.underwear)
+	if(H.underwear_covers_groin())
 		return FALSE
 	if(!get_location_accessible(H, BODY_ZONE_PRECISE_GROIN))
 		return FALSE
@@ -339,7 +339,7 @@
 		return FALSE
 	if(H.sexcon && H.sexcon.bottom_exposed == TRUE)
 		return TRUE
-	if(H.underwear)
+	if(H.underwear_covers_groin())
 		return FALSE
 	if(!get_location_accessible(H, BODY_ZONE_PRECISE_GROIN))
 		return FALSE

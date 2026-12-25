@@ -1,4 +1,5 @@
 /datum/sex_action/rimming
+	passive_target_parts = SEX_PART_ANUS
 	name = "Rim them"
 	user_sex_part = SEX_PART_JAWS
 	target_sex_part = SEX_PART_ANUS

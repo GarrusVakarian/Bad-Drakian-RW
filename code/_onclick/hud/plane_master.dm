@@ -16,6 +16,20 @@
 //Trust me, you need one. Period. If you don't think you do, you're doing something extremely wrong.
 /atom/movable/screen/plane_master/proc/backdrop(mob/mymob)
 
+/// Eye blur, ambient occlusion and vampire sight share the same six world planes.
+/mob/proc/refresh_world_planes()
+	if(!hud_used)
+		return
+	for(var/planekey in GLOB.vampire_sight_capture_planes)
+		var/atom/movable/screen/plane_master/PM = hud_used.plane_masters?[planekey]
+		if(PM)
+			PM.backdrop(src)
+
+/// Add blur after status filters rebuild the list, but before any field-of-view mask.
+/atom/movable/screen/plane_master/proc/apply_eye_blur(mob/mymob)
+	if(mymob?.eye_blurry)
+		filters += GAUSSIAN_BLUR(mymob.eye_blur_size())
+
 /atom/movable/screen/plane_master/proc/apply_vampire_sight(mob/mymob)
 	var/obj/item/organ/eyes/night_vision/vampire/eyes = mymob?.getorganslot(ORGAN_SLOT_EYES)
 	if(!istype(eyes))
@@ -82,8 +96,7 @@
 
 /atom/movable/screen/plane_master/floor/backdrop(mob/mymob)
 	filters = list()
-	if(istype(mymob) && mymob.eye_blurry)
-		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
+	apply_eye_blur(mymob)
 	apply_vampire_sight(mymob)
 
 /atom/movable/screen/plane_master/game_world
@@ -96,8 +109,6 @@
 /atom/movable/screen/plane_master/game_world/backdrop(mob/mymob)
 	clear_filters()
 	filters += AMBIENT_OCCLUSION
-	if(istype(mymob) && mymob.eye_blurry)
-		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
 	if(istype(mymob))
 		if(isliving(mymob))
 			var/mob/living/L = mymob
@@ -105,6 +116,7 @@
 				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
 			if(L.has_status_effect(/datum/status_effect/debuff/vampbite))
 				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
+	apply_eye_blur(mymob)
 	apply_vampire_sight(mymob)
 
 /atom/movable/screen/plane_master/lighting
@@ -163,13 +175,12 @@
 /atom/movable/screen/plane_master/game_world_fov_hidden/backdrop(mob/mymob)
 	clear_filters()
 	filters += AMBIENT_OCCLUSION
-	if(istype(mymob) && mymob.eye_blurry)
-		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
 	if(istype(mymob))
 		if(isliving(mymob))
 			var/mob/living/L = mymob
 			if(L.has_status_effect(/datum/status_effect/buff/druqks))
 				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
+	apply_eye_blur(mymob)
 	filters += filter(type = "alpha", render_source = FIELD_OF_VISION_BLOCKER_RENDER_TARGET, flags = MASK_INVERSE)
 	apply_vampire_sight(mymob)
 
@@ -182,56 +193,13 @@
 /atom/movable/screen/plane_master/game_world_above/backdrop(mob/mymob)
 	clear_filters()
 	filters += AMBIENT_OCCLUSION
-	if(istype(mymob) && mymob.eye_blurry)
-		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
 	if(istype(mymob))
 		if(isliving(mymob))
 			var/mob/living/L = mymob
 			if(L.has_status_effect(/datum/status_effect/buff/druqks))
 				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
+	apply_eye_blur(mymob)
 	apply_vampire_sight(mymob)
-
-/atom/movable/screen/plane_master/game_world_below
-	name = "lowest game world plane master"
-	plane = GAME_PLANE_LOWER
-	appearance_flags = PLANE_MASTER
-	blend_mode = BLEND_OVERLAY
-
-/atom/movable/screen/plane_master/game_world_below/backdrop(mob/mymob)
-	clear_filters()
-	filters += AMBIENT_OCCLUSION
-	if(istype(mymob) && mymob.eye_blurry)
-		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
-	if(istype(mymob))
-		if(isliving(mymob))
-			var/mob/living/L = mymob
-			if(L.has_status_effect(/datum/status_effect/buff/druqks))
-				add_filter("druqks_ripple", 1, ripple_filter(0, 50, 1, x = 80))
-				var/filter = get_filter("druqks_ripple")
-				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
-				animate(filter, 1 SECONDS, -1, radius=480, size=50, flags=ANIMATION_PARALLEL)
-
-
-/atom/movable/screen/plane_master/game_world_walls
-	name = "game world walls"
-	plane = WALL_PLANE
-	appearance_flags = PLANE_MASTER
-	blend_mode = BLEND_OVERLAY
-
-/atom/movable/screen/plane_master/game_world_walls/backdrop(mob/mymob)
-	clear_filters()
-	filters += AMBIENT_OCCLUSION_WALLS
-	if(istype(mymob) && mymob.eye_blurry)
-		filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
-	if(istype(mymob))
-		if(isliving(mymob))
-			var/mob/living/L = mymob
-			if(L.has_status_effect(/datum/status_effect/buff/druqks))
-				add_filter("druqks_ripple", 1, ripple_filter(0, 50, 1, x = 80))
-				var/filter = get_filter("druqks_ripple")
-				add_filter("druqks_color", 2, color_matrix_filter(list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0)))
-				animate(filter, 1 SECONDS, -1, radius=480, size=50, flags=ANIMATION_PARALLEL)
-
 
 /atom/movable/screen/plane_master/field_of_vision_blocker
 	name = "field of vision blocker plane master"
@@ -266,8 +234,6 @@
 	if(istype(mymob) && mymob.client && mymob.client.prefs && mymob.client.prefs.ambientocclusion)
 		filters = list()
 		filters += AMBIENT_OCCLUSION
-		if(istype(mymob) && mymob.eye_blurry)
-			filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
 		if(istype(mymob))
 			if(isliving(mymob))
 				var/mob/living/L = mymob
@@ -277,6 +243,7 @@
 					filters += filter(type="color", color = list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0))
 					F1 = filters[filters.len-1]
 					animate(F1, size=50, radius=480, time=10, loop=-1, flags=ANIMATION_PARALLEL)
+	apply_eye_blur(mymob)
 	apply_vampire_sight(mymob)
 
 
@@ -291,8 +258,6 @@
 	if(istype(mymob) && mymob.client && mymob.client.prefs && mymob.client.prefs.ambientocclusion)
 		filters = list()
 		filters += AMBIENT_OCCLUSION_WALLS
-		if(istype(mymob) && mymob.eye_blurry)
-			filters += GAUSSIAN_BLUR(CLAMP(mymob.eye_blurry*0.1,0.6,3))
 		if(istype(mymob))
 			if(isliving(mymob))
 				var/mob/living/L = mymob
@@ -302,6 +267,7 @@
 					filters += filter(type="color", color = list(0,0,1,0, 0,1,0,0, 1,0,0,0, 0,0,0,1, 0,0,0,0))
 					F1 = filters[filters.len-1]
 					animate(F1, size=50, radius=480, time=10, loop=-1, flags=ANIMATION_PARALLEL)
+	apply_eye_blur(mymob)
 	apply_vampire_sight(mymob)
 
 //Contains all weather overlays
