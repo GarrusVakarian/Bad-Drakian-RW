@@ -112,8 +112,20 @@
 	/// The network this channel belongs to
 	var/datum/irrigation_network/network
 
+/obj/structure/irrigation_channel/proc/invalidate_adjacent_soil(turf/center)
+	if(!center)
+		return
+	for(var/obj/structure/soil/plot in orange(1, center))
+		plot.nearby_channels = null
+
+/obj/structure/irrigation_channel/Moved(oldLoc, movement_dir)
+	. = ..()
+	invalidate_adjacent_soil(oldLoc)
+	invalidate_adjacent_soil(loc)
+
 /obj/structure/irrigation_channel/Initialize(mapload)
 	. = ..()
+	invalidate_adjacent_soil(loc)
 	update_connections()
 	for(var/direction in GLOB.cardinals)
 		var/obj/structure/irrigation_channel/neighbor = locate() in get_step(src, direction)
@@ -122,6 +134,7 @@
 
 /obj/structure/irrigation_channel/Destroy()
 	var/turf/old_turf = get_turf(src)
+	invalidate_adjacent_soil(old_turf)
 	var/datum/irrigation_network/old_network = network
 	old_network?.channels -= src
 	network = null

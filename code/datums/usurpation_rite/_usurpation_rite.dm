@@ -18,6 +18,7 @@
 	var/stage = RITE_STAGE_INACTIVE
 	/// The claimant who started the rite.
 	var/mob/living/carbon/human/invoker
+	var/datum/mind/claimant_mind
 	/// The throne this rite is held at.
 	var/obj/structure/roguethrone/throne
 	/// Assoc list of everyone who has assented, supporter = TRUE.
@@ -70,6 +71,7 @@
 /// Starts the rite for the invoker. Called by the titan once a rite is chosen.
 /datum/usurpation_rite/proc/begin(mob/living/carbon/human/user)
 	invoker = user
+	claimant_mind = user.mind
 	throne = GLOB.king_throne
 	stage = RITE_STAGE_GATHERING
 	RegisterSignal(invoker, list(COMSIG_QDELETING, COMSIG_MOB_DEATH), PROC_REF(on_invoker_death))
@@ -109,7 +111,7 @@
 	if(assenters[supporter])
 		to_chat(supporter, span_warning("You have already spoken your assent."))
 		return FALSE
-	if(!throne || get_dist(supporter, throne) > RITE_ASSENT_RANGE)
+	if(QDELETED(throne) || supporter.z != throne.z || get_dist(supporter, throne) > RITE_ASSENT_RANGE)
 		return FALSE
 	return accept_assent(supporter)
 
@@ -165,12 +167,14 @@
 	var/is_regent = (SSticker.regentmob == ruler)
 	if(!is_ruler && !is_regent)
 		return FALSE
-	if(!throne || get_dist(ruler, throne) > RITE_ASSENT_RANGE)
+	if(QDELETED(throne) || ruler.z != throne.z || get_dist(ruler, throne) > RITE_ASSENT_RANGE)
 		return FALSE
 	var/confirm = tgui_alert(ruler, "Are you certain you wish to abdicate? This will skip directly to contestation.", "Abdication", list("Abdicate", "Cancel"))
 	if(confirm != "Abdicate")
 		return FALSE
 	if(QDELETED(ruler) || ruler.stat != CONSCIOUS)
+		return FALSE
+	if(QDELETED(throne) || ruler.z != throne.z || get_dist(ruler, throne) > RITE_ASSENT_RANGE)
 		return FALSE
 	if(SSticker.rulermob != ruler && SSticker.regentmob != ruler)
 		return FALSE
@@ -203,7 +207,7 @@
 
 /// Called when the contest ends. Succeeds if the claimant is alive, conscious and near the throne.
 /datum/usurpation_rite/proc/complete()
-	if(!invoker)
+	if(QDELETED(invoker) || QDELETED(claimant_mind) || invoker.mind != claimant_mind)
 		fail("The claimant has vanished.")
 		return
 	if(invoker.stat == DEAD)
@@ -212,7 +216,7 @@
 	if(invoker.stat != CONSCIOUS)
 		fail("[invoker.real_name] has fallen unconscious before the succession could be completed.")
 		return
-	if(!throne || get_dist(invoker, throne) > RITE_CONTEST_PROXIMITY)
+	if(QDELETED(throne) || invoker.z != throne.z || get_dist(invoker, throne) > RITE_CONTEST_PROXIMITY)
 		fail("The cowardly [invoker.real_name] has abandoned their claim to the throne.")
 		return
 	stage = RITE_STAGE_COMPLETE
@@ -291,6 +295,7 @@
 		throne.active_rite = null
 		throne = null
 	invoker = null
+	claimant_mind = null
 	assenters = null
 
 /// Fails the rite if the claimant dies or is deleted.

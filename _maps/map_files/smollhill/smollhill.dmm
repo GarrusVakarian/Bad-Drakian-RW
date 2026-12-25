@@ -53944,7 +53944,7 @@
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/indoors/dreamer)
 "fbn" = (
-/obj/structure/bed/rogue/inn/wool,
+/obj/structure/bed/rogue/bedroll,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/indoors/dreamer)
 "gSQ" = (

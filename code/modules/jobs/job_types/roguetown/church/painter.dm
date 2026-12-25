@@ -75,10 +75,8 @@
 	beltr = /obj/item/storage/backpack/rogue/satchel/short
 	starting_bag_slot = SLOT_BELT_R
 	shoes = /obj/item/clothing/shoes/roguetown/boots/footwraps/padded
-	backpack_contents = list(
-		/obj/item/ritechalk = 1,
-		/obj/item/storage/keyring/painterleader
-		)
+	belt_contents = list(/obj/item/storage/keyring/painterleader = 1)
+	backpack_contents = list(/obj/item/ritechalk = 1)
 	H.cmode_music = 'sound/music/combat_holy.ogg' //on-par w/ monks
 	ADD_TRAIT(H, TRAIT_INK_AFFINITY, ROUNDSTART_TRAIT)
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
@@ -177,10 +175,8 @@
 	armor = /obj/item/clothing/suit/roguetown/shirt/robe/abyssor_painter_sea
 	head = /obj/item/clothing/head/roguetown/roguehood/abyssor_painter
 	r_hand = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal
-	backpack_contents = list(
-		/obj/item/ritechalk = 1,
-		/obj/item/storage/keyring/painter
-		)
+	belt_contents = list(/obj/item/storage/keyring/painter = 1)
+	backpack_contents = list(/obj/item/ritechalk = 1)
 	H.cmode_music = 'sound/music/cmode/church/combat_acolyte.ogg'
 	if(H.mind)
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/divineblast)
@@ -258,7 +254,7 @@
 	pants = /obj/item/clothing/under/roguetown/trou/leather
 	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/mid
-	beltr = /obj/item/storage/keyring/painter
+	belt_contents = list(/obj/item/storage/keyring/painter = 1)
 	shoes = /obj/item/clothing/shoes/roguetown/boots/footwraps/padded
 	backpack_contents = list(
 		/obj/item/ritechalk = 1,

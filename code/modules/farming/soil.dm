@@ -44,6 +44,8 @@ GLOBAL_LIST_EMPTY(soil_list)
 	var/soil_decay_time = SOIL_DECAY_TIME
 	///The time remaining in which the soil was given special fertilizer, effect is similar to being blessed but with less beneficial effects
 	var/fertilized_time = 0
+	/// Null until queried, or when a neighboring channel changes.
+	var/list/nearby_channels
 
 /obj/structure/soil/Initialize(mapload)
 	. = ..()
@@ -52,14 +54,20 @@ GLOBAL_LIST_EMPTY(soil_list)
 	for(var/obj/structure/irrigation_channel/channel in loc)
 		qdel(channel)
 
-/// Returns TRUE if a wet irrigation channel is next to this soil
+/obj/structure/soil/Moved(oldLoc, movement_dir)
+	nearby_channels = null
+	return ..()
+
+/// Cache adjacency only. Water quality and network membership can change independently.
 /obj/structure/soil/proc/is_irrigated()
-	var/turf/soil_turf = get_turf(src)
-	if(!soil_turf)
-		return FALSE
-	for(var/direction in GLOB.alldirs)
-		var/obj/structure/irrigation_channel/channel = locate() in get_step(soil_turf, direction)
-		if(channel?.is_wet())
+	if(isnull(nearby_channels))
+		nearby_channels = list()
+		for(var/direction in GLOB.alldirs)
+			var/obj/structure/irrigation_channel/channel = locate() in get_step(src, direction)
+			if(!QDELETED(channel))
+				nearby_channels += channel
+	for(var/obj/structure/irrigation_channel/channel as anything in nearby_channels)
+		if(channel.is_wet())
 			return TRUE
 	return FALSE
 

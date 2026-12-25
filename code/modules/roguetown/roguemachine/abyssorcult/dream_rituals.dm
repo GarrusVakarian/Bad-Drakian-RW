@@ -84,7 +84,7 @@
 
 	return discounted_ingredients
 
-/datum/abyssal_ritual/proc/has_amount_var(obj/item/item)
+/proc/has_amount_var(obj/item/item)
 	var/static/list/amount_types = list()
 	var/cached = amount_types[item.type]
 	if(isnull(cached))
@@ -92,20 +92,35 @@
 		amount_types[item.type] = cached
 	return cached
 
-/datum/abyssal_ritual/proc/check_ingredients(obj/structure/roguemachine/dream_pool/pool)
+/// Revalidate after a prompt or a shoreline scan that may have yielded.
+/datum/abyssal_ritual/proc/can_finish_after_delay(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, datum/mind/original_mind)
+	if(QDELETED(pool) || QDELETED(pool.linked_door) || pool.linked_door.gate_closed)
+		return FALSE
+	if(QDELETED(original_mind) || !pool.channel_check(leader, pool.get_outer_rim_turfs()) || leader.mind != original_mind)
+		return FALSE
+	return check_ingredients(pool)
+
+/// Count each concrete type once per menu refresh. Subtypes satisfy parent requirements.
+/obj/structure/roguemachine/dream_pool/proc/rim_inventory()
+	var/list/inventory = list()
+	for(var/turf/rim_turf in get_outer_rim_turfs())
+		for(var/obj/item/item in rim_turf)
+			inventory[item.type] += has_amount_var(item) ? item:amount : 1
+	return inventory
+
+/datum/abyssal_ritual/proc/check_ingredients(obj/structure/roguemachine/dream_pool/pool, list/inventory)
 	if(!length(required_ingredients))
 		return TRUE
-	var/list/pool_inventory = list()
-	for(var/turf/rim_turf in pool.get_outer_rim_turfs())
-		for(var/obj/item/item in rim_turf)
-			var/count = has_amount_var(item) ? item:amount : 1
-			for(var/req_type in required_ingredients)
-				if(istype(item, req_type))
-					pool_inventory[req_type] += count
+	if(isnull(inventory))
+		inventory = pool.rim_inventory()
 	for(var/req_type in required_ingredients)
-		var/required_amount = required_ingredients[req_type]
-		var/available_amount = pool_inventory[req_type] || 0
-		if(available_amount < required_amount)
+		var/needed = required_ingredients[req_type]
+		for(var/item_type in inventory)
+			if(ispath(item_type, req_type))
+				needed -= inventory[item_type]
+				if(needed <= 0)
+					break
+		if(needed > 0)
 			return FALSE
 	return TRUE
 

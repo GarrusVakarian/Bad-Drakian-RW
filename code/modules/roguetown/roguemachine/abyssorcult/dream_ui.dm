@@ -95,9 +95,18 @@
 /datum/tgui_module/vortex_ritual_selection/ui_state(mob/user)
 	return GLOB.tgui_always_state
 
+/datum/tgui_module/vortex_ritual_selection/ui_status(mob/user, datum/ui_state/state)
+	// The rune sits two tiles from the center and is usable from the adjacent tile.
+	if(user != src.user || QDELETED(pool) || QDELETED(pool.linked_door) || pool.linked_door.gate_closed || pool.ritual_active)
+		return UI_CLOSE
+	if(user.stat != CONSCIOUS || user.z != pool.z || get_dist(user, pool) > 3)
+		return UI_CLOSE
+	return ..()
+
 /datum/tgui_module/vortex_ritual_selection/ui_data(mob/user)
 	. = list()
 	var/list/ritual_choices = list()
+	var/list/inventory = pool.rim_inventory()
 
 	for(var/ritual_name in GLOB.abyssal_rituals)
 		var/datum/abyssal_ritual/ritual = GLOB.abyssal_rituals[ritual_name]
@@ -117,7 +126,7 @@
 			"name" = ritual.name,
 			"desc" = ritual.desc || "A mysterious chant querying the void.",
 			"channel_time" = ritual.base_channel_time / 10, // convert deciseconds to seconds
-			"has_materials" = ritual.check_ingredients(pool),
+			"has_materials" = ritual.check_ingredients(pool, inventory),
 			"ingredients" = ingredients_data
 		))
 

@@ -779,6 +779,18 @@
 	wash_in = TRUE
 	water_reagent = /datum/reagent/water/salty
 
+/// Index ocean tiles as they change so Inundation never has to scan the world.
+GLOBAL_LIST_EMPTY(inundation_ocean)
+
+/turf/open/water/ocean/Initialize(mapload)
+	. = ..()
+	if(!istype(src, /turf/open/water/ocean/deep/thermalwater))
+		GLOB.inundation_ocean[src] = TRUE
+
+/turf/open/water/ocean/Destroy()
+	GLOB.inundation_ocean -= src
+	return ..()
+
 /turf/open/water/ocean/deep
 	name = "salt water"
 	desc = "Deceptively deep, be careful not to find yourself this far out."

@@ -256,10 +256,10 @@
 	var/list/mob/living/eligible_targets = list()
 
 	for(var/mob/living/channeler in range(2, pool))
-		if(channeler.stat != CONSCIOUS)
+		if(channeler.stat != CONSCIOUS || QDELETED(channeler.mind))
 			continue
 		if(channeler == leader || (get_turf(channeler) in outer_rim))
-			if(!channeler.mind?.has_spell(/obj/effect/proc_holder/spell/invoked/dreamwakers_bow) && !channeler.mind?.has_spell(/obj/effect/proc_holder/spell/invoked/dreamwakers_bow/single_use))
+			if(!channeler.mind.has_spell(/obj/effect/proc_holder/spell/invoked/dreamwakers_bow) && !channeler.mind.has_spell(/obj/effect/proc_holder/spell/invoked/dreamwakers_bow/single_use))
 				eligible_targets += channeler
 
 	if(!length(eligible_targets))
@@ -275,10 +275,10 @@
 	var/dolphins_blessed = 0
 
 	for(var/mob/living/channeler in range(2, pool))
-		if(channeler.stat != CONSCIOUS)
+		if(channeler.stat != CONSCIOUS || QDELETED(channeler.mind))
 			continue
 		if(channeler == leader || (get_turf(channeler) in outer_rim))
-			if(!channeler.mind?.has_spell(/obj/effect/proc_holder/spell/invoked/dreamwakers_bow) && !channeler.mind?.has_spell(/obj/effect/proc_holder/spell/invoked/dreamwakers_bow/single_use))
+			if(!channeler.mind.has_spell(/obj/effect/proc_holder/spell/invoked/dreamwakers_bow) && !channeler.mind.has_spell(/obj/effect/proc_holder/spell/invoked/dreamwakers_bow/single_use))
 				var/obj/effect/proc_holder/spell/invoked/dreamwakers_bow/bow_spell = new /obj/effect/proc_holder/spell/invoked/dreamwakers_bow/single_use()
 				channeler.mind.AddSpell(bow_spell, channeler)
 				to_chat(channeler, span_purple("An oily vision washes over your mind! You have been gifted the Umbral Paint."))
@@ -307,31 +307,33 @@
 		"TIDES EMBRACE US!!! SWEEP US ALONG!!!"
 	)
 
-/datum/abyssal_ritual/beach_inundation/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
-	var/list/water_turfs = list()
-
-	for(var/area/beach_area in world)
-		if(!istype(beach_area, /area/rogue/outdoors/beach))
+/// Include water just outside the beach. Maps without a coastline use all non-thermal ocean.
+/datum/abyssal_ritual/beach_inundation/proc/shoreline_candidates()
+	var/list/coast = list()
+	for(var/turf/open/water/ocean/water in GLOB.inundation_ocean)
+		CHECK_TICK_LOW
+		if(istype(water.loc, /area/rogue/outdoors/beach))
+			coast += water
 			continue
-		for(var/turf/shore_turf in beach_area.contents)
-			if(istype(shore_turf, /turf/open/water/ocean) && !istype(shore_turf, /turf/open/water/ocean/deep/thermalwater))
-				water_turfs |= shore_turf
-			for(var/dir_check in GLOB.cardinals)
-				var/turf/neighbor = get_step(shore_turf, dir_check)
-				if(neighbor && istype(neighbor, /turf/open/water/ocean) && !istype(neighbor, /turf/open/water/ocean/deep/thermalwater))
-					water_turfs |= neighbor
+		for(var/direction in GLOB.cardinals)
+			var/turf/neighbor = get_step(water, direction)
+			if(istype(neighbor?.loc, /area/rogue/outdoors/beach))
+				coast += water
+				break
+	return length(coast) ? coast : GLOB.inundation_ocean
 
-	if(!length(water_turfs))
-		for(var/turf/open/water/ocean/ocean_turf in world)
-			if(istype(ocean_turf, /turf/open/water/ocean/deep/thermalwater))
-				continue
-			water_turfs += ocean_turf
-
+/datum/abyssal_ritual/beach_inundation/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
+	var/datum/mind/original_mind = leader.mind
+	var/list/water_turfs = shoreline_candidates()
+	if(!can_finish_after_delay(pool, leader, original_mind))
+		return FALSE
 	if(!length(water_turfs))
 		to_chat(leader, span_warning("The tides fail to find a shoreline connection..."))
 		return ..()
 
 	var/turf/starting_turf = pick(water_turfs)
+	if(!istype(starting_turf, /turf/open/water/ocean) || istype(starting_turf, /turf/open/water/ocean/deep/thermalwater))
+		return FALSE
 	var/mob/dead/observer/eye/arcane/beach/eye = leader.scry_ghost(/mob/dead/observer/eye/arcane/beach)
 	if(!eye)
 		return ..()
@@ -521,7 +523,8 @@
 /datum/abyssal_ritual/dream_ripples/on_success(obj/structure/roguemachine/dream_pool/pool, mob/living/leader, list/mob/living/channelers)
 	..()
 
-	if(!leader.mind.known_people.len)
+	var/datum/mind/original_mind = leader.mind
+	if(!length(original_mind?.known_people))
 		to_chat(leader, span_warning("I don't know anyone."))
 		return FALSE
 
@@ -548,16 +551,25 @@
 	if(!message || !length(message))
 		return FALSE
 
+	if(QDELETED(target) || !can_finish_after_delay(pool, leader, original_mind))
+		return FALSE
+	if(!(target in dream_messages))
+		RegisterSignal(target, COMSIG_CARBON_HANDLE_SLEEP, PROC_REF(on_sleep))
+		RegisterSignal(target, COMSIG_QDELETING, PROC_REF(clear_dream))
 	dream_messages[target] = message
 	log_game("[key_name(leader)] sent a dream vision to [key_name(target)] with contents [message]")
-	RegisterSignal(target, COMSIG_LIVING_STATUS_SLEEP, PROC_REF(on_sleep))
 	pool.visible_message(span_purple("[pool] flares softly, carrying your message away!"))
 	return TRUE
 
 /datum/abyssal_ritual/dream_ripples/proc/on_sleep(mob/source)
+	SIGNAL_HANDLER
 	if(source in dream_messages)
 		to_chat(source, span_purple("Your dreams turn strange, giving way to a vision... [dream_messages[source]]"))
-		dream_messages -= source
-	UnregisterSignal(source, COMSIG_LIVING_STATUS_SLEEP)
+		clear_dream(source)
+
+/datum/abyssal_ritual/dream_ripples/proc/clear_dream(mob/source)
+	SIGNAL_HANDLER
+	dream_messages -= source
+	UnregisterSignal(source, list(COMSIG_CARBON_HANDLE_SLEEP, COMSIG_QDELETING))
 
 #undef MOVESPEED_ID_WATERLOG_SLOW
