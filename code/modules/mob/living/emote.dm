@@ -1255,12 +1255,11 @@
 	if(istype(puller))
 		animate_cone_copy(puller.client, flipper, angle)
 
-// The cone uses an overriding copy of the sprite for the player and anyone pulling them.
+// Animate both halves of the cone image for the player and anyone pulling them.
 /datum/emote/flip/proc/animate_cone_copy(client/viewer, mob/flipper, angle)
 	for(var/image/body_image as anything in viewer?.hidden_images)
 		if(body_image.loc == flipper)
 			animate_flip(body_image, body_image.transform, body_image.pixel_z, angle)
-			return
 
 // Keep the sprite's scale and centering translation at every Azure-style hop keyframe.
 /datum/emote/flip/proc/animate_flip(target, matrix/transform, height, angle)

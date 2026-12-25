@@ -107,63 +107,49 @@
 		body_image.vis_contents += active_twirl_visuals
 
 /mob/living/update_cone()
+	if(!client)
+		return
 	for(var/hidden_hud in client.hidden_images)
 		client.images -= hidden_hud
-		client.hidden_images -= hidden_hud
-	if(hud_used?.fov)
-		if(hud_used.fov.alpha == 0)
-			return
-	// The dance owns the visible sprites until the turn ends.
-	if(!active_partner_dance)
-		var/image/I = image(src, src)
-		I.override = 1
-		I.plane = GAME_PLANE_FOV_SELF
-		I.layer = layer
-		I.pixel_x = 0
-		I.pixel_y = 0
-		I.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|PIXEL_SCALE
-		if(ishuman(src))
-			var/mob/living/carbon/human/body = src
-			body.standardized_sprite?.apply_to_cone(I)
-			body.add_temporary_plump_to_copy(I, src)
-		client.images += I
-		client.hidden_images += I
-		add_twirl_visuals(I)
+	client.hidden_images.Cut()
+	if(hud_used?.fov && hud_used.fov.alpha == 0)
+		return
+
+	add_cone_override(src)
 	var/atom/movable/riding_partner = buckled
 	if(!riding_partner && has_buckled_mobs() && ishuman(src))
 		var/datum/component/riding/human/riding = GetComponent(/datum/component/riding/human)
 		if(riding?.piggyback_in_front && riding.piggyback_rider != pulling)
 			riding_partner = riding.piggyback_rider
 	if(riding_partner)
-		var/image/IB = image(riding_partner, riding_partner)
-		if(ishuman(riding_partner))
-			var/mob/living/carbon/human/rider = riding_partner
-			rider.add_temporary_plump_to_copy(IB, src)
-		IB.override = 1
-		IB.plane = GAME_PLANE_FOV_SELF
-		IB.layer = IB.layer
-		IB.pixel_x = 0
-		IB.pixel_y = 0
-		IB.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER
-		client.hidden_images += IB
-		client.images += IB
-	if(pulling)
-		var/mob/living/pulled_mob = isliving(pulling) ? pulling : null
-		if(pulled_mob?.active_partner_dance)
-			return
-		var/image/IB = image(pulling, pulling)
-		if(ishuman(pulling))
-			var/mob/living/carbon/human/pulled_human = pulling
-			pulled_human.add_temporary_plump_to_copy(IB, src)
-		IB.override = 1
-		IB.plane = GAME_PLANE_FOV_SELF
-		IB.layer = IB.layer
-		IB.pixel_x = 0
-		IB.pixel_y = 0
-		IB.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER
-		client.hidden_images += IB
-		client.images += IB
-		pulled_mob?.add_twirl_visuals(IB)
+		add_cone_override(riding_partner)
+	if(pulling && pulling != riding_partner)
+		add_cone_override(pulling)
+
+/// Only the normal plane replaces the sprite. The self plane restores the part clipped by the cone.
+/mob/living/proc/add_cone_override(atom/movable/target)
+	var/mob/living/body = isliving(target) ? target : null
+	// The dance owns both dancers' visible sprites until the turn ends.
+	if(body?.active_partner_dance)
+		return
+	var/mob/living/carbon/human/human = ishuman(target) ? target : null
+	var/static/list/cone_planes = list(GAME_PLANE_FOV_HIDDEN, GAME_PLANE_FOV_SELF)
+	for(var/image_plane in cone_planes)
+		var/image/body_image = image(target, target)
+		body_image.override = (image_plane == GAME_PLANE_FOV_HIDDEN)
+		body_image.plane = image_plane
+		body_image.layer = target.layer
+		body_image.pixel_x = 0
+		body_image.pixel_y = 0
+		body_image.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER
+		if(target == src)
+			body_image.appearance_flags |= PIXEL_SCALE
+			human?.standardized_sprite?.apply_to_cone(body_image)
+		human?.add_temporary_plump_to_copy(body_image, src)
+		body?.add_twirl_visuals(body_image)
+		client.images += body_image
+		client.hidden_images += body_image
+
 /*	if(hud_used && hud_used.fov_blocker)
 		fov_blocker
 
