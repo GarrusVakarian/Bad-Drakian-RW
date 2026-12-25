@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/force_cage_cunnilingus
+	passive_user_parts = SEX_PART_CUNT
 	name = "Force them to lick your belt"
 	require_grab = TRUE
 	stamina_cost = 1.0

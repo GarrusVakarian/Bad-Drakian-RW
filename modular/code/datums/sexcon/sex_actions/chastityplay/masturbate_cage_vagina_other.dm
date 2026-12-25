@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/masturbate_cage_vagina_other
+	passive_target_parts = SEX_PART_CUNT
 	reserve_user = PANEL_HAND
 	name = "Rub their locked slit"
 	category = SEX_CATEGORY_HANDS

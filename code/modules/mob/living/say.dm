@@ -293,6 +293,11 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 
 	return 1
 
+/mob/living/carbon/human/proc/highlight_nickname(message)
+	if(!nickname || nickname == "Please Change Me")
+		return
+	return replacetext_char(message, nickname, "<b><font color='[format_hex_color(highlight_color || initial(highlight_color))]'>[nickname]</font></b>")
+
 /mob/living/proc/send_speech_sign(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message)
 	var/static/list/eavesdropping_modes = list(MODE_WHISPER = TRUE, MODE_WHISPER_CRIT = TRUE)
 	var/eavesdrop_range = 0
@@ -355,9 +360,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(ishuman(AM))
 			var/mob/living/carbon/human/H = AM
 			keenears = H.has_keen_ears()
-			var/name_to_highlight = H.nickname
-			if(name_to_highlight && name_to_highlight != "" && name_to_highlight != "Please Change Me")	//We don't need to highlight an unset or blank one.
-				highlighted_message = replacetext_char(message, name_to_highlight, "<b><font color = #[H.highlight_color]>[name_to_highlight]</font></b>")
+			highlighted_message = H.highlight_nickname(message)
 		if(eavesdrop_range && get_dist(source, AM) > message_range+keenears && !(the_dead[AM]))
 			AM.Hear(eavesrendered, src, message_language, eavesdropping, , spans, message_mode, original_message)
 		else if(highlighted_message)
@@ -375,7 +378,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	if(ishuman(src))
 		var/mob/living/carbon/human/H = src
 		mob_color = H.voice_color
-	var/chatmsg = "<font color = #[mob_color]><b>[src]</b></font> " + sign_verb + "."
+	var/chatmsg = "<font color = [format_hex_color(mob_color)]><b>[src]</b></font> " + sign_verb + "."
 	var/list/ignored_mobs = understanders.Copy()
 	if(length(hidden_ghosts))
 		ignored_mobs += hidden_ghosts
@@ -607,9 +610,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		var/atom/movable/tocheck = AM
 		if(ishuman(AM))
 			var/mob/living/carbon/human/target = AM
-			var/name_to_highlight = target.nickname
-			if(name_to_highlight && name_to_highlight != "" && name_to_highlight != "Please Change Me")	//We don't need to highlight an unset or blank one.
-				highlighted_message = replacetext_char(message, name_to_highlight, "<b><font color = [target.highlight_color]>[name_to_highlight]</font></b>")
+			highlighted_message = target.highlight_nickname(message)
 			var/datum/species/dullahan/target_species = target.dna?.species
 			if(istype(target_species) && target_species.headless)
 				tocheck = target_species.my_head

@@ -447,6 +447,10 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 	build_inhumen_patrons_index()
 	return (n in inhumen_patrons_index)
 
+/// Knowing one miracle does not confer its patron's other privileges.
+/proc/knows_eclectic_inhumen_miracle(mob/living/carbon/human/user, spell_type)
+	return istype(user) && HAS_TRAIT(user, TRAIT_CLERGYRADICAL) && istype(user.patron, /datum/patron/inhumen) && user.mind?.has_spell(spell_type)
+
 /// Restrict patron access by faith while preserving shared miracles through allowed sources.
 /proc/_can_access_miracle_patron(mob/living/carbon/human/H, patron_name)
 	if(!istype(H) || !H.patron)

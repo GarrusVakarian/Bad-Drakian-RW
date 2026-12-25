@@ -74,6 +74,12 @@
 	cost = 100
 	contains = list(/obj/item/rogueweapon/sword/sabre/hook)
 
+/datum/supply_pack/rogue/merc_weapons/kazengunsteelfan
+	name = "Kazengun Steel Fan"
+	cost = 83
+	not_in_public = TRUE
+	contains = list(/obj/item/rogueweapon/shield/paperfan/steelfan)
+
 /datum/supply_pack/rogue/merc_weapons/kazengunscabbard
 	name = "Kazengun Scabbard (Reinforced)"
 	cost = 80

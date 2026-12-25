@@ -30,5 +30,5 @@
 	if(!found)
 		dat += "<tr><td colspan=4>No severed player heads.</td></tr>"
 	dat += "</table>"
-	usr << browse(dat, "window=severed_heads;size=700x500")
+	usr << browse(browser_html_document(dat), "window=severed_heads;size=700x500")
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "List Severed Heads")

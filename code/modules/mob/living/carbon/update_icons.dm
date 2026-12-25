@@ -137,19 +137,25 @@
 			metrics.back_ms = TICK_USAGE_TO_MS(start_back)
 	if(updates & PENDING_UPDATE_INV_ARMOR)
 		var/start_armor = TICK_USAGE_REAL
-		update_inv_armor_real()
+		if(metrics)
+			metrics.armor_times.reset()
+		update_inv_armor_real(metrics?.armor_times, updates & PENDING_UPDATE_INV_SHIRT)
 		if(metrics)
 			metrics.armor_ms = TICK_USAGE_TO_MS(start_armor)
 	if(updates & PENDING_UPDATE_INV_SHIRT)
 		var/start_shirt = TICK_USAGE_REAL
-		update_inv_shirt_real()
+		if(metrics)
+			metrics.shirt_times.reset()
+		update_inv_shirt_real(metrics?.shirt_times)
 		if(metrics)
 			metrics.shirt_ms = TICK_USAGE_TO_MS(start_shirt)
 	if(updates & PENDING_UPDATE_INV_PANTS)
 		update_inv_pants_real()
 	if(updates & PENDING_UPDATE_INV_CLOAK)
 		var/start_cloak = TICK_USAGE_REAL
-		update_inv_cloak_real()
+		if(metrics)
+			metrics.cloak_times.reset()
+		update_inv_cloak_real(metrics?.cloak_times)
 		if(metrics)
 			metrics.cloak_ms = TICK_USAGE_TO_MS(start_cloak)
 	resume_overlay_vision_updates()
@@ -171,16 +177,16 @@
 /mob/living/carbon/proc/update_inv_back_real()
 	return
 
-/mob/living/carbon/proc/update_inv_armor_real()
+/mob/living/carbon/proc/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE)
 	return
 
-/mob/living/carbon/proc/update_inv_shirt_real()
+/mob/living/carbon/proc/update_inv_shirt_real(datum/clothing_render_times/times)
 	return
 
 /mob/living/carbon/proc/update_inv_pants_real()
 	return
 
-/mob/living/carbon/proc/update_inv_cloak_real()
+/mob/living/carbon/proc/update_inv_cloak_real(datum/cloak_render_times/times)
 	return
 
 /mob/living/carbon/regenerate_icons()

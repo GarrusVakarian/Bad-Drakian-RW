@@ -1308,8 +1308,9 @@
 	visible_message(span_notice("The Castifico collar opens with a click, falling from [user]'s neck as their penance ends."))
 	say("YOUR PENANCE IS COMPLETE.")
 	if(clears_outlaw_decree && (subject_name in GLOB.outlawed_players))
+		var/announced_name = GLOB.outlawed_players[subject_name] || subject_name
 		GLOB.outlawed_players -= subject_name
-		priority_announce("[subject_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
+		priority_announce("[announced_name] has completed their penance. Justice has been served in the eyes of Ravox.", "PENANCE", 'sound/misc/bell.ogg')
 	clear_sentence_outlaw_traits(user, subject_name)
 	if(istype(user, /mob/living/carbon/human/species/werewolf))
 		var/mob/living/carbon/human/species/werewolf/wolf = user

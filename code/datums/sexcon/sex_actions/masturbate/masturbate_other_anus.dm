@@ -1,4 +1,5 @@
 /datum/sex_action/masturbate_other_anus
+	passive_target_parts = SEX_PART_ANUS
 	reserve_user = PANEL_HAND
 	name = "Finger their butt"
 	check_same_tile = FALSE

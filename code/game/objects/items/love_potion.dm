@@ -31,3 +31,9 @@
 	M.faction |= "[REF(user)]"
 	M.apply_status_effect(STATUS_EFFECT_INLOVE, user)
 	qdel(src)
+
+/datum/loadout_item/lovepotion
+	name = "Love Potion"
+	path = /obj/item/lovepotion
+	sort_category = "Personal Care"
+	triumph_cost = 6
