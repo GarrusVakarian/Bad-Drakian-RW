@@ -56,7 +56,7 @@
 			to_chat(user, span_warning("I require some ash in a free hand."))
 			return
 
-		if(!do_after(user, 5 SECONDS, target = spelltarget, extra_checks = CALLBACK(base_spell, TYPE_PROC_REF(/obj/effect/proc_holder/spell, arcane_speech_allowed), user)))
+		if(!base_spell.wait_for_spell(user, 5 SECONDS, target = spelltarget))
 			return
 
 		qdel(sacrifice)

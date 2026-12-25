@@ -293,6 +293,39 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		to_chat(user, span_warning("I can't cast [name] while someone is grabbing me!"))
 	return blocked
 
+/// Only a live middle-click spell charge counts, including a held, fully charged spell.
+/mob/living/proc/active_spell_charge()
+	if(!client?.charging || atkswinging != "middle" || used_intent?.type != INTENT_SPELL)
+		return null
+	var/obj/effect/proc_holder/spell/charge = client.charging_spell
+	if(!QDELETED(charge) && charge == ranged_ability && charge.ranged_ability_user == src)
+		return charge
+	return null
+
+/// The spell owning the current timed cast. A feint clears this without unlocking unrelated actions.
+/mob/living/var/tmp/obj/effect/proc_holder/spell/channeling_spell
+
+/obj/effect/proc_holder/spell/proc/wait_for_spell(mob/living/caster, delay, needhand = TRUE, atom/target = null, allow_movement = FALSE)
+	if(QDELETED(caster) || caster.doing || !QDELETED(caster.channeling_spell))
+		return FALSE
+	caster.channeling_spell = src
+	var/datum/callback/checks = CALLBACK(src, PROC_REF(continue_spell_delay), caster)
+	if(allow_movement)
+		. = move_after(caster, delay, needhand, target, extra_checks = checks)
+	else
+		. = do_after(caster, delay, needhand, target, extra_checks = checks)
+	if(QDELETED(caster) || caster.channeling_spell != src)
+		return FALSE
+	caster.channeling_spell = null
+	return !QDELETED(src) && .
+
+/obj/effect/proc_holder/spell/proc/continue_spell_delay(mob/living/caster)
+	if(QDELETED(src) || QDELETED(caster) || caster.channeling_spell != src)
+		return FALSE
+	if(blocked_while_grabbed)
+		return arcane_channel_allowed(caster)
+	return arcane_speech_allowed(caster)
+
 /// Rechecked during channels without testing or spending the reserved spell charge.
 /obj/effect/proc_holder/spell/proc/arcane_channel_allowed(mob/living/user)
 	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
@@ -826,11 +859,11 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 			var/slowdown_id = "arcane_cast_[REF(src)]"
 			if(!movement_interrupt)
 				caster.add_movespeed_modifier(slowdown_id, update = TRUE, priority = 100, multiplicative_slowdown = charging_slowdown, movetypes = GROUND)
-				completed = move_after(caster, delay, needhand = FALSE, target = caster, extra_checks = CALLBACK(src, PROC_REF(arcane_speech_allowed), caster))
+				completed = wait_for_spell(caster, delay, needhand = FALSE, target = caster, allow_movement = TRUE)
 				if(!QDELETED(caster))
 					caster.remove_movespeed_modifier(slowdown_id, TRUE)
 			else
-				completed = do_after(caster, delay, needhand = FALSE, target = caster, extra_checks = CALLBACK(src, PROC_REF(arcane_speech_allowed), caster))
+				completed = wait_for_spell(caster, delay, needhand = FALSE, target = caster)
 			if(!completed || QDELETED(src) || QDELETED(caster) || (original_client && caster.client != original_client) || !check_cast_requirements(TRUE, caster, check_charge = FALSE))
 				if(!QDELETED(src) && !QDELETED(caster))
 					revert_cast(caster)
