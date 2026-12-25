@@ -12,7 +12,7 @@ GLOBAL_LIST_INIT(arcyne_rune_guides, list(
 		"steps" = list(
 			"Click the array with an empty hand and choose a ritual. It can improve Strength, Constitution, Speed, Perception, or Willpower, or grant darksight.",
 			"Place the chosen ritual’s ingredients on the ground within one tile of the center. If anything is missing, the array tells you what to bring.",
-			"For Lesser Arcane Augmentation of Strength, use two elemental motes and one piece of crystalized mana.",
+			"See Empowerment Rituals in the Enchanting guide for the ingredients, effects and duration of each ritual.",
 			"Invoke the ritual while everyone you want to empower is within one tile of the center. A successful ritual consumes its ingredients and buffs creatures in that area.",
 		),
 	),
@@ -20,7 +20,7 @@ GLOBAL_LIST_INIT(arcyne_rune_guides, list(
 		"purpose" = "This array binds enchantments into scrolls.",
 		"steps" = list(
 			"Click the array with an empty hand and choose a Tier 1 or 2 enchantment. You need Arcane Magic skill and either Arcyne Training or Leyline Attunement. The array can be used away from a leyline.",
-			"Put one blank scroll, one cinnabar, and the recipe’s other ingredients on the ground within one tile of the center. The Enchanting guide’s Making and Applying Scrolls chapter lists the recipes. The array also reports missing ingredients.",
+			"Put one blank scroll, one cinnabar, and the recipe’s other ingredients on the ground within one tile of the center. The Enchanting guide’s Enchantments chapter lists the recipes. The array also reports missing ingredients.",
 			"Invoke the enchantment to consume the ingredients and produce a scroll. Pick up the finished scroll and use it on compatible gear. Examine the scroll to see what it does and what it can enchant.",
 		),
 	),
@@ -30,16 +30,16 @@ GLOBAL_LIST_INIT(arcyne_rune_guides, list(
 			"Put the ingredients directly on the matrix. Stand on it and face the direction you want the barrier to appear. Click the matrix with an empty hand and choose a wall ritual.",
 			"Lesser Arcyne Wall needs two elemental motes, one piece of crystalized mana, and one arcanic meld. It makes one row up to five tiles wide, two tiles in front of the matrix.",
 			"Greater Arcyne Wall needs four elemental motes, two pieces of crystalized mana, and one arcanic meld. It adds a second row one tile farther out.",
-			"A successful ritual consumes its ingredients. You can walk through your own barrier. Click the matrix again to dismiss it.",
+			"A successful ritual consumes its ingredients. The caster can pass through the barrier. Anyone can dismiss it by clicking the matrix again with an empty hand.",
 		),
 	),
 	/obj/effect/decal/cleanable/roguerune/arcyne/teleport = list(
 		"purpose" = "This matrix sends nearby creatures and loose objects to another convergence matrix.",
 		"steps" = list(
-			"Draw a second planar convergence matrix at the destination. Keep its center clear so arrivals have somewhere to land.",
+			"Draw a second planar convergence matrix at the destination. If you carve it with a dagger, choose a keyword to identify it in the destination list. Keep its center clear so arrivals have somewhere to land.",
 			"Put one runed artifact, one leyline shard, and one dense arcanic meld on the ground within two tiles of the departure matrix.",
 			"Click the departure matrix with an empty hand and choose the destination from the list. Stay beside the departure matrix until you confirm.",
-			"The matrix consumes the ingredients once the destination is clear. It attempts to transport you, other creatures, and loose objects within two tiles of the departure matrix.",
+			"The matrix consumes the ingredients once the destination is clear. It tries to send loose objects and creatures within two tiles first, then you. Anchored objects stay behind.",
 		),
 	),
 	/obj/effect/decal/cleanable/roguerune/arcyne/summoning = list(
@@ -64,14 +64,14 @@ GLOBAL_LIST_INIT(arcyne_rune_guides, list(
 		"purpose" = "This array binds enchantments of any tier into scrolls.",
 		"steps" = list(
 			"Use an arcyne silver dagger to carve this array. You need Arcane Magic skill and either Arcyne Training or Leyline Attunement. The array can be used away from a leyline.",
-			"Place one blank scroll, one cinnabar, and the recipe’s other ingredients on the ground within two tiles of the center. The Making and Applying Scrolls chapter lists the recipes.",
+			"Place one blank scroll, one cinnabar, and the recipe’s other ingredients on the ground within two tiles of the center. The Enchantments chapter lists the recipes.",
 			"Click with an empty hand and choose the enchantment. A successful ritual uses up the ingredients and leaves a scroll. Examine the scroll, then use it on compatible gear.",
 		),
 	),
 	/obj/effect/decal/cleanable/roguerune/arcyne/wallgreater = list(
 		"purpose" = "This matrix raises an arcyne fortress around its center.",
 		"steps" = list(
-			"Carve the matrix with an arcyne silver dagger on open ground. Leave ample space in every direction. The ritual can remove nearby structures and dense objects.",
+			"Carve the matrix with an arcyne silver dagger on open ground. Leave ample space in every direction. The fortress rises around the matrix and clears nearby structures and dense objects. Keep it well away from buildings you want to preserve.",
 			"Place three runed artifacts, three pieces of crystalized mana, and one sorcerous weave on the ground within two tiles of the center.",
 			"Click the matrix with an empty hand to raise the fortress. A successful invocation consumes the materials.",
 		),

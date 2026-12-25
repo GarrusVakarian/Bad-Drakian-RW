@@ -14,7 +14,7 @@
 		<ul>
 		<li>A <strong>stick of chalk</strong> to draw the <strong>Confinement Matrix</strong>, <strong>Sealate Confinement Matrix</strong>, or <strong>Imbuement Array</strong>. Use it in hand to choose a rune. Apply cinnabar to a partly used stick to refill it.</li>
 		<li>An <strong>arcyne silver dagger</strong> to carve the <strong>Warded Sealate Confinement Matrix</strong>, <strong>Noc's Eye Warded Sealate Confinement Matrix</strong>, or <strong>Greater Imbuement Array</strong>. Use it in hand to bloody the blade, then use it again to choose a rune.</li>
-		<li>A <strong>blank scroll</strong>, <strong>cinnabar</strong>, and the ritual materials for each enchantment. The Encounter Loot and Scroll Recipes chapters list what to collect.</li>
+		<li>A <strong>blank scroll</strong>, <strong>cinnabar</strong>, and the ritual materials for each enchantment. See Enchantments for each recipe and Encounter Loot or Materials and Transmutation for its ingredients.</li>
 		</ul>
 		<p>Stand on the tile where you want to draw. Leave space for the rune and keep walls, structures, and other runes clear of its footprint. Summoning needs room for creatures to walk around the circle.</p>
 	"}
@@ -56,7 +56,7 @@
 		<tr><td>4</td><td>Noc's Eye Warded Sealate Confinement Matrix</td><td>3</td><td>4</td></tr>
 		<tr><td>5</td><td>Noc's Eye Warded Sealate Confinement Matrix</td><td>3</td><td>5</td></tr>
 		</table>
-		<p>You gain one attunement charge per day, starting with one. Crystal uses are shared and reset each day. Matching the crystal to the encounter's realm gives the normal group size. A mismatch usually costs one creature. Tamed crystals are neutral. The unstable crystal adds one creature to ordinary encounters, even if the realms differ.</p>
+		<p>You gain one attunement charge per day, starting with one. Crystal uses are shared and reset each day. A crystal that matches the encounter's realm calls the full group. A mismatch usually costs one creature. The tamed crystal is neutral. The unstable crystal adds one creature before the realm penalty, so it calls an extra obelisk for Void Vexation.</p>
 		<p>Realm encounters normally call three creatures at Tiers 1 and 2, two of the chosen tier and two of the previous tier at Tier 3, or one of the chosen tier and three of the previous tier at Tier 4.</p>
 		<h3>Calling the Void Dragon</h3>
 		<p>On day 5 or later, use a Noc's Eye Warded Sealate Confinement Matrix at the unstable crystal with three chanters. Set out five runed artifacts, three voidstones, three leyline shards, one abyssal flame, one sylvan essence, and one elemental relic within one tile of the center. The offerings are consumed after a successful chant. The Void Dragon arrives alone.</p>
@@ -67,49 +67,83 @@
 
 /datum/book_entry/enchanting/loot/inner_book_html(mob/user)
 	return {"
-		<p>Quantities below are per summoned creature. Loot from creatures found elsewhere can differ.</p>
+		<p>Choose a ritual by name at the confinement matrix. Loot is listed per creature. The same creatures found elsewhere may carry different loot.</p>
 		<table>
-		<tr><th>Tier</th><th>Infernal</th><th>Fae</th><th>Elemental</th></tr>
-		<tr><td>1</td><td>Imp: 4 infernal ash</td><td>Sprite: 4 fairy dust</td><td>Crawler: 4 elemental motes</td></tr>
-		<tr><td>2</td><td>Hellhound: 2 hellhound fangs</td><td>Glimmerwing: 2 iridescent scales</td><td>Warden: 2 elemental shards</td></tr>
-		<tr><td>3</td><td>Watcher: 1 infernal core</td><td>Dryad: 1 heartwood core</td><td>Behemoth: 1 elemental fragment</td></tr>
-		<tr><td>4</td><td>Archfiend: 1 abyssal flame</td><td>Sylph: 1 sylvan essence</td><td>Colossus: 1 elemental relic</td></tr>
+		<tr><th>Tier</th><th>Ritual</th><th>Creature and loot</th></tr>
+		<tr><td>1</td><td>Lesser Ritual of Infernal Intrusion</td><td>Infernal imp &mdash; 4 infernal ash</td></tr>
+		<tr><td>2</td><td>Ordinary Ritual of Infernal Incursion</td><td>Hell hound &mdash; 2 hellhound fangs</td></tr>
+		<tr><td>3</td><td>Greater Ritual of Infernal Invasion</td><td>Infernal watcher &mdash; 1 infernal core<br>Hell hound &mdash; 2 hellhound fangs</td></tr>
+		<tr><td>4</td><td>Grand Ritual of Infernal Inversion</td><td>Fiend &mdash; 1 abyssal flame<br>Infernal watcher &mdash; 1 infernal core</td></tr>
+		<tr><td>1</td><td>Lesser Ritual of Fae Frolic</td><td>Sprite &mdash; 4 fairy dust</td></tr>
+		<tr><td>2</td><td>Ordinary Ritual of Fae Fluttering</td><td>Glimmerwing &mdash; 2 iridescent scales</td></tr>
+		<tr><td>3</td><td>Greater Ritual of Fae Frenzy</td><td>Dryad &mdash; 1 heartwood core<br>Glimmerwing &mdash; 2 iridescent scales</td></tr>
+		<tr><td>4</td><td>Grand Ritual of Fae Fury</td><td>Sylph &mdash; 1 sylvan essence<br>Dryad &mdash; 1 heartwood core</td></tr>
+		<tr><td>1</td><td>Lesser Ritual of Earthen Emergence</td><td>Earthen crawler &mdash; 4 elemental motes</td></tr>
+		<tr><td>2</td><td>Ordinary Ritual of Earthen Eruption</td><td>Earthen warden &mdash; 2 elemental shards</td></tr>
+		<tr><td>3</td><td>Greater Ritual of Earthen Earthquake</td><td>Earthen behemoth &mdash; 1 elemental fragment<br>Earthen warden &mdash; 2 elemental shards</td></tr>
+		<tr><td>4</td><td>Grand Ritual of Earthen Engulfment</td><td>Earthen colossus &mdash; 1 elemental relic<br>Earthen behemoth &mdash; 1 elemental fragment</td></tr>
+		<tr><td>2</td><td>Ordinary Ritual of Lycan Luring</td><td>Leyline lycan &mdash; 1 leyline shard</td></tr>
+		<tr><td>2</td><td>Ordinary Ritual of Void Vexation</td><td>Voidstone obelisk &mdash; 1 voidstone</td></tr>
+		<tr><td>5</td><td>Supreme Ritual of Void Dragon Calling</td><td>Void dragon &mdash; 3 dragon rings and 3 spell-point books</td></tr>
 		</table>
-		<ul>
-		<li><strong>Ordinary Ritual of Lycan Luring</strong> calls Leyline Lycans. Each drops one leyline shard. Save these for Tier 3 and 4 scrolls and the Void Dragon.</li>
-		<li><strong>Ordinary Ritual of Void Vexation</strong> calls Voidstone Obelisks. Each drops one voidstone.</li>
-		<li><strong>Supreme Ritual of Void Dragon Calling</strong> calls a single Void Dragon. It drops three dragon rings and three spell-point books.</li>
-		</ul>
+		<p>If an infernal, fae or earthen ritual surges, expect extra Tier 1 creatures for the first three tiers and Tier 2 creatures for the fourth. Lycan Luring and Void Vexation bring more of the same creature.</p>
 		<p>Watchers close to melee range. Move away from a Behemoth's marked quake and leave room for knockback. Close the gap on a Sylph to avoid its ranged frostbolts, but beware its freezing touch. Lycans can blink toward targets who stay at a distance.</p>
 	"}
 
-/datum/book_entry/enchanting/scrolls
-	name = "05. Making and Applying Scrolls"
+/datum/book_entry/enchanting/proc/ingredient_list(list/requirements)
+	var/list/ingredients = list()
+	for(var/obj/item/item_path as anything in requirements)
+		ingredients += "[requirements[item_path]] &times; [html_encode(initial(item_path.name))]"
+	return ingredients.Join(", ")
 
-/datum/book_entry/enchanting/scrolls/inner_book_html(mob/user)
-	return {"
-		<ol>
-		<li>Draw an <strong>Imbuement Array</strong> for Tier 1 or 2 scrolls, or a <strong>Greater Imbuement Array</strong> for any tier. You can set up the array back in town.</li>
-		<li>Put one blank scroll, one cinnabar, and the ingredients listed below on the floor within the array. The smaller array reaches one tile from its center and the greater array reaches two.</li>
-		<li>Click the array with an empty hand and choose the enchantment. A successful ritual consumes the ingredients and leaves the finished scroll on the array.</li>
-		<li>Hold the finished scroll and use it on compatible gear. Examine the scroll and the gear for their effects. Enchantments have limited space on each item.</li>
-		</ol>
-		<p>See <strong>06. Enchantments</strong> for each scroll's effects.</p>
-		[scroll_recipe_table()]
+/datum/book_entry/enchanting/materials
+	name = "05. Materials and Transmutation"
+
+/datum/book_entry/enchanting/materials/inner_book_html(mob/user)
+	var/list/html = list("<p>Use <strong>Arcana</strong> at a crafting table to make materials from common supplies or turn lesser drops into stronger ones. The tables show the recommended Arcane Magic rank. A recipe two or more ranks above your skill will always fail.</p>")
+	if(text2path("/datum/crafting_recipe/roguetown/arcana/voidstone_dust"))
+		html += "<p><strong>Voidstone dust.</strong> Choose the Ordinary Ritual of Void Vexation at a confinement matrix of Tier 2 or higher. Each obelisk drops one voidstone. At a crafting table, choose <strong>Arcana</strong> and crush one voidstone into four portions of dust. Set aside one portion for each Tier 2 or 3 upgrade and two for each Tier 4 upgrade.</p>"
+	html += {"
+		<h3>Supplies</h3>
+		<ul>
+		<li>Use 45 drams of mana potion for one mana crystal or 15 drams and a boulder for a runed artifact. The mana crystal recipe gives you crystalized mana.</li>
+		<li>Mine cinnabar. Save one piece for each scroll. Another piece and 15 drams of mana potion make a stick of chalk.</li>
+		<li>Ask a merchant for blank scrolls and obsidian fragments. Harvest mana blooms for Arcane Eyes.</li>
+		<li>Hunt leyline lycans for leyline shards. Choose the Ordinary Ritual of Lycan Luring at a confinement matrix of Tier 2 or higher.</li>
+		</ul>
+		<h3>Making and upgrading materials</h3>
+		<p>Read down each group to work from Tier 1 to Tier 4. You can start partway down if you already have the drops.</p>
 	"}
+	html += material_table(list(
+		/datum/crafting_recipe/roguetown/arcana/infernalash,
+		/datum/crafting_recipe/roguetown/arcana/hellhoundfang,
+		/datum/crafting_recipe/roguetown/arcana/infernalcore,
+		/datum/crafting_recipe/roguetown/arcana/abyssalflame,
+		/datum/crafting_recipe/roguetown/arcana/fairydust,
+		/datum/crafting_recipe/roguetown/arcana/iridescentscale,
+		/datum/crafting_recipe/roguetown/arcana/heartwoodcore,
+		/datum/crafting_recipe/roguetown/arcana/sylvanessence,
+		/datum/crafting_recipe/roguetown/arcana/elementalmote,
+		/datum/crafting_recipe/roguetown/arcana/elementalshard,
+		/datum/crafting_recipe/roguetown/arcana/elementalfragment,
+		/datum/crafting_recipe/roguetown/arcana/elementalrelic,
+	))
+	html += "<h3>Combining materials</h3><p>Combine one infernal, one fae and one elemental drop of the same tier. Keep a whole voidstone if you plan to go beyond magical confluence.</p>"
+	html += material_table(list(
+		/datum/crafting_recipe/roguetown/arcana/meldt1,
+		/datum/crafting_recipe/roguetown/arcana/meldt2,
+		/datum/crafting_recipe/roguetown/arcana/meldt3,
+		/datum/crafting_recipe/roguetown/arcana/meldt4,
+		/datum/crafting_recipe/roguetown/arcana/meldt5,
+	))
+	return html.Join()
 
-/datum/book_entry/enchanting/scrolls/proc/scroll_recipe_table()
-	var/list/html = list("<table><tr><th>Tier</th><th>Enchantments</th><th>Additional ingredients</th></tr>")
-	for(var/datum/runeritual/enchanting/recipe as anything in subtypesof(/datum/runeritual/enchanting))
-		if(initial(recipe.blacklisted))
-			continue
-		var/datum/runeritual/enchanting/entry = new recipe
-		var/list/ingredients = list()
-		for(var/obj/item/item_path as anything in entry.required_atoms)
-			if(item_path == /obj/item/rogueore/cinnabar || item_path == /obj/item/paper/scroll)
-				continue
-			ingredients += "[entry.required_atoms[item_path]] &times; [html_encode(initial(item_path.name))]"
-		html += "<tr><td>[entry.tier]</td><td>[html_encode(entry.name)]</td><td>[ingredients.Join(", ")]</td></tr>"
+/datum/book_entry/enchanting/materials/proc/material_table(list/recipes)
+	var/list/html = list("<table><tr><th>Material</th><th>Difficulty</th><th>Ingredients</th></tr>")
+	for(var/recipe in recipes)
+		var/datum/crafting_recipe/roguetown/arcana/entry = new recipe
+		var/obj/item/product = entry.result
+		html += "<tr><td>[html_encode(initial(product.name))]</td><td>[SSskills.level_names_plain[entry.craftdiff]]</td><td>[ingredient_list(entry.reqs)]</td></tr>"
 		qdel(entry)
 	html += "</table>"
 	return html.Join()
@@ -118,18 +152,30 @@
 	name = "06. Enchantments"
 
 /datum/book_entry/enchanting/enchantments/inner_book_html(mob/user)
-	var/list/html = list()
-	var/list/listed_scrolls = list()
+	var/list/html = list({"
+		<h3>Making and applying scrolls</h3>
+		<ol>
+		<li>Draw an <strong>Imbuement Array</strong> with chalk for Tier 1 or 2 scrolls, or carve a <strong>Greater Imbuement Array</strong> with an arcyne silver dagger for any tier. You can make scrolls away from a leyline.</li>
+		<li>Place one blank scroll, one cinnabar and the additional ingredients on the ground within one tile of the center, or two tiles for the greater array.</li>
+		<li>Click the array with an empty hand and choose the enchantment. A successful ritual consumes the ingredients and leaves the finished scroll on the array.</li>
+		<li>Examine the scroll, then hold it and click a compatible item. You can give the scroll to someone else to apply. Each item has limited room for enchantments.</li>
+		</ol>
+		<table><tr><th>Tier</th><th>Enchantment</th><th>Additional ingredients</th></tr>
+	"})
 	for(var/datum/runeritual/enchanting/recipe as anything in subtypesof(/datum/runeritual/enchanting))
 		if(initial(recipe.blacklisted))
 			continue
 		var/datum/runeritual/enchanting/entry = new recipe
+		var/list/extras = entry.required_atoms.Copy()
+		extras -= /obj/item/rogueore/cinnabar
+		extras -= /obj/item/paper/scroll
+		html += "<tr><td>[entry.tier]</td><td><strong>[html_encode(entry.name)]</strong>"
 		for(var/obj/item/enchantmentscroll/scroll as anything in entry.result_atoms)
-			if(!ispath(scroll, /obj/item/enchantmentscroll) || (scroll in listed_scrolls))
-				continue
-			listed_scrolls += scroll
-			html += "<p><strong>[html_encode(entry.name)]</strong> (Tier [entry.tier])<br>[html_encode(initial(scroll.desc))]</p>"
+			if(ispath(scroll, /obj/item/enchantmentscroll))
+				html += "<br>[html_encode(initial(scroll.desc))]"
+		html += "</td><td>[ingredient_list(extras)]</td></tr>"
 		qdel(entry)
+	html += "</table>"
 	return html.Join()
 
 /datum/book_entry/enchanting/arcane_runes
@@ -139,10 +185,34 @@
 	var/list/html = list()
 	for(var/obj/effect/decal/cleanable/roguerune/arcyne/rune as anything in GLOB.arcyne_rune_guides)
 		var/list/guide = GLOB.arcyne_rune_guides[rune]
-		html += "<p><strong>[html_encode(initial(rune.name))]</strong> (Tier [initial(rune.tier)])<br>[html_encode(initial(rune.desc))]<br>[html_encode(guide["purpose"])]</p>"
+		var/implement = initial(rune.tier) <= 2 ? "Chalk or arcyne silver dagger" : "Arcyne silver dagger"
+		html += "<p><strong>[html_encode(initial(rune.name))]</strong> (Tier [initial(rune.tier)])<br><strong>Implement</strong> &mdash; [implement]<br>[html_encode(initial(rune.desc))]<br>[html_encode(guide["purpose"])]</p>"
 		html += "<ol>"
 		var/list/steps = guide["steps"]
 		for(var/step in steps)
 			html += "<li>[html_encode(step)]</li>"
 		html += "</ol>"
+	return html.Join()
+
+/datum/book_entry/enchanting/empowerment
+	name = "08. Empowerment Rituals"
+
+/datum/book_entry/enchanting/empowerment/inner_book_html(mob/user)
+	var/list/html = list({"
+		<p>Draw an <strong>Empowerment Array</strong> with chalk. Place the ingredients within one tile of its center. Click the array with an empty hand and choose a ritual.</p>
+		<p>Gather your companions on the center tile or any of the eight tiles around it. The array consumes one set of ingredients and empowers every living creature in that space, including enemies.</p>
+		<table><tr><th>Ritual</th><th>Effect</th><th>Duration</th><th>Ingredients</th></tr>
+	"})
+	for(var/ritual in GLOB.t2buffrunerituallist)
+		var/recipe = GLOB.t2buffrunerituallist[ritual]
+		var/datum/runeritual/buff/entry = new recipe
+		var/datum/status_effect/buff/effect = entry.buff
+		var/benefit = "Dark vision"
+		if(effect != /datum/status_effect/buff/darkvision)
+			var/attribute = replacetext(initial(effect.id), "lesser ", "")
+			benefit = "+[entry.tier == 1 ? 1 : 3] [capitalize(attribute)]"
+		html += "<tr><td>[html_encode(capitalize(ritual))]</td><td>[benefit]</td><td>[initial(effect.duration) / (1 MINUTES)] minutes</td><td>[ingredient_list(entry.required_atoms)]</td></tr>"
+		qdel(entry)
+	html += "</table>"
+	html += "<p>For Intelligence, use the <strong>Knowledge Rune</strong> in Arcane Runes. It affects only the caster.</p>"
 	return html.Join()
