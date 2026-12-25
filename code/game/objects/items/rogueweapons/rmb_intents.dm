@@ -263,5 +263,5 @@
 
 /datum/rmb_intent/weak
 	name = "weak"
-	desc = "Your weapon attacks deal 20% damage and cannot critically hit. Biting another character gives a playful nibble. Aim for the mouth, neck or either leg for a specific emote."
+	desc = "Your weapon attacks deal 20% damage and cannot critically hit. Biting another character playfully nibbles the body part you aim at."
 	icon_state = "rmbweak"

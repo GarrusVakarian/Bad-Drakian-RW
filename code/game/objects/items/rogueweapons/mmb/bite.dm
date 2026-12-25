@@ -76,20 +76,38 @@
 	return damage
 
 /mob/living/carbon/proc/playful_nibble(mob/living/user, zone)
-	if(!get_bodypart(check_zone(zone)))
+	var/obj/item/bodypart/limb = get_bodypart(zone)
+	if(!limb || (zone == BODY_ZONE_PRECISE_NOSE && HAS_TRAIT(src, TRAIT_MISSING_NOSE)))
 		to_chat(user, span_warning("Nothing to nibble."))
 		return FALSE
 
+	if(limb.body_zone == BODY_ZONE_TAUR)
+		zone = BODY_ZONE_TAUR
+
 	var/part
 	switch(zone)
+		if(BODY_ZONE_HEAD)
+			part = "cheek"
+		if(BODY_ZONE_PRECISE_SKULL)
+			part = "forehead"
+		if(BODY_ZONE_PRECISE_L_EYE)
+			part = "left brow"
+		if(BODY_ZONE_PRECISE_R_EYE)
+			part = "right brow"
 		if(BODY_ZONE_PRECISE_MOUTH)
 			part = "lip"
 		if(BODY_ZONE_PRECISE_NECK)
 			part = "neck"
+		if(BODY_ZONE_PRECISE_STOMACH)
+			part = "belly"
 		if(BODY_ZONE_L_LEG)
 			part = "left thigh"
 		if(BODY_ZONE_R_LEG)
 			part = "right thigh"
+		if(BODY_ZONE_TAUR)
+			part = "taur body"
+		else
+			part = parse_zone(zone)
 
 	playsound(user, 'sound/gore/flesh_eat_01.ogg', 30)
 	if(part)
