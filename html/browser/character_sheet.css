@@ -1,3 +1,8 @@
+/* Keep the sheet centered on the native preview when sections trigger a scrollbar. */
+html {
+	scrollbar-gutter: stable both-edges;
+}
+
 .sheet-section > summary {
 	display: block;
 	cursor: pointer;
@@ -62,7 +67,7 @@
 /* The native map stays fixed to the window when the browser scrolls. */
 #sheet-preview-frame {
 	position: fixed;
-	left: 50vw;
+	left: 50%;
 	transform: translateX(-50%);
 	pointer-events: none;
 	box-sizing: border-box;
