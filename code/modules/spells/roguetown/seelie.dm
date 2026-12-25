@@ -255,7 +255,7 @@
 			B.tame = TRUE
 			B.tamed()
 			B.friends = list(user) //Makes the Rous not target the Seelie when on aggro
-		B.enemies = list()
+		B.clear_enemies()
 		B.aggressive = 0
 		B.LoseTarget()
 		if(B.ai_controller)

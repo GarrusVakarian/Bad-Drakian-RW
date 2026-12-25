@@ -48,6 +48,12 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/cloak_ms = 0
 	var/back_ms = 0
 	var/belt_ms = 0
+	var/belt_setup_ms = 0
+	var/hip_right_ms = 0
+	var/hip_left_ms = 0
+	var/belt_item_ms = 0
+	var/belt_finish_ms = 0
+	var/pants_flags_ms = 0
 
 /// Index the common blood sources at startup. The first icon_states() on a large
 /// clothing sheet can otherwise stall a player's first bloody equip.
@@ -69,17 +75,19 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 /datum/clothing_render_times
 	var/garment = 0
 	var/sleeves = 0
+	var/visibility = 0
 	var/body = 0
 	var/overlays = 0
 
 /datum/clothing_render_times/proc/reset()
 	garment = 0
 	sleeves = 0
+	visibility = 0
 	body = 0
 	overlays = 0
 
 /datum/clothing_render_times/proc/describe()
-	return "(garment=[garment], sleeves=[sleeves], flags+body=[body], overlays=[overlays])"
+	return "(garment=[garment], sleeves=[sleeves], flags=[visibility], body=[body], overlays=[overlays])"
 
 /// The cloak pass can redraw the right back item even with an empty cloak slot.
 /datum/cloak_render_times
@@ -196,10 +204,13 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	if(flags & PENDING_UPDATE_INV_SHOES)
 		details += "shoes=[shoes_ms]"
 	if(flags & PENDING_UPDATE_INV_PANTS)
-		details += "pants=[pants_ms] (includes body=[pants_body_ms], shoe redraw=[pants_shoes_ms])"
+		details += "pants=[pants_ms] (includes flags=[pants_flags_ms], body=[pants_body_ms], shoe redraw=[pants_shoes_ms])"
 	details += "deferred vision=[vision_ms]"
 	if(flags & PENDING_UPDATE_INV_BELT)
-		details += "belt=[belt_ms]"
+		if(ishuman(thing))
+			details += "belt=[belt_ms] (remove+HUD=[belt_setup_ms], hipR=[hip_right_ms], hipL=[hip_left_ms], item=[belt_item_ms], finish=[belt_finish_ms])"
+		else
+			details += "belt=[belt_ms]"
 	if(flags & PENDING_UPDATE_INV_BACK)
 		details += "back=[back_ms]"
 	if(flags & PENDING_UPDATE_INV_ARMOR)

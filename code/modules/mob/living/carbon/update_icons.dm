@@ -136,7 +136,7 @@
 		update_inv_head_real()
 	if(updates & PENDING_UPDATE_INV_BELT)
 		var/start_belt = TICK_USAGE_REAL
-		update_inv_belt_real()
+		update_inv_belt_real(FALSE, metrics)
 		if(metrics)
 			metrics.belt_ms = TICK_USAGE_TO_MS(start_belt)
 	if(updates & PENDING_UPDATE_INV_BACK)
@@ -148,14 +148,15 @@
 		var/start_armor = TICK_USAGE_REAL
 		if(metrics)
 			metrics.armor_times.reset()
-		update_inv_armor_real(metrics?.armor_times, updates & PENDING_UPDATE_INV_SHIRT)
+		// Only the last queued garment needs to refresh the body.
+		update_inv_armor_real(metrics?.armor_times, updates & PENDING_UPDATE_INV_SHIRT, updates & (PENDING_UPDATE_INV_SHIRT | PENDING_UPDATE_INV_PANTS))
 		if(metrics)
 			metrics.armor_ms = TICK_USAGE_TO_MS(start_armor)
 	if(updates & PENDING_UPDATE_INV_SHIRT)
 		var/start_shirt = TICK_USAGE_REAL
 		if(metrics)
 			metrics.shirt_times.reset()
-		update_inv_shirt_real(metrics?.shirt_times)
+		update_inv_shirt_real(metrics?.shirt_times, updates & PENDING_UPDATE_INV_PANTS)
 		if(metrics)
 			metrics.shirt_ms = TICK_USAGE_TO_MS(start_shirt)
 	if(updates & PENDING_UPDATE_INV_PANTS)
@@ -163,6 +164,7 @@
 		if(metrics)
 			metrics.pants_shoes_ms = 0
 			metrics.pants_body_ms = 0
+			metrics.pants_flags_ms = 0
 		update_inv_pants_real(metrics)
 		if(metrics)
 			metrics.pants_ms = TICK_USAGE_TO_MS(start_pants)
@@ -189,16 +191,16 @@
 /mob/living/carbon/proc/update_inv_head_real()
 	return
 
-/mob/living/carbon/proc/update_inv_belt_real()
+/mob/living/carbon/proc/update_inv_belt_real(hide_experimental = FALSE, datum/controller/subsystem/processing/iconupdates/metrics)
 	return
 
 /mob/living/carbon/proc/update_inv_back_real()
 	return
 
-/mob/living/carbon/proc/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE)
+/mob/living/carbon/proc/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE, defer_body = FALSE)
 	return
 
-/mob/living/carbon/proc/update_inv_shirt_real(datum/clothing_render_times/times)
+/mob/living/carbon/proc/update_inv_shirt_real(datum/clothing_render_times/times, defer_body = FALSE)
 	return
 
 /mob/living/carbon/proc/update_inv_pants_real(datum/controller/subsystem/processing/iconupdates/metrics)
