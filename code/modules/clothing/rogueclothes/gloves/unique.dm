@@ -65,8 +65,10 @@
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
 
 /obj/item/clothing/gloves/roguetown/bandages/examine(mob/user)
-	. = ..()
-	. += span_info("Increases unarmed damage by [round((unarmed_bonus - 1) * 100, 0.1)]% while worn.")
+	var/list/lines = ..()
+	// Place the bonus after the name and optional description, before appraisal.
+	lines.Insert(desc ? 3 : 2, span_notice("Increases unarmed damage by [round((unarmed_bonus - 1) * 100, 0.1)]% while worn."))
+	return lines
 
 /obj/item/clothing/gloves/roguetown/bandages/weighted
 	name = "weighted bandages"
