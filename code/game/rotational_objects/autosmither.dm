@@ -105,6 +105,8 @@
 	. += span_info("<b>Controls</b> - Stand beside the anvil and left-click it with an empty hand. Use the Control Rack to start or stop it. Wait for each step to finish.")
 	if(show_sequences)
 		. += span_info("<b>Start</b> - Fiddle Dials &rarr; Push Buttons &rarr; Pull Lever.")
+	else
+		. += span_info("You need Expert Engineering to see the start and stop sequences.")
 	. += span_info("<b>Crafting</b> - Once the anvil is on, select a recipe, choose the quantity and confirm Add To Queue. Each recipe consumes its materials when it starts. Cancelling an active recipe wastes those materials.")
 	if(show_sequences)
 		. += span_info("<b>Stop</b> - Push Buttons &rarr; Pull Lever &rarr; Fiddle Dials.")
