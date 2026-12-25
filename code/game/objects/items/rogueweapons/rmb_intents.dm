@@ -163,7 +163,7 @@
 
 /datum/rmb_intent/feint
 	name = "feint"
-	desc = "(RMB WHILE DEFENSE IS ACTIVE) A deceptive half-attack with no follow-through, meant to force your opponent to open their guard. Uses your active item's combat skill or Unarmed. A committed spell channel is always interrupted. Otherwise, feints fail against relaxed opponents without Guard."
+	desc = "(RMB WHILE DEFENSE IS ACTIVE) A deceptive half-attack with no follow-through, meant to force your opponent to open their guard. Uses your active item's combat skill or Unarmed. A committed mage spell or miracle is always interrupted. Otherwise, feints fail against relaxed opponents without Guard."
 	icon_state = "rmbfeint"
 
 /mob/living/proc/feint_skill()
@@ -188,7 +188,9 @@
 		return
 	var/mob/living/L = target
 	var/obj/effect/proc_holder/spell/charge = L.active_spell_charge()
-	var/committed = (L.doing && !QDELETED(L.channeling_spell)) || (charge && (charge.no_early_release || charge.get_minimum_cast_time()))
+	var/committed_charge = charge && charge.is_feintable_spell() && (charge.no_early_release || charge.get_minimum_cast_time())
+	var/committed_delay = L.doing && !QDELETED(L.channeling_spell) && L.channeling_spell.is_feintable_spell()
+	var/committed = committed_charge || committed_delay
 	var/datum/status_effect/buff/clash/guard = L.has_status_effect(/datum/status_effect/buff/clash)
 	if(L.client && !L.cmode && !guard && !committed)
 		playsound(user, 'sound/combat/feint.ogg', 100, TRUE)
@@ -223,10 +225,10 @@
 			to_chat(user, span_warning("[L.p_they(TRUE)] did not fall for my feint... [perc]%"))
 		return
 	
-	if(committed)
-		if(charge)
-			L.stop_attack()
-			to_chat(L, span_warning("My concentration breaks!"))
+	if(committed_charge)
+		L.stop_attack()
+		to_chat(L, span_warning("My concentration breaks!"))
+	if(committed_delay)
 		L.channeling_spell = null
 
 	var/effect_to_apply = (L.mind ? /datum/status_effect/debuff/vulnerable : /datum/status_effect/debuff/exposed)

@@ -233,11 +233,9 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	action_background_icon_state = ""
 	base_action = /datum/action/spell_action/spell
 
-/// Speech rules apply to mage spells, not innate abilities inheriting Arcane skill.
-/obj/effect/proc_holder/spell/proc/requires_arcane_speech()
-	if(miracle || associated_skill != /datum/skill/magic/arcane)
-		return FALSE
-	var/static/list/mage_types = typecacheof(GLOB.learnable_spells + list(
+/// Shared roots for arcane speech and feint checks. Each caller builds its own typecache.
+/proc/mage_spell_paths()
+	return GLOB.learnable_spells + list(
 		/obj/effect/proc_holder/spell/invoked/conjure_tool,
 		/obj/effect/proc_holder/spell/invoked/knock,
 		/obj/effect/proc_holder/spell/invoked/slick_trick,
@@ -251,7 +249,13 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		/obj/effect/proc_holder/spell/invoked/wound_closure,
 		/obj/effect/proc_holder/spell/self/message_familiar,
 		/obj/effect/proc_holder/spell/invoked/primordialmark,
-	))
+	)
+
+/// Speech rules apply to mage spells, not innate abilities inheriting Arcane skill.
+/obj/effect/proc_holder/spell/proc/requires_arcane_speech()
+	if(miracle || associated_skill != /datum/skill/magic/arcane)
+		return FALSE
+	var/static/list/mage_types = typecacheof(mage_spell_paths())
 	return is_type_in_typecache(src, mage_types)
 
 /// Returns a warning, or null when the caster can speak the arcane words.
@@ -292,6 +296,21 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	if(blocked && show_message)
 		to_chat(user, span_warning("I can't cast [name] while someone is grabbing me!"))
 	return blocked
+
+/// Innate abilities also use invoked spells. Only mage spells and miracles open a feint window.
+/obj/effect/proc_holder/spell/proc/is_feintable_spell()
+	if(miracle)
+		return TRUE
+	if(associated_skill != /datum/skill/magic/arcane)
+		return FALSE
+	// Match exact paths so inherited abilities like Stalk do not count as Invisibility.
+	var/static/list/feintable = typecacheof(mage_spell_paths() + list(
+		/obj/effect/proc_holder/spell/invoked/aerosolize/wave/amulet,
+		/obj/effect/proc_holder/spell/invoked/blink/dreamstep,
+		/obj/effect/proc_holder/spell/invoked/mending/lesser,
+		/obj/effect/proc_holder/spell/self/conjure_armor/barrier,
+	), only_root_path = TRUE)
+	return is_type_in_typecache(src, feintable)
 
 /// Only a live middle-click spell charge counts, including a held, fully charged spell.
 /mob/living/proc/active_spell_charge()
