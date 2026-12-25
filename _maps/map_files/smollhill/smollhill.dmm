@@ -53908,6 +53908,181 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet)
+"aew" = (
+/obj/structure/closet/crate/chest,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"afO" = (
+/obj/structure/stairs/stone{
+	dir = 4;
+	name = "stairs to the chapel grounds"
+	},
+/turf/open/floor/rogue/churchbrick,
+/area/rogue/indoors/dreamer)
+"aqz" = (
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/dreamer)
+"bbj" = (
+/obj/structure/table/finestone,
+/obj/item/dream_material/dream_seed,
+/obj/item/dream_material/dream_seed{
+	pixel_x = -7
+	},
+/obj/item/dream_material/dream_seed{
+	pixel_x = 7
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"cuB" = (
+/turf/open/rebound,
+/area/rogue/indoors/dreamer)
+"dqh" = (
+/obj/effect/landmark/start/dreamer_herald,
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/dreamer)
+"etv" = (
+/obj/structure/bookcase/random/fancy/religion,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"fbn" = (
+/obj/structure/table/finestone,
+/obj/effect/spawner/lootdrop/roguetown/dream_material/seeds,
+/obj/effect/spawner/lootdrop/roguetown/dream_material/geyser,
+/obj/effect/spawner/lootdrop/roguetown/dream_material/geyser,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"gSQ" = (
+/turf/closed/wall/mineral/rogue/stone,
+/area/rogue/indoors/dreamer)
+"hzu" = (
+/turf/open/water/ocean,
+/area/rogue/indoors/dreamer)
+"ixW" = (
+/obj/structure/table/finestone,
+/obj/item/paper,
+/obj/item/natural/feather{
+	pixel_x = 5;
+	pixel_y = 3
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"iyR" = (
+/obj/machinery/light/rogue/candle/blue/l,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"iMD" = (
+/turf/closed/wall/mineral/rogue/stone/blue_moss,
+/area/rogue/indoors/dreamer)
+"iQY" = (
+/obj/structure/table/finestone,
+/obj/effect/spawner/lootdrop/roguetown/dream_material,
+/obj/effect/spawner/lootdrop/roguetown/dream_material,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"iSW" = (
+/obj/structure/fluff/littlebanners/bluewhite,
+/turf/closed/wall/mineral/rogue/stone/blue_moss,
+/area/rogue/indoors/dreamer)
+"iVP" = (
+/obj/structure/stairs/dark{
+	dir = 4;
+	name = "stairs to Abyssor's sanctuary"
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/rtfield/rockhill)
+"iYy" = (
+/obj/structure/bed/rogue/inn/wool,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"jAv" = (
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"jOM" = (
+/obj/structure/flora/ausbushes/ywflowers,
+/obj/machinery/light/rogue/candle/blue/l,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/rtfield/rockhill)
+"kCK" = (
+/obj/machinery/light/rogue/candle/blue,
+/turf/closed/wall/mineral/rogue/stone,
+/area/rogue/indoors/dreamer)
+"kIF" = (
+/obj/structure/table/finestone,
+/obj/effect/spawner/lootdrop/roguetown/dream_material/tier1,
+/obj/effect/spawner/lootdrop/roguetown/dream_material/tier1,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"mJp" = (
+/obj/structure/roguemachine/ritual_rune,
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/dreamer)
+"ndv" = (
+/obj/structure/roguemachine/dream_pool{
+	redstone_id = "smoll_dreampool"
+	},
+/turf/open/rebound,
+/area/rogue/indoors/dreamer)
+"ngg" = (
+/obj/structure/fluff/littlebanners/bluewhite,
+/turf/closed/wall/mineral/rogue/stone,
+/area/rogue/indoors/dreamer)
+"nMx" = (
+/obj/structure/mineral_door/wood/donjon/stone{
+	name = "Abyssor's sanctuary";
+	lockid = "painter";
+	locked = 1
+	},
+/turf/open/floor/rogue/churchbrick,
+/area/rogue/indoors/dreamer)
+"pdR" = (
+/obj/structure/table/finestone,
+/obj/item/dream_material/parchment_silver,
+/obj/item/dream_material/parchment_raw{
+	pixel_x = -7
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"pmi" = (
+/obj/structure/ritualcircle/abyssor_alt,
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/dreamer)
+"pTE" = (
+/obj/structure/lever{
+	redstone_id = "smoll_dreampool"
+	},
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"qkm" = (
+/turf/open/floor/rogue/churchbrick,
+/area/rogue/indoors/dreamer)
+"qWo" = (
+/obj/machinery/light/rogue/firebowl/standing/blue,
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/dreamer)
+"sos" = (
+/obj/machinery/light/rogue/candle/blue/l,
+/turf/closed/wall/mineral/rogue/stone,
+/area/rogue/indoors/dreamer)
+"ujv" = (
+/obj/structure/flora/roguegrass/bush/westleach,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"vBL" = (
+/obj/structure/fluff/statue/abyssor,
+/turf/open/floor/rogue/cobble,
+/area/rogue/indoors/dreamer)
+"wla" = (
+/obj/effect/landmark/start/dreamer_maris,
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/dreamer)
+"wru" = (
+/obj/effect/landmark/start/painter,
+/turf/open/floor/rogue/churchmarble,
+/area/rogue/indoors/dreamer)
+"ykb" = (
+/obj/machinery/light/rogue/candle/blue,
+/turf/closed/wall/mineral/rogue/stone/blue_moss,
+/area/rogue/indoors/dreamer)
 
 (1,1,1) = {"
 pMX
@@ -87204,16 +87379,16 @@ uea
 wHU
 aPd
 cTA
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+iMD
+gSQ
+gSQ
+iMD
+gSQ
+gSQ
+iMD
+gSQ
+gSQ
+iMD
 whb
 whb
 whb
@@ -87506,16 +87681,16 @@ cTA
 bNC
 cTA
 cTA
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+etv
+jAv
+iYy
+iYy
+iYy
+iyR
+aew
+jAv
+jAv
+kCK
 whb
 whb
 whb
@@ -87807,17 +87982,17 @@ whb
 whb
 whb
 whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+gSQ
+ixW
+aqz
+aqz
+dqh
+aqz
+aqz
+aqz
+qWo
+jAv
+gSQ
 whb
 whb
 whb
@@ -88109,17 +88284,17 @@ whb
 whb
 whb
 whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+kCK
+pdR
+wla
+aqz
+aqz
+aqz
+aqz
+aqz
+dqh
+ujv
+iMD
 whb
 whb
 whb
@@ -88411,17 +88586,17 @@ whb
 whb
 whb
 whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+iSW
+jAv
+aqz
+aqz
+cuB
+cuB
+cuB
+aqz
+aqz
+hzu
+gSQ
 whb
 whb
 whb
@@ -88713,17 +88888,17 @@ whb
 whb
 whb
 whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+gSQ
+pmi
+wru
+mJp
+cuB
+ndv
+cuB
+aqz
+aqz
+hzu
+gSQ
 jMl
 bNC
 bNC
@@ -89012,20 +89187,20 @@ whb
 whb
 whb
 whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+gSQ
+sos
+gSQ
+ngg
+pTE
+aqz
+aqz
+cuB
+cuB
+cuB
+aqz
+aqz
+hzu
+iMD
 bNC
 eEz
 eEW
@@ -89314,20 +89489,20 @@ whb
 whb
 whb
 whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+gSQ
+afO
+qkm
+nMx
+jAv
+aqz
+aqz
+aqz
+aqz
+aqz
+aqz
+dqh
+ujv
+gSQ
 bNC
 gUu
 rqd
@@ -89616,20 +89791,20 @@ whb
 whb
 whb
 whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+gSQ
+gSQ
+gSQ
+gSQ
+jAv
+wla
+aqz
+dqh
+aqz
+aqz
+aqz
+qWo
+jAv
+gSQ
 bNC
 rqd
 gUu
@@ -89921,17 +90096,17 @@ whb
 whb
 whb
 whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+kCK
+vBL
+jAv
+iQY
+iQY
+kIF
+fbn
+bbj
+jAv
+jAv
+ykb
 jMl
 fGW
 dvj
@@ -90223,17 +90398,17 @@ whb
 whb
 whb
 whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
-whb
+iMD
+gSQ
+gSQ
+iMD
+gSQ
+gSQ
+iMD
+gSQ
+gSQ
+iMD
+gSQ
 vMh
 vMh
 vMh
@@ -166627,9 +166802,9 @@ uHW
 xQw
 tOx
 tOx
-xQw
-uHW
-xQw
+jOM
+iVP
+jOM
 fxx
 sjP
 fxx

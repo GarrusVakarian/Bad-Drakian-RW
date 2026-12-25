@@ -73,6 +73,7 @@
 	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/mid
 	beltr = /obj/item/storage/backpack/rogue/satchel/short
+	starting_bag_slot = SLOT_BELT_R
 	shoes = /obj/item/clothing/shoes/roguetown/boots/footwraps/padded
 	backpack_contents = list(
 		/obj/item/ritechalk = 1,
