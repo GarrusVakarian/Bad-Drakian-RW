@@ -1,3 +1,35 @@
+/// One action lock per miner, with an independent swing timer for each wall or boulder.
+/datum/auto_mining
+	var/list/targets = list()
+
+/mob/living/proc/begin_auto_mining(datum/weakref/target)
+	if(!target)
+		return
+	if(!doing)
+		doing = new /datum/auto_mining
+	var/datum/auto_mining/mining = doing
+	if(!istype(mining) || (target in mining.targets))
+		return
+	mining.targets += target
+	return mining
+
+/datum/auto_mining/proc/finish(mob/living/miner, datum/weakref/target)
+	targets -= target
+	if(!length(targets) && miner?.doing == src)
+		miner.doing = FALSE
+
+/datum/auto_mining/proc/can_continue(mob/living/miner, datum/weakref/target_ref, obj/item/rogueweapon/pick/pickaxe, require_energy)
+	if(miner.doing != src || (require_energy && miner.energy <= 0))
+		return FALSE
+	return !QDELETED(pickaxe) && miner.is_holding(pickaxe) && target_ref.resolve()
+
+/datum/auto_mining/proc/wait_for_swing(mob/living/miner, datum/weakref/target_ref, obj/item/rogueweapon/pick/pickaxe, delay = CLICK_CD_MELEE, same_direction = FALSE, require_energy = TRUE)
+	var/atom/target = target_ref.resolve()
+	if(!target || (isturf(target) && !target.density) || !miner.Adjacent(target) || !can_continue(miner, target_ref, pickaxe, require_energy))
+		return FALSE
+	var/datum/callback/checks = CALLBACK(src, PROC_REF(can_continue), miner, target_ref, pickaxe, require_energy)
+	return do_after(miner, delay, target = target, extra_checks = checks, same_direction = same_direction, use_action_lock = FALSE)
+
 /obj/item/rogueweapon/pick
 	force = 17
 	force_wielded = 21

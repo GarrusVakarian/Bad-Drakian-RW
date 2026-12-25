@@ -77,52 +77,47 @@
 	if(user.client && !user.client.prefs?.autopicking)
 		return
 	var/obj/item/held_item = user.get_active_held_item()
-	if(user.doing)
-		return
-	if(do_after(user, 1 SECONDS, TRUE, src, TRUE, null, TRUE))
-		if(!ismineralturf(src))
-			return
+	if(wait_for_mining_start(user, held_item, 1 SECONDS, same_direction = TRUE))
 		attackby(held_item, user, multiplier = 2)
+
+/turf/closed/mineral/proc/wait_for_mining_start(mob/living/user, obj/item/tool, delay, same_direction = FALSE)
+	var/datum/weakref/wall = WEAKREF(src)
+	if(!isliving(user) || !istype(tool, /obj/item/rogueweapon/pick) || (user.client && !user.client.prefs?.autopicking))
+		return do_after(user, delay, target = src, same_direction = same_direction) && wall?.resolve()
+	var/datum/auto_mining/mining = user.begin_auto_mining(wall)
+	if(!mining)
+		return FALSE
+	var/completed = mining.wait_for_swing(user, wall, tool, delay, same_direction, require_energy = FALSE)
+	mining.finish(user, wall)
+	return completed
 
 /turf/closed/mineral/attackby(obj/item/item, mob/user, params, multiplier)
 	if (!user.IsAdvancedToolUser())
 		to_chat(usr, span_warning("I don't have the dexterity to do this!"))
 		return
 	lastminer = WEAKREF(user)
+	var/datum/weakref/wall = WEAKREF(src)
 	..()
-	if(istype(item, /obj/item/rogueweapon/pick))
-		if(!isliving(user))
-			return
-
-		var/mob/living/living_user = user
-		if(living_user.client && !living_user.client.prefs?.autopicking)
-			return
-		if(user.doing)
-			return
-		// Makes more sense for the check since they always
-		// become an open tile afterwards
-		while(density && user.Adjacent(src))
-			if((living_user.energy > 0) && (do_after(user, CLICK_CD_MELEE, TRUE, src)))
-				..()
-				var/olddam = turf_integrity
-				if(turf_integrity && turf_integrity > 10)
-					if(turf_integrity < olddam)
-						if(prob(50))
-							if(user.Adjacent(src))
-								var/obj/item/natural/stone/dropped_stone = new(src)
-								dropped_stone.forceMove(get_turf(user))
-					if(!density)
-						break
-			else
-				break
+	if(!istype(item, /obj/item/rogueweapon/pick) || !isliving(user) || !wall?.resolve())
+		return
+	var/mob/living/miner = user
+	if(miner.client && !miner.client.prefs?.autopicking)
+		return
+	var/datum/auto_mining/mining = miner.begin_auto_mining(wall)
+	if(!mining)
+		return
+	while(mining.wait_for_swing(miner, wall, item))
+		..()
+	mining.finish(miner, wall)
 
 /turf/closed/mineral/attack_right(mob/user)
-	var/obj/item = user.get_active_held_item()
+	var/obj/item/held_item = user.get_active_held_item()
 	if(istype(user.used_intent, /datum/intent/pick) && (user.get_skill_level(/datum/skill/labor/mining) >= SKILL_LEVEL_APPRENTICE))
-		if(do_after(user, 2 SECONDS, TRUE, src))
-			if(!ismineralturf(src))
-				return
-			attackby(item, user, multiplier = 4)
+		var/datum/weakref/wall = WEAKREF(src)
+		if(wait_for_mining_start(user, held_item, 2 SECONDS))
+			attackby(held_item, user, multiplier = 4)
+		if(!wall?.resolve())
+			return
 	..()
 
 /turf/closed/mineral/turf_destruction(damage_flag)
