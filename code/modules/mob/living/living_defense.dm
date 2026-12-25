@@ -216,7 +216,7 @@
 	grippedby(user)*/
 
 //proc to upgrade a simple pull into a more aggressive grab.
-/mob/living/proc/grippedby(mob/living/carbon/user, instant = FALSE, show_balloon = TRUE)
+/mob/living/proc/grippedby(mob/living/carbon/user, instant = FALSE, finalize_grab = TRUE)
 	var/obj/item/grabbing/active_grab = user.get_active_held_item()
 	if(!istype(active_grab) || active_grab.grabbed != src)
 		active_grab = null
@@ -296,7 +296,9 @@
 		if(!is_shifted)
 			user.set_pull_offsets(src, user.grab_state)
 	log_combat(user, src, "grabbed", addition="aggressive grab[add_log]")
-	if(show_balloon && !QDELETED(active_grab) && previous_grab_state < GRAB_AGGRESSIVE && active_grab.grab_state >= GRAB_AGGRESSIVE)
+	if(finalize_grab && !QDELETED(active_grab) && previous_grab_state < GRAB_AGGRESSIVE && active_grab.grab_state >= GRAB_AGGRESSIVE)
+		if(user != src && (mid_climb || buckled))
+			interrupt_climb()
 		active_grab.show_grab_balloon()
 	return 1
 

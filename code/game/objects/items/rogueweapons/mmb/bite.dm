@@ -163,6 +163,8 @@
 		B.grabbee = user
 		B.limb_grabbed = BP
 		B.sublimb_grabbed = used_limb
+		if(user != src && (mid_climb || buckled))
+			interrupt_climb()
 		B.update_grabbed_spell_hud()
 		if(user.npc_ai_active())
 			B.show_grab_balloon()

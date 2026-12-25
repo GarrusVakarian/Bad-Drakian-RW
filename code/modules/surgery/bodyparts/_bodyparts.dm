@@ -408,7 +408,7 @@
 	stamina_dam += round(CLAMP(stamina, 0, max_stamina_damage - stamina_dam), DAMAGE_PRECISION)
 
 	if(owner)
-		if(owner.mid_climb && (brute_dam > old_brute_dam || burn_dam > old_burn_dam))
+		if((owner.mid_climb || owner.buckled) && (brute_dam > old_brute_dam || burn_dam > old_burn_dam))
 			owner.interrupt_climb()
 		if((brute + burn) < 10)
 			owner.fullscreen_redflash("redflash1")

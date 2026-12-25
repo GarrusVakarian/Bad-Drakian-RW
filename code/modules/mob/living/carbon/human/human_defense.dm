@@ -235,7 +235,7 @@
 
 	return ..()
 
-/mob/living/carbon/human/grippedby(mob/living/user, instant = FALSE, show_balloon = TRUE)
+/mob/living/carbon/human/grippedby(mob/living/user, instant = FALSE, finalize_grab = TRUE)
 	if(wear_pants)
 		wear_pants.add_fingerprint(user)
 	retaliate(user)

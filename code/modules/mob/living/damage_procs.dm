@@ -164,7 +164,7 @@
 	. = bruteloss
 	bruteloss = CLAMP((bruteloss + (amount * CONFIG_GET(number/damage_multiplier))), 0, maxHealth * 2)
 	. -= bruteloss
-	if(mid_climb && . < 0)
+	if((mid_climb || buckled) && . < 0)
 		interrupt_climb()
 
 	if (!.)
@@ -240,7 +240,7 @@
 	. = fireloss
 	fireloss = CLAMP((fireloss + (amount * CONFIG_GET(number/damage_multiplier))), 0, maxHealth * 2)
 	. -= fireloss
-	if(mid_climb && . < 0)
+	if((mid_climb || buckled) && . < 0)
 		interrupt_climb()
 
 	if (!.)

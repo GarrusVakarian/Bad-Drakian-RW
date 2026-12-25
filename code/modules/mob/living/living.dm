@@ -1010,7 +1010,7 @@
 				previous_pin.cancel_tackle_pin()
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
-				C.grippedby(src, show_balloon = FALSE)
+				C.grippedby(src, finalize_grab = FALSE)
 			if(!supress_message)
 				send_pull_message(target)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, used_limb)
@@ -1030,7 +1030,7 @@
 			new_grab = O
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
-				target.grippedby(src, show_balloon = FALSE)
+				target.grippedby(src, finalize_grab = FALSE)
 			if(!supress_message)
 				send_pull_message(target)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, zone_selected)
@@ -1064,6 +1064,9 @@
 			if(M.cmode && M.stat == CONSCIOUS && !M.restrained(ignore_grab = TRUE))
 				if(M.get_skill_level(/datum/skill/combat/wrestling) >= 5 || src.get_skill_level(/datum/skill/combat/wrestling) <= 3)
 					M.resist_grab(freeresist = TRUE) //Automatically attempt to break a passive grab if defender's combat mode is on. Anti-grabspam measure.
+		// Wait for the free resist before counting a grab as successful.
+		if((M.mid_climb || M.buckled) && M != src && !QDELETED(new_grab) && new_grab.grabbed == M && (new_grab in held_items))
+			M.interrupt_climb()
 	if(!QDELETED(new_grab))
 		new_grab.show_grab_balloon()
 

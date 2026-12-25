@@ -166,7 +166,13 @@
 /mob/living/proc/climb_check(datum/callback/pilot_check)
 	return mid_climb && (!pilot_check || pilot_check.Invoke())
 
+/// Mounted climbs keep the action state on the mount, even when the rider controls it.
 /mob/living/proc/interrupt_climb()
+	if(!mid_climb)
+		var/mob/living/mount = buckled
+		if(istype(mount) && mount.mid_climb && (src in mount.buckled_mobs))
+			mount.interrupt_climb()
+		return
 	mid_climb = FALSE
 	climb_interrupted = TRUE
 	playsound(src, 'sound/combat/swingdelay_disrupted.ogg', 100, TRUE)
