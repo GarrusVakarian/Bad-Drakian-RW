@@ -165,14 +165,15 @@
 				prob2defend -= 10
 		prob2defend = clamp(prob2defend, 5, 90)
 
-		var/dual_wielding = has_dual_wield_pair(get_active_held_item(), get_inactive_held_item())
-		if(dual_wielding)
-			prob2defend = max(0, prob2defend - DUAL_WIELD_DEFENSE_PENALTY)
+		var/dual_penalty = 0
+		if(has_dual_wield_pair(get_active_held_item(), get_inactive_held_item()))
+			dual_penalty = min(DUAL_WIELD_DEFENSE_PENALTY, prob2defend)
+			prob2defend -= dual_penalty
 
 		if(client?.prefs.showrolls)
 			var/text = "Roll to dodge... [prob2defend]%"
-			if(dual_wielding)
-				text += " (Dual Wielder, -[DUAL_WIELD_DEFENSE_PENALTY]%)"
+			if(dual_penalty)
+				text += " (Dual Wielder, -[dual_penalty]%)"
 			to_chat(src, span_info(text))
 
 		if(!prob2defend || (!prob(prob2defend) && !ancestor_reroll(prob2defend)))
@@ -219,27 +220,17 @@
 		return
 	var/chance = 50 + (weapon.wlength - WLENGTH_NORMAL) * 10 + max(0, spare_reach - 1) * 10
 	chance += (attacker.STALUC - STALUC) * 5
-	// Only a punch reaches this point without a striking item.
-	var/strike_skill = striker ? striker.associated_skill : /datum/skill/combat/unarmed
-	if(strike_skill && weapon.associated_skill)
-		chance += (attacker.get_skill_level(strike_skill) - get_skill_level(weapon.associated_skill)) * 5
-	if(weapon.wielded)
-		chance -= 10
-	else if(has_dual_wield_pair(weapon, get_inactive_held_item()))
-		chance += 10
-	var/strong = istype(attacker.rmb_intent, /datum/rmb_intent/strong)
-	if(strong)
-		chance += 10
-	else if(istype(attacker.rmb_intent, /datum/rmb_intent/swift))
-		chance -= 10
-	if(!prob(clamp(chance, 5, 95)))
+	if(!prob(chance))
 		return
 
-	var/wear = weapon.max_blade_int ? CLIP_BLADE_WEAR : CLIP_NONBLADE_WEAR
-	var/bonus = strong ? CLIP_STRONG_BONUS : 0
+	var/wear = weapon.max_blade_int ? CLIP_BLADE_WEAR : INTEG_PARRY_DECAY_NOSHARP
+	var/sharp_loss = SHARPNESS_ONHIT_DECAY
+	if(istype(attacker.rmb_intent, /datum/rmb_intent/strong))
+		wear += STRONG_INTG_BONUS
+		sharp_loss += STRONG_SHP_BONUS
 	// Use direct equipment damage so deflection cannot reduce wear to a single point.
-	weapon.take_damage(wear + bonus, BRUTE, striker ? striker.d_type : BCLASS_BLUNT, TRUE, null, 0, TRUE)
+	weapon.take_damage(wear, BRUTE, striker ? striker.d_type : BCLASS_BLUNT, TRUE, null, 0, TRUE)
 	if(!QDELETED(weapon) && weapon.max_blade_int)
-		weapon.remove_bintegrity(CLIP_EDGE_WEAR + bonus, src)
+		weapon.remove_bintegrity(sharp_loss, src)
 	attacker.visible_message(span_warning("<b>[attacker]</b> clips [src]'s weapon!"))
 	playsound(attacker, 'sound/misc/weapon_clip.ogg', 100)

@@ -396,11 +396,8 @@ GLOBAL_LIST_INIT(shove_disarming_types, typecacheof(list(
 #define MAUL_DEFAULT_PENFACTOR		-200//So they can nuke armour without issue. A pseudo-rend setup.
 
 // Integrity & Sharpness Value
-#define DUAL_WIELD_DEFENSE_PENALTY 5
-#define CLIP_BLADE_WEAR 3
-#define CLIP_EDGE_WEAR 6
-#define CLIP_NONBLADE_WEAR 8
-#define CLIP_STRONG_BONUS 3
+#define DUAL_WIELD_DEFENSE_PENALTY 10
+#define CLIP_BLADE_WEAR 2
 
 #define INTEG_PARRY_DECAY			1	//Default integrity decay on parry.
 #define INTEG_PARRY_DECAY_NOSHARP	5	//Integrity decay on parry for weapons with no sharpness OR for off-hand parries.
