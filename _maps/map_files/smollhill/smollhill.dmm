@@ -53928,10 +53928,6 @@
 "cuB" = (
 /turf/open/water/cleanshallow,
 /area/rogue/indoors/dreamer)
-"dqh" = (
-/obj/structure/fluff/littlebanners/bluewhite,
-/turf/closed/wall/mineral/rogue/stone/blue_moss,
-/area/rogue/indoors/dreamer)
 "etv" = (
 /obj/machinery/light/rogue/firebowl/standing/blue,
 /turf/open/water/cleanshallow,
@@ -54119,10 +54115,6 @@
 "vBL" = (
 /obj/structure/bookcase/random/fancy/religion,
 /turf/open/floor/rogue/naturalstone,
-/area/rogue/indoors/dreamer)
-"wla" = (
-/obj/structure/fluff/littlebanners/bluewhite,
-/turf/closed/wall/mineral/rogue/stone,
 /area/rogue/indoors/dreamer)
 "wru" = (
 /obj/structure/roguemachine/ritual_rune,
@@ -88638,7 +88630,7 @@ whb
 whb
 whb
 whb
-dqh
+iMD
 gSQ
 ngg
 kCK
@@ -89242,7 +89234,7 @@ whb
 jAv
 jAv
 jAv
-wla
+jAv
 gSQ
 ngg
 aqz
