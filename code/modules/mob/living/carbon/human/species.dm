@@ -2552,43 +2552,37 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 //Tail Wagging//
 ////////////////
 
-/datum/species/proc/can_wag_tail(mob/living/carbon/human/H)
-	if(!H) //Somewhere in the core code we're getting those procs with H being null
-		return FALSE
-	var/obj/item/organ/tail/T = H.getorganslot(ORGAN_SLOT_TAIL)
-	if(!T)
-		return FALSE
-	if(T.can_wag)
-		return TRUE
-	return FALSE
+/datum/species/proc/can_wag_tail(mob/living/carbon/human/wearer)
+	var/obj/item/organ/tail/tail = wearer?.getorganslot(ORGAN_SLOT_TAIL)
+	var/obj/item/bodypart/taur/taur = wearer?.get_taur_tail()
+	return tail?.can_wag || taur?.can_wag()
 
-/datum/species/proc/is_wagging_tail(mob/living/carbon/human/H)
-	if(!H) //Somewhere in the core code we're getting those procs with H being null
-		return FALSE
-	var/obj/item/organ/tail/T = H.getorganslot(ORGAN_SLOT_TAIL)
-	if(!T)
-		return FALSE
-	return T.wagging
+/datum/species/proc/is_wagging_tail(mob/living/carbon/human/wearer)
+	var/obj/item/organ/tail/tail = wearer?.getorganslot(ORGAN_SLOT_TAIL)
+	var/obj/item/bodypart/taur/taur = wearer?.get_taur_tail()
+	return tail?.wagging || taur?.wagging
 
-/datum/species/proc/start_wagging_tail(mob/living/carbon/human/H)
-	if(!H) //Somewhere in the core code we're getting those procs with H being null
-		return
-	var/obj/item/organ/tail/T = H.getorganslot(ORGAN_SLOT_TAIL)
-	if(!T)
-		return FALSE
-	T.wagging = TRUE
-	H.update_body_parts(TRUE)
+/datum/species/proc/start_wagging_tail(mob/living/carbon/human/wearer)
+	var/obj/item/organ/tail/tail = wearer?.getorganslot(ORGAN_SLOT_TAIL)
+	var/obj/item/bodypart/taur/taur = wearer?.get_taur_tail()
+	// A character can have both a separate tail organ and a built-in taur tail.
+	if(tail?.can_wag)
+		tail.wagging = TRUE
+	if(taur?.can_wag())
+		taur.wagging = TRUE
+	if(tail?.wagging || taur?.wagging)
+		wearer.update_body_parts(TRUE)
 
-/datum/species/proc/stop_wagging_tail(mob/living/carbon/human/H)
-	if(!H) //Somewhere in the core code we're getting those procs with H being null
+/datum/species/proc/stop_wagging_tail(mob/living/carbon/human/wearer)
+	var/obj/item/organ/tail/tail = wearer?.getorganslot(ORGAN_SLOT_TAIL)
+	var/obj/item/bodypart/taur/taur = wearer?.get_taur_tail()
+	if(!tail?.wagging && !taur?.wagging)
 		return
-	var/obj/item/organ/tail/T = H.getorganslot(ORGAN_SLOT_TAIL)
-	if(!T)
-		return
-	if(!T.wagging)
-		return
-	T.wagging = FALSE
-	H.update_body_parts(TRUE)
+	if(tail)
+		tail.wagging = FALSE
+	if(taur)
+		taur.wagging = FALSE
+	wearer.update_body_parts(TRUE)
 
 ///////////////
 //FLIGHT SHIT//
