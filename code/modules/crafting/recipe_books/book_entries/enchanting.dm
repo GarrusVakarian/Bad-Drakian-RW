@@ -100,9 +100,9 @@
 	name = "05. Materials and Transmutation"
 
 /datum/book_entry/enchanting/materials/inner_book_html(mob/user)
-	var/list/html = list("<p>Use <strong>Arcana</strong> at a crafting table to make materials from common supplies or turn lesser drops into stronger ones. The tables show the recommended Arcane Magic rank. A recipe two or more ranks above your skill will always fail.</p>")
+	var/list/html = list("<p>Use <strong>Arcana</strong> at a table to make materials from common supplies or turn lesser drops into stronger ones. The tables show the recommended Arcane Magic rank. A recipe two or more ranks above your skill will always fail.</p>")
 	if(text2path("/datum/crafting_recipe/roguetown/arcana/voidstone_dust"))
-		html += "<p><strong>Voidstone dust.</strong> Choose the Ordinary Ritual of Void Vexation at a confinement matrix of Tier 2 or higher. Each obelisk drops one voidstone. At a crafting table, choose <strong>Arcana</strong> and crush one voidstone into four portions of dust. Set aside one portion for each Tier 2 or 3 upgrade and two for each Tier 4 upgrade.</p>"
+		html += "<p><strong>Voidstone dust.</strong> Choose the Ordinary Ritual of Void Vexation at a confinement matrix of Tier 2 or higher. Each obelisk drops one voidstone. At a table, choose <strong>Arcana</strong> and crush one voidstone into four portions of dust. Set aside one portion for each Tier 2 or 3 upgrade and two for each Tier 4 upgrade.</p>"
 	html += {"
 		<h3>Supplies</h3>
 		<ul>
@@ -138,7 +138,7 @@
 	))
 	html += {"
 		<h3>Arcyne Fission</h3>
-		<p>Choose <strong>Arcyne Fission</strong> under Arcana at a crafting table to make several materials at once. Both recipes take 15 drams of salt water, five pieces of clay and one cinnabar. Choose the recipe that matches what you have.</p>
+		<p>Choose <strong>Arcyne Fission</strong> under Arcana at a table to make several materials at once. Both recipes take 15 drams of salt water, five pieces of clay and one cinnabar. Choose the recipe that matches what you have.</p>
 		<ul>
 		<li><strong>Journeyman</strong> &mdash; Add one essence of wilderness and one skull. You receive three pieces of crystalized mana and one each of infernal ash, hellhound fang, fairy dust, iridescent scales, elemental mote and elemental shard.</li>
 		<li><strong>Master</strong> &mdash; Add one phylactery and one raw silver. You receive five pieces of crystalized mana, two of each of the six materials above, one infernal core, one heartwood core and one elemental fragment.</li>
