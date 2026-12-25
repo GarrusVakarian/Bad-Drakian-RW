@@ -148,11 +148,11 @@ GLOBAL_DATUM_INIT(openspace_backdrop_one_for_all, /atom/movable/openspace_backdr
 		if(!user.can_zTravel(target, DOWN, src))
 			to_chat(user, span_warning("I can't climb here."))
 			return
-		if(user.m_intent != MOVE_INTENT_SNEAK)
-			playsound(user, 'sound/foley/climb.ogg', 100, TRUE)
-		user.visible_message(span_warning("[user] starts to climb down."), span_warning("I start to climb down."))
 		var/climber2wall_dir = get_dir(src, L)
-		if(L.wait_for_climb((HAS_TRAIT(L, TRAIT_WOODWALKER) ? 15 : 30), src, pilot_check))
+		if(L.wait_for_climb((HAS_TRAIT(L, TRAIT_WOODWALKER) ? 15 : 30), src, pilot_check,
+			start_sound = user.m_intent != MOVE_INTENT_SNEAK ? 'sound/foley/climb.ogg' : null,
+			start_message = span_warning("[user] starts to climb down."),
+			self_message = span_warning("I start to climb down.")))
 			if(user.m_intent != MOVE_INTENT_SNEAK)
 				playsound(user, 'sound/foley/climb.ogg', 100, TRUE)
 			var/pulling = user.pulling

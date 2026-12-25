@@ -149,11 +149,33 @@
 
 	remove_movespeed_modifier(MOVESPEED_ID_BULKY_DRAGGING)
 
+/mob/living/proc/held_for_climb()
+	for(var/obj/item/grabbing/grip in grabbedby)
+		var/mob/living/holder = grip.grabbee
+		if(holder != src && !QDELETED(holder) && (grip in holder.held_items))
+			return TRUE
+	return FALSE
+
 /// Use the existing action lock and keep mounted steering checks throughout the climb.
-/mob/living/proc/wait_for_climb(delay, atom/target, datum/callback/pilot_check, mob/living/rider)
+/mob/living/proc/wait_for_climb(delay, atom/target, datum/callback/pilot_check, mob/living/rider, start_sound, start_message, self_message)
 	if(doing || mid_climb || climb_interrupted)
 		return FALSE
+	if(held_for_climb())
+		to_chat(src, span_warning("I can't climb while I'm being held!"))
+		for(var/mob/living/passenger in buckled_mobs)
+			to_chat(passenger, span_warning("I can't climb while my mount is being held!"))
+		return FALSE
+	for(var/mob/living/passenger in buckled_mobs)
+		if(passenger.held_for_climb())
+			to_chat(passenger, span_warning("I can't climb while I'm being held!"))
+			to_chat(src, span_warning("I can't climb while my rider is being held!"))
+			return FALSE
 	mid_climb = TRUE
+	if(start_sound)
+		playsound(src, start_sound, 100, TRUE)
+	if(start_message)
+		var/mob/living/speaker = rider ? rider : src
+		speaker.visible_message(start_message, self_message)
 	var/datum/callback/check = CALLBACK(src, PROC_REF(climb_check), pilot_check)
 	if(target == src && !rider)
 		. = do_mob(src, src, delay, extra_checks = check)

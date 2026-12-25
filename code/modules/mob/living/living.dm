@@ -1010,7 +1010,7 @@
 				previous_pin.cancel_tackle_pin()
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
-				C.grippedby(src, finalize_grab = FALSE)
+				C.grippedby(src, show_balloon = FALSE)
 			if(!supress_message)
 				send_pull_message(target)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, used_limb)
@@ -1021,6 +1021,9 @@
 			O.name = "[target.name]"
 			O.grabbed = target
 			O.grabbee = src
+			// A drider can have multiple holders. Releasing the last puller clears pulledby.
+			if(istype(target, /mob/living/simple_animal/hostile/retaliate/rogue/drider))
+				LAZYADD(target.grabbedby, O)
 			if(item_override)
 				O.sublimb_grabbed = item_override
 			else
@@ -1030,7 +1033,7 @@
 			new_grab = O
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
-				target.grippedby(src, finalize_grab = FALSE)
+				target.grippedby(src, show_balloon = FALSE)
 			if(!supress_message)
 				send_pull_message(target)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, zone_selected)
