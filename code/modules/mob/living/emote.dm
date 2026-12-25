@@ -1312,7 +1312,7 @@
 
 /mob/living/carbon/human/verb/emote_wwhistle()
 	set name = "Wolf Whistle"
-	set category = "Emotes.Noises"
+	set category = "Noises"
 
 	emote("wwhistle", intentional = TRUE)
 
@@ -1326,7 +1326,7 @@
 
 /mob/living/carbon/human/verb/emote_iwhistle()
 	set name = "Impressed Whistle"
-	set category = "Emotes.Noises"
+	set category = "Noises"
 
 	emote("iwhistle", intentional = TRUE)
 
@@ -3106,7 +3106,7 @@
 
 /mob/living/carbon/human/verb/emote_mreow()
 	set name = "Mreow"
-	set category = "Emotes.Wildtongue"
+	set category = "Noises"
 	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
 	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
 		show_tongue_noise_warning()
@@ -3125,7 +3125,7 @@
 
 /mob/living/carbon/human/verb/emote_prbt()
 	set name = "Prbt"
-	set category = "Emotes.Wildtongue"
+	set category = "Noises"
 	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
 	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
 		show_tongue_noise_warning()
@@ -3144,7 +3144,7 @@
 
 /mob/living/carbon/human/verb/emote_fwhine()
 	set name = "Whine (Venard)"
-	set category = "Emotes.Wildtongue"
+	set category = "Noises"
 	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
 	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
 		show_tongue_noise_warning()
@@ -3163,7 +3163,7 @@
 
 /mob/living/carbon/human/verb/emote_psnort()
 	set name = "Snort (Animal)"
-	set category = "Emotes.Wildtongue"
+	set category = "Noises"
 	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
 	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
 		show_tongue_noise_warning()
@@ -3182,7 +3182,7 @@
 
 /mob/living/carbon/human/verb/emote_oink()
 	set name = "Oink"
-	set category = "Emotes.Wildtongue"
+	set category = "Noises"
 	var/obj/item/organ/tongue/tongue = getorganslot(ORGAN_SLOT_TONGUE)
 	if(!istype(tongue, /obj/item/organ/tongue/wild_tongue))
 		show_tongue_noise_warning()
