@@ -64,6 +64,10 @@
 	heat_protection = HAND_LEFT | HAND_RIGHT
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
 
+/obj/item/clothing/gloves/roguetown/bandages/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("Increases unarmed damage by [round((unarmed_bonus - 1) * 100, 0.1)]% while worn.")
+
 /obj/item/clothing/gloves/roguetown/bandages/weighted
 	name = "weighted bandages"
 	desc = "Thickly-woven bandages that've been wrapped around the hands, fitted with padded knuckleweights. It soaks up the sweat from your palm, strengthens your fists, and protects your knuckles from dislodged teeth."

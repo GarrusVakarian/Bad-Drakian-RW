@@ -19,8 +19,9 @@
 	if(mode["invocation_type"])
 		invocation_type = mode["invocation_type"]
 	if(action?.button)
-		action.button.maptext = MAPTEXT(mode["tag"])
-		action.button.maptext_x = 5
+		action.button.maptext_width = 32
+		action.button.maptext_height = 11
+		action.button.maptext = {"<span style='display:block;text-align:center;font-family:Arial;font-size:7px;color:#fff;-dm-text-outline:1 #000;'>[mode["tag"]]</span>"}
 
 /obj/effect/proc_holder/spell/invoked/abyssor_modal/proc/toggle_alt_mode(mob/user)
 	if(!length(modes))
@@ -316,10 +317,10 @@
 	releasedrain = 20
 
 	modes = list(
-		list("tag" = "TRNSMTE", "name" = "Transmute", "trail" = /obj/effect/ink_trail/healing, "kind" = "healing", "invocation" = list("Prash'ik, nar'n. Heal the faithful!","Ya'shna vin'thu rasa. Fruits of the sea!","Hu'maw, A'ferta'nu. Rejuvenate!"), "invocation_type" = "shout"),
+		list("tag" = "TRNS", "name" = "Transmute", "trail" = /obj/effect/ink_trail/healing, "kind" = "healing", "invocation" = list("Prash'ik, nar'n. Heal the faithful!","Ya'shna vin'thu rasa. Fruits of the sea!","Hu'maw, A'ferta'nu. Rejuvenate!"), "invocation_type" = "shout"),
 		list("tag" = "BLESS", "name" = "Fragment", "invocation" = "Had'aal, let the depths guide us.", "invocation_type" = "whisper"),
 		list("tag" = "SPIKE", "name" = "Spike", "trail" = /obj/effect/ink_trail/evil, "kind" = "spiked", "invocation" = list("Cri'morah, let the edges weep!", "Kra'khen, the painter bleeds!"), "invocation_type" = "shout"),
-		list("tag" = "REFRSH", "name" = "Refresh", "trail" = /obj/effect/ink_trail/invigorating, "kind" = "invigorating", "invocation" = list("Y'gathil mor, vigor of the tide!", "Ha'maw, rise and be refreshed!"), "invocation_type" = "shout")
+		list("tag" = "REF", "name" = "Refresh", "trail" = /obj/effect/ink_trail/invigorating, "kind" = "invigorating", "invocation" = list("Y'gathil mor, vigor of the tide!", "Ha'maw, rise and be refreshed!"), "invocation_type" = "shout")
 	)
 	// Hefty cooldown given we can heal a lot of people.
 	// Up to double the cooldown with no int modifiers if a lot of puddles are made into healing stuff.

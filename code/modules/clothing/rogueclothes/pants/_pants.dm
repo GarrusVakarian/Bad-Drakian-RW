@@ -82,11 +82,11 @@
 
 /obj/item/clothing/under/roguetown/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_notice("You can slot in pants with no armor as cosmetic.")
+	. += span_info("You can slot in pants with no armor as cosmetic.")
 	if(attachment_component)
-		. += span_notice("You can tuck underwear and stockings into the cosmetic slot without showing them.")
-	. += span_notice("Middle-click to hide pants as long as you have a cosmetic pants.")
-	. += span_notice("Middle-click to hide tail as long as there are no cosmetic pants in the slot")
+		. += span_info("You can tuck underwear and stockings into the cosmetic slot without showing them.")
+	. += span_info("Middle-click to hide pants as long as you have a cosmetic pants.")
+	. += span_info("Middle-click to hide tail as long as there are no cosmetic pants in the slot")
 
 /obj/item/clothing/under/roguetown/MiddleClick(mob/user)
 	var/mob/living/carbon/H = user

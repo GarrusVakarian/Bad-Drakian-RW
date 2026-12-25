@@ -363,7 +363,7 @@
 /obj/item/clothing/get_mechanics_examine(mob/user)
 	. = ..()
 	if(can_drape_over_taur)
-		. += "As a taur, middle-click this garment while wearing it to adjust how it drapes. Aim away from its sleeve or pant-leg zones and clear any selected middle-click intent first."
+		. += span_info("As a taur, middle-click this garment while wearing it to adjust how it drapes. Aim away from its sleeve or pant-leg zones and clear any selected middle-click intent first.")
 
 /obj/item/clothing/proc/get_taur_drape_update(mob/user, list/modifiers)
 	if(!can_drape_over_taur || !ishuman(user))

@@ -85,7 +85,7 @@
 	var/weapon_choice = tgui_input_list(H,"Choose your weapon.", "TAKE UP ARMS", weapons)
 	switch(weapon_choice)
 		if("Discipline - Unarmed")
-			r_hand = /obj/item/clothing/gloves/roguetown/bandages/pugilist
+			gloves = /obj/item/clothing/gloves/roguetown/bandages/pugilist
 		if("Knuckledusters")
 			r_hand = /obj/item/rogueweapon/knuckles
 		if("Sylveric Trident")
@@ -279,7 +279,7 @@
 	switch(weapon_choice)
 		if("Discipline - Unarmed")
 			H.adjust_skillrank_up_to(/datum/skill/misc/athletics, SKILL_LEVEL_MASTER, TRUE)
-			H.put_in_hands(new /obj/item/clothing/gloves/roguetown/bandages/pugilist(H))
+			gloves = /obj/item/clothing/gloves/roguetown/bandages/pugilist
 		if("Knuckledusters")
 			H.put_in_hands(new /obj/item/rogueweapon/knuckles(H))
 		if("Paintbrush")
