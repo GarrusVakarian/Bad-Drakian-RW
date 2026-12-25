@@ -42,12 +42,12 @@
 		var/mob/living/carbon/carbon_user = user
 		if(carbon_user.mouth?.type == /obj/item/grabbing/bite)
 			var/obj/item/grabbing/bite/bitey = carbon_user.mouth
-			bitey.bitelimb(carbon_user, allow_nibble = TRUE)
+			bitey.bitelimb(carbon_user)
 			. = ..()
 			return
 	user.changeNext_move(clickcd)
 	user.break_invisibility()
-	if(iscarbon(target) && ishuman(user) && istype(user.rmb_intent, /datum/rmb_intent/weak))
+	if(iscarbon(target) && ishuman(user) && istype(user.rmb_intent, /datum/rmb_intent/weak) && !HAS_TRAIT(user, TRAIT_STRONGBITE))
 		var/mob/living/carbon/victim = target
 		var/mob/living/carbon/human/biter = user
 		if(!biter.can_bite())
@@ -281,14 +281,14 @@
 			return 1
 		var/_y = text2num(params2list(params)["icon-y"])
 		if(_y>=17)
-			bitelimb(C, allow_nibble = TRUE)
+			bitelimb(C)
 		else
 			drinklimb(C)
 	return 1
 
 ///Chewing after bite
 ///User is the one biting.
-/obj/item/grabbing/bite/proc/bitelimb(mob/living/carbon/human/user, allow_nibble = FALSE) //implies limb_grabbed and sublimb are things
+/obj/item/grabbing/bite/proc/bitelimb(mob/living/carbon/human/user) //implies limb_grabbed and sublimb are things
 	if(!istype(user) || user.mouth != src)
 		return FALSE
 	var/datum/species/dullahan/user_species
@@ -331,10 +331,6 @@
 	user.changeNext_move(CLICK_CD_GRABBING)
 	user.break_invisibility()
 	var/mob/living/carbon/C = grabbed
-	if(allow_nibble && istype(user.rmb_intent, /datum/rmb_intent/weak))
-		if(!istype(C) || QDELETED(C))
-			return FALSE
-		return C.playful_nibble(user, sublimb_grabbed)
 	var/armor_block = C.run_armor_check(sublimb_grabbed, d_type, armor_penetration = BLUNT_DEFAULT_PENFACTOR)
 	var/damage = user.get_bite_damage(chewing = TRUE)
 	C.next_attack_msg.Cut()
