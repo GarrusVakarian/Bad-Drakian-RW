@@ -338,7 +338,7 @@
 	selection_type = "range"
 	releasedrain = 30
 	charge_type = "charges"
-	recharge_time = 1
+	recharge_time = 2
 	req_items = list(/obj/item/clothing/neck/roguetown/psicross)
 	max_targets = 1
 	cast_without_targets = FALSE
@@ -349,13 +349,7 @@
 	miracle = TRUE
 	devotion_cost = 20
 	var/beast_tameable_factions = list("saiga", "chickens", "cows", "goats", "wolfs", "spiders", "bears", "rats")
-	var/charge_regen_elapsed = 0
-	var/empty_refill_elapsed = 0
-	var/empty_refill_active = FALSE
-
-/obj/effect/proc_holder/spell/targeted/beasttame/Initialize(mapload)
-	. = ..()
-	charge_counter = 2
+	var/empty_refill_time = 1 MINUTES
 
 /obj/effect/proc_holder/spell/targeted/beasttame/Click()
 	var/mob/living/user = usr
@@ -377,12 +371,7 @@
 	update_icon()
 
 /obj/effect/proc_holder/spell/targeted/beasttame/charge_check(mob/user, silent = FALSE)
-	if(empty_refill_active || charge_counter <= 0)
-		if(!empty_refill_active)
-			empty_refill_active = TRUE
-			empty_refill_elapsed = 0
-			charge_regen_elapsed = 0
-			START_PROCESSING(SSfastprocess, src)
+	if(charge_counter <= 0)
 		if(!silent)
 			to_chat(user, span_warning("[name] is exhausted and must recover before it can be used again."))
 		return FALSE
@@ -427,46 +416,30 @@
 	to_chat(user, span_green("With Dendor's blessing, you soothe [animal]'s anger."))
 	return TRUE
 
+/obj/effect/proc_holder/spell/targeted/beasttame/start_recharge()
+	// The counter holds whole charges. Intelligence and haste must not scale it.
+	last_process_time = world.time
+	START_PROCESSING(SSfastprocess, src)
+
 /obj/effect/proc_holder/spell/targeted/beasttame/after_cast(list/targets, mob/user = usr)
 	. = ..()
 	if(charge_counter <= 0)
-		empty_refill_active = TRUE
-		empty_refill_elapsed = 0
-		charge_regen_elapsed = 0
-		START_PROCESSING(SSfastprocess, src)
 		deactivate(user)
-	else
-		empty_refill_active = FALSE
-		charge_regen_elapsed = 0
-		START_PROCESSING(SSfastprocess, src)
-		if(active)
-			add_ranged_ability(user, null, TRUE)
-	if(action)
-		action.UpdateButtonIcon()
+		action?.button?.update_maptext(empty_refill_time)
+	else if(active)
+		add_ranged_ability(user, null, TRUE)
 
 /obj/effect/proc_holder/spell/targeted/beasttame/process()
-	if(empty_refill_active)
-		empty_refill_elapsed += 2
-		if(empty_refill_elapsed >= 60 SECONDS)
-			empty_refill_active = FALSE
-			empty_refill_elapsed = 0
-			charge_regen_elapsed = 0
-			charge_counter = 2
-			if(action)
-				action.UpdateButtonIcon()
-			STOP_PROCESSING(SSfastprocess, src)
+	var/elapsed = world.time - last_process_time
+	if(charge_counter <= 0)
+		if(elapsed < empty_refill_time)
+			action?.button?.update_maptext(empty_refill_time - elapsed)
+			return
+	else if(charge_counter < recharge_time && elapsed < 10 SECONDS)
 		return
-	if(charge_counter < 2)
-		charge_regen_elapsed += 2
-		while(charge_regen_elapsed >= 10 SECONDS && charge_counter < 2)
-			charge_regen_elapsed -= 10 SECONDS
-			charge_counter++
-		if(action)
-			action.UpdateButtonIcon()
-		if(charge_counter >= 2)
-			STOP_PROCESSING(SSfastprocess, src)
-		return
-	STOP_PROCESSING(SSfastprocess, src)
+
+	finish_recharge()
+	return PROCESS_KILL
 
 /obj/effect/proc_holder/spell/targeted/conjure_glowshroom
 	name = "Fungal Illumination"
