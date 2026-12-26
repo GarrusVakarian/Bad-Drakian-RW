@@ -150,6 +150,7 @@
 
 /obj/effect/proc_holder/spell/invoked/projectile/lightningbolt/forzando
 	name = "Ride the Lightning"
+	desc = "Burn a target with a bolt of lightning, delaying their actions for 3 seconds and slowing them for 6 seconds. Deals double damage to simple-minded creechurs."
 	associated_skill = /datum/skill/misc/music
 	projectile_type = /obj/projectile/magic/lightning/forzando
 	sound = list('sound/magic/heraldzap.ogg')
