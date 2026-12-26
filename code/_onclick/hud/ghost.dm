@@ -35,7 +35,7 @@
 		G.open_orbit_menu()
 	else
 		if(G.client)
-			if(istype(G, /mob/dead/observer/admin) || istype(G, /mob/dead/observer/rogue/arcaneeye))
+			if((istype(G, /mob/dead/observer/admin) && !G.started_as_observer) || istype(G, /mob/dead/observer/rogue/arcaneeye))
 				return
 			G.client.confirm_boatman_travel(WEAKREF(G))
 
