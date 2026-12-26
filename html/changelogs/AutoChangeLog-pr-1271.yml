@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "Typing bubbles now have a minimum size, making them easier to see on Seelie and other small characters."
