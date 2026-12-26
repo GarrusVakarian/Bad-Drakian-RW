@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - admin: "Admins can now send PMs and ticket replies without the bwoink sound. Boo!"
