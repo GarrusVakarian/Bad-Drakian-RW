@@ -1780,3 +1780,5 @@
       is close to it.
   - qol: Ctrl+Shift+click now tells you when a nearby character has disabled ERP Panel
       Interactions, just like dragging yourself onto them.
+  - bugfix: Summons resume following after you drag them up or down stairs. Order
+      Minions and Command Undead can also wake a stuck follower.

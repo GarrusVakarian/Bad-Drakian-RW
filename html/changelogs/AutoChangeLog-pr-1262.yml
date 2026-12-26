@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Summons resume following after you drag them up or down stairs. Order Minions and Command Undead can also wake a stuck follower."
