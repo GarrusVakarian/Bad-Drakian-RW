@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "New notices and standing listings now send one chat alert within 14 tiles of a noticeboard, including the floors directly above and below it."
