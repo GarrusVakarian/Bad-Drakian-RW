@@ -146,6 +146,9 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	///once we have become sentient, we can never go back.
 	var/can_have_ai = TRUE
 
+	/// Additional allies for NPC targeting only. Separate from factions used by player abilities.
+	var/npc_faction
+
 	///Domestication.
 	var/tame = FALSE
 	///What the mob eats, typically used for taming or animal husbandry.
@@ -198,6 +201,13 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 
 	/// Time needed for an innately flying animal to climb or descend.
 	var/innate_flight_time = 2 SECONDS
+
+/mob/living/simple_animal/faction_check_mob(mob/target, exact_match, include_npc_faction = TRUE)
+	if(npc_faction && include_npc_faction && !exact_match && issimple(target))
+		var/mob/living/simple_animal/other_animal = target
+		if(npc_faction == other_animal.npc_faction && !key && !mind?.key && !other_animal.key && !other_animal.mind?.key)
+			return TRUE
+	return ..(target, exact_match)
 
 /mob/living/simple_animal/Initialize(mapload)
 	. = ..()

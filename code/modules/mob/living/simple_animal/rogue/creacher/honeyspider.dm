@@ -22,6 +22,7 @@
 							/obj/item/alch/viscera = 1, 
 							/obj/item/natural/head/honeyspider = 1)
 	faction = list("spiders")
+	npc_faction = FACTION_SPIDERS
 	mob_biotypes = MOB_ORGANIC|MOB_BEAST
 	attack_sound = 'sound/combat/wooshes/punch/punchwoosh (2).ogg'
 	health = HONEYSPIDER_HEALTH
