@@ -1008,18 +1008,20 @@ BLIND     // can't see anything
 		return FALSE
 	return TRUE
 
+/obj/item/clothing/proc/get_armor_class_text()
+	switch(armor_class)
+		if(ARMOR_CLASS_LIGHT)
+			return "Light"
+		if(ARMOR_CLASS_MEDIUM)
+			return "Medium"
+		if(ARMOR_CLASS_HEAVY)
+			return "Heavy"
+	return "None"
+
 /obj/item/clothing/get_hover_examine_stat_lines(mob/user, self_examine = FALSE)
 	var/list/lines = list()
 	if(armor && (armor.getRating("slash") != 0 || armor.getRating("stab") != 0 || armor.getRating("blunt") != 0 || armor.getRating("piercing") != 0))
-		var/armor_class_text = "None"
-		switch(armor_class)
-			if(ARMOR_CLASS_LIGHT)
-				armor_class_text = "Light"
-			if(ARMOR_CLASS_MEDIUM)
-				armor_class_text = "Medium"
-			if(ARMOR_CLASS_HEAVY)
-				armor_class_text = "Heavy"
-		lines += "<b>ARMOR CLASS:</b> [armor_class_text]"
+		lines += "<b>ARMOR CLASS:</b> [get_armor_class_text()]"
 		lines += "[colorgrade_rating("🔨 BLUNT", armor.blunt, TRUE)] | [colorgrade_rating("🪓 SLASH", armor.slash, TRUE)]"
 		lines += "[colorgrade_rating("🗡️ STAB", armor.stab, TRUE)] | [colorgrade_rating("🏹 PIERCE", armor.piercing, TRUE)]"
 	if(length(prevent_crits))
