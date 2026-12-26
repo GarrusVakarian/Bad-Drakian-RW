@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fixed missing or cropped portraits for gnolls, werewolves, familiars and dragons on wanted posters, in the credits and in round-end stats."
+  - rscadd: "Player familiars now appear in the credits if they haven't already been credited for an earlier character."
