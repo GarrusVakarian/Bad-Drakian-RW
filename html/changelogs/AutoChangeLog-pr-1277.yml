@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Characters who can eat raw meat can select Bite and middle-click a dead animal to butcher it with their teeth."
+  - qol: "Examine a dead animal to see whether you can butcher it or feed on it with Bite."
+  - bugfix: "Werewolves and druid volfs now receive their own feeding message."
