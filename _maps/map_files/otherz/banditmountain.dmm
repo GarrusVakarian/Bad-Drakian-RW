@@ -944,8 +944,6 @@
 /turf/open/floor/rogue/cobble/mossy,
 /area/rogue/indoors/banditcamp)
 "mL" = (
-/obj/item/coveter,
-/obj/item/coveter,
 /obj/machinery/light/rogue/torchholder/l,
 /obj/structure/rack/rogue/shelf/biggest,
 /turf/open/floor/rogue/cobble/mossy,

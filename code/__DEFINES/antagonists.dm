@@ -1,6 +1,8 @@
 /// Player-facing conduct guidance shared by Wretches and the Unknightly Journey.
 #define ANTAGONIST_CONFLICT_GUIDANCE "You are an outlaw, heretic or other troublemaker whose actions give others a story to take part in. Pursue your ambitions, make enemies and stir up trouble. Your goal is to create engaging conflict. Give others reasons to fear, pursue, bargain with or oppose you.<br><br>Combat is welcome, but try to give opponents room to retreat, recover or surrender, and use threats, demands, bargains and captures to carry encounters into scenes.<br><br>Be a memorable villain people enjoy opposing."
 
+#define BANDIT_CONFLICT_GUIDANCE "You are a Bandit, a member of the Freefolk whose antics give others a story to take part in. Whether the realm has put a price on your head or has yet to learn your name, you are expected to actively create engaging conflict.<br><br>Ambush travellers, demand tolls, extort merchants, take captives for ransom and make enemies of the law. Give others reasons to fear, pursue, bargain with or oppose you. A traveller who escapes with a lighter purse and a tale to tell may prove far more valuable than a corpse.<br><br>Combat is welcome, but try to give opponents room to retreat, recover or surrender. Honour a ransom paid or a toll collected, and avoid repeatedly preying upon the same unfortunate souls. Leave your victims enough to get back on their feet.<br><br>Be a memorable villain people enjoy opposing."
+
 // This flag disables certain checks that presume antagonist datums mean 'baddie'.
 #define FLAG_FAKE_ANTAG					(1 << 0)
 //The storyteller will ignore this antag datum as counting against the antag cap.
@@ -75,8 +77,8 @@
 #define BANDIT_HOARD_MASSIVE 3000
 
 //Triumphs for the highest hoard tier reached (not additive)
-#define BANDIT_HOARD_TRIUMPHS_SMALL 3
-#define BANDIT_HOARD_TRIUMPHS_DECENT 5
-#define BANDIT_HOARD_TRIUMPHS_MASSIVE 10
+#define BANDIT_HOARD_TRIUMPHS_SMALL 1
+#define BANDIT_HOARD_TRIUMPHS_DECENT 1
+#define BANDIT_HOARD_TRIUMPHS_MASSIVE 1
 //Extra triumphs for the bandit who personally offered the most
-#define BANDIT_TOP_OFFERER_TRIUMPHS 2
+#define BANDIT_TOP_OFFERER_TRIUMPHS 1
