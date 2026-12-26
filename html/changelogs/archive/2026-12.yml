@@ -1812,6 +1812,8 @@
   - balance: "Bandits are now determined through Chaos voting, with 1\u20133 slots\
       \ depending on the selected modifier."
   - bugfix: Restored Vampyres, Vampyre Lord, Assassins and Dreamwalker to Chaos voting.
+  - bugfix: Fixed large swords displaying upside down on characters' backs and in
+      the inventory HUD.
   mypingishuge:
   - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
       a stool in its old spot on Neuhill and Smollhill.
