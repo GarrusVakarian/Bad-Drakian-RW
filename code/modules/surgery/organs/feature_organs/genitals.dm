@@ -321,6 +321,16 @@
 	detail_overlay.color = length(colors) ? colors[1] : "#FFFFFF"
 	. += detail_overlay
 
+/// Keep existing color channels and supply defaults for channels added by the new style.
+/obj/item/organ/breasts/proc/change_breast_style(new_style)
+	var/datum/sprite_accessory/breasts/style = SPRITE_ACCESSORY(new_style)
+	var/mob/living/carbon/human/human = owner
+	var/list/default_colors = color_string_to_list(style.get_default_colors(human.get_body_palette_sources()))
+	var/list/old_colors = color_string_to_list(accessory_colors)
+	for(var/channel in 1 to min(length(old_colors), length(default_colors)))
+		default_colors[channel] = old_colors[channel]
+	set_accessory_type(new_style, color_list_to_string(default_colors))
+
 /obj/item/organ/breasts/update_accessory_colors()
 	. = ..()
 	update_icon()
