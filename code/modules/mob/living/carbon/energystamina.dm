@@ -36,13 +36,11 @@
 				emote("pant")
 		if(HAS_TRAIT(src, TRAIT_MONK_ROBE))
 			added = round(added * 1.25, 1)
-		// Bad Drakian adjustment: no stamina recovery penalty and not movement speed loss
-		// if(ishuman(src))
-			// var/mob/living/carbon/human/H = src
-			// if(H.has_status_effect(/datum/status_effect/debuff/sleepytime/t2))
-				// added = round(added * 0.8, 1)
-			// else if(H.has_status_effect(/datum/status_effect/debuff/sleepytime/t3))
-				// added = round(added * 0.7, 1)
+		// A weak heart only recovers fully while resting, and FUCKING in bed is not resting
+		if(HAS_TRAIT(src, TRAIT_WEAK_HEART))
+			var/resting = (!(mobility_flags & MOBILITY_STAND) || buckled) && !sexcon?.current_action
+			if(!resting)
+				added = round(added * 0.75, 1)
 		if(stamina >= 1)
 			stamina_add(added)
 		else
@@ -131,15 +129,24 @@
 
 	return nutrition_amount
 
-/mob/living/stamina_add(added as num, emote_override, force_emote = TRUE, show_xp_popup = TRUE) //call update_stamina here and set last_fatigued, return false when not enough fatigue left
-	if(HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
-		return TRUE
+/mob/living/proc/get_stamina_change(added)
 	if(HAS_TRAIT(src, TRAIT_FORTITUDE) && added > 0) // 2nd check is to halve stamina SPEND, not stamina GAIN
 		added = added * 0.7
 	if(added < 0 && HAS_TRAIT(src, TRAIT_FROZEN_STAMINA))
 		added = 0
 	if(bodytemperature > BODYTEMP_HEAT_LEVEL_ONE_MAX && added >=1)	//being max heat(level 2) makes you regen half as much stamina
 		added = round(added * 1.5, 1)
+	return added
+
+/mob/living/proc/would_exhaust(added)
+	if(HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
+		return FALSE
+	return stamina + get_stamina_change(added) >= max_stamina
+
+/mob/living/stamina_add(added as num, emote_override, force_emote = TRUE, show_xp_popup = TRUE) //call update_stamina here and set last_fatigued, return false when not enough fatigue left
+	if(HAS_TRAIT(src, TRAIT_INFINITE_STAMINA))
+		return TRUE
+	added = get_stamina_change(added)
 	stamina = CLAMP(stamina+added, 0, max_stamina)
 	if(added > 0)
 		energy_add(added * -1, show_xp_popup = show_xp_popup)
@@ -147,11 +154,11 @@
 	if(added >= 5)
 		if(energy <= 0)
 			if(iscarbon(src))
-				var/mob/living/carbon/C = src
-				if(!HAS_TRAIT(C, TRAIT_NOHUNGER))
-					if(C.nutrition <= 0)
-						if(C.hydration <= 0)
-							C.heart_attack()
+				var/mob/living/carbon/carbon_mob = src
+				if(!HAS_TRAIT(carbon_mob, TRAIT_NOHUNGER))
+					if(carbon_mob.nutrition <= 0)
+						if(carbon_mob.hydration <= 0)
+							carbon_mob.heart_attack()
 							return FALSE
 
 	if(ishuman(src) && added > 0)
@@ -193,9 +200,9 @@
 		flash_fullscreen("blackflash")
 
 		if(ishuman(src))
-			var/mob/living/carbon/human/H = src
+			var/mob/living/carbon/human/human_mob = src
 			var/balloon_text = "<font color = '#bb2b2b'>Exhausted... </font>"
-			H.balloon_alert_to_viewers(balloon_text, balloon_text, DEFAULT_MESSAGE_RANGE)
+			human_mob.balloon_alert_to_viewers(balloon_text, balloon_text, DEFAULT_MESSAGE_RANGE)
 
 		if(energy <= 0)
 			addtimer(CALLBACK(src, PROC_REF(Knockdown), 30), 1 SECONDS)
@@ -208,8 +215,13 @@
 			var/mob/living/carbon/C = src
 			if(isseelie(C))
 				C.visible_message(span_warning("[C] falls from the air!"), span_warning("I fall down in exhaustion!"))
-			if(C.get_stress_amount() >= 30)
-				C.heart_attack()
+			// A weak heart gives out at lower stress, but mid-act it only passes out
+			var/datum/charflaw/weak_heart/heart_flaw = C.get_flaw(/datum/charflaw/weak_heart)
+			if(C.get_stress_amount() >= C.get_heart_attack_stress())
+				if(heart_flaw && C.sexcon?.current_action)
+					heart_flaw.pass_out(C)
+				else
+					C.heart_attack()
 			if(!HAS_TRAIT(C, TRAIT_NOHUNGER))
 				if(C.nutrition <= 0)
 					if(C.hydration <= 0)
@@ -233,7 +245,22 @@
 		var/stuffy = list("ZIZO GRABS MY WEARY HEART!","ARGH! MY HEART BEATS NO MORE!","NO... MY HEART HAS BEAT IT'S LAST!","MY HEART HAS GIVEN UP!","MY HEART BETRAYS ME!","THE METRONOME OF MY LIFE STILLS!")
 		to_chat(src, span_userdanger("[pick(stuffy)]"))
 		emote("breathgasp", forced = TRUE)
-		addtimer(CALLBACK(src, PROC_REF(adjustOxyLoss), 110), 30)
+		addtimer(CALLBACK(src, PROC_REF(finish_heart_attack)), 30)
+
+/// Stress at which full exhaustion causes a heart attack
+/mob/living/carbon/proc/get_heart_attack_stress()
+	return HAS_TRAIT(src, TRAIT_WEAK_HEART) ? 20 : 30
+
+/// Close to a heart attack: heavily fatigued and stressed enough for exhaustion to trigger one
+/mob/living/carbon/proc/near_heart_attack()
+	if(!max_stamina || !can_heartattack())
+		return FALSE
+	return stamina >= max_stamina * 0.75 && get_stress_amount() >= get_heart_attack_stress()
+
+/// Deals the damage and clears the flag so a later heart attack can happen
+/mob/living/carbon/proc/finish_heart_attack()
+	adjustOxyLoss(110)
+	heart_attacking = FALSE
 
 /mob/living/proc/freak_out()
 	return

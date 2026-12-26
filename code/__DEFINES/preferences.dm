@@ -26,6 +26,7 @@
 #define DEADMIN_ANTAGONIST		(1<<16)
 #define DEADMIN_POSITION_HEAD	(1<<17)
 #define SOUND_DEATH_ALARM		(1<<18)
+#define SOUND_MUTE_ROUNDEND		(1<<19)
 
 #define TOGGLE_FULLSCREEN		(1<<20)
 #define SCHIZO_VOICE			(1<<21)
@@ -228,7 +229,7 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 	/obj/item/bodypart/taur/satyr
 
 /// Share the picker options while keeping a separate list per species.
-#define WILDKIN_TAUR_TYPES list( \
+#define BASE_KIN_TAURS \
 	/obj/item/bodypart/taur/biglegs, \
 	/obj/item/bodypart/taur/biglegsstanced, \
 	/obj/item/bodypart/taur/otie, \
@@ -254,7 +255,16 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 	/obj/item/bodypart/taur/ant, \
 	/obj/item/bodypart/taur/wasp, \
 	/obj/item/bodypart/taur/insect, \
-	OCHRE_TAUR_TYPES \
+	OCHRE_TAUR_TYPES
+
+#define WILDKIN_TAUR_TYPES list( \
+	BASE_KIN_TAURS, \
+	/obj/item/bodypart/taur/lamia, \
+	/obj/item/bodypart/taur/lamiastriped, \
+	/obj/item/bodypart/taur/fatlamia, \
+	/obj/item/bodypart/taur/tentacle, \
+	/obj/item/bodypart/taur/mermaid, \
+	/obj/item/bodypart/taur/orca \
 )
 
 /// Raise the Critterkin torso and its equipment above the taur waistline.

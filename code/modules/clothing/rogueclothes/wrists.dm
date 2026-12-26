@@ -637,3 +637,21 @@
 	if(concealment?.deploy(user))
 		return TRUE
 	return ..()
+
+/obj/item/clothing/wrists/roguetown/bracers/sheathed
+	name = "fluted bracers"
+	desc = "A pair of fluted bracers with a carefully-smithed sheath molded along the outer forearm - a lesser replication of what the Arbiters wear beneath their monastic sleeves."
+	color = null
+	armor = ARMOR_MAILLE
+	icon = 'icons/roguetown/clothing/special/hand.dmi'
+	icon_state = "bracersheath"
+
+/obj/item/clothing/wrists/roguetown/bracers/sheathed/ComponentInitialize()
+	. = ..()
+	AddComponent(/datum/component/hidden_blades, 'sound/foley/equip/scabbard_holster.ogg', 'sound/foley/equip/swordsmall1.ogg', 1, FALSE, TRUE)
+
+/obj/item/clothing/wrists/roguetown/bracers/sheathed/attack_right(mob/user)
+	var/datum/component/hidden_blades/concealment = GetComponent(/datum/component/hidden_blades)
+	if(concealment?.deploy(user))
+		return TRUE
+	return ..()

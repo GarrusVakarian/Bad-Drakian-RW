@@ -348,7 +348,7 @@
 	invocation_type = "whisper" //can be none, whisper, emote and shout
 	miracle = TRUE
 	devotion_cost = 20
-	var/beast_tameable_factions = list("saiga", "chickens", "cows", "goats", "wolfs", "spiders")
+	var/beast_tameable_factions = list("saiga", "chickens", "cows", "goats", "wolfs", "spiders", "bears", "rats")
 	var/charge_regen_elapsed = 0
 	var/empty_refill_elapsed = 0
 	var/empty_refill_active = FALSE
@@ -389,6 +389,9 @@
 	return TRUE
 
 /obj/effect/proc_holder/spell/targeted/beasttame/InterceptClickOn(mob/living/caller, params, atom/target)
+	var/list/modifiers = params2list(params)
+	if(!modifiers["middle"])
+		return FALSE
 	. = ..()
 	if(.)
 		return TRUE
@@ -1067,4 +1070,3 @@
 		qdel(seed)
 		return
 	to_chat(H, span_notice("A [seed.name] materialises in my hand, thrumming with the Treefather's life."))
-

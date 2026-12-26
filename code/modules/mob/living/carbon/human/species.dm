@@ -1415,6 +1415,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			return FALSE
 */
 		var/selzone = melee_accuracy_check(user.zone_selected, user, target, /datum/skill/combat/unarmed, user.used_intent)
+		if(isnull(selzone))
+			return FALSE
 
 		var/obj/item/bodypart/affecting = target.get_bodypart(check_zone(selzone))
 
@@ -1956,8 +1958,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	SEND_SIGNAL(H, COMSIG_SPECIES_ATTACKED_BY)
 
 	var/hit_area
-
 	selzone = melee_accuracy_check(user.zone_selected, user, H, I.associated_skill, user.used_intent, I)
+	if(isnull(selzone))
+		return FALSE
 	affecting = H.get_bodypart(check_zone(selzone))
 
 	if(!affecting)

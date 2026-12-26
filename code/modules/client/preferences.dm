@@ -2692,8 +2692,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						to_chat(user, "<b>I don't have a Class set to High!</b>")
 					if(length(highest_pref?.job_subclasses))
 						for(var/adv in highest_pref.job_subclasses)
-							var/datum/advclass/advpath = adv
-							var/datum/advclass/advref = SSrole_class_handler.get_advclass_by_name(initial(advpath.name))
+							var/datum/advclass/advref = SSrole_class_handler.classes_by_type[adv]
 							if(advref)
 								choices[advref.name] = advref
 					if(length(choices))

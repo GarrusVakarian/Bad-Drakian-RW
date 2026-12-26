@@ -897,7 +897,6 @@
 /obj/item/clothing/head/roguetown/helmet/bascinet/dreamwalker
 	name = "otherworldly squid helm"
 	desc = "A otherworldly squid helm. It reflects light as if covered in shiny oil."
-	adjustable = CAN_CADJUST
 	icon_state = "dreamsquidhelm"
 	swimming_armor_class = ARMOR_CLASS_LIGHT
 	max_integrity = ARMOR_INT_HELMET_ANTAG
