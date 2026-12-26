@@ -4,6 +4,7 @@
 	icon_state = "art_table"
 	icon = 'icons/roguetown/misc/tables.dmi'
 	var/obj/item/material
+	var/mob/living/hammering_user
 	damage_deflection = 25
 	density = TRUE
 	climbable = TRUE
@@ -69,7 +70,8 @@
 			update_icon()
 			return
 	if(istype(I, /obj/item/rogueweapon/hammer))
-		user.changeNext_move(CLICK_CD_RAPID)
+		if(!material?.artrecipe || material.artrecipe.needed_item)
+			user.changeNext_move(CLICK_CD_RAPID)
 		if(!material)
 			return
 		if(!material.artrecipe)
@@ -83,8 +85,45 @@
 		return
 	..()
 
-/// The selection click finishes the original hammer strike, including its skill check.
-/obj/machinery/artificer_table/proc/hammer_material(obj/item/I, mob/living/user)
+/// Both a hammer-opened recipe selection and a direct hammer click start a stage.
+/obj/machinery/artificer_table/proc/hammer_material(obj/item/rogueweapon/hammer/hammer, mob/living/user)
+	set waitfor = FALSE
+	if(hammering_user || user.doing || !user.mind)
+		return
+	var/obj/item/workpiece = material
+	var/datum/artificer_recipe/recipe = workpiece.artrecipe
+	if(recipe.needed_item)
+		to_chat(user, span_info("Now it's time to add \a [initial(recipe.needed_item.name)]."))
+		return
+	var/datum/mind/crafter = user.mind
+	var/started_with_client = !!user.client
+	var/atom/start_location = user.loc
+	var/atom/table_location = loc
+	var/first_strike = TRUE
+	hammering_user = user
+	user.doing = TRUE
+	while(!QDELETED(src) && !QDELETED(user) && hammering_user == user && user.doing)
+		if(user.mind != crafter || (started_with_client && !user.client) || user.loc != start_location || loc != table_location)
+			break
+		if(QDELETED(workpiece) || material != workpiece || workpiece.loc != src || QDELETED(recipe) || workpiece.artrecipe != recipe || recipe.needed_item)
+			break
+		if(QDELETED(hammer) || user.get_active_held_item() != hammer || user.stat || user.IsStun() || user.IsParalyzed())
+			break
+		if(!first_strike && (world.time <= user.next_click || world.time < user.next_move))
+			stoplag()
+			continue
+		if(!user.Adjacent(src) || user.check_arm_grabbed(user.active_hand_index) || !user.has_hand_for_held_index(user.active_hand_index, TRUE))
+			break
+		first_strike = FALSE
+		user.next_click = max(user.next_click, world.time + 1)
+		user.changeNext_move(CLICK_CD_RAPID)
+		hammer_strike(hammer, user)
+	if(!QDELETED(user))
+		user.doing = FALSE
+	if(hammering_user == user)
+		hammering_user = null
+
+/obj/machinery/artificer_table/proc/hammer_strike(obj/item/rogueweapon/hammer/hammer, mob/living/user)
 	if(material.artrecipe.hammered || material.artrecipe.progress == 100)
 		playsound(src,'sound/combat/hits/onmetal/sheet (2).ogg', 100, TRUE)
 		shake_camera(user, 1, 1)
@@ -118,11 +157,12 @@
 			return
 	if(!material.artrecipe.hammered)
 		playsound(src, pick('sound/combat/hits/onwood/fence_hit1.ogg', 'sound/combat/hits/onwood/fence_hit2.ogg', 'sound/combat/hits/onwood/fence_hit3.ogg'), 100, FALSE)
-		material.artrecipe.advance(I, user)
+		material.artrecipe.advance(hammer, user)
 
 /obj/machinery/artificer_table/attack_hand(mob/user, params)
 	if(!material)
 		return
+	hammering_user = null
 	var/obj/item/I = material
 	material = null
 	I.loc = user.loc
