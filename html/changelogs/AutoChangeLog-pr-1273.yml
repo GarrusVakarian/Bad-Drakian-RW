@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Vow to Necra clears deadite infection and prevents you from becoming a deadite, even after death."
-  - bugfix: "Blocked deadite infections no longer mark wounds as infected or give the attacker a false success message."

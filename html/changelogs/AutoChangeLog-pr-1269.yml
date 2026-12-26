@@ -1,4 +1,0 @@
-author: "GarrusVakarian"
-delete-after: True
-changes:
-  - balance: "Flightless harpy: STR 1, CON 0, PER 0, SPD 1, INT -1, WIL -2 -> STR 1, CON 0, PER 1, SPD 0, INT -1, WIL 0."

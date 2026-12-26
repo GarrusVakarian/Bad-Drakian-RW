@@ -1776,9 +1776,14 @@
   GarrusVakarian:
   - rscadd: Gnolls have learned how to lockpick.
   - map: The Prelate now has a golden dildo in their bedroom on Smollhill and Neuhill.
+  - balance: 'Flightless harpy: STR 1, CON 0, PER 0, SPD 1, INT -1, WIL -2 -> STR
+      1, CON 0, PER 1, SPD 0, INT -1, WIL 0.'
   JackSage:
   - rscadd: Reworded gnolls starting text to encourage prolonged bloodshed and domination
       over quick easy kills.
+  _Rarity:
+  - qol: Typing bubbles now have a minimum size, making them easier to see on Seelie
+      and other small characters.
   mypingishuge:
   - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
       a stool in its old spot on Neuhill and Smollhill.
@@ -1788,3 +1793,21 @@
       Interactions, just like dragging yourself onto them.
   - bugfix: Summons resume following after you drag them up or down stairs. Order
       Minions and Command Undead can also wake a stuck follower.
+  - bugfix: Vanguard Archers, Footmen, Catchpoles and Fusiliers now start with their
+      iron chain coifs.
+  - rscadd: Characters who can eat raw meat can select Bite and middle-click a dead
+      animal to butcher it with their teeth.
+  - qol: Examine a dead animal to see whether you can butcher it or feed on it with
+      Bite.
+  - bugfix: Werewolves and druid volfs now receive their own feeding message.
+  - bugfix: Nets no longer fall to the ground when handed to another player or picked
+      up before their release timer expires.
+  - bugfix: "Fixed \u201CJerk them off with feet\u201D spamming chat."
+  - qol: Look for gauntlets, gorgets and similar gear under Auxiliary Armor in the
+      anvil and artificer menus.
+  - bugfix: Vow to Necra clears deadite infection and prevents you from becoming a
+      deadite, even after death.
+  - bugfix: Blocked deadite infections no longer mark wounds as infected or give the
+      attacker a false success message.
+  - qol: New notices and standing listings now send one chat alert within 14 tiles
+      of a noticeboard, including the floors directly above and below it.

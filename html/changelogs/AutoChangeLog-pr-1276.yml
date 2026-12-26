@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Nets no longer fall to the ground when handed to another player or picked up before their release timer expires."
