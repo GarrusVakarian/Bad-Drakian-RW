@@ -19081,7 +19081,7 @@
 	pixel_x = 32;
 	pixel_y = 0
 	},
-/obj/structure/roguemachine/talkstatue/mercenary,
+/obj/structure/chair/stool/rogue,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors)
 "dNt" = (
@@ -45592,6 +45592,10 @@
 /obj/structure/curtain/black,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town)
+"jmO" = (
+/obj/structure/roguemachine/talkstatue/mercenary,
+/turf/open/floor/rogue/cobble,
+/area/rogue/outdoors/rtfield/rockhill)
 "jmQ" = (
 /obj/structure/bars/pipe{
 	icon = 'icons/turf/roguefloor.dmi';
@@ -286050,8 +286054,8 @@ fxx
 wSn
 fxx
 fxx
-sjP
-qvR
+jXZ
+jmO
 eox
 fKC
 htF
