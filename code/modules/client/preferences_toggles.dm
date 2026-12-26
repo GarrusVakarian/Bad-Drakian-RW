@@ -1770,7 +1770,7 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 
 /client/proc/toggle_story_notifications()
 	set category = "Prefs - Admin"
-	set name = "Show Storyteller and Migrant Notifications"
+	set name = "Show Storyteller/Migrant"
 	set desc = "Toggle admin notices for the storyteller, scheduled events and migrant waves, including cancel and refund links."
 	if(!holder || !prefs)
 		return
