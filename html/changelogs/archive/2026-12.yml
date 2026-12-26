@@ -1817,6 +1817,15 @@
   - bugfix: Fixed stuck cooldown counters and incorrect hotbar icons for spells, miracles
       and vampire powers.
   - bugfix: Fixed Tame Beast charges and added its missing cooldown countdown.
+  - bugfix: NPC spiders no longer attack each other.
+  - bugfix: Finishing one mining action no longer cancels others.
+  - qol: Multiple rock walls can now be mined simultaneously.
+  - sound: Reduced the volume of the dragon's realm-wide roar.
+  - bugfix: automatic vote popups no longer interrupt typing.
+  - bugfix: The cursed collar control panel now displays the current listening status.
+  - qol: Artificer tables now automatically continue hammering after a single click.
+  - qol: Improved the readability of Excidium bounties and enchanted bounty scrolls.
+  - bugfix: Fixed language icons sometimes appearing as broken images in chat.
   mypingishuge:
   - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
       a stool in its old spot on Neuhill and Smollhill.

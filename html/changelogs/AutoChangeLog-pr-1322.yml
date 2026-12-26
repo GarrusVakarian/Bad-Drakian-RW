@@ -1,5 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Finishing one mining action no longer cancels others."
-  - qol: "Multiple rock walls can now be mined simultaneously."
