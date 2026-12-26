@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Fixed reversed Clash bonuses, missing weapon skill bonuses and off-hand strikes disarming the wrong hand."
-  - balance: "Dual wielding lowers parry and dodge by up to 10 percentage points instead of making you reroll. Opponents no longer roll twice to dodge your attacks."
-  - balance: "Clips bypass deflection and cost blades 2 integrity instead of 1. Higher Fortune protects your weapon. Punches can clip it, but kicks and bites cannot."
