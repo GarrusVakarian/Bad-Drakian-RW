@@ -1,0 +1,7 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fixed cases where an abandoned chase, a rejected weapon or an open boatman prompt could cause a server hitch."
+  - bugfix: "Fixed cases where animals held on to vanished targets or riders."
+  - code_imp: "Reduced repeated body redraws when several clothing slots update together."
+  - server: "Added queue times to slow deletion reports and more detail to slow character sprite updates."
