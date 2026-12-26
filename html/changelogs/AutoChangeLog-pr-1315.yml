@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Fixed large swords displaying upside down on characters' backs and in the inventory HUD."
