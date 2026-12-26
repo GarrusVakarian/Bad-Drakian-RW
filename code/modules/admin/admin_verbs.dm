@@ -435,18 +435,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	set name = "View Bounty List"
 	if(!holder)
 		return
-	var/bounty_found = FALSE
-	var/consult_menu
-	consult_menu += "<center>BOUNTIES<BR>"
-	consult_menu += "--------------<BR>"
-	for(var/datum/bounty/saved_bounty in GLOB.head_bounties)
-		consult_menu += saved_bounty.banner
-		bounty_found = TRUE
-	if(bounty_found)
-		var/datum/browser/popup = new(mob, "BOUNTIES", "", 500, 300)
-		popup.set_content(consult_menu)
-		popup.open()
-	else
+	if(!show_bounty_list(mob))
 		to_chat(mob, "No bounties are currently active.")
 
 /client/proc/toggle_aghost_invis()

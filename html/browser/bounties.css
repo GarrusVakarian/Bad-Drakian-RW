@@ -1,0 +1,75 @@
+.bounty-list {
+	box-sizing: border-box;
+	max-width: 680px;
+	margin: 0 auto;
+	padding: 0 1em;
+	text-align: center;
+	color: #e3ceba;
+	font: 16px/1.4 Georgia, serif;
+	word-wrap: break-word;
+	background: linear-gradient(90deg, #1e0909, #190e0c 18%, #190e0c 82%, #1e0909);
+	border: 4px double #835637;
+}
+
+.bounty-list h1 {
+	padding: 12px 0 8px;
+	letter-spacing: 0.05em;
+	font-size: 23px;
+	color: #efd4af;
+}
+
+.bounty {
+	position: relative;
+	padding-top: 13px;
+}
+
+.bounty::before {
+	content: "";
+	position: absolute;
+	top: 0;
+	left: 0;
+	width: 100%;
+	height: 1px;
+	background: linear-gradient(90deg, transparent, #9b663c 20%, #9b663c 80%, transparent);
+}
+
+.bounty::after {
+	content: "";
+	position: absolute;
+	top: -4px;
+	left: 50%;
+	margin-left: -5px;
+	width: 7px;
+	height: 7px;
+	background: #7c241b;
+	border: 1px solid #d1a469;
+	transform: rotate(45deg);
+}
+
+.bounty .subject {
+	color: #ffdaa0;
+	font: bold 22px/1.25 "New Rocker", Georgia, serif;
+}
+
+.bounty .charge {
+	color: #f2c2ad;
+	margin: 2px 0 4px;
+}
+
+.bounty .features b {
+	color: #fff3de;
+}
+
+.bounty .pledge {
+	margin-top: 3px;
+}
+
+.bounty .reward {
+	color: #eec17a;
+	white-space: nowrap;
+}
+
+.bounty .penance,
+.bounty.claimed .reward {
+	color: #d2adab;
+}
