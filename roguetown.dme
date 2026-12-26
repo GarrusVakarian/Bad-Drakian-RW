@@ -1030,6 +1030,7 @@
 #include "code\datums\sexcon\sex_actions\toy\toy_masturbate.dm"
 #include "code\datums\sexcon\sex_actions\toy\toy_oral.dm"
 #include "code\datums\sexcon\sex_actions\toy\toy_other_anal.dm"
+#include "code\datums\sexcon\sex_actions\toy\toy_other_aural.dm"
 #include "code\datums\sexcon\sex_actions\toy\toy_other_masturbate.dm"
 #include "code\datums\sexcon\sex_actions\toy\toy_other_oral.dm"
 #include "code\datums\sexcon\sex_actions\toy\toy_other_vaginal.dm"
