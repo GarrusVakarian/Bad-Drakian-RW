@@ -1,0 +1,7 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - admin: "Redesigned Individual Logs with improved readability, navigation and filtering."
+  - admin: "Fixed ckey visibility in masked POV logs."
+  - admin: "Aghost can now see real names when bypassing Masked Examine."
+  - admin: "Fixed the Role Ban Panel link in player options."
