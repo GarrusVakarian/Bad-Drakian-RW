@@ -94,7 +94,7 @@ SUBSYSTEM_DEF(migrants)
 		wave_number++
 		return
 	log_game("Migrants: FAILED to spawn wave: [wave_type]")
-	message_admins("MIGRANTS: Wave '[wave.name]' failed to assemble on the [track] track.")
+	message_admins("MIGRANTS: Wave '[wave.name]' failed to assemble on the [track] track.", story_notice = TRUE)
 	wave_cooldown[wave_type] = world.time + get_fail_cooldown(wave)
 	for(var/client/client as anything in get_wave_candidates(wave_type))
 		to_chat(client, span_boldwarning("The wave you queued for, [wave.name], failed to gather enough people and scattered into the mist. You have left the queue."))
@@ -147,7 +147,7 @@ SUBSYSTEM_DEF(migrants)
 	spawned_waves[used_wave_type] += 1
 
 	reset_wave_contributions(wave)
-	message_admins("MIGRANTS: Spawned wave: [wave.name] (players: [spawned_count]) at [ADMIN_VERBOSEJMP(spawn_location)]")
+	message_admins("MIGRANTS: Spawned wave: [wave.name] (players: [spawned_count]) at [ADMIN_VERBOSEJMP(spawn_location)]", story_notice = TRUE)
 
 	return TRUE
 
@@ -522,7 +522,7 @@ SUBSYSTEM_DEF(migrants)
 	to_chat(player, span_notice("You've contributed [amount] triumph to '[wave.name]'. Total: [wave.triumph_total]/[wave.triumph_threshold]"))
 
 	if(wave.triumph_total >= wave.triumph_threshold)
-		message_admins("TRIUMPH: Wave '[wave.name]' has reached its triumph threshold ([wave.triumph_total]/[wave.triumph_threshold]) and will be prioritized!")
+		message_admins("TRIUMPH: Wave '[wave.name]' has reached its triumph threshold ([wave.triumph_total]/[wave.triumph_threshold]) and will be prioritized!", story_notice = TRUE)
 		log_game("TRIUMPH: Wave '[wave.name]' reached triumph threshold via player contributions")
 
 	return TRUE
@@ -676,11 +676,11 @@ SUBSYSTEM_DEF(migrants)
 		return
 	. = TRUE
 	var/mob/user = usr
-	message_admins("Admin [key_name_admin(user)] is forcing the next migrant wave.")
+	message_admins("Admin [key_name_admin(user)] is forcing the next migrant wave.", story_notice = TRUE)
 	var/picked_wave_type = input(user, "Choose migrant wave to force:", "Migrants")  as null|anything in GLOB.migrant_waves
 	if(!picked_wave_type)
 		return
-	message_admins("Admin [key_name_admin(user)] forced next migrant wave: [picked_wave_type]")
+	message_admins("Admin [key_name_admin(user)] forced next migrant wave: [picked_wave_type]", story_notice = TRUE)
 	log_game("Admin [key_name_admin(user)] forced next migrant wave: [picked_wave_type]")
 	var/datum/migrant_wave/wave = MIGRANT_WAVE(picked_wave_type)
 	SSmigrants.begin_forming(wave.track, picked_wave_type, forced = TRUE)

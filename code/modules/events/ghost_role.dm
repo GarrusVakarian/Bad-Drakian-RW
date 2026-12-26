@@ -21,13 +21,13 @@
 	status = spawn_role()
 	if((status == WAITING_FOR_SOMETHING))
 		if(retry >= MAX_SPAWN_ATTEMPT)
-			message_admins("[role_name] event has exceeded maximum spawn attempts. Aborting and refunding.")
+			message_admins("[role_name] event has exceeded maximum spawn attempts. Aborting and refunding.", story_notice = TRUE)
 			if(control && control.occurrences > 0)	//Don't refund if it hasn't
 				control.occurrences--
 			return
 		var/waittime = 300 * (2^retry)
 		message_admins("The event will not spawn a [role_name] until certain \
-			conditions are met. Waiting [waittime/10]s and then retrying.")
+			conditions are met. Waiting [waittime/10]s and then retrying.", story_notice = TRUE)
 		addtimer(CALLBACK(src, PROC_REF(try_spawning), 0, ++retry), waittime)
 		return
 
@@ -35,9 +35,9 @@
 		message_admins("[role_name] cannot be spawned due to a map error.")
 	else if(status == NOT_ENOUGH_PLAYERS)
 		message_admins("[role_name] cannot be spawned due to lack of players \
-			signing up.")
+			signing up.", story_notice = TRUE)
 	else if(status == SUCCESSFUL_SPAWN)
-		message_admins("[role_name] spawned successfully.")
+		message_admins("[role_name] spawned successfully.", story_notice = TRUE)
 		if(spawned_mobs.len)
 			for (var/mob/M in spawned_mobs)
 				announce_to_ghosts(M)

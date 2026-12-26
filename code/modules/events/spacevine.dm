@@ -26,7 +26,7 @@
 	for(var/i in 1 to rand(5,maxi))
 		if(turfs.len) //Pick a turf to spawn at if we can
 			var/turf/T = pick_n_take(turfs)
-			message_admins("VINES at [ADMIN_VERBOSEJMP(T)]")
+			message_admins("VINES at [ADMIN_VERBOSEJMP(T)]", story_notice = TRUE)
 			new /datum/vine_controller(T, event = src) //spawn a controller at turf
 
 /datum/vine_mutation

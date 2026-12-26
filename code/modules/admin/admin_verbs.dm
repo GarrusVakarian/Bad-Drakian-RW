@@ -12,6 +12,7 @@ GLOBAL_PROTECT(admin_verbs_default)
 	/client/proc/hearallasghost,
 	/client/proc/hearglobalLOOC,
 	/client/proc/togglespawnmessages,
+	/client/proc/toggle_story_notifications,
 	/client/proc/toggle_split_admin_tabs,
 	/client/proc/toggle_fast_mc_refresh,
 	/client/proc/toggle_inquisition,

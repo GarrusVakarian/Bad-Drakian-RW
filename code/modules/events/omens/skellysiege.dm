@@ -45,7 +45,7 @@
 	return TRUE
 
 /datum/round_event/rogue/skeleton_siege/start()
-	message_admins("Skeleton siege event starting...")
+	message_admins("Skeleton siege event starting...", story_notice = TRUE)
 	
 	// Get only public town areas
 	var/list/indoor_areas = list()
@@ -65,7 +65,7 @@
 		message_admins("WARNING: No valid town areas found for skeleton siege!")
 		return
 		
-	message_admins("Found [length(indoor_areas)] indoor and [length(outdoor_areas)] outdoor areas")
+	message_admins("Found [length(indoor_areas)] indoor and [length(outdoor_areas)] outdoor areas", story_notice = TRUE)
 	
 	// Pick areas to spawn in, ensuring at least one outdoor area
 	var/list/chosen_areas = list()
@@ -81,11 +81,11 @@
 		var/area/rogue/chosen = pick_n_take(remaining_areas)
 		chosen_areas += chosen
 		
-	message_admins("Chosen [length(chosen_areas)] areas for skeleton spawns")
+	message_admins("Chosen [length(chosen_areas)] areas for skeleton spawns", story_notice = TRUE)
 	
 	// Spawn waves of skeletons
 	for(var/wave in 1 to waves)
-		message_admins("Spawning wave [wave] of skeletons")
+		message_admins("Spawning wave [wave] of skeletons", story_notice = TRUE)
 		
 		for(var/area/rogue/A in chosen_areas)
 			var/list/valid_turfs = list()
@@ -96,7 +96,7 @@
 					valid_turfs += T
 					
 			if(LAZYLEN(valid_turfs) >= spawncount)
-				message_admins("Spawning [spawncount] skeletons in [A]")
+				message_admins("Spawning [spawncount] skeletons in [A]", story_notice = TRUE)
 				for(var/i in 1 to spawncount) 
 					var/turf/T = pick(valid_turfs)
 					valid_turfs -= T
