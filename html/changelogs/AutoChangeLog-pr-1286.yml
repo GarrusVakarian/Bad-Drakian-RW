@@ -1,0 +1,9 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Added 32 buttons to Emotes, including Handshake, Signal, Collapse, Subtle Twitch, four wing emotes and Do a Flip for jester roles."
+  - qol: "Use `*rblink` for Rapid Blink and `*stwitch` for Subtle Twitch."
+  - bugfix: "Wing, Flap and Angry Flap now require wings when used through chat."
+  - bugfix: "The Handshake and Signal chat shortcuts now open the same pickers as their Emotes buttons."
+  - bugfix: "A muffled Hmph no longer reads like a sneeze."
+  - bugfix: "Blocked Wing emotes no longer change your pose. Removing wings or switching to a fixed wing style clears a held pose."
