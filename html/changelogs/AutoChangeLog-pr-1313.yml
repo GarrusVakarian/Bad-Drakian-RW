@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Corrected excessive unarmed damage from Abboteer's wraps (+30%) and Hammerholdian fur-lined bone gloves (+25%), including the thin and Gronn variants."
-  - balance: "Increased the unarmed damage bonus of ordinary hand bandages from +12.5% to +20%."
