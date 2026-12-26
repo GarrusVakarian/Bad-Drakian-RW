@@ -816,8 +816,7 @@ export const EconomicPanel = () => {
                 )}
               </Box>
               {pageRows.length > 0 && (
-                <>
-                  <Stack align="center" mt={1}>
+                <Stack align="center" mt={1}>
                     <Stack.Item grow>
                       <Box italic color="gray">
                         Page {safePage + 1} / {totalPages} -{' '}
@@ -862,8 +861,7 @@ export const EconomicPanel = () => {
                         tooltip="Last page"
                       />
                     </Stack.Item>
-                  </Stack>
-                </>
+                </Stack>
               )}
             </Section>
           </Stack.Item>

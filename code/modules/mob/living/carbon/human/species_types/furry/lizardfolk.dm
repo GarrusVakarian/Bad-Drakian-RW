@@ -5,6 +5,8 @@
 	allowed_taur_types = list(
 		/obj/item/bodypart/taur/biglegs,
 		/obj/item/bodypart/taur/biglegsstanced,
+		/obj/item/bodypart/taur/mermaid,
+		/obj/item/bodypart/taur/orca,
 	)
 	name = "Sissean"
 	id = "lizardfolk"

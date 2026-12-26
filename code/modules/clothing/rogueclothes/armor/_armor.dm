@@ -94,7 +94,7 @@
 /obj/item/clothing/suit/roguetown/armor/get_mechanics_examine(mob/user)
 	. = ..()
 	if(attachment_component == /datum/component/storage/concrete/roguetown/armor)
-		. += span_notice("You can tuck underwear and stockings into the cosmetic slot without showing them.")
+		. += span_info("You can tuck underwear and stockings into the cosmetic slot without showing them.")
 
 /obj/item/clothing/suit/roguetown/armor/get_examine_name(mob/user)
 	var/default_examine_name = ..()

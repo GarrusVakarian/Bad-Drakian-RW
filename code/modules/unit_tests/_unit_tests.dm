@@ -85,6 +85,7 @@
 #define TRAIT_SOURCE_UNIT_TESTS "unit_tests"
 
 // BEGIN_INCLUDE
+#include "adjustable_clothing.dm"
 #include "alpha_curse_cure.dm"
 #include "anchored_mobs.dm"
 #include "anvil_recipes.dm"
@@ -104,6 +105,7 @@
 #include "mountable_followup.dm"
 #include "mountable_movement.dm"
 #include "mountable_piloting.dm"
+#include "ochre_revival.dm"
 #include "panel_oxygen_safety.dm"
 #include "penis_taur_mode.dm"
 #include "point_ambience_doors.dm"

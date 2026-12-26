@@ -428,3 +428,17 @@
 	name = "city outskirts"
 	warden_area = TRUE
 	deathsight_message = "civilisation, clinging to one side of a wall like moss"
+
+/area/rogue/indoors/dreamer
+	name = "Painter's Sanctum"
+	icon_state = "island"
+	first_time_text = "The Painter's Sanctum"
+	river_ambience = TRUE
+	ambientsounds = AMB_CAVEWATER
+	ambientnight = AMB_CAVEWATER
+	spookysounds = SPOOKY_CAVE
+	spookynight = SPOOKY_CAVE
+	droning_sound = 'sound/music/area/abyssal.ogg'
+	droning_sound_dusk = null
+	droning_sound_night = null
+	deathsight_message = "A grotto temple where dreams meet the ocean."

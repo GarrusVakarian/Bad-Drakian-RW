@@ -270,12 +270,6 @@
 				if(isliving(pulling))
 					var/mob/living/throwable_mob = pulling
 					if(!throwable_mob.buckled)
-						// Shoves can loosen the pull, and releasing one hand can leave only a passive grip.
-						if(throwable_mob.pulling == src && throwable_mob.grab_state >= GRAB_AGGRESSIVE)
-							for(var/obj/item/grabbing/grip in throwable_mob.held_items)
-								if(grip.grabbed == src && grip.grab_state >= GRAB_AGGRESSIVE)
-									to_chat(src, span_warning("I need to break free of their grip before I can throw them!"))
-									return
 						thrown_thing = throwable_mob
 						thrown_speed = 1
 						if(STASTR > throwable_mob.STACON)
@@ -372,10 +366,6 @@
 		dat += "<BR><A href='?src=[REF(src)];item=[SLOT_HANDCUFFED]'>Handcuffed</A>"
 	if(legcuffed)
 		dat += "<BR><A href='?src=[REF(src)];item=[SLOT_LEGCUFFED]'>Legcuffed</A>"
-
-	var/datum/status_effect/bugged/effect = has_status_effect(/datum/status_effect/bugged)
-	if(effect && HAS_TRAIT(user, TRAIT_INQUISITION))
-		dat += "<BR><A href='?src=[REF(src)];item=[effect.device]'>BUGGED</A>"
 
 	dat += {"
 	<BR>

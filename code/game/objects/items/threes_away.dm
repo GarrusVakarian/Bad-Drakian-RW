@@ -116,14 +116,12 @@
 		cancel_game(leaver)
 		return
 
-	if(current_player_index > players.len)
-		current_player_index = players.len
-
 	if(!joining)
 		if(players.len == 1)
 			end_round()
 			return
 		if(was_current)
+			busy = FALSE
 			current_player_index--
 			if(current_player_index < 0)
 				current_player_index = 0
@@ -214,6 +212,8 @@
 			menu += "[face]"
 
 	var/choice = input(active, "Select exactly one die to keep & set aside this roll.", "Three's Away") as null|anything in menu
+	if(QDELETED(src) || QDELETED(active) || active != current_player)
+		return null
 	if(!choice)
 		for(var/f in 1 to 6)
 			if(roll_counts[f] > 0)
@@ -270,6 +270,8 @@
 			game_bag.visible_message(span_notice("[active] has rolled three more 3s during the turn! Their score is wiped to 0 again."))
 
 		var/kept_now = choose_kept_die(active, current_roll)
+		if(isnull(kept_now))
+			return
 		kept_values += kept_now
 		if(kept_now != 3)
 			score_total += kept_now

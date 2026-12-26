@@ -115,7 +115,7 @@
 		return
 	sensing_leylines = TRUE
 	to_chat(user, span_notice("I reach out for the arcyne currents."))
-	var/finished = do_after(user, 2 SECONDS, target = user)
+	var/finished = attached_spell.wait_for_spell(user, 2 SECONDS, target = user)
 	if(QDELETED(src))
 		return
 	sensing_leylines = FALSE
@@ -277,7 +277,7 @@
 
 	if (mote.loc == src)
 		user.visible_message(span_notice("[user] holds open the palm of [user.p_their()] hand and concentrates..."), span_notice("I hold open the palm of my hand and concentrate on my arcyne power..."))
-		if (do_after(user, src.motespeed, target = user, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
+		if (attached_spell?.wait_for_spell(user, src.motespeed, target = user))
 			mote.orbit(user, 1, TRUE, 0, 48, TRUE)
 			return TRUE
 		return FALSE
@@ -318,21 +318,21 @@
 
 	if (istype(target, /obj/structure/roguewindow))
 		user.visible_message(span_notice("[user] gestures at \the [target.name]. Tiny motes of arcyne power dance across its surface..."), span_notice("I begin to clean \the [target.name] with my arcyne power..."))
-		if (do_after(user, src.cleanspeed, target = target, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
+		if (attached_spell?.wait_for_spell(user, src.cleanspeed, target = target))
 			wash_atom(target,CLEAN_MEDIUM)
 			to_chat(user, span_notice("I render \the [target.name] clean."))
 			return TRUE
 		return FALSE
 	else if (istype(target, /obj/effect/decal/cleanable))
 		user.visible_message(span_notice("[user] gestures at \the [target.name]. Arcyne power slowly scours it away..."), span_notice("I begin to scour \the [target.name] away with my arcyne power..."))
-		if (do_after(user, src.cleanspeed, target = target, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
+		if (attached_spell?.wait_for_spell(user, src.cleanspeed, target = target))
 			wash_atom(get_turf(target),CLEAN_MEDIUM)
 			to_chat(user, span_notice("I expunge \the [target.name] with my mana."))
 			return TRUE
 		return FALSE
 	else
 		user.visible_message(span_notice("[user] gestures at \the [target.name]. Tiny motes of arcyne power surge over [target.p_them()]..."), span_notice("I begin to clean \the [target.name] with my arcyne power..."))
-		if (do_after(user, src.cleanspeed, target = target, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
+		if (attached_spell?.wait_for_spell(user, src.cleanspeed, target = target))
 			wash_atom(target,CLEAN_MEDIUM)
 			to_chat(user, span_notice("I render \the [target.name] clean."))
 			return TRUE
@@ -345,12 +345,12 @@
 	var/turf/Turf = get_turf(target)
 	if (istype(target, /obj/structure/well/fountain/mana))
 		user.visible_message(span_notice("[user] begins crystalizing liquid mana..."))
-		while(do_after(user, speed, target = target, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
+		while(attached_spell?.wait_for_spell(user, speed, target = target))
 			to_chat(user, span_notice("I mold the liquid mana in \the [target.name] with my arcane power, crystalizing it!"))
 			new /obj/item/magic/manacrystal(Turf)
 	if (istype(target, /turf/open/lava))
 		user.visible_message(span_notice("[user] begins molding the oozing lava..."))
-		while(do_after(user, speed, target = target, extra_checks = CALLBACK(src, PROC_REF(can_channel_arcane), user)))
+		while(attached_spell?.wait_for_spell(user, speed, target = target))
 			to_chat(user, span_notice("I mold a handful of oozing lava  with my arcane power, rapidly hardening it!"))
 			new /obj/item/magic/obsidian(user.loc)
 

@@ -6,3 +6,5 @@
 	#define COMPONENT_TURF_DENY_MOVEMENT  (1<<1)
 #define COMSIG_TURF_ENTERED "turf_entered"
 #define COMSIG_TURF_EXITED "turf_exited"
+/// A mob on this turf changed its visibility to the tile panel.
+#define COMSIG_TURF_MOB_VISIBILITY_CHANGED "turf_mob_visibility_changed"

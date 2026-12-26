@@ -24,7 +24,13 @@
 	job_traits = list(TRAIT_NOBLE, TRAIT_SEEPRICES_SHITTY)
 	job_subclasses = list(
 		/datum/advclass/councillor,
-		/datum/advclass/councillor/huntmaster
+		/datum/advclass/councillor/huntmaster,
+		/datum/advclass/councillor/chamberlain,
+		/datum/advclass/councillor/magistrate,
+		/datum/advclass/councillor/envoy,
+		/datum/advclass/councillor/taster,
+		/datum/advclass/councillor/works,
+		/datum/advclass/councillor/thaumaturge
 	)
 
 /datum/advclass/councillor
@@ -108,7 +114,7 @@
 		shoes = /obj/item/clothing/shoes/roguetown/shalal
 		cloak = null
 
-/datum/outfit/job/roguetown/councillor/huntmaster/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/councillor/huntmaster/pre_equip(mob/living/carbon/human/huntmaster)
 	..()
 	neck = /obj/item/storage/belt/rogue/pouch/coins/mid
 	head = /obj/item/clothing/head/roguetown/roguehood/shalal/heavyhood
@@ -132,6 +138,8 @@
 	if(SSmapping.current_map.map_name == "Desert Town")
 		shoes = /obj/item/clothing/shoes/roguetown/shalal
 		head = /obj/item/clothing/head/roguetown/tagelmust
+	if(SSroguemachine.ministry_bureau) // No bureau mapped in, no ministries to be had.
+		huntmaster.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/petition_ministry, huntmaster)
 
 // ===== MINISTRIES =====
 
@@ -327,13 +335,13 @@ GLOBAL_LIST_INIT(ministry_charters, list(
 	)
 	ring_type = /obj/item/clothing/ring/minister/mage
 
-/datum/ministry/mage/archive_bonus(mob/living/carbon/human/H)
-	if(!H.mind)
+/datum/ministry/mage/archive_bonus(mob/living/carbon/human/minister)
+	if(!minister.mind)
 		return
-	if(!H.mind.has_spell(/obj/effect/proc_holder/spell/targeted/touch/prestidigitation))
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/targeted/touch/prestidigitation, H)
-	H.mind.adjust_spellpoints(9)
-	to_chat(H, span_notice("The archive imparts the arcyne secrets of the previous Minister. I feel a thrum of latent power."))
+	if(!minister.mind.has_spell(/obj/effect/proc_holder/spell/targeted/touch/prestidigitation))
+		minister.mind.AddSpell(new /obj/effect/proc_holder/spell/targeted/touch/prestidigitation, minister)
+	minister.mind.adjust_spellpoints(9)
+	to_chat(minister, span_notice("The archive imparts the arcyne secrets of the previous Minister. I feel a thrum of latent power."))
 
 /datum/ministry/physician
 	name = "Physician Ministry"

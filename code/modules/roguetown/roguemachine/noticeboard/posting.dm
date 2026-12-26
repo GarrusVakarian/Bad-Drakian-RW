@@ -91,16 +91,27 @@
 /proc/noticeboard_broadcast_post_change(mob/excluding, datum/noticeboard_posting/new_post)
 	var/turf/excluding_turf = excluding ? get_turf(excluding) : null
 	var/announcement
+	var/list/notified
+	var/alert_range = DEFAULT_MESSAGE_RANGE * 2
 	if(new_post)
+		notified = list()
 		var/posting_kind = new_post.tier == POSTING_TIER_LISTING ? "standing listing" : "notice"
 		announcement = span_boldnotice("A zad delivers a new [posting_kind] to the board. “[html_encode(new_post.title)]” is ready to read.")
 	for(var/obj/structure/roguemachine/noticeboard/board in SSroguemachine.noticeboards)
 		board.update_icon()
 		SStgui.update_uis(board)
-		if(!announcement || (excluding_turf && get_dist(board, excluding_turf) <= 1))
+		if(!announcement)
+			continue
+		var/turf/origin = get_turf(board)
+		if(!origin || (excluding_turf && excluding_turf.z == origin.z && get_dist(origin, excluding_turf) <= 1))
 			continue
 		playsound(board, 'sound/ambience/noises/birds (7).ogg', 50, FALSE, -1)
-		// Nearby players can receive delivery alerts through walls.
-		for(var/mob/recipient in get_hearers_in_range(DEFAULT_MESSAGE_RANGE, board, RECURSIVE_CONTENTS_CLIENT_MOBS))
-			if(recipient.see_invisible >= board.invisibility)
+		// Walls and floors don't block alerts. Only follow links within this map.
+		for(var/turf/center in list(origin, GET_TURF_ABOVE(origin), GET_TURF_BELOW(origin)))
+			if(!SSspatial_grid.any_client_in_range(center, alert_range))
+				continue
+			for(var/mob/recipient in get_hearers_in_range(alert_range, center, RECURSIVE_CONTENTS_CLIENT_MOBS))
+				if(notified[recipient] || recipient.see_invisible < board.invisibility)
+					continue
+				notified[recipient] = TRUE
 				recipient.show_message(announcement, MSG_VISUAL)

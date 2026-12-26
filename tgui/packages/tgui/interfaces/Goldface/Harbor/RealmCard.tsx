@@ -84,8 +84,9 @@ export const GoodPill = (props: {
   tooltipParts.push(rare ? 'Sometimes' : 'Always');
   if (addedOnly) tooltipParts.push('introduced by an event');
   if (delta > 0) tooltipParts.push(`boosted by ${delta} event${delta > 1 ? 's' : ''}`);
-  if (delta < 0)
+  if (delta < 0) {
     tooltipParts.push(`suppressed by ${-delta} event${-delta > 1 ? 's' : ''}`);
+  }
   if (removed) tooltipParts.push('removed by an event');
   return (
     <span

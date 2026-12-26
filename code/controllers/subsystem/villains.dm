@@ -49,6 +49,7 @@
 		return
 	var/list/dat = list()
 
+	// Greater villains are hidden from players like their round modifiers; queueable (lesser) villains show their slots
 	if(!SSgamemode.modifiers_rolled)
 		dat += "Wait."
 	else

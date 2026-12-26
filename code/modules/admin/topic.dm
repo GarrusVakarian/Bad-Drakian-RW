@@ -1523,6 +1523,11 @@
 			return
 		usr.client.check_antagonists()
 
+	else if(href_list["brigand_goal"])
+		if(!check_rights(R_ADMIN))
+			return
+		GLOB.bandit_goal_view.ui_interact(usr)
+
 	else if(href_list["check_hunted_targets"])
 		if(!check_rights(R_BAN))
 			return
@@ -1735,6 +1740,15 @@
 		M.adjust_triumphs(amt2change, FALSE, raisin)
 		message_admins("[usr.key] adjusted [M.key]'s triumphs by [amt2change] with [!raisin ? "no reason given" : "reason: [raisin]"].")
 		log_admin("[usr.key] adjusted [M.key]'s triumphs by [amt2change] with [!raisin ? "no reason given" : "reason: [raisin]"].")
+
+	else if(href_list["rolebankey"])
+		if(!check_rights(R_BAN))
+			return
+		var/client/target_client = GLOB.directory[href_list["rolebankey"]]
+		if(!target_client)
+			to_chat(usr, span_warning("That player is no longer available."))
+			return
+		ban_panel(target_client.key, target_client.address, target_client.computer_id)
 
 	else if(href_list["newbankey"])
 		var/player_key = href_list["newbankey"]

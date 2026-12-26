@@ -712,7 +712,7 @@ GLOBAL_LIST_INIT(ballmer_windows_me_msg, list("Yo man, what if, we like, uh, put
 	var/datum/status_effect/incapacitating/sleeping/sleep_status = IsSleeping()
 	if(sleep_status)
 		SEND_SIGNAL(src, COMSIG_CARBON_HANDLE_SLEEP)
-		var/can_heal_critical_wounds = HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_DEATHLESS) || HAS_TRAIT(src, TRAIT_ZOMBIE_IMMUNE)
+		var/can_heal_critical_wounds = HAS_TRAIT(src, TRAIT_NOBREATH) || HAS_TRAIT(src, TRAIT_DEATHLESS) || HAS_TRAIT_NOT_FROM(src, TRAIT_ZOMBIE_IMMUNE, TRAIT_NECRAS_VOW)
 		var/sleepy_mod = 0.5
 		var/const/tree_comfort = 1.6
 		var/obj/structure/bed/rogue/sleep_bed

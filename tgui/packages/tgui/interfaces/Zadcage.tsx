@@ -79,7 +79,7 @@ export const Zadcage = () => {
     <Window title="Zadcage" width={480} height={560} theme="parchment">
       <Window.Content scrollable>
         <div style={pageStyle}>
-          <button style={helpButtonStyle} onClick={() => act('help')}>
+          <button type="button" style={helpButtonStyle} onClick={() => act('help')}>
             ?
           </button>
           <div style={titleStyle}>Zadcage</div>

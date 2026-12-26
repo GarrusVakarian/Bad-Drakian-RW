@@ -140,7 +140,7 @@
 			preview_state = "bigdog"
 		if(/mob/living/simple_animal/pet/familiar/magicat)
 			preview_state = "cat"
-			preview_icon = 'icons/roguetown/topadd/takyon/Cat.dmi'
+			preview_icon = 'icons/mob/pets.dmi'
 		if(/mob/living/simple_animal/pet/familiar/sprite)
 			preview_state = "sprite"
 			preview_icon = 'icons/roguetown/mob/ochre_familiars.dmi'

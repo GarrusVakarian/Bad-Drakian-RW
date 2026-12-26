@@ -348,7 +348,7 @@
 	invocation_type = "whisper" //can be none, whisper, emote and shout
 	miracle = TRUE
 	devotion_cost = 20
-	var/beast_tameable_factions = list("saiga", "chickens", "cows", "goats", "wolfs", "spiders")
+	var/beast_tameable_factions = list("saiga", "chickens", "cows", "goats", "wolfs", "spiders", "bears", "rats")
 	var/charge_regen_elapsed = 0
 	var/empty_refill_elapsed = 0
 	var/empty_refill_active = FALSE
@@ -389,6 +389,9 @@
 	return TRUE
 
 /obj/effect/proc_holder/spell/targeted/beasttame/InterceptClickOn(mob/living/caller, params, atom/target)
+	var/list/modifiers = params2list(params)
+	if(!modifiers["middle"])
+		return FALSE
 	. = ..()
 	if(.)
 		return TRUE
@@ -908,7 +911,7 @@
 	// For old-style AI mobs, clear the enemies list, lose current target, and set
 	// non-aggressive so the dryad doesn't re-acquire an enemy mid-transit.
 	D.clear_enemies()
-	D.target = null
+	D.set_pursuit_target(null)
 	D.LoseTarget()
 	D.aggressive = FALSE
 	D.Goto(target_turf, D.move_to_delay, 1)
@@ -961,7 +964,7 @@
 		if("goto")
 			D.follow_target = null
 			D.clear_enemies()
-			D.target = null
+			D.set_pursuit_target(null)
 			D.LoseTarget()
 			D.guard_turf = target_location
 			walk(D, 0)
@@ -971,7 +974,7 @@
 			to_chat(caster, span_notice("[D.name] moves to guard that position."))
 		if("follow")
 			D.clear_enemies()
-			D.target = null
+			D.set_pursuit_target(null)
 			D.LoseTarget()
 			D.lastattacker_weakref = null
 			D.ignore_owner_defense_until = world.time + 2 SECONDS
@@ -987,8 +990,9 @@
 			D.follow_target = null
 			D.guard_turf = null
 			walk(D, 0)
-			D.enemies = list(target)
-			D.target = target
+			D.clear_enemies()
+			D.add_enemy(target)
+			D.set_pursuit_target(target)
 			D.aggressive = FALSE
 			if("neutral" in D.faction)
 				D.faction -= "neutral"
@@ -1006,7 +1010,7 @@
 				D.follow_target = caster
 				D.guard_turf = null
 				D.clear_enemies()
-				D.target = null
+				D.set_pursuit_target(null)
 				D.LoseTarget()
 				D.lastattacker_weakref = null
 				D.ignore_owner_defense_until = world.time + 2 SECONDS
@@ -1018,7 +1022,7 @@
 			// Clicking an ally — send dryad to their tile as a guard position.
 			D.follow_target = null
 			D.clear_enemies()
-			D.target = null
+			D.set_pursuit_target(null)
 			D.LoseTarget()
 			D.guard_turf = get_turf(target)
 			walk(D, 0)
@@ -1066,4 +1070,3 @@
 		qdel(seed)
 		return
 	to_chat(H, span_notice("A [seed.name] materialises in my hand, thrumming with the Treefather's life."))
-

@@ -895,7 +895,10 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 		if(advclass_path)
 			var/datum/advclass/adv_for_title = new advclass_path()
 			H.advjob = adv_for_title.name
+		else if(H.advjob == "Harlequin" || H.advjob == "Heartfeltian Jester")
+			H.advjob = null
 	
+	H.update_flip_verb()
 	to_chat(H, span_notice("Full job loadout applied! Stats, skills, and traits have been configured."))
 	message_admins("[key_name_admin(usr)] applied full job loadout [actual_outfit] to [ADMIN_LOOKUPFLW(H)].")
 	log_admin("[key_name(usr)] applied full job loadout [actual_outfit] to [key_name(H)].")
@@ -1166,11 +1169,14 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 			// For jobs with advjob_examine = TRUE, set H.advjob to the appropriate title
 			if(job_datum.advjob_examine)
 				H.advjob = title
+			else if(H.advjob == "Harlequin" || H.advjob == "Heartfeltian Jester")
+				H.advjob = null
 			// Get display title if available
 			var/display_title = job_datum.display_title || title
 			to_chat(H, span_notice("Examine title set to: [display_title]"))
 			message_admins("[key_name_admin(usr)] set examine title for [ADMIN_LOOKUPFLW(H)] to [display_title].")
 			log_admin("[key_name(usr)] set examine title for [key_name(H)] to [display_title].")
+	H.update_flip_verb()
 
 /client/proc/clean_slate_mob(mob/living/carbon/human/H)
 	if(!ishuman(H))
@@ -1218,6 +1224,7 @@ GLOBAL_LIST_EMPTY(loadout_selected_advclasses)
 	// Clear job and advjob to remove examine title
 	H.job = null
 	H.advjob = null
+	H.update_flip_verb()
 	
 	// Don't clear selected job - let it persist for reapplication
 	

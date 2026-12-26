@@ -1551,7 +1551,7 @@
 	desc = "This sword's creation took a riddle in its own making. A great sacrifice was made for a blade of perfect quality."
 	icon = 'icons/roguetown/weapons/swords64.dmi'
 	icon_state = "malumflamberge"
-	max_integrity = 240
+	max_integrity = 777
 	max_blade_int = 240
 	wdefense = 7 //Same stats as Ravox
 
