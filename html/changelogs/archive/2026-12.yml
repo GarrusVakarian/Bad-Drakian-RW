@@ -2040,3 +2040,8 @@
       dragons on wanted posters, in the credits and in round-end stats.
   - rscadd: Player familiars now appear in the credits if they haven't already been
       credited for an earlier character.
+  - admin: Added Show Storyteller/Migrant to admin preferences. Turn it off to hide
+      storyteller, scheduled event and migrant wave notices while playing.
+  - qol: Added the Arcyne Silver Dagger recipe to the Encyclopedia's Magic section
+      and The Magister's Grimoire. Clarified the crafting instructions in the Enchanting
+      guide.
