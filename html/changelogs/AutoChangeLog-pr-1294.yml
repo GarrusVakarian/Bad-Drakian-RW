@@ -1,0 +1,9 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Examine the Engineer's Launcher or bronze grappler and expand Mechanics for instructions."
+  - qol: "Mechanics now explains rotational power, stress costs, gear ratios, machine placement and powered cart rails."
+  - qol: "Auto anvil Mechanics explains how to operate it. Expert engineers and above can see both control sequences."
+  - qol: "Examine installed cogwheels and gearboxes to see their current RPM without opening Mechanics."
+  - bugfix: "The Engineer's Launcher warns you when you try to load food, sealed vessels, empty containers or zig boxes."
+  - bugfix: "Loading a quiver can no longer trap another item inside the launcher. Locking the launcher or changing its load cancels a pending unload."
