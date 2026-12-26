@@ -22,6 +22,12 @@
 	register_to_availability_signals()
 	UpdateButtonIcon()
 
+/datum/action/coven/Remove(mob/removed_from)
+	if(datum_flags & PROCESSING_FAST)
+		STOP_PROCESSING(SSfastprocess, src)
+	button.update_maptext(0)
+	return ..()
+
 /datum/action/coven/Destroy()
 	. = ..()
 	if(coven?.coven_action == src)
@@ -70,19 +76,50 @@
 		desc = coven.current_power.desc
 		button.desc = desc
 		button_icon_state = coven.icon_state
-		background_icon_state = "[initial(background_icon_state)][active]"
-		button.icon_state = background_icon_state
 		overlay_state = "[coven.level_casting]"
 	else
 		button_icon_state = initial(button_icon_state)
-		background_icon_state = "[initial(background_icon_state)][active]"
-		button.icon_state = background_icon_state
 		overlay_state = initial(overlay_state)
+	// A power can deactivate on its own, or remain active while another rank is selected.
+	var/show_active = targeting || coven?.current_power?.active
+	background_icon_state = "[initial(background_icon_state)][show_active]"
+	button.icon_state = background_icon_state
 	ApplyIcon(button, TRUE)
 	button.color = owner?.hud_used?.action_buttons_rearranging ? button.rearrange_tint(owner.hud_used) : null
 
-	if(!IsAvailable())
-		button.update_maptext(coven.current_power.get_cooldown())
+	update_cooldown_display()
+
+/datum/action/coven/process()
+	update_cooldown_display()
+
+/datum/action/coven/proc/update_cooldown_display()
+	var/remaining = get_display_cooldown()
+	button.update_maptext(remaining)
+	if(remaining > 0)
+		START_PROCESSING(SSfastprocess, src)
+	else if(datum_flags & PROCESSING_FAST)
+		STOP_PROCESSING(SSfastprocess, src)
+
+/datum/action/coven/proc/get_display_cooldown()
+	var/datum/coven_power/selected_power = coven?.current_power
+	if(!owner?.client || !selected_power)
+		return 0
+	if(selected_power.active && (selected_power.toggled || selected_power.cancelable))
+		return 0
+
+	var/remaining = selected_power.get_cooldown()
+	if(!length(selected_power.grouped_powers))
+		return remaining
+
+	// Grouped ranks share a lockout, but only the rank used owns the timer.
+	for(var/datum/coven_power/other_power in coven.known_powers)
+		if(other_power == selected_power || !(other_power.type in selected_power.grouped_powers))
+			continue
+		// Switching away from an active toggle can take precedence over the timer.
+		if(other_power.active && selected_power.can_activate_untargeted())
+			return 0
+		remaining = max(remaining, other_power.get_cooldown())
+	return remaining
 
 /datum/action/coven/IsAvailable()
 	return coven.current_power.can_activate_untargeted()
