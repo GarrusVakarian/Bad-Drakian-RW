@@ -1791,6 +1791,7 @@
   - rscadd: Witch hat compat for Penumbral Stalker.
   - balance: Familiars can now wear head items.
   - code_imp: Penumbral Stalker now points to new DMI.
+  - bugfix: Abyssor prophecies no longer broken by accents.
   _Rarity:
   - qol: Typing bubbles now have a minimum size, making them easier to see on Seelie
       and other small characters.
@@ -1807,6 +1808,7 @@
   - admin: Fixed ckey visibility in masked POV logs.
   - admin: Aghost can now see real names when bypassing Masked Examine.
   - admin: Fixed the Role Ban Panel link in player options.
+  - admin: Admins can now send PMs and ticket replies without the bwoink sound. Boo!
   mypingishuge:
   - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
       a stool in its old spot on Neuhill and Smollhill.
@@ -2034,3 +2036,7 @@
       for previously quoted keys.
   - qol: Bronze lampterns now cast a warm brass glow.
   - balance: Forester Wardens now start with iron-tier weapons instead of steel.
+  - bugfix: Fixed missing or cropped portraits for gnolls, werewolves, familiars and
+      dragons on wanted posters, in the credits and in round-end stats.
+  - rscadd: Player familiars now appear in the credits if they haven't already been
+      credited for an earlier character.
