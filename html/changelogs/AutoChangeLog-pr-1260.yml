@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "The Rosewall no longer hides a gathering just because you or someone nearby is close to it."

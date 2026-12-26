@@ -1776,3 +1776,7 @@
   mypingishuge:
   - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
       a stool in its old spot on Neuhill and Smollhill.
+  - bugfix: The Rosewall no longer hides a gathering just because you or someone nearby
+      is close to it.
+  - qol: Ctrl+Shift+click now tells you when a nearby character has disabled ERP Panel
+      Interactions, just like dragging yourself onto them.
