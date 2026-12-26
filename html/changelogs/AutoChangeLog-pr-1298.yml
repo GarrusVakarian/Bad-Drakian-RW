@@ -1,0 +1,7 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "You can throw someone who has you in a tight grip to break free."
+  - balance: "(WeNeedMorePhoron) Taking brute or burn damage interrupts climbing, including ladder travel. Hand grabs prevent climbing and interrupt climbs in progress. Both rules apply to riders and mounts."
+  - balance: "Woodwalkers move more slowly across unsupported treetop leaves."
+  - bugfix: "Moving directly between slowing surfaces applies the new terrain’s movement delay."
