@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Vanguard Archers, Footmen, Catchpoles and Fusiliers now start with their iron chain coifs."
