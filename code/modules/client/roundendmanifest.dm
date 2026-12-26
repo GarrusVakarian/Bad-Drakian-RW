@@ -242,7 +242,9 @@
 /mob/living/carbon/human/species/familiar/proc/familiar_portrait_body()
 	var/image/sprite = image(familiar_icon_file, icon_state = familiar_icon_state, dir = SOUTH)
 	sprite.color = atom_colours?[FIXED_COLOUR_PRIORITY]
-	return getFlatIcon(sprite, SOUTH, no_anim = TRUE)
+	// Some DMIs also store a movement frame. HTML displays both frames as one tall PNG.
+	var/icon/body = getFlatIcon(sprite, SOUTH, no_anim = TRUE)
+	return body ? icon(body, "", SOUTH, 1, FALSE) : null
 
 /proc/fit_familiar_portrait(icon/body)
 	if(!body)
