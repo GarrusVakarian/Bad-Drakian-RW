@@ -217,7 +217,7 @@
 
 /datum/book_entry/racial_features/elf/inner_book_html(mob/user)
 	return {"
-		<h2>Woodwalker</h2><p>You move through wilderness vegetation with fewer disturbances. Tree-climbing is faster and gives more experience, you can walk on treetop leaves without falling through, gain double harvests from herb bushes and swampweed, and branches and loose thorns won’t trigger ambushes while walking.</p>
+		<h2>Woodwalker</h2><p>You move through wilderness vegetation with fewer disturbances. Tree-climbing is faster and gives more experience. You can cross unsupported leaves slowly without falling through. You gain double harvests from herb bushes and swampweed, and branches and loose thorns won’t trigger ambushes while walking.</p>
 	"}
 
 /datum/book_entry/racial_features/dark_elf
