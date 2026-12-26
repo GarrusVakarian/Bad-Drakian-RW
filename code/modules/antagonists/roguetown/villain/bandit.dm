@@ -110,8 +110,8 @@
 		return "[.]."
 	var/tier_triumphs = SSmapping.retainer.bandit_hoard_tier_triumphs()
 	if(paid_as_top_offerer())
-		return "[.], earned [tier_triumphs] triumphs, and earned the favour of Matthios! (+[BANDIT_TOP_OFFERER_TRIUMPHS] triumphs)"
-	return "[.], and they have earned [tier_triumphs] triumphs."
+		return "[.], earned [tier_triumphs] triumph, and earned the favour of Matthios! (+[BANDIT_TOP_OFFERER_TRIUMPHS] triumph)"
+	return "[.], and they have earned [tier_triumphs] triumph."
 
 /datum/antagonist/bandit/proc/gold_if_top_offerer(text)
 	return paid_as_top_offerer() ? "<font color='#e6b422'>[text]</font>" : text
@@ -240,8 +240,9 @@ GLOBAL_DATUM_INIT(bandit_goal_view, /datum/bandit_goal_view, new)
 /datum/bandit_goal_view/ui_data(mob/user)
 	var/list/goals = list()
 	for(var/datum/objective/bandit_hoard/tier as anything in GLOB.bandit_hoard_tiers)
+		var/reward = initial(tier.target_amount) == BANDIT_HOARD_SMALL ? "[initial(tier.triumph_count)] TRI each, +[BANDIT_TOP_OFFERER_TRIUMPHS] TRI for top contributors" : "no additional TRI"
 		goals += list(list(
-			"text" = "[initial(tier.tier_name)]: [initial(tier.target_amount)] mammons ([initial(tier.triumph_count)] triumphs each)",
+			"text" = "[initial(tier.tier_name)]: [initial(tier.target_amount)] mammons ([reward])",
 			"completed" = SSmapping.retainer.bandit_contribute >= initial(tier.target_amount),
 		))
 	var/list/bandits = list()
