@@ -72,20 +72,6 @@
 	for(var/modifier_type as anything in package)
 		active_modifiers += new modifier_type
 
-	// Chaos rounds always have bandits: if none rolled, the smallest band this chaos level allows is added on top of the budget.
-	// Adventure (level 0) is skipped, as its vote promises no villains.
-	var/static/list/bandit_modifiers = list(/datum/round_modifier/low_bandits, /datum/round_modifier/medium_bandits, /datum/round_modifier/high_bandits)
-	var/has_bandits = FALSE
-	for(var/datum/round_modifier/M in active_modifiers)
-		if(M.type in bandit_modifiers)
-			has_bandits = TRUE
-			break
-	if(!has_bandits && level > 0)
-		if(level >= 3)
-			active_modifiers += new /datum/round_modifier/medium_bandits
-		else
-			active_modifiers += new /datum/round_modifier/low_bandits
-
 	var/list/slots = list()
 	var/datum/forecast/forecast = SSParticleWeather?.selected_forecast
 
