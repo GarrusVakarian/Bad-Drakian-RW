@@ -1,4 +1,6 @@
 import {
+  type ComponentProps,
+  type ComponentType,
   Fragment,
   useEffect,
   useLayoutEffect,
@@ -443,6 +445,11 @@ export const ListInputModal = (props) => {
   );
 };
 
+// Button forwards focus events to its div, but its declared props omit onFocus.
+const ListButton: ComponentType<
+  ComponentProps<typeof Button> & Pick<ComponentProps<'div'>, 'onFocus'>
+> = Button;
+
 /**
  * Displays the list of selectable items.
  * If a search query is provided, filters the items.
@@ -485,7 +492,7 @@ const ListDisplay = (props) => {
         const thumbnail = optionDetails[item]?.thumbnail;
         const key = onSubmit ? item : index;
         const button = (
-          <Button
+          <ListButton
             className={classes([
               onSubmit
                 ? 'candystripe ListInput__StashRow'
@@ -558,7 +565,7 @@ const ListDisplay = (props) => {
             ) : (
               item.replace(/^\w/, (c) => c.toUpperCase())
             )}
-          </Button>
+          </ListButton>
         );
         if (
           !group ||

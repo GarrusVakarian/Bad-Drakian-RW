@@ -1,4 +1,3 @@
-import type { EconomicEvent, GoodCatalogEntry } from './types';
 import {
   cardStyle,
   FONT_BODY,
@@ -8,6 +7,7 @@ import {
   SEAL_RED,
   sectionHeaderStyle,
 } from '../common/parchment';
+import type { EconomicEvent, GoodCatalogEntry } from './types';
 
 export const EventsBanner = (props: {
   events: EconomicEvent[];

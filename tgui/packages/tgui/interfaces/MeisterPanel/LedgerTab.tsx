@@ -5,9 +5,9 @@ import {
   fieldLabelStyle,
   fieldRowStyle,
   fieldValueStyle,
-  inkButtonStyle,
   INK_FAINT,
   INK_SOFT,
+  inkButtonStyle,
   SEAL_RED,
   sectionHeaderStyle,
 } from '../common/parchment';
@@ -102,6 +102,7 @@ export const LedgerTab = ({ data, act }: TabProps) => {
                 style={{ width: '80px', padding: '2px 4px' }}
               />
               <button
+                type="button"
                 style={inkButtonStyle()}
                 onClick={() => {
                   act('repay_indenture', {

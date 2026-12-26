@@ -223,6 +223,7 @@ type ContentProps = Partial<{
   vertical: boolean;
 }> &
   ComponentProps<typeof Box> &
+  Pick<ComponentProps<'div'>, 'onKeyDownCapture'> &
   PropsWithChildren;
 
 const WindowContent = (props: ContentProps) => {
