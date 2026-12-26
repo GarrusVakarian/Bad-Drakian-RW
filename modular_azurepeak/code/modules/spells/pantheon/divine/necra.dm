@@ -222,6 +222,9 @@
 		if(choice != "Yes")
 			to_chat(user, span_notice("They declined."))
 			return TRUE
+		if(QDELETED(H) || H.is_risen_deadite())
+			revert_cast()
+			return FALSE
 		user.visible_message(span_warning("[user] grants [H] the blessing of their promise."))
 		to_chat(H, span_warning("I have committed. There is no going back."))
 		H.apply_status_effect(/datum/status_effect/buff/necras_vow)
@@ -247,6 +250,12 @@
 	if (!filter)
 		owner.add_filter(NECRAVOW_FILTER, 2, list("type" = "outline", "color" = outline_colour, "alpha" = 200, "size" = 1))
 	ADD_TRAIT(owner, TRAIT_NECRAS_VOW, TRAIT_MIRACLE)
+	// The pledge survives death. Clear both the timed infection and any pending rise.
+	ADD_TRAIT(owner, TRAIT_ZOMBIE_IMMUNE, TRAIT_NECRAS_VOW)
+	owner.remove_status_effect(/datum/status_effect/zombie_infection)
+	var/mob/living/carbon/body = owner
+	if(istype(body) && !body.is_risen_deadite())
+		cancel_deadite_rise(body)
 	owner.rot_type = null
 	to_chat(owner, span_warning("My limbs feel more alive than ever... I feel whole..."))
 
