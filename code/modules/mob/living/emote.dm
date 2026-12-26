@@ -8,6 +8,12 @@
 	key_third_person = "blushes"
 	message = "blushes."
 
+/mob/living/carbon/human/verb/emote_blush()
+	set name = "Blush"
+	set category = "Emotes"
+
+	emote("blush", intentional = TRUE)
+
 /datum/emote/living/carbon/human/strip
 	key = "strip"
 	mob_type_allowed_typecache = /mob/living/carbon/human
@@ -171,6 +177,12 @@
 	emote_type = EMOTE_AUDIBLE
 	show_runechat = FALSE
 
+/mob/living/carbon/human/verb/emote_collapse()
+	set name = "Collapse"
+	set category = "Emotes"
+
+	emote("collapse", intentional = TRUE)
+
 /datum/emote/living/collapse/run_emote(mob/user, params, type_override, intentional)
 	. = ..()
 	if(. && isliving(user))
@@ -296,8 +308,13 @@
 	restraint_check = TRUE
 	var/wing_time = 20
 
-/datum/emote/living/carbon/human/flap/can_run_emote(mob/user, status_check = TRUE , intentional)
-	return FALSE
+/datum/emote/living/flap/can_run_emote(mob/user, status_check = TRUE, intentional = FALSE)
+	if(!..())
+		return FALSE
+	if(!ishuman(user))
+		return TRUE
+	var/mob/living/carbon/human/H = user
+	return !!H.getorganslot(ORGAN_SLOT_WINGS)
 
 /datum/emote/living/flap/aflap
 	key = "aflap"
@@ -306,9 +323,6 @@
 	sound = 'sound/foley/footsteps/flight_sounds/wingflap2.ogg'
 	restraint_check = TRUE
 	wing_time = 10
-
-/datum/emote/living/carbon/human/aflap/can_run_emote(mob/user, status_check = TRUE , intentional)
-	return FALSE
 
 /datum/emote/living/frown
 	key = "frown"
@@ -868,6 +882,12 @@
 	message = "stares blankly."
 	message_param = "looks at %t."
 
+/mob/living/carbon/human/verb/emote_look()
+	set name = "Look"
+	set category = "Emotes"
+
+	emote("look", intentional = TRUE)
+
 /datum/emote/living/nod
 	key = "nod"
 	key_third_person = "nods"
@@ -906,6 +926,12 @@
 	message = "pouts."
 	emote_type = EMOTE_AUDIBLE
 	show_runechat = FALSE
+
+/mob/living/carbon/human/verb/emote_pout()
+	set name = "Pout"
+	set category = "Emotes"
+
+	emote("pout", intentional = TRUE)
 
 /datum/emote/living/scream
 	key = "scream"
@@ -1161,6 +1187,12 @@
 	emote_type = EMOTE_AUDIBLE
 	show_runechat = FALSE
 
+/mob/living/carbon/human/verb/emote_scowl()
+	set name = "Scowl"
+	set category = "Emotes"
+
+	emote("scowl", intentional = TRUE)
+
 /datum/emote/living/shakehead
 	key = "shakehead"
 	key_third_person = "shakeshead"
@@ -1222,6 +1254,23 @@
 	if(.)
 		user.spin(4, 1)
 
+/mob/living/carbon/human/proc/has_flip_role()
+	return job == "Jester" || advjob == "Harlequin" || advjob == "Heartfeltian Jester"
+
+/mob/living/carbon/human/proc/update_flip_verb()
+	var/flip = /mob/living/carbon/human/proc/emote_flip
+	if(has_flip_role())
+		if(!(flip in verbs))
+			add_verb(src, flip)
+	else if(flip in verbs)
+		remove_verb(src, flip)
+
+/mob/living/carbon/human/proc/emote_flip()
+	set name = "Do a Flip"
+	set category = "Emotes"
+
+	emote("flip", intentional = TRUE)
+
 /datum/emote/flip
 	key = "flip"
 	key_third_person = "flips"
@@ -1233,7 +1282,7 @@
 	if(!..())
 		return FALSE
 	var/mob/living/carbon/human/flipper = user
-	if(flipper.job != "Jester" && flipper.advjob != "Harlequin" && flipper.advjob != "Heartfeltian Jester")
+	if(!flipper.has_flip_role())
 		return FALSE
 	if(!status_check)
 		return TRUE
@@ -1371,13 +1420,25 @@
 	emote_type = EMOTE_AUDIBLE
 	show_runechat = FALSE
 
+/mob/living/carbon/human/verb/emote_sneeze()
+	set name = "Sneeze"
+	set category = "Noises"
+
+	emote("sneeze", intentional = TRUE)
+
 /datum/emote/living/hmph
 	key = "hmph"
 	key_third_person = "hmphs"
 	message = "hmphs."
-	message_muffled = "makes a muffled sneeze."
+	message_muffled = "makes a muffled hmph."
 	emote_type = EMOTE_AUDIBLE
 	show_runechat = TRUE
+
+/mob/living/carbon/human/verb/emote_hmph()
+	set name = "Hmph"
+	set category = "Noises"
+
+	emote("hmph", intentional = TRUE)
 
 /datum/emote/living/shh
 	key = "shh"
@@ -1398,6 +1459,12 @@
 	key_third_person = "smugs"
 	message = "grins smugly."
 
+/mob/living/carbon/human/verb/emote_smug()
+	set name = "Smug"
+	set category = "Emotes"
+
+	emote("smug", intentional = TRUE)
+
 /datum/emote/living/sniff
 	key = "sniff"
 	key_third_person = "sniffs"
@@ -1415,42 +1482,91 @@
 	snd_range = -4
 	show_runechat = FALSE
 
+/mob/living/carbon/human/verb/emote_snore()
+	set name = "Snore"
+	set category = "Noises"
+
+	emote("snore", intentional = TRUE)
+
 /datum/emote/living/stare
 	key = "stare"
 	key_third_person = "stares"
 	message = "stares."
 	message_param = "stares at %t."
 
+/mob/living/carbon/human/verb/emote_stare()
+	set name = "Stare"
+	set category = "Emotes"
+
+	emote("stare", intentional = TRUE)
+
 /datum/emote/living/strech
 	key = "stretch"
 	key_third_person = "stretches"
 	message = "stretches their arms."
+
+/mob/living/carbon/human/verb/emote_stretch()
+	set name = "Stretch"
+	set category = "Emotes"
+
+	emote("stretch", intentional = TRUE)
 
 /datum/emote/living/sulk
 	key = "sulk"
 	key_third_person = "sulks"
 	message = "sulks down sadly."
 
+/mob/living/carbon/human/verb/emote_sulk()
+	set name = "Sulk"
+	set category = "Emotes"
+
+	emote("sulk", intentional = TRUE)
+
 /datum/emote/living/sway
 	key = "sway"
 	key_third_person = "sways"
 	message = "sways around dizzily."
+
+/mob/living/carbon/human/verb/emote_sway()
+	set name = "Sway"
+	set category = "Emotes"
+
+	emote("sway", intentional = TRUE)
 
 /datum/emote/living/tremble
 	key = "tremble"
 	key_third_person = "trembles"
 	message = "trembles in fear!"
 
+/mob/living/carbon/human/verb/emote_tremble()
+	set name = "Tremble"
+	set category = "Emotes"
+
+	emote("tremble", intentional = TRUE)
+
 /datum/emote/living/twitch
 	key = "twitch"
 	key_third_person = "twitches"
 	message = "twitches violently."
 
+/mob/living/carbon/human/verb/emote_twitch()
+	set name = "Twitch"
+	set category = "Emotes"
+
+	emote("twitch", intentional = TRUE)
+
 /datum/emote/living/twitch_s
-	key = "twitch_s"
+	key = "stwitch"
+	key_third_person = "twitch_s" // Legacy key used by automatic reactions.
 	message = "twitches."
 	stat_allowed = UNCONSCIOUS
 	mob_type_ignore_stat_typecache = list(/mob/living/carbon/human)
+
+/mob/living/carbon/human/verb/emote_twitch_s()
+	set name = "Subtle Twitch"
+	set category = "Emotes"
+
+	emote("stwitch", intentional = TRUE)
 
 /datum/emote/living/warcry
 	key = "warcry"
@@ -1476,6 +1592,12 @@
 	key_third_person = "waves"
 	message = "waves."
 
+/mob/living/carbon/human/verb/emote_wave()
+	set name = "Wave"
+	set category = "Emotes"
+
+	emote("wave", intentional = TRUE)
+
 /datum/emote/living/whimper
 	key = "whimper"
 	key_third_person = "whimpers"
@@ -1495,6 +1617,12 @@
 	key = "wsmile"
 	key_third_person = "wsmiles"
 	message = "smiles weakly."
+
+/mob/living/carbon/human/verb/emote_wsmile()
+	set name = "Weak Smile"
+	set category = "Emotes"
+
+	emote("wsmile", intentional = TRUE)
 
 /datum/emote/living/yawn
 	key = "yawn"
@@ -1691,6 +1819,7 @@
 	return TRUE
 
 /mob/living/carbon/human/proc/update_tongue_noise_verbs()
+	update_wing_verbs()
 	var/static/list/all_tongue_noise_verbs = list(
 		/mob/living/carbon/human/verb/emote_gnash,
 		/mob/living/carbon/human/verb/emote_lizard_bellow,

@@ -51,6 +51,15 @@
 	gradient_appearance.color = gradient_color
 	standing.overlays += gradient_appearance
 
+/obj/item/organ/wings/set_accessory_type(new_accessory_type, colors)
+	var/old_type = accessory_type
+	. = ..()
+	if(old_type != accessory_type && ishuman(owner))
+		var/mob/living/carbon/human/H = owner
+		if((H.wings_held_open || H.wings_force_open) && !H.can_hold_wings_open())
+			H.set_wings_held_open(FALSE)
+		H.update_wing_verbs()
+
 /obj/item/organ/wings/Insert(mob/living/carbon/M, special = FALSE, drop_if_replaced = TRUE)
 	. = ..()
 	if(ishuman(M))
@@ -61,7 +70,7 @@
 /obj/item/organ/wings/Remove(mob/living/carbon/M, special = FALSE, drop_if_replaced = TRUE)
 	if(ishuman(M))
 		var/mob/living/carbon/human/H = M
-		if(H.wings_held_open)
+		if(H.wings_held_open || H.wings_force_open)
 			H.set_wings_held_open(FALSE)
 	. = ..()
 	if(ishuman(M))

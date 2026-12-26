@@ -105,6 +105,7 @@
 	post_equip(H)
 
 	H.advjob = name
+	H.update_flip_verb()
 
 	var/turf/TU = get_turf(H)
 	if(TU)
