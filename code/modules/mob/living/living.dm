@@ -1011,6 +1011,8 @@
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
 				C.grippedby(src, show_balloon = FALSE)
+				if(QDELETED(O) || (target != src && pulling != target))
+					return FALSE
 			if(!supress_message)
 				send_pull_message(target)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, used_limb)
@@ -1034,6 +1036,8 @@
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
 				target.grippedby(src, show_balloon = FALSE)
+				if(QDELETED(O) || (target != src && pulling != target))
+					return FALSE
 			if(!supress_message)
 				send_pull_message(target)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, zone_selected)
@@ -1974,6 +1978,9 @@
 		resist_chance += (STACON - (agg_grab ? L.STASTR : L.STAWIL)) * 5
 	resist_chance *= combat_modifier
 	resist_chance = clamp(resist_chance, 5, 95)
+	if(!L.compliance && badluck(7))
+		badluckmessage(src, !freeresist)
+		return FALSE
 
 	if(L.compliance)
 		resist_chance = 100
