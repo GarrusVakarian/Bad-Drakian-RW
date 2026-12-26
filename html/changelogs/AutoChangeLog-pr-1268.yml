@@ -1,7 +1,0 @@
-author: "Protabs"
-delete-after: True
-changes:
-  - rscadd: "New directional head offsets."
-  - rscadd: "Witch hat compat for Penumbral Stalker."
-  - balance: "Familiars can now wear head items."
-  - code_imp: "Penumbral Stalker now points to new DMI."

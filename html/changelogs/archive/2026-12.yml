@@ -1781,6 +1781,11 @@
   JackSage:
   - rscadd: Reworded gnolls starting text to encourage prolonged bloodshed and domination
       over quick easy kills.
+  Protabs:
+  - rscadd: New directional head offsets.
+  - rscadd: Witch hat compat for Penumbral Stalker.
+  - balance: Familiars can now wear head items.
+  - code_imp: Penumbral Stalker now points to new DMI.
   _Rarity:
   - qol: Typing bubbles now have a minimum size, making them easier to see on Seelie
       and other small characters.
