@@ -1814,6 +1814,9 @@
   - bugfix: Restored Vampyres, Vampyre Lord, Assassins and Dreamwalker to Chaos voting.
   - bugfix: Fixed large swords displaying upside down on characters' backs and in
       the inventory HUD.
+  - bugfix: Fixed stuck cooldown counters and incorrect hotbar icons for spells, miracles
+      and vampire powers.
+  - bugfix: Fixed Tame Beast charges and added its missing cooldown countdown.
   mypingishuge:
   - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
       a stool in its old spot on Neuhill and Smollhill.
