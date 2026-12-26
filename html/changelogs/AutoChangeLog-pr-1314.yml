@@ -1,0 +1,5 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - balance: "Bandits are now determined through Chaos voting, with 1–3 slots depending on the selected modifier."
+  - bugfix: "Restored Vampyres, Vampyre Lord, Assassins and Dreamwalker to Chaos voting."
