@@ -94,9 +94,9 @@ SUBSYSTEM_DEF(statpanels)
 				target.stat_panel.send_message("update_split_admin_tabs", split_tabs)
 			var/can_mc = !!check_rights_for(target, R_DEBUG)
 			var/can_tickets = !!check_rights_for(target, R_AHELP)
-			if(!target.statbrowser_admin_tabs_shown || ("MC" in target.panel_tabs) != can_mc || can_tickets != (!isnull(target.statbrowser_ticket_count)))
+			if(!target.statbrowser_admin_tabs_shown || ("MC" in target.panel_tabs) != can_mc || can_tickets != (!isnull(target.statbrowser_ticket_revision)))
 				target.statbrowser_admin_tabs_shown = TRUE
-				target.statbrowser_ticket_count = can_tickets ? length(GLOB.ahelp_tickets.active_tickets) : null
+				target.statbrowser_ticket_revision = can_tickets ? GLOB.ahelp_tickets.status_revision : null
 				target.stat_panel.send_message("add_admin_tabs", list("href_token" = target.holder.href_token, "mc" = can_mc, "tickets" = can_tickets ? GLOB.ahelp_tickets.stat_entry() : null))
 
 			if(can_mc && target.stat_tab == "MC" && Master.init_stage_completed >= INITSTAGE_MAX && (num_fires % mc_wait == 0 || (target.prefs?.admin_chat_toggles & ADMIN_FAST_MC_REFRESH)))
@@ -215,10 +215,10 @@ SUBSYSTEM_DEF(statpanels)
 	target.stat_panel.send_message("update_mc", list("mc_data" = mc_data, "coord_entry" = coord_entry))
 
 /datum/controller/subsystem/statpanels/proc/set_tickets_tab(client/target)
-	var/count = length(GLOB.ahelp_tickets.active_tickets)
-	if(!target.statbrowser_admin_tabs_shown || isnull(target.statbrowser_ticket_count) || target.statbrowser_ticket_count == count)
+	var/revision = GLOB.ahelp_tickets.status_revision
+	if(!target.statbrowser_admin_tabs_shown || isnull(target.statbrowser_ticket_revision) || target.statbrowser_ticket_revision == revision)
 		return
-	target.statbrowser_ticket_count = count
+	target.statbrowser_ticket_revision = revision
 	target.stat_panel.send_message("update_tickets", GLOB.ahelp_tickets.stat_entry())
 
 /datum/controller/subsystem/statpanels/proc/set_SDQL2_tab(client/target)

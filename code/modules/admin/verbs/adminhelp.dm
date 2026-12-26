@@ -23,6 +23,9 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 
 /datum/admin_help_tickets
 	var/list/active_tickets = list()
+	/// Shared between native and browser panels. Recount once after a ticket transition.
+	var/status_revision = 0
+	var/tmp/unhandled_count
 	var/list/closed_tickets = list()
 	var/list/resolved_tickets = list()
 
@@ -92,12 +95,15 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 //Tickets statpanel
 /datum/admin_help_tickets/proc/stat_entry(native = FALSE)
 	SHOULD_CALL_PARENT(TRUE)
+	var/unhandled = count_unhandled()
 	var/label = "Open Ticket Manager ([active_tickets.len] active)"
+	if(native && unhandled)
+		label += " ([unhandled] unhandled)"
 	astatclick.update(label)
 	if(native)
 		stat(null, astatclick)
 		return
-	return list(list("", "[astatclick]", null, REF(astatclick)))
+	return list(list("", "[astatclick]", null, REF(astatclick), unhandled))
 
 //Reassociate still open ticket if one exists
 /datum/admin_help_tickets/proc/ClientLogin(client/C)
@@ -113,6 +119,20 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		C.current_ticket.AddInteraction("Client disconnected.")
 		C.current_ticket.initiator = null
 		C.current_ticket = null
+
+/datum/admin_help_tickets/proc/invalidate_counts()
+	status_revision++
+	unhandled_count = null
+
+/// Returns how many active tickets no admin has replied to or marked as being handled.
+/datum/admin_help_tickets/proc/count_unhandled()
+	if(!isnull(unhandled_count))
+		return unhandled_count
+	. = 0
+	for(var/datum/admin_help/ticket as anything in active_tickets)
+		if(!ticket.handled)
+			.++
+	unhandled_count = .
 
 //Get a ticket given a ckey
 /datum/admin_help_tickets/proc/CKey2ActiveTicket(ckey)
@@ -134,6 +154,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 /datum/admin_help_tickets/ui_data(mob/user)
 	var/list/data = list()
 	
+	data["can_view_notes"] = !!check_rights_for(user.client, R_BAN)
 	data["active_tickets"] = list()
 	for(var/datum/admin_help/ticket in active_tickets)
 		var/list/ticket_data = list()
@@ -225,7 +246,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 				return FALSE
 
 
-			ticket.AddInteraction("<font color='blue'>PM from [key_name_ahelp(user)]: [message]</font>")
+			ticket.add_admin_message(key_name_ahelp(user), message)
 
 			// Send to player if connected
 			if(ticket.initiator)
@@ -254,7 +275,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 				if("observe")
 					user.client.holder.Topic(null, list("adminplayerobservefollow" = "[REF(ticket.initiator.mob)]", "_src_" = "holder"))
 				if("pm")
-					user.client.cmd_ahelp_reply(ticket.initiator)
+					user.client.cmd_ahelp_reply(ticket.initiator, ticket)
 			return TRUE
 		
 		if("reject")
@@ -446,6 +467,16 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			check_pq_menu(ticket.initiator_ckey)
 			return TRUE
 
+		if("ticket_notes")
+			var/ticket_id = params["ticket_id"]
+			var/datum/admin_help/ticket = TicketByID(ticket_id)
+			if(!ticket || !ticket.initiator_ckey)
+				return FALSE
+			if(!check_rights_for(user.client, R_BAN))
+				return FALSE
+			browse_messages(target_ckey = ticket.initiator_ckey, agegate = TRUE)
+			return TRUE
+
 		if("ticket_gm")
 			var/ticket_id = params["ticket_id"]
 			var/datum/admin_help/ticket = TicketByID(ticket_id)
@@ -497,7 +528,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			if(embed_type != "image" && embed_type != "video")
 				return FALSE
 			var/prefix = embed_type == "image" ? "EMBED_IMAGE:" : "EMBED_VIDEO:"
-			ticket.AddInteraction("<font color='blue'>PM from [key_name_ahelp(user)]: [prefix][url]</font>")
+			ticket.add_admin_message(key_name_ahelp(user), "[prefix][url]")
 			// Notify the player if connected
 			if(ticket.initiator)
 				to_chat(ticket.initiator, span_adminhelp("<b>[key_name_ahelp(user)] embedded a [embed_type] in your ticket.</b>"))
@@ -548,8 +579,10 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	var/initiator_ckey
 	var/initiator_key_name
 	var/heard_by_no_admins = FALSE
+	/// Whether an admin has replied to this ticket or marked it as being handled
+	var/handled = FALSE
 
-	var/list/_interactions	//use AddInteraction() or, preferably, admin_ticket_log()
+	var/list/_interactions	//use AddInteraction()
 
 	var/obj/effect/statclick/ahelp/statclick
 
@@ -558,7 +591,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 //call this on its own to create a ticket, don't manually assign current_ticket
 //msg is the title of the ticket: usually the ahelp text
 //is_bwoink is TRUE if this ticket was started by an admin PM
-/datum/admin_help/New(msg, client/C, is_bwoink)
+/datum/admin_help/New(msg, client/C, is_bwoink, client/sender)
 	//clean the input msg
 	msg = copytext_char(msg,1,MAX_MESSAGE_LEN)
 	if(!msg || !C || !C.mob)
@@ -568,7 +601,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	id = ++ticket_counter
 	opened_at = world.time
 
-	name = copytext_char(msg, 1, 100)
+	name = copytext_char(replacetext(msg, "<br>", " "), 1, 100)
 
 	initiator = C
 	initiator_mob = WEAKREF(C.mob)
@@ -586,7 +619,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	_interactions = list()
 
 	if(is_bwoink)
-		AddInteraction("<font color='blue'>PM from [key_name_ahelp(usr)]: [msg]</font>")
+		add_pm(sender, msg)
 		message_admins("<font color='blue'>Ticket [TicketHref("#[id]")] created</font>")
 	else
 		// Add a clean initial message for the player's view
@@ -604,6 +637,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			to_chat(C, span_notice("Your adminhelp has been sent to [admin_number_present] admin[admin_number_present > 1 ? "s" : ""]."))
 
 	GLOB.ahelp_tickets.active_tickets += src
+	GLOB.ahelp_tickets.invalidate_counts()
 	
 	// Open the TGUI chat window for the initiator
 	if(C && C.mob)
@@ -622,6 +656,26 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	_interactions += "[time_stamp()]: [formatted_message]"
 	// Update any open TGUI windows
 	SStgui.update_uis(src)
+
+/// Adds a private message from sender to the ticket conversation, as a player reply if they opened the ticket and as an admin message otherwise.
+/datum/admin_help/proc/add_pm(client/sender, msg)
+	if(!sender)
+		return
+	if(sender == initiator)
+		AddInteraction("<font color='red'>[LinkedReplyName()]: [msg]</font>")
+	else if(sender.holder)
+		add_admin_message(key_name_ahelp(sender), msg)
+
+/datum/admin_help/proc/mark_handled()
+	if(handled)
+		return
+	handled = TRUE
+	GLOB.ahelp_tickets.invalidate_counts()
+
+/// Adds an already sanitized admin message to the ticket conversation and marks the ticket as handled.
+/datum/admin_help/proc/add_admin_message(author, msg)
+	mark_handled()
+	AddInteraction("<font color='blue'>PM from [author]: [msg]</font>")
 
 //Removes the ahelp verb and returns it after 2 minutes
 /datum/admin_help/proc/TimeoutVerb()
@@ -693,8 +747,10 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		to_chat(usr, span_warning("This user already has an active ticket, cannot reopen this one."))
 		return
 
+	handled = FALSE
 	statclick = new(null, src)
 	GLOB.ahelp_tickets.active_tickets += src
+	GLOB.ahelp_tickets.invalidate_counts()
 	GLOB.ahelp_tickets.closed_tickets -= src
 	GLOB.ahelp_tickets.resolved_tickets -= src
 	switch(state)
@@ -721,6 +777,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	closed_at = world.time
 	QDEL_NULL(statclick)
 	GLOB.ahelp_tickets.active_tickets -= src
+	GLOB.ahelp_tickets.invalidate_counts()
 	if(initiator && initiator.current_ticket == src)
 		initiator.current_ticket = null
 
@@ -809,6 +866,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	msg = "Ticket [TicketHref("#[id]")] is being handled by [key_name]"
 	message_admins(msg)
 	log_admin_private(msg)
+	mark_handled()
 	AddInteraction("Being handled by [display_name]")
 
 //Show the ticket panel
@@ -842,7 +900,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		if("reject")
 			Reject()
 		if("reply")
-			usr.client.cmd_ahelp_reply(initiator)
+			usr.client.cmd_ahelp_reply(initiator, src)
 		if("icissue")
 			ICIssue()
 		if("close")
@@ -875,7 +933,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	data["initiator_name"] = initiator_key_name
 	data["opened_at"] = opened_at
 	data["closed_at"] = closed_at
-	data["is_admin"] = user.client?.holder ? TRUE : FALSE
+	data["is_admin"] = !!check_rights_for(user.client, R_AHELP)
 	
 	data["messages"] = list()
 	for(var/interaction in _interactions)
@@ -973,11 +1031,11 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		// Detect embedded media — EMBED_IMAGE: and EMBED_VIDEO: are 12 chars each,
 		// so the URL starts at position 13.
 		var/raw_msg = msg_data["message"]
-		if(raw_msg && findtext(raw_msg, "EMBED_IMAGE:") == 1)
+		if(msg_data["is_admin"] && findtext(raw_msg, "EMBED_IMAGE:") == 1)
 			msg_data["embed_type"] = "image"
 			msg_data["embed_url"] = copytext(raw_msg, 13)
 			msg_data["message"] = "(image embed)"
-		else if(raw_msg && findtext(raw_msg, "EMBED_VIDEO:") == 1)
+		else if(msg_data["is_admin"] && findtext(raw_msg, "EMBED_VIDEO:") == 1)
 			msg_data["embed_type"] = "video"
 			msg_data["embed_url"] = copytext(raw_msg, 13)
 			msg_data["message"] = "(video embed)"
@@ -1014,7 +1072,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 		if("embed_media")
 			if(state != AHELP_ACTIVE)
 				return FALSE
-			if(!usr.client?.holder)
+			if(!check_rights_for(usr.client, R_AHELP))
 				return FALSE
 			var/url = params["url"]
 			var/embed_type = params["embed_type"]
@@ -1026,7 +1084,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			if(embed_type != "image" && embed_type != "video")
 				return FALSE
 			var/prefix = embed_type == "image" ? "EMBED_IMAGE:" : "EMBED_VIDEO:"
-			AddInteraction("<font color='blue'>PM from [key_name_ahelp(usr)]: [prefix][url]</font>")
+			add_admin_message(key_name_ahelp(usr), "[prefix][url]")
 			if(initiator)
 				to_chat(initiator, span_adminhelp("<b>[key_name_ahelp(usr)] embedded a [embed_type] in your ticket.</b>"))
 			log_admin_private("Ticket #[id]: [key_name(usr)] embedded [embed_type]: [url]")
@@ -1097,7 +1155,7 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	if(handle_spam_prevention(msg,MUTE_ADMINHELP))
 		return
 
-	msg = sanitize(trim(msg))
+	msg = sanitize_preserve_newlines(trim(msg))
 
 	if(!msg)
 		return

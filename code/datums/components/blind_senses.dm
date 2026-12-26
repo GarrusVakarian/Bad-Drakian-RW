@@ -91,6 +91,7 @@
 	var/static/list/guiding_zones = list(BODY_ZONE_L_ARM, BODY_ZONE_R_ARM, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND)
 	/// Echo images currently shown to our client, so they can be cleared if we lose this component.
 	var/list/active_echoes = list()
+	var/client/echo_viewer
 	/// Stops touching from being spammed.
 	COOLDOWN_DECLARE(touch_cooldown)
 	/// Whether we are partway through feeling someone's face, so a second one cannot start on top of it.
@@ -108,6 +109,7 @@
 	var/mob/living/owner = parent
 	RegisterSignal(owner, COMSIG_LIVING_TRAVELED_STAIRS, PROC_REF(on_traveled_stairs))
 	RegisterSignal(owner, COMSIG_MOB_PRE_EXAMINATE, PROC_REF(on_pre_examinate))
+	RegisterSignal(owner, COMSIG_MOB_LOGOUT, PROC_REF(clear_all_echoes))
 	RegisterSignal(owner, COMSIG_MOB_HEARD_SOUND, PROC_REF(on_heard_sound))
 	RegisterSignal(owner, COMSIG_MOVABLE_HEAR, PROC_REF(on_hear_speech))
 	RegisterSignal(owner, COMSIG_MOB_UPDATE_SIGHT, PROC_REF(on_update_sight))
@@ -133,6 +135,7 @@
 	UnregisterSignal(owner, list(
 		COMSIG_LIVING_TRAVELED_STAIRS,
 		COMSIG_MOB_PRE_EXAMINATE,
+		COMSIG_MOB_LOGOUT,
 		COMSIG_MOB_HEARD_SOUND,
 		COMSIG_MOVABLE_HEAR,
 		COMSIG_MOB_UPDATE_SIGHT,
@@ -157,12 +160,12 @@
 	clear_all_echoes()
 	return ..()
 
-/// Clears every echo still showing from every client, since the timers that would have faded them die with us.
+/// Staff taps share images across listeners. Only remove this listener's copy.
 /datum/component/blind_senses/proc/clear_all_echoes()
-	if(!length(active_echoes))
-		return
-	for(var/client/viewer_client in GLOB.clients)
-		viewer_client.images -= active_echoes
+	SIGNAL_HANDLER
+	if(echo_viewer)
+		echo_viewer.images -= active_echoes
+	echo_viewer = null
 	active_echoes.Cut()
 
 /datum/component/blind_senses/process()
@@ -595,15 +598,20 @@
 	var/remaining = BLIND_SENSES_MAX_ECHOES - length(active_echoes)
 	if(length(echoes) > remaining)
 		echoes = echoes.Copy(1, remaining + 1)
-	owner.client.images |= echoes
+	echo_viewer = owner.client
+	echo_viewer.images |= echoes
 	active_echoes |= echoes
 	// The client is passed along, so the echoes still come off it if we ghost or swap bodies before they fade.
 	addtimer(CALLBACK(src, PROC_REF(clear_echoes), echoes, owner.client), BLIND_SENSES_ECHO_TIME)
 
 /// Takes faded echo outlines off the client they were shown to.
 /datum/component/blind_senses/proc/clear_echoes(list/echoes, client/viewer_client)
+	if(viewer_client != echo_viewer)
+		return
 	viewer_client?.images -= echoes
 	active_echoes -= echoes
+	if(!length(active_echoes))
+		echo_viewer = null
 
 /**
  * Builds a pale silhouette of the target, drawn above the blind darkness.

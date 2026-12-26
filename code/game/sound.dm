@@ -155,8 +155,8 @@ GLOBAL_VAR_INIT(sound_storey_tiles, 0)
 			// Blocked listeners remain in the returned gather but receive no sound
 			if(isnull(muffled))
 				continue
-		listening_mob.playsound_local(turf_source, soundin, vol, vary, frequency, falloff_exponent, channel, pressure_affected, S, maxdistance, falloff_distance, 1, use_reverb, muffled = muffled, min_volume = min_volume, travel = travel, floor_volume = floor_volume, erp = erp)
-		if(is_audible && HAS_TRAIT(listening_mob, TRAIT_BLIND_SENSES))
+		var/delivered_volume = listening_mob.playsound_local(turf_source, soundin, vol, vary, frequency, falloff_exponent, channel, pressure_affected, S, maxdistance, falloff_distance, 1, use_reverb, muffled = muffled, min_volume = min_volume, travel = travel, floor_volume = floor_volume, erp = erp)
+		if(delivered_volume && is_audible && HAS_TRAIT(listening_mob, TRAIT_BLIND_SENSES))
 			SEND_SIGNAL(listening_mob, COMSIG_MOB_HEARD_SOUND, source, turf_source, vol, maxdistance, muffled)
 
 	return listeners
