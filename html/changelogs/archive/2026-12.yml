@@ -1818,3 +1818,10 @@
   - bugfix: Miracles shared with your patron show the 1 MP price in other gods' tabs.
   - bugfix: Old Spirit Callers keep T4 devotion with a 750 maximum and receive their
       Holy training only once.
+  - bugfix: Ochre arils can revive up to two eligible people in sight within seven
+      tiles. Eora takes your life only if someone returns.
+  - qol: Ochre arils explain the sacrifice in Mechanics and tell you when nobody returns.
+  - qol: You can now kick a creature by clicking the floor beneath it, just like a
+      melee attack.
+  - balance: Bolt of Lightning no longer delays your actions for three seconds. It
+      briefly roots you and slows you for six seconds.
