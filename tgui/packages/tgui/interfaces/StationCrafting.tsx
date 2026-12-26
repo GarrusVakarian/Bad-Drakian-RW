@@ -25,7 +25,7 @@ import {
 } from './common/parchment';
 
 const groups = {
-  Armor: ['Unarmored', 'Light Armor', 'Medium Armor', 'Heavy Armor'],
+  Armor: ['Auxiliary Armor', 'Light Armor', 'Medium Armor', 'Heavy Armor'],
   Weapons: [
     'Swords',
     'Knives & Daggers',
