@@ -114,6 +114,7 @@
 #include "point_ambience_tile_cache.dm"
 #include "reagent_id_typos.dm"
 #include "reagent_recipe_collisions.dm"
+#include "rich_milk_timer.dm"
 #include "rous_taming.dm"
 #include "scabbard_sprites.dm"
 #include "silk_bed.dm"
