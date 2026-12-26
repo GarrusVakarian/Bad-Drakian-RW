@@ -9,10 +9,14 @@
 		return FALSE
 	if(loc == attacker.loc)
 		return FALSE
-	if(!COOLDOWN_FINISHED(src, last_dodge))
-		if(!istype(rmb_intent, /datum/rmb_intent/riposte))
-			return FALSE
-	COOLDOWN_START(src, last_dodge, dodgetime)
+	var/chained_dodge = FALSE
+	if(has_defend_intent())
+		var/datum/status_effect/buff/defense_chain/chain = has_status_effect(/datum/status_effect/buff/defense_chain)
+		chained_dodge = chain && chain.opener_ref != REF(attacker)
+	else if(!COOLDOWN_FINISHED(src, last_dodge))
+		return FALSE
+	if(!chained_dodge)
+		COOLDOWN_START(src, last_dodge, dodgetime)
 
 	var/list/dirry = list()
 	var/dx = x - attacker.x
@@ -54,7 +58,7 @@
 	if(!turfy)
 		to_chat(src, span_boldwarning("There's nowhere to dodge to!"))
 		return FALSE
-	if(do_dodge(attacker, turfy, striker, intenty))
+	if(do_dodge(attacker, turfy, striker, intenty, chained_dodge))
 		flash_fullscreen("blackflash2")
 		attacker.aftermiss()
 		if(has_status_effect(STATUS_EFFECT_GRAGGAR_FEAR))
@@ -92,10 +96,10 @@
 		dodge_candidates += dodge_candidate
 	return dodge_candidates
 
-/mob/living/proc/do_dodge(mob/living/attacker, turf/turfy, obj/item/striker, datum/intent/strike_intent)
+/mob/living/proc/do_dodge(mob/living/attacker, turf/turfy, obj/item/striker, datum/intent/strike_intent, chained = FALSE)
 	if(dodge_sanity)
 		return FALSE
-	if(stamina >= max_stamina) // Out of stamina? Out of dodge
+	if(!chained && stamina >= max_stamina) // Out of stamina? Out of dodge
 		return FALSE
 	var/drained = 10
 	var/drained_npc = 5
@@ -118,6 +122,8 @@
 		prob2defend = prob2defend - (attacker.get_skill_level(attacking_item.associated_skill) * 10)
 
 	if(!human_dodger)
+		if(chained)
+			prob2defend += 10
 		prob2defend = clamp(prob2defend, 5, 90)
 		if(client?.prefs.showrolls)
 			to_chat(src, span_info("Roll to dodge... [prob2defend]%"))
@@ -163,6 +169,8 @@
 		if(HAS_TRAIT(attacker, TRAIT_ARMOUR_LIKED))
 			if(HAS_TRAIT(attacker, TRAIT_FENCERDEXTERITY))
 				prob2defend -= 10
+		if(chained)
+			prob2defend += 10
 		prob2defend = clamp(prob2defend, 5, 90)
 
 		var/dual_penalty = 0
@@ -180,9 +188,13 @@
 			return FALSE
 		if(!attacker?.mind) // For NPC, reduce the drained to 5 stamina
 			drained = drained_npc
-		if(!human_dodger.stamina_add(max(drained,5)))
+		if(!chained && !human_dodger.stamina_add(max(drained,5)))
 			to_chat(src, span_warning("I'm too tired to dodge!"))
 			return FALSE
+		if(chained)
+			refresh_defense_chain(attacker)
+		else
+			register_paid_defense(attacker)
 
 	// Should only show success cause it terminates earlier otherwise
 	if(client)
@@ -194,7 +206,7 @@
 		visible_message(span_warning("<b>[src]</b> dodges [attacker]'s attack!"))
 	else
 		visible_message(span_warning("<b>[src]</b> easily dodges [attacker]'s attack!"))
-	if(strike_intent?.reach && (striker || istype(strike_intent, INTENT_HARM)))
+	if(!chained && strike_intent?.reach && (striker || istype(strike_intent, INTENT_HARM)))
 		var/spare_reach = strike_intent.reach - get_dist(src, attacker)
 		if(spare_reach >= 0)
 			try_weapon_clip(attacker, striker, spare_reach)

@@ -11,10 +11,14 @@
 		return FALSE
 	if(!can_see_cone(attacker))
 		return FALSE
-	if(!COOLDOWN_FINISHED(src, last_parry))
-		if(!istype(rmb_intent, /datum/rmb_intent/riposte))
-			return FALSE
-	COOLDOWN_START(src, last_parry, setparrytime)
+	var/chained_parry = FALSE
+	if(has_defend_intent())
+		var/datum/status_effect/buff/defense_chain/chain = has_status_effect(/datum/status_effect/buff/defense_chain)
+		chained_parry = chain && chain.opener_ref != REF(attacker)
+	else if(!COOLDOWN_FINISHED(src, last_parry))
+		return FALSE
+	if(!chained_parry)
+		COOLDOWN_START(src, last_parry, setparrytime)
 
 	var/prob2defend = attacker.mind ? 0 : attacker.defprob
 	if(m_intent == MOVE_INTENT_RUN)
@@ -127,6 +131,8 @@
 		if(HAS_TRAIT(attacker, TRAIT_FENCERDEXTERITY))
 			prob2defend -= 5
 
+	if(chained_parry)
+		prob2defend += 10
 	prob2defend = clamp(prob2defend, 5, 90)
 	if(HAS_TRAIT(attacker, TRAIT_HARDSHELL) && client) //Dwarf-merc specific limitation w/ their armor on in pvp
 		prob2defend = clamp(prob2defend, 5, 70)
@@ -172,6 +178,8 @@
 			return FALSE
 
 	stamina_drained = max(stamina_drained, 5)
+	if(chained_parry)
+		stamina_drained = 0
 
 	var/exp_multi = 1
 
@@ -191,6 +199,10 @@
 	if(weapon_parry == TRUE)
 		if(!do_parry(used_weapon, stamina_drained, attacker)) //show message
 			return FALSE
+		if(chained_parry)
+			refresh_defense_chain(attacker)
+		else
+			register_paid_defense(attacker)
 		//only gain experience if attacker and defender aren't using non-combat skills for their weapons
 		if(ispath(attacker_skill_type, /datum/skill/combat) && ispath(used_weapon.associated_skill, /datum/skill/combat))
 			if ((mobility_flags & MOBILITY_STAND))
@@ -226,7 +238,7 @@
 		else
 			flash_fullscreen("blackflash2")
 
-		var/dam2take = round((get_complex_damage(AB,attacker,used_weapon.blade_dulling)/2),1)
+		var/dam2take = !chained_parry && round((get_complex_damage(AB,attacker,used_weapon.blade_dulling)/2),1)
 		if(dam2take)
 			var/intdam = used_weapon.max_blade_int ? INTEG_PARRY_DECAY : INTEG_PARRY_DECAY_NOSHARP
 			var/sharp_loss = SHARPNESS_ONHIT_DECAY
@@ -252,6 +264,10 @@
 		if(!do_unarmed_parry(stamina_drained, attacker))
 			testing("failparry")
 			return FALSE
+		if(chained_parry)
+			refresh_defense_chain(attacker)
+		else
+			register_paid_defense(attacker)
 		//only gain experience if attacker isn't using a non-combat skill for their weapon
 		if(ispath(attacker_skill_type, /datum/skill/combat))
 			if((mobility_flags & MOBILITY_STAND))
@@ -263,7 +279,7 @@
 				if(can_train_combat_skill(src, /datum/skill/combat/unarmed, skill_target))
 					mind?.add_sleep_experience(/datum/skill/combat/unarmed, max(round(STAINT*exp_multi), 0), FALSE)
 
-		if(unarmed_bracers)
+		if(unarmed_bracers && !chained_parry)
 			unarmed_bracers.take_damage(INTEG_PARRY_DECAY_NOSHARP, "slash", armor_penetration = 100)
 		flash_fullscreen("blackflash2")
 		return TRUE
@@ -275,7 +291,7 @@
 		return TRUE
 
 	var/mob/living/carbon/human/blocker = src
-	if(!blocker.stamina_add(parrydrain))
+	if(parrydrain > 0 && !blocker.stamina_add(parrydrain))
 		to_chat(src, span_warning("I'm too tired to parry!"))
 		return FALSE //crush through
 	if(weapon)
@@ -287,7 +303,7 @@
 		visible_message(span_boldwarning("<b>[src]</b> ripostes [attacker] with [weapon]!"))
 	else
 		visible_message(span_boldwarning("<b>[src]</b> parries [attacker] with [weapon]!"))
-	if(!iscarbon(attacker))	//Non-carbon mobs never make it to the proper parry proc where the other calculations are done.
+	if(parrydrain > 0 && !iscarbon(attacker))	//Non-carbon mobs never make it to the proper parry proc where the other calculations are done.
 		if(weapon.max_blade_int)
 			weapon.remove_bintegrity(SHARPNESS_ONHIT_DECAY, attacker)
 			weapon.take_damage(INTEG_PARRY_DECAY, BRUTE, "slash")
@@ -298,7 +314,7 @@
 /mob/living/proc/do_unarmed_parry(parrydrain as num, mob/living/attacker)
 	if(ishuman(src))
 		var/mob/living/carbon/human/H = src
-		if(H.stamina_add(parrydrain))
+		if(parrydrain <= 0 || H.stamina_add(parrydrain))
 			playsound(get_turf(src), pick(parry_sound), 100, FALSE)
 			visible_message(span_warning("<b>[src]</b> parries [attacker]!"))
 			if(client)
