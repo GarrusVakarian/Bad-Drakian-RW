@@ -89,7 +89,7 @@
 		nsfw_examine_always = holder_human.client?.prefs?.nsfw_examine_always
 		ooc_notes += holder.ooc_notes
 		ooc_notes_nsfw += holder.erpprefs
-		char_name = holder.name
+		char_name = holder_human.aghost_bypasses_masked_examine(user) ? holder.real_name : holder.name
 		song_url = holder.ooc_extra
 		song_title = holder_human.song_title
 		song_artist = holder_human.song_artist
