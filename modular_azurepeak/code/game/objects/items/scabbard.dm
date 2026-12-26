@@ -466,6 +466,7 @@
 			return FALSE
 
 /obj/item/rogueweapon/scabbard/gwstrap/update_icon(mob/living/user)
+	LAZYREMOVE(onprop, "onback")
 	if(sheathed)
 		worn_x_dimension = 64
 		worn_y_dimension = 64
@@ -483,14 +484,20 @@
 		worn_y_dimension = initial(worn_y_dimension)
 		experimental_onback = FALSE
 
+	update_transform()
 	if(user)
 		user.update_inv_back()
+
+/obj/item/rogueweapon/scabbard/gwstrap/update_transform()
+	. = ..()
+	if((item_flags & IN_INVENTORY) && ismob(loc) && is_large_sword(sheathed) && icon == sheathed.icon)
+		transform = transform.Turn(180)
 
 /obj/item/rogueweapon/scabbard/gwstrap/getonmobprop(tag)
 	..()
 	if(!sheathed)
 		return
-	if(istype(sheathed, /obj/item/rogueweapon/estoc) || istype(sheathed, /obj/item/rogueweapon/greatsword))
+	if(is_large_sword(sheathed))
 		switch(tag)
 			if("onback")
 				return list(
