@@ -1,5 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - qol: "Backpacks can now be worn on either back slot, limited to one at a time."
-  - bugfix: "Quick-equipping an untied rucksack now spills its contents as intended."

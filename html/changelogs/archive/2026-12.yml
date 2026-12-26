@@ -1794,6 +1794,9 @@
   _Rarity:
   - qol: Typing bubbles now have a minimum size, making them easier to see on Seelie
       and other small characters.
+  - qol: Backpacks can now be worn on either back slot, limited to one at a time.
+  - bugfix: Quick-equipping an untied rucksack now spills its contents as intended.
+  - rscadd: Dildos and strap-ons can now be used for aural interactions.
   mypingishuge:
   - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
       a stool in its old spot on Neuhill and Smollhill.
@@ -2020,3 +2023,4 @@
   - server: (Useroth) Corrects role time writes and includes an offline repair script
       for previously quoted keys.
   - qol: Bronze lampterns now cast a warm brass glow.
+  - balance: Forester Wardens now start with iron-tier weapons instead of steel.
