@@ -106687,6 +106687,7 @@
 	lockid = "priest"
 	},
 /obj/item/book/rogue/bibble,
+/obj/item/dildo/gold,
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/church/chapel)
 "wbn" = (
