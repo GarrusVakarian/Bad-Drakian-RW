@@ -400,18 +400,24 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 	if(owner == source)
 		owner = null
 
+/// Taming and summoned mounts share the same owner lifetime without sharing taming effects.
+/mob/living/simple_animal/proc/set_animal_owner(mob/new_owner)
+	if(owner == new_owner || QDELETED(new_owner))
+		return
+	if(!(new_owner in enemies) && !is_watched_target(new_owner))
+		RegisterSignal(new_owner, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
+	var/mob/old_owner = owner
+	owner = new_owner
+	if(old_owner && !(old_owner in enemies) && !is_watched_target(old_owner))
+		UnregisterSignal(old_owner, COMSIG_QDELETING)
+
 ///Extra effects to add when the mob is tamed, such as adding a riding component
 /mob/living/simple_animal/proc/tamed(mob/user)
 	INVOKE_ASYNC(src, PROC_REF(emote), "lower_head", null, null, null, TRUE)
 	tame = TRUE
 	stop_automated_movement_when_pulled = TRUE
 	if(user)
-		if(owner != user)
-			if(owner && !(owner in enemies))
-				UnregisterSignal(owner, COMSIG_QDELETING)
-			owner = user
-			if(!(owner in enemies))
-				RegisterSignal(owner, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
+		set_animal_owner(user)
 		SEND_SIGNAL(user, COMSIG_ANIMAL_TAMED, src)
 	return
 

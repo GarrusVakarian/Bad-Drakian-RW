@@ -876,7 +876,10 @@ There are several things that need to be remembered:
 /mob/living/carbon/human/update_inv_belt(hide_experimental = FALSE)
 	queue_icon_update(PENDING_UPDATE_INV_BELT)
 
-/mob/living/carbon/human/update_inv_belt_real(hide_experimental = FALSE)
+/mob/living/carbon/human/update_inv_belt_real(hide_experimental = FALSE, datum/controller/subsystem/processing/iconupdates/metrics)
+	var/stage_start
+	if(metrics)
+		stage_start = TICK_USAGE_REAL
 	remove_overlay(BELT_LAYER)
 	remove_overlay(BELT_BEHIND_LAYER)
 
@@ -891,6 +894,9 @@ There are several things that need to be remembered:
 		inv = hud_used.inv_slots[SLOT_BELT_L]
 		inv.update_icon()
 
+	if(metrics)
+		metrics.belt_setup_ms = TICK_USAGE_TO_MS(stage_start)
+		stage_start = TICK_USAGE_REAL
 	if(beltr)
 		beltr.screen_loc = ui_worn_position(beltr, rogueui_beltr)
 		if(client && hud_used && hud_used.hud_shown)
@@ -949,6 +955,9 @@ There are several things that need to be remembered:
 							onbelt_overlay.pixel_y += dna.species.offset_features[OFFSET_BELT_F][2]
 				standing_front += onbelt_overlay
 
+	if(metrics)
+		metrics.hip_right_ms = TICK_USAGE_TO_MS(stage_start)
+		stage_start = TICK_USAGE_REAL
 	if(beltl)
 		beltl.screen_loc = ui_worn_position(beltl, rogueui_beltl)
 		if(client && hud_used && hud_used.hud_shown)
@@ -1007,6 +1016,9 @@ There are several things that need to be remembered:
 							onbelt_overlay.pixel_y += dna.species.offset_features[OFFSET_BELT_F][2]
 				standing_front += onbelt_overlay
 
+	if(metrics)
+		metrics.hip_left_ms = TICK_USAGE_TO_MS(stage_start)
+		stage_start = TICK_USAGE_REAL
 	if(belt)
 		belt.screen_loc = rogueui_belt
 		if(client && hud_used && hud_used.hud_shown)
@@ -1042,6 +1054,9 @@ There are several things that need to be remembered:
 						mbeltoverlaydildo.pixel_y = mbeltoverlay.pixel_y
 						standing_front += mbeltoverlaydildo
 
+	if(metrics)
+		metrics.belt_item_ms = TICK_USAGE_TO_MS(stage_start)
+		stage_start = TICK_USAGE_REAL
 	var/obj/item/bodypart/taur/equine/horse = get_taur_tail()
 	if(istype(horse))
 		horse.occlude_north_clothing(standing_front)
@@ -1057,8 +1072,8 @@ There are several things that need to be remembered:
 	rebuild_obscured_flags()
 	apply_overlay(BELT_LAYER)
 	apply_overlay(BELT_BEHIND_LAYER)
-
-
+	if(metrics)
+		metrics.belt_finish_ms = TICK_USAGE_TO_MS(stage_start)
 
 /mob/living/carbon/human/update_inv_wear_suit()
 	rebuild_obscured_flags()
@@ -1457,7 +1472,7 @@ There are several things that need to be remembered:
 /mob/living/carbon/human/update_inv_shirt()
 	queue_icon_update(PENDING_UPDATE_INV_SHIRT)
 
-/mob/living/carbon/human/update_inv_shirt_real(datum/clothing_render_times/times)
+/mob/living/carbon/human/update_inv_shirt_real(datum/clothing_render_times/times, defer_body = FALSE)
 	var/stage_start
 	if(times)
 		stage_start = TICK_USAGE_REAL
@@ -1559,9 +1574,14 @@ There are several things that need to be remembered:
 	if(times)
 		stage_start = TICK_USAGE_REAL
 	rebuild_obscured_flags()
-	update_body() // handles dna.species.handle_body() and update_body_parts() for us
 	if(times)
-		times.body = TICK_USAGE_TO_MS(stage_start)
+		times.visibility = TICK_USAGE_TO_MS(stage_start)
+	if(!defer_body)
+		if(times)
+			stage_start = TICK_USAGE_REAL
+		update_body()
+		if(times)
+			times.body = TICK_USAGE_TO_MS(stage_start)
 	// Note: wrists will update gloves in its own update
 
 	if(times)
@@ -1574,7 +1594,7 @@ There are several things that need to be remembered:
 /mob/living/carbon/human/update_inv_armor()
 	queue_icon_update(PENDING_UPDATE_INV_ARMOR)
 
-/mob/living/carbon/human/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE)
+/mob/living/carbon/human/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE, defer_body = FALSE)
 	var/stage_start
 	if(client && hud_used)
 		var/atom/movable/screen/inventory/inv = hud_used.inv_slots[SLOT_ARMOR]
@@ -1684,9 +1704,14 @@ There are several things that need to be remembered:
 	if(times)
 		stage_start = TICK_USAGE_REAL
 	rebuild_obscured_flags()
-	update_body()
 	if(times)
-		times.body = TICK_USAGE_TO_MS(stage_start)
+		times.visibility = TICK_USAGE_TO_MS(stage_start)
+	if(!defer_body)
+		if(times)
+			stage_start = TICK_USAGE_REAL
+		update_body()
+		if(times)
+			times.body = TICK_USAGE_TO_MS(stage_start)
 	// Fitted shirts depend on armor. A queued shirt runs later in this same batch.
 	if(!shirt_pending)
 		update_inv_shirt()
@@ -1701,7 +1726,7 @@ There are several things that need to be remembered:
 /mob/living/carbon/human/update_inv_pants()
 	queue_icon_update(PENDING_UPDATE_INV_PANTS)
 
-/mob/living/carbon/human/update_inv_pants_real()
+/mob/living/carbon/human/update_inv_pants_real(datum/controller/subsystem/processing/iconupdates/metrics)
 	// Fit shoes between fitted cosmetics (+0.002) and other outer garments (+0.01).
 	var/new_shoe_layer = SHOES_LAYER
 	var/obj/item/clothing/under/roguetown/pants = wear_pants
@@ -1718,7 +1743,10 @@ There are several things that need to be remembered:
 	if(shoe_layer != new_shoe_layer)
 		shoe_layer = new_shoe_layer
 		if(overlays_standing[SHOES_LAYER])
+			var/start_shoes = TICK_USAGE_REAL
 			update_inv_shoes_real()
+			if(metrics)
+				metrics.pants_shoes_ms = TICK_USAGE_TO_MS(start_shoes)
 
 	remove_overlay(PANTS_LAYER)
 	remove_overlay(LEGSLEEVE_LAYER)
@@ -1785,8 +1813,14 @@ There are several things that need to be remembered:
 							S.pixel_y += dna.species.offset_features[OFFSET_PANTS_F][2]
 				overlays_standing[LEGSLEEVE_LAYER] = sleeves
 
+	var/start_flags = TICK_USAGE_REAL
 	rebuild_obscured_flags()
+	if(metrics)
+		metrics.pants_flags_ms = TICK_USAGE_TO_MS(start_flags)
+	var/start_body = TICK_USAGE_REAL
 	update_body()
+	if(metrics)
+		metrics.pants_body_ms = TICK_USAGE_TO_MS(start_body)
 	apply_overlay(PANTS_LAYER)
 	apply_overlay(LEGSLEEVE_LAYER)
 

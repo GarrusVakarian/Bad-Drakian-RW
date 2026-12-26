@@ -109,7 +109,10 @@
 	defer_overlay_vision_updates()
 
 	if(updates & PENDING_UPDATE_BODY)
+		var/start_body = TICK_USAGE_REAL
 		update_body_parts()
+		if(metrics)
+			metrics.body_ms = TICK_USAGE_TO_MS(start_body)
 	if(updates & PENDING_UPDATE_HAIR)
 		var/start_hair = TICK_USAGE_REAL
 		update_hair()
@@ -120,14 +123,20 @@
 	if(updates & PENDING_UPDATE_INV_HANDS)
 		update_inv_hands()
 	if(updates & PENDING_UPDATE_INV_GLOVES)
+		var/start_gloves = TICK_USAGE_REAL
 		update_inv_gloves_real()
+		if(metrics)
+			metrics.gloves_ms = TICK_USAGE_TO_MS(start_gloves)
 	if(updates & PENDING_UPDATE_INV_SHOES)
+		var/start_shoes = TICK_USAGE_REAL
 		update_inv_shoes_real()
+		if(metrics)
+			metrics.shoes_ms = TICK_USAGE_TO_MS(start_shoes)
 	if(updates & PENDING_UPDATE_INV_HEAD)
 		update_inv_head_real()
 	if(updates & PENDING_UPDATE_INV_BELT)
 		var/start_belt = TICK_USAGE_REAL
-		update_inv_belt_real()
+		update_inv_belt_real(FALSE, metrics)
 		if(metrics)
 			metrics.belt_ms = TICK_USAGE_TO_MS(start_belt)
 	if(updates & PENDING_UPDATE_INV_BACK)
@@ -139,18 +148,26 @@
 		var/start_armor = TICK_USAGE_REAL
 		if(metrics)
 			metrics.armor_times.reset()
-		update_inv_armor_real(metrics?.armor_times, updates & PENDING_UPDATE_INV_SHIRT)
+		// Only the last queued garment needs to refresh the body.
+		update_inv_armor_real(metrics?.armor_times, updates & PENDING_UPDATE_INV_SHIRT, updates & (PENDING_UPDATE_INV_SHIRT | PENDING_UPDATE_INV_PANTS))
 		if(metrics)
 			metrics.armor_ms = TICK_USAGE_TO_MS(start_armor)
 	if(updates & PENDING_UPDATE_INV_SHIRT)
 		var/start_shirt = TICK_USAGE_REAL
 		if(metrics)
 			metrics.shirt_times.reset()
-		update_inv_shirt_real(metrics?.shirt_times)
+		update_inv_shirt_real(metrics?.shirt_times, updates & PENDING_UPDATE_INV_PANTS)
 		if(metrics)
 			metrics.shirt_ms = TICK_USAGE_TO_MS(start_shirt)
 	if(updates & PENDING_UPDATE_INV_PANTS)
-		update_inv_pants_real()
+		var/start_pants = TICK_USAGE_REAL
+		if(metrics)
+			metrics.pants_shoes_ms = 0
+			metrics.pants_body_ms = 0
+			metrics.pants_flags_ms = 0
+		update_inv_pants_real(metrics)
+		if(metrics)
+			metrics.pants_ms = TICK_USAGE_TO_MS(start_pants)
 	if(updates & PENDING_UPDATE_INV_CLOAK)
 		var/start_cloak = TICK_USAGE_REAL
 		if(metrics)
@@ -158,7 +175,10 @@
 		update_inv_cloak_real(metrics?.cloak_times)
 		if(metrics)
 			metrics.cloak_ms = TICK_USAGE_TO_MS(start_cloak)
+	var/start_vision = TICK_USAGE_REAL
 	resume_overlay_vision_updates()
+	if(metrics)
+		metrics.vision_ms = TICK_USAGE_TO_MS(start_vision)
 
 // Base implementations for carbon mobs - these are just stubs in case someone makes a non-human carbon mob some day
 // /mob/living/carbon/human will override these
@@ -171,19 +191,19 @@
 /mob/living/carbon/proc/update_inv_head_real()
 	return
 
-/mob/living/carbon/proc/update_inv_belt_real()
+/mob/living/carbon/proc/update_inv_belt_real(hide_experimental = FALSE, datum/controller/subsystem/processing/iconupdates/metrics)
 	return
 
 /mob/living/carbon/proc/update_inv_back_real()
 	return
 
-/mob/living/carbon/proc/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE)
+/mob/living/carbon/proc/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE, defer_body = FALSE)
 	return
 
-/mob/living/carbon/proc/update_inv_shirt_real(datum/clothing_render_times/times)
+/mob/living/carbon/proc/update_inv_shirt_real(datum/clothing_render_times/times, defer_body = FALSE)
 	return
 
-/mob/living/carbon/proc/update_inv_pants_real()
+/mob/living/carbon/proc/update_inv_pants_real(datum/controller/subsystem/processing/iconupdates/metrics)
 	return
 
 /mob/living/carbon/proc/update_inv_cloak_real(datum/cloak_render_times/times)

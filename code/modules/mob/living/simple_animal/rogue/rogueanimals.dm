@@ -267,7 +267,7 @@
 	mob_timers["aggro_time"] = world.time
 	// Ownership can change after the enemy was registered.
 	if(owner && (owner in enemies))
-		UnregisterSignal(owner, COMSIG_QDELETING)
+		// Ownership still needs the shared deletion signal.
 		enemies -= owner
 	..()
 
