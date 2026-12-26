@@ -220,7 +220,7 @@
 		TRAIT_ZOMBIE_IMMUNE,
 	)
 	inherent_biotypes = MOB_ORGANIC|MOB_BEAST|MOB_HUMANOID
-	no_equip = list(SLOT_SHIRT, SLOT_HEAD, SLOT_WEAR_MASK, SLOT_ARMOR, SLOT_GLOVES, SLOT_SHOES, SLOT_PANTS, SLOT_CLOAK, SLOT_BELT, SLOT_BACK_R, SLOT_BACK_L, SLOT_S_STORE)
+	no_equip = list(SLOT_SHIRT, SLOT_WEAR_MASK, SLOT_ARMOR, SLOT_GLOVES, SLOT_SHOES, SLOT_PANTS, SLOT_CLOAK, SLOT_BELT, SLOT_BACK_R, SLOT_BACK_L, SLOT_S_STORE)
 	nojumpsuit = 1
 	sexes = 1
 	changesource_flags = MIRROR_BADMIN
@@ -267,7 +267,97 @@
 	H.remove_overlay(DAMAGE_LAYER)
 	return TRUE
 
+/datum/species/familiar/pondstone_toad
+	id = "familiar_pondstone_toad"
+
+/datum/species/familiar/mist_lynx
+	id = "familiar_mist_lynx"
+
+/datum/species/familiar/rune_rat
+	id = "familiar_rune_rat"
+
+/datum/species/familiar/vaporroot_wisp
+	id = "familiar_vaporroot_wisp"
+
+/datum/species/familiar/ashcoiler
+	id = "familiar_ashcoiler"
+
+/datum/species/familiar/glimmer_hare
+	id = "familiar_glimmer_hare"
+
+/datum/species/familiar/hollow_antlerling
+	id = "familiar_hollow_antlerling"
+
+/datum/species/familiar/gravemoss_serpent
+	id = "familiar_gravemoss_serpent"
+
+/datum/species/familiar/starfield_crow
+	id = "familiar_starfield_crow"
+
+/datum/species/familiar/emberdrake
+	id = "familiar_emberdrake"
+
+/datum/species/familiar/ripplefox
+	id = "familiar_ripplefox"
+
+/datum/species/familiar/whisper_stoat
+	id = "familiar_whisper_stoat"
+
+/datum/species/familiar/thornback_turtle
+	id = "familiar_thornback_turtle"
+
+/datum/species/familiar/cerberus
+	id = "familiar_cerberus"
+
+/datum/species/familiar/imp
+	id = "familiar_imp"
+
+/datum/species/familiar/bigdog
+	id = "familiar_bigdog"
+
+/datum/species/familiar/magicat
+	id = "familiar_magicat"
+	offset_features = list(
+		OFFSET_HANDS = list(0, 0),
+		OFFSET_HANDS_F = list(0, 0),
+		OFFSET_HEAD_BY_DIR = list(
+			"east" = list(8, -10),
+			"north" = list(0, -8),
+			"south" = list(0, -13),
+			"west" = list(-7, -10),
+		),
+		OFFSET_FACEMASK = list(0, 0),
+		OFFSET_FACEMASK_F = list(0, 0),
+		OFFSET_CLOAK = list(0, 0),
+		OFFSET_CLOAK_F = list(0, 0),
+	)
+
+/datum/species/familiar/sprite
+	id = "familiar_sprite"
+
+/datum/species/familiar/hellhound
+	id = "familiar_hellhound"
+
+/datum/species/familiar/warden
+	id = "familiar_warden"
+
+/datum/species/familiar/void_drakeling
+	id = "familiar_void_drakeling"
+
+/datum/species/familiar/brass_thrum
+	id = "familiar_brass_thrum"
+
+/datum/species/familiar/gemspire_beetle
+	id = "familiar_gemspire_beetle"
+
+/datum/species/familiar/infernal_armour
+	id = "familiar_infernal_armour"
+
+/datum/species/familiar/infernal_blade
+	id = "familiar_infernal_blade"
+
 /mob/living/carbon/human/species/familiar/pondstone_toad
+	race = /datum/species/familiar/pondstone_toad
 	parent_type = /mob/living/carbon/human/species/familiar/planar/elemental
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Pondstone Toad"
@@ -289,6 +379,7 @@
 			return pick(SPOOKY_FROG)
 
 /mob/living/carbon/human/species/familiar/mist_lynx
+	race = /datum/species/familiar/mist_lynx
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
 	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
@@ -312,6 +403,7 @@
 	return get_feline_sound(input)
 
 /mob/living/carbon/human/species/familiar/rune_rat
+	race = /datum/species/familiar/rune_rat
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
 	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
@@ -338,6 +430,7 @@
 			return pick('sound/vo/mobs/rat/rat_life.ogg', 'sound/vo/mobs/rat/rat_life2.ogg', 'sound/vo/mobs/rat/rat_life3.ogg')
 
 /mob/living/carbon/human/species/familiar/vaporroot_wisp
+	race = /datum/species/familiar/vaporroot_wisp
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Vaporroot Wisp"
@@ -356,6 +449,7 @@
 	STASPD = 8
 
 /mob/living/carbon/human/species/familiar/ashcoiler
+	race = /datum/species/familiar/ashcoiler
 	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
 	sniff_emote_sound = 'sound/vo/sniff.ogg'
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
@@ -377,6 +471,7 @@
 	return get_snake_sound(input)
 
 /mob/living/carbon/human/species/familiar/glimmer_hare
+	race = /datum/species/familiar/glimmer_hare
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
 	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
@@ -402,6 +497,7 @@
 			return pick('sound/vo/mobs/rabbit/rabbit_pain1.ogg', 'sound/vo/mobs/rabbit/rabbit_pain2.ogg')
 
 /mob/living/carbon/human/species/familiar/hollow_antlerling
+	race = /datum/species/familiar/hollow_antlerling
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
 	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
@@ -424,6 +520,7 @@
 		QDEL_IN(petal, rand(50, 60))
 
 /mob/living/carbon/human/species/familiar/gravemoss_serpent
+	race = /datum/species/familiar/gravemoss_serpent
 	parent_type = /mob/living/carbon/human/species/familiar/planar/elemental
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	STACON = 10
@@ -445,6 +542,7 @@
 	return get_snake_sound(input)
 
 /mob/living/carbon/human/species/familiar/starfield_crow
+	race = /datum/species/familiar/starfield_crow
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	STASPD = 10
@@ -465,6 +563,7 @@
 	STALUC = 11
 
 /mob/living/carbon/human/species/familiar/emberdrake
+	race = /datum/species/familiar/emberdrake
 	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
@@ -484,6 +583,7 @@
 	STALUC = 8
 
 /mob/living/carbon/human/species/familiar/ripplefox
+	race = /datum/species/familiar/ripplefox
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
 	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
@@ -501,6 +601,7 @@
 	STALUC = 11
 
 /mob/living/carbon/human/species/familiar/whisper_stoat
+	race = /datum/species/familiar/whisper_stoat
 	parent_type = /mob/living/carbon/human/species/familiar/planar/sprite
 	flight_capable = FALSE
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
@@ -520,6 +621,7 @@
 	STALUC = 9
 
 /mob/living/carbon/human/species/familiar/thornback_turtle
+	race = /datum/species/familiar/thornback_turtle
 	parent_type = /mob/living/carbon/human/species/familiar/planar/elemental
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	name = "Thornback Turtle"
@@ -536,6 +638,7 @@
 	STALUC = 8
 
 /mob/living/carbon/human/species/familiar/cerberus
+	race = /datum/species/familiar/cerberus
 	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
@@ -553,6 +656,7 @@
 	STALUC = 8
 
 /mob/living/carbon/human/species/familiar/imp
+	race = /datum/species/familiar/imp
 	parent_type = /mob/living/carbon/human/species/familiar/planar/infernal
 	sniff_emote_sound = 'sound/vo/sniff.ogg'
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
@@ -573,6 +677,7 @@
 	STALUC = 11
 
 /mob/living/carbon/human/species/familiar/bigdog
+	race = /datum/species/familiar/bigdog
 	parent_type = /mob/living/carbon/human/species/familiar/planar/elemental
 	familiar_icon_file = 'icons/roguetown/mob/familiars.dmi'
 	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
@@ -590,6 +695,7 @@
 	STALUC = 8
 
 /mob/living/carbon/human/species/familiar/magicat
+	race = /datum/species/familiar/magicat
 	parent_type = /mob/living/carbon/human/species/familiar/planar
 	planar_start_spells = list(/obj/effect/proc_holder/spell/invoked/projectile/fetch/familiar/void)
 	first_night_spells = list(/obj/effect/proc_holder/spell/self/fey_shroud/penumbral)
@@ -598,7 +704,7 @@
 	desc = "A shadowy feline that moves with an eerie grace. Its eyes gleam with an unsettling wisdom."
 	familiar_icon_state = "cat"
 	summoning_emote = "The darkest edges of your vision slip before you, merging into a void that takes the form of a housecat."
-	familiar_icon_file = 'icons/roguetown/topadd/takyon/Cat.dmi'
+	familiar_icon_file = 'icons/mob/pets.dmi'
 	buff_given = /datum/status_effect/buff/familiar/dark_knowledge
 	STASTR = 8
 	STAPER = 9

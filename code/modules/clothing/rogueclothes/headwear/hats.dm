@@ -479,6 +479,7 @@
 	return ..()
 
 /obj/item/clothing/head/roguetown/witchhat
+	allowed_race = list(CLOTHED_RACE_PATHS, /datum/species/familiar/magicat)
 	render_ground_detail_colors = TRUE
 	name = "witch hat"
 	desc = ""

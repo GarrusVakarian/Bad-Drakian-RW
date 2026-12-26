@@ -845,7 +845,12 @@ There are several things that need to be remembered:
 		if(head_overlay)
 			var/hat_center_x = head_overlay.pixel_x
 			var/hat_center_y = head_overlay.pixel_y
-			if(gender == MALE)
+			var/list/head_offsets_by_dir = dna.species.offset_features[OFFSET_HEAD_BY_DIR]
+			var/list/head_offset = head_offsets_by_dir ? head_offsets_by_dir[dir2text(dir)] : null
+			if(head_offset)
+				head_overlay.pixel_x += head_offset[1]
+				head_overlay.pixel_y += head_offset[2]
+			else if(gender == MALE)
 				if(OFFSET_HEAD in dna.species.offset_features)
 					head_overlay.pixel_x += dna.species.offset_features[OFFSET_HEAD][1]
 					head_overlay.pixel_y += dna.species.offset_features[OFFSET_HEAD][2]
@@ -2448,6 +2453,11 @@ generate/load female uniform sprites matching all previously decided variables
 	. = ..()
 	if(dir != previous_dir)
 		dna?.update_body_center_offset()
+		if(head && dna?.species)
+			var/list/head_offset_features = dna.species.offset_features
+			var/list/head_offsets_by_dir = head_offset_features[OFFSET_HEAD_BY_DIR]
+			if(head_offsets_by_dir && (head_offsets_by_dir[dir2text(previous_dir)] || head_offsets_by_dir[dir2text(dir)]))
+				update_inv_head()
 		if(has_buckled_mobs())
 			var/datum/component/riding/human/riding = GetComponent(/datum/component/riding/human)
 			if(riding?.piggyback_rider)
