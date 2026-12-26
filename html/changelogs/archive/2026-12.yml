@@ -1803,6 +1803,10 @@
   - qol: Renamed the Heavy Armor trade category to Medium & Heavy Armor.
   - bugfix: Fixed misaligned masks and eyepatches on Critterkin taurs.
   - bugfix: Fixed weapons shifting downward when twirled by Critterkin taurs.
+  - admin: Redesigned Individual Logs with improved readability, navigation and filtering.
+  - admin: Fixed ckey visibility in masked POV logs.
+  - admin: Aghost can now see real names when bypassing Masked Examine.
+  - admin: Fixed the Role Ban Panel link in player options.
   mypingishuge:
   - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
       a stool in its old spot on Neuhill and Smollhill.
