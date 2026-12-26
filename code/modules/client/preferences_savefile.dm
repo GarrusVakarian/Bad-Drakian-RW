@@ -227,6 +227,10 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	//general preferences
 	load_character_sheet_feature_state(S)
+	var/list/saved_sections
+	S["sheet_sections"] >> saved_sections
+	for(var/section in open_categories)
+		open_categories[section] = islist(saved_sections) && (saved_sections[section] == TRUE)
 	S["content_toggles_intro"] >> content_toggles_intro
 	S["vice_onboarding"] >> vice_onboarding
 	if(vice_onboarding != "pending" && vice_onboarding != "shown")
@@ -497,7 +501,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	DIRECT_OUTPUT(src, ftp(exportable_file, file_name))
 
-/datum/preferences/proc/save_preferences()
+/datum/preferences/proc/save_preferences(save_sheet_sections = FALSE)
 	if(!path)
 		return FALSE
 	var/savefile/S = new /savefile(path)
@@ -517,6 +521,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["digitigrade_big_legs_eligible"], digitigrade_big_legs_notice_eligible)
 	WRITE_FILE(S["revenant_customization_eligible"], revenant_customization_eligible)
 	S.cd = "/"
+	// Only the character sheet Save button commits layout changes.
+	if(save_sheet_sections)
+		WRITE_FILE(S["sheet_sections"], open_categories)
 	WRITE_FILE(S["content_toggles_intro"], content_toggles_intro)
 	WRITE_FILE(S["vice_onboarding"], vice_onboarding)
 	WRITE_FILE(S["asaycolor"], asaycolor)

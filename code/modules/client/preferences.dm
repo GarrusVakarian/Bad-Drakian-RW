@@ -6,7 +6,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/preferences
 	var/displayed_gallery_headshot
-	var/list/open_categories = list("Identity", "Origin", "Body", "Flavor Text")
+	var/tmp/list/open_categories = list("identity" = FALSE, "subcharacters" = FALSE, "body" = FALSE, "flavor" = FALSE)
 	var/skip_preview = FALSE
 	var/client/parent
 	//doohickeys for savefiles
@@ -1105,6 +1105,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(parent && user?.client == parent && current_tab == 0 && winget(user, "preferencess_window", "is-visible") == "true")
 		ShowChoices(user)
 
+/// Keep the controls in the DOM so gallery and label updates also reach closed sections.
+/datum/preferences/proc/sheet_section_start(key, title)
+	var/expanded = open_categories[key]
+	return "<details class='sheet-section' data-key='[key]' data-open='[expanded]' [expanded ? "open" : ""] ontoggle='rememberSheetSection(this)'><summary><h2>[title]</h2></summary>"
+
 /datum/preferences/proc/ShowChoices(mob/user, tabchoice, refresh_only = FALSE)
 	var/client/viewer = user?.client
 	if(!viewer)
@@ -1199,14 +1204,48 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<table style='width:100%;table-layout:fixed'>"
 			dat += "<colgroup><col><col id='character-preview-column' style='width:[preview_column_width]px'><col></colgroup>"
 			dat += {"<script>
+				[js_byjax]
+				function rememberSheetSection(section) {
+					var state = section.open ? '1' : '0';
+					// Restoring an open details element also fires toggle.
+					if (section.dataset.open === state) return;
+					section.dataset.open = state;
+					window.location.href = 'byond://?_src_=prefs;preference=sheet_section;section=' + section.dataset.key + ';expanded=' + state;
+				}
+				// A preferences dialog can block individual toggle messages. Save what is visible now.
+				document.addEventListener('DOMContentLoaded', function () {
+					var save = document.querySelector('a.sheet-save');
+					if (!save) return;
+					var href = save.getAttribute('href');
+					save.addEventListener('click', function () {
+						var url = href;
+						document.querySelectorAll('details.sheet-section').forEach(function (section) {
+							url += ';sheet_' + section.dataset.key + '=' + (section.open ? '1' : '0');
+						});
+						save.setAttribute('href', url);
+					});
+				});
 				var previewSizeEnlarged = [preview_enlarged ? "true" : "false"];
 				function updatePreviewSize(value) {
 					previewSizeEnlarged = value === '1';
 					var column = document.getElementById('character-preview-column');
 					var spacer = document.getElementById('character-preview-space');
 					var button = document.getElementById('character-preview-size');
-					if (column) column.style.width = (previewSizeEnlarged ? 544 / (window.devicePixelRatio || 1) : 204) + 'px';
-					if (spacer) spacer.style.height = (previewSizeEnlarged ? 580 : 260) + 'px';
+					// Match set_character_preview_layout's native map bounds in browser pixels.
+					var scale = window.devicePixelRatio || 1;
+					var frame = document.getElementById('sheet-preview-frame');
+					var mapWidth = (previewSizeEnlarged ? 512 : 172) / scale;
+					var mapHeight = (previewSizeEnlarged ? 512 : 192) / scale;
+					if (frame) {
+						frame.style.top = (230 / scale - 5) + 'px';
+						frame.style.width = (mapWidth + 10) + 'px';
+						frame.style.height = (mapHeight + 10) + 'px';
+					}
+					if (column) column.style.width = Math.max(204, mapWidth + 32) + 'px';
+					if (spacer) {
+						var extra = scale < 1 ? (230 / scale + mapHeight) * (1 - scale) : 0;
+						spacer.style.height = ((previewSizeEnlarged ? 580 : 260) + extra) + 'px';
+					}
 					if (button) {
 						button.innerHTML = previewSizeEnlarged ? '3x' : 'Default';
 						button.href = '?_src_=prefs;preference=preview_size;enlarged=' + (previewSizeEnlarged ? '0' : '1');
@@ -1221,14 +1260,15 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<td valign='top'>"
 
 // 			-----------START OF IDENT TABLE-----------
-			dat += "<h2>Identity</h2>"
+			dat += sheet_section_start("identity", "Identity")
 			dat += "<table width='100%'><tr><td width='75%' valign='top'>"
 			if(is_banned_from(user.ckey, "Appearance"))
 				dat += "<b>Thou are banned from using custom names and appearances. Thou can continue to adjust thy characters, but thee will be randomised once thee joins the game.</b><br>"
 //			dat += "<a href='?_src_=prefs;preference=toggle_random;random_type=[RANDOM_NAME]'>Always Random Name: [(randomise[RANDOM_NAME]) ? "Yes" : "No"]</a>"
 //			dat += "<a href='?_src_=prefs;preference=toggle_random;random_type=[RANDOM_NAME_ANTAG]'>When Antagonist: [(randomise[RANDOM_NAME_ANTAG]) ? "Yes" : "No"]</a>"
 			dat += "<b>Name:</b> "
-			if(check_nameban(user.ckey))
+			var/name_banned = check_nameban(user.ckey)
+			if(name_banned)
 				dat += "<a href='?_src_=prefs;preference=name;task=input'>NAMEBANNED</a><BR>"
 			else
 				dat += "<a href='?_src_=prefs;preference=name;task=input'>[real_name]</a> <a href='?_src_=prefs;preference=name;task=random'>\[R\]</a>"
@@ -1321,8 +1361,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						quirks -= Q
 			if(statpack.name != "Virtuous")
 				virtuetwo = GLOB.virtues[/datum/virtue/none]
-			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
-			dat += "<b style='color:#9b3131'>Character Loadout:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
 			var/datum/faith/selected_faith = GLOB.faithlist[selected_patron?.associated_faith]
 			dat += "<b>Faith:</b> <a href='?_src_=prefs;preference=faith;task=input'>[selected_faith?.name || "FUCK!"]</a><BR>"
 			dat += "<b>Patron:</b> <a href='?_src_=prefs;preference=patron;task=input'>[selected_patron?.name || "FUCK!"]</a><BR>"
@@ -1337,12 +1375,6 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<b>Combat Music:</b> <a href='?_src_=prefs;preference=combat_music;task=input'>[musicname || "FUCK!"]</a><BR>"
 
 			dat += "<b>Unrevivable:</b> <a href='?_src_=prefs;preference=dnr;task=input'>[dnr_pref ? "Yes" : "No"]</a><BR>"
-
-			dat += "<br><b style='color:#9b3131'>Sub-Character Customization:</b><br>"
-			dat += "<a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a><br>"
-			dat += "<a href='?_src_=prefs;preference=dragon_customization;task=input'>Dragon Preferences</a><br>"
-			dat += "<a href='?_src_=prefs;preference=familiar_prefs;task=input'>Familiar Preferences</a><br>"
-			dat += "<a href='?_src_=prefs;preference=werewolf_customization;task=input'>Werewolf Preferences</a><br>"
 
 /*
 			dat += "<br><br><b>Special Names:</b><BR>"
@@ -1371,6 +1403,15 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<b><a href='?_src_=prefs;preference=barkpreview;task=input'>Preview Bark</a></b><br>"
 			dat += "</td>"
 			dat += "</tr></table>"
+			dat += "</details>"
+			dat += sheet_section_start("subcharacters", "Traits and Equipment")
+			var/customization_link_text = vice_onboarding ? "<small style='border:1px solid currentColor;padding:0 3px;color:#f1d669;font-weight:bold;white-space:nowrap;'>Configure All</small>" : "Configure All"
+			dat += "<b style='color:#9b3131'>Character Loadout:</b> <a href='?_src_=prefs;preference=vices_menu;task=input'>[customization_link_text]</a><BR>"
+			dat += "<a href='?_src_=prefs;preference=gnoll_prefs;task=input'>Gnoll Preferences</a><br>"
+			dat += "<a href='?_src_=prefs;preference=dragon_customization;task=input'>Dragon Preferences</a><br>"
+			dat += "<a href='?_src_=prefs;preference=familiar_prefs;task=input'>Familiar Preferences</a><br>"
+			dat += "<a href='?_src_=prefs;preference=werewolf_customization;task=input'>Werewolf Preferences</a><br>"
+			dat += "</details>"
 // 			-----------END OF IDENT TABLE-----------
 
 
@@ -1380,7 +1421,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			// The native map overlays this browser; reserve space for it above
 			// the preview controls so those links remain visible and clickable.
 			var/preview_space = preview_enlarged ? 580 : 260
-			dat += "<div id='character-preview-space' style='height:[preview_space]px'></div>"
+			var/preview_name = name_banned ? "NAMEBANNED" : html_encode(real_name)
+			dat += "<div id='character-preview-space' style='height:[preview_space]px'><div class='sheet-name' title='[preview_name]'>[preview_name]</div></div>"
+			dat += "<div id='sheet-preview-frame' aria-hidden='true'><i></i><i></i><i></i><i></i></div>"
 			var/datum/job/highest_pref
 			for(var/job in job_preferences)
 				if(job_preferences[job] > highest_pref)
@@ -1400,7 +1443,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<div style='text-align: center'><br>Arousal Preview:<br><a href='?_src_=prefs;preference=preview_erect_state'>[arousal_preview_label]</a><br><br>Preview Size:<br><a id='character-preview-size' href='?_src_=prefs;preference=preview_size;enlarged=[preview_enlarged ? "0" : "1"]'>[preview_enlarged ? "3x" : "Default"]</a></div>"
 			// Rightmost body column.
 			dat += "</td><td valign='top'>"
-			dat += "<h2>Body</h2>"
+			dat += sheet_section_start("body", "Body")
 
 //			-----------START OF BODY TABLE-----------
 			dat += "<table width='100%'><tr><td width='1%' valign='top'>"
@@ -1441,11 +1484,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<br><b>Markings:</b> <a href='?_src_=prefs;preference=markings;task=menu'>Change</a>"
 			dat += "<br><b>Descriptors:</b> <a href='?_src_=prefs;preference=descriptors;task=menu'>Change</a>"
 
-			dat += "<br><b>Character Gallery:</b> <a href='?_src_=prefs;preference=character_gallery;task=input'>Change</a>"
+			dat += "</td></tr></table></details>"
+
+			dat += sheet_section_start("flavor", "Flavor and Notes")
+			dat += "<b>Character Gallery:</b> <a href='?_src_=prefs;preference=character_gallery;task=input'>Change</a>"
 			displayed_gallery_headshot = character_gallery_headshot_thumbnail()
 			dat += "<div id='preferences_gallery_headshot'>[displayed_gallery_headshot]</div>"
 
-			dat += "<br><b>[(length(flavortext) < MINIMUM_FLAVOR_TEXT) ? "<font color = '#802929'>" : ""]Flavortext:[(length(flavortext) < MINIMUM_FLAVOR_TEXT) ? "</font>" : ""]</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><a href='?_src_=prefs;preference=flavortext;task=input'>Change</a>"
+			dat += "<br><b id='preferences_flavortext_label'>[flavor_text_label()]</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><a href='?_src_=prefs;preference=flavortext;task=input'>Change</a>"
 			dat += "<br><b>NSFW Flavortext:</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><a href='?_src_=prefs;preference=nsfwflavortext;task=input'>Change</a>"
 			dat += "<br><b>[(length(ooc_notes) < MINIMUM_OOC_NOTES) ? "<font color = '#802929'>" : ""]OOC Notes:[(length(ooc_notes) < MINIMUM_OOC_NOTES) ? "</font>" : ""]</b><a href='?_src_=prefs;preference=formathelp;task=input'>(?)</a><a href='?_src_=prefs;preference=ooc_notes;task=input'>Change</a>"
 
@@ -1459,9 +1505,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 			dat += "<a href='?_src_=prefs;preference=change_artist;task=input'>Change Artist</a>"
 			dat += "<br><a href='?_src_=prefs;preference=ooc_preview;task=input'><b>Preview Examine</b></a>"
 
-			dat += "</td>"
-
-			dat += "</tr></table>"
+			dat += "</details>"
 //			-----------END OF BODY TABLE-----------
 			dat += "</td>"
 			dat += "</tr>"
@@ -1675,11 +1719,12 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	if(istype(N))
 		villains_link = "<a href='byond://?src=[REF(N)];villains=1'><b><font color='red'>VILLAINS</font></b></a>"
 	var/close_link = "<a href='?_src_=prefs;preference=close_prefs'><b>CLOSE</b></a>"
-	var/sheet_action_style = character_sheet ? " style='color:red'" : ""
+	if(character_sheet)
+		dat += {"<div class="sheet-divider" aria-hidden="true"><i></i><svg viewBox="0 0 32 32"><path d="M1 18L8 13 9 10 13 10 10 5 17 9Q23 8 30 2L26 9 21 12 31 9 27 14 23 15 31 17 26 20 30 25 24 23 26 30Q19 26 10 29Q19 24 17 18L13 19 12 22 10 20 5 21 3 23Z"/><path d="M4 24L16 21 12 24 6 26Z"/><path fill="#210707" d="M9 15L17 12 13 16ZM3 18L6 17 5 19ZM19 14Q25 17 23 24L21 22Q22 18 19 14Z"/></svg><i></i></div>"}
 	var/undo_link
 	if(!IsGuestKey(user.key))
-		dat += "<a href='?_src_=prefs;preference=save'[sheet_action_style]>Save</a><br>"
-		undo_link = "<a href='?_src_=prefs;preference=load'[sheet_action_style]>Undo</a>"
+		dat += "<a href='?_src_=prefs;preference=save' class='sheet-save'>Save</a><br>"
+		undo_link = "<a href='?_src_=prefs;preference=load' class='sheet-undo'>Undo</a>"
 	if(character_sheet && villains_link)
 		dat += "<div style='display:flex;align-items:baseline'>"
 		dat += "<div style='width:33.333%'>[undo_link]</div>"
@@ -1742,6 +1787,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		// The menu table adds 2px border spacing and 1px cell padding to the shared browser inset.
 		sheet_title = "<div align='center' style='position:relative'>[used_title]<span style='position:absolute;right:3px;top:50%;transform:translateY(-50%);font-size:14px'>[close_link]</span></div>"
 	var/datum/browser/noclose/popup = new(user, "preferences_browser", sheet_title)
+	if(character_sheet && !show_registration)
+		popup.add_stylesheet("character_sheet", 'html/browser/character_sheet.css')
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
@@ -2343,6 +2390,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		return
 	if(href_list["preference"] == "dismiss_sheet_feature")
 		dismiss_character_sheet_feature(user, href_list["feature"])
+		return
+	if(href_list["preference"] == "sheet_section")
+		if(!user?.client || user.client != parent)
+			return
+		var/section = href_list["section"]
+		var/expanded = href_list["expanded"]
+		if(istext(section) && (section in open_categories) && (expanded == "1" || expanded == "0"))
+			open_categories[section] = (expanded == "1")
 		return
 	if(href_list["preference"] == "preview_size")
 		if(!user?.client || user.client != parent || !(href_list["enlarged"] in list("0", "1")))
@@ -3002,7 +3057,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						ShowChoices(user)
 						return 1
 					var/current_flavor_label = flavor_text_label()
-					if(current_flavor_label != previous_flavor_label && current_tab == 0 && ("Flavor Text" in open_categories))
+					if(current_flavor_label != previous_flavor_label && current_tab == 0)
 						send_byjax(user, "preferences_browser", "preferences_flavortext_label", current_flavor_label)
 					return 1
 				if("ooc_notes")
@@ -3709,7 +3764,16 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				if("save")
 					if(savefile_ready(user, "saving"))
 						COOLDOWN_START(src, savefile_cooldown, SAVEFILE_COOLDOWN_TIME)
-						save_preferences()
+						if(current_tab == 0)
+							// Only replace the layout when all four known sections have valid states.
+							var/list/visible_sections = list()
+							for(var/key in open_categories)
+								var/state = href_list["sheet_[key]"]
+								if(state == "0" || state == "1")
+									visible_sections[key] = (state == "1")
+							if(visible_sections.len == open_categories.len)
+								open_categories = visible_sections
+						save_preferences(save_sheet_sections = TRUE)
 						save_character()
 						to_chat(user, span_notice("CHARACTER SAVED."))
 
@@ -4197,5 +4261,5 @@ GLOBAL_LIST_EMPTY(chosen_names)
 
 /datum/preferences/proc/flavor_text_label()
 	if(length(flavortext) < MINIMUM_FLAVOR_TEXT)
-		return "<font color='#802929'>Flavortext</font>"
-	return "Flavortext"
+		return "<font color='#802929'>Flavortext:</font>"
+	return "Flavortext:"
