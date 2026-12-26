@@ -1811,3 +1811,10 @@
       attacker a false success message.
   - qol: New notices and standing listings now send one chat alert within 14 tiles
       of a noticeboard, including the floors directly above and below it.
+  - balance: Eclectic clergy pay 2 MP for other gods' miracles and 50 Favor per Research
+      Point.
+  - balance: Eclectic clergy start with 1,200 Favor at T1 and gain 200 starting Favor
+      and 1 free MP for every tier above T1 they can learn.
+  - bugfix: Miracles shared with your patron show the 1 MP price in other gods' tabs.
+  - bugfix: Old Spirit Callers keep T4 devotion with a 750 maximum and receive their
+      Holy training only once.
