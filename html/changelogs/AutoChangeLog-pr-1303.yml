@@ -1,0 +1,5 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Fixed misaligned masks and eyepatches on Critterkin taurs."
+  - bugfix: "Fixed weapons shifting downward when twirled by Critterkin taurs."
