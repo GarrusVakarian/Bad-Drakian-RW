@@ -1300,6 +1300,10 @@
 	var/angle = flipper.dir & (SOUTH|WEST) ? -120 : 120
 	animate_flip(flipper, flipper.transform, flipper.pixel_z, angle)
 	animate_cone_copy(flipper.client, flipper, angle)
+	for(var/mob/dead/observer/watcher as anything in flipper.observers)
+		var/image/body_image = watcher.observed_cone_image
+		if(body_image?.loc == flipper)
+			animate_flip(body_image, body_image.transform, body_image.pixel_z, angle)
 	var/mob/living/puller = flipper.pulledby
 	if(istype(puller))
 		animate_cone_copy(puller.client, flipper, angle)
