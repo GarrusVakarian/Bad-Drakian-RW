@@ -43,3 +43,13 @@
 	</ul>
 	</div>
 	"}
+
+/datum/book_entry/arcyne_silver_dagger
+	name = "Arcyne Silver Dagger"
+	category = "Arcana"
+
+/datum/book_entry/arcyne_silver_dagger/inner_book_html(mob/user)
+	return {"
+	<p>Hold <b>cinnabar</b> in your active hand and click a <b>silver dagger</b>. When the blade glows purple, your arcyne silver dagger is ready.</p>
+	<p>You need no crafting table or training in Arcane Magic. The enchantment takes 6 seconds, reduced by half a second per rank in Arcane Magic.</p>
+	"}
