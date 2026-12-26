@@ -1,0 +1,9 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Nearby players can see public announcements in all seven dice games while someone holds the bag."
+  - bugfix: "Interrupted Farkle rolls no longer spill into the next turn or leave the next player unable to roll."
+  - bugfix: "Players leaving Baker's Dozen, Dwarven Dice or Three's Away no longer disrupt turn order. An unfinished die selection in Three's Away no longer skips the next player."
+  - bugfix: "Dice Poker now continues after a player leaves mid-roll or during sudden death without restoring their hand or awarding the round twice."
+  - bugfix: "Calling Liar after the bidder leaves no longer reveals everyone's dice or costs the challenger a die."
+  - bugfix: "Liar's Dice rejects bids above the remaining dice count and reopens bidding if a departure makes the current bid impossible."
