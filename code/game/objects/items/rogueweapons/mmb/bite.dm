@@ -47,6 +47,16 @@
 			return
 	user.changeNext_move(clickcd)
 	user.break_invisibility()
+	if(iscarbon(target) && ishuman(user) && istype(user.rmb_intent, /datum/rmb_intent/weak) && !HAS_TRAIT(user, TRAIT_STRONGBITE))
+		var/mob/living/carbon/victim = target
+		var/mob/living/carbon/human/biter = user
+		if(!biter.can_bite())
+			to_chat(user, span_warning("My mouth has something in it."))
+			return
+		if(user.pulling != victim && !victim.lying_attack_check(user))
+			return
+		victim.playful_nibble(user, user.zone_selected)
+		return
 	target.onbite(user)
 	. = ..()
 	return
@@ -64,6 +74,47 @@
 	if(istype(rmb_intent, /datum/rmb_intent/weak))
 		damage *= WEAK_STANCE_DMG_MULT
 	return damage
+
+/mob/living/carbon/proc/playful_nibble(mob/living/user, zone)
+	var/obj/item/bodypart/limb = get_bodypart(zone)
+	if(!limb || (zone == BODY_ZONE_PRECISE_NOSE && HAS_TRAIT(src, TRAIT_MISSING_NOSE)))
+		to_chat(user, span_warning("Nothing to nibble."))
+		return FALSE
+
+	if(limb.body_zone == BODY_ZONE_TAUR)
+		zone = BODY_ZONE_TAUR
+
+	var/part
+	switch(zone)
+		if(BODY_ZONE_HEAD)
+			part = "cheek"
+		if(BODY_ZONE_PRECISE_SKULL)
+			part = "forehead"
+		if(BODY_ZONE_PRECISE_L_EYE)
+			part = "left brow"
+		if(BODY_ZONE_PRECISE_R_EYE)
+			part = "right brow"
+		if(BODY_ZONE_PRECISE_MOUTH)
+			part = "lip"
+		if(BODY_ZONE_PRECISE_NECK)
+			part = "neck"
+		if(BODY_ZONE_PRECISE_STOMACH)
+			part = "belly"
+		if(BODY_ZONE_L_LEG)
+			part = "left thigh"
+		if(BODY_ZONE_R_LEG)
+			part = "right thigh"
+		if(BODY_ZONE_TAUR)
+			part = "taur body"
+		else
+			part = parse_zone(zone)
+
+	playsound(user, 'sound/gore/flesh_eat_01.ogg', 30)
+	if(part)
+		visible_message(span_emote("[user] playfully nibbles [src]'s [part]."), span_emote("[user] playfully nibbles my [part]."))
+	else
+		visible_message(span_emote("[user] playfully nibbles [src]."), span_emote("[user] playfully nibbles me."))
+	return TRUE
 
 /// Initial bite on target
 /mob/living/carbon/onbite(mob/living/carbon/human/user)
