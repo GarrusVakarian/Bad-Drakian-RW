@@ -1776,6 +1776,9 @@
   GarrusVakarian:
   - rscadd: Gnolls have learned how to lockpick.
   - map: The Prelate now has a golden dildo in their bedroom on Smollhill and Neuhill.
+  JackSage:
+  - rscadd: Reworded gnolls starting text to encourage prolonged bloodshed and domination
+      over quick easy kills.
   mypingishuge:
   - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
       a stool in its old spot on Neuhill and Smollhill.
