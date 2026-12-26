@@ -790,28 +790,12 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			if( !(I.slot_flags & ITEM_SLOT_NECK) )
 				return FALSE
 			return TRUE
-		if(SLOT_BACK)
-			if(H.backr && H.backl)
+		if(SLOT_BACK, SLOT_BACK_L, SLOT_BACK_R)
+			if(!can_equip_on_back(I, slot, H))
 				return FALSE
-			if( !(I.slot_flags & ITEM_SLOT_BACK) )
+			if(!equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks))
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
-		if(SLOT_BACK_R)
-			if(H.backr)
-				return FALSE
-			if( (I.slot_flags & ITEM_SLOT_CLOAK) )
-				if(H.cloak)
-					if((H.cloak.slot_flags & ITEM_SLOT_BACK_R) )
-						return FALSE
-			if( !(I.slot_flags & ITEM_SLOT_BACK_R) )
-				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
-		if(SLOT_BACK_L)
-			if(H.backl)
-				return FALSE
-			if( !(I.slot_flags & ITEM_SLOT_BACK_L) )
-				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
+			return can_equip_on_back(I, slot, H)
 		if(SLOT_ARMOR)
 			if(H.wear_armor)
 				return FALSE
@@ -1035,6 +1019,20 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			testing("NONONO")
 			return FALSE
 	return FALSE //Unsupported slot
+
+/datum/species/proc/can_equip_on_back(obj/item/candidate, slot, mob/living/carbon/human/wearer)
+	if(QDELETED(candidate) || wearer.has_backpack_conflict(candidate))
+		return FALSE
+	switch(slot)
+		if(SLOT_BACK)
+			return (!wearer.backl && !!(candidate.slot_flags & ITEM_SLOT_BACK_L)) || (!wearer.backr && !!(candidate.slot_flags & ITEM_SLOT_BACK_R))
+		if(SLOT_BACK_L)
+			return !wearer.backl && !!(candidate.slot_flags & ITEM_SLOT_BACK_L)
+		if(SLOT_BACK_R)
+			if((candidate.slot_flags & ITEM_SLOT_CLOAK) && (wearer.cloak?.slot_flags & ITEM_SLOT_BACK_R))
+				return FALSE
+			return !wearer.backr && !!(candidate.slot_flags & ITEM_SLOT_BACK_R)
+	return FALSE
 
 /datum/species/proc/equip_delay_self_check(obj/item/I, mob/living/carbon/human/H, bypass_equip_delay_self, datum/callback/extra_checks)
 	if(!I.equip_delay_self || bypass_equip_delay_self)
