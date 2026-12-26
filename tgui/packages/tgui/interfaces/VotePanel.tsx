@@ -60,6 +60,7 @@ enum VoteSystem {
 type Data = {
   currentVote: ActiveVote;
   possibleVotes: Vote[];
+  lobbyWindow?: string;
   user: UserData;
   LastVoteTime: number;
   VoteCD: number;
@@ -67,12 +68,16 @@ type Data = {
 };
 
 export const VotePanel = (props) => {
-  const { act, data } = useBackend<Data>();
+  const { act, config, data } = useBackend<Data>();
   const { currentVote, user, LastVoteTime, VoteCD } = data;
 
   const isChaosVote = currentVote?.vote.name === 'chaos';
+  const embedded = !!config.window.embedded;
+  const isEmbeddedCustomVote = embedded && currentVote?.vote.name === 'Custom';
   let windowTitle = 'Vote';
-  if (currentVote) {
+  if (isEmbeddedCustomVote) {
+    windowTitle = 'Custom Vote';
+  } else if (currentVote) {
     windowTitle +=
       ': ' +
       (currentVote.question || currentVote.vote.name).replace(/^\w/, (c) =>
@@ -83,6 +88,7 @@ export const VotePanel = (props) => {
   return (
     <Window
       title={windowTitle}
+      besideWindow={embedded ? data.lobbyWindow : undefined}
       width={isChaosVote ? 520 : 400}
       height={isChaosVote ? 650 : 500}
     >
@@ -121,8 +127,18 @@ export const VotePanel = (props) => {
             </Section>
           </Stack.Item>
           <Stack.Item grow>
-            <Section fill scrollable={!isChaosVote} title="Active Vote">
-              <ChoicesPanel />
+            <Section
+              fill
+              scrollable={!isChaosVote || embedded}
+              style={{ overflowWrap: embedded ? 'anywhere' : undefined }}
+              title="Active Vote"
+            >
+              {isEmbeddedCustomVote && (
+                <Box bold mb={1}>
+                  {currentVote.question}
+                </Box>
+              )}
+              <ChoicesPanel embedded={embedded} />
             </Section>
           </Stack.Item>
           <Stack.Item>
@@ -215,7 +231,7 @@ const VoteOptions = (props) => {
   );
 };
 
-const ChoicesPanel = (props) => {
+const ChoicesPanel = ({ embedded }: { embedded: boolean }) => {
   const { act, data } = useBackend<Data>();
   const { currentVote, user } = data;
 
@@ -231,6 +247,7 @@ const ChoicesPanel = (props) => {
           {currentVote.choices.map((choice) => (
             <Box key={choice.name}>
               <LabeledList.Item
+                labelWrap={embedded}
                 label={choice.name.replace(/^\w/, (c) => c.toUpperCase())}
                 textAlign="right"
                 buttons={
@@ -270,6 +287,7 @@ const ChoicesPanel = (props) => {
           {currentVote.choices.map((choice) => (
             <Box key={choice.name}>
               <LabeledList.Item
+                labelWrap={embedded}
                 label={choice.name.replace(/^\w/, (c) => c.toUpperCase())}
                 textAlign="right"
                 buttons={

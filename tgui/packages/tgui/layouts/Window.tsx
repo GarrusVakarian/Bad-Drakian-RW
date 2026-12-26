@@ -28,12 +28,14 @@ import {
 import { useDebug } from '../debug/hooks';
 import {
   dragStartHandler,
+  readWindowBounds,
   recallWindowGeometry,
   resizeStartHandler,
   setWindowKey,
   watchPopupWorkArea,
 } from '../drag';
 import { createLogger } from '../logging';
+import { embeddedPanelPlacement } from '../windowWorkArea';
 import { Layout } from './Layout';
 import { TitleBar } from './TitleBar';
 
@@ -44,7 +46,7 @@ type Props = Partial<{
   buttons: ReactNode;
   canClose: BooleanLike;
   fitWorkArea: boolean;
-  /** With fitWorkArea, the id of a window this one opens beside rather than over */
+  /** Window to avoid when fitting a native popup or placing an embedded panel. */
   besideWindow: string;
   height: number;
   onBeforeClose: () => void;
@@ -81,13 +83,68 @@ export const Window = (props: Props) => {
     setIsReadyToRender(true);
   }, []);
 
-  const { scale } = config.window;
+  const { scale, embedded } = config.window;
   const waitForGeometry = waitsForWindowGeometry(config.interface?.name);
   const gallerySession = waitForGeometry ? windowSession : undefined;
   const galleryKey = waitForGeometry ? config.window.key : undefined;
 
   useEffect(() => {
     if (!suspended && isReadyToRender) {
+      if (embedded) {
+        // Skin controls use coordinates relative to the game, not the desktop.
+        Byond.winset(Byond.windowId, { 'is-visible': true });
+        let mounted = true;
+        const gameSize = Byond.winget('mainwindow', 'inner-size');
+        Promise.all([
+          gameSize.catch(() => undefined),
+          besideWindow ? readWindowBounds(besideWindow) : undefined,
+          besideWindow
+            ? Byond.winget(Byond.windowId, 'pos').catch(() => undefined)
+            : undefined,
+        ]).then(([bounds, anchor, panelPos]) => {
+          if (!mounted || !(bounds?.x > 0 && bounds?.y > 0)) {
+            return;
+          }
+          const ratio = scale ? window.devicePixelRatio || 1 : 1;
+          let panelWidth = Math.min(
+            bounds.x,
+            Math.round((width || DEFAULT_SIZE[0]) * ratio),
+          );
+          // The chat input starts 35 skin pixels above the bottom of the game.
+          const availableHeight = Math.max(1, bounds.y - 35);
+          const panelHeight = Math.min(
+            availableHeight,
+            Math.round((height || DEFAULT_SIZE[1]) * ratio),
+          );
+          let left = Math.floor((bounds.x - panelWidth) / 2);
+          if (anchor && Number.isFinite(panelPos?.x)) {
+            // Maximized windows report their restored pos. Use the browser's actual screen position.
+            const gameLeft =
+              Math.round(window.screenLeft * (window.devicePixelRatio || 1)) -
+              panelPos.x;
+            const placement = embeddedPanelPlacement(
+              bounds.x,
+              panelWidth,
+              Math.round(DEFAULT_SIZE[0] * ratio),
+              anchor.pos[0] - gameLeft,
+              anchor.size[0],
+            );
+            left = placement.left;
+            panelWidth = placement.width;
+          }
+          const top = Math.min(
+            Math.floor((bounds.y - panelHeight) / 2),
+            availableHeight - panelHeight,
+          );
+          Byond.winset(Byond.windowId, {
+            size: `${panelWidth}x${panelHeight}`,
+            pos: `${left},${top}`,
+          });
+        });
+        return () => {
+          mounted = false;
+        };
+      }
       Byond.winset(Byond.windowId, {
         'can-close': Boolean(canClose),
       });
@@ -161,10 +218,12 @@ export const Window = (props: Props) => {
     width,
     height,
     scale,
+    embedded,
     waitForGeometry,
     gallerySession,
     galleryKey,
     fitWorkArea,
+    besideWindow,
   ]);
 
   const dispatch = globalStore.dispatch;
@@ -182,7 +241,7 @@ export const Window = (props: Props) => {
         title={title || decodeHtmlEntities(config.title)}
         status={config.status}
         fancy={fancy}
-        onDragStart={dragStartHandler}
+        onDragStart={embedded ? undefined : dragStartHandler}
         onClose={() => {
           logger.log('pressed close');
           onBeforeClose?.();
@@ -196,7 +255,7 @@ export const Window = (props: Props) => {
         {!suspended && children}
         {showDimmer && <div className="Window__dimmer" />}
       </div>
-      {fancy && (
+      {fancy && !embedded && (
         <>
           <div
             className="Window__resizeHandle__e"
