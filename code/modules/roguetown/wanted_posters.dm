@@ -133,25 +133,28 @@
 /// Freeze standing clothing and body layers before yielding. Keep the target's visible headgear.
 /datum/controller/subsystem/crediticons/proc/make_wanted_portrait(mob/living/carbon/human/target)
 	var/static/list/excluded_layers = list(HANDS_LAYER, HANDS_BEHIND_LAYER, HANDCUFF_LAYER, LEGCUFF_LAYER, FIRE_LAYER, SUNDER_LAYER, HALO_LAYER, TURF_LAYER, DAMAGE_LAYER, ARM_DAMAGE_LAYER, LEG_DAMAGE_LAYER, MUTATIONS_LAYER, FRONT_MUTATIONS_LAYER, BLACK_ROT_LAYER, POTENCE_LAYER, JOYBRINGER_LAYER)
+	var/icon/canvas = target.portrait_body()
 	var/list/layers = list()
 	var/list/standing = target.overlays_standing
 	for(var/index in 1 to length(standing))
-		if(index in excluded_layers)
+		if((index in excluded_layers) || (canvas && index == ARMOR_LAYER && target.skin_armor))
 			continue
 		var/overlays = standing[index]
 		if(islist(overlays))
 			layers += overlays
 		else if(overlays)
 			layers += overlays
-	if(!length(layers))
+	if(!canvas && !length(layers))
 		return
-	sortTim(layers, GLOBAL_PROC_REF(cmp_atom_layer_asc))
-	var/icon/canvas = icon('icons/blanks/32x32.dmi', "nothing")
-	var/list/dimensions = target.icon ? get_icon_dimensions(target.icon) : null
-	var/body_width = dimensions?["width"] || 32
-	var/body_height = dimensions?["height"] || 32
-	if(body_width != 32 || body_height != 32)
-		canvas.Scale(body_width, body_height)
+	if(length(layers) > 1)
+		sortTim(layers, GLOBAL_PROC_REF(cmp_atom_layer_asc))
+	if(!canvas)
+		canvas = icon('icons/blanks/32x32.dmi', "nothing")
+		var/list/dimensions = target.icon ? get_icon_dimensions(target.icon) : null
+		var/body_width = dimensions?["width"] || 32
+		var/body_height = dimensions?["height"] || 32
+		if(body_width != 32 || body_height != 32)
+			canvas.Scale(body_width, body_height)
 	for(var/mutable_appearance/overlay as anything in layers)
 		if(overlay.alpha)
 			var/icon/part = getFlatIcon(image(overlay), SOUTH, no_anim = TRUE)

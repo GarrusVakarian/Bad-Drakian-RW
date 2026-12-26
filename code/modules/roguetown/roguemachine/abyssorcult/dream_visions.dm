@@ -125,7 +125,7 @@
 		var/mob/living/carbon/human/human_seeker = seeker
 		human_seeker.verbs += /mob/living/carbon/human/proc/recall_vision_quest
 
-	RegisterSignal(parent, COMSIG_MOB_SAY, PROC_REF(on_say))
+	RegisterSignal(parent, COMSIG_MOVABLE_HEAR, PROC_REF(on_say))
 	RegisterSignal(parent, COMSIG_LIVING_STATUS_SLEEP, PROC_REF(on_mob_sleep))
 
 	to_chat(seeker, span_purple("Vision granted: [quest.name]"))
@@ -142,10 +142,14 @@
 		to_chat(seeker, span_warning("The vision's target has faded from this world..."))
 		qdel(src)
 
-/datum/component/vision_quest_tracker/proc/on_say(datum/source, list/speech_args)
+/datum/component/vision_quest_tracker/proc/on_say(datum/source, list/hearing_args)
 	SIGNAL_HANDLER
 
-	var/message = speech_args[1]
+	if(hearing_args[HEARING_SPEAKER] != seeker || length(hearing_args) < HEARING_ORIGINAL_MESSAGE)
+		return
+	var/message = hearing_args[HEARING_ORIGINAL_MESSAGE]
+	if(!istext(message))
+		return
 	var/clean_message = sanitize_speech_phrase(message)
 	var/clean_phrase = sanitize_speech_phrase(quest.required_phrase)
 	if(findtext(clean_message, clean_phrase))
@@ -154,8 +158,9 @@
 			to_chat(seeker, span_warning("The vision's target is gone... Your quest is lost."))
 			qdel(src)
 			return
-		var/dist = get_dist(seeker, target)
-		if(dist <= 2 && target.stat != DEAD)
+		var/turf/seeker_turf = get_turf(seeker)
+		var/turf/target_turf = get_turf(target)
+		if(seeker_turf && target_turf && seeker_turf.z == target_turf.z && get_dist(seeker_turf, target_turf) <= 2 && target.stat != DEAD)
 			complete_quest()
 		else
 			to_chat(seeker, span_warning("The vision flickers - you are not close enough to [target.real_name] or they are not present."))
@@ -213,7 +218,7 @@
 	if(ishuman(seeker))
 		var/mob/living/carbon/human/human_seeker = seeker
 		human_seeker.verbs -= /mob/living/carbon/human/proc/recall_vision_quest
-	UnregisterSignal(parent, COMSIG_MOB_SAY)
+	UnregisterSignal(parent, COMSIG_MOVABLE_HEAR)
 	quest = null
 	target_ref = null
 	reward_rune_ref = null

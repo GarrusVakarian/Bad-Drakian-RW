@@ -476,6 +476,9 @@
 	apply_form_customization_to_spawn()
 	fill_starting_milk()
 	mind.start_spawn_triumph_refund()
+	// Familiars skip normal job equipment setup. Preserve an earlier character's credit on mind transfer.
+	if(!GLOB.credits_icons[REF(mind)])
+		add_credit()
 
 /// Adds bonding actions to familiars that entered the round independently.
 /proc/grant_free_familiar_bond_spells(mob/living/carbon/human/species/familiar/familiar)

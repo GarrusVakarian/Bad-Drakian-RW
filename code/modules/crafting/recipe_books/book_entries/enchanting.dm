@@ -13,7 +13,7 @@
 		<h3>What to bring</h3>
 		<ul>
 		<li>A <strong>stick of chalk</strong> to draw the <strong>Confinement Matrix</strong>, <strong>Sealate Confinement Matrix</strong>, or <strong>Imbuement Array</strong>. Use it in hand to choose a rune. Apply cinnabar to a partly used stick to refill it.</li>
-		<li>An <strong>arcyne silver dagger</strong> to carve the <strong>Warded Sealate Confinement Matrix</strong>, <strong>Noc's Eye Warded Sealate Confinement Matrix</strong>, or <strong>Greater Imbuement Array</strong>. Apply cinnabar to a silver dagger to make one. Use it in hand to bloody the blade, then use it again to choose a rune.</li>
+		<li>An <strong>arcyne silver dagger</strong> to carve the <strong>Warded Sealate Confinement Matrix</strong>, <strong>Noc's Eye Warded Sealate Confinement Matrix</strong>, or <strong>Greater Imbuement Array</strong>. To make one, hold <strong>cinnabar</strong> in your active hand and click a <strong>silver dagger</strong>. No crafting table or Arcane Magic training is required to make it. Use it in hand to bloody the blade, then use it again to choose a rune.</li>
 		<li>A <strong>blank scroll</strong>, <strong>cinnabar</strong>, and the ritual materials for each enchantment. See Enchantments for each recipe and Encounter Loot or Materials and Transmutation for its ingredients.</li>
 		</ul>
 		<p>Stand on the tile where you want to draw. Leave space for the rune and keep walls, structures, and other runes clear of its footprint. Summoning needs room for creatures to walk around the circle.</p>

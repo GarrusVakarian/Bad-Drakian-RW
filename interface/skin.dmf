@@ -276,3 +276,56 @@ window "preferencess_window"
 		align = center
 		text = "Zzz"
 
+window "admin_pm_editor"
+	elem "admin_pm_editor"
+		type = MAIN
+		size = 536x388
+		min-size = 390x180
+		is-visible = false
+		statusbar = false
+		saved-params = ""
+	elem "pm_label"
+		type = LABEL
+		font-size = 9
+		pos = 14,10
+		size = 506x22
+		anchor1 = 0,0
+		anchor2 = 100,0
+		align = left
+		text = "Message:"
+	elem "pm_message"
+		type = INPUT
+		font-size = 9
+		pos = 14,34
+		size = 506x303
+		anchor1 = 0,0
+		anchor2 = 100,100
+		background-color = #ffffff
+		text-color = #000000
+		border = sunken
+		multi-line = true
+		no-command = true
+	elem "pm_ok"
+		type = BUTTON
+		font-size = 9
+		pos = 98,346
+		size = 100x28
+		anchor1 = 50,100
+		anchor2 = 50,100
+		text = "OK"
+	elem "pm_silent"
+		type = BUTTON
+		font-size = 9
+		pos = 208,346
+		size = 120x28
+		anchor1 = 50,100
+		anchor2 = 50,100
+		text = "Send Silently"
+	elem "pm_cancel"
+		type = BUTTON
+		font-size = 9
+		pos = 338,346
+		size = 100x28
+		anchor1 = 50,100
+		anchor2 = 50,100
+		text = "Cancel"

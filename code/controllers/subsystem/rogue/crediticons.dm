@@ -1,7 +1,36 @@
+/// These bodies live on the mob's base icon instead of the humanoid bodypart overlays.
+/mob/living/carbon/human/proc/portrait_form()
+	var/datum/species/species = dna?.species
+	if(istype(species, /datum/species/gnoll) || istype(species, /datum/species/dragon) || istype(species, /datum/species/werewolf))
+		return species.type
+	if(istype(species, /datum/species/familiar) && istype(src, /mob/living/carbon/human/species/familiar))
+		return species.type
+
+/// Use the standing frame even when the subject is down. Skin armor also has a separate prone state.
+/mob/living/carbon/human/proc/portrait_body()
+	if(!portrait_form())
+		return
+	if(istype(dna.species, /datum/species/familiar))
+		var/mob/living/carbon/human/species/familiar/familiar = src
+		return familiar.familiar_portrait_body()
+	if(!icon)
+		return
+	if(istype(dna.species, /datum/species/werewolf))
+		return icon(icon, gender == MALE ? "wwolf_m" : "wwolf_f", SOUTH, 1)
+	var/icon/body = icon(icon, dna.species.custom_base_icon, SOUTH, 1)
+	if(skin_armor?.icon_state)
+		body.Blend(icon(skin_armor.icon, skin_armor.icon_state, SOUTH, 1), ICON_OVERLAY)
+	return body
+
 /// Fit the upper half of the native body canvas into the existing 96x96 credits frame.
 /proc/crop_credit_headshot(icon/source, mob/living/carbon/human/character)
 	if(!source)
 		return null
+	// A small familiar may sit entirely below the midpoint of its sprite.
+	if(istype(character, /mob/living/carbon/human/species/familiar) && istype(character.dna?.species, /datum/species/familiar))
+		var/icon/fitted = fit_familiar_portrait(icon(source))
+		fitted.Crop(1, -47, 96, 48)
+		return fitted
 	// Use the body's canvas, not flattened dimensions enlarged by equipment or effects.
 	var/list/dimensions = character?.icon ? get_icon_dimensions(character.icon) : null
 	var/body_width = dimensions?["width"] || 32
@@ -161,6 +190,9 @@ SUBSYSTEM_DEF(crediticons)
 	owner_revision = owner.credits_revision
 	character_name = target.real_name
 	character_id = target.background_stat_identity || json_encode(list(player.ckey, character_name))
+	// A familiar can share its player's previous character name on a new mind.
+	if(istype(target, /mob/living/carbon/human/species/familiar))
+		character_id = "familiar:[character_id]"
 	role_title = target.get_role_title()
 	manual = is_manual
 	RegisterSignal(character, list(COMSIG_MOB_LOGOUT, COMSIG_MIND_TRANSFER, COMSIG_QDELETING), PROC_REF(invalidate))
@@ -179,13 +211,18 @@ SUBSYSTEM_DEF(crediticons)
 	return owner.credits_revision == owner_revision && character.real_name == character_name && character.get_role_title() == role_title
 
 /datum/credit_portrait_request/proc/generate()
-	var/icon/portrait = get_flat_human_icon(null, null, preferences, DUMMY_HUMAN_SLOT_MANIFEST, list(SOUTH), human_gear_override = character, copy_appearance = TRUE, hide_portrait_headgear = TRUE)
+	var/icon/portrait = character.portrait_body()
+	if(!portrait)
+		portrait = get_flat_human_icon(null, null, preferences, DUMMY_HUMAN_SLOT_MANIFEST, list(SOUTH), human_gear_override = character, copy_appearance = TRUE, hide_portrait_headgear = TRUE)
 	if(!portrait || !valid())
 		return
 	portrait = crop_credit_headshot(portrait, character)
 	if(!portrait)
 		return
-	GLOB.credits_icons[REF(owner)] = list("name" = character_name, "title" = role_title, "icon" = portrait, "vc" = character.voice_color, "character_id" = character_id, "mob_id" = character.mobid)
+	var/credit_title = role_title
+	if(!credit_title && istype(character, /mob/living/carbon/human/species/familiar))
+		credit_title = "Familiar"
+	GLOB.credits_icons[REF(owner)] = list("name" = character_name, "title" = credit_title, "icon" = portrait, "vc" = character.voice_color, "character_id" = character_id, "mob_id" = character.mobid, "portrait_form" = character.portrait_form())
 	succeeded = TRUE
 	if(manual)
 		owner.credits_manual_updates++
@@ -219,9 +256,11 @@ SUBSYSTEM_DEF(crediticons)
 		return null
 
 	var/list/credit = GLOB.credits_icons[REF(target.mind)]
-	if(!credit || (allow_disconnected && credit["name"] != target.real_name))
+	if(!credit || credit["portrait_form"] != target.portrait_form() || (allow_disconnected && credit["name"] != target.real_name))
 		return null
 
+	if(credit["portrait_form"] && credit["mob_id"] != target.mobid)
+		return null
 	return portrait_from_credit(credit, crop_to_upper_half)
 
 /datum/controller/subsystem/crediticons/proc/portrait_from_credit(list/credit, crop_to_upper_half)
@@ -254,6 +293,12 @@ SUBSYSTEM_DEF(crediticons)
 		return null
 	var/icon/headshot = SScrediticons.get_credit_icon(target, crop_to_upper_half = TRUE, allow_disconnected = TRUE)
 	if(realm_headshot_has_pixels(headshot))
+		return headshot
+
+	var/icon/body = target.portrait_body()
+	if(body)
+		headshot = crop_credit_headshot(body, target)
+		headshot.Crop(1, 49, 96, 96)
 		return headshot
 
 	// Render a copy so invisibility and direction on the live character are untouched.
