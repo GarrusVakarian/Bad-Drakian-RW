@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Ochre arils can revive up to two eligible people in sight within seven tiles. Eora takes your life only if someone returns."
+  - qol: "Ochre arils explain the sacrifice in Mechanics and tell you when nobody returns."
