@@ -1056,6 +1056,10 @@
 		else
 			. += "ø ------------ ø"
 
+	var/aghost_bypass = aghost_bypasses_masked_examine(user)
+	if(aghost_bypass)
+		. += span_adminnotice("Aghost bypassed Masked Examine.")
+
 	var/unknown_name = (name in GLOB.unknown_examine_names)
 	var/face_recognizable = !obscure_name && !unknown_name
 	var/form_warning = get_antagonist_form_warning(user)
@@ -1067,7 +1071,7 @@
 			. += wanted_status_lines
 
 	if(unknown_name)
-		. += span_info("This is <EM>[name]</EM>.")
+		. += span_info("This is <EM>[aghost_bypass ? real_name : name]</EM>.")
 		if(HAS_TRAIT(user, TRAIT_HERETIC_SEER))
 			var/heretic_text = get_heretic_text(user)
 			if(heretic_text)
