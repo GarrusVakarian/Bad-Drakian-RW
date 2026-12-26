@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Feints now check each fighter’s active combat skill independently. Empty hands and items without a combat skill use Unarmed."
-  - balance: "Feints always interrupt committed mage and miracle charges, including held spells, plus the healing channels for Wound Miracle and Blood Transfer."

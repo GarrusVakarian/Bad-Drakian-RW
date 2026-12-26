@@ -1845,3 +1845,7 @@
   - balance: "(mypingishuge) Both paths get full Rage and a wrestling technique. Martial\
       \ Experts can also choose the Falx. Unstoppable Skin uses BD\u2019s hardened\
       \ leather and maille protection."
+  - bugfix: "Feints now check each fighter\u2019s active combat skill independently.\
+      \ Empty hands and items without a combat skill use Unarmed."
+  - balance: Feints always interrupt committed mage and miracle charges, including
+      held spells, plus the healing channels for Wound Miracle and Blood Transfer.
