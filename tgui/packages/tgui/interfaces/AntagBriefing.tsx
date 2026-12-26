@@ -208,7 +208,13 @@ export const AntagBriefing = () => {
           {!!explanation && (
             <>
               <div style={sectionHeaderStyle}>Your Purpose</div>
-              <p style={{ textAlign: 'justify', margin: '0 0 10px 0' }}>
+              <p
+                style={{
+                  textAlign: 'justify',
+                  margin: '0 0 10px 0',
+                  whiteSpace: 'pre-line',
+                }}
+              >
                 {explanation}
               </p>
             </>
