@@ -1849,3 +1849,27 @@
       \ Empty hands and items without a combat skill use Unarmed."
   - balance: Feints always interrupt committed mage and miracle charges, including
       held spells, plus the healing channels for Wound Miracle and Blood Transfer.
+  - rscadd: Forceful oral and throat actions with a Large or Massive pintle can break
+      neck gear and knock it one tile away. Cursed collars are immune.
+  - bugfix: Fixed cases where an abandoned chase, a rejected weapon or an open boatman
+      prompt could cause a server hitch.
+  - bugfix: Fixed cases where animals held on to vanished targets or riders.
+  - code_imp: Reduced repeated body redraws when several clothing slots update together.
+  - server: Added queue times to slow deletion reports and more detail to slow character
+      sprite updates.
+  - rscadd: Added 32 buttons to Emotes, including Handshake, Signal, Collapse, Subtle
+      Twitch, four wing emotes and Do a Flip for jester roles.
+  - qol: Use `*rblink` for Rapid Blink and `*stwitch` for Subtle Twitch.
+  - bugfix: Wing, Flap and Angry Flap now require wings when used through chat.
+  - bugfix: The Handshake and Signal chat shortcuts now open the same pickers as their
+      Emotes buttons.
+  - bugfix: A muffled Hmph no longer reads like a sneeze.
+  - bugfix: Blocked Wing emotes no longer change your pose. Removing wings or switching
+      to a fixed wing style clears a held pose.
+  - qol: Click character sheet headings to collapse or expand sections. All four start
+      closed. Find Configure All under Traits and Equipment. Press Save to remember
+      the layout across characters and rounds.
+  - qol: The character sheet now has a framed name and preview, warm parchment accents
+      and a dragon divider.
+  - bugfix: The character sheet refreshes the gallery headshot and Flavortext warning
+      after edits.
