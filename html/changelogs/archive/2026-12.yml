@@ -1772,3 +1772,7 @@
       familiar twice.
   - bugfix: Removing a paintjob at a dye station now updates both previews immediately.
   - qol: Bronze lampterns now give off a softer green light.
+2026-12-26:
+  mypingishuge:
+  - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
+      a stool in its old spot on Neuhill and Smollhill.
