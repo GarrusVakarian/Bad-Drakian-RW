@@ -1797,6 +1797,12 @@
   - qol: Backpacks can now be worn on either back slot, limited to one at a time.
   - bugfix: Quick-equipping an untied rucksack now spills its contents as intended.
   - rscadd: Dildos and strap-ons can now be used for aural interactions.
+  - rscadd: Taur characters can now wag their tails using the Wag emote.
+  - bugfix: Examining armor now displays its correct armor class instead of trade
+      category.
+  - qol: Renamed the Heavy Armor trade category to Medium & Heavy Armor.
+  - bugfix: Fixed misaligned masks and eyepatches on Critterkin taurs.
+  - bugfix: Fixed weapons shifting downward when twirled by Critterkin taurs.
   mypingishuge:
   - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
       a stool in its old spot on Neuhill and Smollhill.
