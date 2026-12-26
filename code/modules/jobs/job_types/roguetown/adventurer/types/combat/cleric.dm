@@ -77,7 +77,7 @@
 		if(/datum/patron/inhumen/baotha)
 			backpack_contents[/obj/item/clothing/neck/roguetown/psicross/inhumen/baotha] = 1
 
-	if(H.mind && !choose_miracle_doctrine(H, "Monk Doctrine"))
+	if(H.mind && !choose_miracle_doctrine(H, "Monk Doctrine", CLERIC_T1))
 		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.miracle_learning_tier_limit = CLERIC_T1
@@ -361,12 +361,13 @@
 	else if(!visualsOnly && !(TRAIT_HEAVYARMOR in H.dna.species.banned_traits))
 		ADD_TRAIT(H, TRAIT_HEAVYARMOR, ADVENTURER_TRAIT)
 	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
-	if(setup_client && H.client == setup_client && setup_mind && !choose_miracle_doctrine(H, "Paladin Doctrine"))
+	var/tier_limit = warpriest ? CLERIC_T2 : CLERIC_T1
+	if(setup_client && H.client == setup_client && setup_mind && !choose_miracle_doctrine(H, "Paladin Doctrine", tier_limit))
 		if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
 			return
 		setup_client = null
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
-	C.miracle_learning_tier_limit = warpriest ? CLERIC_T2 : CLERIC_T1
+	C.miracle_learning_tier_limit = tier_limit
 	if(H.mind)
 		if(!istype(H?.patron, /datum/patron/old_god)) //Psydonics are special.
 			if(warpriest)
@@ -491,7 +492,7 @@
 		return null
 	return choice
 
-/datum/outfit/job/roguetown/proc/choose_miracle_doctrine(mob/living/carbon/human/H, doctrine_title, tier_limit = null, allow_psydon = FALSE)
+/datum/outfit/job/roguetown/proc/choose_miracle_doctrine(mob/living/carbon/human/H, doctrine_title, tier_limit, allow_psydon = FALSE)
 	if(!istype(H) || QDELETED(H) || !H.mind || !H.patron)
 		return FALSE
 	if(!istype(H.patron, /datum/patron/divine) && !istype(H.patron, /datum/patron/inhumen) && !(allow_psydon && istype(H.patron, /datum/patron/old_god)))
@@ -509,9 +510,7 @@
 		choice = null
 	setup_mind.eclectic_miracle_tier_limit = (choice == "Eclectic") ? tier_limit : null
 	if(choice == "Eclectic")
-		if(!HAS_TRAIT(H, TRAIT_CLERGYRADICAL))
-			H.church_favor += 1200
-		ADD_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
+		H.grant_eclectic_doctrine(tier_limit)
 		to_chat(H, span_notice("I follow the Eclectic path."))
 	else
 		REMOVE_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
@@ -561,7 +560,7 @@
 	belt = /obj/item/storage/belt/rogue/leather/knifebelt/iron
 	beltr = /obj/item/rogueweapon/huntingknife/idagger/steel/special
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/poor
-	if(H.mind && !choose_miracle_doctrine(H, "Cantor Doctrine"))
+	if(H.mind && !choose_miracle_doctrine(H, "Cantor Doctrine", CLERIC_T2))
 		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.miracle_learning_tier_limit = CLERIC_T2
@@ -814,7 +813,7 @@
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
 			ADD_TRAIT(H, TRAIT_HERESIARCH, TRAIT_GENERIC)
 
-	if(H.mind && !choose_miracle_doctrine(H, "Missionary Doctrine"))
+	if(H.mind && !choose_miracle_doctrine(H, "Missionary Doctrine", CLERIC_T4))
 		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.miracle_learning_tier_limit = CLERIC_T4

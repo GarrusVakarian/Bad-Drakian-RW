@@ -102,7 +102,7 @@
 				H.adjust_skillrank(/datum/skill/magic/holy, 4, TRUE)
 				D.grant_miracles(H, cleric_tier = CLERIC_T4, passive_gain = CLERIC_REGEN_WITCH, devotion_limit = CLERIC_REQ_4)
 				ADD_TRAIT(H, TRAIT_RITUALIST, TRAIT_GENERIC)
-			if(H.age == AGE_MIDDLEAGED)
+			else if(H.age == AGE_MIDDLEAGED)
 				H.adjust_skillrank(/datum/skill/magic/holy, 3, TRUE)
 				D.grant_miracles(H, cleric_tier = CLERIC_T3, passive_gain = CLERIC_REGEN_WITCH, devotion_limit = CLERIC_REQ_3)
 				ADD_TRAIT(H, TRAIT_RITUALIST, TRAIT_GENERIC)

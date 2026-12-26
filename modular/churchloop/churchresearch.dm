@@ -11,14 +11,14 @@
 #define CLERIC_PRICE_PATRON 1
 #endif
 #ifndef CLERIC_PRICE_FOREIGN
-#define CLERIC_PRICE_FOREIGN 3
+#define CLERIC_PRICE_FOREIGN 2
 #endif
 
 #ifndef MIRACLE_MP_PRICE_FLAVOR
 #define MIRACLE_MP_PRICE_FLAVOR 200
 #endif
 #ifndef RESEARCH_RP_PRICE_FLAVOR
-#define RESEARCH_RP_PRICE_FLAVOR 100
+#define RESEARCH_RP_PRICE_FLAVOR 50
 #endif
 
 #ifndef RESEARCH_UNLOCK_FAVOR
@@ -51,6 +51,13 @@
 	var/quest_offer_revision = 0
 	var/quest_reroll_charges = 0
 	var/quest_reroll_last_ds = 0
+
+/mob/living/carbon/human/proc/grant_eclectic_doctrine(tier_limit)
+	if(!HAS_TRAIT(src, TRAIT_CLERGYRADICAL))
+		var/bonus = clamp(tier_limit, CLERIC_T1, CLERIC_T4) - CLERIC_T1
+		church_favor += 1200 + bonus * 200
+		miracle_points += bonus
+	ADD_TRAIT(src, TRAIT_CLERGYRADICAL, "job")
 
 var/global/list/divine_miracles_cache = list()
 var/global/list/inhumen_miracles_cache = list()
@@ -661,6 +668,7 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 			qdel(S)
 			continue
 
+		var/cost = (my_patron in owners) ? CLERIC_PRICE_PATRON : CLERIC_PRICE_FOREIGN
 		for(var/owner_name in owners)
 			var/owner_rel = 0
 			if(owner_name == my_patron)
@@ -678,7 +686,6 @@ var/global/list/PESTRA_ORGAN_KEYS = list(
 
 			var/list/L = buckets[owner_name]
 			var/is_learned = !!already_types[st]
-			var/cost = (owner_name == my_patron) ? CLERIC_PRICE_PATRON : CLERIC_PRICE_FOREIGN
 
 			L += list(list(
 				"name" = S.name,
