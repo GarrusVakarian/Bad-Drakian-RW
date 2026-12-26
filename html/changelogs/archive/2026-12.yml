@@ -1910,3 +1910,6 @@
       empty containers or zig boxes.
   - bugfix: Loading a quiver can no longer trap another item inside the launcher.
       Locking the launcher or changing its load cancels a pending unload.
+  - qol: Expanded the Enchanting guide with empowerment effects, material upgrades,
+      Arcyne Fission, rune tools and loot for each summoning ritual. Scroll recipes
+      now appear alongside their effects.
