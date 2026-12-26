@@ -85,7 +85,7 @@
 	for(var/mob/living/simple_animal/hostile/retaliate/ally in hearers(vision_range, src))
 		if(ally.attack_same)
 			continue
-		if(faction_check_mob(ally))
+		if(faction_check_mob(ally, include_npc_faction = FALSE))
 			ally.add_enemies(enemies)
 	return 0
 
