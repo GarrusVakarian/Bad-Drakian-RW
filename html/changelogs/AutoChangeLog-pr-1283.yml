@@ -1,7 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "(Gug1234) Wretch Berserkers can choose Unarmed Master or Martial Expert, including Fists Only, paired axes and a choice of sidearm."
-  - rscadd: "(SirSwagmeyer) Berserkers can choose Unstoppable Skin with two layers that mend while resting out of combat."
-  - balance: "(Gug1234) Limits Berserkers to two slots, replaces innate critical resistance with damage slowdown immunity and 50% bleeding resistance, and shifts the Perception penalty to Intelligence."
-  - balance: "(mypingishuge) Both paths get full Rage and a wrestling technique. Martial Experts can also choose the Falx. Unstoppable Skin uses BD’s hardened leather and maille protection."

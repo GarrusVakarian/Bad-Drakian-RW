@@ -1773,6 +1773,11 @@
   - bugfix: Removing a paintjob at a dye station now updates both previews immediately.
   - qol: Bronze lampterns now give off a softer green light.
 2026-12-26:
+  Battlezoz:
+  - rscadd: Added the fire lance
+  - rscadd: Added the fire lance barrel to make the fire lance.
+  - bugfix: fixed the steel fan recipe so that it only requires 1 steel bar to make
+      rather than 2.
   GarrusVakarian:
   - rscadd: Gnolls have learned how to lockpick.
   - map: The Prelate now has a golden dildo in their bedroom on Smollhill and Neuhill.
@@ -1830,3 +1835,13 @@
       melee attack.
   - balance: Bolt of Lightning no longer delays your actions for three seconds. It
       briefly roots you and slows you for six seconds.
+  - rscadd: (Gug1234) Wretch Berserkers can choose Unarmed Master or Martial Expert,
+      including Fists Only, paired axes and a choice of sidearm.
+  - rscadd: (SirSwagmeyer) Berserkers can choose Unstoppable Skin with two layers
+      that mend while resting out of combat.
+  - balance: (Gug1234) Limits Berserkers to two slots, replaces innate critical resistance
+      with damage slowdown immunity and 50% bleeding resistance, and shifts the Perception
+      penalty to Intelligence.
+  - balance: "(mypingishuge) Both paths get full Rage and a wrestling technique. Martial\
+      \ Experts can also choose the Falx. Unstoppable Skin uses BD\u2019s hardened\
+      \ leather and maille protection."

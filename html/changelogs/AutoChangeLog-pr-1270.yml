@@ -1,6 +1,0 @@
-author: "Battlezoz"
-delete-after: True
-changes:
-  - rscadd: "Added the fire lance"
-  - rscadd: "Added the fire lance barrel to make the fire lance."
-  - bugfix: "fixed the steel fan recipe so that it only requires 1 steel bar to make rather than 2."
