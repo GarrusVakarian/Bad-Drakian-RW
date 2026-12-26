@@ -1,3 +1,9 @@
+/// Match the weapon pair used for secondary strikes in ClickOn, regardless of the strike cooldown.
+/mob/living/proc/has_dual_wield_pair(obj/item/mainhand, obj/item/offhand)
+	if(!mainhand || !istype(offhand, /obj/item/rogueweapon) || mainhand == offhand)
+		return FALSE
+	return HAS_TRAIT(src, TRAIT_DUALWIELDER) && (istype(mainhand, offhand) || istype(offhand, mainhand))
+
 /mob/living/proc/ancestor_reroll(prob2defend)
 	if(!HAS_TRAIT(src, TRAIT_ANCESTOR_GUARDIAN) || (("ancestor_reroll" in mob_timers) && mob_timers["ancestor_reroll"] == GLOB.dayspassed))
 		return FALSE
