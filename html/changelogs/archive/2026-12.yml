@@ -1873,3 +1873,40 @@
       and a dragon divider.
   - bugfix: The character sheet refreshes the gallery headshot and Flavortext warning
       after edits.
+  - balance: Crafting a Chaos Storm scroll now requires one Leyline Shard.
+  - rscadd: Crush one Voidstone into four Voidstone Dust at a crafting table using
+      Arcana.
+  - balance: Upgrading infernal, fae or elemental materials costs one Voidstone Dust
+      for Tier 2 or 3 and two for Tier 4.
+  - rscadd: Without Strong Bite, your initial bite on Weak intent becomes a playful
+      nibble. The emote names the targeted part, including the groin and taur body.
+  - sound: Playful nibbles use a quieter version of the bite sound.
+  - code_imp: Fixed TGUI lint and TypeScript errors.
+  - bugfix: Improved HTML sanitization in City Assembly records.
+  - bugfix: Alt-RMB no longer reveals creatures hidden by Stalk or other invisibility
+      spells.
+  - bugfix: Nearby players can see public announcements in all seven dice games while
+      someone holds the bag.
+  - bugfix: Interrupted Farkle rolls no longer spill into the next turn or leave the
+      next player unable to roll.
+  - bugfix: Players leaving Baker's Dozen, Dwarven Dice or Three's Away no longer
+      disrupt turn order. An unfinished die selection in Three's Away no longer skips
+      the next player.
+  - bugfix: Dice Poker now continues after a player leaves mid-roll or during sudden
+      death without restoring their hand or awarding the round twice.
+  - bugfix: Calling Liar after the bidder leaves no longer reveals everyone's dice
+      or costs the challenger a die.
+  - bugfix: Liar's Dice rejects bids above the remaining dice count and reopens bidding
+      if a departure makes the current bid impossible.
+  - qol: Examine the Engineer's Launcher or bronze grappler and expand Mechanics for
+      instructions.
+  - qol: Mechanics now explains rotational power, stress costs, gear ratios, machine
+      placement and powered cart rails.
+  - qol: Auto anvil Mechanics explains how to operate it. Expert engineers and above
+      can see both control sequences.
+  - qol: Examine installed cogwheels and gearboxes to see their current RPM without
+      opening Mechanics.
+  - bugfix: The Engineer's Launcher warns you when you try to load food, sealed vessels,
+      empty containers or zig boxes.
+  - bugfix: Loading a quiver can no longer trap another item inside the launcher.
+      Locking the launcher or changing its load cancels a pending unload.

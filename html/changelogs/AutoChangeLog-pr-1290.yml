@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Alt-RMB no longer reveals creatures hidden by Stalk or other invisibility spells."

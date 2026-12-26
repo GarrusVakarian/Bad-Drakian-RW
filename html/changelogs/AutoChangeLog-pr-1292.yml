@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "Crafting a Chaos Storm scroll now requires one Leyline Shard."
-  - rscadd: "Crush one Voidstone into four Voidstone Dust at a crafting table using Arcana."
-  - balance: "Upgrading infernal, fae or elemental materials costs one Voidstone Dust for Tier 2 or 3 and two for Tier 4."

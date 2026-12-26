@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - code_imp: "Fixed TGUI lint and TypeScript errors."
-  - bugfix: "Improved HTML sanitization in City Assembly records."
