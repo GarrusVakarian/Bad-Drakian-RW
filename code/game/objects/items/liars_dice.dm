@@ -185,7 +185,9 @@
 
 	remove_player_data(leaver)
 
-	if(current_bidder == leaver)
+	// Do not let a departure turn a legal bid into a guaranteed loss.
+	var/clear_bid = bid_quantity && (current_bidder == leaver || bid_quantity > total_dice_on_table())
+	if(clear_bid)
 		current_bidder = null
 		bid_face = 0
 		bid_quantity = 0
@@ -209,6 +211,9 @@
 		if(remaining.len <= 1)
 			check_win_condition()
 			return
+
+		if(clear_bid)
+			game_bag.visible_message(span_notice("The previous bid is void. Bidding starts over."))
 
 		if(was_current)
 			if(next_after_current && (next_after_current in players) && !eliminated[next_after_current])
@@ -364,9 +369,13 @@
 	can_take_action = FALSE
 	do_bid_or_liar(user)
 
+/datum/liars_dice_game/proc/is_current_bidder_turn(mob/living/active)
+	return !QDELETED(src) && !QDELETED(active) && active == current_player && (active in players) && !eliminated[active]
+
 /datum/liars_dice_game/proc/do_bid_or_liar(mob/living/active)
 	show_private_cup(active)
 
+	var/mob/living/expected_bidder = current_bidder
 	var/list/options = list()
 	if(bid_quantity == 0)
 		options += "Make Opening Bid"
@@ -377,7 +386,10 @@
 	var/bid_display = (bid_quantity > 0) ? "[bid_quantity] x [bid_face]s (by [current_bidder])" : "(none)"
 	var/choice = input(active, "Current bid: [bid_display]\nChoose your action:", "Liar's Dice") as null|anything in options
 
-	if(!choice || !(active in players) || eliminated[active])
+	if(!is_current_bidder_turn(active))
+		return
+	// A bidder leaving while the prompt is open clears the bid. Keep the cups private.
+	if(!choice || current_bidder != expected_bidder || (choice == "Call Liar!" && (!bid_quantity || QDELETED(current_bidder))))
 		can_take_action = TRUE
 		if(bid_quantity == 0)
 			to_chat(active, span_notice("You must open with a bid. Activate the dice bag again."))
@@ -394,6 +406,7 @@
 	do_place_bid(active)
 
 /datum/liars_dice_game/proc/do_place_bid(mob/living/active)
+	var/mob/living/expected_bidder = current_bidder
 	// Build face value options: on raising, cannot bid a lower face than current
 	var/list/face_opts = list()
 	if(bid_face == 0)
@@ -404,7 +417,9 @@
 
 	var/chosen_face_str = input(active, "Which face value are you bidding on?\n(1s are wild when counting — a bid of 2+ allows 1s to count)", "Liar's Dice") as null|anything in face_opts
 
-	if(!chosen_face_str || !(active in players))
+	if(!is_current_bidder_turn(active))
+		return
+	if(!chosen_face_str || current_bidder != expected_bidder)
 		can_take_action = TRUE
 		to_chat(active, span_notice("Bid cancelled. Activate the dice bag again to re-bid."))
 		return
@@ -428,18 +443,23 @@
 
 	if(!qty_opts.len)
 		can_take_action = TRUE
-		to_chat(active, span_notice("No valid quantity for [chosen_face]s at this point. Choose a different face."))
-		do_bid_or_liar(active)
+		to_chat(active, span_notice("No valid quantity for [chosen_face]s. Activate the dice bag to choose a different face."))
 		return
 
 	var/chosen_qty_str = input(active, "How many [chosen_face]s? (min [min_qty], max [max_qty] | total dice on table: [max_qty])", "Liar's Dice") as null|anything in qty_opts
 
-	if(!chosen_qty_str || !(active in players))
+	if(!is_current_bidder_turn(active))
+		return
+	if(!chosen_qty_str || current_bidder != expected_bidder)
 		can_take_action = TRUE
 		to_chat(active, span_notice("Bid cancelled. Activate the dice bag again to re-bid."))
 		return
 
 	var/chosen_qty = text2num(chosen_qty_str)
+	if(chosen_qty > total_dice_on_table())
+		can_take_action = TRUE
+		to_chat(active, span_notice("There are fewer dice on the table now. Activate the dice bag to bid again."))
+		return
 
 	bid_quantity = chosen_qty
 	bid_face = chosen_face
