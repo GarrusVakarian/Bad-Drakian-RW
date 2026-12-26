@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - admin: "Added Show Storyteller/Migrant to admin preferences. Turn it off to hide storyteller, scheduled event and migrant wave notices while playing."
