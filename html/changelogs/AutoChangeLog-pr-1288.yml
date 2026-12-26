@@ -1,0 +1,6 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Click character sheet headings to collapse or expand sections. All four start closed. Find Configure All under Traits and Equipment. Press Save to remember the layout across characters and rounds."
+  - qol: "The character sheet now has a framed name and preview, warm parchment accents and a dragon divider."
+  - bugfix: "The character sheet refreshes the gallery headshot and Flavortext warning after edits."
