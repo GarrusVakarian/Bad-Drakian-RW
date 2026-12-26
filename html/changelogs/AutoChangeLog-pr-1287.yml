@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Without Strong Bite, your initial bite on Weak intent becomes a playful nibble. The emote names the targeted part, including the groin and taur body."
+  - sound: "Playful nibbles use a quieter version of the bite sound."
