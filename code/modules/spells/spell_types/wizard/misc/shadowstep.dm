@@ -116,7 +116,7 @@
 
 				to_chat(user, span_info("I begin to meld with the shadows.."))
 				lockon(T, user)
-				if(do_after(user, 5 SECONDS, extra_checks = CALLBACK(src, PROC_REF(arcane_channel_allowed), user)))
+				if(wait_for_spell(user, 5 SECONDS))
 					tp(user)
 				else
 					reset(silent = TRUE)

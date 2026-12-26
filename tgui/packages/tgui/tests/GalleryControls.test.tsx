@@ -84,7 +84,7 @@ it('cancels queued deal sounds when opening effects are canceled', async () => {
     playDealtPicture: mock(),
   };
   const Fixture = () => {
-    const opening = useOpeningDeal({
+    const { cancel: handleCancel } = useOpeningDeal({
       effects,
       session,
       selected: 0,
@@ -93,7 +93,7 @@ it('cancels queued deal sounds when opening effects are canceled', async () => {
       sounds,
     });
     return (
-      <button type="button" onClick={opening.cancel}>
+      <button type="button" onClick={handleCancel}>
         Cancel
       </button>
     );

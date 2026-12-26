@@ -1772,3 +1772,265 @@
       familiar twice.
   - bugfix: Removing a paintjob at a dye station now updates both previews immediately.
   - qol: Bronze lampterns now give off a softer green light.
+2026-12-26:
+  Battlezoz:
+  - rscadd: Added the fire lance
+  - rscadd: Added the fire lance barrel to make the fire lance.
+  - bugfix: fixed the steel fan recipe so that it only requires 1 steel bar to make
+      rather than 2.
+  GarrusVakarian:
+  - rscadd: Gnolls have learned how to lockpick.
+  - map: The Prelate now has a golden dildo in their bedroom on Smollhill and Neuhill.
+  - balance: 'Flightless harpy: STR 1, CON 0, PER 0, SPD 1, INT -1, WIL -2 -> STR
+      1, CON 0, PER 1, SPD 0, INT -1, WIL 0.'
+  JackSage:
+  - rscadd: Reworded gnolls starting text to encourage prolonged bloodshed and domination
+      over quick easy kills.
+  Protabs:
+  - rscadd: New directional head offsets.
+  - rscadd: Witch hat compat for Penumbral Stalker.
+  - balance: Familiars can now wear head items.
+  - code_imp: Penumbral Stalker now points to new DMI.
+  _Rarity:
+  - qol: Typing bubbles now have a minimum size, making them easier to see on Seelie
+      and other small characters.
+  - qol: Backpacks can now be worn on either back slot, limited to one at a time.
+  - bugfix: Quick-equipping an untied rucksack now spills its contents as intended.
+  - rscadd: Dildos and strap-ons can now be used for aural interactions.
+  - rscadd: Taur characters can now wag their tails using the Wag emote.
+  - bugfix: Examining armor now displays its correct armor class instead of trade
+      category.
+  - qol: Renamed the Heavy Armor trade category to Medium & Heavy Armor.
+  - bugfix: Fixed misaligned masks and eyepatches on Critterkin taurs.
+  - bugfix: Fixed weapons shifting downward when twirled by Critterkin taurs.
+  - admin: Redesigned Individual Logs with improved readability, navigation and filtering.
+  - admin: Fixed ckey visibility in masked POV logs.
+  - admin: Aghost can now see real names when bypassing Masked Examine.
+  - admin: Fixed the Role Ban Panel link in player options.
+  mypingishuge:
+  - map: Moved the mercenary statue outside the guild onto fresh cobblestone and placed
+      a stool in its old spot on Neuhill and Smollhill.
+  - bugfix: The Rosewall no longer hides a gathering just because you or someone nearby
+      is close to it.
+  - qol: Ctrl+Shift+click now tells you when a nearby character has disabled ERP Panel
+      Interactions, just like dragging yourself onto them.
+  - bugfix: Summons resume following after you drag them up or down stairs. Order
+      Minions and Command Undead can also wake a stuck follower.
+  - bugfix: Vanguard Archers, Footmen, Catchpoles and Fusiliers now start with their
+      iron chain coifs.
+  - rscadd: Characters who can eat raw meat can select Bite and middle-click a dead
+      animal to butcher it with their teeth.
+  - qol: Examine a dead animal to see whether you can butcher it or feed on it with
+      Bite.
+  - bugfix: Werewolves and druid volfs now receive their own feeding message.
+  - bugfix: Nets no longer fall to the ground when handed to another player or picked
+      up before their release timer expires.
+  - bugfix: "Fixed \u201CJerk them off with feet\u201D spamming chat."
+  - qol: Look for gauntlets, gorgets and similar gear under Auxiliary Armor in the
+      anvil and artificer menus.
+  - bugfix: Vow to Necra clears deadite infection and prevents you from becoming a
+      deadite, even after death.
+  - bugfix: Blocked deadite infections no longer mark wounds as infected or give the
+      attacker a false success message.
+  - qol: New notices and standing listings now send one chat alert within 14 tiles
+      of a noticeboard, including the floors directly above and below it.
+  - balance: Eclectic clergy pay 2 MP for other gods' miracles and 50 Favor per Research
+      Point.
+  - balance: Eclectic clergy start with 1,200 Favor at T1 and gain 200 starting Favor
+      and 1 free MP for every tier above T1 they can learn.
+  - bugfix: Miracles shared with your patron show the 1 MP price in other gods' tabs.
+  - bugfix: Old Spirit Callers keep T4 devotion with a 750 maximum and receive their
+      Holy training only once.
+  - bugfix: Ochre arils can revive up to two eligible people in sight within seven
+      tiles. Eora takes your life only if someone returns.
+  - qol: Ochre arils explain the sacrifice in Mechanics and tell you when nobody returns.
+  - qol: You can now kick a creature by clicking the floor beneath it, just like a
+      melee attack.
+  - balance: Bolt of Lightning no longer delays your actions for three seconds. It
+      briefly roots you and slows you for six seconds.
+  - rscadd: (Gug1234) Wretch Berserkers can choose Unarmed Master or Martial Expert,
+      including Fists Only, paired axes and a choice of sidearm.
+  - rscadd: (SirSwagmeyer) Berserkers can choose Unstoppable Skin with two layers
+      that mend while resting out of combat.
+  - balance: (Gug1234) Limits Berserkers to two slots, replaces innate critical resistance
+      with damage slowdown immunity and 50% bleeding resistance, and shifts the Perception
+      penalty to Intelligence.
+  - balance: "(mypingishuge) Both paths get full Rage and a wrestling technique. Martial\
+      \ Experts can also choose the Falx. Unstoppable Skin uses BD\u2019s hardened\
+      \ leather and maille protection."
+  - bugfix: "Feints now check each fighter\u2019s active combat skill independently.\
+      \ Empty hands and items without a combat skill use Unarmed."
+  - balance: Feints always interrupt committed mage and miracle charges, including
+      held spells, plus the healing channels for Wound Miracle and Blood Transfer.
+  - rscadd: Forceful oral and throat actions with a Large or Massive pintle can break
+      neck gear and knock it one tile away. Cursed collars are immune.
+  - bugfix: Fixed cases where an abandoned chase, a rejected weapon or an open boatman
+      prompt could cause a server hitch.
+  - bugfix: Fixed cases where animals held on to vanished targets or riders.
+  - code_imp: Reduced repeated body redraws when several clothing slots update together.
+  - server: Added queue times to slow deletion reports and more detail to slow character
+      sprite updates.
+  - rscadd: Added 32 buttons to Emotes, including Handshake, Signal, Collapse, Subtle
+      Twitch, four wing emotes and Do a Flip for jester roles.
+  - qol: Use `*rblink` for Rapid Blink and `*stwitch` for Subtle Twitch.
+  - bugfix: Wing, Flap and Angry Flap now require wings when used through chat.
+  - bugfix: The Handshake and Signal chat shortcuts now open the same pickers as their
+      Emotes buttons.
+  - bugfix: A muffled Hmph no longer reads like a sneeze.
+  - bugfix: Blocked Wing emotes no longer change your pose. Removing wings or switching
+      to a fixed wing style clears a held pose.
+  - qol: Click character sheet headings to collapse or expand sections. All four start
+      closed. Find Configure All under Traits and Equipment. Press Save to remember
+      the layout across characters and rounds.
+  - qol: The character sheet now has a framed name and preview, warm parchment accents
+      and a dragon divider.
+  - bugfix: The character sheet refreshes the gallery headshot and Flavortext warning
+      after edits.
+  - balance: Crafting a Chaos Storm scroll now requires one Leyline Shard.
+  - rscadd: Crush one Voidstone into four Voidstone Dust at a crafting table using
+      Arcana.
+  - balance: Upgrading infernal, fae or elemental materials costs one Voidstone Dust
+      for Tier 2 or 3 and two for Tier 4.
+  - rscadd: Without Strong Bite, your initial bite on Weak intent becomes a playful
+      nibble. The emote names the targeted part, including the groin and taur body.
+  - sound: Playful nibbles use a quieter version of the bite sound.
+  - code_imp: Fixed TGUI lint and TypeScript errors.
+  - bugfix: Improved HTML sanitization in City Assembly records.
+  - bugfix: Alt-RMB no longer reveals creatures hidden by Stalk or other invisibility
+      spells.
+  - bugfix: Nearby players can see public announcements in all seven dice games while
+      someone holds the bag.
+  - bugfix: Interrupted Farkle rolls no longer spill into the next turn or leave the
+      next player unable to roll.
+  - bugfix: Players leaving Baker's Dozen, Dwarven Dice or Three's Away no longer
+      disrupt turn order. An unfinished die selection in Three's Away no longer skips
+      the next player.
+  - bugfix: Dice Poker now continues after a player leaves mid-roll or during sudden
+      death without restoring their hand or awarding the round twice.
+  - bugfix: Calling Liar after the bidder leaves no longer reveals everyone's dice
+      or costs the challenger a die.
+  - bugfix: Liar's Dice rejects bids above the remaining dice count and reopens bidding
+      if a departure makes the current bid impossible.
+  - qol: Examine the Engineer's Launcher or bronze grappler and expand Mechanics for
+      instructions.
+  - qol: Mechanics now explains rotational power, stress costs, gear ratios, machine
+      placement and powered cart rails.
+  - qol: Auto anvil Mechanics explains how to operate it. Expert engineers and above
+      can see both control sequences.
+  - qol: Examine installed cogwheels and gearboxes to see their current RPM without
+      opening Mechanics.
+  - bugfix: The Engineer's Launcher warns you when you try to load food, sealed vessels,
+      empty containers or zig boxes.
+  - bugfix: Loading a quiver can no longer trap another item inside the launcher.
+      Locking the launcher or changing its load cancels a pending unload.
+  - qol: Expanded the Enchanting guide with empowerment effects, material upgrades,
+      Arcyne Fission, rune tools and loot for each summoning ritual. Scroll recipes
+      now appear alongside their effects.
+  - balance: You can throw someone who has you in a tight grip to break free.
+  - balance: (WeNeedMorePhoron) Taking brute or burn damage interrupts climbing, including
+      ladder travel. Hand grabs prevent climbing and interrupt climbs in progress.
+      Both rules apply to riders and mounts.
+  - balance: Woodwalkers move more slowly across unsupported treetop leaves.
+  - bugfix: "Moving directly between slowing surfaces applies the new terrain\u2019\
+      s movement delay."
+  - bugfix: Fixed reversed Clash bonuses, missing weapon skill bonuses and off-hand
+      strikes disarming the wrong hand.
+  - balance: Dual wielding lowers parry and dodge by up to 10 percentage points instead
+      of making you reroll. Opponents no longer roll twice to dodge your attacks.
+  - balance: Clips bypass deflection and cost blades 2 integrity instead of 1. Higher
+      Fortune protects your weapon. Punches can clip it, but kicks and bites cannot.
+  - rscadd: (AlucardHellsingChapel) Neuhill and Smollhill gain the Painter, Inkbearer
+      and Maris, dream rituals, painted equipment, miracles and a dream panel that
+      can be reopened from IC.
+  - map: "(mypingishuge) Smollhill\u2019s Painter, Inkbearer and Maris start with\
+      \ keyrings inside their belts for the locked sanctuary below the chapel. The\
+      \ sanctuary has three bedrolls."
+  - qol: (mypingishuge) Abyssor miracles show compact mode labels. Painter and Maris
+      equip pugilistic bandages when choosing Discipline.
+  - balance: (mypingishuge) Increased hand wraps from 50 to 200 integrity.
+  - qol: (mypingishuge) Hand wraps show their unarmed damage bonus directly on examine.
+      Clothing and bag instructions use the standard Mechanics text style.
+  - rscadd: "(IronDragoon) Bandits get a new fortress, briefing and goals with triumph\
+      \ rewards. The idol accepts coins only. The Hoardmaster tracks each shopper\u2019\
+      s menu separately."
+  - rscadd: (WitchLilly) New rites let claimants challenge the ruler and take the
+      throne through different forms of support.
+  - bugfix: (WitchLilly) The Throne and Throat recognize commands spoken with an accent.
+  - rscadd: "(gbv-vgb) The royal gambeson uses house colors. Neuhill\u2019s locked\
+      \ royal wardrobe has the new version."
+  - rscadd: (gbv-vgb) The Baron starts with a seal, tallowpot and tallow.
+  - rscadd: (gbv-vgb) Landed Knights can choose a decorated sabre, longsword or broadsword.
+  - rscadd: (WitchLilly) Consorts gain Laureate and Gutter Darling. Councillors can
+      choose Chamberlain, Magistrate, Envoy, Royal Taster, Master of Works or Thaumaturge.
+      Discerning Palate warns of poison.
+  - bugfix: (WitchLilly) Corrects Envoy descriptions and gives the Master of Works
+      the right hammer.
+  - rscadd: (wikimody) The Hand gains a private pearl network and Deceiving Meekness.
+      The Spymaster can identify chemicals.
+  - bugfix: (SirSwagmeyer) Psydonite Heretic Spies receive their Nocshaded mask when
+      choosing Orthodoxist.
+  - rscadd: (SirSwagmeyer) Confessors gain knife training. Confessors and Inquisition
+      Inspectors get a single concealed knife sheath in their bracers.
+  - rscadd: (zVineatic) Eastern Warriors can pick a kanabo or ssangsudo.
+  - rscadd: "(string-thing) The Adventurer Rogue\u2019s Bard subclass gains Vicious\
+      \ Mockery."
+  - rscadd: "(fabuloustwink) Adds Baotha\u2019s bible to loadouts, relevant equipment\
+      \ spawns and heretic kits."
+  - rscadd: (trueroguan) Clan selection, the Crimson Crucible and Rift Gate use TGUI.
+      Save clan layouts, donate blood to a Crucible cup and craft Gate Amulets for
+      return trips.
+  - rscadd: (Nightily) Wild-Kin, Half-Kin, Constructs, Oozes and Revenants have Lamia,
+      Striped Lamia, Fat Lamia, Tentacles, Mermaid and Orca options. Sisseans also
+      get Mermaid and Orca.
+  - balance: (Xander3359) Harpy flight in light, medium or heavy armor lasts 30, 20
+      or 10 seconds. Takeoff starts a 60, 90 or 120 second cooldown. Armor prevents
+      ascent.
+  - balance: (ophaq) Both spider forms can spin webs. The mirespider gains the stealth
+      specialization and the beespider loses some wrestling skill.
+  - bugfix: (ophaq) Mirespiders recognize friendly speakers and spider forms. Tame
+      Beast works with the spell scroll open and accepts large ROUS, direbears and
+      spiders.
+  - balance: (ophaq) Dendorite acolytes and adventurer missionaries get Journeyman
+      Druidic Trickery. Druids get Expert.
+  - bugfix: (SirSwagmeyer) Bloodless characters cannot select Iconoclast.
+  - rscadd: (WitchLilly) Adds a two-point vice that can cause chest pain and fainting
+      under strain.
+  - rscadd: "(ThatReformedEngineer) Adds holy steel weapon recipes, doubles holy steel\u2019\
+      s sale price to 40 and raises Forgefiend Flamberge integrity to 777."
+  - rscadd: (ronfino) Adds recipes for the mailled Grenzelhoftian hip-shirt and paumpers.
+  - balance: (IronDragoon) A full draw has a second of free hold time. Bow skill reduces
+      the stamina drain. Exhausted archers ease off and partial draws deal proportional
+      damage.
+  - rscadd: (ronfino) Stab, pick or strike over palisades with suitable weapons, including
+      whips and flails.
+  - qol: (Useroth) More clothing can be raised, opened or lowered in stages. Changing
+      position preserves damaged coverage.
+  - bugfix: (Xander3359) Damaged corsets can be repaired.
+  - bugfix: (ronfino) Shift Layer works while standing and displays the selected layer
+      to the player.
+  - rscadd: (WitchLilly) Adds furniture from Vanderlin and Encore and associated crafting
+      options.
+  - map: "(WitchLilly) Redecorates Neuhill\u2019s mage quarters, manor, chapel and\
+      \ baths. One Imbuement Array in the mage quarters becomes a moon mat."
+  - rscadd: "(WitchLilly) Use a shovel\u2019s hoe intent near open water to build\
+      \ irrigation channels. Soil and trenches get new sprites."
+  - qol: (ophaq) Apply compost or ash to soil directly from a sack.
+  - qol: (ophaq) Searching bushes is faster and repeats until the bush runs out.
+  - qol: (IronDragoon) The Encyclopedia gains hand preparation and milling instructions,
+      ingredient search and links between ingredients and recipes. Corrects special
+      berry and apple dough recipes.
+  - qol: (ronfino) Drink directly from a keg.
+  - sound: (ronfino) Craft gavels and use the block for one bang with left-click or
+      two with right-click.
+  - rscadd: (gbv-vgb) Adds ultrarich and maximum-gold coin pouches.
+  - bugfix: (gbv-vgb) Tallow is consumed when a seal is charged. One glob supplies
+      fifteen transfers. Adds a prefilled pot.
+  - rscadd: (Useroth) The Nervemaster can import houndstone.
+  - rscadd: (ophaq) Players can turn off round-end music in Toggles.
+  - bugfix: (Useroth) Instruments and music boxes share upload checks for OGG files,
+      names, size and duration.
+  - sound: (Useroth) Adds more animal noises, whistles and voicepack sounds.
+  - server: (Useroth) Corrects role time writes and includes an offline repair script
+      for previously quoted keys.
+  - qol: Bronze lampterns now cast a warm brass glow.
+  - balance: Forester Wardens now start with iron-tier weapons instead of steel.

@@ -162,7 +162,7 @@
 			wrists = /obj/item/clothing/wrists/roguetown/wrappings
 			shoes = /obj/item/clothing/shoes/roguetown/sandals
 			armor = /obj/item/clothing/suit/roguetown/shirt/robe/astrata
-	if(H.mind && !choose_miracle_doctrine(H, "Court Chaplain Doctrine"))
+	if(H.mind && !choose_miracle_doctrine(H, "Court Chaplain Doctrine", CLERIC_T1))
 		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.miracle_learning_tier_limit = CLERIC_T1

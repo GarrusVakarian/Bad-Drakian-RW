@@ -696,6 +696,24 @@ const XylixBlock = (props: {
   );
 };
 
+const getFinalResult = ({
+  stage,
+  players = [],
+  game_type,
+  dealer_name,
+}: Data) => {
+  if (stage !== 'finished') return '';
+  const playerResultText = players
+    .filter((player) => !!player.result)
+    .map(
+      (player) =>
+        `${player.name} - ${resultText[player.result || ''] || player.result}`,
+    )
+    .join(', ');
+  if (playerResultText) return playerResultText;
+  return game_type === 'blackjack' ? `Dealer: ${dealer_name || '-'}` : '';
+};
+
 export const CardTable = () => {
   const { act, data } = useBackend<Data>();
   const [selectedPokerCard, setSelectedPokerCard] = useState<number | null>(
@@ -748,7 +766,8 @@ export const CardTable = () => {
   const myPlayerIndex = my_player_index - 1;
   const myPlayer = myPlayerIndex >= 0 ? players[myPlayerIndex] : undefined;
   const isLobby = stage === 'lobby';
-  const isPlaying = stage === 'playing';
+  const showPlayerActions = stage === 'playing' && is_player;
+  const canSelectGame = isLobby && is_host;
   const isFinished = stage === 'finished';
   useEffect(() => {
     setPokerBetAmount(poker_current_bet);
@@ -841,19 +860,7 @@ export const CardTable = () => {
   const canUseDealerRotation =
     game_type === 'blackjack' || game_type === 'poker';
   const canActInPoker = can_act_in_poker;
-  const playerResultText = players
-    .filter((player) => !!player.result)
-    .map(
-      (player) =>
-        `${player.name} - ${resultText[player.result || ''] || player.result}`,
-    )
-    .join(', ');
-  const finalText =
-    isFinished && playerResultText
-      ? playerResultText
-      : isFinished && game_type === 'blackjack'
-        ? `Dealer: ${dealer_name || '-'}`
-        : '';
+  const finalText = getFinalResult(data);
   const pokerHighlightForCard = (card: Card) => {
     if (game_type !== 'poker' || poker_variant !== 'draw') {
       return undefined;
@@ -1053,7 +1060,7 @@ export const CardTable = () => {
                     {isFinished && dealer_value ? `(${dealer_value})` : ''}
                   </div>
                   <div style={{ opacity: 0.76 }}>
-                    The dealer's hand is shown at their seat.{' '}
+                    The dealer&apos;s hand is shown at their seat.{' '}
                     {dealer_rotation_label}.
                   </div>
                 </div>
@@ -1101,7 +1108,7 @@ export const CardTable = () => {
                 </div>
               )}
 
-              {isPlaying && is_player && game_type === 'blackjack' && (
+              {showPlayerActions && game_type === 'blackjack' && (
                 <div style={rowStyle}>
                   <Button
                     disabled={!!myPlayer?.standing}
@@ -1118,7 +1125,7 @@ export const CardTable = () => {
                 </div>
               )}
 
-              {isPlaying && is_player && game_type === 'poker' && (
+              {showPlayerActions && game_type === 'poker' && (
                 <div style={rowStyle}>
                   {poker_variant === 'draw' && (
                     <Button
@@ -1190,14 +1197,14 @@ export const CardTable = () => {
                 <div style={rowStyle}>
                   <Button
                     selected={game_type === 'blackjack'}
-                    disabled={!isLobby || !is_host}
+                    disabled={!canSelectGame}
                     onClick={() => act('set_game', { game: 'blackjack' })}
                   >
                     Blackjack
                   </Button>
                   <Button
                     selected={game_type === 'poker'}
-                    disabled={!isLobby || !is_host}
+                    disabled={!canSelectGame}
                     onClick={() => act('set_game', { game: 'poker' })}
                   >
                     Poker

@@ -44,10 +44,32 @@ GLOBAL_LIST_EMPTY(soil_list)
 	var/soil_decay_time = SOIL_DECAY_TIME
 	///The time remaining in which the soil was given special fertilizer, effect is similar to being blessed but with less beneficial effects
 	var/fertilized_time = 0
+	/// Null until queried, or when a neighboring channel changes.
+	var/list/nearby_channels
 
 /obj/structure/soil/Initialize(mapload)
 	. = ..()
 	GLOB.soil_list += src
+	// Soil placed over a channel fills it in
+	for(var/obj/structure/irrigation_channel/channel in loc)
+		qdel(channel)
+
+/obj/structure/soil/Moved(oldLoc, movement_dir)
+	nearby_channels = null
+	return ..()
+
+/// Cache adjacency only. Water quality and network membership can change independently.
+/obj/structure/soil/proc/is_irrigated()
+	if(isnull(nearby_channels))
+		nearby_channels = list()
+		for(var/direction in GLOB.alldirs)
+			var/obj/structure/irrigation_channel/channel = locate() in get_step(src, direction)
+			if(!QDELETED(channel))
+				nearby_channels += channel
+	for(var/obj/structure/irrigation_channel/channel as anything in nearby_channels)
+		if(channel.is_wet())
+			return TRUE
+	return FALSE
 
 /obj/structure/soil/Destroy()
 	GLOB.soil_list -= src
@@ -284,6 +306,23 @@ GLOBAL_LIST_EMPTY(soil_list)
 		return
 	if(try_handle_watering(attacking_item, user, params))
 		return
+	if(istype(attacking_item, /obj/item/storage/roguebag) && attacking_item.contents.len)
+		var/success = FALSE
+		var/already_fertilized = FALSE
+		for(var/obj/item/bagged_item in attacking_item.contents)
+			if(nutrition >= MAX_PLANT_NUTRITION * 0.8 && (istype(bagged_item, /obj/item/ash) || istype(bagged_item, /obj/item/natural/poo) || istype(bagged_item, /obj/item/compost)))
+				already_fertilized = TRUE
+				continue
+			if(try_handle_fertilizing(bagged_item, user, params))
+				success = TRUE
+		if(success)
+			to_chat(user, span_info("I apply the fertilizer inside [attacking_item] to [src]."))
+			attacking_item.update_icon()
+		else if(already_fertilized)
+			to_chat(user, span_warning("The soil is already fertilized!"))
+		else
+			to_chat(user, span_warning("There's nothing in [attacking_item] that can fertilize the soil."))
+		return TRUE
 	if(try_handle_fertilizing(attacking_item, user, params))
 		return
 	if(try_handle_harvest(attacking_item, user, params))
@@ -542,6 +581,8 @@ GLOBAL_LIST_EMPTY(soil_list)
 			. += span_info("The soil is sated.")
 		else
 			. += span_info("The soil looks fertile.")
+	if(is_irrigated())
+		. += span_info("An irrigation channel keeps it watered.")
 	// Weeds feedback
 	if(weeds >= MAX_PLANT_WEEDS * 0.6)
 		. += span_warning("It's overtaken by the weeds!")
@@ -788,7 +829,10 @@ GLOBAL_LIST_EMPTY(soil_list)
 		// Otherwise, "decay" the soil
 		soil_decay_time = max(soil_decay_time - dt, 0)
 
-	adjust_water(-dt * SOIL_WATER_DECAY_RATE)
+	if(is_irrigated())
+		adjust_water(dt)
+	else
+		adjust_water(-dt * SOIL_WATER_DECAY_RATE)
 	adjust_nutrition(-dt * SOIL_NUTRIMENT_DECAY_RATE * (blessed_time > 0 ? 0.5 : 1))
 	if(fertilized_time > 0)
 		nutrition = 100

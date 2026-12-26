@@ -7,13 +7,13 @@ import {
   INK_FAINT,
   INK_SOFT,
   inkButtonStyle,
-  PARCHMENT_SHADOW,
   pageStyle,
+  PARCHMENT_SHADOW,
   SEAL_AMBER,
   SEAL_GREEN,
   SEAL_RED,
-  SERIF,
   sectionHeaderStyle,
+  SERIF,
 } from '../../common/parchment';
 import type {
   ActFn,

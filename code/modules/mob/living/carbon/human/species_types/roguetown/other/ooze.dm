@@ -82,6 +82,8 @@
 		/obj/item/bodypart/taur/mermaid,
 		/obj/item/bodypart/taur/lamia,
 		/obj/item/bodypart/taur/lamiastriped,
+		/obj/item/bodypart/taur/fatlamia,
+		/obj/item/bodypart/taur/orca,
 		OCHRE_TAUR_TYPES
 	)
 	enflamed_icon = "widefire"
@@ -774,6 +776,8 @@
 	var/mob/living/carbon/human/body = visible_profile(user)
 	if(!body)
 		return
+	if(body.aghost_bypasses_masked_examine(user))
+		. += span_adminnotice("Aghost bypassed Masked Examine. This is [body.real_name].")
 	if(body.flavortext || body.headshot_link || body.ooc_notes)
 		. += "<a href='?src=[REF(src)];task=ooze_profile;'>Examine closer</a>"
 	if(user.client?.prefs.chatheadshot && valid_headshot_link(body, body.headshot_link, TRUE))

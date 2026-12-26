@@ -670,6 +670,25 @@
 /turf/open/water/river/flow/north
 	dir = 1
 
+/turf/open/water/river/ocean
+	water_color = "#3e7459"
+	water_reagent = /datum/reagent/water/salty
+	icon_state = "rockwd"
+	name = "saltwater river"
+	desc = "A river of clear, salty-smelling water flows, eager to return to the ocean."
+
+/turf/open/water/river/ocean/flow
+	icon_state = "rockwd"
+
+/turf/open/water/river/ocean/flow/west
+	dir = 8
+
+/turf/open/water/river/ocean/flow/east
+	dir = 4
+
+/turf/open/water/river/ocean/flow/north
+	dir = 1
+
 /turf/open/water/river/update_icon()
 	if(water_overlay)
 		water_overlay.color = water_color
@@ -759,6 +778,18 @@
 	swim_skill = TRUE
 	wash_in = TRUE
 	water_reagent = /datum/reagent/water/salty
+
+/// Index ocean tiles as they change so Inundation never has to scan the world.
+GLOBAL_LIST_EMPTY(inundation_ocean)
+
+/turf/open/water/ocean/Initialize(mapload)
+	. = ..()
+	if(!istype(src, /turf/open/water/ocean/deep/thermalwater))
+		GLOB.inundation_ocean[src] = TRUE
+
+/turf/open/water/ocean/Destroy()
+	GLOB.inundation_ocean -= src
+	return ..()
 
 /turf/open/water/ocean/deep
 	name = "salt water"

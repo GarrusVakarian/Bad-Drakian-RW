@@ -1,16 +1,11 @@
-/*
-Grappling hook! Comes in 3 strict steps w/ unique intents: Grab -> Attach -> Reel.
-Grab grabs onto a floor turf in range, only works for floors ABOVE the user.
-Attach clasps a hook onto the chosen atom (obj / mob, has to be unanchored and not a structure or machinery)
-Reel teleports the attached atom to the grabbed turf.
-*/
+// Grapple attaches the user by default. Attach redirects the line before reeling.
 #define GRAPPLER_ZUP 1
 #define GRAPPLER_ZDOWN 2 
 #define GRAPPLER_NOZ 3
 
 /obj/item/grapplinghook
 	name = "bronze grappler"
-	desc = "The finest innovation in industrial dwarven Engineering. Used to haul crates and kegs in shafts too steep for railcarts. Can be used on people who aren't too large.\nHas a range of VI tiles on the same plane, and a range of III tiles across planes.\nGrappling in the same plane will be blocked by any dense objects."
+	desc = "The finest innovation in industrial dwarven Engineering. Used to haul crates and kegs in shafts too steep for railcarts."
 	icon = 'icons/roguetown/misc/gadgets.dmi'
 	icon_state = "grappler_used"
 	item_state = "grappler"
@@ -73,17 +68,24 @@ Reel teleports the attached atom to the grabbed turf.
 	desc = "Used to reel the attached entity to the grappled tile."
 	no_attack = TRUE
 
-/obj/item/grapplinghook/examine()
+/obj/item/grapplinghook/get_mechanics_examine(mob/user)
 	. = ..()
-	if(is_loaded && !in_use)
-		. += span_warning("It's ready to use. <b>GRAB</b> onto a turf above you.")
-	else if(!is_loaded && !in_use)
-		. += span_warning("It's expended. It must be reloaded.")
-	else if(!is_loaded && grappled_turf && in_use)
-		. += span_warning("It's deployed. You can <b>ATTACH</b> a hook to an entity.")
-		. += span_info("I may activate this in my hand to reset.")
-	if(attached && grappled_turf && in_use && !is_loaded)
-		. += span_warning("It's ready to use. You may <b>REEL</b> in \the [attached].")
+	. += span_info("<b>Crank</b> - Select Grapple and click the grappler in your active hand to wind it. Engineering skill, Speed and Perception can shorten the winding time.")
+	. += span_info("<b>Grapple</b> - Click a clear floor tile up to [max_range_noz] tiles away on your level or [max_range_z] tiles away above or below. You are hooked to it automatically.")
+	. += span_info("Avoid open space and lava. Solid or opaque obstacles block shots on the same level. Walls, fences and windows you cannot climb through can block shots between levels.")
+	. += span_info("<b>Attach</b> (optional) - Select Attach and click another target to send it instead. Hold still for 3 seconds. You can move loose items, crates, kegs and handcarts, but some people are too large.")
+	. += span_info("<b>Reel</b> - Select Reel and click the grappler in hand or an empty tile. After 1 second the hooked target moves to the marked tile, bringing anyone they are pulling or carrying.")
+	. += span_info("Keep the target within grappling range of the marked tile. The line releases if the grappler or target moves more than [leash_range] tiles from it.")
+	. += span_info("<b>Cancel</b> - Switch to Grapple or Attach and click the deployed grappler in hand. Wind it again after cancelling or reeling.")
+
+/obj/item/grapplinghook/examine(mob/user)
+	. = ..()
+	if(is_loaded)
+		. += span_info("It's loaded. Use <b>Grapple</b> to mark a floor tile.")
+	else if(!in_use)
+		. += span_warning((isloading ? "It's winding up." : "It needs winding."))
+	else if(attached)
+		. += span_info("Use <b>Reel</b> to pull [attached == user ? "yourself" : "\the [attached]"] to the marked tile, or <b>Attach</b> to change targets.")
 
 /obj/item/grapplinghook/obj_break(damage_flag)
 	reset_tile()

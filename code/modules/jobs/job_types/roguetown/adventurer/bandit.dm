@@ -64,6 +64,8 @@
 		H.grant_language(/datum/language/thievescant)
 		H.choose_name_popup("BANDIT")
 		bandit_select_bounty(H)
+		var/datum/antagonist/bandit/bandit_datum = H.mind.has_antag_datum(/datum/antagonist/bandit)
+		bandit_datum?.show_briefing(H)
 
 // Bandits may decline a bounty entirely.
 /proc/bandit_select_bounty(mob/living/carbon/human/H)

@@ -77,7 +77,7 @@
 		if(/datum/patron/inhumen/baotha)
 			backpack_contents[/obj/item/clothing/neck/roguetown/psicross/inhumen/baotha] = 1
 
-	if(H.mind && !choose_miracle_doctrine(H, "Monk Doctrine"))
+	if(H.mind && !choose_miracle_doctrine(H, "Monk Doctrine", CLERIC_T1))
 		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.miracle_learning_tier_limit = CLERIC_T1
@@ -361,12 +361,13 @@
 	else if(!visualsOnly && !(TRAIT_HEAVYARMOR in H.dna.species.banned_traits))
 		ADD_TRAIT(H, TRAIT_HEAVYARMOR, ADVENTURER_TRAIT)
 	H.dna.species.soundpack_m = new /datum/voicepack/male/knight()
-	if(setup_client && H.client == setup_client && setup_mind && !choose_miracle_doctrine(H, "Paladin Doctrine"))
+	var/tier_limit = warpriest ? CLERIC_T2 : CLERIC_T1
+	if(setup_client && H.client == setup_client && setup_mind && !choose_miracle_doctrine(H, "Paladin Doctrine", tier_limit))
 		if(QDELETED(H) || H.mind != setup_mind || H.patron != setup_patron)
 			return
 		setup_client = null
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
-	C.miracle_learning_tier_limit = warpriest ? CLERIC_T2 : CLERIC_T1
+	C.miracle_learning_tier_limit = tier_limit
 	if(H.mind)
 		if(!istype(H?.patron, /datum/patron/old_god)) //Psydonics are special.
 			if(warpriest)
@@ -491,7 +492,7 @@
 		return null
 	return choice
 
-/datum/outfit/job/roguetown/proc/choose_miracle_doctrine(mob/living/carbon/human/H, doctrine_title, tier_limit = null, allow_psydon = FALSE)
+/datum/outfit/job/roguetown/proc/choose_miracle_doctrine(mob/living/carbon/human/H, doctrine_title, tier_limit, allow_psydon = FALSE)
 	if(!istype(H) || QDELETED(H) || !H.mind || !H.patron)
 		return FALSE
 	if(!istype(H.patron, /datum/patron/divine) && !istype(H.patron, /datum/patron/inhumen) && !(allow_psydon && istype(H.patron, /datum/patron/old_god)))
@@ -509,9 +510,7 @@
 		choice = null
 	setup_mind.eclectic_miracle_tier_limit = (choice == "Eclectic") ? tier_limit : null
 	if(choice == "Eclectic")
-		if(!HAS_TRAIT(H, TRAIT_CLERGYRADICAL))
-			H.church_favor += 1200
-		ADD_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
+		H.grant_eclectic_doctrine(tier_limit)
 		to_chat(H, span_notice("I follow the Eclectic path."))
 	else
 		REMOVE_TRAIT(H, TRAIT_CLERGYRADICAL, "job")
@@ -561,7 +560,7 @@
 	belt = /obj/item/storage/belt/rogue/leather/knifebelt/iron
 	beltr = /obj/item/rogueweapon/huntingknife/idagger/steel/special
 	beltl = /obj/item/storage/belt/rogue/pouch/coins/poor
-	if(H.mind && !choose_miracle_doctrine(H, "Cantor Doctrine"))
+	if(H.mind && !choose_miracle_doctrine(H, "Cantor Doctrine", CLERIC_T2))
 		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.miracle_learning_tier_limit = CLERIC_T2
@@ -783,6 +782,7 @@
 			H.cmode_music = 'sound/music/cmode/church/combat_astrata.ogg'
 		if(/datum/patron/divine/dendor)
 			H.cmode_music = 'sound/music/cmode/garrison/combat_warden.ogg' // see: druid.dm
+			H.adjust_skillrank_up_to(/datum/skill/magic/druidic, SKILL_LEVEL_JOURNEYMAN, TRUE)
 			H.adjust_skillrank(/datum/skill/labor/farming, SKILL_LEVEL_APPRENTICE, TRUE)
 			H.adjust_skillrank(/datum/skill/misc/hunting, SKILL_LEVEL_NOVICE, TRUE)
 			ADD_TRAIT(H, TRAIT_EXPERT_HUNTER, TRAIT_GENERIC)
@@ -814,7 +814,7 @@
 			H.cmode_music = 'sound/music/combat_baotha.ogg'
 			ADD_TRAIT(H, TRAIT_HERESIARCH, TRAIT_GENERIC)
 
-	if(H.mind && !choose_miracle_doctrine(H, "Missionary Doctrine"))
+	if(H.mind && !choose_miracle_doctrine(H, "Missionary Doctrine", CLERIC_T4))
 		return
 	var/datum/devotion/C = new /datum/devotion(H, H.patron)
 	C.miracle_learning_tier_limit = CLERIC_T4
@@ -822,6 +822,13 @@
 	if(istype(H.patron, /datum/patron/inhumen/matthios))
 		H.mind?.RemoveSpell(/obj/effect/proc_holder/spell/self/wingsoffreedom) // WE DO NOT WANT ADVENTURERS TURNING INTO DRAGONS DO WE?
 	C.update_devotion(C.max_devotion / 4 - 50, C.max_devotion / 4 - 50, silent = TRUE) // Start at ~25% of devotion cap
+	// Painters get healing brush
+	var/datum/patron/divine/abyssor/abyssor = H.patron
+	if(istype(abyssor))
+		for(var/spell_type in abyssor.paint_miracles - abyssor.miracles)
+			if(H.mind?.has_spell(spell_type))
+				backr = /obj/item/rogueweapon/woodstaff/quarterstaff/steel/paint_heal
+				break
 	if(H.mind)
 		var/weapons = list("Path of the Preacher", "Path of the Shepard")
 		var/weapon_choice = input(H, "Choose your path.", "CHOOSE YOUR DISCIPLINE.") as anything in weapons

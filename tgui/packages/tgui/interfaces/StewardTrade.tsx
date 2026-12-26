@@ -59,7 +59,7 @@ export const StewardTrade = () => {
         <div style={pageStyle}>
           <div style={titleStyle}>Market & Stockpile</div>
           <div style={subtitleStyle}>
-            Day {data.day} &middot; Crown's Purse:{' '}
+            Day {data.day} &middot; Crown&apos;s Purse:{' '}
             <span style={{ color: SEAL_AMBER, fontWeight: 'bold' }}>
               {data.treasury}m
             </span>

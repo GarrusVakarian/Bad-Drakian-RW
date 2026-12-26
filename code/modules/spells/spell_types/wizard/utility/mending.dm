@@ -61,9 +61,11 @@
 			span_warning("[user] begins to concentrate on [I]!"),
 			span_notice("I begin to concentrate on [I]..")
 	)
-	if(!do_after(user, 4 SECONDS, TRUE, I, TRUE, extra_checks = CALLBACK(src, PROC_REF(arcane_speech_allowed), user)))
+	if(!wait_for_spell(user, 4 SECONDS, target = I))
+		if(QDELETED(user) || QDELETED(src))
+			return FALSE
 		to_chat(user, span_warning("My concentration breaks! I could not repair [I]."))
-		revert_cast()
+		revert_cast(user)
 		return
 
 	var/repair_amount = (repair_percent + (user.STAINT * 0.01)) * I.max_integrity
@@ -93,7 +95,7 @@
 		return FALSE
 	var/atom/repair_target = patient || limb
 	to_chat(user, span_notice("I begin mending [limb]."))
-	if(!do_after(user, 4 SECONDS, TRUE, repair_target, TRUE, extra_checks = CALLBACK(src, PROC_REF(arcane_speech_allowed), user)))
+	if(!wait_for_spell(user, 4 SECONDS, target = repair_target))
 		if(!QDELETED(src) && !QDELETED(user))
 			revert_cast(user)
 		return FALSE
@@ -133,7 +135,7 @@
 		revert_cast(user)
 		return FALSE
 	to_chat(user, span_notice("I begin mending [limb]."))
-	var/completed = do_after(user, 4 SECONDS, TRUE, patient, TRUE, extra_checks = CALLBACK(src, PROC_REF(arcane_speech_allowed), user))
+	var/completed = wait_for_spell(user, 4 SECONDS, target = patient)
 	if(QDELETED(src) || QDELETED(user))
 		return FALSE
 	if(!completed || !can_mend_frame(limb, patient) || !frame_needs_mending(limb))

@@ -153,6 +153,11 @@
 
 	. = ..()
 
+	if(stat == DEAD && mode != NPC_AI_OFF && (target || pathfinding_target))
+		end_npc_pursuit()
+		if(mode == NPC_AI_HUNT || mode == NPC_AI_FLEE)
+			mode = NPC_AI_IDLE
+
 	if(isdullahan(src))
 		var/datum/species/dullahan/user_species = src.dna.species
 		if(user_species.headless)

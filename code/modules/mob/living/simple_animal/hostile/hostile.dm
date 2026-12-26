@@ -312,9 +312,23 @@
 
 	return FALSE
 
-/mob/living/simple_animal/hostile/proc/GiveTarget(new_target)//Step 4, give us our selected target
+/mob/living/simple_animal/hostile/is_watched_target(datum/thing)
+	return target == thing || ..()
 
+/// A chase can start without an enemy entry. Share one deletion signal with ownership and hostility.
+/mob/living/simple_animal/hostile/proc/set_pursuit_target(atom/new_target)
+	if(QDELETED(new_target))
+		new_target = null
+	if(target == new_target)
+		return
+	if(isliving(target) && target != owner && !(target in enemies) && !QDELETED(target))
+		UnregisterSignal(target, COMSIG_QDELETING)
 	target = new_target
+	if(isliving(target) && target != owner && !(target in enemies))
+		RegisterSignal(target, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
+
+/mob/living/simple_animal/hostile/proc/GiveTarget(new_target)//Step 4, give us our selected target
+	set_pursuit_target(new_target)
 	LosePatience()
 	if(target != null)
 		GainPatience()
@@ -359,6 +373,8 @@
 		if(ranged) //We ranged? Shoot at em
 			if(!target.Adjacent(targets_from) && ranged_cooldown <= world.time) //But make sure they're not in range for a melee attack and our range attack is off cooldown
 				OpenFire(target)
+				if(!target)
+					return 0
 		if(retreat_distance != null) //If we have a retreat distance, check if we need to run from our target
 			if(target_distance <= retreat_distance) //If target's closer than our retreat distance, run
 				walk_away(src,target,retreat_distance,move_to_delay)
@@ -378,6 +394,8 @@
 	else
 		if(ranged_ignores_vision && ranged_cooldown <= world.time) //we can't see our target... but we can fire at them!
 			OpenFire(target)
+			if(!target)
+				return 0
 		Goto(target,move_to_delay,minimum_distance)
 		FindHidden()
 		return 1
@@ -407,7 +425,7 @@
 	. = ..()
 	if(!ckey && !stat && search_objects < 3 && . > 0)//Not unconscious, and we don't ignore mobs
 		if(search_objects)//Turn off item searching and ignore whatever item we were looking at, we're more concerned with fight or flight
-			target = null
+			set_pursuit_target(null)
 			LoseSearchObjects()
 		if(AIStatus != AI_ON && AIStatus != NPC_AI_OFF)
 			toggle_ai(AI_ON)
@@ -441,7 +459,7 @@
 /mob/living/simple_animal/hostile/proc/LoseTarget()
 	if(target)
 		last_aggro_loss = world.time
-	target = null
+	set_pursuit_target(null)
 	next_seek = 0
 	next_full_seek = 0
 	approaching_target = FALSE
@@ -599,7 +617,7 @@
 
 
 /mob/living/simple_animal/hostile/proc/FindHidden()
-	if(istype(target.loc, /obj/structure/closet))
+	if(istype(target?.loc, /obj/structure/closet))
 		var/atom/A = target.loc
 		Goto(A,move_to_delay,minimum_distance)
 		if(A.Adjacent(targets_from))
@@ -608,7 +626,7 @@
 
 /mob/living/simple_animal/hostile/RangedAttack(atom/A, params) //Player firing
 	if(ranged && ranged_cooldown <= world.time)
-		target = A
+		set_pursuit_target(A)
 		OpenFire(A)
 	..()
 

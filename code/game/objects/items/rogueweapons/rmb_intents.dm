@@ -163,8 +163,16 @@
 
 /datum/rmb_intent/feint
 	name = "feint"
-	desc = "(RMB WHILE DEFENSE IS ACTIVE) A deceptive half-attack with no follow-through, meant to force your opponent to open their guard. Will fail on targets that are relaxed and less alert."
+	desc = "(RMB WHILE DEFENSE IS ACTIVE) A deceptive half-attack with no follow-through, meant to force your opponent to open their guard. Uses your active item's combat skill or Unarmed. A committed mage spell or miracle is always interrupted. Otherwise, feints fail against relaxed opponents without Guard."
 	icon_state = "rmbfeint"
+
+/mob/living/proc/feint_skill()
+	if(!skills)
+		return SKILL_LEVEL_NONE
+	var/obj/item/held = get_active_held_item()
+	if(ispath(held?.associated_skill, /datum/skill/combat))
+		return get_skill_level(held.associated_skill)
+	return get_skill_level(/datum/skill/combat/unarmed)
 
 /datum/rmb_intent/feint/special_attack(mob/living/user, atom/target)
 	if(!isliving(target))
@@ -179,7 +187,12 @@
 		to_chat(user, span_warning(pick("I prepare to lunge at nothing in particular, then stumble.", "I claw uselessly at the air.", "I trip and flail wildly. Nothing happens.", "I claw at the air and stumble. I achieve nothing.", "I begin to swing... then stop. What is a feint?")))
 		return
 	var/mob/living/L = target
-	if (L.client && !L.cmode && !L.has_status_effect(/datum/status_effect/buff/clash))
+	var/obj/effect/proc_holder/spell/charge = L.active_spell_charge()
+	var/committed_charge = charge && charge.is_feintable_spell() && (charge.no_early_release || charge.get_minimum_cast_time())
+	var/committed_delay = L.doing && !QDELETED(L.channeling_spell) && L.channeling_spell.is_feintable_spell()
+	var/committed = committed_charge || committed_delay
+	var/datum/status_effect/buff/clash/guard = L.has_status_effect(/datum/status_effect/buff/clash)
+	if(L.client && !L.cmode && !guard && !committed)
 		playsound(user, 'sound/combat/feint.ogg', 100, TRUE)
 		user.visible_message(span_danger("[user] attempts to feint an attack at [L], but only makes a fool of themselves!"))
 		user.OffBalance(3 SECONDS)
@@ -193,26 +206,11 @@
 		return
 	else
 		user.visible_message(span_danger("[user] feints an attack at [target]!"))
-	var/perc = 50
-	var/obj/item/I = user.get_active_held_item()
-	var/ourskill = 0
-	var/theirskill = 0
-	var/skill_factor = 0
-	if(I)
-		if(I.associated_skill)
-			ourskill = user.get_skill_level(I.associated_skill)
-		if(L.skills)
-			I = L.get_active_held_item()
-			if(I && I?.associated_skill)
-				theirskill = L.get_skill_level(I.associated_skill)
-	perc += (ourskill - theirskill)*15 	//skill is of the essence
-	perc += (user.STAINT - L.STAINT)*10	//but it's also mostly a mindgame
-	skill_factor = (ourskill - theirskill)/2
-
+	var/skill_difference = user.feint_skill() - L.feint_skill()
+	var/perc = 50 + skill_difference * 15 + (user.STAINT - L.STAINT) * 10
 	if(L.has_status_effect(/datum/status_effect/debuff/exposed) || L.has_status_effect(/datum/status_effect/debuff/vulnerable))
 		perc = 0
 
-	var/datum/status_effect/buff/clash/guard = L.has_status_effect(/datum/status_effect/buff/clash)
 	if(guard)
 		guard.guard_disrupted()
 		to_chat(user, span_notice("I disrupt [L.p_their()] guard!"))
@@ -221,16 +219,22 @@
 	user.apply_status_effect(/datum/status_effect/debuff/feintcd)
 	perc = CLAMP(perc, 0, 90)
 
-	if(!prob(perc)) //feint intent increases the immobilize duration significantly
+	if(!committed && !prob(perc))
 		playsound(user, 'sound/combat/feint.ogg', 100, TRUE)
 		if(user.client?.prefs.showrolls)
 			to_chat(user, span_warning("[L.p_they(TRUE)] did not fall for my feint... [perc]%"))
 		return
 	
+	if(committed_charge)
+		L.stop_attack()
+		to_chat(L, span_warning("My concentration breaks!"))
+	if(committed_delay)
+		L.channeling_spell = null
+
 	var/effect_to_apply = (L.mind ? /datum/status_effect/debuff/vulnerable : /datum/status_effect/debuff/exposed)
 
 	L.apply_status_effect(effect_to_apply, 7 SECONDS)
-	L.apply_status_effect(/datum/status_effect/debuff/clickcd, max(1.5 SECONDS + skill_factor, 2.5 SECONDS))
+	L.apply_status_effect(/datum/status_effect/debuff/clickcd, max(1.5 SECONDS + skill_difference / 2, 2.5 SECONDS))
 	L.Immobilize(0.5 SECONDS)
 	L.stamina_add(L.stamina * 0.1)
 	L.Slowdown(2)

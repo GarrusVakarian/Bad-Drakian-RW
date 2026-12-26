@@ -187,10 +187,15 @@ GLOBAL_LIST_INIT(dungeon_exits, list())
 	return ..()
 
 /obj/structure/dungeon_exit/proc/use(mob/user, is_ghost)
-	if(!entry)
+	var/obj/structure/dungeon_entry/destination = entry
+	if(QDELETED(destination))
 		return
 	if(!is_ghost)
-		playsound(src, 'sound/foley/ladder.ogg', 100, FALSE)
-		if(!do_after(user, 3 SECONDS, src))
+		var/mob/living/climber = user
+		if(!istype(climber) || climber.buckled || !climber.wait_for_climb(3 SECONDS, src, start_sound = 'sound/foley/ladder.ogg', sound_from_target = TRUE))
 			return
-	movable_travel_z_level(user, get_turf(entry))
+		if(QDELETED(src) || QDELETED(destination) || destination != entry || climber.buckled)
+			return
+	var/turf/landing = get_turf(destination)
+	if(landing)
+		movable_travel_z_level(user, landing)

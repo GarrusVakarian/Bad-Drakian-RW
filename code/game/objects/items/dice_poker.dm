@@ -370,6 +370,7 @@
 		to_chat(leaver, span_warning("You are not in this Dice Poker game."))
 		return
 
+	var/leaver_index = players.Find(leaver)
 	var/mob/living/next_player
 	if(!joining && (round_starter == leaver || current_player == leaver))
 		next_player = get_next_player_in(players, leaver)
@@ -402,6 +403,10 @@
 				return
 
 	if(current_player == leaver)
+		if(phase == "initial_roll" || phase == "reroll_select")
+			// The next seat slides into the departed player's index.
+			advance_roll_phase(leaver_index)
+			return
 		current_player = next_player
 	current_player_index = max(1, players.Find(current_player))
 
@@ -444,6 +449,7 @@
 		return
 
 	round_number++
+	busy = FALSE
 	phase = "initial_roll"
 	round_active = list()
 	for(var/mob/living/P in players)
@@ -528,23 +534,28 @@
 	to_chat(roller, span_notice("Your first hand: [format_colored_hand(roller)]"))
 	game_bag.visible_message(span_notice("[roller] has rolled their first hand."))
 
+	advance_roll_phase(players.Find(roller) + 1)
+
+/datum/dice_poker_game/proc/advance_roll_phase(start_index)
 	busy = FALSE
-
-	var/mob/living/next_unrolled = null
-	for(var/mob/living/P in round_active)
-		if(rolls_used[P] < 1)
-			next_unrolled = P
-			break
-
-	if(next_unrolled)
-		current_player = get_next_player_in(round_active, roller)
-		while(current_player && rolls_used[current_player] >= 1)
-			current_player = get_next_player_in(round_active, current_player)
-		if(!current_player)
-			current_player = next_unrolled
-		current_player_index = players.Find(current_player)
+	var/first_roll = (phase == "initial_roll")
+	for(var/offset in 0 to players.len - 1)
+		var/index = ((start_index - 1 + offset) % players.len) + 1
+		var/mob/living/candidate = players[index]
+		if(!(candidate in round_active))
+			continue
+		if(first_roll ? rolls_used[candidate] >= 1 : reroll_done[candidate])
+			continue
+		current_player = candidate
+		current_player_index = index
 		can_take_action = TRUE
-		to_chat(current_player, span_notice("Your turn: choose Roll Dice."))
+		to_chat(candidate, span_notice(first_roll ? "Your turn: choose Roll Dice." : "Your turn: choose Select Re-roll."))
+		return
+
+	if(!first_roll)
+		can_take_action = FALSE
+		phase = "showdown"
+		resolve_showdown_chain()
 		return
 
 	phase = "reroll_select"
@@ -715,6 +726,8 @@
 		menu += "Done"
 
 		var/choice = input(actor, "Select dice to re-roll. Toggle entries, then Done.", "Dice Poker") as null|anything in menu
+		if(QDELETED(src) || QDELETED(actor) || actor != current_player || phase != "reroll_select" || hands[actor] != hand)
+			return
 		if(!choice || choice == "Done")
 			break
 
@@ -746,27 +759,7 @@
 	reroll_done[actor] = TRUE
 	to_chat(actor, span_notice("Your final hand: [format_colored_hand(actor)]"))
 
-	busy = FALSE
-
-	var/mob/living/next_pending = null
-	for(var/mob/living/P in round_active)
-		if(!reroll_done[P])
-			next_pending = P
-			break
-
-	if(next_pending)
-		current_player = get_next_player_in(round_active, actor)
-		while(current_player && reroll_done[current_player])
-			current_player = get_next_player_in(round_active, current_player)
-		if(!current_player)
-			current_player = next_pending
-		current_player_index = players.Find(current_player)
-		can_take_action = TRUE
-		to_chat(current_player, span_notice("Your turn: choose Select Re-roll."))
-		return
-
-	phase = "showdown"
-	resolve_showdown_chain()
+	advance_roll_phase(players.Find(actor) + 1)
 
 /datum/dice_poker_game/proc/resolve_showdown_chain()
 	if(!round_active || round_active.len < 1)
@@ -818,7 +811,10 @@
 		game_bag.visible_message(span_warning("Perfect draw among [leaders.len] player(s). Sudden Death triggers: forced re-roll."))
 		round_active = leaders.Copy()
 
+		var/expected_round = round_number
 		var/mob/living/sd_winner = sudden_death_cycle(round_active.Copy())
+		if(QDELETED(src) || phase != "showdown" || round_number != expected_round)
+			return
 		if(sd_winner)
 			award_round_win(sd_winner, null, "sudden death")
 			return
@@ -827,13 +823,19 @@
 	if(!contenders || contenders.len < 2)
 		return contenders && contenders.len ? contenders[1] : null
 
+	var/expected_round = round_number
 	for(var/mob/living/P in contenders)
+		if(!(P in round_active))
+			continue
 		var/list/sel = choose_reroll_indexes(P, TRUE)
-		apply_reroll(P, sel)
+		if(QDELETED(src) || phase != "showdown" || round_number != expected_round)
+			return null
+		if(sel && (P in round_active))
+			apply_reroll(P, sel)
 
 	var/list/leaders = list()
 	var/list/best_eval = null
-	for(var/mob/living/P2 in contenders)
+	for(var/mob/living/P2 in round_active)
 		var/list/eval_p2 = dice_poker_eval(hands[P2])
 		if(!best_eval)
 			best_eval = eval_p2
@@ -868,6 +870,8 @@
 		menu += "Reroll All"
 		menu += "Done"
 		var/choice = input(M, "Sudden Death re-roll selection.", "Dice Poker") as null|anything in menu
+		if(QDELETED(src) || QDELETED(M) || hands[M] != hand || !(M in round_active))
+			return null
 		if(!choice || choice == "Done")
 			break
 		if(choice == "Reroll All")
