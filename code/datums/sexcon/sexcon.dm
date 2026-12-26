@@ -2510,6 +2510,9 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		grassy_knoll = locate() in user.loc
 
 /datum/sex_controller/proc/find_ringing_collar()
+	// A collar can be lost between cycles, including during another panel action.
+	collar_bell_user = FALSE
+	collar_bell_target = FALSE
 	var/obj/item/clothing/neck/roguetown/collar
 	collar = user.get_item_by_slot(SLOT_NECK)
 	if(collar && istype(collar) && collar.bellsound)
@@ -2520,7 +2523,6 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		else
 			collar_sounds = SFX_COLLARJINGLE
 	if(!target)
-		collar_bell_target = FALSE
 		return
 	collar = target.get_item_by_slot(SLOT_NECK)
 	if(collar && istype(collar) && collar.bellsound)
@@ -2741,7 +2743,10 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 /datum/sex_controller/proc/refresh_completed_panel_effects(datum/sex_action/action)
 	if(!panel_tackle_pin && !panel_switch_still_active(panel_action_session))
 		return
-	if(!istype(action) || !action.knot_on_finish || QDELETED(user) || QDELETED(target))
+	if(!istype(action) || QDELETED(user) || QDELETED(target))
+		return
+	var/neck_contact = force >= SEX_FORCE_HIGH && (istype(action, /datum/sex_action/throat_sex) || istype(action, /datum/sex_action/blowjob) || istype(action, /datum/sex_action/force_blowjob))
+	if(!action.knot_on_finish && !neck_contact)
 		return
 	// Delivery callbacks can sleep; do not sustain an effect after the pair separates.
 	if(!Adjacent_Or_Closet(target))
@@ -2757,10 +2762,57 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		recipient = user
 	if(!istype(recipient) || !istype(donor) || donor == recipient)
 		return
+	if(neck_contact)
+		apply_panel_neck_wear(donor, recipient)
+	if(!action.knot_on_finish)
+		return
 	refresh_existing_panel_effect(recipient, /datum/status_effect/knot_gaped)
 	var/datum/sex_controller/recipient_controller = recipient.sexcon
 	if(recipient_controller?.get_received_knot(donor))
 		refresh_existing_panel_effect(recipient, /datum/status_effect/knot_fucked_stupid)
+
+/// Once per completed cycle, regardless of how many organs or contact effects are involved.
+/datum/sex_controller/proc/apply_panel_neck_wear(mob/living/carbon/human/donor, mob/living/carbon/human/recipient)
+	var/obj/item/clothing/gear = recipient.wear_neck
+	if(!istype(gear) || QDELETED(gear) || gear.loc != recipient || gear.obj_broken || !gear.max_integrity || !gear.integrity_failure)
+		return
+	if((gear.resistance_flags & INDESTRUCTIBLE) || HAS_TRAIT(gear, TRAIT_NODROP) || HAS_TRAIT(gear, TRAIT_NO_SELF_UNEQUIP))
+		return
+	if(istype(gear, /obj/item/clothing/neck/roguetown/cursed_collar) || istype(gear, /obj/item/clothing/neck/roguetown/gorget/cursed_collar))
+		return
+	// A detached Dullahan head can participate without putting any strain on the neck.
+	if(!recipient.get_bodypart(BODY_ZONE_HEAD))
+		return
+	// Tiny participants only make external contact in this direction.
+	if(recipient == user && HAS_TRAIT(recipient, TRAIT_TINY) && !HAS_TRAIT(donor, TRAIT_TINY))
+		return
+	var/obj/item/organ/penis/pintle = donor.getorganslot(ORGAN_SLOT_PENIS)
+	// Endowed by Baotha uses the Large size plus a trait.
+	if(!pintle || pintle.penis_size != MAX_PENIS_SIZE || !donor.sexcon || donor.sexcon.considered_limp())
+		return
+
+	// Drop before breaking to preserve repairability and prevent a second fling from Loose Straps.
+	recipient.damage_armor_for_removal(gear, 6 * (force - SEX_FORCE_MID), null, allow_container_drop = TRUE)
+	if(QDELETED(gear) || !gear.obj_broken || QDELETED(recipient))
+		return
+	recipient.update_fov_angles()
+	find_ringing_collar()
+	// Use the normal drop location inside containers.
+	if(!isturf(recipient.loc) || gear.loc != recipient.loc)
+		return
+	var/list/choices = list()
+	for(var/direction in GLOB.alldirs)
+		var/turf/open/destination = get_step(gear, direction)
+		if(!istype(destination) || isgroundlessturf(destination))
+			continue
+		if(!destination.is_blocked_turf() && gear.Adjacent(destination))
+			choices += destination
+	if(!length(choices))
+		return
+	// A thrower would add movement and Throwing Arm bonuses to the one-tile toss.
+	if(gear.throw_at(pick(choices), 1, 6, spin = FALSE))
+		recipient.visible_message(span_warning("[gear] snaps loose and flies off [recipient]!"), span_warning("My [gear] snaps loose and flies off!"))
+		playsound(recipient, 'sound/misc/obj_toss.ogg', 100, TRUE)
 
 /datum/sex_controller/proc/try_pelvis_crush(mob/living/carbon/human/target)
 	if(istype(user.rmb_intent, /datum/rmb_intent/strong) && force > SEX_FORCE_MID)
