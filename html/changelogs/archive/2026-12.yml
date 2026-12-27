@@ -2102,3 +2102,5 @@
   - bugfix: Removed duplicate apprenticeship messages.
   - bugfix: Fixed missing and lingering typing indicators while riding, carrying or
       pulling other players.
+  - bugfix: Fixed large character sprites becoming blurry during piggyback rides and
+      grabs.
