@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Shortened the stat panel calendar dates to read “Sunhigh: 1 day ago” and “Shearing Week: in 6 days”."
