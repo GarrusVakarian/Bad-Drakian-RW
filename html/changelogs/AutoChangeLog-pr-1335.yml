@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - admin: "Replaced Give Spell and Remove Spell with a searchable Modify Spells menu."
