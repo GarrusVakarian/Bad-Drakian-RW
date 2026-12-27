@@ -1,5 +1,3 @@
-#define ICON_SPIKE_MS 50
-
 PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	name = "icon_updates"
 	wait = 1
@@ -12,12 +10,25 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	/// Recent blood sprites by resource. Only needed on a horse mask cache miss.
 	var/list/blood_mask_sources = list()
 
+	var/workload_count = 0
+	var/worst_workload_ms = 0
+	var/worst_workload
+	var/next_workload_log = 0
+	var/crossing_count = 0
+	var/next_crossing_log = 0
 	var/spike_count = 0
 	var/worst_spike_ms = 0
 	var/worst_spike
 	var/next_spike_log = 0
 
 	// Totals for one fire, including any resumes.
+	var/slice_count = 0
+	var/total_usage = 0
+	var/peak_usage = 0
+	var/peak_budget_ms = 0
+	var/budget_crossings = 0
+	var/crossing_start = 0
+	var/crossing_end = 0
 	var/active_ms = 0
 	var/peak_slice_ms = 0
 	var/cleanup_ms = 0
@@ -127,6 +138,11 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	// Measure each MC slice separately so waiting for the next tick never counts as work.
 	var/start_usage = TICK_USAGE_REAL
 	if(!resumed)
+		slice_count = 0
+		total_usage = 0
+		peak_usage = 0
+		budget_crossings = 0
+		crossing_end = 0
 		active_ms = 0
 		peak_slice_ms = 0
 		cleanup_ms = 0
@@ -147,10 +163,7 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 		cleanup_run.len--
 		removals += process_image(I)
 		if(MC_TICK_CHECK)
-			var/slice_ms = TICK_USAGE_TO_MS(start_usage)
-			active_ms += slice_ms
-			cleanup_ms += slice_ms
-			peak_slice_ms = max(peak_slice_ms, slice_ms)
+			cleanup_ms += finish_slice(start_usage, TICK_USAGE_REAL)
 			return
 
 	cleanup_ms += TICK_USAGE_TO_MS(start_usage)
@@ -180,16 +193,33 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 				STOP_PROCESSING(SSiconupdates, thing)
 
 		if(MC_TICK_CHECK)
-			var/slice_ms = TICK_USAGE_TO_MS(start_usage)
-			active_ms += slice_ms
-			peak_slice_ms = max(peak_slice_ms, slice_ms)
+			finish_slice(start_usage, TICK_USAGE_REAL)
 			return
 
-	var/slice_ms = TICK_USAGE_TO_MS(start_usage)
+	finish_slice(start_usage, TICK_USAGE_REAL)
+	if(total_usage > 100 || budget_crossings)
+		record_slow_run()
+
+/// One controller slice, excluding time spent paused. An already overdue tick isn't a new crossing.
+/datum/controller/subsystem/processing/iconupdates/proc/finish_slice(start_usage, end_usage)
+	var/usage = end_usage - start_usage
+	var/slice_ms = TICK_DELTA_TO_MS(usage)
+	// Compare each slice against its own tick if the server rate changes between resumes.
+	// Prefer the longest overrun, even if a longer slice fit inside a slower tick.
+	if((usage > 100 && peak_usage <= 100) || (slice_ms >= peak_slice_ms && (peak_usage <= 100 || usage > 100)))
+		peak_usage = usage
+		peak_budget_ms = TICK_DELTA_TO_MS(100)
+		peak_slice_ms = slice_ms
+	total_usage += usage
+	slice_count++
 	active_ms += slice_ms
-	peak_slice_ms = max(peak_slice_ms, slice_ms)
-	if(active_ms > ICON_SPIKE_MS)
-		record_spike()
+	if(start_usage <= 100 && end_usage > 100)
+		budget_crossings++
+		crossing_count++
+		if(end_usage > crossing_end)
+			crossing_start = start_usage
+			crossing_end = end_usage
+	return slice_ms
 
 /// Only format details for a new slowest character taking at least 10 ms.
 /datum/controller/subsystem/processing/iconupdates/proc/describe_update(mob/living/carbon/thing, flags)
@@ -246,11 +276,21 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 			details += "[slot]=[item.type][HAS_BLOOD_DNA(item) ? " bloody" : ""][attachments ? " +[attachments] attachments" : ""]"
 	return details.Join(", ")
 
-/datum/controller/subsystem/processing/iconupdates/proc/record_spike()
-	spike_count++
-	var/new_peak = active_ms > worst_spike_ms
-	var/can_log = GLOB.world_icon_updates_log && world.time >= next_spike_log
-	if(!new_peak && !can_log)
+/datum/controller/subsystem/processing/iconupdates/proc/record_slow_run()
+	var/is_spike = peak_usage > 100
+	var/is_workload = !is_spike && total_usage > 100
+	if(is_spike)
+		spike_count++
+	else if(is_workload)
+		workload_count++
+
+	var/new_spike = is_spike && peak_slice_ms > worst_spike_ms
+	var/new_workload = is_workload && active_ms > worst_workload_ms
+	var/log_spike = is_spike && world.time >= next_spike_log
+	var/log_workload = is_workload && world.time >= next_workload_log
+	var/log_crossing = budget_crossings && world.time >= next_crossing_log
+	var/can_log = GLOB.world_icon_updates_log && (log_spike || log_workload || log_crossing)
+	if(!new_spike && !new_workload && !can_log)
 		return
 
 	var/static/list/update_flags = list(
@@ -274,20 +314,35 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 			updates += part
 	if(!length(updates))
 		updates += "none"
-	var/summary = "Spike #[spike_count] at world [world.time], round [world.time - SSticker?.round_start_time] ds: [active_ms] ms ([active_ms / world.tick_lag]% tick, peak slice [peak_slice_ms] ms), cleanup [cleanup_ms] ms ([image_count] images, [removals] removals), mobs [active_ms - cleanup_ms] ms (updates: [mob_count], slowest [slowest_ms] ms, pending [updates.Join(", ")])."
+	var/category = is_spike ? "TICK SPIKE" : (is_workload ? "WORKLOAD" : "TICK CROSSING")
+	var/summary = "[category] at world [world.time], round [world.time - SSticker?.round_start_time] ds: [active_ms] ms total in [slice_count] slice\s, peak slice [peak_slice_ms] ms ([round(peak_usage, 0.1)]% of [peak_budget_ms] ms tick)."
+	if(budget_crossings)
+		summary += " Tick crossings: [budget_crossings] (highest [round(crossing_start, 0.1)]% to [round(crossing_end, 0.1)]%)."
+	summary += " Cleanup [cleanup_ms] ms ([image_count] images, [removals] removals), mobs [active_ms - cleanup_ms] ms (updates: [mob_count], slowest [slowest_ms] ms, pending [updates.Join(", ")])."
 	if(slowest_detail)
 		summary += " Slowest update (ms): [slowest_detail]"
-	if(new_peak)
-		worst_spike_ms = active_ms
+	if(new_spike)
+		worst_spike_ms = peak_slice_ms
 		worst_spike = summary
+	if(new_workload)
+		worst_workload_ms = active_ms
+		worst_workload = summary
 	if(can_log)
-		next_spike_log = world.time + 10 SECONDS
+		if(log_spike)
+			next_spike_log = world.time + 10 SECONDS
+		if(log_workload)
+			next_workload_log = world.time + 10 SECONDS
+		if(log_crossing)
+			next_crossing_log = world.time + 10 SECONDS
 		log_icon_updates(summary)
 
-// Preserve the worst run even when its individual entry was rate limited.
 /datum/controller/subsystem/processing/iconupdates/Shutdown()
-	if(worst_spike && GLOB.world_icon_updates_log)
-		log_icon_updates("Round summary: [spike_count] slow runs. Worst: [worst_spike]")
+	if(GLOB.world_icon_updates_log && (spike_count || workload_count || crossing_count))
+		log_icon_updates("Round summary: [workload_count] heavy workloads, [spike_count] runs with tick spikes, [crossing_count] tick crossings.")
+		if(worst_workload)
+			log_icon_updates("Largest workload: [worst_workload]")
+		if(worst_spike)
+			log_icon_updates("Longest spike: [worst_spike]")
 	return ..()
 
 /// Returns the number of client image removals attempted.
@@ -316,5 +371,3 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	else if(finished)
 		client_schedule -= finished
 	return removed
-
-#undef ICON_SPIKE_MS
