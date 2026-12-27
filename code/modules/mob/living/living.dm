@@ -1927,14 +1927,10 @@
 /mob/proc/resist_grab(moving_resist)
 	return TRUE //returning 0 means we successfully broke free
 
-/mob/living/resist_grab(moving_resist, freeresist = FALSE)
-	. = TRUE
-
+/// Chance in percent, shared by the resist roll and NPC combat decisions.
+/mob/living/proc/get_grab_resist_chance(mob/living/L)
 	var/wrestling_diff = 0
 	var/resist_chance = 55
-	var/mob/living/L = pulledby
-	if(!L)
-		return TRUE
 	var/combat_modifier = 1
 	var/agg_grab = FALSE
 
@@ -1977,6 +1973,15 @@
 
 	if(L.compliance)
 		resist_chance = 100
+
+	return resist_chance
+
+/mob/living/resist_grab(moving_resist, freeresist = FALSE)
+	var/mob/living/L = pulledby
+	if(!L)
+		return TRUE
+	var/agg_grab = L.grab_state > GRAB_PASSIVE
+	var/resist_chance = get_grab_resist_chance(L)
 
 	if(moving_resist && client) //we resisted by trying to move
 		client.move_delay = world.time + 20
