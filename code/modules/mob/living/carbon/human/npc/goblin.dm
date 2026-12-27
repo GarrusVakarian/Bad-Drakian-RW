@@ -234,8 +234,7 @@
 	eyes = new /obj/item/organ/eyes/night_vision/nightmare
 	eyes.Insert(src)
 	src.underwear = null
-	if(src.charflaw)
-		QDEL_NULL(src.charflaw)
+	clear_primary_vice()
 	update_body()
 	faction = list("orcs")
 	if(notorious_faction_tag)

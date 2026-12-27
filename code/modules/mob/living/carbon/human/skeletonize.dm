@@ -1,8 +1,7 @@
 /mob/living/carbon/human/proc/become_skeleton()
 	set_species(/datum/species/human/northern)
 
-	if (charflaw)
-		QDEL_NULL(charflaw)
+	clear_primary_vice()
 	hairstyle = "Bald"
 	facial_hairstyle = "Shaved"
 	mob_biotypes = MOB_UNDEAD

@@ -88,6 +88,15 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/proc/on_bath(mob/user)
 	return
 
+/// Transformations discard the legacy primary vice. Drop its aliases without touching other vices.
+/mob/living/carbon/human/proc/clear_primary_vice()
+	if(!charflaw)
+		return
+	vices -= charflaw
+	if(form_preference_vices?[charflaw.type] == charflaw)
+		form_preference_vices -= charflaw.type
+	QDEL_NULL(charflaw)
+
 /mob/proc/has_flaw(flaw)
 	return
 
