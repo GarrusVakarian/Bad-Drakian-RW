@@ -62,7 +62,7 @@
 	item_state = "hammerholdfurgloves"
 	icon = 'icons/roguetown/clothing/special/hammerhold.dmi'
 	mob_overlay_icon = 'icons/roguetown/clothing/special/onmob/hammerhold.dmi'
-	unarmed_bonus = 6
+	unarmed_bonus = 1.25
 	max_integrity = ARMOR_INT_SIDE_HARDLEATHER
 	color = "#ffffff"
 	min_cold_protection_temperature = 100

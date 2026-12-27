@@ -537,7 +537,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	else
 		stats += span_info("Charge time: None")
 	var/base_cd = initial(recharge_time)
-	if(base_cd)
+	if(base_cd && charge_type == "recharge")
 		var/dynamic_cd = user ? calculate_cooldown(user) : base_cd
 		if(dynamic_cd != base_cd)
 			stats += span_info("Cooldown: [DisplayTimeText(base_cd)] (current: [DisplayTimeText(dynamic_cd)])")
@@ -812,9 +812,8 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 
 /obj/effect/proc_holder/spell/proc/finish_recharge()
 	charge_counter = recharge_time
-
-	if(action)
-		action.UpdateButtonIcon()
+	action?.button?.update_maptext(0)
+	action?.UpdateButtonIcon()
 
 /obj/effect/proc_holder/spell/proc/start_recharge()
 	var/old_recharge = recharge_time
@@ -836,19 +835,14 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	START_PROCESSING(SSfastprocess, src)
 
 /obj/effect/proc_holder/spell/process()
-	var/delta = world.time - last_process_time
+	charge_counter += world.time - last_process_time
 	last_process_time = world.time
-	if(charge_counter <= recharge_time) // Edge case when charge counter is set
-		charge_counter += delta
-		if(charge_counter >= recharge_time)
-			charge_counter = recharge_time
-			if(action?.button)
-				action.button.update_maptext(0)
-			action?.UpdateButtonIcon()
-			STOP_PROCESSING(SSfastprocess, src)
-			return
-		if(action?.button)
-			action.button.update_maptext(recharge_time - charge_counter)
+	// A delayed cast can finish after its newly shortened cooldown has already elapsed.
+	if(charge_counter >= recharge_time)
+		finish_recharge()
+		STOP_PROCESSING(SSfastprocess, src)
+		return
+	action?.button?.update_maptext(recharge_time - charge_counter)
 
 /obj/effect/proc_holder/spell/proc/perform(list/targets, recharge = TRUE, mob/user = usr) //if recharge is started is important for the trigger spells
 	if(required_familiar_body && !can_cast_from_body(user))

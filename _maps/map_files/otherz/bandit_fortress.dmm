@@ -319,7 +319,6 @@
 /turf/closed/wall/mineral/rogue/wooddark/vertical,
 /area/rogue/outdoors/woods)
 "ih" = (
-/obj/item/coveter,
 /obj/structure/closet/crate/chest/neu,
 /turf/open/floor/rogue/dirt,
 /area/rogue/indoors/banditcamp)

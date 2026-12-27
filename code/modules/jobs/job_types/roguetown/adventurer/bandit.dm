@@ -7,8 +7,8 @@
 	spawn_positions = 0
 	antag_job = TRUE
 	allowed_races = RACES_ALL_KINDS
-	tutorial = "At some point in your lyfe, you'd fallen to the wrong side of the carriage. Whether by butchery or finesse, you're known throughout the land. \
-	Yet one of many faces in a tavern, hung up on a wall. A tale told by the locals. Now, you lyve in a camp with your fellows, to avoid an unpleasant end."
+	tutorial = "At some point in your lyfe, you'd fallen to the wrong side of the carriage. Perhaps your face already hangs upon the walls of every tavern, or perhaps the realm has yet to learn your name. \
+	Now, you lyve among the Freefolk, making your fortune at the expense of those unfortunate enough to cross your path."
 
 	outfit = null
 	outfit_female = null
@@ -106,4 +106,3 @@
 	ADD_TRAIT(H, TRAIT_KNOWNCRIMINAL, TRAIT_GENERIC)
 	var/bounty_total = roll_character_bounty_reward("Bandit", bounty_severity)
 	add_character_bounty(H, bounty_total, TRUE, my_crime, character_bounty_issuer(issuer), description_level, recognition)
-	to_chat(H, span_danger("You are playing an Antagonist role. By choosing to spawn as a Bandit, you are expected to actively create conflict with other players regardless of bounty status. Failing to play this role with the appropriate gravitas may result in punishment for Low Roleplay standards."))

@@ -569,6 +569,7 @@
 		return TRUE
 
 	var/list/nearby_people = list()
+	var/list/name_counts = list()
 	for(var/mob/living/carbon/human/target in GLOB.player_list)
 		if(target == user || !target.client || !target.mind || target.stat == DEAD)
 			continue
@@ -576,7 +577,7 @@
 			continue
 		if(target.z != user.z || get_dist(user, target) > 7 || get_familiar_for_summoner(target))
 			continue
-		nearby_people["[target.real_name] ([target.ckey])"] = target
+		nearby_people[avoid_assoc_duplicate_keys(target.real_name, name_counts)] = target
 
 	if(!length(nearby_people))
 		to_chat(user, span_notice("There is no eligible person nearby to bond with."))

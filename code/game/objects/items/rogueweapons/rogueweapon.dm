@@ -114,6 +114,19 @@
 		alternate_grip_intent = null
 	return ..()
 
+/proc/is_large_sword(obj/item/weapon)
+	if(istype(weapon, /obj/item/rogueweapon/sword))
+		return weapon.bigboy
+	return istype(weapon, /obj/item/rogueweapon/estoc) || istype(weapon, /obj/item/rogueweapon/greatsword)
+
+/obj/item/rogueweapon/update_transform()
+	. = ..()
+	if(!(item_flags & IN_INVENTORY))
+		return
+	var/mob/living/carbon/wearer = loc
+	if(istype(wearer) && (wearer.backl == src || wearer.backr == src) && is_large_sword(src))
+		transform = transform.Turn(180)
+
 /obj/item/rogueweapon/attack_self(mob/user)
 	if(!length(alt_intents))
 		return ..()

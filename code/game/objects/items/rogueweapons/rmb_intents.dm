@@ -170,7 +170,7 @@
 	if(!skills)
 		return SKILL_LEVEL_NONE
 	var/obj/item/held = get_active_held_item()
-	if(ispath(held?.associated_skill, /datum/skill/combat))
+	if(isitem(held) && ispath(held.associated_skill, /datum/skill/combat))
 		return get_skill_level(held.associated_skill)
 	return get_skill_level(/datum/skill/combat/unarmed)
 

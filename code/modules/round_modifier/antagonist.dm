@@ -3,27 +3,28 @@
 	desc = "Some free men have come."
 	public_text = "<b>Bandits</b> - Some free men have come."
 	cost = 1
-	min_chaos = 99
-	job_slots = list("Bandit" = 4)
+	weight = 8
+	min_chaos = 1
+	job_slots = list("Bandit" = 1)
 
 /datum/round_modifier/medium_bandits
 	name = "Medium Bandits"
 	desc = "The free men have come."
 	public_text = "<b>Bandits</b> - Some free men have come."
 	cost = 2
-	weight = 30
-	min_chaos = 99
+	min_chaos = 2
 	incompatible = list(/datum/round_modifier/low_bandits)
-	job_slots = list("Bandit" = 7)
+	job_slots = list("Bandit" = 2)
 
 /datum/round_modifier/high_bandits
 	name = "High Bandits"
 	desc = "The free men have come in force."
+	public_text = "<b>Bandits</b> - Some free men have come."
 	cost = 4
-	weight = 15
-	min_chaos = 99
+	weight = 8
+	min_chaos = 3
 	incompatible = list(/datum/round_modifier/medium_bandits, /datum/round_modifier/low_bandits)
-	job_slots = list("Bandit" = 10)
+	job_slots = list("Bandit" = 3)
 
 /datum/round_modifier/low_gnolls
 	// Two Gnoll slots are guaranteed without spending the random modifier budget.
@@ -73,7 +74,6 @@
 /datum/round_modifier/vampire
 	name = "Vampyres"
 	desc = "Astrata's cursed spawn blights the land!"
-	hidden = TRUE // not a queued role: players are never told
 	cost = 4
 	min_chaos = 2
 	villain_events = list(/datum/round_event_control/antagonist/solo/masquerade)
@@ -81,7 +81,6 @@
 /datum/round_modifier/vampirelord
 	name = "Vampyre Lord"
 	desc = "Hail! Hail! Kneel before the bastard tyrant!"
-	hidden = TRUE // not a queued role: players are never told
 	cost = 8
 	weight = 5
 	min_chaos = 3
@@ -90,14 +89,12 @@
 /datum/round_modifier/assassin
 	name = "Assassins"
 	desc = "Ware! Knives in the dark!"
-	hidden = TRUE // not a queued role: players are never told
 	cost = 1
 	villain_events = list(/datum/round_event_control/antagonist/solo/assassins)
 
 /datum/round_modifier/dreamwalker
 	name = "Dreamwalker"
 	desc = "Abyssor stirs in his slumber."
-	hidden = TRUE // not a queued role: players are never told
 	cost = 2
 	weight = 5
 	villain_events = list(/datum/round_event_control/antagonist/solo/dreamwalker)

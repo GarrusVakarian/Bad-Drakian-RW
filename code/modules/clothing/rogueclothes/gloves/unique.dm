@@ -58,7 +58,7 @@
 	sewrepair = TRUE
 	nudist_approved = TRUE
 	salvage_result = /obj/item/natural/cloth
-	unarmed_bonus = 1.125
+	unarmed_bonus = 1.2
 	cold_protection = HAND_LEFT | HAND_RIGHT
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	heat_protection = HAND_LEFT | HAND_RIGHT
@@ -83,7 +83,7 @@
 /obj/item/clothing/gloves/roguetown/bandages/abboteer
 	name = "abboteer's wraps"
 	desc = "Blessed wraps for fighting with an open hand."
-	unarmed_bonus = 7
+	unarmed_bonus = 1.3
 	is_silver = TRUE
 
 /obj/item/clothing/gloves/roguetown/bandages/abboteer/ComponentInitialize()
