@@ -881,14 +881,13 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 /datum/preferences/proc/fix_duplicate_vices()
 	// Clear redundant racial flaws as well as duplicate vice slots.
-	var/innate_weakness = istype(pref_species) && (TRAIT_CRITICAL_WEAKNESS in pref_species.inherent_traits)
-	if(innate_weakness && istype(charflaw, /datum/charflaw/critweakness))
+	if(charflaw && vice_conflicts_with_species(charflaw.type, pref_species))
 		charflaw = null
 	var/list/seen_vices = list()
 	for(var/i = 1 to 6)
 		var/datum/charflaw/vice = vars["vice[i]"]
 		if(vice)
-			if(innate_weakness && istype(vice, /datum/charflaw/critweakness))
+			if(vice && vice_conflicts_with_species(vice.type, pref_species))
 				vars["vice[i]"] = (i == 1) ? new /datum/charflaw/eznoflaw() : null
 				continue
 			if(vice.type in seen_vices)

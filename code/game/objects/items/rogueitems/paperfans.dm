@@ -27,7 +27,7 @@
 	gripped_intents = null
 	smeltresult = /obj/item/ash
 	anvilrepair = /datum/skill/craft/sewing
-	max_integrity = 150 // The working courtesan's fan
+	max_integrity = 30 // The working courtesan's fan
 	minstr = 1
 	resistance_flags = FLAMMABLE
 	slot_flags = ITEM_SLOT_HIP | ITEM_SLOT_BACK

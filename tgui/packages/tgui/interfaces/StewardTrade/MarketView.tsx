@@ -1,8 +1,6 @@
 import { useState } from 'react';
 
 import { useBackend } from '../../backend';
-import { groupByCategory } from './helpers';
-import type { Data, MarketRegionOption, MarketRow } from './types';
 import {
   badgeStyle,
   BUTTON_BG,
@@ -20,6 +18,8 @@ import {
   subTabBarStyle,
   subTabStyle,
 } from '../common/parchment';
+import { groupByCategory } from './helpers';
+import type { Data, MarketRegionOption, MarketRow } from './types';
 
 type Side = 'import' | 'export';
 
@@ -512,7 +512,6 @@ const SideBlock = (props: {
           color={color}
           region={best}
           goodId={goodId}
-          isPrimary
           onTrade={onTrade}
         />
         <span style={{ color: INK_FAINT, fontSize: FONT_BODY, marginLeft: '8px' }}>
@@ -537,7 +536,6 @@ const SideBlock = (props: {
               color={color}
               region={r}
               goodId={goodId}
-              isPrimary={false}
               onTrade={onTrade}
             />
           </div>
@@ -551,7 +549,6 @@ const RegionRow = (props: {
   color: string;
   region: MarketRegionOption;
   goodId: string;
-  isPrimary: boolean;
   onTrade: OnTrade;
 }) => {
   const { data } = useBackend<Data>();

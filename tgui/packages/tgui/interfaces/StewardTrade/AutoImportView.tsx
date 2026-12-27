@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
 import { useBackend } from '../../backend';
-import { groupByCategory } from './helpers';
 import {
   badgeStyle,
   BUTTON_BG,
@@ -19,6 +18,7 @@ import {
   subTabBarStyle,
   subTabStyle,
 } from '../common/parchment';
+import { groupByCategory } from './helpers';
 import type { AutoImportRow, Data } from './types';
 
 export const AutoImportView = (props: { data: Data }) => {

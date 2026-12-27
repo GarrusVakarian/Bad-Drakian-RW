@@ -51,6 +51,15 @@
 	gradient_appearance.color = gradient_color
 	standing.overlays += gradient_appearance
 
+/obj/item/organ/wings/set_accessory_type(new_accessory_type, colors)
+	var/old_type = accessory_type
+	. = ..()
+	if(old_type != accessory_type && ishuman(owner))
+		var/mob/living/carbon/human/H = owner
+		if((H.wings_held_open || H.wings_force_open) && !H.can_hold_wings_open())
+			H.set_wings_held_open(FALSE)
+		H.update_wing_verbs()
+
 /obj/item/organ/wings/Insert(mob/living/carbon/M, special = FALSE, drop_if_replaced = TRUE)
 	. = ..()
 	if(ishuman(M))
@@ -61,7 +70,7 @@
 /obj/item/organ/wings/Remove(mob/living/carbon/M, special = FALSE, drop_if_replaced = TRUE)
 	if(ishuman(M))
 		var/mob/living/carbon/human/H = M
-		if(H.wings_held_open)
+		if(H.wings_held_open || H.wings_force_open)
 			H.set_wings_held_open(FALSE)
 	. = ..()
 	if(ishuman(M))
@@ -150,7 +159,8 @@
 
 /obj/effect/proc_holder/spell/self/harpy_flight
 	name = "Harpy Flight"
-	desc = "Take flight or land. Use Fly Up and Fly Down to change altitude, even while carrying someone in your talons."
+	desc = "Take flight or land. Use Fly Up and Fly Down to change altitude, even while carrying someone in your talons. Armor limits flight to 30, 20 or 10 seconds for light, medium or heavy armor and prevents ascent."
+	var/armored_ready_at = 0
 	releasedrain = 10
 	chargedrain = 0
 	chargetime = 0
@@ -169,10 +179,6 @@
 	)
 
 /obj/effect/proc_holder/spell/self/harpy_flight/cast(mob/living/carbon/human/user)
-	var/harpy_AC = user.highest_ac_worn()
-	if(harpy_AC != ARMOR_CLASS_NONE)
-		to_chat(user, span_bloody("THE ARMOR WEIGHS ME DOWN!!")) // LIGHT ON YO FEET SOULJA
-		return
 	if(user.buckled)
 		to_chat(user, span_bloody("I CAN'T GET OFF THE GROUND WHILE... STUCK LIKE THIS!!"))
 		return
@@ -187,11 +193,18 @@
 		user.emote("wingsfly", forced = TRUE)
 		return
 
+	if(world.time < armored_ready_at)
+		to_chat(user, span_warning("My wings need to rest for [DisplayTimeText(armored_ready_at - world.time)]."))
+		return
+	var/obj/item/organ/wings/harpy/wings = user.getorganslot(ORGAN_SLOT_WINGS)
+	if(!istype(wings))
+		return
 	if(!(user.mobility_flags & MOBILITY_STAND))
 		to_chat(user, span_bloody("I can't fly while imbalanced like this! AGHH!!"))
 		return
 	if(user.restrained(ignore_grab = FALSE))
 		to_chat(user, span_bloody("The chains are restricting my freedom!!"))
+		return
 
 	if(HAS_TRAIT(user, TRAIT_INFINITE_STAMINA))
 		to_chat(user, span_bloody("I am too energetic to control my flight!</br>AGHH!!"))
@@ -202,9 +215,18 @@
 	if(!move_after(user, 3 SECONDS, target = user))
 		return
 
+	if(QDELETED(src) || QDELETED(user) || QDELETED(wings) || user.getorganslot(ORGAN_SLOT_WINGS) != wings)
+		return
+	if(user.stat || user.buckled || user.pulledby || user.restrained(ignore_grab = FALSE) || !(user.mobility_flags & MOBILITY_STAND) || user.flying || world.time < armored_ready_at)
+		return
+	var/harpy_AC = user.highest_ac_worn()
 	var/athletics_skill = max(user.get_skill_level(/datum/skill/misc/athletics), SKILL_LEVEL_NOVICE)
 	var/stamina_cost_final = round((baseline_stamina_cost - athletics_skill), 1)
-	user.apply_status_effect(/datum/status_effect/debuff/harpy_flight, stamina_cost_final)
+	if(!user.apply_status_effect(/datum/status_effect/debuff/harpy_flight, stamina_cost_final, harpy_AC))
+		return
+	if(harpy_AC > ARMOR_CLASS_NONE)
+		armored_ready_at = world.time + 60 SECONDS + (30 SECONDS * (harpy_AC - 1))
+		to_chat(user, span_info("I start taking off, but the armor weighs me down."))
 	playsound(user, pick(swoop_sound), 100)
 	user.emote("wingsfly", forced = TRUE)
 	if(prob(1)) // somebody, call saint jiub!!

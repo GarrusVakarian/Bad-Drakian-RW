@@ -182,7 +182,7 @@
 			for(var/datum/data/record/t in GLOB.data_core.general)
 				dat += "<tr><td>[t.fields["name"]]</td><td>[t.fields["rank"]]</td></tr>"
 			dat += "</table>"
-			usr << browse(dat, "window=manifest;size=440x410")
+			usr << browse(browser_html_document(dat), "window=manifest;size=440x410")
 		if("DNA")
 			if(!check_rights(R_ADMIN))
 				return
@@ -193,7 +193,7 @@
 				if(H.ckey)
 					dat += "<tr><td>[H]</td><td>[H.dna.unique_enzymes]</td><td>[H.dna.blood_type]</td></tr>"
 			dat += "</table>"
-			usr << browse(dat, "window=DNA;size=440x410")
+			usr << browse(browser_html_document(dat), "window=DNA;size=440x410")
 		if("fingerprints")
 			if(!check_rights(R_ADMIN))
 				return
@@ -204,7 +204,7 @@
 				if(H.ckey)
 					dat += "<tr><td>[H]</td><td>[md5(H.dna.uni_identity)]</td></tr>"
 			dat += "</table>"
-			usr << browse(dat, "window=fingerprints;size=440x410")
+			usr << browse(browser_html_document(dat), "window=fingerprints;size=440x410")
 
 		if("allspecies")
 			if(!check_rights(R_FUN))

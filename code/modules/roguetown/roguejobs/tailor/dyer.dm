@@ -485,6 +485,9 @@ GLOBAL_LIST_INIT(pridelist, list(
 		var/obj/item/inserted_item = inserted
 		// Remove primary color
 		inserted.remove_atom_colour(FIXED_COLOUR_PRIORITY)
+		activecolor = initial(activecolor)
+		ducal_scheme = FALSE
+		barony_scheme = FALSE
 		inserted_item.ducal_primary = FALSE
 		inserted_item.barony_primary = FALSE
 		if(!inserted_item.ducal_detail && !inserted_item.ducal_altdetail && (inserted in GLOB.lordcolor))
@@ -502,6 +505,9 @@ GLOBAL_LIST_INIT(pridelist, list(
 		// Clear detail color
 		if(inserted_item.detail_color)
 			inserted_item.detail_color = "#FFFFFF"
+			activecolor_detail = initial(activecolor_detail)
+			ducal_scheme_detail = FALSE
+			barony_scheme_detail = FALSE
 			inserted_item.ducal_detail = FALSE
 			inserted_item.barony_detail = FALSE
 			if(!inserted_item.ducal_primary && !inserted_item.ducal_altdetail && (inserted_item in GLOB.lordcolor))
@@ -519,6 +525,9 @@ GLOBAL_LIST_INIT(pridelist, list(
 		// Clear altdetail color
 		if(inserted_item.altdetail_color)
 			inserted_item.altdetail_color = "#FFFFFF"
+			activecolor_altdetail = initial(activecolor_altdetail)
+			ducal_scheme_altdetail = FALSE
+			barony_scheme_altdetail = FALSE
 			inserted_item.ducal_altdetail = FALSE
 			inserted_item.barony_altdetail = FALSE
 			if(!inserted_item.ducal_primary && !inserted_item.ducal_detail && (inserted_item in GLOB.lordcolor))

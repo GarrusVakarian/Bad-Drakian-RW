@@ -1,27 +1,30 @@
 /datum/round_modifier/low_bandits
 	name = "Low Bandits"
 	desc = "Some free men have come."
+	public_text = "<b>Bandits</b> - Some free men have come."
 	cost = 1
-	min_chaos = 99
-	job_slots = list("Bandit" = 4)
+	weight = 8
+	min_chaos = 1
+	job_slots = list("Bandit" = 1)
 
 /datum/round_modifier/medium_bandits
 	name = "Medium Bandits"
 	desc = "The free men have come."
+	public_text = "<b>Bandits</b> - Some free men have come."
 	cost = 2
-	weight = 30
-	min_chaos = 99
+	min_chaos = 2
 	incompatible = list(/datum/round_modifier/low_bandits)
-	job_slots = list("Bandit" = 7)
+	job_slots = list("Bandit" = 2)
 
 /datum/round_modifier/high_bandits
 	name = "High Bandits"
 	desc = "The free men have come in force."
+	public_text = "<b>Bandits</b> - Some free men have come."
 	cost = 4
-	weight = 15
-	min_chaos = 99
+	weight = 8
+	min_chaos = 3
 	incompatible = list(/datum/round_modifier/medium_bandits, /datum/round_modifier/low_bandits)
-	job_slots = list("Bandit" = 10)
+	job_slots = list("Bandit" = 3)
 
 /datum/round_modifier/low_gnolls
 	// Two Gnoll slots are guaranteed without spending the random modifier budget.
@@ -29,6 +32,7 @@
 	min_chaos = 99
 	name = "Low Gnolls"
 	desc = "The dregs of a bloodbeast pack."
+	public_text = "<b>Gnolls</b> - Some bloodbeasts prowl the land."
 	cost = 1
 	weight = 20
 	job_slots = list("Gnoll" = 2)
@@ -36,6 +40,7 @@
 /datum/round_modifier/medium_gnolls
 	name = "Medium Gnolls"
 	desc = "A pack of bloodbeasts."
+	public_text = "<b>Gnolls</b> - Some bloodbeasts prowl the land."
 	cost = 2
 	min_chaos = 1
 	incompatible = list(/datum/round_modifier/low_gnolls)
@@ -44,6 +49,7 @@
 /datum/round_modifier/high_gnolls
 	name = "High Gnolls"
 	desc = "The bloodbeasts swarm! The GORESTAR laughs!"
+	public_text = "<b>Gnolls</b> - Some bloodbeasts prowl the land."
 	cost = 4
 	min_chaos = 2
 	incompatible = list(/datum/round_modifier/low_gnolls, /datum/round_modifier/medium_gnolls)
@@ -52,6 +58,7 @@
 /datum/round_modifier/high_wretches
 	name = "High Wretches"
 	desc = "Heresy spreads like a plague in the hearts of men!"
+	public_text = "<b>Wretches</b> - Wretched heretics walk among us."
 	cost = 4
 	min_chaos = 3
 	job_slots = list("Wretch" = 5)

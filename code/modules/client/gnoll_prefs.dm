@@ -574,7 +574,7 @@
 			return
 
 		if("voice_color")
-			var/new_voice = input(user, "Choose your gnoll's voice color:", "Character Preference","#"+gnoll_voice_color) as color|null
+			var/new_voice = input(user, "Choose your gnoll's voice color:", "Character Preference", format_hex_color(gnoll_voice_color)) as color|null
 			if(isnull(new_voice))
 				return
 			if(color_hex2num(new_voice) < 230)
@@ -641,8 +641,9 @@
 
 
 	S["gnoll_voice_color"]			>> gnoll_voice_color
-	if(color_hex2num("#" + sanitize_hexcolor(gnoll_voice_color)) < 230)
-		gnoll_voice_color = "a0a0a0"
+	gnoll_voice_color = sanitize_hexcolor(gnoll_voice_color)
+	if(color_hex2num(format_hex_color(gnoll_voice_color)) < 230)
+		gnoll_voice_color = initial(gnoll_voice_color)
 
 	load_gallery_images(S, src, "gnoll_")
 

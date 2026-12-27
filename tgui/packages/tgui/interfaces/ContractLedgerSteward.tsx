@@ -244,21 +244,15 @@ const LevyStampRow = (props: {
   </FormRow>
 );
 
-const ComposeView = () => {
-  const { act, data } = useBackend<StewardData>();
-
-  const typeOptions = Object.keys(data.defense_costs || {});
-  const [type, setType] = useState<string>(typeOptions[0] || '');
-  const [region, setRegion] = useState<string>('');
-  const [destination, setDestination] = useState<string>('');
-  const [mode, setMode] = useState<DispatchMode>('board');
-  const [levyExempt, setLevyExempt] = useState<boolean>(false);
-  // 0 = none, 1 = light (1.25x), 2 = full (1.5x). Matches COMMISSION_BONUS_PAY_* defines.
-  const [bonusPayLevel, setBonusPayLevel] = useState<0 | 1 | 2>(0);
-  const [funding, setFunding] = useState<FundingSource>('pledge');
-  const [inflight, setInflight] = useState<boolean>(false);
-
-  const aldermanActing = !!data.is_alderman_acting;
+const getCommissionDetails = (
+  data: StewardData,
+  type: string,
+  region: string,
+  destination: string,
+  funding: FundingSource,
+  bonusPayLevel: 0 | 1 | 2,
+  inflight: boolean,
+) => {
   const regionsForType = data.defense_regions_by_type?.[type] || [];
   const cost = data.defense_costs?.[type] ?? 0;
   const needsDestination = type === RECOVERY_TYPE;
@@ -287,29 +281,6 @@ const ComposeView = () => {
   const scaledCost = effectiveLevel !== 0 ? Math.round(cost * bonusMult) : cost;
   const effectiveCost = funding === 'directive' ? 0 : scaledCost;
 
-  // If the currently-selected funding disappears (pledge repealed, quota spent), fall back.
-  if (funding === 'pledge' && !pledgeAvailable) {
-    setFunding('crown');
-  }
-  if (funding === 'directive' && directivesRemaining <= 0) {
-    setFunding(pledgeAvailable ? 'pledge' : 'crown');
-  }
-  // Aldermen are restricted to the Pledge - if they wandered onto another source via stale state,
-  // snap them back. Server enforces this independently; the UI just keeps the state coherent.
-  if (aldermanActing && funding !== 'pledge') {
-    setFunding('pledge');
-  }
-  if (aldermanActing && levyExempt) {
-    setLevyExempt(false);
-  }
-
-  const onTypeChange = (next: string) => {
-    setType(next);
-    const newRegions = data.defense_regions_by_type?.[next] || [];
-    if (!newRegions.includes(region)) setRegion('');
-    if (next !== RECOVERY_TYPE) setDestination('');
-  };
-
   const fundingDisabledReason =
     funding === 'pledge' && data.pledge_balance < scaledCost
       ? `Insufficient Pledge (need ${coin(scaledCost)}, have ${coin(data.pledge_balance)}).`
@@ -334,6 +305,87 @@ const ComposeView = () => {
           : needsDestination && !destination
             ? 'Pick the shipment destination.'
             : fundingDisabledReason;
+
+  return {
+    regionsForType,
+    needsDestination,
+    isBlockade,
+    isHoardRecovery,
+    isWrit,
+    recallEntry,
+    directivesRemaining,
+    pledgeAvailable,
+    bonusLightMult,
+    bonusFullMult,
+    bonusPayEligible,
+    effectiveLevel,
+    effectiveCost,
+    disabledReason,
+  };
+};
+
+const ComposeView = () => {
+  const { act, data } = useBackend<StewardData>();
+
+  const typeOptions = Object.keys(data.defense_costs || {});
+  const [type, setType] = useState<string>(typeOptions[0] || '');
+  const [region, setRegion] = useState<string>('');
+  const [destination, setDestination] = useState<string>('');
+  const [mode, setMode] = useState<DispatchMode>('board');
+  const [levyExempt, setLevyExempt] = useState<boolean>(false);
+  // 0 = none, 1 = light (1.25x), 2 = full (1.5x). Matches COMMISSION_BONUS_PAY_* defines.
+  const [bonusPayLevel, setBonusPayLevel] = useState<0 | 1 | 2>(0);
+  const [funding, setFunding] = useState<FundingSource>('pledge');
+  const [inflight, setInflight] = useState<boolean>(false);
+
+  const aldermanActing = !!data.is_alderman_acting;
+  const {
+    regionsForType,
+    needsDestination,
+    isBlockade,
+    isHoardRecovery,
+    isWrit,
+    recallEntry,
+    directivesRemaining,
+    pledgeAvailable,
+    bonusLightMult,
+    bonusFullMult,
+    bonusPayEligible,
+    effectiveLevel,
+    effectiveCost,
+    disabledReason,
+  } = getCommissionDetails(
+    data,
+    type,
+    region,
+    destination,
+    funding,
+    bonusPayLevel,
+    inflight,
+  );
+
+  // If the currently-selected funding disappears (pledge repealed, quota spent), fall back.
+  if (funding === 'pledge' && !pledgeAvailable) {
+    setFunding('crown');
+  }
+  if (funding === 'directive' && directivesRemaining <= 0) {
+    setFunding(pledgeAvailable ? 'pledge' : 'crown');
+  }
+  // Aldermen are restricted to the Pledge - if they wandered onto another source via stale state,
+  // snap them back. Server enforces this independently; the UI just keeps the state coherent.
+  if (aldermanActing && funding !== 'pledge') {
+    setFunding('pledge');
+  }
+  if (aldermanActing && levyExempt) {
+    setLevyExempt(false);
+  }
+
+  const onTypeChange = (next: string) => {
+    setType(next);
+    const newRegions = data.defense_regions_by_type?.[next] || [];
+    if (!newRegions.includes(region)) setRegion('');
+    if (next !== RECOVERY_TYPE) setDestination('');
+  };
 
   const dispatch = () => {
     if (disabledReason) return;

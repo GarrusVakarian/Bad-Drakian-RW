@@ -108,7 +108,6 @@
 
 /datum/wound/fracture/head/on_mob_gain(mob/living/affected)
 	. = ..()
-	ADD_TRAIT(affected, TRAIT_DISFIGURED, "[type]")
 	if(knockout)
 		affected.Unconscious(knockout)
 	if(paralysis)
@@ -122,7 +121,6 @@
 
 /datum/wound/fracture/head/on_mob_loss(mob/living/affected)
 	. = ..()
-	REMOVE_TRAIT(affected, TRAIT_DISFIGURED, "[type]")
 	if(paralysis)
 		REMOVE_TRAIT(affected, TRAIT_NO_BITE, "[type]")
 		REMOVE_TRAIT(affected, TRAIT_PARALYSIS, "[type]")
@@ -188,6 +186,7 @@
 
 /datum/wound/fracture/head/ears/on_mob_gain(mob/living/affected)
 	. = ..()
+	ADD_TRAIT(affected, TRAIT_DISFIGURED, "[type]")
 	to_chat(affected, span_warning("My ears ring before suddenly cutting out all sound!"))
 	affected.confused += 25	//Drunk-walk effect, basically.
 	affected.dizziness += 25
@@ -195,6 +194,7 @@
 
 /datum/wound/fracture/head/ears/on_mob_loss(mob/living/affected)
 	. = ..()
+	REMOVE_TRAIT(affected, TRAIT_DISFIGURED, "[type]")
 	to_chat(affected, span_notice("Slowly my hearing comes back to me.."))
 	affected.confused -= 25
 	affected.dizziness -= 25

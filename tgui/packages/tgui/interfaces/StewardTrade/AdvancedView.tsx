@@ -8,8 +8,8 @@ import {
   SEAL_AMBER,
   SEAL_GREEN,
   SEAL_RED,
-  SERIF,
   sectionHeaderStyle,
+  SERIF,
 } from '../common/parchment';
 import type { Data } from './types';
 

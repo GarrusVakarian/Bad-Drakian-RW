@@ -58,10 +58,12 @@
 	desc = "To quench the woman's thirst."
 	can_custom = FALSE
 
-/obj/item/dildo/proc/can_wear_as_underwear(mob/living/carbon/human/wearer)
-	if(QDELETED(src) || QDELETED(wearer) || wearer.incapacitated() || wearer.cmode)
+/obj/item/dildo/proc/can_wear_as_underwear(mob/living/user, mob/living/carbon/human/wearer)
+	if(QDELETED(src) || QDELETED(user) || QDELETED(wearer) || user.incapacitated() || user.cmode)
 		return FALSE
-	if(wearer.get_active_held_item() != src || is_attached_to_belt || wearer.underwear || wearer.chastity_device)
+	if(user != wearer && (wearer.incapacitated() || wearer.cmode || !user.Adjacent(wearer)))
+		return FALSE
+	if(user.get_active_held_item() != src || is_attached_to_belt || wearer.underwear || wearer.chastity_device)
 		return FALSE
 	if(!wearer.get_bodypart(BODY_ZONE_CHEST) || !wearer.dna?.species || (NO_UNDERWEAR in wearer.dna.species.species_traits))
 		return FALSE
@@ -69,16 +71,22 @@
 
 /obj/item/dildo/pre_attack(atom/target, mob/living/user, params)
 	. = ..()
-	if(. || target != user || !ishuman(user) || user.zone_selected != BODY_ZONE_PRECISE_GROIN)
+	if(. || !ishuman(user) || !ishuman(target) || user.zone_selected != BODY_ZONE_PRECISE_GROIN)
 		return
-	var/mob/living/carbon/human/wearer = user
+	var/mob/living/carbon/human/wearer = target
 	if(wearer.chastity_device)
 		return
-	if(!can_wear_as_underwear(wearer))
-		to_chat(wearer, span_warning("I can't wear [src] there right now."))
+	if(!can_wear_as_underwear(user, wearer))
+		var/warning = user == wearer ? "I can't wear [src] there right now." : "I can't put [src] on [wearer] right now."
+		to_chat(user, span_warning(warning))
 		return TRUE
-	to_chat(wearer, span_notice("I start putting on [src]."))
-	if(do_after(wearer, 5 SECONDS, needhand = TRUE, target = wearer) && can_wear_as_underwear(wearer) && wearer.transferItemToLoc(src, wearer) && !QDELETED(src) && loc == wearer)
+	if(user == wearer)
+		to_chat(user, span_notice("I start putting on [src]."))
+	else
+		user.visible_message(span_notice("[user] tries to put [src] on [wearer]..."))
+	if(!do_after(user, 5 SECONDS, needhand = TRUE, target = wearer) || !can_wear_as_underwear(user, wearer))
+		return TRUE
+	if(user.transferItemToLoc(src, wearer) && !QDELETED(src) && loc == wearer)
 		wearer.underwear = src
 		wearer.queue_icon_update(PENDING_UPDATE_BODY)
 	return TRUE
@@ -98,7 +106,7 @@
 /obj/item/dildo/examine()
 	. = ..()
 	. += "[span_notice("It can be attached onto most belts and chastity devices.")]"
-	. += span_info("Target your groin and click yourself with this in hand to wear it in your underwear slot.")
+	. += span_info("With this in hand, target Groin and click yourself or someone else to equip it in the underwear slot. This takes 5 seconds.")
 
 /obj/item/dildo/afterattack(atom/target, mob/user, proximity_flag, click_parameters)  // lets you mount the dildo directly onto a chastity device or belt by clicking on the mob wearing it with the dildo in hand
 	. = ..()

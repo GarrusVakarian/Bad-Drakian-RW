@@ -14,6 +14,9 @@
 			return legcuffed
 	return null
 
+/mob/living/carbon/proc/has_backpack_conflict(obj/item/candidate)
+	return is_full_backpack(candidate) && (is_full_backpack(backl) || is_full_backpack(backr))
+
 /mob/living/carbon/proc/equip_in_one_of_slots(obj/item/I, list/slots, qdel_on_fail = 1)
 	for(var/slot in slots)
 		if(equip_to_slot_if_possible(I, slots[slot], qdel_on_fail = 0, disable_warning = TRUE))

@@ -1,4 +1,5 @@
 /datum/sex_action/manticore_tail_suck_breast
+	passive_target_parts = SEX_PART_BREASTS | SEX_PART_CHEST
 	parent_type = /datum/sex_action/tailmaw
 	name = "Suckle their breast with tail maw"
 	check_same_tile = FALSE

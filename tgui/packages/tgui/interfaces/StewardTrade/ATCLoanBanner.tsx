@@ -46,7 +46,7 @@ export const ATCLoanBanner = (props: { atc_loan: AtcLoanState }) => {
           color: accent,
         }}
       >
-        Ferentian Trading Company - Company Clerk's Bench
+        Ferentian Trading Company - Company Clerk&apos;s Bench
       </div>
       <div style={{ color: INK, marginBottom: '6px' }}>
         {atc_loan.available ? (
@@ -60,7 +60,7 @@ export const ATCLoanBanner = (props: { atc_loan: AtcLoanState }) => {
             warning. Window closes on Day {atc_loan.closed_day}.
           </>
         ) : (
-          <>{atc_loan.blocker || 'The clerk is unavailable.'}</>
+          atc_loan.blocker || 'The clerk is unavailable.'
         )}
       </div>
       {!!atc_loan.arrears_consumed && (

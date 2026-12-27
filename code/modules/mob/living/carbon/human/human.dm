@@ -1659,23 +1659,35 @@
 	return TRUE
 
 /// Keep legal records attached to the character across normal human renames.
-/proc/rename_bounty_records(old_name, new_name)
+/proc/rename_bounty_records(old_name, new_name, preserve_notice = FALSE)
+	var/posted_name = FALSE
 	for(var/list/names as anything in list(GLOB.outlawed_players, GLOB.excommunicated_players))
 		var/index = names.Find(old_name)
 		if(index)
+			// A decree is also a public poster. Retain its announced name through surgery.
+			var/announced_name = names[old_name]
 			names[index] = new_name
+			if(names == GLOB.outlawed_players && (preserve_notice || announced_name))
+				names[new_name] = announced_name || old_name
+				if(names[new_name] == old_name)
+					posted_name = TRUE
 	if(GLOB.castifico_completed_penance[old_name])
 		GLOB.castifico_completed_penance -= old_name
 		GLOB.castifico_completed_penance[new_name] = TRUE
 	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
-		bounty.rename_subject(old_name, new_name)
+		bounty.rename_subject(old_name, new_name, preserve_notice)
+		if(bounty.target == old_name || bounty.target_hidden == old_name)
+			posted_name = TRUE
 	var/datum/castifico_penance_record/record = GLOB.castifico_penance_records[old_name]
 	if(record)
 		GLOB.castifico_penance_records -= old_name
 		record.subject_name = new_name
 		GLOB.castifico_penance_records[new_name] = record
 		for(var/datum/bounty/claimed_bounty as anything in record.claimed_bounties)
-			claimed_bounty.rename_subject(old_name, new_name)
+			claimed_bounty.rename_subject(old_name, new_name, preserve_notice)
+			if(claimed_bounty.target == old_name || claimed_bounty.target_hidden == old_name)
+				posted_name = TRUE
+	return posted_name
 
 /// Carry preference and recognition records across a saved-name refresh.
 /proc/rename_character_records(old_name, new_name)

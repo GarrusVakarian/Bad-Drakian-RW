@@ -58,6 +58,13 @@
 				var/unsealed = istype(bottle) && !bottle.sealed
 				if(!unsealed && !(bucket in liquid_values) && (sellprice || GLOB.derived_sellprices?[type] || lookup_derived_subtype_price(type)))
 					display_cat += " + [bucket] (container)"
+	// Trade groups medium and heavy armor together. Show the wearable's actual class here.
+	if(isclothing(src))
+		var/obj/item/clothing/gear = src
+		if(gear.armor_class > ARMOR_CLASS_NONE)
+			display_cat = "[gear.get_armor_class_text()] Armor"
+		else if(display_cat == NAVIGATOR_BUCKET_ARMOR_LIGHT || display_cat == NAVIGATOR_BUCKET_ARMOR_HEAVY)
+			display_cat = "Unarmored"
 	var/cat_tag = display_cat ? "<b>[display_cat]</b>" : ""
 
 	var/value_line = "Value: Unknown"

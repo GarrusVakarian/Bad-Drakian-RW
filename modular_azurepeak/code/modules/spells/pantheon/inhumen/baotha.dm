@@ -286,11 +286,11 @@
 
 	return TRUE
 
-// T0, orison inspired healing spell that pours a drink called Lover's Ruin. Works like a red for baotha blessed, poisons non-blessed.
+// T0, Lover's Ruin checks the drinker's blessing or knowledge of the miracle.
 /obj/effect/proc_holder/spell/targeted/touch/loversruin
 	name = "Lover's Ruin"
 	desc = "A toast to passion that ends in ash.\n \
-		Beseech Baotha to pour wine onto a container. Poisons the unfaithful, rewards Her blessed with healing."
+		Beseech Baotha to fill a vessel with wine. It heals Her blessed and Eclectic Ascendants who know this miracle. It poisons all others."
 	overlay_icon = 'icons/mob/actions/baothamiracles.dmi'
 	action_icon = 'icons/mob/actions/baothamiracles.dmi'
 	overlay_state = "ruin"
@@ -328,7 +328,7 @@
 	taste_description = "sin"
 
 /datum/reagent/medicine/loversruin/on_mob_life(mob/living/carbon/affected_mob)
-	if(HAS_TRAIT(affected_mob, TRAIT_CRACKHEAD))
+	if(HAS_TRAIT(affected_mob, TRAIT_CRACKHEAD) || knows_eclectic_inhumen_miracle(affected_mob, /obj/effect/proc_holder/spell/targeted/touch/loversruin))
 		if(volume >= 60)
 			affected_mob.reagents.remove_reagent(/datum/reagent/medicine/loversruin, 2)
 		if(affected_mob.get_blood_volume() < BLOOD_VOLUME_NORMAL)
@@ -358,7 +358,7 @@
 			to_chat(user, span_warning("[thing] is full."))
 			return
 		
-		user.visible_message(span_info("[user] closes [user.p_their()] eyes in prayer and extends a hand over [thing] as a sweet smelling ichor begins to stream from [user.p_their()] fingertips..."), span_notice("I call forth [user.patron.name], to fill [thing] with Her blessings..."))
+		user.visible_message(span_info("[user] closes [user.p_their()] eyes in prayer and extends a hand over [thing] as a sweet smelling ichor begins to stream from [user.p_their()] fingertips..."), span_notice("I call upon Baotha to fill [thing] with Her blessings..."))
 
 		var/holy_skill = user.get_skill_level(attached_spell.associated_skill)
 		var/drip_speed = 56 - (holy_skill * 8)

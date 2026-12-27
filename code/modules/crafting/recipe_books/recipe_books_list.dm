@@ -205,6 +205,7 @@
 	types = list(
 		/datum/book_entry/magic1,
 		/datum/book_entry/magic2,
+		/datum/book_entry/arcyne_silver_dagger,
 		/datum/crafting_recipe/roguetown/arcana,
 		/datum/crafting_recipe/gemstaff,
 		/datum/runeritual,

@@ -52,11 +52,16 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	"Doddering"=/datum/charflaw/slow,
 	"Nimrodded"=/datum/charflaw/dull,
 	"Unlucky"=/datum/charflaw/unlucky,
+	"Weak Heart (+2 Q-Points)"=/datum/charflaw/weak_heart,
 	))
 
 /// Racial drawbacks cannot also fund the equivalent selectable vice.
 /proc/vice_conflicts_with_species(vice_type, datum/species/species)
-	return ispath(vice_type, /datum/charflaw/critweakness) && istype(species) && (TRAIT_CRITICAL_WEAKNESS in species.inherent_traits)
+	if(!istype(species))
+		return FALSE
+	if(ispath(vice_type, /datum/charflaw/weak_heart))
+		return species.construct || (NOBLOOD in species.species_traits)
+	return ispath(vice_type, /datum/charflaw/critweakness) && (TRAIT_CRITICAL_WEAKNESS in species.inherent_traits)
 
 /datum/charflaw
 	var/name

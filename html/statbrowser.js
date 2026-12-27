@@ -964,7 +964,7 @@ function draw_verbs(cat) {
     filterVerbs();
   };
   var isEmotes = is_emote_tab(cat);
-  var showSearch = count_tab_verbs(cat) >= 20;
+  var showSearch = cat === 'Preferences' || count_tab_verbs(cat) >= 20;
   if (!showSearch) {
     verbSearch = '';
   }

@@ -1,4 +1,5 @@
 /datum/sex_action/rub_ears
+	passive_target_parts = SEX_PART_EARS
 	reserve_user = PANEL_HAND
 	reserve_target = SEX_PART_EARS
 	name = "Rub their ears"

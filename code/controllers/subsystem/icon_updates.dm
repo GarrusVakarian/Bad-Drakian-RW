@@ -3,12 +3,14 @@
 PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	name = "icon_updates"
 	wait = 1
-	ss_flags = SS_NO_INIT
+	ss_flags = 0
 	priority = FIRE_PRIORITY_MOBS
 	processing_flag = PROCESSING_ICON_UPDATES
 
 	var/list/image_removal_schedule = list()
 	var/list/cleanup_run = list()
+	/// Recent blood sprites by resource. Only needed on a horse mask cache miss.
+	var/list/blood_mask_sources = list()
 
 	var/spike_count = 0
 	var/worst_spike_ms = 0
@@ -31,11 +33,92 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/horse_cache_misses = 0
 	var/horse_mask_ms = 0
 	var/hair_ms = 0
+	var/body_ms = 0
+	var/gloves_ms = 0
+	var/shoes_ms = 0
+	var/pants_ms = 0
+	var/pants_body_ms = 0
+	var/pants_shoes_ms = 0
+	var/vision_ms = 0
+	var/datum/clothing_render_times/armor_times = new
+	var/datum/clothing_render_times/shirt_times = new
 	var/armor_ms = 0
 	var/shirt_ms = 0
+	var/datum/cloak_render_times/cloak_times = new
 	var/cloak_ms = 0
 	var/back_ms = 0
 	var/belt_ms = 0
+	var/belt_setup_ms = 0
+	var/hip_right_ms = 0
+	var/hip_left_ms = 0
+	var/belt_item_ms = 0
+	var/belt_finish_ms = 0
+	var/pants_flags_ms = 0
+
+/// Index the common blood sources at startup. The first icon_states() on a large
+/// clothing sheet can otherwise stall a player's first bloody equip.
+/datum/controller/subsystem/processing/iconupdates/Initialize()
+	for(var/sheet in list(
+		'icons/roguetown/clothing/onmob/armor.dmi',
+		'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi',
+		'icons/roguetown/clothing/onmob/shirts.dmi',
+		'icons/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi',
+		'icons/roguetown/clothing/onmob/cloaks.dmi',
+		'icons/effects/blood.dmi',
+	))
+		if(isnull(GLOB.icon_states_cache_lookup[sheet]))
+			compile_icon_states_cache(sheet)
+		CHECK_TICK
+	return SS_INIT_SUCCESS
+
+/// Reused per slot. Only format the breakdown for a slow character.
+/datum/clothing_render_times
+	var/garment = 0
+	var/sleeves = 0
+	var/visibility = 0
+	var/body = 0
+	var/overlays = 0
+
+/datum/clothing_render_times/proc/reset()
+	garment = 0
+	sleeves = 0
+	visibility = 0
+	body = 0
+	overlays = 0
+
+/datum/clothing_render_times/proc/describe()
+	return "(garment=[garment], sleeves=[sleeves], flags=[visibility], body=[body], overlays=[overlays])"
+
+/// The cloak pass can redraw the right back item even with an empty cloak slot.
+/datum/cloak_render_times
+	var/removal = 0
+	var/setup = 0
+	var/garment = 0
+	var/sleeves = 0
+	var/back_item = 0
+	var/visibility = 0
+	var/application = 0
+
+/datum/cloak_render_times/proc/reset()
+	removal = 0
+	setup = 0
+	garment = 0
+	sleeves = 0
+	back_item = 0
+	visibility = 0
+	application = 0
+
+/datum/cloak_render_times/proc/describe()
+	return "(remove=[removal], setup+HUD=[setup], garment=[garment], sleeves=[sleeves], backR=[back_item], flags+queue=[visibility], apply=[application])"
+
+/// Retain the generated icon briefly so masking doesn't have to decode the exported resource.
+/datum/controller/subsystem/processing/iconupdates/proc/export_blood_icon(icon/generated)
+	var/resource = fcopy_rsc(generated)
+	// Callers select a single state before composition. Inspecting the result forces decoding.
+	if(resource)
+		blood_mask_sources[resource] = generated
+		trim_cache(blood_mask_sources, 32)
+	return resource
 
 /datum/controller/subsystem/processing/iconupdates/fire(resumed = 0)
 	if(!resumed && !length(image_removal_schedule) && !length(processing))
@@ -114,21 +197,39 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/list/details = list("species=[thing.dna?.species?.type]", "taur=[tail ? tail.type : "none"]")
 	if(flags & PENDING_UPDATE_HAIR)
 		details += "hair=[hair_ms]"
+	if(flags & PENDING_UPDATE_BODY)
+		details += "body=[body_ms]"
+	if(flags & PENDING_UPDATE_INV_GLOVES)
+		details += "gloves=[gloves_ms]"
+	if(flags & PENDING_UPDATE_INV_SHOES)
+		details += "shoes=[shoes_ms]"
+	if(flags & PENDING_UPDATE_INV_PANTS)
+		details += "pants=[pants_ms] (includes flags=[pants_flags_ms], body=[pants_body_ms], shoe redraw=[pants_shoes_ms])"
+	details += "deferred vision=[vision_ms]"
 	if(flags & PENDING_UPDATE_INV_BELT)
-		details += "belt=[belt_ms]"
+		if(ishuman(thing))
+			details += "belt=[belt_ms] (remove+HUD=[belt_setup_ms], hipR=[hip_right_ms], hipL=[hip_left_ms], item=[belt_item_ms], finish=[belt_finish_ms])"
+		else
+			details += "belt=[belt_ms]"
 	if(flags & PENDING_UPDATE_INV_BACK)
 		details += "back=[back_ms]"
 	if(flags & PENDING_UPDATE_INV_ARMOR)
-		details += "armor=[armor_ms]"
+		details += "armor=[armor_ms] [armor_times.describe()]"
 	if(flags & PENDING_UPDATE_INV_SHIRT)
-		details += "shirt=[shirt_ms]"
+		details += "shirt=[shirt_ms] [shirt_times.describe()]"
 	if(flags & PENDING_UPDATE_INV_CLOAK)
-		details += "cloak=[cloak_ms]"
+		details += "cloak=[cloak_ms] [cloak_times.describe()]"
 	if(horse_cache_hits || horse_cache_misses)
 		details += "mask=[horse_mask_ms] ms (included), hits=[horse_cache_hits], misses=[horse_cache_misses]"
 	if(ishuman(thing))
 		var/mob/living/carbon/human/H = thing
 		var/list/garments = list("armor" = H.wear_armor, "shirt" = H.wear_shirt, "cloak" = H.cloak, "backR" = H.backr, "backL" = H.backl, "belt" = H.belt)
+		if(flags & PENDING_UPDATE_INV_GLOVES)
+			garments["gloves"] = H.gloves
+		if(flags & PENDING_UPDATE_INV_SHOES)
+			garments["shoes"] = H.shoes
+		if(flags & PENDING_UPDATE_INV_PANTS)
+			garments["pants"] = H.wear_pants
 		if(flags & PENDING_UPDATE_INV_BELT)
 			garments["hipR"] = H.beltr
 			garments["hipL"] = H.beltl

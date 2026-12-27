@@ -1,4 +1,5 @@
 /datum/sex_action/masturbate_other_breasts
+	passive_target_parts = SEX_PART_BREASTS | SEX_PART_CHEST
 	reserve_user = PANEL_HAND
 	name = "Rub their breasts"
 	check_same_tile = FALSE

@@ -1,4 +1,5 @@
 /datum/sex_action/cunnilingus
+	passive_target_parts = SEX_PART_CUNT
 	handles_target_climax = TRUE
 	name = "Suck their cunt off"
 	user_sex_part = SEX_PART_JAWS

@@ -106,7 +106,7 @@
 /datum/sprite_accessory/penis/is_visible(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	if(owner.sexcon && owner.sexcon.bottom_exposed == TRUE)
 		return TRUE
-	if(owner.underwear)
+	if(owner.underwear_covers_groin())
 		return FALSE
 	return is_human_part_visible(owner, HIDEJUMPSUIT|HIDECROTCH)
 
@@ -378,7 +378,7 @@
 		return FALSE
 	if(owner.sexcon && owner.sexcon.bottom_exposed == TRUE)
 		return TRUE
-	if(owner.underwear)
+	if(owner.underwear_covers_groin())
 		return FALSE
 	return is_human_part_visible(owner, HIDEJUMPSUIT|HIDECROTCH)
 
@@ -522,7 +522,7 @@
 		return FALSE
 	if(owner.sexcon && owner.sexcon.bottom_exposed == TRUE)
 		return TRUE
-	if(owner.underwear)
+	if(owner.underwear_covers_groin())
 		return FALSE
 	return is_human_part_visible(owner, HIDECROTCH|HIDEJUMPSUIT)
 

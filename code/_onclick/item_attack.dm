@@ -260,7 +260,7 @@
 		SEND_SIGNAL(M, COMSIG_MOB_INCOMING_MELEE_ATTACK, user)
 
 	if(override_status != ATTACK_OVERRIDE_NODEFENSE)
-		if(M.checkdefense(user.used_intent, user))
+		if(M.checkdefense(user.used_intent, user, src))
 			return
 
 	SEND_SIGNAL(src, COMSIG_ITEM_ATTACK_SUCCESS, M, user)
@@ -358,7 +358,7 @@
 			continue
 		else if(_receiver_signal & COMPONENT_ITEM_NO_DEFENSE)
 			cleave_override = ATTACK_OVERRIDE_NODEFENSE
-		if(cleave_override != ATTACK_OVERRIDE_NODEFENSE && L.checkdefense(user.used_intent, user))
+		if(cleave_override != ATTACK_OVERRIDE_NODEFENSE && L.checkdefense(user.used_intent, user, src))
 			continue
 
 		L.lastattacker = user.real_name//we want to know who attacked what, sire.
@@ -501,7 +501,7 @@
 			var/mineskill = miner.get_skill_level(/datum/skill/labor/mining)
 			newforce = newforce * (8+(mineskill*1.5))
 			shake_camera(user, 1, 1)
-			miner.mind.add_sleep_experience(/datum/skill/labor/mining, (miner.STAINT*0.2))
+			miner.mind?.add_sleep_experience(/datum/skill/labor/mining, (miner.STAINT*0.2))
 		if(DULLING_SHAFT_CONJURED)
 			dullfactor = DULLFACTOR_COUNTERED_BY
 

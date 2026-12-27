@@ -64,12 +64,16 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	var/community_contribution_count = 0
 	var/community_status_points = 0
 	var/pending_community_bonus = 0
+	var/mob/living/dream_viewer
+	var/client/dream_client
+	var/caffeine_dream = FALSE
 
 /datum/sleep_adv/New(datum/mind/passed_mind)
 	. = ..()
 	mind = passed_mind
 
 /datum/sleep_adv/Destroy(force)
+	close_ui()
 	mind = null
 	. = ..()
 
@@ -124,12 +128,12 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 		needed_xp += needed_xp_for_level(next_skill_level)
 	return needed_xp
 
-/datum/sleep_adv/proc/add_sleep_experience(skill, amt, silent = FALSE, show_xp_popup = TRUE)
+/datum/sleep_adv/proc/add_sleep_experience(skill, amt, silent = FALSE, show_xp_popup = TRUE, bank_inspiration = FALSE)
 	var/mob/living/L = mind.current
 	var/show_xp = TRUE
 	if(!(L.client?.prefs.floating_text_toggles & XP_TEXT))
 		show_xp = FALSE
-	if((L.get_skill_level(skill, for_progression = TRUE) < SKILL_LEVEL_APPRENTICE) && !is_considered_sleeping())
+	if((L.get_skill_level(skill, for_progression = TRUE) < SKILL_LEVEL_APPRENTICE) && !bank_inspiration && !is_considered_sleeping())
 		var/org_lvl = L.get_skill_level(skill, for_progression = TRUE)
 		L.adjust_experience(skill, amt)
 		var/new_lvl = L.get_skill_level(skill, for_progression = TRUE)
@@ -257,10 +261,11 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 
 		adjust_sleep_xp(secondary_skill, sec_amt)
 
-/datum/sleep_adv/proc/advance_cycle()
-	// Stuff
+/datum/sleep_adv/proc/advance_cycle(caffeine_points = 0)
 	if(!mind.current)
 		return
+	close_ui()
+	sleep_adv_points += caffeine_points
 	if(HAS_TRAIT(mind.current, TRAIT_CURSE_ABYSSOR))
 		to_chat(mind.current, span_notice("His domain is forbidden to the likes of me."))
 		return
@@ -279,7 +284,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	else if (int > 10)
 		to_chat(mind.current, span_notice("My creative thinking enhances them..."))
 
-	var/stress_median = stress_amount / stress_cycles
+	var/stress_median = stress_cycles ? stress_amount / stress_cycles : 0
 
 	if(stress_median <= -1)
 		// Unstressed, happy
@@ -291,7 +296,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 		to_chat(mind.current, span_boldwarning("Bothered by the stresses of the day my dreams are short..."))
 		dream_dust -= 100
 
-	grant_inspiration_xp(inspirations)
+	grant_inspiration_xp(inspirations, bank_inspiration = caffeine_points > 0)
 
 	stress_amount = 0
 	stress_cycles = 0
@@ -307,6 +312,12 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 		sleep_adv_points += pending_community_bonus
 		pending_community_bonus = 0
 	sleep_adv_cycle++
+	if(!mind.current.client || mind.current.stat == DEAD)
+		return
+	dream_viewer = mind.current
+	dream_client = dream_viewer.client
+	caffeine_dream = caffeine_points > 0
+	RegisterSignal(dream_viewer, list(COMSIG_MOB_LOGOUT, COMSIG_MIND_TRANSFER, COMSIG_LIVING_DEATH, COMSIG_QDELETING), PROC_REF(close_ui))
 
 	show_ui(mind.current)
 
@@ -322,27 +333,32 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 		var/can_buy = can_buy_skill(skill_type)
 		var/next_level = get_next_level_for_skill(skill_type)
 		var/level_name = SSskills.level_names[next_level]
-		dat += "<br><a [can_buy ? "" : "class='linkOff'"] href='?src=[REF(src)];task=buy_skill;skill_type=[skill_type]'>[skill.name] ([level_name])</a> - \Roman[get_skill_cost(skill_type)]"
+		dat += "<br><a [can_buy ? "" : "class='linkOff'"] href='?src=[REF(src)];cycle=[sleep_adv_cycle];task=buy_skill;skill_type=[skill_type]'>[skill.name] ([level_name])</a> - \Roman[get_skill_cost(skill_type)]"
 	dat += "<br>"
 	if(rolled_specials > 0)
 		var/can_buy = can_buy_special()
-		dat += "<br><a [can_buy ? "" : "class='linkOff'"] href='?src=[REF(src)];task=buy_special'>Dream something <b>special</b></a> - \Roman[get_special_cost()]"
+		dat += "<br><a [can_buy ? "" : "class='linkOff'"] href='?src=[REF(src)];cycle=[sleep_adv_cycle];task=buy_special'>Dream something <b>special</b></a> - \Roman[get_special_cost()]"
 		dat += "<br>Specials can have negative or positive effects"
-	dat += "<br><br><center>Your points will be retained<br><a href='?src=[REF(src)];task=continue'>Continue</a></center>"
+	dat += "<br><br><center>Your points will be retained<br><a href='?src=[REF(src)];cycle=[sleep_adv_cycle];task=continue'>Continue</a></center>"
 	var/datum/browser/popup = new(user, "dreams", "<center>Dreams</center>", 350, 450)
 	popup.set_window_options("can_close=0")
 	popup.set_content(dat.Join())
 	popup.open(FALSE)
 
 /datum/sleep_adv/proc/close_ui()
-	if(!mind.current)
+	SIGNAL_HANDLER
+	if(!dream_viewer)
 		return
-	mind.current << browse(null, "window=dreams")
+	UnregisterSignal(dream_viewer, list(COMSIG_MOB_LOGOUT, COMSIG_MIND_TRANSFER, COMSIG_LIVING_DEATH, COMSIG_QDELETING))
+	if(dream_client)
+		dream_client << browse(null, "window=dreams")
+	dream_client = null
+	dream_viewer = null
+	caffeine_dream = FALSE
 
 /datum/sleep_adv/proc/process_sleep()
-	if(is_considered_sleeping())
-		return
-	close_ui()
+	if(dream_viewer && !caffeine_dream && !is_considered_sleeping())
+		close_ui()
 
 /datum/sleep_adv/proc/is_considered_sleeping()
 	if(!mind.current)
@@ -399,7 +415,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 	mind.current.adjust_skillrank(skill_type, 1, FALSE)
 	record_round_statistic(STATS_SKILLS_DREAMED)
 
-/datum/sleep_adv/proc/grant_inspiration_xp(skill_amt)
+/datum/sleep_adv/proc/grant_inspiration_xp(skill_amt, bank_inspiration = FALSE)
 	var/list/viable_skills = list()
 	var/list/inspired_skill_names = list()
 	for(var/skill_type in SSskills.all_skills)
@@ -423,7 +439,7 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 		var/skill_type = pick_n_take(viable_skills)
 		var/req_exp = get_requried_sleep_xp_for_skill(skill_type, 1)
 		var/datum/skill/skill = GetSkillRef(skill_type)
-		add_sleep_experience(skill_type, req_exp, TRUE)
+		add_sleep_experience(skill_type, req_exp, TRUE, bank_inspiration = bank_inspiration)
 		inspired_skill_names += skill.name
 	var/skill_string
 	for(var/i in 1 to inspired_skill_names.len)
@@ -467,22 +483,25 @@ GLOBAL_LIST_INIT(cross_training_map, list(
 
 /datum/sleep_adv/Topic(href, list/href_list)
 	. = ..()
-	if(!mind.current)
-		close_ui()
+	if(!dream_viewer || usr != dream_viewer || usr.client != dream_client || usr != mind.current || usr.mind != mind || href_list["cycle"] != "[sleep_adv_cycle]")
 		return
-	if(!is_considered_sleeping())
+	if(!caffeine_dream && !is_considered_sleeping())
 		close_ui()
 		return
 	switch(href_list["task"])
 		if("buy_skill")
 			var/skill_type = text2path(href_list["skill_type"])
-			if(!skill_type)
+			if(!(skill_type in SSskills.all_skills))
 				return
 			buy_skill(skill_type)
 		if("buy_special")
-			buy_special()
+			if(rolled_specials > 0)
+				buy_special()
 		if("continue")
-			finish()
+			if(caffeine_dream)
+				close_ui()
+			else
+				finish()
 			return
 	show_ui(mind.current)
 

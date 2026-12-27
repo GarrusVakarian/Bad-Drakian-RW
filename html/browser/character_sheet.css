@@ -1,0 +1,126 @@
+/* Keep the sheet centered on the native preview when sections trigger a scrollbar. */
+html {
+	scrollbar-gutter: stable both-edges;
+}
+
+.sheet-section > summary {
+	display: block;
+	cursor: pointer;
+	padding: 10px 0 5px;
+}
+
+.sheet-section > summary > h2 {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	padding: 3px 5px 5px;
+	line-height: 24px;
+	color: #c05650;
+	text-shadow: 0 1px 1px black;
+	border-bottom: 1px solid;
+	border-image: linear-gradient(90deg, #65413e, #966460 18%, #4e2b2c 86%, #87534f) 1;
+}
+
+.sheet-section > summary > h2::after {
+	content: '[ + ]';
+	white-space: pre;
+	margin-left: 4px;
+	color: #d5aca0;
+}
+
+.sheet-section[open] > summary > h2::after {
+	content: '[ - ]';
+}
+
+.sheet-section > summary:is(:hover, :focus-visible) > h2 {
+	color: #ffe3d7;
+}
+
+.sheet-section > summary:is(:hover, :focus-visible) > h2::after {
+	color: #ffeee4;
+}
+
+.sheet-name {
+	font: 22px/30px Nosfer, serif;
+	text-align: center;
+	color: #f0cfc0;
+	padding-top: 12px;
+	text-shadow: 0 1px 3px black;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+/* At higher DPI the native map starts closer to the top of the browser. */
+@media (min-resolution: 1.09dppx) {
+	#character-preview-space {
+		display: flex;
+		align-items: flex-end;
+	}
+
+	.sheet-name {
+		width: 100%;
+		padding-top: 0;
+	}
+}
+
+/* The native map stays fixed to the window when the browser scrolls. */
+#sheet-preview-frame {
+	position: fixed;
+	left: 50%;
+	transform: translateX(-50%);
+	pointer-events: none;
+	box-sizing: border-box;
+	border: 1px solid #ac776c;
+	box-shadow: 0 0 0 1px #3e2423, 0 0 8px black, inset 0 0 0 2px #210c0a, inset 0 0 0 3px #69413e;
+}
+
+#sheet-preview-frame i {
+	position: absolute;
+	transform: rotate(45deg);
+	width: 6px;
+	height: 6px;
+	background: #411010;
+	border: 1px solid #e3b5a6;
+	box-shadow: 0 0 0 1px black;
+}
+
+#sheet-preview-frame i:nth-child(1) { left: -3px; top: -3px; }
+#sheet-preview-frame i:nth-child(2) { right: -3px; top: -3px; }
+#sheet-preview-frame i:nth-child(3) { left: -3px; bottom: -3px; }
+#sheet-preview-frame i:nth-child(4) { right: -3px; bottom: -3px; }
+
+.sheet-divider {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	margin: 4px 3px 2px;
+}
+
+.sheet-divider::before,
+.sheet-divider::after {
+	content: '';
+	height: 1px;
+	flex: 1;
+	background: linear-gradient(to right, transparent, #683936 15%, #b37c70);
+}
+
+.sheet-divider::after {
+	transform: scaleX(-1);
+}
+
+.sheet-divider i {
+	transform: rotate(45deg);
+	width: 3px;
+	height: 3px;
+	background: #ad776b;
+}
+
+.sheet-divider svg {
+	width: 30px;
+	height: 30px;
+	fill: #dcaa97;
+}
+
+a.sheet-save:link, a.sheet-save:visited { color: #f1caba; }
+a.sheet-undo:link, a.sheet-undo:visited { color: #b29893; }

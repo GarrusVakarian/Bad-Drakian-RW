@@ -387,7 +387,6 @@
 	. = ..()
 	affected.Slowdown(20)
 	shake_camera(affected, 2, 2)
-	ADD_TRAIT(affected, TRAIT_DISFIGURED, "[type]")
 	if(knockout)
 		affected.Unconscious(knockout)
 	if(paralysis)
@@ -400,7 +399,6 @@
 
 /datum/wound/slime/on_mob_loss(mob/living/affected)
 	. = ..()
-	REMOVE_TRAIT(affected, TRAIT_DISFIGURED, "[type]")
 	if(paralysis)
 		REMOVE_TRAIT(affected, TRAIT_NO_BITE, "[type]")
 		REMOVE_TRAIT(affected, TRAIT_PARALYSIS, "[type]")

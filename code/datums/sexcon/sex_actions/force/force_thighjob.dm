@@ -1,4 +1,5 @@
 /datum/sex_action/force_thighjob
+	passive_target_parts = SEX_PART_COCK
 	reserve_user = SEX_PART_GROIN
 	name = "Jerk them off with thighs"
 	target_sex_part = SEX_PART_COCK

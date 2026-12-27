@@ -326,6 +326,7 @@
 #define OFFSET_WRISTS_F "wear_wristsf"
 #define OFFSET_FACEMASK_F "maskf"
 #define OFFSET_HEAD_F "headf"
+#define OFFSET_HEAD_BY_DIR "head_by_dir"
 #define OFFSET_FACE_F "facef"
 #define OFFSET_BELT_F "beltf"
 #define OFFSET_BACK_F "backf"

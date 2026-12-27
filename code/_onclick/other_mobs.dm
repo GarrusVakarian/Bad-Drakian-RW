@@ -355,12 +355,12 @@
 	Hostile animals
 */
 
-/mob/living/simple_animal/hostile/UnarmedAttack(atom/A)
-	target = A
-	if(dextrous && !ismob(A))
+/mob/living/simple_animal/hostile/UnarmedAttack(atom/attack_target)
+	set_pursuit_target(attack_target)
+	if(dextrous && !ismob(attack_target))
 		..()
 	else
-		AttackingTarget(A)
+		AttackingTarget(attack_target)
 
 
 

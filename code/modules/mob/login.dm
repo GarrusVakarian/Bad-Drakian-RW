@@ -109,6 +109,7 @@
 		var/mob/living/carbon/human/H = src
 		H.update_tongue_noise_verbs()
 		H.update_keen_ears_verb()
+		H.update_flip_verb()
 	client?.init_verbs()
 
 /**

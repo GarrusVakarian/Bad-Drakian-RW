@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/fondle_cage
+	passive_target_parts = SEX_PART_GROIN
 	reserve_user = PANEL_HAND
 	name = "Fondle their chastity device"
 	user_sex_part = SEX_PART_NULL

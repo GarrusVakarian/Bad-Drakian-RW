@@ -782,6 +782,7 @@
 	omegalist += list(GLOB.courtier_positions)
 	omegalist += list(GLOB.garrison_positions)
 	omegalist += list(GLOB.church_positions)
+	omegalist += list(GLOB.dreamer_positions)
 	omegalist += list(GLOB.inquisition_positions)
 	omegalist += list(GLOB.yeoman_positions)
 	omegalist += list(GLOB.peasant_positions)
@@ -829,6 +830,8 @@
 					cat_name = "Wanderers"
 				if (INQUISITION)
 					cat_name = "Inquisition"
+				if (DREAMERS)
+					cat_name = "Dreamers"
 				if (TRIBAL)
 					cat_name = "Tribe"
 
@@ -1009,11 +1012,7 @@
 		qdel(src)
 
 /mob/dead/new_player/proc/ViewManifest()
-	var/dat = "<html><body>"
-	dat += "<h4>Crew Manifest</h4>"
-	dat += GLOB.data_core.get_manifest(OOC = 1)
-
-	src << browse(dat, "window=manifest;size=387x420;can_close=1")
+	src << browse(GLOB.data_core.get_manifest(OOC = 1), "window=manifest;size=387x420;can_close=1")
 
 /mob/dead/new_player/Move()
 	return 0

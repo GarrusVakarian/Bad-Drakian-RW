@@ -176,13 +176,13 @@
 		// Calculate speaking name
 		to_chat(user, \
 			"[SPAN_TOOLTIP("This will be displayed when you speak when your face is hidden or out of view range.", span_notice("Anonymous Speaking Name"))]: \
-			<font color='[voice_color]'>[get_speaking_name_preview(mannequin)]</font>")
+			<font color='[format_hex_color(voice_color)]'>[get_speaking_name_preview(mannequin)]</font>")
 
 		// Calculate visible name
 		var/list/descriptors = mannequin.get_mob_descriptors(FALSE, null)
 		to_chat(user, \
 			"[SPAN_TOOLTIP("This will be displayed when you emote or are examined when your face is hidden.", span_notice("Anonymous Visible Name"))]: \
-			<font color='[voice_color]'>[mannequin.get_anonymous_descriptor_name(descriptors) || "Unknown"]</font>")
+			<font color='[format_hex_color(voice_color)]'>[mannequin.get_anonymous_descriptor_name(descriptors) || "Unknown"]</font>")
 
 		// Calculate descriptor blurb
 		desc_lines = build_cool_description(descriptors, mannequin)

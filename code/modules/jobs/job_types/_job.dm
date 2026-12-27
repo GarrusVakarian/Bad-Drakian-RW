@@ -482,8 +482,7 @@
 			dat += "This class has the following subclasses: "
 			for(var/sclass in subclasses_to_show)
 				sclass_count++
-				var/datum/advclass/adv = sclass
-				var/datum/advclass/adv_ref = SSrole_class_handler.get_advclass_by_name(initial(adv.name))
+				var/datum/advclass/adv_ref = SSrole_class_handler.classes_by_type[sclass] // By type, as some subclasses share a name
 				dat += "<details><summary><b><font color ='#ece9e9'>[adv_ref.name]</font></b></summary>"
 				dat += "<table align='center'; width='100%'; height='100%';border: 1px solid white;border-collapse: collapse>"
 				dat += "<tr style='vertical-align:top'>"

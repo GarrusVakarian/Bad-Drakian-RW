@@ -35,6 +35,37 @@
 /datum/tgui_panel/proc/is_ready()
 	return !broken && window.is_ready()
 
+/// Keep the images available on chat reload without counting PNG data against the speech length limit.
+/datum/tgui_panel/proc/language_icon_css()
+	var/static/cached_css
+	if(cached_css)
+		return cached_css
+
+	var/list/rules = list({"
+		.language-icon {
+			display: inline-block;
+			width: 1em;
+			height: 1em;
+			min-width: 16px;
+			min-height: 16px;
+			vertical-align: bottom;
+			background-size: 100% 100%;
+			image-rendering: pixelated;
+			color: transparent;
+			text-shadow: none;
+		}
+	"})
+	var/list/seen_states = list()
+	for(var/datum/language/language_type as anything in subtypesof(/datum/language))
+		var/state = initial(language_type.icon_state)
+		if(!initial(language_type.key) || seen_states[state])
+			continue
+		seen_states[state] = TRUE
+		var/encoded_icon = icon2base64(icon(initial(language_type.icon), state, SOUTH, 1))
+		rules += ".language-icon.icon-[state] { background-image: url('data:image/png;base64,[encoded_icon]'); }"
+	cached_css = rules.Join("\n")
+	return cached_css
+
 /**
  * public
  *
@@ -50,6 +81,7 @@
 	// Perform a clean initialization
 	if(!window.initialize(
 		strict_mode = TRUE,
+		inline_css = language_icon_css(),
 		assets = list(
 			get_asset_datum(/datum/asset/simple/tgui_panel),
 		)))

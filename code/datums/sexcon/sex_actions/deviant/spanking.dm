@@ -1,4 +1,5 @@
 /datum/sex_action/spanking
+	passive_target_parts = PANEL_BUTT
 	reserve_user = PANEL_HAND
 	reserve_target = PANEL_BUTT
 	name = "Spank their butt"

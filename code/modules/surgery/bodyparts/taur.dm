@@ -30,6 +30,9 @@
 	var/taur_icon_state = "naga_s"
 	var/taur_markings_state = null
 	var/taur_tertiary_state = null
+	/// Animated layers use the same state names as the resting body.
+	var/static/icon/wag_icon = 'icons/mob/taur_wag.dmi'
+	var/tmp/wagging = FALSE
 
 	// We can Blend() a color with the base greyscale color, only some tails support this
 	var/has_taur_color = FALSE
@@ -75,7 +78,11 @@
 	if(clip_mask_legs_state)
 		clip_mask_legs = icon(icon = (clip_mask_icon || icon), icon_state = clip_mask_legs_state)
 
+/obj/item/bodypart/taur/proc/can_wag()
+	return icon_exists(wag_icon, taur_icon_state)
+
 /obj/item/bodypart/taur/drop_limb(special)
+	wagging = FALSE
 	applied_caparison?.remove_from_taur()
 	return ..()
 
@@ -162,6 +169,7 @@
 	. = ..()
 	. += jointext(list(
 		taur_icon_state,
+		wagging && !dropped,
 		taur_markings_state,
 		taur_tertiary_state,
 		has_taur_color,
@@ -180,17 +188,17 @@
 		clip_mask_legs_state), "-")
 
 /obj/item/bodypart/taur/get_limb_icon(dropped, hideaux = FALSE)
-	var/image_dir = dropped ? SOUTH : 0
-	. = list(make_taur_limb_layer(taur_icon_state, taur_color, -BODYPARTS_LAYER, image_dir))
+	var/limb_icon = (wagging && !dropped) ? wag_icon : icon
+	. = list(make_taur_limb_layer(limb_icon, taur_icon_state, taur_color, -BODYPARTS_LAYER, dropped))
 	if(taur_markings_state)
-		. += make_taur_limb_layer(taur_markings_state, taur_markings, -BODY_ADJ_LAYER, image_dir)
+		. += make_taur_limb_layer(limb_icon, taur_markings_state, taur_markings, -BODY_ADJ_LAYER, dropped)
 	if(taur_tertiary_state)
-		. += make_taur_limb_layer(taur_tertiary_state, taur_tertiary, -BODY_ADJ_LAYER, image_dir)
+		. += make_taur_limb_layer(limb_icon, taur_tertiary_state, taur_tertiary, -BODY_ADJ_LAYER, dropped)
 	if(!dropped && applied_caparison)
 		. += get_applied_caparison_overlay()
 
-/obj/item/bodypart/taur/proc/make_taur_limb_layer(state, tint, layer, direction)
-	var/icon/layer_icon = new/icon("icon" = icon, "icon_state" = state, "dir" = direction)
+/obj/item/bodypart/taur/proc/make_taur_limb_layer(limb_icon, state, tint, layer, dropped)
+	var/icon/layer_icon = icon(limb_icon, state, dropped ? SOUTH : 0)
 	if(has_taur_color)
 		layer_icon.Blend(tint, color_blend_mode)
 	var/image/layer_appearance = image(layer_icon)
@@ -580,7 +588,7 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 		if(marking?.taur_body_type != /obj/item/bodypart/taur/equine)
 			continue
 		var/icon/marking_icon = icon(marking.icon, marking.icon_state, dropped ? SOUTH : 0)
-		marking_icon.Blend("#[markings[marking_name]]", ICON_MULTIPLY)
+		marking_icon.Blend(format_hex_color(markings[marking_name]), ICON_MULTIPLY)
 		var/image/overlay = image(marking_icon)
 		overlay.pixel_x = offset_x
 		overlay.layer = -BODY_ADJ_LAYER + (marking.icon_state == "Hooves_markings" ? 0.2 : 0.1)
@@ -606,7 +614,11 @@ GLOBAL_LIST_INIT(taur_types, subtypesof(/obj/item/bodypart/taur))
 		SSiconupdates.horse_cache_hits++
 		return result
 	SSiconupdates.horse_cache_misses++
-	result = icon(source_icon, state)
+	// Blood overlays use the default state. Mask a copy, never the original shared by wearers.
+	var/icon/blood_source
+	if(!state)
+		blood_source = SSiconupdates.blood_mask_sources[source_icon]
+	result = blood_source ? icon(blood_source) : icon(source_icon, state)
 	result.AddAlphaMask(get_north_clothing_mask(result.Width(), result.Height(), clothing_x, clothing_y))
 	variants[key] = result
 	trim_cache(variants, HORSE_CLOTHING_VARIANTS)

@@ -528,28 +528,25 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 		return list("unavailable" = "The Rosewall gives no bearing this far from the realm.")
 
 	var/list/players_at = list()
-	var/list/local_tiles = list()
 	var/turf/nearest_person
 	var/person_distance = INFINITY
 	var/eligible_count = 0
 	var/afk_timeout = CONFIG_GET(number/inactivity_period)
 	for(var/mob/living/player as anything in GLOB.player_list)
-		if(!isliving(player) || player.stat == DEAD || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING || !player.client?.rosewall_detection_is_enabled())
+		if(player == viewer || !isliving(player) || player.stat == DEAD || !player.alpha || player.invisibility > SEE_INVISIBLE_LIVING || !player.client?.rosewall_detection_is_enabled())
 			continue
 		var/turf/tile = get_turf(player)
 		if(!tile || !main_map.contains(tile) || player.client.is_afk(afk_timeout))
 			continue
+		// Skip nearby players individually, including those on adjacent floors.
+		if(abs(tile.z - origin.z) <= 1 && max(abs(tile.x - origin.x), abs(tile.y - origin.y)) <= DEFAULT_MESSAGE_RANGE)
+			continue
 		players_at[tile]++
 		eligible_count++
-		// Normal speech and the default view reach seven tiles. Treat immediately
-		// adjacent floors as local too, since open floors can carry sight and sound.
-		if(abs(tile.z - origin.z) <= 1 && max(abs(tile.x - origin.x), abs(tile.y - origin.y)) <= DEFAULT_MESSAGE_RANGE)
-			local_tiles[tile] = TRUE
-		else if(player != viewer)
-			var/distance = company_distance(origin, tile)
-			if(distance < person_distance)
-				person_distance = distance
-				nearest_person = tile
+		var/distance = company_distance(origin, tile)
+		if(distance < person_distance)
+			person_distance = distance
+			nearest_person = tile
 
 	var/list/results = list(
 		"nearest_person" = nearest_person ? describe_company_location(origin, nearest_person) : "No one found beyond local range.",
@@ -564,7 +561,6 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 	var/bucket_size = ROSEWALL_COMPANY_RADIUS + 1
 	var/list/buckets = list()
 	var/list/bucket_sizes = list()
-	var/list/local_buckets = list()
 	var/list/bucket_by_tile = list()
 	for(var/turf/tile as anything in players_at)
 		var/bucket_x = FLOOR((tile.x - 1) / bucket_size, 1)
@@ -576,8 +572,6 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 			buckets[key] = bucket = list()
 		bucket += tile
 		bucket_sizes[key] += players_at[tile]
-		if(local_tiles[tile])
-			local_buckets[key] = TRUE
 
 	var/turf/nearest_gathering
 	var/turf/largest_gathering
@@ -605,15 +599,10 @@ GLOBAL_VAR_INIT(rosewall_company_consent_revision, 0)
 
 	for(var/turf/center as anything in players_at)
 		var/key = bucket_by_tile[center]
-		if(local_buckets[key])
-			continue
 		var/count = bucket_sizes[key]
 		var/list/neighbor_tiles = neighbor_tiles_by_bucket[key]
 		for(var/turf/tile as anything in neighbor_tiles)
 			if(get_dist(center, tile) <= ROSEWALL_COMPANY_RADIUS)
-				if(local_tiles[tile])
-					count = 0
-					break
 				count += players_at[tile]
 		if(count < ROSEWALL_COMPANY_MINIMUM)
 			continue

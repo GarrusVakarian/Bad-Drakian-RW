@@ -82,7 +82,7 @@ const CharterRow = ({ charter }: { charter: Charter }) => {
             of {charter.year}
           </span>
         </span>
-        {!!charter.active ? (
+        {charter.active ? (
           <span style={badgeStyle(SEAL_GREEN)}>IN FORCE</span>
         ) : (
           <span style={badgeStyle(SEAL_RED)}>SUSPENDED</span>

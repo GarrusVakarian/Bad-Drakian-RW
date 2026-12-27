@@ -164,10 +164,7 @@
 			accessory_overlay = mutable_appearance(raised_marking, layer = -aux_layer)
 		else
 			accessory_overlay = mutable_appearance(BM.icon, marking_state, BM.renders_as_hair ? -HAIR_LAYER : specific_layer)
-		if(override_color)
-			accessory_overlay.color = "#[override_color]"
-		else
-			accessory_overlay.color = "#[color]"
+		accessory_overlay.color = format_hex_color(override_color || color)
 		appearance_list += accessory_overlay
 	return appearance_list
 
@@ -411,6 +408,8 @@
 	stamina_dam += round(CLAMP(stamina, 0, max_stamina_damage - stamina_dam), DAMAGE_PRECISION)
 
 	if(owner)
+		if((owner.mid_climb || owner.buckled) && (brute_dam > old_brute_dam || burn_dam > old_burn_dam))
+			owner.interrupt_climb()
 		if((brute + burn) < 10)
 			owner.fullscreen_redflash("redflash1")
 		else if((brute + burn) < 20)

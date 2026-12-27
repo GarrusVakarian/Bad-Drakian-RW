@@ -1,4 +1,5 @@
 /datum/sex_action/force_suck_nipples
+	passive_user_parts = SEX_PART_BREASTS | SEX_PART_CHEST
 	name = "Force them to suck nipples"
 	require_grab = TRUE
 	stamina_cost = 1.0

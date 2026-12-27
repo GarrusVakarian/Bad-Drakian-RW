@@ -236,6 +236,7 @@ export const TaxSetter = (props: any, context: any) => {
               <hr style={rulerStyle} />
               <div style={{ textAlign: 'center' }}>
                 <button
+                  type="button"
                   disabled={levyCooldown}
                   style={{
                     ...inkButtonStyle({ disabled: levyCooldown }),
@@ -282,6 +283,7 @@ export const TaxSetter = (props: any, context: any) => {
               <hr style={rulerStyle} />
               <div style={{ textAlign: 'center' }}>
                 <button
+                  type="button"
                   disabled={pollCooldown}
                   style={{
                     ...inkButtonStyle({ disabled: pollCooldown }),

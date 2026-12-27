@@ -225,34 +225,34 @@
 
 	if(H.mind)
 		var/list/weapons = list(
-			"Boar Spear (Axes)" = "Boar Spear",
-			"Steel Messer and Iron Shield (Swords)" = "Steel Messer and Iron Shield",
-			"Kriegsmesser (Swords)" = "Kriegsmesser",
-			"Steel Warhammer and Iron Shield (Maces)" = "Steel Warhammer and Iron Shield",
-			"Grand Mace (Maces)" = "Grand Mace",
+			"Spear (Axes)" = "Spear",
+			"Hunting Sword and Iron Shield (Swords)" = "Hunting Sword and Iron Shield",
+			"Iron Broadsword (Swords)" = "Iron Broadsword",
+			"Iron Warhammer and Iron Shield (Maces)" = "Iron Warhammer and Iron Shield",
+			"Goedendag (Maces)" = "Goedendag",
 			"Bronze War Axe and Iron Shield (Axes)" = "Bronze War Axe and Iron Shield",
-			"Steel Greataxe (Axes)" = "Steel Greataxe",
-			"Steel Flail and Iron Shield (Whips & Flails)" = "Steel Flail and Iron Shield",
-			"Steel Greatflail (Whips & Flails)" = "Steel Greatflail",
+			"Iron Greataxe (Axes)" = "Iron Greataxe",
+			"Iron Flail and Iron Shield (Whips & Flails)" = "Iron Flail and Iron Shield",
+			"Militia Thresher (Whips & Flails)" = "Militia Thresher",
 		)
 		var/weapon_label = input(H, "Choose your weapon loadout.", "TAKE UP ARMS") as anything in weapons
 		var/weapon_choice = weapons[weapon_label]
 		switch(weapon_choice)
-			if("Steel Greatflail")
+			if("Militia Thresher")
 				H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
 				r_hand = null
-				backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_greatflail
-			if("Boar Spear", "Steel Greataxe")
+				backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_thresher
+			if("Spear", "Iron Greataxe")
 				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
-				if(weapon_choice == "Boar Spear")
+				if(weapon_choice == "Spear")
 					r_hand = null
-					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_boar_spear
+					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_spear
 				else
-					r_hand = /obj/item/rogueweapon/greataxe/steel
-			if("Steel Messer and Iron Shield", "Kriegsmesser", "Bronze War Axe and Iron Shield", "Steel Warhammer and Iron Shield", "Grand Mace", "Steel Flail and Iron Shield")
+					r_hand = /obj/item/rogueweapon/greataxe
+			if("Hunting Sword and Iron Shield", "Iron Broadsword", "Bronze War Axe and Iron Shield", "Iron Warhammer and Iron Shield", "Goedendag", "Iron Flail and Iron Shield")
 				backl = /obj/item/rogueweapon/shield/iron
 				beltl = /obj/item/rogueweapon/scabbard/sword
-				r_hand = /obj/item/rogueweapon/sword/short/messer
+				r_hand = /obj/item/rogueweapon/sword/short/messer/iron
 				belt_contents = list(/obj/item/storage/keyring/guard = 1)
 				backpack_contents = list(
 					/obj/item/flashlight/flare/torch/lantern = 1,
@@ -262,27 +262,27 @@
 					)
 				if(weapon_choice == "Bronze War Axe and Iron Shield")
 					H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
-				else if(weapon_choice == "Steel Warhammer and Iron Shield" || weapon_choice == "Grand Mace")
+				else if(weapon_choice == "Iron Warhammer and Iron Shield" || weapon_choice == "Goedendag")
 					H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
-				else if(weapon_choice == "Steel Flail and Iron Shield")
+				else if(weapon_choice == "Iron Flail and Iron Shield")
 					H.adjust_skillrank_up_to(/datum/skill/combat/whipsflails, SKILL_LEVEL_EXPERT, TRUE)
 				else
 					H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
-				if(weapon_choice == "Kriegsmesser")
-					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_kriegsmesser
+				if(weapon_choice == "Iron Broadsword")
+					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_broadsword
 					beltl = null
 					r_hand = null
 				else if(weapon_choice == "Bronze War Axe and Iron Shield")
 					beltl = /obj/item/rogueweapon/stoneaxe/woodcut/bronzebattleaxe
 					r_hand = null
-				else if(weapon_choice == "Steel Warhammer and Iron Shield")
-					beltl = /obj/item/rogueweapon/mace/warhammer/steel
+				else if(weapon_choice == "Iron Warhammer and Iron Shield")
+					beltl = /obj/item/rogueweapon/mace/warhammer
 					r_hand = null
-				else if(weapon_choice == "Steel Flail and Iron Shield")
-					beltl = /obj/item/rogueweapon/flail/sflail
+				else if(weapon_choice == "Iron Flail and Iron Shield")
+					beltl = /obj/item/rogueweapon/flail
 					r_hand = null
-				else if(weapon_choice == "Grand Mace")
-					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_grand_mace
+				else if(weapon_choice == "Goedendag")
+					backl = /obj/item/rogueweapon/scabbard/gwstrap/forester_goedendag
 					beltl = null
 					r_hand = null
 
@@ -307,22 +307,22 @@
 		if(hoodchoice != "None")
 			mask = hoods[hoodchoice]
 
-/obj/item/rogueweapon/scabbard/gwstrap/forester_boar_spear/Initialize(mapload)
+/obj/item/rogueweapon/scabbard/gwstrap/forester_spear/Initialize(mapload)
 	. = ..()
-	sheathed = new /obj/item/rogueweapon/spear/boar(src)
+	sheathed = new /obj/item/rogueweapon/spear(src)
 	update_icon()
 
-/obj/item/rogueweapon/scabbard/gwstrap/forester_kriegsmesser/Initialize(mapload)
+/obj/item/rogueweapon/scabbard/gwstrap/forester_broadsword/Initialize(mapload)
 	. = ..()
-	sheathed = new /obj/item/rogueweapon/sword/long/kriegmesser(src)
+	sheathed = new /obj/item/rogueweapon/sword/long/broadsword(src)
 	update_icon()
 
-/obj/item/rogueweapon/scabbard/gwstrap/forester_grand_mace/Initialize(mapload)
+/obj/item/rogueweapon/scabbard/gwstrap/forester_goedendag/Initialize(mapload)
 	. = ..()
-	sheathed = new /obj/item/rogueweapon/mace/goden/steel(src)
+	sheathed = new /obj/item/rogueweapon/mace/goden(src)
 	update_icon()
 
-/obj/item/rogueweapon/scabbard/gwstrap/forester_greatflail/Initialize(mapload)
+/obj/item/rogueweapon/scabbard/gwstrap/forester_thresher/Initialize(mapload)
 	. = ..()
-	sheathed = new /obj/item/rogueweapon/flail/peasantwarflail/steel(src)
+	sheathed = new /obj/item/rogueweapon/flail/peasantwarflail(src)
 	update_icon()

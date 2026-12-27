@@ -1,4 +1,5 @@
 /datum/sex_action/footjob
+	passive_target_parts = SEX_PART_COCK
 	name = "Jerk them off with feet"
 	check_same_tile = FALSE
 	user_sex_part = SEX_PART_FEET
@@ -12,9 +13,9 @@
 
 /datum/sex_action/footjob/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	if(HAS_TRAIT(user, TRAIT_TINY) && !HAS_TRAIT(target, TRAIT_TINY))
-		user.visible_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] rubs their feet along [target]'s cock..."))
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] rubs their feet along [target]'s cock..."), action_controller = action_controller)
 	else
-		user.visible_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] jerks [target]'s cock with their feet..."))
+		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] jerks [target]'s cock with their feet..."), action_controller = action_controller)
 	action_controller.generic_sex_noise()
 
 	action_controller.perform_sex_action(target, 2, 4, TRUE)

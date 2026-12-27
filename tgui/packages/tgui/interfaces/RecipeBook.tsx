@@ -95,6 +95,8 @@ export type RecipeBookData = {
   current_book_title: string;
   current_recipe: string | null;
   recipe_detail_html: string;
+  made_by?: { path: string; name: string }[];
+  used_by?: { path: string; name: string }[];
   initial_category?: string;
 };
 

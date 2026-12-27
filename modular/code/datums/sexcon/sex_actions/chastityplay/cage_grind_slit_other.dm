@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/cage_grind_slit_other
+	passive_target_parts = SEX_PART_SLIT_SHEATH
 	name = "Grind your cage on their genital slit"
 	user_sex_part = SEX_PART_COCK
 	user_needs_chastity = TRUE

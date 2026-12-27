@@ -313,7 +313,7 @@ SUBSYSTEM_DEF(statpanels)
 		if(watched_browser_turf)
 			stop_watching_listed_turf()
 		watched_browser_turf = T
-		RegisterSignal(T, list(COMSIG_TURF_ENTERED, COMSIG_TURF_EXITED), PROC_REF(mark_browser_turf_dirty))
+		RegisterSignal(T, list(COMSIG_TURF_ENTERED, COMSIG_TURF_EXITED, COMSIG_TURF_MOB_VISIBILITY_CHANGED), PROC_REF(mark_browser_turf_dirty))
 	update_listed_turf(force = TRUE)
 
 /client/proc/mark_browser_turf_dirty()
@@ -322,7 +322,7 @@ SUBSYSTEM_DEF(statpanels)
 
 /client/proc/stop_watching_listed_turf()
 	if(watched_browser_turf)
-		UnregisterSignal(watched_browser_turf, list(COMSIG_TURF_ENTERED, COMSIG_TURF_EXITED))
+		UnregisterSignal(watched_browser_turf, list(COMSIG_TURF_ENTERED, COMSIG_TURF_EXITED, COMSIG_TURF_MOB_VISIBILITY_CHANGED))
 		watched_browser_turf = null
 	listedturf_dirty = FALSE
 	listedturf_thumbnails_dirty = FALSE
@@ -369,8 +369,17 @@ SUBSYSTEM_DEF(statpanels)
 		if(override_image.override && override_image.loc?.loc == T)
 			. += override_image.loc
 
+/// Perception can reveal ordinary sneaking, but spells can hide the sprite independently.
+/mob/proc/hidden_from_turf_panel()
+	return !alpha || mob_timers[MT_INVISIBILITY] > world.time
+
 /client/proc/can_list_turf_atom(atom/thing, list/overrides)
-	return (!QDELETED(thing) && (thing.mouse_opacity || ismob(thing)) && thing.invisibility <= mob.see_invisible && (ismob(thing) || !(thing in overrides)))
+	if(QDELETED(thing) || thing.invisibility > mob.see_invisible)
+		return FALSE
+	if(ismob(thing))
+		var/mob/target = thing
+		return !target.hidden_from_turf_panel()
+	return thing.mouse_opacity && !(thing in overrides)
 
 /client/proc/listedturf_things(turf/T, list/overrides = null)
 	if(isnull(overrides))
@@ -639,6 +648,10 @@ SUBSYSTEM_DEF(statpanels)
 					continue
 				if(overrides.len && (A in overrides))
 					continue
+				if(ismob(A) && A != src)
+					var/mob/target = A
+					if(target.hidden_from_turf_panel())
+						continue
 				statpanel(listed_turf.name, null, A)
 
 /datum/controller/proc/show_legacy_stat_entry(title)

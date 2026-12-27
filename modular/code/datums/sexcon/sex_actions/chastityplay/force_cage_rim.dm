@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/force_cage_rim
+	passive_user_parts = SEX_PART_ANUS
 	name = "Force them to rim your shield"
 	require_grab = TRUE
 	stamina_cost = 1.0

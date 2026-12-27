@@ -271,7 +271,7 @@
 //	if(adjusted_climb_time)
 //		user.visible_message(span_warning("[user] starts climbing onto [src]."), span_warning("I start climbing onto [src]..."))
 	structureclimber = user
-	if(do_mob(user, user, adjusted_climb_time))
+	if(user.wait_for_climb(adjusted_climb_time, user))
 		if(src.loc) //Checking if structure has been destroyed
 			if(do_climb(user))
 				user.visible_message(span_warning("[user] climbs onto [src]."), \

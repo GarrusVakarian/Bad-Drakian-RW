@@ -1,4 +1,5 @@
 /datum/sex_action/tailjob
+	passive_target_parts = SEX_PART_COCK
 	name = "Jerk them off with tail"
 	check_same_tile = FALSE
 	user_sex_part = SEX_PART_TAIL
