@@ -1409,6 +1409,8 @@
 	inv_storage_delay = 1 SECONDS
 
 /obj/item/rogueweapon/greatsword
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 	force = 14
 	force_wielded = 35
 	possible_item_intents = list(/datum/intent/sword/chop,/datum/intent/sword/strike) //bash is for nonlethal takedowns, only targets limbs
@@ -2288,7 +2290,7 @@
 	possible_item_intents = list(/datum/intent/sword/chop,/datum/intent/sword/strike) //bash is for nonlethal takedowns, only targets limbs
 	// Design Intent: It is pretty purely a two-handed weapon. In one hand it's a bit clumsy.
 	gripped_intents = list(/datum/intent/sword/cut/zwei, /datum/intent/rend, /datum/intent/sword/thrust/zwei, /datum/intent/sword/strike/bad)
-	alt_intents = list(null)//can't be alt-gripped. Sharpness is greater to compensate.
+	alt_intents = null // Can't be alt-gripped. Sharpness is greater to compensate.
 	name = "elven curveblade"
 	desc = "The Elven Curveblade is a traditional weapon, its practice as much a dance as a method of death. Flowing like the water's current, let its path lead to your enemy's throat."
 	icon_state = "elfcurveblade"
