@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - balance: "Humanoid NPCs fight back while grabbed and use smarter escape tactics."
