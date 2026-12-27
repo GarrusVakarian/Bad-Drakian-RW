@@ -1,4 +1,5 @@
 /datum/sex_action/manticore_reacharound_anal
+	passive_target_parts = SEX_PART_COCK
 	handles_user_climax = TRUE
 	handles_target_climax = TRUE
 	parent_type = /datum/sex_action/tailmaw

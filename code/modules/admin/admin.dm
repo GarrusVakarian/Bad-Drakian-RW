@@ -1,8 +1,10 @@
 ////////////////////////////////
-/proc/message_admins(msg, alert_sound = null)
+/proc/message_admins(msg, alert_sound = null, story_notice = FALSE)
 	msg = "<span class=\"admin\"><span class=\"prefix\">ADMIN LOG:</span> <span class=\"message linkify\">[msg]</span></span>"
 	for(var/client/C in GLOB.admins)
 		if(check_rights_for(C, R_ADMIN))
+			if(story_notice && (C.prefs?.admin_chat_toggles & ADMIN_HIDE_STORY_NOTICES))
+				continue
 			to_chat(C, type = MESSAGE_TYPE_ADMINLOG, html = msg)
 			if(alert_sound)
 				SEND_SOUND(C, sound(alert_sound))
@@ -27,7 +29,7 @@
 		to_chat(usr, "<span class='warning'>I seem to be selecting a mob that doesn't exist anymore.</span>")
 		return
 
-	var/body = "<html><head><title>Options for [M.key]</title><style>"
+	var/body = "<html><head><meta charset='UTF-8'><title>Options for [M.key]</title><style>"
 	body += "<style>"
 	body += "html, body { height: 100%; margin: 0; padding: 0; overflow-x: hidden; }"
 	body += "#container { display: flex; flex-direction: row; align-items: flex-start; width: 100%; overflow-x: hidden; flex-wrap: nowrap; }"
@@ -90,7 +92,7 @@
 		body += "<a href='?_src_=holder;[HrefToken()];showpq=add;mob=[REF(M)]'>\[Check PQ\]</a> "
 		body += "<br><a href='?_src_=holder;[HrefToken()];edittriumphs=add;mob=[REF(M)]'>\[Modify Triumphs\]</a> "
 		body += "<br>"
-		body += "<a href='?_src_=holder;[HrefToken()];roleban=add;mob=[REF(M)]'>\[Role Ban Panel\]</a> "
+		body += "<a href='?_src_=holder;[HrefToken()];rolebankey=[M.client.ckey]'>\[Role Ban Panel\]</a> "
 
 		var/patron = "NA"
 		if(isliving(M))
@@ -297,7 +299,7 @@
 	if(!isliving(M))
 		return
 
-	var/body = "<html><head><title>Heal - [M.name]</title>"
+	var/body = "<html><head><meta charset='UTF-8'><title>Heal - [M.name]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -462,7 +464,7 @@
 		to_chat(usr, "<span class='warning'>I seem to be selecting a mob that doesn't exist anymore.</span>")
 		return
 	
-	var/body = "<html><head><title>Inventory Panel - [M.name]</title>"
+	var/body = "<html><head><meta charset='UTF-8'><title>Inventory Panel - [M.name]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -535,7 +537,7 @@
 	if(!M || !container)
 		return
 	
-	var/body = "<html><head><title>Contents - [container.name]</title>"
+	var/body = "<html><head><meta charset='UTF-8'><title>Contents - [container.name]</title>"
 	body += "<style>"
 	body += "table { border-collapse: collapse; width: 100%; }"
 	body += "th, td { border: 1px solid black; padding: 5px; text-align: left; }"
@@ -1383,7 +1385,7 @@
 		for(var/datum/mind/MF in get_minds())
 			mind.become_unknown_to(MF)
 		for(var/datum/bounty/removing_bounty in GLOB.head_bounties)
-			if(removing_bounty.target == body.real_name)
+			if(removing_bounty.target && removing_bounty.matches_subject(body.real_name))
 				GLOB.head_bounties -= removing_bounty
 	else if(admin)
 		to_chat(admin, span_warning("Target has no mind!"))

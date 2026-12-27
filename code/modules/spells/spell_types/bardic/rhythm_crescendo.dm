@@ -170,7 +170,7 @@
 		return
 	if(!isliving(target) || target == user || target.stat == DEAD)
 		return
-	if(check_rhythm_defense(target, user))
+	if(check_rhythm_defense(target, user, weapon))
 		clear_prime(user)
 		return COMPONENT_ITEM_NO_ATTACK
 	clear_prime(user)
@@ -203,10 +203,10 @@
 /obj/effect/proc_holder/spell/self/rhythm/proc/apply_rhythm(mob/living/target, mob/living/user)
 	return
 
-/obj/effect/proc_holder/spell/self/rhythm/proc/check_rhythm_defense(mob/living/target, mob/living/user)
+/obj/effect/proc_holder/spell/self/rhythm/proc/check_rhythm_defense(mob/living/target, mob/living/user, obj/item/weapon)
 	if(rhythm_type == RHYTHM_RESONATING && target.d_intent == INTENT_PARRY)
 		return FALSE
-	return target.checkdefense(user.used_intent, user)
+	return target.checkdefense(user.used_intent, user, weapon)
 
 /obj/effect/proc_holder/spell/self/rhythm/resonating
 	name = "Resonating Rhythm"

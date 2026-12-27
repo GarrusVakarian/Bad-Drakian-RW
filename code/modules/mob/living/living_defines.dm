@@ -32,6 +32,10 @@
 	/// Cardinal dir of the wall we're pressed against, or FALSE. Use set_wallpressed()/is_wallpressed().
 	VAR_PROTECTED/wallpressed = FALSE
 	var/climbing = FALSE
+	/// Only the timed action, separate from hanging on a wall.
+	var/mid_climb = FALSE
+	/// Hold the reservation until the interrupted waiter exits, even if a drider changes riders.
+	var/climb_interrupted = FALSE
 
 	var/pixelshift_layer = 0
 

@@ -4,6 +4,8 @@
 	faction = "Station"
 	total_positions = 20
 	spawn_positions = 20
+	min_pq = null
+	max_pq = null
 	allowed_races = null
 	can_random = FALSE
 	display_order = JDO_MERCENARY + 0.1

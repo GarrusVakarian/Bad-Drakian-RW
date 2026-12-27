@@ -31,7 +31,7 @@
 		log_combat(user, target, "tried ERP menu against d/ced")
 		return
 	if(!target.client.prefs.sexable)
-		to_chat(user, "<span class='warning'>[target] doesn't want to be touched. (Their ERP preference, in the options)</span>")
+		target.notify_erp_panel_opt_out(user)
 		to_chat(target, "<span class='warning'>[user] failed to touch you. (Your ERP preference, in the options)</span>")
 		log_combat(user, target, "tried unwanted ERP menu against")
 		return
@@ -80,10 +80,16 @@
 	if(!can_open_erp_panel())
 		to_chat(src, span_warning("I can't open the ERP panel right now. Check that ERP panel interactions are enabled in Content Toggles."))
 		return
-	if(!is_erp_panel_target(target, view(1, src)))
+	if(!can_reach_erp_panel_target(target, view(1, src)) || !target.client?.prefs)
 		to_chat(src, span_warning("That character is unavailable or out of reach."))
 		return
+	if(!target.erp_panel_enabled())
+		target.notify_erp_panel_opt_out(src)
+		return
 	sexcon.start(target)
+
+/mob/living/carbon/human/proc/notify_erp_panel_opt_out(mob/living/user)
+	to_chat(user, "<span class='warning'>[src] doesn't want to be touched. (Their ERP preference, in the options)</span>")
 
 /mob/living/carbon/human/proc/erp_panel_enabled()
 	return !!client?.prefs?.sexable
@@ -94,17 +100,25 @@
 /proc/both_allow_aural_interactions(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return user?.client?.prefs?.aural_interactions && target?.client?.prefs?.aural_interactions && user.erp_panel_enabled() && target.erp_panel_enabled()
 
+/// Rope restraints allow panel actions. Restraining armor still blocks them.
+/mob/living/carbon/human/proc/erp_panel_incapacitated()
+	var/ignore_cuffs = istype(handcuffed, /obj/item/rope) && !wear_armor?.breakouttime
+	return incapacitated(ignore_restraints = ignore_cuffs)
+
 /mob/living/carbon/human/proc/can_open_erp_panel()
 	return !QDELETED(src) && erp_panel_enabled() && sexcon && !QDELETED(sexcon) && stat == CONSCIOUS && !IsSleeping() && can_do_sex()
 
 /mob/living/carbon/human/proc/is_erp_panel_target(mob/living/carbon/human/target, list/visible_targets)
+	return can_reach_erp_panel_target(target, visible_targets) && target.erp_panel_enabled()
+
+/mob/living/carbon/human/proc/can_reach_erp_panel_target(mob/living/carbon/human/target, list/visible_targets)
 	if(!istype(target) || QDELETED(target) || !target.sexcon || QDELETED(target.sexcon))
 		return FALSE
 	if(!isturf(loc) || !isturf(target.loc) || z != target.z)
 		return FALSE
 	if(target != src && is_blind(src))
 		return FALSE
-	return target.alpha > 0 && (target in visible_targets) && Adjacent(target) && target.erp_panel_enabled() && target.can_do_sex()
+	return target.alpha > 0 && (target in visible_targets) && Adjacent(target) && target.can_do_sex()
 
 /mob/living/carbon/human/proc/get_erp_panel_targets()
 	var/list/targets = list()

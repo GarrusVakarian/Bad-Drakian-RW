@@ -411,11 +411,9 @@
 					if(damage_multiplier)
 						if(prob(25))
 							C.emote("choke")
-						var/choke_damage
+						var/choke_damage = min(user.STASTR, STRENGTH_SOFTCAP) * 0.85
 						if(user.STASTR > STRENGTH_SOFTCAP)
-							choke_damage = STRENGTH_SOFTCAP
-						else
-							choke_damage = user.STASTR * 0.75
+							choke_damage = min(14, choke_damage + (user.STASTR - STRENGTH_SOFTCAP) * 0.35)
 						if(chokehold)
 							choke_damage *= 1.2		//Slight bonus
 						if(C.pulling == user && C.grab_state >= GRAB_AGGRESSIVE)

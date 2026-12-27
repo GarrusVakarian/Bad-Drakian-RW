@@ -174,6 +174,8 @@ GLOBAL_LIST_INIT(our_forest_sex, typecacheof(list(
 
 #define isclothing(A) (istype(A, /obj/item/clothing))
 
+#define is_full_backpack(candidate) (istype(candidate, /obj/item/storage/backpack/rogue/backpack) || istype(candidate, /obj/item/storage/backpack/rogue/artibackpack))
+
 #define iscash(A) (istype(A, /obj/item/coin) || istype(A, /obj/item/stack/spacecash) || istype(A, /obj/item/holochip))
 
 GLOBAL_LIST_INIT(pointed_types, typecacheof(list(
@@ -198,4 +200,4 @@ GLOBAL_VAR_INIT(magic_appearance_detecting_image, new /image) // appearances are
 #define isimage(thing) (istype(thing, /image))
 #define isappearance(thing) (!isimage(thing) && !ispath(thing) && istype(GLOB.magic_appearance_detecting_image, thing))
 #define isappearance_or_image(thing) (isimage(thing) || (!ispath(thing) && istype(GLOB.magic_appearance_detecting_image, thing)))
-#define is_ooze_wound(A) (istype(A, /datum/wound/fracture) || istype(A, /datum/wound/slash) || istype(A, /datum/wound/puncture) || istype(A, /datum/wound/artery)) //Defines what kinds of wounds cause ooze limbs to melt.
+#define is_ooze_wound(A) (istype(A, /datum/wound/fracture) || istype(A, /datum/wound/dislocation)) //Defines what kinds of wounds cause ooze limbs to melt.

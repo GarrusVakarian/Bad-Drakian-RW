@@ -180,14 +180,21 @@
 				return info
 	return info
 
+/mob/living/carbon/human/proc/has_face_covering()
+	return (wear_mask?.flags_inv & HIDEFACE) || (head?.flags_inv & HIDEFACE) || (wear_neck?.flags_inv & HIDEFACE)
+
+/mob/living/carbon/human/proc/aghost_bypasses_masked_examine(mob/viewer)
+	if(!istype(viewer, /mob/dead/observer/admin) || !viewer.client?.holder || !has_face_covering())
+		return FALSE
+	var/obj/shapeshift_holder/ooze_death/ooze_holder = loc
+	if(istype(ooze_holder) && ooze_holder.stored == src)
+		return !ooze_holder.shape?.client?.prefs?.masked_examine
+	return !client?.prefs?.masked_examine
+
 //Returns "Unknown" if facially disfigured and real_name if not. Useful for setting name when Fluacided or when updating a human's name variable
 /mob/living/carbon/human/proc/get_face_name(if_no_face="Unknown")
-	if( wear_mask && (wear_mask.flags_inv&HIDEFACE) )	//Wearing a mask which hides our face, use id-name if possible
+	if(has_face_covering())
 		return if_no_face
-	if( head && (head.flags_inv&HIDEFACE) )
-		return if_no_face		//Likewise for hats
-	if( wear_neck && (wear_neck.flags_inv&HIDEFACE) )
-		return if_no_face		//Likewise for hats
 	if( istype(buckled, /obj/structure/bondage/gloryhole) ) // gloryhole buckled mobs should always remain masked/anonymous
 		return if_no_face
 	if( istype(src, /mob/living/carbon/human/species/skeleton)) //SPOOKY BONES

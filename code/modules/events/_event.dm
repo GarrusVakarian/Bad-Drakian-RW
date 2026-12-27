@@ -136,11 +136,11 @@
 
 	triggering = TRUE
 	if (alert_observers)
-		message_admins("Random Event triggering in 10 seconds: [name] (<a href='?src=[REF(src)];cancel=1'>CANCEL</a>)")
+		message_admins("Random Event triggering in 10 seconds: [name] (<a href='?src=[REF(src)];cancel=1'>CANCEL</a>)", story_notice = TRUE)
 		sleep(100)
 		var/players_amt = get_active_player_count(alive_check = TRUE, afk_check = TRUE, human_check = TRUE)
 		if(!canSpawnEvent(players_amt, null, fake_check = TRUE))
-			message_admins("Second pre-condition check for [name] failed, skipping...")
+			message_admins("Second pre-condition check for [name] failed, skipping...", story_notice = TRUE)
 			return EVENT_INTERRUPTED
 
 	if(!triggering)
@@ -163,7 +163,7 @@
 			to_chat(usr, span_admin("I are too late to cancel that event"))
 			return
 		triggering = FALSE
-		message_admins("[key_name_admin(usr)] cancelled event [name].")
+		message_admins("[key_name_admin(usr)] cancelled event [name].", story_notice = TRUE)
 		log_admin_private("[key_name(usr)] cancelled event [name].")
 		SSblackbox.record_feedback("tally", "event_admin_cancelled", 1, typepath)
 
@@ -372,17 +372,17 @@
 		if("schedule")
 			if(!track)
 				return
-			message_admins("[key_name_admin(usr)] scheduled event [src.name].")
+			message_admins("[key_name_admin(usr)] scheduled event [src.name].", story_notice = TRUE)
 			log_admin_private("[key_name(usr)] scheduled [src.name].")
 			SSgamemode.current_storyteller.buy_event(src, src.track)
 		if("force_next")
 			if(!track)
 				return
-			message_admins("[key_name_admin(usr)] forced scheduled event [src.name].")
+			message_admins("[key_name_admin(usr)] forced scheduled event [src.name].", story_notice = TRUE)
 			log_admin_private("[key_name(usr)] forced scheduled event [src.name].")
 			SSgamemode.forced_next_events[src.track] = src
 		if("fire")
-			message_admins("[key_name_admin(usr)] fired event [src.name].")
+			message_admins("[key_name_admin(usr)] fired event [src.name].", story_notice = TRUE)
 			log_admin_private("[key_name(usr)] fired event [src.name].")
 			runEvent(random = FALSE, admin_forced = TRUE)
 

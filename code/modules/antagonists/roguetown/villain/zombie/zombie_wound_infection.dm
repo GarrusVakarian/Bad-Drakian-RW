@@ -15,7 +15,8 @@
 
 	var/mob/living/carbon/human/wound_owner = owner
 
-	wound_owner.attempt_zombie_infection(source = source, infection_type = "wound")
+	if(!wound_owner.attempt_zombie_infection(source = source, infection_type = "wound"))
+		return FALSE
 
 	severity = WOUND_SEVERITY_BIOHAZARD //Show the wound
 	if (bodypart_owner)

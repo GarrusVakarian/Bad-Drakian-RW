@@ -98,6 +98,7 @@
 
 /mob/living/simple_animal/pet/cat/rogue/archibald
 	name = "Archibald"
+	npc_faction = FACTION_SPIDERS
 	desc = "Rare toothless spider from the north - won't bite but will stare you down!"
 	icon = 'icons/roguetown/mob/monster/spider.dmi'
 	icon_state = "honeys"

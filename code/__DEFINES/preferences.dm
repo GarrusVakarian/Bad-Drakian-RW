@@ -26,6 +26,7 @@
 #define DEADMIN_ANTAGONIST		(1<<16)
 #define DEADMIN_POSITION_HEAD	(1<<17)
 #define SOUND_DEATH_ALARM		(1<<18)
+#define SOUND_MUTE_ROUNDEND		(1<<19)
 
 #define TOGGLE_FULLSCREEN		(1<<20)
 #define SCHIZO_VOICE			(1<<21)
@@ -57,6 +58,7 @@
 //Admin toggles, stored in admin_chat_toggles
 #define ADMIN_SPLIT_TABS		(1<<14)
 #define ADMIN_FAST_MC_REFRESH	(1<<15)
+#define ADMIN_HIDE_STORY_NOTICES (1<<16)
 
 #define TOGGLES_DEFAULT_CHAT (CHAT_OOC|CHAT_DSAY|CHAT_PRAYER|CHAT_RADIO|CHAT_PULLR|CHAT_GHOSTPDA|CHAT_BANKCARD)
 #define TOGGLES_DEFAULT_CHAT_ADMIN (CHAT_ADMINSPAWN|CHAT_ADMINLOOC)
@@ -211,8 +213,24 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 
 #define SAVEFILE_COOLDOWN_TIME (2 SECONDS)
 
+/// Additional lower bodies shared by the Wild-Kin and Ooze pickers.
+#define OCHRE_TAUR_TYPES \
+	/obj/item/bodypart/taur/cow, \
+	/obj/item/bodypart/taur/lizard, \
+	/obj/item/bodypart/taur/tent, \
+	/obj/item/bodypart/taur/slug, \
+	/obj/item/bodypart/taur/wolf, \
+	/obj/item/bodypart/taur/alraune, \
+	/obj/item/bodypart/taur/frog, \
+	/obj/item/bodypart/taur/fatwolf, \
+	/obj/item/bodypart/taur/fatfeline, \
+	/obj/item/bodypart/taur/altnagatailmaw, \
+	/obj/item/bodypart/taur/fatnaga, \
+	/obj/item/bodypart/taur/mammoth, \
+	/obj/item/bodypart/taur/satyr
+
 /// Share the picker options while keeping a separate list per species.
-#define WILDKIN_TAUR_TYPES list( \
+#define BASE_KIN_TAURS \
 	/obj/item/bodypart/taur/biglegs, \
 	/obj/item/bodypart/taur/biglegsstanced, \
 	/obj/item/bodypart/taur/otie, \
@@ -237,7 +255,17 @@ GLOBAL_LIST_INIT(voice_packs_list, list(
 	/obj/item/bodypart/taur/sloog, \
 	/obj/item/bodypart/taur/ant, \
 	/obj/item/bodypart/taur/wasp, \
-	/obj/item/bodypart/taur/insect \
+	/obj/item/bodypart/taur/insect, \
+	OCHRE_TAUR_TYPES
+
+#define WILDKIN_TAUR_TYPES list( \
+	BASE_KIN_TAURS, \
+	/obj/item/bodypart/taur/lamia, \
+	/obj/item/bodypart/taur/lamiastriped, \
+	/obj/item/bodypart/taur/fatlamia, \
+	/obj/item/bodypart/taur/tentacle, \
+	/obj/item/bodypart/taur/mermaid, \
+	/obj/item/bodypart/taur/orca \
 )
 
 /// Raise the Critterkin torso and its equipment above the taur waistline.

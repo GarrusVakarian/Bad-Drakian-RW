@@ -119,7 +119,6 @@ const StockCard = (props: {
 };
 
 const ShipSection = (props: {
-  shipId: string;
   shipName: string;
   entries: CulturalStockEntry[];
   budget: number;
@@ -501,7 +500,6 @@ export const CulturalStockTab = (props: Props) => {
       {ships.map(([shipId, info]) => (
         <ShipSection
           key={shipId}
-          shipId={shipId}
           shipName={info.name}
           entries={info.entries}
           budget={budget}

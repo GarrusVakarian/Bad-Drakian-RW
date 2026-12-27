@@ -102,9 +102,6 @@
 		cancel_game(leaver)
 		return
 
-	if(current_player_index > players.len)
-		current_player_index = players.len
-
 	if(!joining)
 		if(players.len == 1)
 			end_round()

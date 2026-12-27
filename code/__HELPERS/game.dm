@@ -433,18 +433,21 @@
 /proc/showCandidatePollWindow(mob/M, poll_time, Question, list/candidates, ignore_category, time_passed, flashwindow = TRUE, poll_width = 350, poll_height = 150)
 	set waitfor = 0
 
-//	SEND_SOUND(M, 'sound/misc/roundstart.ogg') //Alerting them to their consideration
 	if(flashwindow)
 		window_flash(M.client)
-	switch(ignore_category ? askuser(M,Question,"Please answer in [DisplayTimeText(poll_time)]!","Yes","No","Never for this round", StealFocus=0, Timeout=poll_time, Width=poll_width, Height=poll_height) : askuser(M,Question,"Please answer in [DisplayTimeText(poll_time)]!","Yes","No", StealFocus=0, Timeout=poll_time, Width=poll_width, Height=poll_height))
+	var/choice = ignore_category ? askuser(M,Question,"Please answer in [DisplayTimeText(poll_time)]!","Yes","No","Never for this round", StealFocus=0, Timeout=poll_time, Width=poll_width, Height=poll_height) : askuser(M,Question,"Please answer in [DisplayTimeText(poll_time)]!","Yes","No", StealFocus=0, Timeout=poll_time, Width=poll_width, Height=poll_height)
+	recordCandidatePollChoice(M, choice, candidates, ignore_category, time_passed + poll_time)
+
+/proc/recordCandidatePollChoice(mob/M, choice, list/candidates, ignore_category, deadline)
+	switch(choice)
 		if(1)
 			to_chat(M, span_notice("Choice registered: Yes."))
-			if(time_passed + poll_time <= world.time)
+			if(deadline <= world.time)
 				to_chat(M, span_danger("Sorry, you answered too late to be considered!"))
 				SEND_SOUND(M, 'sound/blank.ogg')
 				candidates -= M
 			else
-				candidates += M
+				candidates |= M
 		if(2)
 			to_chat(M, span_danger("Choice registered: No."))
 			candidates -= M
@@ -470,17 +473,20 @@
 	for(var/mob/dead/new_player/lobby_nerd in GLOB.player_list)
 		candidates += lobby_nerd
 
-	return pollCandidates(Question, jobbanType, gametypeCheck, be_special_flag, poll_time, ignore_category, flashwindow, candidates, poll_width, poll_height)
+	return pollCandidates(Question, jobbanType, gametypeCheck, be_special_flag, poll_time, ignore_category, flashwindow, candidates, poll_width, poll_height, ghost_poll = TRUE)
 
-/proc/pollCandidates(Question, jobbanType, gametypeCheck, be_special_flag = 0, poll_time = 300, ignore_category = null, flashwindow = TRUE, list/group = null, poll_width = 350, poll_height = 150)
+/proc/pollCandidates(Question, jobbanType, gametypeCheck, be_special_flag = 0, poll_time = 300, ignore_category = null, flashwindow = TRUE, list/group = null, poll_width = 350, poll_height = 150, ghost_poll = FALSE)
 	var/time_passed = world.time
 	if (!Question)
 		Question = "Would you like to be a special role?"
 	var/list/result = list()
+	var/list/offers = ghost_poll ? list() : null
+	var/deadline = time_passed + poll_time
 	for(var/m in group)
 		var/mob/M = m
 		if(!M.key || !M.client || (ignore_category && GLOB.poll_ignore[ignore_category] && (M.ckey in GLOB.poll_ignore[ignore_category])))
 			continue
+		var/client/recipient = M.client
 		if(be_special_flag)
 			if(!(M.client.prefs) || !(be_special_flag in M.client.prefs.be_special))
 				continue
@@ -492,9 +498,25 @@
 			if(is_banned_from(M.ckey, list(jobbanType, ROLE_SYNDICATE)) || QDELETED(M))
 				continue
 
-		showCandidatePollWindow(M, poll_time, Question, result, ignore_category, time_passed, flashwindow, poll_width, poll_height)
+		if(ghost_poll)
+			if(world.time >= deadline)
+				break
+			if(!recipient || M.client != recipient || offers[M.ckey])
+				continue
+			var/datum/browser/modal/alert/ghost_poll/offer = new(M, Question, result, ignore_category, deadline, poll_width, poll_height)
+			offers[M.ckey] = offer
+			if(flashwindow)
+				window_flash(M.client)
+			to_chat(M, span_notice("Ghost role: [html_encode(Question)] <a href='?reopen_ghost_poll=[offer.window_id]'>Reopen offer</a>"))
+			offer.show_offer(FALSE)
+		else
+			showCandidatePollWindow(M, poll_time, Question, result, ignore_category, time_passed, flashwindow, poll_width, poll_height)
 		SEND_SOUND(M, sound('sound/misc/updatebook.ogg', volume = overall_volume(M)))
-	sleep(poll_time)
+	if(!ghost_poll)
+		sleep(poll_time)
+	else if(world.time < deadline)
+		sleep(deadline - world.time)
+	QDEL_LIST_ASSOC_VAL(offers)
 
 	//Check all our candidates, to make sure they didn't log off or get deleted during the wait period.
 	for(var/mob/M in result)

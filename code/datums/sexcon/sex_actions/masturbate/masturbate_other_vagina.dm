@@ -1,4 +1,5 @@
 /datum/sex_action/masturbate_other_vagina
+	passive_target_parts = SEX_PART_CUNT
 	reserve_user = PANEL_HAND
 	name = "Stroke their clit"
 	check_same_tile = FALSE

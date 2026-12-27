@@ -27,7 +27,7 @@
 		var/mob/living/carbon/M = loc
 		if(M.legcuffed == src)
 			M.set_legcuffed(null)
-		forceMove(M.loc)
+			forceMove(M.loc)
 
 /obj/item/net/throw_at(atom/target, range, speed, mob/thrower, spin=1, diagonals_first = 0, datum/callback/callback)
 	playsound(src.loc,'sound/combat/bolathrow.ogg', 75, TRUE)

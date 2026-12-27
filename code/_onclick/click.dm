@@ -424,7 +424,10 @@
 		update_sneak_invis(reset = TRUE)
 
 /mob/proc/set_invisibility_expiry(expiry)
+	var/was_hidden = mob_timers[MT_INVISIBILITY] > world.time
 	mob_timers[MT_INVISIBILITY] = expiry
+	if(was_hidden != (expiry > world.time) && isturf(loc))
+		SEND_SIGNAL(loc, COMSIG_TURF_MOB_VISIBILITY_CHANGED)
 
 //Branching path for Ranged clicks with or without items
 //DOES NOT ACTUALLY KNOW IF YOU'RE RANGED, DO NoT CALL ON IT'S OWN

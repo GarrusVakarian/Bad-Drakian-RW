@@ -465,10 +465,6 @@
 	if(legcuffed)
 		. += "<A href='?src=[REF(src)];item=[SLOT_LEGCUFFED]'><span class='warning'>[m3] \a [legcuffed] around [m2] legs!</span></A>"
 
-	var/datum/status_effect/bugged/effect = has_status_effect(/datum/status_effect/bugged)
-	if(effect && HAS_TRAIT(user, TRAIT_INQUISITION))
-		. += "<A href='?src=[REF(src)];item=[effect.device]'><span class='warning'>[m3] \a [effect.device] implanted.</span></A>"
-
 	//Gets encapsulated with a warning span
 	var/list/msg = list()
 
@@ -840,6 +836,13 @@
 	for(var/line in lines)
 		. += span_info(line)
 
+	if(istype(underwear, /obj/item/dildo) && (sexcon?.bottom_exposed || get_location_accessible(src, BODY_ZONE_PRECISE_GROIN)))
+		var/toy_description = "wearing \a [underwear]"
+		var/datum/mob_descriptor/penis/groin_descriptor = MOB_DESCRIPTOR(/datum/mob_descriptor/penis)
+		if(groin_descriptor.user_allows_descriptor_color(user))
+			toy_description = "<span style='color:[groin_descriptor.descriptor_color]'>[toy_description]</span>"
+		. += span_info("[m1] [toy_description].")
+
 	var/obj/item/bodypart/chest/pierced_chest = get_bodypart(BODY_ZONE_CHEST)
 	var/obj/item/chest_piercings/piercings = pierced_chest?.chest_piercings
 	if(piercings?.fitted_feature?.get_icon_cache_key(pierced_chest))
@@ -866,7 +869,7 @@
 		. += span_info(chastity_line)
 
 	// for underwears that don't cover from the rear, genital descriptions are still shown
-	if(get_location_accessible(src, BODY_ZONE_PRECISE_GROIN) && src.underwear)
+	if(underwear_covers_groin() && get_location_accessible(src, BODY_ZONE_PRECISE_GROIN))
 		//separate these conditions to not throw an error when no underwear is worn at all
 		var/obj/item/undies/garment = underwear
 		if(istype(garment) && user.InCone(src, turn(src.dir, 180)) && !garment.covers_rear)
@@ -1049,6 +1052,10 @@
 		else
 			. += "ø ------------ ø"
 
+	var/aghost_bypass = aghost_bypasses_masked_examine(user)
+	if(aghost_bypass)
+		. += span_adminnotice("Aghost bypassed Masked Examine.")
+
 	var/unknown_name = (name in GLOB.unknown_examine_names)
 	var/face_recognizable = !obscure_name && !unknown_name
 	var/form_warning = get_antagonist_form_warning(user)
@@ -1060,7 +1067,7 @@
 			. += wanted_status_lines
 
 	if(unknown_name)
-		. += span_info("This is <EM>[name]</EM>.")
+		. += span_info("This is <EM>[aghost_bypass ? real_name : name]</EM>.")
 		if(HAS_TRAIT(user, TRAIT_HERETIC_SEER))
 			var/heretic_text = get_heretic_text(user)
 			if(heretic_text)
@@ -1085,10 +1092,10 @@
 		var/display_as_wanderer = FALSE
 		var/display_as_lowlife = FALSE
 		if(job)
-			var/datum/job/J = SSjob.GetJob(job)
-			if(!J || J.wanderer_examine)
+			var/datum/job/examined_job = SSjob.GetJob(job)
+			if(!examined_job || examined_job.wanderer_examine)
 				display_as_wanderer = TRUE
-			else if(J.lowlife_examine)
+			else if(examined_job.lowlife_examine)
 				display_as_lowlife = TRUE
 		var/rank_color = social_rank_color()
 		var/social_strata = "<a href='?src=[REF(src)];social_strata=1' style='color:[rank_color]'>⚜</a>"
@@ -1123,7 +1130,9 @@
 			else
 				. += span_notice("Something about them seems... different.")
 
-		if(GLOB.lord_titles[name])
+		if(SSticker.rulermob == src)
+			. += span_notice("<b>The ruler of this land.</b>")
+		else if(GLOB.lord_titles[name])
 			. += span_notice("[m3] been granted the title of \"[GLOB.lord_titles[name]]\".")
 
 		// Agents of the Bathhouse (granted by a token of the Bathhouse) are a discreet roll:
@@ -1167,8 +1176,8 @@
 		if(any_cum_effect || show_body_leak || show_ear_leak)
 			var/show_detail = (user == src) || observer_privilege
 			if(!show_detail && isliving(user))
-				var/mob/living/L = user
-				show_detail = (L.STAPER >= 8 && L.STAINT >= 5)
+				var/mob/living/living_user = user
+				show_detail = (living_user.STAPER >= 8 && living_user.STAINT >= 5)
 			if(!show_detail)
 				if(any_cum_effect)
 					. += span_warning("[m1] covered in something glossy!")
@@ -1205,6 +1214,14 @@
 		if(HAS_TRAIT(src, TRAIT_LOOSE_STRAPS))
 			. += span_phobia("[capitalize(m2)] armor hangs on by a thread...")
 
+		// Anyone can see when someone is on the verge of a heart attack
+		if(user != src && stat == CONSCIOUS && near_heart_attack())
+			. += span_danger("[capitalize(m1)] deathly pale, slick with cold sweat and clutching at [m2] chest!")
+
+		// Only a trained physician up close notices a struggling heart
+		if(HAS_TRAIT(src, TRAIT_WEAK_HEART) && user != src && get_dist(user, src) <= 1 && user.get_skill_level(/datum/skill/misc/medicine) >= SKILL_LEVEL_APPRENTICE && stamina >= max_stamina * 0.5)
+			. += span_warning("[capitalize(m2)] breathing is labored and [m2] pulse feels thready.")
+
 		if(HAS_TRAIT(src, TRAIT_DISGRACED_NOBLE))
 			if(HAS_TRAIT(user, TRAIT_NOBLE))
 				. += span_phobia("A disgraced member of the nobility...")
@@ -1213,12 +1230,12 @@
 
 		//For tennite schism god-event
 		if(length(GLOB.tennite_schisms))
-			var/datum/tennite_schism/S = GLOB.tennite_schisms[1]
-			var/user_side = (WEAKREF(user) in S.supporters_astrata) ? "astrata" : (WEAKREF(user) in S.supporters_challenger) ? "challenger" : null
-			var/mob_side = (WEAKREF(src) in S.supporters_astrata) ? "astrata" : (WEAKREF(src) in S.supporters_challenger) ? "challenger" : null
+			var/datum/tennite_schism/schism = GLOB.tennite_schisms[1]
+			var/user_side = (WEAKREF(user) in schism.supporters_astrata) ? "astrata" : (WEAKREF(user) in schism.supporters_challenger) ? "challenger" : null
+			var/mob_side = (WEAKREF(src) in schism.supporters_astrata) ? "astrata" : (WEAKREF(src) in schism.supporters_challenger) ? "challenger" : null
 
 			if(user_side && mob_side)
-				var/datum/patron/their_god = (mob_side == "astrata") ? S.astrata_god.resolve() : S.challenger_god.resolve()
+				var/datum/patron/their_god = (mob_side == "astrata") ? schism.astrata_god.resolve() : schism.challenger_god.resolve()
 				if(their_god)
 					. += (user_side == mob_side) ? span_notice("Fellow [their_god.name] supporter!") : span_userdanger("Vile [their_god.name] supporter!")
 
@@ -1236,8 +1253,8 @@
 			. += span_info(span_yellow("[m1] quite chubby."))
 
 		if(ishuman(user))
-			var/mob/living/carbon/human/H = user
-			if(H.marriedto == name)
+			var/mob/living/carbon/human/human_user = user
+			if(human_user.marriedto == name)
 				. += span_love("It's my spouse.")
 
 		var/gang_message = get_gang_text(user)
@@ -1509,7 +1526,7 @@
 	var/bounty_outlaw = FALSE
 	var/bounty_heretic = FALSE
 	for(var/datum/bounty/bounty as anything in GLOB.head_bounties)
-		if(QDELETED(bounty) || bounty.target != real_name || bounty.recognition < required_recognition)
+		if(QDELETED(bounty) || !bounty.target || !bounty.matches_subject(real_name) || bounty.recognition < required_recognition)
 			continue
 		if(bounty.church_issued)
 			bounty_heretic = TRUE

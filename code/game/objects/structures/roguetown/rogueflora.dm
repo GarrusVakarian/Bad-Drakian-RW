@@ -1,4 +1,4 @@
-#define SEARCHTIME 12 // Standard search cooldown = 1.2 seconds
+#define SEARCHTIME 6 // Standard search cooldown = 0.6 seconds
 //newtree
 
 /obj/structure/flora/roguetree
@@ -657,6 +657,8 @@
 		addtimer(CALLBACK(src, PROC_REF(release_bush_stuck), L), stuck_time)
 
 		if(L.m_intent == MOVE_INTENT_RUN || (L.buckled)) // running or riding brings injury since they sidestep the slowdown
+			if(HAS_TRAIT(L, TRAIT_KNEESTINGER_IMMUNITY) && !HAS_TRAIT(L, TRAIT_CURSE_DENDOR))
+				return
 			if(!ishuman(L))
 				to_chat(L, span_warning("I'm cut on a thorn!"))
 				L.apply_damage(5, BRUTE)
@@ -712,6 +714,8 @@
 					B = new B(user.loc)
 					user.put_in_hands(B)
 					user.visible_message(span_notice("[user] finds [B] in [src]."))
+					if(looty.len)
+						attack_hand(user)
 					return
 			user.visible_message(span_warning("[user] searches through [src]."))
 			if(looty.len)
@@ -1038,8 +1042,12 @@
 					B = new B(user.loc)
 					user.put_in_hands(B)
 					user.visible_message("<span class='notice'>[user] finds [B] in [src].</span>")
+					if(looty.len)
+						attack_hand(user)
 					return
 			user.visible_message("<span class='warning'>[user] searches through [src].</span>")
+			if(looty.len)
+				attack_hand(user)
 			if(!looty.len)
 				to_chat(user, "<span class='warning'>Picked clean... I should try later.</span>")
 
@@ -1090,8 +1098,12 @@
 						var/obj/item/C = new B.type(user.loc)
 						user.put_in_hands(C)
 					user.visible_message("<span class='notice'>[user] finds [HAS_TRAIT(user, TRAIT_WOODWALKER) ? "two of " : ""][B] in [src].</span>")
+					if(looty.len)
+						attack_hand(user)
 					return
 			user.visible_message("<span class='warning'>[user] searches through [src].</span>")
+			if(looty.len)
+				attack_hand(user)
 			if(!looty.len)
 				to_chat(user, "<span class='warning'>Picked clean... I should try later.</span>")
 
@@ -1134,8 +1146,12 @@
 					if(!looty.len)
 						to_chat(user, "<span class='warning'>There is nothing else to find.</span>")
 						qdel(src)
+						return
+					attack_hand(user)
 					return
 			user.visible_message("<span class='warning'>[user] searches through [src].</span>")
+			if(looty.len)
+				attack_hand(user)
 
 // cute underdark mushrooms from dreamkeep
 

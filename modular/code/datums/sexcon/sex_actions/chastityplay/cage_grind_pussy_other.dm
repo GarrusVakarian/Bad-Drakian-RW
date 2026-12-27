@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/cage_grind_pussy_other
+	passive_target_parts = SEX_PART_CUNT
 	name = "Grind your cage on their pussy"
 	user_sex_part = SEX_PART_COCK
 	user_needs_chastity = TRUE

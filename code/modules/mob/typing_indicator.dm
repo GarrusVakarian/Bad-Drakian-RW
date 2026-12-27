@@ -26,6 +26,15 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 		attach_typing_indicator(draw_anchor)
 
 /mob/proc/attach_typing_indicator(atom/anchor)
+	// Keep the bubble at the native size on small sprites.
+	var/matrix/pose = anchor.transform
+	var/width_squared = pose.a * pose.a + pose.d * pose.d
+	var/height_squared = pose.b * pose.b + pose.e * pose.e
+	if(round(min(width_squared, height_squared), 0.001) < 1)
+		typing_indicator_current.appearance_flags |= RESET_TRANSFORM | KEEP_APART
+	else
+		typing_indicator_current.appearance_flags &= ~(RESET_TRANSFORM | KEEP_APART)
+
 	if(istype(anchor, /obj/structure/closet) || istype(anchor, /obj/structure/handcart))
 		var/obj/structure/container = anchor
 		container_indicator = new(null)
@@ -66,7 +75,11 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 /// Keep the HUD copy in sync with invisibility changes during an active typing session.
 /mob/proc/set_mob_invisibility(new_invisibility)
 	var/was_hidden = invisibility > SEE_INVISIBLE_LIVING
+	if(invisibility == new_invisibility)
+		return
 	invisibility = new_invisibility
+	if(isturf(loc))
+		SEND_SIGNAL(loc, COMSIG_TURF_MOB_VISIBILITY_CHANGED)
 	if(typing_indicator_current && was_hidden != (invisibility > SEE_INVISIBLE_LIVING))
 		update_blind_typing_indicator(QDELETED(overhead_indicator_anchor) ? src : overhead_indicator_anchor)
 

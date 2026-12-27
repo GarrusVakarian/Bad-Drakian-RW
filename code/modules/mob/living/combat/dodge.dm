@@ -1,4 +1,4 @@
-/mob/living/proc/attempt_dodge(datum/intent/intenty, mob/living/attacker)
+/mob/living/proc/attempt_dodge(datum/intent/intenty, mob/living/attacker, obj/item/striker = null)
 	if(!intenty.dodgeable_intent) // If the intent is undodgeable whatsoever just skip all the math
 		return FALSE
 	if(HAS_TRAIT(src, TRAIT_NODEF) || !mob_can_dodge)
@@ -54,7 +54,7 @@
 	if(!turfy)
 		to_chat(src, span_boldwarning("There's nowhere to dodge to!"))
 		return FALSE
-	if(do_dodge(attacker, turfy))
+	if(do_dodge(attacker, turfy, striker, intenty))
 		flash_fullscreen("blackflash2")
 		attacker.aftermiss()
 		if(has_status_effect(STATUS_EFFECT_GRAGGAR_FEAR))
@@ -92,7 +92,7 @@
 		dodge_candidates += dodge_candidate
 	return dodge_candidates
 
-/mob/living/proc/do_dodge(mob/living/attacker, turf/turfy)
+/mob/living/proc/do_dodge(mob/living/attacker, turf/turfy, obj/item/striker, datum/intent/strike_intent)
 	if(dodge_sanity)
 		return FALSE
 	if(stamina >= max_stamina) // Out of stamina? Out of dodge
@@ -165,59 +165,18 @@
 				prob2defend -= 10
 		prob2defend = clamp(prob2defend, 5, 90)
 
-		//------------Dual Wielding Checks------------
-		var/attacker_dualw
-		var/defender_dualw
-		var/extraattroll
-		var/extradefroll
-		var/mainhand = get_active_held_item()
-		var/offhand	= get_inactive_held_item()
-
-		//Dual Wielder defense disadvantage
-		if(mainhand && offhand)
-			if(HAS_TRAIT(src, TRAIT_DUALWIELDER) && istype(offhand, mainhand))
-				extradefroll = prob(prob2defend)
-				defender_dualw = TRUE
-
-		//dual-wielder attack advantage
-		var/obj/item/mainh = attacker.get_active_held_item()
-		var/obj/item/offh = attacker.get_inactive_held_item()
-		if(mainh && offh && HAS_TRAIT(attacker, TRAIT_DUALWIELDER))
-			if(istype(mainh, offh))
-				extraattroll = prob(prob2defend)
-				attacker_dualw = TRUE
-		//----------Dual Wielding check end---------
-
-		var/attacker_feedback
-		if(attacker.client?.prefs.showrolls && (attacker_dualw || defender_dualw))
-			attacker_feedback = "Attacking with advantage. ([100 - ((prob2defend / 100) * (prob2defend / 100) * 100)]%)"
+		var/dual_penalty = 0
+		if(has_dual_wield_pair(get_active_held_item(), get_inactive_held_item()))
+			dual_penalty = min(DUAL_WIELD_DEFENSE_PENALTY, prob2defend)
+			prob2defend -= dual_penalty
 
 		if(client?.prefs.showrolls)
 			var/text = "Roll to dodge... [prob2defend]%"
-			if((defender_dualw || attacker_dualw))
-				if(defender_dualw && attacker_dualw)
-					text += " Our dual wielding cancels out!"
-				else//If we're defending against or as a dual wielder, we roll disadv. But if we're both dual wielding it cancels out.
-					text += " Twice! Disadvantage! ([(prob2defend / 100) * (prob2defend / 100) * 100]%)"
-			to_chat(src, span_info("[text]"))
+			if(dual_penalty)
+				text += " (Dual Wielder, -[dual_penalty]%)"
+			to_chat(src, span_info(text))
 
-		var/dodge_status = FALSE
-		if((!defender_dualw && !attacker_dualw) || (defender_dualw && attacker_dualw)) //They cancel each other out
-			if(attacker_feedback)
-				attacker_feedback = "Advantage cancelled out!"
-			if((prob(prob2defend) || ancestor_reroll(prob2defend)))
-				dodge_status = TRUE
-		else if(attacker_dualw)
-			if((prob(prob2defend) || ancestor_reroll(prob2defend)) && extraattroll)
-				dodge_status = TRUE
-		else if(defender_dualw)
-			if((prob(prob2defend) || ancestor_reroll(prob2defend)) && extradefroll)
-				dodge_status = TRUE
-
-		if(attacker_feedback)
-			to_chat(attacker, span_info("[attacker_feedback]"))
-
-		if(!dodge_status)
+		if(!prob2defend || (!prob(prob2defend) && !ancestor_reroll(prob2defend)))
 			return FALSE
 		if(!attacker?.mind) // For NPC, reduce the drained to 5 stamina
 			drained = drained_npc
@@ -235,34 +194,10 @@
 		visible_message(span_warning("<b>[src]</b> dodges [attacker]'s attack!"))
 	else
 		visible_message(span_warning("<b>[src]</b> easily dodges [attacker]'s attack!"))
-	if(get_dist(src, attacker) <= attacker.used_intent?.reach)	//We are still in range of the attacker's weapon post-dodge
-		var/probclip = 50
-		var/obj/item/IS = get_active_held_item()
-		var/obj/item/IU = attacker.get_active_held_item()
-		if(IS)
-			if(IS.wlength > WLENGTH_NORMAL)
-				probclip += (IS.wlength - WLENGTH_NORMAL) * 10	//if wlength isn't standardised this might skyrocket it to >100%
-			else
-				probclip -= (WLENGTH_NORMAL - IS.wlength) * 10
-		var/dist = (attacker.used_intent?.reach - get_dist(src, attacker)) - 1 //-1 because we already are in range and triggered this check to begin with.
-		if(dist > 0)
-			probclip += dist * 10
-		if(STALUC != attacker.STALUC)
-			var/lucmod = STALUC - attacker.STALUC
-			probclip += lucmod * 10
-		if(prob(probclip) && IS && IU)
-			var/intdam = IS.max_blade_int ? INTEG_PARRY_DECAY : INTEG_PARRY_DECAY_NOSHARP
-			var/sharp_loss = SHARPNESS_ONHIT_DECAY
-			if(istype(attacker.rmb_intent, /datum/rmb_intent/strong))
-				sharp_loss += STRONG_SHP_BONUS
-				intdam += STRONG_INTG_BONUS
-
-			IS.take_damage(intdam, BRUTE, IU.d_type)
-			IS.remove_bintegrity(sharp_loss, src)
-
-			attacker.visible_message(span_warning("<b>[attacker]</b> clips [src]'s weapon!"))
-			playsound(attacker, 'sound/misc/weapon_clip.ogg', 100)
-
+	if(strike_intent?.reach && (striker || istype(strike_intent, INTENT_HARM)))
+		var/spare_reach = strike_intent.reach - get_dist(src, attacker)
+		if(spare_reach >= 0)
+			try_weapon_clip(attacker, striker, spare_reach)
 	if(client && (ishuman(attacker) || attacker.mind) && HAS_TRAIT(src, TRAIT_COMBAT_AWARE))
 		var/text = "[bodyzone2readablezone(attacker.zone_selected)]..."
 		if(HAS_TRAIT(attacker, TRAIT_DECEIVING_MEEKNESS))
@@ -273,3 +208,29 @@
 			attacker.balloon_alert(src, text)
 	dodge_sanity = FALSE
 	return TRUE
+
+/// Only the dodger's active item is exposed. Spare reach beyond the first tile adds to the chance.
+/mob/living/proc/try_weapon_clip(mob/living/attacker, obj/item/striker, spare_reach)
+	var/obj/item/weapon = get_active_held_item()
+	if(!weapon || QDELETED(weapon))
+		return
+	if(striker && (QDELETED(striker) || (striker != attacker.get_active_held_item() && striker != attacker.get_inactive_held_item())))
+		return
+	if(!istype(weapon, /obj/item/rogueweapon) && !istype(weapon, /obj/item/gun))
+		return
+	var/chance = 50 + (weapon.wlength - WLENGTH_NORMAL) * 10 + max(0, spare_reach - 1) * 10
+	chance += (attacker.STALUC - STALUC) * 5
+	if(!prob(chance))
+		return
+
+	var/wear = weapon.max_blade_int ? CLIP_BLADE_WEAR : INTEG_PARRY_DECAY_NOSHARP
+	var/sharp_loss = SHARPNESS_ONHIT_DECAY
+	if(istype(attacker.rmb_intent, /datum/rmb_intent/strong))
+		wear += STRONG_INTG_BONUS
+		sharp_loss += STRONG_SHP_BONUS
+	// Use direct equipment damage so deflection cannot reduce wear to a single point.
+	weapon.take_damage(wear, BRUTE, striker ? striker.d_type : BCLASS_BLUNT, TRUE, null, 0, TRUE)
+	if(!QDELETED(weapon) && weapon.max_blade_int)
+		weapon.remove_bintegrity(sharp_loss, src)
+	attacker.visible_message(span_warning("<b>[attacker]</b> clips [src]'s weapon!"))
+	playsound(attacker, 'sound/misc/weapon_clip.ogg', 100)

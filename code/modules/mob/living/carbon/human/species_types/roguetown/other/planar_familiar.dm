@@ -50,6 +50,11 @@
 		animate(src, alpha = initial(alpha), time = 0)
 	return ..()
 
+/mob/living/carbon/human/species/familiar/planar/local_chat_origin()
+	if(planar_shell && loc == planar_shell)
+		return get_turf(planar_shell) || src
+	return ..()
+
 /mob/living/carbon/human/species/familiar/planar/proc/enter_planar_shell(obj/shell)
 	if(stoneform || !isturf(loc) || QDELETED(shell) || planar_shell || pulledby || buckled)
 		return FALSE
@@ -65,6 +70,7 @@
 	if(loc != shell)
 		leave_planar_shell()
 		return FALSE
+	set_chat_container(shell)
 	reset_perspective(shell)
 	update_cone_show()
 	return TRUE
@@ -91,14 +97,23 @@
 	if(!shell)
 		return
 	planar_shell = null
+	// Forced movement may already have registered a new container.
+	if(GLOB.container_chat_anchors[src] == shell)
+		GLOB.container_chat_anchors -= src
+	if(overhead_indicator_anchor == shell)
+		set_overhead_indicator_anchor(null)
 	UnregisterSignal(shell, list(COMSIG_QDELETING, COMSIG_ITEM_BROKEN))
 	UnregisterSignal(src, list(COMSIG_LIVING_RESIST, COMSIG_MOVABLE_MOVED, COMSIG_MIND_TRANSFER, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH))
 	if(shell_added_godmode)
 		status_flags &= ~GODMODE
 	shell_added_godmode = FALSE
-	if(!QDELETED(src) && loc == shell)
-		var/turf/exit_turf = get_turf(shell) || shell_origin
-		forceMove(exit_turf)
+	if(loc == shell)
+		if(QDELETED(src))
+			// Deleting the shell also deletes its contents. Avoid deleting us twice.
+			moveToNullspace()
+		else
+			var/turf/exit_turf = get_turf(shell) || shell_origin
+			forceMove(exit_turf)
 	shell_origin = null
 	reset_perspective()
 	update_cone_show()
@@ -111,6 +126,7 @@
 	return ..()
 
 /mob/living/carbon/human/species/familiar/planar/sprite
+	race = /datum/species/familiar/sprite
 	name = "Sprite"
 	desc = "A playful embodiment of nature with a knack for alchemy."
 	familiar_icon_state = "sprite"
@@ -202,6 +218,7 @@
 	return TRUE
 
 /mob/living/carbon/human/species/familiar/planar/elemental
+	race = /datum/species/familiar/warden
 	name = "Warden"
 	desc = "A sturdy elemental that shapes itself like clay."
 	familiar_icon_state = "warden"
@@ -219,6 +236,7 @@
 	adjust_skillrank_up_to(/datum/skill/craft/masonry, SKILL_LEVEL_EXPERT)
 
 /mob/living/carbon/human/species/familiar/planar/elemental/brass_thrum
+	race = /datum/species/familiar/brass_thrum
 	name = "Brass Thrum"
 	desc = "A brass automaton whose gears hum with each step."
 	familiar_icon_file = 'icons/mob/drone.dmi'
@@ -227,6 +245,7 @@
 	summoning_emote = "A brass automaton unfolds with a metallic clatter!"
 
 /mob/living/carbon/human/species/familiar/planar/elemental/gemspire_beetle
+	race = /datum/species/familiar/gemspire_beetle
 	name = "Gemspire Beetle"
 	desc = "A clockwork beetle crowned in glowing crystalline spires."
 	familiar_icon_file = 'icons/mob/drone.dmi'
@@ -235,6 +254,7 @@
 	summoning_emote = "Crystal spires glow as a clockwork beetle stirs!"
 
 /mob/living/carbon/human/species/familiar/planar/infernal
+	race = /datum/species/familiar/hellhound
 	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Hellhound"
 	desc = "A lesser hound of the Hells that radiates campfire warmth."
@@ -280,6 +300,7 @@
 	return TRUE
 
 /mob/living/carbon/human/species/familiar/planar/infernal/armour
+	race = /datum/species/familiar/infernal_armour
 	sniff_emote_sound = 'sound/vo/sniff.ogg'
 	name = "Infernal Armour"
 	desc = "A hollow suit of armour held together by infernal fire."
@@ -288,6 +309,7 @@
 	summoning_emote = "An empty suit of armour flashes with unlyfe!"
 
 /mob/living/carbon/human/species/familiar/planar/infernal/blade
+	race = /datum/species/familiar/infernal_blade
 	sniff_emote_sound = 'sound/vo/sniff.ogg'
 	name = "Infernal Blade"
 	desc = "An accursed blade that sings in the wind."
@@ -296,6 +318,7 @@
 	summoning_emote = "A blade rises from the Hells, singing against the wind!"
 
 /mob/living/carbon/human/species/familiar/planar/drakeling
+	race = /datum/species/familiar/void_drakeling
 	sniff_emote_sound = 'sound/vo/mobs/wwolf/sniff.ogg'
 	name = "Void Drakeling"
 	desc = "A small draconic being with a voracious gleam in its eyes."

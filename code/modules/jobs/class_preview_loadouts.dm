@@ -91,7 +91,7 @@
 			)
 		if(/datum/outfit/job/roguetown/adventurer/kazengun)
 			return list(
-				"Weapon" = list("Naginata", "Quarterstaff", "Hwando", "Nodachi"),
+				"Weapon" = list("Naginata", "Quarterstaff", "Hwando", "Nodachi", "Ssangsudo", "Kanabo"),
 			)
 		if(/datum/outfit/job/roguetown/adventurer/kj_chaplain, /datum/outfit/job/roguetown/adventurer/missionary, /datum/outfit/job/roguetown/ukj_dark_chaplain)
 			return list(
@@ -147,6 +147,16 @@
 			return list(
 				"Background" = list("Navigator", "Castaway"),
 			)
+		if(/datum/outfit/job/roguetown/adventurer/paladin)
+			return list(
+				"Divine or Inhumen path" = list("Knight - Heavy Armor & T1 Miracles", "Warpriest - Light Armor & T2 Miracles"),
+				"Psydonite helmet" = list("Barbute", "Sallet", "Armet", "Buckethelm", "Volfskulle Bascinet"),
+				"Astratan Knight helmet" = list("Barbute", "Visored Barbute", "Buckethelm"),
+				"Divine or Inhumen oath" = list("Cleric - Medicine & Mirth", "Crusader - Silver Weapon"),
+				"Crusader weapon" = list("Silver Longsword", "Silver Mace", "Silver Flail", "Silver Greatflail, 13 STR MIN", "Silver Spear", "Silver Axe", "Silver Whip", "Silver Urumi"),
+				"Psydonite denomination" = list("ENDURING, AS HE DOES - FAITH", "VEYLED, LIKE HIS MARTYRS - ARMOUR"),
+				"Weapon" = list("Longsword", "Mace", "Flail", "Whip", "Urumi", "Spear", "Axe"),
+			)
 		if(/datum/outfit/job/roguetown/adventurer/ranger)
 			return list(
 				"Weapon" = list("Recurve Bow", "Crossbow"),
@@ -187,8 +197,10 @@
 				"Miscreant" = list("Stone Sling", "Magic Bricks", "Lockpicking Equipment"),
 				"Muscle" = list("Hands-On", "Big Axe", "Big Stick"),
 			)
-		if(/datum/outfit/job/roguetown/adventurer/witch, /datum/outfit/job/roguetown/wretch/wildwitch)
+		if(/datum/outfit/job/roguetown/adventurer/witch)
 			return list(
+				"Powers" = list("Old Magick", "Godsblood", "Mystagogue"),
+				"Second skin" = list("Zad", "Cat", "Cat (Black)", "Bat", "Cabbit", "Small Rous", "Lesser Venard", "Lesser Volf", "Frog"),
 				"Hats" = list("Witch Hat", "Witch Hat (Old)", "None"),
 			)
 		if(/datum/outfit/job/roguetown/adventurer/yoruku)
@@ -229,6 +241,10 @@
 			return list(
 				"Weapon" = list("Kriegmesser & Buckler", "Falchion & Kite Shield", "Sword & Crossbow"),
 			)
+		if(/datum/outfit/job/roguetown/baron/landed_knight)
+			return list(
+				"Weapon" = list("Decorated Saber - Elegance and Splendor", "Longsword - Balance and Pragmatism", "Broadsword - Strength and Decisiveness"),
+			)
 		if(/datum/outfit/job/roguetown/baron_retainer/duelist)
 			return list(
 				"Weapon" = list("La Bête (Executioner)", "The Ferentian (Longsword)", "El Zorro (Rapier)", "AAVNIK (Shishka Sabre)", "Mubarizun (Shalal)", "Der Schwertkämpfer (Kriegsmesser)", "The Vagabond (Hwando)", "The Wayfarer (Nodachi)"),
@@ -254,7 +270,7 @@
 		if(/datum/outfit/job/roguetown/confessor)
 			return list(
 				"Stats" = list("I am quick on my feet (+I SPD +I WIL)", "I am stronger than others (+I STR +I PER)"),
-				"Weapon" = list("Psydonic Rapier", "Psydonic Shortsword", "Psydonic Tomahawk", "Psydonic Cudgel", "Psydonic Flanged Mace"),
+				"Weapon" = list("Psydonic Rapier", "Psydonic Shortsword", "Psydonic Tomahawk", "Psydonic Cudgel", "Psydonic Flanged Mace", "Psydonic Dagger"),
 				"Quivers" = list("Bolts - Steel-Tipped", "Sunderbolts - Silver-Tipped, Halved Damage", "Pyrobolts - Incendiary-Tipped, Minimal Damage"),
 			)
 		if(/datum/outfit/job/roguetown/disciple)
@@ -300,6 +316,25 @@
 		if(/datum/outfit/job/roguetown/guardsman/cityguard)
 			return list(
 				"Weapon" = list("Stunmace & Shield", "Lucerne", "Maul - +STR/CON, -SPD/PER/INT", "Crossbow - +SPD/PER, -STR/CON"),
+			)
+		if(/datum/outfit/job/roguetown/heartfelt/hand/marshal)
+			return list(
+				"Helmet" = list("Etruscan Bascinet", "Volf Plate Helmet", "Beak Helmet", "Visored Sallet", "Snouted Visored Sallet"),
+			)
+		if(/datum/outfit/job/roguetown/heartfelt/retinue/housearb)
+			return list(
+				"Weapon" = list("Crossbow", "Bow", "Sling"),
+				"Helmet" = list("Etruscan Bascinet", "Volf Plate Helmet", "Visored Sallet", "Snouted Visored Sallet", "Slitted Kettle", "Simple Helmet", "Kettle Helmet", "Sallet Helmet", "Winged Helmet"),
+			)
+		if(/datum/outfit/job/roguetown/heartfelt/retinue/houseguard)
+			return list(
+				"Weapon" = list("Warhammer & Shield", "Axe & Shield", "Halberd", "Greataxe"),
+				"Helmet" = list("Etruscan Bascinet", "Volf Plate Helmet", "Visored Sallet", "Snouted Visored Sallet", "Slitted Kettle", "Simple Helmet", "Kettle Helmet", "Sallet Helmet", "Winged Helmet"),
+			)
+		if(/datum/outfit/job/roguetown/heartfelt/retinue/squire)
+			return list(
+				"Weapon" = list("Sword & Shield", "Mace & Shield", "Spear & Shield", "Crossbow", "Bow"),
+				"Helmet" = list("Etruscan Bascinet", "Visored Sallet", "Snouted Visored Sallet", "Slitted Kettle", "Simple Helmet", "Kettle Helmet", "Sallet Helmet", "Winged Helmet"),
 			)
 		if(/datum/outfit/job/roguetown/homesteader)
 			return list(
@@ -447,7 +482,12 @@
 			)
 		if(/datum/outfit/job/roguetown/mercenary/gronn/warrior)
 			return list(
+				"Aavar weapon" = list("Nagaika Whip", "Sabre"),
 				"Classes" = list("Gronn Kheshig - 'Elite Cavalry'", "Aavar - 'Authentic Steppesman'", "Hammerhold - 'Drakkynborne'"),
+			)
+		if(/datum/outfit/job/roguetown/mercenary/grudgebearer)
+			return list(
+				"Weapon" = list("Grand Mace", "Spiked Maul"),
 			)
 		if(/datum/outfit/job/roguetown/mercenary/grudgebearer_soldier)
 			return list(
@@ -471,6 +511,7 @@
 			)
 		if(/datum/outfit/job/roguetown/mercenary/steppesman)
 			return list(
+				"Plastunsky weapon" = list("Lándzsa", "Flail"),
 				"Archetype" = list("Starshina - Saber Veteran", "Obyvatel' - Elite Sapper", "Gromoverzhets - Pálya Sapper", "Zastrel'shchik - Light Archer", "Plastunsky - Light Infantry"),
 			)
 		if(/datum/outfit/job/roguetown/mercenary/warscholar_pontifex)
@@ -547,6 +588,11 @@
 				"Eora replaces Longsword" = list("The Heartstring", "Close Caress", "Harp Bow (long)", "Harp Bow (short)"),
 				"Abyssor replaces Battle Axe" = list("Tidecleaver", "Barotrauma"),
 			)
+		if(/datum/outfit/job/roguetown/templar/maris)
+			return list(
+				"Vow" = list("Vow of the Tide | +2SPD, Dodge Expert", "Vow of the Depths | +2STR, Blood Resistance"),
+				"Weapon" = list("Discipline - Unarmed", "Knuckledusters", "Paintbrush"),
+			)
 		if(/datum/outfit/job/roguetown/tribalchieftain, /datum/outfit/job/roguetown/tribalguard/warrior)
 			return list(
 				"Weapon" = list("Ancient Bardiche", "Ancient Greatmace", "Ancient Spear & Shield", "Ancient Javelins & Shield"),
@@ -567,6 +613,10 @@
 				"Armor" = list("Brigandine", "Coat of Plates", "Steel Cuirass", "Fluted Cuirass"),
 				"Cloak" = list("Surcoat", "Tabard", "Jupon"),
 				"Weapon" = list("Greatsword", "Flamberge", "Zweihander", "Kriegsmesser", "Great Mace", "Partizan", "Glaive", "Mace", "Longsword + Shield", "Greataxe", "Warhammer + Shield", "Battle Axe"),
+			)
+		if(/datum/outfit/job/roguetown/vagabond/busker)
+			return list(
+				"Instrument" = list("Accordion", "Bagpipe", "Banjo", "Drum", "Flute", "Guitar", "Harmonica", "Harp", "Hurdy-Gurdy", "Jaw Harp", "Lute", "Psyaltery", "Shamisen", "Trumpet", "Viola", "Vocal Talisman"),
 			)
 		if(/datum/outfit/job/roguetown/vampire_spawn)
 			return list(
@@ -603,6 +653,11 @@
 			return list(
 				"Retirement" = list("Pursue Homesteading", "Dabble in Artisan Smithing", "Write an autobiography", "Keep up with your old regimen"),
 			)
+		if(/datum/outfit/job/roguetown/voice)
+			return list(
+				"Weapon" = list("Discipline - Unarmed", "Knuckledusters", "Sylveric Trident"),
+				"Ritual brush" = list("Offensive Brush", "Healing Brush"),
+			)
 		if(/datum/outfit/job/roguetown/wapprentice/alchemist)
 			return list(
 				"Weapons" = list("Applied Alchemy", "Magical Medicine"),
@@ -610,15 +665,15 @@
 		if(/datum/outfit/job/roguetown/warden/forester)
 			return list(
 				"Weapon loadout" = list(
-					"Boar Spear" = "Expert Axes",
-					"Steel Messer and Iron Shield" = "Expert Swords",
-					"Kriegsmesser" = "Expert Swords",
-					"Steel Warhammer and Iron Shield" = "Expert Maces",
-					"Grand Mace" = "Expert Maces",
+					"Spear" = "Expert Axes",
+					"Hunting Sword and Iron Shield" = "Expert Swords",
+					"Iron Broadsword" = "Expert Swords",
+					"Iron Warhammer and Iron Shield" = "Expert Maces",
+					"Goedendag" = "Expert Maces",
 					"Bronze War Axe and Iron Shield" = "Expert Axes",
-					"Steel Greataxe" = "Expert Axes",
-					"Steel Flail and Iron Shield" = "Expert Whips & Flails",
-					"Steel Greatflail" = "Expert Whips & Flails",
+					"Iron Greataxe" = "Expert Axes",
+					"Iron Flail and Iron Shield" = "Expert Whips & Flails",
+					"Militia Thresher" = "Expert Whips & Flails",
 				),
 				"Helmet" = list("Antlers of the Antelope", "Skull of the Volf", "Skull of the Ram", "Skull of the Bear", "Skull of the Rous", "None"),
 				"Hood" = list("Common Shroud", "Antlered Shroud", "None"),
@@ -647,7 +702,11 @@
 			)
 		if(/datum/outfit/job/roguetown/wretch/berserker)
 			return list(
-				"Weapon" = list("Discipline - Unarmed", "Katar", "Knuckledusters", "Punch Dagger", "Battle Axe", "Grand Mace", "Falx", "Sawtoothed Slabsword"),
+				"Defense" = list("Light Armor", "Unstoppable Skin"),
+				"Fighting style" = list("Unarmed Master", "Martial Expert"),
+				"Unarmed Master" = list("Katar", "Knuckledusters", "Punch Dagger", "FISTS ONLY, NO WEAPONS EVER"),
+				"Martial Expert" = list("Greatsword", "HUNK OF IRON", "Battle Axe", "Grand Mace", "Grand Maul, 15 STR MIN", "SAWTOOTHED SLABSWORD", "Falx"),
+				"Martial sidearm" = list("An Arming Sword", "An Axe", "Mace"),
 				"Technique" = list("Dropkick - Pushback + Extra Damage", "Chokeslam - Stamina Damage", "Stunner - Dazed Debuff", "Headbutt - Vulnerable Debuff"),
 				"Helmet" = list("Berserker's Volfskulle Bascinet", "Steel Kettle + Wildguard"),
 			)
@@ -727,6 +786,12 @@
 		if(/datum/outfit/job/roguetown/wretch/vigilante)
 			return list(
 				"Archetype" = list("The Watchman", "The Gadgeteer", "I AM JUSTICE INCARNATE!!!"),
+			)
+		if(/datum/outfit/job/roguetown/wretch/wildwitch)
+			return list(
+				"Hats" = list("Witch Hat", "Witch Hat (Old)", "None"),
+				"Powers" = list("Occultist", "Spirit Caller", "Fae Touched"),
+				"Second skin" = list("Zad", "Cat", "Cat (Black)", "Bat", "Cabbit", "Small Rous", "Lesser Venard", "Lesser Volf", "Frog"),
 			)
 		if(/datum/outfit/job/wretch/wretchedtoiler)
 			return list(

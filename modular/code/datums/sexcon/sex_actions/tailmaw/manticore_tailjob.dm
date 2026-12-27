@@ -1,4 +1,5 @@
 /datum/sex_action/manticore_tailjob
+	passive_target_parts = SEX_PART_COCK
 	handles_target_climax = TRUE
 	parent_type = /datum/sex_action/tailmaw
 	name = "Engulf their cock with tail maw"

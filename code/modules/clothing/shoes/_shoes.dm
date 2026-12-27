@@ -166,8 +166,8 @@
 /obj/item/clothing/shoes/get_mechanics_examine(mob/user)
 	. = ..()
 	if(attachment_component)
-		. += span_notice("You can slot in shoes with no armor as cosmetic.")
-		. += span_notice("You can tuck underwear and stockings into the cosmetic slot without showing them.")
+		. += span_info("You can slot in shoes with no armor as cosmetic.")
+		. += span_info("You can tuck underwear and stockings into the cosmetic slot without showing them.")
 
 /obj/item/clothing/shoes/ShiftRightClick(mob/user)
 	if(attachment_component)

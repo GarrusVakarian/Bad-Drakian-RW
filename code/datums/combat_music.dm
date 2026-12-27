@@ -150,6 +150,20 @@ GLOBAL_LIST_EMPTY(cmode_tracks_by_name)
 	credits = "Pathologic (Classic) - Most Combat Theme"
 	musicpath = list('sound/music/combat_bum.ogg')
 
+/datum/combat_music/chant_against_a_dying_world
+	name = "Chant Against a Dying World"
+	desc = ""
+	shortname = "Chant (Vox)"
+	credits = "T87-Sulfurhead - Chant Against a Dying World (https://www.youtube.com/@T87-Sulfurhead)"
+	musicpath = list('sound/music/cmode/garrison/CombatForestGarrison.ogg')
+
+/datum/combat_music/chant_against_a_dying_world_instrumental
+	name = "Chant Against a Dying World (Instrumental)"
+	desc = ""
+	shortname = "Chant (Inst)"
+	credits = "T87-Sulfurhead - Chant Against a Dying World (Instrumental) (https://www.youtube.com/@T87-Sulfurhead)"
+	musicpath = list('sound/music/cmode/garrison/CombatForestGarrison2.ogg')
+
 /datum/combat_music/conddottiero
 	name = "Condottiero Guildsman"
 	desc = "Rue the dae, of the smiling profiteer."

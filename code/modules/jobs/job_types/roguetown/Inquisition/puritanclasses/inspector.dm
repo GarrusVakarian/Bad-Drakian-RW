@@ -65,7 +65,7 @@
 	head = /obj/item/clothing/head/roguetown/inqhat
 	mask = /obj/item/clothing/mask/rogue/spectacles/inq/spawnpair
 	gloves = /obj/item/clothing/gloves/roguetown/otavan/psygloves
-	wrists = /obj/item/clothing/neck/roguetown/psicross/silver
+	wrists = /obj/item/clothing/wrists/roguetown/bracers/sheathed
 	id = /obj/item/clothing/ring/signet/silver/inqscomm
 	armor = /obj/item/clothing/suit/roguetown/armor/plate/scale/inqcoat
 	belt_contents = list(/obj/item/storage/keyring/puritan = 1, /obj/item/rogueweapon/scabbard/sheath = 1)

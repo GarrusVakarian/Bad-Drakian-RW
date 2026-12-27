@@ -7,15 +7,14 @@
 	cmode_music = 'sound/music/cmode/antag/combat_darkstar.ogg'
 	class_select_category = CLASS_CAT_WARRIOR
 	category_tags = list(CTAG_WRETCH)
-	traits_applied = list(TRAIT_STRONGBITE, TRAIT_CRITICAL_RESISTANCE, TRAIT_NOPAINSTUN)
-	// Literally same stat spread as Atgervi Shaman
+	traits_applied = list(TRAIT_STRONGBITE, TRAIT_IGNOREDAMAGESLOWDOWN, TRAIT_NOPAINSTUN, TRAIT_BLOOD_RESISTANCE)
+	maximum_possible_slots = 2
 	subclass_stats = list(
 		STATKEY_STR = 3,
 		STATKEY_CON = 2,
 		STATKEY_WIL = 1,
 		STATKEY_SPD = 1,
-		STATKEY_INT = -1,
-		STATKEY_PER = -1
+		STATKEY_INT = -2,
 	)
 	subclass_skills = list(
 		/datum/skill/combat/maces = SKILL_LEVEL_JOURNEYMAN,
@@ -37,63 +36,122 @@
 	subclass_stashed_items = list(
 		"Sewing Kit" = /obj/item/repair_kit,
 	)
+	virtue_restrictions = list(
+		/datum/virtue/combat/tough_hide,
+	)
+
 /datum/outfit/job/roguetown/wretch/berserker/pre_equip(mob/living/carbon/human/H, visualsOnly)
-	if(!visualsOnly && H.mind)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/rage/full)
+	armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat
 	cloak = /obj/item/clothing/cloak/raincloak/furcloak/brown
 	gloves = /obj/item/clothing/gloves/roguetown/plate
 	wrists = /obj/item/clothing/wrists/roguetown/bracers
 	pants = /obj/item/clothing/under/roguetown/heavy_leather_pants
 	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	backr = /obj/item/storage/backpack/rogue/satchel
-	belt = /obj/item/storage/belt/rogue/leather
-	beltl = /obj/item/storage/hip/headhook //Standard iron version. More-so for style than substance.
-	neck = /obj/item/clothing/neck/roguetown/leather
-	armor = /obj/item/clothing/suit/roguetown/armor/leather/heavy/coat
+	belt = /obj/item/storage/belt/rogue/leather/rope/upgraded/dark
+	neck = /obj/item/clothing/neck/roguetown/coif/heavypadding
 	backpack_contents = list(
-		/obj/item/rogueweapon/huntingknife/combat = 1, //Steel variant of the hunting knife. Pseudoantagonist-tier, plus an avenue to hack limbs with.
+		/obj/item/rogueweapon/huntingknife/combat = 1,
 		/obj/item/flashlight/flare/torch/lantern/prelit = 1,
 		/obj/item/storage/belt/rogue/pouch/coins/poor = 1,
 		/obj/item/rope/chain = 1,
 		/obj/item/rogueweapon/scabbard/sheath = 1,
-		/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,	//Small health vial
+		/obj/item/reagent_containers/glass/bottle/alchemical/healthpot = 1,
 		)
 	H.dna.species.soundpack_m = new /datum/voicepack/male/warrior()
-	if(H.mind)
-		var/weapons = list("Discipline - Unarmed","Katar","Knuckledusters","Punch Dagger","Battle Axe","Grand Mace","Falx","Sawtoothed Slabsword")
-		var/weapon_choice = input(H, "Choose your WEAPON.", "SPILL THEIR ENTRAILS.") as anything in weapons
+	if(!visualsOnly && H.mind)
 		H.set_blindness(0)
-		switch(weapon_choice)
-			if("Discipline - Unarmed")
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/rage/full)
+		var/list/armor_choices = list("Light Armor", "Unstoppable Skin")
+		var/armor_choice = input(H,"Choose your DEFENSE.", "I CAN TAKE IT!!") as anything in armor_choices
+		if(QDELETED(H) || !H.mind)
+			return
+		if(armor_choice == "Unstoppable Skin")
+			armor = /obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/chest
+			shirt = /obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/body
+		var/list/main_choices = list("Unarmed Master", "Martial Expert")
+		var/category_choice = input(H, "Choose your MEANS OF VIOLENCE.", "SMASH OR SLASH!!") as anything in main_choices
+		if(QDELETED(H) || !H.mind)
+			return
+		switch(category_choice)
+			if("Unarmed Master")
 				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
 				ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
-			if("Katar")
-				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
-				beltr = /obj/item/rogueweapon/katar
-			if("Knuckledusters")
-				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
-				beltr = /obj/item/rogueweapon/knuckles
-			if("Punch Dagger")
-				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
-				r_hand = /obj/item/rogueweapon/katar/punchdagger
-			if("Battle Axe")
-				H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
-				beltr = /obj/item/rogueweapon/stoneaxe/battle
-			if("Grand Mace")
-				H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
-				backl = /obj/item/rogueweapon/scabbard/gwstrap
-				r_hand = /obj/item/rogueweapon/mace/goden/steel
-			if("Sawtoothed Slabsword")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
-				backl = /obj/item/rogueweapon/scabbard/gwstrap
-				r_hand = /obj/item/rogueweapon/sword/long/exe/sawtooth
-			if("Falx")
-				H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
-				beltr = /obj/item/rogueweapon/scabbard/sword
-				r_hand = /obj/item/rogueweapon/sword/falx
+				gloves = /obj/item/clothing/gloves/roguetown/bandages/pugilist
+				var/list/unarmed_options = list("Katar", "Knuckledusters", "Punch Dagger", "FISTS ONLY, NO WEAPONS EVER")
+				var/weapon_choice = input(H, "Choose how you PUNCH!", "BREAK THEIR BONES.") as anything in unarmed_options
+				if(QDELETED(H) || !H.mind)
+					return
+				switch(weapon_choice)
+					if("Katar")
+						beltr = /obj/item/rogueweapon/katar
+					if("Knuckledusters")
+						beltr = /obj/item/rogueweapon/knuckles
+					if("Punch Dagger")
+						r_hand = /obj/item/rogueweapon/katar/punchdagger
+					if("FISTS ONLY, NO WEAPONS EVER")
+						H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_MASTER, TRUE)
+						ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
+						H.change_stat(STATKEY_INT, 2)
+						H.change_stat(STATKEY_WIL, 2)
+						H.change_stat(STATKEY_SPD, -1)
+						if(armor_choice == "Unstoppable Skin")
+							H.change_stat(STATKEY_CON, 2)
+			if("Martial Expert")
+				var/list/martial_options = list("Greatsword", "HUNK OF IRON", "Battle Axe", "Grand Mace", "Grand Maul, 15 STR MIN", "SAWTOOTHED SLABSWORD", "Falx")
+				var/weapon_choice = input(H, "Choose your WEAPONS of WAR!", "SPILL THEIR ENTRAILS.") as anything in martial_options
+				if(QDELETED(H) || !H.mind)
+					return
+				switch(weapon_choice)
+					if("Greatsword")
+						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+						r_hand = /obj/item/rogueweapon/greatsword/ancient
+						backl = /obj/item/rogueweapon/scabbard/gwstrap
+					if("HUNK OF IRON")
+						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+						r_hand = /obj/item/rogueweapon/sword/long/exe/berserk
+					if("Battle Axe")
+						H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
+						beltr = /obj/item/rogueweapon/stoneaxe/battle
+					if("Grand Mace")
+						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_MASTER, TRUE)
+						r_hand = /obj/item/rogueweapon/mace/goden/steel
+						backl = /obj/item/rogueweapon/scabbard/gwstrap
+					if("Grand Maul, 15 STR MIN")
+						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_MASTER, TRUE)
+						r_hand = /obj/item/rogueweapon/mace/maul/grand
+						backl = /obj/item/rogueweapon/scabbard/gwstrap
+					if("SAWTOOTHED SLABSWORD")
+						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+						backl = /obj/item/rogueweapon/scabbard/gwstrap
+						r_hand = /obj/item/rogueweapon/sword/long/exe/sawtooth
+					if("Falx")
+						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+						beltr = /obj/item/rogueweapon/scabbard/sword
+						r_hand = /obj/item/rogueweapon/sword/falx
+				var/list/sidearm_options = list("An Arming Sword", "An Axe", "Mace")
+				var/sidearm_choice = input(H, "Choose your secondary WEAPON!", "SPILL THEIR ENTRAILS.") as anything in sidearm_options
+				if(QDELETED(H) || !H.mind)
+					return
+				switch(sidearm_choice)
+					if("An Arming Sword")
+						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
+						beltl = /obj/item/rogueweapon/sword/iron
+					if("An Axe")
+						H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
+						if(weapon_choice == "Battle Axe")
+							ADD_TRAIT(H, TRAIT_DUALWIELDER, TRAIT_GENERIC)
+							beltl = /obj/item/rogueweapon/stoneaxe/battle
+						else
+							beltl = /obj/item/rogueweapon/stoneaxe/woodcut
+					if("Mace")
+						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
+						beltl = /obj/item/rogueweapon/mace
 
-		var/techniques = list("Dropkick - Pushback + Extra Damage", "Chokeslam - Stamina Damage", "Stunner - Dazed Debuff", "Headbutt - Vulnerable Debuff") // cool wrestling moves
+		var/techniques = list("Dropkick - Pushback + Extra Damage", "Chokeslam - Stamina Damage", "Stunner - Dazed Debuff", "Headbutt - Vulnerable Debuff")
 		var/technique_choice = input(H,"Choose your TECHNIQUE.", "TOSS THEM.") as anything in techniques
+		if(QDELETED(H) || !H.mind)
+			return
 		switch(technique_choice)
 			if("Dropkick - Pushback + Extra Damage")
 				H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/dropkick)
@@ -106,9 +164,11 @@
 
 		var/helmets = list("Berserker's Volfskulle Bascinet","Steel Kettle + Wildguard")
 		var/helmet_choice = input(H, "Choose your HELMET.", "STEEL YOURSELF.") as anything in helmets
+		if(QDELETED(H) || !H.mind)
+			return
 		switch(helmet_choice)
 			if("Berserker's Volfskulle Bascinet")
-				head = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate/berserker //Pseudoantagonistic-exclusive. Light AC with an on-wear trait for HELMBITING.
+				head = /obj/item/clothing/head/roguetown/helmet/heavy/volfplate/berserker
 			if("Steel Kettle + Wildguard")
 				head = /obj/item/clothing/head/roguetown/helmet/kettle
 				mask = /obj/item/clothing/mask/rogue/wildguard

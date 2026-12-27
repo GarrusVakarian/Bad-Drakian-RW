@@ -71,23 +71,22 @@
 		icon_state = "ladder00"
 
 /obj/structure/ladder/proc/travel(going_up, mob/user, is_ghost, obj/structure/ladder/ladder)
-	if(is_ghost)
+	if(is_ghost || !isliving(user) || user.buckled || QDELETED(ladder))
 		return
 
-	if(!going_up && istype(user.get_item_by_slot(SLOT_HEAD), /obj/item/clothing/head/roguetown/helmet/heavy/absolver))
-		playsound(src, 'sound/foley/ladder_ardeo.ogg', 100, FALSE) // it took me way to long to track down this audio. I hope you appreciate it.
-		if(!do_after(user, 50, TRUE, src))
-			return
-	else
-		playsound(src, 'sound/foley/ladder.ogg', 100, FALSE)
-		if(!do_after(user, 30, TRUE, src))
-			return
-
-	if(!is_ghost)
-		show_fluff_message(going_up, user)
-		ladder.add_fingerprint(user)
-	var/turf/T = get_turf(ladder)
-	movable_travel_z_level(user, T)
+	var/mob/living/climber = user
+	var/cone_descent = !going_up && istype(user.get_item_by_slot(SLOT_HEAD), /obj/item/clothing/head/roguetown/helmet/heavy/absolver)
+	var/climb_sound = cone_descent ? 'sound/foley/ladder_ardeo.ogg' : 'sound/foley/ladder.ogg'
+	if(!climber.wait_for_climb(cone_descent ? 5 SECONDS : 3 SECONDS, src, start_sound = climb_sound, sound_from_target = TRUE))
+		return
+	if(QDELETED(src) || QDELETED(ladder) || user.buckled || ladder != (going_up ? up : down))
+		return
+	var/turf/destination = get_turf(ladder)
+	if(!destination)
+		return
+	show_fluff_message(going_up, user)
+	ladder.add_fingerprint(user)
+	movable_travel_z_level(user, destination)
 
 /obj/structure/ladder/proc/use(mob/user, is_ghost=FALSE)
 	if(!in_range(src, user))

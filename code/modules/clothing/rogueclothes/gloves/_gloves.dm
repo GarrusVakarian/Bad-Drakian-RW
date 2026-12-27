@@ -70,8 +70,8 @@
 /obj/item/clothing/gloves/roguetown/get_mechanics_examine(mob/user)
 	. = ..()
 	if(attachment_component)
-		. += span_notice("Non-armoured gloves and wristwear can be attached as cosmetics.")
-		. += span_notice("You can tuck underwear and stockings into the cosmetic slot without showing them.")
+		. += span_info("Non-armoured gloves and wristwear can be attached as cosmetics.")
+		. += span_info("You can tuck underwear and stockings into the cosmetic slot without showing them.")
 
 /obj/item/clothing/gloves/roguetown/ShiftRightClick(mob/user)
 	if(attachment_component)

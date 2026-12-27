@@ -41,7 +41,18 @@
 	role["tutorial"] = job.tutorial
 	role["stats"] = stats(job.job_stats)
 	role["stat_ceilings"] = stats(job.stat_ceilings)
-	role["traits"] = traits(job.job_traits)
+	var/list/job_traits = traits(job.job_traits)
+	if(job.preview_species)
+		var/datum/species/species = new job.preview_species
+		for(var/trait in species.inherent_traits)
+			if((trait in GLOB.roguetraits) && !(trait in job.job_traits))
+				var/label = trait == TRAIT_MASSIVE_PINTLE ? "Massive Pintle" : trait
+				job_traits += list(list("name" = label, "desc" = GLOB.roguetraits[trait]))
+		qdel(species)
+		// BD maneaters check ambushable() instead of Azure's Tough Cookie trait.
+		if(job.preview_species == /datum/species/gnoll)
+			job_traits += list(list("name" = "Tough Cookie", "desc" = "Maneaters cannot grab me."))
+	role["traits"] = job_traits
 	role["choices"] = choices(job.outfit)
 	role["spells"] = spells(job.outfit)
 	var/list/seen = list()

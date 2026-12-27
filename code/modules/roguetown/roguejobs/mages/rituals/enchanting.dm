@@ -222,7 +222,7 @@
 	desc = "A damaging melee hit can unleash one of five chaotic effects."
 	blacklisted = FALSE
 	tier = 4
-	required_atoms = list(/obj/item/rogueore/cinnabar = 1,/obj/item/paper/scroll = 1,/obj/item/magic/obsidian = 1, /obj/item/magic/manacrystal = 1,  /obj/item/magic/melded/t4 = 1)
+	required_atoms = list(/obj/item/rogueore/cinnabar = 1, /obj/item/paper/scroll = 1, /obj/item/magic/leyline = 1, /obj/item/magic/obsidian = 1, /obj/item/magic/manacrystal = 1, /obj/item/magic/melded/t4 = 1)
 	result_atoms = list(/obj/item/enchantmentscroll/mythic/chaos_storm)
 
 

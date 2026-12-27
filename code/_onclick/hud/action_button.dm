@@ -152,6 +152,9 @@
 	if(ismob(usr))
 		var/mob/M = usr
 		M.playsound_local(M, 'sound/misc/click.ogg', 100)
+	if(modifiers["right"] && linked_action.owner == usr && istype(linked_action.target, /obj/effect/proc_holder/spell/invoked/abyssor_modal))
+		var/obj/effect/proc_holder/spell/invoked/abyssor_modal/modal = linked_action.target
+		return modal.toggle_alt_mode(usr)
 	linked_action.Trigger()
 	return TRUE
 

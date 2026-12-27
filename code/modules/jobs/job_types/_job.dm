@@ -163,6 +163,8 @@
 
 	///The job's traits, best used SEPARATELY from subclass traits for your own sanity.
 	var/list/job_traits
+	/// Fixed species whose documented inherent traits appear in the class preview.
+	var/datum/species/preview_species
 
 	///The job's subclasses, if any. Overrides job_stats if present.
 	var/list/job_subclasses

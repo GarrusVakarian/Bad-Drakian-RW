@@ -11,6 +11,10 @@
 		SIGNAL_REMOVETRAIT(TRAIT_PARALYSIS),
 		SIGNAL_ADDTRAIT(TRAIT_SPELLCOCKBLOCK),
 		SIGNAL_REMOVETRAIT(TRAIT_SPELLCOCKBLOCK),
+		SIGNAL_ADDTRAIT(TRAIT_ANTIMAGIC),
+		SIGNAL_REMOVETRAIT(TRAIT_ANTIMAGIC),
+		SIGNAL_ADDTRAIT(TRAIT_SPELL_DISPERSION),
+		SIGNAL_REMOVETRAIT(TRAIT_SPELL_DISPERSION),
 		SIGNAL_ADDTRAIT(TRAIT_MUTE),
 		SIGNAL_REMOVETRAIT(TRAIT_MUTE),
 		SIGNAL_ADDTRAIT(TRAIT_BAGGED),
@@ -22,6 +26,9 @@
 /mob/living/carbon/proc/on_spell_availability_trait_changed(datum/source, trait)
 	SIGNAL_HANDLER
 	update_action_buttons_icon()
+
+/mob/living/carbon/proc/underwear_covers_groin()
+	return istype(underwear, /obj/item/undies)
 
 /mob/living/carbon/proc/underwear_covers_breasts()
 	var/obj/item/undies/garment = underwear
@@ -363,10 +370,6 @@
 		dat += "<BR><A href='?src=[REF(src)];item=[SLOT_HANDCUFFED]'>Handcuffed</A>"
 	if(legcuffed)
 		dat += "<BR><A href='?src=[REF(src)];item=[SLOT_LEGCUFFED]'>Legcuffed</A>"
-
-	var/datum/status_effect/bugged/effect = has_status_effect(/datum/status_effect/bugged)
-	if(effect && HAS_TRAIT(user, TRAIT_INQUISITION))
-		dat += "<BR><A href='?src=[REF(src)];item=[effect.device]'>BUGGED</A>"
 
 	dat += {"
 	<BR>

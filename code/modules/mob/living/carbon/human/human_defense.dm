@@ -60,7 +60,7 @@
 	return protection
 
 /// Apply the normal wear to a selected layer and leave it repairable at the wearer's feet on the final hit.
-/mob/living/carbon/human/proc/damage_armor_for_removal(obj/item/clothing/armor, damage, damage_flag)
+/mob/living/carbon/human/proc/damage_armor_for_removal(obj/item/clothing/armor, damage, damage_flag, allow_container_drop = FALSE)
 	var/break_threshold = armor.integrity_failure * armor.max_integrity
 	var/applied_damage = armor.run_obj_armor(damage, BRUTE, damage_flag, armor_penetration = 100)
 	if(applied_damage < DAMAGE_PRECISION)
@@ -68,8 +68,14 @@
 	if(armor.obj_integrity - applied_damage > break_threshold)
 		armor.take_damage(damage, damage_flag = damage_flag, sound_effect = FALSE, armor_penetration = 100)
 		return
+	if(allow_container_drop)
+		var/atom/drop_site = drop_location()
+		if(!drop_site || islava(drop_site) || isopenspace(drop_site))
+			return
 	// Dropping first also prevents Loose Straps from flinging the repairable item.
-	if(dropItemToGround(armor) && !QDELETED(armor) && armor.loc == get_turf(src))
+	if(!dropItemToGround(armor) || QDELETED(armor))
+		return
+	if(armor.loc == (allow_container_drop ? drop_location() : get_turf(src)))
 		armor.obj_integrity = min(armor.obj_integrity, break_threshold)
 		armor.obj_break(damage_flag)
 

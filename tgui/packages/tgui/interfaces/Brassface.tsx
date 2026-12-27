@@ -16,8 +16,8 @@ import {
   PARCHMENT_SHADOW,
   SEAL_AMBER,
   SEAL_GREEN,
-  SERIF,
   sectionHeaderStyle,
+  SERIF,
   tabBarStyle,
   tabStyle,
 } from './common/parchment';

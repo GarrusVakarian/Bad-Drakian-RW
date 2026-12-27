@@ -1,5 +1,6 @@
 /datum/job/roguetown/gnoll
 	title = "Gnoll"
+	preview_species = /datum/species/gnoll
 	flag = GNOLL
 	antag_job = TRUE
 	faction = "Station"
@@ -222,8 +223,8 @@
 
 		to_chat(H, span_boldwarning("As a Gnoll, roleplaying expectations still apply. Gnolls are cunning hunters, not mindless beasts. \
 									The Dark Star expects much of you; there is little glory in slaughtering the meek."))
-		to_chat(H, span_biginfo("You are not interested in the lowest-hanging fruit, and effortless catches bore your Master. Rushing to take these quarries is <i>beneath you.</i> \n") \
-			+ span_notice("Rather, it is best to seek the worthiest among your prey, and to ensure a thrilling hunt for all involved."))
+		to_chat(H, span_biginfo("Your Master wishes to see those he marks brought low, either by bloodshed or domination. He is not interested in quick corpses as they have finite blood to spill. Rushing to kill easy quarries is <i>beneath you.</i> \n") \
+			+ span_notice("Seek instead to prolong their bloodshed or to dominate them, to ensure a thrilling hunt for all involved."))
 		to_chat(H, span_biginfo("*-------*"))
 
 		to_chat(H, span_info("Patience and careful planning are the virtues of my craft. If I can't isolate my mark, it would be wise to stalk another. \n\

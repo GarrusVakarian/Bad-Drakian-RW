@@ -82,23 +82,15 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 	if(!M || !ismob(M))
 		return
 
-	var/ntype = text2num(type)
+	var/ntype = isnum(type) ? type : text2num(type)
 	var/client/admin = usr.client
-
-	//Add client links
-	var/list/dat = list()
-	if(M.client)
-		dat += "<center><p>Client</p></center>"
-		dat += individual_logging_panel_row(M, LOGSRC_CLIENT, source, ntype, TRUE)
-	else
-		dat += "<p> No client attached to mob </p>"
-
-	dat += "<hr style='background:#000000; border:0; height:1px'>"
-	dat += "<center><p>Mob</p></center>"
-	//Add the links for the mob specific log
-	dat += individual_logging_panel_row(M, LOGSRC_MOB, source, ntype, FALSE)
-
-	dat += "<hr style='background:#000000; border:0; height:1px'>"
+	// A missing source has always selected the mob log. Keep navigation in sync with that fallback.
+	if(source != LOGSRC_CLIENT || !M.client)
+		source = LOGSRC_MOB
+		if(ntype == INDIVIDUAL_OOC_LOG)
+			ntype = INDIVIDUAL_SHOW_ALL_LOG
+	var/list/dat = list(individual_log_header(M, source, ntype))
+	dat += "<div id='log-results'[ntype & INDIVIDUAL_POV_LOG ? " class='pov'" : ""]>"
 
 	var/log_source = M.logging
 	if(source == LOGSRC_CLIENT && M.client)
@@ -139,42 +131,82 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 					<a href='?_src_=holder;[HrefToken()];individuallog=[REF(M)];log_type=[ntype];log_src=[source];pov_mode=[pov_mode];pov_fresh=1'>Rebuild fresh</a></font></center>"
 		else
 			dat += pov_generate_prompt(M, ntype, source, cooldown_left, pov_tail, pov_focus, page_len)
-	else
-		concatenated_logs = collect_individual_log_entries(log_source, ntype)
 		if(length(concatenated_logs))
-			sortTim(concatenated_logs, cmp = GLOBAL_PROC_REF(cmp_text_dsc)) //Sort by timestamp.
-
-	if(length(concatenated_logs))
-		if(ntype & INDIVIDUAL_POV_LOG)
 			dat += render_pov_log(concatenated_logs, pov_ctx)
-		else
-			dat += "<font size=2px>"
-			dat += concatenated_logs.Join("<br>")
-			dat += "</font>"
+		else if(pov_mode)
+			dat += "<div class='log-empty'>No entries in this timeline.</div>"
+	else
+		var/list/entries = collect_individual_log_entries(log_source, ntype)
+		dat += render_individual_log_entries(entries)
+	dat += "</div>"
 
-	var/datum/browser/popup = new(usr, "window=invidual_logging_[key_name(M)]", "Individual Logs", 600, 600)
+	var/datum/browser/popup = new(usr, "window=invidual_logging_[key_name(M)]", null, 900, 700)
+	popup.add_stylesheet("individual_logging", 'html/admin/individual_logging.css')
+	popup.add_script("individual_logging", 'html/admin/individual_logging.js')
 	popup.set_content(dat.Join())
 	popup.open()
 
-
+/// Keep each record separate even if two categories have identical timestamped keys.
 /proc/collect_individual_log_entries(list/log_source, ntype)
-	. = list()
-	var/seen_entry_number = 0
+	var/list/entries = list()
 	for(var/log_type in log_source)
-		var/nlog_type = text2num(log_type)
-		if(!(nlog_type & ntype))
+		if(!(text2num(log_type) & ntype))
 			continue
-		var/list/all_the_entrys = log_source[log_type]
-		for(var/entry in all_the_entrys)
-			// a seen row costs a roster's worth of html, so a long round's worth of them overruns the tick
+		var/list/category = log_source[log_type]
+		for(var/entry_key in category)
 			CHECK_TICK
-			var/value = all_the_entrys[entry]
-			seen_entry_number++
-			var/line = log_entry_text(value)
-			var/list/witnesses = log_entry_field(value, LOG_META_WITNESSES)
-			if(!isnull(witnesses))
-				line += pov_witness_html(witnesses, "seen[seen_entry_number]", plain = TRUE)
-			. += "<b>[log_normalize_html(entry)]</b><br>[line]"
+			entries += list(list("key" = entry_key, "stamp" = copytext(entry_key, 1, 22), "value" = category[entry_key], "type" = log_type))
+	if(length(entries))
+		sortTim(entries, GLOBAL_PROC_REF(cmp_individual_log_keys))
+	return entries
+
+/// Preserve wall-clock ordering for legacy rows too. Markup and category labels never influence it.
+/proc/cmp_individual_log_keys(list/first, list/second)
+	var/order = sorttext(first["stamp"], second["stamp"])
+	if(order)
+		return order
+	// Multiple hits can land in one second. Use the game tick before comparing names and locations.
+	var/first_tick = log_entry_field(first["value"], "time") || 0
+	var/second_tick = log_entry_field(second["value"], "time") || 0
+	return first_tick == second_tick ? sorttext(first["key"], second["key"]) : second_tick - first_tick
+
+/proc/render_individual_log_entries(list/entries)
+	var/static/list/labels = list(
+		"[LOG_ATTACK]" = "Attack", "[LOG_SAY]" = "Say", "[LOG_WHISPER]" = "Whisper",
+		"[LOG_EMOTE]" = "Emote", "[LOG_DSAY]" = "Deadchat", "[LOG_PDA]" = "Comms",
+		"[LOG_CHAT]" = "Comms", "[LOG_COMMENT]" = "Comms", "[LOG_TELECOMMS]" = "Comms",
+		"[LOG_OOC]" = "OOC", "[LOG_LOOC]" = "LOOC", "[LOG_ADMIN]" = "Admin",
+		"[LOG_OWNERSHIP]" = "Ownership", "[LOG_GAME]" = "System", "[LOG_SEEN]" = "Seen By",
+	)
+	var/list/output = list()
+	var/last_day
+	var/row_index = 0
+	for(var/list/entry as anything in entries)
+		CHECK_TICK
+		row_index++
+		var/raw_key = entry["key"]
+		var/value = entry["value"]
+		var/label = labels[entry["type"]] || "Other"
+		// Only split the fixed timestamp written by /mob/log_message. Never parse the message.
+		var/stamped = copytext(raw_key, 1, 2) == "\[" && copytext(raw_key, 21, 23) == "\] "
+		var/day = stamped ? log_normalize_html(copytext(raw_key, 2, 12)) : "Undated"
+		var/clock = stamped ? log_normalize_html(copytext(raw_key, 13, 21)) : ""
+		var/metadata = log_normalize_html(stamped ? copytext(raw_key, 23) : raw_key)
+		if(day != last_day)
+			if(last_day)
+				output += "</div>"
+			output += "<div class='log-group'><div class='log-day'>[day]</div>"
+			last_day = day
+		var/list/witnesses = log_entry_field(value, LOG_META_WITNESSES)
+		var/witness_html = isnull(witnesses) ? "" : "<span class='log-witnesses'>[pov_witness_html(witnesses, "seen[row_index]", plain = TRUE)]</span>"
+		output += "<div class='log-entry'><span class='log-time'>[clock]</span><div class='log-body'>\
+			<div class='log-actions'><button class='log-details' aria-expanded='false'>Original</button><button class='log-copy'>Copy</button></div>\
+			<span class='log-kind log-[ckey(label)]'>[label]</span><span class='log-message'>[log_entry_text(value)]</span>[witness_html]\
+			<div class='log-meta'>[metadata]</div></div></div>"
+	if(last_day)
+		output += "</div>"
+	output += "<div id='log-empty' class='log-empty'[length(entries) ? " hidden" : ""]>No entries in this view.</div>"
+	return output.Join()
 
 // Serving a POV timeline: the generate prompt, the cache, the cooldown and the yielding sort
 
@@ -524,7 +556,6 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 	. += pov_legend(M, focused, pov_mode)
 	. += pov_highlight_controls(subject_class, base_href)
 
-	// explicit size: the panel's <font size=2px> is not a valid attribute and gets coerced
 	. += "<div style='font-size:14px;'>"
 	. += style_pov_entries(page_entries, ctx)
 	. += "</div>"
@@ -615,7 +646,7 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 		if(prev_time && prev_time - cur_time > POV_SCENE_GAP)
 			if(have_block)
 				. += "</div>"
-			. += "<div style='text-align:center; color:#8a8a8a; font-size:11px; padding:3px;'>&#8212;&#8212; [DisplayTimeText(prev_time - cur_time, 1)] apart &#8212;&#8212;</div>"
+			. += "<div class='pov-gap' style='text-align:center; color:#8a8a8a; font-size:11px; padding:3px;'>&#8212;&#8212; [DisplayTimeText(prev_time - cur_time, 1)] apart &#8212;&#8212;</div>"
 			have_block = FALSE
 			last_place = null // time passed, so the scene after the break restates where it happens
 		prev_time = cur_time
@@ -644,21 +675,30 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 
 		// raw key shape: "\[YYYY-MM-DD hh:mm:ss\] who where (LOG #n)", built in log_message()
 		var/full_key = log_normalize_html(raw_key)
-		var/message = pov_row_message(wrapper, is_receipt, row_other)
+		var/message = "<span class='log-message'>[row_marks][pov_row_message(wrapper, is_receipt, row_other)]</span>"
+		// Keep the event's own identity, even if its actor has since changed bodies.
+		var/event_key = pov_key_with_ckey_spans(raw_key)
 		var/line
 		var/place_line = ""
 		if(focused)
-			line = "<b>[pov_key_with_ckey_spans(raw_key)]</b><br>[row_marks][message]"
+			line = "<b class='log-key'>[event_key]</b><br>[message]"
 		else
 			var/place = pov_entry_place(raw_key)
 			if(place != last_place)
 				last_place = place
 				place_line = "<div class='[block_class] row plc' style='[row_style] color:#8a8a8a; font-size:12px; padding:1px 5px;'>[place]</div>"
-			line = "<font color='#8a8a8a'>[copytext(raw_key, 13, 21)]</font> [row_marks][message]"
+			line = "<span class='log-key' hidden>[event_key]</span><font color='#8a8a8a'>[copytext(raw_key, 13, 21)]</font> [message]"
 		if(!isnull(witnesses))
-			line += pov_witness_html(witnesses, "pov[index]")
+			line += "<span class='log-witnesses'>[pov_witness_html(witnesses, "pov[index]")]</span>"
 
 		var/kind_token = pov_row_kind_token(wrapper, is_attack)
+		var/kind_label = "Other"
+		if(is_attack)
+			kind_label = "Attack"
+		else if(wrapper["kind"] == LOG_WHISPER)
+			kind_label = "Whisper"
+		else if(kind_token == " cht")
+			kind_label = (wrapper["kind"] == LOG_EMOTE || log_entry_field(stored, "color") == SEEN_COLOR_EMOTE) ? "Emote" : "Say"
 		var/row_dim = pov_row_fade(glyph, actor, is_attack, subject_ckey, row_target)
 		var/recipient = (row_other && row_other != subject_ckey && "a[row_other]" != block_class) ? " t[row_other]" : ""
 		var/focus = (focus_href && !((index - 1) % POV_FOCUS_LINK_EVERY)) ? " <a href='[focus_href];pov_focus=1;page_len=[POV_FOCUS_PAGE_LEN];pov_tail=[total_entries - index]'>&raquo;</a>" : ""
@@ -675,7 +715,7 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 		if(place_line)
 			. += place_line
 		// class tokens drive the browser side, see the contract in pov_highlight_script
-		. += "<div class='[block_class] row[recipient][row_dim ? " dim" : ""][kind_token]' style='[row_style] [row_dim][actor ? "" : "font-size:15px; "]padding:1px 5px;' title='[pov_safe_label(full_key)]'>[line][focus]</div>"
+		. += "<div class='[block_class] row[recipient][row_dim ? " dim" : ""][kind_token]' data-kind='[kind_label]' style='[row_style] [row_dim][actor ? "" : "font-size:15px; "]padding:1px 5px;' title='[pov_safe_label(full_key)]'>[line][focus]</div>"
 	if(have_block)
 		. += "</div>"
 
@@ -704,13 +744,13 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 	// one colour over the lot, prefix included. A tint outranks the stored colour
 	var/color = wrapper["tint"] || log_entry_field(stored, "color")
 	var/prefix = kind_prefixes["[wrapper["kind"]]"] || ""
-	var/text = log_entry_raw_text(stored)
+	var/text = "<span class='log-prose'>[pov_mask_prose_ckey(log_entry_raw_text(stored), prose_ckey)]</span>"
 	if(pov_row_is_seen_speech(wrapper, stored))
 		text = "\"[text]\""
 	var/message = log_entry_colored("[prefix][text]", color)
 	if(is_receipt)
 		message = "<i>[message]</i>"
-	return pov_mask_prose_ckey(message, prose_ckey)
+	return message
 
 /// Witnessed rows carry no kind of their own, so the colour is what names them. Harm is excluded first:
 /// log_combat stamps a receipt the same orange, and the colour alone would put a hit taken off screen in
@@ -745,17 +785,36 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 		return "opacity:0.6;filter:alpha(opacity=60); "
 	return ""
 
-/// Combat prose embeds one key_name, and the row already stores whose ckey it is. Exact match, no guessing
+/// Some actions embed key_name() without combat metadata. Only mark exact registered
+/// names ending at the slash. Multiple names and disconnected players can occur on one line.
 /proc/pov_mask_prose_ckey(message, prose_ckey)
-	var/prose_key = prose_ckey ? GLOB.pov_player_keys[prose_ckey] : null
-	if(!prose_key)
+	var/slash = findtext(message, "/(")
+	if(!slash)
 		return message
-	// a DC suffix can sit between the key and the slash
-	var/key_pos = findtextEx(message, "[prose_key]/(") || findtextEx(message, "[prose_key]\[DC\]/(")
-	if(!key_pos)
-		return message
-	var/slash_pos = findtext(message, "/(", key_pos)
-	return copytext(message, 1, key_pos) + pov_ckey_spans(copytext(message, key_pos, slash_pos + 1)) + copytext(message, slash_pos + 1)
+	var/expected = prose_ckey ? GLOB.pov_player_keys[prose_ckey] : null
+	var/list/parts = list()
+	var/start = 1
+	while(slash)
+		var/key_end = slash
+		if(slash >= 5 && copytext(message, slash - 4, slash) == "\[DC\]")
+			key_end -= 4
+		var/key_start = 0
+		// Prefer the longest exact name, never a suffix of another word. Limit
+		// the lookback on arbitrary prose, allowing the full known combat key.
+		for(var/candidate_start in max(start, key_end - max(32, length(expected))) to key_end - 1)
+			if(candidate_start > start && findtext("abcdefghijklmnopqrstuvwxyz0123456789_-.", copytext(message, candidate_start - 1, candidate_start)))
+				continue
+			var/candidate = copytext(message, candidate_start, key_end)
+			if(candidate == expected || GLOB.pov_player_keys[ckey(candidate)] == candidate)
+				key_start = candidate_start
+				break
+		if(key_start)
+			parts += copytext(message, start, key_start)
+			parts += pov_ckey_spans(copytext(message, key_start, slash + 1))
+			start = slash + 1
+		slash = findtext(message, "/(", slash + 2)
+	parts += copytext(message, start)
+	return parts.Join()
 
 /// The two halves of the hide ckeys toggle: the "key/" shown normally, a * player marker in its place when hidden
 /proc/pov_ckey_spans(key_part)
@@ -765,6 +824,9 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 /// The * marker means player, so key_name's keyless placeholders must never earn one
 /proc/pov_name_with_ckey_spans(name_text)
 	var/split = findtext(name_text, "/(")
+	// A disconnected actor's roster entry can be just the account and a DC suffix.
+	if(!split && (findtext(name_text, "\[DC\]") || GLOB.pov_player_keys[ckey(name_text)]))
+		return pov_ckey_spans(name_text)
 	if(!split || copytext(name_text, 1, split) == "*no key*" || copytext(name_text, 1, split) == "*null*")
 		return log_normalize_html(name_text)
 	return "[pov_ckey_spans(copytext(name_text, 1, split + 1))][log_normalize_html(copytext(name_text, split + 1))]"
@@ -773,7 +835,8 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 /proc/pov_key_with_ckey_spans(raw_key)
 	var/split = findtext(raw_key, "/(")
 	if(!split || split < 23)
-		return log_normalize_html(raw_key)
+		// A missing character name leaves no safe boundary between account and location.
+		return "[log_normalize_html(copytext(raw_key, 1, 23))][pov_ckey_spans(copytext(raw_key, 23))]"
 	var/key_part = copytext(raw_key, 23, split)
 	if(key_part == "*no key*" || key_part == "*null*")
 		return log_normalize_html(raw_key)
@@ -864,6 +927,14 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 	}
 	// one pass for both jobs: colouring and filtering need the same class read and the same match. Writes are value
 	// guarded, and nothing here inserts or removes nodes, which is what keeps the browser control happy
+	// Titles and highlight labels are plain strings, so the ck/ckh spans cannot mask them.
+	function povMaskedName(label, fallback){
+		var split = label.indexOf('/(');
+		if(split < 0) return fallback;
+		var account = label.substring(0, split);
+		if(account == '*no key*' || account == '*null*') return label;
+		return '*' + label.substring(split + 1);
+	}
 	function povApply(){
 		var patterns = \[\];
 		for(var row_class in povLit){
@@ -907,6 +978,14 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 			var want_bg = match ? povBg(match, acting) : (is_subject_row ? '#000000' : '#1e1e1e');
 			if(cell.style.backgroundColor != want_bg){ cell.style.backgroundColor = want_bg; }
 			if(!is_row) continue;
+			if(hide_ck && cell.title && !cell.fullLogTitle){
+				cell.fullLogTitle = cell.title;
+				// The first 22 characters are the timestamp and its trailing space.
+				cell.title = cell.title.substring(0, 22) + povMaskedName(cell.title.substring(22), '*');
+			} else if(!hide_ck && cell.fullLogTitle){
+				cell.title = cell.fullLogTitle;
+				cell.fullLogTitle = null;
+			}
 			// headers are never hidden: they stay as proof of who else was there, with their name and pivot still live
 			var hide = (hide_dim && classes.indexOf(' dim ') >= 0)
 				|| (hide_atk && classes.indexOf(' atk ') >= 0)
@@ -933,14 +1012,20 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 			var warn = visible_rows == 0 ? ' every row on this page is filtered out' : '';
 			if(msg.innerHTML != warn){ msg.innerHTML = warn; }
 		}
+		if(window.logVisibilityChanged) window.logVisibilityChanged();
 	}
 	function povChips(){
 		var chip_box = document.getElementById('povchips');
 		if(!chip_box) return;
 		var html = '';
+		var hide_ck = document.getElementById('povhck').checked;
+		var chip_number = 0;
 		for(var row_class in povLit){
+			chip_number++;
+			var label = povLit\[row_class\];
+			if(hide_ck) label = povMaskedName(label, 'Highlight ' + chip_number);
 			// the class rides in the id, so the handler reads it back rather than nesting another layer of quotes
-			html += '<span id="chip_' + row_class + '" onclick="povHL(this.id.substring(5))" style="color:#7fb2d9; text-decoration:underline; margin-right:6px;">' + povLit\[row_class\] + ' &times;</span>';
+			html += '<span id="chip_' + row_class + '" onclick="povHL(this.id.substring(5))" style="color:#7fb2d9; text-decoration:underline; margin-right:6px;">' + label + ' &times;</span>';
 		}
 		chip_box.innerHTML = html ? 'Highlighted: ' + html : '';
 	}
@@ -975,6 +1060,7 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 	// only a click pings. The restore pass and highlight changes call povApply directly, or they would ping back on load
 	function povFilterSet(){
 		povApply();
+		povChips();
 		var boxes = povBoxes();
 		var state = '';
 		for(var box_index = 0; box_index < boxes.length; box_index++){ state += boxes\[box_index\].checked ? '1' : '0'; }
@@ -1081,32 +1167,78 @@ GLOBAL_LIST_EMPTY(pov_player_keys)
 	var/toggle = "<span style='color:#7fb2d9; text-decoration:underline;' onclick=\"var e=document.getElementById('[element_id]');e.style.display=(e.style.display=='none')?'inline':'none';\">(+[length(shown)])</span>"
 	return " (<font color='[SEEN_LOG_WITNESS_COLOR]'>Witnesses: [toggle]<span id='[element_id]' style='display:none'> [shown.Join(", ")]</span></font>)"
 
-/// One row of log tabs. The mob row omits OOC, which only ever exists on a client record
-/proc/individual_logging_panel_row(mob/M, log_src, source, ntype, include_ooc)
+/// Client follows the account across mobs. Mob follows this body across owners.
+/proc/individual_log_header(mob/subject, source, selected_type)
 	var/static/list/tabs = list(
-		"[INDIVIDUAL_ATTACK_LOG]" = "Attack Log",
-		"[INDIVIDUAL_SAY_LOG]" = "Say Log",
-		"[INDIVIDUAL_EMOTE_LOG]" = "Emote Log",
-		"[INDIVIDUAL_COMMS_LOG]" = "Comms Log",
-		"[INDIVIDUAL_OOC_LOG]" = "OOC Log",
-		"[INDIVIDUAL_LOOC_LOG]" = "LOOC Log",
-		"[INDIVIDUAL_SEEN_LOG]" = "Seen By Log",
-		"[INDIVIDUAL_POV_LOG]" = "POV Log",
-		"[INDIVIDUAL_SHOW_ALL_LOG]" = "Show All",
+		"[INDIVIDUAL_SHOW_ALL_LOG]" = "Combined",
+		"[INDIVIDUAL_ATTACK_LOG]" = "Attack",
+		"[INDIVIDUAL_SAY_LOG]" = "Say",
+		"[INDIVIDUAL_EMOTE_LOG]" = "Emote",
+		"[INDIVIDUAL_COMMS_LOG]" = "Comms",
+		"[INDIVIDUAL_OOC_LOG]" = "OOC",
+		"[INDIVIDUAL_LOOC_LOG]" = "LOOC",
+		"[INDIVIDUAL_SEEN_LOG]" = "Seen By",
+		"[INDIVIDUAL_POV_LOG]" = "POV",
 	)
-	var/list/links = list()
-	for(var/log_type in tabs)
-		var/ntab = text2num(log_type)
-		if(ntab == INDIVIDUAL_OOC_LOG && !include_ooc)
+	var/base_href = "?_src_=holder;[HrefToken()];individuallog=[REF(subject)]"
+	var/list/header = list("<div id='log-header'><div id='log-source'>")
+	if(subject.client)
+		header += individual_log_link(base_href, LOGSRC_CLIENT, selected_type, "Client", source == LOGSRC_CLIENT)
+	else
+		header += "No client attached "
+	var/mob_type = selected_type == INDIVIDUAL_OOC_LOG ? INDIVIDUAL_SHOW_ALL_LOG : selected_type
+	header += individual_log_link(base_href, LOGSRC_MOB, mob_type, "Mob", source == LOGSRC_MOB)
+	// Do not put a permanent account name above the POV's hide-ckeys control.
+	var/subject_label = (selected_type & INDIVIDUAL_POV_LOG) ? subject.name : key_name(subject)
+	header += "</div><div id='log-title'>Individual Logs<span id='log-subject'>[log_normalize_html(subject_label)]</span></div><div id='log-tabs'>"
+	for(var/tab_key in tabs)
+		var/tab_type = text2num(tab_key)
+		if(tab_type == INDIVIDUAL_OOC_LOG && source == LOGSRC_MOB)
 			continue
-		links += individual_logging_panel_link(M, ntab, log_src, tabs[log_type], source, ntype)
-	return "<center>[links.Join(" | ")]</center>"
+		header += individual_log_link(base_href, source, tab_type, tabs[tab_key], selected_type == tab_type)
+	header += "</div>"
+	if(!(selected_type & INDIVIDUAL_POV_LOG))
+		header += {"
+			<div id='log-tools'>
+				<input type='text' id='log-search' placeholder='Search this view' aria-label='Search this view'>
+				<input type='text' id='log-highlight' placeholder='Highlight text' aria-label='Highlight matching entries'>
+				<label>From <input type='text' id='log-from' placeholder='HH:MM' maxlength='8'></label>
+				<label>To <input type='text' id='log-to' placeholder='HH:MM' maxlength='8'></label>
+				<button id='log-sort'>Newest first &#8595;</button>
+				<button id='log-clear'>Clear</button>
+			</div>
+			<div id='log-status' role='status'><span id='log-count'></span><span id='log-hint'>[selected_type == INDIVIDUAL_SHOW_ALL_LOG ? "LOOC, Seen By and POV have separate tabs." : ""]</span></div>
+		"}
+	header += {"
+		<div id='log-copy-tools' hidden>
+			<div class='log-bar'>
+				<button id='log-compact' aria-pressed='false'>Compact view</button>
+				<button id='log-copy-mode' aria-pressed='false'>Copy mode</button>
+				<label>Format <select id='log-format'>
+					<option value='compact'>Compact</option>
+					<option value='detailed'>Detailed</option>
+					<option value='raw'>Raw</option>
+				</select></label>
+				<label><input type='checkbox' id='log-chronological'> Oldest first</label>
+				<button id='log-copy-results'>Copy results</button>
+			</div>
+			<div class='log-bar' id='log-selection' hidden>
+				<label><input id='log-select-all' type='checkbox'> Select all visible</label>
+				<span id='log-selection-count' aria-live='polite'></span>
+				<span>Shift-click to select a range</span>
+				<button id='log-copy-selected' disabled>Copy selected</button>
+			</div>
+			<div id='log-raw-note' hidden>Raw includes collapsed witness lists.</div>
+			<div id='log-copy-status' role='status'></div>
+			<textarea id='log-copy-fallback' aria-label='Selected log text' rows='3' readonly hidden></textarea>
+		</div>
+	"}
+	header += "</div>"
+	return header.Join()
 
-/proc/individual_logging_panel_link(mob/M, log_type, log_src, label, selected_src, selected_type)
-	var/slabel = label
-	if(selected_type == log_type && selected_src == log_src)
-		slabel = "<b>\[[label]\]</b>"
-	return "<a href='?_src_=holder;[HrefToken()];individuallog=[REF(M)];log_type=[log_type];log_src=[log_src]'>[slabel]</a>"
+/proc/individual_log_link(base_href, source, log_type, label, selected)
+	var/state = selected ? " class='selected' aria-current='true'" : ""
+	return "<a[state] href='[base_href];log_type=[log_type];log_src=[source]'>[label]</a>"
 
 #undef POV_LOG_PAGE_LEN
 #undef POV_LOG_COOLDOWN

@@ -15,6 +15,7 @@
 	var/flavortext
 	var/ooc_notes
 	var/roleplay_ad
+	var/roleplay_ad_tags = 0
 	var/ooc_extra
 	var/ooc_extra_img
 	var/ooc_extra_img_link
@@ -70,14 +71,17 @@
 		var/value
 		file[field] >> value
 		vars[field] = istext(value) ? value : null
+	roleplay_ad_tags = read_roleplay_tags(file, "roleplay_ad_tags", roleplay_ad)
 
 /datum/champion_profile/proc/write_profile(savefile/file)
 	WRITE_FILE(file["champion_profile_version"], 1)
 	save_gallery_images(file, src, "")
 	for(var/field in text_fields())
 		WRITE_FILE(file[field], vars[field])
+	WRITE_FILE(file["roleplay_ad_tags"], roleplay_ad_tags)
 
 /datum/champion_profile/proc/seed_from_character(datum/preferences/prefs)
+	roleplay_ad_tags = prefs.roleplay_ad_tags
 	for(var/field in text_fields() + gallery_value_fields() + list("gallery_alternates", "card_backgrounds", "art_view_settings", "artwork_defaults", "ooc_extra_img", "nsfw_ooc_extra_img"))
 		var/value = prefs.vars[field]
 		vars[field] = islist(value) ? deepCopyList(value) : value
@@ -101,6 +105,7 @@
 	character.img_gallery = img_gallery.Copy()
 	character.nsfw_img_gallery = nsfw_img_gallery.Copy()
 	character.roleplay_ad = roleplay_ad
+	character.roleplay_ad_tags = roleplay_ad_tags
 
 /datum/preferences/form_customization/proc/get_champion_profile()
 	if(!champion_profile)
@@ -191,19 +196,33 @@
 	var/prompt = "Edit [label]. Leave it blank to clear."
 	if(action == "ooc_extra")
 		prompt = "Enter a direct HTTPS link to an MP3. Leave it blank to remove the song."
-	else if(action == "roleplay_ad")
+	var/list/ad
+	var/value
+	if(action == "roleplay_ad")
 		prompt = "Your ad posts whenever you take this form. Saving updates your current listing too. Leave blank to clear both. Click a name or View Examine on the board to inspect a character."
-	var/value = tgui_input_text(user, prompt, label, profile.vars[field], max_length = limit, multiline = multiline, encode = FALSE, bigmodal = multiline)
-	if(isnull(value) || !owns_customization(user))
+		ad = prompt_roleplay_ad(user, prompt, label, profile.roleplay_ad, profile.roleplay_ad_tags)
+		if(!ad)
+			return
+		value = ad["text"]
+	else
+		value = tgui_input_text(user, prompt, label, profile.vars[field], max_length = limit, multiline = multiline, encode = FALSE, bigmodal = multiline)
+		if(isnull(value))
+			return
+		value = length(trim(value)) ? copytext_char(value, 1, limit + 1) : null
+	if(!owns_customization(user) || profile != champion_profile)
 		return
-	value = length(trim(value)) ? copytext_char(value, 1, limit + 1) : null
 	var/static/list/song_extensions = list("mp3")
 	if(action == "ooc_extra" && value && !valid_headshot_link(user, value, FALSE, song_extensions))
 		return
 	var/previous_value = profile.vars[field]
+	var/previous_tags = profile.roleplay_ad_tags
 	profile.vars[field] = value
+	if(ad)
+		profile.roleplay_ad_tags = ad["tags"]
 	if(!save_character())
 		profile.vars[field] = previous_value
+		if(ad)
+			profile.roleplay_ad_tags = previous_tags
 		to_chat(user, span_warning("Could not save [label]."))
 		return
 	if(action == "roleplay_ad" && ishuman(user))
@@ -211,6 +230,7 @@
 		var/mob/living/carbon/human/owner = gallery_form == GALLERY_FORM_WEREWOLF ? actor : actor.get_shapeshift_owner()
 		if(owner && owner.roleplay_ad_form == gallery_form && owner.roleplay_ad_slot == default_slot && owner.roleplay_ad_owner == user.ckey)
 			owner.roleplay_ad = profile.roleplay_ad
+			owner.roleplay_ad_tags = profile.roleplay_ad_tags
 			owner.publish_roleplay_ad()
 	log_game("[user] changed [gallery_form] profile field [field].")
 	account_preferences.refresh_character_gallery(values_changed = FALSE)

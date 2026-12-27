@@ -249,16 +249,16 @@
 	return throw_at(target, jump_range, 1, src, FALSE, FALSE, landing, MOVE_FORCE_STRONG, FALSE, TRUE)
 
 /mob/living/proc/jump_to_land(atom/target, jump_range, turf/jump_start)
-	var/datum/callback/landing = CALLBACK(src, PROC_REF(check_campfire_landing), jump_start)
+	var/datum/callback/landing = CALLBACK(src, PROC_REF(check_fire_landing), jump_start)
 	if(!jump_throw(target, jump_range, landing))
 		qdel(landing)
-		check_campfire_landing(jump_start)
+		check_fire_landing(jump_start)
 
-/mob/living/proc/check_campfire_landing(turf/jump_start)
+/mob/living/proc/check_fire_landing(turf/jump_start)
 	if(!isturf(loc) || loc == jump_start)
 		return
-	for(var/obj/machinery/light/rogue/campfire/fire in loc)
-		if(fire.on && fire.crossfire)
+	for(var/obj/machinery/light/rogue/fire in loc)
+		if(fire.on && fire.crossfire && fire.is_jumpable_fire())
 			fire_act(1, 5)
 
 /mob/living/proc/get_jump_range()

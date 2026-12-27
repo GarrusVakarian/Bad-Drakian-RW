@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/kick_cage
+	passive_target_parts = SEX_PART_GROIN
 	name = "Kick their chastity cage"
 	check_same_tile = FALSE
 	category = SEX_CATEGORY_HANDS

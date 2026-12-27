@@ -1,0 +1,7 @@
+{
+	"map_name": "Forsaken Lair",
+	"tracking_name": "the Forsaken Lair",
+	"map_path": "map_files/otherz",
+	"map_file": "forsaken_lair.dmm",
+	"traits": [{"Name": "forsaken_lair", "Up": true}, {"Down": true}]
+}

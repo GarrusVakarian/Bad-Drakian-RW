@@ -2,14 +2,20 @@
 /datum/unit_test/familiar_player_types/Run()
 	var/turf/spawn_at = run_loc_floor_bottom_left
 	var/mob/living/carbon/human/summoner = allocate(/mob/living/carbon/human/consistent, spawn_at)
+	var/list/assigned_species = list()
 
 	for(var/familiar_name in GLOB.familiar_types)
 		var/animal_type = GLOB.familiar_types[familiar_name]
-		var/player_type = GLOB.familiar_player_types[animal_type]
+		var/mob/living/carbon/human/species/familiar/player_type = GLOB.familiar_player_types[animal_type]
 		TEST_ASSERT(ispath(player_type, /mob/living/carbon/human/species/familiar), "[familiar_name] has no player-controlled counterpart")
 
+		var/expected_species = initial(player_type.race)
+		TEST_ASSERT(ispath(expected_species, /datum/species/familiar), "[familiar_name] has no dedicated species")
+		TEST_ASSERT(!(expected_species in assigned_species), "[familiar_name] shares its species with another familiar")
+		assigned_species += expected_species
+
 		var/mob/living/carbon/human/species/familiar/familiar_mob = allocate(player_type, spawn_at)
-		TEST_ASSERT_EQUAL(familiar_mob.dna.species.type, /datum/species/familiar, "[familiar_name] has the wrong species")
+		TEST_ASSERT_EQUAL(familiar_mob.dna.species.type, expected_species, "[familiar_name] has the wrong species")
 		TEST_ASSERT(familiar_mob.familiar_icon_state, "[familiar_name] has no icon state")
 		TEST_ASSERT_EQUAL(familiar_mob.icon_state, familiar_mob.familiar_icon_state, "[familiar_name] did not render its sprite")
 		for(var/spell_path in familiar_mob.inherent_spell)
@@ -148,8 +154,11 @@
 	var/obj/item/rogueweapon/woodstaff/planar/staff = allocate(/obj/item/rogueweapon/woodstaff/planar, spawn_at)
 	TEST_ASSERT(warden.enter_planar_shell(staff), "Staff transformation failed")
 	TEST_ASSERT_EQUAL(warden.loc, staff, "Familiar did not enter staff")
+	TEST_ASSERT_EQUAL(warden.get_chat_z(), spawn_at.z, "Staff form lost its chat floor")
 	staff.forceMove(carrier)
+	TEST_ASSERT_EQUAL(warden.local_chat_origin(), get_turf(carrier), "Carried staff chat did not follow its holder")
 	qdel(staff)
+	TEST_ASSERT_NULL(warden.overhead_indicator_anchor, "Staff deletion left a chat anchor")
 	TEST_ASSERT_EQUAL(warden.loc, get_turf(carrier), "Familiar did not emerge at the staff's carrier")
 	TEST_ASSERT_NULL(warden.planar_shell, "Staff deletion left a shell reference")
 	TEST_ASSERT(!(warden.status_flags & GODMODE), "Staff deletion left the familiar invulnerable")
@@ -168,6 +177,11 @@
 	TEST_ASSERT(QDELETED(displaced_staff), "Forcibly moving out of a shell left the shell behind")
 	TEST_ASSERT_NULL(warden.planar_shell, "Forcibly moving out left a shell reference")
 	TEST_ASSERT_EQUAL(warden.loc, spawn_at, "Shell cleanup moved a familiar that had already escaped")
+
+	var/obj/item/rogueweapon/woodstaff/planar/final_staff = allocate(/obj/item/rogueweapon/woodstaff/planar, spawn_at)
+	TEST_ASSERT_EQUAL(warden.enter_planar_shell(final_staff), TRUE, "Final staff transformation failed")
+	qdel(warden)
+	TEST_ASSERT(QDELETED(final_staff), "Deleting a transformed familiar left its shell behind")
 
 /datum/unit_test/planar_familiar_consume/Run()
 	var/turf/spawn_at = run_loc_floor_bottom_left

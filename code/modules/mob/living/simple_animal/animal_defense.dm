@@ -194,6 +194,9 @@
 			if(user.loc == target.loc)
 				return FALSE
 			else
+				if(istype(target, /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering))
+					var/datum/status_effect/debuff/deadite_grace/grace = target.has_status_effect(/datum/status_effect/debuff/deadite_grace)
+					grace?.end_on_player_attack(user)
 				user.do_attack_animation(target, ATTACK_EFFECT_DISARM)
 				playsound(target, 'sound/combat/shove.ogg', 100, TRUE, -1)
 
@@ -302,20 +305,24 @@
 	playsound(user.loc, "smallslash", 100, FALSE, -1)
 	user.next_attack_msg.Cut()
 	if(stat == DEAD)
+		var/werewolf = istype(user, /mob/living/carbon/human/species/werewolf)
+		if(!user.mind || (!werewolf && !istype(user, /mob/living/carbon/human/species/wildshape/volf)))
+			if(ishuman(user))
+				start_butchering(user, by_bite = TRUE)
+			return
 		if(user.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder))
 			to_chat(user, span_notice("My power is weakened, I cannot heal!"))
 			return
-		if(user.mind && istype(user, /mob/living/carbon/human/species/werewolf))
+		if(werewolf)
 			visible_message(span_danger("The werewolf ravenously consumes the [src]!"))
-			to_chat(src, span_warning("I feed on succulent flesh. I feel reinvigorated."))
+			to_chat(user, span_warning("I feed on succulent flesh. I feel reinvigorated."))
 			user.reagents.add_reagent(/datum/reagent/medicine/healthpot, 30)
 			user.reagents.add_reagent(/datum/reagent/consumable/nutriment, NUTRITION_MEAL_AND_QUARTER)
-			gib()
-		if(user.mind && istype(user, /mob/living/carbon/human/species/wildshape/volf))
+		else
 			visible_message(span_danger("The volf ravenously consumes the [src]!"))
-			to_chat(src, span_warning("I feed on succulent flesh. I feel satiated."))
+			to_chat(user, span_warning("I feed on succulent flesh. I feel satiated."))
 			user.reagents.add_reagent(/datum/reagent/consumable/nutriment, 15)
-			gib()
+		gib()
 		return
 	var/hitlim = simple_limb_hit(user.zone_selected)
 	var/armor = run_armor_check(null, "stab", armor_penetration = 0, damage = damage)
@@ -349,6 +356,9 @@
 		to_chat(user, span_warning("I'm too close to get a good kick in."))
 		return FALSE
 	else
+		if(istype(target, /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering))
+			var/datum/status_effect/debuff/deadite_grace/grace = target.has_status_effect(/datum/status_effect/debuff/deadite_grace)
+			grace?.end_on_player_attack(user)
 		user.do_attack_animation(target, ATTACK_EFFECT_DISARM)
 		playsound(target, 'sound/combat/hits/kick/kick.ogg', 100, TRUE, -1)
 

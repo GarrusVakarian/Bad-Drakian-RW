@@ -269,6 +269,7 @@
 		user.changeNext_move(2 SECONDS)
 		src.Immobilize(1 SECONDS)
 		src.changeNext_move(1 SECONDS)
+		return
 
 	if(!instant)
 		var/sound_to_play = 'sound/foley/grab.ogg'

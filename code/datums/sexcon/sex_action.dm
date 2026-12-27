@@ -51,6 +51,9 @@
 	/// Contact not already described by the access checks.
 	var/reserve_user = SEX_PART_NULL
 	var/reserve_target = SEX_PART_NULL
+	/// Contact that needs access but does not occupy the part. Either side can be passive.
+	var/passive_user_parts = SEX_PART_NULL
+	var/passive_target_parts = SEX_PART_NULL
 
 /datum/sex_action/proc/get_panel_item(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return null

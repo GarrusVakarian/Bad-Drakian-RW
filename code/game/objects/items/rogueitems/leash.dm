@@ -90,7 +90,7 @@
 	equip_sound = 'sound/foley/equip/rummaging-01.ogg'
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	throw_range = 4
-	slot_flags = ITEM_SLOT_HIP|ITEM_SLOT_POCKET //Stop adding item_slot_belt, item_slot_belt is only compatable with inventory storage items and runtimes and breaks when used with anything else.
+	slot_flags = ITEM_SLOT_HIP|ITEM_SLOT_POCKET|ITEM_SLOT_WRISTS // ITEM_SLOT_BELT is reserved for storage items.
 	force = 1
 	throwforce = 1
 	w_class = WEIGHT_CLASS_SMALL
@@ -307,22 +307,22 @@
 		return
 	if(!leash_pet) //If there is no pet, don't do this
 		return
-	if(leash_pet.is_holding(src) || leash_pet.get_item_by_slot(ITEM_SLOT_HIP) == src) //If the pet is holding the leash, don't do this
+	if(!isturf(loc)) // Only a loose leash should trail on the ground.
 		return
 
 	//If the pet gets too far away, we get tugged to them.
 	addtimer(CALLBACK(src, PROC_REF(after_freepet_move)), 0.1 SECONDS, TIMER_UNIQUE) //A short timer so the leash trails behind us.
 
 /obj/item/leash/proc/after_freepet_move()
-	if(!leash_pet)
+	if(!leash_pet || leash_master || !isturf(loc))
 		return
 
 	for(var/i in 2 to get_dist(src, leash_pet)) // Move us to a minimum of 1 tiles away from the pet, so we trail behind them.
 		step_towards(src, leash_pet)
 
 	sleep(1)
-	//Just to prevent error messages
-	if(!leash_pet)
+	// Someone may have picked up the leash during the delay.
+	if(!leash_pet || leash_master || !isturf(loc))
 		return
 	if(get_dist(src, leash_pet) > 5)
 		var/leash_break_message = "The leash snapped free from [leash_pet]!"
@@ -350,10 +350,8 @@
 
 /obj/item/leash/proc/drop_effects(mob/user, silent)
 	SIGNAL_HANDLER
-	if(leash_master == user)
-		if(leash_master.is_holding(src) || leash_master.get_item_by_slot(ITEM_SLOT_HIP) == src)
-			return  //Dom still has the leash as it turns out. Cancel the proc.
-	if(!leash_pet)
+	// Moving between hands and worn slots also triggers dropped().
+	if(!leash_pet || loc == user || (leash_master && leash_master != user))
 		return
 	user.visible_message(span_notice("\The [user] drops \the [src]."), span_notice("You drop \the [src]."))
 	//DOM HAS DROPPED LEASH. PET IS FREE. SCP HAS BREACHED CONTAINMENT.
@@ -373,7 +371,7 @@
 	addtimer(CALLBACK(src, PROC_REF(equip_effects), user), 2)
 
 /obj/item/leash/proc/equip_effects(mob/user)
-	if(!leash_pet)
+	if(!leash_pet || QDELETED(user) || loc != user)
 		return
 	if(leash_master == user)
 		return // Don't double-register.

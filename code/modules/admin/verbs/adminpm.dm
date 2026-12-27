@@ -61,6 +61,47 @@
 		return
 	cmd_admin_pm(whom, msg)
 
+/datum/browser/modal/admin_pm
+	no_close_movement = TRUE
+	var/client/sender
+
+/datum/browser/modal/admin_pm/New(client/admin, recipient_name)
+	var/static/next_id = 0
+	..(admin.mob, "adminpm[++next_id]", "Private message to [recipient_name].", Timeout = 0)
+	sender = admin
+
+/datum/browser/modal/admin_pm/proc/compose()
+	winclone(sender, "admin_pm_editor", window_id)
+	winset(sender, "[window_id].pm_ok", "command=\".admin-pm-choice 1 [window_id]\"")
+	winset(sender, "[window_id].pm_silent", "command=\".admin-pm-choice 2 [window_id]\"")
+	winset(sender, "[window_id].pm_cancel", "command=\".admin-pm-choice 0 [window_id]\"")
+	winset(sender, window_id, list("title" = title, "on-close" = ".admin-pm-choice 0 [window_id]", "is-visible" = "true"))
+	winset(sender, "[window_id].pm_message", "focus=true")
+	opentime = world.time
+	wait()
+	if(sender?.holder && selectedbutton)
+		. = winget(sender, "[window_id].pm_message", "text")
+	close()
+
+/datum/browser/modal/admin_pm/close()
+	opentime = 0
+	if(sender)
+		winset(sender, window_id, "parent=none")
+		sender = null
+
+/client/verb/admin_pm_choice(choice as num, editor_id as text)
+	set hidden = TRUE
+	set name = ".admin-pm-choice"
+
+	for(var/datum/browser/modal/admin_pm/editor in waiting_browser_modals)
+		if(editor.window_id != editor_id || !editor.opentime || editor.selectedbutton)
+			continue
+		if(holder && (choice == 1 || choice == 2))
+			editor.selectedbutton = choice
+		else
+			editor.close()
+		return
+
 //takes input from cmd_admin_pm_context, cmd_admin_pm_panel or /client/Topic and sends them a PM.
 //Fetching a message if needed. src is the sender and C is the target client
 /client/proc/cmd_admin_pm(whom, msg)
@@ -75,6 +116,7 @@
 
 	var/datum/admin_help/reply_ticket = current_ticket
 	var/client/recipient
+	var/silent_pm = FALSE
 	var/irc = 0
 	if(istext(whom))
 		if(cmptext(copytext(whom,1,2),"@"))
@@ -114,9 +156,16 @@
 					to_chat(src, span_notice("That administrator is offline. Reply through View Ticket."))
 				return
 
-		//get message text, limit it's length.and clean/escape html
 		if(!msg)
-			msg = input(src,"Message:", "Private message to [recipient.holder?.fakekey ? "an Administrator" : key_name(recipient, 0, 0)].") as message|null
+			if(holder && !recipient.holder)
+				var/datum/browser/modal/admin_pm/editor = new(src, key_name(recipient, 0, 0))
+				msg = editor.compose()
+				silent_pm = editor.selectedbutton == 2
+				qdel(editor)
+				if(!src || !holder)
+					return
+			else
+				msg = input(src,"Message:", "Private message to [recipient.holder?.fakekey ? "an Administrator" : key_name(recipient, 0, 0)].") as message|null
 			msg = trim(msg)
 			if(!msg)
 				return
@@ -197,8 +246,8 @@
 
 			admin_ticket_log(recipient, "<font color='purple'>PM From [key_name_admin(src)]: [keywordparsedmsg]</font>")
 
-			//always play non-admin recipients the adminhelp sound
-			SEND_SOUND(recipient, sound('sound/adminhelp.ogg'))
+			if(!silent_pm)
+				SEND_SOUND(recipient, sound('sound/adminhelp.ogg'))
 
 			//AdminPM popup for ApocStation and anybody else who wants to use it. Set it with POPUP_ADMIN_PM in config.txt ~Carn
 			if(!QDELETED(created_ticket) && CONFIG_GET(flag/popup_admin_pm))

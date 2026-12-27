@@ -204,7 +204,7 @@ const readNativeGeometry = async (
   };
 };
 
-const readWindowBounds = async (
+export const readWindowBounds = async (
   id: string,
 ): Promise<WindowBounds | undefined> => {
   const { pos, 'outer-size': outer } =

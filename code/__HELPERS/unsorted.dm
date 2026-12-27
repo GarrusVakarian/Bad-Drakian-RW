@@ -271,7 +271,8 @@ Turf and target are separate in case you want to teleport some distance from a t
 
 
 //Returns a list of all items of interest with their name
-/proc/getpois(mobs_only=0,skip_mindless=0,team=null)
+// Use weak targets for prompts that may stay open after a target disappears.
+/proc/getpois(mobs_only=0,skip_mindless=0,team=null,weak_targets=FALSE)
 	var/list/mobs = sortmobs()
 	var/list/namecounts = list()
 	var/list/pois = list()
@@ -286,13 +287,13 @@ Turf and target are separate in case you want to teleport some distance from a t
 			name += " \[[M.name]\]"
 		if(M.stat == DEAD)
 			continue
-		pois[name] = M
+		pois[name] = weak_targets ? WEAKREF(M) : M
 
 	if(!mobs_only)
 		for(var/atom/A in GLOB.poi_list)
 			if(!A || !A.loc)
 				continue
-			pois[avoid_assoc_duplicate_keys(A.name, namecounts)] = A
+			pois[avoid_assoc_duplicate_keys(A.name, namecounts)] = weak_targets ? WEAKREF(A) : A
 	pois = sort_list(pois)
 	return pois
 //Orders mobs by type then by name
@@ -305,6 +306,8 @@ Turf and target are separate in case you want to teleport some distance from a t
 	var/types_sort = sortNames(types)
 	for(var/T in types_sort)
 		moblist.Add(types_sort[T])
+	// The shared sorter keeps its last list, even when the next menu has fewer than two choices.
+	types.Cut()
 	return moblist
 
 // Format a power value in W, kW, MW, or GW.

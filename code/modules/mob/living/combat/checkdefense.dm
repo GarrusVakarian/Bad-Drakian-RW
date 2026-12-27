@@ -1,5 +1,5 @@
 /// Checks if a mob being attacked is able to block or dodge an attack
-/mob/living/proc/checkdefense(datum/intent/intenty, mob/living/attacker)
+/mob/living/proc/checkdefense(datum/intent/intenty, mob/living/attacker, obj/item/striker = null)
 	testing("begin defense")
 	if(!intenty || !attacker)
 		CRASH("/mob/living/checkdefense called without passing a intent or attacker.")
@@ -22,9 +22,9 @@
 		if(INTENT_PARRY)
 			return attempt_parry(intenty, attacker)
 		if(INTENT_DODGE)
-			return attempt_dodge(intenty, attacker)
+			return attempt_dodge(intenty, attacker, striker)
 
-/mob/living/simple_animal/checkdefense(datum/intent/intenty, mob/living/attacker)
+/mob/living/simple_animal/checkdefense(datum/intent/intenty, mob/living/attacker, obj/item/striker = null)
 	if(intenty?.type == INTENT_GRAB && tame)
 		return FALSE
 	return ..()

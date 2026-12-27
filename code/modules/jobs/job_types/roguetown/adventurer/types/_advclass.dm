@@ -105,6 +105,7 @@
 	post_equip(H)
 
 	H.advjob = name
+	H.update_flip_verb()
 
 	var/turf/TU = get_turf(H)
 	if(TU)
@@ -200,7 +201,6 @@
 	//OV edit
 	if(isooze(H))
 		H.mind.AddSpell(new /obj/effect/proc_holder/spell/targeted/shapeshift/ooze)
-		H.mind.AddSpell(new /obj/effect/proc_holder/spell/self/oozing)
 	//OV edit end
 
 /*

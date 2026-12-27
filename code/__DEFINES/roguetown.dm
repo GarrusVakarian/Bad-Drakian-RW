@@ -138,6 +138,7 @@ Balloon Alert / Floating Text defines
 	/datum/species/seelie,\
 )
 #define ALL_BUT_BLOODLESS list(\
+	/datum/species/ooze,\
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
 	/datum/species/elf/dark,\
@@ -167,6 +168,7 @@ Balloon Alert / Floating Text defines
 )
 
 #define ALL_BUT_BLOODLESS_DWARF list(\
+	/datum/species/ooze,\
 	/datum/species/human/northern,\
 	/datum/species/human/halfelf,\
 	/datum/species/elf/dark,\
@@ -508,6 +510,9 @@ GLOBAL_LIST_EMPTY(round_join_times)
 #define CTAG_ACOLYTE		"CAT_ACOLYTE"
 #define CTAG_CHURCHLING		"CAT_CHURCHLING"
 #define CTAG_DRUID			"CAT_DRUID"
+#define CTAG_PAINTER		"CAT_PAINTER"
+#define CTAG_DREAMHERALD	"CAT_DREAMHERALD"
+#define CTAG_DREAMMARIS 	"CAT_DREAMMARIS"
 
 #define CTAG_STEWARD		"CAT_STEWARD"
 #define CTAG_CLERK			"CAT_CLERK"

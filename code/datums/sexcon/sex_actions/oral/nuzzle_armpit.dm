@@ -1,4 +1,5 @@
 /datum/sex_action/armpit_nuzzle
+	passive_target_parts = SEX_PART_CHEST
 	name = "Nuzzle their armpit"
 	user_sex_part = SEX_PART_JAWS
 	target_sex_part = SEX_PART_CHEST

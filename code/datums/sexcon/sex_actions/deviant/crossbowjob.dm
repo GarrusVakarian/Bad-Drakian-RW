@@ -1,4 +1,5 @@
 /datum/sex_action/grind_crossbow
+	passive_target_parts = SEX_PART_GROIN
 	reserve_target = SEX_PART_GROIN
 	name = "Grind buttstock against them"
 	check_same_tile = FALSE

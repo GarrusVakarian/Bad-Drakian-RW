@@ -668,19 +668,9 @@ GLOBAL_VAR_INIT(rpg_loot_items, FALSE)
 			inspec += "[percent]% ([floor(eff_currint)])"
 			if(force >= 5) // Durability is rather obvious for non-weapons
 				inspec += " <span class='info'><a href='?src=[REF(src)];explaindurability=1'>{?}</a></span>"
-		if(istype(src, /obj/item/clothing))	//awful
-			var/obj/item/clothing/C = src
-			var/str
-			switch(C.armor_class)
-				if(ARMOR_CLASS_NONE)
-					str = "None"
-				if(ARMOR_CLASS_LIGHT)
-					str = "Light"
-				if(ARMOR_CLASS_MEDIUM)
-					str = "Medium"
-				if(ARMOR_CLASS_HEAVY)
-					str = "Heavy"
-			inspec += "\n<b>ARMOR CLASS:</b> [str]"
+		if(isclothing(src))
+			var/obj/item/clothing/gear = src
+			inspec += "\n<b>ARMOR CLASS:</b> [gear.get_armor_class_text()]"
 
 		var/output = "[inspec.Join()]"
 		if(!usr.client.prefs.no_examine_blocks)

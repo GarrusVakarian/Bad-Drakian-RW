@@ -27,7 +27,7 @@
 	user.visible_message(span_warning("[user] shoves [user.p_their()] cock into [target]'s ear!"), vision_distance = (action_controller.do_subtle_action ? 1 : DEFAULT_MESSAGE_RANGE))
 	playsound(target, list('sound/misc/mat/insert (1).ogg','sound/misc/mat/insert (2).ogg'), 20, TRUE, ignore_walls = FALSE)
 
-/datum/sex_action/aural/proc/apply_force_effects(mob/living/carbon/human/target, force)
+/datum/sex_controller/proc/apply_aural_force_effects(mob/living/carbon/human/target)
 	var/obj/item/organ/ears/ears = target.getorganslot(ORGAN_SLOT_EARS)
 	if(!ears ||  ears.damage_multiplier <= 0)
 		return
@@ -60,7 +60,7 @@
 /datum/sex_action/aural/on_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/callback/still_active, datum/sex_controller/action_controller)
 	if(!both_allow_aural_interactions(user, target))
 		return
-	apply_force_effects(target, action_controller.force)
+	action_controller.apply_aural_force_effects(target)
 	if(!action_controller.do_knot_action)
 		user.sexcon_action_message(action_controller.spanify_force("[user] [action_controller.get_generic_force_adjective()] fucks [target]'s ear."), action_controller = action_controller)
 	else

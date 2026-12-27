@@ -309,7 +309,7 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 
 /obj/structure/englauncher
 	name = "Engineer's Launcher"
-	desc = "A engineering contraption made to launch various objects in the direction its pointed."
+	desc = "A contraption that launches its load when it receives a signal."
 	icon = 'icons/roguetown/misc/engineering_structure.dmi'
 	icon_state = "activator"
 	max_integrity = 45 // so it gets destroyed when used to explode a bomb
@@ -318,7 +318,6 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	anchored = TRUE
 	redstone_structure = TRUE
 	var/obj/item/containment
-	var/obj/item/quiver/ammo // used if the contained item is a bow or crossbow
 	var/datum/intent/used_intent = null //fooling it to think we're a person
 	var/mind = null //fooling it to think we're a person
 	var/firedirection = NORTH //fire direction, we'll start north
@@ -334,6 +333,19 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	var/unlocksound = 'sound/foley/doors/woodlock.ogg'
 	var/rattlesound = 'sound/foley/doors/lockrattle.ogg'
 	var/masterkey = TRUE //if masterkey can open this regardless
+
+/obj/structure/englauncher/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("The launcher needs a signal from a linked lever or pressure plate. It needs no rotational power.")
+	. += span_info("<b>Aim</b> ([dir2text(firedirection)]) - Right-click the launcher while holding an engineering wrench to turn the shot clockwise.")
+	. += span_info("<b>Mode</b> ([spreadmode ? "Spread" : "Single"]) - Put away the wrench and right-click with a hammer to switch modes.")
+	. += span_info("<b>Load</b> - Click the launcher with one of the loads below. Click it with an empty hand to unload before switching.")
+	. += span_info("<b>Quiver</b> - Single fires one shot. Spread fires up to three. Arrows and bolts fan out, but javelins all fly straight ahead. Sling pouches do not fit.")
+	. += span_info("<b>Explosives</b> - Load a bomb or impact grenade, or a bag of them. Each signal throws one. The launcher lights the fuse only on bombs loaded directly. An empty bag drops out.")
+	. += span_info("<b>Liquids and flint</b> - Load an open container with liquid in it. Each shot sprays all the liquid into a cloud ahead. Spread makes a larger cloud. Flint sparks the tile ahead on each signal.")
+	. += span_info("<b>Link</b> - Charge an engineering wrench with a cog. With Journeyman Engineering, use the wrench on a lever or pressure plate, then on the launcher. Activate the trigger to fire, even while locked.")
+	. += span_info("<b>Relink</b> - Use the wrench in hand to clear its memory. A regular wrench allows one trigger per launcher. The Guild Master's Wrench can add more or clear all links by selecting the launcher twice.")
+	. += span_info("<b>Lock</b> - Fit a finished lock, then right-click with its key or keyring to lock the launcher. Left-click with the same key or keyring to unlock it.")
 
 /obj/structure/englauncher/Initialize(mapload)
 	. = ..()
@@ -394,15 +406,15 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	else if(istype(item, /obj/item/rogueweapon/chisel/assembly))
 		to_chat(user, span_warning("You most use both hands to rename the launcher."))
 	playsound(loc, 'sound/misc/keyboard_enter.ogg', 100, FALSE, -1)
+	var/obj/item/load_to_eject = containment
+	if(!load_to_eject)
+		return TRUE
 	sleep(7)
-	if(containment)
-		playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
-		containment.forceMove(get_turf(src))
-		containment = null
-	if(ammo)
-		playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
-		ammo.forceMove(get_turf(src))
-		ammo = null
+	if(QDELETED(src) || locked || QDELETED(load_to_eject) || containment != load_to_eject)
+		return TRUE
+	playsound(src, 'sound/misc/hiss.ogg', 100, FALSE, -1)
+	containment = null
+	load_to_eject.forceMove(get_turf(src))
 	update_icon()
 	return TRUE
 
@@ -478,6 +490,14 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 		return
 	// Reagent containers, bombs, flint, and impact grenades load directly
 	if(!containment && (istype(I, /obj/item/reagent_containers) || istype(I, /obj/item/bomb) || istype(I, /obj/item/impact_grenade) || istype(I, /obj/item/flint)))
+		if(istype(I, /obj/item/reagent_containers))
+			var/obj/item/reagent_containers/container = I
+			if(!container.spillable)
+				to_chat(user, span_warning("The launcher can't spray from this. Use an open container of liquid."))
+				return TRUE
+			if(!(container.reagents?.total_volume > 0))
+				to_chat(user, span_warning("This container is empty. Fill it before loading the launcher."))
+				return TRUE
 		if(!user.transferItemToLoc(I, src))
 			return ..()
 		containment = I
@@ -503,8 +523,13 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 		to_chat(user, span_warning("The launcher can't fire anything out of that bag."))
 		return TRUE
 
-	// Quivers: allow all ammo types including javelins; block only slings
-	if(!ammo && istype(I, /obj/item/quiver))
+	if(istype(I, /obj/item/quiver))
+		if(containment)
+			to_chat(user, span_warning("Unload the launcher before loading a quiver."))
+			return TRUE
+		if(istype(I, /obj/item/quiver/zigs))
+			to_chat(user, span_warning("The launcher can't fire zigs."))
+			return TRUE
 		if(istype(I, /obj/item/quiver/sling))
 			to_chat(user, span_warning("The launcher can't fire sling bullets."))
 			return TRUE
@@ -512,7 +537,6 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 			return
 		playsound(src, 'sound/misc/chestclose.ogg', 25)
 		containment = I
-		ammo = I
 		update_icon()
 		return TRUE
 	return ..()
@@ -541,7 +565,6 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 			// not inside another storage component, so no slot tracking to update.
 			bag.forceMove(get_turf(src))
 			containment = null
-			ammo = null
 			update_icon()
 		return
 
@@ -585,7 +608,8 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 		return
 
 /obj/structure/englauncher/proc/quiver_fire(launcher_direction, launcher_bodyzone)
-	if(!ammo || !ammo.arrows.len)
+	var/obj/item/quiver/ammo = containment
+	if(!istype(ammo) || !ammo.arrows.len)
 		return
 	var/obj/item/ammo_casing/caseless/rogue/AR = ammo.arrows[1]
 	ammo.arrows -= AR
@@ -630,7 +654,7 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 		var/obj/item/reagent_containers/con = launcher_liquid //get the container
 		if(con)
 			if(con.spillable)
-				if(con.reagents.total_volume > 0)
+				if(con.reagents?.total_volume > 0)
 					var/datum/reagents/R = con.reagents
 					var/datum/effect_system/smoke_spread/chem/smoke = new
 					if(spreadmode)

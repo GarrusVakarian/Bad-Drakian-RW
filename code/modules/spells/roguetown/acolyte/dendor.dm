@@ -338,7 +338,7 @@
 	selection_type = "range"
 	releasedrain = 30
 	charge_type = "charges"
-	recharge_time = 1
+	recharge_time = 2
 	req_items = list(/obj/item/clothing/neck/roguetown/psicross)
 	max_targets = 1
 	cast_without_targets = FALSE
@@ -348,14 +348,8 @@
 	invocation_type = "whisper" //can be none, whisper, emote and shout
 	miracle = TRUE
 	devotion_cost = 20
-	var/beast_tameable_factions = list("saiga", "chickens", "cows", "goats", "wolfs", "spiders")
-	var/charge_regen_elapsed = 0
-	var/empty_refill_elapsed = 0
-	var/empty_refill_active = FALSE
-
-/obj/effect/proc_holder/spell/targeted/beasttame/Initialize(mapload)
-	. = ..()
-	charge_counter = 2
+	var/beast_tameable_factions = list("saiga", "chickens", "cows", "goats", "wolfs", "spiders", "bears", "rats")
+	var/empty_refill_time = 1 MINUTES
 
 /obj/effect/proc_holder/spell/targeted/beasttame/Click()
 	var/mob/living/user = usr
@@ -377,18 +371,16 @@
 	update_icon()
 
 /obj/effect/proc_holder/spell/targeted/beasttame/charge_check(mob/user, silent = FALSE)
-	if(empty_refill_active || charge_counter <= 0)
-		if(!empty_refill_active)
-			empty_refill_active = TRUE
-			empty_refill_elapsed = 0
-			charge_regen_elapsed = 0
-			START_PROCESSING(SSfastprocess, src)
+	if(charge_counter <= 0)
 		if(!silent)
 			to_chat(user, span_warning("[name] is exhausted and must recover before it can be used again."))
 		return FALSE
 	return TRUE
 
 /obj/effect/proc_holder/spell/targeted/beasttame/InterceptClickOn(mob/living/caller, params, atom/target)
+	var/list/modifiers = params2list(params)
+	if(!modifiers["middle"])
+		return FALSE
 	. = ..()
 	if(.)
 		return TRUE
@@ -424,46 +416,30 @@
 	to_chat(user, span_green("With Dendor's blessing, you soothe [animal]'s anger."))
 	return TRUE
 
+/obj/effect/proc_holder/spell/targeted/beasttame/start_recharge()
+	// The counter holds whole charges. Intelligence and haste must not scale it.
+	last_process_time = world.time
+	START_PROCESSING(SSfastprocess, src)
+
 /obj/effect/proc_holder/spell/targeted/beasttame/after_cast(list/targets, mob/user = usr)
 	. = ..()
 	if(charge_counter <= 0)
-		empty_refill_active = TRUE
-		empty_refill_elapsed = 0
-		charge_regen_elapsed = 0
-		START_PROCESSING(SSfastprocess, src)
 		deactivate(user)
-	else
-		empty_refill_active = FALSE
-		charge_regen_elapsed = 0
-		START_PROCESSING(SSfastprocess, src)
-		if(active)
-			add_ranged_ability(user, null, TRUE)
-	if(action)
-		action.UpdateButtonIcon()
+		action?.button?.update_maptext(empty_refill_time)
+	else if(active)
+		add_ranged_ability(user, null, TRUE)
 
 /obj/effect/proc_holder/spell/targeted/beasttame/process()
-	if(empty_refill_active)
-		empty_refill_elapsed += 2
-		if(empty_refill_elapsed >= 60 SECONDS)
-			empty_refill_active = FALSE
-			empty_refill_elapsed = 0
-			charge_regen_elapsed = 0
-			charge_counter = 2
-			if(action)
-				action.UpdateButtonIcon()
-			STOP_PROCESSING(SSfastprocess, src)
+	var/elapsed = world.time - last_process_time
+	if(charge_counter <= 0)
+		if(elapsed < empty_refill_time)
+			action?.button?.update_maptext(empty_refill_time - elapsed)
+			return
+	else if(charge_counter < recharge_time && elapsed < 10 SECONDS)
 		return
-	if(charge_counter < 2)
-		charge_regen_elapsed += 2
-		while(charge_regen_elapsed >= 10 SECONDS && charge_counter < 2)
-			charge_regen_elapsed -= 10 SECONDS
-			charge_counter++
-		if(action)
-			action.UpdateButtonIcon()
-		if(charge_counter >= 2)
-			STOP_PROCESSING(SSfastprocess, src)
-		return
-	STOP_PROCESSING(SSfastprocess, src)
+
+	finish_recharge()
+	return PROCESS_KILL
 
 /obj/effect/proc_holder/spell/targeted/conjure_glowshroom
 	name = "Fungal Illumination"
@@ -908,7 +884,7 @@
 	// For old-style AI mobs, clear the enemies list, lose current target, and set
 	// non-aggressive so the dryad doesn't re-acquire an enemy mid-transit.
 	D.clear_enemies()
-	D.target = null
+	D.set_pursuit_target(null)
 	D.LoseTarget()
 	D.aggressive = FALSE
 	D.Goto(target_turf, D.move_to_delay, 1)
@@ -961,7 +937,7 @@
 		if("goto")
 			D.follow_target = null
 			D.clear_enemies()
-			D.target = null
+			D.set_pursuit_target(null)
 			D.LoseTarget()
 			D.guard_turf = target_location
 			walk(D, 0)
@@ -971,7 +947,7 @@
 			to_chat(caster, span_notice("[D.name] moves to guard that position."))
 		if("follow")
 			D.clear_enemies()
-			D.target = null
+			D.set_pursuit_target(null)
 			D.LoseTarget()
 			D.lastattacker_weakref = null
 			D.ignore_owner_defense_until = world.time + 2 SECONDS
@@ -987,8 +963,9 @@
 			D.follow_target = null
 			D.guard_turf = null
 			walk(D, 0)
-			D.enemies = list(target)
-			D.target = target
+			D.clear_enemies()
+			D.add_enemy(target)
+			D.set_pursuit_target(target)
 			D.aggressive = FALSE
 			if("neutral" in D.faction)
 				D.faction -= "neutral"
@@ -1006,7 +983,7 @@
 				D.follow_target = caster
 				D.guard_turf = null
 				D.clear_enemies()
-				D.target = null
+				D.set_pursuit_target(null)
 				D.LoseTarget()
 				D.lastattacker_weakref = null
 				D.ignore_owner_defense_until = world.time + 2 SECONDS
@@ -1018,7 +995,7 @@
 			// Clicking an ally — send dryad to their tile as a guard position.
 			D.follow_target = null
 			D.clear_enemies()
-			D.target = null
+			D.set_pursuit_target(null)
 			D.LoseTarget()
 			D.guard_turf = get_turf(target)
 			walk(D, 0)
@@ -1048,22 +1025,16 @@
 	. = ..()
 	if(!istype(user, /mob/living/carbon/human))
 		return
-	var/mob/living/carbon/human/H = user
 	var/list/options = list("Flower seeds", "Bush seed")
-	var/choice = input(H, "Which seed do you conjure?", "Conjure Floral Seed") as null|anything in options
-	if(isnull(choice) || QDELETED(H))
+	var/choice = input(user, "Which seed do you conjure?", "Conjure Floral Seed") as null|anything in options
+	if(isnull(choice) || QDELETED(user))
 		return
 	var/obj/item/seed
 	if(choice == "Bush seed")
-		seed = new /obj/item/seeds/bush/conjured(get_turf(H))
+		seed = new /obj/item/seeds/bush/conjured(get_turf(user))
 	else
-		seed = new /obj/item/seeds/flower/conjured(get_turf(H))
-	if(!H.put_in_hands(seed))
-		// put_in_hands returns null/FALSE when both hands are full — seed lands at feet.
-		to_chat(H, span_warning("My hands are full — the conjured seed falls to my feet and dissolves!"))
-		// The conjured seed would qdel on Dropped, but it already spawned on floor:
-		// force it away since Dropped() only fires on hand-drop, not on initial spawn.
-		qdel(seed)
+		seed = new /obj/item/seeds/flower/conjured(get_turf(user))
+	if(!user.put_in_hands(seed, del_on_fail = TRUE))
+		to_chat(user, span_warning("My hands are full — the conjured seed falls to my feet and dissolves!"))
 		return
-	to_chat(H, span_notice("A [seed.name] materialises in my hand, thrumming with the Treefather's life."))
-
+	to_chat(user, span_notice("A [seed.name] materialises in my hand, thrumming with the Treefather's life."))

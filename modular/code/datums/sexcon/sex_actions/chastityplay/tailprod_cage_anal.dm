@@ -1,4 +1,5 @@
 /datum/sex_action/chastityplay/tailprod_cage_anal
+	passive_target_parts = SEX_PART_ANUS
 	name = "Tailprod their anal shield"
 	category = SEX_CATEGORY_HANDS
 	user_sex_part = SEX_PART_TAIL

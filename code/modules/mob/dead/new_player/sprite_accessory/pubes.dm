@@ -24,7 +24,7 @@
 /datum/sprite_accessory/pubes/is_visible(obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	if(owner.sexcon && owner.sexcon.bottom_exposed == TRUE)
 		return TRUE
-	if(owner.underwear)
+	if(owner.underwear_covers_groin())
 		return FALSE
 	if(!get_location_accessible(owner, BODY_ZONE_PRECISE_GROIN))
 		return FALSE

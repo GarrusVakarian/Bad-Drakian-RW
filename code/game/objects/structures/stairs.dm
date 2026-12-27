@@ -96,6 +96,20 @@
 	M.color = primary
 	add_overlay(M)
 
+/// The fancy stairs' layout in fixed purple and gold, matching the ruined carpet. Not fancy stairs, so the ducal colours never touch them.
+/obj/structure/stairs/ruined
+	name = "ruined stairs"
+	icon_state = "ruined_stairs_c"
+
+/obj/structure/stairs/ruined/c
+	icon_state = "ruined_stairs_c"
+
+/obj/structure/stairs/ruined/r
+	icon_state = "ruined_stairs_r"
+
+/obj/structure/stairs/ruined/l
+	icon_state = "ruined_stairs_l"
+
 /obj/structure/stairs/OnCrafted(dirin)
 	. = ..()
 	var/turf/partner = get_step_multiz(get_turf(src), UP)
@@ -148,6 +162,10 @@
 			puller.stop_pulling()
 			if(istype(pulled_mob))
 				pulled_mob.travel_z_with_riders(destination)
+				// A dragged minion skips the normal stair-following arrival check.
+				var/datum/ai_controller/controller = pulled_mob.ai_controller
+				if(pulled_mob.loc == destination && controller?.ai_status == AI_STATUS_IDLE && (GLOB.ai_subtrees[/datum/ai_planning_subtree/being_a_minion] in controller.planning_subtrees))
+					controller.reset_ai_status()
 			else
 				pulled.forceMove(destination)
 			puller.start_pulling(pulled, supress_message = TRUE)

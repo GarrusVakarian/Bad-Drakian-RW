@@ -64,9 +64,8 @@
  * Make the mobs vision blurry
  */
 /mob/proc/blur_eyes(amount)
-	if(amount>0)
-		eye_blurry = max(amount, eye_blurry)
-	update_eye_blur()
+	if(amount > eye_blurry)
+		set_blurriness(amount)
 
 /mob/proc/psydo_nyte()
 	sleep(2)
@@ -78,30 +77,21 @@
  * Adjust the current blurriness of the mobs vision by amount
  */
 /mob/proc/adjust_blurriness(amount)
-	eye_blurry = max(eye_blurry+amount, 0)
-	update_eye_blur()
+	set_blurriness(eye_blurry + amount)
 
-///Set the mobs blurriness of vision to an amount
+/// Small changes in duration often produce exactly the same visible blur.
+/mob/proc/eye_blur_size()
+	return eye_blurry ? CLAMP(eye_blurry * 0.1, 0.6, 3) : 0
+
 /mob/proc/set_blurriness(amount)
+	var/old_size = eye_blur_size()
 	eye_blurry = max(amount, 0)
-	update_eye_blur()
+	if(old_size != eye_blur_size())
+		update_eye_blur()
 
-///Apply the blurry overlays to a mobs clients screen
 /mob/proc/update_eye_blur()
-	if(!client)
-		return
-	var/atom/movable/screen/plane_master/floor/OT = locate(/atom/movable/screen/plane_master/floor) in client.screen
-	var/atom/movable/screen/plane_master/game_world/GW = locate(/atom/movable/screen/plane_master/game_world) in client.screen
-	if(GW)
-		GW.backdrop(src)
-	if(OT)
-		OT.backdrop(src)
-	GW = locate(/atom/movable/screen/plane_master/game_world_fov_hidden) in client.screen
-	if(GW)
-		GW.backdrop(src)
-	GW = locate(/atom/movable/screen/plane_master/game_world_above) in client.screen
-	if(GW)
-		GW.backdrop(src)
+	if(client)
+		refresh_world_planes()
 
 ///Adjust the drugginess of a mob
 /mob/proc/adjust_drugginess(amount)

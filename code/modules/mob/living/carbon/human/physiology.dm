@@ -28,3 +28,16 @@
 
 /datum/physiology/New()
 	armor = new
+
+/datum/physiology/proc/aggravate_wounds(bleed_duration, pain_duration)
+	bleed_mod *= 1.5
+	pain_mod *= 1.5
+	// Remove only this cast's multipliers, even if other effects overlap.
+	addtimer(CALLBACK(src, PROC_REF(end_aggravated_bleeding)), bleed_duration)
+	addtimer(CALLBACK(src, PROC_REF(end_aggravated_pain)), pain_duration)
+
+/datum/physiology/proc/end_aggravated_bleeding()
+	bleed_mod /= 1.5
+
+/datum/physiology/proc/end_aggravated_pain()
+	pain_mod /= 1.5

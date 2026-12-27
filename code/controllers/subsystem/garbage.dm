@@ -266,10 +266,11 @@ SUBSYSTEM_DEF(garbage)
 	if(detail)
 		LAZYADD(trash.extra_details, detail)
 
+	var/queued_at = to_delete.gc_destroyed
 	var/visual_details
 	if(istype(to_delete, /atom/movable/flick_visual))
 		var/atom/movable/flick_visual/visual = to_delete
-		visual_details = " Source: [visual.visual_source], host: [visual.visual_host_type], icon state: [visual.icon_state], created at world [visual.visual_created_at], queued at [visual.gc_destroyed] ds."
+		visual_details = " Source: [visual.visual_source], host: [visual.visual_host_type], icon state: [visual.icon_state], created at world [visual.visual_created_at]."
 
 	del(to_delete)
 
@@ -282,7 +283,9 @@ SUBSYSTEM_DEF(garbage)
 	trash.hard_delete_time += elapsed_ms
 	if(elapsed_ms > GC_SLOW_MS && GLOB.world_qdel_log)
 		slow_hard_deletes++
-		log_qdel("Slow hard delete at world [ticktime], round [ticktime - SSticker?.round_start_time] ds: [type] took [elapsed_ms] ms.[visual_details]")
+		// Immediate hard deletes bypass the queues and have a negative destruction marker.
+		var/queue_details = isnum(queued_at) && queued_at >= 0 ? "Queued at world [queued_at] ds ([ticktime - queued_at] ds earlier)." : "No queue timestamp."
+		log_qdel("Slow hard delete at world [ticktime], round [ticktime - SSticker?.round_start_time] ds: [type] took [elapsed_ms] ms. [queue_details][visual_details]")
 
 	if (tick > highest_del_tickusage)
 		highest_del_tickusage = tick

@@ -105,6 +105,8 @@
 	 * Format of this list should be: list(path=count,otherpath=count)
 	 */
 	var/list/backpack_contents = null
+	/// First slot to try for starting supplies when the outfit carries its bag elsewhere.
+	var/starting_bag_slot = SLOT_BACK_L
 
 	/// Items explicitly placed inside the belt; uses the same path=count format.
 	var/list/belt_contents = null
@@ -294,7 +296,7 @@
 						var/obj/item/starting_belt = H.get_item_by_slot(SLOT_BELT)
 						if(starting_belt && SEND_SIGNAL(starting_belt, COMSIG_TRY_STORAGE_INSERT, new_item, null, TRUE))
 							continue
-					var/obj/item/item = H.get_item_by_slot(SLOT_BACK_L)
+					var/obj/item/item = H.get_item_by_slot(starting_bag_slot)
 					if(!item)
 						item = H.get_item_by_slot(SLOT_BACK_R)
 					if(!item || !SEND_SIGNAL(item, COMSIG_TRY_STORAGE_INSERT, new_item, null, TRUE, TRUE))

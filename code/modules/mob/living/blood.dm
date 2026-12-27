@@ -468,6 +468,9 @@
 /mob/living/proc/get_blood_color()
 	if(iscarbon(src))
 		var/mob/living/carbon/C = src
+		// Reshape and mirrors can change the primary color without changing species.
+		if(istype(C.dna?.species, /datum/species/ooze))
+			return "#[C.dna.features["mcolor"]]"
 		return C.dna?.species?.blood_color
 
 //to add a splatter of blood or other mob liquid.
@@ -522,6 +525,13 @@
 		return
 	if(!T)
 		T = get_turf(src)
+
+	if(HAS_TRAIT(src, TRAIT_BLEED_PAINT))
+		var/obj/effect/ink_trail/existing_trail = locate(/obj/effect/ink_trail) in T
+		if(existing_trail)
+			existing_trail.refresh_lifetime()
+		else
+			new /obj/effect/ink_trail(T, src)
 
 	if(amt > 3)
 		if(istype(T, /turf/open/water))

@@ -431,6 +431,13 @@
 	hammers_per_item = 10
 	skill_level = 4
 
+/datum/artificer_recipe/wood/weapons/firelance_barrel
+	name = "Fire Lance Barrel (+1 Blastpowder Stick)"
+	created_item = /obj/item/firelance_barrel
+	additional_items = list(/obj/item/tntstick)
+	hammers_per_item = 5
+	skill_level = 3
+
 // --------- AMMUNITION -----------
 
 /datum/artificer_recipe/ammunition

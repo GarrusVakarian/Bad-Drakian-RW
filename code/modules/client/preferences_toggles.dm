@@ -50,6 +50,7 @@
 	SStgui.close_user_uis(mob)
 	if(mob)
 		SStgui.force_close_all_windows(mob)
+		mob.mind?.sleep_adv?.close_ui()
 
 	for(var/datum/browser/modal/modal as anything in waiting_browser_modals?.Copy())
 		modal.close()
@@ -189,6 +190,7 @@
 
 	var/list/audio_entries = list(
 		list("id" = "lobby_music", "label" = "Lobby Music", "enabled" = !!(owner.prefs.toggles & SOUND_LOBBY), "desc" = "Play music while in the lobby."),
+		list("id" = "roundend_music", "label" = "Round End Music", "enabled" = !(owner.prefs.toggles & SOUND_MUTE_ROUNDEND), "desc" = "Play music when the round ends."),
 	)
 
 	var/list/content_entries = list(
@@ -373,6 +375,9 @@
 				owner.toggle_roleplay_ads()
 			if("lobby_music")
 				owner.toggle_lobby_music()
+			if("roundend_music")
+				owner.prefs.toggles ^= SOUND_MUTE_ROUNDEND
+				owner.prefs.save_preferences()
 			if("anthro_noises")
 				owner.mute_anthro_noises()
 			if("erp_panel")
@@ -1766,6 +1771,16 @@ GLOBAL_LIST_INIT(ghost_orbits, list(GHOST_ORBIT_CIRCLE,GHOST_ORBIT_TRIANGLE,GHOS
 		to_chat(src, span_notice("I will now hear all LOOC chatter."))
 	else
 		to_chat(src, span_info("I will now only hear LOOC chatter around me."))
+
+/client/proc/toggle_story_notifications()
+	set category = "Prefs - Admin"
+	set name = "Show Storyteller/Migrant"
+	set desc = "Toggle admin notices for the storyteller, scheduled events and migrant waves, including cancel and refund links."
+	if(!holder || !prefs)
+		return
+	prefs.admin_chat_toggles ^= ADMIN_HIDE_STORY_NOTICES
+	prefs.save_preferences()
+	to_chat(src, "Storyteller, scheduled event and migrant notifications are now [prefs.admin_chat_toggles & ADMIN_HIDE_STORY_NOTICES ? "off" : "on"].")
 
 /client/proc/togglespawnmessages()
 	set category = "Prefs - Admin"

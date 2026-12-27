@@ -108,10 +108,10 @@ export const subTabStyle = (active: boolean): CSSProperties => ({
   whiteSpace: 'nowrap',
 });
 
-/// Wiki-style table-of-contents link. Renders as plain text with a dashed separator
-/// between rows, a subtle background tint when selected, and a hover underline.
-/// Apply via `style={tocLinkStyle(active)} className="toc-link"` on a button or anchor.
-/// Hover style lives in parchment.scss (and variants) keyed off the .toc-link class.
+// Wiki-style table-of-contents link. Renders as plain text with a dashed separator
+// between rows, a subtle background tint when selected, and a hover underline.
+// Apply via `style={tocLinkStyle(active)} className="toc-link"` on a button or anchor.
+// Hover style lives in parchment.scss (and variants) keyed off the .toc-link class.
 export const tocLinkStyle = (active: boolean): CSSProperties => ({
   display: 'block',
   width: '100%',

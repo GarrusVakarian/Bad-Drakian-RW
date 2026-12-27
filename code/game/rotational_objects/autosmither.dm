@@ -88,7 +88,7 @@
 	else
 		next_step = post_start_list[length(step_list) + 1]
 
-	if (user.get_skill_level(/datum/skill/craft/engineering) > 3)
+	if(user.get_skill_level(/datum/skill/craft/engineering) >= SKILL_LEVEL_EXPERT)
 		switch(next_step)
 			if(STEP_FIDDLE)
 				. += span_notice("To toggle the machine, fiddle with the dials")
@@ -99,13 +99,19 @@
 
 /obj/structure/autosmither/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Left-click it with an empty hand to open its control interface and manage its crafting queue.")
-	. += span_info("It crafts from the attached hopper chest and only works while connected to a powered rotational network with enough RPM.")
-	. += span_info("Use its interface to perform its start or stop sequence: pull the lever, push the buttons, and fiddle with the dials in the correct order.")
-	. += span_info("Open the hopper chest while the autosmithy is off, load materials into it, then close it before starting the machine.")
-	. += span_info("Each recipe consumes its required materials as soon as that recipe starts.")
-	if(user.get_skill_level(/datum/skill/craft/engineering) > 3)
-		. += span_info("Skilled engineers can read the next required step from the machine's normal examine text.")
+	var/show_sequences = user.get_skill_level(/datum/skill/craft/engineering) >= SKILL_LEVEL_EXPERT
+	. += span_info("<b>Power</b> - Connect a shaft at the front, back, left or underneath. Leave the tile east of the anvil free for the hopper. Crafting needs at least 1 RPM. Faster rotation speeds up crafting and costs 16 stress per RPM (128 at 8 RPM).")
+	. += span_info("<b>Loading</b> - With the anvil off, open the hopper, put the required materials inside and close it.")
+	. += span_info("<b>Controls</b> - Stand beside the anvil and left-click it with an empty hand. Use the Control Rack to start or stop it. Wait for each step to finish.")
+	if(show_sequences)
+		. += span_info("<b>Start</b> - Fiddle Dials &rarr; Push Buttons &rarr; Pull Lever.")
+	else
+		. += span_info("You need Expert Engineering to see the start and stop sequences.")
+	. += span_info("<b>Crafting</b> - Once the anvil is on, select a recipe, choose the quantity and confirm Add To Queue. Each recipe consumes its materials when it starts. Cancelling an active recipe wastes those materials.")
+	if(show_sequences)
+		. += span_info("<b>Stop</b> - Push Buttons &rarr; Pull Lever &rarr; Fiddle Dials.")
+	. += span_info("<b>Collection</b> - Stop the anvil and open the hopper to collect finished items. Anything that doesn't fit drops at the anvil.")
+	. += span_warning("<b>Warning</b> - A wrong step can injure your arm and reset the sequence. Below Journeyman Engineering, even a correct step can injure you.")
 
 /obj/structure/autosmither/ui_interact(mob/user, datum/tgui/ui)
 	if(isobserver(user)) // observers/ghosts shouldn't be able to open or peek at the machine UI

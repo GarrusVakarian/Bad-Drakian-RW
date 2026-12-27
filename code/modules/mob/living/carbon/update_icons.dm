@@ -101,7 +101,7 @@
 	START_PROCESSING(SSiconupdates, src)
 
 /// Process all pending icon updates in a single batch
-/mob/living/carbon/proc/process_pending_icon_updates()
+/mob/living/carbon/proc/process_pending_icon_updates(datum/controller/subsystem/processing/iconupdates/metrics)
 	if(!pending_icon_updates)
 		return
 	var/updates = pending_icon_updates
@@ -109,32 +109,76 @@
 	defer_overlay_vision_updates()
 
 	if(updates & PENDING_UPDATE_BODY)
+		var/start_body = TICK_USAGE_REAL
 		update_body_parts()
+		if(metrics)
+			metrics.body_ms = TICK_USAGE_TO_MS(start_body)
 	if(updates & PENDING_UPDATE_HAIR)
+		var/start_hair = TICK_USAGE_REAL
 		update_hair()
+		if(metrics)
+			metrics.hair_ms = TICK_USAGE_TO_MS(start_hair)
 	if(updates & PENDING_UPDATE_DAMAGE)
 		update_damage_overlays()
 	if(updates & PENDING_UPDATE_INV_HANDS)
 		update_inv_hands()
 	if(updates & PENDING_UPDATE_INV_GLOVES)
+		var/start_gloves = TICK_USAGE_REAL
 		update_inv_gloves_real()
+		if(metrics)
+			metrics.gloves_ms = TICK_USAGE_TO_MS(start_gloves)
 	if(updates & PENDING_UPDATE_INV_SHOES)
+		var/start_shoes = TICK_USAGE_REAL
 		update_inv_shoes_real()
+		if(metrics)
+			metrics.shoes_ms = TICK_USAGE_TO_MS(start_shoes)
 	if(updates & PENDING_UPDATE_INV_HEAD)
 		update_inv_head_real()
 	if(updates & PENDING_UPDATE_INV_BELT)
-		update_inv_belt_real()
+		var/start_belt = TICK_USAGE_REAL
+		update_inv_belt_real(FALSE, metrics)
+		if(metrics)
+			metrics.belt_ms = TICK_USAGE_TO_MS(start_belt)
 	if(updates & PENDING_UPDATE_INV_BACK)
+		var/start_back = TICK_USAGE_REAL
 		update_inv_back_real()
+		if(metrics)
+			metrics.back_ms = TICK_USAGE_TO_MS(start_back)
 	if(updates & PENDING_UPDATE_INV_ARMOR)
-		update_inv_armor_real()
+		var/start_armor = TICK_USAGE_REAL
+		if(metrics)
+			metrics.armor_times.reset()
+		// Only the last queued garment needs to refresh the body.
+		update_inv_armor_real(metrics?.armor_times, updates & PENDING_UPDATE_INV_SHIRT, updates & (PENDING_UPDATE_INV_SHIRT | PENDING_UPDATE_INV_PANTS))
+		if(metrics)
+			metrics.armor_ms = TICK_USAGE_TO_MS(start_armor)
 	if(updates & PENDING_UPDATE_INV_SHIRT)
-		update_inv_shirt_real()
+		var/start_shirt = TICK_USAGE_REAL
+		if(metrics)
+			metrics.shirt_times.reset()
+		update_inv_shirt_real(metrics?.shirt_times, updates & PENDING_UPDATE_INV_PANTS)
+		if(metrics)
+			metrics.shirt_ms = TICK_USAGE_TO_MS(start_shirt)
 	if(updates & PENDING_UPDATE_INV_PANTS)
-		update_inv_pants_real()
+		var/start_pants = TICK_USAGE_REAL
+		if(metrics)
+			metrics.pants_shoes_ms = 0
+			metrics.pants_body_ms = 0
+			metrics.pants_flags_ms = 0
+		update_inv_pants_real(metrics)
+		if(metrics)
+			metrics.pants_ms = TICK_USAGE_TO_MS(start_pants)
 	if(updates & PENDING_UPDATE_INV_CLOAK)
-		update_inv_cloak_real()
+		var/start_cloak = TICK_USAGE_REAL
+		if(metrics)
+			metrics.cloak_times.reset()
+		update_inv_cloak_real(metrics?.cloak_times)
+		if(metrics)
+			metrics.cloak_ms = TICK_USAGE_TO_MS(start_cloak)
+	var/start_vision = TICK_USAGE_REAL
 	resume_overlay_vision_updates()
+	if(metrics)
+		metrics.vision_ms = TICK_USAGE_TO_MS(start_vision)
 
 // Base implementations for carbon mobs - these are just stubs in case someone makes a non-human carbon mob some day
 // /mob/living/carbon/human will override these
@@ -147,27 +191,32 @@
 /mob/living/carbon/proc/update_inv_head_real()
 	return
 
-/mob/living/carbon/proc/update_inv_belt_real()
+/mob/living/carbon/proc/update_inv_belt_real(hide_experimental = FALSE, datum/controller/subsystem/processing/iconupdates/metrics)
 	return
 
 /mob/living/carbon/proc/update_inv_back_real()
 	return
 
-/mob/living/carbon/proc/update_inv_armor_real()
+/mob/living/carbon/proc/update_inv_armor_real(datum/clothing_render_times/times, shirt_pending = FALSE, defer_body = FALSE)
 	return
 
-/mob/living/carbon/proc/update_inv_shirt_real()
+/mob/living/carbon/proc/update_inv_shirt_real(datum/clothing_render_times/times, defer_body = FALSE)
 	return
 
-/mob/living/carbon/proc/update_inv_pants_real()
+/mob/living/carbon/proc/update_inv_pants_real(datum/controller/subsystem/processing/iconupdates/metrics)
 	return
 
-/mob/living/carbon/proc/update_inv_cloak_real()
+/mob/living/carbon/proc/update_inv_cloak_real(datum/cloak_render_times/times)
 	return
 
 /mob/living/carbon/regenerate_icons()
 	if(notransform)
 		return 1
+	// A body change can move the grip while the spinning item is hidden from update_inv_hands().
+	if(active_twirl_visuals && iscritter(src))
+		for(var/obj/item/held_item in held_items)
+			if(held_item.inhand_spinning)
+				held_item.refresh_spin(dir)
 	update_inv_hands()
 	update_inv_handcuffed()
 	update_inv_legcuffed()
@@ -280,6 +329,9 @@
 	apply_overlay(DAMAGE_LAYER)
 
 
+/mob/living/carbon/proc/build_worn_mask_overlay()
+	return wear_mask.build_worn_icon(default_layer = MASK_LAYER, default_icon_file = 'icons/mob/clothing/mask.dmi')
+
 /mob/living/carbon/update_inv_wear_mask()
 	remove_overlay(MASK_LAYER)
 
@@ -292,7 +344,7 @@
 
 	if(wear_mask)
 		if(!(SLOT_WEAR_MASK in check_obscured_slots()))
-			overlays_standing[MASK_LAYER] = wear_mask.build_worn_icon(default_layer = MASK_LAYER, default_icon_file = 'icons/mob/clothing/mask.dmi')
+			overlays_standing[MASK_LAYER] = build_worn_mask_overlay()
 		update_hud_wear_mask(wear_mask)
 
 	apply_overlay(MASK_LAYER)
@@ -582,6 +634,12 @@
 					if(OFFSET_HANDS_F in H.dna.species.offset_features)
 						inhand_overlay.pixel_x += H.dna.species.offset_features[OFFSET_HANDS_F][1]
 						inhand_overlay.pixel_y += H.dna.species.offset_features[OFFSET_HANDS_F][2]
+	// Stationary items and twirls share this grip position. Twirls bypass apply_overlay().
+	if(bodyparts_by_zone[BODY_ZONE_TAUR] && iscritter(src))
+		if(inhand_overlay)
+			inhand_overlay.pixel_y += CRITTER_TAUR_LIFT
+		if(behindhand_overlay)
+			behindhand_overlay.pixel_y += CRITTER_TAUR_LIFT
 	.[INHAND_FRONT] = inhand_overlay
 	.[INHAND_BEHIND] = behindhand_overlay
 

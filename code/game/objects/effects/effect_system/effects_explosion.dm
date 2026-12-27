@@ -14,7 +14,9 @@
 	for(var/j in 1 to steps_amt)
 		step(src, direct)
 		sleep(1)
-	qdel(src, 6)
+		if(QDELETED(src))
+			return
+	qdel(src, TRUE)
 
 /datum/effect_system/expl_particles
 	number = 10

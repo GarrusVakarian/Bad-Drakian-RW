@@ -171,7 +171,10 @@
 		/obj/item/bodypart/taur/fatlamia,
 		/obj/item/bodypart/taur/mermaid,
 		/obj/item/bodypart/taur/orca,
-		/obj/item/bodypart/taur/tentacle
+		/obj/item/bodypart/taur/tentacle,
+		/obj/item/bodypart/taur/fatnaga,
+		/obj/item/bodypart/taur/altnagatailmaw,
+		/obj/item/bodypart/taur/tent
 	)
 	forced_taur = TRUE
 

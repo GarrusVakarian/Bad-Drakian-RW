@@ -132,6 +132,13 @@
 	created_item = /obj/item/clothing/mask/rogue/facemask/steel/kazengun/full
 	display_category = ITEM_CAT_ARMOR_MASKS
 
+/datum/anvil_recipe/kazengunite/steelfan
+	name = "Steel Fan"
+	appro_skill = /datum/skill/craft/weaponsmithing
+	i_type = "Weapons"
+	created_item = /obj/item/rogueweapon/shield/paperfan/steelfan
+	display_category = ITEM_CAT_WEAPONS_SHIELDS
+
 // Some stuff inspired from Kenshi
 
 /datum/anvil_recipe/kazengunite/fallingsun

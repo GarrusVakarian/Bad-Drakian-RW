@@ -1,4 +1,5 @@
 /datum/sex_action/crotch_nuzzle
+	passive_target_parts = SEX_PART_COCK | SEX_PART_CUNT
 	name = "Nuzzle their crotch"
 	user_sex_part = SEX_PART_JAWS
 	target_sex_part = SEX_PART_COCK|SEX_PART_CUNT
