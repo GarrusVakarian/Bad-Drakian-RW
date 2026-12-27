@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Familiar Bond no longer displays player ckeys when selecting a potential summoner."
