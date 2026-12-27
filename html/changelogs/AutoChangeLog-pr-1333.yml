@@ -1,0 +1,6 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - map: "Returned to the old bandit camp."
+  - map: "Added the new bandit fort as a separate thing."
+  - map: "The new bandit fort is no longer Matthios-exclusive."
