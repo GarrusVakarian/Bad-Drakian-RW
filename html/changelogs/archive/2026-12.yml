@@ -2110,3 +2110,7 @@
       grip.
   - qol: "Shortened the stat panel calendar dates to read \u201CSunhigh: 1 day ago\u201D\
       \ and \u201CShearing Week: in 6 days\u201D."
+  - bugfix: Reduce milk notifications by preventing refills smaller than one unit
+      during nipple sucking actions.
+  - qol: "Find katars, knuckles, claws and other Unarmed weapons under Weapons \u2192\
+      \ Unarmed at the anvil."
