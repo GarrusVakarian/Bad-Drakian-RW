@@ -456,6 +456,19 @@
 			primary_count--
 		else if(secondary_count)
 			secondary_count--
+	// Scale the aligned group as a whole. Tier four adds followers, never another boss.
+	if(tier < 5)
+		var/group_size = primary_count + secondary_count
+		var/bonus = round(group_size / 2)
+		if(group_size % 2 && prob(50))
+			bonus++
+		if(secondary_count)
+			var/primary_bonus = tier == 4 ? 0 : round(primary_count / 2)
+			primary_count += primary_bonus
+			secondary_count += bonus - primary_bonus
+		else
+			primary_count += bonus
+
 	var/extra_count = gone_wrong_extra && prob(33) ? gone_wrong_extra : 0
 	var/list/spawn_turfs = get_encounter_turfs(center)
 	if(length(spawn_turfs) < primary_count + secondary_count)

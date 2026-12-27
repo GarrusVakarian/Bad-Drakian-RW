@@ -165,10 +165,10 @@
 /area/rogue/outdoors/mountains/decap/rockhill)
 "aaF" = (
 /obj/structure/leyline_crystal/elemental,
-/turf/open/floor/rogue/grass{
+/turf/open/floor/rogue/cobblerock{
 	no_map_generation = 1
 	},
-/area/rogue/outdoors/rtfield/rockhill)
+/area/rogue/under/cave)
 "aaG" = (
 /obj/structure/bed/rogue/inn,
 /obj/item/bedsheet/rogue/pelt,
@@ -245434,7 +245434,7 @@ gVZ
 gVZ
 czk
 gVZ
-gVZ
+aaF
 czk
 czk
 czk
@@ -248010,7 +248010,7 @@ bpD
 bpD
 bpD
 bpD
-aaF
+qvR
 qvR
 qvR
 bpD
