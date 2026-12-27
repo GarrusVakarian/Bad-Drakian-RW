@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - map: "Moved the Earthen Leyline Crystal inside the mines beside the cart rail on Neuhill and Smollhill."
+  - balance: "Tier 1–4 leyline rituals summon 50% more creatures on average. Tier 4 bosses bring extra followers."
