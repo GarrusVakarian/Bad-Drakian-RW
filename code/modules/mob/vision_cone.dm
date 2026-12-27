@@ -140,7 +140,7 @@
 	body_image.layer = target.layer
 	body_image.pixel_x = 0
 	body_image.pixel_y = 0
-	body_image.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER
+	body_image.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|(target.appearance_flags & PIXEL_SCALE)
 	if(target == src)
 		body_image.appearance_flags |= PIXEL_SCALE
 	return body_image
