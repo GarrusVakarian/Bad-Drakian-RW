@@ -626,7 +626,7 @@
 	desc = "A shadowy feline that moves with an eerie grace. Its eyes gleam with an unsettling wisdom."
 	animal_species = "Penumbral Stalker"
 	summoning_emote = "The darkest edges of your vision slip before you, merging into a void that takes the form of a housecat."
-	icon = 'icons/roguetown/topadd/takyon/Cat.dmi'
+	icon = 'icons/mob/pets.dmi'
 	icon_state = "cat"
 	icon_living = "cat"
 	icon_dead = "cat_dead"

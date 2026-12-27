@@ -507,18 +507,15 @@ GLOBAL_LIST_INIT(stone_personality_descs, list(
 			S.start()
 		return
 	if(istype(W, /obj/item/rogueweapon/pick))
-		if(!isliving(user))
+		if(!isliving(user) || !user.client?.prefs?.autopicking)
 			return ..()
-		var/mob/living/living_user = user
-		if(!living_user.client || !living_user.client.prefs?.autopicking)
-			return ..()
-		user.doing = FALSE
-		while(!QDELETED(src) && user.Adjacent(src))
-			if((living_user.energy <= 0))
-				break
-			if(!do_after(user, CLICK_CD_MELEE, TRUE, src))
-				break
+		var/datum/weakref/boulder = WEAKREF(src)
+		var/datum/auto_mining/mining = user.begin_auto_mining(boulder)
+		if(!mining)
+			return
+		while(mining.wait_for_swing(user, boulder, W))
 			..()
+		mining.finish(user, boulder)
 		return
 	if( user.used_intent.type == /datum/intent/chisel )
 		playsound(src.loc, pick('sound/combat/hits/onrock/onrock (1).ogg', 'sound/combat/hits/onrock/onrock (2).ogg', 'sound/combat/hits/onrock/onrock (3).ogg', 'sound/combat/hits/onrock/onrock (4).ogg'), 100)

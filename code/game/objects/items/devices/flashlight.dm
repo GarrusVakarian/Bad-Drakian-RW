@@ -666,9 +666,9 @@
 	name = "bronze lamptern"
 	icon_state = "bronzelamp"
 	item_state = "bronzelamp"
-	desc = "A marvel of engineering that emits a strange green glow."
+	desc = "A marvel of engineering that emits a warm brass glow."
 	light_outer_range = 6
-	light_color = "#a0b882"
+	light_color = "#cbb084"
 	on = FALSE
 
 /obj/item/flashlight/flare/torch/lantern/bronzelamptern/malums_lamptern //unqiue item as a dungeon reward. Functionally a kite shield and a bronze lamptern combined into one

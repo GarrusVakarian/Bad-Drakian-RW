@@ -254,6 +254,7 @@
 	turn_score = 0
 	dice_to_roll = 6
 	turn_token++
+	busy = FALSE
 	can_initiate_turn_roll = TRUE
 
 	game_bag.visible_message(span_notice("--- [active]'s turn [final_round ? "(FINAL ROUND)" : ""] | [get_score_display()] ---"))
@@ -295,7 +296,7 @@
 // --- Roll and Scoring Phase ---
 
 /datum/farkle_game/proc/do_roll(mob/living/active, expected_turn_token)
-	if(expected_turn_token != turn_token)
+	if(QDELETED(src) || expected_turn_token != turn_token)
 		return
 	if(active != current_player)
 		return
@@ -316,6 +317,8 @@
 		animate(pixel_x = oldx - 3, time = 1)
 		animate(pixel_x = oldx, time = 1)
 	sleep(8)  // ~0.8s pause - enough to feel deliberate
+	if(QDELETED(src) || expected_turn_token != turn_token)
+		return
 
 	// Roll all active dice
 	var/list/rolled = list()
@@ -326,10 +329,6 @@
 	// Check for Farkle: no scoring dice at all
 	if(!farkle_get_plays(rolled).len)
 		game_bag.visible_message(span_danger("<b>FARKLE!</b> [active] has no scoring dice and loses [turn_score] accumulated points!"))
-		busy = FALSE
-		if(expected_turn_token != turn_token)
-			return
-		can_initiate_turn_roll = FALSE
 		next_turn()
 		return
 
@@ -355,6 +354,8 @@
 		for(var/v in remaining)
 			rem_str += "[v]"
 		var/chosen = input(active, "Remaining dice: [jointext(rem_str, " - ")]\nTurn total so far: [turn_score + turn_so_far] pts\nPick a scoring combination to keep:", "Farkle") as null|anything in menu
+		if(QDELETED(src) || expected_turn_token != turn_token)
+			return
 
 		// Null = cancelled/disconnected - safety valve
 		if(!chosen)
@@ -386,10 +387,6 @@
 
 	// If nothing was scored (disconnect edge case), just pass the turn
 	if(!turn_so_far)
-		busy = FALSE
-		if(expected_turn_token != turn_token)
-			return
-		can_initiate_turn_roll = FALSE
 		next_turn()
 		return
 
@@ -408,12 +405,11 @@
 	)
 
 	var/decision = input(active, "Turn so far: [turn_score] pts | Score if banked: [scores[active] + turn_score]\nWhat do you do?", "Farkle") as null|anything in options
+	if(QDELETED(src) || expected_turn_token != turn_token)
+		return
 
 	if(!decision || decision == "Bank [turn_score] pts (total would be: [scores[active] + turn_score])")
 		// Bank the points
-		if(expected_turn_token != turn_token)
-			busy = FALSE
-			return
 		scores[active] += turn_score
 		game_bag.visible_message(span_notice("[active] banks [turn_score] pts! [active] now has [scores[active]] total."))
 
@@ -422,8 +418,6 @@
 			final_round = TRUE
 			game_bag.visible_message(span_notice("[active] reached [scores[active]] points! All remaining players get ONE final turn to beat it!"))
 
-		busy = FALSE
-		can_initiate_turn_roll = FALSE
 		next_turn()
 	else
 		// Roll again (spawn to avoid proc stack buildup across many re-rolls)

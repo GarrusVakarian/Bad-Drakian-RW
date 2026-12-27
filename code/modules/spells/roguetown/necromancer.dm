@@ -448,6 +448,10 @@
 			var/mob/living/simple_animal/minion = other_mob
 
 			if ((faction_ordering && caster.faction_check_mob(minion)) || (!faction_ordering && faction_tag && (faction_tag in minion.faction)))
+				if(!minion.ai_controller)
+					continue
+				if(minion.ai_controller.ai_status == AI_STATUS_IDLE)
+					minion.ai_controller.reset_ai_status()
 				minion.ai_controller.CancelActions()	//this should immediately halt present actions/orders given.
 				minion.ai_controller.set_minion_leader(null)
 				minion.ai_controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET)

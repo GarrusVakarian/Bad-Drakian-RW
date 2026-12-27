@@ -32,7 +32,7 @@
 	return TRUE
 
 /datum/language/proc/get_icon()
-	return "[icon2html(icon, world, icon_state)]"
+	return "<span class='language-icon icon-[icon_state]'>&#9670;</span>"
 
 /datum/language/proc/get_random_name(gender, name_count=2, syllable_count=4, syllable_divisor=2)
 	if(!syllables || !syllables.len)

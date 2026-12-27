@@ -89,7 +89,7 @@ export const AvisaTab = ({ data, act }: TabProps) => {
           marginTop: 6,
         }}
       >
-        The Realm's Avisa
+        The Realm&apos;s Avisa
       </div>
       <div style={subtitleStyle}>
         Tidings, edicts, and trade of the realm

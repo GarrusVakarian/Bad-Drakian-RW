@@ -103,4 +103,15 @@
 		if(user != src)
 			. += "<a href='?src=[REF(src)];check_hb=1'>Check Heartbeat</a>"
 
+	if(stat == DEAD && ishuman(user) && user.stat != DEAD && !HAS_TRAIT(user, TRAIT_NO_BITE))
+		var/mob/living/carbon/human/viewer = user
+		if(viewer.mind && istype(viewer, /mob/living/carbon/human/species/werewolf))
+			if(!viewer.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder))
+				. += span_notice("I could <b>bite</b> this carcass to heal and sate my hunger.")
+		else if(viewer.mind && istype(viewer, /mob/living/carbon/human/species/wildshape/volf))
+			if(!viewer.has_status_effect(/datum/status_effect/fire_handler/fire_stacks/sunder))
+				. += span_notice("I could <b>bite</b> this carcass to sate my hunger.")
+		else if(length(butcher_results) && viewer.can_eat_raw_food())
+			. += span_notice("I could <b>bite</b> this carcass to butcher it.")
+
 	. += "✠ ------------ ✠</span>"

@@ -1021,6 +1021,9 @@
 			O.name = "[target.name]"
 			O.grabbed = target
 			O.grabbee = src
+			// A drider can have multiple holders. Releasing the last puller clears pulledby.
+			if(istype(target, /mob/living/simple_animal/hostile/retaliate/rogue/drider))
+				LAZYADD(target.grabbedby, O)
 			if(item_override)
 				O.sublimb_grabbed = item_override
 			else
@@ -1064,6 +1067,9 @@
 			if(M.cmode && M.stat == CONSCIOUS && !M.restrained(ignore_grab = TRUE))
 				if(M.get_skill_level(/datum/skill/combat/wrestling) >= 5 || src.get_skill_level(/datum/skill/combat/wrestling) <= 3)
 					M.resist_grab(freeresist = TRUE) //Automatically attempt to break a passive grab if defender's combat mode is on. Anti-grabspam measure.
+		// Wait for the free resist before counting a grab as successful.
+		if((M.mid_climb || M.buckled) && M != src && !QDELETED(new_grab) && new_grab.grabbed == M && (new_grab in held_items))
+			M.interrupt_climb()
 	if(!QDELETED(new_grab))
 		new_grab.show_grab_balloon()
 

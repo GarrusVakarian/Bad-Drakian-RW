@@ -103,10 +103,27 @@
 		gnoll_job.total_positions = max(gnoll_job.total_positions, 2)
 		gnoll_job.spawn_positions = max(gnoll_job.spawn_positions, 2)
 
-	if(!length(active_modifiers))
-		to_chat(world, span_notice("<b>Nothing.</b>"))
-		return
-	to_chat(world, span_boldnotice("Modifiers:"))
+	announce_round_modifiers()
+
+/// Players hear only what each modifier lets them: vague text for queueable antags, nothing for hidden ones. Admins get the full list.
+/datum/controller/subsystem/gamemode/proc/announce_round_modifiers()
+	var/list/public_lines = list()
+	var/list/admin_lines = list()
+	var/list/log_names = list()
 	for(var/datum/round_modifier/M in active_modifiers)
-		if(!M.hidden)
-			to_chat(world, span_notice("<b>[M.name]</b> - [M.desc]"))
+		admin_lines += "<b>[M.name]</b>[M.hidden ? " (hidden)" : ""] - [M.desc]"
+		log_names += "[M.name][M.hidden ? " (hidden)" : ""]"
+		if(M.hidden)
+			continue
+		public_lines |= M.public_text || "<b>[M.name]</b> - [M.desc]" // |= so two tiers of one antag would still read as one line
+
+	if(length(public_lines))
+		to_chat(world, span_boldnotice("Modifiers:"))
+		for(var/line in public_lines)
+			to_chat(world, span_notice(line))
+	else
+		to_chat(world, span_notice("<b>Nothing.</b>"))
+
+	log_game("ROUND MODIFIERS: chaos level [level]: [length(log_names) ? log_names.Join(", ") : "none"]")
+	if(length(admin_lines))
+		message_admins("Round modifiers: [admin_lines.Join("; ")]")

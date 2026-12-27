@@ -320,6 +320,8 @@ SUBSYSTEM_DEF(job)
 			key = "Sidefolk"
 		if(WANDERERS)
 			key = "Wanderers"
+		if(DREAMERS)
+			key = "Dreamers"
 		if(TRIBAL)
 			key = "Tribe"
 		else
@@ -750,6 +752,9 @@ SUBSYSTEM_DEF(job)
 	var/datum/job/job = GetJob(rank)
 
 	H.job = rank
+	if(ishuman(H))
+		var/mob/living/carbon/human/recipient = H
+		recipient.update_flip_verb()
 
 	SEND_SIGNAL(H, COMSIG_JOB_RECEIVED, H.job)
 

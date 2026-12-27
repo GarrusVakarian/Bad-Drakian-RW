@@ -65,6 +65,10 @@
 
 	var/naledicolor = FALSE
 
+	///Adjust states after the default look, in click order: one /datum/clothing_adjust_state type or a list. Setting it adds the adjustable_clothing component.
+	var/adjust_states
+	///Sound played when adjusting, unless the state has its own.
+	var/adjust_sound
 	var/snouting = FALSE //do we have the snout-snug sprite toggled?
 	var/adjusted_inv_mask = NONE
 	var/adjusted_inv_value = NONE
@@ -145,6 +149,15 @@
 ///Runs after the swap, before the wearer is redrawn, so coverage changes land in the same refresh.
 /obj/item/clothing/proc/on_snout_toggled()
 	return
+
+///Called after the item enters an adjust state, with that state's type. Override for side effects.
+/obj/item/clothing/proc/on_adjusted(state_type)
+	return
+
+///Whether the item is out of its default look.
+/obj/item/clothing/proc/is_adjusted()
+	var/datum/component/adjustable_clothing/adjust = GetComponent(/datum/component/adjustable_clothing)
+	return adjust && adjust.stage != 1
 
 /obj/item/clothing/proc/is_snoutable()
 	var/base = snout_base_state()
@@ -350,7 +363,7 @@
 /obj/item/clothing/get_mechanics_examine(mob/user)
 	. = ..()
 	if(can_drape_over_taur)
-		. += "As a taur, middle-click this garment while wearing it to adjust how it drapes. Aim away from its sleeve or pant-leg zones and clear any selected middle-click intent first."
+		. += span_info("As a taur, middle-click this garment while wearing it to adjust how it drapes. Aim away from its sleeve or pant-leg zones and clear any selected middle-click intent first.")
 
 /obj/item/clothing/proc/get_taur_drape_update(mob/user, list/modifiers)
 	if(!can_drape_over_taur || !ishuman(user))
@@ -509,6 +522,8 @@
 		LoadComponent(pocket_storage_component_path)
 	if(render_ground_detail_colors)
 		update_icon()
+	if(adjust_states)
+		AddComponent(/datum/component/adjustable_clothing)
 
 /obj/item/clothing/MouseDrop(atom/over_object)
 	. = ..()
@@ -993,18 +1008,20 @@ BLIND     // can't see anything
 		return FALSE
 	return TRUE
 
+/obj/item/clothing/proc/get_armor_class_text()
+	switch(armor_class)
+		if(ARMOR_CLASS_LIGHT)
+			return "Light"
+		if(ARMOR_CLASS_MEDIUM)
+			return "Medium"
+		if(ARMOR_CLASS_HEAVY)
+			return "Heavy"
+	return "None"
+
 /obj/item/clothing/get_hover_examine_stat_lines(mob/user, self_examine = FALSE)
 	var/list/lines = list()
 	if(armor && (armor.getRating("slash") != 0 || armor.getRating("stab") != 0 || armor.getRating("blunt") != 0 || armor.getRating("piercing") != 0))
-		var/armor_class_text = "None"
-		switch(armor_class)
-			if(ARMOR_CLASS_LIGHT)
-				armor_class_text = "Light"
-			if(ARMOR_CLASS_MEDIUM)
-				armor_class_text = "Medium"
-			if(ARMOR_CLASS_HEAVY)
-				armor_class_text = "Heavy"
-		lines += "<b>ARMOR CLASS:</b> [armor_class_text]"
+		lines += "<b>ARMOR CLASS:</b> [get_armor_class_text()]"
 		lines += "[colorgrade_rating("🔨 BLUNT", armor.blunt, TRUE)] | [colorgrade_rating("🪓 SLASH", armor.slash, TRUE)]"
 		lines += "[colorgrade_rating("🗡️ STAB", armor.stab, TRUE)] | [colorgrade_rating("🏹 PIERCE", armor.piercing, TRUE)]"
 	if(length(prevent_crits))

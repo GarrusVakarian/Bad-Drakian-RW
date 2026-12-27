@@ -174,6 +174,8 @@ GLOBAL_LIST_INIT(our_forest_sex, typecacheof(list(
 
 #define isclothing(A) (istype(A, /obj/item/clothing))
 
+#define is_full_backpack(candidate) (istype(candidate, /obj/item/storage/backpack/rogue/backpack) || istype(candidate, /obj/item/storage/backpack/rogue/artibackpack))
+
 #define iscash(A) (istype(A, /obj/item/coin) || istype(A, /obj/item/stack/spacecash) || istype(A, /obj/item/holochip))
 
 GLOBAL_LIST_INIT(pointed_types, typecacheof(list(

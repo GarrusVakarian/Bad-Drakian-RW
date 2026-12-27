@@ -119,6 +119,40 @@
 		var/atom/movable/mover = caller
 		. ||= (mover.pass_flags & PASSTABLE)
 
+/obj/structure/table/should_click_on_mouse_up(atom/original_object)
+	if(!isliving(usr) || !isliving(original_object) || original_object == usr)
+		return ..()
+	if(usr.atkswinging == "middle" || !original_object.Adjacent(usr) || !Adjacent(usr))
+		return ..()
+	usr.atkswinging = null
+	return FALSE
+
+/obj/structure/table/mouse_buckle_handling(mob/living/patient, mob/living/user)
+	if(!istype(patient) || !istype(user) || patient == user || patient.loc == loc)
+		return ..()
+	if(!can_drag_patient(patient, user))
+		return FALSE
+	patient.visible_message(span_notice("[user] begins to place [patient] onto [src]..."), \
+		span_danger("[user] begins to place me onto [src]..."))
+	if(!do_after(user, 3.5 SECONDS, target = patient, extra_checks = CALLBACK(src, PROC_REF(can_drag_patient), patient, user)))
+		return FALSE
+	tableplace(user, patient)
+	return TRUE
+
+/obj/structure/table/proc/can_drag_patient(mob/living/patient, mob/living/user)
+	if(QDELETED(patient) || QDELETED(user) || !isturf(loc) || !isturf(patient.loc) || !isturf(user.loc))
+		return FALSE
+	if(user.incapacitated() || !Adjacent(user) || !patient.Adjacent(user) || has_buckled_mobs())
+		return FALSE
+	if(user.pulling != patient || patient.pulledby != user || (patient.mobility_flags & MOBILITY_STAND))
+		return FALSE
+	if(patient.loc == loc || !patient.Adjacent(src) || patient.anchored || patient.buckled || patient.has_buckled_mobs() || patient.incorporeal_move)
+		return FALSE
+	for(var/obj/item/grabbing/grip in user.held_items)
+		if(!QDELETED(grip) && grip.grabbee == user && grip.grabbed == patient && !isitem(grip.sublimb_grabbed))
+			return patient.can_buckle()
+	return FALSE
+
 /obj/structure/table/proc/tableplace(mob/living/user, mob/living/pushed_mob)
 	pushed_mob.forceMove(loc)
 	pushed_mob.set_resting(TRUE, TRUE)
@@ -454,6 +488,44 @@
 /obj/structure/table/wood/poker/narsie_act()
 	..(FALSE)
 
+/obj/structure/table/wood/smooth
+	name = "wooden table"
+	desc = "A sturdy wooden table that joins up neatly with others like it."
+	icon = 'icons/obj/smooth_structures/tablewood_smooth.dmi'
+	icon_state = "tablewood_smooth"
+	smooth = SMOOTH_TRUE
+	canSmoothWith = list(/obj/structure/table/wood/smooth)
+
+/obj/structure/table/wood/round
+	name = "round wooden table"
+	desc = "A sturdy, round wooden table."
+	icon_state = "tablewood_round"
+
+/obj/structure/table/wood/cloth
+	name = "brown draped table"
+	desc = "A sturdy wooden table draped in cloth."
+	icon_state = "tablecloth_brown"
+
+/obj/structure/table/wood/cloth/beige
+	name = "beige draped table"
+	icon_state = "tablecloth_beige"
+
+/obj/structure/table/wood/cloth/red
+	name = "red draped table"
+	icon_state = "tablecloth_red"
+
+/obj/structure/table/wood/cloth/blue
+	name = "blue draped table"
+	icon_state = "tablecloth_blue"
+
+/obj/structure/table/wood/cloth/green
+	name = "green draped table"
+	icon_state = "tablecloth_green"
+
+/obj/structure/table/wood/cloth/purple
+	name = "purple draped table"
+	icon_state = "tablecloth_purple"
+
 /obj/structure/table/wood/fancy
 	name = "fancy table"
 	desc = ""
@@ -469,7 +541,8 @@
 		/obj/structure/table/wood/fancy/purple,
 		/obj/structure/table/wood/fancy/red,
 		/obj/structure/table/wood/fancy/royalblack,
-		/obj/structure/table/wood/fancy/royalblue)
+		/obj/structure/table/wood/fancy/royalblue,
+		/obj/structure/table/wood/fancy/navy)
 	var/smooth_icon = 'icons/obj/smooth_structures/fancy_table.dmi' // see Initialize()
 
 /obj/structure/table/wood/fancy/Initialize(mapload)
@@ -515,6 +588,10 @@
 /obj/structure/table/wood/fancy/royalblue
 	icon_state = "fancy_table_royalblue"
 	smooth_icon = 'icons/obj/smooth_structures/fancy_table_royalblue.dmi'
+
+/obj/structure/table/wood/fancy/navy
+	icon_state = "fancy_table_navy"
+	smooth_icon = 'icons/obj/smooth_structures/fancy_table_navy.dmi'
 
 /obj/structure/table/wood/folding
 	name = "folding table"
@@ -668,9 +745,6 @@
 	buckle_lying = -1
 	buckle_requires_restraints = 1
 	buckle_blocks_spells = TRUE
-
-/obj/structure/table/optable/Initialize(mapload)
-	. = ..()
 
 /obj/structure/table/optable/tablepush(mob/living/user, mob/living/pushed_mob)
 	pushed_mob.forceMove(loc)

@@ -1,16 +1,9 @@
-import {
-  Box,
-  Button,
-  NoticeBox,
-  Section,
-  Stack,
-  Tooltip,
-} from 'tgui-core/components';
+import { Box, Button, NoticeBox, Section, Stack } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
+import { TooltipHTML } from '../components/TooltipHTML';
 import { Window } from '../layouts';
-import { sanitizeHTML } from '../sanitize';
 
 type Priority = 'Never' | 'Low' | 'Medium' | 'High';
 
@@ -60,21 +53,12 @@ const JobRow = ({ job }: { job: Job }) => {
         ) : job.requirement ? (
           <Box>{job.name}</Box>
         ) : (
-          <Tooltip
-            content={
-              // eslint-disable-next-line react/no-danger
-              <div
-                dangerouslySetInnerHTML={{
-                  __html: sanitizeHTML(
-                    `${job.description ?? ''}<br>Slots: ${job.slots}${
-                      job.round_contrib_points
-                        ? ` · RCP: +${job.round_contrib_points}`
-                        : ''
-                    }`,
-                  ),
-                }}
-              />
-            }
+          <TooltipHTML
+            html={`${job.description ?? ''}<br>Slots: ${job.slots}${
+              job.round_contrib_points
+                ? ` · RCP: +${job.round_contrib_points}`
+                : ''
+            }`}
           >
             {job.has_details ? (
               <Button onClick={() => act('details', { job: job.id })}>
@@ -83,7 +67,7 @@ const JobRow = ({ job }: { job: Job }) => {
             ) : (
               <Box>{job.name}</Box>
             )}
-          </Tooltip>
+          </TooltipHTML>
         )}
       </Stack.Item>
       <Stack.Item>

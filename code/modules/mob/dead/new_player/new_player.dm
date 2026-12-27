@@ -782,6 +782,7 @@
 	omegalist += list(GLOB.courtier_positions)
 	omegalist += list(GLOB.garrison_positions)
 	omegalist += list(GLOB.church_positions)
+	omegalist += list(GLOB.dreamer_positions)
 	omegalist += list(GLOB.inquisition_positions)
 	omegalist += list(GLOB.yeoman_positions)
 	omegalist += list(GLOB.peasant_positions)
@@ -829,6 +830,8 @@
 					cat_name = "Wanderers"
 				if (INQUISITION)
 					cat_name = "Inquisition"
+				if (DREAMERS)
+					cat_name = "Dreamers"
 				if (TRIBAL)
 					cat_name = "Tribe"
 

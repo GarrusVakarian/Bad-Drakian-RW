@@ -240,6 +240,94 @@
 	armor = ARMOR_PADDED
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM //defaults to a gambeson
 
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable
+	unenchantable = TRUE
+	attachment_component = null
+	repair_time = 5 SECONDS
+	var/list/intact_crit_protection
+	var/blocked_until = 0
+	var/next_repair = 0
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/body
+	name = "unstoppable skin"
+	desc = "I've endured enough. The onslaught has lost its meaning. I must rest this weary vessel to knit it whole again."
+	armor = ARMOR_LEATHER_GOOD
+	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_BLUNT, BCLASS_CHOP, BCLASS_SMASH)
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/chest
+	name = "unstoppable chest"
+	desc = "The callouses could stop arrows! But only so many. A mote of rest, however, and my flesh shall knit itself anew."
+	body_parts_covered = COVERAGE_VEST
+	body_parts_inherent = COVERAGE_VEST
+	blocksound = SOFTHIT
+	armor = ARMOR_MAILLE
+	max_integrity = ARMOR_INT_CHEST_LIGHT_STEEL
+	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT)
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/get_mechanics_examine(mob/user)
+	. = ..()
+	. += span_info("After 30 seconds out of combat, rest on a bed, bedroll or stump to mend a quarter of this skin every five seconds.")
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/Destroy()
+	STOP_PROCESSING(SSobj, src)
+	return ..()
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/on_attacked_by(datum/source)
+	blocked_until = world.time + COMBAT_TAG_DURATION
+	next_repair = 0
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/take_damage(damage_amount, damage_type = BRUTE, damage_flag, sound_effect, attack_dir, armor_penetration, direct_equipment_hit = FALSE)
+	. = ..()
+	if(. > 0 && !QDELETED(src))
+		on_attacked_by(loc)
+		START_PROCESSING(SSobj, src)
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/obj_break(damage_flag)
+	if(obj_broken)
+		return
+	. = ..()
+	if(!QDELETED(src))
+		armor = getArmor()
+		intact_crit_protection = prevent_crits
+		prevent_crits = list()
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/obj_fix(mob/user, full_repair = TRUE)
+	. = ..()
+	if(intact_crit_protection)
+		prevent_crits = intact_crit_protection
+		intact_crit_protection = null
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/obj_destruction(damage_flag)
+	// Remain equipped at zero integrity so rest can mend the skin.
+	return FALSE
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/process(delta_time)
+	var/mob/living/carbon/human/wearer = loc
+	if(!istype(wearer) || (wearer.wear_armor != src && wearer.wear_shirt != src) || obj_integrity >= max_integrity)
+		next_repair = 0
+		return PROCESS_KILL
+	if(world.time < blocked_until || wearer.stat == DEAD || !wearer.resting || wearer.cmode || !isturf(wearer.loc))
+		next_repair = 0
+		return
+	var/turf/spot = wearer.loc
+	if(!(locate(/obj/structure/bed) in spot) && !(locate(/obj/structure/flora/roguetree/stump) in spot) && !(locate(/obj/item/bedsheet) in spot))
+		next_repair = 0
+		return
+	if(!next_repair)
+		next_repair = world.time + repair_time
+		return
+	if(world.time < next_repair)
+		return
+	repair_integrity(0.25 * max_integrity)
+	if(obj_broken && obj_integrity > max_integrity * integrity_failure)
+		obj_fix(full_repair = FALSE)
+	if(obj_integrity >= max_integrity)
+		next_repair = 0
+		to_chat(wearer, span_notice("My [name] has fully mended."))
+		return PROCESS_KILL
+	next_repair = world.time + repair_time
+
 #undef COMBAT_TAG_DURATION
 
 

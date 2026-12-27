@@ -1,8 +1,10 @@
 ////////////////////////////////
-/proc/message_admins(msg, alert_sound = null)
+/proc/message_admins(msg, alert_sound = null, story_notice = FALSE)
 	msg = "<span class=\"admin\"><span class=\"prefix\">ADMIN LOG:</span> <span class=\"message linkify\">[msg]</span></span>"
 	for(var/client/C in GLOB.admins)
 		if(check_rights_for(C, R_ADMIN))
+			if(story_notice && (C.prefs?.admin_chat_toggles & ADMIN_HIDE_STORY_NOTICES))
+				continue
 			to_chat(C, type = MESSAGE_TYPE_ADMINLOG, html = msg)
 			if(alert_sound)
 				SEND_SOUND(C, sound(alert_sound))
@@ -90,7 +92,7 @@
 		body += "<a href='?_src_=holder;[HrefToken()];showpq=add;mob=[REF(M)]'>\[Check PQ\]</a> "
 		body += "<br><a href='?_src_=holder;[HrefToken()];edittriumphs=add;mob=[REF(M)]'>\[Modify Triumphs\]</a> "
 		body += "<br>"
-		body += "<a href='?_src_=holder;[HrefToken()];roleban=add;mob=[REF(M)]'>\[Role Ban Panel\]</a> "
+		body += "<a href='?_src_=holder;[HrefToken()];rolebankey=[M.client.ckey]'>\[Role Ban Panel\]</a> "
 
 		var/patron = "NA"
 		if(isliving(M))

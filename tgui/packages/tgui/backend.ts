@@ -255,7 +255,11 @@ export const backendMiddleware = (store) => {
     if (type === 'backend/update') {
       const fancy = payload.config?.window?.fancy;
       // Match the client's window style on the first update as well.
-      if (fancy !== undefined && fancyState !== fancy) {
+      if (
+        !payload.config?.window?.embedded &&
+        fancy !== undefined &&
+        fancyState !== fancy
+      ) {
         logger.log('changing fancy mode to', fancy);
         fancyState = fancy;
         Byond.winset(Byond.windowId, {
@@ -426,6 +430,7 @@ type BackendState<TData> = {
     refreshing: BooleanLike;
     window: {
       key: string;
+      embedded?: BooleanLike;
       size: [number, number];
       fancy: BooleanLike;
       locked: BooleanLike;

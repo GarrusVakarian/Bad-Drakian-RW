@@ -8,7 +8,7 @@
 	integrity_failure = 0.1
 	max_integrity = 0
 	anchored = TRUE
-	layer = BELOW_OBJ_LAYER
+	layer = BELOW_MOB_LAYER
 
 /obj/structure/flagpole/Initialize(mapload)
 	. = ..()

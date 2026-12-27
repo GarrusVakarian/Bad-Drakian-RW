@@ -11,7 +11,7 @@ export const SequesteredOverlay = (props: {
   children: ReactNode;
 }) => {
   if (!props.active) {
-    return <>{props.children}</>;
+    return props.children;
   }
   return (
     <div style={{ position: 'relative' }}>

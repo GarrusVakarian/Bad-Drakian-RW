@@ -790,28 +790,12 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			if( !(I.slot_flags & ITEM_SLOT_NECK) )
 				return FALSE
 			return TRUE
-		if(SLOT_BACK)
-			if(H.backr && H.backl)
+		if(SLOT_BACK, SLOT_BACK_L, SLOT_BACK_R)
+			if(!can_equip_on_back(I, slot, H))
 				return FALSE
-			if( !(I.slot_flags & ITEM_SLOT_BACK) )
+			if(!equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks))
 				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
-		if(SLOT_BACK_R)
-			if(H.backr)
-				return FALSE
-			if( (I.slot_flags & ITEM_SLOT_CLOAK) )
-				if(H.cloak)
-					if((H.cloak.slot_flags & ITEM_SLOT_BACK_R) )
-						return FALSE
-			if( !(I.slot_flags & ITEM_SLOT_BACK_R) )
-				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
-		if(SLOT_BACK_L)
-			if(H.backl)
-				return FALSE
-			if( !(I.slot_flags & ITEM_SLOT_BACK_L) )
-				return FALSE
-			return equip_delay_self_check(I, H, bypass_equip_delay_self, extra_checks)
+			return can_equip_on_back(I, slot, H)
 		if(SLOT_ARMOR)
 			if(H.wear_armor)
 				return FALSE
@@ -1035,6 +1019,20 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			testing("NONONO")
 			return FALSE
 	return FALSE //Unsupported slot
+
+/datum/species/proc/can_equip_on_back(obj/item/candidate, slot, mob/living/carbon/human/wearer)
+	if(QDELETED(candidate) || wearer.has_backpack_conflict(candidate))
+		return FALSE
+	switch(slot)
+		if(SLOT_BACK)
+			return (!wearer.backl && !!(candidate.slot_flags & ITEM_SLOT_BACK_L)) || (!wearer.backr && !!(candidate.slot_flags & ITEM_SLOT_BACK_R))
+		if(SLOT_BACK_L)
+			return !wearer.backl && !!(candidate.slot_flags & ITEM_SLOT_BACK_L)
+		if(SLOT_BACK_R)
+			if((candidate.slot_flags & ITEM_SLOT_CLOAK) && (wearer.cloak?.slot_flags & ITEM_SLOT_BACK_R))
+				return FALSE
+			return !wearer.backr && !!(candidate.slot_flags & ITEM_SLOT_BACK_R)
+	return FALSE
 
 /datum/species/proc/equip_delay_self_check(obj/item/I, mob/living/carbon/human/H, bypass_equip_delay_self, datum/callback/extra_checks)
 	if(!I.equip_delay_self || bypass_equip_delay_self)
@@ -1415,6 +1413,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			return FALSE
 */
 		var/selzone = melee_accuracy_check(user.zone_selected, user, target, /datum/skill/combat/unarmed, user.used_intent)
+		if(isnull(selzone))
+			return FALSE
 
 		var/obj/item/bodypart/affecting = target.get_bodypart(check_zone(selzone))
 
@@ -1956,8 +1956,9 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	SEND_SIGNAL(H, COMSIG_SPECIES_ATTACKED_BY)
 
 	var/hit_area
-
 	selzone = melee_accuracy_check(user.zone_selected, user, H, I.associated_skill, user.used_intent, I)
+	if(isnull(selzone))
+		return FALSE
 	affecting = H.get_bodypart(check_zone(selzone))
 
 	if(!affecting)
@@ -2552,43 +2553,37 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 //Tail Wagging//
 ////////////////
 
-/datum/species/proc/can_wag_tail(mob/living/carbon/human/H)
-	if(!H) //Somewhere in the core code we're getting those procs with H being null
-		return FALSE
-	var/obj/item/organ/tail/T = H.getorganslot(ORGAN_SLOT_TAIL)
-	if(!T)
-		return FALSE
-	if(T.can_wag)
-		return TRUE
-	return FALSE
+/datum/species/proc/can_wag_tail(mob/living/carbon/human/wearer)
+	var/obj/item/organ/tail/tail = wearer?.getorganslot(ORGAN_SLOT_TAIL)
+	var/obj/item/bodypart/taur/taur = wearer?.get_taur_tail()
+	return tail?.can_wag || taur?.can_wag()
 
-/datum/species/proc/is_wagging_tail(mob/living/carbon/human/H)
-	if(!H) //Somewhere in the core code we're getting those procs with H being null
-		return FALSE
-	var/obj/item/organ/tail/T = H.getorganslot(ORGAN_SLOT_TAIL)
-	if(!T)
-		return FALSE
-	return T.wagging
+/datum/species/proc/is_wagging_tail(mob/living/carbon/human/wearer)
+	var/obj/item/organ/tail/tail = wearer?.getorganslot(ORGAN_SLOT_TAIL)
+	var/obj/item/bodypart/taur/taur = wearer?.get_taur_tail()
+	return tail?.wagging || taur?.wagging
 
-/datum/species/proc/start_wagging_tail(mob/living/carbon/human/H)
-	if(!H) //Somewhere in the core code we're getting those procs with H being null
-		return
-	var/obj/item/organ/tail/T = H.getorganslot(ORGAN_SLOT_TAIL)
-	if(!T)
-		return FALSE
-	T.wagging = TRUE
-	H.update_body_parts(TRUE)
+/datum/species/proc/start_wagging_tail(mob/living/carbon/human/wearer)
+	var/obj/item/organ/tail/tail = wearer?.getorganslot(ORGAN_SLOT_TAIL)
+	var/obj/item/bodypart/taur/taur = wearer?.get_taur_tail()
+	// A character can have both a separate tail organ and a built-in taur tail.
+	if(tail?.can_wag)
+		tail.wagging = TRUE
+	if(taur?.can_wag())
+		taur.wagging = TRUE
+	if(tail?.wagging || taur?.wagging)
+		wearer.update_body_parts(TRUE)
 
-/datum/species/proc/stop_wagging_tail(mob/living/carbon/human/H)
-	if(!H) //Somewhere in the core code we're getting those procs with H being null
+/datum/species/proc/stop_wagging_tail(mob/living/carbon/human/wearer)
+	var/obj/item/organ/tail/tail = wearer?.getorganslot(ORGAN_SLOT_TAIL)
+	var/obj/item/bodypart/taur/taur = wearer?.get_taur_tail()
+	if(!tail?.wagging && !taur?.wagging)
 		return
-	var/obj/item/organ/tail/T = H.getorganslot(ORGAN_SLOT_TAIL)
-	if(!T)
-		return
-	if(!T.wagging)
-		return
-	T.wagging = FALSE
-	H.update_body_parts(TRUE)
+	if(tail)
+		tail.wagging = FALSE
+	if(taur)
+		taur.wagging = FALSE
+	wearer.update_body_parts(TRUE)
 
 ///////////////
 //FLIGHT SHIT//

@@ -24,6 +24,12 @@
 /mob/living/proc/try_kick(atom/A, datum/intent/kick/kick_intent)
 	if(QDELETED(A) || QDELETED(kick_intent) || !can_kick(A))
 		return FALSE
+	if(isopenturf(A))
+		for(var/mob/living/occupant in A)
+			if(occupant == src || occupant.invisibility || QDELETED(occupant) || !occupant.Adjacent(src))
+				continue
+			A = occupant
+			break
 	changeNext_move(kick_intent.clickcd)
 	face_atom(A)
 	break_invisibility()

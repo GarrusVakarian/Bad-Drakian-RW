@@ -2,10 +2,10 @@ import { useBackend } from '../backend';
 import { Window } from '../layouts';
 import {
   cardStyle,
-  FONT_BODY,
   fieldLabelStyle,
   fieldRowStyle,
   fieldValueStyle,
+  FONT_BODY,
   INK,
   INK_FAINT,
   INK_SOFT,

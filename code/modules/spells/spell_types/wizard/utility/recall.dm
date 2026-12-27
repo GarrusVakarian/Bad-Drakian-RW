@@ -32,13 +32,13 @@
 		marked_location = T
 		to_chat(H, span_notice("You attune yourself to this location. Future casts will return you here."))
 		start_recharge()
-		revert_cast()
+		revert_cast(H)
 		return TRUE
 
 	// Subsequent casts - begin channeling
 	H.visible_message(span_warning("[H] closes [H.p_their()] eyes and begins to focus intently..."))
 	H.apply_status_effect(/datum/status_effect/buff/recalling)
-	if(do_after(H, recall_delay, target = H, progress = TRUE, extra_checks = CALLBACK(src, PROC_REF(arcane_speech_allowed), H)))
+	if(wait_for_spell(H, recall_delay, target = H))
 		// Get any grabbed mobs
 		var/list/to_teleport = list(H)
 		if(H.pulling && isliving(H.pulling))
@@ -58,10 +58,14 @@
 		H.remove_status_effect(/datum/status_effect/buff/recalling)
 		start_recharge()
 	else
+		if(QDELETED(H))
+			return FALSE
 		H.remove_status_effect(/datum/status_effect/buff/recalling)
+		if(QDELETED(src))
+			return FALSE
 		to_chat(H, span_warning("Your concentration was broken!"))
 		start_recharge()
-		revert_cast()
+		revert_cast(H)
 
 //Buff. Could this be elsewhere? Sure. I suppose.
 /atom/movable/screen/alert/status_effect/buff/recalling

@@ -1685,6 +1685,10 @@
 /obj/item/rope,
 /obj/item/rope,
 /obj/item/rope,
+/obj/item/lockpickring/mundane,
+/obj/item/lockpickring/mundane,
+/obj/item/lockpickring/mundane,
+/obj/item/lockpickring/mundane,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/under/wretch/gnollcavern)
 "qW" = (

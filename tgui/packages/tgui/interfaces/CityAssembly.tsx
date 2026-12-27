@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 import { TextArea } from 'tgui-core/components';
 import { BooleanLike } from 'tgui-core/react';
 
 import { useBackend } from '../backend';
+import { SanitizedHTML } from '../components/SanitizedHTML';
 import { Window } from '../layouts';
 import {
   BUTTON_BG,
@@ -614,8 +615,9 @@ const BracketRow = (props: BracketRowProps) => {
 
   const preview = (() => {
     if (!t || total === 0) return 'No votes yet.';
-    if (t.vetoed)
+    if (t.vetoed) {
       return `Would be vetoed (NAE >= ${data.nae_veto_pct}% of ${formatWeight(total)} cast)`;
+    }
     if (t.winning_bracket !== null && t.winning_bracket !== undefined) {
       return `Would carry at ${t.winning_bracket}${props.suffix}/day (${formatWeight(total)} cast)`;
     }
@@ -741,6 +743,8 @@ const YaeNayRow = (props: YaeNayProps) => {
   );
 };
 
+const historyTextStyle = { color: INK, lineHeight: 1.5, fontSize: FONT_BODY };
+
 const HistoryBlock = (props: { history: HistoryEntry[] }) => {
   if (props.history.length === 0) {
     return (
@@ -763,10 +767,7 @@ const HistoryBlock = (props: { history: HistoryEntry[] }) => {
           <div style={{ color: INK_SOFT, fontSize: FONT_BODY, letterSpacing: '1px' }}>
             Session {h.session} &mdash; Day {h.day}
           </div>
-          <div
-            style={{ color: INK, lineHeight: 1.5, fontSize: FONT_BODY }}
-            dangerouslySetInnerHTML={{ __html: h.text }}
-          />
+          <SanitizedHTML style={historyTextStyle} html={h.text} />
         </div>
       ))}
     </div>

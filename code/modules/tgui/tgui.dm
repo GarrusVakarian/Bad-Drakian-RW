@@ -86,9 +86,10 @@
  *
  * Open this UI (and initialize it with data).
  *
- * return bool - TRUE if a new pooled window is opened, FALSE in all other situations including if a new pooled window didn't open because one already exists.
+ * optional embedded_id - A dedicated browser control in the skin, instead of a pooled popup.
+ * return bool - TRUE if a new UI was opened.
  */
-/datum/tgui/proc/open()
+/datum/tgui/proc/open(embedded_id)
 	if(!user.client)
 		return FALSE
 	if(window)
@@ -96,11 +97,18 @@
 	process_status()
 	if(status < UI_UPDATE)
 		return FALSE
-	window = SStgui.request_pooled_window(user)
+	if(embedded_id)
+		var/datum/tgui_window/embedded = user.client.tgui_windows[embedded_id]
+		if(embedded?.locked)
+			return FALSE
+		window = embedded || new /datum/tgui_window(user.client, embedded_id)
+	else
+		window = SStgui.request_pooled_window(user)
 	if(!window)
 		return FALSE
 	window.acquire_lock(src)
-	if(!window.is_ready())
+	// Closing an embedded control clears its page, even if a late message marked it ready.
+	if(embedded_id || !window.is_ready())
 		initialization_deadline = world.time + TGUI_WINDOW_STARTUP_TIMEOUT
 		if(!window.initialize(
 			strict_mode = TRUE,
@@ -155,6 +163,11 @@
 		// Windows you want to keep are usually blue screens of death
 		// and we want to keep them around, to allow user to read
 		// the error message properly.
+		if(window.is_browser && window.client)
+			winset(window.client, window.id, "is-visible=false")
+			// Fatal error pages keep showing themselves and have no native close button here.
+			if(window.fatally_errored)
+				window.client << browse(null, "window=[window.id]")
 		window.release_lock()
 		window.close(can_be_suspended)
 		src_object.ui_close(user)
@@ -294,6 +307,10 @@
 			"observer" = isobserver(user),
 		),
 	)
+	if(window?.is_browser)
+		json_data["config"]["window"]["embedded"] = TRUE
+		// An embedded browser has no native title bar or close button.
+		json_data["config"]["window"]["fancy"] = TRUE
 	var/data = custom_data || with_data && src_object.ui_data(user)
 	if(data)
 		json_data["data"] = data

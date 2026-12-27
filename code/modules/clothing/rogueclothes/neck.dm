@@ -53,10 +53,9 @@
 	..()
 
 /obj/item/clothing/neck/roguetown/proc/is_coif_raised()
-	if(!coif_headtop_cycle || adjustable == CADJUSTED_MORE)
+	if(!coif_headtop_cycle)
 		return FALSE
-	var/datum/component/adjustable_clothing/adjustment = GetComponent(/datum/component/adjustable_clothing)
-	return !adjustment?.toggled_open
+	return !!(body_parts_covered_dynamic & HEAD)
 
 /obj/item/clothing/neck/roguetown/MiddleClick(mob/user, params)
 	if(ishuman(user) && loc == user && is_coif_raised())
@@ -93,14 +92,11 @@
 
 /obj/item/clothing/neck/roguetown/adjust_inv_flags(base)
 	. = ..()
+	if(!(base & HIDESNOUT))
+		. &= ~HIDESNOUT
 	if(coif_headtop_cycle && !(base & HIDE_HEADTOP))
 		// A lowered coif leaves the top of the head exposed. Keep the saved choice for when it is raised.
 		. &= ~(HIDE_HEADTOP|SHOWHORNS)
-
-/obj/item/clothing/neck/roguetown/ResetAdjust(mob/user)
-	. = ..()
-	if(coif_headtop_cycle)
-		flags_inv = adjust_inv_flags(flags_inv)
 
 //unlike the masks, these cuts open up, so the wearer's snout shows through
 /obj/item/clothing/neck/roguetown/on_snout_toggled()
@@ -113,7 +109,7 @@
 /obj/item/clothing/neck/roguetown/AltRightClick(mob/user)
 	if(!istype(loc, /mob/living/carbon))
 		return
-	if(!toggle_snout())
+	if(is_adjusted() || !toggle_snout())
 		return
 	to_chat(user, span_info("I [snouting ? "make space for my snout in \the [src]" : "wear \the [src] tighter"]."))
 	update_neckwear_layer(user)
@@ -134,11 +130,11 @@
 	armor = ARMOR_PADDED_BAD
 	max_integrity = ARMOR_INT_CHEST_LIGHT_BASE
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT)
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	sewrepair = TRUE
 	cold_protection = HEAD
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Soundless coif
 
 /obj/item/clothing/neck/roguetown/coif/padded
 	name = "padded coif"
@@ -165,41 +161,15 @@
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
 	prevent_crits = list(BCLASS_CUT, BCLASS_BLUNT, BCLASS_CHOP)
 	resistance_flags = FIRE_PROOF
+	adjust_states = list(
+		/datum/clothing_adjust_state/padded_coif_lowered,
+		/datum/clothing_adjust_state/padded_coif_neck,
+	)
 
 /obj/item/clothing/neck/roguetown/coif/heavypadding/ComponentInitialize()
 	return
 
-/obj/item/clothing/neck/roguetown/coif/heavypadding/AdjustClothes(mob/user)
-	if(is_worn_or_stored_by(user))
-		if(adjustable == CAN_CADJUST)
-			adjustable = CADJUSTED
-			if(toggle_icon_state)
-				icon_state = "fullpadded_down"
-			flags_inv = adjust_inv_flags(HIDEHAIR)
-			body_parts_covered = NECK|HAIR|EARS|HEAD
-			if(ishuman(user))
-				var/mob/living/carbon/H = user
-				H.update_inv_neck()
-				H.update_inv_head()
-		else if(adjustable == CADJUSTED)
-			adjustable = CADJUSTED_MORE
-			if(toggle_icon_state)
-				icon_state = "fullpadded_neck"
-			flags_inv = null
-			body_parts_covered = NECK
-			if(ishuman(user))
-				var/mob/living/carbon/H = user
-				H.update_inv_neck()
-				H.update_inv_head()
-		else if(adjustable == CADJUSTED_MORE)
-			ResetAdjust(user)
-		if(ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_neck()
-			H.update_inv_head()
-
 /obj/item/clothing/neck/roguetown/coif/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, null, null, (UPD_HEAD|UPD_MASK|UPD_NECK))	//Soundless coif
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)
 
 /obj/item/clothing/neck/roguetown/leather
@@ -238,14 +208,14 @@
 	slot_flags = ITEM_SLOT_NECK|ITEM_SLOT_HEAD
 	body_parts_covered = NECK|HAIR|EARS|HEAD
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT)
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	blocksound = CHAINHIT
 	anvilrepair = /datum/skill/craft/armorsmithing
 	smeltresult = /obj/item/ingot/steel
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Chain coif.
+	adjust_sound = 'sound/foley/equip/chain_equip.ogg'
 
 /obj/item/clothing/neck/roguetown/chaincoif/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/foley/equip/chain_equip.ogg', null, (UPD_HEAD|UPD_MASK|UPD_NECK))	//Chain coif.
 	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
 
 /obj/item/clothing/neck/roguetown/chaincoif/ancient
@@ -272,9 +242,10 @@
 	slot_flags = ITEM_SLOT_NECK
 	flags_inv = HIDEFACE|HIDEFACIALHAIR|HIDESNOUT
 	dropshrink = 0.8
+	adjust_states = /datum/clothing_adjust_state/pulled_down	//Chain coif.
+	adjust_sound = 'sound/foley/equip/equip_armor_chain.ogg'
 
 /obj/item/clothing/neck/roguetown/chaincoif/chainmantle/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, (NECK), null, null, 'sound/foley/equip/equip_armor_chain.ogg', null, (UPD_HEAD|UPD_MASK|UPD_NECK))	//Chain coif.
 	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
 
 /obj/item/clothing/neck/roguetown/chaincoif/iron
@@ -283,6 +254,8 @@
 	icon_state = "ichaincoif"
 	smeltresult = /obj/item/ingot/iron
 	max_integrity = ARMOR_INT_SIDE_IRON
+	adjust_states = /datum/clothing_adjust_state/pulled_down
+	adjust_sound = 'sound/foley/equip/chain_equip.ogg'
 
 /obj/item/clothing/neck/roguetown/chaincoif/iron/full
 	name = "full iron chain coif"
@@ -291,38 +264,15 @@
 	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDEFACIALHAIR|HIDESNOUT
 	resistance_flags = FIRE_PROOF
 	body_parts_covered = NECK|MOUTH|NOSE|HAIR|EARS|HEAD
-	adjustable = CAN_CADJUST
 	smeltresult = /obj/item/ingot/iron
+	adjust_states = list(
+		/datum/clothing_adjust_state/iron_full_coif_lowered,
+		/datum/clothing_adjust_state/iron_full_coif_neck,
+	)
+	adjust_sound = 'sound/foley/equip/chain_equip.ogg'
 
 /obj/item/clothing/neck/roguetown/chaincoif/iron/full/ComponentInitialize()
 	AddComponent(/datum/component/armour_filtering/negative, TRAIT_FENCERDEXTERITY)
-
-/obj/item/clothing/neck/roguetown/chaincoif/iron/full/ResetAdjust(mob/user)
-	. = ..()
-	item_state = initial(item_state)
-
-/obj/item/clothing/neck/roguetown/chaincoif/iron/full/AdjustClothes(mob/user)
-	if(!user || !is_worn_or_stored_by(user))
-		return
-	if(adjustable == CAN_CADJUST)
-		adjustable = CADJUSTED
-		if(toggle_icon_state)
-			icon_state = "ichaincoif"
-		flags_inv = adjust_inv_flags(HIDEHAIR) & ~HIDESNOUT
-		body_parts_covered = NECK|HAIR|EARS|HEAD
-	else if(adjustable == CADJUSTED)
-		adjustable = CADJUSTED_MORE
-		if(toggle_icon_state)
-			icon_state = "ichaincoif_t"
-		flags_inv = null
-		body_parts_covered = NECK
-	else if(adjustable == CADJUSTED_MORE)
-		ResetAdjust(user)
-	item_state = icon_state
-	if(ishuman(user))
-		var/mob/living/carbon/human/wearer = user
-		wearer.update_inv_neck()
-		wearer.update_inv_head()
 
 /obj/item/clothing/neck/roguetown/gorget/aventail/iron
 	name = "iron aventail"
@@ -352,50 +302,20 @@
 	flags_inv = HIDEEARS|HIDEFACE|HIDEHAIR|HIDEFACIALHAIR|HIDESNOUT
 	resistance_flags = FIRE_PROOF
 	body_parts_covered = NECK|MOUTH|NOSE|HAIR|EARS|HEAD
-	adjustable = CAN_CADJUST
+	adjust_states = list(
+		/datum/clothing_adjust_state/full_coif_lowered,
+		/datum/clothing_adjust_state/full_coif_neck,
+	)
+	adjust_sound = 'sound/foley/equip/chain_equip.ogg'
 
 /obj/item/clothing/neck/roguetown/chaincoif/full/ComponentInitialize()
 	return
 
 /obj/item/clothing/neck/roguetown/chaincoif/full/toggle_snout()
 	// Only the closed coif has a separate snout sprite.
-	if(adjustable != CAN_CADJUST)
+	if(is_adjusted())
 		return FALSE
 	return ..()
-
-/obj/item/clothing/neck/roguetown/chaincoif/full/ResetAdjust(mob/user)
-	. = ..()
-	restore_snout()
-	on_snout_toggled()
-
-/obj/item/clothing/neck/roguetown/chaincoif/full/AdjustClothes(mob/user)
-	if(is_worn_or_stored_by(user))
-		if(adjustable == CAN_CADJUST)
-			adjustable = CADJUSTED
-			if(toggle_icon_state)
-				icon_state = "chaincoif"
-			flags_inv = adjust_inv_flags(HIDEHAIR) & ~HIDESNOUT
-			body_parts_covered = NECK|HAIR|EARS|HEAD
-			if(ishuman(user))
-				var/mob/living/carbon/H = user
-				H.update_inv_neck()
-				H.update_inv_head()
-		else if(adjustable == CADJUSTED)
-			adjustable = CADJUSTED_MORE
-			if(toggle_icon_state)
-				icon_state = "chaincoif_t"
-			flags_inv = null
-			body_parts_covered = NECK
-			if(ishuman(user))
-				var/mob/living/carbon/H = user
-				H.update_inv_neck()
-				H.update_inv_head()
-		else if(adjustable == CADJUSTED_MORE)
-			ResetAdjust(user)
-		if(ishuman(user))
-			var/mob/living/carbon/H = user
-			H.update_inv_neck()
-			H.update_inv_head()
 
 /obj/item/clothing/neck/roguetown/chaincoif/full/black
 	color = "#323232"
@@ -415,12 +335,12 @@
 	slot_flags = ITEM_SLOT_NECK
 	body_parts_covered = NECK|MOUTH|NOSE
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT, BCLASS_TWIST)
-	adjustable = CAN_CADJUST
 	toggle_icon_state = TRUE
 	blocksound = PLATEHIT
+	adjust_states = /datum/clothing_adjust_state/pulled_down	// adjustable falling buffe for the bevor
+	adjust_sound = 'sound/items/visor.ogg'
 
 /obj/item/clothing/neck/roguetown/bevor/ComponentInitialize()
-	AddComponent(/datum/component/adjustable_clothing, NECK, null, null, 'sound/items/visor.ogg', null, (UPD_HEAD|UPD_MASK|UPD_NECK)) // adjustable falling buffe for the bevor
 	AddComponent(/datum/component/armour_filtering/positive, TRAIT_FENCERDEXTERITY)
 
 /obj/item/clothing/neck/roguetown/bevor/zizo
@@ -762,6 +682,13 @@
 	icon_state = "abyssor"
 	salvage_result = /obj/item/pearl/blue
 	salvage_amount = 1
+
+/obj/item/clothing/neck/roguetown/psicross/abyssor/g
+	name = "golden amulet of Abyssor"
+	desc = "Fortune favors the bold."
+	icon_state = "abyssor_g"
+	item_state = "abyssor_g"
+	resistance_flags = FIRE_PROOF
 
 /obj/item/clothing/neck/roguetown/psicross/dendor
 	name = "amulet of Dendor"
@@ -1608,3 +1535,35 @@
 	name = "ruffled collar"
 	desc = "A ridiculous lace collar typically worn by jesters."
 	icon_state = "ruffle"
+
+/datum/clothing_adjust_state/padded_coif_lowered
+	coverage = NECK|HAIR|EARS|HEAD
+	flags_inv = HIDEHAIR
+	icon_state = "fullpadded_down"
+
+
+/datum/clothing_adjust_state/padded_coif_neck
+	coverage = NECK
+	icon_state = "fullpadded_neck"
+
+
+/datum/clothing_adjust_state/iron_full_coif_lowered
+	coverage = NECK|HAIR|EARS|HEAD
+	flags_inv = HIDEEARS|HIDEHAIR
+	icon_state = "ichaincoif"
+
+
+/datum/clothing_adjust_state/iron_full_coif_neck
+	coverage = NECK
+	icon_state = "ichaincoif_t"
+
+
+/datum/clothing_adjust_state/full_coif_lowered
+	coverage = NECK|HAIR|EARS|HEAD
+	flags_inv = HIDEHAIR
+	icon_state = "chaincoif"
+
+
+/datum/clothing_adjust_state/full_coif_neck
+	coverage = NECK
+	icon_state = "chaincoif_t"

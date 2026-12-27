@@ -139,7 +139,7 @@
 	if(length(myPath))
 		steps_moved_this_turn += move_along_path()
 		// We could return here if we wanted to make moving use your turn.
-	if(!npc_ai_active()) // Movement may yield while the last nearby client leaves.
+	if(!npc_ai_active() || stat == DEAD) // Movement can outlast the chase.
 		return TRUE
 	// Special case: Taunt people hiding in trees directly above us.
 	var/turf/my_turf = get_turf(src)
@@ -291,11 +291,13 @@
 		if(mmb_intent?.type != INTENT_JUMP)
 			mmb_intent = new INTENT_JUMP(src) // switch to jump intent
 		used_intent = mmb_intent
-		. = jump_action(jump_destination) // return whether the jump succeeded or failed
+		var/list/jump_path = myPath
+		. = jump_action(jump_destination)
 		used_intent = a_intent
 		QDEL_NULL(mmb_intent) // unset our intent after
 		m_intent = old_m_intent
-		if(.)
+		// Landing may have put us to sleep or interrupted the chase.
+		if(. && myPath == jump_path && npc_ai_active() && stat != DEAD && !QDELETED(target))
 			clear_path()
 			start_pathing_to(target) // regenerate path now that we've jumped
 		return
@@ -400,7 +402,11 @@
 		if(next_path_turf.z != z) // if moving up or down z-levels, need specific checks
 			var/obj/structure/stairs/the_stairs = locate() in get_turf(src)
 			if(!the_stairs && HAS_TRAIT(src, TRAIT_ZJUMP)) // do a fancy Z-jump!
-				if(npc_try_jump_to(next_path_turf))
+				var/list/jump_path = myPath
+				var/jumped = npc_try_jump_to(next_path_turf)
+				if(myPath != jump_path || !npc_ai_active() || stat == DEAD)
+					return
+				if(jumped)
 					pathing_frustration = 0
 					myPath -= myPath[1]
 					NPC_THINK("MOVEMENT TURN [movement_turn]: Z-jump succeeded, movement on cooldown for [movespeed/10] seconds!")
@@ -430,8 +436,11 @@
 			if(!jump_turf) // our path's screwed, give up and try again later
 				clear_path()
 				return
+			var/list/gap_path = myPath
 			var/did_jump = npc_try_jump_to(jump_turf)
 			m_intent = old_m_intent
+			if(myPath != gap_path || !npc_ai_active() || stat == DEAD)
+				return
 			if(did_jump)
 				myPath.Cut(1, 3)
 				pathing_frustration = 0
@@ -506,17 +515,17 @@
 	if(I.loc == src)
 		return TRUE
 
-	if(I.anchored)
-		blacklistItems[I] ++
-		return FALSE
+	if(!I.anchored && put_in_hands(I))
+		return TRUE
 
-	// WEAPONS
-	if(istype(I, /obj/item))
-		if(put_in_hands(I))
-			return TRUE
-
-	blacklistItems[I] ++
+	if(!QDELETED(I) && !blacklistItems[I])
+		blacklistItems[I] = TRUE
+		RegisterSignal(I, COMSIG_QDELETING, PROC_REF(forget_rejected_weapon))
 	return FALSE
+
+/mob/living/carbon/human/proc/forget_rejected_weapon(obj/item/source)
+	SIGNAL_HANDLER
+	blacklistItems -= source
 
 /mob/living/carbon/human/proc/pickup_and_wear(obj/item/clothing/C)
 	if(!equip_to_appropriate_slot(C))
@@ -644,7 +653,9 @@
 	var/old_pathfinding_target = pathfinding_target
 	pathfinding_target = myPath[1]
 	steps_moved_this_turn += move_along_path()
-	pathfinding_target = old_pathfinding_target
+	// Movement may yield and let another action cancel or replace the path.
+	if(myPath == newPath)
+		pathfinding_target = old_pathfinding_target
 	set_tempfixeye(FALSE)
 	if(!fixedeye)
 		nodirchange = FALSE
@@ -693,7 +704,11 @@
 				if(my_turf.Distance_cardinal_3d(target_turf, src) > 1)
 					if(!length(myPath)) // create a new path to the target
 						start_pathing_to(target)
-			if(!npc_ai_active()) // Pathfinding may yield while nearby clients leave.
+			// Pathfinding can yield while the chase ends.
+			if(!npc_ai_active() || stat == DEAD || mode != NPC_AI_HUNT)
+				return TRUE
+			if(QDELETED(target))
+				back_to_idle()
 				return TRUE
 			// Flee before trying to pick up a weapon.
 			if(flee_in_pain && target && (target.stat == CONSCIOUS))
@@ -768,17 +783,20 @@
 	return IsStandingStill()
 
 
-/mob/living/carbon/human/proc/back_to_idle()
+/mob/living/carbon/human/proc/end_npc_pursuit()
 	last_aggro_loss = world.time
+	target = null
+	clear_path()
+	frustration = 0
+
+/mob/living/carbon/human/proc/back_to_idle()
 	NPC_THINK("Losing interest in [target]!")
 	if(pulling)
 		stop_pulling()
-	myPath = list()
+	end_npc_pursuit()
 	mode = NPC_AI_IDLE
 	m_intent = MOVE_INTENT_WALK
-	target = null
 	rog_intent_change(1)
-	frustration = 0
 	walk_to(src,0)
 
 // attack using a held weapon otherwise bite the enemy, then if we are angry there is a chance we might calm down a little
@@ -1006,6 +1024,9 @@
 
 // get angry at a mob
 /mob/living/carbon/human/proc/retaliate(mob/living/L)
+	// A killing blow can finish attackby after death has already cleared the chase.
+	if(stat == DEAD)
+		return
 	if(!wander)
 		wander = TRUE
 	if(!isliving(L) || QDELETED(L) || L == src)
@@ -1128,6 +1149,9 @@
 				handle_ai()
 			return TRUE
 
+	// Waking starts a fresh search. Do not retain the previous quarry while AI is stopped.
+	if(target || pathfinding_target)
+		end_npc_pursuit()
 	mode = NPC_AI_SLEEP
 	walk_to(src, 0)
 	STOP_PROCESSING(SShumannpc, src)

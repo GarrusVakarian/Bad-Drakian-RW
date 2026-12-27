@@ -1,8 +1,6 @@
 import { useState } from 'react';
 
 import { useBackend } from '../../backend';
-import { groupByCategory } from './helpers';
-import type { Data, RegionFlow, RegionRow } from './types';
 import {
   badgeStyle,
   cardStyle,
@@ -16,6 +14,8 @@ import {
   SEAL_RED,
   sectionHeaderStyle,
 } from '../common/parchment';
+import { groupByCategory } from './helpers';
+import type { Data, RegionFlow, RegionRow } from './types';
 
 export const RegionsView = (props: { data: Data }) => {
   const { region_rows, region_catalog } = props.data;

@@ -214,8 +214,10 @@
 				to_chat(user, span_warning("We cannot seal wounds with objects inside this limb!"))
 				revert_cast()
 				return FALSE
-		if(!do_after(user, (delay - (0.5 SECONDS * HU.get_skill_level(associated_skill)))))
-			revert_cast()
+		if(!wait_for_spell(HU, delay - (0.5 SECONDS * HU.get_skill_level(associated_skill))))
+			if(QDELETED(HU) || QDELETED(src))
+				return FALSE
+			revert_cast(HU)
 			to_chat(user, span_warning("We were interrupted!"))
 			return FALSE
 		if(QDELETED(affecting) || affecting.owner != target || !affecting.is_organic_limb())
@@ -319,15 +321,17 @@
 		var/datum/beam/bloodbeam = user.Beam(target,icon_state="blood",time=(max_loops * 5))
 		for(var/i in 1 to max_loops)
 			if(UH.get_blood_volume() > (BLOOD_VOLUME_SURVIVE / 2))
-				if(do_after(UH, delay))
+				if(wait_for_spell(UH, delay) && !QDELETED(target))
 					target.set_blood_volume(min((target.get_blood_volume() + blood_vol_restore), BLOOD_VOLUME_NORMAL))
 					UH.set_blood_volume(max((UH.get_blood_volume() - blood_price), 0))
 					if(target.get_blood_volume() >= BLOOD_VOLUME_NORMAL && !user_informed)
 						to_chat(UH, span_info("They're at a healthy blood level, but I can keep going."))
 						user_informed = TRUE
 				else
-					UH.visible_message(span_warning("Severs the bloodlink from [target]!"))
 					QDEL_NULL(bloodbeam)
+					if(QDELETED(UH) || QDELETED(src))
+						return FALSE
+					UH.visible_message(span_warning("Severs the bloodlink from [target]!"))
 					return TRUE
 			else
 				UH.visible_message(span_warning("Severs the bloodlink from [target]!"))
