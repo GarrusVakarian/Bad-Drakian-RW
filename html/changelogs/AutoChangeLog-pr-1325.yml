@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "You can now drag someone you're grabbing directly onto an adjacent table if they're lying down."
