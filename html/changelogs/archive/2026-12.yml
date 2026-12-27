@@ -2066,3 +2066,11 @@
       fur-lined bone gloves (+25%), including the thin and Gronn variants.
   - balance: Increased the unarmed damage bonus of ordinary hand bandages from +12.5%
       to +20%.
+2026-12-27:
+  GarrusVakarian:
+  - map: Returned to the old bandit camp.
+  - map: Added the new bandit fort as a separate thing.
+  - map: The new bandit fort is no longer Matthios-exclusive.
+  _Rarity:
+  - qol: You can now drag someone you're grabbing directly onto an adjacent table
+      if they're lying down.

@@ -1,97 +1,54 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "ac" = (
-/obj/structure/chair/wood/rogue{
-	dir = 4;
-	pixel_x = 4;
-	pixel_y = 5
-	},
 /obj/effect/landmark/start/bandit{
-	dir = 1
+	dir = 4
 	},
-/turf/open/floor/carpet/purple,
+/obj/structure/chair/wood/rogue{
+	dir = 8
+	},
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
+"ad" = (
+/obj/structure/flora/roguegrass,
+/obj/structure/flora/roguegrass/bush/winter,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/banditcamp)
 "af" = (
 /obj/structure/fluff/railing/border/west,
 /turf/open/floor/rogue/ruinedwood/turned,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"ag" = (
-/obj/structure/stairs/fancy/c{
-	dir = 1
-	},
-/obj/structure/stairs/ruined{
-	dir = 1
-	},
-/turf/open/floor/rogue/carpet/ruined/center,
+"aD" = (
+/obj/structure/curtain/brown,
+/turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp)
-"am" = (
-/obj/structure/mineral_door/wood{
-	name = "Garden"
-	},
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/banditcamp)
-"ax" = (
-/obj/effect/decal/cleanable/blood/splatter,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"aI" = (
-/obj/structure/fluff/brigand_standard,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"aK" = (
-/obj/item/rogueweapon/pick,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/under/cave)
-"aS" = (
-/obj/machinery/light/rogue/torchholder/c{
-	pixel_y = -32
-	},
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/under/cave)
-"bd" = (
-/obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/cobble,
+"aJ" = (
+/obj/structure/roguewindow,
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "bg" = (
-/obj/structure/closet/crate/roguecloset,
-/obj/item/reagent_containers/glass/bucket,
-/obj/item/reagent_containers/glass/bucket,
-/obj/item/natural/cloth,
-/obj/item/natural/cloth,
-/obj/item/kitchen/rollingpin,
-/obj/item/rogueweapon/huntingknife/chefknife,
-/obj/item/millstone,
+/obj/structure/fermentation_keg/random/water,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/banditcamp)
-"bm" = (
-/obj/machinery/light/rogue/candle,
-/turf/open/floor/carpet/red,
+"bi" = (
+/obj/structure/closet/crate/chest,
+/obj/item/rogue/instrument/accord,
+/obj/item/rogue/instrument/guitar,
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
-"bu" = (
-/obj/structure/fluff/statue/knight/r,
-/turf/open/floor/rogue/snowpatchy,
-/area/rogue/outdoors/banditcamp)
-"bv" = (
-/obj/effect/decal/cobbleedge{
-	dir = 1;
-	icon_state = "borderfall"
-	},
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"bC" = (
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/indoors/banditcamp)
-"bJ" = (
+"bw" = (
 /obj/structure/fluff/railing/border{
-	dir = 4
+	dir = 6
 	},
-/obj/structure/fluff/psycross/matthios,
-/turf/open/floor/rogue/dirt/road,
+/obj/structure/flora/roguetree/pine,
+/turf/open/floor/rogue/snowrough,
 /area/rogue/outdoors/banditcamp)
+"bB" = (
+/obj/structure/bed/rogue,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp)
 "bP" = (
 /obj/structure/stairs{
 	dir = 1
@@ -101,84 +58,64 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"bW" = (
-/obj/structure/table/wood{
-	icon_state = "longtable"
-	},
-/obj/item/leash/chain{
-	pixel_x = 7;
-	pixel_y = 32
-	},
-/obj/item/leash/chain{
-	pixel_x = 7;
-	pixel_y = 32
-	},
-/obj/structure/rack/rogue/shelf,
-/obj/item/leash/leather{
-	pixel_x = -5;
-	pixel_y = 33
-	},
-/obj/item/leash/leather{
-	pixel_x = -5;
-	pixel_y = 33
-	},
-/obj/item/dildo/iron,
-/obj/item/rogueweapon/surgery/cautery/branding/slave,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"bX" = (
-/obj/effect/decal/cobbleedge{
-	dir = 4;
-	pixel_x = -9
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
 "ce" = (
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/snowpatchy,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
+"ci" = (
+/obj/structure/fluff/railing/border{
+	dir = 10
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/banditcamp)
+"cj" = (
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/banditcamp)
+"ck" = (
+/turf/closed/mineral/random/rogue/med,
+/area/rogue/under/cave)
 "cl" = (
 /obj/structure/bars,
 /turf/open/water/river/flow/east,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "cq" = (
-/obj/structure/fluff/railing/border/north,
-/obj/structure/roguemachine/noticeboard/wall{
-	pixel_y = 0;
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/herringbone,
+/obj/structure/fermentation_keg/random/beer,
+/turf/open/floor/rogue/tile,
 /area/rogue/indoors/banditcamp)
-"cv" = (
-/obj/structure/rubble,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/indoors/banditcamp)
+"cz" = (
+/obj/structure/fluff/psycross/matthios,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/banditcamp)
 "cR" = (
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp)
 "cU" = (
-/obj/structure/chair/stool/rogue,
+/obj/item/rogueweapon/shield/wood,
+/obj/structure/rack/rogue,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
+/obj/item/rogueweapon/shield/wood,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "dd" = (
-/obj/structure/table/wood{
-	dir = 6;
-	icon_state = "largetable"
+/obj/effect/landmark/start/bandit{
+	dir = 4
 	},
-/turf/open/floor/carpet/purple,
+/obj/structure/chair/wood/rogue{
+	dir = 4
+	},
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
-"df" = (
-/turf/open/floor/rogue/concrete,
-/area/rogue/outdoors/banditcamp)
 "dh" = (
 /obj/structure/closet/crate/roguecloset{
 	keylock = 1;
@@ -186,81 +123,42 @@
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp)
-"dk" = (
-/obj/structure/fluff/psycross/matthios/decorated{
-	pixel_y = -24
-	},
-/turf/closed/wall/mineral/rogue/decostone/long/east_west,
+"di" = (
+/turf/closed/mineral/rogue,
 /area/rogue/indoors/banditcamp)
 "ds" = (
-/obj/structure/fluff/railing/border/north,
-/turf/open/floor/rogue/carpet/ruined/left,
+/obj/structure/flora/rogueshroom,
+/turf/open/floor/rogue/dirt,
 /area/rogue/indoors/banditcamp)
 "dw" = (
-/obj/structure/pillory{
-	lockid = list("bandit")
+/turf/closed/wall/mineral/rogue/tent{
+	dir = 4
 	},
-/turf/open/floor/rogue/concrete,
 /area/rogue/indoors/banditcamp)
 "dx" = (
 /obj/structure/flora/roguegrass/bush,
 /turf/open/floor/rogue/snowrough,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"dy" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = 32
+"dH" = (
+/obj/structure/fluff/railing/border{
+	dir = 5
 	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"dD" = (
-/obj/structure/well,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/banditcamp)
-"dK" = (
-/obj/structure/fluff/psycross/matthios/decorated{
-	pixel_y = -24
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp/hoard)
-"dL" = (
-/obj/machinery/anvil,
-/obj/item/rogueweapon/hammer/iron,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"dN" = (
-/obj/structure/fluff/statue/knight,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
 "dP" = (
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"dR" = (
-/obj/structure/fluff/railing/border/west,
-/obj/structure/chair/stool/rogue,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"dW" = (
-/obj/structure/closet/crate/chest,
-/obj/item/rogue/instrument/accord,
-/obj/item/rogue/instrument/guitar,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"ef" = (
-/obj/structure/stairs/fancy/l{
-	dir = 1
-	},
-/obj/structure/stairs/ruined/l{
-	dir = 1
-	},
-/turf/open/floor/rogue/carpet/ruined/left,
-/area/rogue/indoors/banditcamp)
+"el" = (
+/obj/effect/decal/remains/human,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave)
 "en" = (
 /obj/structure/stairs/d,
 /turf/open/floor/rogue/dirt/road,
@@ -274,182 +172,122 @@
 	},
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"ex" = (
-/obj/machinery/light/rogue/campfire/fireplace{
-	pixel_y = -32
-	},
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
 "eB" = (
 /obj/structure/flora/roguegrass/bush/winter,
 /turf/open/floor/rogue/snowpatchy,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"eC" = (
-/obj/effect/landmark/start/bandit,
-/obj/structure/chair/wood/rogue{
-	dir = 4;
-	pixel_x = 5
-	},
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"eE" = (
-/obj/structure/roguemachine/bounty{
-	color = "#F75D59"
-	},
-/obj/machinery/light/rogue/torchholder/c{
-	layer = 1
-	},
-/turf/open/floor/rogue/concrete,
+"eF" = (
+/obj/structure/flora/roguetree/pine,
+/turf/open/floor/rogue/snowpatchy,
 /area/rogue/outdoors/banditcamp)
-"eN" = (
-/obj/structure/fluff/railing/corner/south_west,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
 "eU" = (
-/turf/closed/wall/mineral/rogue/stone/moss,
+/obj/structure/fluff/railing/fence,
+/turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/banditcamp)
 "eX" = (
-/obj/structure/fluff/fallen_chandelier,
-/turf/open/floor/rogue/carpet/ruined/center,
-/area/rogue/indoors/banditcamp)
-"eZ" = (
-/turf/closed/wall/mineral/rogue/stone/unbreakable,
-/area/rogue/under/cave)
-"fd" = (
-/obj/structure/chair/wood/rogue,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"fe" = (
-/obj/effect/decal/cobbleedge{
-	dir = 6;
-	pixel_x = -4;
-	pixel_y = 1
+/obj/structure/arcyne_wall{
+	name = "Wall of Greed";
+	desc = "A wall of pure arcyne force. Powerful covetous magic protects the dragon's hoard.";
+	max_integrity = 99999
 	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/banditcamp/hoardmaster)
 "fm" = (
+/obj/structure/table/wood{
+	icon_state = "tablewood3"
+	},
+/obj/item/candle/skull/lit,
 /obj/structure/fluff/railing/border{
 	dir = 4
 	},
-/obj/structure/fermentation_keg/water,
-/obj/structure/rack/rogue/shelf,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/banditcamp)
-"fq" = (
-/obj/structure/fluff/railing/border{
-	dir = 6
-	},
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"fr" = (
-/obj/structure/stairs/stone{
-	dir = 1
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/banditcamp)
-"fs" = (
-/obj/structure/fluff/walldeco/chains{
-	pixel_x = 8
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"fu" = (
-/obj/machinery/light/rogue/candle/red,
-/obj/structure/table/finestone,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"fw" = (
-/obj/machinery/light/rogue/campfire/fireplace{
-	pixel_x = 32
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"fB" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
 "fC" = (
-/obj/machinery/light/rogue/torchholder/r,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
+/obj/structure/fluff/railing/fence{
+	pixel_y = -6
+	},
+/turf/closed/wall/mineral/rogue/wooddark,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
 "fD" = (
 /obj/structure/fluff/railing/corner/south_west,
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"fF" = (
-/obj/structure/fluff/statue/knight,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
 "fG" = (
 /turf/open/floor/rogue/snowpatchy,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"fL" = (
-/obj/structure/fluff/railing/wood/north{
-	layer = 2.7;
-	pixel_x = 2;
-	pixel_y = 7
+"fH" = (
+/obj/structure/fluff/railing/fence{
+	pixel_y = -6
 	},
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"fM" = (
-/obj/structure/chair/wood/rogue{
+/turf/closed/wall/mineral/rogue/stone,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"fK" = (
+/obj/structure/stairs{
 	dir = 1
 	},
-/turf/open/floor/rogue/herringbone,
+/turf/open/floor/rogue/ruinedwood{
+	icon_state = "vertw";
+	dir = 1
+	},
 /area/rogue/indoors/banditcamp)
+"fO" = (
+/obj/structure/fluff/railing/border{
+	dir = 9
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/banditcamp)
 "fS" = (
+/obj/effect/landmark/start/bandit,
 /obj/structure/fluff/railing/border{
 	dir = 5
 	},
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/banditcamp)
-"fW" = (
-/obj/structure/fluff/railing/corner/south_east,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
 "ga" = (
 /turf/open/water/cleanshallow,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "gb" = (
 /obj/structure/flora/roguegrass,
-/turf/closed/wall/mineral/rogue/stone/moss,
-/area/rogue/indoors/banditcamp)
-"gc" = (
-/obj/structure/table/wood{
-	dir = 10;
-	icon_state = "largetable";
-	pixel_x = -5
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"gn" = (
+/obj/structure/stairs/stone{
+	dir = 4
 	},
-/obj/structure/table/wood{
-	icon_state = "largetable"
-	},
-/obj/item/reagent_containers/glass/cup/skull,
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"ge" = (
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/grasscold,
+/turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/banditcamp)
+"gp" = (
+/obj/structure/table/wood{
+	icon_state = "largetable";
+	dir = 6
+	},
+/obj/item/paper,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp)
 "gr" = (
 /obj/structure/stairs/stone{
 	dir = 4
@@ -459,41 +297,32 @@
 "gt" = (
 /turf/open/transparent/openspace,
 /area/rogue/indoors/banditcamp)
+"gu" = (
+/turf/closed/mineral/random/rogue/med,
+/area/rogue/indoors/banditcamp)
 "gy" = (
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"gB" = (
-/obj/structure/fluff/railing/border/north,
-/obj/structure/rack/rogue/shelf/big{
-	pixel_y = 0
+"gz" = (
+/obj/structure/table/wood{
+	icon_state = "largetable";
+	dir = 4
 	},
-/obj/item/rogueweapon/handsaw,
-/obj/item/storage/roguebag,
-/obj/item/rogueweapon/pick/steel,
-/obj/item/rogueweapon/greataxe,
-/obj/item/storage/hip/orestore/bronze,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/banditcamp)
-"gD" = (
-/obj/effect/decal/cobbleedge{
-	dir = 8
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"gG" = (
-/obj/effect/decal/cleanable/blood{
-	icon_state = "floor6-old"
-	},
-/turf/open/floor/rogue/carpet/ruined/left,
+/obj/item/natural/feather,
+/turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp)
 "gL" = (
-/obj/item/rogueweapon/shovel,
-/obj/item/rogueweapon/stoneaxe/woodcut,
-/obj/structure/rack/rogue/shelf/biggest,
+/obj/machinery/light/rogue/torchholder/r,
+/obj/structure/rack/rogue,
+/obj/structure/curtain/red{
+	icon_state = "curtain-closed";
+	opacity = 1;
+	open = 0
+	},
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "gO" = (
@@ -505,6 +334,8 @@
 /obj/item/reagent_containers/food/snacks/rogue/bread,
 /obj/item/reagent_containers/food/snacks/rogue/bread,
 /obj/item/reagent_containers/food/snacks/rogue/bread,
+/obj/item/reagent_containers/food/snacks/rogue/friedrat,
+/obj/item/reagent_containers/food/snacks/rogue/friedrat,
 /obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
 /obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
 /obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
@@ -513,122 +344,81 @@
 /obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
 /obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
 /obj/item/reagent_containers/food/snacks/rogue/crackerscooked,
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/banditcamp)
-"gR" = (
-/obj/structure/stairs/stone,
+/obj/item/reagent_containers/food/snacks/rogue/friedrat,
+/obj/item/reagent_containers/food/snacks/rogue/friedrat,
+/obj/item/reagent_containers/food/snacks/rogue/friedrat,
+/obj/item/reagent_containers/food/snacks/rogue/friedrat,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/banditcamp)
 "gS" = (
 /obj/structure/flora/roguetree/pine,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"gT" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "tablewood1"
-	},
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"ha" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/rogueweapon/surgery/cautery/branding/slave,
-/obj/item/rogueweapon/whip,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"hc" = (
-/obj/structure/stairs/stone{
-	dir = 8
-	},
-/obj/structure/fluff/railing/wood/north{
-	layer = 2.7;
-	pixel_x = 2;
-	pixel_y = 7
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "he" = (
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue)
+"hh" = (
+/obj/effect/landmark/start/banditlate,
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/banditcamp)
+"hi" = (
+/obj/structure/mineral_door/wood/deadbolt{
+	dir = 1
+	},
+/turf/open/floor/rogue/ruinedwood{
+	icon_state = "vertw";
+	dir = 1
+	},
+/area/rogue/indoors/banditcamp)
 "hk" = (
 /obj/machinery/light/rogue/candle,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
-"hx" = (
-/obj/structure/bed/rogue/shit,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"hE" = (
-/obj/item/reagent_containers/glass/bucket,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"hG" = (
-/obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"hH" = (
-/obj/structure/mineral_door/wood/deadbolt{
-	dir = 4
+"hm" = (
+/obj/structure/fluff/railing/border{
+	dir = 5
 	},
-/turf/open/floor/rogue/hexstone,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/banditcamp)
+"hq" = (
+/obj/structure/roguewindow,
+/turf/open/floor/rogue/twig,
 /area/rogue/indoors/banditcamp)
-"hJ" = (
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"hM" = (
-/obj/structure/stairs/stone{
+"hV" = (
+/obj/structure/mineral_door/wood/deadbolt{
 	dir = 1
 	},
-/obj/structure/fluff/railing/border/west,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"hX" = (
-/obj/effect/decal/cobbleedge{
-	dir = 1;
-	icon_state = "borderfall"
-	},
-/turf/open/floor/rogue/snowrough,
+/turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/banditcamp)
 "if" = (
 /obj/structure/fluff/railing/corner,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"ii" = (
-/obj/structure/fluff/railing/border{
-	dir = 10
-	},
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
 "il" = (
 /obj/machinery/light/rogue/firebowl/standing/green,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"io" = (
-/obj/structure/stairs/stone{
-	dir = 1
+"in" = (
+/obj/structure/flora/roguetree/pine{
+	density = 1
 	},
-/turf/open/floor/rogue/churchrough,
-/area/rogue/indoors/banditcamp)
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/banditcamp)
 "iq" = (
 /obj/machinery/light/rogue/firebowl/stump,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "ir" = (
 /obj/structure/fluff/railing/wood/north{
@@ -639,81 +429,53 @@
 /obj/structure/flora/roguetree,
 /turf/open/floor/rogue/snowpatchy,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"is" = (
-/obj/item/rogueweapon/hammer/iron,
-/obj/item/rogueweapon/tongs,
-/turf/closed/wall/mineral/rogue/stone/moss,
-/area/rogue/indoors/banditcamp)
 "iw" = (
 /obj/machinery/light/rogue/firebowl/stump,
 /obj/structure/flora/roguegrass/bush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "iA" = (
-/obj/machinery/light/rogue/firebowl/stump,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
+/obj/structure/flora/roguetree,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/banditcamp)
 "iD" = (
-/obj/machinery/light/rogue/candle/red/l,
-/obj/structure/bed/rogue/shit,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
+/turf/closed/wall/mineral/rogue/wooddark/vertical,
+/area/rogue/outdoors/banditcamp)
 "iF" = (
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"iM" = (
-/obj/structure/fluff/railing/border/north,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"iS" = (
-/obj/structure/fluff/walldeco/chains{
-	pixel_x = 15
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"iU" = (
-/obj/structure/table/finestone,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"jc" = (
-/obj/machinery/light/rogue/candle,
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"jf" = (
-/obj/structure/fluff/railing/wood,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
+/obj/structure/flora/roguetree/burnt,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
+"iL" = (
+/obj/structure/flora/roguetree,
+/turf/open/water/river/flow,
+/area/rogue/outdoors/banditcamp)
 "ju" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"jx" = (
-/obj/machinery/light/rogue/hearth,
-/obj/item/rogueweapon/surgery/cautery,
-/obj/machinery/light/rogue/campfire/fireplace{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/cobble,
+/obj/structure/fluff/statue/knight/r,
+/turf/closed/wall/mineral/rogue/stone,
 /area/rogue/indoors/banditcamp)
 "jy" = (
-/obj/structure/table/wood{
-	dir = 5;
-	icon_state = "largetable"
+/obj/item/chair/rogue,
+/obj/effect/landmark/start/bandit{
+	dir = 4
 	},
-/turf/open/floor/carpet/purple,
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
+"jz" = (
+/obj/structure/fluff/railing/wood/east{
+	pixel_x = 8
+	},
+/obj/structure/stairs/stone,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
 "jP" = (
 /obj/structure/fluff/railing/wood/north{
 	layer = 2.7;
@@ -722,211 +484,146 @@
 	},
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"jQ" = (
-/obj/structure/stairs/stone{
-	dir = 1
-	},
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
 "jS" = (
 /obj/structure/stairs/stone{
 	dir = 1
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"jW" = (
-/obj/structure/flora/roguegrass,
-/obj/machinery/light/rogue/torchholder/r,
-/turf/open/floor/rogue/dirt/road,
+"kd" = (
+/obj/structure/noose,
+/turf/open/floor/rogue/snowrough,
 /area/rogue/outdoors/banditcamp)
-"ka" = (
-/obj/structure/table/wood{
-	dir = 10;
-	icon_state = "largetable"
-	},
-/obj/item/paper,
-/obj/item/paper,
-/obj/item/paper,
-/obj/item/paper,
-/obj/item/paper,
-/obj/item/paper,
-/obj/item/paper,
-/obj/item/paper,
-/obj/item/paper,
-/obj/item/paper,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"kb" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/banditcamp)
 "kg" = (
 /obj/item/roguegem/random,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cave)
+"kp" = (
+/obj/machinery/light/rogue/firebowl/stump,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/banditcamp)
 "ku" = (
 /obj/structure/flora/roguetree/pine,
 /turf/open/floor/rogue/snowpatchy,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"ky" = (
-/obj/structure/arcyne_wall{
-	desc = "A wall of pure arcyne force. Powerful covetous magic protects the dragon's hoard.";
-	name = "Wall of Greed";
-	max_integrity = 1e+007
+"kD" = (
+/obj/effect/landmark/start/bandit{
+	dir = 8
 	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"kz" = (
-/obj/structure/bed/rogue,
-/turf/open/floor/carpet/royalblack,
-/area/rogue/indoors/banditcamp)
-"kC" = (
-/obj/structure/fluff/railing/wood/north{
-	layer = 2.7;
-	pixel_x = 2;
-	pixel_y = 7
+/obj/structure/chair/wood/rogue{
+	dir = 8
 	},
-/obj/structure/fluff/railing/wood/west,
-/turf/open/floor/rogue/blocks,
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
-"kF" = (
-/obj/structure/ritualcircle/matthios,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp/hoard)
-"kS" = (
-/obj/structure/roguemachine/scomm/receive_only/l,
-/turf/open/floor/rogue/cobble,
+"kI" = (
+/obj/structure/mineral_door/wood/deadbolt{
+	dir = 1
+	},
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
+"kJ" = (
+/obj/machinery/light/rogue/firebowl/stump,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/banditcamp)
 "kT" = (
-/obj/structure/noose/gallows,
-/obj/structure/chair/stool/rogue{
-	pixel_x = 6;
-	pixel_y = -3
-	},
+/obj/structure/flora/roguetree/burnt,
 /turf/open/floor/rogue/snowrough,
 /area/rogue/outdoors/banditcamp)
+"lg" = (
+/obj/item/rogueweapon/pick,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/banditcamp)
+"lh" = (
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/banditcamp)
 "ll" = (
-/turf/closed/wall/mineral/rogue/decostone/cand,
+/obj/structure/fluff/statue/knight,
+/obj/machinery/light/rogue/candle/red/l,
+/turf/open/floor/rogue/blocks,
 /area/rogue/indoors/banditcamp)
-"lp" = (
-/obj/structure/chair/stool/rogue{
-	pixel_x = 5;
-	pixel_y = -1
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"lr" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
+"lo" = (
+/obj/structure/fluff/wallclock/r,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "ls" = (
 /obj/structure/table/wood{
-	icon_state = "tablewood1"
+	icon_state = "tablewood3"
 	},
-/turf/open/floor/rogue/blocks,
+/obj/item/roguekey/walls{
+	name = "old key";
+	pixel_x = -9;
+	lockid = "bandit"
+	},
+/obj/item/roguekey/walls{
+	name = "old key";
+	pixel_y = 3;
+	lockid = "bandit"
+	},
+/obj/item/roguekey/walls{
+	name = "old key";
+	pixel_x = 12;
+	lockid = "bandit"
+	},
+/turf/open/floor/rogue/ruinedwood{
+	icon_state = "vertw";
+	dir = 1
+	},
 /area/rogue/indoors/banditcamp)
 "lv" = (
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"lw" = (
-/obj/structure/mineral_door/wood/donjon{
-	dir = 4;
-	name = "Old Dungeon"
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"lE" = (
-/obj/effect/decal/cobbleedge{
-	dir = 10
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
 "lF" = (
 /obj/machinery/light/rogue/candle/l,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
-"lH" = (
-/obj/structure/mineral_door/wood/donjon{
-	lockid = "bandit";
-	name = "Correction Room"
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
 "lI" = (
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"lJ" = (
-/obj/structure/chair/stool/rogue,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = 32
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"lV" = (
-/obj/structure/chair/stool/rogue,
-/turf/open/floor/rogue/naturalstone,
+/obj/structure/flora/rogueshroom/happy/random,
+/turf/open/floor/rogue/grasspurple,
 /area/rogue/indoors/banditcamp)
 "lX" = (
 /obj/structure/table/wood{
-	dir = 6;
-	icon_state = "largetable"
+	icon_state = "largetable";
+	dir = 10
 	},
-/obj/item/reagent_containers/glass/cup/wooden,
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"md" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/needle,
-/obj/item/needle{
-	pixel_x = 8
-	},
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/paper,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "me" = (
 /obj/structure/bars,
 /turf/open/water/river/flow,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"mi" = (
-/obj/structure/winch{
-	gid = "banditcamp";
-	redstone_id = "banditcamp"
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"ml" = (
-/obj/structure/bed/rogue/inn/double,
-/obj/item/bedsheet/rogue/fabric_double,
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
 "mo" = (
-/obj/structure/fluff/railing/border{
-	dir = 8
+/obj/machinery/light/rogue/firebowl/standing/green{
+	pixel_x = 13;
+	pixel_y = 12
 	},
-/turf/open/floor/rogue/snowrough,
+/obj/machinery/light/rogue/firebowl/standing/green{
+	pixel_x = -11;
+	pixel_y = 12
+	},
+/obj/structure/fluff/statue/evil,
+/turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/banditcamp)
 "mq" = (
 /obj/structure/fluff/railing/border/west{
@@ -934,24 +631,26 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"mC" = (
-/obj/effect/decal/cobbleedge{
-	dir = 9
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"mL" = (
-/obj/machinery/light/rogue/torchholder/l,
-/obj/structure/rack/rogue/shelf/biggest,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
+"mr" = (
+/turf/closed/wall/mineral/rogue/craftstone,
+/area/rogue/outdoors/banditcamp)
 "mN" = (
-/obj/structure/roguemachine/scomm/receive_only,
-/obj/structure/fermentation_keg/water,
-/turf/open/floor/rogue/cobble,
+/obj/structure/table/wood{
+	icon_state = "tablewood1";
+	dir = 1
+	},
+/obj/structure/table/wood{
+	icon_state = "tablewood1";
+	dir = 1
+	},
+/obj/item/candle/skull/lit,
+/turf/open/floor/rogue/ruinedwood{
+	icon_state = "vertw";
+	dir = 1
+	},
 /area/rogue/indoors/banditcamp)
 "mP" = (
 /obj/structure/fluff/railing/border{
@@ -959,2150 +658,18 @@
 	},
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/banditcamp)
-"mY" = (
-/obj/structure/mineral_door/wood/donjon{
-	dir = 8
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"na" = (
-/obj/machinery/light/rogue/torchholder/r,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = 32
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
 "nb" = (
 /obj/structure/fluff/railing/corner/north_east,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "nm" = (
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/banditcamp)
-"np" = (
-/turf/open/floor/rogue/concrete,
-/area/rogue/indoors/banditcamp)
-"nv" = (
-/obj/effect/decal/cobbleedge{
-	dir = 4
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"nQ" = (
-/obj/effect/decal/cleanable/blood/old,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"ob" = (
-/obj/structure/table/wood{
-	icon_state = "largetable"
-	},
-/obj/item/reagent_containers/glass/cup/wooden,
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"oe" = (
-/obj/structure/fluff/railing/wood/north{
-	layer = 2.7;
-	pixel_x = 2;
-	pixel_y = 7
-	},
-/obj/structure/fluff/railing/wood/east,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"oh" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = 32
-	},
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"ok" = (
-/obj/effect/decal/cleanable/blood/old,
-/obj/effect/decal/cobbleedge{
-	dir = 10;
-	pixel_y = 1
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"or" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/mattcoin,
-/obj/item/mattcoin,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"os" = (
-/obj/machinery/light/rogue/torchholder/r,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"oB" = (
-/obj/structure/bed/rogue/shit,
-/obj/machinery/light/rogue/candle/red/r,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"oH" = (
-/obj/structure/fluff/railing/corner/south_west,
-/obj/structure/roguemachine/scomm/receive_only/r,
-/obj/effect/decal/cobbleedge{
-	dir = 6
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"oJ" = (
-/obj/structure/mineral_door/wood/donjon{
-	name = "Old Gatehouse"
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/indoors/banditcamp)
-"oN" = (
-/obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"oO" = (
-/obj/structure/flora/roguegrass,
-/turf/open/floor/rogue/grasscold,
-/area/rogue)
-"oR" = (
+"nX" = (
 /obj/structure/rack/rogue,
-/obj/item/rogueweapon/hoe,
-/obj/item/rogueweapon/thresher,
-/obj/item/rogueweapon/huntingknife,
-/obj/item/reagent_containers/glass/bucket,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"pm" = (
-/turf/open/floor/rogue/cobble,
-/area/rogue/under/cave)
-"pn" = (
-/obj/structure/flora/roguegrass/bush,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"pq" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"pu" = (
-/obj/structure/rack/rogue/shelf/biggest,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/reagent_containers/glass/bowl,
-/obj/item/cooking/platter{
-	pixel_y = -9
-	},
-/obj/item/cooking/platter{
-	pixel_y = -9
-	},
-/obj/item/cooking/platter{
-	pixel_y = -9
-	},
-/obj/item/cooking/platter{
-	pixel_y = -9
-	},
-/obj/item/cooking/platter{
-	pixel_y = -9
-	},
-/obj/item/cooking/platter{
-	pixel_y = -9
-	},
-/obj/item/cooking/platter{
-	pixel_y = -9
-	},
-/obj/item/cooking/platter{
-	pixel_y = -9
-	},
-/obj/item/kitchen/spoon{
-	pixel_x = 11;
-	pixel_y = 6
-	},
-/obj/item/kitchen/spoon{
-	pixel_x = 11;
-	pixel_y = 6
-	},
-/obj/item/kitchen/spoon{
-	pixel_x = 11;
-	pixel_y = 6
-	},
-/obj/item/kitchen/spoon{
-	pixel_x = 11;
-	pixel_y = 6
-	},
-/obj/item/kitchen/spoon{
-	pixel_x = 11;
-	pixel_y = 6
-	},
-/obj/item/kitchen/spoon{
-	pixel_x = 11;
-	pixel_y = 6
-	},
-/obj/item/kitchen/spoon{
-	pixel_x = 11;
-	pixel_y = 6
-	},
-/obj/item/kitchen/spoon{
-	pixel_x = 11;
-	pixel_y = 6
-	},
-/obj/item/kitchen/fork{
-	pixel_y = -4;
-	pixel_x = -14
-	},
-/obj/item/kitchen/fork{
-	pixel_y = -4;
-	pixel_x = -14
-	},
-/obj/item/kitchen/fork{
-	pixel_y = -4;
-	pixel_x = -14
-	},
-/obj/item/kitchen/fork{
-	pixel_y = -4;
-	pixel_x = -14
-	},
-/obj/item/kitchen/fork{
-	pixel_y = -4;
-	pixel_x = -14
-	},
-/obj/item/kitchen/fork{
-	pixel_y = -4;
-	pixel_x = -14
-	},
-/obj/item/kitchen/fork{
-	pixel_y = -4;
-	pixel_x = -14
-	},
-/obj/item/kitchen/fork{
-	pixel_y = -4;
-	pixel_x = -14
-	},
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/banditcamp)
-"pM" = (
-/obj/structure/fluff/railing/border,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"pT" = (
-/obj/structure/flora/roguetree,
-/turf/open/floor/rogue/grasscold,
-/area/rogue)
-"pZ" = (
-/obj/structure/fluff/railing/border/west{
-	dir = 2
-	},
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"qe" = (
-/obj/structure/fluff/railing/border{
-	dir = 9
-	},
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/banditcamp)
-"qi" = (
-/obj/structure/composter/full,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"qm" = (
-/obj/structure/stairs/stone{
-	dir = 1
-	},
-/obj/structure/fluff/railing/border/east,
-/obj/structure/roguemachine/scomm/receive_only/l,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"qo" = (
-/obj/structure/fluff/railing/border/east,
-/obj/machinery/light/rogue/candle/l{
-	pixel_x = 0;
-	pixel_y = -32
-	},
-/obj/structure/fluff/alch{
-	pixel_y = 5
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"qs" = (
-/obj/structure/fluff/railing/corner/south_west,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"qu" = (
-/obj/machinery/light/rogue/campfire/fireplace/wide,
-/turf/closed/wall/mineral/rogue/stone,
-/area/rogue/indoors/banditcamp)
-"qB" = (
-/obj/machinery/light/rogue/candle,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"qC" = (
-/obj/structure/table/wood{
-	dir = 10;
-	icon_state = "largetable";
-	pixel_x = -5
-	},
-/obj/structure/table/wood{
-	icon_state = "largetable"
-	},
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"qE" = (
-/obj/structure/roguemachine/Hoardmaster,
-/turf/open/floor/rogue/carpet/ruined/center,
-/area/rogue/indoors/banditcamp)
-"qS" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/closed/wall/mineral/rogue/stone,
-/area/rogue/indoors/banditcamp)
-"qW" = (
-/obj/structure/closet/crate/roguecloset,
-/obj/item/clothing/mask/cigarette/rollie/nicotine,
-/obj/item/clothing/mask/cigarette/rollie/nicotine,
-/obj/item/clothing/mask/cigarette/rollie/nicotine,
-/obj/item/clothing/mask/cigarette/rollie/nicotine,
-/obj/item/clothing/mask/cigarette/rollie/nicotine,
-/obj/item/storage/roguebag,
-/obj/item/storage/roguebag,
-/obj/item/storage/roguebag,
-/obj/item/storage/roguebag,
-/obj/item/storage/roguebag,
-/obj/item/storage/belt/rogue/pouch,
-/obj/item/storage/belt/rogue/pouch,
-/obj/item/storage/belt/rogue/pouch,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = 32
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"rf" = (
-/obj/structure/flora/roguetree/pine,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"rh" = (
-/obj/item/capture_sack,
-/obj/item/clothing/head/roguetown/helmet/leather/volfhelm,
-/obj/item/clothing/head/roguetown/helmet/leather/volfhelm,
-/obj/item/clothing/head/roguetown/helmet/leather/volfhelm,
-/obj/structure/rack/rogue/shelf/biggest,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"rt" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/banditcamp)
-"rv" = (
-/obj/structure/fluff/railing/corner/north_east,
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"rz" = (
-/turf/open/floor/rogue/snowrough,
-/area/rogue/outdoors/banditcamp)
-"rG" = (
-/obj/structure/fluff/railing/wood/east,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"rW" = (
-/obj/item/reagent_containers/glass/bowl,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"rZ" = (
-/obj/structure/ritualcircle/matthios,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"sc" = (
-/obj/machinery/light/rogue/campfire/fireplace{
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"sl" = (
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/banditcamp)
-"ss" = (
-/obj/structure/handcart,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"sv" = (
-/obj/structure/fluff/statue/knight/r,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"sA" = (
-/obj/structure/fluff/brigand_standard,
-/turf/open/floor/rogue/snowpatchy,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"sB" = (
-/obj/structure/bearpelt{
-	pixel_y = -19
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"sC" = (
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"sF" = (
-/obj/structure/fluff/railing/wood/east,
-/obj/structure/fluff/railing/wood,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"sP" = (
-/obj/structure/fluff/statue/gargoyle,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"sT" = (
-/obj/structure/fluff/railing/wood/north{
-	layer = 2.7;
-	pixel_x = 2;
-	pixel_y = 7
-	},
-/turf/open/floor/rogue/snowpatchy,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"sV" = (
-/obj/structure/fluff/railing/border{
-	dir = 8
-	},
-/obj/machinery/light/rogue/firebowl/stump{
-	pixel_y = 5;
-	pixel_x = 5
-	},
-/turf/open/floor/rogue/snowrough,
-/area/rogue/outdoors/banditcamp)
-"ta" = (
-/obj/structure/stairs/stone,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"th" = (
-/obj/structure/closet/crate/chest/gold,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp/hoard)
-"ti" = (
-/obj/machinery/light/rogue/torchholder{
-	dir = 1
-	},
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/indoors/banditcamp)
-"tm" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/toy/cards/deck,
-/obj/machinery/light/rogue/candle{
-	pixel_y = -32
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"tn" = (
-/turf/open/transparent/openspace,
-/area/rogue)
-"to" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "longtable"
-	},
-/obj/structure/rack/rogue/shelf,
-/obj/item/reagent_containers/food/snacks/butter{
-	pixel_x = 2;
-	pixel_y = 8
-	},
-/obj/item/needle{
-	pixel_y = 2;
-	pixel_x = -13
-	},
-/obj/item/storage/roguebag{
-	pixel_y = 33;
-	pixel_x = -6
-	},
-/obj/item/storage/roguebag{
-	pixel_y = 33;
-	pixel_x = -2
-	},
-/obj/item/storage/roguebag{
-	pixel_y = 33;
-	pixel_x = 4
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"tr" = (
-/obj/structure/stairs/stone{
-	dir = 1
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"tt" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = 32
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"tx" = (
-/obj/structure/barricade/mineshaft,
-/turf/closed/mineral/random/rogue/boglava/med,
-/area/rogue/under/cave)
-"tF" = (
-/obj/structure/fluff/railing/border/north{
-	pixel_x = -6
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"tG" = (
-/obj/structure/rack/rogue,
-/obj/item/rogueweapon/thresher,
-/obj/item/rogueweapon/hoe,
-/obj/item/reagent_containers/glass/bucket,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"tO" = (
-/obj/machinery/anvil,
-/turf/open/floor/rogue/metal,
-/area/rogue/indoors/banditcamp)
-"tU" = (
-/obj/effect/decal/cleanable/blood/old,
-/turf/open/floor/rogue/concrete,
-/area/rogue/indoors/banditcamp)
-"tV" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "tablewood1"
-	},
-/obj/item/candle/skull/lit,
-/obj/structure/fluff/wallclock/r,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"tY" = (
-/obj/machinery/light/rogue/torchholder/l,
-/obj/structure/roguemachine/scomm/receive_only/l,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"ub" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/structure/roguemachine/mail/l{
-	mailtag = "Freemen - Iconoclast's Chambers"
-	},
-/obj/item/natural/feather{
-	pixel_y = -7;
-	pixel_x = 2
-	},
-/obj/item/paper/scroll,
-/obj/item/paper/scroll,
-/obj/item/paper/scroll,
-/obj/item/paper/scroll,
-/obj/item/paper/scroll,
-/obj/item/paper/scroll,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"us" = (
-/obj/machinery/light/rogue/candle{
-	pixel_y = -32
-	},
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "tablewood1"
-	},
-/obj/item/candle/skull/lit,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"ut" = (
-/obj/machinery/light/rogue/candle/red,
-/obj/structure/bondage/chains,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"uE" = (
-/obj/structure/pillory{
-	lockid = list("bandit")
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"uG" = (
-/obj/structure/chair/wood/rogue{
-	dir = 8
-	},
-/obj/effect/landmark/start/bandit{
-	dir = 8
-	},
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"uJ" = (
-/obj/structure/fluff/traveltile/bandit{
-	aportalgoesto = "banditexit3";
-	aportalid = "banditin3"
-	},
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"uN" = (
-/turf/closed/wall/mineral/rogue/stone/window/moss,
-/area/rogue/indoors/banditcamp)
-"uW" = (
-/obj/structure/fluff/statue/knight,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"va" = (
-/obj/machinery/light/rogue/torchholder/c{
-	layer = 1
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"vf" = (
-/obj/structure/handcart,
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"vm" = (
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"vx" = (
-/obj/structure/closet/crate/chest,
-/obj/structure/fluff/railing/border/north,
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/banditcamp)
-"vy" = (
-/obj/structure/stairs/stone{
-	dir = 4
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"vB" = (
-/obj/structure/handcart,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"vE" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/reagent_containers/glass/cup/wooden,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"vG" = (
-/obj/structure/fluff/railing/border{
-	dir = 6
-	},
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"vJ" = (
-/turf/closed/wall/mineral/rogue/wooddark,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"vM" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/reagent_containers/glass/bottle/rogue/healthpot{
-	pixel_y = 4;
-	pixel_x = -8
-	},
-/obj/item/natural/bundle/cloth/bandage/full,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"vN" = (
-/obj/structure/fluff/railing/border{
-	dir = 5
-	},
-/turf/closed/wall/mineral/rogue/wooddark,
-/area/rogue/outdoors/banditcamp)
-"vO" = (
-/obj/machinery/light/rogue/hearth,
-/obj/item/reagent_containers/glass/bucket/pot,
-/obj/machinery/light/rogue/oven/south,
-/turf/open/floor/rogue/concrete,
-/area/rogue/indoors/banditcamp)
-"wa" = (
-/obj/structure/roguemachine/mail/r{
-	mailtag = "Freemen"
-	},
-/obj/structure/table/wood{
-	dir = 9;
-	icon_state = "largetable"
-	},
-/obj/item/natural/feather,
-/obj/item/natural/feather{
-	pixel_y = -7;
-	pixel_x = 2
-	},
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"wk" = (
-/obj/structure/bearpelt{
-	pixel_y = -21;
-	pixel_x = -33
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"wl" = (
-/turf/open/floor/rogue/carpet/ruined/center,
-/area/rogue/indoors/banditcamp)
-"wp" = (
-/obj/structure/roguewindow/stained/matthios,
-/turf/closed/wall/mineral/rogue/decostone/long,
-/area/rogue/indoors/banditcamp)
-"wt" = (
-/obj/structure/fluff/statue/small,
-/turf/closed/wall/mineral/rogue/stone,
-/area/rogue/indoors/banditcamp)
-"wu" = (
-/obj/structure/flora/roguegrass/water/reeds,
-/turf/open/water/cleanshallow,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"wv" = (
-/obj/structure/flora/roguetree,
-/turf/open/floor/rogue/dirt,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"ww" = (
-/obj/structure/stairs/stone{
-	dir = 8
-	},
-/obj/structure/fluff/railing/wood/north{
-	layer = 2.7;
-	pixel_x = 2;
-	pixel_y = 7
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"wy" = (
-/obj/structure/stairs/stone{
-	dir = 1
-	},
-/obj/structure/curtain/purple{
-	icon_state = "curtain-closed"
-	},
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"wD" = (
-/obj/structure/fluff/grindwheel,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/banditcamp)
-"wF" = (
-/obj/structure/chair/stool/rogue,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"wG" = (
-/obj/structure/fluff/walldeco/med5{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"wH" = (
-/obj/item/candle/skull/lit,
-/obj/structure/table/wood/poor,
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/banditcamp)
-"wJ" = (
-/obj/structure/mineral_door/wood/donjon{
-	dir = 1
-	},
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"wM" = (
-/obj/structure/fluff/brigand_standard,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"wS" = (
-/turf/open/floor/rogue/carpet/ruined/left,
-/area/rogue/indoors/banditcamp)
-"wV" = (
-/obj/item/reagent_containers/glass/bottle/frankenbrew{
-	pixel_x = 4;
-	pixel_y = 4
-	},
-/obj/structure/rack/rogue/shelf/big{
-	pixel_y = 0
-	},
-/turf/open/floor/rogue/blocks/paving,
-/area/rogue/indoors/banditcamp)
-"wY" = (
-/obj/structure/bearpelt,
-/obj/structure/fluff/railing/corner,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"wZ" = (
-/turf/open/floor/rogue/grasscold,
-/area/rogue)
-"xc" = (
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"xd" = (
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/banditcamp)
-"xf" = (
-/obj/structure/fluff/railing/corner/south_east,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"xj" = (
-/obj/structure/fluff/railing/border{
-	dir = 8
-	},
-/obj/structure/fluff/psycross/matthios,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"xB" = (
-/obj/effect/decal/cleanable/blood{
-	icon_state = "floor5-old"
-	},
-/turf/open/floor/rogue/carpet/ruined/left,
-/area/rogue/indoors/banditcamp)
-"xD" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"xF" = (
-/obj/item/roguebin/water,
-/turf/open/floor/rogue/metal,
-/area/rogue/indoors/banditcamp)
-"xK" = (
-/obj/machinery/light/rogue/torchholder/r,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = 32
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"xO" = (
-/obj/structure/fluff/railing/border/north,
-/turf/open/floor/rogue/carpet/ruined/center,
-/area/rogue/indoors/banditcamp)
-"xR" = (
-/obj/machinery/artificer_table,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/banditcamp)
-"xV" = (
-/obj/structure/bars/pipe{
-	dir = 8;
-	pixel_y = -26;
-	pixel_x = 10
-	},
-/turf/open/water/cleanshallow,
-/area/rogue/indoors/banditcamp)
-"xX" = (
-/obj/structure/stairs/stone{
-	dir = 4
-	},
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"xZ" = (
-/obj/structure/bed/rogue{
-	dir = 1
-	},
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"yg" = (
-/obj/structure/table/wood{
-	icon_state = "largetable"
-	},
-/obj/item/reagent_containers/glass/cup/skull,
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"ym" = (
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/banditcamp)
-"yr" = (
-/obj/structure/flora/roguetree,
-/obj/structure/spider/stickyweb,
-/turf/open/floor/rogue/dirt,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"ys" = (
-/obj/structure/roguemachine/scomm/receive_only/l,
-/obj/structure/stairs/stone{
-	dir = 1
-	},
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"yy" = (
-/obj/structure/fluff/railing/border/west{
-	dir = 2
-	},
-/turf/open/transparent/openspace,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"yF" = (
-/obj/structure/fluff/railing/wood/north{
-	pixel_y = 9
-	},
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"yK" = (
-/obj/effect/particle_effect/smoke{
-	lifetime = 14400
-	},
-/turf/open/water/river/flow,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"yR" = (
-/obj/structure/fluff/railing/corner{
-	pixel_x = -6
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"yT" = (
-/obj/structure/bed/rogue{
-	dir = 1
-	},
-/turf/open/floor/carpet/red,
-/area/rogue/indoors/banditcamp)
-"yV" = (
-/obj/structure/rubble,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"yY" = (
-/obj/item/roguebin/water,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"za" = (
-/turf/closed/wall/mineral/rogue/decostone/long/east_west,
-/area/rogue/indoors/banditcamp)
-"zb" = (
-/obj/structure/roguewindow/stained/matthios,
-/turf/closed/wall/mineral/rogue/decostone/long/east_west,
-/area/rogue/indoors/banditcamp)
-"zc" = (
-/obj/structure/flora/roguegrass,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"zj" = (
-/obj/structure/fluff/railing/corner/south_east,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"zm" = (
-/obj/item/roguebin/water,
-/turf/open/floor/rogue/snowpatchy,
-/area/rogue/outdoors/banditcamp)
-"zp" = (
-/obj/structure/table/finestone,
-/obj/item/clothing/neck/roguetown/psicross/inhumen/matthios,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"zE" = (
-/obj/structure/flora/roguegrass,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = 32
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"zL" = (
-/obj/structure/chair/wood/rogue{
-	dir = 8;
-	pixel_x = -2;
-	pixel_y = 6
-	},
-/obj/effect/landmark/start/bandit{
-	dir = 1
-	},
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"Aa" = (
-/obj/structure/fluff/railing/wood/east{
-	pixel_x = 8
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Ae" = (
-/obj/structure/flora/roguegrass/bush/winter,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"Af" = (
-/obj/structure/flora/roguetree,
-/turf/open/floor/rogue/snowpatchy,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Ap" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/snowpatchy,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Au" = (
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/carpet/ruined/left,
-/area/rogue/indoors/banditcamp)
-"Aw" = (
-/obj/structure/rack/rogue,
-/obj/item/natural/stone,
-/obj/item/natural/stone,
-/obj/item/natural/stone,
-/obj/item/natural/stone,
-/obj/item/natural/stone,
-/obj/item/natural/stone,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Ax" = (
-/obj/structure/far_travel,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"AD" = (
-/obj/structure/table/wood/poor,
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/banditcamp)
-"AE" = (
-/turf/closed/void,
-/area/rogue)
-"AG" = (
-/obj/structure/roguemachine/scomm/receive_only/r,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"AK" = (
-/obj/structure/fluff/statue/knight/r,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"AP" = (
-/obj/structure/fluff/railing/border/north{
-	pixel_x = 3
-	},
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"AR" = (
-/obj/structure/fluff/psycross/matthios/decorated,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"AX" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Bd" = (
-/turf/open/water/river/flow/east,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Bf" = (
-/obj/structure/fluff/statue/evil,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/concrete,
-/area/rogue/outdoors/banditcamp)
-"Bg" = (
-/obj/effect/decal/cobbleedge{
-	dir = 5;
-	pixel_x = -10
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Bl" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "largetable"
-	},
-/obj/item/reagent_containers/glass/cup/wooden,
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"Bm" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/obj/effect/decal/cleanable/blood/splatter,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Bo" = (
-/obj/structure/flora/roguetree/pine,
-/turf/open/floor/rogue/grasscold,
-/area/rogue)
-"Bq" = (
-/obj/item/grown/log/tree/small,
-/obj/item/grown/log/tree/small,
-/obj/item/grown/log/tree/small,
-/obj/item/grown/log/tree/small,
-/obj/structure/rack/rogue,
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"Bx" = (
-/obj/structure/fluff/railing/wood{
-	pixel_y = -6
-	},
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Bz" = (
-/obj/machinery/light/rogue/forge,
-/obj/machinery/light/rogue/campfire/fireplace{
-	pixel_x = 32
-	},
-/turf/open/floor/rogue/metal,
-/area/rogue/indoors/banditcamp)
-"BW" = (
-/obj/structure/fluff/railing/corner/north_east,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Cb" = (
-/obj/structure/fluff/walldeco/chains{
-	pixel_x = 8
-	},
-/obj/machinery/light/rogue/candle/red/l,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Cj" = (
-/obj/machinery/light/rogue/firebowl/stump,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"Cl" = (
-/obj/structure/fermentation_keg/random/beer,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"Co" = (
-/obj/structure/composter/full,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"Cw" = (
-/obj/structure/fluff/railing/corner/south_east,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"CD" = (
-/obj/item/rope/chain,
-/obj/structure/rack/rogue/shelf/biggest,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"CU" = (
-/obj/structure/bed/rogue/inn/wool,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"CW" = (
-/obj/structure/chair/stool/rogue{
-	pixel_x = 5;
-	pixel_y = -1
-	},
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"CY" = (
-/obj/structure/rubble,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"Dg" = (
-/obj/structure/fluff/statue/knight,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"Di" = (
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"Dm" = (
-/turf/open/floor/rogue/dirt,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Du" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"Dy" = (
-/turf/closed/wall/mineral/rogue/stone/moss,
-/area/rogue/indoors/banditcamp)
-"DA" = (
-/obj/structure/table/finestone,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"DK" = (
-/obj/structure/stairs{
-	dir = 1
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"DO" = (
-/obj/structure/pillory{
-	lockid = "bandit"
-	},
-/turf/open/floor/rogue/concrete,
-/area/rogue/outdoors/banditcamp)
-"DR" = (
-/obj/structure/bed/rogue/shit,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"DU" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"En" = (
-/obj/structure/fluff/railing/border{
-	dir = 8
-	},
-/obj/structure/rack/rogue/shelf,
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/banditcamp)
-"Ep" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "largetable"
-	},
-/obj/item/reagent_containers/glass/cup/skull,
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"Es" = (
-/obj/structure/fluff/railing/corner/north_east{
-	pixel_x = 6
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"EC" = (
-/obj/structure/table/finestone,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"ER" = (
-/obj/structure/chair/stool/rogue{
-	pixel_x = 5;
-	pixel_y = -1
-	},
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"ES" = (
-/obj/machinery/light/rogue/cauldron,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"Fe" = (
-/obj/structure/closet/crate/chest,
-/obj/item/rope/chain,
-/obj/item/rope/chain,
-/obj/item/rope/chain,
-/obj/item/rope/chain,
-/obj/item/rogueweapon/surgery/cautery/branding/slave,
-/obj/item/rogueweapon/whip,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"Fg" = (
-/obj/machinery/gear_painter,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"Fi" = (
-/obj/structure/fluff/railing/wood/north{
-	layer = 2.7;
-	pixel_x = 2;
-	pixel_y = 7
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Fl" = (
-/turf/closed/wall/mineral/rogue/stone,
-/area/rogue/outdoors/banditcamp)
-"Fo" = (
-/obj/machinery/light/rogue/firebowl/standing/red,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp/hoard)
-"Fp" = (
-/obj/structure/well,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"Ft" = (
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"Fy" = (
-/obj/structure/far_travel,
-/turf/open/water/river/flow/east,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"FD" = (
-/obj/structure/roguemachine/scomm/receive_only/l,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"FG" = (
-/obj/machinery/light/rogue/firebowl/stump,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"FH" = (
-/obj/structure/fluff/railing/wood/west{
-	pixel_x = -12
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"FR" = (
-/obj/structure/chair/stool/rogue{
-	pixel_x = 2;
-	pixel_y = 4
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"FU" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/machinery/light/rogue/campfire/fireplace{
-	pixel_x = 32
-	},
-/obj/item/needle,
-/obj/item/reagent_containers/glass/bottle/rogue/healthpot,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"FZ" = (
-/obj/structure/fluff/railing/border/west,
-/obj/structure/rack/rogue,
-/obj/item/reagent_containers/glass/bottle/rogue{
-	pixel_x = -5
-	},
-/obj/item/reagent_containers/glass/bottle/rogue,
-/obj/item/reagent_containers/glass/bottle/rogue{
-	pixel_x = 5
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"Gc" = (
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"Gm" = (
-/obj/structure/bondage/gloryhole,
-/obj/structure/curtain/purple{
-	icon_state = "curtain-closed"
-	},
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"Gv" = (
-/obj/structure/bed/rogue,
-/turf/open/floor/carpet/red,
-/area/rogue/indoors/banditcamp)
-"GA" = (
-/obj/item/roguebin/water,
-/obj/effect/decal/cobbleedge{
-	dir = 10;
-	pixel_y = 3
-	},
-/obj/machinery/light/rogue/candle/red/r,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"GF" = (
-/obj/machinery/light/rogue/candle{
-	pixel_y = -32
-	},
-/turf/open/floor/rogue/carpet/ruined/center,
-/area/rogue/indoors/banditcamp)
-"GJ" = (
-/obj/machinery/light/rogue/firebowl/stump,
-/turf/open/floor/rogue/dirt,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"GK" = (
-/obj/structure/rack/rogue/shelf/big{
-	pixel_y = 0
-	},
-/turf/open/floor/rogue/blocks/paving,
-/area/rogue/indoors/banditcamp)
-"GV" = (
-/obj/structure/barricade/mineshaft,
-/turf/closed/mineral/random/rogue/boglava/high,
-/area/rogue/under/cave)
-"GX" = (
-/obj/structure/fluff/walldeco/chains{
-	pixel_x = 2
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"GY" = (
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Ha" = (
-/obj/structure/fermentation_keg/water,
-/turf/open/floor/rogue/tile,
-/area/rogue/indoors/banditcamp)
-"Hi" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "largetable"
-	},
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"Hm" = (
-/turf/open/water/river/flow/west,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Hn" = (
-/obj/structure/fluff/railing/corner,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Hp" = (
-/obj/structure/mineral_door/wood/donjon/stone{
-	name = "Iconoclast's Quarters"
-	},
-/turf/open/floor/rogue/church/purple/damaged{
-	dir = 8
-	},
-/area/rogue/indoors/banditcamp)
-"Hr" = (
-/obj/structure/bed/rogue{
-	dir = 1
-	},
-/turf/open/floor/carpet/royalblack,
-/area/rogue/indoors/banditcamp)
-"Hs" = (
-/obj/item/natural/bundle/stick,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"HB" = (
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"HF" = (
-/obj/structure/fluff/railing/border{
-	dir = 4
-	},
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"HJ" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "tablewood1"
-	},
-/obj/item/candle/skull/lit,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"HN" = (
-/obj/effect/decal/cobbleedge{
-	dir = 10;
-	pixel_y = 3
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Ic" = (
-/obj/effect/decal/carpet/kover_purple{
-	dir = 4;
-	pixel_y = 15;
-	pixel_x = -11
-	},
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"Ie" = (
-/obj/item/flint,
-/turf/closed/wall/mineral/rogue/stone/moss,
-/area/rogue/indoors/banditcamp)
-"If" = (
-/obj/structure/flora/roguetree,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Ig" = (
-/obj/machinery/light/rogue/firebowl/stump,
-/obj/structure/flora/roguegrass,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Ik" = (
-/turf/open/water/river/flow,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Iz" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/reagent_containers/glass/cup/wooden,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = 32
-	},
-/obj/machinery/light/rogue/torchholder/r,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"IA" = (
-/obj/structure/flora/roguetree/pine,
-/turf/open/floor/rogue/snowrough,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"IR" = (
-/obj/structure/ritualcircle/matthios,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"IX" = (
-/obj/effect/decal/cleanable/blood/splatter/walls,
-/turf/closed/wall/mineral/rogue/stone,
-/area/rogue/indoors/banditcamp)
-"Je" = (
-/obj/structure/rack/rogue,
-/obj/item/rogueweapon/sword/long/training,
-/obj/item/rogueweapon/sword/long/training{
-	pixel_y = -19;
-	pixel_x = -11
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"Ji" = (
-/obj/effect/decal/cleanable/blood/old,
-/obj/structure/bed/rogue/shit,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Jl" = (
-/obj/structure/fluff/fallen_chandelier,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"Jm" = (
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Jo" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/roguekey/walls{
-	lockid = "bandit";
-	name = "old key";
-	pixel_y = 3
-	},
-/obj/item/roguekey/walls{
-	lockid = "bandit";
-	name = "old key";
-	pixel_x = -9
-	},
-/obj/item/roguekey/walls{
-	lockid = "bandit";
-	name = "old key";
-	pixel_x = 12
-	},
-/obj/item/roguekey/walls{
-	lockid = "bandit";
-	name = "old key";
-	pixel_y = 3
-	},
-/obj/item/roguekey/walls{
-	lockid = "bandit";
-	name = "old key";
-	pixel_x = -9
-	},
-/obj/item/roguekey/walls{
-	lockid = "bandit";
-	name = "old key";
-	pixel_x = 12
-	},
-/obj/item/roguekey/walls{
-	lockid = "bandit";
-	name = "old key";
-	pixel_y = 3
-	},
-/obj/item/roguekey/walls{
-	lockid = "bandit";
-	name = "old key";
-	pixel_y = 3
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"JB" = (
-/obj/structure/bondage/x_pillory,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"JI" = (
-/obj/structure/fluff/railing/corner,
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"JJ" = (
-/obj/structure/fluff/railing/wood/east{
-	pixel_x = 8
-	},
-/obj/structure/stairs/stone,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"JO" = (
-/obj/structure/fluff/railing/wood/west,
-/obj/structure/fluff/railing/wood,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"JZ" = (
-/obj/structure/stairs/stone{
-	dir = 8
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Ka" = (
-/obj/structure/fluff/railing/wood/west{
-	pixel_x = -12
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Kb" = (
-/obj/structure/fluff/statue/knight/r,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"Kc" = (
-/obj/machinery/light/rogue/torchholder/r,
-/obj/structure/roguemachine/scomm/receive_only/r,
-/turf/open/floor/rogue/snowpatchy,
-/area/rogue/outdoors/banditcamp)
-"Kn" = (
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/indoors/banditcamp)
-"Ko" = (
-/obj/structure/flora/roguegrass/bush/winter,
-/turf/open/floor/rogue/snowrough,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Kp" = (
-/obj/structure/stairs/stone,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"KA" = (
-/obj/structure/fluff/brigand_standard,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"KL" = (
-/obj/effect/decal/cobbleedge{
-	dir = 1;
-	icon_state = "borderfall"
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"KQ" = (
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"KZ" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Lg" = (
-/obj/machinery/light/rogue/torchholder/r,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/indoors/banditcamp)
-"Lj" = (
-/obj/machinery/light/rogue/firebowl/stump,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Lk" = (
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/banditcamp)
-"Lq" = (
-/obj/structure/fluff/railing/wood/north{
-	layer = 2.7;
-	pixel_x = 2;
-	pixel_y = 7
-	},
-/obj/structure/flora/roguegrass,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Ls" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/reagent_containers/glass/cup/wooden,
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = -16;
-	pixel_x = 10
-	},
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = -12;
-	pixel_x = -10
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"Lu" = (
-/obj/structure/fluff/wallclock,
-/obj/effect/decal/cobbleedge{
-	dir = 5
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Lv" = (
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"Lw" = (
-/obj/structure/closet/crate/roguecloset,
-/obj/item/flashlight/flare/torch/metal,
-/obj/item/flashlight/flare/torch/metal,
-/obj/item/flashlight/flare/torch/lantern,
-/obj/item/flashlight/flare/torch/lantern,
-/obj/item/flashlight/flare/torch/lantern,
-/obj/item/flashlight/flare/torch/lantern,
-/obj/item/flashlight/flare/torch/lantern,
-/obj/item/flashlight/flare/torch/lantern,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"Ly" = (
-/obj/structure/fluff/brigand_standard{
-	layer = 5
-	},
-/obj/structure/flora/roguegrass,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"LC" = (
-/obj/structure/mineral_door/wood{
-	name = "Infirmary"
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"LD" = (
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/under/cave)
-"LF" = (
-/obj/structure/fluff/walldeco/chains{
-	pixel_x = 2
-	},
-/obj/effect/decal/cleanable/blood/splatter,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"LH" = (
-/obj/structure/ruined_throne{
-	layer = 5
-	},
-/turf/open/floor/rogue/carpet/ruined/center,
-/area/rogue/indoors/banditcamp)
-"LM" = (
-/obj/structure/fluff/psycross/matthios/decorated,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"Ma" = (
-/turf/open/floor/rogue/snowpatchy,
-/area/rogue/outdoors/banditcamp)
-"Md" = (
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"Mi" = (
-/obj/item/bedroll,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"Mm" = (
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"Mq" = (
-/obj/structure/fluff/railing/border/east,
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Mz" = (
-/obj/effect/decal/cleanable/blood/old,
-/obj/structure/fluff/walldeco/chains{
-	pixel_x = 8
-	},
-/obj/machinery/light/rogue/candle/red/r,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"MF" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/storage/belt/rogue/surgery_bag/full,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"MI" = (
-/turf/open/floor/rogue/blocks/paving,
-/area/rogue/indoors/banditcamp)
-"MK" = (
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"MO" = (
-/obj/structure/stairs/stone,
-/obj/structure/fluff/railing/wood/west{
-	pixel_x = -8
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"MQ" = (
-/obj/structure/chair/freedomchair,
-/obj/machinery/light/rogue/torchholder/c{
-	layer = 1
-	},
-/turf/open/floor/rogue/concrete,
-/area/rogue/outdoors/banditcamp)
-"MT" = (
-/obj/structure/mineral_door/wood{
-	name = "Herb Garden"
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"MW" = (
-/obj/structure/chair/stool/rogue,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"MX" = (
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Nb" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"Nc" = (
-/turf/open/floor/rogue/wood,
-/area/rogue/outdoors/banditcamp)
-"Nd" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"Nm" = (
-/obj/effect/decal/cleanable/blood/old,
-/obj/effect/decal/cobbleedge{
-	dir = 5;
-	pixel_x = -10
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Nr" = (
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"Nt" = (
-/obj/effect/decal/cobbleedge{
-	dir = 10;
-	pixel_y = 1
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Ny" = (
-/obj/structure/rack/rogue,
-/obj/item/quiver/bluntarrows,
-/obj/item/quiver/bluntarrows,
-/obj/item/quiver/bluntarrows,
-/obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve,
-/obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"NG" = (
-/obj/structure/stairs/fancy/r{
-	dir = 1
-	},
-/obj/structure/stairs/ruined/r{
-	dir = 1
-	},
-/turf/open/floor/rogue/carpet/ruined/right,
-/area/rogue/indoors/banditcamp)
-"NQ" = (
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"NR" = (
-/obj/structure/fermentation_keg/random/beer,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"NU" = (
-/obj/structure/mineral_door/wood/deadbolt{
-	dir = 8
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"NW" = (
-/obj/item/reagent_containers/glass/bowl,
-/obj/effect/decal/cobbleedge{
-	dir = 10;
-	pixel_y = 1
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"NY" = (
-/obj/structure/stairs/stone{
-	dir = 8
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Oa" = (
-/obj/item/reagent_containers/glass/bucket,
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/banditcamp)
-"Ob" = (
-/turf/closed/wall/mineral/rogue/decostone/long,
-/area/rogue/indoors/banditcamp)
-"Of" = (
-/obj/machinery/light/rogue/torchholder/c,
-/obj/structure/fluff/railing/border/west,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"Og" = (
-/obj/machinery/light/rogue/candle/r,
-/obj/structure/chair/wood/rogue{
-	dir = 8
-	},
-/obj/effect/landmark/start/bandit{
-	dir = 8
-	},
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"Oj" = (
-/turf/closed/mineral/rogue/bedrock,
-/area/rogue/indoors/banditcamp)
-"Oo" = (
-/obj/effect/decal/cobbleedge{
-	dir = 9
-	},
-/obj/machinery/light/rogue/candle/red/r,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Oq" = (
-/obj/structure/flora/roguetree,
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Or" = (
-/obj/structure/bed/rogue,
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"Ou" = (
-/obj/structure/stairs/stone{
-	dir = 4
-	},
-/turf/open/floor/rogue/grasscold,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Oz" = (
-/turf/closed/mineral/random/rogue/boglava/high,
-/area/rogue/under/cave)
-"OB" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "tablewood1"
-	},
-/obj/item/candle/skull/lit,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"OE" = (
-/obj/structure/roguemachine/scomm/receive_only/r,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"OG" = (
-/obj/structure/fluff/railing/wood/east{
-	pixel_x = 8
-	},
-/obj/structure/stairs{
-	dir = 1
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"OL" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/machinery/light/rogue/campfire/fireplace{
-	pixel_x = 32
-	},
-/obj/item/needle,
-/obj/item/reagent_containers/glass/bottle/rogue/healthpot{
-	pixel_x = 6
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"ON" = (
-/obj/structure/table/church{
-	icon_state = "churchtable_mid"
-	},
-/obj/item/clothing/neck/roguetown/psicross/inhumen/matthios,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"OS" = (
-/obj/structure/closet/crate/chest,
-/obj/item/clothing/neck/roguetown/cursed_collar,
-/obj/item/clothing/neck/roguetown/cursed_collar,
-/obj/item/clothing/neck/roguetown/cursed_collar,
-/obj/item/clothing/neck/roguetown/cursed_collar,
-/obj/item/chastity,
-/obj/item/chastity/chastity_belt,
-/obj/item/chastity/chastity_cage,
-/obj/item/chastity/cursed,
-/obj/item/chastity/chastity_cage/spiked,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"OU" = (
-/obj/machinery/light/rogue/candle{
-	pixel_y = -32
-	},
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"OV" = (
-/obj/structure/gate/bars/preopen{
-	gid = "banditcamp";
-	redstone_id = "banditcamp"
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/outdoors/banditcamp)
-"Pd" = (
-/obj/effect/decal/cleanable/blood/splatter/walls,
-/turf/closed/wall/mineral/rogue/stone/moss,
-/area/rogue/indoors/banditcamp)
-"Pu" = (
-/obj/structure/roguemachine/scomm/receive_only/r,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"PE" = (
 /obj/item/clothing/cloak/raincloak/blue,
 /obj/item/clothing/cloak/raincloak/brown,
 /obj/item/clothing/cloak/raincloak/red,
@@ -3115,10 +682,1218 @@
 /obj/item/clothing/mask/rogue/sack,
 /obj/item/clothing/mask/rogue/sack,
 /obj/item/clothing/mask/rogue/sack,
-/obj/item/clothing/mask/rogue/ragmask/red,
-/obj/item/clothing/mask/rogue/ragmask/red,
-/obj/structure/rack/rogue/shelf/biggest,
 /turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"ok" = (
+/obj/structure/rack/rogue,
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/banditcamp)
+"oo" = (
+/obj/effect/landmark/start/bandit,
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/banditcamp)
+"oq" = (
+/obj/machinery/light/rogue/chand,
+/turf/open/transparent/openspace,
+/area/rogue/indoors/banditcamp)
+"ot" = (
+/obj/structure/fluff/railing/wood/north{
+	pixel_y = 9
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"oD" = (
+/turf/closed/mineral/rogue/bedrock,
+/area/rogue/outdoors/banditcamp)
+"oJ" = (
+/obj/structure/bed/rogue/inn/wool,
+/obj/item/bedsheet/rogue/cloth,
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"oL" = (
+/obj/structure/stairs/stone{
+	dir = 1
+	},
+/obj/structure/fluff/railing/wood/west{
+	pixel_x = -12
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"oO" = (
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/grasscold,
+/area/rogue)
+"pc" = (
+/obj/structure/fluff/railing/border{
+	dir = 1
+	},
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
+"pn" = (
+/obj/structure/flora/roguegrass/bush,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"pE" = (
+/obj/machinery/light/rogue/firebowl/stump,
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"pI" = (
+/turf/open/water/river/flow,
+/area/rogue/outdoors/banditcamp)
+"pT" = (
+/obj/structure/flora/roguetree,
+/turf/open/floor/rogue/grasscold,
+/area/rogue)
+"pZ" = (
+/obj/structure/fluff/railing/border/west{
+	dir = 2
+	},
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"qe" = (
+/obj/effect/landmark/start/bandit,
+/obj/structure/fluff/railing/border{
+	dir = 9
+	},
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/banditcamp)
+"qn" = (
+/obj/structure/table/wood{
+	icon_state = "largetable";
+	dir = 8
+	},
+/obj/item/reagent_containers/glass/cup/skull,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp)
+"qs" = (
+/obj/structure/fluff/railing/corner/south_west,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"qu" = (
+/obj/structure/table/wood{
+	icon_state = "largetable";
+	dir = 1
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp)
+"qS" = (
+/obj/effect/landmark/events/testportal{
+	aportalloc = "bandit"
+	},
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
+"rf" = (
+/obj/structure/flora/roguetree/pine,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"rt" = (
+/obj/item/roguebin/water,
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"rw" = (
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/banditcamp)
+"rz" = (
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/banditcamp)
+"rF" = (
+/obj/machinery/light/rogue/torchholder/c{
+	dir = 1;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/banditcamp)
+"sj" = (
+/obj/item/roguecoin/gold/pile,
+/obj/item/roguegem/green,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"sl" = (
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/banditcamp)
+"ss" = (
+/obj/structure/handcart,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"sA" = (
+/obj/machinery/light/rogue/firebowl/stump{
+	pixel_y = 6
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"sB" = (
+/obj/structure/table/wood{
+	icon_state = "largetable_mid";
+	dir = 1
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp)
+"sC" = (
+/obj/structure/fluff/railing/border,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/banditcamp)
+"sT" = (
+/obj/structure/fluff/railing/wood/north{
+	layer = 2.7;
+	pixel_x = 2;
+	pixel_y = 7
+	},
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"sY" = (
+/obj/structure/flora/roguetree,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"sZ" = (
+/obj/structure/roguewindow,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/banditcamp)
+"tb" = (
+/obj/machinery/gear_painter,
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"tk" = (
+/obj/machinery/light/rogue/firebowl/standing,
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"tn" = (
+/turf/open/transparent/openspace,
+/area/rogue)
+"to" = (
+/obj/structure/roguetent,
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/indoors/banditcamp)
+"tr" = (
+/obj/structure/stairs/stone{
+	dir = 1
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"tN" = (
+/obj/effect/landmark/start/bandit{
+	dir = 8
+	},
+/obj/structure/chair/stool/rogue,
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"tU" = (
+/turf/closed/wall/mineral/rogue/tent{
+	dir = 1
+	},
+/area/rogue/indoors/banditcamp)
+"tW" = (
+/obj/machinery/light/rogue/candle{
+	pixel_y = -32
+	},
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"ua" = (
+/obj/structure/fluff/railing/wood/west{
+	pixel_x = -12
+	},
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"ul" = (
+/turf/closed/mineral/random/rogue,
+/area/rogue/indoors/banditcamp)
+"uq" = (
+/obj/structure/arcyne_wall{
+	name = "Wall of Greed";
+	desc = "A wall of pure arcyne force. Powerful covetous magic protects the dragon's hoard.";
+	max_integrity = 99999
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"ux" = (
+/obj/structure/curtain{
+	color = "#ad885c"
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"uJ" = (
+/obj/structure/fluff/traveltile/bandit{
+	aportalid = "banditin3";
+	aportalgoesto = "banditexit3"
+	},
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"uN" = (
+/obj/structure/mineral_door/wood/deadbolt,
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"uW" = (
+/obj/structure/mineral_door/wood/deadbolt{
+	dir = 8
+	},
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"vm" = (
+/obj/machinery/light/rogue/torchholder/l,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
+"vx" = (
+/obj/structure/chair/frankenstein/zizo,
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"vy" = (
+/obj/structure/stairs/stone{
+	dir = 4
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"vH" = (
+/obj/structure/fluff/railing/border{
+	dir = 4
+	},
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/banditcamp)
+"vJ" = (
+/turf/closed/wall/mineral/rogue/wooddark,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"vO" = (
+/obj/machinery/light/rogue/hearth,
+/obj/item/reagent_containers/glass/bucket/pot,
+/obj/machinery/light/rogue/oven/south,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/indoors/banditcamp)
+"vQ" = (
+/obj/structure/fluff/railing/border{
+	dir = 8
+	},
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
+"wl" = (
+/obj/item/roguecoin/gold/pile,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"wm" = (
+/obj/structure/stairs/stone{
+	dir = 4
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/banditcamp)
+"wp" = (
+/obj/machinery/light/rogue/firebowl/standing/red,
+/obj/structure/arcyne_wall{
+	name = "Wall of Greed";
+	desc = "A wall of pure arcyne force. Powerful covetous magic protects the dragon's hoard.";
+	max_integrity = 99999
+	},
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"wr" = (
+/obj/structure/stairs/stone{
+	dir = 1
+	},
+/obj/machinery/light/rogue/torchholder/l,
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/banditcamp)
+"ws" = (
+/obj/structure/closet/crate/chest,
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/paper,
+/obj/item/natural/feather,
+/turf/open/floor/rogue/ruinedwood{
+	icon_state = "vertw";
+	dir = 1
+	},
+/area/rogue/indoors/banditcamp)
+"wu" = (
+/obj/structure/flora/roguegrass/water/reeds,
+/turf/open/water/cleanshallow,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"wv" = (
+/obj/structure/flora/roguetree,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"ww" = (
+/obj/structure/stairs/stone{
+	dir = 8
+	},
+/obj/structure/fluff/railing/wood/north{
+	layer = 2.7;
+	pixel_x = 2;
+	pixel_y = 7
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"wH" = (
+/mob/living/simple_animal/pet/cat/rogue/black{
+	name = "Mischief"
+	},
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"wS" = (
+/obj/structure/fluff/railing/border{
+	dir = 10
+	},
+/obj/machinery/light/rogue/torchholder/c,
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
+"wY" = (
+/obj/structure/chair/wood/rogue{
+	dir = 8
+	},
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"wZ" = (
+/turf/open/floor/rogue/grasscold,
+/area/rogue)
+"xd" = (
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/banditcamp)
+"xf" = (
+/obj/structure/fluff/railing/corner/south_east,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"xm" = (
+/turf/open/transparent/openspace,
+/area/rogue/under/cave)
+"xF" = (
+/turf/closed/wall/mineral/rogue/wooddark,
+/area/rogue/indoors/banditcamp)
+"xM" = (
+/turf/closed/void,
+/area/rogue/under/cave)
+"ym" = (
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/indoors/banditcamp)
+"yq" = (
+/obj/item/candle/skull,
+/obj/structure/table/wood{
+	icon_state = "tablewood1"
+	},
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"yr" = (
+/obj/structure/flora/roguetree,
+/obj/structure/spider/stickyweb,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"ys" = (
+/obj/structure/chair/freedomchair,
+/turf/open/floor/rogue/concrete,
+/area/rogue/outdoors/banditcamp)
+"yy" = (
+/obj/structure/fluff/railing/border/west{
+	dir = 2
+	},
+/turf/open/transparent/openspace,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"yK" = (
+/obj/effect/particle_effect/smoke{
+	lifetime = 14400
+	},
+/turf/open/water/river/flow,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"yM" = (
+/obj/structure/stairs/stone{
+	dir = 1
+	},
+/obj/structure/fluff/railing/wood/east{
+	pixel_x = 8
+	},
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"yU" = (
+/obj/structure/flora/rogueshroom/happy/random,
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/banditcamp)
+"za" = (
+/obj/structure/fluff/statue/knight/r,
+/obj/machinery/light/rogue/candle/red/r,
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/banditcamp)
+"zc" = (
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
+"zh" = (
+/obj/machinery/light/rogue/candle/green,
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"zt" = (
+/obj/structure/stairs/stone{
+	dir = 1
+	},
+/obj/machinery/light/rogue/torchholder/r,
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/banditcamp)
+"Aa" = (
+/obj/structure/fluff/railing/wood/east{
+	pixel_x = 8
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Af" = (
+/obj/structure/flora/roguetree,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Aq" = (
+/obj/structure/table/wood{
+	icon_state = "largetable";
+	dir = 9
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp)
+"Au" = (
+/obj/structure/bars,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/banditcamp)
+"Ax" = (
+/obj/structure/far_travel,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"AE" = (
+/turf/closed/void,
+/area/rogue)
+"AT" = (
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/banditcamp)
+"Bd" = (
+/turf/open/water/river/flow/east,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Bg" = (
+/turf/open/floor/rogue/ruinedwood{
+	icon_state = "vertw";
+	dir = 1
+	},
+/area/rogue/indoors/banditcamp)
+"Bm" = (
+/obj/structure/flora/roguetree/pine,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/banditcamp)
+"Bo" = (
+/obj/structure/flora/roguetree/pine,
+/turf/open/floor/rogue/grasscold,
+/area/rogue)
+"Bs" = (
+/mob/living/simple_animal/hostile/retaliate/rogue/bigrat,
+/obj/structure/closet/crate/roguecloset{
+	name = "suspicious, squeaking closet";
+	desc = "Is it... breathing?"
+	},
+/obj/item/roguegem/random,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave)
+"Bt" = (
+/obj/machinery/light/rogue/firebowl/stump,
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Bx" = (
+/obj/structure/fluff/railing/wood{
+	pixel_y = -6
+	},
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"BF" = (
+/obj/structure/stairs/stone{
+	dir = 4
+	},
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"BK" = (
+/obj/structure/fluff/walldeco/med5{
+	pixel_y = 32
+	},
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"BT" = (
+/obj/structure/stairs/stone{
+	dir = 4
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/banditcamp)
+"BW" = (
+/obj/structure/fluff/railing/corner/north_east,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Ch" = (
+/obj/structure/handcart,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Ci" = (
+/obj/structure/table/wood{
+	icon_state = "longtable";
+	dir = 1
+	},
+/obj/item/paper/scroll,
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/banditcamp)
+"Cj" = (
+/obj/structure/flora/roguetree{
+	pixel_x = -9
+	},
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
+"Cw" = (
+/obj/structure/fluff/railing/corner/south_east,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"CD" = (
+/obj/structure/fluff/railing/fence{
+	pixel_y = -6
+	},
+/turf/closed/wall/mineral/rogue/stone,
+/area/rogue/outdoors/banditcamp)
+"CH" = (
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/banditcamp)
+"CQ" = (
+/obj/structure/fluff/railing/border,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/banditcamp)
+"Di" = (
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/banditcamp)
+"Dm" = (
+/obj/structure/flora/roguetree/pine,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Dq" = (
+/obj/structure/fluff/traveltile/bandit{
+	aportalid = "banditin2";
+	aportalgoesto = "banditexit2"
+	},
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Dy" = (
+/obj/structure/fluff/railing/wood,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"DG" = (
+/obj/structure/fluff/railing/border{
+	dir = 6
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/banditcamp)
+"DK" = (
+/obj/structure/stairs{
+	dir = 1
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"DM" = (
+/obj/item/ingot/gold,
+/obj/item/roguecoin/gold/pile,
+/obj/item/gun/ballistic/firearm/arquebus,
+/turf/open/water/cleanshallow,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"DO" = (
+/turf/open/floor/rogue/twig,
+/area/rogue/outdoors/banditcamp)
+"DU" = (
+/turf/closed/wall/mineral/rogue/wooddark,
+/area/rogue/outdoors/banditcamp)
+"Ee" = (
+/obj/structure/closet/crate/chest/gold,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"En" = (
+/obj/structure/table/wood{
+	icon_state = "tablewood3";
+	pixel_x = 5
+	},
+/obj/structure/fluff/railing/border{
+	dir = 8
+	},
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/banditcamp)
+"ED" = (
+/obj/structure/closet/crate/roguecloset,
+/obj/item/clothing/mask/cigarette/rollie/nicotine,
+/obj/item/clothing/mask/cigarette/rollie/nicotine,
+/obj/item/clothing/mask/cigarette/rollie/nicotine,
+/obj/item/clothing/mask/cigarette/rollie/nicotine,
+/obj/item/clothing/mask/cigarette/rollie/nicotine,
+/obj/item/storage/roguebag,
+/obj/item/storage/roguebag,
+/obj/item/storage/roguebag,
+/obj/item/storage/roguebag,
+/obj/item/storage/roguebag,
+/obj/item/storage/belt/rogue/pouch,
+/obj/item/storage/belt/rogue/pouch,
+/obj/item/storage/belt/rogue/pouch,
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"EH" = (
+/obj/structure/table/wood{
+	icon_state = "largetable";
+	dir = 10
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp)
+"EJ" = (
+/obj/structure/stairs/stone{
+	dir = 8
+	},
+/obj/structure/fluff/railing/wood/north{
+	layer = 2.7;
+	pixel_x = 2;
+	pixel_y = 7
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"EK" = (
+/obj/structure/table/wood{
+	icon_state = "largetable";
+	dir = 4
+	},
+/obj/item/reagent_containers/glass/cup/skull,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp)
+"ER" = (
+/obj/structure/fluff/railing/fence{
+	pixel_y = -6
+	},
+/turf/closed/wall/mineral/rogue/wooddark/vertical,
+/area/rogue/outdoors/banditcamp)
+"Fk" = (
+/obj/structure/flora/roguegrass,
+/obj/machinery/gear_painter,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/banditcamp)
+"Fl" = (
+/turf/closed/wall/mineral/rogue/stone,
+/area/rogue/outdoors/banditcamp)
+"Fq" = (
+/obj/structure/flora/roguegrass,
+/obj/machinery/light/rogue/torchholder/r,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
+"Ft" = (
+/obj/machinery/light/rogue/torchholder/r,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
+"Fv" = (
+/obj/structure/chair/stool/rogue{
+	pixel_x = 5;
+	pixel_y = -1
+	},
+/obj/machinery/light/rogue/torchholder/c{
+	dir = 1;
+	pixel_y = 0
+	},
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"Fy" = (
+/obj/structure/far_travel,
+/turf/open/water/river/flow/east,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"FG" = (
+/obj/machinery/light/rogue/firebowl/stump,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"FH" = (
+/obj/structure/fluff/railing/wood/west{
+	pixel_x = -12
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"FR" = (
+/obj/structure/fluff/railing/border{
+	dir = 4
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/banditcamp)
+"FZ" = (
+/obj/structure/table/optable,
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"GJ" = (
+/obj/machinery/light/rogue/firebowl/stump,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"GU" = (
+/obj/structure/rack/rogue,
+/obj/structure/curtain/red{
+	icon_state = "curtain-closed";
+	opacity = 1;
+	open = 0
+	},
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"GW" = (
+/obj/item/reagent_containers/glass/bowl,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/banditcamp)
+"GY" = (
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Hm" = (
+/turf/open/water/river/flow/west,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Hn" = (
+/obj/structure/fluff/railing/corner,
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Hs" = (
+/obj/item/natural/bundle/stick,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Hx" = (
+/obj/item/roguecoin/gold/pile,
+/obj/item/candle/candlestick/gold/lit,
+/turf/open/water/cleanshallow,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"HB" = (
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/banditcamp)
+"HN" = (
+/obj/structure/bed/rogue/shit,
+/turf/open/floor/rogue/ruinedwood{
+	icon_state = "vertw";
+	dir = 1
+	},
+/area/rogue/indoors/banditcamp)
+"HS" = (
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/indoors/banditcamp)
+"Ic" = (
+/obj/structure/flora/rogueshroom,
+/turf/open/floor/rogue/grasspurple,
+/area/rogue/indoors/banditcamp)
+"If" = (
+/obj/structure/flora/roguetree,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Ij" = (
+/obj/structure/rack/rogue,
+/obj/item/clothing/head/roguetown/helmet/leather/volfhelm,
+/obj/item/clothing/head/roguetown/helmet/leather/volfhelm,
+/obj/item/clothing/head/roguetown/helmet/leather/volfhelm,
+/obj/item/capture_sack,
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"Ik" = (
+/turf/open/water/river/flow,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Io" = (
+/obj/structure/fluff/railing/fence{
+	pixel_y = -6
+	},
+/turf/closed/wall/mineral/rogue/wooddark,
+/area/rogue/outdoors/banditcamp)
+"IA" = (
+/obj/structure/flora/roguetree/pine,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"IK" = (
+/obj/structure/fluff/statue/gargoyle,
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/banditcamp)
+"IM" = (
+/obj/structure/fluff/statue/gargoyle,
+/turf/open/floor/rogue/blocks,
+/area/rogue/indoors/banditcamp)
+"IU" = (
+/obj/structure/flora/roguegrass/bush/winter,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/banditcamp)
+"Jm" = (
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"JK" = (
+/turf/closed/wall/mineral/rogue/craftstone,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"JS" = (
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/banditcamp)
+"JZ" = (
+/obj/structure/stairs/stone{
+	dir = 8
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Ka" = (
+/obj/structure/fluff/railing/wood/west{
+	pixel_x = -12
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Kn" = (
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/indoors/banditcamp)
+"Ko" = (
+/obj/structure/flora/roguegrass/bush/winter,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Kp" = (
+/obj/item/needle/thorn,
+/obj/structure/table/wood{
+	icon_state = "tablewood1"
+	},
+/obj/machinery/light/rogue/torchholder/r,
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/banditcamp)
+"KJ" = (
+/obj/structure/closet/crate/chest,
+/obj/item/rope/chain,
+/obj/item/rope/chain,
+/obj/item/rope/chain,
+/obj/item/rope/chain,
+/obj/item/rogueweapon/surgery/cautery/branding/slave,
+/turf/open/floor/rogue/ruinedwood{
+	icon_state = "vertw";
+	dir = 1
+	},
+/area/rogue/indoors/banditcamp)
+"KQ" = (
+/obj/structure/flora/roguetree/pine,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/banditcamp)
+"KY" = (
+/obj/structure/curtain{
+	color = "#ad885c"
+	},
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"Lj" = (
+/obj/machinery/light/rogue/firebowl/stump,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Lk" = (
+/obj/structure/table/wood{
+	icon_state = "tablewood1"
+	},
+/obj/item/candle/skull/lit,
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"Lq" = (
+/obj/structure/fluff/railing/wood/north{
+	layer = 2.7;
+	pixel_x = 2;
+	pixel_y = 7
+	},
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Lv" = (
+/obj/item/reagent_containers/glass/bowl/gold,
+/obj/item/roguecoin/gold/pile,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"LB" = (
+/turf/closed/wall/mineral/rogue/wooddark/horizontal,
+/area/rogue/indoors/banditcamp)
+"LD" = (
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/under/cave)
+"LT" = (
+/turf/open/lava,
+/area/rogue/under/cave)
+"LV" = (
+/obj/structure/flora/roguetree/pine{
+	pixel_x = -15
+	},
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/banditcamp)
+"Ma" = (
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/banditcamp)
+"Mq" = (
+/obj/structure/fluff/railing/border/east,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Mu" = (
+/obj/structure/fluff/traveltile/bandit{
+	aportalid = "banditin2";
+	aportalgoesto = "banditexit2"
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"MK" = (
+/obj/structure/spider/stickyweb,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"MN" = (
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"MS" = (
+/turf/open/water/river/flow/west,
+/area/rogue/outdoors/banditcamp)
+"MW" = (
+/obj/structure/chair/stool/rogue,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"MX" = (
+/obj/structure/flora/roguegrass/bush/winter,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/banditcamp)
+"Nk" = (
+/obj/structure/table/wood{
+	icon_state = "largetable"
+	},
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp)
+"Np" = (
+/obj/structure/mineral_door/wood/deadbolt,
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"NE" = (
+/obj/structure/flora/roguetree,
+/turf/closed/mineral/rogue/bedrock,
+/area/rogue/outdoors/banditcamp)
+"NP" = (
+/obj/structure/fluff/grindwheel,
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/banditcamp)
+"NQ" = (
+/obj/machinery/light/rogue/candle/r,
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"NY" = (
+/obj/structure/stairs/stone{
+	dir = 8
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Of" = (
+/obj/machinery/light/rogue/candle/r,
+/obj/structure/chair/wood/rogue{
+	dir = 8
+	},
+/turf/open/floor/rogue/tile,
+/area/rogue/indoors/banditcamp)
+"Oj" = (
+/turf/closed/mineral/rogue/bedrock,
+/area/rogue/indoors/banditcamp)
+"Oq" = (
+/obj/structure/flora/roguetree,
+/turf/open/floor/rogue/grass,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Oz" = (
+/obj/structure/stairs/stone,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"OB" = (
+/obj/structure/table/wood{
+	icon_state = "tablewood1";
+	dir = 1
+	},
+/obj/item/candle/skull/lit,
+/turf/open/floor/rogue/hexstone,
+/area/rogue/indoors/banditcamp)
+"OG" = (
+/obj/structure/fluff/railing/wood/east{
+	pixel_x = 8
+	},
+/obj/structure/stairs{
+	dir = 1
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"OV" = (
+/obj/structure/fluff/railing/fence,
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/banditcamp)
+"PC" = (
+/obj/structure/toilet,
+/obj/machinery/light/rogue/candle/r,
+/turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/banditcamp)
 "PF" = (
 /obj/structure/fluff/railing/wood/north{
@@ -3128,31 +1903,35 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"PM" = (
-/obj/structure/rack/rogue,
-/obj/item/rogueweapon/mace/wsword,
-/obj/item/rogueweapon/mace/wsword{
-	pixel_y = 1;
-	pixel_x = 5
+"PI" = (
+/obj/item/reagent_containers/glass/cup/golden,
+/obj/item/roguestatue/gold/loot,
+/obj/item/rogueweapon/sword/decorated,
+/obj/item/roguecoin/gold/pile,
+/turf/open/water/cleanshallow,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"PK" = (
+/obj/structure/closet/crate/chest/old_crate,
+/obj/item/reagent_containers/powder/ozium,
+/obj/structure/fluff/walldeco/med{
+	pixel_x = -32
 	},
-/turf/open/floor/rogue/herringbone,
+/turf/open/floor/rogue/twig,
 /area/rogue/indoors/banditcamp)
 "PN" = (
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/banditcamp)
-"PQ" = (
-/obj/item/storage/roguebag,
-/obj/item/storage/roguebag,
-/obj/item/storage/roguebag,
-/obj/item/storage/roguebag,
-/obj/item/storage/roguebag,
-/obj/item/storage/roguebag,
-/obj/structure/rack/rogue/shelf/biggest,
-/turf/open/floor/rogue/herringbone,
+"PP" = (
+/obj/structure/table/wood{
+	icon_state = "largetable";
+	dir = 8
+	},
+/obj/item/reagent_containers/powder/salt,
+/turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp)
 "PS" = (
 /obj/structure/chair/stool/rogue,
@@ -3165,81 +1944,63 @@
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/banditcamp)
 "PZ" = (
-/obj/structure/chair/stool/rogue{
-	pixel_x = 6;
-	pixel_y = -3
+/obj/structure/pillory{
+	lockid = list("bandit")
 	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
+/turf/open/floor/rogue/ruinedwood,
+/area/rogue/outdoors/banditcamp)
 "Qa" = (
 /obj/machinery/light/rogue/hearth,
 /obj/item/cooking/pan,
 /obj/machinery/light/rogue/oven/south,
-/turf/open/floor/rogue/concrete,
+/turf/open/floor/rogue/dirt/road,
 /area/rogue/indoors/banditcamp)
 "Qb" = (
 /obj/structure/flora/roguegrass/water/reeds,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"Qc" = (
-/obj/structure/fluff/statue/knight/r,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Qz" = (
-/obj/structure/fluff/traveltile/bandit{
-	aportalgoesto = "banditexit2";
-	aportalid = "banditin2"
+"Qo" = (
+/obj/machinery/light/rogue/firebowl/stump{
+	pixel_y = 6
 	},
-/turf/open/floor/rogue/dirt/road,
+/turf/open/floor/rogue/snowpatchy,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "QC" = (
 /obj/structure/fluff/railing/wood,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "QE" = (
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "QG" = (
-/obj/structure/table/wood{
-	dir = 1;
-	icon_state = "longtable_mid"
-	},
-/obj/item/rogueweapon/whip,
-/obj/structure/rack/rogue/shelf,
-/obj/item/clothing/neck/roguetown/collar/leather{
-	pixel_x = 3;
-	pixel_y = 31
-	},
-/obj/item/clothing/neck/roguetown/collar/catbell{
-	pixel_x = 9;
-	pixel_y = 31
-	},
-/obj/item/clothing/neck/roguetown/collar/catbell{
-	pixel_x = -6;
-	pixel_y = 31
-	},
-/turf/open/floor/rogue/cobble,
+/turf/closed/wall/mineral/rogue/tent,
 /area/rogue/indoors/banditcamp)
 "QH" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = -32
-	},
+/obj/structure/closet/crate/roguecloset,
+/obj/item/flashlight/flare/torch/metal,
+/obj/item/flashlight/flare/torch/metal,
+/obj/item/flashlight/flare/torch/metal,
+/obj/item/flashlight/flare/torch/metal,
+/obj/item/flashlight/flare/torch/metal,
+/obj/item/flashlight/flare/torch/metal,
+/obj/item/flashlight/flare/torch/metal,
+/obj/item/flashlight/flare/torch/metal,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "QI" = (
-/turf/closed/mineral/random/rogue/boglava/med,
+/turf/closed/mineral/rogue/bedrock,
 /area/rogue/under/cave)
 "QL" = (
 /obj/structure/fluff/railing/border{
@@ -3247,101 +2008,31 @@
 	},
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/banditcamp)
-"QM" = (
-/obj/structure/mineral_door/wood/donjon{
-	dir = 8;
-	name = "Old Gatehouse"
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"QP" = (
-/turf/closed/wall/mineral/rogue/decostone,
-/area/rogue/indoors/banditcamp)
-"QV" = (
-/obj/item/roguebin/water,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"QY" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/snowpatchy,
-/area/rogue/outdoors/banditcamp)
-"Ra" = (
-/turf/closed/mineral/random/rogue/boglava,
-/area/rogue/under/cave)
-"Rf" = (
-/obj/machinery/light/rogue/candle/green,
-/obj/structure/bars/grille/rusty,
-/turf/open/floor/rogue/metal/barograte,
-/area/rogue/indoors/banditcamp)
-"Rm" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/toy/cards/deck,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Rn" = (
-/obj/structure/fluff/railing/border/north,
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"Ro" = (
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/reagent_containers/glass/cup/wooden{
-	pixel_y = 4;
-	pixel_x = -7
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Rp" = (
-/obj/machinery/light/rogue/smelter/hiron,
-/turf/open/floor/rogue/metal,
-/area/rogue/indoors/banditcamp)
-"Rt" = (
-/obj/structure/stairs/stone,
-/turf/open/floor/rogue/cobble,
-/area/rogue/under/cave)
 "Ry" = (
 /obj/machinery/light/rogue/campfire,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"RR" = (
-/obj/structure/table/optable{
-	pixel_y = 7
-	},
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/concrete,
+"RH" = (
+/obj/structure/rack/rogue,
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "RS" = (
-/obj/structure/chair/wood/rogue,
-/obj/effect/landmark/start/bandit,
-/turf/open/floor/carpet/purple,
-/area/rogue/indoors/banditcamp)
-"RW" = (
-/obj/structure/fluff/railing/border/north,
-/turf/open/floor/rogue/carpet/ruined/right,
-/area/rogue/indoors/banditcamp)
-"RX" = (
-/obj/structure/curtain{
-	color = "#ad885c"
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"RZ" = (
-/obj/structure/chair/wood/rogue{
-	dir = 1
-	},
 /obj/effect/landmark/start/bandit{
-	dir = 1
+	dir = 4
 	},
-/turf/open/floor/carpet/purple,
+/obj/structure/chair/stool/rogue,
+/turf/open/floor/rogue/herringbone,
+/area/rogue/indoors/banditcamp)
+"RV" = (
+/obj/structure/flora/roguegrass,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/outdoors/banditcamp)
+"RZ" = (
+/obj/machinery/light/rogue/firebowl/standing,
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "Sd" = (
 /obj/structure/stairs{
@@ -3352,117 +2043,117 @@
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"Si" = (
-/turf/closed/wall/mineral/rogue/stone/moss,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
+"Se" = (
+/obj/structure/flora/roguetree/burnt,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/banditcamp)
 "Sj" = (
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "Sk" = (
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"SD" = (
-/obj/effect/decal/cobbleedge{
-	dir = 1;
-	icon_state = "borderfall"
+"SJ" = (
+/obj/structure/roguemachine/bounty{
+	color = "#F75D59"
 	},
-/turf/open/floor/rogue/snowpatchy,
+/turf/open/floor/rogue/concrete,
 /area/rogue/outdoors/banditcamp)
-"SG" = (
-/obj/structure/barricade/mineshaft,
-/turf/closed/mineral/random/rogue/boglava,
-/area/rogue/under/cave)
-"SL" = (
-/obj/structure/fluff/railing/border/north,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"SN" = (
-/obj/machinery/light/rogue/firebowl/stump,
-/obj/structure/flora/roguegrass,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
 "SS" = (
-/obj/structure/fluff/railing/border/west,
+/obj/structure/table/wood{
+	icon_state = "tablewood1";
+	dir = 1
+	},
+/obj/item/candle/skull/lit,
 /turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"SY" = (
-/obj/machinery/light/rogue/torchholder/r,
-/turf/open/floor/rogue/carpet/ruined/right,
 /area/rogue/indoors/banditcamp)
 "SZ" = (
-/turf/open/floor/rogue/carpet/ruined/right,
+/obj/structure/roguemachine/Hoardmaster{
+	pixel_x = -16
+	},
+/turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/banditcamp)
-"TG" = (
-/obj/structure/fluff/railing/border{
-	dir = 5
+"Tk" = (
+/obj/structure/fluff/railing/wood/north{
+	layer = 2.7;
+	pixel_x = 2;
+	pixel_y = 7
 	},
 /turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"TJ" = (
-/obj/structure/mineral_door/bars{
-	locked = 1;
-	lockid = "bandit"
+/area/rogue/outdoors/woods{
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
+	})
+"Tl" = (
+/obj/item/roguecoin/gold/pile,
+/obj/item/roguestatue/gold,
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"TE" = (
+/obj/structure/table/wood{
+	icon_state = "longtable"
 	},
-/turf/open/floor/rogue/concrete,
+/obj/item/reagent_containers/glass/cup/skull,
+/obj/item/reagent_containers/glass/cup/skull,
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
+"TJ" = (
+/obj/structure/flora/roguetree,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/banditcamp)
 "TK" = (
-/obj/structure/bondage/torture_table,
-/turf/open/floor/rogue/concrete,
+/turf/closed/wall/mineral/rogue/tent{
+	dir = 8
+	},
 /area/rogue/indoors/banditcamp)
-"TU" = (
-/obj/structure/fluff/grindwheel,
-/turf/open/floor/rogue/herringbone,
+"Uf" = (
+/obj/structure/flora/roguetree,
+/turf/open/floor/rogue/snowrough,
+/area/rogue/outdoors/banditcamp)
+"Uj" = (
+/turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/indoors/banditcamp)
-"TW" = (
-/turf/closed/wall/mineral/rogue/stone,
-/area/rogue)
-"TZ" = (
-/obj/structure/mineral_door/wood,
-/turf/open/floor/rogue/herringbone,
+"Ux" = (
+/obj/structure/bed/rogue/inn/wool,
+/obj/structure/fluff/walldeco/med3{
+	pixel_y = 32
+	},
+/obj/item/bedsheet/rogue/cloth,
+/turf/open/floor/rogue/twig,
 /area/rogue/indoors/banditcamp)
-"Uc" = (
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp/hoard)
-"UA" = (
-/obj/effect/decal/remains/human,
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp/hoard)
 "UB" = (
 /obj/structure/flora/roguetree,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
+"UD" = (
+/turf/closed/mineral/random/rogue/high,
+/area/rogue/under/cave)
 "UH" = (
-/obj/effect/decal/cobbleedge{
-	dir = 1;
-	icon_state = "borderfall"
-	},
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"UK" = (
-/obj/machinery/light/rogue/firebowl/standing/red{
-	pixel_y = 8
-	},
-/turf/open/floor/rogue/hexstone,
+/turf/closed/wall/mineral/rogue/wooddark/vertical,
 /area/rogue/indoors/banditcamp)
 "UN" = (
-/obj/structure/handcart,
-/obj/machinery/light/rogue/candle/r,
-/turf/open/floor/rogue/cobblerock,
+/obj/machinery/light/rogue/candle,
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
+"UO" = (
+/obj/structure/bed/rogue/shit,
+/turf/open/floor/rogue/ruinedwood/spiral,
+/area/rogue/indoors/banditcamp)
+"UY" = (
+/obj/structure/mineral_door/bars{
+	locked = 1;
+	lockid = "bandit"
+	},
+/turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/banditcamp)
 "UZ" = (
 /obj/structure/stairs/stone{
@@ -3470,393 +2161,207 @@
 	},
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
-"Vh" = (
-/obj/effect/decal/cobbleedge{
-	dir = 1;
-	icon_state = "borderfall"
-	},
-/obj/machinery/light/rogue/torchholder/r,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Vj" = (
-/obj/structure/rack/rogue/shelf{
-	pixel_y = 0;
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/cobblerock,
-/area/rogue/indoors/banditcamp)
+"Vi" = (
+/obj/structure/flora/roguegrass,
+/obj/structure/flora/roguegrass/bush/winter,
+/turf/open/floor/rogue/snowpatchy,
+/area/rogue/outdoors/banditcamp)
 "Vk" = (
 /obj/structure/stairs/stone{
 	dir = 4
 	},
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "Vn" = (
-/obj/machinery/light/rogue/torchholder/r,
-/obj/effect/decal/cobbleedge{
-	dir = 4;
-	pixel_x = -9
-	},
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = 32
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Vo" = (
-/obj/structure/curtain/purple,
-/turf/open/floor/rogue/blocks,
+/obj/structure/closet/crate/chest,
+/turf/open/floor/rogue/tile,
 /area/rogue/indoors/banditcamp)
 "Vs" = (
 /obj/structure/fluff/traveltile/bandit{
-	aportalgoesto = "banditexit";
-	aportalid = "banditin"
+	aportalid = "banditin";
+	aportalgoesto = "banditexit"
 	},
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"Vu" = (
-/obj/structure/flora/roguegrass/bush/winter,
-/turf/open/floor/rogue/dirt/road,
-/area/rogue/outdoors/banditcamp)
-"Vv" = (
-/obj/effect/decal/cobbleedge{
-	dir = 6
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
 "Vw" = (
-/obj/structure/handcart,
+/obj/machinery/light/rogue/torchholder/r,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
-"VA" = (
-/obj/item/roguebin/water,
-/obj/effect/decal/cobbleedge{
-	dir = 5;
-	pixel_x = -10
+"Wc" = (
+/obj/machinery/light/rogue/firebowl/standing/red,
+/obj/structure/arcyne_wall{
+	name = "Wall of Greed";
+	desc = "A wall of pure arcyne force. Powerful covetous magic protects the dragon's hoard.";
+	max_integrity = 99999
 	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"VK" = (
-/turf/closed/wall/mineral/rogue/decostone/fluffstone,
-/area/rogue/indoors/banditcamp)
-"VM" = (
-/obj/machinery/gear_painter,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = -32
+/turf/open/floor/rogue/naturalstone,
+/area/rogue/indoors/banditcamp/hoardmaster)
+"Wd" = (
+/obj/structure/table/wood{
+	icon_state = "tablewood1"
 	},
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"VY" = (
-/obj/structure/fluff/walldeco/med6{
-	pixel_x = -32
-	},
-/obj/structure/closet/crate/chest/old_crate,
-/obj/item/reagent_containers/powder/ozium,
-/obj/item/reagent_containers/powder/ozium,
-/obj/item/reagent_containers/powder/ozium,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"Wf" = (
-/obj/structure/fluff/railing/border/east,
-/turf/open/floor/rogue/snowpatchy,
-/area/rogue/outdoors/banditcamp)
-"Wi" = (
-/obj/structure/fluff/railing/border/east,
-/turf/open/floor/rogue/snowrough,
-/area/rogue/outdoors/banditcamp)
-"Wm" = (
-/obj/machinery/light/rogue/torchholder{
-	dir = 1
-	},
-/turf/open/floor/rogue/herringbone,
+/obj/item/needle,
+/turf/open/floor/rogue/twig,
 /area/rogue/indoors/banditcamp)
 "Wn" = (
 /turf/closed/mineral/rogue/bedrock,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
 "Wo" = (
 /obj/machinery/light/rogue/firebowl/stump,
 /turf/open/floor/rogue/dirt/road,
 /area/rogue/outdoors/banditcamp)
-"Wq" = (
-/obj/structure/fluff/traveltile/bandit{
-	aportalgoesto = "banditexit2";
-	aportalid = "banditin2"
-	},
-/turf/open/floor/rogue/grass,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
+"WE" = (
+/obj/item/rogueweapon/pick,
+/turf/closed/mineral/rogue/bedrock,
+/area/rogue)
 "WQ" = (
-/obj/structure/closet/crate/chest,
-/obj/item/reagent_containers/food/snacks/grown/wheat,
-/obj/item/reagent_containers/food/snacks/grown/wheat,
-/obj/item/reagent_containers/food/snacks/grown/wheat,
-/obj/item/reagent_containers/food/snacks/grown/potato/rogue,
-/obj/item/reagent_containers/food/snacks/grown/potato/rogue,
-/obj/item/reagent_containers/food/snacks/grown/potato/rogue,
-/obj/item/reagent_containers/food/snacks/grown/onion/rogue,
-/obj/item/reagent_containers/food/snacks/grown/onion/rogue,
-/obj/item/reagent_containers/food/snacks/grown/onion/rogue,
-/obj/item/reagent_containers/food/snacks/grown/carrot,
-/obj/item/reagent_containers/food/snacks/grown/carrot,
-/obj/item/reagent_containers/food/snacks/grown/carrot,
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
+/obj/machinery/light/rogue/candle/l,
+/obj/structure/fermentation_keg/random/beer,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/banditcamp)
-"WS" = (
-/obj/structure/table/church,
-/turf/open/floor/rogue/hexstone,
+"WX" = (
+/obj/structure/mineral_door/wood/deadbolt{
+	dir = 4
+	},
+/turf/open/floor/rogue/ruinedwood{
+	icon_state = "vertw";
+	dir = 1
+	},
 /area/rogue/indoors/banditcamp)
 "WY" = (
 /turf/open/floor/rogue/snowrough,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"Xb" = (
-/obj/structure/chair/wood/rogue/chair5{
-	dir = 8
-	},
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"Xh" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = 32
-	},
-/turf/open/floor/rogue/snowrough,
-/area/rogue/outdoors/banditcamp)
-"Xm" = (
-/obj/structure/closet/crate/roguecloset{
-	keylock = 1;
-	lockid = "bandit"
-	},
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
 "Xn" = (
 /turf/open/floor/rogue/cobblerock,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"Xr" = (
-/obj/structure/chair/stool/rogue{
-	pixel_x = 5;
-	pixel_y = -1
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Xv" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_y = -32
-	},
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/item/storage/pill_bottle/dice,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
-"XD" = (
-/obj/machinery/light/rogue/candle/red/r,
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
-"XI" = (
-/obj/machinery/light/rogue/torchholder/l,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
+"XG" = (
+/obj/item/roguecoin/gold/pile,
+/turf/open/water/cleanshallow,
+/area/rogue/indoors/banditcamp/hoardmaster)
 "XJ" = (
-/obj/effect/decal/cobbleedge{
-	dir = 8;
-	pixel_y = 1
+/obj/structure/fluff/railing/fence{
+	pixel_y = -6
 	},
-/obj/machinery/light/rogue/candle/red/r,
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"XK" = (
-/obj/structure/fluff/walldeco/brigand_banner{
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"XM" = (
-/obj/structure/fluff/railing/border{
-	dir = 9
-	},
-/turf/closed/wall/mineral/rogue/wooddark,
+/turf/closed/mineral/rogue/bedrock,
 /area/rogue/outdoors/banditcamp)
-"XT" = (
-/obj/machinery/light/rogue/campfire/fireplace{
-	pixel_x = -32
+"XP" = (
+/obj/machinery/light/rogue/torchholder/c,
+/turf/open/floor/rogue/ruinedwood{
+	icon_state = "vertw";
+	dir = 1
 	},
-/turf/open/floor/rogue/cobble,
 /area/rogue/indoors/banditcamp)
 "XX" = (
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/indoors/banditcamp)
-"XZ" = (
-/obj/structure/stairs/stone{
-	dir = 1
+"Yl" = (
+/obj/structure/fluff/railing/border{
+	dir = 8
 	},
-/turf/closed/wall/mineral/rogue/stone,
-/area/rogue/indoors/banditcamp)
-"Ya" = (
-/obj/structure/roguemachine/scomm/receive_only/l,
-/turf/open/floor/rogue/naturalstone,
-/area/rogue/indoors/banditcamp)
-"Ye" = (
-/obj/structure/mineral_door/wood/deadbolt{
-	dir = 1
-	},
-/turf/open/floor/rogue/hexstone,
-/area/rogue/indoors/banditcamp)
-"Yf" = (
-/obj/structure/fluff/railing/wood/west,
-/turf/open/floor/rogue/blocks,
-/area/rogue/indoors/banditcamp)
-"Ym" = (
-/obj/structure/fluff/walldeco/med{
-	pixel_x = -32
-	},
-/turf/open/floor/rogue/cobble,
-/area/rogue/indoors/banditcamp)
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/outdoors/banditcamp)
 "Yp" = (
 /obj/structure/mirror,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "Yr" = (
-/obj/structure/table/wood{
-	dir = 5;
-	icon_state = "largetable"
+/obj/structure/roguemachine/mail/r{
+	mailtag = "Freemen"
 	},
-/obj/item/reagent_containers/glass/cup/wooden,
-/turf/open/floor/carpet/purple,
+/obj/structure/table/wood{
+	icon_state = "largetable";
+	dir = 9
+	},
+/turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "Yt" = (
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
+"Yu" = (
+/obj/machinery/light/rogue/torchholder/c,
+/turf/open/floor/rogue/grasscold,
+/area/rogue/outdoors/banditcamp)
 "Yz" = (
-/obj/structure/closet/crate/chest,
-/turf/open/floor/rogue/concrete,
-/area/rogue/indoors/banditcamp)
-"YH" = (
-/obj/structure/table/church{
-	icon_state = "churchtable_end"
+/obj/structure/flora/roguegrass/bush/winter,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/banditcamp)
+"YG" = (
+/obj/structure/bed/rogue{
+	dir = 1
 	},
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp)
 "YR" = (
-/obj/effect/decal/cobbleedge{
-	dir = 5;
-	pixel_x = -6
-	},
-/turf/open/floor/rogue/cobble/mossy,
+/turf/closed/wall/mineral/rogue/stone/window,
 /area/rogue/indoors/banditcamp)
 "YU" = (
+/obj/structure/fermentation_keg/random/water,
 /obj/machinery/light/rogue/torchholder/c,
 /turf/open/floor/rogue/tile,
 /area/rogue/indoors/banditcamp)
 "YX" = (
 /turf/open/water/cleanshallow,
 /area/rogue/outdoors/banditcamp)
-"Zb" = (
-/obj/structure/chair/frankenstein/zizo,
-/turf/open/floor/rogue/metal/barograte,
-/area/rogue/indoors/banditcamp)
-"Ze" = (
-/obj/effect/decal/cleanable/blood{
-	pixel_x = -11;
-	pixel_y = -5
-	},
-/turf/open/floor/rogue/carpet/ruined/right,
-/area/rogue/indoors/banditcamp)
-"Zj" = (
-/obj/structure/fluff/brigand_standard,
-/turf/open/floor/rogue/snowrough,
-/area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
-	})
-"Zk" = (
-/turf/open/floor/rogue/metal,
-/area/rogue/indoors/banditcamp)
-"Zl" = (
-/obj/structure/fluff/walldeco/med3{
-	pixel_y = 32
-	},
-/obj/effect/decal/cobbleedge{
-	dir = 8
-	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
 "Zq" = (
-/obj/structure/bars,
-/turf/open/floor/rogue/concrete,
+/obj/machinery/anvil,
+/obj/item/rogueweapon/hammer/iron,
+/turf/open/floor/rogue/tile,
 /area/rogue/indoors/banditcamp)
-"Zy" = (
-/obj/structure/stairs/stone{
-	dir = 1
+"ZI" = (
+/obj/structure/table/wood{
+	icon_state = "largetable";
+	dir = 5
 	},
-/turf/open/floor/rogue/cobble/mossy,
-/area/rogue/indoors/banditcamp)
-"Zz" = (
-/obj/structure/fermentation_keg/redwine,
-/turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"ZA" = (
-/obj/structure/fluff/railing/border/east,
-/obj/machinery/light/rogue/firebowl/stump{
-	pixel_y = 5;
-	pixel_x = -5
-	},
-/turf/open/floor/rogue/snowrough,
-/area/rogue/outdoors/banditcamp)
-"ZD" = (
-/obj/machinery/light/rogue/candle,
-/turf/open/floor/carpet/royalblack,
-/area/rogue/indoors/banditcamp)
-"ZG" = (
-/obj/structure/roguewindow/stained/matthios,
-/turf/closed/wall/mineral/rogue/stone,
-/area/rogue/indoors/banditcamp)
-"ZP" = (
-/obj/structure/flora/roguegrass,
-/turf/closed/wall/mineral/rogue/stone/window/moss,
+/obj/item/candle/skull/lit,
+/turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp)
 "ZR" = (
 /obj/structure/flora/roguegrass/bush/winter,
 /turf/open/floor/rogue/grasscold,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
-"ZS" = (
-/obj/item/candle/skull,
-/obj/structure/table/wood{
-	icon_state = "tablewood1"
-	},
-/obj/machinery/light/rogue/candle/l,
-/turf/open/floor/rogue/herringbone,
-/area/rogue/indoors/banditcamp)
 "ZT" = (
 /obj/structure/spider/stickyweb,
 /turf/open/floor/rogue/dirt,
 /area/rogue/outdoors/woods{
-	first_time_text = "Murder Pass";
-	name = "Bandit Woods"
+	name = "Bandit Woods";
+	first_time_text = "Murder Pass"
 	})
+"ZU" = (
+/obj/structure/flora/roguetree/pine,
+/turf/open/floor/rogue/dirt,
+/area/rogue/outdoors/banditcamp)
+"ZX" = (
+/obj/structure/table/wood{
+	icon_state = "tablewood1"
+	},
+/obj/structure/fluff/walldeco/med6{
+	pixel_x = -32
+	},
+/obj/item/reagent_containers/glass/bottle/rogue/healthpot,
+/obj/structure/fluff/wallclock,
+/turf/open/floor/rogue/twig,
+/area/rogue/indoors/banditcamp)
 
 (1,1,1) = {"
 AE
@@ -3872,34 +2377,34 @@ AE
 AE
 AE
 AE
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -3944,34 +2449,34 @@ AE
 AE
 AE
 AE
-he
-XX
-XX
-VK
-XX
-XX
-XX
-Oj
-Oj
-XX
-XX
-XX
-VK
-XX
-XX
-XX
-VK
-XX
-XX
-XX
-VK
-XX
-XX
-XX
-VK
-XX
-XX
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -4016,34 +2521,34 @@ AE
 AE
 AE
 AE
-he
-XX
-Hr
-sc
-cR
-XX
-Ya
-yV
-cv
-cU
-XX
-Hr
-sc
-xD
-XX
-yT
-sc
-xD
-XX
-xZ
-sc
-xD
-XX
-Hr
-sc
-xD
-XX
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -4088,34 +2593,34 @@ AE
 AE
 AE
 AE
-he
-XX
-ZD
-cR
-cR
-Ye
-cR
-cR
-Sj
-HJ
-XX
-ZD
-cR
-cR
-XX
-bm
-cR
-cR
-XX
-jc
-cR
-cR
-XX
-ZD
-cR
-cR
-XX
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Oj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Oj
+Oj
+Oj
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -4160,34 +2665,34 @@ AE
 AE
 AE
 AE
-he
-XX
-xD
-cR
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Oj
+Uj
+YG
 dh
-XX
-lr
-cR
-Sj
-cU
-XX
+Uj
 dh
-cR
-cR
-XX
-dh
-cR
-cR
-XX
-dh
-cR
-cR
-XX
-dh
-cR
-cR
-XX
-he
+YG
+Uj
+Uj
+Uj
+Oj
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -4232,34 +2737,34 @@ AE
 AE
 AE
 AE
-he
-XX
-XX
-XX
-XX
-XX
-hk
-cR
-Sj
-XX
-XX
-XX
-NU
-XX
-XX
-XX
-NU
-XX
-XX
-XX
-NU
-XX
-XX
-XX
-NU
-XX
-XX
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Oj
+Oj
+Uj
+aD
+Uj
+Uj
+Uj
+aD
+Uj
+dh
+Uj
+Oj
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -4304,33 +2809,33 @@ AE
 AE
 AE
 AE
-he
-XX
-xD
-cR
-dh
-XX
-Sj
-cR
-Sj
-XX
-XX
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Oj
+Uj
+Uj
 hk
-cR
-Sj
-lF
-Nd
-cR
 Sj
 lF
 Sj
-cR
 Sj
-lF
-Nd
-cR
-lV
-cv
+aD
+YG
+Uj
+Oj
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
 he
 he
@@ -4338,27 +2843,27 @@ he
 he
 he
 he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 AE
 AE
 "}
@@ -4376,33 +2881,33 @@ AE
 AE
 AE
 AE
-he
-XX
-ZD
-cR
-cR
-Ye
-cR
-cR
-Sj
-XX
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Oj
+Uj
 UZ
 Sj
 PS
 OB
 PS
-cR
-cR
-cR
-cR
-cR
-cR
-cR
-cR
-cR
-cR
-us
-XX
+tW
+Uj
+Uj
+Uj
+Oj
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
 he
 Ik
@@ -4423,14 +2928,14 @@ he
 he
 he
 he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
+he
+he
 AE
 AE
 "}
@@ -4448,33 +2953,33 @@ AE
 AE
 AE
 AE
-he
-XX
-kz
-fw
-cR
-XX
-Sj
-cR
-Sj
-XX
-XX
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Oj
+Uj
+Uj
 Yp
-cR
-Sj
-NQ
-dy
-cR
 Sj
 NQ
 Sj
-cR
-OE
-NQ
-dy
-cR
-cU
-wt
+Sj
+aD
+bB
+Uj
+Oj
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
 he
 Ik
@@ -4498,11 +3003,11 @@ he
 he
 he
 he
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
 AE
 AE
 "}
@@ -4520,33 +3025,33 @@ AE
 AE
 AE
 AE
-he
-XX
-XX
-VK
-XX
-XX
-lr
-cR
-Sj
-XX
-XX
-Sj
-cR
-Sj
-XX
-XX
-hH
-XX
-XX
-XX
-hH
-XX
-XX
-XX
-hH
-XX
-XX
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Oj
+Oj
+Uj
+aD
+Uj
+Uj
+Uj
+aD
+Uj
+dh
+Uj
+Oj
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
 Ik
 Ik
@@ -4570,11 +3075,11 @@ Oq
 Oq
 Oq
 he
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
 AE
 AE
 "}
@@ -4592,33 +3097,33 @@ AE
 AE
 AE
 AE
-he
-he
-he
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 Oj
-cv
-Kn
-Sj
-Sj
-lF
-Sj
-cR
+Uj
+bB
+dh
+Uj
+dh
+bB
+Uj
+Uj
+Uj
 Oj
-XX
-dh
-cR
-cR
-XX
-dh
-cR
-cR
-XX
-dh
-cR
-cR
-XX
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
 Ik
 Hm
@@ -4642,11 +3147,11 @@ Oq
 Oq
 Oq
 he
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
 AE
 AE
 "}
@@ -4654,11 +3159,15 @@ AE
 AE
 AE
 AE
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
+he
+he
+he
 AE
 AE
 AE
@@ -4670,27 +3179,23 @@ AE
 AE
 AE
 Oj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
 Oj
-Kn
-Kn
-cR
-cR
-cR
-Kn
 Oj
-XX
-bm
-cR
-cR
-XX
-jc
-cR
-cR
-XX
-ZD
-cR
-cR
-XX
+Oj
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
 he
 he
@@ -4714,56 +3219,56 @@ dP
 GY
 Oq
 he
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
 AE
 AE
 "}
 (13,1,1) = {"
 AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-Oj
-Oj
-cv
-Sj
-bC
-Sj
-cR
-Oj
-XX
-Gv
-fw
-xD
-XX
-Or
-fw
-xD
-XX
-kz
-fw
-xD
-XX
 he
+he
+he
+UD
+UD
+UD
+kg
+UD
+UD
+UD
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -4787,55 +3292,55 @@ dP
 pn
 he
 he
-AE
-AE
-AE
-AE
+he
+he
+he
+he
 AE
 AE
 "}
 (14,1,1) = {"
 AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-Oj
-Oj
-Oj
-XX
-Kn
-cR
-Kn
-XX
-XX
-VK
-XX
-XX
-XX
-VK
-XX
-XX
-XX
-VK
-XX
-XX
 he
+he
+UD
+UD
+UD
+UD
+LD
+LD
+UD
+UD
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -4861,53 +3366,53 @@ Oq
 he
 he
 he
-AE
-AE
+he
+he
 AE
 AE
 "}
 (15,1,1) = {"
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-he
-wt
-Sj
-cR
-QV
-XX
-PM
-Sj
-cU
-wF
-XI
-Sj
-Sj
-Sj
-Sj
-XX
 he
 he
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+UD
 he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -4926,7 +3431,7 @@ GY
 GY
 GY
 Sk
-wM
+GY
 dP
 GY
 GY
@@ -4939,45 +3444,45 @@ AE
 AE
 "}
 (16,1,1) = {"
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
 he
-cv
-Kn
-cR
-Sj
-tY
-Sj
-Sj
-kC
-Yf
-Yf
-Yf
-Yf
-JO
-Wm
-XX
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+UD
 he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -5011,6 +3516,29 @@ AE
 AE
 "}
 (17,1,1) = {"
+he
+Bs
+LD
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+he
+he
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -5034,29 +3562,6 @@ AE
 AE
 AE
 he
-Oj
-Kn
-cR
-Sj
-Sj
-Sj
-Sj
-Di
-Di
-Di
-Di
-Di
-jf
-cU
-XX
-he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
 he
 ga
 Bd
@@ -5083,6 +3588,29 @@ AE
 AE
 "}
 (18,1,1) = {"
+he
+LD
+LD
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+kg
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -5106,29 +3634,6 @@ AE
 AE
 AE
 he
-cv
-Kn
-Kn
-Sj
-dL
-md
-Sj
-fL
-Di
-Di
-Di
-Di
-jf
-Sj
-XX
-he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
 he
 ga
 Bd
@@ -5155,6 +3660,29 @@ AE
 AE
 "}
 (19,1,1) = {"
+he
+UD
+UD
+UD
+UD
+kg
+UD
+UD
+ck
+QI
+QI
+he
+he
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -5178,29 +3706,6 @@ AE
 AE
 AE
 he
-Oj
-Kn
-cR
-Sj
-TU
-vM
-Sj
-fL
-Di
-Di
-Di
-Di
-jf
-cU
-XX
-he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
 he
 ga
 Bd
@@ -5227,6 +3732,29 @@ AE
 AE
 "}
 (20,1,1) = {"
+he
+UD
+UD
+UD
+UD
+UD
+UD
+ck
+ck
+ck
+ck
+he
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -5250,29 +3778,6 @@ AE
 AE
 AE
 he
-XX
-Kn
-cR
-Sj
-Sj
-Sj
-Sj
-fL
-Di
-Di
-Di
-Di
-jf
-Sj
-XX
-he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
 he
 ga
 Ik
@@ -5294,11 +3799,34 @@ he
 he
 he
 he
-AE
+he
 AE
 AE
 "}
 (21,1,1) = {"
+he
+UD
+UD
+UD
+UD
+UD
+ck
+ck
+LD
+LD
+ck
+QI
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -5322,29 +3850,6 @@ AE
 AE
 AE
 he
-XX
-Sj
-cR
-Sj
-xK
-Sj
-Sj
-oe
-rG
-rG
-rG
-rG
-sF
-ti
-XX
-he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
 he
 ga
 ga
@@ -5363,14 +3868,37 @@ GY
 GY
 he
 he
-AE
-AE
-AE
-AE
+he
+he
+he
+he
 AE
 AE
 "}
 (22,1,1) = {"
+he
+UD
+UD
+UD
+UD
+UD
+ck
+LD
+LD
+LD
+QI
+QI
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -5394,29 +3922,6 @@ AE
 AE
 AE
 he
-XX
-fd
-gT
-fM
-XX
-Je
-Sj
-Sj
-lJ
-Lg
-Kn
-cU
-Kn
-Kn
-cv
-he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
 he
 he
 ga
@@ -5434,15 +3939,38 @@ Oq
 Oq
 GY
 he
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
 AE
 AE
 "}
 (23,1,1) = {"
+he
+UD
+UD
+UD
+UD
+UD
+ck
+LD
+LD
+QI
+QI
+he
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -5466,30 +3994,7 @@ AE
 AE
 AE
 he
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-Oj
-Oj
-Oj
-cv
-cv
 he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
 he
 ga
 Bd
@@ -5507,14 +4012,53 @@ Oq
 GY
 he
 he
-AE
-AE
-AE
-AE
+he
+he
+he
+he
 AE
 AE
 "}
 (24,1,1) = {"
+he
+UD
+UD
+UD
+UD
+UD
+ck
+LD
+LD
+QI
+QI
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -5523,45 +4067,6 @@ AE
 AE
 he
 he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-AE
-AE
-AE
 he
 ga
 Bd
@@ -5582,11 +4087,51 @@ he
 he
 he
 he
-AE
+he
 AE
 AE
 "}
 (25,1,1) = {"
+he
+UD
+UD
+kg
+LD
+UD
+UD
+ck
+ck
+he
+WE
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -5594,46 +4139,6 @@ AE
 AE
 he
 he
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-he
-he
-AE
-AE
 he
 ga
 Bd
@@ -5654,58 +4159,58 @@ Sk
 Sk
 Wn
 he
-AE
+he
 AE
 AE
 "}
 (26,1,1) = {"
+he
+UD
+UD
+el
+LD
+UD
+UD
+UD
+UD
+he
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
 AE
 he
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
 he
-he
-AE
 he
 ga
 Ik
@@ -5726,58 +4231,58 @@ ga
 Qb
 Sk
 he
-AE
+he
 AE
 AE
 "}
 (27,1,1) = {"
+he
+he
+UD
+UD
+UD
+UD
+UD
+UD
+UD
+he
+he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
 he
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
 he
-AE
 he
 wu
 ga
@@ -5798,58 +4303,58 @@ Ik
 ga
 Qb
 he
-AE
+he
 AE
 AE
 "}
 (28,1,1) = {"
 AE
-AE
 he
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
+he
+UD
+UD
+UD
+UD
+UD
+UD
+he
 he
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+he
+he
 he
 he
 ga
@@ -5870,58 +4375,58 @@ Ik
 Bd
 ga
 he
-AE
+he
 AE
 AE
 "}
 (29,1,1) = {"
 AE
-AE
 he
-Oz
-Oz
-Oz
-Oz
-GV
-Oz
-Oz
-Oz
-GV
-Oz
-Oz
-QI
-QI
-tx
-QI
-QI
-kg
-tx
-QI
-QI
-QI
-QI
-QI
-Oz
-Oz
-GV
-Oz
-Oz
-Oz
-Oz
-Oz
-GV
-Oz
-QI
-QI
-Oz
-Oz
-GV
-Oz
-Oz
-Oz
-Oz
+he
+he
+UD
+UD
+UD
+UD
+UD
+he
 he
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+he
+he
 he
 he
 ga
@@ -5948,52 +4453,52 @@ AE
 "}
 (30,1,1) = {"
 AE
+AE
+AE
 he
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-kg
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
+UD
+UD
+UD
+UD
+UD
+he
 he
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+he
+he
 he
 he
 ga
@@ -6020,52 +4525,52 @@ AE
 "}
 (31,1,1) = {"
 AE
-he
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
-QI
-QI
-kg
-QI
-QI
-QI
-QI
-QI
-kg
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-he
 AE
+AE
+he
+UD
+UD
+UD
+UD
+UD
+he
+he
+QI
+QI
+QI
+QI
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+he
+he
 he
 he
 he
@@ -6078,10 +4583,10 @@ Ik
 Ik
 Hm
 he
-AE
-AE
-AE
-AE
+he
+he
+he
+he
 he
 Bd
 Bd
@@ -6092,54 +4597,54 @@ AE
 "}
 (32,1,1) = {"
 AE
+AE
+AE
 he
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-kg
-QI
-QI
-kg
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
 he
+UD
+UD
+UD
+UD
+QI
+QI
+QI
+LT
+LT
+QI
 AE
 AE
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+he
+he
+he
+he
 he
 ga
 Ik
@@ -6150,10 +4655,10 @@ ga
 ga
 wu
 he
-AE
-AE
-AE
-AE
+he
+he
+he
+he
 he
 Bd
 Bd
@@ -6164,54 +4669,54 @@ AE
 "}
 (33,1,1) = {"
 AE
+AE
+AE
 he
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-kg
-QI
-QI
-QI
-QI
-QI
-tx
-QI
-QI
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
 he
+he
+UD
+UD
+LD
+LT
+LT
+LT
+LT
+QI
+QI
 AE
 AE
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+he
+he
+he
+he
 he
 he
 wu
@@ -6222,10 +4727,10 @@ ga
 ga
 he
 he
-AE
-AE
-AE
-AE
+he
+he
+he
+he
 he
 Bd
 Bd
@@ -6236,68 +4741,68 @@ AE
 "}
 (34,1,1) = {"
 AE
+AE
+AE
+AE
 he
-QI
-GV
-Oz
-Oz
-Oz
-GV
-Oz
-Oz
-QI
-tx
-QI
-QI
-QI
-QI
-tx
-QI
-Ra
+he
+he
 LD
-Ra
-Ra
-tx
-QI
-QI
-Oz
-Oz
-Oz
-GV
-Oz
-Oz
-Oz
-QI
-QI
-tx
+LD
+LT
+LT
 QI
 QI
 QI
-Oz
-Oz
-GV
-Oz
-Oz
-Oz
-Oz
-he
 AE
 AE
 AE
 AE
-he
-he
-he
-he
-he
-he
-he
-he
-he
 AE
 AE
 AE
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 he
 Bd
 Bd
@@ -6308,68 +4813,68 @@ AE
 "}
 (35,1,1) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+he
 he
 QI
+LT
+LT
 QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-Ra
-aK
-LD
-aS
-eZ
-eZ
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-kg
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 he
 Bd
 Bd
@@ -6380,68 +4885,68 @@ AE
 "}
 (36,1,1) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+he
 he
 QI
+LT
 QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-Ra
-Ra
-LD
-LD
-pm
-Rt
-eZ
-QI
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 he
 Fy
 Fy
@@ -6452,68 +4957,68 @@ AE
 "}
 (37,1,1) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+QI
+LT
+QI
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-SG
-LD
-LD
-pm
-pm
-Rt
-eZ
-Oz
-Oz
-Oz
-Oz
-QI
-kg
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
 he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 he
 he
 he
@@ -6524,124 +5029,90 @@ AE
 "}
 (38,1,1) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+QI
+LT
+QI
+QI
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-QI
-kg
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-SG
-aK
-LD
-pm
-pm
-Rt
-eZ
-QI
-Oz
-Oz
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
 he
 he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 AE
 AE
 "}
 (39,1,1) = {"
 AE
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 QI
+LT
+LT
 QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-Ra
-Ra
-LD
-LD
-aS
-eZ
-eZ
-Oz
-Oz
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-he
 AE
 AE
 AE
@@ -6650,6 +5121,40 @@ AE
 AE
 AE
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Wn
+Wn
+Wn
 AE
 AE
 AE
@@ -6668,51 +5173,40 @@ AE
 "}
 (40,1,1) = {"
 AE
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+QI
+LT
+LT
 QI
 QI
 QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-QI
-QI
-Ra
-aK
-LD
-aK
-LD
-SG
-QI
-QI
-QI
-Oz
-Oz
-GV
-Oz
-Oz
-Oz
-Oz
-Oz
-GV
-Oz
-Oz
-Oz
-Oz
-Oz
-GV
-Oz
-Oz
-Oz
-Oz
-Oz
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
 Wn
 Wn
 Wn
@@ -6722,6 +5216,17 @@ AE
 AE
 AE
 AE
+AE
+AE
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
 AE
 AE
 AE
@@ -6740,60 +5245,60 @@ AE
 "}
 (41,1,1) = {"
 AE
-he
-QI
-tx
-QI
-Oz
-Oz
-GV
-Oz
-Oz
-Oz
-GV
-Oz
-Oz
-Oz
-QI
-tx
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 QI
 QI
-LD
-Ra
-Ra
-Ra
+LT
+LT
+LT
 QI
-Oz
-Oz
-Oz
-he
-he
-Oz
-he
-he
-he
-he
-he
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Oq
+Oq
+Wn
+Oq
+Oq
+Wn
+Wn
+AE
+AE
+AE
+AE
+AE
+AE
 Wn
 Wn
 Wn
 If
 Wn
-AE
-AE
-AE
-AE
-AE
+Wn
+Wn
+Wn
+Wn
+Wn
 AE
 AE
 AE
@@ -6812,50 +5317,50 @@ AE
 "}
 (42,1,1) = {"
 AE
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 QI
 QI
 QI
 QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
 QI
-QI
-QI
-QI
-tx
-QI
-QI
-QI
-QI
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Wn
+Wn
+Wn
+pE
+Wn
+Wn
+Oq
+Oq
+Bt
+GY
+GY
+dP
+ot
 Oz
-Oz
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-he
-he
+Wn
+AE
+AE
+AE
+AE
+AE
+AE
 Wn
 jS
 Sk
@@ -6863,9 +5368,9 @@ Sk
 Wn
 Wn
 Wn
-AE
-AE
-AE
+Wn
+Wn
+Wn
 AE
 AE
 AE
@@ -6884,49 +5389,49 @@ AE
 "}
 (43,1,1) = {"
 AE
-he
-QI
-QI
-QI
-QI
-QI
-QI
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Wn
+Dq
+GY
+GY
+GY
 Oz
+GY
+Oq
+dP
+pn
+BF
+GY
+Sk
 Oz
-Oz
-Oz
-Oz
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
+Wn
+AE
+AE
+AE
+AE
+AE
 AE
 Wn
 Wn
@@ -6956,44 +5461,44 @@ AE
 "}
 (44,1,1) = {"
 AE
-he
-he
-QI
-QI
-kg
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-kg
-QI
-QI
-QI
-QI
-he
-he
-he
-he
-he
-he
-he
-he
-he
-Oq
-Oq
-GY
-Oq
-Oq
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Wn
+Mu
+Sk
+Sk
+Sk
+Oz
+Sk
+Sk
+Xn
+Oz
+Xn
+Sk
+Sk
+jz
+Wn
 AE
 AE
 AE
@@ -7029,44 +5534,44 @@ AE
 (45,1,1) = {"
 AE
 AE
-he
-he
-QI
-QI
-QI
-QI
-QI
-QI
-kg
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-he
-he
-he
-he
-SN
-he
-he
-Oq
-Oq
-Ig
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Wn
+Mu
 GY
-wM
+Sk
+Sk
+Oz
+Sk
+Sk
+Sk
+Oz
+GY
+GY
+iq
 dP
-yF
-MO
-he
-he
+Wn
+AE
 AE
 AE
 AE
@@ -7102,43 +5607,43 @@ AE
 AE
 AE
 AE
-he
-he
-QI
-QI
-tx
-QI
-QI
-QI
-tx
-QI
-kg
-QI
-QI
-GV
-Oz
-Oz
-QI
-tx
-QI
-he
-he
-he
-Wq
-GY
-GY
-GY
-ta
-GY
-Oq
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Wn
+Wn
+Wn
+Bt
+Wn
+Wn
+Bt
 dP
-pn
-Ou
-GY
-Sk
-ta
-he
-he
+Oq
+Oq
+Wn
+Oq
+Oq
+Wn
+Wn
+AE
 AE
 AE
 AE
@@ -7176,41 +5681,41 @@ AE
 AE
 AE
 AE
-he
-he
-he
-QI
-QI
-QI
-QI
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-he
-he
-he
-Qz
-Sk
-Sk
-Sk
-ta
-Sk
-Sk
-Xn
-ta
-Xn
-Sk
-Sk
-JJ
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+AE
 AE
 AE
 AE
@@ -7250,39 +5755,39 @@ AE
 AE
 AE
 AE
-he
-he
-he
-QI
-QI
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-he
-he
-Qz
-GY
-Sk
-Sk
-ta
-Sk
-Sk
-Sk
-ta
-GY
-GY
-iq
-dP
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -7324,37 +5829,37 @@ AE
 AE
 AE
 AE
-he
-he
-he
-QI
-QI
-QI
-QI
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-Oz
-he
-he
-he
-he
-Ig
-he
-he
-Ig
-dP
-Oq
-Oq
-GY
-Oq
-Oq
-he
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -7398,34 +5903,34 @@ AE
 AE
 AE
 AE
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -7481,20 +5986,6 @@ AE
 AE
 AE
 AE
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
 AE
 AE
 AE
@@ -7508,6 +5999,20 @@ AE
 AE
 AE
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+he
+he
+he
+he
+he
+he
+he
 AE
 AE
 AE
@@ -7553,20 +6058,6 @@ AE
 AE
 AE
 AE
-he
-Fl
-Fl
-Fl
-Fl
-Fl
-Fl
-XX
-XX
-XX
-XX
-Dy
-Dy
-he
 AE
 AE
 AE
@@ -7574,12 +6065,26 @@ AE
 AE
 AE
 AE
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
 he
 he
 he
-AE
+he
+he
+he
 AE
 AE
 AE
@@ -7606,52 +6111,52 @@ AE
 (3,1,2) = {"
 AE
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-he
-Fl
-Co
-ge
-HB
-Md
-HB
-XX
-Rf
-Zk
-MI
-wV
-XX
-he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
 he
 uJ
 uJ
 uJ
 he
-AE
+he
 AE
 AE
 AE
@@ -7677,19 +6182,16 @@ AE
 "}
 (4,1,2) = {"
 AE
-he
-he
-Fl
-Fl
-Fl
-Fl
-eU
-eU
-Fl
-Fl
-Fl
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
 he
 he
@@ -7698,18 +6200,16 @@ he
 he
 he
 he
-Fl
-dD
-HB
-HB
-HB
-HB
-XX
-Zb
-Zk
-MI
-MI
-Dy
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 he
 AE
 AE
@@ -7718,12 +6218,17 @@ AE
 AE
 AE
 AE
+AE
+AE
+AE
+AE
+he
 he
 Xn
 Xn
 il
 he
-AE
+he
 AE
 AE
 AE
@@ -7749,47 +6254,47 @@ AE
 "}
 (5,1,2) = {"
 AE
-he
-eU
-eU
-Ae
-nm
-PN
-Nb
-HB
-PN
-HB
-Fl
-XX
-XX
-XX
-XX
-XX
-XX
-NR
-NR
-dW
-XX
-Fl
-tG
-HB
-HB
-HB
-HB
-XX
-Rf
-Zk
-MI
-GK
-XX
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
 he
-AE
-AE
-AE
-AE
-AE
-AE
+Oj
+Oj
+Oj
+Oj
+Uj
+Uj
+Uj
+Uj
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 he
 Xn
 Xn
@@ -7821,40 +6326,40 @@ AE
 "}
 (6,1,2) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-eU
-Nr
-nm
-nm
-zc
-HB
-PN
-HB
-HB
-Bq
-XX
-XX
+he
+Oj
 WQ
 bg
 cq
-lF
-Sj
-Sj
-Sj
-lF
-XX
-XX
-XX
-XX
-XX
-MT
-XX
-XX
-XX
-RX
-XX
-XX
-Dy
+Uj
+RH
+bi
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+he
+he
+he
+he
+he
 he
 he
 he
@@ -7864,8 +6369,8 @@ he
 he
 he
 MK
-Xn
-MK
+ux
+Wn
 he
 he
 AE
@@ -7893,40 +6398,40 @@ AE
 "}
 (7,1,2) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-eU
-YX
-nm
-PN
-HB
-Wo
-HB
-HB
-HB
-oR
-Dy
-XX
+Oj
+Oj
 YU
-sl
-tF
-eC
-Bl
-gc
+Sj
+Sj
+Sj
+Sj
+Sj
 RZ
-zj
-XX
-XX
-XX
-XX
-XX
-wG
-RR
-MF
-VY
-KQ
-Ym
-ES
-Dy
+Uj
+Sj
+Uj
+gt
+gt
+gt
+gt
+gt
+Uj
+he
+he
+he
+he
+he
 he
 he
 he
@@ -7941,18 +6446,18 @@ nb
 oO
 he
 he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 AE
 AE
 AE
@@ -7965,42 +6470,42 @@ AE
 "}
 (8,1,2) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-eU
-YX
-YX
-nm
-nm
-Ae
-HB
-HB
-zc
-HB
-uN
-sl
-sl
-gR
-yR
-RS
-Ep
-ob
-zL
+Oj
+TE
+oo
 Sj
-jQ
+Sj
+Sj
+Sj
+Sj
+Sj
+Np
+UZ
 gt
-XX
-XX
-XX
-Lu
-nv
-KQ
-KQ
-Vv
-KQ
-Du
-Dy
-Wn
+gt
+gt
+oq
+gt
+gt
+Uj
+he
+he
+he
 Ik
+Ik
+Ik
+he
 yK
 Ik
 Ik
@@ -8013,9 +6518,6 @@ mq
 wZ
 pT
 he
-AE
-AE
-AE
 he
 he
 he
@@ -8024,56 +6526,59 @@ he
 he
 he
 he
-AE
-AE
-AE
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 AE
 AE
 "}
 (9,1,2) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-eU
-YX
-YX
-YX
-nm
-nm
-Oa
-HB
-HB
-HB
-am
-sl
-sl
-gR
-Es
+Oj
+Ci
+hh
+Sj
+Sj
 RS
 jy
 dd
 ac
-eN
-dR
-XX
-XX
-VK
-jx
-lE
-MX
-MX
-MX
-MX
-fW
-qo
-Dy
-Wn
+Uj
+Sj
+Uj
+gt
+gt
+gt
+gt
+gt
+Uj
+he
+he
 Ik
-yK
+Ik
+Ik
+Ik
+Ik
+Ik
 Ik
 Ik
 Ik
@@ -8100,52 +6605,52 @@ he
 he
 he
 he
-AE
-AE
-AE
-AE
+he
+he
+he
+he
 AE
 AE
 "}
 (10,1,2) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-eU
-YX
-YX
-YX
-nm
-Fp
-nm
-PN
-HB
-qi
-XX
+Uj
 fm
 fS
-sl
-AP
 Sj
 Sj
-Sj
-Sj
-Sj
-Xv
-XX
-XX
-XX
-Zl
-KQ
-gD
-lp
-lE
-mC
-bd
-xV
-Dy
-Wn
-Ik
+Aq
+qn
+PP
+EH
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+TK
+Oj
+Oj
+Oj
+Oj
+Oj
 yK
+Ik
 Ik
 Ik
 Ik
@@ -8172,50 +6677,50 @@ Yt
 Yt
 Oq
 he
-AE
-AE
-AE
-AE
+he
+he
+he
+he
 AE
 AE
 "}
 (11,1,2) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-eU
-YX
-YX
-YX
-PN
-hE
-HB
-HB
-HB
-HB
-XX
+he
+Uj
 vO
 mP
 wH
-XX
+Sj
 qu
-Sj
 sB
-Sj
-Sj
-cU
-XX
-XX
-XX
-CU
-OL
-CU
-FU
-KQ
-KQ
-oH
+sB
+Nk
+Uj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+QG
+ZX
+MN
 FZ
-Dy
-Wn
+PK
+tU
 Wn
 Wn
 Wn
@@ -8245,53 +6750,53 @@ Yt
 Oq
 he
 he
-AE
-AE
-AE
+he
+he
+he
 AE
 AE
 "}
 (12,1,2) = {"
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
-eU
-YX
-YX
-Ae
-HB
-HB
-PN
-nm
-PN
-HB
-XX
+he
+Uj
 Qa
 mP
-AD
-XX
-XX
 Sj
 Sj
-Sj
-Sj
-cU
-XX
-XX
-XX
-XX
-VK
-XX
-VK
-LC
-XX
-XX
-XX
-Dy
-Dy
-Ie
-Dy
-is
-Dy
+ZI
+gz
+EK
+gp
+Uj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+Oj
+QG
+zh
+MN
+MN
+Fv
+tU
+Wn
+Wn
+Wn
+Wn
 gb
 WY
 QE
@@ -8325,48 +6830,48 @@ AE
 "}
 (13,1,2) = {"
 AE
+AE
+AE
+AE
+xM
+xM
+xM
+xM
+xM
+xM
+QI
 he
-eU
-HB
-HB
-nm
-HB
-Wo
-nm
-HB
-HB
-HB
-Dy
+Uj
 En
 qe
-AD
-Rn
 Sj
 Sj
-Sj
-Sj
-Sj
-tm
-XX
-PE
-ZS
-VM
-Lw
-rh
-Sj
-Sj
+kD
+kD
+tN
+kD
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+eF
+IU
+QG
 vx
-ym
-wD
+MN
+MN
 Lk
-kb
-Vj
-Lk
-Vj
-Dy
-Dy
-Dy
-FG
+tU
+oD
+ER
+Wn
+WY
+fG
+QE
+gS
 fG
 Xn
 QE
@@ -8397,47 +6902,47 @@ AE
 "}
 (14,1,2) = {"
 AE
+AE
+AE
+xM
+xM
+xM
+xM
+xM
+xM
+xM
+QI
 he
-eU
-jW
-HB
-PN
-HB
-HB
-HB
-PN
-HB
-jW
-uN
-Ha
-sl
-sl
-SL
-RS
-Bl
-qC
-zL
+Oj
+bg
+hh
 Sj
+Sj
+Sj
+Sj
+Sj
+Sj
+Uj
 cU
-XX
-Sj
-Sj
-Sj
-Sj
-Sj
-Sj
-Sj
-fr
-ym
-ym
-ym
+tb
+Uj
+nX
+yq
+Uj
+Uj
+LV
 xF
-tO
-Bz
-Rp
-Dy
-Dy
-Dy
+xF
+KY
+KY
+TK
+xF
+oD
+ER
+QE
+QE
+QE
+fG
 fG
 fG
 Xn
@@ -8469,51 +6974,51 @@ AE
 "}
 (15,1,2) = {"
 AE
+AE
+xM
+xM
+xM
+xM
+xM
+xM
+xM
+xM
+QI
 he
-eU
-eU
-HB
-HB
-Vu
-zE
-HB
-HB
-HB
-eU
-XX
+Uj
 gO
 sl
-pu
-SL
-RS
-Hi
-yg
-RZ
 Sj
 Sj
-TZ
+lo
+Sj
+Sj
+NQ
+kI
 Sj
 Sj
 Sj
 Sj
 Sj
-wk
-Sj
-fr
-ym
-ym
-ym
-Dy
-Dy
-VK
-Dy
-Dy
-Dy
-Dy
+GU
+aJ
+rz
+rz
+QG
+BK
+MN
+tk
+tU
+rz
+iD
+Io
+QE
+fG
+WY
 fG
 fG
 Xn
-KA
+gS
 Yt
 Yt
 Yt
@@ -8541,49 +7046,49 @@ AE
 "}
 (16,1,2) = {"
 AE
+xM
+xM
+xM
+xM
+xM
+xM
+xM
+xM
+xM
+QI
 he
-he
-Fl
-Fl
-Fl
-Fl
-Fl
-eU
-eU
-eU
-eU
-XX
-XX
+Uj
+Uj
 Of
 SS
 wY
-RS
+Uj
 Yr
 lX
-RZ
+Uj
+Uj
 Sj
 Sj
-XX
 Vw
-vf
-qW
-gL
-PQ
-OE
 Sj
-gB
+Sj
+gL
+aJ
+rz
+Ma
+xF
 UN
-xR
+MN
 rt
-Dy
-FD
-XT
+tU
+Ma
+rz
 ER
-MX
-Cl
-XX
-KZ
-lv
+fG
+fG
+fG
+QE
+QE
 Xn
 Lj
 QE
@@ -8613,49 +7118,49 @@ AE
 "}
 (17,1,2) = {"
 AE
-AE
+xM
+xM
+xM
+xM
+xM
+xM
+xM
+xM
+xM
+QI
 he
 he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-XX
-lr
-Sj
-Sj
-OE
-Sj
-Sj
-NQ
-Sj
+Uj
+Uj
+Uj
+Uj
+Uj
+Uj
+aJ
+Uj
+Uj
 QH
-Dy
-Dy
-Dy
-Dy
+ED
+Uj
+Sj
+Ij
+Uj
+Uj
+Ma
+HB
 uN
-XX
-XX
-mY
-uN
-Dy
-XX
-XX
-Dy
-CW
-Rm
-Ro
-MX
-KQ
-uN
-QE
-Xn
+MN
+MN
+MN
+tU
+nm
+Ma
+ER
+fG
+fG
+gS
+FG
+ua
 Xn
 fD
 af
@@ -8685,48 +7190,48 @@ AE
 "}
 (18,1,2) = {"
 AE
-AE
-AE
-AE
-AE
-he
-he
-he
-he
-he
-he
-he
-he
-XX
-Og
-tV
-uG
-XX
-wa
-ka
-XX
-Sj
-QV
-Dy
-XX
+xM
+xM
+xM
+xM
+QI
+QI
+QI
+QI
+QI
+QI
+QI
+xm
+UD
+UD
+lh
+Se
+Ma
+Ma
+Ma
+Ma
+Uj
+Uj
+aJ
+Uj
 uW
-Fg
-nm
-PN
-vm
-xd
-xd
-zc
-nm
+Uj
+Uj
+Fk
+Ma
+HB
+QG
+Ux
+Wd
 oJ
-KQ
-lp
+tU
+Ma
 DU
-vE
-lp
-Ny
-Dy
-Xn
+Io
+WY
+WY
+fG
+Sk
 Xn
 Xn
 Cw
@@ -8757,46 +7262,46 @@ AE
 "}
 (19,1,2) = {"
 AE
-AE
-AE
-AE
-AE
-he
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-TZ
-XX
-Dy
-aI
-HB
-xd
-xd
-xd
-xd
+xM
+xM
+xM
+xM
+QI
+QI
+QI
+QI
+QI
+QI
+QI
+UD
+UD
+ZU
 rz
-xd
-xd
+rz
+rz
+bw
+vH
+hm
+Ma
+Ma
 nm
-Dy
-KQ
-MX
-lp
-MX
-KQ
-Aw
+nm
+HB
+vm
+zc
+Ma
+HB
+HB
+xF
+dw
+hq
+dw
+xF
+rz
+Io
+fG
+WY
+fG
 Dy
 vy
 Vk
@@ -8829,49 +7334,49 @@ AE
 "}
 (20,1,2) = {"
 AE
-AE
-he
-he
-he
-he
-ky
-Dg
-XK
-hJ
-cR
-cR
-bv
-fF
-or
-or
-or
-dN
+xM
+xM
+xM
+xM
+QI
+QI
+QI
+QI
+QI
+QI
+Oj
+LB
+xF
+sZ
+sZ
+xF
+rz
 sC
 ys
-AX
-Di
-iF
-XX
-zc
-xd
-vG
-ZA
-Wf
-Wi
-vN
-Xh
-Ma
 nm
-Dy
-Dy
-mi
+Ma
+iF
+nm
+HB
+HB
+nm
+zc
+Ma
+HB
+HB
+zc
+nm
+Ma
+rz
+rz
+rz
 KQ
 fC
-Xr
-XX
-Si
+gS
+fG
+Sk
 Xn
-gy
+Sk
 sT
 QE
 QE
@@ -8901,49 +7406,49 @@ AE
 "}
 (21,1,2) = {"
 AE
-he
-he
-Fo
-Uc
-Uc
-ky
-ky
-LM
-cR
-Jl
-cR
+xM
+xM
+xM
+xM
+QI
+QI
+QI
+xm
+xm
+ck
+gu
 UH
-MX
-Di
-Di
-MX
-Di
-MX
-Zy
-Di
-MX
-Di
-wJ
-xd
-xd
-hG
-Nc
-Nc
-Nc
-SD
+UO
+GW
+rw
+sZ
+rz
+CQ
+mr
+Yu
+nm
+nm
+HB
+HB
+HB
+HB
+HB
+HB
+HB
+HB
+HB
+nm
+nm
 Ma
 rz
-xd
-zm
-Dy
-XX
-QM
-XX
-uN
-XX
-fB
-Xn
+Uf
+Fl
+fH
+fG
 QE
+Xn
+Xn
+jP
 fG
 WY
 fG
@@ -8967,57 +7472,57 @@ GY
 Oq
 he
 he
-AE
+he
 AE
 AE
 "}
 (22,1,2) = {"
 AE
-he
-Uc
-UA
-Uc
-Uc
-Fo
-ky
-sP
-cR
-cR
-cR
-KL
-Di
-MX
-XX
-ju
-Di
-MX
-XX
+xM
+xM
+xM
+xM
+QI
+QI
+xm
+xm
+xm
+ul
+ul
+UH
+rw
+rw
+UO
+sZ
+rz
+CQ
+SJ
 qS
-Vo
-XX
-XX
-bJ
-TG
-en
-Nc
-DO
-Nc
-SD
-Ma
-Ma
-zc
+HB
+HB
+HB
+PN
 nm
-Cj
-eU
-WY
+Ma
+nm
+HB
+Ma
+Ma
+HB
+HB
+nm
+zc
+Wo
+Fl
+CD
 sA
-fG
+Ch
 QC
 vy
 vy
 sT
 WY
-ku
+fG
 fG
 QE
 Yt
@@ -9038,58 +7543,58 @@ dP
 Oq
 he
 he
-AE
-AE
+he
+he
 AE
 AE
 "}
 (23,1,2) = {"
 AE
-he
-th
-Uc
-Uc
-Uc
-Uc
-ky
-xB
-gG
-wS
-wS
-ef
-wS
-wS
+xM
+xM
+xM
+xM
+QI
+QI
+xm
+xm
+ck
+ul
+LB
+LB
+xF
+UY
 Au
+xF
+Vi
 wS
-wS
-wS
-XX
-XX
-va
-yY
-XX
-MQ
+vQ
+fO
+HB
+HB
+kJ
 nm
-pM
-Nc
-df
-Nc
-SD
-kT
 Ma
+rz
+Ma
+HB
+rz
+rz
+kT
 xd
-xd
-xd
+HB
+HB
+nm
 OV
-lv
-Xn
 jS
+rf
+oL
 Sk
 Xn
-QE
-QE
+Sk
+JK
 WY
-QE
+UB
 fG
 QE
 Yt
@@ -9109,51 +7614,51 @@ dP
 Oq
 he
 he
-AE
-AE
-AE
+he
+he
+he
 AE
 AE
 "}
 (24,1,2) = {"
 AE
-he
-dK
-Uc
-kF
-Uc
-Uc
-ky
-LH
-wl
-wl
-qE
-ag
-wl
-wl
-wl
-wl
-wl
-wl
-wy
-Gm
-MX
-FR
-XX
-Bf
+xM
+xM
+xM
+xM
+QI
+QI
+xm
+xm
+ck
+ul
+UO
+rw
+UY
+Bg
+Bg
+xF
+xF
 nm
-en
-Nc
+HB
+HB
+DG
+FR
+dH
+Ma
+kT
+rz
+YX
 DO
-Nc
-hX
+YX
+YX
+rz
 Ma
-Ma
 xd
 xd
-PN
-xd
-Xn
+HB
+hV
+tr
 Xn
 jS
 Xn
@@ -9180,61 +7685,61 @@ Wn
 Wn
 he
 he
-AE
-AE
-AE
-AE
+he
+he
+he
+he
 AE
 AE
 "}
 (25,1,2) = {"
 AE
-he
-th
-Uc
-Uc
-Uc
-Uc
-ky
-Ze
-SZ
-SZ
-SZ
-NG
-SZ
-SZ
-SY
-SZ
-SZ
-SZ
-XZ
-XX
-va
+xM
+xM
+xM
+xM
+QI
+QI
+QI
+QI
+UH
+lg
+rw
+rw
+Au
+Bg
+Bg
+hi
+fK
+HB
+HB
+HB
+en
 PZ
-Dy
-eE
-zc
-hG
-Nc
-Nc
-Nc
-SD
+pc
 Ma
+kd
+YX
+YX
+DO
+YX
+YX
+YX
 rz
 xd
 xd
 xd
-xd
-Xn
+hV
+tr
 Xn
 tr
-QE
+Sk
 Sk
 QE
 fG
 WY
-gS
 QE
+gS
 fG
 Yt
 Yt
@@ -9252,7 +7757,7 @@ Wn
 Wn
 he
 he
-AE
+he
 AE
 AE
 AE
@@ -9261,49 +7766,49 @@ AE
 "}
 (26,1,2) = {"
 AE
-he
-Uc
-Uc
-Uc
-UA
-Fo
-ky
-sP
-cR
-cR
-cR
-UH
-MX
-Di
-XX
-ju
-MX
-Di
-XX
-qS
-Vo
-XX
-Dy
-xj
-QL
-ii
-sV
+xM
+xM
+xM
+xM
+QI
+QI
+QI
+QI
+xF
+LB
+Au
+LB
+xF
+XP
+Bg
+xF
+xF
+Yu
+HB
+HB
+en
+CH
+pc
+rz
+rz
+YX
+YX
 mo
-mo
-XM
-QY
-xd
+YX
+YX
+YX
+rz
 xd
 nm
 Cj
 eU
-fG
-Zj
-fG
+jS
 Sk
-gy
+yM
+Sk
+Sk
 QE
-QE
+JK
 WY
 QE
 QE
@@ -9324,7 +7829,7 @@ Yt
 Yt
 Yt
 he
-AE
+he
 AE
 AE
 AE
@@ -9333,52 +7838,52 @@ AE
 "}
 (27,1,2) = {"
 AE
-he
-he
-Fo
-Uc
-Uc
-ky
-ky
-LM
-cR
-Jl
-cR
-KL
-Di
-MX
-Di
-MX
-Di
-Di
-PW
-MX
-Di
-Di
-wJ
+AE
+xM
+xM
+xM
+QI
+QI
+QI
+QI
+Oj
+UH
+UO
+rw
+UY
+Bg
+Bg
+Bg
+sZ
+Ma
+nm
+HB
+en
+PZ
+pc
+Ma
+rz
+YX
+YX
+YX
+YX
+YX
+rz
+nm
 xd
-xd
-Ma
-Ma
-Ma
-Ma
-Ma
-Ma
-zc
-xd
-Dy
-XX
-Pd
-XX
-Dy
-FG
+nm
+kp
+Fl
+CD
+Qo
+QE
 QE
 Xn
 QE
 fG
 WY
 QE
-QE
+UB
 WY
 Yt
 Yt
@@ -9396,7 +7901,7 @@ Yt
 Yt
 Yt
 he
-AE
+he
 AE
 AE
 AE
@@ -9406,50 +7911,50 @@ AE
 (28,1,2) = {"
 AE
 AE
-he
-he
-he
-he
-ky
-AK
-tt
-os
-cR
-AG
-Vh
-Qc
+AE
+xM
+xM
+QI
+QI
+QI
+QI
+Oj
+UH
+GW
+rw
+Au
+ws
+KJ
 ls
-DU
-ls
-Kb
-fC
-Zy
-oh
-Di
-MX
-XX
-Ly
-Ma
-xd
-Ma
-Ma
-Ma
-xd
-rz
+sZ
+ad
+zc
 nm
-XX
-XX
-ut
-kS
-GX
-XX
-Dy
-KZ
+ci
+Yl
+QL
+Ma
+Ma
+YX
+MS
+YX
+YX
+YX
+Ma
+nm
+HB
+nm
+Ma
+rz
+Fl
+Io
+fG
+QE
 Xn
 QE
 fG
 WY
-QE
+gS
 fG
 WY
 QE
@@ -9468,7 +7973,7 @@ Yt
 Yt
 he
 he
-AE
+he
 AE
 AE
 AE
@@ -9480,42 +7985,42 @@ AE
 AE
 AE
 AE
-AE
-he
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-gr
-gr
-Dy
-XX
-bu
-rz
-rz
-xd
-Kc
+xM
+QI
+QI
+QI
+QI
+Oj
+xF
+rw
+UO
+xF
+LB
+sZ
+LB
+xF
+cz
 Ma
+mr
 nm
-sv
-XX
-bW
-MX
-nQ
-Nm
+HB
+kJ
+nm
+Ma
+Ma
+MS
+rz
+rz
+Se
+HB
+nm
+HB
+zc
+Ma
+rz
+rz
 iD
-Dy
+QE
 fG
 Xn
 Sk
@@ -9523,7 +8028,7 @@ lv
 fG
 WY
 WY
-ku
+fG
 lv
 Yt
 Yt
@@ -9539,8 +8044,8 @@ Yt
 Yt
 he
 he
-AE
-AE
+he
+he
 AE
 AE
 AE
@@ -9555,39 +8060,39 @@ AE
 AE
 he
 he
-XX
-QP
-Ob
-wp
-Ob
-ll
-Ob
-wp
-Ob
-ll
-QP
-Ob
-QP
-XX
-MX
-Di
-Dy
-Dy
-XX
-XX
-Dy
-Dy
-XX
-lw
-uN
-Dy
-XX
+he
+QI
+QI
+xF
+LB
+LB
+xF
+AT
+AT
+AT
+Ma
+rz
+Ma
+nm
+nm
+xd
+HB
+HB
+xd
+DO
+DO
+DO
+HB
+HB
+HB
+HB
+rF
 QG
-MX
 dw
-MX
-MX
-Dy
+dw
+rz
+iD
+gS
 ce
 PF
 Sk
@@ -9610,9 +8115,9 @@ he
 he
 he
 he
-AE
-AE
-AE
+he
+he
+he
 AE
 AE
 AE
@@ -9625,47 +8130,47 @@ AE
 AE
 AE
 AE
-AE
 he
-TW
-ZG
-cR
-cR
-qm
-rv
-DA
-Di
-DA
-xc
-DA
-Di
-io
-Di
-Di
-Di
+he
+he
+UD
+Oj
+Oj
+Oj
 XX
-ha
+XX
+XX
+cj
+lh
+cj
+in
+lh
+Fq
+nm
+xd
+xd
+xd
 Ft
-GX
-nQ
-Zq
-mL
-KQ
-MX
-VA
-XX
+Ma
+MS
+Ma
+HB
+HB
+HB
+nm
+nm
 to
-MX
+PC
 tU
-MX
+rz
 CD
-XX
+QE
 fG
-jP
+Tk
 Sk
 ZR
 fG
-IA
+WY
 WY
 fG
 QE
@@ -9679,12 +8184,12 @@ Yt
 Yt
 Yt
 he
-AE
-AE
-AE
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
 AE
 AE
 AE
@@ -9698,43 +8203,43 @@ AE
 AE
 AE
 AE
+AE
 he
-he
-ll
-fu
-cR
-UK
-iM
-Di
-Di
-Di
-Di
-Di
-Di
-PW
-Di
-Di
-fC
-IX
-MX
-gD
-fe
-MX
-TJ
-KQ
-KQ
-KQ
-KQ
-lH
-MX
-MX
+LD
+Oj
+Oj
+XX
+XX
+gt
+XX
+JS
+Uj
+Uj
+Uj
+cj
+XX
+gn
+wm
+BT
+BT
+XX
+Ma
+MS
+xF
+WX
+dw
+xF
+Ma
+Ma
+QG
+TK
 TK
 MX
-MX
-ZP
+CD
+lv
 fG
-Fi
-QE
+Tk
+Sk
 ZR
 fG
 WY
@@ -9751,7 +8256,7 @@ Yt
 Yt
 Yt
 he
-AE
+he
 AE
 AE
 AE
@@ -9772,38 +8277,38 @@ AE
 AE
 AE
 he
-ZG
-EC
-cR
-WS
+xm
+Oj
+gt
+gt
 ds
-wS
-wS
-wS
-wS
-wS
-wS
-zb
-XX
-XX
+IK
+Wc
+uq
+uq
+IM
+JS
 XX
 XX
 ju
-uE
-KQ
-MX
-Zq
-KQ
-Bg
-fe
-OS
+gr
+gr
+ju
 XX
+pI
+MS
+QG
+Bg
+Bg
+tU
+Ma
+Ma
 Bm
-KQ
-np
-Nt
-JB
-Dy
+rz
+rz
+MX
+Io
+WY
 eB
 Sk
 Xn
@@ -9823,7 +8328,7 @@ Yt
 Yt
 he
 he
-AE
+he
 AE
 AE
 AE
@@ -9844,44 +8349,44 @@ AE
 AE
 AE
 he
-dk
-cR
-rZ
-ON
-xO
+xm
+Oj
+gt
+HS
+XX
+uq
+sj
+Hx
 wl
 eX
-wl
-wl
-eX
-GF
+Di
 ll
-XX
-XX
-XX
-XX
+wr
+cR
+Di
+Di
 ok
 YR
-KQ
-ax
-Zq
-Yz
-KQ
-KQ
-Jo
-XX
-GA
-Mi
+MS
+IU
+QG
+Bg
+Bg
+tU
+Ma
+rz
+rz
+rz
 iA
-KQ
+oD
 XJ
-Dy
-QE
-PF
+fG
+jP
+Xn
 Xn
 sT
 fG
-IA
+WY
 WY
 WY
 QE
@@ -9891,11 +8396,11 @@ GY
 Oq
 GY
 GY
-GY
+Oq
 he
 he
-AE
-AE
+he
+he
 AE
 AE
 AE
@@ -9916,40 +8421,40 @@ AE
 AE
 AE
 he
-ZG
-EC
-cR
-YH
-RW
-SZ
-SZ
-SZ
-SZ
-SZ
-SZ
-zb
+LD
+Oj
+Oj
 XX
 XX
-XX
-XX
-Zq
-Zq
-Zq
+uq
+Ee
+DM
+XG
+eX
+SZ
+Di
+PW
+Di
+Di
+Di
 Zq
 XX
+MS
+Ma
+QG
 mN
 HN
+tU
+iA
+Ma
+iA
+Ma
 MX
-Fe
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-Sk
-hc
+oD
+QE
+fG
+EJ
+JZ
 JZ
 sT
 WY
@@ -9965,9 +8470,9 @@ GY
 Oq
 he
 he
-AE
-AE
-AE
+he
+he
+he
 AE
 AE
 AE
@@ -9988,44 +8493,44 @@ AE
 AE
 AE
 he
-ll
-fu
-cR
-UK
-iM
+UD
+Oj
+Oj
+lI
+JS
+uq
+Ee
+PI
+XG
+eX
+ym
+Di
+PW
 Di
 Di
 Di
-Di
-Di
-Di
-za
-XX
-gt
-Kp
-Gc
-KQ
-KQ
-KQ
-KQ
-Gc
-KQ
-MX
-MX
-KQ
-Gc
-Yz
-Zq
-MX
-Cb
-Ji
-Dy
+ok
+YR
+MS
+Ma
+xF
+TK
+TK
+xF
+eF
+rz
+rz
+rz
+Uf
+oD
+Af
+WY
 FG
 Xn
 Xn
 QE
 WY
-WY
+sY
 WY
 fG
 QE
@@ -10036,10 +8541,10 @@ gS
 GY
 he
 he
-AE
-AE
-AE
-AE
+he
+he
+he
+he
 AE
 AE
 AE
@@ -10060,38 +8565,38 @@ AE
 AE
 AE
 he
-ZG
-cR
-cR
-hM
-JI
-DA
-Di
-DA
+UD
+HS
+HS
+HS
+Kn
+uq
+Tl
+XG
 Lv
-DA
+eX
 Di
 za
+zt
+cR
+cR
+cR
 XX
-gt
-Kp
-KQ
-KQ
-KQ
-fe
-KQ
-MX
-MX
-bX
-KQ
-KQ
-MX
-KQ
+XX
+MS
+AT
+Ma
+rz
+rz
+Ma
+Ma
+Ma
+Ma
 TJ
-MX
-MX
-MX
-uN
+NE
+oD
+Wn
+WY
 Dm
 Sk
 Xn
@@ -10105,10 +8610,10 @@ gS
 QE
 QE
 GY
-GY
+Oq
 he
-AE
-AE
+he
+he
 AE
 AE
 AE
@@ -10132,45 +8637,45 @@ AE
 AE
 AE
 he
-QP
-Hp
-wp
-Ob
-ll
-Ob
-wp
-QP
-ll
-Ob
-CY
-QP
-XX
+UD
+HS
 gt
+Ic
+Uj
+IK
+wp
+uq
+uq
+IM
+JS
+XX
+XX
+NP
 Kp
 Vn
+XX
+iL
+MS
+lh
+RV
+eF
+lh
+TJ
 Yz
-MX
-Ls
-Iz
-Yz
-MX
-KQ
-na
-Yz
-MX
-Yz
-Zq
-NW
-MX
-DR
-Dy
+TJ
+TJ
+TJ
+oD
+oD
+Wn
 WY
-jP
+WY
+Tk
 Xn
 Sk
 jP
 WY
-fG
+Af
 fG
 fG
 fG
@@ -10179,8 +8684,8 @@ fG
 Oq
 he
 he
-AE
-AE
+he
+he
 AE
 AE
 AE
@@ -10204,39 +8709,39 @@ AE
 AE
 AE
 he
-za
-lI
-lI
-ub
-pq
-Xm
-Xm
-za
 he
-he
-he
-he
+Oj
+gt
+gt
+HS
+JS
+Uj
+yU
+Uj
+JS
+JS
+Uj
 XX
 XX
 XX
 XX
-Zq
+XX
+oD
+mr
+mr
 TJ
-Zq
-XX
-Zq
 TJ
-Zq
-XX
-Zq
 TJ
-Zq
-Zq
-hx
-MX
-MX
-Dy
-Ap
+TJ
+TJ
+TJ
+TJ
+TJ
+oD
+oD
+Wn
+Wn
+fG
 ww
 NY
 JZ
@@ -10250,9 +8755,9 @@ Wn
 Wn
 Wn
 he
-AE
-AE
-AE
+he
+he
+he
 AE
 AE
 AE
@@ -10276,39 +8781,39 @@ AE
 AE
 AE
 he
-ll
-qB
-lI
-Xb
+he
+Oj
+gt
+gt
 Ic
 lI
-OU
-ll
+Uj
+HS
+Kn
+di
+di
+Uj
 he
-AE
-AE
 he
 he
 he
-XX
-XX
-MX
-MX
-MX
-Zq
-LF
-MX
-MX
-Zq
-MX
-nQ
-MX
-Zq
-KQ
-Nt
-MX
-uN
-GY
+he
+oD
+oD
+oD
+oD
+oD
+oD
+oD
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Oq
+Oq
 Xn
 Xn
 Wn
@@ -10322,9 +8827,9 @@ Wn
 Wn
 Wn
 he
-AE
-AE
-AE
+he
+he
+he
 AE
 AE
 AE
@@ -10348,42 +8853,42 @@ AE
 AE
 AE
 he
-za
-Zz
-lI
-fq
-HF
-xX
-HF
-za
 he
-AE
-AE
-AE
-AE
+Oj
+Oj
+gt
+gt
+gt
+HS
+Kn
+di
+di
+di
 he
-XX
-XX
-hx
-ok
-MX
-Zq
-MX
-MX
-MX
-Zq
-MX
-fs
-MX
-Zq
-KQ
-Mz
-hx
-XX
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+Yt
+Yt
+Wn
+Yt
+Yt
+Wn
+Wn
+Oq
 dP
 Xn
 Sk
-Dm
+wv
 wv
 Wn
 Wn
@@ -10394,9 +8899,9 @@ Wn
 Wn
 Wn
 he
-AE
-AE
-AE
+he
+he
+he
 AE
 AE
 AE
@@ -10420,38 +8925,38 @@ AE
 AE
 AE
 he
-ll
-zp
-lI
-oN
-Mm
-Mm
-Mm
-za
 he
-AE
-AE
-AE
-AE
 he
-XX
-XX
-iS
-XD
-Nt
-Zq
-nQ
-oB
-MX
-Zq
-rW
-Oo
-hx
-XX
-XX
-Dy
-Dy
-Dy
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Oz
+Xn
 Sk
 Sk
 GY
@@ -10466,9 +8971,9 @@ Wn
 Wn
 Wn
 he
-AE
-AE
-AE
+he
+he
+he
 AE
 AE
 AE
@@ -10492,40 +8997,40 @@ AE
 AE
 AE
 he
-zb
-AR
-IR
-oN
-Mm
-Mm
-ex
-VK
 he
-AE
-AE
-AE
-AE
 he
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-XX
-uN
-XX
-XX
-If
-If
-vB
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Oz
 Xn
 Xn
+GY
 iq
 Wn
 Wn
@@ -10539,8 +9044,8 @@ Wn
 Wn
 he
 he
-AE
-AE
+he
+he
 AE
 AE
 AE
@@ -10563,40 +9068,40 @@ AE
 AE
 AE
 AE
-he
-ll
-iU
-Pu
-oN
-Mm
-ml
-Mm
-za
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
 AE
 he
 he
-he
-he
-he
-he
-he
-he
-he
-he
-he
 Yt
 Yt
 Yt
 Yt
 Yt
-QE
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+jz
 GY
-GY
-GY
+ss
 pn
 Wn
 Wn
@@ -10611,8 +9116,8 @@ Yt
 Yt
 Yt
 he
-AE
-AE
+he
+he
 AE
 AE
 AE
@@ -10635,29 +9140,24 @@ AE
 AE
 AE
 AE
-he
-QP
-Ob
-Ob
-Ob
-Ob
-ll
-Ob
-QP
-he
 AE
 AE
 AE
 AE
 AE
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 he
 he
-he
-he
-he
-he
-he
 Yt
 Yt
 Yt
@@ -10666,10 +9166,15 @@ Yt
 Yt
 Yt
 Yt
-MO
+Yt
+Yt
+Yt
+Yt
+Yt
 GY
-Xn
-Xn
+Oq
+Wn
+Wn
 Wn
 Wn
 Wn
@@ -10683,8 +9188,8 @@ Yt
 Yt
 Yt
 he
-AE
-AE
+he
+he
 AE
 AE
 AE
@@ -10707,56 +9212,56 @@ AE
 AE
 AE
 AE
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
 AE
 AE
 AE
 AE
 AE
 AE
-he
-he
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-ta
-Xn
-Xn
-Xn
-Wn
-Wn
-Wn
-Wn
-Wn
-Wn
-Wn
-Wn
-Wn
-Wn
-Wn
-he
-he
 AE
 AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+he
+he
+he
+he
+he
+he
+tn
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+Yt
+he
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+Wn
+he
+he
+he
+he
 AE
 AE
 AE
@@ -10797,22 +9302,6 @@ AE
 AE
 he
 he
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-JJ
-Xn
-Xn
 he
 he
 he
@@ -10826,9 +9315,25 @@ he
 he
 he
 he
-AE
-AE
-AE
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
+he
 AE
 AE
 AE
@@ -10868,24 +9373,24 @@ AE
 AE
 AE
 AE
-he
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-GY
-he
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -10940,23 +9445,23 @@ AE
 AE
 AE
 AE
-he
-he
-he
-he
-he
-tn
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-Yt
-he
-he
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
@@ -11012,22 +9517,22 @@ AE
 AE
 AE
 AE
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
-he
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
+AE
 AE
 AE
 AE
