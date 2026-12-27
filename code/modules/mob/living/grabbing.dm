@@ -58,6 +58,8 @@
 	if(recipient.active_tackle_pin || !can_maintain_tackle_pin(show_warning = TRUE))
 		return FALSE
 	var/mob/living/holder = grabbee
+	if(fumble_grab(holder, 4))
+		return FALSE
 	if(!isnull(upkeep_cost))
 		if(!holder.stamina_add(rand(1,3)) || !holder.stamina_add(rand(1,3) + upkeep_cost))
 			if(!QDELETED(holder) && holder.pulling == recipient)
@@ -481,10 +483,10 @@
 			if(user.buckled)
 				to_chat(user, span_warning("I can't do this while buckled!"))
 				return FALSE
-			if(fumble_grab(user, 2))
-				return FALSE
 			if(limb_grabbed && grab_state > 0) //this implies a carbon victim
 				if(iscarbon(M))
+					if(fumble_grab(user, 2))
+						return FALSE
 					user.stamina_add(rand(3,8))
 					twistlimb(user, assisted_removal)
 		if(/datum/intent/grab/twistitem)
@@ -511,8 +513,6 @@
 		if(/datum/intent/grab/shove)
 			if(user.buckled)
 				to_chat(user, span_warning("I can't do this while buckled!"))
-				return FALSE
-			if(fumble_grab(user, 4))
 				return FALSE
 			if(!(user.mobility_flags & MOBILITY_STAND))
 				to_chat(user, span_warning("I must stand.."))
@@ -633,8 +633,6 @@
 	return TRUE
 
 /obj/item/grabbing/proc/twistlimb(mob/living/user, assisted_removal = FALSE) //implies limb_grabbed and sublimb are things
-	if(fumble_grab(user, 2))
-		return
 	var/mob/living/carbon/C = grabbed
 	if(assisted_removal || (C == user && limb_grabbed.status == BODYPART_ROBOTIC))
 		var/obj/item/bodypart/prosthetic = limb_grabbed
@@ -816,12 +814,10 @@
 /obj/item/grabbing/attack_turf(turf/T, mob/living/user)
 	if(!valid_check())
 		return
-	if(fumble_grab(user, 2))
-		return
 	user.changeNext_move(CLICK_CD_GRABBING)
 	switch(user.used_intent.type)
 		if(/datum/intent/grab/move)
-			if(isturf(T))
+			if(isturf(T) && !fumble_grab(user, 2))
 				user.Move_Pulled(T)
 		if(/datum/intent/grab/smash)
 			if(!(user.mobility_flags & MOBILITY_STAND))
@@ -835,8 +831,7 @@
 							return FALSE
 						if(C.mobility_flags & MOBILITY_STAND)
 							return
-						playsound(C.loc, T.attacked_sound, 100, FALSE, -1)
-						smashlimb(T, user)
+						smashlimb(T, user, T.attacked_sound)
 				else if(isclosedturf(T))
 					if(iscarbon(grabbed))
 						var/mob/living/carbon/C = grabbed
@@ -844,13 +839,10 @@
 							return FALSE
 						if(!(C.mobility_flags & MOBILITY_STAND))
 							return
-						playsound(C.loc, T.attacked_sound, 100, FALSE, -1)
-						smashlimb(T, user)
+						smashlimb(T, user, T.attacked_sound)
 
 /obj/item/grabbing/attack_obj(obj/O, mob/living/user)
 	if(!valid_check())
-		return
-	if(fumble_grab(user, 2))
 		return
 	user.changeNext_move(CLICK_CD_GRABBING)
 	if(user.used_intent.type == /datum/intent/grab/smash)
@@ -863,14 +855,14 @@
 					var/mob/living/carbon/C = grabbed
 					if(!C.Adjacent(O))
 						return FALSE
-					playsound(C.loc, O.attacked_sound, 100, FALSE, -1)
-					smashlimb(O, user)
+					smashlimb(O, user, O.attacked_sound)
 
 
-/obj/item/grabbing/proc/smashlimb(atom/A, mob/living/user) //implies limb_grabbed and sublimb are things
+/obj/item/grabbing/proc/smashlimb(atom/A, mob/living/user, impact_sound) //implies limb_grabbed and sublimb are things
 	if(fumble_grab(user, 4))
 		return
 	var/mob/living/carbon/C = grabbed
+	playsound(C.loc, impact_sound, 100, FALSE, -1)
 	var/armor_block = C.run_armor_check(limb_grabbed, d_type, armor_penetration = BLUNT_DEFAULT_PENFACTOR)
 	var/damage = user.get_punch_dmg()
 	var/unarmed_skill = user.get_skill_level(/datum/skill/combat/unarmed)
