@@ -91,7 +91,7 @@ SUBSYSTEM_DEF(garbage)
 
 /datum/controller/subsystem/garbage/Shutdown()
 	if(GLOB.world_qdel_log)
-		log_qdel("Round summary: [gc_crossings] GC tick crossings, [slow_hard_deletes] slow hard deletes. Longest hard delete: [worst_delete_type || "none"] ([worst_delete_ms] ms). Longest GC slice: [worst_slice_ms] ms (filter [worst_filter_ms], reference check [worst_check_ms], hard-delete queue [worst_delete_queue_ms] ms).")
+		log_qdel("Round summary: [gc_crossings] GC tick crossings, [slow_hard_deletes] slow hard deletes. Longest hard delete: [worst_delete_type || "none"] ([worst_delete_ms] ms). Longest GC slice: [worst_slice_ms] ms (filter pass [worst_filter_ms], reference check pass [worst_check_ms], hard-delete pass [worst_delete_queue_ms] ms).")
 
 	//Adds the del() log to the qdel log file
 	var/list/dellog = list()
@@ -120,7 +120,7 @@ SUBSYSTEM_DEF(garbage)
 
 /datum/controller/subsystem/garbage/fire()
 	//the fact that this resets its processing each fire (rather then resume where it left off) is intentional.
-	// Measure one MC slice, without timing each entry or including time spent paused.
+	// Time each HandleQueue call once. The filter pass can finish a deferred Cut from the last slice.
 	var/start_usage = TICK_USAGE
 	var/filter_end = start_usage
 	var/check_end
@@ -177,7 +177,7 @@ SUBSYSTEM_DEF(garbage)
 	if(log_crossing)
 		next_gc_crossing_log = world.time + 10 SECONDS
 	var/label = usage > 100 ? "TICK SPIKE" : "TICK CROSSING"
-	log_qdel("[label] GC slice at world [world.time], round [world.time - SSticker?.round_start_time] ds: [elapsed_ms] ms (filter [filter_ms], reference check [check_ms], hard-delete queue [delete_ms] ms, [totaldels - previous_dels] hard deletes). Tick usage [start_usage]% to [end_usage]%[crossed ? " (crossed budget)" : ""].")
+	log_qdel("[label] GC slice at world [world.time], round [world.time - SSticker?.round_start_time] ds: [elapsed_ms] ms (filter pass [filter_ms], reference check pass [check_ms], hard-delete pass [delete_ms] ms, [totaldels - previous_dels] hard deletes). Tick usage [start_usage]% to [end_usage]%[crossed ? " (crossed budget)" : ""].")
 
 /datum/controller/subsystem/garbage/proc/HandleQueue(level = GC_QUEUE_FILTER)
 	if (level == GC_QUEUE_FILTER)
@@ -329,8 +329,9 @@ SUBSYSTEM_DEF(garbage)
 	if(!worst_delete_type || elapsed_ms > worst_delete_ms)
 		worst_delete_ms = elapsed_ms
 		worst_delete_type = type
-	if(tick > 100 && GLOB.world_qdel_log)
+	if(tick > 100)
 		slow_hard_deletes++
+	if(tick > 100 && GLOB.world_qdel_log)
 		// Immediate hard deletes bypass the queues and have a negative destruction marker.
 		var/queue_details = isnum(queued_at) && queued_at >= 0 ? "Queued at world [queued_at] ds ([ticktime - queued_at] ds earlier)." : "No queue timestamp."
 		log_qdel("Slow hard delete at world [ticktime], round [ticktime - SSticker?.round_start_time] ds: [type] took [elapsed_ms] ms. [queue_details][visual_details]")
