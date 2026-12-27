@@ -36,13 +36,14 @@
 	var/client/input_client = client
 	switch(channel)
 		if("roundend")
-			var/entry = input(src, "Start with * for a local emote. Other messages go to global OOC.", "OOC (* for local emotes)") as text|null
+			var/entry = input(src, "", "OOC (* or @ for local emotes)") as text|null
 			if(!entry || QDELETED(input_client) || client != input_client || get_say_hotkey_channel() != channel)
 				return
 			entry = trimtext(entry)
-			if(!entry || entry == "*")
+			if(!entry || entry == "*" || entry == "@")
 				return
-			if(copytext_char(entry, 1, 2) == "*")
+			var/prefix = copytext_char(entry, 1, 2)
+			if(prefix == "*" || prefix == "@")
 				return send_say_message(entry, FALSE)
 			return input_client.ooc(entry)
 		if("ooc")
