@@ -26,9 +26,7 @@
 	return ..()
 
 /mob/living/carbon/human/GetVoice()
-	if(GetSpecialVoice())
-		return GetSpecialVoice()
-	return real_name
+	return GetSpecialVoice() || real_name
 
 /mob/living/carbon/human/IsVocal()
 	// how do species that don't breathe talk? magic, that's what.
@@ -73,8 +71,8 @@
 
 	return 0
 
-/mob/living/carbon/human/get_alt_name(force = FALSE)
-	if(force || name != GetVoice())
+/mob/living/carbon/human/get_alt_name(force = FALSE, resolved_voice)
+	if(force || name != (isnull(resolved_voice) ? GetVoice() : resolved_voice))
 		var/datum/mob_descriptor/voice/voice_descriptor = get_descriptor_type(/datum/mob_descriptor/voice)
 		if(!voice_descriptor)
 			return "Unknown Person"

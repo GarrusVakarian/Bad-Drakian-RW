@@ -424,9 +424,10 @@
 	if(!ishuman(source) || source == parent || !message)
 		return message
 	var/mob/living/carbon/human/stranger = source
-	if(recognizes_voice(stranger))
+	var/display_name = "[stranger]"
+	if(!findtextEx(message, display_name) || recognizes_voice(stranger))
 		return message
-	return replacetextEx(message, "[stranger]", stranger.get_alt_name(TRUE))
+	return replacetextEx(message, display_name, stranger.get_alt_name(TRUE))
 
 /**
  * Returns the name a stranger shows as within our circle: their build and bearing, as with someone hooded.
@@ -443,10 +444,16 @@
 
 /// Swaps a stranger's name in a message we sense within our circle, such as a visible emote, for their build and bearing.
 /datum/component/blind_senses/proc/hide_stranger_look(message, atom/source)
-	var/stranger_look = get_stranger_look(source)
-	if(!stranger_look || !message)
+	if(!message || !ishuman(source) || source == parent)
 		return message
-	return replacetextEx(message, "[source]", stranger_look)
+	// Skip building descriptors for messages that never mention the speaker.
+	var/display_name = "[source]"
+	if(!findtextEx(message, display_name))
+		return message
+	var/stranger_look = get_stranger_look(source)
+	if(!stranger_look)
+		return message
+	return replacetextEx(message, display_name, stranger_look)
 
 /// Hides the hover name of anything outside our circle. HUD elements and the things we carry have no place in the dark to hide.
 /datum/component/blind_senses/proc/on_hover_name_check(datum/source, atom/hovered)
@@ -484,7 +491,7 @@
 	*message_pointer = hide_stranger_name(*message_pointer, message_source)
 
 /// Names a stranger who speaks by their voice type, unless we know whose voice it is.
-/datum/component/blind_senses/proc/on_perceive_speaker_name(datum/source, atom/movable/speaker, radio_freq, name_pointer)
+/datum/component/blind_senses/proc/on_perceive_speaker_name(datum/source, atom/movable/speaker, radio_freq, name_pointer, alt_name)
 	SIGNAL_HANDLER
 	// A voice over a distance carries no place in the room, and is named as usual.
 	if(radio_freq || !ishuman(speaker) || speaker == parent)
@@ -492,7 +499,7 @@
 	var/mob/living/carbon/human/stranger = speaker
 	if(recognizes_voice(stranger))
 		return
-	*name_pointer = stranger.get_alt_name(TRUE)
+	*name_pointer = alt_name || stranger.get_alt_name(TRUE)
 
 /// Something nearby was tapped, poked or otherwise made to answer: show what it outlined.
 /datum/component/blind_senses/proc/on_sense_echoes(datum/source, list/echoes)

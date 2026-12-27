@@ -518,17 +518,11 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 				return FALSE
 			var/url = params["url"]
 			var/embed_type = params["embed_type"]
-			if(!url || !embed_type)
+			if(!istext(url))
 				return FALSE
 			url = trim(url)
-			// Only allow https URLs for safety
-			if(findtext(url, "https://") != 1)
+			if(!ticket.add_media(key_name_ahelp(user), embed_type, url))
 				return FALSE
-			// Only allow image or video types
-			if(embed_type != "image" && embed_type != "video")
-				return FALSE
-			var/prefix = embed_type == "image" ? "EMBED_IMAGE:" : "EMBED_VIDEO:"
-			ticket.add_admin_message(key_name_ahelp(user), "[prefix][url]")
 			// Notify the player if connected
 			if(ticket.initiator)
 				to_chat(ticket.initiator, span_adminhelp("<b>[key_name_ahelp(user)] embedded a [embed_type] in your ticket.</b>"))
@@ -583,6 +577,8 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	var/handled = FALSE
 
 	var/list/_interactions	//use AddInteraction()
+	/// Only validated media actions populate this sparse, append-only history index.
+	var/list/media_by_index
 
 	var/obj/effect/statclick/ahelp/statclick
 
@@ -676,6 +672,17 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 /datum/admin_help/proc/add_admin_message(author, msg)
 	mark_handled()
 	AddInteraction("<font color='blue'>PM from [author]: [msg]</font>")
+
+/// Both embed actions check R_AHELP before calling this. Never infer media from PM text.
+/datum/admin_help/proc/add_media(author, embed_type, url)
+	if(state != AHELP_ACTIVE || !istext(url) || findtext(url, "https://") != 1 || length(url) <= 8)
+		return FALSE
+	if(embed_type != "image" && embed_type != "video")
+		return FALSE
+	// Store before AddInteraction updates open panels.
+	LAZYSET(media_by_index, "[length(_interactions) + 1]", list("embed_type" = embed_type, "embed_url" = url))
+	add_admin_message(author, "([embed_type] embed)")
+	return TRUE
 
 //Removes the ahelp verb and returns it after 2 minutes
 /datum/admin_help/proc/TimeoutVerb()
@@ -936,7 +943,8 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 	data["is_admin"] = !!check_rights_for(user.client, R_AHELP)
 	
 	data["messages"] = list()
-	for(var/interaction in _interactions)
+	for(var/index in 1 to length(_interactions))
+		var/interaction = _interactions[index]
 		// Parse the interaction log
 		var/list/msg_data = list()
 		// time_stamp() format is "hh:mm:ss" (8 chars) + ": " (2 chars) = 10 chars total
@@ -1028,17 +1036,11 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 			msg_data["author"] = "System"
 			msg_data["message"] = trim(clean_text)
 
-		// Detect embedded media — EMBED_IMAGE: and EMBED_VIDEO: are 12 chars each,
-		// so the URL starts at position 13.
-		var/raw_msg = msg_data["message"]
-		if(msg_data["is_admin"] && findtext(raw_msg, "EMBED_IMAGE:") == 1)
-			msg_data["embed_type"] = "image"
-			msg_data["embed_url"] = copytext(raw_msg, 13)
-			msg_data["message"] = "(image embed)"
-		else if(msg_data["is_admin"] && findtext(raw_msg, "EMBED_VIDEO:") == 1)
-			msg_data["embed_type"] = "video"
-			msg_data["embed_url"] = copytext(raw_msg, 13)
-			msg_data["message"] = "(video embed)"
+		if(media_by_index)
+			var/list/media = media_by_index["[index]"]
+			if(media)
+				msg_data["embed_type"] = media["embed_type"]
+				msg_data["embed_url"] = media["embed_url"]
 
 		data["messages"] += list(msg_data)
 	
@@ -1076,15 +1078,11 @@ GLOBAL_DATUM_INIT(ahelp_tickets, /datum/admin_help_tickets, new)
 				return FALSE
 			var/url = params["url"]
 			var/embed_type = params["embed_type"]
-			if(!url || !embed_type)
+			if(!istext(url))
 				return FALSE
 			url = trim(url)
-			if(findtext(url, "https://") != 1)
+			if(!add_media(key_name_ahelp(usr), embed_type, url))
 				return FALSE
-			if(embed_type != "image" && embed_type != "video")
-				return FALSE
-			var/prefix = embed_type == "image" ? "EMBED_IMAGE:" : "EMBED_VIDEO:"
-			add_admin_message(key_name_ahelp(usr), "[prefix][url]")
 			if(initiator)
 				to_chat(initiator, span_adminhelp("<b>[key_name_ahelp(usr)] embedded a [embed_type] in your ticket.</b>"))
 			log_admin_private("Ticket #[id]: [key_name(usr)] embedded [embed_type]: [url]")

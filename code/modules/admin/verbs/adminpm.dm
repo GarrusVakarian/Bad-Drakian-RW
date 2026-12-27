@@ -64,7 +64,7 @@
 	if(!C || !AH || C.current_ticket != AH || AH.state != AHELP_ACTIVE)
 		to_chat(src, span_notice("That ticket is no longer active. Message: [sanitize_preserve_newlines(msg)]"))
 		return
-	cmd_admin_pm(C, msg)
+	cmd_admin_pm(C, msg, AH)
 
 /datum/browser/modal/admin_pm
 	no_close_movement = TRUE
@@ -109,7 +109,7 @@
 
 //takes input from cmd_admin_pm_context, cmd_admin_pm_panel or /client/Topic and sends them a PM.
 //Fetching a message if needed. src is the sender and C is the target client
-/client/proc/cmd_admin_pm(whom, msg)
+/client/proc/cmd_admin_pm(whom, msg, datum/admin_help/target_ticket = null)
 	if(prefs.muted & MUTE_ADMINHELP)
 		to_chat(src, span_danger("Error: Admin-PM: You are unable to use admin PM-s (muted)."))
 		return
@@ -140,7 +140,10 @@
 		if(!msg)
 			msg = input(src,"Message:", "Private message to Administrator") as message|null
 
-		if(!msg)
+		if(!src || !msg || !ircreplyamount || (prefs.muted & MUTE_ADMINHELP))
+			return
+		if(!reply_ticket || current_ticket != reply_ticket || reply_ticket.state != AHELP_ACTIVE)
+			to_chat(src, span_notice("That ticket is no longer active. Message: [sanitize_preserve_newlines(msg)]"))
 			return
 		if(holder)
 			to_chat(src, span_danger("Error: Use the admin IRC channel, nerd."))
@@ -163,6 +166,7 @@
 
 		if(!msg)
 			var/datum/admin_help/original_ticket = recipient.current_ticket
+			var/staff_pm = holder && recipient.holder
 			if(holder && !recipient.holder)
 				var/datum/browser/modal/admin_pm/editor = new(src, key_name(recipient, 0, 0))
 				msg = editor.compose()
@@ -180,7 +184,9 @@
 				to_chat(src, span_danger("Error: Admin-PM: You are unable to use admin PM-s (muted)."))
 				return
 
-			if(holder && original_ticket && (!recipient || recipient.current_ticket != original_ticket || original_ticket.state != AHELP_ACTIVE))
+			if(staff_pm && (!holder || !recipient?.holder))
+				return
+			if(holder && !staff_pm && original_ticket && (!recipient || recipient.current_ticket != original_ticket || original_ticket.state != AHELP_ACTIVE))
 				to_chat(src, span_notice("That ticket is no longer active. Message: [sanitize_preserve_newlines(msg)]"))
 				return
 			if(!holder && (!reply_ticket || current_ticket != reply_ticket || reply_ticket.state != AHELP_ACTIVE))
@@ -224,13 +230,13 @@
 				to_chat(recipient, type = MESSAGE_TYPE_ADMINPM, html = span_danger("Admin PM from-<b>[key_name(src, recipient, 1)]</b>: <span class='linkify'>[keywordparsedmsg]</span>"))
 				to_chat(src, type = MESSAGE_TYPE_ADMINPM, html = span_notice("Admin PM to-<b>[key_name(recipient, src, 1)]</b>: <span class='linkify'>[keywordparsedmsg]</span>"))
 
-				//omg this is dumb, just fill in both their tickets
+				// Keep ordinary staff PMs in the private logs. Only a ticket reply belongs in chat.
 				var/interaction_message = "<font color='purple'>PM from-<b>[key_name(src, recipient, 1)]</b> to-<b>[key_name(recipient, src, 1)]</b>: [keywordparsedmsg]</font>"
 				admin_ticket_log(src, interaction_message)
-				current_ticket?.add_pm(src, ticket_message)
-				if(recipient != src)	//reeee
+				if(recipient != src)
 					admin_ticket_log(recipient, interaction_message)
-					recipient.current_ticket?.add_pm(src, ticket_message)
+				if(target_ticket && target_ticket == recipient.current_ticket && target_ticket.state == AHELP_ACTIVE)
+					target_ticket.add_pm(src, ticket_message)
 
 			else		//recipient is an admin but sender is not
 				var/replymsg = "Reply PM from-<b>[key_name(src, recipient, 1)]</b>: <span class='linkify'>[keywordparsedmsg]</span>"

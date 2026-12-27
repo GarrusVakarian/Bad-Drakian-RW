@@ -11,10 +11,15 @@
 		return FALSE
 	if(!can_see_cone(attacker))
 		return FALSE
+	var/defending = has_defend_intent()
+	var/datum/status_effect/buff/defense_chain/chain
+	var/attacker_ref
 	var/chained_parry = FALSE
-	if(has_defend_intent())
-		var/datum/status_effect/buff/defense_chain/chain = has_status_effect(/datum/status_effect/buff/defense_chain)
-		chained_parry = chain && chain.opener_ref != REF(attacker)
+	if(defending)
+		chain = has_status_effect(/datum/status_effect/buff/defense_chain)
+		if(chain)
+			attacker_ref = REF(attacker)
+			chained_parry = chain.opener_ref != attacker_ref
 	else if(!COOLDOWN_FINISHED(src, last_parry))
 		return FALSE
 	if(!chained_parry)
@@ -24,7 +29,6 @@
 	if(m_intent == MOVE_INTENT_RUN)
 		prob2defend = max(prob2defend - 15, 0)
 
-	var/stamina_drained = BASE_PARRY_STAMINA_DRAIN
 	var/obj/item/mainhand = get_active_held_item()
 	var/mainhand_defense = 0
 	var/obj/item/offhand = get_inactive_held_item()
@@ -136,9 +140,10 @@
 	prob2defend = clamp(prob2defend, 5, 90)
 	if(HAS_TRAIT(attacker, TRAIT_HARDSHELL) && client) //Dwarf-merc specific limitation w/ their armor on in pvp
 		prob2defend = clamp(prob2defend, 5, 70)
-	if(!check_armor_skill())
+	var/trained = check_armor_skill()
+	if(!trained)
 		prob2defend = clamp(prob2defend, 5, 75) //Caps your max parry to 75 if using armor you're not trained in. Bad dexerity.
-		stamina_drained = stamina_drained + 5 //More stamina usage for not being trained in the armor you're using.
+
 
 	var/dual_penalty = 0
 	if(has_dual_wield_pair(mainhand, offhand))
@@ -152,11 +157,7 @@
 		to_chat(src, span_info(text))
 
 	var/parry_status = prob(prob2defend) || ancestor_reroll(prob2defend)
-	if(parry_status)
-		if(intenty.masteritem)
-			if(intenty.masteritem.wbalance < WBALANCE_NORMAL && attacker.STASTR > STASTR) //enemy weapon is heavy, so get a bonus scaling on strdiff
-				stamina_drained = stamina_drained + ( intenty.masteritem.wbalance * ((attacker.STASTR - STASTR) * STAM_DRAIN_PER_STR_DIFF_HEAVY_BAL) )
-	else
+	if(!parry_status)
 		to_chat(src, span_warning("The enemy defeated my parry!"))
 		if(HAS_TRAIT(src, TRAIT_MAGEARMOR))
 			if(magearmor == 0)
@@ -177,9 +178,14 @@
 		else
 			return FALSE
 
-	stamina_drained = max(stamina_drained, 5)
-	if(chained_parry)
-		stamina_drained = 0
+	var/stamina_drained = 0
+	if(!chained_parry)
+		stamina_drained = BASE_PARRY_STAMINA_DRAIN
+		if(!trained)
+			stamina_drained += 5
+		if(intenty.masteritem && intenty.masteritem.wbalance < WBALANCE_NORMAL && attacker.STASTR > STASTR)
+			stamina_drained += intenty.masteritem.wbalance * ((attacker.STASTR - STASTR) * STAM_DRAIN_PER_STR_DIFF_HEAVY_BAL)
+		stamina_drained = max(stamina_drained, 5)
 
 	var/exp_multi = 1
 
@@ -200,8 +206,8 @@
 		if(!do_parry(used_weapon, stamina_drained, attacker)) //show message
 			return FALSE
 		if(chained_parry)
-			refresh_defense_chain(attacker)
-		else
+			refresh_defense_chain(attacker, chain, attacker_ref)
+		else if(defending && !chain)
 			register_paid_defense(attacker)
 		//only gain experience if attacker and defender aren't using non-combat skills for their weapons
 		if(ispath(attacker_skill_type, /datum/skill/combat) && ispath(used_weapon.associated_skill, /datum/skill/combat))
@@ -265,8 +271,8 @@
 			testing("failparry")
 			return FALSE
 		if(chained_parry)
-			refresh_defense_chain(attacker)
-		else
+			refresh_defense_chain(attacker, chain, attacker_ref)
+		else if(defending && !chain)
 			register_paid_defense(attacker)
 		//only gain experience if attacker isn't using a non-combat skill for their weapon
 		if(ispath(attacker_skill_type, /datum/skill/combat))

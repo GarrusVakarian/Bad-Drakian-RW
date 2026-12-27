@@ -9,10 +9,15 @@
 		return FALSE
 	if(loc == attacker.loc)
 		return FALSE
+	var/defending = has_defend_intent()
+	var/datum/status_effect/buff/defense_chain/chain
+	var/attacker_ref
 	var/chained_dodge = FALSE
-	if(has_defend_intent())
-		var/datum/status_effect/buff/defense_chain/chain = has_status_effect(/datum/status_effect/buff/defense_chain)
-		chained_dodge = chain && chain.opener_ref != REF(attacker)
+	if(defending)
+		chain = has_status_effect(/datum/status_effect/buff/defense_chain)
+		if(chain)
+			attacker_ref = REF(attacker)
+			chained_dodge = chain.opener_ref != attacker_ref
 	else if(!COOLDOWN_FINISHED(src, last_dodge))
 		return FALSE
 	if(!chained_dodge)
@@ -58,7 +63,7 @@
 	if(!turfy)
 		to_chat(src, span_boldwarning("There's nowhere to dodge to!"))
 		return FALSE
-	if(do_dodge(attacker, turfy, striker, intenty, chained_dodge))
+	if(do_dodge(attacker, turfy, striker, intenty, defending && !chain, chained_dodge ? chain : null, attacker_ref))
 		flash_fullscreen("blackflash2")
 		attacker.aftermiss()
 		if(has_status_effect(STATUS_EFFECT_GRAGGAR_FEAR))
@@ -96,9 +101,10 @@
 		dodge_candidates += dodge_candidate
 	return dodge_candidates
 
-/mob/living/proc/do_dodge(mob/living/attacker, turf/turfy, obj/item/striker, datum/intent/strike_intent, chained = FALSE)
+/mob/living/proc/do_dodge(mob/living/attacker, turf/turfy, obj/item/striker, datum/intent/strike_intent, can_open_chain = FALSE, datum/status_effect/buff/defense_chain/chain, attacker_ref)
 	if(dodge_sanity)
 		return FALSE
+	var/chained = !!chain
 	if(!chained && stamina >= max_stamina) // Out of stamina? Out of dodge
 		return FALSE
 	var/drained = 10
@@ -192,8 +198,8 @@
 			to_chat(src, span_warning("I'm too tired to dodge!"))
 			return FALSE
 		if(chained)
-			refresh_defense_chain(attacker)
-		else
+			refresh_defense_chain(attacker, chain, attacker_ref)
+		else if(can_open_chain)
 			register_paid_defense(attacker)
 
 	// Should only show success cause it terminates earlier otherwise

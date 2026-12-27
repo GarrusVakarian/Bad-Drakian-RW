@@ -546,5 +546,5 @@
 #define COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE "mob_perceive_visible_message"	//from base of /atom/proc/visible_message(), on each viewer: (atom/source, turf/source_turf, message_pointer, blind_message_pointer)
 	#define COMPONENT_PERCEIVE_HEARD_ONLY (1<<0)				//the viewer only gets the blind message, as a sound
 #define COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE "mob_perceive_audible_message"	//from base of /atom/proc/audible_message(), on each listener: (atom/source, message_pointer)
-#define COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME "movable_perceive_speaker_name"	//from /atom/movable/proc/compose_message(), on the listener: (atom/movable/speaker, radio_freq, name_pointer)
+#define COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME "movable_perceive_speaker_name"	//from /atom/movable/proc/compose_message(), on the listener: (atom/movable/speaker, radio_freq, name_pointer, alt_name)
 #define COMSIG_MOB_SENSE_ECHOES "mob_sense_echoes"				//from /proc/broadcast_blind_echoes() and anything that outlines what it touched: (list/echoes)

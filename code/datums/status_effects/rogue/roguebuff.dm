@@ -2569,14 +2569,10 @@
 /mob/living/proc/has_defend_intent()
 	return istype(rmb_intent, /datum/rmb_intent/riposte)
 
-/mob/living/proc/refresh_defense_chain(mob/living/attacker)
-	if(!attacker || !has_defend_intent())
+/mob/living/proc/refresh_defense_chain(mob/living/attacker, datum/status_effect/buff/defense_chain/chain, attacker_ref)
+	if(!attacker || QDELETED(chain) || chain.owner != src || !has_defend_intent())
 		return
-	var/datum/status_effect/buff/defense_chain/chain = has_status_effect(/datum/status_effect/buff/defense_chain)
-	if(!chain)
-		return
-	if(attacker)
-		chain.opener_ref = REF(attacker)
+	chain.opener_ref = attacker_ref || REF(attacker)
 	chain.refresh()
 
 /mob/living/proc/register_paid_defense(mob/living/attacker)
