@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - admin: "Fixed the responder’s FLW and SM buttons in mentorhelp replies."
