@@ -215,7 +215,9 @@
 	name = "Bandit Woods"
 	})
 "dy" = (
-/obj/structure/chair/bench/church/r,
+/obj/structure/chair/bench/church/r{
+	dir = 1
+	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/banditcamp)
 "dA" = (
@@ -655,11 +657,6 @@
 	first_time_text = "Murder Pass";
 	name = "Bandit Woods"
 	})
-"is" = (
-/obj/item/rogueweapon/hammer/iron,
-/obj/item/rogueweapon/tongs,
-/turf/closed/wall/mineral/rogue/stone/moss,
-/area/rogue/indoors/banditcamp)
 "iw" = (
 /obj/machinery/light/rogue/firebowl/stump,
 /obj/structure/flora/roguegrass/bush,
@@ -1029,6 +1026,16 @@
 "nE" = (
 /obj/structure/fluff/walldeco/psybanner,
 /turf/closed/wall/mineral/rogue/stone,
+/area/rogue/indoors/banditcamp)
+"nH" = (
+/obj/structure/rack/rogue/shelf{
+	pixel_y = 0;
+	pixel_x = -32
+	},
+/obj/item/flint{
+	pixel_x = -32
+	},
+/turf/open/floor/rogue/cobblerock,
 /area/rogue/indoors/banditcamp)
 "nQ" = (
 /obj/effect/decal/cleanable/blood/old,
@@ -1721,7 +1728,7 @@
 	pixel_x = 2
 	},
 /obj/structure/roguemachine/mail/r{
-	mailtag = "Evil Lair"
+	mailtag = "Forsaken Lair"
 	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/banditcamp)
@@ -1776,7 +1783,9 @@
 	dir = 1
 	},
 /obj/structure/curtain/purple{
-	icon_state = "curtain-closed"
+	icon_state = "curtain-closed";
+	open = 0;
+	opacity = 1
 	},
 /obj/structure/ritualcircle/baotha,
 /turf/open/floor/rogue/blocks,
@@ -2007,7 +2016,9 @@
 /turf/closed/wall/mineral/rogue/stone,
 /area/rogue/indoors/banditcamp)
 "zE" = (
-/obj/structure/chair/bench/church,
+/obj/structure/chair/bench/church{
+	dir = 1
+	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/banditcamp)
 "zL" = (
@@ -2405,7 +2416,9 @@
 "Gm" = (
 /obj/structure/bondage/gloryhole,
 /obj/structure/curtain/purple{
-	icon_state = "curtain-closed"
+	icon_state = "curtain-closed";
+	opacity = 1;
+	open = 0
 	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/banditcamp)
@@ -2440,6 +2453,14 @@
 	pixel_y = 0
 	},
 /turf/open/floor/rogue/blocks/paving,
+/area/rogue/indoors/banditcamp)
+"GM" = (
+/obj/structure/table/finestone,
+/obj/structure/fluff/psycross/zizocross/stone{
+	pixel_y = 16
+	},
+/obj/machinery/light/rogue/candle/r,
+/turf/open/floor/rogue/church,
 /area/rogue/indoors/banditcamp)
 "GV" = (
 /obj/structure/barricade/mineshaft,
@@ -2482,8 +2503,8 @@
 	name = "Bandit Woods"
 	})
 "Hp" = (
-/obj/structure/mineral_door/wood/donjon/stone{
-	name = "Iconoclast's Quarters"
+/obj/structure/mineral_door/wood/deadbolt{
+	dir = 4
 	},
 /turf/open/floor/rogue/church/purple/damaged{
 	dir = 8
@@ -2533,10 +2554,6 @@
 	pixel_y = 16
 	},
 /turf/open/floor/rogue/church,
-/area/rogue/indoors/banditcamp)
-"Ie" = (
-/obj/item/flint,
-/turf/closed/wall/mineral/rogue/stone/moss,
 /area/rogue/indoors/banditcamp)
 "If" = (
 /obj/structure/flora/roguetree,
@@ -3516,6 +3533,12 @@
 "Vj" = (
 /obj/structure/rack/rogue/shelf{
 	pixel_y = 0;
+	pixel_x = -32
+	},
+/obj/item/rogueweapon/tongs{
+	pixel_x = -32
+	},
+/obj/item/rogueweapon/hammer/iron{
 	pixel_x = -32
 	},
 /turf/open/floor/rogue/cobblerock,
@@ -8330,9 +8353,9 @@ XX
 XX
 Dy
 Dy
-Ie
 Dy
-is
+Dy
+Dy
 Dy
 gb
 WY
@@ -8402,7 +8425,7 @@ ym
 wD
 Lk
 ym
-Vj
+nH
 Lk
 Vj
 Dy
@@ -10607,7 +10630,7 @@ AE
 AE
 he
 ll
-iU
+GM
 Pu
 oN
 KZ
