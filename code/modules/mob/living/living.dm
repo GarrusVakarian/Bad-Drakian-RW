@@ -998,7 +998,8 @@
 			if(BP)
 				C.update_hud_hand_slot(BP.held_index)
 				C.mark_zone_selector_hud_dirty()
-			put_in_hands(O)
+			if(!put_in_hands(O) || QDELETED(O))
+				return FALSE
 			O.update_hands(src)
 			new_grab = O
 			if(replacing_pin)
@@ -1009,10 +1010,7 @@
 				update_pull_hud_icon()
 				previous_pin.cancel_tackle_pin()
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
-				supress_message = TRUE
-				C.grippedby(src, show_balloon = FALSE)
-			if(!supress_message)
-				send_pull_message(target)
+				C.grippedby(src, show_balloon = FALSE, new_grip = O)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, used_limb)
 			if(signal_result & COMPONENT_CANCEL_GRAB_ATTACK)
 				return FALSE
@@ -1035,7 +1033,7 @@
 				supress_message = TRUE
 				target.grippedby(src, show_balloon = FALSE)
 			if(!supress_message)
-				send_pull_message(target)
+				send_pull_message(target, O)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, zone_selected)
 			if(signal_result & COMPONENT_CANCEL_GRAB_ATTACK)
 				return FALSE
@@ -1067,9 +1065,15 @@
 			if(M.cmode && M.stat == CONSCIOUS && !M.restrained(ignore_grab = TRUE))
 				if(M.get_skill_level(/datum/skill/combat/wrestling) >= 5 || src.get_skill_level(/datum/skill/combat/wrestling) <= 3)
 					M.resist_grab(freeresist = TRUE) //Automatically attempt to break a passive grab if defender's combat mode is on. Anti-grabspam measure.
-		// Wait for the free resist before counting a grab as successful.
-		if((M.mid_climb || M.buckled) && M != src && !QDELETED(new_grab) && new_grab.grabbed == M && (new_grab in held_items))
-			M.interrupt_climb()
+		// Wait for the free resist before reporting pressure or interrupting a climb.
+		if(!QDELETED(new_grab) && new_grab.grabbed == M && (new_grab in held_items))
+			if(iscarbon(M) && !supress_message)
+				if(new_grab.grab_state >= GRAB_AGGRESSIVE)
+					M.send_grabbed_message(src, new_grab, 1)
+				else
+					send_pull_message(M, new_grab)
+			if((M.mid_climb || M.buckled) && M != src)
+				M.interrupt_climb()
 	if(!QDELETED(new_grab))
 		new_grab.show_grab_balloon()
 
@@ -1083,7 +1087,7 @@
 			return TRUE
 	return FALSE
 
-/mob/living/proc/send_pull_message(mob/living/target)
+/mob/living/proc/send_pull_message(mob/living/target, obj/item/grabbing/I)
 	target.visible_message(span_warning("[src] grabs [target]."), \
 					span_warning("[src] grabs me."), span_hear("I hear shuffling."), null, src)
 	to_chat(src, span_info("I grab [target]."))
