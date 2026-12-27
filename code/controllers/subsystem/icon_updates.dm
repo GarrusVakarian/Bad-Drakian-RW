@@ -66,6 +66,8 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 		'icons/roguetown/clothing/onmob/shirts.dmi',
 		'icons/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi',
 		'icons/roguetown/clothing/onmob/cloaks.dmi',
+		'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/cloaks.dmi',
+		'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_armor.dmi',
 		'icons/effects/blood.dmi',
 	))
 		if(isnull(GLOB.icon_states_cache_lookup[sheet]))
