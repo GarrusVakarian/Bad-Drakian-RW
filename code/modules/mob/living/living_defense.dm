@@ -295,6 +295,10 @@
 	if(!QDELETED(active_grab) && previous_grab_state < GRAB_AGGRESSIVE && active_grab.grab_state >= GRAB_AGGRESSIVE && !istype(active_grab, /obj/item/grabbing/bite))
 		previous_multiplier = active_grab.bleed_suppressing
 		active_grab.bleed_suppressing = 0.25
+		// Tightening can round a small bleed down to zero. New grabs already queue a refresh.
+		var/obj/item/bodypart/limb = active_grab.limb_grabbed
+		if(!new_grip && limb && (limb.bleeding || length(limb.embedded_objects)))
+			mark_zone_selector_hud_dirty()
 	if(!new_grip)
 		send_grabbed_message(user, active_grab, previous_multiplier)
 	if(user != src)
