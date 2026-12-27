@@ -793,10 +793,6 @@
 	icon_state = "largetable";
 	dir = 1
 	},
-/obj/item/mattcoin,
-/obj/item/mattcoin,
-/obj/item/mattcoin,
-/obj/item/mattcoin,
 /turf/open/floor/rogue/hexstone,
 /area/rogue/indoors/banditcamp)
 "qS" = (
@@ -2021,8 +2017,6 @@
 	})
 "RH" = (
 /obj/structure/rack/rogue,
-/obj/item/coveter,
-/obj/item/coveter,
 /turf/open/floor/rogue/herringbone,
 /area/rogue/indoors/banditcamp)
 "RS" = (
