@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - qol: "Gnolls, werewolves, and dragons can now check their pelt/scale durability by clicking the heart."
