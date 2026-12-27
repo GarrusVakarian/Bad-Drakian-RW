@@ -48,8 +48,8 @@
 	QDEL_LIST(buttons)
 	modebutton = null
 	dirbutton = null
-	holder = null
 	QDEL_NULL(mode)
+	holder = null
 	QDEL_LIST(modeswitch_buttons)
 	QDEL_LIST(dirswitch_buttons)
 	return ..()

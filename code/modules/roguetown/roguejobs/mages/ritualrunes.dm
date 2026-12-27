@@ -844,19 +844,18 @@ GLOBAL_LIST(teleport_runes)
 		fail_invoke()
 		return
 
+	var/datum/runeritual/cast_ritual = pickritual
+	var/ingredient_count = length(selected_atoms)
 	var/input_rune_key = input(user, "Rune to teleport to", "Teleportation Target") as null|anything in potential_runes //we know what key they picked
-	if(isnull(input_rune_key))
-		return
-	if(isnull(potential_runes[input_rune_key]))
-		fail_invoke()
+	if(isnull(input_rune_key) || QDELETED(src) || QDELETED(user))
 		return
 	var/obj/effect/decal/cleanable/roguerune/arcyne/teleport/actual_selected_rune = potential_runes[input_rune_key] //what rune does that key correspond to?
-	if(!Adjacent(user) || QDELETED(src) || !actual_selected_rune)
+	if(!Adjacent(user) || QDELETED(actual_selected_rune) || QDELETED(cast_ritual))
 		fail_invoke()
 		return
 
 	var/turf/target = get_turf(actual_selected_rune)
-	if(target.is_blocked_turf(TRUE))
+	if(!target || target.is_blocked_turf(TRUE))
 		to_chat(user, span_warning("The target rune is blocked. Attempting to teleport to it would be massively unwise."))
 		log_game("Teleport rune activated by [user] at [COORD(src)] failed - destination blocked.")
 		fail_invoke()
@@ -864,8 +863,15 @@ GLOBAL_LIST(teleport_runes)
 	var/movedsomething = FALSE
 	var/moveuserlater = FALSE
 	var/movesuccess = FALSE
-	if(ritual_result)
-		pickritual.cleanup_atoms(selected_atoms)
+	// Another cast can consume these items while the destination prompt is open.
+	if(length(selected_atoms) != ingredient_count)
+		fail_invoke()
+		return
+	for(var/atom/ingredient as anything in selected_atoms)
+		if(QDELETED(ingredient) || !isturf(ingredient.loc) || !(ingredient in range(runesize, src)))
+			fail_invoke()
+			return
+	cast_ritual.cleanup_atoms(selected_atoms)
 	for(var/atom/movable/A in range(runesize, src))
 		if(istype(A, /obj/effect/dummy/phased_mob))
 			continue
