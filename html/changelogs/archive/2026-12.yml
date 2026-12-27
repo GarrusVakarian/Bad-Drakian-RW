@@ -2081,3 +2081,18 @@
   - bugfix: Fixed NPC mining runtimes.
   - bugfix: Fixed hostile animal target tracking.
   - bugfix: Fixed runtimes when planting conjured seeds.
+  - qol: Intellectual languages can now be selected and saved in character creation.
+  - bugfix: Fixed character sprites being clipped by their own vision cone.
+  - bugfix: Revenants no longer spawn dead as Ancient Champions.
+  - bugfix: Revenants no longer lose track of their detached head when preferences
+      are refreshed.
+  - admin: Replaced Give Spell and Remove Spell with a searchable Modify Spells menu.
+  - qol: Existing temporary flavortext now appears in the textbox when editing it.
+  - balance: Humanoid NPCs fight back while grabbed and use smarter escape tactics.
+  - admin: "Fixed the responder\u2019s FLW and SM buttons in mentorhelp replies."
+  - qol: Gnolls, werewolves, and dragons can now check their pelt/scale durability
+      by clicking the heart.
+  - bugfix: Fixed mismatched sprite colors after vampire transformations and mirror
+      recolors.
+  - bugfix: Switching between standard and Hyper breast styles now preserves shared
+      colors.
