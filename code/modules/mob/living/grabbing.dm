@@ -34,7 +34,7 @@
 	var/mob/living/carbon/grabbee
 	var/list/dependents = list()
 	var/handaction
-	var/bleed_suppressing = 0.75 //multiplier for how much we suppress bleeding, can accumulate so two grabs means 50% less bleeding; each grab being 25% basically.
+	var/bleed_suppressing = 0.5 // Each hand multiplies the remaining limb bleed rate.
 	var/chokehold = FALSE
 	/// Changes every time this grab begins a new tackle pin.
 	var/tackle_pin_id = 0
@@ -152,6 +152,35 @@
 
 /obj/item/grabbing/proc/can_use_panel_while_pinned(mob/living/carbon/human/holder, mob/living/carbon/human/recipient)
 	return is_active_chest_pin(holder, recipient) && holder.erp_panel_enabled() && recipient.erp_panel_enabled()
+
+/// Compare the limb before and after this grip without processing or damaging a bandage.
+/obj/item/grabbing/proc/slows_bleeding(mob/living/carbon/patient, previous_multiplier)
+	var/obj/item/bodypart/part = limb_grabbed
+	if(!part || part.owner != patient || previous_multiplier <= bleed_suppressing)
+		return FALSE
+	if(!part.bleeding && !length(part.embedded_objects))
+		return FALSE
+	if(!patient.get_blood_volume() || (NOBLOOD in patient.dna?.species?.species_traits))
+		return FALSE
+	if(HAS_TRAIT(patient, TRAIT_SILK_COMPRESSION) || HAS_TRAIT(patient, TRAIT_HUSK) || HAS_TRAIT(patient, TRAIT_ADRENALINE_RUSH))
+		return FALSE
+	if(!part.is_organic_limb() || (part.bandage && !HAS_BLOOD_DNA(part.bandage)) || !(src in part.grabbedby))
+		return FALSE
+
+	var/rate = part.bleeding
+	for(var/obj/item/embedded as anything in part.embedded_objects)
+		rate += embedded.embedding?.embedded_bloodloss
+	for(var/obj/item/grabbing/other in part.grabbedby)
+		if(other != src)
+			rate *= other.bleed_suppressing
+	var/before = round(rate * previous_multiplier, 0.1)
+	var/after = round(rate * bleed_suppressing, 0.1)
+	if(before <= after)
+		return FALSE
+	// A surgical clamp already caps this limb at 0.5.
+	if(after >= 0.5 && length(part.embedded_objects) && (part.get_surgery_flags() & SURGERY_CLAMPED))
+		return FALSE
+	return TRUE
 
 /// One private, viewer-specific balloon over the victim for each participant.
 /obj/item/grabbing/proc/show_grab_balloon()
@@ -394,8 +423,7 @@
 				to_chat(user, span_warning("Can't get a grip!"))
 				return FALSE
 			user.stamina_add(rand(7,15))
-			if(M.grippedby(user))			//Aggro grip
-				bleed_suppressing = 0.5		//Better bleed suppression
+			M.grippedby(user)
 		if(/datum/intent/grab/choke)
 			if(HAS_TRAIT(user, TRAIT_PACIFISM))
 				to_chat(user, span_warning("I don't want to harm [src]!"))
