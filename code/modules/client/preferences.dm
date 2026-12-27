@@ -121,6 +121,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/extra_language = "None" // Extra language
 	var/extra_language_1 = "None" // Additional triumph language slot 1
 	var/extra_language_2 = "None" // Additional triumph language slot 2
+	var/list/intellectual_languages = list() // Names from intellectual_language_options()
 	var/voice_color = "a0a0a0"
 	var/voice_pitch = 1
 	var/detail_color = "000"
@@ -2927,8 +2928,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						/datum/language/merar
 					)
 					var/list/choices = list("None")
+					var/list/reserved = get_intellectual_language_paths()
 					for(var/language in selectable_languages)
-						if(language in pref_species.languages)
+						if((language in pref_species.languages) || (language in reserved))
 							continue
 						var/datum/language/a_language = new language()
 						choices[a_language.name] = language
