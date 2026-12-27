@@ -267,10 +267,15 @@ SUBSYSTEM_DEF(garbage)
 		LAZYADD(trash.extra_details, detail)
 
 	var/queued_at = to_delete.gc_destroyed
-	var/visual_details
+	var/deletion_details
 	if(istype(to_delete, /atom/movable/flick_visual))
 		var/atom/movable/flick_visual/visual = to_delete
-		visual_details = " Source: [visual.visual_source], host: [visual.visual_host_type], icon state: [visual.icon_state], created at world [visual.visual_created_at]."
+		deletion_details = " Source: [visual.visual_source], host: [visual.visual_host_type], icon state: [visual.icon_state], created at world [visual.visual_created_at]."
+	else if(isliving(to_delete))
+		var/mob/living/body = to_delete
+		deletion_details = " Cleanup: [body.gc_cleanup_path || "other"], stat: [body.stat], contract: [body.contract_spawned]."
+		if(!isnull(body.gc_bodypart_count))
+			deletion_details += " Body parts at teardown: [body.gc_bodypart_count]."
 
 	del(to_delete)
 
@@ -285,7 +290,7 @@ SUBSYSTEM_DEF(garbage)
 		slow_hard_deletes++
 		// Immediate hard deletes bypass the queues and have a negative destruction marker.
 		var/queue_details = isnum(queued_at) && queued_at >= 0 ? "Queued at world [queued_at] ds ([ticktime - queued_at] ds earlier)." : "No queue timestamp."
-		log_qdel("Slow hard delete at world [ticktime], round [ticktime - SSticker?.round_start_time] ds: [type] took [elapsed_ms] ms. [queue_details][visual_details]")
+		log_qdel("Slow hard delete at world [ticktime], round [ticktime - SSticker?.round_start_time] ds: [type] took [elapsed_ms] ms. [queue_details][deletion_details]")
 
 	if (tick > highest_del_tickusage)
 		highest_del_tickusage = tick

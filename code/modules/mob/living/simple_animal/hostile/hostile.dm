@@ -161,6 +161,7 @@
 				escape_path = RT
 				break
 		if(escape_path)
+			gc_cleanup_path = "deaggro despawn"
 			qdel(src)
 			return TRUE
 

@@ -71,6 +71,23 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 		if(isnull(GLOB.icon_states_cache_lookup[sheet]))
 			compile_icon_states_cache(sheet)
 		CHECK_TICK
+	// Decode the common equine outfit before players join. Let startup yield between
+	// masks, never in the middle of changing a character's overlays.
+	var/obj/item/bodypart/taur/equine/horse = new(null)
+	var/list/outfit = list(
+		'icons/roguetown/clothing/onmob/armor.dmi' = list("cuirass", "gambesonp"),
+		'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi' = list("", "l_gambesonp", "r_gambesonp"),
+		'icons/roguetown/clothing/onmob/belts.dmi' = list("leather"),
+	)
+	for(var/sheet in outfit)
+		for(var/base_state in outfit[sheet])
+			// Default male and female offsets. Other fits use the normal cache miss path.
+			for(var/y_offset in 0 to 1)
+				var/state = (y_offset || !base_state) ? base_state : "[base_state]_f"
+				if(icon_exists(sheet, state))
+					horse.masked_clothing_icon(sheet, state, 0, y_offset)
+				CHECK_TICK
+	qdel(horse)
 	return SS_INIT_SUCCESS
 
 /// Aggregate nested body passes for one synchronous icon update. Keep no atom references.
