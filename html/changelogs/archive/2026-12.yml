@@ -2114,3 +2114,7 @@
       during nipple sucking actions.
   - qol: "Find katars, knuckles, claws and other Unarmed weapons under Weapons \u2192\
       \ Unarmed at the anvil."
+  - map: Added three fire lance barrels to the Bog Gatehouse chest on Neuhill.
+  - balance: A normal grab reduces bleeding from the grabbed body part by 50%. A tight
+      grip reduces it by 75%.
+  - qol: Grab messages now tell you when pressure slows bleeding.
