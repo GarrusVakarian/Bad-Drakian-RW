@@ -79,7 +79,12 @@
 	data["master_name"] = CM.mindparent?.current?.real_name || "Unknown"
 	data["cooldown_remaining"] = cooldown_remaining
 	data["high_pop_mode"] = CM.is_high_pop_suppressed()
-	data["selected_count"] = length(resolve_selected_pets(CM, include_suspended = TRUE))
+	var/list/selected_pets = resolve_selected_pets(CM, include_suspended = TRUE)
+	data["selected_count"] = length(selected_pets)
+	for(var/mob/living/carbon/human/selected_pet in selected_pets)
+		if(selected_pet in CM.my_pets)
+			data["listen_target_ref"] = REF(selected_pet)
+			break
 
 	var/list/pets_data = list()
 	for(var/mob/living/carbon/human/pet in (CM.my_pets | CM.suspended_collar_pets))
@@ -109,6 +114,7 @@
 		else
 			pet_entry["mental_state"] = "Conscious"
 		pet_entry["selected"] = (REF(pet) in selected_pet_refs)
+		pet_entry["listening"] = CM.listening && CM.listening_pet == pet
 		pet_entry["speech_altered"] = (pet in CM.speech_altered_pets)
 		pet_entry["orgasm_denied"] = (pet in CM.denied_orgasm_pets)
 		pet_entry["arousal_forced"] = !!pet.active_timers?["force_arousal_[REF(pet)]"]
