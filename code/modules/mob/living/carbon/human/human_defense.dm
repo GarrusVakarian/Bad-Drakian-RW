@@ -622,6 +622,19 @@
 		if(!deep_examination)
 			deep_examination = HAS_TRAIT(src, TRAIT_SELF_AWARE)
 		examination += span_notice("Let's see how I am doing.")
+		if(!QDELETED(skin_armor))
+			var/armor_label
+			if(istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor) \
+				|| istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/skin_armor/werewolf_skin))
+				armor_label = "Pelt"
+			else if(istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/dragon_armor) \
+				|| istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/twilight_dragon_skin))
+				armor_label = "Scales"
+			if(armor_label)
+				examination += span_info("<b>[armor_label] durability:</b> [skin_armor.get_true_durability_percent_text()]")
+				if(skin_armor.obj_broken)
+					var/broken_message = armor_label == "Scales" ? "My scales are broken!" : "My pelt is broken!"
+					examination += span_warning(broken_message)
 		if(!stat && !silent)
 			user.visible_message(span_notice("[src] examines [p_them()]self."), \
 				span_notice("I check myself for injuries."))
