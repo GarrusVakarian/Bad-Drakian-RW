@@ -1,4 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Fixed missing and lingering typing indicators while riding, carrying or pulling other players."

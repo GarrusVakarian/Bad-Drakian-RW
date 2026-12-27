@@ -2096,3 +2096,9 @@
       recolors.
   - bugfix: Switching between standard and Hyper breast styles now preserves shared
       colors.
+  - bugfix: Corrected the default realm to the Duchy of Rockhill.
+  - rscadd: Towner Blacksmiths and Master Blacksmiths can now take an apprentice.
+  - balance: Combat classes can no longer become apprentices.
+  - bugfix: Removed duplicate apprenticeship messages.
+  - bugfix: Fixed missing and lingering typing indicators while riding, carrying or
+      pulling other players.
