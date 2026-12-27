@@ -1025,21 +1025,16 @@
 	. = ..()
 	if(!istype(user, /mob/living/carbon/human))
 		return
-	var/mob/living/carbon/human/H = user
 	var/list/options = list("Flower seeds", "Bush seed")
-	var/choice = input(H, "Which seed do you conjure?", "Conjure Floral Seed") as null|anything in options
-	if(isnull(choice) || QDELETED(H))
+	var/choice = input(user, "Which seed do you conjure?", "Conjure Floral Seed") as null|anything in options
+	if(isnull(choice) || QDELETED(user))
 		return
 	var/obj/item/seed
 	if(choice == "Bush seed")
-		seed = new /obj/item/seeds/bush/conjured(get_turf(H))
+		seed = new /obj/item/seeds/bush/conjured(get_turf(user))
 	else
-		seed = new /obj/item/seeds/flower/conjured(get_turf(H))
-	if(!H.put_in_hands(seed))
-		// put_in_hands returns null/FALSE when both hands are full — seed lands at feet.
-		to_chat(H, span_warning("My hands are full — the conjured seed falls to my feet and dissolves!"))
-		// The conjured seed would qdel on Dropped, but it already spawned on floor:
-		// force it away since Dropped() only fires on hand-drop, not on initial spawn.
-		qdel(seed)
+		seed = new /obj/item/seeds/flower/conjured(get_turf(user))
+	if(!user.put_in_hands(seed, del_on_fail = TRUE))
+		to_chat(user, span_warning("My hands are full — the conjured seed falls to my feet and dissolves!"))
 		return
-	to_chat(H, span_notice("A [seed.name] materialises in my hand, thrumming with the Treefather's life."))
+	to_chat(user, span_notice("A [seed.name] materialises in my hand, thrumming with the Treefather's life."))

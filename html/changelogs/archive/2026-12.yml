@@ -2074,3 +2074,10 @@
   _Rarity:
   - qol: You can now drag someone you're grabbing directly onto an adjacent table
       if they're lying down.
+  - bugfix: Fixed flagpole and notice board sprite layering.
+  - bugfix: Familiar Bond no longer displays player ckeys when selecting a potential
+      summoner.
+  - bugfix: Fixed feinting against creatures without hands.
+  - bugfix: Fixed NPC mining runtimes.
+  - bugfix: Fixed hostile animal target tracking.
+  - bugfix: Fixed runtimes when planting conjured seeds.
