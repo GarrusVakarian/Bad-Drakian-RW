@@ -2124,3 +2124,6 @@
       Neuhill and Smollhill.
   - balance: "Tier 1\u20134 leyline rituals summon 50% more creatures on average.\
       \ Tier 4 bosses bring extra followers."
+  - rscadd: Decorate headwear, armor, shirts, gloves, pants and boots with a pearl
+      or small gemstone through cosmetic storage.
+  - image: Added directional sprites for worn pearls and gemstones.
