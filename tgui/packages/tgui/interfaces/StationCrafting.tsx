@@ -29,6 +29,7 @@ const groups = {
   Weapons: [
     'Swords',
     'Knives & Daggers',
+    'Unarmed',
     'Axes',
     'Maces & Hammers',
     'Polearms',
