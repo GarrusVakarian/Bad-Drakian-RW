@@ -22,6 +22,11 @@
 		<p>With the Ritualist trait, use ritual chalk to draw a rune in front of you. Click the rune with an empty hand to choose a ritual.</p>
 	"}
 
+/datum/book_entry/miracles/proc/description_text(description)
+	// Keep words separated when flattening a tooltip into a paragraph.
+	description = replacetext(description, "<br>", " ")
+	return html_encode(GLOB.html_tags.Replace(description, ""))
+
 /datum/book_entry/miracles/proc/trait_line(trait, tier)
 	var/description = GLOB.roguetraits[trait]
 	if(!description && trait == TRAIT_EXTEROCEPTION)
@@ -31,7 +36,7 @@
 		label += " (Tier [tier])"
 	if(!description)
 		return "<p><strong>[label]</strong></p>"
-	return "<p><strong>[label]</strong> — [html_encode(GLOB.html_tags.Replace(description, ""))]</p>"
+	return "<p><strong>[label]</strong> — [description_text(description)]</p>"
 
 /// Read type defaults only. Opening a guide must never create or grant a spell.
 /datum/book_entry/miracles/proc/miracle_line(obj/effect/proc_holder/spell/spell_type)
@@ -68,7 +73,7 @@
 	var/description = initial(spell_type.desc)
 	var/line = "<strong>[html_encode(initial(spell_type.name))]</strong>"
 	if(description)
-		line += " — [html_encode(GLOB.html_tags.Replace(description, ""))]"
+		line += " — [description_text(description)]"
 	var/entry = "<p>[line]<br><em>[stats.Join(" · ")]</em></p>"
 	// Use the same static hand descriptions as the spell button.
 	if(ispath(spell_type, /obj/effect/proc_holder/spell/targeted/touch))
