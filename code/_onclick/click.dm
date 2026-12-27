@@ -382,8 +382,9 @@
 /mob/proc/resolveAdjacentClick(atom/A,obj/item/W,params,used_hand)
 	if(!A)
 		return
-	var/start_z = z
-	var/closed_door = !W && A.density && (istype(A, /obj/structure/mineral_door) || istype(A, /obj/structure/fence/door))
+	// Check ownership before an item moves, and identify picks before they can break.
+	var/stalking = mob_timers[MT_INVISIBILITY] > world.time && is_gnoll_stalking()
+	var/quiet_interaction = stalking && is_stalk_interaction(A, W)
 	if(W)
 		if(ishuman(src))
 			var/mob/living/carbon/human/user = src
@@ -409,12 +410,27 @@
 			changeNext_move(get_rmb_clickcd(used_intent.clickcd))
 		UnarmedAttack(A,1,params)
 
-	// Check the outcome after the interaction. Never restore stealth lost during a climb.
-	if(mob_timers[MT_INVISIBILITY] > world.time && !QDELETED(A))
-		var/climbed = start_z != z && (istype(A, /obj/structure/ladder) || (!W && (isclosedturf(A) || isopenspace(A))))
-		if((climbed || (closed_door && !A.density)) && is_gnoll_stalking())
+	// Never restore Stalk if damage or expiry interrupted the interaction.
+	if(stalking && !QDELETED(A) && is_gnoll_stalking())
+		if(quiet_interaction || (istype(A, /obj/item/storage) && !QDELETED(W) && W.loc == A && get(A, /mob) == src))
 			return
 	break_invisibility()
+
+/mob/proc/is_stalk_interaction(atom/target, obj/item/tool)
+	if(istype(target, /obj/structure/ladder))
+		return TRUE // Both hands and items use the ladder.
+	if(tool)
+		return istype(tool, /obj/item/lockpick) && (istype(target, /obj/structure/mineral_door) || istype(target, /obj/structure/closet))
+	if(istype(target, /obj/structure/mineral_door) || istype(target, /obj/structure/fence/door))
+		return TRUE
+	if(isclosedturf(target))
+		var/turf/closed/wall = target
+		return wall.wallclimb
+	if(isopenspace(target) || istype(target, /obj/structure/flora/newtree) || istype(target, /obj/structure/flora/newtreealt))
+		return TRUE
+	if(istype(target, /obj/item/storage) && target.loc == src)
+		return TRUE
+	return isitem(target) && istype(target.loc, /obj/item/storage) && get(target.loc, /mob) == src
 
 ///Drops any active invisibility spell. Call from anything that should give away a hidden mob.
 /mob/proc/break_invisibility()
