@@ -9,7 +9,7 @@
 	max_integrity = 0
 	blade_dulling = DULLING_BASH
 	layer = ABOVE_MOB_LAYER
-	plane = GAME_PLANE_UPPER
+	plane = GAME_PLANE
 	var/last_market_refresh = 0
 
 /obj/structure/roguemachine/boardbarrier //Blocks sprite locations
