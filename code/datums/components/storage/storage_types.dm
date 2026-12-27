@@ -1,10 +1,49 @@
 /datum/component/storage/concrete/roguetown
 	grid = TRUE
 
-/// Underwear and stockings can occupy cosmetic storage without replacing the host sprite.
+/// Only loose decorative stones. Special gems such as Glut have their own worn behaviour.
+GLOBAL_LIST_INIT(cosmetic_gem_states, list(
+	/obj/item/pearl = "pearl",
+	/obj/item/pearl/blue = "bpearl",
+	/obj/item/roguegem/green = "green",
+	/obj/item/roguegem/blue = "blue",
+	/obj/item/roguegem/yellow = "yellow",
+	/obj/item/roguegem/violet = "violet",
+	/obj/item/roguegem/ruby = "ruby",
+	/obj/item/roguegem/diamond = "diamond",
+	/obj/item/roguegem/amethyst = "amethyst",
+	/obj/item/roguegem/jade = "jade",
+	/obj/item/roguegem/onyxa = "onyxa",
+	/obj/item/roguegem/coral = "coral",
+	/obj/item/roguegem/turq = "turq",
+	/obj/item/roguegem/amber = "amber",
+	/obj/item/roguegem/opal = "opal",
+	/obj/item/roguegem/amethyst/naledi = "amethyst",
+))
+
+/// Require a deliberate click so quick-equip cannot stash a gem in spare clothing.
+/datum/component/storage/concrete/roguetown/proc/can_attach_gem(obj/item/stone, storage_click)
+	return storage_click && GLOB.cosmetic_gem_states[stone.type] && !has_attached_gem()
+
+/datum/component/storage/concrete/roguetown/proc/has_attached_gem()
+	for(var/obj/item/existing as anything in item_to_grid_coordinates)
+		if(GLOB.cosmetic_gem_states[existing.type] || istype(existing, /obj/item/roguegem/blood_diamond))
+			return TRUE
+	return FALSE
+
+/// Use dedicated directional art, independent of the clothing's dye and sprite variants.
+/datum/component/storage/concrete/roguetown/proc/add_gem_overlay(mutable_appearance/standing, gem, position, worn_layer)
+	var/mutable_appearance/jewel = mutable_appearance('icons/roguetown/clothing/onmob/gem_decorations.dmi', "[gem]_[position]", -worn_layer + 0.01)
+	// Worn art can be 64x64, but the jewel is always a centered 32x32 overlay.
+	jewel.pixel_x = -standing.pixel_x
+	jewel.pixel_y = -standing.pixel_y
+	jewel.appearance_flags = RESET_COLOR|RESET_ALPHA
+	standing.add_overlay(jewel)
+
+/// Gems, underwear and stockings can occupy cosmetic storage without replacing the host sprite.
 /datum/component/storage/concrete/roguetown/proc/has_visible_cosmetic_attachments()
 	for(var/obj/item/attachment as anything in item_to_grid_coordinates)
-		if(!istype(attachment, /obj/item/clothing/undergarment))
+		if(!istype(attachment, /obj/item/clothing/undergarment) && !GLOB.cosmetic_gem_states[attachment.type])
 			return TRUE
 	return FALSE
 
