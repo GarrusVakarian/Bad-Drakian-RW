@@ -518,10 +518,7 @@
 /obj/item/seeds/bush/conjured
 	name = "conjured bush seed"
 	desc = "A bush seed called forth by the Treefather's will. It will vanish if dropped."
-
-/obj/item/seeds/bush/conjured/dropped(mob/user, silent = FALSE)
-	. = ..()
-	qdel(src)
+	item_flags = DROPDEL
 
 // Conjured bush seeds bypass the farming skill gate — the druid's blessing provides the knowledge.
 /obj/item/seeds/bush/conjured/attack_turf(turf/T, mob/living/user)
@@ -562,10 +559,7 @@
 /obj/item/seeds/flower/conjured
 	name = "conjured flower seeds"
 	desc = "Flower seeds called forth by the Treefather's will. They will vanish if dropped. Use in-hand to choose which flower to cultivate."
-
-/obj/item/seeds/flower/conjured/dropped(mob/user, silent = FALSE)
-	. = ..()
-	qdel(src)
+	item_flags = DROPDEL
 
 // -- Mushroom Fey Circle Spores ---------------------------
 // Can only be planted in BLESSED soil. Seeds a mushroom sprout that blooms
