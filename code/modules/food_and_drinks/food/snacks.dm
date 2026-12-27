@@ -163,8 +163,13 @@ All foods are distributed among various categories. Use common sense.
 				NU.reagents.clear_reagents()
 			if(reagents && NU.reagents)
 				reagents.trans_to(NU.reagents, reagents.maximum_volume)
+			// A sealed parcel tracks its cargo separately and has no storage component.
+			var/obj/item/parcel/package = location
+			var/packed_index = istype(package) ? package.contained_items.Find(src) : 0
+			if(packed_index)
+				package.contained_items[packed_index] = NU
 			qdel(src)
-			if(!location || !SEND_SIGNAL(location, COMSIG_TRY_STORAGE_INSERT, NU, null, TRUE, TRUE))
+			if(!packed_index && (!location || !SEND_SIGNAL(location, COMSIG_TRY_STORAGE_INSERT, NU, null, TRUE, TRUE)))
 				var/turf/T = fallback_turf || get_turf(location)
 				if(T)
 					NU.forceMove(T)
