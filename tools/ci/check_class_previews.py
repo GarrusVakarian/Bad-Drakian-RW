@@ -1,6 +1,8 @@
 """Match static outfit prompt lists to the choices in the read-only class preview."""
 
 import re
+from collections import Counter, defaultdict
+from difflib import unified_diff
 from pathlib import Path
 
 JOBS = Path("code/modules/jobs")
@@ -10,7 +12,7 @@ QUOTED = r'"((?:[^"\\]|\\.)*)"'
 FLAT = rf'list\(\s*((?:{QUOTED}\s*,?\s*)+)\)'
 MAPPED = rf'list\(\s*(?:{QUOTED}\s*=\s*(?:"[^"]*"|/[\w/]+|null)\s*,?\s*)+\)'
 PROMPT = re.compile(
-    r'\b(?:input|tgui_input_list|browser_input_list|prompt_paladin_choice)\([^\n]*?'
+    r'\b(?:input|tgui_input_list|browser_input_list|prompt_paladin_choice|choose_outfit_option)\([^\n]*?'
     r'(?:\) as (?:anything|text) in |",\s*)(\w+)\s*[,)]?\s*$'
 )
 
@@ -64,11 +66,47 @@ def previews(text):
     return result
 
 
+# Static job_traits and traits_applied flow directly into the UI. Imperative grants
+# need review because they may be conditional, inherited or internal-only.
+REVIEWED = Path(__file__).with_name("class_preview_grants.txt")
+GRANT = re.compile(r"\bADD_TRAIT\(\s*\w+\s*,\s*(TRAIT_\w+)\s*,")
+
+
+def collect_grants(text, grants):
+    proc = None
+    for line in re.sub(r"/\*.*?\*/", "", text, flags=re.S).splitlines():
+        line = line.partition("//")[0]
+        if line.startswith("/"):
+            proc = line.partition("(")[0].strip()
+        if proc and proc.startswith(("/datum/job/", "/datum/outfit/", "/datum/advclass/")):
+            grants[proc].update(GRANT.findall(line))
+
+
+def check_grants(grants):
+    # Count repeated grants separately, e.g. the same training in two weapon branches.
+    current = []
+    for proc, counts in sorted(grants.items()):
+        if counts:
+            labels = [name if n == 1 else f"{name}*{n}" for name, n in sorted(counts.items())]
+            current.append(f"{proc} {' '.join(labels)}")
+    reviewed = REVIEWED.read_text(encoding="utf-8").splitlines()
+    if reviewed == current:
+        print(f"{len(current)} class grant sources match the reviewed list")
+        return True
+    print("Review changed grants for the class preview. Update the affected summaries "
+          "and the reviewed entries in tools/ci/class_preview_grants.txt.")
+    print("\n".join(unified_diff(reviewed, current, "reviewed", "current", n=0, lineterm="")))
+    return False
+
+
 def main():
     preview = previews((JOBS / "class_preview_loadouts.dm").read_text(encoding="utf-8"))
+    grants = defaultdict(Counter)
     failures = checked = 0
     for file in sorted((JOBS / "job_types").rglob("*.dm")):
-        for outfit, options in prompts(file.read_text(encoding="utf-8-sig", errors="replace")):
+        text = file.read_text(encoding="utf-8-sig", errors="replace")
+        collect_grants(text, grants)
+        for outfit, options in prompts(text):
             if len(options) < 2:
                 continue
             checked += 1
@@ -80,7 +118,7 @@ def main():
                 failures += 1
                 print(f"{file}: update {outfit} in class_preview_loadouts.dm to match {options}")
     print(f"{checked} menus checked, {failures} inconsistent")
-    return int(bool(failures) or not checked)
+    return int(not check_grants(grants) or bool(failures) or not checked)
 
 
 if __name__ == "__main__":

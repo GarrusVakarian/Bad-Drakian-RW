@@ -1,5 +1,6 @@
 /datum/job/roguetown/goblin
 	title = "Goblin"
+	preview_species = /datum/species/goblin/cave
 	flag = GOBLIN
 	department_flag = SLOP
 	faction = "Station"

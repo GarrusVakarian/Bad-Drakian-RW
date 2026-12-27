@@ -41,17 +41,27 @@
 	role["tutorial"] = job.tutorial
 	role["stats"] = stats(job.job_stats)
 	role["stat_ceilings"] = stats(job.stat_ceilings)
-	var/list/job_traits = traits(job.job_traits)
+	var/list/role_traits = job.job_traits
+	if(istype(job, /datum/job/roguetown/bandit))
+		role_traits = role_traits | list(TRAIT_BANDITCAMP, TRAIT_SEEPRICES, TRAIT_COMMIE, TRAIT_OUTLAW)
+	else if(istype(job, /datum/job/roguetown/assassin))
+		role_traits = role_traits | list(TRAIT_NOSTINK, TRAIT_DECEIVING_MEEKNESS, TRAIT_PERFECT_TRACKER, TRAIT_LONGSTRIDER, TRAIT_MEDIUMARMOR, TRAIT_SLEUTH, TRAIT_LIGHT_STEP)
 	if(job.preview_species)
-		var/datum/species/species = new job.preview_species
-		for(var/trait in species.inherent_traits)
-			if((trait in GLOB.roguetraits) && !(trait in job.job_traits))
-				var/label = trait == TRAIT_MASSIVE_PINTLE ? "Massive Pintle" : trait
-				job_traits += list(list("name" = label, "desc" = GLOB.roguetraits[trait]))
-		qdel(species)
-		// BD maneaters check ambushable() instead of Azure's Tough Cookie trait.
-		if(job.preview_species == /datum/species/gnoll)
-			job_traits += list(list("name" = "Tough Cookie", "desc" = "Maneaters cannot grab me."))
+		// Only cache the documented names, never players or species instances.
+		var/static/list/species_traits = list()
+		if(!species_traits[job.preview_species])
+			var/datum/species/species = new job.preview_species
+			var/list/documented = list()
+			for(var/trait in species.inherent_traits)
+				if(trait_description(trait))
+					documented |= trait
+			species_traits[job.preview_species] = documented
+			qdel(species)
+		role_traits = (role_traits || list()) | species_traits[job.preview_species]
+	var/list/job_traits = traits(role_traits, job.outfit)
+	// BD maneaters check ambushable() instead of Azure's Tough Cookie trait.
+	if(job.preview_species == /datum/species/gnoll)
+		job_traits += list(list("name" = "Tough Cookie", "desc" = "Maneaters cannot grab me."))
 	role["traits"] = job_traits
 	role["choices"] = choices(job.outfit)
 	role["spells"] = spells(job.outfit)
@@ -69,10 +79,34 @@
 	for(var/stat in values)
 		. += list(list("name" = capitalize(stat), "value" = values[stat]))
 
-/datum/class_preview/proc/traits(list/values)
+/datum/class_preview/proc/trait_description(trait)
+	// These descriptions are registered before the corresponding macros are defined.
+	switch(trait)
+		if(TRAIT_IGNORESLOWDOWN)
+			return GLOB.roguetraits[trait] || GLOB.roguetraits["TRAIT_IGNORESLOWDOWN"]
+		if(TRAIT_IGNOREDAMAGESLOWDOWN)
+			return GLOB.roguetraits[trait] || GLOB.roguetraits["TRAIT_IGNOREDAMAGESLOWDOWN"]
+		if(TRAIT_WITCH)
+			return trait
+	return GLOB.roguetraits[trait]
+
+/datum/class_preview/proc/traits(list/values, outfit_type)
 	. = list()
+	var/list/granted = outfit_traits(outfit_type)
+	if(length(granted))
+		values = granted | (values || list())
 	for(var/trait in values)
-		. += list(list("name" = trait, "desc" = GLOB.roguetraits[trait]))
+		var/label = trait
+		switch(trait)
+			if(TRAIT_MASSIVE_PINTLE)
+				label = "Massive Pintle"
+			if(TRAIT_LICHLAIR)
+				label = "Lich's Lair Access"
+			if(TRAIT_BANDITCAMP)
+				label = "Bandit Camp Access"
+			if(TRAIT_WITCH)
+				label = "Witch"
+		. += list(list("name" = label, "desc" = trait_description(trait)))
 
 /datum/class_preview/proc/class_details(datum/advclass/subclass)
 	var/list/skills = list()
@@ -102,7 +136,7 @@
 		"slots_taken" = subclass.total_slots_occupied,
 		"stats" = stats(subclass.subclass_stats),
 		"stat_ceilings" = stats(subclass.adv_stat_ceiling),
-		"traits" = traits(subclass.get_info_traits()),
+		"traits" = traits(subclass.get_info_traits(), subclass.outfit),
 		"skills" = skills,
 		"languages" = languages,
 		"virtues" = virtues,
@@ -114,14 +148,23 @@
 	)
 
 /datum/class_preview/proc/choices(outfit_type)
+	// Shared by all viewers. Only immutable choice labels and summaries belong here.
+	var/static/list/menus_by_outfit = list()
+	if(!outfit_type)
+		return list()
+	if(menus_by_outfit[outfit_type])
+		return menus_by_outfit[outfit_type]
 	. = list()
 	var/list/menus = loadout_options(outfit_type)
+	if(ispath(outfit_type, /datum/outfit/job/roguetown/bandit))
+		menus = (menus || list()) + list("Bounty" = list("Accept a bounty" = TRAIT_KNOWNCRIMINAL, "Decline" = ""))
 	for(var/label in menus)
 		var/list/options = list()
 		var/list/entries = menus[label]
 		for(var/option in entries)
 			options += list(list("name" = option, "summary" = entries[option]))
 		. += list(list("name" = label, "options" = options))
+	menus_by_outfit[outfit_type] = .
 
 /datum/class_preview/proc/spells(outfit_type)
 	. = list()
