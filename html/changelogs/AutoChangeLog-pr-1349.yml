@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "A normal grab reduces bleeding from the grabbed body part by 50%. A tight grip reduces it by 75%."
+  - qol: "Grab messages now tell you when pressure slows bleeding."
