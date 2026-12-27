@@ -2118,3 +2118,9 @@
   - balance: A normal grab reduces bleeding from the grabbed body part by 50%. A tight
       grip reduces it by 75%.
   - qol: Grab messages now tell you when pressure slows bleeding.
+  - admin: Admins observing from the lobby can use the After Life skull to return
+      to the lobby.
+  - map: Moved the Earthen Leyline Crystal inside the mines beside the cart rail on
+      Neuhill and Smollhill.
+  - balance: "Tier 1\u20134 leyline rituals summon 50% more creatures on average.\
+      \ Tier 4 bosses bring extra followers."
