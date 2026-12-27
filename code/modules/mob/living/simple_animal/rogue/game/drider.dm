@@ -5,6 +5,7 @@
 	pixel_x = -2
 	pixel_y = 7
 	faction = list("spider_lowers")
+	npc_faction = FACTION_SPIDERS
 	gender = MALE
 	icon_state = "drider"
 	icon_living = "drider"

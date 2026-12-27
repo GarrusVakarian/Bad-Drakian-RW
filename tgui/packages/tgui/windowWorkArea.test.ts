@@ -1,11 +1,37 @@
 import { describe, expect, test } from 'bun:test';
 
 import {
+  embeddedPanelPlacement,
   fitWindowToWorkArea,
   popupWindowSize,
   readWorkArea,
   type WindowBounds,
 } from './windowWorkArea';
+
+describe('embedded panel placement', () => {
+  test('avoids the lobby on either side and keeps unobstructed panels centered', () => {
+    const place = (left: number) =>
+      embeddedPanelPlacement(1920, 520, 400, left, 346);
+    expect(place(787)).toEqual({ left: 1133, width: 520 });
+    expect(place(1090)).toEqual({ left: 570, width: 520 });
+    expect(place(20)).toEqual({ left: 700, width: 520 });
+  });
+
+  test('shrinks to fit when possible and stays inside a narrow game window', () => {
+    expect(embeddedPanelPlacement(1280, 520, 400, 467, 346)).toEqual({
+      left: 813,
+      width: 467,
+    });
+    expect(embeddedPanelPlacement(960, 520, 400, 315, 346)).toEqual({
+      left: 560,
+      width: 400,
+    });
+    expect(embeddedPanelPlacement(960, 520, 400, 307, 346)).toEqual({
+      left: 560,
+      width: 400,
+    });
+  });
+});
 
 describe('popup work area', () => {
   test('recovers stretched and fullscreen legacy popups and preserves manual sizes', () => {

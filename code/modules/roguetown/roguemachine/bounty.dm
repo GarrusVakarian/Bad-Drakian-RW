@@ -33,8 +33,13 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 /proc/is_church_bounty_issuer(issuer)
 	return issuer == "The Grenzelhoftian Holy See" || issuer == "The Otavan Orthodoxy"
 
-/proc/get_incomplete_penance_listings()
+/proc/get_bounty_listings(include_penance = TRUE, separator = "")
 	var/list/entries = list()
+	for(var/datum/bounty/saved_bounty in GLOB.head_bounties)
+		entries += "<div class='bounty' style='margin-bottom: 0.7em'>[saved_bounty.banner]</div>"
+	if(!include_penance)
+		return jointext(entries, separator)
+
 	for(var/subject_name in GLOB.castifico_penance_records)
 		var/datum/castifico_penance_record/record = GLOB.castifico_penance_records[subject_name]
 		if(!istype(record) || QDELETED(record))
@@ -45,8 +50,8 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 		else if(record.escaped && record.heretic_recognition)
 			status = "ESCAPED HERETIC &mdash; PENANCE INCOMPLETE"
 		for(var/datum/bounty/claimed_bounty as anything in record.claimed_bounties)
-			entries += "<b>REWARD CLAIMED &mdash; [status]</b><br>[claimed_bounty.banner]<br>"
-	return jointext(entries, "")
+			entries += "<div class='bounty claimed' style='margin-bottom: 0.7em'><div class='penance'><b>REWARD CLAIMED &mdash; [status]</b></div>[claimed_bounty.banner]</div>"
+	return jointext(entries, separator)
 
 /mob/living/proc/get_castifico_penance_record()
 	if(!real_name)
@@ -83,12 +88,9 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 	var/gender
 	var/target_body_type
 	var/target_body
-	var/target_body_prefix
 	var/target_height
 	var/target_voice
-	var/target_voice_prefix
 	var/target_hidden_voice
-	var/target_hidden_voice_prefix
 	var/amount
 	var/reason
 	var/employer
@@ -116,7 +118,6 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 		return
 	if(target == old_name)
 		target = new_name
-		banner = null
 		compose_bounty(src)
 	if(target_hidden == old_name)
 		target_hidden = new_name
@@ -157,24 +158,19 @@ GLOBAL_LIST_EMPTY(castifico_completed_penance)
 	if(!(ishuman(user))) return
 
 
-///Shows all active bounties to the user.
-/obj/structure/roguemachine/bounty/proc/consult_bounties(mob/living/carbon/human/user)
-	var/bounty_found = FALSE
-	var/consult_menu
-	consult_menu += "<center>BOUNTIES<BR>"
-	consult_menu += "--------------<BR>"
-	for(var/datum/bounty/saved_bounty in GLOB.head_bounties)
-		consult_menu += saved_bounty.banner
-		bounty_found = TRUE
-	var/incomplete_penance = get_incomplete_penance_listings()
-	if(length(incomplete_penance))
-		consult_menu += incomplete_penance
-		bounty_found = TRUE
+/proc/show_bounty_list(mob/user, obj/structure/roguemachine/bounty/machine)
+	var/listings = get_bounty_listings(include_penance = !isnull(machine))
+	if(!length(listings))
+		return FALSE
 
-	if(bounty_found)
-		var/datum/browser/popup = new(user, "BOUNTIES", "", 500, 300, src)
-		popup.set_content(consult_menu)
-		popup.open()
+	var/datum/browser/popup = new(user, "BOUNTIES", "", 660, 500, machine)
+	popup.add_stylesheet("bounties", 'html/browser/bounties.css')
+	popup.set_content("<div class='bounty-list'><h1>Bounties of the Excidium</h1>[listings]</div>")
+	popup.open()
+	return TRUE
+
+/obj/structure/roguemachine/bounty/proc/consult_bounties(mob/living/carbon/human/user)
+	if(show_bounty_list(user, src))
 		UnregisterSignal(user, COMSIG_MOVABLE_MOVED)
 		RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(user_moved), override = TRUE)
 	else
@@ -572,18 +568,7 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 		new_bounty.target_race = race
 		new_bounty.target_height = LOWER_TEXT(descriptor_height)
 		new_bounty.target_body = LOWER_TEXT(descriptor_body)
-		if(descriptor_body == "Average" || descriptor_body == "Athletic")
-			var/bro_unreal = "an "
-			new_bounty.target_body_prefix = LOWER_TEXT(bro_unreal += descriptor_body)
-		else
-			var/bro_real = "a "
-			new_bounty.target_body_prefix = LOWER_TEXT(bro_real += descriptor_body)
-		if(descriptor_voice == "Ordinary" || descriptor_voice == "Androgynous")
-			var/bro_unreal = "an "
-			new_bounty.target_voice_prefix = LOWER_TEXT(bro_unreal += descriptor_voice)
-		else
-			var/bro_real = "a "
-			new_bounty.target_voice_prefix = LOWER_TEXT(bro_real += descriptor_voice)
+		new_bounty.target_voice = LOWER_TEXT(descriptor_voice)
 	if(gender == MALE)
 		new_bounty.target_body_type = "masculine"
 	else
@@ -602,26 +587,12 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 	else
 		new_bounty_noface.target_body_type = "feminine"
 	new_bounty_noface.target_height = LOWER_TEXT(descriptor_height)
-	if(descriptor_body == "Average" || descriptor_body == "Athletic")
-		var/bro_unreal = "an "
-		new_bounty_noface.target_body_prefix = LOWER_TEXT(bro_unreal += descriptor_body)
-	else
-		var/bro_real = "a "
-		new_bounty_noface.target_body_prefix = LOWER_TEXT(bro_real += descriptor_body)
-	if(descriptor_voice == "Ordinary" || descriptor_voice == "Anrdogynous")
-		var/bro_unreal = "an "
-		new_bounty_noface.target_voice_prefix = LOWER_TEXT(bro_unreal += descriptor_voice)
-	else
-		var/bro_real = "a "
-		new_bounty_noface.target_voice_prefix = LOWER_TEXT(bro_real += descriptor_voice)
-	new_bounty_noface.target_voice = LOWER_TEXT(descriptor_voice)
 	new_bounty_noface.target_body = LOWER_TEXT(descriptor_body)
-	//new_bounty_noface.target_voice = LOWER_TEXT(descriptor_voice)
+	new_bounty_noface.target_voice = LOWER_TEXT(descriptor_voice)
 	new_bounty_noface.bandit = bandit_status
 	new_bounty_noface.reason = html_encode(reason)
 	new_bounty_noface.employer = employer_name
-	//var/list/lines = build_cool_description(get_mob_descriptors(obscure_name, user), target)
-	compose_bounty_noface(new_bounty_noface)
+	compose_bounty(new_bounty_noface)
 	GLOB.head_bounties += new_bounty_noface
 	SScrediticons.queue_wanted_portrait(target_realname)
 
@@ -635,85 +606,50 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 	else
 		new_bounty_obscure.target_body_type = "feminine"
 	new_bounty_obscure.target_height = LOWER_TEXT(descriptor_height)
-	if(descriptor_body == "Average" || descriptor_body == "Athletic")
-		var/bro_unreal = "an "
-		new_bounty_obscure.target_body_prefix = LOWER_TEXT(bro_unreal += descriptor_body)
-	else
-		var/bro_real = "a "
-		new_bounty_obscure.target_body_prefix = LOWER_TEXT(bro_real += descriptor_body)
-	if(descriptor_voice == "Ordinary" || descriptor_voice == "Anrdogynous")
-		var/bro_unreal = "an "
-		new_bounty_obscure.target_hidden_voice_prefix = LOWER_TEXT(bro_unreal += descriptor_voice)
-	else
-		var/bro_real = "a "
-		new_bounty_obscure.target_hidden_voice_prefix = LOWER_TEXT(bro_real += descriptor_voice)
 	new_bounty_obscure.target_hidden_voice = LOWER_TEXT(descriptor_voice)
 	new_bounty_obscure.target_body = LOWER_TEXT(descriptor_body)
-	//new_bounty_obscure.target_voice = LOWER_TEXT(descriptor_voice)
 	new_bounty_obscure.bandit = bandit_status
 	new_bounty_obscure.reason = html_encode(reason)
 	new_bounty_obscure.employer = employer_name
-	//var/list/lines = build_cool_description(get_mob_descriptors(obscure_name, user), target)
-	compose_bounty_obscure(new_bounty_obscure)
+	compose_bounty(new_bounty_obscure)
 	GLOB.head_bounties += new_bounty_obscure
 	SScrediticons.queue_wanted_portrait(target_realname)
 
-///Composes a random bounty banner based on the given bounty info.
-///@param new_bounty:  The bounty datum.
+/// Use only the public snapshot. Hidden identities and voices are never part of the notice.
 /proc/compose_bounty(datum/bounty/new_bounty)
-	var/short_description = "They are of a [new_bounty.target_body_type] build.<BR>"
-	switch(rand(1, 3))
-		if(1)
-			new_bounty.banner += "A dire bounty hangs upon the capture of [new_bounty.target], for '[new_bounty.reason]'.<BR>"
-			if(new_bounty.description_level == BOUNTY_DESCRIPTION_FULL)
-				new_bounty.banner += "They are a criminal belonging to the [new_bounty.target_race] race, going by the following description: they are [new_bounty.target_height], of a [new_bounty.target_body_type] build and they have [new_bounty.target_body_prefix] physique. They speak with [new_bounty.target_voice_prefix] voice.'.<BR>"
-			else
-				new_bounty.banner += short_description
-			new_bounty.banner += "The patron, [new_bounty.employer], offers [new_bounty.amount] mammons for the task.<BR>"
-		if(2)
-			if(new_bounty.description_level == BOUNTY_DESCRIPTION_FULL)
-				new_bounty.banner += "The capture of [new_bounty.target] is wanted for '[new_bounty.reason]''.<BR>"
-			else
-				new_bounty.banner += "The capture of [new_bounty.target] is wanted for '[new_bounty.reason]'.<BR>"
-			if(new_bounty.description_level == BOUNTY_DESCRIPTION_FULL)
-				new_bounty.banner += "They are a reprobate belonging to the [new_bounty.target_race] race, going by the following description: they are [new_bounty.target_height], of a [new_bounty.target_body_type] build and they have [new_bounty.target_body_prefix] physique. They speak with [new_bounty.target_voice_prefix] voice.'.<BR>"
-			else
-				new_bounty.banner += short_description
-			new_bounty.banner += "The employer, [new_bounty.employer], offers [new_bounty.amount] mammons for the deed.<BR>"
-		if(3)
-			new_bounty.banner += "[new_bounty.employer] hath offered to pay [new_bounty.amount] mammons for the capture of [new_bounty.target].<BR>"
-			new_bounty.banner += "By reason of the following: '[new_bounty.reason]'.<BR>"
-			if(new_bounty.description_level == BOUNTY_DESCRIPTION_FULL)
-				new_bounty.banner += "They are a heathen belonging to the [new_bounty.target_race] race, going by the following description: they are [new_bounty.target_height], of a [new_bounty.target_body_type] build and they have [new_bounty.target_body_prefix] physique. They speak with [new_bounty.target_voice_prefix] voice.'.<BR>"
-			else
-				new_bounty.banner += short_description
-	new_bounty.banner += "--------------<BR>"
+	var/display_name = new_bounty.target ? html_encode(new_bounty.target) : "An Unknown Outlaw"
+	var/list/features = list()
+	var/list/distinguishing_marks = list()
+	if(new_bounty.description_level == BOUNTY_DESCRIPTION_FULL)
+		if(new_bounty.target_race)
+			var/origin = istype(new_bounty.target_race, /datum/species/construct) ? "make" : "blood"
+			features += "<b>[html_encode("[new_bounty.target_race]")]</b> [origin]"
+		if(new_bounty.target_height)
+			features += "<b>[html_encode(new_bounty.target_height)]</b> stature"
+		if(new_bounty.target_body)
+			distinguishing_marks += "<b>[html_encode(new_bounty.target_body)]</b> physique"
+		if(new_bounty.target_voice)
+			distinguishing_marks += "<b>[html_encode(new_bounty.target_voice)]</b> voice"
+	features += "<b>[new_bounty.target_body_type]</b> build"
 
-/proc/compose_bounty_noface(datum/bounty/new_bounty_noface)
-	switch(rand(1, 3))
-		if(1)
-			new_bounty_noface.banner += "A dire bounty hangs upon the capture of an outlaw belonging to the [new_bounty_noface.target_race] race, going by the following description: they are [new_bounty_noface.target_height], of a [new_bounty_noface.target_body_type] build and they have [new_bounty_noface.target_body_prefix] physique. They speak with [new_bounty_noface.target_voice_prefix] voice. They are wanted for '[new_bounty_noface.reason]'.<BR>"
-			new_bounty_noface.banner += "The patron, [new_bounty_noface.employer], offers [new_bounty_noface.amount] mammons for the task.<BR>"
-		if(2)
-			new_bounty_noface.banner += "The capture of a criminal of [new_bounty_noface.target_race] ancestry. This bounty been authorised by [new_bounty_noface.employer] for '[new_bounty_noface.reason]'. Their description is as follows: they are of a [new_bounty_noface.target_height] height, of a [new_bounty_noface.target_body_type] build, they have [new_bounty_noface.target_body_prefix] physique and they speak with [new_bounty_noface.target_voice_prefix] voice.<BR>"
-			new_bounty_noface.banner += "The employer, [new_bounty_noface.employer], offers [new_bounty_noface.amount] mammons for the deed, they are to be brought in dead or alive.<BR>"
-		if(3)
-			new_bounty_noface.banner += "[new_bounty_noface.employer] hath offered to pay [new_bounty_noface.amount] mammons for the capture of a criminal of [new_bounty_noface.target_race] ancestry. They've been described to be of a [new_bounty_noface.target_height] stature with [new_bounty_noface.target_body_prefix] physique with a [new_bounty_noface.target_body_type] build. Their voice is [new_bounty_noface.target_voice].<BR>"
-			new_bounty_noface.banner += "By reason of the following: '[new_bounty_noface.reason]'.<BR>"
-	new_bounty_noface.banner += "--------------<BR>"
+	var/description = "They are of [english_list(features)]."
+	if(length(distinguishing_marks))
+		description += "<br>Mark well their [english_list(distinguishing_marks)]."
 
-/proc/compose_bounty_obscure(datum/bounty/new_bounty_obscure)
-	switch(rand(1, 3))
-		if(1)
-			new_bounty_obscure.banner += "A dire bounty hangs upon the capture of an outlaw belonging to the [new_bounty_obscure.target_race] race, going by the following description: they are [new_bounty_obscure.target_height], of a [new_bounty_obscure.target_body_type] build and they have [new_bounty_obscure.target_body_prefix] physique. They are wanted for '[new_bounty_obscure.reason]'.<BR>"
-			new_bounty_obscure.banner += "The patron, [new_bounty_obscure.employer], offers [new_bounty_obscure.amount] mammons for the task.<BR>"
-		if(2)
-			new_bounty_obscure.banner += "The capture of a criminal of [new_bounty_obscure.target_race] ancestry. This bounty been authorised by [new_bounty_obscure.employer] for '[new_bounty_obscure.reason]'. Their description is as follows: they are of a [new_bounty_obscure.target_height] height, of a [new_bounty_obscure.target_body_type] build and they have [new_bounty_obscure.target_body_prefix] physique.<BR>"
-			new_bounty_obscure.banner += "The employer, [new_bounty_obscure.employer], offers [new_bounty_obscure.amount] mammons for the deed, they are to be brought in dead or alive.<BR>"
-		if(3)
-			new_bounty_obscure.banner += "[new_bounty_obscure.employer] hath offered to pay [new_bounty_obscure.amount] mammons for the capture of a criminal of [new_bounty_obscure.target_race] ancestry. They've been described to be of a [new_bounty_obscure.target_height] stature with [new_bounty_obscure.target_body_prefix] physique with a [new_bounty_obscure.target_body_type] build.<BR>"
-			new_bounty_obscure.banner += "By reason of the following: '[new_bounty_obscure.reason]'.<BR>"
-	new_bounty_obscure.banner += "--------------<BR>"
+	var/patron = html_encode(new_bounty.employer)
+	var/reward = "<b class='reward'>[new_bounty.amount] mammons</b>"
+	var/pledge = pick(
+		"[patron] hath set [reward] upon their head.",
+		"[patron] hath pledged [reward] for their capture.",
+		"[patron] hath promised [reward] to their captor.",
+	)
+
+	new_bounty.banner = {"
+		<div><b class='subject'>[display_name]</b></div>
+		<div class='charge'><i>&ldquo;[new_bounty.reason]&rdquo;</i></div>
+		<div class='features'>[description]</div>
+		<div class='pledge'>[pledge]</div>
+	"}
 
 /obj/structure/roguemachine/bounty/proc/print_bounty_scroll(mob/living/carbon/human/user)
 	if(!length(GLOB.head_bounties) && !length(GLOB.castifico_penance_records))
@@ -758,14 +694,12 @@ GLOBAL_LIST_INIT(bounty_preset_labels, list(
 	return ..()
 
 /obj/item/paper/scroll/bounty/proc/update_bounty_text()
-	var/scroll_text = "<center>WANTED BY THE EXCIDIUM</center><br><br>"
-
-	for(var/datum/bounty/saved_bounty in GLOB.head_bounties)
-		scroll_text += saved_bounty.banner
-		scroll_text += "<br>"
-	scroll_text += get_incomplete_penance_listings()
-
-	info = scroll_text
+	var/static/divider = {"
+		<div class='bounty-divider' aria-hidden='true' style='height: 1px; margin-bottom: 0.7em; background: linear-gradient(90deg, transparent, #633b21 20%, #633b21 80%, transparent)'>
+			<div style='width: 7px; height: 7px; margin: auto; background: #842b1c; border: 1px solid #4c2515; transform: translateY(-4px) rotate(45deg)'></div>
+		</div>
+	"}
+	info = "<div style='padding: 0.7em 1em; text-align: center; line-height: 1.35'><b>WANTED BY THE EXCIDIUM</b><hr>[get_bounty_listings(separator = divider)]</div>"
 
 /obj/structure/chair/freedomchair
 	buckled_pixel_rotation_limit = 0
