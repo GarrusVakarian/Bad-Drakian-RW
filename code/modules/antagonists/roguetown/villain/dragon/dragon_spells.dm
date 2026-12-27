@@ -189,12 +189,21 @@
 	name = "Lair gate"
 	desc = "Remotely opens or closes the gate to your lair."
 	recharge_time = 10 SECONDS
+	antimagic_allowed = TRUE
+	ignore_cockblock = TRUE
+	ignores_combat_action_restrictions = TRUE
+
+/obj/effect/proc_holder/spell/self/dragon_gate_control/can_cast_while_incapacitated(mob/living/user)
+	return isliving(user) && user.stat == CONSCIOUS
 
 /obj/effect/proc_holder/spell/self/dragon_gate_control/cast(mob/living/user)
-	log_game("[key_name(user)] magically pulled the dragon gate lever.")
 	var/obj/structure/lever/wall/dragon_gate_control/linked_lever = locate("pdragonexit")
-	if(linked_lever && istype(linked_lever))
-		linked_lever.magic_flip()
+	if(!istype(linked_lever))
+		revert_cast(user)
+		return FALSE
+	log_game("[key_name(user)] magically pulled the dragon gate lever.")
+	linked_lever.magic_flip()
+	return TRUE
 
 /obj/structure/lever/wall/dragon_gate_control
 	redstone_id = "pdragonexit"
