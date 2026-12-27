@@ -266,7 +266,7 @@
 /obj/item/recipe_book/miracles
 	name = "Miracles"
 	wiki_section = "Guides"
-	wiki_order = 1.5
+	wiki_order = 7.5
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/miracles)
