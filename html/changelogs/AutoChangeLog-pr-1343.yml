@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "You can now twirl greatswords one-handed. Expert Swords prevents fumbles."
-  - bugfix: "Fixed the Elven Curveblade trying to switch to a nonexistent alternate grip."

@@ -2104,3 +2104,9 @@
       pulling other players.
   - bugfix: Fixed large character sprites becoming blurry during piggyback rides and
       grabs.
+  mypingishuge:
+  - qol: You can now twirl greatswords one-handed. Expert Swords prevents fumbles.
+  - bugfix: Fixed the Elven Curveblade trying to switch to a nonexistent alternate
+      grip.
+  - qol: "Shortened the stat panel calendar dates to read \u201CSunhigh: 1 day ago\u201D\
+      \ and \u201CShearing Week: in 6 days\u201D."
