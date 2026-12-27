@@ -406,6 +406,8 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			call(checkpoint)()
 
 		var/path = final_bodypart_overrides?[old_part.body_zone]
+		if(!path && istype(old_part, /obj/item/bodypart/head/dullahan))
+			path = /obj/item/bodypart/head
 		var/obj/item/bodypart/new_part
 		if(path)
 			new_part = new path()
