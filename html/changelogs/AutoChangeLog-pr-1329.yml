@@ -1,7 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Fixed feinting against creatures without hands."
-  - bugfix: "Fixed NPC mining runtimes."
-  - bugfix: "Fixed hostile animal target tracking."
-  - bugfix: "Fixed runtimes when planting conjured seeds."
