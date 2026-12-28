@@ -262,33 +262,64 @@
 	organ_flags = ORGAN_ORGANIC
 	decoy_override = TRUE
 
-// May bug out if you lose or gain species while in-game.
-// I don't know if that is possible, may have some cases relating to eye signals.
 /datum/species/dullahan/on_species_gain(mob/living/carbon/user, datum/species/old_species)
 	..()
 	RegisterSignal(user, COMSIG_MOB_SAY, PROC_REF(handle_speech))
 	RegisterSignal(user, COMSIG_MOB_SAY_POSTPROCESS, PROC_REF(on_say_postprocess))
 	RegisterSignal(user, COMSIG_ERP_LOCATION_ACCESSIBLE, PROC_REF(on_erp_location_accessible))
 	RegisterSignal(user, COMSIG_LIVING_REVIVE, PROC_REF(on_aheal))
-	my_head = user.get_bodypart(BODY_ZONE_HEAD)
-	RegisterSignal(my_head, COMSIG_QDELETING, PROC_REF(on_head_destroyed))
+	if(headless)
+		soul_light_on(user)
+	else
+		my_head = user.get_bodypart(BODY_ZONE_HEAD)
+	if(!QDELETED(my_head))
+		RegisterSignal(my_head, COMSIG_QDELETING, PROC_REF(on_head_destroyed))
 
-/datum/species/dullahan/on_species_loss(mob/living/carbon/user)
+/datum/species/dullahan/on_species_loss(mob/living/carbon/user, datum/species/new_species, pref_load)
 	. = ..()
 	UnregisterSignal(user, COMSIG_MOB_SAY)
 	UnregisterSignal(user, COMSIG_MOB_SAY_POSTPROCESS)
 	UnregisterSignal(user, COMSIG_ERP_LOCATION_ACCESSIBLE)
 	UnregisterSignal(user, COMSIG_LIVING_REVIVE)
-	if(!QDELETED(my_head) && (my_head.owner ~= user))
-		// Give their head back instead?
-		// In TG Dullahan heads are always off, thus they give back heads.
-		// Warn that they're going to die?
-		if(!(user.status_flags & GODMODE))
-			user.death()
-
 	UnregisterSignal(my_head, COMSIG_QDELETING)
-	my_head = null
 	soul_light_off()
+
+	// Preference refresh replaces the species datum, but a detached head stays in the world.
+	if(istype(new_species, /datum/species/dullahan) && headless && !QDELETED(my_head) && my_head.original_owner == user && !my_head.owner)
+		if(new_species != src)
+			var/datum/species/dullahan/next_revenant = new_species
+			next_revenant.my_head = my_head
+			next_revenant.headless = TRUE
+			my_head = null
+			headless = FALSE
+		return
+
+	my_head = null
+
+	// Let a different species replace the Revenant brain during organ regeneration.
+	if(!istype(new_species, /datum/species/dullahan))
+		var/obj/item/organ/brain/dullahan/revenant_brain = user.getorganslot(ORGAN_SLOT_BRAIN)
+		if(istype(revenant_brain))
+			revenant_brain.decoy_override = FALSE
+
+/datum/species/dullahan/regenerate_organs(mob/living/carbon/user, datum/species/old_species, replace_current = TRUE, list/excluded_zones, datum/preferences/pref_load)
+	if(!headless || QDELETED(my_head) || !istype(old_species, /datum/species/dullahan))
+		return ..()
+
+	// The head still holds its organs. Regeneration checks precise zones such as the eyes and skull.
+	var/list/skip_zones = list(BODY_ZONE_HEAD) + my_head.subtargets
+	if(excluded_zones)
+		skip_zones |= excluded_zones
+
+	// The vision organ lives in the torso. Keep the player's viewpoint and the tint to restore when released from storage.
+	var/obj/item/organ/dullahan_vision/vision = user.getorganslot(ORGAN_SLOT_HUD)
+	var/viewing_head = vision?.viewing_head
+	var/last_tint = vision?.last_tint
+	. = ..(user, old_species, replace_current, skip_zones, pref_load)
+	vision = user.getorganslot(ORGAN_SLOT_HUD)
+	if(vision)
+		vision.viewing_head = viewing_head
+		vision.last_tint = last_tint
 
 /datum/species/dullahan/proc/on_aheal(datum/source, full_heal, admin_revive)
 	if(!admin_revive || !headless || QDELETED(my_head))

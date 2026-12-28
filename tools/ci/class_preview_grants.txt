@@ -1,0 +1,97 @@
+/datum/job/roguetown/goblin/after_spawn TRAIT_CRITICAL_WEAKNESS TRAIT_NOHUNGER TRAIT_NOMOOD
+/datum/outfit/job/adventurer/amazon/pre_equip TRAIT_CIVILIZEDBARBARIAN*5 TRAIT_DODGEEXPERT*3 TRAIT_HEAVYARMOR TRAIT_MEDIUMARMOR TRAIT_NOPAIN
+/datum/outfit/job/roguetown/adventurer/aavnik/pre_equip TRAIT_EQUESTRIAN TRAIT_MEDIUMARMOR*3
+/datum/outfit/job/roguetown/adventurer/barbarian/pre_equip TRAIT_CIVILIZEDBARBARIAN TRAIT_EXPERT_HUNTER
+/datum/outfit/job/roguetown/adventurer/bronzeclad/pre_equip TRAIT_CIVILIZEDBARBARIAN TRAIT_CRITICAL_RESISTANCE TRAIT_DODGEEXPERT TRAIT_DUALWIELDER*4 TRAIT_HEAVYARMOR TRAIT_MEDIUMARMOR TRAIT_NOPAINSTUN
+/datum/outfit/job/roguetown/adventurer/bwanderer/pre_equip TRAIT_DODGEEXPERT*3 TRAIT_MEDIUMARMOR*3
+/datum/outfit/job/roguetown/adventurer/cantor/pre_equip TRAIT_HERESIARCH*4 TRAIT_LONGSTRIDER
+/datum/outfit/job/roguetown/adventurer/cleric/pre_equip TRAIT_CRITICAL_RESISTANCE TRAIT_DODGEEXPERT TRAIT_HERESIARCH*4 TRAIT_LONGSTRIDER
+/datum/outfit/job/roguetown/adventurer/drow/pre_equip TRAIT_BEAUTIFUL TRAIT_DEATHBYSNUSNU TRAIT_DODGEEXPERT TRAIT_GOODLOVER*2 TRAIT_MEDIUMARMOR TRAIT_NUTCRACKER
+/datum/outfit/job/roguetown/adventurer/drunkard/pre_equip TRAIT_CRACKHEAD
+/datum/outfit/job/roguetown/adventurer/duelist/pre_equip TRAIT_DUALWIELDER*2
+/datum/outfit/job/roguetown/adventurer/gronnic/pre_equip TRAIT_CRITICAL_RESISTANCE TRAIT_DODGEEXPERT TRAIT_MEDIUMARMOR*2
+/datum/outfit/job/roguetown/adventurer/kj_chaplain/pre_equip TRAIT_BEAUTIFUL
+/datum/outfit/job/roguetown/adventurer/mage/pre_equip TRAIT_ALCHEMY_EXPERT TRAIT_ARCYNE_T3 TRAIT_SEEDKNOW
+/datum/outfit/job/roguetown/adventurer/mhunter/pre_equip TRAIT_DODGEEXPERT TRAIT_HEAVYARMOR TRAIT_MEDIUMARMOR TRAIT_SILVER_BLESSED TRAIT_ZOMBIE_IMMUNE
+/datum/outfit/job/roguetown/adventurer/missionary/pre_equip TRAIT_BEAUTIFUL TRAIT_EXPERT_HUNTER TRAIT_HERESIARCH*4 TRAIT_LONGSTRIDER TRAIT_RITUALIST
+/datum/outfit/job/roguetown/adventurer/paladin/pre_equip TRAIT_HEAVYARMOR*2 TRAIT_HERESIARCH*4 TRAIT_LONGSTRIDER
+/datum/outfit/job/roguetown/adventurer/refugee/pre_equip TRAIT_ALCHEMY_EXPERT*2 TRAIT_ARCYNE_T1 TRAIT_ARCYNE_T3*2 TRAIT_CIVILIZEDBARBARIAN TRAIT_DODGEEXPERT TRAIT_MEDICINE_EXPERT
+/datum/outfit/job/roguetown/adventurer/squire/pre_equip TRAIT_DODGEEXPERT TRAIT_MEDIUMARMOR
+/datum/outfit/job/roguetown/adventurer/thug/pre_equip TRAIT_ARCYNE_T1 TRAIT_BIGGUY TRAIT_CICERONE TRAIT_CIVILIZEDBARBARIAN*2 TRAIT_GANG_A TRAIT_GANG_B TRAIT_HARDDISMEMBER TRAIT_LIGHT_STEP TRAIT_NUTCRACKER TRAIT_STEELHEARTED*2
+/datum/outfit/job/roguetown/adventurer/witch/pre_equip TRAIT_ARCYNE_T1 TRAIT_ARCYNE_T2*2 TRAIT_HERESIARCH*4
+/datum/outfit/job/roguetown/assassin/post_equip TRAIT_KNOWNCRIMINAL
+/datum/outfit/job/roguetown/bandit/iconoclast/pre_equip TRAIT_BADTRAINER TRAIT_BLOOD_RESISTANCE TRAIT_CIVILIZEDBARBARIAN TRAIT_CYCLOPS_RIGHT TRAIT_HEAVYARMOR TRAIT_IGNOREDAMAGESLOWDOWN TRAIT_WEAPONLESS
+/datum/outfit/job/roguetown/bandit/sawbones/pre_equip TRAIT_DODGEEXPERT TRAIT_MEDIUMARMOR
+/datum/outfit/job/roguetown/chaplain/choose_loadout TRAIT_ARCYNE_T1 TRAIT_BEAUTIFUL TRAIT_EMPATH TRAIT_GRAVEROBBER TRAIT_HOMESTEAD_EXPERT TRAIT_NOSTINK TRAIT_OUTDOORSMAN TRAIT_SMITHING_EXPERT TRAIT_SOUL_EXAMINE TRAIT_STEELHEARTED*3 TRAIT_WATERBREATHING TRAIT_WOODWALKER
+/datum/outfit/job/roguetown/disciple/pre_equip TRAIT_CRITICAL_RESISTANCE*2 TRAIT_DRUNK_HEALING TRAIT_IGNOREDAMAGESLOWDOWN*2 TRAIT_STRONGBITE TRAIT_WEAPONLESS
+/datum/outfit/job/roguetown/greater_skeleton/lich/ballistiares/pre_equip TRAIT_MEDIUMARMOR TRAIT_NOSLEEP
+/datum/outfit/job/roguetown/greater_skeleton/lich/bulwark/pre_equip TRAIT_HEAVYARMOR*2 TRAIT_MEDIUMARMOR*4 TRAIT_NOSLEEP
+/datum/outfit/job/roguetown/greater_skeleton/lich/deathknight/pre_equip TRAIT_HEAVYARMOR TRAIT_NORUN TRAIT_NOSLEEP TRAIT_SELF_SUSTENANCE TRAIT_STRENGTH_UNCAPPED
+/datum/outfit/job/roguetown/greater_skeleton/lich/legionnaire/pre_equip TRAIT_MEDIUMARMOR TRAIT_NOSLEEP
+/datum/outfit/job/roguetown/greater_skeleton/lich/pre_equip TRAIT_LICHLAIR
+/datum/outfit/job/roguetown/greater_skeleton/lich/sapper/pre_equip TRAIT_HOMESTEAD_EXPERT TRAIT_LEGENDARY_MINER TRAIT_NOSLEEP TRAIT_SELF_SUSTENANCE TRAIT_SMITHING_EXPERT TRAIT_TRAINED_SMITH
+/datum/outfit/job/roguetown/greater_skeleton/pre_equip TRAIT_NOSLEEP TRAIT_NO_VOICEPACK_OVERRIDE TRAIT_OUTLAW TRAIT_SHATTER_WEAKNESS
+/datum/outfit/job/roguetown/guildmaster/basic/pre_equip TRAIT_MASTER_CARPENTER TRAIT_MASTER_MASON
+/datum/outfit/job/roguetown/heartfelt/retinue/jester/pre_equip TRAIT_EMPATH TRAIT_STEELHEARTED
+/datum/outfit/job/roguetown/herald/pre_equip TRAIT_INK_AFFINITY
+/datum/outfit/job/roguetown/homesteader/pre_equip TRAIT_MASTER_CARPENTER TRAIT_MASTER_MASON
+/datum/outfit/job/roguetown/jester/pre_equip TRAIT_EMPATH TRAIT_LEAPER TRAIT_NOFALLDAMAGE1 TRAIT_NUTCRACKER TRAIT_STEELHEARTED TRAIT_ZJUMP
+/datum/outfit/job/roguetown/lord/pre_equip TRAIT_NOBLE
+/datum/outfit/job/roguetown/magician/choose_loadout TRAIT_ARCYNE_SAGE TRAIT_HERESIARCH*4
+/datum/outfit/job/roguetown/manorguard/dragoon/pre_equip TRAIT_EQUESTRIAN TRAIT_MEDIUMARMOR*2
+/datum/outfit/job/roguetown/manorguard/skirmisher/pre_equip TRAIT_DODGEEXPERT TRAIT_MEDIUMARMOR
+/datum/outfit/job/roguetown/martyr/basic/choose_loadout TRAIT_ANTIMAGIC TRAIT_BREADY TRAIT_COUNTERCOUNTERSPELL TRAIT_HARDDISMEMBER TRAIT_SPELLCOCKBLOCK
+/datum/outfit/job/roguetown/mercenary/atgervishaman/pre_equip TRAIT_DUALWIELDER TRAIT_IGNOREDAMAGESLOWDOWN TRAIT_WEAPONLESS
+/datum/outfit/job/roguetown/mercenary/chonin/choose_loadout TRAIT_ALCHEMY_EXPERT TRAIT_MEDICINE_EXPERT TRAIT_SEEPRICES TRAIT_SEWING_EXPERT TRAIT_SMITHING_EXPERT TRAIT_SURVIVAL_EXPERT
+/datum/outfit/job/roguetown/mercenary/crocs/pre_equip TRAIT_DEATHBYSNUSNU TRAIT_GOODLOVER TRAIT_NUTCRACKER TRAIT_SPIDERBORN
+/datum/outfit/job/roguetown/mercenary/crocsass/pre_equip TRAIT_BEAUTIFUL TRAIT_DEATHBYSNUSNU TRAIT_DUALWIELDER*7 TRAIT_GOODLOVER*2 TRAIT_NUTCRACKER TRAIT_SPIDERBORN
+/datum/outfit/job/roguetown/mercenary/ferentia_sellknight/pre_equip TRAIT_HEAVYARMOR*6 TRAIT_MEDIUMARMOR
+/datum/outfit/job/roguetown/mercenary/ferentia_thug/pre_equip TRAIT_CIVILIZEDBARBARIAN
+/datum/outfit/job/roguetown/mercenary/grenzelhoft_mage/pre_equip TRAIT_ARCYNE_T3*2
+/datum/outfit/job/roguetown/mercenary/gronn/warrior/pre_equip TRAIT_DODGEEXPERT TRAIT_MEDIUMARMOR*2 TRAIT_OUTDOORSMAN
+/datum/outfit/job/roguetown/mercenary/hammerhold/pre_equip TRAIT_DODGEEXPERT TRAIT_DUALWIELDER TRAIT_MEDIUMARMOR
+/datum/outfit/job/roguetown/mercenary/hangyaku/choose_loadout TRAIT_HEAVYARMOR TRAIT_MEDIUMARMOR
+/datum/outfit/job/roguetown/mercenary/routier/pre_equip TRAIT_HEAVYARMOR
+/datum/outfit/job/roguetown/mercenary/steppesman/pre_equip TRAIT_DODGEEXPERT*2 TRAIT_MEDIUMARMOR*2 TRAIT_OUTDOORSMAN TRAIT_STEELHEARTED
+/datum/outfit/job/roguetown/monk/basic/choose_loadout TRAIT_ARCYNE_T1 TRAIT_BEAUTIFUL TRAIT_EMPATH TRAIT_EORAN_SERENE TRAIT_GRAVEROBBER TRAIT_MEDICINE_EXPERT TRAIT_NOSTINK*2 TRAIT_SMITHING_EXPERT TRAIT_SOUL_EXAMINE TRAIT_STEELHEARTED*3 TRAIT_WATERBREATHING
+/datum/outfit/job/roguetown/prisoner_blacksmith/pre_equip TRAIT_TRAINED_SMITH
+/datum/outfit/job/roguetown/prisoner_farmer/pre_equip TRAIT_LONGSTRIDER TRAIT_NOSTINK TRAIT_SEEDKNOW
+/datum/outfit/job/roguetown/prisoner_hunter/pre_equip TRAIT_DODGEEXPERT TRAIT_OUTDOORSMAN TRAIT_WOODSMAN
+/datum/outfit/job/roguetown/prisoner_miner/pre_equip TRAIT_DARKVISION TRAIT_LEGENDARY_MINER
+/datum/outfit/job/roguetown/prisoner_minstrel/pre_equip TRAIT_BEAUTIFUL TRAIT_EMPATH TRAIT_GOODLOVER TRAIT_KEENEARS
+/datum/outfit/job/roguetown/prisoner_towndoctor/pre_equip TRAIT_EMPATH
+/datum/outfit/job/roguetown/prisoner_witch/pre_equip TRAIT_ARCYNE_T1 TRAIT_DEATHSIGHT TRAIT_RITUALIST TRAIT_WITCH
+/datum/outfit/job/roguetown/prisoner_woodcutter/pre_equip TRAIT_BANDITCAMP
+/datum/outfit/job/roguetown/prisonerr/pre_equip TRAIT_OUTLAW
+/datum/outfit/job/roguetown/puritan/arbiter/choose_loadout TRAIT_CICERONE TRAIT_CIVILIZEDBARBARIAN TRAIT_KEENEARS TRAIT_SEEPRICES
+/datum/outfit/job/roguetown/puritan/inspector/choose_loadout TRAIT_FUSILIER
+/datum/outfit/job/roguetown/rookie/skirmisher/pre_equip TRAIT_DODGEEXPERT TRAIT_MEDIUMARMOR
+/datum/outfit/job/roguetown/slaver/slave/arcyne/pre_equip TRAIT_NOBLE
+/datum/outfit/job/roguetown/slaver/slave/battle/pre_equip TRAIT_CIVILIZEDBARBARIAN TRAIT_DODGEEXPERT TRAIT_MEDIUMARMOR TRAIT_NOBLE
+/datum/outfit/job/roguetown/slaver/slave/craftsman/pre_equip TRAIT_NOBLE
+/datum/outfit/job/roguetown/slaver/slave/service/pre_equip TRAIT_NOBLE
+/datum/outfit/job/roguetown/templar/crusader/choose_loadout TRAIT_ALCHEMY_EXPERT TRAIT_BEAUTIFUL TRAIT_CIVILIZEDBARBARIAN*3 TRAIT_EMPATH TRAIT_EXPERT_HUNTER TRAIT_LONGSTRIDER TRAIT_MEDICINE_EXPERT TRAIT_NOSTINK*2 TRAIT_SMITHING_EXPERT TRAIT_SOUL_EXAMINE TRAIT_SURVIVAL_EXPERT TRAIT_WATERBREATHING
+/datum/outfit/job/roguetown/templar/maris/pre_equip TRAIT_BLOOD_RESISTANCE TRAIT_DODGEEXPERT TRAIT_INK_AFFINITY
+/datum/outfit/job/roguetown/vagrant/pre_equip TRAIT_NASTY_EATER TRAIT_NOSTINK
+/datum/outfit/job/roguetown/vet/battlemaster/choose_loadout TRAIT_GOODWRITER TRAIT_HOMESTEAD_EXPERT TRAIT_SMITHING_EXPERT
+/datum/outfit/job/roguetown/vet/calvaryman/pre_equip TRAIT_GOODWRITER TRAIT_HOMESTEAD_EXPERT TRAIT_SMITHING_EXPERT
+/datum/outfit/job/roguetown/vet/footman/choose_loadout TRAIT_GOODWRITER TRAIT_HOMESTEAD_EXPERT TRAIT_SMITHING_EXPERT
+/datum/outfit/job/roguetown/vet/merc/choose_loadout TRAIT_GOODWRITER TRAIT_HOMESTEAD_EXPERT TRAIT_SMITHING_EXPERT
+/datum/outfit/job/roguetown/vet/scout/choose_loadout TRAIT_GOODWRITER TRAIT_HOMESTEAD_EXPERT TRAIT_SMITHING_EXPERT
+/datum/outfit/job/roguetown/vet/spy/choose_loadout TRAIT_GOODWRITER TRAIT_HOMESTEAD_EXPERT TRAIT_SMITHING_EXPERT
+/datum/outfit/job/roguetown/voice/pre_equip TRAIT_INK_AFFINITY
+/datum/outfit/job/roguetown/wretch/berserker/pre_equip TRAIT_CIVILIZEDBARBARIAN TRAIT_DUALWIELDER TRAIT_WEAPONLESS
+/datum/outfit/job/roguetown/wretch/heretic/choose_loadout TRAIT_ALCHEMY_EXPERT*2 TRAIT_BEAUTIFUL TRAIT_EMPATH TRAIT_LONGSTRIDER TRAIT_NOSTINK*2 TRAIT_SMITHING_EXPERT TRAIT_SOUL_EXAMINE TRAIT_WATERBREATHING
+/datum/outfit/job/roguetown/wretch/heretic/pre_equip TRAIT_GRAVEROBBER
+/datum/outfit/job/roguetown/wretch/hereticmonk/choose_loadout TRAIT_BEAUTIFUL TRAIT_EMPATH TRAIT_LONGSTRIDER TRAIT_NOSTINK*2 TRAIT_SMITHING_EXPERT TRAIT_SOUL_EXAMINE TRAIT_WATERBREATHING
+/datum/outfit/job/roguetown/wretch/hereticmonk/pre_equip TRAIT_CIVILIZEDBARBARIAN TRAIT_GRAVEROBBER TRAIT_HOMESTEAD_EXPERT
+/datum/outfit/job/roguetown/wretch/hereticspy/choose_loadout TRAIT_ALCHEMY_EXPERT*2 TRAIT_BEAUTIFUL TRAIT_EMPATH TRAIT_LONGSTRIDER TRAIT_NOSTINK*2 TRAIT_SOUL_EXAMINE TRAIT_WATERBREATHING
+/datum/outfit/job/roguetown/wretch/hereticspy/pre_equip TRAIT_GRAVEROBBER
+/datum/outfit/job/roguetown/wretch/lunacyembracer/pre_equip TRAIT_ALCHEMY_EXPERT*3 TRAIT_BEAUTIFUL TRAIT_EMPATH TRAIT_GOODLOVER TRAIT_GRAVEROBBER TRAIT_NOSTINK*4 TRAIT_RITUALIST*5 TRAIT_SOUL_EXAMINE*2 TRAIT_STEELHEARTED TRAIT_WATERBREATHING
+/datum/outfit/job/roguetown/wretch/mistwalker/pre_equip TRAIT_BLOOD_RESISTANCE*2 TRAIT_DODGEEXPERT TRAIT_IGNOREDAMAGESLOWDOWN*2
+/datum/outfit/job/roguetown/wretch/outlaw/pre_equip TRAIT_DARKVISION TRAIT_DECEIVING_MEEKNESS TRAIT_DUALWIELDER TRAIT_LIGHT_STEP TRAIT_PERFECT_TRACKER
+/datum/outfit/job/roguetown/wretch/plaguebearer/pre_equip TRAIT_DODGEEXPERT
+/datum/outfit/job/roguetown/wretch/pyromaniac/pre_equip TRAIT_BOMBER_EXPERT TRAIT_EXPLOSIVE_SUPPLY
+/datum/outfit/job/roguetown/wretch/vigilante/proc/bullshit_equip TRAIT_DODGEEXPERT TRAIT_MAGEARMOR
+/datum/outfit/job/roguetown/wretch/vigilante/proc/watchman_equip TRAIT_CIVILIZEDBARBARIAN TRAIT_NOPAINSTUN
+/datum/outfit/job/roguetown/wretch/wildwitch/pre_equip TRAIT_ARCYNE_T2 TRAIT_ARCYNE_T3*5 TRAIT_HERESIARCH*4 TRAIT_RITUALIST*6

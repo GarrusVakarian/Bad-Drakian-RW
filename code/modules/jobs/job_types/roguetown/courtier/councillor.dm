@@ -92,22 +92,27 @@
 	if(SSroguemachine.ministry_bureau) // No bureau mapped in, no ministries to be had.
 		H.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/petition_ministry, H)
 
-/datum/outfit/job/roguetown/councillor/basic/pre_equip(mob/living/carbon/human/H)
+/datum/outfit/job/roguetown/councillor/basic/pre_equip(mob/living/carbon/human/councillor)
 	..()
 	neck = /obj/item/storage/belt/rogue/pouch/coins/rich
-	armor = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
-	shirt = /obj/item/clothing/suit/roguetown/shirt/undershirt/random
-	pants = /obj/item/clothing/under/roguetown/tights/random
-	shoes = /obj/item/clothing/shoes/roguetown/boots
+	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
+	if(should_wear_masc_clothes(councillor))
+		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosacoat
+		gloves = /obj/item/clothing/gloves/roguetown/rosa/seven
+		shoes = /obj/item/clothing/shoes/roguetown/rosa/seven
+		pants = /obj/item/clothing/under/roguetown/tights/black
+	if(should_wear_femme_clothes(councillor))
+		armor = /obj/item/clothing/suit/roguetown/shirt/tunic/rosa/five
+		gloves = /obj/item/clothing/gloves/roguetown/rosa/five
+		shoes = /obj/item/clothing/shoes/roguetown/rosa/five
+		head = /obj/item/clothing/head/roguetown/rosa/five
 	backl = /obj/item/storage/backpack/rogue/satchel
-	belt = /obj/item/storage/belt/rogue/leather/plaquesilver
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
 	belt_contents = list(/obj/item/storage/keyring/steward = 1) // If this turns out to be overbearing re:stewardry bump down to the clerk keyring instead.
 	beltr = /obj/item/rogueweapon/huntingknife/idagger/steel
-	cloak = /obj/item/clothing/cloak/stabard/surcoat/councillor
 	backpack_contents = list()
 	if(SSmapping.current_map.map_name == "Rockhill")
-		armor = /obj/item/clothing/suit/roguetown/armor/leather/newkeep/councillor
-		cloak = null
+		backpack_contents[/obj/item/clothing/suit/roguetown/armor/leather/newkeep/councillor] = 1
 	if(SSmapping.current_map.map_name == "Desert Town")
 		armor = /obj/item/clothing/suit/roguetown/shirt/robe/hierophant
 		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
@@ -116,21 +121,23 @@
 
 /datum/outfit/job/roguetown/councillor/huntmaster/pre_equip(mob/living/carbon/human/huntmaster)
 	..()
-	neck = /obj/item/storage/belt/rogue/pouch/coins/mid
-	head = /obj/item/clothing/head/roguetown/roguehood/shalal/heavyhood
-	shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/light
-	pants = /obj/item/clothing/under/roguetown/trou/beltpants
-	shoes = /obj/item/clothing/shoes/roguetown/boots
+	head = /obj/item/clothing/head/roguetown/roguehood/warden/huntmaster
+	neck = /obj/item/clothing/neck/roguetown/coif
+	// Dwarves can't wear the winter dress
+	if(should_wear_femme_clothes(huntmaster) && !isdwarf(huntmaster))
+		armor = /obj/item/clothing/suit/roguetown/armor/armordress/winterdress
+	else
+		shirt = /obj/item/clothing/suit/roguetown/armor/gambeson/lord/councillor
+		pants = /obj/item/clothing/under/roguetown/trou/leather
+	shoes = /obj/item/clothing/shoes/roguetown/boots/leather/reinforced
 	backl = /obj/item/gun/ballistic/revolver/grenadelauncher/bow/recurve
 	backr = /obj/item/storage/backpack/rogue/satchel
-	belt = /obj/item/storage/belt/rogue/leather
-	belt_contents = list(
-		/obj/item/roguekey/manor = 1,
-		/obj/item/storage/keyring = 1,
-	)
+	belt = /obj/item/storage/belt/rogue/leather/plaquegold/steward
+	belt_contents = list(/obj/item/storage/keyring/steward = 1)
 	beltr = /obj/item/quiver/arrows
-	cloak = /obj/item/clothing/cloak/half/red
+	cloak = /obj/item/clothing/cloak/wardencloak/huntmaster
 	backpack_contents = list(
+		/obj/item/storage/belt/rogue/pouch/coins/mid = 1,
 		/obj/item/hunting_map/white_stag = 1,
 		/obj/item/hunting_map/boars = 1,
 		/obj/item/rogueweapon/huntingknife/idagger/steel = 1,
@@ -138,8 +145,6 @@
 	if(SSmapping.current_map.map_name == "Desert Town")
 		shoes = /obj/item/clothing/shoes/roguetown/shalal
 		head = /obj/item/clothing/head/roguetown/tagelmust
-	if(SSroguemachine.ministry_bureau) // No bureau mapped in, no ministries to be had.
-		huntmaster.mind?.AddSpell(new /obj/effect/proc_holder/spell/self/petition_ministry, huntmaster)
 
 // ===== MINISTRIES =====
 

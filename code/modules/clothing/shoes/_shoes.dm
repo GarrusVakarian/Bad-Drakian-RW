@@ -34,8 +34,8 @@
 		parent_mob.update_inv_shoes()
 
 /datum/component/storage/concrete/roguetown/shoes/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
-	// only shoes can be added
-	if(!(storing.slot_flags & ITEM_SLOT_SHOES) && !istype(storing, /obj/item/clothing/undergarment))
+	// Footwear, undergarments and decorative stones.
+	if(!(storing.slot_flags & ITEM_SLOT_SHOES) && !istype(storing, /obj/item/clothing/undergarment) && !can_attach_gem(storing, storage_click))
 		return FALSE
 	// any sort of armoured item is forbidden, it's aesthetic only
 	if(storing.armor?.stab > 0 || storing.armor?.blunt > 0)
@@ -196,7 +196,11 @@
 		if(our_component && length(our_component.item_to_grid_coordinates))
 			if(hide_base && our_component.has_visible_cosmetic_attachments())
 				standing.alpha = 0
+			var/gem
 			for(var/obj/item/thing as anything in our_component.item_to_grid_coordinates)
+				if(GLOB.cosmetic_gem_states[thing.type])
+					gem = GLOB.cosmetic_gem_states[thing.type]
+					continue
 				if(istype(thing, /obj/item/clothing/undergarment))
 					continue
 				var/mutable_appearance/thing_appearance = thing.build_worn_icon(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, clip_mask)
@@ -204,4 +208,6 @@
 				thing_appearance.pixel_x += standing.pixel_x
 				thing_appearance.pixel_y += standing.pixel_y
 				standing.add_overlay(thing_appearance)
+			if(gem && !isinhands && (isnull(sleeveindex) || sleeveindex == 3 || sleeveindex == 4))
+				our_component.add_gem_overlay(standing, gem, "boot", SHOESLEEVE_LAYER)
 	return standing

@@ -18,7 +18,7 @@
 	if(!target.client?.prefs?.milkable)
 		return
 	var/obj/item/organ/breasts/breasts = target.getorganslot(ORGAN_SLOT_BREASTS)
-	if(!istype(breasts) || !breasts.lactating || breasts.milk_stored <= 0)
+	if(!istype(breasts) || !breasts.lactating || breasts.milk_stored < 1)
 		return
 	var/milk_to_add = min(breasts.get_milk_release_limit(), breasts.milk_stored)
 	if(breasts.roll_panel_milk_release())

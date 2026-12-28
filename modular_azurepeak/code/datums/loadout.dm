@@ -434,6 +434,22 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 	name = "Fancy Hat"
 	path = /obj/item/clothing/head/roguetown/fancyhat
 
+/datum/loadout_item/head_roguetown_rosa
+	name = "Obsidian hat"
+	path = /obj/item/clothing/head/roguetown/rosa
+
+/datum/loadout_item/head_roguetown_rosa_three
+	name = "Velvet hat"
+	path = /obj/item/clothing/head/roguetown/rosa/three
+
+/datum/loadout_item/head_roguetown_rosa_five
+	name = "Sable hat"
+	path = /obj/item/clothing/head/roguetown/rosa/five
+
+/datum/loadout_item/head_roguetown_rosa_six
+	name = "Maroon hat"
+	path = /obj/item/clothing/head/roguetown/rosa/six
+
 /datum/loadout_item/furhat
 	name = "Fur Hat"
 	path = /obj/item/clothing/head/roguetown/hatfur
@@ -3687,3 +3703,7 @@ GLOBAL_LIST_INIT(loadout_items, init_loadout_items())
 	name = "Paper Fan"
 	path = /obj/item/rogueweapon/shield/paperfan
 	sort_category = "Accessories"
+
+/datum/loadout_item/windyscarf
+	name = "Windy scarf"
+	path = /obj/item/clothing/head/roguetown/scarf/windy

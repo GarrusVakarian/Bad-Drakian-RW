@@ -34,8 +34,8 @@
 		parent_mob.update_inv_pants()
 
 /datum/component/storage/concrete/roguetown/under/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
-	// we only want aesthetically armor/cloak items, like tabards and shirts, to be addable
-	if(!(storing.slot_flags & ITEM_SLOT_PANTS) && !istype(storing, /obj/item/clothing/undergarment))
+	// Matching cosmetics and decorative stones only.
+	if(!(storing.slot_flags & ITEM_SLOT_PANTS) && !istype(storing, /obj/item/clothing/undergarment) && !can_attach_gem(storing, storage_click))
 		return FALSE
 	// don't allow recursive nesting, it must be empty
 	if(length(storing.contents))
@@ -132,7 +132,11 @@
 		if(our_component && length(our_component.item_to_grid_coordinates))
 			if(hide_base && our_component.has_visible_cosmetic_attachments())
 				standing.alpha = 0
+			var/gem
 			for(var/obj/item/thing as anything in our_component.item_to_grid_coordinates)
+				if(GLOB.cosmetic_gem_states[thing.type])
+					gem = GLOB.cosmetic_gem_states[thing.type]
+					continue
 				if(istype(thing, /obj/item/clothing/undergarment))
 					continue
 				var/mutable_appearance/thing_appearance = thing.build_worn_icon(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, clip_mask)
@@ -140,6 +144,8 @@
 				thing_appearance.pixel_x += standing.pixel_x
 				thing_appearance.pixel_y += standing.pixel_y
 				standing.add_overlay(thing_appearance)
+			if(gem && !isinhands && !(adjust_states == /datum/clothing_adjust_state/pants_down && is_adjusted()))
+				our_component.add_gem_overlay(standing, gem, "waist", BELT_LAYER)
 	return standing
 
 /datum/clothing_adjust_state/pants_down

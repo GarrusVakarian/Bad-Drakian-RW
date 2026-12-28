@@ -189,7 +189,7 @@
 	name = "Enchanting"
 	wiki_name = "Enchanting"
 	wiki_section = "Guides"
-	wiki_order = 6
+	wiki_order = 7
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/enchanting)
@@ -198,7 +198,7 @@
 	name = "The Magister's Grimoire"
 	wiki_name = "Magic"
 	wiki_section = "Guides"
-	wiki_order = 7
+	wiki_order = 6
 	icon_state = "book4_0"
 	base_icon_state = "book4"
 
@@ -262,6 +262,14 @@
 	can_spawn = FALSE
 	wiki_only = TRUE
 	types = list(/datum/book_entry/lands)
+
+/obj/item/recipe_book/miracles
+	name = "Miracles"
+	wiki_section = "Guides"
+	wiki_order = 7.5
+	can_spawn = FALSE
+	wiki_only = TRUE
+	types = list(/datum/book_entry/miracles)
 
 /obj/item/recipe_book/racial_features
 	name = "Racial Features"

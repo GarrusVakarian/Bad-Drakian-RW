@@ -236,6 +236,9 @@
 			user_dullahan.equip_to_slot(worn_item, text2num(item_slot))
 	head_items = list()
 	on_head_attached(user)
+	// Reattaching our own head must not undo a rename made while it was off.
+	if(original_owner == user)
+		real_name = ""
 	return ..()
 
 /obj/item/bodypart/head/dullahan/proc/on_head_detached(mob/living/carbon/human/user)
@@ -281,6 +284,10 @@
 			worn_item.forceMove(src)
 
 /obj/item/bodypart/head/dullahan/drop_limb(special)
+	// Replacing the head during a species change should skip detachment effects.
+	if(special)
+		return ..()
+
 	var/mob/living/carbon/human/user = original_owner
 	var/datum/species/dullahan/user_species = user.dna.species
 
@@ -299,9 +306,7 @@
 			var/hand_index = human.get_held_index_of_item(grab)
 			human.dropItemToGround(grab)
 
-			// Handle worn items
-			if(!special)
-				insert_worn_items()
+			insert_worn_items()
 
 			// Call parent drop_limb without the grab handling
 			. = ..()
@@ -314,8 +319,7 @@
 
 		// Clear all grabs if no aggressive grab.
 		grabbedby.Cut()
-	if(!special)
-		insert_worn_items()
+	insert_worn_items()
 	on_head_detached(user)
 	. = ..()
 

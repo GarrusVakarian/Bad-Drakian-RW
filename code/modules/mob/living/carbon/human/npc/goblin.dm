@@ -234,8 +234,7 @@
 	eyes = new /obj/item/organ/eyes/night_vision/nightmare
 	eyes.Insert(src)
 	src.underwear = null
-	if(src.charflaw)
-		QDEL_NULL(src.charflaw)
+	src.remove_charflaw()
 	update_body()
 	faction = list("orcs")
 	if(notorious_faction_tag)
@@ -252,9 +251,9 @@
 		ADD_TRAIT(src, TRAIT_NOBREATH, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_TOXIMMUNE, TRAIT_GENERIC)
 	if(gob_outfit)
-		var/datum/outfit/O = new gob_outfit
-		if(O)
-			equipOutfit(O)
+		var/datum/outfit/goblin_outfit = new gob_outfit
+		if(goblin_outfit)
+			equipOutfit(goblin_outfit)
 
 /datum/component/rot/corpse/goblin/process()
 	var/amt2add = 10 //1 second
