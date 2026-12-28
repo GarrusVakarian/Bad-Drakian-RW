@@ -2128,6 +2128,8 @@
       or small gemstone through cosmetic storage.
   - image: Added directional sprites for worn pearls and gemstones.
 2026-12-28:
+  GarrusVakarian:
+  - map: Moved the church on Smollhill to be adjacent to the town square.
   _Rarity:
   - qol: Dragons can now operate their lair gate while restrained and fixed Lair Gate's
       cooldown.
