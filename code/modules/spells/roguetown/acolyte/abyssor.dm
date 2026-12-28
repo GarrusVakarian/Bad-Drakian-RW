@@ -304,7 +304,10 @@
 	. = ..()
 	var/turf/T = get_turf(targets[1])
 	if(isopenturf(T))
-		if(!user.mind.has_spell(/obj/effect/proc_holder/spell/invoked/minion_order, specific = TRUE))
+		var/obj/effect/proc_holder/spell/invoked/minion_order/orders = user.mind.get_spell(/obj/effect/proc_holder/spell/invoked/minion_order, specific = TRUE)
+		if(orders)
+			orders.familiar_only = FALSE
+		else
 			user.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/minion_order)
 		QDEL_NULL(summoned)
 		summoned = new /mob/living/simple_animal/hostile/retaliate/rogue/mossback(T, user, townercrab)
