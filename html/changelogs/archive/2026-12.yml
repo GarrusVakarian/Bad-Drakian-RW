@@ -2127,3 +2127,10 @@
   - rscadd: Decorate headwear, armor, shirts, gloves, pants and boots with a pearl
       or small gemstone through cosmetic storage.
   - image: Added directional sprites for worn pearls and gemstones.
+2026-12-28:
+  mypingishuge:
+  - qol: Browse class and villain details, compare subclasses and preview loadout
+      choices before spawning.
+  - rscadd: "Added a Miracles guide to the Encyclopedia with each god\u2019s traits,\
+      \ blessings, miracles by tier and rune rituals."
+  - qol: Moved Magic before Enchanting in the Encyclopedia.
