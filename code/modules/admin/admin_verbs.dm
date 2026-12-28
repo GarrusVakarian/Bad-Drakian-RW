@@ -481,7 +481,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/clear_admin_ghost_image()
 	set category = "-Admin-"
-	set name = "clear ghost"
+	set name = "Clear Ghost Image"
 	if(!holder || !prefs)
 		return
 	prefs.admin_ghost_icon = null
