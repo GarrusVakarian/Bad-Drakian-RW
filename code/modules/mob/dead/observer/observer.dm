@@ -74,7 +74,18 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	draw_icon = TRUE
 
 /mob/dead/observer/admin
+	icon_state = "ghost"
 	hud_type = /datum/hud/adminghost
+
+/mob/dead/observer/admin/Logout()
+	if(invisibility <= SEE_INVISIBLE_LIVING)
+		set_mob_invisibility(INVISIBILITY_OBSERVER)
+	return ..()
+
+// Keep the ghost light in sync when Invisimin hides a revealed ghost, too.
+/mob/dead/observer/admin/set_mob_invisibility(new_invisibility)
+	. = ..()
+	update_ghost_light()
 
 /mob/dead/observer/admin/Login()
 	. = ..()
@@ -1294,7 +1305,10 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 /mob/dead/observer/proc/set_invisibility(value)
 	invisibility = value
-	if(!value)
+	update_ghost_light()
+
+/mob/dead/observer/proc/update_ghost_light()
+	if(!invisibility)
 		set_light(1, 1, 2)
 	else
 		set_light(0, 0, 0)
