@@ -14,6 +14,8 @@
 	var/neck_choke_damage_multiplier = 1
 	///What level of bright light protection item has.
 	var/flash_protect = FLASH_PROTECTION_NONE
+	/// Prevents sun blindness when worn on the head or face.
+	var/shades_eyes = FALSE
 	var/tint = 0				//Sets the item's level of visual impairment tint, normally set to the same as flash_protect
 	var/up = 0					//but separated to allow items to protect but not impair vision, like space helmets
 	var/visor_flags = 0			//flags that are added/removed when an item is adjusted up/down
@@ -106,6 +108,12 @@
 	var/barony_detail = FALSE // Uses barony secondary color for detail_color
 	var/barony_altdetail = FALSE // Uses barony secondary color for altdetail_color
 	var/shoddy_repair = FALSE // if we've been field repaired by an unskilled person, set this to true
+
+/obj/item/proc/protects_from_sun_blindness()
+	return block2add & FOV_BEHIND
+
+/obj/item/clothing/protects_from_sun_blindness()
+	return shades_eyes || ..()
 
 /obj/item/clothing/New()
 	..()

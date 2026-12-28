@@ -2308,9 +2308,13 @@ GLOBAL_VAR_INIT(cold_breath_overlay, mutable_appearance(
 		return
 	if(HAS_TRAIT(H, TRAIT_LIGHT_SENSITIVITY))
 		var/sunlit = GLOB.tod == "day" && cur_turf.outdoor_effect?.state
+		var/eyes_shaded = FALSE
 		if(sunlit)
 			H.add_stress(/datum/stressevent/sunlit)
-		if(sunlit && !((H.head?.block2add | H.wear_mask?.block2add) & FOV_BEHIND))
+			eyes_shaded = H.head?.protects_from_sun_blindness() || H.wear_mask?.protects_from_sun_blindness()
+			if(!eyes_shaded)
+				eyes_shaded = H.is_holding_item_of_type(/obj/item/rogueweapon/mace/parasol)
+		if(sunlit && !eyes_shaded)
 			H.apply_status_effect(/datum/status_effect/debuff/sun_blinded)
 		else
 			H.remove_status_effect(/datum/status_effect/debuff/sun_blinded)
