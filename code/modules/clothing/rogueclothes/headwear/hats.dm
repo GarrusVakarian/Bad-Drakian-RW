@@ -3,6 +3,7 @@
 	name = "straw hat"
 	desc = "It's scratchy and rustic, but at least it keeps the sun off your head while you toil in the fields."
 	icon_state = "strawhat"
+	shades_eyes = TRUE
 	nudist_approved = TRUE
 	salvage_result = /obj/item/natural/fibers
 	salvage_amount = 2 // Minor materials loss
@@ -107,6 +108,7 @@
 	name = "straw hat"
 	desc = "A hat worn by fishermen to protect from the sun."
 	icon_state = "fisherhat"
+	shades_eyes = TRUE
 	item_state = "fisherhat"
 	nudist_approved = TRUE
 //	color = "#fbc588"
@@ -469,6 +471,7 @@
 /obj/item/clothing/head/roguetown/brimmed
 	desc = "A simple brimmed hat that provides some relief from the sun."
 	icon_state = "brimmed"
+	shades_eyes = TRUE
 	nudist_approved = TRUE
 	heat_protection = HEAD
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
@@ -1081,6 +1084,7 @@
 
 /obj/item/clothing/head/roguetown/veiledhat
 	render_ground_detail_colors = TRUE
+	shades_eyes = TRUE
 	name = "veiled hat"
 	desc = "A luxurious, wide-brimmed hat defined by two flanking sheets of cloth sewn under the brim, it frames the face well."
 	icon_state = "veilhat"

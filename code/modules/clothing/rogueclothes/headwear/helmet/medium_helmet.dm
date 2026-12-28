@@ -780,6 +780,7 @@
 
 /obj/item/clothing/head/roguetown/helmet/kettle/jingasa
 	name = "jingasa"
+	shades_eyes = TRUE
 	desc = "A steel-reinforced conical hat with a decorative rim of fabric. It protects the head and ears as much as it shields the eyes from the sun."
 	icon_state = "kazengunmedhelm"
 	item_state = "kazengunmedhelm"
