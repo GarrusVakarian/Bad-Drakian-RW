@@ -954,6 +954,11 @@
 	name = "Inari"
 	icon_state = "inari"
 
+/datum/sprite_accessory/hair/head/inari_layered
+	name = "Inari (Layered)"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "inari_layered"
+
 /datum/sprite_accessory/hair/head/ziegler
 	name = "Ziegler"
 	icon_state = "ziegler"
@@ -1237,6 +1242,16 @@
 /datum/sprite_accessory/hair/head/playful
 	name = "Playful"
 	icon_state = "playful"
+
+/datum/sprite_accessory/hair/head/playful_layered
+	name = "Playful (Layered)"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "playful_layered"
+
+/datum/sprite_accessory/hair/head/playful_wolfcut
+	name = "Playful Wolfcut"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "playful_wolfcut"
 
 /datum/sprite_accessory/hair/head/adventurer
 	name = "Adventurer"
@@ -1709,6 +1724,12 @@
 /datum/sprite_accessory/hair/head/wolfcut
 	name = "Wolfcut"
 	icon_state = "wolfcut"
+
+// Adapted from Wolfcut Uncut by L2503452, Rotwood-Vale/Ratwood-2.0#3744.
+/datum/sprite_accessory/hair/head/wolfcut_long
+	name = "Wolfcut (Long)"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "wolfcut_long"
 
 /datum/sprite_accessory/hair/head/triplebuns
 	name = "Triple Buns"
