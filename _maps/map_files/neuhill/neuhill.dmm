@@ -3352,15 +3352,6 @@
 /obj/structure/flora/roguetree/burnt,
 /turf/open/floor/rogue/grassgrey,
 /area/rogue/outdoors/bograt/south)
-"aDH" = (
-/obj/machinery/light/roguestreet/walllamp{
-	dir = 4
-	},
-/obj/structure/fluff/railing/border{
-	dir = 4
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/town/manor/rockhill)
 "aDL" = (
 /obj/structure/fluff/railing/border{
 	dir = 4
@@ -9949,12 +9940,6 @@
 	},
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/shelter/bog)
-"bVL" = (
-/obj/structure/fluff/railing/border{
-	dir = 4
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/town/manor/rockhill)
 "bVO" = (
 /obj/structure/stairs,
 /obj/structure/fluff/railing/border{
@@ -21256,12 +21241,6 @@
 /obj/structure/flora/roguegrass/bush,
 /turf/open/floor/rogue/grass,
 /area/rogue/outdoors/town/rockhill)
-"ela" = (
-/obj/structure/fluff/railing/border{
-	dir = 9
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/town/manor/rockhill)
 "ele" = (
 /obj/machinery/light/rogue/oven/west,
 /turf/open/floor/rogue/concrete,
@@ -38276,15 +38255,6 @@
 /obj/machinery/light/rogue/torchholder/l,
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/cell)
-"hKi" = (
-/obj/machinery/light/roguestreet/walllamp{
-	dir = 1
-	},
-/obj/structure/fluff/railing/border{
-	dir = 1
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/town/manor/rockhill)
 "hKk" = (
 /obj/structure/mineral_door/wood/donjon/stone{
 	name = "Armory and Vault";
@@ -68771,10 +68741,6 @@
 	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors)
-"nWL" = (
-/obj/machinery/light/roguestreet/walllamp,
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/town/manor/rockhill)
 "nWQ" = (
 /obj/structure/closet/crate/roguecloset{
 	pixel_x = 6;
@@ -91382,13 +91348,6 @@
 "sId" = (
 /turf/open/floor/rogue/grassred,
 /area/rogue/outdoors/mountains)
-"sIg" = (
-/obj/structure/fluff/railing/border,
-/obj/structure/fluff/railing/border{
-	dir = 1
-	},
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/manor/rockhill)
 "sIj" = (
 /obj/machinery/light/rogue/torchholder/c,
 /turf/open/floor/rogue/cobblerock,
@@ -96539,18 +96498,6 @@
 /obj/structure/fluff/psycross,
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/indoors/dreamer)
-"tMl" = (
-/obj/machinery/light/roguestreet/walllamp{
-	dir = 8
-	},
-/obj/structure/fluff/railing/border{
-	dir = 8
-	},
-/obj/structure/fluff/railing/border{
-	dir = 1
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/town/manor/rockhill)
 "tMm" = (
 /obj/structure/bars/grille,
 /obj/structure/fluff/railing/border{
@@ -101581,12 +101528,6 @@
 /obj/structure/fluff/walldeco/artificerflag,
 /turf/closed/wall/mineral/rogue/craftstone,
 /area/rogue/outdoors/beach/harbor)
-"uQH" = (
-/obj/structure/fluff/railing/border{
-	dir = 5
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/town/manor/rockhill)
 "uQJ" = (
 /turf/open/floor/rogue/tile{
 	icon_state = "glyph2"
@@ -105559,12 +105500,6 @@
 /obj/structure/flora/roguegrass,
 /turf/open/floor/rogue/blocks,
 /area/rogue/outdoors/bogsafe)
-"vDG" = (
-/obj/structure/fluff/railing/border{
-	dir = 8
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/town/manor/rockhill)
 "vDH" = (
 /obj/item/reagent_containers/food/snacks/crow{
 	dir = 8
@@ -106482,12 +106417,6 @@
 "vPr" = (
 /turf/open/floor/rogue/concrete,
 /area/rogue/indoors/town/dwarfin/rockhill)
-"vPw" = (
-/obj/structure/fluff/railing/border{
-	dir = 1
-	},
-/turf/open/floor/rogue/dirt,
-/area/rogue/indoors/town/manor/rockhill)
 "vPA" = (
 /obj/machinery/light/rogue/oven/south,
 /turf/open/floor/rogue/tile{
@@ -110801,15 +110730,6 @@
 "wIQ" = (
 /turf/open/floor/rogue/wood,
 /area/rogue/under/cave)
-"wIU" = (
-/obj/structure/fluff/railing/border{
-	dir = 6
-	},
-/obj/structure/fluff/railing/border{
-	dir = 1
-	},
-/turf/open/floor/rogue/ruinedwood/turned,
-/area/rogue/indoors/town/manor/rockhill)
 "wJd" = (
 /obj/structure/closet/crate/chest{
 	lockid = "mage"
@@ -118659,6 +118579,62 @@
 	},
 /turf/open/floor/rogue/naturalstone,
 /area/rogue/under/cavewet)
+"fet" = (
+/obj/structure/fluff/railing/border/north,
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/town/manor/rockhill)
+"fjS" = (
+/obj/structure/fluff/railing/corner/north_east,
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/town/manor/rockhill)
+"fHA" = (
+/obj/structure/fluff/railing/corner,
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/town/manor/rockhill)
+"gie" = (
+/obj/structure/fluff/railing/border/west,
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/town/manor/rockhill)
+"jTN" = (
+/obj/structure/fluff/railing/border{
+	dir = 6
+	},
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/manor/rockhill)
+"lOW" = (
+/obj/machinery/light/roguestreet/walllamp{
+	dir = 1
+	},
+/obj/structure/fluff/railing/border/north,
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/town/manor/rockhill)
+"quR" = (
+/obj/structure/closet/crate/chest/wicker,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/manor/rockhill)
+"sYc" = (
+/obj/machinery/light/roguestreet/walllamp,
+/obj/structure/closet/crate/chest/old_crate/apothseed,
+/turf/open/floor/rogue/ruinedwood/turned,
+/area/rogue/indoors/town/manor/rockhill)
+"tFK" = (
+/obj/structure/fluff/railing/border/east,
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/town/manor/rockhill)
+"vaR" = (
+/obj/machinery/light/roguestreet/walllamp{
+	dir = 8
+	},
+/obj/structure/fluff/railing/border/west,
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/town/manor/rockhill)
+"xdy" = (
+/obj/machinery/light/roguestreet/walllamp{
+	dir = 4
+	},
+/obj/structure/fluff/railing/border/east,
+/turf/open/floor/rogue/dirt,
+/area/rogue/indoors/town/manor/rockhill)
 
 (1,1,1) = {"
 fyc
@@ -633650,11 +633626,11 @@ iNJ
 ems
 iuL
 wtF
-cud
-bVL
-aDH
-bVL
-uQH
+tFK
+tFK
+xdy
+tFK
+fjS
 scK
 wJo
 sYr
@@ -634082,11 +634058,11 @@ iNJ
 ocu
 bkJ
 wtF
-cud
-wIU
+otI
+jTN
 aJM
 cBS
-vPw
+fet
 scK
 fFj
 fAH
@@ -634514,11 +634490,11 @@ xHp
 iNJ
 nAd
 wtF
-nWL
-sIg
+sYc
+nkJ
 cud
 efN
-vPw
+fet
 scK
 jOv
 fAH
@@ -634946,11 +634922,11 @@ xHp
 iNJ
 lWI
 wtF
-bVL
-sIg
+quR
+nkJ
 cud
 efN
-hKi
+lOW
 scK
 rVm
 fAH
@@ -635382,7 +635358,7 @@ dxv
 nkJ
 cud
 efN
-vPw
+fet
 scK
 aTs
 fAH
@@ -635814,7 +635790,7 @@ saa
 jKS
 lbE
 oQQ
-vPw
+fet
 scK
 yda
 jqg
@@ -636242,11 +636218,11 @@ wjP
 bhr
 uBP
 wtF
-otI
-dxv
-tMl
-vDG
-ela
+gie
+gie
+vaR
+gie
+fHA
 scK
 tdw
 lZY

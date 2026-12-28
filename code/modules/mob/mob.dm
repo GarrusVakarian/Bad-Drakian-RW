@@ -224,12 +224,17 @@ GLOBAL_VAR_INIT(mobids, 1)
 			continue
 		//This entire if/else chain could be in two lines but isn't for readibilties sake.
 		var/msg = message
+		var/heard_message = blind_message
+		if(HAS_TRAIT(M, TRAIT_BLIND_SENSES) && (SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE, src, T, &msg, &heard_message) & COMPONENT_PERCEIVE_HEARD_ONLY))
+			if(heard_message)
+				M.show_message(heard_message, MSG_AUDIBLE)
+			continue
 		if(M.see_invisible < invisibility)//if src is invisible to M
-			msg = blind_message
+			msg = heard_message
 		if(!msg)
 			continue
-		M.show_message(msg, MSG_VISUAL, blind_message, MSG_AUDIBLE, notification = (notification && M.see_invisible >= invisibility) ? notification : null)
-		if(runechat_message && M.can_hear())
+		M.show_message(msg, MSG_VISUAL, heard_message, MSG_AUDIBLE, notification = (notification && M.see_invisible >= invisibility) ? notification : null)
+		if(runechat_message && M.can_see_runechat(src) && M.can_hear())
 			M.create_chat_message(src, raw_message = runechat_message, spans = list("emote"))
 	if(log_seen)
 		log_seen(src, null, hearers, (log_seen_msg ? log_seen_msg : message), log_seen)
@@ -258,7 +263,10 @@ GLOBAL_VAR_INIT(mobids, 1)
 	if(self_message)
 		hearers -= src
 	for(var/mob/M in hearers)
-		M.show_message(message, MSG_AUDIBLE, deaf_message, MSG_VISUAL, allow_unconscious = allow_unconscious)
+		var/heard_message = message
+		if(HAS_TRAIT(M, TRAIT_BLIND_SENSES))
+			SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE, src, &heard_message)
+		M.show_message(heard_message, MSG_AUDIBLE, deaf_message, MSG_VISUAL, allow_unconscious = allow_unconscious)
 		if(runechat_message && M.can_see_runechat(src) && M.can_hear())
 			M.create_chat_message(src, raw_message = runechat_message, spans = list("emote"))
 	if(log_seen)
@@ -515,6 +523,9 @@ GLOBAL_VAR_INIT(mobids, 1)
 
 	if(isturf(A) && !(sight & SEE_TURFS) && !(A in view(client ? client.view : world.view, src)))
 		// shift-click catcher may issue examinate() calls for out-of-sight turfs
+		return
+
+	if(SEND_SIGNAL(src, COMSIG_MOB_PRE_EXAMINATE, A) & COMPONENT_DENY_EXAMINATE)
 		return
 
 	if(is_blind(src))

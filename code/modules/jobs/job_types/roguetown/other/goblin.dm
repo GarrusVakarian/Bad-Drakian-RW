@@ -63,8 +63,7 @@
 		eyes.Insert(H)
 		H.ambushable = FALSE
 		H.underwear = null
-		if(H.charflaw)
-			QDEL_NULL(H.charflaw)
+		H.remove_charflaw()
 		H.update_body()
 		H.faction = list("orcs")
 		H.name = "goblin"
