@@ -245,12 +245,12 @@
 	contains = list(/obj/item/rogueweapon/shovel)
 
 /datum/supply_pack/rogue/tools/golem_upgrades
-	name = "Golem Skill Exhibitor"
+	name = "Construct Skill Exhibitor"
 	cost = 35
 	contains = list(/obj/item/construct_skill_core)
 
 /datum/supply_pack/rogue/tools/golem_upgrades_self_service
-	name = "Golem Skill Exhibitor (Self-Service)"
+	name = "Modified Construct Skill Exhibitor (Self-Service)"
 	cost = 50
 	contains = list(/obj/item/construct_skill_core/blackmarket)
 
