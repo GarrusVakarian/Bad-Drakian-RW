@@ -209,6 +209,7 @@
 			return
 		if(world.time >= user.next_ignored_feint_message)
 			user.next_ignored_feint_message = world.time + 1 SECONDS
+			playsound(user, 'sound/combat/feint.ogg', 100, TRUE)
 			var/message = span_danger("[user] attempts to feint an attack at [L], who pays it no mind!")
 			user.show_message(message, MSG_VISUAL)
 			L.show_message(message, MSG_VISUAL)
