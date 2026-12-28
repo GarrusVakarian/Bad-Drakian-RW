@@ -449,7 +449,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/toggle_ghost_visibility()
 	set category = "-Admin-"
-	set name = "Toggle Ghost Visibility"
+	set name = "Toggle Custom Ghost Visibility"
 	set desc = "Hide or show your custom ghost image without clearing it."
 	if(!check_rights_for(src, R_ADMIN))
 		return
