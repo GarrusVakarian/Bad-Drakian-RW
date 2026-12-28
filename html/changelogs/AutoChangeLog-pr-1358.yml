@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Browse class and villain details, compare subclasses and preview loadout choices before spawning."
