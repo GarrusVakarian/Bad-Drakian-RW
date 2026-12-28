@@ -1,0 +1,15 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "(AlucardHellsingChapel) The Steward can fine Painters, Inkbearers and Maris."
+  - rscadd: "(ophaq) Wet rags with salt, blessed, cursed or bath water. Boil bathwater to purify it."
+  - rscadd: "(Plaguewalker) Adds Volf-Face helmets to Sergeant and four Knight loadouts."
+  - rscadd: "(AlucardHellsingChapel) Leatherworkers can craft five harness and headgear recipes."
+  - balance: "(ophaq) Increases quarterstaff durability and improves defense on iron, steel and blacksteel staves."
+  - rscadd: "(Xander3359) Many Voiced lets you change voice color from the IC tab for 2 QP."
+  - rscadd: "(ariaworld) Chain successful defenses against different attackers with Defend to save stamina and equipment wear."
+  - rscadd: "(WitchLilly) Blind characters can navigate by sound, touch, staff taps and a guide, and learn familiar voices."
+  - map: "(IronDragoon) Adds seeds and storage and rearranges the Neuhill manor rooftop garden."
+  - rscadd: "(vlcsnap-2025-11-28-20h18m12s398) Select the Windy Scarf in your loadout or sew it with cloth and fiber."
+  - rscadd: "(WitchLilly) Adds four Rosa hats, updates court and Aristocrat outfits, gives Huntmasters a Steward keyring and stashes a crown for Heirs."
+  - admin: "(Useroth) Shows unhandled tickets, adds Notes for staff with ban rights, improves PM history and limits media embeds to staff."
