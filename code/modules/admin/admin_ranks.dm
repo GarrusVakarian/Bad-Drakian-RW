@@ -213,7 +213,6 @@ GLOBAL_PROTECT(protected_ranks)
 	GLOB.admin_datums.Cut()
 	for(var/client/C in GLOB.admins)
 		C.remove_admin_verbs()
-		C.hide_admin_ghost()
 		C.holder = null
 	GLOB.admins.Cut()
 	GLOB.protected_admins.Cut()

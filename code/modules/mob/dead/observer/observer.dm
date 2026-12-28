@@ -26,6 +26,7 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 							//Note that this is not a reliable way to determine if admins started as observers, since they change mobs a lot.
 	var/atom/movable/following = null
 	var/fun_verbs = 0
+	var/admin_ghost_image_hidden = FALSE
 	var/image/ghostimage_default = null //this mobs ghost image without accessories and dirs
 	var/image/ghostimage_simple = null //this mob with the simple white ghost sprite
 	var/ghostvision = 1 //is the ghost able to see things humans can't?
@@ -74,18 +75,7 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	draw_icon = TRUE
 
 /mob/dead/observer/admin
-	icon_state = "ghost"
 	hud_type = /datum/hud/adminghost
-
-/mob/dead/observer/admin/Logout()
-	if(invisibility <= SEE_INVISIBLE_LIVING)
-		set_mob_invisibility(INVISIBILITY_OBSERVER)
-	return ..()
-
-// Keep the ghost light in sync when Invisimin hides a revealed ghost, too.
-/mob/dead/observer/admin/set_mob_invisibility(new_invisibility)
-	. = ..()
-	update_ghost_light()
 
 /mob/dead/observer/admin/Login()
 	. = ..()
@@ -99,10 +89,11 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	name = preferred_name
 	real_name = preferred_name
 
-/mob/dead/observer/proc/apply_admin_ghost_image()
+/mob/dead/observer/proc/apply_admin_ghost_image(hide_image = FALSE)
 	if(!client?.holder)
 		return
-	if(client?.prefs?.admin_ghost_icon)
+	admin_ghost_image_hidden = hide_image
+	if(!hide_image && client?.prefs?.admin_ghost_icon)
 		icon = client.prefs.admin_ghost_icon
 		icon_state = ""
 	else
@@ -1305,10 +1296,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 /mob/dead/observer/proc/set_invisibility(value)
 	invisibility = value
-	update_ghost_light()
-
-/mob/dead/observer/proc/update_ghost_light()
-	if(!invisibility)
+	if(!value)
 		set_light(1, 1, 2)
 	else
 		set_light(0, 0, 0)
