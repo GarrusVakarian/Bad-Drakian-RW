@@ -1956,7 +1956,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				return FALSE
 			if(action == "details")
 				if(job.class_setup_examine)
-					job.Topic(null, list("explainjob" = TRUE))
+					job.open_class_preview(user)
 				return FALSE
 			if(SSticker.job_change_locked || !(params["level"] in list(1, 2, 3, 4)))
 				return FALSE

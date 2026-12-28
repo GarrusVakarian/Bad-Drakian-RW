@@ -1,5 +1,6 @@
 /datum/job/roguetown/dragon
 	title = "Dragon"
+	preview_species = /datum/species/dragon
 	flag = DRAGON
 	antag_job = TRUE
 	faction = "Station"
