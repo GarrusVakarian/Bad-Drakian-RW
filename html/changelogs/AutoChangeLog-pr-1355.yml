@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - server: "Icon update logs distinguish heavy workloads, individual tick spikes and tick-budget crossings."
-  - server: "Garbage collection logs show queue timings, tick crossings and round peaks while retaining every slow hard-delete report."
