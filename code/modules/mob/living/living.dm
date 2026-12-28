@@ -1,4 +1,6 @@
 /mob/living
+	/// Only deliberate looks up and down should survive turning, not other remote cameras.
+	var/tmp/turf/vertical_view_target
 	//used by the basic ai controller /datum/ai_behavior/basic_melee_attack to determine how fast a mob can attack
 	var/melee_cooldown = CLICK_CD_MELEE
 	/// Contract-spawned mobs get this set: their heads pay no HEADEATER bounty (the contract reward is the payment)
@@ -2786,6 +2788,7 @@
 	return TRUE
 
 /mob/living/reset_perspective(atom/A)
+	vertical_view_target = null
 	// Release the dance offsets before the caller installs a different viewpoint.
 	if(active_partner_dance?.owns_camera(src))
 		qdel(active_partner_dance)
@@ -3077,6 +3080,7 @@
 	if(!do_after(src, ttime, target = src))
 		return
 	reset_perspective(ceiling)
+	vertical_view_target = ceiling
 	update_cone_show()
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking)) //We stop looking up if we move.
 
@@ -3186,6 +3190,7 @@
 
 	changeNext_move(CLICK_CD_MELEE)
 	reset_perspective(OS)
+	vertical_view_target = OS
 	update_cone_show()
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 
@@ -3204,6 +3209,10 @@
 		client.camera_shake_needs_reset = FALSE
 		client.pixel_x = 0
 		client.pixel_y = 0
+		if(turning && vertical_view_target && client.eye == vertical_view_target && client.perspective == EYE_PERSPECTIVE && isturf(loc))
+			update_sight()
+			update_cone_show()
+			return
 	if(isdullahan(src))
 		var/mob/living/carbon/human/human = src
 		var/obj/item/organ/dullahan_vision/vision = human.getorganslot(ORGAN_SLOT_HUD)
