@@ -962,7 +962,7 @@
 			)
 		if(/datum/outfit/job/roguetown/sergeant/sergeant)
 			return list(
-				"Helmet" = list("Standard", "Snouted"),
+				"Helmet" = list("Standard", "Snouted", "Volf-Face"),
 				"Weapon" = list("Rhomphaia", "Flail & Shield", "Halberd", "Sabre & Crossbow"),
 				"Armor" = list("Brigandine", "Steel Cuirass", "Scalemail"),
 			)
