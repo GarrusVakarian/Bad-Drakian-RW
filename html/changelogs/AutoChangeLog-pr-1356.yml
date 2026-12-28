@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Added a Miracles guide to the Encyclopedia with each god’s traits, blessings, miracles by tier and rune rituals."
+  - qol: "Moved Magic before Enchanting in the Encyclopedia."
