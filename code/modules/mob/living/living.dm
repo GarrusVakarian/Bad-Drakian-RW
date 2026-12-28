@@ -1634,6 +1634,7 @@
 	slurring = 0
 	jitteriness = 0
 	slowdown = 0
+	update_slowdown_modifier()
 	update_mobility()
 	stop_sound_channel(CHANNEL_HEARTBEAT)
 	SEND_SIGNAL(src, COMSIG_LIVING_FULLY_HEALED, admin_revive)

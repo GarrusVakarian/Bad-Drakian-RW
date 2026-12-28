@@ -11,8 +11,13 @@
 			amount = 0
 	slowdown = max(slowdown,amount,0)
 	if(oldslow <= 0 && slowdown > 0)
-		add_movespeed_modifier(MOVESPEED_ID_LIVING_SLOWDOWN_STATUS, update=TRUE, priority=100, multiplicative_slowdown=2, movetypes=GROUND)
-	if(slowdown <= 0)
+		update_slowdown_modifier()
+
+/// Combat and broken conduits share one ground penalty but expire independently.
+/mob/living/proc/update_slowdown_modifier()
+	if(slowdown > 0 || has_status_effect(/datum/status_effect/conduit_slowdown))
+		add_movespeed_modifier(MOVESPEED_ID_LIVING_SLOWDOWN_STATUS, priority = 100, multiplicative_slowdown = 2, movetypes = GROUND)
+	else
 		remove_movespeed_modifier(MOVESPEED_ID_LIVING_SLOWDOWN_STATUS)
 
 
