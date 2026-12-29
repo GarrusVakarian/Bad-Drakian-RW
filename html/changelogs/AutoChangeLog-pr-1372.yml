@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - admin: "Use Toggle Custom Ghost Visibility to hide or show your custom ghost image without clearing it."
-  - admin: "Find all four ghost customization controls under Admin → Special. Clear Ghost is now called Clear Ghost Image."

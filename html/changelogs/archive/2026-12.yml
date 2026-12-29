@@ -2181,3 +2181,10 @@
       ponytails, Msta cuts and Wolfcuts.
   - rscadd: Added Playful Wolfcut, Inari (Layered), Playful (Layered) and Wolfcut
       (Long) to character creation.
+  - admin: Use Toggle Custom Ghost Visibility to hide or show your custom ghost image
+      without clearing it.
+  - admin: "Find all four ghost customization controls under Admin \u2192 Special.\
+      \ Clear Ghost is now called Clear Ghost Image."
+  - qol: You can use Hypnotic Gaze and Hypnotic Presence with your hands tied by rope
+      or chains.
+  - bugfix: Becoming stunned or paralyzed interrupts hypnosis while you channel it.
