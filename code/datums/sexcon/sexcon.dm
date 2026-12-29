@@ -462,12 +462,18 @@
 				feedback["reason"] = own ? "My mouth is obstructed." : "Their mouth is obstructed."
 			if(BODY_ZONE_PRECISE_EARS)
 				feedback["reason"] = own ? "My ears are covered." : "Their ears are covered."
+				if(grabs)
+					feedback["reason"] += " Even a soft grab on the ears bypasses this coverage."
 			if(BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT)
 				feedback["reason"] = own ? "My foot is covered." : "Their foot is covered."
 			if(BODY_ZONE_CHEST)
 				feedback["reason"] = own ? "My chest is covered." : "Their chest is covered."
+				if(grabs)
+					feedback["reason"] += " Even a soft grab on the chest bypasses this coverage."
 			else
 				feedback["reason"] = own ? "My clothing is in the way." : "Their clothing is in the way."
+				if(grabs && location == BODY_ZONE_PRECISE_GROIN)
+					feedback["reason"] += " Even a soft grab on the crotch bypasses this coverage."
 	return result
 
 /datum/sex_controller/proc/finished_check(mob/living/carbon/human/participant = user)
