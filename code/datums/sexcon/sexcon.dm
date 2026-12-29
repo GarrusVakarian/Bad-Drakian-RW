@@ -366,7 +366,7 @@
 	// hey YOU, add the new targeted zone to SEX_ZONE bitfield, and update update_all_accessible_body_zones()/update_current_accessible_body_zones()
 	CRASH("sex_action: attempt to access non-existent bitfield for var body_zone_bitfield [body_zone]")
 
-/datum/sex_action/proc/check_location_accessible(mob/living/carbon/human/user, mob/living/carbon/human/target, location = BODY_ZONE_CHEST, grabs = FALSE)
+/datum/sex_action/proc/check_location_accessible(mob/living/carbon/human/user, mob/living/carbon/human/target, location = BODY_ZONE_CHEST, grabs = FALSE, list/feedback)
 	var/obj/item/bodypart/bodypart = target.get_bodypart(location)
 	var/atom/reach_target = target
 	if(!bodypart && location == BODY_ZONE_PRECISE_MOUTH && isdullahan(target))
@@ -376,6 +376,8 @@
 			bodypart = head
 			reach_target = ismob(head.loc) ? head.loc : head
 	if(!bodypart)
+		if(feedback)
+			feedback["reason"] = "I can't reach that part of the body."
 		return FALSE
 
 	var/self_target = src.solo
@@ -386,8 +388,12 @@
 	if(target.sexcon.freeuse)
 		if(src.ranged_los_action)
 			if(!(reach_target in view(src.ranged_los_distance, user)))
+				if(feedback)
+					feedback["reason"] = "I need a clear view of them within range."
 				return FALSE
 		else if(!user.sexcon.Adjacent_Or_Closet(reach_target))
+			if(feedback)
+				feedback["reason"] = "I need to be closer."
 			return FALSE
 
 		if(!isnull(user_controller.current_action) && user_controller.current_action == src.type)
@@ -398,23 +404,30 @@
 
 		return TRUE
 
-	var/signalargs = list(src, bodypart, self_target)
-	signalargs += args
+	var/signalargs = list(src, bodypart, self_target, user, target, location, grabs)
 
 	var/sigbitflags = SEND_SIGNAL(target, COMSIG_ERP_LOCATION_ACCESSIBLE, signalargs)
 	bodypart = signalargs[ERP_BODYPART]
 
 	if(sigbitflags & SIG_CHECK_FAIL)
+		if(feedback)
+			feedback["reason"] = "I can't reach that part of the body."
 		return FALSE
 
 	if(!bodypart)
+		if(feedback)
+			feedback["reason"] = "I can't reach that part of the body."
 		return FALSE
 
 	if(!(sigbitflags & SKIP_ADJACENCY_CHECK))
 		if(src.ranged_los_action)
 			if(!(reach_target in view(src.ranged_los_distance, user)))
+				if(feedback)
+					feedback["reason"] = "I need a clear view of them within range."
 				return FALSE
 		else if(!user.sexcon.Adjacent_Or_Closet(reach_target))
+			if(feedback)
+				feedback["reason"] = "I need to be closer."
 			return FALSE
 
 	if(!self_target && !isnull(target.buckled) && istype(target.buckled, /obj/structure/bondage/gloryhole)) // gloryhole buckled mobs ignore tile/grab checks
@@ -425,11 +438,15 @@
 		var/same_tile = (get_turf(user) == get_turf(reach_target))
 		var/grab_bypass = (src.aggro_grab_instead_same_tile && user.get_highest_grab_state_on(target) == GRAB_AGGRESSIVE)
 		if(!same_tile && !grab_bypass)
+			if(feedback)
+				feedback["reason"] = aggro_grab_instead_same_tile ? "We need to share a tile, or I need a tight grab on them." : "We need to share a tile."
 			return FALSE
 
 	if(src.require_grab && (user != target || self_target) && !(sigbitflags & SKIP_GRAB_CHECK))
 		var/grabstate = user.get_highest_grab_state_on(target)
 		if((grabstate == null || grabstate < src.required_grab_state))
+			if(feedback)
+				feedback["reason"] = isnull(grabstate) ? "I need to be grabbing them." : "I need a tighter grip on them."
 			return FALSE
 
 	if(!isnull(user_controller.current_action) && user_controller.current_action == src.type) // action is active, update the currently accessible body zones
@@ -438,6 +455,19 @@
 	if(result && user == target && !(location in user_controller.using_zones) && user_controller.current_action == type)
 		user_controller.using_zones += location
 
+	if(!result && feedback)
+		var/own = target == feedback["viewer"]
+		switch(location)
+			if(BODY_ZONE_PRECISE_MOUTH)
+				feedback["reason"] = own ? "My mouth is obstructed." : "Their mouth is obstructed."
+			if(BODY_ZONE_PRECISE_EARS)
+				feedback["reason"] = own ? "My ears are covered." : "Their ears are covered."
+			if(BODY_ZONE_PRECISE_L_FOOT, BODY_ZONE_PRECISE_R_FOOT)
+				feedback["reason"] = own ? "My foot is covered." : "Their foot is covered."
+			if(BODY_ZONE_CHEST)
+				feedback["reason"] = own ? "My chest is covered." : "Their chest is covered."
+			else
+				feedback["reason"] = own ? "My clothing is in the way." : "Their clothing is in the way."
 	return result
 
 /datum/sex_controller/proc/finished_check(mob/living/carbon/human/participant = user)
@@ -2048,6 +2078,8 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	dat += "<a href='?src=[REF(panel)];task=refresh'>Refresh</a></center>"
 	dat += "<div class='sexcon-row'><input type='text' id='sexcon-search' placeholder='Search all actions' oninput='filterActions()' onkeyup='filterActions()'></div><div id='sexcon-actions' class='sexcon-row'>"
 	var/user_is_incapacitated = user.erp_panel_incapacitated()
+	// One scratch list per render. Actions are shared across players, so never store a reason on the action.
+	var/list/feedback = list("viewer" = user)
 	update_partner_panel_access(partner)
 	for(var/action_type in GLOB.sex_actions)
 		var/datum/sex_action/action = SEX_ACTION(action_type)
@@ -2056,13 +2088,18 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(!action.aural_consent_valid(user, partner) || !action.shows_on_menu(user, partner))
 			continue
 		var/link = ""
+		var/tooltip = ""
 		var/datum/sex_controller/running = get_action_panel_for(partner, action_type)
 		if(running && !running.desire_stop)
 			link = "linkOn"
-		else if(!can_perform_action(action_type, user_is_incapacitated, partner))
-			link = "linkOff"
+		else
+			feedback["reason"] = null
+			if(!can_perform_action(action_type, user_is_incapacitated, partner, feedback))
+				link = "linkOff"
+				var/reason = feedback["reason"] || "I can't do this right now."
+				tooltip = " title=\"[html_encode(reason)]\""
 		var/in_category = (panel.action_category & action.category) ? 1 : 0
-		dat += "<div class='sexcon-choice' data-current='[in_category]'><a class='[link]' href='?src=[REF(panel)];task=action;action_type=[action_type]'>[html_encode(action.get_display_name(user, partner))]</a></div>"
+		dat += "<div class='sexcon-choice' data-current='[in_category]'><a class='[link]'[tooltip] href='?src=[REF(panel)];task=action;action_type=[action_type]'>[html_encode(action.get_display_name(user, partner))]</a></div>"
 	dat += "</div><div class='sexcon-row' id='sexcon-empty'>No matching actions.</div>"
 	return dat.Join()
 
@@ -2458,7 +2495,7 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(energy_lost > 0)
 		recipient.energy_add(energy_lost, award_athletics_xp = FALSE, ignore_infinite_stamina = TRUE)
 
-/datum/sex_controller/proc/can_perform_action(action_type, incapacitated, mob/living/carbon/human/action_target = target)
+/datum/sex_controller/proc/can_perform_action(action_type, incapacitated, mob/living/carbon/human/action_target = target, list/feedback)
 	if(!action_type || QDELETED(action_target))
 		return FALSE
 	var/datum/sex_action/action = SEX_ACTION(action_type)
@@ -2467,8 +2504,10 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 	if(!action.aural_consent_valid(user, action_target))
 		return FALSE
 	if(!inherent_perform_check(action_type, incapacitated))
+		if(feedback)
+			feedback["reason"] = "I can't do this in my current condition."
 		return FALSE
-	if(!action.can_perform(user, action_target))
+	if(!action.can_perform(user, action_target, feedback))
 		return FALSE
 	return TRUE
 

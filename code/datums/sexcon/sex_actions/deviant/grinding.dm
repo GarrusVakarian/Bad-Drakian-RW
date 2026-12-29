@@ -4,12 +4,16 @@
 	name = "Grind against them"
 	check_same_tile = FALSE
 
-/datum/sex_action/grind_body/can_perform(mob/living/user, mob/living/target)
+/datum/sex_action/grind_body/can_perform(mob/living/user, mob/living/target, list/feedback)
 	if(!(. = ..()))
 		return FALSE
 	if(!user.sexcon.Adjacent_Or_Closet(target))
+		if(feedback)
+			feedback["reason"] = "I need to be closer."
 		return FALSE
 	if(!target.get_bodypart(check_zone(user.zone_selected)))
+		if(feedback)
+			feedback["reason"] = "I need to select a different body part."
 		return FALSE
 	return TRUE
 
