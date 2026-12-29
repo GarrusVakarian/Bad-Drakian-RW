@@ -24,6 +24,9 @@
 		bd.toggle_modeswitch()
 	else if(pa.Find("right"))
 		bd.mode.change_settings(usr.client)
+		// Build Mode can close while the settings prompt is open.
+		if(QDELETED(src) || QDELETED(bd) || QDELETED(bd.mode))
+			return 1
 	update_icon()
 	return 1
 

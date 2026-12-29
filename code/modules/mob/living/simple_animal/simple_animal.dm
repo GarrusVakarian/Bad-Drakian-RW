@@ -822,6 +822,7 @@ GLOBAL_VAR_INIT(farm_animals, FALSE)
 		//Prevent infinite loops if the mob Destroy() is overridden in such
 		//a manner as to cause a call to death() again
 		del_on_death = FALSE
+		gc_cleanup_path ||= "delete on death"
 		qdel(src)
 	else
 		health = 0

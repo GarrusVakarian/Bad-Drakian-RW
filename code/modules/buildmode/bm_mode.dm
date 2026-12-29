@@ -17,7 +17,9 @@
 /datum/buildmode_mode/Destroy()
 	cornerA = null
 	cornerB = null
-	QDEL_LIST(preview)
+	if(BM.holder && length(preview))
+		BM.holder.images -= preview
+	BM = null
 	preview = null
 	return ..()
 
@@ -64,6 +66,8 @@
 	BM.holder.images += preview
 
 /datum/buildmode_mode/proc/deselect_region()
+	if(QDELETED(src))
+		return
 	BM.holder.images -= preview
 	preview.Cut()
 	cornerA = null

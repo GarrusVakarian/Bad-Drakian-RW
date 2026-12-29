@@ -5,6 +5,9 @@
 	var/no_head_bounty = FALSE
 	/// Marks a mob as belonging to a contract warband; its corpse dusts itself after death.
 	var/contract_spawned = FALSE
+	/// Diagnostic labels only. Never retain a killer, target or body part for the GC log.
+	var/tmp/gc_cleanup_path
+	var/tmp/gc_bodypart_count
 	var/contract_dust_scheduled = FALSE
 	var/zone_selector_hud_dirty = FALSE
 	var/pain_hud_dirty = FALSE
@@ -3368,6 +3371,7 @@
 	contract_dust_scheduled = FALSE
 	if(QDELETED(src) || stat != DEAD) // skip if it was somehow revived in the meantime
 		return
+	gc_cleanup_path = "contract timer"
 	dust()
 
 /mob/living/proc/add_abilities_to_panel()

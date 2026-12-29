@@ -169,8 +169,25 @@
 		if(new_turf.density)
 			break
 	throw_at(target_turf, throw_range, throw_speed)
-	owner = C
+	track_severed_owner(C)
 	return TRUE
+
+/// Keep the owner for effects such as blood on impact, only while the former body exists.
+/obj/item/bodypart/proc/track_severed_owner(mob/living/carbon/former_owner)
+	if(QDELETED(src) || QDELETED(former_owner) || owner)
+		return
+	owner = former_owner
+	if(former_owner != original_owner)
+		RegisterSignal(former_owner, COMSIG_QDELETING, PROC_REF(clear_severed_owner))
+
+/obj/item/bodypart/proc/clear_severed_owner(datum/source)
+	SIGNAL_HANDLER
+	if(owner == source)
+		owner = null
+		severed_owner_deleted = TRUE
+	if(original_owner == source)
+		original_owner = null
+		original_owner_deleted = TRUE
 
 //Admin dismember - bypasses armor checks but otherwise functions like normal dismember
 /obj/item/bodypart/proc/admin_dismember(dam_type = BRUTE, bclass = BCLASS_CUT, mob/living/user, zone_precise = src.body_zone, damage = 0, vorpal = FALSE)
@@ -292,7 +309,7 @@
 		if(new_turf.density)
 			break
 	throw_at(target_turf, throw_range, throw_speed)
-	owner = C
+	track_severed_owner(C)
 	return TRUE
 
 /obj/item/bodypart/chest/dismember(dam_type = BRUTE, bclass = BCLASS_CUT, mob/living/user, zone_precise = src.body_zone, damage = 0, vorpal = FALSE)
@@ -385,6 +402,10 @@
 		qdel(src)
 		return TRUE
 
+	// Regrown limbs can outlive their donor even after being grafted onto another body.
+	// Dullahan heads use their own living connection to the body.
+	if(original_owner == was_owner && !istype(src, /obj/item/bodypart/head/dullahan))
+		RegisterSignal(was_owner, COMSIG_QDELETING, PROC_REF(clear_severed_owner))
 	forceMove(drop_location)
 	return TRUE
 
@@ -579,6 +600,11 @@
 
 /obj/item/bodypart/proc/attach_limb(mob/living/carbon/C, special)
 	moveToNullspace()
+	if(owner && owner != original_owner)
+		UnregisterSignal(owner, COMSIG_QDELETING)
+	if(original_owner == C)
+		UnregisterSignal(C, COMSIG_QDELETING)
+	severed_owner_deleted = FALSE
 	owner = C
 	C.bodyparts += src
 	if(C.bodyparts_by_zone[body_zone])
