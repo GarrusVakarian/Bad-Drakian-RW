@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Ooze Reshape can grow, remove and resize features again. Reset Appearance also restores the Ooze's original anatomy."

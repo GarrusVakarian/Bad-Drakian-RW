@@ -2212,3 +2212,5 @@
       Shield offer.
   - balance: Fortune below 10 can cause critical misses, failed grab and escape attempts,
       and lost holds during wrestling.
+  - bugfix: Ooze Reshape can grow, remove and resize features again. Reset Appearance
+      also restores the Ooze's original anatomy.
