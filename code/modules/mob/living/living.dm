@@ -3210,9 +3210,12 @@
 		client.pixel_x = 0
 		client.pixel_y = 0
 		if(turning && vertical_view_target && client.eye == vertical_view_target && client.perspective == EYE_PERSPECTIVE && isturf(loc))
-			update_sight()
-			update_cone_show()
-			return
+			// Looking down places the camera one floor below the opening.
+			var/turf/opening = vertical_view_target.z > z ? vertical_view_target : GET_TURF_ABOVE(vertical_view_target)
+			if(istransparentturf(opening))
+				update_sight()
+				update_cone_show()
+				return
 	if(isdullahan(src))
 		var/mob/living/carbon/human/human = src
 		var/obj/item/organ/dullahan_vision/vision = human.getorganslot(ORGAN_SLOT_HUD)
