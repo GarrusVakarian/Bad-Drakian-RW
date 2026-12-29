@@ -1011,6 +1011,8 @@
 				previous_pin.cancel_tackle_pin()
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				C.grippedby(src, show_balloon = FALSE, new_grip = O)
+				if(QDELETED(O) || (target != src && pulling != target))
+					return FALSE
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, used_limb)
 			if(signal_result & COMPONENT_CANCEL_GRAB_ATTACK)
 				return FALSE
@@ -1032,6 +1034,8 @@
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
 				target.grippedby(src, show_balloon = FALSE)
+				if(QDELETED(O) || (target != src && pulling != target))
+					return FALSE
 			if(!supress_message)
 				send_pull_message(target, O)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, zone_selected)
@@ -1984,6 +1988,9 @@
 	var/mob/living/L = pulledby
 	if(!L)
 		return TRUE
+	if(!L.compliance && badluck(7))
+		badluckmessage(src, !freeresist)
+		return FALSE
 	var/agg_grab = L.grab_state > GRAB_PASSIVE
 	var/resist_chance = get_grab_resist_chance(L)
 

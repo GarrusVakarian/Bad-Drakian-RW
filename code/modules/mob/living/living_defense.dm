@@ -253,6 +253,9 @@
 	for(var/obj/item/grabbing/G in grabbedby)
 		if(G.chokehold == TRUE)
 			combat_modifier += 0.15
+	if(!instant && !surrendering && !restrained() && !compliance && user.badluck(10))
+		badluckmessage(user)
+		return FALSE
 	var/probby
 	if(!compliance)
 		probby = clamp((((4 + (((user.STASTR - STASTR)/2) + skill_diff)) * 10 + rand(-5, 5)) * combat_modifier), 5, 95)
@@ -271,7 +274,10 @@
 		user.changeNext_move(2 SECONDS)
 		src.Immobilize(1 SECONDS)
 		src.changeNext_move(1 SECONDS)
-		return
+		if(user.badluck(5))
+			badluckmessage(user)
+			user.stop_pulling()
+		return FALSE
 
 	if(!instant)
 		var/sound_to_play = 'sound/foley/grab.ogg'
