@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - spellcheck: "Corrected Expert Forgehand’s description to list Expert as its Mining cap."
+  - spellcheck: "Clarified seven other traits’ skill caps and corrected Trained Miner’s grammar."
