@@ -697,7 +697,7 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_SURVIVAL_EXPERT = span_greentext("I'm experienced with the arts of survival in the wild. Cooking, Fishing, Butchering and Skincrafting can progress to Legendary levels. Sewing can progress to Journeyman levels."),
 	TRAIT_HOMESTEAD_EXPERT = span_greentext("I'm experienced with the arts of homesteading. Farming, Cooking, Fishing, Butchering, Lumberjacking, Masonry and Pottery can progress to Legendary levels. Mining can progress to Expert levels. Sewing and Skincrafting can progress to Journeyman levels. I am also quite savvy at repairing damaged equipment."),
 	TRAIT_SELF_SUSTENANCE = span_greentext("Yils of experience running from the law and living off the land have made me a jack of all trades. All crafting and labor skills can progress to Journeyman levels."),
-	TRAIT_LEGENDARY_MINER = span_greentext("I've been trained in proper mining techniques. My mining skill can advance to Legendary."),
+	TRAIT_LEGENDARY_MINER = span_greentext("I've been trained in proper mining techniques. My mining skill can progress to Legendary."),
 	TRAIT_MARTIAL_PROWESS = span_greentext("I've been trained by a master in the art of combat. Knife-fighting, Sword-fighting, Polearms, Maces, Axes, Whips & Flails, Wrestling, Unarmed and Shields can progress to Legendary."),
 	TRAIT_MASTERFUL_HUNTER = span_greentext("To hunt well is to know the land. I know the watering holes, the feeding grounds and the thickets bent by passing beasts. My Hunting skill can progress to Legendary."),
 	TRAIT_EXPERT_HUNTER = span_greentext("I am a skilled local hunter; my hunting skill can progress to expert levels."),
