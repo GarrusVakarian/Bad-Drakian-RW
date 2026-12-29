@@ -72,6 +72,7 @@
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
 			record_assassin_mark_hit(P.firer)
+			SEND_SIGNAL(src, COMSIG_LIVING_COMPANION_HIT, P.firer)
 		apply_effects(stun = P.stun, knockdown = P.knockdown, unconscious = P.unconscious, slur = P.slur, stutter = P.stutter, eyeblur = P.eyeblur, drowsy = P.drowsy, blocked = armor, stamina = P.stamina, jitter = P.jitter, paralyze = P.paralyze, immobilize = P.immobilize)
 		if(!nodmg)
 			if(P.dismemberment)
@@ -161,6 +162,7 @@
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			if(!nodmg)
 				record_assassin_mark_hit(throwingdatum?.thrower)
+				SEND_SIGNAL(src, COMSIG_LIVING_COMPANION_HIT, throwingdatum?.thrower)
 				if(iscarbon(src))
 					var/obj/item/bodypart/affecting = get_bodypart(zone)
 					if(affecting)
@@ -389,6 +391,11 @@
 		return FALSE
 	if(QDELETED(src) || QDELETED(M))
 		return FALSE
+	if(istype(M, /mob/living/simple_animal/pet/familiar))
+		var/mob/living/simple_animal/pet/familiar/pet = M
+		if(pet.bond_faction || pet.passive_companion)
+			if((pet.companion_enemy != src && pet.companion_enemy?.buckled != src) || !pet.can_fight_companion_enemy(src))
+				return FALSE
 	if(!M.CanReach(src)) // Possible performance hit.
 		return FALSE
 	if(M.incapacitated())

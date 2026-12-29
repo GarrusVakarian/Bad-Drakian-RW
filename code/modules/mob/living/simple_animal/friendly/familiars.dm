@@ -96,18 +96,159 @@
 	duration = -1
 
 /mob/living/simple_animal/pet/familiar/death()
+	companion_enemy = null
+	detour = null
+	following_stairs = null
 	. = ..()
 	emote("deathgasp")
 	if(familiar_summoner)
 		to_chat(familiar_summoner, span_warning("[src.name] has fallen, and your bond dims. Yet in the quiet beyond, a flicker of their essence remains."))
 
 /mob/living/simple_animal/pet/familiar/Destroy()
-	if(familiar_summoner)
-		if(buff_given)
-			familiar_summoner.remove_status_effect(buff_given)
-		if(familiar_summoner.mind)
-			familiar_summoner.mind.RemoveSpell(/obj/effect/proc_holder/spell/self/message_familiar)
+	if(bond_faction)
+		stop_companion()
 	return ..()
+
+// Only Find Familiar's non-player pets use this behavior. No polling for nearby enemies.
+/mob/living/simple_animal/pet/familiar
+	var/passive_companion = FALSE
+	var/turf/guard_location
+	var/mob/living/companion_enemy
+	var/obj/effect/proc_holder/spell/invoked/minion_order/temporary_orders
+	var/datum/mind/ordering_mind
+	var/bond_faction
+	var/next_companion_attack = 0
+	var/next_detour = 0
+	var/list/detour
+
+/mob/living/simple_animal/pet/familiar/proc/start_companion(mob/living/carbon/user)
+	familiar_summoner = user
+	bond_faction = "[user.real_name]_faction"
+	faction |= bond_faction
+	RegisterSignal(user, COMSIG_MOVABLE_USED_STAIRS, PROC_REF(on_leader_stairs))
+	RegisterSignal(user, COMSIG_QDELETING, PROC_REF(on_summoner_lost))
+	RegisterSignal(user, COMSIG_LIVING_COMPANION_HIT, PROC_REF(defend_companion))
+	RegisterSignal(src, COMSIG_LIVING_COMPANION_HIT, PROC_REF(defend_companion))
+	var/obj/effect/proc_holder/spell/invoked/minion_order/existing = user.mind?.get_spell(/obj/effect/proc_holder/spell/invoked/minion_order, specific = TRUE)
+	if(user.mind && (!existing || existing.familiar_only))
+		temporary_orders = existing || new /obj/effect/proc_holder/spell/invoked/minion_order
+		temporary_orders.familiar_only = TRUE
+		ordering_mind = user.mind
+		temporary_orders.companion_count++
+		if(!existing)
+			ordering_mind.AddSpell(temporary_orders)
+	a_intent = new /datum/intent/simple/bite(src)
+	used_intent = a_intent
+
+/mob/living/simple_animal/pet/familiar/proc/on_summoner_lost()
+	SIGNAL_HANDLER
+	stop_companion()
+
+/mob/living/simple_animal/pet/familiar/proc/stop_companion()
+	if(familiar_summoner)
+		UnregisterSignal(familiar_summoner, list(COMSIG_MOVABLE_USED_STAIRS, COMSIG_QDELETING, COMSIG_LIVING_COMPANION_HIT))
+	UnregisterSignal(src, COMSIG_LIVING_COMPANION_HIT)
+	if(!QDELETED(temporary_orders) && temporary_orders.familiar_only)
+		temporary_orders.companion_count--
+		if(!temporary_orders.companion_count)
+			if(!QDELETED(ordering_mind))
+				ordering_mind.spell_list -= temporary_orders
+			qdel(temporary_orders)
+	temporary_orders = null
+	ordering_mind = null
+	detour = null
+	following_stairs = null
+	guard_location = null
+	companion_enemy = null
+	familiar_summoner = null
+	faction -= bond_faction
+	bond_faction = null
+	passive_companion = TRUE
+
+/mob/living/simple_animal/pet/familiar/stair_follow_delay()
+	return 3
+
+/mob/living/simple_animal/pet/familiar/is_following_leader(mob/living/leader)
+	return !mind && leader == familiar_summoner && !guard_location && !companion_enemy && !incapacitated() && (mobility_flags & MOBILITY_MOVE)
+
+/mob/living/simple_animal/pet/familiar/proc/can_fight_companion_enemy(mob/living/enemy)
+	if(client || mind || stat || passive_companion || QDELETED(familiar_summoner) || QDELETED(enemy) || enemy == src || enemy == familiar_summoner || enemy.stat != CONSCIOUS || enemy.incapacitated())
+		return FALSE
+	if(!isturf(enemy.loc) || enemy.z != z || get_dist(src, enemy) > 12 || enemy.invisibility > see_invisible)
+		return FALSE
+	if((bond_faction in enemy.faction) || ("[familiar_summoner.real_name]_faction" in enemy.faction) || get_familiar_summoner(enemy) == familiar_summoner)
+		return FALSE
+	if(issimple(enemy))
+		var/mob/living/simple_animal/animal = enemy
+		if(animal.owner == familiar_summoner)
+			return FALSE
+	return is_in_sight(src, enemy)
+
+/mob/living/simple_animal/pet/familiar/proc/defend_companion(datum/source, mob/living/attacker)
+	SIGNAL_HANDLER
+	if(!isliving(attacker) || client || mind || stat || !isturf(loc) || following_stairs || companion_enemy)
+		return
+	if(can_fight_companion_enemy(attacker))
+		detour = null
+		companion_enemy = attacker
+
+/mob/living/simple_animal/pet/familiar/proc/give_companion_order(order_type, turf/destination, mob/living/enemy)
+	if(client || mind || stat || !familiar_summoner)
+		return FALSE
+	switch(order_type)
+		if("toggle_stance")
+			passive_companion = !passive_companion
+		if("follow")
+			guard_location = null
+		if("goto")
+			guard_location = destination
+		if("attack")
+			if(!can_fight_companion_enemy(enemy))
+				return FALSE
+		else
+			return FALSE
+	detour = null
+	following_stairs = null
+	companion_enemy = order_type == "attack" ? enemy : null
+	return TRUE
+
+/mob/living/simple_animal/pet/familiar/handle_automated_movement()
+	set waitfor = FALSE
+	if(!bond_faction)
+		return ..()
+	if(client || mind || stat || pulledby || buckled || binded || doing || following_stairs || !isturf(loc) || !(mobility_flags & MOBILITY_MOVE) || incapacitated() || QDELETED(familiar_summoner))
+		return
+	var/atom/destination = guard_location || familiar_summoner
+	if(companion_enemy)
+		if(!can_fight_companion_enemy(companion_enemy))
+			companion_enemy = null
+			detour = null
+		else if(Adjacent(companion_enemy))
+			if(!swinging && world.time >= next_companion_attack && !HAS_TRAIT(src, TRAIT_PACIFISM))
+				next_companion_attack = world.time + 2 SECONDS
+				companion_enemy.attack_animal(src)
+			return
+		else
+			destination = companion_enemy
+	if(destination.z != z || (!companion_enemy && !guard_location && get_dist(src, destination) <= 2) || loc == destination)
+		return
+	if(length(detour))
+		var/turf/next = detour[1]
+		if(next && next.z == z && get_dist(src, next) == 1 && next.can_traverse_safely(src) && step(src, get_dir(src, next)))
+			detour?.Cut(1, 2)
+			return
+		detour = null
+	var/direction = get_dir(src, destination)
+	var/turf/direct = get_step(src, direction)
+	if(direct && direct.can_traverse_safely(src) && step(src, direction))
+		return
+	// Only pathfind when blocked, and back off on unreachable destinations.
+	if(world.time < next_detour || get_dist(src, destination) > 24)
+		return
+	next_detour = world.time + 3 SECONDS
+	var/list/path = get_path_to(src, get_turf(destination), TYPE_PROC_REF(/turf, Heuristic_cardinal), 24, 24, guard_location == destination ? 0 : 1, allow_multiz = FALSE)
+	if(length(path) > 1 && destination == (companion_enemy || guard_location || familiar_summoner))
+		detour = path.Copy(2, min(length(path) + 1, 6))
 
 /mob/living/simple_animal/pet/familiar/pondstone_toad
 	familiar_plane = "elemental"

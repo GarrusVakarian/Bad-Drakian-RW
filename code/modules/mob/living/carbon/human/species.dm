@@ -1729,6 +1729,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				target.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			else
 				target.record_assassin_mark_hit(user)
+				SEND_SIGNAL(target, COMSIG_LIVING_COMPANION_HIT, user)
 				if(affecting)
 					affecting.bodypart_attacked_by(kick_bclass, damage, user, selzone, crit_message = TRUE)
 					if(talons)
