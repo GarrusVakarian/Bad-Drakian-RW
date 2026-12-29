@@ -16133,12 +16133,7 @@
 	},
 /area/rogue/outdoors/bograt/above)
 "dhO" = (
-/obj/item/reagent_containers/glass/bucket{
-	anchored = 1
-	},
-/obj/structure/flora/roguegrass/bush/westleach{
-	pixel_y = 13
-	},
+/obj/structure/fluff/clutter/shrub,
 /obj/structure/fluff/walldeco/painting/seraphina{
 	pixel_y = 32
 	},
@@ -38381,12 +38376,7 @@
 /turf/open/floor/rogue/grasspurple,
 /area/rogue/under/dungeon/drowfort)
 "hLE" = (
-/obj/item/reagent_containers/glass/bucket{
-	anchored = 1
-	},
-/obj/structure/flora/roguegrass/bush{
-	pixel_y = 13
-	},
+/obj/structure/fluff/clutter/shrub,
 /obj/machinery/light/rogue/candle/blue/r,
 /turf/open/floor/rogue/churchrough,
 /area/rogue/indoors/town/shop)
@@ -61055,12 +61045,7 @@
 	pixel_x = -8;
 	pixel_y = -1
 	},
-/obj/item/reagent_containers/glass/bucket{
-	anchored = 1
-	},
-/obj/structure/flora/roguegrass/bush{
-	pixel_y = 13
-	},
+/obj/structure/fluff/clutter/shrub,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/manor/rockhill)
 "mrX" = (
@@ -81947,12 +81932,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/tavern)
 "qIu" = (
-/obj/item/reagent_containers/glass/bucket{
-	anchored = 1
-	},
-/obj/structure/flora/roguegrass/bush{
-	pixel_y = 13
-	},
+/obj/structure/fluff/clutter/shrub,
 /obj/structure/fluff/walldeco/church/line{
 	dir = 1
 	},
@@ -84057,12 +84037,7 @@
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town)
 "rgc" = (
-/obj/item/reagent_containers/glass/bucket{
-	anchored = 1
-	},
-/obj/structure/flora/roguegrass/bush{
-	pixel_y = 13
-	},
+/obj/structure/fluff/clutter/shrub,
 /obj/structure/fluff/walldeco/church/line,
 /obj/structure/fluff/walldeco/church/line{
 	dir = 8
@@ -90345,12 +90320,7 @@
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors)
 "sxO" = (
-/obj/item/reagent_containers/glass/bucket{
-	anchored = 1
-	},
-/obj/structure/flora/roguegrass/bush{
-	pixel_y = 13
-	},
+/obj/structure/fluff/clutter/shrub,
 /obj/machinery/light/roguestreet/walllamp{
 	dir = 8
 	},
@@ -95839,12 +95809,7 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/cave)
 "tEG" = (
-/obj/item/reagent_containers/glass/bucket{
-	anchored = 1
-	},
-/obj/structure/flora/roguegrass/bush{
-	pixel_y = 13
-	},
+/obj/structure/fluff/clutter/shrub,
 /turf/open/floor/rogue/ruinedwood{
 	icon_state = "vertw"
 	},
@@ -109707,12 +109672,7 @@
 	dir = 4;
 	pixel_x = 10
 	},
-/obj/item/reagent_containers/glass/bucket{
-	anchored = 1
-	},
-/obj/structure/flora/roguegrass/bush{
-	pixel_y = 13
-	},
+/obj/structure/fluff/clutter/shrub,
 /turf/open/floor/rogue/wood,
 /area/rogue/indoors/town/manor/rockhill)
 "wyT" = (
@@ -117627,18 +117587,13 @@
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors)
 "ycz" = (
-/obj/item/reagent_containers/glass/bucket{
-	anchored = 1
-	},
+/obj/structure/fluff/clutter/shrub,
 /obj/effect/decal/cobbleedge{
 	icon_state = "borderfall";
 	pixel_y = -10
 	},
 /obj/structure/fluff/railing/border{
 	dir = 8
-	},
-/obj/structure/flora/roguegrass/bush/westleach{
-	pixel_y = 13
 	},
 /turf/open/floor/carpet/royalblack,
 /area/rogue/indoors/town/bath)
