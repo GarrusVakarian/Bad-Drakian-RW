@@ -356,6 +356,36 @@
 /obj/item/organ/proc/get_availability(datum/species/owner_species)
 	return TRUE
 
+/// Retint only channels that still match a body color source that changed.
+/obj/item/organ/proc/retint_body_linked_colors(list/old_sources, list/new_sources)
+	var/retinted_palette = get_body_retinted_colors(accessory_colors, old_sources, new_sources)
+	if(retinted_palette != accessory_colors)
+		accessory_colors = retinted_palette
+		update_accessory_colors()
+
+/obj/item/organ/proc/get_body_retinted_colors(palette, list/old_sources, list/new_sources)
+	var/datum/sprite_accessory/style = SPRITE_ACCESSORY(accessory_type)
+	if(!style?.color_keys || !palette)
+		return palette
+	var/list/colors = color_string_to_list(palette)
+	var/palette_changed = FALSE
+	for(var/channel in 1 to min(length(colors), style.color_keys))
+		if(length(style.default_colors) >= channel && !isnull(style.default_colors[channel]))
+			continue
+		var/color_key = length(style.color_key_defaults) >= channel ? style.color_key_defaults[channel] : null
+		color_key ||= style.default_define_for_color_key(channel)
+		var/old_color = old_sources[color_key]
+		var/new_color = new_sources[color_key]
+		if(!old_color || !new_color || old_color == new_color)
+			continue
+		old_color = sanitize_hexcolor(old_color, 6, TRUE)
+		new_color = sanitize_hexcolor(new_color, 6, TRUE)
+		if(old_color == new_color || LOWER_TEXT(colors[channel]) != old_color)
+			continue
+		colors[channel] = new_color
+		palette_changed = TRUE
+	return palette_changed ? color_list_to_string(colors) : palette
+
 /// Sets an accessory type and optionally colors too.
 /obj/item/organ/proc/set_accessory_type(new_accessory_type, colors)
 	accessory_type = new_accessory_type

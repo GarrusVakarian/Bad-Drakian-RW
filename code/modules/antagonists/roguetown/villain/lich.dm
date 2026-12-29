@@ -102,7 +102,7 @@
 	L.cmode_music = 'sound/music/combat_heretic.ogg'
 	L.faction = list("undead")
 
-	L.clear_primary_vice()
+	L.remove_charflaw()
 
 	L.mob_biotypes |= MOB_UNDEAD
 	replace_eyes(L)
@@ -244,7 +244,7 @@
 
 	old_body.mind.transfer_to(new_body)
 
-	new_body.clear_primary_vice()
+	new_body.remove_charflaw()
 
 	new_body.real_name = old_body.name
 	new_body.dna.real_name = old_body.real_name

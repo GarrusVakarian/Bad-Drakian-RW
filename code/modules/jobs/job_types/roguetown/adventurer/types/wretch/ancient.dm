@@ -2,7 +2,7 @@
 	name = "Ancient Champion"
 	tutorial = "In life, you were a mortal warrior shedding blood for Her Majesty, a veteran of countless battles and razings. In death, you have been rewarded with a privilege to serve Her forever more. You awaken once again, wielding blade and arcyne, to complete Her Grandest Work."
 	allowed_sexes = list(MALE, FEMALE)
-	allowed_races = RACES_SHUNNED_UP //Can't be Revenant (because bugs) and can't be Construct (also bugs). You get force-set to Skeleton Human anyway.
+	allowed_races = RACES_SHUNNED_UP
 	outfit = /datum/outfit/job/roguetown/wretch/ancientchampion
 	cmode_music = 'sound/music/combat_ancient.ogg'
 	class_select_category = CLASS_CAT_ACCURSED

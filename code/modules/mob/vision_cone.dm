@@ -106,7 +106,14 @@
 	if(active_twirl_visuals)
 		body_image.vis_contents += active_twirl_visuals
 
+/mob/proc/update_observer_cones()
+	for(var/mob/dead/observer/watcher as anything in observers)
+		if(watcher.observetarget == src)
+			watcher.sync_observed_cone()
+
 /mob/living/update_cone()
+	if(length(observers))
+		update_observer_cones()
 	if(!client)
 		return
 	for(var/hidden_hud in client.hidden_images)
@@ -126,6 +133,18 @@
 	if(pulling && pulling != riding_partner)
 		add_cone_override(pulling)
 
+/mob/living/proc/create_cone_image(atom/movable/target, image_plane)
+	var/image/body_image = image(target, target)
+	body_image.override = (image_plane == GAME_PLANE_FOV_HIDDEN)
+	body_image.plane = image_plane
+	body_image.layer = target.layer
+	body_image.pixel_x = 0
+	body_image.pixel_y = 0
+	body_image.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER|(target.appearance_flags & PIXEL_SCALE)
+	if(target == src)
+		body_image.appearance_flags |= PIXEL_SCALE
+	return body_image
+
 /// Only the normal plane replaces the sprite. The self plane restores the part clipped by the cone.
 /mob/living/proc/add_cone_override(atom/movable/target)
 	var/mob/living/body = isliving(target) ? target : null
@@ -135,15 +154,8 @@
 	var/mob/living/carbon/human/human = ishuman(target) ? target : null
 	var/static/list/cone_planes = list(GAME_PLANE_FOV_HIDDEN, GAME_PLANE_FOV_SELF)
 	for(var/image_plane in cone_planes)
-		var/image/body_image = image(target, target)
-		body_image.override = (image_plane == GAME_PLANE_FOV_HIDDEN)
-		body_image.plane = image_plane
-		body_image.layer = target.layer
-		body_image.pixel_x = 0
-		body_image.pixel_y = 0
-		body_image.appearance_flags = RESET_TRANSFORM|KEEP_TOGETHER
+		var/image/body_image = create_cone_image(target, image_plane)
 		if(target == src)
-			body_image.appearance_flags |= PIXEL_SCALE
 			human?.standardized_sprite?.apply_to_cone(body_image)
 		human?.add_temporary_plump_to_copy(body_image, src)
 		body?.add_twirl_visuals(body_image)
@@ -343,6 +355,7 @@
 	if(hud_used?.fov)
 		hud_used.fov.alpha = 255
 		hud_used.fov_blocker.alpha = 255
+		update_vision_cone()
 
 /mob/proc/hide_cone()
 	if(!client)
@@ -353,6 +366,20 @@
 	if(hud_used?.fov)
 		hud_used.fov.alpha = 0
 		hud_used.fov_blocker.alpha = 0
+		if(length(observers))
+			update_observer_cones()
+
+/mob/living/set_mob_invisibility(new_invisibility)
+	var/previous_invisibility = invisibility
+	. = ..()
+	if(length(observers) && previous_invisibility != invisibility)
+		update_observer_cones()
+
+/mob/living/set_invisibility_expiry(expiry)
+	var/was_hidden = mob_timers[MT_INVISIBILITY] > world.time
+	. = ..()
+	if(length(observers) && was_hidden != (expiry > world.time))
+		update_observer_cones()
 
 /atom/movable/screen/fov_blocker
 	icon = 'icons/mob/vision_cone.dmi'

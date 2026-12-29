@@ -553,6 +553,8 @@ GLOBAL_VAR_INIT(normal_ooc_colour, "#002eb8")
 		return
 	// Flip preference
 	prefs.ghost_protection = !prefs.ghost_protection
+	if(length(mob.observers))
+		mob.update_observer_cones()
 	prefs.save_preferences()
 	to_chat(src, span_notice("Ghost protection is now [prefs.ghost_protection ? "ENABLED (Ghosts can no longer see or orbit you)" : "DISABLED (Ghosts can now see and orbit you)"]."))
 

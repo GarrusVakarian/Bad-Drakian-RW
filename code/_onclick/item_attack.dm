@@ -671,6 +671,7 @@
 /mob/living/proc/animate_hit_flinch(mob/living/attacker)
 	if(QDELETED(src) || QDELETED(attacker) || attacker == src || !isturf(loc))
 		return
+	SEND_SIGNAL(src, COMSIG_LIVING_COMPANION_HIT, attacker)
 	var/direction = get_dir(attacker, src) || attacker.dir
 	var/offset = rand(3, 5)
 	var/dx = (direction & EAST) ? offset : ((direction & WEST) ? -offset : 0)

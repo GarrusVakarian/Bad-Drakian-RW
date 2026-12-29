@@ -1,5 +1,6 @@
 /datum/job/roguetown/goblin
 	title = "Goblin"
+	preview_species = /datum/species/goblin/cave
 	flag = GOBLIN
 	department_flag = SLOP
 	faction = "Station"
@@ -62,7 +63,7 @@
 		eyes.Insert(H)
 		H.ambushable = FALSE
 		H.underwear = null
-		H.clear_primary_vice()
+		H.remove_charflaw()
 		H.update_body()
 		H.faction = list("orcs")
 		H.name = "goblin"

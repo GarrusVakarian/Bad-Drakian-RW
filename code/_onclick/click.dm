@@ -914,7 +914,14 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 /mob/proc/rmb_on(atom/A, params)
 	return
 
+/obj/item/proc/rmb_on_turf(turf/target, mob/user)
+	return FALSE
+
 /mob/proc/RightClickOn(atom/A, params)
+	if(isturf(A))
+		var/obj/item/held_item = get_active_held_item()
+		if(held_item?.rmb_on_turf(A, src))
+			return
 	var/skip_facing = FALSE
 	if(A.Adjacent(src))
 		if(A.loc == src && (A == get_active_held_item()) )

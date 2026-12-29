@@ -159,14 +159,10 @@
 /datum/virtue/background/performer/proc/performer_apply(mob/living/carbon/human/recipient)
 	pick_stashed_instrument(recipient)
 
-// Kept this codebase's version of the old Intellectual virtue (3 languages, +1 INT), rebuilt onto the
-// port's spawn-time prompt: the max_choices/extra_choices machinery only has picker UI and savefile
-// persistence for the virtue/virtuetwo slots, so a background built on it could never have its picks
-// made - it would grant zero languages.
 /datum/virtue/background/linguist
 	name = "Intellectual"
 	desc = "I've spent my life surrounded by various books or sophisticated foreigners, be it through travel or other fortunes beset on my life. I've picked up several tongues and wits, and keep a journal closeby. I can tell people's exact prowess."
-	background_desc = "Maximizes Assess benefits with a bonus of the target's Stats. Allows the choice of 3 languages to learn upon joining. Includes a book crafting kit and seal kit in the stash. +1 INT."
+	background_desc = "Maximizes Assess benefits with a bonus of the target's Stats. Choose 3 free languages in the Languages tab. Unfilled choices are offered on spawn. Includes a book crafting kit and seal kit in the stash. +1 INT."
 	added_traits = list(TRAIT_INTELLECTUAL)
 	added_skills = list(list(/datum/skill/misc/reading, 3, 6))
 	added_stashed_items = list(
@@ -182,9 +178,12 @@
 
 /datum/virtue/background/linguist/apply_to_human(mob/living/carbon/human/recipient)
 	recipient.change_stat(STATKEY_INT, 1)
-	addtimer(CALLBACK(src, PROC_REF(linguist_apply), recipient), 5 SECONDS)
+	var/datum/preferences/prefs = recipient.client?.prefs
+	var/list/preselected = prefs?.get_intellectual_languages()
+	addtimer(CALLBACK(src, PROC_REF(linguist_apply), recipient, preselected), 5 SECONDS)
 
-/datum/virtue/background/linguist/proc/linguist_apply(mob/living/carbon/human/recipient)
+/// Shared by character creation and the spawn picker. Callers must not modify this list.
+/proc/intellectual_language_options()
 	var/static/list/selectable_languages = list(
 		"Elvish" = /datum/language/elvish,
 		"Dwarvish" = /datum/language/dwarvish,
@@ -203,17 +202,33 @@
 		"Abyssal" = /datum/language/abyssal,
 		"Merar" = /datum/language/merar
 	)
+	return selectable_languages
+
+/datum/virtue/background/linguist/proc/linguist_apply(mob/living/carbon/human/recipient, list/preselected)
+	if(QDELETED(recipient))
+		return
+	// Virtues can be applied before the player's client transfers to this body.
+	if(isnull(preselected))
+		preselected = recipient.client?.prefs?.get_intellectual_languages()
+	var/list/selectable_languages = intellectual_language_options()
 	var/list/choices = list()
 	for(var/language_name in selectable_languages)
 		if(recipient.has_language(selectable_languages[language_name]))
 			continue
 		choices[language_name] = selectable_languages[language_name]
 	var/count = 3
-	for(var/i in 1 to 3)
-		if(!length(choices))
-			break
-		var/chosen_language = tgui_input_list(recipient, "Choose your extra spoken language.", "BACKGROUND: [count] LEFT", choices)
-		if(!chosen_language)
+	var/list/pending = list()
+	for(var/language_name in preselected)
+		if(istext(language_name) && choices[language_name])
+			pending |= language_name
+	while(count && length(choices))
+		var/chosen_language
+		if(length(pending))
+			chosen_language = pending[1]
+			pending.Cut(1, 2)
+		else
+			chosen_language = tgui_input_list(recipient, "Choose your extra spoken language.", "BACKGROUND: [count] LEFT", choices)
+		if(QDELETED(recipient) || !choices[chosen_language])
 			break
 		recipient.grant_language(choices[chosen_language])
 		choices -= chosen_language

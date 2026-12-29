@@ -88,14 +88,22 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/proc/on_bath(mob/user)
 	return
 
-/// Transformations discard the legacy primary vice. Drop its aliases without touching other vices.
-/mob/living/carbon/human/proc/clear_primary_vice()
-	if(!charflaw)
-		return
-	vices -= charflaw
-	if(form_preference_vices?[charflaw.type] == charflaw)
-		form_preference_vices -= charflaw.type
-	QDEL_NULL(charflaw)
+/// Removes our main flaw for good, letting it clean up its lasting effects first, such as Blindness taking its senses back.
+/mob/living/carbon/human/proc/remove_charflaw()
+	// Blindness can also occupy a secondary vice slot on BD.
+	var/datum/charflaw/noeyeall/blindness = get_flaw(/datum/charflaw/noeyeall)
+	if(blindness && blindness != charflaw)
+		remove_transformation_vice(blindness)
+	if(charflaw)
+		remove_transformation_vice(charflaw)
+		charflaw = null
+
+/mob/living/carbon/human/proc/remove_transformation_vice(datum/charflaw/vice)
+	vice.on_removal(src)
+	vices -= vice
+	if(form_preference_vices?[vice.type] == vice)
+		form_preference_vices -= vice.type
+	qdel(vice)
 
 /mob/proc/has_flaw(flaw)
 	return
@@ -353,30 +361,48 @@ GLOBAL_LIST_INIT(character_flaws, list(
 
 /datum/charflaw/noeyeall
 	name = "Blindness"
-	desc = "I lost both of my eyes long ago."
+	desc = "Either through tragedy or an unlucky hand dealt at birth, I am completely blind. <br>\
+	<small>I sense only a few paces around me, and hear what I cannot see. I find my way with a staff, a guiding hand, and my fingertips.</small>"
 	point_value = 2
+	/// The blind senses this flaw gave, so they can be taken away again if the flaw is removed.
+	var/datum/weakref/given_senses
 
 /datum/charflaw/noeyeall/on_mob_creation(mob/user)
 	..()
-	if(!ishuman(user))
+	// Preview dummies get every flaw applied, and have no use for a processing component and timers.
+	if(!ishuman(user) || istype(user, /mob/living/carbon/human/dummy))
 		return
-	var/mob/living/carbon/human/H = user
-	var/obj/item/woodstaff = new /obj/item/rogueweapon/woodstaff(get_turf(H))
-	H.put_in_hands(woodstaff, forced = TRUE)
+	var/mob/living/carbon/human/blind_human = user
+	ADD_TRAIT(blind_human, TRAIT_BLIND_NITE_VISION, "[type]")
+	blind_human.refresh_blind_typing_indicators()
+	given_senses = WEAKREF(blind_human.AddComponent(/datum/component/blind_senses))
+	// Neither the player nor the mind is attached yet when flaws apply
+	addtimer(CALLBACK(src, PROC_REF(finish_setup), blind_human), 5 SECONDS)
 
-	if(!H.wear_mask)
-		H.equip_to_slot_or_del(new /obj/item/clothing/glasses/blindfold(H), SLOT_WEAR_MASK)
-	H.overlay_fullscreen("blind_flaw", /atom/movable/screen/fullscreen/impaired, 2)
-	ADD_TRAIT(H, TRAIT_BLIND_NITE_VISION, "[type]")
-	H.update_sight()
-	H.refresh_blind_typing_indicators()
+/**
+ * Once the class is picked, stashes a wooden staff and a blindfold, and gives the player a short reminder of how they get around.
+ *
+ * Both go in the stash rather than on the body, since some classes already start with a staff or a mask of their own.
+ */
+/datum/charflaw/noeyeall/proc/finish_setup(mob/living/carbon/human/blind_human)
+	if(QDELETED(blind_human) || !given_senses?.resolve())
+		return
+	if(blind_human.advsetup)
+		addtimer(CALLBACK(src, PROC_REF(finish_setup), blind_human), 5 SECONDS)
+		return
+	blind_human.mind?.special_items["Wooden Staff"] = /obj/item/rogueweapon/woodstaff
+	blind_human.mind?.special_items["Blindfold"] = /obj/item/clothing/glasses/blindfold
+	to_chat(blind_human, span_info("I am blind. Right-click a staff in hand to tap the way ahead, and there is a wooden one in my stash if I need it. Examining something within reach lets me feel it. Holding someone's hand or arm lets them guide me."))
 
+/// Takes away the blind senses this flaw gave, so the mob can see again.
 /datum/charflaw/noeyeall/on_removal(mob/user)
-	..()
 	REMOVE_TRAIT(user, TRAIT_BLIND_NITE_VISION, "[type]")
-	user.clear_fullscreen("blind_flaw")
-	user.update_sight()
 	user.refresh_blind_typing_indicators()
+	var/datum/component/blind_senses/senses = given_senses?.resolve()
+	if(senses)
+		qdel(senses)
+	given_senses = null
+	return ..()
 
 /datum/charflaw/colorblind
 	name = "Colorblind"
