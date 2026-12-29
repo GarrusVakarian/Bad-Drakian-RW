@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Familiars can now get tired and dream to advance their skills while keeping infinite stamina."
