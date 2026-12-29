@@ -45,6 +45,8 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/horse_mask_ms = 0
 	var/hair_ms = 0
 	var/body_ms = 0
+	var/datum/body_render_times/body_times = new
+	var/datum/body_render_times/active_body_times
 	var/gloves_ms = 0
 	var/shoes_ms = 0
 	var/pants_ms = 0
@@ -75,12 +77,63 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 		'icons/roguetown/clothing/onmob/shirts.dmi',
 		'icons/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi',
 		'icons/roguetown/clothing/onmob/cloaks.dmi',
+		'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/cloaks.dmi',
+		'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/helpers/sleeves_armor.dmi',
 		'icons/effects/blood.dmi',
 	))
 		if(isnull(GLOB.icon_states_cache_lookup[sheet]))
 			compile_icon_states_cache(sheet)
 		CHECK_TICK
+	// Decode the common equine outfit before players join. Let startup yield between
+	// masks, never in the middle of changing a character's overlays.
+	var/obj/item/bodypart/taur/equine/horse = new(null)
+	var/list/outfit = list(
+		'icons/roguetown/clothing/onmob/armor.dmi' = list("cuirass", "gambesonp"),
+		'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi' = list("", "l_gambesonp", "r_gambesonp"),
+		'icons/roguetown/clothing/onmob/belts.dmi' = list("leather"),
+	)
+	for(var/sheet in outfit)
+		for(var/base_state in outfit[sheet])
+			// Default male and female offsets. Other fits use the normal cache miss path.
+			for(var/y_offset in 0 to 1)
+				var/state = (y_offset || !base_state) ? base_state : "[base_state]_f"
+				if(icon_exists(sheet, state))
+					horse.masked_clothing_icon(sheet, state, 0, y_offset)
+				CHECK_TICK
+	qdel(horse)
 	return SS_INIT_SUCCESS
+
+/// Aggregate nested body passes for one synchronous icon update. Keep no atom references.
+/datum/body_render_times
+	var/unchanged = 0
+	var/hits = 0
+	var/misses = 0
+	var/forced = 0
+	var/key_ms = 0
+	var/load_ms = 0
+	var/limbs_ms = 0
+	var/slowest_ms = 0
+	var/slowest_zone
+	var/fitted_ms = 0
+	var/trim_ms = 0
+	var/damage_ms = 0
+
+/datum/body_render_times/proc/reset()
+	unchanged = 0
+	hits = 0
+	misses = 0
+	forced = 0
+	key_ms = 0
+	load_ms = 0
+	limbs_ms = 0
+	slowest_ms = 0
+	slowest_zone = null
+	fitted_ms = 0
+	trim_ms = 0
+	damage_ms = 0
+
+/datum/body_render_times/proc/describe()
+	return "body parts (included): unchanged=[unchanged], hits=[hits], misses=[misses], forced=[forced], key=[key_ms], cache load incl. damage=[load_ms], limbs=[limbs_ms] (slowest [slowest_zone || "none"]=[slowest_ms]), fitted=[fitted_ms], trim=[trim_ms], damage=[damage_ms]"
 
 /// Reused per slot. Only format the breakdown for a slow character.
 /datum/clothing_render_times
@@ -249,6 +302,8 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 		details += "shirt=[shirt_ms] [shirt_times.describe()]"
 	if(flags & PENDING_UPDATE_INV_CLOAK)
 		details += "cloak=[cloak_ms] [cloak_times.describe()]"
+	if(body_times.unchanged || body_times.hits || body_times.misses || body_times.forced)
+		details += body_times.describe()
 	if(horse_cache_hits || horse_cache_misses)
 		details += "mask=[horse_mask_ms] ms (included), hits=[horse_cache_hits], misses=[horse_cache_misses]"
 	if(ishuman(thing))

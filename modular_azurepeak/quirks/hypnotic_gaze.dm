@@ -123,6 +123,8 @@
 /obj/effect/proc_holder/spell/invoked/hypnotic_gaze
 	name = "Hypnotic Gaze"
 	base_action = /datum/action/spell_action/spell/hypnosis
+	// Route bound middle-clicks through the narrow override below.
+	allow_incapacitated_cast = TRUE
 	var/presentation_text
 	var/presentation_style = "Hypnotext"
 	// Spiral: tgstation/tgstation, icons/hud/screen_alert.dmi, state "hypnosis".
@@ -164,6 +166,14 @@
 	trance_caster_text = "Their mind lies open. The next words they hear from you will become a lasting suggestion, remembered until another hypnotic influence releases them."
 	release_target_text = "Your mind clears. The lingering influence releases its hold upon your thoughts."
 	release_caster_text = "You release their mind from its lingering influence."
+
+/mob/living/carbon/human/proc/can_focus_on_hypnosis()
+	var/ignore_cuffs = istype(handcuffed, /obj/item/rope) && !wear_armor?.breakouttime
+	return !incapacitated(ignore_restraints = ignore_cuffs) && !IsSleeping() && !HAS_TRAIT(src, TRAIT_PARALYSIS)
+
+/obj/effect/proc_holder/spell/invoked/hypnotic_gaze/can_cast_while_incapacitated(mob/living/user)
+	var/mob/living/carbon/human/caster = user
+	return istype(caster) && istype(caster.handcuffed, /obj/item/rope) && caster.can_focus_on_hypnosis()
 
 // Keep the preparatory mouse charge at exactly one second.
 /obj/effect/proc_holder/spell/invoked/hypnotic_gaze/get_chargetime()
@@ -273,7 +283,7 @@
 /proc/hypnotic_gaze_can_channel(mob/living/carbon/human/caster, mob/living/carbon/human/target, requires_eye_contact = TRUE)
 	if(!istype(caster) || !istype(target) || QDELETED(caster) || QDELETED(target) || caster == target)
 		return FALSE
-	if(!caster.client || !target.client || !caster.mind || !target.mind || caster.stat != CONSCIOUS || target.stat != CONSCIOUS)
+	if(!caster.client || !target.client || !caster.mind || !target.mind || !caster.can_focus_on_hypnosis() || target.stat != CONSCIOUS)
 		return FALSE
 	if(!hypnosis_content_enabled(caster) || !hypnosis_content_enabled(target))
 		return FALSE

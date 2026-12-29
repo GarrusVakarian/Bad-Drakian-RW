@@ -308,6 +308,7 @@
 			zones = pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_PRECISE_NECK, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 		var/dam_zone = dismembering_strike(M, zones)
 		if(!dam_zone) //Dismemberment successful
+			SEND_SIGNAL(src, COMSIG_LIVING_COMPANION_HIT, M)
 			record_assassin_mark_hit(M)
 			return TRUE
 

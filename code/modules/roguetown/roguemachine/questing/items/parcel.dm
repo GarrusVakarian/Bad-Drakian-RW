@@ -26,6 +26,10 @@
 	invisibility = INVISIBILITY_OBSERVER
 	proximity_monitor = new(src, 5)
 
+/obj/item/parcel/Exited(atom/movable/gone, atom/new_loc)
+	contained_items -= gone
+	return ..()
+
 /obj/item/parcel/HasProximity(mob/nearby)
 	if(!istype(nearby))
 		return
@@ -82,7 +86,10 @@
 		return
 
 	if(do_after(user, 2 SECONDS, target = src))
-		user.transferItemToLoc(I, src)
+		if(QDELETED(src) || length(contained_items) || QDELETED(I))
+			return
+		if(!user.transferItemToLoc(I, src) || QDELETED(I) || I.loc != src)
+			return
 		contained_items += I
 		name = "parcel ([I.name])"
 		desc = "A securely wrapped parcel containing [I.name]."
@@ -116,7 +123,7 @@
 	else
 		to_chat(user, span_notice("You unwrap [src] and tip out the contents."))
 		var/turf/drop_loc = get_turf(user)
-		for(var/obj/item/I as anything in contained_items)
+		for(var/obj/item/I as anything in contained_items.Copy())
 			I.forceMove(drop_loc)
 			I.update_icon()
 	if(quest && !quest.complete)
@@ -178,7 +185,7 @@
 	else
 		to_chat(user, span_notice("You open the [sealed_noun] and tip out the contents."))
 		var/turf/drop_loc = get_turf(user)
-		for(var/obj/item/I as anything in contained_items)
+		for(var/obj/item/I as anything in contained_items.Copy())
 			I.forceMove(drop_loc)
 			I.update_icon()
 	if(quest && !quest.complete)

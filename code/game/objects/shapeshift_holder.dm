@@ -108,6 +108,7 @@
 		var/mob/living/old_shape = shape
 		shape = null
 		if(!QDELETED(old_shape))
+			old_shape.gc_cleanup_path = "shapeshift restore"
 			qdel(old_shape)
 
 	if(!QDELETED(src))

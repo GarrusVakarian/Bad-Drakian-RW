@@ -1,4 +1,5 @@
 /mob/Logout()
+	active_storage?.close(src)
 	if(client)
 		if(client.browser_stat_panel_active && (listed_turf || client.watched_browser_turf))
 			client.clear_browser_listed_turf()
