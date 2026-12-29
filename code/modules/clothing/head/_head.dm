@@ -60,7 +60,9 @@
 /datum/component/storage/concrete/roguetown/hat/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
 	if(!istype(storing) || is_type_in_list(storing, cant_hold))
 		return FALSE
-	if(!(storing.slot_flags & (ITEM_SLOT_HEAD|ITEM_SLOT_MASK|ITEM_SLOT_NECK)) && !istype(storing, /obj/item/legwears))
+	if(!(storing.slot_flags & (ITEM_SLOT_HEAD|ITEM_SLOT_MASK|ITEM_SLOT_NECK)) && !istype(storing, /obj/item/legwears) && !can_attach_gem(storing, storage_click))
+		return FALSE
+	if(istype(storing, /obj/item/roguegem/blood_diamond) && has_attached_gem())
 		return FALSE
 	// any sort of armoured item is forbidden, it's aesthetic only
 	if(storing.armor?.stab > 0 || storing.armor?.blunt > 0)
@@ -238,7 +240,11 @@
 	if(attachment_component)
 		var/datum/component/storage/concrete/roguetown/our_component = GetComponent(attachment_component)
 		if(our_component && length(our_component.item_to_grid_coordinates))
+			var/gem
 			for(var/obj/item/thing as anything in our_component.item_to_grid_coordinates)
+				if(GLOB.cosmetic_gem_states[thing.type])
+					gem = GLOB.cosmetic_gem_states[thing.type]
+					continue
 				if(thing.item_flags & NOT_SHOW_IN_STORAGE)
 					continue
 				//On the head these are drawn by build_layered_stored_icons() instead. Anywhere else there's no hair to sort against.
@@ -251,6 +257,11 @@
 				thing_appearance.pixel_x -= standing.pixel_x
 				thing_appearance.pixel_y -= standing.pixel_y
 				standing.add_overlay(thing_appearance)
+			if(gem && !isinhands && (default_layer == HEAD_LAYER || default_layer == MASK_LAYER))
+				var/position = default_layer == MASK_LAYER ? "mask" : "head"
+				if(istype(src, /obj/item/clothing/head/roguetown/scarf) || (adjust_states == /datum/clothing_adjust_state/pulled_down && is_adjusted()))
+					position = "chest"
+				our_component.add_gem_overlay(standing, gem, position, -standing.layer)
 	return standing
 
 /obj/item/clothing/head/update_damaged_state()

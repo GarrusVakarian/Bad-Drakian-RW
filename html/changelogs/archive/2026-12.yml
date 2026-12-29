@@ -2081,3 +2081,145 @@
   - bugfix: Fixed NPC mining runtimes.
   - bugfix: Fixed hostile animal target tracking.
   - bugfix: Fixed runtimes when planting conjured seeds.
+  - qol: Intellectual languages can now be selected and saved in character creation.
+  - bugfix: Fixed character sprites being clipped by their own vision cone.
+  - bugfix: Revenants no longer spawn dead as Ancient Champions.
+  - bugfix: Revenants no longer lose track of their detached head when preferences
+      are refreshed.
+  - admin: Replaced Give Spell and Remove Spell with a searchable Modify Spells menu.
+  - qol: Existing temporary flavortext now appears in the textbox when editing it.
+  - balance: Humanoid NPCs fight back while grabbed and use smarter escape tactics.
+  - admin: "Fixed the responder\u2019s FLW and SM buttons in mentorhelp replies."
+  - qol: Gnolls, werewolves, and dragons can now check their pelt/scale durability
+      by clicking the heart.
+  - bugfix: Fixed mismatched sprite colors after vampire transformations and mirror
+      recolors.
+  - bugfix: Switching between standard and Hyper breast styles now preserves shared
+      colors.
+  - bugfix: Corrected the default realm to the Duchy of Rockhill.
+  - rscadd: Towner Blacksmiths and Master Blacksmiths can now take an apprentice.
+  - balance: Combat classes can no longer become apprentices.
+  - bugfix: Removed duplicate apprenticeship messages.
+  - bugfix: Fixed missing and lingering typing indicators while riding, carrying or
+      pulling other players.
+  - bugfix: Fixed large character sprites becoming blurry during piggyback rides and
+      grabs.
+  mypingishuge:
+  - qol: You can now twirl greatswords one-handed. Expert Swords prevents fumbles.
+  - bugfix: Fixed the Elven Curveblade trying to switch to a nonexistent alternate
+      grip.
+  - qol: "Shortened the stat panel calendar dates to read \u201CSunhigh: 1 day ago\u201D\
+      \ and \u201CShearing Week: in 6 days\u201D."
+  - bugfix: Reduce milk notifications by preventing refills smaller than one unit
+      during nipple sucking actions.
+  - qol: "Find katars, knuckles, claws and other Unarmed weapons under Weapons \u2192\
+      \ Unarmed at the anvil."
+  - map: Added three fire lance barrels to the Bog Gatehouse chest on Neuhill.
+  - balance: A normal grab reduces bleeding from the grabbed body part by 50%. A tight
+      grip reduces it by 75%.
+  - qol: Grab messages now tell you when pressure slows bleeding.
+  - admin: Admins observing from the lobby can use the After Life skull to return
+      to the lobby.
+  - map: Moved the Earthen Leyline Crystal inside the mines beside the cart rail on
+      Neuhill and Smollhill.
+  - balance: "Tier 1\u20134 leyline rituals summon 50% more creatures on average.\
+      \ Tier 4 bosses bring extra followers."
+  - rscadd: Decorate headwear, armor, shirts, gloves, pants and boots with a pearl
+      or small gemstone through cosmetic storage.
+  - image: Added directional sprites for worn pearls and gemstones.
+2026-12-28:
+  GarrusVakarian:
+  - map: Moved the church on Smollhill to be adjacent to the town square.
+  _Rarity:
+  - qol: Dragons can now operate their lair gate while restrained and fixed Lair Gate's
+      cooldown.
+  - qol: Tinted eyewear, certain hats and held parasols now protect against sun blindness.
+  - balance: Dragon Tail Sweep no longer penetrates armor or deals additional armor
+      damage on its final wave.
+  - rscadd: Dragons can now breathe fire using Raze.
+  - bugfix: Fixed song uploads failing due to long filenames.
+  mypingishuge:
+  - qol: Browse class and villain details, compare subclasses and preview loadout
+      choices before spawning.
+  - rscadd: "Added a Miracles guide to the Encyclopedia with each god\u2019s traits,\
+      \ blessings, miracles by tier and rune rituals."
+  - qol: Moved Magic before Enchanting in the Encyclopedia.
+  - server: Icon update logs distinguish heavy workloads, individual tick spikes and
+      tick-budget crossings.
+  - server: Garbage collection logs show queue timings, tick crossings and round peaks
+      while retaining every slow hard-delete report.
+  - rscadd: (AlucardHellsingChapel) The Steward can fine Painters, Inkbearers and
+      Maris.
+  - rscadd: (ophaq) Wet rags with salt, blessed, cursed or bath water. Boil bathwater
+      to purify it.
+  - rscadd: (Plaguewalker) Adds Volf-Face helmets to Sergeant and four Knight loadouts.
+  - rscadd: (AlucardHellsingChapel) Leatherworkers can craft five harness and headgear
+      recipes.
+  - balance: (ophaq) Increases quarterstaff durability and improves defense on iron,
+      steel and blacksteel staves.
+  - rscadd: (Xander3359) Many Voiced lets you change voice color from the IC tab for
+      2 QP.
+  - rscadd: (ariaworld) Chain successful defenses against different attackers with
+      Defend to save stamina and equipment wear.
+  - rscadd: (WitchLilly) Blind characters can navigate by sound, touch, staff taps
+      and a guide, and learn familiar voices.
+  - map: (IronDragoon) Adds seeds and storage and rearranges the Neuhill manor rooftop
+      garden.
+  - rscadd: (vlcsnap-2025-11-28-20h18m12s398) Select the Windy Scarf in your loadout
+      or sew it with cloth and fiber.
+  - rscadd: (WitchLilly) Adds four Rosa hats, updates court and Aristocrat outfits,
+      gives Huntmasters a Steward keyring and stashes a crown for Heirs.
+  - admin: (Useroth) Shows unhandled tickets, adds Notes for staff with ban rights,
+      improves PM history and limits media embeds to staff.
+2026-12-29:
+  GarrusVakarian:
+  - rscdel: Removed shivering during T1 cold.
+  - map: Fixed the Abyssorite Sanctum on Smollhill.
+  _Rarity:
+  - bugfix: Uploaded song filenames now preserve percent signs and other printable
+      special characters.
+  mypingishuge:
+  - rscadd: Non-sentient familiars follow and defend their summoner. Use Order Minions
+      to recall them, guard a spot, attack or switch to passive.
+  - rscadd: Find Familiar offers a ghost role when the queue is empty. Cast again
+      to invite a ghost to awaken your non-sentient familiar.
+  - rscadd: (L2503452) Added 11 hairstyles from Ratwood, including Spiky and Karsten
+      ponytails, Msta cuts and Wolfcuts.
+  - rscadd: Added Playful Wolfcut, Inari (Layered), Playful (Layered) and Wolfcut
+      (Long) to character creation.
+  - admin: Use Toggle Custom Ghost Visibility to hide or show your custom ghost image
+      without clearing it.
+  - admin: "Find all four ghost customization controls under Admin \u2192 Special.\
+      \ Clear Ghost is now called Clear Ghost Image."
+  - qol: You can use Hypnotic Gaze and Hypnotic Presence with your hands tied by rope
+      or chains.
+  - bugfix: Becoming stunned or paralyzed interrupts hypnosis while you channel it.
+  - bugfix: Blade Burst no longer disappears from your hotbar when a target resists
+      magic.
+  - bugfix: Reduced server hitches from rituals, character cleanup and expired effects.
+  - bugfix: Reduced lag when drawing bloodied weapons and equipping horse taur gear
+      or Azure clothing.
+  - bugfix: Teleport runes stop casting if someone takes an ingredient while you choose
+      a destination.
+  - bugfix: Destroying a severed limb no longer makes the game lose track of its replacement.
+  - bugfix: Turning in a bounty right after killing a player-controlled boss no longer
+      leaves that player stuck in the corpse.
+  - bugfix: Food that spoils or ages inside a parcel stays sealed until you open it.
+  - admin: Closing Build Mode clears previews and cancels pending settings and map
+      generation prompts.
+  - server: Added mob cleanup and body rendering details to slow deletion and icon
+      update logs.
+  - bugfix: Corrected 16 Silverface and Goldface listings, including the Hardened
+      Leather Gorget, Golden Anklets and Hunting Sword.
+  - bugfix: Removed the overpriced duplicate iron breastplate and the duplicate Hoplon
+      Shield offer.
+  - balance: Fortune below 10 can cause critical misses, failed grab and escape attempts,
+      and lost holds during wrestling.
+  - bugfix: Ooze Reshape can grow, remove and resize features again. Reset Appearance
+      also restores the Ooze's original anatomy.
+  - bugfix: Familiars can now get tired and dream to advance their skills while keeping
+      infinite stamina.
+  - spellcheck: "Corrected Expert Forgehand\u2019s description to list Expert as its\
+      \ Mining cap."
+  - spellcheck: "Clarified seven other traits\u2019 skill caps and corrected Trained\
+      \ Miner\u2019s grammar."

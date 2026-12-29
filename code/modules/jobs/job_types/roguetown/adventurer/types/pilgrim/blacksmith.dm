@@ -36,6 +36,11 @@
 		/datum/skill/craft/smelting = SKILL_LEVEL_EXPERT,
 	)
 
+/datum/advclass/blacksmith/post_equip(mob/living/carbon/human/H)
+	..()
+	if(H.job == "Towner" && H.mind && !H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/takeapprentice))
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/takeapprentice)
+
 /datum/outfit/job/roguetown/adventurer/blacksmith/pre_equip(mob/living/carbon/human/H)
 	..()
 	belt = /obj/item/storage/belt/rogue/leather

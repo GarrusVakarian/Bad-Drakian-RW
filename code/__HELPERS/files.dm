@@ -112,7 +112,8 @@
 #define MUSIC_MAX_SIZE (6 * 1024 * 1024)
 #define MUSIC_MAX_LENGTH (15 MINUTES)
 
-/proc/music_upload(mob/user, atom/source, path, max_size = MUSIC_MAX_SIZE)
+/// Returns the stored file and the sanitized original filename for display.
+/proc/music_upload(mob/user, atom/source, directory, max_size = MUSIC_MAX_SIZE)
 	var/ckey = user?.ckey
 	if(!ckey)
 		return
@@ -134,24 +135,15 @@
 	var/filename = "[infile]"
 	filename = copytext(filename, findlasttext(filename, "/") + 1)
 	filename = copytext(filename, findlasttext(filename, "\\") + 1)
-	filename = SANITIZE_FILENAME(filename)
+	for(var/character_index = length_char(filename); character_index > 0; character_index--)
+		switch(text2ascii_char(filename, character_index))
+			if(0 to 31, 127 to 159)
+				filename = splicetext_char(filename, character_index, character_index + 1, "")
 	while(length(filename) && (copytext(filename, 1, 2) == "." || copytext(filename, 1, 2) == " "))
 		filename = copytext(filename, 2)
 
 	if(length(filename) < 5 || LOWER_TEXT(copytext(filename, -4)) != ".ogg")
 		to_chat(user, span_warning("SONG MUST BE AN OGG."))
-		return
-	if(length(filename) > 96)
-		to_chat(user, span_warning("THAT NAME IS TOO LONG."))
-		return
-
-	var/static/list/reserved = list(
-		"con", "prn", "aux", "nul",
-		"com1", "com2", "com3", "com4", "com5", "com6", "com7", "com8", "com9",
-		"lpt1", "lpt2", "lpt3", "lpt4", "lpt5", "lpt6", "lpt7", "lpt8", "lpt9",
-	)
-	if(LOWER_TEXT(copytext(filename, 1, -4)) in reserved)
-		to_chat(user, span_warning("THAT NAME IS NOT ALLOWED."))
 		return
 
 	var/size = length(infile)
@@ -172,7 +164,7 @@
 	var/duration = SSsounds.get_sound_length(scratch)
 	if(duration <= 0)
 		fdel(scratch)
-		message_admins("[ADMIN_LOOKUPFLW(user)] tried to upload [filename] ([size] bytes), which is not playable audio.")
+		message_admins("[ADMIN_LOOKUPFLW(user)] tried to upload [html_encode(filename)] ([size] bytes), which is not playable audio.")
 		log_game("[key_name(user)] tried to upload undecodable audio named [filename] ([size] bytes).")
 		to_chat(user, span_warning("THAT IS NOT A SONG."))
 		return
@@ -184,7 +176,7 @@
 	var/header = file2text(scratch)
 	if(length(header) && copytext(header, 1, 5) != "OggS")
 		fdel(scratch)
-		message_admins("[ADMIN_LOOKUPFLW(user)] tried to upload [filename] ([size] bytes), which is not an Ogg.")
+		message_admins("[ADMIN_LOOKUPFLW(user)] tried to upload [html_encode(filename)] ([size] bytes), which is not an Ogg.")
 		log_game("[key_name(user)] tried to upload a non-Ogg file named [filename] ([size] bytes).")
 		to_chat(user, span_warning("SONG MUST BE AN OGG."))
 		return
@@ -193,16 +185,17 @@
 		fdel(scratch)
 		return
 
-	path ||= "[SONG_UPLOAD_FOLDER][ckey]/[filename]"
+	directory ||= "[SONG_UPLOAD_FOLDER][ckey]"
+	var/path = "[directory]/[GUID()].ogg"
 	if(!fcopy(scratch, path))
 		fdel(scratch)
 		to_chat(user, span_warning("Could not upload song."))
 		return
 	fdel(scratch)
 
-	message_admins("[ADMIN_LOOKUPFLW(user)] uploaded a song [filename], [round(size / (1024 * 1024), 0.01)] MB and [round(duration / (1 SECONDS))] seconds long.")
-	log_game("[key_name(user)] uploaded a music file to [path] ([size] bytes).")
-	return file(path)
+	message_admins("[ADMIN_LOOKUPFLW(user)] uploaded a song [html_encode(filename)], [round(size / (1024 * 1024), 0.01)] MB and [round(duration / (1 SECONDS))] seconds long.")
+	log_game("[key_name(user)] uploaded [filename] to [path] ([size] bytes).")
+	return list("file" = file(path), "filename" = filename)
 
 #undef MUSIC_MAX_SIZE
 #undef MUSIC_MAX_LENGTH

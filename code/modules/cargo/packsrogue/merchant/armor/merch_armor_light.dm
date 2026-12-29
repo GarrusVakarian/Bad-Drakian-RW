@@ -22,7 +22,7 @@
 	contains = list(/obj/item/clothing/gloves/roguetown/cloth)
 
 /datum/supply_pack/rogue/light_armor/leather_gorget
-	name = "Leather Gorget"
+	name = "Hardened Leather Gorget"
 	cost = 20 // Base sellprice of 10
 	contains = list(/obj/item/clothing/neck/roguetown/leather)
 
@@ -32,7 +32,7 @@
 	contains = list(/obj/item/clothing/wrists/roguetown/bracers/leather/heavy)
 
 /datum/supply_pack/rogue/light_armor/heavy_leather_pants
-	name = "Hardened Leather Pants"
+	name = "Hardened Leather Trousers"
 	cost = 30 // Base sellprice of 20
 	contains = list(/obj/item/clothing/under/roguetown/heavy_leather_pants)
 

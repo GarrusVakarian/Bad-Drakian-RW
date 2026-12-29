@@ -42,6 +42,8 @@ SUBSYSTEM_DEF(mouse_entered)
 			continue
 		if(hovering_atom.nomouseover || !hovering_atom.name)
 			continue
+		if(HAS_TRAIT(viewer, TRAIT_BLIND_SENSES) && (SEND_SIGNAL(viewer, COMSIG_MOB_HOVER_NAME_CHECK, hovering_atom) & COMPONENT_HIDE_HOVER_NAME))
+			continue
 		hovering_atom.handle_mouseover(viewer, hover[2], hover[3], hover[4])
 
 /// The pointer event belongs to the body and eye that saw it.

@@ -163,9 +163,7 @@ Months 1 - 3: Spring, 4 - 6: Summer, 7 - 9: Autumn, 10 - 12: Winter
 			else if(end < GLOB.dayspassed)
 				var/since_end = GLOB.dayspassed - end
 				timing = "[since_end] day[since_end == 1 ? "" : "s"] ago"
-				if(event.duration_days > 1)
-					timing = "ended [timing]"
-			titles += "[event.title] — [timing]"
+			titles += "[event.title]: [timing]"
 	return titles
 
 /proc/get_active_calendar_event_titles()

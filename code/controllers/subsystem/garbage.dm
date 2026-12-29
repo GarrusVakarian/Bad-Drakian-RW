@@ -21,8 +21,6 @@ Note that for any of these tools to work `TESTING` must be defined.
 By using these methods of finding references, you can make your life far, far easier when dealing with `qdel()` failures.
 */
 
-#define GC_SLOW_MS 50
-
 SUBSYSTEM_DEF(garbage)
 	name = "Garbage"
 	priority = FIRE_PRIORITY_GARBAGE
@@ -40,6 +38,15 @@ SUBSYSTEM_DEF(garbage)
 	var/totalgcs = 0
 
 	var/slow_hard_deletes = 0
+	var/worst_delete_ms = 0
+	var/worst_delete_type
+	var/worst_slice_ms = 0
+	var/worst_filter_ms = 0
+	var/worst_check_ms = 0
+	var/worst_delete_queue_ms = 0
+	var/gc_crossings = 0
+	var/next_gc_crossing_log = 0
+	var/next_gc_spike_log = 0
 	var/highest_del_time = 0
 	var/highest_del_tickusage = 0
 
@@ -83,6 +90,9 @@ SUBSYSTEM_DEF(garbage)
 	return ..()
 
 /datum/controller/subsystem/garbage/Shutdown()
+	if(GLOB.world_qdel_log)
+		log_qdel("Round summary: [gc_crossings] GC tick crossings, [slow_hard_deletes] slow hard deletes. Longest hard delete: [worst_delete_type || "none"] ([worst_delete_ms] ms). Longest GC slice: [worst_slice_ms] ms (filter pass [worst_filter_ms], reference check pass [worst_check_ms], hard-delete pass [worst_delete_queue_ms] ms).")
+
 	//Adds the del() log to the qdel log file
 	var/list/dellog = list()
 
@@ -110,9 +120,11 @@ SUBSYSTEM_DEF(garbage)
 
 /datum/controller/subsystem/garbage/fire()
 	//the fact that this resets its processing each fire (rather then resume where it left off) is intentional.
-	// Measure one MC slice, without timing each entry or including time spent paused.
+	// Time each HandleQueue call once. The filter pass can finish a deferred Cut from the last slice.
 	var/start_usage = TICK_USAGE
-	var/previous_slow = slow_hard_deletes
+	var/filter_end = start_usage
+	var/check_end
+	var/delete_end
 	var/previous_dels = totaldels
 	var/queue = GC_QUEUE_FILTER
 
@@ -120,19 +132,52 @@ SUBSYSTEM_DEF(garbage)
 		switch (queue)
 			if (GC_QUEUE_FILTER)
 				HandleQueue(GC_QUEUE_FILTER)
+				filter_end = TICK_USAGE
 				queue = GC_QUEUE_FILTER+1
 			if (GC_QUEUE_CHECK)
 				HandleQueue(GC_QUEUE_CHECK)
+				check_end = TICK_USAGE
 				queue = GC_QUEUE_CHECK+1
 			if (GC_QUEUE_HARDDELETE)
 				HandleQueue(GC_QUEUE_HARDDELETE)
+				delete_end = TICK_USAGE
 				if (state == SS_PAUSED) //make us wait again before the next run.
 					state = SS_RUNNING
 				break
 
-	var/elapsed_ms = TICK_USAGE_TO_MS(start_usage)
-	if(elapsed_ms > GC_SLOW_MS && previous_slow == slow_hard_deletes && GLOB.world_qdel_log)
-		log_qdel("Slow GC slice at world [world.time], round [world.time - SSticker?.round_start_time] ds: [elapsed_ms] ms, [totaldels - previous_dels] hard deletes, none over [GC_SLOW_MS] ms.")
+	// A pause skips subsequent queues. Attribute no time to stages that never ran.
+	if(isnull(check_end))
+		check_end = filter_end
+	var/end_usage = isnull(delete_end) ? check_end : delete_end
+	var/usage = end_usage - start_usage
+	var/elapsed_ms = TICK_DELTA_TO_MS(usage)
+	var/crossed = start_usage <= 100 && end_usage > 100
+	if(crossed)
+		gc_crossings++
+
+	// Only throttle slice reports. HardDelete logs every slow deletion independently.
+	var/log_spike = usage > 100 && world.time >= next_gc_spike_log
+	var/log_crossing = crossed && world.time >= next_gc_crossing_log
+	var/can_log = GLOB.world_qdel_log && (log_spike || log_crossing)
+	if(elapsed_ms <= worst_slice_ms && !can_log)
+		return
+
+	var/filter_ms = TICK_DELTA_TO_MS(filter_end - start_usage)
+	var/check_ms = TICK_DELTA_TO_MS(check_end - filter_end)
+	var/delete_ms = TICK_DELTA_TO_MS(end_usage - check_end)
+	if(elapsed_ms > worst_slice_ms)
+		worst_slice_ms = elapsed_ms
+		worst_filter_ms = filter_ms
+		worst_check_ms = check_ms
+		worst_delete_queue_ms = delete_ms
+	if(!can_log)
+		return
+	if(log_spike)
+		next_gc_spike_log = world.time + 10 SECONDS
+	if(log_crossing)
+		next_gc_crossing_log = world.time + 10 SECONDS
+	var/label = usage > 100 ? "TICK SPIKE" : "TICK CROSSING"
+	log_qdel("[label] GC slice at world [world.time], round [world.time - SSticker?.round_start_time] ds: [elapsed_ms] ms (filter pass [filter_ms], reference check pass [check_ms], hard-delete pass [delete_ms] ms, [totaldels - previous_dels] hard deletes). Tick usage [start_usage]% to [end_usage]%[crossed ? " (crossed budget)" : ""].")
 
 /datum/controller/subsystem/garbage/proc/HandleQueue(level = GC_QUEUE_FILTER)
 	if (level == GC_QUEUE_FILTER)
@@ -267,10 +312,15 @@ SUBSYSTEM_DEF(garbage)
 		LAZYADD(trash.extra_details, detail)
 
 	var/queued_at = to_delete.gc_destroyed
-	var/visual_details
+	var/deletion_details
 	if(istype(to_delete, /atom/movable/flick_visual))
 		var/atom/movable/flick_visual/visual = to_delete
-		visual_details = " Source: [visual.visual_source], host: [visual.visual_host_type], icon state: [visual.icon_state], created at world [visual.visual_created_at]."
+		deletion_details = " Source: [visual.visual_source], host: [visual.visual_host_type], icon state: [visual.icon_state], created at world [visual.visual_created_at]."
+	else if(isliving(to_delete))
+		var/mob/living/body = to_delete
+		deletion_details = " Cleanup: [body.gc_cleanup_path || "other"], stat: [body.stat], contract: [body.contract_spawned]."
+		if(!isnull(body.gc_bodypart_count))
+			deletion_details += " Body parts at teardown: [body.gc_bodypart_count]."
 
 	del(to_delete)
 
@@ -281,11 +331,15 @@ SUBSYSTEM_DEF(garbage)
 	trash.hard_deletes++
 	var/elapsed_ms = TICK_DELTA_TO_MS(tick)
 	trash.hard_delete_time += elapsed_ms
-	if(elapsed_ms > GC_SLOW_MS && GLOB.world_qdel_log)
+	if(!worst_delete_type || elapsed_ms > worst_delete_ms)
+		worst_delete_ms = elapsed_ms
+		worst_delete_type = type
+	if(tick > 100)
 		slow_hard_deletes++
+	if(tick > 100 && GLOB.world_qdel_log)
 		// Immediate hard deletes bypass the queues and have a negative destruction marker.
 		var/queue_details = isnum(queued_at) && queued_at >= 0 ? "Queued at world [queued_at] ds ([ticktime - queued_at] ds earlier)." : "No queue timestamp."
-		log_qdel("Slow hard delete at world [ticktime], round [ticktime - SSticker?.round_start_time] ds: [type] took [elapsed_ms] ms. [queue_details][visual_details]")
+		log_qdel("Slow hard delete at world [ticktime], round [ticktime - SSticker?.round_start_time] ds: [type] took [elapsed_ms] ms. [queue_details][deletion_details]")
 
 	if (tick > highest_del_tickusage)
 		highest_del_tickusage = tick
@@ -297,8 +351,6 @@ SUBSYSTEM_DEF(garbage)
 		log_game("Error: [type]([refID]) took longer than 1 second to delete (took [time/(1 SECONDS)] seconds to delete)")
 		message_admins("Error: [type]([refID]) took longer than 1 second to delete (took [time/(1 SECONDS)] seconds to delete).")
 		postpone(time)
-
-#undef GC_SLOW_MS
 
 /datum/controller/subsystem/garbage/proc/InitQueues()
 	if (isnull(queues)) // Only init the queues if they don't already exist, prevents overriding of recovered lists

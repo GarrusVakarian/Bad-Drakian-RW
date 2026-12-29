@@ -164,6 +164,7 @@
 
 	if(dustme)
 		qdel(src)
+		C.gc_cleanup_path = "corpse decay"
 		return C.dust(drop_items=TRUE)
 
 	if(findonerotten)
@@ -201,6 +202,7 @@
 			T.pollute_turf(/datum/pollutant/rot, 5)
 	if(amount > dust_time)
 		qdel(src)
+		L.gc_cleanup_path = "corpse decay"
 		return L.dust(drop_items=TRUE)
 
 /datum/component/rot/simple/hunt

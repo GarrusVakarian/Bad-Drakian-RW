@@ -241,7 +241,7 @@
 
 	return ..()
 
-/mob/living/carbon/human/grippedby(mob/living/user, instant = FALSE, show_balloon = TRUE)
+/mob/living/carbon/human/grippedby(mob/living/user, instant = FALSE, show_balloon = TRUE, obj/item/grabbing/new_grip = null)
 	if(wear_pants)
 		wear_pants.add_fingerprint(user)
 	retaliate(user)
@@ -308,6 +308,7 @@
 			zones = pick(BODY_ZONE_HEAD, BODY_ZONE_CHEST, BODY_ZONE_PRECISE_NECK, BODY_ZONE_PRECISE_L_HAND, BODY_ZONE_PRECISE_R_HAND, BODY_ZONE_L_LEG, BODY_ZONE_R_LEG)
 		var/dam_zone = dismembering_strike(M, zones)
 		if(!dam_zone) //Dismemberment successful
+			SEND_SIGNAL(src, COMSIG_LIVING_COMPANION_HIT, M)
 			record_assassin_mark_hit(M)
 			return TRUE
 
@@ -622,6 +623,19 @@
 		if(!deep_examination)
 			deep_examination = HAS_TRAIT(src, TRAIT_SELF_AWARE)
 		examination += span_notice("Let's see how I am doing.")
+		if(!QDELETED(skin_armor))
+			var/armor_label
+			if(istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/gnoll_armor) \
+				|| istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/skin_armor/werewolf_skin))
+				armor_label = "Pelt"
+			else if(istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/dragon_armor) \
+				|| istype(skin_armor, /obj/item/clothing/suit/roguetown/armor/regenerating/skin/twilight_dragon_skin))
+				armor_label = "Scales"
+			if(armor_label)
+				examination += span_info("<b>[armor_label] durability:</b> [skin_armor.get_true_durability_percent_text()]")
+				if(skin_armor.obj_broken)
+					var/broken_message = armor_label == "Scales" ? "My scales are broken!" : "My pelt is broken!"
+					examination += span_warning(broken_message)
 		if(!stat && !silent)
 			user.visible_message(span_notice("[src] examines [p_them()]self."), \
 				span_notice("I check myself for injuries."))

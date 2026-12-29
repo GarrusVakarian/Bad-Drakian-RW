@@ -101,20 +101,17 @@
 		return TRUE
 	return FALSE
 
-/mob/living/carbon/send_pull_message(mob/living/target)
+/mob/living/carbon/send_pull_message(mob/living/target, obj/item/grabbing/I)
 	var/used_limb = parse_zone(BODY_ZONE_CHEST)
-	var/obj/item/grabbing/I
-	if(active_hand_index == 1)
-		I = r_grab
-	else
-		I = l_grab
 	if(I)
 		used_limb = parse_zone(I.sublimb_grabbed)
 
 	if(used_limb)
-		target.visible_message(span_danger("[src] grabs [target]'s [span_userdanger(used_limb)]."), \
-						span_danger("[src] grabs my [span_userdanger(used_limb)]!"), span_hear("I hear shuffling."), null, src)
-		to_chat(src, span_danger("I grab [target]'s [span_userdanger(used_limb)]."))
+		var/pressure = I && I.grabbed == target && I.slows_bleeding(target, 1) ? ", slowing the bleeding" : ""
+		var/possessive = target == src ? p_their() : "[target]'s"
+		target.visible_message(span_danger("[src] grabs [possessive] [span_userdanger(used_limb)][pressure]."), \
+						target == src ? null : span_danger("[src] grabs my [span_userdanger(used_limb)][pressure]!"), span_hear("I hear shuffling."), null, src)
+		to_chat(src, span_danger("I grab [target == src ? "my" : possessive] [span_userdanger(used_limb)][pressure]."))
 	else
 		target.visible_message(span_danger("[src] grabs [target]."), \
 						span_userdanger("[src] grabs me!"), span_hear("I hear shuffling."), null, src)
@@ -125,26 +122,25 @@
 	if(I && zone_sel)
 		zone_sel.flash_limb(I.sublimb_grabbed, "#d19e13") // grab = orange
 
-/mob/living/carbon/send_grabbed_message(mob/living/carbon/user)
+/mob/living/carbon/send_grabbed_message(mob/living/carbon/user, obj/item/grabbing/I, previous_multiplier)
 	var/used_limb = "chest"
-	var/obj/item/grabbing/I
-	if(user.active_hand_index == 1)
-		I = user.r_grab
-	else
-		I = user.l_grab
 	if(I)
 		used_limb = parse_zone(I.sublimb_grabbed)
 
 	if(HAS_TRAIT(user, TRAIT_NOTIGHTGRABMESSAGE))
 		return
+	var/pressure = ""
+	if(previous_multiplier && I && I.grabbed == src && I.slows_bleeding(src, previous_multiplier))
+		pressure = previous_multiplier == 1 ? ", slowing the bleeding" : ", further slowing the bleeding"
+	var/possessive = user == src ? user.p_their() : "[src]'s"
 	if(HAS_TRAIT(user, TRAIT_PACIFISM))
-		visible_message("<span class='danger'>[user] firmly grips [src]'s [used_limb]!</span>",
-						"<span class='danger'>[user] firmly grips my [used_limb]!</span>", "<span class='hear'>I hear aggressive shuffling!</span>", null, user)
-		to_chat(user, "<span class='danger'>I firmly grip [src]'s [used_limb]!</span>")
+		visible_message("<span class='danger'>[user] firmly grips [possessive] [used_limb][pressure]!</span>",
+						user == src ? null : "<span class='danger'>[user] firmly grips my [used_limb][pressure]!</span>", "<span class='hear'>I hear aggressive shuffling!</span>", null, user)
+		to_chat(user, "<span class='danger'>I firmly grip [user == src ? "my" : possessive] [used_limb][pressure]!</span>")
 	else
-		visible_message("<span class='danger'>[user] tightens [user.p_their()] grip on [src]'s [used_limb]!</span>", \
-						"<span class='danger'>[user] tightens [user.p_their()] grip on my [used_limb]!</span>", "<span class='hear'>I hear aggressive shuffling!</span>", null, user)
-		to_chat(user, "<span class='danger'>I tighten my grip on [src]'s [used_limb]!</span>")
+		visible_message("<span class='danger'>[user] tightens [user.p_their()] grip on [possessive] [used_limb][pressure]!</span>", \
+						user == src ? null : "<span class='danger'>[user] tightens [user.p_their()] grip on my [used_limb][pressure]!</span>", "<span class='hear'>I hear aggressive shuffling!</span>", null, user)
+		to_chat(user, "<span class='danger'>I tighten my grip on [user == src ? "my" : possessive] [used_limb][pressure]!</span>")
 
 /mob/living/carbon/proc/precise_attack_check(zone, obj/item/bodypart/affecting) //for striking eyes, throat, etc
 	if(zone && affecting)

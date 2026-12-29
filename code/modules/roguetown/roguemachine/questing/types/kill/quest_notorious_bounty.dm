@@ -355,7 +355,7 @@
 	if(QDELETED(boss))
 		return
 	if(boss.stat == DEAD)
-		release_dead_boss(boss)
+		boss.finish_bounty_release(WEAKREF(src), boss_name, boss.ckey, boss.timeofdeath)
 		return
 	var/turf/T = get_turf(boss)
 	if(T && leash_origin && (T.z != leash_origin.z || get_dist(T, leash_origin) > NOTORIOUS_BOUNTY_LEASH_RANGE))
@@ -368,22 +368,23 @@
 	if(QDELETED(boss) || !boss.client)
 		return
 	if(gibbed)
-		INVOKE_ASYNC(src, PROC_REF(release_dead_boss), boss)
+		INVOKE_ASYNC(boss, TYPE_PROC_REF(/mob/living, finish_bounty_release), WEAKREF(src), boss_name, boss.ckey, boss.timeofdeath)
 		return
 	to_chat(boss, span_userdanger("Your lyfe and notoriety ends here. Your spirit wists away..."))
-	addtimer(CALLBACK(src, PROC_REF(release_dead_boss), boss), NOTORIOUS_BOUNTY_DEATH_RELEASE)
+	// Turning in the writ destroys the quest, even during the five-second release delay.
+	addtimer(CALLBACK(boss, TYPE_PROC_REF(/mob/living, finish_bounty_release), WEAKREF(src), boss_name, boss.ckey, boss.timeofdeath), NOTORIOUS_BOUNTY_DEATH_RELEASE)
 
-/datum/quest/kill/notorious_bounty/proc/release_dead_boss(mob/living/boss)
-	if(QDELETED(boss))
-		boss = boss_ref?.resolve()
-	if(QDELETED(boss) || !boss.client || boss.stat != DEAD)
+/mob/living/proc/finish_bounty_release(datum/weakref/hunt_ref, hunt_name, original_ckey, death_time)
+	if(QDELETED(src) || !client || stat != DEAD || ckey != original_ckey || timeofdeath != death_time)
 		return
-	UnregisterSignal(boss, COMSIG_LIVING_DEATH)
-	clear_hunter_marks()
-	clear_boss_marker()
-	to_chat(boss, span_warning("You spirit slips free. Watch the last of the hunt, or move to Necra's embrace and dream of a new lyfe."))
-	message_admins("[key_name_admin(boss)] was released from notorious bounty '[boss_name]' after dying to the hunting party")
-	boss.ghostize(FALSE)
+	var/datum/quest/kill/notorious_bounty/hunt = hunt_ref?.resolve()
+	if(hunt)
+		hunt.UnregisterSignal(src, COMSIG_LIVING_DEATH)
+		hunt.clear_hunter_marks()
+		hunt.clear_boss_marker()
+	to_chat(src, span_warning("You spirit slips free. Watch the last of the hunt, or move to Necra's embrace and dream of a new lyfe."))
+	message_admins("[key_name_admin(src)] was released from notorious bounty '[hunt_name]' after dying to the hunting party")
+	ghostize(FALSE)
 
 /datum/quest/kill/notorious_bounty/proc/get_hunting_party()
 	var/list/party = list()

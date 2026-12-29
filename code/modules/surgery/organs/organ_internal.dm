@@ -48,8 +48,8 @@
 	var/organ_dna_type = /datum/organ_dna
 	/// What food typepath should be used when eaten
 	var/food_type = /obj/item/reagent_containers/food/snacks/organ
-	/// Original owner of the organ, the one who had it inside them last
-	var/mob/living/carbon/last_owner = null
+	/// Internal-only organs cannot be moved once inserted.
+	var/ever_inserted = FALSE
 	/// Whether or not this organ should be regenerated at /datum/job/proc/equip() in _job.dm via /mob/living/carbon/proc/apply_organ_stuff()
 	var/should_regenerate = FALSE
 	/// Branded enslavement mark on this organ
@@ -75,7 +75,7 @@
 			qdel(replaced)
 
 	owner = M
-	last_owner = M
+	ever_inserted = TRUE
 	M.internal_organs |= src
 	M.internal_organs_slot[slot] = src
 	moveToNullspace()
@@ -111,7 +111,7 @@
 //	START_PROCESSING(SSobj, src)
 
 /obj/item/organ/forceMove(atom/destination)
-	if((organ_flags & ORGAN_INTERNAL_ONLY) && last_owner)
+	if((organ_flags & ORGAN_INTERNAL_ONLY) && ever_inserted)
 		qdel(src)
 		return
 	..()
@@ -227,7 +227,7 @@
 		// The special flag is important, because otherwise mobs can die
 		// while undergoing transformation into different mobs.
 		Remove(owner, special=TRUE)
-	last_owner = null
+	ever_inserted = FALSE
 	STOP_PROCESSING(SSobj, src)
 	return ..()
 
@@ -355,6 +355,36 @@
 
 /obj/item/organ/proc/get_availability(datum/species/owner_species)
 	return TRUE
+
+/// Retint only channels that still match a body color source that changed.
+/obj/item/organ/proc/retint_body_linked_colors(list/old_sources, list/new_sources)
+	var/retinted_palette = get_body_retinted_colors(accessory_colors, old_sources, new_sources)
+	if(retinted_palette != accessory_colors)
+		accessory_colors = retinted_palette
+		update_accessory_colors()
+
+/obj/item/organ/proc/get_body_retinted_colors(palette, list/old_sources, list/new_sources)
+	var/datum/sprite_accessory/style = SPRITE_ACCESSORY(accessory_type)
+	if(!style?.color_keys || !palette)
+		return palette
+	var/list/colors = color_string_to_list(palette)
+	var/palette_changed = FALSE
+	for(var/channel in 1 to min(length(colors), style.color_keys))
+		if(length(style.default_colors) >= channel && !isnull(style.default_colors[channel]))
+			continue
+		var/color_key = length(style.color_key_defaults) >= channel ? style.color_key_defaults[channel] : null
+		color_key ||= style.default_define_for_color_key(channel)
+		var/old_color = old_sources[color_key]
+		var/new_color = new_sources[color_key]
+		if(!old_color || !new_color || old_color == new_color)
+			continue
+		old_color = sanitize_hexcolor(old_color, 6, TRUE)
+		new_color = sanitize_hexcolor(new_color, 6, TRUE)
+		if(old_color == new_color || LOWER_TEXT(colors[channel]) != old_color)
+			continue
+		colors[channel] = new_color
+		palette_changed = TRUE
+	return palette_changed ? color_list_to_string(colors) : palette
 
 /// Sets an accessory type and optionally colors too.
 /obj/item/organ/proc/set_accessory_type(new_accessory_type, colors)

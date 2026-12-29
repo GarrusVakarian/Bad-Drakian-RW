@@ -56,6 +56,9 @@
 	anvilrepair = /datum/skill/craft/armorsmithing
 	var/lensmoved = FALSE
 
+/obj/item/clothing/mask/rogue/spectacles/inq/protects_from_sun_blindness()
+	return !lensmoved || ..()
+
 /obj/item/clothing/mask/rogue/spectacles/inq/spawnpair
 	lensmoved = TRUE
 
@@ -148,6 +151,7 @@
 
 /obj/item/clothing/mask/rogue/spectacles/goggles
 	name = "sand goggles"
+	shades_eyes = TRUE
 	icon_state = "goggles_sandstorm"
 	desc = "A set of goggles of an older design, made to protect the wearer from sandstorms."
 	max_integrity = 35
@@ -1050,6 +1054,7 @@
 
 /obj/item/clothing/mask/rogue/spectacles/sglasses
 	name = "smokey onyxa spectacles"
+	shades_eyes = TRUE
 	desc = "Death has come to your little town, Sheriff. Now, you can either ignore it, or you can help me to stop it."
 	icon_state = "sglasses"
 	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/masks.dmi'

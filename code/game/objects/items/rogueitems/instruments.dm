@@ -369,23 +369,30 @@ GLOBAL_LIST_EMPTY(instrument_band_lobbies)
 					say("NOT YET!")
 					return
 				playsound(loc, 'sound/misc/beep.ogg', 100, FALSE, -1)
-				var/newfile = music_upload(user, src)
-				if(!newfile)
+				var/list/upload = music_upload(user, src)
+				if(!upload)
 					return
 				if(playing || !(src in user.held_items) && !(not_held) || user.get_inactive_held_item() && !can_play_with_occupied_offhand)
 					return
 
 				lastfilechange = world.time
-				curfile = newfile
+				curfile = upload["file"]
 
-				var/path = "[curfile]"
 				var/entry = input(user, "Name your song:", "Song Name") as text|null
 				if(QDELETED(src))
 					return
 				var/songname = strip_html(entry, MAX_NAME_LEN)
 				if(!songname || songname == "Upload New Song")
-					songname = copytext(path, findlasttext(path, "/") + 1)
-				song_list[songname] = newfile
+					var/default_name = upload["filename"]
+					var/const/max_label_length = 96
+					if(length_char(default_name) > max_label_length)
+						var/suffix = "...[copytext(default_name, -4)]"
+						default_name = copytext_char(default_name, 1, max_label_length - length(suffix) + 1) + suffix
+					songname = default_name
+					var/duplicate = 2
+					while(songname in song_list)
+						songname = "[default_name] ([duplicate++])"
+				song_list[songname] = upload["file"]
 				return
 			curfile = song_list[choice]
 			last_played = choice

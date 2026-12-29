@@ -58,8 +58,12 @@ would spawn and follow the beaker, even if it is carried or thrown.
 	var/steps_amt = pick(1,2,3)
 	for(var/j in 1 to steps_amt)
 		sleep(5)
+		// Keep the spread's accounting timer even if the particle expired mid-flight.
+		if(QDELETED(E))
+			break
 		step(E,direction)
-	addtimer(CALLBACK(src, PROC_REF(decrement_total_effect)), 20)
+	if(!QDELETED(src))
+		addtimer(CALLBACK(src, PROC_REF(decrement_total_effect)), 20)
 
 /datum/effect_system/proc/decrement_total_effect()
 	total_effects--

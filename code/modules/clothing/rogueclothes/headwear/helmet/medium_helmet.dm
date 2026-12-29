@@ -780,6 +780,7 @@
 
 /obj/item/clothing/head/roguetown/helmet/kettle/jingasa
 	name = "jingasa"
+	shades_eyes = TRUE
 	desc = "A steel-reinforced conical hat with a decorative rim of fabric. It protects the head and ears as much as it shields the eyes from the sun."
 	icon_state = "kazengunmedhelm"
 	item_state = "kazengunmedhelm"
@@ -942,6 +943,11 @@
 	edelay_type = 1
 	toggle_icon_state = TRUE
 	max_integrity = 200
+
+// Warden hood without the warden name, for the Huntmaster
+/obj/item/clothing/head/roguetown/roguehood/warden/huntmaster
+	name = "huntmaster's hood"
+	desc = "A hunter's leather hood with two linen layers, sewn loose and deep to shade the eyes on long hunts."
 
 /obj/item/clothing/head/roguetown/roguehood/warden/antler
 	name = "warden's antlered hood"

@@ -5,6 +5,8 @@ have ways of interacting with a specific atom and control it. They posses a blac
 /datum/ai_controller
 	///The atom this controller is controlling
 	var/atom/pawn
+	/// The last registered floor can differ from the pawn's turf during removal.
+	var/registered_z
 	/**
 	 * This is a list of variables the AI uses and can be mutated by actions.
 	 *
@@ -154,8 +156,7 @@ have ways of interacting with a specific atom and control it. They posses a blac
 	pawn.ai_controller = src
 
 	var/turf/pawn_turf = get_turf(pawn)
-	if(pawn_turf)
-		GLOB.ai_controllers_by_zlevel[pawn_turf.z] += src
+	register_z_level(pawn_turf?.z)
 
 	if(!continue_processing_when_client && istype(new_pawn, /mob))
 		var/mob/possible_client_holder = new_pawn
@@ -264,18 +265,26 @@ have ways of interacting with a specific atom and control it. They posses a blac
 	var/turf/pawn_turf = get_turf(mob_pawn)
 	to_chat(world, "[pawn_turf]")
 
+/// A player can move the pawn between floors with AI disabled. Returning from
+/// nullspace can also send a transition with no old floor.
+/datum/ai_controller/proc/register_z_level(new_z)
+	if(registered_z == new_z)
+		return
+	if(registered_z)
+		GLOB.ai_controllers_by_zlevel[registered_z] -= src
+	registered_z = new_z
+	if(registered_z)
+		GLOB.ai_controllers_by_zlevel[registered_z] += src
+
 ///Called when the AI controller pawn changes z levels, we check if there's any clients on the new one and wake up the AI if there is.
 /datum/ai_controller/proc/on_changed_z_level(atom/source, old_z, new_z, same_z_layer, notify_contents)
 	SIGNAL_HANDLER
+	register_z_level(new_z)
 	if (ismob(pawn))
 		var/mob/mob_pawn = pawn
 		if((mob_pawn?.client && !continue_processing_when_client))
 			return
-	if(old_z)
-		GLOB.ai_controllers_by_zlevel[old_z] -= src
-
 	if(new_z)
-		GLOB.ai_controllers_by_zlevel[new_z] += src
 		var/new_level_clients = SSmobs.clients_by_zlevel[new_z].len
 		if(new_level_clients)
 			set_ai_status(AI_STATUS_IDLE)
@@ -286,10 +295,8 @@ have ways of interacting with a specific atom and control it. They posses a blac
 
 ///Proc for deinitializing the pawn to the old controller
 /datum/ai_controller/proc/UnpossessPawn(destroy)
-	UnregisterSignal(pawn, list(COMSIG_MOVABLE_Z_CHANGED, COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT, COMSIG_MOB_STATCHANGE))
-	var/turf/pawn_turf = get_turf(pawn)
-	if(pawn_turf)
-		GLOB.ai_controllers_by_zlevel[pawn_turf.z] -= src
+	UnregisterSignal(pawn, list(COMSIG_MOVABLE_MOVED, COMSIG_MOVABLE_Z_CHANGED, COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT, COMSIG_MOB_STATCHANGE))
+	register_z_level(null)
 	if(ai_status)
 		GLOB.ai_controllers_by_status[ai_status] -= src
 	pawn.ai_controller = null

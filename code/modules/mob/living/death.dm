@@ -7,6 +7,7 @@ GLOBAL_LIST_EMPTY(character_spawn_generations)
 		GLOB.character_spawn_generations[player_ckey] = (GLOB.character_spawn_generations[player_ckey] || 0) + 1
 
 /mob/living/gib(no_brain, no_organs, no_bodyparts)
+	gc_cleanup_path = "gib"
 	var/prev_lying = lying
 	if(stat != DEAD)
 		death(TRUE)
@@ -49,6 +50,7 @@ GLOBAL_LIST_EMPTY(character_spawn_generations)
 #define DUST_ANIMATION_TIME 1.3 SECONDS
 
 /mob/living/dust(just_ash, drop_items, force)
+	gc_cleanup_path ||= "dust"
 	death(TRUE)
 
 	// Several simple animals delete themselves inside death(). Everything below schedules against

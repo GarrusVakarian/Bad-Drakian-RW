@@ -19,7 +19,7 @@
 				)
 
 /datum/supply_pack/rogue/iron_weapons/messer
-	name = "Messer"
+	name = "Hunting Sword"
 	cost = 25 // 1 Iron Ingot
 	contains = list(
 					/obj/item/rogueweapon/sword/short/messer/iron,
@@ -82,7 +82,7 @@
 				)
 
 /datum/supply_pack/rogue/iron_weapons/greatflail
-	name = "Greatflail"
+	name = "Militia Thresher"
 	cost = 45 // 2 ingots 1 log
 	contains = list(
 					/obj/item/rogueweapon/flail/peasantwarflail,

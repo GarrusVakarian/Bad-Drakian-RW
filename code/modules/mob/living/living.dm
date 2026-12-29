@@ -5,6 +5,9 @@
 	var/no_head_bounty = FALSE
 	/// Marks a mob as belonging to a contract warband; its corpse dusts itself after death.
 	var/contract_spawned = FALSE
+	/// Diagnostic labels only. Never retain a killer, target or body part for the GC log.
+	var/tmp/gc_cleanup_path
+	var/tmp/gc_bodypart_count
 	var/contract_dust_scheduled = FALSE
 	var/zone_selector_hud_dirty = FALSE
 	var/pain_hud_dirty = FALSE
@@ -998,7 +1001,8 @@
 			if(BP)
 				C.update_hud_hand_slot(BP.held_index)
 				C.mark_zone_selector_hud_dirty()
-			put_in_hands(O)
+			if(!put_in_hands(O) || QDELETED(O))
+				return FALSE
 			O.update_hands(src)
 			new_grab = O
 			if(replacing_pin)
@@ -1009,10 +1013,9 @@
 				update_pull_hud_icon()
 				previous_pin.cancel_tackle_pin()
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
-				supress_message = TRUE
-				C.grippedby(src, show_balloon = FALSE)
-			if(!supress_message)
-				send_pull_message(target)
+				C.grippedby(src, show_balloon = FALSE, new_grip = O)
+				if(QDELETED(O) || (target != src && pulling != target))
+					return FALSE
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, used_limb)
 			if(signal_result & COMPONENT_CANCEL_GRAB_ATTACK)
 				return FALSE
@@ -1034,8 +1037,10 @@
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
 				target.grippedby(src, show_balloon = FALSE)
+				if(QDELETED(O) || (target != src && pulling != target))
+					return FALSE
 			if(!supress_message)
-				send_pull_message(target)
+				send_pull_message(target, O)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, zone_selected)
 			if(signal_result & COMPONENT_CANCEL_GRAB_ATTACK)
 				return FALSE
@@ -1067,9 +1072,15 @@
 			if(M.cmode && M.stat == CONSCIOUS && !M.restrained(ignore_grab = TRUE))
 				if(M.get_skill_level(/datum/skill/combat/wrestling) >= 5 || src.get_skill_level(/datum/skill/combat/wrestling) <= 3)
 					M.resist_grab(freeresist = TRUE) //Automatically attempt to break a passive grab if defender's combat mode is on. Anti-grabspam measure.
-		// Wait for the free resist before counting a grab as successful.
-		if((M.mid_climb || M.buckled) && M != src && !QDELETED(new_grab) && new_grab.grabbed == M && (new_grab in held_items))
-			M.interrupt_climb()
+		// Wait for the free resist before reporting pressure or interrupting a climb.
+		if(!QDELETED(new_grab) && new_grab.grabbed == M && (new_grab in held_items))
+			if(iscarbon(M) && !supress_message)
+				if(new_grab.grab_state >= GRAB_AGGRESSIVE)
+					M.send_grabbed_message(src, new_grab, 1)
+				else
+					send_pull_message(M, new_grab)
+			if((M.mid_climb || M.buckled) && M != src)
+				M.interrupt_climb()
 	if(!QDELETED(new_grab))
 		new_grab.show_grab_balloon()
 
@@ -1083,7 +1094,7 @@
 			return TRUE
 	return FALSE
 
-/mob/living/proc/send_pull_message(mob/living/target)
+/mob/living/proc/send_pull_message(mob/living/target, obj/item/grabbing/I)
 	target.visible_message(span_warning("[src] grabs [target]."), \
 					span_warning("[src] grabs me."), span_hear("I hear shuffling."), null, src)
 	to_chat(src, span_info("I grab [target]."))
@@ -1927,14 +1938,10 @@
 /mob/proc/resist_grab(moving_resist)
 	return TRUE //returning 0 means we successfully broke free
 
-/mob/living/resist_grab(moving_resist, freeresist = FALSE)
-	. = TRUE
-
+/// Chance in percent, shared by the resist roll and NPC combat decisions.
+/mob/living/proc/get_grab_resist_chance(mob/living/L)
 	var/wrestling_diff = 0
 	var/resist_chance = 55
-	var/mob/living/L = pulledby
-	if(!L)
-		return TRUE
 	var/combat_modifier = 1
 	var/agg_grab = FALSE
 
@@ -1977,6 +1984,18 @@
 
 	if(L.compliance)
 		resist_chance = 100
+
+	return resist_chance
+
+/mob/living/resist_grab(moving_resist, freeresist = FALSE)
+	var/mob/living/L = pulledby
+	if(!L)
+		return TRUE
+	if(!L.compliance && badluck(7))
+		badluckmessage(src, !freeresist)
+		return FALSE
+	var/agg_grab = L.grab_state > GRAB_PASSIVE
+	var/resist_chance = get_grab_resist_chance(L)
 
 	if(moving_resist && client) //we resisted by trying to move
 		client.move_delay = world.time + 20
@@ -3014,6 +3033,13 @@
 	I.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	flick_overlay(I, list(C), 30)
 
+/// Returns TRUE and scolds the mob if it is blind and trying to look somewhere it cannot sense, which would let it peek past the darkness.
+/mob/living/proc/blind_cannot_look()
+	if(!HAS_TRAIT(src, TRAIT_BLIND_SENSES))
+		return FALSE
+	to_chat(src, span_warning("Why would I try? That's silly, I'm blind!"))
+	return TRUE
+
 /mob/proc/look_up()
 	return
 
@@ -3030,10 +3056,10 @@
 	if(m_intent != MOVE_INTENT_SNEAK)
 		visible_message(span_info("[src] looks up."))
 	var/turf/ceiling = get_step_multiz(src, UP)
-	var/turf/T = get_turf(src)
+	var/turf/own_turf = get_turf(src)
 	var/datum/controller/subsystem/ParticleWeather/PW = SSParticleWeather //used so we can see what's the weather outside
 	if(!ceiling) //We are at the highest z-level.
-		if(T.can_see_sky())
+		if(own_turf.can_see_sky())
 			if(PW.runningWeather)
 				to_chat(src, span_warning("[PW.runningWeather.warning_message]"))
 				return
@@ -3044,10 +3070,13 @@
 		to_chat(src, span_warning("A ceiling above my head."))
 		return
 
-	if(T.can_see_sky())
+	if(own_turf.can_see_sky())
 		if(PW.runningWeather)
 			to_chat(src, span_warning("[PW.runningWeather.warning_message]"))
 		do_time_change()
+
+	if(blind_cannot_look())
+		return
 
 	var/ttime = 10
 	if(STAPER > 5)
@@ -3061,7 +3090,7 @@
 	update_cone_show()
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking)) //We stop looking up if we move.
 
-/mob/living/proc/look_further(turf/T)
+/mob/living/proc/look_further(turf/target_turf)
 
 	if(client.perspective != MOB_PERSPECTIVE)
 		stop_looking()
@@ -3071,13 +3100,15 @@
 		return
 	if(!can_look_up())
 		return
-	if(!istype(T))
+	if(!istype(target_turf))
+		return
+	if(blind_cannot_look())
 		return
 	changeNext_move(CLICK_CD_MELEE)
 
-	var/_x = T.x-loc.x
-	var/_y = T.y-loc.y
-	var/dist = get_dist(src, T)
+	var/_x = target_turf.x-loc.x
+	var/_y = target_turf.y-loc.y
+	var/dist = get_dist(src, target_turf)
 	var/message = span_info("[src] looks into the distance.")
 	if(dist > 7 || dist  <= 2)
 		return
@@ -3127,10 +3158,10 @@
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 	update_cone_show()
 
-/mob/proc/look_down(turf/T)
+/mob/proc/look_down(turf/target_turf)
 	return
 
-/mob/living/look_down(turf/T)
+/mob/living/look_down(turf/target_turf)
 	if(client.pixel_x || client.pixel_y)
 		stop_looking()
 		return
@@ -3139,13 +3170,15 @@
 		return
 	if(!can_look_up())
 		return
-	if(!istype(T))
+	if(!istype(target_turf))
 		return
 
 
-	var/turf/OS = get_step_multiz(T, DOWN)
+	var/turf/OS = get_step_multiz(target_turf, DOWN)
 
 	if(!OS)
+		return
+	if(blind_cannot_look())
 		return
 	var/ttime = 10
 	if(STAPER > 5)
@@ -3154,9 +3187,9 @@
 			ttime = 0
 
 	if(m_intent != MOVE_INTENT_SNEAK)
-		visible_message(span_info("[src] looks down through [T]."))
+		visible_message(span_info("[src] looks down through [target_turf]."))
 	else
-		to_chat(src, span_info("[src] looks down through [T]."))
+		to_chat(src, span_info("[src] looks down through [target_turf]."))
 
 	if(!do_after(src, ttime, target = src))
 		return
@@ -3338,6 +3371,7 @@
 	contract_dust_scheduled = FALSE
 	if(QDELETED(src) || stat != DEAD) // skip if it was somehow revived in the meantime
 		return
+	gc_cleanup_path = "contract timer"
 	dust()
 
 /mob/living/proc/add_abilities_to_panel()

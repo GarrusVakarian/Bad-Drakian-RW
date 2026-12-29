@@ -29,10 +29,12 @@
 
 /datum/buildmode_mode/area_edit/change_settings(client/c)
 	var/target_path = input(c, "Enter typepath:", "Typepath", "/area")
+	if(QDELETED(src))
+		return
 	var/areatype = text2path(target_path)
 	if(ispath(areatype,/area))
 		var/areaname = input(c, "Enter area name:", "Area name", "Area")
-		if(!areaname || !length(areaname))
+		if(QDELETED(src) || !length(areaname))
 			return
 		storedarea = new areatype
 		storedarea.power_equip = 0

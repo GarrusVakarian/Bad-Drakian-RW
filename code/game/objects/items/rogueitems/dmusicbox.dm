@@ -88,8 +88,8 @@ GLOBAL_VAR_INIT(musicboxes_last_play, 0) //last time of the last played track, t
 
 /obj/item/dmusicbox/proc/upload_file(mob/user)
 	set waitfor = FALSE
-	var/newfile = music_upload(user, src, "[SONG_UPLOAD_FOLDER]round-[GLOB.round_id ? GLOB.round_id : "NULL"]/[user.ckey[1]]/[user.ckey]/[time2text(world.time, "hh_mm_ss", 0)].ogg")
-	if(!newfile)
+	var/list/upload = music_upload(user, src, "[SONG_UPLOAD_FOLDER]round-[GLOB.round_id ? GLOB.round_id : "NULL"]/[user.ckey[1]]/[user.ckey]")
+	if(!upload)
 		return
 	if(!loaded || playing || loc != user)
 		return
@@ -100,7 +100,7 @@ GLOBAL_VAR_INIT(musicboxes_last_play, 0) //last time of the last played track, t
 
 	lastfilechange = world.time
 	GLOB.musicboxes_last_upload = world.time
-	curfile = newfile
+	curfile = upload["file"]
 
 	loaded = FALSE
 	update_icon()

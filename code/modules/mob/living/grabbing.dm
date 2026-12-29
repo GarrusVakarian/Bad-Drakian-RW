@@ -34,7 +34,7 @@
 	var/mob/living/carbon/grabbee
 	var/list/dependents = list()
 	var/handaction
-	var/bleed_suppressing = 0.75 //multiplier for how much we suppress bleeding, can accumulate so two grabs means 50% less bleeding; each grab being 25% basically.
+	var/bleed_suppressing = 0.5 // Each hand multiplies the remaining limb bleed rate.
 	var/chokehold = FALSE
 	/// Changes every time this grab begins a new tackle pin.
 	var/tackle_pin_id = 0
@@ -58,6 +58,8 @@
 	if(recipient.active_tackle_pin || !can_maintain_tackle_pin(show_warning = TRUE))
 		return FALSE
 	var/mob/living/holder = grabbee
+	if(fumble_grab(holder, 4))
+		return FALSE
 	if(!isnull(upkeep_cost))
 		if(!holder.stamina_add(rand(1,3)) || !holder.stamina_add(rand(1,3) + upkeep_cost))
 			if(!QDELETED(holder) && holder.pulling == recipient)
@@ -152,6 +154,35 @@
 
 /obj/item/grabbing/proc/can_use_panel_while_pinned(mob/living/carbon/human/holder, mob/living/carbon/human/recipient)
 	return is_active_chest_pin(holder, recipient) && holder.erp_panel_enabled() && recipient.erp_panel_enabled()
+
+/// Compare the limb before and after this grip without processing or damaging a bandage.
+/obj/item/grabbing/proc/slows_bleeding(mob/living/carbon/patient, previous_multiplier)
+	var/obj/item/bodypart/part = limb_grabbed
+	if(!part || part.owner != patient || previous_multiplier <= bleed_suppressing)
+		return FALSE
+	if(!part.bleeding && !length(part.embedded_objects))
+		return FALSE
+	if(!patient.get_blood_volume() || (NOBLOOD in patient.dna?.species?.species_traits))
+		return FALSE
+	if(HAS_TRAIT(patient, TRAIT_SILK_COMPRESSION) || HAS_TRAIT(patient, TRAIT_HUSK) || HAS_TRAIT(patient, TRAIT_ADRENALINE_RUSH))
+		return FALSE
+	if(!part.is_organic_limb() || (part.bandage && !HAS_BLOOD_DNA(part.bandage)) || !(src in part.grabbedby))
+		return FALSE
+
+	var/rate = part.bleeding
+	for(var/obj/item/embedded as anything in part.embedded_objects)
+		rate += embedded.embedding?.embedded_bloodloss
+	for(var/obj/item/grabbing/other in part.grabbedby)
+		if(other != src)
+			rate *= other.bleed_suppressing
+	var/before = round(rate * previous_multiplier, 0.1)
+	var/after = round(rate * bleed_suppressing, 0.1)
+	if(before <= after)
+		return FALSE
+	// A surgical clamp already caps this limb at 0.5.
+	if(after >= 0.5 && length(part.embedded_objects) && (part.get_surgery_flags() & SURGERY_CLAMPED))
+		return FALSE
+	return TRUE
 
 /// One private, viewer-specific balloon over the victim for each participant.
 /obj/item/grabbing/proc/show_grab_balloon()
@@ -394,14 +425,15 @@
 				to_chat(user, span_warning("Can't get a grip!"))
 				return FALSE
 			user.stamina_add(rand(7,15))
-			if(M.grippedby(user))			//Aggro grip
-				bleed_suppressing = 0.5		//Better bleed suppression
+			M.grippedby(user)
 		if(/datum/intent/grab/choke)
 			if(HAS_TRAIT(user, TRAIT_PACIFISM))
 				to_chat(user, span_warning("I don't want to harm [src]!"))
 				return FALSE
 			if(user.buckled)
 				to_chat(user, span_warning("I can't do this while buckled!"))
+				return FALSE
+			if(fumble_grab(user, 2))
 				return FALSE
 			if(limb_grabbed && grab_state > 0) //this implies a carbon victim
 				if(iscarbon(M) && M != user)
@@ -429,6 +461,9 @@
 		if(/datum/intent/grab/hostage)
 			if(user.buckled)
 				to_chat(user, span_warning("I can't do this while buckled!"))
+				return FALSE
+			if(fumble_grab(user, 4))
+				return FALSE
 			if(limb_grabbed && grab_state > GRAB_PASSIVE) //this implies a carbon victim
 				if(ishuman(M) && M != user)
 					var/mob/living/carbon/human/H = M
@@ -478,11 +513,15 @@
 				return FALSE
 			if(limb_grabbed && grab_state > 0) //this implies a carbon victim
 				if(iscarbon(M))
+					if(fumble_grab(user, 2))
+						return FALSE
 					user.stamina_add(rand(3,8))
 					twistlimb(user, assisted_removal)
 		if(/datum/intent/grab/twistitem)
 			if(user.buckled)
 				to_chat(user, span_warning("I can't do this while buckled!"))
+				return FALSE
+			if(fumble_grab(user, 4))
 				return FALSE
 			if(limb_grabbed && grab_state > 0) //this implies a carbon victim
 				if(ismob(M))
@@ -491,6 +530,8 @@
 		if(/datum/intent/grab/remove)
 			if(user.buckled)
 				to_chat(user, span_warning("I can't do this while buckled!"))
+				return FALSE
+			if(fumble_grab(user, 4))
 				return FALSE
 			user.stamina_add(rand(3,13))
 			if(isitem(sublimb_grabbed))
@@ -530,6 +571,8 @@
 					M.visible_message(span_danger("[user] keeps [M] pinned to the ground!"))
 				cancel_tackle_pin()
 			else
+				if(fumble_grab(user, 4))
+					return FALSE
 				user.stamina_add(rand(5,15))
 				if(M.compliance || prob(clamp((((4 + (((user.STASTR - M.STASTR)/2) + skill_diff)) * 10 + rand(-5, 5)) * combat_modifier), 5, 95)))
 					if(mount)
@@ -545,6 +588,8 @@
 					M.visible_message(span_warning("[user] tries to shove [M]!"), \
 									span_danger("[user] tries to shove me!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
 		if(/datum/intent/grab/disarm)
+			if(fumble_grab(user, 4))
+				return FALSE
 			var/obj/item/I
 			if(sublimb_grabbed == BODY_ZONE_PRECISE_L_HAND && M.active_hand_index == 1)
 				I = M.get_active_held_item()
@@ -606,6 +651,14 @@
 	if(isliving(victim) && victim.mind && user.has_status_effect(/datum/status_effect/debuff/deadite_grace))
 		to_chat(user, span_warning("Ah, Lux... I calm down considerably, but my hunger only increases."))
 		user.remove_status_effect(/datum/status_effect/debuff/deadite_grace)
+
+/// Follow-up fumbles release the hold. Stop immediately because this can delete the grab.
+/obj/item/grabbing/proc/fumble_grab(mob/living/user, multiplier)
+	if(!user.badluck(multiplier))
+		return FALSE
+	badluckmessage(user)
+	user.stop_pulling()
+	return TRUE
 
 /obj/item/grabbing/proc/twistlimb(mob/living/user, assisted_removal = FALSE) //implies limb_grabbed and sublimb are things
 	var/mob/living/carbon/C = grabbed
@@ -792,7 +845,7 @@
 	user.changeNext_move(CLICK_CD_GRABBING)
 	switch(user.used_intent.type)
 		if(/datum/intent/grab/move)
-			if(isturf(T))
+			if(isturf(T) && !fumble_grab(user, 2))
 				user.Move_Pulled(T)
 		if(/datum/intent/grab/smash)
 			if(!(user.mobility_flags & MOBILITY_STAND))
@@ -806,8 +859,7 @@
 							return FALSE
 						if(C.mobility_flags & MOBILITY_STAND)
 							return
-						playsound(C.loc, T.attacked_sound, 100, FALSE, -1)
-						smashlimb(T, user)
+						smashlimb(T, user, T.attacked_sound)
 				else if(isclosedturf(T))
 					if(iscarbon(grabbed))
 						var/mob/living/carbon/C = grabbed
@@ -815,8 +867,7 @@
 							return FALSE
 						if(!(C.mobility_flags & MOBILITY_STAND))
 							return
-						playsound(C.loc, T.attacked_sound, 100, FALSE, -1)
-						smashlimb(T, user)
+						smashlimb(T, user, T.attacked_sound)
 
 /obj/item/grabbing/attack_obj(obj/O, mob/living/user)
 	if(!valid_check())
@@ -832,12 +883,14 @@
 					var/mob/living/carbon/C = grabbed
 					if(!C.Adjacent(O))
 						return FALSE
-					playsound(C.loc, O.attacked_sound, 100, FALSE, -1)
-					smashlimb(O, user)
+					smashlimb(O, user, O.attacked_sound)
 
 
-/obj/item/grabbing/proc/smashlimb(atom/A, mob/living/user) //implies limb_grabbed and sublimb are things
+/obj/item/grabbing/proc/smashlimb(atom/A, mob/living/user, impact_sound) //implies limb_grabbed and sublimb are things
+	if(fumble_grab(user, 4))
+		return
 	var/mob/living/carbon/C = grabbed
+	playsound(C.loc, impact_sound, 100, FALSE, -1)
 	var/armor_block = C.run_armor_check(limb_grabbed, d_type, armor_penetration = BLUNT_DEFAULT_PENFACTOR)
 	var/damage = user.get_punch_dmg()
 	var/unarmed_skill = user.get_skill_level(/datum/skill/combat/unarmed)

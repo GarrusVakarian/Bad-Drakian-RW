@@ -47,6 +47,8 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 		container.vis_contents += container_indicator
 	else
 		anchor.add_overlay(typing_indicator_current)
+		if(anchor == src)
+			refresh_linked_typing_copies()
 	update_blind_typing_indicator(anchor)
 
 /mob/proc/detach_typing_indicator(atom/anchor)
@@ -57,6 +59,23 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 		QDEL_NULL(container_indicator)
 	else
 		anchor.cut_overlay(typing_indicator_current)
+		if(anchor == src)
+			refresh_linked_typing_copies()
+
+/mob/proc/refresh_linked_typing_copies()
+	if(!pulledby && !isliving(buckled) && !has_buckled_mobs() && !length(grabbedby))
+		return
+
+	var/list/linked_viewers = list(pulledby, buckled) | buckled_mobs
+	for(var/obj/item/grabbing/grab in grabbedby)
+		if(grab.grabbee?.pulling == src)
+			linked_viewers |= grab.grabbee
+
+	for(var/mob/living/viewer in linked_viewers)
+		for(var/image/body_image as anything in viewer.client?.hidden_images)
+			if(body_image.loc == src)
+				viewer.request_overlay_vision_update()
+				break
 
 /mob/proc/update_blind_typing_indicator(atom/anchor)
 	// Client images can ignore their anchor's invisibility. Keep the ordinary overlay for hidden speakers.

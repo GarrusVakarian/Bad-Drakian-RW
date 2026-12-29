@@ -144,14 +144,14 @@
 		if(QDELETED(src) || QDELETED(user) || sweep_caster != user)
 			break
 		if(!QDELETED(target) && target.stat != DEAD)
-			sweep_target(user, target, wave_damage[radius], is_final_wave)
+			sweep_target(user, target, wave_damage[radius])
 
 	if(!is_final_wave && !QDELETED(src) && !QDELETED(user) && !user.stat && user.loc == origin && sweep_caster == user)
 		telegraph_wave(user, origin, radius + 1)
 	else
 		cancel_sweep()
 
-/obj/effect/proc_holder/spell/self/dragon_tail_sweep/proc/sweep_target(mob/living/user, mob/living/target, damage, is_final_wave)
+/obj/effect/proc_holder/spell/self/dragon_tail_sweep/proc/sweep_target(mob/living/user, mob/living/target, damage)
 	target.Slowdown(2)
 	if(!(target.mobility_flags & MOBILITY_STAND))
 		return
@@ -170,18 +170,19 @@
 			human_target.retaliate(user)
 
 	var/protection = target.run_armor_check(BODY_ZONE_CHEST, "blunt", damage = damage, intdamfactor = 1)
-	var/did_damage = target.apply_damage(damage, BRUTE, BODY_ZONE_CHEST, protection)
 	if(QDELETED(target))
 		return
-	if(did_damage && iscarbon(target))
-		var/mob/living/carbon/carbon_target = target
-		var/obj/item/bodypart/chest = carbon_target.get_bodypart(BODY_ZONE_CHEST)
-		chest?.bodypart_attacked_by(BCLASS_BLUNT, damage, user, armor = protection, crit_message = TRUE)
+	// Armor absorbs the whole hit, even if the sweep breaks it.
+	if(protection <= 0)
+		var/did_damage = target.apply_damage(damage, BRUTE, BODY_ZONE_CHEST, protection)
+		if(QDELETED(target))
+			return
+		if(did_damage && iscarbon(target))
+			var/mob/living/carbon/carbon_target = target
+			var/obj/item/bodypart/chest = carbon_target.get_bodypart(BODY_ZONE_CHEST)
+			chest?.bodypart_attacked_by(BCLASS_BLUNT, damage, user, armor = protection, crit_message = TRUE)
 	if(QDELETED(target))
 		return
-	if(is_final_wave && protection > 0)
-		// This second check wears down armor without dealing additional body damage.
-		target.run_armor_check(BODY_ZONE_CHEST, "blunt", damage = 48, intdamfactor = 1)
 	log_combat(user, target, "struck with Tail Sweep", zone = BODY_ZONE_CHEST, damtype = "blunt")
 	target.visible_message(span_danger("[user]'s tail strikes [target]!"), span_userdanger("[user]'s tail strikes me!"))
 
@@ -189,12 +190,21 @@
 	name = "Lair gate"
 	desc = "Remotely opens or closes the gate to your lair."
 	recharge_time = 10 SECONDS
+	antimagic_allowed = TRUE
+	ignore_cockblock = TRUE
+	ignores_combat_action_restrictions = TRUE
+
+/obj/effect/proc_holder/spell/self/dragon_gate_control/can_cast_while_incapacitated(mob/living/user)
+	return isliving(user) && user.stat == CONSCIOUS
 
 /obj/effect/proc_holder/spell/self/dragon_gate_control/cast(mob/living/user)
-	log_game("[key_name(user)] magically pulled the dragon gate lever.")
 	var/obj/structure/lever/wall/dragon_gate_control/linked_lever = locate("pdragonexit")
-	if(linked_lever && istype(linked_lever))
-		linked_lever.magic_flip()
+	if(!istype(linked_lever))
+		revert_cast(user)
+		return FALSE
+	log_game("[key_name(user)] magically pulled the dragon gate lever.")
+	linked_lever.magic_flip()
+	return TRUE
 
 /obj/structure/lever/wall/dragon_gate_control
 	redstone_id = "pdragonexit"

@@ -47,6 +47,7 @@
 		qdel(item)
 
 /mob/living/carbon/Destroy()
+	gc_bodypart_count = length(bodyparts)
 	if(critical_alert_timer)
 		deltimer(critical_alert_timer)
 	//This must be done first, so the mob ghosts correctly before DNA etc is nulled
@@ -978,7 +979,7 @@
 	tinttotal = get_total_tint()
 	if(tinttotal >= TINT_BLIND)
 		become_blind(EYES_COVERED)
-	else if(tinttotal >= TINT_DARKENED)
+	else if(tinttotal >= TINT_DARKENED && !HAS_TRAIT(src, TRAIT_BLIND_SENSES))
 		cure_blind(EYES_COVERED)
 		overlay_fullscreen("tint", /atom/movable/screen/fullscreen/impaired, 2)
 	else
