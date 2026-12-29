@@ -2223,3 +2223,7 @@
       \ Mining cap."
   - spellcheck: "Clarified seven other traits\u2019 skill caps and corrected Trained\
       \ Miner\u2019s grammar."
+  - qol: Gnolls can manage carried bags, climb, lean, drink from open water and use
+      doors while stalking.
+  - bugfix: Stalking gnolls check locked doors instead of automatically bashing them.
+  - bugfix: Hefty Swing now breaks Gnoll Stalk when the swing starts.
