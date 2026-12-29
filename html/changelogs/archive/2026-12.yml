@@ -2174,6 +2174,7 @@
 2026-12-29:
   GarrusVakarian:
   - rscdel: Removed shivering during T1 cold.
+  - map: Fixed the Abyssorite Sanctum on Smollhill.
   mypingishuge:
   - rscadd: Non-sentient familiars follow and defend their summoner. Use Order Minions
       to recall them, guard a spot, attack or switch to passive.
