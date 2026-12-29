@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Blade Burst no longer disappears from your hotbar when a target resists magic."
