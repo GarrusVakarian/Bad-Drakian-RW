@@ -10,6 +10,7 @@ import type { BooleanLike } from 'tgui-core/react';
 
 import { createLogger } from './logging';
 import {
+  embeddedPanelPosition,
   fitWindowToWorkArea,
   nativeWindowSize,
   placeBeside,
@@ -206,20 +207,19 @@ const readNativeGeometry = async (
 
 export const readWindowBounds = async (
   id: string,
+  sizeKey: 'outer-size' | 'size' = 'outer-size',
 ): Promise<WindowBounds | undefined> => {
-  const { pos, 'outer-size': outer } =
-    (await geometryOrFallback(
-      Byond.winget(id, ['pos', 'outer-size']),
-      undefined,
-    )) ?? {};
+  const { pos, [sizeKey]: size } =
+    (await geometryOrFallback(Byond.winget(id, ['pos', sizeKey]), undefined)) ??
+    {};
   if (
-    !Number.isFinite(pos?.x) ||
-    !Number.isFinite(pos?.y) ||
-    !(outer?.x > 0 && outer?.y > 0)
+    Number.isFinite(pos?.x) &&
+    Number.isFinite(pos?.y) &&
+    size?.x > 0 &&
+    size?.y > 0
   ) {
-    return;
+    return { pos: [pos.x, pos.y], size: [size.x, size.y] };
   }
-  return { pos: [pos.x, pos.y], size: [outer.x, outer.y] };
 };
 
 /** Moves bounds off the window with this id, when it is given and can be read */
@@ -565,6 +565,56 @@ const constraintPosition = (
     }
   }
   return [relocated, nextPos];
+};
+
+// Embedded panels use game-relative coordinates and never save desktop geometry.
+let embeddedDrag: AbortController | undefined;
+
+export const startEmbeddedDrag = async (
+  event: React.PointerEvent<HTMLDivElement>,
+) => {
+  if (event.button !== 0 || !event.isPrimary) return;
+  event.preventDefault();
+  const { currentTarget: zone, pointerId, screenX, screenY } = event;
+  zone.setPointerCapture(pointerId);
+  embeddedDrag?.abort();
+  const drag = new AbortController();
+  embeddedDrag = drag;
+  const ratio = window.devicePixelRatio || 1;
+
+  // A quick drag can finish before BYOND replies. Keep its last position.
+  let latest: PointerEvent | undefined;
+  let apply: ((pointer: PointerEvent) => void) | undefined;
+  const track = (pointer: PointerEvent) => {
+    if (pointer.pointerId !== pointerId) return;
+    if (pointer.type !== 'pointermove') drag.abort();
+    latest = pointer.type === 'lostpointercapture' ? undefined : pointer;
+    if (latest) apply?.(latest);
+  };
+  const options = { signal: drag.signal };
+  zone.addEventListener('pointermove', track, options);
+  zone.addEventListener('pointerup', track, options);
+  zone.addEventListener('lostpointercapture', track, options);
+
+  const [panel, game] = await Promise.all([
+    readWindowBounds(Byond.windowId, 'size'),
+    geometryOrFallback(Byond.winget('mainwindow', 'inner-size'), undefined),
+  ]);
+  if (!panel || !(game?.x > 0 && game?.y > 0)) return;
+
+  let previous = panel.pos.join(',');
+  apply = (pointer) => {
+    if (drag !== embeddedDrag || !zone.isConnected) return;
+    const delta: [number, number] = [
+      pointer.screenX - screenX,
+      pointer.screenY - screenY,
+    ];
+    const next = embeddedPanelPosition(panel, [game.x, game.y], delta, ratio);
+    if (next.pos === previous) return;
+    previous = next.pos;
+    Byond.winset(Byond.windowId, next);
+  };
+  if (latest) apply(latest);
 };
 
 // Start dragging the window

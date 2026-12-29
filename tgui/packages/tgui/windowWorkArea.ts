@@ -143,6 +143,40 @@ export const placeBeside = (
   return window;
 };
 
+// Leave the bottom of the game clear for the chat input.
+export const embeddedPanelHeight = (gameHeight: number) =>
+  Math.max(1, gameHeight - 35);
+
+// Fit both the initial placement and subsequent drags above chat. Anchoring
+// both corners lets the panel shrink with the game window.
+export const embeddedPanelPosition = (
+  panel: WindowBounds,
+  gameSize: Point,
+  screenDelta: Point = [0, 0],
+  pixelRatio = 1,
+) => {
+  const available: Point = [gameSize[0], embeddedPanelHeight(gameSize[1])];
+  const { pos, size } = fitWindowToWorkArea(
+    {
+      pos: [
+        panel.pos[0] + Math.round(screenDelta[0] * pixelRatio),
+        panel.pos[1] + Math.round(screenDelta[1] * pixelRatio),
+      ],
+      size: panel.size,
+    },
+    { origin: [0, 0], size: available },
+  );
+  const anchor = (corner: Point) =>
+    corner
+      .map((offset, axis) => Math.round((100 * offset) / available[axis]))
+      .join(',');
+  return {
+    pos: pos.join(','),
+    anchor1: anchor(pos),
+    anchor2: anchor([pos[0] + size[0], pos[1] + size[1]]),
+  };
+};
+
 /** Keep an embedded panel inside the game, beside a native window if it covers the center. */
 export const embeddedPanelPlacement = (
   gameWidth: number,
