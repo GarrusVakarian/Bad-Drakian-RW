@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "You can use Hypnotic Gaze and Hypnotic Presence with your hands tied by rope or chains."
+  - bugfix: "Becoming stunned or paralyzed interrupts hypnosis while you channel it."
