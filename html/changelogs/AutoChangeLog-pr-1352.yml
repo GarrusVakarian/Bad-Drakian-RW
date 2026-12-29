@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - balance: "Fortune below 10 can cause critical misses, failed grab and escape attempts, and lost holds during wrestling."
