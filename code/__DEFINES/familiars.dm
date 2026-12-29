@@ -1,3 +1,6 @@
+/// Confirmed damage from a living attacker, used for familiar defense.
+#define COMSIG_LIVING_COMPANION_HIT "living_companion_hit"
+
 GLOBAL_LIST_INIT(familiar_types, list(
 				"Pondstone Toad" = /mob/living/simple_animal/pet/familiar/pondstone_toad,
 				"Mist Lynx" = /mob/living/simple_animal/pet/familiar/mist_lynx,

@@ -13,16 +13,23 @@
 
 /datum/buildmode_mode/fill/change_settings(client/c)
 	var/target_path = input(c, "Enter typepath:" ,"Typepath","/obj/structure/closet")
-	objholder = text2path(target_path)
-	if(!ispath(objholder))
-		objholder = pick_closest_path(target_path)
-		if(!objholder)
+	if(QDELETED(src))
+		return
+	objholder = null
+	if(!target_path)
+		return
+	var/selected_path = text2path(target_path)
+	if(!ispath(selected_path))
+		selected_path = pick_closest_path(target_path)
+		if(QDELETED(src))
+			return
+		if(!selected_path)
 			alert("No path has been selected.")
 			return
-		else if(ispath(objholder, /area))
-			objholder = null
-			alert("Area paths are not supported for this mode, use the area edit mode instead.")
-			return
+	if(ispath(selected_path, /area))
+		alert("Area paths are not supported for this mode, use the area edit mode instead.")
+		return
+	objholder = selected_path
 	deselect_region()
 
 /datum/buildmode_mode/fill/handle_click(client/c, params, obj/object)

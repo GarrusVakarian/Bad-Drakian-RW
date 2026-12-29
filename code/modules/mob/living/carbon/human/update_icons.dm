@@ -2411,25 +2411,48 @@ generate/load female uniform sprites matching all previously decided variables
 /mob/living/carbon/human/update_body_parts(redraw = FALSE)
 	update_gnoll_pintle_overlay()
 	var/oldkey = icon_render_key
+	var/datum/body_render_times/times = SSiconupdates?.active_body_times
+	var/start
+	if(times)
+		start = TICK_USAGE_REAL
 	icon_render_key = generate_icon_render_key()
+	if(times)
+		times.key_ms += TICK_USAGE_TO_MS(start)
 	if(oldkey == icon_render_key && !redraw)
+		if(times)
+			times.unchanged++
 		return
 
 	defer_overlay_vision_updates()
 	remove_overlay(BODYPARTS_LAYER)
 
 	if(!redraw && limb_icon_cache[icon_render_key])
+		if(times)
+			times.hits++
+			start = TICK_USAGE_REAL
 		load_limb_from_cache()
+		if(times)
+			times.load_ms += TICK_USAGE_TO_MS(start)
+			start = TICK_USAGE_REAL
 		update_damage_overlays()
+		if(times)
+			times.damage_ms += TICK_USAGE_TO_MS(start)
 		if(temporary_plump_sources)
 			refresh_temporary_plump(body_redrawn = TRUE)
 		resume_overlay_vision_updates()
 		return
 
+	if(times)
+		if(redraw)
+			times.forced++
+		else
+			times.misses++
 	var/list/new_limbs = list()
 	var/obj/item/bodypart/taur/critter_taur = istype(dna?.species, /datum/species/anthromorphsmall) ? get_taur_tail() : null
 
 	for(var/obj/item/bodypart/BP as anything in bodyparts)
+		if(times)
+			start = TICK_USAGE_REAL
 		BP.update_limb()
 		var/list/parts = BP.get_limb_icon(hideaux = should_hide_bodypart_aux(BP))
 		if(critter_taur && BP != critter_taur)
@@ -2437,21 +2460,39 @@ generate/load female uniform sprites matching all previously decided variables
 				new_limbs += raised_critter_layer(part)
 		else
 			new_limbs += parts
+		if(times)
+			var/elapsed = TICK_USAGE_TO_MS(start)
+			times.limbs_ms += elapsed
+			if(elapsed > times.slowest_ms)
+				times.slowest_ms = elapsed
+				times.slowest_zone = BP.body_zone
 
 	if(isooze(src))
 		for(var/image/limb_alpha in new_limbs)
 			limb_alpha.alpha = 180
 
 	if(wear_shirt?.fitted_chest_icon && dna?.species?.sexes)
+		if(times)
+			start = TICK_USAGE_REAL
 		new_limbs += wear_shirt.get_fitted_chest_overlays(src, new_limbs)
+		if(times)
+			times.fitted_ms += TICK_USAGE_TO_MS(start)
 
 	if(length(new_limbs))
 		overlays_standing[BODYPARTS_LAYER] = new_limbs
 		limb_icon_cache[icon_render_key] = new_limbs
+		if(times)
+			start = TICK_USAGE_REAL
 		trim_cache(limb_icon_cache, LIMB_ICON_CACHE_LEN)
+		if(times)
+			times.trim_ms += TICK_USAGE_TO_MS(start)
 
 	apply_overlay(BODYPARTS_LAYER)
+	if(times)
+		start = TICK_USAGE_REAL
 	update_damage_overlays()
+	if(times)
+		times.damage_ms += TICK_USAGE_TO_MS(start)
 	if(temporary_plump_sources)
 		refresh_temporary_plump(body_redrawn = TRUE)
 	resume_overlay_vision_updates()

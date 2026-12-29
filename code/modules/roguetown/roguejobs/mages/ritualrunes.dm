@@ -153,10 +153,7 @@ GLOBAL_LIST_INIT(arcyne_rune_guides, list(
 	var/tier = 1
 	/// ritual result is the result of a ritual!
 	var/ritual_result
-	//atoms in ranges
-	var/list/atom/movable/atoms_in_range	//list for atoms in range of rune
 	var/datum/runeritual/pickritual		//selected
-	var/list/selected_atoms
 	var/associated_ritual = null	//Associated ritual for runes with only 1 ritual. Use in tandom with ritual_number
 
 /proc/isarcyne(mob/living/carbon/human/A)
@@ -348,9 +345,10 @@ GLOBAL_LIST(teleport_runes)
 
 	return invokers
 
-/obj/effect/decal/cleanable/roguerune/proc/invoke(list/invokers, datum/runeritual/ritual)		//Generic invoke proc. This will be defined on every rune, along with effects.If you want to make an object, or provide a buff, do so through this proc., have both here.
+/obj/effect/decal/cleanable/roguerune/proc/invoke(list/invokers, datum/runeritual/ritual, list/selected_atoms = list())		//Generic invoke proc. This will be defined on every rune, along with effects.If you want to make an object, or provide a buff, do so through this proc., have both here.
 	rune_in_use = FALSE
-	atoms_in_range = list()
+	// Keep the scan local so a persistent rune cannot retain consumed or nearby objects.
+	var/list/atoms_in_range = list()
 	for(var/atom/close_atom as anything in range(runesize, src))
 		if(iswallturf(close_atom))
 			to_chat(usr, span_hierophant_warning("Ritual failed, [src] is blocked by [close_atom]!"))
@@ -379,7 +377,6 @@ GLOBAL_LIST(teleport_runes)
 	var/list/requirements_list = pickritual.required_atoms.Copy()
 	var/list/banned_atom_types = pickritual.banned_atom_types.Copy()
 	// A list of all atoms we've selected to use in this recipe.
-	selected_atoms = list()
 	for(var/atom/nearby_atom as anything in atoms_in_range)
 		// Go through all of our required atoms
 		if(istype(nearby_atom, /obj/item/reagent_containers))
@@ -483,7 +480,8 @@ GLOBAL_LIST(teleport_runes)
 	. = ..()
 /obj/effect/decal/cleanable/roguerune/arcyne/knowledge/invoke(list/invokers, datum/runeritual/runeritual)
 	runeritual = associated_ritual
-	if(!..())	//VERY important. Calls parent and checks if it fails. parent/invoke has all the checks for ingredients
+	var/list/selected_atoms = list()
+	if(!..(invokers, runeritual, selected_atoms))
 		return
 //	if(!buffed)
 	var/mob/living/user = usr
@@ -519,7 +517,8 @@ GLOBAL_LIST(teleport_runes)
 	ritual_number = TRUE
 
 /obj/effect/decal/cleanable/roguerune/arcyne/empowerment/invoke(list/invokers, datum/runeritual/buff/runeritual)
-	if(!..())	//VERY important. Calls parent and checks if it fails. parent/invoke has all the checks for ingredients
+	var/list/selected_atoms = list()
+	if(!..(invokers, runeritual, selected_atoms))
 		return
 
 	var/buffedstat = runeritual.buff
@@ -564,7 +563,8 @@ GLOBAL_LIST(teleport_runes)
 	if(!length(invokers) || !has_leyline_attunement(invokers[1]))
 		rune_in_use = FALSE
 		return
-	if(!..())	//VERY important. Calls parent and checks if it fails. parent/invoke has all the checks for ingredients
+	var/list/selected_atoms = list()
+	if(!..(invokers, runeritual, selected_atoms))
 		return
 	if(ritual_result)
 		pickritual.cleanup_atoms(selected_atoms)
@@ -617,7 +617,8 @@ GLOBAL_LIST(teleport_runes)
 		return
 	. = ..()
 /obj/effect/decal/cleanable/roguerune/arcyne/wall/invoke(list/invokers, datum/runeritual/runeritual)
-	if(!..())	//VERY important. Calls parent and checks if it fails. parent/invoke has all the checks for ingredients
+	var/list/selected_atoms = list()
+	if(!..(invokers, runeritual, selected_atoms))
 		return
 	if(pickritual.tier == 1)
 		var/mob/living/user = usr
@@ -775,7 +776,8 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/wallgreater/invoke(list/invokers, datum/runeritual/ritual)
 	ritual = associated_ritual
-	if(!..())	//VERY important. Calls parent and checks if it fails. parent/invoke has all the checks for ingredients
+	var/list/selected_atoms = list()
+	if(!..(invokers, ritual, selected_atoms))
 		return
 	if(QDELETED(src))
 		return
@@ -826,7 +828,8 @@ GLOBAL_LIST(teleport_runes)
 
 /obj/effect/decal/cleanable/roguerune/arcyne/teleport/invoke(list/invokers, datum/runeritual/runeritual)
 	runeritual = associated_ritual
-	if(!..())	//VERY important. Calls parent and checks if it fails. parent/invoke has all the checks for ingredients
+	var/list/selected_atoms = list()
+	if(!..(invokers, runeritual, selected_atoms))
 		return
 	var/mob/living/user = invokers[1] //the first invoker is always the user
 	var/list/potential_runes = list()
@@ -841,19 +844,18 @@ GLOBAL_LIST(teleport_runes)
 		fail_invoke()
 		return
 
+	var/datum/runeritual/cast_ritual = pickritual
+	var/ingredient_count = length(selected_atoms)
 	var/input_rune_key = input(user, "Rune to teleport to", "Teleportation Target") as null|anything in potential_runes //we know what key they picked
-	if(isnull(input_rune_key))
-		return
-	if(isnull(potential_runes[input_rune_key]))
-		fail_invoke()
+	if(isnull(input_rune_key) || QDELETED(src) || QDELETED(user))
 		return
 	var/obj/effect/decal/cleanable/roguerune/arcyne/teleport/actual_selected_rune = potential_runes[input_rune_key] //what rune does that key correspond to?
-	if(!Adjacent(user) || QDELETED(src) || !actual_selected_rune)
+	if(!Adjacent(user) || QDELETED(actual_selected_rune) || QDELETED(cast_ritual))
 		fail_invoke()
 		return
 
 	var/turf/target = get_turf(actual_selected_rune)
-	if(target.is_blocked_turf(TRUE))
+	if(!target || target.is_blocked_turf(TRUE))
 		to_chat(user, span_warning("The target rune is blocked. Attempting to teleport to it would be massively unwise."))
 		log_game("Teleport rune activated by [user] at [COORD(src)] failed - destination blocked.")
 		fail_invoke()
@@ -861,8 +863,15 @@ GLOBAL_LIST(teleport_runes)
 	var/movedsomething = FALSE
 	var/moveuserlater = FALSE
 	var/movesuccess = FALSE
-	if(ritual_result)
-		pickritual.cleanup_atoms(selected_atoms)
+	// Another cast can consume these items while the destination prompt is open.
+	if(length(selected_atoms) != ingredient_count)
+		fail_invoke()
+		return
+	for(var/atom/ingredient as anything in selected_atoms)
+		if(QDELETED(ingredient) || !isturf(ingredient.loc) || !(ingredient in range(runesize, src)))
+			fail_invoke()
+			return
+	cast_ritual.cleanup_atoms(selected_atoms)
 	for(var/atom/movable/A in range(runesize, src))
 		if(istype(A, /obj/effect/dummy/phased_mob))
 			continue

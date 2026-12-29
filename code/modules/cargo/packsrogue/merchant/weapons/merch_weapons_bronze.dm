@@ -81,11 +81,6 @@
 	cost = 30 // 1 Bronze Ingot
 	contains = list(/obj/item/rogueweapon/stoneaxe/woodcut/bronze)
 
-/datum/supply_pack/rogue/bronze_weapons/bronzeshield
-	name = "Bronze Shield"
-	cost = 60 // 2 Bronze Ingots + 1 Cured Leather
-	contains = list(/obj/item/rogueweapon/shield/bronze)
-
 /datum/supply_pack/rogue/bronze_weapons/knuckles
 	name = "Bronze Knuckledusters"
 	cost = 30 // 1 Bronze Ingot

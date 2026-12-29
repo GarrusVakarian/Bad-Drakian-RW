@@ -69,7 +69,12 @@
 
 	var/list/details
 	for(var/image/detail as anything in overlays)
-		if(!is_static_onmob_icon(detail.icon) || (detail.color && !istext(detail.color)))
+		// Blood decals reuse a cached, immutable icon. Other generated overlays can change in place.
+		if(!is_static_onmob_icon(detail.icon))
+			var/datum/component/decal/blood/blood = GetComponent(/datum/component/decal/blood)
+			if(!detail.icon || detail.icon != blood?.pic?.icon)
+				return null
+		if(detail.color && !istext(detail.color))
 			return null
 		LAZYADD(details, list(list("\ref[detail.icon]", detail.icon_state, detail.color)))
 

@@ -680,6 +680,11 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 //			send2irc("Server", "[cheesy_message] (No admins online)")
 */
 	if(player_details)
+		// Another admin tool may have replaced click_intercept. Login callbacks survive reconnects.
+		for(var/datum/callback/login_callback in player_details.post_login_callbacks)
+			var/datum/buildmode/builder = login_callback.object
+			if(istype(builder) && builder.holder == src)
+				builder.quit()
 		player_details.achievements.save()
 
 	GLOB.ahelp_tickets.ClientLogout(src)
