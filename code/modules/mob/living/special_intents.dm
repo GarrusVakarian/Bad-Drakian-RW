@@ -709,6 +709,8 @@ SPECIALS START HERE
 	. = ..()
 
 /datum/special_intent/axe_swing/process_attack()
+	if(howner.is_gnoll_stalking())
+		howner.break_invisibility()
 	tile_coordinates = list()
 	var/obj/item/rogueweapon/W = iparent
 	dam = (W.force_dynamic * (howner.STASTR / 10)) + 50
