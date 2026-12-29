@@ -6,8 +6,7 @@
 	var/cache_eyes
 	var/cache_hair
 	var/cache_facial
-	var/cache_boobs
-	var/cache_ears
+	var/list/cached_organ_palettes
 	/// Transform cooldown
 	COOLDOWN_DECLARE(transform_cooldown)
 	/// Bloodpool cost per life tick while disguised
@@ -34,10 +33,13 @@
 	cache_eyes = H.cache_eye_color()
 	cache_hair = H.cache_hair_color(FALSE)
 	cache_facial = H.cache_hair_color(TRUE)
-	var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
-	cache_ears = ears?.accessory_colors
-	var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
-	cache_boobs = breasts?.accessory_colors
+	cached_organ_palettes = list()
+	for(var/obj/item/organ/organ as anything in H.get_vampire_tinted_organs())
+		cached_organ_palettes[organ.slot] = list(
+			"organ" = WEAKREF(organ),
+			"style" = organ.accessory_type,
+			"colors" = organ.accessory_colors,
+		)
 
 /datum/component/vampire_disguise/proc/handle_disguise_upkeep(mob/living/carbon/human/source)
 	SIGNAL_HANDLER
@@ -76,7 +78,9 @@
 
 // Restore human appearance
 /datum/component/vampire_disguise/proc/restore_original_appearance(mob/living/carbon/human/H)
+	var/list/old_sources = H.get_body_palette_sources()
 	H.skin_tone = cache_skin
+	var/list/new_sources = H.get_body_palette_sources()
 	if(islist(cache_hair))
 		H.set_hair_color(
 			cache_hair["hair_color"],
@@ -96,13 +100,23 @@
 			FALSE
 		)
 
-	var/obj/item/organ/ears/ears = H.getorganslot(ORGAN_SLOT_EARS)
-	ears?.accessory_colors = cache_ears
-	var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
-	breasts?.accessory_colors = cache_boobs
+	for(var/obj/item/organ/organ as anything in H.get_vampire_tinted_organs())
+		var/list/cached_palette = cached_organ_palettes[organ.slot]
+		var/datum/weakref/cached_organ = cached_palette?["organ"]
+		if(cached_organ?.resolve() == organ && cached_palette["style"] == organ.accessory_type)
+			var/original_colors = cached_palette["colors"]
+			if(organ.accessory_colors == original_colors)
+				continue
+			// Restore the exact original palette if it still has the colors applied by vampirism.
+			if(organ.accessory_colors == organ.get_body_retinted_colors(original_colors, new_sources, old_sources))
+				organ.accessory_colors = original_colors
+				organ.update_accessory_colors()
+				continue
+		organ.retint_body_linked_colors(old_sources, new_sources)
 
 	if(islist(cache_eyes))
-		H.set_eye_color(cache_eyes["eye_color"], cache_eyes["second_color"], TRUE)
+		H.set_eye_color(cache_eyes["eye_color"], cache_eyes["second_color"], FALSE)
+	H.update_body(TRUE)
 
 /datum/component/vampire_disguise/proc/remove_disguise(mob/living/carbon/human/H)
 	if(!disguised)

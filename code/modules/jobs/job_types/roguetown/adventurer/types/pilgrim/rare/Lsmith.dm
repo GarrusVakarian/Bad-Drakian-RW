@@ -35,6 +35,11 @@
 		/datum/skill/misc/reading = SKILL_LEVEL_NOVICE,
 	)
 
+/datum/advclass/masterblacksmith/post_equip(mob/living/carbon/human/H)
+	..()
+	if(H.mind && !H.mind.has_spell(/obj/effect/proc_holder/spell/invoked/takeapprentice))
+		H.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/takeapprentice)
+
 /datum/outfit/job/roguetown/adventurer/masterblacksmith/pre_equip(mob/living/carbon/human/H)
 	..()
 	belt = /obj/item/storage/belt/rogue/leather

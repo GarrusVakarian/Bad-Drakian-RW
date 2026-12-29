@@ -1,5 +1,6 @@
 /datum/job/roguetown/dragon
 	title = "Dragon"
+	preview_species = /datum/species/dragon
 	flag = DRAGON
 	antag_job = TRUE
 	faction = "Station"
@@ -129,6 +130,7 @@
 		H.AddSpell(new /obj/effect/proc_holder/spell/self/dragon_flight)
 		H.AddSpell(new /obj/effect/proc_holder/spell/targeted/woundlick/werewolf)
 		H.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/spitfire)
+		H.AddSpell(new /obj/effect/proc_holder/spell/invoked/raze/gilded_dragon)
 		H.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/fireball)
 		H.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/fireball/greater)
 		H.AddSpell(new /obj/effect/proc_holder/spell/invoked/projectile/fireball/artillery)

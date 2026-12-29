@@ -59,7 +59,7 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	var/special_role
 	var/list/restricted_roles = list()
 
-	var/list/spell_list = list() // Wizard mode & "Give Spell" badmin button.
+	var/list/spell_list = list() // Includes spells granted through Modify Spells.
 	/// Class limit for Eclectic study, kept if a rite replaces the body's devotion.
 	var/eclectic_miracle_tier_limit
 

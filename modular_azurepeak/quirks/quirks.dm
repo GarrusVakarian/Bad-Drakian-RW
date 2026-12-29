@@ -620,6 +620,7 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	incompatible_virtues = list(/datum/virtue/background/linguist, /datum/virtue/pack/travelingscholar)
 
 /datum/quirk/secondvoice
+	incompatible_quirks = list(/datum/quirk/multivoice)
 	name = "Second Voice"
 	desc = "From performance, deception, or by a need to change yourself in uncanny ways, you've acquired a second, perfect voice. You may switch between them at any point."
 	custom_text = "Customize and preview your second vocal bark here. Use Swap Voice in the IC tab to change voices, and Change Second Voice to choose its chat color."
@@ -629,6 +630,27 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	recipient.second_voice_bark = recipient.client?.prefs?.second_voice_bark?.Copy()
 	add_verb(recipient, /mob/living/carbon/human/proc/changevoice)
 	add_verb(recipient, /mob/living/carbon/human/proc/swapvoice)
+
+/datum/quirk/multivoice
+	name = "Many Voiced"
+	desc = "Whether arcyne, divine, or some other bizarre way, you have many voices. You have the ability to switch between any of them at any time."
+	custom_text = "Grants you a new verb in your IC tab. It allows you the option to select a new voice color at any time."
+	point_cost = 2
+	incompatible_vices = list(/datum/charflaw/mute, /datum/charflaw/unintelligible)
+	incompatible_quirks = list(/datum/quirk/secondvoice)
+
+/datum/quirk/multivoice/apply_to_human(mob/living/carbon/human/recipient)
+	add_verb(recipient, /mob/living/carbon/human/proc/change_voice)
+
+/mob/living/carbon/human/proc/change_voice()
+	set name = "Change Voice"
+	set category = "IC"
+
+	var/newcolor = input(src, "Choose your character's voice color:", "VOICE COLOR","#a0a0a0") as color|null
+	if(!newcolor)
+		return FALSE
+	voice_color = sanitize_hexcolor(newcolor)
+	return TRUE
 
 /datum/quirk/ugly
 	name = "Ugly"

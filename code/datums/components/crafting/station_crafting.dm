@@ -125,6 +125,9 @@
 				return "Knives & Daggers"
 			if(/datum/skill/combat/swords)
 				return "Swords"
+			if(/datum/skill/combat/unarmed)
+				if(istype(template, /datum/anvil_recipe))
+					return "Unarmed"
 			if(/datum/skill/combat/axes)
 				return "Axes"
 			if(/datum/skill/combat/polearms)

@@ -26,11 +26,13 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 							//Note that this is not a reliable way to determine if admins started as observers, since they change mobs a lot.
 	var/atom/movable/following = null
 	var/fun_verbs = 0
+	var/admin_ghost_image_hidden = FALSE
 	var/image/ghostimage_default = null //this mobs ghost image without accessories and dirs
 	var/image/ghostimage_simple = null //this mob with the simple white ghost sprite
 	var/ghostvision = 1 //is the ghost able to see things humans can't?
 	var/mob/observetarget = null	//The target mob that the ghost is observing. Used as a reference in logout()
 	var/list/observed_screens	//Screen objects borrowed from observetarget, such as blindness overlays and alerts.
+	var/image/observed_cone_image
 	var/ghost_hud_enabled = 1 //did this ghost disable the on-screen HUD?
 	var/data_huds_on = 0 //Are data HUDs currently enabled?
 	var/health_scan = FALSE //Are health scans currently enabled?
@@ -87,10 +89,11 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	name = preferred_name
 	real_name = preferred_name
 
-/mob/dead/observer/proc/apply_admin_ghost_image()
+/mob/dead/observer/proc/apply_admin_ghost_image(hide_image = FALSE)
 	if(!client?.holder)
 		return
-	if(client?.prefs?.admin_ghost_icon)
+	admin_ghost_image_hidden = hide_image
+	if(!hide_image && client?.prefs?.admin_ghost_icon)
 		icon = client.prefs.admin_ghost_icon
 		icon_state = ""
 	else
@@ -1134,6 +1137,9 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		LAZYINITLIST(mob_eye.observers)
 		mob_eye.observers |= src
 		mob_eye.hud_used.show_hud(mob_eye.hud_used.hud_version, src)
+		RegisterSignal(mob_eye, COMSIG_MOB_LOGOUT, PROC_REF(clear_observed_cone))
+		RegisterSignal(mob_eye, COMSIG_MOB_LOGIN, PROC_REF(sync_observed_cone))
+		sync_observed_cone()
 	RegisterSignal(mob_eye, COMSIG_MOB_UPDATE_SIGHT, PROC_REF(on_observed_sight_change))
 	sync_observed_vision()
 	to_chat(src, span_notice("I see through [mob_eye]'s eyes. Orbit or follow something else to stop."))
@@ -1141,11 +1147,12 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 
 /// Stop observing and restore our own eyes.
 /mob/dead/observer/proc/cleanup_observe()
+	clear_observed_cone()
 	var/mob/target = observetarget
 	if(isnull(target))
 		return
 	observetarget = null
-	UnregisterSignal(target, COMSIG_MOB_UPDATE_SIGHT)
+	UnregisterSignal(target, list(COMSIG_MOB_UPDATE_SIGHT, COMSIG_MOB_LOGOUT, COMSIG_MOB_LOGIN))
 	if(target.observers)
 		target.observers -= src
 		UNSETEMPTY(target.observers)
@@ -1156,6 +1163,25 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	lighting_alpha = initial(lighting_alpha)
 	update_sight()
 	hud_used?.plane_masters_update() //Take our own planes back.
+
+/mob/dead/observer/proc/clear_observed_cone()
+	SIGNAL_HANDLER
+	if(observed_cone_image)
+		client?.images -= observed_cone_image
+		observed_cone_image = null
+
+/mob/dead/observer/proc/sync_observed_cone()
+	SIGNAL_HANDLER
+	clear_observed_cone()
+	var/mob/living/target = observetarget
+	if(!istype(target) || !client || client.eye != target || !target.client || !target.hud_used?.fov_blocker?.alpha)
+		return
+	if(target.active_partner_dance || target.invisibility || target.mob_timers[MT_INVISIBILITY] > world.time || is_hidden_from_ghosts(target, src))
+		return
+	observed_cone_image = target.create_cone_image(target, GAME_PLANE_FOV_SELF)
+	observed_cone_image.mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	target.add_twirl_visuals(observed_cone_image)
+	client.images += observed_cone_image
 
 /mob/dead/observer/proc/on_observed_sight_change(datum/source)
 	SIGNAL_HANDLER

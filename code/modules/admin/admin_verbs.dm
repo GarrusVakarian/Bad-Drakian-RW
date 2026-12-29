@@ -103,6 +103,7 @@ GLOBAL_PROTECT(admin_verbs_admin)
 	/client/proc/set_admin_ghost_image,
 	/client/proc/clear_admin_ghost_image,
 	/client/proc/set_admin_ghost_name,
+	/client/proc/toggle_ghost_visibility,
 	/client/proc/admin_ghost,			/*allows us to ghost/reenter body at will*/
 	/client/proc/hearallasghost,
 	/client/proc/toggle_view_range,		/*changes how far we can see*/
@@ -446,6 +447,22 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	aghost_toggle = !aghost_toggle
 	to_chat(src, aghost_toggle ? "Aghosting will now turn your mob invisible." : "Aghost will no longer turn your mob invisible.")
 
+/client/proc/toggle_ghost_visibility()
+	set category = "-Admin-"
+	set name = "Toggle Custom Ghost Visibility"
+	set desc = "Hide or show your custom ghost image without clearing it."
+	if(!check_rights_for(src, R_ADMIN))
+		return
+	var/mob/dead/observer/admin/ghost = mob
+	if(!istype(ghost))
+		to_chat(src, span_warning("You must be an admin ghost to use this."))
+		return
+	if(!prefs?.admin_ghost_icon)
+		to_chat(src, span_warning("You have no custom ghost image set."))
+		return
+	ghost.apply_admin_ghost_image(!ghost.admin_ghost_image_hidden)
+	to_chat(src, span_adminnotice("Your custom ghost image is now [ghost.admin_ghost_image_hidden ? "hidden" : "shown"]."))
+
 /client/proc/set_admin_ghost_image()
 	set category = "-Admin-"
 	set name = "set ghost image"
@@ -464,7 +481,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/clear_admin_ghost_image()
 	set category = "-Admin-"
-	set name = "clear ghost"
+	set name = "Clear Ghost Image"
 	if(!holder || !prefs)
 		return
 	prefs.admin_ghost_icon = null
@@ -791,42 +808,88 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	log_admin("[key_name(usr)] has modified Dynamic Explosion Scale: [ex_scale]")
 	message_admins("[key_name_admin(usr)] has  modified Dynamic Explosion Scale: [ex_scale]")
 
-/client/proc/give_spell(mob/T in GLOB.mob_list)
+/client/proc/modify_spells(mob/target in GLOB.mob_list)
 	set category = "-GameMaster-"
-	set name = "Give Spell"
-	set desc = ""
+	set name = "Modify Spells"
+	set desc = "Add or remove spells from a mob."
 
-	var/list/spell_list = list()
-	var/type_length = length("/obj/effect/proc_holder/spell") + 2
-	for(var/A in GLOB.spells)
-		spell_list[copytext("[A]", type_length)] = A
-	var/obj/effect/proc_holder/spell/S = input("Choose the spell to give to that guy", "ABRAKADABRA") as null|anything in sortList(spell_list)
-	if(!S)
+	if(QDELETED(target) || !check_rights_for(src, NONE))
 		return
 
-	SSblackbox.record_feedback("tally", "admin_verb", 1, "Give Spell") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
-	log_admin("[key_name(usr)] gave [key_name(T)] the spell [S].")
-	message_admins(span_adminnotice("[key_name_admin(usr)] gave [key_name_admin(T)] the spell [S]."))
+	var/datum/mind/target_mind = target.mind
+	var/list/starting_spells = target.mob_spell_list | (target_mind?.spell_list || list())
+	var/list/starting_types = list()
+	for(var/obj/effect/proc_holder/spell/spell in starting_spells)
+		starting_types |= spell.type
 
-	S = spell_list[S]
-	if(T.mind)
-		T.mind.AddSpell(new S)
-	else
-		T.AddSpell(new S)
+	var/list/catalog = (GLOB.spells - /obj/effect/proc_holder/spell) | starting_types
+	var/list/name_counts = list()
+	for(var/obj/effect/proc_holder/spell/spell_type as anything in catalog)
+		var/spell_name = initial(spell_type.name)
+		name_counts[spell_name] = (name_counts[spell_name] || 0) + 1
+
+	var/list/types_by_label = list()
+	var/list/labels_by_type = list()
+	var/list/items = list()
+	var/list/descriptions = list()
+	var/list/checked = list()
+	var/type_start = length("/obj/effect/proc_holder/spell/")
+	for(var/obj/effect/proc_holder/spell/spell_type as anything in catalog)
+		var/short_path = copytext("[spell_type]", type_start + 1)
+		var/spell_name = initial(spell_type.name)
+		var/label = name_counts[spell_name] > 1 ? "[spell_name] ([short_path])" : spell_name
+		var/description = initial(spell_type.desc)
+		types_by_label[label] = spell_type
+		labels_by_type[spell_type] = label
+		items += label
+		descriptions[label] = description ? "[short_path] - [GLOB.html_tags.Replace(description, "")]" : short_path
+		if(spell_type in starting_types)
+			checked += label
+
+	items = sortList(checked) + sortList(items - checked)
+	var/list/chosen = tgui_input_checkboxes(mob, "Check a spell to grant it. Uncheck a spell to remove it.", "Modify Spells of [target]", items, min_checked = 0, max_checked = length(items), default_checked = checked, descriptions = descriptions, strict_modern = TRUE, window_width = 600, window_height = 700)
+	if(isnull(chosen) || QDELETED(target) || !check_rights_for(src, NONE))
+		return
+	if(target.mind != target_mind || (target_mind && target_mind.current != target))
+		to_chat(mob, span_warning("The target's mind changed. Reopen Modify Spells to make changes."))
+		return
+
+	var/list/to_remove = checked - chosen
+	var/list/added = list()
+	var/list/removed = list()
+	var/list/current_types = list()
+	var/list/current_spells = target.mob_spell_list | (target_mind?.spell_list || list())
+	for(var/obj/effect/proc_holder/spell/spell in current_spells)
+		if((spell in starting_spells) && (labels_by_type[spell.type] in to_remove))
+			removed |= spell.type
+			// Remove only the instances seen when the picker opened.
+			target.mob_spell_list -= spell
+			target_mind?.spell_list -= spell
+			qdel(spell)
+		else
+			current_types |= spell.type
+
+	for(var/label in (chosen - checked))
+		var/obj/effect/proc_holder/spell/spell_type = types_by_label[label]
+		if(spell_type in current_types)
+			continue
+		var/obj/effect/proc_holder/spell/new_spell = new spell_type
+		if(QDELETED(new_spell))
+			continue
+		if(target_mind)
+			target_mind.AddSpell(new_spell)
+		else
+			target.AddSpell(new_spell)
+		added += spell_type
+
+	if(!length(added) && !length(removed))
+		return
+
+	SSblackbox.record_feedback("tally", "admin_verb", 1, "Modify Spells")
+	log_admin("[key_name(src)] modified the spells of [key_name(target)]: added [english_list(added)], removed [english_list(removed)].")
+	message_admins(span_adminnotice("[key_name_admin(src)] modified the spells of [key_name_admin(target)]: added [english_list(added)], removed [english_list(removed)]."))
+	if(length(added) && !target_mind)
 		message_admins(span_danger("Spells given to mindless mobs will not be transferred in mindswap or cloning!"))
-
-/client/proc/remove_spell(mob/T in GLOB.mob_list)
-	set category = "-GameMaster-"
-	set name = "Remove Spell"
-	set desc = ""
-
-	if(T && T.mind)
-		var/obj/effect/proc_holder/spell/S = input("Choose the spell to remove", "NO ABRAKADABRA") as null|anything in sortList(T.mind.spell_list)
-		if(S)
-			T.mind.RemoveSpell(S)
-			log_admin("[key_name(usr)] removed the spell [S] from [key_name(T)].")
-			message_admins(span_adminnotice("[key_name_admin(usr)] removed the spell [S] from [key_name_admin(T)]."))
-			SSblackbox.record_feedback("tally", "admin_verb", 1, "Remove Spell") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/object_say(obj/O in world)
 	set category = "-Special Verbs-"

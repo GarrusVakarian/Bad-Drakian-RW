@@ -913,6 +913,9 @@ function update_ticket_link(rows) {
   var row = rows[0];
   ticketLink.href = 'byond://?src=' + row[3] + ';statpanel_item_click=left';
   ticketLink.firstChild.textContent = row[1];
+  var badge = ticketLink.lastChild;
+  badge.hidden = !row[4];
+  badge.textContent = row[4] ? row[4] + ' unhandled' : '';
   if (current_tab === 'Admin' && verbSearch) filterVerbs();
 }
 
@@ -1469,6 +1472,9 @@ Byond.subscribeTo('add_admin_tabs', (payload) => {
       var label = document.createElement('span');
       label.className = 'grid-item-text';
       ticketLink.appendChild(label);
+      var badge = document.createElement('span');
+      badge.className = 'ticket-badge';
+      ticketLink.appendChild(badge);
       ensure_admin_tab();
       if (current_tab === 'Admin') draw_verbs('Admin');
     }

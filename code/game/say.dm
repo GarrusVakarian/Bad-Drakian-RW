@@ -68,9 +68,9 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	//Radio freq/name display
 	var/freqpart = radio_freq ? "\[[get_radio_name(radio_freq)]\] " : ""
 	//Speaker name
-	var/namepart = "[speaker.GetVoice()]"
-	if(speaker.get_alt_name())
-		namepart = "[speaker.get_alt_name()]"
+	var/voice = speaker.GetVoice()
+	var/alt_name = speaker.get_alt_name(FALSE, voice)
+	var/namepart = alt_name || "[voice]"
 	var/colorpart = "<span style='text-shadow:-1px -1px 0 #000,1px -1px 0 #000,-1px 1px 0 #000,1px 1px 0 #000;'>"
 	if(ishuman(speaker))
 		var/mob/living/carbon/human/H = speaker
@@ -146,13 +146,18 @@ GLOBAL_LIST_INIT(freqtospan, list(
 			if(hidden)
 				if(ishuman(speaker))
 					var/mob/living/carbon/human/human = speaker
-					namepart = human.get_alt_name(TRUE)
+					alt_name ||= human.get_alt_name(TRUE)
+					namepart = alt_name
 				else if(istype(speaker, /mob/living))
 					var/mob/living/L = speaker
 					namepart = "Unknown [(L.gender == FEMALE) ? "Woman" : "Man"]"
 				else
 					namepart = "Unknown"
 			spanpart1 = "<span class='smallyell'>"
+
+	// Lets the listener put their own name to the voice, such as the blind hearing a stranger.
+	if(!radio_freq && src != speaker && (!alt_name || namepart != alt_name))
+		SEND_SIGNAL(src, COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME, speaker, radio_freq, &namepart, alt_name)
 
 	var/languageicon = ""
 	if(message_language && show_language_icon())
@@ -289,7 +294,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 /atom/movable/proc/IsVocal()
 	return 1
 
-/atom/movable/proc/get_alt_name()
+/atom/movable/proc/get_alt_name(force = FALSE, resolved_voice)
 
 //HACKY VIRTUALSPEAKER STUFF BEYOND THIS POINT
 //these exist mostly to deal with the AIs hrefs and job stuff.
