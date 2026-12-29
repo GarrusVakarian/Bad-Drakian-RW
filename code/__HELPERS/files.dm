@@ -135,7 +135,10 @@
 	var/filename = "[infile]"
 	filename = copytext(filename, findlasttext(filename, "/") + 1)
 	filename = copytext(filename, findlasttext(filename, "\\") + 1)
-	filename = SANITIZE_FILENAME(filename)
+	for(var/character_index = length_char(filename); character_index > 0; character_index--)
+		switch(text2ascii_char(filename, character_index))
+			if(0 to 31, 127 to 159)
+				filename = splicetext_char(filename, character_index, character_index + 1, "")
 	while(length(filename) && (copytext(filename, 1, 2) == "." || copytext(filename, 1, 2) == " "))
 		filename = copytext(filename, 2)
 
@@ -161,7 +164,7 @@
 	var/duration = SSsounds.get_sound_length(scratch)
 	if(duration <= 0)
 		fdel(scratch)
-		message_admins("[ADMIN_LOOKUPFLW(user)] tried to upload [filename] ([size] bytes), which is not playable audio.")
+		message_admins("[ADMIN_LOOKUPFLW(user)] tried to upload [html_encode(filename)] ([size] bytes), which is not playable audio.")
 		log_game("[key_name(user)] tried to upload undecodable audio named [filename] ([size] bytes).")
 		to_chat(user, span_warning("THAT IS NOT A SONG."))
 		return
@@ -173,7 +176,7 @@
 	var/header = file2text(scratch)
 	if(length(header) && copytext(header, 1, 5) != "OggS")
 		fdel(scratch)
-		message_admins("[ADMIN_LOOKUPFLW(user)] tried to upload [filename] ([size] bytes), which is not an Ogg.")
+		message_admins("[ADMIN_LOOKUPFLW(user)] tried to upload [html_encode(filename)] ([size] bytes), which is not an Ogg.")
 		log_game("[key_name(user)] tried to upload a non-Ogg file named [filename] ([size] bytes).")
 		to_chat(user, span_warning("SONG MUST BE AN OGG."))
 		return
@@ -190,7 +193,7 @@
 		return
 	fdel(scratch)
 
-	message_admins("[ADMIN_LOOKUPFLW(user)] uploaded a song [filename], [round(size / (1024 * 1024), 0.01)] MB and [round(duration / (1 SECONDS))] seconds long.")
+	message_admins("[ADMIN_LOOKUPFLW(user)] uploaded a song [html_encode(filename)], [round(size / (1024 * 1024), 0.01)] MB and [round(duration / (1 SECONDS))] seconds long.")
 	log_game("[key_name(user)] uploaded [filename] to [path] ([size] bytes).")
 	return list("file" = file(path), "filename" = filename)
 
