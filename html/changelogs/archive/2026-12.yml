@@ -2175,6 +2175,9 @@
   GarrusVakarian:
   - rscdel: Removed shivering during T1 cold.
   - map: Fixed the Abyssorite Sanctum on Smollhill.
+  _Rarity:
+  - bugfix: Uploaded song filenames now preserve percent signs and other printable
+      special characters.
   mypingishuge:
   - rscadd: Non-sentient familiars follow and defend their summoner. Use Order Minions
       to recall them, guard a spot, attack or switch to passive.
@@ -2214,3 +2217,5 @@
       and lost holds during wrestling.
   - bugfix: Ooze Reshape can grow, remove and resize features again. Reset Appearance
       also restores the Ooze's original anatomy.
+  - bugfix: Familiars can now get tired and dream to advance their skills while keeping
+      infinite stamina.
