@@ -401,6 +401,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/autowoodcut = TRUE
 	var/autopicking = TRUE
 	var/prevent_combat_self_hits = FALSE
+	var/roundend_say_ooc = FALSE
 	var/runmode = FALSE
 	var/no_examine_blocks = FALSE
 	var/no_autopunctuate = FALSE
@@ -755,6 +756,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"autoconsume",
 		"autopicking",
 		"prevent_combat_self_hits",
+		"roundend_say_ooc",
 		"autowoodcut",
 		"chastenable",
 		"chatheadshot",
@@ -835,7 +837,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/character_sheet_feature/hypnosis_consent
 	id = "hypnosis_consent"
 	// Shared NEW reminder for additions to Content Toggles.
-	revision = 10
+	revision = 11
 	label = "Content Toggles"
 
 /datum/character_sheet_feature/roleplay_ad

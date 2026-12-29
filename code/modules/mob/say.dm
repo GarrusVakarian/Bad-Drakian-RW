@@ -62,7 +62,7 @@
 	return send_say_message(message, FALSE, use_second_voice)
 
 /mob/proc/get_say_hotkey_channel(use_second_voice = FALSE)
-	if(!use_second_voice && SSticker.current_state >= GAME_STATE_FINISHED && !isscryingeye(src))
+	if(!use_second_voice && SSticker.current_state >= GAME_STATE_FINISHED && client?.prefs?.roundend_say_ooc && !isscryingeye(src))
 		return (isliving(src) && stat != DEAD) ? "roundend" : "ooc"
 	if(isnewplayer(src))
 		return "ooc"

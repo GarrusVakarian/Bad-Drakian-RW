@@ -287,6 +287,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["no_language_icon"]	>> no_language_icon
 	S["hide_unavailable_emotes"] >> hide_unavailable_emotes
 	S["prevent_combat_self_hits"] >> prevent_combat_self_hits
+	S["roundend_say_ooc"] >> roundend_say_ooc
 	S["hide_tongue_noise_warnings"] >> hide_tongue_noise_warnings
 	S["crt"]				>> crt
 	S["grain"]				>> grain
@@ -460,6 +461,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	mastervol = sanitize_integer(mastervol, 0, 100, initial(mastervol))
 	hide_unavailable_emotes = sanitize_integer(hide_unavailable_emotes, 0, 1, initial(hide_unavailable_emotes))
 	prevent_combat_self_hits = sanitize_integer(prevent_combat_self_hits, 0, 1, initial(prevent_combat_self_hits))
+	roundend_say_ooc = sanitize_integer(roundend_say_ooc, 0, 1, initial(roundend_say_ooc))
 
 	//ROGUETOWN
 	parallax = PARALLAX_INSANE
@@ -558,6 +560,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["no_language_icon"], no_language_icon)
 	WRITE_FILE(S["hide_unavailable_emotes"], hide_unavailable_emotes)
 	WRITE_FILE(S["prevent_combat_self_hits"], prevent_combat_self_hits)
+	WRITE_FILE(S["roundend_say_ooc"], roundend_say_ooc)
 	WRITE_FILE(S["hide_tongue_noise_warnings"], hide_tongue_noise_warnings)
 	WRITE_FILE(S["crt"], crt)
 	WRITE_FILE(S["grain"], grain)

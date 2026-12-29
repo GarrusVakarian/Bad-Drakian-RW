@@ -80,7 +80,7 @@
 	var/client/owner
 	var/datum/guidance_notifications_menu/guidance_menu
 	/// Capture the reminder before acknowledging it, for this opening only.
-	var/highlight_venomous_bites = FALSE
+	var/seen_toggle_revision = INFINITY
 
 /datum/toggle_options_menu/New(client/C)
 	. = ..()
@@ -98,8 +98,9 @@
 		return
 	if(SStgui.try_update_ui(user, src, ui))
 		return
-	// Venomous Bites was introduced in revision 10 of the shared update reminder.
-	highlight_venomous_bites = !(owner.prefs.disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES) && owner.prefs.character_sheet_feature_is_new("hypnosis_consent") && owner.prefs.seen_character_sheet_features["hypnosis_consent"] < 10
+	seen_toggle_revision = INFINITY
+	if(!(owner.prefs.disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES) && owner.prefs.character_sheet_feature_is_new("hypnosis_consent"))
+		seen_toggle_revision = owner.prefs.seen_character_sheet_features["hypnosis_consent"] || 0
 	ui = new(user, src, "ToggleOptionsMenu", "Toggles")
 	ui.set_state(GLOB.always_state)
 	if(!ui.open())
@@ -176,6 +177,7 @@
 		list("id" = "show_rolls", "label" = "Show Rolls", "enabled" = !!owner.prefs.showrolls, "desc" = "Show combat and check roll details in chat."),
 		list("id" = "combat_strip", "label" = "Combat Mode Stripping", "enabled" = !!(owner.prefs.toggles & CMODE_STRIPPING), "desc" = "Allow opening strip menu while in combat mode."),
 		list("id" = "prevent_combat_self_hits", "label" = "Prevent Combat Self-Hits", "enabled" = !!owner.prefs.prevent_combat_self_hits, "desc" = "Ignore weapon attacks, punches, and targeted weapon specials aimed at yourself while in combat mode."),
+		list("id" = "roundend_say_ooc", "label" = "Use OOC at Round End", "enabled" = !!owner.prefs.roundend_say_ooc, "is_new" = seen_toggle_revision < 11 && !(owner.prefs.disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES), "desc" = "After the round ends, Say (T by default) opens global OOC. While alive, start with * for a local emote or @ for a subtle emote."),
 		list("id" = "hide_unavailable_emotes", "label" = "Hide Unavailable Noises", "enabled" = !!owner.prefs.hide_unavailable_emotes, "desc" = "Hide anatomy-specific noise verbs your current body cannot use."),
 		list("id" = "vocal_barks", "label" = "Hear Vocal Barks", "enabled" = !!owner.prefs.hear_barks, "desc" = "Enable hearing vocal bark sounds."),
 		list("id" = "compliance_notifs", "label" = "Compliance Notifications", "enabled" = !!owner.prefs.compliance_notifs, "desc" = "Show chat notices when compliance mode changes."),
@@ -228,7 +230,7 @@
 		list("id" = "stat_drainable", "label" = "Enable Erotic Stat and Energy Drain", "enabled" = !!owner.prefs.stat_drainable, "stat_loss_limit" = owner.prefs.stat_drainable ? owner.prefs.stat_drain_max_loss : null, "gnoll_drain_type" = owner.prefs.gnoll_drain_type, "desc" = "Allow giving and receiving stat or energy drain when both players enable it. Giving it requires the matching quirk or innate access. Turning it off clears active stat drain and stops future energy transfers."),
 		list("id" = "manticore_tail_messages", "label" = "Enable Tailmaw Content", "enabled" = !!owner.prefs.manticore_tail_messages, "desc" = "Show flavor messages from your manticore tail when moving or during intimate actions, and see tail maw descriptions when examining others."),
 		list("id" = "hypnosis_content", "label" = "Enable Hypnosis Content", "enabled" = !!owner.prefs.hypnosis_content, "desc" = "Show hypnosis examine text and allow casting and receiving hypnotic spells. Disabling clears your current hypnosis effect."),
-		list("id" = "venomous_bites", "label" = "Enable Venomous Bites", "enabled" = !!owner.prefs.venomous_bites, "is_new" = highlight_venomous_bites && !(owner.prefs.disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES), "desc" = "Allow bites from characters with the Venomous Bite quirk to inject venom into you."),
+		list("id" = "venomous_bites", "label" = "Enable Venomous Bites", "enabled" = !!owner.prefs.venomous_bites, "is_new" = seen_toggle_revision < 10 && !(owner.prefs.disabled_guidance & DISABLE_GUIDANCE_NEW_BADGES), "desc" = "Allow bites from characters with the Venomous Bite quirk to inject venom into you."),
 		list("id" = "cumflation_content", "label" = "Enable Cumflation Content", "enabled" = !!owner.prefs.cumflation_content, "desc" = "Enable the Stuffed effect from accumulated leakage or Erotic Fluid, and see its belly visual and examine text. Disabling clears your current Stuffed effect."),
 	)
 
@@ -356,6 +358,11 @@
 				if(ui.user?.client != owner)
 					return FALSE
 				owner.prefs.prevent_combat_self_hits = !owner.prefs.prevent_combat_self_hits
+				owner.prefs.save_preferences()
+			if("roundend_say_ooc")
+				if(ui.user?.client != owner)
+					return FALSE
+				owner.prefs.roundend_say_ooc = !owner.prefs.roundend_say_ooc
 				owner.prefs.save_preferences()
 			if("hide_unavailable_emotes")
 				owner.toggle_hide_unavailable_emotes()
