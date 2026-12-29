@@ -26,6 +26,7 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 							//Note that this is not a reliable way to determine if admins started as observers, since they change mobs a lot.
 	var/atom/movable/following = null
 	var/fun_verbs = 0
+	var/admin_ghost_image_hidden = FALSE
 	var/image/ghostimage_default = null //this mobs ghost image without accessories and dirs
 	var/image/ghostimage_simple = null //this mob with the simple white ghost sprite
 	var/ghostvision = 1 //is the ghost able to see things humans can't?
@@ -88,10 +89,11 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	name = preferred_name
 	real_name = preferred_name
 
-/mob/dead/observer/proc/apply_admin_ghost_image()
+/mob/dead/observer/proc/apply_admin_ghost_image(hide_image = FALSE)
 	if(!client?.holder)
 		return
-	if(client?.prefs?.admin_ghost_icon)
+	admin_ghost_image_hidden = hide_image
+	if(!hide_image && client?.prefs?.admin_ghost_icon)
 		icon = client.prefs.admin_ghost_icon
 		icon_state = ""
 	else
