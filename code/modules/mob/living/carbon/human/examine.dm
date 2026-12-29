@@ -1,3 +1,15 @@
+/mob/living/carbon/human/get_mechanics_examine(mob/user)
+	. = ..()
+	if(user != src || !HAS_TRAIT(src, TRAIT_BLIND_SENSES))
+		return
+	. += span_info("<b>Awareness</b> - You sense one tile around you, even in darkness. Sounds briefly reveal their source. Louder sounds reveal more of the surroundings.")
+	. += span_info("<b>Touch</b> - Shift-click something within reach to feel it.")
+	. += span_info("<b>Faces</b> - Target someone's head and Shift-click them. Trace their uncovered face for five seconds to remember them and picture them in your mind.")
+	. += span_info("<b>Voices</b> - Hear someone speak ten times within four tiles to recognize their undisguised voice.")
+	. += span_info("<b>Guidance</b> - Hold a sighted person's hand or arm, or let them hold yours, to sense two tiles around you. Your guide must be conscious and out of combat mode.")
+	. += span_info("<b>Stairs</b> - Hold a walking stick or let someone guide you to avoid stumbling.")
+	. += span_info("<b>Navigation</b> - Retrieve the wooden staff from your stash and Shift-click it for tapping instructions.")
+
 /mob/living/carbon/human/proc/on_examine_face(mob/living/carbon/human/user)
 	if(!istype(user))
 		return
