@@ -610,6 +610,62 @@
 	name = "Ponytail (Spiky)"
 	icon_state = "spikyponytail"
 
+// Hairstyles by L2503452, Rotwood-Vale/Ratwood-2.0#3744.
+/datum/sprite_accessory/hair/head/spiky_better
+	name = "Ponytail (Spiky) v2"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "spiky_better"
+
+/datum/sprite_accessory/hair/head/spiky_better2
+	name = "Ponytail (Spiky) v3"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "spiky_better2"
+
+/datum/sprite_accessory/hair/head/karsten
+	name = "Ponytail Karsten"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "karsten"
+
+/datum/sprite_accessory/hair/head/karsten_1
+	name = "Ponytail Karsten 1"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "karsten_1"
+
+/datum/sprite_accessory/hair/head/karsten_2
+	name = "Ponytail Karsten 2"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "karsten_2"
+
+/datum/sprite_accessory/hair/head/karsten_messy
+	name = "Ponytail Karsten Messy"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "karsten_messy"
+
+/datum/sprite_accessory/hair/head/msta_1
+	name = "Msta"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "msta_1"
+
+/datum/sprite_accessory/hair/head/msta_2
+	name = "Msta-U"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "msta_2"
+
+/datum/sprite_accessory/hair/head/msta_short
+	name = "Msta-Short"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "msta_short"
+
+/datum/sprite_accessory/hair/head/wolfcut_uncut
+	name = "Wolfcut Uncut"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "wolfcut_uncut"
+
+/datum/sprite_accessory/hair/head/wolfcut_short
+	name = "Wolfcut Short"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "wolfcut_short"
+
 /datum/sprite_accessory/hair/head/poofy
 	name = "Poofy"
 	icon_state = "poofy"
