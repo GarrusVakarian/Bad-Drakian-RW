@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Corrected 16 Silverface and Goldface listings, including the Hardened Leather Gorget, Golden Anklets and Hunting Sword."
+  - bugfix: "Removed the overpriced duplicate iron breastplate and the duplicate Hoplon Shield offer."
