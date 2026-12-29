@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Uploaded song filenames now preserve percent signs and other printable special characters."
