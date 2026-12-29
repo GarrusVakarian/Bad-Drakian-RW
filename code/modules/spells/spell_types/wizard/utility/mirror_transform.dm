@@ -44,8 +44,8 @@
 /mob/living/carbon/human
 	var/datum/instant_transform_session/appearance_editor
 
-/// Mirror, water and Ooze Reshape use the cosmetic editor. Instant Transform supplies its own session.
-/proc/perform_mirror_transform(mob/living/carbon/human/H, datum/instant_transform_session/session, atom/reflection_source)
+/// Only the racial ability opts into reshaping. Using a mirror as an Ooze is cosmetic.
+/proc/perform_mirror_transform(mob/living/carbon/human/H, datum/instant_transform_session/session, atom/reflection_source, ooze_reshape = FALSE)
 	if(QDELETED(H) || (!QDELETED(H.appearance_editor) && H.appearance_editor.is_valid(H)))
 		return
 	var/instant = !isnull(session)
@@ -53,13 +53,15 @@
 		session = new(H, reflection_source)
 	if(!QDELETED(session) && session.is_valid(H))
 		H.appearance_editor = session
-		open_mirror_appearance_editor(H, session, instant)
+		open_mirror_appearance_editor(H, session, instant, ooze_reshape)
 		if(!QDELETED(H) && H.appearance_editor == session)
 			H.appearance_editor = null
 	if(!instant)
 		qdel(session)
 
-/proc/open_mirror_appearance_editor(mob/living/carbon/human/H, datum/instant_transform_session/session, guarded)
+/proc/open_mirror_appearance_editor(mob/living/carbon/human/H, datum/instant_transform_session/session, guarded, ooze_reshape = FALSE)
+	if(ooze_reshape && (!isooze(H) || guarded || session.needs_reflection))
+		return
 	var/should_update = FALSE
 	var/force_bodypart_update = FALSE
 	var/static/list/organ_categories = list(
@@ -89,17 +91,22 @@
 			choices += "taur markings color"
 		if(taur.taur_tertiary_state)
 			choices += "taur accent color"
-	if(!guarded)
-		for(var/category in organ_categories)
-			if(H.getorganslot(organ_categories[category]))
-				choices += category
-		choices = sort_list(choices)
+	var/static/list/anatomy_choices = list(
+		"penis", "penis size", "penis color", "penis color 2",
+		"testicles", "testicle size", "testicles color",
+		"vagina", "vagina color", "breasts", "breast size", "breasts color",
+	)
 	if(guarded)
-		choices = list(
-			"penis", "penis size", "penis color", "penis color 2",
-			"testicles", "testicle size", "testicles color",
-			"vagina", "vagina color", "breasts", "breast size", "breasts color", "hairstyle",
-		)
+		choices = anatomy_choices + "hairstyle"
+	else
+		for(var/category in organ_categories)
+			var/slot = organ_categories[category]
+			// Back features currently have no selectable sprites. Allow removal only.
+			if(H.getorganslot(slot) || (ooze_reshape && slot != ORGAN_SLOT_BACK_FEATURE && ooze_feature_types(slot)))
+				choices += category
+		if(ooze_reshape)
+			choices |= anatomy_choices
+		choices = sort_list(choices)
 	var/list/labels = list()
 	for(var/key in choices)
 		labels[capitalize(key)] = key
@@ -111,8 +118,15 @@
 	if(!(chosen in choices))
 		return
 
+	// Reuse Instant Transform's watched slots, palette handling and size limits.
+	if(ooze_reshape && (chosen in anatomy_choices))
+		guarded = TRUE
 	if(!guarded && organ_categories[chosen])
-		edit_mirror_organ_appearance(H, session, organ_categories[chosen], label)
+		var/slot = organ_categories[chosen]
+		var/list/feature = ooze_reshape ? ooze_feature_types(slot) : null
+		if(slot == ORGAN_SLOT_TAIL && istype(H.getorganslot(slot), /obj/item/organ/tail/manticore))
+			feature = null
+		edit_mirror_organ_appearance(H, session, slot, label, feature)
 		return
 
 	if(guarded)
@@ -146,13 +160,16 @@
 				return
 			var/list/installed_organs = H.internal_organs.Copy()
 			var/list/attached_limbs = H.bodyparts.Copy()
-			var/confirm = alert(H, "Restore saved colors, styling and descriptors on your current body?", "Reset Appearance", "Yes", "No")
+			var/prompt = ooze_reshape ? "Restore your original anatomy, colors, styling and descriptors?" : "Restore saved colors, styling and descriptors on your current body?"
+			var/confirm = alert(H, prompt, "Reset Appearance", "Yes", "No")
 			if(confirm != "Yes" || QDELETED(session) || !session.is_valid(H) || !can_reset_mirror_appearance(H, prefs))
 				return
 			if(length(installed_organs) != length(H.internal_organs) || length(installed_organs - H.internal_organs))
 				return
 			if(length(attached_limbs) != length(H.bodyparts) || length(attached_limbs - H.bodyparts))
 				return
+			if(ooze_reshape)
+				reset_ooze_anatomy(H, organ_categories)
 			reset_mirror_appearance(H, prefs)
 			to_chat(H, span_notice("Your appearance has been reset to match your character preferences."))
 			should_update = TRUE
@@ -671,19 +688,26 @@
 					var/eggs_stored = old_penis?.eggs_stored
 					var/next_egg_time = old_penis?.next_egg_time
 
+					var/regrowing = ooze_reshape && !old_penis
 					if(old_penis)
 						old_penis.Remove(H)
 						qdel(old_penis)
 
 					var/obj/item/organ/penis/penis = new new_organ_type()
-					penis.penis_size = new_size
-					penis.functional = new_functional
+					if(regrowing)
+						imprint_ooze_regrowth(H, penis)
+					else
+						penis.penis_size = new_size
+						penis.functional = new_functional
 					if(egg_settings)
 						penis.eggs_stored = eggs_stored
 						penis.set_egg_settings(egg_settings)
 						penis.next_egg_time = next_egg_time
 					if(new_accessory_type)
 						penis.accessory_type = new_accessory_type
+						var/datum/sprite_accessory/penis/style = SPRITE_ACCESSORY(new_accessory_type)
+						if(penis.penis_taur_mode && !style.has_taur_artwork())
+							penis.penis_taur_mode = FALSE
 					if(new_colors)
 						penis.accessory_colors = new_colors
 					else if(!guarded)
@@ -713,9 +737,16 @@
 						should_update = TRUE
 				else
 					var/obj/item/organ/testicles/testicles = H.getorganslot(ORGAN_SLOT_TESTICLES)
-					if(!testicles)
-						testicles = new()
-						testicles.Insert(H, TRUE, FALSE)
+					if(!testicles || (ooze_reshape && istype(testicles, /obj/item/organ/testicles/internal)))
+						var/obj/item/organ/testicles/external = new()
+						if(testicles)
+							external.ball_size = testicles.ball_size
+							external.virility = testicles.virility
+							external.load_color = testicles.load_color
+						else if(ooze_reshape)
+							imprint_ooze_regrowth(H, external)
+						external.Insert(H, TRUE, FALSE)
+						testicles = external
 					if(guarded)
 						testicles.set_accessory_type(valid_testicle_types[new_style], testicles.accessory_colors)
 					else
@@ -747,6 +778,8 @@
 					var/obj/item/organ/breasts/breasts = H.getorganslot(ORGAN_SLOT_BREASTS)
 					if(!breasts)
 						breasts = new()
+						if(ooze_reshape)
+							imprint_ooze_regrowth(H, breasts)
 						breasts.Insert(H, TRUE, FALSE)
 
 					breasts.change_breast_style(valid_breast_types[new_style])
@@ -776,6 +809,8 @@
 					var/obj/item/organ/vagina/vagina = H.getorganslot(ORGAN_SLOT_VAGINA)
 					if(!vagina)
 						vagina = new()
+						if(ooze_reshape)
+							imprint_ooze_regrowth(H, vagina)
 						vagina.Insert(H, TRUE, FALSE)
 					if(guarded)
 						vagina.set_accessory_type(valid_vagina_types[new_style], vagina.accessory_colors)
@@ -893,7 +928,7 @@
 	if(should_update)
 		H.rebuild_obscured_flags()
 		H.update_body(force_bodypart_update || !guarded)
-		if(guarded && H.sexcon)
+		if((guarded || (ooze_reshape && chosen == "reset appearance")) && H.sexcon)
 			H.sexcon.update_erect_state()
 
 /proc/instant_transform_organ_color(mob/living/carbon/human/human, datum/instant_transform_session/session, choice, channel)
@@ -948,14 +983,93 @@
 					styles[style.name] = style_type
 	return styles
 
-/proc/edit_mirror_organ_appearance(mob/living/carbon/human/H, datum/instant_transform_session/session, slot, title)
-	session.watch_organ(slot)
-	var/obj/item/organ/organ = session.expected_organ
+/// Each optional feature pairs the organ to grow with its available sprite family.
+/proc/ooze_feature_types(slot)
+	var/static/list/features = list(
+		ORGAN_SLOT_ANTENNAS = list(/obj/item/organ/antennas, /datum/sprite_accessory/antenna),
+		ORGAN_SLOT_BACK_FEATURE = list(/obj/item/organ/back_feature, /datum/sprite_accessory/back_feature),
+		ORGAN_SLOT_EARS = list(/obj/item/organ/ears, /datum/sprite_accessory/ears),
+		ORGAN_SLOT_FRILLS = list(/obj/item/organ/frills, /datum/sprite_accessory/frills),
+		ORGAN_SLOT_HEAD_FEATURE = list(/obj/item/organ/head_feature, /datum/sprite_accessory/head_feature),
+		ORGAN_SLOT_HORNS = list(/obj/item/organ/horns, /datum/sprite_accessory/horns),
+		ORGAN_SLOT_NECK_FEATURE = list(/obj/item/organ/neck_feature, /datum/sprite_accessory/neck_feature),
+		ORGAN_SLOT_SNOUT = list(/obj/item/organ/snout, /datum/sprite_accessory/snout),
+		ORGAN_SLOT_TAIL = list(/obj/item/organ/tail/anthro, /datum/sprite_accessory/tail),
+		ORGAN_SLOT_TAIL_FEATURE = list(/obj/item/organ/tail_feature, /datum/sprite_accessory/tail_feature),
+	)
+	return features[slot]
+
+/proc/clear_ooze_feature(mob/living/carbon/human/H, obj/item/organ/organ)
 	if(!organ)
 		return
-	var/original_style = organ.accessory_type
+	if(organ.slot == ORGAN_SLOT_EARS)
+		organ.set_accessory_type(null, null)
+		return
+	organ.Remove(H, TRUE)
+	qdel(organ)
+
+/// Regrowth should not silently discard the character's saved functional settings.
+/proc/imprint_ooze_regrowth(mob/living/carbon/human/H, obj/item/organ/organ)
+	var/datum/organ_dna/saved = H.dna.organ_dna[organ.slot]
+	if(saved?.can_create_organ())
+		saved.imprint_organ(organ)
+
+/// Use the original organ DNA, never regenerate the whole body or reset live organ state.
+/proc/reset_ooze_anatomy(mob/living/carbon/human/H, list/categories)
+	for(var/category in categories)
+		var/slot = categories[category]
+		if(!ooze_feature_types(slot) && !(slot in list(ORGAN_SLOT_PENIS, ORGAN_SLOT_TESTICLES, ORGAN_SLOT_BREASTS, ORGAN_SLOT_VAGINA)))
+			continue
+		var/obj/item/organ/current = H.getorganslot(slot)
+		var/datum/organ_dna/saved = H.dna.organ_dna[slot]
+		if(istype(current, /obj/item/organ/tail/manticore) || ispath(saved?.organ_type, /obj/item/organ/tail/manticore))
+			continue
+		if(!saved?.can_create_organ())
+			clear_ooze_feature(H, current)
+			continue
+		if(!current || (current.type != saved.organ_type && slot != ORGAN_SLOT_EARS))
+			var/obj/item/organ/restored = saved.create_organ()
+			if(current && restored.egg_settings && current.egg_settings)
+				restored.eggs_stored = min(current.eggs_stored, restored.egg_settings["clutch"])
+				restored.next_egg_time = current.next_egg_time
+			restored.Insert(H, TRUE, FALSE)
+			continue
+		current.set_accessory_type(saved.accessory_type, saved.accessory_colors)
+		switch(slot)
+			if(ORGAN_SLOT_PENIS)
+				var/obj/item/organ/penis/pintle = current
+				var/datum/organ_dna/penis/original = saved
+				pintle.penis_size = original.penis_size
+				pintle.sheath_type = original.sheath_type
+				pintle.penis_taur_mode = original.penis_taur_mode
+			if(ORGAN_SLOT_BREASTS)
+				var/obj/item/organ/breasts/chest = current
+				var/datum/organ_dna/breasts/original = saved
+				chest.set_breast_size(original.breast_size)
+			if(ORGAN_SLOT_TESTICLES)
+				var/obj/item/organ/testicles/testicles = current
+				var/datum/organ_dna/testicles/original = saved
+				testicles.ball_size = original.ball_size
+
+/proc/edit_mirror_organ_appearance(mob/living/carbon/human/H, datum/instant_transform_session/session, slot, title, list/feature)
+	session.watch_organ(slot)
+	var/obj/item/organ/organ = session.expected_organ
+	if(!organ && !feature)
+		return
+	var/original_style = organ?.accessory_type
 	var/datum/sprite_accessory/style = SPRITE_ACCESSORY(original_style)
-	var/list/styles = get_mirror_organ_styles(H, organ)
+	var/list/styles
+	if(feature)
+		styles = list("none")
+		var/datum/customizer_choice/organ/tail/maw = CUSTOMIZER_CHOICE(/datum/customizer_choice/organ/tail/manticore)
+		for(var/path in subtypesof(feature[2]))
+			if(is_abstract(path) || (slot == ORGAN_SLOT_TAIL && (path in maw.sprite_accessories)))
+				continue
+			var/datum/sprite_accessory/option = SPRITE_ACCESSORY(path)
+			if(option?.name)
+				styles[option.name] = path
+	else
+		styles = get_mirror_organ_styles(H, organ)
 	var/list/choices = list()
 	if(length(styles))
 		choices += "Style"
@@ -967,17 +1081,25 @@
 	if(!length(choices))
 		to_chat(H, span_notice("There are no compatible appearance options for this feature."))
 		return
-	var/choice = input(H, "Change what?", title) as null|anything in choices
-	if(!choice || QDELETED(session) || !session.is_valid(H) || organ.accessory_type != original_style)
+	var/choice = "Style"
+	if(organ)
+		choice = input(H, "Change what?", title) as null|anything in choices
+	if(!choice || QDELETED(session) || !session.is_valid(H) || organ?.accessory_type != original_style)
 		return
 	if(choice == "Style")
 		var/selection = input(H, "Choose a style.", title) as null|anything in styles
-		if(!selection || QDELETED(session) || !session.is_valid(H) || organ.accessory_type != original_style)
+		if(!selection || QDELETED(session) || !session.is_valid(H) || organ?.accessory_type != original_style)
 			return
-		if(istype(organ, /obj/item/organ/breasts))
+		if(feature && selection == "none")
+			clear_ooze_feature(H, organ)
+		else if(istype(organ, /obj/item/organ/breasts))
 			var/obj/item/organ/breasts/breasts = organ
 			breasts.change_breast_style(styles[selection])
 		else
+			if(!organ)
+				var/organ_type = feature[1]
+				organ = new organ_type()
+				organ.Insert(H, TRUE, FALSE)
 			organ.set_accessory_type(styles[selection], organ.accessory_colors)
 	else
 		var/channel = choices.Find(choice) - ("Style" in choices)
@@ -987,7 +1109,7 @@
 		if(channel < 1 || channel > length(colors))
 			return
 		var/new_color = color_pick_sanitized(H, "Choose a color.", title, colors[channel])
-		if(!new_color || QDELETED(session) || !session.is_valid(H) || organ.accessory_type != original_style)
+		if(!new_color || QDELETED(session) || !session.is_valid(H) || organ?.accessory_type != original_style)
 			return
 		colors[channel] = sanitize_hexcolor(new_color, 6, TRUE)
 		organ.set_accessory_type(original_style, color_list_to_string(colors))

@@ -489,7 +489,7 @@
 	var/mob/living/carbon/human/H = user
 	to_chat(H, span_info("You start considering what to change about yourself..."))
 	if(do_after(H, 2 SECONDS) && !QDELETED(src) && isooze(H))
-		perform_mirror_transform(H)
+		perform_mirror_transform(H, ooze_reshape = TRUE)
 	return
 //End BD edit
 
