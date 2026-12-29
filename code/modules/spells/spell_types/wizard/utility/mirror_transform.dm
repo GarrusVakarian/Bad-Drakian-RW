@@ -313,7 +313,7 @@
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_color)
-				H.skin_tone = new_color
+				H.set_body_palette_color(new_color)
 				should_update = TRUE
 
 		if("mutant color")
@@ -321,7 +321,7 @@
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_color)
-				H.dna.features["mcolor"] = new_color
+				H.set_body_palette_color(new_color, "mcolor")
 				should_update = TRUE
 
 		if("mutant color 2")
@@ -329,7 +329,7 @@
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_color)
-				H.dna.features["mcolor2"] = new_color
+				H.set_body_palette_color(new_color, "mcolor2")
 				should_update = TRUE
 
 		if("mutant color 3")
@@ -337,7 +337,7 @@
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(new_color)
-				H.dna.features["mcolor3"] = new_color
+				H.set_body_palette_color(new_color, "mcolor3")
 				should_update = TRUE
 
 		if("natural gradient")
@@ -782,12 +782,7 @@
 							imprint_ooze_regrowth(H, breasts)
 						breasts.Insert(H, TRUE, FALSE)
 
-					if(guarded)
-						breasts.set_accessory_type(valid_breast_types[new_style], breasts.accessory_colors)
-					else
-						breasts.accessory_type = valid_breast_types[new_style]
-						// Use build_colors_for_accessory to properly set colors from character
-						breasts.build_colors_for_accessory(null)
+					breasts.change_breast_style(valid_breast_types[new_style])
 					var/datum/sprite_accessory/breasts/style = SPRITE_ACCESSORY(breasts.accessory_type)
 					if(breasts.breast_size > MAX_STANDARD_BREASTS_SIZE && breasts.breast_size > style.max_size)
 						breasts.set_breast_size(style.max_size)
@@ -1097,6 +1092,9 @@
 			return
 		if(feature && selection == "none")
 			clear_ooze_feature(H, organ)
+		else if(istype(organ, /obj/item/organ/breasts))
+			var/obj/item/organ/breasts/breasts = organ
+			breasts.change_breast_style(styles[selection])
 		else
 			if(!organ)
 				var/organ_type = feature[1]

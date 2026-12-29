@@ -63,6 +63,7 @@ jobs:
         run: |
           bash tools/ci/check_filedirs.sh roguetown.dme
           bash tools/ci/check_changelogs.sh
+          tools/bootstrap/python tools/ci/check_class_previews.py
           find . -name "*.php" -print0 | xargs -0 -n1 php -l
           # bash tools/ci/check_grep.sh # TODO: fix indentation etc
           tools/bootstrap/python tools/ticked_file_enforcement/ticked_file_enforcement.py < tools/ticked_file_enforcement/schemas/roguetown_dme.json

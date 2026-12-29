@@ -28,6 +28,34 @@
 		return marking_color
 	return null
 
+/// Palette sources used by attached organs when the body's effective colors change.
+/mob/living/carbon/human/proc/get_body_palette_sources()
+	var/datum/species/species = dna.species
+	var/list/features = dna.features
+	var/skin_color
+	if((MUTCOLORS in species.species_traits) || (DYNCOLORS in species.species_traits) || (species.mutant_skin_option && mutant_skin))
+		skin_color = species.fixed_mut_color || features["mcolor"]
+	if(!skin_color && species.use_skintones)
+		skin_color = skin_tone
+
+	return list(
+		KEY_SKIN_COLOR = skin_color,
+		KEY_CHEST_COLOR = get_chest_color() || skin_color,
+		KEY_MUT_COLOR_ONE = features["mcolor"],
+		KEY_MUT_COLOR_TWO = features["mcolor2"],
+		KEY_MUT_COLOR_THREE = features["mcolor3"],
+	)
+
+/mob/living/carbon/human/proc/set_body_palette_color(new_color, mutant_color_feature)
+	var/list/old_sources = get_body_palette_sources()
+	if(mutant_color_feature)
+		dna.features[mutant_color_feature] = new_color
+	else
+		skin_tone = new_color
+	var/list/new_sources = get_body_palette_sources()
+	for(var/obj/item/organ/organ as anything in internal_organs)
+		organ.retint_body_linked_colors(old_sources, new_sources)
+
 /mob/living/carbon/proc/get_bodypart_feature_of_slot(feature_slot)
 	for(var/obj/item/bodypart/bodypart as anything in bodyparts)
 		for(var/datum/bodypart_feature/feature as anything in bodypart.bodypart_features)

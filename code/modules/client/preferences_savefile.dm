@@ -972,6 +972,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["selected_title"]		>> selected_title
 	S["extra_language_1"]	>> extra_language_1
 	S["extra_language_2"]	>> extra_language_2
+	var/list/saved_languages
+	S["intellectual_languages"] >> saved_languages
+	intellectual_languages = sanitize_intellectual_languages(saved_languages)
 	S["voice_color"]		>> voice_color
 	S["voice_pitch"]		>> voice_pitch
 	if (!voice_pitch)
@@ -1053,6 +1056,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		slot = default_slot
 	slot = sanitize_integer(slot, 1, max_save_slots, initial(default_slot))
 	if(slot != default_slot)
+		customization_history = list()
 		default_slot = slot
 		WRITE_FILE(S["default_slot"] , slot)
 
@@ -1060,6 +1064,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	bounty_presets = list()
 	var/needs_update = savefile_needs_update(S)
 	if(needs_update == -2)		//fatal, can't load any data
+		intellectual_languages = list()
 		QDEL_NULL(gnoll_prefs)
 		gnoll_prefs = new(src)
 		return FALSE
@@ -1459,6 +1464,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["selected_title"]		, selected_title)
 	WRITE_FILE(S["extra_language_1"]	, extra_language_1)
 	WRITE_FILE(S["extra_language_2"]	, extra_language_2)
+	WRITE_FILE(S["intellectual_languages"], intellectual_languages)
 	WRITE_FILE(S["voice_color"]			, voice_color)
 	WRITE_FILE(S["voice_pitch"]			, voice_pitch)
 	WRITE_FILE(S["skin_tone"]			, skin_tone)

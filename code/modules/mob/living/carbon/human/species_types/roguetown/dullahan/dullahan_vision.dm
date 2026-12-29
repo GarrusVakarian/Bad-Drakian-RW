@@ -14,9 +14,7 @@
 		return
 
 	var/datum/species/dullahan/user_species = user.dna.species
-	var/obj/item/bodypart/head/dullahan/user_head = user_species.my_head
-	var/obj/item/organ/eyes/user_eyes = user_head.eyes
-	return user_eyes
+	return user_species.my_head?.eyes
 
 // get_total_tint automatically blinds us if we're viewing the body. 
 // While viewing the head the tint needs to be updated manually.

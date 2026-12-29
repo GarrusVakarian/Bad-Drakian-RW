@@ -199,6 +199,8 @@
 	)
 
 /mob/living/carbon/human/get_mouseover_data(mob/viewer, display_name = name)
+	if(viewer && HAS_TRAIT(viewer, TRAIT_BLIND_SENSES) && (SEND_SIGNAL(viewer, COMSIG_MOB_PERCEIVE_NAME, src, &display_name) & COMPONENT_NAME_PERCEIVED))
+		return ..(viewer, display_name)
 	var/mousecolor = "#c1aaaa"
 	if(voice_color && name == real_name)
 		mousecolor = format_hex_color(voice_color)

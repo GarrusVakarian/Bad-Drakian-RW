@@ -72,6 +72,7 @@
 			next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 		else
 			record_assassin_mark_hit(P.firer)
+			SEND_SIGNAL(src, COMSIG_LIVING_COMPANION_HIT, P.firer)
 		apply_effects(stun = P.stun, knockdown = P.knockdown, unconscious = P.unconscious, slur = P.slur, stutter = P.stutter, eyeblur = P.eyeblur, drowsy = P.drowsy, blocked = armor, stamina = P.stamina, jitter = P.jitter, paralyze = P.paralyze, immobilize = P.immobilize)
 		if(!nodmg)
 			if(P.dismemberment)
@@ -161,6 +162,7 @@
 				next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 			if(!nodmg)
 				record_assassin_mark_hit(throwingdatum?.thrower)
+				SEND_SIGNAL(src, COMSIG_LIVING_COMPANION_HIT, throwingdatum?.thrower)
 				if(iscarbon(src))
 					var/obj/item/bodypart/affecting = get_bodypart(zone)
 					if(affecting)
@@ -216,8 +218,8 @@
 	grippedby(user)*/
 
 //proc to upgrade a simple pull into a more aggressive grab.
-/mob/living/proc/grippedby(mob/living/carbon/user, instant = FALSE, show_balloon = TRUE)
-	var/obj/item/grabbing/active_grab = user.get_active_held_item()
+/mob/living/proc/grippedby(mob/living/carbon/user, instant = FALSE, show_balloon = TRUE, obj/item/grabbing/new_grip = null)
+	var/obj/item/grabbing/active_grab = new_grip ? new_grip : user.get_active_held_item()
 	if(!istype(active_grab) || active_grab.grabbed != src)
 		active_grab = null
 	var/previous_grab_state = active_grab?.grab_state
@@ -277,10 +279,12 @@
 
 	testing("eheh1")
 	user.setGrabState(GRAB_AGGRESSIVE)
-	if(user.active_hand_index == 1)
+	if(new_grip && active_grab)
+		active_grab.grab_state = GRAB_AGGRESSIVE
+	else if(user.active_hand_index == 1)
 		if(user.r_grab)
 			user.r_grab.grab_state = GRAB_AGGRESSIVE
-	if(user.active_hand_index == 2)
+	else if(user.active_hand_index == 2)
 		if(user.l_grab)
 			user.l_grab.grab_state = GRAB_AGGRESSIVE
 
@@ -289,7 +293,16 @@
 	var/add_log = ""
 	if(HAS_TRAIT(user, TRAIT_PACIFISM))
 		add_log = " (pacifist)"
-	send_grabbed_message(user)
+	var/previous_multiplier
+	if(!QDELETED(active_grab) && previous_grab_state < GRAB_AGGRESSIVE && active_grab.grab_state >= GRAB_AGGRESSIVE && !istype(active_grab, /obj/item/grabbing/bite))
+		previous_multiplier = active_grab.bleed_suppressing
+		active_grab.bleed_suppressing = 0.25
+		// Tightening can round a small bleed down to zero. New grabs already queue a refresh.
+		var/obj/item/bodypart/limb = active_grab.limb_grabbed
+		if(!new_grip && limb && (limb.bleeding || length(limb.embedded_objects)))
+			mark_zone_selector_hud_dirty()
+	if(!new_grip)
+		send_grabbed_message(user, active_grab, previous_multiplier)
 	if(user != src)
 		if(pulling != user) // If the person we're pulling aggro grabs us don't break the grab
 			stop_pulling()
@@ -339,7 +352,7 @@
 /mob/proc/grabbedintents(mob/living/user, precise)
 	return list(/datum/intent/grab/move)
 
-/mob/living/proc/send_grabbed_message(mob/living/carbon/user)
+/mob/living/proc/send_grabbed_message(mob/living/carbon/user, obj/item/grabbing/I, previous_multiplier)
 	if(HAS_TRAIT(user, TRAIT_NOTIGHTGRABMESSAGE))	
 		return
 	if(HAS_TRAIT(user, TRAIT_PACIFISM))
@@ -378,6 +391,11 @@
 		return FALSE
 	if(QDELETED(src) || QDELETED(M))
 		return FALSE
+	if(istype(M, /mob/living/simple_animal/pet/familiar))
+		var/mob/living/simple_animal/pet/familiar/pet = M
+		if(pet.bond_faction || pet.passive_companion)
+			if((pet.companion_enemy != src && pet.companion_enemy?.buckled != src) || !pet.can_fight_companion_enemy(src))
+				return FALSE
 	if(!M.CanReach(src)) // Possible performance hit.
 		return FALSE
 	if(M.incapacitated())

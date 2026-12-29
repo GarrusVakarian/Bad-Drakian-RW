@@ -189,7 +189,7 @@
 
 	var/statbrowser_stats_shown = FALSE
 	var/statbrowser_admin_tabs_shown = FALSE
-	var/statbrowser_ticket_count
+	var/statbrowser_ticket_revision
 	var/statbrowser_split_tabs = FALSE
 
 	var/list/current_weathers = list()

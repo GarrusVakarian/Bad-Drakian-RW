@@ -41,8 +41,8 @@
 /datum/component/storage/concrete/roguetown/armor/can_be_inserted(obj/item/storing, stop_messages, mob/user, worn_check = FALSE, params, storage_click = FALSE)
 	if(!istype(storing) || is_type_in_list(storing, cant_hold))
 		return FALSE
-	// we only want aesthetically armor/cloak items, like tabards and shirts, to be addable
-	if(!(storing.slot_flags & (ITEM_SLOT_CLOAK|ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT)) && !istype(storing, /obj/item/clothing/undergarment))
+	// Matching cosmetics and decorative stones only.
+	if(!(storing.slot_flags & (ITEM_SLOT_CLOAK|ITEM_SLOT_ARMOR|ITEM_SLOT_SHIRT)) && !istype(storing, /obj/item/clothing/undergarment) && !can_attach_gem(storing, storage_click))
 		return FALSE
 	// any sort of armoured item is forbidden, it's aesthetic only
 	if(storing.armor?.stab > 0 || storing.armor?.blunt > 0)
@@ -123,7 +123,11 @@
 	if(attachment_component)
 		var/datum/component/storage/concrete/roguetown/our_component = GetComponent(attachment_component)
 		if(our_component && length(our_component.item_to_grid_coordinates))
+			var/gem
 			for(var/obj/item/thing as anything in our_component.item_to_grid_coordinates)
+				if(GLOB.cosmetic_gem_states[thing.type])
+					gem = GLOB.cosmetic_gem_states[thing.type]
+					continue
 				if(istype(thing, /obj/item/clothing/undergarment))
 					continue
 				var/mutable_appearance/thing_appearance = thing.build_worn_icon(default_layer, default_icon_file, isinhands, femaleuniform, override_state, female, customi, sleeveindex, boobed_overlay, clip_mask)
@@ -131,4 +135,6 @@
 				thing_appearance.pixel_x += standing.pixel_x
 				thing_appearance.pixel_y += standing.pixel_y
 				standing.add_overlay(thing_appearance)
+			if(gem && !isinhands)
+				our_component.add_gem_overlay(standing, gem, "chest", -standing.layer)
 	return standing

@@ -672,3 +672,13 @@ img {
 :root:not(.light) .grid-item:hover .grid-item-text {
 	background-color: #222;
 }
+
+.ticket-badge {
+  margin-left: 0.4em;
+  padding: 0 0.4em;
+  border: 1px solid #3d0a0b;
+  border-radius: 1em;
+  background: #8c1f23;
+  color: #f6e3c4;
+  white-space: nowrap;
+}

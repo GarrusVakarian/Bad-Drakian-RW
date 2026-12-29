@@ -3,6 +3,7 @@
 	name = "straw hat"
 	desc = "It's scratchy and rustic, but at least it keeps the sun off your head while you toil in the fields."
 	icon_state = "strawhat"
+	shades_eyes = TRUE
 	nudist_approved = TRUE
 	salvage_result = /obj/item/natural/fibers
 	salvage_amount = 2 // Minor materials loss
@@ -56,6 +57,33 @@
 	item_state = "fancyhat"
 	nudist_approved = TRUE
 
+// Rosa hats, matching the rosa dresses. Yall forgot these.
+/obj/item/clothing/head/roguetown/rosa
+	name = "obsidian hat"
+	desc = "A finely crafted hat of silk adorned with rosas, made to match a noble's dress."
+	icon_state = "rosahat4"
+	item_state = "rosahat4"
+	icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/special/rosewood.dmi'
+	mob_overlay_icon = 'modular_azurepeak/icons/clothing_port/roguetown/clothing/special/onmob/rosewood.dmi'
+	salvage_result = /obj/item/natural/silk
+	salvage_amount = 1
+	nudist_approved = TRUE
+
+/obj/item/clothing/head/roguetown/rosa/three
+	name = "velvet hat"
+	icon_state = "rosahat3"
+	item_state = "rosahat3"
+
+/obj/item/clothing/head/roguetown/rosa/five
+	name = "sable hat"
+	icon_state = "rosahat5"
+	item_state = "rosahat5"
+
+/obj/item/clothing/head/roguetown/rosa/six
+	name = "maroon hat"
+	icon_state = "rosahat6"
+	item_state = "rosahat6"
+
 /obj/item/clothing/head/roguetown/fedora
 	name = "archeologist's hat"
 	desc = "A strangely-shaped hat with dust caked onto its aged leather."
@@ -107,6 +135,7 @@
 	name = "straw hat"
 	desc = "A hat worn by fishermen to protect from the sun."
 	icon_state = "fisherhat"
+	shades_eyes = TRUE
 	item_state = "fisherhat"
 	nudist_approved = TRUE
 //	color = "#fbc588"
@@ -469,6 +498,7 @@
 /obj/item/clothing/head/roguetown/brimmed
 	desc = "A simple brimmed hat that provides some relief from the sun."
 	icon_state = "brimmed"
+	shades_eyes = TRUE
 	nudist_approved = TRUE
 	heat_protection = HEAD
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
@@ -614,6 +644,12 @@
 	min_cold_protection_temperature = BODYTEMP_COLD_LEVEL_ONE_MAX
 	heat_protection = HEAD
 	max_heat_protection_temperature = BODYTEMP_HEAT_LEVEL_ONE_MAX
+
+/obj/item/clothing/head/roguetown/scarf/windy
+	name = "windy scarf"
+	desc = "It doesn't seem to be windy here, but the scarf continues to squirm like a snake."
+	icon_state = "windyscarf"
+	item_state = "windyscarf"
 
 /obj/item/clothing/head/roguetown/scarf/AltRightClick(mob/user)
 	. = ..()
@@ -1081,6 +1117,7 @@
 
 /obj/item/clothing/head/roguetown/veiledhat
 	render_ground_detail_colors = TRUE
+	shades_eyes = TRUE
 	name = "veiled hat"
 	desc = "A luxurious, wide-brimmed hat defined by two flanking sheets of cloth sewn under the brim, it frames the face well."
 	icon_state = "veilhat"

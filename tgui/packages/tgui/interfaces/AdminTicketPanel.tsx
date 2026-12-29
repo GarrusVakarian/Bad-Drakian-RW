@@ -34,6 +34,7 @@ type Ticket = {
 };
 
 type Data = {
+  can_view_notes: BooleanLike;
   active_tickets: Ticket[];
   closed_tickets: Ticket[];
   resolved_tickets: Ticket[];
@@ -348,6 +349,19 @@ export const AdminTicketPanel = (props) => {
                             >
                               PQ
                             </Button>
+                            {!!data.can_view_notes && (
+                              <Button
+                                compact
+                                tooltip="Notes - Open this player's admin notes and messages."
+                                onClick={() =>
+                                  act('ticket_notes', {
+                                    ticket_id: selected_ticket.ticket_id,
+                                  })
+                                }
+                              >
+                                Notes
+                              </Button>
+                            )}
                             <Button
                               compact
                               tooltip="GM (Get Mob) - Teleport this mob to you."
