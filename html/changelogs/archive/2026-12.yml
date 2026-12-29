@@ -2171,3 +2171,9 @@
       gives Huntmasters a Steward keyring and stashes a crown for Heirs.
   - admin: (Useroth) Shows unhandled tickets, adds Notes for staff with ban rights,
       improves PM history and limits media embeds to staff.
+2026-12-29:
+  mypingishuge:
+  - rscadd: Non-sentient familiars follow and defend their summoner. Use Order Minions
+      to recall them, guard a spot, attack or switch to passive.
+  - rscadd: Find Familiar offers a ghost role when the queue is empty. Cast again
+      to invite a ghost to awaken your non-sentient familiar.
