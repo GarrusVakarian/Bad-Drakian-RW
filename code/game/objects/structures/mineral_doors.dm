@@ -487,7 +487,6 @@
 			return
 	if(istype(I, /obj/item/lockpick))
 		trypicklock(I, user)
-		return
 	if(istype(I, /obj/item/melee/touch_attack/lesserknock))
 		trypicklock(I, user)
 	if(istype(I,/obj/item/lockpickring))

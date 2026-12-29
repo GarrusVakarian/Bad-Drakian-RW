@@ -382,7 +382,7 @@
 /mob/proc/resolveAdjacentClick(atom/A,obj/item/W,params,used_hand)
 	if(!A)
 		return
-	// Check ownership before an item moves, and identify picks before they can break.
+	// Check ownership before an item moves.
 	var/stalking = mob_timers[MT_INVISIBILITY] > world.time && is_gnoll_stalking()
 	var/quiet_interaction = stalking && is_stalk_interaction(A, W)
 	if(W)
@@ -420,7 +420,7 @@
 	if(istype(target, /obj/structure/ladder))
 		return TRUE // Both hands and items use the ladder.
 	if(tool)
-		return istype(tool, /obj/item/lockpick) && (istype(target, /obj/structure/mineral_door) || istype(target, /obj/structure/closet))
+		return FALSE
 	if(istype(target, /obj/structure/mineral_door) || istype(target, /obj/structure/fence/door))
 		return TRUE
 	if(isclosedturf(target))
