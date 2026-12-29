@@ -53,6 +53,9 @@
 			pixel_x = get_standard_pixel_x_offset()
 			pixel_y = get_standard_pixel_y_offset(lying)
 
+	if(typing_indicator_current)
+		refresh_typing_indicator_scale()
+
 /mob/living
 	var/list/overlays_standing[TOTAL_LAYERS]
 	var/overlay_vision_update_defer_count = 0
