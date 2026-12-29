@@ -37,14 +37,19 @@
 /datum/buildmode/proc/quit()
 	mode.exit_mode(src)
 	holder.screen -= buttons
-	holder.click_intercept = null
+	if(holder.click_intercept == src)
+		holder.click_intercept = null
 	qdel(src)
 
 /datum/buildmode/Destroy()
 	close_switchstates()
 	holder.player_details.post_login_callbacks -= li_cb
-	holder = null
+	li_cb = null
+	QDEL_LIST(buttons)
+	modebutton = null
+	dirbutton = null
 	QDEL_NULL(mode)
+	holder = null
 	QDEL_LIST(modeswitch_buttons)
 	QDEL_LIST(dirswitch_buttons)
 	return ..()

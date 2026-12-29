@@ -2,8 +2,9 @@
 
 /obj/effect/proc_holder/spell/self/findfamiliar
 	name = "Find Familiar"
-	desc = "Summon a loyal magical companion to aid you in your adventures. Reusing the spell with an active familiar can awaken its sentience.\n\
-	It may be cheaper to craft a scroll, rather than learning this traditionally."
+	desc = "Seek a player-controlled familiar from the queue, then invite ghosts if nobody is available. You may also summon a non-sentient companion.<br>\
+	Non-sentient familiars follow and defend you. With Order Minions, middle-click yourself to follow, a tile to guard it, an enemy to attack, or your familiar to switch between defensive and passive. Passive familiars never attack.<br>\
+	Cast again to invite a ghost to awaken your companion, release your familiar or revive it with a magical stone. You can also craft a scroll."
 	overlay_state = "null"
 	sound = list('sound/magic/whiteflame.ogg')
 	active = FALSE
@@ -41,17 +42,20 @@
 		return FALSE
 
 	user.busy_summoning_familiar = TRUE
-
 	. = ..()
+	. = choose_familiar(user)
+	if(!QDELETED(user))
+		user.busy_summoning_familiar = FALSE
+
+/obj/effect/proc_holder/spell/self/findfamiliar/proc/choose_familiar(mob/living/carbon/user)
 
 	// Check if user already has a familiar (non-sentient or player-controlled)
 	for (var/mob/living/fam in GLOB.alive_mob_list + GLOB.dead_mob_list)
 		if (get_familiar_summoner(fam) == user)
 			if(fam.stat == DEAD)
 				var/choice = input(user, "Your familiar is dead. What do you want to do?") as null|anything in list("Revive with magic stone", "Free them")
-				if(!arcane_speech_allowed(user, TRUE))
+				if(!can_finish_summon(user) || QDELETED(fam) || fam.stat != DEAD || get_familiar_summoner(fam) != user)
 					if(!QDELETED(user))
-						user.busy_summoning_familiar = FALSE
 						revert_cast(user)
 					return FALSE
 				if(choice == "Revive with magic stone")
@@ -59,88 +63,77 @@
 					var/obj/item/natural/stone/magic_stone = user.get_active_held_item()
 					if(!istype(magic_stone, /obj/item/natural/stone) || magic_stone.magic_power < 1)
 						to_chat(user, span_warning("You need to be holding a magical stone in your active hand!"))
-						user.busy_summoning_familiar = FALSE
 						revert_cast()
 						return FALSE
 					else
 						revive_familiar(magic_stone, fam, user)
-						user.busy_summoning_familiar = FALSE
 						return TRUE
 				else if(choice == "Free them")
-					free_familiar(fam, user)
-					if(!fam?.mind)
+					if(!fam.mind)
 						log_game("[key_name(user)] has released their familiar: [fam.name] ([fam.type])")
 					else
 						log_game("[key_name(user)] released sentient familiar [key_name(fam)] ([fam.type])")
-					user.busy_summoning_familiar = FALSE
+					free_familiar(fam, user)
 					revert_cast()
 					return FALSE
 				else // Cancel
-					user.busy_summoning_familiar = FALSE
 					revert_cast()
 					return FALSE
 			else
-				var/choice = input(user, "You already have a familiar. Do you want to free them?") as null|anything in list("Yes", "No")
-				if(!arcane_speech_allowed(user, TRUE))
-					if(!QDELETED(user))
-						user.busy_summoning_familiar = FALSE
+				if(istype(fam, /mob/living/simple_animal/pet/familiar) && !fam.mind && !fam.client)
+					var/action = input(user, "What shall I do with my familiar?", name) as null|anything in list("Awaken my familiar", "Release my familiar")
+					if(!can_finish_summon(user) || QDELETED(fam) || fam.stat == DEAD || fam.mind || fam.client || get_familiar_summoner(fam) != user)
+						return FALSE
+					if(action == "Awaken my familiar")
+						return invite_familiar(user, fam)
+					if(action != "Release my familiar")
 						revert_cast(user)
-					return FALSE
-				if (choice != "Yes")
-					user.busy_summoning_familiar = FALSE
-					revert_cast()
-					return FALSE
-				free_familiar(fam, user)
-				if(!fam?.mind)
-					log_game("[key_name(user)] has released their familiar: [fam.name] ([fam.type])")
+						return FALSE
 				else
-					log_game("[key_name(user)] released sentient familiar [key_name(fam)] ([fam.type])")
-				user.busy_summoning_familiar = FALSE
-				revert_cast()
+					var/choice = input(user, "You already have a familiar. Do you want to free them?") as null|anything in list("Yes", "No")
+					if(!can_finish_summon(user) || QDELETED(fam) || get_familiar_summoner(fam) != user || choice != "Yes")
+						revert_cast(user)
+						return FALSE
+				log_game("[key_name(user)] released familiar [key_name(fam)] ([fam.type])")
+				free_familiar(fam, user)
+				revert_cast(user)
 				return FALSE
 
-	// Check for valid spawn turf before spawning familiar
 	var/turf/spawn_turf = get_step(user, user.dir)
 	if (!isturf(spawn_turf) || !isopenturf(spawn_turf))
 		to_chat(user, span_warning("There is not enough space to summon your familiar."))
 		revert_cast()
-		user.busy_summoning_familiar = FALSE
 		return FALSE
 
 	// Ask how the user wants to summon
 	var/path_choice = input(user, "How do you want to summon your familiar?") as null|anything in list(
-		"Summon from registered familiars",
+		"Summon a player-controlled familiar (queue or ghost role)",
 		"Summon a non-sentient familiar"
 	)
 
-	if (path_choice == "Summon from registered familiars")
+	if(!can_finish_summon(user) || get_familiar_for_summoner(user))
+		return FALSE
+	if (path_choice == "Summon a player-controlled familiar (queue or ghost role)")
 		var/list/candidates = list()
 
-		// Build list of valid candidate clients
-		for (var/client/c_client in GLOB.familiar_queue)
-			var/datum/familiar_prefs/pref = c_client.prefs?.familiar_prefs
-			if (pref && familiars)
-				for (var/fam_type in familiars)
-					if (ispath(pref.familiar_specie, familiars[fam_type]))
-						candidates += c_client
-						break
-
-		if (!candidates.len)
-			to_chat(user, span_notice("There is no familiar candidate you could summon."))
-			user.busy_summoning_familiar = FALSE
-			revert_cast()
-			return FALSE
+		for(var/client/candidate in GLOB.familiar_queue)
+			if(eligible_familiar_player(candidate.mob) && candidate.prefs.familiar_prefs.has_valid_spawn_profile() && (candidate.prefs.familiar_prefs.familiar_specie in GLOB.familiar_player_types))
+				candidates += candidate
+		if(!length(candidates))
+			return invite_familiar(user)
 
 		while (TRUE)
 			var/list/name_map = list()
+			var/list/name_counts = list()
 			for (var/client/c_candidate in candidates)
 				var/datum/familiar_prefs/pref = c_candidate.prefs?.familiar_prefs
-				if (pref?.familiar_name)
-					name_map[pref.familiar_name] = list("client" = c_candidate, "pref" = pref)
+				if (pref?.has_valid_spawn_profile() && eligible_familiar_player(c_candidate.mob) && (c_candidate in GLOB.familiar_queue))
+					name_map[avoid_assoc_duplicate_keys(pref.familiar_name, name_counts)] = list("client" = c_candidate, "pref" = pref)
 
+			if(!length(name_map))
+				return invite_familiar(user)
 			var/choice = input(user, "Choose a registered familiar to inspect:") as null|anything in name_map
-			if (!choice)
-				user.busy_summoning_familiar = FALSE
+			if (!choice || !can_finish_summon(user))
 				revert_cast()
 				return FALSE
 
@@ -148,73 +141,60 @@
 			var/client/target = entry["client"]
 			var/datum/familiar_prefs/pref = entry["pref"]
 
-			if (!pref)
+			if (!pref || !target || !eligible_familiar_player(target.mob))
 				to_chat(user, span_warning("That familiar is no longer available."))
-				GLOB.familiar_queue -= target
+				candidates -= target
 				continue
 
 			show_familiar_preview(user, pref)
 
 			var/confirm = input(user, "Summon this familiar?") as null|anything in list("Yes", "No")
+			if(!can_finish_summon(user))
+				return FALSE
 			if (confirm != "Yes")
 				winset(user.client, "Familiar Inspect", "is-visible=false")
 				continue
 
 			// Check that target is valid
-			if (!target || (!isobserver(target.mob) && !isnewplayer(target.mob)))
+			if (!target || !eligible_familiar_player(target.mob) || !(target in GLOB.familiar_queue) || target.prefs.familiar_prefs != pref || !pref.has_valid_spawn_profile())
 				to_chat(user, span_warning("That familiar is no longer available."))
-				user.busy_summoning_familiar = FALSE
-				GLOB.familiar_queue -= target
-				revert_cast()
-				return FALSE
+				candidates -= target
+				continue
 
-			switch(askuser(target.mob, "[user.real_name] is trying to summon you as a familiar. Do you accept?", "Please answer in [DisplayTimeText(200)]!", "Yes", "No", StealFocus=0, Timeout=200))
+			var/mob/invited = target.mob
+			switch(askuser(invited, "[user.real_name] is trying to summon you as a familiar. Do you accept?", "Please answer in [DisplayTimeText(200)]!", "Yes", "No", StealFocus=0, Timeout=200))
 				if(1)
-					if(!arcane_speech_allowed(user, TRUE))
-						if(!QDELETED(user))
-							user.busy_summoning_familiar = FALSE
-							revert_cast(user)
-						return FALSE
-					to_chat(target.mob, span_notice("You are [user.real_name]'s magical familiar, you are magically contracted to help them, yet you still have a self preservation instinct."))
-					GLOB.familiar_queue -= target
-					spawn_familiar_for_player(target.mob, user)
-					log_game("[user.ckey] summoned [pref.familiar_name] ([pref.familiar_specie]) controlled by [target.ckey]")
-					if(target && target.mob)
-						winset(target.mob, "Be a Familiar", "is-visible=false")
-					user.busy_summoning_familiar = FALSE
-					return TRUE
+					if(!target || target.mob != invited || target.prefs?.familiar_prefs != pref || !(target in GLOB.familiar_queue) || !eligible_familiar_player(invited) || !pref.has_valid_spawn_profile())
+						candidates -= target
+						continue
+					return finish_familiar_invitation(user, invited)
 				if(2)
-					to_chat(target.mob, span_notice("Choice registered: No."))
+					if(target?.mob == invited && invited)
+						to_chat(invited, span_notice("Choice registered: No."))
 					to_chat(user, span_notice("The familiar resisted your summon."))
-					user.busy_summoning_familiar = FALSE
 					revert_cast()
 					return FALSE
 				else
 					to_chat(user, span_notice("The familiar took too long to answer your summon, the magic is spent."))
-					user.busy_summoning_familiar = FALSE
 					revert_cast()
 					return FALSE
 //BD, Reenabled, cause fun
 	if(path_choice == "Summon a non-sentient familiar")
 		// Non-sentient familiar summoning
 		var/familiarchoice = input("Choose your familiar", "Available familiars") as anything in familiars
-		if(!arcane_speech_allowed(user, TRUE))
-			if(!QDELETED(user))
-				user.busy_summoning_familiar = FALSE
-				revert_cast(user)
+		if(!can_finish_summon(user) || !familiarchoice || get_familiar_for_summoner(user))
+			return FALSE
+		spawn_turf = get_step(user, user.dir)
+		if(!isopenturf(spawn_turf))
 			return FALSE
 		var/mob/living/simple_animal/pet/familiar/familiar_type = familiars[familiarchoice]
 		var/mob/living/simple_animal/pet/familiar/fam = new familiar_type(spawn_turf)
-		fam.familiar_summoner = user
+		fam.start_companion(user)
 		user.visible_message(span_notice("[fam.summoning_emote]"))
 		fam.fully_replace_character_name(null, "[user.real_name]'s familiar")
-		var/faction_to_add = "[user.mind.current.real_name]_faction" //Should stop necromancer's skellies from murdering the necromancer's pet.
-		fam.faction |= faction_to_add
 		log_game("[key_name(user)] summoned non-sentient familiar of type [familiar_type]")
-		user.busy_summoning_familiar = FALSE
 		return TRUE
 	else
-		user.busy_summoning_familiar = FALSE
 		revert_cast()
 		return FALSE
 
@@ -335,6 +315,13 @@
 
 	var/buff = get_familiar_buff(fam)
 	fam.faction -= "[user.real_name]_faction"
+	if(istype(fam, /mob/living/simple_animal/pet/familiar))
+		var/mob/living/simple_animal/pet/familiar/pet = fam
+		if(pet.bond_faction && !pet.mind && !pet.client)
+			pet.stop_companion()
+			pet.visible_message(span_warning("[pet.name] vanishes in a puff of smoke."))
+			qdel(pet)
+			return
 	set_familiar_summoner(fam, null)
 	if (buff)
 		user.remove_status_effect(buff)
@@ -357,13 +344,76 @@
 		qdel(fam)
 
 
-/proc/spawn_familiar_for_player(mob/chosen_one, mob/living/carbon/user)
-	if (!chosen_one || !user)
-		return
-	awaken_familiar(chosen_one, get_step(user, user.dir), user)
+/obj/effect/proc_holder/spell/self/findfamiliar/proc/can_finish_summon(mob/living/carbon/user)
+	return !QDELETED(user) && user.client && user.mind?.current == user && user.stat == CONSCIOUS && arcane_speech_allowed(user, TRUE)
+
+/obj/effect/proc_holder/spell/self/findfamiliar/proc/eligible_familiar_player(mob/candidate)
+	if(QDELETED(candidate) || !candidate.client?.prefs?.familiar_prefs)
+		return FALSE
+	if(isnewplayer(candidate))
+		var/mob/dead/new_player/lobby = candidate
+		return lobby.mind && !lobby.spawning && !lobby.latejoin_in_progress
+	// Scrying eyes are observer subtypes controlled by living characters.
+	if(candidate.type != /mob/dead/observer && candidate.type != /mob/dead/observer/rogue && candidate.type != /mob/dead/observer/rogue/nodraw && candidate.type != /mob/dead/observer/admin)
+		return FALSE
+	return !candidate.mind?.current || candidate.mind.current.stat == DEAD
+
+/obj/effect/proc_holder/spell/self/findfamiliar/proc/invite_familiar(mob/living/carbon/user, mob/living/simple_animal/pet/familiar/pet)
+	if(!can_finish_summon(user) || get_familiar_for_summoner(user) != pet)
+		return FALSE
+	var/datum/mind/original_mind = user.mind
+	var/awakening = !isnull(pet)
+	if(awakening && (!isturf(pet.loc) || !GLOB.familiar_player_types[pet.type]))
+		to_chat(user, span_warning("My familiar must be on the ground to awaken."))
+		return FALSE
+	var/role = pet ? GLOB.familiar_display_names[pet.type] : "familiar (your selected species or a random one)"
+	var/list/eligible = list()
+	for(var/mob/dead/ghost in GLOB.player_list)
+		if(eligible_familiar_player(ghost))
+			eligible += ghost
+	if(!length(eligible))
+		to_chat(user, span_notice("No spirit answered my call."))
+		return FALSE
+	to_chat(user, span_notice("I call out for a willing spirit..."))
+	var/list/volunteers = pollCandidates("Become [user.real_name]'s [role]?", ROLE_WILD_FAMILIAR, null, null, 10 SECONDS, POLL_IGNORE_MAGE_SUMMON, group = eligible, ghost_poll = TRUE)
+	if(!can_finish_summon(user) || user.mind != original_mind || (awakening && QDELETED(pet)))
+		return FALSE
+	while(length(volunteers))
+		var/mob/candidate = pick_n_take(volunteers)
+		if(eligible_familiar_player(candidate))
+			return finish_familiar_invitation(user, candidate, pet)
+	to_chat(user, span_notice("No spirit answered my call."))
+	return FALSE
+
+/obj/effect/proc_holder/spell/self/findfamiliar/proc/finish_familiar_invitation(mob/living/carbon/user, mob/chosen, mob/living/simple_animal/pet/familiar/pet)
+	if(!can_finish_summon(user) || !eligible_familiar_player(chosen) || get_familiar_for_summoner(user) != pet)
+		return FALSE
+	if(pet && (QDELETED(pet) || pet.stat == DEAD || pet.client || pet.mind || pet.familiar_summoner != user || !isturf(pet.loc)))
+		to_chat(user, span_warning("My familiar must be alive and on the ground to awaken."))
+		return FALSE
+	var/turf/destination = pet ? get_turf(pet) : get_step(user, user.dir)
+	if(!isopenturf(destination))
+		to_chat(user, span_warning("There is not enough space to summon a familiar."))
+		return FALSE
+	var/client/volunteer = chosen.client
+	var/datum/familiar_prefs/profile = volunteer.prefs.familiar_prefs
+	var/form = pet?.type || profile.familiar_specie
+	if(!GLOB.familiar_player_types[form])
+		form = pick(GLOB.familiar_player_types)
+	var/mob/living/carbon/human/species/familiar/awakened = awaken_familiar(chosen, destination, user, requested_form = form)
+	if(!awakened)
+		return FALSE
+	if(pet)
+		pet.stop_companion()
+		qdel(pet)
+	GLOB.familiar_queue -= volunteer
+	if(volunteer)
+		winset(volunteer, "Be a Familiar", "is-visible=false")
+	to_chat(awakened, span_notice("You are [user.real_name]'s magical familiar, you are magically contracted to help them, yet you still have a self preservation instinct."))
+	return TRUE
 
 /// Moves a player into a new familiar built from their familiar preferences. Without a summoner it is a free familiar.
-/proc/awaken_familiar(mob/chosen_one, turf/spawn_turf, mob/living/carbon/summoner, defer_client = FALSE)
+/proc/awaken_familiar(mob/chosen_one, turf/spawn_turf, mob/living/carbon/summoner, defer_client = FALSE, requested_form = null)
 	if (!chosen_one || !spawn_turf)
 		return null
 	var/mob/notify = summoner || chosen_one
@@ -377,16 +427,16 @@
 		return null
 
 	var/datum/familiar_prefs/prefs = client_ref.prefs.familiar_prefs
-	if (!prefs || !prefs.familiar_specie)
+	if (!prefs || (!requested_form && !prefs.familiar_specie))
 		to_chat(notify, span_warning("Familiar summoning failed: The target has no valid familiar form."))
 		return null
 
-	var/player_familiar_type = GLOB.familiar_player_types[prefs.familiar_specie]
+	var/player_familiar_type = GLOB.familiar_player_types[requested_form || prefs.familiar_specie]
 	if (!ispath(player_familiar_type, /mob/living/carbon/human/species/familiar))
 		to_chat(notify, span_warning("Familiar summoning failed: The target has no valid familiar form."))
 		return null
 
-	if (!chosen_one.mind)
+	if (!chosen_one.mind && !isobserver(chosen_one))
 		to_chat(notify, span_warning("Familiar summoning failed: Target has no mind to transfer."))
 		return null
 
@@ -408,7 +458,7 @@
 	awakener.familiar_summoner = summoner
 	if (!summoner)
 		awakener.free_spawn_ckey = spawn_ckey
-	awakener.fully_replace_character_name(null, prefs.familiar_name)
+	awakener.fully_replace_character_name(null, prefs.familiar_name || GLOB.familiar_display_names[requested_form] || awakener.real_name)
 	awakener.pref_base_name = awakener.real_name
 	awakener.pronouns = prefs.familiar_pronouns
 	awakener.add_atom_colour("#[prefs.familiar_color]", FIXED_COLOUR_PRIORITY)
@@ -417,19 +467,19 @@
 	var/atom/emote_source = summoner || awakener
 	emote_source.visible_message(span_notice("[awakener.summoning_emote]"))
 
-	// Apply summoner's familiar buff
-	if (summoner && awakener.buff_given)
-		summoner.apply_status_effect(awakener.buff_given)
-
 	// Transfer player's mind to the familiar
+	// Observers can have no mind or a link to a previous character. Start a fresh role.
+	var/datum/mind/volunteer_mind = isobserver(chosen_one) ? new /datum/mind(chosen_one.key) : chosen_one.mind
 	if (defer_client)
-		chosen_one.mind.active = FALSE
-	chosen_one.mind.transfer_to(awakener, !defer_client)
+		volunteer_mind.active = FALSE
+	volunteer_mind.transfer_to(awakener, !defer_client)
 	var/datum/mind/mind_datum = awakener.mind
 	if (!mind_datum)
 		to_chat(notify, span_warning("Familiar summoning failed: Mind transfer failed."))
 		qdel(awakener)
 		return null
+	if (summoner && awakener.buff_given)
+		summoner.apply_status_effect(awakener.buff_given)
 	awakener.apply_familiar_anatomy(prefs)
 	awakener.apply_familiar_preferences(prefs)
 	awakener.publish_roleplay_ad(FALSE)

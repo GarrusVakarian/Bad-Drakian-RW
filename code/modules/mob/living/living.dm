@@ -5,6 +5,9 @@
 	var/no_head_bounty = FALSE
 	/// Marks a mob as belonging to a contract warband; its corpse dusts itself after death.
 	var/contract_spawned = FALSE
+	/// Diagnostic labels only. Never retain a killer, target or body part for the GC log.
+	var/tmp/gc_cleanup_path
+	var/tmp/gc_bodypart_count
 	var/contract_dust_scheduled = FALSE
 	var/zone_selector_hud_dirty = FALSE
 	var/pain_hud_dirty = FALSE
@@ -1011,6 +1014,8 @@
 				previous_pin.cancel_tackle_pin()
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				C.grippedby(src, show_balloon = FALSE, new_grip = O)
+				if(QDELETED(O) || (target != src && pulling != target))
+					return FALSE
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, used_limb)
 			if(signal_result & COMPONENT_CANCEL_GRAB_ATTACK)
 				return FALSE
@@ -1032,6 +1037,8 @@
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
 				target.grippedby(src, show_balloon = FALSE)
+				if(QDELETED(O) || (target != src && pulling != target))
+					return FALSE
 			if(!supress_message)
 				send_pull_message(target, O)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, zone_selected)
@@ -1984,6 +1991,9 @@
 	var/mob/living/L = pulledby
 	if(!L)
 		return TRUE
+	if(!L.compliance && badluck(7))
+		badluckmessage(src, !freeresist)
+		return FALSE
 	var/agg_grab = L.grab_state > GRAB_PASSIVE
 	var/resist_chance = get_grab_resist_chance(L)
 
@@ -3361,6 +3371,7 @@
 	contract_dust_scheduled = FALSE
 	if(QDELETED(src) || stat != DEAD) // skip if it was somehow revived in the meantime
 		return
+	gc_cleanup_path = "contract timer"
 	dust()
 
 /mob/living/proc/add_abilities_to_panel()

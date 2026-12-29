@@ -437,12 +437,13 @@
 	return TRUE
 
 /datum/component/storage/proc/hide_from(mob/M)
-	if(!M.client)
-		return TRUE
-	var/atom/real_location = real_location()
-	M.client.screen -= boxes
-	M.client.screen -= closer
-	M.client.screen -= real_location.contents
+	// Logout can run after the viewer has lost its client.
+	if(M.client)
+		var/atom/real_location = real_location()
+		M.client.screen -= boxes
+		M.client.screen -= closer
+		if(real_location)
+			M.client.screen -= real_location.contents
 	if(M.active_storage == src)
 		M.active_storage = null
 	LAZYREMOVE(is_using, M)

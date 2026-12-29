@@ -103,6 +103,7 @@ GLOBAL_PROTECT(admin_verbs_admin)
 	/client/proc/set_admin_ghost_image,
 	/client/proc/clear_admin_ghost_image,
 	/client/proc/set_admin_ghost_name,
+	/client/proc/toggle_ghost_visibility,
 	/client/proc/admin_ghost,			/*allows us to ghost/reenter body at will*/
 	/client/proc/hearallasghost,
 	/client/proc/toggle_view_range,		/*changes how far we can see*/
@@ -446,6 +447,22 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 	aghost_toggle = !aghost_toggle
 	to_chat(src, aghost_toggle ? "Aghosting will now turn your mob invisible." : "Aghost will no longer turn your mob invisible.")
 
+/client/proc/toggle_ghost_visibility()
+	set category = "-Admin-"
+	set name = "Toggle Custom Ghost Visibility"
+	set desc = "Hide or show your custom ghost image without clearing it."
+	if(!check_rights_for(src, R_ADMIN))
+		return
+	var/mob/dead/observer/admin/ghost = mob
+	if(!istype(ghost))
+		to_chat(src, span_warning("You must be an admin ghost to use this."))
+		return
+	if(!prefs?.admin_ghost_icon)
+		to_chat(src, span_warning("You have no custom ghost image set."))
+		return
+	ghost.apply_admin_ghost_image(!ghost.admin_ghost_image_hidden)
+	to_chat(src, span_adminnotice("Your custom ghost image is now [ghost.admin_ghost_image_hidden ? "hidden" : "shown"]."))
+
 /client/proc/set_admin_ghost_image()
 	set category = "-Admin-"
 	set name = "set ghost image"
@@ -464,7 +481,7 @@ GLOBAL_PROTECT(admin_verbs_hideable)
 
 /client/proc/clear_admin_ghost_image()
 	set category = "-Admin-"
-	set name = "clear ghost"
+	set name = "Clear Ghost Image"
 	if(!holder || !prefs)
 		return
 	prefs.admin_ghost_icon = null

@@ -155,7 +155,7 @@
 				)
 
 /datum/supply_pack/rogue/ranged_weapons/flares
-	name = "Volkenmaw Cartridges (4)"
+	name = "Wolkenmaw Flare Canisters (4)"
 	cost = 40
 	contains = list(
 					/obj/item/signal_flare,

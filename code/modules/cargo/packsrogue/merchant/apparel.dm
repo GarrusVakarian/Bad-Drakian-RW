@@ -13,7 +13,7 @@
 				)
 
 /datum/supply_pack/rogue/apparel/crosses/silver
-	name = "Silver Cross"
+	name = "Silver Psycross"
 	cost = 150
 	contains = list(/obj/item/clothing/neck/roguetown/psicross/silver)
 
@@ -79,13 +79,13 @@
 					/obj/item/clothing/neck/roguetown/psicross/xylix,)
 
 /datum/supply_pack/rogue/apparel/crosses/divinepantheonten
-	name = "Undivided Amulet"
+	name = "See Amulet"
 	cost = 10
 	contains = list(
 					/obj/item/clothing/neck/roguetown/psicross/undivided,)
 
 /datum/supply_pack/rogue/apparel/crosses/psicross
-	name = "Psicross"
+	name = "Psycross"
 	cost = 20
 	contains = list(/obj/item/clothing/neck/roguetown/psicross)
 
@@ -126,7 +126,7 @@
 				)
 
 /datum/supply_pack/rogue/apparel/shirts/tunic
-	name = "Shirt"
+	name = "Tunic"
 	cost = 10
 	contains = list(
 					/obj/item/clothing/suit/roguetown/shirt/tunic,
@@ -135,7 +135,7 @@
 				)
 
 /datum/supply_pack/rogue/apparel/shirts
-	name = "Undershirt"
+	name = "Shirt"
 	cost = 10
 	contains = list(
 					/obj/item/clothing/suit/roguetown/shirt/undershirt/random,
