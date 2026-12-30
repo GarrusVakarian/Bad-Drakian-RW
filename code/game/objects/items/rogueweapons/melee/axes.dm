@@ -41,6 +41,7 @@
 	demolition_mod = 3
 
 /datum/intent/axe/bash
+	demolition_mod = 1
 	name = "bash"
 	icon_state = "inbash"
 	attack_verb = list("bashes", "clubs")

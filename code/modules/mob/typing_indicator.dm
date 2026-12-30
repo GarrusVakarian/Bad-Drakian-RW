@@ -33,17 +33,49 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	if(draw_anchor)
 		attach_typing_indicator(draw_anchor)
 
-/mob/proc/attach_typing_indicator(atom/anchor)
-	// Keep the bubble at the native size on small sprites.
-	var/matrix/pose = anchor.transform
-	var/width_squared = pose.a * pose.a + pose.d * pose.d
-	var/height_squared = pose.b * pose.b + pose.e * pose.e
-	if(round(min(width_squared, height_squared), 0.001) < 1)
-		typing_indicator_current.appearance_flags |= RESET_TRANSFORM | KEEP_APART
-	else
-		typing_indicator_current.appearance_flags &= ~(RESET_TRANSFORM | KEEP_APART)
+/proc/fit_typing_indicator(mutable_appearance/indicator, matrix/pose, check_only = FALSE)
+	var/scale_x = 1
+	var/scale_y = 1
+	var/flags = NONE
+	if(pose)
+		var/width_squared = pose.a * pose.a + pose.d * pose.d
+		var/height_squared = pose.b * pose.b + pose.e * pose.e
+		if(round(min(width_squared, height_squared), 0.001) < 1)
+			flags = KEEP_APART
+			if(width_squared && height_squared)
+				scale_x = 1 / sqrt(width_squared)
+				scale_y = 1 / sqrt(height_squared)
+			else
+				flags |= RESET_TRANSFORM
 
-	if(istype(anchor, /obj/structure/closet) || istype(anchor, /obj/structure/handcart) || (anchor != src && isliving(anchor)))
+	if(check_only)
+		var/matrix/current = indicator.transform
+		return (indicator.appearance_flags & (RESET_TRANSFORM | KEEP_APART)) != flags || abs(current.a - scale_x) > 0.001 || abs(current.e - scale_y) > 0.001
+
+	indicator.transform = flags ? matrix().Scale(scale_x, scale_y) : null
+	indicator.appearance_flags = (indicator.appearance_flags & ~(RESET_TRANSFORM | KEEP_APART)) | flags
+
+/mob/proc/refresh_typing_indicator_scale()
+	if(!typing_indicator_current || overhead_indicator_anchor || !fit_typing_indicator(typing_indicator_current, transform, check_only = TRUE))
+		return
+	detach_typing_indicator(src)
+	attach_typing_indicator(src)
+	update_vision_cone()
+
+/mob/proc/fit_typing_indicator_copy(image/body_image)
+	if(!typing_indicator_current || overhead_indicator_anchor || !(typing_indicator_current in body_image.overlays))
+		return
+	var/mutable_appearance/indicator_copy = new(typing_indicator_current)
+	indicator_copy.plane = typing_indicator_current.plane
+	fit_typing_indicator(indicator_copy, body_image.transform)
+	body_image.overlays -= typing_indicator_current
+	body_image.overlays += indicator_copy
+
+/mob/proc/attach_typing_indicator(atom/anchor)
+	var/is_container = istype(anchor, /obj/structure/closet) || istype(anchor, /obj/structure/handcart) || (anchor != src && isliving(anchor))
+	fit_typing_indicator(typing_indicator_current, is_container ? null : anchor.transform)
+
+	if(is_container)
 		var/atom/movable/container = anchor
 		container_indicator = new(null)
 		container_indicator.appearance = typing_indicator_current

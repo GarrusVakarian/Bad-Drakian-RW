@@ -171,6 +171,7 @@
 "ch" = (
 /obj/structure/table/vtable,
 /obj/item/book{
+	bookfile = "steam_castle_guard.json";
 	desc = "A detailed report on the ongoings of the castle, the last few reports detail a scouting report of an orc raiding party heading directly to the keep...";
 	name = "Guard Captain Journal"
 	},
@@ -3777,6 +3778,7 @@
 "TO" = (
 /obj/structure/table/wood/crafted,
 /obj/item/book{
+	bookfile = "steam_castle_burnt.json";
 	desc = "A scribbling of what can only be described as a mad man depicts a series of levers. It shows the first lever in the room before you. The next under a set of stairs. Lastly the burnt remnants tell a tale of an ancient relic and untold treasures if these levers are found.";
 	name = "Burnt and Battered Book"
 	},

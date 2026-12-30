@@ -100,7 +100,7 @@
 	user.set_wallpressed(dir2wall)
 	if(pressing_mob)
 		user.visible_message(span_info("[user] is pushed against [src] by [pressing_mob]."))
-	else if(user.m_intent == MOVE_INTENT_SNEAK)
+	else if(user.m_intent == MOVE_INTENT_SNEAK || user.is_gnoll_stalking())
 		to_chat(user, span_info("You press yourself against [src]."))
 	else
 		user.visible_message(span_info("[user] leans against [src]."))
@@ -177,7 +177,8 @@
 /mob/living/proc/update_wallpress_slowdown()
 	if(!wallpressed)
 		remove_movespeed_modifier("wallpress")
-		animate(src, alpha = 255, time = 10)
+		if(!is_gnoll_stalking())
+			animate(src, alpha = 255, time = 10)
 		REMOVE_TRAIT(src, TRAIT_SPELLCOCKBLOCK, TRAIT_GENERIC)
 		return
 
@@ -185,6 +186,8 @@
 	if(m_intent != MOVE_INTENT_SNEAK)
 		return
 	ADD_TRAIT(src, TRAIT_SPELLCOCKBLOCK, TRAIT_GENERIC) // spell restrictions don't seem to be working well so I'm doing it this way for now
+	if(is_gnoll_stalking())
+		return
 	var/lean_alpha = get_wallpress_alpha()
 	if(src.alpha != 0 && lean_alpha < src.alpha)
 		var/used_time = 50
