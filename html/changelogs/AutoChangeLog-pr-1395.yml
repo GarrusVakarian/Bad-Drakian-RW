@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "You can cast Hellish Rebuke while someone is grabbing your mouth."
