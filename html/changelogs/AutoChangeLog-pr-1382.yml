@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "If you have the Blindness vice, Shift-click yourself and expand Mechanics for a guide to navigating by sound and touch."
+  - qol: "Examine a wooden staff to learn how to tap the ground for blind listeners."
