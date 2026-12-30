@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "Hover over a greyed-out ERP panel action to see why it is unavailable."
