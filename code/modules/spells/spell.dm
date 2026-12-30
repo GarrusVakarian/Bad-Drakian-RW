@@ -200,6 +200,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 	var/selection_type = "view" //can be "range" or "view"
 	var/cooldown_min = 0 //This defines what spell quickened four times has as a cooldown. Make sure to set this for every spell
 	var/player_lock = TRUE //If it can be used by simple mobs
+	var/ignore_mouth_grab = FALSE // Only bypass the mouth grab when checking arcane speech.
 	var/gesture_required = FALSE // Can it be cast while cuffed? Rule of thumb: Offensive spells + Mobility cannot be cast
 	var/spell_tier = 1 // Tier of the spell, used to determine whether you can learn it based on your spell. Starts at 1.
 	var/refundable = FALSE // If true, the spell can be refunded. This is modified at the point it is added to the user's mind by learnspell.
@@ -264,17 +265,12 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		return null
 	if(!istype(user) || QDELETED(user))
 		return "I cannot cast right now."
-	if(!user.can_speak_vocal() || HAS_TRAIT(user, TRAIT_GARGLE_SPEECH))
+	if(!user.can_speak_vocal(ignore_mouth_grab = ignore_mouth_grab) || HAS_TRAIT(user, TRAIT_GARGLE_SPEECH))
 		return "I can't speak the arcane words!"
-	if(iscarbon(user))
-		var/mob/living/carbon/C = user
-		for(var/obj/item/grabbing/grab in C.grabbedby)
-			if(grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH && get_location_accessible(C, BODY_ZONE_PRECISE_MOUTH))
-				return "I can't speak the arcane words while my mouth is grabbed!"
-		if(ishuman(C))
-			var/mob/living/carbon/human/H = C
-			if(!H.getorganslot(ORGAN_SLOT_TONGUE))
-				return "I can't speak the arcane words!"
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		if(!H.getorganslot(ORGAN_SLOT_TONGUE))
+			return "I can't speak the arcane words!"
 	return null
 
 /// Only real, adjacent incoming grabs count; holding someone else does not block teleporting.
