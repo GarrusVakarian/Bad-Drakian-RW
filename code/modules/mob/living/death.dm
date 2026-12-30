@@ -156,7 +156,7 @@ GLOBAL_LIST_EMPTY(character_spawn_generations)
 //		addtimer(CALLBACK(H, TYPE_PROC_REF(/atom/movable/screen/gameover, Fade)), 29)
 		mob_timers["lastdied"] = world.time
 //		addtimer(CALLBACK(client, PROC_REF(ghostize), 1, src), 150)
-		add_client_colour(/datum/client_colour/monochrome)
+		add_client_colour(/datum/client_colour/monochrome/death)
 		add_verb(client, list(GLOB.ghost_verbs))
 		if(last_words)
 			GLOB.last_words |= last_words

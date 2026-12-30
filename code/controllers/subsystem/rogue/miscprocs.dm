@@ -427,6 +427,9 @@
 	set name = "Toggle Colorblindness"
 	set category = "IC"
 
+	if(get_client_color(/datum/client_colour/monochrome/death) || has_flaw(/datum/charflaw/colorblind))
+		to_chat(src, span_warning("I can't change how I see colors right now."))
+		return
 	if(!get_client_color(/datum/client_colour/monochrome))
 		add_client_colour(/datum/client_colour/monochrome)
 	else

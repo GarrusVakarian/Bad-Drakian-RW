@@ -69,8 +69,9 @@
 		client.color = CC.colour
 	push_client_colour_to_observers()
 
+// Filters belong to the body even while its player is ghosted or disconnected.
 /mob/proc/get_client_color(client_color_type)
-	if(!client)
+	if(!length(client_colours))
 		return null
 	for(var/datum/client_colour/cc as anything in client_colours)
 		if(cc.type != client_color_type)
@@ -142,6 +143,9 @@
 /datum/client_colour/gildsight
 	colour = list(rgb(212, 175, 55), rgb(255, 215, 0), rgb(60, 50, 20), rgb(0, 0, 0))
 	priority = 1
+
+/// Death and Deadite vision share one temporary filter, independent of Colorblind and Night-eyed.
+/datum/client_colour/monochrome/death
 
 /datum/client_colour/monochrome/trance
 	priority = 2
