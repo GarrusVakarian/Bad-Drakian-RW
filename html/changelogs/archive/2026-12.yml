@@ -2235,6 +2235,7 @@
   - bugfix: Fixed vampire bite overlays getting stuck after conversion.
   - rscadd: Keen Ears and blind characters can now see directional footprints from
       nearby footsteps they hear.
+  - bugfix: Assassins now keep their patron when declining conversion to Graggar.
   mypingishuge:
   - qol: You can turn and aim while looking up or down without losing your view.
   - bugfix: Stairs no longer send passing projectiles up or down a floor.
