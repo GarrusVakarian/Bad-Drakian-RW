@@ -107,7 +107,7 @@
 /datum/sex_action/proc/aural_consent_valid(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return !requires_aural_consent(user, target) || both_allow_aural_interactions(user, target)
 
-/datum/sex_action/proc/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/proc/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(solo)
 		if(user != target)
 			return FALSE
@@ -115,7 +115,7 @@
 		return FALSE
 	if(!user_knows_required_spell(user))
 		return FALSE
-	return has_accessible_needed_parts(user, target)
+	return has_accessible_needed_parts(user, target, feedback)
 
 /datum/sex_action/proc/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	return
@@ -233,7 +233,7 @@
 
 // this proc is fail-open, e.g. it returns TRUE by default and all checks are early false returns
 // (except for the null check at the start, i guess)
-/datum/sex_action/proc/actor_parts_are_usable(mob/living/carbon/human/actor, mob/living/carbon/human/user, parts_to_check, needs_functional, needs_chastity)
+/datum/sex_action/proc/actor_parts_are_usable(mob/living/carbon/human/actor, mob/living/carbon/human/user, parts_to_check, needs_functional, needs_chastity, list/feedback)
 	var/mob/living/carbon/human/accessor = user || actor // check this for access, but not self-restrictions
 	if(parts_to_check == SEX_PART_NULL) // & doesn't work here because it's 0
 		return TRUE // no further checks
@@ -253,12 +253,14 @@
 		if(needs_chastity != !!actor.sexcon.has_chastity_cage())
 			return FALSE
 		// doesn't allow grabs to give access
-		if(!check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_GROIN))
+		if(!check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_GROIN, FALSE, feedback))
 			return FALSE
 	if((parts_to_check & SEX_PART_CUNT) && actor.getorganslot(ORGAN_SLOT_VAGINA))
 		if(user == actor && !is_part_self_accessible(user, SEX_PART_CUNT))
 			return FALSE
 		if((needs_functional && !actor.sexcon.can_use_vagina()) || (needs_chastity != !!actor.sexcon.has_chastity_vagina()))
+			if(feedback)
+				feedback["reason"] = actor == feedback["viewer"] ? "I can't use that body part right now." : "That body part is unavailable."
 			return FALSE
 		needs_groin_check = TRUE
 	if((parts_to_check & SEX_PART_TAIL))
@@ -273,6 +275,8 @@
 			// I hate chastity code so much
 			// Todo combine *needs_functional and *needs_chastity into one bitflag
 			if((needs_functional && !actor.sexcon.can_use_penis()) || (needs_chastity != !!actor.sexcon.has_chastity_penis()))
+				if(feedback)
+					feedback["reason"] = actor == feedback["viewer"] ? "I can't use that body part right now." : "That body part is unavailable."
 				return FALSE
 			needs_groin_check = TRUE
 		if((parts_to_check & SEX_PART_SLIT_SHEATH))
@@ -285,23 +289,23 @@
 		if(user == actor && !is_part_self_accessible(user, SEX_PART_BALLS))
 			return FALSE
 		needs_groin_check = TRUE
-	if(needs_groin_check && !check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_GROIN, TRUE))
+	if(needs_groin_check && !check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_GROIN, TRUE, feedback))
 		return FALSE
 	if((parts_to_check & SEX_PART_JAWS))
-		if(!check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_MOUTH))
+		if(!check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_MOUTH, FALSE, feedback))
 			return FALSE
 		// dullahan/etc check
 		if(user == actor && !is_part_self_accessible(user, SEX_PART_JAWS))
 			return FALSE
 	if((parts_to_check & SEX_PART_FEET))
 		// todo: do we need taur snowflake checks here?
-		if(!check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_L_FOOT) || !check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_R_FOOT))
+		if(!check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_L_FOOT, FALSE, feedback) || !check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_R_FOOT, FALSE, feedback))
 			return FALSE
 		// i have no clue who'd make it so a species can do self-footjobs, but there's support for it i guess
 		if(user == actor && !is_part_self_accessible(user, SEX_PART_FEET))
 			return FALSE
 	if(parts_to_check & SEX_PART_FOOT) // this was added JUST to support single-foot foot licking actions. ugh
-		if(!check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_L_FOOT) && !check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_R_FOOT))
+		if(!check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_L_FOOT, FALSE, feedback) && !check_location_accessible(accessor, actor, BODY_ZONE_PRECISE_R_FOOT, FALSE, feedback))
 			return FALSE
 		if(user == actor && !is_part_self_accessible(user, SEX_PART_FOOT))
 			return FALSE
@@ -316,19 +320,19 @@
 		if(user == actor && !is_part_self_accessible(user, SEX_PART_CHEST))
 			return FALSE
 		needs_chest_check = TRUE
-	if(needs_chest_check && !check_location_accessible(accessor, actor, BODY_ZONE_CHEST))
+	if(needs_chest_check && !check_location_accessible(accessor, actor, BODY_ZONE_CHEST, FALSE, feedback))
 		return FALSE
 	return TRUE
 
-/datum/sex_action/proc/target_parts_are_accessible(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	return actor_parts_are_usable(target, user, target_sex_part, target_needs_functional, target_needs_chastity)
+/datum/sex_action/proc/target_parts_are_accessible(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
+	return actor_parts_are_usable(target, user, target_sex_part, target_needs_functional, target_needs_chastity, feedback)
 
-/datum/sex_action/proc/user_parts_are_accessible(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/proc/user_parts_are_accessible(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	// no second argument -> no user -> don't restrict self-actions
-	return actor_parts_are_usable(user, null, user_sex_part, user_needs_functional, user_needs_chastity)
+	return actor_parts_are_usable(user, null, user_sex_part, user_needs_functional, user_needs_chastity, feedback)
 
-/datum/sex_action/proc/has_accessible_needed_parts(mob/living/carbon/human/user, mob/living/carbon/human/target)
-	return user_parts_are_accessible(user, target) && target_parts_are_accessible(user, target)
+/datum/sex_action/proc/has_accessible_needed_parts(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
+	return user_parts_are_accessible(user, target, feedback) && target_parts_are_accessible(user, target, feedback)
 
 /// A helper to handle dullahans targeting their own heads without code duplication.
 /// Generalised to handle any parts; the only ones we can use on ourselves are jaws for dullahans.

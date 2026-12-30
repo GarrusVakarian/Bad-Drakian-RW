@@ -11,14 +11,14 @@
 		return FALSE
 	return TRUE
 
-/datum/sex_action/buttjob/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/buttjob/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(user == target)
 		return FALSE
 	if(!target.getorganslot(ORGAN_SLOT_PENIS))
 		return FALSE
-	if(!check_location_accessible(user, user, BODY_ZONE_PRECISE_GROIN, TRUE, TRUE))
+	if(!check_location_accessible(user, user, BODY_ZONE_PRECISE_GROIN, TRUE, feedback))
 		return FALSE
-	if(!check_location_accessible(user, target, BODY_ZONE_PRECISE_GROIN, TRUE, TRUE))
+	if(!check_location_accessible(user, target, BODY_ZONE_PRECISE_GROIN, TRUE, feedback))
 		return FALSE
 	return TRUE
 
