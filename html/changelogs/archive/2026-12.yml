@@ -2260,3 +2260,8 @@
   - balance: You can now roll Archivist, Druid, Keeper, Inkbearer, Acolyte, Painter,
       Head Physician and Seneschal on Low at roundstart even if you're below their
       minimum PQ.
+  - bugfix: Fixed black-and-white vision lingering after Rot-Cure. Curing a Deadite
+      or reviving a character preserves Colorblind and the Night-eyed color setting.
+  - bugfix: You can cast Hellish Rebuke while someone is grabbing your mouth.
+  - bugfix: Sheathing weapons and other utility interactions no longer trigger Dual
+      Wielder's off-hand strike, stamina cost or cooldown.

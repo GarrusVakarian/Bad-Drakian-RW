@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Fixed black-and-white vision lingering after Rot-Cure. Curing a Deadite or reviving a character preserves Colorblind and the Night-eyed color setting."

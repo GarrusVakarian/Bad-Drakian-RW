@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Sheathing weapons and other utility interactions no longer trigger Dual Wielder's off-hand strike, stamina cost or cooldown."
