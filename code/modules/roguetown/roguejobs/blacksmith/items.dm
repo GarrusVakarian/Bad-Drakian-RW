@@ -118,6 +118,11 @@
 
 /obj/item/get_mechanics_examine(mob/user)
 	. = ..()
+	if(walking_stick)
+		if(user && HAS_TRAIT(user, TRAIT_BLIND_SENSES))
+			. += span_info("Holding this walking stick prevents you from stumbling on stairs.")
+		else if(!istype(src, /obj/item/rogueweapon/woodstaff))
+			. += span_info("Can be used as a walking stick.")
 	. += get_repair_mechanics_examine(user)
 	var/cosmetic_help = get_cosmetic_attachment_help()
 	if(cosmetic_help)
