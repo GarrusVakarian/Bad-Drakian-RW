@@ -91,6 +91,7 @@
 	drop_sound = 'sound/foley/dropsound/cloth_drop.ogg'
 	throw_range = 4
 	slot_flags = ITEM_SLOT_HIP|ITEM_SLOT_POCKET|ITEM_SLOT_WRISTS // ITEM_SLOT_BELT is reserved for storage items.
+	nudist_approved = TRUE
 	force = 1
 	throwforce = 1
 	w_class = WEIGHT_CLASS_SMALL
