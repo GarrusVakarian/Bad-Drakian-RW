@@ -141,6 +141,92 @@
 	if(claw_index)
 		extended_claw_record[claw_index] = FALSE
 
+/obj/effect/proc_holder/spell/invoked/werewolf_sniff
+	parent_type = /obj/effect/proc_holder/spell/invoked/track_scent
+	desc = "Cast on yourself to choose someone marked for werewolves, or on a marked person to take up their scent. Cast on the ground to follow the trail."
+	first_warning = "A distant howl breaks the silence. A werewolf has caught my scent!"
+	clothes_req = FALSE
+	antimagic_allowed = TRUE
+	ignore_cockblock = TRUE
+	associated_skill = null
+
+/obj/effect/proc_holder/spell/invoked/werewolf_sniff/proc/can_track_target(mob/user, mob/living/carbon/human/target)
+	if(!istype(target) || target == user || !is_valid_hunted(target) || target.mind?.current != target)
+		return FALSE
+	if(!HAS_TRAIT(target, TRAIT_WEREWOLF_HUNTED) || istype(target, /mob/living/carbon/human/dummy) || istype(target, /mob/living/carbon/human/species/werewolf))
+		return FALSE
+	var/mob/living/carbon/human/original = target.get_shapeshift_owner()
+	return original && original != user && !original.advsetup && original.class_equip_finished && HAS_TRAIT(original, TRAIT_WEREWOLF_HUNTED)
+
+/obj/effect/proc_holder/spell/invoked/werewolf_sniff/is_unwarned_quarry(mob/living/carbon/human/target)
+	var/mob/living/carbon/human/original = target.get_shapeshift_owner()
+	return original?.werewolf_tracking_unwarned && HAS_TRAIT(original, TRAIT_WEREWOLF_HUNTED)
+
+/obj/effect/proc_holder/spell/invoked/werewolf_sniff/proc/get_tracked_target(mob/user)
+	if(!is_transformed_werewolf(user))
+		return null
+	var/mob/living/target = gnoll_tracking_actor(tracked_target_ref?.resolve())
+	if(!can_track_target(user, target))
+		tracked_target_ref = null
+		return null
+	return target
+
+/obj/effect/proc_holder/spell/invoked/werewolf_sniff/proc/select_new_target(mob/user)
+	var/list/hunted_targets = list()
+	var/list/unwarned_targets = list()
+	var/list/name_counts = list()
+	for(var/mob/living/carbon/human/candidate in GLOB.player_list)
+		if(!can_track_target(user, candidate))
+			continue
+		add_target_to_list(candidate.get_shapeshift_owner(), is_unwarned_quarry(candidate) ? unwarned_targets : hunted_targets, name_counts)
+	return choose_quarry(user, hunted_targets, unwarned_targets, list())
+
+/obj/effect/proc_holder/spell/invoked/werewolf_sniff/cast(list/targets, mob/user)
+	if(!is_transformed_werewolf(user))
+		return FALSE
+	var/atom/clicked = targets[1]
+	var/mob/living/carbon/human/quarry
+	if(clicked == user)
+		quarry = select_new_target(user)
+		if(QDELETED(src) || !is_transformed_werewolf(user))
+			return FALSE
+		// Consume the self-click even on cancellation, or the middle-click intent can reopen the picker.
+		if(QDELETED(quarry) || !quarry.client)
+			return TRUE
+	else if(isliving(clicked))
+		quarry = clicked
+	else
+		quarry = get_tracked_target(user)
+		if(!quarry)
+			to_chat(user, span_warning("I have no trail to follow. I must focus on myself to choose a scent."))
+			return FALSE
+		send_scent_directions(user, quarry)
+		return TRUE
+
+	if(!can_track_target(user, quarry))
+		to_chat(user, span_warning("I catch no trace of Dendor's mark."))
+		return clicked == user
+	tracked_target_ref = WEAKREF(quarry.get_shapeshift_owner())
+	to_chat(user, span_notice("I catch the scent of <a href='?src=[REF(user)];task=werewolf_view_tracked;'>[html_encode(quarry.real_name)]</a>. The hunt begins!"))
+	notify_tracked_target(user, quarry)
+	user.playsound_local(get_turf(user), 'sound/vo/mobs/wwolf/sniff.ogg', 50, TRUE)
+	send_scent_directions(user, quarry)
+	return TRUE
+
+/mob/living/carbon/human/proc/werewolf_view_tracked_char()
+	set name = "Remember Your Prey"
+	set category = "Werewolf"
+	set desc = "View your Track target's flavortext panel."
+	var/datum/antagonist/werewolf/wolf = mind?.has_antag_datum(/datum/antagonist/werewolf)
+	var/obj/effect/proc_holder/spell/invoked/werewolf_sniff/tracking = wolf?.get_tracking_spell()
+	var/mob/living/carbon/human/quarry = tracking?.get_tracked_target(src)
+	if(!quarry)
+		to_chat(src, span_warning("I have no scent to remember."))
+		return
+	var/datum/examine_panel/panel = new(quarry)
+	panel.viewing = src
+	panel.ui_interact(src)
+
 /obj/effect/proc_holder/spell/invoked/voluntary_bite
 	name = "Voluntary Bite"
 	desc = "Offer the verevolf's curse to a willing person beside me. They must accept the bite to become a verevolf."

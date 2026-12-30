@@ -416,7 +416,10 @@
 	filtered -= list("statpack", "extra_language", "extra_language_1", "extra_language_2")
 	var/list/saved_quirks = filtered["quirks"]
 	if(islist(saved_quirks))
-		filtered["quirks"] = saved_quirks - list(/datum/quirk/assassintarget, "[/datum/quirk/assassintarget]")
+		filtered["quirks"] = saved_quirks - list(
+			/datum/quirk/assassintarget, "[/datum/quirk/assassintarget]",
+			/datum/quirk/werewolf_hunted, "[/datum/quirk/werewolf_hunted]",
+		)
 	for(var/field in preset)
 		if(copytext(field, 1, 8) == "loadout" || copytext(field, 1, 5) == "vice")
 			filtered -= field

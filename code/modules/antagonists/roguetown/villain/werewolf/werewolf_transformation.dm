@@ -289,6 +289,8 @@
 	W.AddSpell(new /obj/effect/proc_holder/spell/self/howl)
 	W.AddSpell(new /obj/effect/proc_holder/spell/self/claws)
 	W.AddSpell(new /obj/effect/proc_holder/spell/targeted/woundlick/werewolf)
+	W.AddSpell(new /obj/effect/proc_holder/spell/invoked/werewolf_sniff)
+	add_verb(W, /mob/living/carbon/human/proc/werewolf_view_tracked_char)
 	W.AddSpell(new /obj/effect/proc_holder/spell/invoked/voluntary_bite)
 	W.AddSpell(new /obj/effect/proc_holder/spell/invoked/shiftback)
 
