@@ -2171,3 +2171,71 @@
       gives Huntmasters a Steward keyring and stashes a crown for Heirs.
   - admin: (Useroth) Shows unhandled tickets, adds Notes for staff with ban rights,
       improves PM history and limits media embeds to staff.
+2026-12-29:
+  GarrusVakarian:
+  - rscdel: Removed shivering during T1 cold.
+  - map: Fixed the Abyssorite Sanctum on Smollhill.
+  _Rarity:
+  - bugfix: Uploaded song filenames now preserve percent signs and other printable
+      special characters.
+  mypingishuge:
+  - rscadd: Non-sentient familiars follow and defend their summoner. Use Order Minions
+      to recall them, guard a spot, attack or switch to passive.
+  - rscadd: Find Familiar offers a ghost role when the queue is empty. Cast again
+      to invite a ghost to awaken your non-sentient familiar.
+  - rscadd: (L2503452) Added 11 hairstyles from Ratwood, including Spiky and Karsten
+      ponytails, Msta cuts and Wolfcuts.
+  - rscadd: Added Playful Wolfcut, Inari (Layered), Playful (Layered) and Wolfcut
+      (Long) to character creation.
+  - admin: Use Toggle Custom Ghost Visibility to hide or show your custom ghost image
+      without clearing it.
+  - admin: "Find all four ghost customization controls under Admin \u2192 Special.\
+      \ Clear Ghost is now called Clear Ghost Image."
+  - qol: You can use Hypnotic Gaze and Hypnotic Presence with your hands tied by rope
+      or chains.
+  - bugfix: Becoming stunned or paralyzed interrupts hypnosis while you channel it.
+  - bugfix: Blade Burst no longer disappears from your hotbar when a target resists
+      magic.
+  - bugfix: Reduced server hitches from rituals, character cleanup and expired effects.
+  - bugfix: Reduced lag when drawing bloodied weapons and equipping horse taur gear
+      or Azure clothing.
+  - bugfix: Teleport runes stop casting if someone takes an ingredient while you choose
+      a destination.
+  - bugfix: Destroying a severed limb no longer makes the game lose track of its replacement.
+  - bugfix: Turning in a bounty right after killing a player-controlled boss no longer
+      leaves that player stuck in the corpse.
+  - bugfix: Food that spoils or ages inside a parcel stays sealed until you open it.
+  - admin: Closing Build Mode clears previews and cancels pending settings and map
+      generation prompts.
+  - server: Added mob cleanup and body rendering details to slow deletion and icon
+      update logs.
+  - bugfix: Corrected 16 Silverface and Goldface listings, including the Hardened
+      Leather Gorget, Golden Anklets and Hunting Sword.
+  - bugfix: Removed the overpriced duplicate iron breastplate and the duplicate Hoplon
+      Shield offer.
+  - balance: Fortune below 10 can cause critical misses, failed grab and escape attempts,
+      and lost holds during wrestling.
+  - bugfix: Ooze Reshape can grow, remove and resize features again. Reset Appearance
+      also restores the Ooze's original anatomy.
+  - bugfix: Familiars can now get tired and dream to advance their skills while keeping
+      infinite stamina.
+  - spellcheck: "Corrected Expert Forgehand\u2019s description to list Expert as its\
+      \ Mining cap."
+  - spellcheck: "Clarified seven other traits\u2019 skill caps and corrected Trained\
+      \ Miner\u2019s grammar."
+  - qol: Gnolls can manage carried bags, climb, lean, drink from open water and use
+      doors while stalking.
+  - bugfix: Stalking gnolls check locked doors instead of automatically bashing them.
+  - bugfix: Hefty Swing now breaks Gnoll Stalk when the swing starts.
+2026-12-30:
+  _Rarity:
+  - bugfix: Typing bubbles once again rotate with smaller characters.
+  mypingishuge:
+  - qol: You can turn and aim while looking up or down without losing your view.
+  - bugfix: Stairs no longer send passing projectiles up or down a floor.
+  - bugfix: Downward ARC shots account for camera position and descend through openings.
+      Recoverable ammunition no longer hangs in midair.
+  - bugfix: Axe Bash and Heavy Bash no longer inherit the axe's bonus damage against
+      objects.
+  - bugfix: You can now read the Guard Captain Journal and the Burnt and Battered
+      Book in Steam Castle.

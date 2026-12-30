@@ -178,12 +178,17 @@
 		return FALSE
 	if(!(mobility_flags & MOBILITY_STAND))
 		return FALSE
+	if(user.badluck(4))
+		badluckmessage(user)
+		return TRUE
+	return FALSE
 
-/proc/badluckmessage(mob/living/user)
+/proc/badluckmessage(mob/living/user, charge_miss = TRUE)
 	var/static/list/usedp = list("Critical miss!", "Damn! Critical miss!", "No! Critical miss!", "It can't be! Critical miss!", "Xylix laughs at me! Critical miss!", "Bad luck! Critical miss!", "Curse creation! Critical miss!", "What?! Critical miss!")
 	to_chat(user, span_boldwarning("[pick(usedp)]"))
 	user.flash_fullscreen("blackflash2")
-	user.aftermiss()
+	if(charge_miss && user.used_intent)
+		user.aftermiss()
 
 /proc/ranged_zone_difficulty(zone)
 	switch(zone)

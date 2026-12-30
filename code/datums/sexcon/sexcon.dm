@@ -2312,11 +2312,11 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(!user?.erp_panel_enabled() || !target?.erp_panel_enabled())
 			break
 		var/athletics_xp = 0
-		// Tackle upkeep already manages stamina and recovery for this pin.
-		if(!panel_tackle_pin)
+		// Pin upkeep pays separately. Even stamina_add(0) would restart the recovery delay.
+		if(!panel_tackle_pin && action.stamina_cost > 0)
 			var/stamina_cost = action.stamina_cost * get_stamina_cost_multiplier()
 			// Supply normal Athletics XP when the shared stamina system won't award it.
-			if(stamina_cost > 0 && user.mind && !HAS_TRAIT(user, TRAIT_INFINITE_STAMINA) && !HAS_TRAIT(user, TRAIT_INFINITE_ENERGY))
+			if(user.mind && !HAS_TRAIT(user, TRAIT_INFINITE_STAMINA) && !HAS_TRAIT(user, TRAIT_INFINITE_ENERGY))
 				if(!(user.m_intent == MOVE_INTENT_RUN && (user.mobility_flags & MOBILITY_STAND) && isnull(user.buckled)))
 					athletics_xp = user.STAINT * 0.02
 			// Bad Drakian adjustment: halve panel stamina costs.
@@ -2592,11 +2592,13 @@ GLOBAL_LIST_EMPTY(panel_triumph_received)
 		if(SEX_FORCE_LOW)
 			multiplier = 1.0
 		if(SEX_FORCE_MID)
-			multiplier = 1.5
+			multiplier = 1.2
 		if(SEX_FORCE_HIGH)
-			multiplier = 2.0
-		if(SEX_FORCE_EXTREME, SEX_FORCE_LUDICROUS)
-			multiplier = 2.5
+			multiplier = 1.4
+		if(SEX_FORCE_EXTREME)
+			multiplier = 1.6
+		if(SEX_FORCE_LUDICROUS)
+			multiplier = 1.8
 	// A weak heart can't keep up with a rough pace
 	if(force >= SEX_FORCE_HIGH && HAS_TRAIT(user, TRAIT_WEAK_HEART))
 		multiplier *= 1.5

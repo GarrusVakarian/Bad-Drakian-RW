@@ -17,7 +17,7 @@
 		var/datum/mapGenerator/MP = path
 		options[initial(MP.buildmode_name)] = path
 	var/type = input(c,"Select Generator Type","Type") as null|anything in options
-	if(!type)
+	if(QDELETED(src) || !type)
 		return
 
 	generator_path = options[type]
@@ -38,6 +38,7 @@
 		G.defineRegion(cornerA, cornerB, 1)
 		highlight_region(G.map)
 		var/confirm = alert("Are you sure you want to run the map generator?", "Run generator", "Yes", "No")
-		if(confirm == "Yes")
-			G.generate()
+		if(QDELETED(src) || confirm != "Yes")
+			return
+		G.generate()
 		log_admin("Build Mode: [key_name(c)] ran the map generator '[G.buildmode_name]' in the region from [AREACOORD(cornerA)] to [AREACOORD(cornerB)]")

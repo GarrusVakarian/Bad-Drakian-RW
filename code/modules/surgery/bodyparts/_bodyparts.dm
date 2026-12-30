@@ -10,6 +10,10 @@
 	layer = BELOW_MOB_LAYER //so it isn't hidden behind objects when on the floor
 	var/mob/living/carbon/owner = null
 	var/mob/living/carbon/original_owner = null
+	/// A graft from a deleted donor remains foreign for appearance and Necra's Vow.
+	var/original_owner_deleted = FALSE
+	/// Ordinary severed parts have no original_owner. Keep the Vow check until reattachment.
+	var/severed_owner_deleted = FALSE
 	var/status = BODYPART_ORGANIC
 	var/needs_processing = FALSE
 
@@ -207,7 +211,8 @@
 /obj/item/bodypart/Destroy()
 	if(owner)
 		owner.bodyparts -= src
-		owner.bodyparts_by_zone -= body_zone
+		if(owner.bodyparts_by_zone?[body_zone] == src)
+			owner.bodyparts_by_zone -= body_zone
 		owner = null
 	original_owner = null
 	if(bandage)
@@ -224,7 +229,7 @@
 
 /obj/item/bodypart/onbite(mob/living/carbon/human/user)
 	if((user.mind && user.mind.has_antag_datum(/datum/antagonist/zombie)) || istype(user.dna.species, /datum/species/werewolf))
-		if(owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed))
+		if(owner && (owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder) || owner.is_burning_with(/datum/status_effect/fire_handler/fire_stacks/sunder/blessed)))
 			to_chat(user, span_notice("My power is weakened, I cannot heal!"))
 			return
 		if(do_after(user, 50, target = src))
@@ -557,9 +562,9 @@
 	var/mob/living/carbon/C
 	if(source)
 		C = source
-		if(!original_owner)
+		if(!original_owner && !original_owner_deleted)
 			original_owner = source
-	else if(original_owner && owner != original_owner) //Foreign limb
+	else if(original_owner_deleted || (original_owner && owner != original_owner)) //Foreign limb
 		no_update = TRUE
 	else
 		C = owner
@@ -572,7 +577,7 @@
 		should_draw_greyscale = FALSE
 		no_update = TRUE
 
-	if(no_update)
+	if(no_update || !C)
 		return
 
 	var/mob/living/carbon/human/H = C

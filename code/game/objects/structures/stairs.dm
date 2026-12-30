@@ -23,7 +23,7 @@
 /obj/structure/stairs/proc/on_exit(datum/source, atom/movable/leaving, atom/new_location)
 	SIGNAL_HANDLER
 
-	if(isobserver(leaving))
+	if(isobserver(leaving) || isprojectile(leaving))
 		return
 
 	if(user_walk_into_target_loc(leaving, get_dir(src, new_location)))

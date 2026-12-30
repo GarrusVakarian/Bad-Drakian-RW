@@ -8,8 +8,8 @@
 
 /mob/living/Moved()
 	. = ..()
-	// A dance swaps the occupied turfs without taking control of either camera.
-	if(!active_partner_dance?.swapping)
+	// A dance swap also moves us away from the opening we were looking through.
+	if(!active_partner_dance?.swapping || vertical_view_target)
 		stop_looking()
 	update_turf_movespeed(loc)
 	update_pixel_shifting(TRUE)

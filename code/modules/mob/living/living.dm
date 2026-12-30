@@ -1,10 +1,15 @@
 /mob/living
+	/// Only deliberate looks up and down should survive turning, not other remote cameras.
+	var/tmp/turf/vertical_view_target
 	//used by the basic ai controller /datum/ai_behavior/basic_melee_attack to determine how fast a mob can attack
 	var/melee_cooldown = CLICK_CD_MELEE
 	/// Contract-spawned mobs get this set: their heads pay no HEADEATER bounty (the contract reward is the payment)
 	var/no_head_bounty = FALSE
 	/// Marks a mob as belonging to a contract warband; its corpse dusts itself after death.
 	var/contract_spawned = FALSE
+	/// Diagnostic labels only. Never retain a killer, target or body part for the GC log.
+	var/tmp/gc_cleanup_path
+	var/tmp/gc_bodypart_count
 	var/contract_dust_scheduled = FALSE
 	var/zone_selector_hud_dirty = FALSE
 	var/pain_hud_dirty = FALSE
@@ -1011,6 +1016,8 @@
 				previous_pin.cancel_tackle_pin()
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				C.grippedby(src, show_balloon = FALSE, new_grip = O)
+				if(QDELETED(O) || (target != src && pulling != target))
+					return FALSE
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, used_limb)
 			if(signal_result & COMPONENT_CANCEL_GRAB_ATTACK)
 				return FALSE
@@ -1032,6 +1039,8 @@
 			if(HAS_TRAIT(src, TRAIT_STRONG_GRABBER) || item_override)
 				supress_message = TRUE
 				target.grippedby(src, show_balloon = FALSE)
+				if(QDELETED(O) || (target != src && pulling != target))
+					return FALSE
 			if(!supress_message)
 				send_pull_message(target, O)
 			var/signal_result = SEND_SIGNAL(target, COMSIG_LIVING_GRAB_SELF_ATTEMPT, target, zone_selected)
@@ -1985,6 +1994,9 @@
 	var/mob/living/L = pulledby
 	if(!L)
 		return TRUE
+	if(!L.compliance && badluck(7))
+		badluckmessage(src, !freeresist)
+		return FALSE
 	var/agg_grab = L.grab_state > GRAB_PASSIVE
 	var/resist_chance = get_grab_resist_chance(L)
 
@@ -2787,6 +2799,7 @@
 	return TRUE
 
 /mob/living/reset_perspective(atom/A)
+	vertical_view_target = null
 	// Release the dance offsets before the caller installs a different viewpoint.
 	if(active_partner_dance?.owns_camera(src))
 		qdel(active_partner_dance)
@@ -3078,6 +3091,7 @@
 	if(!do_after(src, ttime, target = src))
 		return
 	reset_perspective(ceiling)
+	vertical_view_target = ceiling
 	update_cone_show()
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking)) //We stop looking up if we move.
 
@@ -3187,6 +3201,7 @@
 
 	changeNext_move(CLICK_CD_MELEE)
 	reset_perspective(OS)
+	vertical_view_target = OS
 	update_cone_show()
 //	RegisterSignal(src, COMSIG_MOVABLE_PRE_MOVE, PROC_REF(stop_looking))
 
@@ -3205,6 +3220,13 @@
 		client.camera_shake_needs_reset = FALSE
 		client.pixel_x = 0
 		client.pixel_y = 0
+		if(turning && vertical_view_target && client.eye == vertical_view_target && client.perspective == EYE_PERSPECTIVE && isturf(loc))
+			// Looking down places the camera one floor below the opening.
+			var/turf/opening = vertical_view_target.z > z ? vertical_view_target : GET_TURF_ABOVE(vertical_view_target)
+			if(istransparentturf(opening))
+				update_sight()
+				update_cone_show()
+				return
 	if(isdullahan(src))
 		var/mob/living/carbon/human/human = src
 		var/obj/item/organ/dullahan_vision/vision = human.getorganslot(ORGAN_SLOT_HUD)
@@ -3362,6 +3384,7 @@
 	contract_dust_scheduled = FALSE
 	if(QDELETED(src) || stat != DEAD) // skip if it was somehow revived in the meantime
 		return
+	gc_cleanup_path = "contract timer"
 	dust()
 
 /mob/living/proc/add_abilities_to_panel()

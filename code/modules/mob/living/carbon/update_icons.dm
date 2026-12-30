@@ -53,6 +53,9 @@
 			pixel_x = get_standard_pixel_x_offset()
 			pixel_y = get_standard_pixel_y_offset(lying)
 
+	if(typing_indicator_current)
+		refresh_typing_indicator_scale()
+
 /mob/living
 	var/list/overlays_standing[TOTAL_LAYERS]
 	var/overlay_vision_update_defer_count = 0
@@ -104,6 +107,9 @@
 /mob/living/carbon/proc/process_pending_icon_updates(datum/controller/subsystem/processing/iconupdates/metrics)
 	if(!pending_icon_updates)
 		return
+	if(metrics)
+		metrics.body_times.reset()
+		metrics.active_body_times = metrics.body_times
 	var/updates = pending_icon_updates
 	pending_icon_updates = NONE
 	defer_overlay_vision_updates()
@@ -178,6 +184,7 @@
 	var/start_vision = TICK_USAGE_REAL
 	resume_overlay_vision_updates()
 	if(metrics)
+		metrics.active_body_times = null
 		metrics.vision_ms = TICK_USAGE_TO_MS(start_vision)
 
 // Base implementations for carbon mobs - these are just stubs in case someone makes a non-human carbon mob some day

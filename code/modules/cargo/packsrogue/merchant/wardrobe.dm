@@ -151,7 +151,7 @@
 				)
 
 /datum/supply_pack/rogue/wardrobe/suits/anklets
-	name = "Exotic Silk Anklets"
+	name = "Golden Anklets"
 	cost = 30
 	contains = list(
 					/obj/item/clothing/shoes/roguetown/anklets,
