@@ -100,6 +100,8 @@
 		ADD_TRAIT(src, TRAIT_REFUSED_VAMP_CONVERT, REF(sire))
 		return
 
+	remove_status_effect(/datum/status_effect/debuff/vampbite)
+	reagents?.del_reagent(/datum/reagent/vampsolution)
 	revive(full_heal = TRUE)
 	visible_message(span_danger("Some dark energy begins to flow from [sire] into [src]..."))
 	visible_message(span_red("[src] rises as a new spawn!"))
