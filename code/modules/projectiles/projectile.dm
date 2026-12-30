@@ -300,18 +300,14 @@
 			volume = 5
 		playsound(loc, hitsound_wall, volume, TRUE, -1)
 
-	if(arcshot)
-		if(A.loc != original.loc)
-			if(ismob(A))
-				var/mob/M = A
-				if(!CHECK_BITFIELD(movement_type, UNSTOPPABLE))
-					temporary_unstoppable_movement = TRUE
-					ENABLE_BITFIELD(movement_type, UNSTOPPABLE)
-				M.playsound_local(T, "whiz", 100, FALSE, pressure_affected = FALSE, max_distance = SOUND_RANGE)
-				return process_hit(T, qdel_self=2, hit_something=TRUE)
-		return process_hit(T, select_target(T, A))
-	else
-		return process_hit(T, select_target(T, A))
+	if(arcshot && ismob(A) && A.loc != original?.loc)
+		var/mob/M = A
+		if(!CHECK_BITFIELD(movement_type, UNSTOPPABLE))
+			temporary_unstoppable_movement = TRUE
+			ENABLE_BITFIELD(movement_type, UNSTOPPABLE)
+		M.playsound_local(T, "whiz", 100, FALSE, pressure_affected = FALSE, max_distance = SOUND_RANGE)
+		return process_hit(T, qdel_self=2, hit_something=TRUE)
+	return process_hit(T, select_target(T, A))
 #define QDEL_SELF 1			//Delete if we're not UNSTOPPABLE flagged non-temporarily
 #define DO_NOT_QDEL 2		//Pass through.
 #define FORCE_QDEL 3		//Force deletion.
@@ -583,25 +579,29 @@
 				return
 			hitscan_last = loc
 		
-		if(arcshot && starting && target_z && z > target_z)
-			var/tx = starting.x + xo
-			var/ty = starting.y + yo
-			
-			if(get_dist(loc, locate(tx, ty, z)) == 0)
-				var/turf/below = locate(x, y, target_z)
-				if(below)
-					var/old = loc
-					before_z_change(loc, below)
-					trajectory_ignore_forcemove = TRUE
-					forceMove(below)
-					trajectory_ignore_forcemove = FALSE
-					after_z_change(old, loc)
-					if(QDELETED(src))
-						return
-					if(trajectory)
-						trajectory.z = below.z
-					forcemoved = TRUE
-					hitscan_last = loc
+		if(arcshot && starting && target_z && z > target_z && x == starting.x + xo && y == starting.y + yo)
+			var/turf/opening = loc
+			var/turf/below = GET_TURF_BELOW(opening)
+			// Projectiles are anchored in flight, so zPassOut would always reject them.
+			if(!isopenspace(opening) || opening.platform_atom_count || !below || below.z != target_z || !below.zPassIn(src, DOWN, opening))
+				on_range()
+				return
+			trajectory_ignore_forcemove = TRUE
+			forceMove(below)
+			trajectory_ignore_forcemove = FALSE
+			if(QDELETED(src))
+				return
+			trajectory.z = below.z
+			hitscan_last = loc
+			// forceMove skips the normal Move check for hitting the intended target.
+			if(!can_hit_target(original, permutated, TRUE))
+				on_range()
+				return
+			Bump(original)
+			if(QDELETED(src))
+				return
+			forcemoved = TRUE
+			break
 
 	if(!hitscanning && !forcemoved)
 		pixel_x = trajectory.return_px() - trajectory.mpx * trajectory_multiplier * SSprojectiles.global_iterations_per_move
@@ -721,7 +721,7 @@
 
 #undef BUCKLE_PENALTY
 
-/proc/calculate_projectile_angle_and_pixel_offsets(mob/user, params)
+/proc/calculate_projectile_angle_and_pixel_offsets(mob/living/user, params)
 	var/list/mouse_control = params2list(params)
 	var/p_x = 0
 	var/p_y = 0
@@ -749,6 +749,10 @@
 
 		var/ox = round(screenviewX/2) - user.client.pixel_x //"origin" x
 		var/oy = round(screenviewY/2) - user.client.pixel_y //"origin" y
+		// Looking down centers the view on the opening, which can be beside the shooter.
+		if(user.vertical_view_target && user.client.eye == user.vertical_view_target)
+			ox += (user.x - user.vertical_view_target.x) * world.icon_size
+			oy += (user.y - user.vertical_view_target.y) * world.icon_size
 		angle = ATAN2(y - oy, x - ox)
 	return list(angle, p_x, p_y)
 

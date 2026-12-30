@@ -165,6 +165,7 @@
 			theImage.mouse_opacity = body.mouse_opacity ? MOUSE_OPACITY_ICON : MOUSE_OPACITY_TRANSPARENT
 			pose.Scale(shrink, shrink)
 			theImage.transform = pose
+			body.fit_typing_indicator_copy(theImage)
 			if(is_gnoll || istype(body.dna?.species, /datum/species/dragon) || istype(body.dna?.species, /datum/species/werewolf))
 				// Keep cosmetic adjustments relative to the standard placement of the scaled sprite.
 				var/list/shoulder_pose = body.mob_offsets["shoulder_pose"]
@@ -206,6 +207,7 @@
 	if(!theImage.override)
 		return
 	cone_image.transform = theImage.transform
+	body.fit_typing_indicator_copy(cone_image)
 	cone_image.pixel_x = theImage.pixel_x
 	cone_image.pixel_y = theImage.pixel_y
 	cone_image.mouse_opacity = theImage.mouse_opacity

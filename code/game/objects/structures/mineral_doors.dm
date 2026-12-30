@@ -238,7 +238,8 @@
 	last_bump = world.time
 	if(ismob(AM))
 		var/mob/user = AM
-		if(HAS_TRAIT(user, TRAIT_BASHDOORS) && (locked || !user.is_gnoll_stalking()))
+		var/stalking = user.is_gnoll_stalking()
+		if(HAS_TRAIT(user, TRAIT_BASHDOORS) && !stalking)
 			// Throwing your weight through a door is not a subtle act, so it should break invisibility
 			user.break_invisibility()
 			if(locked)
@@ -252,6 +253,9 @@
 				user.visible_message(span_warning("[user] smashes through [src]!"))
 			return
 		if(locked)
+			if(stalking)
+				to_chat(user, span_warning("This door is locked."))
+				return
 			if(istype(user.get_active_held_item(), /obj/item/roguekey) || istype(user.get_active_held_item(), /obj/item/storage/keyring))
 				src.attackby(user.get_active_held_item(), user, TRUE)
 				return
@@ -278,7 +282,7 @@
 	if(locked)
 		if(isliving(user))
 			var/mob/living/L = user
-			if(L.m_intent == MOVE_INTENT_SNEAK)
+			if(L.m_intent == MOVE_INTENT_SNEAK || L.is_gnoll_stalking())
 				to_chat(user, span_warning("This door is locked."))
 				return
 		if(world.time >= last_bump+20)
@@ -382,6 +386,10 @@
 	if(!anchored)
 		return FALSE
 	if(caller && HAS_TRAIT(caller, TRAIT_BASHDOORS))
+		if(ismob(caller))
+			var/mob/user = caller
+			if(user.is_gnoll_stalking())
+				return !locked && ishuman(user)
 		return TRUE // bash into it!
 	// it's openable
 	return ishuman(caller) && !locked // only humantype mobs can open doors, as funny as it'd be for a volf to walk in on you ERPing

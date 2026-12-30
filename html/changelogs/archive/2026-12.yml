@@ -2175,6 +2175,9 @@
   GarrusVakarian:
   - rscdel: Removed shivering during T1 cold.
   - map: Fixed the Abyssorite Sanctum on Smollhill.
+  _Rarity:
+  - bugfix: Uploaded song filenames now preserve percent signs and other printable
+      special characters.
   mypingishuge:
   - rscadd: Non-sentient familiars follow and defend their summoner. Use Order Minions
       to recall them, guard a spot, attack or switch to passive.
@@ -2214,3 +2217,25 @@
       and lost holds during wrestling.
   - bugfix: Ooze Reshape can grow, remove and resize features again. Reset Appearance
       also restores the Ooze's original anatomy.
+  - bugfix: Familiars can now get tired and dream to advance their skills while keeping
+      infinite stamina.
+  - spellcheck: "Corrected Expert Forgehand\u2019s description to list Expert as its\
+      \ Mining cap."
+  - spellcheck: "Clarified seven other traits\u2019 skill caps and corrected Trained\
+      \ Miner\u2019s grammar."
+  - qol: Gnolls can manage carried bags, climb, lean, drink from open water and use
+      doors while stalking.
+  - bugfix: Stalking gnolls check locked doors instead of automatically bashing them.
+  - bugfix: Hefty Swing now breaks Gnoll Stalk when the swing starts.
+2026-12-30:
+  _Rarity:
+  - bugfix: Typing bubbles once again rotate with smaller characters.
+  mypingishuge:
+  - qol: You can turn and aim while looking up or down without losing your view.
+  - bugfix: Stairs no longer send passing projectiles up or down a floor.
+  - bugfix: Downward ARC shots account for camera position and descend through openings.
+      Recoverable ammunition no longer hangs in midair.
+  - bugfix: Axe Bash and Heavy Bash no longer inherit the axe's bonus damage against
+      objects.
+  - bugfix: You can now read the Guard Captain Journal and the Burnt and Battered
+      Book in Steam Castle.
