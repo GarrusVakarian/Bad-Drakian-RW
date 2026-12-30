@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - rscadd: "Keen Ears and blind characters can now see directional footprints from nearby footsteps they hear."
