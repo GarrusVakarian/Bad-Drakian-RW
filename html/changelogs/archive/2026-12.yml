@@ -2251,3 +2251,12 @@
   - map: Added two Rosewalls on Neuhill.
   - map: Added four Rosewalls, moved another and decorated the Outside Slaver SCOM
       on Smollhill.
+  - bugfix: Players inside capture sacks can exchange emotes and whispers with nearby
+      characters. Typing indicators and Runechat follow the carrier or dropped sack.
+  - map: "Added chessboards at the Olde Inn on both maps and near Neuhill\u2019s upper\
+      \ tavern."
+  - balance: Merchant, Duke, Baron and Chieftain now respect your roundstart priorities.
+      You can still roll them on Low if you're below the minimum PQ.
+  - balance: You can now roll Archivist, Druid, Keeper, Inkbearer, Acolyte, Painter,
+      Head Physician and Seneschal on Low at roundstart even if you're below their
+      minimum PQ.

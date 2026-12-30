@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Players inside capture sacks can exchange emotes and whispers with nearby characters. Typing indicators and Runechat follow the carrier or dropped sack."
