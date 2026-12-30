@@ -20,7 +20,7 @@
 			if("*signal")
 				emote_signal()
 				return TRUE
-			if("*pat", "*hug", "*kiss", "*lick", "*pinch", "*slap", "*spit", "*bow")
+			if("*pat", "*hug", "*kiss", "*lick", "*pinch", "*slap", "*spit", "*sniff", "*bow")
 				emote(copytext_char(message, 2), intentional = TRUE, targetted = TRUE)
 				return TRUE
 	return ..()

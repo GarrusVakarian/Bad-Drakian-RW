@@ -630,8 +630,40 @@
 				message_param = "licks %t on \the [parse_zone(J.zone_selected)]."
 	playsound(target.loc, pick("sound/vo/lick.ogg"), 100, FALSE, -1)
 
+/datum/emote/proc/emote_target_part(mob/user, mob/living/target)
+	var/zone = user.zone_selected
+	if(!zone || !ishuman(target))
+		return
+	var/obj/item/bodypart/part = target.get_bodypart(zone)
+	if(!part)
+		return
+	switch(zone)
+		if(BODY_ZONE_HEAD)
+			return "face"
+		if(BODY_ZONE_PRECISE_SKULL)
+			if(key == "spit")
+				return "forehead"
+			var/datum/bodypart_feature/hair/head/hair = locate(/datum/bodypart_feature/hair/head) in part.bodypart_features
+			return hair?.accessory_type && hair.accessory_type != /datum/sprite_accessory/hair/head/bald ? "hair" : "head"
+		if(BODY_ZONE_PRECISE_NECK)
+			return "neck"
+		if(BODY_ZONE_PRECISE_STOMACH)
+			return "belly"
+		if(BODY_ZONE_PRECISE_NOSE)
+			if(HAS_TRAIT(target, TRAIT_MISSING_NOSE))
+				return
+		if(BODY_ZONE_PRECISE_L_EYE, BODY_ZONE_PRECISE_R_EYE)
+			if(!target.getorganslot(ORGAN_SLOT_EYES) || HAS_TRAIT(target, zone == BODY_ZONE_PRECISE_L_EYE ? TRAIT_CYCLOPS_LEFT : TRAIT_CYCLOPS_RIGHT))
+				return
+		if(BODY_ZONE_PRECISE_EARS)
+			if(!target.getorganslot(ORGAN_SLOT_EARS))
+				return
+	return parse_zone(zone, part, TRUE)
+
 /datum/emote/living/spit
 	key = "spit"
+	picker_untargeted_option = "Spit on the ground"
+	picker_uses_zone = TRUE
 	key_third_person = "spits"
 	message = "spits on the ground."
 	message_param = "spits on %t."
@@ -645,7 +677,6 @@
 
 
 /datum/emote/living/spit/run_emote(mob/user, params, type_override, intentional)
-	message_param = initial(message_param) // reset
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
 		if(H.mouth)
@@ -653,7 +684,15 @@
 				H.visible_message(span_warning("[H] spits out [H.mouth]."))
 				H.dropItemToGround(H.mouth, silent = FALSE)
 			return
-	..()
+	return ..()
+
+/datum/emote/living/spit/can_run_emote(mob/user, status_check = TRUE, intentional = FALSE)
+	// The mouth slot may have filled while the picker was open.
+	if(ishuman(user))
+		var/mob/living/carbon/human/H = user
+		if(H.mouth)
+			return FALSE
+	return ..()
 
 /datum/emote/living/spit/adjacentaction(mob/user, mob/target)
 	. = ..()
@@ -1509,13 +1548,6 @@
 	set category = "Emotes"
 
 	emote("smug", intentional = TRUE)
-
-/datum/emote/living/sniff
-	key = "sniff"
-	key_third_person = "sniffs"
-	message = "sniffs."
-	emote_type = EMOTE_AUDIBLE
-	show_runechat = FALSE
 
 /datum/emote/living/snore
 	key = "snore"
@@ -3064,8 +3096,11 @@
 
 /datum/emote/living/sniff
 	key = "sniff"
+	picker_untargeted_option = "Sniff without a target"
+	picker_uses_zone = TRUE
 	key_third_person = "sniffs"
 	message = "sniffs."
+	message_param = "sniffs %t."
 	emote_type = EMOTE_AUDIBLE
 	show_runechat = TRUE
 
@@ -3073,7 +3108,7 @@
 	set name = "Sniff"
 	set category = "Noises"
 
-	emote("sniff", intentional = TRUE)
+	emote("sniff", intentional = TRUE, targetted = TRUE)
 
 /datum/emote/living/praysuicide
 	key = "praysuicide"
