@@ -49,7 +49,6 @@
 	var/list/known_skills = list()
 	///Assoc list of skills - exp
 	var/list/skill_experience = list()
-	var/list/sharpshooting_sources
 	///Cooldown for level up effects. Duplicate from sleep_adv
 	COOLDOWN_DECLARE(level_up)
 	// Mentor & Apprentice system. Each person may only have one mentor and apprentice per round.

@@ -166,7 +166,7 @@
 		<li>Draw an <strong>Imbuement Array</strong> with chalk for Tier 1 or 2 scrolls, or carve a <strong>Greater Imbuement Array</strong> with an arcyne silver dagger for any tier. You can make scrolls away from a leyline.</li>
 		<li>Place one blank scroll, one cinnabar and the additional ingredients on the ground within one tile of the center, or two tiles for the greater array.</li>
 		<li>Click the array with an empty hand and choose the enchantment. A successful ritual consumes the ingredients and leaves the finished scroll on the array.</li>
-		<li>Examine the scroll, then hold it and click a compatible item. You can give the scroll to someone else to apply. Each item has limited room for enchantments.</li>
+		<li>Examine the scroll, then hold it and click a compatible item. You can give the scroll to someone else to apply. Each item can hold only one enchantment. Wearing or holding multiple items with the same enchantment grants its bonus only once.</li>
 		</ol>
 		<table><tr><th>Tier</th><th>Enchantment</th><th>Additional ingredients</th></tr>
 	"})

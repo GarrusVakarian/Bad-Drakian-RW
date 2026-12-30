@@ -30,11 +30,14 @@
 /datum/magic_item/mythic/armor_retaliation/proc/on_incoming_melee_attack(mob/living/carbon/human/wearer, mob/living/attacker)
 	SIGNAL_HANDLER
 	var/obj/item/armor = retaliating_armor
-	if(world.time < armor_ready_at || !valid_offensive_target(wearer, attacker) || QDELETED(armor) || armor.loc != wearer)
+	if(world.time < armor_ready_at || world.time < wearer.mob_timers[type] || !valid_offensive_target(wearer, attacker) || QDELETED(armor) || armor.loc != wearer)
 		return
 	if(wearer.is_holding(armor) || armor == wearer.l_store || armor == wearer.r_store || armor == wearer.s_store)
 		return
 	retaliate(armor, attacker)
+	// Only a successful retaliation spends the cooldown, shared by copies on this wearer.
+	if(armor_ready_at > world.time)
+		wearer.mob_timers[type] = armor_ready_at
 
 /datum/magic_item/mythic/armor_retaliation/proc/retaliate(obj/item/item, mob/living/attacker)
 	return

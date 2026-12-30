@@ -50,95 +50,29 @@
 /datum/magic_item/greater/woundclosing
 	name = "wound closing"
 	description = "It pulses with healing magick."
-	var/active_item = FALSE
-
-/datum/magic_item/greater/woundclosing/on_equip(obj/item/i, mob/living/user, slot)
-	if(slot == ITEM_SLOT_HANDS)
-		return
-	if(active_item)
-		return
-	else
-		user.mind.AddSpell(new /obj/effect/proc_holder/spell/invoked/wound_closure)
-		to_chat(user, span_notice("[i] feels warm against fingers."))
-		active_item = TRUE
-
-/datum/magic_item/greater/woundclosing/on_drop(obj/item/i, mob/living/user)
-	if(active_item)
-		active_item = FALSE
-		user.mind.RemoveSpell(/obj/effect/proc_holder/spell/invoked/wound_closure)
-		to_chat(user, span_notice("The warmth of [i] fades away."))
+	parent_type = /datum/magic_item/passive
+	spell_type = /obj/effect/proc_holder/spell/invoked/wound_closure
+	gain_message = "I feel warmth around my finger."
 
 /datum/magic_item/greater/returningweapon
 	name = "returning weapon"
 	description = "It glows with arcane sigils."
-	var/active_item = FALSE
-
-/datum/magic_item/greater/returningweapon/on_equip(obj/item/i, mob/living/user, slot)
-	if(slot == ITEM_SLOT_HANDS)
-		return
-	if(active_item)
-		return
-	else
-		active_item = TRUE
-		user.mind.AddSpell(new /obj/effect/proc_holder/spell/targeted/summonweapon)
-		to_chat(user, span_notice("I feel the magick within [i] resonate with my own."))
-
-/datum/magic_item/greater/returningweapon/on_drop(obj/item/i, mob/living/user)
-	if(active_item)
-		user.mind.RemoveSpell(/obj/effect/proc_holder/spell/targeted/summonweapon)
-		to_chat(user, span_notice("the warmth of [i] fades away."))
-		active_item = FALSE
+	parent_type = /datum/magic_item/passive
+	spell_type = /obj/effect/proc_holder/spell/targeted/summonweapon
+	gain_message = "I feel the magick within this item resonate with my own."
 
 /datum/magic_item/greater/sharpshooter
 	name = "sharpshooting"
 	description = "It has the imprint of a bowstring."
-	var/active_item = FALSE
-	var/datum/skill_holder/boosted_skills
-	var/list/experience_added = list()
+	parent_type = /datum/magic_item/passive
+	stat_key = STATKEY_PER
+	stat_bonus = 2
+	gain_message = "I feel more dexterous!"
 
-/datum/magic_item/greater/sharpshooter/on_equip(obj/item/i, mob/living/user, slot)
-	if(slot == ITEM_SLOT_HANDS || active_item)
-		return
-	active_item = TRUE
-	user.change_stat(STATKEY_PER, 2, REF(src))
-	boosted_skills = user.ensure_skills()
-	LAZYADD(boosted_skills.sharpshooting_sources, src)
-	apply_skill_bonus()
-	to_chat(user, span_notice("I feel more dexterious!"))
-
-/datum/magic_item/greater/sharpshooter/proc/apply_skill_bonus()
-	var/static/list/ranged_skills = list(/datum/skill/combat/bows, /datum/skill/combat/crossbows, /datum/skill/combat/slings)
-	for(var/skill in ranged_skills)
-		var/bonus = min(2, SKILL_LEVEL_LEGENDARY - boosted_skills.get_skill_level(skill))
-		if(bonus <= 0)
-			continue
-		var/datum/skill/skill_ref = GetSkillRef(skill)
-		var/old_experience = boosted_skills.skill_experience[skill_ref]
-		boosted_skills.adjust_skillrank(skill, bonus, TRUE)
-		experience_added[skill] = boosted_skills.skill_experience[skill_ref] - old_experience
-
-/datum/magic_item/greater/sharpshooter/on_drop(obj/item/i, mob/living/user)
-	if(!active_item)
-		return
-	active_item = FALSE
-	user.change_stat(STATKEY_PER, 0, REF(src))
-	if(!QDELETED(boosted_skills))
-		LAZYREMOVE(boosted_skills.sharpshooting_sources, src)
-		if(length(experience_added))
-			remove_skill_bonus()
-			// Redistribute the available ranks after removing a piece that reached the cap.
-			for(var/datum/magic_item/greater/sharpshooter/enchantment as anything in boosted_skills.sharpshooting_sources)
-				enchantment.remove_skill_bonus()
-			for(var/datum/magic_item/greater/sharpshooter/enchantment as anything in boosted_skills.sharpshooting_sources)
-				enchantment.apply_skill_bonus()
-	boosted_skills = null
-	experience_added.Cut()
-	to_chat(user, span_notice("I feel mundane once more"))
-
-/datum/magic_item/greater/sharpshooter/proc/remove_skill_bonus()
-	for(var/skill in experience_added)
-		boosted_skills.adjust_experience(skill, -experience_added[skill], TRUE)
-	experience_added.Cut()
+/datum/magic_item/greater/sharpshooter/grant_bonus(mob/living/user, datum/enchantment_bonus/bonus)
+	bonus.boost_skill(user, /datum/skill/combat/bows, 2)
+	bonus.boost_skill(user, /datum/skill/combat/crossbows, 2)
+	bonus.boost_skill(user, /datum/skill/combat/slings, 2)
 
 /datum/magic_item/greater/lifesteal/apply_offensive_effect(obj/item/source, mob/living/user, mob/living/target)
 	var/damage_before = user.getBruteLoss() + user.getFireLoss() + user.getOxyLoss()

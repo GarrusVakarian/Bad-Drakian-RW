@@ -19,11 +19,9 @@ T1 Enchantments below here*/
 	if(!isitem(O) || O.unenchantable)
 		to_chat(user, span_warning("You cannot enchant this item."))
 		return FALSE
-	var/datum/component/magic_item/M = O.GetComponent(/datum/component/magic_item, component)
-	if(M)
-		if(length(M.magical_effects) >= M.enchanting_capacity)
-			to_chat(user, span_warning("This item is already enchanted to its full capacity."))
-			return FALSE
+	if(O.GetComponent(/datum/component/magic_item))
+		to_chat(user, span_warning("[O] already has an enchantment."))
+		return FALSE
 	return TRUE
 
 /obj/item/enchantmentscroll/basic/woodcut
@@ -94,10 +92,6 @@ T1 Enchantments below here*/
 	var/obj/item/flashlight/flare/torch/light_source = O
 	if(light_source.fuel <= 0 && !istype(light_source, /obj/item/flashlight/flare/torch/lantern/pumpkin))
 		to_chat(user, span_warning("[O] is out of fuel."))
-		return
-	var/datum/component/magic_item/enchantments = O.GetComponent(/datum/component/magic_item)
-	if(enchantments && (locate(/datum/magic_item/mundane/unyieldinglight) in enchantments.magical_effects))
-		to_chat(user, span_warning("[O] already has Unyielding Light."))
 		return
 	to_chat(user, span_notice("You open [src] and place [O] within. Moments later, it flashes blue with arcana, and [src] crumbles to dust."))
 	var/magiceffect = new component
@@ -434,16 +428,6 @@ T1 Enchantments below here*/
 		to_chat(user, span_notice("Nothing happens. Perhaps you can't enchant [O] with this?"))
 
 //T4 below here
-
-/obj/item/enchantmentscroll/mythic/attack_obj(obj/item/O, mob/living/user)
-	if(!..())
-		return FALSE
-	if(isclothing(O) && (component == /datum/magic_item/mythic/infernalflame || component == /datum/magic_item/mythic/freezing))
-		var/datum/component/magic_item/enchantments = O.GetComponent(/datum/component/magic_item)
-		if(enchantments && (locate(component) in enchantments.magical_effects))
-			to_chat(user, span_warning("[O] already has this enchantment."))
-			return FALSE
-	return TRUE
 
 /obj/item/enchantmentscroll/mythic/infernalflame
 	name = "enchanting scroll of infernalflame"

@@ -6,9 +6,6 @@
 	var/offensive_trigger_running = FALSE
 	var/activates_on_right_click = FALSE
 
-/datum/magic_item/proc/do_literally_anything_thanks()
-	return
-
 /datum/magic_item/proc/try_start_cooldown(mob/living/gate_holder, cooldown_time)
 	var/status_id = "[type]"
 	if(gate_holder.has_status_effect(/datum/status_effect/debuff/enchantmenttriggered, status_id))
@@ -112,4 +109,97 @@
 	return isliving(user) && !QDELETED(user) && !QDELETED(item) && item.loc == user && !user.incapacitated()
 
 /datum/magic_item/proc/activate_enchantment(obj/item/item, mob/living/user)
+	return
+
+/mob/living
+	/// Keyed by effect type. Only allocated while wearing or holding enchanted gear.
+	var/list/enchantment_bonuses
+
+/// The first and last item can be different. Keep the original grant on the wearer.
+/datum/enchantment_bonus
+	var/copies = 1
+	var/datum/skill_holder/skills
+	var/list/experience_added
+	var/datum/mind/granted_mind
+	var/obj/effect/proc_holder/spell/granted_spell
+
+/datum/enchantment_bonus/proc/boost_skill(mob/living/user, skill, ranks)
+	skills = user.ensure_skills()
+	var/bonus = min(ranks, SKILL_LEVEL_LEGENDARY - skills.get_skill_level(skill))
+	if(bonus <= 0)
+		return
+	var/datum/skill/skill_ref = GetSkillRef(skill)
+	var/before = skills.skill_experience[skill_ref]
+	skills.adjust_skillrank(skill, bonus, TRUE)
+	LAZYSET(experience_added, skill, skills.skill_experience[skill_ref] - before)
+
+/datum/magic_item/passive
+	var/mob/living/wearer
+	var/held_bonus = FALSE
+	var/stat_key
+	var/stat_bonus = 1
+	var/trait
+	var/spell_type
+	var/gain_message
+
+/datum/magic_item/passive/on_equip(obj/item/i, mob/living/user, slot)
+	var/in_hand = slot == ITEM_SLOT_HANDS || slot == SLOT_HANDS
+	var/eligible = isliving(user) && i.loc == user && in_hand == held_bonus && !(slot in list(SLOT_L_STORE, SLOT_R_STORE, SLOT_S_STORE))
+	if(wearer)
+		if(wearer == user && eligible)
+			return
+		on_drop(i, wearer)
+	if(!eligible)
+		return
+	wearer = user
+	var/datum/enchantment_bonus/bonus = LAZYACCESS(user.enchantment_bonuses, type)
+	if(bonus)
+		bonus.copies++
+		return
+	bonus = new
+	LAZYSET(user.enchantment_bonuses, type, bonus)
+	if(stat_key)
+		user.change_stat(stat_key, stat_bonus, REF(bonus))
+	if(trait)
+		ADD_TRAIT(user, trait, REF(bonus))
+	if(spell_type && user.mind && !user.mind.has_spell(spell_type))
+		bonus.granted_mind = user.mind
+		bonus.granted_spell = new spell_type
+		user.mind.AddSpell(bonus.granted_spell)
+	grant_bonus(user, bonus)
+	if(gain_message && (!spell_type || bonus.granted_spell))
+		to_chat(user, span_notice(gain_message))
+
+/datum/magic_item/passive/proc/grant_bonus(mob/living/user, datum/enchantment_bonus/bonus)
+	return
+
+/datum/magic_item/passive/on_drop(obj/item/i, mob/living/user)
+	if(!wearer || wearer != user)
+		return
+	wearer = null
+	var/datum/enchantment_bonus/bonus = LAZYACCESS(user.enchantment_bonuses, type)
+	if(!bonus)
+		return
+	bonus.copies--
+	if(bonus.copies)
+		return
+	user.enchantment_bonuses -= type
+	if(!length(user.enchantment_bonuses))
+		user.enchantment_bonuses = null
+	if(stat_key)
+		user.change_stat(stat_key, 0, REF(bonus))
+	if(trait)
+		REMOVE_TRAIT(user, trait, REF(bonus))
+	if(!QDELETED(bonus.skills))
+		for(var/skill in bonus.experience_added)
+			bonus.skills.adjust_experience(skill, -bonus.experience_added[skill], TRUE)
+	if(!QDELETED(bonus.granted_mind) && !QDELETED(bonus.granted_spell))
+		bonus.granted_mind.spell_list -= bonus.granted_spell
+		qdel(bonus.granted_spell)
+	remove_bonus(user)
+	if(stat_key || trait || bonus.granted_mind || length(bonus.experience_added))
+		to_chat(user, span_notice("I feel mundane once more"))
+	qdel(bonus)
+
+/datum/magic_item/passive/proc/remove_bonus(mob/living/user)
 	return
