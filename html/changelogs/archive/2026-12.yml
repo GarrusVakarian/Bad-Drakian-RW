@@ -2230,6 +2230,8 @@
 2026-12-30:
   _Rarity:
   - bugfix: Typing bubbles once again rotate with smaller characters.
+  - map: Replaced Neuhill's decorative bucket bushes with actual potted shrubs.
+  - bugfix: Embedded automatically opened voting windows can be dragged again.
   mypingishuge:
   - qol: You can turn and aim while looking up or down without losing your view.
   - bugfix: Stairs no longer send passing projectiles up or down a floor.
