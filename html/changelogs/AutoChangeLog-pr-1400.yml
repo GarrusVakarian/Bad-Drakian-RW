@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Assassins now keep their patron when declining conversion to Graggar."
