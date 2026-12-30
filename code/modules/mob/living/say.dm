@@ -390,7 +390,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(M.client?.prefs)
 			if(M.client && !M.client.prefs.chat_on_map)
 				speech_bubble_recipients.Add(M.client)
-	var/image/I = image('icons/mob/talk.dmi', src, "[bubble_type][say_test(message)]", FLY_LAYER)
+	var/image/I = image('icons/mob/talk.dmi', istype(loc, /obj/item/capture_sack) ? (overhead_indicator_anchor || src) : src, "[bubble_type][say_test(message)]", FLY_LAYER)
 	I.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
 	var/list/indicator_offset = get_mob_indicator_offset(src)
 	I.pixel_x += indicator_offset[1]
@@ -642,7 +642,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(M.client?.prefs)
 			if(M.client && !M.client.prefs.chat_on_map)
 				speech_bubble_recipients.Add(M.client)
-	var/image/I = image('icons/mob/talk.dmi', src, "[bubble_type][say_test(message)]", FLY_LAYER)
+	var/image/I = image('icons/mob/talk.dmi', istype(loc, /obj/item/capture_sack) ? (overhead_indicator_anchor || src) : src, "[bubble_type][say_test(message)]", FLY_LAYER)
 	I.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
 	var/list/indicator_offset = get_mob_indicator_offset(src)
 	I.pixel_x += indicator_offset[1]
