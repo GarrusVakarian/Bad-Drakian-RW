@@ -79279,6 +79279,13 @@
 "qhv" = (
 /turf/open/floor/rogue/metal,
 /area/rogue/under/town/basement)
+"qhx" = (
+/obj/structure/roguemachine/rosewall{
+	pixel_y = 32;
+	pixel_x = -1
+	},
+/turf/open/floor/rogue/tile/harem,
+/area/rogue/indoors/town/physician)
 "qhA" = (
 /obj/structure/mineral_door/wood/violet{
 	name = "Room II";
@@ -86508,6 +86515,13 @@
 "rGu" = (
 /turf/open/water/river/muddy,
 /area/rogue/under/underdarker/rockhill)
+"rGv" = (
+/obj/structure/roguemachine/rosewall{
+	pixel_y = 32;
+	pixel_x = 0
+	},
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/rtfield/rockhill)
 "rGx" = (
 /obj/structure/curtain/black{
 	icon_state = "curtain-closed";
@@ -284674,7 +284688,7 @@ awM
 ryI
 aws
 ryI
-fxx
+rGv
 sjP
 ryI
 wOD
@@ -303233,7 +303247,7 @@ fdq
 fdq
 fVX
 fdq
-hNi
+qhx
 hNi
 tKJ
 qIw
