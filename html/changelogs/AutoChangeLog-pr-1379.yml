@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Axe Bash and Heavy Bash no longer inherit the axe's bonus damage against objects."
-  - bugfix: "You can now read the Guard Captain Journal and the Burnt and Battered Book in Steam Castle."

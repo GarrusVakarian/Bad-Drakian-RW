@@ -2227,3 +2227,15 @@
       doors while stalking.
   - bugfix: Stalking gnolls check locked doors instead of automatically bashing them.
   - bugfix: Hefty Swing now breaks Gnoll Stalk when the swing starts.
+2026-12-30:
+  _Rarity:
+  - bugfix: Typing bubbles once again rotate with smaller characters.
+  mypingishuge:
+  - qol: You can turn and aim while looking up or down without losing your view.
+  - bugfix: Stairs no longer send passing projectiles up or down a floor.
+  - bugfix: Downward ARC shots account for camera position and descend through openings.
+      Recoverable ammunition no longer hangs in midair.
+  - bugfix: Axe Bash and Heavy Bash no longer inherit the axe's bonus damage against
+      objects.
+  - bugfix: You can now read the Guard Captain Journal and the Burnt and Battered
+      Book in Steam Castle.

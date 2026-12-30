@@ -1,6 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - qol: "You can turn and aim while looking up or down without losing your view."
-  - bugfix: "Stairs no longer send passing projectiles up or down a floor."
-  - bugfix: "Downward ARC shots account for camera position and descend through openings. Recoverable ammunition no longer hangs in midair."
