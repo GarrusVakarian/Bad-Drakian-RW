@@ -10,18 +10,22 @@
 		return FALSE
 	return TRUE
 
-/datum/sex_action/facesitting_vaginal/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/facesitting_vaginal/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(user == target)
 		return FALSE
 	// Need to stand up
 	if(user.resting)
+		if(feedback)
+			feedback["reason"] = "I need to stand up."
 		return FALSE
 	// Target can't stand up
 	if(!target.resting)
+		if(feedback)
+			feedback["reason"] = "They need to lie down."
 		return FALSE
-	if(!check_location_accessible(user, user, BODY_ZONE_PRECISE_GROIN, TRUE))
+	if(!check_location_accessible(user, user, BODY_ZONE_PRECISE_GROIN, TRUE, feedback))
 		return FALSE
-	if(!check_location_accessible(user, target, BODY_ZONE_PRECISE_MOUTH))
+	if(!check_location_accessible(user, target, BODY_ZONE_PRECISE_MOUTH, FALSE, feedback))
 		return FALSE
 	return TRUE
 

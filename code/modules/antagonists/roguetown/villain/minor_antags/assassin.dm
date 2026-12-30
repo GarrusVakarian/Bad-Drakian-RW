@@ -1,5 +1,6 @@
 // Assassin, cultist of graggar. Normally found as a drifter.
 /datum/antagonist/assassin
+	var/convert_to_graggar = TRUE
 	var/completed_reckoning = FALSE
 	COOLDOWN_DECLARE(locate_dagger)
 	var/list/profane_daggers
@@ -74,7 +75,8 @@
 	owner.current.change_stat(STATKEY_SPD, 3)
 	owner.current.change_stat(STATKEY_LCK, 3)
 	owner.current.change_stat(STATKEY_WIL, 3)
-	owner.current.set_patron(/datum/patron/inhumen/graggar)
+	if(convert_to_graggar)
+		owner.current.set_patron(/datum/patron/inhumen/graggar)
 	to_chat(owner.current, "<span class='danger'>[role_selection_intro]</span>")
 	if(ishuman(owner.current))
 		new /datum/antag_setup(owner.current)

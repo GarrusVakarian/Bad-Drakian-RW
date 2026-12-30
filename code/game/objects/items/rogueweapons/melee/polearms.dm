@@ -395,6 +395,16 @@
 /// A tapped tile with no ground, like a hole or the top of a stairwell.
 #define STAFF_TAP_DROP 2
 
+/obj/item/rogueweapon/woodstaff/get_mechanics_examine(mob/user)
+	. = ..()
+	var/blind_senses = user && HAS_TRAIT(user, TRAIT_BLIND_SENSES)
+	if(!length(alt_intents))
+		. += span_info("Outside combat mode, hold the staff in your active hand and right-click the ground to tap in that direction. Blind listeners can sense obstacles up to [STAFF_TAP_REACH] tiles ahead.")
+		if(blind_senses)
+			. += span_info("Outside combat mode, right-click the staff in your active hand to tap straight ahead instead of twirling. Listen for warnings about drops and stairs leading down.")
+	if(blind_senses)
+		. += span_info("Outside combat mode, click something just beyond arm's reach to probe it with the staff.")
+
 // Lets the blind feel things out of arm's reach by poking them with a staff, outside of combat mode.
 // Anything within arm's reach is used as normal, so the staff can still be set on tables or put away.
 /obj/item/rogueweapon/woodstaff/pre_attack(atom/target, mob/living/user, params)

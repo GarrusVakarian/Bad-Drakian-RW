@@ -1536,19 +1536,21 @@
 	if(HAS_TRAIT(src, TRAIT_DUMB))
 		return TRUE
 
-/mob/living/carbon/can_speak_vocal(message, ignore_permanent_mute = FALSE)
+/mob/living/carbon/can_speak_vocal(message, ignore_permanent_mute = FALSE, ignore_mouth_grab = FALSE)
 	. = ..()
 	if(!.)
 		return
-	if(is_mouth_blocked())
+	if(is_mouth_blocked(ignore_mouth_grab))
 		return FALSE
 	if(istype(loc, /turf/open/water) && !(mobility_flags & MOBILITY_STAND))
 		return FALSE
 
 /// Whether a held item or a mouth grab prevents vocal speech.
-/mob/living/carbon/proc/is_mouth_blocked()
+/mob/living/carbon/proc/is_mouth_blocked(ignore_mouth_grab = FALSE)
 	if(mouth?.muteinmouth)
 		return TRUE
+	if(ignore_mouth_grab)
+		return FALSE
 	for(var/obj/item/grabbing/grab in grabbedby)
 		if(grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH && get_location_accessible(src, BODY_ZONE_PRECISE_MOUTH))
 			return TRUE

@@ -18,12 +18,14 @@
 /datum/sex_action/toy_other_aural/shows_on_menu(mob/living/carbon/human/user, mob/living/carbon/human/target)
 	return ..() && get_panel_item(user, target) && target.getorganslot(ORGAN_SLOT_EARS)
 
-/datum/sex_action/toy_other_aural/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/toy_other_aural/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(!..() || !get_panel_item(user, target) || !target.getorganslot(ORGAN_SLOT_EARS))
 		return FALSE
 	if(target.sexcon.second_ear_knot)
+		if(feedback)
+			feedback["reason"] = "Their ears are already occupied."
 		return FALSE
-	return check_location_accessible(user, target, BODY_ZONE_PRECISE_EARS, grabs = TRUE)
+	return check_location_accessible(user, target, BODY_ZONE_PRECISE_EARS, TRUE, feedback)
 
 /datum/sex_action/toy_other_aural/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	if(!both_allow_aural_interactions(user, target))

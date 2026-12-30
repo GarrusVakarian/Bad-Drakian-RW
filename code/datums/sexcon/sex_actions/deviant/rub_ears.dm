@@ -11,10 +11,12 @@
 		return FALSE
 	return TRUE
 
-/datum/sex_action/rub_ears/can_perform(mob/living/user, mob/living/target)
+/datum/sex_action/rub_ears/can_perform(mob/living/user, mob/living/target, list/feedback)
 	if(user == target)
 		return FALSE
 	if(!user.sexcon.Adjacent_Or_Closet(target)) // Should fix the long range ear gropes...
+		if(feedback)
+			feedback["reason"] = "I need to be closer."
 		return FALSE
 	return TRUE
 

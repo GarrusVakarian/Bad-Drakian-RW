@@ -11,6 +11,8 @@
 	///This can be a list OR a soundfile OR null. Determines whatever sound gets played.
 	var/footstep_sounds
 	var/last_sound
+	/// Private markers for the last audible step, adapted from Azure Peak #7371.
+	var/list/active_prints
 
 /datum/component/footstep/Initialize(footstep_type_ = FOOTSTEP_MOB_BAREFOOT, volume_ = 0.5, e_range_ = -1)
 	if(!isliving(parent))
@@ -35,6 +37,10 @@
 		if(FOOTSTEP_MOB_SLIME)
 			footstep_sounds = 'sound/blank.ogg'
 	RegisterSignal(parent, list(COMSIG_MOVABLE_MOVED), PROC_REF(play_simplestep)) //Note that this doesn't get called for humans.
+
+/datum/component/footstep/Destroy(force, silent)
+	clear_prints()
+	return ..()
 
 ///Prepares a footstep. Determines if it should get played. Returns the turf it should get played on. Note that it is always a /turf/open
 /datum/component/footstep/proc/prepare_step()
@@ -177,7 +183,33 @@
 		index++
 	used_sound = used_footsteps[index]
 	last_sound = used_sound
+	clear_prints()
+	if(!used_sound || used_sound == 'sound/blank.ogg')
+		return
+	var/list/heard_by = list()
 	playsound(step_location, used_sound,
 		volume * used_volume,
 		do_vary,
-		used_extra_range + e_range)
+		used_extra_range + e_range,
+		heard_by = heard_by)
+	for(var/mob/living/listener in heard_by)
+		if(listener == human_parent || !listener.client || listener.stat != CONSCIOUS)
+			continue
+		var/blind = is_blind(listener) || listener.has_flaw(/datum/charflaw/noeyeall)
+		if(!blind)
+			var/mob/living/carbon/carbon_listener = listener
+			if(!istype(carbon_listener) || !carbon_listener.has_keen_ears() || listener.can_see_cone(human_parent))
+				continue
+		var/obj/effect/temp_visual/keen_footstep/marker = new(step_location, listener, human_parent.dir, blind)
+		LAZYADD(active_prints, marker)
+		RegisterSignal(marker, COMSIG_QDELETING, PROC_REF(on_print_deleted))
+
+/datum/component/footstep/proc/on_print_deleted(obj/effect/temp_visual/keen_footstep/marker)
+	SIGNAL_HANDLER
+	LAZYREMOVE(active_prints, marker)
+
+/datum/component/footstep/proc/clear_prints()
+	for(var/obj/effect/temp_visual/keen_footstep/marker as anything in active_prints)
+		UnregisterSignal(marker, COMSIG_QDELETING)
+		qdel(marker)
+	active_prints = null

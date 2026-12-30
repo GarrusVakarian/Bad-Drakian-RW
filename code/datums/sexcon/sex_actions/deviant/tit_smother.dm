@@ -19,13 +19,15 @@
 		return FALSE
 	return TRUE
 
-/datum/sex_action/titsmother/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/titsmother/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	var/obj/item/organ/breasts/breasts = user.getorganslot(ORGAN_SLOT_BREASTS)
 	if(user == target)
 		return FALSE
 	if(!user.sexcon.Adjacent_Or_Closet(target))
+		if(feedback)
+			feedback["reason"] = "I need to be closer."
 		return FALSE
-	if(!check_location_accessible(user, user, BODY_ZONE_CHEST))
+	if(!check_location_accessible(user, user, BODY_ZONE_CHEST, FALSE, feedback))
 		return FALSE
 	if(!breasts)
 		return FALSE

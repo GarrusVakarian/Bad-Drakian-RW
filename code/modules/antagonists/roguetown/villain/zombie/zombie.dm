@@ -210,7 +210,7 @@
 
 		for(var/trait in traits_zombie)
 			REMOVE_TRAIT(zombie, trait, "[type]")
-		zombie.remove_client_colour(/datum/client_colour/monochrome)
+		zombie.remove_client_colour(/datum/client_colour/monochrome/death)
 		zombie.remove_language(/datum/language/undead, source = "[type]")
 		if(has_turned)
 			var/datum/language_holder/language_holder = zombie.get_language_holder()
@@ -280,7 +280,8 @@
 	ambushable = zombie.ambushable
 	zombie.ambushable = FALSE
 
-	if(zombie.charflaw)
+	// Keep the Colorblind vice that owns the permanent filter when the rot is cured.
+	if(zombie.charflaw && !istype(zombie.charflaw, /datum/charflaw/colorblind))
 		zombie.charflaw.ephemeral = TRUE
 	zombie.mob_biotypes |= MOB_UNDEAD
 	zombie.faction += "undead"
@@ -297,7 +298,7 @@
 			zombie_part.rotted = TRUE
 		zombie_part.update_disabled()
 
-	zombie.add_client_colour(/datum/client_colour/monochrome)
+	zombie.add_client_colour(/datum/client_colour/monochrome/death)
 	var/obj/item/organ/eyes/eyes = zombie.getorganslot(ORGAN_SLOT_EYES) //Add zombie eyes(nightvision)
 	if(eyes)
 		eyes.Remove(zombie,1)

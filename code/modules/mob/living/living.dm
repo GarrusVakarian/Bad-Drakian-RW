@@ -1573,7 +1573,7 @@
 		// rot, its dormant deadite datum and the monochrome death filter
 		set_suicide(FALSE)
 		clear_alert("not_enough_oxy")
-		remove_client_colour(/datum/client_colour/monochrome)
+		remove_client_colour(/datum/client_colour/monochrome/death)
 		set_sunder(0) //Just in case we didn't
 		. = (stat < DEAD) // The flip happened, but only report success if they actually stayed alive
 		if(.)
@@ -1643,6 +1643,7 @@
 	slurring = 0
 	jitteriness = 0
 	slowdown = 0
+	update_slowdown_modifier()
 	update_mobility()
 	stop_sound_channel(CHANNEL_HEARTBEAT)
 	SEND_SIGNAL(src, COMSIG_LIVING_FULLY_HEALED, admin_revive)

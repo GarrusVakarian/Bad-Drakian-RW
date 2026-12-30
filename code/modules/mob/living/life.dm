@@ -226,8 +226,8 @@
 		confused = max(confused - amt_to_remove, 0)
 	if(slowdown)
 		slowdown = max(slowdown - amt_to_remove, 0)
-	if(slowdown <= 0)
-		remove_movespeed_modifier(MOVESPEED_ID_LIVING_SLOWDOWN_STATUS)
+		if(!slowdown)
+			update_slowdown_modifier()
 
 /mob/living/proc/handle_traits(multiplier = 1)
 	//Eyes
