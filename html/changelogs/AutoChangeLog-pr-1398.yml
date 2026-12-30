@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Construct and Doll conduit damage now slows movement for 39 seconds or until the last integrity wound is repaired, whichever comes first."

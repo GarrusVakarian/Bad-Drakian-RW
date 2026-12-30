@@ -2233,6 +2233,8 @@
   - map: Replaced Neuhill's decorative bucket bushes with actual potted shrubs.
   - bugfix: Embedded automatically opened voting windows can be dragged again.
   - bugfix: Fixed vampire bite overlays getting stuck after conversion.
+  - rscadd: Keen Ears and blind characters can now see directional footprints from
+      nearby footsteps they hear.
   mypingishuge:
   - qol: You can turn and aim while looking up or down without losing your view.
   - bugfix: Stairs no longer send passing projectiles up or down a floor.
@@ -2265,3 +2267,5 @@
   - bugfix: You can cast Hellish Rebuke while someone is grabbing your mouth.
   - bugfix: Sheathing weapons and other utility interactions no longer trigger Dual
       Wielder's off-hand strike, stamina cost or cooldown.
+  - bugfix: Construct and Doll conduit damage now slows movement for 39 seconds or
+      until the last integrity wound is repaired, whichever comes first.
