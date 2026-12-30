@@ -84,15 +84,7 @@
 	. = ..()
 	var/datum/anvil_recipe/recipe = current || first_queued_recipe()
 	var/required_rpm = recipe ? recipe.rotations_required : /datum/anvil_recipe::rotations_required
-	var/rpm = has_power_flow() ? rotations_per_minute : 0
-	var/rpm_text = "RPM: [rpm] / [required_rpm] required"
-	if(rotation_network?.overstressed)
-		. += span_danger("[rpm_text] — Network overstressed")
-	else if(rpm < required_rpm)
-		. += span_danger("[rpm_text] — Insufficient power")
-	else
-		. += span_notice(rpm_text)
-	. += span_notice("Stress usage: [rotation_network ? (stress_use || 0) : 0]")
+	append_rotation_examine(., required_rpm)
 
 	var/next_step
 	if(!working)

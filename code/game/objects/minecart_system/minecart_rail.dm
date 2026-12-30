@@ -189,6 +189,8 @@
 /obj/structure/minecart_rail/examine(mob/user)
 	. = ..()
 	. += rail_examine()
+	// Cart momentum and braking use stored speed even on an overstressed network.
+	append_rotation_examine(., use_stored_rpm = TRUE)
 	if(secondary_direction)
 		. += span_smallnotice("When activated, this rail will switch to [dir2text(secondary_direction)].")
 

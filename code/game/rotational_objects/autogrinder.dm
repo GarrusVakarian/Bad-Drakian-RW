@@ -67,10 +67,7 @@
 	. = ..()
 	var/power_state_text = working ? "It is switched <b>on</b>." : "It is switched <b>off</b>."
 	. += span_notice(power_state_text)
-	if(has_power_flow())
-		. += span_notice("RPM: [rotations_per_minute]")
-	else
-		. += span_warning("It is not drawing any rotational power.")
+	append_rotation_examine(., rotations_required)
 
 /obj/structure/autogrinder/attack_hand(mob/user)
 	. = ..()
