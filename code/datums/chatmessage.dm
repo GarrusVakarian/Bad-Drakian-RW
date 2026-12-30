@@ -280,7 +280,11 @@
 /datum/chatmessage/proc/position_chat_image(atom/anchor)
 	message.loc = anchor
 	message.pixel_y = base_pixel_y
-	if(!istype(anchor, /obj/structure/closet) && !istype(anchor, /obj/structure/handcart))
+	if(ismob(anchor))
+		var/mob/host = anchor
+		if(!host.overhead_guest_count)
+			return
+	else if(!istype(anchor, /obj/structure/closet) && !istype(anchor, /obj/structure/handcart))
 		return
 	var/next_y = base_pixel_y + message.maptext_height
 	for(var/other in owned_by?.seen_messages)

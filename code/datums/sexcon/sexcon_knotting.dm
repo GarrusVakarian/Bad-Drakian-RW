@@ -677,7 +677,7 @@
 		sexcon.knot_remove_all()
 	return ..()
 
-/mob/living/carbon/can_speak_vocal(message, ignore_permanent_mute = FALSE) // do not allow bottom to speak while knotted orally (at least until they're double knotted or it has been removed)
+/mob/living/carbon/can_speak_vocal(message, ignore_permanent_mute = FALSE, ignore_mouth_grab = FALSE) // do not allow bottom to speak while knotted orally (at least until they're double knotted or it has been removed)
 	. = ..()
 	if(. && iscarbon(src))
 		var/mob/living/carbon/H = src

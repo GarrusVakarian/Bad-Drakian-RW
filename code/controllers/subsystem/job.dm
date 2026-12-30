@@ -467,12 +467,6 @@ SUBSYSTEM_DEF(job)
 //		overflow_candidates -= player
 //	JobDebug("DO, AC1 end")
 
-	//Select one head
-	JobDebug("DO, Running Head Check")
-//	FillHeadPosition()
-	do_required_jobs()
-	JobDebug("DO, Head Check end")
-
 	//Check for an AI
 //	JobDebug("DO, Running AI Check")
 //	FillAIPosition()
@@ -546,7 +540,7 @@ SUBSYSTEM_DEF(job)
 					continue
 
 				#ifdef USES_PQ
-				if(!isnull(job.min_pq) && (get_playerquality(player.ckey) < job.min_pq))
+				if(!isnull(job.min_pq) && !(job.required && level == JP_LOW) && get_playerquality(player.ckey) < job.min_pq)
 					continue
 				if(!isnull(job.max_pq) && (get_playerquality(player.ckey) > job.max_pq))
 					continue
@@ -601,79 +595,6 @@ SUBSYSTEM_DEF(job)
 
 	return validate_required_jobs(required_jobs)
 
-
-/datum/controller/subsystem/job/proc/do_required_jobs()
-	var/amt_picked = 0
-	var/require = list()
-	for(var/datum/job/job in occupations)
-		if(job.required)
-			require += job
-	for(var/datum/job/job in require)
-		for(var/level in level_order)
-			for(var/mob/dead/new_player/player in unassigned)
-				if(player.client.prefs.job_preferences[job.title] != level)
-					continue
-
-				if(is_banned_from(player.ckey, job.title))
-					continue
-
-				if(QDELETED(player))
-					break
-
-				if(!job.player_old_enough(player.client))
-					continue
-
-				if(job.required_playtime_remaining(player.client))
-					continue
-
-				if(player.mind && (job.title in player.mind.restricted_roles))
-					continue
-
-				if(!job.is_species_allowed(player.client.prefs.pref_species?.type))
-					continue
-
-				if(length(job.allowed_patrons) && !(player.client.prefs.selected_patron?.type in job.allowed_patrons))
-					continue
-
-				if(length(job.virtue_restrictions) && ((player.client.prefs.virtue?.type in job.virtue_restrictions) || (player.client.prefs.virtuetwo?.type in job.virtue_restrictions) || (player.client.prefs.virtue_background?.type in job.virtue_restrictions)))
-					continue
-
-				if(has_restricted_vice(player.client.prefs, job))
-					continue
-
-				if(job.plevel_req > player.client.patreonlevel())
-					continue
-
-				#ifdef USES_PQ
-				if(!isnull(job.min_pq) && (get_playerquality(player.ckey) < job.min_pq) && level != JP_LOW) //since its required people on low can roll for it
-					continue
-				#endif
-
-				if((player.client.prefs.lastclass == job.title) && (!job.bypass_lastclass))
-					continue
-
-				if(check_blacklist(player.client.ckey) && !job.bypass_jobban)
-					continue
-
-				if(CONFIG_GET(flag/usewhitelist))
-					if(job.whitelist_req && (!player.client.whitelisted()))
-						continue
-
-				if(length(job.allowed_ages) && !(player.client.prefs.age in job.allowed_ages))
-					continue
-
-				if(length(job.allowed_sexes) && !(player.client.prefs.gender in job.allowed_sexes))
-					continue
-
-				if(!job.special_job_check(player))
-					continue
-
-				// We only need 1 person for the required job, the rest can use the normal system
-				if((job.current_positions < 1))
-					AssignRole(player, job.title)
-					unassigned -= player
-					amt_picked++
-	return amt_picked
 
 /datum/controller/subsystem/job/proc/validate_required_jobs(list/required_jobs)
 	if(!required_jobs.len)

@@ -155,7 +155,7 @@
 	name = "Keen Ears"
 	desc = "Cowering from authorities, loved ones or by a generous gift of the gods, you've adapted a keen sense of hearing, and can identify the speakers even when they are out of sight, their whispers ringing louder."
 	added_traits = list(TRAIT_KEENEARS)
-	custom_text = "You can identify known people who speak even when they are out of sight. You can hear people speaking normally above and below you, regardless of obstacles in the way. You can hear whispers from one tile further."
+	custom_text = "You can identify known people who speak even when they are out of sight. You can hear people speaking normally above and below you, regardless of obstacles in the way. You can hear whispers from one tile further. Footsteps you hear outside your field of view leave a brief directional marker."
 
 //VALMORIAN: Sleuth retired and moved to background.dm (background/tracker) - see
 //modular_azurepeak/virtues/retired.dm for the stub that keeps old saves resolving.

@@ -7,11 +7,13 @@
 	user_sex_part = SEX_PART_COCK
 	solo = TRUE
 
-/datum/sex_action/masturbate_container/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/masturbate_container/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(!(. = ..()))
 		return FALSE
 	var/holding = user.get_active_held_item()
 	if(istype(holding, /obj/item/reagent_containers/glass) != TRUE)
+		if(feedback)
+			feedback["reason"] = "I need a cup, bottle or similar container in my active hand."
 		return FALSE
 	return TRUE
 

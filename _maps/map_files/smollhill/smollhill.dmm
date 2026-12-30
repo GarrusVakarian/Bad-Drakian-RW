@@ -351,10 +351,11 @@
 /area/rogue/outdoors/rtfield/rockhill)
 "abk" = (
 /obj/structure/roguemachine/rosewall{
-	pixel_y = 0
+	pixel_y = 30;
+	pixel_x = 0
 	},
-/turf/closed/wall/mineral/rogue/wooddark,
-/area/rogue/indoors)
+/turf/open/floor/rogue/cobblerock,
+/area/rogue/outdoors/rtfield/rockhill)
 "abl" = (
 /obj/machinery/light/rogue/chand,
 /turf/open/transparent/openspace,
@@ -22960,7 +22961,11 @@
 /obj/structure/roguemachine/scomm{
 	scom_tag = "Outside Slaver"
 	},
-/turf/open/floor/rogue/cobble/mossy,
+/obj/structure/fluff/walldeco/church/line{
+	dir = 8
+	},
+/obj/structure/fluff/walldeco/church/line,
+/turf/open/floor/rogue/concrete,
 /area/rogue/outdoors/rtfield/rockhill)
 "kjI" = (
 /obj/structure/flora/ausbushes/ywflowers,
@@ -29568,6 +29573,13 @@
 /obj/structure/spider/stickyweb,
 /turf/open/floor/rogue/cobble,
 /area/rogue/indoors/town/garrison)
+"nfx" = (
+/obj/structure/roguemachine/rosewall{
+	pixel_y = -33;
+	pixel_x = -1
+	},
+/turf/open/floor/rogue/cobble/mossy,
+/area/rogue/outdoors/rtfield/rockhill)
 "nfB" = (
 /obj/structure/stairs/dark,
 /obj/structure/fluff/railing/border/west{
@@ -31532,11 +31544,7 @@
 	icon_state = "tablewood1";
 	dir = 1
 	},
-/obj/item/candle/yellow/lit{
-	pixel_x = -4;
-	pixel_y = 6
-	},
-/obj/item/reagent_containers/glass/cup/wooden,
+/obj/structure/chessboard,
 /turf/open/floor/rogue/ruinedwood/spiral,
 /area/rogue/indoors/town/tavern)
 "obC" = (
@@ -40295,6 +40303,10 @@
 /area/rogue/indoors/town/cell/warden)
 "rRd" = (
 /obj/structure/roguemachine/headeater,
+/obj/structure/roguemachine/rosewall{
+	pixel_y = 0;
+	pixel_x = 32
+	},
 /turf/open/floor/rogue/concrete,
 /area/rogue/outdoors/rtfield/rockhill)
 "rRf" = (
@@ -48458,6 +48470,13 @@
 	dir = 1
 	},
 /area/rogue/outdoors/woodsrat/north)
+"vCP" = (
+/obj/structure/roguemachine/rosewall{
+	pixel_y = 32;
+	pixel_x = 0
+	},
+/turf/open/floor/rogue/tile/harem,
+/area/rogue/indoors/town/physician)
 "vCQ" = (
 /obj/structure/fluff/railing/border{
 	dir = 2
@@ -51748,6 +51767,10 @@
 /turf/open/floor/rogue/cobble,
 /area/rogue/under/town/basement)
 "wZm" = (
+/obj/structure/roguemachine/rosewall{
+	pixel_y = 0;
+	pixel_x = 31
+	},
 /turf/open/floor/rogue/metal/barograte,
 /area/rogue/indoors)
 "wZx" = (
@@ -170772,9 +170795,9 @@ awM
 ryI
 aws
 ryI
-fxx
-sjP
 abk
+sjP
+ryI
 wOD
 pAV
 ryI
@@ -180377,7 +180400,7 @@ ohh
 cTA
 fDB
 hUD
-sjP
+nfx
 fDB
 fDB
 btl
@@ -183741,7 +183764,7 @@ fdq
 fdq
 fVX
 fdq
-hNi
+vCP
 hNi
 tKJ
 qIw

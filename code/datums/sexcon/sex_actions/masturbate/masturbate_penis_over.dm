@@ -6,12 +6,16 @@
 	category = SEX_CATEGORY_HANDS
 	user_sex_part = SEX_PART_COCK
 
-/datum/sex_action/masturbate_penis_over/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/masturbate_penis_over/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(!(. = ..()))
 		return FALSE
 	if(!user.Adjacent(target))
+		if(feedback)
+			feedback["reason"] = "I need to be closer."
 		return FALSE
 	if(!user.sexcon.Adjacent_Or_Closet(target))
+		if(feedback)
+			feedback["reason"] = "I need to be closer."
 		return FALSE
 	return TRUE
 

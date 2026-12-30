@@ -14,12 +14,12 @@
 		return FALSE
 	return TRUE
 
-/datum/sex_action/aural/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/aural/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(!user.getorganslot(ORGAN_SLOT_PENIS) || !target.getorganslot(ORGAN_SLOT_EARS))
 		return FALSE
 	if(!..())
 		return FALSE
-	return check_location_accessible(user, target, BODY_ZONE_PRECISE_EARS, grabs = TRUE)
+	return check_location_accessible(user, target, BODY_ZONE_PRECISE_EARS, TRUE, feedback)
 
 /datum/sex_action/aural/on_start(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/sex_controller/action_controller)
 	if(!both_allow_aural_interactions(user, target))

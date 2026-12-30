@@ -455,7 +455,7 @@
 
 /obj/item/reagent_containers/food/snacks/grown/berries/rogue/examine(mob/user)
 	. = ..()
-	if(!user.get_client_color(/datum/client_colour/monochrome))
+	if(!user.get_client_color(/datum/client_colour/monochrome) && !user.get_client_color(/datum/client_colour/monochrome/death))
 		. += span_notice("These berries have a <b>[BERRYCOLORS[filling_color]]</b> hue.")
 
 /obj/item/reagent_containers/food/snacks/grown/berries/rogue/Initialize(mapload)

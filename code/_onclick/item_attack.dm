@@ -124,6 +124,9 @@
 #define ATTACK_OVERRIDE_NODEFENSE 2
 
 /obj/item/proc/attack(mob/living/M, mob/living/user)
+	var/datum/dual_wield_attempt/attempt
+	if(user?.dual_wield_attempt)
+		attempt = user.claim_dual_wield_attempt(src, M)
 	if(M == user && user.blocks_combat_self_hits() && force && !(item_flags & NOBLUDGEON) && !user.used_intent?.no_attack)
 		return FALSE
 	if(!user.can_perform_combat_action(M))
@@ -206,6 +209,8 @@
 		return
 	if((M.mobility_flags & MOBILITY_STAND))
 		if(M.checkmiss(user))
+			if(attempt)
+				attempt.resolved = TRUE
 			if(!swingdelay && !user.used_intent?.cleave)
 				if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
 					user.do_attack_animation(M, user.used_intent.animname, used_item = src, used_intent = user.used_intent, simplified = TRUE)
@@ -220,6 +225,8 @@
 	if(ishuman(M) && !bad_guard)
 		var/mob/living/carbon/human/defender = M
 		if(defender.process_clash(user, src))
+			if(attempt)
+				attempt.resolved = TRUE
 			return
 	if(bad_guard)
 		if(ishuman(user))
@@ -258,6 +265,8 @@
 
 	if(!user.used_intent.tranged)
 		SEND_SIGNAL(M, COMSIG_MOB_INCOMING_MELEE_ATTACK, user)
+		if(attempt)
+			attempt.resolved = TRUE
 
 	if(override_status != ATTACK_OVERRIDE_NODEFENSE)
 		if(M.checkdefense(user.used_intent, user, src))
@@ -319,14 +328,20 @@
 		return TRUE
 
 /obj/item/proc/attack_turf(turf/T, mob/living/user, multiplier)
-	execute_cleave(user, T)
+	var/datum/dual_wield_attempt/attempt
+	if(user?.dual_wield_attempt)
+		attempt = user.claim_dual_wield_attempt(src, T)
+	if(execute_cleave(user, T) && attempt)
+		attempt.resolved = TRUE
 	if(T.max_integrity)
 		if(T.attacked_by(src, user, multiplier))
+			if(attempt)
+				attempt.resolved = TRUE
 			user.mob_timers[MT_SNEAKATTACK] = world.time
 			user.do_attack_animation(T, simplified = TRUE)
 			return TRUE
 
-/// Executes cleave secondary attacks around an origin turf. Primary is excluded from targets (if any).
+/// Returns TRUE if a secondary target faces a swing, even if it blocks the blow.
 /obj/item/proc/execute_cleave(mob/living/user, turf/origin, mob/living/primary)
 	var/datum/cleave_pattern/cleave = user.used_intent?.cleave
 	if(!cleave)
@@ -358,6 +373,7 @@
 			continue
 		else if(_receiver_signal & COMPONENT_ITEM_NO_DEFENSE)
 			cleave_override = ATTACK_OVERRIDE_NODEFENSE
+		. = TRUE
 		if(cleave_override != ATTACK_OVERRIDE_NODEFENSE && L.checkdefense(user.used_intent, user, src))
 			continue
 
@@ -562,6 +578,11 @@
 		return 0
 	if(user.used_intent.no_attack)
 		return 0
+	// Doors and windows can apply damage without forwarding the parent's return value.
+	if(user.dual_wield_attempt)
+		var/datum/dual_wield_attempt/attempt = user.claim_dual_wield_attempt(I, src)
+		if(attempt)
+			attempt.resolved = TRUE
 	log_combat(user, src, "attacked", I)
 	var/verbu = "hits"
 	verbu = pick(user.used_intent.attack_verb)

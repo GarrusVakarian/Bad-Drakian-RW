@@ -32,10 +32,15 @@ import {
   recallWindowGeometry,
   resizeStartHandler,
   setWindowKey,
+  startEmbeddedDrag,
   watchPopupWorkArea,
 } from '../drag';
 import { createLogger } from '../logging';
-import { embeddedPanelPlacement } from '../windowWorkArea';
+import {
+  embeddedPanelHeight,
+  embeddedPanelPlacement,
+  embeddedPanelPosition,
+} from '../windowWorkArea';
 import { Layout } from './Layout';
 import { TitleBar } from './TitleBar';
 
@@ -110,8 +115,7 @@ export const Window = (props: Props) => {
             bounds.x,
             Math.round((width || DEFAULT_SIZE[0]) * ratio),
           );
-          // The chat input starts 35 skin pixels above the bottom of the game.
-          const availableHeight = Math.max(1, bounds.y - 35);
+          const availableHeight = embeddedPanelHeight(bounds.y);
           const panelHeight = Math.min(
             availableHeight,
             Math.round((height || DEFAULT_SIZE[1]) * ratio),
@@ -138,7 +142,10 @@ export const Window = (props: Props) => {
           );
           Byond.winset(Byond.windowId, {
             size: `${panelWidth}x${panelHeight}`,
-            pos: `${left},${top}`,
+            ...embeddedPanelPosition(
+              { pos: [left, top], size: [panelWidth, panelHeight] },
+              [bounds.x, bounds.y],
+            ),
           });
         });
         return () => {
@@ -241,7 +248,11 @@ export const Window = (props: Props) => {
         title={title || decodeHtmlEntities(config.title)}
         status={config.status}
         fancy={fancy}
-        onDragStart={embedded ? undefined : dragStartHandler}
+        dragHandlers={
+          embedded
+            ? { onPointerDown: startEmbeddedDrag }
+            : { onMouseDown: dragStartHandler }
+        }
         onClose={() => {
           logger.log('pressed close');
           onBeforeClose?.();
