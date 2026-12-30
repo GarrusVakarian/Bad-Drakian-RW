@@ -163,6 +163,16 @@
 	drop_sound = 'sound/foley/dropsound/gen_drop.ogg'
 	eat_effect = null
 
+// Estrogen bottle, for spiking drinks with.
+/obj/item/reagent_containers/glass/bottle/rogue/body_altering/estrogen
+	list_reagents = list(/datum/reagent/medicine/body_altering/estrogen = 50)
+	desc = "A bottle labeled as containing Estrogen, a feminizing compound."
+
+// Testosterone bottle, for spiking drinks with.
+/obj/item/reagent_containers/glass/bottle/rogue/body_altering/testosterone
+	list_reagents = list(/datum/reagent/medicine/body_altering/testosterone = 50)
+	desc = "A bottle labeled as containing Testosterone, a masculinizing compound."
+
 
 // Bags holding these various potions and vials.
 
@@ -195,6 +205,8 @@
 // A bag full of hormones.
 /obj/item/storage/roguebag/hormone_pills
 	populate_contents = list(
+		/obj/item/reagent_containers/glass/bottle/rogue/body_altering/estrogen,
+		/obj/item/reagent_containers/glass/bottle/rogue/body_altering/testosterone,
 		/obj/item/reagent_containers/food/snacks/estrogen,
 		/obj/item/reagent_containers/food/snacks/estrogen,
 		/obj/item/reagent_containers/food/snacks/estrogen,
@@ -203,10 +215,6 @@
 		/obj/item/reagent_containers/food/snacks/estrogen,
 		/obj/item/reagent_containers/food/snacks/estrogen,
 		/obj/item/reagent_containers/food/snacks/estrogen,
-		/obj/item/reagent_containers/food/snacks/estrogen,
-		/obj/item/reagent_containers/food/snacks/estrogen,
-		/obj/item/reagent_containers/food/snacks/testosterone,
-		/obj/item/reagent_containers/food/snacks/testosterone,
 		/obj/item/reagent_containers/food/snacks/testosterone,
 		/obj/item/reagent_containers/food/snacks/testosterone,
 		/obj/item/reagent_containers/food/snacks/testosterone,
