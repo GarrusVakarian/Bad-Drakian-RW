@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - balance: "Merchant, Duke, Baron and Chieftain now respect your roundstart priorities. You can still roll them on Low if you're below the minimum PQ."
+  - balance: "You can now roll Archivist, Druid, Keeper, Inkbearer, Acolyte, Painter, Head Physician and Seneschal on Low at roundstart even if you're below their minimum PQ."
