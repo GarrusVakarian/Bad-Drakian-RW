@@ -1,13 +1,13 @@
 /// Map each enclosed listener to the object visible on the map, including chests in handcarts.
 GLOBAL_LIST_EMPTY(container_chat_anchors)
 
-/mob/living/proc/set_chat_container(obj/container)
+/mob/living/proc/set_chat_container(obj/container, atom/visual_anchor = container)
 	// Login and logout update player_list before their signals, even during a body transfer.
 	if(container && stat != DEAD && (src in GLOB.player_list))
 		GLOB.container_chat_anchors[src] = container
 	else
 		GLOB.container_chat_anchors -= src
-	set_overhead_indicator_anchor(container)
+	set_overhead_indicator_anchor(visual_anchor)
 
 /// Track living listeners only. A buried body can come back to life while enclosed.
 /obj/structure/proc/update_stored_chat(atom/movable/cargo, leaving = FALSE)
@@ -47,6 +47,8 @@ GLOBAL_LIST_EMPTY(container_chat_anchors)
 /// Scripted messages can come from an enclosed body without a connected player.
 /atom/proc/local_chat_origin()
 	if(!z && isliving(src))
+		if(istype(loc, /obj/item/capture_sack))
+			return get_turf(loc) || src
 		if(istype(loc, /obj/structure/closet) || istype(loc, /obj/structure/handcart) || istype(loc, /obj/structure/spider/rescue_cocoon))
 			var/obj/structure/container = loc
 			return container.outer_chat_container()
