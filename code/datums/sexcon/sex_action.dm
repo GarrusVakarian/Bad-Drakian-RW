@@ -5,7 +5,7 @@
 	var/do_time = 3.3 SECONDS
 	/// Whether the act is continous and will be done on repeat
 	var/continous = TRUE
-	/// Stamina cost per action, modified by up to 2.5x cost by the force toggle
+	/// Base stamina cost per cycle before roughness and the panel discount. Zero skips stamina processing.
 	var/stamina_cost = 0.5
 	/// Whether the action requires both participants to be on the same tile
 	var/check_same_tile = TRUE

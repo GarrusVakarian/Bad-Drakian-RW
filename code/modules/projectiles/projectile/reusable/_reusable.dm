@@ -14,6 +14,9 @@
 	else if(ammo_type)  //Otherwise create it if this projectile has recoverable ammo
 		var/turf/T = get_turf(src)
 		dropped = new ammo_type(T)
+		// Newly created ammo skips the Entered() fall check used by forceMove above.
+		if(isopenspace(T) && !QDELETED(dropped) && dropped.loc == T)
+			T.zFall(dropped)
 	return dropped
 
 /obj/projectile/bullet/reusable/on_hit()

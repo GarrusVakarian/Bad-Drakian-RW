@@ -293,6 +293,7 @@
 		holder.transform = holder.transform.Scale(change_multiplier, change_multiplier)
 		holder.transform = holder.transform.Translate(0, translate)
 		current_body_size = desired_size
+		holder.refresh_typing_indicator_scale()
 		if(ishuman(holder))
 			var/mob/living/carbon/human/body = holder
 			body.standardized_sprite?.queue_refresh()
