@@ -64,10 +64,17 @@
 	ADD_TRAIT(src, TRAIT_NOFALLDAMAGE1, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_CHUNKYFINGERS, TRAIT_GENERIC)
 	ADD_TRAIT(src, TRAIT_INFINITE_STAMINA, TRAIT_GENERIC)
+	if(!initial(blood_volume))
+		ADD_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE, TRAIT_GENERIC)
 	AddComponent(/datum/component/footstep, footstep_type)
 	if(flight_capable)
 		add_verb(src, list(/mob/living/simple_animal/pet/familiar/proc/fly_up,
 		/mob/living/simple_animal/pet/familiar/proc/fly_down))
+
+/mob/living/simple_animal/pet/familiar/set_blood_volume(amount)
+	if(!initial(blood_volume))
+		return 0
+	return ..()
 
 /mob/living/simple_animal/pet/familiar/proc/fly_up()
 	set category = "Flight"
@@ -350,6 +357,7 @@
 /mob/living/simple_animal/pet/familiar/vaporroot_wisp
 	familiar_plane = "fae"
 	name = "Vaporroot Wisp"
+	blood_volume = 0
 	desc = "This vaporroot wisp shimmers and shifts like smoke but feels solid enough to lean on."
 	animal_species = "Vaporroot"
 	summoning_emote = "A swirl of silvery mist gathers, coalescing into a small wisp of vaporroot."
@@ -764,6 +772,7 @@
 
 /mob/living/simple_animal/pet/familiar/magicat
 	name = "Penumbral Stalker"
+	blood_volume = 0
 	desc = "A shadowy feline that moves with an eerie grace. Its eyes gleam with an unsettling wisdom."
 	animal_species = "Penumbral Stalker"
 	summoning_emote = "The darkest edges of your vision slip before you, merging into a void that takes the form of a housecat."
@@ -824,6 +833,7 @@
 	buff_given = null
 	summoning_emote = "A planar familiar takes shape!"
 	name = "Warden"
+	blood_volume = 0
 	desc = "A sturdy elemental that can reshape its body."
 	animal_species = "Warden"
 	familiar_plane = "elemental"
@@ -848,6 +858,7 @@
 	buff_given = null
 	summoning_emote = "A planar familiar takes shape!"
 	name = "Brass Thrum"
+	blood_volume = 0
 	desc = "A brass automaton with a rhythmic hum."
 	animal_species = "Brass Thrum"
 	familiar_plane = "elemental"
@@ -860,6 +871,7 @@
 	buff_given = null
 	summoning_emote = "A planar familiar takes shape!"
 	name = "Gemspire Beetle"
+	blood_volume = 0
 	desc = "A beetle with crystal spires and a clockwork body."
 	animal_species = "Gemspire Beetle"
 	familiar_plane = "elemental"
@@ -872,6 +884,7 @@
 	buff_given = null
 	summoning_emote = "A planar familiar takes shape!"
 	name = "Infernal Armour"
+	blood_volume = 0
 	desc = "An empty suit of armour held together by infernal fire."
 	animal_species = "Infernal Armour"
 	familiar_plane = "infernal"
@@ -884,6 +897,7 @@
 	buff_given = null
 	summoning_emote = "A planar familiar takes shape!"
 	name = "Infernal Blade"
+	blood_volume = 0
 	desc = "A blade that sings with infernal power."
 	animal_species = "Infernal Blade"
 	familiar_plane = "infernal"
