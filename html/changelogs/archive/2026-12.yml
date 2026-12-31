@@ -2275,8 +2275,14 @@
   - bugfix: Fixed Tame Beast sometimes failing to tame aggressive animals and grant
       Dendor objective credit.
   - bugfix: Safe and poisonous jackberries can no longer share the same colour.
+  - bugfix: Seven construct and supernatural familiars no longer bleed or suffer blood
+      loss.
   mypingishuge:
   - rscadd: Added Inari (Layered Alt), a hairstyle with softer shading around the
       ponytail.
   - qol: Spit and Sniff can target an adjacent character using your selected body
       part. Both also work without a target.
+  - bugfix: Middle-click a windy scarf worn on your head, mouth, mask or neck to tuck
+      it beneath hair, ears, horns and muzzles. Middle-click again to restore it.
+  - bugfix: "Blindness echoes now match a creature\u2019s size and posture and turn\
+      \ with it."

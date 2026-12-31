@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Blindness echoes now match a creature’s size and posture and turn with it."
