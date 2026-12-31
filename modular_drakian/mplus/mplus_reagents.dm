@@ -261,3 +261,57 @@
 
 	to_chat(M, span_info("I feel more masculine."))
 	M.update_body()
+
+// GrowBigger, increases your sprite size.
+/datum/reagent/medicine/body_altering/grobiga
+	name = "Grobiga"
+	description = "Makes your body grow."
+	color = "#C47608"
+	taste_description = "tangerine juice"
+	var/step_size = 0.05 // How much larger the mob gets per dosage.
+	var/max_size = BODY_SIZE_MAX // Maximum sprite size.
+
+/datum/reagent/medicine/body_altering/grobiga/on_mob_life(mob/living/carbon/M)
+	..()
+	if(!consume_dosage(M))
+		return
+	if(!M || !M.dna || !M.dna.features || !M.dna.features["body_size"])
+		return
+
+	var/current_size = M.dna.features["body_size"]
+	if(current_size >= max_size)
+		to_chat(M, span_info("I'm already as large as they get."))
+		return
+
+	to_chat(M, span_info("I'm growing larger!"))
+	M.dna.features["body_size"] = min(current_size + step_size, max_size)
+	M.dna.update_body_size()
+	M.regenerate_icons()
+	M.update_body()
+
+// GrowSmaller, decreases your sprite size.
+/datum/reagent/medicine/body_altering/grosmolla
+	name = "Grosmolla"
+	description = "Makes your body shrink."
+	color = "#43182F"
+	taste_description = "blackberries"
+	var/step_size = 0.05 // How much larger the mob gets per dosage.
+	var/min_size = BODY_SIZE_MIN // Minimum sprite size.
+
+/datum/reagent/medicine/body_altering/grosmolla/on_mob_life(mob/living/carbon/M)
+	..()
+	if(!consume_dosage(M))
+		return
+	if(!M || !M.dna || !M.dna.features || !M.dna.features["body_size"])
+		return
+
+	var/current_size = M.dna.features["body_size"]
+	if(current_size <= min_size)
+		to_chat(M, span_info("I'm already as small as they get."))
+		return
+
+	to_chat(M, span_info("I'm growing smaller..."))
+	M.dna.features["body_size"] = max(current_size - step_size, min_size)
+	M.dna.update_body_size()
+	M.regenerate_icons()
+	M.update_body()
