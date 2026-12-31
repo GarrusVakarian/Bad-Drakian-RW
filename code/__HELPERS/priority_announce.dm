@@ -17,7 +17,8 @@
 	// strip_html defaults TRUE (legacy behavior). Charter broadcasts that carry long,
 	// intentionally-formatted bodies pass FALSE so they aren't truncated at MAX_MESSAGE_LEN.
 	if(speech_markdown)
-		var/formatted_text = format_announcement_speech(STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN))
+		var/speech_text = strip_html ? STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN) : copytext(text, 1, MAX_MESSAGE_LEN)
+		var/formatted_text = format_announcement_speech(speech_text)
 		announcement += "<br><span class='alert'[color_style]>[formatted_text]</span>"
 	else if(strip_html)
 		announcement += "<br><span class='alert'[color_style]>[STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN)]</span>"
@@ -39,13 +40,15 @@
 		if(sound && (M.client.prefs.toggles & SOUND_ANNOUNCEMENTS))
 			M.playsound_local(M, s, sound_volume)
 
-/proc/minor_announce(message, title = "", alert)
+/proc/minor_announce(message, title = "", alert, speech_markdown = FALSE)
 	if(!message)
 		return
 
+	var/body = speech_markdown ? format_announcement_speech(message) : html_encode(message)
+	var/announcement = "<span class='big bold'><font color = purple>[html_encode(title)]</font color><BR>[body]</span><BR>"
 	for(var/mob/M in GLOB.player_list)
 		if(M.can_hear())
-			to_chat(M, "<span class='big bold'><font color = purple>[html_encode(title)]</font color><BR>[html_encode(message)]</span><BR>")
+			to_chat(M, announcement)
 			if(M.client.prefs.toggles & SOUND_ANNOUNCEMENTS)
 				if(alert)
 					M.playsound_local(M, 'sound/misc/alert.ogg', 100)

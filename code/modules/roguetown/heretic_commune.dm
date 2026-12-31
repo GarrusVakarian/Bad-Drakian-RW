@@ -56,6 +56,7 @@
 	var/msg = sanitize(input(src, "What would you like to tell your fellow believers?", "Commune") as text|null)
 	if(!msg)
 		return
+	var/formatted_msg = format_announcement_speech(html_decode(msg))
 
 	visible_message("<span class='notice'>[src] [echo_message].</span>")
 
@@ -65,15 +66,15 @@
 			continue
 		if(HAS_TRAIT(heretic, TRAIT_COMMIE) || HAS_TRAIT(heretic, TRAIT_CABAL) || HAS_TRAIT(heretic, TRAIT_HORDE) || HAS_TRAIT(heretic, TRAIT_DEPRAVED))
 			to_chat(heretic, "<span class='[span_class]'><b>\[Commune\]</b></span>")
-			to_chat(heretic, "<span class='[span_class]' style='font-size: 125%;'><b>[nickname]:</b> [msg]</span>")
+			to_chat(heretic, "<span class='[span_class]' style='font-size: 125%;'><b>[nickname]:</b> [formatted_msg]</span>")
 
 	to_chat(src, "<span class='[span_class]'><b>\[Commune\]</b></span>")
-	to_chat(src, "<span class='[span_class]' style='font-size: 125%;'><i>You commune:</i> [msg]</span>")
+	to_chat(src, "<span class='[span_class]' style='font-size: 125%;'><i>You commune:</i> [formatted_msg]</span>")
 
 	// Show to ghosts and puritans with real name
 	for(var/mob/dead/observer/G in GLOB.dead_mob_list)
 		to_chat(G, "[FOLLOW_LINK(G, src)] <span class='[span_class]'><b>\[Commune\]</b></span>")
-		to_chat(G, "<span class='[span_class]' style='font-size: 125%;'><b>[real_name]:</b> [msg]</span>")
+		to_chat(G, "<span class='[span_class]' style='font-size: 125%;'><b>[real_name]:</b> [formatted_msg]</span>")
 
 	// Chance for Puritan to hear the message anonymously
 	for(var/mob/living/carbon/human/puritan in GLOB.player_list)
@@ -81,7 +82,7 @@
 			continue
 		if(HAS_TRAIT(puritan, TRAIT_PURITAN) && prob(20))
 			to_chat(puritan, "<span class='[span_class]'><b>\[Unknown Commune\]</b></span>")
-			to_chat(puritan, "<span class='[span_class]' style='font-size: 125%;'><b>[nickname]:</b> [msg]</span>")
+			to_chat(puritan, "<span class='[span_class]' style='font-size: 125%;'><b>[nickname]:</b> [formatted_msg]</span>")
 
 	log_directed_talk(src, msg, LOG_SAY, "heretic commune")
 
