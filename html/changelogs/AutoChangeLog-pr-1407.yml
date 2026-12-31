@@ -1,0 +1,4 @@
+author: "GarrusVakarian"
+delete-after: True
+changes:
+  - rscadd: "Added potions that let you shrink and grow. These are included in the body shaper quirk."
