@@ -332,6 +332,13 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	custom_text = "Increases your sprite size. Incompatible with the Giant virtue. Click below to customize your frame."
 	point_cost = 0
 	incompatible_virtues = list(/datum/virtue/size/giant)
+	incompatible_traits = list(TRAIT_LARGE_FRAME)
+
+/datum/quirk/largeframe/blocked_by_incompatible_traits(mob/living/carbon/human/recipient)
+	// Jobs can grant Big Guy without applying Giant's sprite size.
+	if(HAS_TRAIT_FROM(recipient, TRAIT_BIGGUY, TRAIT_VIRTUE))
+		return "Giant"
+	return ..()
 
 /datum/quirk/largeframe/apply_to_human(mob/living/carbon/human/recipient, datum/preferences/customization)
 	recipient.apply_frame_size(customization)
