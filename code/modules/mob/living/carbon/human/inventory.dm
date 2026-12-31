@@ -603,7 +603,10 @@
 		/obj/item/quiver/javelin,
 		/obj/item/gun/ballistic/revolver/grenadelauncher/sling,
 	))
-	if(QDELETED(garment) || !outfit_types[garment.type])
+	if(QDELETED(garment))
+		return FALSE
+	// Wrist gear such as nets and keyrings can block Nude Sleeper without being clothing.
+	if(!outfit_types[garment.type] && (garment != wear_wrists || garment.nudist_approved || HAS_TRAIT(garment, ABSTRACT_ITEM_TRAIT)))
 		return FALSE
 	if(!can_self_strip_item(garment))
 		return FALSE
