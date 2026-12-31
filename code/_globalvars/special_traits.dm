@@ -160,7 +160,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 
 	var/datum/job/job = SSjob.GetJob(character.job)
 	// Reject impossible saved combinations before charging either QP or Triumphs.
-	customization.normalize_hypnotic_quirks()
+	customization.normalize_selected_quirks()
 	var/available_points = customization.get_quirk_points_earned()
 	var/triumphs_spent = 0
 	for(var/datum/quirk/Q in customization.quirks)

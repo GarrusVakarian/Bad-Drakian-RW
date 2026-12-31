@@ -73,6 +73,8 @@
 /datum/preferences/proc/get_preview_customization_scale()
 	if(istype(virtue, /datum/virtue/size/giant) || (istype(statpack, /datum/statpack/wildcard/virtuous) && istype(virtuetwo, /datum/virtue/size/giant)) || has_quirk(/datum/quirk/largeframe))
 		return 1.25
+	if(has_quirk(/datum/quirk/smallframe) && !istype(pref_species, /datum/species/seelie))
+		return 0.8
 	return 1
 
 /// Selection changes, presets and undo/redo all return through the customization menu.
