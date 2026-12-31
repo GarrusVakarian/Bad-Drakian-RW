@@ -2274,6 +2274,7 @@
   _Rarity:
   - bugfix: Fixed Tame Beast sometimes failing to tame aggressive animals and grant
       Dendor objective credit.
+  - bugfix: Safe and poisonous jackberries can no longer share the same colour.
   mypingishuge:
   - rscadd: Added Inari (Layered Alt), a hairstyle with softer shading around the
       ponytail.
