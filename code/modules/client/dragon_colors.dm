@@ -1,7 +1,7 @@
 // Palette and sprite masks adapted from UristQwerty's Ratwood dragon recoloring tool.
-// Channels are scale highlights, shadows, markings, then horn/claw highlights and shadows.
+// Channels are scale highlights, shadows, markings, then a shared horn and claw color.
 /proc/default_dragon_colors() as /list
-	return list("#897b6b", "#322a33", "#690b0b", "#e8d3be", "#655858")
+	return list("#897b6b", "#322a33", "#690b0b", "#e8d3be")
 
 /proc/valid_dragon_color(value)
 	var/static/regex/valid = regex("^#\[0-9a-fA-F\]{6}$")
@@ -9,7 +9,8 @@
 
 /proc/normalize_dragon_colors(list/saved)
 	var/list/colors = default_dragon_colors()
-	if(!islist(saved) || length(saved) != length(colors))
+	// Earlier test palettes had a fifth color for horn shadows. Ignore that entry.
+	if(!islist(saved) || (length(saved) != length(colors) && length(saved) != 5))
 		return colors
 	for(var/i in 1 to length(colors))
 		var/value = saved[i]
@@ -36,10 +37,10 @@
 
 /datum/dragon_palette/New(list/colors)
 	var/static/list/scale_weights = list(-99, -176, 1779, 4805, -9728, -1637, -3860, 11408, -396)
-	var/static/list/horn_weights = list(792, -2781, 1848, -751, 2332, -1226, -158, 806, -895)
+	var/static/list/horn_weights = list(255, -53805, 21, -255, 59160, -42, 0, 0, 21)
 	scales = dragon_color_matrix(colors[1], colors[2], colors[3], scale_weights, 164432)
-	// Horns and claws share the darkest scale shade.
-	horns = dragon_color_matrix(colors[4], colors[5], colors[2], horn_weights, -4737)
+	// Map #e8d3be to the selected color while keeping near-black and blue fixed.
+	horns = dragon_color_matrix(colors[4], "#010101", "#0000ff", horn_weights, 5355)
 
 /datum/dragon_palette/proc/frame(state, direction)
 	var/icon/body = icon('icons/roguetown/mob/monster/player_dragon.dmi', state, direction)
@@ -135,7 +136,7 @@
 
 /datum/preferences/form_customization/dragon/proc/show_dragon_colors(mob/user)
 	var/link = "byond://?src=[REF(src)];revision=[color_revision];dragon_color="
-	var/static/list/labels = list("Highlights", "Shadows", "Markings", "Highlights", "Shadows")
+	var/static/list/labels = list("Highlights", "Shadows", "Markings", "Color")
 	var/list/page = list(
 		"<div class='stage'>[preview_dragon(pending_colors, preview_direction, 288)]</div>",
 		"<div class='nav'><a href='[link]left'>&#9664;</a><span>[capitalize(dir2text(preview_direction))]</span><a href='[link]right'>&#9654;</a></div>",
@@ -146,7 +147,7 @@
 		var/pick = "[link]pick;channel=[i]"
 		page += "<div class='row'><span>[labels[i]]</span><a class='swatch' style='background:[pending_colors[i]]' href='[pick]'></a><a class='hex' title='Enter a hex color' href='[link]hex;channel=[i]'>[uppertext(pending_colors[i])]</a><a href='[pick]'>Change Color</a><a href='[link]reset;channel=[i]'>Reset</a></div>"
 	page += "<div class='foot'><a href='[link]reset_all'>Reset All</a><a class='apply' href='[link]apply'>Apply</a><a href='[link]cancel'>Cancel</a></div>"
-	var/datum/browser/menu = new(user, "dragon_colors", "Dragon Color Customization", 500, 680)
+	var/datum/browser/menu = new(user, "dragon_colors", "Dragon Color Customization", 500, 648)
 	menu.add_head_content({"
 		<style>
 		.uiWrapper .uiContent { padding:8px 24px }
