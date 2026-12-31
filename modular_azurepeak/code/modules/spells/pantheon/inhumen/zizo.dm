@@ -225,27 +225,6 @@
 			ADD_TRAIT(user, TRAIT_ZOMBIE_IMMUNE, "[type]")
 			ADD_TRAIT(user, TRAIT_SILVER_WEAK, "[type]")
 			ADD_TRAIT(user, TRAIT_UNLYCKERABLE, "[type]")
-			for(var/obj/item/bodypart/part in user.bodyparts)
-				if(istype(part, /obj/item/bodypart/head))
-					continue
-
-				part.skeletonize(FALSE)
-				user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
-				playsound(user.loc, 'sound/misc/smelter_sound.ogg', 50, FALSE)
-				new /obj/effect/temp_visual/zizorite(get_turf(user))
-				sleep(15)
-
-			var/obj/item/bodypart/torso = user.get_bodypart(BODY_ZONE_CHEST)
-			playsound(user.loc, 'sound/misc/lava_death.ogg', 100, FALSE)
-			torso?.skeletonize(FALSE)
-
-			var/obj/item/organ/eyes/eyes = user.getorganslot(ORGAN_SLOT_EYES)
-			if(eyes)
-				eyes.Remove(user,1)
-				QDEL_NULL(eyes)
-			eyes = new /obj/item/organ/eyes/night_vision/vampire
-			eyes.Insert(user)
-			user.queue_icon_update(PENDING_UPDATE_BODY_REDRAW)
 			if(prob(66)) // We Fucked Up, Dude.
 				to_chat(user, span_small("...what have I done?"))
 		if(3)
