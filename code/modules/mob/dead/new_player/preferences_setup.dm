@@ -70,9 +70,13 @@
 	/// Visual customization multiplier used for the last prepared character preview.
 	var/last_preview_customization_scale = 1
 
+/datum/preferences/proc/has_giant_virtue()
+	return istype(virtue, /datum/virtue/size/giant) || (istype(statpack, /datum/statpack/wildcard/virtuous) && istype(virtuetwo, /datum/virtue/size/giant))
+
 /datum/preferences/proc/get_preview_customization_scale()
-	if(istype(virtue, /datum/virtue/size/giant) || (istype(statpack, /datum/statpack/wildcard/virtuous) && istype(virtuetwo, /datum/virtue/size/giant)) || has_quirk(/datum/quirk/largeframe))
-		return GLOB.frame_scales[frame_size]
+	var/giant = has_giant_virtue()
+	if(giant || has_quirk(/datum/quirk/largeframe))
+		return GLOB.frame_scales[effective_frame_size(frame_size, giant)]
 	return 1
 
 /// Selection changes, presets and undo/redo all return through the customization menu.

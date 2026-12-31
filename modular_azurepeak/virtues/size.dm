@@ -9,8 +9,14 @@ GLOBAL_LIST_INIT(frame_scales, list(
 /proc/sanitize_frame_size(value)
 	return (istext(value) && (value in GLOB.frame_scales)) ? value : "Large"
 
-/mob/living/carbon/human/proc/apply_frame_size(datum/preferences/customization)
-	var/scale = GLOB.frame_scales[customization?.frame_size || "Large"]
+// Keep a saved Giant choice when switching to Large Frame, but cap its displayed and applied size.
+/proc/effective_frame_size(value, giant)
+	if(!giant && (value == "Towering" || value == "Colossal"))
+		return "Huge"
+	return value || "Large"
+
+/mob/living/carbon/human/proc/apply_frame_size(datum/preferences/customization, giant)
+	var/scale = GLOB.frame_scales[effective_frame_size(customization?.frame_size, giant)]
 	transform = transform.Scale(scale, scale)
 	transform = transform.Translate(0, (scale - 1) * 16)
 	update_transform()
@@ -23,5 +29,5 @@ GLOBAL_LIST_INIT(frame_scales, list(
 	custom_text = "Grants +1 CON and increases your sprite size. Lets you throw non-Giant characters without an aggressive grab. Incompatible with the Large Frame quirk. Click below to customize your frame."
 
 /datum/virtue/size/giant/apply_to_human(mob/living/carbon/human/recipient, datum/preferences/customization)
-	recipient.apply_frame_size(customization)
+	recipient.apply_frame_size(customization, TRUE)
 	recipient.change_stat("constitution", 1)
