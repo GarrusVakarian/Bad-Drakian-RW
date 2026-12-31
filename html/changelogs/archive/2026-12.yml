@@ -2280,6 +2280,7 @@
   - bugfix: Safe and poisonous jackberries can no longer share the same colour.
   - bugfix: Seven construct and supernatural familiars no longer bleed or suffer blood
       loss.
+  - rscadd: Added the Marked for Werewolves quirk and tracking abilities for werewolves.
   mypingishuge:
   - rscadd: Added Inari (Layered Alt), a hairstyle with softer shading around the
       ponytail.
