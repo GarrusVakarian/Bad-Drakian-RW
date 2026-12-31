@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Spit and Sniff can target an adjacent character using your selected body part. Both also work without a target."
