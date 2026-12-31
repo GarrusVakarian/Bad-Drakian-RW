@@ -1309,8 +1309,6 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 		if(virtue && virtue.custom_text)
 			html += "<div class='statpack-stats' style='margin-top: 4px;'>" + virtue.custom_text + "</div>"
-		if(istype(virtue, /datum/virtue/size/giant))
-			html += frame_size_button()
 
 		// Display traits granted
 		if(virtue && LAZYLEN(virtue.added_traits))
@@ -1352,8 +1350,6 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 			if(virtuetwo.custom_text)
 				html += "<div class='statpack-stats' style='margin-top: 4px;'>" + virtuetwo.custom_text + "</div>"
-			if(istype(virtuetwo, /datum/virtue/size/giant))
-				html += frame_size_button()
 
 			// Display traits granted for second virtue
 			if(LAZYLEN(virtuetwo.added_traits))
@@ -1396,6 +1392,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			if(!istype(virtuetwo, /datum/virtue/none))
 				html += "<a class='btn btn-clear' href='byond://?src=\ref[src];virtue_action=clear_secondary'>Clear Second Virtue</a>"
 
+		if(has_giant_virtue())
+			html += frame_size_button()
 		var/show_natural_armor = has_natural_armor_virtue()
 		if(show_natural_armor)
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];edit_natural_armor=name'>Edit Natural Armor Name</a>"
