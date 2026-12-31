@@ -47,9 +47,9 @@
 
 /mob/living/carbon/human/proc/riposte(mob/living/attacker, obj/item/weapon, unarmed_strike = FALSE)
 	if(!weapon)
-		visible_message(span_warning("[src] deflects [attacker]'s strike with [p_their()] bare hands!"))
+		visible_message(span_warning("[src] deflects [attacker]'s strike with [p_their()] bare hands!"), blind_cue = "I hear a blow being deflected!")
 	else if(!unarmed_strike || !counter_unarmed_strike(attacker, weapon))
-		visible_message(span_suicide("[src] ripostes [attacker] with \the [weapon]!"))
+		visible_message(span_suicide("[src] ripostes [attacker] with \the [weapon]!"), blind_cue = "I hear a counterstrike!")
 	playsound(src, 'sound/combat/clash_struck.ogg', 100)
 	attacker.remove_status_effect(/datum/status_effect/buff/clash)
 	attacker.apply_status_effect(/datum/status_effect/debuff/exposed, 3 SECONDS)
@@ -145,7 +145,7 @@
 		attacker_chance = defender_chance
 
 	if((!instantloss && !instantwin) || (instantloss && instantwin))	//We are both using normal weapons OR we're both using memes. Either way, proceed as normal.
-		visible_message(span_boldwarning("[src] and [HU] clash!"))
+		visible_message(span_boldwarning("[src] and [HU] clash!"), blind_cue = "I hear weapons clash!")
 		fullscreen_redflash("whiteflash")
 		HU.fullscreen_redflash("whiteflash")
 		var/datum/effect_system/spark_spread/S = new()
@@ -184,7 +184,7 @@
 	if(offhand && I != get_inactive_held_item())
 		return
 	visible_message(span_suicide("[src] is disarmed!"), 
-					span_boldwarning("I'm disarmed!"))
+					span_boldwarning("I'm disarmed!"), blind_cue = "I hear someone being disarmed!")
 	var/turnangle = (prob(50) ? 270 : 90)
 	var/turndir = turn(dir, turnangle)
 	var/dist = rand(1, 5)

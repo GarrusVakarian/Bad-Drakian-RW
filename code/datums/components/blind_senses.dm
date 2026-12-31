@@ -481,14 +481,12 @@
 /datum/component/blind_senses/proc/on_perceive_visible_message(datum/source, atom/message_source, turf/source_turf, message_pointer, blind_message_pointer, mob/emote_actor, mob/emote_target, runechat_pointer)
 	SIGNAL_HANDLER
 	*blind_message_pointer = hide_stranger_name(*blind_message_pointer, message_source)
-	if(!can_see_turf(source_turf))
-		if(!emote_actor)
-			return COMPONENT_PERCEIVE_HEARD_ONLY
-		*runechat_pointer = null
 	if(emote_actor)
 		*message_pointer = describe_emote(*message_pointer, emote_actor, emote_target, runechat_pointer)
-	else
-		*message_pointer = hide_stranger_look(*message_pointer, message_source)
+		return NONE
+	if(!can_see_turf(source_turf))
+		return COMPONENT_PERCEIVE_HEARD_ONLY
+	*message_pointer = hide_stranger_look(*message_pointer, message_source)
 	return NONE
 
 /// Names a stranger by their voice in a message we hear, such as a laugh or a cough.
@@ -497,8 +495,6 @@
 	if(!emote_actor)
 		*message_pointer = hide_stranger_name(*message_pointer, message_source)
 		return
-	if(*runechat_pointer && !can_see_turf(get_turf(message_source)))
-		*runechat_pointer = null
 	*message_pointer = describe_emote(*message_pointer, emote_actor, emote_target, runechat_pointer, TRUE)
 
 /// The bold actor label can be a detached head. Keep it separate from the target

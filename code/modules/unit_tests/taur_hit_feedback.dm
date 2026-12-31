@@ -2,7 +2,7 @@
 	var/last_hit_message
 	var/last_hit_self_message
 
-/mob/living/carbon/human/consistent/hit_feedback_test/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null)
+/mob/living/carbon/human/consistent/hit_feedback_test/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification, mob/emote_actor, mob/emote_target, blind_cue)
 	. = ..()
 	last_hit_message = message
 	last_hit_self_message = self_message

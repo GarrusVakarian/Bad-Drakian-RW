@@ -103,7 +103,7 @@
 		var/volume = P.vol_by_damage()
 		playsound(loc, pick(P.hitsound), volume, TRUE, -1)
 	visible_message(span_danger("[src] is hit by \a [P][organ_hit_text]![next_attack_msg.Join()]"), \
-			span_danger("I'm hit by \a [P][organ_hit_text]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
+			span_danger("I'm hit by \a [P][organ_hit_text]![next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE, blind_cue = "I hear a projectile strike someone!")
 	next_attack_msg.Cut()
 
 
@@ -179,7 +179,7 @@
 							simple_add_embedded_object(I, silent = FALSE, crit_message = TRUE)
 					I.do_special_attack_effect(I.get_thrownby(), null, null, src, null, thrown = TRUE)
 			visible_message("<span class='danger'>[src] is hit by [I]![next_attack_msg.Join()]</span>", \
-							"<span class='danger'>I'm hit by [I]![next_attack_msg.Join()]</span>")
+							"<span class='danger'>I'm hit by [I]![next_attack_msg.Join()]</span>", blind_cue = "I hear a thrown object hit someone!")
 			next_attack_msg.Cut()
 			var/mob/thrower = I.get_thrownby()
 			if(thrower)
@@ -264,7 +264,7 @@
 
 	if(!prob(probby) && !instant && !stat)
 		visible_message(span_warning("[user] struggles with [src]!"),
-						span_warning("[user] struggles to restrain me!"), span_hear("I hear aggressive shuffling!"), null, user)
+						span_warning("[user] struggles to restrain me!"), span_hear("I hear aggressive shuffling!"), null, user, blind_cue = "I hear a struggle as someone tries to restrain another!")
 		if(src.client?.prefs.showrolls)
 			to_chat(user, span_warning("I struggle with [src]! [probby]%"))
 		else
@@ -363,11 +363,11 @@
 		return
 	if(HAS_TRAIT(user, TRAIT_PACIFISM))
 		visible_message(span_danger("[user] firmly grips [src]!"),
-						span_danger("[user] firmly grips me!"), span_hear("I hear aggressive shuffling!"), null, user)
+						span_danger("[user] firmly grips me!"), span_hear("I hear aggressive shuffling!"), null, user, blind_cue = "I hear someone take a firm grip!")
 		to_chat(user, span_danger("I firmly grip [src]!"))
 	else
 		visible_message(span_danger("[user] tightens [user.p_their()] grip on [src]!"), \
-						span_danger("[user] tightens [user.p_their()] grip on me!"), span_hear("I hear aggressive shuffling!"), null, user)
+						span_danger("[user] tightens [user.p_their()] grip on me!"), span_hear("I hear aggressive shuffling!"), null, user, blind_cue = "I hear someone tighten their grip!")
 		to_chat(user, span_danger("I tighten my grip on [src]!"))
 
 /mob/living/attack_animal(mob/living/simple_animal/M)

@@ -453,7 +453,7 @@
 						cancel_deadite_grace(user)
 						C.adjustOxyLoss(choke_damage * damage_multiplier)
 						C.visible_message(span_danger("[user] [pick("chokes", "strangles")] [C][chokehold ? " with a chokehold" : ""]!"), \
-								span_userdanger("[user] [pick("chokes", "strangles")] me[chokehold ? " with a chokehold" : ""]!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, user)
+								span_userdanger("[user] [pick("chokes", "strangles")] me[chokehold ? " with a chokehold" : ""]!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear someone being choked!")
 						to_chat(user, span_danger("I [pick("choke", "strangle")] [C][chokehold ? " with a chokehold" : ""]!"))
 					else
 						to_chat(user, span_warning("[C]'s neck is covered! I can't get a choking grip!"))
@@ -494,7 +494,7 @@
 									user.stamina_add(rand(2,5))
 									H.Paralyze(20) // 2 seconds of paralysis, might be a bit much...?
 									H.visible_message(span_danger("[user] grabs [H] by the scruff, causing them to go limp!"), \
-											span_userdanger("You go limp as your scruff is twisted!"), span_hear("I hear aggressive shuffling!"), COMBAT_MESSAGE_RANGE, user)
+											span_userdanger("You go limp as your scruff is twisted!"), span_hear("I hear aggressive shuffling!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear someone grabbed by the scruff!")
 									to_chat(user, span_warning("You twist [H]'s scruff, causing them to go limp!"))
 									log_combat(user, H, "scruffed")
 								else
@@ -559,7 +559,7 @@
 				if(user.doing || user.do_after_coefficent() <= 0 || !begin_tackle_pin(M, upkeep_cost, initial_stun, initial_immobilize))
 					return
 				M.visible_message(span_danger("[user] pins [M] to the ground!"), \
-					span_userdanger("[user] pins me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
+					span_userdanger("[user] pins me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, blind_cue = "I hear someone pinned to the ground!")
 				var/datum/callback/pin_check = CALLBACK(src, PROC_REF(can_maintain_tackle_pin))
 				while(tackle_pin_active && user.do_after_coefficent() > 0 && do_after(user, upkeep_delay + 1, needhand = FALSE, target = M, extra_checks = pin_check))
 					if(!can_maintain_tackle_pin() || !user.stamina_add(rand(1,3) + upkeep_cost) || !tackle_pin_active)
@@ -568,7 +568,7 @@
 					if(!apply_tackle_pin_hold(M, upkeep_delay - stun_reduction, upkeep_delay))
 						break
 					stun_reduction += 4
-					M.visible_message(span_danger("[user] keeps [M] pinned to the ground!"))
+					M.visible_message(span_danger("[user] keeps [M] pinned to the ground!"), blind_cue = "I hear someone struggling under a pin!")
 				cancel_tackle_pin()
 			else
 				if(fumble_grab(user, 4))
@@ -579,14 +579,14 @@
 						if(!mount.unbuckle_mob(M, force = TRUE))
 							return FALSE
 						M.visible_message(span_danger("[user] pulls [M] off [mount]!"), \
-										span_userdanger("[user] pulls me off [mount]!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
+										span_userdanger("[user] pulls me off [mount]!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, blind_cue = "I hear a rider pulled from their mount!")
 					else
 						M.visible_message(span_danger("[user] shoves [M] to the ground!"), \
-										span_userdanger("[user] shoves me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
+										span_userdanger("[user] shoves me to the ground!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, blind_cue = "I hear someone shoved to the ground!")
 					M.Knockdown(max(10 + (skill_diff * 2), 1))
 				else
 					M.visible_message(span_warning("[user] tries to shove [M]!"), \
-									span_danger("[user] tries to shove me!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
+									span_danger("[user] tries to shove me!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, blind_cue = "I hear someone attempt a shove!")
 		if(/datum/intent/grab/disarm)
 			if(fumble_grab(user, 4))
 				return FALSE
@@ -611,7 +611,7 @@
 					user.stop_pulling()
 					user.put_in_active_hand(I)
 					M.visible_message(span_danger("[user] takes [I] from [M]'s hand!"), \
-								span_userdanger("[user] takes [I] from my hand!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
+								span_userdanger("[user] takes [I] from my hand!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, blind_cue = "I hear something being wrestled away!")
 					user.changeNext_move(12)//avoids instantly attacking with the new weapon
 					playsound(src.loc, 'sound/combat/weaponr1.ogg', 100, FALSE, -1) //sound queue to let them know that they got disarmed
 				else
@@ -619,12 +619,12 @@
 					if(prob(probby))
 						M.dropItemToGround(I, force = FALSE, silent = FALSE)
 						M.visible_message(span_danger("[user] disarms [M] of [I]!"), \
-								span_userdanger("[user] disarms me of [I]!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE)
+								span_userdanger("[user] disarms me of [I]!"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, blind_cue = "I hear someone being disarmed!")
 						M.Stun(6)//slight delay to pick up the weapon
 					else
 						user.Immobilize(10)
 						M.Immobilize(10)
-						M.visible_message(span_notice("[user.name] struggles to disarm [M.name]!"))
+						M.visible_message(span_notice("[user.name] struggles to disarm [M.name]!"), blind_cue = "I hear a struggle over a weapon!")
 						playsound(src.loc, 'sound/foley/struggle.ogg', 100, FALSE, -1)
 			else
 				to_chat(user, span_warning("They aren't holding anything on that hand!"))
@@ -695,7 +695,7 @@
 		C.apply_damage(damage, BRUTE, limb_grabbed, armor_block)
 	limb_grabbed.bodypart_attacked_by(BCLASS_TWIST, damage, user, sublimb_grabbed, crit_message = TRUE)
 	C.visible_message(span_danger("[user] twists [C]'s [parse_zone(sublimb_grabbed)]![C.next_attack_msg.Join()]"), \
-					span_userdanger("[user] twists my [parse_zone(sublimb_grabbed)]![C.next_attack_msg.Join()]"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, user)
+					span_userdanger("[user] twists my [parse_zone(sublimb_grabbed)]![C.next_attack_msg.Join()]"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear a limb being twisted!")
 	to_chat(user, span_warning("I twist [C]'s [parse_zone(sublimb_grabbed)].[C.next_attack_msg.Join()]"))
 	C.next_attack_msg.Cut()
 	log_combat(user, C, "limbtwisted [sublimb_grabbed] ")
@@ -786,7 +786,7 @@
 	C.OffBalance(10)
 	H.Immobilize(5)
 	C.visible_message("<span class='danger'>[H] headbutts [C]'s [parse_zone(sublimb_grabbed)]![C.next_attack_msg.Join()]</span>", \
-					"<span class='userdanger'>[H] headbutts my [parse_zone(sublimb_grabbed)]![C.next_attack_msg.Join()]</span>", "<span class='hear'>I hear a sickening sound of pugilism!</span>", COMBAT_MESSAGE_RANGE, H)
+					"<span class='userdanger'>[H] headbutts my [parse_zone(sublimb_grabbed)]![C.next_attack_msg.Join()]</span>", "<span class='hear'>I hear a sickening sound of pugilism!</span>", COMBAT_MESSAGE_RANGE, H, blind_cue = "I hear a headbutt land!")
 	to_chat(H, "<span class='warning'>I headbutt [C]'s [parse_zone(sublimb_grabbed)].[C.next_attack_msg.Join()]</span>")
 	C.next_attack_msg.Cut()
 	log_combat(H, C, "headbutted ")
@@ -903,7 +903,7 @@
 	else
 		C.next_attack_msg += " <span class='warning'>Armor stops the damage.</span>"
 	C.visible_message(span_danger("[user] smashes [C]'s [limb_grabbed] into [A]![C.next_attack_msg.Join()]"), \
-					span_userdanger("[user] smashes my [limb_grabbed] into [A]![C.next_attack_msg.Join()]"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, user)
+					span_userdanger("[user] smashes my [limb_grabbed] into [A]![C.next_attack_msg.Join()]"), span_hear("I hear a sickening sound of pugilism!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear someone slammed against a hard surface!")
 	to_chat(user, span_warning("I smash [C]'s [limb_grabbed] against [A].[C.next_attack_msg.Join()]"))
 	C.next_attack_msg.Cut()
 	log_combat(user, C, "limbsmashed [limb_grabbed] ")

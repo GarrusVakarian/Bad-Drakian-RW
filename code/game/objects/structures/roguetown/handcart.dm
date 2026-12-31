@@ -625,7 +625,7 @@
 	if(!has_unstable_upgrade())
 		return FALSE
 	if(istype(cog, /obj/item/roguegear/wood/basic) && prob(15))
-		visible_message(span_warning("The steel handcart's metal cracks and spits electricity as [cog] shatters!"))
+		visible_message(span_warning("The steel handcart's metal cracks and spits electricity as [cog] shatters!"), blind_cue = "I hear a cog shatter with an electric crack!")
 		qdel(cog)
 		playsound(src, pick('sound/items/Upgradefail1.ogg', 'sound/items/Upgradefail2.ogg'), 100, FALSE)
 		Shake(2, 2, 3)
@@ -650,9 +650,9 @@
 	if(!epicenter)
 		return FALSE
 	if(severe)
-		visible_message(span_reallybigredtext("<B><font color='#bb0000'>The unstable cog detonates! A violent blast hurls [user] backwards, shatters the steel handcart, and obliterates its contents!</font></B>"))
+		visible_message(span_reallybigredtext("<B><font color='#bb0000'>The unstable cog detonates! A violent blast hurls [user] backwards, shatters the steel handcart, and obliterates its contents!</font></B>"), blind_cue = "I hear an explosion and the clatter of metal!")
 	else
-		visible_message(span_redtextbig("<B><font color='#bb0000'>The reliable cog explodes! The blast hurls [user] backwards and shatters the steel handcart!</font></B>"))
+		visible_message(span_redtextbig("<B><font color='#bb0000'>The reliable cog explodes! The blast hurls [user] backwards and shatters the steel handcart!</font></B>"), blind_cue = "I hear an explosion and the clatter of metal!")
 	qdel(cog)
 	destroy_cargo(epicenter)
 	if(severe)

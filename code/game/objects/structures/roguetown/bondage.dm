@@ -59,7 +59,7 @@
 			return FALSE
 
 		M.visible_message(span_danger("[user] starts strapping [M] into [src]!"), \
-			span_userdanger("[user] starts strapping you into [src]!"))
+			span_userdanger("[user] starts strapping you into [src]!"), blind_cue = "I hear someone being strapped in.")
 
 		if(!do_after(user, strap_other_time, src))
 			return FALSE
@@ -115,7 +115,7 @@
 	// Someone else is unbuckling the victim
 	if(user != buckled_mob)
 		user.visible_message(span_notice("[user] starts unstrapping [buckled_mob] from [src]..."), \
-			span_notice("You start unstrapping [buckled_mob] from [src]..."))
+			span_notice("You start unstrapping [buckled_mob] from [src]..."), blind_cue = "I hear straps being loosened.")
 		if(do_after(user, 3 SECONDS, src))
 			return ..()
 		return
@@ -124,7 +124,7 @@
 	to_chat(user, span_warning("You struggle against the tight straps..."))
 	if(do_after(user, 10 SECONDS, src))
 		user.visible_message(span_warning("[user] manages to unstrap [user.p_them()]self from [src]!"), \
-			span_notice("You manage to unstrap yourself from [src]!"))
+			span_notice("You manage to unstrap yourself from [src]!"), blind_cue = "I hear someone get free of their restraints!")
 		return ..()
 
 /obj/structure/bondage/gloryhole
@@ -350,7 +350,7 @@
 	// Someone else is unbuckling the victim
 	if(user != buckled_mob)
 		user.visible_message(span_notice("[user] starts unchaining [buckled_mob] from [src]..."), \
-			span_notice("You start unchaining [buckled_mob] from [src]..."))
+			span_notice("You start unchaining [buckled_mob] from [src]..."), blind_cue = "I hear chains being loosened.")
 		if(do_after(user, 3 SECONDS, src))
 			return ..()
 		return
@@ -359,7 +359,7 @@
 	to_chat(user, span_warning("You struggle against the tight chains..."))
 	if(do_after(user, 3 MINUTES, src))
 		user.visible_message(span_warning("[user] manages to unstrap [user.p_them()]self from [src]!"), \
-			span_notice("You manage to unstrap yourself from [src]!"))
+			span_notice("You manage to unstrap yourself from [src]!"), blind_cue = "I hear someone get free of their restraints!")
 		return ..()
 
 /obj/structure/bondage/torture_table/lever
@@ -382,7 +382,7 @@
 		to_chat(user, span_warning("I can't reach the lever..."))
 		return
 	playsound(src, 'sound/foley/winch.ogg', 100, extrarange = 3)
-	user.visible_message(span_warning("[user] begins to ratchet the chains on [L]!"), span_warning("You start tightening the chains!"))
+	user.visible_message(span_warning("[user] begins to ratchet the chains on [L]!"), span_warning("You start tightening the chains!"), blind_cue = "I hear chains ratcheting tighter.")
 	if(do_after(user, 2 SECONDS, src))
 		var/mob/living/L_double_check = locate() in buckled_mobs
 		if(!L_double_check || L != L_double_check) // they got off, abort

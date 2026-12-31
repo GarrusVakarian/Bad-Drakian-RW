@@ -414,7 +414,7 @@
 			if(istype(S, /obj/structure/bondage/torture_table) && !handcuffed)
 				buckle_cd = 3 MINUTES
 		visible_message("<span class='warning'>[src] attempts to struggle free!</span>", \
-					"<span class='notice'>I attempt to struggle free...</span>")
+					"<span class='notice'>I attempt to struggle free...</span>", blind_cue = "I hear someone struggling against their restraints!")
 		if(do_after(src, buckle_cd, 0, target = src))
 			if(!buckled)
 				return
@@ -570,7 +570,7 @@
 	//getting free clears the breakout cooldown, or a fast escape leaves you locked out of everything
 	//for the remainder of the 10 seconds resist_restraints charged up front. Same as uncuff() does
 	changeNext_move(0, override = TRUE)
-	visible_message("[cuff_break ? "<span class='danger'>" : "<span class='warning'>"][src] manages to [cuff_break ? "break" : "slip"] out of [I]!</span>")
+	visible_message("[cuff_break ? "<span class='danger'>" : "<span class='warning'>"][src] manages to [cuff_break ? "break" : "slip"] out of [I]!</span>", blind_cue = "I hear someone get free of their restraints!")
 	if(cuff_break)
 		playsound(src, 'sound/misc/chain_snap.ogg', 100, FALSE, 10)
 	to_chat(src, "<span class='notice'>I [cuff_break ? "break" : "slip"] out of [I]!</span>")

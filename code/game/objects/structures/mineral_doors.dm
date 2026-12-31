@@ -72,10 +72,10 @@
 		playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
 		if(HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 			user.visible_message(span_warning("[user] slams [src] shut with [user.p_their()] tail!"), \
-				span_notice("I slam [src] shut with my tail!"))
+				span_notice("I slam [src] shut with my tail!"), blind_cue = "I hear a door slam shut!")
 		else
 			user.visible_message(span_warning("[user] kicks [src] shut!"), \
-				span_notice("I kick [src] shut!"))
+				span_notice("I kick [src] shut!"), blind_cue = "I hear a door slam shut!")
 		add_forensic_action(user, "kicked shut")
 		force_closed()
 	else
@@ -88,10 +88,10 @@
 					playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
 					if(HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 						user.visible_message(span_warning("[user] slams [src] open with [user.p_their()] tail!"), \
-							span_notice("I tailslam [src] open!"))
+							span_notice("I tailslam [src] open!"), blind_cue = "I hear a door burst open!")
 					else
 						user.visible_message(span_warning("[user] kicks open [src]!"), \
-							span_notice("I kick open [src]!"))
+							span_notice("I kick open [src]!"), blind_cue = "I hear a door burst open!")
 					add_forensic_action(user, "kicked open, breaking the lock")
 					locked = 0
 					force_open()
@@ -99,20 +99,20 @@
 					playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
 					if(HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 						user.visible_message(span_warning("[user] tailslams [src]!"), \
-							span_notice("I slam [src] with my tail!"))
+							span_notice("I slam [src] with my tail!"), blind_cue = "I hear a heavy blow against a door!")
 					else
 						user.visible_message(span_warning("[user] kicks [src]!"), \
-							span_notice("I kick [src]!"))
+							span_notice("I kick [src]!"), blind_cue = "I hear a heavy blow against a door!")
 					add_forensic_action(user, "kicked while locked")
 			//try to kick open, destroy lock
 		else
 			playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
 			if(HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 				user.visible_message(span_warning("[user] slams [src] open with [user.p_their()] tail!"), \
-					span_notice("I tailslam [src] open!"))
+					span_notice("I tailslam [src] open!"), blind_cue = "I hear a door burst open!")
 			else
 				user.visible_message(span_warning("[user] kicks open [src]!"), \
-					span_notice("I kick open [src]!"))
+					span_notice("I kick open [src]!"), blind_cue = "I hear a door burst open!")
 			add_forensic_action(user, "kicked open")
 			force_open()
 
@@ -243,14 +243,14 @@
 			// Throwing your weight through a door is not a subtle act, so it should break invisibility
 			user.break_invisibility()
 			if(locked)
-				user.visible_message(span_warning("[user] bashes into [src]!"))
+				user.visible_message(span_warning("[user] bashes into [src]!"), blind_cue = "I hear a heavy blow against a door!")
 				add_forensic_action(user, "bashed into while locked")
 				take_damage_from(user, 200, "brute", "blunt", 1)
 			else
 				playsound(src, 'sound/combat/hits/onwood/woodimpact (1).ogg', 100)
 				add_forensic_action(user, "smashed through")
 				force_open()
-				user.visible_message(span_warning("[user] smashes through [src]!"))
+				user.visible_message(span_warning("[user] smashes through [src]!"), blind_cue = "I hear someone smash through a door!")
 			return
 		if(locked)
 			if(stalking)
@@ -289,7 +289,7 @@
 			last_bump = world.time
 			playsound(src, 'sound/foley/doors/knocking.ogg', 100)
 			user.visible_message(span_warning("[user] knocks on [src]."), \
-				span_notice("I knock on [src]."))
+				span_notice("I knock on [src]."), blind_cue = "I hear a knock at a door.")
 		return
 	return TryToSwitchState(user)
 

@@ -962,14 +962,14 @@
 			if(!is_covered)
 				if(prob(50)) // 35% chance to slip away from grab attempt
 					visible_message(span_warning("[target] slips away from [src]'s oily grasp!"), \
-							span_warning("[target.name] slips away from my grip - they're too oily!"))
+							span_warning("[target.name] slips away from my grip - they're too oily!"), blind_cue = "I hear someone slip out of a grab!")
 					log_combat(src, target, "failed to grab due to oil", addition="oiled skin")
 					return FALSE // Grab attempt fails
 
 		if(HAS_TRAIT(target, TRAIT_GRABIMMUNE) && target.stat == CONSCIOUS) // Grab immunity check
 			if(target.cmode)
 				target.visible_message(span_warning("[target] breaks from [src]'s grip effortlessly!"), \
-						span_warning("I break from [src]'s grab effortlessly!"))
+						span_warning("I break from [src]'s grab effortlessly!"), blind_cue = "I hear someone slip out of a grab!")
 				log_combat(src, target, "tried grabbing", addition="passive grab")
 				stop_pulling()
 				return
@@ -977,7 +977,7 @@
 		// Makes it so people who recently broke out of grabs cannot be grabbed again
 		if(COOLDOWN_TIMELEFT(target, broke_free) && target.stat == CONSCIOUS)
 			target.visible_message(span_warning("[target] slips from [src]'s grip."), \
-					span_warning("I slip from [src]'s grab."))
+					span_warning("I slip from [src]'s grab."), blind_cue = "I hear someone slip out of a grab!")
 			log_combat(src, target, "tried grabbing", addition="passive grab")
 			stop_pulling()
 			return
@@ -1098,7 +1098,7 @@
 
 /mob/living/proc/send_pull_message(mob/living/target, obj/item/grabbing/I)
 	target.visible_message(span_warning("[src] grabs [target]."), \
-					span_warning("[src] grabs me."), span_hear("I hear shuffling."), null, src)
+					span_warning("[src] grabs me."), span_hear("I hear shuffling."), null, src, blind_cue = "I hear someone seize another!")
 	to_chat(src, span_info("I grab [target]."))
 
 /mob/living/proc/set_pull_offsets(mob/living/M, grab_state = GRAB_PASSIVE)
@@ -2016,27 +2016,27 @@
 			to_chat(pulledby, span_warning("[src] struggles against the [gcord]!"))
 		if(!HAS_TRAIT(src, TRAIT_GARROTED))
 			visible_message(span_warning("[src] struggles to break free from [L]'s grip!"), \
-						span_warning("I struggle against [L]'s grip![rchance]"), null, null, L)
+						span_warning("I struggle against [L]'s grip![rchance]"), null, null, L, blind_cue = "I hear someone struggling to break free!")
 		else
 			var/obj/item/inqarticles/garrote/gcord = L.get_active_held_item()
 			if(!gcord)
 				gcord = L.get_inactive_held_item()
 			visible_message(span_warning("[src] struggles to break free from [L]'s [gcord]!"), \
-						span_warning("I struggle against [L]'s [gcord]![rchance]"), null, null, L)
+						span_warning("I struggle against [L]'s [gcord]![rchance]"), null, null, L, blind_cue = "I hear someone struggling to break free!")
 		playsound(src.loc, 'sound/combat/grabstruggle.ogg', 50, TRUE, -1)
 		if(!HAS_TRAIT(src, TRAIT_GARROTED))
 			to_chat(pulledby, span_warning("[src] struggles against my grip!"))
 		return FALSE
 	if(!HAS_TRAIT(src, TRAIT_GARROTED))
 		visible_message(span_warning("[src] breaks free of [L]'s grip!"), \
-						span_notice("I break free of [L]'s grip!"), null, null, L)
+						span_notice("I break free of [L]'s grip!"), null, null, L, blind_cue = "I hear someone break free of a hold!")
 		to_chat(L, span_danger("[src] breaks free of my grip!"))
 	else
 		var/obj/item/inqarticles/garrote/gcord = L.get_active_held_item()
 		if(!gcord)
 			gcord = L.get_inactive_held_item()
 		visible_message(span_warning("[src] breaks free of [L]'s [gcord]!"), \
-						span_notice("I break free of [L]'s [gcord]!"), null, null, L)
+						span_notice("I break free of [L]'s [gcord]!"), null, null, L, blind_cue = "I hear someone break free of a hold!")
 		to_chat(L, span_danger("[src] breaks free from my [gcord]!"))
 	if(HAS_TRAIT(src, TRAIT_GARROTED))
 		var/obj/item/inqarticles/garrote/gcord = L.get_active_held_item()

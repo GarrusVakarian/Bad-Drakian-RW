@@ -201,10 +201,11 @@ GLOBAL_VAR_INIT(mobids, 1)
  * Vars:
  * * self_message (optional) is what the src mob sees e.g. "You do something!"
  * * blind_message (optional) is what blind people will hear e.g. "You hear something!"
+ * * blind_cue (optional) anonymous sound description for Blindness outside the perception circle.
  * * vision_distance (optional) define how many tiles away the message can be seen.
  * * ignored_mob (optional) doesn't show any message to a given mob if TRUE.
  */
-/atom/proc/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification, mob/emote_actor, mob/emote_target)
+/atom/proc/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification, mob/emote_actor, mob/emote_target, blind_cue)
 	var/turf/T = get_turf(src)
 	if(!T)
 		return
@@ -228,6 +229,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 		var/local_runechat = runechat_message
 		if(HAS_TRAIT(M, TRAIT_BLIND_SENSES))
 			if(SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE, src, T, &msg, &heard_message, emote_actor, emote_target, &local_runechat) & COMPONENT_PERCEIVE_HEARD_ONLY)
+				if(blind_cue && M.see_invisible >= invisibility)
+					heard_message = span_hear(blind_cue)
 				if(heard_message)
 					M.show_message(heard_message, MSG_AUDIBLE)
 				continue
@@ -242,7 +245,7 @@ GLOBAL_VAR_INIT(mobids, 1)
 		log_seen(src, null, hearers, (log_seen_msg ? log_seen_msg : message), log_seen)
 
 ///Adds the functionality to self_message.
-/mob/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification, mob/emote_actor, mob/emote_target)
+/mob/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification, mob/emote_actor, mob/emote_target, blind_cue)
 	. = ..()
 	if(self_message)
 		show_message(self_message, MSG_VISUAL, blind_message, MSG_AUDIBLE, notification = notification)
