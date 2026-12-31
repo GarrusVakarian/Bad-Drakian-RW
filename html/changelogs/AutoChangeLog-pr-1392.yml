@@ -1,0 +1,4 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Fixed Tame Beast sometimes failing to tame aggressive animals and grant Dendor objective credit."
