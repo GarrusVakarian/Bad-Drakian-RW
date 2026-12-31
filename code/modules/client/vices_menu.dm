@@ -917,7 +917,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	return !customization_traits_only && ispath(statpack_type, /datum/statpack)
 
 /datum/preferences/proc/frame_size_button()
-	return "<a class='btn btn-customize' href='byond://?src=\ref[src];choose_frame_size=1'>Frame Size: [effective_frame_size(frame_size, has_giant_virtue())]</a>"
+	return "<a class='btn btn-customize' href='byond://?src=\ref[src];choose_frame_size=1'>Frame Size: [frame_size]</a>"
 
 /datum/preferences/proc/customization_changed(mob/user, focus_vice = FALSE)
 	open_vices_menu(user, focus_vice)
@@ -2495,13 +2495,12 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		var/mob/editor = usr
 		var/editing_slot = default_slot
 		var/previous_size = frame_size
-		var/list/options = giant ? GLOB.frame_scales : list("Large", "Huge")
-		var/choice = tgui_input_list(editor, "Choose your frame size. This only changes your appearance.", "Frame Size", options, effective_frame_size(frame_size, giant))
+		var/choice = tgui_input_list(editor, "Choose your frame size. This only changes your appearance.", "Frame Size", GLOB.frame_scales, frame_size)
 		if(QDELETED(editor) || !owns_customization(editor) || editing_slot != default_slot || previous_size != frame_size)
 			return
 		if(giant != has_giant_virtue() || (!giant && !has_quirk(/datum/quirk/largeframe)))
 			return
-		if(!(choice in options) || choice == effective_frame_size(frame_size, giant))
+		if(!(choice in GLOB.frame_scales) || choice == frame_size)
 			return
 		save_to_history()
 		frame_size = choice
