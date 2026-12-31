@@ -73,7 +73,7 @@
 		party_down_since = null
 		return
 	for(var/mob/living/M as anything in party)
-		if(M.stat == CONSCIOUS && !M.mind?.has_antag_datum(/datum/antagonist/zombie))
+		if(WEAKREF(M) in standing_hunters)
 			party_down_since = null
 			return
 	if(isnull(party_down_since))
@@ -461,6 +461,21 @@
 		qdel(M)
 	goon_refs.Cut()
 
+/// Carbon update_stat() sets UNCONSCIOUS for ordinary sleep as well as injury.
+/// Only check the other causes when sleep is actually present.
+/datum/quest/kill/notorious_bounty/proc/sleeping_only(mob/living/M)
+	if(M.stat != UNCONSCIOUS || !M.IsSleeping())
+		return FALSE
+	if(M.IsUnconscious() || M.getOxyLoss() > 75 || HAS_TRAIT(M, TRAIT_DEATHCOMA))
+		return FALSE
+	if(M.InFullCritical() && !HAS_TRAIT(M, TRAIT_NOHARDCRIT))
+		return FALSE
+	if(M.InCritical() && !HAS_TRAIT(M, TRAIT_NOSOFTCRIT))
+		return FALSE
+	if((M.get_blood_volume() in -INFINITY to BLOOD_VOLUME_SURVIVE) && !HAS_TRAIT(M, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(M, TRAIT_NO_BLOODLOSS_EFFECTS))
+		return FALSE
+	return TRUE
+
 /// Rebuild from current members so leaving the fellowship also ends eligibility.
 /// A retreating hunter can fall outside the leash. Keep that casualty until the wipe resolves.
 /datum/quest/kill/notorious_bounty/proc/update_hunt_participants(mob/living/boss)
@@ -478,11 +493,14 @@
 		var/datum/weakref/hunter = WEAKREF(M)
 		var/last_seen = hunter_last_seen[hunter]
 		var/near_boss = (boss_turf && boss_turf.z == T.z && get_dist(T, boss_turf) <= NOTORIOUS_BOUNTY_ENGAGE_RANGE)
-		var/standing = (M.stat == CONSCIOUS && !M.mind?.has_antag_datum(/datum/antagonist/zombie))
+		var/asleep = sleeping_only(M)
+		if(asleep && isnull(last_seen))
+			continue
+		var/standing = ((M.stat == CONSCIOUS || asleep) && !M.mind?.has_antag_datum(/datum/antagonist/zombie))
 		var/just_fell = (!standing && (hunter in standing_hunters))
 		if(standing)
 			next_standing += hunter
-		if(near_boss && (standing || just_fell))
+		if(near_boss && !asleep && (standing || just_fell))
 			hunt_engaged = TRUE
 			last_seen = world.time
 		else if(standing && get_dist(T, leash_origin) <= NOTORIOUS_BOUNTY_LEASH_RANGE)
@@ -492,7 +510,9 @@
 		else if((standing || just_fell || !was_engaged) && world.time - last_seen > NOTORIOUS_BOUNTY_RETREAT_GRACE)
 			continue
 		next_seen[hunter] = last_seen
-		party += M
+		// A retreating survivor stops holding up the wipe before losing recovery eligibility.
+		if(!standing || world.time - last_seen < NOTORIOUS_BOUNTY_RETREAT_WIPE_DELAY)
+			party += M
 	hunter_last_seen = next_seen
 	standing_hunters = next_standing
 	return party
@@ -525,7 +545,7 @@
 	if(!hunt_engaged || !leash_origin)
 		return
 	for(var/mob/living/M as anything in update_hunt_participants(boss_ref?.resolve()))
-		if(QDELETED(M) || M.stat == CONSCIOUS)
+		if(QDELETED(M) || M.stat == CONSCIOUS || sleeping_only(M))
 			continue
 		// Acid pools inherit from lava. Do not pull hunters out of containers.
 		if(istype(M.loc, /turf/open/water) || istype(M.loc, /turf/open/lava))
