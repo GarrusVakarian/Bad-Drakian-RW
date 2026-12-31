@@ -1,3 +1,10 @@
+/// Render one plain-text passage with the same limited emphasis as spoken messages.
+/proc/format_announcement_speech(text)
+	// The parser restores dollar-prefixed placeholders even in speech mode.
+	var/encoded_text = replacetext(html_encode(text), "$", "&#36;")
+	var/formatted_text = parsemarkdown_basic(encoded_text, limited = TRUE, barebones = TRUE)
+	return "<span style='font-weight: normal'>[formatted_text]</span>"
+
 /proc/priority_announce(text, title = "", sound, type , mob/living/sender = null, mob/living/receiver = null, strip_html = TRUE, text_color = null, sound_volume = 100, speech_markdown = FALSE)
 	if(!text)
 		return
@@ -10,11 +17,8 @@
 	// strip_html defaults TRUE (legacy behavior). Charter broadcasts that carry long,
 	// intentionally-formatted bodies pass FALSE so they aren't truncated at MAX_MESSAGE_LEN.
 	if(speech_markdown)
-		var/encoded_text = html_encode(STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN))
-		// The parser restores dollar-prefixed placeholders even in speech mode.
-		encoded_text = replacetext(encoded_text, "$", "&#36;")
-		var/formatted_text = parsemarkdown_basic(encoded_text, limited = TRUE, barebones = TRUE)
-		announcement += "<br><span class='alert'[color_style]><span style='font-weight: normal'>[formatted_text]</span></span>"
+		var/formatted_text = format_announcement_speech(STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN))
+		announcement += "<br><span class='alert'[color_style]>[formatted_text]</span>"
 	else if(strip_html)
 		announcement += "<br><span class='alert'[color_style]>[STRIP_HTML_SIMPLE(text, MAX_MESSAGE_LEN)]</span>"
 	else
