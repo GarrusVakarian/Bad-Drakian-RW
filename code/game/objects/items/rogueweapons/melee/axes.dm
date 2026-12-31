@@ -277,7 +277,6 @@
 	grid_height = 96
 	throwforce = 32 //You ever had an axe thrown at you?
 	throw_speed = 4 //not as lightweight as a hurlbat - reduced range.
-	armor_penetration = 100 // The tomahawk bypasses armor only when thrown.
 	embedding = list("embedded_pain_multiplier" = 3, "embed_chance" = 40, "embedded_fall_chance" = 30) //high chance at embed, high chance to fall out on its own.
 	is_tool = TRUE//here instead of on stoneaxe so we dont permit battleaxes to be used as tools.
 
@@ -514,6 +513,9 @@
 	is_tool = FALSE
 	is_silver = TRUE
 	resistance_flags = FIRE_PROOF
+
+/obj/item/rogueweapon/stoneaxe/handaxe/psy/get_throw_armor_penetration()
+	return 100
 
 /obj/item/rogueweapon/stoneaxe/handaxe/psy/ComponentInitialize()
 	AddComponent(\
