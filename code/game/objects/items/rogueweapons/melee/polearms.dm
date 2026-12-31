@@ -1077,6 +1077,8 @@
 					)
 
 /obj/item/rogueweapon/halberd
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 	force = 15
 	force_wielded = 30
 	possible_item_intents = list(SPEAR_THRUST_1H, SPEAR_BASH)
