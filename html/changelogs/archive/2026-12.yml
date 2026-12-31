@@ -2271,6 +2271,9 @@
   - bugfix: Construct and Doll conduit damage now slows movement for 39 seconds or
       until the last integrity wound is repaired, whichever comes first.
 2026-12-31:
+  GarrusVakarian:
+  - rscadd: Added potions that let you shrink and grow. These are included in the
+      body shaper quirk.
   _Rarity:
   - bugfix: Fixed Tame Beast sometimes failing to tame aggressive animals and grant
       Dendor objective credit.
