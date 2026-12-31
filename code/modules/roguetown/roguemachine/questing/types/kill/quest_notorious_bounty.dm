@@ -16,6 +16,10 @@
 	var/boss_paid = FALSE
 	var/hunt_tick_id
 	var/party_down_since
+	/// Weak hunter references mapped to the last time they were present and conscious.
+	var/list/hunter_last_seen = list()
+	/// Recognize hunters who close in and fall between ticks, but not corpses carried to the boss.
+	var/list/standing_hunters = list()
 
 /datum/quest/kill/notorious_bounty/Destroy()
 	stop_hunt_tick()
@@ -33,6 +37,7 @@
 	if(complete || failed || hunt_tick_id)
 		return
 	. = ..()
+	update_hunt_participants(boss_ref?.resolve())
 	hunt_tick_id = addtimer(CALLBACK(src, PROC_REF(hunt_tick)), NOTORIOUS_BOUNTY_HUNT_TICK, TIMER_STOPPABLE | TIMER_LOOP)
 
 /datum/quest/kill/notorious_bounty/fail_hunt(message)
@@ -58,14 +63,12 @@
 	if(!QDELETED(boss) && boss.client)
 		leash_boss()
 	refresh_hunter_marks()
-	check_hunt_engaged(boss)
-	check_party_wipe()
+	check_party_wipe(update_hunt_participants(boss))
 
-/datum/quest/kill/notorious_bounty/proc/check_party_wipe()
+/datum/quest/kill/notorious_bounty/proc/check_party_wipe(list/party)
 	// Do not fail a party that falls unconscious elsewhere before reaching the encounter.
 	if(!hunt_engaged)
 		return
-	var/list/party = get_hunting_party()
 	if(!length(party))
 		party_down_since = null
 		return
@@ -348,7 +351,7 @@
 	var/turf/boss_turf = get_turf(boss)
 	var/mob/living/bearer = quest_receiver_reference?.resolve()
 	message_admins("[key_name_admin(boss)] has taken over notorious bounty '[boss_name]' at [ADMIN_COORDJMP(boss_turf)] ([region]), on a writ signed by [bearer ? key_name_admin(bearer) : "an unknown hunter"].")
-	check_hunt_engaged(boss)
+	update_hunt_participants(boss)
 
 /datum/quest/kill/notorious_bounty/proc/leash_boss()
 	var/mob/living/boss = boss_ref?.resolve()
@@ -458,38 +461,94 @@
 		qdel(M)
 	goon_refs.Cut()
 
-/datum/quest/kill/notorious_bounty/proc/check_hunt_engaged(mob/living/boss)
-	if(hunt_engaged || QDELETED(boss))
-		return
+/// Rebuild from current members so leaving the fellowship also ends eligibility.
+/// A retreating hunter can fall outside the leash. Keep that casualty until the wipe resolves.
+/datum/quest/kill/notorious_bounty/proc/update_hunt_participants(mob/living/boss)
+	var/list/party = list()
+	if(!leash_origin)
+		return party
 	var/turf/boss_turf = get_turf(boss)
-	if(!boss_turf)
-		return
+	var/list/next_seen = list()
+	var/list/next_standing = list()
+	var/was_engaged = hunt_engaged
 	for(var/mob/living/M as anything in get_hunting_party())
-		var/turf/hunter_turf = get_turf(M)
-		if(!hunter_turf || hunter_turf.z != boss_turf.z)
+		var/turf/T = get_turf(M)
+		if(!T || T.z != leash_origin.z)
 			continue
-		if(get_dist(hunter_turf, boss_turf) > NOTORIOUS_BOUNTY_ENGAGE_RANGE)
+		var/datum/weakref/hunter = WEAKREF(M)
+		var/last_seen = hunter_last_seen[hunter]
+		var/near_boss = (boss_turf && boss_turf.z == T.z && get_dist(T, boss_turf) <= NOTORIOUS_BOUNTY_ENGAGE_RANGE)
+		var/standing = (M.stat == CONSCIOUS && !M.mind?.has_antag_datum(/datum/antagonist/zombie))
+		var/just_fell = (!standing && (hunter in standing_hunters))
+		if(standing)
+			next_standing += hunter
+		if(near_boss && (standing || just_fell))
+			hunt_engaged = TRUE
+			last_seen = world.time
+		else if(standing && get_dist(T, leash_origin) <= NOTORIOUS_BOUNTY_LEASH_RANGE)
+			last_seen = world.time
+		else if(isnull(last_seen))
 			continue
-		hunt_engaged = TRUE
-		return
+		else if((standing || just_fell || !was_engaged) && world.time - last_seen > NOTORIOUS_BOUNTY_RETREAT_GRACE)
+			continue
+		next_seen[hunter] = last_seen
+		party += M
+	hunter_last_seen = next_seen
+	standing_hunters = next_standing
+	return party
+
+/// Only cross connected hazardous tiles. Never jump a wall, door or gap to reach dry land.
+/datum/quest/kill/notorious_bounty/proc/find_rescue_floor(turf/start)
+	var/list/frontier = list(start)
+	var/list/visited = list(start)
+	for(var/distance in 1 to NOTORIOUS_BOUNTY_RESCUE_RANGE)
+		var/list/next = list()
+		for(var/turf/T as anything in frontier)
+			for(var/direction in GLOB.cardinals)
+				var/turf/candidate = get_step(T, direction)
+				if(!candidate || (candidate in visited))
+					continue
+				visited += candidate
+				if(is_blocked_turf(candidate, exclude_mobs = TRUE))
+					continue
+				if(isfloorturf(candidate))
+					if((locate(/obj/effect/hotspot) in candidate) || (locate(/obj/structure/trap) in candidate) || (locate(/obj/item/restraints/legcuffs/beartrap) in candidate))
+						continue
+					return candidate
+				if(istype(candidate, /turf/open/water) || istype(candidate, /turf/open/lava))
+					next += candidate
+		if(!length(next))
+			break
+		frontier = next
 
 /datum/quest/kill/notorious_bounty/proc/succour_fallen_hunters()
 	if(!hunt_engaged || !leash_origin)
 		return
-	for(var/mob/living/M as anything in get_hunting_party())
+	for(var/mob/living/M as anything in update_hunt_participants(boss_ref?.resolve()))
 		if(QDELETED(M) || M.stat == CONSCIOUS)
 			continue
-		var/turf/hunter_turf = get_turf(M)
-		if(!hunter_turf || hunter_turf.z != leash_origin.z)
-			continue
-		if(get_dist(hunter_turf, leash_origin) > NOTORIOUS_BOUNTY_LEASH_RANGE)
-			continue
-		if(M.stat == DEAD)
+		// Acid pools inherit from lava. Do not pull hunters out of containers.
+		if(istype(M.loc, /turf/open/water) || istype(M.loc, /turf/open/lava))
+			var/turf/dry = find_rescue_floor(M.loc)
+			if(dry && !M.buckled)
+				M.forceMove(dry)
+			if(QDELETED(M))
+				continue
+			if(!dry || M.loc != dry)
+				log_game("Notorious bounty [boss_name]: no safe landing for [key_name(M)] at [AREACOORD(M)]. Attempting recovery in place.")
+		var/was_dead = (M.stat == DEAD)
+		if(was_dead)
 			M.revive(full_heal = TRUE, admin_revive = TRUE)
-			to_chat(M, span_boldnotice("The writ spends the last of its magicka dragging you back from Necra's door. You draw breath again."))
+		else
+			M.fully_heal()
+		if(QDELETED(M) || M.stat != CONSCIOUS)
+			message_admins("Notorious bounty [boss_name]: recovery failed for [key_name_admin(M)].")
+			log_game("Notorious bounty [boss_name]: recovery failed for [key_name(M)].")
 			continue
-		M.fully_heal()
-		to_chat(M, span_boldnotice("The writ spends the last of its magicka keeping you breathing. You come to."))
+		if(was_dead)
+			to_chat(M, span_boldnotice("The writ spends the last of its magicka dragging you back from Necra's door. You draw breath again."))
+		else
+			to_chat(M, span_boldnotice("The writ spends the last of its magicka keeping you breathing. You come to."))
 
 /datum/quest/kill/notorious_bounty/proc/grant_darkvision(mob/living/M)
 	if(QDELETED(M))
