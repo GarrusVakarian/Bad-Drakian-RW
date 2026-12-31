@@ -2270,3 +2270,7 @@
       Wielder's off-hand strike, stamina cost or cooldown.
   - bugfix: Construct and Doll conduit damage now slows movement for 39 seconds or
       until the last integrity wound is repaired, whichever comes first.
+2026-12-31:
+  mypingishuge:
+  - rscadd: Added Inari (Layered Alt), a hairstyle with softer shading around the
+      ponytail.
