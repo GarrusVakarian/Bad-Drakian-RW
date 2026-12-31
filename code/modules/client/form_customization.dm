@@ -375,6 +375,7 @@
 
 /datum/preferences/form_customization/dragon/New(datum/preferences/account_preferences)
 	..()
+	dragon_colors = default_dragon_colors()
 	// Older Dragon characters used the ordinary slot's statpack. Use it as the initial pick.
 	var/legacy_statpack = account_preferences?.statpack?.type
 	if(customization_allows_statpack(legacy_statpack))
@@ -382,6 +383,10 @@
 
 /datum/preferences/form_customization/dragon/load_form_profile(savefile/file)
 	..()
+	var/list/saved_colors
+	file["dragon_colors"] >> saved_colors
+	dragon_colors = normalize_dragon_colors(saved_colors)
+	pending_colors = null
 	file["flavortext"] >> dragon_flavortext
 	file["ooc_notes"] >> dragon_ooc_notes
 	if(!istext(dragon_flavortext))
@@ -391,6 +396,7 @@
 
 /datum/preferences/form_customization/dragon/save_form_profile(savefile/file)
 	..()
+	WRITE_FILE(file["dragon_colors"], dragon_colors)
 	if(!champion_profile)
 		WRITE_FILE(file["flavortext"], dragon_flavortext)
 		WRITE_FILE(file["ooc_notes"], dragon_ooc_notes)

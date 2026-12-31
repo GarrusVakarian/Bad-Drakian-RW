@@ -18,6 +18,8 @@
 	id = "dragon"
 	custom_rotation_icon = TRUE
 	custom_base_icon = "dragon"
+	/// Keep the finished sprite on this form, independent of future preference edits.
+	var/icon/colored_sprite
 	// The head sits below substantial transparent padding in this 96x96 sprite.
 	credits_portrait_crop = list(25, 11, 72, 58)
 	species_traits = list(NO_UNDERWEAR, NO_ORGAN_FEATURES, NO_BODYPART_FEATURES)
@@ -78,9 +80,16 @@
 		/datum/language/draconic,
 	)
 
+/datum/species/dragon/proc/set_dragon_colors(list/colors)
+	if(colors.Join() == default_dragon_colors().Join())
+		colored_sprite = null
+		return
+	var/datum/dragon_palette/palette = new(colors)
+	colored_sprite = palette.build_sprite()
+
 /datum/species/dragon/regenerate_icons(mob/living/carbon/human/H)
 	var/static/list/dragon_base_intents = list(INTENT_HELP, INTENT_DISARM, INTENT_GRAB)
-	H.icon = 'icons/roguetown/mob/monster/player_dragon.dmi'
+	H.icon = colored_sprite || 'icons/roguetown/mob/monster/player_dragon.dmi'
 	H.base_intents = dragon_base_intents
 	var/list/mark_overlays = list()
 	for(var/mutable_appearance/marking as anything in H.overlays)
@@ -106,6 +115,9 @@
 	RegisterSignal(C, COMSIG_MOB_SAY, PROC_REF(handle_speech))
 	C.ambushable = FALSE
 	var/mob/living/carbon/human/H = C
+	if(pref_load)
+		var/datum/preferences/form_customization/dragon/form = pref_load.get_form_customization(/datum/preferences/form_customization/dragon)
+		set_dragon_colors(form.dragon_colors)
 	H.reset_dragon_sprite_scale()
 	C.icon_state = get_custom_posture_icon(C.lying)
 	C.base_pixel_x = -32
