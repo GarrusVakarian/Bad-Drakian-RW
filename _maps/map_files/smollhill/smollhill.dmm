@@ -43728,6 +43728,13 @@
 	},
 /turf/open/transparent/openspace,
 /area/rogue/outdoors/town/grove)
+"txN" = (
+/obj/structure/mineral_door/wood/deadbolt{
+	dir = 4;
+	locked = 1
+	},
+/turf/open/floor/rogue/wood,
+/area/rogue/indoors)
 "txU" = (
 /obj/structure/fluff/clock{
 	pixel_x = 32;
@@ -258536,7 +258543,7 @@ xlA
 hRj
 ryI
 nqU
-xOH
+txN
 nqU
 ryI
 xwf

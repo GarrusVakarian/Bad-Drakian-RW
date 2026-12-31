@@ -35318,6 +35318,12 @@
 	},
 /turf/open/floor/rogue/blocks,
 /area/rogue/indoors/town/dwarfin/rockhill)
+"hcZ" = (
+/obj/structure/mineral_door/wood/deadbolt{
+	locked = 1
+	},
+/turf/open/floor/rogue/dirt/road,
+/area/rogue/indoors)
 "hda" = (
 /turf/closed/mineral/random/rogue,
 /area/rogue/indoors/town)
@@ -84346,6 +84352,13 @@
 /turf/open/floor/rogue/deserttile{
 	icon_state = "tiledrab2"
 	},
+/area/rogue/indoors)
+"rjj" = (
+/obj/structure/mineral_door/wood/deadbolt{
+	dir = 4;
+	locked = 1
+	},
+/turf/open/floor/rogue/wood,
 /area/rogue/indoors)
 "rjq" = (
 /obj/machinery/light/rogue/torchholder{
@@ -299828,7 +299841,7 @@ sjP
 fxx
 sjP
 sjP
-wjE
+hcZ
 hHF
 fVz
 tpK
@@ -410423,7 +410436,7 @@ xlA
 hRj
 ryI
 nqU
-xOH
+rjj
 nqU
 ryI
 xwf
