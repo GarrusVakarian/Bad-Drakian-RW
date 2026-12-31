@@ -1488,6 +1488,15 @@
 /mob/living/proc/looks_dead()
 	return stat == DEAD || HAS_TRAIT(src, TRAIT_FAKEDEATH)
 
+/mob/living/proc/revival_blocked_by_dnr(mob/user)
+	if(!HAS_TRAIT(src, TRAIT_DNR))
+		return FALSE
+	if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+		to_chat(user, span_danger("Their soul is bound to a profane dagger. The binds must be shattered first."))
+	else
+		to_chat(user, span_danger("None of the divine have them. Their only chance is spent. Where did they go?"))
+	return TRUE
+
 /mob/living/proc/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE, allow_inactive_mind = FALSE)
 	if(src == user)
 		return FALSE
@@ -1499,11 +1508,7 @@
 	if(!mind.active && !allow_inactive_mind)
 		to_chat(user, span_warning("They are unresponsive to my attempts. For now."))
 		return FALSE
-	if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
-		to_chat(user, span_danger("Their soul is bound to a profane dagger. The binds must be shattered first."))
-		return FALSE
-	if(HAS_TRAIT(src, TRAIT_DNR))
-		to_chat(user, span_danger("None of the divine have them. Their only chance is spent. Where did they go?"))
+	if(revival_blocked_by_dnr(user))
 		return FALSE
 	if(HAS_TRAIT(src, TRAIT_NECRAS_VOW))
 		to_chat(user, span_warning("This one has pledged themselves whole to Necra. They are Hers."))
@@ -1550,6 +1555,9 @@
 	GLOB.dead_mob_list -= src
 	GLOB.alive_mob_list += src
 	stat = new_stat
+	if(ishuman(src))
+		remove_verb(src, /mob/proc/set_dnr)
+		REMOVE_TRAIT(src, TRAIT_DNR, TRAIT_SOURCE_POST_DEATH_DNR)
 	updatehealth() //then we check if the mob should wake up.
 	update_mobility()
 	update_sight()

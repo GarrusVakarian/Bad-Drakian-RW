@@ -24,6 +24,7 @@
 #define ASSASSIN_MARK_PUNISHMENT "Marked for Punishment"
 #define ASSASSIN_MARK_DEATH "Marked for Death"
 #define TRAIT_SOURCE_PROFANE_DAGGER "profane_dagger"
+#define TRAIT_SOURCE_POST_DEATH_DNR "post_death_dnr"
 #define TRAIT_GNOLL_HUNTED "Marked by Gnolls"
 #define TRAIT_EMPATH "Empath"
 /// Royal Taster councillor and Seneschal. Tasting anything that holds a poison gives a warning.

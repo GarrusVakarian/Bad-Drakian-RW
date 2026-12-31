@@ -153,6 +153,9 @@
 
 	. = ..()
 
+	if(!gibbed && stat == DEAD && corpse_player_ckey)
+		add_verb(src, /mob/proc/set_dnr)
+
 	if(stat == DEAD && mode != NPC_AI_OFF && (target || pathfinding_target))
 		end_npc_pursuit()
 		if(mode == NPC_AI_HUNT || mode == NPC_AI_FLEE)

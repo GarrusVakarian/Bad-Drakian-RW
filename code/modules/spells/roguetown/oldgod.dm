@@ -373,6 +373,9 @@
 		if(!confirm_absolution(user, patient))
 			revert_cast(user)
 			return FALSE
+		if(!ooze && (QDELETED(patient) || patient.revival_blocked_by_dnr(user)))
+			revert_cast(user)
+			return FALSE
 		if(H != patient)
 			// Both prompts can yield; the blob may already have recovered or disappeared.
 			if(QDELETED(user) || user.stat == DEAD || QDELETED(ooze) || !ooze.revive_patient(targets))
