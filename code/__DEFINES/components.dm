@@ -543,8 +543,8 @@
 	#define COMPONENT_HIDE_HOVER_NAME (1<<0)					//shows no name tooltip for the hovered atom
 #define COMSIG_MOB_PERCEIVE_NAME "mob_perceive_name"				//from /mob/living/carbon/human/get_mouseover_data(), on the viewer: (atom/target, name_pointer)
 	#define COMPONENT_NAME_PERCEIVED (1<<0)						//the viewer knows the target by the name written to name_pointer, with no colour or role to give them away
-#define COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE "mob_perceive_visible_message"	//from base of /atom/proc/visible_message(), on each viewer: (atom/source, turf/source_turf, message_pointer, blind_message_pointer)
+#define COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE "mob_perceive_visible_message"	//from base of /atom/proc/visible_message(), on each viewer: (atom/source, turf/source_turf, message_pointer, blind_message_pointer, mob/emote_actor, mob/emote_target, runechat_pointer)
 	#define COMPONENT_PERCEIVE_HEARD_ONLY (1<<0)				//the viewer only gets the blind message, as a sound
-#define COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE "mob_perceive_audible_message"	//from base of /atom/proc/audible_message(), on each listener: (atom/source, message_pointer)
+#define COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE "mob_perceive_audible_message"	//from base of /atom/proc/audible_message(), on each listener: (atom/source, message_pointer, mob/emote_actor, mob/emote_target, runechat_pointer)
 #define COMSIG_MOVABLE_PERCEIVE_SPEAKER_NAME "movable_perceive_speaker_name"	//from /atom/movable/proc/compose_message(), on the listener: (atom/movable/speaker, radio_freq, name_pointer, alt_name)
 #define COMSIG_MOB_SENSE_ECHOES "mob_sense_echoes"				//from /proc/broadcast_blind_echoes() and anything that outlines what it touched: (list/echoes)

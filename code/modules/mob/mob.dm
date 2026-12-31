@@ -204,7 +204,7 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * vision_distance (optional) define how many tiles away the message can be seen.
  * * ignored_mob (optional) doesn't show any message to a given mob if TRUE.
  */
-/atom/proc/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification)
+/atom/proc/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification, mob/emote_actor, mob/emote_target)
 	var/turf/T = get_turf(src)
 	if(!T)
 		return
@@ -225,22 +225,24 @@ GLOBAL_VAR_INIT(mobids, 1)
 		//This entire if/else chain could be in two lines but isn't for readibilties sake.
 		var/msg = message
 		var/heard_message = blind_message
-		if(HAS_TRAIT(M, TRAIT_BLIND_SENSES) && (SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE, src, T, &msg, &heard_message) & COMPONENT_PERCEIVE_HEARD_ONLY))
-			if(heard_message)
-				M.show_message(heard_message, MSG_AUDIBLE)
-			continue
+		var/local_runechat = runechat_message
+		if(HAS_TRAIT(M, TRAIT_BLIND_SENSES))
+			if(SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE, src, T, &msg, &heard_message, emote_actor, emote_target, &local_runechat) & COMPONENT_PERCEIVE_HEARD_ONLY)
+				if(heard_message)
+					M.show_message(heard_message, MSG_AUDIBLE)
+				continue
 		if(M.see_invisible < invisibility)//if src is invisible to M
 			msg = heard_message
 		if(!msg)
 			continue
 		M.show_message(msg, MSG_VISUAL, heard_message, MSG_AUDIBLE, notification = (notification && M.see_invisible >= invisibility) ? notification : null)
-		if(runechat_message && M.can_see_runechat(src) && M.can_hear())
-			M.create_chat_message(src, raw_message = runechat_message, spans = list("emote"))
+		if(local_runechat && M.can_see_runechat(src) && M.can_hear())
+			M.create_chat_message(src, raw_message = local_runechat, spans = list("emote"))
 	if(log_seen)
 		log_seen(src, null, hearers, (log_seen_msg ? log_seen_msg : message), log_seen)
 
 ///Adds the functionality to self_message.
-/mob/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification)
+/mob/visible_message(message, self_message, blind_message, vision_distance = DEFAULT_MESSAGE_RANGE, list/ignored_mobs, runechat_message = null, log_seen = NONE, log_seen_msg = null, sound/notification, mob/emote_actor, mob/emote_target)
 	. = ..()
 	if(self_message)
 		show_message(self_message, MSG_VISUAL, blind_message, MSG_AUDIBLE, notification = notification)
@@ -255,7 +257,7 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * deaf_message (optional) is what deaf people will see.
  * * hearing_distance (optional) is the range, how many tiles away the message can be heard.
  */
-/atom/proc/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, allow_unconscious = FALSE)
+/atom/proc/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, allow_unconscious = FALSE, mob/emote_actor, mob/emote_target)
 	var/list/hearers = get_local_message_hearers(hearing_distance)
 	if(!islist(ignored_mobs))
 		ignored_mobs = list(ignored_mobs)
@@ -264,11 +266,12 @@ GLOBAL_VAR_INIT(mobids, 1)
 		hearers -= src
 	for(var/mob/M in hearers)
 		var/heard_message = message
+		var/local_runechat = runechat_message
 		if(HAS_TRAIT(M, TRAIT_BLIND_SENSES))
-			SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE, src, &heard_message)
+			SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE, src, &heard_message, emote_actor, emote_target, &local_runechat)
 		M.show_message(heard_message, MSG_AUDIBLE, deaf_message, MSG_VISUAL, allow_unconscious = allow_unconscious)
-		if(runechat_message && M.can_see_runechat(src) && M.can_hear())
-			M.create_chat_message(src, raw_message = runechat_message, spans = list("emote"))
+		if(local_runechat && M.can_see_runechat(src) && M.can_hear())
+			M.create_chat_message(src, raw_message = local_runechat, spans = list("emote"))
 	if(log_seen)
 		log_seen(src, null, hearers, (log_seen_msg ? log_seen_msg : message), log_seen)
 
@@ -344,8 +347,8 @@ GLOBAL_VAR_INIT(mobids, 1)
  * * deaf_message (optional) is what deaf people will see.
  * * hearing_distance (optional) is the range, how many tiles away the message can be heard.
  */
-/mob/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, allow_unconscious = FALSE)
-	. = ..(message, deaf_message, hearing_distance, self_message, runechat_message, log_seen, log_seen_msg, ignored_mobs, allow_unconscious)
+/mob/audible_message(message, deaf_message, hearing_distance = DEFAULT_MESSAGE_RANGE, self_message, runechat_message = null, log_seen = NONE, log_seen_msg = null, list/ignored_mobs, allow_unconscious = FALSE, mob/emote_actor, mob/emote_target)
+	. = ..(message, deaf_message, hearing_distance, self_message, runechat_message, log_seen, log_seen_msg, ignored_mobs, allow_unconscious, emote_actor, emote_target)
 	if(self_message)
 		show_message(self_message, MSG_AUDIBLE, deaf_message, MSG_VISUAL, allow_unconscious = allow_unconscious)
 
