@@ -2694,6 +2694,8 @@
 	update_cone_show()
 	update_transform()
 	lying_prev = lying
+	if(!previous_lying && lying && isseelie(src) && !buckled && haswings(src))
+		check_ground_traps()
 
 	// The grabber's field of view contains a copy of the pulled mob's pose.
 	var/mob/living/puller = pulledby

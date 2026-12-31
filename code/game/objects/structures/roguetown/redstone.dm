@@ -243,6 +243,8 @@ GLOBAL_LIST_EMPTY(redstone_objs)
 	redstone_structure = TRUE
 
 /obj/structure/pressure_plate/Crossed(atom/movable/AM)
+	if(isliving(AM) && AM.above_ground_traps())
+		return
 	. = ..()
 	if(!anchored)
 		return
