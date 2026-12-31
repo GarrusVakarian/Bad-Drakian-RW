@@ -3061,6 +3061,7 @@
 		visible_message(span_info("[src] looks up."))
 	var/turf/ceiling = get_step_multiz(src, UP)
 	var/turf/own_turf = get_turf(src)
+	report_active_flares(own_turf)
 	var/datum/controller/subsystem/ParticleWeather/PW = SSParticleWeather //used so we can see what's the weather outside
 	if(!ceiling) //We are at the highest z-level.
 		if(own_turf.can_see_sky())
