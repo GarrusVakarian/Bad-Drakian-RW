@@ -445,6 +445,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/hypnotic_gaze_style = "Hypnotext"
 	var/hypnotic_presence_text = "There is something strangely compelling about their presence."
 	var/hypnotic_presence_style = "Hypnotext"
+	var/frame_size = "Large"
 	var/milk_production_size = LARGE_BREASTS_SIZE
 	var/bite_venom_choice = "Lamia Venom"
 	var/breast_milk_choice = "Regular Milk"

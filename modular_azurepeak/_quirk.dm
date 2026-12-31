@@ -19,10 +19,10 @@ GLOBAL_LIST_INIT(quirks, init_subtypes_assoc(/datum/quirk))
 	var/cost = get_point_cost(preferences)
 	return "[cost] Q-Point[cost == 1 ? "" : "s"]"
 
-/proc/apply_quirk(mob/living/carbon/human/recipient, datum/quirk/quirk_type)
+/proc/apply_quirk(mob/living/carbon/human/recipient, datum/quirk/quirk_type, datum/preferences/customization)
 	if(!quirk_type || istype(quirk_type, /datum/quirk/none))
 		return FALSE
-	var/applied = quirk_type.apply_generic_effects(recipient)
+	var/applied = quirk_type.apply_generic_effects(recipient, customization)
 	if(applied)
 		record_featured_object_stat(FEATURED_STATS_QUIRKS, quirk_type.name)
 	return applied

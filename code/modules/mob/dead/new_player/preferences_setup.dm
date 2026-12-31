@@ -72,7 +72,7 @@
 
 /datum/preferences/proc/get_preview_customization_scale()
 	if(istype(virtue, /datum/virtue/size/giant) || (istype(statpack, /datum/statpack/wildcard/virtuous) && istype(virtuetwo, /datum/virtue/size/giant)) || has_quirk(/datum/quirk/largeframe))
-		return 1.25
+		return GLOB.frame_scales[frame_size]
 	return 1
 
 /// Selection changes, presets and undo/redo all return through the customization menu.

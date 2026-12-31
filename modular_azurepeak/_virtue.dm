@@ -10,12 +10,12 @@ GLOBAL_LIST_INIT(virtues, init_subtypes_assoc(/datum/virtue))
 	/// pickers via unlisted, and flagged here so the menu can tell the player to re-pick.
 	var/retired = FALSE
 
-/proc/apply_virtue(mob/living/carbon/human/recipient, datum/virtue/virtue_type)
+/proc/apply_virtue(mob/living/carbon/human/recipient, datum/virtue/virtue_type, datum/preferences/customization)
 	if(!virtue_type.prosthetics_fit_character(recipient))
 		return
 	if (!virtue_type.check_triumphs(recipient))
 		return
-	virtue_type.apply_generic_effects(recipient)
+	virtue_type.apply_generic_effects(recipient, customization)
 	if(!istype(virtue_type, /datum/virtue/background))
 		record_featured_object_stat(FEATURED_STATS_VIRTUES, virtue_type.name)
 
