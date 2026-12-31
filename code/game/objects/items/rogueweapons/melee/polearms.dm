@@ -913,6 +913,8 @@
 	smeltresult = null
 
 /obj/item/rogueweapon/fishspear
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 	force = 20
 	possible_item_intents = list(SPEAR_THRUST_1H, SPEAR_BASH, SPEAR_CAST) //bash is for nonlethal takedowns, only targets limbs
 	name = "fishing spear"

@@ -463,6 +463,8 @@
 	return
 
 /obj/item/rogueweapon/scythe
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 	force = 15
 	force_wielded = 25
 	possible_item_intents = list(SPEAR_BASH)
@@ -535,6 +537,7 @@
 
 
 /obj/item/rogueweapon/pick/militia
+	twirly = SKILL_LEVEL_EXPERT
 	name = "militia warpick"
 	desc = "At the end of the dae, a knight's bascinet isn't much different than a particularly large stone. After all, both tend to rupture with sobering ease when introduced to a sharpened pickend."
 	force = 20
