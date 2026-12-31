@@ -651,10 +651,42 @@
 	icon_state = "windyscarf"
 	item_state = "windyscarf"
 
+/obj/item/clothing/head/roguetown/scarf/windy/get_headwear_mmb_hint()
+	return "Middle-click the worn scarf to tuck it beneath your hair, muzzle and horns or restore its usual position."
+
+/obj/item/clothing/head/roguetown/scarf/windy/MiddleClick(mob/user)
+	if(!ishuman(user) || loc != user)
+		return
+	var/mob/living/carbon/human/wearer = user
+	if(wearer.head != src && wearer.mouth != src && wearer.wear_mask != src && wearer.wear_neck != src)
+		return
+	toggle_scarf_layer(wearer)
+	return TRUE
+
 /obj/item/clothing/head/roguetown/scarf/AltRightClick(mob/user)
 	. = ..()
 	if(. || loc != user)
 		return
+	toggle_scarf_layer(user)
+
+/obj/item/clothing/head/roguetown/scarf/windy/toggle_scarf_layer(mob/user)
+	if(!ishuman(user))
+		return
+	var/mob/living/carbon/human/wearer = user
+	// Ordinary snouts and the base of ears sit below the usual under-hair layer.
+	var/tucked = alternate_worn_layer == initial(alternate_worn_layer)
+	alternate_worn_layer = tucked ? BODY_ADJ_LAYER + 0.5 : initial(alternate_worn_layer)
+	to_chat(wearer, span_info(tucked ? "I tuck \the [src] beneath my features." : "I return \the [src] to its usual position."))
+	if(wearer.head == src)
+		wearer.update_inv_head()
+	else if(wearer.mouth == src)
+		wearer.update_inv_mouth()
+	else if(wearer.wear_mask == src)
+		wearer.update_inv_wear_mask()
+	else if(wearer.wear_neck == src)
+		wearer.update_inv_neck()
+
+/obj/item/clothing/head/roguetown/scarf/proc/toggle_scarf_layer(mob/user)
 	overarmor = !overarmor
 	to_chat(user, span_info("I [overarmor ? "wear \the [src] under my hair" : "wear \the [src] over my hair"]."))
 	if(overarmor)
