@@ -220,15 +220,19 @@ GLOBAL_VAR_INIT(mobids, 1)
 	hearers -= ignored_mobs
 	if(self_message)
 		hearers -= src
+	// Only anonymous descriptions are shared for this send. Recognition is per viewer.
+	var/list/emote_looks
 	for(var/mob/M in hearers)
 		if(!M.client)
 			continue
 		//This entire if/else chain could be in two lines but isn't for readibilties sake.
 		var/msg = message
 		var/heard_message = blind_message
-		var/local_runechat = runechat_message
+		var/anonymous_target = null
 		if(HAS_TRAIT(M, TRAIT_BLIND_SENSES))
-			if(SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE, src, T, &msg, &heard_message, emote_actor, emote_target, &local_runechat) & COMPONENT_PERCEIVE_HEARD_ONLY)
+			if(emote_actor && !emote_looks)
+				emote_looks = list()
+			if(SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_VISIBLE_MESSAGE, src, T, &msg, &heard_message, emote_actor, emote_target, &anonymous_target, emote_looks) & COMPONENT_PERCEIVE_HEARD_ONLY)
 				if(blind_cue && M.see_invisible >= invisibility)
 					heard_message = span_hear(blind_cue)
 				if(heard_message)
@@ -239,8 +243,8 @@ GLOBAL_VAR_INIT(mobids, 1)
 		if(!msg)
 			continue
 		M.show_message(msg, MSG_VISUAL, heard_message, MSG_AUDIBLE, notification = (notification && M.see_invisible >= invisibility) ? notification : null)
-		if(local_runechat && M.can_see_runechat(src) && M.can_hear())
-			M.create_chat_message(src, raw_message = local_runechat, spans = list("emote"))
+		if(runechat_message && M.can_see_runechat(src) && M.can_hear())
+			M.create_chat_message(src, raw_message = anonymous_target ? anonymous_emote_bubble(runechat_message, emote_target.name, anonymous_target) : runechat_message, spans = list("emote"))
 	if(log_seen)
 		log_seen(src, null, hearers, (log_seen_msg ? log_seen_msg : message), log_seen)
 
@@ -267,14 +271,18 @@ GLOBAL_VAR_INIT(mobids, 1)
 	hearers -= ignored_mobs
 	if(self_message)
 		hearers -= src
+	// Only anonymous descriptions are shared for this send. Recognition is per viewer.
+	var/list/emote_looks
 	for(var/mob/M in hearers)
 		var/heard_message = message
-		var/local_runechat = runechat_message
+		var/anonymous_target = null
 		if(HAS_TRAIT(M, TRAIT_BLIND_SENSES))
-			SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE, src, &heard_message, emote_actor, emote_target, &local_runechat)
+			if(emote_actor && emote_target && !emote_looks)
+				emote_looks = list()
+			SEND_SIGNAL(M, COMSIG_MOB_PERCEIVE_AUDIBLE_MESSAGE, src, &heard_message, emote_actor, emote_target, &anonymous_target, emote_looks)
 		M.show_message(heard_message, MSG_AUDIBLE, deaf_message, MSG_VISUAL, allow_unconscious = allow_unconscious)
-		if(local_runechat && M.can_see_runechat(src) && M.can_hear())
-			M.create_chat_message(src, raw_message = local_runechat, spans = list("emote"))
+		if(runechat_message && M.can_see_runechat(src) && M.can_hear())
+			M.create_chat_message(src, raw_message = anonymous_target ? anonymous_emote_bubble(runechat_message, emote_target.name, anonymous_target) : runechat_message, spans = list("emote"))
 	if(log_seen)
 		log_seen(src, null, hearers, (log_seen_msg ? log_seen_msg : message), log_seen)
 
