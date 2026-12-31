@@ -742,7 +742,7 @@
 	var/heretic = istype(prefs.selected_patron, /datum/patron/inhumen)
 	if(virtue_check(prefs.virtue, heretic))
 		required_triumphs += prefs.virtue.triumph_cost
-	if(prefs.statpack?.name == "Virtuous" && virtue_check(prefs.virtuetwo, heretic))
+	if(prefs.statpack?.name == "Virtuous" && virtue_check(prefs.virtuetwo, heretic) && !prefs.check_pick_virtue_conflict(prefs.virtuetwo.type, prefs.virtue?.type))
 		required_triumphs += prefs.virtuetwo.triumph_cost
 	if(background_check(prefs.virtue_background))
 		required_triumphs += prefs.virtue_background.triumph_cost

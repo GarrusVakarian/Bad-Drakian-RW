@@ -780,7 +780,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	else
 		virtue = new /datum/virtue/none
 
-	if(virtuetwo_type && ispath(virtuetwo_type))
+	if(virtuetwo_type && virtuetwo_type != virtue.type && ispath(virtuetwo_type))
 		virtuetwo = new virtuetwo_type()
 	else
 		virtuetwo = new /datum/virtue/none
