@@ -213,7 +213,7 @@
 					return TRUE
 
 
-/mob/living/carbon/attacked_by(obj/item/I, mob/living/user)
+/mob/living/carbon/attacked_by(obj/item/I, mob/living/user, swift_attack)
 	var/obj/item/bodypart/affecting
 	var/useder = user.zone_selected
 	if(user.tempatarget)
@@ -257,9 +257,9 @@
 						update_inv_head()
 
 	if(user == src || pulledby == user)
-		send_item_attack_message(I, user, precise_attack_check(useder, affecting), affecting)
+		send_item_attack_message(I, user, precise_attack_check(useder, affecting), affecting, swift_attack = swift_attack)
 	else
-		send_item_attack_message(I, user, affecting.name, affecting)
+		send_item_attack_message(I, user, affecting.name, affecting, swift_attack = swift_attack)
 
 	if(statforce)
 		I.remove_bintegrity(1)

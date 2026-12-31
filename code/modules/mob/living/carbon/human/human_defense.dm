@@ -248,7 +248,7 @@
 	..()
 
 
-/mob/living/carbon/human/attacked_by(obj/item/I, mob/living/user)
+/mob/living/carbon/human/attacked_by(obj/item/I, mob/living/user, swift_attack)
 	if(!I || !user)
 		return 0
 	var/obj/item/bodypart/affecting
@@ -274,7 +274,7 @@
 		retaliate(user)
 
 	// the attacked_by code varies among species
-	return dna.species.spec_attacked_by(I, user, affecting, used_intent, src, useder)
+	return dna.species.spec_attacked_by(I, user, affecting, used_intent, src, useder, swift_attack)
 
 /mob/living/carbon/human/attack_hand(mob/user)
 	// Check if this person is offering an item to the user

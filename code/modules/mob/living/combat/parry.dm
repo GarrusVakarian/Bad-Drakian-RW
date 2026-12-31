@@ -21,6 +21,7 @@
 			attacker_ref = REF(attacker)
 			chained_parry = chain.opener_ref != attacker_ref
 	else if(!COOLDOWN_FINISHED(src, last_parry))
+		to_chat(src, span_warning("I'm not ready to parry again!"))
 		return FALSE
 	if(!chained_parry)
 		COOLDOWN_START(src, last_parry, setparrytime)
