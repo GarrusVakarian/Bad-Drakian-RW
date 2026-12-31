@@ -948,6 +948,9 @@
 		"ceruleanFishingMod" = 0, // 1 on cerulean aril, 0 on everything else
 	)
 
+/obj/item/rogueweapon/fishspear/twirl_user_skill(mob/living/user)
+	return max(..(), user.get_skill_level(/datum/skill/labor/fishing))
+
 /obj/item/rogueweapon/fishspear/depthseek //DO NOT ADD RECIPE. MEANT TO BE AN ABYSSORITE RELIC. IDEA COURTESY OF LORDINQPLAS
 	force = 45
 	name = "blessed depthseeker"
