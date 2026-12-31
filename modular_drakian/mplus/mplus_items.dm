@@ -174,6 +174,27 @@
 	desc = "A bottle labeled as containing Testosterone, a masculinizing compound."
 
 
+// Body size altering potions.
+
+// Balls-
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/grobiga
+	list_reagents = list(/datum/reagent/medicine/body_altering/grobiga = 30)
+	desc = "A small vial labeled as containing Grobiga, a body size increasing compound."
+
+/obj/item/reagent_containers/glass/bottle/rogue/body_altering/grobiga
+	list_reagents = list(/datum/reagent/medicine/body_altering/grobiga = 50)
+	desc = "A bottle labeled as containing Grobiga, a body size increasing compound."
+
+// Balls--
+/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/grosmolla
+	list_reagents = list(/datum/reagent/medicine/body_altering/grosmolla = 30)
+	desc = "A small vial labeled as containing Grosmolla, a body size decreasing compound."
+
+/obj/item/reagent_containers/glass/bottle/rogue/body_altering/grosmolla
+	list_reagents = list(/datum/reagent/medicine/body_altering/grosmolla = 50)
+	desc = "A bottle labeled as containing Grosmolla, a body size decreasing compound."
+
+
 // Bags holding these various potions and vials.
 
 // Feature altering potions.
@@ -189,6 +210,8 @@
 		/obj/item/reagent_containers/glass/bottle/rogue/body_altering/bouler,
 		/obj/item/reagent_containers/glass/bottle/rogue/body_altering/acci,
 		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/accipi,
+		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/grobiga,
+		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/grosmolla,
 		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/transformation/mafra,
 		/obj/item/reagent_containers/glass/bottle/alchemical/body_altering/transformation/femafra
 	)
