@@ -214,9 +214,17 @@
 			user.grant_language(/datum/language/undead)
 			user.mind?.adjust_spellpoints(9)
 			user.visible_message(span_boldwarning("[user]'s form swells with terrible power as they cast away almost all of the remnants of their mortal flesh, arcyne runes glowing upon their exposed bones..."), span_notice("I HAVE DONE IT! I HAVE COMPLETED HER LESSER WORK! I stand at the cusp of unspeakable power, but something is yet missing..."))
+			user.mob_biotypes |= MOB_UNDEAD //BD edit to copy some of what ratwoods rituos is
+			ADD_TRAIT(user, TRAIT_NOMOOD, "[type]")
+			ADD_TRAIT(user, TRAIT_NOPAIN, "[type]")
 			ADD_TRAIT(user, TRAIT_NOHUNGER, "[type]")
 			ADD_TRAIT(user, TRAIT_NOBREATH, "[type]")
-			ADD_TRAIT(user, TRAIT_OVERTHERETIC, "[type]")
+			ADD_TRAIT(user, TRAIT_TOXIMMUNE, "[type]")
+			ADD_TRAIT(user, TRAIT_BLOODLOSS_IMMUNE, "[type]")
+			ADD_TRAIT(user, TRAIT_LIMBATTACHMENT, "[type]")
+			ADD_TRAIT(user, TRAIT_ZOMBIE_IMMUNE, "[type]")
+			ADD_TRAIT(user, TRAIT_SILVER_WEAK, "[type]")
+			ADD_TRAIT(user, TRAIT_UNLYCKERABLE, "[type]")
 			if(prob(66)) // We Fucked Up, Dude.
 				to_chat(user, span_small("...what have I done?"))
 		if(3)
