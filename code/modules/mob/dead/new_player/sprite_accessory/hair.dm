@@ -1015,6 +1015,11 @@
 	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
 	icon_state = "inari_layered"
 
+/datum/sprite_accessory/hair/head/inari_layered_alt
+	name = "Inari (Layered Alt)"
+	icon = 'icons/mob/sprite_accessory/hair/layered_hair.dmi'
+	icon_state = "inari_layered_alt"
+
 /datum/sprite_accessory/hair/head/ziegler
 	name = "Ziegler"
 	icon_state = "ziegler"
