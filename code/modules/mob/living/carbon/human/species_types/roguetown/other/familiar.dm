@@ -238,6 +238,14 @@
 		ORGAN_SLOT_GUTS = /obj/item/organ/guts,
 	)
 
+	var/bloodless = FALSE
+
+/datum/species/familiar/New()
+	. = ..()
+	if(bloodless)
+		species_traits |= NOBLOOD
+		inherent_traits |= TRAIT_BLOODLOSS_IMMUNE
+
 /datum/species/familiar/proc/cancel_default_bark(mob/living/carbon/human/source, list/hearers, distance, volume, pitch)
 	SIGNAL_HANDLER
 	return source.saved_bark_species != src
@@ -278,6 +286,7 @@
 
 /datum/species/familiar/vaporroot_wisp
 	id = "familiar_vaporroot_wisp"
+	bloodless = TRUE
 
 /datum/species/familiar/ashcoiler
 	id = "familiar_ashcoiler"
@@ -317,6 +326,7 @@
 
 /datum/species/familiar/magicat
 	id = "familiar_magicat"
+	bloodless = TRUE
 	offset_features = list(
 		OFFSET_HANDS = list(0, 0),
 		OFFSET_HANDS_F = list(0, 0),
@@ -340,21 +350,26 @@
 
 /datum/species/familiar/warden
 	id = "familiar_warden"
+	bloodless = TRUE
 
 /datum/species/familiar/void_drakeling
 	id = "familiar_void_drakeling"
 
 /datum/species/familiar/brass_thrum
 	id = "familiar_brass_thrum"
+	bloodless = TRUE
 
 /datum/species/familiar/gemspire_beetle
 	id = "familiar_gemspire_beetle"
+	bloodless = TRUE
 
 /datum/species/familiar/infernal_armour
 	id = "familiar_infernal_armour"
+	bloodless = TRUE
 
 /datum/species/familiar/infernal_blade
 	id = "familiar_infernal_blade"
+	bloodless = TRUE
 
 /mob/living/carbon/human/species/familiar/pondstone_toad
 	race = /datum/species/familiar/pondstone_toad
