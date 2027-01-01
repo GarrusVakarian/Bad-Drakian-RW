@@ -347,6 +347,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
 		"assassin_mark_type" = sanitize_assassin_mark_type(assassin_mark_type),
 		"gnoll_tracking_unwarned" = gnoll_tracking_unwarned == TRUE,
+		"werewolf_tracking_unwarned" = werewolf_tracking_unwarned == TRUE,
 		"vice1" = vice1,
 		"vice2" = vice2,
 		"vice3" = vice3,
@@ -448,6 +449,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	virgin_attraction = sanitize_virgin_attraction(snapshot["virgin_attraction"])
 	assassin_mark_type = sanitize_assassin_mark_type(snapshot["assassin_mark_type"])
 	gnoll_tracking_unwarned = snapshot["gnoll_tracking_unwarned"] == TRUE
+	werewolf_tracking_unwarned = snapshot["werewolf_tracking_unwarned"] == TRUE
 	vice1 = snapshot["vice1"]
 	vice2 = snapshot["vice2"]
 	vice3 = snapshot["vice3"]
@@ -545,6 +547,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"virgin_attraction" = sanitize_virgin_attraction(virgin_attraction),
 		"assassin_mark_type" = sanitize_assassin_mark_type(assassin_mark_type),
 		"gnoll_tracking_unwarned" = gnoll_tracking_unwarned == TRUE,
+		"werewolf_tracking_unwarned" = werewolf_tracking_unwarned == TRUE,
 		"vice1" = vice1?.type,
 		"vice2" = vice2?.type,
 		"vice3" = vice3?.type,
@@ -668,6 +671,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	virgin_attraction = sanitize_virgin_attraction(preset["virgin_attraction"])
 	assassin_mark_type = sanitize_assassin_mark_type(preset["assassin_mark_type"])
 	gnoll_tracking_unwarned = preset["gnoll_tracking_unwarned"] == TRUE
+	werewolf_tracking_unwarned = preset["werewolf_tracking_unwarned"] == TRUE
 	var/quirks_preset = preset["quirks"]
 	if(islist(quirks_preset))
 		for(var/quirk_type in quirks_preset)
@@ -1503,6 +1507,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "<div class='statpack-stats'><b>Target type:</b> [mark_type]<br>[assassin_mark_description(mark_type)]</div>"
 		if(istype(current_quirk, /datum/quirk/hunted))
 			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Tracking warnings:</b> [gnoll_tracking_unwarned ? "Unwarned" : "Warned"]</div>"
+		if(istype(current_quirk, /datum/quirk/werewolf_hunted))
+			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Tracking warnings:</b> [werewolf_tracking_unwarned ? "Unwarned" : "Warned"]</div>"
 
 		if(istype(current_quirk, /datum/quirk/milk_variety))
 			html += "<div class='statpack-stats' style='margin-top: 4px;'><b>Milk Type:</b> [html_encode(breast_milk_choice)]</div>"
@@ -1563,6 +1569,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];virgin_action=configure'>Configure Attraction</a>"
 		if(istype(current_quirk, /datum/quirk/hunted))
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];gnoll_tracking_action=configure'>Configure Tracking Warnings</a>"
+		if(istype(current_quirk, /datum/quirk/werewolf_hunted))
+			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];werewolf_tracking_action=configure'>Configure Tracking Warnings</a>"
 		html += "<a class='btn btn-clear' href='byond://?src=\ref[src];quirk_action=remove;index=[i]'>Remove</a>"
 		html += "</div>"
 		html += "</div>"
@@ -2408,17 +2416,24 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		customization_changed(editor)
 		return
 
-	if(href_list["gnoll_tracking_action"] == "configure")
-		if(!has_quirk(/datum/quirk/hunted))
+	if(href_list["gnoll_tracking_action"] == "configure" || href_list["werewolf_tracking_action"] == "configure")
+		var/werewolf_mark = href_list["werewolf_tracking_action"] == "configure"
+		var/datum/quirk/quirk_type = werewolf_mark ? /datum/quirk/werewolf_hunted : /datum/quirk/hunted
+		if(!has_quirk(quirk_type))
 			return
 		var/mob/editor = usr
 		var/editing_slot = default_slot
 		var/list/options = list("Warned", "Unwarned")
-		var/choice = tgui_input_list(editor, "Choose whether you sense a gnoll picking up your trail:", "Marked by Gnolls", options, gnoll_tracking_unwarned ? "Unwarned" : "Warned")
-		if(!(choice in options) || QDELETED(editor) || !owns_customization(editor) || default_slot != editing_slot || !has_quirk(/datum/quirk/hunted))
+		var/unwarned = werewolf_mark ? werewolf_tracking_unwarned : gnoll_tracking_unwarned
+		var/hunter = werewolf_mark ? "werewolf" : "gnoll"
+		var/choice = tgui_input_list(editor, "Choose whether you sense a [hunter] picking up your trail:", initial(quirk_type.name), options, unwarned ? "Unwarned" : "Warned")
+		if(!(choice in options) || QDELETED(editor) || !owns_customization(editor) || default_slot != editing_slot || !has_quirk(quirk_type))
 			return
 		save_to_history()
-		gnoll_tracking_unwarned = choice == "Unwarned"
+		if(werewolf_mark)
+			werewolf_tracking_unwarned = choice == "Unwarned"
+		else
+			gnoll_tracking_unwarned = choice == "Unwarned"
 		customization_changed(editor)
 		return
 

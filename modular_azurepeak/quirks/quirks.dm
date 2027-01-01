@@ -522,6 +522,22 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 		return
 	log_hunted("[H.ckey] playing as [H.name] had the hunted trait by quirk.")
 
+/datum/quirk/werewolf_hunted
+	carries_to_beast_form = TRUE
+	name = "Marked for Werewolves"
+	desc = "Dendor's beasts know my scent. When the howls draw near, I wonder how long I have left to run."
+	warning_text = "Werewolves can pick up your scent and track you across the realm. You may be hunted and killed! You can choose whether you sense the hunt."
+	point_cost = 0
+	added_traits = list(TRAIT_WEREWOLF_HUNTED)
+
+/datum/quirk/werewolf_hunted/apply_to_human(mob/living/carbon/human/recipient)
+	log_hunted("[recipient.ckey] playing as [recipient.real_name] was marked for werewolves by quirk.")
+
+/datum/quirk/werewolf_hunted/handle_traits(mob/living/carbon/human/recipient)
+	. = ..()
+	if(recipient.islatejoin && !recipient.werewolf_hunted_latejoin_announced)
+		addtimer(CALLBACK(recipient, TYPE_PROC_REF(/mob/living/carbon/human, announce_werewolf_hunted_latejoin)), 0)
+
 /datum/quirk/assassintarget
 	carries_to_beast_form = TRUE
 	name = "Marked for Reckoning"

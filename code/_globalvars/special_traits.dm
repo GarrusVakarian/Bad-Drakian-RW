@@ -204,6 +204,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		character.bite_venom = GLOB.bite_venom_types[sanitize_bite_venom_choice(customization.bite_venom_choice)]
 	if(istype(Q, /datum/quirk/secondvoice))
 		character.second_voice_bark = customization.second_voice_bark?.Copy()
+	if(istype(Q, /datum/quirk/werewolf_hunted))
+		character.werewolf_tracking_unwarned = customization.werewolf_tracking_unwarned == TRUE
 	if(istype(Q, /datum/quirk/hunted))
 		character.gnoll_tracking_unwarned = customization.gnoll_tracking_unwarned == TRUE
 	if(istype(Q, /datum/quirk/virgin))
