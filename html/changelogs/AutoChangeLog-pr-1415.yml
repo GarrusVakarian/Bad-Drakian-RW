@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Law announcements and SCOM law lists now show bold, italic and underlined text correctly."
+  - bugfix: "Heartbeast Mimic and the Lich's Command Will now display speech formatting."
