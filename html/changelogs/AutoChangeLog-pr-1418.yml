@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fixed the strip menu showing HTML codes instead of punctuation and custom item names."
