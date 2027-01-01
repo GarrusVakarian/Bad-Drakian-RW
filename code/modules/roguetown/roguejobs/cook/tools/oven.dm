@@ -44,6 +44,13 @@
 			return
 	return ..()
 
+// Ingredients can spoil or leave the oven while the fire is out.
+/obj/machinery/light/rogue/oven/Exited(atom/movable/AM, atom/newLoc)
+	. = ..()
+	if(food.Remove(AM) && !QDELETED(src))
+		need_underlay_update = TRUE
+		update_icon()
+
 /obj/machinery/light/rogue/oven/process()
 	..()
 	if(on)
@@ -150,8 +157,8 @@
 	if(clicked_top)
 		if(food.len)
 			var/obj/item/I = food[food.len]
-			I.forceMove(get_turf(user))
 			food -= I
+			I.forceMove(get_turf(user))
 			user.put_in_active_hand(I)
 			donefoods = FALSE
 			need_underlay_update = TRUE
