@@ -645,6 +645,8 @@
  * * target - what the targeted Discipline (null otherwise) is being used on.
  */
 /datum/coven_power/proc/try_activate(atom/target)
+	if(owner?.pinning_blocks_combat())
+		return FALSE
 	if (can_activate(target, TRUE))
 		pre_activation(target)
 		return TRUE

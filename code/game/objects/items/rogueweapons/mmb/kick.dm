@@ -22,7 +22,7 @@
 
 /// Performs a kick. Used by the kick MMB intent. Returns TRUE if a kick was performed.
 /mob/living/proc/try_kick(atom/A, datum/intent/kick/kick_intent)
-	if(QDELETED(A) || QDELETED(kick_intent) || !can_kick(A))
+	if(QDELETED(A) || QDELETED(kick_intent) || pinning_blocks_combat() || !can_kick(A))
 		return FALSE
 	if(isopenturf(A))
 		for(var/mob/living/occupant in A)

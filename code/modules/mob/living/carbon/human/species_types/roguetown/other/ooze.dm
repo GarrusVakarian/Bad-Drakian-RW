@@ -331,7 +331,7 @@
 	return FALSE
 
 // Spell actions have no clicked target, including spells that bypass ordinary silence.
-/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/can_perform_combat_action(atom/target)
+/mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/can_perform_combat_action(atom/target, show_warning = TRUE)
 	return !isnull(target) && !isliving(target) && ..()
 
 /mob/living/simple_animal/hostile/retaliate/rogue/ooze_blob/suffering/attackby(obj/item/tool, mob/user, params)

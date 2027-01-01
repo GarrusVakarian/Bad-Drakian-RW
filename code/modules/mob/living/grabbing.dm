@@ -3,8 +3,20 @@
 	/// Prevents an attack already in its wind-up from resuming after a brief pin.
 	var/tmp/tackle_pin_sequence = 0
 
-/mob/living/can_perform_combat_action(atom/target)
-	return !tackle_pin_blocks_actions() && ..()
+// A holder can swap hands. Check the pin on their pull target, not the active hand.
+/mob/proc/pinning_blocks_combat(show_warning = TRUE)
+	var/mob/living/recipient = pulling
+	if(!istype(recipient))
+		return FALSE
+	var/obj/item/grabbing/pin = recipient.active_tackle_pin
+	if(!pin || pin.grabbee != src || !pin.tackle_pin_active)
+		return FALSE
+	if(show_warning)
+		to_chat(src, span_warning("I can't do that while I'm holding them down!"))
+	return TRUE
+
+/mob/living/can_perform_combat_action(atom/target, show_warning = TRUE)
+	return !tackle_pin_blocks_actions() && !pinning_blocks_combat(show_warning) && ..()
 
 /mob/living/proc/tackle_pin_blocks_actions()
 	return active_tackle_pin && has_status_effect(/datum/status_effect/incapacitating/stun/tackle_pin)
@@ -74,6 +86,11 @@
 	RegisterSignal(recipient, COMSIG_MOVABLE_MOVED, PROC_REF(check_tackle_pin_movement))
 	RegisterSignal(grabbee, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
 	RegisterSignal(recipient, list(COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH), PROC_REF(cancel_tackle_pin))
+	// Invalidate pending swings even if this pin ends before they land.
+	holder.tackle_pin_sequence++
+	if(holder.atkswinging || holder.client?.charging)
+		holder.stop_attack()
+	holder.remove_status_effect(/datum/status_effect/buff/clash)
 	return apply_tackle_pin_hold(recipient, stun_duration, immobilize_duration)
 
 /obj/item/grabbing/proc/apply_tackle_pin_hold(mob/living/recipient, stun_duration, immobilize_duration)
