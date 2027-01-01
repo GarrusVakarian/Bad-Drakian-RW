@@ -75,13 +75,14 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	weapon_blood_sources[resource] = source
 	trim_cache(weapon_blood_sources, 32)
 
-/// Index the common blood sources at startup. The first icon_states() on a large
-/// clothing sheet can otherwise stall a player's first bloody equip.
+/// Index blood and fitted clothing sprites at startup so the first equip
+/// does not have to read every state on a large sheet.
 /datum/controller/subsystem/processing/iconupdates/Initialize()
 	for(var/sheet in list(
 		'icons/roguetown/clothing/onmob/armor.dmi',
 		'icons/roguetown/clothing/onmob/helpers/sleeves_armor.dmi',
 		'icons/roguetown/clothing/onmob/shirts.dmi',
+		'icons/roguetown/clothing/onmob/exotic_silk_bra.dmi',
 		'icons/roguetown/clothing/onmob/helpers/sleeves_shirts.dmi',
 		'icons/roguetown/clothing/onmob/cloaks.dmi',
 		'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/cloaks.dmi',
