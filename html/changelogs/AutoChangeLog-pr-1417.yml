@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Combat chat identifies Swift melee hits and warns you when your parry is on cooldown."
