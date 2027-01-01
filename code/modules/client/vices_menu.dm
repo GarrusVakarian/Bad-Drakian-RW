@@ -87,6 +87,10 @@
 	var/datum/customization_trait/existing = get_customization_pick(existing_type)
 	if(!pick || !existing)
 		return FALSE
+	if(pick_type == existing_type && pick_type != /datum/virtue/none)
+		if(show_message && user)
+			to_chat(user, span_warning("You've already chosen [pick.name]. Choose a different virtue."))
+		return TRUE
 	if(pick.shares_prosthetic_zone(existing))
 		if(show_message && user)
 			to_chat(user, span_warning("[pick.name] and [existing.name] replace the same limb."))
@@ -650,7 +654,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		virtue = new /datum/virtue/none()
 
 	var/virtuetwo_type = string_to_typepath(preset["virtuetwo"])
-	if(virtuetwo_type && ispath(virtuetwo_type, /datum/virtue))
+	if(virtuetwo_type && virtuetwo_type != virtue.type && ispath(virtuetwo_type, /datum/virtue))
 		virtuetwo = new virtuetwo_type()
 	else
 		virtuetwo = new /datum/virtue/none()
@@ -2092,6 +2096,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					continue
 				if(!V.prosthetics_fit_preferences(src))
 					continue
+				if(V.type in pref_species?.restricted_virtues)
+					continue
 				// Skip if already selected as secondary virtue
 				if(virtuetwo && V.type == virtuetwo.type)
 					continue
@@ -2105,16 +2111,20 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				virtues_available[V.name] = V
 
 			virtues_available = sort_list(virtues_available)
+			var/editing_slot = default_slot
+			var/datum/virtue/previous_choice = virtue
 			var/current_choice = get_customization_picker_default(virtues_available, virtue)
 			var/choice = tgui_input_list(usr, "Choose your primary virtue:", "Virtue Selection", virtues_available, default = current_choice, option_details = get_customization_picker_details(virtues_available))
 
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
+				if(!selected || !owns_customization(usr) || default_slot != editing_slot || virtue != previous_choice)
+					return
+				if(selected.type in pref_species?.restricted_virtues)
+					return
 				if(virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type, TRUE, usr))
 					return
-				if(length(selected.get_fitted_prosthetics()) && (!selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type))))
-					return
-				if(virtue_grants_residency(selected) && has_quirk(/datum/quirk/resident) && check_virtue_quirk_conflict(selected.type, TRUE, usr))
+				if(!selected.prosthetics_fit_preferences(src) || (length(selected.get_fitted_prosthetics()) && check_pick_vice_conflict(selected.type)) || check_virtue_quirk_conflict(selected.type, TRUE, usr))
 					return
 				virtue = selected
 				to_chat(usr, span_notice("Selected [choice] as primary virtue."))
@@ -2123,7 +2133,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			return
 
 		if(action == "change_secondary")
-			if(statpack.name != "Virtuous")
+			if(statpack?.name != "Virtuous")
 				to_chat(usr, span_warning("Second virtue is only available with the Virtuous statpack!"))
 				return
 
@@ -2142,10 +2152,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 					continue
 				if(!V.prosthetics_fit_preferences(src))
 					continue
-				// Check if restricted by species
-				if(length(pref_species.restricted_virtues))
-					if(V.type in pref_species.restricted_virtues)
-						continue
+				if(V.type in pref_species?.restricted_virtues)
+					continue
 				// Skip if already selected as primary virtue
 				if(virtue && V.type == virtue.type)
 					continue
@@ -2161,16 +2169,20 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				virtues_available[V.name] = V
 
 			virtues_available = sort_list(virtues_available)
+			var/editing_slot = default_slot
+			var/datum/virtue/previous_choice = virtuetwo
 			var/current_choice = get_customization_picker_default(virtues_available, virtuetwo)
 			var/choice = tgui_input_list(usr, "Choose your second virtue:", "Second Virtue Selection", virtues_available, default = current_choice, option_details = get_customization_picker_details(virtues_available))
 
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
+				if(!selected || !owns_customization(usr) || default_slot != editing_slot || virtuetwo != previous_choice)
+					return
+				if(statpack?.name != "Virtuous" || (selected.type in pref_species?.restricted_virtues))
+					return
 				if(virtue && check_pick_virtue_conflict(selected.type, virtue.type, TRUE, usr))
 					return
-				if(length(selected.get_fitted_prosthetics()) && (statpack.name != "Virtuous" || !selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtue && check_pick_virtue_conflict(selected.type, virtue.type))))
-					return
-				if(virtue_grants_residency(selected) && has_quirk(/datum/quirk/resident) && check_virtue_quirk_conflict(selected.type, TRUE, usr))
+				if(!selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type, TRUE, usr))
 					return
 				virtuetwo = selected
 				to_chat(usr, span_notice("Selected [choice] as second virtue."))
