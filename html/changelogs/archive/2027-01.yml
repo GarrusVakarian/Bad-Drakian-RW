@@ -20,3 +20,7 @@
   - bugfix: Heartbeast Mimic and the Lich's Command Will now display speech formatting.
   - qol: Combat chat identifies Swift melee hits and warns you when your parry is
       on cooldown.
+  - bugfix: Fixed the strip menu showing HTML codes instead of punctuation and custom
+      item names.
+  - bugfix: Strip All and *strip now remove wrist gear that prevents Nude Sleepers
+      from sleeping, including nets and keyrings.
