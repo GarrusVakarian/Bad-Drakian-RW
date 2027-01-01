@@ -207,6 +207,7 @@
 	return TRUE
 
 /datum/quest/kill/notorious_bounty/proc/join_warband(mob/living/member)
+	member.suppress_speech_barks = TRUE
 	if(ishuman(member) && !member.has_penis())
 		var/obj/item/organ/penis/pintle = new
 		pintle.Insert(member)
