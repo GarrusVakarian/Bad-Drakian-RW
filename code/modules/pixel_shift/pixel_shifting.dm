@@ -62,7 +62,7 @@
 	if(is_shifted)
 		is_shifted = FALSE
 		pixel_x = get_standard_pixel_x_offset()
-		pixel_y = get_standard_pixel_y_offset()
+		pixel_y = get_standard_pixel_y_offset(lying)
 		on_pixel_pose_changed()
 
 /mob/proc/pixel_shift(direction)

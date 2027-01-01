@@ -173,10 +173,16 @@
 			theImage.dir = body.dir
 			theImage.override = TRUE
 			theImage.mouse_opacity = body.mouse_opacity ? MOUSE_OPACITY_ICON : MOUSE_OPACITY_TRANSPARENT
+			var/use_beast_anchor = is_gnoll || istype(body.dna?.species, /datum/species/werewolf)
+			if(use_beast_anchor)
+				// The measured anchor replaces the growth offset, which can rotate sideways when prone.
+				// Keep the player's centering preference and the pose's rotation. Pixel shifts are applied below.
+				pose.c = body.dna.current_body_center_offset
+				pose.f = body.dna.current_body_center_offset_y
 			pose.Scale(shrink, shrink)
 			theImage.transform = pose
 			body.fit_typing_indicator_copy(theImage)
-			if(is_gnoll || istype(body.dna?.species, /datum/species/dragon) || istype(body.dna?.species, /datum/species/werewolf))
+			if(use_beast_anchor || istype(body.dna?.species, /datum/species/dragon))
 				// Keep cosmetic adjustments relative to the standard placement of the scaled sprite.
 				var/list/shoulder_pose = body.mob_offsets["shoulder_pose"]
 				var/custom_x = body.pixel_x - body.get_standard_pixel_x_offset(body.lying) + (shoulder_pose ? shoulder_pose["x"] : 0)
