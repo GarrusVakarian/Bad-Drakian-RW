@@ -21383,7 +21383,7 @@
 /area/rogue/indoors/shelter/bog)
 "jxe" = (
 /obj/structure/mineral_door/wood/fancywood{
-	name = "Bedchambers";
+	name = "Baron's Bedchambers";
 	locked = 1;
 	lockid = "BaronBedchambers"
 	},

@@ -25,6 +25,8 @@
 	. = ..()
 	// Job outfits create their starting keyrings in the character's inventory.
 	var/use_lowtown_key = ishuman(loc) && istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/smollhill)
+	if(use_lowtown_key && istype(src, /obj/item/storage/keyring/lord))
+		keys = keys | list(/obj/item/roguekey/baronprince)
 	for(var/key_type in keys)
 		if(use_lowtown_key && key_type == /obj/item/roguekey/manor)
 			if(/obj/item/roguekey/baron in keys)
