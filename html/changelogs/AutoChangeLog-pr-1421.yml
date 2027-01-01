@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fixed the Prince starting with the wrong bedroom key on Smollhill."
