@@ -48,7 +48,7 @@
 	user.changeNext_move(clickcd)
 	if(!istype(target, /turf/open/water) || !user.is_gnoll_stalking())
 		user.break_invisibility()
-	if(iscarbon(target) && ishuman(user) && istype(user.rmb_intent, /datum/rmb_intent/weak) && !HAS_TRAIT(user, TRAIT_STRONGBITE))
+	if(iscarbon(target) && ishuman(user) && istype(user.rmb_intent, /datum/rmb_intent/weak) && (!user.cmode || !HAS_TRAIT(user, TRAIT_STRONGBITE)))
 		var/mob/living/carbon/victim = target
 		var/mob/living/carbon/human/biter = user
 		if(!biter.can_bite())
