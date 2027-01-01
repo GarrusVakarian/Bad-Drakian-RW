@@ -207,6 +207,9 @@
 	return TRUE
 
 /datum/quest/kill/notorious_bounty/proc/join_warband(mob/living/member)
+	if(ishuman(member) && !member.has_penis())
+		var/obj/item/organ/penis/pintle = new
+		pintle.Insert(member)
 	member.faction |= "quest"
 	if(faction?.faction_tag)
 		member.faction |= faction.faction_tag
