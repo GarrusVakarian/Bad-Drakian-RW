@@ -6,6 +6,7 @@
 	var/boss_name
 	var/lucrative_rumor = FALSE
 	var/datum/weakref/boss_ref
+	var/player_kit_given = FALSE
 	var/turf/leash_origin
 	var/datum/weakref/fellowship_ref
 	var/list/goon_refs = list()
@@ -310,17 +311,115 @@
 		if(ispath(weapon.associated_skill, /datum/skill/combat))
 			boss.adjust_skillrank_up_to(weapon.associated_skill, SKILL_LEVEL_EXPERT, TRUE)
 
+// Only the selected player's boss gets this kit. Never refill it on a reconnect.
+/datum/quest/kill/notorious_bounty/proc/equip_player_boss(mob/living/carbon/human/boss)
+	if(player_kit_given || complete || failed || QDELETED(boss) || boss.stat == DEAD || boss_ref?.resolve() != boss)
+		return
+	player_kit_given = TRUE
+
+	if(istype(boss, /mob/living/carbon/human/species/goblin/npc/large))
+		// Goblins cannot wear masks, gloves or boots. Extend only this boss's own gear.
+		if(istype(boss.head, /obj/item/clothing/head/roguetown/helmet/goblin))
+			boss.head.body_parts_covered |= FACE|NECK
+			boss.head.body_parts_covered_dynamic |= FACE|NECK
+		if(istype(boss.wear_armor, /obj/item/clothing/suit/roguetown/armor/plate/half/iron/goblin))
+			boss.wear_armor.body_parts_covered |= HANDS|FEET
+			boss.wear_armor.body_parts_covered_dynamic |= HANDS|FEET
+	else if(istype(boss, /mob/living/carbon/human/species/orc/npc/warlord))
+		if(!boss.gloves)
+			boss.equip_to_slot_or_del(new /obj/item/clothing/gloves/roguetown/plate/iron(boss), SLOT_GLOVES)
+	else if(istype(boss, /mob/living/carbon/human/species/human/northern/highwayman/ambush/captain) || istype(boss, /mob/living/carbon/human/species/elf/dark/drowraider/scourge/notorious))
+		if(istype(boss.wear_mask, /obj/item/clothing/mask/rogue/ragmask/red) || istype(boss.wear_mask, /obj/item/clothing/mask/rogue/shepherd/shadowmask/delf))
+			qdel(boss.wear_mask)
+		if(!boss.wear_mask)
+			boss.equip_to_slot_or_del(new /obj/item/clothing/mask/rogue/facemask(boss), SLOT_WEAR_MASK)
+		if(!boss.shoes)
+			boss.equip_to_slot_or_del(new /obj/item/clothing/shoes/roguetown/boots/armor/iron(boss), SLOT_SHOES)
+		if(!boss.wear_neck)
+			boss.equip_to_slot_or_del(new /obj/item/clothing/neck/roguetown/coif(boss), SLOT_NECK)
+
+	give_boss_medicine(boss)
+	boss.regenerate_icons()
+	var/obj/item/organ/eyes/eyes = boss.getorganslot(ORGAN_SLOT_EYES)
+	if(eyes && !istype(eyes, /obj/item/organ/eyes/night_vision))
+		var/datum/action/notorious_night_vision/vision = new
+		vision.Grant(boss)
+
+// Both hips can independently roll a medicine pouch or a loose vial of red.
+/datum/quest/kill/notorious_bounty/proc/give_boss_medicine(mob/living/carbon/human/boss)
+	var/obj/item/storage/belt/rogue/pouch/medicine/kit
+	for(var/obj/item/item in list(boss.beltl, boss.beltr))
+		if(istype(item, /obj/item/storage/belt/rogue/pouch/medicine))
+			if(!kit)
+				kit = item
+			else
+				for(var/obj/item/supply in item)
+					if(istype(supply, /obj/item/needle) || istype(supply, /obj/item/natural/bundle/cloth/bandage/full) || istype(supply, /obj/item/reagent_containers/glass/bottle/alchemical/healthpot))
+						qdel(supply)
+				if(!length(item.contents))
+					qdel(item)
+		else if(istype(item, /obj/item/reagent_containers/glass/bottle/alchemical/healthpot))
+			qdel(item)
+	if(kit)
+		return
+	kit = new(boss)
+	for(var/slot in list(SLOT_BELT_L, SLOT_BELT_R, SLOT_BACK_L, SLOT_BACK_R, SLOT_WRISTS, SLOT_CLOAK))
+		if(boss.equip_to_slot_if_possible(kit, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+			return
+	boss.put_in_hands(kit)
+
+// Keep the ability on the boss rather than creating transplantable night-vision eyes.
+/datum/action/notorious_night_vision
+	name = "Night Vision"
+	icon_icon = 'icons/obj/surgery.dmi'
+	button_icon_state = "eyeball"
+	check_flags = AB_CHECK_CONSCIOUS
+
+	var/vision_alpha = LIGHTING_PLANE_ALPHA_DARKVISION
+
+/datum/action/notorious_night_vision/Trigger()
+	if(!..())
+		return FALSE
+	var/obj/item/organ/eyes/eyes = owner.getorganslot(ORGAN_SLOT_EYES)
+	if(!eyes || istype(eyes, /obj/item/organ/eyes/night_vision))
+		return FALSE
+	switch(vision_alpha)
+		if(LIGHTING_PLANE_ALPHA_DARKVISION)
+			vision_alpha = LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE
+			RegisterSignal(owner, COMSIG_MOB_UPDATE_SIGHT, PROC_REF(apply_vision))
+		if(LIGHTING_PLANE_ALPHA_MOSTLY_INVISIBLE)
+			vision_alpha = LIGHTING_PLANE_ALPHA_INVISIBLE
+		else
+			vision_alpha = LIGHTING_PLANE_ALPHA_DARKVISION
+			UnregisterSignal(owner, COMSIG_MOB_UPDATE_SIGHT)
+	owner.update_sight()
+	return TRUE
+
+/datum/action/notorious_night_vision/proc/apply_vision(mob/living/carbon/human/boss)
+	SIGNAL_HANDLER
+	var/obj/item/organ/eyes/eyes = boss.getorganslot(ORGAN_SLOT_EYES)
+	if(boss.stat != DEAD && eyes && !istype(eyes, /obj/item/organ/eyes/night_vision))
+		boss.lighting_alpha = min(boss.lighting_alpha, vision_alpha)
+
+/datum/action/notorious_night_vision/Remove(mob/M)
+	if(M && vision_alpha != LIGHTING_PLANE_ALPHA_DARKVISION)
+		UnregisterSignal(M, COMSIG_MOB_UPDATE_SIGHT)
+		vision_alpha = LIGHTING_PLANE_ALPHA_DARKVISION
+		if(!QDELETED(M))
+			M.update_sight()
+	return ..()
+
 /datum/quest/kill/notorious_bounty/proc/offer_boss_control(mob/living/carbon/human/boss)
-	if(QDELETED(boss) || boss.stat == DEAD || boss.client || complete || failed)
+	if(QDELETED(boss) || boss.stat == DEAD || boss.client || complete || failed || player_kit_given || boss_ref?.resolve() != boss)
 		return
 	prepare_boss(boss)
 	var/list/candidates = pollGhostCandidates("A hunting party stalks [boss_name || "a notorious bounty"]! Will you take up the mantle of the hunted and defend yourself?", ROLE_NOTORIOUS_BOUNTY, null, null, NOTORIOUS_BOUNTY_POLL_TIME, POLL_IGNORE_NOTORIOUS_BOUNTY, poll_width = NOTORIOUS_BOUNTY_POLL_WIDTH, poll_height = NOTORIOUS_BOUNTY_POLL_HEIGHT)
-	if(QDELETED(boss) || boss.stat == DEAD || boss.client || complete || failed)
+	if(QDELETED(boss) || boss.stat == DEAD || boss.client || complete || failed || player_kit_given || boss_ref?.resolve() != boss)
 		return
 	// Only true dead mobs (observers, lobby) - a spirit's key belongs to a body elsewhere.
 	var/list/eligible = list()
 	for(var/mob/dead/M in candidates)
-		if(M.key)
+		if(M.key && M.client)
 			eligible += M
 	if(!length(eligible))
 		spawn_reinforcements()
@@ -329,7 +428,13 @@
 	if(istype(chosen, /mob/dead/new_player))
 		var/mob/dead/new_player/N = chosen
 		N.close_spawn_windows()
+	var/client/selected_client = chosen.client
+	if(!selected_client)
+		return
 	boss.key = chosen.key
+	if(QDELETED(boss) || !boss.client || boss.client != selected_client)
+		return
+	equip_player_boss(boss)
 	RegisterSignal(boss, COMSIG_LIVING_DEATH, PROC_REF(on_player_boss_death))
 	// Prevent the mob from getting instaambushed
 	boss.ambushable = FALSE
