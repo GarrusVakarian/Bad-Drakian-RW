@@ -325,6 +325,25 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 		"Sui Dust (3 of 3)" = /obj/item/alch/transisdust,
 	)
 
+/datum/quirk/smallframe
+	name = "Small Frame"
+	desc = "I've always been smaller than most. A blow that others might shrug off can leave me reeling."
+	custom_text = "Reduces your sprite size by 20% and lowers Constitution by 3. Incompatible with Giant and Large Frame."
+	point_cost = 0
+	added_stats = list(STATKEY_CON = -3)
+	incompatible_virtues = list(/datum/virtue/size/giant)
+	incompatible_quirks = list(/datum/quirk/largeframe)
+
+/datum/quirk/smallframe/blocked_by_incompatible_traits(mob/living/carbon/human/recipient)
+	if(isseelie(recipient))
+		return "Seelie"
+	return ..()
+
+/datum/quirk/smallframe/apply_to_human(mob/living/carbon/human/recipient)
+	recipient.transform = recipient.transform.Scale(0.8, 0.8)
+	recipient.transform = recipient.transform.Translate(0, (0.8 - 1) * 16)
+	recipient.update_transform()
+
 /datum/quirk/largeframe
 	added_traits = list(TRAIT_LARGE_FRAME)
 	name = "Large Frame"

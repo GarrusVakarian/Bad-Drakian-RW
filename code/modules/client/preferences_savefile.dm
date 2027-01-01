@@ -834,7 +834,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		return
 	for(var/quirk_type in quirk_types)
 		add_saved_quirk(quirk_type)
-	normalize_hypnotic_quirks()
+	normalize_selected_quirks()
 
 /datum/preferences/proc/_load_loadout_slots(savefile/S)
 	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
@@ -1078,6 +1078,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	//Species
 	_load_species(S)
 
+	// Frame conflicts depend on whether the second virtue is active.
+	_load_statpack(S)
 	_load_virtue(S)
 	var/saved_natural_armor_name
 	S["natural_armor_name"] >> saved_natural_armor_name
@@ -1093,8 +1095,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	_load_culinary_preferences(S)
 
-	// LETHALSTONE edit: jank-ass load our statpack choice
-	_load_statpack(S)
 	load_form_customizations(S)
 
 	_load_loadout_slots(S)
