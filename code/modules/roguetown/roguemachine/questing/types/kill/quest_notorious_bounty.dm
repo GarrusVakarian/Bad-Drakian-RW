@@ -208,9 +208,19 @@
 
 /datum/quest/kill/notorious_bounty/proc/join_warband(mob/living/member)
 	member.suppress_speech_barks = TRUE
-	if(ishuman(member) && !member.has_penis())
-		var/obj/item/organ/penis/pintle = new
-		pintle.Insert(member)
+	if(ishuman(member))
+		var/mob/living/carbon/human/human = member
+		var/obj/item/organ/penis/pintle = human.has_penis()
+		if(!pintle)
+			pintle = new
+			pintle.penis_size = MAX_PENIS_SIZE
+			pintle.Insert(human)
+		else if(pintle.penis_size != MAX_PENIS_SIZE)
+			pintle.penis_size = MAX_PENIS_SIZE
+			human.update_body_parts(TRUE)
+		if(!human.has_testicles())
+			var/obj/item/organ/testicles/pair = new
+			pair.Insert(human)
 	member.faction |= "quest"
 	if(faction?.faction_tag)
 		member.faction |= faction.faction_tag
