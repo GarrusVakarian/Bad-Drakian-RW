@@ -376,6 +376,11 @@ GLOBAL_LIST_INIT(character_flaws, list(
 	var/mob/living/carbon/human/blind_human = user
 	ADD_TRAIT(blind_human, TRAIT_BLIND_NITE_VISION, "[type]")
 	blind_human.refresh_blind_typing_indicators()
+	// Pref Refresh rebuilds the vice. Replacing its component would clear the shared darkness overlay and traits.
+	var/datum/component/blind_senses/existing_senses = blind_human.GetComponent(/datum/component/blind_senses)
+	if(existing_senses)
+		given_senses = WEAKREF(existing_senses)
+		return
 	given_senses = WEAKREF(blind_human.AddComponent(/datum/component/blind_senses))
 	// Neither the player nor the mind is attached yet when flaws apply
 	addtimer(CALLBACK(src, PROC_REF(finish_setup), blind_human), 5 SECONDS)
