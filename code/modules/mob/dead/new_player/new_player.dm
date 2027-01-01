@@ -418,7 +418,8 @@
 	qdel(src)
 	return TRUE
 
-/proc/get_job_unavailable_error_message(retval, jobtitle, mob/player)
+/proc/get_job_unavailable_error_message(retval, job_id, mob/player)
+	var/jobtitle = heir_display_label(job_id)
 	switch(retval)
 		if(JOB_AVAILABLE)
 			return "[jobtitle] is available."
@@ -449,7 +450,7 @@
 		if(JOB_UNAVAILABLE_VIRTUESVICE)
 			return "[jobtitle] is restricted by your Virtues or Vices."
 		if(JOB_UNAVAILABLE_PQ)
-			var/datum/job/job = SSjob.GetJob(jobtitle)
+			var/datum/job/job = SSjob.GetJob(job_id)
 			var/player_pq = get_playerquality(player?.ckey)
 			var/pq_help = "You can earn PQ by playing roles that award round contribution points or by being commended by other players."
 			if(job && !isnull(job.min_pq) && isnum(player_pq) && player_pq < job.min_pq)
