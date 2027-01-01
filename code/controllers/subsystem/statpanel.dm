@@ -65,6 +65,10 @@ SUBSYSTEM_DEF(statpanels)
 
 		if(target.stat_tab == "Round Info" && refresh_status)
 			set_status_tab(target)
+			// A viewer can disconnect or close the panel during the refresh.
+			if(QDELETED(target) || !target.browser_stat_panel_active || !target.stat_panel?.is_ready())
+				remove_viewer(target)
+				continue
 
 		if(isliving(target.mob))
 			if(!target.statbrowser_stats_shown)
