@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - bugfix: "Fixed repeatedly waking up and collapsing when bleeding cancels out blood regeneration."
+  - bugfix: "Fixed Embrace Necra being unavailable at the exact blood loss threshold for collapse."
