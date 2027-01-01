@@ -38,7 +38,7 @@
 	if(!ishuman(targets[1]))
 		to_chat(caster, span_warning("You need living human flesh to reshape."))
 		return FALSE
-	
+
 	var/mob/living/carbon/human/target = targets[1]
 
 	if(istype(target.dna?.species,  /datum/species/gnoll) || istype(target.dna?.species, /datum/species/werewolf))
@@ -128,8 +128,6 @@
 		"antenna color",
 		"snout",
 		"snout color",
-		"head feature",
-		"head feature color",
 		"neck feature",
 		"neck feature color",
 		"back feature",
@@ -283,12 +281,6 @@
 
 		if("snout color")
 			should_update = fleshcraft_change_organ_color(H, chooser, ORGAN_SLOT_SNOUT, "Choose snout color", "Snout Color", 1)
-
-		if("head feature")
-			should_update = fleshcraft_change_accessory_organ(H, chooser, ORGAN_SLOT_HEAD_FEATURE, /obj/item/organ/head_feature, /datum/sprite_accessory/head_feature, "Choose head feature", "Head Feature Customization")
-
-		if("head feature color")
-			should_update = fleshcraft_change_organ_color(H, chooser, ORGAN_SLOT_HEAD_FEATURE, "Choose head feature color", "Head Feature Color", 1)
 
 		if("neck feature")
 			should_update = fleshcraft_change_accessory_organ(H, chooser, ORGAN_SLOT_NECK_FEATURE, /obj/item/organ/neck_feature, /datum/sprite_accessory/neck_feature, "Choose neck feature", "Neck Feature Customization")

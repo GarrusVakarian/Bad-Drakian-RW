@@ -90,6 +90,7 @@
 //Weaponry.
 
 /obj/item/rogueweapon/katar
+	twirly = SKILL_LEVEL_EXPERT
 	slot_flags = ITEM_SLOT_HIP
 	force = 24
 	possible_item_intents = list(/datum/intent/katar/cut, /datum/intent/katar/thrust)
@@ -241,6 +242,7 @@
 	return
 
 /obj/item/rogueweapon/knuckles
+	twirly = SKILL_LEVEL_EXPERT
 	name = "steel knuckles"
 	desc = "A mean looking pair of steel knuckles."
 	force = 25
@@ -326,6 +328,7 @@
 
 //Claws. God, I hate these.
 /obj/item/rogueweapon/handclaw
+	twirly = SKILL_LEVEL_EXPERT
 	slot_flags = ITEM_SLOT_HIP
 	name = "iron hound claws"
 	desc = "A pair of heavily curved claws, styled after beasts of the wilds for rending bare flesh, \

@@ -325,6 +325,25 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 		"Sui Dust (3 of 3)" = /obj/item/alch/transisdust,
 	)
 
+/datum/quirk/smallframe
+	name = "Small Frame"
+	desc = "I've always been smaller than most. A blow that others might shrug off can leave me reeling."
+	custom_text = "Reduces your sprite size by 20% and lowers Constitution by 3. Incompatible with Giant and Large Frame."
+	point_cost = 0
+	added_stats = list(STATKEY_CON = -3)
+	incompatible_virtues = list(/datum/virtue/size/giant)
+	incompatible_quirks = list(/datum/quirk/largeframe)
+
+/datum/quirk/smallframe/blocked_by_incompatible_traits(mob/living/carbon/human/recipient)
+	if(isseelie(recipient))
+		return "Seelie"
+	return ..()
+
+/datum/quirk/smallframe/apply_to_human(mob/living/carbon/human/recipient)
+	recipient.transform = recipient.transform.Scale(0.8, 0.8)
+	recipient.transform = recipient.transform.Translate(0, (0.8 - 1) * 16)
+	recipient.update_transform()
+
 /datum/quirk/largeframe
 	added_traits = list(TRAIT_LARGE_FRAME)
 	name = "Large Frame"
@@ -521,6 +540,22 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 		addtimer(CALLBACK(src, PROC_REF(log_hunted_pick), H), 1 SECONDS)
 		return
 	log_hunted("[H.ckey] playing as [H.name] had the hunted trait by quirk.")
+
+/datum/quirk/werewolf_hunted
+	carries_to_beast_form = TRUE
+	name = "Marked for Werewolves"
+	desc = "Dendor's beasts know my scent. When the howls draw near, I wonder how long I have left to run."
+	warning_text = "Werewolves can pick up your scent and track you across the realm. You may be hunted and killed! You can choose whether you sense the hunt."
+	point_cost = 0
+	added_traits = list(TRAIT_WEREWOLF_HUNTED)
+
+/datum/quirk/werewolf_hunted/apply_to_human(mob/living/carbon/human/recipient)
+	log_hunted("[recipient.ckey] playing as [recipient.real_name] was marked for werewolves by quirk.")
+
+/datum/quirk/werewolf_hunted/handle_traits(mob/living/carbon/human/recipient)
+	. = ..()
+	if(recipient.islatejoin && !recipient.werewolf_hunted_latejoin_announced)
+		addtimer(CALLBACK(recipient, TYPE_PROC_REF(/mob/living/carbon/human, announce_werewolf_hunted_latejoin)), 0)
 
 /datum/quirk/assassintarget
 	carries_to_beast_form = TRUE

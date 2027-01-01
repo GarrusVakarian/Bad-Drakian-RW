@@ -18,6 +18,17 @@
 /obj/item/net/Initialize(mapload)
 	. = ..()
 	RegisterSignal(src, COMSIG_ITEM_DROPPED, PROC_REF(on_drop))
+	RegisterSignal(src, COMSIG_MOVABLE_POST_THROW, PROC_REF(on_net_throw))
+
+/obj/item/net/proc/on_net_throw(datum/source, datum/thrownthing/flight)
+	SIGNAL_HANDLER
+	var/atom/target = flight.initial_target?.resolve()
+	var/atom/thrower = flight.get_thrower()
+	if(!isliving(target) || !flight.dist_x || flight.target_turf?.z != z || thrower?.z != z)
+		return
+	flight.through_target = TRUE
+	// Spread dist_y minor steps over dist_x + dist_y cardinal moves.
+	flight.diagonal_error = (flight.dist_x - flight.dist_y) / 2
 
 /obj/item/net/proc/on_drop()
 	remove_effect()
@@ -34,8 +45,12 @@
 	return ..()
 
 /obj/item/net/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
-	if(..() || !iscarbon(hit_atom))//if it gets caught or the target can't be cuffed,
-		return//abort
+	if(throwingdatum?.through_target && !isliving(hit_atom))
+		var/mob/thrower = throwingdatum.get_thrower()
+		if(thrower)
+			to_chat(thrower, span_warning("My net misses!"))
+	if(..() || !iscarbon(hit_atom))
+		return
 	ensnare(hit_atom, throwingdatum?.get_thrower())
 	// Nets always fall off after 10 seconds resist or not, so that the advantage it brings you is limited
 	// Being hit by a net and instalossing isn't fun for anyone because removing can be interrupted

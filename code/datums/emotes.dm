@@ -11,6 +11,7 @@
 	var/message_muffled = null //Message to display if the user is muffled
 	var/emote_type = EMOTE_VISIBLE //Whether the emote is visible or audible
 	var/picker_untargeted_option // Optional label for performing the emote without a recipient.
+	var/picker_uses_zone = FALSE // Include the HUD zone only for an explicit picker selection.
 	var/requires_picker_target = FALSE // Skip the untargeted message when there is nobody to pick.
 	var/restraint_check = FALSE //Checks if the mob is restrained before performing the emote
 	var/muzzle_ignore = FALSE //Will only work if the emote is EMOTE_AUDIBLE
@@ -66,7 +67,12 @@
 	mob_type_ignore_stat_typecache = typecacheof(mob_type_ignore_stat_typecache)
 
 /datum/emote/proc/can_pick_target(mob/user, mob/living/target)
-	return !QDELETED(target) && target != user && target.invisibility <= user.see_invisible && target.alpha && user.Adjacent(target)
+	if(QDELETED(target) || target == user || target.invisibility > user.see_invisible || !target.alpha)
+		return FALSE
+	// Adjacent can resolve a target inside a container to the turf underneath it.
+	if(picker_uses_zone && user.loc != target.loc && (!isturf(user.loc) || !isturf(target.loc)))
+		return FALSE
+	return user.Adjacent(target)
 
 /datum/emote/proc/adjacentaction(mob/user, mob/target)
 	return
@@ -83,9 +89,10 @@
 		if(!chooser)
 			return FALSE
 		var/list/adjacent_mobs = list()
+		var/list/anonymous_choices = HAS_TRAIT(user, TRAIT_BLIND_SENSES) ? list() : null
 		for(var/mob/living/candidate in range(user, 2))
 			if(can_pick_target(user, candidate))
-				adjacent_mobs += candidate
+				adjacent_mobs += anonymous_choices ? user.emote_display_name(candidate, anonymous_choices) : candidate
 		if(length(adjacent_mobs))
 			if(picker_untargeted_option)
 				adjacent_mobs.Insert(1, picker_untargeted_option)
@@ -101,14 +108,19 @@
 			if(choice == picker_untargeted_option)
 				params = null
 			else
-				var/mob/living/target = choice
+				var/mob/living/target = anonymous_choices ? anonymous_choices[choice] : choice
 				if(!can_pick_target(user, target))
 					return FALSE
 				emote_target = target
 				params = target.name
+				if(picker_uses_zone)
+					var/part = emote_target_part(user, target)
+					if(part)
+						params = "[params]'s [part]"
 				adjacentaction(user, target)
 		else if(requires_picker_target)
 			return FALSE
+	var/named_action = picker_uses_zone && targetted && params
 	var/msg = select_message_type(user, intentional)
 	if(emote_target && message_param)
 		// Resolve pronouns before inserting the name so "Themis" never becomes "himis".
@@ -191,7 +203,8 @@
 		var/runechat_msg_to_use = null
 		if(show_runechat)
 			runechat_msg_to_use = runechat_msg ? runechat_msg : pre_color_msg
-		if(emote_type == EMOTE_AUDIBLE)
+		// The sound can travel farther than the visible interaction.
+		if(emote_type == EMOTE_AUDIBLE && !named_action)
 			emotelocation.audible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts, allow_unconscious = TRUE, emote_actor = user, emote_target = emote_target)
 		else
 			emotelocation.visible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts, notification = notification, emote_actor = user, emote_target = emote_target)

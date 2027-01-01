@@ -74,6 +74,7 @@
 	smeltresult = /obj/item/ingot/steel
 
 /obj/item/rogueweapon/pick/bronze
+	twirly = SKILL_LEVEL_EXPERT
 	name = "dolabra"
 	desc = "A so-called 'legionnaire's tool'; antiquated, but nevertheless beloved by many for its versatility. It offers an answer for labors both above-and-below, courtesy of its bronze axhead-and-picktip."
 	force = 20
@@ -87,6 +88,8 @@
 	smeltresult = /obj/item/ingot/bronze
 
 /obj/item/rogueweapon/pick/woodcutter/dolabra
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 	name = "long dolabra"
 	icon = 'icons/roguetown/weapons/64.dmi'
 	icon_state = "copperdolabra"

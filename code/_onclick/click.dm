@@ -198,9 +198,12 @@
 	if(modifiers["shift"])
 		ShiftClickOn(A)
 		return
-//	if(modifiers["alt"]) // alt and alt-gr (rightalt)
-//		AltClickOn(A)
-//		return
+	if(modifiers["alt"] && modifiers["left"] && !modifiers["ctrl"] && ishuman(A) && iscarbon(src))
+		var/datum/component/taur_mount/mount = A.GetComponent(/datum/component/taur_mount)
+		if(mount?.underbelly_captive)
+			if(Adjacent(A) && !incapacitated() && !restrained())
+				mount.untie_underbelly(src)
+			return
 //	if(modifiers["ctrl"])
 //		CtrlClickOn(A)
 //		return

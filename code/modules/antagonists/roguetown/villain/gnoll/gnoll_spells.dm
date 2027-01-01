@@ -17,9 +17,8 @@
 	howl_prompt_title = "GORESPAWN"
 	howl_announcement_target = "bloodied sky"
 
-/obj/effect/proc_holder/spell/invoked/gnoll_sniff
+/obj/effect/proc_holder/spell/invoked/track_scent
 	name = "Track"
-	desc = "Graggar has some worthy folks for you, hunt them down! Cast on self to set target, cast to track target, cast on a person to remember their scent temporarily"
 	recharge_time = 0.5 SECONDS
 	chargetime = 0.1 SECONDS
 	breaks_invisibility = FALSE
@@ -31,8 +30,14 @@
 	hide_charge_effect = TRUE
 	var/datum/weakref/tracked_target_ref = null
 	var/list/target_warning_next_by_ref = list()
-	var/shown_hunt_disclaimer = FALSE
 	var/last_selection
+	var/first_warning
+
+/obj/effect/proc_holder/spell/invoked/gnoll_sniff
+	parent_type = /obj/effect/proc_holder/spell/invoked/track_scent
+	desc = "Graggar has some worthy folks for you, hunt them down! Cast on self to set target, cast to track target, cast on a person to remember their scent temporarily"
+	first_warning = "Faint cackles ride the wind. I need to be careful which shadows I tread through lest I find myself hunted!"
+	var/shown_hunt_disclaimer = FALSE
 
 /obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/sync_antag_tracked_target(mob/user, mob/living/target)
 	var/datum/antagonist/gnoll/gnoll_antag = user?.mind?.has_antag_datum(/datum/antagonist/gnoll)
@@ -85,6 +90,23 @@
 		else if(original.job in combat_roles)
 			add_target_to_list(original, combat_targets, name_counts)
 
+	var/previous_selection = last_selection
+	var/mob/living/selected_target = choose_quarry(user, hunted_targets, unwarned_targets, combat_targets)
+	if(!selected_target)
+		return
+
+	if(!shown_hunt_disclaimer)
+		to_chat(user, span_notice("You have chosen your first quarry. ") + span_biginfo("Go and see if this one is worthy of your attention. \
+									If not, you can always seek out another."))
+		shown_hunt_disclaimer = TRUE
+
+	tracked_target_ref = WEAKREF(gnoll_tracking_owner(selected_target))
+	sync_antag_tracked_target(user, selected_target)
+	to_chat(user, "<span class='notice'>You focus your senses on [html_encode(selected_target.real_name)].</span> [last_selection != previous_selection ? "(<a href='?src=[REF(user)];task=gnoll_view_tracked;'>View</a>)" : ""][antagonist_secret_recall_link(user, selected_target, "Gnoll")]")
+	notify_tracked_target(user, selected_target)
+	give_tracking_directions(user)
+
+/obj/effect/proc_holder/spell/invoked/track_scent/proc/choose_quarry(mob/user, list/hunted_targets, list/unwarned_targets, list/combat_targets)
 	var/list/possible_targets
 	var/list/option_groups
 	if(length(unwarned_targets) || length(hunted_targets))
@@ -114,19 +136,10 @@
 		to_chat(user, span_warning("That scent slips away before you can lock onto it."))
 		return
 
-	if(!shown_hunt_disclaimer)
-		to_chat(user, span_notice("You have chosen your first quarry. ") + span_biginfo("Go and see if this one is worthy of your attention. \
-									If not, you can always seek out another."))
-		shown_hunt_disclaimer = TRUE
-
-	tracked_target_ref = WEAKREF(selected_owner)
-	sync_antag_tracked_target(user, selected_target)
-	to_chat(user, "<span class='notice'>You focus your senses on [html_encode(selected_target.real_name)].</span> [selection != last_selection ? "(<a href='?src=[REF(user)];task=gnoll_view_tracked;'>View</a>)" : ""][antagonist_secret_recall_link(user, selected_target, "Gnoll")]")
-	notify_tracked_target(user, selected_target)
-	give_tracking_directions(user)
 	last_selection = selection
+	return selected_target
 
-/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/add_target_to_list(mob/living/carbon/human/human, list/target_list, list/name_counts)
+/obj/effect/proc_holder/spell/invoked/track_scent/proc/add_target_to_list(mob/living/carbon/human/human, list/target_list, list/name_counts)
 	var/base_name = "[human.real_name]"
 	var/name_count = (name_counts[base_name] || 0) + 1
 	name_counts[base_name] = name_count
@@ -146,6 +159,9 @@
 		sync_antag_tracked_target(user, null)
 		return
 
+	send_scent_directions(user, tracked_target)
+
+/obj/effect/proc_holder/spell/invoked/track_scent/proc/send_scent_directions(mob/user, mob/living/tracked_target)
 	var/turf/user_turf = get_turf(user)
 	var/turf/target_turf = get_turf(tracked_target)
 
@@ -173,11 +189,14 @@
 		else
 			to_chat(user, span_notice("You catch a faint whiff of [html_encode(tracked_target.real_name)], [dist] tiles to the [dir_text]."))
 
-/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/is_unwarned_quarry(mob/living/target)
+/obj/effect/proc_holder/spell/invoked/track_scent/proc/is_unwarned_quarry(mob/living/target)
+	return FALSE
+
+/obj/effect/proc_holder/spell/invoked/gnoll_sniff/is_unwarned_quarry(mob/living/target)
 	var/mob/living/carbon/human/original = gnoll_tracking_owner(target)
 	return istype(original) && !QDELETED(original) && original.gnoll_tracking_unwarned && HAS_TRAIT(original, TRAIT_GNOLL_HUNTED)
 
-/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/notify_tracked_target(mob/hunter, mob/living/target)
+/obj/effect/proc_holder/spell/invoked/track_scent/proc/notify_tracked_target(mob/hunter, mob/living/target)
 	if(!is_valid_hunted(target))
 		return
 	if(is_unwarned_quarry(target))
@@ -188,7 +207,7 @@
 	var/next_warning_time = target_warning_next_by_ref[target_ref]
 	if(isnull(next_warning_time))
 		target_warning_next_by_ref[target_ref] = world.time + 10 MINUTES
-		to_chat(target, span_warning("Faint cackles ride the wind. I need to be careful which shadows I tread through lest I find myself hunted!"))
+		to_chat(target, span_warning(first_warning))
 		return
 
 	if(world.time < next_warning_time)
@@ -197,13 +216,11 @@
 	target_warning_next_by_ref[target_ref] = world.time + 10 MINUTES
 	to_chat(target, span_warning("I feel the gaze of a hunter, they are after me!"))
 
-/obj/effect/proc_holder/spell/invoked/gnoll_sniff/proc/is_valid_hunted(atom/A)
-	if(!isliving(A))
+/obj/effect/proc_holder/spell/invoked/track_scent/proc/is_valid_hunted(atom/candidate)
+	if(!isliving(candidate))
 		return FALSE
-	var/mob/living/L = A
-	if(!L || QDELETED(L) || L.stat == DEAD)
-		return FALSE
-	return TRUE
+	var/mob/living/target = candidate
+	return !QDELETED(target) && target.stat != DEAD
 
 /obj/effect/proc_holder/spell/invoked/abduct
 	name = "Abduct"

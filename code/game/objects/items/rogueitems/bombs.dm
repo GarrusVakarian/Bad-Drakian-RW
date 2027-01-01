@@ -220,6 +220,8 @@
 	..()
 
 /obj/item/tripwire/Crossed(atom/movable/O)
+	if(QDELETED(payload) || (isliving(O) && O.above_ground_traps()))
+		return
 	..()
 
 	if(!isliving(O))

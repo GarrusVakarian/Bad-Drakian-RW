@@ -1361,6 +1361,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 //				user.do_attack_animation(target, ATTACK_EFFECT_PUNCH)
 
 		var/cached_intent = user.used_intent
+		var/swift_attack = istype(user.rmb_intent, /datum/rmb_intent/swift)
 		var/pin_sequence = user.tackle_pin_sequence
 		sleep(user.used_intent.swingdelay)
 		if(QDELETED(user) || user.tackle_pin_sequence != pin_sequence || user.a_intent != cached_intent)
@@ -1478,7 +1479,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 */
 		var/message_verb = "punched"
 		if(user.used_intent)
-			message_verb = "[pick(user.used_intent.attack_verb)]"
+			message_verb = user.melee_attack_verb(null, swift_attack)
 		var/message_hit_area = ""
 		if(selzone)
 			message_hit_area = " in the [span_userdanger(parse_zone(selzone, affecting, precise_taur_hit = TRUE))]"
@@ -1946,7 +1947,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 	if(istype(M.used_intent, /datum/intent/unarmed))
 		harm(M, H, attacker_style)
 
-/datum/species/proc/spec_attacked_by(obj/item/I, mob/living/user, obj/item/bodypart/affecting, intent, mob/living/carbon/human/H, selzone)
+/datum/species/proc/spec_attacked_by(obj/item/I, mob/living/user, obj/item/bodypart/affecting, intent, mob/living/carbon/human/H, selzone, swift_attack)
 	// Allows you to put in item-specific reactions based on species
 	if(user != H)
 		if(H.check_shields(I, I.force, "the [I.name]", MELEE_ATTACK, I.armor_penetration))
@@ -2078,7 +2079,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 //			H.throw_at(target_shove_turf, 1, 1, H, spin = FALSE)
 
 	I.funny_attack_effects(H, user, nodmg)
-	H.send_item_attack_message(I, user, selzone, affecting, bladec)
+	H.send_item_attack_message(I, user, selzone, affecting, bladec, swift_attack)
 
 	if(nodmg)
 		return FALSE //dont play a sound

@@ -819,8 +819,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["assassin_mark_type"] >> assassin_mark_type
 	assassin_mark_type = sanitize_assassin_mark_type(assassin_mark_type)
 	gnoll_tracking_unwarned = FALSE
+	werewolf_tracking_unwarned = FALSE
 	S["gnoll_tracking_unwarned"] >> gnoll_tracking_unwarned
+	S["werewolf_tracking_unwarned"] >> werewolf_tracking_unwarned
 	gnoll_tracking_unwarned = gnoll_tracking_unwarned == TRUE
+	werewolf_tracking_unwarned = werewolf_tracking_unwarned == TRUE
 	S["virgin_attraction"] >> virgin_attraction
 	virgin_attraction = sanitize_virgin_attraction(virgin_attraction)
 	var/list/quirk_types
@@ -831,7 +834,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		return
 	for(var/quirk_type in quirk_types)
 		add_saved_quirk(quirk_type)
-	normalize_hypnotic_quirks()
+	normalize_selected_quirks()
 
 /datum/preferences/proc/_load_loadout_slots(savefile/S)
 	for(var/slot in 1 to LOADOUT_SLOT_COUNT)
@@ -1064,6 +1067,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	bounty_presets = list()
 	var/needs_update = savefile_needs_update(S)
 	if(needs_update == -2)		//fatal, can't load any data
+		for(var/datum/quirk/werewolf_hunted/mark in quirks)
+			quirks -= mark
+		werewolf_tracking_unwarned = FALSE
 		intellectual_languages = list()
 		QDEL_NULL(gnoll_prefs)
 		gnoll_prefs = new(src)
@@ -1072,6 +1078,8 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	//Species
 	_load_species(S)
 
+	// Frame conflicts depend on whether the second virtue is active.
+	_load_statpack(S)
 	_load_virtue(S)
 	var/saved_natural_armor_name
 	S["natural_armor_name"] >> saved_natural_armor_name
@@ -1087,8 +1095,6 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 
 	_load_culinary_preferences(S)
 
-	// LETHALSTONE edit: jank-ass load our statpack choice
-	_load_statpack(S)
 	load_form_customizations(S)
 
 	_load_loadout_slots(S)
@@ -1599,6 +1605,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["virgin_attraction"], sanitize_virgin_attraction(virgin_attraction))
 	WRITE_FILE(S["assassin_mark_type"], sanitize_assassin_mark_type(assassin_mark_type))
 	WRITE_FILE(S["gnoll_tracking_unwarned"], (gnoll_tracking_unwarned == TRUE))
+	WRITE_FILE(S["werewolf_tracking_unwarned"], (werewolf_tracking_unwarned == TRUE))
 	WRITE_FILE(S["race_bonus"], race_bonus)
 	WRITE_FILE(S["combat_music"], preferences_typepath_or_null(combat_music))
 	WRITE_FILE(S["body_center_offset"], features["body_center_offset"])

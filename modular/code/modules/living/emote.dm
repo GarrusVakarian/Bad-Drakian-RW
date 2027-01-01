@@ -31,10 +31,14 @@
 	return TRUE
 
 /// Use the same names as the Blindness hover text, both in the picker and on receipt.
-/mob/proc/subtle_display_name(mob/person)
+/mob/proc/emote_display_name(mob/person, list/choices)
 	var/display_name = "[person]"
 	if(src != person && HAS_TRAIT(src, TRAIT_BLIND_SENSES))
 		SEND_SIGNAL(src, COMSIG_MOB_PERCEIVE_NAME, person, &display_name)
+	if(choices)
+		// Distinguish identical descriptions without sending mob names to the picker.
+		display_name = "[length(choices) + 1]. [display_name]"
+		choices[display_name] = person
 	return display_name
 
 /mob/proc/do_subtle_emote(message)
@@ -48,13 +52,7 @@
 		if(L.stat < DEAD && L != src)
 			mobsinview += L
 			if(!L.rogue_sneaking && L.name != "Unknown") // do not let hidden/unknown targets be added to list
-				if(anonymous_choices)
-					// Number identical descriptors without exposing the mobs to the input dialog.
-					var/label = "[length(anonymous_choices) + 1]. [subtle_display_name(L)]"
-					anonymous_choices[label] = L
-					mobspickable += label
-				else
-					mobspickable += L
+				mobspickable += anonymous_choices ? emote_display_name(L, anonymous_choices) : L
 	var/client/chooser = client
 	var/choice = input(src, "Pick a target?", "Subtle Emote") in mobspickable
 	if(QDELETED(src) || !chooser || client != chooser || isnull(choice))
@@ -73,7 +71,7 @@
 			to_chat(src, span_boldwarning("The subtle emote target no longer exists, try again."))
 			return
 		if(!target.rogue_sneaking && target.name != "Unknown" && target.can_receive_subtle_emote(user_loc, user_chat_z, distance) && (target in get_hearers_in_view(distance, src)))
-			to_chat(target, "<i><b>[target.subtle_display_name(src)]</b> [message]</i>")
+			to_chat(target, "<i><b>[target.emote_display_name(src)]</b> [message]</i>")
 			target.playsound_local(target, 'sound/misc/subtle_emote.ogg', 100)
 		else
 			to_chat(src, span_boldwarning("The subtle emote target moved out of view, try again."))
@@ -84,7 +82,7 @@
 	mobsinview &= get_hearers_in_view(distance, src)
 	for(var/mob/living/L in mobsinview)
 		if(L.can_receive_subtle_emote(user_loc, user_chat_z, distance))
-			to_chat(L, "<i><b>[L.subtle_display_name(src)]</b> [message]</i>")
+			to_chat(L, "<i><b>[L.emote_display_name(src)]</b> [message]</i>")
 			L.playsound_local(L, 'sound/misc/subtle_emote.ogg', 100)
 
 /// Recheck a recipient's location after the target picker closes.
