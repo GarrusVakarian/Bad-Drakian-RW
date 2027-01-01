@@ -37,7 +37,7 @@
 	if(isliving(mover) && mover.z == z)
 		var/throwdir = get_dir(src, mover)
 		var/mob/living/L = mover
-		if(L.is_flying() || L.get_mountable_mount())
+		if(L.above_ground_traps() || L.get_mountable_mount())
 			return TRUE
 
 		if(HAS_TRAIT(L, TRAIT_KNEESTINGER_IMMUNITY) || HAS_TRAIT(L, TRAIT_BOGWALKER) || is_amorphous_landing(L)) //Dendor kneestinger immunity
@@ -61,15 +61,16 @@
 			return FALSE
 	. = ..()
 
-/obj/structure/glowshroom/proc/can_zap(atom/movable/movable_victim)
+/obj/structure/glowshroom/proc/can_zap(atom/movable/movable_victim, landing = FALSE)
 	if(!isliving(movable_victim))
 		return FALSE
 	var/mob/living/victim = movable_victim
-	if(victim.get_mountable_mount())
+	if(victim.above_ground_traps() || victim.get_mountable_mount())
 		return FALSE
 	if(HAS_TRAIT(victim, TRAIT_KNEESTINGER_IMMUNITY) || HAS_TRAIT(victim, TRAIT_BOGWALKER) || is_amorphous_landing(victim)) //Dendor kneestinger immunity
 		return FALSE
-	if(victim.mind)
+	// A jump can outlast the input window used to distinguish walking from being dragged.
+	if(!landing && victim.mind)
 		if(world.time > victim.last_client_interact + 0.2 SECONDS)
 			return FALSE
 	if(victim.throwing)	//Exemption from floor hazard, you're thrown over it.

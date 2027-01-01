@@ -111,7 +111,44 @@
 	else
 		animate(src, alpha = initial(alpha), time = time_between_triggers)
 
+/// Jumps use the throw system. Ordinary knockback is not a jump.
+/atom/movable/proc/above_ground_traps()
+	return jumping || throwing?.jumping || (movement_type & (FLYING|FLOATING)) || is_seelie_hovering(src)
+
+/mob/living/above_ground_traps()
+	if(..())
+		return TRUE
+	// A buckled rider moves with the jumping mount, but has no throw datum of their own.
+	return isliving(buckled) && (buckled.jumping || buckled.throwing?.jumping || (buckled.movement_type & (FLYING|FLOATING)))
+
+/// Only check the tile where we actually touch down. Never replay turf entry or unrelated crossings.
+/mob/living/proc/check_ground_traps()
+	set waitfor = FALSE // Movement signals must not wait on trap effects.
+	if(!isturf(loc) || above_ground_traps())
+		return
+	var/static/list/ground_traps = typecacheof(list(
+		/obj/structure/trap, /obj/structure/pressure_plate, /obj/structure/spike_pit,
+		/obj/item/restraints/legcuffs/beartrap, /obj/item/tripwire, /obj/effect/mine, /obj/item/natural/glass_shard,
+	))
+	var/turf/landing = loc
+	for(var/obj/hazard in landing)
+		if(QDELETED(src) || loc != landing)
+			return
+		if(QDELETED(hazard))
+			continue
+		if(is_type_in_typecache(hazard, ground_traps) && !istype(hazard, /obj/structure/trap/ward))
+			hazard.Crossed(src)
+		else if(istype(hazard, /obj/structure/glowshroom))
+			var/obj/structure/glowshroom/fungus = hazard
+			if(fungus.can_zap(src, landing = TRUE))
+				fungus.do_zap(src)
+		else if(istype(hazard, /obj/item/dice/d4))
+			var/datum/component/caltrop/spikes = hazard.GetComponent(/datum/component/caltrop)
+			spikes?.Crossed(hazard, src)
+
 /obj/structure/trap/Crossed(atom/movable/AM)
+	if(isliving(AM) && !istype(src, /obj/structure/trap/ward) && AM.above_ground_traps())
+		return
 	if(last_trigger + time_between_triggers > world.time)
 		return
 	// Don't want the traps triggered by sparks, ghosts or projectiles.
@@ -175,6 +212,8 @@
 	return ..()
 
 /obj/structure/trap/stun/hunter/Crossed(atom/movable/AM)
+	if(isliving(AM) && AM.above_ground_traps())
+		return
 	caught = TRUE
 	. = ..()
 
