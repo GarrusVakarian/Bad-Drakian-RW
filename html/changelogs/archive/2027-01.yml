@@ -9,3 +9,14 @@
   - bugfix: Fixed aimed nets veering off course at some diagonal angles.
   - bugfix: Jumping, flying or hovering over ground traps no longer triggers them.
       Watch where you land!
+  - rscadd: Small Frame is a free quirk that reduces sprite size by 20% and Constitution
+      by 3. It is unavailable to Seelies and incompatible with Giant and Large Frame.
+  - bugfix: You can now twirl halberds, bardiches, glaives, fishing spears and pitchforks.
+      Expert Fishing or Expert Polearms prevents fumbling with fishing spears.
+  - rscadd: Right-click a one-handed katar, pair of knuckles, handclaw, militia warpick,
+      dolabra, scythe or wooden training sword in your active hand to twirl it.
+  - bugfix: Law announcements and SCOM law lists now show bold, italic and underlined
+      text correctly.
+  - bugfix: Heartbeast Mimic and the Lich's Command Will now display speech formatting.
+  - qol: Combat chat identifies Swift melee hits and warns you when your parry is
+      on cooldown.

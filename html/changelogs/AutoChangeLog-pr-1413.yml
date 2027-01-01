@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "You can now twirl halberds, bardiches, glaives, fishing spears and pitchforks. Expert Fishing or Expert Polearms prevents fumbling with fishing spears."
-  - rscadd: "Right-click a one-handed katar, pair of knuckles, handclaw, militia warpick, dolabra, scythe or wooden training sword in your active hand to twirl it."
