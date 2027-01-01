@@ -9,6 +9,8 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/list/cleanup_run = list()
 	/// Recent blood sprites by resource. Only needed on a horse mask cache miss.
 	var/list/blood_mask_sources = list()
+	/// Keep a bounded set of original single-frame decals for weapon composition.
+	var/list/weapon_blood_sources = list()
 
 	var/workload_count = 0
 	var/worst_workload_ms = 0
@@ -68,6 +70,11 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	var/belt_finish_ms = 0
 	var/pants_flags_ms = 0
 
+/// Keep only recent decals. A back render can restore an evicted entry from its exact overlay.
+/datum/controller/subsystem/processing/iconupdates/proc/cache_weapon_blood(resource, icon/source)
+	weapon_blood_sources[resource] = source
+	trim_cache(weapon_blood_sources, 32)
+
 /// Index the common blood sources at startup. The first icon_states() on a large
 /// clothing sheet can otherwise stall a player's first bloody equip.
 /datum/controller/subsystem/processing/iconupdates/Initialize()
@@ -83,6 +90,18 @@ PROCESSING_SUBSYSTEM_DEF(iconupdates)
 	))
 		if(isnull(GLOB.icon_states_cache_lookup[sheet]))
 			compile_icon_states_cache(sheet)
+		CHECK_TICK
+	// Both sheets are large enough for first-use state lookup to stall an equip.
+	for(var/sheet in list(
+		'modular_azurepeak/icons/clothing_port/roguetown/clothing/onmob/armor.dmi',
+		'modular_azurepeak/icons/clothing_port/roguetown/clothing/special/onmob/rosewood.dmi',
+	))
+		if(isnull(GLOB.icon_states_cache_lookup[sheet]))
+			compile_icon_states_cache(sheet)
+		CHECK_TICK
+		if(length(GLOB.icon_states_cache[sheet]))
+			var/icon/first = icon(sheet, GLOB.icon_states_cache[sheet][1])
+			first.Width() // Force the first decode before players join.
 		CHECK_TICK
 	// Decode the common equine outfit before players join. Let startup yield between
 	// masks, never in the middle of changing a character's overlays.
