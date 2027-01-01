@@ -34,6 +34,10 @@ GLOBAL_VAR_INIT(year_integer, text2num(year)) // = 2013???
 		mob_examine_panel.ui_interact(usr)
 		return
 
+	if(href_list["task"] == "werewolf_view_tracked" && usr == src)
+		werewolf_view_tracked_char()
+		return
+
 	if(href_list["task"] == "gnoll_view_tracked")
 		if(!ismob(usr) || usr != src)
 			return

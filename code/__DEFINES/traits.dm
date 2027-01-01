@@ -25,6 +25,7 @@
 #define ASSASSIN_MARK_DEATH "Marked for Death"
 #define TRAIT_SOURCE_PROFANE_DAGGER "profane_dagger"
 #define TRAIT_GNOLL_HUNTED "Marked by Gnolls"
+#define TRAIT_WEREWOLF_HUNTED "Marked for Werewolves"
 #define TRAIT_EMPATH "Empath"
 /// Royal Taster councillor and Seneschal. Tasting anything that holds a poison gives a warning.
 #define TRAIT_DISCERNING_PALATE "Discerning Palate"
@@ -507,6 +508,7 @@ GLOBAL_LIST_INIT(roguetraits, list(
 	TRAIT_DISGRACED_NOBLE = span_warning("I was a scion of a noble house... long ago."),
 	TRAIT_ASSASSIN_TARGET = span_warning("Something in my past has made me a target. I'm always looking over my shoulder."),
 	TRAIT_GNOLL_HUNTED = span_cultsmall("Graggar's champions hunger for me. I hear their cackles anywhere I go."),
+	TRAIT_WEREWOLF_HUNTED = span_cultsmall("Dendor's beasts know my scent. I hear their howls on the wind."),
 	TRAIT_EMPATH = span_info("I can notice when people are in pain."),
 	TRAIT_DISCERNING_PALATE = span_info("My tongue was trained in service of the Duke's table. I can taste when something has been poisoned."),
 	TRAIT_BREADY = span_info("Defensive stance does not passively fatigue me. I regain energy slowly over time."),
