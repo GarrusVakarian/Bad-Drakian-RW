@@ -345,28 +345,82 @@
 		var/datum/action/notorious_night_vision/vision = new
 		vision.Grant(boss)
 
-// Both hips can independently roll a medicine pouch or a loose vial of red.
+// The two hip rolls are independent. A pouch may have been opened during the ghost poll.
 /datum/quest/kill/notorious_bounty/proc/give_boss_medicine(mob/living/carbon/human/boss)
-	var/obj/item/storage/belt/rogue/pouch/medicine/kit
-	for(var/obj/item/item in list(boss.beltl, boss.beltr))
+	var/list/pouches = list()
+	var/list/loose_reds = list()
+	for(var/obj/item/item in boss.get_equipped_items())
 		if(istype(item, /obj/item/storage/belt/rogue/pouch/medicine))
-			if(!kit)
-				kit = item
+			pouches += item
+		else if(item.type == /obj/item/reagent_containers/glass/bottle/alchemical/healthpot)
+			loose_reds += item
+
+	var/obj/item/storage/belt/rogue/pouch/medicine/kit
+	for(var/obj/item/storage/belt/rogue/pouch/medicine/pouch as anything in pouches)
+		if(kit)
+			break
+		var/list/missing = pouch.populate_contents.Copy()
+		for(var/obj/item/supply in pouch.contents.Copy())
+			if(!(supply.type in pouch.populate_contents))
+				continue
+			if(!(supply.type in missing) || !is_full_boss_supply(supply))
+				qdel(supply)
+				continue
+			missing -= supply.type
+		// Fill gaps in place, using an existing loose vial before creating a new one.
+		for(var/path in missing.Copy())
+			if(path == /obj/item/reagent_containers/glass/bottle/alchemical/healthpot)
+				for(var/obj/item/vial as anything in loose_reds)
+					if(vial.loc == boss && is_full_boss_supply(vial) && SEND_SIGNAL(pouch, COMSIG_TRY_STORAGE_INSERT, vial, boss, TRUE, TRUE))
+						missing -= path
+						break
+				if(!(path in missing))
+					continue
+			var/obj/item/replacement = new path(boss)
+			if(SEND_SIGNAL(pouch, COMSIG_TRY_STORAGE_INSERT, replacement, null, TRUE, TRUE))
+				missing -= path
 			else
-				for(var/obj/item/supply in item)
-					if(istype(supply, /obj/item/needle) || istype(supply, /obj/item/natural/bundle/cloth/bandage/full) || istype(supply, /obj/item/reagent_containers/glass/bottle/alchemical/healthpot))
-						qdel(supply)
-				if(!length(item.contents))
-					qdel(item)
-		else if(istype(item, /obj/item/reagent_containers/glass/bottle/alchemical/healthpot))
-			qdel(item)
-	if(kit)
-		return
-	kit = new(boss)
-	for(var/slot in list(SLOT_BELT_L, SLOT_BELT_R, SLOT_BACK_L, SLOT_BACK_R, SLOT_WRISTS, SLOT_CLOAK))
-		if(boss.equip_to_slot_if_possible(kit, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+				qdel(replacement)
+		if(!length(missing))
+			kit = pouch
+
+	if(!kit)
+		// A loose hip vial can give up its slot for a full kit.
+		for(var/obj/item/vial as anything in loose_reds)
+			if(boss.belt && (vial == boss.beltl || vial == boss.beltr))
+				loose_reds -= vial
+				qdel(vial)
+				break
+		kit = new(boss)
+		var/equipped = FALSE
+		for(var/slot in list(SLOT_BELT_L, SLOT_BELT_R, SLOT_BACK_L, SLOT_BACK_R, SLOT_WRISTS, SLOT_CLOAK, SLOT_NECK))
+			if(boss.equip_to_slot_if_possible(kit, slot, disable_warning = TRUE, bypass_equip_delay_self = TRUE))
+				equipped = TRUE
+				break
+		// Leave usable supplies and unrelated belongings alone if every slot is blocked.
+		if(!equipped && !boss.put_in_hands(kit, del_on_fail = TRUE))
 			return
-	boss.put_in_hands(kit)
+
+	for(var/obj/item/vial as anything in loose_reds)
+		if(vial.loc == boss)
+			qdel(vial)
+	for(var/obj/item/storage/belt/rogue/pouch/medicine/pouch as anything in pouches)
+		if(pouch == kit)
+			continue
+		for(var/obj/item/supply in pouch.contents.Copy())
+			if(supply.type in pouch.populate_contents)
+				qdel(supply)
+		if(!length(pouch.contents))
+			qdel(pouch)
+
+/datum/quest/kill/notorious_bounty/proc/is_full_boss_supply(obj/item/supply)
+	if(istype(supply, /obj/item/needle))
+		var/obj/item/needle/needle = supply
+		return needle.stringamt == needle.maxstring
+	if(istype(supply, /obj/item/natural/bundle/cloth/bandage))
+		var/obj/item/natural/bundle/cloth/bandage/roll = supply
+		return roll.amount == roll.maxamount
+	return supply.reagents?.get_reagent_amount(/datum/reagent/medicine/healthpot) == 30
 
 // Keep the ability on the boss rather than creating transplantable night-vision eyes.
 /datum/action/notorious_night_vision
