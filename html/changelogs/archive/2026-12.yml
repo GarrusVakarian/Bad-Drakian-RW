@@ -2271,6 +2271,22 @@
   - bugfix: Construct and Doll conduit damage now slows movement for 39 seconds or
       until the last integrity wound is repaired, whichever comes first.
 2026-12-31:
+  GarrusVakarian:
+  - rscadd: Added potions that let you shrink and grow. These are included in the
+      body shaper quirk.
+  _Rarity:
+  - bugfix: Fixed Tame Beast sometimes failing to tame aggressive animals and grant
+      Dendor objective credit.
+  - bugfix: Safe and poisonous jackberries can no longer share the same colour.
+  - bugfix: Seven construct and supernatural familiars no longer bleed or suffer blood
+      loss.
+  - rscadd: Added the Marked for Werewolves quirk and tracking abilities for werewolves.
   mypingishuge:
   - rscadd: Added Inari (Layered Alt), a hairstyle with softer shading around the
       ponytail.
+  - qol: Spit and Sniff can target an adjacent character using your selected body
+      part. Both also work without a target.
+  - bugfix: Middle-click a windy scarf worn on your head, mouth, mask or neck to tuck
+      it beneath hair, ears, horns and muzzles. Middle-click again to restore it.
+  - bugfix: "Blindness echoes now match a creature\u2019s size and posture and turn\
+      \ with it."

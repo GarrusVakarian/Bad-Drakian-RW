@@ -22,7 +22,7 @@
 
 	job_traits = list(TRAIT_SEEPRICES, TRAIT_CICERONE)
 	virtue_restrictions = list(/datum/virtue/background/blacksmith, /datum/virtue/pack/patchjob, /datum/virtue/background/artificer, /datum/virtue/background/tailor, /datum/virtue/background/enchanter, /datum/virtue/background/physician, /datum/virtue/background/hunter, /datum/virtue/background/mining, /datum/virtue/background/forester) //Commerce role, not a craftsman.
-	quirk_restrictions = list(/datum/quirk/hunted)
+	quirk_restrictions = list(/datum/quirk/hunted, /datum/quirk/werewolf_hunted)
 	advclass_cat_rolls = list(CTAG_MERCH = 2)
 	job_subclasses = list(
 		/datum/advclass/merchant

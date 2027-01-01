@@ -227,9 +227,7 @@
 	if(dragon.pulling == released_passenger)
 		dragon.stop_pulling()
 	if(!passenger_had_flying_movement)
-		released_passenger.movement_type &= ~FLYING
-	var/turf/below = get_turf(released_passenger)
-	below?.zFall(released_passenger)
+		released_passenger.end_passenger_flight()
 
 /datum/status_effect/debuff/dragon_flight/proc/cancel_preparation()
 	if(state == DRAGON_FLIGHT_TAKING_OFF)
@@ -277,6 +275,8 @@
 		release_passenger()
 		if(isopenturf(dragon.loc))
 			dragon.update_turf_movespeed(dragon.loc)
+		if(dragon.loc == below)
+			dragon.check_ground_traps()
 	dragon.remove_status_effect(type)
 	state = DRAGON_FLIGHT_GROUNDED
 

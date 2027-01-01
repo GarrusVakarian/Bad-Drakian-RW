@@ -639,6 +639,12 @@
 		silhouette_matrix = list(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,1, echo_rgb[1] / 255, echo_rgb[2] / 255, echo_rgb[3] / 255, 0)
 	var/image/echo = image(null, target)
 	echo.appearance = target.appearance
+	if(isliving(target))
+		// The attached image inherits the mob's live facing, pose and offsets.
+		echo.dir = 0
+		echo.transform = null
+		echo.pixel_x = 0
+		echo.pixel_y = 0
 	echo.plane = BLIND_SENSES_ECHO_PLANE
 	echo.layer = BLIND_SENSES_ECHO_LAYER
 	echo.color = silhouette_matrix

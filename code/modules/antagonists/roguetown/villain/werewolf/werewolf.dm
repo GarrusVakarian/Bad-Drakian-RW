@@ -21,6 +21,46 @@
 	var/automatically_untransforms_in_daytime = FALSE
 	var/ready_to_untransform = FALSE
 
+/mob/living/carbon/human
+	var/werewolf_tracking_unwarned = FALSE
+	var/werewolf_hunted_latejoin_announced = FALSE
+
+/mob/living/carbon/human/proc/announce_werewolf_hunted_latejoin()
+	if(QDELETED(src) || werewolf_hunted_latejoin_announced || !islatejoin || !client || !mind || stat == DEAD)
+		return
+	if(istype(src, /mob/living/carbon/human/dummy) || advsetup || !class_equip_finished || !HAS_TRAIT(src, TRAIT_WEREWOLF_HUNTED))
+		return
+
+	werewolf_hunted_latejoin_announced = TRUE
+	for(var/datum/antagonist/werewolf/wolf in GLOB.antagonists)
+		var/mob/living/hunter = wolf.owner?.current
+		if(!is_transformed_werewolf(hunter) || hunter == src || !hunter.client)
+			continue
+		to_chat(hunter, span_boldnotice("A fresh scent stirs the beast within me. [html_encode(real_name)] walks these lands."))
+
+/proc/is_transformed_werewolf(mob/hunter)
+	if(!istype(hunter, /mob/living/carbon/human/species/werewolf) || QDELETED(hunter) || hunter.stat == DEAD || hunter.mind?.current != hunter)
+		return FALSE
+	var/datum/antagonist/werewolf/wolf = hunter.mind.has_antag_datum(/datum/antagonist/werewolf)
+	return wolf?.transformed
+
+/datum/antagonist/werewolf/proc/get_tracking_spell()
+	var/mob/hunter = owner?.current
+	if(!is_transformed_werewolf(hunter))
+		return null
+	return locate(/obj/effect/proc_holder/spell/invoked/werewolf_sniff) in hunter.mob_spell_list
+
+/datum/antagonist/werewolf/antag_listing_status()
+	var/base_status = ..()
+	var/obj/effect/proc_holder/spell/invoked/werewolf_sniff/tracking = get_tracking_spell()
+	var/mob/living/target = tracking?.get_tracked_target(owner.current)
+	if(!target)
+		return base_status
+	var/target_display = "<a href='?_src_=holder;[HrefToken()];adminplayeropts=[REF(target)]'>[html_encode(target.real_name)]</a>"
+	if(base_status)
+		return "[base_status] | Tracked: [target_display]"
+	return "Tracked: [target_display]"
+
 /datum/antagonist/werewolf/lesser
 	name = "Lesser Verevolf"
 	role_selection_intro = "Through a willing bite, Dendor's Madness has taken root within me. Before the Moonlight, I will sate my hallowed Lust."

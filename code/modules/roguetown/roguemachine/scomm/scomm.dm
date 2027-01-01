@@ -79,7 +79,7 @@
 		. += span_warning("Uhhh... I can't read them...")
 		return
 	for(var/i in 1 to length(GLOB.laws_of_the_land))
-		. += span_small("[i]. [GLOB.laws_of_the_land[i]]")
+		. += span_small(format_law_line(i, GLOB.laws_of_the_land[i]))
 
 /obj/structure/roguemachine/scomm/Topic(href, href_list)
 	..()

@@ -1,0 +1,49 @@
+2027-01-01:
+  GarrusVakarian:
+  - balance: Berserker wretch now only has expert skills. They still have rage, pain
+      immunity and crit resistance. No class with all of those should have master
+      skills on top.
+  - rscdel: Removed head feature customization from Pestran fleshcraft and from slime
+      transform.
+  mypingishuge:
+  - bugfix: Fixed repeatedly waking up and collapsing when bleeding cancels out blood
+      regeneration.
+  - bugfix: Fixed Embrace Necra being unavailable at the exact blood loss threshold
+      for collapse.
+  - bugfix: Nets aimed at a character keep flying along the original line up to their
+      normal range. The thrower gets a private message on a miss.
+  - bugfix: Fixed aimed nets veering off course at some diagonal angles.
+  - bugfix: Jumping, flying or hovering over ground traps no longer triggers them.
+      Watch where you land!
+  - rscadd: Small Frame is a free quirk that reduces sprite size by 20% and Constitution
+      by 3. It is unavailable to Seelies and incompatible with Giant and Large Frame.
+  - bugfix: You can now twirl halberds, bardiches, glaives, fishing spears and pitchforks.
+      Expert Fishing or Expert Polearms prevents fumbling with fishing spears.
+  - rscadd: Right-click a one-handed katar, pair of knuckles, handclaw, militia warpick,
+      dolabra, scythe or wooden training sword in your active hand to twirl it.
+  - bugfix: Law announcements and SCOM law lists now show bold, italic and underlined
+      text correctly.
+  - bugfix: Heartbeast Mimic and the Lich's Command Will now display speech formatting.
+  - qol: Combat chat identifies Swift melee hits and warns you when your parry is
+      on cooldown.
+  - bugfix: Fixed the strip menu showing HTML codes instead of punctuation and custom
+      item names.
+  - bugfix: Strip All and *strip now remove wrist gear that prevents Nude Sleepers
+      from sleeping, including nets and keyrings.
+  - bugfix: Fixed the Prince starting with the wrong bedroom key on Smollhill.
+  - rscadd: Playable Dragons can customize their scales, horns and claws in Dragon
+      Preferences.
+  - rscadd: Dragons can carry someone tied beneath their belly with rope or chains.
+  - bugfix: Alt-click a Dragon or Taur to untie their passenger. Separate handcuffs
+      no longer cause the passenger to fall off.
+  - bugfix: Fellowship members who stayed behind no longer prevent Notorious bounty
+      wipe recovery. Hunters who fall within five minutes of their last sighting in
+      the hunt area can recover with their party.
+  - bugfix: Retreating hunters only delay a Notorious wipe for one minute. Ordinary
+      sleep no longer counts as a casualty or grants a free heal.
+  - bugfix: Notorious bounties now try to move fallen hunters out of water, lava and
+      acid before healing or reviving them.
+  - balance: Player-controlled Notorious bosses start with full armor coverage, a
+      needle, a roll of bandages and a vial of red.
+  - qol: Notorious Orc Warlords, Highwayman Captains, Garrison Deserters and Drow
+      Scourges can now adjust their night vision.

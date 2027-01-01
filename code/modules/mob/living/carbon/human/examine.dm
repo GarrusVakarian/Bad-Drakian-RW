@@ -139,6 +139,9 @@
 	if(user.client?.prefs?.top_examine)
 		. += generate_main_examine_body(user, m1, m2, m3, obscure_name, race_name, observer_privilege, deadite_viewer)
 
+	if(user != src && HAS_TRAIT(src, TRAIT_WEREWOLF_HUNTED) && is_transformed_werewolf(user))
+		. += span_cultsmall("Dendor has marked them for the hunt!")
+
 	if(HAS_TRAIT(src, TRAIT_GNOLL_HUNTED) && ishuman(user) && istype(user, /mob/living/carbon/human))
 		var/mob/living/carbon/human/H = user
 		if(H.dna?.species?.type == /datum/species/gnoll)

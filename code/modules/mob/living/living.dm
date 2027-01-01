@@ -1256,7 +1256,12 @@
 
 /// Keep the existing succumb requirements shared by the verb and delayed prompts.
 /mob/living/proc/can_succumb()
-	return stat != DEAD && (InCritical() || health <= 0 || blood_volume < BLOOD_VOLUME_SURVIVE || HAS_TRAIT(src, TRAIT_DEATHS_DOOR))
+	if(stat == DEAD)
+		return FALSE
+	if(InCritical() || health <= 0 || blood_volume < BLOOD_VOLUME_SURVIVE || HAS_TRAIT(src, TRAIT_DEATHS_DOOR))
+		return TRUE
+	// At the exact threshold, only blood loss that can cause collapse qualifies.
+	return blood_volume == BLOOD_VOLUME_SURVIVE && !HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS)
 
 /mob/living/verb/welcome_necras_embrace()
 	set name = "Embrace Necra"
@@ -2697,6 +2702,8 @@
 	update_cone_show()
 	update_transform()
 	lying_prev = lying
+	if(!previous_lying && lying && isseelie(src) && !buckled && haswings(src))
+		check_ground_traps()
 
 	// The grabber's field of view contains a copy of the pulled mob's pose.
 	var/mob/living/puller = pulledby

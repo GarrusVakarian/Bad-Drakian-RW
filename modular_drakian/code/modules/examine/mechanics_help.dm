@@ -42,7 +42,7 @@
 /obj/item/rope/get_mechanics_examine(mob/user)
 	. = ..()
 	if(!istype(src, /obj/item/rope/chain/bindingshackles))
-		. += span_info("While pulling someone, use Tie on a taur to secure them underneath (3.5s). Alt-click the taur to untie them (2.5s).")
+		. += span_info("While pulling someone, use Tie on a taur or dragon sharing their tile to secure them underneath (3.5s). Alt-click the carrier to untie them (2.5s).")
 
 /obj/item/restraints/legcuffs/beartrap/get_mechanics_examine(mob/user)
 	. = ..()

@@ -38,7 +38,10 @@
 
 /obj/item/clothing/head/roguetown/get_mechanics_examine(mob/user)
 	. = ..()
-	. += span_info("Middle-clicking headwear cycles ears/horns/hair visual.")
+	. += span_info(get_headwear_mmb_hint())
+
+/obj/item/clothing/head/roguetown/proc/get_headwear_mmb_hint()
+	return "Middle-clicking headwear cycles ears/horns/hair visual."
 
 /obj/item/clothing/head/roguetown/MiddleClick(mob/user)
 	if(!ishuman(user) || loc != user)

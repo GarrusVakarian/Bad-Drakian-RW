@@ -70,10 +70,16 @@
 	if(loc != shell)
 		leave_planar_shell()
 		return FALSE
-	set_chat_container(shell)
+	RegisterSignal(shell, COMSIG_MOVABLE_MOVED, PROC_REF(refresh_planar_shell_chat))
+	refresh_planar_shell_chat(shell)
 	reset_perspective(shell)
 	update_cone_show()
 	return TRUE
+
+/// A held item uses a separate sprite. Keep the shell as the listener and draw over its holder.
+/mob/living/carbon/human/species/familiar/planar/proc/refresh_planar_shell_chat(obj/shell)
+	SIGNAL_HANDLER
+	set_chat_container(shell, isliving(shell.loc) ? shell.loc : shell)
 
 /mob/living/carbon/human/species/familiar/planar/proc/on_planar_shell_lost(datum/source)
 	SIGNAL_HANDLER
@@ -100,9 +106,9 @@
 	// Forced movement may already have registered a new container.
 	if(GLOB.container_chat_anchors[src] == shell)
 		GLOB.container_chat_anchors -= src
-	if(overhead_indicator_anchor == shell)
+	if(overhead_indicator_anchor == shell || (isliving(overhead_indicator_anchor) && (!shell.loc || overhead_indicator_anchor == shell.loc)))
 		set_overhead_indicator_anchor(null)
-	UnregisterSignal(shell, list(COMSIG_QDELETING, COMSIG_ITEM_BROKEN))
+	UnregisterSignal(shell, list(COMSIG_QDELETING, COMSIG_ITEM_BROKEN, COMSIG_MOVABLE_MOVED))
 	UnregisterSignal(src, list(COMSIG_LIVING_RESIST, COMSIG_MOVABLE_MOVED, COMSIG_MIND_TRANSFER, COMSIG_MOB_LOGOUT, COMSIG_MOB_DEATH))
 	if(shell_added_godmode)
 		status_flags &= ~GODMODE

@@ -160,7 +160,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 
 	var/datum/job/job = SSjob.GetJob(character.job)
 	// Reject impossible saved combinations before charging either QP or Triumphs.
-	customization.normalize_hypnotic_quirks()
+	customization.normalize_selected_quirks()
 	var/available_points = customization.get_quirk_points_earned()
 	var/triumphs_spent = 0
 	for(var/datum/quirk/Q in customization.quirks)
@@ -204,6 +204,8 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 		character.bite_venom = GLOB.bite_venom_types[sanitize_bite_venom_choice(customization.bite_venom_choice)]
 	if(istype(Q, /datum/quirk/secondvoice))
 		character.second_voice_bark = customization.second_voice_bark?.Copy()
+	if(istype(Q, /datum/quirk/werewolf_hunted))
+		character.werewolf_tracking_unwarned = customization.werewolf_tracking_unwarned == TRUE
 	if(istype(Q, /datum/quirk/hunted))
 		character.gnoll_tracking_unwarned = customization.gnoll_tracking_unwarned == TRUE
 	if(istype(Q, /datum/quirk/virgin))
