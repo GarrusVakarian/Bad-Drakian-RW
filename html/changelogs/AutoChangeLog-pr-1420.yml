@@ -1,0 +1,4 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - rscadd: "Playable Dragons can customize their scales, horns and claws in Dragon Preferences."
