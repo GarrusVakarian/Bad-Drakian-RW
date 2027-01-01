@@ -913,6 +913,8 @@
 	smeltresult = null
 
 /obj/item/rogueweapon/fishspear
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 	force = 20
 	possible_item_intents = list(SPEAR_THRUST_1H, SPEAR_BASH, SPEAR_CAST) //bash is for nonlethal takedowns, only targets limbs
 	name = "fishing spear"
@@ -945,6 +947,9 @@
 		"dangerFishingMod" = 1,
 		"ceruleanFishingMod" = 0, // 1 on cerulean aril, 0 on everything else
 	)
+
+/obj/item/rogueweapon/fishspear/twirl_user_skill(mob/living/user)
+	return max(..(), user.get_skill_level(/datum/skill/labor/fishing))
 
 /obj/item/rogueweapon/fishspear/depthseek //DO NOT ADD RECIPE. MEANT TO BE AN ABYSSORITE RELIC. IDEA COURTESY OF LORDINQPLAS
 	force = 45
@@ -1077,6 +1082,8 @@
 					)
 
 /obj/item/rogueweapon/halberd
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 	force = 15
 	force_wielded = 30
 	possible_item_intents = list(SPEAR_THRUST_1H, SPEAR_BASH)

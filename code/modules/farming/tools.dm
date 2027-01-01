@@ -324,6 +324,8 @@
 	..()
 */
 /obj/item/rogueweapon/pitchfork
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 
 	force = 10
 	force_wielded = 15
