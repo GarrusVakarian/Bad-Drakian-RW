@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - rscadd: "Dragons can carry someone tied beneath their belly with rope or chains."
-  - bugfix: "Alt-click a Dragon or Taur to untie their passenger. Separate handcuffs no longer cause the passenger to fall off."

@@ -1,4 +1,0 @@
-author: "GarrusVakarian"
-delete-after: True
-changes:
-  - rscdel: "Removed head feature customization from Pestran fleshcraft and from slime transform."
