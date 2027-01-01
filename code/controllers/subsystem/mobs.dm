@@ -8,6 +8,7 @@ SUBSYSTEM_DEF(mobs)
 	var/static/list/dead_players_by_zlevel[][] = list(list())
 	var/static/list/cubemonkeys = list()
 	var/alive_mobs = 0
+	var/datum/processing_sample/workload = new
 
 /datum/controller/subsystem/mobs/stat_entry(msg)
 	return ..("P:[GLOB.mob_living_list.len]")
@@ -31,6 +32,7 @@ SUBSYSTEM_DEF(mobs)
 		dead_players_by_zlevel.len--
 
 /datum/controller/subsystem/mobs/fire(resumed = 0)
+	var/datum/processing_sample/sample = workload.begin(resumed, src.times_fired)
 	var/seconds = wait * 0.1
 
 	if (!resumed)
@@ -47,11 +49,19 @@ SUBSYSTEM_DEF(mobs)
 			GLOB.mob_living_list.Remove(L)
 			continue
 
+		if(sample)
+			sample.entry_type = L.type
+			sample.start_time = world.time
+			sample.started = TICK_USAGE_REAL
 		if(L.stat == DEAD)
 			L.DeadLife()
 		else
 			L.Life(seconds, times_fired)
 			alive_mobs++
 
+		if(sample)
+			sample.record(TICK_USAGE_REAL)
 		if (MC_TICK_CHECK)
 			return
+	if(sample)
+		sample.finish(name)
