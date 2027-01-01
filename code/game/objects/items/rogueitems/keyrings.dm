@@ -30,6 +30,8 @@
 			if(/obj/item/roguekey/baron in keys)
 				continue
 			key_type = /obj/item/roguekey/baron
+		else if(use_lowtown_key && key_type == /obj/item/roguekey/heir)
+			key_type = /obj/item/roguekey/baronprince
 		var/obj/item/new_item = new key_type(loc)
 		if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, new_item, null, TRUE, TRUE))
 			qdel(new_item)
