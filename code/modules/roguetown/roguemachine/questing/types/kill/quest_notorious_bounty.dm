@@ -218,9 +218,14 @@
 		else if(pintle.penis_size != MAX_PENIS_SIZE)
 			pintle.penis_size = MAX_PENIS_SIZE
 			human.update_body_parts(TRUE)
-		if(!human.has_testicles())
-			var/obj/item/organ/testicles/pair = new
+		var/obj/item/organ/testicles/pair = human.has_testicles()
+		if(!pair)
+			pair = new
+			pair.ball_size = MAX_TESTICLES_SIZE
 			pair.Insert(human)
+		else if(pair.ball_size != MAX_TESTICLES_SIZE)
+			pair.ball_size = MAX_TESTICLES_SIZE
+			human.update_body_parts(TRUE)
 	member.faction |= "quest"
 	if(faction?.faction_tag)
 		member.faction |= faction.faction_tag
