@@ -320,7 +320,7 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 		if(4)
 			if(!SScommunications.can_announce(speaker))
 				return
-			make_law(raw_message)
+			make_law(html_decode(raw_message))
 			mode = 0
 
 /obj/structure/roguemachine/titan/proc/summon_crown()
@@ -425,7 +425,7 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 /proc/make_law(raw_message)
 	raw_message = html_encode(raw_message)
 	GLOB.laws_of_the_land += raw_message
-	priority_announce("[length(GLOB.laws_of_the_land)]. [raw_message]", "A LAW IS DECLARED", pick('sound/misc/new_law.ogg', 'sound/misc/new_law2.ogg'), "Captain")
+	priority_announce(format_law_line(length(GLOB.laws_of_the_land), raw_message), "A LAW IS DECLARED", pick('sound/misc/new_law.ogg', 'sound/misc/new_law2.ogg'), "Captain", strip_html = FALSE)
 	record_round_statistic(STATS_LAWS_AND_DECREES_MADE)
 
 /proc/remove_law(law_index)
@@ -433,7 +433,7 @@ GLOBAL_VAR_INIT(last_crown_announcement_time, -1000)
 		return
 	var/law_text = GLOB.laws_of_the_land[law_index]
 	GLOB.laws_of_the_land -= law_text
-	priority_announce("[law_index]. [law_text]", "A LAW IS ABOLISHED", pick('sound/misc/new_law.ogg', 'sound/misc/new_law2.ogg'), "Captain")
+	priority_announce(format_law_line(law_index, law_text), "A LAW IS ABOLISHED", pick('sound/misc/new_law.ogg', 'sound/misc/new_law2.ogg'), "Captain", strip_html = FALSE)
 	record_round_statistic(STATS_LAWS_AND_DECREES_MADE, -1)
 
 /proc/purge_laws()
