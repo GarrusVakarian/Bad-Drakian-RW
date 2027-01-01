@@ -353,6 +353,11 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["compliance_notifs"]  >> compliance_notifs
 	S["skillcap_notifs"]	>> skillcap_notifs
 	S["disabled_guidance"] >> disabled_guidance
+	// Preserve Disable all on older saves without changing new players' individual choices.
+	var/has_onboarding_toggles
+	S["has_onboarding_toggles"] >> has_onboarding_toggles
+	if(!has_onboarding_toggles && disabled_guidance == DISABLE_GUIDANCE_ORIGINAL)
+		disabled_guidance = DISABLE_GUIDANCE_ALL
 	disabled_guidance = sanitize_integer(disabled_guidance, 0, DISABLE_GUIDANCE_ALL, initial(disabled_guidance))
 
 
@@ -648,6 +653,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["compliance_notifs"], compliance_notifs)
 	WRITE_FILE(S["skillcap_notifs"], skillcap_notifs)
 	WRITE_FILE(S["disabled_guidance"], disabled_guidance)
+	WRITE_FILE(S["has_onboarding_toggles"], TRUE)
 
 	return TRUE
 

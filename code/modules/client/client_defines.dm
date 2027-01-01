@@ -139,6 +139,9 @@
 	var/datum/player_details/player_details
 	/// Cached badge eligibility. Refreshed at login and when PQ changes.
 	var/has_pq_sapling = FALSE
+	var/eligible_for_onboarding = FALSE
+	/// Preferences can survive reconnects, so keep this on the connection.
+	var/vice_reminded = FALSE
 
 	///Should only be a key-value list of north/south/east/west = atom/movable/screen.
 	var/list/char_render_holders

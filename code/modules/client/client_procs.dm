@@ -354,7 +354,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	point_ambience = new
 	GLOB.clients += src
 	GLOB.directory[ckey] = src
-	has_pq_sapling = qualifies_for_pq_sapling(get_playerquality(ckey))
+	update_pq_guidance(get_playerquality(ckey))
 
 	initialize_commandbar_spy()
 

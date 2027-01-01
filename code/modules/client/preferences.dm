@@ -584,7 +584,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	/// Cached account-wide discovery eligibility, persisted after the first saved-character scan.
 	var/digitigrade_big_legs_notice_eligible = null
 
-	/// Null for existing accounts, otherwise "pending" or "shown" for the first-login tip.
+	/// Tracks first-time Content Toggles discovery independently of the login reminder.
 	var/content_toggles_intro
 	/// Account-level onboarding. Null means ineligible or finished.
 	var/vice_onboarding
@@ -955,17 +955,19 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		seen_character_sheet_features[feature_id] = feature.revision
 
 /datum/preferences/proc/show_content_toggles_intro()
-	if(content_toggles_intro != "pending")
+	if(!parent?.eligible_for_onboarding || (disabled_guidance & DISABLE_GUIDANCE_INTRO))
 		return
-	content_toggles_intro = "shown"
+	if(content_toggles_intro == "pending")
+		content_toggles_intro = "shown"
+		save_preferences()
 	to_chat(parent, span_notice("Open <a href='byond://winset?command=Toggles'><b>Content Toggles</b></a> below Keybinds in the upper-right corner of the character sheet to adjust your gameplay, display, sound, and content/consent preferences. The <a href='byond://winset?command=Getting-Started'><b>Getting Started</b></a> guide in the Encyclopedia covers choosing your first role, essential controls, some basic lore, and more!"))
-	save_preferences()
 
 /datum/preferences/proc/show_vice_onboarding(mob/dead/new_player/user)
-	if(vice_onboarding != "pending" || !istype(user) || !parent || user.client != parent || parent.mob != user || parent.prefs != src)
+	if(!vice_onboarding || !istype(user) || !parent || user.client != parent || parent.mob != user || parent.prefs != src)
 		return
-	vice_onboarding = "shown"
-	save_preferences()
+	if(!parent.eligible_for_onboarding || parent.vice_reminded || (disabled_guidance & DISABLE_GUIDANCE_VICE))
+		return
+	parent.vice_reminded = TRUE
 	to_chat(user, span_notice("Your character hasn't chosen a vice yet. Pick one under Vice Selection in Traits &amp; Virtues. <a href='?_src_=prefs;preference=vices_menu;task=input'><b>Choose a vice</b></a> · <a href='?_src_=prefs;preference=dismiss_vice_onboarding'>Dismiss</a>"))
 
 /datum/preferences/proc/finish_vice_onboarding(mob/user)

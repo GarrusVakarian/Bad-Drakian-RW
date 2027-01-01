@@ -377,7 +377,7 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 /mob/living/carbon/human/proc/schedule_getting_started_reminder()
 	if(getting_started_reminder_scheduled || !client || advsetup || stat == DEAD)
 		return
-	if(get_playerquality(client.ckey) > 5)
+	if(!client.eligible_for_onboarding)
 		return
 	getting_started_reminder_scheduled = TRUE
 	addtimer(CALLBACK(src, PROC_REF(show_getting_started_reminder), client.ckey), 10 SECONDS)
@@ -387,7 +387,7 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 		return
 	if(client.prefs?.disabled_guidance & DISABLE_GUIDANCE_GETTING_STARTED)
 		return
-	if(get_playerquality(client.ckey) > 5)
+	if(!client.eligible_for_onboarding)
 		return
 	to_chat(src, span_notice("New to the game? Read the <a href='byond://winset?command=Getting-Started'><b>Getting Started</b></a> chapter of the Encyclopedia for essential information and instructions to help you begin."))
 	playsound_local(src, 'sound/misc/looc_smol.ogg', 30, TRUE)
