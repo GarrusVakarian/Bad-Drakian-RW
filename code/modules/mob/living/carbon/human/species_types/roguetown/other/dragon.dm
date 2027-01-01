@@ -127,6 +127,8 @@
 /datum/species/dragon/on_species_loss(mob/living/carbon/C)
 	var/mob/living/carbon/human/H = C
 	H.remove_status_effect(/datum/status_effect/debuff/dragon_flight)
+	if(!H.get_taur_tail())
+		qdel(H.GetComponent(/datum/component/taur_mount))
 	H.RemoveSpell(/obj/effect/proc_holder/spell/self/dragon_flight)
 	H.RemoveSpell(/obj/effect/proc_holder/spell/self/dragon_tail_sweep)
 	H.RemoveSpell(/obj/effect/proc_holder/spell/invoked/raze/gilded_dragon)
