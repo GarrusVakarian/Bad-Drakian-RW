@@ -24,3 +24,6 @@
       item names.
   - bugfix: Strip All and *strip now remove wrist gear that prevents Nude Sleepers
       from sleeping, including nets and keyrings.
+  - bugfix: Fixed the Prince starting with the wrong bedroom key on Smollhill.
+  - rscadd: Playable Dragons can customize their scales, horns and claws in Dragon
+      Preferences.
