@@ -1,5 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Nets aimed at a character keep flying along the original line up to their normal range. The thrower gets a private message on a miss."
-  - bugfix: "Fixed aimed nets veering off course at some diagonal angles."

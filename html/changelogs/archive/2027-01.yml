@@ -1,0 +1,11 @@
+2027-01-01:
+  mypingishuge:
+  - bugfix: Fixed repeatedly waking up and collapsing when bleeding cancels out blood
+      regeneration.
+  - bugfix: Fixed Embrace Necra being unavailable at the exact blood loss threshold
+      for collapse.
+  - bugfix: Nets aimed at a character keep flying along the original line up to their
+      normal range. The thrower gets a private message on a miss.
+  - bugfix: Fixed aimed nets veering off course at some diagonal angles.
+  - bugfix: Jumping, flying or hovering over ground traps no longer triggers them.
+      Watch where you land!

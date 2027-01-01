@@ -1,4 +1,0 @@
-author: "mypingishuge"
-delete-after: True
-changes:
-  - bugfix: "Jumping, flying or hovering over ground traps no longer triggers them. Watch where you land!"
