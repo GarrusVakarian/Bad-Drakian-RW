@@ -489,6 +489,8 @@ SUBSYSTEM_DEF(vote)
 
 /datum/controller/subsystem/vote/ui_close(mob/user)
 	voting -= user.client?.ckey
+	if(user.client)
+		winset(user, null, "vote_window.is-visible=false;vote_dock.is-visible=false;vote_float.left=none;vote_dock.left=vote_pane")
 
 /// Mob level verb that allows players to vote on the current vote.
 /mob/verb/vote()
@@ -499,6 +501,12 @@ SUBSYSTEM_DEF(vote)
 		to_chat(usr, span_notice("<i>Voting is not set up yet!</i>"))
 		return
 
+	var/datum/tgui_window/ballot = client?.tgui_windows["vote_popup"]
+	if(ballot?.locked)
+		if(!ballot.locked_by?.initialized)
+			return
+		winset(usr, null, "vote_dock.is-visible=false;vote_dock.left=none;vote_float.left=vote_pane;vote_window.is-visible=true;vote_window.focus=true")
+		return
 	SSvote.ui_interact(usr)
 
 /// Datum action given to mobs that allows players to vote on the current vote.
