@@ -34,7 +34,7 @@
 	if(triumph_cost)
 		desc += " <b>Costs [triumph_cost] TRIUMPHS.</b>"
 
-/datum/customization_trait/proc/apply_to_human(mob/living/carbon/human/recipient)
+/datum/customization_trait/proc/apply_to_human(mob/living/carbon/human/recipient, datum/preferences/customization)
 	return
 
 /datum/customization_trait/proc/blocked_by_incompatible_traits(mob/living/carbon/human/recipient)
@@ -81,7 +81,7 @@
 	return TRUE
 
 // Shared proc for applying crap.
-/datum/customization_trait/proc/apply_generic_effects(mob/living/carbon/human/recipient)
+/datum/customization_trait/proc/apply_generic_effects(mob/living/carbon/human/recipient, datum/preferences/customization)
 	if(blocked_by_incompatible_traits(recipient))
 		return FALSE
 	if(!prosthetics_fit_character(recipient))
@@ -89,7 +89,7 @@
 	for(var/limb_type as anything in fitted_prosthetics)
 		if(!recipient.fit_starting_prosthetic(limb_type))
 			return FALSE
-	apply_to_human(recipient)
+	apply_to_human(recipient, customization)
 	handle_traits(recipient)
 	handle_skills(recipient)
 	handle_stashed_items(recipient)

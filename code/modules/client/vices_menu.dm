@@ -362,6 +362,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"hypnotic_gaze_style" = hypnotic_gaze_style,
 		"hypnotic_presence_text" = hypnotic_presence_text,
 		"hypnotic_presence_style" = hypnotic_presence_style,
+		"frame_size" = frame_size,
 		"milk_production_size" = milk_production_size,
 		"bite_venom_choice" = bite_venom_choice,
 		"breast_milk_choice" = breast_milk_choice,
@@ -464,6 +465,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	hypnotic_gaze_style = sanitize_hypnotic_gaze_style(snapshot["hypnotic_gaze_style"])
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(snapshot["hypnotic_presence_text"])
 	hypnotic_presence_style = sanitize_hypnotic_gaze_style(snapshot["hypnotic_presence_style"])
+	frame_size = sanitize_frame_size(snapshot["frame_size"])
 	milk_production_size = sanitize_milk_production_size(snapshot["milk_production_size"])
 	bite_venom_choice = sanitize_bite_venom_choice(snapshot["bite_venom_choice"])
 	breast_milk_choice = sanitize_breast_milk_choice(snapshot["breast_milk_choice"])
@@ -563,6 +565,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		"hypnotic_gaze_style" = hypnotic_gaze_style,
 		"hypnotic_presence_text" = hypnotic_presence_text,
 		"hypnotic_presence_style" = hypnotic_presence_style,
+		"frame_size" = frame_size,
 		"milk_production_size" = milk_production_size,
 		"bite_venom_choice" = bite_venom_choice,
 		"breast_milk_choice" = breast_milk_choice,
@@ -724,6 +727,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	hypnotic_gaze_style = sanitize_hypnotic_gaze_style(preset["hypnotic_gaze_style"])
 	hypnotic_presence_text = sanitize_hypnotic_presence_text(preset["hypnotic_presence_text"])
 	hypnotic_presence_style = sanitize_hypnotic_gaze_style(preset["hypnotic_presence_style"])
+	frame_size = sanitize_frame_size(preset["frame_size"])
 	milk_production_size = sanitize_milk_production_size(preset["milk_production_size"])
 
 	// Load loadout types and instantiate them if valid
@@ -915,6 +919,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 /datum/preferences/proc/customization_allows_statpack(statpack_type)
 	return !customization_traits_only && ispath(statpack_type, /datum/statpack)
+
+/datum/preferences/proc/frame_size_button()
+	return "<a class='btn btn-customize' href='byond://?src=\ref[src];choose_frame_size=1'>Frame Size: [frame_size]</a>"
 
 /datum/preferences/proc/customization_changed(mob/user, focus_vice = FALSE)
 	open_vices_menu(user, focus_vice)
@@ -1389,6 +1396,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			if(!istype(virtuetwo, /datum/virtue/none))
 				html += "<a class='btn btn-clear' href='byond://?src=\ref[src];virtue_action=clear_secondary'>Clear Second Virtue</a>"
 
+		if(has_giant_virtue())
+			html += frame_size_button()
 		var/show_natural_armor = has_natural_armor_virtue()
 		if(show_natural_armor)
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];edit_natural_armor=name'>Edit Natural Armor Name</a>"
@@ -1552,6 +1561,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "</div>"
 
 		html += "<div class='actions'>"
+		if(istype(current_quirk, /datum/quirk/largeframe))
+			html += frame_size_button()
 		if(istype(current_quirk, /datum/quirk/assassintarget))
 			html += "<a class='btn btn-customize' href='byond://?src=\ref[src];assassin_mark_action=configure'>Configure Target Type</a>"
 		if(istype(current_quirk, /datum/quirk/redolent))
@@ -2490,6 +2501,26 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		breast_milk_choice = choice
 		save_character()
 		open_vices_menu(editor)
+		return
+
+	if(href_list["choose_frame_size"])
+		var/giant = has_giant_virtue()
+		if(!giant && !has_quirk(/datum/quirk/largeframe))
+			return
+		var/mob/editor = usr
+		var/editing_slot = default_slot
+		var/previous_size = frame_size
+		var/choice = tgui_input_list(editor, "Choose your frame size. This only changes your appearance.", "Frame Size", GLOB.frame_scales, frame_size)
+		if(QDELETED(editor) || !owns_customization(editor) || editing_slot != default_slot || previous_size != frame_size)
+			return
+		if(giant != has_giant_virtue() || (!giant && !has_quirk(/datum/quirk/largeframe)))
+			return
+		if(!(choice in GLOB.frame_scales) || choice == frame_size)
+			return
+		save_to_history()
+		frame_size = choice
+		save_character()
+		customization_changed(editor)
 		return
 
 	if(href_list["milk_production_action"])

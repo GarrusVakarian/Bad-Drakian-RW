@@ -119,14 +119,14 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	var/datum/virtue/background_type = player.prefs.virtue_background
 	if(virtue_type)
 		if(virtue_check(virtue_type, heretic))
-			apply_virtue(character, virtue_type)
+			apply_virtue(character, virtue_type, player.prefs)
 		else
 			to_chat(character, "Incorrect Virtue parameters! (Heretic virtue on a non-heretic) It will not be applied.")
 	if(virtuetwo_type && virtuous)
 		if(player.prefs.check_pick_virtue_conflict(virtuetwo_type.type, virtue_type?.type))
 			to_chat(character, span_warning("[virtuetwo_type.name] conflicts with your primary virtue, [virtue_type.name]. Your second virtue was skipped."))
 		else if(virtue_check(virtuetwo_type, heretic))
-			apply_virtue(character, virtuetwo_type)
+			apply_virtue(character, virtuetwo_type, player.prefs)
 		else
 			to_chat(character, "Incorrect Second Virtue parameters! (Heretic virtue on a non-heretic) It will not be applied.")
 	// Backgrounds (modular_azurepeak/virtues/background.dm) get their own free slot - they ride along
@@ -194,7 +194,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	character.unspent_quirk_points = available_points
 
 /proc/apply_customization_quirk(mob/living/carbon/human/character, datum/quirk/Q, datum/preferences/customization)
-	if(!apply_quirk(character, Q))
+	if(!apply_quirk(character, Q, customization))
 		return FALSE
 	if(Q.carries_to_beast_form)
 		LAZYOR(character.beast_form_quirks, Q)
