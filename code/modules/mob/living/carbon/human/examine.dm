@@ -1413,21 +1413,17 @@
 				if (THEY_THEM, THEY_THEM_F, IT_ITS)
 					. += span_beautiful_nb(unsettling_text)
 
-		// Shouldn't be able to tell they are unrevivable through a mask as a Necran
-		if(HAS_TRAIT(src, TRAIT_DNR) && src != user)
-			if(HAS_TRAIT(user, TRAIT_DEATHSIGHT))
-				if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
-					. += span_danger("A dark thread leads away from this body. Their soul is bound to a profane dagger.")
-				else
-					. += span_danger("They extrude a pale aura. Their soul [looks_dead() ? "was not" : "is not"] clean. This is it for them.")
-			else if(looks_dead())
-				. += span_danger("This was their only chance at lyfe.")
+	if((stat == DEAD || face_recognizable) && src != user && HAS_TRAIT(src, TRAIT_DNR))
+		if(HAS_TRAIT(user, TRAIT_DEATHSIGHT))
+			if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+				. += span_danger("A dark thread leads away from this body. Their soul is bound to a profane dagger.")
+			else
+				. += span_danger("They extrude a pale aura. Their soul [looks_dead() ? "was not" : "is not"] clean. This is it for them.")
+		else if(looks_dead())
+			. += span_danger("This was their only chance at lyfe.")
 
-	// Real medical role can tell at a glance it is a waste of time, but only if the Necra message don't come first.
-
-	if(user.get_skill_level(/datum/skill/misc/medicine) >= SKILL_LEVEL_EXPERT && looks_dead())
-		if(HAS_TRAIT(src, TRAIT_DNR) && src != user && !HAS_TRAIT(user, TRAIT_DEATHSIGHT)) // A lot of conditional to avoid a redundant message, but we also want unknown DNRs to be covered.
-			. += span_danger("Their body holds not even a glimmer of life. No medicine can bring them back.")
+	if(looks_dead())
+		. += soul_status_text()
 
 	if (HAS_TRAIT(src, TRAIT_CRITICAL_WEAKNESS) && (!HAS_TRAIT(src, TRAIT_VAMP_DREAMS)))
 		if(isliving(user))
