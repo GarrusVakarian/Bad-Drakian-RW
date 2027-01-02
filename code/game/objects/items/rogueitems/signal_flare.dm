@@ -2,6 +2,7 @@
 #define FLARE_ILLUMINATION_COLOR "bright"
 
 GLOBAL_LIST_EMPTY(signal_flare_codebook)
+GLOBAL_LIST_EMPTY(active_signal_flares)
 
 /proc/get_signal_flare_codebook()
 	/*
@@ -323,7 +324,6 @@ GLOBAL_LIST_EMPTY(signal_flare_codebook)
 
 /obj/item/signal_flare_gun/proc/do_fire_flare(mob/living/user)
 	var/list/codebook = get_signal_flare_codebook()
-	var/static/list/can_interpret = GLOB.garrison_positions + GLOB.noble_positions
 	var/chosen_color = primed_color
 
 	// A signal primed by someone else doesn't grant their authority to fire it.
@@ -385,16 +385,14 @@ GLOBAL_LIST_EMPTY(signal_flare_codebook)
 	)
 
 	var/hex = flare_hex[chosen_color]
-	addtimer(CALLBACK(src, PROC_REF(flare_illuminate), origin, hex, meaning, colored_name, chosen_color, can_interpret), 2 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(flare_illuminate), origin, hex, meaning, colored_name, chosen_color), 2 SECONDS)
 
 /obj/item/signal_flare_gun/proc/spawn_smoke_puff(turf/origin)
 	new /obj/effect/particle_effect/smoke/arquebus(origin)
 
-/obj/item/signal_flare_gun/proc/flare_illuminate(turf/origin, hex, meaning, colored_name, chosen_color, list/can_interpret)
-	// Illumination rounds burn wider and longer. Everything else is a normal flare.
+/obj/item/signal_flare_gun/proc/flare_illuminate(turf/origin, hex, meaning, colored_name, chosen_color)
 	var/illuminating = (chosen_color == FLARE_ILLUMINATION_COLOR)
 	var/glow_range = illuminating ? 30 : 8
-	var/glow_duration = illuminating ? 3 MINUTES : 10 SECONDS
 
 	// Burn above the rooftops where there's open sky, so walls don't swallow the light.
 	var/turf/glow_turf = origin
@@ -403,9 +401,15 @@ GLOBAL_LIST_EMPTY(signal_flare_codebook)
 		glow_turf = above
 
 	var/obj/effect/signal_flare_light/glow = new(glow_turf)
+	glow.ignited_at = world.time
+	glow.burn_duration = illuminating ? 3 MINUTES : 5 MINUTES
+	glow.colored_name = colored_name
+	glow.signal_meaning = meaning
+	glow.is_shelter_signal = (chosen_color == FLARE_SHELTER_COLOR)
+	GLOB.active_signal_flares += glow
 	glow.set_light(glow_range, 4, 3, l_color = hex, l_on = TRUE)
 
-	QDEL_IN(glow, glow_duration)
+	QDEL_IN(glow, glow.burn_duration)
 
 	playsound(origin, pick('sound/misc/explode/explosionfar (1).ogg', 'sound/misc/explode/explosionfar (2).ogg', 'sound/misc/explode/explosionfar (3).ogg'), 40, TRUE)
 
@@ -449,18 +453,13 @@ GLOBAL_LIST_EMPTY(signal_flare_codebook)
 		if(prob(10))
 			new /obj/effect/hotspot(landing)
 
-	var/static/list/townsfolk = GLOB.youngfolk_positions + GLOB.peasant_positions + GLOB.yeoman_positions + GLOB.church_positions + GLOB.courtier_positions
-
 	for(var/mob/living/player in GLOB.player_list)
 		if(player.stat == DEAD || isbrain(player))
 			continue
 
 		var/distance = get_dist(player, origin)
-		if(distance <= 7 || distance > 200)
+		if(distance <= 7 || isinf(distance))
 			continue
-
-		var/can_interpret_flare = (player.job in can_interpret)
-		var/is_townsfolk_and_shelter_signal = (chosen_color == FLARE_SHELTER_COLOR) && (player.job in townsfolk)
 
 		var/dirtext = "to the "
 		var/direction = angle2dir(Get_Angle(player, origin))
@@ -485,28 +484,74 @@ GLOBAL_LIST_EMPTY(signal_flare_codebook)
 			else
 				dirtext = "although I cannot make out an exact direction"
 
-		var/disttext
+		var/msg = "<big>A [colored_name] signal flare illuminates the sky [dirtext], [signal_flare_distance_text(distance)]!</big>"
 
-		if(distance < 50)
-			disttext = "somewhat close"
-		else if(distance < 100)
-			disttext = "some distance away"
-		else
-			disttext = "an appreciable distance away"
-
-		var/msg = "<big>A [colored_name] signal flare illuminates the sky [dirtext], [disttext]!</big>"
-
-		if(can_interpret_flare && meaning)
-			msg += " <i>You know this color to mean: [meaning]</i>"
-		else if(is_townsfolk_and_shelter_signal)
-			msg += span_userdanger(" You know what this means: [meaning]")
-
+		msg += glow.describe_meaning(player)
 		to_chat(player, span_boldnotice(msg))
+
+/proc/signal_flare_distance_text(distance)
+	if(distance < 50)
+		return "somewhat close"
+	if(distance < 100)
+		return "some distance away"
+	return "an appreciable distance away"
+
+/mob/living/proc/report_active_flares(turf/viewer_turf)
+	if(!length(GLOB.active_signal_flares) || is_blind(src) || HAS_TRAIT(src, TRAIT_BLIND_SENSES))
+		return
+	var/area/viewer_area = get_area(viewer_turf)
+	if(!viewer_area?.outdoors || !viewer_turf.can_see_sky())
+		return
+
+	for(var/flare_index = length(GLOB.active_signal_flares); flare_index >= 1; flare_index--)
+		var/obj/effect/signal_flare_light/flare = GLOB.active_signal_flares[flare_index]
+		var/delta_x = flare.x - viewer_turf.x
+		var/delta_y = flare.y - viewer_turf.y
+		var/distance = max(abs(delta_x), abs(delta_y))
+		var/location_text = "directly overhead"
+		if(distance)
+			var/direction = angle2text(delta_to_angle(delta_x, delta_y))
+			location_text = "to the [direction], [signal_flare_distance_text(distance)]"
+		to_chat(src, span_notice("A flare burns [flare.colored_name][flare.describe_meaning(src, inline_meaning = TRUE)] [location_text]. [flare.describe_brightness()]"))
 
 /obj/effect/signal_flare_light
 	anchored = TRUE
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	invisibility = INVISIBILITY_ABSTRACT
+	var/ignited_at
+	var/burn_duration
+	var/colored_name
+	var/signal_meaning
+	var/is_shelter_signal
+
+/obj/effect/signal_flare_light/proc/describe_meaning(mob/viewer, inline_meaning = FALSE)
+	if(!signal_meaning)
+		return ""
+	var/static/list/can_interpret = GLOB.garrison_positions + GLOB.noble_positions
+	var/static/list/townsfolk = GLOB.youngfolk_positions + GLOB.peasant_positions + GLOB.yeoman_positions + GLOB.church_positions + GLOB.courtier_positions
+	var/knows_all_codes = (viewer.job in can_interpret)
+	if(!knows_all_codes && !(is_shelter_signal && (viewer.job in townsfolk)))
+		return ""
+	if(inline_meaning)
+		// The codebook wraps each meaning in single quotes.
+		return " ([copytext(signal_meaning, 2, -1)])"
+	if(knows_all_codes)
+		return " <i>You know this color to mean: [signal_meaning]</i>"
+	return span_userdanger(" You know what this means: [signal_meaning]")
+
+/obj/effect/signal_flare_light/proc/describe_brightness()
+	var/elapsed = world.time - ignited_at
+	if(elapsed < burn_duration * 0.2)
+		return "It blazes brightly."
+	if(elapsed < burn_duration * 0.6)
+		return "Its light holds steady."
+	if(elapsed < burn_duration * 0.8)
+		return "Its light is fading."
+	return "It flickers weakly."
+
+/obj/effect/signal_flare_light/Destroy()
+	GLOB.active_signal_flares -= src
+	return ..()
 
 /obj/effect/signal_flare_remnant
 	name = "smoldering ash"
