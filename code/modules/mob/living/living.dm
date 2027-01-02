@@ -845,7 +845,7 @@
 		if(!lying_attack_check(L))
 			return FALSE
 		// snowflake check for blocking mouthgrabs on biting deadites
-		if(L.zone_selected == BODY_ZONE_PRECISE_MOUTH && istype(mouth, /obj/item/grabbing/bite))
+		if(L.zone_selected == BODY_ZONE_PRECISE_MOUTH && istype(get_mouth_contents(), /obj/item/grabbing/bite))
 			to_chat(L, span_warning("You can't grab [src]'s mouth while [p_theyre()] biting something!"))
 			return FALSE
 	return TRUE
@@ -1228,12 +1228,12 @@
 	update_pull_hud_icon()
 
 /mob/living/carbon/stop_pulling(forced = TRUE)
+	var/atom/movable/old_target = pulling
 	. = ..()
-	if(forced)
-		if(istype(mouth, /obj/item/grabbing))
-			var/obj/item/grabbing/I = mouth
-			if(I.grabbed == pulling)
-				dropItemToGround(I, silent = FALSE)
+	if(forced && old_target && mouth)
+		var/obj/item/grabbing/I = get_mouth_contents()
+		if(istype(I) && I.grabbed == old_target)
+			dropItemToGround(I, silent = FALSE)
 
 
 /mob/living/verb/stop_pulling1()

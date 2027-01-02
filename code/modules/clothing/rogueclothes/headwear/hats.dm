@@ -650,18 +650,85 @@
 	desc = "It doesn't seem to be windy here, but the scarf continues to squirm like a snake."
 	icon_state = "windyscarf"
 	item_state = "windyscarf"
+	var/scarf_tucked = FALSE
+	/// A sustained bite normally occupies the mouth slot itself.
+	var/tmp/obj/item/grabbing/bite/held_bite
+
+/obj/item/clothing/head/roguetown/scarf/windy/dropped(mob/user)
+	QDEL_NULL(held_bite)
+	return ..()
+
+/obj/item/clothing/head/roguetown/scarf/windy/Destroy()
+	QDEL_NULL(held_bite)
+	return ..()
 
 /obj/item/clothing/head/roguetown/scarf/windy/get_headwear_mmb_hint()
 	return "Middle-click the worn scarf to tuck it beneath your hair, muzzle and horns or restore its usual position."
 
+/obj/item/clothing/head/roguetown/scarf/windy/proc/is_worn_scarf(mob/living/carbon/human/wearer)
+	if(!ishuman(wearer) || loc != wearer)
+		return FALSE
+	return wearer.head == src || wearer.mouth == src || wearer.wear_mask == src || wearer.wear_neck == src
+
+// Handle the equipped shortcut before the world-target adjacency check.
+/obj/item/clothing/head/roguetown/scarf/windy/Click(location, control, params)
+	if(!is_worn_scarf(usr))
+		return ..()
+	var/mob/living/carbon/human/wearer = usr
+	var/list/modifiers = params2list(params)
+	if(held_bite && wearer.mouth == src && (modifiers["left"] || modifiers["right"]) && !modifiers["shift"] && !modifiers["ctrl"] && !modifiers["alt"])
+		return held_bite.Click(location, control, params)
+	if(!modifiers["middle"] || modifiers["shift"] || modifiers["ctrl"] || modifiers["alt"] || wearer.mmb_intent)
+		return ..()
+	if(!(flags_1 & INITIALIZED_1) || wearer.incapacitated() || wearer.notransform)
+		return
+	if(world.time <= wearer.next_click || world.time < wearer.next_move)
+		return
+	wearer.next_click = world.time + 1
+	SEND_SIGNAL(src, COMSIG_CLICK, location, control, params, wearer)
+	return MiddleClick(wearer)
+
 /obj/item/clothing/head/roguetown/scarf/windy/MiddleClick(mob/user)
-	if(!ishuman(user) || loc != user)
+	if(!is_worn_scarf(user))
 		return
-	var/mob/living/carbon/human/wearer = user
-	if(wearer.head != src && wearer.mouth != src && wearer.wear_mask != src && wearer.wear_neck != src)
-		return
-	toggle_scarf_layer(wearer)
+	toggle_scarf_layer(user)
 	return TRUE
+
+/obj/item/clothing/head/roguetown/scarf/windy/build_worn_icon(default_layer = 0, default_icon_file = null, isinhands = FALSE, femaleuniform = NO_FEMALE_UNIFORM, override_state = null, female = FALSE, customi = null, sleeveindex, boobed_overlay = FALSE, icon/clip_mask = null)
+	var/mutable_appearance/standing = ..()
+	if(!standing || isinhands || !scarf_tucked || !is_worn_scarf(loc))
+		return standing
+	// Keep the scarf above clothing. Only cut out the features drawn below clothing.
+	standing.layer = -HOOD_LAYER
+	var/mob/living/carbon/human/wearer = loc
+	var/obj/item/bodypart/head_part = wearer.get_bodypart(BODY_ZONE_HEAD)
+	if(!head_part)
+		return standing
+	// Inventory updates add these offsets after building the worn icon.
+	var/list/offsets = wearer.dna.species.offset_features
+	var/list/offset
+	var/male = wearer.gender == MALE
+	switch(default_layer)
+		if(HEAD_LAYER)
+			var/list/by_dir = offsets[OFFSET_HEAD_BY_DIR]
+			offset = by_dir?[dir2text(wearer.dir)] || offsets[male ? OFFSET_HEAD : OFFSET_HEAD_F]
+		if(MOUTH_LAYER)
+			offset = offsets[male ? OFFSET_MOUTH : OFFSET_MOUTH_F]
+		if(MASK_LAYER)
+			offset = offsets[male ? OFFSET_FACEMASK : OFFSET_FACEMASK_F]
+		if(NECK_LAYER)
+			offset = offsets[male ? OFFSET_NECK : OFFSET_NECK_F]
+	var/scarf_x = standing.pixel_x + offset?[1]
+	var/scarf_y = standing.pixel_y + offset?[2]
+	for(var/slot in list(ORGAN_SLOT_SNOUT, ORGAN_SLOT_EARS))
+		var/obj/item/organ/feature = wearer.getorganslot(slot)
+		if(!feature?.accessory_type || !feature.is_visible())
+			continue
+		var/list/parts = feature.get_bodypart_overlay(head_part)
+		for(var/mutable_appearance/part in parts)
+			if(part.layer == -BODY_ADJ_LAYER && part.icon)
+				standing.filters += filter(type = "alpha", icon = icon(part.icon, part.icon_state), flags = MASK_INVERSE, x = part.pixel_x - scarf_x, y = part.pixel_y - scarf_y)
+	return standing
 
 /obj/item/clothing/head/roguetown/scarf/AltRightClick(mob/user)
 	. = ..()
@@ -673,10 +740,8 @@
 	if(!ishuman(user))
 		return
 	var/mob/living/carbon/human/wearer = user
-	// Ordinary snouts and the base of ears sit below the usual under-hair layer.
-	var/tucked = alternate_worn_layer == initial(alternate_worn_layer)
-	alternate_worn_layer = tucked ? BODY_ADJ_LAYER + 0.5 : initial(alternate_worn_layer)
-	to_chat(wearer, span_info(tucked ? "I tuck \the [src] beneath my features." : "I return \the [src] to its usual position."))
+	scarf_tucked = !scarf_tucked
+	to_chat(wearer, span_info(scarf_tucked ? "I tuck \the [src] beneath my features." : "I return \the [src] to its usual position."))
 	if(wearer.head == src)
 		wearer.update_inv_head()
 	else if(wearer.mouth == src)

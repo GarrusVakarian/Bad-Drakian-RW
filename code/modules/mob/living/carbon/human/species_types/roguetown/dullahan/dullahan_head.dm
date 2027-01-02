@@ -175,8 +175,9 @@
 		UnregisterSignal(parent, COMSIG_ATOM_DIR_CHANGE)
 		reset_perspective = TRUE
 		// Biting someone while being held. They dropped us, drop the bite.
-		if(istype(original_owner.mouth, /obj/item/grabbing/bite/))
-			qdel(original_owner.mouth)
+		var/obj/item/grabbing/bite/bite = original_owner.get_mouth_contents()
+		if(istype(bite))
+			qdel(bite)
 
 	if(ishuman(destination) && original_owner && destination != original_owner)
 		var/mob/living/carbon/human/new_parent = destination

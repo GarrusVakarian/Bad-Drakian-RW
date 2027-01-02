@@ -1354,9 +1354,10 @@
 
 /mob/living/carbon/human/update_mobility()
 	. = ..()
-	if(!(mobility_flags & MOBILITY_CANSTAND) && mouth?.spitoutmouth)
-		visible_message(span_warning("[src] spits out [mouth]."))
-		dropItemToGround(mouth, silent = FALSE)
+	if(!(mobility_flags & MOBILITY_CANSTAND) && mouth)
+		var/obj/item/mouth_item = get_mouth_contents()
+		if(mouth_item?.spitoutmouth)
+			spit_out_item(mouth_item)
 
 /mob/living/carbon/human/proc/cold_warn()
 	if(src.bodytemperature <= BODYTEMP_COLD_LEVEL_ONE_MAX)

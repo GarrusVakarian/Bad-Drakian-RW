@@ -126,11 +126,11 @@
 			if(get_dist(frenzy_target, src) <= 1)
 				if(isliving(frenzy_target))
 					var/mob/living/carbon/L = frenzy_target
-					var/obj/item/grabbing/bite/bite = H.mouth
+					var/obj/item/grabbing/bite/bite = H.get_mouth_contents()
 					if(istype(bite))
 						qdel(bite)
 					if(can_frenzy_feed_on(L) && last_drinkblood_use + 9.5 SECONDS <= world.time)
-						if(!H.mouth) // Only bite if mouth is free
+						if(!H.get_mouth_contents()) // Only bite if mouth is free
 							if(L.pulledby != src)
 								L.grabbedby(src)
 							L.visible_message("<span class='warning'><b>[src] bites [L]'s neck!</b></span>", "<span class='warning'><b>[src] bites your neck!</b></span>")

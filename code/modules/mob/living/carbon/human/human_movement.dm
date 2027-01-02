@@ -87,13 +87,9 @@
 				//End bloody footprints
 				S.step_action()
 		if(mouth)
-
-			if(mouth.spitoutmouth && prob(5))
-				visible_message(span_warning("[src] spits out [mouth]."))
-				dropItemToGround(mouth, silent = FALSE)
-			if(src.mind?.has_antag_datum(/datum/antagonist/zombie) && (!src.handcuffed) && prob(50))
-				visible_message(span_warning("[src] spits out [mouth]."))
-				dropItemToGround(mouth, silent = FALSE)
+			var/obj/item/mouth_item = get_mouth_contents()
+			if(mouth_item && ((mouth_item.spitoutmouth && prob(5)) || (mind?.has_antag_datum(/datum/antagonist/zombie) && !handcuffed && prob(50))))
+				spit_out_item(mouth_item)
 		if(istype(get_turf(src), /turf/open/floor/rogue/snow) && !HAS_TRAIT(src, TRAIT_LIGHT_STEP))
 			var/obj/effect/decal/cleanable/blood/footprints/mud/mudprint = new /obj/effect/decal/cleanable/blood/footprints/mud(get_turf(src))
 			mudprint.entered_dirs |= dir

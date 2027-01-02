@@ -1545,9 +1545,16 @@
 	if(istype(loc, /turf/open/water) && !(mobility_flags & MOBILITY_STAND))
 		return FALSE
 
+/// Release what is between the teeth without dropping cosmetic mouthwear.
+/mob/living/carbon/proc/spit_out_item(obj/item/item)
+	if(!item || item != get_mouth_contents())
+		return
+	visible_message(span_warning("[src] spits out [item]."))
+	dropItemToGround(item, silent = FALSE)
+
 /// Whether a held item or a mouth grab prevents vocal speech.
 /mob/living/carbon/proc/is_mouth_blocked(ignore_mouth_grab = FALSE)
-	if(mouth?.muteinmouth)
+	if(get_mouth_contents()?.muteinmouth)
 		return TRUE
 	if(ignore_mouth_grab)
 		return FALSE

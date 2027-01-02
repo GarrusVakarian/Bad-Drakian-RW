@@ -113,7 +113,7 @@
 	if(!src || stat >= DEAD || HAS_TRAIT(src, TRAIT_NO_BITE) || src.incapacitated()) //incapacitated too so that even neck-fracture deadites can't "reach" to bite
 		return FALSE
 
-	var/obj/item/grabbing/bite/bite = get_item_by_slot(SLOT_MOUTH)
+	var/obj/item/grabbing/bite/bite = get_mouth_contents()
 	if(istype(bite))
 		// 50% chance to continue biting if already started
 		if(prob(50))
