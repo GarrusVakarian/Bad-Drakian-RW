@@ -1,7 +1,9 @@
-/client/proc/cmd_admin_say(msg as text)
+/client/proc/cmd_admin_say(msg = null as text|null)
 	set category = "-Admin-"
 	set name = "Asay" //Gave this shit a shorter name so you only have to time out "asay" rather than "admin say" to use it --NeoFite
 	set hidden = 0
+	if(isnull(msg))
+		return get_admin_say()
 	admin_say(msg)
 
 /client/proc/admin_say(msg, loud = FALSE)
@@ -13,9 +15,9 @@
 	if(!msg)
 		return
 
+	msg = emoji_parse(sanitize_preserve_newlines(msg))
 	mob.log_talk(msg, LOG_ASAY)
 
-	msg = emoji_parse(sanitize_preserve_newlines(msg))
 	var/list/mentioned = list()
 	var/regex/mention_regex = regex(@"@([\w.-]+)", "g")
 	while(!loud && mention_regex.Find(msg))
@@ -45,8 +47,14 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "[loud ? "LoudAsay" : "Asay"]") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/get_admin_say()
+	if(!holder)
+		tgui_say?.dismiss()
+		return
+	if(tgui_say?.begin(ADMIN_CHANNEL))
+		return
 	var/msg = input(src, null, "asay \"text\"") as text|null
-	cmd_admin_say(msg)
+	if(msg)
+		admin_say(msg)
 
 /client/proc/cmd_loud_admin_say(msg as text)
 	set category = "-Admin-"

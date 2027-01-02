@@ -241,6 +241,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	S["UI_style"]			>> UI_style
 	S["hud_colorblind_palette"] >> hud_colorblind_palette
 	S["hotkeys"]			>> hotkeys
+	var/saved_legacy_byond_dialog
+	S["legacy_byond_dialog"] >> saved_legacy_byond_dialog
+	legacy_byond_dialog = sanitize_integer(saved_legacy_byond_dialog, 0, 1, initial(legacy_byond_dialog))
 	S["chat_on_map"]		>> chat_on_map
 	S["showrolls"]			>> showrolls
 	S["chatheadshot"]		>> chatheadshot
@@ -470,6 +473,9 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	return TRUE
 
 /datum/preferences/proc/verify_keybindings_valid()
+	// Undo can reload account preferences on an already connected client.
+	if(parent?.prefs == src)
+		parent.tgui_say?.bind_hotkeys(src)
 	// Sanitize the actual keybinds to make sure they exist.
 	for(var/key in key_bindings)
 		if(!islist(key_bindings[key]))
@@ -604,6 +610,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 	WRITE_FILE(S["chat_on_map"], chat_on_map)
 	WRITE_FILE(S["showrolls"], showrolls)
 	WRITE_FILE(S["chatheadshot"] , chatheadshot)
+	WRITE_FILE(S["legacy_byond_dialog"], legacy_byond_dialog)
 	WRITE_FILE(S["max_chat_length"], max_chat_length)
 	WRITE_FILE(S["see_chat_non_mob"], see_chat_non_mob)
 	WRITE_FILE(S["tgui_fancy"], tgui_fancy)

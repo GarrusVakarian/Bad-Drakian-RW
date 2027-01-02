@@ -24,6 +24,8 @@
 	return msg
 
 /client/proc/get_looc()
+	if(tgui_say?.begin(LOOC_CHANNEL))
+		return
 	do_looc(get_looc_input(), FALSE)
 
 
@@ -33,7 +35,7 @@
 	set category = "OOC"
 
 	if(isnull(msg))
-		msg = get_looc_input("looc")
+		return get_looc()
 	do_looc(msg, FALSE)
 
 /client/verb/loocwp(msg = null as text|null)
@@ -42,6 +44,8 @@
 	set category = "OOC"
 
 	if(isnull(msg))
+		if(tgui_say?.begin(LOOC_WP_CHANNEL))
+			return
 		msg = get_looc_input("looc (wall pierce)")
 	do_looc(msg, TRUE)
 
@@ -51,6 +55,8 @@
 	set desc = "Local OOC only for a specific target or 1 tile range."
 	set category = "OOC"
 	if(isnull(msg))
+		if(tgui_say?.begin(SLOOC_CHANNEL))
+			return
 		msg = get_looc_input("looc (subtle)")
 	do_subtlelooc(msg)
 
@@ -111,13 +117,13 @@
 		return
 
 	mob.log_talk(msg, LOG_LOOC)
+	msg = replacetext(msg, "\n", "<br>")
 
 	var/recipient_label
 	var/recipient_admin_label
 	if(recipient_choice == "1-Tile Range")
 		recipient_label = "1-Tile"
 		recipient_admin_label = recipient_label
-	msg = replacetext(msg, "\n", "<br>")
 	else if(recipient_choice == "Same Tile")
 		recipient_label = "Same Tile"
 		recipient_admin_label = recipient_label
@@ -244,13 +250,13 @@
 	var/pfx = wp ? "LOOC (WP)" : "LOOC"
 
 	mob.log_talk(msg, LOG_LOOC)
+	msg = replacetext(msg, "\n", "<br>")
 
 	var/admin_info = " ([s_ckey]) [ADMIN_FLW(S)]"
 
 	var/msg_reg = "<font color='#6699CC'><b><span class='prefix'>[pfx]:</span> <EM>[s_name]:</EM> <span class='message'>[msg]</span></b></font>"
 	var/msg_adm = "<font color='#6699CC'><b><span class='prefix'>[pfx]:</span> <EM>[s_name][admin_info]:</EM> <span class='message'>[msg]</span></b></font>"
 	var/msg_rem = "<font color='#003458'><b>(R) <span class='prefix'>[pfx]:</span> <EM>[s_name][admin_info]:</EM> <span class='message'>[msg]</span></b></font>"
-	msg = replacetext(msg, "\n", "<br>")
 
 	var/list/hearers = wp ? get_wall_piercing_looc_hearers(S) : get_hearers_in_view(7, S)
 	var/list/seen = list()

@@ -47,6 +47,7 @@
 	set category = "Options"
 	set desc = "Close open popup windows while staying connected."
 
+	tgui_say?.dismiss(close_all = TRUE)
 	SStgui.close_user_uis(mob)
 	if(mob)
 		SStgui.force_close_all_windows(mob)
@@ -180,6 +181,7 @@
 		list("id" = "vocal_barks", "label" = "Hear Vocal Barks", "enabled" = !!owner.prefs.hear_barks, "desc" = "Enable hearing vocal bark sounds."),
 		list("id" = "compliance_notifs", "label" = "Compliance Notifications", "enabled" = !!owner.prefs.compliance_notifs, "desc" = "Show chat notices when compliance mode changes."),
 		list("id" = "skillcap_notifs", "label" = "Skillcap Notifications", "enabled" = !!owner.prefs.skillcap_notifs, "desc" = "Notify when a skill reaches its XP cap."),
+		list("id" = "legacy_byond_dialog", "label" = "Legacy BYOND dialog", "enabled" = !!owner.prefs.legacy_byond_dialog, "desc" = "Use BYOND's native input dialog for Say, Me, ASay and LOOC. Turn this off to use TGUI Say."),
 		list("id" = "autopunctuation", "label" = "Disable Autopunctuation", "enabled" = !!owner.prefs.no_autopunctuate, "desc" = "Prevent automatic punctuation in your chat messages."),
 		list("id" = "deadchat", "label" = "Show Deadchat", "enabled" = !!(owner.prefs.chat_toggles & CHAT_DSAY), "desc" = "Receive deadchat messages."),
 		list("id" = "legacy_craft", "label" = "Enable Legacy Craft", "enabled" = !!owner.legacycraft, "desc" = "Use legacy crafting UI/behavior."),
@@ -386,6 +388,12 @@
 				if(usr?.client != owner)
 					return FALSE
 				owner.toggle_aural_interactions()
+			if("legacy_byond_dialog")
+				if(ui.user?.client != owner)
+					return FALSE
+				owner.prefs.legacy_byond_dialog = !owner.prefs.legacy_byond_dialog
+				owner.tgui_say?.bind_hotkeys(owner.prefs)
+				owner.prefs.save_preferences()
 			if("erp_visuals")
 				owner.toggle_ERP_visuals()
 			if("chastity")

@@ -211,9 +211,11 @@ GLOBAL_PROTECT(protected_ranks)
 		dbfail = 1
 	//clear the datums references
 	GLOB.admin_datums.Cut()
-	for(var/client/C in GLOB.admins)
-		C.remove_admin_verbs()
-		C.holder = null
+	for(var/client/admin_client in GLOB.admins)
+		admin_client.remove_admin_verbs()
+		admin_client.holder = null
+		admin_client.tgui_say?.dismiss()
+		admin_client.tgui_say?.bind_hotkeys(admin_client.prefs)
 	GLOB.admins.Cut()
 	GLOB.protected_admins.Cut()
 	GLOB.deadmins.Cut()

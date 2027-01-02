@@ -1,106 +1,77 @@
-/**
- * Alters text when players are injured.
- * Adds text, trims left and right side
- *
- * Arguments:
- *  payload - a string list containing entry & channel
- * Returns:
- *  string - the altered entry
- */
-/datum/tgui_say/proc/alter_entry(payload)
-	var/entry = payload["entry"]
-	/// No OOC leaks
-	if(!entry || payload["channel"] == OOC_CHANNEL || payload["channel"] == ME_CHANNEL || payload["channel"] == LOOC_CHANNEL)
-		return pick(hurt_phrases)
-	/// Random trimming for larger sentences
-	if(length_char(entry) > 50)
-		entry = trim(entry, rand(40, 50))
-	else
-		/// Otherwise limit trim to just last letter
-		if(length_char(entry) > 1)
-			entry = trim(entry, length_char(entry))
-	return entry + "-" + pick(hurt_phrases)
+/datum/tgui_say
+	var/mob/speaker
+	var/channel
+	var/second_voice
+	var/mutable_appearance/indicator
 
-/**
- * Delegates the speech to the proper channel.
- *
- * Arguments:
- * 	entry - the text to broadcast
- * 	channel - the channel to broadcast in
- * Returns:
- *  boolean - on success or failure
- */
-/datum/tgui_say/proc/delegate_speech(entry, channel)
+/datum/tgui_say/proc/begin(requested_channel, voice)
+	if(!client || client.prefs.legacy_byond_dialog)
+		return FALSE
+	if(!available)
+		if(window_open)
+			dismiss()
+		if(window.status != TGUI_WINDOW_LOADING)
+			initialize()
+		return FALSE
+	if(window_open)
+		if(speaker == client.mob && channel == requested_channel && second_voice == voice)
+			if(acknowledged)
+				acknowledged = FALSE
+				show_editor()
+				addtimer(CALLBACK(src, PROC_REF(check_open), serial), 1 SECONDS)
+			return TRUE
+		// Switching channels keeps the previous draft inside the same browser.
+		if(speaker == client.mob)
+			finish()
+		else
+			dismiss()
+	speaker = client.mob
+	channel = requested_channel
+	second_voice = voice
+	serial++
+	window_open = TRUE
+	acknowledged = FALSE
+	retrying = FALSE
+	var/mutable_appearance/previous_indicator = speaker.typing_indicator_current
+	if(channel == SAY_CHANNEL)
+		speaker.display_typing_indicator()
+	else if(channel == ME_CHANNEL)
+		speaker.display_emote_typing_indicator()
+	else if(channel == LOOC_CHANNEL || channel == LOOC_WP_CHANNEL || channel == SLOOC_CHANNEL)
+		speaker.display_looc_typing_indicator()
+	// Leave any reused command bar or native prompt indicator under its original owner.
+	if(speaker.typing_indicator_current != previous_indicator)
+		indicator = speaker.typing_indicator_current
+	if(!window.is_ready() || window.fatally_errored || client.tgui_windows[window.id] != window)
+		check_open(serial)
+	else
+		show_editor()
+		addtimer(CALLBACK(src, PROC_REF(check_open), serial), 1 SECONDS)
+	return TRUE
+
+/datum/tgui_say/proc/finish(entry)
+	if(!window_open)
+		return
+	window_open = FALSE
+	var/mob/sender = speaker
+	speaker = null
+	if(!QDELETED(sender) && indicator && sender.typing_indicator_current == indicator)
+		sender.clear_typing_indicator(length(entry) ? "sent" : "closed input")
+	indicator = null
+	if(!istext(entry) || !length(trim(entry)) || length_char(entry) >= MAX_MESSAGE_LEN)
+		return
+	if(QDELETED(sender) || sender.client != client || client.mob != sender)
+		return
 	switch(channel)
 		if(SAY_CHANNEL)
-			client.mob.say_verb(entry)
-			return TRUE
-/*		if(RADIO_CHANNEL)
-			client.mob.say_verb(";" + entry)
-			return TRUE*/
+			if(sender.get_say_hotkey_channel() == "say")
+				sender.send_say_message(entry, FALSE, second_voice)
 		if(ME_CHANNEL)
-			client.mob.me_verb(entry)
-			return TRUE
-/*		if(WHIS_CHANNEL)
-			client.mob.whisper(entry)
-			return TRUE
-		if(SUBTLE_CHANNEL)
-			client.mob.me_verb_subtle(entry)
-			return TRUE*/
-		if(OOC_CHANNEL)
-			client.ooc(entry)
-			return TRUE
-		if(LOOC_CHANNEL)
-			client.looc(entry)
-			return TRUE
+			sender.send_me_message(entry, FALSE, second_voice)
+		if(LOOC_CHANNEL, LOOC_WP_CHANNEL)
+			client.do_looc(entry, channel == LOOC_WP_CHANNEL)
+		if(SLOOC_CHANNEL)
+			client.do_subtlelooc(entry)
 		if(ADMIN_CHANNEL)
-			if(check_rights(R_ADMIN, show_msg = FALSE))
-				client.cmd_admin_say(entry)
-			return TRUE
-	return FALSE
-
-/**
- * Force say handler.
- * Sends a message to the say modal to send its current value.
- */
-// /datum/tgui_say/proc/force_say()
-// 	window.send_message("force")
-// 	stop_typing()
-
-/**
- * Makes the player force say what's in their current input box.
- */
-// /mob/living/carbon/human/proc/force_say()
-// 	if(stat != CONSCIOUS || !client?.tgui_say?.window_open)
-// 		return FALSE
-// 	client.tgui_say.force_say()
-	// if(client.typing_indicators)
-	// 	log_speech_indicators("[key_name(client)] FORCED to stop typing, indicators enabled.")
-	// else
-	// 	log_speech_indicators("[key_name(client)] FORCED to stop typing, indicators DISABLED.")
-	// SEND_SIGNAL(src, COMSIG_HUMAN_FORCESAY)
-
-/**
- * Handles text entry and forced speech.
- *
- * Arguments:
- *  type - a string "entry" or "force" based on how this function is called
- *  payload - a string list containing entry & channel
- * Returns:
- *  boolean - success or failure
- */
-/datum/tgui_say/proc/handle_entry(type, payload)
-	if(!payload?["channel"] || !payload["entry"])
-		CRASH("[usr] entered in a null payload to the chat window.")
-	if(length(payload["entry"]) > max_length)
-		CRASH("[usr] has entered more characters than allowed into a TGUI-Say")
-	if(type == "entry")
-		delegate_speech(payload["entry"], payload["channel"])
-		return TRUE
-	if(type == "force")
-		var/target_channel = payload["channel"]
-		if(target_channel == ME_CHANNEL || target_channel == OOC_CHANNEL || target_channel == LOOC_CHANNEL)
-			target_channel = SAY_CHANNEL // No ooc leaks - this is fine because alter_entry will override this completely
-		delegate_speech(alter_entry(payload), target_channel)
-		return TRUE
-	return FALSE
+			if(client.holder)
+				client.admin_say(entry)

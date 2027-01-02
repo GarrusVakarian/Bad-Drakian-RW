@@ -489,6 +489,8 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 	sync_stat_panel_mode()
 
 	tgui_panel.initialize()
+	tgui_say = new(src)
+	tgui_say.initialize()
 
 	connection_time = world.time
 	connection_realtime = world.realtime
@@ -645,6 +647,7 @@ GLOBAL_LIST_EMPTY(external_rsc_urls)
 //////////////
 
 /client/Del()
+	QDEL_NULL(tgui_say)
 	if(watched_browser_turf)
 		stop_watching_listed_turf()
 	log_access("Logout: [key_name(src)]")

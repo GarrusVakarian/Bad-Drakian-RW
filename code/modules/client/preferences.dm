@@ -48,6 +48,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/hud_colorblind_palette = HUD_COLORBLIND_NONE
 	var/buttons_locked = TRUE
 	var/hotkeys = TRUE
+	var/legacy_byond_dialog = FALSE
 
 	var/chat_on_map = TRUE
 	var/showrolls = TRUE
@@ -773,6 +774,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"hear_barks",
 		"hide_unavailable_emotes",
 		"hypnosis_content",
+		"legacy_byond_dialog",
 		"venomous_bites",
 		"cumflation_content",
 		"masked_examine",
@@ -2384,6 +2386,10 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	SEND_SOUND(parent, sample)
 
 /datum/preferences/proc/process_link(mob/user, list/href_list)
+/datum/preferences/proc/refresh_input_bindings(mob/user)
+	user.client?.update_movement_keys()
+	user.client?.tgui_say?.bind_hotkeys(src)
+
 	if(href_list["preference"] == "voicepack_preview")
 		preview_voice_pack(user)
 		return
@@ -2545,6 +2551,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 							key_bindings -= old_key
 					user << browse(null, "window=capturekeypress")
 					save_preferences()
+					refresh_input_bindings(user)
 					SetKeybinds(user)
 					return
 
@@ -2576,7 +2583,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				key_bindings[full_key] = sortList(key_bindings[full_key])
 
 				user << browse(null, "window=capturekeypress")
-				user.client.update_movement_keys()
+				refresh_input_bindings(user)
 				save_preferences()
 				SetKeybinds(user)
 
@@ -2587,7 +2594,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					return
 				hotkeys = (choice == "Do It")
 				key_bindings = (hotkeys) ? deepCopyList(GLOB.hotkey_keybinding_list_by_key) : deepCopyList(GLOB.classic_keybinding_list_by_key)
-				user.client.update_movement_keys()
+				refresh_input_bindings(user)
 				SetKeybinds(user)
 			else
 				SetKeybinds(user)
@@ -3532,6 +3539,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 				if("hotkeys")
 					hotkeys = !hotkeys
 					if(hotkeys)
+					user.client?.tgui_say?.bind_hotkeys(src)
 						winset(user, null, "input.focus=true command=activeInput input.background-color=[COLOR_INPUT_ENABLED]  input.text-color = #EEEEEE")
 					else
 						winset(user, null, "input.focus=true command=activeInput input.background-color=[COLOR_INPUT_DISABLED]  input.text-color = #ad9eb4")
@@ -3558,6 +3566,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 								key_bindings -= old_key
 						user << browse(null, "window=capturekeypress")
 						save_preferences()
+						refresh_input_bindings(user)
 						ShowChoices(user, 3)
 						return
 
@@ -3589,7 +3598,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 					key_bindings[full_key] = sortList(key_bindings[full_key])
 
 					user << browse(null, "window=capturekeypress")
-					user.client.update_movement_keys()
+					refresh_input_bindings(user)
 					save_preferences()
 
 				if("keybindings_reset")
@@ -3599,7 +3608,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						return
 					hotkeys = (choice == "Hotkey")
 					key_bindings = (hotkeys) ? deepCopyList(GLOB.hotkey_keybinding_list_by_key) : deepCopyList(GLOB.classic_keybinding_list_by_key)
-					user.client.update_movement_keys()
+					refresh_input_bindings(user)
 				if("chat_on_map")
 					chat_on_map = !chat_on_map
 				if("see_chat_non_mob")

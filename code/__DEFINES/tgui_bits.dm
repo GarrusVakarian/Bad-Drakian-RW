@@ -11,6 +11,8 @@
 #define OOC_CHANNEL "OOC"
 #define ADMIN_CHANNEL "Admin"
 #define LOOC_CHANNEL "LOOC"
+#define LOOC_WP_CHANNEL "LOOC (WP)"
+#define SLOOC_CHANNEL "SLOOC"
 #define WHIS_CHANNEL "Whis"
 #define SUBTLE_CHANNEL "Subtle"
 

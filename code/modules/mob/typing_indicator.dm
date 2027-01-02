@@ -11,6 +11,8 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	var/overhead_guest_count = 0
 	/// Separate visuals survive cargo icon updates and simultaneous typing in shared containers.
 	var/obj/effect/overlay/typing_indicator/container_indicator
+	/// An unfocused speech draft keeps its existing typing session and timeout.
+	var/typing_indicator_hidden = FALSE
 
 /mob/proc/set_overhead_indicator_anchor(atom/new_anchor)
 	var/atom/previous_anchor = overhead_indicator_anchor || src
@@ -27,7 +29,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	var/atom/draw_anchor = QDELETED(current_anchor) ? null : current_anchor
 	for(var/datum/chatmessage/chat as anything in active_runechat_messages)
 		chat.position_chat_image(draw_anchor)
-	if(!typing_indicator_current)
+	if(!typing_indicator_current || typing_indicator_hidden)
 		return
 	detach_typing_indicator(previous_anchor)
 	if(draw_anchor)
@@ -56,7 +58,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	indicator.appearance_flags = (indicator.appearance_flags & ~(RESET_TRANSFORM | KEEP_APART)) | flags
 
 /mob/proc/refresh_typing_indicator_scale()
-	if(!typing_indicator_current || overhead_indicator_anchor || !fit_typing_indicator(typing_indicator_current, transform, check_only = TRUE))
+	if(!typing_indicator_current || typing_indicator_hidden || overhead_indicator_anchor || !fit_typing_indicator(typing_indicator_current, transform, check_only = TRUE))
 		return
 	detach_typing_indicator(src)
 	attach_typing_indicator(src)
@@ -142,7 +144,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	invisibility = new_invisibility
 	if(isturf(loc))
 		SEND_SIGNAL(loc, COMSIG_TURF_MOB_VISIBILITY_CHANGED)
-	if(typing_indicator_current && was_hidden != (invisibility > SEE_INVISIBLE_LIVING))
+	if(typing_indicator_current && !typing_indicator_hidden && was_hidden != (invisibility > SEE_INVISIBLE_LIVING))
 		update_blind_typing_indicator(QDELETED(overhead_indicator_anchor) ? src : overhead_indicator_anchor)
 
 /// Fetches the typing indicator we'll use from GLOB.typing_indicator_overlays
@@ -175,6 +177,14 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	else
 		CRASH("Unsupported typing indicator state: [state]")
 
+/// A native prompt can start before the editor reports losing focus.
+/// Give it a separate appearance so late focus changes cannot hide its icon.
+/mob/proc/has_editor_typing_indicator()
+	return typing_indicator_hidden || (typing_indicator_current && client?.tgui_say?.indicator == typing_indicator_current)
+
+/mob/proc/can_show_typing_indicator()
+	return typing_indicator_enabled && (stat == CONSCIOUS || (stat == UNCONSCIOUS && IsSleeping()))
+
 /**
  * Displays typing indicator.
  * @param timeout_override - Sets how long until this will disappear on its own without the user finishing their message or logging out. Defaults to src.typing_indicator_timeout
@@ -182,8 +192,9 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
  * @param force - shows even if src.typing_indcator_enabled is FALSE.
  */
 /mob/proc/display_typing_indicator(timeout_override = TYPING_INDICATOR_TIMEOUT, state_override = generate_typing_indicator(), force = FALSE)
-	var/can_show_indicator = stat == CONSCIOUS || (stat == UNCONSCIOUS && IsSleeping())
-	if(typing_indicator_current || (!force && (!typing_indicator_enabled || !can_show_indicator)))
+	if(has_editor_typing_indicator())
+		clear_typing_indicator("changed input")
+	if(typing_indicator_current || (!force && !can_show_typing_indicator()))
 		return
 	typing_indicator_current = state_override
 	// panel context only, like its stop below. On disk it would bury the combat an admin is grepping for
@@ -192,12 +203,27 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	update_vision_cone()
 	typing_indicator_timerid = addtimer(CALLBACK(src, PROC_REF(clear_typing_indicator), "timed out"), timeout_override, TIMER_STOPPABLE)
 
+/mob/proc/set_typing_indicator_hidden(hidden)
+	if(!typing_indicator_current || typing_indicator_hidden == hidden)
+		return
+	if(!hidden && !can_show_typing_indicator())
+		clear_typing_indicator("cannot resume typing")
+		return
+	typing_indicator_hidden = hidden
+	if(hidden)
+		detach_typing_indicator(overhead_indicator_anchor || src)
+	else
+		attach_typing_indicator(QDELETED(overhead_indicator_anchor) ? src : overhead_indicator_anchor)
+	update_vision_cone()
+
 /**
  * Removes typing indicator. reason, if given, is appended to the stopped typing log entry.
  */
 /mob/proc/clear_typing_indicator(reason)
 	if(typing_indicator_current)
-		detach_typing_indicator(overhead_indicator_anchor || src)
+		if(!typing_indicator_hidden)
+			detach_typing_indicator(overhead_indicator_anchor || src)
+		typing_indicator_hidden = FALSE
 		log_message("stopped typing[reason ? " ([reason])" : ""]", LOG_ATTACK, log_globally = FALSE)
 	update_vision_cone()
 	typing_indicator_current = null
@@ -249,7 +275,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 
 /// Reuse the current blue appearance instead of allocating one on each keystroke.
 /mob/proc/display_looc_typing_indicator()
-	if(typing_indicator_current?.color == LOOC_TYPING_COLOR)
+	if(typing_indicator_current?.color == LOOC_TYPING_COLOR && !has_editor_typing_indicator())
 		return typing_indicator_current
 	clear_typing_indicator("LOOC input")
 	var/mutable_appearance/indicator = generate_typing_indicator()
@@ -263,7 +289,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 
 /// Only replace the appearance when changing channels; keep the existing timeout otherwise.
 /mob/proc/display_emote_typing_indicator()
-	if(typing_indicator_current?.color == EMOTE_TYPING_COLOR)
+	if(typing_indicator_current?.color == EMOTE_TYPING_COLOR && !has_editor_typing_indicator())
 		return typing_indicator_current
 	clear_typing_indicator("emote input")
 	var/mutable_appearance/indicator = generate_typing_indicator()
