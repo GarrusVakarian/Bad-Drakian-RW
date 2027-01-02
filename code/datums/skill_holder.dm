@@ -78,6 +78,9 @@
 
 /datum/skill_holder/proc/transfer_skills(mob/source, mob/destination)
 	UnregisterSignal(source, COMSIG_MIND_TRANSFER)
+	// A previously occupied body can have a listener from a displaced skill holder.
+	if(source.skills != src)
+		return
 	set_current(destination)
 
 /datum/skill_holder/proc/adjust_experience(skill, amt, silent = FALSE)

@@ -118,13 +118,23 @@
 /// The first and last item can be different. Keep the original grant on the wearer.
 /datum/enchantment_bonus
 	var/copies = 1
+	var/list/skill_ranks
+	var/spell_type
 	var/datum/skill_holder/skills
 	var/list/experience_added
 	var/datum/mind/granted_mind
 	var/obj/effect/proc_holder/spell/granted_spell
 
 /datum/enchantment_bonus/proc/boost_skill(mob/living/user, skill, ranks)
-	skills = user.ensure_skills()
+	LAZYSET(skill_ranks, skill, ranks)
+	apply_skill(user, skill, ranks)
+
+/datum/enchantment_bonus/proc/apply_skill(mob/living/user, skill, ranks)
+	// An abandoned body can still reference the skill holder now owned by another body.
+	var/datum/skill_holder/holder = user.ensure_skills()
+	if(holder.current != user)
+		return
+	skills = holder
 	var/bonus = min(ranks, SKILL_LEVEL_LEGENDARY - skills.get_skill_level(skill))
 	if(bonus <= 0)
 		return
@@ -132,6 +142,36 @@
 	var/before = skills.skill_experience[skill_ref]
 	skills.adjust_skillrank(skill, bonus, TRUE)
 	LAZYSET(experience_added, skill, skills.skill_experience[skill_ref] - before)
+
+/datum/enchantment_bonus/proc/clear_grants()
+	if(!QDELETED(skills))
+		for(var/skill in experience_added)
+			skills.adjust_experience(skill, -experience_added[skill], TRUE)
+	if(!QDELETED(granted_mind) && !QDELETED(granted_spell))
+		granted_mind.spell_list -= granted_spell
+		qdel(granted_spell)
+	skills = null
+	experience_added = null
+	granted_mind = null
+	granted_spell = null
+
+/datum/enchantment_bonus/proc/apply_grants(mob/living/user)
+	if(!skills)
+		for(var/skill in skill_ranks)
+			apply_skill(user, skill, skill_ranks[skill])
+	if(spell_type && user.mind && !user.mind.has_spell(spell_type))
+		granted_mind = user.mind
+		granted_spell = new spell_type
+		user.mind.AddSpell(granted_spell)
+
+/// Only skill XP and mind-owned spells move between bodies. Stats and traits stay on the wearer.
+/mob/living/proc/set_enchantment_grants(enabled)
+	for(var/effect in enchantment_bonuses)
+		var/datum/enchantment_bonus/bonus = enchantment_bonuses[effect]
+		if(enabled)
+			bonus.apply_grants(src)
+		else
+			bonus.clear_grants()
 
 /datum/magic_item/passive
 	var/mob/living/wearer
@@ -162,10 +202,8 @@
 		user.change_stat(stat_key, stat_bonus, REF(bonus))
 	if(trait)
 		ADD_TRAIT(user, trait, REF(bonus))
-	if(spell_type && user.mind && !user.mind.has_spell(spell_type))
-		bonus.granted_mind = user.mind
-		bonus.granted_spell = new spell_type
-		user.mind.AddSpell(bonus.granted_spell)
+	bonus.spell_type = spell_type
+	bonus.apply_grants(user)
 	grant_bonus(user, bonus)
 	if(gain_message && (!spell_type || bonus.granted_spell))
 		to_chat(user, span_notice(gain_message))
@@ -190,14 +228,10 @@
 		user.change_stat(stat_key, 0, REF(bonus))
 	if(trait)
 		REMOVE_TRAIT(user, trait, REF(bonus))
-	if(!QDELETED(bonus.skills))
-		for(var/skill in bonus.experience_added)
-			bonus.skills.adjust_experience(skill, -bonus.experience_added[skill], TRUE)
-	if(!QDELETED(bonus.granted_mind) && !QDELETED(bonus.granted_spell))
-		bonus.granted_mind.spell_list -= bonus.granted_spell
-		qdel(bonus.granted_spell)
+	var/had_bonus = stat_key || trait || bonus.granted_mind || length(bonus.experience_added)
+	bonus.clear_grants()
 	remove_bonus(user)
-	if(stat_key || trait || bonus.granted_mind || length(bonus.experience_added))
+	if(had_bonus)
 		to_chat(user, span_notice("I feel mundane once more"))
 	qdel(bonus)
 

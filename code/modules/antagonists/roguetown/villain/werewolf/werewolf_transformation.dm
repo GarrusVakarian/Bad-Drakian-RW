@@ -224,6 +224,8 @@
 	W.after_creation()
 	W.stored_language = new
 	W.stored_language.copy_known_languages_from(src)
+	// Save only earned ranks. The new form equips its own bonuses after its skills are ready.
+	set_enchantment_grants(FALSE)
 	W.stored_skills = ensure_skills().known_skills.Copy()
 	W.stored_experience = ensure_skills().skill_experience.Copy()
 	W.cmode_music_override = cmode_music_override
@@ -235,7 +237,7 @@
 	var/list/original_ad = GLOB.roleplay_ads?[mobid]
 	if(original_ad)
 		original_ad["suspended"] = WEAKREF(W)
-	mind.transfer_to(W)
+	mind.transfer_to(W, defer_enchantments = TRUE)
 	// Mind transfer restores the Character Sheet card before we stamp the form's own profile.
 	if(form)
 		form.apply_champion_profile(W)
@@ -281,6 +283,7 @@
 	W.adjust_skillrank(/datum/skill/misc/climbing, 6, TRUE)
 	W.adjust_skillrank(/datum/skill/misc/swimming, 5, TRUE)
 	W.adjust_skillrank(/datum/skill/misc/sneaking, 4, TRUE)
+	W.set_enchantment_grants(TRUE)
 
 	W.STASTR = 20
 	W.STACON = 20
@@ -362,7 +365,7 @@
 	LAZYREMOVE(GLOB.roleplay_ads, mobid)
 	var/list/original_ad = GLOB.roleplay_ads?[original_body.mobid]
 	original_ad?.Remove("suspended")
-	mind?.transfer_to(original_body)
+	mind?.transfer_to(original_body, defer_enchantments = TRUE)
 	carry_form_egg_production(original_body, reverting = TRUE)
 	transfer_castifico_collar_to(original_body)
 	transfer_cursed_collar_to(original_body)
@@ -375,6 +378,7 @@
 		var/datum/skill_holder/original_skills = original_body.ensure_skills()
 		original_skills.known_skills = wolf.stored_skills.Copy()
 		original_skills.skill_experience = wolf.stored_experience.Copy()
+	original_body.set_enchantment_grants(TRUE)
 
 	original_body.regenerate_icons()
 

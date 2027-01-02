@@ -50,6 +50,7 @@
 	carry_beast_form_quirks(W)
 	W.stored_language = new
 	W.stored_language.copy_known_languages_from(src)
+	set_enchantment_grants(FALSE)
 	W.stored_skills = ensure_skills().known_skills.Copy()
 	W.stored_experience = ensure_skills().skill_experience.Copy()
 	W.stored_spells = mind.spell_list.Copy()
@@ -88,7 +89,7 @@
 	bleed_rate = 0
 	bleedsuppress = TRUE
 
-	mind.transfer_to(W)
+	mind.transfer_to(W, defer_enchantments = TRUE)
 	skills?.known_skills = list()
 	skills?.skill_experience = list()
 	W.grant_language(/datum/language/beast)
@@ -139,6 +140,7 @@
 	set_mob_invisibility(oldinv)
 
 	W.gain_inherent_skills()
+	W.set_enchantment_grants(TRUE)
 	carry_beast_form_production(W)
 
 	// Share devotion bar: beast form inherits the human's current devotion amount.
@@ -209,12 +211,13 @@
 	W.bleedsuppress = bleedsuppress
 
 	W.forceMove(get_turf(src))
-	mind?.transfer_to(W)
+	mind?.transfer_to(W, defer_enchantments = TRUE)
 
 	var/mob/living/carbon/human/species/lessershift/WA = src
 	W.copy_known_languages_from(WA.stored_language)
 	skills?.known_skills = WA.stored_skills.Copy()
 	skills?.skill_experience = WA.stored_experience.Copy()
+	W.set_enchantment_grants(TRUE)
 	playsound(W.loc, 'sound/body/shapeshift-end.ogg', 100, FALSE, 3)
 
 	W.remove_form_only_self_spells(WA.stored_spells)
