@@ -53,3 +53,7 @@
       \ the title The Honourable."
   - map: On Smollhill, the Baron starts with keys to both bedrooms and the Baronial
       Heir starts with their own room key. Each room has one spare.
+  - qol: Bow to someone you can see up to seven tiles away with *bow or the Bow verb
+      in the Emotes tab.
+  - balance: Carrying a passenger no longer doubles Dragon Flight's stamina drain
+      or climbing cost.
