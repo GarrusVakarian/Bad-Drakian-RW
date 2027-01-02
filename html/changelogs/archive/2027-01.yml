@@ -48,6 +48,10 @@
   - qol: Notorious Orc Warlords, Highwayman Captains, Garrison Deserters and Drow
       Scourges can now adjust their night vision.
 2027-01-02:
+  _Rarity:
+  - rscadd: Players can now set DNR after death through the Spirit tab.
+  - qol: Characters with Strong Bite can now playfully nibble on Weak intent.
+  - bugfix: Riders tied beneath a taur now stay attached when using stairs.
   mypingishuge:
   - qol: "Smollhill\u2019s Prince and Princess now share the role Baronial Heir and\
       \ the title The Honourable."
