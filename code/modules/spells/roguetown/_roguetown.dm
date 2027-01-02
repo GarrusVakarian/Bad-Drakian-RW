@@ -85,6 +85,9 @@
 			return TRUE
 	if(perform(list(target), TRUE, user = ranged_ability_user))
 		return TRUE
+	// Prevent a second cast attempt from the same middle click.
+	if((goal || minimum) && client?.charging_spell != src)
+		return TRUE
 
 /obj/effect/proc_holder/spell/invoked/projectile
 	var/obj/projectile/projectile_type = /obj/projectile/magic/teleport
