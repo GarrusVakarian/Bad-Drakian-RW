@@ -48,10 +48,10 @@
 			continue
 		var/tile_delay = strike_delay * (i - 1) + delay
 		new /obj/effect/temp_visual/trap/wither(affected_turf, tile_delay)
-		addtimer(CALLBACK(src, PROC_REF(strike), affected_turf), wait = tile_delay)
+		addtimer(CALLBACK(src, PROC_REF(strike), affected_turf, user), wait = tile_delay)
 	return TRUE
 
-/obj/effect/proc_holder/spell/invoked/wither/proc/strike(turf/damage_turf)
+/obj/effect/proc_holder/spell/invoked/wither/proc/strike(turf/damage_turf, mob/living/caster)
 	new /obj/effect/temp_visual/wither_actual(damage_turf)
 	playsound(damage_turf, 'sound/magic/shadowstep_destination.ogg', 50)
 	for(var/mob/living/L in damage_turf.contents)
@@ -59,6 +59,7 @@
 			visible_message(span_warning("The magic fades away around you [L] "))  //antimagic needs some testing
 			playsound(damage_turf, 'sound/magic/magic_nulled.ogg', 100)
 			return
+		L.notify_combat(caster)
 		L.adjustFireLoss(damage)
 		L.apply_status_effect(/datum/status_effect/buff/witherd/)
 		return

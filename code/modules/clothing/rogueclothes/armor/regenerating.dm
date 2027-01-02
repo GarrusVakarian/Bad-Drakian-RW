@@ -46,6 +46,7 @@
 
 /// Start repairing the armor
 /obj/item/clothing/suit/roguetown/armor/regenerating/proc/begin_repair()
+	SIGNAL_HANDLER
 	to_chat(loc, span_notice(repairmsg_begin))
 	armour_regen(skip_message = TRUE)
 
@@ -116,7 +117,133 @@
 	repair_time = 20 SECONDS
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER + 50//350
 
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural
+	repair_time = 5 SECONDS
+	var/combat_delay = 20 SECONDS
+	var/repair_fraction = 0.2
+	var/requires_rest = TRUE
+	var/blocked_until = 0
+	var/turf/rest_spot
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/get_mechanics_examine(mob/user)
+	. = ..()
+	var/conditions = requires_rest ? "rest on a comfortable surface with combat mode off" : "your scales mend automatically, even while moving"
+	. += span_info("After [combat_delay / (1 SECONDS)] seconds without attacking or being attacked, [conditions]. You recover [repair_fraction * 100]% durability every [repair_time / (1 SECONDS)] uninterrupted seconds.")
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/equipped(mob/user, slot)
+	. = ..()
+	if(slot == SLOT_SHIRT || slot == SLOT_ARMOR)
+		watch_wearer(user)
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/proc/watch_wearer(mob/living/wearer)
+	RegisterSignal(wearer, COMSIG_LIVING_COMBAT_ENGAGED, PROC_REF(on_attacked_by), override = TRUE)
+	RegisterSignal(wearer, COMSIG_LIVING_DEATH, PROC_REF(stop_mending), override = TRUE)
+	RegisterSignal(wearer, COMSIG_LIVING_BECAME_ALIVE, PROC_REF(begin_repair), override = TRUE)
+	if(requires_rest)
+		RegisterSignal(wearer, list(COMSIG_LIVING_STOPPED_RESTING, COMSIG_MOB_COMBAT_MODE_ENABLED), PROC_REF(interrupt_rest), override = TRUE)
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/Destroy()
+	stop_mending()
+	return ..()
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/take_damage(damage_amount, damage_type = BRUTE, damage_flag, sound_effect, attack_dir, armor_penetration, direct_equipment_hit = FALSE)
+	. = ..()
+	if(. > 0 && !QDELETED(src))
+		on_attacked_by(loc)
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/proc/worn_by(mob/living/carbon/human/wearer)
+	return wearer.wear_shirt == src || wearer.wear_armor == src
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/proc/needs_repair()
+	var/mob/living/carbon/human/wearer = loc
+	return obj_integrity < max_integrity && istype(wearer) && wearer.stat != DEAD && worn_by(wearer)
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/on_attacked_by(datum/source)
+	blocked_until = world.time + combat_delay
+	if(combat_timer || !needs_repair())
+		return
+	stop_mending()
+	begin_repair()
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/begin_repair()
+	combat_timer = null
+	if(!needs_repair())
+		return
+	if(world.time < blocked_until)
+		combat_timer = addtimer(CALLBACK(src, PROC_REF(begin_repair)), blocked_until - world.time, TIMER_STOPPABLE)
+		return
+	if(requires_rest)
+		START_PROCESSING(SSprocessing, src)
+	else
+		start_mending()
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/proc/stop_mending()
+	SIGNAL_HANDLER
+	if(datum_flags & SSprocessing.processing_flag)
+		STOP_PROCESSING(SSprocessing, src)
+	if(rest_spot)
+		UnregisterSignal(rest_spot, COMSIG_TURF_EXITED)
+		rest_spot = null
+	deltimer(combat_timer)
+	combat_timer = null
+	deltimer(reptimer)
+	reptimer = null
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/proc/interrupt_rest()
+	SIGNAL_HANDLER
+	if(!rest_spot)
+		return
+	stop_mending()
+	if(needs_repair())
+		START_PROCESSING(SSprocessing, src)
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/proc/has_rest_surface(turf/spot, atom/movable/departing)
+	// An object moved to nullspace can still appear in contents during Exited().
+	for(var/obj/surface in spot)
+		if(surface == departing || QDELETED(surface))
+			continue
+		if(istype(surface, /obj/structure/bed) || istype(surface, /obj/structure/flora/roguetree/stump) || istype(surface, /obj/item/bedsheet))
+			return TRUE
+	return FALSE
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/proc/on_rest_tile_exit(turf/spot, atom/movable/departing)
+	SIGNAL_HANDLER
+	if(departing == loc || !has_rest_surface(spot, departing))
+		interrupt_rest()
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/proc/has_valid_rest(mob/living/carbon/human/wearer)
+	return wearer.resting && !wearer.cmode && isturf(wearer.loc) && has_rest_surface(wearer.loc)
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/process(delta_time)
+	if(!needs_repair())
+		return PROCESS_KILL
+	var/mob/living/carbon/human/wearer = loc
+	if(!has_valid_rest(wearer))
+		return
+	rest_spot = wearer.loc
+	RegisterSignal(rest_spot, COMSIG_TURF_EXITED, PROC_REF(on_rest_tile_exit))
+	start_mending()
+	return PROCESS_KILL
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/proc/start_mending()
+	reptimer = addtimer(CALLBACK(src, PROC_REF(armour_regen)), repair_time, TIMER_STOPPABLE)
+	if(repairmsg_begin)
+		to_chat(loc, span_notice(repairmsg_begin))
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural/armour_regen(repair_percent = repair_fraction * max_integrity, skip_message = FALSE)
+	if(!needs_repair())
+		stop_mending()
+		return
+	var/mob/living/carbon/human/wearer = loc
+	if(requires_rest && (wearer.loc != rest_spot || !has_valid_rest(wearer)))
+		interrupt_rest()
+		return
+	..(repair_percent, skip_message || !repairmsg_continue)
+	if(obj_integrity >= max_integrity)
+		stop_mending()
+
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak
+	parent_type = /obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural
 	name = "tough skin"
 	desc = "My skin has always been tough enough to stop most cuts and bruises, with time it will mend."
 	armor = list("blunt" = 30, "slash" = 50, "stab" = 50, "piercing" = 20, "fire" = 0, "acid" = 0)
@@ -125,22 +252,33 @@
 	body_parts_inherent = FULL_BODY
 	combat_taggable = TRUE
 
-// Inherent armor uses the virtue's stats and regeneration without occupying clothing slots.
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/virtue
+	desc = "My skin is tough enough to stop most cuts and bruises. Rest will mend it."
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/virtue/worn_by(mob/living/carbon/human/wearer)
+	return wearer.wear_shirt == src
+
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/racial
 	slot_flags = null
 	attachment_component = null
+	requires_rest = FALSE
+	repairmsg_begin = "My scales begin to mend."
+	repairmsg_continue = "My scales mend some of their damage."
+	repairmsg_end = "My scales have fully mended."
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/racial/Initialize(mapload)
 	. = ..()
 	if(ishuman(loc))
 		RegisterSignal(loc, list(COMSIG_SPECIES_ATTACKED_BY, COMSIG_LIVING_ARMOR_CHECKED, COMSIG_MOB_APPLY_DAMGE), PROC_REF(on_attacked_by))
+		watch_wearer(loc)
+
+/obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/racial/worn_by(mob/living/carbon/human/wearer)
+	return wearer.skin_armor == src
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/racial/Destroy()
-	if(ishuman(loc))
-		var/mob/living/carbon/human/H = loc
-		if(H.skin_armor == src)
-			H.skin_armor = null
-	deltimer(reptimer)
+	var/mob/living/carbon/human/wearer = loc
+	if(istype(wearer) && wearer.skin_armor == src)
+		wearer.skin_armor = null
 	return ..()
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/racial/lamia
@@ -241,15 +379,17 @@
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MEDIUM //defaults to a gambeson
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable
+	parent_type = /obj/item/clothing/suit/roguetown/armor/regenerating/skin/natural
 	unenchantable = TRUE
 	attachment_component = null
-	repair_time = 5 SECONDS
+	repair_fraction = 0.25
+	repairmsg_begin = null
+	repairmsg_continue = null
 	var/list/intact_crit_protection
-	var/blocked_until = 0
-	var/next_repair = 0
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/body
 	name = "unstoppable skin"
+	repairmsg_end = "My unstoppable skin has fully mended."
 	desc = "I've endured enough. The onslaught has lost its meaning. I must rest this weary vessel to knit it whole again."
 	armor = ARMOR_LEATHER_GOOD
 	max_integrity = ARMOR_INT_CHEST_LIGHT_MASTER
@@ -257,6 +397,7 @@
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/chest
 	name = "unstoppable chest"
+	repairmsg_end = "My unstoppable chest has fully mended."
 	desc = "The callouses could stop arrows! But only so many. A mote of rest, however, and my flesh shall knit itself anew."
 	body_parts_covered = COVERAGE_VEST
 	body_parts_inherent = COVERAGE_VEST
@@ -264,24 +405,6 @@
 	armor = ARMOR_MAILLE
 	max_integrity = ARMOR_INT_CHEST_LIGHT_STEEL
 	prevent_crits = list(BCLASS_CUT, BCLASS_STAB, BCLASS_CHOP, BCLASS_BLUNT)
-
-/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/get_mechanics_examine(mob/user)
-	. = ..()
-	. += span_info("After 30 seconds out of combat, rest on a bed, bedroll or stump to mend a quarter of this skin every five seconds.")
-
-/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/Destroy()
-	STOP_PROCESSING(SSobj, src)
-	return ..()
-
-/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/on_attacked_by(datum/source)
-	blocked_until = world.time + COMBAT_TAG_DURATION
-	next_repair = 0
-
-/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/take_damage(damage_amount, damage_type = BRUTE, damage_flag, sound_effect, attack_dir, armor_penetration, direct_equipment_hit = FALSE)
-	. = ..()
-	if(. > 0 && !QDELETED(src))
-		on_attacked_by(loc)
-		START_PROCESSING(SSobj, src)
 
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/obj_break(damage_flag)
 	if(obj_broken)
@@ -301,32 +424,6 @@
 /obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/obj_destruction(damage_flag)
 	// Remain equipped at zero integrity so rest can mend the skin.
 	return FALSE
-
-/obj/item/clothing/suit/roguetown/armor/regenerating/skin/unstoppable/process(delta_time)
-	var/mob/living/carbon/human/wearer = loc
-	if(!istype(wearer) || (wearer.wear_armor != src && wearer.wear_shirt != src) || obj_integrity >= max_integrity)
-		next_repair = 0
-		return PROCESS_KILL
-	if(world.time < blocked_until || wearer.stat == DEAD || !wearer.resting || wearer.cmode || !isturf(wearer.loc))
-		next_repair = 0
-		return
-	var/turf/spot = wearer.loc
-	if(!(locate(/obj/structure/bed) in spot) && !(locate(/obj/structure/flora/roguetree/stump) in spot) && !(locate(/obj/item/bedsheet) in spot))
-		next_repair = 0
-		return
-	if(!next_repair)
-		next_repair = world.time + repair_time
-		return
-	if(world.time < next_repair)
-		return
-	repair_integrity(0.25 * max_integrity)
-	if(obj_broken && obj_integrity > max_integrity * integrity_failure)
-		obj_fix(full_repair = FALSE)
-	if(obj_integrity >= max_integrity)
-		next_repair = 0
-		to_chat(wearer, span_notice("My [name] has fully mended."))
-		return PROCESS_KILL
-	next_repair = world.time + repair_time
 
 #undef COMBAT_TAG_DURATION
 

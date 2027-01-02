@@ -179,6 +179,8 @@
 	if(!(mobility_flags & MOBILITY_STAND))
 		return FALSE
 	if(user.badluck(4))
+		if(user.used_intent?.type != INTENT_HELP)
+			notify_combat(user)
 		badluckmessage(user)
 		return TRUE
 	return FALSE

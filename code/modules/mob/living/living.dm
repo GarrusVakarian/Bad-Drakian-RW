@@ -1406,8 +1406,11 @@
 		set_resting(TRUE, FALSE)
 
 /mob/living/proc/set_resting(rest, silent = TRUE)
+	var/was_resting = resting
 	resting = rest
 	update_resting()
+	if(was_resting && !resting)
+		SEND_SIGNAL(src, COMSIG_LIVING_STOPPED_RESTING)
 	if(rest == resting)
 		if(resting)
 			if(m_intent == MOVE_INTENT_RUN)

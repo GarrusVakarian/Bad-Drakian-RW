@@ -53,6 +53,7 @@
 	for(var/mob/living/L in range(aoe_range, get_turf(src))) //apply damage over time to mobs
 		if(!L.anti_magic_check())
 			var/mob/living/carbon/M = L
+			L.notify_combat(firer)
 			M.apply_status_effect(/datum/status_effect/buff/acidsplash)
 			new /obj/effect/temp_visual/acidsplash(get_turf(M))
 	for(var/turf/turfs_in_range in range(aoe_range+1, T)) //make a splash

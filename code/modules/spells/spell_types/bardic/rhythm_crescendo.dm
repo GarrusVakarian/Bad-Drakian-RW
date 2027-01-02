@@ -205,6 +205,7 @@
 
 /obj/effect/proc_holder/spell/self/rhythm/proc/check_rhythm_defense(mob/living/target, mob/living/user, obj/item/weapon)
 	if(rhythm_type == RHYTHM_RESONATING && target.d_intent == INTENT_PARRY)
+		target.notify_combat(user)
 		return FALSE
 	return target.checkdefense(user.used_intent, user, weapon)
 

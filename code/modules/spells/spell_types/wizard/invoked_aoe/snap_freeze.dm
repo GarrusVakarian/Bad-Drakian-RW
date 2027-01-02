@@ -74,6 +74,7 @@
 				visible_message(span_warning("The ice fades away around you. [L] "))  //antimagic needs some testing
 				playsound(get_turf(L), 'sound/magic/magic_nulled.ogg', 100)
 				return
+			L.notify_combat(user)
 			play_cleave = TRUE
 			if(ishuman(L))
 				L.adjustFireLoss(damage)

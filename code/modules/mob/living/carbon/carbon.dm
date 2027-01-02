@@ -323,6 +323,8 @@
 		visible_message("<span class='danger'>[src] throws [thrown_thing].</span>", \
 						"<span class='danger'>I toss [thrown_thing].</span>")
 		log_message("has thrown [thrown_thing]", LOG_ATTACK)
+		if(isliving(target) && target != src && (isliving(thrown_thing) || thrown_thing.throwforce > 0))
+			SEND_SIGNAL(src, COMSIG_LIVING_COMBAT_ENGAGED)
 		thrown_thing.safe_throw_at(target, thrown_range, thrown_speed, src, null, null, null, move_force)
 		changeNext_move(CLICK_CD_MELEE)
 		if(!used_sound)

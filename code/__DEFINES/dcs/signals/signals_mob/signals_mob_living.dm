@@ -1,3 +1,8 @@
+/// A living mob made or faced an attack, even if it was defended.
+#define COMSIG_LIVING_COMBAT_ENGAGED "living_combat_engaged"
+/// Sent when set_resting() successfully ends a rest.
+#define COMSIG_LIVING_STOPPED_RESTING "living_stopped_resting"
+
 /// From base of /mob/living/proc/update_turf_movespeed()
 #define COMSIG_LIVING_UPDATE_TURF_MOVESPEED "update_turf_movespeed"
 	/// Return value if the movespeed update is blocked

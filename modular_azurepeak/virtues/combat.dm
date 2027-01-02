@@ -128,7 +128,7 @@
 /datum/virtue/combat/tough_hide
 	name = "Natural Armor"
 	desc = "Whether by natural means or other means, my skin is strong enough to resist being pierced and cut."
-	custom_text = "This will replace your SHIRT slot with a regenerating, unremoveable armor."
+	custom_text = "Replaces your SHIRT with permanent armor. After 20 seconds out of combat, turn combat mode off and rest on a comfortable surface to restore 20% durability every 5 uninterrupted seconds."
 	added_traits = list(TRAIT_NATURALARMOR)
 
 /datum/virtue/combat/tough_hide/apply_to_human(mob/living/carbon/human/recipient)
@@ -142,7 +142,7 @@
 		qdel(shirt)
 
 	// Equip the skin armor
-	var/obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/hide = new(recipient)
+	var/obj/item/clothing/suit/roguetown/armor/regenerating/skin/weak/virtue/hide = new(recipient)
 	var/datum/preferences/prefs = recipient.client?.prefs
 	var/saved_name = prefs?.natural_armor_name
 	var/saved_desc = prefs?.natural_armor_desc
