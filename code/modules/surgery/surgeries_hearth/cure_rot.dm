@@ -11,10 +11,10 @@
 /datum/surgery_step/burn_rot
 	name = "burn rot"
 	implements = list(
-		TOOL_CAUTERY = 85,
-		/obj/item/clothing/neck/roguetown/psicross = 85,
-		TOOL_WELDER = 70,
-		TOOL_HOT = 35,
+		TOOL_CAUTERY = 100,
+		/obj/item/clothing/neck/roguetown/psicross = 100,
+		TOOL_WELDER = 85,
+		TOOL_HOT = 50,
 	)
 	target_mobtypes = list(/mob/living/carbon/human)
 	time = 8 SECONDS
