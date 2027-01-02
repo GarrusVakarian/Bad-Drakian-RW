@@ -264,6 +264,10 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 
 /mob/dead/observer/Login()
 	. = ..()
+	if(get_dnr_body())
+		add_verb(src, /mob/proc/set_dnr)
+	else if(/mob/proc/set_dnr in verbs)
+		remove_verb(src, /mob/proc/set_dnr)
 	if(!(istype(src, /mob/dead/observer/rogue/arcaneeye)))
 		if(istype(src, /mob/dead/observer/screye))
 			return
@@ -610,6 +614,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		return
 
 	can_reenter_corpse = FALSE
+	remove_verb(src, /mob/proc/set_dnr)
 	to_chat(src, span_boldnotice("I can no longer be brought back into your body."))
 	return TRUE
 
