@@ -7,7 +7,7 @@
 		return FALSE
 	if(!prob(pottery_shatter_chance))
 		return FALSE
-	visible_message(span_warning("[src] shatters on impact!"))
+	visible_message(span_warning("[src] shatters on impact!"), blind_cue = "I hear pottery shatter!")
 	new /obj/effect/decal/cleanable/debris/glassy(get_turf(src))
 	playsound(get_turf(src), 'sound/foley/glassbreak.ogg', 75, TRUE)
 	qdel(src)

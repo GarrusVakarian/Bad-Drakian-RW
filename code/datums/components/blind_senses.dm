@@ -434,13 +434,18 @@
  *
  * Returns null for anyone we know, who keeps their usual name.
  */
-/datum/component/blind_senses/proc/get_stranger_look(atom/source)
+/datum/component/blind_senses/proc/get_stranger_look(atom/source, list/emote_looks)
 	if(!ishuman(source) || source == parent)
 		return null
 	var/mob/living/carbon/human/stranger = source
 	if(knows_person(stranger))
 		return null
-	return stranger.get_anonymous_descriptor_name(stranger.get_mob_descriptors()) || "Unknown"
+	if(emote_looks && emote_looks[stranger])
+		return emote_looks[stranger]
+	var/description = stranger.get_anonymous_descriptor_name(stranger.get_mob_descriptors()) || "Unknown"
+	if(emote_looks)
+		emote_looks[stranger] = description
+	return description
 
 /// Swaps a stranger's name in a message we sense within our circle, such as a visible emote, for their build and bearing.
 /datum/component/blind_senses/proc/hide_stranger_look(message, atom/source)
@@ -475,20 +480,54 @@
 /**
  * Rewords a visible message for us.
  *
- * Anything outside our circle is only heard, with strangers named by voice. Inside it, strangers are named by their build and bearing.
+ * Only actual emotes can show visual text beyond the circle. Signed speech also uses
+ * the emote log category, so the log category alone cannot identify these messages.
  */
-/datum/component/blind_senses/proc/on_perceive_visible_message(datum/source, atom/message_source, turf/source_turf, message_pointer, blind_message_pointer)
+/datum/component/blind_senses/proc/on_perceive_visible_message(datum/source, atom/message_source, turf/source_turf, message_pointer, blind_message_pointer, mob/emote_actor, mob/emote_target, viewer_target_pointer, emote_looks)
 	SIGNAL_HANDLER
 	*blind_message_pointer = hide_stranger_name(*blind_message_pointer, message_source)
+	if(emote_actor)
+		*message_pointer = describe_emote(*message_pointer, emote_actor, emote_target, viewer_target_pointer, emote_looks)
+		return NONE
 	if(!can_see_turf(source_turf))
 		return COMPONENT_PERCEIVE_HEARD_ONLY
 	*message_pointer = hide_stranger_look(*message_pointer, message_source)
 	return NONE
 
 /// Names a stranger by their voice in a message we hear, such as a laugh or a cough.
-/datum/component/blind_senses/proc/on_perceive_audible_message(datum/source, atom/message_source, message_pointer)
+/datum/component/blind_senses/proc/on_perceive_audible_message(datum/source, atom/message_source, message_pointer, mob/emote_actor, mob/emote_target, viewer_target_pointer, emote_looks)
 	SIGNAL_HANDLER
-	*message_pointer = hide_stranger_name(*message_pointer, message_source)
+	if(!emote_actor)
+		*message_pointer = hide_stranger_name(*message_pointer, message_source)
+		return
+	*message_pointer = describe_emote(*message_pointer, emote_actor, emote_target, viewer_target_pointer, emote_looks, TRUE)
+
+/// The bold actor label can be a detached head. Keep it separate from the target
+/// so overlapping names never change each other or the player's written text.
+/datum/component/blind_senses/proc/describe_emote(message, mob/actor, mob/target, viewer_target_pointer, emote_looks, audible = FALSE)
+	var/label
+	if(audible)
+		if(ishuman(actor) && actor != parent && !recognizes_voice(actor))
+			label = actor.get_alt_name(TRUE)
+	else
+		label = get_stranger_look(actor, emote_looks)
+	var/target_label = target ? get_stranger_look(target, emote_looks) : null
+	if(!label && !target_label)
+		return message
+	var/name_end = findtextEx(message, "</b>")
+	if(target_label)
+		message = replacetextEx(message, target.name, target_label, name_end + 4)
+		*viewer_target_pointer = target_label
+	if(label)
+		var/name_start = findtextEx(message, "<b>") + 3
+		message = copytext(message, 1, name_start) + label + copytext(message, name_end)
+	return message
+
+/// Called only for a viewer who needs an anonymous target and can receive overhead text.
+/proc/anonymous_emote_bubble(bubble, target_name, target_label)
+	// Some emotes strip punctuation from names in the overhead text.
+	var/bubble_name = findtextEx(bubble, target_name) ? target_name : strip_emote_punctuation(target_name)
+	return bubble_name ? replacetextEx(bubble, bubble_name, target_label) : bubble
 
 /// Names a stranger who speaks by their voice type, unless we know whose voice it is.
 /datum/component/blind_senses/proc/on_perceive_speaker_name(datum/source, atom/movable/speaker, radio_freq, name_pointer, alt_name)

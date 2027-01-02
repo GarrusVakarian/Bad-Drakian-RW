@@ -60,12 +60,12 @@
 	if(iscarbon(loc))
 		var/mob/living/carbon/C = loc
 		if(C.legcuffed == src)
-			C.visible_message(span_warning("[C] slips free of \the [src]!"), span_notice("I slip free of \the [src]!"))
+			C.visible_message(span_warning("[C] slips free of \the [src]!"), span_notice("I slip free of \the [src]!"), blind_cue = "I hear someone slip free of a net!")
 	remove_effect()
 
 /obj/item/net/proc/ensnare(mob/living/carbon/C, mob/user)
 	if(!C.legcuffed && C.get_num_legs(FALSE) >= 2)
-		visible_message("<span class='danger'>\The [src] ensnares [C]!</span>")
+		visible_message("<span class='danger'>\The [src] ensnares [C]!</span>", blind_cue = "I hear a net wrap around someone!")
 		forceMove(C)
 		C.set_legcuffed(src, user)
 		SSblackbox.record_feedback("tally", "handcuffs", 1, type)

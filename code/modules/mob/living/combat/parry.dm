@@ -307,9 +307,9 @@
 		record_round_statistic(STATS_PARRIES)
 		log_combat(src, attacker, "parried", weapon, defense_log_note(attacker))
 	if(istype(rmb_intent, /datum/rmb_intent/riposte))
-		visible_message(span_boldwarning("<b>[src]</b> ripostes [attacker] with [weapon]!"))
+		visible_message(span_boldwarning("<b>[src]</b> ripostes [attacker] with [weapon]!"), blind_cue = "I hear a parry followed by a counterstrike!")
 	else
-		visible_message(span_boldwarning("<b>[src]</b> parries [attacker] with [weapon]!"))
+		visible_message(span_boldwarning("<b>[src]</b> parries [attacker] with [weapon]!"), blind_cue = "I hear someone parry a blow!")
 	if(parrydrain > 0 && !iscarbon(attacker))	//Non-carbon mobs never make it to the proper parry proc where the other calculations are done.
 		if(weapon.max_blade_int)
 			weapon.remove_bintegrity(SHARPNESS_ONHIT_DECAY, attacker)
@@ -323,7 +323,7 @@
 		var/mob/living/carbon/human/H = src
 		if(parrydrain <= 0 || H.stamina_add(parrydrain))
 			playsound(get_turf(src), pick(parry_sound), 100, FALSE)
-			visible_message(span_warning("<b>[src]</b> parries [attacker]!"))
+			visible_message(span_warning("<b>[src]</b> parries [attacker]!"), blind_cue = "I hear someone parry a blow!")
 			if(client)
 				record_round_statistic(STATS_PARRIES)
 				log_combat(src, attacker, "parried", null, defense_log_note(attacker))

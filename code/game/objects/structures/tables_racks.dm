@@ -195,7 +195,7 @@
 		deconstruct(FALSE)
 	playsound(pushed_mob, "sound/effects/tableheadsmash.ogg", 90, TRUE)
 	pushed_mob.visible_message(span_danger("[user] smashes [pushed_mob]'s head against \the [src]!"),
-								span_danger("[user] smashes your head against \the [src]"))
+								span_danger("[user] smashes your head against \the [src]"), blind_cue = "I hear a head slam against a table!")
 	log_combat(user, pushed_mob, "head slammed", null, "against [src]")
 
 /obj/structure/table/attackby(obj/item/I, mob/user, params)

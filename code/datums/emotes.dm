@@ -83,14 +83,16 @@
 		return FALSE
 	if(only_forced_audio && intentional)
 		return FALSE
+	var/mob/living/emote_target
 	if(targetted)
 		var/client/chooser = user.client
 		if(!chooser)
 			return FALSE
 		var/list/adjacent_mobs = list()
+		var/list/anonymous_choices = HAS_TRAIT(user, TRAIT_BLIND_SENSES) ? list() : null
 		for(var/mob/living/candidate in range(user, 2))
 			if(can_pick_target(user, candidate))
-				adjacent_mobs += candidate
+				adjacent_mobs += anonymous_choices ? user.emote_display_name(candidate, anonymous_choices) : candidate
 		if(length(adjacent_mobs))
 			if(picker_untargeted_option)
 				adjacent_mobs.Insert(1, picker_untargeted_option)
@@ -106,9 +108,10 @@
 			if(choice == picker_untargeted_option)
 				params = null
 			else
-				var/mob/living/target = choice
+				var/mob/living/target = anonymous_choices ? anonymous_choices[choice] : choice
 				if(!can_pick_target(user, target))
 					return FALSE
+				emote_target = target
 				params = target.name
 				if(picker_uses_zone)
 					var/part = emote_target_part(user, target)
@@ -117,14 +120,14 @@
 				adjacentaction(user, target)
 		else if(requires_picker_target)
 			return FALSE
-	var/raw_msg = select_message_type(user, intentional)
-	var/msg = raw_msg
-	if(params && message_param)
-		msg = select_param(user, params)
-
-	// A picked name can itself contain "them" or "their".
 	var/named_action = picker_uses_zone && targetted && params
-	if(!named_action)
+	var/msg = select_message_type(user, intentional)
+	if(emote_target && message_param)
+		// Resolve pronouns before inserting the name so "Themis" never becomes "himis".
+		msg = replacetext(replace_pronoun(user, message_param), "%t", params)
+	else
+		if(params && message_param)
+			msg = select_param(user, params)
 		msg = replace_pronoun(user, msg)
 
 	if(!msg && nomsg == FALSE)
@@ -172,10 +175,8 @@
 		if(suppress_chat)
 			return
 		var/pre_color_msg = msg
-		if (use_params_for_runechat) // apply puncutation stripping here where appropriate
-			var/static/regex/regex = regex(@"[,.!?]", "g")
-			pre_color_msg = regex.Replace(pre_color_msg, "")
-			pre_color_msg = trim(pre_color_msg, MAX_MESSAGE_LEN)
+		if(use_params_for_runechat)
+			pre_color_msg = strip_emote_punctuation(pre_color_msg)
 		// captured before the wrap below. Not pre_color_msg, that one is runechat text with its punctuation stripped
 		var/seen_log_msg = "[emotelocation] [msg]"
 		if(istype(src, /datum/emote/living/custom))
@@ -204,9 +205,13 @@
 			runechat_msg_to_use = runechat_msg ? runechat_msg : pre_color_msg
 		// The sound can travel farther than the visible interaction.
 		if(emote_type == EMOTE_AUDIBLE && !named_action)
-			emotelocation.audible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts, allow_unconscious = TRUE)
+			emotelocation.audible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts, allow_unconscious = TRUE, emote_actor = user, emote_target = emote_target)
 		else
-			emotelocation.visible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts, notification = notification)
+			emotelocation.visible_message(msg, runechat_message = runechat_msg_to_use, log_seen = SEEN_LOG_EMOTE, log_seen_msg = seen_log_msg, ignored_mobs = hidden_ghosts, notification = notification, emote_actor = user, emote_target = emote_target)
+
+/proc/strip_emote_punctuation(text)
+	var/static/regex/punctuation = regex(@"[,.!?]", "g")
+	return trim(punctuation.Replace(text, ""), MAX_MESSAGE_LEN)
 
 /mob/living/proc/get_emote_pitch()
 	return clamp(voice_pitch, 0.5, 2)

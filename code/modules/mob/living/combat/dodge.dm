@@ -209,9 +209,9 @@
 	playsound(src, 'sound/combat/dodge.ogg', 100, FALSE)
 	throw_at(turfy, 1, 2, src, FALSE)
 	if(drained > 0)
-		visible_message(span_warning("<b>[src]</b> dodges [attacker]'s attack!"))
+		visible_message(span_warning("<b>[src]</b> dodges [attacker]'s attack!"), blind_cue = "I hear someone dodge a blow!")
 	else
-		visible_message(span_warning("<b>[src]</b> easily dodges [attacker]'s attack!"))
+		visible_message(span_warning("<b>[src]</b> easily dodges [attacker]'s attack!"), blind_cue = "I hear someone dodge a blow!")
 	if(!chained && strike_intent?.reach && (striker || istype(strike_intent, INTENT_HARM)))
 		var/spare_reach = strike_intent.reach - get_dist(src, attacker)
 		if(spare_reach >= 0)
@@ -250,5 +250,5 @@
 	weapon.take_damage(wear, BRUTE, striker ? striker.d_type : BCLASS_BLUNT, TRUE, null, 0, TRUE)
 	if(!QDELETED(weapon) && weapon.max_blade_int)
 		weapon.remove_bintegrity(sharp_loss, src)
-	attacker.visible_message(span_warning("<b>[attacker]</b> clips [src]'s weapon!"))
+	attacker.visible_message(span_warning("<b>[attacker]</b> clips [src]'s weapon!"), blind_cue = "I hear a weapon clip another!")
 	playsound(attacker, 'sound/misc/weapon_clip.ogg', 100)

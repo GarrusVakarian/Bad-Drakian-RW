@@ -21,14 +21,14 @@
 /obj/structure/boatbell/attack_hand(mob/user)
 	if(world.time < last_ring + 50)
 		return
-	user.visible_message(span_info("[user] rings the bell."))
+	user.visible_message(span_info("[user] rings the bell."), blind_cue = "I hear a bell ring.")
 	playsound(src, 'sound/misc/boatbell.ogg', 100, extrarange = 5)
 	last_ring = world.time
 
 /obj/structure/boatbell/fluff/attack_hand(mob/user)
 	if(world.time < last_ring + 50)
 		return
-	user.visible_message(span_info("[user] rings the bell."))
+	user.visible_message(span_info("[user] rings the bell."), blind_cue = "I hear a bell ring.")
 	playsound(src, 'sound/misc/boatbell.ogg', 100, extrarange = 5)
 	last_ring = world.time
 
@@ -57,7 +57,7 @@
 		user.visible_message(span_warning("[user] begins to ring [src]"))
 		if(do_after(user, 10 SECONDS))
 			on_cooldown = TRUE
-			user.visible_message(span_info("[user] rings [src]"))
+			user.visible_message(span_info("[user] rings [src]"), blind_cue = "I hear a bell ring.")
 			playsound(src, 'sound/misc/bell.ogg', 100, extrarange = 5)
 			addtimer(CALLBACK(src, PROC_REF(reset_cooldown)), cooldown)
 			var/list/rolestonotify = list()

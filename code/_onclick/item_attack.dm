@@ -284,7 +284,7 @@
 			else
 				M.dropItemToGround(W)
 			M.visible_message(span_notice("[user] disarms [M]!"), \
-							span_boldwarning("I'm disarmed by [user]!"))
+							span_boldwarning("I'm disarmed by [user]!"), blind_cue = "I hear someone being disarmed!")
 			return
 
 	if(user.zone_selected == BODY_ZONE_PRECISE_L_INHAND)
@@ -296,7 +296,7 @@
 			else
 				M.dropItemToGround(W)
 			M.visible_message(span_notice("[user] disarms [M]!"), \
-							span_boldwarning("I'm disarmed by [user]!"))
+							span_boldwarning("I'm disarmed by [user]!"), blind_cue = "I hear someone being disarmed!")
 			return
 
 	var/turf/enchantment_hit_origin = get_turf(M)
@@ -830,6 +830,6 @@
 		attack_message = "[user] [message_verb] [src][message_hit_area] with [I]!"
 		attack_message_local = "[user] [message_verb] me[message_hit_area] with [I]!"
 	visible_message(span_danger("[attack_message][next_attack_msg.Join()]"),\
-		span_danger("[attack_message_local][next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
+		span_danger("[attack_message_local][next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE, blind_cue = "I hear a weapon strike home!")
 	next_attack_msg.Cut()
 	return 1

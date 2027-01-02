@@ -103,6 +103,6 @@
 /datum/effect_system/reagents_explosion/start()
 	if(explosion_message)
 		location.visible_message(span_danger("The solution violently explodes!"), \
-								span_hear("I hear an explosion!"))
+								span_hear("I hear an explosion!"), blind_cue = "I hear an explosion!")
 
 	dyn_explosion(location, amount, flashing_factor)

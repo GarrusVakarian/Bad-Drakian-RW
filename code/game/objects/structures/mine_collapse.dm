@@ -127,7 +127,7 @@ GLOBAL_VAR_INIT(mine_collapse_active, 0)
 		var/obj/item/bodypart/BP = L.get_bodypart(def_zone)
 		if(BP)
 			L.visible_message(span_boldwarning("Rocks comes crashing down on [L]'s [BP.name]!"), \
-					span_userdanger("Rocks crushes my [BP.name]!"))
+					span_userdanger("Rocks crushes my [BP.name]!"), blind_cue = "I hear rocks come crashing down on someone!")
 			L.emote("paincrit", forced = TRUE)
 			BP.add_wound(/datum/wound/fracture)
 			BP.update_disabled()

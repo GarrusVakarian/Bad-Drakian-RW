@@ -1733,7 +1733,19 @@
 	var/list/preserved_languages = language_holder?.languages?.Copy()
 	var/selected_default_language = language_holder?.selected_default_language
 
+	var/datum/charflaw/noeyeall/old_blindness = get_flaw(/datum/charflaw/noeyeall)
+	// Random or No Flaw stores its roll in charflaw, outside the selected vices.
+	var/rolled_blindness = old_blindness && !(old_blindness in vices) && get_flaw(/datum/charflaw/randflaw)
 	client.prefs.copy_to(src, TRUE, FALSE, keep_name = TRUE, apply_free_use_default = FALSE)
+	// copy_to rebuilds vices but can leave the old primary when slot one is empty.
+	if(old_blindness)
+		if(charflaw == old_blindness)
+			charflaw = null
+		if(!get_flaw(/datum/charflaw/noeyeall))
+			if(rolled_blindness && get_flaw(/datum/charflaw/randflaw))
+				charflaw = old_blindness
+			else
+				remove_transformation_vice(old_blindness)
 	refresh_live_vocal_preferences()
 
 	if(language_holder && length(preserved_languages))

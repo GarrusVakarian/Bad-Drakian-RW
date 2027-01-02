@@ -88,7 +88,7 @@
 		surrender_mod = 0.5	
 
 	C.visible_message(span_warning("[user] is trying to tie [C]'s arms with [src.name]!"), \
-						span_userdanger("[user] is trying to tie my arms with [src.name]!"))
+						span_userdanger("[user] is trying to tie my arms with [src.name]!"), blind_cue = "I hear someone trying to bind a pair of arms.")
 	playsound(loc, cuffsound, 100, TRUE, -2)
 
 	var/datum/callback/in_reach = CALLBACK(src, PROC_REF(still_in_reach), user, C)
@@ -98,7 +98,7 @@
 
 	apply_cuffs(C, user)
 	C.visible_message(span_warning("[user] ties [C] with [src.name]."), \
-						span_danger("[user] ties me up with [src.name]."))
+						span_danger("[user] ties me up with [src.name]."), blind_cue = "I hear bindings tighten around someone's arms.")
 	SSblackbox.record_feedback("tally", "handcuffs", 1, type)
 	log_combat(user, C, "handcuffed", src)
 
@@ -119,7 +119,7 @@
 		surrender_mod = 0.5
 
 	C.visible_message(span_warning("[user] is trying to tie [C]'s legs with [src.name]!"), \
-						span_userdanger("[user] is trying to tie my legs with [src.name]!"))
+						span_userdanger("[user] is trying to tie my legs with [src.name]!"), blind_cue = "I hear someone trying to bind a pair of legs.")
 
 	playsound(loc, cuffsound, 30, TRUE, -2)
 
@@ -130,7 +130,7 @@
 
 	apply_cuffs(C, user, TRUE)
 	C.visible_message(span_warning("[user] ties [C]'s legs with [src.name]."), \
-						span_danger("[user] ties my legs with [src.name]."))
+						span_danger("[user] ties my legs with [src.name]."), blind_cue = "I hear bindings tighten around someone's legs.")
 	SSblackbox.record_feedback("tally", "legcuffs", 1, type)
 
 /obj/item/rope/proc/apply_cuffs(mob/living/carbon/target, mob/user, leg = FALSE)

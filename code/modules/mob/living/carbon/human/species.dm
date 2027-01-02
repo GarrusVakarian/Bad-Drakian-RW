@@ -1300,7 +1300,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 /datum/species/proc/grab(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style)
 	if(target.check_block())
 		target.visible_message(span_warning("[target] blocks [user]'s grab!"), \
-						span_danger("I block [user]'s grab!"), span_hear("I hear a swoosh!"), COMBAT_MESSAGE_RANGE, user)
+						span_danger("I block [user]'s grab!"), span_hear("I hear a swoosh!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear someone fend off a grab!")
 		to_chat(user, span_warning("My grab at [target] was blocked!"))
 		return FALSE
 	if(attacker_style && attacker_style.grab_act(user,target))
@@ -1339,7 +1339,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		target.remove_status_effect(/datum/status_effect/debuff/deadite_grace)
 	if(target.check_block())
 		target.visible_message(span_warning("[target] blocks [user]'s attack!"), \
-						span_danger("I block [user]'s attack!"), span_hear("I hear a swoosh!"), COMBAT_MESSAGE_RANGE, user)
+						span_danger("I block [user]'s attack!"), span_hear("I hear a swoosh!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear a blow being blocked!")
 		to_chat(user, span_warning("My attack at [target] was blocked!"))
 		return FALSE
 	if(attacker_style && attacker_style.harm_act(user,target))
@@ -1410,7 +1410,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		if(!damage || !affecting || prob(miss_chance))//future-proofing for species that have 0 damage/weird cases where no zone is targeted
 			playsound(target.loc, user.dna.species.miss_sound, 25, TRUE, -1)
 			target.visible_message(span_danger("[user]'s [atk_verb] misses [target]!"), \
-							span_danger("I avoid [user]'s [atk_verb]!"), span_hear("I hear a swoosh!"), COMBAT_MESSAGE_RANGE, user)
+							span_danger("I avoid [user]'s [atk_verb]!"), span_hear("I hear a swoosh!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear a swing miss its mark!")
 			to_chat(user, span_warning("My [atk_verb] misses [target]!"))
 			log_combat(user, target, "attempted to punch")
 			return FALSE
@@ -1486,7 +1486,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 		var/attack_message = "[user] [message_verb] [target][message_hit_area]!"
 		var/attack_message_local = "[user] [message_verb] me[message_hit_area]!"
 		target.visible_message(span_danger("[attack_message][target.next_attack_msg.Join()]"),\
-			span_danger("[attack_message_local][target.next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE)
+			span_danger("[attack_message_local][target.next_attack_msg.Join()]"), null, COMBAT_MESSAGE_RANGE, blind_cue = "I hear a punch land!")
 		target.next_attack_msg.Cut()
 
 /*		if((target.stat != DEAD) && damage >= user.dna.species.punchstunthreshold)
@@ -1509,7 +1509,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 /datum/species/proc/disarm(mob/living/carbon/human/user, mob/living/carbon/human/target, datum/martial_art/attacker_style)
 	if(target.check_block())
 		target.visible_message(span_warning("[user]'s shove is blocked by [target]!"), \
-						span_danger("I block [user]'s shove!"), span_hear("I hear a swoosh!"), COMBAT_MESSAGE_RANGE, user)
+						span_danger("I block [user]'s shove!"), span_hear("I hear a swoosh!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear someone resist a shove!")
 		to_chat(user, span_warning("My shove at [target] was blocked!"))
 		return FALSE
 	if(attacker_style && attacker_style.disarm_act(user,target))
@@ -1555,7 +1555,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 /*		if(target.IsKnockdown() && !target.IsParalyzed())
 			target.Paralyze(SHOVE_CHAIN_PARALYZE)
 			target.visible_message(span_danger("[user.name] kicks [target.name] onto their side!"),
-							span_danger("You're kicked onto my side by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user)
+							span_danger("You're kicked onto my side by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear a kick roll someone onto their side!")
 			to_chat(user, span_danger("I kick [target.name] onto their side!"))
 			addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living, SetKnockdown), 0), SHOVE_CHAIN_PARALYZE)
 			log_combat(user, target, "kicks", "onto their side (paralyzing)")*/
@@ -1582,7 +1582,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 					span_danger("You're knocked down from a shove by [user.name]!"),
 					span_hear("I hear aggressive shuffling followed by a loud thud!"),
 					COMBAT_MESSAGE_RANGE,
-					user
+					user, blind_cue = "I hear someone shoved to the ground!"
 				)
 				to_chat(user, span_danger("I shove [target.name], knocking them down!"))
 				log_combat(user, target, "shoved", null, "knocking them down")
@@ -1595,7 +1595,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 					span_danger("I'm shoved onto \the [target_table] by [user.name]!"),
 					span_hear("I hear aggressive shuffling followed by a loud thud!"),
 					COMBAT_MESSAGE_RANGE,
-					user
+					user, blind_cue = "I hear someone shoved onto a table!"
 				)
 				to_chat(user, span_danger("I shove [target.name] onto \the [target_table]!"))
 				target.throw_at(target_table, 1, 1, null, FALSE) //1 speed throws with no spin are basically just forcemoves with a hard collision check
@@ -1610,7 +1610,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 					span_danger("I'm shoved into [target_collateral_mob.name] by [user.name]!"),
 					span_hear("I hear aggressive shuffling followed by a loud thud!"),
 					COMBAT_MESSAGE_RANGE,
-					user
+					user, blind_cue = "I hear a shove send two people crashing together!"
 				)
 				to_chat(user, span_danger("I shove [target.name] into [target_collateral_mob.name]!"))
 				log_combat(user, target, "shoved", null, "into [target_collateral_mob.name]")
@@ -1621,7 +1621,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				span_danger("I'm shoved by [user.name]!"),
 				span_hear("I hear aggressive shuffling!"),
 				COMBAT_MESSAGE_RANGE,
-				user
+				user, blind_cue = "I hear someone being shoved!"
 			)
 			to_chat(user, span_danger("I shove [target.name]!"))
 			var/target_held_item = target.get_active_held_item()
@@ -1646,7 +1646,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 					span_danger("[target.name] drops \the [target_held_item]!"),
 					span_warning("I drop \the [target_held_item]!"),
 					null,
-					COMBAT_MESSAGE_RANGE
+					COMBAT_MESSAGE_RANGE, blind_cue = "I hear something knocked from a hand!"
 				)
 
 			var/append_message = ""
@@ -1667,7 +1667,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						span_danger("[target.name]'s grip on [target.pulling] loosens up!"),
 						span_warning("My grip on [target.pulling] loosens up!"),
 						null,
-						COMBAT_MESSAGE_RANGE
+						COMBAT_MESSAGE_RANGE, blind_cue = "I hear a grip loosen in the scuffle."
 					)
 					playsound(target.loc, 'sound/combat/grabstruggle.ogg', 50, TRUE, -1)
 
@@ -1676,7 +1676,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 						span_danger("[target.name]'s grip on [target.pulling] drops!"),
 						span_warning("My grip on [target.pulling] drops!"),
 						null,
-						COMBAT_MESSAGE_RANGE
+						COMBAT_MESSAGE_RANGE, blind_cue = "I hear someone let go in the scuffle."
 					)
 					append_message = "causing them to let go of [target.pulling]"
 					target.stop_pulling(TRUE)
@@ -1799,7 +1799,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				target.drop_all_held_items()
 				target.throw_at(target_shove_turf, 1, 1)
 				target.visible_message(span_danger("[user.name] kicks [target.name], knocking them back!"),
-				span_danger("I'm knocked back from a kick by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user)
+				span_danger("I'm knocked back from a kick by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear a kick drive someone back!")
 				to_chat(user, span_danger("I kick [target.name], knocking them back!"))
 				log_combat(user, target, "kicked", "knocking them back")
 
@@ -1809,11 +1809,11 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 					target.drop_all_held_items()
 					if(!HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 						target.visible_message(span_danger("[user.name] kicks [target.name], knocking them down!"),
-						span_danger("I'm knocked down from a kick by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user)
+						span_danger("I'm knocked down from a kick by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear a kick knock someone down!")
 						to_chat(user, span_danger("I kick [target.name], knocking them down!"))
 					else
 						target.visible_message(span_danger("[user.name] pulls [target.name] right down onto the ground!"),
-						span_danger("I'm pulled down by [user.name]'s tail!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user)
+						span_danger("I'm pulled down by [user.name]'s tail!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear someone pulled to the ground!")
 						to_chat(user, span_danger("I pull [target.name], right down onto the ground!"))
 					log_combat(user, target, "kicked", "knocking them down")
 
@@ -1835,11 +1835,11 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				target.drop_all_held_items()
 				if(!HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 					target.visible_message(span_danger("[user.name] kicks [target.name], knocking them down!"),
-									span_danger("I'm knocked down from a kick by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user)
+									span_danger("I'm knocked down from a kick by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear a kick knock someone down!")
 					to_chat(user, span_danger("I kick [target.name], knocking them down!"))
 				else
 					target.visible_message(span_danger("[user.name] tailslams [target.name], knocking them down!"),
-									span_danger("I'm knocked down from a tailslam by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user)
+									span_danger("I'm knocked down from a tailslam by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear a tail strike knock someone down!")
 					to_chat(user, span_danger("I slam [target.name] with my tail, knocking them down!"))
 				log_combat(user, target, "kicked", "knocking them down")
 			else if(target_table)
@@ -1847,12 +1847,12 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				target.drop_all_held_items()
 				if(!HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 					target.visible_message(span_danger("[user.name] kicked [target.name] onto \the [target_table]!"),
-									span_danger("I'm kicked onto \the [target_table] by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user)
+									span_danger("I'm kicked onto \the [target_table] by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear someone crash onto a table!")
 					to_chat(user, span_danger("I kick [target.name] onto \the [target_table]!"))
 					target.throw_at(target_table, 1, 1, null, FALSE) //1 speed throws with no spin are basically just forcemoves with a hard collision check
 				else
 					target.visible_message(span_danger("[user.name]'s tail pushed [target.name] onto \the [target_table]!"),
-									span_danger("I'm pushed onto \the [target_table] by [user.name]'s tail!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user)
+									span_danger("I'm pushed onto \the [target_table] by [user.name]'s tail!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear someone crash onto a table!")
 					to_chat(user, span_danger("I push [target.name] onto \the [target_table] with my tail!"))
 					target.throw_at(target_table, 1, 1, null, FALSE) //1 speed throws with no spin are basically just forcemoves with a hard collision check
 				log_combat(user, target, "kicked", "onto [target_table] (table)")
@@ -1862,21 +1862,21 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 				target_collateral_mob.Knockdown(SHOVE_KNOCKDOWN_COLLATERAL)
 				if(!HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 					target.visible_message(span_danger("[user.name] kicks [target.name] into [target_collateral_mob.name]!"),
-						span_danger("I'm kicked into [target_collateral_mob.name] by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user)
+						span_danger("I'm kicked into [target_collateral_mob.name] by [user.name]!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear two people collide!")
 					to_chat(user, span_danger("I kick [target.name] into [target_collateral_mob.name]!"))
 				else
 					target.visible_message(span_danger("[user.name]'s tail slams [target.name] into [target_collateral_mob.name]!"),
-						span_danger("I'm slammed into [target_collateral_mob.name] by [user.name]'s tail!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user)
+						span_danger("I'm slammed into [target_collateral_mob.name] by [user.name]'s tail!"), span_hear("I hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear two people collide!")
 					to_chat(user, span_danger("I slam [target.name] into [target_collateral_mob.name] with my tail!"))
 				log_combat(user, target, "kicked", "into [target_collateral_mob.name]")
 		else
 			if(!HAS_TRAIT(user, TRAIT_LAMIAN_TAIL))
 				target.visible_message(span_danger("[user.name] kicks [target.name]!"),
-								span_danger("I'm kicked by [user.name]!"), span_hear("I hear aggressive shuffling!"), COMBAT_MESSAGE_RANGE, user)
+								span_danger("I'm kicked by [user.name]!"), span_hear("I hear aggressive shuffling!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear a kick land!")
 				to_chat(user, span_danger("I kick [target.name]!"))
 			else
 				target.visible_message(span_danger("[user.name] tailslams [target.name]!"),
-								span_danger("I'm tailslammed by [user.name]!"), span_hear("I hear aggressive shuffling!"), COMBAT_MESSAGE_RANGE, user)
+								span_danger("I'm tailslammed by [user.name]!"), span_hear("I hear aggressive shuffling!"), COMBAT_MESSAGE_RANGE, user, blind_cue = "I hear a tail strike land!")
 				to_chat(user, span_danger("I slam [target.name] with my tail!"))
 			log_combat(user, target, "kicked", null, "(AIMED: [uppertext(parse_zone(user.zone_selected))])")
 
@@ -1954,7 +1954,7 @@ GLOBAL_LIST_EMPTY(roundstart_races)
 			return 0
 	if(H.check_block())
 		H.visible_message(span_warning("[H] blocks [I]!"), \
-						span_danger("I block [I]!"))
+						span_danger("I block [I]!"), blind_cue = "I hear a weapon being blocked!")
 		return 0
 
 	SEND_SIGNAL(H, COMSIG_SPECIES_ATTACKED_BY)
