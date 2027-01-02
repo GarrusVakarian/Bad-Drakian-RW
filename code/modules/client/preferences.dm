@@ -954,13 +954,22 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		var/datum/character_sheet_feature/feature = features[feature_id]
 		seen_character_sheet_features[feature_id] = feature.revision
 
-/datum/preferences/proc/show_content_toggles_intro()
-	if(!parent?.eligible_for_onboarding || (disabled_guidance & DISABLE_GUIDANCE_INTRO))
+/datum/preferences/proc/show_login_guidance()
+	if(!parent?.eligible_for_onboarding)
 		return
-	if(content_toggles_intro == "pending")
-		content_toggles_intro = "shown"
-		save_preferences()
-	to_chat(parent, span_notice("Open <a href='byond://winset?command=Toggles'><b>Content Toggles</b></a> below Keybinds in the upper-right corner of the character sheet to adjust your gameplay, display, sound, and content/consent preferences. The <a href='byond://winset?command=Getting-Started'><b>Getting Started</b></a> guide in the Encyclopedia covers choosing your first role, essential controls, some basic lore, and more!"))
+	if(!(disabled_guidance & DISABLE_GUIDANCE_INTRO) && character_sheet_feature_is_new("content_toggles"))
+		to_chat(parent, span_notice("Open <a href='byond://winset?command=Toggles'><b>Content Toggles</b></a> below Keybinds in the upper-right corner of the character sheet to adjust your gameplay, display, sound, and content/consent preferences. · <a href='?_src_=prefs;preference=dismiss_toggles_intro'>Dismiss</a>"))
+	if(should_remind_getting_started())
+		to_chat(parent, span_notice("New to the game? The <a href='byond://winset?command=Getting-Started'><b>Getting Started</b></a> guide in the Encyclopedia covers choosing your first role, essential controls, some basic lore, and more! · <a href='?_src_=prefs;preference=dismiss_getting_started'>Dismiss</a>"))
+
+/datum/preferences/proc/should_remind_getting_started()
+	return parent?.eligible_for_onboarding && !(disabled_guidance & DISABLE_GUIDANCE_GETTING_STARTED) && !seen_character_sheet_features["getting_started_guide"]
+
+/datum/preferences/proc/dismiss_getting_started()
+	if(seen_character_sheet_features["getting_started_guide"])
+		return
+	seen_character_sheet_features["getting_started_guide"] = TRUE
+	save_preferences()
 
 /datum/preferences/proc/show_vice_onboarding(mob/dead/new_player/user)
 	if(!vice_onboarding || !istype(user) || !parent || user.client != parent || parent.mob != user || parent.prefs != src)
@@ -1078,13 +1087,15 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		return
 	var/list/features = get_character_sheet_features()
 	for(var/feature_id in features)
-		// The toggles update supersedes the introductory reminder.
-		if(feature_id == "content_toggles" && (content_toggles_intro || character_sheet_feature_is_new("hypnosis_consent")))
+		// Avoid a second Toggles prompt on the character sheet while the login tip is active.
+		if(feature_id == "content_toggles" && (parent.eligible_for_onboarding || content_toggles_intro || character_sheet_feature_is_new("hypnosis_consent")))
 			continue
 		if(!character_sheet_feature_is_new(feature_id))
 			continue
 		var/dismiss_href = "?_src_=prefs;preference=dismiss_sheet_feature;feature=[url_encode(feature_id)]"
 		if(feature_id == "hypnosis_consent")
+			if(parent.eligible_for_onboarding && !(disabled_guidance & DISABLE_GUIDANCE_INTRO) && character_sheet_feature_is_new("content_toggles"))
+				continue
 			to_chat(user, span_notice("New content toggles are available. Open Content Toggles to clear the NEW badge, or <a href='[dismiss_href]'><b>dismiss this reminder</b></a>."))
 			continue
 		if(feature_id == "roleplay_ad")
@@ -2388,6 +2399,14 @@ GLOBAL_LIST_EMPTY(chosen_names)
 /datum/preferences/proc/process_link(mob/user, list/href_list)
 	if(href_list["preference"] == "voicepack_preview")
 		preview_voice_pack(user)
+		return
+	if(href_list["preference"] == "dismiss_toggles_intro")
+		if(user?.client == parent && mark_character_sheet_feature_seen("content_toggles"))
+			refresh_character_sheet_if_open(user)
+		return
+	if(href_list["preference"] == "dismiss_getting_started")
+		if(user?.client == parent)
+			dismiss_getting_started()
 		return
 	if(href_list["preference"] == "dismiss_vice_onboarding")
 		finish_vice_onboarding(user)

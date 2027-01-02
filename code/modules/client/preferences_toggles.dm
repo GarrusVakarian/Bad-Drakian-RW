@@ -459,9 +459,9 @@
 	var/static/list/options = list(
 		"new_badges" = list("flag" = DISABLE_GUIDANCE_NEW_BADGES, "label" = "NEW badges", "desc" = "Hide NEW badges and highlights on character options and lobby buttons."),
 		"new_feature_chat" = list("flag" = DISABLE_GUIDANCE_NEW_FEATURE_CHAT, "label" = "New feature chat reminders", "desc" = "Hide chat reminders about unseen character options. NEW badges have their own setting."),
-		"intro" = list("flag" = DISABLE_GUIDANCE_INTRO, "label" = "New player introduction", "desc" = "Hide the Content Toggles and Getting Started introduction when connecting."),
+		"intro" = list("flag" = DISABLE_GUIDANCE_INTRO, "label" = "Content Toggles introduction", "desc" = "Hide the Content Toggles reminder when connecting."),
 		"vice" = list("flag" = DISABLE_GUIDANCE_VICE, "label" = "Vice selection reminder", "desc" = "Hide the chat reminder to choose a vice when opening the character sheet."),
-		"getting_started" = list("flag" = DISABLE_GUIDANCE_GETTING_STARTED, "label" = "Getting Started reminder", "desc" = "Hide the beginner guide reminder after character setup, including its notification sound."),
+		"getting_started" = list("flag" = DISABLE_GUIDANCE_GETTING_STARTED, "label" = "Getting Started reminder", "desc" = "Hide the beginner guide reminders when connecting and after character setup, including the notification sound."),
 		"yield" = list("flag" = DISABLE_GUIDANCE_YIELD, "label" = "Yielding tip", "desc" = "Hide the instructions about yielding when you become critically injured."),
 		"critical_recovery" = list("flag" = DISABLE_GUIDANCE_CRITICAL_RECOVERY, "label" = "Critical condition recovery tip", "desc" = "Hide the Embrace Necra and deadite recovery reminder after prolonged critical injury."),
 		"death_recovery" = list("flag" = DISABLE_GUIDANCE_DEATH_RECOVERY, "label" = "After-death recovery tip", "desc" = "Hide instructions about rising as a deadite and seeking treatment after death."),
