@@ -237,7 +237,12 @@
 	data["categories"] = list(
 		list("name" = "Character", "entries" = character_entries),
 		list("name" = "Graphics", "entries" = graphics_entries, "selects" = graphics_selects),
-		list("name" = "Visuals", "entries" = visual_entries),
+		list("name" = "Visuals", "entries" = visual_entries, "runechat" = list(
+			"characters" = owner.prefs.max_chat_length,
+			"lines" = owner.prefs.max_chat_lines,
+			"maxCharacters" = CHAT_MESSAGE_MAX_LENGTH,
+			"maxLines" = CHAT_MESSAGE_MAX_LINES,
+		)),
 		list("name" = "Character Gallery", "entries" = gallery_entries),
 		list("name" = "Gameplay", "entries" = gameplay_entries),
 		list("name" = "Audio", "entries" = audio_entries),
@@ -251,6 +256,21 @@
 
 	if(!owner?.prefs)
 		return FALSE
+
+	if(action == "set_runechat_limits")
+		if(usr?.client != owner)
+			return FALSE
+		var/characters = ("characters" in params) ? params["characters"] : owner.prefs.max_chat_length
+		var/lines = ("lines" in params) ? params["lines"] : owner.prefs.max_chat_lines
+		if(!isnum(characters) || !ISINTEGER(characters) || characters < 1 || characters > CHAT_MESSAGE_MAX_LENGTH)
+			return FALSE
+		if(!isnum(lines) || !ISINTEGER(lines) || lines < 1 || lines > CHAT_MESSAGE_MAX_LINES)
+			return FALSE
+		if(characters != owner.prefs.max_chat_length || lines != owner.prefs.max_chat_lines)
+			owner.prefs.max_chat_length = characters
+			owner.prefs.max_chat_lines = lines
+			owner.prefs.save_preferences()
+		return TRUE
 
 	if(action == "set_stat_drain_max_loss")
 		return usr?.client == owner && owner.set_stat_drain_max_loss(params["value"])
@@ -367,6 +387,12 @@
 				owner.toggle_compliance_notifs()
 			if("skillcap_notifs")
 				owner.toggle_skillcap_notifs()
+			if("legacy_byond_dialog")
+				if(ui.user?.client != owner)
+					return FALSE
+				owner.prefs.legacy_byond_dialog = !owner.prefs.legacy_byond_dialog
+				owner.tgui_say?.bind_hotkeys(owner.prefs)
+				owner.prefs.save_preferences()
 			if("autopunctuation")
 				owner.toggle_autopunctuation()
 			if("deadchat")
@@ -388,12 +414,6 @@
 				if(usr?.client != owner)
 					return FALSE
 				owner.toggle_aural_interactions()
-			if("legacy_byond_dialog")
-				if(ui.user?.client != owner)
-					return FALSE
-				owner.prefs.legacy_byond_dialog = !owner.prefs.legacy_byond_dialog
-				owner.tgui_say?.bind_hotkeys(owner.prefs)
-				owner.prefs.save_preferences()
 			if("erp_visuals")
 				owner.toggle_ERP_visuals()
 			if("chastity")

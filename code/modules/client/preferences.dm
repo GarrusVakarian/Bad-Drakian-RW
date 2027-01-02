@@ -53,6 +53,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/chat_on_map = TRUE
 	var/showrolls = TRUE
 	var/max_chat_length = CHAT_MESSAGE_MAX_LENGTH
+	var/max_chat_lines = CHAT_MESSAGE_DEFAULT_LINES
 	var/see_chat_non_mob = TRUE
 
 	// Custom Keybindings
@@ -773,8 +774,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		"standardize_own_sprite",
 		"hear_barks",
 		"hide_unavailable_emotes",
-		"hypnosis_content",
 		"legacy_byond_dialog",
+		"hypnosis_content",
 		"venomous_bites",
 		"cumflation_content",
 		"masked_examine",
@@ -2385,11 +2386,11 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	sample.frequency = clamp(isnum(voice_pitch) && voice_pitch ? voice_pitch : 1, MIN_VOICE_PITCH, MAX_VOICE_PITCH)
 	SEND_SOUND(parent, sample)
 
-/datum/preferences/proc/process_link(mob/user, list/href_list)
 /datum/preferences/proc/refresh_input_bindings(mob/user)
 	user.client?.update_movement_keys()
 	user.client?.tgui_say?.bind_hotkeys(src)
 
+/datum/preferences/proc/process_link(mob/user, list/href_list)
 	if(href_list["preference"] == "voicepack_preview")
 		preview_voice_pack(user)
 		return
@@ -2550,8 +2551,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						if(!length(key_bindings[old_key]))
 							key_bindings -= old_key
 					user << browse(null, "window=capturekeypress")
-					save_preferences()
 					refresh_input_bindings(user)
+					save_preferences()
 					SetKeybinds(user)
 					return
 
@@ -3538,8 +3539,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 							gender_choice = new_gender_choice
 				if("hotkeys")
 					hotkeys = !hotkeys
-					if(hotkeys)
 					user.client?.tgui_say?.bind_hotkeys(src)
+					if(hotkeys)
 						winset(user, null, "input.focus=true command=activeInput input.background-color=[COLOR_INPUT_ENABLED]  input.text-color = #EEEEEE")
 					else
 						winset(user, null, "input.focus=true command=activeInput input.background-color=[COLOR_INPUT_DISABLED]  input.text-color = #ad9eb4")
@@ -3565,8 +3566,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 							if(!length(key_bindings[old_key]))
 								key_bindings -= old_key
 						user << browse(null, "window=capturekeypress")
-						save_preferences()
 						refresh_input_bindings(user)
+						save_preferences()
 						ShowChoices(user, 3)
 						return
 

@@ -30,6 +30,8 @@
 
 /// Max length of chat message in characters
 #define CHAT_MESSAGE_MAX_LENGTH 110
+#define CHAT_MESSAGE_DEFAULT_LINES 6
+#define CHAT_MESSAGE_MAX_LINES 12
 
 //debug printing macros (for development and testing)
 /// Used for debug messages to the world
