@@ -14,6 +14,7 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 	var/desc = "desc"
 
 	var/mob/living/howner
+	var/pin_sequence
 	var/atom/movable/iparent
 
 	/// The main place where we can draw out the pattern. Every tile entry is a list with two numbers.
@@ -109,6 +110,7 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 		CRASH("Special intent called with non-living parent AND non-movable atom source.")
 
 	howner = user
+	pin_sequence = howner?.tackle_pin_sequence
 	iparent = parent
 
 	if(use_clickloc)
@@ -261,7 +263,7 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 /// It calls apply_hit() after where most of the logic for any on-hit effects should go.
 /datum/special_intent/proc/post_delay(list/turfs)
 	SHOULD_CALL_PARENT(TRUE)
-	if(cancelled)	//Just in case we're here after a doafter that has failed.
+	if(cancelled || howner?.tackle_pin_sequence != pin_sequence)
 		return
 	if(!length(turfs))	//Rare instance of there being 0 tiles without a custom timer.
 		return
@@ -773,6 +775,7 @@ SPECIALS START HERE
 #define GAREN_WAVE2 1.4 SECONDS
 
 /datum/special_intent/greatsword_swing
+	sfx_post_delay = 'sound/combat/wooshes/bladed/wooshlarge (3).ogg'
 	name = "Great Swing"
 	desc = "Swing your greatsword all around you in a ring of Judgement."
 	tile_coordinates = list(
@@ -812,10 +815,6 @@ SPECIALS START HERE
 	hitcount++
 	. = ..()
 
-/datum/special_intent/greatsword_swing/post_delay(list/turfs)
-	. = ..()
-	playsound(howner, 'sound/combat/wooshes/bladed/wooshlarge (3).ogg', 100, TRUE)
-
 /datum/special_intent/greatsword_swing/apply_hit(turf/T)
 	for(var/mob/living/L in get_hearers_in_view(0, T))
 		if(L != howner)
@@ -841,6 +840,7 @@ SPECIALS START HERE
 #define FLAIL_WAVE2 1.4 SECONDS
 
 /datum/special_intent/greatflail_swing
+	sfx_post_delay = 'sound/combat/wooshes/bladed/wooshlarge (3).ogg'
 	name = "Greatflail Swing"
 	desc = "Swing your greatflail all around you in a ring of Judgement."
 	tile_coordinates = list(
@@ -897,8 +897,6 @@ SPECIALS START HERE
 
 	for(var/mob/living/victim as anything in victims)
 		apply_sweep_effects(victim, effect_count)
-
-	playsound(howner, 'sound/combat/wooshes/bladed/wooshlarge (3).ogg', 100, TRUE)
 
 /datum/special_intent/greatflail_swing/apply_hit(turf/T)
 	for(var/mob/living/victim in get_hearers_in_view(0, T))

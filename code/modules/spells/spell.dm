@@ -341,9 +341,15 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 		return arcane_channel_allowed(caster)
 	return arcane_speech_allowed(caster)
 
+/// Dragon abilities can bypass flight restrictions, but require releasing a pin.
+/obj/effect/proc_holder/spell/proc/can_cast_during_combat_action(mob/user)
+	if(ignores_combat_action_restrictions)
+		return !user.pinning_blocks_combat()
+	return user.can_perform_combat_action()
+
 /// Rechecked during channels without testing or spending the reserved spell charge.
 /obj/effect/proc_holder/spell/proc/arcane_channel_allowed(mob/living/user)
-	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
+	if(user && !can_cast_during_combat_action(user))
 		return FALSE
 	return !QDELETED(src) && !grab_blocks_cast(user) && arcane_speech_allowed(user)
 
@@ -580,7 +586,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 			return FALSE
 	if(istype(user, /mob/living/carbon/human/species/wildshape/dragon_matthios) && !(src in user.mob_spell_list))
 		return FALSE
-	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
+	if(user && !can_cast_during_combat_action(user))
 		return FALSE
 	if(player_lock)
 		if(!user.mind || !(src in user.mind.spell_list) && !(src in user.mob_spell_list))
@@ -843,7 +849,7 @@ GLOBAL_LIST_INIT(spells, typesof(/obj/effect/proc_holder/spell)) //needed for th
 /obj/effect/proc_holder/spell/proc/perform(list/targets, recharge = TRUE, mob/user = usr) //if recharge is started is important for the trigger spells
 	if(required_familiar_body && !can_cast_from_body(user))
 		return FALSE
-	if(user && !ignores_combat_action_restrictions && !user.can_perform_combat_action())
+	if(user && !can_cast_during_combat_action(user))
 		return FALSE
 	if(grab_blocks_cast(user, TRUE))
 		return FALSE

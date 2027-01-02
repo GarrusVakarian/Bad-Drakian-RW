@@ -119,6 +119,8 @@
 
 /// Initial bite on target
 /mob/living/carbon/onbite(mob/living/carbon/human/user)
+	if(user.pinning_blocks_combat())
+		return FALSE
 	if(HAS_TRAIT(user, TRAIT_PACIFISM))
 		to_chat(user, span_warning("I don't want to harm [src]!"))
 		return FALSE
@@ -290,7 +292,7 @@
 ///Chewing after bite
 ///User is the one biting.
 /obj/item/grabbing/bite/proc/bitelimb(mob/living/carbon/human/user) //implies limb_grabbed and sublimb are things
-	if(!istype(user) || user.mouth != src)
+	if(!istype(user) || user.mouth != src || user.pinning_blocks_combat())
 		return FALSE
 	var/datum/species/dullahan/user_species
 	if(isdullahan(user))
@@ -410,6 +412,8 @@
 
 /// Drinks from a bleeding limb after Click validates the bite grab and its owner.
 /obj/item/grabbing/bite/proc/drinklimb(mob/living/user)
+	if(user.pinning_blocks_combat())
+		return
 	if(!limb_grabbed.get_bleed_rate())
 		to_chat(user, span_warning("Sigh. It's not bleeding."))
 		return

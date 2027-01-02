@@ -198,6 +198,8 @@
 
 ///Shared by the Defend RMB stance and the direct Guard keybinding, so both go through the same checks.
 /mob/living/carbon/human/proc/try_guard()
+	if(pinning_blocks_combat())
+		return FALSE
 	if(has_status_effect(/datum/status_effect/buff/clash) || has_status_effect(/datum/status_effect/debuff/clashcd))
 		return FALSE
 	if(!get_active_held_item() && !can_guard_unarmed())

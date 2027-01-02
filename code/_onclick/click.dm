@@ -228,6 +228,12 @@
 		return
 
 	if(in_throw_mode)
+		// Forced throws from disarms and other effects bypass player input.
+		if(pinning_blocks_combat())
+			if(iscarbon(src))
+				var/mob/living/carbon/thrower = src
+				thrower.throw_mode_off()
+			return
 		if(modifiers["right"])
 			if(oactive)
 				throw_item(A, TRUE)
@@ -489,7 +495,7 @@
 //Branching path for Ranged clicks with or without items
 //DOES NOT ACTUALLY KNOW IF YOU'RE RANGED, DO NoT CALL ON IT'S OWN
 /mob/proc/resolveRangedClick(atom/A,obj/item/W,params,used_hand)
-	if(!A)
+	if(!A || pinning_blocks_combat())
 		return
 	if(W)
 		W.afterattack(A,src,0,params) // 0: not Adjacent
@@ -1068,7 +1074,7 @@ GLOBAL_LIST_EMPTY(reach_dummy_pool)
 /mob/proc/try_special_attack(atom/A, list/modifiers)
 	return FALSE
 
-/mob/proc/can_perform_combat_action(atom/target)
+/mob/proc/can_perform_combat_action(atom/target, show_warning = TRUE)
 	return !(SEND_SIGNAL(src, COMSIG_MOB_CHECK_COMBAT_ACTION, target) & COMPONENT_BLOCK_COMBAT_ACTION)
 
 /mob/proc/blocks_combat_self_hits()
