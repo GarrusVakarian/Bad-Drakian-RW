@@ -343,9 +343,11 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	return ..()
 
 /datum/quirk/smallframe/apply_to_human(mob/living/carbon/human/recipient)
+	recipient.small_frame_applied = TRUE
 	recipient.transform = recipient.transform.Scale(0.8, 0.8)
 	recipient.transform = recipient.transform.Translate(0, (0.8 - 1) * 16)
 	recipient.update_transform()
+	recipient.on_pixel_pose_changed()
 
 /datum/quirk/largeframe
 	added_traits = list(TRAIT_LARGE_FRAME)
@@ -359,6 +361,7 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	recipient.transform = recipient.transform.Scale(1.25, 1.25)
 	recipient.transform = recipient.transform.Translate(0, (0.25 * 16))
 	recipient.update_transform()
+	recipient.on_pixel_pose_changed()
 
 /datum/quirk/resilientlover
 	carries_to_beast_form = TRUE

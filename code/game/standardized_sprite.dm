@@ -1,5 +1,7 @@
 // Adapted from Ochre Valley's owner-only Standardize sprite verb (AGPL-3.0).
 /mob/living/carbon/human
+	/// Belongs to the current body, independent of saved slots and other forms.
+	var/tmp/small_frame_applied = FALSE
 	var/tmp/datum/atom_hud/alternate_appearance/basic/standardized_sprite/standardized_sprite
 
 /client/proc/standardizes_own_sprite()
@@ -15,6 +17,8 @@
 	var/enabled = !client.standardizes_own_sprite()
 	client.player_details.standardize_own_sprite_override = enabled
 	sync_standardized_sprite()
+	if(enabled && standardized_sprite?.skipping_small_body)
+		return
 	var/message = enabled ? "My sprite is standardized for this round." : "My sprite uses its normal size for this round."
 	to_chat(src, span_notice(message))
 
@@ -58,13 +62,6 @@
 /mob/living/carbon/human/on_pixel_pose_changed()
 	standardized_sprite?.queue_refresh()
 
-/// Scale the current frame to one tile at its unrotated size while keeping its actual rotation.
-/proc/standardized_sprite_scale(matrix/pose, frame_width, frame_height, tile_size)
-	var/scale_x = sqrt(pose.a * pose.a + pose.d * pose.d)
-	var/scale_y = sqrt(pose.b * pose.b + pose.e * pose.e)
-	var/span = max(frame_width * scale_x, frame_height * scale_y)
-	return span > tile_size ? tile_size / span : 1
-
 /// Oversized icons draw from the tile corner and scale around their own centre.
 /proc/standardized_sprite_offset(pixel_offset, frame_size, tile_size, scale, anchor_at_edge = FALSE)
 	var/centre = (frame_size - tile_size) / 2
@@ -99,6 +96,7 @@
 /datum/atom_hud/alternate_appearance/basic/standardized_sprite
 	var/refresh_pending = TRUE
 	var/cone_suppressed = FALSE
+	var/skipping_small_body = FALSE
 
 /datum/atom_hud/alternate_appearance/basic/standardized_sprite/New(key, image/I, options)
 	..()
@@ -140,7 +138,19 @@
 
 	var/was_suppressed = cone_suppressed
 	cone_suppressed = !!body.active_partner_dance || body.invisibility || body.mob_timers[MT_INVISIBILITY] > world.time
-	if(body.icon && !cone_suppressed)
+	var/matrix/pose = matrix(body.transform)
+	// Use the unrotated body scale, before adding canvas padding or a taur lower body.
+	// Allow for floating point error when a normal-size character turns.
+	var/scale_x = sqrt(pose.a * pose.a + pose.d * pose.d)
+	var/scale_y = sqrt(pose.b * pose.b + pose.e * pose.e)
+	var/too_small = body.small_frame_applied || max(scale_x, scale_y) < 0.99999
+	if(too_small && !skipping_small_body)
+		if(body.small_frame_applied)
+			to_chat(body, span_notice("Sprite standardization is enabled, but it skips characters with Small Frame."))
+		else
+			to_chat(body, span_notice("Sprite standardization is enabled, but it skips characters below 100% size."))
+	skipping_small_body = too_small
+	if(body.icon && !cone_suppressed && !too_small)
 		var/list/frame = get_icon_dimensions(body.icon)
 		var/width = frame["width"]
 		var/height = frame["height"]
@@ -150,8 +160,8 @@
 			// Measure the lower body's offset canvas, but keep the base sprite as the placement anchor.
 			width = max(width, taur.offset_x + taur_frame["width"]) - min(0, taur.offset_x)
 			height = max(height, taur_frame["height"])
-		var/matrix/pose = matrix(body.transform)
-		var/shrink = standardized_sprite_scale(pose, width, height, world.icon_size)
+		var/span = max(width * scale_x, height * scale_y)
+		var/shrink = span > world.icon_size ? world.icon_size / span : 1
 		var/is_gnoll = istype(body.dna?.species, /datum/species/gnoll)
 		if(is_gnoll && !body.lying)
 			// The 48-pixel canvas has 44 pixels of standing artwork.
@@ -163,10 +173,16 @@
 			theImage.dir = body.dir
 			theImage.override = TRUE
 			theImage.mouse_opacity = body.mouse_opacity ? MOUSE_OPACITY_ICON : MOUSE_OPACITY_TRANSPARENT
+			var/use_beast_anchor = is_gnoll || istype(body.dna?.species, /datum/species/werewolf)
+			if(use_beast_anchor)
+				// The measured anchor replaces the growth offset, which can rotate sideways when prone.
+				// Keep the player's centering preference and the pose's rotation. Pixel shifts are applied below.
+				pose.c = body.dna.current_body_center_offset
+				pose.f = body.dna.current_body_center_offset_y
 			pose.Scale(shrink, shrink)
 			theImage.transform = pose
 			body.fit_typing_indicator_copy(theImage)
-			if(is_gnoll || istype(body.dna?.species, /datum/species/dragon) || istype(body.dna?.species, /datum/species/werewolf))
+			if(use_beast_anchor || istype(body.dna?.species, /datum/species/dragon))
 				// Keep cosmetic adjustments relative to the standard placement of the scaled sprite.
 				var/list/shoulder_pose = body.mob_offsets["shoulder_pose"]
 				var/custom_x = body.pixel_x - body.get_standard_pixel_x_offset(body.lying) + (shoulder_pose ? shoulder_pose["x"] : 0)
