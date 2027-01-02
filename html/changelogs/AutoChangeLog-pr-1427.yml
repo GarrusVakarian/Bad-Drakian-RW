@@ -1,0 +1,5 @@
+author: "mypingishuge"
+delete-after: True
+changes:
+  - qol: "Smollhill’s Prince and Princess now share the role Baronial Heir and the title The Honourable."
+  - map: "On Smollhill, the Baron starts with keys to both bedrooms and the Baronial Heir starts with their own room key. Each room has one spare."
