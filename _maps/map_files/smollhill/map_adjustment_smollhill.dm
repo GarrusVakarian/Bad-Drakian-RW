@@ -80,6 +80,7 @@
 	)
 	title_adjust = list(
 		/datum/job/roguetown/lord = list(display_title = "Baron", f_title = "Baroness"),
+		/datum/job/roguetown/prince = list(display_title = "Baronial Heir"),
 	)
 	tutorial_adjust = list(
 		/datum/job/roguetown/warden = "Having proven yourself through years of scouting, skirmishing and survival in the vanguard, you have been initiated into the Wardens - an elite fraternity of ranger types who keep a vigil over the untamed wilderness. Trusted to venture deep into the uncivilised darkness south of lowtown, you act as a scout, soldier, sentinel and guide, performing long-range reconnaissance, culling dangerous wildlife, and protecting lowtown alongside the vanguard. You are subordinate to the Master Warden, whom in turn serves the baron and may be called upon as members of the garrison by the Marshal and Crown. Serve the baron's will as the first line of defence from threats beyond the borders of civilisation, keep the roads safe, and hold the vanguard fortress. The Crown is counting on you.",
@@ -130,3 +131,7 @@
 	. = ..()
 	var/datum/job/baron = SSjob.GetJobType(/datum/job/roguetown/baron)
 	baron.always_show_on_latechoices = FALSE
+	var/datum/special_trait/daughter = GLOB.special_traits[/datum/special_trait/punkprincess]
+	if(daughter)
+		daughter.greet_text = span_notice("I am quite rebellious for a Baronial Heir. Screw Noble Customs!")
+		daughter.req_text = "Be a female Baronial Heir"

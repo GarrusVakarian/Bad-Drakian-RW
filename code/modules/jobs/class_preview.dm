@@ -31,9 +31,10 @@
 	qdel(src)
 
 /datum/class_preview/ui_static_data(mob/user)
-	var/list/role = list("title" = job.title)
+	var/menu_title = heir_display_label(job.title)
+	var/list/role = list("title" = menu_title)
 	var/list/classes = list()
-	var/list/data = list("title" = job.title, "job" = role, "classes" = classes)
+	var/list/data = list("title" = menu_title, "job" = role, "classes" = classes)
 	if(istype(job, /datum/job/roguetown/jester))
 		role["obscured"] = "Come one, come all, where Psydon Lies!\nLet Xylix roll the dice,\nunto our untimely demise!\nAhahaha!"
 		return data
