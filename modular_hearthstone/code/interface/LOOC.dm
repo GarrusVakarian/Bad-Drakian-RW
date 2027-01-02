@@ -61,7 +61,7 @@
 	mob?.clear_looc_typing_indicator("submitted LOOC")
 
 	// Sanitizes here. IDK why it was just randomly all the way down there.
-	msg = copytext_char(sanitize(msg), 1, MAX_MESSAGE_LEN)
+	msg = copytext_char(sanitize(msg, list("\t" = "#", ascii2text(13) = "")), 1, MAX_MESSAGE_LEN)
 
 	if(!msg)
 		return
@@ -89,7 +89,7 @@
 	if(!holder)
 		if(findtext(msg, "byond://"))
 			to_chat(src, "<B>Advertising other servers is not allowed.</B>")
-			log_admin("[key_name(src)] has attempted to advertise in SLOOC: [msg]")
+			log_admin("[key_name(src)] has attempted to advertise in SLOOC: [replacetext(msg, "\n", "\\n")]")
 			return
 
 	var/mob/S = mob
@@ -117,6 +117,7 @@
 	if(recipient_choice == "1-Tile Range")
 		recipient_label = "1-Tile"
 		recipient_admin_label = recipient_label
+	msg = replacetext(msg, "\n", "<br>")
 	else if(recipient_choice == "Same Tile")
 		recipient_label = "Same Tile"
 		recipient_admin_label = recipient_label
@@ -185,14 +186,16 @@
 
 	// If LOOC message starts with @, treat as SLOOC. Hand over the raw text, do_subtlelooc
 	// sanitizes its own input and encoding it a second time here would mangle apostrophes
-	if(copytext(msg, 1, 2) == "@")
-		var/slooc_msg = copytext(msg, 2)
+	// Pasting a blank first line must not broadcast a targeted message.
+	var/left_trimmed = trim_left(msg)
+	if(copytext(left_trimmed, 1, 2) == "@")
+		var/slooc_msg = copytext(left_trimmed, 2)
 		if(length(slooc_msg) && copytext(slooc_msg, 1, 2) == " ")
 			slooc_msg = copytext(slooc_msg, 2)
 		do_subtlelooc(slooc_msg)
 		return
 
-	msg = copytext_char(sanitize(msg), 1, MAX_MESSAGE_LEN)
+	msg = copytext_char(sanitize(msg, list("\t" = "#", ascii2text(13) = "")), 1, MAX_MESSAGE_LEN)
 	if(!msg)
 		return
 
@@ -231,7 +234,7 @@
 	if(!holder)
 		if(findtext(msg, "byond://"))
 			to_chat(src, "<B>Advertising other servers is not allowed.</B>")
-			log_admin("[key_name(src)] has attempted to advertise in LOOC: [msg]")
+			log_admin("[key_name(src)] has attempted to advertise in LOOC: [replacetext(msg, "\n", "\\n")]")
 			return
 
 	//msg = emoji_parse(msg)
@@ -247,6 +250,7 @@
 	var/msg_reg = "<font color='#6699CC'><b><span class='prefix'>[pfx]:</span> <EM>[s_name]:</EM> <span class='message'>[msg]</span></b></font>"
 	var/msg_adm = "<font color='#6699CC'><b><span class='prefix'>[pfx]:</span> <EM>[s_name][admin_info]:</EM> <span class='message'>[msg]</span></b></font>"
 	var/msg_rem = "<font color='#003458'><b>(R) <span class='prefix'>[pfx]:</span> <EM>[s_name][admin_info]:</EM> <span class='message'>[msg]</span></b></font>"
+	msg = replacetext(msg, "\n", "<br>")
 
 	var/list/hearers = wp ? get_wall_piercing_looc_hearers(S) : get_hearers_in_view(7, S)
 	var/list/seen = list()

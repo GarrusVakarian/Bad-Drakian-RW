@@ -88,7 +88,8 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	var/list/processed_spans = handle_language_spans(length(spans) ? spans.Copy() : null)
 
 	//Message
-	var/messagepart = " <span class='message'>[lang_treat(speaker, message_language, raw_message, processed_spans, message_mode)]</span></span>"
+	var/spoken_text = lang_treat(speaker, message_language, raw_message, processed_spans, message_mode)
+	var/messagepart = " <span class='message'>[replacetext(spoken_text, "\n", "<br>")]</span></span>"
 
 	var/arrowpart = ""
 
@@ -203,6 +204,13 @@ GLOBAL_LIST_INIT(freqtospan, list(
 /atom/movable/proc/compose_job(atom/movable/speaker, message_langs, raw_message, radio_freq)
 	return ""
 
+/// Only the first line can introduce a custom speech verb such as "murmurs*".
+/proc/custom_say_separator(input)
+	var/separator = findtextEx(input, "*")
+	if(separator && (findtextEx(input, "\n", 1, separator) || findtextEx(input, ascii2text(13), 1, separator)))
+		return 0
+	return separator
+
 /atom/movable/proc/say_mod(input, message_mode)
 	var/ending = copytext(input, length(input))
 	if(copytext(input, length(input) - 1) == "!!")
@@ -231,8 +239,8 @@ GLOBAL_LIST_INIT(freqtospan, list(
 
 /atom/movable/proc/quoteless_say_quote(input, list/spans = list(speech_span), message_mode)
 	input = parsemarkdown_basic(input, limited = TRUE, barebones = TRUE)
-	var/pos = findtext(input, "*")
-	return pos? copytext(input, pos + 1) : input
+	var/separator = custom_say_separator(input)
+	return separator ? copytext(input, separator + 1) : input
 
 /atom/movable/proc/check_language_hear(language, apply_stress = TRUE)
 	return FALSE

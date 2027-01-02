@@ -5,15 +5,17 @@
 	admin_say(msg)
 
 /client/proc/admin_say(msg, loud = FALSE)
-	if(!check_rights(0))
+	if(!check_rights(0) || !msg)
 		return
 
-	msg = emoji_parse(copytext(sanitize(msg), 1, MAX_MESSAGE_LEN))
+	var/static/regex/carriage_return = regex(@"\r\n?", "g")
+	msg = trim(carriage_return.Replace(msg, "\n"), MAX_MESSAGE_LEN)
 	if(!msg)
 		return
 
 	mob.log_talk(msg, LOG_ASAY)
 
+	msg = emoji_parse(sanitize_preserve_newlines(msg))
 	var/list/mentioned = list()
 	var/regex/mention_regex = regex(@"@([\w.-]+)", "g")
 	while(!loud && mention_regex.Find(msg))
@@ -24,7 +26,9 @@
 			if(findtext(admin_client.ckey, partial))
 				mentioned |= admin_client
 
-	msg = keywords_lookup(msg)
+	// Give keyword lookup a separate whitespace token for each break so it cannot match a player named "Br".
+	msg = keywords_lookup(replacetext(msg, "<br>", " \n "))
+	msg = replacetext(msg, " \n ", "<br>")
 	var/custom_asay_color = (CONFIG_GET(flag/allow_admin_asaycolor) && prefs.asaycolor) ? "<font color=[prefs.asaycolor]>" : "<font color='#FF4500'>"
 	msg = "<span class='adminsay'><span class='prefix'>ADMIN:</span> <EM>[key_name(usr, 1)]</EM> [ADMIN_FLW(mob)]: [custom_asay_color]<span class='message linkify'>[msg]</span></span>[custom_asay_color ? "</font>":null]"
 	to_chat(GLOB.admins - mentioned, type = MESSAGE_TYPE_ADMINCHAT, html = loud ? span_big(msg) : msg)

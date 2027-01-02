@@ -142,7 +142,7 @@
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
 		to_chat(src, span_danger("Speech is currently admin-disabled."))
 		return
-	message = trim(copytext_char(sanitize(message), 1, MAX_MESSAGE_LEN))
+	message = trim(copytext_char(sanitize(message, list("\t" = "#")), 1, MAX_MESSAGE_LEN))
 	message = accent_emote_quotes(message, src)
 	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
 	if(check_subtler(message, FALSE))
@@ -231,7 +231,7 @@
 		to_chat(usr, span_danger("Speech is currently admin-disabled."))
 		return
 
-	message = trim(copytext_char(html_encode(message), 1, MAX_MESSAGE_LEN))
+	message = trim(copytext_char(sanitize(message), 1, MAX_MESSAGE_LEN))
 	message = accent_emote_quotes(message, usr)
 	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
 	if(check_subtler(message, FALSE))
