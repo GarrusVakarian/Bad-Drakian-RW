@@ -163,7 +163,7 @@
 
 /datum/rmb_intent/feint
 	name = "feint"
-	desc = "(RMB WHILE DEFENSE IS ACTIVE) A deceptive half-attack with no follow-through, meant to force your opponent to open their guard. Uses your active item's combat skill or Unarmed. A committed mage spell or miracle is always interrupted. Otherwise, feints fail against relaxed opponents without Guard."
+	desc = "(RMB WHILE DEFENSE IS ACTIVE) A deceptive half-attack with no follow-through, meant to force your opponent to open their guard. Uses your active item's combat skill or Unarmed. A committed mage spell or miracle is always interrupted. Otherwise, relaxed opponents without Guard ignore feints."
 	icon_state = "rmbfeint"
 
 /mob/living/proc/feint_skill()
@@ -173,6 +173,18 @@
 	if(isitem(held) && ispath(held.associated_skill, /datum/skill/combat))
 		return get_skill_level(held.associated_skill)
 	return get_skill_level(/datum/skill/combat/unarmed)
+
+/mob/living/var/next_ignored_feint_message = 0
+
+/mob/living/proc/has_feintable_charge()
+	var/obj/effect/proc_holder/spell/charge = active_spell_charge()
+	return charge && charge.is_feintable_spell() && (charge.no_early_release || charge.get_minimum_cast_time())
+
+/mob/living/proc/has_feintable_channel()
+	return doing && !QDELETED(channeling_spell) && channeling_spell.is_feintable_spell()
+
+/mob/living/proc/ignores_feint(guard = has_status_effect(/datum/status_effect/buff/clash), committed = has_feintable_charge() || has_feintable_channel())
+	return client && !cmode && !guard && !committed
 
 /datum/rmb_intent/feint/special_attack(mob/living/user, atom/target)
 	if(!isliving(target))
@@ -187,25 +199,23 @@
 		to_chat(user, span_warning(pick("I prepare to lunge at nothing in particular, then stumble.", "I claw uselessly at the air.", "I trip and flail wildly. Nothing happens.", "I claw at the air and stumble. I achieve nothing.", "I begin to swing... then stop. What is a feint?")))
 		return
 	var/mob/living/L = target
-	var/obj/effect/proc_holder/spell/charge = L.active_spell_charge()
-	var/committed_charge = charge && charge.is_feintable_spell() && (charge.no_early_release || charge.get_minimum_cast_time())
-	var/committed_delay = L.doing && !QDELETED(L.channeling_spell) && L.channeling_spell.is_feintable_spell()
+	var/committed_charge = L.has_feintable_charge()
+	var/committed_delay = L.has_feintable_channel()
 	var/committed = committed_charge || committed_delay
 	var/datum/status_effect/buff/clash/guard = L.has_status_effect(/datum/status_effect/buff/clash)
-	if(L.client && !L.cmode && !guard && !committed)
-		playsound(user, 'sound/combat/feint.ogg', 100, TRUE)
-		user.visible_message(span_danger("[user] attempts to feint an attack at [L], but only makes a fool of themselves!"))
-		user.OffBalance(3 SECONDS)
-		user.apply_status_effect(/datum/status_effect/debuff/feintcd)
-		for(var/mob/living/carbon/human/H in view(7, user))
-			if(H == user || !H.client)
-				continue
-			if(HAS_TRAIT(H, TRAIT_XYLIX) && !H.has_status_effect(/datum/status_effect/buff/xylix_joy))
-				H.apply_status_effect(/datum/status_effect/buff/xylix_joy)
-				to_chat(H, span_info("Such a curt display of hubris amuses the Laughing God!"))
+	if(L.ignores_feint(guard, committed))
+		// A turf click can select an invisible occupant. Don't name either hidden participant.
+		if(L.invisibility > user.see_invisible || !L.alpha || user.invisibility > L.see_invisible || !user.alpha)
+			return
+		if(world.time >= user.next_ignored_feint_message)
+			user.next_ignored_feint_message = world.time + 1 SECONDS
+			playsound(user, 'sound/combat/feint.ogg', 100, TRUE)
+			var/message = span_danger("[user] attempts to feint an attack at [L], who pays it no mind!")
+			user.show_message(message, MSG_VISUAL)
+			L.show_message(message, MSG_VISUAL)
 		return
-	else
-		user.visible_message(span_danger("[user] feints an attack at [target]!"))
+
+	user.visible_message(span_danger("[user] feints an attack at [target]!"))
 	var/skill_difference = user.feint_skill() - L.feint_skill()
 	var/perc = 50 + skill_difference * 15 + (user.STAINT - L.STAINT) * 10
 	if(L.has_status_effect(/datum/status_effect/debuff/exposed) || L.has_status_effect(/datum/status_effect/debuff/vulnerable))

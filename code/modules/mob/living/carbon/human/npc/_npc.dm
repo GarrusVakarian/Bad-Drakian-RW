@@ -992,6 +992,8 @@
 /mob/living/carbon/human/proc/npc_try_rmb_attack(intent_type, mob/living/victim)
 	if(!(intent_type in possible_rmb_intents))
 		return FALSE
+	if(intent_type == /datum/rmb_intent/feint && victim.ignores_feint())
+		return FALSE
 	var/datum/rmb_intent/previous_intent = rmb_intent
 	swap_rmb_intent(intent_type)
 	if(try_special_attack(victim))
