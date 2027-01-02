@@ -307,6 +307,7 @@ This allows the devs to draw whatever shape they want at the cost of it feeling 
 /datum/special_intent/proc/apply_generic_weapon_damage(mob/living/target, dam, d_type, zone, bclass, no_pen = FALSE, full_pen = FALSE)
 	if(!istype(iparent, /obj/item/rogueweapon))
 		return
+	target.notify_combat(howner)
 	var/obj/item/rogueweapon/W = iparent
 	var/msg = "<font color = '#c2663c'>[name] strikes [target]!"
 	if(ishuman(target))

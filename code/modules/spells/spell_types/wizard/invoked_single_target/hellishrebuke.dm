@@ -32,6 +32,7 @@
 		return FALSE
 
 	var/mob/living/carbon/target = targets[1]
+	target.notify_combat(user)
 	target.adjustFireLoss(30) //damage
 	target.adjust_fire_stacks(4)
 	target.ignite_mob()

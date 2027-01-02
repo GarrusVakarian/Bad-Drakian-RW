@@ -428,6 +428,8 @@
 		SEND_SIGNAL(fired_from, COMSIG_PROJECTILE_BEFORE_FIRE, src, original)
 	if(QDELETED(src))
 		return
+	if(isliving(firer) && !nodamage && damage > 0)
+		SEND_SIGNAL(firer, COMSIG_LIVING_COMBAT_ENGAGED)
 	//If no angle needs to resolve it from xo/yo!
 	if(!log_override && firer && original)
 		log_combat(firer, original, "fired at", src, "from [get_area_name(src, TRUE)]")

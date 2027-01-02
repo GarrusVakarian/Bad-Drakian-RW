@@ -1,8 +1,16 @@
+/mob/living/proc/notify_combat(mob/living/attacker)
+	if(!isliving(attacker) || attacker == src)
+		return
+	SEND_SIGNAL(attacker, COMSIG_LIVING_COMBAT_ENGAGED)
+	SEND_SIGNAL(src, COMSIG_LIVING_COMBAT_ENGAGED)
+
 /// Checks if a mob being attacked is able to block or dodge an attack
 /mob/living/proc/checkdefense(datum/intent/intenty, mob/living/attacker, obj/item/striker = null)
 	testing("begin defense")
 	if(!intenty || !attacker)
 		CRASH("/mob/living/checkdefense called without passing a intent or attacker.")
+	if(intenty.type != INTENT_HELP)
+		notify_combat(attacker)
 	if(!cmode)
 		return FALSE
 	if(stat)

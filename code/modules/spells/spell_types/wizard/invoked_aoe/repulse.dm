@@ -49,6 +49,9 @@
 			var/mob/M = AM
 			if(M.anti_magic_check())
 				continue
+			if(isliving(M))
+				var/mob/living/defender = M
+				defender.notify_combat(user)
 
 		// Earlier knockbacks may drag the caster or another target. Keep the original geometry.
 		var/turf/start_turf = thrownatoms[AM]

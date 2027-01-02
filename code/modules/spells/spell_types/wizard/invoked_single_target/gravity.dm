@@ -50,6 +50,7 @@
 				playsound(get_turf(L), 'sound/magic/magic_nulled.ogg', 100)
 				return TRUE
 
+			L.notify_combat(user)
 			if(L.STASTR <= 15)
 				L.adjustBruteLoss(60)
 				L.Knockdown(5)

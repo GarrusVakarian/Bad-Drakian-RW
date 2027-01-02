@@ -18,6 +18,7 @@
 		bad_guard(span_warning("I hit myself."))
 		return TRUE
 
+	notify_combat(attacker)
 	if(defending_item && attacking_item)
 		if(attacker.has_status_effect(/datum/status_effect/buff/clash) && !attacker.incapacitated(ignore_restraints = TRUE))
 			clash(attacker, defending_item, attacking_item)

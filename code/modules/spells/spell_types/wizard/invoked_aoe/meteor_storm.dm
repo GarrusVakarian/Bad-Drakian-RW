@@ -21,6 +21,8 @@
 	playsound(T,'sound/magic/meteorstorm.ogg', 80, TRUE)
 	T.visible_message(span_boldwarning("Fire rains from the sky!"))
 	sleep(30)
+	if(isliving(user))
+		SEND_SIGNAL(user, COMSIG_LIVING_COMBAT_ENGAGED)
 	create_meteors(T)
 
 //meteor storm and lightstorm.
@@ -79,6 +81,7 @@
 			continue
 
 		for(var/mob/living/L in nearby.contents)
+			SEND_SIGNAL(L, COMSIG_LIVING_COMBAT_ENGAGED)
 			if(islist(flame_hit) && flame_hit[L]) // already hit by this meteor
 				L.adjustFireLoss(5)
 				continue

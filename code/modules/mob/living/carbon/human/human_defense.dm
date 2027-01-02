@@ -118,6 +118,8 @@
 
 
 /mob/living/carbon/human/bullet_act(obj/projectile/P, def_zone = BODY_ZONE_CHEST)
+	if(!P.nodamage && P.damage > 0)
+		SEND_SIGNAL(src, COMSIG_LIVING_COMBAT_ENGAGED)
 	if(dna && dna.species)
 		var/spec_return = dna.species.bullet_act(P, src, def_zone)
 		if(spec_return)
