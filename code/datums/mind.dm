@@ -353,7 +353,13 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 		current.mind = null
 	set_current(null)
 
-/datum/mind/proc/transfer_to(mob/new_character, force_key_move = 0)
+/datum/mind/proc/transfer_to(mob/new_character, force_key_move = 0, defer_enchantments = FALSE)
+	var/mob/living/destination = new_character
+	if(current != destination)
+		if(isliving(current) && current.enchantment_bonuses)
+			current.set_enchantment_grants(FALSE)
+		if(isliving(destination) && destination.enchantment_bonuses)
+			destination.set_enchantment_grants(FALSE)
 	if(current)	// remove ourself from our old body's mind variable
 		// The card rides the mind, captured leaving a body and restamped entering one. Shapeshift shells are
 		// skipped both ways, or the shell's empty fields overwrite it and animals show the player's notes
@@ -405,6 +411,8 @@ GLOBAL_LIST_EMPTY(personal_objective_minds)
 	transfer_martial_arts(new_character)
 	if(old_current?.skills)
 		old_current.skills.set_current(new_character)
+	if(!defer_enchantments && old_current != destination && isliving(destination) && destination.enchantment_bonuses)
+		destination.set_enchantment_grants(TRUE)
 
 	RegisterSignal(new_character, COMSIG_MOB_DEATH, PROC_REF(set_death_time))
 	if(active || force_key_move)

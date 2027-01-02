@@ -12,7 +12,10 @@
 /datum/magic_item/mundane/mining
 	name = "mining"
 	description = "It is coated with rock."
-	var/mob/living/active_wearer
+	parent_type = /datum/magic_item/passive
+	held_bonus = TRUE
+	stat_key = STATKEY_WIL
+	gain_message = "I feel ready to mine!"
 
 /datum/magic_item/mundane/mining/on_hit_structure(obj/item/i, turf/target, mob/living/user)
 	if(istype(target, /obj/item/natural/rock))
@@ -20,45 +23,18 @@
 		rocktarget.obj_integrity -= 500 //smashs through boulders with ease
 	. = ..()
 
-/datum/magic_item/mundane/mining/on_equip(obj/item/i, mob/living/user, slot)
-	. = ..()
-	if(slot != ITEM_SLOT_HANDS || active_wearer)
-		return
-	active_wearer = user
+/datum/magic_item/mundane/mining/grant_bonus(mob/living/user, datum/enchantment_bonus/bonus)
 	user.mining_enchantment_ranks++
-	user.change_stat(STATKEY_WIL, 1, REF(src))
-	to_chat(user, span_notice("I feel ready to mine!"))
 
-/datum/magic_item/mundane/mining/on_drop(obj/item/i, mob/living/user)
-	. = ..()
-	if(active_wearer != user)
-		return
-	active_wearer = null
+/datum/magic_item/mundane/mining/remove_bonus(mob/living/user)
 	user.mining_enchantment_ranks--
-	user.change_stat(STATKEY_WIL, 0, REF(src))
-	to_chat(user, span_notice("I feel mundane once more"))
 
 /datum/magic_item/mundane/xylix
+	parent_type = /datum/magic_item/passive
 	name = "Xylix's boon"
 	description = "It almost seems to give off the faint sound of laughter."
-	var/active_item = FALSE
-
-/datum/magic_item/mundane/xylix/on_equip(obj/item/i, mob/living/user, slot)
-	. = ..()
-	if(slot == ITEM_SLOT_HANDS)
-		return
-	if(active_item)
-		return
-	else
-		user.change_stat(STATKEY_LCK, 1, REF(src))
-		to_chat(user, span_notice("I feel rather lucky"))
-		active_item = TRUE
-
-/datum/magic_item/mundane/xylix/on_drop(obj/item/i, mob/living/user)
-	if(active_item)
-		active_item = FALSE
-		user.change_stat(STATKEY_LCK, 0, REF(src))
-		to_chat(user, span_notice("I feel mundane once more"))
+	stat_key = STATKEY_LCK
+	gain_message = "I feel rather lucky"
 
 /datum/magic_item/mundane/unyieldinglight
 	name = "unyielding light"

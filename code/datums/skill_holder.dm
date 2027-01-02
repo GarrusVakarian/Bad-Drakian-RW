@@ -49,7 +49,6 @@
 	var/list/known_skills = list()
 	///Assoc list of skills - exp
 	var/list/skill_experience = list()
-	var/list/sharpshooting_sources
 	///Cooldown for level up effects. Duplicate from sleep_adv
 	COOLDOWN_DECLARE(level_up)
 	// Mentor & Apprentice system. Each person may only have one mentor and apprentice per round.
@@ -79,6 +78,9 @@
 
 /datum/skill_holder/proc/transfer_skills(mob/source, mob/destination)
 	UnregisterSignal(source, COMSIG_MIND_TRANSFER)
+	// A previously occupied body can have a listener from a displaced skill holder.
+	if(source.skills != src)
+		return
 	set_current(destination)
 
 /datum/skill_holder/proc/adjust_experience(skill, amt, silent = FALSE)

@@ -84,6 +84,8 @@
 	carry_beast_form_quirks(W)
 	W.stored_language = new
 	W.stored_language.copy_known_languages_from(src)
+	// Save only earned ranks. The new form equips its own bonuses after its skills are ready.
+	set_enchantment_grants(FALSE)
 	W.stored_skills = ensure_skills().known_skills.Copy()
 	W.stored_experience = ensure_skills().skill_experience.Copy()
 	W.stored_spells = mind.spell_list.Copy()
@@ -122,7 +124,7 @@
 	bleed_rate = 0
 	bleedsuppress = TRUE
 
-	mind.transfer_to(W)
+	mind.transfer_to(W, defer_enchantments = TRUE)
 	var/datum/skill_holder/beast_skills = W.ensure_skills()
 	beast_skills.known_skills = list()
 	beast_skills.skill_experience = list()
@@ -174,6 +176,7 @@
 	set_mob_invisibility(oldinv)
 
 	W.gain_inherent_skills()
+	W.set_enchantment_grants(TRUE)
 	carry_beast_form_production(W)
 	transfer_cursed_collar_to(W)
 	transfer_chastity_to(W)
@@ -250,7 +253,7 @@
 	W.bleedsuppress = bleedsuppress
 
 	W.forceMove(get_turf(src))
-	mind?.transfer_to(W)
+	mind?.transfer_to(W, defer_enchantments = TRUE)
 	transfer_cursed_collar_to(W)
 	transfer_chastity_to(W, reverting = TRUE)
 
@@ -261,6 +264,7 @@
 		restored_skills.known_skills = WA.stored_skills.Copy()
 	if(WA.stored_experience)
 		restored_skills.skill_experience = WA.stored_experience.Copy()
+	W.set_enchantment_grants(TRUE)
 	playsound(W.loc, 'sound/body/shapeshift-end.ogg', 100, FALSE, 3)
 
 	W.remove_form_only_self_spells(WA.stored_spells)
