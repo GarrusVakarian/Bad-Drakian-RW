@@ -3,3 +3,4 @@ PROCESSING_SUBSYSTEM_DEF(obj)
 	priority = FIRE_PRIORITY_OBJ
 	ss_flags = SS_NO_INIT
 	wait = 20
+	workload = new /datum/processing_sample/objects

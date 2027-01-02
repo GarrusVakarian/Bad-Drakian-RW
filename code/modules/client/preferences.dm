@@ -3974,6 +3974,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		character.name = character.real_name
 		character.pref_base_name = character.real_name
 	if(!character_setup)
+		if(!keep_name && HAS_TRAIT_FROM(character, TRAIT_VENOMOUS, SPECIES_TRAIT))
+			character.bite_venom = get_bite_venom()
 		character.automatic_egg_laying = automatic_egg_laying_default
 		character.set_background_stat_identity(parent?.ckey, real_name)
 

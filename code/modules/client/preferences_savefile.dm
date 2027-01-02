@@ -1076,6 +1076,7 @@ SAVEFILE UPDATING/VERSIONING - 'Simplified', or rather, more coder-friendly ~Car
 		for(var/datum/quirk/werewolf_hunted/mark in quirks)
 			quirks -= mark
 		werewolf_tracking_unwarned = FALSE
+		bite_venom_choice = initial(bite_venom_choice)
 		intellectual_languages = list()
 		QDEL_NULL(gnoll_prefs)
 		gnoll_prefs = new(src)

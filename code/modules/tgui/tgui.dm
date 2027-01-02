@@ -160,21 +160,24 @@
 	// If we don't have window_id, open proc did not have the opportunity
 	// to finish, therefore it's safe to skip this whole block.
 	if(window)
-		// Windows you want to keep are usually blue screens of death
-		// and we want to keep them around, to allow user to read
-		// the error message properly.
-		if(window.is_browser && window.client)
-			winset(window.client, window.id, "is-visible=false")
-			// Fatal error pages keep showing themselves and have no native close button here.
-			if(window.fatally_errored)
-				window.client << browse(null, "window=[window.id]")
-		window.release_lock()
-		window.close(can_be_suspended)
+		// BYOND can reject native window calls during Logout while the client
+		// reference still exists. Always finish unregistering the UI.
+		try
+			if(window.is_browser && window.client)
+				winset(window.client, window.id, "is-visible=false")
+				if(window.fatally_errored)
+					window.client << browse(null, "window=[window.id]")
+			window.release_lock()
+			window.close(can_be_suspended)
+		catch(var/exception/error)
+			if(error.name != "bad client")
+				throw error
+			window.mark_closed()
 		src_object.ui_close(user)
 		SStgui.on_close(src)
 
-		if(user.client)
-			terminate_byondui_elements()
+		if(window?.client && window.client == user?.client && length(open_byondui_elements))
+			terminate_byondui_elements(window.client)
 
 	state = null
 	qdel(src)
@@ -186,11 +189,18 @@
  * such as via Alt+F4, closing in non-fancy mode, or terminating the process
  *
  */
-/datum/tgui/proc/terminate_byondui_elements()
+/datum/tgui/proc/terminate_byondui_elements(client/owner)
 	set waitfor = FALSE
 
 	for(var/byondui_element in open_byondui_elements)
-		winset(user.client, byondui_element, list("parent" = ""))
+		if(!owner)
+			return
+		try
+			winset(owner, byondui_element, list("parent" = ""))
+		catch(var/exception/error)
+			if(error.name != "bad client")
+				throw error
+			return
 
 /**
  * public

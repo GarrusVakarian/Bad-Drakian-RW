@@ -67,6 +67,13 @@ type Data = {
   deadVoteEnabled: BooleanLike;
 };
 
+const voteHosts = {
+  dock: 'vote_dock',
+  popup: 'vote_window',
+  float:
+    'vote_dock.is-visible=false vote_dock.left=none vote_float.left=vote_pane vote_window.is-visible=true',
+};
+
 export const VotePanel = (props) => {
   const { act, config, data } = useBackend<Data>();
   const { currentVote, user, LastVoteTime, VoteCD } = data;
@@ -88,6 +95,8 @@ export const VotePanel = (props) => {
   return (
     <Window
       title={windowTitle}
+      embeddedHosts={voteHosts}
+      embeddedRefresh={currentVote?.timeRemaining}
       besideWindow={embedded ? data.lobbyWindow : undefined}
       width={isChaosVote ? 520 : 400}
       height={isChaosVote ? 650 : 500}

@@ -645,7 +645,7 @@
 
 /atom/movable/proc/throw_at(atom/target, range, speed, mob/thrower, spin = FALSE, diagonals_first = FALSE, datum/callback/callback, force = MOVE_FORCE_STRONG, extra = FALSE, jumping = FALSE) //If this returns FALSE then callback will not be called.
 	. = FALSE
-	if (!target || speed <= 0 || move_resist == INFINITY)
+	if (QDELETED(src) || !target || speed <= 0 || move_resist == INFINITY)
 		return
 
 	var/bonus_throwforce = 0
@@ -684,10 +684,12 @@
 			if (speed <= 0)
 				return//no throw speed, the user was moving too fast.
 
+	if(QDELETED(src))
+		return FALSE
 	. = TRUE // No failure conditions past this point.
-
-	var/datum/thrownthing/TT = new()
-	TT.thrownthing = src
+	if(throwing)
+		qdel(throwing)
+	var/datum/thrownthing/TT = new(src)
 	TT.initial_target = WEAKREF(target)
 	TT.target_turf = get_turf(target)
 	TT.init_dir = get_dir(src, target)
@@ -736,11 +738,16 @@
 			var/turf/above = get_step_multiz(curloc, UP)
 			if(istype(above, /turf/open/transparent/openspace))
 				forceMove(above)
+				if(throwing != TT)
+					return
 	spin = FALSE
 	if(spin)
 		SpinAnimation(5, 1)
 
 	SEND_SIGNAL(src, COMSIG_MOVABLE_POST_THROW, TT, spin)
+	// A listener may delete or rethrow the item before its first step.
+	if(throwing != TT)
+		return
 	SSthrowing.processing[src] = TT
 	if (SSthrowing.state == SS_PAUSED && length(SSthrowing.currentrun))
 		SSthrowing.currentrun[src] = TT

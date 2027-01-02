@@ -10,7 +10,7 @@ import type { BooleanLike } from 'tgui-core/react';
 
 import { createLogger } from './logging';
 import {
-  embeddedPanelPosition,
+  embeddedPanelLayout,
   fitWindowToWorkArea,
   nativeWindowSize,
   placeBeside,
@@ -567,11 +567,70 @@ const constraintPosition = (
   return [relocated, nextPos];
 };
 
+export type EmbeddedHosts = {
+  dock: string;
+  popup: string;
+  float: string;
+};
+
+// When maximized, BYOND reports the restored position in pos.
+export const readGameBounds = async (): Promise<WindowBounds | undefined> => {
+  const {
+    'is-minimized': minimized,
+    'outer-pos': outer,
+    'inner-pos': inner,
+    'inner-size': size,
+  } = (await geometryOrFallback(
+    Byond.winget('mainwindow', [
+      'outer-pos',
+      'inner-pos',
+      'inner-size',
+      'is-minimized',
+    ]),
+    undefined,
+  )) ?? {};
+  if (
+    minimized === true ||
+    minimized === 'true' ||
+    !(size?.x > 0 && size?.y > 0)
+  ) {
+    return;
+  }
+  const left = outer?.x + inner?.x;
+  const top = outer?.y + inner?.y;
+  if (!Number.isFinite(left) || !Number.isFinite(top)) return;
+  return { pos: [left, top], size: [size.x, size.y] };
+};
+
 // Embedded panels use game-relative coordinates and never save desktop geometry.
 let embeddedDrag: AbortController | undefined;
 
+export const syncEmbeddedPopup = async (
+  hosts: EmbeddedHosts,
+  previous: WindowBounds,
+  isCurrent: () => boolean,
+) => {
+  const drag = embeddedDrag;
+  if (drag && !drag.signal.aborted) return;
+  const game = await readGameBounds();
+  if (!game || !isCurrent() || drag !== embeddedDrag) return;
+  if (
+    game.pos[0] === previous.pos[0] &&
+    game.pos[1] === previous.pos[1] &&
+    game.size[0] === previous.size[0] &&
+    game.size[1] === previous.size[1]
+  ) {
+    return;
+  }
+  const panel = await readWindowBounds(hosts.dock, 'size');
+  if (!panel || !isCurrent() || drag !== embeddedDrag) return;
+  Byond.winset(hosts.popup, embeddedPanelLayout(panel, game).popup);
+  return game;
+};
+
 export const startEmbeddedDrag = async (
   event: React.PointerEvent<HTMLDivElement>,
+  hosts?: EmbeddedHosts,
 ) => {
   if (event.button !== 0 || !event.isPrimary) return;
   event.preventDefault();
@@ -596,11 +655,12 @@ export const startEmbeddedDrag = async (
   zone.addEventListener('pointerup', track, options);
   zone.addEventListener('lostpointercapture', track, options);
 
+  const dock = hosts?.dock ?? Byond.windowId;
   const [panel, game] = await Promise.all([
-    readWindowBounds(Byond.windowId, 'size'),
-    geometryOrFallback(Byond.winget('mainwindow', 'inner-size'), undefined),
+    readWindowBounds(dock, 'size'),
+    readGameBounds(),
   ]);
-  if (!panel || !(game?.x > 0 && game?.y > 0)) return;
+  if (!game || !panel) return;
 
   let previous = panel.pos.join(',');
   apply = (pointer) => {
@@ -609,10 +669,17 @@ export const startEmbeddedDrag = async (
       pointer.screenX - screenX,
       pointer.screenY - screenY,
     ];
-    const next = embeddedPanelPosition(panel, [game.x, game.y], delta, ratio);
-    if (next.pos === previous) return;
-    previous = next.pos;
-    Byond.winset(Byond.windowId, next);
+    const next = embeddedPanelLayout(panel, game, delta, ratio);
+    if (next.dock.pos !== previous) {
+      previous = next.dock.pos;
+      Byond.winset(dock, next.dock);
+      if (hosts) Byond.winset(hosts.popup, { pos: next.popup.pos });
+    }
+    // Reparenting mid-drag can break pointer capture.
+    if (hosts && pointer.type === 'pointerup') {
+      Byond.winset(hosts.popup, next.popup);
+      Byond.command(`.winset "${dock}.is-visible=true ? ${hosts.float}"`);
+    }
   };
   if (latest) apply(latest);
 };

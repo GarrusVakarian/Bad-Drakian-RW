@@ -3,6 +3,7 @@
 	var/mob/living/carbon/rider
 	var/mob/living/carbon/underbelly_captive
 	var/obj/item/rope/underbelly_restraint
+	var/turf/underbelly_travel_destination
 	var/walk_sound_cooldown = 0
 	var/walk_verb_cooldown = 0
 
@@ -267,11 +268,29 @@
 		underbelly_captive.layer = H.layer - 0.1
 		underbelly_captive.set_mob_offsets("taur_underbelly", _x = 0, _y = -10)
 
+// The carrier moves first. Only check for separation once its buckled riders have followed.
+/mob/living/carbon/human/travel_z_with_riders(turf/destination)
+	if(!has_buckled_mobs())
+		return ..()
+	var/datum/component/taur_mount/mount = GetComponent(/datum/component/taur_mount)
+	if(!mount?.underbelly_captive)
+		return ..()
+
+	var/turf/previous_destination = mount.underbelly_travel_destination
+	mount.underbelly_travel_destination = destination
+	. = ..()
+	if(QDELETED(mount))
+		return
+	mount.underbelly_travel_destination = previous_destination
+	if(mount.underbelly_captive && mount.underbelly_captive.loc != loc)
+		mount.force_untie_underbelly()
+
 /datum/component/taur_mount/proc/on_taur_moved(datum/source, atom/old_loc, direction, forced)
 	var/mob/living/carbon/human/H = parent
 	if(forced && underbelly_captive && underbelly_captive.loc != H.loc)
-		force_untie_underbelly()
-		return
+		if(!underbelly_travel_destination || H.loc != underbelly_travel_destination || underbelly_captive.loc != old_loc)
+			force_untie_underbelly()
+			return
 	update_taur_passengers()
 
 	if(rider && (rider in H.buckled_mobs))

@@ -1,3 +1,14 @@
+/// Keep the Prince job ID for preferences, royal kinship and succession.
+/proc/is_baronial_heir(role)
+	return role == "Prince" && istype(SSmapping.map_adjustment, /datum/map_adjustment/template/smollhill)
+
+/// For messages that print a raw job ID. Never use this label for job lookups.
+/proc/heir_display_label(role)
+	if(is_baronial_heir(role))
+		var/datum/job/heir = SSjob.GetJob(role)
+		return heir?.display_title || role
+	return role
+
 /datum/job/roguetown/prince
 	title = "Prince"
 	f_title = "Princess"

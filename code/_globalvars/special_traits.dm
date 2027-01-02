@@ -201,7 +201,7 @@ GLOBAL_LIST_INIT(special_traits, build_special_traits())
 	if(istype(Q, /datum/quirk/assassintarget) && character.mind)
 		character.mind.assassin_mark_type = sanitize_assassin_mark_type(customization.assassin_mark_type)
 	if(istype(Q, /datum/quirk/venomous_bite))
-		character.bite_venom = GLOB.bite_venom_types[sanitize_bite_venom_choice(customization.bite_venom_choice)]
+		character.bite_venom = customization.get_bite_venom()
 	if(istype(Q, /datum/quirk/secondvoice))
 		character.second_voice_bark = customization.second_voice_bark?.Copy()
 	if(istype(Q, /datum/quirk/werewolf_hunted))

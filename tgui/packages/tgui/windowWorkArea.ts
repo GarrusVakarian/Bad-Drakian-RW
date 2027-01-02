@@ -149,13 +149,13 @@ export const embeddedPanelHeight = (gameHeight: number) =>
 
 // Fit both the initial placement and subsequent drags above chat. Anchoring
 // both corners lets the panel shrink with the game window.
-export const embeddedPanelPosition = (
+export const embeddedPanelLayout = (
   panel: WindowBounds,
-  gameSize: Point,
+  game: WindowBounds,
   screenDelta: Point = [0, 0],
   pixelRatio = 1,
 ) => {
-  const available: Point = [gameSize[0], embeddedPanelHeight(gameSize[1])];
+  const available: Point = [game.size[0], embeddedPanelHeight(game.size[1])];
   const { pos, size } = fitWindowToWorkArea(
     {
       pos: [
@@ -171,9 +171,15 @@ export const embeddedPanelPosition = (
       .map((offset, axis) => Math.round((100 * offset) / available[axis]))
       .join(',');
   return {
-    pos: pos.join(','),
-    anchor1: anchor(pos),
-    anchor2: anchor([pos[0] + size[0], pos[1] + size[1]]),
+    dock: {
+      pos: pos.join(','),
+      anchor1: anchor(pos),
+      anchor2: anchor([pos[0] + size[0], pos[1] + size[1]]),
+    },
+    popup: {
+      pos: `${game.pos[0] + pos[0]},${game.pos[1] + pos[1]}`,
+      size: size.join('x'),
+    },
   };
 };
 

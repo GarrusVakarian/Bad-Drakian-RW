@@ -11,6 +11,7 @@
 	var/message_muffled = null //Message to display if the user is muffled
 	var/emote_type = EMOTE_VISIBLE //Whether the emote is visible or audible
 	var/picker_untargeted_option // Optional label for performing the emote without a recipient.
+	var/picker_view_range = 0 // Positive values use line of sight instead of adjacency.
 	var/picker_uses_zone = FALSE // Include the HUD zone only for an explicit picker selection.
 	var/requires_picker_target = FALSE // Skip the untargeted message when there is nobody to pick.
 	var/restraint_check = FALSE //Checks if the mob is restrained before performing the emote
@@ -66,13 +67,23 @@
 	mob_type_blacklist_typecache = typecacheof(mob_type_blacklist_typecache)
 	mob_type_ignore_stat_typecache = typecacheof(mob_type_ignore_stat_typecache)
 
-/datum/emote/proc/can_pick_target(mob/user, mob/living/target)
+/datum/emote/proc/can_pick_target(mob/user, mob/living/target, from_view = FALSE)
 	if(QDELETED(target) || target == user || target.invisibility > user.see_invisible || !target.alpha)
 		return FALSE
 	// Adjacent can resolve a target inside a container to the turf underneath it.
 	if(picker_uses_zone && user.loc != target.loc && (!isturf(user.loc) || !isturf(target.loc)))
 		return FALSE
+	if(picker_view_range)
+		return from_view || (target in view(picker_view_range, user))
 	return user.Adjacent(target)
+
+/datum/emote/proc/get_picker_targets(mob/user)
+	var/list/targets = list()
+	var/list/candidates = picker_view_range ? view(picker_view_range, user) : range(user, 2)
+	for(var/mob/living/candidate in candidates)
+		if(can_pick_target(user, candidate, from_view = !!picker_view_range))
+			targets += candidate
+	return targets
 
 /datum/emote/proc/adjacentaction(mob/user, mob/target)
 	return
@@ -87,15 +98,12 @@
 		var/client/chooser = user.client
 		if(!chooser)
 			return FALSE
-		var/list/adjacent_mobs = list()
-		for(var/mob/living/candidate in range(user, 2))
-			if(can_pick_target(user, candidate))
-				adjacent_mobs += candidate
-		if(length(adjacent_mobs))
+		var/list/picker_targets = get_picker_targets(user)
+		if(length(picker_targets))
 			if(picker_untargeted_option)
-				adjacent_mobs.Insert(1, picker_untargeted_option)
+				picker_targets.Insert(1, picker_untargeted_option)
 			user.emote_target_picker_open = TRUE
-			var/choice = tgui_input_list(user, "[key] who?", "XYLIX", adjacent_mobs)
+			var/choice = tgui_input_list(user, "[key] who?", "XYLIX", picker_targets)
 			if(QDELETED(user))
 				return FALSE
 			user.emote_target_picker_open = FALSE
