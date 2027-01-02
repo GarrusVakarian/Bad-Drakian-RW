@@ -161,7 +161,7 @@
 // Long CD (so a Medical class would still outpace this if there's more than one patient to heal)
 /obj/effect/proc_holder/spell/invoked/wound_heal
 	name = "Wound Miracle"
-	desc = "Heals all wounds on a targeted limb."
+	desc = "Closes healable wounds on a targeted limb. Cannot replace missing organs or repair disfigurement."
 	overlay_icon = 'icons/mob/actions/genericmiracles.dmi'
 	overlay_state = "woundheal"
 	action_icon_state = "woundheal"
@@ -223,23 +223,7 @@
 		if(QDELETED(affecting) || affecting.owner != target || !affecting.is_organic_limb())
 			revert_cast(user)
 			return FALSE
-		var/foundwound = FALSE
-		if(length(affecting.wounds))
-			for(var/datum/wound/wound in affecting.wounds)
-				if(!isnull(wound) && wound.healable_by_miracles)
-					wound.heal_wound(wound.whp)
-					foundwound = TRUE
-					user.visible_message(("<font color = '#488f33'>[capitalize(wound.name)] oozes a clear fluid and closes shut, forming into a sore bruise!</font>"))
-					affecting.add_wound(/datum/wound/bruise/woundheal)
-			if(foundwound)
-				playsound(target, 'sound/magic/woundheal_crunch.ogg', 100, TRUE)
-			affecting.change_bodypart_status(BODYPART_ORGANIC, heal_limb = TRUE)
-			affecting.update_disabled()
-			return TRUE
-		else
-			to_chat(user, span_warning("The limb is free of wounds."))
-			revert_cast()
-			return FALSE
+		return close_limb_wounds(user, affecting)
 	revert_cast()
 	return FALSE
 
