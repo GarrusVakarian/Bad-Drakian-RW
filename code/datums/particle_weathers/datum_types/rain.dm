@@ -45,8 +45,20 @@
 		else
 			L.adjust_bodytemperature(-rand(1,3))
 	L.adjust_fire_stacks(-100)
+	wash_in_rain(L, CLEAN_WEAK)
+
+/datum/particle_weather/proc/wash_in_rain(mob/living/L, strength)
+	if(!SSParticleWeather.sample_rain)
+		L.SoakMob(FULL_BODY)
+		wash_atom(L, strength)
+		return
+	var/start = TICK_USAGE_REAL
 	L.SoakMob(FULL_BODY)
-	wash_atom(L,CLEAN_WEAK)
+	var/soaked = TICK_USAGE_REAL
+	wash_atom(L, strength)
+	SSParticleWeather.wash_ms += TICK_USAGE_TO_MS(soaked)
+	SSParticleWeather.soak_ms += TICK_DELTA_TO_MS(soaked - start)
+	SSParticleWeather.exposed++
 
 /datum/particle_weather/rain_storm
 	name = "Rain Storm"
@@ -193,8 +205,7 @@
 		else
 			L.adjust_bodytemperature(-rand(3,5))
 	L.adjust_fire_stacks(-100)
-	L.SoakMob(FULL_BODY)
-	wash_atom(L,CLEAN_STRONG)
+	wash_in_rain(L, CLEAN_STRONG)
 
 /obj/effect/temp_visual/lightning/storm
 	icon = 'icons/effects/32x200.dmi'
@@ -355,5 +366,4 @@
 		else
 			L.adjust_bodytemperature(-rand(3,5))
 	L.adjust_fire_stacks(-100)
-	L.SoakMob(FULL_BODY)
-	wash_atom(L,CLEAN_STRONG)
+	wash_in_rain(L, CLEAN_STRONG)

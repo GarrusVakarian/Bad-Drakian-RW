@@ -230,6 +230,8 @@
 	/* Can be used to change the lighting threshholds at which players can sneak.*/
 	var/rogue_sneaking_light_threshhold = 0.15
 
+	/// Skip speech sounds while keeping chat, bubbles and emotes.
+	var/suppress_speech_barks = FALSE
 	var/voice_pitch = 1
 
 	var/domhand = 0

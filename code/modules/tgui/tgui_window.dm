@@ -236,6 +236,7 @@
  */
 /datum/tgui_window/proc/close(can_be_suspended = TRUE)
 	if(!client)
+		mark_closed()
 		return
 	if(can_be_suspended && can_be_suspended())
 		log_tgui(client,
@@ -248,14 +249,18 @@
 	log_tgui(client,
 		context = "[id]/close",
 		window = src)
-	release_lock()
-	visible = FALSE
-	status = TGUI_WINDOW_CLOSED
-	message_queue = null
+	mark_closed()
 	// Do not close the window to give user some time
 	// to read the error message.
 	if(!fatally_errored)
 		client << browse(null, "window=[id]")
+
+/// Drop local window state even if BYOND can no longer reach the client.
+/datum/tgui_window/proc/mark_closed()
+	release_lock()
+	visible = FALSE
+	status = TGUI_WINDOW_CLOSED
+	message_queue = null
 
 /**
  * public

@@ -187,6 +187,17 @@
 					to_chat(holder, span_boldnotice("I have unlocked a new trait: [trait]"))
 				ADD_TRAIT(holder, trait, TRAIT_MIRACLE)
 
+// Class changes can remove individual miracles while their devotion remains active.
+/datum/devotion/proc/track_granted_spell(obj/effect/proc_holder/spell/grant)
+	if(QDELETED(grant))
+		return
+	LAZYADD(granted_spells, grant)
+	RegisterSignal(grant, COMSIG_QDELETING, PROC_REF(forget_granted_spell))
+
+/datum/devotion/proc/forget_granted_spell(obj/effect/proc_holder/spell/grant)
+	SIGNAL_HANDLER
+	LAZYREMOVE(granted_spells, grant)
+
 /datum/devotion/proc/allocate_standard_miracles(silent = FALSE)
 	if(!patron || !holder?.mind)
 		return
@@ -203,7 +214,7 @@
 		if(!silent)
 			to_chat(holder, span_boldnotice("I have unlocked a new spell: [newspell]"))
 		holder.mind.AddSpell(newspell, holder)
-		LAZYADD(granted_spells, newspell)
+		track_granted_spell(newspell)
 
 /datum/devotion/proc/handle_abyssor_paths(silent = FALSE)
 	set waitfor = FALSE
@@ -248,7 +259,7 @@
 		if(!silent)
 			to_chat(holder, span_boldnotice("You have unlocked a paint miracle: [new_spell]"))
 		holder.mind.AddSpell(new_spell, holder)
-		LAZYADD(granted_spells, new_spell)
+		track_granted_spell(new_spell)
 
 
 //The main proc that distributes all the needed devotion tweaks to the given class.
@@ -344,6 +355,8 @@
 	if(D)
 		if(length(D.granted_spells))
 			for(var/obj/effect/proc_holder/spell/S in D.granted_spells)
+				// A transferred mind can still own the spell after this body resets.
+				D.UnregisterSignal(S, COMSIG_QDELETING)
 				mind.RemoveSpell(S)
 		STOP_PROCESSING(SSobj, D)
 		D.patron = patron

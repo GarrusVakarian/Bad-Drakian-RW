@@ -164,7 +164,19 @@ GLOBAL_LIST_EMPTY(icon_state_cache)
 	if(!skipoverlays)
 		for(var/V in overlays)
 			var/image/IM = V
-			var/icon/image_overlay = new(IM.icon, IM.icon_state)
+			// Resource conversion can make BYOND decode the decal again on first use.
+			// Only copy the exact blood layer. Other overlays keep their own states.
+			var/icon/image_overlay
+			if(tag == "onback" && share_onmob_sprite && IM.icon && !is_static_onmob_icon(IM.icon))
+				var/datum/component/decal/blood/blood = GetComponent(/datum/component/decal/blood)
+				if(blood?.pic && IM.icon == blood.pic.icon && IM.icon_state == blood.pic.icon_state)
+					var/icon/source = SSiconupdates.weapon_blood_sources[IM.icon]
+					if(!source)
+						source = icon(IM.icon, IM.icon_state)
+						SSiconupdates.cache_weapon_blood(IM.icon, source)
+					image_overlay = icon(source)
+			if(!image_overlay)
+				image_overlay = new /icon(IM.icon, IM.icon_state)
 			if(IM.color)
 				image_overlay.Blend(IM.color, ICON_MULTIPLY)
 			blended.Blend(image_overlay, ICON_OVERLAY)

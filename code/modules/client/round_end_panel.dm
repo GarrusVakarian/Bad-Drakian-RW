@@ -414,7 +414,7 @@
 			data += "<div style='margin: 10px 0;'>"
 			if(strongest)
 				data += get_realm_headshot_html(strongest, realm_portraits)
-				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[strongest.real_name]</font><br><i>[strongest.job]</i><br>(with <font color='#bd1717'>[strongest.STASTR] strength</font>)</div>"
+				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[strongest.real_name]</font><br><i>[heir_display_label(strongest.job)]</i><br>(with <font color='#bd1717'>[strongest.STASTR] strength</font>)</div>"
 			else
 				data += "Nobody"
 			data += "</div>"
@@ -425,7 +425,7 @@
 			data += "<div style='margin: 10px 0;'>"
 			if(fastest)
 				data += get_realm_headshot_html(fastest, realm_portraits)
-				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[fastest.real_name]</font><br><i>[fastest.job]</i><br>(with <font color='#54d6c2'>[fastest.STASPD] speed</font>)</div>"
+				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[fastest.real_name]</font><br><i>[heir_display_label(fastest.job)]</i><br>(with <font color='#54d6c2'>[fastest.STASPD] speed</font>)</div>"
 			else
 				data += "Nobody"
 			data += "</div>"
@@ -439,7 +439,7 @@
 			data += "<div style='margin: 10px 0;'>"
 			if(wisest)
 				data += get_realm_headshot_html(wisest, realm_portraits)
-				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[wisest.real_name]</font><br><i>[wisest.job]</i><br>(with <font color='#5eb6e6'>[wisest.STAINT] intelligence</font>)</div>"
+				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[wisest.real_name]</font><br><i>[heir_display_label(wisest.job)]</i><br>(with <font color='#5eb6e6'>[wisest.STAINT] intelligence</font>)</div>"
 			else
 				data += "Nobody"
 			data += "</div>"
@@ -450,7 +450,7 @@
 			data += "<div style='margin: 10px 0;'>"
 			if(dumbest)
 				data += get_realm_headshot_html(dumbest, realm_portraits)
-				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[dumbest.real_name]</font><br><i>[dumbest.job]</i><br>(with <font color='#e67e22'>[dumbest.STAINT] intelligence</font>)</div>"
+				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[dumbest.real_name]</font><br><i>[heir_display_label(dumbest.job)]</i><br>(with <font color='#e67e22'>[dumbest.STAINT] intelligence</font>)</div>"
 			else
 				data += "Nobody"
 			data += "</div>"
@@ -464,7 +464,7 @@
 			data += "<div style='margin: 10px 0;'>"
 			if(richest)
 				data += get_realm_headshot_html(richest, realm_portraits)
-				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[richest.real_name]</font><br><i>[richest.job]</i><br>(with <font color='#d8dd90'>[SSgamemode.magnate_wealth] mammons</font>)</div>"
+				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[richest.real_name]</font><br><i>[heir_display_label(richest.job)]</i><br>(with <font color='#d8dd90'>[SSgamemode.magnate_wealth] mammons</font>)</div>"
 			else
 				data += "Nobody"
 			data += "</div>"
@@ -475,7 +475,7 @@
 			data += "<div style='margin: 10px 0;'>"
 			if(slowest)
 				data += get_realm_headshot_html(slowest, realm_portraits)
-				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[slowest.real_name]</font><br><i>[slowest.job]</i><br>(with <font color='#a569bd'>[slowest.STASPD] speed</font>)</div>"
+				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[slowest.real_name]</font><br><i>[heir_display_label(slowest.job)]</i><br>(with <font color='#a569bd'>[slowest.STASPD] speed</font>)</div>"
 			else
 				data += "Nobody"
 			data += "</div>"
@@ -489,7 +489,7 @@
 			data += "<div style='margin: 10px 0;'>"
 			if(luckiest)
 				data += get_realm_headshot_html(luckiest, realm_portraits)
-				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[luckiest.real_name]</font><br><i>[luckiest.job]</i><br>(with <font color='#54d666'>[luckiest.STALUC] luck</font>)</div>"
+				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[luckiest.real_name]</font><br><i>[heir_display_label(luckiest.job)]</i><br>(with <font color='#54d666'>[luckiest.STALUC] luck</font>)</div>"
 			else
 				data += "Nobody"
 			data += "</div>"
@@ -500,7 +500,7 @@
 			data += "<div style='margin: 10px 0;'>"
 			if(unluckiest)
 				data += get_realm_headshot_html(unluckiest, realm_portraits)
-				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[unluckiest.real_name]</font><br><i>[unluckiest.job]</i><br>(with <font color='#e74c3c'>[unluckiest.STALUC] luck</font>)</div>"
+				data += "<div style='margin: 10px 0;'><font color='#e6a962'>[unluckiest.real_name]</font><br><i>[heir_display_label(unluckiest.job)]</i><br>(with <font color='#e74c3c'>[unluckiest.STALUC] luck</font>)</div>"
 			else
 				data += "Nobody"
 			data += "</div>"
@@ -593,7 +593,7 @@
 						if(mind.special_role)
 							jobtext = " the <b>[mind.special_role]</b>"
 						else if(mind.assigned_role && mind.current)
-							jobtext = " the <b>[mind.assigned_role]</b>"
+							jobtext = " the <b>[heir_display_label(mind.assigned_role)]</b>"
 						var/usede = get_display_ckey(mind.key)
 						data += "<b>[usede]</b> was <span style='color:#e6a962'><b>[mind.name]</b>[jobtext]</span> and "
 						if(mind.current.stat == DEAD)
@@ -669,7 +669,7 @@
 							if(member.special_role)
 								jobtext = " the <b>[member.special_role]</b>"
 							else if(member.assigned_role && member.current)
-								jobtext = " the <b>[member.assigned_role]</b>"
+								jobtext = " the <b>[heir_display_label(member.assigned_role)]</b>"
 							var/usede = get_display_ckey(member.key)
 							data += "<b>[usede]</b> was <span style='color:#e6a962'><b>[member.name]</b>[jobtext]</span> and "
 							if(member.current.stat == DEAD)
@@ -719,7 +719,7 @@
 						if(A.owner.special_role)
 							jobtext = " the <b>[A.owner.special_role]</b>"
 						else if(A.owner.assigned_role && A.owner.current)
-							jobtext = " the <b>[A.owner.assigned_role]</b>"
+							jobtext = " the <b>[heir_display_label(A.owner.assigned_role)]</b>"
 						var/usede = get_display_ckey(A.owner.key)
 						data += "<b>[usede]</b> was <span style='color:#e6a962'><b>[A.owner.name]</b>[jobtext]</span> and "
 						if(A.owner.current.stat == DEAD)

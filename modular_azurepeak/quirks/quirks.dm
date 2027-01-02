@@ -27,10 +27,13 @@ GLOBAL_LIST_INIT(bite_venom_types, list(
 /proc/sanitize_bite_venom_choice(choice)
 	return (istext(choice) && (choice in GLOB.bite_venom_types)) ? choice : "Lamia Venom"
 
+/datum/preferences/proc/get_bite_venom()
+	return GLOB.bite_venom_types[sanitize_bite_venom_choice(bite_venom_choice)]
+
 /datum/quirk/venomous_bite
 	name = "Venomous Bite"
 	point_cost = 2
-	desc = "My bite carries a venom of my choosing."
+	desc = "My bite carries a venom of my choosing, even in Beast Form and Lesser Shapeshift."
 	custom_text = "After biting someone, chew to inject venom if you damage them and cause a wound. Other players must enable Venomous Bites to receive your venom. Use the button below to choose what your venom does. If you use it on another player, follow up with a roleplay scene, even if you used it in combat."
 	added_traits = list(TRAIT_VENOMOUS)
 	carries_to_beast_form = TRUE

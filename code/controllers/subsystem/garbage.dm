@@ -297,7 +297,21 @@ SUBSYSTEM_DEF(garbage)
 	// we add gc_destroyed so that we can rule out false matches
 	queue[++queue.len] = list(queue_time, D, D.gc_destroyed) // not += for byond reasons
 
-//this is mainly to separate things profile wise.
+/// Only check the fixed global HUD registry on forced deletion. Never walk all viewers or alternate appearances.
+/mob/proc/gc_hud_details()
+	var/details = ""
+	for(var/id in GLOB.huds)
+		var/datum/atom_hud/hud = GLOB.huds[id]
+		if(!hud)
+			continue
+		var/viewer = !!hud.hudusers[src]
+		var/cooldown = !!hud.next_time_allowed[src]
+		var/queued = !!hud.queued_to_see[src]
+		var/exceptions = !!hud.hud_exceptions[src]
+		if(viewer || cooldown || queued || exceptions)
+			details += " HUD [id](viewer=[viewer], cooldown=[cooldown], queued=[queued], exceptions=[exceptions])."
+	return details || " No global HUD viewer entries."
+
 /datum/controller/subsystem/garbage/proc/HardDelete(datum/to_delete)
 	var/time = world.timeofday
 	var/tick = TICK_USAGE
@@ -321,6 +335,11 @@ SUBSYSTEM_DEF(garbage)
 		deletion_details = " Cleanup: [body.gc_cleanup_path || "other"], stat: [body.stat], contract: [body.contract_spawned]."
 		if(!isnull(body.gc_bodypart_count))
 			deletion_details += " Body parts at teardown: [body.gc_bodypart_count]."
+		if(body.contract_spawned && GLOB.world_qdel_log)
+			deletion_details += "[body.gc_contract_context][body.gc_hud_details()]"
+	else if(isobserver(to_delete) && GLOB.world_qdel_log)
+		var/mob/dead/observer/ghost = to_delete
+		deletion_details = "[ghost.gc_observer_context][ghost.gc_hud_details()]"
 
 	del(to_delete)
 

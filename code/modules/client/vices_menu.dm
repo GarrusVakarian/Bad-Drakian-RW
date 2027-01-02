@@ -917,6 +917,12 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 /datum/preferences/proc/owns_customization(mob/user)
 	return user?.client && user.client.prefs == src
 
+/datum/preferences/proc/has_innate_venom()
+	return TRAIT_VENOMOUS in pref_species.inherent_traits
+
+/datum/preferences/proc/can_configure_bite_venom()
+	return has_innate_venom() || has_quirk(/datum/quirk/venomous_bite)
+
 /datum/preferences/proc/customization_allows_statpack(statpack_type)
 	return !customization_traits_only && ispath(statpack_type, /datum/statpack)
 
@@ -1437,6 +1443,21 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "<a class='btn btn-clear' href='byond://?src=\ref[src];virtue_action=clear_background'>Clear Background</a>"
 
 		html += {"
+				</div>
+			</div>"}
+
+	if(has_innate_venom())
+		html += {"
+			<div class="statpack-section">
+				<h2>Racial Abilities</h2>
+				<div class="statpack-current">
+					<div class="statpack-name">Venomous Bite (Inherent)</div>
+					<div class="statpack-stats"><b>Venom:</b> [html_encode(bite_venom_choice)]</div>
+					<div class="statpack-desc">Choose your venom for free. The Venomous Bite quirk shares this choice and carries it into Beast Form and Lesser Shapeshift.</div>
+					<div class="statpack-stats">Other players must enable Venomous Bites for any venom except Lamia Venom. With the quirk, all venoms require permission.</div>
+					<div class="actions">
+						<a class="btn btn-customize" href="byond://?src=\ref[src];bite_venom_action=configure">Configure Venom</a>
+					</div>
 				</div>
 			</div>"}
 
@@ -2407,9 +2428,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		return
 
 	if(href_list["bite_venom_action"] == "configure")
-		var/quirk_type = /datum/quirk/venomous_bite
 		var/mob/editor = usr
-		if(!owns_customization(editor) || !has_quirk(quirk_type))
+		if(!owns_customization(editor) || !can_configure_bite_venom())
 			return
 		var/editing_slot = default_slot
 		var/previous_choice = bite_venom_choice
@@ -2420,7 +2440,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			"Sleep Venom" = list("description" = "Zizo's Bane makes the target drowsy before putting them to sleep for 20 seconds. If they are in combat mode when first dosed, it only slows them."),
 		)
 		var/choice = tgui_input_list(editor, "Choose the venom your bite delivers.", "Venomous Bite", GLOB.bite_venom_types, previous_choice, strict_modern = TRUE, option_details = details, window_width = 800, window_height = 480)
-		if(!(choice in GLOB.bite_venom_types) || QDELETED(editor) || !owns_customization(editor) || default_slot != editing_slot || !has_quirk(quirk_type) || bite_venom_choice != previous_choice || choice == previous_choice)
+		if(!(choice in GLOB.bite_venom_types) || QDELETED(editor) || !owns_customization(editor) || default_slot != editing_slot || !can_configure_bite_venom() || bite_venom_choice != previous_choice || choice == previous_choice)
 			return
 		save_to_history()
 		bite_venom_choice = choice

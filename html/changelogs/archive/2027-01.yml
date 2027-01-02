@@ -47,3 +47,45 @@
       needle, a roll of bandages and a vial of red.
   - qol: Notorious Orc Warlords, Highwayman Captains, Garrison Deserters and Drow
       Scourges can now adjust their night vision.
+2027-01-02:
+  _Rarity:
+  - rscadd: Players can now set DNR after death through the Spirit tab.
+  - qol: Characters with Strong Bite can now playfully nibble on Weak intent.
+  - bugfix: Riders tied beneath a taur now stay attached when using stairs.
+  - qol: Lamia and Arachnid can now customize their venom for free under Racial Abilities.
+  - bugfix: Alternative racial venoms respect the Enable Venomous Bites preference.
+  - bugfix: Severed ears are now visible on the ground.
+  - bugfix: Wound Miracle and Wound Closure no longer create unnecessary bruises or
+      falsely report successful healing.
+  - bugfix: Vote panels can now be dragged in front of other game windows.
+  - bugfix: Seven familiars no longer bleed or suffer blood loss.
+  - bugfix: Transformed familiars now display their LOOC typing bubble above their
+      holder.
+  mypingishuge:
+  - qol: "Smollhill\u2019s Prince and Princess now share the role Baronial Heir and\
+      \ the title The Honourable."
+  - map: On Smollhill, the Baron starts with keys to both bedrooms and the Baronial
+      Heir starts with their own room key. Each room has one spare.
+  - qol: Bow to someone you can see up to seven tiles away with *bow or the Bow verb
+      in the Emotes tab.
+  - balance: Carrying a passenger no longer doubles Dragon Flight's stamina drain
+      or climbing cost.
+  - rscadd: Humanoid bosses, escorts and reinforcements on notorious contracts now
+      spawn with Large pintles and Large testicles.
+  - sound: Notorious contract warbands no longer make vocal barks when speaking.
+  - qol: Navigators leave keys, keyrings and containers holding them on the balloon
+      pad.
+  - code_imp: Reduced stuttering when blood first appears on some clothing and weapons.
+  - code_imp: Spread weather updates across ticks when the server is busy.
+  - bugfix: Fixed a source of server stutter when a familiar's target disappears while
+      the familiar can't move.
+  - bugfix: Fixed errors when disconnecting with an open interface or during a Round
+      Info update.
+  - bugfix: Freed oven slots when ingredients spoil and fixed a source of stutter
+      after lightning bolts hit walls.
+  - bugfix: Reduced stuttering when classes replace miracles and when someone first
+      equips an exotic silk bra.
+  - bugfix: Cleaned up thrown items that disappear in flight and fixed rethrows ending
+      early.
+  - server: Added contract enemy and observer details to slow forced deletion logs.
+  - server: Added periodic Mobs, Objects and rain timings to processing.log.

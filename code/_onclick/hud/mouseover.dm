@@ -208,7 +208,11 @@
 	if(viewer?.client?.prefs?.show_mouseover_role && get_face_name(""))
 		var/role_text = get_mouseover_role_title()
 		if(role_text)
+			var/show_honorific = is_baronial_heir(job) && !migrant_type && display_name == real_name
+			if(show_honorific)
+				display_name = "The Honourable [display_name]"
 			return list(
+				"width" = show_honorific ? 192 : null,
 				"height" = 44,
 				"y_shift" = 3,
 				"text" = "<span style='font-size:8pt;font-family:\"Pterra\";color:[mousecolor];text-shadow:0 0 10px #fff,0 0 20px #fff,0 0 30px #e60073,0 0 40px #e60073,0 0 50px #e60073,0 0 60px #e60073,0 0 70px #e60073;display:block;text-align:center;' class='center maptext '>[display_name]</span><span style='font-size:6pt;font-family:\"Pterra\";color:#c1aaaa;text-shadow:0 0 10px #000,0 0 10px #000,0 0 10px #000;display:block;text-align:center;'>[role_text]</span>",

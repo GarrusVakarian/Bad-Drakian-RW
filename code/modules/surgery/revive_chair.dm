@@ -340,6 +340,8 @@
 	var/alert_result = alert(occupant, "They are calling for you. Are you ready?", "Reanimation", "I need to wake up", "Don't let me go")
 
 	// Verify occupant is still valid
+	if(QDELETED(occupant) || occupant.revival_blocked_by_dnr(user))
+		return
 	if(occupant.stat != DEAD || occupant.loc != get_turf(src) || !occupant.buckled)
 		to_chat(H, span_warning("The subject is no longer properly buckled to the chair!"))
 		return

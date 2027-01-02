@@ -320,6 +320,15 @@
 		credit_pool(market, prices[market])
 	return prize
 
+/// Exporting a container also deletes its contents. Leave the whole lot on the pad.
+/obj/item/roguemachine/navigator/proc/contains_key_or_keyring(atom/movable/goods)
+	if(istype(goods, /obj/item/roguekey) || istype(goods, /obj/item/storage/keyring))
+		return TRUE
+	for(var/atom/movable/entry in goods.contents)
+		if(contains_key_or_keyring(entry))
+			return TRUE
+	return FALSE
+
 /obj/item/roguemachine/navigator/process()
 	if(!anchored)
 		return TRUE
@@ -358,6 +367,8 @@
 						continue
 					if(IT.unmintable && !accepts_unmintable)
 						continue
+				if(contains_key_or_keyring(I))
+					continue
 				if(I.GetComponent(/datum/component/conjured_item))
 					if(!refused_announced)
 						refused_announced = TRUE

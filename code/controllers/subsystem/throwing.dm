@@ -89,10 +89,16 @@ SUBSYSTEM_DEF(throwing)
 	src.target_zone = target_zone
 	src.extra = extra
 
-/datum/thrownthing/Destroy()
+/// Detach before impact handlers can start another throw of the same item.
+/datum/thrownthing/proc/detach_throw()
+	if(!thrownthing || thrownthing.throwing != src)
+		return
+	thrownthing.throwing = null
 	SSthrowing.processing -= thrownthing
 	SSthrowing.currentrun -= thrownthing
-	thrownthing.throwing = null
+
+/datum/thrownthing/Destroy()
+	detach_throw()
 	thrownthing = null
 	initial_target = null
 	thrower = null
@@ -116,7 +122,7 @@ SUBSYSTEM_DEF(throwing)
 
 /datum/thrownthing/proc/tick()
 	var/atom/movable/AM = thrownthing
-	if (!isturf(AM.loc) || !AM.throwing)
+	if (!isturf(AM.loc) || AM.throwing != src)
 		finalize()
 		return
 
@@ -125,7 +131,6 @@ SUBSYSTEM_DEF(throwing)
 		return
 
 	if (dist_travelled && hitcheck()) //to catch sneaky things moving on our tile while we slept
-		finalize()
 		return
 
 	var/atom/step
@@ -164,8 +169,7 @@ SUBSYSTEM_DEF(throwing)
 
 		AM.Move(step, get_dir(AM, step), DELAY_TO_GLIDE_SIZE(1 / speed))
 
-		if (!AM.throwing) // we hit something during our move
-			finalize(hit = TRUE)
+		if (AM.throwing != src) // Impact, deletion or a new throw during Move.
 			return
 
 		dist_travelled++
@@ -176,36 +180,22 @@ SUBSYSTEM_DEF(throwing)
 
 /datum/thrownthing/proc/finalize(hit = FALSE, target=null)
 	set waitfor = FALSE
-	//done throwing, either because it hit something or it finished moving
-	if(!thrownthing)
+	if(!thrownthing || thrownthing.throwing != src)
 		return
-	thrownthing.throwing = null
-	if (!hit)
-		for (var/thing in get_turf(thrownthing)) //looking for our target on the turf we land on.
-			var/atom/A = thing
-			if (A == target)
-				hit = TRUE
-				thrownthing.throw_impact(A, src)
-				if(QDELETED(thrownthing)) //throw_impact can delete things, such as glasses smashing
-					return //deletion should already be handled by on_thrownthing_qdel()
-				break
-		if (!hit)
-			thrownthing.throw_impact(get_turf(thrownthing), src)  // we haven't hit something yet and we still must, let's hit the ground.
-			if(QDELETED(thrownthing)) //throw_impact can delete things, such as glasses smashing
-				return //deletion should already be handled by on_thrownthing_qdel()
+	detach_throw()
+	// Bottles can shatter before hitby reads their throwforce. Keep the
+	// throw data until impact returns, then finish cleanup here.
+	UnregisterSignal(thrownthing, COMSIG_QDELETING)
+	if(!hit || target)
+		thrownthing.throw_impact(target ? target : get_turf(thrownthing), src)
 
-	if(target)
-		thrownthing.throw_impact(target, src)
-		if(QDELETED(thrownthing)) //throw_impact can delete things, such as glasses smashing
-			return //deletion should already be handled by on_thrownthing_qdel()
-
-	if (callback)
+	if(callback && !QDELETED(thrownthing))
 		callback.Invoke()
 
-	if(extra)
-		thrownthing.throw_at(get_step(thrownthing, thrownthing.dir), 1, 1, thrownthing, spin = FALSE)
+	if(extra && !QDELETED(thrownthing) && !thrownthing.throwing)
+		thrownthing.throw_at(get_step(thrownthing, thrownthing.dir), 1, 1, ismob(thrownthing) ? thrownthing : null, spin = FALSE)
 
-	if(!thrownthing.zfalling) // I don't think you can zfall while thrown but hey, just in case.
+	if(!QDELETED(thrownthing) && !thrownthing.throwing && !thrownthing.zfalling)
 		var/turf/T = get_turf(thrownthing)
 		if(T)
 			T.zFall(thrownthing)

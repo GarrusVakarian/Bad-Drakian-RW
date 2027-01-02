@@ -21383,9 +21383,9 @@
 /area/rogue/indoors/shelter/bog)
 "jxe" = (
 /obj/structure/mineral_door/wood/fancywood{
-	name = "Bedchambers";
+	name = "Baron's Bedchambers";
 	locked = 1;
-	lockid = "BaronManor"
+	lockid = "BaronBedchambers"
 	},
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/manor/rockhill)
@@ -26263,7 +26263,6 @@
 /obj/item/storage/keyring,
 /obj/item/roguekey/baron,
 /obj/item/roguekey/baronprince,
-/obj/item/roguekey/baronprince,
 /turf/open/floor/rogue/ruinedwood/herringbone_clear,
 /area/rogue/indoors/town/manor/rockhill)
 "lLn" = (
@@ -30683,7 +30682,7 @@
 	pixel_y = 2
 	},
 /obj/item/roguekey/baron,
-/obj/item/roguekey/baron,
+/obj/item/roguekey/baron_chambers,
 /obj/item/roguekey/baronguest,
 /obj/item/roguekey/baronguest,
 /turf/open/floor/carpet/inn,
@@ -38866,7 +38865,7 @@
 /obj/structure/mineral_door/wood/fancywood{
 	name = "Heir's Room";
 	locked = 1;
-	lockid = "BaronManorGuest"
+	lockid = "BaronHeirRoom"
 	},
 /turf/open/floor/rogue/ruinedwood,
 /area/rogue/indoors/town/manor/rockhill)
@@ -54423,8 +54422,6 @@
 /obj/item/storage/keyring/baronretainer,
 /obj/item/storage/keyring/baronretainer,
 /obj/item/storage/backpack/rogue/satchel,
-/obj/item/roguekey/baronprince,
-/obj/item/roguekey/baronprince,
 /turf/open/floor/rogue/ruinedwood/herringbone,
 /area/rogue/indoors/town/manor/rockhill)
 "yhx" = (

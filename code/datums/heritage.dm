@@ -827,7 +827,7 @@ GLOBAL_LIST_INIT(name_titles, list("Ser", "Dame", "Sister", "Brother", "Prelate"
 	set category = "IC"
 	if(spouse_mob)
 		var/role = spouse_mob.mind?.assigned_role
-		var/title = role
+		var/title = heir_display_label(role)
 		if(istype(role, /datum/job))
 			var/datum/job/J = role
 			title = J.get_informed_title(spouse_mob)

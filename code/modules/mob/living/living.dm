@@ -10,6 +10,7 @@
 	/// Diagnostic labels only. Never retain a killer, target or body part for the GC log.
 	var/tmp/gc_cleanup_path
 	var/tmp/gc_bodypart_count
+	var/tmp/gc_contract_context
 	var/contract_dust_scheduled = FALSE
 	var/zone_selector_hud_dirty = FALSE
 	var/pain_hud_dirty = FALSE
@@ -42,6 +43,8 @@
 	init_faith()
 
 /mob/living/Destroy()
+	if(contract_spawned && GLOB.world_qdel_log)
+		gc_contract_context = "[gc_contract_context] Teardown [contract_gc_snapshot()]"
 	cancel_disconnected_admin_alert()
 	surgeries = null
 	if(LAZYLEN(status_effects))
@@ -1493,6 +1496,15 @@
 /mob/living/proc/looks_dead()
 	return stat == DEAD || HAS_TRAIT(src, TRAIT_FAKEDEATH)
 
+/mob/living/proc/revival_blocked_by_dnr(mob/user)
+	if(!HAS_TRAIT(src, TRAIT_DNR))
+		return FALSE
+	if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
+		to_chat(user, span_danger("Their soul is bound to a profane dagger. The binds must be shattered first."))
+	else
+		to_chat(user, span_danger("None of the divine have them. Their only chance is spent. Where did they go?"))
+	return TRUE
+
 /mob/living/proc/check_revive(mob/living/user, bypass_foreign_brain_check = FALSE, allow_inactive_mind = FALSE)
 	if(src == user)
 		return FALSE
@@ -1504,11 +1516,7 @@
 	if(!mind.active && !allow_inactive_mind)
 		to_chat(user, span_warning("They are unresponsive to my attempts. For now."))
 		return FALSE
-	if(HAS_TRAIT_FROM(src, TRAIT_DNR, TRAIT_SOURCE_PROFANE_DAGGER))
-		to_chat(user, span_danger("Their soul is bound to a profane dagger. The binds must be shattered first."))
-		return FALSE
-	if(HAS_TRAIT(src, TRAIT_DNR))
-		to_chat(user, span_danger("None of the divine have them. Their only chance is spent. Where did they go?"))
+	if(revival_blocked_by_dnr(user))
 		return FALSE
 	if(HAS_TRAIT(src, TRAIT_NECRAS_VOW))
 		to_chat(user, span_warning("This one has pledged themselves whole to Necra. They are Hers."))
@@ -1555,6 +1563,9 @@
 	GLOB.dead_mob_list -= src
 	GLOB.alive_mob_list += src
 	stat = new_stat
+	if(ishuman(src))
+		remove_verb(src, /mob/proc/set_dnr)
+		REMOVE_TRAIT(src, TRAIT_DNR, TRAIT_SOURCE_POST_DEATH_DNR)
 	updatehealth() //then we check if the mob should wake up.
 	update_mobility()
 	update_sight()
@@ -3384,8 +3395,37 @@
 	SIGNAL_HANDLER
 	if(gibbed || contract_dust_scheduled) // already torn apart, or a timer is already pending
 		return
+	if(GLOB.world_qdel_log)
+		gc_contract_context = " Contract death [contract_gc_snapshot()]"
 	contract_dust_scheduled = TRUE
 	addtimer(CALLBACK(src, PROC_REF(dust_contract_corpse)), QUEST_MOB_DUST_DELAY)
+
+/// Sample only existing deletion listeners, without scanning the mob list or registering new signals.
+/mob/living/proc/contract_gc_pursuer()
+	var/listeners = LAZYACCESS(comp_lookup, COMSIG_QDELETING)
+	var/count = islist(listeners) ? length(listeners) : !!listeners
+	for(var/i in 1 to min(count, 16))
+		var/datum/listener = islist(listeners) ? listeners[i] : listeners
+		if(istype(listener, /mob/living/simple_animal/pet/familiar))
+			var/mob/living/simple_animal/pet/familiar/pet = listener
+			if(pet.companion_enemy == src)
+				return pet.type
+		else if(istype(listener, /mob/living/simple_animal/hostile))
+			var/mob/living/simple_animal/hostile/hunter = listener
+			if(hunter.target == src)
+				return hunter.type
+	return count > 16 ? "sample truncated" : "none found"
+
+/// Keep only text through the GC wait.
+/mob/living/proc/contract_gc_snapshot()
+	var/atom/quarry
+	if(ishuman(src))
+		var/mob/living/carbon/human/human = src
+		quarry = human.target
+	else if(istype(src, /mob/living/simple_animal/hostile))
+		var/mob/living/simple_animal/hostile/animal = src
+		quarry = animal.target
+	return "at [world.time] ds: target=[quarry?.type || "none"], pursuer sample=[contract_gc_pursuer()], enemies=[length(enemies)], watchers=[length(observers)], orbiters=[length(orbiters?.orbiters)], UIs=[length(open_uis)], pulled by=[pulledby?.type || "none"], pulling=[pulling?.type || "none"], buckled=[!!buckled]."
 
 /mob/living/proc/dust_contract_corpse()
 	contract_dust_scheduled = FALSE
