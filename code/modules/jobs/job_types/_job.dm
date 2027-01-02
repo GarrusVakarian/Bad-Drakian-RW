@@ -272,7 +272,8 @@
 		var/used_title = display_title || title
 		if((H.pronouns == SHE_HER || H.pronouns == THEY_THEM_F) && f_title)
 			used_title = f_title
-		scom_announce("[H.real_name] the [used_title] arrives from Kingsfield.")
+		var/arrival_name = is_baronial_heir(title) ? "The Honourable [H.real_name]" : H.real_name
+		scom_announce("[arrival_name] the [used_title] arrives from Kingsfield.")
 
 	if(give_bank_account)
 		if(give_bank_account > 1)
@@ -483,7 +484,7 @@
 				else
 					dat += "[subclass.total_slots_occupied] / [subclass.maximum_possible_slots]"
 				dat += "</b><br>"
-		var/datum/browser/popup = new(usr, "subclassslots", "<div style='text-align: center'>[title]</div>", nwidth = 200, nheight = 300)
+		var/datum/browser/popup = new(usr, "subclassslots", "<div style='text-align: center'>[heir_display_label(title)]</div>", nwidth = 200, nheight = 300)
 		popup.set_content(dat.Join())
 		popup.open(FALSE)
 		if(winexists(usr, "subclassslots"))

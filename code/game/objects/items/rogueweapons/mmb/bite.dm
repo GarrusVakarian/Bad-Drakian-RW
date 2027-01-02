@@ -48,7 +48,7 @@
 	user.changeNext_move(clickcd)
 	if(!istype(target, /turf/open/water) || !user.is_gnoll_stalking())
 		user.break_invisibility()
-	if(iscarbon(target) && ishuman(user) && istype(user.rmb_intent, /datum/rmb_intent/weak) && !HAS_TRAIT(user, TRAIT_STRONGBITE))
+	if(iscarbon(target) && ishuman(user) && istype(user.rmb_intent, /datum/rmb_intent/weak) && (!user.cmode || !HAS_TRAIT(user, TRAIT_STRONGBITE)))
 		var/mob/living/carbon/victim = target
 		var/mob/living/carbon/human/biter = user
 		if(!biter.can_bite())
@@ -393,7 +393,8 @@
 	log_combat(user, C, "limb chewed [sublimb_grabbed] ")
 
 /mob/living/carbon/human/proc/inject_bite_venom(mob/living/carbon/target)
-	if(HAS_TRAIT_FROM(src, TRAIT_VENOMOUS, TRAIT_VIRTUE) && (target.client || target.mind?.key) && !target.client?.prefs?.venomous_bites)
+	var/requires_consent = bite_venom != /datum/reagent/lam_venom || HAS_TRAIT_FROM(src, TRAIT_VENOMOUS, TRAIT_VIRTUE)
+	if(requires_consent && (target.client || target.mind?.key) && !target.client?.prefs?.venomous_bites)
 		to_chat(src, span_warning("My venom has no effect on them."))
 		return FALSE
 	if(bite_venom == /datum/reagent/consumable/ethanol/beer/emberwine)

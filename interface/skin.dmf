@@ -45,8 +45,9 @@ window "mainwindow"
 		anchor2 = -1,-1
 		is-visible = false
 		saved-params = ""
-	elem "vote_popup"
-		type = BROWSER
+	elem "vote_dock"
+		type = CHILD
+		left = "vote_pane"
 		pos = 120,0
 		size = 400x500
 		anchor1 = 50,50
@@ -62,6 +63,39 @@ window "mainwindow"
 		anchor2 = -1,-1
 		is-visible = false
 		saved-params = ""
+
+window "vote_pane"
+	elem "vote_pane"
+		type = MAIN
+		size = 400x500
+		is-pane = true
+	elem "vote_popup"
+		type = BROWSER
+		pos = 0,0
+		size = 400x500
+		anchor1 = 0,0
+		anchor2 = 100,100
+		is-visible = false
+		saved-params = ""
+
+window "vote_window"
+	elem "vote_window"
+		type = MAIN
+		title = "Vote"
+		size = 400x500
+		is-visible = false
+		saved-params = ""
+		titlebar = false
+		statusbar = false
+		can-resize = false
+		can-minimize = false
+		on-close = "uiclose vote_popup"
+	elem "vote_float"
+		type = CHILD
+		pos = 0,0
+		size = 400x500
+		anchor1 = 0,0
+		anchor2 = 100,100
 
 window "mapwindow"
 	elem "mapwindow"

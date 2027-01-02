@@ -143,7 +143,7 @@
 	var/mob/living/carbon/M = owner
 	new /obj/effect/temp_visual/heal(get_turf(owner), "#cd2be2")
 
-	if(M.stat != DEAD)
+	if(M.stat != DEAD || HAS_TRAIT(M, TRAIT_DNR))
 		M.remove_status_effect(src)
 		return
 

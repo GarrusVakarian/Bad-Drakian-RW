@@ -415,6 +415,9 @@
 		firstbump = src
 	if(firstbump)
 		mover.Bump(firstbump)
+		// An impact can delete even an unstoppable projectile.
+		if(QDELETED(mover))
+			return FALSE
 		return CHECK_BITFIELD(mover.movement_type, UNSTOPPABLE)
 	return TRUE
 

@@ -649,6 +649,9 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 	I.pixel_y += indicator_offset[2]
 	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flick_overlay), I, speech_bubble_recipients, 30)
 
+	if(suppress_speech_barks)
+		return
+
 	var/datum/bark/second_bark
 	if(bark_settings)
 		second_bark = GLOB.bark_list[bark_settings["id"]]
