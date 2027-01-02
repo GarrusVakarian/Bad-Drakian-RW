@@ -78,23 +78,47 @@
 /obj/structure/CanAStarPass(ID, to_dir, requester)
 	. = climbable || ..()
 
-/// An overloaded network retains its configured speed even while the gears are stopped.
-/obj/structure/proc/rotation_rpm_notice()
-	if(rotation_network?.overstressed)
-		return span_warning("RPM: 0 (network overstressed)")
-	return span_notice("RPM: [rotations_per_minute || 0]")
+/// Read cached values only. Stopped machines retain their load on an overstressed network.
+/obj/structure/proc/append_rotation_examine(list/lines, required_rpm, use_stored_rpm = FALSE)
+	var/overloaded = rotation_network?.overstressed
+	var/rpm = (use_stored_rpm || (rotation_network && !overloaded)) ? (rotations_per_minute || 0) : 0
+	var/rpm_text = "RPM: [rpm]"
+	if(required_rpm)
+		rpm_text += " / [required_rpm] required"
+	if(overloaded)
+		lines += span_danger("[rpm_text] — Network overstressed")
+	else if(required_rpm && rpm < required_rpm)
+		lines += span_danger("[rpm_text] — Insufficient power")
+	else
+		lines += span_notice(rpm_text)
+	if(stress_generator)
+		lines += span_notice("Stress capacity: [rotation_network ? (last_stress_generation || 0) : 0]")
+	else if(!isnull(stress_use) || !isnull(required_rpm) || use_stored_rpm)
+		lines += span_notice("Stress usage: [rotation_network ? (last_stress_added || 0) : 0]")
 
-/obj/structure/rotation_piece/cog/examine(mob/user)
+/obj/structure/rotation_piece/examine(mob/user)
 	. = ..()
-	. += rotation_rpm_notice()
+	append_rotation_examine(.)
 
 /obj/structure/gearbox/examine(mob/user)
 	. = ..()
-	. += rotation_rpm_notice()
+	append_rotation_examine(.)
 
 /obj/structure/vertical_gearbox/examine(mob/user)
 	. = ..()
-	. += rotation_rpm_notice()
+	append_rotation_examine(.)
+
+/obj/structure/windmill/examine(mob/user)
+	. = ..()
+	append_rotation_examine(.)
+
+/obj/structure/waterwheel/examine(mob/user)
+	. = ..()
+	append_rotation_examine(.)
+
+/obj/structure/infernalengine/examine(mob/user)
+	. = ..()
+	append_rotation_examine(.)
 
 /obj/structure/return_rotation_chat(atom/movable/screen/movable/mouseover/mouseover)
 	if(!rotation_network)

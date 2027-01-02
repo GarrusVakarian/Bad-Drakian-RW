@@ -82,6 +82,10 @@
 
 /obj/structure/autosmither/examine(mob/user)
 	. = ..()
+	var/datum/anvil_recipe/recipe = current || first_queued_recipe()
+	var/required_rpm = recipe ? recipe.rotations_required : /datum/anvil_recipe::rotations_required
+	append_rotation_examine(., required_rpm)
+
 	var/next_step
 	if(!working)
 		next_step = pre_start_list[length(step_list) + 1]
