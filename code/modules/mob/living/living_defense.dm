@@ -143,6 +143,9 @@
 	else
 		return 0
 
+/obj/item/proc/get_throw_armor_penetration()
+	return armor_penetration
+
 /mob/living/hitby(atom/movable/AM, skipcatch, hitpush = TRUE, blocked = FALSE, datum/thrownthing/throwingdatum, damage_flag = "blunt")
 	if(istype(AM, /obj/item))
 		var/obj/item/I = AM
@@ -153,7 +156,7 @@
 		if(SEND_SIGNAL(src, COMSIG_LIVING_IMPACT_ZONE, I, zone) & COMPONENT_CANCEL_THROW)
 			return FALSE
 		if(!blocked)
-			var/ap = (damage_flag == "blunt") ? BLUNT_DEFAULT_PENFACTOR : I.armor_penetration 
+			var/ap = (damage_flag == "blunt") ? BLUNT_DEFAULT_PENFACTOR : I.get_throw_armor_penetration()
 			var/armor = run_armor_check(zone, damage_flag, "", "", armor_penetration = ap, damage = effective_throwforce, used_weapon = I)
 			next_attack_msg.Cut()
 			var/nodmg = FALSE
