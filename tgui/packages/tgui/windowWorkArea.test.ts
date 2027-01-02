@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import {
   embeddedPanelPlacement,
-  embeddedPanelPosition,
+  embeddedPanelLayout,
   fitWindowToWorkArea,
   popupWindowSize,
   readWorkArea,
@@ -36,6 +36,27 @@ describe('embedded panel placement', () => {
 
 describe('embedded panel dragging', () => {
   const panel: WindowBounds = { pos: [1133, 215], size: [520, 650] };
+  const embeddedPanelPosition = (
+    bounds: WindowBounds,
+    size: WindowBounds['size'],
+    delta?: WindowBounds['pos'],
+    ratio?: number,
+  ) => embeddedPanelLayout(bounds, { pos: [0, 0], size }, delta, ratio).dock;
+
+  test('projects the dragged dock onto the game monitor, including negative coordinates', () => {
+    const game: WindowBounds = { pos: [-1920, 50], size: [1920, 1080] };
+    const moved = embeddedPanelLayout(panel, game, [-81, 40], 1.25);
+    expect(moved.dock.pos).toBe('1032,265');
+    expect(moved.popup).toEqual({ pos: '-888,315', size: '520x650' });
+  });
+
+  test('fits the popup above chat after moving and shrinking the game', () => {
+    const game: WindowBounds = { pos: [200, 80], size: [480, 600] };
+    expect(embeddedPanelLayout(panel, game).popup).toEqual({
+      pos: '200,80',
+      size: '480x565',
+    });
+  });
 
   test('moves relative to the lobby placement at the current display scale', () => {
     expect(

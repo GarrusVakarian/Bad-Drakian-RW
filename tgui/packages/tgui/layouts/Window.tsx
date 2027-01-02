@@ -10,6 +10,7 @@ import {
   type ReactNode,
   useEffect,
   useLayoutEffect,
+  useRef,
   useState,
 } from 'react';
 import type { Box } from 'tgui-core/components';
@@ -28,18 +29,22 @@ import {
 import { useDebug } from '../debug/hooks';
 import {
   dragStartHandler,
+  type EmbeddedHosts,
+  readGameBounds,
   readWindowBounds,
   recallWindowGeometry,
   resizeStartHandler,
   setWindowKey,
   startEmbeddedDrag,
+  syncEmbeddedPopup,
   watchPopupWorkArea,
 } from '../drag';
 import { createLogger } from '../logging';
 import {
   embeddedPanelHeight,
+  embeddedPanelLayout,
   embeddedPanelPlacement,
-  embeddedPanelPosition,
+  type WindowBounds,
 } from '../windowWorkArea';
 import { Layout } from './Layout';
 import { TitleBar } from './TitleBar';
@@ -53,6 +58,8 @@ type Props = Partial<{
   fitWorkArea: boolean;
   /** Window to avoid when fitting a native popup or placing an embedded panel. */
   besideWindow: string;
+  embeddedHosts: EmbeddedHosts;
+  embeddedRefresh: number;
   height: number;
   onBeforeClose: () => void;
   theme: string;
@@ -66,6 +73,8 @@ export const Window = (props: Props) => {
     canClose = true,
     fitWorkArea,
     besideWindow,
+    embeddedHosts,
+    embeddedRefresh,
     theme,
     title,
     children,
@@ -89,69 +98,106 @@ export const Window = (props: Props) => {
   }, []);
 
   const { scale, embedded } = config.window;
+  const lastPlacement = useRef<
+    | {
+        game: WindowBounds;
+        width?: number;
+        height?: number;
+        scale?: BooleanLike;
+        besideWindow?: string;
+      }
+    | undefined
+  >(undefined);
+
+  useEffect(() => {
+    if (!embedded || suspended || !isReadyToRender) return;
+    let active = true;
+    const previous = lastPlacement.current;
+    if (
+      previous &&
+      embeddedHosts &&
+      previous.width === width &&
+      previous.height === height &&
+      previous.scale === scale &&
+      previous.besideWindow === besideWindow
+    ) {
+      syncEmbeddedPopup(embeddedHosts, previous.game, () => active).then(
+        (game) => {
+          if (active && game) previous.game = game;
+        },
+      );
+    } else {
+      Byond.winset(Byond.windowId, { 'is-visible': true });
+      Promise.all([
+        readGameBounds(),
+        besideWindow ? readWindowBounds(besideWindow) : undefined,
+      ]).then(([game, anchor]) => {
+        if (!active || !game) return;
+        const dock = embeddedHosts?.dock ?? Byond.windowId;
+        const [gameWidth, gameHeight] = game.size;
+        const ratio = scale ? window.devicePixelRatio || 1 : 1;
+        let panelWidth = Math.min(
+          gameWidth,
+          Math.round((width || DEFAULT_SIZE[0]) * ratio),
+        );
+        const availableHeight = embeddedPanelHeight(gameHeight);
+        const panelHeight = Math.min(
+          availableHeight,
+          Math.round((height || DEFAULT_SIZE[1]) * ratio),
+        );
+        let left = Math.floor((gameWidth - panelWidth) / 2);
+        if (anchor) {
+          const placement = embeddedPanelPlacement(
+            gameWidth,
+            panelWidth,
+            Math.round(DEFAULT_SIZE[0] * ratio),
+            anchor.pos[0] - game.pos[0],
+            anchor.size[0],
+          );
+          left = placement.left;
+          panelWidth = placement.width;
+        }
+        const top = Math.min(
+          Math.floor((gameHeight - panelHeight) / 2),
+          availableHeight - panelHeight,
+        );
+        const placement = embeddedPanelLayout(
+          { pos: [left, top], size: [panelWidth, panelHeight] },
+          game,
+        );
+        Byond.winset(dock, { ...placement.dock, size: placement.popup.size });
+        if (embeddedHosts) {
+          Byond.winset(embeddedHosts.popup, placement.popup);
+          if (!previous) {
+            Byond.command(
+              `.winset "input.focus=true ? ${dock}.is-visible=true : ${embeddedHosts.float}"`,
+            );
+          }
+          lastPlacement.current = { game, width, height, scale, besideWindow };
+        }
+      });
+    }
+    return () => {
+      active = false;
+    };
+  }, [
+    embedded,
+    suspended,
+    isReadyToRender,
+    embeddedHosts,
+    embeddedRefresh,
+    width,
+    height,
+    scale,
+    besideWindow,
+  ]);
+
   const waitForGeometry = waitsForWindowGeometry(config.interface?.name);
   const gallerySession = waitForGeometry ? windowSession : undefined;
   const galleryKey = waitForGeometry ? config.window.key : undefined;
 
   useEffect(() => {
-    if (!suspended && isReadyToRender) {
-      if (embedded) {
-        // Skin controls use coordinates relative to the game, not the desktop.
-        Byond.winset(Byond.windowId, { 'is-visible': true });
-        let mounted = true;
-        const gameSize = Byond.winget('mainwindow', 'inner-size');
-        Promise.all([
-          gameSize.catch(() => undefined),
-          besideWindow ? readWindowBounds(besideWindow) : undefined,
-          besideWindow
-            ? Byond.winget(Byond.windowId, 'pos').catch(() => undefined)
-            : undefined,
-        ]).then(([bounds, anchor, panelPos]) => {
-          if (!mounted || !(bounds?.x > 0 && bounds?.y > 0)) {
-            return;
-          }
-          const ratio = scale ? window.devicePixelRatio || 1 : 1;
-          let panelWidth = Math.min(
-            bounds.x,
-            Math.round((width || DEFAULT_SIZE[0]) * ratio),
-          );
-          const availableHeight = embeddedPanelHeight(bounds.y);
-          const panelHeight = Math.min(
-            availableHeight,
-            Math.round((height || DEFAULT_SIZE[1]) * ratio),
-          );
-          let left = Math.floor((bounds.x - panelWidth) / 2);
-          if (anchor && Number.isFinite(panelPos?.x)) {
-            // Maximized windows report their restored pos. Use the browser's actual screen position.
-            const gameLeft =
-              Math.round(window.screenLeft * (window.devicePixelRatio || 1)) -
-              panelPos.x;
-            const placement = embeddedPanelPlacement(
-              bounds.x,
-              panelWidth,
-              Math.round(DEFAULT_SIZE[0] * ratio),
-              anchor.pos[0] - gameLeft,
-              anchor.size[0],
-            );
-            left = placement.left;
-            panelWidth = placement.width;
-          }
-          const top = Math.min(
-            Math.floor((bounds.y - panelHeight) / 2),
-            availableHeight - panelHeight,
-          );
-          Byond.winset(Byond.windowId, {
-            size: `${panelWidth}x${panelHeight}`,
-            ...embeddedPanelPosition(
-              { pos: [left, top], size: [panelWidth, panelHeight] },
-              [bounds.x, bounds.y],
-            ),
-          });
-        });
-        return () => {
-          mounted = false;
-        };
-      }
+    if (!embedded && !suspended && isReadyToRender) {
       Byond.winset(Byond.windowId, {
         'can-close': Boolean(canClose),
       });
@@ -250,7 +296,10 @@ export const Window = (props: Props) => {
         fancy={fancy}
         dragHandlers={
           embedded
-            ? { onPointerDown: startEmbeddedDrag }
+            ? {
+                onPointerDown: (event) =>
+                  startEmbeddedDrag(event, embeddedHosts),
+              }
             : { onMouseDown: dragStartHandler }
         }
         onClose={() => {

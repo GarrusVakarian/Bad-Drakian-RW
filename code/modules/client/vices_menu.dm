@@ -4,18 +4,22 @@
 /datum/preferences/proc/has_natural_armor_virtue()
 	return istype(virtue, /datum/virtue/combat/tough_hide) || (statpack?.name == "Virtuous" && istype(virtuetwo, /datum/virtue/combat/tough_hide))
 
-/// Old/edited presets must not grant or charge for both hypnosis alternatives.
-/// Preserve the first selected variant and leave every unrelated quirk alone.
-/datum/preferences/proc/normalize_hypnotic_quirks()
+/// Keep the first hypnosis variant and prefer existing size bonuses over an invalid Small Frame pick.
+/datum/preferences/proc/normalize_selected_quirks()
 	if(!length(quirks))
 		return
 	var/found = FALSE
+	var/small_frame = FALSE
 	var/list/normalized = list()
 	for(var/datum/quirk/quirk in quirks)
 		if(istype(quirk, /datum/quirk/hypnotic_gaze))
 			if(found)
 				continue
 			found = TRUE
+		else if(istype(quirk, /datum/quirk/smallframe))
+			if(small_frame || istype(pref_species, /datum/species/seelie) || has_quirk(/datum/quirk/largeframe) || check_quirk_virtue_conflict(quirk.type))
+				continue
+			small_frame = TRUE
 		normalized += quirk
 	quirks = normalized
 
@@ -173,7 +177,7 @@
 		if(show_message && user)
 			to_chat(user, span_warning("Your selected virtues already grant Resident."))
 		return TRUE
-	for(var/datum/virtue/virt in list(virtue, virtuetwo, virtue_background))
+	for(var/datum/virtue/virt in list(virtue, statpack?.name == "Virtuous" ? virtuetwo : null, virtue_background))
 		if(virt && quirk_type != /datum/quirk/resident && check_pick_virtue_conflict(quirk_type, virt.type, show_message, user))
 			return TRUE
 	return FALSE
@@ -445,7 +449,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	var/list/quirks_snapshot = snapshot["quirks"]
 	quirks = quirks_snapshot ? quirks_snapshot.Copy() : list()
 	second_voice_bark = sanitize_second_voice_bark(snapshot["second_voice_bark"])
-	normalize_hypnotic_quirks()
+	normalize_selected_quirks()
 	virgin_attraction = sanitize_virgin_attraction(snapshot["virgin_attraction"])
 	assassin_mark_type = sanitize_assassin_mark_type(snapshot["assassin_mark_type"])
 	gnoll_tracking_unwarned = snapshot["gnoll_tracking_unwarned"] == TRUE
@@ -676,7 +680,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 	if(islist(quirks_preset))
 		for(var/quirk_type in quirks_preset)
 			add_saved_quirk(string_to_typepath(quirk_type))
-	normalize_hypnotic_quirks()
+	normalize_selected_quirks()
 
 	var/vice1_type = string_to_typepath(preset["vice1"])
 	if(vice1_type && ispath(vice1_type, /datum/charflaw))
@@ -912,6 +916,12 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 /datum/preferences/proc/owns_customization(mob/user)
 	return user?.client && user.client.prefs == src
+
+/datum/preferences/proc/has_innate_venom()
+	return TRAIT_VENOMOUS in pref_species.inherent_traits
+
+/datum/preferences/proc/can_configure_bite_venom()
+	return has_innate_venom() || has_quirk(/datum/quirk/venomous_bite)
 
 /datum/preferences/proc/customization_allows_statpack(statpack_type)
 	return !customization_traits_only && ispath(statpack_type, /datum/statpack)
@@ -1433,6 +1443,21 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			html += "<a class='btn btn-clear' href='byond://?src=\ref[src];virtue_action=clear_background'>Clear Background</a>"
 
 		html += {"
+				</div>
+			</div>"}
+
+	if(has_innate_venom())
+		html += {"
+			<div class="statpack-section">
+				<h2>Racial Abilities</h2>
+				<div class="statpack-current">
+					<div class="statpack-name">Venomous Bite (Inherent)</div>
+					<div class="statpack-stats"><b>Venom:</b> [html_encode(bite_venom_choice)]</div>
+					<div class="statpack-desc">Choose your venom for free. The Venomous Bite quirk shares this choice and carries it into Beast Form and Lesser Shapeshift.</div>
+					<div class="statpack-stats">Other players must enable Venomous Bites for any venom except Lamia Venom. With the quirk, all venoms require permission.</div>
+					<div class="actions">
+						<a class="btn btn-customize" href="byond://?src=\ref[src];bite_venom_action=configure">Configure Venom</a>
+					</div>
 				</div>
 			</div>"}
 
@@ -2110,6 +2135,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
+				if(istype(selected, /datum/virtue/size/giant) && check_virtue_quirk_conflict(selected.type, TRUE, usr))
+					return
 				if(virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type, TRUE, usr))
 					return
 				if(length(selected.get_fitted_prosthetics()) && (!selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtuetwo && check_pick_virtue_conflict(selected.type, virtuetwo.type))))
@@ -2166,6 +2193,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 
 			if(choice)
 				var/datum/virtue/selected = virtues_available[choice]
+				if(istype(selected, /datum/virtue/size/giant) && check_virtue_quirk_conflict(selected.type, TRUE, usr))
+					return
 				if(virtue && check_pick_virtue_conflict(selected.type, virtue.type, TRUE, usr))
 					return
 				if(length(selected.get_fitted_prosthetics()) && (statpack.name != "Virtuous" || !selected.prosthetics_fit_preferences(src) || check_pick_vice_conflict(selected.type) || check_virtue_quirk_conflict(selected.type) || (virtue && check_pick_virtue_conflict(selected.type, virtue.type))))
@@ -2297,6 +2326,9 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 				if(!owns_customization(quirk_editor) || default_slot != quirk_editing_slot)
 					return
 				var/datum/quirk/selected = quirks_available[choice]
+				if(istype(selected, /datum/quirk/smallframe) || istype(selected, /datum/quirk/largeframe))
+					if(has_quirk(selected.type) || (selected.type in pref_species.restricted_quirks) || check_quirk_virtue_conflict(selected.type, TRUE, usr) || check_pick_quirk_conflict(selected.type, TRUE, usr))
+						return
 				if(length(selected.fitted_prosthetics))
 					if(QDELETED(quirk_editor) || !parent || quirk_editor.client != parent || default_slot != quirk_editing_slot || has_quirk(selected.type))
 						return
@@ -2396,9 +2428,8 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 		return
 
 	if(href_list["bite_venom_action"] == "configure")
-		var/quirk_type = /datum/quirk/venomous_bite
 		var/mob/editor = usr
-		if(!owns_customization(editor) || !has_quirk(quirk_type))
+		if(!owns_customization(editor) || !can_configure_bite_venom())
 			return
 		var/editing_slot = default_slot
 		var/previous_choice = bite_venom_choice
@@ -2409,7 +2440,7 @@ GLOBAL_LIST_EMPTY(cached_loadout_icons)
 			"Sleep Venom" = list("description" = "Zizo's Bane makes the target drowsy before putting them to sleep for 20 seconds. If they are in combat mode when first dosed, it only slows them."),
 		)
 		var/choice = tgui_input_list(editor, "Choose the venom your bite delivers.", "Venomous Bite", GLOB.bite_venom_types, previous_choice, strict_modern = TRUE, option_details = details, window_width = 800, window_height = 480)
-		if(!(choice in GLOB.bite_venom_types) || QDELETED(editor) || !owns_customization(editor) || default_slot != editing_slot || !has_quirk(quirk_type) || bite_venom_choice != previous_choice || choice == previous_choice)
+		if(!(choice in GLOB.bite_venom_types) || QDELETED(editor) || !owns_customization(editor) || default_slot != editing_slot || !can_configure_bite_venom() || bite_venom_choice != previous_choice || choice == previous_choice)
 			return
 		save_to_history()
 		bite_venom_choice = choice

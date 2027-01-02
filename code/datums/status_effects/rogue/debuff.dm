@@ -1115,7 +1115,8 @@
 	owner.movement_type &= ~FLYING
 	if(isturf(owner.loc))
 		var/turf/landing = owner.loc
-		landing.zFall(owner)
+		if(!landing.zFall(owner))
+			owner.check_ground_traps()
 	if(isopenturf(owner.loc))
 		owner.update_turf_movespeed(owner.loc)
 
@@ -1235,6 +1236,8 @@
 	if(!isnull(buckled_rider))
 		buckled_rider.movement_type &= ~FLYING
 	buckled_mob = null
+	if(harpy.loc == tile_under_harpy)
+		harpy.check_ground_traps()
 
 /atom/movable/screen/alert/status_effect/debuff/harpy_flight
 	name = "Flying..."
@@ -1301,10 +1304,8 @@
 	var/mob/living/unbuckling_mob = buckled_mob?.resolve()
 	if(!unbuckling_mob || unbuckling_mob != M)
 		return
-	unbuckling_mob.movement_type &= ~FLYING
-	var/turf/tile_under_rider = get_turf(unbuckling_mob)
-	tile_under_rider.zFall(unbuckling_mob)
 	buckled_mob = null
+	unbuckling_mob.end_passenger_flight()
 
 /datum/status_effect/debuff/harpy_flight/proc/remove_signals()
 	UnregisterSignal(owner, list(
@@ -1348,9 +1349,19 @@
 	if(passenger.pulledby)
 		harpy = passenger.pulledby
 		harpy.stop_pulling()
-	var/turf/tile_under_passenger = passenger.loc
-	passenger.movement_type &= ~FLYING
-	tile_under_passenger.zFall(passenger)
+	// A flying carrier owns the landing until the rider actually unbuckles.
+	var/mob/living/carrier = passenger.buckled
+	if(!istype(carrier) || !carrier.has_status_effect(/datum/status_effect/debuff/harpy_flight))
+		passenger.end_passenger_flight()
+
+/// A passenger may be released both by unbuckling and by losing their carry effect.
+/mob/living/proc/end_passenger_flight()
+	if(!(movement_type & FLYING))
+		return
+	movement_type &= ~FLYING
+	var/turf/below = get_turf(src)
+	if(below && !below.zFall(src) && !buckled)
+		check_ground_traps()
 
 /atom/movable/screen/alert/status_effect/debuff/harpy_passenger
 	name = "Being carried..."

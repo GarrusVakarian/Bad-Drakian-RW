@@ -67,7 +67,7 @@
 	var/static/list/organ_categories = list(
 		"antennae" = ORGAN_SLOT_ANTENNAS, "back feature" = ORGAN_SLOT_BACK_FEATURE,
 		"breasts" = ORGAN_SLOT_BREASTS, "ears" = ORGAN_SLOT_EARS, "frills" = ORGAN_SLOT_FRILLS,
-		"head feature" = ORGAN_SLOT_HEAD_FEATURE, "horns" = ORGAN_SLOT_HORNS,
+		"horns" = ORGAN_SLOT_HORNS,
 		"neck feature" = ORGAN_SLOT_NECK_FEATURE, "penis" = ORGAN_SLOT_PENIS,
 		"snout" = ORGAN_SLOT_SNOUT, "tail" = ORGAN_SLOT_TAIL, "tail feature" = ORGAN_SLOT_TAIL_FEATURE,
 		"testicles" = ORGAN_SLOT_TESTICLES, "vagina" = ORGAN_SLOT_VAGINA, "wings" = ORGAN_SLOT_WINGS,
@@ -896,31 +896,31 @@
 					continue
 				var/datum/descriptor_choice/choice = DESCRIPTOR_CHOICE(choice_type)
 				descriptor_categories[choice.name] = choice_type
-			
+
 			var/chosen_category = input(H, "Which descriptor category?", "Descriptor Category") as null|anything in descriptor_categories
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(!chosen_category)
 				return
-			
+
 			var/datum/descriptor_choice/chosen_choice = DESCRIPTOR_CHOICE(descriptor_categories[chosen_category])
 			if(!chosen_choice)
 				return
-			
+
 			// Build list of available descriptors in this category
 			var/list/descriptor_options = list()
 			for(var/desc_type in chosen_choice.descriptors)
 				var/datum/mob_descriptor/desc = MOB_DESCRIPTOR(desc_type)
 				descriptor_options[desc.name] = desc_type
-			
+
 			var/chosen_descriptor_name = input(H, "Choose your [chosen_category]", "[chosen_category] Selection") as null|anything in descriptor_options
 			if(QDELETED(session) || !session.is_valid(H))
 				return
 			if(!chosen_descriptor_name)
 				return
-			
+
 			var/new_descriptor_type = descriptor_options[chosen_descriptor_name]
-			
+
 			set_mirror_descriptor(H, new_descriptor_type)
 			to_chat(H, span_notice("Your [chosen_category] has been changed to [chosen_descriptor_name]."))
 

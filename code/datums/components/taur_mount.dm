@@ -3,21 +3,25 @@
 	var/mob/living/carbon/rider
 	var/mob/living/carbon/underbelly_captive
 	var/obj/item/rope/underbelly_restraint
+	var/turf/underbelly_travel_destination
 	var/walk_sound_cooldown = 0
 	var/walk_verb_cooldown = 0
+
+/mob/living/carbon/human/proc/can_carry_underbelly()
+	return get_taur_tail() || istype(dna?.species, /datum/species/dragon)
 
 /datum/component/taur_mount/Initialize()
 	if(!ishuman(parent))
 		return COMPONENT_INCOMPATIBLE
 	var/mob/living/carbon/human/H = parent
-	if(!H.get_taur_tail())
+	if(!H.can_carry_underbelly())
 		return COMPONENT_INCOMPATIBLE
 
-	H.buckle_lying = -1
 	RegisterSignal(parent, COMSIG_MOVABLE_MOVED, PROC_REF(on_taur_moved))
 	RegisterSignal(parent, COMSIG_MOVABLE_UNBUCKLE, PROC_REF(on_taur_unbuckle))
 	RegisterSignal(parent, COMSIG_LIVING_DEATH, PROC_REF(on_taur_death))
-	RegisterSignal(parent, COMSIG_CLICK_ALT, PROC_REF(on_alt_click))
+	if(H.get_taur_tail())
+		RegisterSignal(parent, COMSIG_CLICK_ALT, PROC_REF(on_alt_click))
 
 /datum/component/taur_mount/Destroy()
 	if(underbelly_captive)
@@ -156,17 +160,30 @@
 		if(!do_after(user, 35, target = C))
 			return FALSE
 
+		if(QDELETED(src) || QDELETED(user) || QDELETED(H) || user.pulling != C || !user.is_holding(R) || !user.Adjacent(H))
+			return FALSE
+
+	if(QDELETED(H) || QDELETED(C) || QDELETED(R) || H.stat == DEAD || !H.can_carry_underbelly() || H.has_status_effect(/datum/status_effect/debuff/dragon_flight))
+		return FALSE
+	if(underbelly_captive || C.buckled || H.buckled || H.has_buckled_mobs())
+		return FALSE
+	if(C.loc != H.loc || !isturf(H.loc))
+		if(user)
+			to_chat(user, span_warning("[C] must be on the same tile as [H]."))
+		return FALSE
 	if(!H.buckle_mob(C, TRUE, TRUE, -1))
 		return FALSE
-	H.buckle_lying = -1
+	if(user && !user.temporarilyRemoveItemFromInventory(R))
+		H.unbuckle_mob(C, force = TRUE)
+		return FALSE
+
+	// Replace the piggyback positioning. The normal riding component won't receive unbuckle.
 	qdel(H.GetComponent(/datum/component/riding/human))
-
-	if(user)
-		user.dropItemToGround(R)
-
+	C.reset_offsets("riding")
 	R.forceMove(H)
 	underbelly_restraint = R
 	underbelly_captive = C
+	RegisterSignal(R, list(COMSIG_QDELETING, COMSIG_MOVABLE_MOVED), PROC_REF(on_restraint_removed))
 
 	// Restrain hands if not already restrained
 	if(!C.handcuffed)
@@ -188,6 +205,11 @@
 	update_taur_passengers()
 	return TRUE
 
+/datum/component/taur_mount/proc/on_restraint_removed(obj/item/rope/R)
+	SIGNAL_HANDLER
+	if(R == underbelly_restraint && (QDELETED(R) || R.loc != parent))
+		force_untie_underbelly()
+
 /datum/component/taur_mount/proc/untie_underbelly(mob/user)
 	var/mob/living/carbon/human/H = parent
 	if(!underbelly_captive)
@@ -196,6 +218,8 @@
 	if(user)
 		user.visible_message(span_notice("[user] starts untying [C] from under [H]'s belly..."), span_notice("I start untying [C] from under [H]'s belly..."))
 		if(!do_after(user, 25, target = C))
+			return FALSE
+		if(QDELETED(src) || QDELETED(user) || user.incapacitated() || user.restrained() || underbelly_captive != C || !user.Adjacent(H))
 			return FALSE
 	return force_untie_underbelly(user)
 
@@ -209,15 +233,18 @@
 	if(underbelly_restraint)
 		var/obj/item/rope/R = underbelly_restraint
 		underbelly_restraint = null
+		UnregisterSignal(R, list(COMSIG_QDELETING, COMSIG_MOVABLE_MOVED))
 		if(C.handcuffed == R)
 			C.handcuffed = null
 			C.update_handcuffed()
 		if(C.legcuffed == R)
 			C.set_legcuffed(null)
-		R.forceMove(get_turf(H))
-		if(user)
-			user.put_in_hands(R)
+		if(!QDELETED(R) && R.loc == H)
+			R.forceMove(get_turf(H))
+			if(user)
+				user.put_in_hands(R)
 
+	H.remove_movespeed_modifier(MOVESPEED_ID_HUMAN_CARRYING)
 	C.reset_offsets("taur_underbelly")
 	INVOKE_ASYNC(C, TYPE_PROC_REF(/mob/living, set_resting), FALSE, TRUE)
 	C.updating_glide_size = TRUE
@@ -241,14 +268,35 @@
 		underbelly_captive.layer = H.layer - 0.1
 		underbelly_captive.set_mob_offsets("taur_underbelly", _x = 0, _y = -10)
 
-/datum/component/taur_mount/proc/on_taur_moved(datum/source)
+// The carrier moves first. Only check for separation once its buckled riders have followed.
+/mob/living/carbon/human/travel_z_with_riders(turf/destination)
+	if(!has_buckled_mobs())
+		return ..()
+	var/datum/component/taur_mount/mount = GetComponent(/datum/component/taur_mount)
+	if(!mount?.underbelly_captive)
+		return ..()
+
+	var/turf/previous_destination = mount.underbelly_travel_destination
+	mount.underbelly_travel_destination = destination
+	. = ..()
+	if(QDELETED(mount))
+		return
+	mount.underbelly_travel_destination = previous_destination
+	if(mount.underbelly_captive && mount.underbelly_captive.loc != loc)
+		mount.force_untie_underbelly()
+
+/datum/component/taur_mount/proc/on_taur_moved(datum/source, atom/old_loc, direction, forced)
 	var/mob/living/carbon/human/H = parent
+	if(forced && underbelly_captive && underbelly_captive.loc != H.loc)
+		if(!underbelly_travel_destination || H.loc != underbelly_travel_destination || underbelly_captive.loc != old_loc)
+			force_untie_underbelly()
+			return
 	update_taur_passengers()
 
 	if(rider && (rider in H.buckled_mobs))
 		rider.set_glide_size(H.glide_size)
 	if(underbelly_captive && (underbelly_captive in H.buckled_mobs))
-		if(underbelly_restraint && underbelly_captive.handcuffed != underbelly_restraint)
+		if(!underbelly_restraint || underbelly_restraint.loc != H)
 			force_untie_underbelly()
 			return
 		underbelly_captive.set_glide_size(H.glide_size)
@@ -283,8 +331,7 @@
 	if(!user.Adjacent(H))
 		return
 	if(underbelly_captive)
-		INVOKE_ASYNC(src, PROC_REF(untie_underbelly), user)
-		return TRUE
+		return
 	if(saddle)
 		if(rider == user)
 			dismount_saddle(user)

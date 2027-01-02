@@ -53,6 +53,7 @@
 		)
 	inherent_traits = list(TRAIT_CRITICAL_WEAKNESS)
 	banned_traits = list(TRAIT_CRITICAL_RESISTANCE)
+	restricted_quirks = list(/datum/quirk/smallframe)
 	enflamed_icon = "widefire"
 	organs = list(
 		ORGAN_SLOT_BRAIN = /obj/item/organ/brain,

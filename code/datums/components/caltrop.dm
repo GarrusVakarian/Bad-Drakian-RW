@@ -43,7 +43,7 @@
 		if(!(flags & CALTROP_BYPASS_SHOES) && (H.shoes || feetCover))
 			return
 
-		if((H.movement_type & FLYING) || H.buckled)
+		if(H.above_ground_traps() || H.buckled)
 			return
 
 		var/damage = rand(min_damage, max_damage)

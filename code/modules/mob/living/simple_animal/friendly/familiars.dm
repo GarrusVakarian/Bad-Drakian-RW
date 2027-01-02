@@ -103,7 +103,7 @@
 	duration = -1
 
 /mob/living/simple_animal/pet/familiar/death()
-	companion_enemy = null
+	set_companion_enemy(null)
 	detour = null
 	following_stairs = null
 	. = ..()
@@ -166,7 +166,7 @@
 	detour = null
 	following_stairs = null
 	guard_location = null
-	companion_enemy = null
+	set_companion_enemy(null)
 	familiar_summoner = null
 	faction -= bond_faction
 	bond_faction = null
@@ -177,6 +177,25 @@
 
 /mob/living/simple_animal/pet/familiar/is_following_leader(mob/living/leader)
 	return !mind && leader == familiar_summoner && !guard_location && !companion_enemy && !incapacitated() && (mobility_flags & MOBILITY_MOVE)
+
+/mob/living/simple_animal/pet/familiar/is_watched_target(datum/thing)
+	return companion_enemy == thing || ..()
+
+/// A carried or restrained familiar may not run movement AI again to drop a deleted target.
+/mob/living/simple_animal/pet/familiar/proc/set_companion_enemy(mob/living/new_enemy)
+	if(companion_enemy == new_enemy)
+		return
+	if(companion_enemy && companion_enemy != owner && !(companion_enemy in enemies) && !QDELETED(companion_enemy))
+		UnregisterSignal(companion_enemy, COMSIG_QDELETING)
+	companion_enemy = new_enemy
+	if(companion_enemy && companion_enemy != owner && !(companion_enemy in enemies))
+		RegisterSignal(companion_enemy, COMSIG_QDELETING, PROC_REF(on_enemy_destroyed))
+
+/mob/living/simple_animal/pet/familiar/on_enemy_destroyed(datum/source)
+	. = ..()
+	if(companion_enemy == source)
+		companion_enemy = null
+		detour = null
 
 /mob/living/simple_animal/pet/familiar/proc/can_fight_companion_enemy(mob/living/enemy)
 	if(client || mind || stat || passive_companion || QDELETED(familiar_summoner) || QDELETED(enemy) || enemy == src || enemy == familiar_summoner || enemy.stat != CONSCIOUS || enemy.incapacitated())
@@ -197,7 +216,7 @@
 		return
 	if(can_fight_companion_enemy(attacker))
 		detour = null
-		companion_enemy = attacker
+		set_companion_enemy(attacker)
 
 /mob/living/simple_animal/pet/familiar/proc/give_companion_order(order_type, turf/destination, mob/living/enemy)
 	if(client || mind || stat || !familiar_summoner)
@@ -216,7 +235,7 @@
 			return FALSE
 	detour = null
 	following_stairs = null
-	companion_enemy = order_type == "attack" ? enemy : null
+	set_companion_enemy(order_type == "attack" ? enemy : null)
 	return TRUE
 
 /mob/living/simple_animal/pet/familiar/handle_automated_movement()
@@ -228,7 +247,7 @@
 	var/atom/destination = guard_location || familiar_summoner
 	if(companion_enemy)
 		if(!can_fight_companion_enemy(companion_enemy))
-			companion_enemy = null
+			set_companion_enemy(null)
 			detour = null
 		else if(Adjacent(companion_enemy))
 			if(!swinging && world.time >= next_companion_attack && !HAS_TRAIT(src, TRAIT_PACIFISM))

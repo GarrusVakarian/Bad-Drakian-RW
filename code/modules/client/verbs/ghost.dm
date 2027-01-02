@@ -17,6 +17,43 @@ GLOBAL_LIST_INIT(ghost_verbs, list(
 	if(isobserver(mob))
 		mob.ghost_down()
 
+/mob/proc/get_dnr_body()
+	if(!client || QDELETED(mind) || ckey(mind.key) != ckey)
+		return
+	var/mob/living/carbon/human/body = mind.current
+	if(!istype(body) || QDELETED(body) || body.stat != DEAD || body.mind != mind || body.corpse_player_ckey != ckey)
+		return
+	if(HAS_TRAIT_FROM(body, TRAIT_DNR, TRAIT_SOURCE_POST_DEATH_DNR))
+		return
+	if(src == body)
+		return body
+	var/mob/dead/observer/ghost = src
+	if(istype(ghost) && !isscryingeye(ghost) && !ghost.started_as_observer && ghost.can_reenter_corpse && !body.client)
+		return body
+
+/mob/proc/set_dnr()
+	set category = "Spirit"
+	set name = "Set DNR"
+	set desc = "Decline normal revival for this death only."
+
+	var/mob/living/carbon/human/body = get_dnr_body()
+	if(!body)
+		to_chat(src, span_warning("You can only set DNR for your own dead body."))
+		return
+	var/client/original_client = client
+	var/datum/mind/original_mind = mind
+	var/death_time = body.timeofdeath
+	if(tgui_alert(src, "Decline normal revival for this death? This cannot be undone. Exceptions include deadite rises and The Toll. Your saved preference will stay the same.", "Do Not Revive", list("Cancel", "Set DNR")) != "Set DNR")
+		return
+	if(QDELETED(src) || QDELETED(body) || client != original_client || mind != original_mind || body.timeofdeath != death_time || get_dnr_body() != body)
+		return
+
+	ADD_TRAIT(body, TRAIT_DNR, TRAIT_SOURCE_POST_DEATH_DNR)
+	remove_verb(body, /mob/proc/set_dnr)
+	if(src != body)
+		remove_verb(src, /mob/proc/set_dnr)
+	to_chat(src, span_notice("DNR set. You have declined normal revival for this death."))
+
 /client/proc/descend()
 	set name = "Journey to the Underworld"
 	set category = "Spirit"

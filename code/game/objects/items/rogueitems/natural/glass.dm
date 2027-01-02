@@ -231,6 +231,8 @@
 
 /obj/item/natural/glass_shard/Crossed(mob/living/L)
 	if(istype(L))
+		if(L.above_ground_traps())
+			return
 		playsound(loc, 'sound/foley/glass_step.ogg', HAS_TRAIT(L, TRAIT_LIGHT_STEP) ? 30 : 50, TRUE)
 	return ..()
 

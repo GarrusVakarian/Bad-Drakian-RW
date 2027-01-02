@@ -1,5 +1,6 @@
 import { Box, Button, LabeledList, Section } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
+import { decodeHtmlEntities } from 'tgui-core/string';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
@@ -58,7 +59,7 @@ export const CharacterStrip = () => {
                         act('slot', { slot: row.slot, hand: row.hand })
                       }
                     >
-                      {row.item || 'Empty'}
+                      {row.item ? decodeHtmlEntities(row.item) : 'Empty'}
                     </Button>
                   )}
                 </LabeledList.Item>
