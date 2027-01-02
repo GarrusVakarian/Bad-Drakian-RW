@@ -36,7 +36,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 	social_rank = SOCIAL_RANK_ROYAL
 	// Can't use the Throat when you can't talk properly or.. at all for that matter.
 	vice_restrictions = list(/datum/charflaw/mute, /datum/charflaw/unintelligible)
-	quirk_restrictions = list(/datum/quirk/hunted)
+	quirk_restrictions = list(/datum/quirk/hunted, /datum/quirk/werewolf_hunted)
 
 	job_subclasses = list(
 		/datum/advclass/lord/warrior,
@@ -62,7 +62,7 @@ GLOBAL_LIST_EMPTY(lord_titles)
 		to_chat(world, "<b><span class='notice'><span class='big'>[L.real_name] is [SSticker.rulertype] of [realmname].</span></span></b>")
 		if(istype(SSticker.regentmob, /mob/living/carbon/human))
 			var/mob/living/carbon/human/regentbuddy = SSticker.regentmob
-			to_chat(L, span_notice("Word reached me on the approach that [regentbuddy.real_name], the [regentbuddy.job], served as regent in my absence."))
+			to_chat(L, span_notice("Word reached me on the approach that [regentbuddy.real_name], the [heir_display_label(regentbuddy.job)], served as regent in my absence."))
 		SSticker.regentmob = null //Time for regent to give up the position.
 
 		addtimer(CALLBACK(L, TYPE_PROC_REF(/mob, lord_marriage_choice)), 50)

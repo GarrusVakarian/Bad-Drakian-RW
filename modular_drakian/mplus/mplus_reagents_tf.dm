@@ -5,6 +5,7 @@
 // Sets volume to zero so dosage checks will always fail. Should be called at the start of every subclass' on_mob_life.
 /datum/reagent/medicine/body_altering/transformation/on_mob_life(mob/living/carbon/M)
 	if(!M?.client?.prefs?.body_transform_druggable)
+		to_chat(M, span_info("I feel like I just drank something weird."))
 		volume = 0
 		return
 	..()
@@ -23,6 +24,8 @@
 	M.gender = "male"
 	M.pronouns = "he/him"
 	M.update_body()
+	M.regenerate_icons()
+	to_chat(M, span_info("I feel more masculine."))
 
 // FemaleFrame, gives you a female frame and she/her pronouns.
 /datum/reagent/medicine/body_altering/transformation/femafra
@@ -38,6 +41,8 @@
 	M.gender = "female"
 	M.pronouns = "she/her"
 	M.update_body()
+	M.regenerate_icons()
+	to_chat(M, span_info("I feel more feminine."))
 
 // Instant transformation reagents.
 
@@ -63,6 +68,8 @@
 	M.gender = "male"
 	M.pronouns = "he/him"
 	M.update_body()
+	M.regenerate_icons()
+	to_chat(M, span_info("I have turned into a man!"))
 
 // BecomeWoman, turns you into a woman. Instant transformation.
 /datum/reagent/medicine/body_altering/transformation/becowoma
@@ -86,6 +93,8 @@
 	M.gender = "female"
 	M.pronouns = "she/her"
 	M.update_body()
+	M.regenerate_icons()
+	to_chat(M, span_info("I have turned into a woman!"))
 
 // BecomeDickgirl, turns you into a dickgirl. Instant transformation.
 /datum/reagent/medicine/body_altering/transformation/becodigi
@@ -111,6 +120,8 @@
 	M.gender = "female"
 	M.pronouns = "she/her"
 	M.update_body()
+	M.regenerate_icons()
+	to_chat(M, span_info("I have turned into a dickgirl!"))
 
 // BecomeHerm, turns you into a hermaphrodite. Instant transformation.
 /datum/reagent/medicine/body_altering/transformation/becoher
@@ -138,3 +149,6 @@
 	M.gender = "female"
 	M.pronouns = "she/her"
 	M.update_body()
+	M.regenerate_icons()
+	to_chat(M, span_info("I have become a hermaphrodite!"))
+

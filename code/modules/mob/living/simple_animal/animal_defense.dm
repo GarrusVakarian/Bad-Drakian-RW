@@ -40,7 +40,7 @@
 	visible_message(span_notice("[M] pulls [grab_target] onto [src]."), span_notice("[M] pulls [grab_target] onto me."))
 	return TRUE
 
-/mob/living/simple_animal/attacked_by(obj/item/I, mob/living/user)
+/mob/living/simple_animal/attacked_by(obj/item/I, mob/living/user, swift_attack)
 	if(I.force_dynamic < force_threshold || I.damtype == STAMINA)
 		playsound(loc, 'sound/blank.ogg', I.get_clamped_volume(), TRUE, -1)
 	else
@@ -95,7 +95,7 @@
 							user.add_mob_blood(src)
 			if(!nodmg && dealt_damage)
 				I.do_special_attack_effect(user, null, null, src, null)
-		send_item_attack_message(I, user, hitlim)
+		send_item_attack_message(I, user, hitlim, swift_attack = swift_attack)
 		next_attack_msg.Cut()
 		if(I.force_dynamic)
 			return TRUE
@@ -159,7 +159,7 @@
 			return TRUE
 
 		if(INTENT_HARM)
-			var/atk_verb = pick(M.used_intent.attack_verb)
+			var/atk_verb = M.melee_attack_verb()
 			if(HAS_TRAIT(M, TRAIT_PACIFISM))
 				to_chat(M, span_warning("I don't want to hurt [src]!"))
 				return
@@ -258,7 +258,7 @@
 			return TRUE
 
 	if(M.used_intent.unarmed)
-		var/atk_verb = pick(M.used_intent.attack_verb)
+		var/atk_verb = M.melee_attack_verb()
 		if(HAS_TRAIT(M, TRAIT_PACIFISM))
 			to_chat(M, span_warning("I don't want to hurt [src]!"))
 			return

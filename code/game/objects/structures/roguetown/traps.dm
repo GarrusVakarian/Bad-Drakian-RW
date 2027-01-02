@@ -14,13 +14,8 @@
 
 /obj/structure/spike_pit/Crossed(atom/movable/AM)
 	var/hitsound = pick('sound/combat/hits/bladed/genstab (1).ogg', 'sound/combat/hits/bladed/genstab (2).ogg', 'sound/combat/hits/bladed/genstab (3).ogg')
-	if(AM.throwing || AM.jumping) //Jumping is defined on movable for some reason.
+	if(AM.throwing || AM.above_ground_traps())
 		return
-
-	if(isliving(AM))
-		var/mob/living/L = AM
-		if(L.movement_type & (FLYING|FLOATING)) //don't close the trap if they're flying/floating over it.
-			return ..()
 
 	if(ishuman(AM))
 		var/mob/living/carbon/human/H = AM

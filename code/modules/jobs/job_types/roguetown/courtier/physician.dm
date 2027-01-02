@@ -18,6 +18,7 @@
 	social_rank = SOCIAL_RANK_NOBLE
 	give_bank_account = 30
 	min_pq = 5
+	required = TRUE
 	max_pq = null
 	round_contrib_points = 5
 

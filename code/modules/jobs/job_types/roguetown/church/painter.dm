@@ -14,6 +14,7 @@
 	display_order = JDO_PAINTER
 	give_bank_account = TRUE
 	min_pq = 1
+	required = TRUE
 	max_pq = null
 	round_contrib_points = 3
 	quest_claim_barred = TRUE
@@ -118,6 +119,7 @@
 	display_order = JDO_DREAMHERALD
 	give_bank_account = TRUE
 	min_pq = 1
+	required = TRUE
 	max_pq = null
 	round_contrib_points = 5
 	quirk_restrictions = list(/datum/quirk/noble)

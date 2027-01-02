@@ -2,7 +2,7 @@
 
 /obj/effect/proc_holder/spell/invoked/wound_closure
 	name = "Wound Closure"
-	desc = "Heals all wounds on a targeted limb."
+	desc = "Closes healable wounds on a targeted limb. Cannot replace missing organs or repair disfigurement."
 	overlay_icon = 'icons/mob/actions/genericmiracles.dmi'
 	overlay_state = "heal"
 	action_icon_state = "heal"
@@ -59,20 +59,37 @@
 		if(QDELETED(affecting) || affecting.owner != target || !affecting.is_organic_limb())
 			revert_cast(user)
 			return FALSE
-		var/foundwound = FALSE
-		if(length(affecting.wounds))
-			for(var/datum/wound/wound in affecting.wounds)
-				if(!isnull(wound) && wound.healable_by_miracles)
-					wound.heal_wound(wound.whp)
-					foundwound = TRUE
-					user.visible_message(("<font color = '#488f33'>[capitalize(wound.name)] oozes a clear fluid and closes shut, forming into a sore bruise!</font>"))
-					affecting.add_wound(/datum/wound/bruise/woundheal)
-			if(foundwound)
-				playsound(target, 'sound/magic/woundheal_crunch.ogg', 100, TRUE)
-			affecting.change_bodypart_status(BODYPART_ORGANIC, heal_limb = TRUE)
-			affecting.update_disabled()
-			return TRUE
-		else
-			to_chat(user, span_warning("The limb is free of wounds."))
-			revert_cast()
-			return FALSE
+		return close_limb_wounds(user, affecting)
+
+/obj/effect/proc_holder/spell/invoked/proc/close_limb_wounds(mob/user, obj/item/bodypart/limb)
+	if(!length(limb.wounds))
+		to_chat(user, span_warning("The limb is free of wounds."))
+		revert_cast(user)
+		return FALSE
+
+	var/closed_wound = FALSE
+	var/healed_damage = limb.brute_dam || limb.burn_dam
+	for(var/datum/wound/wound in limb.wounds.Copy())
+		if(!wound.healable_by_miracles || isnull(wound.whp))
+			continue
+		var/wound_name = wound.name
+		if(wound.heal_wound(CEILING(wound.whp, DAMAGE_PRECISION)))
+			healed_damage = TRUE
+		if(wound in limb.wounds)
+			continue
+		closed_wound = TRUE
+		user.visible_message("<font color='#488f33'>[capitalize(wound_name)] oozes a clear fluid and closes shut, forming into a sore bruise!</font>")
+		limb.add_wound(/datum/wound/bruise/woundheal)
+
+	if(closed_wound)
+		playsound(limb.owner, 'sound/magic/woundheal_crunch.ogg', 100, TRUE)
+	else if(healed_damage)
+		to_chat(user, span_notice("The flesh mends, but the wounds remain."))
+	else
+		to_chat(user, span_warning("These wounds cannot be closed this way."))
+		revert_cast(user)
+		return FALSE
+
+	limb.change_bodypart_status(BODYPART_ORGANIC, heal_limb = TRUE)
+	limb.update_disabled()
+	return TRUE

@@ -18,18 +18,22 @@
 		return FALSE
 	return ..()
 
-/datum/sex_action/cockslap/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/cockslap/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(!has_massive_pintle(user))
 		return FALSE
 	if(!(. = ..()))
 		return FALSE
 	if(!user.sexcon.Adjacent_Or_Closet(target))
+		if(feedback)
+			feedback["reason"] = "I need to be closer."
 		return FALSE
 	// Their face has to be bare: masks and helmets block it.
-	if(!check_location_accessible(user, target, BODY_ZONE_PRECISE_MOUTH))
+	if(!check_location_accessible(user, target, BODY_ZONE_PRECISE_MOUTH, FALSE, feedback))
 		return FALSE
 	// Can't swing it while someone is riding or sucking it.
 	if(user.sexcon.is_pintle_occupied())
+		if(feedback)
+			feedback["reason"] = "I am already using that body part."
 		return FALSE
 	return TRUE
 

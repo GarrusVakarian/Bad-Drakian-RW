@@ -198,9 +198,12 @@
 	if(modifiers["shift"])
 		ShiftClickOn(A)
 		return
-//	if(modifiers["alt"]) // alt and alt-gr (rightalt)
-//		AltClickOn(A)
-//		return
+	if(modifiers["alt"] && modifiers["left"] && !modifiers["ctrl"] && ishuman(A) && iscarbon(src))
+		var/datum/component/taur_mount/mount = A.GetComponent(/datum/component/taur_mount)
+		if(mount?.underbelly_captive)
+			if(Adjacent(A) && !incapacitated() && !restrained())
+				mount.untie_underbelly(src)
+			return
 //	if(modifiers["ctrl"])
 //		CtrlClickOn(A)
 //		return
@@ -377,6 +380,38 @@
 	atkswinging = null
 	//update_warning()
 
+/// Only matching weapons need to track whether attackby actually resolved a melee swing.
+/datum/dual_wield_attempt
+	var/obj/item/weapon
+	var/atom/target
+	var/obj/item/offhand
+	var/resolved = FALSE
+
+/mob/var/tmp/datum/dual_wield_attempt/dual_wield_attempt
+
+/// Claim the click before any swing delay, so overlapping actions cannot confirm each other.
+/mob/proc/claim_dual_wield_attempt(obj/item/weapon, atom/target)
+	if(!dual_wield_attempt || dual_wield_attempt.weapon != weapon || dual_wield_attempt.target != target)
+		return
+	if(!used_intent?.tranged && !used_intent?.no_attack)
+		. = dual_wield_attempt
+	dual_wield_attempt = null
+
+/datum/dual_wield_attempt/proc/follow_up(mob/living/user, params)
+	if(QDELETED(user) || QDELETED(target) || QDELETED(weapon) || QDELETED(offhand))
+		return
+	if(user.last_used_double_attack > world.time || user.get_active_held_item() != weapon || user.get_inactive_held_item() != offhand)
+		return
+	if(!HAS_TRAIT(user, TRAIT_DUALWIELDER) || (target == user && user.blocks_combat_self_hits()))
+		return
+	if(user.incapacitated() || user.check_arm_grabbed(user.get_inactive_hand_index()) || !user.CanReach(target, offhand))
+		return
+	if(!user.stamina_add(2))
+		return
+	user.last_used_double_attack = world.time + 3 SECONDS
+	user.visible_message(span_warning("There's an opening! I strike with my off-hand weapon!"))
+	offhand.melee_attack_chain(user, target, params)
+
 //Branching path for Adjacent clicks with or without items
 //DOES NOT ACTUALLY KNOW IF YOU'RE ADJACENT, DO NOT CALL ON IT'S OWN
 /mob/proc/resolveAdjacentClick(atom/A,obj/item/W,params,used_hand)
@@ -391,18 +426,24 @@
 			if(user.try_cut_mouth_gag(A, W))
 				break_invisibility()
 				return
-		if(W.melee_attack_chain(src, A, params))
-			return
-		// The primary strike may have destroyed the target.
-		if(!QDELETED(A) && (A != src || !blocks_combat_self_hits()) && isliving(src))
+		var/datum/dual_wield_attempt/attempt
+		if(istype(W, /obj/item/rogueweapon) && isliving(src) && W == get_active_held_item())
 			var/mob/living/L = src
-			var/obj/item/offh = L.get_inactive_held_item()
-			if(offh && HAS_TRAIT(L, TRAIT_DUALWIELDER) && istype(offh, /obj/item/rogueweapon))//Check if theres even a weapon in the second hand
-				if((istype(W, offh) || istype(offh, W)) && W != offh && !(L.check_arm_grabbed(L.get_inactive_hand_index())) && (L.last_used_double_attack <= world.time))
-					if(L.stamina_add(2))
-						L.last_used_double_attack = world.time + 3 SECONDS
-						L.visible_message(span_warning("There's an opening! I strike with my off-hand weapon!"))
-						offh.melee_attack_chain(src, A, params)
+			var/obj/item/offhand = L.get_inactive_held_item()
+			if(L.has_dual_wield_pair(W, offhand))
+				attempt = new
+				attempt.weapon = W
+				attempt.target = A
+				attempt.offhand = offhand
+				dual_wield_attempt = attempt
+
+		var/handled = W.melee_attack_chain(src, A, params)
+		if(attempt && dual_wield_attempt == attempt)
+			dual_wield_attempt = null
+		if(handled)
+			return
+		if(attempt?.resolved)
+			attempt.follow_up(src, params)
 	else
 		if(A == src && blocks_combat_self_hits() && used_intent?.unarmed && used_intent.type != INTENT_HELP && used_intent.type != INTENT_GRAB && used_intent.type != INTENT_DISARM)
 			return

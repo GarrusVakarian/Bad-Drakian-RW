@@ -11,7 +11,7 @@
 #define DRAGON_FLIGHT_ASCENT_TIME 1.5 SECONDS
 #define DRAGON_FLIGHT_ASCENT_BASE_COST 10
 #define DRAGON_FLIGHT_DESCENT_TIME 0.75 SECONDS
-#define DRAGON_FLIGHT_PASSENGER_MULTIPLIER 2
+#define DRAGON_FLIGHT_PASSENGER_TIME_MULTIPLIER 2
 #define DRAGON_FLIGHT_FATIGUE_WARNING 0.75
 
 /obj/effect/proc_holder/spell/self/dragon_flight
@@ -81,10 +81,7 @@
 		var/mob/living/carried_mob = dragon.pulling
 		if(carried_mob.buckled || carried_mob == dragon || !dragon.Adjacent(carried_mob))
 			return FALSE
-	var/first_tick_cost = DRAGON_FLIGHT_STAMINA_COST
-	if(dragon.pulling)
-		first_tick_cost *= DRAGON_FLIGHT_PASSENGER_MULTIPLIER
-	if(dragon.stamina + DRAGON_FLIGHT_TAKEOFF_COST + first_tick_cost >= dragon.max_stamina)
+	if(dragon.stamina + DRAGON_FLIGHT_TAKEOFF_COST + DRAGON_FLIGHT_STAMINA_COST >= dragon.max_stamina)
 		if(show_message)
 			to_chat(dragon, span_warning("I need to recover before taking flight."))
 		return FALSE
@@ -149,10 +146,7 @@
 		return
 	if(passenger && (QDELETED(passenger) || passenger.buckled != dragon || dragon.pulling != passenger))
 		release_passenger()
-	var/cost = DRAGON_FLIGHT_STAMINA_COST
-	if(passenger)
-		cost *= DRAGON_FLIGHT_PASSENGER_MULTIPLIER
-	dragon.stamina_add(cost)
+	dragon.stamina_add(DRAGON_FLIGHT_STAMINA_COST)
 	if(!shown_fatigue_warning && dragon.stamina >= dragon.max_stamina * DRAGON_FLIGHT_FATIGUE_WARNING)
 		shown_fatigue_warning = TRUE
 		to_chat(dragon, span_warning("My wings are tiring. I should find somewhere to land!"))
@@ -174,8 +168,7 @@
 		travel_time = DRAGON_FLIGHT_ASCENT_TIME
 	var/mob/living/carried_mob = passenger
 	if(carried_mob)
-		cost *= DRAGON_FLIGHT_PASSENGER_MULTIPLIER
-		travel_time *= DRAGON_FLIGHT_PASSENGER_MULTIPLIER
+		travel_time *= DRAGON_FLIGHT_PASSENGER_TIME_MULTIPLIER
 	if(cost && dragon.stamina + cost >= dragon.max_stamina)
 		to_chat(dragon, span_warning("I am too tired to climb higher."))
 		return FALSE
@@ -227,9 +220,7 @@
 	if(dragon.pulling == released_passenger)
 		dragon.stop_pulling()
 	if(!passenger_had_flying_movement)
-		released_passenger.movement_type &= ~FLYING
-	var/turf/below = get_turf(released_passenger)
-	below?.zFall(released_passenger)
+		released_passenger.end_passenger_flight()
 
 /datum/status_effect/debuff/dragon_flight/proc/cancel_preparation()
 	if(state == DRAGON_FLIGHT_TAKING_OFF)
@@ -277,6 +268,8 @@
 		release_passenger()
 		if(isopenturf(dragon.loc))
 			dragon.update_turf_movespeed(dragon.loc)
+		if(dragon.loc == below)
+			dragon.check_ground_traps()
 	dragon.remove_status_effect(type)
 	state = DRAGON_FLIGHT_GROUNDED
 
@@ -362,5 +355,5 @@
 #undef DRAGON_FLIGHT_ASCENT_TIME
 #undef DRAGON_FLIGHT_ASCENT_BASE_COST
 #undef DRAGON_FLIGHT_DESCENT_TIME
-#undef DRAGON_FLIGHT_PASSENGER_MULTIPLIER
+#undef DRAGON_FLIGHT_PASSENGER_TIME_MULTIPLIER
 #undef DRAGON_FLIGHT_FATIGUE_WARNING

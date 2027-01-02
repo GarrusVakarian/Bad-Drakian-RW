@@ -405,14 +405,23 @@
 	if(!animal || QDELETED(animal))
 		return FALSE
 	visible_message(span_green("[user] soothes the beastblood with Dendor's whisper."))
-	animal.tamed(user)
-	if(istype(animal, /mob/living/simple_animal/hostile/retaliate))
-		var/mob/living/simple_animal/hostile/retaliate/retaliate_animal = animal
-		retaliate_animal.aggressive = FALSE
+	animal.clear_enemies()
+	if(ishostile(animal))
+		var/mob/living/simple_animal/hostile/hostile_animal = animal
+		hostile_animal.LoseTarget()
+		if(istype(hostile_animal, /mob/living/simple_animal/hostile/retaliate))
+			var/mob/living/simple_animal/hostile/retaliate/retaliate_animal = hostile_animal
+			retaliate_animal.aggressive = FALSE
+		else if(hostile_animal.ai_controller)
+			hostile_animal.can_have_ai = FALSE
+			hostile_animal.toggle_ai(AI_OFF)
 	if(animal.ai_controller)
+		animal.ai_controller.CancelActions()
 		animal.ai_controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET)
+		animal.ai_controller.clear_blackboard_key(BB_BASIC_MOB_CURRENT_TARGET_HIDING_LOCATION)
 		animal.ai_controller.clear_blackboard_key(BB_BASIC_MOB_RETALIATE_LIST)
 		animal.ai_controller.set_blackboard_key(BB_BASIC_MOB_TAMED, TRUE)
+	animal.tamed(user)
 	to_chat(user, span_green("With Dendor's blessing, you soothe [animal]'s anger."))
 	return TRUE
 

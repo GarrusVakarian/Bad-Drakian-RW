@@ -55,7 +55,7 @@
 	to_chat(user, span_notice("I search for my sword..."))
 	for(var/obj/item/rogueweapon/sword/sword in T.contents)
 		if(eat_sword(user, sword))
-			break
+			return TRUE
 
 	..()
 

@@ -200,6 +200,12 @@
 	playsound(src, 'sound/combat/swingdelay_disrupted.ogg', 100, TRUE)
 	visible_message(span_warning("[src]'s grip is broken!"), span_warning("My grip is broken!"))
 
+/mob/living/setMovetype(newval)
+	var/landed = (movement_type & FLYING) && !(newval & FLYING)
+	. = ..()
+	if(landed)
+		check_ground_traps()
+
 /// Use airborne entry rules during a climb without clearing innate flight or other movement flags.
 /mob/living/proc/move_during_climb(turf/destination, prevent_fall)
 	if(!prevent_fall || is_flying())

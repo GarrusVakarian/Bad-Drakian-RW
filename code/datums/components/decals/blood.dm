@@ -35,6 +35,8 @@
 		blood_splatter_icon.Blend(icon(_icon, _icon_state), ICON_MULTIPLY) //adds blood and the remaining white areas become transparant
 		pic = mutable_appearance(blood_splatter_icon, initial(icon_state))
 		blood_splatter_appearances[index] = pic
+		if((I.slot_flags & ITEM_SLOT_BACK) && I.experimental_onback && I.share_onmob_sprite && is_static_onmob_icon(I.icon) && pic.icon)
+			SSiconupdates.cache_weapon_blood(pic.icon, blood_splatter_icon)
 	pic.alpha = 150
 	return TRUE
 

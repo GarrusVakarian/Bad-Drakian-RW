@@ -144,7 +144,8 @@
 	if(QDELETED(affected) || affected.stat == DEAD || !affected.has_construct_integrity())
 		return
 	affected.emote("agony", forced = TRUE)
-	affected.Slowdown(39 SECONDS)
+	if((affected.status_flags & CANSTUN) && !HAS_TRAIT(affected, TRAIT_STUNIMMUNE))
+		affected.apply_status_effect(/datum/status_effect/conduit_slowdown)
 	if(!affected.has_status_effect(/datum/status_effect/debuff/integrity_rig))
 		affected.electrocute_act(10, affected)
 	shake_camera(affected, 2, 2)
@@ -152,7 +153,24 @@
 /datum/wound/integrity/on_mob_loss(mob/living/affected)
 	. = ..()
 	if(!QDELETED(affected) && !affected.has_wound(/datum/wound/integrity))
+		affected.remove_status_effect(/datum/status_effect/conduit_slowdown)
 		affected.remove_status_effect(/datum/status_effect/debuff/integrity_rig)
+
+/// Each break replaces the previous timer. Repairing the last wound ends it early.
+/datum/status_effect/conduit_slowdown
+	id = "conduit_slowdown"
+	duration = 39 SECONDS
+	status_type = STATUS_EFFECT_REPLACE
+	alert_type = null
+	needs_processing = FALSE
+
+/datum/status_effect/conduit_slowdown/on_apply()
+	owner.update_slowdown_modifier()
+	QDEL_IN(src, duration)
+	return TRUE
+
+/datum/status_effect/conduit_slowdown/on_remove()
+	owner.update_slowdown_modifier()
 
 /datum/wound/integrity/on_life()
 	. = ..()

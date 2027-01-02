@@ -1,0 +1,91 @@
+2027-01-01:
+  GarrusVakarian:
+  - balance: Berserker wretch now only has expert skills. They still have rage, pain
+      immunity and crit resistance. No class with all of those should have master
+      skills on top.
+  - rscdel: Removed head feature customization from Pestran fleshcraft and from slime
+      transform.
+  mypingishuge:
+  - bugfix: Fixed repeatedly waking up and collapsing when bleeding cancels out blood
+      regeneration.
+  - bugfix: Fixed Embrace Necra being unavailable at the exact blood loss threshold
+      for collapse.
+  - bugfix: Nets aimed at a character keep flying along the original line up to their
+      normal range. The thrower gets a private message on a miss.
+  - bugfix: Fixed aimed nets veering off course at some diagonal angles.
+  - bugfix: Jumping, flying or hovering over ground traps no longer triggers them.
+      Watch where you land!
+  - rscadd: Small Frame is a free quirk that reduces sprite size by 20% and Constitution
+      by 3. It is unavailable to Seelies and incompatible with Giant and Large Frame.
+  - bugfix: You can now twirl halberds, bardiches, glaives, fishing spears and pitchforks.
+      Expert Fishing or Expert Polearms prevents fumbling with fishing spears.
+  - rscadd: Right-click a one-handed katar, pair of knuckles, handclaw, militia warpick,
+      dolabra, scythe or wooden training sword in your active hand to twirl it.
+  - bugfix: Law announcements and SCOM law lists now show bold, italic and underlined
+      text correctly.
+  - bugfix: Heartbeast Mimic and the Lich's Command Will now display speech formatting.
+  - qol: Combat chat identifies Swift melee hits and warns you when your parry is
+      on cooldown.
+  - bugfix: Fixed the strip menu showing HTML codes instead of punctuation and custom
+      item names.
+  - bugfix: Strip All and *strip now remove wrist gear that prevents Nude Sleepers
+      from sleeping, including nets and keyrings.
+  - bugfix: Fixed the Prince starting with the wrong bedroom key on Smollhill.
+  - rscadd: Playable Dragons can customize their scales, horns and claws in Dragon
+      Preferences.
+  - rscadd: Dragons can carry someone tied beneath their belly with rope or chains.
+  - bugfix: Alt-click a Dragon or Taur to untie their passenger. Separate handcuffs
+      no longer cause the passenger to fall off.
+  - bugfix: Fellowship members who stayed behind no longer prevent Notorious bounty
+      wipe recovery. Hunters who fall within five minutes of their last sighting in
+      the hunt area can recover with their party.
+  - bugfix: Retreating hunters only delay a Notorious wipe for one minute. Ordinary
+      sleep no longer counts as a casualty or grants a free heal.
+  - bugfix: Notorious bounties now try to move fallen hunters out of water, lava and
+      acid before healing or reviving them.
+  - balance: Player-controlled Notorious bosses start with full armor coverage, a
+      needle, a roll of bandages and a vial of red.
+  - qol: Notorious Orc Warlords, Highwayman Captains, Garrison Deserters and Drow
+      Scourges can now adjust their night vision.
+2027-01-02:
+  _Rarity:
+  - rscadd: Players can now set DNR after death through the Spirit tab.
+  - qol: Characters with Strong Bite can now playfully nibble on Weak intent.
+  - bugfix: Riders tied beneath a taur now stay attached when using stairs.
+  - qol: Lamia and Arachnid can now customize their venom for free under Racial Abilities.
+  - bugfix: Alternative racial venoms respect the Enable Venomous Bites preference.
+  - bugfix: Severed ears are now visible on the ground.
+  - bugfix: Wound Miracle and Wound Closure no longer create unnecessary bruises or
+      falsely report successful healing.
+  - bugfix: Vote panels can now be dragged in front of other game windows.
+  - bugfix: Seven familiars no longer bleed or suffer blood loss.
+  - bugfix: Transformed familiars now display their LOOC typing bubble above their
+      holder.
+  mypingishuge:
+  - qol: "Smollhill\u2019s Prince and Princess now share the role Baronial Heir and\
+      \ the title The Honourable."
+  - map: On Smollhill, the Baron starts with keys to both bedrooms and the Baronial
+      Heir starts with their own room key. Each room has one spare.
+  - qol: Bow to someone you can see up to seven tiles away with *bow or the Bow verb
+      in the Emotes tab.
+  - balance: Carrying a passenger no longer doubles Dragon Flight's stamina drain
+      or climbing cost.
+  - rscadd: Humanoid bosses, escorts and reinforcements on notorious contracts now
+      spawn with Large pintles and Large testicles.
+  - sound: Notorious contract warbands no longer make vocal barks when speaking.
+  - qol: Navigators leave keys, keyrings and containers holding them on the balloon
+      pad.
+  - code_imp: Reduced stuttering when blood first appears on some clothing and weapons.
+  - code_imp: Spread weather updates across ticks when the server is busy.
+  - bugfix: Fixed a source of server stutter when a familiar's target disappears while
+      the familiar can't move.
+  - bugfix: Fixed errors when disconnecting with an open interface or during a Round
+      Info update.
+  - bugfix: Freed oven slots when ingredients spoil and fixed a source of stutter
+      after lightning bolts hit walls.
+  - bugfix: Reduced stuttering when classes replace miracles and when someone first
+      equips an exotic silk bra.
+  - bugfix: Cleaned up thrown items that disappear in flight and fixed rethrows ending
+      early.
+  - server: Added contract enemy and observer details to slow forced deletion logs.
+  - server: Added periodic Mobs, Objects and rain timings to processing.log.

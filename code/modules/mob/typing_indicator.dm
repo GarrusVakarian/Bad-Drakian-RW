@@ -7,6 +7,8 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 /mob
 	/// Temporary visual that represents this mob while its real sprite is hidden.
 	var/atom/overhead_indicator_anchor
+	/// Only shared anchors need to stack different speakers' Runechat lines.
+	var/overhead_guest_count = 0
 	/// Separate visuals survive cargo icon updates and simultaneous typing in shared containers.
 	var/obj/effect/overlay/typing_indicator/container_indicator
 
@@ -16,6 +18,12 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	var/atom/current_anchor = new_anchor || src
 	if(previous_anchor == current_anchor)
 		return
+	if(previous_anchor != src && ismob(previous_anchor))
+		var/mob/previous_host = previous_anchor
+		previous_host.overhead_guest_count--
+	if(current_anchor != src && ismob(current_anchor))
+		var/mob/current_host = current_anchor
+		current_host.overhead_guest_count++
 	var/atom/draw_anchor = QDELETED(current_anchor) ? null : current_anchor
 	for(var/datum/chatmessage/chat as anything in active_runechat_messages)
 		chat.position_chat_image(draw_anchor)
@@ -64,13 +72,16 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 	body_image.overlays += indicator_copy
 
 /mob/proc/attach_typing_indicator(atom/anchor)
-	var/is_container = istype(anchor, /obj/structure/closet) || istype(anchor, /obj/structure/handcart)
+	var/is_container = istype(anchor, /obj/structure/closet) || istype(anchor, /obj/structure/handcart) || (anchor != src && isliving(anchor))
 	fit_typing_indicator(typing_indicator_current, is_container ? null : anchor.transform)
 
 	if(is_container)
-		var/obj/structure/container = anchor
+		var/atom/movable/container = anchor
 		container_indicator = new(null)
 		container_indicator.appearance = typing_indicator_current
+		// Reserve the center for the carrier's own typing indicator.
+		if(isliving(container))
+			container_indicator.pixel_x += 12
 		var/list/used_offsets = list()
 		for(var/obj/effect/overlay/typing_indicator/other in container.vis_contents)
 			used_offsets += other.pixel_x
@@ -86,7 +97,7 @@ GLOBAL_LIST_EMPTY(typing_indicator_overlays)
 /mob/proc/detach_typing_indicator(atom/anchor)
 	anchor.remove_alt_appearance(container_indicator ? "blind_typing_[REF(src)]" : "blind_typing")
 	if(container_indicator)
-		var/obj/structure/container = anchor
+		var/atom/movable/container = anchor
 		container.vis_contents -= container_indicator
 		QDEL_NULL(container_indicator)
 	else

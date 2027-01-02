@@ -1774,6 +1774,7 @@
 #include "code\modules\client\client_procs.dm"
 #include "code\modules\client\client_topic_lang.dm"
 #include "code\modules\client\darkmode.dm"
+#include "code\modules\client\dragon_colors.dm"
 #include "code\modules\client\economic_chronicle.dm"
 #include "code\modules\client\familiar_prefs.dm"
 #include "code\modules\client\form_customization.dm"

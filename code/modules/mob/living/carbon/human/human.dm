@@ -1550,6 +1550,8 @@
 			pronouns = dragon.form_pronouns || prefs.pronouns
 			statpack = dragon.statpack
 			form_voice_color = dragon.form_voice_color
+			var/datum/species/dragon/dragon_species = dna.species
+			dragon_species.set_dragon_colors(dragon.dragon_colors)
 			dragon.apply_champion_profile(src)
 			apply_form_anatomy(prefs, dragon.form_anatomy, live_refresh = TRUE)
 			dna.species.apply_villain_drain_preference(src, dna.species, prefs, GNOLL_DRAIN_STAT)

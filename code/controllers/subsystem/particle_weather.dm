@@ -16,22 +16,84 @@ SUBSYSTEM_DEF(ParticleWeather)
 	var/list/weathered_turfs = list()
 
 	var/datum/forecast/selected_forecast
-/datum/controller/subsystem/ParticleWeather/fire()
-	// process active weather
-	if(runningWeather)
-		if(runningWeather.running)
-			runningWeather.tick()
-			for(var/mob/living/act_on as anything in GLOB.mob_living_list)
-				if(!runningWeather)
-					break
-				if(act_on?.mind)
-					runningWeather.try_weather_act(act_on)
-			if(runningWeather?.target_trait == PARTICLEWEATHER_RAIN)	//also a bit of a yikes- but none of our other weather needs to affect objects. No sense in running the for loop every single weather that doesn't even use it
-				for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
-					if(!runningWeather)
-						break
-					runningWeather.weather_obj_act(act_on)
+	// Preserve registration order even when rain deletes decals or a player disconnects.
+	var/datum/particle_weather/pass_weather
+	var/list/pass_mobs
+	var/list/pass_objects
+	var/mob_index
+	var/object_index
+	var/sample_rain = FALSE
+	var/next_rain_sample = 0
+	var/mob_ms
+	var/object_ms
+	var/soak_ms
+	var/wash_ms
+	var/exposed
+	var/slices
 
+/datum/controller/subsystem/ParticleWeather/proc/clear_pass()
+	pass_weather = null
+	pass_mobs = null
+	pass_objects = null
+	sample_rain = FALSE
+
+/datum/controller/subsystem/ParticleWeather/fire(resumed = FALSE)
+	if(!resumed)
+		if(!runningWeather?.running)
+			return
+		pass_weather = runningWeather
+		pass_weather.tick()
+		if(!pass_weather?.running || pass_weather != runningWeather)
+			clear_pass()
+			return
+		pass_mobs = GLOB.mob_living_list.Copy()
+		mob_index = 1
+		object_index = 1
+		sample_rain = (pass_weather.target_trait == PARTICLEWEATHER_RAIN && world.time >= next_rain_sample && !!GLOB.world_processing_log)
+		if(sample_rain)
+			mob_ms = 0
+			object_ms = 0
+			soak_ms = 0
+			wash_ms = 0
+			exposed = 0
+			slices = 0
+	else if(!pass_weather?.running || pass_weather != runningWeather)
+		clear_pass()
+		return
+
+	var/start
+	if(sample_rain)
+		slices++
+		start = TICK_USAGE_REAL
+	while(mob_index <= pass_mobs.len)
+		var/mob/living/target = pass_mobs[mob_index]
+		pass_mobs[mob_index++] = null
+		if(!QDELETED(target) && target.mind)
+			pass_weather.try_weather_act(target)
+		if(MC_TICK_CHECK)
+			if(sample_rain)
+				mob_ms += TICK_USAGE_TO_MS(start)
+			return
+
+	if(pass_weather.target_trait == PARTICLEWEATHER_RAIN)
+		if(sample_rain)
+			mob_ms += TICK_USAGE_TO_MS(start)
+			start = TICK_USAGE_REAL
+		if(!pass_objects)
+			pass_objects = GLOB.weather_act_upon_list.Copy()
+		while(object_index <= pass_objects.len)
+			var/obj/target = pass_objects[object_index]
+			pass_objects[object_index++] = null
+			pass_weather.weather_obj_act(target)
+			if(MC_TICK_CHECK)
+				if(sample_rain)
+					object_ms += TICK_USAGE_TO_MS(start)
+				return
+		if(sample_rain)
+			object_ms += TICK_USAGE_TO_MS(start)
+			next_rain_sample = world.time + 1 MINUTES
+			log_processing("Particle Weather at world [world.time], [pass_weather.type], [slices] slices. Mobs [pass_mobs.len] scanned in [mob_ms] ms including [exposed] exposed, soaking [soak_ms] ms, washing [wash_ms] ms. Objects [pass_objects.len] scanned in [object_ms] ms.")
+	clear_pass()
 
 //This has been mangled - currently only supports 1 weather effect serverwide so I can finish this
 /datum/controller/subsystem/ParticleWeather/Initialize()
@@ -132,6 +194,7 @@ SUBSYSTEM_DEF(ParticleWeather)
 		weatherEffect.filters += secondary_filter_type
 
 /datum/controller/subsystem/ParticleWeather/proc/stopWeather()
+	clear_pass()
 	for(var/obj/act_on as anything in GLOB.weather_act_upon_list)
 		if(!act_on)	//guard against nulls from deletions
 			continue

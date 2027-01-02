@@ -855,11 +855,17 @@
 	icon_state = "brownkey"
 	lockid = "BaronManorGuest"
 
+/obj/item/roguekey/baron_chambers
+	name = "Baron's Bedchamber Key"
+	desc = "A key to the Baron's bedchambers at Lowtown Manor."
+	icon_state = "ekey"
+	lockid = "BaronBedchambers"
+
 /obj/item/roguekey/baronprince
-	name = "Lowtown Manor Prince Key"
-	desc = "A key to the prince's room at the Lowtown Manor."
-	icon_state = "brownkey"
-	lockid = "BaronManorGuest"
+	name = "Baronial Heir's Room Key"
+	desc = "A key to the Baronial Heir's room at Lowtown Manor."
+	icon_state = "hornkey"
+	lockid = "BaronHeirRoom"
 
 /obj/item/roguekey/slaverhouse
 	name = "Slaver's Office Key"

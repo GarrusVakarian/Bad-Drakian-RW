@@ -27,10 +27,13 @@ GLOBAL_LIST_INIT(bite_venom_types, list(
 /proc/sanitize_bite_venom_choice(choice)
 	return (istext(choice) && (choice in GLOB.bite_venom_types)) ? choice : "Lamia Venom"
 
+/datum/preferences/proc/get_bite_venom()
+	return GLOB.bite_venom_types[sanitize_bite_venom_choice(bite_venom_choice)]
+
 /datum/quirk/venomous_bite
 	name = "Venomous Bite"
 	point_cost = 2
-	desc = "My bite carries a venom of my choosing."
+	desc = "My bite carries a venom of my choosing, even in Beast Form and Lesser Shapeshift."
 	custom_text = "After biting someone, chew to inject venom if you damage them and cause a wound. Other players must enable Venomous Bites to receive your venom. Use the button below to choose what your venom does. If you use it on another player, follow up with a roleplay scene, even if you used it in combat."
 	added_traits = list(TRAIT_VENOMOUS)
 	carries_to_beast_form = TRUE
@@ -325,6 +328,25 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 		"Sui Dust (3 of 3)" = /obj/item/alch/transisdust,
 	)
 
+/datum/quirk/smallframe
+	name = "Small Frame"
+	desc = "I've always been smaller than most. A blow that others might shrug off can leave me reeling."
+	custom_text = "Reduces your sprite size by 20% and lowers Constitution by 3. Incompatible with Giant and Large Frame."
+	point_cost = 0
+	added_stats = list(STATKEY_CON = -3)
+	incompatible_virtues = list(/datum/virtue/size/giant)
+	incompatible_quirks = list(/datum/quirk/largeframe)
+
+/datum/quirk/smallframe/blocked_by_incompatible_traits(mob/living/carbon/human/recipient)
+	if(isseelie(recipient))
+		return "Seelie"
+	return ..()
+
+/datum/quirk/smallframe/apply_to_human(mob/living/carbon/human/recipient)
+	recipient.transform = recipient.transform.Scale(0.8, 0.8)
+	recipient.transform = recipient.transform.Translate(0, (0.8 - 1) * 16)
+	recipient.update_transform()
+
 /datum/quirk/largeframe
 	added_traits = list(TRAIT_LARGE_FRAME)
 	name = "Large Frame"
@@ -521,6 +543,22 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 		addtimer(CALLBACK(src, PROC_REF(log_hunted_pick), H), 1 SECONDS)
 		return
 	log_hunted("[H.ckey] playing as [H.name] had the hunted trait by quirk.")
+
+/datum/quirk/werewolf_hunted
+	carries_to_beast_form = TRUE
+	name = "Marked for Werewolves"
+	desc = "Dendor's beasts know my scent. When the howls draw near, I wonder how long I have left to run."
+	warning_text = "Werewolves can pick up your scent and track you across the realm. You may be hunted and killed! You can choose whether you sense the hunt."
+	point_cost = 0
+	added_traits = list(TRAIT_WEREWOLF_HUNTED)
+
+/datum/quirk/werewolf_hunted/apply_to_human(mob/living/carbon/human/recipient)
+	log_hunted("[recipient.ckey] playing as [recipient.real_name] was marked for werewolves by quirk.")
+
+/datum/quirk/werewolf_hunted/handle_traits(mob/living/carbon/human/recipient)
+	. = ..()
+	if(recipient.islatejoin && !recipient.werewolf_hunted_latejoin_announced)
+		addtimer(CALLBACK(recipient, TYPE_PROC_REF(/mob/living/carbon/human, announce_werewolf_hunted_latejoin)), 0)
 
 /datum/quirk/assassintarget
 	carries_to_beast_form = TRUE

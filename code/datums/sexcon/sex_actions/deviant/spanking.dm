@@ -9,10 +9,12 @@
 	stamina_cost = 0
 	category = SEX_CATEGORY_HANDS
 
-/datum/sex_action/spanking/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/spanking/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(!(. = ..()))
 		return FALSE
 	if(!user.sexcon.Adjacent_Or_Closet(target))
+		if(feedback)
+			feedback["reason"] = "I need to be closer."
 		return FALSE
 	// No clothing or body zone checks, can always spank
 	return TRUE

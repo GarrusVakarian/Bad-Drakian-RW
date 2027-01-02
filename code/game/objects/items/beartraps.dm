@@ -148,6 +148,8 @@
 	if(armed && isturf(loc))
 		if(isliving(AM))
 			var/mob/living/L = AM
+			if(L.throwing || L.above_ground_traps())
+				return
 			var/snap = TRUE
 			if(istype(L.buckled, /obj/vehicle))
 				var/obj/vehicle/ridden_vehicle = L.buckled
@@ -155,11 +157,6 @@
 					close_trap()
 					ridden_vehicle.visible_message("<span class='danger'>[ridden_vehicle] triggers \the [src].</span>")
 					return ..()
-			if(L.throwing)
-				return ..()
-
-			if(L.movement_type & (FLYING|FLOATING)) //don't close the trap if they're flying/floating over it.
-				return ..()
 
 			var/def_zone = BODY_ZONE_CHEST
 			if(snap && iscarbon(L))

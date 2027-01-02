@@ -14,6 +14,7 @@
 // Sets volume to zero so dosage checks will always fail. Should be called at the start of every subclass' on_mob_life.
 /datum/reagent/medicine/body_altering/on_mob_life(mob/living/carbon/M)
 	if(!M?.client?.prefs?.transform_druggable)
+		to_chat(M, span_info("I feel like I just drank something weird."))
 		volume = 0
 		return
 	..()

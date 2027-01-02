@@ -162,6 +162,8 @@
 //			adjust_hydration(-nutrition_ratio * HUNGER_FACTOR) //get thirsty twice as fast when regenning blood
 		set_blood_volume(min(BLOOD_VOLUME_NORMAL, blood_volume + 0.5 * nutrition_ratio))
 
+	// Defer the health check until bleeding settles so regeneration can't briefly wake someone.
+	var/oxygen_damage = 0
 	//Effects of bloodloss - only if we're actually alive, though
 	if (stat != DEAD)
 		if(!HAS_TRAIT(src, TRAIT_BLOODLOSS_IMMUNE) && !HAS_TRAIT(src, TRAIT_NO_BLOODLOSS_EFFECTS))
@@ -243,7 +245,7 @@
 							remove_status_effect(/datum/status_effect/debuff/bleedingworse)
 
 			if(blood_volume <= BLOOD_VOLUME_BAD)
-				adjustOxyLoss(blood_volume <= BLOOD_VOLUME_SURVIVE ? 3 : 1)
+				oxygen_damage = adjustOxyLoss(blood_volume <= BLOOD_VOLUME_SURVIVE ? 3 : 1, updating_health = FALSE)
 				if(world.time >= last_gasp)
 					last_gasp = world.time + rand(3 SECONDS, 9 SECONDS)
 					if(ishuman(src))
@@ -264,6 +266,9 @@
 		bleed_rate = FALSE
 	if(bleed_rate)
 		bleed(bleed_rate) // bandage handling moved to bodypart.get_bleed_rate()
+
+	if(oxygen_damage)
+		updatehealth()
 
 	// Non-vampiric bloodpool regen.
 	// We assume that in non-vampires bloodpool represents "usable" blood that is regenerated slower than blood_volume

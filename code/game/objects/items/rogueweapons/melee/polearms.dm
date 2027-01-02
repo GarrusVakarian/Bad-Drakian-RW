@@ -395,6 +395,16 @@
 /// A tapped tile with no ground, like a hole or the top of a stairwell.
 #define STAFF_TAP_DROP 2
 
+/obj/item/rogueweapon/woodstaff/get_mechanics_examine(mob/user)
+	. = ..()
+	var/blind_senses = user && HAS_TRAIT(user, TRAIT_BLIND_SENSES)
+	if(!length(alt_intents))
+		. += span_info("Outside combat mode, hold the staff in your active hand and right-click the ground to tap in that direction. Blind listeners can sense obstacles up to [STAFF_TAP_REACH] tiles ahead.")
+		if(blind_senses)
+			. += span_info("Outside combat mode, right-click the staff in your active hand to tap straight ahead instead of twirling. Listen for warnings about drops and stairs leading down.")
+	if(blind_senses)
+		. += span_info("Outside combat mode, click something just beyond arm's reach to probe it with the staff.")
+
 // Lets the blind feel things out of arm's reach by poking them with a staff, outside of combat mode.
 // Anything within arm's reach is used as normal, so the staff can still be set on tables or put away.
 /obj/item/rogueweapon/woodstaff/pre_attack(atom/target, mob/living/user, params)
@@ -903,6 +913,8 @@
 	smeltresult = null
 
 /obj/item/rogueweapon/fishspear
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 	force = 20
 	possible_item_intents = list(SPEAR_THRUST_1H, SPEAR_BASH, SPEAR_CAST) //bash is for nonlethal takedowns, only targets limbs
 	name = "fishing spear"
@@ -935,6 +947,9 @@
 		"dangerFishingMod" = 1,
 		"ceruleanFishingMod" = 0, // 1 on cerulean aril, 0 on everything else
 	)
+
+/obj/item/rogueweapon/fishspear/twirl_user_skill(mob/living/user)
+	return max(..(), user.get_skill_level(/datum/skill/labor/fishing))
 
 /obj/item/rogueweapon/fishspear/depthseek //DO NOT ADD RECIPE. MEANT TO BE AN ABYSSORITE RELIC. IDEA COURTESY OF LORDINQPLAS
 	force = 45
@@ -1067,6 +1082,8 @@
 					)
 
 /obj/item/rogueweapon/halberd
+	twirly = SKILL_LEVEL_EXPERT
+	twirl_speed = 6
 	force = 15
 	force_wielded = 30
 	possible_item_intents = list(SPEAR_THRUST_1H, SPEAR_BASH)

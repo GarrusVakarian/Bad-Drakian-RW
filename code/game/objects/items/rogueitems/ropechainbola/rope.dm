@@ -52,7 +52,7 @@
 
 	if(ishuman(C))
 		var/mob/living/carbon/human/H = C
-		if(H.get_taur_tail() && user.pulling && iscarbon(user.pulling) && user.pulling != H)
+		if(iscarbon(user.pulling) && user.pulling != H && H.can_carry_underbelly())
 			var/datum/component/taur_mount/TM = H.GetComponent(/datum/component/taur_mount)
 			if(!TM)
 				TM = H.AddComponent(/datum/component/taur_mount)

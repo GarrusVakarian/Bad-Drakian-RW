@@ -22,6 +22,7 @@
 	glow_color = GLOW_COLOR_FIRE
 	glow_intensity = GLOW_INTENSITY_LOW
 	gesture_required = TRUE
+	ignore_mouth_grab = TRUE
 	range = 1
 	ignore_los = FALSE
 

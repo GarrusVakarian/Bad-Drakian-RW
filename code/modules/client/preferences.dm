@@ -104,6 +104,7 @@ GLOBAL_LIST_EMPTY(chosen_names)
 	var/virgin_attraction = list("Any")
 	var/assassin_mark_type = ASSASSIN_MARK_DEATH
 	var/gnoll_tracking_unwarned = FALSE
+	var/werewolf_tracking_unwarned = FALSE
 	var/selected_title = "None"
 	var/age = AGE_ADULT						//age of character
 	var/datum/origin/origin
@@ -3952,6 +3953,8 @@ GLOBAL_LIST_EMPTY(chosen_names)
 		character.name = character.real_name
 		character.pref_base_name = character.real_name
 	if(!character_setup)
+		if(!keep_name && HAS_TRAIT_FROM(character, TRAIT_VENOMOUS, SPECIES_TRAIT))
+			character.bite_venom = get_bite_venom()
 		character.automatic_egg_laying = automatic_egg_laying_default
 		character.set_background_stat_identity(parent?.ckey, real_name)
 
