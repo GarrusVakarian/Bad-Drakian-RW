@@ -80,7 +80,7 @@
 	if(!ishuman(owner))
 		return FALSE
 	var/mob/living/carbon/human/wearer = owner
-	return wearer.has_exposed_piercing_chest()
+	return wearer.has_exposed_piercing_chest(visibility_only = TRUE)
 
 /datum/sprite_accessory/chest_piercings/adjust_appearance_list(list/appearance_list, obj/item/organ/organ, obj/item/bodypart/bodypart, mob/living/carbon/owner)
 	generic_gender_feature_adjust(appearance_list, organ, bodypart, owner, OFFSET_BREASTS, OFFSET_BREASTS_F)
@@ -226,13 +226,19 @@
 	var/started_with_piercings = FALSE
 	var/chest_piercing_offer_pending = FALSE
 
-/mob/living/carbon/human/proc/has_exposed_piercing_chest()
+/mob/living/carbon/human/proc/has_exposed_piercing_chest(visibility_only = FALSE)
 	if(underwear_covers_breasts() || !is_human_part_visible(src, HIDEBOOB|HIDEJUMPSUIT))
 		return FALSE
 	// Use the garment's current coverage. Opening a garment can leave its surgery mask unchanged.
 	for(var/obj/item/garment as anything in get_equipped_items(include_pockets = FALSE, include_beltslots = FALSE))
-		if(garment.surgery_cover && (garment.body_parts_covered & CHEST))
-			return FALSE
+		if(!garment.surgery_cover || !(garment.body_parts_covered & CHEST))
+			continue
+		// Magical wards protect the chest without obscuring it. Check any clothing underneath.
+		if(visibility_only && (istype(garment, /obj/item/clothing/ring/fate_weaver) \
+			|| istype(garment, /obj/item/clothing/suit/roguetown/dragonhide) \
+			|| istype(garment, /obj/item/clothing/suit/roguetown/arcyne_barrier)))
+			continue
+		return FALSE
 	return TRUE
 
 /mob/living/carbon/human/proc/can_access_chest_piercings()
