@@ -3180,11 +3180,9 @@ GLOBAL_LIST_EMPTY(chosen_names)
 						to_chat(user, "<span class='info'>[msg]</span>")
 
 				if("ooc_extra")
-					to_chat(user, "<span class='notice'>Add a link from a suitable host (catbox, etc) to an mp3 to embed in your flavor text.</span>")
-					to_chat(user, "<span class='notice'>If the song doesn't  play properly, ensure that it's a direct link that opens properly in a browser.</span>")
-					to_chat(user, "<font color = '#d6d6d6'>Leave blank to clear your current song.</font>")
+					to_chat(user, "<span class='notice'>If the song doesn't play, check that the link opens the audio file directly in your browser.</span>")
 					to_chat(user, "<font color ='red'>Abuse of this will get you banned.</font>")
-					var/new_extra_link = tgui_input_text(user, "Input the accessory link (https, hosts: catbox):", "Song URL", ooc_extra, encode = FALSE)
+					var/new_extra_link = tgui_input_text(user, SONG_LINK_PROMPT, "Song URL", ooc_extra, encode = FALSE)
 					if(new_extra_link == null)
 						return
 					if(new_extra_link == "")

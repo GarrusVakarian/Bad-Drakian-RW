@@ -195,7 +195,7 @@
 	var/multiline = !(action in list("ooc_extra", "change_title", "change_artist"))
 	var/prompt = "Edit [label]. Leave it blank to clear."
 	if(action == "ooc_extra")
-		prompt = "Enter a direct HTTPS link to an MP3. Leave it blank to remove the song."
+		prompt = SONG_LINK_PROMPT
 	var/list/ad
 	var/value
 	if(action == "roleplay_ad")
