@@ -1,0 +1,5 @@
+author: "_Rarity"
+delete-after: True
+changes:
+  - bugfix: "Seven familiars no longer bleed or suffer blood loss."
+  - bugfix: "Transformed familiars now display their LOOC typing bubble above their holder."
