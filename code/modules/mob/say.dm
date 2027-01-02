@@ -23,7 +23,10 @@
 	to_chat(src, span_info("I haven't decided on my second voice yet."))
 
 /mob/proc/open_say_input(use_second_voice = FALSE)
-	if(!client || (use_second_voice && get_say_hotkey_channel() != "say"))
+	if(!client)
+		return
+	var/channel = get_say_hotkey_channel(use_second_voice)
+	if(use_second_voice && channel != "say")
 		return
 	if(use_second_voice)
 		var/mob/living/carbon/human/human = src
@@ -31,7 +34,18 @@
 			to_chat(src, span_info("I haven't decided on my second voice yet."))
 			return
 	var/client/input_client = client
-	switch(get_say_hotkey_channel())
+	switch(channel)
+		if("roundend")
+			var/entry = input(src, "", "OOC (* or @ for local emotes)") as text|null
+			if(!entry || QDELETED(input_client) || client != input_client || get_say_hotkey_channel() != channel)
+				return
+			entry = trimtext(entry)
+			if(!entry || entry == "*" || entry == "@")
+				return
+			var/prefix = copytext_char(entry, 1, 2)
+			if(prefix == "*" || prefix == "@")
+				return send_say_message(entry, FALSE)
+			return input_client.ooc(entry)
 		if("ooc")
 			winset(input_client, null, "command=OOC")
 			return
@@ -43,11 +57,13 @@
 	var/message = input(src, "", use_second_voice ? "Say (Second Voice)" : "say") as text|null
 	if(typing_indicator_current == indicator)
 		clear_typing_indicator(length(message) ? "sent" : "closed input")
-	if(!length(message) || client != input_client || get_say_hotkey_channel() != "say")
+	if(!length(message) || client != input_client || get_say_hotkey_channel(use_second_voice) != channel)
 		return
 	return send_say_message(message, FALSE, use_second_voice)
 
-/mob/proc/get_say_hotkey_channel()
+/mob/proc/get_say_hotkey_channel(use_second_voice = FALSE)
+	if(!use_second_voice && SSticker.current_state >= GAME_STATE_FINISHED && client?.prefs?.roundend_say_ooc && !isscryingeye(src))
+		return (isliving(src) && stat != DEAD) ? "roundend" : "ooc"
 	if(isnewplayer(src))
 		return "ooc"
 	if(is_deadchat_participant())

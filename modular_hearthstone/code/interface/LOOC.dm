@@ -7,7 +7,10 @@
 	description = "Local OOC Chat."
 
 /datum/keybinding/looc/down(client/user)
-	user.get_looc()
+	if(isnewplayer(user.mob))
+		winset(user, null, "command=OOC")
+	else
+		user.get_looc()
 	return TRUE
 
 /client/var/looc_input_generation = 0
