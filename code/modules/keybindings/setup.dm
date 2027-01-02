@@ -134,6 +134,7 @@
 	apply_macro_set(SKIN_MACROSET_CLASSIC_HOTKEYS, SSinput.macroset_classic_hotkey)
 	apply_macro_set(SKIN_MACROSET_CLASSIC_INPUT, SSinput.macroset_classic_input)
 
+	tgui_say?.bind_hotkeys(prefs_override)
 	set_hotkeys_preference()
 	set_hotkeys_button(prefs_override.hotkeys)
 

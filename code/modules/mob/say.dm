@@ -33,10 +33,15 @@
 	var/client/input_client = client
 	switch(get_say_hotkey_channel())
 		if("ooc")
+			input_client.tgui_say?.dismiss()
 			winset(input_client, null, "command=OOC")
 			return
 		if("dsay")
+			input_client.tgui_say?.dismiss()
 			return input_client.get_dead_say()
+
+	if(input_client.tgui_say?.begin(SAY_CHANNEL, use_second_voice))
+		return
 
 	display_typing_indicator()
 	var/mutable_appearance/indicator = typing_indicator_current
@@ -115,6 +120,8 @@
 
 /mob/proc/open_me_input(voice_color)
 	var/client/input_client = client
+	if(input_client?.tgui_say?.begin(ME_CHANNEL, voice_color))
+		return
 	var/mutable_appearance/indicator = display_emote_typing_indicator()
 	var/message = input(src, "", voice_color ? "Me (Second Voice)" : "me") as text|null
 	// If they don't type anything just drop the message.
@@ -142,7 +149,7 @@
 	if(GLOB.say_disabled)	//This is here to try to identify lag problems
 		to_chat(src, span_danger("Speech is currently admin-disabled."))
 		return
-	message = trim(copytext_char(sanitize(message), 1, MAX_MESSAGE_LEN))
+	message = trim(copytext_char(sanitize(message, list("\t" = "#")), 1, MAX_MESSAGE_LEN))
 	message = accent_emote_quotes(message, src)
 	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
 	if(check_subtler(message, FALSE))
@@ -231,7 +238,7 @@
 		to_chat(usr, span_danger("Speech is currently admin-disabled."))
 		return
 
-	message = trim(copytext_char(html_encode(message), 1, MAX_MESSAGE_LEN))
+	message = trim(copytext_char(sanitize(message), 1, MAX_MESSAGE_LEN))
 	message = accent_emote_quotes(message, usr)
 	message = parsemarkdown_basic(message, limited = TRUE, barebones = TRUE)
 	if(check_subtler(message, FALSE))

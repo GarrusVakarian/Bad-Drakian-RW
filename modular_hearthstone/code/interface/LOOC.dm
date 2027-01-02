@@ -24,6 +24,8 @@
 	return msg
 
 /client/proc/get_looc()
+	if(tgui_say?.begin(LOOC_CHANNEL))
+		return
 	do_looc(get_looc_input(), FALSE)
 
 
@@ -33,7 +35,7 @@
 	set category = "OOC"
 
 	if(isnull(msg))
-		msg = get_looc_input("looc")
+		return get_looc()
 	do_looc(msg, FALSE)
 
 /client/verb/loocwp(msg = null as text|null)
@@ -42,6 +44,8 @@
 	set category = "OOC"
 
 	if(isnull(msg))
+		if(tgui_say?.begin(LOOC_WP_CHANNEL))
+			return
 		msg = get_looc_input("looc (wall pierce)")
 	do_looc(msg, TRUE)
 
@@ -51,6 +55,8 @@
 	set desc = "Local OOC only for a specific target or 1 tile range."
 	set category = "OOC"
 	if(isnull(msg))
+		if(tgui_say?.begin(SLOOC_CHANNEL))
+			return
 		msg = get_looc_input("looc (subtle)")
 	do_subtlelooc(msg)
 
@@ -61,7 +67,7 @@
 	mob?.clear_looc_typing_indicator("submitted LOOC")
 
 	// Sanitizes here. IDK why it was just randomly all the way down there.
-	msg = copytext_char(sanitize(msg), 1, MAX_MESSAGE_LEN)
+	msg = copytext_char(sanitize(msg, list("\t" = "#", ascii2text(13) = "")), 1, MAX_MESSAGE_LEN)
 
 	if(!msg)
 		return
@@ -89,7 +95,7 @@
 	if(!holder)
 		if(findtext(msg, "byond://"))
 			to_chat(src, "<B>Advertising other servers is not allowed.</B>")
-			log_admin("[key_name(src)] has attempted to advertise in SLOOC: [msg]")
+			log_admin("[key_name(src)] has attempted to advertise in SLOOC: [replacetext(msg, "\n", "\\n")]")
 			return
 
 	var/mob/S = mob
@@ -111,6 +117,7 @@
 		return
 
 	mob.log_talk(msg, LOG_LOOC)
+	msg = replacetext(msg, "\n", "<br>")
 
 	var/recipient_label
 	var/recipient_admin_label
@@ -185,14 +192,16 @@
 
 	// If LOOC message starts with @, treat as SLOOC. Hand over the raw text, do_subtlelooc
 	// sanitizes its own input and encoding it a second time here would mangle apostrophes
-	if(copytext(msg, 1, 2) == "@")
-		var/slooc_msg = copytext(msg, 2)
+	// Pasting a blank first line must not broadcast a targeted message.
+	var/left_trimmed = trim_left(msg)
+	if(copytext(left_trimmed, 1, 2) == "@")
+		var/slooc_msg = copytext(left_trimmed, 2)
 		if(length(slooc_msg) && copytext(slooc_msg, 1, 2) == " ")
 			slooc_msg = copytext(slooc_msg, 2)
 		do_subtlelooc(slooc_msg)
 		return
 
-	msg = copytext_char(sanitize(msg), 1, MAX_MESSAGE_LEN)
+	msg = copytext_char(sanitize(msg, list("\t" = "#", ascii2text(13) = "")), 1, MAX_MESSAGE_LEN)
 	if(!msg)
 		return
 
@@ -231,7 +240,7 @@
 	if(!holder)
 		if(findtext(msg, "byond://"))
 			to_chat(src, "<B>Advertising other servers is not allowed.</B>")
-			log_admin("[key_name(src)] has attempted to advertise in LOOC: [msg]")
+			log_admin("[key_name(src)] has attempted to advertise in LOOC: [replacetext(msg, "\n", "\\n")]")
 			return
 
 	//msg = emoji_parse(msg)
@@ -241,6 +250,7 @@
 	var/pfx = wp ? "LOOC (WP)" : "LOOC"
 
 	mob.log_talk(msg, LOG_LOOC)
+	msg = replacetext(msg, "\n", "<br>")
 
 	var/admin_info = " ([s_ckey]) [ADMIN_FLW(S)]"
 

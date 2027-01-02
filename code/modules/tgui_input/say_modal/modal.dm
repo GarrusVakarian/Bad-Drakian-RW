@@ -1,133 +1,155 @@
-/** Assigned say modal of the client */
 /client/var/datum/tgui_say/tgui_say
 
-/**
- * Creates a JSON encoded message to open TGUI say modals properly.
- *
- * Arguments:
- * channel - The channel to open the modal in.
- * Returns:
- * string - A JSON encoded message to open the modal.
- */
-/client/proc/tgui_say_create_open_command(channel)
-	var/message = TGUI_CREATE_MESSAGE("open", list(
-		channel = channel,
-	))
-	return "\".output tgui_say.browser:update [message]\""
-
-/**
- * The tgui say modal. This initializes an input window which hides until
- * the user presses one of the speech hotkeys. Once something is entered, it will
- * delegate the speech to the proper channel.
- */
 /datum/tgui_say
-	/// The user who opened the window
 	var/client/client
-	/// Injury phrases to blurt out
-	var/list/hurt_phrases = list("GACK!", "GLORF!", "OOF!", "AUGH!", "OW!", "URGH!", "HRNK!")
-	/// Max message length
-	var/max_length = MAX_MESSAGE_LEN
-	/// The modal window
 	var/datum/tgui_window/window
-	/// Boolean for whether the tgui_say was opened by the user.
-	var/window_open
-	/// Any partial packets that we have received from TGUI, waiting to be sent
-	var/partial_packets
+	var/available = FALSE
+	var/window_open = FALSE
+	var/serial = 0
+	var/acknowledged = FALSE
+	var/retrying = FALSE
+	var/list/macros = list()
+	var/list/partial_packets
 
-/** Creates the new input window to exist in the background. */
-/datum/tgui_say/New(client/client, id)
-	src.client = client
-	window = new(client, id)
-	winset(client, "tgui_say", "size=1,1;is-visible=0;")
-	window.subscribe(src, PROC_REF(on_message))
+/datum/tgui_say/New(client/owner)
+	client = owner
+	window = new(owner, "tgui_say")
 	window.is_browser = TRUE
+	window.subscribe(src, PROC_REF(on_message))
 
-/**
- * After a brief period, injects the scripts into
- * the window to listen for open commands.
- */
+/datum/tgui_say/Destroy()
+	window.unsubscribe(src)
+	if(client)
+		client.tgui_windows -= window.id
+	QDEL_NULL(window)
+	client = null
+	return ..()
+
 /datum/tgui_say/proc/initialize()
 	set waitfor = FALSE
-	// Sleep to defer initialization to after client constructor
-	sleep(3 SECONDS)
+	if(!client)
+		return
+	available = FALSE
+	bind_hotkeys(client.prefs)
+	client.tgui_windows[window.id] = window
 	window.initialize(
-			strict_mode = TRUE,
-			fancy = TRUE,
-			inline_css = file("tgui/public/tgui-say.bundle.css"),
-			inline_js = file("tgui/public/tgui-say.bundle.js"),
-	);
+		inline_css = file("tgui/public/tgui-say.bundle.css"),
+		inline_js = file("tgui/public/tgui-say.bundle.js"),
+	)
 
-/**
- * Ensures nothing funny is going on window load.
- * Minimizes the window, sets max length, closes all
- * typing and thinking indicators. This is triggered
- * as soon as the window sends the "ready" message.
- */
-/datum/tgui_say/proc/load()
-	window_open = FALSE
+/datum/tgui_say/proc/bind_hotkeys(datum/preferences/settings)
+	for(var/macro_id in macros)
+		winset(client, macro_id, "parent=none")
+	macros.Cut()
+	if(settings?.legacy_byond_dialog)
+		if(window_open)
+			dismiss()
+		return
+	if(!available || !settings?.hotkeys)
+		return
+	var/static/list/commands = list(
+		"Say" = "say_indicator",
+		"Me" = "me_indicator",
+		"admin_say" = ".asay-editor",
+		"LOOC" = ".looc-editor",
+	)
+	var/static/regex/eligible_key = regex(@"^([A-Z]|F[1-9]|F1[0-2])$")
+	for(var/key in settings.key_bindings)
+		var/list/bindings = settings.key_bindings[key]
+		if(length(bindings) != 1 || !(bindings[1] in commands))
+			continue
+		if(!eligible_key.Find(key))
+			continue
+		if(bindings[1] == "admin_say" && !client.holder)
+			continue
+		var/command = commands[bindings[1]]
+		var/hotkey_channel = bindings[1] == "admin_say" ? ADMIN_CHANNEL : bindings[1]
+		var/macro_id = "speech-[key]"
+		macros += macro_id
+		winset(client, macro_id, list(
+			"parent" = SKIN_MACROSET_HOTKEYS,
+			"name" = key,
+			"command" = ".output tgui_say:speechHotkey [hotkey_channel]\n.winset \"command=[command] tgui_say.is-visible=true tgui_say.focus=true\"",
+		))
+		// Avoid BYOND treating a modified key as its unmodified binding.
+		for(var/chord in list("Shift+[key]", "Ctrl+[key]", "Alt+[key]", "Ctrl+Shift+[key]", "Alt+Shift+[key]", "Alt+Ctrl+[key]", "Alt+Ctrl+Shift+[key]"))
+			var/chord_id = "[macro_id]-[replacetext(chord, "+", "-")]"
+			macros += chord_id
+			winset(client, chord_id, list("parent" = SKIN_MACROSET_HOTKEYS, "name" = chord, "command" = "KeyDown [key]"))
 
-	var/minimum_width = 360 //client?.prefs?.read_preference(/datum/preference/numeric/tgui_say_width) || 1
-	var/minimum_height = 1 /*(client?.prefs?.read_preference(/datum/preference/numeric/tgui_say_height) || 1)*/ * 20 + 10
-	winset(client, "tgui_say", "is-visible=0;")
+/client/verb/open_asay_editor()
+	set hidden = TRUE
+	set name = ".asay-editor"
+	get_admin_say()
 
-	window.send_message("props", list(
-		"lightMode" = FALSE, //client?.prefs?.read_preference(/datum/preference/toggle/tgui_say_light),
-		"scale" = FALSE, //client?.prefs?.read_preference(/datum/preference/toggle/ui_scale),
-		"minimumWidth" = minimum_width,
-		"minimumHeight" = minimum_height,
-		"maxLength" = max_length,
-		"spellcheck" = FALSE //client?.prefs?.read_preference(/datum/preference/toggle/tgui_use_spellcheck)
+/client/verb/open_looc_editor()
+	set hidden = TRUE
+	set name = ".looc-editor"
+	get_looc()
+
+/datum/tgui_say/proc/show_editor()
+	winset(client, window.id, "is-visible=true;focus=true")
+	window.send_message("open", list(
+		"id" = serial,
+		"channel" = channel,
+		"trackFocus" = !!indicator,
+		"second" = !!second_voice,
+		"limit" = MAX_MESSAGE_LEN - 1,
+		"returnFocus" = client.prefs.hotkeys ? "map" : "input",
 	))
-	return TRUE
 
-/**
- * Sets the window as "opened" server side, though it is already
- * visible to the user. We do this to set local vars &
- * start typing (if enabled and in an IC channel). Logs the event.
- *
- * Arguments:
- * payload - A list containing the channel the window was opened in.
- */
-/datum/tgui_say/proc/open(payload)
-	if(!payload?["channel"])
-		CRASH("No channel provided to an open TGUI-Say")
-	window_open = TRUE
-	return TRUE
+/datum/tgui_say/proc/check_open(request_id, probed = FALSE)
+	if(!client || request_id != serial || !window_open || acknowledged)
+		return
+	if(!probed && !retrying && window.is_ready() && !window.fatally_errored)
+		window.send_message("probe", list("id" = serial))
+		addtimer(CALLBACK(src, PROC_REF(check_open), serial, TRUE), 1 SECONDS)
+		return
+	if(retrying)
+		dismiss()
+		available = FALSE
+		bind_hotkeys(client.prefs)
+		to_chat(client, span_warning("The speech editor did not respond. Press the hotkey again for the normal prompt."))
+		return
+	retrying = TRUE
+	initialize()
+	addtimer(CALLBACK(src, PROC_REF(check_open), serial), 3 SECONDS)
 
-/**
- * Closes the window serverside. Closes any open chat bubbles
- * regardless of preference. Logs the event.
- */
-/datum/tgui_say/proc/close()
-	window_open = FALSE
+/datum/tgui_say/proc/dismiss(close_all = FALSE)
+	if(!client)
+		return
+	var/was_open = window_open
+	finish()
+	if(available)
+		window.send_message("dismiss", list("closeAll" = close_all))
+	winset(client, window.id, "is-visible=false")
+	if(was_open)
+		winset(client, client.prefs.hotkeys ? "map" : "input", "focus=true")
 
-/**
- * The equivalent of ui_act, this waits on messages from the window
- * and delegates actions.
- */
-/datum/tgui_say/proc/on_message(type, payload, href_list)
-	if(type == "ready")
-		load()
+/datum/tgui_say/proc/on_message(type, list/payload, list/href_list)
+	if(!client)
 		return TRUE
-	if(type == "open")
-		open(payload)
-		return TRUE
-	if(type == "close")
-		close()
-		return TRUE
-	if(type == "typing")
-		client.mob.display_typing_indicator()
-		return TRUE
-	if(type == "entry" || type == "force")
-		var/id = href_list["packetId"]
-		if(!isnull(id))
-			payload = handle_packets(id, href_list["totalPackets"], href_list["packet"])
-			if(!payload)
-				return FALSE
-		handle_entry(type, payload)
-		return TRUE
-	if(type == "lenwarn")
-		var/mlen = payload["length"]
-		var/maxlen = payload["maxlength"]
-		to_chat(client, span_warning(span_bold("Warning") + ": Message with [mlen] exceeded the maximum length of [maxlen]."))
+	switch(type)
+		if("ready")
+			available = TRUE
+			bind_hotkeys(client.prefs)
+			if(window_open && !acknowledged)
+				show_editor()
+			else
+				dismiss()
+			return TRUE
+		if("close", "suspend")
+			dismiss()
+			return TRUE
+		if("opened", "cancel", "entry", "speech/focus")
+			if(!window_open || !islist(payload) || payload["id"] != serial)
+				return TRUE
+			if(type == "speech/focus")
+				if(indicator && !QDELETED(speaker) && client.mob == speaker && speaker.client == client && speaker.typing_indicator_current == indicator)
+					speaker.set_typing_indicator_hidden(!payload["focused"])
+			else if(type == "opened")
+				acknowledged = TRUE
+			else
+				finish(type == "entry" ? payload["entry"] : null)
+			return TRUE
 	return FALSE

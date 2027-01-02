@@ -107,6 +107,7 @@ GLOBAL_PROTECT(href_token)
 			activate()
 		owner = C
 		owner.holder = src
+		owner.tgui_say?.bind_hotkeys(owner.prefs)
 		owner.add_admin_verbs()	//TODO <--- todo what? the proc clearly exists and works since its the backbone to our entire admin system
 		remove_verb(owner, /client/proc/readmin)
 		GLOB.admins |= C
@@ -121,6 +122,8 @@ GLOBAL_PROTECT(href_token)
 		GLOB.admins -= owner
 		owner.remove_admin_verbs()
 		owner.holder = null
+		owner.tgui_say?.dismiss()
+		owner.tgui_say?.bind_hotkeys(owner.prefs)
 		owner = null
 
 /datum/admins/proc/check_for_rights(rights_required)

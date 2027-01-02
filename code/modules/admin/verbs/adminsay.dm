@@ -1,17 +1,21 @@
-/client/proc/cmd_admin_say(msg as text)
+/client/proc/cmd_admin_say(msg = null as text|null)
 	set category = "-Admin-"
 	set name = "Asay" //Gave this shit a shorter name so you only have to time out "asay" rather than "admin say" to use it --NeoFite
 	set hidden = 0
+	if(isnull(msg))
+		return get_admin_say()
 	admin_say(msg)
 
 /client/proc/admin_say(msg, loud = FALSE)
-	if(!check_rights(0))
+	if(!check_rights(0) || !msg)
 		return
 
-	msg = emoji_parse(copytext(sanitize(msg), 1, MAX_MESSAGE_LEN))
+	var/static/regex/carriage_return = regex(@"\r\n?", "g")
+	msg = trim(carriage_return.Replace(msg, "\n"), MAX_MESSAGE_LEN)
 	if(!msg)
 		return
 
+	msg = emoji_parse(sanitize_preserve_newlines(msg))
 	mob.log_talk(msg, LOG_ASAY)
 
 	var/list/mentioned = list()
@@ -24,7 +28,9 @@
 			if(findtext(admin_client.ckey, partial))
 				mentioned |= admin_client
 
-	msg = keywords_lookup(msg)
+	// Give keyword lookup a separate whitespace token for each break so it cannot match a player named "Br".
+	msg = keywords_lookup(replacetext(msg, "<br>", " \n "))
+	msg = replacetext(msg, " \n ", "<br>")
 	var/custom_asay_color = (CONFIG_GET(flag/allow_admin_asaycolor) && prefs.asaycolor) ? "<font color=[prefs.asaycolor]>" : "<font color='#FF4500'>"
 	msg = "<span class='adminsay'><span class='prefix'>ADMIN:</span> <EM>[key_name(usr, 1)]</EM> [ADMIN_FLW(mob)]: [custom_asay_color]<span class='message linkify'>[msg]</span></span>[custom_asay_color ? "</font>":null]"
 	to_chat(GLOB.admins - mentioned, type = MESSAGE_TYPE_ADMINCHAT, html = loud ? span_big(msg) : msg)
@@ -41,8 +47,14 @@
 	SSblackbox.record_feedback("tally", "admin_verb", 1, "[loud ? "LoudAsay" : "Asay"]") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/proc/get_admin_say()
+	if(!holder)
+		tgui_say?.dismiss()
+		return
+	if(tgui_say?.begin(ADMIN_CHANNEL))
+		return
 	var/msg = input(src, null, "asay \"text\"") as text|null
-	cmd_admin_say(msg)
+	if(msg)
+		admin_say(msg)
 
 /client/proc/cmd_loud_admin_say(msg as text)
 	set category = "-Admin-"

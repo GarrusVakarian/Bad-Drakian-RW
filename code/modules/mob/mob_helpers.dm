@@ -1029,6 +1029,9 @@
 	if(client)
 		client.player_details.logging[smessage_type] += timestamped_message
 
+	// Keep multiline speech in one record in the plain-text game log.
+	if(message_type == LOG_SAY || message_type == LOG_WHISPER || message_type == LOG_EMOTE || message_type == LOG_LOOC)
+		message = replacetext(message, "\n", "\\n")
 	..()
 
 ///Can the mob hear

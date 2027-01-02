@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -38,10 +38,18 @@ type SelectEntry = {
   options: SelectOption[];
 };
 
+type RunechatLimits = {
+  characters: number;
+  lines: number;
+  maxCharacters: number;
+  maxLines: number;
+};
+
 type ToggleCategory = {
   name: string;
   entries: ToggleEntry[];
   selects?: SelectEntry[];
+  runechat?: RunechatLimits;
 };
 
 type Data = {
@@ -85,11 +93,93 @@ const ToggleCategorySection = ({ category }: { category: ToggleCategory }) => {
         {category.entries.map((entry) => (
           <ToggleEntryRow key={entry.id} entry={entry} />
         ))}
+        {category.runechat && <RunechatLimitsRow limits={category.runechat} />}
         {(category.selects || []).map((entry) => (
           <SelectEntryRow key={entry.id} entry={entry} />
         ))}
       </Table>
     </Section>
+  );
+};
+
+const RunechatLimitInput = ({
+  field,
+  maximum,
+  value,
+}: {
+  field: 'characters' | 'lines';
+  maximum: number;
+  value: number;
+}) => {
+  const { act } = useBackend<Data>();
+  const timer = useRef<number | undefined>(undefined);
+  const [reset, setReset] = useState(0);
+
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+
+  const valid = (text: string) =>
+    /^[1-9]\d*$/.test(text) && Number(text) <= maximum;
+
+  const save = (text: string) => {
+    window.clearTimeout(timer.current);
+    timer.current = undefined;
+    act('set_runechat_limits', { [field]: Number(text) });
+  };
+
+  return (
+    <Input
+      key={reset}
+      width={field === 'characters' ? 4 : 3}
+      value={String(value)}
+      onChange={(text) => {
+        window.clearTimeout(timer.current);
+        timer.current = valid(text)
+          ? window.setTimeout(() => save(text), 500)
+          : undefined;
+      }}
+      onBlur={(text) => {
+        if (!valid(text)) {
+          setReset((previous) => previous + 1);
+        } else if (timer.current !== undefined) {
+          save(text);
+        }
+      }}
+    />
+  );
+};
+
+const RunechatLimitsRow = ({ limits }: { limits: RunechatLimits }) => {
+  return (
+    <Table.Row className="candystripe">
+      <Table.Cell>
+        <Stack align="center">
+          <Stack.Item grow>
+            <Tooltip
+              content="Limits the text above characters. Full messages stay in chat."
+              position="bottom"
+            >
+              <Box bold>Runechat</Box>
+            </Tooltip>
+          </Stack.Item>
+          <Stack.Item>Characters (1–{limits.maxCharacters})</Stack.Item>
+          <Stack.Item>
+            <RunechatLimitInput
+              field="characters"
+              maximum={limits.maxCharacters}
+              value={limits.characters}
+            />
+          </Stack.Item>
+          <Stack.Item>Lines (1–{limits.maxLines})</Stack.Item>
+          <Stack.Item>
+            <RunechatLimitInput
+              field="lines"
+              maximum={limits.maxLines}
+              value={limits.lines}
+            />
+          </Stack.Item>
+        </Stack>
+      </Table.Cell>
+    </Table.Row>
   );
 };
 

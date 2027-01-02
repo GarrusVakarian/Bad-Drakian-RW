@@ -1,0 +1,82 @@
+html,
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #181619;
+  color: #eee4d1;
+  font:
+    16px/22px 'Segoe UI',
+    sans-serif;
+}
+
+body {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid #776042;
+}
+
+label {
+  color: #ecc687;
+  font-weight: 600;
+  min-width: 32px;
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+
+  &:active {
+    cursor: grabbing;
+  }
+
+  &[data-channel='ASay'] {
+    color: #ff9869;
+  }
+
+  &[data-channel^='LOOC'],
+  &[data-channel='SLOOC'] {
+    color: #9dccff;
+    white-space: nowrap;
+  }
+
+  &[data-channel='Me'] {
+    color: #cba3e7;
+  }
+}
+
+textarea,
+button {
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+textarea {
+  flex: 1;
+  min-width: 0;
+  field-sizing: content;
+  min-height: 22px;
+  max-height: 176px;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+}
+
+span {
+  font-size: 12px;
+  color: #cda978;
+}
+
+button {
+  padding: 0 3px;
+  color: #bea98d;
+  font-size: 19px;
+  cursor: pointer;
+
+  &:hover {
+    color: white;
+  }
+}

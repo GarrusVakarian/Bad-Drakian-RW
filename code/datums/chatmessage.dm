@@ -14,6 +14,9 @@
 #define LAZYREMOVEASSOC(L, K, V) if(L) { if(L[K]) { L[K] -= V; if(!length(L[K])) L -= K; } if(!length(L)) L = null; }
 #define LAZYADDASSOC(L, K, V) if(!L) { L = list(); } L[K] += list(V);
 
+/client/var/list/runechat_height_limits = list()
+/client/var/runechat_sequence = 0
+
 /mob
 	/// Active messages shown over this speaker, across the clients who can see them.
 	var/list/datum/chatmessage/active_runechat_messages
@@ -32,6 +35,7 @@
 	var/base_pixel_y
 	/// The client who heard this message
 	var/client/owned_by
+	var/sequence
 	/// Contains the scheduled destruction time
 	var/scheduled_destruction
 	/// Contains the approximate amount of lines for height decay
@@ -159,10 +163,12 @@
 /datum/chatmessage/proc/generate_image(text, atom/target, mob/owner, list/extra_classes, lifespan, voice_color)
 	// Register client who owns this message
 	owned_by = owner.client
+	sequence = ++owned_by.runechat_sequence
 	RegisterSignal(owned_by, COMSIG_QDELETING, PROC_REF(on_parent_qdel))
 
 	// Clip message
 	text = clip_text(text, owned_by.prefs.max_chat_length)
+	var/line_limit = owned_by.prefs.max_chat_lines
 
 	// Calculate target color if not already present
 	if(ishuman(target))
@@ -210,10 +216,23 @@
 		tgt_color = "#adadad"
 
 	// Construct text for measurement and display.
-	var/complete_text = "<span class='center maptext [extra_classes.Join(" ")]' style='color: [tgt_color]; font-size:[font_size]pt; font-family:\"Pterra\"; text-shadow:0 0 5px #000,0 0 5px #000,0 0 5px #000,0 0 5px #000;'>[text]</span>"
+	var/span_start = "<span class='center maptext [extra_classes.Join(" ")]' style='color: [tgt_color]; font-size:[font_size]pt; font-family:\"Pterra\"; text-shadow:0 0 5px #000,0 0 5px #000,0 0 5px #000,0 0 5px #000; vertical-align:top; text-overflow:ellipsis;'>"
+	var/complete_text = "[span_start][text]</span>"
 
 	var/mheight
 	WXH_TO_HEIGHT(owned_by.MeasureText(complete_text, null, CHAT_MESSAGE_WIDTH), mheight)
+	if(!owned_by)
+		return
+	// Measure whole rows with the same styling so both wraps and explicit breaks count.
+	var/height_key = "[font_size]-[line_limit]"
+	var/height_limit = owned_by.runechat_height_limits[height_key]
+	if(!height_limit)
+		var/sample_lines = "M" + repeat_string(line_limit - 1, "\nM")
+		WXH_TO_HEIGHT(owned_by.MeasureText("[span_start][sample_lines]</span>", null, CHAT_MESSAGE_WIDTH), height_limit)
+		if(!owned_by || !height_limit)
+			return qdel(src)
+		owned_by.runechat_height_limits[height_key] = height_limit
+	mheight = min(mheight, height_limit)
 	if(!VERB_SHOULD_YIELD)
 		return finish_image_generation(mheight, target, owner, complete_text, lifespan)
 	finish_callback = CALLBACK(src, PROC_REF(finish_image_generation), mheight, target, owner, complete_text, lifespan)
@@ -230,20 +249,11 @@
 		return qdel(src)
 	approx_lines = max(1, mheight / CHAT_MESSAGE_APPROX_LHEIGHT)
 	message_loc = target
-	// Translate any existing messages upwards, apply exponential decay factors to timers
-	if (owned_by.seen_messages)
-//		var/idx = 1
-//		var/combined_height = approx_lines
-		for(var/msg in owned_by.seen_messages[message_loc])
-			var/datum/chatmessage/m = msg
-//			animate(m.message, pixel_y = m.message.pixel_y + mheight, time = CHAT_MESSAGE_SPAWN_TIME)
-//			combined_height += m.approx_lines
-//			var/sched_remaining = m.scheduled_destruction - world.time
-//			if (sched_remaining > CHAT_MESSAGE_SPAWN_TIME)
-//				var/remaining_time = (sched_remaining) * (CHAT_MESSAGE_EXP_DECAY ** idx++) * (CHAT_MESSAGE_HEIGHT_DECAY ** combined_height)
-//				m.scheduled_destruction = world.time + remaining_time
-//				addtimer(CALLBACK(m, PROC_REF(end_of_life)), remaining_time, TIMER_UNIQUE|TIMER_OVERRIDE)
-			qdel(m)
+	// The first measurement for a font can finish after a newer message.
+	for(var/datum/chatmessage/previous as anything in owned_by.seen_messages?[message_loc])
+		if(previous.sequence > sequence)
+			return qdel(src)
+		qdel(previous)
 
 	build_image(owner, complete_text, mheight)
 

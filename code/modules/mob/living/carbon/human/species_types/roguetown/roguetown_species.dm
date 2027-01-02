@@ -156,7 +156,7 @@
 	left exactly as typed.
 */
 /proc/apply_accent_pipeline(message, list/multiword, list/fullword, list/startword, list/endword, list/syllable, autopunct = TRUE, do_trim = TRUE)
-	var/customsayverb = findtext(message, "*")
+	var/customsayverb = custom_say_separator(message)
 	var/action_prefix
 	if(customsayverb)
 		action_prefix = copytext(message, 1, customsayverb)
@@ -263,7 +263,7 @@
 	if(!message || mannerism == "No mannerism")
 		return message
 
-	var/customsayverb = findtext(message, "*")
+	var/customsayverb = custom_say_separator(message)
 	var/action_prefix
 	if(customsayverb)
 		action_prefix = copytext(message, 1, customsayverb)

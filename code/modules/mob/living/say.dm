@@ -97,7 +97,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 
 	var/unfiltered_message = message
 	if(sanitize)
-		message = trim(copytext(sanitize(message), 1, MAX_MESSAGE_LEN))
+		message = trim(copytext(sanitize(message, list("\t" = "#")), 1, MAX_MESSAGE_LEN))
 	if(!message || message == "")
 		return
 
