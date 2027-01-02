@@ -1,5 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - qol: "Lamia and Arachnid can now customize their venom for free under Racial Abilities."
-  - bugfix: "Alternative racial venoms respect the Enable Venomous Bites preference."

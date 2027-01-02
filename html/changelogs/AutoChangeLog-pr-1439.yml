@@ -1,5 +1,0 @@
-author: "_Rarity"
-delete-after: True
-changes:
-  - bugfix: "Severed ears are now visible on the ground."
-  - bugfix: "Wound Miracle and Wound Closure no longer create unnecessary bruises or falsely report successful healing."
