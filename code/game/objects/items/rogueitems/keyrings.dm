@@ -25,11 +25,17 @@
 	. = ..()
 	// Job outfits create their starting keyrings in the character's inventory.
 	var/use_lowtown_key = ishuman(loc) && istype(SSmapping?.map_adjustment, /datum/map_adjustment/template/smollhill)
+	if(use_lowtown_key && istype(src, /obj/item/storage/keyring/lord))
+		keys = keys | list(/obj/item/roguekey/baronprince)
 	for(var/key_type in keys)
 		if(use_lowtown_key && key_type == /obj/item/roguekey/manor)
 			if(/obj/item/roguekey/baron in keys)
 				continue
 			key_type = /obj/item/roguekey/baron
+		else if(use_lowtown_key && key_type == /obj/item/roguekey/royal && istype(src, /obj/item/storage/keyring/lord))
+			key_type = /obj/item/roguekey/baron_chambers
+		else if(use_lowtown_key && key_type == /obj/item/roguekey/heir)
+			key_type = /obj/item/roguekey/baronprince
 		var/obj/item/new_item = new key_type(loc)
 		if(!SEND_SIGNAL(src, COMSIG_TRY_STORAGE_INSERT, new_item, null, TRUE, TRUE))
 			qdel(new_item)
@@ -432,7 +438,7 @@
 /obj/item/storage/keyring/baronmaster
 	name = "baronial keyring"
 	desc = "The baron's personal keyring, with warden and slaver access."
-	keys = list(/obj/item/roguekey/warden, /obj/item/roguekey/walls, /obj/item/roguekey/slaverdungeon, /obj/item/roguekey/slaverpillory, /obj/item/roguekey/slaverhouse, /obj/item/roguekey/baron, /obj/item/roguekey/baronguest, /obj/item/roguekey/baronprince)
+	keys = list(/obj/item/roguekey/warden, /obj/item/roguekey/walls, /obj/item/roguekey/slaverdungeon, /obj/item/roguekey/slaverpillory, /obj/item/roguekey/slaverhouse, /obj/item/roguekey/baron, /obj/item/roguekey/baronguest)
 
 /obj/item/storage/keyring/tribalchief
 	keys = list(/obj/item/roguekey/tribal, /obj/item/roguekey/tribalchief)

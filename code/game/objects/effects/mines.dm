@@ -11,10 +11,10 @@
 	to_chat(victim, span_danger("*click*"))
 
 /obj/effect/mine/Crossed(AM as mob|obj)
-	if(isturf(loc))
+	if(isturf(loc) && !istype(AM, /obj/effect/flyer_shadow))
 		if(ismob(AM))
 			var/mob/MM = AM
-			if(!(MM.movement_type & FLYING))
+			if(!MM.above_ground_traps())
 				triggermine(AM)
 		else
 			triggermine(AM)

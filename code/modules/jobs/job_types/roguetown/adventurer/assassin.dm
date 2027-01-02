@@ -56,7 +56,8 @@
 /datum/outfit/job/roguetown/assassin/post_equip(mob/living/carbon/human/H)
 	..()
 	if(H.mind)
-		var/datum/antagonist/new_antag = new /datum/antagonist/assassin()
+		var/datum/antagonist/assassin/new_antag = new
+		new_antag.convert_to_graggar = FALSE
 		H.mind.add_antag_datum(new_antag)
 		H.grant_language(/datum/language/thievescant)
 		addtimer(CALLBACK(H, TYPE_PROC_REF(/mob/living/carbon/human, choose_name_popup), "ASSASSIN"), 5 SECONDS)

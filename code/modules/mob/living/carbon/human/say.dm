@@ -20,7 +20,7 @@
 			if("*signal")
 				emote_signal()
 				return TRUE
-			if("*pat", "*hug", "*kiss", "*lick", "*pinch", "*slap", "*spit", "*bow")
+			if("*pat", "*hug", "*kiss", "*lick", "*pinch", "*slap", "*spit", "*sniff", "*bow")
 				emote(copytext_char(message, 2), intentional = TRUE, targetted = TRUE)
 				return TRUE
 	return ..()
@@ -121,7 +121,7 @@
 
 /mob/living/carbon/human/send_speech(message, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language=null, message_mode, original_message, voice_color, list/bark_settings)
 	. = ..()
-	if(message_mode != MODE_WHISPER)
+	if(!suppress_speech_barks && message_mode != MODE_WHISPER)
 		send_voice(message)
 
 /mob/living/carbon/human/proc/send_voice(message, skip_thingy)

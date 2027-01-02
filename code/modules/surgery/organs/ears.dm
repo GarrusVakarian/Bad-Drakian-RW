@@ -1,6 +1,5 @@
 /obj/item/organ/ears
 	name = "ears"
-	icon = 'icons/roguetown/items/surgery.dmi'
 	icon_state = "ear"
 	desc = ""
 	zone = BODY_ZONE_PRECISE_EARS
@@ -135,14 +134,12 @@
 
 /obj/item/organ/ears/cybernetic
 	name = "cybernetic ears"
-	icon_state = "ears-c"
 	desc = ""
 	damage_multiplier = 0.9
 	organ_flags = ORGAN_SYNTHETIC
 
 /obj/item/organ/ears/cybernetic/upgraded
 	name = "upgraded cybernetic ears"
-	icon_state = "ears-c-u"
 	desc = ""
 	damage_multiplier = 0.5
 

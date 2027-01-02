@@ -75,7 +75,7 @@
 			return
 		switch(category_choice)
 			if("Unarmed Master")
-				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_MASTER, TRUE)
+				H.adjust_skillrank_up_to(/datum/skill/combat/unarmed, SKILL_LEVEL_EXPERT, TRUE)
 				ADD_TRAIT(H, TRAIT_CIVILIZEDBARBARIAN, TRAIT_GENERIC)
 				gloves = /obj/item/clothing/gloves/roguetown/bandages/pugilist
 				var/list/unarmed_options = list("Katar", "Knuckledusters", "Punch Dagger", "FISTS ONLY, NO WEAPONS EVER")
@@ -90,7 +90,7 @@
 					if("Punch Dagger")
 						r_hand = /obj/item/rogueweapon/katar/punchdagger
 					if("FISTS ONLY, NO WEAPONS EVER")
-						H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_MASTER, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/wrestling, SKILL_LEVEL_EXPERT, TRUE)
 						ADD_TRAIT(H, TRAIT_WEAPONLESS, TRAIT_GENERIC)
 						H.change_stat(STATKEY_INT, 2)
 						H.change_stat(STATKEY_WIL, 2)
@@ -104,29 +104,29 @@
 					return
 				switch(weapon_choice)
 					if("Greatsword")
-						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 						r_hand = /obj/item/rogueweapon/greatsword/ancient
 						backl = /obj/item/rogueweapon/scabbard/gwstrap
 					if("HUNK OF IRON")
-						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 						r_hand = /obj/item/rogueweapon/sword/long/exe/berserk
 					if("Battle Axe")
-						H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_MASTER, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/axes, SKILL_LEVEL_EXPERT, TRUE)
 						beltr = /obj/item/rogueweapon/stoneaxe/battle
 					if("Grand Mace")
-						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_MASTER, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 						r_hand = /obj/item/rogueweapon/mace/goden/steel
 						backl = /obj/item/rogueweapon/scabbard/gwstrap
 					if("Grand Maul, 15 STR MIN")
-						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_MASTER, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/maces, SKILL_LEVEL_EXPERT, TRUE)
 						r_hand = /obj/item/rogueweapon/mace/maul/grand
 						backl = /obj/item/rogueweapon/scabbard/gwstrap
 					if("SAWTOOTHED SLABSWORD")
-						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 						backl = /obj/item/rogueweapon/scabbard/gwstrap
 						r_hand = /obj/item/rogueweapon/sword/long/exe/sawtooth
 					if("Falx")
-						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_MASTER, TRUE)
+						H.adjust_skillrank_up_to(/datum/skill/combat/swords, SKILL_LEVEL_EXPERT, TRUE)
 						beltr = /obj/item/rogueweapon/scabbard/sword
 						r_hand = /obj/item/rogueweapon/sword/falx
 				var/list/sidearm_options = list("An Arming Sword", "An Axe", "Mace")

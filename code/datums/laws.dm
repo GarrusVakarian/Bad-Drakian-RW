@@ -36,7 +36,7 @@
 	for(var/i in 1 to length(GLOB.laws_of_the_land))
 		current_laws += list(list(
 			"index" = i,
-			"text" = GLOB.laws_of_the_land[i],
+			"text" = html_decode(GLOB.laws_of_the_land[i]),
 		))
 	data["current_laws"] = current_laws
 	return data
@@ -76,9 +76,10 @@
 			if(length(GLOB.laws_of_the_land))
 				var/list/law_lines = list()
 				for(var/i in 1 to length(GLOB.laws_of_the_land))
-					law_lines += "[i]. [GLOB.laws_of_the_land[i]]"
-				var/law_text = jointext(law_lines, "\n")
-				priority_announce("[ruler_title] [ruler_name] has modified the laws of the land.\n\n[law_text]", change_announcement_text, pick('sound/misc/new_law.ogg', 'sound/misc/new_law2.ogg'), "Captain")
+					law_lines += format_law_line(i, GLOB.laws_of_the_land[i])
+				var/law_text = jointext(law_lines, "<br>")
+				var/intro = html_encode("[ruler_title] [ruler_name] has modified the laws of the land.")
+				priority_announce("[intro]<br><br>[law_text]", change_announcement_text, pick('sound/misc/new_law.ogg', 'sound/misc/new_law2.ogg'), "Captain", strip_html = FALSE)
 			else
 				priority_announce("All laws of the land have been purged!", purge_announcement_text, 'sound/misc/lawspurged.ogg', "Captain")
 
@@ -94,6 +95,10 @@
 
 /datum/laws_menu/ui_state(mob/user)
 	return GLOB.conscious_state
+
+/// Format each stored law separately so unmatched markers cannot extend to another law.
+/proc/format_law_line(index, stored_law)
+	return "[index]. [format_announcement_speech(html_decode(stored_law))]"
 
 /// Helper: compare two flat string lists for equality
 /proc/lists_equal(list/a, list/b)

@@ -21,7 +21,7 @@
 	max_pq = null
 	round_contrib_points = 2
 	social_rank = SOCIAL_RANK_NOBLE
-	quirk_restrictions = list(/datum/quirk/hunted)
+	quirk_restrictions = list(/datum/quirk/hunted, /datum/quirk/werewolf_hunted)
 	virtue_restrictions = list(/datum/virtue/thinblood)
 	vice_restrictions = list(/datum/charflaw/hemophage, /datum/charflaw/silverweakness)
 	job_subclasses = list(

@@ -124,6 +124,9 @@
 #define ATTACK_OVERRIDE_NODEFENSE 2
 
 /obj/item/proc/attack(mob/living/M, mob/living/user)
+	var/datum/dual_wield_attempt/attempt
+	if(user?.dual_wield_attempt)
+		attempt = user.claim_dual_wield_attempt(src, M)
 	if(M == user && user.blocks_combat_self_hits() && force && !(item_flags & NOBLUDGEON) && !user.used_intent?.no_attack)
 		return FALSE
 	if(!user.can_perform_combat_action(M))
@@ -180,6 +183,7 @@
 		M.remove_status_effect(/datum/status_effect/debuff/deadite_grace)
 
 	user.mob_timers[MT_SNEAKATTACK] = world.time
+	var/swift_attack = istype(user.rmb_intent, /datum/rmb_intent/swift)
 	var/swingdelay = user.used_intent.swingdelay
 	var/_swingdelay_mod = SEND_SIGNAL(src, COMSIG_LIVING_SWINGDELAY_MOD)
 	if(_swingdelay_mod)
@@ -206,6 +210,8 @@
 		return
 	if((M.mobility_flags & MOBILITY_STAND))
 		if(M.checkmiss(user))
+			if(attempt)
+				attempt.resolved = TRUE
 			if(!swingdelay && !user.used_intent?.cleave)
 				if(get_dist(get_turf(user), get_turf(M)) <= user.used_intent.reach)
 					user.do_attack_animation(M, user.used_intent.animname, used_item = src, used_intent = user.used_intent, simplified = TRUE)
@@ -220,6 +226,8 @@
 	if(ishuman(M) && !bad_guard)
 		var/mob/living/carbon/human/defender = M
 		if(defender.process_clash(user, src))
+			if(attempt)
+				attempt.resolved = TRUE
 			return
 	if(bad_guard)
 		if(ishuman(user))
@@ -258,6 +266,8 @@
 
 	if(!user.used_intent.tranged)
 		SEND_SIGNAL(M, COMSIG_MOB_INCOMING_MELEE_ATTACK, user)
+		if(attempt)
+			attempt.resolved = TRUE
 
 	if(override_status != ATTACK_OVERRIDE_NODEFENSE)
 		if(M.checkdefense(user.used_intent, user, src))
@@ -291,7 +301,7 @@
 
 	var/turf/enchantment_hit_origin = get_turf(M)
 	var/health_before_hit = M.health
-	if(M.attacked_by(src, user))
+	if(M.attacked_by(src, user, swift_attack))
 		if(user.used_intent == cached_intent)
 			var/tempsound = user.used_intent.hitsound
 			if(tempsound)
@@ -303,7 +313,7 @@
 		SEND_SIGNAL(src, COMSIG_ITEM_ENCHANTMENT_HIT, M, user)
 	log_combat(user, M, "attacked", src.name, "(INTENT: [uppertext(user.used_intent.name)]) (DAMTYPE: [uppertext(damtype)]) (AIMED: [uppertext(parse_zone(user.zone_selected))])")
 
-	execute_cleave(user, enchantment_hit_origin, M)
+	execute_cleave(user, enchantment_hit_origin, M, swift_attack)
 
 	add_fingerprint(user)
 
@@ -319,15 +329,21 @@
 		return TRUE
 
 /obj/item/proc/attack_turf(turf/T, mob/living/user, multiplier)
-	execute_cleave(user, T)
+	var/datum/dual_wield_attempt/attempt
+	if(user?.dual_wield_attempt)
+		attempt = user.claim_dual_wield_attempt(src, T)
+	if(execute_cleave(user, T, null, istype(user.rmb_intent, /datum/rmb_intent/swift)) && attempt)
+		attempt.resolved = TRUE
 	if(T.max_integrity)
 		if(T.attacked_by(src, user, multiplier))
+			if(attempt)
+				attempt.resolved = TRUE
 			user.mob_timers[MT_SNEAKATTACK] = world.time
 			user.do_attack_animation(T, simplified = TRUE)
 			return TRUE
 
-/// Executes cleave secondary attacks around an origin turf. Primary is excluded from targets (if any).
-/obj/item/proc/execute_cleave(mob/living/user, turf/origin, mob/living/primary)
+/// Returns TRUE if a secondary target faces a swing, even if it blocks the blow.
+/obj/item/proc/execute_cleave(mob/living/user, turf/origin, mob/living/primary, swift_attack)
 	var/datum/cleave_pattern/cleave = user.used_intent?.cleave
 	if(!cleave)
 		return
@@ -358,6 +374,7 @@
 			continue
 		else if(_receiver_signal & COMPONENT_ITEM_NO_DEFENSE)
 			cleave_override = ATTACK_OVERRIDE_NODEFENSE
+		. = TRUE
 		if(cleave_override != ATTACK_OVERRIDE_NODEFENSE && L.checkdefense(user.used_intent, user, src))
 			continue
 
@@ -368,7 +385,7 @@
 			L.mind.attackedme[user.real_name] = world.time
 
 		var/health_before_hit = L.health
-		if(L.attacked_by(src, user))
+		if(L.attacked_by(src, user, swift_attack))
 			cleave_targets_hit++
 			var/tempsound = user.used_intent?.hitsound
 			if(tempsound)
@@ -562,6 +579,11 @@
 		return 0
 	if(user.used_intent.no_attack)
 		return 0
+	// Doors and windows can apply damage without forwarding the parent's return value.
+	if(user.dual_wield_attempt)
+		var/datum/dual_wield_attempt/attempt = user.claim_dual_wield_attempt(I, src)
+		if(attempt)
+			attempt.resolved = TRUE
 	log_combat(user, src, "attacked", I)
 	var/verbu = "hits"
 	verbu = pick(user.used_intent.attack_verb)
@@ -700,7 +722,7 @@
 			victim.adjust_fire_stacks(thrown ? 1 : 3, /datum/status_effect/fire_handler/fire_stacks/sunder)
 		victim.ignite_mob()
 
-/mob/living/attacked_by(obj/item/I, mob/living/user)
+/mob/living/attacked_by(obj/item/I, mob/living/user, swift_attack)
 	var/hitlim = simple_limb_hit(user.zone_selected)
 	testing("[src] attacked_by")
 	I.funny_attack_effects(src, user)
@@ -739,7 +761,7 @@
 					add_splatter_wall(location, force = newforce)
 					if(get_dist(user, src) <= 1)	//people with TK won't get smeared with blood
 						user.add_mob_blood(src)
-	send_item_attack_message(I, user, hitlim)
+	send_item_attack_message(I, user, hitlim, swift_attack = swift_attack)
 	if(I.force_dynamic)
 		return TRUE
 
@@ -770,7 +792,13 @@
 		else
 			return CLAMP(w_class * 6, 10, 100) // Multiply the item's weight class by 6, then clamp the value between 10 and 100
 
-/mob/living/proc/send_item_attack_message(obj/item/I, mob/living/user, hit_area, obj/item/bodypart/BP, bladec)
+/mob/proc/melee_attack_verb(list/verb_override, swift_attack = istype(rmb_intent, /datum/rmb_intent/swift))
+	var/verb_text = pick(verb_override ? verb_override : used_intent.attack_verb)
+	if(swift_attack && !used_intent.tranged)
+		return "swiftly [verb_text]"
+	return verb_text
+
+/mob/living/proc/send_item_attack_message(obj/item/I, mob/living/user, hit_area, obj/item/bodypart/BP, bladec, swift_attack)
 	var/message_verb = "attacked"
 	var/static/list/verb_override = list("hits", "strikes")
 	var/use_override = FALSE
@@ -791,10 +819,7 @@
 	var/message_hit_area = ""
 	hit_area = parse_zone(hit_area, BP, precise_taur_hit = TRUE)
 	if(user.used_intent)
-		if(!use_override)
-			message_verb = "[pick(user.used_intent.attack_verb)]"
-		else
-			message_verb = "[pick(verb_override)]"
+		message_verb = user.melee_attack_verb(use_override ? verb_override : null, swift_attack)
 	if(verb_appendix)
 		message_verb += verb_appendix
 	if(hit_area)

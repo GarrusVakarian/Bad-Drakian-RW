@@ -362,7 +362,8 @@ GLOBAL_LIST_INIT(character_flaws, list(
 /datum/charflaw/noeyeall
 	name = "Blindness"
 	desc = "Either through tragedy or an unlucky hand dealt at birth, I am completely blind. <br>\
-	<small>I sense only a few paces around me, and hear what I cannot see. I find my way with a staff, a guiding hand, and my fingertips.</small>"
+	<small>I sense my immediate surroundings and hear echoes of movement and speech. I can feel things by examining them and learn familiar faces and voices. Stairs are dangerous without a walking stick or guide.<br>\
+	Shift-click yourself and expand Mechanics for instructions.</small>"
 	point_value = 2
 	/// The blind senses this flaw gave, so they can be taken away again if the flaw is removed.
 	var/datum/weakref/given_senses
@@ -392,7 +393,7 @@ GLOBAL_LIST_INIT(character_flaws, list(
 		return
 	blind_human.mind?.special_items["Wooden Staff"] = /obj/item/rogueweapon/woodstaff
 	blind_human.mind?.special_items["Blindfold"] = /obj/item/clothing/glasses/blindfold
-	to_chat(blind_human, span_info("I am blind. Right-click a staff in hand to tap the way ahead, and there is a wooden one in my stash if I need it. Examining something within reach lets me feel it. Holding someone's hand or arm lets them guide me."))
+	to_chat(blind_human, span_info("I am blind. A wooden staff and blindfold await me in my stash. Shift-click yourself and expand Mechanics to learn how to navigate."))
 
 /// Takes away the blind senses this flaw gave, so the mob can see again.
 /datum/charflaw/noeyeall/on_removal(mob/user)

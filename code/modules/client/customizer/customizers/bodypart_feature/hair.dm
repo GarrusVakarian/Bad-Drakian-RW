@@ -839,6 +839,7 @@
 		/datum/sprite_accessory/hair/head/hyenamaneshort,
 		/datum/sprite_accessory/hair/head/inari,
 		/datum/sprite_accessory/hair/head/inari_layered,
+		/datum/sprite_accessory/hair/head/inari_layered_alt,
 		/datum/sprite_accessory/hair/head/jade,
 		/datum/sprite_accessory/hair/head/jay,
 		/datum/sprite_accessory/hair/head/jensen,

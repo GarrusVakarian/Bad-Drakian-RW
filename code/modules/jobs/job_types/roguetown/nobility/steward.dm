@@ -20,7 +20,7 @@
 	social_rank = SOCIAL_RANK_NOBLE
 	advclass_cat_rolls = list(CTAG_STEWARD = 2)
 	virtue_restrictions = list(/datum/virtue/background/blacksmith, /datum/virtue/background/artificer, /datum/virtue/background/tailor, /datum/virtue/background/enchanter, /datum/virtue/background/physician, /datum/virtue/background/hunter, /datum/virtue/background/mining, /datum/virtue/background/forester) //Commerce role, not a craftsman.
-	quirk_restrictions = list(/datum/quirk/hunted)
+	quirk_restrictions = list(/datum/quirk/hunted, /datum/quirk/werewolf_hunted)
 
 	job_traits = list(TRAIT_NOBLE, TRAIT_SEEPRICES, TRAIT_ROYAL_SUBSIDY)
 	job_subclasses = list(

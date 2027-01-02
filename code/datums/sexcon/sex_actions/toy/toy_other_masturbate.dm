@@ -15,12 +15,14 @@
 		return FALSE
 	return TRUE
 
-/datum/sex_action/toy_other_masturbate/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/toy_other_masturbate/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(!(. = ..()))
 		return FALSE
 	if(!get_dildo_on_belt(target))
 		return FALSE
 	if(!user.sexcon.Adjacent_Or_Closet(target))
+		if(feedback)
+			feedback["reason"] = "I need to be closer."
 		return FALSE
 	// No clothing or body zone checks, can always jerk
 	return TRUE

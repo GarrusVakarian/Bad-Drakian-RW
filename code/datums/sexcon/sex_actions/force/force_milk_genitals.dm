@@ -8,11 +8,13 @@
 	/// Target's genitals are being stimulated; set so modular_emit_received_sex_action_signal can resolve receiver_part.
 	target_sex_part = SEX_PART_COCK
 
-/datum/sex_action/force_milk_genitals/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target)
+/datum/sex_action/force_milk_genitals/can_perform(mob/living/carbon/human/user, mob/living/carbon/human/target, list/feedback)
 	if(!(. = ..()))
 		return
 	var/holding = user.get_active_held_item()
 	if(!istype(holding, /obj/item/reagent_containers/glass))
+		if(feedback)
+			feedback["reason"] = "I need a cup, bottle or similar container in my active hand."
 		return FALSE
 	return TRUE
 

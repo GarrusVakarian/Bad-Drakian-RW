@@ -210,12 +210,13 @@ GLOBAL_LIST_INIT(unknown_examine_names, list("Unknown", "Unknown Man", "Unknown 
 /mob/living/carbon/human/proc/get_examine_display_name(mob/viewer)
 	if(name in GLOB.unknown_examine_names)
 		return name
-	if(isobserver(viewer))
-		return real_name
-	if(HAS_TRAIT(src, TRAIT_SCARRED))
+	if(!isobserver(viewer) && HAS_TRAIT(src, TRAIT_SCARRED))
 		var/descriptor_name = get_anonymous_descriptor_name(get_mob_descriptors())
 		return descriptor_name || "Unknown [(gender == FEMALE) ? "Woman" : "Man"]"
-	return name
+	var/visible_name = isobserver(viewer) ? real_name : name
+	if(visible_name == real_name && is_baronial_heir(job) && !migrant_type)
+		return "The Honourable [visible_name]"
+	return visible_name
 
 GLOBAL_LIST_INIT(antagonist_secret_roles, list(
 	"Assassin" = /datum/antagonist/assassin,

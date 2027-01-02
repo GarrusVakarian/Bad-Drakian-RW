@@ -505,6 +505,22 @@
 	else
 		return INITIALIZE_HINT_QDEL
 
+// Directional footprint and keen1 sprite from Azure Peak #7371.
+/obj/effect/temp_visual/keen_footstep
+	name = "footsteps"
+	icon_state = null
+	randomdir = FALSE
+	duration = 2 SECONDS
+
+/obj/effect/temp_visual/keen_footstep/Initialize(mapload, mob/living/listener, step_dir, blind)
+	. = ..()
+	var/image/footprint = image(icon = 'icons/effects/footprints.dmi', icon_state = "keen1", loc = src, dir = step_dir)
+	footprint.plane = blind ? HUD_PLANE : ABOVE_LIGHTING_PLANE
+	footprint.layer = ABOVE_MOB_LAYER
+	footprint.alpha = 200
+	footprint.appearance_flags = RESET_ALPHA | RESET_COLOR
+	add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/onePerson, "keen_footstep", footprint, listener)
+
 /obj/effect/temp_visual/special_intent
 	layer = HUD_LAYER
 	plane = ABOVE_LIGHTING_PLANE

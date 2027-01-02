@@ -37,9 +37,9 @@
 	return ..()
 
 /obj/item/capture_sack/Destroy()
-	remove_carrier_slowdown()
 	if(occupant)
 		release_occupant(FALSE)
+	remove_carrier_slowdown()
 	return ..()
 
 /obj/item/capture_sack/examine(mob/user)
@@ -232,9 +232,7 @@
 	if(!occupant)
 		return FALSE
 	var/mob/living/released = occupant
-	occupant = null
-	escaping = FALSE
-	escape_attempt++
+	clear_occupant()
 	var/turf/release_turf = get_turf(src)
 	if(release_turf)
 		released.forceMove(release_turf)
@@ -243,7 +241,6 @@
 	released.reset_perspective()
 	if(play_sound)
 		playsound(src, 'sound/foley/cloth_rip.ogg', 55, TRUE)
-	update_carrier_slowdown()
 	return TRUE
 
 /obj/item/capture_sack/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
@@ -251,18 +248,44 @@
 	if(isliving(arrived) && !occupant)
 		occupant = arrived
 		update_carrier_slowdown()
+		RegisterSignal(occupant, list(COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH, COMSIG_LIVING_BECAME_ALIVE), PROC_REF(refresh_captive_chat))
+		RegisterSignal(occupant, COMSIG_QDELETING, PROC_REF(clear_occupant))
+		refresh_captive_chat()
+
+/obj/item/capture_sack/proc/refresh_captive_chat()
+	SIGNAL_HANDLER
+	occupant.set_chat_container(src, current_carrier || src)
+
+/// Normal release clears the occupant before Exited runs. Forced exits and deletion need the same cleanup.
+/obj/item/capture_sack/proc/clear_occupant()
+	SIGNAL_HANDLER
+	UnregisterSignal(occupant, list(COMSIG_MOB_LOGIN, COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH, COMSIG_LIVING_BECAME_ALIVE, COMSIG_QDELETING))
+	if(GLOB.container_chat_anchors[occupant] == src)
+		GLOB.container_chat_anchors -= occupant
+	if(occupant.overhead_indicator_anchor == src || occupant.overhead_indicator_anchor == current_carrier)
+		occupant.set_overhead_indicator_anchor(null)
+	occupant = null
+	escaping = FALSE
+	escape_attempt++
+	update_carrier_slowdown()
 
 /obj/item/capture_sack/Exited(atom/movable/gone, atom/new_loc)
 	. = ..()
 	if(gone == occupant)
-		occupant = null
-		escaping = FALSE
-		escape_attempt++
-		update_carrier_slowdown()
+		clear_occupant()
 
 /obj/item/capture_sack/Moved(atom/old_loc, direction, forced = FALSE, list/old_locs, momentum_change)
 	. = ..()
 	update_carrier_slowdown()
+	if(occupant)
+		occupant.set_overhead_indicator_anchor(current_carrier || src)
+
+// Moving to nullspace fires Moved before the old location is cleared.
+/obj/item/capture_sack/moveToNullspace()
+	. = ..()
+	if(!loc && current_carrier)
+		remove_carrier_slowdown()
+		occupant?.set_overhead_indicator_anchor(src)
 
 /obj/item/capture_sack/proc/update_carrier_slowdown()
 	var/mob/living/new_carrier = isliving(loc) ? loc : null

@@ -455,19 +455,16 @@
 
 /obj/item/reagent_containers/food/snacks/grown/berries/rogue/examine(mob/user)
 	. = ..()
-	if(!user.get_client_color(/datum/client_colour/monochrome))
+	if(!user.get_client_color(/datum/client_colour/monochrome) && !user.get_client_color(/datum/client_colour/monochrome/death))
 		. += span_notice("These berries have a <b>[BERRYCOLORS[filling_color]]</b> hue.")
 
 /obj/item/reagent_containers/food/snacks/grown/berries/rogue/Initialize(mapload)
-	if(GLOB.berrycolors[color_index])
-		filling_color = GLOB.berrycolors[color_index]
-	else
-		var/newcolor = pick(BERRYCOLORS)
-		if(newcolor in GLOB.berrycolors)
-			GLOB.berrycolors[color_index] = pick(BERRYCOLORS)
-		else
-			GLOB.berrycolors[color_index] = newcolor
-		filling_color = GLOB.berrycolors[color_index]
+	if(!GLOB.berrycolors[color_index])
+		var/list/available_colors = BERRYCOLORS
+		for(var/berry_type in GLOB.berrycolors)
+			available_colors -= GLOB.berrycolors[berry_type]
+		GLOB.berrycolors[color_index] = pick(available_colors)
+	filling_color = GLOB.berrycolors[color_index]
 	update_icon()
 	. = ..()
 	var/static/list/slapcraft_recipe_list = list(

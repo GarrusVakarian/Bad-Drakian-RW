@@ -390,7 +390,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(M.client?.prefs)
 			if(M.client && !M.client.prefs.chat_on_map)
 				speech_bubble_recipients.Add(M.client)
-	var/image/I = image('icons/mob/talk.dmi', src, "[bubble_type][say_test(message)]", FLY_LAYER)
+	var/image/I = image('icons/mob/talk.dmi', istype(loc, /obj/item/capture_sack) ? (overhead_indicator_anchor || src) : src, "[bubble_type][say_test(message)]", FLY_LAYER)
 	I.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
 	var/list/indicator_offset = get_mob_indicator_offset(src)
 	I.pixel_x += indicator_offset[1]
@@ -642,12 +642,15 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 		if(M.client?.prefs)
 			if(M.client && !M.client.prefs.chat_on_map)
 				speech_bubble_recipients.Add(M.client)
-	var/image/I = image('icons/mob/talk.dmi', src, "[bubble_type][say_test(message)]", FLY_LAYER)
+	var/image/I = image('icons/mob/talk.dmi', istype(loc, /obj/item/capture_sack) ? (overhead_indicator_anchor || src) : src, "[bubble_type][say_test(message)]", FLY_LAYER)
 	I.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
 	var/list/indicator_offset = get_mob_indicator_offset(src)
 	I.pixel_x += indicator_offset[1]
 	I.pixel_y += indicator_offset[2]
 	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(flick_overlay), I, speech_bubble_recipients, 30)
+
+	if(suppress_speech_barks)
+		return
 
 	var/datum/bark/second_bark
 	if(bark_settings)
@@ -692,7 +695,7 @@ GLOBAL_LIST_INIT(department_radio_keys, list(
 
 	return TRUE
 
-/mob/living/proc/can_speak_vocal(message, ignore_permanent_mute = FALSE) //Check AFTER handling of xeno and ling channels
+/mob/living/proc/can_speak_vocal(message, ignore_permanent_mute = FALSE, ignore_mouth_grab = FALSE) //Check AFTER handling of xeno and ling channels
 	if(HAS_TRAIT(src, TRAIT_MUTE) || (!ignore_permanent_mute && HAS_TRAIT(src, TRAIT_PERMAMUTE)) || HAS_TRAIT(src, TRAIT_BAGGED))
 		return FALSE
 
