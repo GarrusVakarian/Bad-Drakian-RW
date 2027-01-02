@@ -109,18 +109,18 @@ GLOBAL_LIST_INIT(breast_milk_types, list(
 	carries_to_beast_form = TRUE
 	added_traits = list(TRAIT_MILK_VARIETY)
 	var/rich_desc = "My milk is particularly packed full of nutrients and has a taste that's appealing to most palates."
-	var/rich_custom_text = "Your breastmilk is extra nutritious and confers a small buff when drank."
+	var/rich_custom_text = "Rich Milk is extra nutritious and grants Great Snack to drinkers who do not produce Rich Milk themselves."
 
 /datum/quirk/milk_variety/get_point_cost(datum/preferences/preferences)
 	return get_flavor_cost(preferences?.breast_milk_choice)
 
 /datum/quirk/milk_variety/get_point_cost_label(datum/preferences/preferences)
 	if(!preferences)
-		return "0–1 Q-Points"
+		return "0–2 Q-Points"
 	return ..()
 
 /datum/quirk/milk_variety/proc/get_flavor_cost(choice)
-	return choice == "Rich Milk" ? 1 : 0
+	return choice == "Rich Milk" ? 2 : 0
 
 /datum/quirk/milk_variety/apply_to_human(mob/living/carbon/human/recipient)
 	recipient.breast_milk_choice = sanitize_breast_milk_choice(recipient.get_character_customization()?.breast_milk_choice)

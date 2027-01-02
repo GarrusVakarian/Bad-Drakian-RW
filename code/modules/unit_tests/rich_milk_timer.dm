@@ -1,0 +1,88 @@
+/datum/unit_test/rich_milk_container/Run()
+	var/mob/living/carbon/human/drinker = allocate(/mob/living/carbon/human/consistent)
+	var/obj/item/reagent_containers/glass/cup = allocate(/obj/item/reagent_containers/glass)
+	cup.reagents.add_reagent(/datum/reagent/consumable/deliciousmilk, 20)
+	ADD_TRAIT(drinker, TRAIT_NOMETABOLISM, TRAIT_SOURCE_UNIT_TESTS)
+	drinker.used_intent = allocate(/datum/intent/pour)
+	cup.attack(drinker, drinker)
+	sleep(1 SECONDS)
+	TEST_ASSERT(drinker.reagents.has_reagent(/datum/reagent/consumable/deliciousmilk), "The container must deliver Rich Milk")
+	var/datum/status_effect/buff = drinker.has_status_effect(/datum/status_effect/buff/greatsnackbuff)
+	TEST_ASSERT_NOTNULL(buff, "A container sip must grant Great Snack on transfer")
+	var/datum/status_effect/haze = drinker.has_status_effect(/datum/status_effect/debuff/milk_haze)
+	TEST_ASSERT_NOTNULL(haze, "A container sip that grants Great Snack must grant Milk Haze")
+	TEST_ASSERT_EQUAL(haze.duration, buff.duration, "Milk Haze and Great Snack must start with the same deadline")
+	TEST_ASSERT(buff.duration > world.time + 9 MINUTES && buff.duration <= world.time + 10 MINUTES, "The container sip must give ten minutes of Great Snack")
+	buff.duration = world.time + 1 MINUTES
+	haze.duration = buff.duration
+	cup.attack(drinker, drinker)
+	sleep(1 SECONDS)
+	TEST_ASSERT(buff.duration > world.time + 9 MINUTES && buff.duration <= world.time + 10 MINUTES, "A second container sip must refresh Great Snack")
+	TEST_ASSERT_EQUAL(haze.duration, buff.duration, "A second container sip must refresh Milk Haze")
+
+	var/mob/living/carbon/human/producer = allocate(/mob/living/carbon/human/consistent)
+	ADD_TRAIT(producer, TRAIT_MILK_VARIETY, TRAIT_SOURCE_UNIT_TESTS)
+	ADD_TRAIT(producer, TRAIT_NOMETABOLISM, TRAIT_SOURCE_UNIT_TESTS)
+	producer.breast_milk_choice = "Rich Milk"
+	producer.used_intent = allocate(/datum/intent/pour)
+	cup.attack(producer, producer)
+	sleep(1 SECONDS)
+	TEST_ASSERT(producer.reagents.has_reagent(/datum/reagent/consumable/deliciousmilk), "A producer must receive the Rich Milk from the glass")
+	TEST_ASSERT_NULL(producer.has_status_effect(/datum/status_effect/buff/greatsnackbuff), "A Rich Milk producer must not gain Great Snack from a glass")
+	TEST_ASSERT_NULL(producer.has_status_effect(/datum/status_effect/debuff/milk_haze), "A Rich Milk producer must not get Milk Haze from a glass")
+
+/datum/unit_test/rich_milk_direct_transfer/Run()
+	var/mob/living/carbon/human/drinker = allocate(/mob/living/carbon/human/consistent)
+	ADD_TRAIT(drinker, TRAIT_MILK_VARIETY, TRAIT_SOURCE_UNIT_TESTS)
+	drinker.breast_milk_choice = "Regular Milk"
+	var/starting_intelligence = drinker.get_stat(STATKEY_INT)
+	drinker.reagents.add_reagent(/datum/reagent/consumable/deliciousmilk, 20)
+	var/datum/status_effect/buff = drinker.has_status_effect(/datum/status_effect/buff/greatsnackbuff)
+	TEST_ASSERT_NOTNULL(buff, "A direct transfer must grant Great Snack immediately")
+	var/datum/status_effect/haze = drinker.has_status_effect(/datum/status_effect/debuff/milk_haze)
+	TEST_ASSERT_NOTNULL(haze, "A direct dose that grants Great Snack must grant Milk Haze")
+	TEST_ASSERT_EQUAL(haze.duration, world.time + 10 MINUTES, "The first direct dose must start a ten-minute Milk Haze")
+	TEST_ASSERT_EQUAL(drinker.get_stat(STATKEY_INT), starting_intelligence - 1, "Milk Haze must reduce Intelligence by one")
+	TEST_ASSERT_EQUAL(buff.duration, world.time + 10 MINUTES, "The first direct transfer must start a ten-minute timer")
+	buff.duration = world.time + 1 MINUTES
+	haze.duration = buff.duration
+	drinker.reagents.add_reagent(/datum/reagent/consumable/deliciousmilk, 1)
+	TEST_ASSERT_EQUAL(buff.duration, world.time + 10 MINUTES, "A new transfer must reset the timer even when milk is already present")
+	TEST_ASSERT_EQUAL(haze.duration, buff.duration, "Another direct dose must reset Milk Haze")
+	TEST_ASSERT_EQUAL(drinker.get_stat(STATKEY_INT), starting_intelligence - 1, "Refreshing Milk Haze must not stack the penalty")
+
+	buff.duration = world.time - 1
+	haze.duration = buff.duration
+	var/expiry = buff.duration
+	drinker.reagents.metabolize(drinker)
+	TEST_ASSERT_EQUAL(buff.duration, expiry, "Metabolizing existing milk must not reset the timer")
+	TEST_ASSERT_EQUAL(haze.duration, expiry, "Metabolizing existing milk must not reset Milk Haze")
+	buff.process()
+	haze.process()
+	TEST_ASSERT_NULL(drinker.has_status_effect(/datum/status_effect/buff/greatsnackbuff), "Great Snack must expire while Rich Milk is still present")
+	TEST_ASSERT_NULL(drinker.has_status_effect(/datum/status_effect/debuff/milk_haze), "Milk Haze must expire while Rich Milk is still present")
+	TEST_ASSERT_EQUAL(drinker.get_stat(STATKEY_INT), starting_intelligence, "Expiring Milk Haze must restore Intelligence")
+	TEST_ASSERT(drinker.reagents.has_reagent(/datum/reagent/consumable/deliciousmilk), "Milk must still be present after the buff expires")
+	drinker.reagents.metabolize(drinker)
+	TEST_ASSERT_NULL(drinker.has_status_effect(/datum/status_effect/buff/greatsnackbuff), "Remaining milk must not reapply Great Snack")
+	TEST_ASSERT_NULL(drinker.has_status_effect(/datum/status_effect/debuff/milk_haze), "Remaining milk must not reapply Milk Haze")
+	drinker.reagents.clear_reagents()
+	drinker.reagents.add_reagent(/datum/reagent/consumable/deliciousmilk, 0.05)
+	TEST_ASSERT_EQUAL(drinker.reagents.get_reagent_amount(/datum/reagent/consumable/deliciousmilk), 0, "The holder must discard trace milk")
+	TEST_ASSERT_NULL(drinker.has_status_effect(/datum/status_effect/buff/greatsnackbuff), "Discarded milk must not grant Great Snack")
+	TEST_ASSERT_NULL(drinker.has_status_effect(/datum/status_effect/debuff/milk_haze), "Discarded milk must not grant Milk Haze")
+
+	var/mob/living/carbon/human/producer = allocate(/mob/living/carbon/human/consistent)
+	ADD_TRAIT(producer, TRAIT_MILK_VARIETY, TRAIT_SOURCE_UNIT_TESTS)
+	producer.breast_milk_choice = "Rich Milk"
+	producer.reagents.add_reagent(/datum/reagent/consumable/deliciousmilk, 5)
+	TEST_ASSERT_NULL(producer.has_status_effect(/datum/status_effect/buff/greatsnackbuff), "A Rich Milk producer must not gain Great Snack from a direct dose")
+	var/datum/status_effect/buff/food_buff = producer.apply_status_effect(/datum/status_effect/buff/greatsnackbuff)
+	TEST_ASSERT_NOTNULL(food_buff, "A producer must be able to gain Great Snack from another source")
+	food_buff.duration = world.time + 1 MINUTES
+	var/food_expiry = food_buff.duration
+	producer.reagents.add_reagent(/datum/reagent/consumable/deliciousmilk, 5)
+	TEST_ASSERT_EQUAL(producer.reagents.get_reagent_amount(/datum/reagent/consumable/deliciousmilk), 10, "Both direct doses must reach the producer")
+	TEST_ASSERT_EQUAL(producer.has_status_effect(/datum/status_effect/buff/greatsnackbuff), food_buff, "A milk dose must not remove or replace a producer's existing Great Snack")
+	TEST_ASSERT_EQUAL(food_buff.duration, food_expiry, "Another dose must not refresh a producer's existing Great Snack")
+	TEST_ASSERT_NULL(producer.has_status_effect(/datum/status_effect/debuff/milk_haze), "Direct milk doses must not give producers Milk Haze, even with a food buff active")
