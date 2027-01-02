@@ -191,6 +191,9 @@
 /proc/log_icon_updates(text)
 	WRITE_LOG(GLOB.world_icon_updates_log, text)
 
+/proc/log_processing(text)
+	WRITE_LOG(GLOB.world_processing_log, text)
+
 /proc/log_qdel(text)
 	WRITE_LOG(GLOB.world_qdel_log, "\[[logtime]] QDEL: [text]")
 

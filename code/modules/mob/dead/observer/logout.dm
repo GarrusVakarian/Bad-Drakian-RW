@@ -1,4 +1,5 @@
 /mob/dead/observer/Logout()
+	record_gc_exit("logout")
 	update_z(null)
 	if (client)
 		client.images -= (GLOB.ghost_images_default+GLOB.ghost_images_simple)

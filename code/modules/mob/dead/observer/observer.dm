@@ -63,6 +63,7 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	var/datum/spawners_menu/spawners_menu
 	var/datum/orbit_menu/orbit_menu
 	var/orbiting_ref
+	var/tmp/gc_observer_context
 	var/ghostize_time = 0
 	move_resist = INFINITY
 
@@ -263,6 +264,7 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 //	data_huds_on = 1
 
 /mob/dead/observer/Login()
+	gc_observer_context = null
 	. = ..()
 	if(get_dnr_body())
 		add_verb(src, /mob/proc/set_dnr)
@@ -281,7 +283,13 @@ GLOBAL_VAR_INIT(observer_default_invisibility, INVISIBILITY_OBSERVER)
 	animate(src, color = old_color, time = 10, flags = ANIMATION_PARALLEL)
 	addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, update_atom_colour)), 10)
 
+/// Re-entry transfers the open UIs before Logout clears the camera and borrowed screens.
+/mob/dead/observer/proc/record_gc_exit(reason)
+	if(!gc_observer_context && GLOB.world_qdel_log)
+		gc_observer_context = " Observer [reason] at [world.time] ds: observing=[observetarget?.type || "none"], orbiting=[!!orbiting_ref], screens=[length(observed_screens)], HUD=[hud_used?.type || "none"], UIs=[length(tgui_open_uis)], orbit menu=[length(orbit_menu?.open_uis)], spawners menu=[length(spawners_menu?.open_uis)]."
+
 /mob/dead/observer/Destroy()
+	record_gc_exit("destroy")
 	clear_ghost_images(ghostimage_default, ghostimage_simple)
 	GLOB.ghost_images_default -= ghostimage_default
 	ghostimage_default = null
@@ -546,6 +554,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 	client.change_view(CONFIG_GET(string/default_view))
 	if(client)
 		remove_verb(client, GLOB.ghost_verbs)
+	record_gc_exit("re-entry")
 	SStgui.on_transfer(src, mind.current) // Transfer NanoUIs.
 	mind.current.key = key
 	return TRUE
@@ -594,6 +603,7 @@ This is the proc mobs get to turn into a ghost. Forked from ghostize due to comp
 		return
 
 	remove_verb(client, GLOB.ghost_verbs)
+	record_gc_exit("lobby")
 	M.key = key
 	return
 
