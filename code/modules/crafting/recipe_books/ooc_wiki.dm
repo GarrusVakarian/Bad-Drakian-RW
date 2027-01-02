@@ -165,6 +165,8 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 	switch(action)
 		if("open_book")
 			changed = open_book(ustate, params["path"])
+			if(changed && ustate["book_path"] == "[/obj/item/recipe_book/getting_started]")
+				user.client.prefs?.dismiss_getting_started()
 			if(changed && ustate["book_path"] == "[/obj/item/recipe_book/lore_primer]")
 				user.client.prefs?.dismiss_character_sheet_feature(user, "lore_primer")
 
@@ -358,6 +360,7 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 	set hidden = TRUE
 
 	var/datum/recipe_wiki/wiki = get_recipe_wiki()
+	prefs?.dismiss_getting_started()
 	wiki.show_to_user(mob, list(/datum/book_entry/getting_started), "Getting Started", /obj/item/recipe_book/getting_started, /datum/book_entry/getting_started/character)
 
 /// Opens the first Lore Primer chapter from the character sheet.
@@ -377,7 +380,7 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 /mob/living/carbon/human/proc/schedule_getting_started_reminder()
 	if(getting_started_reminder_scheduled || !client || advsetup || stat == DEAD)
 		return
-	if(get_playerquality(client.ckey) > 5)
+	if(!client.prefs?.should_remind_getting_started())
 		return
 	getting_started_reminder_scheduled = TRUE
 	addtimer(CALLBACK(src, PROC_REF(show_getting_started_reminder), client.ckey), 10 SECONDS)
@@ -385,11 +388,9 @@ GLOBAL_DATUM(recipe_wiki, /datum/recipe_wiki)
 /mob/living/carbon/human/proc/show_getting_started_reminder(player_ckey)
 	if(!client || client.ckey != player_ckey || advsetup || stat == DEAD)
 		return
-	if(client.prefs?.disabled_guidance & DISABLE_GUIDANCE_GETTING_STARTED)
+	if(!client.prefs?.should_remind_getting_started())
 		return
-	if(get_playerquality(client.ckey) > 5)
-		return
-	to_chat(src, span_notice("New to the game? Read the <a href='byond://winset?command=Getting-Started'><b>Getting Started</b></a> chapter of the Encyclopedia for essential information and instructions to help you begin."))
+	to_chat(src, span_notice("New to the game? Read the <a href='byond://winset?command=Getting-Started'><b>Getting Started</b></a> chapter of the Encyclopedia for essential information and instructions to help you begin. · <a href='?_src_=prefs;preference=dismiss_getting_started'>Dismiss</a>"))
 	playsound_local(src, 'sound/misc/looc_smol.ogg', 30, TRUE)
 
 /// Chapter links from static race descriptions; only concrete racial guide entries are accepted.

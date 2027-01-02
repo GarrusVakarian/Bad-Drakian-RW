@@ -56,6 +56,10 @@
 			return "<span style='color: #ff00ff;'>Shitter</span>"
 		return "Normal"
 
+/client/proc/update_pq_guidance(pq)
+	has_pq_sapling = qualifies_for_pq_sapling(pq)
+	eligible_for_onboarding = isnum(pq) && pq < 5
+
 /proc/qualifies_for_pq_sapling(pq)
 	return isnum(pq) && pq <= 5
 
@@ -89,7 +93,7 @@
 	WRITE_FILE(json_file, json_encode(json))
 	var/client/player = GLOB.directory[key]
 	if(player)
-		player.has_pq_sapling = qualifies_for_pq_sapling(curpq)
+		player.update_pq_guidance(curpq)
 
 	if(reason || admin)
 		var/thing = ""
