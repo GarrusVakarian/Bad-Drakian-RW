@@ -116,6 +116,12 @@
 	return TRUE
 
 /obj/item/clothing/neck/roguetown/cursed_collar/proc/apply_to(mob/living/carbon/human/target, mob/living/user, via_strip_menu = FALSE)
+	// Using your own imprinted collar on yourself is an ordinary neck equip.
+	if(collar_master && target == user && user?.mind == collar_master)
+		if(applying || transferring_binding || loc != user || user.get_active_held_item() != src || user.incapacitated() || HAS_TRAIT(src, TRAIT_NODROP))
+			return FALSE
+		return user.equip_to_slot_if_possible(src, SLOT_NECK) && target.wear_neck == src
+
 	var/datum/mind/master = collar_master ? collar_master : user?.mind
 	if(applying || !can_apply_to(target, user, master, via_strip_menu))
 		return FALSE
@@ -203,6 +209,10 @@
 		return
 
 	if(!collar_master)
+		return
+
+	if(user.mind == collar_master && user.wear_neck == src && !istype(user, /mob/living/carbon/human/dummy))
+		collar_master = null
 		return
 
 	// Defer one tick so equip state is fully settled before prompt/lock logic.
