@@ -651,6 +651,16 @@
 	icon_state = "windyscarf"
 	item_state = "windyscarf"
 	var/scarf_tucked = FALSE
+	/// A sustained bite normally occupies the mouth slot itself.
+	var/tmp/obj/item/grabbing/bite/held_bite
+
+/obj/item/clothing/head/roguetown/scarf/windy/dropped(mob/user)
+	QDEL_NULL(held_bite)
+	return ..()
+
+/obj/item/clothing/head/roguetown/scarf/windy/Destroy()
+	QDEL_NULL(held_bite)
+	return ..()
 
 /obj/item/clothing/head/roguetown/scarf/windy/get_headwear_mmb_hint()
 	return "Middle-click the worn scarf to tuck it beneath your hair, muzzle and horns or restore its usual position."
@@ -666,6 +676,8 @@
 		return ..()
 	var/mob/living/carbon/human/wearer = usr
 	var/list/modifiers = params2list(params)
+	if(held_bite && wearer.mouth == src && (modifiers["left"] || modifiers["right"]) && !modifiers["shift"] && !modifiers["ctrl"] && !modifiers["alt"])
+		return held_bite.Click(location, control, params)
 	if(!modifiers["middle"] || modifiers["shift"] || modifiers["ctrl"] || modifiers["alt"] || wearer.mmb_intent)
 		return ..()
 	if(!(flags_1 & INITIALIZED_1) || wearer.incapacitated() || wearer.notransform)

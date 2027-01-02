@@ -1116,7 +1116,8 @@
 	// if we're standing, or neither of us are, then we can grab mouth
 	var/can_mouthgrab = (mobility_flags & MOBILITY_STAND) || !(victim.mobility_flags & MOBILITY_STAND)
 	var/deadite_mouthgrab_chance = clamp(50 + (STAINT - 10)*5, 25, 100) // int of 5 -> 25%, int of 15 -> 75%, int of 20 -> 100%
-	if(prob(deadite_mouthgrab_chance) && can_mouthgrab && victim_is_deadite && !istype(victim.get_item_by_slot(SLOT_MOUTH), /obj/item/grabbing/bite)) // 60% chance to go for the mouth to stop biting
+	var/mob/living/carbon/carbon_victim = victim
+	if(prob(deadite_mouthgrab_chance) && can_mouthgrab && victim_is_deadite && istype(carbon_victim) && !istype(carbon_victim.get_mouth_contents(), /obj/item/grabbing/bite)) // 60% chance to go for the mouth to stop biting
 		zone_selected = BODY_ZONE_PRECISE_MOUTH
 	else
 		npc_choose_attack_zone(victim)

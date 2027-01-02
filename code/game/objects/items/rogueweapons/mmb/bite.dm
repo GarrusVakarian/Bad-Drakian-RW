@@ -40,8 +40,8 @@
 		user.face_atom(target)
 	if(iscarbon(user))
 		var/mob/living/carbon/carbon_user = user
-		if(carbon_user.mouth?.type == /obj/item/grabbing/bite)
-			var/obj/item/grabbing/bite/bitey = carbon_user.mouth
+		var/obj/item/grabbing/bite/bitey = carbon_user.get_mouth_contents()
+		if(istype(bitey))
 			bitey.bitelimb(carbon_user)
 			. = ..()
 			return
@@ -205,8 +205,7 @@
 					to_chat(user, span_danger("You feel your gift trickling from your mouth into [bite_victim]'s wound..."))
 
 	var/obj/item/grabbing/bite/B = new()
-	user.equip_to_slot_or_del(B, SLOT_MOUTH)
-	if(user.mouth == B)
+	if(user.hold_bite(B))
 		var/used_limb = src.find_used_grab_limb(user)
 		B.name = "[src]'s [parse_zone(used_limb)]"
 		var/obj/item/bodypart/BP = get_bodypart(check_zone(used_limb))
@@ -227,9 +226,39 @@
 		log_combat(user, src, "bit")
 	return TRUE
 
+/// Items actually held between the teeth, independent of a cosmetic scarf.
+/mob/living/carbon/proc/get_mouth_contents() as /obj/item
+	var/obj/item/clothing/head/roguetown/scarf/windy/scarf = mouth
+	if(istype(scarf))
+		return scarf.held_bite
+	return mouth
+
+/mob/living/carbon/human/proc/hold_bite(obj/item/grabbing/bite/bite)
+	var/obj/item/clothing/head/roguetown/scarf/windy/scarf = mouth
+	if(!istype(scarf))
+		equip_to_slot_or_del(bite, SLOT_MOUTH)
+		return mouth == bite
+	if(scarf.held_bite || (!get_bodypart(BODY_ZONE_HEAD) && !isdullahan(src)))
+		qdel(bite)
+		return FALSE
+	scarf.held_bite = bite
+	// The scarf has cosmetic storage. Keep the abstract grab on the wearer.
+	bite.forceMove(src)
+	update_action_buttons_icon()
+	return TRUE
+
+/obj/item/grabbing/bite/Destroy()
+	var/obj/item/clothing/head/roguetown/scarf/windy/scarf = grabbee?.mouth
+	if(istype(scarf) && scarf.held_bite == src)
+		scarf.held_bite = null
+		if(!QDELETED(grabbee))
+			grabbee.update_action_buttons_icon()
+	return ..()
+
 // Checking if the unit can bite
 /mob/living/carbon/human/proc/can_bite(obj/item/grabbing/bite/held_bite)
-	if(mouth != held_bite && mouth?.muteinmouth)
+	var/obj/item/mouth_item = get_mouth_contents()
+	if(mouth_item != held_bite && mouth_item?.muteinmouth)
 		return FALSE
 	for(var/obj/item/grabbing/grab in grabbedby) // Grabbed by the mouth
 		if(grab.sublimb_grabbed == BODY_ZONE_PRECISE_MOUTH)
@@ -290,7 +319,7 @@
 ///Chewing after bite
 ///User is the one biting.
 /obj/item/grabbing/bite/proc/bitelimb(mob/living/carbon/human/user) //implies limb_grabbed and sublimb are things
-	if(!istype(user) || user.mouth != src)
+	if(!istype(user) || user.get_mouth_contents() != src)
 		return FALSE
 	var/datum/species/dullahan/user_species
 	if(isdullahan(user))

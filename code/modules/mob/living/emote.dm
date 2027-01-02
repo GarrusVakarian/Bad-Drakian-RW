@@ -680,10 +680,10 @@
 /datum/emote/living/spit/run_emote(mob/user, params, type_override, intentional)
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		if(H.mouth)
-			if(H.mouth.spitoutmouth)
-				H.visible_message(span_warning("[H] spits out [H.mouth]."))
-				H.dropItemToGround(H.mouth, silent = FALSE)
+		var/obj/item/mouth_item = H.get_mouth_contents()
+		if(mouth_item)
+			if(mouth_item.spitoutmouth)
+				H.spit_out_item(mouth_item)
 			return
 	return ..()
 
@@ -691,7 +691,7 @@
 	// The mouth slot may have filled while the picker was open.
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
-		if(H.mouth)
+		if(H.get_mouth_contents())
 			return FALSE
 	return ..()
 
